@@ -80,7 +80,13 @@ window.HORA = (() => {
       }
       if (esSobreviviente(prog.voc)) falla('no pudo elegir vocación', uso()); else di('vocación', prog.voc, AR.id);
     },
+    async repara() { // el juego avisa cuando el arma está muy gastada: pasa por el banco antes de salir
+      const id = [backpack.ranura('principal'), backpack.ranura('secundaria')].find(q => q && armGasto(ARMI, q) >= TAL_.avisa); if (!id || H.taller > 4) return; const g = armGasto(ARMI, id);
+      const v = await viaja(TAL_.x - 1, st.y, TAL_.z, { s: 25, r: 1.6, corre: false, pelea: false }); const abrio = await usa(/TALLER|BANCO|REPAR/i, 1); const b = abrio && [...document.querySelectorAll('button[data-f]')].find(q => !q.disabled && /Reparar|Arreglo/.test(q.textContent) && q.textContent.includes(ARMAS[id].nombre));
+      if (b) { b.click(); await corre(1); } if (!$('backpack').hidden) { TESTER.toque('KeyI'); await corre(0.6); } const bien = armGasto(ARMI, id) < g; di('taller', ARMAS[id].nombre, bien ? 'reparada, gasto ' + armGasto(ARMI, id).toFixed(2) : 'sin reparar', v.fin, uso(), b ? '' : 'sin botón'); H.taller = bien ? 0 : (H.taller || 0) + 1; if (H.taller > 4) falla('no logra reparar en el taller', P());
+    },
     async sale() {
+      await E.repara();
       for (let k = 0; k < 5 && enPM(); k++) { await viaja(59.6, st.y, -76.6, { s: 25, r: 1, corre: false }); await usa(/Salir|SALIR|SUBIR/, 4); }
       if (enPM()) falla('no pudo salir de PM-01', uso()); else di('afuera', P(), 'hora', CICLO.reloj ? CICLO.reloj() : '');
     },

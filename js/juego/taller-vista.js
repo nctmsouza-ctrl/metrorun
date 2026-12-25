@@ -20,7 +20,7 @@ const yaLaTengo=c=>Object.keys(c).some(id=>ARMAS[id]&&!ARMAS[id].lanza&&backpack
 // primero lo gastado, después la mejora de la sala, las modificaciones y lo que se fabrica
 function tallerLista(){
   const A=ciclo.alijo,mias=Object.keys(TAL_.dura).filter(id=>backpack.quantity(id)),L=[];
-  for(const id of mias)if(armGasto(ARMI,id)>=0.05)L.push(hechura(reparaCuesta(ARMI,id,A),"repara",id,{id,nombre:"Reparar · "+ARMAS[id].nombre}));
+  for(const id of mias)if(armGasto(ARMI,id)>=0.05){const ap=reparaApuro(ARMI,id,A);L.push(hechura(ap?{}:reparaCuesta(ARMI,id,A),"repara",id,{id,nombre:(ap?"Arreglo a la rápida · ":"Reparar · ")+ARMAS[id].nombre,nota:ap?"Sin chatarra. Queda a medias":""}));}
   L.push(...alijoMejoras().filter(m=>m.que==="taller"));
   for(const id of mias)for(const m in TAL_.mods)if(modSirve(A,ARMI,id,m))L.push(hechura(TAL_.mods[m].cuesta,"mod",id+":"+m,{id,nombre:TAL_.mods[m].nombre+" · "+ARMAS[id].nombre}));
   for(const q in TAL_.trajes)if(telaSirve(A,ARMI,q)){const D=TAL_.trajes[q];L.push(hechura(D.cuesta,"traje",q,{id:Object.keys(D.cuesta)[0],nombre:D.nombre+" · tu traje: "+D.dice}));}

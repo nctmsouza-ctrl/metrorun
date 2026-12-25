@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 136 KB, 1369 líneas
+## js/config.js — 136 KB, 1370 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -946,9 +946,9 @@ _un golpe de "como" (CONFIG.infeccion.prob) le llegó a j. Solo decide el servid
 _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y la infección desde el 2_
 `ENF_:6` `enfermeriaUsar:16` `enfermeriaTrae:30`
 
-## js/juego/taller.js — 9 KB, 134 líneas
+## js/juego/taller.js — 9 KB, 136 líneas
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
-`TAL_:9` `ARMI:18` `TRAJES_:20` `armUsa:25` `armaCon:33` `armGuarda:45` `armSaca:50` `armGuardado:59` `tallerGuardado:66` `armVer:77` `armTiro:79` `armTope:85` `cartGastado:99` `tallerUsar:102` `sobrevivienteRescata:130`
+`TAL_:9` `ARMI:18` `TRAJES_:20` `armUsa:25` `armaCon:33` `armGuarda:45` `armSaca:50` `armGuardado:59` `tallerGuardado:66` `armVer:77` `armTiro:79` `armTope:85` `cartGastado:100` `tallerUsar:103` `sobrevivienteRescata:132`
 
 ## js/juego/armas.js — 25 KB, 417 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_

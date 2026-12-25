@@ -24,13 +24,13 @@ const BO = evaluar(`(()=>{sala();const j=js[0];w.mis.ev.length=0;j.st.pm=false;r
   j.xpSale=x2-400;const c=usa(j,"bono",1e9,"ciclo"),x3=xpTotal(j.prog);return{r:[x1-x0,x2-x1,x3-x2],av:a.filter(e=>e.t==="guarda").map(e=>e.xp),malo:usa(j,"bono","x","ciclo").length};})()`);
 prueba('bonoDeVolver', BO.r[0] === 60 && BO.r[1] === 0 && BO.r[2] > 200 && BO.r[2] < 400 && BO.av.join() === '60' && !BO.malo, BO);
 
-// (b) desgaste: cada tiro cuenta, al acabarse la de fuego no dispara y la de golpe sigue; el tubo no se gasta; se repara con chatarra en proporción; en un duelo no
+// (b) desgaste: cada tiro cuenta, al acabarse la de fuego no dispara y la de golpe sigue; el tubo no se gasta; se repara con chatarra en proporción (la de fuego rota, sin chatarra, queda a medias gratis); en un duelo no
 const B = evaluar(`(()=>{const [j]=sala(),n=TAL_.dura.pistol,r={};let ok=0;for(let i=0;i<n+5;i++)if(armTiro(w,j,"pistol"))ok++;r.tiros=ok===n;r.rota=armRota(j.arm,"pistol");
   j.arm.g.machete=TAL_.dura.machete;r.golpe=armTiro(w,j,"machete");for(let i=0;i<3000;i++)armTiro(w,j,"tubo");r.tubo=j.arm.g.tubo;
   j.arma="pistol";armTope(j,1);r.tope=armTope(j,1);j.arma="tubo";r.suelta=armTope(j,1);
-  usa(j,"repara","pistol");r.sin=armRota(j.arm,"pistol");w.alijo.stock={scrap:TAL_.repara+1};j.st.x+=30;usa(j,"repara","pistol");r.lejos=armRota(j.arm,"pistol");en(j,TAL_);usa(j,"repara","pistol");r.con=[armGasto(j.arm,"pistol"),w.alijo.stock.scrap];
+  w.alijo.stock={};usa(j,"repara","machete");r.golpeSin=armRota(j.arm,"machete");w.alijo.stock={scrap:1};usa(j,"repara","pistol");r.apuro=[armGasto(j.arm,"pistol"),w.alijo.stock.scrap];usa(j,"repara","pistol");r.sin=armGasto(j.arm,"pistol");j.arm.g.pistol=n;w.alijo.stock={scrap:TAL_.repara+1};j.st.x+=30;usa(j,"repara","pistol");r.lejos=armRota(j.arm,"pistol");en(j,TAL_);usa(j,"repara","pistol");r.con=[armGasto(j.arm,"pistol"),w.alijo.stock.scrap];
   j.arm.g.pistol=n/4;r.parte=reparaCuesta(j.arm,"pistol").scrap;w.duelo=true;armTiro(w,j,"pistol");r.duelo=j.arm.g.pistol===n/4;return r;})()`);
-prueba('desgaste', B.tiros && B.rota && B.golpe && B.tubo === undefined && B.tope === evaluar('TAL_.rotaTope') && B.suelta === 1 && B.sin && B.lejos && B.con.join() === '0,1' && B.parte === 2 && B.duelo, B);
+prueba('desgaste', B.tiros && B.rota && B.golpe && B.tubo === undefined && B.tope === evaluar('TAL_.rotaTope') && B.suelta === 1 && B.golpeSin && B.apuro.join() === evaluar('TAL_.apuro') + ',1' && B.sin === B.apuro[0] && B.lejos && B.con.join() === '0,1' && B.parte === 2 && B.duelo, B);
 
 // (c) niveles: se paga con el alijo; munición desde el 2 y modificaciones desde el 3, cada una una vez y solo en armas que la aceptan
 const C = evaluar(`(()=>{const [j]=sala(),A=w.alijo,i=TAL_.hace.findIndex(r=>r.id==="b9"),r={},paga=c=>{A.stock={...c};},sube=()=>{paga(TAL_.cuesta[A.taller+1]||{});usa(j,"mejora","taller","alijo");return tallerNivel(A);};

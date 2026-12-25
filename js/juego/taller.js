@@ -90,6 +90,7 @@ function armTope(j,dt){
 /* ---- el banco y los sobrevivientes. A: alijo · js: los de la sala · avisa(e): lo que pasó ---- */
 const hayOficio=(A,o)=>!!A.gente&&A.gente.includes(o);
 const reparaCuesta=(M,id,A)=>({scrap:Math.max(1,Math.ceil(TAL_.repara*armGasto(M,id)*(A&&hayOficio(A,"mecanico")?OFI_.mecanico.repara:1)*(A&&A.lleva==="herramientas"?TAL_.reparaTren:1)))}); // Nacho y las herramientas del tren (senalDon) se multiplican
+const reparaApuro=(M,id,A)=>armRota(M,id)&&!!CONFIG.armas[id].mun&&(A.stock.scrap||0)<reparaCuesta(M,id,A).scrap; // rota y sin con qué: arreglo a la rápida (TAL_.apuro)
 const encargoDe=(A,o)=>OFI_[o].encargos[A.enc[o]||0]; // el que pide ahora; undefined si ya no le falta nada
 const tallerHaceYa=(A,r)=>!!r&&tallerNivel(A)>=r.nivel;
 const modSirve=(A,M,id,m)=>Object.hasOwn(TAL_.mods,m)&&tallerNivel(A)>=TAL_.mods[m].nivel&&TAL_.mods[m].en.includes(id)&&!(M.m[id]||[]).includes(m);
@@ -105,7 +106,8 @@ function tallerUsar(A,j,accion,dato,js,avisa){
   // sacado: si lo guarda en el alijo no se le paga de nuevo. Lo que no le quepa vuelve al alijo. Un arma entregada viene nueva
   const entrega=c=>{for(const [id,n] of Object.entries(c)){A.sacado+=alijoXP(id,n);delete M.g[id];delete M.m[id];avisa({t:"saca",j:j.id,id,n,cart:[]});}};
   if(accion==="repara"){
-    if(banco&&Object.hasOwn(TAL_.dura,p)&&M.g[p]&&alijoGasta(A,reparaCuesta(M,p,A))){delete M.g[p];avisa({t:"repara",j:j.id});}
+    if(banco&&Object.hasOwn(TAL_.dura,p)&&reparaApuro(M,p,A)){M.g[p]=Math.round(TAL_.dura[p]*TAL_.apuro);avisa({t:"repara",j:j.id});}
+    else if(banco&&Object.hasOwn(TAL_.dura,p)&&M.g[p]&&alijoGasta(A,reparaCuesta(M,p,A))){delete M.g[p];avisa({t:"repara",j:j.id});}
   }else if(accion==="mod"){
     if(banco&&Object.hasOwn(TAL_.dura,p)&&modSirve(A,M,p,q)&&alijoGasta(A,TAL_.mods[q].cuesta)){M.m[p]=[...(M.m[p]||[]),q];avisa({t:"repara",j:j.id});}
   }else if(accion==="traje"){
