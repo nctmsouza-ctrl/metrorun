@@ -28,7 +28,7 @@ const OFICIO=(()=>{
     lista.querySelector('[value="'+id+'"]').checked=true;el.style.setProperty("--voc",v.color);nombres();
     q("h3").textContent=vocNombre(id,otro);q(".desc").textContent=v.desc;q(".aviso").textContent="";
     q(".nivel").textContent=primera()?"":"Traje nivel "+lvl+(lvl<CJ_.nivelMax?" · faltan "+Math.max(1,need(lvl)-(p?.xp||0))+" XP":"")+(sig?" · ropa nueva en el "+sig:"");
-    const grandes=armasMias({voc:id,base:prog.base}).filter(a=>a!==armaTraje(id));
+    const grandes=armasMias({voc:id,base:prog.base||(primera()?id:prog.voc)}).filter(a=>a!==armaTraje(id));
     q(".armas").textContent="Trae: "+nombra(armaTraje(id))+"."+(grandes.length?" "+(primera()?"Y para ti, para siempre: ":"Siguen contigo: ")+grandes.map(nombra).join(", ")+".":"");
     q("ul").replaceChildren(...[...HRAN.slice(1),"extra"].filter(k=>HAB[id][k]).map(k=>{const li=nodo("li"),im=nodo("img"),d=nodo("div");im.src=habIcono(id,k);im.alt="";d.append(nodo("b",HAB[id][k].nombre),nodo("span",HLIBRO[id][k]));li.append(im,d);return li;}));
     q("[type=submit]").textContent=mio?"Dejármelo así":"Ponerme el traje";

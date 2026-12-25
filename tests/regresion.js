@@ -807,7 +807,7 @@ const PRUEBAS = {
         if (!armasMias().every(id => backpack.quantity(id)) || kits[voc].length !== new Set([...armasMias(), 'tubo', 'pistol']).size || ARMAS[AR.id].ranura !== 'principal') fallan.push('kit ' + voc);
       }
       for (const id of Object.keys(ARMAS)) {
-        prog.voc = (ARMAS[id].voc || ['veterinario'])[0]; vestirCuerpo(CUERPO, prog.voc); backpack.begin(); if (!backpack.quantity(id)) { backpack.add(id); if (ARMAS[id].mun) { backpack.add(ARMAS[id].mun, 20); backpack.cargar(id, 99); } } empunar(id, true); Object.assign(AR, { cd: 0, golpe: 0, vuelve: 0 });
+        prog.voc = (ARMAS[id].voc || ['veterinario'])[0]; vestirCuerpo(CUERPO, prog.voc); backpack.begin(); if (!backpack.quantity(id)) { backpack.add(id); if (ARMAS[id].mun) { backpack.add(ARMAS[id].mun, ARMAS[id].cap + 20); backpack.cargar(id, 99); } } empunar(id, true); Object.assign(AR, { cd: 0, golpe: 0, vuelve: 0 });
         for (const fp of [false, true]) { setFP(fp); animate(1 / 60, { ix: 0, iz: 0 }); updCamera(1 / 60, { cx: 0, cy: 0 });
           const g = fp ? fpArma.g : CUERPO.armaG; if (!g || !g.visible || !g.parent || g.userData.id !== id || !g.children[0].geometry.attributes.position.count) sinModelo.push(id + (fp ? ' pp' : '')); }
         setFP(false); sonidos = 0; const a = armaCargada(), ok = disparar();
@@ -871,7 +871,7 @@ const PRUEBAS = {
       const ruido = id => { usa(id); NOISES.length = 0; e = zombi(8); mira(e); disparar(); return NOISES.length ? Math.max(...NOISES.map(n => n.r || n.radius || 0)) : 0; };
       si('ruido', ruido('cerrojo') === 130 && ruido('arco') === 4 && ruido('marcadora') === 15);
       // dardo médico: cura a un compañero
-      const am = addPlayer(); Object.assign(am.st, { x: s.x, y: 0.01, z: s.z - 8, hp: 10 }); limpia(); usa('dardosCorta'); camera.position.set(s.x, 1.39, s.z); camera.lookAt(s.x, 1, s.z - 8); camera.updateMatrixWorld(true); disparar(); pasa(0.5); si('cura', am.st.hp === 35); removePlayer(am);
+      const am = addPlayer(); Object.assign(am.st, { x: s.x, y: 0.01, z: s.z - 8, hp: 10 }); limpia(); usa('dardosCorta', 'medica'); camera.position.set(s.x, 1.39, s.z); camera.lookAt(s.x, 1, s.z - 8); camera.updateMatrixWorld(true); disparar(); pasa(0.5); si('cura', am.st.hp === 35); removePlayer(am);
       // el tiro es independiente del jugador local: dispara otro, con su vocación, sin gastar lo mío (lo usará el servidor)
       { const o = addPlayer(); Object.assign(o.st, { x: s.x, y: 0.01, z: s.z, hp: 100 }); o.prog.voc = 'veterinario'; usa('fusil', 'medica'); const c = B.cargador('fusil');
         for (const id of Object.keys(ARMAS)) { e = zombi(ARMAS[id].ranura === 'cuerpo' ? 1.2 : 8); const y = e.y + e.h * 0.5 - 1.39, l = Math.hypot(e.x - s.x, y, e.z - s.z); si('otro dispara ' + id, dispararArma(o, id, [(e.x - s.x) / l, y / l, (e.z - s.z) / l], { dist: l }) === true); pasa(0.6); si('otro daña ' + id, e.hp < 1e5); if (id === 'dardosLarga') si('otro duerme', e.stun > 5); }
