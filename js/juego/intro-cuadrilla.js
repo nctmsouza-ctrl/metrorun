@@ -12,8 +12,8 @@ const INT_RUNNER={
   ingeniero:["MANUEL","MANUEL MOLINA","Dejó andando el compresor antes de salir. Sigue andando.","Generador de la torre médica: fusibles y baterías"],
   medica:["MARÍN","RUBÉN MARÍN","Siempre salía al final, por si alguien se quedaba atrás.","La bomba de la Cámara 3, a medio armar"],
   grafitera:["ARIEL","ARIEL VILLANUEVA","La flecha del portón la pintó él. Decía que alguien la iba a necesitar.","Subir a la antena del Templo"],
-  cantante:["GIULIANO","GIULIANO DONOSO","Cantaba por la radio cuando venía de vuelta. Así sabíamos que venía.","Volver por el conductor"]};
-const INT_NOTA_LIDER="La llave de la reja la ando trayendo yo";
+  cantante:["GIULIANO","GIULIANO DONOSO","Cantaba por la radio cuando venía de vuelta. Así sabíamos que venía.","Golpes en el túnel poniente. Volver a mirar"]};
+const INT_NOTA_LIDER="La llave del fondo la ando trayendo yo";
 const INT_LISTA={ingeniero:()=>rubenTorreGanada(),medica:()=>EV.e.fase===3,cantante:()=>CON.p.fase===CON_FASE.hecha,atleta:()=>FIL.p.fase===FIL_F.hecha,grafitera:()=>SEN.p.fase===SEN_F.hecha}; // cuándo se cumple lo de cada uno
 // quiénes vienen: siempre los mismos cinco, porque el jugador todavía no tiene vocación. Así el tablero de PM-01 no cambia cuando elige una
 // cada uno tiene su cuerpo (CONFIG.gente.runners); la vocación dice su oficio, su arma y el color de su credencial

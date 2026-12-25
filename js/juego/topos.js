@@ -20,7 +20,9 @@ function conRompe(e){
 const topoOscuro=p=>p.trato==="quita"&&(p.puesta||p.lleva!==null||!!p.pieza);
 // ¿todavía se puede decidir?
 const topoHabla=p=>p.fase===CON_FASE.refugio&&!p.trato&&!p.puesta&&p.lleva===null&&!p.pieza&&!!p.campo;
-const topoFalta=A=>Object.fromEntries(Object.entries(CN_.trato.pide).map(([id,n])=>[id,n-(A?.stock[id]||0)]).filter(([,n])=>n>0));
+// si se cerró la llave de la Cámara 3 se quedaron sin agua: piden más
+const topoSed=()=>MISR.estanque?.destino==="cierra",topoCobra=()=>topoSed()?Object.fromEntries(Object.entries(CN_.trato.pide).map(([id,n])=>[id,n*EQ_.destino.cierra.topos])):CN_.trato.pide;
+const topoFalta=A=>Object.fromEntries(Object.entries(topoCobra()).map(([id,n])=>[id,n-(A?.stock[id]||0)]).filter(([,n])=>n>0));
 function topoVoto(p,j,id,A){
   if(!TOPO_LADOS.includes(id))return null;
   if(id==="cambio"){if(!p.calma)return{t:"espera",j};const f=topoFalta(A);if(Object.keys(f).length)return{t:"falta",j,f};}
@@ -49,7 +51,7 @@ function topoPaso(p,dt,js,V,A,ev){
   const s=votoGana(p.votos,js,(p.votoT-=dt)<=0,TOPO_LADOS);if(!s)return;
   p.votos.clear();p.votoT=0;
   if(s==="cambio"){
-    if(!A||!alijoGasta(A,T.pide)){ev.push({t:"falta",f:topoFalta(A)});return;}
+    if(!A||!alijoGasta(A,topoCobra())){ev.push({t:"falta",f:topoFalta(A)});return;}
     if(g){g.est="calma";g.obj=null;}for(const e of p.topos)Object.assign(e.hu,{visto:null,mo:null,cub:null});
   }
   p.trato=s;ev.push({t:"trato",id:s});

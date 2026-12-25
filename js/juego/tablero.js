@@ -19,7 +19,7 @@ function tabConductor(A,m){
   const p=m.conductor,F=CON_FASE,D=p.derr.filter(v=>v>=1).length;
   return{id:"conductor",de:"Rubén",nombre:"Último turno",donde:tabPm(),
     pide:"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado.",
-    estado:p.fase===F.hecha?"hecha":p.fase?"va":p.abierta?"hay":"falta",antes:"Primero, la torre médica.",
+    estado:p.fase===F.hecha?"hecha":p.fase?"va":p.abierta?"hay":"falta",antes:"Primero, «El filtro prestado».",
     ahora:()=>p.fase<=F.tunel?"En PM-01, entren al túnel poniente por la vía o por el final del andén. El tren está 150 m adentro; los derrumbes se pasan por la derecha.":p.fase===F.sitio?"Saquen a Los Topos que tienen cercada la cabina."
       :p.fase===F.cabina?"Abran la cabina del tren.":p.fase===F.escolta?"Traigan a don Washington a PM-01 sin dejarlo solo.":p.fase===F.prueba?"Don Washington está probando el tren."
       :conListo(p)?"Hablen con don Washington en el andén: quiere probar el tren.":"En el túnel: "+[D<3&&"despejen los derrumbes ("+D+" de 3)",!p.puesta&&(p.trato==="cambio"?"saquen la zapata del mesón de Los Topos, que ya es de ustedes":"traigan la zapata colectora")].filter(Boolean).join(" y ")+".",
@@ -51,25 +51,25 @@ function tabEncargo(A,m,o){
     ahora:()=>listo?"Ya está todo en el alijo. Hablen con "+N+" para entregarlo.":"Falta juntar en el alijo: "+nombreDe(f)+".",paga:()=>q?"+"+q.xp+" XP y "+nombreDe(q.da):""};
 }
 function tabEstanque(A,m){
-  const e=m.estanque,via=m.conductor.fase===CON_FASE.hecha;
-  return{id:"estanque",de:via?"Don Washington":"La bitácora de Marisol",nombre:"Cámara de Bombeo",donde:TAB_EV,pide:via?"Más adelante el túnel está inundado y el tren no entra. Marín andaba viendo esa bomba.":"El agua no se bota, se cambia de lado.",
+  const e=m.estanque;
+  return{id:"estanque",de:"Catalina",nombre:"Agua",donde:TAB_EV,pide:"Queda agua para un día. Marín dejó la bomba de la Cámara 3 a medio armar, en La Colonia.",
     estado:e.fase===3?"hecha":e.fase||e.sello||e.leida?"va":"hay",
-    ahora:()=>e.fase===4?e.destino?"Uno en la llave, junto a la escalera, y el resto que no deje acercarse a nada.":"La bomba anda. Decidan en la llave adónde va el agua.":e.fase===2?"¡Se reventó! Suban antes que el agua.":e.fase===1?"La bomba está armada. Tiren la palanca.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
-    paga:()=>"+"+EQ_.xp+" XP y la vía seca"};
+    ahora:()=>e.fase===5?e.av<1?"Bajen a la grieta, en el fondo de la piscina B, y tápenla.":"Decidan qué hacer con él, abajo, junto a la grieta.":e.fase===4?"Uno gira la llave junto a la escalera para secar la calle. El resto, que no se le acerque.":e.fase===2?"¡Se abrió la pared! Suban con el agua.":e.fase===1?"La bomba está armada. Lleguen a la palanca sin correr ni disparar.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
+    paga:()=>"+"+EQ_.xp+" XP y agua en la llave"};
 }
 function tabFiltro(m){
   const p=m.filtro,F=FIL_F;
   return{id:"filtro",de:"Rubén",nombre:"El filtro prestado",donde:p.fase===F.vuelve?tabPm():p.fase===F.rastro&&p.vista?null:p.fase===F.rastro?{x:FIL_RASTRO[0][0],z:FIL_RASTRO[0][1]}:filBoca(),
-    pide:"La llave de la reja la andaba trayendo Elisa cuando murió frente al Templo. Se llevaron el cuerpo, y en la calle hay bengalas que nadie de acá prendió. Si la encuentran, tráiganla.",
+    pide:"Alguien prende bengalas frente al portón, y atraen criaturas. Vienen de donde murió Elisa, frente al Templo, y el cuerpo no está. Si la encuentran, tráiganla.",
     estado:p.fase===F.hecha?"hecha":p.fase||p.vista?"va":"hay",
     ahora:()=>p.fase===F.vuelve?"Vuelvan donde Rubén, en PM-01.":p.fase===F.decide?"Decidan qué hacer, al lado de ella.":p.fase===F.abajo?"Sigan las bengalas, sin hacer ruido.":p.vista?"Sigan las bengalas.":"Vayan donde se la llevaron, frente al Templo, y busquen las bengalas.",
-    paga:()=>"+"+FIL_.xp+" XP y la llave de la reja"};
+    paga:()=>"+"+FIL_.xp+" XP y el portón tranquilo de noche"};
 }
 function tabSenal(m){
   const p=m.senal,F=SEN_F,T={x:SEN_.portal.x,z:SEN_.portal.z};
   return{id:"senal",de:"Rubén",nombre:"Señal",donde:p.fase<F.corre?T:tabPm(),
     pide:"El tren tiene corriente, vía y la reja abierta, y nadie sabe a dónde ir. Ariel estaba terminando una antena en lo alto del Templo. Hay que terminarla.",
-    estado:p.fase===F.hecha?"hecha":p.fase||p.vista?"va":p.abierta?"hay":"falta",antes:"Primero, «El filtro prestado».",
+    estado:p.fase===F.hecha?"hecha":p.fase||p.vista?"va":p.abierta?"hay":"falta",antes:"Primero, «Último turno».",
     ahora:()=>p.fase===F.cuelga?"Cuelguen su credencial en el tablero de los runners.":p.fase===F.carga?"El tren tiene poco espacio. Decidan en el andén qué se sube.":p.fase===F.corre?"¡Vuelvan a PM-01! Sigan las flechas de Ariel.":p.fase===F.conecta?"Uno sostiene la conexión. El resto, que no lleguen a la antena.":"Suban al mirador del Templo. Sigan el cable de Ariel.",
     paga:()=>"+"+SEN_.xp+" XP y el tren cargado"};
 }
@@ -88,12 +88,13 @@ function tabPend(A,m){
     estado:q?va?"va":"hay":n>=PEN_.lista.length?"hecha":"falta",antes:"Primero, rescatar a "+OFI_.medica.nombre+".",
     ahora:()=>q?va?q.halla:"Busquen lo que dejó en "+q.deja.lugar+".":"",paga:()=>q?"+"+PEN_.xp+" XP y "+nombreDe(q.da):""};
 }
-// en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Si ganaron la torre sin ella, sigue «Último turno», y al terminarlo, la Cámara de Bombeo y «El filtro prestado»
-const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),K=tabConductor(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o));const E=tabEstanque(A,m);return K.estado==="hecha"?[T,K,E,...(E.estado==="hecha"?[tabFiltro(m),...(m.filtro.fase===FIL_F.hecha?[tabSenal(m)]:[])]:[]),...R]:T.estado==="hecha"?[T,K,...R]:[R[0],T,K,...R.slice(1)];};
-const tableroLista=(A,m)=>{const P=tabPrimeras(A,m);return[...P,...Object.keys(ZON_.misiones).map(z=>tabZona(A,m,z)),
-  ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),tabPend(A,m),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)]),...Object.keys(CAZ_.jefes).map(q=>tabCaceria(m,q))];};
-// lo que se muestra: lo que se puede hacer, lo hecho y, de lo que todavía no, solo lo primero. La bomba no aparece hasta que el tren la pide, salvo que ya la hayan empezado o elegido
-const tableroMuestra=(A,L)=>{const no=L.find(q=>q.estado==="falta"),tren=L.some(q=>q.id==="conductor"&&q.estado==="hecha");return L.filter(q=>q.id===A.sigue||(q.estado==="falta"?q===no:q.id!=="estanque"||q.estado!=="hay"||tren));};
+// en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Con la torre ganada siguen «Agua», «El filtro prestado», «Último turno» y «Señal», y cada una aparece al cumplir la anterior: del tren no se sabe nada antes
+const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o)),L=[T];if(T.estado!=="hecha")return[R[0],T,...R.slice(1)];
+  for(const f of [tabEstanque,(A,m)=>tabFiltro(m),tabConductor,(A,m)=>tabSenal(m)]){const q=f(A,m);if(q.estado==="hecha"||L.at(-1).estado==="hecha"||q.estado==="va")L.push(q);}return[...L,...R];};
+const tableroLista=(A,m)=>{const P=tabPrimeras(A,m),tren=hayOficio(A,"maquinista")||P.some(q=>q.id==="conductor");return[...P,...Object.keys(ZON_.misiones).filter(z=>tren||z!=="anden").map(z=>tabZona(A,m,z)),
+  ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length&&(tren||o!=="maquinista")).map(o=>tabEncargo(A,m,o)),tabPend(A,m),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)]),...Object.keys(CAZ_.jefes).map(q=>tabCaceria(m,q))];};
+// lo que se muestra: lo que se puede hacer, lo hecho y, de lo que todavía no, solo lo primero. La bomba no aparece hasta ganar la torre, salvo que ya la hayan empezado o elegido
+const tableroMuestra=(A,L)=>{const no=L.find(q=>q.estado==="falta"),torre=L.some(q=>q.id==="torre"&&q.estado==="hecha");return L.filter(q=>q.id===A.sigue||(q.estado==="falta"?q===no:q.id!=="estanque"||q.estado!=="hay"||torre));};
 const tabSePuede=q=>q.estado==="hay"||q.estado==="va";
 // la que toca: la elegida, o la primera que se pueda
 const tabToca=q=>tabSePuede(q)&&(!q.libre||q.estado==="va");

@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/conductor.js — reglas de «Último turno», la misión del conductor del tren. Se abre al ganar la torre médica:
+/* Metrorunners · js/juego/conductor.js — reglas de «Último turno», la misión del conductor del tren. Se abre al terminar «El filtro prestado»:
      tunel     entrar por el andén de PM-01 y caminar hasta el tren varado
      sitio     Los Topos tienen cercada la cabina; con la mitad abajo, el ruido trae Pesadillas
      cabina    limpio: abrirla con E
@@ -16,7 +16,7 @@ const conDon=()=>({id:-7,npc:true,aliado:true,humano:{hp:CN_.don.vida},st:Object
 function nuevoConductor(g){
   const p={fase:0,abierta:false,derr:[0,0,0],olas:[0,0,0],olasE:[0,0],lleva:null,pieza:null,puesta:false,campo:false,refuerzo:false,solo:0,t:0,don:conDon(),manos:new Map(),topos:[],malos:[],...topoNuevo()};
   if(!g||typeof g!=="object")return p;
-  const f=CON_FASE;p.abierta=!!g.abierta;
+  const f=CON_FASE;p.abierta=!!g.abierta&&!Array.isArray(g.derr); // una partida de antes la tenía abierta desde la torre: espera su turno
   if(g.fase===f.refugio||g.fase===f.hecha){
     p.abierta=true;p.fase=g.fase;const todo=g.fase===f.hecha;
     p.derr=p.derr.map((_,i)=>todo||Array.isArray(g.derr)&&g.derr[i]===1?1:0);p.olas=p.derr.slice();p.puesta=todo||!!g.puesta;if(TOPO_LADOS.includes(g.trato))p.trato=g.trato;
@@ -24,8 +24,8 @@ function nuevoConductor(g){
   return p;
 }
 const conGuardado=p=>({abierta:p.abierta,fase:p.fase===CON_FASE.hecha?7:p.fase>=CON_FASE.refugio?5:0,derr:p.derr.map(v=>v>=1?1:0),puesta:p.puesta,trato:p.trato});
-// se abre con la torre médica ganada: corriente dada y Ariete vencido
-const conAbre=(p,torre)=>{if(torre.fase===2&&torre.vencido)p.abierta=true;};
+// se abre cuando ya se sabe qué pasó con Elisa
+const conAbre=(p,f)=>{if(f.fase===FIL_F.hecha)p.abierta=true;};
 // en el metro: en red lo dice st.pm; jugando solo, la escena
 const enMetro=j=>!!j.st.pm||!redMundo&&!enRed&&typeof escenas!=="undefined"&&escenas.current==="metro-pm01";
 const conAbierta=()=>!!MISR.conductor&&MISR.conductor.abierta;
@@ -196,10 +196,11 @@ const CON_PRUEBA={conductor:[{abierta:true},CON_ENTRA],"conductor-refugio":[{fas
   "conductor-quita":[{fase:7,trato:"quita"},CON_ENTRA],"conductor-cambio":[{fase:7,trato:"cambio"},CON_ENTRA],"conductor-tren":[{fase:5,derr:[1,1,1],puesta:true},[CN_.anden.x,CN_.anden.y+0.05,-97,0]],
   // la Cámara de Bombeo, con «Último turno» hecho: arriba de la escalera, con la bomba armada junto a la palanca, en la llave, y en el túnel ya seco con cada decisión
   bombeo:[{fase:7,trato:"cambio"},()=>_enPozo(10.2,-4,0.2,Math.PI),{}],"bombeo-palanca":[{fase:7,trato:"cambio"},()=>_enPozo(35.2,13,EQ_.pasillo+0.6,-Math.PI/2),{fase:1,nivel:0,sello:true,leida:true}],
-  "bombeo-llave":[{fase:7,trato:"cambio"},()=>_enPozo(12.7,-4.4,0.2,Math.PI),{fase:4,sello:true,leida:true,rota:true}],
-  "bombeo-colonia":[{fase:7,trato:"cambio"},_conSeca,{fase:3,destino:"colonia"}],"bombeo-refugio":[{fase:7,trato:"cambio"},_conSeca,{fase:3,destino:"refugio"}]},CON_PRUEBAS=Object.keys(CON_PRUEBA);
+  "bombeo-llave":[{fase:7,trato:"cambio"},()=>_enPozo(12.7,-4.4,0.2,Math.PI),{fase:4,calle:1,sello:true,leida:true,rota:true,bomba:true}],
+  "bombeo-grieta":[{fase:7,trato:"cambio"},()=>_enPozo(34,18,EQ_.fondo+0.05,-2.4),{fase:5,sello:true,leida:true}],
+  "bombeo-tapa":[{fase:7,trato:"cambio"},_conSeca,{fase:3,destino:"grieta"}],"bombeo-cierra":[{fase:7,trato:"cambio"},_conSeca,{fase:3,destino:"cierra"}]},CON_PRUEBAS=Object.keys(CON_PRUEBA);
 // A: el alijo de la sala
-function conPrueba(que,A){if(que==="conductor-topos"&&A)for(const [id,n] of Object.entries(CN_.trato.pide))A.stock[id]=(A.stock[id]||0)+n;if(A)DLG_PRUEBA[que]?.[1](A);return nuevoConductor(CON_PRUEBA[que][0]);} // DLG_PRUEBA: dialogos.js
+function conPrueba(que,A){if(que==="conductor-topos"&&A)for(const [id,n] of Object.entries(topoCobra()))A.stock[id]=(A.stock[id]||0)+n;if(A)DLG_PRUEBA[que]?.[1](A);return nuevoConductor(CON_PRUEBA[que][0]);} // DLG_PRUEBA: dialogos.js
 const conPruebaEn=que=>{const a=CON_PRUEBA[que][1];return typeof a==="function"?a():a;};
 // cómo parte la Cámara de Bombeo en esos atajos; null en los que no la tocan
-function conPruebaPozo(que){const g=CON_PRUEBA[que]?.[2];if(!g)return null;const e=nuevoEstanque(g);if(g.fase===4)e.fase=4;return e;}
+function conPruebaPozo(que){const g=CON_PRUEBA[que]?.[2];if(!g)return null;const e=nuevoEstanque(g);if(g.fase===4)Object.assign(e,{fase:4,calle:1});return e;}
