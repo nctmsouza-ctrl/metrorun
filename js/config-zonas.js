@@ -67,7 +67,7 @@ CONFIG.zonas={
             {id:"acero",nombre:"ACERO BUENO",prop:"carrete",x:257.5,y:0.2,z:-93.5,giro:1.57,ola:3,sale:[[251.4,-112.2],[251,-71],[236.2,-99.4]],tipos:["apretados","atrasado","balon"]}]},
           {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",prop:"cajafuerte",x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:60,n:6,sale:[[391.4,-170.6],[391,-163],[405,-181.8]],
             dice:"Despacio con el disco. ¡Despacio! Ya, dale no más.",listo:"¡Se abrió! Saquen todo y vuelvan calladitos."}],
-        fin:"Mi tío lloraría si viera esto. Pásenme los materiales y armo la mesa fina.",da:{polvora:8,plates:1}}
+        fin:"Mi tío lloraría si viera esto. Pásenme los materiales y armo la mesa fina.",da:{polvora:8,vest:1}}
     ],
     anden:[
       {de:"maquinista",nombre:"Vía libre",

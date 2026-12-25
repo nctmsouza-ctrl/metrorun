@@ -57,17 +57,17 @@ _el que ya ayudaron se va: m/s tranquilo y perseguido · m a los que una criatur
 
 ## js/config-suelo.js — 3 KB, 31 líneas
 
-## js/juego/botin.js — 8 KB, 160 líneas
+## js/juego/botin.js — 8 KB, 159 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
-`LOOT_TABLES:5` `LOOT_BY_KIND:115` `lootTableFor:139` `rollLoot:145`
+`LOOT_TABLES:5` `LOOT_BY_KIND:114` `lootTableFor:138` `rollLoot:144`
 
-## js/juego/cuadricula.js — 6 KB, 117 líneas
+## js/juego/cuadricula.js — 6 KB, 118 líneas
 _[[id,cantidad]…] guardadas en otra versión → las de hoy: lo que ya no existe se convierte o desaparece (CONFIG_
-`cosasDeHoy:6` `crearCuadricula:13` `hueco:19` `repartir:27`
+`cosasDeHoy:7` `crearCuadricula:14` `hueco:20` `repartir:28`
 
-## js/backpack.js — 19 KB, 350 líneas
+## js/backpack.js — 19 KB, 352 líneas
 _armas y munición: los números están en CONFIG (js/config.js)_
-`RAN:19` `DEFAULT_ROLE:42` `MOCH:52` `ponerNivel:59` `rejilla:61` `add:77` `spend:86` `equipar:96` `darArma:102` `intentar:110` `tomarOtra:121` `ponerEnRanura:126` `sacarDeRanura:138` `soltar:146` `armaTraje:162` `equipoInicial:184` `begin:200` `use:218` `craft:257` `recetas:268` `cargar:278` `exportState:290` `importState:294`
+`RAN:18` `DEFAULT_ROLE:40` `MOCH:50` `ponerNivel:57` `rejilla:59` `add:75` `spend:84` `equipar:94` `darArma:100` `intentar:108` `tomarOtra:119` `ponerEnRanura:124` `sacarDeRanura:136` `soltar:144` `armaTraje:160` `equipoInicial:182` `begin:198` `use:216` `craft:255` `recetas:266` `cargar:276` `exportState:288` `importState:292`
 
 ## js/core/arranque.js — 5 KB, 72 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
@@ -1123,9 +1123,9 @@ _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado 
 _caja: medio ancho, medio largo, abajo, arriba y cuánto va adelante del centro (m): los tiros y el cuerpo usan _
 `pesEstorba:21` `rayoCaja:28` `CAM_FELIZ:37` `camTurno:39` `camSuelta:40`
 
-## js/juego/pesadillas-citypoint.js — 3 KB, 52 líneas
-_caja: [medio ancho, medio largo, abajo, arriba, cuánto va adelante del centro] (m)_
-`CP_FRENTE:16` `cpMide:18`
+## js/juego/pesadillas-citypoint.js — 1 KB, 18 líneas
+_alto y ancho que reciben los tiros según cómo está; lo calculan el servidor y cada pantalla, cada uno por su c_
+`CP_FRENTE:9` `cpMide:11`
 
 ## js/juego/pesadillas-pliegue.js — 7 KB, 75 líneas
 _¿está parada, con el pecho a la vista?_
@@ -1138,6 +1138,10 @@ _caja, suelta, botado: [medio ancho, medio largo, abajo, arriba, cuánto va adel
 ## js/juego/pesadillas-ovillo.js — 10 KB, 105 líneas
 _¿tiene las placas separadas, con la luz a la vista?_
 `OVI_CERRADO:23` `oviAlto:29` `oviMide:30` `oviRumbo:56`
+
+## js/juego/pesadillas-recado.js — 14 KB, 172 líneas
+_x[1] de la que la espera: de dónde viene la luz, a qué velocidad y a qué distancia, en un solo número_
+`REC_ABIERTA:24` `recEco:31` `recAlto:38` `recMide:39` `recDa:43` `recPara:47` `recPide:52` `recHereda:54` `recEntrega:60` `recToca:62` `recVuelta:74`
 
 ## js/juego/pesadillas-horapunta.js — 15 KB, 185 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
@@ -1468,9 +1472,7 @@ _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
 `camBlanco:54` `PES_FORMA:60` `camRevienta:67` `PES_SFX:71` `camBocas:90` `camVoz:96` `camMareo:103` `pesGrandeImpacto:107`
 
-## js/juego/pesadillas-citypoint-vista.js — 5 KB, 60 líneas
-_hacia dónde queda quien está cerca: [giro, alto], con tope_
-`mira:13`
+## js/juego/pesadillas-citypoint-vista.js — 2 KB, 22 líneas
 
 ## js/juego/pesadillas-pliegue-vista.js — 21 KB, 155 líneas
 _varillas: ángulo desde la cabeza hacia afuera, abiertas · cerradas: hacia dónde apunta cada una [afuera, arrib_
@@ -1483,6 +1485,10 @@ _el pie que quedó muy atrás da el paso ya: no arrastra el cuerpo_
 ## js/juego/pesadillas-ovillo-vista.js — 20 KB, 137 líneas
 _lo calculan ov.py y pliega_o.py: cuánto gira cada vértebra respecto de la anterior para cerrar la rueda (grado_
 `REL:10` `PLIEGA:11` `CARA:12` `COLA:24` `CUBRE:79` `PANZA:80` `oviPide:82` `oviAvisos:112`
+
+## js/juego/pesadillas-recado-vista.js — 20 KB, 164 líneas
+_pit, baja, ade…: hacia dónde se echa el cuerpo · pie: null hace bocina; si no, a dónde van las piernas [afuera_
+`BOCA:18` `ALZA:73` `ENCOGE:74` `recPide_:77` `LUZ:96` `NUC:99` `BRASAS:100` `luces:101` `borra:102` `alumbra:105` `brasas:107` `luzPaso:109` `recAvisos:146` `cuelloDuro:155`
 
 ## js/juego/pesadillas-horapunta-gente.js — 19 KB, 218 líneas
 `HORA_GENTE:3`

@@ -5,7 +5,8 @@
   - Del traje: Atleta subfusil 9 mm, Ingeniero clavadora, Médica pistola 9 mm, Veterinario carabina .22, Grafitera y Músico revólver .38.
   - Del personaje: Atleta ballesta, Ingeniero, Grafitera y Músico escopeta de bombeo, Médica fusil 5,56, Veterinario cerrojo .308.
   - Fierros: tubo, machete, hacha. Lanzables: molotov y bengala.
-  - Salieron once. Quien las tenía guardadas recibe la que las reemplaza (`CONFIG.armasViejas`). El dardo de la Médica es habilidad, no arma (`DARDO` en `armas.js`).
+  - Salieron once. Quien las tenía guardadas recibe la que las reemplaza (`CONFIG.cosasViejas`). El dardo de la Médica es habilidad, no arma (`DARDO` en `armas.js`).
+- **Chaleco:** hay uno solo (`vest`): quita 6 de daño por golpe y pesa 3 kg. El de placas que alguien tenga guardado pasa a ser este; si tenía los dos en la mochila, el de más queda en chatarra.
 - Retroceso calculado según cartucho y peso. Cada arma usa su propia munición.
 - **Sensación de armas (por jugar, 2026-12-20):** daño parejo por cartucho (`CONFIG.armas`), patrón de retroceso propio y fijo por arma (`CONFIG.retroceso.patron`; agachado patea 25 % menos), recarga en pasos que suenan y se ven a la vez (`pasos`), miras alineadas al apuntar en primera persona y marcas de bala que se borran a los 45 s. Los demás jugadores todavía no ven tu recarga ni oyen tu silenciador.
 - **Peso del combate (por jugar, 2026-12-24):** al recibir, la vista cede, tiembla, se oscurece el borde por donde vino y suena desde ahí, todo según la parte de la vida que quitó (`js/juego/dano-vista.js`; quien golpea avisa con `danoDe(e)` antes de `hurt`). Al pegar, herir suena a carne, matar a hueso y último aliento, el cuerpo suena al caer y un golpe fuerte deja clavada a la criatura 60 ms (`js/juego/pegada-vista.js`; no cambia daño ni cadencia). Números en `CONFIG.pelea`.

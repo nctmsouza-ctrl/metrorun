@@ -39,7 +39,7 @@ async function abrir(b, url, boton) {
     w.alijo.abre = { taller: 2 }; // sus misiones ya hechas (tests/zonas.js)
     for (const n of [1, 2]) { pone({ rota: 4, herram: 1, pieza: 1, circuit: 20, scrap: 45 }); await hasta('materiales ' + n, () => aprieta('Taller de nivel ' + (n + 1))); await hasta('nivel en los dos ' + n, async () => await A.evaluate(n => ciclo.alijo.taller === n, n) && await B.evaluate(n => ciclo.alijo.taller === n, n)); }
     const l3 = await lista(A);
-    prueba('niveles', l1.titulo === 'Taller · nivel 1' && l1.h3 === 'Reparar y fabricar' && l1.L.some(t => /Chaleco liviano/.test(t)) && !l1.L.some(t => /Balas/.test(t)) && l3.L.some(t => /Balas 9 mm ×50/.test(t)) && l3.L.some(t => /Silenciador/.test(t)), { l1, n3: l3.L.length });
+    prueba('niveles', l1.titulo === 'Taller · nivel 1' && l1.h3 === 'Reparar y fabricar' && l1.L.some(t => /^Chaleco/.test(t)) && !l1.L.some(t => /Balas/.test(t)) && l3.L.some(t => /Balas 9 mm ×50/.test(t)) && l3.L.some(t => /Silenciador/.test(t)), { l1, n3: l3.L.length });
 
     // ---- fabricar balas y poner un silenciador: se gasta el alijo compartido y el arma cambia
     pone({ scrap: 60, polvora: 10, circuit: 20, rota: 1 }); const b0 = await A.evaluate(() => backpack.quantity('b9')), ruido = await A.evaluate(() => armaMia('pistol').ruido);
@@ -76,7 +76,7 @@ async function abrir(b, url, boton) {
     prueba('rescate', !antes, { antes });
 
     // ---- se guarda con la partida del que la creó; el chaleco llega al servidor; lo raro no rompe la sala
-    const g = await A.evaluate(() => { backpack.add('vest', 1); backpack.ponerEnRanura('vest', 'chaleco'); cicloGuardar(); return ({ ...redGuardado(), inf: PJ.en.inf, arm: PJ.en.arm }); }); await hasta('chaleco', () => ja.armadura === 4);
+    const g = await A.evaluate(() => { backpack.add('vest', 1); backpack.ponerEnRanura('vest', 'chaleco'); cicloGuardar(); return ({ ...redGuardado(), inf: PJ.en.inf, arm: PJ.en.arm }); }); await hasta('chaleco', () => ja.armadura === 6);
     await A.evaluate(() => red.ws.send('{"t":"c","c":[],"u":[["taller","__proto__","x"],["taller","hace",1e9],["taller","mod","pistol:__proto__"],["taller","cambia","__proto__:0"],["taller","repara"],["alijo","mejora","taller"],["alijo","mejora","__proto__:0"]]}')); await wait(300);
     prueba('guardado', g.alijo.taller === 2 && g.alijo.enc.mecanico === 1 && g.alijo.gente.includes('medica') && g.arm.m.pistol.length === 2, { taller: g.alijo.taller, gente: g.alijo.gente, arm: g.arm });
     prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1 && w.alijo.taller === 2, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
