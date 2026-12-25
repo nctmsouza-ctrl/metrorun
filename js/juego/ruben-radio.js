@@ -39,10 +39,10 @@ const RUBEN_GUION={
   bo_fin:{txt:"Cuando llegaron no se movió. Me quedé pensando en eso."},
   via_bengalas:{txt:"Esas bengalas... ¿cuántas hay?"},
   // misión 4, «El filtro prestado»: Elisa (filtro-vista.js). Solo escritas
-  asigna_filtro:{txt:"Falta la llave de la reja, y esa la andaba trayendo Elisa. Salió con otros cuatro a buscar gente frente al Templo, y se la llevaron. En la calle hay bengalas que nadie de acá prendió. Síganlas. Y si la encuentran, tráiganmela."},
+  asigna_filtro:{txt:"Falta la llave de la reja, y esa la andaba trayendo Elisa cuando murió frente al Templo. Se llevaron el cuerpo. En la calle hay bengalas que nadie de acá prendió. Síganlas. Y si la encuentran, tráiganmela."},
   el_rastro:{txt:"Así las ponía ella, una cada media cuadra. Pasó por la puerta y no golpeó. Sigan."},
   el_baja:{txt:"Eso es el estacionamiento del Mercado. Hay varias ahí abajo, y casi no ven: van donde hay ruido. Caminen."},
-  el_ve:{txt:"¿La encontraron?... Contesten. ¿Está bien?"},
+  el_ve:{txt:"¿La encontraron?... Contesten. ¿Es ella?"},
   el_llegan:{urge:1,txt:"Van más para allá. Frénenlas lejos de ella, y sin armar escándalo."},
   el_pregunta:{txt:"Volvieron. ¿Qué encontraron?"},
   el_verdad:{txt:"Gracias por decírmelo de frente. Sacó a once de la calle. Esta vez alguien fue por ella."},

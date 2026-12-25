@@ -4,7 +4,7 @@ r_huida_corre|[low, tense] Ese dron es mío... por ahí te veo. [firmly] Corre, 
 r_huida_salta|[low, fast, warning] Cuando golpee el suelo viene una onda. ¡SÁLTALA! [gruff] Y no te demorí... ese filtro da justo para llegar.
 r_huida_desliza|[low, urgent] Si la escuchái gritar, viene un rayo alto. Tírate al suelo y pasa por debajo. [barking] ¡No te quedí parado!
 r_huida_marcas|[gruff, quick] Mira el suelo: donde se pone rojo... pegan. ¡Cambia de lado!
-r_huida_elisa|[low, worried] Elisa, ¿me copias? ... [softly] Elisa. ... [swallows, firm again] Tú sigue. ¿Veí la luz celeste? Ese es mi portón.
+r_huida_elisa|[low, grieving] Por aquí volvía siempre Elisa. ... [swallows, firm again] Hoy te toca a ti. [low, urgent] ¿Veí la luz celeste? Ese es mi portón.
 r_huida_ruben|[relieved, low] Ese es el portón... y se corre solo. [urgent] Baja la escalera y golpea la compuerta.
 r_corrige_0|[barking, low] ¡Para el otro lado! ¡Date la VUELTA!
 r_corrige_1|[gruff] Por ahí no. ¡A tu IZQUIERDA!
@@ -16,8 +16,8 @@ r_ve_caida|[worried, low] Te perdí un segundo. [relieved, firm] Ya, arriba... �
 r_cine_0|[hushed, tense] La bengala cayó al lado suyo... ¿La ven?
 r_cine_1|[low, grim] Hay cinco cosas... ENORMES entre medio.
 r_cine_2|[worried] Elisa, contesta. ¿Lo encontraste?
-r_cine_3|[confused] ¿Elisa? [suspicious, low] ¿Quién tiene esa radio?
-r_cine_4|[sighs] Da lo mismo. [firm, low] Corre. Yo te traigo.
+r_cine_3|[low, shaken] Elisa cayó. [firm, urgent] Tú, el de su radio.
+r_cine_4|[low, hard] No la mirí. [barking] ¡Corre! [firm, low] Yo te traigo.
 r_llega_0|[low, hoarse] Llegaste. ... [quiet, heavy] No tení que contarme nada. [swallows] Los escuché por la radio... [voice tight] y los vi por el dron.
 r_llega_1|[grieving, low] Elisa te puso su filtro. [slowly, voice tight] Y Manuel, Marín, Ariel y Giuliano... [firm, proud] aguantaron para que alcanzarai a correr.
 r_llega_2|[hoarse, defeated] Cierren la compuerta.

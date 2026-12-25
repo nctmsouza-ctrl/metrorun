@@ -20,7 +20,7 @@ const ve = (n, ok, d = '') => { if (!ok) fallas++; console.log((ok ? '✔ ' : '�
       if (typeof initAudio === 'function') initAudio(); vozTrae(); for (let i = 0; i < 40 && !VOZ.hay.size; i++) await dorm(50); d.hay = VOZ.hay.size;
       const pasa = async (s, f) => { const t = performance.now(); while (performance.now() - t < s * 1000) { updRadio(0.03); f && f(); await dorm(30); } };
       // por radio
-      radioAbrir(null); RADIO.cola.length = 0; radio('x', 'Da lo mismo. Corre. Yo te traigo.', '#ffcf8a', 'RUBÉN'); await pasa(0.7); d.suena = vozSuena(); d.radio = VOZ.va && !VOZ.va.c;
+      radioAbrir(null); RADIO.cola.length = 0; radio('x', 'No la mirí. Corre. Yo te traigo.', '#ffcf8a', 'RUBÉN'); await pasa(0.7); d.suena = vozSuena(); d.radio = VOZ.va && !VOZ.va.c;
       await dorm(700); d.pausa = !vozSuena(); await pasa(0.3); d.vuelve = vozSuena();
       radio('y', 'Se te acaba el aire.', '#ff5060'); d.corta = !vozSuena() && !VOZ.va; radioAbrir(null); RADIO.cola.length = 0;
       // en persona: un cuerpo de verdad, con la boca, la mano y la cabeza
@@ -33,6 +33,7 @@ const ve = (n, ok, d = '') => { if (!ok) fallas++; console.log((ok ? '✔ ' : '�
       // alguien sin grabación también mueve la boca
       st.pm = true; radioContesta('Hola, esto no está grabado en ninguna parte.', '#d8cfae', 'NACHO'); let sin = 0; await pasa(1.2, () => { mueve(); sin = Math.max(sin, K.habla.a); }); d.sinVoz = sin; d.muda = !vozSuena(); radioAbrir(null); st.pm = met;
       d.llega = INT_LLEGA.map(([s, f]) => [s, f()]).filter(([, t]) => t !== '...').map(([s, t], i, L) => [vozDe(t)?.[0], +((L[i + 1]?.[0] ?? INT_LLEGA_FIN) - s - (vozDe(t)?.[1] ?? 99)).toFixed(2), t.includes('?')]);
+      d.elisa = [...INT_CINE.filter(q => q[0] > INT_CAE).map(q => typeof q[1] === 'function' ? q[1]() : q[1]), ...INT_RADIO.map(q => q[2]()), ...INT_LLEGA.map(q => q[1]())].filter(t => /Elisa[,.?]? *(¿|\.\.\. Elisa)|¿[^?]*Elisa/.test(t));
       vozCine('RUBÉN: «Elisa, contesta. ¿Lo encontraste?»'); await dorm(60); updVoces(); d.cine = VOZ.va?.e?.[0]; vozParte(null); return d;
     }, G);
     ve('las ' + G.length + ' frases tienen su voz y ninguna se cruza', !r.sin.length && !r.otra.length, [...r.sin, ...r.otra].join(' '));
@@ -41,7 +42,7 @@ const ve = (n, ok, d = '') => { if (!ok) fallas++; console.log((ok ? '✔ ' : '�
     if (HAY) { ve('suena por la radio, se calla en pausa, retoma y lo urgente la corta', r.hay === G.length && r.suena && r.radio && r.pausa && r.vuelve && r.corta, r); ve('en persona suena, y el texto la espera', r.suenaAqui && r.espera > 3, r.espera); }
     else ve('sin grabaciones el juego sigue solo con texto', !r.suena && r.corta && !r.suenaAqui && r.espera === 0);
     ve('al hablar mueve la boca y las manos, y después las suelta', r.persona === 'mecanico' && r.abre > 0.5 && r.cruces >= 5 && r.mano > 0.4 && r.cierra, { abre: +r.abre.toFixed(2), cruces: r.cruces, mano: r.mano, cierra: r.cierra });
-    ve('quien no tiene grabación igual mueve la boca', r.sinVoz > 0.4 && r.muda, +r.sinVoz.toFixed(2)); ve('la cinemática también lo encuentra', r.cine === 'r_cine_2', r.cine); ve('en la llegada Rubén no pregunta nada y ninguna frase corta a la anterior', r.llega.every(q => q[0] && q[1] > 0 && !q[2]), r.llega); ve('sin errores', !errs.length, errs.join(' | '));
+    ve('quien no tiene grabación igual mueve la boca', r.sinVoz > 0.4 && r.muda, +r.sinVoz.toFixed(2)); ve('la cinemática también lo encuentra', r.cine === 'r_cine_2', r.cine); ve('en la llegada Rubén no pregunta nada y ninguna frase corta a la anterior', r.llega.every(q => q[0] && q[1] > 0 && !q[2]), r.llega); ve('desde que Elisa muere, Rubén no la llama ni pregunta por ella', !r.elisa.length, r.elisa); ve('sin errores', !errs.length, errs.join(' | '));
   } catch (e) { ve('voces', false, e.message); } finally { await b.close(); s.close(); }
   process.exit(fallas ? 1 : 0);
 })();

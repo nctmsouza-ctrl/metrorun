@@ -22,7 +22,7 @@ const SINT={corre:"Ese dron es mío: por ahí te veo. Corre, y no aflojí. Sigue
 for(const [,ev,f] of saca("js/juego/intro-vista.js","INT_RADIO",{teclaVe:k=>TEC[k]}))pon("r_huida_"+ev,r,f(),SINT[ev],"urge");
 ["¡Para el otro lado! ¡Date la vuelta!","Por ahí no. ¡A tu izquierda!","Por ahí no. ¡A tu derecha!","¿Por qué parái? Los tení encima. ¡Muévete!"].forEach((t,i)=>pon("r_corrige_"+i,r,t,"","urge"));
 {const V=saca("js/juego/intro-dron.js","INT_VE");for(const k in V)pon("r_ve_"+k,r,V[k],"","urge");}
-["La bengala cayó al lado suyo. ¿La ven?","Hay cinco cosas enormes entre medio.","Elisa, contesta. ¿Lo encontraste?","¿Elisa? ¿Quién tiene esa radio?","Da lo mismo. Corre. Yo te traigo."].forEach((t,i)=>pon("r_cine_"+i,r,t));
+["La bengala cayó al lado suyo. ¿La ven?","Hay cinco cosas enormes entre medio.","Elisa, contesta. ¿Lo encontraste?","Elisa cayó. Tú, el de su radio.","No la mirí. Corre. Yo te traigo."].forEach((t,i)=>pon("r_cine_"+i,r,t));
 ["Llegaste. ... No tení que contarme nada. Los escuché por la radio y los vi por el dron.","Elisa te puso su filtro. Y Manuel, Marín, Ariel y Giuliano aguantaron para que alcanzarai a correr.","Cierren la compuerta.",
   "Eran todos los que teníamos. Ahora el único runner soi tú.","Eran todos los que teníamos. Ahora los únicos runners son ustedes.","Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."].forEach((t,i)=>pon("r_llega_"+i,r,t));
 const G=saca("js/juego/ruben-radio.js","RUBEN_GUION");

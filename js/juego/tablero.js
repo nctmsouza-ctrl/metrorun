@@ -60,7 +60,7 @@ function tabEstanque(A,m){
 function tabFiltro(m){
   const p=m.filtro,F=FIL_F;
   return{id:"filtro",de:"Rubén",nombre:"El filtro prestado",donde:p.fase===F.vuelve?tabPm():p.fase===F.rastro&&p.vista?null:p.fase===F.rastro?{x:FIL_RASTRO[0][0],z:FIL_RASTRO[0][1]}:filBoca(),
-    pide:"La llave de la reja la andaba trayendo Elisa. Se la llevaron frente al Templo, y en la calle hay bengalas que nadie de acá prendió. Si la encuentran, tráiganla.",
+    pide:"La llave de la reja la andaba trayendo Elisa cuando murió frente al Templo. Se llevaron el cuerpo, y en la calle hay bengalas que nadie de acá prendió. Si la encuentran, tráiganla.",
     estado:p.fase===F.hecha?"hecha":p.fase||p.vista?"va":"hay",
     ahora:()=>p.fase===F.vuelve?"Vuelvan donde Rubén, en PM-01.":p.fase===F.decide?"Decidan qué hacer, al lado de ella.":p.fase===F.abajo?"Sigan las bengalas, sin hacer ruido.":p.vista?"Sigan las bengalas.":"Vayan donde se la llevaron, frente al Templo, y busquen las bengalas.",
     paga:()=>"+"+FIL_.xp+" XP y la llave de la reja"};

@@ -118,7 +118,7 @@ const INT_RADIO=[
   [0.06,"salta",()=>"Cuando golpee el suelo viene una onda. Sáltala, "+teclaVe("Space")+". Y no te demorí: ese filtro da justo para llegar."],
   [0.17,"desliza",()=>"Si la escuchái gritar, viene un rayo alto. "+teclaVe("KeyC")+" y pasái por debajo. ¡No te quedí parado!"],
   [0.45,"marcas",()=>"Mira el suelo: donde se pone rojo, pegan. Cambia de lado."],
-  [0.66,"elisa",()=>"Elisa, ¿me copias? ... Elisa. ... Tú sigue. ¿Veí la luz celeste? Ese es mi portón."],
+  [0.66,"elisa",()=>"Por aquí volvía siempre Elisa. ... Hoy te toca a ti. ¿Veí la luz celeste? Ese es mi portón."],
   [0.85,"ruben",()=>"Ese es el portón y se corre solo. Baja la escalera y golpea la compuerta con "+teclaVe("KeyE")+"."]];
 // entre medio, si uno se desvía o se queda parado, él lo corrige. Los segundos van en CONFIG.intro.guia
 function introGuia(dt,u){
@@ -154,7 +154,7 @@ function introAire(dt){
 function introHuye(dt){
   const G=introArma(),E=introCuerpo("el",introElenco().lider,2),C=INT_.despierta,av=introAvance(st.x,st.z),D=INT.dichas;
   for(const [k,ev,f] of INT_RADIO)if(av>=k&&!D.has(ev)){
-    if(ev!=="corre"&&(INT.t<2.5||vozFalta()>0&&vozFalta()<2))break; // si le queda poco, termina lo que está diciendo
+    if(ev!=="corre"&&INT.t<2.5||vozFalta()>0&&vozFalta()<2)break; // si le queda poco, termina lo que está diciendo: también el «Yo te traigo» de la cinemática
     for(const q of INT_RADIO)if(q[0]<=k)D.add(q[1]);
 introRadio(f(),"#ffcf8a","RUBÉN");
   }
