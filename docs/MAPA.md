@@ -1440,9 +1440,9 @@ _quien manda levanta la cabeza; los otros dos se dejan llevar_
 _hacia dónde queda quien está cerca: [giro, alto], con tope_
 `mira:16` `APUNTA:107` `tabTieso:114`
 
-## js/juego/pesadillas-pliegue-vista.js — 21 KB, 153 líneas
+## js/juego/pesadillas-pliegue-vista.js — 21 KB, 154 líneas
 _varillas: ángulo desde la cabeza hacia afuera, abiertas · cerradas: hacia dónde apunta cada una [afuera, arrib_
-`PLI:8` `CARA:13` `VAR:28` `arma:67` `LISTA:78` `pide:79` `roce:108` `piel:115` `avisa:131` `zona:137` `alPegar:142`
+`PLI:8` `CARA:13` `VAR:29` `arma:68` `LISTA:79` `pide:80` `roce:109` `piel:116` `avisa:132` `zona:138` `alPegar:143`
 
 ## js/juego/pesadillas-horapunta-gente.js — 19 KB, 218 líneas
 `HORA_GENTE:3`
