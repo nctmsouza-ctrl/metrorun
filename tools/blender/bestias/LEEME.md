@@ -6,5 +6,6 @@ Los pasos usan carpetas de trabajo fijas: `/root/w` (estos archivos), `/root/mh`
 4. `ZF.py` y `PF.py`: huesos y `.glb`. `empaca.py`: de `.glb` a `modelos/bestias/<cual>.bin`, el formato que lee `js/juego/bestias-vista.js`.
 
 Los huesos van también en `js/juego/bestias-huesos.js`: los escribe `huesos.py`, después de `ZF.py` y `PF.py`.
+El volumen de la cabeza que el pelo no puede cruzar va en `js/juego/bestias-cara.js`: lo escribe `choque_pelo.py` desde los `.glb`. Hay que repetirlo si cambia la cabeza.
 
 Créditos, todo CC0: anatomía base de MakeHuman; texturas de Poly Haven (trident_maple_bark, japanese_camphor_bark, eucalyptus_bark, rock_boulder_cracked, sandstone_cracks, rough_linen, hessian_230).

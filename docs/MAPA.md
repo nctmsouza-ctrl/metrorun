@@ -1228,11 +1228,15 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 ## js/juego/bestias-huesos.js — 25 KB, 29 líneas
 `BES_HUESOS:4`
 
+## js/juego/bestias-cara.js — 14 KB, 31 líneas
+_radio de la piel de la pieza c hacia (dx,dz) a la altura y, con el hueso en reposo; 0 si ahí no hay nada_
+`BES_CARA_N:6` `BES_CARA:7` `besRadio:19` `BES_CARA_T:21` `besCaraTex:22` `besCara:25`
+
 ## js/juego/bestia-cuerpos.js — 8 KB, 51 líneas
 _f: en qué momento del ciclo pisa cada una (atrás derecha, adelante derecha, atrás izquierda, adelante izquierd_
 `BES_CUERPO:7`
 
-## js/juego/bestia-marcha.js — 37 KB, 253 líneas
+## js/juego/bestia-marcha.js — 38 KB, 255 líneas
 _exacto para cualquier dt: no explota con cuadros largos_
 `PELO:16`
 

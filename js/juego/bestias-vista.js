@@ -102,13 +102,13 @@ function besMaterial(k,n,m,tx,U){
   x.onBeforeCompile=s=>{
     // pelo: la normal ya apunta hacia afuera por los dos lados de la tira; la raíz se deshilacha y el brillo corre a lo largo de la hebra
     // color de vértice: fase, tono y cuánto la mece el viento. De lejos la hebra es más fina que un punto: se engruesa para que el pelo no se transparente
-    if(n==="pelo"){besMece(s,U);s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+    if(n==="pelo"){besMece(s,U);besCara(s,k,m.hu);s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
 {vec2 q=vMapUv*vec2(1024.,2048.);float l=max(0.,.5*log2(max(dot(dFdx(q),dFdx(q)),dot(dFdy(q),dFdy(q)))));diffuseColor.a=min(1.,diffuseColor.a*(1.+.32*l))*(1.-smoothstep(.7,.96,q.y/2048.)*min(1.,l*.4));diffuseColor.a*=smoothstep(vColor.g*.02,vColor.g*.02+.012,vMapUv.y);diffuseColor.rgb*=1.+1.3*vColor.g*vColor.g;}`).replace("#include <color_fragment>","").replace("#include <lights_physical_fragment>","#include <lights_physical_fragment>\nmaterial.roughness=max(material.roughness,.6);material.specularColorBlended*=.3;material.specularF90*=.12;").replace("#include <normal_fragment_begin>","vec3 normal=normalize(vNormal);\nvec3 nonPerturbedNormal=normal;float faceDirection=1.;");}
     if(n==="velo"){besMece(s,U);s.fragmentShader=s.fragmentShader.replace("#include <color_fragment>","");}
     if(D)besConDetalle(s,D);
     if(n==="cuerpo"){s.uniforms.res=U.res;s.uniforms.pec=U.pec;s.vertexShader="uniform float res;uniform vec4 pec;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n{vec3 q=(position-pec.xyz)/pec.w;transformed+=q*vec3(1.,.5,.6)*res*exp(-dot(q,q)*1.6);}");}
     besComun(s,U,n==="pelo"?.3:1);};
-  if(n==="pelo"||n==="velo")x.vertexColors=x.alphaToCoverage=true;x.customProgramCacheKey=()=>"bes_"+n;return x;
+  if(n==="pelo"||n==="velo")x.vertexColors=x.alphaToCoverage=true;x.customProgramCacheKey=()=>"bes_"+n+(n==="pelo"?k:"");return x;
 }
 function besTrae(k){
   const m=BESM[k]||(BESM[k]={k});if(m.pide)return m.pide;
@@ -120,9 +120,9 @@ function besTrae(k){
     const h=m.huesos={},R={};for(const [n,p,x] of E.H){const b=h[n]=new THREE.Bone();b.name=n;R[n]=x;if(p){const a=R[p];b.position.set(x[0]-a[0],x[1]-a[1],x[2]-a[2]);h[p].add(b);}else b.position.set(...x);}
     const gr=m.gr=new THREE.Group();gr.name="bestia_"+k;gr.add(h[E.H[0][0]]);
     const es=new THREE.Skeleton(H.huesos.map(n=>h[n]),H.huesos.map(n=>new THREE.Matrix4().makeTranslation(-R[n][0],-R[n][1],-R[n][2])));m.mallas=[];m.luces=[];
-    for(const q of mallas){const o=new THREE.SkinnedMesh(q.g,besMaterial(k,q.n,H.mats[q.mat],tx,U));o.name="bes_"+q.n;o.bind(es,new THREE.Matrix4());o.boundingSphere=m.bola||(m.bola=new THREE.Sphere(new THREE.Vector3(),85));o.receiveShadow=true;
+    for(const q of mallas){const o=new THREE.SkinnedMesh(q.g,besMaterial(k,q.n,{...H.mats[q.mat],hu:H.huesos},tx,U));o.name="bes_"+q.n;o.bind(es,new THREE.Matrix4());o.boundingSphere=m.bola||(m.bola=new THREE.Sphere(new THREE.Vector3(),85));o.receiveShadow=true;
       if(q.n.startsWith("luz_"))m.luces.push({o,n:q.n.slice(4)});else{o.castShadow=true;o.userData.som=1;if(o.material.alphaTest>0)o.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:o.material.map,alphaTest:.4,side:THREE.DoubleSide});
-        if(q.n==="pelo"||q.n==="velo"){o.customDepthMaterial.vertexColors=true;o.customDepthMaterial.onBeforeCompile=s=>besMece(s,U);}}
+        if(q.n==="pelo"||q.n==="velo"){o.customDepthMaterial.vertexColors=true;o.customDepthMaterial.onBeforeCompile=s=>{besMece(s,U);if(q.n==="pelo")besCara(s,k,H.huesos);};o.customDepthMaterial.customProgramCacheKey=()=>"besSom_"+q.n+(q.n==="pelo"?k:"");}}
       gr.add(o);m.mallas.push(o);}
     for(const l of m.luces){const L=E.luz[l.n],a=R[L.hueso];l.p=L.p;const s=l.s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff5a1c,transparent:true,opacity:BEV.brillo.halo,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.position.set(L.p[0]-a[0],L.p[1]-a[1],L.p[2]-a[2]);s.scale.setScalar(L.r*BEV.brillo.haloTam);h[L.hueso].add(s);}
     while(!BES_S.listo)await besPausa();besMarcas();gr.visible=false;scene.add(gr);await besPausa();compilarEn(scene);await besPausa();m.listo=true;

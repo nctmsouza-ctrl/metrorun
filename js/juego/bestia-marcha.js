@@ -12,8 +12,8 @@ class Resorte{constructor(w,z=1,x=0){this.w=w;this.z=z;this.x=x;this.v=0;}
   // exacto para cualquier dt: no explota con cuadros largos
   a(t,dt){const w=this.w,z=this.z,d=this.x-t;if(z>=1){const c=this.v+w*d,e=Math.exp(-w*dt);this.x=t+(d+c*dt)*e;this.v=(this.v-w*c*dt)*e;}
     else{const q=w*Math.sqrt(1-z*z),e=Math.exp(-z*w*dt),B=(this.v+z*w*d)/q,c=Math.cos(q*dt),s=Math.sin(q*dt),n=e*(d*c+B*s);this.v=-z*w*n+e*q*(B*c-d*s);this.x=t+n;}return this.x;}}
-// peso: cuánto más cae el pelo de la cabeza que lo demás (a este porte, con 9,8 se vería en cámara lenta) · aire: fuerza del viento en m/s², en el pelo de la cabeza y en el resto
-const PELO={peso:2.4,aire:4.6,resto:2.4};
+// peso: cuánto más cae el pelo de la cabeza que lo demás (a este porte, con 9,8 se vería en cámara lenta) · aire: fuerza del viento en m/s², en el pelo de la cabeza y en el resto · cara: a cuántos metros de la piel resbala el mechón
+const PELO={peso:2.4,aire:4.6,resto:2.4,cara:.7};
 // viento lento y con ráfagas, el mismo para todo el pelo: empuja el mechón entero, desde la raíz. d: atraso con que la ráfaga llega a cada parte del cuerpo
 const viento=(t,d,o)=>{t-=d;const r=.72+.28*Math.sin(t*.17+.8);o.x=r*(.30+.80*Math.sin(t*.62)+.30*Math.sin(t*1.13+1.1));o.z=r*(.15+.60*Math.sin(t*.47+2.1)+.25*Math.sin(t*.97+.4));return o;};
 class Bestia{
@@ -219,10 +219,12 @@ class Bestia{
     else if(n==="s")this.suelta();else if(n==="g")this.golpe(a[0]);else if(n==="u")this._pulso(this.R[a[0]],a[1],a[2]);else if(n==="q")this.gesto(a[0]);}
   // --- pelo, crin y mortaja: cadenas con peso propio, chocan con las patas y el suelo
   _cadena(c){const V=this.T.Vector3,H=c.map(n=>this._r(n)),n=H.length,l=[],pa=this.H[H[0].pa],u=H[n-1].r.clone().sub(H[n-2].r);const p=H.map(h=>h.r.clone());p.push(H[n-1].r.clone().add(u));for(let i=0;i<n;i++)l.push(p[i].distanceTo(p[i+1]));
-    return{H,pa,l,x:p.map(()=>new V()),a:p.map(()=>new V()),d:H.map((h,i)=>p[i+1].clone().sub(p[i]).normalize()),n,w:(H[0].r.x+H[0].r.z)*.022,aire:c[0].startsWith("pelo")?PELO.aire:PELO.resto,r:c[0].startsWith("velo")?1.5:c[0].startsWith("pelo")?.9:.6,pelo:c[0].startsWith("pelo"),fu:new V(Math.sign(H[0].r.x),0,0),ti:c[0].startsWith("pelo")?.0016:.003,ri:c[0].startsWith("velo")?.05:c[0].startsWith("pelo")?.05:.09,rz:new V()};}
+    return{H,pa,l,x:p.map(()=>new V()),a:p.map(()=>new V()),d:H.map((h,i)=>p[i+1].clone().sub(p[i]).normalize()),n,w:(H[0].r.x+H[0].r.z)*.022,aire:c[0].startsWith("pelo")?PELO.aire:PELO.resto,r:c[0].startsWith("velo")?1.5:c[0].startsWith("pelo")?.9:.6,pelo:c[0].startsWith("pelo"),cab:/^(pelo|crin)/.test(c[0]),fu:new V(Math.sign(H[0].r.x),0,0),ti:c[0].startsWith("pelo")?.0016:.003,ri:c[0].startsWith("velo")?.05:c[0].startsWith("pelo")?.05:.09,rz:new V()};}
+  // saca un punto de la cabeza hacia el costado que le quede más cerca, con aire para el grosor del mechón
+  _cara(x,cara){const v=this.u[17];for(const{k,h,o,q,d}of cara){if(x.distanceToSquared(o)>d)continue;v.copy(x).sub(h.P).applyQuaternion(q).add(h.r);const X=v.x-k.x,Z=v.z-k.z,r=Math.hypot(X,Z)||1e-3,R=besRadio(k,X,v.y,Z);if(R<.1||r>=R+PELO.cara)continue;const e=(R+PELO.cara-r)/r;v.x+=X*e;v.z+=Z*e;x.copy(v.sub(h.r).applyQuaternion(h.Q).add(h.P));}}
   _cadenas(dt,nueva){
     const u=this.u,q=this.q,h=1/60;this.resto=nueva?0:Math.min(this.resto+dt,.1);const N=Math.floor(this.resto/h+1e-6);this.resto-=N*h;
-    const cap=[];for(const P of this.pat){cap.push([P.h0.P,P.h1.P,P.r0||2.0,1.4],[P.h1.P,P.hm.P,1.4,1.2]);}const capP=this.cad.some(c=>c.pelo)?[...cap,[this._r("cabeza").P,this._r("quijada").P,2.6,1.9]]:cap; // el pelo además resbala por la cara
+    const cap=[];for(const P of this.pat){cap.push([P.h0.P,P.h1.P,P.r0||2.0,1.4],[P.h1.P,P.hm.P,1.4,1.2]);}const cara=(this.D.cara||[]).map(k=>{const h=this._r(k.h);return{k,h,o:u[17].set(k.x,k.y+k.a/2,k.z).sub(h.r).applyQuaternion(h.Q).add(h.P).clone(),q:h.Q.clone().conjugate(),d:(k.a/2+1)**2+(k.max+1)**2};}); // el pelo además resbala por la cara: su forma está en bestias-cara.js
     for(const c of this.cad){const rz=u[14].copy(c.H[0].o).applyQuaternion(c.pa.Q).add(c.pa.P);
       if(nueva||c.rz.distanceToSquared(rz)>900){c.x[0].copy(rz);for(let i=0;i<c.n;i++)c.x[i+1].copy(c.d[i]).applyQuaternion(c.pa.Q).multiplyScalar(c.l[i]).add(c.x[i]);c.x.forEach((x,i)=>c.a[i].copy(x));c.rz.copy(rz);if(nueva){for(let k=0;k<1;k++);}}
       const r0=u[15].copy(c.rz);for(let k=1;k<=N;k++){c.x[0].lerpVectors(r0,rz,k/N);const{x:vx,z:vz}=viento(this.t+k*h,c.w,u[20]);
@@ -232,7 +234,7 @@ class Bestia{
           if(!c.pelo&&c.fu.x){u[21].copy(c.fu).applyQuaternion(c.pa.Q);const e=u[18].subVectors(x,u[16]).dot(u[21]);if(e<0)x.addScaledVector(u[21],-e*.35);}} // el que cuelga de un costado no se mete en el cuerpo
         // largo y rigidez: cada corrección se reparte entre los dos puntos. Si la paga solo el de abajo, la cadena gana energía y las puntas latiguean
         for(let it=0;it<8;it++){
-          if(it===2||it===7)for(let i=1;i<=c.n;i++){const x=c.x[i];for(const[A,B,ra,rb]of c.pelo?capP:cap){const e=u[17].subVectors(B,A),L=e.lengthSq(),f=sat(u[18].subVectors(x,A).dot(e)/L),R=lerp(ra,rb,f)+c.r;u[18].copy(A).addScaledVector(e,f);u[19].subVectors(x,u[18]);const d=u[19].length();if(d<R&&d>1e-4)x.addScaledVector(u[19],(R-d)/d*.6);}
+          if(it===2||it===7)for(let i=1;i<=c.n;i++){const x=c.x[i];if(c.cab)this._cara(x,cara);for(const[A,B,ra,rb]of cap){const e=u[17].subVectors(B,A),L=e.lengthSq(),f=sat(u[18].subVectors(x,A).dot(e)/L),R=lerp(ra,rb,f)+c.r;u[18].copy(A).addScaledVector(e,f);u[19].subVectors(x,u[18]);const d=u[19].length();if(d<R&&d>1e-4)x.addScaledVector(u[19],(R-d)/d*.6);}
             const g=this.suelo(x.x,x.z)+.35;if(x.y<g){x.y=g;c.a[i].x+=(x.x-c.a[i].x)*.3;c.a[i].z+=(x.z-c.a[i].z)*.3;}}
           for(let i=2;i<=c.n;i++){const o=c.x[i-2],x=c.x[i],m=c.l[i-2]+c.l[i-1],d=u[18].subVectors(x,o).length()||1;let k=0;if(d<m*.96)k=(m*.96-d)/d+(m*.04)/d*c.ri;else if(d<m)k=(m-d)/d*c.ri;if(k){if(i>2){o.addScaledVector(u[18],-k*.5);x.addScaledVector(u[18],k*.5);}else x.addScaledVector(u[18],k);}}
           for(let i=1;i<=c.n;i++){const p=c.x[i-1],x=c.x[i],d=u[18].subVectors(x,p).length()||1,k=(c.l[i-1]-d)/d;if(i>1){p.addScaledVector(u[18],-k*.5);x.addScaledVector(u[18],k*.5);}else x.addScaledVector(u[18],k);}

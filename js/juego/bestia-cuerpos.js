@@ -15,7 +15,7 @@ return{nombre:"La Zancuda",H,centro:[0,58,0],largo:32,mano:7,lejos:1.35,
   quieta:{lado:1.3,aire:7,sube:.35,pecho:.5},omo:[{h:"omoR",pata:"RD",k:.5,sube:3},{h:"omoL",pata:"LD",k:.5,sube:3}],
   cuello:["cuello0","cuello1","cuello2","cuello3","cuello4"],cabeza:{nuca:.31,golpe:.55,maxY:1.25,maxP:.7,base:-8,vaga:22,antes:2.5,anda:-3,bote:1.6,fase:2.1,ladea:7,nivel:.82,boca:.35,bocaR:.05,w:[.12,.18,.22,.24,.24],c:[1,.8,.6,.5,.4]},
   boca(b,x,cab){const M=BESTIA_M,q=b.q[4].setFromAxisAngle(b.u[0].set(1,0,0),-(x-.62)*.95);b._pon("quijada",q.premultiply(cab.Q));}, // 0 cerrada · 0,62 como está esculpida · 1 desencajada
-  cadenas:pel,golpe:{y:4,lado:.10,pit:.10,cab:1.6},
+  cara:BES_CARA.zancuda,cadenas:pel,golpe:{y:4,lado:.10,pit:.10,cab:1.6},
   gestos:{
     // baja el cuello y te mira de cerca
     asoma:{dura:11,quieta:true,c:{agacha:[[0,0],[3,16],[7.5,16.5],[10.5,0]],cuello:[[0,0],[1.4,4],[3.4,-7],[7.5,-7.5],[10.5,0]],cabP:[[0,0],[3.4,10],[7.5,12],[10.5,0]],pit:[[0,0],[3,-7],[7.5,-7],[10.5,0]],cabR:[[3,0],[4.6,13],[6,13],[7.2,-7],[9,0]],boca:[[0,.35],[4,.15],[6.6,.2],[7.4,.8],[9.5,.35]]}},
@@ -41,7 +41,7 @@ return{nombre:"El Portón",H,centro:[0,50,0],largo:58,mano:13,lejos:1.1,
     const fa=47.2+z*1.6-bajo,re2=Math.min(1.05,.5*(fa+Math.sqrt(fa*fa+2.2))/14.5);
     for(const[l,s]of[["R",1],["L",-1]]){const n=l+"C",a=b._pon(n+"0",q.setFromEuler(b.e.set(re+te-z*.25-re2,-s*z*.55,s*z*.35,"YXZ")).premultiply(p.Q)),c=b._pon(n+"1",q.setFromEuler(b.e.set(-re*.6+z*.35,s*(.15*(1-z)-z*.75),0,"YXZ")).premultiply(a.Q)),w=b._pon(n+"m",q.setFromEuler(b.e.set(-re*.4-z*.3,-s*z*.3,0,"YXZ")).premultiply(c.Q));
       for(let d=1;d<=5;d++){let Q=w.Q;for(let f=1;f<=3;f++){const o=z*(.16+.05*Math.sin(t*2.3+d))*(d===1?.5:1);Q=b._pon(n+"d"+d+f,q.setFromEuler(b.e.set(0,0,-s*o*(f===1?-1:1),"YXZ")).premultiply(Q)).Q;}}}},
-  cadenas:pel,golpe:{y:5,lado:.14,pit:.10,cab:1.8},
+  cara:BES_CARA.porton,cadenas:pel,golpe:{y:5,lado:.14,pit:.10,cab:1.8},
   gestos:{
     // el cráneo se abre de par en par y el rostro sale a mirar
     abre:{dura:10,quieta:true,c:{boca:[[0,.3],[1.5,.02],[2.5,.02],[3.4,1.06],[7.4,1.0],[8.8,.3]],reza:[[1.8,0],[3.6,1],[7.2,1],[9.2,0]],cuello:[[0,0],[1.8,-16],[3.5,15],[7.4,13],[9.4,0]],cabP:[[0,0],[1.8,-10],[3.6,12],[7.4,10],[9.4,0]],pit:[[0,0],[1.9,-3],[3.6,4],[7.4,4],[9.4,0]],agacha:[[0,0],[1.9,5],[3.5,-.5],[7.4,-.5],[9,0]],cabR:[[3.4,0],[4.2,6],[5,-6],[5.8,5],[6.6,-3],[7.4,0]]}},
