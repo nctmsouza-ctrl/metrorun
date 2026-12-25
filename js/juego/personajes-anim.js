@@ -433,7 +433,7 @@ function actitud(s,hv,K){
 /* ===== El arma en las manos =====
    brazosArma elige los ángulos de los brazos (antes de suavizarlos) y poseArma, ya con el cuerpo puesto, gira el arma para que el
    cañón apunte de verdad a donde corresponde, aunque el tronco y los brazos se balanceen.
-   K.alza: ángulo vertical de la mira · K.tens: arco tensado · K.golpeK: avance del golpe 0 a 1 · K.recargando 0 a 1 · K.patada: retroceso.
+   K.alza: ángulo vertical de la mira · K.golpeK: avance del golpe 0 a 1 · K.recargando 0 a 1 · K.patada: retroceso.
    Los demás jugadores en red solo muestran el arma en reposo. */
 // cómo se sostiene el arma larga (solo dibujo): ángulos del brazo derecho y giro del arma en reposo (rx abajo, ry hacia la izquierda)
 const SOSTEN={shRX:-0.2,elR:1.75,shRZ:-0.1,rx:-0.28,ry:1.2,aShRX:0.95,aElR:1.9,aShRZ:-0.35,aChRY:-0.5,aHdRY:0.45,atras:0.17};
@@ -451,10 +451,6 @@ function brazosArma(s,hv,K){
     if(!s.sliding){const m=clamp((K.alza||0)-0.3,0,1.2);TJ.hdRX=alza*0.5+m*0.25;TJ.spRX+=m*0.1;TJ.chRX+=m*0.16;} // mirando muy arriba, el tronco se echa atrás y la cabeza acompaña
     if(I.tipo==="una"){
       TJ.shRX=1.38+alza;TJ.elR=0.14;TJ.shRZ=-0.22;TJ.shLX=1.3+alza;TJ.elL=0.42;TJ.shLZ=0.52;TJ.chRY+=-0.05;
-    }else if(I.tipo==="arco"){
-      const t=K.tens||0; // mano derecha: el arco; mano izquierda: la cuerda, hasta la mejilla
-      TJ.shRX=1.5+alza;TJ.elR=0.06;TJ.shRZ=-0.1;TJ.chRY+=0.35+0.35*t;TJ.hdRY=-0.3-0.3*t;
-      TJ.shLX=1.35+alza;TJ.elL=lerp(0.5,1.9,t);TJ.shLZ=lerp(0.6,0.15,t);
     }else{
       TJ.shRX=SOSTEN.aShRX+alza;TJ.elR=SOSTEN.aElR;TJ.shRZ=SOSTEN.aShRZ;TJ.shLX=1.32+alza;TJ.elL=0.3;TJ.shLZ=0.5;TJ.chRY+=SOSTEN.aChRY;TJ.hdRY=SOSTEN.aHdRY;
     }
@@ -498,14 +494,14 @@ function poseArma(s,hv,dt,K){
     return;
   } // modelos con manos en postura de agarre: las muñecas giran hacia el arma
   const w=K.apuntaW,r=K.recargando||0;
-  // en reposo: larga, cruzada hacia abajo a la izquierda; arco y pistola siguen al brazo
+  // en reposo: larga, cruzada hacia abajo a la izquierda; la pistola sigue al brazo
   if(I.tipo==="dos"||w>0.01||r>0){
     const rx=r>0?0.35:I.tipo==="dos"?SOSTEN.rx:-1.2,ry=r>0?0.5:I.tipo==="dos"?SOSTEN.ry:0;
     _qE.set(lerp(rx,(K.alza||0)+(K.patada||0)*0.12,w),lerp(ry,0,w),0,"YXZ");
     _qB.setFromEuler(_qE);_qA.multiply(_qB);
   }else _qA.set(0,0,0,1);
   // reposo pegado al antebrazo: pistola y tubo apuntan hacia abajo siguiendo la mano
-  _qE.set(I.tipo==="arco"?-0.1:I.tipo==="golpe"?(K.golpeK>0?-1.35:-0.75):-1.2,0,0,"XYZ");_qB.setFromEuler(_qE);
+  _qE.set(I.tipo==="golpe"?(K.golpeK>0?-1.35:-0.75):-1.2,0,0,"XYZ");_qB.setFromEuler(_qE);
   const libre=I.tipo==="dos"?1-K.llevaW:r>0?0:1-w;
   g.quaternion.copy(_qA).slerp(_qB,clamp(libre,0,1));
   // la mano izquierda toma el guardamano (solo dibujo): suelta al correr fuerte, al recargar y en las acrobacias

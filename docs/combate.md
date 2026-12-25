@@ -1,7 +1,12 @@
 # Armas y combate
 
 ## Hecho
-- Armas de fuego, de cuerpo a cuerpo y lanzables, con retroceso calculado según cartucho y peso. Cada una usa su propia munición.
+- **Quedan 14 armas (Matías, 2026-12-25; por jugar)**, todas con modelo nuevo. El arma baja viene con el traje; la de medio o alto calibre es del personaje (`voc` en `CONFIG.armas`, `CONFIG.trajes.arma`).
+  - Del traje: Atleta subfusil 9 mm, Ingeniero clavadora, Médica pistola 9 mm, Veterinario carabina .22, Grafitera y Músico revólver .38.
+  - Del personaje: Atleta ballesta, Ingeniero, Grafitera y Músico escopeta de bombeo, Médica fusil 5,56, Veterinario cerrojo .308.
+  - Fierros: tubo, machete, hacha. Lanzables: molotov y bengala.
+  - Salieron once. Quien las tenía guardadas recibe la que las reemplaza (`CONFIG.armasViejas`). El dardo de la Médica es habilidad, no arma (`DARDO` en `armas.js`).
+- Retroceso calculado según cartucho y peso. Cada arma usa su propia munición.
 - **Sensación de armas (por jugar, 2026-12-20):** daño parejo por cartucho (`CONFIG.armas`), patrón de retroceso propio y fijo por arma (`CONFIG.retroceso.patron`; agachado patea 25 % menos), recarga en pasos que suenan y se ven a la vez (`pasos`), miras alineadas al apuntar en primera persona y marcas de bala que se borran a los 45 s. Los demás jugadores todavía no ven tu recarga ni oyen tu silenciador.
 - **Peso del combate (por jugar, 2026-12-24):** al recibir, la vista cede, tiembla, se oscurece el borde por donde vino y suena desde ahí, todo según la parte de la vida que quitó (`js/juego/dano-vista.js`; quien golpea avisa con `danoDe(e)` antes de `hurt`). Al pegar, herir suena a carne, matar a hueso y último aliento, el cuerpo suena al caer y un golpe fuerte deja clavada a la criatura 60 ms (`js/juego/pegada-vista.js`; no cambia daño ni cadencia). Números en `CONFIG.pelea`.
 - **Cuerpo a cuerpo (por jugar, 2026-12-24):** cada arma encadena sus golpes (`serie`: derecha, revés, puntazo, remate) y el último pega más. Clic derecho (LT) sostenido levanta el arma y al soltar cae un golpe cargado que a tope bota. Pega donde se mira: punto débil o cabeza. Código: `js/juego/cuerpo-cuerpo.js`; tipos de golpe y sus poses en `CONFIG.pelea.golpes`, carga en `CONFIG.pelea.carga`.
@@ -27,5 +32,5 @@
 - Infección: `js/juego/infeccion.js`, `infeccion-vista.js`; números en `CONFIG.infeccion`.
 - Números: `CONFIG.armas`, `retroceso`, `municion`, `efectos`, `arsenal`, `caida`, `ragdoll`, `sangre`, `duelo`.
 - Código en `js/juego/`: `armas.js`, `cuerpo-cuerpo.js`, `combate.js`, `retroceso.js`, `armas-piezas.js`, `armas-recarga.js`, `efectos-tiro.js`, `efectos-impacto.js`, `lanzables.js`, `arsenal.js`, `personajes-caido.js`, `ciclo-aire.js`, `duelo-vista.js`; en `js/core/`, `red-duelo.js`.
-- Modelos: los nuevos en `tools/blender/armas_nuevas/<arma>.py`, uno por arma, con el taller `taller_armas.py` (por ahora la escopeta); los demás, en `armas.py` y `armas2.py` hasta rehacerse. Orden para un arma nueva: `python tools/blender/armas_nuevas/<arma>.py modelos`, `npm run modelos a_<arma>`, dedos (`tools/manos-agarres.js` y `manos_poses.py`) e ícono (`armas_nuevas/icono.py <arma>`).
+- Modelos: `tools/blender/armas_nuevas/<arma>.py`, uno por arma, con el taller `taller_armas.py`. Orden para un arma nueva: `python tools/blender/armas_nuevas/<arma>.py modelos`, `npm run modelos a_<arma>`, dedos (`tools/manos-agarres.js` y `manos_poses.py`) e ícono (`armas_nuevas/icono.py <arma>`).
 - Pruebas: `node tests/infeccion.js`, `node tests/red-infeccion.js`, `node tests/golpes.js`, `node tests/cuerpo-cuerpo.js`, `node tests/tiros.js`, `node tests/regresion.js armas armasReglas armasNuevas armasPulidas retroceso`, `node tests/red-duelo.js`.

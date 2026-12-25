@@ -835,18 +835,18 @@ const PRUEBAS = {
       const simple = d => Object.assign(zombi(d), { jx: null, pes: null }); // blanco sin puntos débiles propios: la cabeza es la altura
       const mira = (e, alto = 0.5) => { const ox = s.x, oy = s.y + 1.38, oz = s.z, y = e.y + e.h * alto; camera.position.set(ox, oy, oz); camera.lookAt(e.x, y, e.z); camera.updateMatrixWorld(true); };
       const usa = (id, voc) => { prog.voc = voc || (ARMAS[id].voc || ['veterinario'])[0]; B.begin(); if (!B.quantity(id)) B.add(id); if (ARMAS[id].mun) { B.add(ARMAS[id].mun, 60); B.cargar(id, 99 ); } empunar(id, true);
-        Object.assign(AR, { cd: 0, ap: 1, apunta: false, rec: null, autoRec: 0, subida: 0, apretado: false, pide: 0, tensando: false, tens: 0 }); };
+        Object.assign(AR, { cd: 0, ap: 1, apunta: false, rec: null, autoRec: 0, subida: 0, apretado: false, pide: 0 }); };
       const pasa = t => { for (let f = 0; f < t * 60; f++) { updArmas(1 / 60); } };
       // daño: todas le pegan a un enemigo a 1,2 m (cuerpo a cuerpo) u 8 m
       const dano = {};
       for (const id of Object.keys(ARMAS)) { lugar(); usa(id); const e = zombi(ARMAS[id].ranura === 'cuerpo' ? 1.2 : 8); mira(e); AR.ap = 1; disparar(); pasa(0.8); dano[id] = Math.round(1e5 - e.hp); si('daño ' + id, e.hp < 1e5); si('finito ' + id, Number.isFinite(e.hp)); }
       // cabeza: el doble
       lugar(); usa('cerrojo'); let e = simple(10); mira(e, 0.5); disparar(); const cuerpo = 1e5 - e.hp; usa('cerrojo'); e = simple(10); mira(e, 0.92); disparar(); si('cabeza', Math.abs((1e5 - e.hp) / cuerpo - 2) < 0.01);
-      for (const id of ['clavadora', 'arco']) { usa(id); e = simple(6); mira(e, 0.92); disparar(); pasa(0.5); si('cabeza ' + id, Math.abs(1e5 - e.hp - 2 * ARMAS[id].dano) < 0.01); }
+      for (const id of ['clavadora', 'ballesta']) { usa(id); e = simple(6); mira(e, 0.92); disparar(); pasa(0.5); si('cabeza ' + id, Math.abs(1e5 - e.hp - 2 * ARMAS[id].dano) < 0.01); }
       // una pared de verdad del mapa cubre al enemigo, también del tubo
       { const libre = (x, z) => { limpia(); const q = spawnEnemy('apretados', x, z, 1); return !!q && Math.hypot(q.x - x, q.z - z) < 0.3; };
         const m = boxes.find(b => b.tag === 'b' && b.y1 - b.y0 >= 4 && b.y0 < 0.1 && b.x1 - b.x0 > 4 && b.z1 - b.z0 > 0.2 && b.z1 - b.z0 < 12 && Math.hypot(b.x0 + 716, b.z0 - 20) > 60 && libre((b.x0 + b.x1) / 2, b.z0 - 0.5)), x = (m.x0 + m.x1) / 2;
-        for (const id of ['fusil', 'clavadora', 'recortada', 'tubo']) { Object.assign(s, { x, z: m.z1 + 0.5, y: 0.01 }); usa(id); limpia(); e = spawnEnemy('apretados', x, m.z0 - 0.5, 1); e.hp = e.max = 1e5; mira(e); disparar(); pasa(0.6); si('atraviesa pared ' + id, e.hp === 1e5); }
+        for (const id of ['fusil', 'clavadora', 'bombeo', 'tubo']) { Object.assign(s, { x, z: m.z1 + 0.5, y: 0.01 }); usa(id); limpia(); e = spawnEnemy('apretados', x, m.z0 - 0.5, 1); e.hp = e.max = 1e5; mira(e); disparar(); pasa(0.6); si('atraviesa pared ' + id, e.hp === 1e5); }
         lugar(); }
       // cargador entero: pistola vacía, con 5 de reserva; sin reserva no recarga
       usa('pistol'); while (B.cargador('pistol')) B.gastar('pistol'); AR.cd = 0; e = zombi(10); mira(e); const r0 = B.quantity('b9'); si('vacía no dispara', disparar() === false && AR.rec); pasa(1.3); si('cargador', B.cargador('pistol') === 15 && B.quantity('b9') === r0 - 15 && !AR.rec);
@@ -856,32 +856,23 @@ const PRUEBAS = {
       // bombeo: de a uno, el Ingeniero de a dos, y se corta disparando
       const bombeo = voc => { usa('bombeo', voc); while (B.cargador('bombeo')) B.gastar('bombeo'); AR.cd = 0; recargar(); pasa(0.6); return B.cargador('bombeo'); };
       si('bombeo de a uno', bombeo('atleta') === 1); si('bombeo ingeniero', bombeo('ingeniero') === 2); e = zombi(6); mira(e); AR.cd = 0; si('corta recarga', AR.rec && disparar() === true && !AR.rec && B.cargador('bombeo') === 1);
-      // recortada: corriendo solo la recarga la Artista
-      const corta = voc => { usa('recortada', voc); B.gastar('recortada'); B.gastar('recortada'); recargar(); s.vx = 8; pasa(1.8); s.vx = 0; return B.cargador('recortada'); };
-      si('recortada quieto', corta('medica') === 0); si('recortada artista', corta('grafitera') === 2); si('recortada cantante', corta('cantante') === 2);
       // semiautomática: mantener el clic dispara una vez; la automática sigue
       const manten = id => { usa(id); lugar(); e = zombi(10); mira(e); const n = B.cargador(id); for (let f = 0; f < 30; f++) { armasEntrada({ s1: true }); updArmas(1 / 60); } armasEntrada({ s1: false }); return n - B.cargador(id); };
       si('semi', manten('pistol') === 1); const rafaga = manten('fusil'); si('ráfaga', rafaga >= 4 && rafaga <= 6);
-      // arco: tensar y soltar; sin tensar no sale
-      usa('arco'); e = zombi(12); mira(e); armasEntrada({ s1: true }); updArmas(1 / 60); armasEntrada({ s1: false }); si('arco sin tensar', B.cargador('arco') === 1);
-      for (let f = 0; f < 50; f++) { armasEntrada({ s1: true }); updArmas(1 / 60); mira(e); } armasEntrada({ s1: false }); pasa(0.5); si('arco', e.hp < 1e5);
-      // sueño, pintura y ruido
-      usa('dardosLarga'); e = zombi(10); mira(e); disparar(); pasa(0.5); si('duerme vet', e.stun > 5); usa('dardosLarga', 'atleta'); e = zombi(10); mira(e); disparar(); pasa(0.5); si('duerme otros', e.stun > 2 && e.stun <= 3);
-      usa('marcadora'); e = zombi(8); mira(e); disparar(); pasa(0.5); si('pintura', e.pint > 6); const h0 = e.hp; hitEnemy(e, 100, 0, 1, 0, 0); si('+10 %', Math.abs(h0 - e.hp - 110) < 0.01);
       const ruido = id => { usa(id); NOISES.length = 0; e = zombi(8); mira(e); disparar(); return NOISES.length ? Math.max(...NOISES.map(n => n.r || n.radius || 0)) : 0; };
-      si('ruido', ruido('cerrojo') === 130 && ruido('arco') === 4 && ruido('marcadora') === 15);
+      si('ruido', ruido('cerrojo') === 130 && ruido('ballesta') === 4 && ruido('carabina') === 15);
       // dardo médico: cura a un compañero
-      const am = addPlayer(); Object.assign(am.st, { x: s.x, y: 0.01, z: s.z - 8, hp: 10 }); limpia(); usa('dardosCorta', 'medica'); camera.position.set(s.x, 1.39, s.z); camera.lookAt(s.x, 1, s.z - 8); camera.updateMatrixWorld(true); disparar(); pasa(0.5); si('cura', am.st.hp === 35); removePlayer(am);
+      const am = addPlayer(); Object.assign(am.st, { x: s.x, y: 0.01, z: s.z - 8, hp: 10 }); limpia(); prog.voc = 'medica'; camera.position.set(s.x, 1.39, s.z); camera.lookAt(s.x, 1, s.z - 8); camera.updateMatrixWorld(true); dispararArma(players[0], DARDO, [0, (1 - 1.39) / 8, -1]); pasa(0.5); si('cura', am.st.hp === 35); removePlayer(am);
       // el tiro es independiente del jugador local: dispara otro, con su vocación, sin gastar lo mío (lo usará el servidor)
       { const o = addPlayer(); Object.assign(o.st, { x: s.x, y: 0.01, z: s.z, hp: 100 }); o.prog.voc = 'veterinario'; usa('fusil', 'medica'); const c = B.cargador('fusil');
-        for (const id of Object.keys(ARMAS)) { e = zombi(ARMAS[id].ranura === 'cuerpo' ? 1.2 : 8); const y = e.y + e.h * 0.5 - 1.39, l = Math.hypot(e.x - s.x, y, e.z - s.z); si('otro dispara ' + id, dispararArma(o, id, [(e.x - s.x) / l, y / l, (e.z - s.z) / l], { dist: l }) === true); pasa(0.6); si('otro daña ' + id, e.hp < 1e5); if (id === 'dardosLarga') si('otro duerme', e.stun > 5); }
+        for (const id of Object.keys(ARMAS)) { e = zombi(ARMAS[id].ranura === 'cuerpo' ? 1.2 : 8); const y = e.y + e.h * 0.5 - 1.39, l = Math.hypot(e.x - s.x, y, e.z - s.z); si('otro dispara ' + id, dispararArma(o, id, [(e.x - s.x) / l, y / l, (e.z - s.z) / l], { dist: l }) === true); pasa(0.6); si('otro daña ' + id, e.hp < 1e5); }
         si('otro no gasta lo mío', B.cargador('fusil') === c); si('tiro inválido', dispararArma(o, 'nada', [0, 0, -1]) === false && dispararArma(o, 'fusil', [NaN, 0, 0]) === false); removePlayer(o); }
       // guardar y cargar; partida vieja con armas de energía; cambio de vocación hasta llenar la mochila
       usa('fusil'); B.gastar('fusil'); const bolsa = JSON.parse(JSON.stringify(B.exportState())), c0 = B.cargador('fusil'); B.begin(); B.importState(bolsa); si('guarda', B.cargador('fusil') === c0 && AR.id === 'fusil');
       prog.voc = 'ingeniero'; B.begin(); si('vieja', B.importState({ stock: [['pistol', 1], ['coil', 1], ['nailer', 1], ['cells', 40], ['medkit', 2]], equippedWeapon: 'coil' }) && AR.id === 'cerrojo' && B.quantity('clavadora') && B.quantity('bombeo') && B.quantity('tubo') && B.quantity('medkit') === 2);
       for (const v of ['atleta', 'medica', 'veterinario', 'grafitera', 'ingeniero', 'atleta', 'cantante', 'medica']) { const d = JSON.parse(JSON.stringify(B.exportState())); prog.voc = v; B.importState(d); si('cambia a ' + v, armasMias().every(id => B.quantity(id)) && armasMias().includes(AR.id) && B.weight() <= B.maxWeight() + 1e-9); }
       // en el suelo del juego: munición que sueltan
-      usa('fusil'); const m0 = B.quantity('b556') + B.quantity('b9') + B.quantity('dardos'); B.gastar('fusil'); for (let i = 0; i < 30; i++) { e = zombi(6, 1); hitEnemy(e, 50, 0, 1, 0, 0); } si('suelta', B.quantity('b556') + B.quantity('b9') + B.quantity('dardos') > m0);
+      usa('fusil'); const m0 = B.quantity('b556') + B.quantity('b9'); B.gastar('fusil'); for (let i = 0; i < 30; i++) { e = zombi(6, 1); hitEnemy(e, 50, 0, 1, 0, 0); } si('suelta', B.quantity('b556') + B.quantity('b9') > m0);
       limpia(); return { mal, dano, rafaga };
     });
     await p.close();
@@ -897,7 +888,7 @@ const PRUEBAS = {
       const mal = [], si = (n, v) => { if (!v) mal.push(n); }, B = backpack, azar0 = Math.random, g = x => x * 180 / Math.PI, r2 = x => +x.toFixed(3);
       started = true; paused = false; for (const c of CAMPS) { c.active = false; c.slots = []; } for (const e of enemies.slice()) removeEnemy(e);
       const usa = (id, voc) => { prog.voc = voc || 'atleta'; B.begin(); if (!B.quantity(id)) B.add(id); if (ARMAS[id].mun) { B.add(ARMAS[id].mun, 60); B.cargar(id, 99); } empunar(id, true);
-        Object.assign(AR, { cd: 0, ap: 0, apunta: false, rec: null, autoRec: 0, apretado: false, pide: 0, tensando: false, tens: 0, mira: false, golpeT: 0 });
+        Object.assign(AR, { cd: 0, ap: 0, apunta: false, rec: null, autoRec: 0, apretado: false, pide: 0, mira: false, golpeT: 0 });
         Object.assign(st, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e6, onGround: true, sliding: false, dashT: 0, flipT: 0, aimT: 0, sprinting: false }); cam.pitch = 0; cam.yaw = 1; retroLimpia(); };
       const tiro = id => { Math.random = () => 0.5; retroTiro(id, ARMAS[id]); Math.random = azar0; }; // el azar, quieto solo durante el disparo
       // un solo disparo: lo más que sube la mira, lo más que retrocede el arma y dónde termina
@@ -908,11 +899,10 @@ const PRUEBAS = {
       const tabla = {};
       for (const id of Object.keys(RDATO)) { const d = uno(id); tabla[id] = [r2(RDATO[id].E), r2(g(d.sube)), r2(d.atras * 100), r2(g(d.alza))]; si('patea ' + id, d.sube > 0 && d.atras > 0); si('vuelve ' + id, d.fin < 1e-3); si('no salta ' + id, d.cuando >= 0.03); }
       const armasTiro = Object.keys(ARMAS).filter(id => ARMAS[id].mun); si('todas tienen dato', armasTiro.every(id => RDATO[id]));
-      const orden = ['marcadora', 'carabina', 'clavadora', 'subfusil', 'pistol', 'fusil', 'revolver', 'cerrojo', 'bombeo', 'recortada'];
+      const orden = ['carabina', 'clavadora', 'subfusil', 'pistol', 'fusil', 'revolver', 'cerrojo', 'bombeo'];
       for (let i = 1; i < orden.length; i++) si(orden[i - 1] + ' < ' + orden[i], tabla[orden[i - 1]][1] < tabla[orden[i]][1]);
-      si('dardos casi nada', tabla.dardosLarga[1] < 0.1 && tabla.dardosCorta[1] < 0.1);
       // mismos movimientos a cualquier velocidad de dibujo
-      let hz = 0; for (const id of ['pistol', 'fusil', 'cerrojo', 'recortada', 'arco']) { const A = uno(id, 240).curva, C = uno(id, 30).curva, D = uno(id, 60).curva, E = uno(id, 120).curva;
+      let hz = 0; for (const id of ['pistol', 'fusil', 'cerrojo', 'bombeo', 'ballesta']) { const A = uno(id, 240).curva, C = uno(id, 30).curva, D = uno(id, 60).curva, E = uno(id, 120).curva;
         for (const X of [C, D, E]) X.forEach((v, i) => v.forEach((q, k) => { hz = Math.max(hz, Math.abs(q - A[i][k])); }));
         const F = uno(id, 144), G = uno(id, 60); si('144 Hz ' + id, Math.abs(F.sube - G.sube) < 0.02 * G.sube + 1e-4 && F.fin < 1e-3); }
       si('igual a todo Hz', hz < 1.5e-3);
@@ -927,16 +917,16 @@ const PRUEBAS = {
       si('corrige todo', todo.max < 0.004); si('corrige mitad', Math.abs(mitad.fin) < 0.004); si('mira a propósito', Math.abs(arriba.fin + 0.2) < 1e-3);
       // cien tiros seguidos con pausas: nada de deriva; y mirando al cielo no empuja la vista hacia abajo
       usa('pistol'); for (let k = 0; k < 100; k++) { tiro('pistol'); for (let i = 0; i < 9; i++) retroAnda(1 / 60); } for (let i = 0; i < 300; i++) retroAnda(1 / 60); const deriva = Math.abs(cam.pitch) + Math.abs(cam.yaw - 1); si('sin deriva', deriva < 1e-3);
-      usa('recortada'); cam.pitch = PMIN(); tiro('recortada'); for (let i = 0; i < 240; i++) retroAnda(1 / 60); si('tope arriba', Math.abs(cam.pitch - PMIN()) < 1e-3);
+      usa('bombeo'); cam.pitch = PMIN(); tiro('bombeo'); for (let i = 0; i < 240; i++) retroAnda(1 / 60); si('tope arriba', Math.abs(cam.pitch - PMIN()) < 1e-3);
       // dispersión: apuntar cierra; caminar, saltar y deslizarse abren; afinidades
       const abre = (id, o, voc) => { usa(id, voc); Object.assign(st, o); AR.ap = o.ap || 0; const k = dispersion(ARMAS[id]); st.vx = 0; st.onGround = true; st.sliding = false; return k; };
       for (const id of ['pistol', 'fusil', 'cerrojo', 'subfusil', 'ballesta']) { const q = abre(id, {}); si('apuntar ' + id, abre(id, { ap: 1 }) < q); si('moverse ' + id, abre(id, { vx: 8 }) > q); si('deslizarse ' + id, abre(id, { vx: 8, sliding: true }) > abre(id, { vx: 8 })); si('saltar ' + id, abre(id, { onGround: false }, id === 'subfusil' ? 'medica' : 'atleta') > q); }
       si('atleta en el aire', Math.abs(abre('subfusil', { onGround: false }, 'atleta') - abre('subfusil', {}, 'atleta')) < 1e-9);
-      const pena = id => abre(id, { vx: 8 }, 'medica') - abre(id, {}, 'medica'); si('corriendo bien', Math.max(pena('pistol'), pena('subfusil'), pena('bombeo'), pena('recortada')) < pena('fusil') && pena('fusil') < pena('cerrojo'));
+      const pena = id => abre(id, { vx: 8 }, 'medica') - abre(id, {}, 'medica'); si('corriendo bien', Math.max(pena('pistol'), pena('subfusil'), pena('bombeo')) < pena('fusil') && pena('fusil') < pena('cerrojo'));
       // la respiración no mueve la mira de verdad, y con mira telescópica se nota más
       usa('cerrojo'); AR.ap = 1; AR.mira = false; let sinM = 0, conM = 0; for (let i = 0; i < 900; i++) { retroAnda(1 / 60); sinM = Math.max(sinM, Math.abs(retroRespira()[0])); } AR.mira = true; for (let i = 0; i < 900; i++) { retroAnda(1 / 60); conM = Math.max(conM, Math.abs(retroRespira()[0])); } si('respira', conM > 1.5 * sinM && sinM > 0 && cam.pitch === 0 && cam.yaw === 1); AR.mira = false;
       // perillas en cero: nada se mueve
-      const C0 = { ...CONFIG.retroceso }; Object.assign(CONFIG.retroceso, { camara: 0, modelo: 0, dispersion: 0 }); const cero = uno('recortada'); si('perillas en cero', cero.sube === 0 && cero.atras === 0 && retroAbre() === 0); Object.assign(CONFIG.retroceso, C0);
+      const C0 = { ...CONFIG.retroceso }; Object.assign(CONFIG.retroceso, { camara: 0, modelo: 0, dispersion: 0 }); const cero = uno('bombeo'); si('perillas en cero', cero.sube === 0 && cero.atras === 0 && retroAbre() === 0); Object.assign(CONFIG.retroceso, C0);
       // piezas: la corredera, el guardamano, la manija, el tambor y las palancas se separan del modelo y vuelven a su lugar; las manos siguen firmes
       vestirCuerpo(CUERPO, 'medica'); await trajePone(CUERPO, 1); // como al elegir personaje: los brazos en primera persona esperan al traje del cuerpo
       const piezas = {}; for (const id of Object.keys(PIEZAS).filter(id => PIEZAS[id].some(q => !REC_PIEZA.has(q[0])))) { usa(id, 'medica'); setFP(true); for (let i = 0; i < 20; i++) { animate(1 / 60, { ix: 0, iz: 0 }); updArmas(1 / 60); updCamera(1 / 60, { cx: 0, cy: 0 }); }
@@ -961,14 +951,14 @@ const PRUEBAS = {
       started = true; paused = false; for (const c of CAMPS) { c.active = false; c.slots = []; } for (const e of enemies.slice()) removeEnemy(e);
       vestirCuerpo(CUERPO, 'medica'); await trajePone(CUERPO, 1);
       const usa = id => { prog.voc = 'medica'; B.begin(); if (!B.quantity(id)) B.add(id); if (ARMAS[id].mun) { B.add(ARMAS[id].mun, 60); B.cargar(id, 99); } empunar(id, true);
-        Object.assign(AR, { cd: 0, ap: 0, apunta: false, rec: null, autoRec: 0, apretado: false, pide: 0, tensando: false, tens: 0, mira: false, golpeT: 0 });
+        Object.assign(AR, { cd: 0, ap: 0, apunta: false, rec: null, autoRec: 0, apretado: false, pide: 0, mira: false, golpeT: 0 });
         Object.assign(st, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e6, onGround: true, sliding: false, sigilo: false, dashT: 0, flipT: 0, aimT: 0, sprinting: false }); cam.pitch = 0; cam.yaw = 1; retroLimpia(); };
       const paso = (n, f) => { for (let i = 0; i < n; i++) { updArmas(1 / 60); animate(1 / 60, { ix: 0, iz: 0 }); updCamera(1 / 60, { cx: 0, cy: 0 }); if (f) f(i); } };
       // tabla: con la recarga incluida, ninguna de fuego queda fuera de la franja; dos armas con la misma bala pegan parecido
       const grupo = {};
-      for (const id of fuego) { const a = ARMAS[id], bala = a.dano * (a.perdigones || 1), carga = a.modo === 'uno' ? a.recarga * a.cap : a.recarga; d.dps[id] = Math.round(bala * a.cap / (a.cad * (a.cap - 1) + carga + (a.tensar || 0)));
+      for (const id of fuego) { const a = ARMAS[id], bala = a.dano * (a.perdigones || 1), carga = a.modo === 'uno' ? a.recarga * a.cap : a.recarga; d.dps[id] = Math.round(bala * a.cap / (a.cad * (a.cap - 1) + carga));
         if (a.ruido >= 50) si('dps ' + id, d.dps[id] >= 35 && d.dps[id] <= 130); (grupo[a.mun] = grupo[a.mun] || []).push(a.dano);
-        si('pasos ' + id, a.pasos && a.pasos.every((t, i) => t < a.recarga && (!i || t > a.pasos[i - 1])) && a.pasos.every((t, i) => a.modo === 'uno' && !i || SFX_ARMA[id].recarga[i]?.length)); si('patrón ' + id, CONFIG.retroceso.patron[id] || RDATO[id].cuerda || a.duerme); }
+        si('pasos ' + id, a.pasos && a.pasos.every((t, i) => t < a.recarga && (!i || t > a.pasos[i - 1])) && a.pasos.every((t, i) => a.modo === 'uno' && !i || SFX_ARMA[id].recarga[i]?.length)); si('patrón ' + id, CONFIG.retroceso.patron[id] || RDATO[id].cuerda); }
       for (const m in grupo) si('misma bala ' + m, Math.max(...grupo[m]) <= 1.3 * Math.min(...grupo[m]));
       // patrón: dos ráfagas iguales se van al mismo lado; agachado patea menos
       const rafaga = (id, sig) => { usa(id); st.sigilo = !!sig; let m = 0; const L = []; for (let k = 0; k < 12; k++) { retroTiro(id, ARMAS[id]); for (let i = 0; i < 6; i++) { retroAnda(1 / 60); m = Math.max(m, -cam.pitch); } L.push(cam.yaw - 1); } return { m, L }; };
@@ -976,20 +966,20 @@ const PRUEBAS = {
       si('agachado', rafaga('fusil', true).m < 0.85 * rafaga('fusil').m);
       // miras: el alto del arma en la línea del cañón queda justo bajo el centro de la pantalla, sin taparlo
       setFP(true); const v = new THREE.Vector3();
-      for (const id of fuego) { if (ARMAS[id].mira || ARMAS3D.INFO[id].tipo === 'arco' || id === 'marcadora') continue; // cerrojo: mira telescópica; arco y marcadora no tienen miras
+      for (const id of fuego) { if (ARMAS[id].mira) continue; // cerrojo: mira telescópica
         usa(id); AR.ap = 1; AR.apunta = true; paso(60, () => { AR.apunta = true; }); camera.updateMatrixWorld(true); let alto = -9;
         fpArma.g.traverse(m => { if (!m.isMesh || !m.visible || m.parent === fpArma.manos || m === fpArma.manos) return; const P = m.geometry.attributes.position, I = m.geometry.index; for (let i = 0; i < (I ? I.count : P.count); i++) { v.fromBufferAttribute(P, I ? I.getX(i) : i); if (Math.abs(v.x) > 0.007) continue; m.localToWorld(v); camera.worldToLocal(v); if (v.z < -0.2) alto = Math.max(alto, Math.atan2(v.y, -v.z) * 57.3); } });
         // mira de aro (se mira por el hueco): el borde de arriba pasa sobre el centro, así que se busca con rayos lo primero que tapa bajando desde el hueco
         if (ARMAS3D.INFO[id].mira[2] != null) { alto = -9; const ray = new THREE.Raycaster(), M = []; ray.near = 0.05; fpArma.g.traverse(m => { let o = m, manos = false; for (; o; o = o.parent) manos = manos || o === fpArma.manos; if (m.isMesh && m.visible && !manos) M.push(m); });
           for (let g = 0.4; g > -2; g -= 0.02) { ray.set(camera.getWorldPosition(new THREE.Vector3()), new THREE.Vector3(0, Math.tan(g / 57.3), -1).normalize().transformDirection(camera.matrixWorld)); if (ray.intersectObjects(M, false).length) { alto = g; break; } } }
         d.mira[id] = r2(alto); si('mira ' + id, alto < 0.05 && alto > -1.6); }
-      // recarga en las manos: el cargador sale con la mano izquierda y vuelve a su lugar; la recortada, el tambor y el cerrojo se abren
-      const pieza = { pistol: 'cargador', subfusil: 'cargador', fusil: 'cargador', carabina: 'cargador', clavadora: 'cargador', recortada: 'canones', revolver: 'tambor', cerrojo: 'manija' };
+      // recarga en las manos: el cargador sale con la mano izquierda y vuelve a su lugar; el tambor y el cerrojo se abren
+      const pieza = { pistol: 'cargador', subfusil: 'cargador', fusil: 'cargador', carabina: 'cargador', clavadora: 'cargador', revolver: 'tambor', cerrojo: 'manija' };
       for (const id of fuego) { usa(id); while (armaCargada() > 0) B.gastar(id); B.add(ARMAS[id].mun, 30); paso(90); const q = pieza[id] && fpArma.g.userData.piezas?.[pieza[id]]; if (pieza[id]) si('pieza ' + id, q);
         const p0 = q ? q.position.clone() : null, r0 = q ? q.rotation.x : 0; let sale = 0, gira = 0, mano = 0, salto = 0, ant = null, n = 0; recargar(); const total = ARMAS[id].recarga * (ARMAS[id].modo === 'uno' ? 2.5 : 1);
         paso(Math.ceil(total * 60) - 2, () => { n++; if (q) { sale = Math.max(sale, q.position.distanceTo(p0)); gira = Math.max(gira, Math.abs(q.rotation.x - r0)); } const K = fpBrazos.K; if (K && ARMAS3D.agarre(id).c) { mano = Math.max(mano, RV.mano); const h = K.armL.wr.getWorldPosition(new THREE.Vector3()); camera.worldToLocal(h); if (ant) salto = Math.max(salto, h.distanceTo(ant)); ant = h; } });
         AR.rec = null; paso(60); const vuelve = q && id !== 'revolver' ? q.position.distanceTo(p0) : 0; d.recarga[id] = [r2(sale * 100), r2(gira), r2(mano), r2(salto * 100)];
-        if (q) si('sale ' + id, sale > 0.03 || gira > 0.3); if (id !== 'pistol') si('vuelve ' + id, vuelve < 2e-3); if (ARMAS3D.agarre(id).car) si('mano ' + id, mano > 0.9); if (id !== 'arco') si('mano salta ' + id, salto < 0.1); si('números ' + id, [fpArma.g.position.y, fpArma.g.rotation.x, camera.position.y].every(Number.isFinite)); }
+        if (q) si('sale ' + id, sale > 0.03 || gira > 0.3); if (id !== 'pistol') si('vuelve ' + id, vuelve < 2e-3); if (ARMAS3D.agarre(id).car) si('mano ' + id, mano > 0.9); si('mano salta ' + id, salto < 0.1); si('números ' + id, [fpArma.g.position.y, fpArma.g.rotation.x, camera.position.y].every(Number.isFinite)); }
       setFP(false);
       // marcas: una pared grande y el suelo las reciben; a lo más las que caben
       const uno = boxes.find(q => q.y1 - q.y0 > 2 && q.x1 - q.x0 > 2 && q.z1 - q.z0 > 0.1); usa('fusil'); camera.position.set(0, 1.5, 0); const cuenta = () => IMPACTO._.L.filter(Boolean).length, n0 = cuenta();
@@ -1029,17 +1019,12 @@ const PRUEBAS = {
       const clic = (t, der) => { for (let f = 0; f < t * 60; f++) { armasEntrada({ s1: true, ap: der && f > t * 30 }); updArmas(1 / 60); } armasEntrada({ s1: false }); updArmas(1 / 60); };
       let e, e2;
       // cada una tiene su sonido propio: disparo o golpe, y recarga si lleva munición
-      for (const id of ['machete', 'baston', 'hacha', 'barra', 'almadena', 'revolver', 'pistBengala', 'carabina', 'ballesta', 'molotov', 'bengalaMano', 'fuegos', 'humo']) {
+      for (const id of ['machete', 'hacha', 'revolver', 'carabina', 'ballesta', 'molotov', 'bengalaMano']) {
         const S = SFX_ARMA[id], A = ARMAS[id]; si('sonido ' + id, S && S.tiro && (A.mun ? S.recarga : A.lanza ? S.cae : S.pega));
         usa(id); e = zombi(A.ranura === 'cuerpo' ? 1.2 : 8); a(e); disparar(); pasa(0.9); si('ruido ' + id, NOISES.some(n => n.r === A.ruido) || A.lanza && A.ruido < 5);
       }
-      // almádena: le pega a los dos que están juntos; el machete, solo al de adelante
-      const junto = id => { usa(id, 'ingeniero'); e = zombi(1.2); e2 = pone(s.x + 2.1, s.z - 1.2); a(e); disparar(); pasa(1); return [e.hp < 1e5, e2.hp < 1e5]; };
-      si('almádena en área', junto('almadena').join() === 'true,true'); si('machete a uno', junto('machete').join() === 'true,false');
-      // barra: el Ingeniero golpea más seguido
-      const cad = voc => { usa('barra', voc); disparar(); return AR.cd; }; si('barra ingeniero', Math.abs(cad('ingeniero') / cad('medica') - ARMAS.barra.cadAfin) < 0.01);
-      // bastón: empuja más que el machete
-      const empuja = id => { usa(id); e = zombi(1.2); a(e); const z = e.z; disparar(); pasa(0.5); return Math.hypot(e.vx || 0, e.vz || 0, (e.kx || 0), (e.kz || 0)) + Math.abs(e.z - z); }; d.empuje = [empuja('baston'), empuja('machete')].map(v => +v.toFixed(2)); si('bastón empuja', d.empuje[0] > d.empuje[1] * 1.5);
+      // tubo: empuja más que el machete
+      const empuja = id => { usa(id); e = zombi(1.2); a(e); const z = e.z; disparar(); pasa(0.5); return Math.hypot(e.vx || 0, e.vz || 0, (e.kx || 0), (e.kz || 0)) + Math.abs(e.z - z); }; d.empuje = [empuja('tubo'), empuja('machete')].map(v => +v.toFixed(2)); si('tubo empuja', d.empuje[0] > d.empuje[1] * 1.5);
       // revólver: de a una, 6 y nunca 7
       usa('revolver'); si('revólver 6', B.cargador('revolver') === 6); while (B.cargador('revolver')) B.gastar('revolver'); recargar(); pasa(0.7); si('revólver de a una', B.cargador('revolver') === 1); pasa(5); si('revólver lleno', B.cargador('revolver') === 6 && !AR.rec && !recargar());
       // .22: mantener dispara una; ballesta: una y a recargar
@@ -1047,24 +1032,18 @@ const PRUEBAS = {
       usa('ballesta'); e = zombi(20); a(e); const v0 = B.quantity('virotes'); disparar(); pasa(0.6); si('ballesta', 1e5 - e.hp >= 92 && B.cargador('ballesta') === 0); recargar(); pasa(2.8); si('ballesta recarga', B.cargador('ballesta') === 1 && B.quantity('virotes') === v0 - 1);
       { let n = 0; for (let i = 0; i < 100; i++) { usa('ballesta'); e = zombi(6); a(e); disparar(); for (let f = 0; f < 12; f++) updVuelo(1 / 60); n += CLAVADAS.length; } d.virotesRecuperables = n; si('virotes 70 %', n > 55 && n < 85); }
       usa('ballesta'); limpia(); clavar(s.x, 0.1, s.z, [0, -1, 0], 'virotes'); { const n = B.quantity('virotes'); for (const c of CLAVADAS) { c.x = s.x; c.z = s.z; } B.gastar('ballesta'); updClavadas(); si('recoge virote', B.quantity('virotes') === n + 1 && !CLAVADAS.length); }
-      // pistola de bengalas: al suelo deja luz 30 s que atrae; a un enemigo lo deja ardiendo
-      usa('pistBengala'); limpia(); mira(s.x, 0, s.z - 14); disparar(); pasa(1); si('bengala al suelo', ZONAS.length === 1 && ZONAS[0].tipo === 'bengalaTiro' && ZONAS[0].dura === 30 && NOISES.some(n => n.r === 40 && n.type === 'world'));
-      e = pone(s.x, s.z - 24); si('distrae', !enemyCanSee(e, 24, s) && zonaCiega(e, s, 24)); si('de cerca te ve igual', !zonaCiega(e, s, 8)); pasa(30); si('bengala se apaga', !ZONAS.length);
-      usa('pistBengala'); e = zombi(8); a(e); disparar(); pasa(0.3); { const h = e.hp; pasa(2); d.arde = Math.round(h - e.hp); si('enemigo arde', d.arde > 15); }
       // molotov con las teclas: G la saca, mantener muestra la curva, soltar la lanza; quema a los que están en el fuego y no a los de lejos
       usa('molotov'); empunar('pistol', true); B.gastar('molotov'); armasEntrada({ lanzable: true }); si('G la saca', AR.id === 'molotov' && B.cargador('molotov') === 1);
       e = zombi(9); e2 = pone(s.x + 9, s.z - 9); mira(e.x, 0.2, e.z); clic(0.4, true); si('clic derecho se arrepiente', B.quantity('molotov') === 1 && !AR.prep); mira(e.x, 0.2, e.z);
       for (let f = 0; f < 20; f++) { armasEntrada({ s1: true }); updArmas(1 / 60); } si('curva', AR.prep && curvaEl.visible && Math.hypot(curvaAro.position.x - e.x, curvaAro.position.z - e.z) < 1.5);
       armasEntrada({ s1: false }); pasa(2); si('fuego', ZONAS.some(z => z.tipo === 'fuego') && 1e5 - e.hp > 15 && e2.hp === 1e5); si('se gastó', !B.quantity('molotov') && AR.id === 'pistol'); pasa(11); { const h = e.hp; pasa(3); si('el fuego se apaga', !ZONAS.length && e.hp === h); }
       const dura = voc => { usa('molotov', voc); limpia(); mira(s.x, 0, s.z - 8); disparar(); pasa(1.5); return ZONAS[0] && ZONAS[0].dura; }; si('molotov artista', dura('medica') === 9 && dura('grafitera') === 13.5 && dura('cantante') === 13.5);
-      // bengala de mano 60 s · fuegos: mecha y después 150 m de ruido · humo: tapa la vista y se disipa
+      // bengala de mano: 60 s de luz que distrae al que está lejos, no al que te tiene cerca
       usa('bengalaMano'); limpia(); mira(s.x, 0, s.z - 10); disparar(); pasa(2); si('bengala de mano', ZONAS[0] && ZONAS[0].dura === 60 && ZONAS[0].v.luz && NOISES.some(n => n.r === 28));
-      usa('fuegos'); limpia(); mira(s.x, 0, s.z - 14); disparar(); pasa(1.2); const callado = !NOISES.some(n => n.r === 150); pasa(2); si('fuegos', callado && NOISES.some(n => n.r === 150)); pasa(8); si('fuegos terminan', !ZONAS.length);
-      usa('humo'); limpia(); e = pone(s.x, s.z - 16); e.face = Math.PI; const ve = () => { let v = false; for (const f of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { e.face = f; if (e.g) e.g.rotation.y = f; v = v || enemyCanSee(e, 16, s); } return v; };
-      const antes = ve(); mira(s.x, 0, s.z - 8); disparar(); pasa(3); const tapa = ve(); si('humo tapa', antes && !tapa); pasa(20); si('humo se va', ve());
+      e = pone(s.x, s.z - 24); si('distrae', !enemyCanSee(e, 24, s) && zonaCiega(e, s, 24)); si('de cerca te ve igual', !zonaCiega(e, s, 8)); pasa(60); si('bengala se apaga', !ZONAS.length);
       // dos tipos a la vez; guardar y cargar los conserva
-      usa('humo'); B.add('molotov', 2); B.add('fuegos', 1); si('dos a la vez', B.ranura('lanzable') === 'humo' && B.ranura('lanzable2') === 'molotov'); armasEntrada({ lanzable: true }); si('G pasa al otro', AR.id === 'molotov');
-      { const g = JSON.parse(JSON.stringify(B.exportState())); B.begin(); B.importState(g); si('guarda lanzables', B.quantity('humo') === 2 && B.quantity('molotov') === 2 && B.quantity('fuegos') === 1 && B.ranura('lanzable2') === 'molotov' && !ARMAS[AR.id].lanza); }
+      usa('bengalaMano'); B.add('molotov', 2); si('dos a la vez', B.ranura('lanzable') === 'bengalaMano' && B.ranura('lanzable2') === 'molotov'); armasEntrada({ lanzable: true }); si('G pasa al otro', AR.id === 'molotov');
+      { const g = JSON.parse(JSON.stringify(B.exportState())); B.begin(); B.importState(g); si('guarda lanzables', B.quantity('bengalaMano') === 2 && B.quantity('molotov') === 2 && B.ranura('lanzable2') === 'molotov' && !ARMAS[AR.id].lanza); }
       // la Artista arma molotov sin banco; el resto no
       const receta = voc => { prog.voc = voc; B.begin(); B.add('scrap', 4); openBackpack(); const li = [...document.querySelectorAll('#invFabrica li')].find(l => /Molotov/.test(l.textContent)), bt = li && li.querySelector('button'); if (bt) bt.click(); closeBackpack(); return B.quantity('molotov'); };
       si('receta', receta('grafitera') === 1 && receta('atleta') === 0);
@@ -1073,7 +1052,7 @@ const PRUEBAS = {
       // armarios: se llega con la tecla E, dan un arma, quedan vacíos y se reponen; entre todos y los enemigos están las trece
       const salen = new Set(); limpia(); d.armarios = {};
       for (const c of ARMARIOS) { prog.voc = 'medica'; B.begin(); const sn = Math.sin(c.giro), cs = Math.cos(c.giro); Object.assign(s, { x: c.x + sn * 0.95, z: c.z + cs * 0.95, y: c.y + 0.01 }); const x0 = s.x, z0 = s.z; for (let f = 0; f < 20; f++) physics(1 / 60, { ix: 0, iz: 0 }); updUse(); const cerca = Math.hypot(s.x - x0, s.z - z0) < 0.3 && useCur && useCur.propia;
-        const n = B.weight(); if (useCur) useCur.fn(); for (const q of [...c.band.cuad.piezas]) c.band.sacar(q, q.n); closeBackpack(); const arma = c.armas.find(id => B.quantity(id) && !armasDe('medica').includes(id) && id !== 'tubo'); const w = B.weight(); if (useCur) useCur.fn(); closeBackpack(); d.armarios[c.id] = arma; si('armario ' + c.id, cerca && arma && w > n && B.weight() === w && abreEn(c) > 200); c.abre = 0; for (const id of [...c.armas, ...Object.keys(c.da)]) salen.add(id); }
+        const n = B.weight(); if (useCur) useCur.fn(); for (const q of [...c.band.cuad.piezas]) c.band.sacar(q, q.n); closeBackpack(); const arma = c.armas.find(id => B.quantity(id) && !armasDe('medica').includes(id) && id !== 'tubo'); const w = B.weight(); if (useCur) useCur.fn(); closeBackpack(); d.armarios[c.id] = arma; si('armario ' + c.id, cerca && (arma || !c.armas.length) && w > n && B.weight() === w && abreEn(c) > 200); c.abre = 0; for (const id of [...c.armas, ...Object.keys(c.da)]) salen.add(id); }
       for (const L of Object.values(CONFIG.arsenal.suelta)) for (const id of L) salen.add(id);
       d.sinOrigen = Object.keys(ARMAS).filter(id => !ARMAS[id].voc && !['tubo', 'pistol'].includes(id) && !salen.has(id)); si('todas se consiguen', !d.sinOrigen.length);
       lugar(); usa('pistol'); e = zombi(6, 1); e.isBoss = true; const w0 = Object.keys(ARMAS).filter(id => B.quantity(id)).length; sueltaEquipo(e, B); si('jefe suelta', Object.keys(ARMAS).filter(id => B.quantity(id)).length === w0 + 1); e.isBoss = false;
@@ -1302,7 +1281,7 @@ const PRUEBAS = {
       const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; // el tiempo lo avanza la prueba
       const s = __cv.st, B = __cv.backpack, corre = seg => { for (let t = 0; t < seg; t += 0.1) updCiclo(0.1); };
       Object.assign(s, { x: 24, y: 0, z: 30, vx: 0, vy: 0, vz: 0, onGround: true, invuln: 999 }); updCiclo(0.01);
-      B.add('pistol'); B.use('pistol'); B.add('scrap', 10); B.add('recortada');
+      B.add('pistol'); B.use('pistol'); B.add('scrap', 10); B.add('revolver');
       while (B.cargador('pistol') > 3) B.gastar('pistol'); cambiarArma(); const mano = AR.id, kit = [...armasMias(), 'tubo', 'pistol'], b90 = B.quantity('b9');
       ciclo.aire.cartucho.seg = 0; updCiclo(0.1);
       const ahogo = ciclo.aire.ahogo > 0 && !s.inmovil && s.regen === 0.5, tos = NOISES.some(n => n.type === 'tos' && n.r === 12);
@@ -1312,11 +1291,11 @@ const PRUEBAS = {
       openBackpack(); const sinMochila = document.getElementById('backpack').hidden;
       corre(60.5); const muerte = ciclo.aire.muerto > 25 && s.hp === 0, bolsa = !!ciclo.bolsa && ciclo.bolsa.stock.some(([id, q]) => id === 'scrap' && q === 14) && Math.abs(ciclo.bolsa.z - zCae) < 0.1;
       const puesto = B.armed && B.quantity('pistol') === 1 && B.quantity('scrap') === 0, guardada = !!GS.load().ciclo.bolsa;
-      const sinRegalo = kit.every(id => B.quantity(id) === 1) && B.cargador('pistol') === 3 && B.quantity('b9') === 0 && B.quantity('recortada') === 0 && AR.id === mano && mano !== 'pistol';
+      const sinRegalo = kit.every(id => B.quantity(id) === 1) && B.cargador('pistol') === 3 && B.quantity('b9') === 0 && B.quantity('revolver') === 0 && AR.id === mano && mano !== 'pistol';
       corre(30.5); const reaparece = escenas.current === 'metro-pm01' && s.hp > 0 && !s.inmovil && ciclo.aire.cartucho.seg === filtroLleno();
       escenas.go('superficie', { instant: true }); updCiclo(0.1);
       Object.assign(s, { x: ciclo.bolsa.x, y: ciclo.bolsa.y, z: ciclo.bolsa.z }); updUse(); const punto = !!useCur && /MOCHILA/.test(useCur.txt); doUse();
-      const recogida = !ciclo.bolsa && B.quantity('recortada') === 1 && [b90, b90 + CONFIG.municion.b9.suelta * CONFIG.base.dotacion].includes(B.quantity('b9')) && B.quantity('scrap') === 14 && B.quantity('medkit') === 2 && !USE.some(u => /TU MOCHILA/.test(u.txt));
+      const recogida = !ciclo.bolsa && B.quantity('revolver') === 1 && [b90, b90 + CONFIG.municion.b9.suelta * CONFIG.base.dotacion].includes(B.quantity('b9')) && B.quantity('scrap') === 14 && B.quantity('medkit') === 2 && !USE.some(u => /TU MOCHILA/.test(u.txt));
       // vida 0: caído 40 s, los enemigos lo dejan; se levanta una sola vez con 30 % de vida gastando un botiquín
       s.invuln = 0; s.hp = 1; hurt(50); updCiclo(0.1); const caido = ciclo.aire.caido > 39 && s.hp === 0 && escenas.current === 'superficie';
       keys[CONFIG.aire.teclaCartucho] = true; corre(8.3); keys[CONFIG.aire.teclaCartucho] = false;
@@ -1453,17 +1432,16 @@ const PRUEBAS = {
     r.desdeAdentro = await p.evaluate(() => { PUE.sala.est.delete(PTA.id); frente(-1.2); return puertaUsar(st, PTA.id, PA_.abrir) && puertaPasa(PTA); });
     // la llave principal: la llevaba un vecino que murió cerca
     r.principal = await p.evaluate(() => { PUE.sala.est.delete(PTA.id); for (let i = 0; i < 60; i++) puertaLlave({ x: PTA.x + 5, z: PTA.z }); return !!(puertaCod(PTA.id) & PB.llave); });
-    // herramientas: hacha rompe la hoja en 2, barra hace saltar la cerradura en 2, barra levanta la persiana en 1, almádena bota los tablones en 1, tubo en varios
+    // herramientas: el hacha rompe la hoja en 2, bota los tablones y abre la persiana; el tubo, en varios
     r.hacha = await p.evaluate(() => { PUE.sala.est.delete(PTA.id); const a = pega('hacha', 1), b = pega('hacha', 1); return !a && !!(b & PB.rota) && pasa(); });
-    r.barra = await p.evaluate(() => { PUE.sala.est.delete(PTA.id); const c = pega('barra', 2); return !!(c & PB.abierta) && !(c & PB.rota); });
     r.tubo = await p.evaluate(() => { PUE.sala.est.delete(PTA.id); return !pega('tubo', 5) && !!(pega('tubo', 1) & PB.rota); });
-    r.tablones = await p.evaluate(() => ir(PC_.tablones, 0)); r.almadena = await p.evaluate(() => { const c = pega('almadena', 1); return !!(c & PB.libre) && !puertaPasa(PTA); });
-    r.persiana = await p.evaluate(() => ir(PC_.persiana, 0)); r.levanta = await p.evaluate(() => !!(pega('barra', 1) & PB.abierta) && pasa());
+    r.tablones = await p.evaluate(() => ir(PC_.tablones, 0)); r.despeja = await p.evaluate(() => { let c = 0, n = 0; while (!(c & PB.libre) && n < 9) { c = pega('hacha', 1); n++; } return n <= 3 && !!(c & PB.libre) && !puertaPasa(PTA); });
+    r.persiana = await p.evaluate(() => ir(PC_.persiana, 0)); r.levanta = await p.evaluate(() => !!(pega('hacha', 9) & PB.abierta) && pasa());
     // un zombi enojado la echa abajo, pero tarda
     r.zombi = await p.evaluate(async () => { await ir(0, 0); PUE.sala.est.delete(PTA.id); let s = 0; while (!(puertaCod(PTA.id) & PB.rota) && s < 60) { puertaEmpujar(PTA, 0.05); s += 0.05; } return +s.toFixed(1); });
     r.repetidas = await p.evaluate(() => { let n = 0; for (const u of DUS) for (const q of u.puertas || []) if (PUE.act.get(q.id) !== q && u.st === 2) n++; return n; });
     await p.screenshot({ path: path.join(OUT, 'puertas.png') }); await p.close();
-    const si = ['choca', 'abre', 'cruza', 'ocupada', 'cierra', 'trabada', 'repuesto', 'abreConLlave', 'desdeAdentro', 'principal', 'hacha', 'barra', 'tubo', 'almadena', 'levanta'];
+    const si = ['choca', 'abre', 'cruza', 'ocupada', 'cierra', 'trabada', 'repuesto', 'abreConLlave', 'desdeAdentro', 'principal', 'hacha', 'tubo', 'despeja', 'levanta'];
     return { ok: !errs.length && si.every(k => r[k] === true) && Math.abs(r.giro - 1) < 0.03 && r.zombi > 8 && r.zombi < 30 && !r.repetidas, fallan: si.filter(k => r[k] !== true), ...r, errores: errs };
   },
   async audioYControles(b) {

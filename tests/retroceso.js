@@ -2,7 +2,7 @@
 // Uso: node tests/retroceso.js <carpeta> [arma,arma…] [vista: fp|apunta|corre|tercera|perfil] [cuadros: 0,2,5…] [vocación]   ·   ráfaga: RAFAGA=1   ·   acercar al arma: ZOOM=2
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const [dir = 'tests/out/retroceso', armas = 'pistol,revolver,fusil,bombeo,cerrojo,recortada', vista = 'fp', cuadros = '0,2,4,8,14,24,40', voc = 'medica'] = process.argv.slice(2);
+const [dir = 'tests/out/retroceso', armas = 'pistol,revolver,fusil,bombeo,cerrojo,ballesta', vista = 'fp', cuadros = '0,2,4,8,14,24,40', voc = 'medica'] = process.argv.slice(2);
 const out = path.resolve(dir); fs.mkdirSync(out, { recursive: true });
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });

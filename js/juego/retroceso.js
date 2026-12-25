@@ -36,7 +36,7 @@ const RT={
   fase:0,fatiga:0,corre:0,rodar:0,caida:0,enAire:false, // respiración, cansancio, arma baja al correr, vaivén de los pasos
   lagX:0,lagY:0,
   z:muelle(18,0.58),rx:muelle(18,0.55),ry:muelle(16,0.5),rz:muelle(15,0.5),y:muelle(13,0.5), // el arma en las manos
-  zumba:muelle(88,0.07),                                   // cuerda del arco y de la ballesta
+  zumba:muelle(88,0.07),                                   // cuerda de la ballesta
   cx:muelle(17,0.62),cr:muelle(14,0.5),cz:muelle(15,0.7),  // cabeceo, ladeo y empujón de la cámara (solo dibujo)
   cuerpo:muelle(14,0.6),tp:muelle(18,0.58)                 // hombro y tronco; arma en tercera persona
 };

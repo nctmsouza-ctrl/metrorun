@@ -2,6 +2,12 @@
    Solo cuentas: no sabe de pantalla, de peso ni de armas en la mano. Cuánto hay de cada cosa lo manda js/backpack.js; aquí solo se
    decide dónde va. Tamaños en CONFIG.inventario. Se carga también en Node. Script clásico: el orden de carga de index.html importa. */
 "use strict";
+// [[id,cantidad]…] guardadas en otra versión → las de hoy: lo que ya no existe se convierte o desaparece (CONFIG.armasViejas)
+function cosasDeHoy(L){
+  const V=CONFIG.armasViejas,m=new Map();
+  for(const [id,n] of L||[]){const k=Object.hasOwn(V,id)?V[id]:id;if(k)m.set(k,(m.get(k)||0)+n);}
+  return[...m];
+}
 // medida(id) -> [ancho, alto, cuántas unidades caben en un montón]
 // bolsillo [ancho, alto]: casillas de la esquina de abajo a la derecha que se guardan aparte (no se pierden al morir); ordenar() no las toca
 function crearCuadricula(ancho,alto,medida,bolsillo=[0,0]){

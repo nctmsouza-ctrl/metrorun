@@ -15,7 +15,10 @@ const ciclo={
 const nuevaSalida=()=>({xp:xpTotal(),peso:backpack.weight(),ref:aireTotal(ciclo.aire),t:0,k:prog.kills,p:(ciclo.alijo.pend||[]).length,stock:backpack.exportState().stock});
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
 function cicloEmpezar(continuar){
-  const d=GS.load()?.ciclo||{},q=PJ.en,yo=q||(continuar?d:{}),sigue=continuar&&(!q||q.mia&&d.pj===q.id); // yo: lo que lleva el personaje · sigue: dejó esta misma partida, no viene de otra
+  const d=GS.load()?.ciclo||{};
+  if(d.alijo?.stock)d.alijo.stock=Object.fromEntries(cosasDeHoy(Object.entries(d.alijo.stock)));
+  if(d.bolsa)d.bolsa.stock=cosasDeHoy(d.bolsa.stock);
+  const q=PJ.en,yo=q||(continuar?d:{}),sigue=continuar&&(!q||q.mia&&d.pj===q.id); // yo: lo que lleva el personaje · sigue: dejó esta misma partida, no viene de otra
   Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:tallerGuardado(d.alijo||ciclo.alijo,d.alijo||ciclo.alijo),inf:yo.inf||null,aire:nuevoAire(),comp:new Set(),salida:null,aviso:0,nivel:0});
   delete ARMI.t;Object.assign(ARMI,armGuardado(yo.arm));
   if(yo.aire)ciclo.aire=Object.assign(nuevoAire(),sigue?yo.aire:{repuestos:yo.aire.repuestos}); // de otra partida llega con el filtro lleno

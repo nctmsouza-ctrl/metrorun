@@ -50,7 +50,7 @@ function tubazo(j,id,a,dir,op){
   const dano=a.dano*(op.mul||1)*(k?lerp(PEGC.dano[0],PEGC.dano[1],k):q.dano),empuje=a.empuje*(op.derriba?1.5:k?1.3:q.empuje),aturde=op.derriba?CMB.derribo:Math.min(CMB.derribo,a.aturde*(k?1.6:q.aturde)),pesa=k?1+k:q.pesa||1;
   for(const e of enemies.slice()){
     const E=e.ver?JEFX[e.jx].mano(e,st):e,dx=E.x-st.x,dz=E.z-st.z,d=Math.hypot(dx,dz)||0.001; // a una bestia del Templo se le pega en la mano
-    if(a.area?Math.hypot(dx-fx*1.3,dz-fz*1.3)>a.area+E.r:d>llega+E.r||(dx*fx+dz*fz)/d<q.abre&&d>E.r+0.4)continue;
+    if(d>llega+E.r||(dx*fx+dz*fz)/d<q.abre&&d>E.r+0.4)continue;
     if(st.y>e.y+(e.air||0)+e.h||st.y+1.7<e.y+(e.air||0))continue;
     if(E===e&&tapado(st.x,oy,st.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
     const ve=M&&M.e===e,zona=ve?M.zona:E===e?0:JEFX[e.jx].zonaMano,cab=ve&&M.cabeza,dm=dano*(cab?CMB.cabeza:1);
@@ -58,7 +58,6 @@ function tubazo(j,id,a,dir,op){
     ZR.punto=[E.x,Math.min(oy,e.y+(e.air||0)+e.h*0.7),E.z];hitEnemy(e,dm,dx,dz,empuje,aturde,j,zona);ZR.punto=null;
     if(op.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
   }
-  if(a.area&&!efectosMudos){const x=st.x+fx*1.3,z=st.z+fz*1.3;puff(x,st.y+0.08,z,12,0xb0aa9c,4,1.6);if(!n){MUE.duro=true;sfxArma(id,"pega",1,0.6);if(j.local)retroPega(a,true);}}
   const pu=!n&&puertaGolpe(st,id,a,fx,fz); // sin nadie al frente, el golpe va a la puerta
   if(n||pu){MUE.duro=!n;sfxArma(id,"pega",1,Math.min(1.5,0.7+0.3*pesa));if(j.local&&!SIN_DIBUJO){retroPega(a);if(pesa>1.3)retroPega(a,true);AR.clava=CONFIG.pelea.pega.clava*pesa;}}
   emitNoise(st.x,st.z,a.ruido,"golpe");

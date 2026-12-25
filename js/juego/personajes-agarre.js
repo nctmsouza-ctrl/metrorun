@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/personajes-agarre.js — las dos manos en el arma, en tercera y en primera persona (solo dibujo: no toca física, puntería ni red).
    Cada arma dice dónde se toma (ARMAS3D.AG, personajes-armas.js): empuñadura en el origen para la mano derecha, punto de apoyo para la izquierda
-   (guardamano, corredera, tubo, cuerda del arco, puño de la pistola), culata y por dónde entra la munición. Aquí:
+   (guardamano, corredera, tubo, puño de la pistola), culata y por dónde entra la munición. Aquí:
    - AGARRE.PORTE: cómo se lleva cada tipo de arma (reposo, corriendo, recargando, apuntando), como lugar y giro del arma respecto del pecho.
    - agarreManos: con el arma ya puesta, resuelve los dos brazos (IK de dos huesos). El codo busca un "polo" (afuera y abajo) y nunca entra al tronco
      (K.torso: perfil del tronco de cada vocación, medido en su malla); la muñeca gira lo que falte para que la mano calce.
@@ -20,14 +20,13 @@ const AGARRE=(()=>{
       g=[g[0]*Math.cos(phi)+g[2]*Math.sin(phi),g[1],-g[0]*Math.sin(phi)+g[2]*Math.cos(phi)];
       col.push(new THREE.Vector3(g[0],g[2],-g[1]));}
     M.makeBasis(col[0],col[1],col[2]);return new THREE.Quaternion().setFromRotationMatrix(M);};
-  const EY=RX(Math.PI/2); // barra vertical (puño de la pistola, cuerda del arco): lo que era "hacia la boca" pasa a ser "hacia arriba"
+  const EY=RX(Math.PI/2); // barra vertical (puño de la pistola): lo que era "hacia la boca" pasa a ser "hacia arriba"
   const lista=(phis,psis,vertical)=>{const L=[];for(const phi of phis)for(const psi of psis){const q=toma(psi,phi);L.push(vertical?EY.clone().multiply(q):q);}return L;};
   /* tomas posibles de la mano izquierda según el apoyo; en cada momento se usa la que deja el codo afuera y la muñeca más cómoda */
   const TOMAS={
     guardamano:lista([-0.8,-0.4,0,0.4,0.8,1.2],[0.1,0.45,0.8,1.1]), // por debajo, de un costado al otro
     barra:lista([-1.2,-0.6,0,0.6,1.2,1.8],[0,0.4]),          // tubo: puño cerrado desde cualquier lado
-    apoyo:lista([1.2,1.55,1.9],[0,0.3],true),                // pistola a dos manos: la palma por el costado izquierdo, los dedos por delante
-    cuerda:lista([-0.4,0,0.4],[0,0.4],true)};                // arco: los dedos enganchan la cuerda por delante
+    apoyo:lista([1.2,1.55,1.9],[0,0.3],true)};               // pistola a dos manos: la palma por el costado izquierdo, los dedos por delante
   /* cómo se lleva cada tipo de arma. p: dónde va la empuñadura respecto del pecho (x derecha, y arriba, z atrás) · r: giro del arma [alza, hacia la izquierda, ladeo]
      rep: reposo · cor: corriendo fuerte · rec: recargando · ap: apuntando (piv: punto fijo, off: de ahí a la empuñadura a lo largo del arma; "culata": la culata al hombro) */
   const PORTE={
@@ -35,15 +34,14 @@ const AGARRE=(()=>{
     corto:{rep:{p:[0.06,-0.16,-0.245],r:[-0.25,0.85,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},sig:{p:[0.07,-0.08,-0.255],r:[0.45,0.45,0]},rec:{p:[0.08,-0.1,-0.26],r:[0.3,0.45,-0.4]},ap:{piv:[0.1,0.13,0],off:[0,-0.06,-0.3]}},
     una:{rec:{p:[0.05,-0.02,-0.27],r:[0.5,0.3,-0.3]},ap:{piv:[0.005,0.19,-0.02],off:[0,-0.02,-0.43]}},
     suelta:{}, // en una mano, sin porte: sigue al brazo (herramientas cortas, lanzables)
-    golpe:{rep:{p:[-0.015,-0.14,-0.215],r:[0.9,0.6,0]}},
-    arco:{rec:{p:[0.1,-0.02,-0.3],r:[0.1,0.4,-0.9]},ap:{piv:[0.17,0.19,-0.02],off:[0,0,-0.47],rz:-0.2}}};
+    golpe:{rep:{p:[-0.015,-0.14,-0.215],r:[0.9,0.6,0]}}};
   const v3=a=>new THREE.Vector3(a[0],a[1],a[2]),nor=a=>v3(a).normalize();
   return {D,Di:D.clone().conjugate(),TOMAS,PORTE,munMax:1.05,pron:1.57,
     // reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del brazo izquierdo del Veterinario mide 9 cm de grueso; con @ es solo ese nivel de traje
     afuera:{veterinario:[-0.05,0,-0.09],ingeniero:[-0.02,0,-0.04],grafitera:[-0.02,0,-0.04],cantante:[-0.02,0,-0.06],'atleta@3':[0,0,-0.04]},
     hombro:0.045, // cuánto puede adelantarse el hombro para alcanzar
     bolsillo:[-0.045,0.005,-0.075], // dónde apoya la culata respecto del hombro derecho
-    POLO:{R:nor([0.8,-0.55,0.2]),L:nor([-0.8,-0.55,0.2]),apR:nor([0.85,-0.5,0.1]),apL:nor([-0.4,-0.9,0.1]),arcoL:nor([-0.6,0.1,0.8]),fpL:nor([-0.9,-0.45,0.1])},
+    POLO:{R:nor([0.8,-0.55,0.2]),L:nor([-0.8,-0.55,0.2]),apR:nor([0.85,-0.5,0.1]),apL:nor([-0.4,-0.9,0.1]),fpL:nor([-0.9,-0.45,0.1])},
     /* primera persona: dónde quedan el pecho y los hombros respecto de la cámara (los hombros se adelantan: es el truco de siempre para que los brazos alcancen) */
     FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2],dL:[-0.24,-0.34,0.16],uR:nor([0.3,0.9,-0.1]).toArray(),uL:nor([-0.3,0.9,-0.1]).toArray(),sigue:0.4,codo:[0.34,-0.62,0.05],
       // manga: radio (m) de la manga a medio brazo, vista de cerca, y el de quien es más corpulento · puno: el del puño · baja: entre qué cabeceos (rad) el brazo izquierdo pasa del hombro adelantado al de verdad (bajaG: con un fierro) · saleHombro: cuánto se abre y se adelanta ese hombro al cruzar el brazo (m) · giro: lo más rápido que da vuelta el codo (rad/s)
@@ -217,11 +215,11 @@ function _recargaMano(A,c,u,o){
   const p=RV.pal>0&&REC_PAL[RV.id];if(p)o.set(lerp(o.x,p[0],RV.pal),lerp(o.y,p[1],RV.pal)+0.03*Math.sin(Math.PI*RV.pal),lerp(o.z,p[2]+0.055*RV.cierra,RV.pal)); // la palanca, por encima del arma
   return o;
 }
-// centro de la barra que toma la mano izquierda, en el arma: apoyo fijo, cuerda del arco (se mueve al tensar) o recorrido de la recarga
+// centro de la barra que toma la mano izquierda, en el arma: apoyo fijo o recorrido de la recarga
 const _cI=new THREE.Vector3();
-function _apoyoIzq(A,tens,u){ // u: 0 en el apoyo · 1 en la recarga
+function _apoyoIzq(A,u){ // u: 0 en el apoyo · 1 en la recarga
   if(!A.c)return null;
-  const c=A.tomas==="cuerda"?[A.c[0],A.c[1]+0.02*tens,A.c[2]+0.4*tens]:A.c;
+  const c=A.c;
   return u>0&&A.car?_recargaMano(A,c,u,_cI):_cI.set(c[0],c[1],c[2]);
 }
 
@@ -236,12 +234,12 @@ function poseArmaIK(s,hv,dt,K,I,k){
   const corre=clamp((hv-7.5)/2,0,1),golpea=I.tipo==="golpe"&&K.golpeK>0;
   K.recW=(K.recW||0)+((r>0&&P.rec?1:0)-(K.recW||0))*k;K.golpeW=(K.golpeW||0)+((golpea?1:0)-(K.golpeW||0))*Math.min(1,k*2);
   K.corW=(K.corW||0)+(corre-(K.corW||0))*k;
-  // cuánto manda el agarre: las armas que se llevan a dos manos, siempre; pistola y arco, al apuntar o recargar; el tubo suelta la izquierda al golpear y al correr
+  // cuánto manda el agarre: las armas que se llevan a dos manos, siempre; la pistola, al apuntar o recargar; el tubo suelta la izquierda al golpear y al correr
   const base=!P.rep&&!P.ap?0:P.rep?K.llevaW:K.llevaW*Math.max(w,K.recW),pesoR=clamp(base*(1-K.golpeW)*(P.cor||!P.rep?1:1-K.corW),0,1);
-  // giro del arma cuando va suelta en la mano: pistola, dardos y arco siguen al antebrazo; el tubo cruza el puño
+  // giro del arma cuando va suelta en la mano: la pistola sigue al antebrazo; el tubo cruza el puño
   _qE.set(I.tipo==="golpe"?(K.golpeK>0?-0.9:-0.45):-Math.PI/2,0,0,"XYZ");_qB.setFromEuler(_qE);
   K.ikW=pesoR;K.munR=K.munL=0;K.ikErr=0;K.ikFalta=0;K.pen=0;
-  if(pesoR<0.01){_dedos(K,A,I.tipo==="golpe"||I.tipo==="arco"?1:0,0,0);g.quaternion.copy(_qB);K.fiR=K.fiL=undefined;K.qI=null;return;}
+  if(pesoR<0.01){_dedos(K,A,I.tipo==="golpe"?1:0,0,0);g.quaternion.copy(_qB);K.fiR=K.fiL=undefined;K.qI=null;return;}
   Q.c.copy(K.hips.quaternion).multiply(K.spine.quaternion).multiply(K.chest.quaternion);
   // porte: reposo -> corriendo -> recargando -> apuntando
   const P0=P.rep||P.rec||null;
@@ -250,7 +248,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
   if(P.cor&&K.corW>0.01){_porte(P.cor,W.qa,W.v);W.G.y+=0.012*Math.sin(2*(s.phase||0));W.q.slerp(W.qa,K.corW);W.G.lerp(W.v,K.corW);}
   if(P.rec&&K.recW>0.01&&P.rec!==P0){_porte(P.rec,W.qa,W.v);W.q.slerp(W.qa,K.recW);W.G.lerp(W.v,K.recW);}
   if((w>0.001&&P.ap)||!P0){ // un porte sin postura de apuntar (tubo) no la mezcla, aunque quede resto de apuntado del arma anterior
-    Q.eu.set((K.alza||0)+(K.patada||0)*0.12,0,(P.ap&&P.ap.rz)||0,"YXZ");Q.g.setFromEuler(Q.eu);
+    Q.eu.set((K.alza||0)+(K.patada||0)*0.12,0,0,"YXZ");Q.g.setFromEuler(Q.eu);
     W.qa.copy(Q.c).conjugate().multiply(Q.g); // apuntando: giro exacto respecto del cuerpo, llevado al marco del pecho
     const ap=P.ap;
     if(ap==="culata"){const b=AGARRE.bolsillo,c=A.cul||[0.01,0.3];W.v.set(0,-c[0],-c[1]).applyQuaternion(W.qa);W.v.x+=(AR.sh0?AR.sh0.x:8.2*V)+b[0];W.v.y+=8.5*V+b[1];W.v.z+=b[2];}
@@ -260,9 +258,9 @@ function poseArmaIK(s,hv,dt,K,I,k){
   }
   // si la muñeca izquierda queda forzada (cuerpos anchos), el arma se aleja de a poco del pecho hasta que la mano descansa; con histéresis para que no tiemble
   if(K.adel){W.G.z-=K.adel*(1-w);}
-  const arco=A.tomas==="cuerda",pesoL=A.c?pesoR*(A.porte==="golpe"?1:1)*(P.rep?1:Math.max(w,K.recW)):0;
-  agarreManos(K,W.G,W.q,{A,wR:pesoR,wL:pesoL,c:_apoyoIzq(A,K.tens||0,K===CUERPO?RV.mano:0),k,wS:pesoR,gat:A.dedG?0:0.32*w,
-    poloR:w>0.5?AGARRE.POLO.apR:AGARRE.POLO.R,poloL:arco?AGARRE.POLO.arcoL:w>0.5?AGARRE.POLO.apL:AGARRE.POLO.L});
+  const pesoL=A.c?pesoR*(A.porte==="golpe"?1:1)*(P.rep?1:Math.max(w,K.recW)):0;
+  agarreManos(K,W.G,W.q,{A,wR:pesoR,wL:pesoL,c:_apoyoIzq(A,K===CUERPO?RV.mano:0),k,wS:pesoR,gat:A.dedG?0:0.32*w,
+    poloR:w>0.5?AGARRE.POLO.apR:AGARRE.POLO.R,poloL:w>0.5?AGARRE.POLO.apL:AGARRE.POLO.L});
   if(K.adelA!==K.arma){K.adelA=K.arma;K.adel=0;}
   if(A.c&&pesoL>0.5&&w<0.5)K.adel=clamp((K.adel||0)+(K.munL>1.05?0.004:K.munL<0.86?-0.004:0),0,0.14);
   // el arma: giro exacto, cualquiera sea la mezcla de los brazos
@@ -310,7 +308,7 @@ function _fpMarco(K){
 const _fpPo=new THREE.Vector3();
 const _fpPolo=(m,u=1)=>{_fpPo.set(...AGARRE.FP.codoI);if(m)_fpPo.applyQuaternion(m.q);return u<1?_fpPo.lerp(AGARRE.POLO.fpL,1-u):_fpPo;}; // u: cuánto manda (un fierro mirando al frente entra desde abajo y su codo no se ve)
 // arma de la vista (g, hija de la cámara) -> brazos. Devuelve false si esta vocación no tiene modelo con manos de agarre (quedan las manos sueltas de antes)
-function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
+function agarreFP(g,id,voc,ver,dt,r,golpe,ap){
   const F=fpBrazos,tr=CUERPO.voc===voc&&CUERPO.traje||0,clave=trajeClave(voc,tr),lleva=clave+"/"+(CUERPO.tono||0);
   if(!tr&&CUERPO.trajeQ){if(F.K)F.K.player.visible=false;return true;} // el traje viene cargando: sin brazos hasta que llegue
   if(F.voc!==lleva){
@@ -341,11 +339,11 @@ function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
         v.set(F.dL[0],F.dL[1],F.dL[2]).normalize();e.sub(Q.wl).normalize().lerp(v,F.sigue).normalize();S.copy(Q.wl).addScaledVector(e,1.93*L);}}
     else K.armL.sh.position.set(hL[0]-p[0],hL[1]-p[1],hL[2]-p[2]);}
   const marco=_fpMarco(K),B=AGARRE.FP[A.porte==="golpe"?"bajaG":"baja"],baja=suave((cam.pitch-B[0])/(B[1]-B[0]));
-  const usaIzq=A.c&&!(A.porte==="golpe"&&golpe>0)&&(A.tomas!=="cuerda"||tens>0.02||ap>0.3||r>0||RV.mano>0.02);
+  const usaIzq=A.c&&!(A.porte==="golpe"&&golpe>0);
   K.fpL=(K.fpL===undefined?1:K.fpL)+((usaIzq?1:0)-(K.fpL===undefined?1:K.fpL))*Math.min(1,k*1.5);
   { // mirando abajo se ve el cuerpo: el brazo izquierdo sale del hombro de verdad, no de uno adelantado que caía en medio de la guata
     const Q=_aq,S=K.armL.sh.position,u=marco?baja:0,H=marco&&marco.S;
-    if(H&&A.c&&u>0){const c=_apoyoIzq(A,tens,RV.mano);Q.d.copy(c).applyQuaternion(g.quaternion).add(_pg.G);if(K.qI&&K.qIa===id)Q.d.sub(Q.v.copy(K.agI).applyQuaternion(K.qI));
+    if(H&&A.c&&u>0){const c=_apoyoIzq(A,RV.mano);Q.d.copy(c).applyQuaternion(g.quaternion).add(_pg.G);if(K.qI&&K.qIa===id)Q.d.sub(Q.v.copy(K.agI).applyQuaternion(K.qI));
       const d=Q.d.distanceTo(H),R=22*V*0.96;Q.v.copy(H);if(d>R)Q.v.lerp(Q.d,(d-R)/d);S.lerp(Q.v,u);} // si no alcanza, el hombro se adelanta lo que falte
     if(K.fpL<0.99){const L=K.armL,C=CUERPO.armL; // la mano que suelta cuelga como en el cuerpo
       if(H){S.lerp(H,1-K.fpL);L.sh.quaternion.copy(marco.q).multiply(C.sh.quaternion);L.el.quaternion.copy(C.el.quaternion);L.wr.quaternion.copy(C.wr.quaternion);}
@@ -353,7 +351,7 @@ function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
   }
   const P=K.fpPaso||(K.fpPaso={e:new THREE.Vector3(),va:new THREE.Vector3(),max:0,id:""}); // de cerca un codo que cambia de lado en un cuadro se ve como un corte: gira a lo más `giro` rad/s
   P.max=AGARRE.FP.giro*dt;if(P.id!==id||K.fpL<0.05){P.id=id;P.e.set(0,0,0);}
-  agarreManos(K,_pg.G,g.quaternion,{A,paso:P,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,tens,RV.mano),k,fp:true,T:marco&&cam.pitch>0?marco.T:null,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:A.tomas==="cuerda"?AGARRE.POLO.arcoL:_fpPolo(cam.pitch>0?marco:null,A.porte==="golpe"?Math.min(1,baja*12):1),pron:A.porte!=="golpe"||baja>0,muL:A.porte==="golpe"&&!(baja>0)?1:AGARRE.FP.mun});
+  agarreManos(K,_pg.G,g.quaternion,{A,paso:P,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,RV.mano),k,fp:true,T:marco&&cam.pitch>0?marco.T:null,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:_fpPolo(cam.pitch>0?marco:null,A.porte==="golpe"?Math.min(1,baja*12):1),pron:A.porte!=="golpe"||baja>0,muL:A.porte==="golpe"&&!(baja>0)?1:AGARRE.FP.mun});
   return true;
 }
 
@@ -366,9 +364,9 @@ function agarreMide(K){
   K.player.updateMatrixWorld(true);
   const p=new THREE.Vector3(),q=new THREE.Vector3();
   if(A&&A.c&&K.armaG&&K.agI&&K.fiL!==undefined){
-    const c=_apoyoIzq(A,K.tens||0,0);K.armaG.localToWorld(p.copy(c));K.armL.wr.localToWorld(q.copy(K.agI));r.dI=p.distanceTo(q);
+    const c=_apoyoIzq(A,0);K.armaG.localToWorld(p.copy(c));K.armL.wr.localToWorld(q.copy(K.agI));r.dI=p.distanceTo(q);
     // eje de la barra visto desde la mano (en la mano va a lo largo de -z del juego) contra el eje de la barra en el arma
-    const e=A.tomas==="apoyo"||A.tomas==="cuerda"?new THREE.Vector3(0,1,0):new THREE.Vector3(0,0,-1);
+    const e=A.tomas==="apoyo"?new THREE.Vector3(0,1,0):new THREE.Vector3(0,0,-1);
     e.transformDirection(K.armaG.matrixWorld);q.set(0,0,-1).transformDirection(K.armL.wr.matrixWorld);r.ejeI=Math.acos(clamp(e.dot(q),-1,1));
   }
   if(m&&m.isSkinnedMesh&&K.torso){

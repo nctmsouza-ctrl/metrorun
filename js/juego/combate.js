@@ -29,7 +29,7 @@ function golpeTapado(x,y,z,st){
 const pechoDe=e=>e.y+(e.pes?e.air||0:0)+Math.min(e.h*0.75,1.4);
 function enemyCanSee(e,d,st=players[0].st){
   const max=e.vision||24;
-  if(d>max||e.ciega>0||ZONAS.length&&zonaCiega(e,st,d))return false; // humo de por medio, o una bengala lo distrae
+  if(d>max||e.ciega>0||ZONAS.length&&zonaCiega(e,st,d))return false; // una bengala o un ruido lo distrae
   const fx=-Math.sin(e.g.rotation.y),fz=-Math.cos(e.g.rotation.y);
   const dot=(st.x-e.x)*fx+(st.z-e.z)*fz;
   if(dot/d<Math.cos(e.fov||1.75))return false;

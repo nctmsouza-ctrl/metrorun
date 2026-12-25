@@ -28,21 +28,19 @@ function eleComunes(){for(const k in ELE.I)if(!ELE_VOCES.includes(k.split("_")[0
    tiro: [toma, volumen, tono, qué hace el arma después, a los cuántos s, vaina a los s]. De menos a más fuerte: .22, 9 mm, .38, 5,56, calibre 12, .308 */
 const ELE_TIRO={
   carabina:["tiro_carabina",0.1,1,,,0.5],subfusil:["tiro_subfusil",0.125,1,,,0.5],pistol:["tiro_pistol",0.16,1,,,0.5],revolver:["tiro_revolver",0.23,1],fusil:["tiro_fusil",0.36,1,,,0.5],
-  bombeo:["tiro_bombeo",0.42,1,"bombea",0.38,0.8],recortada:["tiro_recortada",0.45,1],cerrojo:["tiro_cerrojo",0.58,1,"cerrojo",0.52,1],
-  arco:["tiro_arco",0.16,1],ballesta:["tiro_ballesta",0.2,1],clavadora:["tiro_clavadora",0.15,1],dardosCorta:["tiro_dardos",0.12,1.06],dardosLarga:["tiro_dardos",0.15,0.86],pistBengala:["tiro_pistBengala",0.24,1],marcadora:["tiro_marcadora",0.12,1]
+  bombeo:["tiro_bombeo",0.42,1,"bombea",0.38,0.8],cerrojo:["tiro_cerrojo",0.58,1,"cerrojo",0.52,1],
+  ballesta:["tiro_ballesta",0.2,1],clavadora:["tiro_clavadora",0.15,1],dardoMedica:["tiro_dardos",0.12,1.06]
 };
 const ELE_BAJO=0.55; // cuánto del golpe grave por código va debajo de cada tiro: es el que se siente en el pecho
 // recarga, por paso (saca · mete · cierra): [toma, tono]
 const ELE_CARGA={
   pistol:[["corta_saca",1],["corta_mete",1],["corta_cierra",1]],subfusil:[["corta_saca",0.9],["corta_mete",0.9],["corta_cierra",0.9]],carabina:[["corta_saca",1.08],["corta_mete",1.08],["corta_cierra",1.08]],
-  fusil:[["larga_saca",1],["larga_mete",1],["larga_cierra",1]],clavadora:[["larga_saca",1.12],["larga_mete",1.12],["corta_cierra",0.86]],bombeo:[,["cartucho",0.95]],cerrojo:[,["cartucho",1.06]],revolver:[,["tamborMete",1]],
-  recortada:[["larga_saca",0.84],["cartucho",0.86],["larga_cierra",0.84]],pistBengala:[["corta_saca",0.84],["cartucho",0.82],["corta_cierra",0.84]],
-  dardosCorta:[["corta_saca",1.1],["cartucho",1.1],["corta_cierra",1.1]],dardosLarga:[["larga_saca",1.08],["cartucho",1],["larga_cierra",1.08]]
+  fusil:[["larga_saca",1],["larga_mete",1],["larga_cierra",1]],clavadora:[["larga_saca",1.12],["larga_mete",1.12],["corta_cierra",0.86]],bombeo:[,["cartucho",0.95]],cerrojo:[,["cartucho",1.06]],revolver:[,["tamborMete",1]]
 };
 const ELE_CIERRA={bombeo:"bombea",cerrojo:"cerrojo",revolver:"tamborCierra"};
 // fierros: [volumen al pegar en carne, tono contra lo duro, golpe pesado]
-const ELE_FIERRO={tubo:[0.42,1.05],machete:[0.38,1.25],baston:[0.36,1.15],hacha:[0.52,0.95,1],barra:[0.52,1.05,1],almadena:[0.62,0.85,1]};
-const ELE_CAE={molotov:["cae_molotov",0.42],humo:["cae_humo",0.24],bengalaMano:["cae_bengala",0.2],pistBengala:["cae_bengala",0.24]};
+const ELE_FIERRO={tubo:[0.42,1.05],machete:[0.38,1.25],hacha:[0.52,0.95,1]};
+const ELE_CAE={molotov:["cae_molotov",0.42],bengalaMano:["cae_bengala",0.2]};
 function elePaso(id,k){const C=ELE.I&&ELE_CARGA[id]?.[k];return !!C&&mueToca(C[0],0.2,0.04,audSale(),C[1]);}
 function eleArma(id,accion,vol,sordo,destino){
   if(!ELE.I)return false;
@@ -62,5 +60,5 @@ function eleArma(id,accion,vol,sordo,destino){
   if(accion==="seco")return mueToca("seco",0.2*vol,0.05,s);
   if(accion==="saca")return !ARMAS[id].lanza&&mueToca(F?"saca_fierro":"saca_arma",0.16*vol,0.06,s);
   if(accion==="cae"&&ELE_CAE[id])return mueToca(ELE_CAE[id][0],ELE_CAE[id][1]*vol,0.06,s);
-  return accion==="estalla"&&mueToca("estalla_fuegos",0.5*vol,0.08,s);
+  return false;
 }

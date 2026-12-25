@@ -37,10 +37,10 @@ const C = evaluar(`(()=>{const [j]=sala(),A=w.alijo,i=TAL_.hace.findIndex(r=>r.i
   A.abre={taller:2};r.gratis=(usa(j,"mejora","taller","alijo"),tallerNivel(A));paga(TAL_.hace[i].cuesta);r.n1=da(usa(j,"hace",String(i)));const v=TAL_.hace.findIndex(q=>q.id==="vest");paga(TAL_.hace[v].cuesta);r.vest=da(usa(j,"hace",String(v)));
   r.dos=sube();paga(TAL_.hace[i].cuesta);r.b9=da(usa(j,"hace",String(i)));r.gasto=Object.keys(A.stock).length;const M=TAL_.mods;
   paga(M.silenciador.cuesta);usa(j,"mod","pistol:silenciador");r.antes=j.arm.m.pistol;r.tres=sube();r.tope=sube();
-  const pon=(id,m)=>{paga(M[m].cuesta);usa(j,"mod",id+":"+m);};pon("pistol","silenciador");pon("pistol","silenciador");r.unaVez=Object.keys(A.stock).length>0;pon("pistol","cargador");pon("pistol","mira");pon("arco","silenciador");
-  const a=armaCon("pistol",j.arm),o=ARMAS.pistol;r.mods=j.arm.m.pistol;r.arco=j.arm.m.arco;r.arma=[a.cap,a.ruido,a.apunta<o.apunta,a.dano===o.dano,o.cap,o.ruido];j.ruido=0;armTiro(w,j,"pistol");r.ruido=j.ruido;
+  const pon=(id,m)=>{paga(M[m].cuesta);usa(j,"mod",id+":"+m);};pon("pistol","silenciador");pon("pistol","silenciador");r.unaVez=Object.keys(A.stock).length>0;pon("pistol","cargador");pon("pistol","mira");pon("ballesta","silenciador");
+  const a=armaCon("pistol",j.arm),o=ARMAS.pistol;r.mods=j.arm.m.pistol;r.ballesta=j.arm.m.ballesta;r.arma=[a.cap,a.ruido,a.apunta<o.apunta,a.dano===o.dano,o.cap,o.ruido];j.ruido=0;armTiro(w,j,"pistol");r.ruido=j.ruido;
   paga({scrap:99});r.raro=["__proto__","constructor","length","-1","99"].map(d=>usa(j,"hace",d).length+usa(j,"cambia","mecanico:"+d).length+usa(j,"cambia",d).length+usa(j,"mod","pistol:"+d).length+usa(j,"repara",d).length).join("");return r;})()`);
-prueba('niveles', C.gratis === 1 && C.n1 === '' && C.vest === 'vest1' && C.dos === 2 && C.b9 === 'b950' && C.gasto === 0 && C.antes === undefined && C.tres === 3 && C.tope === 3 && C.unaVez && C.mods.length === 3 && C.arco === undefined
+prueba('niveles', C.gratis === 1 && C.n1 === '' && C.vest === 'vest1' && C.dos === 2 && C.b9 === 'b950' && C.gasto === 0 && C.antes === undefined && C.tres === 3 && C.tope === 3 && C.unaVez && C.mods.length === 3 && C.ballesta === undefined
   && C.arma.join() === `${Math.round(C.arma[4] * 1.5)},${Math.round(C.arma[5] * 0.35)},true,true,${C.arma[4]},${C.arma[5]}` && C.ruido === C.arma[1] && C.raro === '00000', C);
 
 // (d) el silenciador cambia quién oye el tiro, y de noche se oye de más lejos

@@ -30,7 +30,7 @@ function hudVe(el,si){si=!!si;if(el._ve!==si){el._ve=si;el.classList.toggle("ve"
 function hudAparece(dt){
   const A=CONFIG.pantalla.aparece,s=st,a=armaInfo(),baja=s.hp<hpMax()*A.vidaBaja;
   const llave=AR.id+armaB.textContent+armaR.textContent+armaL.textContent;
-  if(llave!==VE.llave||AR.rec||AR.mira||AR.tens>0||AR.apunta)VE.arma=A.arma;
+  if(llave!==VE.llave||AR.rec||AR.mira||AR.apunta)VE.arma=A.arma;
   VE.llave=llave;
   hudVe(armaEl,VE.arma>0);
   if(ufEl._baja!==baja){ufEl._baja=baja;ufEl.classList.toggle("baja",baja);}
@@ -73,10 +73,10 @@ function hudArma(){
   if(armaL._z!==tz+lz){armaL._z=tz+lz;armaL.replaceChildren();if(lz){const k=document.createElement("kbd"),t=document.createElement("span");k.className="est";k.textContent=tz;t.textContent=lz;armaL.append(k,t);}}
   const n=a.mun&&!a.lanza?a.cap:0;
   if(armaC._n!==n){armaC._n=n;armaC.classList.toggle("balas",n>1&&n<=40);armaC.style.setProperty("--n",n||1);armaC.style.setProperty("--h",n>20?".12em":".26em");} // más de 40: un trazo entero
-  armaC.hidden=!n&&!a.tensar;wS(armaF,"width",n?pct(c/n*100):"0%");
+  armaC.hidden=!n;wS(armaF,"width",n?pct(c/n*100):"0%");
   const vacia=!!a.mun&&c<=0;
   if(armaEl._v!==vacia){armaEl._v=vacia;armaEl.classList.toggle("vacia",vacia);}
-  wS(armaT,"width",AR.rec?pct(AR.rec.t/AR.rec.dur*100):a.tensar?pct(AR.tens*100):"0%");
+  wS(armaT,"width",AR.rec?pct(AR.rec.t/AR.rec.dur*100):"0%");
   if(visorEl.hidden===!!AR.mira)visorEl.hidden=!AR.mira;
   wS(cruzEl,"visibility",AR.mira?"hidden":"visible");
   const g=CONFIG.mira.hueco+(a.mun?Math.round(Math.min(AR.disp*CONFIG.mira.apertura,CONFIG.mira.aperturaMax)):0); // se abre en píxeles enteros

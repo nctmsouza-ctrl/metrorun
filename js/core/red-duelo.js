@@ -42,19 +42,19 @@ function dueloGolpe(j,a,d){
   const s=j.st,H=Math.hypot(d[0],d[2])||1,fx=d[0]/H,fz=d[2]/H,oy=s.y+1.1;
   for(const e of RIVALES){
     const dx=e.x-s.x,dz=e.z-s.z,l=Math.hypot(dx,dz)||0.001;
-    if(a.area?Math.hypot(dx-fx*1.3,dz-fz*1.3)>a.area+e.r:l>a.alcance+e.r||(dx*fx+dz*fz)/l<0.35&&l>e.r+0.4)continue;
+    if(l>a.alcance+e.r||(dx*fx+dz*fz)/l<0.35&&l>e.r+0.4)continue;
     if(s.y>e.y+e.h||s.y+1.7<e.y||tapado(s.x,oy,s.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
     dueloDana(j,e.rival,dueloDano(a));
   }
 }
 function dueloTiro(w,j,[id,x,y,z,fu,dist,ab],t){
   const a=ARMAS[id],s=j.st,l=Math.hypot(x,y,z);
-  if(a.lanza||j.caida||s.inmovil||s.pm||s.hp<=0||!(l>0.5))return;
+  if(a.lanza||id===DARDO&&!afinDe(j,a)||j.caida||s.inmovil||s.pm||s.hp<=0||!(l>0.5))return;
   // cadencia: los mensajes llegan disparejos y se perdona un adelanto, pero no se acumula. Las de un solo tiro también tienen que recargar
   if(t<j.du.libre-DU.adelanto)return;
   j.du.libre=Math.max(j.du.libre,t)+(a.cad*(a.cadAfin&&afinDe(j,a)?a.cadAfin:1)+(a.cap===1?a.recarga*0.45:0))*0.9;
   const d0=[x/l,y/l,z/l],k=clamp(ab||0,a.apunta||0,0.5),ox=s.x,oy=s.y+alturaTiro(s),oz=s.z;
-  if(!a.mun){dueloGolpe(j,a,d0);return;}
+  if(a.ranura==="cuerpo"){dueloGolpe(j,a,d0);return;}
   if(a.vel){ // vuela: mismas cuentas que lanzar
     const f=clamp(fu,0,1),v=a.vel*(0.45+0.55*f),d=desviar(d0,k),g=a.caida||0;
     w.balas.push({j,a,g,p:[ox,oy,oz],v:[d[0]*v,d[1]*v+0.5*g*clamp(dist||a.alcance,0,a.alcance)/v,d[2]*v],vida:a.alcance/v*1.6,dmg:dueloDano(a)*(0.35+0.65*f)});
@@ -67,7 +67,7 @@ function dueloTiro(w,j,[id,x,y,z,fu,dist,ab],t){
   }
   for(const [e,n] of suma)dueloDana(j,e.rival,dueloDano(a)*n*(a.perdigones?clamp(1.25-Math.hypot(e.x-ox,e.z-oz)/a.alcance,0.35,1):1));
 }
-// un paso de una flecha, clavo, dardo o bola de pintura. true si terminó
+// un paso de un virote, clavo o dardo. true si terminó
 function dueloVuela(b){
   b.vida-=DU_PASO;b.v[1]-=b.g*DU_PASO;
   const p=b.p,L=Math.hypot(...b.v)*DU_PASO||1e-6,d=b.v.map(c=>c*DU_PASO/L),suelo=d[1]<0?Math.max(0,(0.02-p[1])/d[1]):Infinity;

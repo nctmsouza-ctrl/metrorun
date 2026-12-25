@@ -13,7 +13,7 @@ const SALIDA = {
 const T = evaluar(`(S=>{
   const C=CONFIG,M=C.municion,r={armas:{},jefes:{}},red=n=>Math.round(n*10)/10;
   const J={Ariete:[C.jefeAriete.vida,C.jefeAriete.dano.cuerpo,C.jefeAriete.dano.tanque],Ahogado:[AHO.vida,AHO.dano.cuerpo,AHO.dano.boca],Tendido:[TEN.vida,TEN.dano.pata,TEN.dano.cara],Sudario:[SUD.vida,SUD.dano.cuerpo,SUD.dano.fauces]};
-  for(const [id,par] of [["fusil","dardosCorta"],["subfusil","pistol"],["bombeo","pistol"],["cerrojo","pistol"]]){
+  for(const [id,par] of [["fusil","pistol"],["subfusil","pistol"],["bombeo","pistol"],["cerrojo","pistol"]]){
     const a=C.armas[id],m=M[a.mun],L=[...new Set([a.mun,C.armas[par].mun])],tiro=a.dano*(a.perdigones||1)*(a.perdigones?0.75:1); // de los perdigones llega parte
     // muebles y armarios: lo de botinViaje (al calibre que menos tenga: se supone el del arma que más se usa) y lo de la tabla
     const deTabla=(t,n)=>{const F=LOOT_TABLES[t].filter(esDeCaja),w=F.reduce((s,q)=>s+q.w,0);return n*F.reduce((s,q)=>s+(q.id===a.mun?q.qty*q.w/w:0),0);};

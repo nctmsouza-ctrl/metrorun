@@ -136,15 +136,15 @@ const puertaComandoValido=n=>n>=PU_BASE&&n<PU_BASE+4*(PUE.n||1e6);
 const puertaComando=(s,n)=>puertaUsar(s,(n-PU_BASE)>>2,(n-PU_BASE)&3);
 
 /* ---- romper ---- */
-// tanto: de 100 que aguanta. La barra hace saltar la cerradura o levanta la persiana; lo demás rompe lo que esté trabando y después la hoja
-function puertaDanar(r,tanto,arma){
+// tanto: de 100 que aguanta. Rompe lo que esté trabando y después la hoja; la persiana queda levantada
+function puertaDanar(r,tanto){
   const S=PUE.sala,c=puertaCod(r.id),t=puertaTraba(r.id);
   if(c&(PB.rota|PB.abierta))return false;
   const v=(S.vida.get(r.id)??100)-tanto;
   if(v>0.01){S.vida.set(r.id,v);return true;}
   S.vida.delete(r.id);
   if(t===PC_.tablones)puertaPoner(r.id,c|PB.libre);
-  else if(t===PC_.persiana||arma==="barra"&&t===PC_.llave)puertaPoner(r.id,c|PB.libre|PB.abierta);
+  else if(t===PC_.persiana)puertaPoner(r.id,c|PB.libre|PB.abierta);
   else puertaPoner(r.id,c|PB.rota|PB.libre);
   return true;
 }
@@ -165,7 +165,7 @@ function puertaGolpe(s,id,a,fx,fz){
   if(!r)return false;
   const t=puertaTraba(r.id),D=PU.dano[t===PC_.tablones?"tablones":t===PC_.persiana?"persiana":"hoja"];
   if(PUE.alGolpear)PUE.alGolpear(r,t);
-  if(!enRed)puertaDanar(r,D[id]??D.otros,id);
+  if(!enRed)puertaDanar(r,D[id]??D.otros);
   return true;
 }
 // servidor: un golpe que avisó el jugador j. "paso" limita la cadencia
@@ -182,7 +182,7 @@ function puertaEmpujar(r,dt){
   if(r.emp<PU.zombiCada)return;
   r.emp=0;
   if(PUE.alGolpear)PUE.alGolpear(r,puertaTraba(r.id));
-  puertaDanar(r,PU.dano[puertaTraba(r.id)===PC_.persiana?"persiana":"hoja"].zombi,"zombi");
+  puertaDanar(r,PU.dano[puertaTraba(r.id)===PC_.persiana?"persiana":"hoja"].zombi);
 }
 // el vecino que murió cerca de su casa a veces llevaba la llave principal
 function puertaLlave(e){

@@ -42,7 +42,7 @@ const r = JSON.parse(evaluar(`(() => {
   si('equipa', B.use('carabina') && B.ranura('principal') === 'carabina' && AR.id === 'carabina'); sana('equipa', B);
   si('cambia', B.ponerEnRanura('cerrojo', 'principal') && B.ranura('principal') === 'cerrojo' && AR.id === 'cerrojo'); sana('cambia', B);
   B.add('vest'); si('chaleco', B.use('vest') && B.armor === 4 && B.chaleco === 'vest'); sana('chaleco', B); si('se saca el chaleco', B.sacarDeRanura('chaleco') && B.armor === 0); sana('sin chaleco', B);
-  B.add('molotov', 2); B.add('humo', 1); B.ponerEnRanura('molotov', 'lanzable2'); si('lanzables cambian de lado', B.ranura('lanzable') === 'humo' && B.ranura('lanzable2') === 'molotov'); sana('lanzables', B);
+  B.add('molotov', 2); B.add('bengalaMano', 1); B.ponerEnRanura('molotov', 'lanzable2'); si('lanzables cambian de lado', B.ranura('lanzable') === 'bengalaMano' && B.ranura('lanzable2') === 'molotov'); sana('lanzables', B);
 
   // llena: no entra más de lo que cabe, y si no hay lugar para lo que te sacas, nada cambia
   B = nueva(); B.begin(); for (let k = 0; k < 4; k++) for (const id in I.piezas) B.add(id, 999); sana('llena', B); si('llena sin sobras', !B.rejilla().fuera && B.weight() <= B.maxWeight() + 1e-6);

@@ -25,7 +25,7 @@ const FXT = (function () {
     const h = humos[ih++ % humos.length]; h.s.position.set(x, y, z); h.t = h.d = 0.55 + Math.random() * 0.35; h.k = k;
     h.v[0] = d[0] * 0.7 + (Math.random() - 0.5) * 0.3; h.v[1] = 0.35 + Math.random() * 0.25; h.v[2] = d[2] * 0.7 + (Math.random() - 0.5) * 0.3; h.s.visible = true; h.s.material.rotation = Math.random() * 6.283;
   }
-  const CAL = { b9: [0.75, 0xc9a24a], b556: [1.1, 0xc9a24a], b308: [1.5, 0xc9a24a], c12: [2.2, 0x9a2a22], b22: [0.5, 0xc9a24a], b38: [0, 0], beng12: [0, 0] }; // 0: la vaina queda dentro del arma
+  const CAL = { b9: [0.75, 0xc9a24a], b556: [1.1, 0xc9a24a], b308: [1.5, 0xc9a24a], c12: [2.2, 0x9a2a22], b22: [0.5, 0xc9a24a], b38: [0, 0] }; // 0: la vaina queda dentro del arma
   // a: datos del arma (CONFIG.armas) · b: punta del cañón · d: dirección del tiro
   // id: arma · mio: la disparó el jugador de este PC
   function tiro(a, bx, by, bz, d, id = AR.id, mio = true) {
@@ -35,7 +35,7 @@ const FXT = (function () {
     llama.position.set(bx, by, bz); llama.lookAt(bx + d[0], by + d[1], bz + d[2]); llama.rotateZ(Math.random() * 3.1416);
     llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), k * (0.75 + Math.random() * 0.6)); llama.visible = true; llamaT = 0.05; fuerzaL = k; pDirty = true;
     humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k); if (a.perdigones || a.retro > 0.03) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8);
-    if (!c[0] || id === "recortada") return; // la de dos cañones guarda los cartuchos hasta que se abre
+    if (!c[0]) return;
     const tarda = VAINA_TARDA[id]; if (tarda) { if (mio) espera = { a, id, t: tarda() }; return; } // bombeo y cerrojo: sale cuando se abre el arma
     vaina(c, bx, by, bz, d, id);
   }

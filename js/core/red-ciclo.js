@@ -55,7 +55,7 @@ function alijoNuevo(g){
   if(Number.isInteger(g.nivel))A.nivel=clamp(g.nivel,0,CONFIG.base.alijo.length-1);
   if(Number.isInteger(g.enf))A.enf=clamp(g.enf,A.enf,ENF_.cuesta.length-1);
   let kg=0;
-  for(const [id,q] of Object.entries(g.stock)){
+  for(const [id,q] of cosasDeHoy(Object.entries(g.stock))){
     const k=cicloKilos(id),n=Number.isInteger(q)&&k>=0?Math.min(q,k?Math.floor((alijoTope(A)-kg+1e-6)/k):500):0;
     if(n>0){A.stock[id]=n;kg+=n*k;}
   }
@@ -109,10 +109,10 @@ function municionPasa(w,j,id,dato,js){
 function cicloUsar(w,j,[que,accion,dato],js){
   const ev=w.mis.ev,s=j.st;
   if(que==="cura"){
-    const q=js.find(k=>k.id===dato),a=ARMAS.dardosCorta;
+    const q=js.find(k=>k.id===dato),a=ARMAS[DARDO];
     if(q&&q!==j&&!w.duelo&&!s.inmovil&&j.vocacion==="medica"&&!(j.esperaCura>0)&&q.st.hp>0&&!q.st.inmovil&&Math.hypot(q.st.x-s.x,q.st.z-s.z)<a.alcance*1.3){
       const n=Math.min(a.cura,hpMax(q.prog)-q.st.hp);
-      j.esperaCura=a.recarga*0.8;q.st.hp+=n;ev.push(["ciclo",{t:"cura",j:j.id,q:q.id,n:Math.round(n)}]);
+      j.esperaCura=a.cad;q.st.hp+=n;ev.push(["ciclo",{t:"cura",j:j.id,q:q.id,n:Math.round(n)}]);
     }
     return true;
   }

@@ -76,7 +76,7 @@ function animate(dt,inp){
   // en primera persona el tronco va con la vista, no con la marcha: se le presta el giro a s.face y s.pface (así el ladeo de la cámara sigue siendo el de la marcha) y se devuelve
   {const y=fpAntes(dt),mio=y!==null;if(FPC.on)miraMuro(s,dt);const f2=s.face;if(mio){s.pface+=y-f2;s.face=y;}
   animarCuerpo(s,CUERPO,dt,inp,IP,true);if(mio)s.face=s.pface=f2;}
-  ARMAS3D.tensar(CUERPO.armaG,AR.tens,armaCargada()>0);
+  ARMAS3D.tensar(CUERPO.armaG,armaCargada()>0);
   player.visible=true;fpDespues(dt);lucesSiguen();
   // perro
   dog.visible=prog.voc==="veterinario"; // el perro es solo suyo
@@ -128,17 +128,17 @@ function updFpArma(dt,hv){
     fpArma.id=AR.id+prog.voc;fpArma.g=ARMAS3D.malla(AR.id);fpArma.manos=ARMAS3D.manos(AR.id,prog.voc);fpArma.g.add(fpArma.manos);fpArma.g.children.forEach(m=>{m.castShadow=false;});camera.add(fpArma.g);
   }
   const g=fpArma.g,I=ARMAS3D.INFO[AR.id],F=ARMAS3D.agarre(AR.id).fp;
-  g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0,0);poseBultoFP(AVZ.enManos?.fp,FP&&!!CUERPO.bulto&&!cine,hv,dt);return;}
+  g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0);poseBultoFP(AVZ.enManos?.fp,FP&&!!CUERPO.bulto&&!cine,hv,dt);return;}
   const a=AR.ap,r=RV.v,mi=I.mira||F,E=RV.est||REC_.voc.otra; // E: cada vocación recarga a su manera
   g.position.set(lerp(F[0],mi[0],a),lerp(F[1],mi[1],a)-r*(0.015-E.alza),lerp(F[2],mi===F||mi[2]==null?F[2]-0.04:mi[2],a));
-  g.rotation.set(r*0.3+RV.sale*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)+(I.tipo==="arco"?0:-r*0.5*E.ladeo)-RV.sale); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
+  g.rotation.set(r*0.3+RV.sale*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)-r*0.5*E.ladeo-RV.sale); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
   if(I.tipo==="golpe")golpeFP(g,dt); // el fierro en alto, y cada golpe cruza la pantalla a su manera (cuerpo-cuerpo.js)
-  {const u=(1-a)*suave((cam.pitch-0.7)/0.6);g.position.y+=CONFIG.primera.cuerpo.alzaArma*u;g.rotation.x+=CONFIG.primera.cuerpo.ladeaArma*(1-a)*suave((cam.pitch-0.95)/0.4);if(I.tipo==="arco")g.rotation.z-=0.95*u;} // mirando a los pies, el arma se levanta para no meterse en la guata, y el arco se acuesta
+  {const u=(1-a)*suave((cam.pitch-0.7)/0.6);g.position.y+=CONFIG.primera.cuerpo.alzaArma*u;g.rotation.x+=CONFIG.primera.cuerpo.ladeaArma*(1-a)*suave((cam.pitch-0.95)/0.4);} // mirando a los pies, el arma se levanta para no meterse en la guata
   gestoArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
   retroVista(g,a,hv,I.tipo==="dos"); // retroceso, respiración, pasos y giros (js/juego/retroceso.js)
-  ARMAS3D.tensar(g,AR.tens,armaCargada()>0);
+  ARMAS3D.tensar(g,armaCargada()>0);
   // los brazos del personaje con las manos puestas en el arma (personajes-agarre.js); sin modelo de agarre quedan las manos sueltas de antes
-  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.tens,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,Math.max(AR.golpeT,AR.carga),a));manoCerrojo(g);gestoManos(fpBrazos.K,true);
+  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,Math.max(AR.golpeT,AR.carga),a));manoCerrojo(g);gestoManos(fpBrazos.K,true);
 }
 scene.add(camera);
 function setFP(v){

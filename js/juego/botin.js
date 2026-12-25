@@ -16,8 +16,8 @@ const LOOT_TABLES = {
     { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 2, w: 30 },
     { id: "scrap",   name: "Chatarra",           kind: "material", qty: 2, w: 24 },
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 2, w: 20 },
-    { id: "flechas", name: "Flechas", kind: "material", qty: 5, w: 8 },
-    { id: "pintura", name: "Bolas de pintura", kind: "material", qty: 70, w: 8 },
+    { id: "virotes", name: "Virotes", kind: "material", qty: 4, w: 8 },
+    { id: "b22", name: "Balas .22", kind: "material", qty: 25, w: 8 },
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 12 },
     { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1, w: 7 },
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 5 }
@@ -27,7 +27,7 @@ const LOOT_TABLES = {
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 60 },
     { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 1, w: 12 },
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 1, w: 6 },
-    { id: "dardos", name: "Dardos y CO2", kind: "material", qty: 5, w: 12 },
+    { id: "venda", name: "Venda", kind: "supply", qty: 1, w: 12 },
     { id: "scrap",   name: "Chatarra",           kind: "material", qty: 1, w: 10 },
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 5 }
   ],
@@ -65,8 +65,8 @@ const LOOT_TABLES = {
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 26 },
     { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 1, w: 24 },
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 14 },
-    { id: "flechas", name: "Flechas",            kind: "material", qty: 5, w: 10 },
-    { id: "pintura", name: "Bolas de pintura",   kind: "material", qty: 70, w: 10 },
+    { id: "virotes", name: "Virotes",            kind: "material", qty: 4, w: 10 },
+    { id: "bengalaMano", name: "Bengala",        kind: "lanzable", qty: 1, w: 10 },
     { id: "scrap",   name: "Chatarra",           kind: "material", qty: 2, w: 16 }
   ],
   // joyerías, cajas, bóvedas: lo que guardaba el dueño
@@ -82,8 +82,8 @@ const LOOT_TABLES = {
     { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 1, w: 34 },
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 1, w: 20 },
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 18 },
-    { id: "pintura", name: "Bolas de pintura",   kind: "material", qty: 70, w: 10 },
-    { id: "fuegos",  name: "Fuegos artificiales", kind: "lanzable", qty: 1, w: 10 },
+    { id: "venda",   name: "Venda",              kind: "supply",   qty: 1, w: 10 },
+    { id: "bengalaMano", name: "Bengala",        kind: "lanzable", qty: 1, w: 10 },
     { id: "scrap",   name: "Chatarra",           kind: "material", qty: 2, w: 8 }
   ],
   military: [
@@ -102,7 +102,7 @@ const LOOT_TABLES = {
     { id: "cartucho", name: "Cartucho de filtro", kind: "supply",   qty: 1, w: 12 },
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 3,  w: 28 },
     { id: "b308", name: "Balas .308", kind: "material", qty: 9, w: 16 },
-    { id: "dardos", name: "Dardos y CO2", kind: "material", qty: 5, w: 10 },
+    { id: "b22", name: "Balas .22", kind: "material", qty: 30, w: 10 },
     { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1,  w: 16 },
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1,  w: 14 },
     { id: "cerrojo", name: "Rifle de cerrojo .308 con mira", kind: "weapon",   qty: 1,  w: 8 },

@@ -289,14 +289,14 @@ const CONFIG = {
     rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, polvora: 1, rota: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2, pieza: 2, goma: 0, valvula: 2, hueso: 0, saco: 2, cobre: 0, aislador: 2, plastico: 0, careta: 2 },
     buscar: [0.35, 0.7, 1.5], // s por cosa, según su rareza (las armas cuentan como raras)
     piezas: {
-      subfusil: [3, 2, 1], arco: [5, 2, 1], bombeo: [5, 2, 1], clavadora: [3, 2, 1], fusil: [5, 2, 1], cerrojo: [6, 2, 1], dardosLarga: [5, 2, 1],
-      recortada: [4, 1, 1], marcadora: [3, 2, 1], carabina: [5, 1, 1], ballesta: [4, 3, 1],
-      pistol: [2, 1, 1], revolver: [2, 1, 1], dardosCorta: [2, 1, 1], pistBengala: [2, 1, 1],
-      tubo: [3, 1, 1], machete: [3, 1, 1], baston: [2, 1, 1], hacha: [4, 2, 1], barra: [4, 1, 1], almadena: [4, 2, 1],
-      molotov: [1, 1, 2], bengalaMano: [1, 1, 5], fuegos: [1, 1, 2], humo: [1, 1, 2],
+      subfusil: [3, 2, 1], bombeo: [5, 2, 1], clavadora: [3, 2, 1], fusil: [5, 2, 1], cerrojo: [6, 2, 1],
+      carabina: [5, 1, 1], ballesta: [4, 3, 1],
+      pistol: [2, 1, 1], revolver: [2, 1, 1],
+      tubo: [3, 1, 1], machete: [3, 1, 1], hacha: [4, 2, 1],
+      molotov: [1, 1, 2], bengalaMano: [1, 1, 5],
       vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11], polvora: [1, 1, 10], rota: [2, 1, 1],
-      b9: [1, 1, 90], c12: [1, 1, 25], b556: [1, 1, 75], b308: [1, 1, 24], flechas: [1, 2, 18], clavos: [1, 1, 150], dardos: [1, 1, 18], pintura: [1, 1, 200],
-      b38: [1, 1, 40], b22: [1, 1, 100], virotes: [1, 2, 14], beng12: [1, 1, 10],
+      b9: [1, 1, 90], c12: [1, 1, 25], b556: [1, 1, 75], b308: [1, 1, 24], clavos: [1, 1, 150],
+      b38: [1, 1, 40], b22: [1, 1, 100], virotes: [1, 2, 14],
       conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1], pieza: [2, 2, 1], goma: [1, 1, 4], valvula: [2, 1, 1], hueso: [2, 1, 4], saco: [2, 2, 1], cobre: [2, 1, 4], aislador: [1, 2, 1], plastico: [2, 1, 4], careta: [2, 2, 1]
     }
   },
@@ -357,8 +357,8 @@ const CONFIG = {
     x: 55, y: -6.45, z: -44.6, r: 2.4, // el banco de trabajo (metro-real.js)
     cuesta: [null, { rota: 2, herram: 1, scrap: 20 }, { pieza: 1, herram: 1, circuit: 10, scrap: 30 }], // qué se gasta del alijo para llegar a cada nivel
     // tiros o golpes que aguanta cada arma antes de quedar inservible. La que no está (el tubo, los lanzables) no se gasta
-    dura: { pistol: 400, subfusil: 800, arco: 200, bombeo: 180, clavadora: 800, fusil: 700, dardosCorta: 250, cerrojo: 150, dardosLarga: 200, recortada: 160, marcadora: 2000,
-      machete: 400, baston: 500, hacha: 300, barra: 500, almadena: 300, revolver: 250, pistBengala: 60, carabina: 500, ballesta: 160 },
+    dura: { pistol: 400, subfusil: 800, bombeo: 180, clavadora: 800, fusil: 700, cerrojo: 150,
+      machete: 400, hacha: 300, revolver: 250, carabina: 500, ballesta: 160 },
     avisa: 0.8,               // con esta fracción gastada avisa una vez
     repara: 8,                // chatarra que cuesta reparar una rota; si está menos gastada, en proporción
     apuro: 0.5,               // arma de fuego rota o ya avisada, y sin chatarra en el alijo: el banco la deja gratis con este gasto, para que nadie quede solo con el tubo
@@ -370,10 +370,10 @@ const CONFIG = {
       mira:        { nombre: "Mira", nivel: 3, cambia: { disp: 0.8, apunta: 0.5 }, cuesta: { circuit: 4, scrap: 4 }, en: ["pistol", "subfusil", "bombeo", "fusil", "revolver", "carabina", "clavadora", "ballesta"] },
       cargador:    { nombre: "Cargador ampliado", nivel: 3, cambia: { cap: 1.5 }, cuesta: { scrap: 10, rota: 1 }, en: ["pistol", "subfusil", "bombeo", "fusil", "cerrojo", "carabina", "clavadora"] },
       silenciador: { nombre: "Silenciador", nivel: 3, cambia: { ruido: 0.35 }, sordo: 0.35, cuesta: { scrap: 12, circuit: 2 }, en: ["pistol", "subfusil", "fusil", "cerrojo", "carabina"] },
-      sellos:      { nombre: "Sellos de goma: se gasta la mitad", nivel: 2, cambia: {}, cuesta: { goma: 2, valvula: 1 }, en: ["pistol", "subfusil", "arco", "bombeo", "clavadora", "fusil", "dardosCorta", "cerrojo", "dardosLarga", "recortada", "marcadora", "revolver", "pistBengala", "carabina", "ballesta"] },
-      hueso:       { nombre: "Refuerzo de hueso: empuja y aturde más", nivel: 2, cambia: { empuje: 1.4, aturde: 1.4 }, cuesta: { hueso: 2, saco: 1 }, en: ["machete", "baston", "hacha", "barra", "almadena"] },
-      cobre:       { nombre: "Resorte de cobre: recarga 20 % más rápido", nivel: 2, cambia: { recarga: 0.8 }, cuesta: { cobre: 2, aislador: 1 }, en: ["pistol", "subfusil", "arco", "bombeo", "clavadora", "fusil", "dardosCorta", "cerrojo", "dardosLarga", "recortada", "marcadora", "revolver", "pistBengala", "carabina", "ballesta"] },
-      culata:      { nombre: "Culata forrada: patea 30 % menos", nivel: 2, patea: 0.7, cuesta: { plastico: 2, careta: 1 }, en: ["pistol", "subfusil", "arco", "bombeo", "clavadora", "fusil", "dardosCorta", "cerrojo", "dardosLarga", "recortada", "marcadora", "revolver", "pistBengala", "carabina", "ballesta"] }
+      sellos:      { nombre: "Sellos de goma: se gasta la mitad", nivel: 2, cambia: {}, cuesta: { goma: 2, valvula: 1 }, en: ["pistol", "subfusil", "bombeo", "clavadora", "fusil", "cerrojo", "revolver", "carabina", "ballesta"] },
+      hueso:       { nombre: "Refuerzo de hueso: empuja y aturde más", nivel: 2, cambia: { empuje: 1.4, aturde: 1.4 }, cuesta: { hueso: 2, saco: 1 }, en: ["machete", "hacha"] },
+      cobre:       { nombre: "Resorte de cobre: recarga 20 % más rápido", nivel: 2, cambia: { recarga: 0.8 }, cuesta: { cobre: 2, aislador: 1 }, en: ["pistol", "subfusil", "bombeo", "clavadora", "fusil", "cerrojo", "revolver", "carabina", "ballesta"] },
+      culata:      { nombre: "Culata forrada: patea 30 % menos", nivel: 2, patea: 0.7, cuesta: { plastico: 2, careta: 1 }, en: ["pistol", "subfusil", "bombeo", "clavadora", "fusil", "cerrojo", "revolver", "carabina", "ballesta"] }
     },
     // mejoras del traje con piezas de jefe. bit: con qué número se guarda (no cambiarlo) · filtro: cuánto más dura
     trajes: {
@@ -387,11 +387,9 @@ const CONFIG = {
       { id: "vest", n: 1, nivel: 1, cuesta: { abrigo: 1, scrap: 6 } },
       { id: "machete", n: 1, nivel: 1, cuesta: { scrap: 6 } },
       { id: "hacha", n: 1, nivel: 1, cuesta: { scrap: 10 } },
-      { id: "barra", n: 1, nivel: 1, cuesta: { scrap: 12 } },
       { id: "herram", n: 1, nivel: 1, cuesta: { scrap: 18, circuit: 2 } },
       { id: "molotov", n: 1, nivel: 1, cuesta: { scrap: 2 } },
       { id: "clavos", n: 40, nivel: 1, cuesta: { scrap: 1 } },
-      { id: "flechas", n: 4, nivel: 1, cuesta: { scrap: 1 } },
       { id: "virotes", n: 3, nivel: 1, cuesta: { scrap: 1 } },
       { id: "b9", n: 50, nivel: 2, cuesta: { scrap: 2, polvora: 2 } },
       { id: "b38", n: 30, nivel: 2, cuesta: { scrap: 2, polvora: 2 } },
@@ -399,7 +397,6 @@ const CONFIG = {
       { id: "b556", n: 50, nivel: 2, cuesta: { scrap: 3, polvora: 3 } },
       { id: "b308", n: 16, nivel: 2, cuesta: { scrap: 3, polvora: 3 } },
       { id: "c12", n: 20, nivel: 2, cuesta: { scrap: 2, polvora: 3 } },
-      { id: "beng12", n: 5, nivel: 2, cuesta: { scrap: 1, polvora: 1 } },
       { id: "plates", n: 1, nivel: 2, cuesta: { vest: 1, scrap: 12, circuit: 2 } },
       { id: "clavadora", n: 1, nivel: 2, cuesta: { scrap: 10, circuit: 3 } },
       { id: "revolver", n: 1, nivel: 2, cuesta: { rota: 2, scrap: 8 } },
@@ -424,7 +421,7 @@ const CONFIG = {
       pasa: ["¿Volvieron todos? Cuéntamelos.", "No corran en mi enfermería.", "Lávate las manos antes de tocar algo."],
       herido: "Siéntate. Esa herida no se cierra mirándola.", infectado: "Tienes los ojos amarillos. Antídoto, ahora, no mañana.", sinAire: "Ese cartucho ya no da más. Cámbialo antes de subir.",
       limpia: { por: { venda: 1 }, da: 120 }, // cartucho gastado del alijo: qué cuesta limpiarlo y con cuántos s vuelve. Solo recibe los que traen menos que eso
-      cambia: [{ da: { medkit: 1 }, por: { venda: 3 } }, { da: { antidoto: 1 }, por: { antibiot: 2 } }, { da: { venda: 3 }, por: { abrigo: 1 } }, { da: { dardos: 8 }, por: { antibiot: 1 } }],
+      cambia: [{ da: { medkit: 1 }, por: { venda: 3 } }, { da: { antidoto: 1 }, por: { antibiot: 2 } }, { da: { venda: 3 }, por: { abrigo: 1 } }],
       encargos: [{ txt: "Antibióticos de City Point", pide: { antibiot: 3 }, da: { antidoto: 1, medkit: 2 }, xp: 180 },
         { txt: "Un portátil con las fichas de Urgencias", pide: { portatil: 1, venda: 4 }, da: { antidoto: 2, medkit: 2 }, xp: 220 }] },
     // Ignacio Painemal, 24, de familia mapuche y criado en El Carmen: arreglaba micros con su tío. Habla rápido y no bota nada. Con él reparar cuesta la mitad
@@ -596,7 +593,8 @@ const CONFIG = {
     },
     medica: {
       recurso: { nombre: "Dosis", regen: 5, muerte: 5 },
-      tactica:    { nombre: "Dardo curativo", costo: 30, recarga: 1.2 }, // cura, sueño y alcance: armas.dardosCorta. Sin nadie en la mira, se lo pone ella
+      tactica:    { nombre: "Dardo curativo", costo: 30, recarga: 1.2, // al compañero lo cura y al enemigo lo duerme. Sin nadie en la mira, se lo pone ella
+        dardo: { cura: 25, duerme: 2.5, dano: 14, cad: 0.9, vel: 46, caida: 5, alcance: 30, empuje: 0, ruido: 4, voc: ["medica"] } }, // vuela como los tiros (armas.js: DARDO)
       comodidad:  { nombre: "Purificador", recarga: 40, zona: "purificador", dura: 45, max: 1, alcance: 1.6, radio: 7 },
       definitiva: { nombre: "Adrenalina", recarga: 10, radio: 14, vida: 0.5, aire: 60 } // vida: fracción que da. También caída, a sí misma
     },
@@ -637,32 +635,23 @@ const CONFIG = {
     tubo:      { nombre: "Tubo de fierro", corto: "TUBO", ranura: "cuerpo", serie: ["derecha", "reves", "remate"], dano: 24, danoDuelo: 20, cad: 0.55, alcance: 2.1, golpe: 0.17, empuje: 7, aturde: 0.35, ruido: 8, peso: 1.5 },
     pistol:    { nombre: "Pistola 9 mm", corto: "PISTOLA", ranura: "secundaria", mun: "b9", cap: 15, mas1: true, modo: "cargador", recarga: 1.25, pasos: [0.2, 0.68, 0.98], dano: 16, cad: 0.15, disp: 0.018, apunta: 0.004, mov: 0.008, alcance: 45, empuje: 4, ruido: 60, peso: 0.8 },
     subfusil:  { nombre: "Subfusil 9 mm", corto: "SUBFUSIL", ranura: "principal", mun: "b9", cap: 30, modo: "cargador", recarga: 1.7, pasos: [0.22, 0.92, 1.32], dano: 14, danoDuelo: 13, cad: 0.09, auto: true, disp: 0.032, apunta: 0.012, mov: 0.01, alcance: 42, empuje: 2.5, ruido: 60, peso: 2.9, voc: ["atleta"] },
-    arco:      { nombre: "Arco compuesto", corto: "ARCO", ranura: "principal", mun: "flechas", cap: 1, modo: "solo", recarga: 0.55, pasos: [0.05, 0.38], tensar: 0.6, dano: 58, cad: 0.2, disp: 0.02, apunta: 0.002, mov: 0.07, vel: 58, caida: 9, alcance: 80, empuje: 6, ruido: 4, peso: 1.9, recupera: 0.7, voc: ["atleta"] },
-    bombeo:    { nombre: "Escopeta de bombeo cal. 12", corto: "BOMBEO", ranura: "principal", mun: "c12", cap: 5, mas1: true, modo: "uno", recarga: 0.55, pasos: [0, 0.25], perdigones: 9, dano: 13, danoDuelo: 9, cad: 0.75, disp: 0.05, apunta: 0.03, mov: 0.006, alcance: 30, empuje: 14, aturde: 0.7, ruido: 90, peso: 3.4, voc: ["ingeniero"] },
+    bombeo:    { nombre: "Escopeta de bombeo cal. 12", corto: "BOMBEO", ranura: "principal", mun: "c12", cap: 5, mas1: true, modo: "uno", recarga: 0.55, pasos: [0, 0.25], perdigones: 9, dano: 13, danoDuelo: 9, cad: 0.75, disp: 0.05, apunta: 0.03, mov: 0.006, alcance: 30, empuje: 14, aturde: 0.7, ruido: 90, peso: 3.4, voc: ["ingeniero", "grafitera", "cantante"] },
     clavadora: { nombre: "Clavadora a gas", corto: "CLAVADORA", ranura: "principal", mun: "clavos", cap: 40, modo: "cargador", recarga: 2, pasos: [0.3, 1, 1.55], dano: 15, danoDuelo: 13, cad: 0.14, auto: true, disp: 0.022, apunta: 0.01, mov: 0.008, vel: 52, caida: 4, alcance: 32, empuje: 2, aturde: 0.3, ruido: 20, peso: 3.4, voc: ["ingeniero"] },
     fusil:     { nombre: "Fusil de asalto 5,56 mm", corto: "FUSIL", ranura: "principal", mun: "b556", cap: 30, mas1: true, modo: "cargador", recarga: 2.1, pasos: [0.28, 1.1, 1.64], dano: 21, cad: 0.1, auto: true, disp: 0.026, apunta: 0.005, mov: 0.05, alcance: 75, empuje: 4, ruido: 120, peso: 3.6, voc: ["medica"] },
-    dardosCorta: { nombre: "Pistola de dardos de CO2", corto: "DARDOS", ranura: "secundaria", mun: "dardos", cap: 1, modo: "solo", recarga: 1.1, pasos: [0.18, 0.68, 0.9], dano: 14, cad: 0.2, disp: 0.014, apunta: 0.003, mov: 0.008, vel: 46, caida: 5, alcance: 30, empuje: 0, duerme: 2.5, cura: 25, ruido: 4, peso: 0.9, afin: ["medica"] },
     cerrojo:   { nombre: "Rifle de cerrojo .308 con mira", corto: "CERROJO", ranura: "principal", mun: "b308", cap: 5, modo: "uno", recarga: 0.6, pasos: [0, 0.28], dano: 120, danoDuelo: 95, cad: 1.25, disp: 0.05, apunta: 0.0008, mov: 0.1, alcance: 120, empuje: 10, aturde: 0.5, mira: 20, ruido: 130, peso: 4.5, cadAfin: 0.7, marcaAfin: 6, voc: ["veterinario"] },
-    dardosLarga: { nombre: "Rifle de dardos de CO2", corto: "RIFLE DARDOS", ranura: "principal", mun: "dardos", cap: 1, modo: "solo", recarga: 1.5, pasos: [0.25, 0.95, 1.22], dano: 18, cad: 0.2, disp: 0.02, apunta: 0.002, mov: 0.02, vel: 60, caida: 4, alcance: 55, empuje: 0, duerme: 3, ruido: 4, peso: 3, afin: ["veterinario"] },
-    recortada: { nombre: "Escopeta recortada de dos caños", corto: "RECORTADA", ranura: "principal", mun: "c12", cap: 2, modo: "cargador", recarga: 1.6, pasos: [0.1, 0.82, 1.38], quieto: true, perdigones: 9, dano: 13, danoDuelo: 9, cad: 0.22, disp: 0.085, apunta: 0.06, mov: 0.004, alcance: 18, empuje: 17, aturde: 0.8, ruido: 90, peso: 2.4, voc: ["grafitera", "cantante"] },
-    marcadora: { nombre: "Marcadora de aire comprimido", corto: "MARCADORA", ranura: "principal", mun: "pintura", cap: 200, modo: "cargador", recarga: 2.4, pasos: [0.25, 1.55, 2.1], dano: 5, cad: 0.1, auto: true, disp: 0.03, apunta: 0.014, mov: 0.008, vel: 44, caida: 8, alcance: 32, empuje: 1, marca: 8, ruido: 15, peso: 1.5, afin: ["grafitera", "cantante"] },
-    // cuerpo a cuerpo: golpe = s hasta que el golpe llega | area: m alrededor del punto del golpe, le pega a todos
+    // cuerpo a cuerpo: golpe = s hasta que el golpe llega
     machete:   { nombre: "Machete", corto: "MACHETE", ranura: "cuerpo", serie: ["derecha", "reves", "derecha", "reves", "remate"], dano: 24, cad: 0.36, alcance: 2, golpe: 0.1, empuje: 3, aturde: 0.2, ruido: 5, peso: 0.6 },
-    baston:    { nombre: "Bastón policial extensible", corto: "BASTÓN", ranura: "cuerpo", serie: ["derecha", "reves", "punta"], dano: 20, danoDuelo: 14, cad: 0.45, alcance: 2, golpe: 0.13, empuje: 14, aturde: 0.6, ruido: 5, peso: 0.6 },
     hacha:     { nombre: "Hacha de bombero", corto: "HACHA", ranura: "cuerpo", serie: ["derecha", "remate"], dano: 58, danoDuelo: 52, cad: 0.95, alcance: 2.2, golpe: 0.33, empuje: 8, aturde: 0.45, ruido: 10, peso: 2.7 },
-    barra:     { nombre: "Barra de bombero", corto: "BARRA", ranura: "cuerpo", serie: ["derecha", "punta", "remate"], dano: 44, danoDuelo: 40, cad: 0.85, cadAfin: 0.8, alcance: 2.3, golpe: 0.28, empuje: 9, aturde: 0.7, ruido: 10, peso: 3.6, afin: ["ingeniero"] },
-    almadena:  { nombre: "Almádena", corto: "ALMÁDENA", ranura: "cuerpo", serie: ["remate", "derecha"], dano: 80, danoDuelo: 66, cad: 1.4, alcance: 2.2, golpe: 0.5, area: 2.4, empuje: 13, aturde: 1, ruido: 15, peso: 4.5 },
     revolver:  { nombre: "Revólver .38", corto: "REVÓLVER", ranura: "secundaria", mun: "b38", cap: 6, modo: "uno", recarga: 0.42, pasos: [0, 0.16], dano: 38, danoDuelo: 30, cad: 0.3, disp: 0.016, apunta: 0.003, mov: 0.008, alcance: 45, empuje: 6, aturde: 0.2, ruido: 55, peso: 0.9 },
-    // zona: lo que deja donde cae (ver "efectos") | zonaGolpe: lo que deja si le da a un enemigo
-    pistBengala: { nombre: "Pistola de bengalas", corto: "BENGALAS", ranura: "secundaria", mun: "beng12", cap: 1, modo: "solo", recarga: 1.4, pasos: [0.18, 0.72, 1.12], dano: 30, cad: 0.3, disp: 0.02, apunta: 0.006, mov: 0.008, vel: 42, caida: 7, alcance: 45, empuje: 6, aturde: 0.6, ruido: 40, peso: 0.5, zona: "bengalaTiro", zonaGolpe: "llama" },
     carabina:  { nombre: "Carabina semiautomática .22", corto: "CARABINA .22", ranura: "principal", mun: "b22", cap: 10, modo: "cargador", recarga: 1.5, pasos: [0.2, 0.86, 1.2], dano: 14, danoDuelo: 11, cad: 0.13, disp: 0.02, apunta: 0.002, mov: 0.02, alcance: 65, empuje: 2, ruido: 15, peso: 2.3 },
-    ballesta:  { nombre: "Ballesta de caza", corto: "BALLESTA", ranura: "principal", mun: "virotes", cap: 1, modo: "solo", recarga: 2.6, pasos: [0.2, 1.9, 2.3], dano: 125, danoDuelo: 92, cad: 0.3, disp: 0.03, apunta: 0.001, mov: 0.08, vel: 72, caida: 6, alcance: 85, empuje: 9, aturde: 0.4, ruido: 4, peso: 3.3, recupera: 0.7 },
-    // lanzables: lleva = cuántos caben en la mochila | vel y caida: el vuelo
+    ballesta:  { nombre: "Ballesta de caza", corto: "BALLESTA", ranura: "principal", mun: "virotes", cap: 1, modo: "solo", recarga: 2.6, pasos: [0.2, 1.9, 2.3], dano: 125, danoDuelo: 92, cad: 0.3, disp: 0.03, apunta: 0.001, mov: 0.08, vel: 72, caida: 6, alcance: 85, empuje: 9, aturde: 0.4, ruido: 4, peso: 3.3, recupera: 0.7, voc: ["atleta"] },
+    // lanzables: lleva = cuántos caben en la mochila | vel y caida: el vuelo | zona: lo que dejan donde caen (ver "efectos")
     molotov:   { nombre: "Molotov", corto: "MOLOTOV", ranura: "lanzable", lanza: true, lleva: 4, dano: 8, cad: 0.75, golpe: 0.24, vel: 17, caida: 13, alcance: 26, empuje: 2, ruido: 30, peso: 0.5, zona: "fuego", afin: ["grafitera", "cantante"], duraAfin: 1.5 },
-    bengalaMano: { nombre: "Bengala de mano", corto: "BENGALA", ranura: "lanzable", lanza: true, lleva: 5, dano: 4, cad: 0.6, golpe: 0.2, vel: 18, caida: 13, alcance: 30, empuje: 1, ruido: 10, peso: 0.2, zona: "bengala" },
-    fuegos:    { nombre: "Fuegos artificiales", corto: "FUEGOS", ranura: "lanzable", lanza: true, lleva: 4, dano: 4, cad: 0.7, golpe: 0.22, vel: 18, caida: 13, alcance: 30, empuje: 1, ruido: 4, peso: 0.3, zona: "fuegos" },
-    humo:      { nombre: "Granada de humo", corto: "HUMO", ranura: "lanzable", lanza: true, lleva: 4, dano: 4, cad: 0.6, golpe: 0.2, vel: 18, caida: 13, alcance: 30, empuje: 1, ruido: 10, peso: 0.4, zona: "humo" }
+    bengalaMano: { nombre: "Bengala de mano", corto: "BENGALA", ranura: "lanzable", lanza: true, lleva: 5, dano: 4, cad: 0.6, golpe: 0.2, vel: 18, caida: 13, alcance: 30, empuje: 1, ruido: 10, peso: 0.2, zona: "bengala" }
   },
+  // armas y municiones que ya no existen → en qué se convierten las que alguien tenga guardadas en la mochila, en el alijo o en la bolsa perdida. null: desaparecen
+  armasViejas: { carbine: "fusil", nailer: "clavadora", coil: "cerrojo", arco: "ballesta", flechas: "virotes", recortada: "bombeo", dardosLarga: "carabina", baston: "machete", barra: "hacha", almadena: "hacha",
+    pistBengala: "bengalaMano", beng12: "bengalaMano", fuegos: "bengalaMano", humo: "bengalaMano", dardosCorta: null, marcadora: null, dardos: null, pintura: null },
   /* ---- Retroceso (js/juego/retroceso.js) ----
      PERILLAS: camara, modelo, dispersion y balanceo valen 1; 0 lo apaga, 1.5 es una vez y media. Se pueden cambiar jugando, en la consola (F12): CONFIG.retroceso.camara = 1.3
      Cómo se calcula: impulso = bala x velocidad + pólvora x velocidad de los gases; energía = impulso² / (2 x peso del arma). De esa energía sale todo lo demás,
@@ -673,13 +662,13 @@ const CONFIG = {
     dispersion: 1,   // cuánto se abre el tiro al disparar seguido
     balanceo: 1,     // vaivén del arma al caminar, girar y caer
     // cartuchos: [gramos que salen, m/s, gramos de pólvora]. Clavadora: la masa del pistón cuenta como bala
-    cartuchos: { b22: [2.6, 330, 0.1], b9: [8, 360, 0.4], b38: [10.2, 300, 0.35], b556: [4, 940, 1.7], b308: [9.7, 850, 3], c12: [35, 400, 1.6], beng12: [12, 75, 0.5],
-      clavos: [30, 85, 0], dardos: [3, 70, 0], pintura: [3, 90, 0], flechas: [25, 90, 0], virotes: [27, 100, 0] },
+    cartuchos: { b22: [2.6, 330, 0.1], b9: [8, 360, 0.4], b38: [10.2, 300, 0.35], b556: [4, 940, 1.7], b308: [9.7, 850, 3], c12: [35, 400, 1.6],
+      clavos: [30, 85, 0], virotes: [27, 100, 0] },
     gases: 1200,     // m/s a los que salen los gases de la pólvora
     // pega: cuánto de la energía llega a la mano (una corredera o un pistón de gas se comen parte; un arma rígida no se come nada)
-    mecanismos: { corredera: { pega: 0.7 }, cierre: { pega: 0.85 }, gas: { pega: 1 }, bombeo: { pega: 1 }, rigido: { pega: 1.25 }, aire: { pega: 0.8 }, cuerda: { pega: 0.5, cuerda: true } },
-    armas: { pistol: "corredera", subfusil: "cierre", carabina: "cierre", fusil: "gas", bombeo: "bombeo", cerrojo: "rigido", revolver: "rigido", recortada: "rigido", pistBengala: "rigido",
-      clavadora: "cierre", dardosCorta: "aire", dardosLarga: "aire", marcadora: "aire", arco: "cuerda", ballesta: "cuerda" },
+    mecanismos: { corredera: { pega: 0.7 }, cierre: { pega: 0.85 }, gas: { pega: 1 }, bombeo: { pega: 1 }, rigido: { pega: 1.25 }, cuerda: { pega: 0.5, cuerda: true } },
+    armas: { pistol: "corredera", subfusil: "cierre", carabina: "cierre", fusil: "gas", bombeo: "bombeo", cerrojo: "rigido", revolver: "rigido",
+      clavadora: "cierre", ballesta: "cuerda" },
     afin: { fusil: 0.55 },   // quien tiene el arma como propia la controla mejor (la Médica, con el fusil)
     mira: 0.0042, curva: 0.7, // la mira sube: mira x energía ^ curva (radianes)
     lado: 0.34,      // desvío hacia los lados, como parte de lo que sube
@@ -690,9 +679,9 @@ const CONFIG = {
     agachado: 0.25,  // agachado patea esta parte menos
     /* hacia dónde se va cada tiro seguido (+ izquierda, - derecha; 1 = "lado" entero). Es siempre igual, así se aprende; al terminar la lista, se repite la segunda mitad */
     patron: {
-      pistol: [0.15, 0.4, 0.2, -0.3, -0.45, 0.1], revolver: [0.35, 0.5, -0.4], carabina: [0.1, -0.2, 0.25, -0.15], pistBengala: [0.4],
-      subfusil: [0.1, -0.2, -0.5, -0.8, -0.6, -0.1, 0.5, 0.9, 0.7, 0.1, -0.6, -0.9, -0.3, 0.4], clavadora: [0.1, 0.3, 0, -0.3, -0.1, 0.2], marcadora: [0.1, -0.2, 0.2, -0.1],
-      fusil: [0, 0.1, 0.3, 0.6, 0.9, 1, 0.7, 0.1, -0.5, -1, -1.1, -0.7, 0, 0.6, 0.9, 0.4, -0.4, -0.8], bombeo: [0.4, -0.3], recortada: [0.6, -0.7], cerrojo: [0.35]
+      pistol: [0.15, 0.4, 0.2, -0.3, -0.45, 0.1], revolver: [0.35, 0.5, -0.4], carabina: [0.1, -0.2, 0.25, -0.15],
+      subfusil: [0.1, -0.2, -0.5, -0.8, -0.6, -0.1, 0.5, 0.9, 0.7, 0.1, -0.6, -0.9, -0.3, 0.4], clavadora: [0.1, 0.3, 0, -0.3, -0.1, 0.2],
+      fusil: [0, 0.1, 0.3, 0.6, 0.9, 1, 0.7, 0.1, -0.5, -1, -1.1, -0.7, 0, 0.6, 0.9, 0.4, -0.4, -0.8], bombeo: [0.4, -0.3], cerrojo: [0.35]
     },
     sinCulata: 2.1,  // las de una mano levantan más la boca
     arma: { atras: 0.0125, alza: 0.016, cuerpo: 0.018 }, // m, rad y rad por cada raíz de J
@@ -708,25 +697,17 @@ const CONFIG = {
     c12:     { nombre: "Cartuchos cal. 12", inicio: 32, suelta: 5, limite: 120, peso: 0.03 },
     b556:    { nombre: "Balas 5,56 mm", inicio: 120, suelta: 14, limite: 360, peso: 0.008 },
     b308:    { nombre: "Balas .308", inicio: 28, suelta: 4, limite: 80, peso: 0.018 },
-    flechas: { nombre: "Flechas", inicio: 20, suelta: 3, limite: 36, peso: 0.03 },
     clavos:  { nombre: "Clavos", inicio: 160, suelta: 20, limite: 400, peso: 0.005 },
-    dardos:  { nombre: "Dardos y CO2", inicio: 18, suelta: 3, limite: 36, peso: 0.025 },
-    pintura: { nombre: "Bolas de pintura", inicio: 300, suelta: 40, limite: 600, peso: 0.003 },
     b38:     { nombre: "Balas .38", inicio: 42, suelta: 8, limite: 100, peso: 0.011 },
     b22:     { nombre: "Balas .22", inicio: 80, suelta: 20, limite: 300, peso: 0.0035 },
     virotes: { nombre: "Virotes", inicio: 14, suelta: 3, limite: 27, peso: 0.03 },
-    beng12:  { nombre: "Bengalas cal. 12", inicio: 5, suelta: 1, limite: 14, peso: 0.05 }
   },
-  /* ---- Lo que dejan los lanzables y la pistola de bengalas donde caen (js/juego/lanzables.js; en red lo lleva el servidor) ----
+  /* ---- Lo que dejan los lanzables donde caen (js/juego/lanzables.js; en red lo lleva el servidor) ----
      dura: s | espera: s antes de empezar | radio: m | dano: por segundo | quema: s que sigue ardiendo quien sale del fuego
      atrae: m desde donde los enemigos van a mirar | distrae: si el jugador está más lejos que esto, lo sueltan para ir a la luz o al ruido */
   efectos: {
     fuego:       { ver: "fuego", dura: 9, radio: 3.2, dano: 18, quema: 2.5 },
-    llama:       { ver: "fuego", dura: 4, radio: 1.1, dano: 14, quema: 3 },
     bengala:     { ver: "bengala", dura: 60, radio: 0.4, atrae: 28, distrae: 14 },
-    bengalaTiro: { ver: "bengala", dura: 30, radio: 0.4, atrae: 40, distrae: 14 },
-    fuegos:      { ver: "fuegos", espera: 1.5, dura: 7, radio: 1, atrae: 150, distrae: 9 },
-    humo:        { ver: "humo", espera: 0.3, dura: 20, radio: 4.5, toca: 2.2 }, // toca: m a los que un enemigo igual te siente dentro del humo
     maximo: 10       // a la vez, por partida
   },
   /* ---- De dónde salen las armas que no son iniciales (js/juego/arsenal.js) ----
@@ -734,19 +715,19 @@ const CONFIG = {
      Cada uno está dentro de un edificio, de espaldas a un muro (giro 0 mira a +z). Vuelven a llenarse como los muebles (botin.reponer) */
   arsenal: {
     cajas: [
-      { id: "bomberos", botin: "industrial", rotulo: "BOMBEROS", x: -314.4, y: 0.15, z: 66.03, giro: 0, armas: ["hacha", "barra", "pistBengala"], da: { bengalaMano: 2, beng12: 3 } },
-      { id: "ferreteria", botin: "industrial", rotulo: "FERRETERÍA", x: 420.35, y: 0.15, z: -193.77, giro: 0, armas: ["machete", "almadena", "clavadora"], da: { molotov: 2, clavos: 40 } },
-      { id: "reten", botin: "military", rotulo: "RETÉN", x: -223.35, y: 0.15, z: -276.51, giro: 0, armas: ["baston", "revolver", "bombeo"], da: { humo: 2, b38: 12, b9: 20, polvora: 3 } },
+      { id: "bomberos", botin: "industrial", rotulo: "BOMBEROS", x: -314.4, y: 0.15, z: 66.03, giro: 0, armas: ["hacha", "machete"], da: { bengalaMano: 3 } },
+      { id: "ferreteria", botin: "industrial", rotulo: "FERRETERÍA", x: 420.35, y: 0.15, z: -193.77, giro: 0, armas: ["machete", "clavadora", "hacha"], da: { molotov: 2, clavos: 40 } },
+      { id: "reten", botin: "military", rotulo: "RETÉN", x: -223.35, y: 0.15, z: -276.51, giro: 0, armas: ["revolver", "bombeo", "subfusil"], da: { bengalaMano: 2, b38: 12, b9: 20, polvora: 3 } },
       { id: "armeria", botin: "military", rotulo: "ARMERÍA", x: 590.17, y: 0.15, z: -82.43, giro: 0, armas: ["carabina", "ballesta", "revolver", "cerrojo"], da: { b22: 40, virotes: 4, polvora: 4 } },
-      { id: "deportes", botin: "civilian", rotulo: "DEPORTES", x: 229.4, y: 0.15, z: -242.27, giro: 0, armas: ["ballesta", "arco", "marcadora"], da: { virotes: 4, flechas: 4, fuegos: 1 } },
-      { id: "clinica", botin: "medical", rotulo: "CLÍNICA", x: -47.59, y: 0.15, z: -132.97, giro: 1.5708, armas: ["dardosCorta", "dardosLarga"], da: { dardos: 4, medkit: 1 } },
-      { id: "bodega", botin: "industrial", rotulo: "BODEGA", x: -708.01, y: 0.15, z: 182.1, giro: 1.5708, armas: ["almadena", "barra", "machete"], da: { fuegos: 2, molotov: 1 } }
+      { id: "deportes", botin: "civilian", rotulo: "DEPORTES", x: 229.4, y: 0.15, z: -242.27, giro: 0, armas: ["ballesta", "carabina"], da: { virotes: 6, b22: 20 } },
+      { id: "clinica", botin: "medical", rotulo: "CLÍNICA", x: -47.59, y: 0.15, z: -132.97, giro: 1.5708, armas: [], da: { medkit: 1, venda: 3 } },
+      { id: "bodega", botin: "industrial", rotulo: "BODEGA", x: -708.01, y: 0.15, z: 182.1, giro: 1.5708, armas: ["hacha", "machete"], da: { molotov: 2, bengalaMano: 1 } }
     ],
     // además, algunos enemigos sueltan lo que llevaban: prob de que pase y, por tipo, qué puede ser (jefes: siempre, de "jefe")
     sueltaProb: 0.07,
     suelta: {
-      apretados: ["bengalaMano", "barra"], atrasado: ["revolver", "baston"], balon: ["molotov", "hacha"], manoteo: ["fuegos", "machete"], otros: ["molotov", "bengalaMano", "humo", "fuegos"],
-      jefe: ["ballesta", "carabina", "almadena", "revolver", "hacha"]
+      apretados: ["bengalaMano", "machete"], atrasado: ["revolver", "machete"], balon: ["molotov", "hacha"], manoteo: ["bengalaMano", "machete"], otros: ["molotov", "bengalaMano"],
+      jefe: ["ballesta", "carabina", "revolver", "hacha"]
     }
   },
   /* ---- De dónde salen chatarra, circuitos, cartuchos y energía (js/juego/saqueo.js; tablas en js/juego/botin.js) ----
@@ -884,9 +865,9 @@ const CONFIG = {
     zombiCada: 1.1,      // s entre empujones de los zombis a la puerta que los frena
     // cuánto quita cada golpe, de 100 que aguanta
     dano: {
-      hoja:     { hacha: 50, almadena: 50, barra: 50, otros: 17, zombi: 7 },
-      tablones: { almadena: 100, hacha: 50, barra: 50, otros: 20 },
-      persiana: { barra: 100, almadena: 50, hacha: 25, otros: 12, zombi: 4 }
+      hoja:     { hacha: 50, otros: 17, zombi: 7 },
+      tablones: { hacha: 50, otros: 20 },
+      persiana: { hacha: 50, otros: 12, zombi: 4 }
     }
   },
 
@@ -1368,7 +1349,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     destino: { colonia: { seg: 25, olas: [], vuelve: 110, mas: 35 }, refugio: { seg: 70, olas: [[0.3, 4], [0.65, 5]], limpia: 240 } },
     ahogo: { aire: 3, filtro: 3, dano: 8, cada: 1 }, // s bajo el agua antes de dañar · s de filtro por segundo sumergido
     horda: { n: 6, nivel: 7, tipos: ["apretados", "atrasado", "balon"] },
-    premio: { armas: ["bombeo", "dardosLarga", "ballesta"], da: { cartucho: 3, medkit: 2 }, tabla: "lab", tiradas: 6 },
+    premio: { armas: ["bombeo", "cerrojo", "ballesta"], da: { cartucho: 3, medkit: 2 }, tabla: "lab", tiradas: 6 },
     xp: 400
   },
   /* ---- Plaza Mayor real (maipu-plaza-metro.js): el rectángulo donde va la explanada hundida ---- */

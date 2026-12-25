@@ -19,8 +19,6 @@ const TIR_HAB={veterinario:{h:HAB.veterinario.tactica,r:60,libre:true},cantante:
 const tiroMun=id=>ARMAS[id].mun||(ARMAS[id].lanza?id:"");
 const TIR_TOPE={};
 for(const id in ARMAS){const a=ARMAS[id],k=tiroMun(id);if(k)TIR_TOPE[k]=a.lanza?a.lleva:(TIR_TOPE[k]||CONFIG.municion[k].limite)+Math.ceil(a.cap*1.5)+1;} // 1,5: cargador ampliado
-// el dardo curativo de la Médica sale sin gastar: es su habilidad
-const tiroGratis=(voc,id)=>voc==="medica"&&id==="dardosCorta";
 const tirosNuevo=()=>({T:null,real:0,hay:{},cubo:{},debe:{},arma:{},salvas:[],cola:[],sitios:[],lanza:{},hab:TIR.hab.cupo});
 const tirosDe=j=>j.tir||(j.tir=tirosNuevo());
 
@@ -39,7 +37,7 @@ const municionValida=n=>!!n&&typeof n==="object"&&!Array.isArray(n)&&Object.keys
 function municionAvisa(j,n,L){
   const q=tirosDe(j);
   for(const k in n){
-    const v=n[k]+L.filter(s=>tiroMun(s[0])===k&&!tiroGratis(j.vocacion,s[0])).length;
+    const v=n[k]+L.filter(s=>tiroMun(s[0])===k).length;
     if(q.hay[k]===undefined){q.hay[k]=0;q.cubo[k]=TIR_TOPE[k]*1.3;}
     if(v<=q.hay[k]){q.cubo[k]=Math.min(TIR_TOPE[k]*1.3,q.cubo[k]+q.hay[k]-v);q.hay[k]=v;q.debe[k]=0;}
     else tirosSuma(q,k,v-q.hay[k]);
@@ -48,11 +46,12 @@ function municionAvisa(j,n,L){
 // tiro s de j: ¿tenía con qué? Si vale, queda esperando sus golpes
 function tiroVale(w,j,s,paso){
   if(w.duelo)return true;
-  const q=tirosDe(j),id=s[0],a=armaCon(id,j.arm),T=q.T??0,lleno=a.mun?a.cap+(a.mas1?1:0):0,gratis=tiroGratis(j.vocacion,id),k=gratis?"":tiroMun(id);
+  const q=tirosDe(j),id=s[0],a=armaCon(id,j.arm),T=q.T??0,lleno=a.mun?a.cap+(a.mas1?1:0):0,k=tiroMun(id);
+  if(id===DARDO&&!afinDe(j,a))return false; // el dardo curativo es solo de la Médica
   const A=q.arma[id]||(q.arma[id]={t:T-60,c:0,n:lleno}),paso1=a.cad*Math.min(1,a.cadAfin||1)*0.9,va=T-A.t;
   const c=Math.min(Math.max(2,0.3/paso1),A.c+va/paso1);
   let n=A.n;
-  if(a.mun&&!gratis){ // lo que alcanzó a recargar desde el último tiro
+  if(a.mun){ // lo que alcanzó a recargar desde el último tiro
     const r=a.recarga*TIR.recarga/(w.zonas.some(z=>z.tipo==="cancion"&&Math.hypot(z.x-j.st.x,z.z-j.st.z)<z.c.radio+4)?HABZ.cancion.recargaArma:1);
     if(a.modo==="uno")n=Math.min(lleno,n+va/r*2);else if(va>=r-0.05)n=lleno; // de a uno: la Ingeniera mete dos por vez
     if(n<1)return false;
@@ -108,8 +107,8 @@ function golpeVale(w,j,g){
   }
   for(let i=q.salvas.length-1;i>=0;i--){ // del más nuevo al más viejo: el primero que pudo llegar
     const v=q.salvas[i],a=v.a;if(v.id!==arma||!v.de||v.ya.size>=v.max||v.ya.has(id))continue;
-    const golpe=!a.mun&&!a.lanza,ok=v.de.some(o=>{
-      const d=Math.hypot(x-o[0],z-o[2]);if(d>a.alcance*(a.vel?1.6:1)+(golpe?(a.area||0)+(e.r||0)+1.5:2))return false;
+    const golpe=a.ranura==="cuerpo",ok=v.de.some(o=>{
+      const d=Math.hypot(x-o[0],z-o[2]);if(d>a.alcance*(a.vel?1.6:1)+(golpe?(e.r||0)+1.5:2))return false;
       const t=a.vel?d/a.vel:0;return tiroLibre(o[0],golpe?o[3]:o[1],o[2],x,y,z,(a.caida||0)*t*t/8);
     });
     if(ok){v.ya.add(id);g[1]=Math.min(g[1],v.tope);if(golpe){g[4]=Math.min(g[4],a.empuje*1.5);g[5]=Math.min(g[5],Math.max(a.aturde||0.12,CONFIG.combate.derribo||0));}return true;} // el empuje, el de su arma
@@ -130,4 +129,4 @@ function municionAdjunta(){
   }
   return hay?n:null;
 }
-function municionTiro(id){const k=tiroMun(id);if(k&&ZR.mun&&!tiroGratis(vocMia(),id))ZR.mun[k]=Math.max(0,(ZR.mun[k]||0)-1);}
+function municionTiro(id){const k=tiroMun(id);if(k&&ZR.mun)ZR.mun[k]=Math.max(0,(ZR.mun[k]||0)-1);}

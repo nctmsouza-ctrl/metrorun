@@ -87,10 +87,10 @@ async function abrir(b, url, boton, vocacion) {
     prueba('molotov', !!fuego && fuego.j === ja && igual(fa) && igual(fb) && quemados > 0 && gasto === 1, { fuego: fuego && [fuego.x, fuego.z, fuego.dura], veA: fa, veB: fb, quemados, gasto });
     // quien lanza recibe lo mismo que pide, no más: uno a 600 m, uno que no es lanzable y una lluvia de veinte no valen
     await wait(1500); const z0 = w.zonas.length;
-    await B.evaluate(() => { backpack.add('humo', 4); backpack.add('molotov', 1); ZR.zonas.push(['humo', st.x + 6, 0, st.z, 0]); }); await wait(250); const sinTirar = w.zonas.length === z0;
+    await B.evaluate(() => { backpack.add('humo', 4); backpack.add('molotov', 1); ZR.zonas.push(['bengalaMano', st.x + 6, 0, st.z, 0]); }); await wait(250); const sinTirar = w.zonas.length === z0;
     await B.evaluate(() => { redTiro('molotov', [0, 0, -1], {}); ZR.zonas.push(['molotov', st.x + 600, 0, st.z, 0]); }); await wait(250); const lejosZ = w.zonas.length === z0;
-    await B.evaluate(() => { for (const q of ['[["fusil",1,1,1,0]]', '[["__proto__",1,1,1,0]]', '[["humo",null,1,1,0]]', '"x"']) red.ws.send('{"t":"c","c":[],"q":' + q + '}'); for (let i = 0; i < 20; i++) { redTiro('humo', [0, 0, -1], {}); ZR.zonas.push(['humo', st.x + 6, 0, st.z, 0]); } }); await wait(700);
-    const humos = w.zonas.filter(z => z.tipo === 'humo').length; prueba('trampasLanzables', sinTirar && lejosZ && humos >= 1 && humos <= 5, { sinTirar, lejosNoVale: lejosZ, deVeinteHumosQuedan: humos });
+    await B.evaluate(() => { for (const q of ['[["fusil",1,1,1,0]]', '[["__proto__",1,1,1,0]]', '[["bengalaMano",null,1,1,0]]', '"x"']) red.ws.send('{"t":"c","c":[],"q":' + q + '}'); for (let i = 0; i < 20; i++) { redTiro('bengalaMano', [0, 0, -1], {}); ZR.zonas.push(['bengalaMano', st.x + 6, 0, st.z, 0]); } }); await wait(700);
+    const bengalas = w.zonas.filter(z => z.tipo === 'bengala').length; prueba('trampasLanzables', sinTirar && lejosZ && bengalas >= 1 && bengalas <= 5, { sinTirar, lejosNoVale: lejosZ, deVeinteQuedan: bengalas });
 
     // las grandes: La Camilla sale de su foco; los dos jugadores la ven en el mismo sitio, con el mismo gesto, y el mareo de la sonda llega al navegador
     ja.st.invuln = jb.st.invuln = 1e9; poner(ja, 4, 150); poner(jb, 4, 154); w.enemigos.length = 0; w.camps.forEach(c => { c.active = false; c.slots.length = 0; });

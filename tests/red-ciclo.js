@@ -79,7 +79,7 @@ async function abrir(b, url, boton, vocacion) {
 
     // ---- el dardo de la Médica lo cura
     jb.st.hp = 30; await wait(200);
-    await A.evaluate(() => { const o = [...otros.values()][0], d = [o.pos.x - st.x, o.pos.y + 0.9 - st.y - 1.38, o.pos.z - st.z], l = Math.hypot(...d); dispararArma(players[0], 'dardosCorta', d.map(v => v / l)); });
+    await A.evaluate(() => { const o = [...otros.values()][0], d = [o.pos.x - st.x, o.pos.y + 0.9 - st.y - 1.38, o.pos.z - st.z], l = Math.hypot(...d); dispararArma(players[0], DARDO, d.map(v => v / l)); });
     await hasta('cura', () => jb.st.hp > 50, 5000); await wait(200); prueba('dardo', Math.round(jb.st.hp) === 55 && await B.evaluate(() => Math.round(st.hp)) === 55, { hp: jb.st.hp });
 
     // ---- el Veterinario suelta la jauría: la zona la crea el servidor y los dos la ven

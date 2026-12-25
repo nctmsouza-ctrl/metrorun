@@ -1,7 +1,7 @@
 # Metrorunners · tools/blender/objetos.py — íconos de la mochila: cada objeto se modela por script y se renderiza solo, con fondo transparente.
 # Uso (desde la raíz del repo; carpeta con ruta completa):
 #   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/objetos.py -- <objeto|todos> <carpeta de íconos: img/objetos>
-# Sale img/objetos/<id>.png (128×128), con los mismos ids de js/backpack.js y CONFIG.municion. Los íconos de las armas los hace armas.py.
+# Sale img/objetos/<id>.png (128×128), con los mismos ids de js/backpack.js y CONFIG.municion. Los íconos de las armas los hace armas_nuevas/icono.py.
 # Sin marcas: todo es genérico.
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -127,39 +127,11 @@ def c12(A):
         A["#7a211b"].cil((x, y, 0.066), (x, y, 0.0665), 0.008)
 
 
-def flechas(A):
-    for k, (dx, a) in enumerate(((-0.05, -0.16), (0, 0.0), (0.05, 0.17))):
-        R = RY(a); t = lambda z, dx=dx, a=a: (dx + math.sin(a) * z, k * 0.008, math.cos(a) * z)
-        A["#7a5a3a"].cil(t(0.02), t(0.3), 0.006)
-        A[ACERO].cil(t(0.3), t(0.35), 0.013, 0.0005)
-        for s in (-1, 1): A["#d9682a"].caja(tuple(Vector(t(0.06)) + Vector((s * 0.014 * math.cos(a), 0, -s * 0.014 * math.sin(a)))), (0.026, 0.003, 0.07), 0.001, R)
-        A[BLANCO].caja(t(0.06), (0.003, 0.028, 0.07), 0.001, R)
-    A["#4f3524"].toro((0, 0.008, 0.17), 0.034, 0.008, None, (1, 0.5, 1.4), n=16, m=4)
-
-
 def clavos(A):
     for i in range(9):
         x = -0.04 + i * 0.01
         A[ACERO].cil((x, 0, 0.004), (x, 0, 0.07), 0.0022).cil((x, 0, 0.07), (x, 0, 0.073), 0.0048).cil((x, 0, 0.004), (x, 0, -0.006), 0.0022, 0.0002)
     A["#b08a3c"].caja((0, 0, 0.05), (0.094, 0.006, 0.006), 0.001).caja((0, 0, 0.025), (0.094, 0.006, 0.006), 0.001)
-
-
-def dardos(A):
-    for (x, c) in ((-0.03, "#d86a3a"), (-0.008, "#3f9e74")):
-        A[ACERO].cil((x, 0, 0.07), (x, 0, 0.11), 0.0016, 0.0004)
-        A["#cfd3d0"].cil((x, 0, 0.022), (x, 0, 0.07), 0.006)
-        A[c].cil((x, 0, 0.0), (x, 0, 0.024), 0.009, 0.005).cil((x, 0, 0.036), (x, 0, 0.056), 0.0063)
-    A[ACERO].cil((0.03, 0, 0.0), (0.03, 0, 0.062), 0.012).esf((0.03, 0, 0.0), (0.012, 0.012, 0.008)).cil((0.03, 0, 0.062), (0.03, 0, 0.074), 0.012, 0.005).cil((0.03, 0, 0.074), (0.03, 0, 0.086), 0.005)
-
-
-def pintura(A):
-    A["#3a3d44"].cil((0, 0, 0), (0, 0, 0.05), 0.045, 0.05)
-    A["#2b2e33"].toro((0, 0, 0.05), 0.05, 0.004, n=20, m=4)
-    import random; rnd = random.Random(4)
-    for i in range(16):
-        a = rnd.random() * 6.28; r = rnd.random() ** 0.5 * 0.036
-        A[("#c2358f", "#3aa6a0", "#e0b23a", "#e2e0d6")[i % 4]].esf((math.cos(a) * r, math.sin(a) * r, 0.05 + rnd.random() * 0.012), 0.0095)
-    for (x, y, c) in ((0.075, -0.02, "#3aa6a0"), (0.066, 0.03, "#c2358f"), (-0.07, -0.03, "#e0b23a")): A[c].esf((x, y, 0.0095), 0.0095)
 
 
 def b38(A):
@@ -175,13 +147,6 @@ def virotes(A):
         R = RY(a); t = lambda z, dx=dx, a=a: (dx + math.sin(a) * z, k * 0.01, math.cos(a) * z)
         A["#2b2e33"].cil(t(0), t(0.19), 0.0062); A[ACERO].cil(t(0.19), t(0.232), 0.0125, 0.0005); A["#d9682a"].cil(t(-0.006), t(0.008), 0.0072)
         for s in (-1, 1): A["#d9682a"].caja(tuple(Vector(t(0.042)) + Vector((s * 0.014 * math.cos(a), 0, -s * 0.014 * math.sin(a)))), (0.02, 0.003, 0.052), 0.001, R)
-
-
-def beng12(A):
-    for (x, y) in ((-0.026, 0), (0.026, 0.004), (0, -0.036)):
-        A[LATON].cil((x, y, 0), (x, y, 0.014), 0.0118).cil((x, y, 0), (x, y, 0.003), 0.013)
-        A["#d4622a"].cil((x, y, 0.014), (x, y, 0.06), 0.0114); A["#e0d6bc"].cil((x, y, 0.03), (x, y, 0.042), 0.0116)
-        A["#2b2e33"].cil((x, y, 0.06), (x, y, 0.064), 0.0114, 0.009)
 
 
 # ---- lo que solo sirve en PM-01 (CONFIG.inventario.valor)
@@ -337,8 +302,8 @@ def careta(A): # máscara de gas de las que cuelgan del Sudario: goma, dos vidri
 
 OBJETOS = {"hueso": hueso, "saco": saco, "cobre": cobre, "aislador": aislador, "plastico": plastico, "careta": careta, "goma": goma, "valvula": valvula, "polvora": polvora, "rota": rota, "pieza": pieza, "conservas": conservas, "abrigo": abrigo, "libros": libros, "antibiot": antibiot, "joyas": joyas, "disco": disco, "portatil": portatil, "herram": herram, "bencina": bencina, "radiomil": radiomil,
            "medkit": medkit, "venda": venda, "antidoto": antidoto, "energy": energy, "scrap": scrap, "circuit": circuit, "kit": kit, "cartucho": cartucho, "vest": vest, "plates": plates,
-           "b9": b9, "c12": c12, "b556": b556, "b308": b308, "flechas": flechas, "clavos": clavos, "dardos": dardos, "pintura": pintura,
-           "b38": b38, "b22": b22, "virotes": virotes, "beng12": beng12}
+           "b9": b9, "c12": c12, "b556": b556, "b308": b308, "clavos": clavos,
+           "b38": b38, "b22": b22, "virotes": virotes}
 
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

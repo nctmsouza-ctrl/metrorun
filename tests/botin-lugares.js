@@ -1,5 +1,5 @@
 // Los armarios de armas y las cajas fijas de CONFIG en el mapa real, en Node: que se llegue caminando y que nada los atraviese ni los tape.
-// Nació porque el armario de deportes quedó encerrado y nadie podía sacar el arco ni la marcadora.
+// Nació porque el armario de deportes quedó encerrado y nadie podía sacar sus armas.
 // Las del Templo (tv-) se suben por andamios y escalas de caracol: las revisa tools/templo-chequeo.js.
 // Uso: node tests/botin-lugares.js   (parte de npm run test:rapido)
 const { evaluar } = require('../sim/cargar-mundo').cargarMundo();

@@ -59,7 +59,7 @@ async function abrir(b, url, boton) {
     await A.evaluate(() => { misionPide('bulto', 'pon', 'medkit:2:0:0'); }); await hasta('dejado', () => mismos([[(w.bultos[0] || {}).n, { medkit: 2 }]]));
     va(jb, 60, 12); await wait(500); const m0 = await hay(B, 'medkit'); await B.evaluate(() => { const b = BULTOS[0]; misionPide('bulto', 'saca', b.n + ':medkit:1'); }); await wait(400); const lejos = await hay(B, 'medkit') === m0 && w.bultos[0].Q.medkit === 2;
     prueba('trampas', !basura && lejos, { basura, lejos });
-    const c0 = await A.evaluate(() => { window._no = 0; const f = bultoLlega; bultoLlega = e => { if (e.t === 'bultoNo') _no += e.n; return f(e); }; misionPide('bulto', 'pon', 'almadena:1:0:0'); for (let i = 0; i < 40; i++) misionPide('bulto', 'pon', 'medkit:9:0:0'); return 1; });
+    const c0 = await A.evaluate(() => { window._no = 0; const f = bultoLlega; bultoLlega = e => { if (e.t === 'bultoNo') _no += e.n; return f(e); }; misionPide('bulto', 'pon', 'hacha:1:0:0'); for (let i = 0; i < 40; i++) misionPide('bulto', 'pon', 'medkit:9:0:0'); return 1; });
     await hasta('lleno', () => A.evaluate(() => _no > 0)); prueba('lleno', !!c0, { dentro: w.bultos[0].Q, vuelve: await A.evaluate(() => _no) });
     prueba('sinErrores', !A.errs.length && !B.errs.length, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
   } catch (e) { fallas++; console.log('✗ redbul:', e.stack); }

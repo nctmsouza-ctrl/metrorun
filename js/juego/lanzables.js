@@ -1,5 +1,5 @@
-/* Metrorunners · js/juego/lanzables.js — molotov, bengala, fuegos artificiales y granada de humo: cómo se lanzan y lo que dejan donde caen
-   ("zonas": fuego, luz roja, ruido y humo; también las de la pistola de bengalas). Los números están en CONFIG.armas y CONFIG.efectos.
+/* Metrorunners · js/juego/lanzables.js — molotov y bengala: cómo se lanzan y lo que dejan donde caen
+   ("zonas": fuego y luz roja). Los números están en CONFIG.armas y CONFIG.efectos.
    El vuelo es el de cualquier proyectil (lanzar y updVuelo, armas.js). Jugando solo, la zona la crea este PC; en red, se avisa dónde cayó
    y la crea el servidor (redPasoEnemigos, red-enemigos.js), que es quien quema y engaña a los enemigos; aquí solo se dibuja.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
@@ -10,9 +10,9 @@ function zonaNueva(tipo,x,y,z,j,op){
   const c=EFEC[tipo]||HABZ[tipo],dura=op&&op.dura||c.dura||1e9; // jid: número de quien la puso · p2: segundo punto o dirección (habilidades.js)
   return {id:op&&op.id||zonaSig++,tipo,c,x,y,z,j,jid:op&&op.jid!==undefined?op.jid:j?j.id:0,p2:op&&op.p2||null,dura,t:op&&op.t!==undefined?op.t:-(c.espera||0),tic:0,v:null};
 }
-// la zona que deja un arma donde cayó. golpe: le dio de lleno a un enemigo
-function zonaDeArma(a,x,y,z,j,golpe){
-  const tipo=golpe&&a.zonaGolpe||a.zona,c=EFEC[tipo];
+// la zona que deja un arma donde cayó
+function zonaDeArma(a,x,y,z,j){
+  const tipo=a.zona,c=EFEC[tipo];
   if(ZONAS.filter(z=>!z.c.hab).length>=EFEC.maximo)zonaBorra(ZONAS.findIndex(z=>!z.c.hab));
   const n=zonaNueva(tipo,x,y,z,j,{dura:c.dura*(a.duraAfin&&j&&afinDe(j,a)?a.duraAfin:1)});
   ZONAS.push(n);return n;
@@ -24,26 +24,22 @@ function pisoBajo(x,y,z){
   for(const b of qBoxes(x-0.05,x+0.05,z-0.05,z+0.05))if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&b.y1<=y+0.25&&b.y1>p)p=b.y1;
   return p;
 }
-// un lanzable o una bengala tocó algo. d: dirección que traía · e: enemigo al que le dio, si fue a uno
+// un lanzable tocó algo. d: dirección que traía · e: enemigo al que le dio, si fue a uno
 function zonaCae(s,a,x,y,z,d,e){
   if(e){x=e.x;z=e.z;y=e.y+0.5;}
   else{const h=Math.hypot(d[0],d[2])||1;x-=d[0]/h*0.25;z-=d[2]/h*0.25;} // un poco hacia atrás: no queda dentro del muro
   y=pisoBajo(x,y+0.1,z);
   if(!ZR.ajeno)emitNoise(x,z,a.ruido,"golpe");
   if(!SIN_DIBUJO)ZV.cae(s.id,x,y,z);
-  if(!enRed)zonaDeArma(a,x,y,z,s.j,!!e);
+  if(!enRed)zonaDeArma(a,x,y,z,s.j);
   else if(!ZR.ajeno)ZR.zonas.push([s.id,red2(x),red2(y),red2(z),e?1:0]);
 }
-// ¿el enemigo e deja de ver al jugador st, que está a d metros? Humo entre los dos, o una luz o un ruido que lo distrae
+// ¿el enemigo e deja de ver al jugador st, que está a d metros? Una luz o un ruido que lo distrae
 function zonaCiega(e,st,d){
   for(const z of ZONAS){
     const c=z.c;
     if(z.t<0||c.activo&&z.t>c.activo)continue;
-    if(c.toca){
-      if(d<c.toca||z.t<0.5)continue;
-      const dx=st.x-e.x,dz=st.z-e.z,t=clamp(((z.x-e.x)*dx+(z.z-e.z)*dz)/(dx*dx+dz*dz||1),0,1);
-      if(Math.hypot(e.x+dx*t-z.x,e.z+dz*t-z.z)<c.radio*0.92&&Math.abs(lerp(e.y,st.y,t)+1-z.y)<4)return true;
-    }else if(c.distrae&&!e.isBoss&&d>c.distrae&&Math.hypot(e.x-z.x,e.z-z.z)<c.atrae)return true;
+    if(c.distrae&&!e.isBoss&&d>c.distrae&&Math.hypot(e.x-z.x,e.z-z.z)<c.atrae)return true;
   }
   return false;
 }
@@ -188,41 +184,21 @@ const ZV=SIN_DIBUJO?null:(()=>{
       nube(z,3,{tex:glowTex,col:[0xff2a1a],mez:AD,r:0.02,h:0.05,v:5,k0:[2.4,2.4],k1:[3.2,3.2],op:0.55,y:0.15});
       nube(z,2,{tex:glowTex,col:[0xffd0c0],mez:AD,r:0.02,h:0.03,v:9,k0:[0.5,0.5],k1:[0.35,0.35],op:1,y:0.1});
       piso(z,0xff2a1a,9,0.5);luz(z,0xff3020,1.7,1.4);
-    },
-    fuegos(z){
-      const c=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.22,8),new THREE.MeshLambertMaterial({color:0xb8433a}));c.position.y=0.11;z.v.g.add(c);z.v.caja=c;
-      z.v.sig=0;z.v.luz={x:z.x,y:z.y+6,z:z.z,col:0xffd080,k:0.01};LS.push(z.v.luz);
-      z.v.des=glow(0xffffff,1,1,0);z.v.g.add(z.v.des);
-    },
-    humo(z){
-      const r=z.c.radio;
-      nube(z,60,{tex:smokeTex,col:[0x6f7578,0x5c6266,0x83888a,0x4c5256],mez:NO,r:r*0.85,h:1.5,v:0.1,k0:[1.9,1.9],k1:[3.6,3.6],op:0.95,y:0.45,alto:2,gira:1});
-      nube(z,5,{tex:smokeTex,col:[0x9aa0a0],mez:NO,r:0.1,h:2.6,v:0.7,k0:[0.4,0.4],k1:[2.6,2.6],op:0.6,y:0.1,gira:1});
     }
   };
-  const COL=[0xffc24a,0x40e0ff,0xff5ad0,0x7aff6a,0xffffff,0xff7a3a];
   const oye=(z,R)=>clamp(1-Math.hypot(z.x-st.x,z.z-st.z)/R,0,1);
   const suena=(id,ac,z,R)=>{const v=oye(z,R);if(v>0.02)audDesde(z,()=>sfxArma(id,ac,1,v));};
-  function explota(z){ // un fuego artificial: estallido de color arriba y trueno
-    const v=z.v,a=R(0,6.283),r=R(0,2.2),y=R(6,10),c=COL[Math.floor(Math.random()*COL.length)];
-    const x=z.x+Math.cos(a)*r,q=z.z+Math.sin(a)*r;
-    puff(x,z.y+y,q,46,c,7,5,5,0.9,CHISPA);puff(x,z.y+y,q,12,0xffffff,3,2,5,0.5,CHISPA);
-    v.des.position.set(x-z.x,y,q-z.z);v.des.material.color.setHex(c);v.desT=0.28;
-    v.luz.x=x;v.luz.y=z.y+y;v.luz.z=q;v.luz.col=c;v.luz.k=2;
-    suena("fuegos","estalla",z,170);
-  }
   return {
     // el instante en que toca el suelo
     cae(id,x,y,z){
       const p={x,z};
       if(id==="molotov"){puff(x,y+0.3,z,18,0xffa040,4.5,3.2);puff(x,y+0.2,z,8,0xbfd8c8,4,2.4);suena(id,"cae",p,60);}
-      else if(id==="pistBengala"){puff(x,y+0.2,z,12,0xff5a3a,3,2.4);suena(id,"cae",p,45);}
       else{puff(x,y+0.1,z,4,0x9a968c,1.4,1);suena(id,"cae",p,30);}
     },
     dibuja(z,dt){
-      if(z.t<0&&z.c.ver!=="fuegos")return;
+      if(z.t<0)return;
       if(!z.v){z.v={g:new THREE.Group(),l:[],son:0};z.v.g.position.set(z.x,z.y,z.z);H[z.c.ver](z);scene.add(z.v.g);}
-      const v=z.v,vida=clamp(Math.min((z.t+0.05)/(z.c.ver==="humo"?1.6:0.35),(z.dura-z.t)/(z.c.ver==="humo"?4:1.2)),0,1);
+      const v=z.v,vida=clamp(Math.min((z.t+0.05)/0.35,(z.dura-z.t)/1.2),0,1);
       for(const p of v.l){
         const o=p.o;p.f+=dt*o.v*p.w;if(p.f>=1)p.f-=1;
         const u=p.f,op=Math.min(1,u*5)*(1-u)*1.25,s=p.s,abre=o.mez===NO?1+u*0.35:1-u*0.35;
@@ -232,15 +208,11 @@ const ZV=SIN_DIBUJO?null:(()=>{
         s.material.opacity=o.op*Math.min(1,op)*vida;
       }
       if(v.piso)v.piso.material.opacity=v.pisoOp*vida*(0.8+Math.random()*0.25);
-      if(v.luz&&z.c.ver!=="fuegos")v.luz.k=Math.max(0.01,(v.k0||(v.k0=v.luz.k))*vida*(0.85+Math.random()*0.2));
+      if(v.luz)v.luz.k=Math.max(0.01,(v.k0||(v.k0=v.luz.k))*vida*(0.85+Math.random()*0.2));
       v.son-=dt;
-      if(z.c.ver==="fuegos"){
-        if(z.t<0){if(Math.random()<dt*30)puff(z.x,z.y+0.28,z.z,1,0xffd080,0.8,1.2,6,0.3);}
-        else if(z.t<z.dura-0.8&&(v.sig-=dt)<=0){v.sig=R(0.22,0.55);explota(z);puff(z.x,z.y+0.3,z.z,5,0xffd080,0.7,9,4,0.6);}
-        v.desT=Math.max(0,(v.desT||0)-dt);const k=v.desT/0.28;v.des.material.opacity=k;v.des.scale.setScalar(2+9*(1-k));v.luz.k=Math.max(0.01,2*k);
-      }else if(v.son<=0){
-        v.son=z.c.ver==="fuego"?0.22:z.c.ver==="humo"?(z.t<6?0.45:9):0.5;
-        suena({fuego:"molotov",bengala:"bengalaMano",humo:"humo"}[z.c.ver],"arde",z,z.c.ver==="fuego"?28:20);
+      if(v.son<=0){
+        v.son=z.c.ver==="fuego"?0.22:0.5;
+        suena({fuego:"molotov",bengala:"bengalaMano"}[z.c.ver],"arde",z,z.c.ver==="fuego"?28:20);
       }
       if(z.c.ver==="bengala"&&Math.random()<dt*22)puff(z.x,z.y+0.12,z.z,1,0xff8a6a,1.8,2.4,9,0.45);
       if(z.c.ver==="fuego"&&Math.random()<dt*8)puff(z.x+R(-1,1)*z.c.radio*0.6,z.y+0.6,z.z+R(-1,1)*z.c.radio*0.6,1,0xffa040,0.6,2.4,-1,0.9);
@@ -248,7 +220,6 @@ const ZV=SIN_DIBUJO?null:(()=>{
     quita(z){
       scene.remove(z.v.g);
       z.v.g.traverse(o=>{if(o.material)o.material.dispose();});
-      if(z.v.caja)z.v.caja.geometry.dispose();
       const i=LS.indexOf(z.v.luz);if(i>=0)LS.splice(i,1);
     }
   };

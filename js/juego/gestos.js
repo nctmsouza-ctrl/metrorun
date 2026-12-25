@@ -11,7 +11,7 @@ const GES={id:"",t:0,pide:"",esp:0,arma:"",v:0,mano:0,lleva:0,hunde:0,gira:0,ven
 const GES_TIPO={medkit:"inyector",antidoto:"inyector",venda:"venda"};
 // la llama la mochila al gastar algo (backpack.js, view.usado)
 function gestoPide(id){if(!SIN_DIBUJO&&GES_TIPO[id]&&!GES.id){GES.pide=id;GES.esp=GES_.espera;}}
-const _gesCorta=()=>st.inmovil||st.trepa!=null||!!CUERPO.bulto||!!AR.rec||AR.apunta||AR.apretado||AR.tensando||AR.prep||AR.golpe>0||AR.golpeT>0||RT.desde<0.1||GES.id&&GES.arma!==AR.id||introCine();
+const _gesCorta=()=>st.inmovil||st.trepa!=null||!!CUERPO.bulto||!!AR.rec||AR.apunta||AR.apretado||AR.prep||AR.golpe>0||AR.golpeT>0||RT.desde<0.1||GES.id&&GES.arma!==AR.id||introCine();
 const _gesTramo=(t,a,b)=>suave(clamp((t-a)/(b-a),0,1));
 function updGesto(dt){ // cada cuadro, desde updArmas
   if(SIN_DIBUJO)return;

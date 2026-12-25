@@ -26,14 +26,12 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   }
   for (const [id, v] of Object.entries(CONFIG.inventario.valor)) items[id] = { name: v.nombre, kind: "valor", limit: 12, w: v.peso, text: "Solo sirve en PM-01: guárdalo en el alijo" };
   for (const [id, m] of Object.entries(CONFIG.municion)) items[id] = { name: m.nombre, kind: "material", limit: m.limite, w: m.peso, text: "Munición" };
-  // partidas guardadas antes de las armas reales
-  const VIEJAS = { carbine: "fusil", nailer: "clavadora", coil: "cerrojo" };
+  const deHoy = id => Object.hasOwn(CONFIG.armasViejas, id) ? CONFIG.armasViejas[id] : id; // armas que ya no existen, en partidas guardadas
   const recipes = [
     { id: "clavadora", cost: { scrap: 6, circuit: 2 } },
     { id: "clavos", qty: 40, cost: { scrap: 1 } },
     { id: "b9", qty: 15, cost: { scrap: 2 } },
     { id: "c12", qty: 6, cost: { scrap: 2 } },
-    { id: "flechas", qty: 4, cost: { scrap: 1 } },
     { id: "virotes", qty: 3, cost: { scrap: 1 } },
     { id: "b38", qty: 12, cost: { scrap: 2 } },
     { id: "b22", qty: 30, cost: { scrap: 1 } },
@@ -301,13 +299,13 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     stock.clear();
     cargadas.clear();
     vaciarRanuras();
-    const L = (d.stock || []).map(([id, qty]) => [VIEJAS[id] || id, qty]);
+    const L = cosasDeHoy(d.stock);
     // primero armas y equipo, para que el límite de peso no las deje fuera
     for (const [id, qty] of L) if (items[id] && qty > 0 && CONFIG.armas[id]) d.armas ? add(id, CONFIG.armas[id].lanza ? qty | 0 : 1) : darArma(id);
     for (const [id, qty] of L) if (items[id] && qty > 0 && !CONFIG.armas[id]) add(id, qty | 0);
     for (const [id, n] of d.cargadas || []) if (quantity(id) && CONFIG.armas[id].mun) cargadas.set(id, Math.max(0, Math.min(n | 0, armaMia(id).cap + 1)));
     equipoInicial(); // si cambió de vocación, o la partida es vieja, recibe lo que le falte
-    const R = d.voc === prog.voc && d.ranuras || {}; // con otra vocación parte con las armas de ella en la mano
+    const R = d.voc === prog.voc && d.ranuras ? Object.fromEntries(Object.entries(d.ranuras).map(([r, id]) => [r, deHoy(id)])) : {}; // con otra vocación parte con las armas de ella en la mano
     const exactas = d.voc === prog.voc && d.ranuras && d.piezas; // guardada con cuadrícula: una ranura vacía se queda vacía
     if (exactas) vaciarRanuras();
     for (const r in ranuras) if (R[r] && quantity(R[r]) && CONFIG.armas[R[r]].ranura === r.replace("2", "")) ranuras[r] = R[r];
@@ -315,12 +313,12 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     if (!exactas) for (const id of stock.keys()) if (CONFIG.armas[id]) colocar(id);
     if (!ranuras.cuerpo) ranuras.cuerpo = "tubo";
     if (d.voc && d.voc !== prog.voc) for (const id of armasMias().reverse()) if (quantity(id)) ranuras[CONFIG.armas[id].ranura] = id;
-    const tenia = d.voc && d.voc !== prog.voc ? null : VIEJAS[d.equippedWeapon] || d.equippedWeapon;
+    const tenia = d.voc && d.voc !== prog.voc ? null : deHoy(d.equippedWeapon);
     equipar(tenia && quantity(tenia) && CONFIG.armas[tenia] && !CONFIG.armas[tenia].lanza ? tenia : ranuras.principal || ranuras.secundaria || ranuras.cuerpo, true);
     equippedArmor = d.equippedArmor && quantity(d.equippedArmor) ? d.equippedArmor : null;
     calibration = Math.max(0, d.calibration | 0);
     cargando = false;
-    cuad.cargar(d.piezas);
+    cuad.cargar(d.piezas?.filter(p => items[p?.[0]]));
     if (rejilla().fuera) cuad.ordenar();
     return true;
   }

@@ -7,7 +7,7 @@ const { abre } = require("../tools/tester/oido.js");
   const R = await p.evaluate(() => {
     Object.defineProperty(document, "pointerLockElement", { configurable: true, get: () => canvas }); // el navegador suelta el mouse si la máquina va cargada, y sin él no hay clic derecho
     const R = {}, ok = (n, v, d) => R[n] = [!!v, d], paso = n => { for (let i = 0; i < n; i++) __paso(1000 / 60); }, b = enMano();
-    for (const id of ["tubo", "machete", "baston", "hacha", "barra", "almadena", "bombeo"]) if (!b.quantity(id)) b.add(id, 1); b.add("c12", 60);
+    for (const id of ["tubo", "machete", "hacha", "bombeo"]) if (!b.quantity(id)) b.add(id, 1); b.add("c12", 60);
     const pon = id => { oLimpia(); b.ponerEnRanura(id, ARMAS[id].ranura); empunar(id); AR.cd = AR.golpeT = 0; paso(30); };
     // pega hasta matar o s segundos; devuelve [segundo, daño, tipo]
     const pega = (id, k, d, s, der) => { pon(id); if (ARMAS[id].mun) b.cargar(id, 99); const e = oPon(k, d); e.piensa = 0; e.stun = 99; e.kbRes = 0; const g = []; let t = 0;
@@ -21,7 +21,7 @@ const { abre } = require("../tools/tester/oido.js");
     pon("tubo"); mouseR = true; paso(20); empunar("bombeo"); paso(5); mouseR = false; ok("cambiarSueltaLaCarga", AR.carga === 0 && AR.id === "bombeo", AR.carga);
     cam.pitch = 0.12; const d = pega("tubo", "atrasado", 1.6, 2); ok("puntoDebil", d.g.some(x => x[3] === "debil") || d.muere, d.g);
     // el antebrazo entra desde abajo a la derecha, en todos los golpes
-    const alto = {}; for (const id of ["tubo", "machete", "baston", "hacha"]) { pon(id); let m = -9; for (let i = 0; i < 150; i++) { mouseL = i < 100; paso(1); const K = fpBrazos.K, v = new THREE.Vector3(), w = new THREE.Vector3(); K.player.updateWorldMatrix(true, true); K.armR.el.getWorldPosition(v); K.armR.wr.getWorldPosition(w); camera.worldToLocal(v); camera.worldToLocal(w); m = Math.max(m, v.y - w.y); } mouseL = false; alto[id] = +m.toFixed(2); }
+    const alto = {}; for (const id of ["tubo", "machete", "hacha"]) { pon(id); let m = -9; for (let i = 0; i < 150; i++) { mouseL = i < 100; paso(1); const K = fpBrazos.K, v = new THREE.Vector3(), w = new THREE.Vector3(); K.player.updateWorldMatrix(true, true); K.armR.el.getWorldPosition(v); K.armR.wr.getWorldPosition(w); camera.worldToLocal(v); camera.worldToLocal(w); m = Math.max(m, v.y - w.y); } mouseL = false; alto[id] = +m.toFixed(2); }
     ok("brazoDesdeAbajo", Object.values(alto).every(v => v < 0.05), alto);
     cam.pitch = 0.05; const e4 = pega("bombeo", "apretados", 4, 3), e14 = pega("bombeo", "apretados", 14, 4); ok("escopeta", e4.g.length === 1 && e4.muere && e14.muere && e14.g.length <= 3, [e4.g, e14.g]);
     return R;

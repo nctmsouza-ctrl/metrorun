@@ -51,7 +51,7 @@ function redDanoTope(pg){
 function redGolpesValidos(g){
   return Array.isArray(g)&&g.length<=64&&g.every(q=>Array.isArray(q)&&q.length===11&&q.slice(0,10).every(Number.isFinite)&&(q[10]===""||typeof q[10]==="string"&&Object.hasOwn(ARMAS,q[10]))&&q[1]>0&&q[4]>=0&&q[4]<=30&&q[5]>=0&&q[5]<=12);
 }
-// dónde cayó un lanzable o una bengala: q=[[arma,x,y,z,1 si le dio a un enemigo]...]. El fuego, el humo y la atracción los lleva el servidor
+// dónde cayó un lanzable: q=[[arma,x,y,z,1 si le dio a un enemigo]...]. El fuego y la atracción los lleva el servidor
 function redZonasValidas(q){
   return Array.isArray(q)&&q.length<=4&&q.every(v=>Array.isArray(v)&&v.length===5&&typeof v[0]==="string"&&Object.hasOwn(ARMAS,v[0])&&!!ARMAS[v[0]].zona&&v.slice(1).every(Number.isFinite));
 }
@@ -81,10 +81,10 @@ function redPasoEnemigos(w,js,dt){
     }
     for(const j of js){
       j.cupoZ=Math.min(3,(j.cupoZ??3)+dt*1.5); // nadie lanza más rápido que esto
-      for(const [id,x,y,z,e] of j.zonas.splice(0)){
+      for(const [id,x,y,z] of j.zonas.splice(0)){
         const a=ARMAS[id];
         if(j.cupoZ<1||Math.hypot(x-j.st.x,z-j.st.z)>a.alcance*1.4+8||Math.abs(y-j.st.y)>60)continue;
-        j.cupoZ--;zonaDeArma(a,x,y,z,j,!!e);
+        j.cupoZ--;zonaDeArma(a,x,y,z,j);
       }
     }
     if(w.prueba==="ariete"&&!arieteVivo()&&(w.espera=(w.espera??3)-dt)<=0){w.espera=15;arieteLlega();} // partida creada con ?jefe=ariete: vuelve a los 15 s

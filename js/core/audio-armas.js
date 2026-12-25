@@ -16,7 +16,7 @@ const SFX_MEC={
 /* estampido de cada cartucho: crac (volumen del golpe seco) · bajo [Hz, Hz final, s, volumen] · eco: cuánto resuena el lugar */
 const SFX_CAL={
   b22:{crac:0.08,bajo:[210,90,0.05,0.05],eco:0.25},b9:{crac:0.2,bajo:[130,48,0.09,0.2],eco:0.65},b38:{crac:0.24,bajo:[115,42,0.12,0.26],eco:0.8},
-  b556:{crac:0.34,bajo:[120,40,0.1,0.26],eco:1},b308:{crac:0.42,bajo:[92,28,0.2,0.4],eco:1.25},c12:{crac:0.28,bajo:[82,26,0.22,0.46],eco:1.15},beng12:{crac:0.06,bajo:[130,60,0.1,0.14],eco:0.5}
+  b556:{crac:0.34,bajo:[120,40,0.1,0.26],eco:1},b308:{crac:0.42,bajo:[92,28,0.2,0.4],eco:1.25},c12:{crac:0.28,bajo:[82,26,0.22,0.46],eco:1.15}
 };
 const SFX_ARMA={
   tubo:{saca:[["t",0,900,620,0.12,"triangle",0.03]],tiro:[["r",0.03,0.17,700,"bandpass",1.2,0.09,1900]],
@@ -25,8 +25,6 @@ const SFX_ARMA={
     recarga:[SFX_MEC.saca(2300),SFX_MEC.mete(1800),SFX_MEC.cierra(2700)]},
   subfusil:{tiro:[["r",0,0.025,3600,"highpass",0.7,0.13,1800],["r",0,0.075,1800,"lowpass",0.9,0.21,320],["t",0,250,80,0.055,"triangle",0.13]],
     recarga:[SFX_MEC.saca(1900),SFX_MEC.mete(1500),SFX_MEC.cierra(2300)]},
-  arco:{tensa:[["t",0,95,190,0.5,"triangle",0.02],["r",0,0.5,480,"bandpass",7,0.05,900]],tiro:[["t",0,210,92,0.16,"triangle",0.14],["r",0,0.05,1100,"bandpass",2,0.11,500],["r",0.03,0.22,2600,"bandpass",2.5,0.05,1100]],
-    recarga:[[["r",0,0.09,2300,"bandpass",3,0.04,1500]],[["r",0,0.03,1900,"bandpass",5,0.06,1400]]]},
   bombeo:{tiro:[["r",0,0.05,2600,"highpass",0.6,0.22,900],["r",0,0.3,1100,"lowpass",0.7,0.42,120],["t",0,130,34,0.22,"sine",0.34],["r",0.14,0.4,420,"lowpass",0.6,0.1,100],
       ["r",0.38,0.07,1700,"bandpass",3,0.14,900],["r",0.54,0.07,2300,"bandpass",3,0.15,1300]],
     recarga:[,SFX_MEC.cartucho(1500)],cierra:[["r",0.02,0.07,1700,"bandpass",3,0.14,900],["r",0.17,0.07,2300,"bandpass",3,0.15,1300]]},
@@ -34,32 +32,20 @@ const SFX_ARMA={
     recarga:[[["r",0,0.28,5400,"highpass",0.8,0.05,3000],...SFX_MEC.saca(1500)],SFX_MEC.mete(1200),SFX_MEC.cierra(2000)]},
   fusil:{tiro:[["r",0,0.035,4200,"highpass",0.6,0.22,1800],["r",0,0.14,1700,"lowpass",0.8,0.34,200],["t",0,180,46,0.1,"triangle",0.24],["r",0.08,0.26,560,"lowpass",0.6,0.08,140]],
     recarga:[SFX_MEC.saca(1800),SFX_MEC.mete(1350),SFX_MEC.cierra(2100)]},
-  dardosCorta:{tiro:[["r",0,0.07,3800,"bandpass",1,0.11,1500],["t",0,480,170,0.05,"sine",0.05]],recarga:[SFX_MEC.saca(2100),SFX_MEC.cartucho(1700),[["r",0,0.05,1500,"bandpass",4,0.09,900]]]},
+  dardoMedica:{tiro:[["r",0,0.07,3800,"bandpass",1,0.11,1500],["t",0,480,170,0.05,"sine",0.05]]},
   cerrojo:{tiro:[["r",0,0.05,3800,"highpass",0.6,0.26,1300],["r",0,0.34,1300,"lowpass",0.7,0.46,110],["t",0,150,30,0.24,"sine",0.38],["r",0.2,0.75,380,"lowpass",0.6,0.12,80],
       ["r",0.52,0.05,2500,"bandpass",5,0.12,1900],["r",0.66,0.06,1500,"bandpass",4,0.11,900],["r",0.84,0.06,2000,"bandpass",4,0.12,1200]],
-    recarga:[,SFX_MEC.cartucho(1800)],cierra:[["r",0.05,0.06,1500,"bandpass",4,0.11,900],["r",0.2,0.06,2100,"bandpass",4,0.13,1300]]},
-  dardosLarga:{tiro:[["r",0,0.12,2900,"bandpass",0.9,0.15,900],["t",0,320,90,0.08,"sine",0.1]],recarga:[SFX_MEC.saca(1700),[["r",0,0.2,4600,"highpass",0.8,0.035,3200],...SFX_MEC.cartucho(1500)],[["r",0,0.06,1300,"bandpass",4,0.11,800]]]},
-  recortada:{tiro:[["r",0,0.05,2200,"highpass",0.6,0.22,800],["r",0,0.36,900,"lowpass",0.7,0.46,95],["t",0,115,28,0.26,"sine",0.38],["r",0.16,0.45,340,"lowpass",0.6,0.11,85]],
-    recarga:[[["r",0,0.06,1500,"bandpass",3,0.13,800],["t",0.2,1500,1150,0.07,"sine",0.025],["t",0.26,1650,1250,0.07,"sine",0.022]],[...SFX_MEC.cartucho(1150),["r",0.15,0.05,1200,"bandpass",4,0.09,700]],[["r",0,0.07,1800,"bandpass",3,0.18,900],["t",0,300,150,0.06,"triangle",0.06]]]},
-  marcadora:{tiro:[["r",0,0.045,1500,"bandpass",1.3,0.15,600],["t",0,260,110,0.04,"sine",0.1]],recarga:[[["r",0,0.05,2000,"bandpass",4,0.07,1300],["r",0.1,0.8,2600,"bandpass",2.5,0.05,3400]],[["r",0,0.2,5000,"highpass",0.8,0.04,3000]],[["r",0,0.05,1500,"bandpass",4,0.09,900]]]}
+    recarga:[,SFX_MEC.cartucho(1800)],cierra:[["r",0.05,0.06,1500,"bandpass",4,0.11,900],["r",0.2,0.06,2100,"bandpass",4,0.13,1300]]}
 };
-// filo, golpe seco, golpe pesado; revólver, .22, ballesta, bengalas y lanzables (cae: toca el suelo · arde: se repite mientras dura · estalla: fuegos)
+// filo, golpe seco, golpe pesado; revólver, .22, ballesta y lanzables (cae: toca el suelo · arde: se repite mientras dura)
 Object.assign(SFX_ARMA,{
   machete:{saca:[["r",0,0.16,3400,"bandpass",5,0.05,5200],["t",0.02,2300,2900,0.14,"sine",0.016]],tiro:[["r",0.01,0.12,1500,"bandpass",1.4,0.09,3600]],
     pega:[["r",0,0.05,3000,"bandpass",1.2,0.13,900],["r",0.01,0.1,700,"lowpass",0.9,0.17,180],["t",0,170,60,0.07,"sine",0.12]]},
-  baston:{saca:[["r",0,0.05,2600,"bandpass",4,0.07,1800],["r",0.06,0.05,3100,"bandpass",5,0.09,2200],["t",0.06,1500,1100,0.06,"triangle",0.025]],tiro:[["r",0.02,0.12,1100,"bandpass",1.3,0.08,2600]],
-    pega:[["t",0,240,95,0.08,"triangle",0.14],["r",0,0.045,1700,"bandpass",1.2,0.13,600],["t",0,960,880,0.1,"sine",0.02]]},
   hacha:{saca:[["r",0,0.1,900,"bandpass",2,0.07,1500],["t",0.03,620,540,0.12,"triangle",0.02]],tiro:[["r",0.1,0.26,480,"bandpass",1.2,0.12,1500]],
     pega:[["r",0,0.06,2200,"bandpass",1,0.17,500],["r",0.01,0.2,520,"lowpass",0.8,0.28,110],["t",0,130,40,0.16,"sine",0.26],["t",0,1150,1080,0.16,"sine",0.025]]},
-  barra:{saca:[["t",0,540,470,0.22,"triangle",0.035],["r",0,0.07,1100,"bandpass",2,0.06,1600]],tiro:[["r",0.08,0.24,420,"bandpass",1.2,0.11,1300]],
-    pega:[["t",0,520,470,0.42,"triangle",0.08],["t",0,1290,1220,0.3,"sine",0.04],["t",0,110,38,0.14,"sine",0.24],["r",0,0.08,1100,"bandpass",0.9,0.17,280]]},
-  almadena:{saca:[["r",0,0.16,600,"bandpass",2,0.08,900],["t",0.05,300,230,0.14,"triangle",0.03]],tiro:[["r",0.16,0.36,300,"bandpass",1.1,0.15,900]],
-    pega:[["t",0,95,26,0.34,"sine",0.42],["r",0,0.3,380,"lowpass",0.8,0.4,70],["r",0.01,0.08,1500,"bandpass",0.9,0.16,400],["r",0.1,0.4,1800,"bandpass",0.7,0.045,600]]},
   revolver:{tiro:[["r",0,0.045,3000,"highpass",0.7,0.23,1200],["r",0,0.19,1250,"lowpass",0.8,0.36,170],["t",0,175,44,0.13,"triangle",0.26],["r",0.09,0.3,520,"lowpass",0.6,0.08,130],["t",0.2,1400,1150,0.03,"square",0.012]],
     recarga:[,[["r",0,0.035,2300,"bandpass",5,0.08,1600],["t",0.02,760,600,0.04,"triangle",0.025],["r",0.16,0.03,2800,"bandpass",6,0.05,2000]]],
     cierra:[["r",0.02,0.1,2600,"bandpass",6,0.05,3400],["r",0.16,0.05,1500,"bandpass",3,0.15,800],["t",0.16,360,220,0.05,"square",0.02]]},
-  pistBengala:{tiro:[["r",0,0.06,1100,"lowpass",0.8,0.3,240],["t",0,190,60,0.1,"triangle",0.18],["r",0.03,0.7,3800,"bandpass",0.9,0.12,1600]],
-    recarga:[[["r",0,0.06,1500,"bandpass",4,0.11,900]],SFX_MEC.cartucho(1100),[["r",0,0.06,1600,"bandpass",3,0.14,900]]],cae:[["r",0,0.5,4200,"highpass",0.7,0.14,2600],["t",0,140,60,0.08,"sine",0.1]]},
   carabina:{tiro:[["r",0,0.025,4200,"highpass",0.8,0.07,2600],["r",0,0.055,2100,"bandpass",0.9,0.1,700],["t",0,330,130,0.04,"triangle",0.05],["r",0.045,0.025,3000,"bandpass",5,0.035,2100]],
     recarga:[SFX_MEC.saca(2400),SFX_MEC.mete(1900),SFX_MEC.cierra(2900)]},
   ballesta:{tiro:[["t",0,150,58,0.12,"triangle",0.2],["r",0,0.05,1500,"bandpass",1.6,0.16,500],["r",0.02,0.2,2800,"bandpass",2.5,0.05,1200],["t",0.03,330,300,0.16,"sine",0.025]],
@@ -67,11 +53,7 @@ Object.assign(SFX_ARMA,{
   molotov:{saca:[["t",0,2100,1900,0.09,"sine",0.02],["r",0.08,0.22,3000,"bandpass",1,0.05,1500]],tiro:[["r",0.04,0.2,800,"bandpass",1.1,0.1,2000]],
     cae:[["r",0,0.07,5200,"highpass",0.8,0.2,3800],["t",0,3100,2300,0.09,"triangle",0.035],["t",0.03,4100,3300,0.12,"sine",0.025],["r",0.05,0.7,700,"lowpass",0.7,0.42,180]],arde:[["r",0,0.32,620,"lowpass",0.7,0.09,300],["r",0.06,0.02,3200,"bandpass",3,0.05,2000]]},
   bengalaMano:{saca:[["r",0,0.05,2400,"bandpass",4,0.07,1500],["r",0.06,0.4,4200,"highpass",0.8,0.06,3000]],tiro:[["r",0.03,0.18,900,"bandpass",1.1,0.08,2300]],
-    cae:[["t",0,420,240,0.05,"triangle",0.05],["r",0.02,0.4,4600,"highpass",0.7,0.1,3000]],arde:[["r",0,0.62,4300,"highpass",0.7,0.045,3600]]},
-  fuegos:{saca:[["r",0,0.12,1800,"bandpass",2,0.05,1200]],tiro:[["r",0.03,0.18,850,"bandpass",1.1,0.08,2100]],cae:[["t",0,300,180,0.06,"triangle",0.06],["r",0.05,1.2,5000,"highpass",0.8,0.05,3800]],
-    estalla:[["t",0,500,1500,0.14,"sine",0.035],["r",0.14,0.5,1500,"lowpass",0.7,0.42,110],["t",0.14,120,34,0.3,"sine",0.32],["r",0.3,0.6,4800,"highpass",0.8,0.06,2600]]},
-  humo:{saca:[["r",0,0.04,2600,"bandpass",5,0.08,1800],["t",0.02,1700,1300,0.05,"sine",0.02]],tiro:[["r",0.03,0.18,850,"bandpass",1.1,0.08,2100],["t",0.02,1500,1900,0.06,"sine",0.02]],
-    cae:[["t",0,620,480,0.09,"triangle",0.07],["t",0.16,560,430,0.08,"triangle",0.045],["r",0.3,0.9,3400,"bandpass",0.8,0.13,2200]],arde:[["r",0,0.6,3000,"bandpass",0.8,0.06,2300]]}
+    cae:[["t",0,420,240,0.05,"triangle",0.05],["r",0.02,0.4,4600,"highpass",0.7,0.1,3000]],arde:[["r",0,0.62,4300,"highpass",0.7,0.045,3600]]}
 });
 const SFX_COMUN={seco:[["r",0,0.018,3400,"bandpass",5,0.12,2600],["t",0,900,500,0.02,"square",0.015],["r",0.03,0.02,1700,"bandpass",5,0.05,1200]],saca:[["r",0,0.08,1300,"bandpass",2,0.06,2100],["r",0.12,0.04,2000,"bandpass",5,0.06,1400]],
   toma:[["r",0,0.12,700,"bandpass",1.2,0.035,1500]], // la mano suelta el arma y la ropa roza: empieza la recarga
@@ -129,7 +111,7 @@ function armTiroCapas(id,sordo){
   const b=K.bajo;
   return [["r",0,0.012,5200,"highpass",0.5,K.crac,3800],["t",0,b[0],b[1],b[2],"sine",b[3]],...S];
 }
-// accion: tiro · recarga (la mano va al arma; los pasos, con sfxPaso) · cierra · seco (sin balas) · saca · tensa · pega. fuerza: 0 a 1 (arco a medio tensar)
+// accion: tiro · recarga (la mano va al arma; los pasos, con sfxPaso) · cierra · seco (sin balas) · saca · pega. fuerza: 0 a 1
 function sfxArma(id,accion,fuerza,vol=1,sordo=0){ // vol: 0 a 1, lo que se oye de lejos · sordo: con silenciador
   if(!AC||AUD_MUTED||efectosMudos||!AUD_MASTER)return;
   const tiro=accion==="tiro"&&!!SFX_ARMA[id]?.tiro,capas=accion==="recarga"?SFX_COMUN.toma:tiro?armTiroCapas(id,sordo):SFX_ARMA[id]?.[accion]||SFX_COMUN[accion];

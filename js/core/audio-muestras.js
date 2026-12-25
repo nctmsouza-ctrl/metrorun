@@ -73,10 +73,10 @@ function mueBotin(L){if(AC&&L.some(t=>/botiqu|venda|medic/i.test(t)))MUE.medico=
    Las que no tienen grabación propia usan la más parecida, con otro tono */
 const MUE_TIRO={
   carabina:["pistola",0.09,1.5,0.35,0,0.5],subfusil:["pistola",0.14,1.12,0.45,0,0.5],pistol:["pistola",0.155,1,0.9,0,0.5],revolver:["pistola",0.225,0.84,1],
-  fusil:["fusil",0.37,1,0.8,0,0.5],bombeo:["escopeta",0.42,1,1.3,0.38,0.8],recortada:["escopeta",0.44,0.9,1.4],cerrojo:["rifle308",0.74,1,1.85,0,1]
+  fusil:["fusil",0.37,1,0.8,0,0.5],bombeo:["escopeta",0.42,1,1.3,0.38,0.8],cerrojo:["rifle308",0.74,1,1.85,0,1]
 };
 const MUE_CARGA={pistol:1,subfusil:0.94,fusil:0.86,carabina:1.12}; // recargas de cargador: tono
-const MUE_FIERRO={tubo:[1,0.42],barra:[0.86,0.5],baston:[1.25,0.32],almadena:[0.72,0.6],machete:[1.45,0.3],hacha:[0.8,0.5]}; // golpes: tono y volumen
+const MUE_FIERRO={tubo:[1,0.42],machete:[1.45,0.3],hacha:[0.8,0.5]}; // golpes: tono y volumen
 const MUE_FILO={machete:0.42,hacha:0.6}; // en carne tienen grabación propia: volumen. En lo duro (puertas) suenan a fierro, como los demás
 function muePasoArma(id,k){if(elePaso(id,k))return true;const t=MUE_CARGA[id];return !!t&&mueToca(["cargaSaca","cargaMete","cargaCierra"][k],0.2,0.03,audSale(),t);}
 function muePegaBala(tipo,v,rebota){
@@ -101,7 +101,7 @@ function mueArma(id,accion,vol,sordo,destino){
   if(G&&!MUE.duro&&MUE_FILO[id])return mueToca(id,MUE_FILO[id]*vol,0.06);
   if(G)return mueToca(MUE.duro?"fierroMetal":"fierroCarne",G[1]*vol,0.06,audSale(),G[0]);
   if(accion==="cierra"&&id==="bombeo")return mueToca("bombea",0.2*vol,0.03);
-  if((id==="bengalaMano"||id==="pistBengala")&&accion==="cae")return mueToca("bengalaPrende",0.4*vol,0.04);
+  if(id==="bengalaMano"&&accion==="cae")return mueToca("bengalaPrende",0.4*vol,0.04);
   if(id==="bengalaMano"&&accion==="arde")return mueToca("bengalaArde",0.32*vol,0.04);
   return false;
 }

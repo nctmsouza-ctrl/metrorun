@@ -65,7 +65,7 @@ fs.mkdirSync(out, { recursive: true });
   }
   if (va('armas')) for (const parte of [0, 1]) { // de a trece
     const r = await p.evaluate(parte => { const e = __est.esc(); e.children.pop();
-      ARMAS3D.ids.slice(parte * 12, parte ? 99 : 12).forEach((id, i) => { const g = ARMAS3D.malla(id), k = { pistol: 1.9, dardosCorta: 1.7, clavadora: 1.5, recortada: 1.4, subfusil: 1.4, marcadora: 1.3 }[id] || 1; if (ARMAS3D.tensar) ARMAS3D.tensar(g, 0, true);
+      ARMAS3D.ids.slice(parte * 12, parte ? 99 : 12).forEach((id, i) => { const g = ARMAS3D.malla(id), k = { pistol: 1.9, clavadora: 1.5, subfusil: 1.4 }[id] || 1; if (ARMAS3D.tensar) ARMAS3D.tensar(g, true);
         g.scale.setScalar(k); g.rotation.set(0, Math.PI / 2 + 0.25, 0); g.position.set((i % 4 - 1.5) * -1.15 + (-ARMAS3D.INFO[id].boca * 0.35 + 0.1) * k, 1.55 - Math.floor(i / 4) * 0.72, 0); e.add(g); });
       return __est.foto(e, __est.cam(0, 0.9, -4.4, 0, 0.83, 0, 30)); }, parte);
     guarda('armas' + (parte ? 2 : ''), r.d); console.log('armas', JSON.stringify(r.i));
@@ -100,7 +100,7 @@ fs.mkdirSync(out, { recursive: true });
         window.__fxi = setInterval(() => { const b = bocaArma(), d = [-Math.sin(cam.yaw) * Math.cos(cam.pitch), -Math.sin(cam.pitch), -Math.cos(cam.yaw) * Math.cos(cam.pitch)]; if (n++ % 4 === 0) FXT.tiro(ARMAS[id], b.x, b.y, b.z, d); else FXT.tiro({ mun: 'x' }, 0, 0, 0, d); AR.patada = 0.6; }, 16); }, id);
       await poner(24, 12, -0.55, 0.12, 3.2); await p.evaluate(() => { enemies.length = 0; AR.apunta = true; }); await tirar('fusil'); await p.waitForTimeout(900); await foto('disparo-tercera');
       await p.evaluate(() => setFP(true)); await p.waitForTimeout(500);
-      for (const id of ['fusil', 'recortada', 'pistol']) { await tirar(id); await p.waitForTimeout(700); await foto('disparo-fp-' + id); }
+      for (const id of ['fusil', 'bombeo', 'pistol']) { await tirar(id); await p.waitForTimeout(700); await foto('disparo-fp-' + id); }
       await p.evaluate(() => { clearInterval(window.__fxi); AR.apunta = false; setFP(false); });
     }
     if (va('fp')) {

@@ -1,13 +1,15 @@
-/* Metrorunners · js/juego/armas.js — las armas en la mano: disparar, apuntar, cargador, recarga, cambio de arma, proyectiles y flechas
+/* Metrorunners · js/juego/armas.js — las armas en la mano: disparar, apuntar, cargador, recarga, cambio de arma, proyectiles y virotes
    que se recogen. Los lanzables y lo que dejan al caer están en lanzables.js. Los números están en CONFIG.armas y CONFIG.municion; los modelos, en personajes-armas.js; los sonidos, en audio.js.
    Qué armas y cuánta munición tienes lo guarda la mochila (js/backpack.js). Solo dispara el jugador de este PC: en red todavía no hay
    combate (lo llevará el servidor, ver ROADMAP "Etapas de red").
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
+// el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuentra en ARMAS por su nombre y no sale al recorrerlas, así nadie lo recibe como arma
+const DARDO="dardoMedica";Object.defineProperty(CONFIG.armas,DARDO,{value:CONFIG.habilidades.medica.tactica.dardo,enumerable:false});
 const ARMAS=CONFIG.armas,MUNI=CONFIG.municion,CMB=CONFIG.combate,RANURAS=["principal","secundaria","cuerpo"];
-// cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: arco tensado 0 a 1
+// cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando
 // golpe: s que faltan para que el golpe del tubo llegue · sprint: s desde el último sprint · disp: abanico actual (lo usa la mira)
-const AR={id:"tubo",cd:0,rec:null,ap:0,apretado:false,pide:0,tens:0,golpe:0,golpeT:0,prep:false,vuelve:0,antes:"tubo",sprint:9,disp:0,tiros:0,sinT:0,clava:0,atras:0,carga:0,serie:0,sinG:9,tipo:null,fuerte:0};
+const AR={id:"tubo",cd:0,rec:null,ap:0,apretado:false,pide:0,golpe:0,golpeT:0,prep:false,vuelve:0,antes:"tubo",sprint:9,disp:0,tiros:0,sinT:0,clava:0,atras:0,carga:0,serie:0,sinG:9,tipo:null,fuerte:0};
 const vocMia=()=>prog.voc||"veterinario";
 const vocDe=a=>a.voc||a.afin||[];
 const afinDe=(j,a)=>vocDe(a).includes(j.prog.voc||"veterinario"); // ¿el arma a es de la vocación del jugador j?
@@ -27,7 +29,7 @@ function empunar(id,callado){
   if(AR.id!==id&&!callado)sfxArma(id,"saca");
   if(AR.id!==id)AR.cd=Math.max(AR.cd,callado?0:0.3);
   if(!ARMAS[AR.id].lanza)AR.antes=AR.id; // a la que se vuelve cuando se acaban los lanzables
-  AR.id=id;AR.rec=null;AR.prep=false;AR.vuelve=0;AR.tens=0;AR.golpe=AR.golpeT=0;AR.carga=AR.serie=0;AR.pide=0;AR.sinT=0;
+  AR.id=id;AR.rec=null;AR.prep=false;AR.vuelve=0;AR.golpe=AR.golpeT=0;AR.carga=AR.serie=0;AR.pide=0;AR.sinT=0;
   if(typeof vestirArma==="function")vestirArma(CUERPO,id);
 }
 function cambiarArma(todo){ // todo: también los lanzables (mando, que no tiene la tecla G)
@@ -47,7 +49,7 @@ function recargar(){
   const hay=b.cargador(AR.id),tope=a.cap+(a.mas1&&hay>0?1:0);
   if(hay>=tope)return false;
   if(!b.quantity(a.mun)){toast("SIN "+MUNI[a.mun].nombre.toUpperCase()+" · X CAMBIA DE ARMA","#ffad95");return false;}
-  AR.rec={t:0,dur:a.recarga,tope,conBala:!!a.mas1&&hay>0};AR.tens=0;
+  AR.rec={t:0,dur:a.recarga,tope,conBala:!!a.mas1&&hay>0};
   sfxArma(AR.id,"recarga");recPaso(-1,0);
   return true;
 }
@@ -56,8 +58,6 @@ function recPaso(t0,t1){const P=armaInfo().pasos||[];for(let k=0;k<P.length;k++)
 function updRecarga(dt){
   const r=AR.rec,a=armaInfo(),b=enMano();
   if(!r||!b)return;
-  // la recortada se abre con las dos manos: al trotar la recarga espera, salvo para la Artista
-  if(a.quieto&&!esAfin(a)&&Math.hypot(st.vx,st.vz)>4)return;
   const t0=r.t;r.t+=dt;recPaso(t0,r.t); // suena y se mueve cada paso al llegar a él: si la recarga se corta, lo que falta no suena
   if(r.t<r.dur)return;
   const falta=r.tope-b.cargador(AR.id),n=Math.min(a.modo==="uno"?(AR.id==="bombeo"&&esAfin(a)?2:1):falta,falta,b.quantity(a.mun));
@@ -167,39 +167,34 @@ function bocaArma(){
   if(CUERPO.armaG)return CUERPO.armaG.localToWorld(_bp.set(0,0.055,-L));
   return _bp.set(st.x,st.y+1.3,st.z);
 }
-/* proyectiles que vuelan (flecha, clavo, dardo, pintura) */
-const VUELO=[],_pintCol=[0xc2358f,0x3aa6a0,0xe0b23a,0xe2e0d6];
-const _clavoG=new THREE.CylinderGeometry(0.006,0.006,0.09,5).rotateX(Math.PI/2),_dardoG=new THREE.CylinderGeometry(0.014,0.004,0.16,6).rotateX(Math.PI/2),
-  _bolaG=new THREE.SphereGeometry(0.035,8,6);
-const _clavoM=new THREE.MeshLambertMaterial({color:0xb8bec4}),_dardoM=new THREE.MeshLambertMaterial({color:0xd86a3a}),_dardoV=new THREE.MeshLambertMaterial({color:0x3f9e74});
-const _bolaM=_pintCol.map(c=>new THREE.MeshLambertMaterial({color:c}));
-for(let i=0;i<40;i++){const m=new THREE.Mesh(_bolaG,_bolaM[0]);m.visible=false;scene.add(m);VUELO.push({m,a:false,id:"",p:[0,0,0],v:[0,0,0],vida:0,dmg:0,g:0,col:0});}
-// flecha o virote que vuela y queda clavado
-const geoVuelo=mun=>SIN_DIBUJO?_clavoG:mun==="virotes"?ARMAS3D.geoVirote():ARMAS3D.geoFlecha();
-const _bengG=new THREE.SphereGeometry(0.06,8,6),_bengM=new THREE.MeshBasicMaterial({color:0xff5a3a});
+/* proyectiles que vuelan (virote, clavo, dardo, lanzable) */
+const VUELO=[];
+const _clavoG=new THREE.CylinderGeometry(0.006,0.006,0.09,5).rotateX(Math.PI/2),_dardoG=new THREE.CylinderGeometry(0.014,0.004,0.16,6).rotateX(Math.PI/2);
+const _clavoM=new THREE.MeshLambertMaterial({color:0xb8bec4}),_dardoM=new THREE.MeshLambertMaterial({color:0x3f9e74});
+for(let i=0;i<40;i++){const m=new THREE.Mesh(_clavoG,_clavoM);m.visible=false;scene.add(m);VUELO.push({m,a:false,id:"",p:[0,0,0],v:[0,0,0],vida:0,dmg:0,g:0});}
+// virote que vuela y queda clavado
+const geoVuelo=()=>SIN_DIBUJO?_clavoG:ARMAS3D.geoVirote();
 function lanzar(j,id,a,ox,oy,oz,d,dist,fuerza,dmg){
   const s=VUELO.find(q=>!q.a);if(!s)return;
-  const v=a.vel*fuerza,k=AR.tiros%_bolaM.length;
-  s.a=true;s.j=j;s.id=id;s.dmg=dmg;s.g=a.caida||0;s.vida=a.alcance/v*1.6;s.col=_pintCol[k];
+  const v=a.vel*fuerza;
+  s.a=true;s.j=j;s.id=id;s.dmg=dmg;s.g=a.caida||0;s.vida=a.alcance/v*1.6;
   s.p[0]=ox;s.p[1]=oy;s.p[2]=oz;
   // se apunta un poco más alto para que la caída termine justo en la mira
   s.v[0]=d[0]*v;s.v[1]=d[1]*v+0.5*s.g*Math.min(dist,a.alcance)/v;s.v[2]=d[2]*v;
   const m=s.m;
   s.giro=0;
-  if(a.recupera){m.geometry=geoVuelo(a.mun);m.material=PR.mat;}
+  if(a.recupera){m.geometry=geoVuelo();m.material=PR.mat;}
   else if(a.lanza){s.giro=1;if(!SIN_DIBUJO){const q=ARMAS3D.malla(id).children[0];m.geometry=q.geometry;m.material=q.material;}}
-  else if(a.zona){m.geometry=_bengG;m.material=_bengM;}
-  else if(id==="clavadora"){m.geometry=_clavoG;m.material=_clavoM;}
-  else if(id==="marcadora"){m.geometry=_bolaG;m.material=_bolaM[k];}
-  else{m.geometry=_dardoG;m.material=id==="dardosCorta"&&afinDe(j,a)?_dardoV:_dardoM;}
+  else if(id===DARDO){m.geometry=_dardoG;m.material=_dardoM;}
+  else{m.geometry=_clavoG;m.material=_clavoM;}
   m.position.set(ox,oy,oz);m.visible=true;
 }
-/* flechas clavadas que se pueden recoger */
+/* virotes clavados que se pueden recoger */
 const CLAVADAS=[];
 function clavar(x,y,z,v,mun){
   if(CLAVADAS.length>=24)scene.remove(CLAVADAS.shift().m);
-  const m=new THREE.Mesh(geoVuelo(mun),PR.mat),l=Math.hypot(...v)||1;
-  const k=mun==="virotes"?0.34:0.62;
+  const m=new THREE.Mesh(geoVuelo(),PR.mat),l=Math.hypot(...v)||1;
+  const k=0.34;
   m.position.set(x-v[0]/l*k,y-v[1]/l*k,z-v[2]/l*k);m.lookAt(x-v[0],y-v[1],z-v[2]); // la punta del modelo va hacia -z
   scene.add(m);CLAVADAS.push({m,x,y,z,mun});
 }
@@ -209,24 +204,21 @@ function updClavadas(){
     const f=CLAVADAS[i];
     if(Math.hypot(f.x-st.x,f.z-st.z)>1.5||Math.abs(f.y-st.y-0.8)>2)continue;
     if(!b.add(f.mun,1))continue;
-    scene.remove(f.m);CLAVADAS.splice(i,1);popup(f.mun==="virotes"?"+1 VIROTE":"+1 FLECHA",f.x,f.y+0.4,f.z,"#e8dcc0");sfx("recoge");
+    scene.remove(f.m);CLAVADAS.splice(i,1);popup("+1 VIROTE",f.x,f.y+0.4,f.z,"#e8dcc0");sfx("recoge");
   }
 }
 // duerme, marca y daña a un enemigo con un proyectil o bala
 // cab: los perdigones ya traen sumado lo de la cabeza; solo avisa que dio ahí
-function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,col,zona,cab,ky=0,parte=1){
-  const marca=a.marca||a.marcaAfin&&afinDe(j,a)&&a.marcaAfin;
-  if(marca){e.pint=marca;e.pintCol=a.marca?col:0x3fd0c0;}
+function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,zona,cab,ky=0,parte=1){
+  if(a.marcaAfin&&afinDe(j,a)){e.pint=a.marcaAfin;e.pintCol=0x3fd0c0;}
   if(cabeza&&!a.duerme)dmg*=CMB.cabeza;
-  const suenio=a.duerme?AR_DUERME(j,a):0;
+  const suenio=a.duerme||0;
   if(suenio&&e.stun<=0)popup(e.isBoss?"ATURDIDO":"DORMIDO",e.x,e.y+e.h+1.1,e.z,"#bfe3d0");
   if(cabeza&&!a.duerme)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
-  if(!SIN_DIBUJO&&!a.marca&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);const p=GOLPE.da(e,x,y,z,kx,ky,kz,dmg,c)||{x,y,z};SANGRE.tiro(e,p.x,p.y,p.z,kx,0,kz,c,zona,clamp(0.7+dmg/70,0.8,1.7));if(c&&j.local&&!ZR.ajeno)SANGRE.marca();if(!e.ari&&!(e.jx==="balon"&&zona))sfxPegaBala("carne",x,y,z);}
+  if(!SIN_DIBUJO&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);const p=GOLPE.da(e,x,y,z,kx,ky,kz,dmg,c)||{x,y,z};SANGRE.tiro(e,p.x,p.y,p.z,kx,0,kz,c,zona,clamp(0.7+dmg/70,0.8,1.7));if(c&&j.local&&!ZR.ajeno)SANGRE.marca();if(!e.ari&&!(e.jx==="balon"&&zona))sfxPegaBala("carne",x,y,z);}
   if(e.ari&&!SIN_DIBUJO)FXT.chispa(x,y,z,zona>0);
   ZR.punto=[x,y,z];hitEnemy(e,dmg,kx,kz,a.empuje*parte,suenio||(a.aturde||0.12)*parte,j,zona);ZR.punto=null;
 }
-// el tranquilizante del Veterinario dura el doble
-const AR_DUERME=(j,a)=>a.duerme*(a===ARMAS.dardosLarga&&afinDe(j,a)?2:1);
 function updVuelo(dt){
   for(const s of VUELO){
     if(!s.a)continue;
@@ -250,7 +242,7 @@ function updVuelo(dt){
     if(h.e&&h.e.rival){s.a=false;s.m.visible=false;continue;} // duelo: el daño lo pone el servidor
     if(h.e){
       const x=p[0]+d[0]*h.t,y=p[1]+d[1]*h.t,z=p[2]+d[2]*h.t,e=h.e;
-      ZR.con=s.id;impacto(s.j,e,a,s.dmg,h.cabeza,s.v[0],s.v[2],x,y,z,s.col,h.zona,false,s.v[1]);
+      ZR.con=s.id;impacto(s.j,e,a,s.dmg,h.cabeza,s.v[0],s.v[2],x,y,z,h.zona,false,s.v[1]);
       if(a.zona)zonaCae(s,a,x,y,z,d,e);
       if(a.recupera&&simRnd()<a.recupera&&!ZR.ajeno)clavar(e.x,e.y+0.12,e.z,[d[0],-1.4,d[2]],a.mun);
       s.a=false;s.m.visible=false;continue;
@@ -259,8 +251,8 @@ function updVuelo(dt){
       const x=p[0]+d[0]*tope,y=p[1]+d[1]*tope,z=p[2]+d[2]*tope;
       if(a.recupera&&simRnd()<a.recupera&&!ZR.ajeno)clavar(x,y,z,s.v,a.mun);
       if(a.zona){zonaCae(s,a,x,y,z,d);s.a=false;s.m.visible=false;continue;}
-      puff(x,y,z,a.marca?8:3,a.marca?s.col:0xb0aa9c,a.marca?2.2:1.6,1.2);
-      if(Math.hypot(x-st.x,z-st.z)<18)sfx(a.marca?"plaf":"clava");
+      puff(x,y,z,3,0xb0aa9c,1.6,1.2);
+      if(Math.hypot(x-st.x,z-st.z)<18)sfx("clava");
       s.a=false;s.m.visible=false;continue;
     }
     for(let i=0;i<3;i++)p[i]+=d[i]*L;
@@ -268,7 +260,6 @@ function updVuelo(dt){
     s.m.position.set(p[0],p[1],p[2]);
     if(s.giro){s.giro+=dt*11;s.m.rotation.set(-s.giro,Math.atan2(-d[0],-d[2]),0,"YXZ");} // dando vueltas
     else s.m.lookAt(p[0]-d[0],p[1]-d[1],p[2]-d[2]);
-    if(a.zona&&!s.giro&&!efectosMudos)puff(p[0],p[1],p[2],2,0xff5a3a,0.6,0.4,2,0.5);
   }
   ZR.ajeno=false;
 }
@@ -284,7 +275,7 @@ const danoArma=()=>dmgMul()*(enMano()?.ajuste||1)*(armRota(ARMI,AR.id)?TAL_.rota
 /* ---- EL TIRO: único camino por el que un arma afecta al mundo (balas, perdigones, proyectiles y el golpe del tubo) ----
    No mira teclado, cámara, cargador ni cadencia: eso lo revisa antes quien llama (disparar, o el servidor en la etapa 2 de red).
    j: jugador que dispara (players) · id: clave de CONFIG.armas · dir: [x,y,z] unitario, sale desde el pecho de j
-   op: mul multiplicador de daño · fuerza 0 a 1 (arco) · abanico en radianes · dist: m hasta lo que está en la mira · derriba (tubo)
+   op: mul multiplicador de daño · fuerza 0 a 1: cuánto del vuelo y del daño lleva un proyectil · abanico en radianes · dist: m hasta lo que está en la mira · derriba (tubo)
    Devuelve false si el jugador o el arma no valen. */
 function dispararArma(j,id,dir,op={}){
   const a=j?.local&&ARMAS[id]?armaMia(id):ARMAS[id];
@@ -292,7 +283,7 @@ function dispararArma(j,id,dir,op={}){
   ZR.con=id;if(enRed)redTiro(id,dir,op);
   j.st.camT=0; // atacar corta el camuflaje
   if(j.local)armaGasta(id);
-  if(!a.mun&&!a.lanza){tubazo(j,id,a,dir,op);return true;}
+  if(a.ranura==="cuerpo"){tubazo(j,id,a,dir,op);return true;}
   const ox=j.st.x,oy=j.st.y+alturaTiro(j.st),oz=j.st.z,k=op.abanico||0,fuerza=op.fuerza??1,dmg=a.dano*(op.mul||1);
   const boca=j.local&&!SIN_DIBUJO?bocaArma():_bp.set(ox+dir[0]*0.5,oy+dir[1]*0.5,oz+dir[2]*0.5),bx=boca.x,by=boca.y,bz=boca.z;
   if(a.vel)lanzar(j,id,a,ox,oy,oz,desviar(dir,k),op.dist||a.alcance,0.45+0.55*fuerza,dmg*(0.35+0.65*fuerza));
@@ -310,18 +301,17 @@ function dispararArma(j,id,dir,op={}){
     for(const [e,s] of suma){
       // escopeta: de lejos cada perdigón llega con menos fuerza
       const lejos=a.perdigones?clamp(1.25-Math.hypot(e.x-ox,e.z-oz)/lim,0.35,1):1,parte=a.perdigones?s.n/a.perdigones:1; // y empuja según cuántos dieron
-      impacto(j,e,a,dmg*lejos*(s.n+s.cab*(CMB.cabeza-1)),false,s.d[0],s.d[2],s.x,s.y,s.z,0,s.zona,s.cab*2>s.n,s.d[1],parte);
+      impacto(j,e,a,dmg*lejos*(s.n+s.cab*(CMB.cabeza-1)),false,s.d[0],s.d[2],s.x,s.y,s.z,s.zona,s.cab*2>s.n,s.d[1],parte);
       if(s.cab*2>s.n)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
     }
   }
-  if(a.mun&&!a.vel||a.mun==="beng12"){fogon.position.set(bx,by,bz);fogon.scale.setScalar((a.perdigones?1.3:a.retro>0.03?1.2:0.7)*(a.sordo?0.35:1));fogon.material.rotation=Math.random()*6.283;fogon.visible=true;fogonT=0.045;if(typeof FXT!=="undefined")FXT.tiro(a,bx,by,bz,dir,id,!!j.local);}
+  if(a.mun&&!a.vel){fogon.position.set(bx,by,bz);fogon.scale.setScalar((a.perdigones?1.3:a.retro>0.03?1.2:0.7)*(a.sordo?0.35:1));fogon.material.rotation=Math.random()*6.283;fogon.visible=true;fogonT=0.045;if(typeof FXT!=="undefined")FXT.tiro(a,bx,by,bz,dir,id,!!j.local);}
   else if(!a.recupera&&!a.lanza)puff(bx,by,bz,2,0xd5d9d6,0.8,0.5,2,0.2);
   emitNoise(ox,oz,a.ruido,"shot");
   return true;
 }
 // aprieta el gatillo el jugador de este PC: revisa cargador y espera, apunta, y el tiro lo hace dispararArma
-// fuerza: 0 a 1, cuánto se tensó el arco
-function disparar(fuerza=1){
+function disparar(){
   const a=armaInfo(),b=enMano();
   if(!b||!zonaCombate()||st.hp<=0)return false;
   if(a.lanza)return arrojar(a);
@@ -340,8 +330,8 @@ function disparar(fuerza=1){
   const ox=st.x,oy=st.y+alturaTiro(st),oz=st.z;
   const m=apuntar(ox,oy,oz,a.alcance,AR.ap>0.5?0:CMB.ayudaPunteria),k=dispersion(a);
   encarar(Math.atan2(-m.d[0],-m.d[2]),0.45);K_ALZA=Math.asin(clamp(m.d[1],-1,1));
-  dispararArma(players[0],AR.id,m.d,{mul:danoArma(),fuerza,abanico:k,dist:m.dist});
-  retroTiro(AR.id,a,fuerza);sfxArma(AR.id,"tiro",fuerza,1,a.sordo);
+  dispararArma(players[0],AR.id,m.d,{mul:danoArma(),abanico:k,dist:m.dist});
+  retroTiro(AR.id,a,1);sfxArma(AR.id,"tiro",1,1,a.sordo);
   if(b.cargador(AR.id)<=0&&b.quantity(a.mun))AR.autoRec=a.modo==="solo"?0.12:0.4;
   else if(b.cargador(AR.id)<=0)AR.sinT=CMB.sinBalas;
   return true;
@@ -349,7 +339,7 @@ function disparar(fuerza=1){
 let K_ALZA=0; // ángulo vertical del último disparo o de la mira: lo copia el cuerpo
 /* lo que aprieta el jugador en este cuadro. inp.s1: gatillo · inp.ap: apuntar · inp.recarga · inp.cambia */
 function armasEntrada(inp){
-  if(CUERPO.bulto){AR.apunta=AR.tensando=AR.apretado=AR.prep=false;AR.pide=AR.carga=0;AR.rec=null;return;} // las dos manos ocupadas (personajes-carga.js)
+  if(CUERPO.bulto){AR.apunta=AR.apretado=AR.prep=false;AR.pide=AR.carga=0;AR.rec=null;return;} // las dos manos ocupadas (personajes-carga.js)
   const a=armaInfo(),gat=!!inp.s1,flanco=gat&&!AR.apretado;
   AR.apunta=!!inp.ap&&a.ranura!=="cuerpo"&&!a.lanza&&zonaCombate();
   if(inp.cambia)cambiarArma(inp.cambia===2);
@@ -357,15 +347,7 @@ function armasEntrada(inp){
   else if(inp.recarga&&zonaCombate())recargar();
   else if(a.lanza)lanzableEntrada(gat,flanco,!!inp.ap);
   else if(a.ranura==="cuerpo"&&golpeCarga(!!inp.ap))AR.pide=0; // clic derecho sostenido: golpe cargado (cuerpo-cuerpo.js)
-  else if(a.tensar){ // arco: apretar tensa, soltar dispara
-    if(gat){
-      if(flanco&&armaCargada()<=0&&!AR.rec)disparar();
-      AR.tensando=armaCargada()>0&&!AR.rec&&AR.cd<=0&&zonaCombate();
-    }else{
-      if(AR.tensando&&AR.tens>0.2)disparar(AR.tens);
-      AR.tensando=false;
-    }
-  }else{
+  else{
     // semiautomáticas: un disparo por clic (el clic se recuerda un instante si llegó antes de tiempo)
     if(flanco)AR.pide=0.16;
     if(a.auto||a.ranura==="cuerpo"?gat||AR.pide>0:AR.pide>0)if(disparar()||AR.rec)AR.pide=0;
@@ -384,12 +366,11 @@ function updArmas(dt){
   AR.clava-=dt;AR.atras=AR.clava>0?AR.atras+dt:AR.atras*Math.exp(-14*dt); // el fierro se queda un instante en lo que golpeó; la cadencia no cambia
   if(AR.golpe>0){AR.golpe-=dt;if(AR.golpe<=0&&a.lanza)soltarLanzable(a);else if(AR.golpe<=0&&a.ranura==="cuerpo")golpeCae();}
   AR.golpeT=Math.max(0,AR.golpeT-dt);updGolpe(dt,a);
-  if(AR.tensando){if(AR.tens===0)sfxArma("arco","tensa",a.tensar);AR.tens=Math.min(1,AR.tens+dt/(a.tensar||1));}else AR.tens=Math.max(0,AR.tens-dt*9);
   const ap=AR.apunta&&!AR.rec&&!st.sliding&&st.flipT<=0&&started&&!paused;
   AR.ap+=((ap?1:0)-AR.ap)*Math.min(1,11*dt);if(AR.ap<0.002)AR.ap=0;
   AR.mira=!!a.mira&&AR.ap>0.75; // con la mira telescópica se ve desde el ojo
   AR.disp=a.mun?dispersion(a):0;
-  if(ap||AR.tens>0){
+  if(ap){
     encarar(cam.yaw,0.12);
     K_ALZA=-cam.pitch*(FP||cam.pitch<0?1:0.9);
   }
@@ -399,7 +380,7 @@ function updArmas(dt){
   if(typeof FXT!=="undefined"){FXT.upd(dt);SANGRE.upd(dt);if(!SIN_DIBUJO)GOLPE.upd(dt);IMPACTO.upd(dt);} // llamarada, vainas, humo, chispas, sangre y marcas
   for(const e of enemies)if(e.pint>0){e.pint-=dt;if(Math.random()<dt*5)puff(e.x,e.y+e.h*0.7,e.z,1,e.pintCol,0.5,0.4);}
   const C=CUERPO;
-  C.alza=K_ALZA;C.tens=AR.tens;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();C.golpeQ=a.lanza?null:AR.carga>0?PEG.remate:AR.tipo;recVista(dt);updGesto(dt);updPiezas();
+  C.alza=K_ALZA;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();C.golpeQ=a.lanza?null:AR.carga>0?PEG.remate:AR.tipo;recVista(dt);updGesto(dt);updPiezas();
 }
 // [munición, cuánta] que suelta el Ariete: para el arma principal, y nunca menos de unos cargadores enteros (con la cuenta de las criaturas, un subfusil recibía un tercio de lo que una escopeta).
 // Con la principal ya surtida, de la que más falte

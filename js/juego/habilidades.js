@@ -268,13 +268,13 @@ const HACE={
     const q=habCompa(H.alcance,H.punteria)||st;return habPide("extra",q.x,q.y,q.z); // al compañero en la mira; si no hay, a mí
   }],
   medica:[()=>{
-    const a=ARMAS.dardosCorta,m=habMira(a.alcance),[dx,dy,dz]=m.d;
+    const a=ARMAS[DARDO],m=habMira(a.alcance),[dx,dy,dz]=m.d;
     let d=m.d,hay=!!rayoEnemigos(st.x,m.oy,st.z,dx,dy,dz,Math.hypot(m.x-st.x,m.y-m.oy,m.z-st.z)+0.6,0.2).e,mejor=0.18;
     if(enRed)for(const q of curables(players[0])){ // a un compañero se le acierta con holgura
       const x=q.st.x-st.x,y=q.st.y+0.9-m.oy,z=q.st.z-st.z,l=Math.hypot(x,y,z)||1,g=Math.acos(clamp((x*dx+y*dy+z*dz)/l,-1,1));
       if(l<a.alcance&&g<mejor){mejor=g;d=[x/l,y/l,z/l];hay=true;}
     }
-    if(hay){dispararArma(players[0],"dardosCorta",d,{mul:danoArma(),dist:a.alcance});sfxArma("dardosCorta","tiro",1);return true;}
+    if(hay){dispararArma(players[0],DARDO,d,{mul:danoArma(),dist:a.alcance});sfxArma(DARDO,"tiro",1);return true;}
     if(st.hp>=hpMax()-1)return habNo();
     if(enRed)ZR.cura=a.cura;else st.hp=Math.min(hpMax(),st.hp+a.cura);
     tone(420,760,0.22,"sine",0.05);puff(st.x,st.y+1.1,st.z,8,0x7fdca8,1,1.4,-1,0.7);
