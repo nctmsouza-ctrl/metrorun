@@ -36,7 +36,6 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 
 ## Espera a Matías
 - Jugar la primera hora y decir cómo se siente.
-- Jugar con el HUD nuevo, «La línea», y decir si se lee bien en plena pelea (`docs/arte-y-sonido.md`).
 - Corregir la visión (`docs/vision.md`).
 - La estación final y los jefes del Templo (lo está pensando).
 - Pelear con El Ariete sin marcas pintadas (`?jefe=ariete`): ¿el piso que se rompe avisa bien? Si le gusta, sigue el resto de los jefes, las bestias y las criaturas (lista en `enemigos.md`).
