@@ -9,11 +9,13 @@ function _ctxPerfil(C){
   const L=[[0.55,Math.max(C.cad,1+(C.pier-1)*0.6)],[0.86,C.cad],[0.99,C.cint],[1.16,C.pecho],[1.27,1+C.hom/0.17],[1.335,1+(C.bra-1)*0.5]];
   return y=>{if(y<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(y<L[i][0])return lerp(L[i-1][1],L[i][1],_ctxS(L[i-1][0],L[i][0],y));return L[L.length-1][1];};
 }
-// P: puntos ya ensanchados con M (trajes.js). Deja puntos y normales en g y devuelve las medidas nuevas de los huesos
-function contexturaPone(g,P,M,C){
+// a qué parte sigue un hueso: 0 tronco · 1 brazo · 2 pierna · 3 cabeza
+const contexturaTipo=h=>/^(sh|el|wr|esc)[LR]$|^d[LR]/.test(h)?1:/^(th|kn|an|to)[LR]$/.test(h)?2:h==="head"||h==="hair"?3:0;
+// P: puntos ya ensanchados con M (trajes.js). Deja puntos y normales en g y devuelve las medidas nuevas de los huesos. tipos: de qué parte es cada hueso que cuelga del traje (trajes-figura.js)
+function contexturaPone(g,P,M,C,tipos={}){
   const H=g.userData.huesos,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,N=g.attributes.normal,n=P.length/3,o=new Float32Array(n*3),q=new Float32Array(n*3),f=_ctxPerfil(C);
   const lg=(C.cad-1)*0.07+Math.max(0,C.pier-1)*0.05,AX=8.2*V+M.sh,LX=PR.LX+M.lg;
-  const tipo=H.map(h=>/^(sh|el|wr)[LR]$|^d[LR]/.test(h)?1:/^(th|kn|an|to)[LR]$/.test(h)?2:h==="head"||h==="hair"?3:0);
+  const tipo=H.map(h=>tipos[h]??contexturaTipo(h));
   for(let i=0;i<n;i++){
     const x=P[i*3],y=P[i*3+1],z=P[i*3+2],w=[0,0,0,0],l=[0,0,0,0];let T=0;
     for(let k=0;k<4;k++){const p=sw.getComponent(i,k),b=si.getComponent(i,k);if(!p)continue;w[tipo[b]]+=p;T+=p;if(H[b].endsWith("L")||/^dL/.test(H[b]))l[tipo[b]]+=p;}
@@ -22,6 +24,7 @@ function contexturaPone(g,P,M,C){
     if(w[0]){const a=f(y),b=1+(a-1)*0.75;let d=0;
       if(C.panza){ // la guata: sale adelante, más abajo del ombligo que arriba, y se pierde hacia los costados
         const u=y-0.985,s=u>0?0.115:0.11,B=Math.exp(-u*u/(2*s*s)),c=Math.exp(-x*x/0.0242),ad=_ctxS(0.03,-0.07,z);d=C.panza*B*c*ad;gy=-d*u/(s*s);gx=-d*x/0.0121;}
+      if(C.busto){const u=y-1.155,v=Math.abs(x)-0.062,D=C.busto*Math.exp(-u*u/0.0072-v*v/0.0062)*_ctxS(0,-0.07,z);d+=D;gy-=D*u/0.0036;gx-=D*v/0.0031*(x<0?-1:1);} // dos lomos suaves, solo adelante
       X+=x*a*w[0];Y+=y*w[0];Z+=(z*b-d)*w[0];ex+=a*w[0];ez+=b*w[0];gx*=w[0];gy*=w[0];}
     if(w[1]){const s=l[1]*2>w[1]?-1:1,e=1+(C.bra-1)*(0.45*_ctxS(0.69,0.78,y)+0.55*_ctxS(0.95,1.1,y));X+=(s*(AX+C.hom)+(x-s*AX)*e)*w[1];Y+=y*w[1];Z+=z*e*w[1];ex+=e*w[1];ez+=e*w[1];}
     if(w[2]){const s=x<0?-1:1,e=1+(C.pier-1)*_ctxS(0.06,0.3,y);X+=(s*(LX+lg)+(x-s*LX)*e)*w[2];Y+=y*w[2];Z+=z*e*w[2];ex+=e*w[2];ez+=e*w[2];}

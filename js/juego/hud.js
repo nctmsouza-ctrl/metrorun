@@ -5,7 +5,7 @@
 const ROL_RETRATO={atleta:"athlete",ingeniero:"engineer",medica:"medic",veterinario:"vet",grafitera:"artist",cantante:"singer",vecina:"vecina",trabajador:"trabajador"};
 // cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian.
 function elegirVocacion(id){
-  prog.voc=id;
+  prog.voc=id;if(SOBREV.has(id))prog.sexo=SOBREV.get(id).sexo; // quien empieza como mujer u hombre lo sigue siendo con cualquier traje
   saveProg();
   vestirCuerpo(CUERPO,id);trajePone(CUERPO,trajeMio());
   if(!started&&typeof backpack!=="undefined")backpack.begin(); // sus armas (al continuar una partida, la mochila guardada las reemplaza)
@@ -91,7 +91,7 @@ function hud(dt){const s=st;
     staEl.parentNode.classList.toggle("exh",s.exh);
   }
   hudArma();
-  wT(lvlEl,(prog.nombre?prog.nombre+" · ":"")+vocInfo(prog.voc).nombre);wT(lvbEl,String(prog.lvl));wT(nivEl,prog.lvl);
+  wT(lvlEl,(prog.nombre?prog.nombre+" · ":"")+vocNombre(prog.voc,trajeOtro(trajeMio())));wT(lvbEl,String(prog.lvl));wT(nivEl,prog.lvl);
   {const x=Math.round(prog.xp/need(prog.lvl)*100);if(nivEl._x!==x){nivEl._x=x;$("nivel").style.setProperty("--xp",x);}}
   wS(xpiEl,"width",pct(prog.xp/need(prog.lvl)*100));
   hudHab();

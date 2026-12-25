@@ -18,7 +18,7 @@ function probadorPone(voc,n){
   PROBADOR.n=n=(n+3)%4+1;
   if(prog.voc!==voc||!PROBADOR.armas){
     PROBADOR.armas=true;elegirVocacion(voc);backpack.begin();
-    for(const id of [...armasDe(voc),"pistol"])if(ARMAS[id].mun)backpack.add(ARMAS[id].mun,90);
+    for(const id of [...armasMias({voc}),"pistol"])if(ARMAS[id].mun)backpack.add(ARMAS[id].mun,90);
   }
   const C=CONFIG.trajes,t=$("probTraje");
   $("probVoc").textContent=C.nombres[voc][0];t.textContent=C.nombres[voc][n]+" · nivel "+C.niveles[n-1];

@@ -169,7 +169,7 @@ const PRUEBAS = {
       const mal = [], ve = (n, v) => { if (!v) mal.push(n); }, B = backpack, foto = () => JSON.stringify([[...B.exportState().stock].sort(), B.exportState().ranuras, B.chaleco, B.cargador('fusil')]);
       B.begin(); B.mejorar(2); ciclo.bolsa = null; for (const id of ['fusil', 'machete', 'revolver']) B.darArma(id); B.add('vest'); B.add('humo', 2); B.add('joyas', 2); for (const id of ['machete', 'vest', 'fusil']) B.use(id);
       B.gastar('fusil'); const C = B.rejilla(), va = (id, x, y) => C.mover(C.piezas.findIndex(q => q.id === id), x, y, 0); const enBol = [va('revolver', 7, 4), va('joyas', 9, 5), B.chaleco, AR.id].join(); ve('al bolsillo ' + enBol, enBol === 'true,true,vest,fusil');
-      const antes = foto(), nivel = prog.lvl, propias = ['tubo', 'pistol', ...armasDe(prog.voc)], bol = JSON.stringify(B.bolsillo());
+      const antes = foto(), nivel = prog.lvl, propias = ['tubo', 'pistol', ...armasMias()], bol = JSON.stringify(B.bolsillo());
       soltarBolsa(); const queda = B.exportState().stock.map(q => q[0]).sort().join();
       ve('queda ' + queda, queda === [...propias, 'revolver', 'joyas'].sort().join()); ve('bolsillo igual', JSON.stringify(B.bolsillo()) === bol); ve('sin chaleco', !B.chaleco && B.armor === 0);
       ve('arma propia en la mano', AR.id === B.ranura('principal') && propias.includes(AR.id) && !!B.ranura('cuerpo')); ve('nivel', prog.lvl === nivel);
@@ -804,10 +804,10 @@ const PRUEBAS = {
       for (const voc of Object.keys(PR.VOC).filter(v => v !== 'perro')) {
         prog.voc = voc; vestirCuerpo(CUERPO, voc); backpack.begin();
         kits[voc] = Object.keys(ARMAS).filter(id => backpack.quantity(id));
-        if (kits[voc].length !== 4 || AR.id !== armasDe(voc)[0] && ARMAS[AR.id].ranura !== 'principal') fallan.push('kit ' + voc);
+        if (!armasMias().every(id => backpack.quantity(id)) || kits[voc].length !== new Set([...armasMias(), 'tubo', 'pistol']).size || ARMAS[AR.id].ranura !== 'principal') fallan.push('kit ' + voc);
       }
       for (const id of Object.keys(ARMAS)) {
-        prog.voc = (ARMAS[id].voc || ['veterinario'])[0]; vestirCuerpo(CUERPO, prog.voc); backpack.begin(); if (!backpack.quantity(id)) { backpack.add(id); if (ARMAS[id].mun) { backpack.add(ARMAS[id].mun, 20); backpack.cargar(id, 99); } } empunar(id, true); Object.assign(AR, { cd: 0, golpe: 0, vuelve: 0 });
+        prog.voc = (ARMAS[id].voc || ['veterinario'])[0]; vestirCuerpo(CUERPO, prog.voc); backpack.begin(); if (!backpack.quantity(id)) { backpack.add(id); if (ARMAS[id].mun) { backpack.add(ARMAS[id].mun, ARMAS[id].cap + 20); backpack.cargar(id, 99); } } empunar(id, true); Object.assign(AR, { cd: 0, golpe: 0, vuelve: 0 });
         for (const fp of [false, true]) { setFP(fp); animate(1 / 60, { ix: 0, iz: 0 }); updCamera(1 / 60, { cx: 0, cy: 0 });
           const g = fp ? fpArma.g : CUERPO.armaG; if (!g || !g.visible || !g.parent || g.userData.id !== id || !g.children[0].geometry.attributes.position.count) sinModelo.push(id + (fp ? ' pp' : '')); }
         setFP(false); sonidos = 0; const a = armaCargada(), ok = disparar();
@@ -871,7 +871,7 @@ const PRUEBAS = {
       const ruido = id => { usa(id); NOISES.length = 0; e = zombi(8); mira(e); disparar(); return NOISES.length ? Math.max(...NOISES.map(n => n.r || n.radius || 0)) : 0; };
       si('ruido', ruido('cerrojo') === 130 && ruido('arco') === 4 && ruido('marcadora') === 15);
       // dardo médico: cura a un compañero
-      const am = addPlayer(); Object.assign(am.st, { x: s.x, y: 0.01, z: s.z - 8, hp: 10 }); limpia(); usa('dardosCorta'); camera.position.set(s.x, 1.39, s.z); camera.lookAt(s.x, 1, s.z - 8); camera.updateMatrixWorld(true); disparar(); pasa(0.5); si('cura', am.st.hp === 35); removePlayer(am);
+      const am = addPlayer(); Object.assign(am.st, { x: s.x, y: 0.01, z: s.z - 8, hp: 10 }); limpia(); usa('dardosCorta', 'medica'); camera.position.set(s.x, 1.39, s.z); camera.lookAt(s.x, 1, s.z - 8); camera.updateMatrixWorld(true); disparar(); pasa(0.5); si('cura', am.st.hp === 35); removePlayer(am);
       // el tiro es independiente del jugador local: dispara otro, con su vocación, sin gastar lo mío (lo usará el servidor)
       { const o = addPlayer(); Object.assign(o.st, { x: s.x, y: 0.01, z: s.z, hp: 100 }); o.prog.voc = 'veterinario'; usa('fusil', 'medica'); const c = B.cargador('fusil');
         for (const id of Object.keys(ARMAS)) { e = zombi(ARMAS[id].ranura === 'cuerpo' ? 1.2 : 8); const y = e.y + e.h * 0.5 - 1.39, l = Math.hypot(e.x - s.x, y, e.z - s.z); si('otro dispara ' + id, dispararArma(o, id, [(e.x - s.x) / l, y / l, (e.z - s.z) / l], { dist: l }) === true); pasa(0.6); si('otro daña ' + id, e.hp < 1e5); if (id === 'dardosLarga') si('otro duerme', e.stun > 5); }
@@ -879,7 +879,7 @@ const PRUEBAS = {
       // guardar y cargar; partida vieja con armas de energía; cambio de vocación hasta llenar la mochila
       usa('fusil'); B.gastar('fusil'); const bolsa = JSON.parse(JSON.stringify(B.exportState())), c0 = B.cargador('fusil'); B.begin(); B.importState(bolsa); si('guarda', B.cargador('fusil') === c0 && AR.id === 'fusil');
       prog.voc = 'ingeniero'; B.begin(); si('vieja', B.importState({ stock: [['pistol', 1], ['coil', 1], ['nailer', 1], ['cells', 40], ['medkit', 2]], equippedWeapon: 'coil' }) && AR.id === 'cerrojo' && B.quantity('clavadora') && B.quantity('bombeo') && B.quantity('tubo') && B.quantity('medkit') === 2);
-      for (const v of ['atleta', 'medica', 'veterinario', 'grafitera', 'ingeniero', 'atleta', 'cantante', 'medica']) { const d = JSON.parse(JSON.stringify(B.exportState())); prog.voc = v; B.importState(d); si('cambia a ' + v, armasDe(v).every(id => B.quantity(id)) && (ARMAS[AR.id].voc || []).includes(v) && B.weight() <= B.maxWeight() + 1e-9); }
+      for (const v of ['atleta', 'medica', 'veterinario', 'grafitera', 'ingeniero', 'atleta', 'cantante', 'medica']) { const d = JSON.parse(JSON.stringify(B.exportState())); prog.voc = v; B.importState(d); si('cambia a ' + v, armasMias().every(id => B.quantity(id)) && armasMias().includes(AR.id) && B.weight() <= B.maxWeight() + 1e-9); }
       // en el suelo del juego: munición que sueltan
       usa('fusil'); const m0 = B.quantity('b556') + B.quantity('b9') + B.quantity('dardos'); B.gastar('fusil'); for (let i = 0; i < 30; i++) { e = zombi(6, 1); hitEnemy(e, 50, 0, 1, 0, 0); } si('suelta', B.quantity('b556') + B.quantity('b9') + B.quantity('dardos') > m0);
       limpia(); return { mal, dano, rafaga };
@@ -979,6 +979,9 @@ const PRUEBAS = {
       for (const id of fuego) { if (ARMAS[id].mira || ARMAS3D.INFO[id].tipo === 'arco' || id === 'marcadora') continue; // cerrojo: mira telescópica; arco y marcadora no tienen miras
         usa(id); AR.ap = 1; AR.apunta = true; paso(60, () => { AR.apunta = true; }); camera.updateMatrixWorld(true); let alto = -9;
         fpArma.g.traverse(m => { if (!m.isMesh || !m.visible || m.parent === fpArma.manos || m === fpArma.manos) return; const P = m.geometry.attributes.position, I = m.geometry.index; for (let i = 0; i < (I ? I.count : P.count); i++) { v.fromBufferAttribute(P, I ? I.getX(i) : i); if (Math.abs(v.x) > 0.007) continue; m.localToWorld(v); camera.worldToLocal(v); if (v.z < -0.2) alto = Math.max(alto, Math.atan2(v.y, -v.z) * 57.3); } });
+        // mira de aro (se mira por el hueco): el borde de arriba pasa sobre el centro, así que se busca con rayos lo primero que tapa bajando desde el hueco
+        if (ARMAS3D.INFO[id].mira[2] != null) { alto = -9; const ray = new THREE.Raycaster(), M = []; ray.near = 0.05; fpArma.g.traverse(m => { let o = m, manos = false; for (; o; o = o.parent) manos = manos || o === fpArma.manos; if (m.isMesh && m.visible && !manos) M.push(m); });
+          for (let g = 0.4; g > -2; g -= 0.02) { ray.set(camera.getWorldPosition(new THREE.Vector3()), new THREE.Vector3(0, Math.tan(g / 57.3), -1).normalize().transformDirection(camera.matrixWorld)); if (ray.intersectObjects(M, false).length) { alto = g; break; } } }
         d.mira[id] = r2(alto); si('mira ' + id, alto < 0.05 && alto > -1.6); }
       // recarga en las manos: el cargador sale con la mano izquierda y vuelve a su lugar; la recortada, el tambor y el cerrojo se abren
       const pieza = { pistol: 'cargador', subfusil: 'cargador', fusil: 'cargador', carabina: 'cargador', clavadora: 'cargador', recortada: 'canones', revolver: 'tambor', cerrojo: 'manija' };
@@ -994,7 +997,7 @@ const PRUEBAS = {
       if (uno) { const c = IMPACTO._.cara((uno.x0 + uno.x1) / 2, (uno.y0 + uno.y1) / 2, uno.z1, [0, 0, -1]); si('normal de la pared', c && c.n[2] === 1 && c.grande); } else d.sinPared = true;
       for (let i = 0; i < 200; i++) IMPACTO.bala(1, 0, 1, [0.6, -0.8, 0], ARMAS.bombeo, 0); si('tope de marcas', cuenta() === 64); IMPACTO.upd(50); si('se borran', cuenta() === 0);
       // sonido: cada tiro se calcula sin parlante y se mide su fuerza; con silenciador baja a cerca de la mitad
-      const real = [AC, AUD_MASTER, AUD_ARM, AUD_MUTED], mide = async f => { AUD_ARM = null; AC = new OfflineAudioContext(2, 48000 * 1.2, 48000); AUD_MASTER = AC.createGain(); AUD_MASTER.connect(AC.destination); f(); const Z = await AC.startRendering(), N = Z.length; let pico = 0, e = 0, cola = 0; for (const c of [0, 1]) { const X = Z.getChannelData(c); for (let i = 0; i < N; i++) { pico = Math.max(pico, Math.abs(X[i])); if (i < 14400) e += X[i] * X[i] / 2; else cola += X[i] * X[i] / 2; } } return [pico, Math.sqrt(e / 14400), Math.sqrt(cola / (N - 14400))]; }; // los dos oídos: el sonido tiene lado
+      const real = [AC, AUD_MASTER, AUD_ARM, AUD_MUTED], limpia = () => { AUD_ARM = null; AUD_LADO.L = []; ecoReinicia(); }, mide = async f => { limpia(); AC = new OfflineAudioContext(2, 48000 * 1.2, 48000); AUD_MASTER = AC.createGain(); AUD_MASTER.connect(AC.destination); f(); const Z = await AC.startRendering(), N = Z.length; let pico = 0, e = 0, cola = 0; for (const c of [0, 1]) { const X = Z.getChannelData(c); for (let i = 0; i < N; i++) { pico = Math.max(pico, Math.abs(X[i])); if (i < 14400) e += X[i] * X[i] / 2; else cola += X[i] * X[i] / 2; } } return [pico, Math.sqrt(e / 14400), Math.sqrt(cola / (N - 14400))]; }; // los dos oídos: el sonido tiene lado
       AUD_MUTED = false; AUD_NOISE = AUD_NOISE || _mkNoiseBuffer(new OfflineAudioContext(1, 1, 48000));
       for (const id of fuego) { const q = await mide(() => sfxArma(id, 'tiro', 1)); d.son[id] = q.map(x => +x.toFixed(3)); si('suena ' + id, q[0] > 0.04 && q[0] < 1.8 && Number.isFinite(q[1])); }
       for (const id of CONFIG.taller.mods.silenciador.en) { if (id === 'carabina') continue; let s = 0, n = 0; for (let k = 0; k < 8; k++) { s += (await mide(() => sfxArma(id, 'tiro', 1, 1, 0.35)))[1]; n += (await mide(() => sfxArma(id, 'tiro', 1)))[1]; } d.son[id + ' sil'] = +(s / n).toFixed(2); si('silenciador ' + id, s < 0.62 * n); } // el tono de cada tiro es al azar: se compara el promedio de ocho
@@ -1002,7 +1005,7 @@ const PRUEBAS = {
       const lejos = await mide(() => sfxArma('fusil', 'tiro', 1, 0.2)); si('de lejos', lejos[1] < 0.4 * d.son.fusil[1]);
       camera.position.set(st.x, 1.5, st.z); // quien oye es el jugador: la cámara, junto a él como en el juego
       for (const t of ['carne', 'muro', 'suelo']) { _pegaT.fill(0); const q = await mide(() => { _pegaT.fill(-1); sfxPegaBala(t, camera.position.x + 3, 1, camera.position.z); }); si('pega ' + t, q[0] > 0.02); }
-      [AC, AUD_MASTER, AUD_ARM, AUD_MUTED] = real;
+      limpia(); [AC, AUD_MASTER, AUD_ARM, AUD_MUTED] = real;
       return { mal, ...d };
     });
     await p.close();
@@ -1300,7 +1303,7 @@ const PRUEBAS = {
       const s = __cv.st, B = __cv.backpack, corre = seg => { for (let t = 0; t < seg; t += 0.1) updCiclo(0.1); };
       Object.assign(s, { x: 24, y: 0, z: 30, vx: 0, vy: 0, vz: 0, onGround: true, invuln: 999 }); updCiclo(0.01);
       B.add('pistol'); B.use('pistol'); B.add('scrap', 10); B.add('recortada');
-      while (B.cargador('pistol') > 3) B.gastar('pistol'); cambiarArma(); const mano = AR.id, kit = [...armasDe(prog.voc), 'tubo', 'pistol'], b90 = B.quantity('b9');
+      while (B.cargador('pistol') > 3) B.gastar('pistol'); cambiarArma(); const mano = AR.id, kit = [...armasMias(), 'tubo', 'pistol'], b90 = B.quantity('b9');
       ciclo.aire.cartucho.seg = 0; updCiclo(0.1);
       const ahogo = ciclo.aire.ahogo > 0 && !s.inmovil && s.regen === 0.5, tos = NOISES.some(n => n.type === 'tos' && n.r === 12);
       corre(10.2); const desmayo = ciclo.aire.desmayo > 55 && s.inmovil;
@@ -1313,7 +1316,7 @@ const PRUEBAS = {
       corre(30.5); const reaparece = escenas.current === 'metro-pm01' && s.hp > 0 && !s.inmovil && ciclo.aire.cartucho.seg === filtroLleno();
       escenas.go('superficie', { instant: true }); updCiclo(0.1);
       Object.assign(s, { x: ciclo.bolsa.x, y: ciclo.bolsa.y, z: ciclo.bolsa.z }); updUse(); const punto = !!useCur && /MOCHILA/.test(useCur.txt); doUse();
-      const recogida = !ciclo.bolsa && B.quantity('recortada') === 1 && B.quantity('b9') === b90 && B.quantity('scrap') === 14 && B.quantity('medkit') === 2 && !USE.some(u => /TU MOCHILA/.test(u.txt));
+      const recogida = !ciclo.bolsa && B.quantity('recortada') === 1 && [b90, b90 + CONFIG.municion.b9.suelta * CONFIG.base.dotacion].includes(B.quantity('b9')) && B.quantity('scrap') === 14 && B.quantity('medkit') === 2 && !USE.some(u => /TU MOCHILA/.test(u.txt));
       // vida 0: caído 40 s, los enemigos lo dejan; se levanta una sola vez con 30 % de vida gastando un botiquín
       s.invuln = 0; s.hp = 1; hurt(50); updCiclo(0.1); const caido = ciclo.aire.caido > 39 && s.hp === 0 && escenas.current === 'superficie';
       keys[CONFIG.aire.teclaCartucho] = true; corre(8.3); keys[CONFIG.aire.teclaCartucho] = false;

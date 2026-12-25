@@ -48,10 +48,11 @@ const ARMAS3D=(()=>{
       .s(0.035,0.15,-0.08,0.018,0.018,0.018,"#3aa6a0").s(-0.034,0.15,-0.05,0.018,0.018,0.018,"#e0b23a");}
   };
   /* cómo se lleva cada arma: dos = con las dos manos · boca: punta del cañón · fp: lugar en la vista en primera persona ·
-     mira: [x, y] del arma al apuntar en primera persona: y = alto de sus miras con signo menos, así el punto de mira queda justo encima de ellas */
+     mira: [x, y] del arma al apuntar en primera persona: y = alto de sus miras con signo menos, así el punto de mira queda justo encima de ellas.
+     Un tercer número dice a qué distancia del ojo queda la empuñadura al apuntar (z): así se mira por el aro y la culata queda en la cara */
   const INFO={
     tubo:{tipo:"golpe",boca:0.56,fp:[0.26,-0.26,-0.42]},pistol:{tipo:"una",boca:0.16,fp:[0.15,-0.15,-0.42],mira:[0,-0.083]},dardosCorta:{tipo:"una",boca:0.27,fp:[0.15,-0.15,-0.42],mira:[0,-0.078]},
-    subfusil:{tipo:"dos",boca:0.34,fp:[0.15,-0.17,-0.4],mira:[0,-0.119]},arco:{tipo:"arco",boca:0.2,fp:[0.2,-0.12,-0.62],mira:[0.13,-0.1]},bombeo:{tipo:"dos",boca:0.68,fp:[0.16,-0.17,-0.36],mira:[0,-0.086]},
+    subfusil:{tipo:"dos",boca:0.34,fp:[0.15,-0.17,-0.4],mira:[0,-0.119]},arco:{tipo:"arco",boca:0.2,fp:[0.2,-0.12,-0.62],mira:[0.13,-0.1]},bombeo:{tipo:"dos",boca:0.68,fp:[0.16,-0.17,-0.36],mira:[0,-0.0865,-0.24]},
     clavadora:{tipo:"dos",boca:0.27,fp:[0.17,-0.2,-0.42],mira:[0,-0.121]},fusil:{tipo:"dos",boca:0.65,fp:[0.16,-0.18,-0.36],mira:[0,-0.126]},cerrojo:{tipo:"dos",boca:0.76,fp:[0.16,-0.17,-0.36],mira:[0,-0.14]},
     dardosLarga:{tipo:"dos",boca:0.69,fp:[0.16,-0.17,-0.36],mira:[0,-0.117]},recortada:{tipo:"dos",boca:0.4,fp:[0.16,-0.17,-0.4],mira:[0,-0.077]},marcadora:{tipo:"dos",boca:0.42,fp:[0.16,-0.21,-0.42],mira:[0.05,-0.25]}
   };
@@ -115,6 +116,7 @@ const ARMAS3D=(()=>{
   }
   function malla(id){
     const g=new THREE.Group(),G=geo(id),m=new THREE.Mesh(G,G.userData.glb?(G.userData.img&&G.userData.img.length>=3?matPiel(G,false):MATG):PR.mat); // con textura horneada (armas.py) o, en modelos viejos, color por vértice
+    if(G.userData.extras?.taller)Object.assign(m.material,{envMapIntensity:1.25,side:THREE.DoubleSide,shadowSide:THREE.BackSide}); // acero del taller nuevo (tools/blender/taller_armas.py): refleja el cielo de verdad. Por las dos caras: al apuntar, la culata pasa junto al ojo y no se tiene que ver hueca
     m.castShadow=true;g.add(m);g.userData.id=id;
     if(id==="arco"){
       const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.Float32BufferAttribute([0,0.475,0.12,0,0,0.12,0,-0.475,0.12],3));

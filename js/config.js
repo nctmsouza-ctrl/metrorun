@@ -171,8 +171,8 @@ const CONFIG = {
 
   /* ---- Quién eres antes de elegir vocación con Rubén en PM-01 (js/juego/sobrevivientes.js) ---- */
   sobrevivientes: [
-    { id: "vecina", opcion: "Mujer", nombre: "Sobreviviente", color: "#9db0c9", icono: "img/retratos/vecina.jpg", rol: "Vecina de Maipú", desc: "Salió con lo puesto: polerón, chaqueta de mezclilla y la mochila del liceo." },
-    { id: "trabajador", opcion: "Hombre", nombre: "Sobreviviente", color: "#a9a878", icono: "img/retratos/trabajador.jpg", rol: "Trabajador de turno", desc: "Lo pilló volviendo del turno: gorro de lana, chaqueta de trabajo y bototos." }
+    { id: "vecina", sexo: "f", opcion: "Mujer", nombre: "Sobreviviente", color: "#9db0c9", icono: "img/retratos/vecina.jpg", rol: "Vecina de Maipú", desc: "Salió con lo puesto: polerón, chaqueta de mezclilla y la mochila del liceo." },
+    { id: "trabajador", sexo: "m", opcion: "Hombre", nombre: "Sobreviviente", color: "#a9a878", icono: "img/retratos/trabajador.jpg", rol: "Trabajador de turno", desc: "Lo pilló volviendo del turno: gorro de lana, chaqueta de trabajo y bototos." }
   ],
 
   /* ---- Trajes: cada personaje cambia de ropa al llegar a estos niveles; el primero es con el que se empieza ---- */
@@ -186,6 +186,15 @@ const CONFIG = {
       grafitera: ["Grafitera", "Rayadora", "Brigadista", "Muralista", "Leyenda"],
       cantante: ["Cantante", "Telonera", "Vocalista", "Gira", "Estelar"]
     },
+    nombresOtro: {                 // los mismos, cuando el traje lo lleva el otro cuerpo (config-figura.js: hace)
+      ingeniero: ["Ingeniera", "Maestra", "Capataz", "Soldadora", "Exo-Grúa"],
+      medica: ["Médico", "Paramédico", "Rescatista", "Trauma", "Cirujano de campo"],
+      veterinario: ["Veterinaria", "Arriera", "Baqueana", "Domadora", "Jefa de jauría"],
+      grafitera: ["Grafitero", "Rayador", "Brigadista", "Muralista", "Leyenda"],
+      cantante: ["Cantante", "Telonero", "Vocalista", "Gira", "Estelar"]
+    },
+    // el arma de bajo calibre que trae cada traje: se va con él al colgarlo. Las otras de "voc" (más abajo, en armas) son del personaje
+    arma: { atleta: "subfusil", ingeniero: "clavadora", medica: "pistol", veterinario: "carabina", grafitera: "revolver", cantante: "revolver" },
     viento: 3.2,                   // m/s: viento de la calle en una ráfaga fuerte (bajo techo casi no hay)
     /* Telas que flotan, por el comienzo del nombre de su cadena de huesos (ESTANDAR.md, sección 3). aire: cuánto la arrastra el aire (1/s; liviana = alto) ·
        roce: cuánto frena sola (0 a 1 por paso; bajo = gelatina) · forma: cuánto vuelve a como fue modelada · tope: doblez máximo (rad) · onda: ondulación del ruedo (m) */
@@ -507,6 +516,7 @@ const CONFIG = {
   base: {
     xpPorKilo: 4,             // XP por kilo descargado en el alijo
     bonoRegreso: { aireMinimo: 0.2, xp: 0.15 }, // volver con 20 % de aire o más: +15 % de la XP de la salida
+    dotacion: 4,              // al salir con menos que esto entre la mochila y el alijo, Rubén completa: munición de cada arma puesta (veces "suelta") y una venda
     alijo: [60, 120, 240, 360], // kg por nivel del almacén
     alijoCuesta: [null, { herram: 1, conservas: 2, scrap: 20 }, { bencina: 2, radiomil: 1, circuit: 12, scrap: 30 }, { pieza: 3, herram: 1, scrap: 30 }], // qué se gasta del alijo para llegar a cada nivel
     // aún sin usar (mejoras de la base):
@@ -631,11 +641,11 @@ const CONFIG = {
     bombeo:    { nombre: "Escopeta de bombeo cal. 12", corto: "BOMBEO", ranura: "principal", mun: "c12", cap: 5, mas1: true, modo: "uno", recarga: 0.55, pasos: [0, 0.25], perdigones: 9, dano: 13, danoDuelo: 9, cad: 0.75, disp: 0.05, apunta: 0.03, mov: 0.006, alcance: 30, empuje: 14, aturde: 0.7, ruido: 90, peso: 3.4, voc: ["ingeniero"] },
     clavadora: { nombre: "Clavadora a gas", corto: "CLAVADORA", ranura: "principal", mun: "clavos", cap: 40, modo: "cargador", recarga: 2, pasos: [0.3, 1, 1.55], dano: 15, danoDuelo: 13, cad: 0.14, auto: true, disp: 0.022, apunta: 0.01, mov: 0.008, vel: 52, caida: 4, alcance: 32, empuje: 2, aturde: 0.3, ruido: 20, peso: 3.4, voc: ["ingeniero"] },
     fusil:     { nombre: "Fusil de asalto 5,56 mm", corto: "FUSIL", ranura: "principal", mun: "b556", cap: 30, mas1: true, modo: "cargador", recarga: 2.1, pasos: [0.28, 1.1, 1.64], dano: 21, cad: 0.1, auto: true, disp: 0.026, apunta: 0.005, mov: 0.05, alcance: 75, empuje: 4, ruido: 120, peso: 3.6, voc: ["medica"] },
-    dardosCorta: { nombre: "Pistola de dardos de CO2", corto: "DARDOS", ranura: "secundaria", mun: "dardos", cap: 1, modo: "solo", recarga: 1.1, pasos: [0.18, 0.68, 0.9], dano: 14, cad: 0.2, disp: 0.014, apunta: 0.003, mov: 0.008, vel: 46, caida: 5, alcance: 30, empuje: 0, duerme: 2.5, cura: 25, ruido: 4, peso: 0.9, voc: ["medica"] },
+    dardosCorta: { nombre: "Pistola de dardos de CO2", corto: "DARDOS", ranura: "secundaria", mun: "dardos", cap: 1, modo: "solo", recarga: 1.1, pasos: [0.18, 0.68, 0.9], dano: 14, cad: 0.2, disp: 0.014, apunta: 0.003, mov: 0.008, vel: 46, caida: 5, alcance: 30, empuje: 0, duerme: 2.5, cura: 25, ruido: 4, peso: 0.9, afin: ["medica"] },
     cerrojo:   { nombre: "Rifle de cerrojo .308 con mira", corto: "CERROJO", ranura: "principal", mun: "b308", cap: 5, modo: "uno", recarga: 0.6, pasos: [0, 0.28], dano: 120, danoDuelo: 95, cad: 1.25, disp: 0.05, apunta: 0.0008, mov: 0.1, alcance: 120, empuje: 10, aturde: 0.5, mira: 20, ruido: 130, peso: 4.5, cadAfin: 0.7, marcaAfin: 6, voc: ["veterinario"] },
-    dardosLarga: { nombre: "Rifle de dardos de CO2", corto: "RIFLE DARDOS", ranura: "principal", mun: "dardos", cap: 1, modo: "solo", recarga: 1.5, pasos: [0.25, 0.95, 1.22], dano: 18, cad: 0.2, disp: 0.02, apunta: 0.002, mov: 0.02, vel: 60, caida: 4, alcance: 55, empuje: 0, duerme: 3, ruido: 4, peso: 3, voc: ["veterinario"] },
+    dardosLarga: { nombre: "Rifle de dardos de CO2", corto: "RIFLE DARDOS", ranura: "principal", mun: "dardos", cap: 1, modo: "solo", recarga: 1.5, pasos: [0.25, 0.95, 1.22], dano: 18, cad: 0.2, disp: 0.02, apunta: 0.002, mov: 0.02, vel: 60, caida: 4, alcance: 55, empuje: 0, duerme: 3, ruido: 4, peso: 3, afin: ["veterinario"] },
     recortada: { nombre: "Escopeta recortada de dos caños", corto: "RECORTADA", ranura: "principal", mun: "c12", cap: 2, modo: "cargador", recarga: 1.6, pasos: [0.1, 0.82, 1.38], quieto: true, perdigones: 9, dano: 13, danoDuelo: 9, cad: 0.22, disp: 0.085, apunta: 0.06, mov: 0.004, alcance: 18, empuje: 17, aturde: 0.8, ruido: 90, peso: 2.4, voc: ["grafitera", "cantante"] },
-    marcadora: { nombre: "Marcadora de aire comprimido", corto: "MARCADORA", ranura: "principal", mun: "pintura", cap: 200, modo: "cargador", recarga: 2.4, pasos: [0.25, 1.55, 2.1], dano: 5, cad: 0.1, auto: true, disp: 0.03, apunta: 0.014, mov: 0.008, vel: 44, caida: 8, alcance: 32, empuje: 1, marca: 8, ruido: 15, peso: 1.5, voc: ["grafitera", "cantante"] },
+    marcadora: { nombre: "Marcadora de aire comprimido", corto: "MARCADORA", ranura: "principal", mun: "pintura", cap: 200, modo: "cargador", recarga: 2.4, pasos: [0.25, 1.55, 2.1], dano: 5, cad: 0.1, auto: true, disp: 0.03, apunta: 0.014, mov: 0.008, vel: 44, caida: 8, alcance: 32, empuje: 1, marca: 8, ruido: 15, peso: 1.5, afin: ["grafitera", "cantante"] },
     // cuerpo a cuerpo: golpe = s hasta que el golpe llega | area: m alrededor del punto del golpe, le pega a todos
     machete:   { nombre: "Machete", corto: "MACHETE", ranura: "cuerpo", serie: ["derecha", "reves", "derecha", "reves", "remate"], dano: 24, cad: 0.36, alcance: 2, golpe: 0.1, empuje: 3, aturde: 0.2, ruido: 5, peso: 0.6 },
     baston:    { nombre: "Bastón policial extensible", corto: "BASTÓN", ranura: "cuerpo", serie: ["derecha", "reves", "punta"], dano: 20, danoDuelo: 14, cad: 0.45, alcance: 2, golpe: 0.13, empuje: 14, aturde: 0.6, ruido: 5, peso: 0.6 },

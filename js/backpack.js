@@ -143,8 +143,8 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     tomarOtra();
     return true;
   }
-  // deja algo para hacer lugar (las armas de la vocación, el tubo y la pistola no se dejan: siempre vuelven)
-  const fija = id => ["tubo", "pistol", ...armasDe(prog.voc)].includes(id);
+  // deja algo para hacer lugar (las armas propias, el tubo y la pistola no se dejan: siempre vuelven)
+  const fija = id => ["tubo", "pistol", ...armasMias()].includes(id);
   function soltar(id, cuanto = quantity(id)) {
     if (!quantity(id) || fija(id)) return false;
     const n = cargadas.get(id) || 0, a = CONFIG.armas[id], r = ranuraTiene(id);
@@ -159,12 +159,35 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     view.cambio?.();
     return true;
   }
-  // lo que lleva cada vocación: tubo, sus dos armas afines y la pistola 9 mm
+  // cambia el arma baja de un traje por la del otro: sale una (null: ninguna) y entra la otra con "bala" en el cargador (null: la primera vez, llena y con munición de partida).
+  // Si no cabe o pesa de más, todo queda como estaba. probar: solo dice si se podría · fuerza: entra igual
+  function armaTraje(sale, entra, bala, { probar, fuerza } = {}) {
+    const antes = { s: [...stock], c: [...cargadas], r: { ...ranuras }, p: rejilla().exportar(), e: equippedWeapon }, fuera = cuad.fuera, tope = Math.max(maxWeight(), weight());
+    const vuelve = () => { stock.clear(); cargadas.clear(); for (const [k, v] of antes.s) stock.set(k, v); for (const [k, v] of antes.c) cargadas.set(k, v); Object.assign(ranuras, antes.r); equippedWeapon = antes.e; cuad.cargar(antes.p); rejilla(); };
+    const nueva = entra && !quantity(entra);
+    let ok = false;
+    for (const mano of [false, true]) { // si no cabe en la mochila, se prueba en la ranura y que se guarde la otra
+      const r = sale && ranuraTiene(sale);
+      if (sale) { stock.delete(sale); cargadas.delete(sale); if (r) ranuras[r] = null; }
+      if (nueva) { stock.set(entra, 1); cargadas.set(entra, Math.min(bala ?? Infinity, CONFIG.armas[entra].cap)); if (mano) ranuras[CONFIG.armas[entra].ranura] = entra; else colocar(entra); }
+      if (r && !ranuras[r]) ranuras[r] = [...stock.keys()].find(k => CONFIG.armas[k]?.ranura === r && !ranuraTiene(k)) || null;
+      ok = rejilla().fuera <= fuera && weight() <= tope + 1e-6;
+      if (ok || fuerza) break;
+      vuelve();
+    }
+    if (probar) { if (ok) vuelve(); return ok; }
+    if (!ok && !fuerza) return false;
+    if (nueva && bala == null) { const m = CONFIG.armas[entra].mun; if (m && !quantity(m)) add(m, CONFIG.municion[m].inicio); }
+    equipar(entra && ranuraTiene(entra) ? entra : otraArma(), true);
+    view.cambio?.();
+    return true;
+  }
+  // lo que siempre se lleva: tubo, pistola 9 mm, el arma del traje y las grandes de su primera vocación
   function equipoInicial() {
-    const mias = ["tubo", ...armasDe(prog.voc), "pistol"];
+    const mias = ["tubo", ...armasMias(), "pistol"];
     for (const id of mias) {
       if (quantity(id)) continue;
-      // si no cabe, deja un arma que no es de su vocación
+      // si no cabe, deja un arma que no es suya
       while (weight() + items[id].w + 1.5 > maxWeight() || !room(id)) {
         const sobra = [...stock.keys()].find(k => CONFIG.armas[k] && !mias.includes(k));
         if (!sobra) break;
@@ -291,7 +314,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     if (ranuras.lanzable && ranuras.lanzable === ranuras.lanzable2) ranuras.lanzable2 = null;
     if (!exactas) for (const id of stock.keys()) if (CONFIG.armas[id]) colocar(id);
     if (!ranuras.cuerpo) ranuras.cuerpo = "tubo";
-    if (d.voc && d.voc !== prog.voc) for (const id of armasDe(prog.voc).reverse()) if (quantity(id)) ranuras[CONFIG.armas[id].ranura] = id;
+    if (d.voc && d.voc !== prog.voc) for (const id of armasMias().reverse()) if (quantity(id)) ranuras[CONFIG.armas[id].ranura] = id;
     const tenia = d.voc && d.voc !== prog.voc ? null : VIEJAS[d.equippedWeapon] || d.equippedWeapon;
     equipar(tenia && quantity(tenia) && CONFIG.armas[tenia] && !CONFIG.armas[tenia].lanza ? tenia : ranuras.principal || ranuras.secundaria || ranuras.cuerpo, true);
     equippedArmor = d.equippedArmor && quantity(d.equippedArmor) ? d.equippedArmor : null;
@@ -303,7 +326,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   }
 
   return {
-    items, begin, add, darArma, soltar, fija, use, puesta, rejilla, ponerEnRanura, sacarDeRanura, recetas, cargador, cargar, gastar, ranura, quantity, weight, maxWeight, exportState, importState,
+    items, begin, add, darArma, armaTraje, soltar, fija, use, puesta, rejilla, ponerEnRanura, sacarDeRanura, recetas, cargador, cargar, gastar, ranura, quantity, weight, maxWeight, exportState, importState,
     ordenar: () => rejilla().ordenar(),
     room,
     get nivel() { return nivel; },

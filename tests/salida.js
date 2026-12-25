@@ -26,6 +26,9 @@ let fallas = 0; const prueba = (n, ok, det) => { if (!ok) fallas++; console.log(
     prueba('racha', seVa && corta === 1 && muere.al === 0 && muere.bolsa === 3 && muere.vuelve === 3 && muere.m === 3, { seVa, corta, muere });
     const vieja = await en(() => { ciclo.salida = { xp: xpTotal(), peso: 0, ref: 100 }; ciclo.fuera = false; cicloLlegar(); return true; });
     prueba('partidaVieja', vieja, vieja);
+    // después de morir se sale con lo mínimo, una sola vez; lo que hay en el alijo cuenta y con la mochila armada no dan nada
+    const dota = await en(() => { const guarda = ciclo.alijo.stock, vacia = () => mochilaPoner(backpack.exportState().stock.filter(([id]) => ARMAS[id])), veces = () => { const L = dotacion(); return L.length; }; ciclo.alijo.stock = {}; vacia(); const a = veces(), b = veces(), m = backpack.exportState().stock.filter(([id]) => MUNI[id] || id === 'venda'); ciclo.alijo.stock = Object.fromEntries([...Object.keys(MUNI), 'medkit'].map(id => [id, 999])); vacia(); const c = veces(); ciclo.alijo.stock = guarda; return { a, b, c, m, caja: /SAQUEAR/.test(createMetroReal.toString()) }; });
+    prueba('dotacion', dota.a > 1 && dota.b === 0 && dota.c === 0 && dota.m.some(([id]) => id === 'venda') && !dota.caja, dota);
     const mapa = await en(() => { const c = document.createElement('canvas').getContext('2d'), t = []; c.fillText = x => t.push(x); st.pm = false; metaMapa(c, x => x, z => z); pendMapa(c, x => x, z => z, true); return { t, n: SAL.lugares.length }; });
     prueba('mapaMarca', mapa.t.some(x => /PENDIENTE DE/.test(x)) && (mapa.n > 0 || mapa.t.length === 1), mapa);
     // un pendiente entero, a solas

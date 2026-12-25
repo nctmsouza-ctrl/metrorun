@@ -107,6 +107,7 @@ function redPasoMisiones(w,js,dt){
       if(introPaso(m.intro,dt,js)==="todo")for(const j of js)if(!j.st.pm)pmPoner(j.st,PMR.pasos[0].a); // se la saltaron: directo al refugio
       return;
     }
+    if(!w.duelo)sueloPaso(w.suelo||(w.suelo=sueloNuevo()),dt,js);
     ev.torre.push(...avanzadaPaso(m.torre,dt,js));
     ev.estanque.push(...estanquePaso(m.estanque,dt,js,false));
     conAbre(m.conductor,m.filtro);
@@ -135,10 +136,10 @@ function redPasoMisiones(w,js,dt){
   });
 }
 // cómo están: una línea por misión. Solo viaja la que cambió (misionesVer)
-function misionesFoto(m,alijo,bultos,hum){
+function misionesFoto(m,alijo,bultos,hum,suelo){
   const t=m.torre,e=m.estanque;
   m.texto={
-    alijo:JSON.stringify(alijo),bultos:JSON.stringify(bultosFoto(bultos)),com:JSON.stringify(comFoto(hum)),
+    alijo:JSON.stringify(alijo),bultos:JSON.stringify(bultosFoto(bultos)),suelo:JSON.stringify(sueloFoto(suelo)),com:JSON.stringify(comFoto(hum)),
     torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla,luz:t.luz,enf:t.enf,asc:t.asc,votos:[...t.votos],votoT:Math.ceil(t.votoT)}),
     estanque:JSON.stringify(eqFoto(e)),
     resc:JSON.stringify(rescFoto(m.resc)),

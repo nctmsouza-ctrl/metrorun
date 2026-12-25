@@ -130,7 +130,7 @@ function updFpArma(dt,hv){
   const g=fpArma.g,I=ARMAS3D.INFO[AR.id],F=ARMAS3D.agarre(AR.id).fp;
   g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0,0);poseBultoFP(AVZ.enManos?.fp,FP&&!!CUERPO.bulto&&!cine,hv,dt);return;}
   const a=AR.ap,r=RV.v,mi=I.mira||F,E=RV.est||REC_.voc.otra; // E: cada vocación recarga a su manera
-  g.position.set(lerp(F[0],mi[0],a),lerp(F[1],mi[1],a)-r*(0.015-E.alza),F[2]-0.04*a);
+  g.position.set(lerp(F[0],mi[0],a),lerp(F[1],mi[1],a)-r*(0.015-E.alza),lerp(F[2],mi===F||mi[2]==null?F[2]-0.04:mi[2],a));
   g.rotation.set(r*0.3+RV.sale*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)+(I.tipo==="arco"?0:-r*0.5*E.ladeo)-RV.sale); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
   if(I.tipo==="golpe")golpeFP(g,dt); // el fierro en alto, y cada golpe cruza la pantalla a su manera (cuerpo-cuerpo.js)
   {const u=(1-a)*suave((cam.pitch-0.7)/0.6);g.position.y+=CONFIG.primera.cuerpo.alzaArma*u;g.rotation.x+=CONFIG.primera.cuerpo.ladeaArma*(1-a)*suave((cam.pitch-0.95)/0.4);if(I.tipo==="arco")g.rotation.z-=0.95*u;} // mirando a los pies, el arma se levanta para no meterse en la guata, y el arco se acuesta
@@ -274,7 +274,7 @@ for(const u of targets){
   best=u;
   }
 }
-if(typeof escenas==="undefined"||!escenas||escenas.current==="superficie")best=puertaCerca(best,bd);
+if(typeof escenas==="undefined"||!escenas||escenas.current==="superficie")best=sueloCerca(puertaCerca(best,bd));
 if(st.inmovil)best=null;
 useCur=best;
   hintEl.style.display=(best&&started&&!paused)?"block":"none";
