@@ -1091,7 +1091,7 @@ _el poniente es de casas bajas sin azotea: ronda los edificios al norte de la pl
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
 `tenCarga:22` `POSTE:40` `tenPiso:103` `tenLibre:105` `tenSobre:107` `tenRueda:112` `TEN_EMPIEZA:117` `TEN_SIGUE:133` `tenOnda:170` `tenVivo:172`
 
-## js/juego/jefe-ahogado.js — 27 KB, 320 líneas
+## js/juego/jefe-ahogado.js — 28 KB, 320 líneas
 _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde persigue; al norte parte la del _
 `AHO_REAL:33` `AHO:36` `AHO_ACC:37` `AHO_SOLO:38` `AHO_AGUA:39` `AHO_ABAJO:44` `ahogadoAire:53` `ahogadoNoche:61` `ahogadoNace:72` `ahogadoLlega:79` `ahogadoTapa:81` `ahoTapando:85` `ahoNada:104` `ahoMira:115` `ahoTapaPara:120` `ahogadoModelo:125` `ahogadoPrepara:126` `ahoPoner:130` `ahoAsoma:132` `AHO_PUNTOS:136` `ahogadoApunta:138` `ahoFrente:148` `ahogadoParte:149` `ahogadoGolpe:156` `ahoElige:211` `ahoEmpieza:225` `ahoAgarra:234` `ahoTapaCerca:239` `ahoLleva:240` `ahoSuelta:241` `ahogadoPiensa:246` `ahogadoVer:305` `ahogadoRecibe:311`
 
@@ -1448,9 +1448,13 @@ _raíces en el codo y el antebrazo derechos, y adónde llega cada una en el lomo
 _dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carne) y lo duro: crucetas, loza, p_
 `TEN_PIEL:9` `TEN_LUZ:10` `TENV:11` `TEN_MALLAS:13` `tendidoTrae:14` `tendidoViste:24` `jefxEsqueleto:38` `tenLuces:43` `tenHilo:53` `tenOye:64` `tendidoSuena:65` `tendidoImpacto:96` `tendidoRevienta:106` `tendidoRayo:113` `tendidoAnima:124` `tenChispas:221` `tenCuelga:232` `tenLatigo:235` `tendidoBorra:250` `tendidoCae:253` `tenDespena:259` `tendidoCaidos:263` `tendidoProbar:276` `tendidoPrecarga:285`
 
-## js/juego/jefe-ahogado-vista.js — 23 KB, 262 líneas
-_huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
-`AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:10` `AHO_APOYO:18` `ahogadoTrae:20` `ahogadoViste:29` `ahoBoca2:38` `ahoOye:46` `ahogadoSuena:47` `ahoSalpica:75` `ahogadoImpacto:76` `ahogadoRevienta:84` `AHO_LIBRE:92` `ahoCuelga:94` `ahogadoAnima:95` `ahoApoyos:200` `ahoPisa:218` `ahogadoBorra:222` `ahogadoCae:225` `ahogadoCaidos:230` `AHO_TAPAS:240` `ahogadoTapas:241` `ahogadoProbar:253`
+## js/juego/jefe-ahogado-vista.js — 10 KB, 127 líneas
+_huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los escribe el taller en tools_
+`AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:11` `ahogadoTrae:14` `ahogadoViste:23` `ahoBoca2:35` `ahoOye:43` `ahogadoSuena:44` `ahoSalpica:72` `ahogadoImpacto:73` `ahogadoRevienta:81` `ahogadoBorra:87` `ahogadoCae:90` `ahogadoCaidos:95` `AHO_TAPAS:105` `ahogadoTapas:106` `ahogadoProbar:118`
+
+## js/juego/jefe-ahogado-anim.js — 18 KB, 172 líneas
+_lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae derecho, con un vaivén (x, z) de m_
+`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:123` `ahoCola:133` `ahoApoyos:150` `ahoPisa:168`
 
 ## js/juego/pesadillas-peso.js — 3 KB, 34 líneas
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_

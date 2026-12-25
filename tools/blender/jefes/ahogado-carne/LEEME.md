@@ -1,0 +1,6 @@
+# El Ahogado: cómo se hace la carne
+Tronco, brazos con su velo, cola con las piernas, bolsa de agua, rostro y pelo salen de aquí; lo duro (tapa, bomba y caños) sale de `../ahogado.py`. Las dos mallas usan el mismo esqueleto (`../ahogado-huesos.json`). Las manos son las de `../../manos_jefes.py`.
+Usa el taller de `../../pesadillas/citypoint` (mismas carpetas fijas; ver su `LEEME.md`), `../../bestias/pz.py` y `../tendido-carne/vista3.*`. `AH.py` va en `/root/w` y `ah_rig.py` en `/root/w/rig` (como `ah.py`). Unidad de la escultura: 15 cm; frente, +Y.
+1. `PARTE=a|l|b|c python3 AH.py`: brazo (el izquierdo es el espejo), cola, bolsa y cuerpo con cabeza. `VE=t H=.2` lo muestra entero en colores sin abrir el juego. `manto()` es la piel suelta en una sola lámina con pliegues.
+2. `python3 rig/ah.py`: huesos, pesos, atlas de 4096 y pelo. Si cambia una escultura, borrar `rig/ah_*.npz` y `rig/b_ah_*` de esa pieza.
+3. Copiar `rig/t_ahogado_carne.glb` a `modelos/trajes/` y `rig/ah_huesos.json` a `../ahogado-huesos.json`; rehacer lo duro; `npm run trajes t_ahogado t_ahogado_carne`. Si se movió un hueso, pasar los números a `AHO_HUESOS` (`js/juego/jefe-ahogado-vista.js`) y revisar `AHO_PUNTOS` (`jefe-ahogado.js`).
