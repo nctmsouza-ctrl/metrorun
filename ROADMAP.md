@@ -40,7 +40,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Jugar «Agua» (`?mision=bombeo`; la pelea sola, `?mision=bombeo-llave`).
 - Corregir la visión (`docs/vision.md`).
 - La estación final y los jefes del Templo (lo está pensando).
-- Pelear con las criaturas sin marcas pintadas (`?jefe=sudario`, `?pesadilla=horapunta`, `?jefe=zancuda`, `?jefe=porton`): ¿se entiende a tiempo dónde pega cada una? Faltan los ataques propios de El Ahogado y El Tendido (`enemigos.md`).
+- Pelear con las criaturas sin marcas pintadas (`?jefe=sudario`, `?jefe=ahogado`, `?pesadilla=horapunta`, `?jefe=zancuda`, `?jefe=porton`): ¿se entiende a tiempo dónde pega cada una? Faltan los de El Tendido (`enemigos.md`).
 - Pelear con La Zancuda y El Portón (`?jefe=zancuda`, `?jefe=porton`) y decir si son justas y si se ven bien. Después viene La Rezadora.
 - El aspecto de Elisa como Pesadilla.
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.

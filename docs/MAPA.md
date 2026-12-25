@@ -865,13 +865,13 @@ _bordes blandos para un cilindro de luz: se apaga donde la superficie queda de c
 _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
 `PARTN:6` `pTipo:11` `puff:41` `partLuz:55` `updParts:57`
 
-## js/juego/avisos-piso.js — 17 KB, 143 líneas
+## js/juego/avisos-piso.js — 18 KB, 146 líneas
 _ruido y placas de pavimento quebrado; los usan también las bestias del Templo (bestias-marcas.js)_
-`AVPQ:12` `AVP_NADA:13` `AVPS:14` `avpCirculo:15` `avpBanda:16` `avpMedia:17` `AVP_RUIDO:20` `AVP_FS:25` `AVP_VS:28` `AVP_VS_BORDE:29` `AVP_FIN:30` `avpMat:31` `AVP_PISO:33` `AVP_BORDE:46` `avpRoca:50` `avpArma:53` `avpAlto:60` `avpNueva:66` `avpOla:93` `avpFila:102` `avpPiedra:104` `avpCalienta:106` `avpPaso:108` `avpZonaPaso:117` `avpOlaPaso:134`
+`AVPQ:12` `AVP_NADA:13` `AVPS:14` `avpCirculo:15` `avpBanda:16` `avpMedia:17` `AVP_RUIDO:20` `AVP_FS:25` `AVP_VS:28` `AVP_VS_BORDE:29` `AVP_FIN:30` `avpMat:31` `AVP_PISO:33` `AVP_BORDE:46` `avpRoca:50` `avpArma:53` `avpAlto:60` `avpNueva:66` `avpOla:93` `avpFila:103` `avpPiedra:105` `avpCalienta:107` `avpPaso:109` `avpZonaPaso:118` `avpOlaPaso:135`
 
-## js/juego/avisos-piso-pieles.js — 6 KB, 50 líneas
-_zarpazos de cuatro uñas: M, el grupo; dentro de él, surcos finos y picados_
-`AVP_AGUA:7` `AVP_RASGO:18` `AVP_NIEBLA:28` `AVP_PIEL:31`
+## js/juego/avisos-piso-pieles.js — 8 KB, 63 líneas
+_lomo de agua que corre (avpOla y avpFila): oscuro, con vetas que suben y espuma rota en la cresta_
+`AVP_AGUA:7` `AVP_LOMO:19` `AVP_RASGO:23` `AVP_NIEBLA:33` `AVP_PIEL:36` `AVP_TUBO:53` `avpColumna:54`
 
 ## js/core/audio.js — 19 KB, 352 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
@@ -1083,13 +1083,13 @@ _el poniente es de casas bajas sin azotea: ronda los edificios al norte de la pl
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
 `tenCarga:22` `POSTE:41` `tenPiso:101` `tenLibre:103` `tenSobre:105` `tenRueda:110` `TEN_EMPIEZA:115` `TEN_SIGUE:131` `tenOnda:168` `tenVivo:170`
 
-## js/juego/jefe-ahogado.js — 28 KB, 321 líneas
+## js/juego/jefe-ahogado.js — 27 KB, 320 líneas
 _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde persigue; al norte parte la del _
-`AHO_REAL:33` `AHO:36` `AHO_ACC:37` `AHO_SOLO:38` `AHO_AGUA:39` `AHO_ABAJO:44` `ahogadoAire:53` `ahogadoNoche:61` `ahogadoNace:72` `ahogadoLlega:79` `ahogadoTapa:81` `ahoTapando:85` `ahoNada:104` `ahoMira:115` `ahoTapaPara:120` `ahogadoModelo:125` `ahogadoPrepara:126` `ahoPoner:130` `ahoAsoma:132` `AHO_PUNTOS:136` `ahogadoApunta:138` `ahoFrente:148` `ahogadoParte:149` `ahogadoGolpe:156` `ahoElige:212` `ahoEmpieza:226` `ahoAgarra:235` `ahoTapaCerca:240` `ahoLleva:241` `ahoSuelta:242` `ahogadoPiensa:247` `ahogadoVer:306` `ahogadoRecibe:312`
+`AHO_REAL:33` `AHO:36` `AHO_ACC:37` `AHO_SOLO:38` `AHO_AGUA:39` `AHO_ABAJO:44` `ahogadoAire:53` `ahogadoNoche:61` `ahogadoNace:72` `ahogadoLlega:79` `ahogadoTapa:81` `ahoTapando:85` `ahoNada:104` `ahoMira:115` `ahoTapaPara:120` `ahogadoModelo:125` `ahogadoPrepara:126` `ahoPoner:130` `ahoAsoma:132` `AHO_PUNTOS:136` `ahogadoApunta:138` `ahoFrente:148` `ahogadoParte:149` `ahogadoGolpe:156` `ahoElige:211` `ahoEmpieza:225` `ahoAgarra:234` `ahoTapaCerca:239` `ahoLleva:240` `ahoSuelta:241` `ahogadoPiensa:246` `ahogadoVer:305` `ahogadoRecibe:311`
 
-## js/juego/jefe-ahogado-agua.js — 7 KB, 90 líneas
+## js/juego/jefe-ahogado-agua.js — 6 KB, 88 líneas
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
-`COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:54` `ahoRemata:81` `ahoEscupe:85`
+`ahoZarpa:42` `ahoMarea:45` `AHO_EMPIEZA:46` `AHO_SIGUE:52` `ahoRemata:79` `ahoEscupe:83`
 
 ## js/juego/pesadillas.js — 17 KB, 200 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_

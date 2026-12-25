@@ -1,7 +1,7 @@
 /* Metrorunners · js/juego/avisos-piso-pieles.js — cómo reacciona el piso según quién va a pegar. Se elige con la opción "piel" de las señales de avisos-piso.js.
      losa     se triza y salta gravilla (la de siempre)          agua    el suelo se moja desde el medio, burbujea y salpica
      rasgo    uñas que van abriendo surcos en el pavimento        niebla  una bruma espesa que se junta a ras de piso
-   Cada piel es un dibujo del piso más lo que salta (piedra: tamaño, 0 ninguna · gota: agua en vez de piedra), el color del polvo del borde y el sonido de adentro.
+   Cada piel es un dibujo del piso más lo que salta (piedra: tamaño, 0 ninguna · gota: agua en vez de piedra, y su tamaño) · vela: cuánto se ve el polvo del borde, el color del polvo del borde y el sonido de adentro.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const AVP_AGUA=`// burbujas: una por celda, crece y revienta. x: canto · y: brillo de arriba
@@ -15,6 +15,11 @@ float cr=smoothstep(.055,.0,abs(mo-.52-.05*on*k))*va*en*(.14+.34*k);
 vec3 c=mix(vec3(.030,.034,.027),vec3(.12,.135,.115)*(uLuz*.9+.10),mo);c=mix(c,vec3(.50,.53,.47)*(uLuz*.85+.10),clamp(ori*.75+bu.x*.5+cr*.28,0.,1.));
 float a=max(va*en*(.62+.24*k),max(ori*.62,smoothstep(-.35,.1,D)*(1.-va)*.18*smoothstep(0.,.2,k)));if(cae>.5)a=max(a,en*smoothstep(.0,mix(.9,.14,k),1.-av)*(.15+.45*k));
 vec3 br=(uLuz*.6+.04)*(cr*.30+bu.y*.9);float a2=.8*f;a*=f;`;
+// lomo de agua que corre (avpOla y avpFila): oscuro, con vetas que suben y espuma rota en la cresta
+const AVP_LOMO=`void main(){float x=vL.x,y=vL.y,n=no(vec2(x*1.1+sem,y*1.3-uT*2.2)),n2=no(vec2(x*4.3+n,y*2.1-uT*3.4+sem)),n3=no(vec2(x*15.,y*9.-uT*8.)),n4=no(vec2(x*31.,y*21.-uT*11.));
+float es=smoothstep(.86,1.02,y+(n2-.5)*.42+(n3-.5)*.30)*(.45+.75*n4)+smoothstep(.10,.0,y+(n3-.5)*.14)*.5*n4,ve=smoothstep(.62,.80,no(vec2(x*5.5+n*1.5,y*.9-uT*2.6))*.7+n3*.3)*(1.-y*.4);
+vec3 c=mix(vec3(.026,.034,.029),vec3(.17,.215,.18)*(uLuz*.9+.14),n*.45+y*.60);c=mix(c,vec3(.40,.46,.41)*(uLuz*.85+.12),ve*.45);c=mix(c,vec3(.70,.73,.67)*(uLuz*.9+.13),clamp(es,0.,1.));
+float a=clamp(.92*smoothstep(0.,.10,y+.05*n3)+es*.3,0.,.96)*f,a2=.6*f;vec3 br=(uLuz*.6+.04)*ve*n4*.35;`;
 const AVP_RASGO=`void main(){float d=dentro();if(d<-.45)discard;vec2 p=vW+sem;bool re=q<.5||q>1.5;float n=no(p*1.7),n2=no(p*7.),n3=no(p*23.),t=re?length(vL):vL.y+20.,s=re?atan(vL.y,vL.x)*t:vL.x,av=(re?t:s)/len;
 float D=d+(n-.5)*.42,en=smoothstep(-.02,.1,D),ep=smoothstep(-.30,.55,d+(n-.5)*1.1);
 // zarpazos de cuatro uñas: M, el grupo; dentro de él, surcos finos y picados
@@ -30,7 +35,7 @@ float D=d+(g-.5)*.9,en=smoothstep(-.12,.35,D),ori=smoothstep(.55,.0,abs(D-.2));v
 float a=en*(.10+.62*k)*smoothstep(.22,.72,g+.22*k)+ori*(.18+.45*k)*smoothstep(0.,.12,k)*(.4+g),a2=0.;vec3 br=luz*0.;a=min(a,.86)*f;`;
 const AVP_PIEL={
   losa:{piso:()=>AVP_PISO,piedra:1,puff:AVPQ.polvo,borde:[.70,.65,.57],son:"cruje"},
-  agua:{piso:()=>AVP_AGUA,piedra:.62,gota:1,alto:.62,puff:0xb4bdb0,borde:[.56,.60,.54],son:"burbujas"},
+  agua:{piso:()=>AVP_AGUA,piedra:.62,gota:.55,vela:.5,alto:.62,puff:0xb4bdb0,borde:[.56,.60,.54],son:"burbujas"},
   rasgo:{piso:()=>AVP_RASGO,piedra:.7,puff:AVPQ.polvo,borde:[.72,.69,.61],son:"cruje"},
   niebla:{piso:()=>AVP_NIEBLA,piedra:0,puff:0xb9bba6,borde:[.74,.76,.66],alto:.5,son:""}
 };
@@ -44,6 +49,14 @@ void main(){float l=(vP.x+.5)*la;float n=no(vec2(l*.9-uT*16.+vP.z*1.7,vP.y*3.4+7
 float a=smoothstep(.05,.95,c)*smoothstep(.22,.78,n+.12*on)*mix(.16,.78,on)*smoothstep(0.,1.2,l)*smoothstep(la,la*.8,l);vec3 q=col*(uLuz*.9+.22)*(.65+.7*n);gl_FragColor=vec4(cvLin(q),1.);
 #include <fog_fragment>
 gl_FragColor.a=cvAlfa(a,q);}`});
+// columna de agua que revienta desde el suelo: {paso(ancho, alto, fuerza), fin()}
+let AVP_TUBO=null;
+function avpColumna(o){
+  if(SIN_DIBUJO||efectosMudos)return AVP_NADA;if(!AVPS)avpArma();
+  if(!AVP_TUBO){const g=AVP_TUBO=new THREE.CylinderGeometry(0.8,1,1,20,6,true).translate(0,0.5,0),u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<u.count;i++){const a=u.getX(i)*6.283,k=1+0.16*Math.sin(a*3+u.getY(i)*5)+0.1*Math.sin(a*5-u.getY(i)*9);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k);u.setX(i,Math.abs(u.getX(i)-0.5)*9);}}
+  const M=[1,0.55].map((w,i)=>{const m=new THREE.Mesh(AVP_TUBO,avpMat(AVP_VS,AVP_LOMO,avpU({...o,q:0,len:1,w:1,luz:0,piel:"agua",x:o.x+i*9})));m.position.set(o.x,(o.y??avpAlto(o.x,o.z))-0.05,o.z);m.rotation.y=i*2;m.renderOrder=3-i;m.visible=false;m.userData.w=w;scene.add(m);return m;});
+  return{paso(w,h,f){for(const m of M){m.visible=f>0;m.scale.set(w*m.userData.w,Math.max(0.01,h*(1.35-0.35*m.userData.w)),w*m.userData.w);m.material.uniforms.f.value=f;}},fin(){for(const m of M){scene.remove(m);m.material.dispose();}}};
+}
 // la piel de cada criatura, para los ataques que comparten todas (jefe-fases.js)
 const avpDe=e=>e.aho?{piel:"agua"}:e.sud?{piel:"agua",cae:1}:e.ten?{chispa:1,luz:AVPQ.fria}:{};
 const avpDeSuelo=e=>e.aho?{piel:"agua"}:e.sud?{piel:"niebla"}:{chispa:1,luz:AVPQ.fria};

@@ -1,7 +1,7 @@
 /* Metrorunners · js/juego/avisos-piso.js — el piso avisa dónde va a pegar un golpe, sin nada pintado encima: se triza, la gravilla salta, se levanta polvo y, al final, se cuela la luz del túnel.
    Cada señal cubre la zona exacta del daño (el borde es donde más cosas se mueven) y crece con k, de 0 a 1: en 1 pega. Aquí nada hace daño: eso lo ve cada ataque de ZA.
      avpCirculo({x,z,y,r,...})   avpBanda({x,z,a,len,w,...})   avpMedia({x,z,a,r,abre,...}) abanico hacia "a" (abre: ángulo entero, medio círculo si falta)
-     opciones: grieta (0: no se triza) · luz (color de lo que se cuela, 0: nada) · cae:1 viene de arriba: cae gravilla y crece la sombra · chispa:1 electricidad en vez de luz
+     opciones: grieta (0: no se triza) · luz (color de lo que se cuela, 0: nada) · vela:0 sin nada en el borde (un charco que se queda) · cae:1 viene de arriba: cae gravilla y crece la sombra · chispa:1 electricidad en vez de luz
                 piel: con qué reacciona el piso (avisos-piso-pieles.js: losa, agua, rasgo, niebla)
      devuelven {paso(k), pega(), fin()}: pega = reventó · fin = se cortó o terminó. Se apagan solas
      avpOla({x,z,y,alto,piel})   onda que levanta el pavimento: {paso(radio, fuerza), fin()}
@@ -9,7 +9,7 @@
    A quien está adentro le tiembla el piso y le cruje. El servidor no dibuja: allá no hacen nada.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const AVPQ={piedras:900,gotas:420,polvo:0x9d927f,calida:0xffc88c,fria:0xbfd4e6,sigue:0.75}; // sigue: s que queda el piso roto después del golpe
+const AVPQ={piedras:900,gotas:700,polvo:0x9d927f,calida:0xffc88c,fria:0xbfd4e6,sigue:0.75}; // sigue: s que queda el piso roto después del golpe
 const AVP_NADA={paso(){},pega(){},fin(){}};
 let AVPS=null; // lo compartido: se arma con la primera
 function avpCirculo(o){return avpNueva({...o,q:0,len:o.r,w:o.r,a:0});}
@@ -43,9 +43,9 @@ c=mix(c,vec3(.010,.009,.008),cr);a=max(a,cr*.96);
 float te=chi>.5?step(.62,no(vec2(uT*17.,h*31.)))*(.5+.9*no(vec2(uT*41.,h*7.))):.75+.25*no(vec2(uT*7.,h*9.));float fo=max(smoothstep(w0*.62+px,w0*.1,e)*smoothstep(.006,.014,w0)*min(1.,w0*.7/px),smoothstep(wb*.5,.0,abs(D-.06))*step(.5,n)*.5)*en;vec3 br=luz*fo*smoothstep(.45,1.,k)*te*smoothstep(.35,.75,no(vW*.9+sem));
 float a2=(chi>.5?1.4:.8)*f;a*=f;`;
 // el polvo que sale por el borde: una cortina baja, que se ve de canto desde lejos
-const AVP_BORDE=`uniform vec3 cpo;void main(){float y=vL.y,x=vL.x;float g=no(vec2(x*1.5+sem,y*1.6-uT*1.5))*.6+no(vec2(x*4.1,y*3.4-uT*2.6+sem))*.4;
-float a=smoothstep(1.,.0,y+(g-.5)*1.3)*smoothstep(0.,.14,k)*(.34+.46*k)*(1.+.7*cae)*(.15+1.5*g*g*1.4)*smoothstep(0.,.22,y+.06*g)*f,a2=0.;vec3 c=cpo*(uLuz*.95+.17)*(.8+.4*g),br=luz*0.;c+=luz*.10*smoothstep(.5,1.,k)*(1.-y)*(1.-y);`;
-const avpU=o=>({k:{value:0},f:{value:1},alto:{value:0},q:{value:o.q},me:{value:o.me||0},cpo:{value:new THREE.Vector3(...AVP_PIEL[o.piel||"losa"].borde)},len:{value:o.len},wd:{value:o.w},gri:{value:o.grieta??1},cae:{value:o.cae?1:0},chi:{value:o.chispa?1:0},sem:{value:(o.x*7.3+o.z*3.1)%50},uT:AVPS.T,uLuz:AVPS.luz,luz:{value:new THREE.Color(o.luz??AVPQ.calida)}});
+const AVP_BORDE=`uniform vec3 cpo;uniform float cpa;void main(){float y=vL.y,x=vL.x;float g=no(vec2(x*1.5+sem,y*1.6-uT*1.5))*.6+no(vec2(x*4.1,y*3.4-uT*2.6+sem))*.4;
+float a=smoothstep(1.,.0,y+(g-.5)*1.3)*smoothstep(0.,.14,k)*(.34+.46*k)*(1.+.7*cae)*(.15+1.5*g*g*1.4)*smoothstep(0.,.22,y+.06*g)*f*cpa,a2=0.;vec3 c=cpo*(uLuz*.95+.17)*(.8+.4*g),br=luz*0.;c+=luz*.10*smoothstep(.5,1.,k)*(1.-y)*(1.-y);`;
+const avpU=o=>({k:{value:0},f:{value:1},alto:{value:0},q:{value:o.q},me:{value:o.me||0},cpa:{value:AVP_PIEL[o.piel||"losa"].vela??1},cpo:{value:new THREE.Vector3(...AVP_PIEL[o.piel||"losa"].borde)},len:{value:o.len},wd:{value:o.w},gri:{value:o.grieta??1},cae:{value:o.cae?1:0},chi:{value:o.chispa?1:0},sem:{value:(o.x*7.3+o.z*3.1)%50},uT:AVPS.T,uLuz:AVPS.luz,luz:{value:new THREE.Color(o.luz??AVPQ.calida)}});
 // una piedra quebrada de 1 m
 function avpRoca(){
   const g=new THREE.IcosahedronGeometry(0.5,0),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=0.72+0.5*_pbrHash(Math.round(p.getX(i)*97),Math.round(p.getY(i)*89+p.getZ(i)*71),9);p.setXYZ(i,p.getX(i)*k*1.25,p.getY(i)*k*0.8,p.getZ(i)*k);}g.computeVertexNormals();return g;
@@ -77,9 +77,9 @@ function avpNueva(o){
   const V=[],W=[],Y=[];for(let i=0;i<=B.length;i++){const [l,m]=B[i%B.length],[x,z]=en(l,m),y=avpAlto(x,z,o.y);V.push(x,y-0.04,z,x,y+1,z);W.push(i*0.4,0,i*0.4,1);if(i){const b=i*2;Y.push(b-2,b-1,b,b-1,b+1,b);}}
   const geo=(p,u,x)=>{const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(u,2));g.setIndex(x);return g;};
   const pi=AVP_PIEL[o.piel||"losa"],un=avpU(o),piso=new THREE.Mesh(geo(P,U,X),avpMat(AVP_VS,pi.piso(),un)),bor=new THREE.Mesh(geo(V,W,Y),avpMat(AVP_VS_BORDE,AVP_BORDE,un));
-  piso.renderOrder=2;bor.renderOrder=3;scene.add(piso,bor);
+  bor.visible=o.vela!==0;piso.renderOrder=2;bor.renderOrder=3;scene.add(piso,bor);
   // piedras: casi todas en el borde; adentro, sueltas
-  const R=[],mete=(l,m,g,b)=>{if(!pi.piedra)g=0;else g*=pi.piedra;const [x,z]=en(l,m);R.push({x,z,y:avpAlto(x,z,o.y),g,b,f:Math.random()*6.283,w:13+Math.random()*9,t:Math.random()*0.35,vx:0,vy:0,vz:0,h:0,o:clamp(o.q===1?l/o.len:Math.hypot(l,m)/o.len,0,1)});};
+  const R=[],mete=(l,m,g,b)=>{if(!pi.piedra||o.vela===0&&b)g=0;else g*=pi.piedra;const [x,z]=en(l,m);R.push({x,z,y:avpAlto(x,z,o.y),g,b,f:Math.random()*6.283,w:13+Math.random()*9,t:Math.random()*0.35,vx:0,vy:0,vz:0,h:0,o:clamp(o.q===1?l/o.len:Math.hypot(l,m)/o.len,0,1)});};
   B.forEach(([l,m],i)=>{if(i%2&&B.length>90)return;const j=()=>(Math.random()-0.5)*(pi.gota?1:0.34);mete(l+j(),m+j(),0.08+0.17*Math.random()**3,1);for(let n=Math.random()*3.2|0;n--;)mete(l+j()*1.6,m+j()*1.6,0.035+0.05*Math.random(),1);});
   const ar=o.q===0?3.14*o.len*o.len:o.q===1?2*o.len*o.w:o.me*o.len*o.len,nd=Math.min(46,Math.round(ar*0.9));
   for(let i=0;i<nd;i++){const u=Math.sqrt(Math.random())*o.len*0.95,b=o.q===2?(Math.random()*2-1)*o.me:Math.random()*6.283;if(o.q===1)mete(Math.random()*o.len,(Math.random()*2-1)*o.w,0.04+0.12*Math.random()**3,0);else mete(Math.cos(b)*u,Math.sin(b)*u,0.04+0.12*Math.random()**3,0);}
@@ -92,18 +92,19 @@ function avpNueva(o){
 // onda: una cresta de pavimento roto que corre
 function avpOla(o){
   if(SIN_DIBUJO||efectosMudos)return AVP_NADA;if(!AVPS)avpArma();
-  const N=72,g=new THREE.BufferGeometry(),X=[],U=[];for(let i=0;i<=N;i++){U.push(i,0,i,1);if(i){const b=i*2;X.push(b-2,b-1,b,b-1,b+1,b);}}
-  g.setAttribute("position",new THREE.BufferAttribute(new Float32Array((N+1)*6),3));g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));g.setIndex(X);
-  const un=avpU({...o,q:0,len:1,w:1,luz:0}),bor=new THREE.Mesh(g,avpMat(AVP_VS_BORDE,AVP_BORDE,un));bor.renderOrder=3;bor.frustumCulled=false;scene.add(bor);
-  const Z={o,pi:AVP_PIEL[o.piel||"losa"],un,bor,ola:true,N,r:0,k:1,t:0,fin_:0,R:Array.from({length:190},(_,i)=>({a:(i+Math.random()*0.7)/190*6.283,d:(Math.random()-0.5)*0.55,g:0.2+0.34*Math.random()**1.6,f:Math.random()*6.283})),paso(r,f){Z.r=r;Z.f=f;},fin(){if(!Z.fin_)Z.fin_=1e-6;}};
+  const N=72,g=new THREE.BufferGeometry(),X=[],U=[],pi=AVP_PIEL[o.piel||"losa"],m=pi.gota?3:2; // de polvo: una cortina · de agua: un lomo con sus dos lados
+  for(let i=0;i<=N;i++){for(let k=0;k<m;k++)U.push(i,k%2);if(i)for(let k=0;k<m-1;k++){const b=i*m+k;X.push(b-m,b-m+1,b,b-m+1,b+1,b);}}
+  g.setAttribute("position",new THREE.BufferAttribute(new Float32Array((N+1)*m*3),3));g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));g.setIndex(X);
+  const un=avpU({...o,q:0,len:1,w:1,luz:0}),bor=new THREE.Mesh(g,pi.gota?avpMat(AVP_VS,AVP_LOMO,un):avpMat(AVP_VS_BORDE,AVP_BORDE,un));bor.renderOrder=3;bor.frustumCulled=false;scene.add(bor);
+  const Z={o,pi,m,un,bor,ola:true,N,r:0,k:1,t:0,fin_:0,R:Array.from({length:190},(_,i)=>({a:(i+Math.random()*0.7)/190*6.283,d:(Math.random()-0.5)*0.55,g:0.2+0.34*Math.random()**1.6,f:Math.random()*6.283})),paso(r,f){Z.r=r;Z.f=f;},fin(){if(!Z.fin_)Z.fin_=1e-6;}};
   AVPS.L.push(Z);return Z;
 }
 // lo que barre en línea: misma cresta, pero derecha
 function avpFila(o){const Z=avpOla({x:0,z:0,...o});if(Z===AVP_NADA)return Z;Z.recta={x:0,z:0,a:0};Z.f=0;Z.paso=(x,z,a,r,f)=>{Object.assign(Z.recta,{x,z,a});Z.r=r;Z.f=f;};return Z;}
 const _avM=new THREE.Matrix4(),_avQ=new THREE.Quaternion(),_avE=new THREE.Euler(),_avP=new THREE.Vector3(),_avS=new THREE.Vector3();
-function avpPiedra(x,y,z,g,rx,ry,rz,fx=1,fy=0.75,gota=0){if(gota){if(AVPS.m<AVPQ.gotas&&g>0.01)AVPS.A.setMatrixAt(AVPS.m++,_avM.compose(_avP.set(x,y,z),_avQ.identity(),_avS.set(g*0.8,g*1.25,g*0.8)));return;}if(AVPS.n>=AVPQ.piedras||g<0.01)return;AVPS.I.setMatrixAt(AVPS.n++,_avM.compose(_avP.set(x,y,z),_avQ.setFromEuler(_avE.set(rx,ry,rz)),_avS.set(g*fx,g*fy,g)));}
+function avpPiedra(x,y,z,g,rx,ry,rz,fx=1,fy=0.75,gota=0){if(gota){g*=gota;if(AVPS.m<AVPQ.gotas&&g>0.01)AVPS.A.setMatrixAt(AVPS.m++,_avM.compose(_avP.set(x,y,z),_avQ.identity(),_avS.set(g*0.8,g*1.6,g*0.8)));return;}if(AVPS.n>=AVPQ.piedras||g<0.01)return;AVPS.I.setMatrixAt(AVPS.n++,_avM.compose(_avP.set(x,y,z),_avQ.setFromEuler(_avE.set(rx,ry,rz)),_avS.set(g*fx,g*fy,g)));}
 // una de cada una, escondidas, para que nada se compile a media pelea. La llama compilarEn (bucle.js) con la primera criatura que se carga
-function avpCalienta(g){if(!AVPS)avpArma();if(AVPS.cal)return;AVPS.cal=g;const c=new THREE.BoxGeometry(0.1,0.1,0.1);for(const [v,f] of [...Object.values(AVP_PIEL).map(q=>[AVP_VS,q.piso()]),[AVP_VS_BORDE,AVP_BORDE]]){const m=new THREE.Mesh(c,avpMat(v,f,avpU({q:0,len:1,w:1,x:0,z:0})));m.visible=false;g.add(m);}}
+function avpCalienta(g){if(!AVPS)avpArma();if(AVPS.cal)return;AVPS.cal=g;const c=new THREE.BoxGeometry(0.1,0.1,0.1);for(const [v,f] of [...Object.values(AVP_PIEL).map(q=>[AVP_VS,q.piso()]),[AVP_VS_BORDE,AVP_BORDE],[AVP_VS,AVP_LOMO]]){const m=new THREE.Mesh(c,avpMat(v,f,avpU({q:0,len:1,w:1,x:0,z:0})));m.visible=false;g.add(m);}}
 // cada cuadro (la llama ZA.update)
 function avpPaso(dt){
   if(!AVPS||!AVPS.L.length&&!AVPS.n&&!AVPS.m)return;AVPS.T.value=(AVPS.T.value+dt)%500;AVPS.n=AVPS.m=0;AVPS.oido-=dt;partLuz(AVPS.luz.value);
@@ -133,10 +134,12 @@ function avpZonaPaso(Z,dt,q){
 }
 function avpOlaPaso(Z,q){
   const {o,N,r,recta:q0}=Z,G=Z.pi.gota,ca=q0&&Math.cos(q0.a),sa=q0&&Math.sin(q0.a),A=Z.bor.geometry.attributes.position,a=A.array,f=clamp(Z.f??1,0,1)*q,al=o.alto*(0.45+0.55*f);Z.un.k.value=1;Z.un.f.value=clamp(f*1.6+0.15,0,1)*q;
-  for(let i=0;i<=N;i++){const b=i/N*6.283,x=q0?q0.x+ca*r*i/N:o.x+Math.cos(b)*r,z=q0?q0.z+sa*r*i/N:o.z+Math.sin(b)*r,y=avpAlto(x,z,o.y),u=q0?r*i/N:b*r;a.set([x,y-0.05,z,x,y+al*(G?2.2:1.25),z],i*6);Z.bor.geometry.attributes.uv.setX(i*2,u);Z.bor.geometry.attributes.uv.setX(i*2+1,u);}
-  A.needsUpdate=Z.bor.geometry.attributes.uv.needsUpdate=true;
-  if(q0){const n=Math.min(Z.R.length,Math.ceil(r/0.2)),cada=Z.R.length/n;for(let i=0;i<n;i++){const p=Z.R[i*cada|0],l=(i+0.5+p.d)/n*r,d=p.d*0.8,x=q0.x+ca*l-sa*d,z=q0.z+sa*l+ca*d,h=Math.abs(Math.sin(Z.t*(15+p.f)+p.f));avpPiedra(x,avpAlto(x,z,o.y)+al*h*(1-Math.abs(d)),z,(p.g*0.55+0.04)*Math.min(1,f*2),p.f+Z.t*7,p.f,Z.t*9,1,0.75,G);}return;} // gravilla que salta por donde pasa
-  if(G){for(const p of Z.R){const R=Math.max(0.2,r+p.d*1.6-0.2),x=o.x+Math.cos(p.a)*R,z=o.z+Math.sin(p.a)*R,h=Math.abs(Math.sin(Z.t*(5+p.f)+p.f*3));avpPiedra(x,avpAlto(x,z,o.y)+al*(0.2+1.3*h),z,p.g*0.42*q,0,0,0,1,1,1);}return;}
+  const uv=Z.bor.geometry.attributes.uv,m=Z.m;for(let i=0;i<=N;i++){const b=i/N*6.283,cx=q0?-sa:Math.cos(b),cz=q0?ca:Math.sin(b),x=q0?q0.x+ca*r*i/N:o.x+cx*r,z=q0?q0.z+sa*r*i/N:o.z+cz*r,y=avpAlto(x,z,o.y),u=q0?r*i/N:b*r;
+    if(m<3)a.set([x,y-0.05,z,x,y+al*1.25,z],i*6);else{const w=al*0.85,h=al*(0.85+0.3*Math.sin(u*1.7+Z.t*7)*Math.sin(u*0.61-Z.t*3)),t=q0?0:0.3*w;a.set([x-cx*w,y-0.03,z-cz*w,x+cx*t,y+h,z+cz*t,x+cx*w,y-0.03,z+cz*w],i*9);}
+    for(let k=0;k<m;k++)uv.setX(i*m+k,u);}
+  A.needsUpdate=uv.needsUpdate=true;
+  if(q0){const n=Math.min(Z.R.length,Math.ceil(r/0.2)),cada=Z.R.length/n;for(let i=0;i<n;i++){const p=Z.R[i*cada|0],l=(i+0.5+p.d)/n*r,d=p.d*0.8,x=q0.x+ca*l-sa*d,z=q0.z+sa*l+ca*d,h=Math.abs(Math.sin(Z.t*(15+p.f)+p.f));avpPiedra(x,avpAlto(x,z,o.y)+al*(G?0.6+0.8*h:h*(1-Math.abs(d))),z,(G?p.g*0.2:p.g*0.55+0.04)*Math.min(1,f*2),p.f+Z.t*7,p.f,Z.t*9,1,0.75,G);}return;} // gravilla que salta por donde pasa
+  if(G){for(const p of Z.R){const R=Math.max(0.2,r+p.d*1.6),x=o.x+Math.cos(p.a)*R,z=o.z+Math.sin(p.a)*R,h=Math.abs(Math.sin(Z.t*(5+p.f)+p.f*3));avpPiedra(x,avpAlto(x,z,o.y)+al*(0.5+0.9*h),z,p.g*0.2*q,0,0,0,1,1,1);}return;}
   const n=clamp(Math.ceil(r*6.283/0.42),24,Z.R.length),cada=Z.R.length/n;
   for(let i=0;i<n;i++){const p=Z.R[i*cada|0],R=Math.max(0.2,r+p.d-0.1),x=o.x+Math.cos(p.a)*R,z=o.z+Math.sin(p.a)*R,s=1-Math.abs(p.d)/0.5;avpPiedra(x,avpAlto(x,z,o.y)+al*0.62*s,z,(p.g+0.12)*(0.6+0.4*f)*q,p.f,-p.a,0.7-p.d*2.4,1.35,0.6);} // losas inclinadas hacia afuera
 }
