@@ -1,15 +1,15 @@
 /* Metrorunners · js/juego/jefe-tendido-vista.js — el Tendido en pantalla: cuerpo, luces, rayos, sonido y caída. Cómo pisa y trepa está en jefe-tendido-marcha.js.
    Las reglas están en jefe-tendido.js; aquí solo se dibuja lo que dicen e.ten (acción, superficie, fachada, bornes) y la posición que llega.
-   Son dos mallas con un mismo esqueleto, 3,6 veces más grande: la carne (t_tendido_carne) y lo duro (t_tendido).
-   El pelo, las mantas y los envueltos cuelgan derecho aunque ande por la pared (tenCuelga); cuando se carga, la estática levanta el pelo, se le
-   encienden las marcas de rayo de la piel y la descarga de la panza, y la chispa trepa por los cuernos.
+   Un hombre enorme cuelga entre dos postes, que son sus antebrazos. Son dos mallas con un mismo esqueleto, 3,6 veces más grande: la carne (t_tendido_carne) y lo duro
+   (t_tendido: crucetas, loza, peldaños y los dos compañeros envueltos). Los cables que lo sostienen los tiende jefe-tendido-cables.js.
+   El pelo y los envueltos cuelgan derecho aunque ande por la pared (tenCuelga); cuando se carga, la estática levanta el pelo, se le encienden las marcas de rayo de la
+   piel y la descarga que lleva entre las costillas, la corriente corre por los cables y un arco salta de una cruceta a la otra.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const TEN_PIEL={grano:4,hondo:0.0028,mojado:0.3,carne:0.35,sangre:0x2c0c06,pecho:[0,2.38,-0.24,0.2,0.012]}; // acabado (jefes-piel.js)
+const TEN_PIEL={grano:4,hondo:0.0028,mojado:0.3,carne:0.35,sangre:0x2c0c06,pecho:[0,1.62,-0.42,0.24,0.012]}; // acabado (jefes-piel.js)
+const TEN_LUZ=[0,1.292,0.012]; // la descarga
 const TENV={pide:null,geo:null,caidos:[],fx:[]};
-const TEN_CUERNO=[[0.093,2.985,-0.357],[0.123,3.113,-0.347],[0.193,3.253,-0.327],[0.303,3.363,-0.307],[0.473,3.413,-0.287]]; // por donde trepa la chispa (el izquierdo, en espejo)
-
-// dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carne) y lo duro: cruceta, cuernos, transformador, mantas y envueltos (tools/blender/jefes/tendido.py)
+// dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carne) y lo duro: crucetas, loza, peldaños y envueltos (tools/blender/jefes/tendido.py)
 const TEN_MALLAS=["t_tendido_carne","t_tendido"];
 function tendidoTrae(){
   return TENV.pide||(TENV.pide=Promise.all(TEN_MALLAS.map(_trajeArchivo)).then(()=>{
@@ -41,15 +41,15 @@ function jefxEsqueleto(HU,ORI){
   return{raiz,h,o};
 }
 function tenLuces(zm,raiz,h){
-  // los tres bornes de loza, la chispa de los cuernos y el cable del latigazo
-  const bor=TEN_BORNES.map(p=>{const s=tenBrillo(0x9ad8ff,0);s.position.set(p[0],p[1]+0.06-TEN_ORI.cuerpo[1],p[2]-TEN_ORI.cuerpo[2]);s.scale.setScalar(0.28);h.cuerpo.add(s);return s;});
-  const arco=tenHilo(9,0xd8f0ff,true),halo=tenBrillo(0x9ad8ff,0),lat=tenHilo(36,0x0c0b0e,false,10);scene.add(lat);h.cabeza.add(arco,halo);
-  // la descarga que lleva en la panza abierta
-  const pan=tenBrillo(0x6fc0ff,0);pan.position.set(0,1.44-TEN_ORI.cuerpo[1],-0.06-TEN_ORI.cuerpo[2]);h.cuerpo.add(pan);
-  const chi=[0,1].map(()=>{const c=tenHilo(8,0xbfe4ff,true);h.cuerpo.add(c);return c;});
-  zm.g.add(raiz);zm.K={player:raiz,h,bor,arco,halo,lat,pan,chi};
+  // los tres bornes de loza del espinazo y el cable del latigazo
+  const bor=TEN_BORNES.map(([x,y,z,b])=>{const s=tenBrillo(0x9ad8ff,0),o=TEN_ORI[b];s.position.set(x-o[0],y+0.03-o[1],z+0.02-o[2]);s.scale.setScalar(0.28);h[b].add(s);return s;});
+  const arco=tenHilo(18,0xd8f0ff,true),halo=tenBrillo(0x9ad8ff,0),lat=tenHilo(36,0x0c0b0e,false,10);scene.add(lat);raiz.add(arco,halo);
+  // la descarga que lleva entre las costillas abiertas
+  const pan=tenBrillo(0x6fc0ff,0);pan.position.set(0,TEN_LUZ[1]-TEN_ORI.cuerpo[1],TEN_LUZ[2]-TEN_ORI.cuerpo[2]);h.cuerpo.add(pan);
+  const chi=[0,1].map(()=>{const c=tenHilo(8,0xbfe4ff,true);h.cuerpo.add(c);return c;}),cor=[0,1,2,3].map(()=>{const c=tenHilo(TENC.n,0xbfe4ff,true);raiz.add(c);return c;}),pts=n=>Array.from({length:n},()=>new THREE.Vector3());
+  zm.g.add(raiz);zm.K={player:raiz,h,bor,arco,halo,lat,pan,chi,cor,corP:pts(TENC.n),arcP:pts(18),cab:tenCablesHaz(raiz)};
 }
-// un hilo con grosor que se vuelve a tender cada cuadro: rayos, chispa de los cuernos y cable. pon(P, r): n puntos · lados: cuántas caras tiene alrededor; con más de 4 recibe la luz
+// un hilo con grosor que se vuelve a tender cada cuadro: rayos, la corriente de la cruceta y cable. pon(P, r): n puntos · lados: cuántas caras tiene alrededor; con más de 4 recibe la luz
 function tenHilo(n,col,luz,lados=4){
   const g=new THREE.BufferGeometry(),A=new Float32Array(n*lados*3),N=lados>4?new Float32Array(n*lados*3):null,I=[];for(let i=0;i<n-1;i++)for(let k=0;k<lados;k++){const a=i*lados+k,b=i*lados+(k+1)%lados;I.push(a,b,a+lados,b,b+lados,a+lados);}
   g.setAttribute("position",new THREE.BufferAttribute(A,3));if(N)g.setAttribute("normal",new THREE.BufferAttribute(N,3));g.setIndex(I);
@@ -133,30 +133,31 @@ function tendidoAnima(e,dt){
   raiz.position.copy(_tL);raiz.rotation.set(p,0,0);
   // cuerpo: alto según dónde anda y qué hace
   const pared=Math.abs(Math.sin(p)),u=clamp(a.t/(a.T||1),0,1);
-  let baja=pared*0.98,cab=0,cue=0,ade=0,pec=0,ala=0,boca=0,rol=0,yace=0; // pec, cab, cue: + se echa hacia atrás · ala: 0 a 1, cuánto se abren las mantas · yace: 0 a 1, cuánto se le derrumban las extremidades
+  let baja=pared*0.8,cab=0,cue=0,ade=0,pec=0,rol=0,yace=0; // pec, cab, cue: + se echa hacia atrás · yace: 0 a 1, cuánto se le derrumban las extremidades
   const gp=a.t/(TEN.postes.junta+TEN.postes.cae);
   switch(a.acc){
-    case"agacha":{const k=ariSuave(a.t/TEN.salto.agacha);baja+=0.55*k;cue=-0.25*k;pec=-0.3*k;ala=0.3*k;break;}
-    case"vuela":baja+=-0.1;cue=0.2*Math.sin(Math.PI*u)-0.1;pec=0.3*Math.sin(Math.PI*u);ala=1;break;
+    case"agacha":{ // se echa atrás y sienta la cadera: los tendones que van de los codos al lomo se estiran, como una honda
+      const k=ariSuave(a.t/TEN.salto.agacha);baja+=0.18*k;ade=0.24*k;cue=0.34*k;pec=0.3*k;break;}
+    case"vuela":baja+=-0.1;cue=0.2*Math.sin(Math.PI*u)-0.1;pec=0.3*Math.sin(Math.PI*u);break;
     case"aterriza":{const k=Math.exp(-a.t*6)*Math.cos(a.t*12);baja+=0.6*Math.max(0,k);cue=0.15*k;pec=-0.4*k;break;}
-    case"salta":case"rebota":{const k=ariSuave(a.t/(a.acc==="salta"?TEN.desplome:TEN.rebote).aviso);baja+=0.5*k;cue=-0.2*k;pec=0.35*k;cab=-0.5*k;ala=0.6*k;break;}
-    case"cae":cue=0.25;pec=0.3;cab=-0.4;ala=1;baja-=0.2;boca=1;break;
-    case"golpe":{const k=Math.max(0,1-a.t/1.1);baja+=0.85*k;cue=-0.1*k;pec=-0.45*k;break;}
+    case"salta":case"rebota":{const k=ariSuave(a.t/(a.acc==="salta"?TEN.desplome:TEN.rebote).aviso);baja+=0.5*k;cue=-0.2*k;pec=0.35*k;cab=-0.5*k;break;}
+    case"cae":cue=0.25;pec=0.3;cab=-0.4;baja-=0.2;break;
+    case"golpe":{const k=Math.max(0,1-a.t/1.1);baja+=0.68*k;cue=-0.1*k;pec=-0.45*k;break;}
     case"latigo":{const k=a.t/TEN.latigazo.aviso,w=ariSuave(k/0.8),z=clamp((k-0.88)/0.12,0,1);pec=0.55*w-0.9*z;cab=0.6*w-0.9*z;cue=0.1*w;ade=0.12*w-0.25*z;break;}
     case"vivo":{const k=Math.max(0,1-a.t/0.7);pec=-0.4*k;cab=-0.35*k;ade=-0.12*k;break;}
-    case"iza":pec=0.35;cab=0.2;boca=0.5;ala=0.3;break;
-    case"muerde":pec=-0.15;cab=-0.15+Math.sin(t*22)*0.12;boca=0.6+0.4*Math.sin(t*18);break;
-    case"carga":case"rueda":{const k=ariSuave(a.t/0.9);baja-=0.3*k;pec=0.4*k;cab=0.35*k;ala=0.45*k;boca=k;m.trem=0.012;break;}
-    case"arco":{const k=Math.max(0,1-a.t/0.6);baja-=0.2*k;pec=0.25*k+Math.sin(a.t*30)*0.03;cab=0.2*k;ala=0.4*k;boca=k;break;}
-    case"postes":{const k=ariSuave(gp/0.6),z=clamp((gp-0.82)/0.18,0,1);baja-=0.35*k*(1-z);baja+=0.35*z*Math.exp(-Math.max(0,gp-1)*3);cue=0.22*k*(1-z);pec=0.45*k*(1-z)-0.35*z;cab=0.3*k*(1-z)-0.2*z;ala=0.8*k*(1-0.6*z);boca=k;m.trem=0.01;break;}
+    case"iza":pec=0.35;cab=0.2;break;
+    case"muerde":pec=-0.15;cab=-0.15+Math.sin(t*22)*0.12;break;
+    case"carga":case"rueda":{const k=ariSuave(a.t/0.9);baja-=0.3*k;pec=0.4*k;cab=0.35*k;m.trem=0.012;break;}
+    case"arco":{const k=Math.max(0,1-a.t/0.6);baja-=0.2*k;pec=0.25*k+Math.sin(a.t*30)*0.03;cab=0.2*k;break;}
+    case"postes":{const k=ariSuave(gp/0.6),z=clamp((gp-0.82)/0.18,0,1);baja-=0.35*k*(1-z);baja+=0.35*z*Math.exp(-Math.max(0,gp-1)*3);cue=0.22*k*(1-z);pec=0.45*k*(1-z)-0.35*z;cab=0.3*k*(1-z)-0.2*z;m.trem=0.01;break;}
     case"estaca":pec=-0.25+Math.sin(a.t*10.5)*0.08;cab=0.1;baja+=0.12;break;
-    case"pisa":{const k=ariSuave(a.t/TEN.descarga.aviso);cue=0.2*k;pec=0.3*k;baja-=0.2*k;ala=0.4*k;break;}
+    case"pisa":{const k=ariSuave(a.t/TEN.descarga.aviso);cue=0.2*k;pec=0.3*k;baja-=0.2*k;break;}
     case"descarga":{const k=Math.max(0,1-a.t*1.5);baja+=0.3*k;cue=-0.08*k;pec=-0.3*k;break;}
-    case"chispazo":m.trem=0.05;baja+=0.25;pec=Math.sin(t*23)*0.12-0.1;cab=Math.sin(t*31)*0.25;boca=1;break;
-    case"derribado":{const k=ariSuave(a.t/0.25),z=ariSuave((a.t-TEN.derribado+0.9)/0.9);yace=0.6*k*(1-z);baja+=1.12*k*(1-0.6*z);rol=0.16*k*(1-z);cue=-0.12*Math.exp(-a.t*3)-0.1*k*(1-z);}m.trem=a.t<TEN.derribado-1?0.03:0;pec=-0.5;cab=-0.4;break;
-    case"muere":{ // cede el brazo izquierdo, el cuerpo se va sobre él, rebota, y al final se desploma el crucificado
+    case"chispazo":m.trem=0.05;baja+=0.25;pec=Math.sin(t*23)*0.12-0.1;cab=Math.sin(t*31)*0.25;break;
+    case"derribado":{const k=ariSuave(a.t/0.25),z=ariSuave((a.t-TEN.derribado+0.9)/0.9);yace=0.6*k*(1-z);baja+=0.98*k*(1-0.6*z);rol=0.16*k*(1-z);cue=-0.12*Math.exp(-a.t*3)-0.1*k*(1-z);}m.trem=a.t<TEN.derribado-1?0.03:0;pec=-0.25;cab=-0.4;break;
+    case"muere":{ // cede el brazo izquierdo, el cuerpo se va sobre él, rebota, y al final se le va la cabeza
       const k=ariSuave(a.t/1.05),re=a.t>1?Math.exp(-(a.t-1)*5)*Math.sin((a.t-1)*14)*0.07:0;
-      yace=k;baja+=(1.29*k-re)*(1-pared);rol=0.42*Math.sin(Math.PI*clamp(a.t/1.6,0,1))*k+0.17*k;cue=-0.3*Math.sin(Math.PI*clamp(a.t/1.2,0,1));ade=-0.1*k;pec=-1.3*ariSuave((a.t-0.8)/1.1);cab=-0.7*ariSuave((a.t-1)/1.2);break;}
+      yace=k;baja+=(1.13*k-re)*(1-pared);rol=0.42*Math.sin(Math.PI*clamp(a.t/1.6,0,1))*k+0.17*k;cue=-0.16*Math.sin(Math.PI*clamp(a.t/1.2,0,1))-0.2*k;ade=-0.1*k;pec=-0.25*ariSuave((a.t-0.5)/0.9);cab=-0.8*ariSuave((a.t-0.9)/1.0);break;}
     case"seva":baja+=0.4*u;break;
   }
   if(!["carga","rueda","postes","chispazo","derribado"].includes(a.acc))m.trem*=Math.exp(-6*dt);
@@ -170,47 +171,38 @@ function tendidoAnima(e,dt){
   C.position.set(c0[0]+Math.sin(fa+0.6)*0.06*m.mar+m.car*0.07+trx,c0[1]-m.baja-Math.max(0,Math.cos(fa*2-0.9))*0.045*m.mar-peso*0.09+Math.sin(t*1.3)*0.015*vivo,c0[2]+ade);const ro=sua("rol",rol,8);sua("yace",yace,9);
   C.rotation.set(cue+cueR*0.2+Math.sin(fa*2)*0.03*m.mar+trx,Math.sin(fa)*0.05*cul,Math.sin(fa+0.6)*0.05*m.mar-m.car*0.08+trx*0.5+ro);
   const enc=sua("enc",a.acc==="agacha"?ariSuave(a.t/TEN.salto.agacha):a.acc==="vuela"?-Math.sin(Math.PI*Math.min(1,u*1.6))*0.8:0,14); // el lomo se encoge antes del salto y se estira en el aire
-  h.de.rotation.set(-0.16*enc-0.04*Math.sin(fa*2+1)*m.mar,-Math.sin(fa+0.5)*0.11*cul,Math.sin(fa)*0.05*cul);h.tra.rotation.set(0.24*enc+0.05*Math.sin(fa*2)*m.mar,Math.sin(fa-0.5)*0.13*cul,-Math.sin(fa)*0.05*cul);
-  h.co0.rotation.set(0.1*Math.sin(t*1.1)-0.4*enc,Math.sin(fa-1.2)*0.2*cul+Math.sin(t*0.8)*0.12*vivo,0);h.co1.rotation.set(0.12*Math.sin(t*1.1-0.7)-0.4*enc,Math.sin(fa-2)*0.3*cul+Math.sin(t*0.8-0.8)*0.18*vivo,0);
+  const pe=sua("pec",pec,a.acc==="latigo"?22:9);h.de.rotation.set(pe*0.55-0.16*enc-0.04*Math.sin(fa*2+1)*m.mar+cueR*0.1,-Math.sin(fa+0.5)*0.11*cul+(m.mY||0)*0.14,Math.sin(fa)*0.05*cul);h.tra.rotation.set(0.24*enc+0.05*Math.sin(fa*2)*m.mar,Math.sin(fa-0.5)*0.13*cul,-Math.sin(fa)*0.05*cul);
   tenPies(e,dt,v,K);
   tenMiembros(e,dt,K,pared);
   // torso y cabeza: se echan con el ataque y miran al jugador de este PC
   let mY=0,mX=0;if(vivo&&a.acc!=="derribado"){h.cuerpo.updateMatrixWorld(true);_tR.set(st.x,st.y+1.2,st.z);h.cuerpo.worldToLocal(_tR);_tR.x-=TEN_ORI.cuello[0];_tR.y-=TEN_ORI.cuello[1]-TEN_ORI.cuerpo[1];_tR.z-=TEN_ORI.cuello[2]-TEN_ORI.cuerpo[2];
     const yaw=Math.atan2(-_tR.x,-_tR.z);if(Math.abs(yaw)<2){mY=clamp(yaw,-1.1,1.1);mX=clamp(Math.atan2(_tR.y,Math.hypot(_tR.x,_tR.z)),-0.8,0.5);}}
   sua("mY",mY,4);sua("mX",mX,4);
-  const pe=sua("pec",pec,a.acc==="latigo"?22:9),ca2=sua("cab",cab,a.acc==="latigo"?22:10),al=sua("ala",ala,5),res=Math.sin(t*1.6)*0.02*vivo,cg=sua("cg",vivo?tenCarga(a):0,7);
-  h.cintura.rotation.set(pe*0.35+res*0.5,m.mY*0.12,-Math.sin(fa)*0.04*m.mar);h.pecho.rotation.set(pe*0.65+res+cueR*0.1,m.mY*0.2,-Math.sin(fa)*0.05*m.mar);
+  const ca2=sua("cab",cab,a.acc==="latigo"?22:10),cg=sua("cg",vivo?tenCarga(a):0,7);
   h.cuello.rotation.set(m.mX*0.35+ca2*0.4+0.12,m.mY*0.35,Math.sin(t*0.7)*0.06*vivo);h.cabeza.rotation.set(m.mX*0.4+ca2*0.6-cabR*0.3,m.mY*0.35,Math.sin(t*0.45)*0.12*vivo+cabR*0.1);
-  // brazos amarrados: se tensan con la carga y las manos tiritan
-  for(const [l,i] of [["R",1],["L",-1]]){const ten=Math.max(cg,a.acc==="muerde"?0.6:0),tb=Math.sin(t*(2.1+i*0.2)+i)*0.04*vivo;h["sh"+l].rotation.set(0,i*(0.1*ten+tb*0.5),i*(0.06*ten));h["el"+l].rotation.set(0,i*(-0.16*ten-tb),0);h["wr"+l].rotation.set(Math.sin(t*27+i)*0.12*ten+tb,0,i*(-0.3+0.7*ten+Math.sin(t*1.3+i)*0.1*vivo));}
   // lo que cuelga: el aire lo lleva hacia atrás y la caída lo levanta
   _tL.copy(m.vel).applyQuaternion(_tQ.copy(e.g.quaternion).invert());
   const atras=sua("atras",clamp(-_tL.z*0.05,-0.5,0.9),4),lad=sua("lad",clamp(_tL.x*0.05,-0.6,0.6),4),sue=sua("sue",clamp(-m.vel.y*0.07,-0.3,1.7),6);
   raiz.updateMatrixWorld(true);
   for(const [l,i] of [["R",1],["L",-1]]){
     const on=Math.sin(t*1.7+i)*0.04,pp=cg*(1+0.1*Math.sin(t*9+i)),su=Math.max(0,sue),H=h["mel"+l+0];
-    tenCuelga(e,H,0.25*pp-atras*0.4-su*0.3+on*0.5,i*(0.03+1.1*pp+su*0.4)-lad*0.5);
-    for(let j=1;j<4;j++)h["mel"+l+j].rotation.set(0.1*pp-atras*0.22+on*(0.8+j*0.4),0,i*(0.36*pp+su*0.25)-lad*0.2+Math.sin(t*(2.1+5*cg)+i-j*0.7)*(0.03+0.08*cg));
-    // las mantas: caen a plomo; el viento y el salto las abren, sin pasar nunca de la horizontal
-    const V=h["vel"+l+0],fl=Math.sin(t*(3+al*6)+i*0.6)*(0.04+0.12*Math.max(al,Math.min(1,v/8))),ab=clamp(atras*0.6+al*0.55+su*0.45,-0.2,1.15);
-    tenCuelga(e,V,-0.05-ab+fl,i*al*0.2-lad*0.4);h["vel"+l+1].rotation.set(-ab*0.2+fl*1.2,0,i*al*0.1);h["vel"+l+2].rotation.set(-ab*0.15+Math.sin(t*(3+al*6)-1+i)*0.12,0,0);
+    tenCuelga(e,H,0.25*pp-atras*0.4-su*0.3+on*0.5,i*(0.03+0.5*pp+su*0.4)-lad*0.5);
+    for(let j=1;j<4;j++)h["mel"+l+j].rotation.set(0.1*pp-atras*0.22+on*(0.8+j*0.4),0,i*(0.2*pp+su*0.25)-lad*0.2+Math.sin(t*(2.1+5*cg)+i-j*0.7)*(0.03+0.08*cg));
   }
   tenCuelga(e,h.pel0,-atras*0.5-Math.max(0,sue)*0.5-0.9*cg,-lad*0.5);h.pel1.rotation.set(-atras*0.3-0.3*cg+Math.sin(t*1.5)*0.03,0,Math.sin(t*1.2)*0.04);h.pel2.rotation.set(-atras*0.3-0.3*cg+Math.sin(t*1.5-0.7)*0.05,0,Math.sin(t*1.2-0.7)*0.06);
-  // los envueltos se mecen; si el cuerpo baja, quedan tendidos
-  const echa=clamp((m.baja-0.35)/0.45,0,1)*(1-pared);
-  for(let i=0;i<3;i++)tenCuelga(e,h["cap"+i],(i===2?-1.35:i?1.35:1.2)*echa-atras*0.7+Math.sin(t*(1.1+i*0.17)+i*2)*0.08*vivo+(a.acc==="chispazo"?Math.sin(t*30+i)*0.2:0),-lad*0.7+Math.sin(t*(0.9+i*0.2)+i)*0.07*vivo);
-  // luces: helechos de la piel, bornes y la chispa que trepa por los cuernos
+  // los envueltos se mecen; si se derrumba, quedan tendidos
+  const echa=clamp(((m.yace||0)-0.35)/0.45,0,1)*(1-pared);
+  for(let i=0;i<2;i++)tenCuelga(e,h["cap"+i],(i?1.35:1.2)*echa-atras*0.7+Math.sin(t*(1.1+i*0.17)+i*2)*0.08*vivo+(a.acc==="chispazo"?Math.sin(t*30+i)*0.2:0),-lad*0.7+Math.sin(t*(0.9+i*0.2)+i)*0.07*vivo);
+  // luces: helechos de la piel, bornes, descarga y corriente
   const apag=a.acc==="derribado"||a.acc==="chispazo"||!vivo,luz=!vivo?0:apag?(Math.random()<0.15?1.5:0.1):0.45+0.15*Math.sin(t*1.6)+cg*(2.4+Math.random()*0.8);
   for(const g of TENV.geo||[]){const b=g.userData.mat&&g.userData.mat.userData.br;if(b)b.value=luz;}
   K.pan.material.opacity=clamp(0.22+luz*0.34,0,0.95)*vivo;K.pan.scale.setScalar(1.15+0.3*Math.min(luz,2.5)+0.05*Math.sin(t*23));
   tenChispas(K,luz,dt);
   K.bor.forEach((b,i)=>{b.material.opacity=(a.bornes&1<<i)&&vivo?0.12+cg*(0.6+0.3*Math.random()):0;b.scale.setScalar(0.28+cg*0.25);});
-  const sal=vivo&&!apag&&(cg>0.5||Math.random()<0.02||m.sal>0);K.arco.visible=false;K.halo.material.opacity=0;
-  if(sal){
-    if(!(m.sal>0))m.sal=1;m.sal-=dt*(cg>0.5?1.6:2.2);const c=clamp(1-m.sal,0,1)*(TEN_CUERNO.length-1.001),i=c|0,f=c-i,A=TEN_CUERNO[i],Z=TEN_CUERNO[i+1],o=TEN_ORI.cabeza,x=lerp(A[0],Z[0],f),y=lerp(A[1],Z[1],f)-o[1],z=lerp(A[2],Z[2],f)-o[2];
-    for(let k=0;k<9;k++){const q=k/8,j=k&&k<8?0.035:0;(TENV.P9=TENV.P9||Array.from({length:9},()=>new THREE.Vector3()))[k].set(lerp(-x,x,q)+(Math.random()-0.5)*j,y+Math.sin(q*Math.PI)*x*0.45+(Math.random()-0.5)*j*1.6,z+(Math.random()-0.5)*j);}
-    K.arco.pon(TENV.P9,0.007+0.004*Math.random());K.halo.position.set(0,y+x*0.3,z);K.halo.scale.setScalar(0.35+x*1.6);K.halo.material.opacity=0.25+0.45*cg*Math.random();
-  }
+  // los cables y la corriente que les corre; de vez en cuando, y siempre que se carga, el arco sube entre las dos crucetas
+  tenCables(K,dt,apag&&vivo?1:cg*0.7);tenCorriente(K,apag&&vivo?0.6:vivo?cg:0,dt);
+  const sal=vivo&&!apag&&(cg>0.5||Math.random()<0.006||m.sal>0);K.arco.visible=false;K.halo.material.opacity=0;
+  if(sal){if(!(m.sal>0))m.sal=1;m.sal-=dt*(cg>0.5?1.6:2.2);tenArco(K,clamp(1-m.sal,0,1),cg);}
   if(cg>0.5&&Math.random()<0.2*cg){K.bor[(Math.random()*3)|0].getWorldPosition(_tW);puff(_tW.x,_tW.y,_tW.z,2,0xcfeaff,3,2,12,0.15);}
   if((a.acc==="chispazo"||a.acc==="derribado"&&Math.random()<0.3)&&Math.random()<0.4){h.cuerpo.getWorldPosition(_tW);puff(_tW.x+simRR(-2,2),_tW.y+simRR(0,3),_tW.z+simRR(-2,2),3,0xcfeaff,4,3,12,0.15);}
   tenLatigo(e,K,t);
@@ -223,7 +215,7 @@ function tenChispas(K,luz,dt){
   for(const c of K.chi){
     if((c.t=(c.t||0)-dt)>0)continue;
     if(luz<0.2||Math.random()>0.25+0.3*luz){c.visible=false;c.t=0.04+Math.random()*0.12;continue;}
-    const s=Math.random()<0.5?-1:1,o=TEN_ORI.cuerpo,x=s*(0.16+Math.random()*0.2),y=1.25+Math.random()*0.3-o[1],z=-0.38+Math.random()*0.72-o[2],y0=1.44-o[1],z0=-0.06-o[2];c.t=0.035+Math.random()*0.05;
+    const s=Math.random()<0.5?-1:1,o=TEN_ORI.cuerpo,x=s*(0.16+Math.random()*0.2),y=TEN_LUZ[1]-0.16+Math.random()*0.36-o[1],z=TEN_LUZ[2]-0.34+Math.random()*0.4-o[2],y0=TEN_LUZ[1]-o[1],z0=TEN_LUZ[2]-o[2];c.t=0.035+Math.random()*0.05;
     for(let i=0;i<8;i++){const u=i/7,j=i&&i<7?0.055:0;_chP[i].set(x*u+(Math.random()-0.5)*j,lerp(y0,y,u)+(Math.random()-0.5)*j,lerp(z0,z,u)+(Math.random()-0.5)*j);}
     c.pon(_chP,0.0035+0.004*Math.random());
   }

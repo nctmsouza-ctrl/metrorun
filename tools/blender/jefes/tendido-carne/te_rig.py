@@ -1,57 +1,49 @@
 # El Tendido: escultura (TE.py) -> modelo de juego. Brazo y pierna se hornean una vez y el lado izquierdo es su espejo, con la misma textura
-# uso: python3 rig/te_rig.py [m: solo malla y pesos] · guarda lo horneado en rig/: si cambia una escultura, borrar sus te_*.npz de ahí
+# uso: python3 rig/te.py [m: solo malla y pesos] · guarda lo horneado en rig/: si cambia una escultura, borrar sus te_*.npz de ahí
 import sys,os,json,struct,io,pickle,time; sys.path.insert(0,'/root/w'); solo='m' in sys.argv[1:]; sys.argv=['x','ow','-']
 from fin import *; from comun import rfr; import math; from PIL import Image; from scipy.ndimage import gaussian_filter
 sal='/root/w/rig'; M20=20.; W_=H_=4096; V=lambda *a:np.array(a,'f8')
 ex=pickle.load(open('/root/w/te_x.pkl','rb')); cab=dict(ex)['cab']; J=cab['J']; nk=cab['nk']; MA={k:np.load(f'/root/w/te_mano_{k}.npy',allow_pickle=True)[0] for k in 'ap'}
 def seg(P,a,b): a,b=np.asarray(a,'f8'),np.asarray(b,'f8'); t=np.clip(((P-a)@(b-a))/max((b-a)@(b-a),1e-9),0,1); return np.linalg.norm(P-a-t[:,None]*(b-a),axis=1)
 # ---------- huesos {nombre:(padre,(x,y,z) en unidades de la escultura)}
-H=dict(cuerpo=(None,(0,-4.,37.)),tra=('cuerpo',(0,-10.5,38.)),del_=('cuerpo',(0,1.5,38.5))); H['de']=H.pop('del_')
-H['co0']=('tra',(0,-21.8,37.6)); H['co1']=('co0',(0,-24.,32.5))
-H['cintura']=('de',(0,3.4,42.6)); H['pecho']=('cintura',(0,3.5,46.3)); H['cuello']=('pecho',tuple(J['neck01'])); H['cabeza']=('cuello',tuple(cab['hj']))
-for s,l in((1,'R'),(-1,'L')):
-    for a,b,p in(('sh','upperarm01','pecho'),('el','lowerarm01','sh'),('wr','wrist','el')): H[a+l]=(p if p=='pecho' else p+l,tuple(J[b+'.'+l]))
+AC_=json.load(open('/root/w/te_am_c.json')); AA_=json.load(open('/root/w/te_am_a.json')); CZ,EJ=[np.array(q) for q in AC_['cruceta'][0]]
+H=dict(cuerpo=(None,(0,-4.5,31.)),tra=('cuerpo',(0,-11.,26.8)),de=('cuerpo',(0,1.5,32.5))); H['cuello']=('de',tuple(J['neck01'])); H['cabeza']=('cuello',tuple(cab['hj']))
 hj=np.array(cab['hj'])
 for s,l in((1,'R'),(-1,'L')):   # pelo por delante, y mantas en la cruceta
     q=[(s*1.9,hj[1]+2.3,hj[2]+2.6),(s*2.2,hj[1]+4.3,hj[2]-3.2),(s*2.5,hj[1]+4.9,hj[2]-9.5),(s*2.8,hj[1]+5.2,hj[2]-16)]; p='cabeza'
     for i,x in enumerate(q): H[f'mel{l}{i}']=(p,x); p=f'mel{l}{i}'
-    q=[(s*12.6,2.6,50.2),(s*12.9,1.8,46.2),(s*13.3,.8,42.2)]; p='pecho'
-    for i,x in enumerate(q): H[f'vel{l}{i}']=(p,x); p=f'vel{l}{i}'
 p='cabeza'
 for i,x in enumerate([(0,hj[1]-2.6,hj[2]+1.0),(0,hj[1]-4.4,hj[2]-6),(0,hj[1]-5.6,hj[2]-13)]): H[f'pel{i}']=(p,x); p=f'pel{i}'
-for i,x in enumerate([(3.0,-9.5,27.5),(-3.3,-11.5,27.0),(.2,-15.5,29.5)]): H['cap%d'%i]=('cuerpo',x)
 LIM=[('p',1),('a',1),('p',-1),('a',-1)]   # 0 atrás derecha, 1 adelante derecha, 2 atrás izquierda, 3 adelante izquierda
 for k,(q,s) in enumerate(LIM):
-    m=MA[q]; e=V(s,1,1); H[f'e{k}']=('de' if q=='a' else 'tra',tuple(V(4.3,3.6,40.) *e if q=='a' else V(2.8,-16.6,37.4)*e)); H[f'f{k}']=(f'e{k}',tuple(m['ho']*e)); H[f't{k}']=(f'f{k}',tuple(m['co']*e)); H[f'm{k}']=(f't{k}',tuple(m['mu']*e))
+    m=MA[q]; e=V(s,1,1); H[f'e{k}']=('de' if q=='a' else 'tra',tuple(V(4.2,5.5,35.) *e if q=='a' else V(2.4,-13.8,24.2)*e)); H[f'f{k}']=(f'e{k}',tuple(m['ho']*e)); H[f't{k}']=(f'f{k}',tuple(m['co']*e)); H[f'm{k}']=(f't{k}',tuple(m['mu']*e))
     for d in range(1,6): H[f'd{k}{d}a']=(f'm{k}',tuple(m['JJ'][d,1]*e)); H[f'd{k}{d}b']=(f'd{k}{d}a',tuple(m['JJ'][d,2]*e))
+for k,s in((1,1),(3,-1)): H[f'cap{k//2}']=(f't{k}',tuple((CZ+EJ*9.6)*V(s,1,1)-V(0,0,1.8)))   # los compañeros, colgados de la punta de cada cruceta
 N=list(H); ix={n:i for i,n in enumerate(N)}; HP=np.array([H[k][1] for k in N])
 PIE=[tuple(np.mean([MA[q]['JJ'][d,3] for d in(2,3,4)],0)*V(s,1,0)) for q,s in LIM]
 def baja_mas(A,tri,cen,rad,veces):
     """aliviana dejando más triángulos cerca de cen (manos, crucificado): se agranda esa zona, se reduce y se devuelve a su tamaño"""
     cen=V(*cen); r=np.linspace(0,120,2400); s=1+(veces-1)*np.clip((rad*1.35-r)/(rad*.6),0,1); R2=np.r_[0,np.cumsum((s[1:]+s[:-1])/2*np.diff(r))]; m=lambda P,a,b:(lambda d:cen+(P-cen)*(np.interp(d,a,b)/np.maximum(d,1e-6))[:,None])(np.linalg.norm(P-cen,axis=1))
     v,f=baja(dict(P=m(A['P'].astype('f8'),r,R2).astype('f4'),F=A['F']),tri); return m(v.astype('f8'),R2,r).astype('f4'),f
-FINO={'te_c':((0,5,49),20,1.7),'te_m0':(MA['a']['mu']*.4+MA['a']['JJ'][3,2]*.6,6.5,2.1),'te_m1':(MA['p']['mu']*.4+MA['p']['JJ'][3,2]*.6,5.5,2.1)}
+FINO={'te_c':((0,2,29),14,1.45),'te_m0':(MA['a']['mu']*.4+MA['a']['JJ'][3,2]*.6,6.5,2.1),'te_m1':(MA['p']['mu']*.4+MA['p']['JJ'][3,2]*.6,5.5,2.1)}
 if __name__=='__main__':
     def duro_l(q,k):
         m=MA[q]; ho,co,mu,JJ=m['ho'],m['co'],m['mu'],m['JJ']; v=une3(co-ho); w=une3(mu-co)
         def f(P):
             a=(P-ho)@v; D=[]; L=[]; 
             def ad(n,d): D.append(d); L.append(ix[n])
-            ad(f'e{k}',np.where(a<2.2,.55+.0*a,9.)); ad(f'f{k}',seg(P,ho+v*3,co-v*1.5)/5.2); ad(f't{k}',np.minimum(seg(P,co,mu-w*1.),np.linalg.norm(P-co+w*1.,axis=1))/4.6); 
+            ad(f'e{k}',np.where(a<2.2,.55+.0*a,9.)); ad(f'f{k}',seg(P,ho+v*3,co-v*(4.5 if q=='a' else 1.5))/5.2); ad(f't{k}',np.minimum(seg(P,co,mu-w*1.),np.linalg.norm(P-co+w*1.,axis=1))/4.6); 
             r=6.6 if q=='a' else 5.4; g=(P-mu)@w; ad(f'm{k}',np.where((g>-1.0)|(P[:,2]<mu[2]),np.minimum.reduce([seg(P,mu,JJ[d,1]*.95+mu*.05) for d in range(1,6)])/3.2,9.))
             for d in range(1,6): n=np.linalg.norm(P-mu,axis=1)>np.linalg.norm(JJ[d,1]-mu)*.97; ad(f'd{k}{d}a',np.where(n,seg(P,JJ[d,1]+(JJ[d,2]-JJ[d,1])*.1,JJ[d,2])/3.0,9.)); ad(f'd{k}{d}b',np.where(n,seg(P,JJ[d,2]+(JJ[d,3]-JJ[d,2])*.1,JJ[d,4]+(JJ[d,4]-JJ[d,3])*.6)/3.0,9.))
             j=np.array(D).argmin(0); return np.array(L)[j],np.where(j<=1,4.6,np.where(j==2,3.4,np.where(j==3,2.0,.95)))
         return f
     def duro_c(P):
-        x,y,z=P.T; L=np.where(y>-.5,ix['de'],np.where(y>-13,ix['cuerpo'],ix['tra'])); R=np.full(len(P),6.5)
-        L=np.where((y<1.2)&(y>-15)&(z>40.6),ix['cuerpo'],L); t=(y<-19.5)&(np.abs(x)<3.2); L=np.where(t,np.where(z<33.5,ix['co1'],ix['co0']),L); R=np.where(t,2.2,R)
-        for k,(q,s) in enumerate(LIM): h=MA[q]['ho']*V(s,1,1); d=np.linalg.norm(P-h,axis=1); g=(d<(5.2 if q=='a' else 5.0))&(x*s>4.2)&(z<41); L=np.where(g,ix[f'e{k}'],L)
-        cr=(z>42.6)&(y>.6)&((np.abs(x)<5.4)|(z>45.5)); L=np.where(cr,np.where(z<HP[ix['pecho']][2],ix['cintura'],ix['pecho']),L); R=np.where(cr,3.0,R); L=np.where(cr&(np.abs(x)<2.2)&(z>HP[ix['cuello']][2]-.3),ix['cuello'],L)
-        for s,l in((1,'R'),(-1,'L')):
-            a,b,c=[abs(HP[ix[k+l]][0]) for k in('sh','el','wr')]; g=cr&(x*s>a+.4)&(z>45); L=np.where(g,np.where(x*s<b,ix['sh'+l],np.where(x*s<c-.1,ix['el'+l],ix['wr'+l])),L); R=np.where(g,1.5,R)
+        x,y,z=P.T; L=np.where(y>-1.,ix['de'],np.where(y>-10.5,ix['cuerpo'],ix['tra'])); R=np.full(len(P),4.6)
+        for k,(q,s) in enumerate(LIM): h=MA[q]['ho']*V(s,1,1); d=np.linalg.norm(P-h,axis=1); g=(d<(5.0 if q=='a' else 4.8))&(x*s>(6.4 if q=='a' else 3.6)); L=np.where(g,ix[f'e{k}'],L); R=np.where(g,3.2,R)
+        n0=np.array(J['neck01']); t=une3(np.array(cab['hj'])-n0); g=((P-n0)@t>0)&(np.linalg.norm(P-n0,axis=1)<7)&(np.abs(x)<3.2); L=np.where(g,ix['cuello'],L); R=np.where(g,2.0,R)
         return L,R
     def duro_h(P): q=(P-hj)@une3(nk[-1]-nk[-6]); return np.where(q<-1.0,ix['cuello'],ix['cabeza']),np.full(len(P),1.4)
-    B=dict(satura=.80,frio=(.62,.62,.70),calido=(1.0,.80,.62),surco=(.34,.20,.17),npolvo=.18,polvo=(.13,.115,.105),nchorro=.70,chorro=(.26,.20,.17),vena=(.40,.42,.30),tinte=(1.0,.975,.95),luz=1.62,mojado=.16,zbarro=3,nbarro=.45,hueso=(.46,.39,.28),oxido=(.06,.035,.02),carne=(.080,.027,.023),sangre=.5,nvena=1.1,f=1.25)
+    B=dict(satura=.62,frio=(.62,.62,.70),calido=(1.0,.80,.62),surco=(.34,.20,.17),npolvo=.18,polvo=(.13,.115,.105),nchorro=.70,chorro=(.26,.20,.17),vena=(.40,.42,.30),tinte=(.98,.985,.97),luz=1.75,mojado=.16,zbarro=3,nbarro=.45,hueso=(.46,.39,.28),oxido=(.06,.035,.02),carne=(.080,.027,.023),sangre=.5,nvena=1.1,f=1.25)
     PZ=[('te_c',26000,(0,0,2048),B,.022,duro_c,'c'),('te_m0',12000,(2048,0,2048),B,.022,duro_l('a',1),'a'),('te_m1',10500,(0,2048,2048),B,.022,duro_l('p',0),'p'),('te_h',7000,(2048,2048,1024),dict(B,f=2.3,npolvo=.08,nchorro=.4,nbarro=0,mojado=.05),.010,duro_h,'c')]
     col=np.zeros((H_,W_,3),'u1'); nor=np.full((H_,W_,3),(128,128,255),'u1'); mat=np.full((H_,W_,3),(0,180,0),'u1'); L=[]
     for nom,tri,rect,pal,rel,duro,fe in PZ:
@@ -90,10 +82,10 @@ if __name__=='__main__':
         v,f,cc=[np.asarray(x) for x in d]; ce=v.mean(0); q=une3(v-ce); v2,f2=fs.simplify(v.astype('f4'),f.astype('i4'),target_count=900); X0,Y0=3072,2048; s=512; g=(np.arange(s)+.5)/s*2-1; a_,b2=np.meshgrid(g,g); r=np.minimum(np.hypot(a_,b2),.999)/.93; k=np.minimum(1,.999/np.maximum(r,1e-6)); x,y=a_/.93*k,-b2/.93*k; D=np.stack([x,y,-np.sqrt(np.maximum(0,1-x*x-y*y))],-1)   # se mira desde abajo
         ru_=rfr(D*1.5+3)*.5+rfr(D*3.7+9)*.3; hil=np.clip(1-np.abs(rfr(D*2.6+11)+.35*rfr(D*7+2))*9,0,1)**1.6; lu=np.clip(.80+ru_*.42+hil*.30,.25,1.15); az=np.array((.50,.74,1.))*(lu**2.2)[...,None]+np.array((.45,.24,.04))*(np.clip(lu-.6,0,1)*1.6)[...,None]; ma=np.clip(np.where(az<.0031308,az*12.92,1.055*np.maximum(az,1e-5)**(1/2.4)-.055)*255,0,255); col[Y0:Y0+s,X0:X0+s]=ma; mat[Y0:Y0+s,X0:X0+s]=np.stack([np.clip(lu*255,90,255),np.full_like(lu,90),0*lu],-1); d2=une3(v2-ce); uv2=np.stack([d2[:,0],-d2[:,1]],1)*.93; suma(v2.astype('f8'),normales(v2,f2),np.stack([X0+(uv2[:,0]+1)/2*s,Y0+(uv2[:,1]+1)/2*s],1)/[W_,H_],f2.astype('i8'),np.eye(len(N))[np.full(len(v2),ix['cuerpo'])])
     # el pelo: cables negros y finos que nacen del casco, partidos al medio; adelante caen hasta el pecho, atrás por la espalda
-    Rh,ES=cab['Rh'],cab['ESC']; hp_=L[3][1].astype('f8'); hn=L[3][6].astype('f8'); lo=(hp_-hj)@Rh/ES; ok=np.nonzero((lo[:,2]>.42+.75*np.clip(lo[:,1],0,1))&(np.abs(lo[:,0])>.03))[0]; rn=np.random.RandomState(6); X0,Y0=3600,2060
+    Rh,ES=cab['Rh'],cab['ESC']; hp_=L[3][1].astype('f8'); hn=L[3][6].astype('f8'); lo=(hp_-hj)@Rh/ES; ok=np.nonzero((lo[:,2]>.50+1.05*np.clip(lo[:,1]+.05,0,1))&(np.abs(lo[:,0])>.03))[0]; rn=np.random.RandomState(6); X0,Y0=3600,2060
     col[Y0-8:Y0+392,X0-8:X0+392]=0; g=np.linspace(0,1,384); st=(np.random.RandomState(2).rand(384)*.6+.7); col[Y0:Y0+384,X0:X0+384]=(np.array((21,19,22))*st[None,:,None]).astype('u1'); mat[Y0-8:Y0+392,X0-8:X0+392]=(0,96,0); nor[Y0-8:Y0+392,X0-8:X0+392]=(128,128,255)
-    zpiel=cKDTree(np.vstack([L[0][1][L[0][1][:,2]>40],hp_])); np_=np.vstack([L[0][6][L[0][1][:,2]>40],hn])
-    for t in range(230):
+    zpiel=cKDTree(np.vstack([L[0][1][L[0][1][:,1]>2],hp_])); np_=np.vstack([L[0][6][L[0][1][:,1]>2],hn])
+    for t in range(290):
         k=rn.choice(ok); p0=hp_[k]; l0=lo[k]; s=1 if l0[0]>0 else -1; fr=l0[1]>-.15; la=(rn.uniform(.35,1)**.7)*(22 if fr else 20); n=11; Q=[p0-hn[k]*.1,p0+hn[k]*.55+V(s*.15,.1 if fr else -.2,.1)]; 
         ab=V(s*(1.75+rn.uniform(-.35,.9)+(.9-l0[1])*.5),hj[1]+2.9+rn.uniform(-1,1.3)-abs(l0[0])*1.2,0) if fr else V(l0[0]*2.6+rn.normal(0,.5),hj[1]-3.3+rn.uniform(-.8,.5),0); fa=rn.uniform(0,6); am=rn.uniform(.1,.45)
         for j in range(2,n):
@@ -108,7 +100,7 @@ if __name__=='__main__':
         x0=X0+8+rn.uniform(0,360); suma(vv,np.concatenate(A),np.stack([np.full(len(vv),x0),Y0+8+np.tile(np.linspace(0,1,k),3)*360],1)/[W_,H_],np.array(ff),W)
     P=np.concatenate(P); Nr=une3(np.concatenate(Nr)); U=np.concatenate(U); F=np.concatenate(F); WT=np.concatenate(WT); Jn=np.argsort(-WT,1)[:,:4]; Q=np.take_along_axis(WT,Jn,1); Q[Q<.02]=0; Q/=Q.sum(1,keepdims=True); q8=np.round(Q*255).astype('i8'); q8[np.arange(len(q8)),0]+=255-q8.sum(1); Jn[q8==0]=0; print('total',len(F),'tri',len(P),'vért',len(N),'huesos')
     jg=lambda p:[round(float(p[0])/M20,4),round(float(p[2])/M20,4),round(float(-p[1])/M20,4)]
-    json.dump(dict(hu={k:[H[k][0],*jg(H[k][1])] for k in N},pie=[jg(p) for p in PIE]),open(f'{sal}/te_huesos.json','w'))
+    json.dump(dict(hu={k:[H[k][0],*jg(H[k][1])] for k in N},pie=[jg(p) for p in PIE],brazo=[jg(p) for p,_ in AA_],cuerpo=[jg(p) for p,_ in AC_['cuerpo']],bornes=[[jg(p),[round(d[0],3),round(d[2],3),round(-d[1],3)]] for p,d in AC_['bornes']],luz=jg(AC_['luz']),cruceta=[jg(CZ),[round(EJ[0],3),round(EJ[2],3),round(-EJ[1],3)]]),open(f'{sal}/te_huesos.json','w'))
     if solo: sys.exit()
     b=bytearray(); BV=[]; AC=[]; CT={'u1':5121,'i1':5120,'u2':5123,'u4':5125,'f4':5126}
     def vis(d):

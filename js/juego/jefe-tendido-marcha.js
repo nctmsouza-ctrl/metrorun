@@ -1,4 +1,5 @@
 /* Metrorunners · js/juego/jefe-tendido-marcha.js — cómo pisa, trepa y salta el Tendido: esqueleto, apoyos, hombros que deslizan y dedos que se agarran.
+   Los antebrazos son dos postes con su cruceta en el codo, y el cuerpo cuelga entre ellos: el codo va siempre más alto que el hombro (TEN_POLO); en la pared se abre hacia los lados.
    Cuatro extremidades de trepador: 0 pierna derecha, 1 brazo derecho, 2 pierna izquierda, 3 brazo izquierdo. Cada mano queda clavada donde pisó (en el mundo) y se
    pega a la superficie en que anda: calle, techo, fachada o borde. Al caminar mueve de a una, casi en diagonal; mientras más rápido, más se acerca al trote.
    Cada extremidad se resuelve con la IK del Sudario (sudLlega), pero antes el omóplato o la cadera se corren hacia la mano, para que llegue con el cuerpo y no solo con el brazo.
@@ -7,19 +8,15 @@
 "use strict";
 // huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Salen de tools/blender/jefes/tendido-huesos.json
 const TEN_HUESOS={
-  cuerpo:[null,0,1.85,0.2],tra:["cuerpo",0,1.9,0.525],de:["cuerpo",0,1.925,-0.075],co0:["tra",0,1.88,1.09],co1:["co0",0,1.625,1.2],cintura:["de",0,2.13,-0.17],pecho:["cintura",0,2.315,-0.175],
-  cuello:["pecho",0,2.561,-0.193],cabeza:["cuello",-0.007,2.682,-0.296],shR:["pecho",0.233,2.429,-0.214],elR:["shR",0.584,2.465,-0.275],wrR:["elR",0.941,2.487,-0.282],
-  shL:["pecho",-0.233,2.429,-0.214],elL:["shL",-0.584,2.465,-0.275],wrL:["elL",-0.941,2.487,-0.282],melR0:["cabeza",0.095,2.812,-0.411],melR1:["melR0",0.11,2.522,-0.511],
-  melR2:["melR1",0.125,2.207,-0.541],melR3:["melR2",0.14,1.882,-0.556],velR0:["pecho",0.63,2.51,-0.13],velR1:["velR0",0.645,2.31,-0.09],velR2:["velR1",0.665,2.11,-0.04],
-  melL0:["cabeza",-0.095,2.812,-0.411],melL1:["melL0",-0.11,2.522,-0.511],melL2:["melL1",-0.125,2.207,-0.541],melL3:["melL2",-0.14,1.882,-0.556],velL0:["pecho",-0.63,2.51,-0.13],
-  velL1:["velL0",-0.645,2.31,-0.09],velL2:["velL1",-0.665,2.11,-0.04],pel0:["cabeza",0,2.732,-0.166],pel1:["pel0",0,2.382,-0.076],pel2:["pel1",0,2.032,-0.016],cap0:["cuerpo",0.15,1.375,0.475],
-  cap1:["cuerpo",-0.165,1.35,0.575],cap2:["cuerpo",0.01,1.475,0.775]},TEN_ORI={};
+  cuerpo:[null,0,1.55,0.225],tra:["cuerpo",0,1.34,0.55],de:["cuerpo",0,1.625,-0.075],cuello:["de",0,1.951,-0.597],cabeza:["cuello",0,2.069,-0.868],melR0:["cabeza",0.095,2.199,-0.983],
+  melR1:["melR0",0.11,1.909,-1.083],melR2:["melR1",0.125,1.594,-1.113],melR3:["melR2",0.14,1.269,-1.128],melL0:["cabeza",-0.095,2.199,-0.983],melL1:["melL0",-0.11,1.909,-1.083],
+  melL2:["melL1",-0.125,1.594,-1.113],melL3:["melL2",-0.14,1.269,-1.128],pel0:["cabeza",0,2.119,-0.738],pel1:["pel0",0,1.769,-0.648],pel2:["pel1",0,1.419,-0.588]},TEN_ORI={};
 // pierna y brazo derechos (los izquierdos son su espejo): omóplato o cadera, hombro, codo, muñeca, centro de la mano en el suelo y dos huesos por dedo
 const TEN_EXT=[
-  {e:[0.14,1.87,0.83],f:[0.33,1.7,0.85],t:[1.173,1.108,0.645],m:[0.925,0.26,1.3],pie:[1.089,0,0.9],padre:"tra",
-   d:[[[0.896,0.206,1.201],[0.799,0.17,1.2]],[[0.955,0.144,1.046],[0.953,0.16,0.939]],[[1.019,0.153,1.071],[1.079,0.165,0.945]],[[1.06,0.158,1.105],[1.151,0.163,1.022]],[[1.096,0.157,1.15],[1.179,0.139,1.125]]]},
-  {e:[0.215,2,-0.18],f:[0.43,1.8,-0.375],t:[1.342,1.186,-0.359],m:[1,0.28,-1.025],pie:[1.084,0,-1.553],padre:"de",
-   d:[[[0.938,0.214,-1.135],[0.818,0.181,-1.11]],[[0.964,0.139,-1.336],[0.934,0.171,-1.461]],[[1.046,0.149,-1.325],[1.083,0.178,-1.489]],[[1.106,0.156,-1.295],[1.188,0.177,-1.419]],[[1.16,0.154,-1.252],[1.252,0.149,-1.311]]]}];
+  {e:[0.12,1.21,0.69],f:[0.275,1.112,0.715],t:[0.8,1.375,0.125],m:[0.75,0.23,1.275],pie:[0.885,0,0.859],padre:"tra",
+   d:[[[0.714,0.176,1.178],[0.613,0.151,1.183]],[[0.76,0.115,1.019],[0.753,0.143,0.914]],[[0.826,0.124,1.039],[0.876,0.149,0.911]],[[0.87,0.129,1.07],[0.952,0.148,0.98]],[[0.909,0.127,1.111],[0.99,0.125,1.075]]]},
+  {e:[0.21,1.75,-0.275],f:[0.466,1.765,-0.413],t:[0.975,2.625,-0.125],m:[1.175,0.27,-0.75],pie:[1.229,0,-1.283],padre:"de",
+   d:[[[1.107,0.204,-0.856],[0.988,0.175,-0.825]],[[1.121,0.13,-1.059],[1.085,0.167,-1.181]],[[1.204,0.141,-1.052],[1.231,0.173,-1.218]],[[1.266,0.147,-1.026],[1.339,0.172,-1.155]],[[1.322,0.145,-0.987],[1.41,0.144,-1.052]]]}];
 const TEN_PIE=[],TEN_EJE=[],TEN_POLO=[],TEN_LARGO=[];
 for(let k=0;k<4;k++){
   const q=TEN_EXT[k&1],s=k<2?1:-1,E=v=>[s*v[0],v[1],v[2]],V=v=>new THREE.Vector3(...E(v)),arr=new THREE.Vector3(0,1,0);
@@ -28,12 +25,13 @@ for(let k=0;k<4;k++){
   const h=V(q.f),c=V(q.t).sub(h),r=V(q.m).sub(h),L=r.length();r.normalize();TEN_POLO[k]=c.clone().addScaledVector(r,-c.dot(r)).normalize(); // hacia dónde dobla el codo
   TEN_LARGO[k]=c.length()+V(q.m).distanceTo(V(q.t))+V(q.m).distanceTo(V(q.pie));
 }
+for(const [n,s] of [["cap0",1],["cap1",-1]])TEN_HUESOS[n]=["t"+(s>0?1:3),s*1.445,2.639,-0.006]; // los compañeros, colgados de la punta de cada cruceta
 for(const h in TEN_HUESOS)TEN_ORI[h]=TEN_HUESOS[h].slice(1);
 const TEN_ANDA={anda:1,nace:1,desciende:1,baja:1,pie:1,trepa:1,sube:1,corona:1}; // acciones en que marcha: también por la fachada y al doblar el borde
 const tenCurva=(u,X,Y)=>{let i=1;while(i<X.length-1&&u>X[i])i++;return lerp(Y[i-1],Y[i],ariSuave(clamp((u-X[i-1])/(X[i]-X[i-1]),0,1)));};
 
 // derrumbado: hasta dónde se le abren las manos, por extremidad [ancho, largo]. Cae sobre el brazo izquierdo, que le queda doblado debajo; el derecho queda estirado
-const TEN_YACE=[[1.35,1.3],[1.62,1.22],[1.62,1.42],[1.2,0.62]],TEN_YACE_T=[0.55,0.25,0.75,0]; // y cuándo cede cada una
+const TEN_YACE=[[1.35,1.3],[2.05,1.55],[1.62,1.42],[2,0.35]],TEN_YACE_T=[0.55,0.25,0.75,0]; // y cuándo cede cada una
 
 /* ---- dónde se apoya ---- */
 // punto de la superficie más cercano a P donde puede apoyarse (techo, fachada o calle) y su normal
@@ -61,7 +59,7 @@ const [_tH,_tA,_tB,_tC,_tT,_tPo,_tR,_tD,_tE]=Array.from({length:9},()=>new THREE
 function tenPies(e,dt,v,K){
   const a=e.ten,m=e.zm,raiz=K.player,s=TEN.esc,vuela=a.sup===3||a.acc==="vuela"||a.acc==="cae"||a.acc==="derriba",muerto=a.acc==="muere",muro=a.sup===2;
   raiz.updateMatrixWorld(true);
-  const ancho=muro?1.1:1,casa=(k,o)=>{const q=TEN_PIE[k],y=muerto?ariSuave((a.t-TEN_YACE_T[k])/0.9):(m.yace||0),Y=TEN_YACE[k];o.set(q[0]*lerp(ancho,Y[0],y),0,q[2]*lerp(1,Y[1],y));raiz.localToWorld(o);return o;};
+  const casa=(k,o)=>{const q=TEN_PIE[k],ancho=muro?(k&1?1.2:1.15):1,largo=muro&&k&1?2:1,y=muerto?ariSuave((a.t-TEN_YACE_T[k])/0.9):(m.yace||0),Y=TEN_YACE[k];o.set(q[0]*lerp(ancho,Y[0],y),0,q[2]*lerp(largo,Y[1],y));raiz.localToWorld(o);return o;};
   if(!m.ap){m.ap=[];for(let k=0;k<4;k++){const p=casa(k,new THREE.Vector3()),n=new THREE.Vector3();tenPega(a,p,n);m.ap.push({p,n,on:true,de:p.clone(),dn:n.clone(),obj:p.clone(),u:1,T:0.3,alto:0,ta:0,ci:0,err:0});}}
   const F=m.ap,marcha=TEN_ANDA[a.acc]&&v>0.6&&!vuela,ra=clamp((v-3)/6,0,1),largo=Math.max(4.4,v*0.92),duty=lerp(0.7,0.57,ra);
   if(marcha)m.fase=((m.fase||0)+v*dt/largo)%1;
@@ -146,7 +144,7 @@ function tenMiembros(e,dt,K,pared){
     _tT.copy(f.p).applyMatrix4(_tMi);_tR.copy(f.n).transformDirection(_tMi);
     _tG.setFromUnitVectors(_tD.set(0,1,0),_tR);if(f.ta)_tG.multiply(_tF.setFromAxisAngle(_tX,-f.ta)); // la mano gira sobre su punta: el talón se despega solo
     _tA.set(o[0]-q[0],o[1]-q[1],o[2]-q[2]).applyQuaternion(_tG).add(_tT);
-    _tPo.copy(TEN_POLO[k]);_tPo.x+=lado*(0.15+0.5*pared);_tPo.y+=0.12*(1-pared)-0.75*(m.yace||0);_tPo.x+=lado*0.5*(m.yace||0);_tPo.normalize();
+    const ya=m.yace||0,br=k&1;_tPo.copy(TEN_POLO[k]);_tPo.x+=lado*0.1;if(br)_tPo.lerp(_tD.set(lado,0.5,-0.15),pared).lerp(_tD.set(lado*0.6,0.1,k===1?0.8:0.55),ya*0.95);else{_tPo.x+=lado*(0.05+0.5*pared+0.5*ya);_tPo.y+=0.12*(1-pared)-0.75*ya;}_tPo.normalize(); // los codos de los brazos: arriba; en la pared y al derrumbarse, hacia afuera
     _tMe.multiplyMatrices(_tMi,h["e"+k].matrixWorld).decompose(_tE,_tU,_tD);
     sudLlega(_tE,_tU,h["f"+k],h["t"+k],h["m"+k],_tA,_tPo,1.12,_tG,1);
     for(let d=0;d<5;d++){const n="d"+k+(d+1),x=TEN_EJE[k][d],g=d?1:0.7;h[n+"a"].quaternion.setFromAxisAngle(x,f.ci*0.75*g);h[n+"b"].quaternion.setFromAxisAngle(x,f.ci*(f.ci>0?1.05:0.55)*g);}
