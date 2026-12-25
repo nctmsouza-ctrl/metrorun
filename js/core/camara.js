@@ -118,7 +118,7 @@ function animate(dt,inp){
   dogPose(dt,hv);
   if(s.onGround&&!s.sliding&&hv>7&&Math.random()<0.12)puff(s.x,s.y+0.03,s.z,1,0xa39b8c,0.8,0.8);
 }
-let FP=false,fpG=true,fpVy=0,fpDip=0,fpEye=1.48,fpRoll=0;const PMIN=()=>FP?-1.45:-0.3,PMAX=()=>FP?1.45:1.25;
+let FP=false,fpG=true,fpVy=0,fpDip=0,fpEye=1.48,fpRoll=0;const PMIN=()=>-1.45,PMAX=()=>FP?1.45:1.25;
 // arma en primera persona: el mismo modelo que lleva el cuerpo (personajes-armas.js), pegado a la cámara
 const fpArma={g:null,id:""};
 function updFpArma(dt,hv){
@@ -184,6 +184,14 @@ function carreraCamara(dt,hv){
 // temblor: suma de ondas, sin saltos de un cuadro a otro (antes era un azar nuevo en cada cuadro). De -0,5 a 0,5
 let tTiembla=0;
 const tiembla=i=>(Math.sin(tTiembla*41+i*1.9)+0.6*Math.sin(tTiembla*67+i*4.3)+0.4*Math.sin(tTiembla*97+i*2.7))/4;
+/* Dónde va la cámara en tercera persona. Mirando hacia abajo o al frente gira alrededor del jugador. Mirando hacia arriba no puede bajar del suelo:
+   se queda a ras y se acerca, para que el jugador siga asomando abajo en la pantalla mientras se apunta al cielo */
+const _orb={x:0,y:0,z:0,d:0};
+function orbita(dx,dy,dz){
+  const C=CONFIG.mundo.camArriba,O=_orb,D=cam.dist,y=Math.max(dy*D,C.piso-1.38),el=-cam.pitch-C.asoma,cp=Math.hypot(dx,dz)||1; // 1,38: altura del punto que sigue la cámara
+  let h=cp*D;if(el>0)h=Math.min(h,C.cabeza/Math.tan(el));h=Math.max(h,Math.min(C.min,D));
+  O.d=Math.hypot(h,y);O.x=dx/cp*h/O.d;O.z=dz/cp*h/O.d;O.y=y/O.d;return O;
+}
 function updCamera(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);carreraCamara(dt,hv);tTiembla+=dt;cam.yaw+=inp.cx*2.2*P.sens*dt;cam.pitch=clamp(cam.pitch+inp.cy*1.4*P.sens*dt,PMIN(),PMAX());
   inInt=inInterior();
@@ -196,22 +204,23 @@ function updCamera(dt,inp){
   cam.dist+=(lerp(targetDist,Math.min(targetDist,2.3),AR.ap)-cam.dist)*Math.min(1,(AR.ap>0?12:5.5)*dt);
   if(typeof pglow!=="undefined"){pglow.intensity=player.visible&&!FPC.on?lerp(0.12,0.26,luzInt):0;pglow.distance=lerp(8,8.5,luzInt);}
   if(typeof pfill!=="undefined"){pfill.intensity=player.visible&&!FPC.on?lerp(0.16,CONFIG.mundo.rellenoCuerpo,luzInt):0;}
-  const cp=Math.cos(cam.pitch),dx=Math.sin(cam.yaw)*cp,dy=Math.sin(cam.pitch),dz=Math.cos(cam.yaw)*cp;let dist=cam.dist;
+  const cp=Math.cos(cam.pitch),dx=Math.sin(cam.yaw)*cp,dy=Math.sin(cam.pitch),dz=Math.cos(cam.yaw)*cp;
+  const O=FP?Object.assign(_orb,{x:dx,y:dy,z:dz,d:cam.dist}):orbita(dx,dy,dz);let dist=O.d; // O: hacia dónde y a cuánto del jugador va la cámara
   // una sola consulta a la grilla para todo el tramo jugador→cámara (antes: 24 pointInBox por cuadro); mismos 24 puntos de muestra
-  {const ex=cam.fx+dx*cam.dist,ez=cam.fz+dz*cam.dist,L=qBoxes(Math.min(cam.fx,ex)-0.26,Math.max(cam.fx,
+  {const ex=cam.fx+O.x*O.d,ez=cam.fz+O.z*O.d,L=qBoxes(Math.min(cam.fx,ex)-0.26,Math.max(cam.fx,
   ex)+0.26,Math.min(cam.fz,ez)-0.26,Math.max(cam.fz,ez)+0.26);
-   if(L.length)for(let t=0.08;t<=1.0001;t+=0.04){const px=cam.fx+dx*cam.dist*t,py=cam.fy+dy*cam.dist*t+0.2,
-   pz=cam.fz+dz*cam.dist*t;
+   if(L.length)for(let t=0.08;t<=1.0001;t+=0.04){const px=cam.fx+O.x*O.d*t,py=cam.fy+O.y*O.d*t+0.2,
+   pz=cam.fz+O.z*O.d*t;
    let hit=false;
      for(const b of L)if(px>b.x0-0.25&&px<b.x1+0.25&&py>b.y0-0.25&&py<b.y1+0.25&&pz>b.z0-0.25&&pz<b.z1+0.25){hit=true;break;}
-     if(hit){dist=Math.max(CONFIG.mundo.camPegada.min,cam.dist*(t-0.06));break;}}}
+     if(hit){dist=Math.max(CONFIG.mundo.camPegada.min,O.d*(t-0.06));break;}}}
   // evita que la cámara se meta dentro de jefes o abominaciones grandes
-  if(!FP&&typeof enemies!=="undefined"){const vx=dx*dist,vz=dz*dist,a=vx*vx+vz*vz;
+  if(!FP&&typeof enemies!=="undefined"){const vx=O.x*dist,vz=O.z*dist,a=vx*vx+vz*vz;
     if(a>1e-6)for(const e of enemies){if(!(e.hp>0)||!e.isBoss)continue;
       const ex=e.x??e.g?.position.x,ez=e.z??e.g?.position.z;if(ex==null)continue;
       const R=(e.r||0.5)+0.35,ox=cam.fx-ex,oz=cam.fz-ez,b=2*(ox*vx+oz*vz),c=ox*ox+oz*oz-R*R,disc=b*b-4*a*c;
       if(disc<0)continue;const sd=Math.sqrt(disc),t1=(-b-sd)/(2*a),t2=(-b+sd)/(2*a);
-      if(t2>0.05&&t1<1){const t=Math.max(0.05,t1),py=cam.fy+0.2+dy*dist*t;
+      if(t2>0.05&&t1<1){const t=Math.max(0.05,t1),py=cam.fy+0.2+O.y*dist*t;
         if(py>=-0.2&&py<=(e.h||2.5)+0.35)dist=Math.min(dist,Math.max(0.8,dist*t-0.15));}}}
   if(cam.curDist==null||!Number.isFinite(cam.curDist))cam.curDist=dist;
   const cdRate=dist<cam.curDist?26:6.5;
@@ -220,9 +229,9 @@ function updCamera(dt,inp){
   // de espaldas a un muro la cámara se acerca en vez de cruzarlo; tan cerca, el cuerpo propio taparía todo y no se dibuja
   cam.pegada=useD<(cam.pegada?pega.muestra:pega.esconde);if(cam.pegada&&!FP&&!AR.mira&&!FPC.on&&!introCine())player.visible=false;
   s.shake*=Math.max(0,1-9*dt);const junto=Math.min(1,useD),sh=s.shake*(FP||AR.mira?1:junto); // junto: con la cámara pegada, un corrimiento chico gira mucho la vista; se achica igual
-  const camY=Math.max(s.y+0.28,cam.fy+dy*useD+0.2);
-  camera.position.set(cam.fx+dx*useD+tiembla(0)*sh,camY+tiembla(1)*sh,
-  cam.fz+dz*useD+tiembla(2)*sh);
+  const camY=Math.max(s.y+CONFIG.mundo.camArriba.piso,cam.fy+O.y*useD+0.2);
+  camera.position.set(cam.fx+O.x*useD+tiembla(0)*sh,camY+tiembla(1)*sh,
+  cam.fz+O.z*useD+tiembla(2)*sh);
   const golpe=CARR.golpe.x*CONFIG.carrera.camaraGolpe*(1-0.7*AR.ap);
   if(FP||AR.mira){
     if(s.onGround&&!fpG&&fpVy<-4)fpDip=Math.min(0.28,-fpVy*0.014);fpG=s.onGround;fpVy=s.vy;fpDip*=Math.exp(-9*dt);
@@ -243,8 +252,9 @@ function updCamera(dt,inp){
     h=Math.max(0,h);
     // al caer, la cámara baja más que el punto que mira: se hunde y cabecea. En los pasos se mece hacia el pie que apoya
     const vx=rx*(h+CARR.x),vz=rz*(h+CARR.x);
-    c.x+=vx;c.z+=vz;c.y=Math.max(Math.min(c.y,s.y+0.28),c.y+CARR.y-0.42*golpe);
-    camera.lookAt(cam.fx+vx,cam.fy+0.2+CARR.y-0.42*golpe+(0.1+0.12*golpe)*junto,cam.fz+vz);
+    c.x+=vx;c.z+=vz;c.y=Math.max(Math.min(c.y,s.y+CONFIG.mundo.camArriba.piso),c.y+CARR.y-0.42*golpe);
+    // se mira en la dirección de la mira y no al jugador: con la cámara ya a ras de suelo, la vista sigue subiendo
+    camera.lookAt(cam.fx+(O.x-dx)*useD+vx,camY-dy*useD+CARR.y-0.42*golpe+(0.1+0.12*golpe)*junto,cam.fz+(O.z-dz)*useD+vz);
     camera.rotateZ((CARR.rz-CARR.ladeo)*(1-AR.ap));
   }
   const baseFov=FP?78:lerp(CONFIG.mundo.campoVision,CONFIG.mundo.campoVisionInterior||70,camInt);

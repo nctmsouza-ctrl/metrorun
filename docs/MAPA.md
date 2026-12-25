@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 135 KB, 1368 líneas
+## js/config.js — 136 KB, 1369 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -809,7 +809,7 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 37 KB, 595 líneas
+## js/juego/personajes-anim.js — 38 KB, 595 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
 `PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:390` `actitud:410` `SOSTEN:433` `correBrazos:435` `brazosArma:436` `poseArma:472` `_ikFK:514` `manoIzqIK:519` `piernaIK:561` `footIK:569`
 
@@ -1225,13 +1225,13 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 ## js/core/red-bultos.js — 2 KB, 34 líneas
 `BUL:5` `bultoUsar:9`
 
-## js/core/red-enemigos.js — 15 KB, 265 líneas
+## js/core/red-enemigos.js — 15 KB, 266 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
-`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:228` `redAtaque:230` `updZombisRed:244`
+`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:229` `redAtaque:231` `updZombisRed:245`
 
-## js/core/camara.js — 28 KB, 397 líneas
+## js/core/camara.js — 29 KB, 407 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:169` `carreraCamara:170` `updCamera:187` `updUse:257` `SMK:279` `mkSmoke:280` `SPL:290` `mkSplash:291` `MST:305` `mkMist:306` `updFX:320` `updAmbient:333`
+`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:169` `carreraCamara:170` `orbita:190` `updCamera:195` `updUse:267` `SMK:289` `mkSmoke:290` `SPL:300` `mkSplash:301` `MST:315` `mkMist:316` `updFX:330` `updAmbient:343`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_

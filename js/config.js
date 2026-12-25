@@ -1262,6 +1262,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     campoVision: 62,         // grados
     campoVisionInterior: 70, // grados en tercera persona dentro de edificios
     camDistInterior: 3.1,    // distancia de cámara en interiores (m)
+    camArriba: { piso: 0.28, min: 1.15, cabeza: 1.6, asoma: 0.45 }, // tercera persona mirando hacia arriba. piso: lo más bajo que va la cámara sobre los pies (m) · min: lo más que se acerca (m) · cabeza: alto de la cabeza sobre la cámara (m) · asoma: cuánto bajo la mira se deja la cabeza (rad)
     camPegada: { min: 0.15, esconde: 0.75, muestra: 0.9 }, // m: lo más que se acerca la cámara con un muro detrás, y bajo cuánto se deja de dibujar el cuerpo propio (vuelve un poco más lejos, para que no parpadee)
     rellenoCuerpo: 0.3,      // luz suave en la espalda de quien juega bajo techo: que no sea una silueta negra contra su linterna
     distanciaMaxCamara: 2400, // m: el mapa entero

@@ -442,7 +442,7 @@ function brazosArma(s,hv,K){
   K.llevaT=1;
   if(K.golpeK>0&&I.tipo==="golpe"){golpeTP(TJ,K);return;} // cada golpe con su gesto (cuerpo-cuerpo.js)
   if(K.apuntaT){
-    if(!s.sliding){TJ.hdRX=alza*0.5;}
+    if(!s.sliding){const m=clamp((K.alza||0)-0.3,0,1.2);TJ.hdRX=alza*0.5+m*0.25;TJ.spRX+=m*0.1;TJ.chRX+=m*0.16;} // mirando muy arriba, el tronco se echa atrás y la cabeza acompaña
     if(I.tipo==="una"){
       TJ.shRX=1.38+alza;TJ.elR=0.14;TJ.shRZ=-0.22;TJ.shLX=1.3+alza;TJ.elL=0.42;TJ.shLZ=0.52;TJ.chRY+=-0.05;
     }else if(I.tipo==="arco"){
