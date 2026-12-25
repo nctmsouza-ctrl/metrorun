@@ -59,12 +59,6 @@ const HV=(()=>{
       caja(c,0.26,0.22,0.36,0x7a6a3c,0,0,0);caja(c,0.12,0.2,0.16,0x3a3d3b,0.18,0.06,0.04);
       const t=tubo(c,0.03,0.03,0.4,0x2c2f31,0,0.02,-0.34);t.rotation.x=Math.PI/2;caja(c,0.04,0.04,0.02,0xd9682a,0,0.13,-0.17,true);
     },
-    generador(z){
-      const g=z.v.g;
-      caja(g,0.9,0.5,0.55,0x8a6f30,0,0.4,0);caja(g,1,0.07,0.65,0x2f3234,0,0.1,0);caja(g,0.3,0.34,0.02,0x2f3234,-0.2,0.42,0.285);tubo(g,0.04,0.04,0.35,0x3a3d3b,0.34,0.8,-0.14);
-      tubo(g,0.025,0.025,1.5,0x4a4d4b,-0.38,1.3,0);caja(g,0.34,0.16,0.14,0x3a3d3b,-0.38,2.05,0);caja(g,0.28,0.1,0.02,0xffe6b8,-0.38,2.05,0.08,true);
-      luz(z,0xffd9a0,z.c.luz,2.1);
-    },
     sobrecarga(z){
       const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(14*6*2*3),3));
       z.v.rayo=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xbfdfe6,transparent:true,opacity:0.85}));z.v.rayo.frustumCulled=false;z.v.g.add(z.v.rayo);
@@ -111,7 +105,6 @@ const HV=(()=>{
       z.v.son=z.c.cada;estela(z.x,z.y+0.87,z.z,[x/L,y/L,q/L],L);puff(e.x,pechoDe(e),e.z,2,0xb8bec4,1.6,1.2);
       tone(760,210,0.05,"square",0.035*habOye(z,40));
     },
-    generador(z,dt){if((z.v.son-=dt)>0)return;z.v.son=0.24;const v=habOye(z,14);if(v)tone(62,58,0.26,"triangle",0.03*v*v);z.v.g.rotation.z=(Math.random()-0.5)*0.006;},
     sobrecarga(z,dt){
       z.v.luz.k=0.5+Math.random()*1.2;
       if((z.v.son-=dt)>0)return;
@@ -239,9 +232,6 @@ function updHab(dt){
   habEmbiste(dt);
   habCuerpos(dt);
   HB.ult=Math.min(100,HB.ult+HAB.carga.porSegundo*dt);
-  // un generador en la Torre le devuelve las luces; si se va, se apagan otra vez
-  const c=AVZ.on&&AVZ.a.fase!==2&&habCorriente();
-  if(c!==!!HB.corriente){HB.corriente=c;if(AVZ.a.fase!==2){AVZ.luz=c?9999:-1;avzLuzHasta(AVZ.luz);}}
   // brillo: un destello al usar una, y uno tenue que respira mientras la definitiva está lista
   HB.destello=Math.max(0,(HB.destello||0)-dt*2.5);
   const ver=started&&!FP&&st.hp>0,k=ver?0.45*HB.destello+(habLista(3)?0.1+0.04*Math.sin(performance.now()/400):0):0;

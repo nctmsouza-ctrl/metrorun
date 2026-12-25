@@ -971,9 +971,9 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:9` `ARMI:18` `TRAJES_:20` `armUsa:25` `armaCon:33` `armGuarda:45` `armSaca:50` `armGuardado:59` `tallerGuardado:66` `armVer:77` `armTiro:79` `armTope:85` `cartGastado:100` `tallerUsar:103` `sobrevivienteRescata:132`
 
-## js/juego/armas.js — 24 KB, 400 líneas
+## js/juego/armas.js — 24 KB, 407 líneas
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
-`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `updRecarga:58` `RAYO:71` `rayoEnemigos:72` `tapado:103` `MIRA:107` `apuntar:109` `dispersion:134` `desviar:141` `ESTELAS:149` `estela:155` `bocaArma:164` `VUELO:171` `lanzar:177` `CLAVADAS:193` `clavar:194` `updClavadas:201` `impacto:212` `updVuelo:222` `encarar:269` `dispararArma:280` `disparar:314` `K_ALZA:339` `armasEntrada:341` `updArmas:359` `jefeSuelta:387` `sueltaMunicion:392`
+`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:109` `MIRA:113` `apuntar:115` `dispersion:140` `desviar:147` `ESTELAS:155` `estela:161` `bocaArma:170` `VUELO:177` `lanzar:183` `CLAVADAS:199` `clavar:200` `updClavadas:207` `impacto:218` `updVuelo:228` `encarar:275` `dispararArma:286` `disparar:320` `K_ALZA:345` `armasEntrada:347` `updArmas:365` `jefeSuelta:394` `sueltaMunicion:399`
 
 ## js/juego/cuerpo-cuerpo.js — 6 KB, 90 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
@@ -1027,9 +1027,9 @@ _en el aire la hoja se comba y aletea (aVu: 0 posada, 1 volando)_
 _t: s que lleva (negativo: todavía no empieza) · j: quién la puso (el daño del fuego cuenta como suyo)_
 `ZONAS:7` `zonaNueva:9` `zonaDeArma:14` `zonaBorra:20` `pisoBajo:22` `zonaCae:28` `zonaCiega:38` `updZonas:47` `empunarLanzable:78` `lanzableEntrada:85` `arrojar:92` `soltarLanzable:103` `updLanzable:113` `nube:162` `piso:170` `luz:174`
 
-## js/juego/habilidades.js — 22 KB, 374 líneas
+## js/juego/habilidades.js — 22 KB, 373 líneas
 _¿ya se ganó? Lo decide el nivel del traje puesto. Sin traje anotado (duelo, partidas de prueba) se tienen toda_
-`HAB:7` `HORDEN:9` `HABZ:17` `habCorriente:28` `zonaPone:33` `habZona:42` `habHace:65` `habExtra:87` `habVel:98` `placaAguanta:103` `habTiempos:110` `habLimpia:123` `habServidor:130` `cargaSalta:145` `quiebreSalta:152` `cuerdaEmpezar:161` `cuerdaPaso:172` `habGolpe:194` `habMuerte:195` `habRegen:196` `habNo:199` `trySkill:201` `habGasta:211` `habEntrada:217` `habCaida:219` `habPide:224` `habDelante:232` `habMira:237` `habCae:242` `habPared:244` `habAmarra:253` `habCompa:265` `habEnemigo:276` `habTirado:287` `HACE:299` `habEmbiste:353` `habSuceso:366`
+`HAB:7` `HORDEN:9` `HABZ:17` `zonaPone:28` `habZona:37` `habHace:62` `habExtra:85` `habVel:96` `placaAguanta:101` `habTiempos:108` `habLimpia:122` `habServidor:129` `cargaSalta:144` `quiebreSalta:151` `cuerdaEmpezar:160` `cuerdaPaso:171` `habGolpe:193` `habMuerte:194` `habRegen:195` `habNo:198` `trySkill:200` `habGasta:210` `habEntrada:216` `habCaida:218` `habPide:223` `habDelante:231` `habMira:236` `habCae:241` `habPared:243` `habAmarra:252` `habCompa:264` `habEnemigo:275` `habTirado:286` `HACE:298` `habEmbiste:352` `habSuceso:365`
 
 ## js/juego/perro.js — 12 KB, 190 líneas
 _aparece junto a su dueño: no había cómo llegar, o cambió de lugar por un ascensor o la compuerta_
@@ -1259,9 +1259,9 @@ _m: el gestor de escenas. Los choques y los lugares salen de la misma construcci
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
 `RIVALES:7` `dueloRecibe:14` `dueloAnota:15` `dueloBlancos:23` `dueloDana:34` `dueloGolpe:41` `dueloTiro:50` `dueloVuela:71` `redPasoDuelo:80` `dueloMundo:95` `dueloPone:102` `rondaNueva:112` `redPasoRonda:126` `dueloMira:158` `DUS_:163` `dueloSuceso:164`
 
-## js/core/red-tiros.js — 9 KB, 133 líneas
+## js/core/red-tiros.js — 9 KB, 134 líneas
 _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cuánta puede haber entre la mochila _
-`TIR:9` `TIR_HAB:17` `TIR_TOPE:20` `tirosReloj:27` `tirosSuma:34` `municionAvisa:37` `tiroVale:47` `tiroZona:70` `golpesLlegan:71` `redPasoTiros:75` `golpeToca:88` `tiroLibre:96` `golpeVale:101` `municionAdjunta:122` `municionTiro:132`
+`TIR:9` `TIR_HAB:17` `TIR_TOPE:20` `tirosReloj:27` `tirosSuma:34` `municionAvisa:37` `tiroVale:47` `tiroZona:71` `golpesLlegan:72` `redPasoTiros:76` `golpeToca:89` `tiroLibre:97` `golpeVale:102` `municionAdjunta:123` `municionTiro:133`
 
 ## js/core/red-bultos.js — 2 KB, 34 líneas
 `BUL:5` `bultoUsar:9`
@@ -1312,9 +1312,9 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _colores de los dos mapas: los mismos de css/estilo.css_
 `MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `drawMM:38` `MAPA_CALLES:89` `bmScale:92` `bmX:93` `drawBigMap:94` `toggleBigMap:150`
 
-## js/juego/hud.js — 17 KB, 305 líneas
+## js/juego/hud.js — 17 KB, 306 líneas
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
-`ROL_RETRATO:5` `elegirVocacion:7` `hudVe:29` `hudAparece:30` `hudLugar:41` `hudVentana:47` `wT:51` `wS:52` `hudArma:65` `hud:85` `togglePanel:134` `ajustesVer:152` `syncAudioUI:161` `DIST:211` `ponerDist:212` `elegirDist:213` `POST_INP:218` `ajusteFabrica:227` `AJUSTE_FABRICA:236` `lockPtr:273` `startGame:274` `continuaTexto:298`
+`ROL_RETRATO:5` `elegirVocacion:7` `hudVe:29` `hudAparece:30` `hudLugar:41` `hudVentana:47` `wT:51` `wS:52` `hudArma:65` `hud:86` `togglePanel:135` `ajustesVer:153` `syncAudioUI:162` `DIST:212` `ponerDist:213` `elegirDist:214` `POST_INP:219` `ajusteFabrica:228` `AJUSTE_FABRICA:237` `lockPtr:274` `startGame:275` `continuaTexto:299`
 
 ## js/juego/ciclo-aire.js — 19 KB, 275 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -1328,13 +1328,13 @@ _un cuadro, en la superficie (lo llama updCiclo)_
 _h: lo que manda el servidor sobre mí: [vida, caídas, etapa, avance, freno]; sin infección vienen solo los dos _
 `INFV:5` `infeccionRecibe:10` `updInfeccion:18` `antidotoUsar:23` `enfermeriaFabrica:30` `enfermeriaInstalar:35` `enfermeriaSuceso:48`
 
-## js/juego/habilidades-vista.js — 19 KB, 273 líneas
+## js/juego/habilidades-vista.js — 18 KB, 263 líneas
 _pintura sobre el piso o un muro: un plano con dibujo propio_
-`HCOL:5` `dibujo:19` `rastroCamino:187` `rastroRutas:211` `perroGuia:221` `ONDAS:229` `habOnda:232` `updHab:234` `HIC:253` `hudHab:258`
+`HCOL:5` `dibujo:19` `rastroCamino:180` `rastroRutas:204` `perroGuia:214` `ONDAS:222` `habOnda:225` `updHab:227` `HIC:243` `hudHab:248`
 
-## js/juego/habilidades-cuerpo.js — 12 KB, 160 líneas
+## js/juego/habilidades-cuerpo.js — 12 KB, 163 líneas
 _textura de fierro oxidado y rayado, con restos de pintura ocre_
-`HCU:8` `placaMat:13` `placaGeo:27` `placaGeos:41` `placaPone:46` `placaBota:52` `placaPaso:61` `placaCae:74` `CAMU_GLSL:83` `camuMat:95` `camuPone:107` `camuSaca:108` `camuPrepara:110` `camuPaso:116` `camuBorde:126` `ANIMO:136` `animoPaso:137` `HCU_EL:149` `habCuerpos:150`
+`HCU:9` `placaMat:14` `placaGeo:28` `placaGeos:42` `placaPone:47` `placaBota:53` `placaPaso:62` `placaCae:75` `CAMU_GLSL:84` `camuMat:96` `camuPone:108` `camuSaca:109` `camuPrepara:111` `camuPaso:117` `camuBorde:127` `ANIMO:137` `animoPaso:139` `HCU_EL:152` `habCuerpos:153`
 
 ## js/juego/perro-vista.js — 6 KB, 87 líneas
 _una orden nueva: ladra, y si volvía de morder, suena la mordida_

@@ -47,7 +47,7 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
     await foto('cerradas');
     const gana = await p.evaluate(async () => { const no = trySkill(2), L = [], f = toast; toast = (t, ...r) => { L.push(t); f(t, ...r); }; HB.no = 0; trySkill(2); addXP(need(1) + need(2)); await new Promise(r => setTimeout(r, 1800)); toast = f; return { no, L, lvl: nivelTraje(), lista: habSuya(2) && !habSuya(4) && !habSuya(3) }; });
     const dos = await cerradas(); await foto('ganada'); await p.evaluate(() => { LIBRO.abrir('ver'); }); await p.waitForTimeout(500); await foto('libro'); await p.evaluate(() => { LIBRO.cerrar(); Object.assign(prog.trajes.ingeniero, { lvl: 1, xp: 0 }); });
-    prueba('seGanan', panel.cerradas === 'nivel 3,nivel 5,nivel 8' && una === 'Nivel 5,Nivel 3,Nivel 8' && dos === 'Nivel 5,Nivel 8' && !gana.no && gana.lvl === 3 && gana.lista && gana.L.some(t => /^GENERADOR · SE GANA/.test(t)) && gana.L.some(t => /^HABILIDAD NUEVA: GENERADOR/.test(t)), { una, dos, ...gana, panel: panel.cerradas });
+    prueba('seGanan', panel.cerradas === 'nivel 3,nivel 5,nivel 8' && una === 'Nivel 5,Nivel 3,Nivel 8' && dos === 'Nivel 5,Nivel 8' && !gana.no && gana.lvl === 3 && gana.lista && gana.L.some(t => /^ARMA A PUNTO · SE GANA/.test(t)) && gana.L.some(t => /^HABILIDAD NUEVA: ARMA A PUNTO/.test(t)), { una, dos, ...gana, panel: panel.cerradas });
     // gana XP, y se guarda
     const g = await p.evaluate(() => { addXP(need(1) + 5); saveSession(); const q = JSON.parse(localStorage.getItem('cv_prog')), j = pjActual(); return [nivelTraje(), prog.lvl, q.trajes.ingeniero.lvl, q.base, q.sexo, j.trajes.ingeniero.lvl, j.trajes.atleta.lvl, j.sexo].join(); });
     prueba('guarda', g === '2,31,2,atleta,f,2,31,f', g);

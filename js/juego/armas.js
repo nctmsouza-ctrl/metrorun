@@ -55,6 +55,12 @@ function recargar(){
 }
 // pasos de la recarga (CONFIG.armas[id].pasos) que caen entre t0 y t1
 function recPaso(t0,t1){const P=armaInfo().pasos||[];for(let k=0;k<P.length;k++)if(P[k]>t0&&P[k]<=t1&&!(k===2&&AR.rec.conBala)){sfxPaso(AR.id,k);if(!SIN_DIBUJO)recGolpe(k);}}
+// arma a punto (la comodidad del ingeniero): mientras dura, el cargador se rellena solo con lo que hay en la mochila
+function armaPunto(a){
+  const b=enMano();if(!b||!a.mun||a.modo==="solo")return; // la ballesta solo recarga más rápido (habRecarga)
+  const n=Math.min(a.cap-b.cargador(AR.id),b.quantity(a.mun));if(n<=0)return;
+  b.cargar(AR.id,n);AR.rec=null;AR.autoRec=AR.sinT=0;
+}
 function updRecarga(dt){
   const r=AR.rec,a=armaInfo(),b=enMano();
   if(!r||!b)return;
@@ -360,6 +366,7 @@ function updArmas(dt){
   const a=armaInfo();
   AR.cd-=dt;AR.pide-=dt;AR.sprint=st.sprinting?0:AR.sprint+dt;
   retroAnda(dt); // la mira sube, vuelve y el arma se asienta (retroceso.js)
+  if(st.puT>0)armaPunto(a);
   if(AR.autoRec>0){AR.autoRec-=dt;if(AR.autoRec<=0&&armaCargada()<=0&&!AR.rec)recargar();}
   if(AR.sinT>0&&(AR.sinT-=dt)<=0&&!CUERPO.bulto)armaVacia();
   updRecarga(dt*habRecarga());

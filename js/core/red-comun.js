@@ -2,7 +2,7 @@
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const RED_VERSION=90; // subirlo si cambia el formato de los mensajes
+const RED_VERSION=91; // subirlo si cambia el formato de los mensajes
 // vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
   {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/retratos/athlete.jpg",rol:"Velocidad",desc:"Corre más que nadie, embiste y tiende cables para el equipo."},
@@ -31,10 +31,10 @@ const RED_FIS=["x","y","z","vx","vy","vz","face","coyote","buffer","airJumps","d
 "flipT","flipDur","flipAxis","flipDir","lead","jt","jside","sta","staDelay","mom","skidT","skidDir","cutA","plantT","plantDir","cutCool","aimT",
 "trF","trU","trH","trX","trY","trZ","trG","trA","huT","huD","huK", // trepar la Torre: torre-mover.js
 "peso","regen","viT","agT","marT", // red-ciclo.js · agT: agarrado por el Ariete · marT: mareado por La Camilla
-"tiZ","tiU","tiD","inT","quT","camT","plT","plN","adT","maT"]; // habilidades.js: tirolesa (cuál, avance, sentido), segundo aire, espera del quiebre, camuflaje, placa (segundos y golpes que le quedan), urgencia y marcha
+"tiZ","tiU","tiD","inT","quT","camT","plT","plN","adT","maT","puT"]; // habilidades.js: tirolesa (cuál, avance, sentido), segundo aire, espera del quiebre, camuflaje, placa (segundos y golpes que le quedan), urgencia, marcha y arma a punto
 const RED_FIS_B=["onGround","sliding","wallTouch","rising","jlock","exh","sprinting","sigilo","inmovil","pm","camina","arrastra"]; // arrastra: caído, pero puede moverse por el suelo · pm: está en el refugio PM-01
 // lo que necesita el cuerpo de otro jugador para verse y animarse
-const RED_VER=["x","y","z","vx","vy","vz","face","sq","flipT","flipDur","flipAxis","flipDir","lead","jt","jside","skidT","cutA","plantT","plantDir","dashT","aimT","trF","trA","camT","plN","adT","maT"];
+const RED_VER=["x","y","z","vx","vy","vz","face","sq","flipT","flipDur","flipAxis","flipDir","lead","jt","jside","skidT","cutA","plantT","plantDir","dashT","aimT","trF","trA","camT","plN","adT","maT","puT"];
 const RED_VER_B=["onGround","sliding","wallTouch","sprinting","sigilo","inmovil","pm","camina","arrastra"];
 const red5=v=>Math.round((v||0)*1e5)/1e5;
 function redLeer(s,num,log){let b=0;log.forEach((k,i)=>{if(s[k])b|=1<<i;});const a=num.map(k=>red5(s[k]));a.push(b);return a;}

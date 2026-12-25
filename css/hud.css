@@ -43,6 +43,7 @@
 #arma .al:empty{display:none}
 #arma .al kbd{width:auto;min-width:2.1em;height:2.1em;padding:0 .3em;border-radius:1.1em;font:700 1em/1 var(--letrero)}
 #arma .al span{font-size:1.05em;font-weight:600;line-height:1.15;white-space:pre-line}
+#arma.punto .ab{color:#e0b23a}#arma.punto .cg i{background:#e0b23a} /* arma a punto: no hay que recargar */
 #arma.vacia .ab{color:var(--oxido)}
 #visor{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#111,#111) 50% 50%/1px 62% no-repeat,linear-gradient(#111,#111) 50% 50%/35% 1px no-repeat,radial-gradient(circle closest-side,transparent 0 78%,rgba(0,0,0,.85) 81%,#000 84%)}
 #visor[hidden]{display:none}

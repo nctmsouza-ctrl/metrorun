@@ -595,7 +595,7 @@ const CONFIG = {
     ingeniero: {
       recurso: { nombre: "Chatarra", regen: 3, muerte: 10 },
       tactica:    { nombre: "Torreta de clavos", costo: 45, recarga: 6, zona: "torreta", dura: 16, max: 1, alcance: 1.6, radio: 16, cada: 0.22, dano: 7 },
-      comodidad:  { nombre: "Generador", recarga: 15, zona: "generador", dura: 0, max: 1, alcance: 1.6, luz: 1.7 },
+      comodidad:  { nombre: "Arma a punto", recarga: 45, dura: 8, radio: 10, solo: 1.6 }, // a él y a los que estén a menos de radio m: el cargador se llena solo desde la mochila · solo: la ballesta carga de a uno, así que recarga tantas veces más rápido
       definitiva: { nombre: "Sobrecarga", recarga: 10, zona: "sobrecarga", dura: 6, alcance: 1, radio: 9, cada: 0.5, dano: 9, aturde: 0.9 },
       extra:      { nombre: "Placa", recarga: 40, golpes: 3, dura: 25, alcance: 10, punteria: 0.2, minimo: 4 } // golpes: cuántos anula · minimo: un daño menor que eso (picadas) no la gasta ni lo frena
     },

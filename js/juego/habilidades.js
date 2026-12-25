@@ -24,11 +24,6 @@ const habDano=(j,n)=>n*(1+CJ_.danoPorNivel*(j.prog.lvl-1));
 const habEn=(tipo,x,y,z,r)=>ZONAS.some(q=>q.tipo===tipo&&q.t>=0&&Math.hypot(q.x-x,q.z-z)<(r||q.c.radio)&&Math.abs(q.y-y)<4);
 const habRefugio=s=>habEn("mural",s.x,s.y,s.z,HABZ.mural.refugio); // al lado de un mural no te persiguen
 const habLimpio=(x,y,z)=>habEn("purificador",x,y,z)||habEn("cancion",x,y,z); // no se gasta filtro
-// un generador en la Torre o pegado a ella mueve el ascensor
-function habCorriente(){
-  const C=AVZ_.torre;
-  return habZonas().some(z=>z.tipo==="generador"&&Math.abs(z.x-C.x)<C.ancho/2+6&&Math.abs(z.z-C.z)<C.fondo/2+6);
-}
 // agrega una zona; si ese jugador ya tenía el máximo de ese tipo, se va la más vieja. Igual en el servidor y en el navegador
 function zonaPone(z){
   if(z.c.max){
@@ -61,11 +56,14 @@ function habZona(z,dt){
     if(e)pega([e],c.dano,0.1);
   }
 }
+// j y los compañeros de pie a menos de r metros, en su mismo piso. En el duelo, solo j
+const habEquipo=(j,r)=>players.filter(q=>(q===j||!redMundo?.duelo)&&q.st.hp>0&&!q.st.inmovil&&!!q.st.pm===!!j.st.pm&&Math.hypot(q.st.x-j.st.x,q.st.z-j.st.z)<r&&Math.abs(q.st.y-j.st.y)<4);
 // la habilidad de la ranura k de j, en p=[x,y,z,...segundo punto]. Lo que pasó queda en ev
 function habHace(j,k,p,ev){
   const v=habVoc(j),H=HAB[v]?.[k],[x,y,z,...p2]=p;
   if(k==="extra"){habExtra(j,v,H,x,z,p2);return;}
   if(k!=="comodidad")j.st.camT=0; // atacar corta el camuflaje
+  if(v==="ingeniero"&&k==="comodidad"){for(const q of habEquipo(j,H.radio))q.st.puT=H.dura;return;}
   if(H.zona){zonaPone(zonaNueva(H.zona,x,y,z,j,{p2:p2.length?p2:null}));return;}
   if(v==="veterinario"){perroMuerde(j,p2[0]);return;}
   const cerca=players.filter(q=>(q===j||!redMundo?.duelo)&&!!q.st.pm===!!j.st.pm&&Math.hypot(q.st.x-j.st.x,q.st.z-j.st.z)<H.radio);
@@ -86,7 +84,7 @@ function habHace(j,k,p,ev){
 // las que están a prueba. El quiebre va en redPaso
 function habExtra(j,v,H,x,z,p2){
   if(v==="medica"){j.st.adT=H.dura;return;}
-  if(v==="cantante"){for(const q of players)if((q===j||!redMundo?.duelo)&&q.st.hp>0&&!q.st.inmovil&&!!q.st.pm===!!j.st.pm&&Math.hypot(q.st.x-j.st.x,q.st.z-j.st.z)<H.radio&&Math.abs(q.st.y-j.st.y)<4)q.st.maT=H.dura;return;}
+  if(v==="cantante"){for(const q of habEquipo(j,H.radio))q.st.maT=H.dura;return;}
   if(v==="veterinario"){perroOrden(j,p2[0],p2[1]);return;}
   if(v==="grafitera"){j.st.camT=H.dura;return;}
   if(v!=="ingeniero")return;
@@ -117,12 +115,13 @@ function habTiempos(s,dt){
   if(s.camT>0)s.camT=s.inmovil||s.hp<=0?0:Math.max(0,s.camT-dt);
   if(s.adT>0)s.adT=s.inmovil||s.hp<=0?0:Math.max(0,s.adT-dt);
   if(s.maT>0)s.maT=s.inmovil||s.hp<=0?0:Math.max(0,s.maT-dt);
+  if(s.puT>0)s.puT=s.inmovil||s.hp<=0?0:Math.max(0,s.puT-dt);
   if(s.plT>0&&(s.plT=Math.max(0,s.plT-dt))<=0)s.plN=0;
 }
 // al cambiarse de vocación no queda nada de la anterior. En el servidor y en el PC
 function habLimpia(j){
   const s=j.st;
-  s.viT=s.quT=s.camT=s.plT=s.plN=s.adT=s.maT=s.inT=s.en=0;s.cd.fill(0);j.habT=null;
+  s.viT=s.quT=s.camT=s.plT=s.plN=s.adT=s.maT=s.puT=s.inT=s.en=0;s.cd.fill(0);j.habT=null;
   if(j.can)perroSuelta(j.can);
   if(j.local){HB.ult=0;HB.guia=null;HB.espera=0;}
 }
@@ -194,7 +193,7 @@ const habGana=n=>{if(n)st.en=Math.min(enMax(),st.en+n);};
 function habGolpe(dano){HB.ult=Math.min(100,HB.ult+dano*HAB.carga.porDano);habGana(HAB[prog.voc]?.recurso.golpe);}
 function habMuerte(){HB.ult=Math.min(100,HB.ult+HAB.carga.porMuerte);habGana(HAB[prog.voc]?.recurso.muerte);}
 function habRegen(j){const R=HAB[habVoc(j)]?.recurso;return !R?0:R.regen+(j.st.sprinting&&R.sprint||0);}
-const habRecarga=()=>habEn("cancion",st.x,st.y,st.z)?HABZ.cancion.recargaArma:1;
+const habRecarga=()=>(habEn("cancion",st.x,st.y,st.z)?HABZ.cancion.recargaArma:1)*(st.puT>0&&armaInfo().modo==="solo"?HAB.ingeniero.comodidad.solo:1);
 const habLista=i=>!!habMia(i)&&habSuya(i)&&st.cd[i]<=0&&(HB.prueba||(i===1?st.en>=habMia(1).costo:i===3?HB.ult>=100:true));
 function habNo(t){if(HB.no<=0){HB.no=0.4;tone(150,105,0.08,"triangle",0.035);if(t)toast(t,"#ffb347",true);}return false;}
 // i: 1 táctica · 2 comodidad · 3 definitiva
@@ -311,7 +310,7 @@ const HACE={
     sfx("dash");puff(st.x,st.y+0.08,st.z,8,0xa39b8c,2.6,0.9);
     return true;
   }],
-  ingeniero:[habPuesta("tactica",H=>habDelante(H.alcance)),habPuesta("comodidad",H=>habDelante(H.alcance)),habPuesta("definitiva",habAqui),H=>{
+  ingeniero:[habPuesta("tactica",H=>habDelante(H.alcance)),habPuesta("comodidad",habAqui),habPuesta("definitiva",habAqui),H=>{
     const q=habCompa(H.alcance,H.punteria)||st;return habPide("extra",q.x,q.y,q.z); // al compañero en la mira; si no hay, a mí
   }],
   medica:[()=>{

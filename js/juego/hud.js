@@ -75,6 +75,7 @@ function hudArma(){
   if(armaC._n!==n){armaC._n=n;armaC.classList.toggle("balas",n>1&&n<=40);armaC.style.setProperty("--n",n||1);armaC.style.setProperty("--h",n>20?".12em":".26em");} // más de 40: un trazo entero
   armaC.hidden=!n;wS(armaF,"width",n?pct(c/n*100):"0%");
   const vacia=!!a.mun&&c<=0;
+  {const p=st.puT>0&&!!a.mun;if(armaEl._p!==p){armaEl._p=p;armaEl.classList.toggle("punto",p);}} // arma a punto: el cargador en ocre mientras dura
   if(armaEl._v!==vacia){armaEl._v=vacia;armaEl.classList.toggle("vacia",vacia);}
   wS(armaT,"width",AR.rec?pct(AR.rec.t/AR.rec.dur*100):"0%");
   if(visorEl.hidden===!!AR.mira)visorEl.hidden=!AR.mira;
