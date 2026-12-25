@@ -54,7 +54,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,esSobreviviente,nombreLimpio,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redPasoTiros,tirosReloj,municionValida,municionAvisa,tiroVale,tiroZona,golpesLlegan,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,trajeNivel,trajeTono,trajeCodigo,tonoVale,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,conPruebaEn,conPruebaPozo,conPruebaFiltro,conPruebaSenal,conPruebaCaceria,conPruebaResc,conPruebaHora,conPruebaLuz,CAL_TIPOS,CON_PRUEBAS,CN_,introAbre,introLugar,INT_F,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro,xpTotal})`),
+      ...evaluar(`({CONFIG,P,vocInfo,esSobreviviente,nombreLimpio,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redPasoTiros,tirosReloj,municionValida,municionAvisa,tiroVale,tiroZona,golpesLlegan,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,trajeNivel,trajeTono,trajeOtro,trajesLimpio,trajeCambia,trajeHay,nivelTraje,habLimpia:typeof habLimpia==="function"?habLimpia:null,trajeCodigo,tonoVale,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,conPruebaEn,conPruebaPozo,conPruebaFiltro,conPruebaSenal,conPruebaCaceria,conPruebaResc,conPruebaHora,conPruebaLuz,CAL_TIPOS,CON_PRUEBAS,CN_,introAbre,introLugar,INT_F,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro,xpTotal})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
       arena: evaluar('dueloArena()'), // después de la huella: solo existe para los duelos
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
@@ -125,6 +125,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     // nivel de su personaje: decide su vida máxima y la XP que recibe. En el duelo todos van en nivel 1
     if (Number.isInteger(m.lvl) && m.lvl >= 1 && !sala.mundo.duelo) j.prog.lvl = Math.min(M.CONFIG.jugador.nivelMax, m.lvl);
     if (Number.isFinite(m.xp) && m.xp >= 0 && m.xp < 1e6) j.prog.xp = m.xp;
+    if (!sala.mundo.duelo) j.prog.trajes = M.trajesLimpio(m.trajes); // cada traje con su nivel (js/juego/trajes-progreso.js)
     j.traje = trajeDe(M, j, m.traje);
     j.st.hp = M.hpMax(j.prog);
     Object.assign(j.st, { x: p.x, y: p.y, z: p.z, face: j.cam.yaw });
@@ -160,8 +161,8 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
   // el traje que pide, hasta donde su nivel lo deja, con su color si existe (js/juego/trajes-color.js: un solo número)
   function trajeDe(M, j, c) {
     if (!Number.isInteger(c) || c < 1) return 1;
-    const n = Math.max(1, Math.min(M.trajeNivel(c), M.trajeDeNivel(j.prog.lvl))), t = M.trajeTono(c);
-    return M.trajeCodigo(n, M.tonoVale(j.vocacion, t) ? t : 0);
+    const n = Math.max(1, Math.min(M.trajeNivel(c), M.trajeDeNivel(M.nivelTraje(j.prog)))), t = M.trajeTono(c);
+    return M.trajeCodigo(n, M.tonoVale(j.vocacion, t) ? t : 0, M.trajeOtro(c) && M.trajeHay(j.vocacion));
   }
   function salir(j) {
     const sala = j.sala;
@@ -293,7 +294,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         if (mundo.redZonasValidas(m.q) && j.zonas.length < 8) j.zonas.push(...m.q.filter(z => du || mundo.tiroZona(j, z)));
         if (typeof m.a === 'string' && m.a !== j.arma && Object.hasOwn(mundo.ARMAS, m.a)) { j.arma = m.a; lista(j.sala); }
         if (Number.isInteger(m.w) && trajeDe(mundo, j, m.w) !== j.traje) { j.traje = trajeDe(mundo, j, m.w); lista(j.sala); }
-        if (typeof m.o === 'string' && mundo.esSobreviviente(j.vocacion) && j.st.pm && !du && mundo.vocInfo(m.o) && !mundo.esSobreviviente(m.o)) { j.vocacion = j.prog.voc = mundo.vocInfo(m.o).id; lista(j.sala); } // eligió vocación con Rubén: una sola vez, y en el refugio
+        if (typeof m.o === 'string' && j.st.pm && !du && mundo.trajeCambia(j.prog, m.o)) { j.vocacion = j.prog.voc; j.traje = 1; j.habT = {}; mundo.habLimpia?.(j); lista(j.sala); } // se puso otro traje: solo en el refugio. Su ropa y su color llegan con el próximo m.w
         if (m.b > 0 && !j.caida && performance.now() - j.curo > 900) { j.curo = performance.now(); j.st.hp = Math.min(mundo.hpMax(j.prog), j.st.hp + Math.min(80, m.b)); }
         while (j.cola.length > MAX_COLA) j.ack = j.cola.shift()[0];
         return;

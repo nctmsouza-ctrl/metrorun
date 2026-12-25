@@ -26,7 +26,7 @@
   function listar(o){
     oficio=o;const mios=o||DIVIDIDA==="mando"?[]:pjLee().lista,lleno=mios.length>=PJ.max;
     lista.querySelectorAll("label").forEach(l=>l.remove());lista.querySelector("legend").textContent=o?"Vocación":"Quién eres";
-    for(const q of mios){const v=vocInfo(q.voc);opcion({id:"pj:"+q.id,clase:"pj",icono:v.icono,nombre:pjNombre(q),rol:v.nombre+" · nivel "+q.lvl},"vocacion",lista);}
+    for(const q of mios){const v=vocInfo(q.voc);opcion({id:"pj:"+q.id,clase:"pj",icono:v.icono,nombre:pjNombre(q),rol:pjOficio(q)+" · nivel "+q.lvl},"vocacion",lista);}
     for(const v of o?VOCACIONES:lleno?[]:CONFIG.sobrevivientes)opcion(o?v:{...v,nombre:v.opcion,rol:mios.length?"Personaje nuevo":v.rol},"vocacion",lista);
     $("pjCargar").hidden=o||DIVIDIDA==="mando";
     
@@ -38,7 +38,7 @@
     lista.querySelector(`input[value="pj:${q.id}"]`).checked=true;
     form.style.setProperty("--voc",v.color);
     $("eligeNombre").textContent=pjNombre(q);
-    $("eligeDesc").textContent=v.nombre+" · nivel "+q.lvl;
+    $("eligeDesc").textContent=pjOficio(q)+" · nivel "+q.lvl;
     $("eligeHab").textContent=sin?"Todavía no elige vocación: se la da Rubén, en el metro.":"Entra con su mochila, sus armas y su traje. Lo que gane vuelve con él, juegue donde juegue.";
     $("eligeRamas").hidden=$("eligeComo").hidden=true;$("eligePj").hidden=false;$("pjBorrar").textContent="Borrar";
     $("eligeTraje").hidden=sin;if(!sin)listarTrajes(q.voc);
@@ -48,7 +48,7 @@
   // al abrir: el último con que se jugó; si no hay, uno nuevo
   function marcarActual(){const q=!oficio&&DIVIDIDA!=="mando"&&pjActual();if(q)mostrarPj(q);else mostrar(mia());}
   function mostrar(id){ // id: vocación o rama
-    if(elegido){elegido=null;Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,tonos:null,nombre:nombreLimpio(como.value)});}
+    if(elegido){elegido=null;Object.assign(prog,progCero(),{nombre:nombreLimpio(como.value)});}
     $("eligeComo").hidden=oficio;$("eligeTraje").hidden=!oficio;$("eligePj").hidden=true;
     const v=vocInfo(id),base=v.padre||v;
     elegirVocacion(v.id);
@@ -56,7 +56,7 @@
     form.style.setProperty("--voc",v.color);
     $("eligeNombre").textContent=base.nombre;
     $("eligeDesc").textContent=v.desc;
-    $("eligeHab").textContent="Armas propias: "+armasDe(v.id).map(a=>ARMAS[a].nombre[0].toLowerCase()+ARMAS[a].nombre.slice(1)).join(" y ")+". "+habTexto(v.id);
+    $("eligeHab").textContent="Armas propias: "+armasMias({voc:v.id}).map(a=>ARMAS[a].nombre[0].toLowerCase()+ARMAS[a].nombre.slice(1)).join(" y ")+". "+habTexto(v.id);
     if(!oficio){$("eligeNombre").textContent=v.opcion;$("eligeHab").textContent="Llevas el filtro y la credencial de Elisa. Tu vocación, el traje y las armas los eliges con Rubén, en el metro.";$("eligeRamas").hidden=true;vistaPrevia.elegir(v.id);previo.quien=v.id;recordar();return;}
     previo.voc=v.id;recordar();
     const R=$("eligeRamas");
@@ -67,15 +67,15 @@
   // los cuatro trajes: se elige entre los ganados; los demás dicen en qué nivel se abren
   const pintaTono=tonoTira($("tonoMenu"),t=>{tonoElige(trajeNivel(trajeMio()),t);if(elegido)pjTono(elegido,prog.tonos);trajePone(vistaPrevia.K,trajeMio());});
   function listarTrajes(voc){
-    const G=$("eligeTraje"),hay=trajeDeNivel(prog.lvl);G.replaceChildren();
+    const G=$("eligeTraje"),hay=trajeDeNivel(nivelTraje());G.replaceChildren();
     CONFIG.trajes.niveles.forEach((nivel,i)=>{const n=i+1,l=document.createElement("label"),r=document.createElement("input"),s=document.createElement("span");
-      r.type="radio";r.name="traje";r.value=n;r.checked=n===trajeNivel(trajeMio());r.disabled=n>hay;s.textContent=trajeNombre(voc,n);l.append(r,s);
+      r.type="radio";r.name="traje";r.value=n;r.checked=n===trajeNivel(trajeMio());r.disabled=n>hay;s.textContent=trajeNombre(voc,n,trajeOtro(trajeMio()));l.append(r,s);
       if(n>hay){const q=document.createElement("small");q.textContent="nivel "+nivel;l.append(q);}
       G.append(l);});
     pintaTono(voc,trajeNivel(trajeMio()));
   }
   form.addEventListener("change",e=>{
-    if(e.target.name==="traje"){const n=+e.target.value;prog.traje=n===trajeDeNivel(prog.lvl)?null:n;if(elegido)pjTraje(elegido,prog.traje);saveProg();trajePone(CUERPO,trajeMio());trajePone(vistaPrevia.K,trajeMio());pintaTono(prog.voc,n);return;}
+    if(e.target.name==="traje"){const n=+e.target.value;prog.traje=n===trajeDeNivel(nivelTraje())?null:n;if(elegido)pjTraje(elegido,prog.traje);saveProg();trajePone(CUERPO,trajeMio());trajePone(vistaPrevia.K,trajeMio());pintaTono(prog.voc,n);return;}
     if(e.target.name==="rama")mostrar(e.target.value);
     else if(e.target.name==="vocacion")marcar(e.target.value==="artista"?previo.rama||"grafitera":e.target.value);
     else return;
@@ -107,7 +107,7 @@
   $("pjBorrar").addEventListener("click",()=>{
     const b=$("pjBorrar");if(!elegido||red.ws)return;
     if(b.textContent==="Borrar"){b.textContent="¿Seguro? Se pierde";return;} // a la segunda
-    pjBorra(elegido.id);elegido=null;Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,tonos:null,nombre:nombreLimpio(como.value)});listar(false);marcarActual();lista.querySelector("input:checked").focus();
+    pjBorra(elegido.id);elegido=null;Object.assign(prog,progCero(),{nombre:nombreLimpio(como.value)});listar(false);marcarActual();lista.querySelector("input:checked").focus();
   });
   $("pjBorrar").addEventListener("blur",()=>{$("pjBorrar").textContent="Borrar";});
   $("pjCargar").addEventListener("click",()=>{if(!red.ws)$("pjArchivo").click();});

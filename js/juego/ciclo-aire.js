@@ -92,7 +92,7 @@ function segundoAliento(){
 }
 function soltarBolsa(){
   // solo se conserva lo del bolsillo seguro. El tubo, la pistola y las armas de la vocación no se sueltan nunca (la mochila siempre las repone), pero vuelven sin munición de reserva
-  const d=backpack.exportState(),puesto=[],suelto=[],mias=[...armasDe(prog.voc),"tubo","pistol"],R={...d.ranuras};
+  const d=backpack.exportState(),puesto=[],suelto=[],mias=[...armasMias(),"tubo","pistol"],R={...d.ranuras};
   const B=backpack.bolsillo(),guarda=new Map(B.cosas),cart=ciclo.aire.repuestos.splice(0,guarda.get("cartucho")||0);
   for(const [id,q] of d.stock){
     const p=Math.min(q,(mias.includes(id)?1:0)+(guarda.get(id)||0));

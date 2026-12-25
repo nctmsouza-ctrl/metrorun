@@ -138,17 +138,20 @@ popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
     st.invuln=1.5;
   }
   }
-// suma XP a un progreso; true si subió de nivel
-function sumarXP(pg,n){pg.xp+=n;let up=false;while(pg.xp>=need(pg.lvl)){pg.xp-=need(pg.lvl);pg.lvl++;up=true;}return up;}
+// suma XP a un progreso, y al traje que lleva puesto; true si subió de nivel el personaje
+function sumarXP(pg,n){trajeSuma(pg,n);pg.xp+=n;let up=false;while(pg.xp>=need(pg.lvl)){pg.xp-=need(pg.lvl);pg.lvl++;up=true;}return up;}
 function xpTotal(p=prog){let n=p.xp;for(let l=1;l<p.lvl;l++)n+=need(l);return n;} // toda la que lleva juntada
 function addXP(n){
-  const antes=trajeDeNivel(prog.lvl);
+  const tn=nivelTraje(),antes=trajeDeNivel(tn);
   if(sumarXP(prog,n)){st.hp=hpMax();
   st.en=enMax();
   toast("NIVEL "+prog.lvl,"#9dffc9",true);
   tone(400,1200,0.4,"triangle",0.06);
   puff(st.x,st.y+0.5,st.z,24,0xffd23f,5,5);
-    if(trajeDeNivel(prog.lvl)>antes&&!esSobreviviente(prog.voc)){prog.traje=null;trajePone(CUERPO,trajeMio());setTimeout(()=>toast("TRAJE NUEVO: "+trajeNombre(prog.voc,trajeNivel(trajeMio())).toUpperCase()),2300);}}
+  }
+  const va=nivelTraje(),mio=prog.trajes[prog.voc];
+  if(mio&&va>tn&&trajeDeNivel(va)===antes&&va!==prog.lvl)setTimeout(()=>toast("TRAJE DE "+vocNombre(prog.voc,trajeOtro(trajeMio())).toUpperCase()+" · NIVEL "+va,"#9dffc9"),1600);
+  if(trajeDeNivel(va)>antes&&!esSobreviviente(prog.voc)){prog.traje=null;trajePone(CUERPO,trajeMio());setTimeout(()=>toast("TRAJE NUEVO: "+trajeNombre(prog.voc,trajeNivel(trajeMio()),trajeOtro(trajeMio())).toUpperCase()),2300);}
   saveProg();}
 /* ---- enemigos: Pesadillas en campamentos (pesadillas.js), gente de las comunidades (humanos.js) y jefes ---- */
 const CC_=CONFIG.campamentos||{};

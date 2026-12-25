@@ -27,3 +27,12 @@
 #oficio button:is(:focus-visible,.div-foco){outline:2px solid var(--papel);outline-offset:2px}
 #oficioVelo{position:absolute;inset:0;z-index:36;background:#050605;opacity:0;pointer-events:none;transition:opacity .4s}
 #oficioVelo.on{opacity:1}
+/* vestidor: nivel del traje, mujer u hombre, y si falta lugar para su arma */
+#oficio label span b{display:block;font:inherit}
+#oficio .nivel{margin:0 0 .45em;font-size:1.05em;color:var(--ocre)}#oficio .nivel:empty,#oficio .aviso:empty{display:none}
+#oficio .aviso{margin:0 0 .6em;font-size:1.1em;color:#ffb38a}
+#oficio .opciones{display:flex;align-items:center;gap:1.2em;margin-top:.7em}
+#oficio .figura{display:flex;flex:none}
+#oficio .figura label{padding:.3em .85em;border:1px solid var(--linea);font-size:1.05em}
+#oficio .figura label+label{border-left:0}
+#oficio .figura label:has(input:checked){background:var(--papel);color:#1c1d19}

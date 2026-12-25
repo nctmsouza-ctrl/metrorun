@@ -1,52 +1,81 @@
-/* Metrorunners · js/juego/vocacion-ruben.js — en PM-01, Rubén te ofrece las vocaciones: eliges una, te pones su traje y recibes sus armas y habilidades.
-   Solo para quien todavía no tiene (sobrevivientes.js). En red lo decide el servidor (sim/partidas.js) y el cambio llega con la lista de jugadores.
+/* Metrorunners · js/juego/vocacion-ruben.js — la ventana de los trajes. Con Rubén, quien todavía no tiene vocación (sobrevivientes.js) elige la primera; en el vestidor de PM-01
+   (vestidor.js) cualquiera se cambia al traje que haga falta, para mujer o para hombre. Cada traje sube de nivel aparte (trajes-progreso.js).
+   En red lo decide el servidor (sim/partidas.js) y el cambio llega con la lista de jugadores.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const OFICIO=(()=>{
   const el=document.createElement("form"),velo=document.createElement("div");
   el.id="oficio";el.hidden=true;el.setAttribute("aria-labelledby","oficioTitulo");velo.id="oficioVelo";
-  el.innerHTML='<section class="lona"><header><h2 id="oficioTitulo" class="cinta">Elige tu vocación</h2><p>Rubén: «Los trajes son de los que no volvieron. Escoge el que vas a honrar».</p></header><fieldset aria-label="Vocación"></fieldset><div class="cuerpo"></div><div class="ficha"><h3></h3><p class="desc"></p><div class="tono" id="oficioTono" role="radiogroup" aria-label="Color del traje"></div><p class="armas"></p><ul></ul><button type="submit">Ponerme el traje</button><button type="button" class="luego">Todavía no</button></div></section>';
+  el.innerHTML='<section class="lona"><header><h2 id="oficioTitulo" class="cinta"></h2><p></p></header><fieldset class="lista" aria-label="Vocación"></fieldset><div class="cuerpo"></div><div class="ficha"><h3></h3><p class="nivel"></p><p class="desc"></p><div class="opciones"><div class="figura" role="radiogroup" aria-label="Cuerpo"></div><div class="tono" id="oficioTono" role="radiogroup" aria-label="Color del traje"></div></div><p class="armas"></p><ul></ul><p class="aviso" role="status"></p><button type="submit"></button><button type="button" class="luego">Todavía no</button></div></section>';
   stage.append(el,velo);
-  const lista=el.querySelector("fieldset"),q=s=>el.querySelector(s),nodo=(t,txt)=>{const n=document.createElement(t);if(txt)n.textContent=txt;return n;};
-  let tono=0;const pintaTono=tonoTira(q(".tono"),t=>{tono=t;if(invCuerpo.K)trajePone(invCuerpo.K,trajeCodigo(1,t));}); // el color de su primer traje
+  const lista=el.querySelector(".lista"),q=s=>el.querySelector(s),nodo=(t,txt)=>{const n=document.createElement(t);if(txt)n.textContent=txt;return n;};
+  const nombra=a=>ARMAS[a].nombre[0].toLowerCase()+ARMAS[a].nombre.slice(1),primera=()=>esSobreviviente(prog.voc);
+  let tono=0,sexo=null;const pintaTono=tonoTira(q(".tono"),t=>{tono=t;viste();});
   let voc="",casa=null,pedida=0; // casa: lugar del lienzo de la mochila (inventario-cuerpo.js), que se presta mientras se elige
   for(const v of VOCACIONES.flatMap(v=>v.ramas||[v])){
-    const l=nodo("label"),r=nodo("input"),im=nodo("img"),s=nodo("span",v.nombre);
-    r.type="radio";r.name="oficio";r.value=v.id;im.src=v.icono;im.alt="";s.append(nodo("small",v.rol));l.style.setProperty("--voc",v.color);l.append(r,im,s);lista.append(l);
+    const l=nodo("label"),r=nodo("input"),im=nodo("img"),s=nodo("span");
+    r.type="radio";r.name="oficio";r.value=v.id;im.src=v.icono;im.alt="";s.append(nodo("b"),nodo("small"));l.style.setProperty("--voc",v.color);l.append(r,im,s);lista.append(l);
   }
+  for(const [id,txt] of [["f","Mujer"],["m","Hombre"]]){const l=nodo("label"),r=nodo("input");r.type="radio";r.name="oficioCuerpo";r.value=id;l.append(r,txt);q(".figura").append(l);}
+  // qué ropa de ese traje se ganó y cuál tiene elegida
+  function ropa(id){const p=prog.trajes[id],m=trajeDeNivel(p?.lvl||1),n=id===prog.voc?prog.traje:p?.traje;return n?clamp(n,1,m):m;}
+  const codigo=()=>trajeCodigo(ropa(voc),tono,figuraOtro(voc,sexo));
+  function viste(){if(invCuerpo.K)trajePone(invCuerpo.K,codigo());}
+  function nombres(){for(const i of lista.querySelectorAll("input")){const v=vocInfo(i.value),s=i.parentNode.querySelector("span"),p=prog.trajes[v.id];
+    s.children[0].textContent=vocNombre(v.id,figuraOtro(v.id,sexo));s.children[1].textContent=primera()?v.rol:(v.id===prog.voc?"Lo llevas · nivel ":"Nivel ")+(p?.lvl||1);}}
   function muestra(id){
-    voc=id;const v=vocInfo(id),armas=armasDe(id);
-    lista.querySelector('[value="'+id+'"]').checked=true;el.style.setProperty("--voc",v.color);
-    q("h3").textContent=v.nombre;q(".desc").textContent=v.desc;
-    q(".armas").textContent="Armas: "+armas.map(a=>ARMAS[a].nombre[0].toLowerCase()+ARMAS[a].nombre.slice(1)).join(" y ")+".";
+    voc=id;const v=vocInfo(id),p=prog.trajes[id],lvl=p?.lvl||1,n=ropa(id),otro=figuraOtro(id,sexo),mio=id===prog.voc,sig=CONFIG.trajes.niveles.find(k=>k>lvl);
+    lista.querySelector('[value="'+id+'"]').checked=true;el.style.setProperty("--voc",v.color);nombres();
+    q("h3").textContent=vocNombre(id,otro);q(".desc").textContent=v.desc;q(".aviso").textContent="";
+    q(".nivel").textContent=primera()?"":"Traje nivel "+lvl+(lvl<CJ_.nivelMax?" · faltan "+Math.max(1,need(lvl)-(p?.xp||0))+" XP":"")+(sig?" · ropa nueva en el "+sig:"");
+    const grandes=armasMias({voc:id,base:prog.base}).filter(a=>a!==armaTraje(id));
+    q(".armas").textContent="Trae: "+nombra(armaTraje(id))+"."+(grandes.length?" "+(primera()?"Y para ti, para siempre: ":"Siguen contigo: ")+grandes.map(nombra).join(", ")+".":"");
     q("ul").replaceChildren(...HRAN.slice(1).map(k=>{const li=nodo("li"),im=nodo("img"),d=nodo("div");im.src=habIcono(id,k);im.alt="";d.append(nodo("b",HAB[id][k].nombre),nodo("span",HLIBRO[id][k]));li.append(im,d);return li;}));
-    if(tono&&!tonoVale(id,tono))tono=0;pintaTono(id,1,tono);invCuerpo.abrir(id,trajeCodigo(1,tono),armas[0]);if(invCuerpo.K)trajePone(invCuerpo.K,trajeCodigo(1,tono));
+    q("[type=submit]").textContent=mio?"Dejármelo así":"Ponerme el traje";
+    tono=tonoDe(id,n,mio?prog.tonos:p?.tonos);pintaTono(id,n,tono);
+    invCuerpo.abrir(id,codigo(),armaTraje(id));invCuerpo.arma=armaTraje(id);viste();
   }
-  function abrir(){
-    if(!started||paused||!esSobreviviente(prog.voc)||MJ.g||red.duelo)return;
+  function abrir(id){
+    if(!started||paused||MJ.g||red.duelo||esDePM(prog.voc))return;
     paused=true;mouseL=false;for(const k in keys)keys[k]=false;for(const k in pressedK)delete pressedK[k];
     if(locked())document.exitPointerLock();
-    const c=$("invCuerpo");casa={p:c.parentNode,s:c.nextSibling};q(".cuerpo").append(c);
-    el.hidden=false;muestra(voc||"atleta");lista.querySelector("input:checked").focus();
+    const c=$("invCuerpo"),una=primera();casa={p:c.parentNode,s:c.nextSibling};q(".cuerpo").append(c);
+    q("h2").textContent=una?"Elige tu vocación":"Vestidor";q("header p").textContent=una?"Rubén: «Los trajes son de los que no volvieron. Escoge el que vas a honrar».":"Cada traje trae sus habilidades y su arma, y sube de nivel aparte.";
+    q(".luego").textContent=una?"Todavía no":"Dejar todo como está";
+    sexo=prog.sexo||CONFIG.figura[prog.voc]?.hace||"f";for(const i of el.querySelectorAll("[name=oficioCuerpo]"))i.checked=i.value===sexo;
+    el.hidden=false;muestra(id||(una?voc||"atleta":prog.voc));lista.querySelector("input:checked").focus();
   }
   function cerrar(){
     if(el.hidden)return;
     invCuerpo.cerrar();casa.p.insertBefore($("invCuerpo"),casa.s);el.hidden=true;paused=false;lockPtr();
   }
+  // el arma del traje que se cuelga y la del que se pone. La pistola 9 mm la llevan todos: nunca se va
+  const sale=()=>{const a=armaTraje(prog.voc);return a&&a!=="pistol"&&!prog.trajes[prog.voc]?.tenia?a:null;};
+  const cambioArma=(id,o)=>{const a=sale(),b=armaTraje(id);return a===b?true:backpack.armaTraje(a,b,prog.trajes[id]?.bala??null,o);};
+  // color y cuerpo elegidos, sobre el traje ya puesto
+  function acaba(id){if(id!==voc)return;prog.sexo=sexo||prog.sexo;prog.tonos=tonosLimpio(prog.tonos);prog.tonos[ropa(id)-1]=tono;}
   // se apaga la luz un momento, y sales con el traje puesto
   function pone(id){
-    if(!esSobreviviente(prog.voc)||!vocInfo(id)||esSobreviviente(id))return;
+    if(!trajeHay(id)||id===prog.voc)return;
     velo.classList.add("on");sfx("interact");
     setTimeout(()=>{
-      prog.tonos=[tono,0,0,0];const bolsa=backpack.exportState();elegirVocacion(id);backpack.importState(bolsa); // conserva lo que traía y suma las armas de la vocación
-      st.en=enMax();HB.ult=0;cicloGuardar();
-      const v=vocInfo(id),listo=()=>{velo.classList.remove("on");toast((prog.nombre?prog.nombre.toUpperCase()+" · ":"")+v.nombre.toUpperCase(),v.color,true);rubenDice("oficio_listo",true);};
+      if(id===prog.voc)return; // llegó dos veces la misma lista
+      const una=primera(),bolsa=backpack.exportState(),de=prog.trajes[prog.voc],a=sale(),b=armaTraje(id),tenia=b!=="pistol"&&a!==b&&backpack.quantity(b)>0;
+      if(!una){if(a&&de)de.bala=backpack.cargador(a);const bala=a===b?de?.bala:null;cambioArma(id,{fuerza:true});trajeCambia(prog,id);
+        const q=prog.trajes[id];if(tenia){q.tenia=true;q.bala=q.bala??0;}else delete q.tenia;if(bala!=null)q.bala=bala;}
+      else trajeCambia(prog,id);
+      acaba(id);elegirVocacion(id);if(una)backpack.importState(bolsa); // la primera vez, conserva lo que traía y suma sus armas
+      st.en=enMax();st.cd=[0,0,0,0];HB.ult=0;if(typeof habLimpia==="function")habLimpia(players[0]);ZR.traje=0;cicloGuardar();
+      const v=vocInfo(id),listo=()=>{velo.classList.remove("on");toast((prog.nombre?prog.nombre.toUpperCase()+" · ":"")+vocNombre(id,trajeOtro(trajeMio())).toUpperCase()+(una?"":" · NIVEL "+nivelTraje()),v.color,true);if(una)rubenDice("oficio_listo",true);VESTIDOR.pinta();};
       Promise.race([trajePone(CUERPO,trajeMio()),new Promise(r=>setTimeout(r,4000))]).then(listo,listo);
     },450);
   }
-  el.addEventListener("change",e=>{if(e.target.name==="oficio")muestra(e.target.value);});
+  el.addEventListener("change",e=>{if(e.target.name==="oficio")muestra(e.target.value);else if(e.target.name==="oficioCuerpo"){sexo=e.target.value;const t=tono;muestra(voc);tono=t;pintaTono(voc,ropa(voc),t);viste();}});
   el.addEventListener("submit",e=>{
-    e.preventDefault();const id=voc;cerrar();
+    e.preventDefault();const id=voc;
+    if(id===prog.voc){acaba(id);saveProg();trajePone(CUERPO,trajeMio());cicloGuardar();VESTIDOR.pinta();cerrar();return;}
+    if(!primera()&&!cambioArma(id,{probar:true})){q(".aviso").textContent="No te cabe "+nombra(armaTraje(id))+": deja algo en el alijo y vuelve.";return;}
+    cerrar();
     if(!enRed)pone(id);else if(red.ws?.readyState===1&&performance.now()-pedida>1500){pedida=performance.now();red.ws.send(JSON.stringify({t:"c",c:[],o:id}));}
   });
   q(".luego").addEventListener("click",cerrar);

@@ -73,7 +73,7 @@ function habHace(j,k,p,ev){
 // en el servidor: revisa lo que pidió el navegador. El recurso y la carga los lleva cada PC, como la munición
 function habServidor(w,j,k,dato,js){
   const H=HAB[habVoc(j)]?.[k],s=j.st,p=String(dato).split(":").map(Number);
-  if(!H||!HRAN.includes(k)||j.prog.lvl<HAB.nivel[k]||s.pm||p.length<3||p.length>6||!p.every(Number.isFinite))return;
+  if(!H||!HRAN.includes(k)||nivelTraje(j.prog)<HAB.nivel[k]||s.pm||p.length<3||p.length>6||!p.every(Number.isFinite))return;
   const sola=k==="definitiva"&&habVoc(j)==="medica"&&j.caida&&j.caida.k!=="muerto"; // la Médica puede levantarse a sí misma
   if((s.inmovil||s.hp<=0)&&!sola||(j.habT||(j.habT={}))[k]>0)return;
   if(Math.hypot(p[0]-s.x,p[2]-s.z)>(H.alcance||2)+4||Math.abs(p[1]-s.y)>60)return;
@@ -128,7 +128,7 @@ function habGolpe(dano){HB.ult=Math.min(100,HB.ult+dano*HAB.carga.porDano);habGa
 function habMuerte(){HB.ult=Math.min(100,HB.ult+HAB.carga.porMuerte);habGana(HAB[prog.voc]?.recurso.muerte);}
 function habRegen(j){const R=HAB[habVoc(j)]?.recurso;return !R?0:R.regen+(j.st.sprinting&&R.sprint||0);}
 const habRecarga=()=>habEn("cancion",st.x,st.y,st.z)?HABZ.cancion.recargaArma:1;
-const habLista=i=>!!habMia(i)&&prog.lvl>=HAB.nivel[HRAN[i]]&&st.cd[i]<=0&&(HB.prueba||(i===1?st.en>=habMia(1).costo:i===3?HB.ult>=100:true));
+const habLista=i=>!!habMia(i)&&nivelTraje()>=HAB.nivel[HRAN[i]]&&st.cd[i]<=0&&(HB.prueba||(i===1?st.en>=habMia(1).costo:i===3?HB.ult>=100:true));
 function habNo(t){if(HB.no<=0){HB.no=0.4;tone(150,105,0.08,"triangle",0.035);if(t)toast(t,"#ffb347",true);}return false;}
 // i: 1 táctica · 2 comodidad · 3 definitiva
 function trySkill(i){

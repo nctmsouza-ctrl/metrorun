@@ -63,10 +63,9 @@ function muestra(k,o){
   }catch(e){return false;}
 }
 // el quejido de uno al recibir un golpe. No suena con lo que quita vida de a poco (infección), ni encima de otro
-const MUE_VOZ_M=new Set(["vecina","atleta","medica","grafitera","cantante"]);
 function mueQuejido(o){
   const t=AC.currentTime;if(!((o.dano||0)>=4)||t<(MUE.sig.quejido||0))return;MUE.sig.quejido=t+0.9;
-  mueToca(MUE_VOZ_M.has(prog.voc)?"quejidoMujer":"quejidoHombre",0.24+0.12*Math.min(1,o.dano/30),0.05);
+  mueToca((prog.sexo||SOBREV.get(prog.voc)?.sexo||CONFIG.figura[prog.voc]?.hace)==="f"?"quejidoMujer":"quejidoHombre",0.24+0.12*Math.min(1,o.dano/30),0.05);
 }
 // lo llama recogido() (avisos.js) antes de que suene «recoge»
 function mueBotin(L){if(AC&&L.some(t=>/botiqu|venda|medic/i.test(t)))MUE.medico=AC.currentTime+0.3;}

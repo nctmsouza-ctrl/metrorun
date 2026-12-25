@@ -67,7 +67,7 @@ function salTrae(antes){
   if(!antes)return[];const M=new Map(antes),V=CONFIG.inventario.valor,R=CONFIG.inventario.rareza;
   return backpack.exportState().stock.map(([id,q])=>[id,q-(M.get(id)||0)]).filter(([id,q])=>q>0&&!CONFIG.municion[id]).sort((a,b)=>(V[b[0]]?.vale||(R[b[0]]||0)*20)-(V[a[0]]?.vale||(R[a[0]]||0)*20)).slice(0,3);
 }
-const salTraje=()=>{const n=CONFIG.trajes.niveles.find(n=>n>prog.lvl);return n?"Traje nuevo en el nivel "+n:"";};
+const salTraje=()=>{const n=CONFIG.trajes.niveles.find(n=>n>nivelTraje());return n?"Ropa nueva con el traje en nivel "+n:"";};
 function salidaMuestra(d){
   const n=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e;},fila=(a,b)=>{const p=n("p");p.append(n("b",a),n("span",b));return p;};
   const min=Math.max(1,Math.round(d.seg/60)),bar=n("div"),i=n("i"),falta=need(prog.lvl)-prog.xp;i.style.width=clamp(prog.xp/need(prog.lvl)*100,0,100)+"%";bar.append(i);

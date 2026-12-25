@@ -6,6 +6,8 @@
    prop: mueble que se ve (modelos/prop_*.glb) · esc: su tamaño (1: el del modelo). Nunca encima de un mueble de saqueo ni metido en un muro (tests/zonas.js) · sale: por dónde llegan, a pie y sin que se vea desde el lugar (tests/llegadas.js) · olas: en un "aguanta", cuáles trae cada oleada, en vez de n. Todos los puntos están a ras de calle: tests/zonas.js revisa que se llegue a pie.
    Script clásico: va justo después de config.js. */
 "use strict";
+// vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m entre ganchos · alto: el riel · r: desde dónde se usa · carga: m desde donde se piden los trajes
+CONFIG.vestidor={x:61.62,y:-6.85,z:-90.1,paso:0.9,alto:2.02,r:2.4,carga:26,suelta:45,orden:["atleta","ingeniero","medica","veterinario","grafitera","cantante"]};
 CONFIG.zonas={
   xp:260,                                  // para toda la sala, al terminar una misión
   tipos:["apretados","atrasado"],          // las que llegan. Cada lugar puede traer las suyas (tipos); el Balón, solo donde cabe

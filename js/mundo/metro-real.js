@@ -648,7 +648,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     for(const p of parpadeo)p.l.intensity=p.b*(.75+.25*Math.sin(animT*7+p.ph)*Math.sin(animT*2.3));
   }
   // cajas con algo que todavía sirve: cada jugador abre las suyas (escenas.js las engancha al saqueo de la calle)
-  const BOTIN=[[61,MEZ,-64],[60.2,MEZ,-45.2],[60.4,MEZ,-93.8],[36.6,MEZ,-95.5],[61.3,MEZ,-87.6],[36,INT,-56.5],[42.2,DES,ZC],[42.6,DES,Z(1,27.6)],[42.6,DES,Z(-1,27.6)],[3.2,AND,ZC-1],[17.6,AND,Z(1,44)]];
+  const BOTIN=[[61,MEZ,-64],[60.2,MEZ,-45.2],[60.4,MEZ,-93.8],[36.6,MEZ,-95.5],[54.5,MEZ,-88.9],[36,INT,-56.5],[42.2,DES,ZC],[42.6,DES,Z(1,27.6)],[42.6,DES,Z(-1,27.6)],[3.2,AND,ZC-1],[17.6,AND,Z(1,44)]];
   function build(){
     if(built)return;built=true;
     mezanina();intermedio();cambioAnden();brazo(-1);brazo(1);andenes();

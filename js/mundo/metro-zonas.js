@@ -92,5 +92,18 @@ window.metroZonas=function(K){
     pieza("sillon",47.6,F,-95.2,Q,[1,.9,2.4]);pieza("comoda",57.1,F,-97.6,-Q,[.6,1.2,1]);pieza("maletas",57,F,-93.2,.7,[.9,.6,.7]);pieza("lampara",52,F,-95.8,1.2);
     L.habitaciones=luz(52,F+2.8,-96.6,0xffb877,1.75,18);
   }
-  esclusa();mando();enfermeria();taller();habitaciones();metroNiveles(K,L);
+  /* ---- vestidor: un gancho por vocación contra el muro del oriente (CONFIG.vestidor). Los trajes los cuelga js/juego/vestidor.js cuando alguien está cerca ---- */
+  function vestidor(){
+    const V=CONFIG.vestidor,n=V.orden.length,a=V.z-V.paso/2-.06,b=V.z+V.paso*(n-.5)+.06,x=V.x;
+    piso(x-2.1,a,X1,b,0x3f3d38,0x6f8a94,"goma");letrero("VESTIDOR",x-1.5,b+.3,"#6f8a94",1.8);
+    caja2(X1-.09,F+.25,a,X1-.03,F+2.35,b,"liso",0x5b4a36,{rough:.95});for(let i=1;i<6;i++)caja2(X1-.095,F+.25+i*.35,a,X1-.028,F+.262+i*.35,b,"liso",0x382d21,{rough:1});
+    bar([x,F+V.alto,a],[x,F+V.alto,b],.02,"acero",0x9aa2a6,{metal:.6,rough:.4});
+    for(let i=0;i<=n;i+=2){const z=V.z+V.paso*(i-.5);bar([x,F+V.alto,z],[X1-.05,F+V.alto,z],.016,"acero",0x7c848a,{metal:.5});}
+    caja2(X1-.5,F+2.42,a,X1-.03,F+2.46,b,"liso",0x4d3f2e,{rough:.95});   // repisa, con lo que quedó de cada uno
+    for(let i=0;i<9;i++)box(X1-.27,F+2.46,a+.35+i*.58,rnd(.2,.34),rnd(.12,.24),rnd(.25,.42),"liso",[0x57616a,0x6b6a52,0x4a3f36][i%3],{rotY:rnd(-.2,.2),rough:.95});
+    for(let i=0;i<n;i++){const z=V.z+V.paso*i,v=V.orden[i],c=parseInt((vocInfo(v)?.color||"#888888").slice(1),16);
+      caja2(x-.12,F+.012,z-V.paso/2+.05,x-.02+.4,F+.02,z+V.paso/2-.05,"liso",0x2c2b28,{rough:1});caja2(X1-.11,F+2.2,z-.2,X1-.085,F+2.3,z+.2,"liso",0xd8d2c0,{rough:.9});caja2(X1-.115,F+2.2,z-.2,X1-.083,F+2.3,z-.13,"liso",c,{rough:.8});}
+    choque(x-.22,F,a,X1+.1,F+2,b);
+  }
+  esclusa();vestidor();mando();enfermeria();taller();habitaciones();metroNiveles(K,L);
 };
