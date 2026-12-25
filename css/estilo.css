@@ -1,6 +1,7 @@
 /* Base común de toda la interfaz (se carga primero). Dos materiales:
    - la línea: el HUD es un plano de metro, sin cajas (css/hud.css). La placa queda para lo que se LEE en ventanas y paneles
-   - lona y cinta: las ventanas que todavía no pasan a la línea (libro, tablero, oficio, ajustes). La mochila ya pasó (css/inventario.css)
+   - la hoja (.hoja, abajo): una ventana entera en ese mismo estilo, sobre el juego oscurecido: el tablero y el libro. La mochila tiene la suya (css/inventario.css)
+   - lona y cinta: las ventanas que todavía no pasan a la línea (oficio, ajustes, invitar)
    Los colores tienen un solo significado: ocre = elegido o se puede hacer, óxido = peligro, musgo = mejora. Sin colores sueltos en los demás .css. */
 @font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(letra/barlow-condensed-500.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(letra/barlow-condensed-600.woff2) format("woff2")}
@@ -20,7 +21,22 @@
 /* cinta adhesiva rotulada a mano: bordes cortados a tirones */
 .cinta{display:inline-block;padding:.16em .9em .12em;background:var(--tira),#cfc5a8;color:#1c1d19;font-family:var(--letrero);font-stretch:condensed;font-weight:700;text-shadow:none;transform:rotate(-.7deg);
   clip-path:polygon(0 0,100% 0,99% 18%,100% 34%,98.8% 52%,100% 70%,99.2% 86%,100% 100%,0 100%,1% 84%,0 66%,1.2% 48%,0 30%,.9% 14%)}
+/* la hoja: título grande, botones que son una estación con su tecla y nada de cajas. El resto del HUD se va mientras está abierta */
+.hoja:not([hidden]){position:absolute;inset:0;z-index:36;margin:0;background:linear-gradient(90deg,rgb(9 10 9/.93),rgb(9 10 9/.86));backdrop-filter:blur(.3em);font:500 1em/1.3 var(--letrero);color:var(--papel);cursor:default;pointer-events:auto}
+#stage:has(>.hoja:not([hidden]))>:is(#uf,#aire,#infec,#skills,#arma,#mm,#mmLugar,#redInfo,#radio,#rubenHolo,#recogido,#avanzada,.votoSala,#estanque,#salida,#placa){visibility:hidden}
+.hoja section{position:absolute;inset:2.1em 3.2em 1.8em 2.3em}
+.hoja [hidden]{display:none!important}
+.hoja :is(p,h2,h3,h4){margin:0}
+.hoja h2{font:700 3.8em/1 var(--letrero)}
+#stage .hoja button{display:flex;align-items:center;gap:.5em;padding:0;border:0;border-radius:.2em;background:none;color:#cfc9b8;font:600 1.45em/1.2 var(--letrero);text-align:left;cursor:pointer}
+#stage .hoja button:hover:not(:disabled){color:var(--papel)}
+#stage .hoja button:disabled{cursor:default;color:#8b887c}
+#stage .hoja :is(button,label):is(:focus-visible,.div-foco,:has(input:is(:focus-visible,.div-foco))){outline:.12em solid var(--ocre);outline-offset:.3em;border-radius:.2em}
+.hoja kbd{display:inline-grid;min-width:1.75em;height:1.75em;padding:0 .4em;border-radius:1em;border-width:.13em;font:700 .92em/1 var(--letrero);color:var(--papel)}
+.hoja button:hover:not(:disabled) kbd{border-color:var(--ocre)}
+.hoja button:disabled kbd{border-color:#6f6c62;color:#8b887c}
+.hoja kbd[data-k]::before{content:attr(data-k)}.conMando .hoja kbd[data-m]::before{content:attr(data-m)}
 /* botón de acero, igual en todas las ventanas */
-:is(#panel,#invita,#redCaida,#probador,#libro) button{border:1px solid var(--linea);border-radius:0;background:var(--acero);color:var(--papel);font:inherit;font-stretch:condensed;padding:.4em 1em;cursor:pointer}
-:is(#panel,#invita,#redCaida,#probador,#libro) button:hover:not(:disabled){background:#343933;border-color:var(--polvo)}
-:is(#panel,#invita,#redCaida,#probador,#libro) :is(:focus-visible,.div-foco){outline:2px solid var(--ocre);outline-offset:1px}
+:is(#panel,#invita,#redCaida,#probador) button{border:1px solid var(--linea);border-radius:0;background:var(--acero);color:var(--papel);font:inherit;font-stretch:condensed;padding:.4em 1em;cursor:pointer}
+:is(#panel,#invita,#redCaida,#probador) button:hover:not(:disabled){background:#343933;border-color:var(--polvo)}
+:is(#panel,#invita,#redCaida,#probador) :is(:focus-visible,.div-foco){outline:2px solid var(--ocre);outline-offset:1px}

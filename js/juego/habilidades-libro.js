@@ -20,8 +20,8 @@ const HLIBRO={
 };
 const habIcono=(v,k)=>"img/habilidades/"+v+"-"+k+".svg";
 const LIBRO=(()=>{
-  const el=document.createElement("div");el.id="libro";el.hidden=true;
-  el.innerHTML='<section class="lona"><header><h2 class="cinta">Habilidades</h2><nav><button type="button" data-hoja="ver">Habilidades</button><button type="button" data-hoja="teclas">Todas las teclas</button></nav><button type="button" data-cerrar>Cerrar</button></header><main></main><footer aria-live="polite"><p></p><span></span></footer></section>';
+  const el=document.createElement("div");el.id="libro";el.className="hoja";el.hidden=true;
+  el.innerHTML='<section><header><nav><button type="button" data-hoja="ver">Habilidades</button><button type="button" data-hoja="teclas">Teclas</button></nav><button type="button" data-cerrar><kbd class="est" data-k="Esc" data-m="B"></kbd>Cerrar</button></header><main></main><footer aria-live="polite"><p></p><span></span></footer></section>';
   stage.append(el);
   const cuerpo=el.querySelector("main"),aviso=el.querySelector("footer p"),botones=el.querySelector("footer span");
   let hoja="ver",voc=null,elige=null,volver=false; // volver: se abrió desde Ajustes, también en la pantalla de inicio, y al cerrar se vuelve ahí · elige: la acción que espera su tecla nueva
@@ -30,7 +30,7 @@ const LIBRO=(()=>{
   const di=(t,...b)=>{aviso.textContent=t;botones.replaceChildren(...b);};
   const quien=l=>"“"+TECLAS.find(q=>q[0]===l)[1]+"”";
   const tecla=l=>{
-    const b=boton(elige===l?"aprieta…":teclaVe(l),()=>pide(l),"tecla"+(elige===l?" espera":""));
+    const b=boton(elige===l?"aprieta…":teclaVe(l),()=>pide(l),"tecla est"+(elige===l?" espera":""));
     b.dataset.accion=l;b.setAttribute("aria-label","Cambiar la tecla de "+quien(l)+", ahora "+teclaVe(l));return b;
   };
   const deja=()=>{elige=tEspera=null;};
@@ -48,25 +48,27 @@ const LIBRO=(()=>{
     const si=boton("Intercambiar",pone);
     di(nombre+" ya es de "+quien(otra)+".",si,boton("Dejar como estaba",()=>{di("Sin cambios.");dibuja();}));dibuja();si.focus();
   }
+  const color=v=>"#"+HCOL[v].toString(16).padStart(6,"0"),nivel=v=>v===prog.voc?nivelTraje():prog.trajes?.[v]?.lvl||1;
+  // la línea de esa vocación: cada habilidad es una estación en el nivel del traje en que se gana, y el trazo llega hasta donde va el traje
   function verHabilidades(){
-    const mia=voc===prog.voc,fila=nodo("div","vocs");
-    for(const v in HLIBRO){const b=boton(vocInfo(v).nombre,()=>{voc=v;deja();di("");dibuja();},v===voc?"cur":"");b.setAttribute("aria-pressed",v===voc);fila.append(b);}
-    const R=nodo("p","recurso");R.append(nodo("b",null,HAB[voc].recurso.nombre),HLIBRO[voc].recurso);
-    const L=nodo("div","fichas"+(mia?"":" ajenas"));
-    for(const k of HORDEN){
-      if(!HAB[voc][k])continue;
-      const f=nodo("article"),im=nodo("img"),t=nodo("div","que");im.src=habIcono(voc,k);im.alt="";
-      const suya=habVeo(voc,k);if(!suya)f.className="porganar";
-      t.append(nodo("small",null,HTIPO[k][0]+(suya?"":" · se gana con el traje en nivel "+HAB.nivel[k])),nodo("h3",null,HAB[voc][k].nombre),nodo("p",null,HLIBRO[voc][k]),nodo("p","como",k==="tactica"?"Gasta "+HAB[voc].recurso.nombre.toLowerCase():HTIPO[k][1]));
-      f.append(im,t);if(mia)f.append(tecla(HAB.teclas[k]));
-      L.append(f);
-    }
-    cuerpo.replaceChildren(fila,R,L);
+    const mia=voc===prog.voc,fila=nodo("div","vocs"),N=nivel(voc);
+    for(const v in HLIBRO){const b=boton(vocInfo(v).nombre,()=>{voc=v;deja();di(v===prog.voc?"Haz clic en una tecla para cambiarla.":"");dibuja();},v===voc?"cur":"");b.style.setProperty("--mi",color(v));b.setAttribute("aria-pressed",v===voc);if(v===prog.voc)b.append(nodo("small",null,"Tu traje"));fila.append(b);}
+    const T=nodo("div","traje"),R=nodo("p","recurso");T.append(nodo("h2",null,vocInfo(voc).nombre),nodo("p",null,"Traje nivel "+N));R.append(nodo("b",null,HAB[voc].recurso.nombre),HLIBRO[voc].recurso);
+    const L=nodo("div","fichas"+(mia?"":" ajenas")),K=HORDEN.filter(k=>HAB[voc][k]);cuerpo.style.setProperty("--mi",color(voc));
+    K.forEach((k,i)=>{
+      const f=nodo("article"),im=nodo("img"),t=nodo("div","que"),e=nodo("div","parada"),n=HAB.nivel[k],sig=K[i+1]&&HAB.nivel[K[i+1]],suya=habVeo(voc,k);
+      im.src=habIcono(voc,k);im.alt="";if(!suya)f.className="porganar";
+      if(sig){const v=nodo("div","via"),u=nodo("i");u.style.width=clamp((N-n)/(sig-n),0,1)*100+"%";v.append(u);e.append(v);}
+      e.append(im);if(mia)e.append(tecla(HAB.teclas[k]));
+      t.append(nodo("small",null,suya?"Nivel "+n:"Se gana en el nivel "+n),nodo("h3",null,HAB[voc][k].nombre),nodo("p",null,HLIBRO[voc][k]),nodo("p","como",HTIPO[k][0]+" · "+(k==="tactica"?"gasta "+HAB[voc].recurso.nombre.toLowerCase():HTIPO[k][1].toLowerCase())));
+      f.append(e,t);L.append(f);
+    });
+    cuerpo.replaceChildren(fila,T,R,L);
   }
   function verTeclas(){
     const G=nodo("div","grupos");
-    for(const g in TECLAS_GRUPOS){const L=nodo("div","lista");for(const [l,que] of TECLAS_GRUPOS[g]){const p=nodo("div");p.append(nodo("span",null,que),tecla(l));L.append(p);}G.append(nodo("h3",null,g),L);}
-    const pie=nodo("div","pie");pie.append(nodo("p",null,"En el mando, las habilidades van en LB, cruceta izquierda e Y."),boton("Restablecer teclas",()=>{deja();teclasRestaura();di("Todas las teclas volvieron a ser las de fábrica.");dibuja();}));
+    for(const g in TECLAS_GRUPOS){const L=nodo("div","lista");for(const [l,que] of TECLAS_GRUPOS[g]){const p=nodo("div");p.append(tecla(l),nodo("span",null,que));L.append(p);}const q=nodo("section");q.append(nodo("h3",null,g),L);G.append(q);}
+    const pie=nodo("div","pie");pie.append(boton("Restablecer teclas",()=>{deja();teclasRestaura();di("Todas las teclas volvieron a ser las de fábrica.");dibuja();}),nodo("p",null,"En el mando, las habilidades van en LB, cruceta izquierda e Y."));
     cuerpo.replaceChildren(G,pie);
   }
   function dibuja(){
@@ -91,6 +93,7 @@ const LIBRO=(()=>{
     if(el.hidden)return;
     e.stopImmediatePropagation();
     if((e.code==="KeyK"||e.code==="Escape")&&!e.repeat){e.preventDefault();cerrar();}
+    const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.code];if(d){e.preventDefault();MENU_NAV.mueve(...d);}
   },true);
   addEventListener("keydown",e=>{if(e.code==="KeyK"&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&$("invita").hidden)abrir();});
   $("verLibro").addEventListener("click",()=>abrir("teclas",true));

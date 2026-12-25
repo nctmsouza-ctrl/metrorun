@@ -1639,9 +1639,9 @@ _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva apli
 _lugar de cada vocación en el andén: x, z y cuánto se gira (0 = de frente a la cámara, que mira hacia -z)_
 `INI_X:139`
 
-## js/juego/habilidades-libro.js — 9 KB, 100 líneas
+## js/juego/habilidades-libro.js — 10 KB, 103 líneas
 _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
-`HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:51` `verTeclas:66` `dibuja:72` `abrir:78` `cerrar:86`
+`HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:53` `verTeclas:68` `dibuja:74` `abrir:80` `cerrar:88`
 
 ## js/juego/personajes-guardados.js — 6 KB, 67 líneas
 _lo guardado, o lo que trae un archivo, con forma conocida; null si no es un personaje. El resto lo revisan imp_
@@ -1651,9 +1651,9 @@ _lo guardado, o lo que trae un archivo, con forma conocida; null si no es un per
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:9` `BOTON:10` `listar:26` `mostrarPj:35` `marcar:47` `marcarActual:49` `mostrar:50` `listarTrajes:69` `abrir:90` `volver:99` `copiar:161` `copiaEn:170`
 
-## js/juego/menu-mando.js — 3 KB, 56 líneas
+## js/juego/menu-mando.js — 4 KB, 58 líneas
 _la ventana que está encima de todo; null: se está jugando_
-`MENU_NAV:5` `capa:7` `mueve:18` `mando:41`
+`MENU_NAV:5` `capa:7` `mueve:18` `mando:42`
 
 ## js/juego/inventario-cuerpo.js — 3 KB, 49 líneas
 _sin nada: el del jugador, con lo que lleva. Con voc, traje y arma: el que se está mirando (vocacion-ruben.js)_
@@ -1666,9 +1666,9 @@ _qué ropa de ese traje se ganó y cuál tiene elegida_
 _copia de la malla sin los triángulos que cuelgan de esos huesos_
 `VESTIDOR:5` `vacia:10` `percha:17` `limpia:23` `cuelga:24` `pinta:30` `instala:38` `upd:44` `vestidorInstalar:47`
 
-## js/juego/tablero-vista.js — 10 KB, 109 líneas
+## js/juego/tablero-vista.js — 12 KB, 133 líneas
 _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el renglón que cuenta las demás_
-`TABV:5` `TAB_DICE:8` `TABLERO:13` `ficha:19` `dibuja:27` `abrir:37` `cerrar:43` `tableroElige:55` `tableroSuceso:59` `tableroInstalar:65` `tabRenglones:75` `tableroPinta:76` `tableroMapa:90` `updTablero:100`
+`TABV:5` `TAB_DICE:8` `TABLERO:13` `ficha:19` `dibuja:28` `abrir:38` `cerrar:44` `tabPlano:58` `tableroElige:79` `tableroSuceso:83` `tableroInstalar:89` `tabRenglones:99` `tableroPinta:100` `tableroMapa:114` `updTablero:124`
 
 ## js/juego/inventario-vista.js — 27 KB, 435 líneas
 _las filas que faltan se ven apagadas; el bolsillo, en la esquina de abajo_

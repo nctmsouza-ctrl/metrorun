@@ -66,14 +66,14 @@ const hasta = async (n, f, t = 20000) => { paso = n; const fin = Date.now() + t;
     await hasta('punto del tablero', () => A.evaluate(() => /TABLERO/.test(useCur?.txt || ''))); await A.keyboard.press('KeyE'); await hasta('tablero abierto', () => A.evaluate(() => TABLERO.abierto && !!TABV.pinto)); await foto(A, 'tablero');
     const primera = await A.evaluate(() => [document.querySelectorAll('#tablero label').length, document.querySelector('#tablero input:checked').value, document.querySelector('#tablero [type=submit]').disabled].join());
     const cabeT = []; for (const [w, h] of [[2560, 1440], [800, 450]]) { await A.setViewportSize({ width: w, height: h }); await wait(200); cabeT.push(await A.evaluate(() => { const r = document.querySelector('#tablero section'); return r.scrollHeight <= r.clientHeight + 1 && r.scrollWidth <= r.clientWidth + 1; })); } await A.setViewportSize({ width: 1280, height: 720 });
-    await A.keyboard.press('KeyE'); await A.click('#tablero label:has([value="estanque"])'); await A.click('#tablero [type=submit]');
-    await hasta('le llega a B', () => B.evaluate(() => ciclo.alijo.sigue === 'estanque')); await A.keyboard.press('KeyM'); await wait(400); await foto(A, 'tablero-mapa');
+    await A.keyboard.press('KeyG'); await A.click('#tablero label:has([value="torre"])'); await A.click('#tablero [type=submit]');
+    await hasta('le llega a B', () => B.evaluate(() => ciclo.alijo.sigue === 'torre')); await A.keyboard.press('KeyM'); await wait(400); await foto(A, 'tablero-mapa');
     const mapa = await A.evaluate(() => [BM.on, tableroSigue(ciclo.alijo, tabVer()).id, TABLERO.abierto].join()); await A.keyboard.press('KeyM');
-    prueba('tablero', /^10,r:medica,false$/.test(primera) && cabeT.every(Boolean) && mapa === 'true,estanque,false' && sala.mundo.alijo.sigue === 'estanque', { primera, cabeT, mapa });
+    prueba('tablero', /^4,r:medica,false$/.test(primera) && cabeT.every(Boolean) && mapa === 'true,torre,false' && sala.mundo.alijo.sigue === 'torre', { primera, cabeT, mapa });
 
     // ---- al continuar siguen: ella con vocación y nombre
     const antes = A.errs.concat(B.errs); await A.evaluate(() => { cicloGuardar(); saveProg(); }); await A.reload(); await A.waitForFunction(() => window.__cv, null, { timeout: 60000 }); await A.click('#continueBtn'); await A.waitForFunction(() => enRed && started, null, { timeout: 60000 });
-    await hasta('alijo de vuelta', () => A.evaluate(() => ciclo.alijo.sigue === 'estanque')); prueba('continuar', await A.evaluate(() => [prog.voc, prog.nombre].join()) === 'grafitera,bTatiana Ñ', await A.evaluate(() => [prog.voc, prog.nombre].join()));
+    await hasta('alijo de vuelta', () => A.evaluate(() => ciclo.alijo.sigue === 'torre')); prueba('continuar', await A.evaluate(() => [prog.voc, prog.nombre].join()) === 'grafitera,bTatiana Ñ', await A.evaluate(() => [prog.voc, prog.nombre].join()));
 
     // ---- a un duelo se llega con vocación: el que lo crea la elige de entrada, y al que entra con el código se la piden
     await Promise.all([A, B].map(async p => { await p.goto(url + '?prueba=modelos'); await p.waitForFunction(() => window.__cv, null, { timeout: 60000 }); }));

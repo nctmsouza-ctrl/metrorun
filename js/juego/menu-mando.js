@@ -37,6 +37,7 @@ const MENU_NAV=(()=>{
     if(!d||/^(text|radio|range)$/.test(t.type)||t.tagName==="SELECT"||!capa())return;
     e.preventDefault();mueve(...d);
   });
+  for(const ev of ["keydown","mousemove"])addEventListener(ev,e=>{if(e.isTrusted)document.body.classList.remove("conMando");},true);
   let antes=[],lado="",prox=0;
   function mando(t){
     requestAnimationFrame(mando);
@@ -47,6 +48,7 @@ const MENU_NAV=(()=>{
     const d=b[12]||y<-0.6?[0,-1]:b[13]||y>0.6?[0,1]:b[14]||x<-0.6?[-1,0]:b[15]||x>0.6?[1,0]:null,cual=d?d.join():"";
     if(d&&(cual!==lado||t>=prox)){prox=t+(cual!==lado?360:120);mueve(...d);} // sostenida, repite
     lado=cual;
+    if(d||b.some(Boolean))document.body.classList.add("conMando"); // las hojas muestran A y B en vez de las teclas
     if(b[0]&&!previo[0]){const a=document.activeElement;if(capa().contains(a)&&a.tagName!=="SELECT"&&a.type!=="text")a.type==="radio"?a.form?.requestSubmit():a.click();else if(a.type==="text")a.form?.requestSubmit();}
     else if(b[1]&&!previo[1])document.body.dispatchEvent(new KeyboardEvent("keydown",{code:"Escape",key:"Escape",bubbles:true,cancelable:true}));
   }

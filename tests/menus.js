@@ -28,7 +28,7 @@ let fallas = 0; const prueba = (n, ok, det) => { if (!ok) fallas++; console.log(
     await p.setViewportSize({ width: 1280, height: 720 });
     const trajes = await en(() => [...document.querySelectorAll('#eligeTraje label')].map(l => l.textContent + (l.firstChild.disabled ? '' : '*'))), desc = await en(() => [...$('eligeLista').querySelectorAll('small')].every(s => s.textContent) && $('eligeDesc').getClientRects().length === 1 && $('eligeDesc').textContent);
     await p.reload(); await p.waitForFunction(() => window.__cv); await p.click('#redCrear'); const recuerda = await en(() => prog.voc + document.querySelector('#eligeRamas input:checked').value);
-    prueba('vocacion', cabe.every(Boolean) && trajes.join() === 'Telonera*,Vocalistanivel 30,Giranivel 50,Estelarnivel 80' && desc && recuerda === 'cantantecantante', { cabe, trajes, desc, recuerda }); await t('Escape');
+    prueba('vocacion', cabe.every(Boolean) && trajes.join() === 'Telonera*,Solistanivel 30,Giranivel 50,Estelarnivel 80' && desc && recuerda === 'cantantecantante', { cabe, trajes, desc, recuerda }); await t('Escape');
 
     // Ajustes desde la portada: se aplican sin recargar, se guardan, se restablecen; Teclas vuelve a Ajustes y Esc va saliendo
     await p.click('#irAjustes'); await p.selectOption('#distSel', 'corta'); await p.selectOption('#qual', 'bajo'); const r = { aplica: await en(() => CONFIG.mundo.radioInteriorVer === 42 && QUAL === 'bajo' && $('start').inert) };
