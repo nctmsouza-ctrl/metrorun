@@ -57,17 +57,17 @@ _el que ya ayudaron se va: m/s tranquilo y perseguido · m a los que una criatur
 
 ## js/config-suelo.js — 3 KB, 31 líneas
 
-## js/juego/botin.js — 8 KB, 160 líneas
+## js/juego/botin.js — 8 KB, 159 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
-`LOOT_TABLES:5` `LOOT_BY_KIND:115` `lootTableFor:139` `rollLoot:145`
+`LOOT_TABLES:5` `LOOT_BY_KIND:114` `lootTableFor:138` `rollLoot:144`
 
-## js/juego/cuadricula.js — 6 KB, 117 líneas
+## js/juego/cuadricula.js — 6 KB, 118 líneas
 _[[id,cantidad]…] guardadas en otra versión → las de hoy: lo que ya no existe se convierte o desaparece (CONFIG_
-`cosasDeHoy:6` `crearCuadricula:13` `hueco:19` `repartir:27`
+`cosasDeHoy:7` `crearCuadricula:14` `hueco:20` `repartir:28`
 
-## js/backpack.js — 19 KB, 350 líneas
+## js/backpack.js — 19 KB, 352 líneas
 _armas y munición: los números están en CONFIG (js/config.js)_
-`RAN:19` `DEFAULT_ROLE:42` `MOCH:52` `ponerNivel:59` `rejilla:61` `add:77` `spend:86` `equipar:96` `darArma:102` `intentar:110` `tomarOtra:121` `ponerEnRanura:126` `sacarDeRanura:138` `soltar:146` `armaTraje:162` `equipoInicial:184` `begin:200` `use:218` `craft:257` `recetas:268` `cargar:278` `exportState:290` `importState:294`
+`RAN:18` `DEFAULT_ROLE:40` `MOCH:50` `ponerNivel:57` `rejilla:59` `add:75` `spend:84` `equipar:94` `darArma:100` `intentar:108` `tomarOtra:119` `ponerEnRanura:124` `sacarDeRanura:136` `soltar:144` `armaTraje:160` `equipoInicial:182` `begin:198` `use:216` `craft:255` `recetas:266` `cargar:276` `exportState:288` `importState:292`
 
 ## js/core/arranque.js — 5 KB, 72 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_

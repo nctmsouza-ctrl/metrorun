@@ -41,7 +41,7 @@ MATS = {"venda": {"#e6dfcb": "tela", "#b9b09a": "tela"}, "kit": {"#6b4a32": "cue
         "conservas": {"#8a6a42": "madera", "#7a5c38": "madera", "#9a4a2c": "pano", "#4f7a4a": "pano", "#b8923f": "pano"}, "joyas": {"#3a2430": "tela", "#5a3346": "tela"},
         "polvora": {"#6b4a32": "pano", "#cfc6b0": "pano", "#3a3b3d": "pano"}, "hueso": {"#cdbf9f": "loza", "#b3a27f": "loza"}, "aislador": {"#7d3f26": "loza"}, "plastico": {"#c3ccc9": "plastico", "#dfe5e2": "plastico"},
         "careta": {"#23272a": "goma", "#8fb0a2": "vidrio"}, "herram": {"#a33a28": "pintura", "#7f2c1f": "pintura"}, "bencina": {"#8f3325": "pintura", "#7a2a1e": "pintura"}, "radiomil": {"#4d5a3c": "pintura"},
-        "medkit": {O.BLANCO: "pintura"}, "energy": {"#3a3f45": "aluminio", "#e0b23a": "pintura"}, "cartucho": {"#4a4f55": "pintura"}, "flechas": {"#7a5a3a": "madera"}, "antidoto": {"#4fae80": "vidrio", "#cfd9d6": "vidrio"}, "antibiot": {"#c8793a": "plastico"}}
+        "medkit": {O.BLANCO: "pintura"}, "energy": {"#3a3f45": "aluminio", "#e0b23a": "pintura"}, "cartucho": {"#4a4f55": "pintura"}, "antidoto": {"#4fae80": "vidrio", "#cfd9d6": "vidrio"}, "antibiot": {"#c8793a": "plastico"}}
 
 
 CARTON, CARTON2, PAPEL = "#a5835a", "#8a6a45", "#d9cfb4"
@@ -85,7 +85,6 @@ def b22(A): caja_balas(A, 8, 4, 0.0046, 0.0118, 0.032, "#5c7252", O.LATON, echad
 def b556(A): caja_balas(A, 6, 4, 0.0062, 0.0165, 0.062, "#4d5a3c", O.LATON, echadas(0.006, 0.04, 0.019, cuello=0.62))
 def b308(A): caja_balas(A, 5, 4, 0.0076, 0.0195, 0.072, "#8a5a34", O.LATON, echadas(0.0074, 0.046, 0.023, cuello=0.68))
 def c12(A): caja_balas(A, 5, 4, 0.0118, 0.0265, 0.07, "#8c2f26", O.LATON, cartuchos("#9a2a22"))
-def beng12(A): caja_balas(A, 4, 3, 0.0125, 0.029, 0.066, "#c9682e", O.LATON, cartuchos("#d4622a"))
 
 
 def clavos(A):
@@ -102,23 +101,13 @@ def clavos(A):
     tira(0.01, 0.01, h + 0.005, 10, 0.32, 0.0125)
 
 
-def dardos(A):
-    """estuche abierto con dardos y dos cápsulas de gas"""
-    w, d = 0.2, 0.13; A["#3b4146"].caja((0, 0, 0.014), (w, d, 0.028), 0.005); A["#24272b"].caja((0, 0, 0.0275), (w - 0.018, d - 0.018, 0.003), 0)
-    A["#3b4146"].caja((0, d / 2 + 0.022, 0.066), (w, 0.02, 0.12), 0.005, RX(-0.25)); A["#24272b"].caja((0, d / 2 + 0.011, 0.066), (w - 0.02, 0.004, 0.1), 0, RX(-0.25))
-    for i in range(5):
-        x, c = -0.075 + i * 0.024, ("#d86a3a", "#3f9e74")[i % 2]; z = 0.036
-        A[c].cil((x, -0.045, z), (x, -0.02, z), 0.0098, 0.0055).cil((x, -0.008, z), (x, 0.012, z), 0.0068); A["#cfd3d0"].cil((x, -0.02, z), (x, 0.026, z), 0.0063); A[O.ACERO].cil((x, 0.026, z), (x, 0.05, z), 0.0018, 0.0006)
-    for x in (0.052, 0.079): A[O.ACERO].cil((x, -0.045, 0.039), (x, 0.022, 0.039), 0.0115).cil((x, 0.022, 0.039), (x, 0.034, 0.039), 0.0115, 0.005).cil((x, 0.034, 0.039), (x, 0.044, 0.039), 0.005)
-
-
 def acostado(fn, alto):
     def f(A): fn(A); A.gira(RX(PI / 2), (0, 0.16, alto))
     return f
 
 
 def haz(fn_col, n, largo, r, punta, pluma):
-    """atado de flechas o virotes acostado"""
+    """atado de virotes acostado"""
     def f(A):
         R = random.Random(7)
         for i in range(n):
@@ -131,24 +120,18 @@ def haz(fn_col, n, largo, r, punta, pluma):
     return f
 
 
-flechas = haz("#7a5a3a", 7, 0.66, 0.0045, 0.032, "#c9602a")
 virotes = haz("#2b2e33", 7, 0.36, 0.0045, 0.028, "#c9602a")
 
-OBJ = {**O.OBJETOS, "b9": b9, "b38": b38, "b22": b22, "b556": b556, "b308": b308, "c12": c12, "beng12": beng12, "clavos": clavos, "dardos": dardos, "flechas": flechas, "virotes": virotes}
+OBJ = {**O.OBJETOS, "b9": b9, "b38": b38, "b22": b22, "b556": b556, "b308": b308, "c12": c12, "clavos": clavos, "virotes": virotes}
 
 
-def _chaleco(col, col2, placas):
+def vest(A):
     """chaleco doblado en dos sobre la repisa, con las cintas colgando a los lados"""
-    def f(A):
-        c, c2 = col, col2
-        T, T2 = TE(c, 0.35), TE(c2, 0.35); c, c2 = T, T2
-        cojin(A[c], (0, 0, 0.034), (0.36, 0.3, 0.066), 0.03, None, 3); cojin(A[c], (0.004, 0.008, 0.09), (0.342, 0.282, 0.062), 0.029, RZ(0.03), 3)
-        for s in (-1, 1): cojin(A[c], (s * 0.115, 0.135, 0.07), (0.075, 0.09, 0.052), 0.024, None, 2); A[c2].caja((s * 0.115, 0.02, 0.123), (0.04, 0.27, 0.007), 0).caja((s * 0.183, 0, 0.065), (0.012, 0.09, 0.05), 0.004)
-        if placas: A[c2].caja((0, -0.01, 0.13), (0.25, 0.22, 0.026), 0.01); A[O.ACERO2].caja((0, -0.08, 0.1445), (0.1, 0.03, 0.004), 0)
-        else:
-            for x in (-0.075, 0.075): A[c2].caja((x, -0.055, 0.135), (0.085, 0.11, 0.034), 0.01); A[O.NEGRO].caja((x, -0.09, 0.1535), (0.08, 0.034, 0.005), 0)
-        A["#b9bdb4"].caja((0, 0.085, 0.1225), (0.13, 0.026, 0.004), 0)
-    return f
+    c, c2 = TE("#5a6048", 0.35), TE("#454a38", 0.35)
+    cojin(A[c], (0, 0, 0.034), (0.36, 0.3, 0.066), 0.03, None, 3); cojin(A[c], (0.004, 0.008, 0.09), (0.342, 0.282, 0.062), 0.029, RZ(0.03), 3)
+    for s in (-1, 1): cojin(A[c], (s * 0.115, 0.135, 0.07), (0.075, 0.09, 0.052), 0.024, None, 2); A[c2].caja((s * 0.115, 0.02, 0.123), (0.04, 0.27, 0.007), 0).caja((s * 0.183, 0, 0.065), (0.012, 0.09, 0.05), 0.004)
+    for x in (-0.075, 0.075): A[c2].caja((x, -0.055, 0.135), (0.085, 0.11, 0.034), 0.01); A[O.NEGRO].caja((x, -0.09, 0.1535), (0.08, 0.034, 0.005), 0)
+    A["#b9bdb4"].caja((0, 0.085, 0.1225), (0.13, 0.026, 0.004), 0)
 
 
 def abrigo(A):
@@ -160,7 +143,7 @@ def abrigo(A):
 
 
 OBJ["abrigo"] = abrigo
-OBJ["vest"] = _chaleco("#5a6048", "#454a38", False); OBJ["plates"] = _chaleco("#3a3f45", "#2b2e33", True)
+OBJ["vest"] = vest
 
 
 # ---- muebles vacíos: nada encima que parezca botín y no se pueda tomar ----

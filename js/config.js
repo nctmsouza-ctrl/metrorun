@@ -262,6 +262,7 @@ const CONFIG = {
       { alto: 6, kg: 34, cuesta: { abrigo: 3, herram: 1, joyas: 2 } }
     ],
     bolsillo: [3, 2],         // casillas de la esquina de abajo a la derecha: lo que está entero ahí es lo único que se conserva al morir
+    chalecoSobra: 6,          // chatarra que queda por cada chaleco de más en una mochila guardada cuando había dos tipos
     bandeja: 6,               // casillas de ancho de lo que se abre al lado (mueble, bulto o alijo)
     // lo que solo sirve en PM-01: vale = XP al guardarlo en el alijo. Cuáles pide cada mejora: "mochilas" aquí y "alijoCuesta" en base
     valor: {
@@ -286,7 +287,7 @@ const CONFIG = {
       careta:    { nombre: "Máscara del Sudario", peso: 2, vale: 90 }
     },
     // 1 = bueno, 2 = raro (lo que no está es común): color del borde y cuánto tarda en descubrirse al saquear
-    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, polvora: 1, rota: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2, pieza: 2, goma: 0, valvula: 2, hueso: 0, saco: 2, cobre: 0, aislador: 2, plastico: 0, careta: 2 },
+    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, polvora: 1, rota: 1, vest: 1, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2, pieza: 2, goma: 0, valvula: 2, hueso: 0, saco: 2, cobre: 0, aislador: 2, plastico: 0, careta: 2 },
     buscar: [0.35, 0.7, 1.5], // s por cosa, según su rareza (las armas cuentan como raras)
     piezas: {
       subfusil: [3, 2, 1], bombeo: [5, 2, 1], clavadora: [3, 2, 1], fusil: [5, 2, 1], cerrojo: [6, 2, 1],
@@ -294,7 +295,7 @@ const CONFIG = {
       pistol: [2, 1, 1], revolver: [2, 1, 1],
       tubo: [3, 1, 1], machete: [3, 1, 1], hacha: [4, 2, 1],
       molotov: [1, 1, 2], bengalaMano: [1, 1, 5],
-      vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11], polvora: [1, 1, 10], rota: [2, 1, 1],
+      vest: [2, 2, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11], polvora: [1, 1, 10], rota: [2, 1, 1],
       b9: [1, 1, 90], c12: [1, 1, 25], b556: [1, 1, 75], b308: [1, 1, 24], clavos: [1, 1, 150],
       b38: [1, 1, 40], b22: [1, 1, 100], virotes: [1, 2, 14],
       conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1], pieza: [2, 2, 1], goma: [1, 1, 4], valvula: [2, 1, 1], hueso: [2, 1, 4], saco: [2, 2, 1], cobre: [2, 1, 4], aislador: [1, 2, 1], plastico: [2, 1, 4], careta: [2, 2, 1]
@@ -384,7 +385,7 @@ const CONFIG = {
     },
     // recetas: n unidades de id desde ese nivel del taller
     hace: [
-      { id: "vest", n: 1, nivel: 1, cuesta: { abrigo: 1, scrap: 6 } },
+      { id: "vest", n: 1, nivel: 1, cuesta: { abrigo: 1, scrap: 8 } },
       { id: "machete", n: 1, nivel: 1, cuesta: { scrap: 6 } },
       { id: "hacha", n: 1, nivel: 1, cuesta: { scrap: 10 } },
       { id: "herram", n: 1, nivel: 1, cuesta: { scrap: 18, circuit: 2 } },
@@ -397,7 +398,6 @@ const CONFIG = {
       { id: "b556", n: 50, nivel: 2, cuesta: { scrap: 3, polvora: 3 } },
       { id: "b308", n: 16, nivel: 2, cuesta: { scrap: 3, polvora: 3 } },
       { id: "c12", n: 20, nivel: 2, cuesta: { scrap: 2, polvora: 3 } },
-      { id: "plates", n: 1, nivel: 2, cuesta: { vest: 1, scrap: 12, circuit: 2 } },
       { id: "clavadora", n: 1, nivel: 2, cuesta: { scrap: 10, circuit: 3 } },
       { id: "revolver", n: 1, nivel: 2, cuesta: { rota: 2, scrap: 8 } },
       { id: "carabina", n: 1, nivel: 3, cuesta: { rota: 3, scrap: 12 } }
@@ -436,7 +436,7 @@ const CONFIG = {
       cambia: [{ da: { vest: 1 }, por: { scrap: 14 } }, { da: { clavadora: 1, clavos: 60 }, por: { scrap: 24 } }, { da: { herram: 1 }, por: { libros: 2, scrap: 8 } }, { da: { circuit: 6 }, por: { disco: 1 } }, { da: { scrap: 25 }, por: { bencina: 1 } },
         { da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 50 }, por: { rota: 1 } }, { da: { c12: 16 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
       encargos: [{ txt: "Bencina y manuales del Instituto", pide: { bencina: 1, libros: 1 }, da: { herram: 1, circuit: 8 }, xp: 200 },
-        { txt: "Discos y circuitos de la Maestranza", pide: { disco: 1, circuit: 8 }, da: { plates: 1 }, xp: 240 },
+        { txt: "Discos y circuitos de la Maestranza", pide: { disco: 1, circuit: 8 }, da: { vest: 1, polvora: 6 }, xp: 240 },
         { txt: "Armas rotas para repuesto", pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 }] }
   },
   /* ---- Rescates de sobrevivientes (js/juego/rescates.js): dónde está cada uno en el Maipú real, qué sale al encontrarlo y cómo camina hasta PM-01 ---- */
@@ -660,8 +660,8 @@ const CONFIG = {
     molotov:   { nombre: "Molotov", corto: "MOLOTOV", ranura: "lanzable", lanza: true, lleva: 4, dano: 8, cad: 0.75, golpe: 0.24, vel: 17, caida: 13, alcance: 26, empuje: 2, ruido: 30, peso: 0.5, zona: "fuego", afin: ["grafitera", "cantante"], duraAfin: 1.5 },
     bengalaMano: { nombre: "Bengala de mano", corto: "BENGALA", ranura: "lanzable", lanza: true, lleva: 5, dano: 4, cad: 0.6, golpe: 0.2, vel: 18, caida: 13, alcance: 30, empuje: 1, ruido: 10, peso: 0.2, zona: "bengala" }
   },
-  // armas y municiones que ya no existen → en qué se convierten las que alguien tenga guardadas en la mochila, en el alijo o en la bolsa perdida. null: desaparecen
-  armasViejas: { carbine: "fusil", nailer: "clavadora", coil: "cerrojo", arco: "ballesta", flechas: "virotes", recortada: "bombeo", dardosLarga: "carabina", baston: "machete", barra: "hacha", almadena: "hacha",
+  // armas, municiones y otras cosas que ya no existen → en qué se convierten las que alguien tenga guardadas en la mochila, en el alijo o en la bolsa perdida. null: desaparecen
+  cosasViejas: { plates: "vest", carbine: "fusil", nailer: "clavadora", coil: "cerrojo", arco: "ballesta", flechas: "virotes", recortada: "bombeo", dardosLarga: "carabina", baston: "machete", barra: "hacha", almadena: "hacha",
     pistBengala: "bengalaMano", beng12: "bengalaMano", fuegos: "bengalaMano", humo: "bengalaMano", dardosCorta: null, marcadora: null, dardos: null, pintura: null },
   /* ---- Retroceso (js/juego/retroceso.js) ----
      PERILLAS: camara, modelo, dispersion y balanceo valen 1; 0 lo apaga, 1.5 es una vez y media. Se pueden cambiar jugando, en la consola (F12): CONFIG.retroceso.camara = 1.3
