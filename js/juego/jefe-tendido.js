@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/jefe-tendido.js — reglas del TENDIDO, abominación de 9 m que ronda de noche por las azoteas.
-   Los linieros que subieron a devolver la luz, fundidos en uno: un transformador por vientre, ocho patas de poste que terminan en manos y un torso
-   blanco amarrado a la cruceta. Vive arriba: salta de techo en techo, baja y sube por las fachadas (y ataca colgado de ellas), y pisa la calle para cazar.
+   Los linieros que subieron a devolver la luz, fundidos en uno: un crucificado amarrado a la cruceta y, debajo, el cuerpo que lo carga: cuatro extremidades de
+   trepador, el transformador a la espalda y la descarga dentro de la panza abierta. Vive arriba: salta de techo en techo, baja y sube por las fachadas (y ataca colgado de ellas), y pisa la calle para cazar.
    Corre igual jugando solo y en el servidor (allá dentro de redEnMundo). Cada ataque avisa con su pose y su sonido, y no siempre termina igual (ariVariante):
    latigazo  lanza un cable (la franja avisa 1 s): iza al que toca y lo muerde, o el cable queda vivo en el suelo. Al izado lo suelta un compañero pegándole en la cara, o la atleta zafándose
    desplome  marca un círculo y se deja caer encima: solo, con una onda, o rebotando otra vez. Después caza un rato abajo, con la panza a la vista (×2,5)
@@ -8,7 +8,7 @@
    piso      desde la fase 2 electrifica lo que pisa: salir o subirse a algo. Sus rayos castigan a los que están juntos (jefe-fases.js)
    Cara      tapada por el pelo aguanta; cuando se carga la estática se lo levanta y ahí recibe ×3. Si le pegan harto mientras carga, pierde el ataque
    Bornes    los tres aisladores de arriba se rompen a balazos (se ven desde arriba o cuando trepa): cada uno lo aturde y al tercero se viene abajo
-   Números en CONFIG.jefeTendido, aquí abajo y en jefe-tendido-rayos.js; cuerpo, patas y sonido en jefe-tendido-vista.js.
+   Números en CONFIG.jefeTendido, aquí abajo y en jefe-tendido-rayos.js; cuerpo y sonido en jefe-tendido-vista.js; cómo pisa y trepa, en jefe-tendido-marcha.js.
    JEFX: los jefes con modelo propio nuevos se enchufan al motor por esta tabla (zombis-motor, combate, armas, red) en vez de un if cada uno.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
@@ -44,7 +44,7 @@ const TEN_ACC=["anda","nace","agacha","vuela","aterriza","desciende","baja","pie
 const TEN_SOLO={}; // lo que en red guarda cada sala (w.ten)
 const tendidoVivo=()=>enemies.find(e=>e.ten&&e.hp>0)||null;
 // cuerpo en reposo (1 = 3,6 m): alto del cuerpo, de la panza y bornes de arriba; los usan las reglas para saber qué se ve
-const TEN_CUERPO=1.75,TEN_BORNES=[[-0.19,2.36,0.12],[0,2.4,0.2],[0.19,2.36,0.12]];
+const TEN_CUERPO=1.75,TEN_BORNES=[[-0.17,2.73,0.217],[0,2.73,0.217],[0.17,2.73,0.217]];
 const TEN_PEGADO=0.75; // en la pared baja el cuerpo: queda a 1 de la fachada
 
 /* ---- azoteas ---- techos libres de la zona (losas sin nada encima), con los saltos posibles entre ellos ---- */
@@ -153,7 +153,7 @@ function tenInclina(a){
 }
 
 /* ---- dónde le duele ---- zona: 0 carcasa · 1 cara · 2 panza · 3 patas · 10 a 12 bornes ---- */
-const TEN_PUNTOS=[[1,"cabeza",0,2.55,-0.5,0.15,0.2],[2,"cuerpo",0,1.42,0.05,0.32,0.2],...TEN_BORNES.map((p,i)=>[10+i,"cuerpo",p[0],p[1],p[2],0.05,0.06])];
+const TEN_PUNTOS=[[1,"cabeza",0,2.76,-0.36,0.16,0.2],[2,"cuerpo",0,1.42,-0.02,0.34,0.24],...TEN_BORNES.map((p,i)=>[10+i,"cuerpo",p[0],p[1],p[2],0.05,0.06])];
 const _tenP=new THREE.Vector3();
 // arriba del cuerpo, en el mundo
 function tenArriba(a){const p=tenInclina(a),n=a.sup===2?TEN_N[a.lado]:a.tr&&a.tr.sup===2?TEN_N[a.tr.lado]:[0,0];return Math.abs(p)<0.01?[0,1,0]:[n[0]*Math.sin(Math.abs(p)),Math.cos(p),n[1]*Math.sin(Math.abs(p))];}

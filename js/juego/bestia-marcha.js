@@ -98,7 +98,7 @@ class Bestia{
     const ri=this.rumbo+this.w*dt*.5;this.x-=Math.sin(ri)*this.v*dt;this.z-=Math.cos(ri)*this.v*dt;this.rumbo+=this.w*dt;
     const act=Math.abs(this.v)+Math.abs(this.w)*S.radio,k=sat(act/S.v),T=lerp(S.T0,S.T1,k)*(S.corre?lerp(1,S.corre.T,sat((act/S.v-1)/(S.corre.k-1))):1),be=S.pisa,aire=(1-be)*T,est=be*T;let peor=0;
     for(const P of this.pat){this._meta(P,0,u[0]);P.err=Math.hypot(u[0].x-P.pos.x,u[0].z-P.pos.z);if(!P.aire)peor=Math.max(peor,P.err);}
-    const quiere=this.sigue?!!(this.F&&this.F.anda):!this.clava&&!this.pat.some(P=>P.man)&&!(this.gestoA&&D.gestos[this.gestoA].mano&&!this.pat.some(P=>P.aire))&&(act>.05||peor>S.tol||this.pat.some(P=>P.aire));
+    const quiere=this.sigue?!!(this.F&&this.F.anda):!this.clava&&!this.pat.some(P=>P.man&&!P.man.anda)&&!(this.gestoA&&D.gestos[this.gestoA].mano&&!this.pat.some(P=>P.aire))&&(act>.05||peor>S.tol||this.pat.some(P=>P.aire));
     if(quiere&&!this.anda&&!this.sigue){this.anda=true; // parte levantando la pata que más lo necesita
       let b=null,bv=-1e9;for(const P of this.pat){this._meta(P,est*.5,u[0]);const e=Math.hypot(u[0].x-P.pos.x,u[0].z-P.pos.z)+(P.del?0:.5);if(e>bv){bv=e;b=P;}}this.fase=((b.f+be)%1+1-.0001)%1;for(const P of this.pat)P.ant=null;}
     if(!quiere)this.anda=false;else this.anda=true;

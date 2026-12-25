@@ -1,7 +1,7 @@
 /* Metrorunners · js/juego/pesadillas-citypoint.js — el escuadrón de City Point: cuatro Pesadillas hechas para pasillos de 2,4 m y puertas de una hoja (cuerpo y sonido, en pesadillas-citypoint-vista.js).
      ovillo    se encierra en su caparazón y rueda por el pasillo; rebota en los muros. Cerrado casi no le entran las balas; al terminar se abre mareado, con la cara y el pecho a la vista
      pliegue   su cuerpo y sus reglas van aparte (pesadillas-pliegue.js)
-     tabique   tapa el pasillo entero. De frente casi no le duele; cuando se deja caer queda botado, con la luz de la espalda a la vista: por encima se pasa
+     tabique   también (pesadillas-tabique.js)
      recado    caras que se deslizan por el piso. Solas no matan: a quien tocan lo delatan, y las demás van para allá
    Corre igual jugando solo y en el servidor. Script clásico: va después de pesadillas-grandes.js (usa su caja girada). */
 "use strict";
@@ -9,13 +9,11 @@
 Object.assign(PES_T,{
   ovillo:{vida:5,vel:2.5,anda:0.9,giro:3,r:0.6,h:1.25,blanco:0.6,xp:4,kb:0.12,debil:2.5,ver:26,pausa:[1.2,2.2],
     enrolla:1.05,rueda:3,ruedaVel:9.5,rebotes:3,dano:1.9,duro:0.15,aturdido:2.3,manazo:0.9,llega:2.1,golpea:1.5},
-  tabique:{grande:true,vida:13,vel:1.5,anda:0.5,giro:1.15,r:1,h:2.25,blanco:1.1,caja:[1.06,0.34,0,2.2,0],xp:6,kb:0.02,debil:2.6,ver:24,pausa:[1.1,1.9],frente:0.25,
-    empellon:0.95,llega:1.9,golpea:1.2,embiste:1.1,arrasa:2.1,arrasaVel:4.4,arrolla:1,tumba:1.5,caida:2.5,aplasta:2.6,tumbado:2.7,levanta:1.2},
   recado:{vida:0.32,vel:6,anda:1.6,giro:9,r:0.24,h:0.24,blanco:0.3,xp:0.35,kb:1.2,debil:1,ver:20,pausa:[0.8,2],manada:[3,4],
     susurra:1,roza:0.5,rozaVel:8.5,dano:0.3,lento:1.3,delata:34,huye:1.5}
 });
 Object.assign(PES.tope,{ovillo:1,pliegue:2,tabique:1,recado:1});Object.assign(PES.prueba,{ovillo:1,pliegue:2,tabique:1,recado:1});
-PES.angosto.cuales.push("ovillo");PES.corta.push("enrolla","manazo","empellon","embiste","susurra");
+PES.angosto.cuales.push("ovillo");PES.corta.push("enrolla","manazo","susurra");
 PES_ACC.push("manazo","enrolla","rueda","abre","cierra","expuesto","dolida","raspa","corre","empellon","embiste","arrasa","tumba","tumbado","levanta","susurra","roza");
 for(const k of ["expuesto","dolida","tumbado","levanta"])PES_CALMA.add(k);
 
@@ -25,16 +23,12 @@ function cpMide(e){
   const a=e.pes,C=PES_T[a.k];
   if(a.k==="ovillo"){const c=a.x[0];e.h=c?0.92:C.h;e.blanco=c?0.47:C.blanco;}
   else if(a.k==="pliegue")pliMide(e,C);
-  else if(a.k==="tabique"){
-    const b=a.acc==="tumbado"||a.acc==="tumba"&&a.t>C.tumba||a.acc==="levanta"&&a.t<C.levanta*0.4;e.h=b?0.85:C.h;e.caja=b?CP_BOTADO:C.caja;
-  }
+  else if(a.k==="tabique")tabMide(e,C);
 }
-const CP_BOTADO=[1.06,1.15,0,0.82,1.05];
 
 /* ================= El Ovillo ================= */
 Object.assign(PES_PLAN,{
   ovillo:[["manazo",0,2,3],["enrolla",2.6,18,3,pesLibreA]],
-  tabique:[["empellon",0,2.1,2.4],["tumba",0.8,2.9,2.6],["embiste",3,9,3,pesLibreA]],
   recado:[["susurra",0,3.6,3,pesLibreA]]
 });
 PES_ES.ovillo={
@@ -67,34 +61,6 @@ PES_HACE.ovillo={
   aturdido(e,a,dt,C){pesQuieta(e,dt);if(a.t>=C.aturdido)pesListo(e);return 0;}
 };
 
-/* ================= El Tabique ================= */
-const tabDeFrente=(e,j)=>!j||pesRel(e,j.st.x,j.st.z)[0]>-0.1;
-PES_ES.tabique={
-  nace(e,a){a.x=[0,0];},ataca:pesEscoge,
-  paso(e,C,a){cpMide(e);if(a.acc!=="tumba"||a.t<C.tumba*0.8)pesEstorba(e,{caja:e.caja,h:e.h});},
-  golpe:(e,a,dmg,z,j,C)=>z===1?dmg*C.debil:z?dmg:a.acc!=="tumbado"&&tabDeFrente(e,j)?dmg*C.frente:dmg,zona:true
-};
-PES_HACE.tabique={
-  empellon(e,a,dt,C){
-    const T=pesDura(a,C,"empellon");if(e.obj&&a.t<T*0.8)a.dir=pesHacia(e,e.obj.st);pesQuieta(e,dt,a.t<T*0.8?a.dir:null,1.8);
-    if(a.t>=T&&!a.ya){a.ya=1;for(const j of pesAlFrente(e,CP_FRENTE(e),C.llega,1.15))pesPega(e,j,C.golpea,13,3);}
-    if(a.t>=T+0.6)pesListo(e);return 0;
-  },
-  embiste(e,a,dt,C){if(e.obj)a.dir=pesHacia(e,e.obj.st);pesQuieta(e,dt,a.dir,2.4);if(a.t>=pesDura(a,C,"embiste")){a.dir=CP_FRENTE(e);pesPoner(e,"arrasa");a.ya=new Set();}return 0;},
-  arrasa(e,a,dt,C){ // avanza con el pasillo entero por delante
-    const V=C.arrasaVel*Math.min(1,a.t*3),k=pesMueve(e,Math.cos(a.dir)*V,Math.sin(a.dir)*V,dt);if(e.obj&&a.t<1.2){const h=pesHacia(e,e.obj.st);if(Math.abs(ariGiro(a.dir,h))<0.6)a.dir+=clamp(ariGiro(a.dir,h),-0.5*dt,0.5*dt);}ariEncara(e,a.dir,1.6,dt);
-    for(const j of pesAlFrente(e,CP_FRENTE(e),1,1.12))if(!a.ya.has(j)&&pesPega(e,j,C.arrolla,10,3))a.ya.add(j);
-    if(a.t>0.3&&k<0.3||a.t>=C.arrasa)pesPoner(e,"recupera");return V*k;
-  },
-  recupera(e,a,dt){pesQuieta(e,dt);if(a.t>=0.9)pesListo(e);return 0;},
-  tumba(e,a,dt,C){ // cruje, se inclina y se deja caer
-    if(e.obj&&a.t<C.tumba*0.55)a.dir=pesHacia(e,e.obj.st);pesQuieta(e,dt,a.t<C.tumba*0.55?a.dir:null,1.6);
-    if(a.t>=C.tumba+0.12&&!a.ya){a.ya=1;for(const j of pesAlFrente(e,CP_FRENTE(e),C.caida,1.15))if(j.st.y-e.y<1&&pesPega(e,j,C.aplasta,4,0))pesBota(j,0.8);pesPoner(e,"tumbado");}return 0;
-  },
-  tumbado(e,a,dt,C){pesQuieta(e,dt);if(a.t>=C.tumbado)pesPoner(e,"levanta");return 0;},
-  levanta(e,a,dt,C){pesQuieta(e,dt);if(a.t>=C.levanta)pesListo(e);return 0;}
-};
-
 /* ================= Los Recados ================= */
 PES_ES.recado={
   nace(e,a,C){ // la primera trae a las demás; x[0]: qué cara
@@ -120,4 +86,4 @@ PES_HACE.recado={
 };
 
 /* ---- al motor ---- */
-for(const k of ["ovillo","tabique","recado"])pesEnchufa(k);
+for(const k of ["ovillo","recado"])pesEnchufa(k);

@@ -89,7 +89,7 @@ prueba('tendido.atacaDesdeLaPared', `limpia(); const p = abierto(); va(p.x, p.z)
   pasa(12, () => { sano(); if (v[v.length - 1] !== a.acc) v.push(a.acc); if (a.sup === 2 && !['baja', 'sube', 'pie', 'recupera'].includes(a.acc)) pared++; }); return { ok: pared > 5 && isFinite(E.x + E.air), pared, v: v.join(' ') };`);
 prueba('tendido.buscaVerlo', `limpia(); const p = abierto(); va(p.x, p.z); E = tendidoLlega(true); let ve = 0, n = 0, racha = 0, peor = 0; pasa(90, t => { sano(); E.ten.pausa = 99; va(p.x, p.z); if (E.ten.acc !== 'anda') return; n++; if (tenVe(E, J.st)) { ve++; racha = 0; } else peor = Math.max(peor, racha += 0.05); }); return { ok: ve / n > 0.4, ve: +(ve / n).toFixed(2), peorRacha: +peor.toFixed(1) };`);
 // ---- cómo se mueven (sin navegador: se arma el esqueleto en Node y se miden los huesos) ----
-for (const a of ['js/juego/jefe-ariete-vista.js', 'js/juego/jefe-ariete-anim.js', 'js/juego/jefe-sudario-anim.js', 'js/juego/jefe-tendido-vista.js', 'js/juego/jefe-ahogado-vista.js', 'js/juego/manos-jefes.js'])
+for (const a of ['js/juego/jefe-ariete-vista.js', 'js/juego/jefe-ariete-anim.js', 'js/juego/jefe-sudario-anim.js', 'js/juego/jefe-tendido-marcha.js', 'js/juego/jefe-tendido-vista.js', 'js/juego/jefe-ahogado-vista.js', 'js/juego/manos-jefes.js'])
   evaluar(require('fs').readFileSync(require('path').join(__dirname, '..', a), 'utf8').replace(/^[ \t]*"use strict";/m, ''));
 evaluar(`matPiel = () => new THREE.MeshStandardMaterial(); var jefePiel = () => {}; sfx = arieteOye = ariRetumba = () => {}; var _Wb = new THREE.Vector3();
   var vTen = E => { const m = E.zm; m.res = {}; for (const k of ['cab', 'cue', 'peso', 'gol']) m.res[k] = { x: 0, v: 0 }; const { raiz, h } = jefxEsqueleto(TEN_HUESOS, TEN_ORI); tenLuces(m, raiz, h); m.ap = null; m.vel = null; E.g.scale.setScalar(E.sc); };
@@ -99,9 +99,14 @@ evaluar(`matPiel = () => new THREE.MeshStandardMaterial(); var jefePiel = () => 
 prueba('tendido.animPatasSePegan', `limpia(); va(-900, 0); E = tendidoLlega(true); vTen(E); let mal = 0, n = 0, peor = 0, suma = 0, bajo = 9, enPared = 0, enAire = 0; const T = tenTechos();
   for (let t = 0; t < 70; t += 1 / 60) { sano(); pensarEnemigos(1 / 60); tendidoAnima(E, 1 / 60); const a = E.ten; if (a.sup === 2) enPared++; if (a.sup === 3) enAire++;
     if (a.sup === 3 || ['agacha', 'aterriza', 'trepa', 'corona', 'desciende', 'pie', 'nace'].includes(a.acc)) continue;
-    for (let k = 0; k < 8; k++) { const f = E.zm.ap[k]; if (!f.on) continue; const d = pieTen(E, k); if (!isFinite(d)) mal++; peor = Math.max(peor, d); suma += d; n++; }
+    for (let k = 0; k < 4; k++) { const f = E.zm.ap[k]; if (!f.on) continue; const d = pieTen(E, k); if (!isFinite(d)) mal++; peor = Math.max(peor, d); suma += d; n++; }
     if (a.sup === 1) { E.zm.K.h.cuerpo.getWorldPosition(_Wb); bajo = Math.min(bajo, _Wb.y - T[a.k].y); } }
   const medio = suma / n; return { ok: !mal && medio < 0.15 && peor < 3.5 && bajo > 1.5 && enPared > 0, medio: +medio.toFixed(2), peor: +peor.toFixed(2), cuerpoSobreTecho: +bajo.toFixed(2), cuadrosPared: enPared, cuadrosAire: enAire };`);
+// al caminar siempre lo sostienen dos manos o más, y muerto en la fachada no queda pegado: cae a lo que tiene debajo y se derrumba
+prueba('tendido.pasoYMuerteEnPared', `limpia(); va(-900, 0); E = tendidoLlega(true); vTen(E); const a = E.ten; let menos = 4, pasos = 0; const ant = []; pasa(2, () => sano());
+  a.sup = 0; const p = abierto(); a.B = { x: p.x, y: 0, z: p.z }; a.tr = null; a.ruta = []; tenPoner(E, 'anda'); E.zm.ap = null; for (let t = 0; t < 4; t += 1 / 60) { a.B.z -= 4 / 60; tenCuerpo(E); a.t += 1 / 60; tendidoAnima(E, 1 / 60); if (t > 1) { menos = Math.min(menos, E.zm.ap.filter(f => f.on).length); E.zm.ap.forEach((f, k) => { if (f.on && ant[k] === false) pasos++; ant[k] = f.on; }); } }
+  const T = tenTechos().slice().sort((q, r) => r.y - q.y)[0]; a.k = T.i; a.sup = 2; a.lado = 0; a.arriba = 1; a.B = tenEnMuro(T, 0, T.x1, (T.z0 + T.z1) / 2, T.y * 0.7); a.tr = null; tenPoner(E, 'sube'); tenCuerpo(E); const alto = E.air; tendidoCae(E); for (let t = 0; t < 6; t += 1 / 30) tendidoCaidos(1 / 30);
+  const r = { menos, pasos, alto: +alto.toFixed(1), queda: +E.air.toFixed(1), acc: a.acc, sup: a.sup }; TENV.caidos.length = 0; return { ok: menos >= 2 && pasos >= 6 && alto > 8 && a.acc === 'muere' && a.sup < 2 && r.queda < alto - 4, ...r };`);
 prueba('ahogado.animGalope', `listo(208, 0); vAho(E); let mal = 0, n = 0, peor = 0, suma = 0, pasos = 0; const ant = [];
   for (let t = 0; t < 30; t += 1 / 60) { J.st.hp = 1e6; J.st.invuln = 0; if (!J.st.agT) va(clamp(208 + Math.cos(t * 0.4) * 9, 124, 288), clamp(0 + Math.sin(t * 0.4) * 7, -32, 62)); pensarEnemigos(1 / 60); if (!enemies.includes(E)) break; ahogadoAnima(E, 1 / 60);
     const m = E.zm, h = m.K.h; if (m.hund > 0.05 || !m.ap) continue;

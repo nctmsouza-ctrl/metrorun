@@ -64,7 +64,7 @@ function conductorEmpezar(){ // la llama startGame
   Object.assign(CON,{mano:null,quedan:0,tr:0});
   MISR.conductor=CON.p;conCajas(CON.p);
   filtroEmpezar();senalEmpezar();caceriaEmpezar();rescatesEmpezar();
-  if(q&&!enRed){const a=conPruebaEn(q);rescPisoListo(a);conViaja(a[1]>-6,a);} // más abajo solo está el refugio
+  if(q&&!enRed){const a=conPruebaEn(q);rescPisoListo(a);conViaja(a[1]>-6||enPozo(a[0],a[2]),a);} // más abajo solo está el refugio
 }
 function conductorGuardar(){if(started&&!redAjena()&&!conPide()&&!jefePide())GS.save({...(GS.load()||{}),conductor:conGuardado(CON.p),filtro:filGuardado(FIL.p),senal:senGuardado(SEN.p),resc:rescGuardado(RESCV.p)});} // y lo de Elisa, que va después
 // jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)
@@ -144,7 +144,7 @@ function conSuceso(e){
 const viaPasable=()=>donDice("La vía está pasable. Más allá hay una reja con candado. La llave la andaba trayendo la Elisa.");
 function conPaga(xp){
   rubenDice("co_vence",true);donDice(CON.p.trato==="cambio"?"Pasé frente al campamento y me hicieron señas con una ampolleta. Este es mi último turno, pero todavía no termina.":CON.p.trato==="quita"?"Pasé frente al campamento. Todo negro. Bajé las luces, por respeto. Este es mi último turno, pero todavía no termina.":"Este es mi último turno. Pero todavía no termina.");
-  if(EV.e.fase===3)viaPasable();else donDice("Llegué hasta el agua, no más. Pasado el campamento el túnel está inundado, y este tren no nada.");rubenAsigna();
+  donDice("Para que este tren salga hacen falta tres cosas: corriente, la vía seca y la llave de la reja. Y ustedes ya las tienen todas. ¿Nadie se los dijo?");rubenAsigna();
   const b=enMano();if(b)recogido([...darBotin(b,CN_.da),...darBotin(b,tirarBotin(CN_.tabla,CN_.tiradas,simRnd))]);
   addXP(xp);sfx("recoge");conductorGuardar();
 }
@@ -195,7 +195,7 @@ function conBoca(p,dt,metro){
 function updConductor(dt){
   const G=CON.g;if(!started||!G)return;
   const p=CON.p,F=CON_FASE,metro=enMetro(players[0]),aca=conDentro(st),t=performance.now()/1000;
-  if(!enRed&&!paused){if(rubenCampana())conAbre(p,AVZ.a);for(const e of conPaso(p,dt,players))conSuceso(e);}
+  if(!enRed&&!paused){if(rubenCampana())conAbre(p,FIL.p);for(const e of conPaso(p,dt,players))conSuceso(e);}
   if(!enRed)conCajas(p);trenCajas(p,ciclo.alijo,enRed?CON.tr:p.t);
   conBoca(p,dt,metro);
   // mantener la tecla: al soltarla, o al alejarse, se avisa

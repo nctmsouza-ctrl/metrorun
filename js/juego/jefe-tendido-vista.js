@@ -1,38 +1,22 @@
-/* Metrorunners · js/juego/jefe-tendido-vista.js — el Tendido en pantalla: cuerpo, ocho patas que se agarran de techos, fachadas y bordes, luces, rayos, sonido y caída.
+/* Metrorunners · js/juego/jefe-tendido-vista.js — el Tendido en pantalla: cuerpo, luces, rayos, sonido y caída. Cómo pisa y trepa está en jefe-tendido-marcha.js.
    Las reglas están en jefe-tendido.js; aquí solo se dibuja lo que dicen e.ten (acción, superficie, fachada, bornes) y la posición que llega.
-   El cuerpo es modelos/trajes/t_tendido.js (tools/blender/jefes/tendido.py), con esqueleto propio y 3,6 veces más grande.
-   Patas: cada pie queda clavado donde pisó (en el mundo) y se pega a la superficie del edificio en que anda: arriba del techo, en la fachada o colgando
-   del borde. Camina en dos tetrápodos alternados (como las arañas) y cada pata se resuelve con la misma IK del Sudario (sudLlega).
+   Son dos mallas con un mismo esqueleto, 3,6 veces más grande: la carne (t_tendido_carne) y lo duro (t_tendido).
    El pelo, las mantas y los envueltos cuelgan derecho aunque ande por la pared (tenCuelga); cuando se carga, la estática levanta el pelo, se le
-   encienden los helechos de la piel y la chispa trepa por los cuernos.
+   encienden las marcas de rayo de la piel y la descarga de la panza, y la chispa trepa por los cuernos.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const TEN_PIEL={grano:4,hondo:0.0028,mojado:0.3,sangre:0x2c0c06,pecho:[0,2.08,-0.34,0.24,0.014]}; // acabado (jefes-piel.js)
+const TEN_PIEL={grano:4,hondo:0.0028,mojado:0.3,carne:0.35,sangre:0x2c0c06,pecho:[0,2.38,-0.24,0.2,0.012]}; // acabado (jefes-piel.js)
 const TENV={pide:null,geo:null,caidos:[],fx:[]};
-// huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/jefes/tendido.py
-const TEN_HUESOS={cuerpo:[null,0,1.75,0.02],cintura:["cuerpo",0,1.8,-0.22],pecho:["cintura",0,2.06,-0.31],cuello:["pecho",0,2.4,-0.36],cabeza:["cuello",0,2.52,-0.43],
-  x_c0:["cabeza",0,2.54,-0.43],x_m0:["x_c0",0,2.551,-0.46],cap0:["cuerpo",0.16,1.4,0.1],cap1:["cuerpo",-0.17,1.36,-0.03],cap2:["cuerpo",0,1.42,0.27]},TEN_ORI={};
-// por pata (0 a 3 a la derecha, de atrás hacia adelante; 4 a 7 igual a la izquierda): cadera, rodilla, tobillo y punta del pie
-const TEN_PATAS=[[0.118,1.63,0.263,0.39,2.13,0.82,0.71,0.42,1.456,0.85,0,1.744],[0.247,1.63,0.13,0.868,2.33,0.406,1.571,0.36,0.7,1.9,0,0.846],
-  [0.26,1.63,-0.054,0.913,2.41,-0.242,1.634,0.4,-0.469,1.961,0,-0.562],[0.166,1.63,-0.193,0.548,2.65,-0.681,0.954,0.62,-1.221,1.114,0,-1.426]];
-const TEN_PIE=[];
-for(let k=0;k<8;k++){const q=TEN_PATAS[k%4],s=k<4?1:-1,yk=k===5?2.26:k===7?2.58:q[4];
-  TEN_HUESOS["f"+k]=["cuerpo",s*q[0],q[1],q[2]];TEN_HUESOS["t"+k]=["f"+k,s*q[3],yk,q[5]];TEN_HUESOS["m"+k]=["t"+k,s*q[6],q[7],q[8]];TEN_PIE[k]=[s*q[9],q[10],q[11]];}
-for(const [l,s] of [["R",1],["L",-1]]){ // brazos, pelo (mel) y mantas (vel)
-  Object.assign(TEN_HUESOS,{["sh"+l]:["pecho",s*0.25,2.31,-0.32],["el"+l]:["sh"+l,s*0.61,2.33,-0.37],["wr"+l]:["el"+l,s*0.97,2.39,-0.36],
-    ["mel"+l+0]:["cabeza",s*0.09,2.74,-0.56],["mel"+l+1]:["mel"+l+0,s*0.1,2.44,-0.65],["mel"+l+2]:["mel"+l+1,s*0.11,2.14,-0.67],
-    ["vel"+l+0]:["pecho",s*0.6,2.38,-0.2],["vel"+l+1]:["vel"+l+0,s*0.62,2.04,-0.08],["vel"+l+2]:["vel"+l+1,s*0.66,1.66,0.06]});}
-for(const h in TEN_HUESOS)TEN_ORI[h]=TEN_HUESOS[h].slice(1);
-const TEN_GRUPO=[0,1,0,1,1,0,1,0]; // dos tetrápodos: mientras cuatro patas pisan, las otras cuatro avanzan
-const TEN_CUERNO=[[0.093,2.84,-0.507],[0.123,2.968,-0.497],[0.193,3.108,-0.477],[0.303,3.218,-0.457],[0.473,3.268,-0.437]]; // por donde trepa la chispa (el izquierdo, en espejo)
-const TEN_LARGO=TEN_PATAS.map(q=>Math.hypot(q[3]-q[0],q[4]-q[1],q[5]-q[2])+Math.hypot(q[6]-q[3],q[7]-q[4],q[8]-q[5])+Math.hypot(q[9]-q[6],q[10]-q[7],q[11]-q[8]));
+const TEN_CUERNO=[[0.093,2.985,-0.357],[0.123,3.113,-0.347],[0.193,3.253,-0.327],[0.303,3.363,-0.307],[0.473,3.413,-0.287]]; // por donde trepa la chispa (el izquierdo, en espejo)
 
+// dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carne) y lo duro: cruceta, cuernos, transformador, mantas y envueltos (tools/blender/jefes/tendido.py)
+const TEN_MALLAS=["t_tendido_carne","t_tendido"];
 function tendidoTrae(){
-  return TENV.pide||(TENV.pide=_trajeArchivo("t_tendido").then(()=>{
-    const g=glbGeometry("t_tendido"),mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,TEN_PIEL);
-    return Promise.resolve(g.userData.lista).then(()=>{
-      TENV.geo=g;const q=new THREE.Group(),m=new THREE.SkinnedMesh(g,mt);q.visible=false;
-      m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);scene.add(q);
+  return TENV.pide||(TENV.pide=Promise.all(TEN_MALLAS.map(_trajeArchivo)).then(()=>{
+    const L=TEN_MALLAS.map(n=>glbGeometry(n)),M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,TEN_PIEL);return mt;});
+    return Promise.all(L.map(g=>g.userData.lista)).then(()=>{
+      const q=new THREE.Group();q.visible=false;TENV.geo=L;
+      L.forEach((g,i)=>{const m=new THREE.SkinnedMesh(g,M[i]);m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);});scene.add(q);
       compilarEn(scene);});
   }).catch(e=>{TENV.pide=null;console.warn("tendido: "+e.message);throw e;}));
 }
@@ -40,10 +24,13 @@ const tenBrillo=(col,op)=>new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex
 function tendidoViste(zm){
   scene.add(zm.g);zm.res={};for(const k of ["cab","cue","peso","gol"])zm.res[k]={x:0,v:0};
   tendidoTrae().then(()=>{
-    const g=TENV.geo,u=g.userData,{raiz,h,o}=jefxEsqueleto(TEN_HUESOS,TEN_ORI);
-    const m=new THREE.SkinnedMesh(g,matPiel(g));
-    m.bind(new THREE.Skeleton(u.huesos.map(n=>h[n]),u.huesos.map(n=>new THREE.Matrix4().makeTranslation(-o[n][0],-o[n][1],-o[n][2]))),new THREE.Matrix4());
-    zm.piel=jefePiel(m.material);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(conLOD(m));
+    const {raiz,h,o}=jefxEsqueleto(TEN_HUESOS,TEN_ORI),P=[];
+    for(const g of TENV.geo){
+      const u=g.userData,m=new THREE.SkinnedMesh(g,matPiel(g));
+      m.bind(new THREE.Skeleton(u.huesos.map(n=>h[n]),u.huesos.map(n=>new THREE.Matrix4().makeTranslation(-o[n][0],-o[n][1],-o[n][2]))),new THREE.Matrix4());
+      P.push(jefePiel(m.material));m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(conLOD(m));
+    }
+    zm.piel={...P[0],mueve:(...q)=>P.forEach(p=>p.mueve(...q))}; // las marcas de los tiros van en la carne
     tenLuces(zm,raiz,h);
   }).catch(()=>{}); // sin el archivo quedan las marcas y el sonido
 }
@@ -57,7 +44,10 @@ function tenLuces(zm,raiz,h){
   // los tres bornes de loza, la chispa de los cuernos y el cable del latigazo
   const bor=TEN_BORNES.map(p=>{const s=tenBrillo(0x9ad8ff,0);s.position.set(p[0],p[1]+0.06-TEN_ORI.cuerpo[1],p[2]-TEN_ORI.cuerpo[2]);s.scale.setScalar(0.28);h.cuerpo.add(s);return s;});
   const arco=tenHilo(9,0xd8f0ff,true),halo=tenBrillo(0x9ad8ff,0),lat=tenHilo(36,0x0c0b0e,false,10);scene.add(lat);h.cabeza.add(arco,halo);
-  zm.g.add(raiz);zm.K={player:raiz,h,bor,arco,halo,lat};
+  // la descarga que lleva en la panza abierta
+  const pan=tenBrillo(0x6fc0ff,0);pan.position.set(0,1.44-TEN_ORI.cuerpo[1],-0.06-TEN_ORI.cuerpo[2]);h.cuerpo.add(pan);
+  const chi=[0,1].map(()=>{const c=tenHilo(8,0xbfe4ff,true);h.cuerpo.add(c);return c;});
+  zm.g.add(raiz);zm.K={player:raiz,h,bor,arco,halo,lat,pan,chi};
 }
 // un hilo con grosor que se vuelve a tender cada cuadro: rayos, chispa de los cuernos y cable. pon(P, r): n puntos · lados: cuántas caras tiene alrededor; con más de 4 recibe la luz
 function tenHilo(n,col,luz,lados=4){
@@ -126,87 +116,6 @@ function tendidoRayo(e,p){
   const d=Math.hypot(st.x-p.x,st.z-p.z);if(d<14)st.shake=Math.max(st.shake||0,0.35*(1-d/14));
 }
 
-/* ---- pies ---- */
-// punto de la superficie más cercano a P donde puede apoyarse (techo, fachada o calle) y su normal
-const _tN=new THREE.Vector3();
-function tenPega(a,P,n){
-  const T=tenTechos(),t=a.tr?T[a.tr.k]:a.sup!==0?T[a.k]:null;
-  if(!t&&a.sup===1){ // un techo cualquiera (la intro): pisa lo que haya y, si la pata queda afuera, se agarra del borde
-    for(let i=0;i<6;i++){const s=cuerpoSuelo(P.x,P.z,a.yb,0.2,1.5);if(s>a.yb-2){P.y=s;break;}P.x=lerp(P.x,a.xb,0.25);P.z=lerp(P.z,a.zb,0.25);P.y=a.yb;}
-    n.set(0,1,0);return P;
-  }
-  if(!t){P.y=groundYAt(P.x,P.z);n.set(0,1,0);return P;}
-  const dentro=P.x>t.x0&&P.x<t.x1&&P.z>t.z0&&P.z<t.z1;
-  if(!dentro&&P.y<0.6){P.y=groundYAt(P.x,P.z);n.set(0,1,0);return P;}
-  if(dentro){
-    const d=[P.x-t.x0,t.x1-P.x,P.z-t.z0,t.z1-P.z,P.y>=t.y-0.3?0:t.y-P.y];let m=4;for(let i=0;i<4;i++)if(d[i]<d[m])m=i;
-    if(m===4){P.y=t.y;n.set(0,1,0);}else if(m===0){P.x=t.x0;n.set(-1,0,0);}else if(m===1){P.x=t.x1;n.set(1,0,0);}else if(m===2){P.z=t.z0;n.set(0,0,-1);}else{P.z=t.z1;n.set(0,0,1);}
-    return P;
-  }
-  const cx=clamp(P.x,t.x0,t.x1),cz=clamp(P.z,t.z0,t.z1),cy=clamp(P.y,0,t.y);
-  n.set(P.x-cx,P.y>t.y?Math.min(P.y-t.y,0.6):0,P.z-cz);if(n.lengthSq()<1e-6)n.set(0,1,0);n.normalize();
-  P.set(cx,cy,cz);return P;
-}
-const [_tH,_tA,_tB,_tC,_tT,_tPo,_tR,_tD,_tE]=Array.from({length:9},()=>new THREE.Vector3()),_tG=new THREE.Quaternion(),_tQ=new THREE.Quaternion();
-// pies en el mundo: {p, n, on, de, u, T, alto}
-function tenPies(e,dt,v,K){
-  const a=e.ten,m=e.zm,raiz=K.player,s=TEN.esc,vuela=a.sup===3||a.acc==="vuela"||a.acc==="cae"||a.acc==="derriba",muerto=a.acc==="muere";
-  raiz.updateMatrixWorld(true);
-  const casa=(k,o)=>{const q=TEN_PIE[k];o.set(q[0],0,q[2]);raiz.localToWorld(o);return o;};
-  if(!m.ap){m.ap=[];for(let k=0;k<8;k++){const p=casa(k,new THREE.Vector3()),n=new THREE.Vector3();tenPega(a,p,n);m.ap.push({p,n,on:true,de:p.clone(),dn:n.clone(),u:1,T:0.3,alto:0});}}
-  const F=m.ap,marcha=a.acc==="anda"&&v>0.6&&!vuela,largo=Math.max(4.2,v*0.9)*1.0,duty=0.58;
-  if(marcha)m.fase=((m.fase||0)+v*dt/largo)%1;
-  m.vuela=vuela;const est=ZA.lista.filter(q=>q.estaca===e);
-  for(let k=0;k<8;k++){
-    const f=F[k],h=casa(k,_tH);
-    if(k%4===3&&!vuela){ // las de adelante: la estacada, los postes y el pisotón
-      const q=est.find(q=>q.o.pata<0||q.o.pata===k),lado=k<4?1:-1;let g=null;
-      if(q){_tB.set(q.o.x,q.o.y||0,q.o.z);if(q.o.pata<0)_tB.addScaledVector(_tC.set(1,0,0).transformDirection(raiz.matrixWorld),lado*1.1);g=q.t/q.o.wind;}
-      else if(a.sup!==2&&(a.acc==="postes"||a.acc==="pisa")){_tB.set(TEN_PIE[k][0]*0.8,0,TEN_PIE[k][2]*1.15);raiz.localToWorld(_tB);tenPega(a,_tB,_tN);g=a.t/(a.acc==="pisa"?TEN.descarga.aviso:TEN.postes.junta+TEN.postes.cae);}
-      if(g!==null&&g<1.6){
-        if(!f.alza){f.alza=true;(f.de=f.de||new THREE.Vector3()).copy(f.p);}
-        const w=ariSuave(g/0.55),baja=clamp((g-0.8)/0.2,0,1),al=(q?1.25:1.55)*s*(1-baja*baja);
-        f.p.lerpVectors(f.de,_tB,w);f.p.y=lerp(f.de.y,_tB.y+al,w)+(g>0.55&&g<0.8?Math.sin(a.t*60)*0.04:0);f.n.set(0,1,0);f.on=false;f.u=1;
-        if(g>=1&&!f.clava){f.clava=true;ariRetumba(e,a.acc==="postes"?0.6:0.35,30);}if(g<1)f.clava=false;
-        f.err=0;f.obj=f.obj||new THREE.Vector3();f.obj.copy(_tB);continue;
-      }
-    }
-    if(f.alza){f.alza=f.clava=false;f.de.copy(f.p);f.dn.copy(f.n);f.u=0;f.T=0.35;f.alto=0.8;f.on=false;}
-    if(vuela){ // en el aire: patas recogidas hacia el cuerpo, adelante las de adelante
-      const q=TEN_PIE[k];_tA.set(q[0]*0.62,0.55,q[2]*0.75);raiz.localToWorld(_tA);f.p.lerp(_tA,1-Math.exp(-14*dt));f.n.set(0,1,0);f.on=false;f.u=1;f.vuela=true;continue;
-    }
-    if(f.vuela){f.vuela=false;f.de.copy(f.p);f.u=0;f.T=0.12+k%4*0.02;f.alto=0;f.on=false;} // al caer: cada pata busca suelo
-    let obj=tenPega(a,_tB.copy(h).addScaledVector(m.vel,marcha?largo*duty*0.45/Math.max(v,0.1):0),_tN);
-    // si quedó más lejos de lo que alcanza la pata (colgando del borde), se acerca a la cadera y se vuelve a pegar
-    K.h["f"+k].getWorldPosition(_tC);const L=TEN_LARGO[k%4]*s*0.92,dL=obj.distanceTo(_tC);
-    if(dL>L)obj=tenPega(a,_tB.sub(_tC).multiplyScalar(L/dL).add(_tC),_tN);
-    if(marcha){
-      const ph=(m.fase+TEN_GRUPO[k]*0.5+(k%4)*0.04)%1;
-      if(ph<duty){if(!f.on){f.on=true;f.p.copy(obj);f.n.copy(_tN);tenPisa(e,f,k);}}
-      else{
-        if(f.on){f.on=false;f.de.copy(f.p);f.dn.copy(f.n);}
-        const u=(ph-duty)/(1-duty),k2=ariSuave(u);f.p.lerpVectors(f.de,obj,k2);f.n.copy(f.dn).lerp(_tN,k2).normalize();f.p.addScaledVector(f.n,Math.sin(Math.PI*u)*0.42*s);
-      }
-    }else if(!f.on){
-      f.u=Math.min(1,f.u+dt/f.T);const k2=ariSuave(f.u);f.p.lerpVectors(f.de,obj,k2);f.n.copy(_tN);f.p.addScaledVector(_tN,Math.sin(Math.PI*f.u)*f.alto);
-      if(f.u>=1){f.on=true;f.p.copy(obj);if(f.alto>0.2)tenPisa(e,f,k,0.6);}
-    }
-    f.err=f.p.distanceTo(obj);f.obj=f.obj||new THREE.Vector3();f.obj.copy(obj);
-  }
-  // quieto, girando o en la fachada: la pata más lejos de su lugar da un paso (dos a la vez, una de cada grupo)
-  if(!marcha&&!vuela&&!muerto){
-    const libres=[0,1].map(g=>!F.some((f,k)=>TEN_GRUPO[k]===g&&!f.on));
-    for(const g of [0,1]){if(!libres[g]||F.some((f,k)=>TEN_GRUPO[k]!==g&&!f.on))continue;let b=-1;F.forEach((f,k)=>{if(TEN_GRUPO[k]===g&&f.on&&f.err>0.32*s&&(b<0||f.err>F[b].err))b=k;});
-      if(b>=0){const f=F[b];f.on=false;f.u=0;f.de.copy(f.p);f.T=clamp(0.22+f.err*0.02,0.22,0.45);f.alto=clamp(f.err*0.35,0.4,2.2);}}
-  }
-}
-function tenPisa(e,f,k,v=1){if(f.n.y>0.7)charcoPie(f.p.x,f.p.y,f.p.z,0,0,0.9+0.6*v,0.3);
-  const d=Math.hypot(st.x-f.p.x,st.z-f.p.z,st.y-f.p.y);if(d>70)return;
-  const q=v*clamp(1.2-d/70,0,1);if(k%2===0)sfx("madera",{v:q*0.8});if(k===3||k===4)sfx("pisada",{v:q*0.6,jefe:1});
-  if(f.n.y>0.7&&Math.random()<0.5)puff(f.p.x,f.p.y+0.15,f.p.z,3,0x6a6a62,1.5,0.6);
-  if(k===1&&d<20)ariRetumba(e,0.12*v,20);
-}
-
 /* ---- cada cuadro ---- */
 const _tW=new THREE.Vector3(),_tL=new THREE.Vector3(),_tM=new THREE.Matrix4();
 function tendidoAnima(e,dt){
@@ -224,7 +133,7 @@ function tendidoAnima(e,dt){
   raiz.position.copy(_tL);raiz.rotation.set(p,0,0);
   // cuerpo: alto según dónde anda y qué hace
   const pared=Math.abs(Math.sin(p)),u=clamp(a.t/(a.T||1),0,1);
-  let baja=pared*(1.75-TEN_PEGADO)*0.95,cab=0,cue=0,ade=0,pec=0,ala=0,boca=0; // pec, cab, cue: + se echa hacia atrás · ala: 0 a 1, cuánto se abren las mantas
+  let baja=pared*0.98,cab=0,cue=0,ade=0,pec=0,ala=0,boca=0,rol=0,yace=0; // pec, cab, cue: + se echa hacia atrás · ala: 0 a 1, cuánto se abren las mantas · yace: 0 a 1, cuánto se le derrumban las extremidades
   const gp=a.t/(TEN.postes.junta+TEN.postes.cae);
   switch(a.acc){
     case"agacha":{const k=ariSuave(a.t/TEN.salto.agacha);baja+=0.55*k;cue=-0.25*k;pec=-0.3*k;ala=0.3*k;break;}
@@ -244,41 +153,34 @@ function tendidoAnima(e,dt){
     case"pisa":{const k=ariSuave(a.t/TEN.descarga.aviso);cue=0.2*k;pec=0.3*k;baja-=0.2*k;ala=0.4*k;break;}
     case"descarga":{const k=Math.max(0,1-a.t*1.5);baja+=0.3*k;cue=-0.08*k;pec=-0.3*k;break;}
     case"chispazo":m.trem=0.05;baja+=0.25;pec=Math.sin(t*23)*0.12-0.1;cab=Math.sin(t*31)*0.25;boca=1;break;
-    case"derribado":baja+=0.8;m.trem=a.t<TEN.derribado-1?0.03:0;pec=-0.5;cab=-0.4;break;
-    case"muere":{const k=ariSuave(a.t/1.6);baja+=1.0*k;pec=-0.6*k;cab=-0.5*k;break;}
+    case"derribado":{const k=ariSuave(a.t/0.25),z=ariSuave((a.t-TEN.derribado+0.9)/0.9);yace=0.6*k*(1-z);baja+=1.12*k*(1-0.6*z);rol=0.16*k*(1-z);cue=-0.12*Math.exp(-a.t*3)-0.1*k*(1-z);}m.trem=a.t<TEN.derribado-1?0.03:0;pec=-0.5;cab=-0.4;break;
+    case"muere":{ // cede el brazo izquierdo, el cuerpo se va sobre él, rebota, y al final se desploma el crucificado
+      const k=ariSuave(a.t/1.05),re=a.t>1?Math.exp(-(a.t-1)*5)*Math.sin((a.t-1)*14)*0.07:0;
+      yace=k;baja+=(1.29*k-re)*(1-pared);rol=0.42*Math.sin(Math.PI*clamp(a.t/1.6,0,1))*k+0.17*k;cue=-0.3*Math.sin(Math.PI*clamp(a.t/1.2,0,1));ade=-0.1*k;pec=-1.3*ariSuave((a.t-0.8)/1.1);cab=-0.7*ariSuave((a.t-1)/1.2);break;}
     case"seva":baja+=0.4*u;break;
   }
   if(!["carga","rueda","postes","chispazo","derribado"].includes(a.acc))m.trem*=Math.exp(-6*dt);
-  m.baja=m.baja??baja;m.baja+=(baja-m.baja)*(1-Math.exp(-9*dt));
-  // marcha: sube y baja dos veces por ciclo y se mece de lado
-  const g=(a.acc==="anda"&&v>0.6)?1:0;m.mar=(m.mar||0)+(g-(m.mar||0))*(1-Math.exp(-5*dt));const fa=(m.fase||0)*6.2832;
-  const peso=ariResorte(R.peso,0,2.2,0.4,dt),cueR=ariResorte(R.cue,0,2.6,0.3,dt),cabR=ariResorte(R.cab,0,3,0.25,dt);
-  const C=h.cuerpo,c0=TEN_ORI.cuerpo,trx=m.trem?(Math.random()-0.5)*m.trem:0;
-  C.position.set(c0[0]+Math.sin(fa)*0.03*m.mar+trx,c0[1]-m.baja+Math.abs(Math.sin(fa*2))*0.05*m.mar+peso*0.1+Math.sin(t*1.3)*0.015*vivo,c0[2]+ade);
-  C.rotation.set(cue+cueR*0.2+Math.sin(fa*2)*0.03*m.mar+trx,Math.sin(fa)*0.04*m.mar,Math.sin(fa)*0.05*m.mar+trx*0.5);
-  // patas
-  tenPies(e,dt,v,K);
-  raiz.updateMatrixWorld(true);
-  const qc=_tQ.copy(C.quaternion),pc=C.position;
-  for(let k=0;k<8;k++){
-    const f=m.ap[k];
-    // tobillo: sobre la punta, con la inclinación del reposo y el largo exacto del pie (así la punta cae justo donde pisa)
-    _tT.copy(f.p);raiz.worldToLocal(_tT);_tE.set(TEN_ORI["m"+k][0]-TEN_PIE[k][0],TEN_ORI["m"+k][1]-TEN_PIE[k][1],TEN_ORI["m"+k][2]-TEN_PIE[k][2]);
-    _tR.copy(f.n).transformDirection(_tM.copy(raiz.matrixWorld).invert());_tD.copy(_tE).normalize();_tG.setFromUnitVectors(_tW.set(0,1,0),_tR);_tD.applyQuaternion(_tG);
-    _tA.copy(_tT).addScaledVector(_tD,_tE.length());
-    const lado=k<4?1:-1;_tPo.set(lado*0.55,1,0).normalize();
-    _tD.copy(_tT).sub(_tA).normalize();_tE.set(TEN_PIE[k][0]-TEN_ORI["m"+k][0],TEN_PIE[k][1]-TEN_ORI["m"+k][1],TEN_PIE[k][2]-TEN_ORI["m"+k][2]).normalize();_tG.setFromUnitVectors(_tE,_tD);
-    sudLlega(pc,qc,h["f"+k],h["t"+k],h["m"+k],_tA,_tPo,1.18,_tG,1);
-  }
-  // torso y cabeza: se echan con el ataque y miran al jugador de este PC
   const sua=(k,x,v)=>m[k]=(m[k]??x)+(x-(m[k]??x))*(1-Math.exp(-v*dt));
+  m.baja=m.baja??baja;m.baja+=(baja-m.baja)*(1-Math.exp(-9*dt));
+  // el cuerpo carga su peso: baja con cada mano que cae, se va sobre el lado que sostiene y el espinazo culebrea
+  const g=TEN_ANDA[a.acc]&&v>0.6?1:0;m.mar=(m.mar||0)+(g-(m.mar||0))*(1-Math.exp(-5*dt));const fa=(m.fase||0)*6.2832,cul=m.mar*lerp(1,1.9,pared);
+  const peso=ariResorte(R.peso,0,2.2,0.4,dt),cueR=ariResorte(R.cue,0,2.6,0.3,dt),cabR=ariResorte(R.cab,0,3,0.25,dt);
+  let car=0,ele=0;if(m.ap)for(let k=1;k<4;k+=2)if(m.ap[k].alza){car-=k<2?1:-1;ele++;}m.car=(m.car||0)+(car-(m.car||0))*(1-Math.exp(-7*dt));
+  const C=h.cuerpo,c0=TEN_ORI.cuerpo,trx=m.trem?(Math.random()-0.5)*m.trem:0;
+  C.position.set(c0[0]+Math.sin(fa+0.6)*0.06*m.mar+m.car*0.07+trx,c0[1]-m.baja-Math.max(0,Math.cos(fa*2-0.9))*0.045*m.mar-peso*0.09+Math.sin(t*1.3)*0.015*vivo,c0[2]+ade);const ro=sua("rol",rol,8);sua("yace",yace,9);
+  C.rotation.set(cue+cueR*0.2+Math.sin(fa*2)*0.03*m.mar+trx,Math.sin(fa)*0.05*cul,Math.sin(fa+0.6)*0.05*m.mar-m.car*0.08+trx*0.5+ro);
+  const enc=sua("enc",a.acc==="agacha"?ariSuave(a.t/TEN.salto.agacha):a.acc==="vuela"?-Math.sin(Math.PI*Math.min(1,u*1.6))*0.8:0,14); // el lomo se encoge antes del salto y se estira en el aire
+  h.de.rotation.set(-0.16*enc-0.04*Math.sin(fa*2+1)*m.mar,-Math.sin(fa+0.5)*0.11*cul,Math.sin(fa)*0.05*cul);h.tra.rotation.set(0.24*enc+0.05*Math.sin(fa*2)*m.mar,Math.sin(fa-0.5)*0.13*cul,-Math.sin(fa)*0.05*cul);
+  h.co0.rotation.set(0.1*Math.sin(t*1.1)-0.4*enc,Math.sin(fa-1.2)*0.2*cul+Math.sin(t*0.8)*0.12*vivo,0);h.co1.rotation.set(0.12*Math.sin(t*1.1-0.7)-0.4*enc,Math.sin(fa-2)*0.3*cul+Math.sin(t*0.8-0.8)*0.18*vivo,0);
+  tenPies(e,dt,v,K);
+  tenMiembros(e,dt,K,pared);
+  // torso y cabeza: se echan con el ataque y miran al jugador de este PC
   let mY=0,mX=0;if(vivo&&a.acc!=="derribado"){h.cuerpo.updateMatrixWorld(true);_tR.set(st.x,st.y+1.2,st.z);h.cuerpo.worldToLocal(_tR);_tR.x-=TEN_ORI.cuello[0];_tR.y-=TEN_ORI.cuello[1]-TEN_ORI.cuerpo[1];_tR.z-=TEN_ORI.cuello[2]-TEN_ORI.cuerpo[2];
     const yaw=Math.atan2(-_tR.x,-_tR.z);if(Math.abs(yaw)<2){mY=clamp(yaw,-1.1,1.1);mX=clamp(Math.atan2(_tR.y,Math.hypot(_tR.x,_tR.z)),-0.8,0.5);}}
   sua("mY",mY,4);sua("mX",mX,4);
-  const pe=sua("pec",pec,a.acc==="latigo"?22:9),ca2=sua("cab",cab,a.acc==="latigo"?22:10),al=sua("ala",ala,5),bo=sua("boca",boca,10),res=Math.sin(t*1.6)*0.02*vivo,cg=sua("cg",vivo?tenCarga(a):0,7);
+  const pe=sua("pec",pec,a.acc==="latigo"?22:9),ca2=sua("cab",cab,a.acc==="latigo"?22:10),al=sua("ala",ala,5),res=Math.sin(t*1.6)*0.02*vivo,cg=sua("cg",vivo?tenCarga(a):0,7);
   h.cintura.rotation.set(pe*0.35+res*0.5,m.mY*0.12,-Math.sin(fa)*0.04*m.mar);h.pecho.rotation.set(pe*0.65+res+cueR*0.1,m.mY*0.2,-Math.sin(fa)*0.05*m.mar);
   h.cuello.rotation.set(m.mX*0.35+ca2*0.4+0.12,m.mY*0.35,Math.sin(t*0.7)*0.06*vivo);h.cabeza.rotation.set(m.mX*0.4+ca2*0.6-cabR*0.3,m.mY*0.35,Math.sin(t*0.45)*0.12*vivo+cabR*0.1);
-  h.x_m0.rotation.x=-0.32*bo;
   // brazos amarrados: se tensan con la carga y las manos tiritan
   for(const [l,i] of [["R",1],["L",-1]]){const ten=Math.max(cg,a.acc==="muerde"?0.6:0),tb=Math.sin(t*(2.1+i*0.2)+i)*0.04*vivo;h["sh"+l].rotation.set(0,i*(0.1*ten+tb*0.5),i*(0.06*ten));h["el"+l].rotation.set(0,i*(-0.16*ten-tb),0);h["wr"+l].rotation.set(Math.sin(t*27+i)*0.12*ten+tb,0,i*(-0.3+0.7*ten+Math.sin(t*1.3+i)*0.1*vivo));}
   // lo que cuelga: el aire lo lleva hacia atrás y la caída lo levanta
@@ -286,18 +188,22 @@ function tendidoAnima(e,dt){
   const atras=sua("atras",clamp(-_tL.z*0.05,-0.5,0.9),4),lad=sua("lad",clamp(_tL.x*0.05,-0.6,0.6),4),sue=sua("sue",clamp(-m.vel.y*0.07,-0.3,1.7),6);
   raiz.updateMatrixWorld(true);
   for(const [l,i] of [["R",1],["L",-1]]){
-    const on=Math.sin(t*1.7+i)*0.05,pp=cg*(1+0.1*Math.sin(t*9+i)),H=h["mel"+l+0];
-    tenCuelga(e,H,0.25*pp-atras*0.5-sue*0.3+on*0.5,i*(0.04+1.25*pp+Math.max(0,sue)*0.5)-lad*0.6);
-    h["mel"+l+1].rotation.set(0.15*pp-atras*0.35+on,0,i*(0.42*pp+Math.max(0,sue)*0.35)-lad*0.3+Math.sin(t*2.3+i)*0.04);h["mel"+l+2].rotation.set(-atras*0.35+on*1.4,0,i*(0.5*pp+Math.max(0,sue)*0.35)-lad*0.3+Math.sin(t*(2.1+6*cg)+i*2)*(0.06+0.12*cg));
-    const V=h["vel"+l+0],fl=Math.sin(t*(3+al*6)+i*0.6)*(0.04+0.12*Math.max(al,Math.min(1,v/8)));
-    tenCuelga(e,V,-0.06-atras*0.8-al*0.75-Math.max(0,sue)*0.6+fl,i*al*0.25-lad*0.4);h["vel"+l+1].rotation.set(-atras*0.35-al*0.35+fl*1.2,0,i*al*0.12);h["vel"+l+2].rotation.set(-atras*0.3-al*0.25+Math.sin(t*(3+al*6)-1+i)*0.12,0,0);
+    const on=Math.sin(t*1.7+i)*0.04,pp=cg*(1+0.1*Math.sin(t*9+i)),su=Math.max(0,sue),H=h["mel"+l+0];
+    tenCuelga(e,H,0.25*pp-atras*0.4-su*0.3+on*0.5,i*(0.03+1.1*pp+su*0.4)-lad*0.5);
+    for(let j=1;j<4;j++)h["mel"+l+j].rotation.set(0.1*pp-atras*0.22+on*(0.8+j*0.4),0,i*(0.36*pp+su*0.25)-lad*0.2+Math.sin(t*(2.1+5*cg)+i-j*0.7)*(0.03+0.08*cg));
+    // las mantas: caen a plomo; el viento y el salto las abren, sin pasar nunca de la horizontal
+    const V=h["vel"+l+0],fl=Math.sin(t*(3+al*6)+i*0.6)*(0.04+0.12*Math.max(al,Math.min(1,v/8))),ab=clamp(atras*0.6+al*0.55+su*0.45,-0.2,1.15);
+    tenCuelga(e,V,-0.05-ab+fl,i*al*0.2-lad*0.4);h["vel"+l+1].rotation.set(-ab*0.2+fl*1.2,0,i*al*0.1);h["vel"+l+2].rotation.set(-ab*0.15+Math.sin(t*(3+al*6)-1+i)*0.12,0,0);
   }
+  tenCuelga(e,h.pel0,-atras*0.5-Math.max(0,sue)*0.5-0.9*cg,-lad*0.5);h.pel1.rotation.set(-atras*0.3-0.3*cg+Math.sin(t*1.5)*0.03,0,Math.sin(t*1.2)*0.04);h.pel2.rotation.set(-atras*0.3-0.3*cg+Math.sin(t*1.5-0.7)*0.05,0,Math.sin(t*1.2-0.7)*0.06);
   // los envueltos se mecen; si el cuerpo baja, quedan tendidos
   const echa=clamp((m.baja-0.35)/0.45,0,1)*(1-pared);
   for(let i=0;i<3;i++)tenCuelga(e,h["cap"+i],(i===2?-1.35:i?1.35:1.2)*echa-atras*0.7+Math.sin(t*(1.1+i*0.17)+i*2)*0.08*vivo+(a.acc==="chispazo"?Math.sin(t*30+i)*0.2:0),-lad*0.7+Math.sin(t*(0.9+i*0.2)+i)*0.07*vivo);
   // luces: helechos de la piel, bornes y la chispa que trepa por los cuernos
-  const apag=a.acc==="derribado"||a.acc==="chispazo"||!vivo,br=TENV.geo&&TENV.geo.userData.mat&&TENV.geo.userData.mat.userData.br;
-  if(br)br.value=!vivo?0:apag?(Math.random()<0.15?1.5:0.1):0.45+0.15*Math.sin(t*1.6)+cg*(2.4+Math.random()*0.8);
+  const apag=a.acc==="derribado"||a.acc==="chispazo"||!vivo,luz=!vivo?0:apag?(Math.random()<0.15?1.5:0.1):0.45+0.15*Math.sin(t*1.6)+cg*(2.4+Math.random()*0.8);
+  for(const g of TENV.geo||[]){const b=g.userData.mat&&g.userData.mat.userData.br;if(b)b.value=luz;}
+  K.pan.material.opacity=clamp(0.22+luz*0.34,0,0.95)*vivo;K.pan.scale.setScalar(1.15+0.3*Math.min(luz,2.5)+0.05*Math.sin(t*23));
+  tenChispas(K,luz,dt);
   K.bor.forEach((b,i)=>{b.material.opacity=(a.bornes&1<<i)&&vivo?0.12+cg*(0.6+0.3*Math.random()):0;b.scale.setScalar(0.28+cg*0.25);});
   const sal=vivo&&!apag&&(cg>0.5||Math.random()<0.02||m.sal>0);K.arco.visible=false;K.halo.material.opacity=0;
   if(sal){
@@ -310,6 +216,17 @@ function tendidoAnima(e,dt){
   tenLatigo(e,K,t);
   // zumbido de fondo: más fuerte cerca
   if((m.hum=(m.hum??0)-dt)<0&&vivo){m.hum=1.1;const d=Math.hypot(st.x-B.x,st.z-B.z,st.y-B.y);if(d<55){const v=clamp(1-d/55,0,1);sfx("zumbido",{v:v*0.8,d:1.2});if((m.arr=(m.arr||0)+1)%7===3&&a.acc==="anda")sfx("arrullo",{v});}}
+}
+// los hilos de corriente que saltan de la descarga a las costillas; más seguido mientras más cargado
+const _chP=Array.from({length:8},()=>new THREE.Vector3());
+function tenChispas(K,luz,dt){
+  for(const c of K.chi){
+    if((c.t=(c.t||0)-dt)>0)continue;
+    if(luz<0.2||Math.random()>0.25+0.3*luz){c.visible=false;c.t=0.04+Math.random()*0.12;continue;}
+    const s=Math.random()<0.5?-1:1,o=TEN_ORI.cuerpo,x=s*(0.16+Math.random()*0.2),y=1.25+Math.random()*0.3-o[1],z=-0.38+Math.random()*0.72-o[2],y0=1.44-o[1],z0=-0.06-o[2];c.t=0.035+Math.random()*0.05;
+    for(let i=0;i<8;i++){const u=i/7,j=i&&i<7?0.055:0;_chP[i].set(x*u+(Math.random()-0.5)*j,lerp(y0,y,u)+(Math.random()-0.5)*j,lerp(z0,z,u)+(Math.random()-0.5)*j);}
+    c.pon(_chP,0.0035+0.004*Math.random());
+  }
 }
 // cuelga derecho hacia el suelo, mire donde mire el cuerpo, con un vaivén (x, z) de más
 const _tcQ=new THREE.Quaternion(),_tcE=new THREE.Euler(),_tcG=new THREE.Quaternion(),_tcY=new THREE.Vector3(0,1,0);
@@ -336,15 +253,21 @@ function tendidoBorra(e){scene.remove(e.g);const K=e.zm.K;if(K){scene.remove(K.l
 /* ---- caer ---- las patas se pliegan, se apaga y al rato se hunde ---- */
 function tendidoCae(e){
   const a=e.ten,m=e.zm;if(m.cae)return;m.cae=true;e.g.visible=true;scene.add(e.g);
-  a.antes=a.acc;a.acc="muere";a.t=0;a.n=-9;a.preso=null;a.presoId=0;e.hp=0;if(a.sup===3)a.sup=a.tr?a.tr.sup:0;a.tr=null;
-  for(const [k,v] of [["muereGigante",1.3],["chispa",2.4],["martillazo",1.6],["escombro",1.6]])arieteOye(k,e.x,e.z,v);TENV.caidos.push({e,t:0});
+  a.antes=a.acc;a.acc="muere";a.t=0;a.n=-9;a.preso=null;a.presoId=0;e.hp=0;a.tr=null;const alto=a.sup>1&&tenDespena(e);
+  for(const [k,v] of [["muereGigante",1.3],["chispa",2.4],["martillazo",1.6],["escombro",1.6]])arieteOye(k,e.x,e.z,v);TENV.caidos.push({e,t:0,alto});
+}
+// muerto en la fachada o en el aire: se suelta y cae hasta el techo o la calle que tiene debajo
+function tenDespena(e){
+  const a=e.ten,B=a.B={...tenBase(e)},T=tenTechos(),muro=a.sup===2,n=muro?TEN_N[a.lado]:[0,0],x=B.x+n[0]*(TEN.radio+1),z=B.z+n[1]*(TEN.radio+1),t=T.find(t=>x>t.x0&&x<t.x1&&z>t.z0&&z<t.z1&&t.y<B.y+1),y=t?t.y:0;
+  tenTramo(e,"derriba",{a:{x,y,z},T:0.35+Math.sqrt(Math.max(0,B.y-y)/9.8),sup:t?1:0,alto:0.6,k:t?t.i:a.k});a.acc="derriba";a.antes=muro?"sube":"vuela";return true;
 }
 function tendidoCaidos(dt){
   for(const q of TENV.fx.slice()){q.t+=dt;q.L.material.opacity=Math.max(0,1-q.t/q.T)*(Math.random()<0.3?0.4:1);if(q.t>q.T){scene.remove(q.L);q.L.geometry.dispose();q.L.material.dispose();TENV.fx.splice(TENV.fx.indexOf(q),1);}}
   for(const c of TENV.caidos.slice()){
     const e=c.e,ta=c.t;c.t+=dt;
+    if(c.alto){e.ten.t=c.t;const ya=tenAvanzaTramo(e);tenCuerpo(e);e.ten.t=c.t-(enRed?dt:0);tendidoAnima(e,dt);if(ya){c.alto=false;c.t=0;e.ten.acc="muere";e.ten.t=0;arieteOye("escombro",e.x,e.z,1.6);ariRetumba(e,0.6,45);}continue;}
     if(c.t>16){TENV.caidos.splice(TENV.caidos.indexOf(c),1);tendidoBorra(e);continue;}
-    if(ta<1.6&&c.t>=1.6){arieteOye("pisada",e.x,e.z,2);ariRetumba(e,0.5,45);puff(e.x,(e.air||0)+0.4,e.z,40,0x6a6a62,8,2);}
+    if(ta<1&&c.t>=1){arieteOye("pisada",e.x,e.z,2);ariRetumba(e,0.5,45);puff(e.x,(e.air||0)+0.4,e.z,40,0x6a6a62,8,2);}
     if(c.t>11)e.air=(e.air||0)-dt*0.25,e.g.position.y=e.air;
     e.ten.t=c.t-(enRed?dt:0);tendidoAnima(e,dt);
   }

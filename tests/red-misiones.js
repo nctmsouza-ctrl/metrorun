@@ -63,7 +63,7 @@ async function abrir(b, url, boton, vocacion) {
     const xp = [ja, jb].map(j => j.prog.xp + j.prog.lvl * 1e6); await usar(A, 'PALANCA'); await jugar(A); await hasta('arranca', () => m.torre.arranque > 0);
     m.torre.arranque = C.arranque - 1; for (const c of m.torre.accesos) if (c.vida > 0) c.vida = 100; await hasta('encendida', () => m.torre.fase === 2); await wait(600);
     const fin = await Promise.all([A, B].map(p => p.evaluate(() => [AVZ.a.fase, torreSinLuz(), prog.lvl, prog.xp])));
-    prueba('corriente', cajas.join() === 'true,true,true' && derrota && llega.every(Boolean) && [ja, jb].every((j, i) => j.prog.xp + j.prog.lvl * 1e6 > xp[i] && fin[i].join() === [2, false, j.prog.lvl, j.prog.xp].join()) && m.conductor.abierta, { cajas, llega, derrota, fin });
+    prueba('corriente', cajas.join() === 'true,true,true' && derrota && llega.every(Boolean) && [ja, jb].every((j, i) => j.prog.xp + j.prog.lvl * 1e6 > xp[i] && fin[i].join() === [2, false, j.prog.lvl, j.prog.xp].join()) && !m.conductor.abierta, { cajas, llega, derrota, fin });
     await poner(A, ja, C.premio.x, C.techo + 0.05, C.premio.z + 1); await usar(A, 'ABRIR'); await wait(200); await poner(B, jb, C.premio.x, C.techo + 0.05, C.premio.z - 1); await usar(B, 'ABRIR');
     prueba('premioDeCadaUno', await A.evaluate(() => AVZ.a.premio) && await B.evaluate(() => AVZ.a.premio), {});
 
@@ -77,14 +77,20 @@ async function abrir(b, url, boton, vocacion) {
     const agua = (await Promise.all([A, B].map(p => p.evaluate(() => EV.e.balsa.map(v => +v.toFixed(1)).join()))));
     await poner(B, jb, E.bomba.x + 1, -8.95, E.bomba.z); await usar(B, 'ARMAR'); await jugar(B); await hasta('armada', () => m.estanque.fase === 1);
     await poner(A, ja, E.palanca.x - 0.8, E.palanca.y + 0.05, E.palanca.z); await usar(A, 'PALANCA'); await jugar(A); await hasta('revienta', () => m.estanque.fase === 2);
-    const xp2 = jb.prog.xp + jb.prog.lvl * 1e6; await wait(500); const huye = await B.evaluate(() => EV.e.fase); await poner(A, ja, E.llave.x + 6, 0.2, E.llave.z - 9); await hasta('afuera', () => m.estanque.fase === 4);
-    // arriba: los dos votan en la llave, A la sostiene y B la ve avanzar; el servidor no toma un voto desde lejos
-    await poner(B, jb, E.llave.x + 30, 0.2, E.llave.z - 9); await B.evaluate(() => { ZR.usos.push(['estanque', 'llave', 'colonia']); }); await wait(300); const lejos = m.estanque.votos.size;
-    await poner(A, ja, E.llave.x, 0.2, E.llave.z - 1.2); await usar(A, 'MANDAR EL AGUA'); await hasta('voto', () => m.estanque.votos.size === 1); await wait(300); const vio = await B.evaluate(() => EV.e.votos.size);
-    await poner(B, jb, E.llave.x + 1, 0.2, E.llave.z - 1.2); await hasta('B en la llave', () => B.evaluate(() => !!(useCur && useCur.alt && useCur.txt.startsWith('MANDAR')))); await B.keyboard.press('q'); await hasta('voto de B', () => m.estanque.votos.size === 2 || m.estanque.destino);
-    await hasta('destino', () => m.estanque.destino === 'colonia' || m.estanque.destino === 'refugio'); m.estanque.av = 0.9; await wait(500); const llave = await B.evaluate(() => [EV.e.destino, EV.e.av >= 0.9, EV.e.hay].join()), gana = m.estanque.destino;
-    m.estanque.av = 0.99; await hasta('andando', () => m.estanque.fase === 3); await wait(500);
-    prueba('llaveYVoto', lejos === 0 && vio === 1 && llave === gana + ',true,true' && await B.evaluate(() => EV.e.destino) === gana && await B.evaluate(() => TUNEL.dique ? TUNEL.dique.y0 : -60) === -60 && !!partidas.salas.values().next().value.mundo.alijo.agua === (gana === "refugio"), { lejos, vio, llave, gana });
+    const xp2 = jb.prog.xp + jb.prog.lvl * 1e6; await wait(500); const huye = await B.evaluate(() => EV.e.fase); await poner(A, ja, E.llave.x, 0.2, E.llave.z - 1.2); await hasta('afuera', () => m.estanque.fase === 4);
+    // arriba: con A en la llave la calle se seca, y B lo ve; la pelea misma se prueba en tests/estanque.js
+    await hasta('seca', () => m.estanque.calle < 0.6); await wait(300); const seca = await B.evaluate(() => EV.e.calle < 0.75);
+    m.estanque.vencido = true; await hasta('rendido', () => m.estanque.fase === 5);
+    // abajo: uno en la grieta a la vez, después la radio y el voto; desde lejos no se vota
+    const g = E.grieta, fondo = -8.95; await hasta('baja el agua', () => m.estanque.balsa[1] < -7.4, 30000); await poner(A, ja, g.x, fondo, g.z - 0.6); await poner(B, jb, g.x + 2.6, fondo, g.z - 2);
+    await usar(A, 'PONERTE EN LA GRIETA'); await hasta('A en la grieta', () => m.estanque.en === ja.id); await wait(400);
+    const tapa = await B.evaluate(id => [EV.e.en === id, EV.usos.some(u => u.txt.startsWith('PONERTE') && u.si())].join(), ja.id);
+    m.estanque.av = 0.97; await hasta('aguantó', () => m.estanque.av >= 1); await poner(B, jb, E.radio.x, fondo, E.radio.z - 0.7); await usar(B, 'LEVANTAR SU RADIO'); await hasta('radio', () => m.estanque.oida); await wait(300); const oye = await A.evaluate(() => EV.e.oida);
+    await poner(B, jb, E.llave.x + 30, 0.2, E.llave.z - 9); await B.evaluate(() => { ZR.usos.push(['estanque', 'grieta', 'cierra']); }); await wait(300); const lejos = m.estanque.votos.size;
+    await usar(A, 'DEJARLO TAPANDO'); await hasta('voto', () => m.estanque.votos.size === 1); await wait(300); const vio = await B.evaluate(() => EV.e.votos.size);
+    await poner(B, jb, g.x + 1, fondo, g.z - 1.4); await hasta('B vota', () => B.evaluate(() => !!(useCur && useCur.alt && useCur.txt.startsWith('DEJARLO')))); await B.keyboard.press('q');
+    await hasta('destino', () => m.estanque.fase === 3); await wait(500); const gana = m.estanque.destino;
+    prueba('grietaRadioYVoto', seca && tapa === 'true,false' && oye && lejos === 0 && vio === 1 && ['grieta', 'cierra'].includes(gana) && await B.evaluate(() => EV.e.destino) === gana && !!partidas.salas.values().next().value.mundo.alijo.agua === (gana === 'grieta'), { seca, tapa, oye, lejos, vio, gana });
     prueba('estanque', agua[0] === agua[1] && huye === 2 && jb.prog.xp + jb.prog.lvl * 1e6 > xp2 && await B.evaluate(() => EV.e.fase) === 3, { agua, huye });
 
     // ---- trampas: pedir desde lejos, terminar un juego que no empezó y basura

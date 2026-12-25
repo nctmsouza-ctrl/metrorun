@@ -414,7 +414,7 @@ const CONFIG = {
       // la enfermería todavía sin corriente (AVZ.a.enf) y lo que dice cuando se enciende
       sinLuz: ["Con esta linterna coso a ciegas. Tráiganme luz.", "Acércate a la linterna. Más. Ahí.", "Hay una torre médica en Pajaritos con un generador. Con eso yo veo lo que corto."],
       conLuz: "Ah. Ahora veo la cara que traen. Siéntense todos.",
-      agua: "Hay agua en la llave. Los filtros los lavaba con un vaso; ahora sí quedan limpios.", // si la mandaron al refugio
+      agua: "Hay agua en la llave. Los filtros los lavaba con un vaso; ahora sí quedan limpios.", // si El Ahogado se quedó tapando
       dichos: ["Si te duele, me dices. Si no te duele, igual te miro.", "En Chacabuco atendía cuarenta por turno. Aquí son pocos y se portan peor.",
         "El filtro no se lava con saliva. Me lo traes a mí.", "No me traigas héroes. Tráeme vendas.", "De noche me río sola. No es nada, es el cansancio.",
         "Respira por la nariz. El aire de aquí abajo está limpio, aprovéchalo.", "Mi mamá decía que el miedo se cura comiendo. No hay comida, así que cuídense."],
@@ -1338,19 +1338,27 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     velAgua: 0.55,              // m/s al abrir una compuerta
     ruido: 42,                  // m: hasta dónde se oye girar una compuerta
     rodetePeso: 14,             // kg
-    huida: { agua: -1.0, vel: 0.17 }, // al partir la bomba revienta la cañería y El Ahogado suelta la grieta: el agua sube hasta ahí
-    // El Ahogado tapa la grieta con el cuerpo hasta que lo atacan o parte la bomba. u, v: dónde está parado (v 23,5 es el muro) · suelta: s que tarda en meterse por ella
-    grieta: { u: 38, v: 21.2, suelta: 1.3 },
-    // arriba, alguien sostiene la llave de salida. r: m · cerca: m a los que cuentan los demás · traba: con El Ahogado más cerca que esto no avanza · baja: qué tan rápido se pierde sin nadie · abandona: s
-    // Con uno solo cerca la llave aguanta: ni baja ni se traba. voto: s desde el primero
-    llave: { r: 2.8, cerca: 55, traba: 6, baja: 0.5, abandona: 25, voto: 45 },
-    // adónde se manda el agua. seg: s de llave · olas: [parte del avance, cuántas Pesadillas]
-    // colonia: El Ahogado vuelve cada tantos s y sale desde tantos m más lejos · refugio: s de aire con que Catalina devuelve un cartucho limpio
-    destino: { colonia: { seg: 25, olas: [], vuelve: 110, mas: 35 }, refugio: { seg: 70, olas: [[0.3, 4], [0.65, 5]], limpia: 240 } },
+    huida: { agua: -1.0, vel: 0.26, flota: 1.5 }, // al soltar la grieta el agua sube hasta ahí · vel: m/s · flota: m/s con que te levanta
+    // El Ahogado tapa la grieta con el cuerpo hasta que parte la bomba o lo despiertan. u, v: dónde está parado (v 23,5 es el muro) · suelta: s que tarda en meterse por ella
+    // cansa: [u, v] donde queda cuando ya no puede sostenerla
+    grieta: { u: 38, v: 21.2, suelta: 1.3, cansa: [40.4, 19.6] },
+    // con la bomba armada escucha: correr cerca de él (r m, más rápido que corre m/s) lo despierta en seg s; un tiro o un golpe, altiro · calma: s en olvidarlo
+    // Si despierta antes de partir la bomba, la calle se seca más lento (floja)
+    oye: { r: 22, corre: 3.4, seg: 1.6, calma: 5, floja: 0.55 },
+    // la pelea: la calle inundada va de 1 a 0. La llave se gira parándose junto a ella (r) · seca: s de llave hasta el fondo · llena: s en volver a llenarse
+    // bajo "seco" El Ahogado se arrastra con la cara abierta (lento) · queda: s que sigue seca al soltar la llave · mojado: cuánto más rápido va con agua y cuántas veces más seguido se hunde
+    // mira: s que se queda mirando la llave si alguien la cierra hasta el fondo · rinde: con esta parte de la vida deja de pelear · baja: s hasta que vuelve a la grieta
+    calle: { seca: 11, llena: 20, seco: 0.3, queda: 12, lento: 0.5, mojado: 1.2, hunde: 1.6, mira: 2.6, rinde: 0.08, baja: 3.5 },
+    llave: { r: 2.8, cerca: 55, abandona: 25, voto: 45 }, // cerca: m a los que cuentan los que pelean · abandona: s sin nadie · voto: s desde el primero
+    // ponerse en la grieta en su lugar. seg: s que hay que aguantar · r: m que te puedes mover · pierde: s en perderlo todo si nadie la tapa · fuga: m que sube el agua · frases: en qué parte habla Rubén
+    aguanta: { seg: 34, r: 1.3, pierde: 45, fuga: 1.1, frases: [0.12, 0.55, 0.86] },
+    // qué se hace con él. grieta: se queda tapando y PM-01 tiene agua todos los días (limpia: s de aire con que Catalina devuelve un cartucho); sube a la calle cada tantos s y desde tantos m más lejos
+    // cierra: descansa y no vuelve, PM-01 queda con lo que juntó y Los Topos, que vivían de esa agua, piden más por la zapata (topos: por cuánto) · da: lo que deja
+    destino: { grieta: { vuelve: 110, mas: 35, limpia: 240 }, cierra: { topos: 2, da: { goma: 4, valvula: 2 } } },
     ahogo: { aire: 3, filtro: 3, dano: 8, cada: 1 }, // s bajo el agua antes de dañar · s de filtro por segundo sumergido
-    horda: { n: 6, nivel: 7, tipos: ["apretados", "atrasado", "balon"] },
+    horda: { n: 4, nivel: 5, tipos: ["apretados", "atrasado", "balon"] },
     premio: { armas: ["bombeo", "cerrojo", "ballesta"], da: { cartucho: 3, medkit: 2 }, tabla: "lab", tiradas: 6 },
-    xp: 400
+    xp: 700
   },
   /* ---- Plaza Mayor real (maipu-plaza-metro.js): el rectángulo donde va la explanada hundida ---- */
   plazaMetro: { hoyo: { x0: 34, x1: 150, z0: -140, z1: -27 } },

@@ -288,7 +288,7 @@ function arietePiensa(e,dt){
   let j=null,bd=1e9;for(const q of vivos){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1)+(q.st.y>ARI.alcanzaAlto?25:0);if(d<bd){bd=d;j=q;}}
   const libre=a.acc==="anda"||a.acc==="recupera";
   if(libre&&a.fase<3&&e.hp/e.max<=ARI.fases[a.fase-1]){
-    a.fase++;arietePoner(e,"furia");ZA.onda(e.x,e.z,{max:ARI.onda.max,v:ARI.onda.v,dmg:ariDano(e,ARI.onda.dano),losa:1,h:0.8,y:e.air||undefined});
+    a.fase++;arietePoner(e,"furia");ZA.onda(e.x,e.z,{max:ARI.onda.max,v:ARI.onda.v,dmg:ariDano(e,ARI.onda.dano),h:0.8,y:e.air||undefined});
     if(a.fase===2){if(!a.caza)ariLlama(e);}else jefSuelo(e,ariDano(e,JEF.suelo.dano),0x9ad8ff,"chispa");
   }
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0,ang=j?Math.atan2(st.z-e.z,st.x-e.x):0,E=ARI.embestida;
@@ -327,7 +327,7 @@ function arietePiensa(e,dt){
   }else if(a.acc==="martinete"){
     ariEncara(e,a.dir,5,dt);
     if(a.t>=ariCarga(a)/R){
-      const O=ARI.onda,o={max:O.max,v:O.v,dmg:ariDano(e,O.dano),losa:1,h:0.7},x=a.gx,z=a.gz;
+      const O=ARI.onda,o={max:O.max,v:O.v,dmg:ariDano(e,O.dano),h:0.7},x=a.gx,z=a.gz;
       if(a.vr!==1)ZA.onda(x,z,o); // cargado: en vez de onda, la fila de grietas
       if(a.vr===0&&a.fase>1)ZA.later(O.segunda,()=>{if(enemies.includes(e))ZA.onda(x,z,o);});
       if(a.vr===2)ariRemata(e);else arietePoner(e,"recupera");

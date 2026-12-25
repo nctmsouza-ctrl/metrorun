@@ -15,8 +15,8 @@ function nuevoFiltro(g){
 }
 const filGuardado=p=>({fase:p.fase===1?0:p.fase,vista:p.vista,destino:p.destino,dijo:p.dijo});
 const filFoto=p=>({abierta:p.abierta,fase:p.fase,vista:p.vista,destino:p.destino,dijo:p.dijo,calma:Math.floor(p.calma*50)/50,hay:p.hay,traba:p.traba,acc:p.acc,votos:[...p.votos],votoT:Math.ceil(p.votoT)});
-// se puede hacer cuando el tren anda y la vía está seca
-const filAbre=(p,c,e)=>{p.abierta=TUNEL.on&&(p.fase>0||c.fase===CON_FASE.hecha&&e.fase===3);};
+// se puede hacer con la torre ganada y el agua de vuelta
+const filAbre=(p,t,e)=>{p.abierta=TUNEL.on&&(p.fase>0||t.fase===2&&t.vencido&&e.fase===3);};
 // la reja del túnel. Es la misma caja para todas las salas
 function filReja(p){const b=TUNEL.reja;if(b){b.y0=p.fase===FIL_F.hecha?-60:0;b.y1=b.y0+CN_.via.alto;}}
 

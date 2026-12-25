@@ -20,7 +20,7 @@ function nuevaSenal(g){
 }
 const senGuardado=p=>({fase:p.fase<3?0:p.fase,vista:p.vista,carga:p.fase===2?SEN_.guarda:Math.min(p.carga,SEN_.guarda),lleva:p.lleva,cred:p.cred,venc:p.venc});
 const senFoto=p=>({abierta:p.abierta,fase:p.fase,vista:p.vista,carga:Math.floor(p.carga*50)/50,lleva:p.lleva,cred:p.cred,venc:p.venc,hay:p.hay,traba:p.traba,ola:p.ola,eli:p.eli,va:[...p.va],caidas:[...p.hui.caidas],votos:[...p.votos],votoT:Math.ceil(p.votoT)});
-const senAbre=(p,f)=>{p.abierta=TUNEL.on&&(p.fase>0||f.fase===FIL_F.hecha);};
+const senAbre=(p,f,c)=>{p.abierta=TUNEL.on&&(p.fase>0||f.fase===FIL_F.hecha&&c.fase===CON_FASE.hecha);};
 const senViva=()=>{const p=MISR.senal;return!!p&&(p.fase===SEN_F.conecta||p.fase===SEN_F.corre);}; // El Sudario de la noche espera: es este mismo
 const senCorre=()=>MISR.senal?.fase===SEN_F.corre;                                             // la ciudad también: en la calle solo está lo de la carrera
 
@@ -162,7 +162,7 @@ function senGrupos(p,h,va,tras,n,C){
   for(const e of h.malos.slice())if(!enemies.includes(e))h.malos.splice(h.malos.indexOf(e),1);else if(!e.intro&&tras>60&&introVa_m(e.x,e.z)<tras-45){removeEnemy(e);h.malos.splice(h.malos.indexOf(e),1);}
   while(h.grupo<G.lista.length&&G.lista[h.grupo][0]<va+G.delante){
     const [u,cuantas,tramo]=G.lista[h.grupo++],E=tramo==="elisa"&&C.elisa==="ir",luz=tramo==="avenida"&&C.luz==="avenida";
-    if(tramo==="agua"&&C.agua==="colonia")continue; // ahí ya está El Ahogado
+    if(tramo==="agua"&&C.agua==="grieta")continue; // ahí ya está El Ahogado
     const van=luz?Math.min(1,G.conLuz):cuantas+Math.round((n-1)*G.porJugador);
     for(let i=0;i<van;i++)for(let t=0;t<8;t++){
       const l=E?simRR(-1,-0.45):simRR(-1,1),q=introEn(u+simRR(-9,9),l),e=spawnZombieAt(SEN_.quienes[(h.grupo+i)%SEN_.quienes.length],q.x,q.z,{lvl:1});if(!e)continue;
@@ -170,9 +170,9 @@ function senGrupos(p,h,va,tras,n,C){
     }
   }
 }
-// el agua que se mandó a La Colonia corre por este tramo, y con ella sale El Ahogado. Al terminar el tramo se queda en su agua
+// si El Ahogado se quedó tapando la grieta, el agua corre por este tramo y con ella sale él. Al terminar el tramo se queda en su agua
 function senAgua(p,h,va,tras,C,ev){
-  const A=SEN_.agua;if(C.agua!=="colonia")return;
+  const A=SEN_.agua;if(C.agua!=="grieta")return;
   if(!h.aho&&!h.salio&&va>A.de){
     h.salio=true;const q=introAl(A.de-14,5),e=h.aho=spawnZombieAt("ahogado",q.x,q.z,{lvl:1,forzar:true});
     Object.assign(e,{intro:"jefe",sen:true,ang:0,jk:"ahogado",u:A.de-14,lat:5,announced:true,hp:INT_HP,max:INT_HP,sig:[],pq:0});introPone(e,"sale");e.sig=[[1.1,"anda"]];h.malos.push(e);h.espera=Math.max(h.espera,2.5);ev.push({t:"agua"});
@@ -181,12 +181,12 @@ function senAgua(p,h,va,tras,C,ev){
 
 /* ---- para probarla sin jugar lo anterior ---- ?mision=senal… (CON_PRUEBA, conductor.js). El quinto dato es cómo parte esta misión */
 {
-  const seca={fase:3,destino:"refugio"},ir={fase:4,destino:"ir",dijo:"verdad"},A=SEN_.antena,arriba=()=>[A.x-2,A.y+0.05,A.z,-Math.PI/2],anden=()=>[SEN_.tren.x-1,SEN_.tren.y+0.05,SEN_.tren.z,-Math.PI/2];
+  const seca={fase:3,destino:"cierra"},ir={fase:4,destino:"ir",dijo:"verdad"},A=SEN_.antena,arriba=()=>[A.x-2,A.y+0.05,A.z,-Math.PI/2],anden=()=>[SEN_.tren.x-1,SEN_.tren.y+0.05,SEN_.tren.z,-Math.PI/2];
   const sale=()=>{const q=SEN_.portal;return[q.x,q.y+0.05,q.z,q.giro];};
   Object.assign(CON_PRUEBA,{
     senal:[{fase:7,trato:"cambio"},()=>[-716,groundYAt(-716,30,0.5)+0.05,30,Math.PI/2],seca,ir,{}],"senal-antena":[{fase:7,trato:"cambio"},arriba,seca,ir,{vista:true}],
     // la carrera con todo a favor, y con todo en contra
-    "senal-carrera":[{fase:7,trato:"cambio"},sale,seca,ir,{corre:true},"avenida"],"senal-carrera-dura":[{fase:7,trato:"quita"},sale,{fase:3,destino:"colonia"},{fase:4,destino:"parar",dijo:"no"},{corre:true},"torre"],
+    "senal-carrera":[{fase:7,trato:"cambio"},sale,seca,ir,{corre:true},"avenida"],"senal-carrera-dura":[{fase:7,trato:"quita"},sale,{fase:3,destino:"grieta"},{fase:4,destino:"parar",dijo:"no"},{corre:true},"torre"],
     "senal-voto":[{fase:7,trato:"cambio"},anden,seca,ir,{fase:3}],"senal-credencial":[{fase:7,trato:"cambio"},()=>[INT_.tablero.x+0.6,INT_.tablero.y+0.05,INT_.tablero.z+1.5,0],seca,ir,{fase:4,lleva:"remedios"}]});
   CON_PRUEBAS.splice(0,CON_PRUEBAS.length,...Object.keys(CON_PRUEBA));
 }

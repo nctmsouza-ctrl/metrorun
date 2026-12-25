@@ -99,7 +99,7 @@ const telaSirve=(A,M,q="tela")=>Object.hasOwn(TAL_.trajes,q)&&!armTraje(M,q)&&ta
 const cartSeg=c=>c.seg??c;
 function cartGastado(A,tope){let m=-1;A.cart.forEach((c,i)=>{if(cartSeg(c)<(m<0?tope:cartSeg(A.cart[m])))m=i;});return m;}
 // con agua en PM-01 (Cámara de Bombeo) el cartucho limpio vuelve con más aire
-const limpiaDa=(A,o)=>A.agua?EQ_.destino.refugio.limpia:o.limpia.da;
+const limpiaDa=(A,o)=>A.agua?EQ_.destino.grieta.limpia:o.limpia.da;
 function tallerUsar(A,j,accion,dato,js,avisa){
   const s=j.st,[p,q]=String(dato).split(":"),M=j.arm,banco=puntoCerca(s,TAL_),o=Object.hasOwn(OFI_,p)&&A.gente.includes(p)&&puntoCerca(s,{...OFI_[p],r:oficioR(p)})?OFI_[p]:null;
   if(s.inmovil)return;

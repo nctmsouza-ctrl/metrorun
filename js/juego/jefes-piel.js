@@ -4,10 +4,10 @@
    Solo se ve: no toca reglas ni daño. La imagen sale de tools/texturas/jefes.py. Solo navegador. Script clásico. */
 "use strict";
 const JPI={tex:null,
-  // grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto baja la aspereza en las zonas húmedas · luz: cuánta luz cruza el plástico
+  // grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto baja la aspereza en las zonas húmedas · luz: cuánta luz cruza el plástico · carne: cuánta cruza la piel
   // comun: true en las Pesadillas chicas, que se dibujan en lote: las heridas de bala las pone pesHeridas, una por criatura, y no esta (pesadillas-vista.js)
   // doble: se dibuja también el revés (telas que cuelgan) · sangre: color de las heridas · pecho: [x, y, z, radio, cuánto se hincha]
-  base:{grano:5,hondo:0.0022,mojado:0.35,luz:0,doble:true,herida:1,sangre:0x3a0508,pecho:[0,1.3,0,0.3,0.012]}};
+  base:{grano:5,hondo:0.0022,mojado:0.35,luz:0,carne:1,doble:true,herida:1,sangre:0x3a0508,pecho:[0,1.3,0,0.3,0.012]}};
 function jefeDetalle(){
   if(JPI.tex)return JPI.tex;
   const t=JPI.tex=new THREE.Texture();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.flipY=false;
@@ -40,7 +40,7 @@ function jefePiel(m,o){
  diffuseColor.rgb*=mix(1.,.72+.5*jF.r,jPie*.6)*mix(1.,.72+.5*jF.b,(jMet+jTel)*.7)*mix(1.,.86+.3*jG.g,jPla)*mix(1.,.88+.24*jG.b,jDur);
  if(jTr*jTel>.01){float a=trama(vJP/${CONFIG.ojos.tela.hilo.toFixed(3)},jW,0.).w+.6*trama(vJP/${(CONFIG.ojos.tela.hilo*4.3).toFixed(3)}+.37,jW,0.).w;diffuseColor.rgb*=max(.4,1.+a*.9*jTel);roughnessFactor=min(1.,roughnessFactor-a*.2*jTel);} // hilo de la tela
  diffuseColor.rgb*=1.+(jG.b-.5)*jPie*vec3(.12,-.2,-.16); // sangre que se junta bajo la piel
- cvCarne=jPie*${CONFIG.ojos.piel.pesadilla.toFixed(3)};cvGrasa=jPie*${CONFIG.ojos.piel.grasa.toFixed(3)}*jG.r;cvFibra=jTel*${CONFIG.ojos.tela.pesadilla.toFixed(3)};
+ cvCarne=jPie*${(CONFIG.ojos.piel.pesadilla*O.carne).toFixed(3)};cvGrasa=jPie*${CONFIG.ojos.piel.grasa.toFixed(3)}*jG.r;cvFibra=jTel*${CONFIG.ojos.tela.pesadilla.toFixed(3)};
  float jHu=smoothstep(.45,.7,jG.r+.25*(jG.b-.5))*(jPie+.5*jMet);
  roughnessFactor=clamp(roughnessFactor*(1.12-.3*jF.r*jPie)-jA.z*jHu+jDur*.3*(jG.b-.5),.12+.08*(1.-jDur),1.);
  float jHe=0.;
@@ -59,7 +59,7 @@ function jefePiel(m,o){
 vec3 totalDiffuse =`)
       .replace("*cvBorde;","*cvBorde*smoothstep(.01,.06,dot(diffuseColor.rgb,vec3(.33)));") // el borde de luz fría pintaba de azul el pelo negro
       .replace("*cvBrillo*cvCinta;","*cvBrillo*cvCinta*jB.z;");sh.fragmentShader=carneLuz(sh.fragmentShader);};
-  m.customProgramCacheKey=()=>(O.comun?"jefecomun:":"jefe:")+clave;m.needsUpdate=true;
+  m.customProgramCacheKey=()=>(O.comun?"jefecomun:":"jefe:")+O.carne+clave;m.needsUpdate=true;
   return m.userData.jefe={U,O,
     // res: -1 a 1, adentro o afuera el aire · brillo: cuánto alumbra lo que tiene luz propia
     mueve(e,res=0,brillo=1){const q=U.jB.value,he=O.herida*clamp((0.92-e.hp/e.max)/0.85,0,1);q.x+=(he-q.x)*0.06;q.y=P[4]*res;q.z=brillo;q.w=e.sc||e.g.scale.x;}};
