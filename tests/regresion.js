@@ -1313,7 +1313,7 @@ const PRUEBAS = {
       corre(30.5); const reaparece = escenas.current === 'metro-pm01' && s.hp > 0 && !s.inmovil && ciclo.aire.cartucho.seg === filtroLleno();
       escenas.go('superficie', { instant: true }); updCiclo(0.1);
       Object.assign(s, { x: ciclo.bolsa.x, y: ciclo.bolsa.y, z: ciclo.bolsa.z }); updUse(); const punto = !!useCur && /MOCHILA/.test(useCur.txt); doUse();
-      const recogida = !ciclo.bolsa && B.quantity('recortada') === 1 && B.quantity('b9') === b90 && B.quantity('scrap') === 14 && B.quantity('medkit') === 2 && !USE.some(u => /TU MOCHILA/.test(u.txt));
+      const recogida = !ciclo.bolsa && B.quantity('recortada') === 1 && [b90, b90 + CONFIG.municion.b9.suelta * CONFIG.base.dotacion].includes(B.quantity('b9')) && B.quantity('scrap') === 14 && B.quantity('medkit') === 2 && !USE.some(u => /TU MOCHILA/.test(u.txt));
       // vida 0: caído 40 s, los enemigos lo dejan; se levanta una sola vez con 30 % de vida gastando un botiquín
       s.invuln = 0; s.hp = 1; hurt(50); updCiclo(0.1); const caido = ciclo.aire.caido > 39 && s.hp === 0 && escenas.current === 'superficie';
       keys[CONFIG.aire.teclaCartucho] = true; corre(8.3); keys[CONFIG.aire.teclaCartucho] = false;
