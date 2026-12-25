@@ -183,13 +183,13 @@ const PRUEBAS = {
     si('guardada con lugares', await p.evaluate(() => GS.load().bag.piezas.length > 0));
     await p.close(); return { ok: !errs.length && !mal.length, mal, errores: errs };
   },
-  // libro de habilidades (K): las tres de cada vocación con su ícono; cambiar teclas, choque con intercambio, recordar y restaurar
+  // libro de habilidades (K): las de cada vocación con su ícono; cambiar teclas, choque con intercambio, recordar y restaurar
   async libro(b) {
     const { p, errs } = await abrir(b); await p.click('#irSolo'); await p.click('#elige .medica'); await p.click('#eligeEntrar'); await p.waitForTimeout(600);
     const r = {}, en = f => p.evaluate(f), clic = l => p.click(`#libro [data-accion="${l}"]`);
     await p.keyboard.press('KeyK'); r.abre = await en(() => LIBRO.abierto && paused && document.querySelectorAll('#libro article').length === 3);
-    r.vocaciones = await en(async () => { const mal = []; for (const b of document.querySelectorAll('#libro .vocs button')) { b.click(); for (const i of document.querySelectorAll('#libro article img')) { await i.decode().catch(() => mal.push(i.src)); } if (document.querySelectorAll('#libro article .que p').length !== 6) mal.push(b.textContent); } return mal.join(); });
-    await p.click('#libro .vocs button:nth-child(3)'); await clic('KeyQ'); await p.keyboard.press('KeyP'); r.libre = await en(() => teclaVe('KeyQ') + document.querySelector('.sk span').textContent);
+    r.vocaciones = await en(async () => { const mal = []; for (const b of document.querySelectorAll('#libro .vocs button')) { b.click(); for (const i of document.querySelectorAll('#libro article img')) { await i.decode().catch(() => mal.push(i.src)); } const n = document.querySelectorAll('#libro article').length; if (n < 3 || document.querySelectorAll('#libro article .que p').length !== n * 2) mal.push(b.textContent); } return mal.join(); });
+    await p.click('#libro .vocs button:nth-child(3)'); await clic('KeyQ'); await p.keyboard.press('KeyP'); r.libre = await en(() => teclaVe('KeyQ') + document.querySelector('.sk [data-t=KeyQ]').textContent);
     await clic('Digit2'); await p.keyboard.press('KeyR'); r.choque = await en(() => teclaVe('Digit2') + document.querySelectorAll('#libro footer button').length); await p.click('#libro footer button'); r.cambio = await en(() => teclaVe('Digit2') + teclaVe('KeyR'));
     await clic('Digit3'); await p.keyboard.press('Escape'); r.cancela = await en(() => teclaVe('Digit3') + LIBRO.abierto);
     await p.keyboard.press('Escape'); r.cierra = await en(() => !LIBRO.abierto && !paused); await en(() => { st.hp = 40; st.en = 100; st.cd.fill(0); });

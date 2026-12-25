@@ -24,7 +24,7 @@ const tacLibre=e=>e.pes.acc==="anda"&&!e.pes.tac&&e.stun<=0&&!e.air&&e.enSuelo!=
 function tacPaso(dt){
   for(const j of players){
     const s=j.st,T=j.tac||TAC.nuevo(j);
-    if(jugadorFuera(j)||s.inmovil){T.quieto=0;T.x=s.x;T.y=s.y;T.z=s.z;continue;}
+    if(jugadorOculto(j)||s.inmovil){T.quieto=0;T.x=s.x;T.y=s.y;T.z=s.z;continue;}
     if(Math.hypot(s.x-T.x,s.z-T.z)>TAC_.quieto.radio||Math.abs(s.y-T.y)>2){T.x=s.x;T.y=s.y;T.z=s.z;T.quieto=Math.max(0,T.quieto-TAC_.quieto.baja);if(T.fase===1&&!T.quieto)tacEntra(j,T);}
     T.flT-=dt;T.juT-=dt;T.saT-=dt;T.llT-=dt;if(T.caza)T.quieto+=dt;
     if((T.t-=dt)>0)continue;T.t=TAC_.cada;
@@ -63,7 +63,7 @@ const tacSuelta=e=>{e.pes.tac=null;e.evita=null;tacRuta(e);};
 // la que se abrió: camina a su lugar sin atacar. null: ya no tiene papel y piensa como siempre
 function tacAnda(e,a,j,dt,C){
   const Q=a.tac,s=Q.j.st,F=TAC_.flanco;Q.t+=dt;if(Q.espera)return tacAguanta(e,a,j,dt,C);if(Q.tira)return tacVaPuesto(e,a,j,dt,C);if(Q.entra!==undefined)return tacAvanza(e,a,j,dt,C);
-  if(Q.t>F.dura||Q.j!==j||jugadorFuera(Q.j)||a.R&&a.R.tope){tacSuelta(e);return null;}
+  if(Q.t>F.dura||Q.j!==j||jugadorOculto(Q.j)||a.R&&a.R.tope){tacSuelta(e);return null;}
   if(Math.hypot(s.x-Q.sx,s.z-Q.sz)>2.5){const P=tacDetras(e,s,Q.g);if(!P){tacSuelta(e);return null;}Object.assign(Q,{x:P[0],z:P[1],sx:s.x,sz:s.z});}
   e.evita.x=s.x;e.evita.z=s.z;e.evita.r=Math.min(e.evita.r+dt*2,F.evita);const d=Math.hypot(Q.x-e.x,Q.z-e.z);Q.vista=OBJ.seen&&pesD(e,s)<14; // la descubrieron: que entren ya las demás
   if(d<1.3&&Q.j.tac&&Q.j.tac.fase===1&&pesD(e,s)>2.6){Q.lista=true;e.prov=Math.max(e.prov,2);return pesQuieta(e,dt,pesHacia(e,s));} // detrás y callada, hasta que entren todas

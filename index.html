@@ -18,6 +18,7 @@
 <body>
 <div id="stage">
   <canvas id="c"></canvas>
+  <div id="camufla"></div>
   <div id="cross"><i></i><i></i><i></i><i></i><i></i></div>
   <canvas id="mm" width="140" height="140"></canvas><div id="mmLugar"><b></b><div class="via"><i style="--x:0%"></i><i class="est" style="--x:50%"></i><i style="--x:100%"></i></div></div>
   <div id="bigmap"><canvas id="bm"></canvas><div id="bmh">M · cerrar &nbsp;|&nbsp; rueda · zoom &nbsp;|&nbsp; arrastrar · mover &nbsp;|&nbsp; C · centrar</div></div>
@@ -26,6 +27,7 @@
     <p class="dato"><span id="hpt"></span><small>VIDA</small></p>
     <div class="via hp"><i id="hp"></i></div>
     <div class="via sta"><i id="sta"></i></div>
+    <div id="placa" hidden><i></i><i></i><i></i></div>
   </div>
   <div id="skills"><div id="sks"></div></div>
   <div id="help"><section><h3>Moverse</h3><p><span><b data-t="KeyW">W</b> <b data-t="KeyA">A</b> <b data-t="KeyS">S</b> <b data-t="KeyD">D</b></span>Mover</p><p><span><b data-t="Space">ESPACIO</b></span>Saltar; dos veces, doble salto o voltereta</p><p><span><b data-t="ShiftLeft">SHIFT</b></span>Correr a fondo</p><p><span><b data-t="KeyC">C</b></span>Deslizarse</p><p><span><b data-t="KeyZ">Z</b></span>Caminar, agacharse, normal</p><p><span><b>Rueda</b> <b data-t="KeyV">V</b></span>Cámara</p></section><section><h3>Pelear</h3><p><span><b>Clic</b> <b data-t="Digit1">1</b></span>Disparar</p><p><span><b>Clic der.</b></span>Apuntar; con arma de golpe, mantener y soltar: golpe cargado</p><p><span><b data-t="KeyR">R</b></span>Recargar</p><p><span><b data-t="KeyX">X</b></span>Cambiar arma</p><p><span><b data-t="KeyG">G</b></span>Lanzable: mantén clic y suelta</p></section><section><h3>Sobrevivir</h3><p><span><b data-t="KeyE">E</b></span>Usar</p><p><span><b data-t="KeyH">H</b></span>Botiquín</p><p><span><b data-t="KeyF">F</b></span>Cambiar filtro (mantener)</p><p><span><b data-t="KeyL">L</b></span>Linterna</p><p><span><b data-t="KeyY">Y</b></span>Pasar munición</p></section><section><h3>Ventanas</h3><p><span><b data-t="KeyI">I</b></span>Mochila</p><p><span><b data-t="KeyM">M</b></span>Mapa</p><p><span><b data-t="KeyK">K</b></span>Habilidades y teclas</p><p><span><b data-t="KeyT">T</b></span>Ajustes</p><p><span><b>F1</b></span>Cerrar esta ayuda</p></section><p id="ayudaHab"></p><p id="ayudaMando"><b>Mando:</b> LS mover · RS cámara · A salto · B deslizar (a paso lento: caminar, agacharse) · X sprint · D-pad ↑ usar · ↓ mochila · Back mapa · Start ajustes · RT disparar · LT apuntar · RB primera o tercera persona · R3 recargar · D-pad → cambiar arma · habilidades: LB · ← · Y</p></div>
@@ -376,6 +378,7 @@
 <script src="js/juego/enemigos-motor.js"></script>
 <script src="js/juego/zataques.js"></script>
 <script src="js/juego/particulas.js"></script>
+<script src="js/juego/avisos-piso.js"></script>
 <script src="js/core/audio.js"></script>
 <script src="js/core/audio-lugar.js"></script>
 <script src="js/core/audio-armas.js"></script>
@@ -487,6 +490,7 @@
 <script src="js/juego/compresores.js"></script>
 <script src="js/juego/infeccion-vista.js"></script>
 <script src="js/juego/habilidades-vista.js"></script>
+<script src="js/juego/habilidades-cuerpo.js"></script>
 <script src="js/juego/saqueo-bandeja.js"></script>
 <script src="js/juego/noche-vista.js"></script>
 <script src="js/juego/comunidades-vista.js"></script>

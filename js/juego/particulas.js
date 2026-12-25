@@ -51,10 +51,11 @@ function puff(x,y,z,n,col,spd,up,g,life,tipo){
   }
   pDirty=true;
 }
+// la nube no brilla sola: toma la luz pareja del lugar y parte del sol o la luna
+function partLuz(c){const L=k=>Math.min(1.15,ambL.color[k]*ambL.intensity*0.62+hemiL.color[k]*hemiL.intensity*0.4+sunL.color[k]*sunL.intensity*0.34);return c.setRGB(L("r"),L("g"),L("b"));}
 const _pH=new THREE.Color();
 function updParts(dt){if(!pDirty||SIN_DIBUJO)return;let n=0;
-  // la nube no brilla sola: toma la luz pareja del lugar y parte del sol o la luna
-  const L=k=>Math.min(1.15,ambL.color[k]*ambL.intensity*0.62+hemiL.color[k]*hemiL.intensity*0.4+sunL.color[k]*sunL.intensity*0.34);pLuz.value.setRGB(L("r"),L("g"),L("b"));
+  partLuz(pLuz.value);
   const G=pMesh.geometry.attributes,A=G.aPos.array,V=G.aVel.array,C=G.aCol.array;
   for(const p of parts){if(!p.on)continue;p.life-=dt;if(p.life<=0){p.on=false;continue;}
     const fr=p.tipo===POLVO?Math.exp(-3.2*dt):1;p.vy-=p.g*dt;p.vx*=fr;p.vz*=fr;if(p.tipo===POLVO)p.vy*=Math.exp(-1.6*dt);
