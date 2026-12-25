@@ -941,9 +941,9 @@ _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: 
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioContesta:20` `radioAbrir:26` `radioLetras:36` `updRadio:40`
 
-## js/juego/ruben-radio.js — 19 KB, 228 líneas
+## js/juego/ruben-radio.js — 20 KB, 235 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:135` `rubenDice:139` `rubenRadioArmar:145` `rubenHolo:152` `rubenVoz:167` `rubenRadioNueva:171` `rubenSalida:187` `rubenAsigna:189` `rubenTorreLista:201` `rubenPiso:203` `rubenJefes:210` `rubenPaso:218`
+`RUBEN_GUION:8` `RUBEN_RADIO:142` `rubenDice:146` `rubenRadioArmar:152` `rubenHolo:159` `rubenVoz:174` `rubenRadioNueva:178` `rubenSalida:194` `rubenAsigna:196` `rubenTorreLista:208` `rubenPiso:210` `rubenJefes:217` `rubenPaso:225`
 
 ## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -1201,9 +1201,9 @@ _lo guardado con el alijo, sin nada que no valga_
 _¿Los Topos dejan tranquilo a j? Antes de decidir, hasta la entrada del campamento; con trato, siempre_
 `TOPO_LADOS:8` `conPaz:13` `conRompe:15` `topoVoto:26` `topoSaca:34` `topoVuelta:36` `topoPaso:41`
 
-## js/juego/conductor.js — 16 KB, 207 líneas
+## js/juego/conductor.js — 16 KB, 211 líneas
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
-`CON_FASE:12` `nuevoConductor:16` `aliados:36` `aliadoDuele:43` `conCajas:45` `TREN_AN:48` `trenAnden:54` `trenCajas:55` `trenEmpuja:57` `conLugar:74` `conUsar:87` `conEscolta:97` `conManos:99` `conLimpia:111` `conTopos:114` `conOla:124` `conPaso:135` `conDonPaso:156` `conTareas:174` `CON_ENTRA:194` `CON_PRUEBA:195` `conPrueba:203` `conPruebaPozo:206`
+`CON_FASE:14` `nuevoConductor:18` `aliados:38` `aliadoDuele:45` `conCajas:47` `TREN_AN:50` `trenAnden:56` `trenCajas:57` `trenEmpuja:59` `conLugar:76` `conUsar:89` `conEscolta:100` `conManos:102` `conLimpia:114` `conTopos:117` `conOla:127` `conPaso:138` `conDonPaso:159` `conTareas:178` `CON_ENTRA:198` `CON_PRUEBA:199` `conPrueba:207` `conPruebaPozo:210`
 
 ## js/juego/calle.js — 22 KB, 365 líneas
 _f: s que llevan en la calle · prox: a los cuántos sale el que viene · bolsa: los tipos que faltan de esta vuel_
@@ -1236,6 +1236,10 @@ _g: lo guardado. Quien estaba abajo al cerrar el juego vuelve a encontrarla_
 ## js/juego/filtro-plaza.js — 9 KB, 125 líneas
 _las del rastro que quedan dentro de su plaza_
 `FPZ:22` `FPZ_BENG:24` `fpzLuz:36` `fpzUsar:38` `fpzLlegan:57` `fpzTrae:64` `fpzSuelta:68` `fpzGolpe:70` `fpzLleva:76` `fpzBengalas:84` `fpzPaso:93` `misHora:113`
+
+## js/juego/conductor-boca.js — 8 KB, 109 líneas
+_g: lo guardado. La pelea vuelve a empezar; lo que ya había pasado de aquí no vuelve atrás_
+`BTU:23` `bocTrae:37` `bocSuelta:42` `bocGolpe:44` `HOR_QUIETA:56` `bocUsar:62` `bocPaso:77`
 
 ## js/juego/linea.js — 18 KB, 227 líneas
 _g: lo guardado. Lo que quedó a medias parte del último empalme; la pelea, desde el principio_
@@ -1619,9 +1623,13 @@ _un cable que cuelga entre dos puntos_
 _en alguna parte de Maipú un tocadiscos quedó con el disco puesto: parte arrastrado, alcanza a tomar vuelo y se_
 `LIN:5` `lineaEmpezar:9` `linHace:14` `linRed:18` `linSuceso:23` `linCancion:58` `lineaInstalar:64` `linPostura:79` `linPoses:87` `linManoEn:95` `linNachoPinta:101` `linCurva:118` `linPiezasPinta:124` `updLinea:152`
 
-## js/juego/kim-vista.js — 3 KB, 26 líneas
-_candado_
-`KIMV:6` `kimInstalar:7` `kimMira:22`
+## js/juego/kim-vista.js — 6 KB, 46 líneas
+_la puerta gira en su canto izquierdo; lo que va en ella se arma en las medidas del casillero_
+`KIMV:7` `kimInstalar:8` `kimChaleco:27` `kimPuerta:40` `kimMira:41`
+
+## js/juego/conductor-boca-vista.js — 16 KB, 159 líneas
+_lo que va contando mientras camina. No se le puede hacer callar_
+`BTV:5` `BTV_DICE:6` `btvTimbre:10` `btvGolpes:11` `btvSuceso:14` `BTV_CUENTA:30` `BTV_LIBRO:36` `bocaInstalar:39` `btvHoja:64` `BTV_VERDAD:100` `BTV_VT:105` `BTV_KIM:106` `rubenVerdad:110` `updBoca:124` `bocaEmpezar:158`
 
 ## js/juego/filtro-plaza-vista.js — 9 KB, 101 líneas
 _a dónde los mandó, con qué cuento y qué encontraron. Es la lista de Rubén: la última quedó en blanco_
@@ -1655,7 +1663,7 @@ _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrast
 _calco dibujado una vez. pinta(k, azar): k es el lienzo de 512 × 512_
 `cjCalco:10` `cjPiso:16` `cjMuro:21` `cjPared:30` `cjTrozos:35` `cjLosa:39` `cjReja:61` `cjHilo:106` `cjAislador:111` `cjTira:155` `cjCareta:162`
 
-## js/juego/ruben-vista.js — 23 KB, 248 líneas
+## js/juego/ruben-vista.js — 24 KB, 249 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
 

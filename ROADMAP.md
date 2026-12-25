@@ -19,7 +19,7 @@ Hasta llegar a 8 no se suman mapa, jefes ni sistemas nuevos (propuesto, falta el
 ## Qué hay
 Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo aprueba.
 - **Mapa:** Maipú real del Templo al Estadio, con interiores, comunidades y eventos en la calle.
-- **Campaña nueva, en curso:** seis misiones, una por jefe, de a una (`refugio-y-campana.md`). «Agua», «La línea» y «El filtro prestado» hechas, por jugar; sigue «Último turno».
+- **Campaña nueva, en curso:** seis misiones, una por jefe, de a una (`refugio-y-campana.md`). «Agua», «La línea», «El filtro prestado» y «Último turno» hechas, por jugar; sigue «La señal».
 - **Historia:** la intro «El filtro», la huida, las cinco misiones y las doce historias de «Lo pendiente». El tren queda listo y no parte: falta la estación final.
 - **Gente:** Rubén, Catalina, Nacho y don Washington en PM-01, 42 personas con cuerpo propio y conversación con Osvaldo, de Bomberos.
 - **Enemigos:** nueve Pesadillas, el escuadrón propio de City Point (cuatro más, por jugar), cinco jefes con tres fases, cuatro cacerías y las dos bestias del Templo, La Zancuda y El Portón.
@@ -36,7 +36,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 
 ## Espera a Matías
 - Jugar la primera hora y decir cómo se siente.
-- Jugar «Agua» (`?mision=bombeo`; la pelea sola, `?mision=bombeo-llave`) y «La línea» (`?mision=linea`; la pelea, `?mision=linea-pelea`) y «El filtro prestado» (`?mision=elisa-porton`; El Sudario, `elisa-plaza`; Elisa, `elisa-calma`).
+- Jugar «Agua» (`?mision=bombeo`; la pelea sola, `?mision=bombeo-llave`) y «La línea» (`?mision=linea`; la pelea, `?mision=linea-pelea`) y «El filtro prestado» (`?mision=elisa-porton`; El Sudario, `elisa-plaza`; Elisa, `elisa-calma`) y «Último turno» (`?mision=turno-aire`; Rubén, `turno-verdad`).
 - Corregir la visión (`docs/vision.md`).
 - La estación final y los jefes del Templo (lo está pensando).
 - Mirar y pelear con El Tendido nuevo (`?jefe=tendido`): poste de luz hecho carne, con el cuerpo colgando de sus cables. ¿Quedó como quería? Si le gusta, siguen de a uno El Sudario, El Ariete y La Hora Punta.
