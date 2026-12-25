@@ -94,8 +94,8 @@ function _trajeAta(c,C,piso){
   for(let i=1;i<n;i++){const m=i*3,rad=c.rad[i];
     if(q.c)for(let b=0;b<C.caps.length;b++){const r=rad[b];if(!r)continue;const l=_capDist(P[m],P[m+1],P[m+2],C.caps[b]);
       if(l<r&&l>1e-5){const e=(r-l)/l;P[m]+=_tv.x*e;P[m+1]+=_tv.y*e;P[m+2]+=_tv.z*e;}}
-    // una tela modelada por fuera del cuerpo (y de la mochila) no se mete hacia adentro: arriba casi nada, en el ruedo algo más para que caiga a plomo
-    if(c.N){const N=c.nw.copy(c.N[i]).applyQuaternion(c.pq),t=i/(n-1),capa=c.T.t==="capa",f=(P[m]-R[m])*N.x+(P[m+1]-R[m+1])*N.y+(P[m+2]-R[m+2])*N.z+(capa?0.1*t*t*t-0.025:0.004+0.1*t*t);if(f<0){P[m]-=N.x*f;P[m+1]-=N.y*f;P[m+2]-=N.z*f;}
+    // una tela modelada por fuera del cuerpo (y de la mochila) no se mete hacia adentro: arriba casi nada, en el ruedo algo más para que caiga a plomo (suelta: no aplica, para cuerpos que se doblan entero y la tela tiene que colgar)
+    if(c.N&&!k.suelta){const N=c.nw.copy(c.N[i]).applyQuaternion(c.pq),t=i/(n-1),capa=c.T.t==="capa",f=(P[m]-R[m])*N.x+(P[m+1]-R[m+1])*N.y+(P[m+2]-R[m+2])*N.z+(capa?0.1*t*t*t-0.025:0.004+0.1*t*t);if(f<0){P[m]-=N.x*f;P[m+1]-=N.y*f;P[m+2]-=N.z*f;}
       // la parte alta de una capa va apoyada en el bolso: casi no corre de lado (si no, lo que hay debajo asoma); el ruedo sí
       if(capa){const T=_tv.set(1,0,0).applyQuaternion(c.pq),e=(P[m]-R[m])*T.x+(P[m+1]-R[m+1])*T.y+(P[m+2]-R[m+2])*T.z,q=e-clamp(e,-0.01-0.5*t*t,0.01+0.5*t*t);if(q){P[m]-=T.x*q;P[m+1]-=T.y*q;P[m+2]-=T.z*q;}}}
     if(P[m+1]<piso)P[m+1]=piso;

@@ -39,8 +39,9 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Jugar «Agua» (`?mision=bombeo`; la pelea sola, `?mision=bombeo-llave`) y «La línea» (`?mision=linea`; la pelea, `?mision=linea-pelea`) y «El filtro prestado» (`?mision=elisa-porton`; El Sudario, `elisa-plaza`; Elisa, `elisa-calma`) y «Último turno» (`?mision=turno-aire`; Rubén, `turno-verdad`).
 - Corregir la visión (`docs/vision.md`).
 - La estación final y los jefes del Templo (lo está pensando).
-- Mirar y pelear con El Tendido nuevo (`?jefe=tendido`): poste de luz hecho carne, con el cuerpo colgando de sus cables. ¿Quedó como quería? Si le gusta, siguen de a uno El Sudario, El Ariete y La Hora Punta.
+- Mirar y pelear con El Tendido nuevo (`?jefe=tendido`): poste de luz hecho carne, con el cuerpo colgando de sus cables. ¿Quedó como quería? Si le gusta, siguen de a uno El Ariete y La Hora Punta.
 - Mirar y pelear con El Ahogado nuevo (`?jefe=ahogado`): se alza sobre los brazos y arrastra las piernas dentro de su propia piel; avanza a brazadas. ¿Quedó como quería?
+- Mirar y pelear con El Sudario nuevo (`?jefe=sudario`): mismo personaje, con manto que arrastra cola, costillas como dos puertas y una cara dormida bajo cada máscara. ¿Quedó como quería?
 - Pelear con las criaturas sin marcas pintadas (`?jefe=sudario`, `?jefe=ahogado`, `?jefe=tendido`, `?pesadilla=horapunta`, `?jefe=zancuda`, `?jefe=porton`): ¿se entiende a tiempo dónde pega cada una?
 - Pelear con La Zancuda y El Portón (`?jefe=zancuda`, `?jefe=porton`) y decir si son justas y si se ven bien. Después viene La Rezadora.
 - El aspecto de Elisa como Pesadilla.

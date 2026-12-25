@@ -1434,9 +1434,9 @@ _deja compilado lo que aparece recién a media pelea (la oleada y la onda del ca
 _embestida_
 `ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:101` `ARI_TRAS:104` `ariGuion:122` `ariMuestra:154` `ariResorte:162` `ARI_MARCHA:168` `ariPies:169` `ariPosar:208` `ariMueve:232` `ariPisada:275`
 
-## js/juego/jefe-sudario-vista.js — 13 KB, 160 líneas
+## js/juego/jefe-sudario-vista.js — 13 KB, 158 líneas
 _acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se hincha al inhalar_
-`SUD_PIEL:12` `SUDV:13` `SUD_HUESOS:15` `sudarioTrae:23` `sudReparte:34` `sudarioViste:48` `sudarioSuena:65` `sudarioImpacto:85` `sudarioPierde:95` `sudarioAnima:103` `sudNube:114` `SUD_COLOR:125` `sudarioNiebla:126` `sudarioBorra:132` `sudarioCae:135` `sudarioCaidos:140` `sudarioProbar:152`
+`SUD_PIEL:11` `SUD_MALLAS:12` `SUD_HUESOS:14` `sudarioTrae:22` `sudReparte:33` `sudarioViste:44` `sudarioSuena:62` `sudarioImpacto:82` `sudarioPierde:92` `sudarioAnima:100` `sudNube:111` `SUD_COLOR:122` `sudarioNiebla:123` `sudarioBorra:129` `sudarioCae:132` `sudarioCaidos:138` `sudarioProbar:150`
 
 ## js/juego/jefe-sudario-anim.js — 17 KB, 185 líneas
 _m: las dos manos por igual_

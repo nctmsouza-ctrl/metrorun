@@ -1,18 +1,17 @@
 /* Metrorunners · js/juego/jefe-sudario-vista.js — el Sudario en pantalla: cuerpo, fauces y máscaras, niebla, sonido, caída y el modo de prueba (?jefe=sudario).
    Las reglas están en jefe-sudario.js; aquí solo se dibuja lo que dice e.sud (acción, tiempo, máscaras y a quién tiene). Las poses: jefe-sudario-anim.js.
-   El cuerpo es modelos/trajes/t_sudario.js (tools/blender/jefes/sudario.py), con su propio esqueleto y 5 veces más grande. Las telas usan la física de los trajes.
+   Son dos mallas con un mismo esqueleto, 5 veces más grande: la carne con el plástico (t_sudario_carne: tools/blender/jefes/sudario-carne) y las máscaras con sus mangueras (t_sudario: tools/blender/jefes/sudario.py). Debajo de cada máscara hay una cara dormida: aparece cuando se la rompen. Las telas usan la física de los trajes.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 Object.assign(CONFIG.trajes.telas,{ // sus telas (los demás trajes, en config.js)
-  sudario:{aire:0.8,roce:0.05,forma:0.016,tope:1.3,onda:0.01}, // el plástico de afuera
-  lonai:{aire:0.6,roce:0.06,forma:0.02,tope:1.2,onda:0.006}, // la lona de adentro
-  capucha:{aire:0.7,roce:0.06,forma:0.04,tope:0.9,onda:0.004}
+  sudario:{aire:0.8,roce:0.05,forma:0.007,tope:0.95,onda:0.008,suelta:true}, // el plástico de afuera
+  lonai:{aire:0.6,roce:0.06,forma:0.006,tope:1,onda:0.005,suelta:true} // el mandil
 });
 // acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se hincha al inhalar
-const SUD_PIEL={grano:4.2,hondo:0.0028,mojado:0.3,luz:0.55,sangre:0x2a0a08,pecho:[0,1.45,-0.02,0.26,0.02]};
-const SUDV={k:0,geo:null,pide:null,caidos:[]}; // k: cuánto de su niebla tiene encima el jugador de este PC (0 a 1)
+const SUD_PIEL={rubor:"0.03,-0.07,-0.02",grano:4.2,hondo:0.0028,mojado:0.3,luz:0.55,herida:0.45,sangre:0x1c0a0a,pecho:[0,1.45,-0.02,0.26,0.02]};
+const SUD_MALLAS=["t_sudario_carne","t_sudario"],SUDV={k:0,geo:null,pide:null,caidos:[]}; // k: cuánto de su niebla tiene encima el jugador de este PC (0 a 1)
 // huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Las telas y mangueras vienen en el modelo (extras.cuelgan)
-const SUD_HUESOS={hips:[null,0,0.98,0.02],spine:["hips",0,1.18,0],chest:["spine",0,1.46,-0.07],neck:["chest",0,1.7,-0.2],head:["neck",0,1.8,-0.3]},SUD_ORI={};
+const SUD_HUESOS={hips:[null,0,0.98,0.02],spine:["hips",0,1.18,0],chest:["spine",0,1.46,-0.07],neck:["chest",0,1.7,-0.2],head:["neck",0,1.8,-0.3]},SUD_ORI={},SUD_MANO=0.52; // de la muñeca a la punta de los dedos
 for(const [l,s] of [["L",-1],["R",1]])for(const [h,p,x,y,z] of [["th","hips",0.13,0.95,0.02],["kn","th",0.17,0.52,-0.14],["an","kn",0.16,0.12,0.06],["to","an",0.16,0.03,-0.06],
   ["sh","chest",0.25,1.6,-0.06],["el","sh",0.43,1.14,-0.12],["wr","el",0.5,0.62,-0.22],["bs","chest",0.11,1.4,-0.17],["be","bs",0.2,1.24,-0.25],["bw","be",0.24,1.1,-0.2]])SUD_HUESOS[h+l]=[p==="hips"||p==="chest"?p:p+l,s*x,y,z];
 SUD_CARA.forEach((p,i)=>{SUD_HUESOS["m"+i]=["head",...p];});
@@ -21,43 +20,41 @@ for(const h in SUD_HUESOS)SUD_ORI[h]=SUD_HUESOS[h].slice(1);
 
 // se pide al caer la tarde, para que aparezca entero y sin pegar el juego
 function sudarioTrae(){
-  return SUDV.pide||(SUDV.pide=_trajeArchivo("t_sudario").then(()=>{
-    const g=trajeOnda(glbGeometry("t_sudario"));sudReparte(g);MANOJ.quita(g,"sudario",{1:new THREE.Vector3(...SUD_ORI.wrR),[-1]:new THREE.Vector3(...SUD_ORI.wrL)});const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,SUD_PIEL);
-    return Promise.resolve(g.userData.lista).then(()=>{
-      SUDV.geo=g;const q=new THREE.Group(),m=new THREE.SkinnedMesh(g,mt);q.visible=false; // escondido en la escena: deja compilado el material y Three no lo bota
-      m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m,new THREE.Sprite(sudNieblaMat()));scene.add(q);
+  return SUDV.pide||(SUDV.pide=Promise.all(SUD_MALLAS.map(_trajeArchivo)).then(()=>{
+    const L=SUD_MALLAS.map(n=>trajeOnda(glbGeometry(n)));sudReparte(L[1]);const M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,SUD_PIEL);return mt;});
+    return Promise.all(L.map(g=>g.userData.lista)).then(()=>{
+      SUDV.geo=L;const q=new THREE.Group();q.visible=false; // escondido en la escena: deja compilado el material y Three no lo bota
+      L.forEach((g,i)=>{const m=new THREE.SkinnedMesh(g,M[i]);m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);});q.add(new THREE.Sprite(sudNieblaMat()));scene.add(q);
       compilarEn(scene);ariCalienta();});
   }).catch(e=>{SUDV.pide=null;console.warn("sudario: "+e.message);throw e;}));
 }
 const sudNieblaMat=()=>new THREE.SpriteMaterial({map:TX_HUMO,color:0x8f9a90,transparent:true,opacity:0.13,depthWrite:false,fog:false});
-// cada máscara y cada fila de dientes pasa a tener hueso propio. Son piezas sueltas del modelo: se reconocen por tamaño, hueso y lugar
+// cada máscara pasa a tener hueso propio. Son piezas sueltas del modelo: se reconocen por tamaño, hueso y lugar
 function sudReparte(g){
   const u=g.userData,P=g.attributes.position.array,R=_trajePartes(g),I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,tot=W instanceof Uint8Array?255:W instanceof Uint16Array?65535:1,C=new Map(),n={};
   const manda=i=>{let d=0;for(let a=1;a<4;a++)if(W[i*4+a]>W[i*4+d])d=a;return u.huesos[I[i*4+d]];};
-  let baja=9;for(let i=0;i<P.length/3;i++)if(manda(i)==="wrR")baja=Math.min(baja,P[i*3+1]);
-  u.mano=SUD_ORI.wrR[1]-baja; // de la muñeca a la punta de los dedos
   for(const i of new Set(g.index.array)){const k=R(i);let c=C.get(k);if(!c)C.set(k,c={v:[],lo:[9,9,9],hi:[-9,-9,-9]});c.v.push(i);for(let a=0;a<3;a++){const x=P[i*3+a];if(x<c.lo[a])c.lo[a]=x;if(x>c.hi[a])c.hi[a]=x;}}
   const pesa=(c,h)=>{let k=u.huesos.indexOf(h);if(k<0){k=u.huesos.length;u.huesos.push(h);}n[h]=(n[h]||0)+c.v.length;for(const i of c.v)for(let a=0;a<4;a++){I[i*4+a]=a?0:k;W[i*4+a]=a?0:tot;}};
   for(const c of C.values()){
     const h=manda(c.v[0]),m=c.lo.map((v,a)=>(v+c.hi[a])/2),t=Math.max(...c.lo.map((v,a)=>c.hi[a]-v));
     if(h==="head"&&t<0.2){let b=0,bd=9;SUD_CARA.forEach((p,k)=>{const q=Math.hypot(m[0]-p[0],m[1]-p[1],m[2]-p[2]);if(q<bd){bd=q;b=k;}});if(bd<0.12)pesa(c,"m"+b);}
-    else if(h==="chest"&&Math.abs(m[0])<=0.1&&c.lo[1]>1.2&&c.hi[1]<1.58&&c.hi[2]<-0.15&&t<0.12)pesa(c,m[0]<0?"fL":"fR");
   }
   u.nHueso=n;
 }
 function sudarioViste(zm){
   scene.add(zm.g);zm.res={};for(const k of ["cab","lad","pec","peso","gir"])zm.res[k]={x:0,v:0};
   sudarioTrae().then(()=>{
-    const g=SUDV.geo,u=g.userData,raiz=new THREE.Group(),h={},o={},cad=[];
+    const raiz=new THREE.Group(),h={},o={},cad=[];
     const pone=(n,pa,x)=>{const b=h[n]=new THREE.Group(),a=pa?o[pa]:[0,0,0];o[n]=x;b.position.set(x[0]-a[0],x[1]-a[1],x[2]-a[2]);(pa?h[pa]:raiz).add(b);b.userData.p=b.position.clone();return b;};
     for(const n in SUD_HUESOS)pone(n,SUD_HUESOS[n][0],SUD_ORI[n]);
-    for(const q of u.extras.cuelgan){let pa=q.p;const G=q.h.map((n,i)=>{const b=pone(n,pa,q.x[i]);pa=n;return b;});cad.push({q,G,p:h[q.p],po:o[q.p],f:q.f?h[q.f]:null,fo:q.f?o[q.f]:null});}
-    const m=new THREE.SkinnedMesh(g,matPiel(g));
-    m.bind(new THREE.Skeleton(u.huesos.map(n=>h[n]),u.huesos.map(n=>new THREE.Matrix4().makeTranslation(-o[n][0],-o[n][1],-o[n][2]))),new THREE.Matrix4());
-    m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(conLOD(m));raiz.rotation.order="YXZ";
-    const K={player:raiz,h,cuelga:trajeCadenas(cad,n=>o[n]),mano:u.mano};K.cuelga.gr=h;
+    for(const g of SUDV.geo)for(const q of g.userData.extras.cuelgan){let pa=q.p;const G=q.h.map((n,i)=>{const b=pone(n,pa,q.x[i]);pa=n;return b;});cad.push({q,G,p:h[q.p],po:o[q.p],f:q.f?h[q.f]:null,fo:q.f?o[q.f]:null});}
+    const P=SUDV.geo.map(g=>{const u=g.userData,m=new THREE.SkinnedMesh(g,matPiel(g));
+      m.bind(new THREE.Skeleton(u.huesos.map(n=>h[n]),u.huesos.map(n=>new THREE.Matrix4().makeTranslation(-o[n][0],-o[n][1],-o[n][2]))),new THREE.Matrix4());
+      m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(conLOD(m));return jefePiel(m.material);});
+    raiz.rotation.order="YXZ";
+    const K={player:raiz,h,cuelga:trajeCadenas(cad,n=>o[n]),mano:SUD_MANO};K.cuelga.gr=h;
     const B=K.boca=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xc8ff7a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));B.position.set(0,-0.08,-0.14);B.scale.set(0.34,0.6,1);h.chest.add(B);
-    zm.g.add(raiz);zm.K=K;MANOJ.viste(zm,"sudario");zm.piel=jefePiel(m.material);
+    zm.g.add(raiz);zm.K=K;MANOJ.viste(zm,"sudario");zm.piel={...P[0],mueve:(...q)=>P.forEach(p=>p.mueve(...q))};
   }).catch(()=>{}); // sin el archivo quedan la niebla, las marcas y el sonido
 }
 
@@ -108,7 +105,7 @@ function sudarioAnima(e,dt){
   sudMueve(e,dt);MANOJ.mueve(e,dt);m.aire=(m.aire||0)+((a.acc==="muere"?-1:a.acc==="inhala"?1.8:a.acc==="grita"?-1:m.sale?-1:1)-(m.aire||0))*(1-Math.exp(-2.2*dt));if(m.piel)m.piel.mueve(e,m.aire,a.acc==="muere"?Math.max(0,1-a.t/1.5):0.75+0.45*m.aire);
   const h=K.h;for(let i=0;i<SUD_MASC;i++){const v=a.masc&1<<i?1:0.001;h["m"+i].scale.setScalar(v);h["pelo"+i+"0"]?.scale.setScalar(v);}
   // telas: la física de los trajes está hecha para un cuerpo de 2 m; se calcula en chico y más lenta, que es como se mueve algo grande
-  const g=e.g,q=g.scale.x;_svP.copy(g.position);g.scale.setScalar(1);g.position.divideScalar(q);K.piso=m.cae?(m.piso||0)/q:undefined;trajeFisica(K,dt*0.5);g.position.copy(_svP);g.scale.setScalar(q);
+  const g=e.g,q=g.scale.x;_svP.copy(g.position);g.scale.setScalar(1);g.position.divideScalar(q);K.piso=m.cae?(m.piso||0)/q:g.position.y;trajeFisica(K,dt*0.5);g.position.copy(_svP);g.scale.setScalar(q);
 }
 // su niebla: bocanadas bajas que giran, hasta donde de verdad gasta el filtro. Donde va a salir se espesa antes
 function sudNube(e,dt){
@@ -133,7 +130,8 @@ function sudarioBorra(e){const m=e.zm;scene.remove(e.g);if(m.nube){scene.remove(
 
 /* ---- caer ---- se desarma por dentro y el sudario queda vacío en el suelo; al rato se hunde ---- */
 function sudarioCae(e){
-  const a=e.sud,m=e.zm;if(m.cae)return;m.cae=true;e.g.visible=true;scene.add(e.g);m.piso=e.g.position.y;
+  const a=e.sud,m=e.zm;if(m.cae)return;m.cae=true;if(m.K)for(const c of m.K.cuelga.L)c.k={...c.k,tope:2.8,forma:0}; // la tela se desploma entera
+  e.g.visible=true;scene.add(e.g);m.piso=e.g.position.y;
   a.antes=a.acc;a.acc="muere";a.t=0;a.n=-9;a.preso=null;a.presoId=0;e.hp=0;
   for(const [k,v] of [["muereGigante",1.3],["coro",1],["plastico",2],["gas",1.2]])arieteOye(k,e.x,e.z,v);SUDV.caidos.push({e,t:0});
 }

@@ -20,7 +20,7 @@ JEFES = {
     "ahogado": dict(largo=(1.12, 1.2, 1.2, 1.2, 1.25), grueso=(1.08, 1.0, 0.98), nudo=0.0024, palma=(1.02, 1.0), tendon=0.0013, vena=0.0009, flaco=0.0008,
                     base="#5d6a78", oscuro="#2c3448", rojo="#4a3f5c", punta="#262b3c", hasta=0.075, una="#8b8a68", garra=0.02, brillo="mojada", tela=0.6),
     "sudario": dict(largo=(1.5, 1.85, 1.85, 1.85, 1.9), grueso=(0.92, 0.86, 0.8), nudo=0.0021, palma=(0.92, 0.84), tendon=0.0022, vena=0.0008, flaco=0.0008,
-                    base="#a7a38d", oscuro="#4c4a4c", rojo="#76504c", punta="#1d1a20", hasta=0.1, una="#191519", garra=0.027, brillo="piel"),
+                    base="#6f686b", oscuro="#2e2833", rojo="#4c3843", punta="#131016", hasta=0.15, una="#191519", garra=0.027, brillo="piel"),
 }
 
 
@@ -140,7 +140,7 @@ def hacer(jefe, salida):
             j = round(f); w = math.exp(-((f - j) / 0.15) ** 2) if 1 <= j <= 2 else 0
             c = mezcla(c, S["rojo"], 0.55 * w); c = mezcla(c, S["punta"], 0.92 * ss(S["hasta"], S["hasta"] * 0.25, res + 0.012 * nz(p * 60)))
         else: c = mezcla(c, S["rojo"], 0.5 * max(math.exp(-((p.y - Z.nud[q].y) / 0.008) ** 2 - ((p.z - Z.nud[q].z) / 0.012) ** 2) for q in range(2, 6)))
-        if dorso: c = mezcla(c, {"ariete": "#3c1a22", "ahogado": "#1d2338", "sudario": "#3d3a4c"}[jefe], 0.4 * vena(p) * (0.5 if enD else 1))
+        if dorso: c = mezcla(c, {"ariete": "#3c1a22", "ahogado": "#1d2338", "sudario": "#1f1a28"}[jefe], 0.4 * vena(p) * (0.5 if enD else 1))
         if not dorso and not enD: c = mezcla(c, S["base"], 0.35)
         if jefe == "ariete":
             q = nz(p * 34 + Vector((9, 2, 5))); c = mezcla(c, "#4a0f0c", 0.85 * ss(0.34, 0.44, q)); c = mezcla(c, "#241d19", 0.5 * ss(0.1, 0.5, nz(p * 15 + Vector((2, 7, 1)))))
