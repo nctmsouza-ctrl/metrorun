@@ -21,7 +21,7 @@ const cuerpo=H=>({nombre:"El Tabique",H,centro:[0,42,0],largo:47,mano:10,lejos:0
 const EY=new V3(0,1,0),_a=new V3(),_b=new V3(),_c=new V3(),_n=new V3(),_d=new V3(),_p=new Qt(),_q=new Qt();
 const A0={par:0,baja:0,ade:0,lado:0,rol:0,cue:0,tie:0,tuerce:0,alza:0,rap:3.4,pies:null};
 class TabCuerpo extends Bestia{
-  constructor(huesos,H,o){super(THREE,huesos,cuerpo(H),o);this.o={...A0,mano:[null,null]};this.par=new Resorte(2.3,0.74);}
+  constructor(huesos,H,o,D=cuerpo(H)){super(THREE,huesos,D,o);this.o={...A0,mano:[null,null]};this.par=new Resorte(2.3,0.74);}
   _cuadro(dt,m){
     if(!this.o)return super._cuadro(dt,m);const O=this.o,P=this.post,p=this.pa=this.par.a(O.par,dt),q=Math.max(0,p);
     P.pit=56*p-O.ade*0.5;P.agacha=-17*q+O.baja-O.alza;P.lar=18*q-O.ade;P.lado=O.lado;P.rol=O.rol;P.cuello=-10*q+O.cue;P.tuerce=O.tuerce;P.cabP=O.tie?Math.sin(this.t*31)*1.8*O.tie:0;P.cabR=O.tie?Math.sin(this.t*23+1)*3*O.tie:0;P.pecho=O.tie?Math.sin(this.t*27)*1.6*O.tie:0;
@@ -121,5 +121,5 @@ const delante=(e,x,z)=>pesRel(e,x,z)[0]>0;
 Object.assign(JEFX.tabique,{anima,impacto(e,z){e.zm.gp=Math.min(1,(e.zm.gp||0)+(z?0.4:0.1));e.zm.gl=Math.random()*2-1;return z||tabBotado(e.pes)||!delante(e,st.x,st.z)?"hit":"clang";},
   // de frente: la cara y las manos que lo sujetan. El lomo, solo por detrás o botado
   apunta:(e,...r)=>{const z=pesApunta(e,...r),b=tabBotado(e.pes),f=delante(e,r[0],r[2]);return z===1?(b||!f?1:0):z===3?(tabMuro(e)&&!b?3:0):z===2?(f||b?2:0):0;},cae:e=>{tieso(e.zm.K?.V);pesCae(e,0.45);},caidos(){},probar:pesProbar});
-Object.assign(PLI_,{TAB,TabCuerpo});
+Object.assign(PLI_,{TAB,TabCuerpo,TAB_A0:A0,sacude,tieso});
 }
