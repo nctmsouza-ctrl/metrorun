@@ -66,7 +66,7 @@ window.enPM = () => !!st.pm || escenas.current !== 'superficie'; // jugando solo
       const y = e.y + (e.air || 0), tipo = e.jk || e.jx || e.variant || '?', yy = y + Math.min(1.3, (e.h || 1.7) * 0.6), M = mal.get(e) || { f: 0, m: 0 }; mal.set(e, M);
       M.f = !e.esc && !e.vuelo && !e.air && y - pisa(e.x, e.z, y, Math.max(0.4, e.r)) > 0.35 ? M.f + 1 : 0;
       M.m = !e.esc && qBoxes(e.x - 0.05, e.x + 0.05, e.z - 0.05, e.z + 0.05).some(b => b.tag !== 'f' && !b.pu && b.y0 < yy && b.y1 > yy && b.x0 < e.x && b.x1 > e.x && b.z0 < e.z && b.z1 > e.z) ? M.m + 1 : 0;
-      const D = { tipo, donde: [e.x, y, e.z].map(v => +v.toFixed(1)) };
+      const D = { tipo, donde: [e.x, y, e.z].map(v => +v.toFixed(1)), piso: +pisa(e.x, e.z, y, Math.max(0.4, e.r)).toFixed(2), hace: e.pes ? e.pes.acc : e.state };
       if (M.f === 3) aviso('criatura flotando', D); if (M.m === 3) aviso('criatura dentro de un muro', D);
     }
     const s = document.body.innerText, m = TX.exec(s); if (m) aviso('texto roto', { texto: s.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ') });

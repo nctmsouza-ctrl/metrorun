@@ -2,11 +2,12 @@
    No salta ni pone nada a mano: camina, pelea y usa todo con teclas. En cada vuelta mira cómo va la partida y decide qué sigue, así una muerte no corta la prueba. Va después de pies.js y nav.js. Lo maneja hora.js. */
 window.HORA = (() => {
   const H = { L: [], fallas: [], T: 0, etapa: '', golpes: 0, dano: 0, caidas: 0, voc: 'ingeniero', sigueA: 0 }; // sigueA: id del jugador al que acompaña; 0: hace la misión
-  let hp = st.hp, caido = false, dicho = ''; const ult = []; let sube = null, mentira = null;
+  let hp = st.hp, caido = false, dicho = ''; const ult = []; let sube = null, mentira = null, nivel = prog.lvl;
   const P = v => [st.x, st.y, st.z].map(v => +v.toFixed(1)).join(), di = (...x) => H.L.push([Math.round(H.T), ...x].join(' ')), falla = (que, d = '') => { H.fallas.push({ que, d, T: Math.round(H.T), etapa: H.etapa, pos: P() }); di('FALLA', que, d, 'en', P()); };
   const uso = () => useCur ? String(typeof useCur.txt === 'function' ? useCur.txt() : useCur.txt) : '', A = () => AVZ.a, medica = () => RESCV.p.q.medica, carga = () => misionCarga(players[0]);
   window.cadaCuadro = () => {
-    H.T += 1 / 30; const d = hp - st.hp; if (-d > 15) sube = { T: H.T, de: hp }; else if (d > 15 && sube && H.T - sube.T < 0.4 && Math.abs(st.hp - sube.de) < 1.5) { mentira = { T: H.T, de: sube.de, a: hp }; sube = null; }
+    H.T += 1 / 30; const d = hp - st.hp; if (-d > 15 && prog.lvl !== nivel) sube = { T: H.T, de: hp }; else if (d > 15 && sube && H.T - sube.T < 0.4 && Math.abs(st.hp - sube.de) < 1.5) { mentira = { T: H.T, de: sube.de, a: hp }; sube = null; }
+    nivel = prog.lvl;
     if (mentira) { if (st.hp > mentira.de + 8) mentira = null; else if (H.T - mentira.T > 2.5) { falla('la vida se llenó de mentira', Math.round(mentira.de) + '→' + Math.round(mentira.a)); mentira = null; } } // si vuelve a subir era el atraso de la red (aquí el reloj corre más rápido)
     while (red.med.xp.length) di('xp corregida por el servidor', red.med.xp.shift());
     if (d > 30 && H.etapa !== 'huida') di('golpe fuerte', Math.round(d), enemies.filter(e => e.hp > 0 && Math.hypot(e.x - st.x, e.z - st.z) < 16).map(e => e.variant + (e.pes ? ':' + e.pes.acc : e.ari ? ':' + e.ari.acc : '') + '@' + Math.round(Math.hypot(e.x - st.x, e.z - st.z))).join(' '));
@@ -158,7 +159,7 @@ window.HORA = (() => {
       const c = porLevantar(); if (c && !carga()) { await levanta(c); continue; }
       const e = toca(), T0 = H.T; if (e !== H.etapa) { di('== ' + e, 'nivel', prog.lvl, 'vida', Math.round(st.hp)); H.etapa = e; trabas = 0; } if (e === 'fin') break;
       let r; try { r = await E[e](); } catch (x) { falla('error en el guion', x.message + ' ' + (x.stack || '').split('\n')[1]); trabas++; } if (r === 'trabado') trabas++; if (H.T - T0 < 0.05) await corre(0.5);
-      for (const a of TESTER.avisos.splice(0)) if (a.que !== 'jugador trabado') falla('aviso: ' + a.que, JSON.stringify(a.tipo || a.texto || a));
+      for (const a of TESTER.avisos.splice(0)) if (a.que !== 'jugador trabado') falla('aviso: ' + a.que, JSON.stringify(a));
     }
     return { etapa: H.etapa, T: Math.round(H.T), nivel: prog.lvl, golpes: H.golpes, dano: H.dano, caidas: H.caidas, trabado: trabas >= 4, fallas: H.fallas, L: H.L.splice(0) };
   };
