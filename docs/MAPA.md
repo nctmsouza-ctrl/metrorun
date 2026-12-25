@@ -510,9 +510,9 @@ _qué niveles se dibujan: el propio; entre la calle y las comidas, ambos; desde 
 _góndola doble alta: casi pelada, con alguna repisa descolgada y cabecera de color_
 `CPM:5` `cpGondola:8` `cpCaja:14` `cpCarro:16` `cpMural:19` `cpFrutero:20` `cpColgador:45` `cpMuroRopa:46` `mlCorre2:81` `CP_COL:92` `CP_HOYO:95` `CP_LOCALES:96`
 
-## js/mundo/maipu-citypoint-interior.js — 18 KB, 142 líneas
+## js/mundo/maipu-citypoint-interior.js — 18 KB, 143 líneas
 _plantas de cada nivel (para piso y cielo) y vacíos que las atraviesan_
-`CP_PLANTA:7` `CP_VESC:9` `CP_VCAE:11` `cpTrozos:12` `cpTramo:37` `cpEscala:42` `cpMecanica:56` `cpTrancas:65` `cpCaida:78` `cpMarco:88` `cpRecinto:90` `CP_LADOS:100` `cpTienda:102` `cpVestibulo:107` `cpComidas:119` `cpMuros:127` `cpHall:132`
+`CP_PLANTA:7` `CP_VESC:9` `CP_VCAE:11` `cpTrozos:12` `cpTramo:37` `cpEscala:42` `cpMecanica:56` `cpTrancas:65` `cpCaida:79` `cpMarco:89` `cpRecinto:91` `CP_LADOS:101` `cpTienda:103` `cpVestibulo:108` `cpComidas:120` `cpMuros:128` `cpHall:133`
 
 ## js/mundo/maipu-meds.js — 13 KB, 98 líneas
 _solo se dibuja el nivel en que se está; en la escala, también los vecinos; desde la calle, el primero; desde l_

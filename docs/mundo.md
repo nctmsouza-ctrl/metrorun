@@ -2,7 +2,7 @@
 
 El único mapa es el **Maipú real**. El viejo de grilla salió el 2026-12-24 con lo que solo vivía en él (la Torre Maipú de lujo, el edificio de vecinos, la feria y la base anterior); quedó copia en la rama `archivo/mapa-viejo`. `?prueba` abre una escena chica y plana, solo para pruebas.
 
-Los armarios de armas y las cajas fijas van adentro de edificios que calzan con su nombre: `tests/botin-lugares.js` revisa que se llegue caminando.
+Los armarios de armas y las cajas fijas van adentro de edificios que calzan con su nombre: `tests/botin-lugares.js` revisa que se llegue caminando. Una escala trancada deja libre su primer peldaño, para que quien cae al fondo pueda subir (`tests/escalas.js`).
 
 ## Hecho
 - Del Templo Votivo al Estadio, a escala real: plaza y metro, Pajaritos, 5 de Abril, los dos malls, Templo, Municipalidad, Mercado, Piscina, Estadio, Instituto, universidad, Bomberos y barrios.

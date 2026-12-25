@@ -63,12 +63,13 @@ function cpMecanica(){const C=CPC,[e0,n0,e1,n1]=CP_MEC,a=CP_F[1],b=CP_F[2],N=20,
   ACH="@m2";B(v0,w0,v1,w0);B(v0,w1,v1,w1);B(v1,w0,v1,w1);ACH="";}
 /* ---- la escala fácil está cortada en dos partes ---- en la calle, Catalina la trancó por dentro (rescates.js): se sube por la mecánica a las comidas. Antes del último nivel, se vino abajo */
 function cpTrancas(){const C=CPC,R=aRand(1187),[e0,n0,e1]=CP_ESC,y=CP_F[1],D=MDC;
-  // estante volcado contra el vano, camilla de canto y escritorio atravesados
-  pyCol(e1-1.05,n0+0.62,e1-0.1,n0+2.66,y,y+2.2);
-  pyB("met",e1-0.55,n0+0.72,e1-0.14,n0+2.58,y,y+1.05,D.acero);for(const h of [0.28,0.56,0.84])pyB("dark",e1-0.139,n0+0.78,e1-0.135,n0+2.52,y+h,y+h+0.02,C.negro);
-  pyB("wood",e1-0.95,n0+0.7,e1-0.16,n0+2.3,y+1.06,y+1.12,D.madera);for(const n of [n0+0.75,n0+2.15])pyB("wood",e1-0.9,n,e1-0.2,n+0.06,y+1.12,y+1.75,D.madera);
-  pyB("cuero",e1-0.42,n0+0.9,e1-0.2,n0+2.6,y+1.2,y+1.95,D.piel);pyB("met",e1-0.46,n0+0.86,e1-0.42,n0+2.62,y+1.16,y+2.0,D.acero);
-  for(let i=0;i<5;i++){const n=n0+0.75+R()*1.4,h=0.18+R()*0.2;pyB("caj",e1-0.95+R()*0.2,n,e1-0.6,n+0.42,y+i%2*0.35,y+i%2*0.35+h,C3(0xa98a5c));}
+  // estante volcado en el vano, camilla de canto y escritorio atravesados. T: su cara de afuera. Deja libre el pie de la escala: quien cae ahí tiene que poder volver a subir (tests/escalas.js)
+  const T=e1+0.5;
+  pyCol(T-1.05,n0+0.62,T-0.1,n0+2.66,y,y+2.2);
+  pyB("met",T-0.55,n0+0.72,T-0.14,n0+2.58,y,y+1.05,D.acero);for(const h of [0.28,0.56,0.84])pyB("dark",T-0.139,n0+0.78,T-0.135,n0+2.52,y+h,y+h+0.02,C.negro);
+  pyB("wood",T-0.95,n0+0.7,T-0.16,n0+2.3,y+1.06,y+1.12,D.madera);for(const n of [n0+0.75,n0+2.15])pyB("wood",T-0.9,n,T-0.2,n+0.06,y+1.12,y+1.75,D.madera);
+  pyB("cuero",T-0.42,n0+0.9,T-0.2,n0+2.6,y+1.2,y+1.95,D.piel);pyB("met",T-0.46,n0+0.86,T-0.42,n0+2.62,y+1.16,y+2.0,D.acero);
+  for(let i=0;i<5;i++){const n=n0+0.75+R()*1.4,h=0.18+R()*0.2;pyB("caj",T-0.95+R()*0.2,n,T-0.6,n+0.42,y+i%2*0.35,y+i%2*0.35+h,C3(0xa98a5c));}
   // último tramo: losa y peldaños caídos hasta el nivel de arriba
   const a=CP_F[5],A=[n0+0.1,n0+1.56],x0=e0+1.5,x1=e0+4.45;pyCol(x0,A[0],x1,A[1],a,CP_F[6]-0.05);
   for(let i=0;i<34;i++){const t=R(),e=x0+t*(x1-x0-0.5),n=A[0]+R()*(A[1]-A[0]-0.45),b=a+(1-t)*1.7+R()*(1.5-t*0.6),q=0.28+R()*0.34;pyB("conc",e,n,Math.min(x1,e+q*1.3),Math.min(A[1],n+q),b,b+q*0.7,cmul(C.horm,0.6+R()*0.4));}
