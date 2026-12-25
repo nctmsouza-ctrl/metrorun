@@ -26,7 +26,7 @@ function tenCablesHaz(raiz){
   const n=TENC.n,l=TENC.lados,N=TEN_CABLES.length,g=new THREE.BufferGeometry(),I=[];
   for(let c=0;c<N;c++)for(let i=0;i<n-1;i++)for(let k=0;k<l;k++){const o=c*n*l,a=o+i*l+k,b=o+i*l+(k+1)%l;I.push(a,a+l,b,b,a+l,b+l);}
   g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(N*n*l*3),3));g.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(N*n*l*3),3));g.setIndex(I);
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x121014,roughness:0.46,metalness:0.08}));m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(m);
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x100e12,roughness:0.78,metalness:0}));m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(m);
   const cos=[],sen=[];for(let k=0;k<l;k++){cos.push(Math.cos(k/l*6.2832));sen.push(Math.sin(k/l*6.2832));}
   return{m,cos,sen,C:TEN_CABLES.map(([ha,a,hb,b,holg,r,largo])=>{ // en reposo: el largo que tiene, con su holgura
     const L=b?Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])*holg:largo,de=(h,p)=>new THREE.Vector3(p[0]-TEN_ORI[h][0],p[1]-TEN_ORI[h][1],p[2]-TEN_ORI[h][2]);
