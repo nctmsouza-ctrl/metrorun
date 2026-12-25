@@ -381,7 +381,7 @@ function updArmas(dt){
     encarar(cam.yaw,0.12);
     K_ALZA=-cam.pitch*(FP||cam.pitch<0?1:0.9);
   }
-  updVuelo(dt);updClavadas();updLanzable(dt,a);updZonas(dt);updArmarios(dt);updCajas();if(!SIN_DIBUJO){updNoche(dt);updSuelo(dt);}
+  updVuelo(dt);updClavadas();updLanzable(dt,a);updZonas(dt);updArmarios(dt);if(!SIN_DIBUJO){updNoche(dt);updSuelo(dt);}
   for(const e of ESTELAS)if(e.t>0){e.t-=dt;e.m.material.opacity=Math.max(0,e.t/0.06)*0.7;if(e.t<=0)e.m.visible=false;}
   if(fogonT>0){fogonT-=dt;if(fogonT<=0)fogon.visible=false;}
   if(typeof FXT!=="undefined"){FXT.upd(dt);SANGRE.upd(dt);if(!SIN_DIBUJO)GOLPE.upd(dt);IMPACTO.upd(dt);} // llamarada, vainas, humo, chispas, sangre y marcas

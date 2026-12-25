@@ -17,7 +17,7 @@ const r = evaluar(`(() => {
   const lista = [...ARMARIOS.map(c => ({ c, arm: true })), ...CAJAS.filter(c => !c.id.startsWith('tv-') && Object.keys(c.da || {}).length).map(c => ({ c }))];
   for (const { c, arm } of lista) {
     for (const u of DUS) if (u.st !== 2 && duDist(u, c.x, c.z) < 20) { u.st = 1; while (!stepDU(u, performance.now(), 1e9)); }
-    const y = c.y || 0, p = arm ? c : lugarContraMuro(c.x, y, c.z, BOT.lugares[c.lugar].mide), s = Math.sin(p.giro), k = Math.cos(p.giro), n = (arm ? 'armario ' : 'caja ') + c.id;
+    const y = c.y || 0, p = arm ? c : lugarMueble(c), s = Math.sin(p.giro), k = Math.cos(p.giro), n = (arm ? 'armario ' : 'caja ') + c.id;
     if (arm) { const gira = Math.abs(s) > 0.7, a = gira ? 0.24 : 0.52, b = gira ? 0.52 : 0.24;
       // su propio choque es una caja más: con cualquier otra, algo lo atraviesa
       const x = alto(c.x - a, c.x + a, c.z - b, c.z + b, y + 0.15, y + 1.9).length; if (x !== 1) mal.push(n + ': lo atraviesan ' + (x - 1)); }

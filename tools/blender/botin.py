@@ -244,7 +244,74 @@ def casa(A):
         A[M("#17120e", "tela")].caja((0, 0.17, z), (w - 0.06, 0.02, 0.2))
 
 
-MUEBLES = {"salud": salud, "viveres": viveres, "ropa": ropa, "oficina": oficina, "electro": electro, "taller": taller, "casa": casa}
+def tramos(f, c, tam, nx=5, nz=1):
+    """una tabla con vértices en medio de sus caras: la sombra se calcula por vértice, y con solo las esquinas metidas en un rincón quedaba negra entera"""
+    f.bm.faces.ensure_lookup_table(); n = len(f.bm.faces); f.caja(c, tam, 0); f.bm.faces.ensure_lookup_table(); G = set(f.bm.faces[n:])
+    for eje, k in ((0, nx), (2, nz)):
+        for i in range(1, k):
+            co = [0, 0, 0]; co[eje] = c[eje] + (i / k - 0.5) * tam[eje]; no = [0, 0, 0]; no[eje] = 1
+            g = list(G) + list({e for q in G for e in q.edges}) + list({v for q in G for v in q.verts}); viejas = set(f.bm.faces) - G
+            bmesh.ops.bisect_plane(f.bm, geom=g, dist=1e-6, plane_co=co, plane_no=no); G = set(f.bm.faces) - viejas
+
+
+def valores(A):
+    """caja fuerte abierta y vacía: la puerta gruesa afuera, dos repisas adentro y el techo libre"""
+    V, V2 = PI_("#3d4a45", "#6e4630", 0.5), PI_("#56635c", "#6e4630", 0.35); IN, RE = M("#94735a", "tela"), PI_("#a9aca2", "#6e4630", 0.4); w, d, h, g = 0.78, 0.5, 1.02, 0.05
+    for s in (-1, 1): A[V].caja((s * (w - g) / 2, 0, h / 2 + 0.03), (g, d, h - 0.06), 0.008)
+    for z in (0.085, h - 0.025): A[V].caja((0, 0, z), (w, d, g), 0.008)
+    A[V].caja((0, d / 2 - 0.02, h / 2 + 0.03), (w - 0.02, 0.04, h - 0.08)); tramos(A[IN], (0, d / 2 - 0.045, h / 2 + 0.03), (w - 2 * g, 0.01, h - 0.16), 4, 6); tramos(A[IN], (0, -0.01, 0.114), (w - 2 * g, d - 0.08, 0.008))
+    for s in (-1, 1):
+        A[IN].caja((s * (w / 2 - g - 0.004), 0, h / 2 + 0.03), (0.008, d - 0.08, h - 0.16))
+        for y in (-0.17, 0.17): A[GOMA].cil((s * 0.31, y, 0.0), (s * 0.31, y, 0.06), 0.032)
+        for z in (0.24, 0.76): A[INOX].cil((s * (w / 2 - 0.025), -d / 2 - 0.004, z), (s * (w / 2 - 0.025), -d / 2 + 0.01, z), 0.014)
+    for z in (0.4, 0.69): tramos(A[RE], (0, 0.02, z), (w - 2 * g, d - 0.12, 0.014)); A[RE].caja((0, -0.166, z - 0.008), (w - 2 * g, 0.01, 0.03))
+    W, a = w - 2 * g - 0.01, 1.95; px, py = -w / 2 + 0.03, -d / 2 - 0.02; ux, uy = math.cos(-a), math.sin(-a); nx, ny = -uy, ux; R = RZ(-a)      # puerta: bisagra a un lado, abierta más de un cuarto de vuelta
+    P = lambda u, n, z: (px + ux * u + nx * n, py + uy * u + ny * n, z); Z = h / 2 + 0.03
+    A[V2].caja(P(W / 2, 0, Z), (W, 0.07, h - 0.13), 0.008, R); A[V].caja(P(W / 2, 0.045, Z), (W - 0.1, 0.03, h - 0.24), 0.006, R)                  # cara de adentro, con sus pasadores
+    for z in (0.28, Z, 0.82): A[INOX].cil(P(W - 0.03, 0.042, z), P(W + 0.035, 0.042, z), 0.015)
+    A[LATON].cil(P(W * 0.55, -0.034, Z + 0.13), P(W * 0.55, -0.062, Z + 0.13), 0.045); A[INOX].cil(P(W * 0.55, -0.034, Z - 0.06), P(W * 0.55, -0.075, Z - 0.06), 0.02)
+    for k in range(3): q = k * 2.094; A[INOX].tubo([P(W * 0.55, -0.072, Z - 0.06), P(W * 0.55 + 0.1 * math.cos(q), -0.078, Z - 0.06 + 0.1 * math.sin(q))], 0.009)
+    for z in (0.25, 0.85): A[INOX].cil((px, py + 0.015, z - 0.05), (px, py + 0.015, z + 0.05), 0.017)
+
+
+def escuela(A):
+    """estante bajo de sala de clases: madera clara, fondo de color y un par de tablas vencidas por el peso"""
+    T, T2, FN = MA("#c4a274", "x", 0.4), MA("#b89464", "z", 0.4), PI_("#86aab0", "#8a6a44", 0.6); w, d, h, g = 0.98, 0.36, 1.2, 0.024
+    for s in (-1, 1): A[T2].caja((s * (w - g) / 2, 0, h / 2), (g, d, h), 0.004)
+    A[T].caja((0, 0, h + 0.012), (w + 0.03, d + 0.02, 0.026), 0.006); tramos(A[FN], (0, d / 2 - 0.006, h / 2 + 0.03), (w - g, 0.012, h - 0.07), 5, 6)
+    A[T].caja((0, 0.012, 0.03), (w - 2 * g, d - 0.05, 0.06)); tramos(A[T], (0, 0, 0.071), (w - 2 * g, d - 0.02, 0.022))
+    for z in (0.44, 0.82): tramos(A[T], (0, 0.004, z), (w - 2 * g, d - 0.03, 0.022)); A[FN].caja((0, -d / 2 + 0.014, z), (w - 2 * g, 0.006, 0.026))
+    for s in (-1, 1):
+        for z in (0.44, 0.82): A[INOX].caja((s * (w / 2 - g - 0.008), -0.09, z - 0.02), (0.016, 0.03, 0.014)).caja((s * (w / 2 - g - 0.008), 0.1, z - 0.02), (0.016, 0.03, 0.014))
+    for i, c in enumerate(("#c0563c", "#d0a63c", "#4f8a5c", "#c8c0a8")): A[PI_(c, "#b8a888", 0.8)].caja((-0.33 + i * 0.22, -d / 2 + 0.0095, 0.82), (0.075, 0.004, 0.022))                       # papelitos de color, uno por niño
+
+
+def militar(A):
+    """cuatro cajones de munición verdes, vacíos y clavados, con dos tablones que hacen de repisa"""
+    OL, OL2, T = PI_("#4c5638", "#7a5c3a", 0.8), PI_("#414a31", "#7a5c3a", 0.6), M("#8a7048", "maderax", b="#3a2c1c", k=0.7, esc=6); BL = M("#b9b290", "pintura")
+    def cajon(x, z, a, w=0.33, d=0.36, h=0.33):
+        R = RZ(a); G = lambda u, v, k: (x + u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a), z + k)
+        A[OL].caja(G(0, 0, h / 2), (w - 0.02, d - 0.02, h - 0.01), 0.004, R)
+        for k in (0.03, h - 0.03): A[OL2].caja(G(0, 0, k), (w, d, 0.045), 0.004, R)
+        for s in (-1, 1): A[OL2].caja(G(s * (w / 2 - 0.02), -d / 2 + 0.004, h / 2), (0.035, 0.014, h - 0.1), 0, R); A[INOX].caja(G(s * 0.08, -d / 2 - 0.004, h - 0.045), (0.024, 0.01, 0.05), 0, R)
+        A[BL].caja(G(0, -d / 2 + 0.0075, h / 2 + 0.03), (0.15, 0.006, 0.022), 0, R).caja(G(-0.02, -d / 2 + 0.0075, h / 2 - 0.015), (0.11, 0.006, 0.016), 0, R)
+        A[GOMA].tubo([G(-0.05, -d / 2 + 0.002, h / 2 - 0.05), G(-0.03, -d / 2 - 0.02, h / 2 - 0.075), G(0.03, -d / 2 - 0.02, h / 2 - 0.075), G(0.05, -d / 2 + 0.002, h / 2 - 0.05)], 0.007)
+    for x, a, b in ((-0.44, 0.03, -0.05), (0.44, -0.04, 0.02)): cajon(x, 0.0, a); cajon(x * 0.99, 0.355, b)
+    for z in (0.3425, 0.6975):
+        for y in (-0.095, 0.095): A[T].caja((0.01 * (1 if y > 0 else -1), y, z), (1.22, 0.183, 0.025), 0.003)
+
+
+def suelto(A):
+    """donde no hay muro: una lona estirada en el piso y un jabón de madera dado vuelta"""
+    LO, LO2, T = TE("#5b6350", 0.5), TE("#4b5242", 0.5), M("#9a7a50", "maderax", b="#4a3826", k=0.7, esc=6)
+    A[LO].caja((0, 0, 0.006), (1.28, 0.84, 0.012), 0.004, RZ(0.03)); A[LO2].caja((0.3, 0.02, 0.0125), (0.012, 0.8, 0.007), 0, RZ(0.03)).caja((-0.14, 0.0, 0.0125), (0.012, 0.8, 0.007), 0, RZ(0.03))
+    x0, y0, w, d, h = -0.33, 0.12, 0.54, 0.38, 0.3; R = RZ(-0.08)
+    for k in range(4): A[T].caja((x0, y0 - 0.1425 + k * 0.095, h - 0.008), (w, 0.088, 0.016), 0, R)
+    for s in (-1, 1):
+        for z in (0.07, 0.165, 0.255): A[T].caja((x0 - 0.0 + s * 0.015, y0 + s * (d / 2 - 0.007), z), (w, 0.014, 0.075), 0, R); A[T].caja((x0 + s * (w / 2 - 0.007), y0 - s * 0.021, z), (0.014, d - 0.03, 0.075), 0, R)
+
+
+MUEBLES = {"salud": salud, "viveres": viveres, "ropa": ropa, "oficina": oficina, "electro": electro, "taller": taller, "casa": casa, "valores": valores, "escuela": escuela, "militar": militar, "suelto": suelto}
 
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -256,7 +323,7 @@ if __name__ == "__main__":
         L.TEXTURA = 1024 if m else 512; L.LADOS = {"color": 768 if m else 256, "relieve": 512 if m else 256, "material": 256 if m else 128}; L.BISEL = 0.006 if m else 0.0025; L.CALIDAD = 84
         L.HUESOS, L.ORDEN = {"hips": (None, (0, 0, 0)), "arma": (None, (0, 0, 0))}, ["hips", "arma"]
         A = Mueble() if m else Objeto(); fn(A); A.cierra(*([] if m else [MATS.get(nombre[2:], {})]))
-        ruta = os.path.join(sal, nombre + ".glb"); datos = L.terminar(ruta, piel=False, alcance=0.25 if m else 0.05, desgaste=0.3 if m else 0.16)
+        ruta = os.path.join(sal, nombre + ".glb"); datos = L.terminar(ruta, piel=False, alcance=(0.1 if nombre in ("o_m_valores", "o_m_escuela") else 0.25) if m else 0.05, desgaste=0.3 if m else 0.16)
         n = len(datos[3]) // 3; t = 3000 if m else 2000
         print("BOTIN %s: %d triangulos, %d KB%s" % (nombre, n, os.path.getsize(ruta) // 1024, "  SE PASA" if n > t else ""), flush=True)
         if foto: os.makedirs(foto, exist_ok=True); L.icono(datos[:4], os.path.join(foto, nombre + ".png"), res=(360, 360), desde=(0.5, -1.0, 0.6), margen=1.1)

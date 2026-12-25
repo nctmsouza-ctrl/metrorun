@@ -57,7 +57,7 @@ _el que ya ayudaron se va: m/s tranquilo y perseguido · m a los que una criatur
 
 ## js/config-tactica.js — 4 KB, 30 líneas
 
-## js/config-suelo.js — 3 KB, 31 líneas
+## js/config-suelo.js — 4 KB, 36 líneas
 
 ## js/juego/botin.js — 8 KB, 159 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
@@ -1045,17 +1045,17 @@ _aparece junto a su dueño: no había cómo llegar, o cambió de lugar por un as
 _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ninguna cabe, o null si ya las tiene_
 `ARS:6` `darUna:9` `abrirArmario:17` `sueltaEquipo:26` `updArmarios:53`
 
-## js/juego/saqueo-lugares.js — 5 KB, 73 líneas
+## js/juego/saqueo-lugares.js — 7 KB, 95 líneas
 _el rótulo manda sobre la tabla; se prueba en orden_
-`LUGAR_ROTULO:6` `LUGAR_TABLA:16` `lugarDe:18` `lugarChoca:24` `lugarContraMuro:35`
+`LUGAR_ROTULO:6` `LUGAR_TABLA:16` `lugarDe:18` `lugarChoca:24` `lugarContraMuro:37` `lugarPiso:77` `lugarMueble:83`
 
-## js/juego/botin-suelo.js — 4 KB, 68 líneas
+## js/juego/botin-suelo.js — 5 KB, 73 líneas
 _una mochila de mentira que solo sabe qué armas lleva ese jugador: en red el servidor no conoce la de verdad, a_
-`SUE:6` `SUE_SOLO:9` `SUE_PUNTOS:10` `sueloParte:18` `sueloTira:32` `sueloPaso:42` `sueloToma:55` `sueloUsar:63`
+`SUE:6` `SUE_SOLO:8` `sueloParte:15` `sueloTira:29` `sueloPaso:39` `sueloToma:52` `sueloUsar:60` `sueloVer:66`
 
-## js/juego/saqueo.js — 8 KB, 119 líneas
+## js/juego/saqueo.js — 3 KB, 54 líneas
 _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
-`BOT:6` `darBotin:9` `tirarBotin:16` `botinViaje:22` `azarDe:30` `sueltaBotin:34` `contenidoCaja:43` `abrirCaja:51` `reponeEn:56` `CAJA_VE:66` `cajaProp:68` `cajaUbica:76` `creaCajasLuz:85` `creaCajasMalla:90` `updCajas:97`
+`BOT:5` `darBotin:8` `tirarBotin:15` `botinViaje:21` `azarDe:29` `sueltaBotin:33` `contenidoCaja:42` `reponeEn:51`
 
 ## js/juego/minijuegos.js — 2 KB, 30 líneas
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
@@ -1273,7 +1273,7 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
 
-## js/core/red-misiones.js — 12 KB, 164 líneas
+## js/core/red-misiones.js — 12 KB, 165 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:65` `misionXP:97` `redPasoMisiones:103` `misionesFoto:142` `misionesVer:159`
 
@@ -1374,9 +1374,9 @@ _una orden nueva: ladra, y si volvía de morder, suena la mordida_
 _cosas: {id: cantidad}. busca: parte tapado y se descubre de a una_
 `crearBandeja:7` `abrirMueble:35` `BULTOS:43` `bultoNuevo:47` `bultoPide:56` `bultoManda:66` `bultosRed:74` `bultoLlega:87` `bultoCerca:98` `bultoQuitar:104` `bultoDejar:108`
 
-## js/juego/botin-vista.js — 12 KB, 187 líneas
+## js/juego/botin-vista.js — 13 KB, 201 líneas
 _la malla de un modelo: null mientras no está. Se abre uno por cuadro, para que llegar a una tienda no dé un ti_
-`SUV:5` `sueloRed:13` `sueloArchivo:17` `sueloForma:24` `sueloAbre:29` `sueloAcuesta:38` `sueloMalla:43` `sueloReparte:55` `updSuelo:83` `sueloCerca:115` `sueloPide:132` `sueloLlega:141` `sueloSeguido:148` `SUE_BORDE:160` `sueloMarca:164` `sueloSale:170` `sueloVuela:177`
+`SUV:5` `sueloRed:13` `SUE_LUGARES:18` `sueloArchivo:23` `sueloForma:30` `sueloAbre:35` `sueloAcuesta:44` `sueloMalla:49` `sueloReparte:61` `SUE_VE:90` `sueloUbica:92` `updSuelo:97` `sueloCerca:129` `sueloPide:146` `sueloLlega:155` `sueloSeguido:162` `SUE_BORDE:174` `sueloMarca:178` `sueloSale:184` `sueloVuela:191`
 
 ## js/juego/noche-vista.js — 3 KB, 45 líneas
 _callado: se entró con el evento ya andando_

@@ -23,9 +23,9 @@ Los armarios de armas y las cajas fijas van adentro de edificios que calzan con 
 
 ## Dónde
 - Código en `js/mundo/`: `maipu-<lugar>*.js`; suelo y casas lejanas en `maipu-lejos*.js`, generado por `tools/maipu-lejos.js`. Para hacer un lugar a mano se reserva su recuadro con `LJ_SIN.push([x0,x1,z0,z1])`.
-- Botín: `saqueo-lugares.js`, `saqueo-bandeja.js`, `CONFIG.botin`, `CONFIG.inventario`.
-- **Botín que se ve (2026-12-25, por jugar; solo City Point):** cada cosa está sobre un mueble vacío y se toma mirándola con E; mantener E sigue con lo demás de ese mueble. Es de todos: lo que toma uno desaparece para el resto. No hay luz verde ni bandeja. El resto del mapa sigue con la bandeja hasta que Matías lo juzgue: se pasa agregando prefijos en `CONFIG.botin.suelo.donde` (`js/config-suelo.js`) y los muebles que falten (valores, escuela, militar).
-  Reglas en `botin-suelo.js` (las mismas solo y en el servidor), dibujo en `botin-vista.js`. Modelos: `tools/blender/botin.py`, después `npm run botin`; el archivo `modelos/botin/botin.js` se pide al acercarse. Un objeto nuevo necesita su modelo en `botin.py` (`tests/botin-suelo.js` avisa si falta).
+- Botín: `saqueo-lugares.js`, `botin-suelo.js`, `saqueo-bandeja.js`, `CONFIG.botin`, `CONFIG.inventario`.
+- **Botín que se ve (2026-12-25, aprobado por Matías; en todo el mapa):** cada cosa está sobre un mueble vacío y se toma mirándola con E; mantener E sigue con lo demás de ese mueble. Es de todos: lo que toma uno desaparece para el resto. Hay un mueble por clase de lugar, y donde no hay muro, una lona con un jabón (`suelto`). Dónde queda cada uno: `lugarMueble` (`saqueo-lugares.js`); `tests/botin-suelo.js` revisa los 1.044. Los armarios de armas siguen con la bandeja, porque cada jugador saca la suya.
+  Reglas en `botin-suelo.js` (las mismas solo y en el servidor; en red viaja solo lo cercano que cambió), dibujo en `botin-vista.js`. Modelos: `tools/blender/botin.py`, después `npm run botin`; el archivo `modelos/botin/botin.js` se pide al acercarse. Un objeto nuevo necesita su modelo en `botin.py` (`tests/botin-suelo.js` avisa si falta).
 - En PM-01 no hay nada que saquear (Matías, 2026-12-25). En otras estaciones y túneles, sí.
 - Templo: tras cambiarlo, `node tools/templo-solido.js --genera` y `node tools/templo-chequeo.js`.
 - Pruebas: `node tests/oriente.js <lugar>`, `tests/sur.js`, `tests/pajaritos.js`, `tests/lejos.js`, `tests/interiores.js`, `tests/desniveles.js`, `tests/mision-mall.js`.
