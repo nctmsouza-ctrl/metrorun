@@ -203,20 +203,20 @@ function hideify(m){m.defines=Object.assign({},m.defines||{},{AQLOD:""});
   };
   return m;
   }
-const GFU={camPos:{value:camera.position},fogC:{value:scene.fog.color},fogD:{value:scene.fog.density},uHid:HIDU};
+const GFU={camPos:{value:camera.position},fogC:{value:scene.fog.color},fogD:{value:scene.fog.density},uHid:HIDU,uMaipu:{value:new THREE.Vector4()}}; // uMaipu: once segundos de luz (x, z, radio, fuerza; linea-piezas.js)
 // vidrio lejano: "interior mapping" (piso, cielo, muros, mueble, cortinas, luz encendida o apagada) + reflejo
 const GFAKE=new THREE.ShaderMaterial({uniforms:GFU,
  vertexShader:`attribute float aCell;attribute vec4 aR;attribute vec3 aS;attribute vec2 aW;uniform float uHid[${HID_N}];
 varying vec3 vWp;varying vec3 vN;varying vec4 vR;varying vec3 vS;varying vec2 vW;
 void main(){vec4 w=modelMatrix*vec4(position,1.);vWp=w.xyz;vN=normal;vR=aR;vS=aS;vW=aW;gl_Position=projectionMatrix*viewMatrix*w;
 for(int i=0;i<${HID_N};i++){if(abs(uHid[i]-aCell)<0.5)gl_Position=vec4(0.,0.,2.,1.);}}`,
- fragmentShader:`uniform vec3 camPos;uniform vec3 fogC;uniform float fogD;
+ fragmentShader:`uniform vec4 uMaipu;uniform vec3 camPos;uniform vec3 fogC;uniform float fogD;
 ${THREE.LUZ_GLSL+NIEBLA_GLSL}
 varying vec3 vWp;varying vec3 vN;varying vec4 vR;varying vec3 vS;varying vec2 vW;
 float h1(float n){return fract(sin(n*12.9898)*43758.5453);}
 void main(){vec3 V=normalize(vWp-camPos);vec3 n=normalize(vN);if(dot(V,n)>0.)n=-n;vec3 t=vec3(n.z,0.,-n.x);
  vec3 d=vec3(dot(V,t),V.y,-dot(V,n));d.z=max(d.z,0.03);
- float W=vR.z,H=vR.w,D=vS.x,sd=vS.y,lit=vS.z;vec3 p=vec3(vR.x,vR.y,0.);
+ float W=vR.z,H=vR.w,D=vS.x,sd=vS.y,lit=max(uMaipu.w<0.?0.:vS.z,uMaipu.w>.5&&h1(sd*23.)<.82?step(distance(vWp.xz,uMaipu.xy)+h1(sd*29.)*24.,uMaipu.z):0.);vec3 p=vec3(vR.x,vR.y,0.);
  float tx=d.x>=0.?(W-p.x)/max(d.x,1e-4):-p.x/min(d.x,-1e-4);
  float ty=d.y>=0.?(H-p.y)/max(d.y,1e-4):-p.y/min(d.y,-1e-4);
  float tz=(D-p.z)/d.z;float tm=min(min(tx,ty),tz);vec3 h=p+d*tm;

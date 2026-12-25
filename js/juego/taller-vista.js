@@ -76,7 +76,7 @@ const OFIV={dicho:new Set(),ia:{},pos:{},calla:{},pasa:{},n:{},habla:null};
 const ORON_=CONFIG.oficiosRonda;
 const oficioEsta=o=>!!ciclo.alijo.gente?.includes(o);
 function oficiosInstalar(){ // una vez, al crear las escenas
-  for(const o in OFI_){const q=OFI_[o],ia={x:q.x,y:q.y+0.3,z:q.z,r:2,height:2.5,propia:true,txt:"HABLAR CON "+q.nombre.toUpperCase(),si:()=>oficioEsta(o),fn:()=>oficioAbrir(o)};OFIV.ia[o]=ia;escenas.get("metro-pm01").interactables.push(ia);}
+  for(const o in OFI_){const q=OFI_[o],ia={x:q.x,y:q.y+0.3,z:q.z,r:2,height:2.5,propia:true,txt:"HABLAR CON "+q.nombre.toUpperCase(),si:()=>oficioEsta(o)&&!(o==="mecanico"&&linNachoFuera()),fn:()=>oficioAbrir(o)};OFIV.ia[o]=ia;escenas.get("metro-pm01").interactables.push(ia);}
 }
 // dónde anda ahora por su zona: sale de la hora (t, en s), así todas las pantallas lo ven en el mismo lado sin mandar nada por la red.
 // Los tramos pares vuelve a su puesto (ronda[0]) y los impares va a otro punto; camina los primeros segundos y después se queda
@@ -114,7 +114,7 @@ function oficiosMueve(dt){
   const t=Date.now()/1000,ahora=performance.now()/1000;
   if(!inventario.abierto)OFIV.habla=null;
   for(const o in OFI_){
-    const q=OFI_[o],v=OFIV[o],esta=oficioEsta(o);
+    const q=OFI_[o],v=OFIV[o],esta=oficioEsta(o)&&!(o==="mecanico"&&linNachoFuera()); // en «La línea», Nacho está en la calle
     if(v)v.K.player.visible=esta;
     if(!esta)continue;
     const p=oficioDonde(o,t),ia=OFIV.ia[o];if(ia){ia.x=p.x;ia.z=p.z;}

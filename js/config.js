@@ -123,10 +123,10 @@ const CONFIG = {
     gesto: [6, 15],        // cada cuánto hace un gesto (mirar atrás, soltar el cuello, suspirar…)
     dura: [1.6, 2.8],      // cuánto dura
     respira: 0.028,        // rad: cuánto se mueve el pecho al respirar
-    frena: 3,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
+    frena: 5,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
     asienta: 0.09,         // cuánto se mece el cuerpo al terminar de frenar (0: queda tieso)
-    // un paso para acomodarse: con cuánto giro (rad) o distancia (m) lo da, cuánto espera quieto para acomodarse por menos (acomoda), cuánto dura (s) y cuánto se levanta (m)
-    paso: { giro: 0.6, lejos: 0.16, acomoda: 0.35, espera: 0.25, dura: 0.24, alza: 0.06, maxGiro: 0.95, max: 0.5 }
+    // un paso para acomodarse: con cuánto giro (rad) o distancia (m) lo da, cuánto espera quieto para acomodarse por menos (acomoda), cuánto dura (s; frena: mientras frena fuerte) y cuánto se levanta (m)
+    paso: { giro: 0.6, lejos: 0.16, acomoda: 0.35, espera: 0.25, dura: 0.24, frena: 0.13, alza: 0.06, maxGiro: 0.95, max: 0.5 }
   },
 
   /* ---- Sigilo: la tecla va por toques: caminar → agachado → normal. Sprint, salto y deslizar lo cancelan (mando: B, quieto o a paso lento) ---- */
@@ -1168,14 +1168,24 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
   /* ---- Cómo se siente pegar y que te peguen (js/juego/pegada-vista.js y dano-vista.js). Solo dibujo y sonido ---- */
   pelea: {
     /* cuerpo a cuerpo (js/juego/cuerpo-cuerpo.js). Cada arma encadena los suyos en "serie". dano, cad, empuje, aturde: por los del arma · abre: coseno del ángulo que barre (0.35 ancho, 0.8 angosto)
-       largo: m extra de alcance · pesa: cuánto se queda clavado y suena · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] */
+       largo: m extra de alcance · pesa: cuánto se queda clavado y suena · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] · cp: la cadera [giro, m adelante, m que baja] */
     golpes: {
-      derecha: { dano: 1, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.9, 0.85, 0.35, -0.2, 0, -0.14] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] } },
-      reves:   { dano: 1, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.72, -0.95, -0.45, 0.04, 0, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] } },
-      punta:   { dano: 1.25, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] } },
-      remate:  { dano: 1.6, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-0.78, 0.05, 0, -0.17, -0.05, -0.24] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.35, 0.1, -0.2, 0.12, -0.42] } }
+      derecha: { dano: 1, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.9, 0.85, 0.35, -0.2, 0, -0.14] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] }, cp: { alza: [-0.5, -0.07, 0.03], pega: [0.45, 0.15, 0.07] } },
+      reves:   { dano: 1, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.72, -0.95, -0.45, 0.04, 0, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] }, cp: { alza: [0.4, -0.05, 0.03], pega: [-0.45, 0.13, 0.06] } },
+      punta:   { dano: 1.25, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] }, cp: { alza: [-0.4, -0.09, 0.05], pega: [0.3, 0.22, 0.08] } },
+      remate:  { dano: 1.6, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-0.78, 0.05, 0, -0.17, -0.05, -0.24] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
     },
     carga: { tarda: 0.7, minimo: 0.3, cae: 0.09, dano: [1.3, 2.8] }, // golpe cargado: s hasta el tope con el tubo (las pesadas, más) · lo mínimo que se levanta · s en caer · daño del mínimo al tope
+    planta: {          // de pie, apuntando o pegando (personajes-pelea.js). Solo dibujo
+      queda: 1.4,      // s que sigue plantado después de apuntar o pegar
+      entra: 13, sale: 4, // qué tan rápido se planta y se relaja
+      lado: 0.4,       // rad: cuánto pone la cadera de lado
+      baja: 0.045,     // m que baja la cadera
+      inclina: 0.1,    // rad: tronco hacia adelante
+      mira: [0.16, 0.12], // rad: cuánto baja y ladea la cara hacia la mira de un arma larga
+      paso: 0.15,      // s que demora un pie en acomodarse
+      pies: [[-0.13, -0.2, 0.05], [0.15, 0.17, -0.6]] // izquierdo y derecho: [al lado, atrás (- adelante), giro]
+    },
     olvida: 0.5,     // s sin pegar para que la serie parta de nuevo
     recibe: {
       golpazo: 0.22,   // parte de la vida que quita un golpe para sentirse al máximo

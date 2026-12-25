@@ -87,6 +87,9 @@ function tendidoSuena(e){
     case"derriba":tenOye(e,"chispa",2);tenOye(e,"madera",1.6);break;
     case"derribado":tenOye(e,"martillazo",2);tenOye(e,"escombro",2);ariRetumba(e,0.8,50);break;
     case"seva":tenOye(e,"zumbido",1.2,{d:2});break;
+    case"duda":tenOye(e,"madera",0.7);break;
+    case"sostiene":tenOye(e,"madera",1.4);tenOye(e,"cruje",0.8);break;
+    case"tendido":tenOye(e,"martillazo",1.4);tenOye(e,"madera",1.6);ariRetumba(e,0.5,40);break;
   }
 }
 const _tiD=new THREE.Vector3();
@@ -159,6 +162,10 @@ function tendidoAnima(e,dt){
       const k=ariSuave(a.t/1.05),re=a.t>1?Math.exp(-(a.t-1)*5)*Math.sin((a.t-1)*14)*0.07:0;
       yace=k;baja+=(1.13*k-re)*(1-pared);rol=0.42*Math.sin(Math.PI*clamp(a.t/1.6,0,1))*k+0.17*k;cue=-0.16*Math.sin(Math.PI*clamp(a.t/1.2,0,1))-0.2*k;ade=-0.1*k;pec=-0.25*ariSuave((a.t-0.5)/0.9);cab=-0.8*ariSuave((a.t-0.9)/1.0);break;}
     case"seva":baja+=0.4*u;break;
+    // «La línea» (linea.js): mira el interruptor, quieto; sostiene las dos puntas con el cuerpo colgando; y, relevado, queda tendido
+    case"duda":{const k=ariSuave(a.t/0.35);baja+=0.12*k;pec=0.12*k;cab=0.25*k;m.trem=0;break;}
+    case"sostiene":{const k=ariSuave(a.t/0.9);baja+=0.42*k;pec=0.18*k+0.02*Math.sin(t*1.3);cab=(-0.55+0.05*Math.sin(t*0.8))*k;cue=-0.08*k;m.trem=LIN.luzT>=0?0.03:0.006;break;}
+    case"tendido":{const k=ariSuave(a.t/1.3);yace=0.8*k;baja+=1.05*k;rol=0.14*k;cue=-0.14*k;pec=-0.2*k+0.012*Math.sin(t*0.9)*k;cab=-0.6*ariSuave((a.t-0.6)/1);m.trem=0;break;}
   }
   if(!["carga","rueda","postes","chispazo","derribado"].includes(a.acc))m.trem*=Math.exp(-6*dt);
   const sua=(k,x,v)=>m[k]=(m[k]??x)+(x-(m[k]??x))*(1-Math.exp(-v*dt));
@@ -175,7 +182,7 @@ function tendidoAnima(e,dt){
   tenPies(e,dt,v,K);
   tenMiembros(e,dt,K,pared);
   // torso y cabeza: se echan con el ataque y miran al jugador de este PC
-  let mY=0,mX=0;if(vivo&&a.acc!=="derribado"){h.cuerpo.updateMatrixWorld(true);_tR.set(st.x,st.y+1.2,st.z);h.cuerpo.worldToLocal(_tR);_tR.x-=TEN_ORI.cuello[0];_tR.y-=TEN_ORI.cuello[1]-TEN_ORI.cuerpo[1];_tR.z-=TEN_ORI.cuello[2]-TEN_ORI.cuerpo[2];
+  let mY=0,mX=0;if(vivo&&a.acc!=="derribado"&&a.acc!=="tendido"&&a.acc!=="sostiene"){h.cuerpo.updateMatrixWorld(true);if(a.acc==="duda")_tR.set(LIN_.interruptor.x,1.2,LIN_.interruptor.z);else _tR.set(st.x,st.y+1.2,st.z);h.cuerpo.worldToLocal(_tR);_tR.x-=TEN_ORI.cuello[0];_tR.y-=TEN_ORI.cuello[1]-TEN_ORI.cuerpo[1];_tR.z-=TEN_ORI.cuello[2]-TEN_ORI.cuerpo[2];
     const yaw=Math.atan2(-_tR.x,-_tR.z);if(Math.abs(yaw)<2){mY=clamp(yaw,-1.1,1.1);mX=clamp(Math.atan2(_tR.y,Math.hypot(_tR.x,_tR.z)),-0.8,0.5);}}
   sua("mY",mY,4);sua("mX",mX,4);
   const ca2=sua("cab",cab,a.acc==="latigo"?22:10),cg=sua("cg",vivo?tenCarga(a):0,7);
@@ -194,14 +201,14 @@ function tendidoAnima(e,dt){
   const echa=clamp(((m.yace||0)-0.35)/0.45,0,1)*(1-pared);
   for(let i=0;i<2;i++)tenCuelga(e,h["cap"+i],(i?1.35:1.2)*echa-atras*0.7+Math.sin(t*(1.1+i*0.17)+i*2)*0.08*vivo+(a.acc==="chispazo"?Math.sin(t*30+i)*0.2:0),-lad*0.7+Math.sin(t*(0.9+i*0.2)+i)*0.07*vivo);
   // luces: helechos de la piel, bornes, descarga y corriente
-  const apag=a.acc==="derribado"||a.acc==="chispazo"||!vivo,luz=!vivo?0:apag?(Math.random()<0.15?1.5:0.1):0.45+0.15*Math.sin(t*1.6)+cg*(2.4+Math.random()*0.8);
+  const apag=a.acc==="derribado"||a.acc==="chispazo"||!vivo,li=typeof linTenLuz==="function"?linTenLuz(a):null,luz=!vivo?0:li!==null?li*(0.85+0.15*Math.random()):apag?(Math.random()<0.15?1.5:0.1):0.45+0.15*Math.sin(t*1.6)+cg*(2.4+Math.random()*0.8);
   for(const g of TENV.geo||[]){const b=g.userData.mat&&g.userData.mat.userData.br;if(b)b.value=luz;}
   K.pan.material.opacity=clamp(0.22+luz*0.34,0,0.95)*vivo;K.pan.scale.setScalar(1.15+0.3*Math.min(luz,2.5)+0.05*Math.sin(t*23));
   tenChispas(K,luz,dt);
   K.bor.forEach((b,i)=>{b.material.opacity=(a.bornes&1<<i)&&vivo?0.12+cg*(0.6+0.3*Math.random()):0;b.scale.setScalar(0.28+cg*0.25);});
   // los cables y la corriente que les corre; de vez en cuando, y siempre que se carga, el arco sube entre las dos crucetas
   tenCables(K,dt,apag&&vivo?1:cg*0.7);tenCorriente(K,apag&&vivo?0.6:vivo?cg:0,dt);
-  const sal=vivo&&!apag&&(cg>0.5||Math.random()<0.006||m.sal>0);K.arco.visible=false;K.halo.material.opacity=0;
+  const sal=vivo&&!apag&&(li===null||li>1)&&(a.acc==="sostiene"&&LIN.luzT>=0||cg>0.5||Math.random()<0.006||m.sal>0);K.arco.visible=false;K.halo.material.opacity=0;
   if(sal){if(!(m.sal>0))m.sal=1;m.sal-=dt*(cg>0.5?1.6:2.2);tenArco(K,clamp(1-m.sal,0,1),cg);}
   if(cg>0.5&&Math.random()<0.2*cg){K.bor[(Math.random()*3)|0].getWorldPosition(_tW);puff(_tW.x,_tW.y,_tW.z,2,0xcfeaff,3,2,12,0.15);}
   if((a.acc==="chispazo"||a.acc==="derribado"&&Math.random()<0.3)&&Math.random()<0.4){h.cuerpo.getWorldPosition(_tW);puff(_tW.x+simRR(-2,2),_tW.y+simRR(0,3),_tW.z+simRR(-2,2),3,0xcfeaff,4,3,12,0.15);}

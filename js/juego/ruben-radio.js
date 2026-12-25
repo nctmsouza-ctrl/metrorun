@@ -40,11 +40,23 @@ const RUBEN_GUION={
   ag_aguanta1:{txt:"¿La estái tapando tú?... Ya. Aguanta un poco más."},
   ag_aguanta2:{txt:"Aguanta un poco más."},
   ag_aguanta3:{txt:"Un poco más. Aguanta."},
-  ag_radio:{txt:"¿Qué era eso? Se me cortó... No, nada. Decidan ustedes qué hacen con él, y suban."},
+  ag_radio:{txt:"¿Qué era eso? Acá llegó puro ruido. Decidan ustedes qué hacen con él, y suban."},
   ag_motor:{txt:"Es el agua. Las cañerías hablan."},
   bo_fin:{txt:"Cuando llegaron no se movió. Me quedé pensando en eso."},
   via_bengalas:{txt:"Más bengalas de ella. También andaba por aquí."},
   // misión 4, «El filtro prestado»: Elisa (filtro-vista.js). Solo escritas
+  // misión 3, «La línea» (linea-vista.js). Solo escritas
+  asigna_nacho:{txt:"Se paró la bomba. La luz de la torre no le alcanza. El que sabe de cables es Nacho, el que golpea fierros en los talleres, al sur de la plaza. Tráiganlo."},
+  asigna_linea:{txt:"Se paró la bomba. La luz de la torre no le alcanza. Nacho dice que hay otra línea, por los techos, y ya partió para allá. No lo hagan esperar: solo, se pone a hablar."},
+  li_parte:{txt:"Nacho corta abajo y tú unes arriba. Si te cae bien el Nacho, mejor."},
+  li_mira:{urge:1,txt:"Eso que está en el tramo largo... Eso no es un poste. ¡Muévete!"},
+  li_calla:{txt:"Déjenlo. No... no le disparen más."},
+  li_aguanta1:{txt:"Te veo por el dron. Las dos puntas, juntas. Aguanta un poco más."},
+  li_aguanta2:{txt:"Aguanta un poco más."},
+  li_aguanta3:{txt:"Ya casi. Un poco más."},
+  li_radio:{txt:"Nacho, después. Después hablamos. Bajen al interruptor y decidan."},
+  kim_casillero:{txt:"Ese no. Ese no se toca."},
+  li_fin:{txt:"Hace años que no la veía entera. Vuelvan."},
   asigna_filtro:{txt:"Hay bengalas frente al portón. Nadie de acá las prendió, y cada una nos trae visitas. Vienen de donde murió Elisa, frente al Templo, y el cuerpo no está. Síganlas. Y si la encuentran, tráiganmela."},
   el_rastro:{txt:"Así las ponía ella, una cada media cuadra. Pasó por la puerta y no golpeó. Sigan."},
   el_baja:{txt:"Eso es el estacionamiento del Mercado. Hay varias ahí abajo, y casi no ven: van donde hay ruido. Caminen."},
@@ -175,6 +187,7 @@ function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver l
     rubenDice("asigna_torre");
   }else if(!pmLuz())rubenDice("luz_vuelve");
   else if(EV.on&&EV.e.fase!==3)rubenDice("asigna_bombeo");
+  else if(LIN_ON&&LIN.p.fase<LIN_F.hecha&&!FIL.p.fase&&!FIL.p.vista){if(!LIN.p.fase)rubenDice(oficioEsta("mecanico")?"asigna_linea":"asigna_nacho");}
   else if(FIL.p.fase<FIL_F.hecha){if(FIL.p.fase===FIL_F.rastro&&!FIL.p.vista)rubenDice("asigna_filtro");}
   else if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");
   else if(SEN.p.abierta&&SEN.p.fase===SEN_F.sube&&!SEN.p.vista)rubenDice("asigna_senal");

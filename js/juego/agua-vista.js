@@ -94,7 +94,8 @@ function aguaCasa(dt){
     if(AGV.dicho<3&&a>17){AGV.dicho=3;sfx("radio");sfx("radio");} // sube la radio
     if(a>26)AGV.casa=-1;
   }
-  m.chorro.visible=don&&(AGV.casa>0||cerca)||!don&&AGV.casa>0&&AGV.casa<9;
+  const seca=LIN_ON&&LIN.p.abierta&&LIN.p.fase<LIN_F.hecha&&AGV.casa<=0; // sin luz la bomba se para, hasta «La línea»
+  m.chorro.visible=!seca&&don&&(AGV.casa>0||cerca)||!don&&AGV.casa>0&&AGV.casa<9;
   if(m.chorro.visible&&(AGV.gota-=dt)<0){AGV.gota=0.32;const d=Math.hypot(st.x-L.x,st.z-L.z);_noiseBurst(0.42,1900,"bandpass",0.7,0.028*clamp(1-d/14,0,1),1500);}
 }
 
@@ -110,8 +111,8 @@ function aguaSuceso(ev){
   else if(ev.t==="frase")rubenDice("ag_aguanta"+(ev.n+1),true);
   else if(ev.t==="releva"){sfx("gorgoteo",{v:0.5});toast("SE LEVANTÓ · VUELVE A SU LUGAR","#e8dcc0",true);estanqueGuardar();}
   else if(ev.t==="radio"){
-    if(ev.antes){sfx("radio");radio("","Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ EN LA RADIO");return true;}
-    sfx("radio");radio("","¿Me escuchái? La grieta, tápala con lo que sea. Ya vamos para allá. Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ EN LA RADIO");rubenDice("ag_radio",true);estanqueGuardar();
+    if(ev.antes){sfx("radio");radio("","Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ GASTADA");return true;}
+    sfx("radio");radio("","...cuchái? ...La grieta, tápala con lo que sea. Ya vamos para allá. Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ GASTADA");rubenDice("ag_radio",true);estanqueGuardar();
   }else return false;
   return true;
 }

@@ -83,7 +83,9 @@ function golpeFP(g,dt){
 }
 /* ---- el cuerpo en tercera persona ---- levanta, pega en 0,3 y vuelve. El giro del pecho y la cabeza se suma al del paso */
 function golpeTP(TJ,K){
-  const u=K.golpeK,Q=(K.golpeQ||PEG.derecha).tp,mano=!!K.golpeQ,up=Math.min(1,u/(mano?0.15:0.24)),ba=mano?AR.carga>0?0:clamp((u-0.19)/0.13,0,1):clamp((u-0.27)/0.22,0,1),m=i=>lerp(lerp(0.6,Q.alza[i],up),Q.pega[i],ba);
-  TJ.shRX=m(0);TJ.elR=m(1);TJ.shRZ=m(2);
-  const giro=lerp(Q.alza[3]*up,Q.pega[3],ba);TJ.chRY+=giro;TJ.hdRY-=giro*0.75;TJ.chRX+=lerp(Q.alza[4]*up,Q.pega[4],ba);
+  const u=K.golpeK,Q=(K.golpeQ||PEG.derecha).tp,mano=!!K.golpeQ,up=Math.min(1,u/(mano?0.15:0.24)),ba=mano?AR.carga>0?0:clamp((u-0.19)/0.13,0,1):clamp((u-0.27)/0.22,0,1),va=1-suave(clamp((u-0.55)/0.45,0,1)),m=(i,b)=>lerp(b,lerp(lerp(b,Q.alza[i],up),Q.pega[i],ba),va); // va: al final el brazo vuelve a la guardia, no se queda abajo
+  TJ.shRX=m(0,0.55);TJ.elR=m(1,1.15);TJ.shRZ=m(2,0);if(K.fir)TJ.shRX+=0.65*(1-K.fir.q)*ba*va; // corriendo el tronco va echado adelante: el golpe cruza más arriba, no entre las piernas
+  // la izquierda va al frente mientras carga y se recoge al pegar: equilibra y suma giro
+  const iz=up*(1-ba)*va,re=ba*va;TJ.shLX=lerp(TJ.shLX,0.95,iz)-0.65*re;TJ.elL=lerp(lerp(TJ.elL,1.25,iz),1.5,re);TJ.shLZ=lerp(lerp(TJ.shLZ,0.12,iz),-0.35,re);
+  const giro=lerp(Q.alza[3]*up,Q.pega[3],ba)*va;TJ.chRY+=giro;TJ.hdRY-=giro*0.75;TJ.chRX+=lerp(Q.alza[4]*up,Q.pega[4],ba)*va;
 }

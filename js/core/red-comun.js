@@ -2,7 +2,7 @@
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const RED_VERSION=94; // subirlo si cambia el formato de los mensajes
+const RED_VERSION=95; // subirlo si cambia el formato de los mensajes
 // vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
   {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/retratos/athlete.jpg",rol:"Velocidad",desc:"Corre más que nadie, embiste y tiende cables para el equipo."},
@@ -29,7 +29,7 @@ const _rinp={};
 // valores que deciden el movimiento: el servidor se los manda a su dueño y el navegador los compara con lo que predijo
 const RED_FIS=["x","y","z","vx","vy","vz","face","coyote","buffer","airJumps","dashes","dashT","dashCd","slideT","wallT","wallNx","wallNz",
 "flipT","flipDur","flipAxis","flipDir","lead","jt","jside","sta","staDelay","mom","skidT","skidDir","cutA","plantT","plantDir","cutCool","aimT",
-"trF","trU","trH","trX","trY","trZ","trG","trA","huT","huD","huK", // trepar la Torre: torre-mover.js
+"trF","trU","trH","trX","trY","trZ","trG","trA","trN","huT","huD","huK", // trepar la Torre: torre-mover.js
 "peso","regen","viT","agT","marT", // red-ciclo.js · agT: agarrado por el Ariete · marT: mareado por La Camilla
 "tiZ","tiU","tiD","inT","quT","camT","plT","plN","adT","maT","puT"]; // habilidades.js: tirolesa (cuál, avance, sentido), segundo aire, espera del quiebre, camuflaje, placa (segundos y golpes que le quedan), urgencia, marcha y arma a punto
 const RED_FIS_B=["onGround","sliding","wallTouch","rising","jlock","exh","sprinting","sigilo","inmovil","pm","camina","arrastra"]; // arrastra: caído, pero puede moverse por el suelo · pm: está en el refugio PM-01
@@ -41,7 +41,7 @@ function redLeer(s,num,log){let b=0;log.forEach((k,i)=>{if(s[k])b|=1<<i;});const
 function redPoner(s,num,log,a){num.forEach((k,i)=>{s[k]=a[i];});const b=a[num.length];log.forEach((k,i)=>{s[k]=!!(b&1<<i);});s.trepa=s.trF>0?s.trA:null;}
 function redComandoValido(c){
   return Array.isArray(c)&&c.length===6&&c.every(Number.isFinite)&&Number.isInteger(c[0])&&Math.abs(c[1])<=1&&Math.abs(c[2])<=1&&
-    Number.isInteger(c[3])&&c[3]>=0&&c[3]<1024&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&(Math.abs(c[5])<=USE.length||c[5]===TREPA_SUBE||c[5]===TREPA_BAJA||c[5]===EMBESTIDA||c[5]===CUERDA||c[5]===QUIEBRE||c[5]>=PM_USO&&c[5]<PM_USO+PMR.pasos.length||puertaComandoValido(c[5]));
+    Number.isInteger(c[3])&&c[3]>=0&&c[3]<1024&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&(Math.abs(c[5])<=USE.length||trepaComando(c[5])||c[5]===EMBESTIDA||c[5]===CUERDA||c[5]===QUIEBRE||c[5]>=PM_USO&&c[5]<PM_USO+PMR.pasos.length||puertaComandoValido(c[5]));
 }
 // a dónde lleva un punto de uso (ascensor, puerta): null si no mueve a nadie (por ejemplo, si solo da un aviso).
 // Sin corriente en la Torre, ["hueco", piso]: se trepa (torre-mover.js).
@@ -60,7 +60,7 @@ function redPasoYa(j,c,dt){
   const s=j.st,b=c[3];
   j.cam.yaw=c[4];j.fp=!!(b&RED_BOT.fp);
   if(c[5]>=PU_BASE){if(!puertaComando(s,c[5]))j.puMal=((c[5]-PU_BASE)>>2)+1;} // rechazada: se le recuerda cómo está
-  else if(c[5]===TREPA_SUBE||c[5]===TREPA_BAJA){if(c[5]===TREPA_BAJA||!misionCarga(j))trepaEmpezar(s,c[5]===TREPA_SUBE?1:-1);}
+  else if(trepaComando(c[5])){const n=c[5]-TREPA_SUBE,baja=n&1;if(baja||!misionCarga(j))trepaEmpezar(s,baja?-1:1,n>>1);}
   else if(c[5]>=PM_USO){const a=pmDestino(s,c[5]-PM_USO);if(a){pmPoner(s,a);cajasRefugio=s.pm?PMR.cajas:null;}}
   else if(c[5]===EMBESTIDA){if((j.vocacion||prog.voc)==="atleta")cargaSalta(s,c[4]);}
   else if(c[5]===CUERDA){if(!misionCarga(j))cuerdaEmpezar(s);}

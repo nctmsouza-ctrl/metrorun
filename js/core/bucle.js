@@ -64,7 +64,7 @@ escenas=createSceneManager({
   },
   onSave:saveSession
 });
-alijoInstalar();oficioInstalar(escenas.get("metro-pm01").interactables);vestidorInstalar();conductorInstalar();enfermeriaInstalar();oficiosInstalar();rescInstalar();zonasInstalar();piezasInstalar();pendInstalar();tableroInstalar();introInstalar();filtroInstalar();senalInstalar();caceriaInstalar();calleInstalar();
+alijoInstalar();oficioInstalar(escenas.get("metro-pm01").interactables);vestidorInstalar();conductorInstalar();enfermeriaInstalar();oficiosInstalar();rescInstalar();zonasInstalar();piezasInstalar();pendInstalar();tableroInstalar();introInstalar();lineaInstalar();kimInstalar();filtroInstalar();senalInstalar();caceriaInstalar();calleInstalar();
 pmInstalar(escenas);
 // deja compilando los materiales de una escena, con el personaje y sus luces adentro. El programa depende de cuántas luces hay: sin ellas se
 // compila todo de nuevo para una cuenta que no existe, y el juego se pega unos 10 s (pasaba al cargar una Pesadilla estando en PM-01)
@@ -133,7 +133,7 @@ function frame(now){
     updCombat(dt);
   }else pendSalto=pendDesliza=false;
   updCiclo(dt);
-  updAvanzadas(dt);updEstanque(dt,inp);updConductor(dt);updFiltro(dt);updSenal(dt);updCaceria(dt);updRescates(dt);updZonasPM(dt);updPend(dt);updSalida(dt);updMinijuego(dt);updMisionesRed();updHab(dt);updComunidades(dt);updDialogos(dt);updCalle(dt);inventario.cuadro(dt);
+  updAvanzadas(dt);updEstanque(dt,inp);updConductor(dt);updLinea(dt);updFiltro(dt);updSenal(dt);updCaceria(dt);updRescates(dt);updZonasPM(dt);updPend(dt);updSalida(dt);updMinijuego(dt);updMisionesRed();updHab(dt);updComunidades(dt);updDialogos(dt);updCalle(dt);inventario.cuadro(dt);
   {const al=(started&&!paused)||enRed?clamp(acc/FIX,0,1):1,jx=st.x-PS.x,jy=st.y-PS.y,jz=st.z-PS.z;
    if(jx*jx+jy*jy+jz*jz>9||PS.x===0&&PS.z===0){IP.x=st.x;IP.y=st.y;IP.z=st.z;}else{IP.x=PS.x+jx*al;IP.y=PS.y+jy*al;IP.z=PS.z+jz*al;}
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}

@@ -4,7 +4,10 @@
 "use strict";
 // trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la azotea · 4 de la azotea a la escala
 const TREPA_FASE=[null,"entra","escala","sale","baja"];
-const TREPA_SUBE=90001,TREPA_BAJA=90002; // comandos "usar" de la red
+const TREPA_SUBE=90001,TREPA_BAJA=90002; // comandos "usar" de la red. Cada escala usa dos: + 2 por su número
+const TREPAS=[{get q(){return CONFIG.avanzadas.torre.trepa;},get techo(){return CONFIG.avanzadas.torre.techo;}}]; // las escalas del mapa: {q, techo}. s.trN dice cuál se está usando
+if(LIN_ON)TREPAS.push({q:LIN_.escala,techo:LIN_.escala.techo}); // la del mall chico, para «La línea»
+const trepaComando=n=>n>=TREPA_SUBE&&n<TREPA_SUBE+2*TREPAS.length;
 const torreGiro=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)); // por el lado corto
 const torreOcupado=s=>s.trF>0||s.huT>0||s.tiZ>0;
 function torreSuelta(s){s.trF=s.trU=s.huT=s.tiZ=0;s.trepa=null;}
@@ -12,11 +15,11 @@ function torreSuelta(s){s.trF=s.trU=s.huT=s.tiZ=0;s.trepa=null;}
 function torrePiso(k){const antes=tpCaptura;tpCaptura=[];try{irPiso(k);return tpCaptura[0];}finally{tpCaptura=antes;}}
 // escala de la fachada: hacia dónde mira el que trepa (g; sin "giro", al sur) y dónde llega arriba
 const trepaDe=q=>{const g=q.giro??Math.PI;return {g,fx:-Math.sin(g),fz:-Math.cos(g),xT:q.xTecho??q.x};};
-// d: 1 desde la calle, -1 desde la azotea. Devuelve false si no está donde parte la escala
-function trepaEmpezar(s,d){
-  const C=CONFIG.avanzadas.torre,q=C.trepa,y=d>0?0:C.techo;
+// d: 1 desde la calle, -1 desde la azotea · n: cuál escala. Devuelve false si no está donde parte
+function trepaEmpezar(s,d,n=0){
+  const C=TREPAS[n],q=C.q,y=d>0?0:C.techo;
   if(torreOcupado(s)||Math.hypot(s.x-(d>0?q.x:trepaDe(q).xT),s.z-(d>0?q.z:q.zTecho))>3.4||Math.abs(s.y-y)>2.5)return false;
-  Object.assign(s,{trF:d>0?1:4,trU:0,trH:d>0?0.17:C.techo+1.5,trX:s.x,trY:s.y,trZ:s.z,trG:s.face,trA:0,trepa:0});
+  Object.assign(s,{trF:d>0?1:4,trU:0,trH:d>0?0.17:C.techo+1.5,trX:s.x,trY:s.y,trZ:s.z,trG:s.face,trA:0,trN:n,trepa:0});
   s.sliding=s.sigilo=s.camina=false;s.dashT=s.slideT=s.flipT=0;sfx("clava");
   return true;
 }
@@ -34,12 +37,12 @@ function torreMover(s,dt,inp,voc){
   if(s.huT>0)return huecoPaso(s,dt);
   if(!(s.trF>0))return false;
   if(s.hp<=0||s.inmovil){torreSuelta(s);return false;} // lo botaron: cae
-  const C=CONFIG.avanzadas.torre,q=C.trepa,t=CONFIG.avanzadas.trepar,tope=C.techo+1.5,azotea=C.techo+0.02,antes=s.trH,{g:mira,fx,fz,xT}=trepaDe(q),x=q.x+fx*0.22,z=q.z+fz*0.22; // x, z: pegado a la escala, para que las manos lleguen
+  const C=TREPAS[s.trN]||TREPAS[0],q=C.q,t=CONFIG.avanzadas.trepar,alto=(C.techo+1.5)/(TREPAS[0].techo+1.5),tope=C.techo+1.5,azotea=C.techo+0.02,antes=s.trH,{g:mira,fx,fz,xT}=trepaDe(q),x=q.x+fx*0.22,z=q.z+fz*0.22; // x, z: pegado a la escala, para que las manos lleguen
   s.vx=s.vy=s.vz=0;s.onGround=false;s.wallTouch=false;s.sprinting=false;
   if(s.trF===2){
     if(inp.jumpPressed){torreSuelta(s);s.vx=-2.5*fx;s.vz=-2.5*fz;s.vy=1.5;sfx("cut");return true;} // se suelta, despegándose de la fachada
     const dir=inp.iz>0.3?1:inp.iz<-0.3?-1:0;
-    s.trH=clamp(s.trH+dir*dt*(dir>0?tope/(t[voc]||t.otros):tope/t.bajar),0.17,tope);
+    s.trH=clamp(s.trH+dir*dt*(dir>0?tope/(t[voc]||t.otros):tope/t.bajar)/alto,0.17,tope);
     s.x=x;s.y=s.trH;s.z=z;s.face=mira;
     s.trA+=Math.sign(s.trH-antes)*Math.min(Math.abs(s.trH-antes)/1.6,2.5*dt)*Math.PI*2; // una brazada por lado cada 1,6 m
     if(Math.floor(antes/0.8)!==Math.floor(s.trH/0.8))sfx("cut");

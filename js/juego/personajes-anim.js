@@ -438,7 +438,7 @@ function actitud(s,hv,K){
 // cómo se sostiene el arma larga (solo dibujo): ángulos del brazo derecho y giro del arma en reposo (rx abajo, ry hacia la izquierda)
 const SOSTEN={shRX:-0.2,elR:1.75,shRZ:-0.1,rx:-0.28,ry:1.2,aShRX:0.95,aElR:1.9,aShRZ:-0.35,aChRY:-0.5,aHdRY:0.45,atras:0.17};
 // 0: las dos manos en el arma · 1: el arma cruzada al pecho en la derecha y la izquierda braceando
-function correBrazos(hv){const b=CONFIG.carrera.brazos;return suave((hv-b[0])/Math.max(0.1,b[1]-b[0]));}
+function correBrazos(hv,s,K){const b=CONFIG.carrera.brazos,p=s&&s.sprinting&&K.pk;return Math.max(suave((hv-b[0])/Math.max(0.1,b[1]-b[0])),p?suave(p.arr*1.6)*p.w:0);} // partiendo a sprint, el arma sube al pecho desde el primer paso: si no, se cruzaba con el muslo
 function brazosArma(s,hv,K){
   const TJ=K.TJ,I=K.arma&&ARMAS3D.INFO[K.arma];
   if(K.bulto){K.apuntaT=K.llevaT=0;TJ.chRY*=0.3;TJ.hipsRX*=0.35;TJ.spRX*=0.35;TJ.chRX=TJ.chRX*0.35+0.06;return;} // con un bulto en las manos: el tronco firme y algo hacia atrás (personajes-carga.js)
@@ -457,7 +457,7 @@ function brazosArma(s,hv,K){
     return;
   }
   if(s.sliding)return;
-  const corre=s.onGround?correBrazos(hv):0;
+  const corre=s.onGround?correBrazos(hv,s,K):0;
   if(r>0){ // recarga: el arma al pecho y la mano izquierda va y viene
     const v=Math.sin(r*Math.PI*3);
     TJ.shRX=0.55;TJ.elR=1.35;TJ.shRZ=-0.1;TJ.shLX=0.6+0.2*v;TJ.elL=1.35+0.35*v;TJ.shLZ=0.5;TJ.hdRX-=0.18;
@@ -484,7 +484,7 @@ function poseArma(s,hv,dt,K){
   _qA.copy(K.hips.quaternion).multiply(K.spine.quaternion).multiply(K.chest.quaternion).multiply(K.armR.sh.quaternion)
     .multiply(K.armR.el.quaternion).multiply(K.armR.wr.quaternion).conjugate();
   if(K.ag){ // poseArmaIK cruza el arma al pecho entre 7,5 y 9,5 m/s: se le pasa esa rapidez según correBrazos
-    const c=s.onGround?correBrazos(hv):0,A=K.armL,q=_izq;q[0].copy(A.sh.quaternion);q[1].copy(A.el.quaternion);q[2].copy(A.wr.quaternion);
+    const c=s.onGround?correBrazos(hv,s,K):0,A=K.armL,q=_izq;q[0].copy(A.sh.quaternion);q[1].copy(A.el.quaternion);q[2].copy(A.wr.quaternion);
     poseArmaIK(s,7.5+2*c,dt,K,I,k);
     // arma larga corriendo (menos la ballesta, cuyas palas estorban): la izquierda suelta el guardamano y vuelve a su braceo; al apuntar o recargar, la toma de inmediato
     _izq[0].premultiply(_qB.setFromAxisAngle(_ejeZ,-0.16*c)); // el brazo que bracea, algo más abierto
@@ -505,7 +505,7 @@ function poseArma(s,hv,dt,K){
   const libre=I.tipo==="dos"?1-K.llevaW:r>0?0:1-w;
   g.quaternion.copy(_qA).slerp(_qB,clamp(libre,0,1));
   // la mano izquierda toma el guardamano (solo dibujo): suelta al correr fuerte, al recargar y en las acrobacias
-  const quiere=I.tipo==="dos"&&!r?Math.max(w,K.llevaW*(1-correBrazos(hv))):0;
+  const quiere=I.tipo==="dos"&&!r?Math.max(w,K.llevaW*(1-correBrazos(hv,s,K))):0;
   K.ikW=(K.ikW||0)+(quiere-(K.ikW||0))*k;
   manoIzqIK(K,K.ikW);
 }

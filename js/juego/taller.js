@@ -90,7 +90,7 @@ function armTope(j,dt){
 
 /* ---- el banco y los sobrevivientes. A: alijo · js: los de la sala · avisa(e): lo que pasó ---- */
 const hayOficio=(A,o)=>!!A.gente&&A.gente.includes(o);
-const reparaRinde=A=>Math.min(1,TAL_.repara.rota*(hayOficio(A,"mecanico")?OFI_.mecanico.repara:1)*(A.lleva==="herramientas"?TAL_.reparaTren:1)); // cuánto arregla un arma rota: Nacho y las herramientas del tren (senalDon) se multiplican
+const reparaRinde=A=>Math.min(1,TAL_.repara.rota*(hayOficio(A,"mecanico")?OFI_.mecanico.repara:1)*(A.lleva==="herramientas"?TAL_.reparaTren:1)/(A.linea?LIN_.fuerte:1)); // cuánto arregla un arma rota: Nacho, las herramientas del tren (senalDon) y la línea con El Tendido encima (lineaDon) se multiplican
 // con qué se puede reparar id: [{con: qué se desarma, queda: gasto con que queda}], la mejor primero
 const reparaCon=(M,id,A)=>{const g=armGasto(M,id);return !g?[]:[[id,TAL_.repara.igual],["rota",reparaRinde(A)]].filter(([c])=>A.stock[c]>0).map(([con,k])=>({con,queda:Math.max(0,Math.round((g-k)*100)/100)}));};
 const reparaApuro=(M,id,A)=>armGasto(M,id)>=TAL_.avisa&&!!CONFIG.armas[id].mun&&!reparaCon(M,id,A).length; // el juego avisó y no hay otra que desarmar: arreglo a la rápida (TAL_.apuro)

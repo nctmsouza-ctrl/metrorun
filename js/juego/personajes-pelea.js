@@ -1,0 +1,42 @@
+/* Metrorunners · js/juego/personajes-pelea.js — pelear con todo el cuerpo: de pie, quien apunta o pega se planta (un pie adelante, rodillas sueltas, cadera de lado) y
+   cada golpe cuerpo a cuerpo parte en la cadera: carga atrás, se va el peso adelante con un paso y recién entonces llega el brazo.
+   peleaAnda decide cuánto manda; peleaPone suma cadera y tronco después de la postura; pieReposo planta los pies donde diga peleaPie, así nada resbala.
+   Solo dibujo: no cambia puntería, alcance, velocidad ni red. En primera persona no hace nada. Números en CONFIG.pelea.planta y en "cp" de cada golpe.
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+const PLA_=CONFIG.pelea.planta;
+// K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [giro de la cadera, adelante, baja] de este golpe, alisado
+const firDe=K=>K.fir||(K.fir={w:0,q:1,ap:0,t:9,c:[0,0,0],puso:false});
+// dónde va la cadera en este punto del golpe (u de 0 a 1; pega en 0,3): se adelanta al brazo
+function peleaGolpe(Q,u){
+  const C=Q.cp,up=suave(Math.min(1,u/0.13)),ba=suave(clamp((u-0.15)/0.13,0,1)),va=1-0.75*suave(clamp((u-0.55)/0.45,0,1));
+  return [0,1,2].map(i=>lerp(C.alza[i]*up,C.pega[i],ba)*va);
+}
+function peleaAnda(s,hv,dt,K){
+  const F=firDe(K),I=K.arma&&ARMAS3D.INFO[K.arma],pega=!!I&&I.tipo==="golpe"&&!I.lanzable&&K.golpeK>0,apunta=(s.aimT>0||K.carga)&&!!I&&I.tipo!=="golpe";
+  const libre=s.onGround&&!s.sliding&&!s.inmovil&&!K.libre&&!K.bulto&&!K.gesto&&s.trepa==null&&!(s.flipT>0)&&!(s.dashT>0)&&!(s.skidT>0)&&!(K.caeW>0||K.reW>0);
+  F.t=pega||apunta?0:F.t+dt;
+  const on=libre&&F.t<PLA_.queda?1:0,va=(n,a,v)=>{F[n]+=(a-F[n])*(1-Math.exp(-v*dt));};
+  va("w",on,on?PLA_.entra:libre?PLA_.sale:16);va("q",1-suave(clamp((hv-0.3)/1.7,0,1)),16);if(F.t<PLA_.queda)va("ap",I&&I.tipo!=="golpe"?1:0,14);
+  const c=pega&&libre?peleaGolpe(K.golpeQ||PEG.derecha,K.golpeK):[0,0,0],k=1-Math.exp(-(pega?42:9)*dt);
+  for(let i=0;i<3;i++)F.c[i]+=(c[i]-F.c[i])*k;
+}
+function peleaPone(s,K){
+  const F=K.fir;if(!F)return;const {hips,spine,chest,neck,head}=K;
+  const w=K===CUERPO&&FPC.on||s.inmovil?0:F.w*(1-(K.agaW||0)),q=w*F.q,G=F.c;
+  if(w<0.004){if(F.puso){hips.position.z=0;F.puso=false;}return;}
+  if(!(K.golpe&&K.golpe.z0))hips.position.z=0; // golpePone ya la dejó en su lugar
+  F.puso=true;
+  // plantado: la cadera de lado y más abajo; el pecho y la cabeza siguen al frente
+  const lado=PLA_.lado*q*lerp(0.6,1,F.ap),giro=G[0]*w,cad=giro*lerp(0.25,1,F.q);
+  hips.rotation.y+=cad-lado;chest.rotation.y+=lado+(giro-cad)*0.8;head.rotation.y-=giro*0.8;
+  hips.position.y-=(PLA_.baja+G[2])*q;hips.position.z-=G[1]*q;
+  const inc=(PLA_.inclina+0.7*G[1])*w;spine.rotation.x-=inc*0.5;chest.rotation.x-=inc*0.5;neck.rotation.x+=inc*0.4;head.rotation.x+=inc*0.5;
+  // con arma larga, la cara baja a la mira
+  if(F.ap>0.01&&K.apuntaW>0.01&&K.arma&&ARMAS3D.INFO[K.arma].tipo==="dos"){const a=K.apuntaW*w,M=PLA_.mira;neck.rotation.x-=M[0]*a;head.rotation.x+=M[0]*0.8*a;head.rotation.z-=M[1]*a;}
+}
+// lugar de un pie plantado (i: 0 izquierdo, 1 derecho; respecto del cuerpo). Devuelve cuánto manda
+function peleaPie(K,i,p){
+  const F=K.fir;if(!F||F.w<0.01)return 0;const w=F.w*(1-(K.agaW||0)),P=PLA_.pies[i];
+  p.x=lerp(p.x,P[0],w);p.z=lerp(p.z,P[1]-(i?0.15:1.1)*Math.max(0,F.c[1]),w);return w;
+}

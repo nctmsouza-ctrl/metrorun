@@ -327,7 +327,7 @@ const PRUEBAS = {
           animarCuerpo(s, K, dt, { ix: 0, iz: anda ? 1 : 0 }, { x: s.x, y: s.y, z: s.z }, false); K.player.updateMatrixWorld(true);
           const R = K.paso, yc = K.hips.position.y, tr = -(K.spine.rotation.x + K.chest.rotation.x), en = t.toFixed(2);
           for (const l of ['L', 'R']) { const g = K['leg' + l]; g.to.getWorldPosition(w); if (w.x !== w.x) m.nan++; if (s.onGround && 3 * V - w.y > m.hunde) { m.hunde = 3 * V - w.y; m.hundeEn = en; }
-            if (s.onGround && R.on && R.g > 0.9 && R['f' + l] < R.dur && t - tCae > 0.1) { if (!F[l]) F[l] = w.clone(); else { const q = Math.hypot(w.x - F[l].x, w.z - F[l].z); if (q > m.patina) { m.patina = q; m.cuando = en; } } } else F[l] = null; }
+            if (s.onGround && R.on && !(K.repOk && K.rep) && R.g > 0.9 && R['f' + l] < R.dur && t - tCae > 0.1) { if (!F[l]) F[l] = w.clone(); else { const q = Math.hypot(w.x - F[l].x, w.z - F[l].z); if (q > m.patina) { m.patina = q; m.cuando = en; } } } else F[l] = null; }
           for (const n of ['head', 'chest', 'hips']) { K[n].getWorldPosition(w); const q = [w.x - s.x, w.y - s.y, w.z - s.z]; if (A[n]) { const v = Math.hypot(...q.map((x, i) => x - A[n][i])) / dt; if (v > m.salto) { m.salto = v; m.saltoEn = n + ' ' + en; } } A[n] = q; }
           if (t > 0.5 && t < 0.9) { m.arranque = Math.min(m.arranque, yc); m.inclina = Math.max(m.inclina, tr); } if (t > 2 && t < 2.5) { m.sprint += yc / (0.5 * hz); m.vuelo = Math.max(m.vuelo, (Math.PI - R.dur) / s.omS); }
           if (t > 2.8 && t < 3.1) m.ladea = Math.max(m.ladea, Math.abs(K.hips.rotation.z)); if (t > 6) m.frena = Math.max(m.frena, -tr);

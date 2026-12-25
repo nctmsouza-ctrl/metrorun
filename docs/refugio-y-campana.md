@@ -73,7 +73,7 @@ Coop: todos despiertan juntos (empieza cuando el anfitrión aprieta Jugar); quie
 
 Números en `CONFIG.avanzadas.luz`; reglas en `js/juego/avanzadas.js`, pantalla en `js/juego/luz-vista.js`. Probar directo, solo: `?mision=voto` (parte en el tablero con la torre ganada; no toca la partida guardada). Pruebas: `node tests/primera-hora.js`, `node tests/red-primera-hora.js`.
 
-**Orden de la campaña (Matías, 2026-12-25):** Corriente, Agua, La línea (por hacer), El filtro prestado, Último turno, La señal. Nadie habla del tren ni de irse antes de «Último turno». Guion aprobado: https://claude.ai/artifact/3J7xhZxpTRtxHg9qbD2ytL
+**Orden de la campaña (Matías, 2026-12-25):** Corriente, Agua, La línea, El filtro prestado, Último turno, La señal. Nadie habla del tren ni de irse antes de «Último turno». Guion aprobado: https://claude.ai/artifact/3J7xhZxpTRtxHg9qbD2ytL
 
 ### «Último turno» (en bruto, hecha, por jugar)
 Es la cuarta por ahora: se abre al cerrar «El filtro prestado»; Rubén la da por radio, solo escrita. Se entra por el final del andén poniente de PM-01 o caminando por la vía hacia esa boca (`conBoca`). Números en `CONFIG.conductor`; reglas en `js/juego/conductor.js`, pantalla en `conductor-vista.js`, túnel en `js/mundo/tunel-l5.js` (lejos del mapa, a ras de suelo: en la escena del refugio no puede haber enemigos).
@@ -99,6 +99,18 @@ En la base la llave corre, Catalina se lava las manos y se oye un motor lejos. N
 **Dónde quedó el pozo:** en el Maipú real va en la explanada de La Colonia (x 36–80, z 190–214), porque donde estaba lo tapaban la vereda y las casas. Para moverlo basta `CONFIG.estanque.real` (hoyo, y zona y tapas del Ahogado durante la misión); el cambio va solo en el commit d214070. `node tests/estanque.js` comprueba que se baja y se sube.
 
 Atajos, no guardan: `?mision=bombeo`, `bombeo-palanca`, `bombeo-llave` (la pelea), `bombeo-grieta`, `bombeo-tapa` y `bombeo-cierra` (después de cada decisión).
+
+### «La línea», El Tendido (nueva, 2026-12-25, por jugar)
+
+Es la **tercera**: se abre con «Agua» hecha y pide a Nacho en la base. La misión pone la noche y la hora; al terminar, el reloj sigue. Uno corta y otro une arriba; a solas corta Nacho.
+1. **El interruptor:** quien corta mantiene E. El foco rojo de los empalmes dice que el cable está vivo: unir así da la corriente. Se sube por la escala de la fachada de enfrente y se unen tres empalmes.
+2. **La pelea:** El Tendido viene por los techos. En los techos se queda, salvo que baje por quien corta.
+3. **El hueco:** no muere. Vuelve a sostener las dos puntas del cable, y alguien lo releva mientras Rubén dice «Aguanta un poco más». Al lado está su radio; abajo, Nacho confirma que esa voz es la de Rubén.
+4. **La decisión:** **E dar la corriente** con él en la línea (en el taller, un arma rota arregla más; sigue rondando y se abre su cacería) o **Q bajarlo** (descansa y no vuelve, y deja cobre). Con cualquiera, Maipú entero se enciende once segundos.
+
+En la base queda legible el horario de trenes, con una hora encerrada a mano: nadie lo comenta. Números en `LIN_` (`linea.js`, las reglas); se ve en `linea-vista.js` y `linea-piezas.js`; las luces de la ciudad, `linMaipu`. Se guarda en `linea`. Sus frases están solo escritas, sin voz. Atajos, no guardan: `?mision=linea`, `linea-techo`, `linea-pelea`, `linea-aguanta`, `linea-radio`, `linea-luz`. Pruebas: `tests/linea.js` y `tests/red-linea.js`.
+
+**Kim (Matías, 2026-12-25):** la hija de Rubén, runner contra su voluntad; salió a una misión y no volvió, y nunca se sabe qué le pasó. Él inventó misiones para que sus runners recorrieran la zona, y murieron. Lo que te pide a ti es real y sirve por sí solo («no quiero que te mande a misiones basura»). Su casillero está detrás de Rubén desde el principio (`kim-vista.js`).
 
 ### «El filtro prestado», Elisa (2026-12-22, por jugar)
 

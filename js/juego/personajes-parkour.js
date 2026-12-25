@@ -6,7 +6,7 @@
 // K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tronco (rad) · cae: resorte de la caída (m) · aire, vy: cómo venía
 function parkourAnda(s,hv,dt,K){
   const E=CONFIG.parkour[K.voc];if(!E){K.pk=null;return;}
-  const p=K.pk&&K.pk.E===E?K.pk:(K.pk={E,w:0,arr:0,dobla:0,tr:muelle(E.resorte,0.45),cae:muelle(15,0.62),aire:false,vy:0,entra:0,baja:0,corre:0});
+  const p=K.pk&&K.pk.E===E?K.pk:(K.pk={E,w:0,arr:0,dobla:0,tr:muelle(E.resorte,0.45),cae:muelle(15,0.62),aire:false,vy:0,entra:0,baja:0,corre:0,freno:0});
   const libre=!s.sliding&&!(s.flipT>0)&&!(s.dashT>0)&&s.trepa==null&&!s.inmovil&&!(K.caeW>0||K.reW>0),piso=s.onGround&&libre&&!(s.skidT>0),at=K.rumbo?K.rumbo.atW:0;
   const va=(n,a,v)=>{p[n]+=(a-p[n])*(1-Math.exp(-v*dt));};
   va("w",libre&&!(s.skidT>0)&&!s.sigilo&&!s.camina&&!s.pasea?1:0,14);va("corre",piso?clamp((hv-2.2)/2,0,1):0,14);
@@ -20,7 +20,7 @@ function parkourAnda(s,hv,dt,K){
   p.aire=!s.onGround;if(!s.onGround)p.vy=s.vy;
   // el tronco va atrasado respecto de los pies: se echa adelante al acelerar, atrás al frenar, y se pasa un poco antes de asentarse
   const meta=piso?clamp(s.acc*0.011,-E.frena,0.2)*(1-1.6*at):0;p.tr.x-=meta;muelleAnda(p.tr,dt);p.tr.x+=meta;muelleAnda(p.cae,dt);
-  const freno=clamp(-s.acc/24,0,1)*clamp(hv/3,0,1);
+  const freno=piso?clamp(-s.acc/20,0,1)*clamp(hv/3,0,1):0;va("freno",freno,freno>p.freno?22:9);
   p.baja=p.w*clamp(E.bajaArranque*p.arr+E.bajaGiro*Math.abs(p.dobla)+E.bajaFreno*freno+Math.max(-0.02,p.cae.x),-0.02,0.2);
 }
 // pasos por segundo: más cortos y seguidos al arrancar, más largos y con más vuelo en sprint
@@ -30,7 +30,7 @@ function parkourPose(s,hv,K){
   const p=K.pk,R=K.paso,TJ=K.TJ;if(!p||p.w<0.01)return;
   const E=p.E,g=p.corre*p.w,m=(R.on?R.m:0)*p.w,in_=E.inclina*g*(1-(K.rumbo?K.rumbo.atW:0))+0.3*p.arr*p.w+p.tr.x*p.w+1.3*Math.max(0,p.cae.x)*p.w;
   const ya=-TJ.spRX-TJ.chRX,q=(ya+in_)*p.entra*(1-0.55*(R.lado||0)),mas=(q>0?E.tronco*Math.tanh(q/E.tronco):q)*g+ya*p.entra*(1-g)-ya; // con tope suave: ni el arranque más fuerte lo dobla en dos. De lado, más erguido: apunta
-  TJ.spRX-=mas*0.5;TJ.chRX-=mas*0.5;TJ.hdRX+=mas*0.85; // la vista queda en el horizonte
+  TJ.hipsRX+=E.frena*0.9*p.freno*p.w*(1-(K.rumbo?K.rumbo.atW:0));TJ.spRX-=mas*0.5;TJ.chRX-=mas*0.5;TJ.hdRX+=mas*0.85; // la vista queda en el horizonte
   const k=1+(E.brazos*(0.6+0.4*m)+0.35*p.arr)*g;for(const n of ["shLX","shRX"])TJ[n]=-0.1+(TJ[n]+0.1)*k; // los brazos impulsan
   TJ.chRY*=1+E.hombros*g;TJ.hdRY-=TJ.chRY*E.hombros*0.4*g;
   const d=p.dobla*p.w;TJ.hipsRZ+=d*E.ladea+s.bank*0.45*((ACTITUD[K.voc]?.cad??1)-1)*p.w;TJ.chRY+=d*0.22;TJ.hdRY+=d*0.2; // dobla con todo el cuerpo: los pies quedan por fuera y el hombro entra primero
