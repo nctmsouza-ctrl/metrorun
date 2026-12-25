@@ -101,7 +101,7 @@ const BTV_VERDAD=["Apaguen eso un rato.","Don Washington lo anota todo, así que
   "Kim es mi hija. Quería ser runner, y yo le dije que no. Todos los días le dije que no.","Un día salió igual. Y no volvió.",
   "Entonces empecé a mandar gente, siempre para el mismo lado, y a cada uno le inventé una misión. Si les decía la verdad, me iban a decir que ya era tarde.",
   "Eran los míos. Me creían. Yo les pedía que aguantaran un poco más, y aguantaban.","Ustedes los conocieron. Una puerta, una grieta, un cable, una lista, un portón. Ahí se quedaron, haciéndome caso.",
-  "Esto se lo tenía listo. Le dije que no había de su talla.","A ustedes no les inventé nada: el agua era agua. Pero siempre los mandé para allá, y eso no se los dije.","Eso era. Vayan a prender ese tren."];
+  "Me lo pedía por escrito, para que yo no me hiciera el leso. Guardé todos los papeles. El último no lo alcancé a contestar.","A ustedes no les inventé nada: el agua era agua. Pero siempre los mandé para allá, y eso no se los dije.","Eso era. Vayan a prender ese tren."];
 const BTV_VT=(()=>{let t=1.2;const R=CONFIG.radio;return BTV_VERDAD.map(s=>{const a=t;t+=s.length/R.letras+clamp(s.length/R.lectura,R.minimo,R.maximo)+0.5;return a;}).concat(t);})(); // a qué segundo va cada frase
 const BTV_KIM=[BTV_VT[2]-1.6,BTV_VT[7]-1.2,BTV_VT[8]+0.8]; // se vuelve hacia el casillero · lo abre · se vuelve hacia ellos
 const btvAbierto=()=>CON.p.ver===1||BTV.verT>BTV_KIM[1];
