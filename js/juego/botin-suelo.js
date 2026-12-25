@@ -13,7 +13,7 @@ const sueloLejos=(c,j)=>Math.abs(j.st.y-(c.y||0))>SUE.piso?1e9:Math.hypot(j.st.x
 
 /* ---- qué hay ---- */
 // una mochila de mentira que solo sabe qué armas lleva ese jugador: en red el servidor no conoce la de verdad, así que van las de su vocación
-const sueloMochila=j=>{const L=armasDe(j.vocacion||prog.voc);return{ranura:r=>L.find(id=>ARMAS[id].ranura===r)||null,quantity:()=>0};};
+const sueloMochila=j=>{const L=armasMias({voc:j.vocacion||prog.voc,base:j.prog?.base});return{ranura:r=>L.find(id=>ARMAS[id].ranura===r)||null,quantity:()=>0};};
 // {cosa: cantidad} → objetos que se ven: de a una, o en montones como dice "monton"; la munición va entera en su caja
 function sueloParte(todo){
   const L=[];

@@ -15,7 +15,7 @@ function otroLetrero(j){
   const c=document.createElement("canvas"),g=c.getContext("2d");c.width=512;c.height=96;
   g.font="600 condensed 50px Bahnschrift,'Arial Narrow',sans-serif";g.textAlign="center";g.textBaseline="middle";
   g.lineWidth=9;g.strokeStyle="#05030c";g.fillStyle=vocInfo(j.vocacion).color;
-  const t=jugadorNombre(j)+" · "+vocInfo(j.vocacion).nombre;
+  const t=jugadorNombre(j)+" · "+vocNombre(j.vocacion,trajeOtro(j.traje|0));
   g.strokeText(t,256,48);g.fillText(t,256,48);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));
   sp.scale.set(2.4,0.45,1);sp.position.y=2.15;
@@ -24,9 +24,10 @@ function otroLetrero(j){
 function redOtrosLista(lista){
   for(const j of lista){
     if(otros.has(j.id)){const o=otros.get(j.id),K=o.K;o.trofeo=j.trofeo|0;
-      if(o.vocacion!==j.vocacion){ // eligió vocación con Rubén: otro cuerpo y otro letrero
-        o.vocacion=j.vocacion;vestirCuerpo(K,j.vocacion);K.player.remove(o.letrero);o.letrero.material.map.dispose();o.letrero.material.dispose();K.player.add(o.letrero=otroLetrero(j));
-        toast(jugadorNombre(j).toUpperCase()+" · "+vocInfo(j.vocacion).nombre.toUpperCase(),vocInfo(j.vocacion).color);}
+      const otro=trajeOtro(j.traje|0);
+      if(o.vocacion!==j.vocacion||o.otro!==otro){ // se cambió de traje: otro cuerpo y otro letrero
+        const avisa=o.vocacion!==j.vocacion;o.vocacion=j.vocacion;o.otro=otro;vestirCuerpo(K,j.vocacion);K.player.remove(o.letrero);o.letrero.material.map.dispose();o.letrero.material.dispose();K.player.add(o.letrero=otroLetrero(j));
+        if(avisa)toast(jugadorNombre(j).toUpperCase()+" · "+vocNombre(j.vocacion,otro).toUpperCase(),vocInfo(j.vocacion).color);}
       if(j.arma)vestirArma(K,j.arma);if((j.traje||1)!==K.trajeQ)trajePone(K,j.traje);}
     if(j.id===red.id||otros.has(j.id))continue;
     const K=iniciarPose(crearCuerpo(j.vocacion)),letrero=otroLetrero(j),s=nuevoEstado();
@@ -34,7 +35,7 @@ function redOtrosLista(lista){
     trajePone(K,j.traje);
     K.player.add(letrero);K.player.visible=false;
     scene.add(K.player);
-    otros.set(j.id,{id:j.id,nombre:j.nombre,vocacion:j.vocacion,s,K,letrero,buf:[],pos:{x:0,y:0,z:0},reloj:null,tarde:0,atraso:CONFIG.red.retraso,trofeo:j.trofeo|0});
+    otros.set(j.id,{id:j.id,nombre:j.nombre,vocacion:j.vocacion,otro:trajeOtro(j.traje|0),s,K,letrero,buf:[],pos:{x:0,y:0,z:0},reloj:null,tarde:0,atraso:CONFIG.red.retraso,trofeo:j.trofeo|0});
     if(red.med.mensajes)toast("ENTRÓ "+misEl(j.id),"#83ffd7");
   }
   for(const [id,o] of otros)if(!lista.some(j=>j.id===id)){

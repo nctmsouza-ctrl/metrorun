@@ -46,14 +46,14 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
   red.ws=ws;red.vocacion=vocacion;red.intro=modo==="crear"&&!duelo&&introVa(continuar);
   // 15 s contados de a uno: al pulsar Entrar la página se pega mientras prepara los dibujos, y ese rato no es culpa del servidor
   let espera=0;const sinRespuesta=setInterval(()=>{if(ws.readyState!==0)clearInterval(sinRespuesta);else if(++espera>=15){clearInterval(sinRespuesta);if(!enRed&&red.ws===ws)ws.close();}},1000);
-  ws.onopen=()=>{clearInterval(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,nombre:prog.nombre,traje:trajeMio(),codigo,huella:redHuella(),...(red.intro?{intro:1}:{}),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(modo==="crear"&&!duelo&&calPide()?{calle:calPide()}:{}),...(PJ.en?{inf:PJ.en.inf,arm:PJ.en.arm}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
+  ws.onopen=()=>{clearInterval(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,nombre:prog.nombre,traje:trajeMio(),trajes:prog.trajes,base:prog.base,codigo,huella:redHuella(),...(red.intro?{intro:1}:{}),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(modo==="crear"&&!duelo&&calPide()?{calle:calPide()}:{}),...(PJ.en?{inf:PJ.en.inf,arm:PJ.en.arm}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="e"){if(enRed)redEstado(m);}
     else if(m.t==="preparando")redMensaje("Preparando el mapa…");
     else if(m.t==="error"){red.ws=null;if(m.oficio)menuOficio();redMensaje(m.texto,true);ws.onclose=null;ws.close();}
     else if(m.t==="dentro"&&duelo&&!m.duelo){red.ws=null;redMensaje("Este servidor está sin actualizar: reinícialo para jugar el duelo.",true);ws.onclose=null;ws.close();}
-    else if(m.t==="dentro"){if(modo==="unirse")redEntro(direccion);red.duelo=!!m.duelo;red.mia=modo==="crear"&&!jefePide()&&!conPide()&&!calPide()&&!red.duelo&&!(red.intro&&introPide()==="prueba");if(m.duelo||m.prueba||modo==="crear"&&!red.mia)PJ.en=null;if(m.duelo)Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null});if(red.mia&&!continuar)partidaNueva();pjEntra();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
+    else if(m.t==="dentro"){if(modo==="unirse")redEntro(direccion);red.duelo=!!m.duelo;red.mia=modo==="crear"&&!jefePide()&&!conPide()&&!calPide()&&!red.duelo&&!(red.intro&&introPide()==="prueba");if(m.duelo||m.prueba||modo==="crear"&&!red.mia)PJ.en=null;if(m.duelo)Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,base:null,trajes:{}});if(red.mia&&!continuar)partidaNueva();pjEntra();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
     else if(m.t==="ips"){red.ips=m.ips;if(!$("invita").hidden)listarInvita();}
     else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);const yo=m.jugadores.find(j=>j.id===red.id);if(yo&&enRed&&yo.vocacion!==prog.voc)OFICIO.pone(yo.vocacion);}
   };

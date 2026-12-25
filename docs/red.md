@@ -11,7 +11,7 @@
 
 ## Hecho
 **Personaje propio (`js/juego/personajes-guardados.js`, 2026-12-22, elegido por Matías):** cada persona guarda hasta 6 personajes en su navegador (`cv_pjs`) y entra con cualquiera a su partida o a la de otro.
-- Van con él: nombre, vocación, nivel, traje y sus colores, mochila, desgaste y mejoras de armas, repuestos de aire e infección. Se quedan con la partida (`cv_gs_v1`): refugio, alijo, misiones y mochila perdida.
+- Van con él: nombre, vocación, nivel, trajes (cada uno con su nivel y sus colores), mujer u hombre, mochila, desgaste y mejoras de armas, repuestos de aire e infección. Se quedan con la partida (`cv_gs_v1`): refugio, alijo, misiones y mochila perdida.
 - `PJ.en` es con quién se juega; vacío (duelo, `?jefe`, `?mision`, `?intro`, mitad del mando) no se guarda nada. En el duelo todos van en nivel 1.
 - El navegador guarda por dirección (`localhost:3001` y la IP de Hamachi son distintas): para pasar de una a otra, Personajes → Guardar en un archivo.
 - Editar el archivo permite trampas: el servidor solo limita lo imposible (nivel, trajes, mejoras, munición).
@@ -22,7 +22,7 @@ Movimiento, enemigos, jefes, misiones, PM-01, alijo de la sala, aire, desmayo, h
 
 **Bultos (`js/core/red-bultos.js`):** lo que se deja en la calle es de la sala: todos lo ven y cualquiera saca. Hasta 24 por sala; no se guardan al cerrar la partida.
 
-- **Nombre y vocación:** cada jugador manda su nombre (16 letras, el servidor lo limpia) y entra como sobreviviente; el servidor acepta una sola vez la vocación, solo dentro del refugio, y avisa a todos con la lista de jugadores.
+- **Nombre y vocación:** cada jugador manda su nombre (16 letras, el servidor lo limpia) y entra como sobreviviente; el servidor acepta cambiar de traje (`m.o`) solo dentro del refugio y fuera de un duelo (`trajeCambia`), lleva el nivel de cada uno y avisa a todos con la lista de jugadores.
 - **Pantalla dividida** (`/dividida`, botón en el menú): dos marcos del juego, cada uno un jugador de la misma sala. Izquierda teclado y mouse (crea la partida), derecha mando (entra sola, sin sonido ni guardado). `js/core/dividida.js`, `dividida.html`, prueba `node tests/red-dividida.js`. Cada marco sabe su lado por `window.name`, así que no lo pierde al recargar (volver al menú con `divInicio()`, nunca a `/`), y los menús del lado del mando no toman el foco del teclado.
 - «Lo pendiente» (2026-12-24): `mis.pend` va en la foto de misiones y lo cerrado en `alijo.pend`; el servidor decide y paga a todos. La racha (`sal`) viaja con el personaje: la lleva cada PC y no afecta a los demás (`tests/red-pendientes.js`).
 
