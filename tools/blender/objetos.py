@@ -86,22 +86,15 @@ def cartucho(A):
     A[NEGRO].cil((0, 0, -0.002), (0, 0, 0.001), 0.045)
 
 
-def _chaleco(A, col, col2, placas):
+def vest(A):
+    col, col2 = "#5a6048", "#454a38"
     f = F(); f.esf((0, 0, 0.2), (0.17, 0.1, 0.2)).esf((0, 0, 0.08), (0.16, 0.095, 0.1))
     for s in (-1, 1): f.cap((s * 0.09, 0, 0.33), (s * 0.1, 0, 0.4), 0.04, 0.035)
     L.blando("cuerpo", f, col, None, tris=900, voxel=0.008, suav=4, pliegue=L.pliegues(0.004, 18, 8, 2.0))
     t = L.arbol()
     for z in (0.1, 0.2): L.duro("cinta", L.banda(t, (0, 0, z), (0, 0, 1), (0, 1, 0), 0, 2 * PI, 0.03, 0.006, n=30), col2, None)
-    if placas:
-        A[col2].caja((0, -0.098, 0.22), (0.2, 0.03, 0.2), 0.02).caja((0, 0.098, 0.22), (0.2, 0.03, 0.22), 0.02)
-        A[ACERO2].caja((0, -0.115, 0.26), (0.09, 0.006, 0.03), 0.002)
-    else:
-        for s in (-1, 1): A[col2].caja((s * 0.07, -0.1, 0.13), (0.07, 0.03, 0.08), 0.01).caja((s * 0.07, -0.116, 0.16), (0.072, 0.006, 0.03), 0.002)
-    A["#d5d9d6"].caja((0, -0.1 - (0.016 if placas else 0), 0.31 if not placas else 0.335), (0.12, 0.004, 0.014), 0.001)
-
-
-def vest(A): _chaleco(A, "#5a6048", "#454a38", False)
-def plates(A): _chaleco(A, "#3a3f45", "#2b2e33", True)
+    for s in (-1, 1): A[col2].caja((s * 0.07, -0.1, 0.13), (0.07, 0.03, 0.08), 0.01).caja((s * 0.07, -0.116, 0.16), (0.072, 0.006, 0.03), 0.002)
+    A["#d5d9d6"].caja((0, -0.1, 0.31), (0.12, 0.004, 0.014), 0.001)
 
 
 def b9(A):
@@ -298,6 +291,6 @@ def careta(A): # máscara de gas de las que cuelgan del Sudario: goma, dos vidri
 
 
 OBJETOS = {"hueso": hueso, "saco": saco, "cobre": cobre, "aislador": aislador, "plastico": plastico, "careta": careta, "goma": goma, "valvula": valvula, "polvora": polvora, "rota": rota, "pieza": pieza, "conservas": conservas, "abrigo": abrigo, "libros": libros, "antibiot": antibiot, "joyas": joyas, "disco": disco, "portatil": portatil, "herram": herram, "bencina": bencina, "radiomil": radiomil,
-           "medkit": medkit, "venda": venda, "antidoto": antidoto, "energy": energy, "scrap": scrap, "circuit": circuit, "kit": kit, "cartucho": cartucho, "vest": vest, "plates": plates,
+           "medkit": medkit, "venda": venda, "antidoto": antidoto, "energy": energy, "scrap": scrap, "circuit": circuit, "kit": kit, "cartucho": cartucho, "vest": vest,
            "b9": b9, "c12": c12, "b556": b556, "b308": b308, "clavos": clavos,
            "b38": b38, "b22": b22, "virotes": virotes}

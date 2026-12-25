@@ -40,7 +40,7 @@ const AGARRE=(()=>{
     // reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del brazo izquierdo del Veterinario mide 9 cm de grueso; con @ es solo ese nivel de traje
     afuera:{veterinario:[-0.05,0,-0.09],ingeniero:[-0.02,0,-0.04],grafitera:[-0.02,0,-0.04],cantante:[-0.02,0,-0.06],'atleta@3':[0,0,-0.04]},
     hombro:0.045, // cuánto puede adelantarse el hombro para alcanzar
-    bolsillo:[-0.045,0.005,-0.075], // dónde apoya la culata respecto del hombro derecho
+    bolsillo:[-0.045,0.045,-0.075], // dónde apoya la culata respecto del hombro derecho
     POLO:{R:nor([0.8,-0.55,0.2]),L:nor([-0.8,-0.55,0.2]),apR:nor([0.85,-0.5,0.1]),apL:nor([-0.4,-0.9,0.1]),fpL:nor([-0.9,-0.45,0.1])},
     /* primera persona: dónde quedan el pecho y los hombros respecto de la cámara (los hombros se adelantan: es el truco de siempre para que los brazos alcancen) */
     FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2],dL:[-0.24,-0.34,0.16],uR:nor([0.3,0.9,-0.1]).toArray(),uL:nor([-0.3,0.9,-0.1]).toArray(),sigue:0.4,codo:[0.34,-0.62,0.05],
@@ -232,7 +232,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
   MANOS.calza(K);g.position.copy(K.gunB);
   if(AR.sh0){AR.sh.position.copy(AR.sh0);AL.sh.position.copy(AL.sh0);}
   const corre=clamp((hv-7.5)/2,0,1),golpea=I.tipo==="golpe"&&K.golpeK>0;
-  K.recW=(K.recW||0)+((r>0&&P.rec?1:0)-(K.recW||0))*k;K.golpeW=(K.golpeW||0)+((golpea?1:0)-(K.golpeW||0))*Math.min(1,k*2);
+  K.recW=(K.recW||0)+((r>0&&P.rec?1:0)-(K.recW||0))*k;K.golpeW=(K.golpeW||0)+((golpea?1:0)-(K.golpeW||0))*(golpea?Math.min(1,k*2):k*0.6);
   K.corW=(K.corW||0)+(corre-(K.corW||0))*k;
   // cuánto manda el agarre: las armas que se llevan a dos manos, siempre; la pistola, al apuntar o recargar; el tubo suelta la izquierda al golpear y al correr
   const base=!P.rep&&!P.ap?0:P.rep?K.llevaW:K.llevaW*Math.max(w,K.recW),pesoR=clamp(base*(1-K.golpeW)*(P.cor||!P.rep?1:1-K.corW),0,1);

@@ -15,7 +15,7 @@ CONFIG.dialogo={
   seEnteran:10,         // lo que bajan las otras comunidades cuando rompes con una
   voto:25,              // s para votar
   // la tijera hidráulica: en una carpa del campamento, dentro del estadio. ve: m a los que te pillan de noche; de día, siempre
-  tijera:{x:763.5,y:0.15,z:-348.5,de:"estadio",ve:25,robo:25,paga:{medkit:2,cartucho:2,plates:1}},
+  tijera:{x:763.5,y:0.15,z:-348.5,de:"estadio",ve:25,robo:25,paga:{medkit:2,cartucho:2,vest:1}},
   // ayuda única de Bomberos: una vez por salida, dos llegan a levantarte. espera: s en el suelo sin que nadie te ayude · sale: m a los que aparecen · queda: s que te cubren después
   socorro:{espera:8,sale:[16,34],queda:25,cuerpos:["soledad","rodrigo"],armas:["subfusil","fusil"],lvl:9},
   gente:{

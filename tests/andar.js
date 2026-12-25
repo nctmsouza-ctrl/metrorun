@@ -36,13 +36,13 @@ const prueba = (n, r) => { if (!r.ok) fallas++; console.log(`${r.ok ? '✔' : '�
       return { ok, ...r };
     }));
 
-    // giro de 90° en el lugar: grados que rota el pie pegado al suelo (antes, los 90). Frenar desde el trote: cm que se arrastran los pies (antes 88) y pasos que da (antes 0)
+    // giro de 90° en el lugar: grados que rota el pie pegado al suelo (antes, los 90). Frenar desde el trote: cm que se arrastran los pies (antes 88) y pasos que da para plantarse (desde que baja de 3,3 m/s)
     prueba('pies', await p.evaluate(async () => {
       const K = await A.cuerpo('atleta', 'fusil'), P = [K.legL, K.legR]; let s = A.nuevo(), an = null, gira = 0, arrastra = 0, pasos = 0;
       for (let q = 0; q < 1; q += A.DT) A.paso(K, s);
       for (let q = 0; q < 1.8; q += A.DT) { if (q < 0.8) s.face += Math.PI / 1.6 * A.DT; A.paso(K, s); const c = P.map(l => [A.suelo(l), A.rumbo(l)]); if (an) c.forEach((a, i) => { if (a[0] && an[i][0]) gira += Math.abs(giroCorto(a[1] - an[i][1])) / 2; }); an = c; }
       s = A.nuevo(); an = null; for (let q = 0; q < 2; q += A.DT) A.paso(K, s, { v: Math.min(6.5, q * 14) });
-      for (let q = 0; q < 1.6; q += A.DT) { A.paso(K, s, { v: Math.max(0, 6.5 - q * 16) }); const c = P.map(l => [A.suelo(l), l.to.getWorldPosition(A.v())]); if (an && q > 0.2) c.forEach((a, i) => { if (a[0] && an[i][0]) arrastra += a[1].distanceTo(an[i][1]) * 100; if (q > 0.42 && a[0] && !an[i][0]) pasos++; }); an = c; }
+      for (let q = 0; q < 1.6; q += A.DT) { A.paso(K, s, { v: Math.max(0, 6.5 - q * 16) }); const c = P.map(l => [A.suelo(l), l.to.getWorldPosition(A.v())]); if (an && q > 0.2) c.forEach((a, i) => { if (a[0] && an[i][0]) arrastra += a[1].distanceTo(an[i][1]) * 100; if (a[0] && !an[i][0]) pasos++; }); an = c; }
       return { ok: A.g(gira) <= 20 && arrastra < 35 && pasos >= 1, gira: A.g(gira), arrastra: Math.round(arrastra), pasos };
     }));
 
