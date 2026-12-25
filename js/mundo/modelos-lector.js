@@ -56,7 +56,7 @@ function cvmAbre(u8){
   const dv=new DataView(u8.buffer,u8.byteOffset),nj=dv.getUint32(0,true),ng=dv.getUint32(4,true),J=JSON.parse(new TextDecoder().decode(u8.subarray(8,8+nj)));
   const L=cvmLector(u8,8+nj),np=J.p,nw=J.w,P=new Int32Array(np*3),U=new Int32Array(nw*2),N=new Int32Array(nw*2),K=new Uint8Array(nw*4),Si=J.huesos?new Uint8Array(nw*4):null,Sw=J.huesos?new Uint8Array(nw*4):null,wp=new Uint32Array(nw);
   const C={};for(const k of ["v","w0","w1","we","e","ve"])C[k]=cvmCtx();
-  const nH=J.huesos&&J.huesos.length>64?7:6; // bits del número de hueso
+  const nB=J.huesos?J.huesos.length:0,nH=nB>128?8:nB>64?7:6; // bits del número de hueso
   const cx=n=>Array.from({length:n},()=>cvmCtx()),cp=cx(6),cu=cx(4),cn=cx(4),cc=cx(4),cs=cvmCtx(),cj=cx(4),cwg=cx(8);
   const S={C,cop:Array.from({length:np},()=>[])},q=J.paso,mN=(1<<J.bn)-1,o=[0,0],v3=[0,0,0];let ip=0,iw=0;
   const nuevo={
