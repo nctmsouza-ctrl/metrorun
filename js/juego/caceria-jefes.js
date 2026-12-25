@@ -137,7 +137,7 @@ CAZ_JEFE.sudario={
 
 /* ---- atajos ---- ?mision=caceria-ariete, -pelea y -guarida */
 {
-  const con={fase:7,trato:"cambio"},seca={fase:3,destino:"refugio"};
+  const con={fase:7,trato:"cambio"},seca={fase:3,destino:"grieta"};
   for(const quien in CAZ_.jefes){
     if(quien==="ahogado")continue;
     const D=CAZ_.jefes[quien],en=(q,dx=0)=>()=>[q[0]+dx,groundYAt(q[0]+dx,q[1])+0.05,q[1],Math.PI/2],C=D.guaridas[0].camino;

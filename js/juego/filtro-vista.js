@@ -26,12 +26,12 @@ function filSuceso(e){
     case"baja":rubenDice("el_baja");toast(teclaVe(CONFIG.sigilo.tecla)+" · CAMINAR SIN RUIDO","#e8dcc0");break;
     case"susto":filRespira(1.6);break;
     case"llegan":rubenDice("el_llegan",true);break;
-    case"llave":sfx("recoge");toast("LLAVE DE LA REJA","#e8dcc0",true);conductorGuardar();break;
-    case"muere":sfx("recoge");toast("LLAVE DE LA REJA","#e8dcc0",true);break;
+    case"llave":sfx("recoge");toast("UNA LLAVE · LA ANDABA TRAYENDO ELISA","#e8dcc0",true);conductorGuardar();break;
+    case"muere":sfx("recoge");toast("UNA LLAVE · LA ANDABA TRAYENDO ELISA","#e8dcc0",true);break;
     case"voto":if(enRed&&!e.mio){if(e.primero)toast(misNombre(e.j)+" YA VOTÓ · VOTA AL LADO DE ELISA","#ffe2a8",true);}else if(enRed)toast("VOTASTE · "+FIL_VOTO[e.id][0],"#9dffc9",true);break;
     case"destino":if(e.id==="parar")toast("SU CREDENCIAL VUELVE AL TABLERO","#e8dcc0",true);conductorGuardar();break;
     case"dice":
-      rubenDice("el_"+e.id,true);donDice("Ya se puede salir: la reja está abierta. Falta saber a dónde.");
+      rubenDice("el_"+e.id,true);
       addXP(enRed?e.xp||0:FIL_.xp);sfx("recoge");conductorGuardar();break;
   }
 }
@@ -143,7 +143,7 @@ Object.assign(JEFX.elisa,{anima:filAnima,cae:filCae,caidos:filCaidos,borra:filBo
 function updFiltro(dt){
   const G=FIL.g;if(!started||!G)return;
   const p=FIL.p,F=FIL_F,metro=enMetro(players[0]),abajo=!metro&&filDentro(st);
-  if(!enRed&&!paused){filAbre(p,CON.p,EV.e);for(const e of filPaso(p,dt,players))filSuceso(e);filReja(p);}
+  if(!enRed&&!paused){filAbre(p,AVZ.a,EV.e);for(const e of filPaso(p,dt,players))filSuceso(e);filReja(p);}
   FIL.e=enRed?enemies.find(e=>e.jx==="elisa"&&e.hp>0)||null:p.el;
   if(FIL.ac!==p.acc){FIL.ac=p.acc;FIL.acT=0;if(p.acc==="aviso"&&FIL.e){filRespira(1.6);const v=clamp(1.1-Math.hypot(FIL.e.x-st.x,FIL.e.z-st.z)/26,0,1);_noiseBurst(1.1,240,"lowpass",0.8,0.16*v,90);}}FIL.acT+=dt;
   if(p.abierta&&!FIL.abrio&&RUBEN_RADIO.inicio<=0){FIL.abrio=true;rubenAsigna();}

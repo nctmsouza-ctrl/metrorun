@@ -147,7 +147,7 @@ function cazPaso(p,dt,js,A){
 }
 
 CAZ_JEFE.ahogado={
-  abre:m=>m.estanque.fase===3,antes:"Primero, la Cámara de Bombeo.", // al terminarla, el agua lo saca
+  abre:m=>m.estanque.fase===3&&m.estanque.destino!=="cierra",get antes(){return MISR.estanque?.destino==="cierra"?"Cerraron la llave. Descansa.":"Primero, «Agua».";}, // si se quedó tapando, sale de tanto en tanto
   echa(e){if(!ahoQuieto(e)){if(ahoOculto(e))removeEnemy(e);else ahoSuelta(e,"seva");}},
   sale:()=>ahogadoLlega(),nace:G=>ahogadoNace(G),
   guarda:e=>({bv:e.aho.bv,bomba:e.aho.bomba}),
@@ -165,7 +165,7 @@ CAZ_JEFE.ahogado={
 
 /* ---- para probarla sin jugar lo anterior ---- ?mision=caceria… (CON_PRUEBA, conductor.js). El séptimo dato es cómo parte */
 {
-  const con={fase:7,trato:"cambio"},seca={fase:3,destino:"refugio"},en=(q,dx=0)=>()=>[q[0]+dx,groundYAt(q[0]+dx,q[1])+0.05,q[1],Math.PI/2],{huellas:H,guaridas:[{camino:C}]}=CAZ_.jefes.ahogado;
+  const con={fase:7,trato:"cambio"},seca={fase:3,destino:"grieta"},en=(q,dx=0)=>()=>[q[0]+dx,groundYAt(q[0]+dx,q[1])+0.05,q[1],Math.PI/2],{huellas:H,guaridas:[{camino:C}]}=CAZ_.jefes.ahogado;
   Object.assign(CON_PRUEBA,{
     caceria:[con,en(H[0][0],-4),seca,,,,{}],"caceria-pelea":[con,en(H[2][0]),seca,,,,{fase:CAZ_F.pelea,n:3}],"caceria-guarida":[con,en(C[Math.max(0,C.length-4)]),seca,,,,{fase:CAZ_F.huye,n:3,sale:C[0]}],
     "caceria-taller":[con,()=>[TAL_.x-0.3,TAL_.y-0.35,TAL_.z,-Math.PI/2],seca,,,,{taller:true}]});

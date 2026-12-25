@@ -9,7 +9,7 @@ evaluar(`
   { const c = msMer(40, 20); for (const u of DUS) if (duDist(u, c[0], c[1]) < 30) { u.st = 1; AQQ.push(u); } while (AQQ.length && stepDU(AQQ[0], performance.now(), 1e5)) AQQ.shift(); } // los choques de adentro
   var F = FIL_F, W, J, EV_;
   var hechas = { conductor: { fase: CON_FASE.hecha }, estanque: { fase: 3, nivel: 1, destino: 'refugio' } };
-  var sala = (g, n = 1) => { simSemilla(7); W = redMundoNuevo({ ...hechas, filtro: g }); J = []; for (let i = 0; i < n; i++) { const j = crearJugador(i + 1); Object.assign(j, { sala: { mundo: W, jugadores: J }, vocacion: 'ingeniero', usos: [], golpes: [], cola: [], tiros: [], zonas: [], zonasVistas: new Set(), ciclo: [0, 0, 0, 0, 0], arm: armNueva() }); J.push(j); } EV_ = []; };
+  var sala = (g, n = 1) => { simSemilla(7); W = redMundoNuevo({ ...hechas, filtro: g }); Object.assign(W.mis.torre, { fase: 2, vencido: true }); J = []; for (let i = 0; i < n; i++) { const j = crearJugador(i + 1); Object.assign(j, { sala: { mundo: W, jugadores: J }, vocacion: 'ingeniero', usos: [], golpes: [], cola: [], tiros: [], zonas: [], zonasVistas: new Set(), ciclo: [0, 0, 0, 0, 0], arm: armNueva() }); J.push(j); } EV_ = []; };
   var pon = (j, x, y, z) => Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0, hp: 1e6, invuln: 1e9, inmovil: false, pm: y < -6, onGround: true });
   var abajo = (j, a, b) => { const [x, z] = msMer(a, b); pon(j, x, MSU.F + 0.05, z); };
   var fil = () => W.mis.filtro, usa = (j, que, d) => j.usos.push(d === undefined ? ['filtro', que] : ['filtro', que, d]);
@@ -19,7 +19,7 @@ evaluar(`
   var entra = n => { sala({ vista: true }, n); for (const j of J) abajo(j, 20, -9.2); pasa(0.2); };
   var calma = (s, ex) => pasa(s, t => { if (fil().fase !== F.abajo) return false; alLado(J[0]); usa(J[0], 'calma'); if (ex) ex(t); });
 `);
-prueba('seAbreAlTerminarLaVia', `const r = (c, e) => { const p = nuevoFiltro(); filAbre(p, nuevoConductor(c), { fase: e }); return p.abierta; }; return { ok: r({ fase: CON_FASE.hecha }, 3) && !r({ fase: CON_FASE.hecha }, 0) && !r({}, 3) };`);
+prueba('seAbreAlVolverElAgua', `const r = (v, e) => { const p = nuevoFiltro(); filAbre(p, { fase: 2, vencido: v }, { fase: e }); return p.abierta; }; return { ok: r(true, 3) && !r(true, 0) && !r(false, 3) };`);
 // el rastro va por suelo libre, sin huecos y termina en la rampa
 prueba('elRastroSePuedeSeguir', `sala(); let hueco = 0; const mal = []; FIL_RASTRO.forEach(([x, z], i) => { const y = groundYAt(x, z, 0.6); if (y < -0.8 || y > 1.2 || eOverlap({ r: 0.35, h: 1.8, y: y + 0.45 }, x, z)) mal.push([i, x, z, y]); const s = FIL_RASTRO[i + 1]; if (s) hueco = Math.max(hueco, Math.hypot(s[0] - x, s[1] - z)); }); const u = FIL_RASTRO[FIL_RASTRO.length - 1], b = filBoca(); return { ok: !mal.length && hueco < 90 && Math.hypot(u[0] - b.x, u[1] - b.z) < 4, n: FIL_RASTRO.length, hueco, mal };`);
 prueba('elLugarEstaLibre', `const mal = [], ve = (k, a, b) => { const [x, z] = msMer(a, b), y = groundYAt(x, z, MSU.F + 0.5); if (Math.abs(y - MSU.F) > 0.3 && b > -7 || eOverlap({ r: 0.5, h: 1.8, y: y + 0.1 }, x, z)) mal.push([k, a, b, y]); }; for (const q of [...FIL_.malos, ...FIL_.llegan]) ve(...q); for (const q of FIL_.salida) ve('bengala', ...q); return { ok: !mal.length, mal };`);

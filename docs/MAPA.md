@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 138 KB, 1387 líneas
+## js/config.js — 140 KB, 1395 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -935,13 +935,13 @@ _la misma cuenta que clave() de tools/voces/arma.py: sin las palabras que no tie
 _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: sh?X + adelante · shRZ/-shLZ + h_
 `HABLA_G:7` `hablaOracion:17` `hablaPose:22` `RUBH:44` `rubenRitmo:48` `rubenHabla:49` `rubenBoca:63`
 
-## js/juego/radio.js — 4 KB, 48 líneas
+## js/juego/radio.js — 4 KB, 49 líneas
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
-`RADIO:5` `radio:7` `radioContesta:19` `radioAbrir:25` `radioLetras:35` `updRadio:39`
+`RADIO:5` `radio:7` `radioContesta:20` `radioAbrir:26` `radioLetras:36` `updRadio:40`
 
-## js/juego/ruben-radio.js — 17 KB, 203 líneas
+## js/juego/ruben-radio.js — 18 KB, 209 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:111` `rubenDice:115` `rubenRadioArmar:121` `rubenHolo:128` `rubenVoz:143` `rubenRadioNueva:147` `rubenSalida:163` `rubenAsigna:165` `rubenTorreLista:176` `rubenPiso:178` `rubenJefes:185` `rubenPaso:193`
+`RUBEN_GUION:8` `RUBEN_RADIO:117` `rubenDice:121` `rubenRadioArmar:127` `rubenHolo:134` `rubenVoz:149` `rubenRadioNueva:153` `rubenSalida:169` `rubenAsigna:171` `rubenTorreLista:182` `rubenPiso:184` `rubenJefes:191` `rubenPaso:199`
 
 ## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -1083,9 +1083,9 @@ _el poniente es de casas bajas sin azotea: ronda los edificios al norte de la pl
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
 `tenCarga:22` `POSTE:41` `tenPiso:101` `tenLibre:103` `tenSobre:105` `tenRueda:110` `TEN_EMPIEZA:115` `TEN_SIGUE:131` `tenOnda:168` `tenVivo:170`
 
-## js/juego/jefe-ahogado.js — 25 KB, 287 líneas
+## js/juego/jefe-ahogado.js — 28 KB, 321 líneas
 _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde persigue; al norte parte la del _
-`AHO_REAL:32` `AHO:35` `AHO_ACC:36` `AHO_SOLO:37` `AHO_AGUA:38` `ahogadoAire:49` `ahogadoNoche:57` `ahogadoNace:67` `ahogadoLlega:74` `ahogadoTapa:76` `ahoTapando:80` `ahoTapaPara:92` `ahogadoModelo:97` `ahogadoPrepara:98` `ahoPoner:102` `ahoAsoma:104` `AHO_PUNTOS:108` `ahogadoApunta:110` `ahoFrente:120` `ahogadoParte:121` `ahogadoGolpe:128` `ahoElige:179` `ahoEmpieza:193` `ahoAgarra:202` `ahoTapaCerca:207` `ahoLleva:208` `ahoSuelta:209` `ahogadoPiensa:214` `ahogadoVer:272` `ahogadoRecibe:278`
+`AHO_REAL:33` `AHO:36` `AHO_ACC:37` `AHO_SOLO:38` `AHO_AGUA:39` `AHO_ABAJO:44` `ahogadoAire:53` `ahogadoNoche:61` `ahogadoNace:72` `ahogadoLlega:79` `ahogadoTapa:81` `ahoTapando:85` `ahoNada:104` `ahoMira:115` `ahoTapaPara:120` `ahogadoModelo:125` `ahogadoPrepara:126` `ahoPoner:130` `ahoAsoma:132` `AHO_PUNTOS:136` `ahogadoApunta:138` `ahoFrente:148` `ahogadoParte:149` `ahogadoGolpe:156` `ahoElige:212` `ahoEmpieza:226` `ahoAgarra:235` `ahoTapaCerca:240` `ahoLleva:241` `ahoSuelta:242` `ahogadoPiensa:247` `ahogadoVer:306` `ahogadoRecibe:312`
 
 ## js/juego/jefe-ahogado-agua.js — 7 KB, 90 líneas
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
@@ -1151,9 +1151,9 @@ _¿se vería aparecer ahí? De noche, más allá de SUE_.noVe metros no se disti
 _lo que les falta hoy: [cuál, {cosa: cantidad}]_
 `FAMA:11` `COM_RED:12` `comGuardado:16` `comMemoria:21` `comPedido:27` `comRegalo:28` `comAvisa:29` `comSuma:31` `comReloj:40` `comPaz:49` `comDice:59` `comEnoja:67` `comGolpe:69` `comMuere:82` `comSuelta:93` `comManda:95` `comPaso:101` `comDesconocido:120` `comCamino:134` `comAuxilio:139` `comLado:146` `comActua:153` `comLevanta:174` `comUsar:180`
 
-## js/juego/estanque.js — 10 KB, 174 líneas
+## js/juego/estanque.js — 13 KB, 203 líneas
 _dónde está cada punto de uso_
-`EQ_:8` `EV_P:11` `EQ_LADOS:13` `nuevoEstanque:16` `viaPoner:31` `estanqueBalsas:35` `estanqueAguaEn:41` `estanqueNada:51` `estanqueUsar:63` `estanqueHorda:97` `estanqueFlota:111` `estanqueRuido:116` `estanqueLlave:126` `estanquePaso:145`
+`EQ_:9` `EV_P:12` `EQ_LADOS:15` `nuevoEstanque:20` `viaPoner:39` `estanqueBalsas:43` `estanqueAguaEn:49` `estanqueNada:59` `estanqueUsar:72` `estanqueHorda:109` `estanqueFlota:123` `estanqueRuido:128` `estanqueEscucha:139` `estanqueCalle:146` `estanqueAguanta:158` `estanquePaso:172`
 
 ## js/juego/llegadas.js — 2 KB, 26 líneas
 _las entradas que sirven ahora; si las están mirando todas, la que queda más lejos de la gente_
@@ -1171,13 +1171,13 @@ _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se ten
 _lo guardado con el alijo, sin nada que no valga_
 `ZUSO:7` `zonasUsoGuardado:10` `alijoEntra:15` `trenManda:25` `zonasReloj:30` `zonaDon:37` `descansa:40` `descansoPaso:42`
 
-## js/juego/topos.js — 4 KB, 57 líneas
+## js/juego/topos.js — 4 KB, 59 líneas
 _¿Los Topos dejan tranquilo a j? Antes de decidir, hasta la entrada del campamento; con trato, siempre_
-`TOPO_LADOS:8` `conPaz:13` `conRompe:15` `topoVoto:24` `topoSaca:32` `topoVuelta:34` `topoPaso:39`
+`TOPO_LADOS:8` `conPaz:13` `conRompe:15` `topoVoto:26` `topoSaca:34` `topoVuelta:36` `topoPaso:41`
 
-## js/juego/conductor.js — 15 KB, 206 líneas
+## js/juego/conductor.js — 16 KB, 207 líneas
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
-`CON_FASE:12` `nuevoConductor:16` `aliados:36` `aliadoDuele:43` `conCajas:45` `TREN_AN:48` `trenAnden:54` `trenCajas:55` `trenEmpuja:57` `conLugar:74` `conUsar:87` `conEscolta:97` `conManos:99` `conLimpia:111` `conTopos:114` `conOla:124` `conPaso:135` `conDonPaso:156` `conTareas:174` `CON_ENTRA:194` `CON_PRUEBA:195` `conPrueba:202` `conPruebaPozo:205`
+`CON_FASE:12` `nuevoConductor:16` `aliados:36` `aliadoDuele:43` `conCajas:45` `TREN_AN:48` `trenAnden:54` `trenCajas:55` `trenEmpuja:57` `conLugar:74` `conUsar:87` `conEscolta:97` `conManos:99` `conLimpia:111` `conTopos:114` `conOla:124` `conPaso:135` `conDonPaso:156` `conTareas:174` `CON_ENTRA:194` `CON_PRUEBA:195` `conPrueba:203` `conPruebaPozo:206`
 
 ## js/juego/calle.js — 22 KB, 365 líneas
 _f: s que llevan en la calle · prox: a los cuántos sale el que viene · bolsa: los tipos que faltan de esta vuel_
@@ -1187,9 +1187,9 @@ _f: s que llevan en la calle · prox: a los cuántos sale el que viene · bolsa:
 _el que toca ahora; null si faltan condiciones o ya no queda ninguno_
 `VOL_:8` `pendLugar:15` `pendSaca:20` `pendUsar:26` `pendPaso:46`
 
-## js/juego/tablero.js — 12 KB, 110 líneas
+## js/juego/tablero.js — 12 KB, 111 líneas
 _repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, y ahí empieza (cazEmpieza, cace_
-`TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:48` `tabEstanque:53` `tabFiltro:60` `tabSenal:68` `tabCaceria:77` `tabPend:85` `tableroUsar:103`
+`TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:48` `tabEstanque:53` `tabFiltro:60` `tabSenal:68` `tabCaceria:77` `tabPend:85` `tableroUsar:104`
 
 ## js/juego/intro.js — 9 KB, 113 líneas
 _g: lo guardado_
@@ -1408,9 +1408,9 @@ _dir y dorso: hacia dónde caen los dedos y mira el dorso en reposo (los del mod
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
 `TEN_PIEL:10` `TENV:11` `TEN_HUESOS:13` `TEN_PATAS:16` `TEN_PIE:18` `TEN_GRUPO:26` `TEN_CUERNO:27` `TEN_LARGO:28` `tendidoTrae:30` `tendidoViste:40` `jefxEsqueleto:51` `tenLuces:56` `tenHilo:63` `tenOye:74` `tendidoSuena:75` `tendidoImpacto:103` `tendidoRevienta:113` `tendidoRayo:120` `tenPega:132` `tenPies:152` `tenPisa:203` `tendidoAnima:212` `tenCuelga:316` `tenLatigo:319` `tendidoBorra:334` `tendidoCae:337` `tendidoCaidos:342` `tendidoProbar:354` `tendidoPrecarga:363`
 
-## js/juego/jefe-ahogado-vista.js — 22 KB, 252 líneas
+## js/juego/jefe-ahogado-vista.js — 23 KB, 262 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
-`AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:10` `AHO_APOYO:18` `ahogadoTrae:20` `ahogadoViste:29` `ahoBoca2:38` `ahoOye:46` `ahogadoSuena:47` `ahoSalpica:72` `ahogadoImpacto:73` `ahogadoRevienta:81` `AHO_LIBRE:89` `ahoCuelga:91` `ahogadoAnima:92` `ahoApoyos:190` `ahoPisa:208` `ahogadoBorra:212` `ahogadoCae:215` `ahogadoCaidos:220` `AHO_TAPAS:230` `ahogadoTapas:231` `ahogadoProbar:243`
+`AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:10` `AHO_APOYO:18` `ahogadoTrae:20` `ahogadoViste:29` `ahoBoca2:38` `ahoOye:46` `ahogadoSuena:47` `ahoSalpica:75` `ahogadoImpacto:76` `ahogadoRevienta:84` `AHO_LIBRE:92` `ahoCuelga:94` `ahogadoAnima:95` `ahoApoyos:200` `ahoPisa:218` `ahogadoBorra:222` `ahogadoCae:225` `ahogadoCaidos:230` `AHO_TAPAS:240` `ahogadoTapas:241` `ahogadoProbar:253`
 
 ## js/juego/pesadillas-peso.js — 3 KB, 34 líneas
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
@@ -1463,9 +1463,13 @@ _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
 _trazadoras y llamaradas: pocas a la vez, de una reserva_
 `HUV:8` `CAIDOS:10` `upd:17` `boca:30` `disparo:35` `vozSuena:55` `enVista:67` `anima:69` `cae:93` `borra:98` `HUM_ARMA3D:102` `HUM_SFX:103`
 
-## js/juego/estanque-vista.js — 26 KB, 299 líneas
+## js/juego/estanque-vista.js — 27 KB, 309 líneas
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
-`EV_NO:6` `estanqueGuardar:12` `evOlas:15` `evFundir:23` `evGrieta:38` `viaArma:53` `viaVer:66` `evMalla:73` `GEO:84` `evUsar:154` `evBitacora:163` `evPremio:169` `estanqueEmpezar:190` `evContar:200` `EV_LADO:230` `evVotoPanel:235` `evPanel:248` `updEstanque:264`
+`EV_NO:6` `estanqueGuardar:12` `evOlas:15` `evFundir:23` `evGrieta:38` `viaArma:57` `viaVer:70` `evMalla:77` `GEO:88` `evUsar:158` `evBitacora:167` `evPremio:173` `estanqueEmpezar:196` `evContar:206` `EV_LADO:235` `evVotoPanel:240` `evPanel:254` `updEstanque:274`
+
+## js/juego/agua-vista.js — 13 KB, 142 líneas
+_lo que ha oído, de 0 a 1: cuánto gira la cabeza (jefe-ahogado-vista.js)_
+`AGU_:13` `AGU_NOMBRES:20` `aguaCinta:21` `aguaFila:26` `TONO:30` `aguaDibujos:43` `aguaArma:54` `aguaLlave:69` `aguaCasa:81` `aguaSuceso:102` `updAgua:120`
 
 ## js/juego/rescates-vista.js — 7 KB, 105 líneas
 _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, _
@@ -1483,9 +1487,9 @@ _f: la foto · q: la persona {x, y, z, g, va} · K, s: su cuerpo y su estado · 
 _lo último que saben, dicho de otra manera. n: cuántas veces lo ha repetido_
 `RASTV:4` `rescatesEmpezar:6` `rescRepite:13` `rastroSuceso:14` `rastroHoja:27` `rastroArma:41` `rastroInstalar:61` `rastroPaso:67` `rastroMapa:69` `rescPisoListo:75`
 
-## js/juego/topos-vista.js — 7 KB, 91 líneas
+## js/juego/topos-vista.js — 7 KB, 92 líneas
 _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, prenden hasta los que estaban muerto_
-`TOPOV:5` `topoFocos:10` `topoLuces:16` `topoDibujo:27` `topoBaterias:46` `toposInstalar:53` `topoPanel:60` `topoSuceso:68` `updTopos:86`
+`TOPOV:5` `topoFocos:10` `topoLuces:16` `topoDibujo:27` `topoBaterias:46` `toposInstalar:53` `topoPanel:60` `topoSuceso:69` `updTopos:87`
 
 ## js/juego/conductor-vista.js — 18 KB, 234 líneas
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
