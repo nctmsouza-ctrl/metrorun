@@ -1375,9 +1375,13 @@ _m: las dos manos por igual_
 _dir y dorso: hacia dónde caen los dedos y mira el dorso en reposo (los del modelo del cuerpo; s: 1 derecha, -1_
 `MANOJ:8` `TOPE:22` `esqueleto:24` `marco:27` `quita:31` `GEO:44` `geo:45` `viste:51` `cierra:75` `pone:90` `piso:97` `cuerpo:102` `toma:110` `agarra:130` `postura:135` `mueve:140`
 
-## js/juego/jefe-tendido-vista.js — 31 KB, 365 líneas
-_huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
-`TEN_PIEL:10` `TENV:11` `TEN_HUESOS:13` `TEN_PATAS:16` `TEN_PIE:18` `TEN_GRUPO:26` `TEN_CUERNO:27` `TEN_LARGO:28` `tendidoTrae:30` `tendidoViste:40` `jefxEsqueleto:51` `tenLuces:56` `tenHilo:63` `tenOye:74` `tendidoSuena:75` `tendidoImpacto:103` `tendidoRevienta:113` `tendidoRayo:120` `tenPega:132` `tenPies:152` `tenPisa:203` `tendidoAnima:212` `tenCuelga:316` `tenLatigo:319` `tendidoBorra:334` `tendidoCae:337` `tendidoCaidos:342` `tendidoProbar:354` `tendidoPrecarga:363`
+## js/juego/jefe-tendido-marcha.js — 14 KB, 155 líneas
+_huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Salen de tools/blender/jefes/t_
+`TEN_HUESOS:9` `TEN_EXT:18` `TEN_PIE:23` `TEN_ANDA:32` `TEN_YACE:36` `tenPega:41` `tenPies:61` `tenPisa:125` `tenMiembros:134`
+
+## js/juego/jefe-tendido-vista.js — 26 KB, 288 líneas
+_dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carne) y lo duro: cruceta, cuernos,_
+`TEN_PIEL:8` `TENV:9` `TEN_CUERNO:10` `TEN_MALLAS:13` `tendidoTrae:14` `tendidoViste:24` `jefxEsqueleto:38` `tenLuces:43` `tenHilo:53` `tenOye:64` `tendidoSuena:65` `tendidoImpacto:93` `tendidoRevienta:103` `tendidoRayo:110` `tendidoAnima:121` `tenChispas:222` `tenCuelga:233` `tenLatigo:236` `tendidoBorra:251` `tendidoCae:254` `tenDespena:260` `tendidoCaidos:264` `tendidoProbar:277` `tendidoPrecarga:286`
 
 ## js/juego/jefe-ahogado-vista.js — 22 KB, 252 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_

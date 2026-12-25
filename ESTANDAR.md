@@ -43,7 +43,7 @@ Manda sobre cualquier otro documento del repo. Lo que Matías diga en el chat ma
 | Objeto grande / escombro | 8.000 | 1024 | 0,8 MB |
 | Objeto chico | 2.000 | 512 | 0,2 MB |
 
-Topes de personajes y criaturas puestos al día el 2026-12-24 con lo que ya hay en el juego. Dos los pasan: La Camilla (63.000 y 3,5 MB) y Rubén (45.000).
+Topes de personajes y criaturas puestos al día el 2026-12-24 con lo que ya hay en el juego. Tres los pasan: La Camilla (63.000 y 3,5 MB), Rubén (45.000) y El Tendido (104.000 en dos mallas, 42.000 y 21.000 de lejos; 4096 y 10 MB, 5,1 MB empaquetado): mide 9 m y se le mira de cerca.
 
 - **Nombres** (minúsculas, sin espacios ni tildes): `p_<vocación>`, `m_<vocación>`, `a_<arma>`, `prop_<nombre>` en `modelos/`; imágenes en `img/<tipo>/`.
 - **Ropa que flota:** cadenas de huesos hechas con `cuelga()` (`tools/blender/trajes/piezas.py`). El **comienzo del nombre** dice qué tela es: `capa`, `abrigo`, `poncho`, `cinta`, `panuelo`, `delantal` (peso y viento en `CONFIG.trajes.telas`, no en el modelo). Otro nombre (`cadena`, `gancho`…) usa los números del modelo.

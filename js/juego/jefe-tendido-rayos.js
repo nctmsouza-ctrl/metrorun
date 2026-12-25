@@ -4,7 +4,7 @@
    rebota    remate del desplome: cae y vuelve a saltar encima, con menos aviso
    tormenta  rayos: a veces van cayendo donde estás, uno tras otro (hay que seguir moviéndose); a veces caen en rueda alrededor y el último al medio (quieto y después afuera)
    postes    su firma: clava tres postes alrededor, tira cable entre ellos y la corriente se cierra hacia el medio: se sale antes o se salta. Otras veces vuelve a abrirse
-   estaca    de cerca, en lo que pisa: clava las patas de adelante una y otra vez; a veces la última va con las dos y levanta una onda
+   estaca    de cerca, en lo que pisa: clava las manos una y otra vez; a veces la última va con las dos y levanta una onda
    Mientras se carga, la estática le levanta el pelo y la cara recibe ×3: si le pegan harto ahí, pierde la carga (tenCorta).
    Corre igual jugando solo y en el servidor: cada ataque es una función de ZA, que en red repite cada navegador (ZA_RED, red-enemigos.js).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
@@ -58,7 +58,7 @@ const tenCorta=e=>!enemies.includes(e)||e.ten.acc==="chispazo"||e.ten.acc==="der
       ya=true;return true;
     },end(){for(const m of M)kill(m);geo.dispose();}});
   };
-  // una estacada: el círculo se llena y cae la pata. o.pata: 3, 7 o -1 (las dos), la lee la vista
+  // una estacada: el círculo se llena y cae la pata. o.pata: 1 (derecha), 3 (izquierda) o -1 (las dos), la lee la vista
   ZA.estaca=(e,o)=>{
     const M=sube(marker(o.x,o.z,o.r,0xffb070),o.y||0);
     return add({estaca:e,o,step(){
@@ -142,7 +142,7 @@ const TEN_SIGUE={
     const a=e.ten,C=TEN.estaca,n=C.n+(a.furia?1:0),D=C.doble,ult=a.vr===1?C.cada*n+D.aviso:C.cada*(n-1)+C.aviso;
     if(j&&a.dos<n){a.dir=Math.atan2(j.st.z-a.B.z,j.st.x-a.B.x);ariEncara(e,a.dir,2.2,dt);}
     const pone=(C2,pata,k)=>{if(!j)return;const st=j.st;let x=st.x+st.vx*k-a.B.x,z=st.z+st.vz*k-a.B.z;const d=Math.hypot(x,z)||1,q=clamp(d,2.5,C.alcance)/d;ZA.estaca(e,{x:a.B.x+x*q,z:a.B.z+z*q,y:a.B.y,r:C2.radio,wind:C2.aviso,pata,dmg:ariDano(e,C2.dano),push:C.empuje});a.gx=a.B.x+x*q;a.gz=a.B.z+z*q;};
-    if(a.dos<n&&a.t>=a.dos*C.cada){pone(C,a.dos%2?7:3,a.dos%2?0.35:0.15);a.dos++;}
+    if(a.dos<n&&a.t>=a.dos*C.cada){pone(C,a.dos%2?3:1,a.dos%2?0.35:0.15);a.dos++;}
     else if(a.vr===1&&a.dos===n&&a.t>=n*C.cada){a.dos++;pone(D,-1,0.2);}
     if(a.t>=ult){if(a.vr===1&&a.dos===n+1){a.dos++;ZA.onda(a.gx,a.gz,{col:0x9ad8ff,max:C.max,v:C.vel,dmg:ariDano(e,TEN.caida.dano),h:0.5,y:a.B.y});}if(a.t>=ult+0.3)tenPoner(e,"recupera");}
   },
