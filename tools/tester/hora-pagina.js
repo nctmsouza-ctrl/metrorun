@@ -151,6 +151,7 @@ window.HORA = (() => {
       if (Math.hypot(o.pos.x - st.x, (o.pos.y - st.y) * 2, o.pos.z - st.z) < 4) return void await viaja(st.x, st.y, st.z, { s: 1.5, r: -1, corre: false });
       await aire(); const e = arieteVivo(), T = AVZ.C.tablero; if (e && Math.hypot(e.x - st.x, e.z - st.z) < 26 && !tapado(st.x, st.y + 1.5, st.z, e.x, e.y + 4, e.z)) return void await ariete(e, 10); // con el jefe encima, los dos pelean
       if (Math.hypot(o.pos.x - T.x, o.pos.z - T.z) < 60 && Math.abs(o.pos.y - st.y) > 2.5) return void await E.va(o.pos.x, o.pos.y, o.pos.z, 2.5, 3); // en la torre, a otro piso en ascensor
+      if (o.pos.y > 4 && o.pos.z < -80 && st.y < 4 && Math.hypot(o.pos.x - st.x, o.pos.z - st.z) > 30) return void await ruta(CATA, { cerca: true, corta: () => Math.hypot(o.pos.x - st.x, (o.pos.y - st.y) * 2, o.pos.z - st.z) < 8 }); // va donde Catalina, por el camino de siempre
       const v = await viaja(o.pos.x, o.pos.y, o.pos.z, { s: 4, r: 2.5 }); if (v.fin === 'trabado') { if (++H.lejos > 8) { falla('no logra seguir a su compañero', P()); H.lejos = 0; } } else H.lejos = 0;
     }
   };
