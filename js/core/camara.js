@@ -61,7 +61,7 @@ function updFpArma(dt,hv){
     fpArma.id=AR.id+prog.voc;fpArma.g=ARMAS3D.malla(AR.id);fpArma.manos=ARMAS3D.manos(AR.id,prog.voc);fpArma.g.add(fpArma.manos);fpArma.g.children.forEach(m=>{m.castShadow=false;});camera.add(fpArma.g);
   }
   const g=fpArma.g,I=ARMAS3D.INFO[AR.id],F=ARMAS3D.agarre(AR.id).fp;
-  g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0);poseBultoFP(AVZ.enManos?.fp,FP&&!!CUERPO.bulto&&!cine,hv,dt);return;}
+  g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0);poseBultoFP(pzFP()||AVZ.enManos?.fp,FP&&!!CUERPO.bulto&&!cine,hv,dt);return;}
   const a=AR.ap,r=RV.v,mi=I.mira||F,E=RV.est||REC_.voc.otra; // E: cada vocación recarga a su manera
   g.position.set(lerp(F[0],mi[0],a),lerp(F[1],mi[1],a)-r*(0.015-E.alza),lerp(F[2],mi===F||mi[2]==null?F[2]-0.04:mi[2],a));
   g.rotation.set(r*0.3+RV.sale*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)-r*0.5*E.ladeo-RV.sale); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
@@ -212,6 +212,7 @@ if(st.inmovil)best=null;
 useCur=best;
   hintEl.style.display=(best&&started&&!paused)?"block":"none";
   if(best)pistaPone(conTeclas((best.aviso?"":"E · ")+best.txt));
+  else if(pzLleva(players[0])&&started&&!paused){hintEl.style.display="block";pistaPone(conTeclas("E · SOLTAR "+pzLleva(players[0]).nombre));}
   const caido=cicloCerca();if(CIC.cerca)useCur=null;if(caido&&started&&!paused){hintEl.style.display="block";pistaPone(conTeclas(caido));}
   // El De Arriba lo tiene tomado: nadie adivina solo que hay que saltar
   if(st.agT>0&&started&&!paused&&enemies.some(e=>e.jx==="dearriba"&&e.pes.acc==="arrastra"&&Math.hypot(e.x-st.x,e.z-st.z)<1.8)){hintEl.style.display="block";hintEl.textContent=(gpId!==null?"SALTA":teclaVe("Space"))+" VARIAS VECES · SUÉLTATE";}

@@ -4,7 +4,7 @@
 "use strict";
 const CAZV={}; // quien -> {trae(), toma: sonido al examinar, son:[sonido, volumen], huella([x,z,tipo]), rastro(p, puntos), trofeo()}. huella y rastro devuelven un grupo; trofeo cuelga desde el origen, con la cara hacia +z
 const CAZ={p:nuevaCaceria(),g:null,huellas:[],agua:null,k:"",kAgua:"",gota:0,mat:{}};
-const cazPrueba=()=>!!conPide()?.startsWith("caceria"); // los atajos no guardan nada
+const cazPrueba=()=>!!/^(caceria|taller)/.test(conPide()||""); // los atajos no guardan nada
 function caceriaEmpezar(){ // la llama conductorEmpezar
   const q=conPide();CAZ.p=MISR.caceria=q&&conPruebaCaceria(q,enRed?null:ciclo.alijo)||nuevaCaceria();
   if(!enRed&&CAZ.p.hora!==undefined)CICLO.sincroniza(CAZ.p.hora,1);

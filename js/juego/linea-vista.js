@@ -51,7 +51,7 @@ function linSuceso(e){
     case"hecha":
       LIN.luzT=-1;sfx("tapa");_noiseBurst(1.6,300,"lowpass",0.7,0.12,60);
       addXP(enRed?e.xp||0:LIN_.xp);rubenDice("li_fin",true);
-      toast(e.id==="linea"?"LA BOMBA ANDA · EN EL TALLER, REPARAR CUESTA MENOS":"LA BOMBA ANDA · SU COBRE QUEDÓ EN EL ALIJO","#9dffc9");conductorGuardar();break;
+      toast(e.id==="linea"?"LA BOMBA ANDA · EN EL TALLER, UN ARMA ROTA RINDE MÁS":"LA BOMBA ANDA · SU COBRE QUEDÓ EN EL ALIJO","#9dffc9");conductorGuardar();break;
   }
 }
 // en alguna parte de Maipú un tocadiscos quedó con el disco puesto: parte arrastrado, alcanza a tomar vuelo y se corta con la luz
@@ -66,10 +66,10 @@ function lineaInstalar(){ // una vez, al crear las escenas
   const I=LIN_.interruptor,E=LIN_.escala,F=LIN_F,uso=(q,r,si,txt,fn,o)=>{const u={x:q.x,y:q.y+0.3,z:q.z,r,height:2.2,propia:true,mision:true,txt:"",si:()=>{if(!LIN.p.abierta||!si())return false;u.txt=txt();return true;},fn:()=>fn(u),...o};USE.push(u);return u;};
   const toma=(que,dato)=>u=>{LIN.mano={u,que,dato};LIN.manda=0;},pc=v=>" · "+Math.round(v*100)+" %";
   uso(I,I.r+1.6,()=>LIN.p.fase===F.espera,()=>"HABLAR CON NACHO",()=>linHace("nacho"));
-  uso(I,I.r,()=>LIN.p.fase>=F.une&&LIN.p.fase<=F.cuelga&&(LIN.p.mano===null||LIN.p.mano===linYo()),()=>LIN.p.mano===linYo()?"LA TIENES CORTADA · NO LA SUELTES":"MANTENER · CORTAR LA LÍNEA",toma("corta"));
+  uso(I,I.r,()=>LIN.p.fase>=F.une&&LIN.p.fase<=F.cuelga&&(LIN.p.mano===null||LIN.p.mano===linYo()),()=>LIN.p.mano===linYo()?"LA TIENES CORTADA · NO LA SUELTES":(pzLleva(players[0])?"TIENES LAS MANOS OCUPADAS":"MANTENER · CORTAR LA LÍNEA"),toma("corta"));
   uso(I,I.r,()=>LIN.p.fase===F.decide,()=>LIN.p.oida?"DAR LA CORRIENTE CON ÉL EN LA LÍNEA   ·   Q · BAJARLO PRIMERO":"FALTA OÍR SU RADIO · ESTÁ ARRIBA, A SU LADO",()=>{if(LIN.p.oida)linHace("lado","linea");},{alt:()=>{if(LIN.p.oida)linHace("lado","baja");}});
-  LIN_.empalmes.forEach((q,i)=>uso(q,q.r,()=>LIN.p.fase===F.une&&LIN.p.n===i,()=>LIN.p.cortada?"MANTENER · UNIR LOS CABLES"+pc(LIN.p.un[i]):"ESTÁ VIVA · ESPERA A QUE LA CORTEN",toma("une",i)));
-  uso(LIN_.hueco,LIN_.hueco.r,()=>LIN.p.fase===F.cuelga&&(LIN.p.en===null||LIN.p.en===linYo())&&linTen()?.ten.acc==="sostiene",()=>LIN.p.en===linYo()?"AGUANTA"+pc(LIN.p.av):"MANTENER · TOMAR LAS DOS PUNTAS",toma("hueco"));
+  LIN_.empalmes.forEach((q,i)=>uso(q,q.r,()=>LIN.p.fase===F.une&&LIN.p.n===i,()=>LIN.p.cortada?(pzLleva(players[0])?"TIENES LAS MANOS OCUPADAS":"MANTENER · UNIR LOS CABLES"+pc(LIN.p.un[i])):"ESTÁ VIVA · ESPERA A QUE LA CORTEN",toma("une",i)));
+  uso(LIN_.hueco,LIN_.hueco.r,()=>LIN.p.fase===F.cuelga&&(LIN.p.en===null||LIN.p.en===linYo())&&linTen()?.ten.acc==="sostiene",()=>LIN.p.en===linYo()?"AGUANTA"+pc(LIN.p.av):(pzLleva(players[0])?"TIENES LAS MANOS OCUPADAS":"MANTENER · TOMAR LAS DOS PUNTAS"),toma("hueco"));
   uso(LIN_.radio,LIN_.radio.r,()=>LIN.p.fase===F.decide,()=>LIN.p.oida?"ESCUCHARLA OTRA VEZ":"ESCUCHAR SU RADIO",()=>linHace("radio"));
   USE.push({x:E.x+0.9,y:0.3,z:E.z,r:1.5,height:2.2,txt:"SUBIR AL TECHO",propia:true,fn:()=>avzTrepa(1,LIN_ESCALA)},{x:E.xTecho,y:E.techo+0.3,z:E.zTecho,r:1.4,height:2.2,txt:"BAJAR A LA CALLE",propia:true,fn:()=>avzTrepa(-1,LIN_ESCALA)});
 }

@@ -24,17 +24,20 @@ const BO = evaluar(`(()=>{sala();const j=js[0];w.mis.ev.length=0;j.st.pm=false;r
   j.xpSale=x2-400;const c=usa(j,"bono",1e9,"ciclo"),x3=xpTotal(j.prog);return{r:[x1-x0,x2-x1,x3-x2],av:a.filter(e=>e.t==="guarda").map(e=>e.xp),malo:usa(j,"bono","x","ciclo").length};})()`);
 prueba('bonoDeVolver', BO.r[0] === 60 && BO.r[1] === 0 && BO.r[2] > 200 && BO.r[2] < 400 && BO.av.join() === '60' && !BO.malo, BO);
 
-// (b) desgaste: cada tiro cuenta, al acabarse la de fuego no dispara y la de golpe sigue; el tubo no se gasta; se repara con chatarra en proporción (la de fuego rota, sin chatarra, queda a medias gratis); en un duelo no
+// (b) desgaste: cada tiro cuenta, al acabarse la de fuego no dispara y la de golpe sigue; el tubo no se gasta; se repara desarmando otra igual o un arma rota (la de fuego, sin ninguna, queda a medias gratis); en un duelo no
 const B = evaluar(`(()=>{const [j]=sala(),n=TAL_.dura.pistol,r={};let ok=0;for(let i=0;i<n+5;i++)if(armTiro(w,j,"pistol"))ok++;r.tiros=ok===n;r.rota=armRota(j.arm,"pistol");
   j.arm.g.machete=TAL_.dura.machete;r.golpe=armTiro(w,j,"machete");for(let i=0;i<3000;i++)armTiro(w,j,"tubo");r.tubo=j.arm.g.tubo;
   j.arma="pistol";armTope(j,1);r.tope=armTope(j,1);j.arma="tubo";r.suelta=armTope(j,1);
-  w.alijo.stock={};usa(j,"repara","machete");r.golpeSin=armRota(j.arm,"machete");w.alijo.stock={scrap:1};usa(j,"repara","pistol");r.apuro=[armGasto(j.arm,"pistol"),w.alijo.stock.scrap];usa(j,"repara","pistol");r.sin=armGasto(j.arm,"pistol");j.arm.g.pistol=n*TAL_.avisa;w.alijo.stock={};usa(j,"repara","pistol");r.avisada=armGasto(j.arm,"pistol");j.arm.g.pistol=n;w.alijo.stock={scrap:TAL_.repara+1};j.st.x+=30;usa(j,"repara","pistol");r.lejos=armRota(j.arm,"pistol");en(j,TAL_);usa(j,"repara","pistol");r.con=[armGasto(j.arm,"pistol"),w.alijo.stock.scrap];
-  j.arm.g.pistol=n/4;r.parte=reparaCuesta(j.arm,"pistol").scrap;w.duelo=true;armTiro(w,j,"pistol");r.duelo=j.arm.g.pistol===n/4;return r;})()`);
-prueba('desgaste', B.tiros && B.rota && B.golpe && B.tubo === undefined && B.tope === evaluar('TAL_.rotaTope') && B.suelta === 1 && B.golpeSin && B.apuro.join() === evaluar('TAL_.apuro') + ',1' && B.sin === B.apuro[0] && B.avisada === B.sin && B.lejos && B.con.join() === '0,1' && B.parte === 2 && B.duelo, B);
+  const A=w.alijo,g=()=>+armGasto(j.arm,"pistol").toFixed(2),rep=(st,k,con)=>{A.stock=st;j.arm.g.pistol=n*k;usa(j,"repara",con?"pistol:"+con:"pistol");return g();};
+  A.stock={};usa(j,"repara","machete");r.golpeSin=armRota(j.arm,"machete");A.stock={rota:1};usa(j,"repara","machete:rota");r.golpeCon=+armGasto(j.arm,"machete").toFixed(2);r.gasta=Object.keys(A.stock).length;
+  r.apuro=[rep({},1),rep({scrap:99},TAL_.avisa),rep({scrap:99},0.7)];r.igual=[rep({pistol:1,rota:1},1),A.stock.pistol,A.stock.rota].join();r.elige=[rep({pistol:1,rota:1},1,"rota"),A.stock.pistol,A.stock.rota].join();r.raro=[rep({fusil:1},0.5,"fusil"),A.stock.fusil].join();
+  A.armas={pistol:[[10,[]],[300,["mira"]]]};rep({pistol:2},1);r.laPeor=JSON.stringify(A.armas);A.armas={};j.st.x+=30;r.lejos=rep({rota:1},1);en(j,TAL_);A.gente.push("mecanico");r.nacho=rep({rota:1},1);
+  A.stock={};j.arm.g.pistol=n/4;w.duelo=true;armTiro(w,j,"pistol");r.duelo=j.arm.g.pistol===n/4;return r;})()`);
+prueba('desgaste', B.tiros && B.rota && B.golpe && B.tubo === undefined && B.tope === evaluar('TAL_.rotaTope') && B.suelta === 1 && B.golpeSin && B.golpeCon === 0.5 && B.gasta === 0 && B.apuro.join() === '0.5,0.5,0.7' && B.igual === '0,,1' && B.elige === '0.5,1,' && B.raro === '0.5,1' && B.laPeor === '{"pistol":[[10,[]]]}' && B.lejos === 1 && B.nacho === 0.25 && B.duelo, B);
 
-// (c) niveles: se paga con el alijo; munición desde el 2 y modificaciones desde el 3, cada una una vez y solo en armas que la aceptan
-const C = evaluar(`(()=>{const [j]=sala(),A=w.alijo,i=TAL_.hace.findIndex(r=>r.id==="b9"),r={},paga=c=>{A.stock={...c};},sube=()=>{paga(TAL_.cuesta[A.taller+1]||{});usa(j,"mejora","taller","alijo");return tallerNivel(A);};
-  A.abre={taller:2};r.gratis=(usa(j,"mejora","taller","alijo"),tallerNivel(A));paga(TAL_.hace[i].cuesta);r.n1=da(usa(j,"hace",String(i)));const v=TAL_.hace.findIndex(q=>q.id==="vest");paga(TAL_.hace[v].cuesta);r.vest=da(usa(j,"hace",String(v)));
+// (c) niveles: suben al traer las piezas (tests/zonas.js) y no se pueden pagar; munición desde el 2 y modificaciones desde el 3, cada una una vez y solo en armas que la aceptan
+const C = evaluar(`(()=>{const [j]=sala(),A=w.alijo,i=TAL_.hace.findIndex(r=>r.id==="b9"),r={},paga=c=>{A.stock={...c};},sube=()=>{A.taller=Math.min(2,A.taller+1);return tallerNivel(A);};
+  A.abre={taller:2};A.stock={scrap:99,pieza:9,herram:9,rota:9,circuit:99};r.gratis=(usa(j,"mejora","taller","alijo"),tallerNivel(A));paga(TAL_.hace[i].cuesta);r.n1=da(usa(j,"hace",String(i)));const v=TAL_.hace.findIndex(q=>q.id==="vest");paga(TAL_.hace[v].cuesta);r.vest=da(usa(j,"hace",String(v)));
   r.dos=sube();paga(TAL_.hace[i].cuesta);r.b9=da(usa(j,"hace",String(i)));r.gasto=Object.keys(A.stock).length;const M=TAL_.mods;
   paga(M.silenciador.cuesta);usa(j,"mod","pistol:silenciador");r.antes=j.arm.m.pistol;r.tres=sube();r.tope=sube();
   const pon=(id,m)=>{paga(M[m].cuesta);usa(j,"mod",id+":"+m);};pon("pistol","silenciador");pon("pistol","silenciador");r.unaVez=Object.keys(A.stock).length>0;pon("pistol","cargador");pon("pistol","mira");pon("ballesta","silenciador");

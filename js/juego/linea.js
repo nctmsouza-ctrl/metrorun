@@ -31,7 +31,7 @@ CONFIG.linea={
   pelea:{viva:0.4,cortada:1.25,rinde:0.08,caza:8,sueltaR:20},    // por cuánto se multiplica el daño que recibe · vida con que se rinde · s cortada antes de ir por quien la corta
   aguanta:{seg:26,frases:[0.18,0.55,0.86],dano:7,pierde:40},     // s con las puntas en la mano · daño por segundo si vuelve la corriente · s en perderse si las sueltan
   luz:11,cae11:3,                                                // s con Maipú entero encendido
-  xp:800,cobre:{cobre:6,aislador:1},fuerte:0.75                  // al bajarlo · con él en la línea, reparar y fabricar cuesta menos
+  xp:800,cobre:{cobre:6,aislador:1},fuerte:0.75                  // al bajarlo · con él en la línea, un arma rota rinde más al reparar (se divide por esto)
 };
 const LIN_=CONFIG.linea,LIN_F={espera:0,une:1,pelea:2,cuelga:3,decide:4,luz:5,hecha:6},LIN_LADOS=["linea","baja"];
 const LIN_ON=typeof MAIPU_REAL_ON!=="undefined"&&MAIPU_REAL_ON&&typeof mrPumay==="function";
@@ -64,7 +64,7 @@ const LIN_LEJOS=[95,72]; // m a los que aparece y a los que se va
 /* ---- lo que hace cada uno ---- */
 function linUsar(p,j,que,dato){
   if(que==="suelta"){if(p.mano===j.id)p.mano=null;p.une.delete(j.id);if(p.en===j.id)p.en=null;return null;}
-  if(!p.abierta||!linVivo(j))return null;
+  if(!p.abierta||!linVivo(j)||pzLleva(j)&&["corta","une","hueco"].includes(que))return null; // con una pieza del taller en las manos, no
   const F=LIN_F,I=LIN_.interruptor,m=MIS_.cerca;
   if(que==="nacho"){if(p.fase!==F.espera||!linEn(j,I,I.r+2.5+m))return null;p.fase=F.une;p.nt=LIN_.nachoT.toma;return{t:"parte",j};}
   if(que==="corta"){if(p.fase<F.une||p.fase>F.cuelga||p.mano!==null||!linEn(j,I,I.r+m))return null;p.mano=j.id;return{t:"toma",j};}

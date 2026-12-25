@@ -31,14 +31,14 @@ function physics(dt,inp,j=players[0]){
   if(inp.reset)respawn(j);
   if(s.besT>0)besMueve(s,dt); // las manos y el aliento de las bestias del Templo (bestias.js)
   if(s.inmovil)inp=s.arrastra&&s.onGround?{ix:inp.ix,iz:inp.iz}:INP_NADA; // caído: solo arrastrarse
-  if(s.marT>0)s.marT-=dt;const c0=habVel(s,efectoPeso(s.peso)),carga=s.marT>0?{...c0,vel:c0.vel*0.6}:c0,trote=P.runSpeed*carga.vel;
+  if(s.marT>0)s.marT-=dt;const c0=habVel(s,efectoPeso(s.peso)),pz=pzLleva(j),c1=pz?{...c0,vel:c0.vel*pz.vel,doble:false}:c0,carga=s.marT>0?{...c1,vel:c1.vel*0.6}:c1,trote=P.runSpeed*carga.vel;
   const jumpVelocity=P.jumpVel;
   const sp0=Math.hypot(s.vx,s.vz);
   const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
   let wx=rx*inp.ix+fx*inp.iz,wz=rz*inp.ix+fz*inp.iz;let wm=Math.hypot(wx,wz);if(wm>1){wx/=wm;wz/=wm;wm=1;}
   if(s.onGround){s.coyote=P.coyote;s.airJumps=carga.doble?1:0;s.dashes=1;}else s.coyote-=dt;
   s.buffer=inp.jumpPressed?P.buffer:s.buffer-dt;s.dashCd-=dt;s.wallT-=dt;s.dashT-=dt;s.slideT-=dt;
-  if(inp.slidePressed&&s.onGround&&sp0>4&&!s.sliding){
+  if(inp.slidePressed&&s.onGround&&sp0>4&&!s.sliding&&!pz){
     s.sliding=true;
     s.slideT=1.0;
     const sp=Math.min(sp0*P.slideBoost,trote*1.8),k=sp/sp0;
@@ -54,7 +54,7 @@ function physics(dt,inp,j=players[0]){
   s.sigilo=libre&&(!!inp.sigilo||techo);s.camina=libre&&!s.sigilo&&!!inp.camina;
   const alto=s.sigilo?SG.alto:H,lento=s.inmovil?CAIDA_.arrastre:s.sigilo?SG.vel:s.camina?SG.camina.vel:0;
   // stamina y sprint continuo (mantener Shift)
-  const spr=inp.sprintHeld&&!lento&&wm>0.2&&!s.exh&&!s.sliding&&(s.onGround||sp0>trote*0.9);s.sprinting=spr;
+  const spr=inp.sprintHeld&&!lento&&!pz&&wm>0.2&&!s.exh&&!s.sliding&&(s.onGround||sp0>trote*0.9);s.sprinting=spr;
   if(s.inT>0){s.inT=Math.max(0,s.inT-dt);s.sta=100;s.exh=false;} // segundo aire del Atleta: sprint sin fin
   if(s.adT>0||s.maT>0){s.sta=100;s.exh=false;} // urgencia y marcha: tampoco cansan
   if(spr){if(!(s.inT>0||s.adT>0||s.maT>0))s.sta-=P.staDrain*carga.sta*dt;

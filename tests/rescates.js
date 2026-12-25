@@ -81,10 +81,10 @@ prueba('bordes', `sala();const [a]=js,q=w.mis.resc.q.mecanico,C=RSC_.quienes.mec
   return{ok:r.vuelve==="resc:vuelve:mecanico"&&r.limpio.join()==="0,0,true"&&r.tope==="resc:libre:mecanico"&&/llega:mecanico/.test(r.entra)&&!r.raro&&!r.deLejos&&!r.duelo,r};`);
 // (e) se guarda con el alijo: al continuar ya están en casa, y lo de la calle viaja en la foto
 prueba('guardado', `sala(1,{alijo:{stock:{},gente:["medica"],enc:{medica:9,mecanico:1}}});paso();misionesFoto(w.mis,w.alijo);const f=JSON.parse(w.mis.texto.resc),A=w.alijo;return{ok:f.medica[0]===3&&f.mecanico[0]===0&&f.mecanico.length===7&&Object.keys(f).join()==="medica,mecanico"&&A.enc.medica===OFI_.medica.encargos.length&&A.enc.mecanico===undefined,f,enc:A.enc};`);
-// (f) lo que mejora cada uno: enfermería un nivel más, reparar a mitad de precio y los encargos, de a uno
+// (f) lo que mejora cada uno: enfermería un nivel más, un arma rota rinde más al reparar y los encargos, de a uno
 prueba('mejoras', `sala(2);const [a]=js,A=w.alijo,r={},M={g:{pistol:TAL_.dura.pistol},m:{}},usa=(que,d)=>{a.usos.push(["taller",que,d]);redPasoCiclo(w,js,0.05);return w.mis.ev.splice(0).map(e=>e[1].t).join();};
-  r.enf=[enfCura(A),enfInfeccion(A)];r.rep=reparaCuesta(M,"pistol",A).scrap;const C=OFI_.medica;en(a,C.x,C.y,C.z,true);A.gente.push("medica","mecanico");
-  r.enf2=[enfCura(A),enfInfeccion(A)];r.rep2=reparaCuesta(M,"pistol",A).scrap;
+  r.enf=[enfCura(A),enfInfeccion(A)];A.stock.rota=1;r.rep=reparaCon(M,"pistol",A)[0].queda;const C=OFI_.medica;en(a,C.x,C.y,C.z,true);A.gente.push("medica","mecanico");
+  r.enf2=[enfCura(A),enfInfeccion(A)];r.rep2=reparaCon(M,"pistol",A)[0].queda;
   A.stock={...C.encargos[0].pide};const e1=usa("encargo","medica");A.stock={...C.encargos[1].pide};const e2=usa("encargo","medica");A.stock={antibiot:9,portatil:9,venda:9};const e3=usa("encargo","medica");r.enc=[e1,e2,e3].map(e=>/encargo/.test(e));
   return{ok:r.enf.join()==="0.7,3"&&r.enf2.join()==="1,2"&&r.rep2*2===r.rep&&r.enc.join()==="true,true,false",r};`);
 console.log(fallas ? `${fallas} prueba(s) de rescates fallaron` : 'rescates OK'); process.exit(fallas ? 1 : 0);

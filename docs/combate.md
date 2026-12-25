@@ -21,7 +21,7 @@
 - Muerte en ragdoll, sangre y señal de tiro a la cabeza. Barra de vida solo en jefes.
 - Sigilo por toques con Z. Las pisadas no las oyen los enemigos.
 - **Infección por mordida (por jugar):** los golpes de las Pesadillas y las mordidas de jefes pueden infectar. Etapa 1, vista distorsionada; 2 (a los 3 min), 35 % más gasto de aire; 3 (a los 7 min), pierdes vida de a poco. En PM-01 no avanza. El antídoto (raro, en farmacias y cajas militares) la detiene 4 min; **solo la enfermería en nivel 3 la cura**. Al morir vuelve a la etapa 1. La decide el servidor; se guarda con la partida.
-- **Desgaste y ruido (por jugar):** cada arma aguanta un número de tiros o golpes (`CONFIG.taller.dura`; el tubo no se gasta). Rota, la de fuego no dispara y la de golpe pega la mitad, hasta repararla en el taller. El silenciador baja el ruido del tiro al 35 %; de noche las Pesadillas oyen los tiros desde 1,4 veces más lejos (`CONFIG.noche.oido`).
+- **Desgaste y ruido (por jugar):** cada arma aguanta un número de tiros o golpes (`CONFIG.taller.dura`; el tubo no se gasta). Rota, la de fuego no dispara y la de golpe pega la mitad, hasta repararla en el taller desarmando otra igual o un arma rota. El silenciador baja el ruido del tiro al 35 %; de noche las Pesadillas oyen los tiros desde 1,4 veces más lejos (`CONFIG.noche.oido`).
 - Duelo 1 contra 1 en bruto; las habilidades, el fuego y las granadas todavía no dañan al rival.
 
 ## Definido

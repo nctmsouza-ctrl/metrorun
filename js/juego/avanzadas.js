@@ -53,7 +53,7 @@ function avanzadaUsar(a,j,tipo,id,js=players){
   if(tipo==="fusible"){if(a.hechos[id])return"ya";juego="cables";}
   else if(tipo==="bateria"){
     const q=C.baterias.find(b=>b.id===id);
-    if(carga)return"manos";
+    if(carga||pzLleva(j))return"manos";
     if(!avzBateria(a,q))return"ya";
     const L=[{t:"carga",j,id}];if(!a.sueltas[id]&&!a.sacadas.has(id))avzDesenchufa(a,id,L);
     a.cargas.set(j.id,id);delete a.sueltas[id];

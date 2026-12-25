@@ -64,7 +64,7 @@ function senSuena(){
 }
 
 /* ---- el voto ---- */
-const SEN_VOTO={remedios:["LOS REMEDIOS","El vagón queda de enfermería: PM-01 cura más, frena la infección y trae a los caídos con el doble de vida."],herramientas:["LAS HERRAMIENTAS","El vagón queda de taller: reparar armas en PM-01 cuesta la mitad."]};
+const SEN_VOTO={remedios:["LOS REMEDIOS","El vagón queda de enfermería: PM-01 cura más, frena la infección y trae a los caídos con el doble de vida."],herramientas:["LAS HERRAMIENTAS","El vagón queda de taller: en PM-01 un arma rota rinde una vez y media al reparar otra."]};
 const senVoto=document.createElement("div");senVoto.id="votoTren";senVoto.className="votoSala";senVoto.hidden=true;
 senVoto.innerHTML="<h3>¿QUÉ SE SUBE AL TREN?</h3>"+SEN_LADOS.map(k=>"<p><b></b><span>"+SEN_VOTO[k][1]+"</span></p>").join("")+"<small></small>";stage.append(senVoto);
 const senVotoTit=[...senVoto.querySelectorAll("b")],senVotoNota=senVoto.querySelector("small");

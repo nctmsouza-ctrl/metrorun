@@ -1,4 +1,4 @@
-// Taller y trueque en red, en la escena chica: dos navegadores y el servidor real. Panel del banco, mejora, fabricar, reparar, silenciador, arma rota, tienda de Nacho, encargo y rescate.
+// Taller y trueque en red, en la escena chica: dos navegadores y el servidor real. Panel del banco, fabricar, reparar, silenciador, arma rota, tienda de Nacho, encargo y rescate.
 // Uso: node tests/red-taller.js   (parte de npm run red). No saca fotos.
 const { chromium } = require('playwright');
 const { puertosLibres, escenaChica } = require('./puertos');
@@ -36,8 +36,8 @@ async function abrir(b, url, boton) {
     // ---- el banco abre el taller; subir de nivel cambia la lista para los dos
     va(ja, banco); va(jb, banco); await usa('TALLER'); await A.evaluate(() => doUse());
     await hasta('panel', () => A.evaluate(() => inventario.abierto)); const l1 = await lista(A);
-    w.alijo.abre = { taller: 2 }; // sus misiones ya hechas (tests/zonas.js)
-    for (const n of [1, 2]) { pone({ rota: 4, herram: 1, pieza: 1, circuit: 20, scrap: 45 }); await hasta('materiales ' + n, () => aprieta('Taller de nivel ' + (n + 1))); await hasta('nivel en los dos ' + n, async () => await A.evaluate(n => ciclo.alijo.taller === n, n) && await B.evaluate(n => ciclo.alijo.taller === n, n)); }
+    for (const n of [1, 2]) { w.alijo.taller = n; await hasta('nivel en los dos ' + n, async () => await A.evaluate(n => ciclo.alijo.taller === n, n) && await B.evaluate(n => ciclo.alijo.taller === n, n)); } // sube con sus piezas: tests/red-piezas.js
+    pone({ scrap: 45 }); await hasta('la lista cambia', async () => (await lista(A)).L.some(t => /Balas 9 mm ×50/.test(t)));
     const l3 = await lista(A);
     prueba('niveles', l1.titulo === 'Taller · nivel 1' && l1.h3 === 'Reparar y fabricar' && l1.L.some(t => /^Chaleco/.test(t)) && !l1.L.some(t => /Balas/.test(t)) && l3.L.some(t => /Balas 9 mm ×50/.test(t)) && l3.L.some(t => /Silenciador/.test(t)), { l1, n3: l3.L.length });
 
@@ -56,11 +56,11 @@ async function abrir(b, url, boton) {
     await B.evaluate(() => backpack.add('b9', backpack.room('b9') - 5)); const pb2 = await cuenta(B); await A.evaluate(() => munPasa('b9')); await hasta('vuelve lo que no cabe', async () => await cuenta(A) === pa1 - 5);
     prueba('pasar', pa - pa1 === pb1 - pb && pb1 - pb === 32 && await cuenta(B) === pb2 + 5, { pa, pa1, pb, pb1 });
 
-    // ---- arma rota: el aviso llega a su PC, no dispara y el servidor no acepta sus tiros; se repara con chatarra
+    // ---- arma rota: el aviso llega a su PC, no dispara y el servidor no acepta sus tiros; se repara desarmando otra
     ja.arm.g.pistol = await A.evaluate(() => TAL_.dura.pistol); await hasta('rota', () => A.evaluate(() => armRota(ARMI, 'pistol')));
     const rota = await A.evaluate(() => { closeBackpack(); empunar('pistol', true); AR.cd = 0; const z = escenas.active; const q = backpack.cargador('pistol'); Object.defineProperty(z, 'combat', { value: true, configurable: true, writable: true }); const d = disparar(); z.combat = false; return [d, backpack.cargador('pistol') === q, _toasts.at(-1)]; });
     ja.ruido = 0; await A.evaluate(() => red.ws.send('{"t":"c","c":[],"s":[["pistol",0,0,-1,1,20]]}')); await wait(300); const sinRuido = ja.ruido;
-    await usa('TALLER'); await A.evaluate(() => doUse()); await hasta('repara', () => aprieta('Reparar · Pistola 9 mm')); await hasta('reparada', () => A.evaluate(() => !armRota(ARMI, 'pistol') && armGasto(ARMI, 'pistol') === 0));
+    pone({ pistol: 1 }); await usa('TALLER'); await A.evaluate(() => doUse()); await hasta('repara', () => aprieta('Reparar · Pistola 9 mm')); await hasta('reparada', () => A.evaluate(() => !armRota(ARMI, 'pistol') && armGasto(ARMI, 'pistol') === 0));
     prueba('rota', rota[0] === false && rota[1] && /ROTA/.test(rota[2]) && sinRuido === 0 && !ja.arm.g.pistol, { rota, sinRuido });
 
     // ---- Nacho: trueque y encargo con XP para los dos; la médica aparece al rescatarla
@@ -84,11 +84,11 @@ async function abrir(b, url, boton) {
     // ---- sin servidor: las mismas reglas con el alijo propio, y lo que no cabe queda en él
     const C = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage(); C.errs = []; C.on('pageerror', e => C.errs.push(e.message));
     await C.goto(url + '?solo&prueba'); await C.waitForFunction(() => window.__cv, null, { timeout: 60000 }); await C.evaluate(() => { for (const q of Object.values(OFI_)) q.ronda = null; }); await C.click('#irSolo'); await C.click('#eligeEntrar'); await C.waitForFunction(() => started, null, { timeout: 60000 });
-    const solo = await C.evaluate(() => { ciclo.alijo.abre = { taller: 2 };
+    const solo = await C.evaluate(() => { 
       const A = ciclo.alijo, r = { gente: A.gente.join() }; Object.assign(st, { x: TAL_.x - 0.5, y: -6.85, z: TAL_.z, pm: true });
-      A.stock = { ...TAL_.cuesta[1] }; alijoMejoras().find(m => m.que === 'taller').hacer(); r.nivel = tallerNivel(A);
+      A.taller = 1; r.nivel = tallerNivel(A);
       A.stock = { scrap: 12, polvora: 2 }; const n = backpack.quantity('b9'); tallerPide('hace', String(TAL_.hace.findIndex(q => q.id === 'b9'))); r.b9 = backpack.quantity('b9') - n + (A.stock.b9 || 0);
-      ARMI.g.pistol = TAL_.dura.pistol; tallerPide('repara', 'pistol'); r.arregla = armGasto(ARMI, 'pistol') === 0 && A.stock.scrap === 2; ARMI.g.pistol = 40; cicloGuardar(); return r;
+      ARMI.g.pistol = TAL_.dura.pistol; A.stock.rota = 1; tallerPide('repara', 'pistol:rota'); r.arregla = armGasto(ARMI, 'pistol') === 1 - reparaRinde(A) && !A.stock.rota; ARMI.g.pistol = 40; cicloGuardar(); return r;
     });
     prueba('sinServidor', solo.gente === '' && solo.nivel === 2 && solo.b9 === 50 && solo.arregla && !C.errs.length, { solo, errs: C.errs.slice(0, 4) });
   } catch (e) { fallas++; if (b) for (const p of b.contexts().flatMap(c => c.pages())) console.log(JSON.stringify(await p.evaluate(() => ({ toasts: window._toasts?.slice(-5), pos: [st.x, st.y, st.z], pm: st.pm, escena: escenas.current, usa: useCur && useCur.txt, abierto: inventario.abierto, lista: [...document.querySelectorAll('#invFabrica li button')].map(q => q.textContent).slice(0, 12) }))), p.errs.slice(0, 4)); console.log('✗ redtal en "' + paso + '":', e.stack); }

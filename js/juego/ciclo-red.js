@@ -6,7 +6,7 @@ const CIC={pide:false,caidos:[],mandado:"",carga:0,cerca:false}; // pide: me des
 // la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar
 const cicloTecla=()=>started&&!paused&&(!!keys[CONFIG.aire.teclaCartucho]||CIC.cerca&&(!!keys.KeyE||!!gpPrev[12]));
 // lo que el servidor necesita saber de mí; viaja con los comandos (redAdjuntar) solo cuando cambia
-function cicloAvisa(){CIC.carga=Math.ceil((backpack.weight()+avanzadaKilos()+estanqueKilos())/backpack.maxWeight()*100)/100;}
+function cicloAvisa(){CIC.carga=Math.ceil((backpack.weight()+avanzadaKilos()+estanqueKilos()+pzKilos())/backpack.maxWeight()*100)/100;}
 function cicloAdjuntar(m){
   const solo=red.jugadores.length<2,v=[CIC.carga,ciclo.aire.ahogo>0?1:0,cicloTecla()&&(solo?puedeLevantarse():!st.inmovil)?1:0,CIC.pide?1:0,clamp(backpack.armor,0,12)],k=v.join();
   if(k!==CIC.mandado){CIC.mandado=k;m.v=v;}
