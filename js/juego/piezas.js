@@ -79,6 +79,6 @@ function pzAhora(p){
 }
 // para probarlas sin jugar lo anterior: ?mision=taller parte al lado de Nacho; taller-torno, lo mismo con la prensa y el generador ya puestos (los usa dialogos.js)
 const _pzPrueba=n=>[()=>[53.6,OFI_.mecanico.y+0.05,-42.6,-Math.PI/2],A=>{
-  for(const o of ["medica","mecanico"])if(!A.gente.includes(o))A.gente.push(o);
-  A.abre.taller=n;pzGuardado(A,{});A.stock.rota=(A.stock.rota||0)+2;}];
+  const G=A.gente||(A.gente=[]);for(const o of ["medica","mecanico"])if(!G.includes(o))G.push(o);
+  (A.abre||(A.abre={})).taller=n;pzGuardado(A,{});A.stock.rota=(A.stock.rota||0)+2;}];
 const PZ_PRUEBA={taller:_pzPrueba(0),"taller-torno":_pzPrueba(1)};

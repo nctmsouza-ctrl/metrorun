@@ -41,7 +41,7 @@ const r = JSON.parse(evaluar(`(() => {
   si('ranura equivocada', !B.ponerEnRanura('cerrojo', 'secundaria') && !B.ponerEnRanura('cerrojo', 'chaleco') && !B.ponerEnRanura('medkit', 'principal'));
   si('equipa', B.use('carabina') && B.ranura('principal') === 'carabina' && AR.id === 'carabina'); sana('equipa', B);
   si('cambia', B.ponerEnRanura('cerrojo', 'principal') && B.ranura('principal') === 'cerrojo' && AR.id === 'cerrojo'); sana('cambia', B);
-  B.add('vest'); si('chaleco', B.use('vest') && B.armor === 4 && B.chaleco === 'vest'); sana('chaleco', B); si('se saca el chaleco', B.sacarDeRanura('chaleco') && B.armor === 0); sana('sin chaleco', B);
+  B.add('vest'); si('chaleco', B.use('vest') && B.armor === 6 && B.chaleco === 'vest'); sana('chaleco', B); si('se saca el chaleco', B.sacarDeRanura('chaleco') && B.armor === 0); sana('sin chaleco', B);
   B.add('molotov', 2); B.add('bengalaMano', 1); B.ponerEnRanura('molotov', 'lanzable2'); si('lanzables cambian de lado', B.ranura('lanzable') === 'bengalaMano' && B.ranura('lanzable2') === 'molotov'); sana('lanzables', B);
 
   // llena: no entra más de lo que cabe, y si no hay lugar para lo que te sacas, nada cambia
@@ -52,6 +52,11 @@ const r = JSON.parse(evaluar(`(() => {
 
   // partida vieja, sin cuadrícula, y datos rotos: entra todo
   const viejo = copia(B); delete viejo.piezas; const w = nueva(); w.importState(viejo); si('vieja completa', foto(w) === q0); sana('vieja', w);
+  // los dos chalecos de antes quedan en uno, puesto y en su lugar del bolsillo; el de más, en chatarra
+  const P = nueva(); P.begin(); const s1 = P.quantity('scrap'), dos = copia(P); dos.stock.push(['vest', 1], ['plates', 1], ['dardos', 5]); dos.equippedArmor = 'plates';
+  const hoy = nueva(); hoy.importState(dos); si('chalecos de antes', hoy.quantity('vest') === 1 && hoy.chaleco === 'vest' && hoy.armor === 6 && hoy.quantity('scrap') === s1 + I.chalecoSobra && !hoy.exportState().stock.some(q => q[0] in CONFIG.cosasViejas)); sana('chalecos de antes', hoy);
+  const bol = copia(P); bol.nivel = 1; bol.stock.push(['plates', 1]); bol.piezas = [...bol.piezas.filter(q => q[2] < 7), ['plates', 1, 7, 3, 0]]; const hb = nueva(); hb.importState(bol); si('sigue en el bolsillo', hb.bolsillo().cosas.some(q => q[0] === 'vest')); sana('bolsillo de antes', hb);
+  si('ninguna vieja existe', Object.keys(CONFIG.cosasViejas).every(id => !I.piezas[id] && !CONFIG.armas[id] && !CONFIG.municion[id]));
   const roto = copia(B); roto.piezas = [['nada', 1, 0, 0, 0], ['medkit', 99, 0, 0, 0], ['scrap', 1, -5, 0, 0], null, ['scrap', 1, 0, 0, 0], ['circuit', 1, 0, 0, 0]]; const z = nueva(); z.importState(roto); si('rota completa', foto(z) === q0); sana('rota', z);
   // dejar una parte y dejar todo
   B = nueva(); B.begin(); B.add('scrap', 20); const s0 = B.quantity('scrap'); si('deja un montón', B.soltar('scrap', 5) && B.quantity('scrap') === s0 - 5); sana('deja', B); si('propia no se deja', !B.soltar('cerrojo') && B.quantity('cerrojo') === 1);
