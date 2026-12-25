@@ -134,7 +134,7 @@ function togglePanel(){
   const on=panel.classList.toggle("on");
   $("start").inert=on&&!started; // en la pantalla de inicio, el menú de atrás no recibe el foco
   if(on){
-    $("unstuck").hidden=!started;panel.querySelector("nav .cur").focus();
+    panelTramos();$("unstuck").hidden=!started;panel.querySelector("nav .cur").focus();
     paused=true;
     mouseL=false;mouseDrag=false;
     for(const k in keys)keys[k]=false;
@@ -147,10 +147,13 @@ function togglePanel(){
 }
 /* secciones de Ajustes: una a la vez; "Restablecer" vuelve a fábrica solo la que se ve */
 let secAjustes="imagen";
+// el tramo recorrido de cada barra: --p, de 0 a 1 (css/game.css)
+function panelTramos(){for(const r of panel.querySelectorAll("[type=range]"))r.style.setProperty("--p",(r.value-r.min)/(r.max-r.min));}
+panel.addEventListener("input",panelTramos);panel.addEventListener("click",()=>setTimeout(panelTramos));
 function ajustesVer(s){
   secAjustes=s;
   for(const b of panel.querySelectorAll("[data-sec]")){const c=b.dataset.sec===s;b.classList.toggle("cur",c);b.setAttribute("aria-pressed",c);$("sec-"+b.dataset.sec).hidden=!c;}
-  $("reset").textContent="Restablecer "+{imagen:"imagen",sonido:"sonido",camara:"cámara",movimiento:"movimiento"}[s];
+  panelTramos();$("reset").textContent="Restablecer "+{imagen:"imagen",sonido:"sonido",camara:"cámara",movimiento:"movimiento"}[s];
 }
 for(const b of panel.querySelectorAll("[data-sec]"))b.addEventListener("click",()=>ajustesVer(b.dataset.sec));
 ajustesVer("imagen");
