@@ -153,7 +153,9 @@ function addXP(n){
   puff(st.x,st.y+0.5,st.z,24,0xffd23f,5,5);
   }
   const va=nivelTraje(),mio=prog.trajes[prog.voc];
-  if(mio&&va>tn&&trajeDeNivel(va)===antes&&va!==prog.lvl)setTimeout(()=>toast("TRAJE DE "+vocNombre(prog.voc,trajeOtro(trajeMio())).toUpperCase()+" · NIVEL "+va,"#9dffc9"),1600);
+  const gana=mio?habGanadas(prog.voc,tn,va):[];
+  if(gana.length)setTimeout(()=>{toast("HABILIDAD NUEVA: "+gana.map(k=>HAB[prog.voc]?.[k]?.nombre.toUpperCase()+" ("+teclaVe(HAB.teclas[k])+")").join(" Y "),"#9dffc9",true);tone(520,1040,0.3,"triangle",0.05);},1600);
+  else if(mio&&va>tn&&trajeDeNivel(va)===antes&&va!==prog.lvl)setTimeout(()=>toast("TRAJE DE "+vocNombre(prog.voc,trajeOtro(trajeMio())).toUpperCase()+" · NIVEL "+va,"#9dffc9"),1600);
   if(trajeDeNivel(va)>antes&&!esSobreviviente(prog.voc)){prog.traje=null;trajePone(CUERPO,trajeMio());setTimeout(()=>toast("TRAJE NUEVO: "+trajeNombre(prog.voc,trajeNivel(trajeMio()),trajeOtro(trajeMio())).toUpperCase()),2300);}
   saveProg();}
 /* ---- enemigos: Pesadillas en campamentos (pesadillas.js), gente de las comunidades (humanos.js) y jefes ---- */

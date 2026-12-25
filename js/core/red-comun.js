@@ -64,7 +64,7 @@ function redPasoYa(j,c,dt){
   else if(c[5]>=PM_USO){const a=pmDestino(s,c[5]-PM_USO);if(a){pmPoner(s,a);cajasRefugio=s.pm?PMR.cajas:null;}}
   else if(c[5]===EMBESTIDA){if((j.vocacion||prog.voc)==="atleta")cargaSalta(s,c[4]);}
   else if(c[5]===CUERDA)cuerdaEmpezar(s);
-  else if(c[5]===QUIEBRE){if((j.vocacion||prog.voc)==="atleta")quiebreSalta(s,c[4],c[1],c[2]);}
+  else if(c[5]===QUIEBRE){if((j.vocacion||prog.voc)==="atleta"&&habTiene("extra",j.prog))quiebreSalta(s,c[4],c[1],c[2]);}
   else if(c[5]&&!s.pm){
     const u=USE[Math.abs(c[5])-1];
     const d=u&&Math.hypot(u.x-s.x,u.z-s.z)<u.r+1&&Math.abs(u.y-s.y)<(u.height||3)+0.1?redDestino(c[5]):null;

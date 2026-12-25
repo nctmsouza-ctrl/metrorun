@@ -53,10 +53,11 @@ const LIBRO=(()=>{
     for(const v in HLIBRO){const b=boton(vocInfo(v).nombre,()=>{voc=v;deja();di("");dibuja();},v===voc?"cur":"");b.setAttribute("aria-pressed",v===voc);fila.append(b);}
     const R=nodo("p","recurso");R.append(nodo("b",null,HAB[voc].recurso.nombre),HLIBRO[voc].recurso);
     const L=nodo("div","fichas"+(mia?"":" ajenas"));
-    for(const k of [...HRAN.slice(1),"extra"]){
+    for(const k of HORDEN){
       if(!HAB[voc][k])continue;
       const f=nodo("article"),im=nodo("img"),t=nodo("div","que");im.src=habIcono(voc,k);im.alt="";
-      t.append(nodo("small",null,HTIPO[k][0]),nodo("h3",null,HAB[voc][k].nombre),nodo("p",null,HLIBRO[voc][k]),nodo("p","como",k==="tactica"?"Gasta "+HAB[voc].recurso.nombre.toLowerCase():HTIPO[k][1]));
+      const suya=habVeo(voc,k);if(!suya)f.className="porganar";
+      t.append(nodo("small",null,HTIPO[k][0]+(suya?"":" · se gana con el traje en nivel "+HAB.nivel[k])),nodo("h3",null,HAB[voc][k].nombre),nodo("p",null,HLIBRO[voc][k]),nodo("p","como",k==="tactica"?"Gasta "+HAB[voc].recurso.nombre.toLowerCase():HTIPO[k][1]));
       f.append(im,t);if(mia)f.append(tecla(HAB.teclas[k]));
       L.append(f);
     }

@@ -187,7 +187,7 @@ const PRUEBAS = {
   async libro(b) {
     const { p, errs } = await abrir(b); await p.click('#irSolo'); await p.click('#elige .medica'); await p.click('#eligeEntrar'); await p.waitForTimeout(600);
     const r = {}, en = f => p.evaluate(f), clic = l => p.click(`#libro [data-accion="${l}"]`);
-    await p.keyboard.press('KeyK'); r.abre = await en(() => LIBRO.abierto && paused && document.querySelectorAll('#libro article').length === 3);
+    await p.keyboard.press('KeyK'); r.abre = await en(() => LIBRO.abierto && paused && document.querySelectorAll('#libro article').length === 4);
     r.vocaciones = await en(async () => { const mal = []; for (const b of document.querySelectorAll('#libro .vocs button')) { b.click(); for (const i of document.querySelectorAll('#libro article img')) { await i.decode().catch(() => mal.push(i.src)); } const n = document.querySelectorAll('#libro article').length; if (n < 3 || document.querySelectorAll('#libro article .que p').length !== n * 2) mal.push(b.textContent); } return mal.join(); });
     await p.click('#libro .vocs button:nth-child(3)'); await clic('KeyQ'); await p.keyboard.press('KeyP'); r.libre = await en(() => teclaVe('KeyQ') + document.querySelector('.sk [data-t=KeyQ]').textContent);
     await clic('Digit2'); await p.keyboard.press('KeyR'); r.choque = await en(() => teclaVe('Digit2') + document.querySelectorAll('#libro footer button').length); await p.click('#libro footer button'); r.cambio = await en(() => teclaVe('Digit2') + teclaVe('KeyR'));
@@ -430,7 +430,7 @@ const PRUEBAS = {
     const juega = await p.evaluate(() => started && !paused && !vistaPrevia.viva);
     await p.reload(); await p.waitForFunction(() => window.__cv);
     const recordada = await p.evaluate(() => [prog.voc, CUERPO.voc].join()); await p.close();
-    const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, true, 3].join(); });
+    const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, true, 4].join(); });
     return { ok: !errs.length && bien && juega && recordada === 'cantante,cantante', r, juega, recordada, errores: errs };
   },
   // pantalla de inicio: el andén de PM-01 con la cuadrilla tapa el juego, están las seis vocaciones, la elegida da un paso al frente, se gira arrastrando,

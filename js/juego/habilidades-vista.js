@@ -252,13 +252,14 @@ function updHab(dt){
 /* ================= HUD: los íconos, siempre a la vista. Apagados se van aclarando; listos, toman su color ================= */
 const HIC=[4,1,2,3].map(i=>{ // la que está a prueba va primero: la definitiva es la última y la más grande
   const d=document.createElement("div"),im=document.createElement("img"),k=document.createElement("span");
-  d.className="sk";im.alt="";k.dataset.t=HAB.teclas[habRan(i)];d.append(im,k);$("sks").append(d);
+  d.className="sk";im.alt="";k.dataset.t=HAB.teclas[habRan(i)];const n=document.createElement("em");n.textContent="Nivel "+HAB.nivel[habRan(i)];d.append(im,k,n);$("sks").append(d);
   return {i,d,im,lista:null,k:-1};
 });
 function hudHab(){
-  if(HIC.voc!==prog.voc){
-    HIC.voc=prog.voc;stageEl.style.setProperty("--mi","#"+(HCOL[prog.voc]??0xd6a83c).toString(16).padStart(6,"0"));$("sks").style.display=HAB[prog.voc]?"":"none";$("ayudaHab").textContent=habTexto(prog.voc);
-    if(HAB[prog.voc])HIC.forEach(h=>{const hay=!!habMia(h.i);h.d.style.display=hay?"":"none";if(hay)h.im.src=habIcono(prog.voc,habRan(h.i));h.lista=null;});
+  const van=prog.voc+HIC.map(h=>habSuya(h.i)?1:0).join("");
+  if(HIC.voc!==van){
+    HIC.voc=van;stageEl.style.setProperty("--mi","#"+(HCOL[prog.voc]??0xd6a83c).toString(16).padStart(6,"0"));$("sks").style.display=HAB[prog.voc]?"":"none";$("ayudaHab").textContent=habTexto(prog.voc);
+    if(HAB[prog.voc])HIC.forEach(h=>{const hay=!!habMia(h.i);h.d.style.display=hay?"":"none";if(hay)h.im.src=habIcono(prog.voc,habRan(h.i));h.d.classList.toggle("porganar",!habSuya(h.i));h.lista=null;});
   }
   HIC.forEach(h=>{
     const i=h.i,l=habLista(i),k=Math.round(habAvance(i)*20)/20;

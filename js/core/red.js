@@ -151,7 +151,7 @@ function redXP(n){
   const falta=Math.round(d-red.xpBase);if(!falta)return;
   red.med.xp.push(falta);
   if(falta>0){addXP(falta);st.hp=ZR.hp;return;}
-  const p={lvl:1,xp:0};sumarXP(p,Math.max(0,xpTotal()+falta));prog.lvl=p.lvl;prog.xp=p.xp;st.hp=ZR.hp;saveProg();
+  const p={lvl:1,xp:0};sumarXP(p,Math.max(0,xpTotal()+falta));prog.lvl=p.lvl;prog.xp=p.xp;trajeSuma(prog,falta);st.hp=ZR.hp;saveProg();
 }
 // llegó el estado del servidor: ¿coincide con lo que predije para ese mismo comando?
 function redEstado(m){

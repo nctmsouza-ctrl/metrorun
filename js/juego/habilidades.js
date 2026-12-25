@@ -6,6 +6,14 @@
 "use strict";
 const HAB=CONFIG.habilidades,HRAN=[null,"tactica","comodidad","definitiva"],EMBESTIDA=90003,CUERDA=90004,QUIEBRE=90005; // EMBESTIDA, CUERDA y QUIEBRE: comandos "usar" de la red
 const habRan=i=>i===4?"extra":HRAN[i]; // de número de ranura a nombre: 4 es la que está a prueba
+const HORDEN=["tactica","comodidad","extra","definitiva"]; // como se van ganando
+// ¿ya se ganó? Lo decide el nivel del traje puesto. Sin traje anotado (duelo, partidas de prueba) se tienen todas
+const habTiene=(k,pg=prog)=>{const q=pg.trajes?.[pg.voc];return !q||q.lvl>=HAB.nivel[k];};
+// lo mismo, para mostrar el traje de otra vocación: el que nunca se puso está en nivel 1
+const habVeo=(v,k)=>v===prog.voc?habTiene(k):(prog.trajes[v]?.lvl||1)>=HAB.nivel[k];
+// las de una vocación que se ganan al pasar del nivel a al b
+const habGanadas=(v,a,b)=>HORDEN.filter(k=>HAB[v]?.[k]&&HAB.nivel[k]>a&&HAB.nivel[k]<=b);
+const habProxima=(v,n)=>habGanadas(v,n,1e3)[0]; // la que sigue para un traje en nivel n
 const HABZ={}; // tipo de zona -> sus números
 for(const v in HAB)for(const k of HRAN)if(k&&HAB[v][k]?.zona){HAB[v][k].hab=true;HABZ[HAB[v][k].zona]=HAB[v][k];}
 
@@ -122,7 +130,7 @@ function habLimpia(j){
 function habServidor(w,j,k,dato,js){
   const H=HAB[habVoc(j)]?.[k],s=j.st,p=String(dato).split(":").map(Number);
   if(k==="guia"){if(j.can&&p.length===3&&p.every(Number.isFinite)&&Math.hypot(p[0]-s.x,p[2]-s.z)<20)perroGuiaA(j.can,p[0],p[1],p[2]);return;}
-  if(!H||k!=="extra"&&!HRAN.includes(k)||nivelTraje(j.prog)<HAB.nivel[k]||s.pm||p.length<3||p.length>6||!p.every(Number.isFinite))return;
+  if(!H||k!=="extra"&&!HRAN.includes(k)||!habTiene(k,j.prog)||s.pm||p.length<3||p.length>6||!p.every(Number.isFinite))return;
   const sola=(k==="definitiva"&&habVoc(j)==="medica"||k==="extra"&&habVoc(j)==="veterinario")&&j.caida&&j.caida.k!=="muerto"; // la Médica puede levantarse a sí misma, y al veterinario lo levanta su perro
   if((s.inmovil||s.hp<=0)&&!sola||(j.habT||(j.habT={}))[k]>0)return;
   if(Math.hypot(p[0]-s.x,p[2]-s.z)>(H.alcance||2)+4||Math.abs(p[1]-s.y)>60)return;
@@ -178,19 +186,22 @@ function cuerdaPaso(s,dt,inp){
 /* ================= El jugador de este PC ================= */
 const HB={ult:0,embiste:null,guia:null,no:0,prueba:/[?&]habilidades\b/.test(location.search)};
 const habMia=i=>HAB[prog.voc]?.[habRan(i)]; // sin vocación todavía, no hay
-const habTexto=v=>!HAB[v]?"Sin habilidades todavía: elige tu vocación con Rubén, en PM-01.":"Habilidades: "+[...HRAN.slice(1),"extra"].filter(k=>HAB[v][k]).map(k=>teclaVe(HAB.teclas[k])+" "+HAB[v][k].nombre.toLowerCase()).join(", ")+".";
+const habTexto=v=>!HAB[v]?"Sin habilidades todavía: elige tu vocación con Rubén, en PM-01.":"Habilidades: "+HORDEN.filter(k=>HAB[v][k]).map(k=>teclaVe(HAB.teclas[k])+" "+HAB[v][k].nombre.toLowerCase()+(habVeo(v,k)?"":" (nivel "+HAB.nivel[k]+" del traje)")).join(", ")+".";
+const habSuya=i=>HB.prueba||habTiene(habRan(i));
 // cuánto lleva la ranura i para estar lista, de 0 a 1
-const habAvance=i=>{const H=habMia(i);if(!H)return 0;const r=1-st.cd[i]/(i===4&&HB.espera||H.recarga);return clamp(Math.min(r,i===1?st.en/H.costo:i===3?HB.ult/100:1),0,1);};
+const habAvance=i=>{const H=habMia(i);if(!H||!habSuya(i))return 0;const r=1-st.cd[i]/(i===4&&HB.espera||H.recarga);return clamp(Math.min(r,i===1?st.en/H.costo:i===3?HB.ult/100:1),0,1);};
 const habGana=n=>{if(n)st.en=Math.min(enMax(),st.en+n);};
 function habGolpe(dano){HB.ult=Math.min(100,HB.ult+dano*HAB.carga.porDano);habGana(HAB[prog.voc]?.recurso.golpe);}
 function habMuerte(){HB.ult=Math.min(100,HB.ult+HAB.carga.porMuerte);habGana(HAB[prog.voc]?.recurso.muerte);}
 function habRegen(j){const R=HAB[habVoc(j)]?.recurso;return !R?0:R.regen+(j.st.sprinting&&R.sprint||0);}
 const habRecarga=()=>habEn("cancion",st.x,st.y,st.z)?HABZ.cancion.recargaArma:1;
-const habLista=i=>!!habMia(i)&&nivelTraje()>=HAB.nivel[habRan(i)]&&st.cd[i]<=0&&(HB.prueba||(i===1?st.en>=habMia(1).costo:i===3?HB.ult>=100:true));
+const habLista=i=>!!habMia(i)&&habSuya(i)&&st.cd[i]<=0&&(HB.prueba||(i===1?st.en>=habMia(1).costo:i===3?HB.ult>=100:true));
 function habNo(t){if(HB.no<=0){HB.no=0.4;tone(150,105,0.08,"triangle",0.035);if(t)toast(t,"#ffb347",true);}return false;}
 // i: 1 táctica · 2 comodidad · 3 definitiva
 function trySkill(i){
-  if(st.hp<=0||st.inmovil||st.pm||!zonaCombate()||CUERPO.bulto)return false;
+  if(st.hp<=0||st.inmovil)return false;
+  if(habMia(i)&&!habSuya(i))return habNo(habMia(i).nombre.toUpperCase()+" · SE GANA CON EL TRAJE EN NIVEL "+HAB.nivel[habRan(i)]);
+  if(st.pm||!zonaCombate()||CUERPO.bulto)return false;
   if(!habLista(i))return habNo(habMia(i)||i===4&&HAB[prog.voc]?"":"SIN VOCACIÓN TODAVÍA · HABLA CON RUBÉN EN PM-01");
   const H=habMia(i);
   const r=HACE[prog.voc][i-1](H);if(!r)return false; // un número: esta vez recarga en esos segundos

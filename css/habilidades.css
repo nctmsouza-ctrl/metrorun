@@ -12,6 +12,9 @@
 .sk span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:.16em;font:700 1.4em/1 var(--letrero);color:#cfc9b8;text-shadow:var(--halo);white-space:nowrap}
 .sk.lista span{color:var(--papel)}
 .sk:last-child span{margin-top:-.02em}
+/* todavía no se gana: más oscura, y en vez de la tecla dice en qué nivel del traje */
+.sk em{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:.3em;font:700 1.15em/1 var(--letrero);color:#a39d8d;text-shadow:var(--halo);white-space:nowrap}
+.sk.porganar em{display:block}.sk.porganar span{display:none}.sk.porganar img{filter:grayscale(1) brightness(.24)}
 
 #libro:not([hidden]){position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:var(--velo);font-size:1.08em;cursor:default;pointer-events:auto}
 #libro section{width:82em;max-width:96%;max-height:94%;overflow:auto;display:flex;flex-direction:column;gap:1.1em;padding:1.9em 2.4em}
@@ -28,7 +31,8 @@
 #libro article{display:flex;align-items:center;gap:1.5em;min-height:9.2em;padding:.6em 1.5em .7em .9em;background:var(--placa);clip-path:var(--corte)}
 #libro article img{width:7.8em;height:7.8em;flex:none;border:.16em solid var(--papel)}
 #libro .fichas:has(article:nth-child(4)){gap:.5em}#libro .fichas:has(article:nth-child(4)) article{min-height:6.6em;padding-block:.35em}#libro .fichas:has(article:nth-child(4)) img{width:5.6em;height:5.6em}#libro .fichas:has(article:nth-child(4)) .que{gap:.12em}
-#libro .ajenas img{filter:grayscale(1) brightness(.8);border-color:var(--linea)}
+#libro .porganar .que small{color:var(--ocre)}
+#libro .porganar img,#libro .ajenas img{filter:grayscale(1) brightness(.8);border-color:var(--linea)}
 #libro .que{flex:1;display:grid;gap:.35em}
 #libro .que small{font-size:1em;color:var(--polvo)}
 #libro .que p{max-width:44em;font-size:1.15em;line-height:1.35}
