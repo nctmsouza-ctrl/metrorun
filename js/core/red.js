@@ -44,8 +44,9 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
   let ws;
   try{ws=new WebSocket(direccion);}catch(e){redMensaje("Esa dirección no sirve.",true);return;}
   red.ws=ws;red.vocacion=vocacion;red.intro=modo==="crear"&&!duelo&&introVa(continuar);
-  const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},15000);
-  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,nombre:prog.nombre,traje:trajeMio(),codigo,huella:redHuella(),...(red.intro?{intro:1}:{}),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(modo==="crear"&&!duelo&&calPide()?{calle:calPide()}:{}),...(PJ.en?{inf:PJ.en.inf,arm:PJ.en.arm}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
+  // 15 s contados de a uno: al pulsar Entrar la página se pega mientras prepara los dibujos, y ese rato no es culpa del servidor
+  let espera=0;const sinRespuesta=setInterval(()=>{if(ws.readyState!==0)clearInterval(sinRespuesta);else if(++espera>=15){clearInterval(sinRespuesta);if(!enRed&&red.ws===ws)ws.close();}},1000);
+  ws.onopen=()=>{clearInterval(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,nombre:prog.nombre,traje:trajeMio(),codigo,huella:redHuella(),...(red.intro?{intro:1}:{}),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(modo==="crear"&&!duelo&&calPide()?{calle:calPide()}:{}),...(PJ.en?{inf:PJ.en.inf,arm:PJ.en.arm}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="e"){if(enRed)redEstado(m);}
@@ -57,7 +58,7 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
     else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);const yo=m.jugadores.find(j=>j.id===red.id);if(yo&&enRed&&yo.vocacion!==prog.voc)OFICIO.pone(yo.vocacion);}
   };
   ws.onclose=()=>{
-    clearTimeout(sinRespuesta);
+    clearInterval(sinRespuesta);
     red.ws=null;
     if(!enRed)redMensaje(modo==="crear"?"El servidor no responde. Ábrelo con npm start y prueba de nuevo.":"No responde "+direccion.replace(/^wss?:\/\/|\/red$/g,"")+". Revisen la red y que el servidor esté abierto.",true);
     else{

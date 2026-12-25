@@ -306,12 +306,14 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         esperando = false;
         if (ws.readyState !== 1) return;
         const r = entrar(ws, m);
-        if (typeof r === 'string' || r.texto) enviar(ws, { t: 'error', ...(r.texto ? r : { texto: r }) }); else j = r;
+        if (typeof r === 'string' || r.texto) enviar(ws, { t: 'error', ...(r.texto ? r : { texto: r }) }); else { j = r; ws.entro = performance.now(); }
       }, 30);
     });
   });
   // quien se fue sin avisar (cable, suspensión) se saca a los 30 s: antes de eso puede ser un amigo con la conexión llena, todavía bajando modelos
-  const ronda = setInterval(() => { for (const ws of wss.clients) { if (ws.callo >= 6) { ws.terminate(); continue; } ws.callo++; medir(ws); } }, 5000);
+  // mientras entra y en su primer minuto se le aguantan 90 s: un PC lento se pega preparando los dibujos y no contesta
+  const aguante = ws => ws.entro && performance.now() - ws.entro > 60000 ? 6 : 18;
+  const ronda = setInterval(() => { for (const ws of wss.clients) { if (ws.callo >= aguante(ws)) { ws.terminate(); continue; } ws.callo++; medir(ws); } }, 5000);
   ronda.unref();
   // el enlace puede aparecer (o caerse) con la partida ya creada: se avisa a los que están dentro
   function ponerTunel(url) {
