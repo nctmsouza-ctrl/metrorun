@@ -1426,9 +1426,9 @@ _la suya si está grabada (audio-eleven.js); si no, una común con el tono de ca
 _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
 `JPI:6` `jefeDetalle:11` `JPI_GLSL:18` `jefePiel:22`
 
-## js/juego/jefe-ariete-vista.js — 15 KB, 189 líneas
+## js/juego/jefe-ariete-vista.js — 16 KB, 196 líneas
 _deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque _
-`ARI_PIEL:6` `ARI_CLAVE:7` `ariCalienta:12` `arieteViste:22` `arieteOye:34` `ariRetumba:35` `arieteSuena:37` `arieteImpacto:75` `ARI_MOMENTO:91` `arieteGuia:101` `ARI_ABRE:109` `arieteAnima:112` `ariNube:152` `arieteBorra:160` `arieteCae:163` `arieteCaidos:168` `arieteProbar:180`
+`ARI_PIEL:6` `ARI_CLAVE:7` `ariCalienta:13` `ariCuerpo:24` `arieteViste:29` `arieteOye:41` `ariRetumba:42` `arieteSuena:44` `arieteImpacto:82` `ARI_MOMENTO:98` `arieteGuia:108` `ARI_ABRE:116` `arieteAnima:119` `ariNube:159` `arieteBorra:167` `arieteCae:170` `arieteCaidos:175` `arieteProbar:187`
 
 ## js/juego/jefe-ariete-anim.js — 30 KB, 278 líneas
 _embestida_
