@@ -37,7 +37,6 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 
 ## Espera a Matías
 - Jugar la primera hora y decir cómo se siente.
-- Jugar con el HUD nuevo, «La línea», y decir si se lee bien en plena pelea (`docs/arte-y-sonido.md`).
 - Jugar «Agua» (`?mision=bombeo`; la pelea sola, `?mision=bombeo-llave`).
 - Corregir la visión (`docs/vision.md`).
 - La estación final y los jefes del Templo (lo está pensando).
