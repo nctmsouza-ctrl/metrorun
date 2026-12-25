@@ -4,7 +4,7 @@
 Cielo cubierto y polvo; materiales mate y gastados, sin neón. La luz viene de cinta reflectante, focos y fuego. Cruz verde, nunca roja. Veredas y calles con relieve, estilizadas, sin hiperrealismo. Colores por vocación y topes de triángulos, texturas y peso: `ESTANDAR.md`, sección 3.
 
 ## Interfaz
-El HUD y la mochila son un plano de metro sin cajas; el libro, el tablero y las demás ventanas todavía son de lona y cinta. Base en `css/estilo.css` y HUD en `css/hud.css`.
+El HUD, la mochila, el tablero y el libro son un plano de metro sin cajas; oficio, ajustes e invitar todavía son de lona y cinta. Base en `css/estilo.css` y HUD en `css/hud.css`.
 
 **HUD «La línea» (2026-12-25, lo eligió Matías entre tres; por jugar):**
 - El nivel es la estación de partida, con el color de la vocación (`--mi`) y la experiencia alrededor. De ahí salen la vida, el aguante y el aire. Vida y aire se ven siempre.
@@ -18,6 +18,8 @@ El HUD y la mochila son un plano de metro sin cajas; el libro, el tablero y las 
 **Mochila «La línea» (2026-12-25, por jugar):** va sobre el juego oscurecido, y la vida y el aire siguen a la vista. Lo que llevas puesto son seis estaciones de tu línea; el peso, un tramo con dos paradas (`CONFIG.peso.libre` y `sinDobleSalto`); las casillas, puntos de andén. Al abrir algo al lado, el cuerpo le deja su lugar a la bandeja. Los íconos (`img/objetos/*.webp`) salen de los mismos modelos que se ven en la repisa: `python tools/blender/armas_nuevas/icono.py <id>`. Estilo en `css/inventario.css`. Prueba: `node tests/regresion.js inventario hud`.
 
 **Pantalla de inicio (2026-12-24, por jugar):** detrás del menú está el andén real de PM-01, dibujado con el motor de la partida: llega el tren y la cuadrilla queda a contraluz (`js/juego/inicio-escena.js`, números en `CONFIG.pantalla.inicio`). El menú es una línea de metro sin cajas (`css/inicio.css`; la letra, Barlow Condensed, es la de toda la interfaz: `css/letra/`). Prueba: `node tests/regresion.js inicio vocacion` (`SIN_GPU=1` donde no haya tarjeta de video).
+
+**Tablero y libro «La línea» (2026-12-25, por jugar):** son hojas (`.hoja`, `css/estilo.css`): tapan el HUD y sus botones muestran la tecla, o A y B con el mando. En el tablero las misiones son estaciones y al fondo va el Maipú real con la línea desde PM-01 hasta donde toca (`tabPlano`; los metros son en línea recta). En el libro cada vocación es una línea: sus habilidades van en el nivel del traje en que se ganan (`CONFIG.habilidades.nivel`) y el trazo llega hasta donde va ese traje.
 
 **Menús (por jugar):** Continuar, Nueva partida, Unirse, Duelo y Ajustes, con teclado, mouse o mando (`js/juego/menu-mando.js`); Esc siempre vuelve atrás. Ajustes tiene Imagen, Sonido, Cámara y Teclas, cada uno con su Restablecer; las perillas de movimiento solo salen sin servidor. «Distancia de dibujo» cambia hasta dónde se ven interiores y detalles, nunca los edificios. El probador de trajes está en la elección de vocación. Prueba: `node tests/menus.js`. La luz de frente a la cuadrilla es `CONFIG.pantalla.inicioCara`. Con una ventana abierta el HUD esconde la mira, el minimapa y las pistas (clase `ventana`, `hud.js`); al empezar hay una línea de teclas y F1 abre la hoja completa. El tablero lista lo que dice `tableroMuestra` y cuenta lo demás en un renglón. Prueba: `tests/pantalla.js`.
 

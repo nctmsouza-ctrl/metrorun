@@ -16,36 +16,50 @@
 .sk em{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:.3em;font:700 1.15em/1 var(--letrero);color:#a39d8d;text-shadow:var(--halo);white-space:nowrap}
 .sk.porganar em{display:block}.sk.porganar span{display:none}.sk.porganar img{filter:grayscale(1) brightness(.24)}
 
-#libro:not([hidden]){position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:var(--velo);font-size:1.08em;cursor:default;pointer-events:auto}
-#libro section{width:82em;max-width:96%;max-height:94%;overflow:auto;display:flex;flex-direction:column;gap:1.1em;padding:1.9em 2.4em}
-#libro header,#libro footer,#libro .pie{display:flex;align-items:center;gap:1.2em}
-#libro header nav{flex:1;display:flex;gap:.5em}
-#libro h2{margin:0;font-size:1.7em}
-#libro h3{margin:0;font:700 condensed 1.75em/1.1 var(--letrero)}
-#libro p{margin:0}
-#libro button.cur{border-color:var(--ocre);color:var(--ocre)}
-#libro .vocs{display:grid;grid-template-columns:repeat(6,1fr);gap:.5em}
-#libro .recurso{margin:1em 0;padding:.7em 1em;background:var(--placa);clip-path:var(--corte);color:var(--polvo)}
-#libro .recurso b{margin-right:.8em;color:var(--papel);font:700 condensed 1.25em var(--letrero)}
-#libro .fichas{display:grid;gap:.8em}
-#libro article{display:flex;align-items:center;gap:1.5em;min-height:9.2em;padding:.6em 1.5em .7em .9em;background:var(--placa);clip-path:var(--corte)}
-#libro article img{width:7.8em;height:7.8em;flex:none;border:.16em solid var(--papel)}
-#libro .fichas:has(article:nth-child(4)){gap:.5em}#libro .fichas:has(article:nth-child(4)) article{min-height:6.6em;padding-block:.35em}#libro .fichas:has(article:nth-child(4)) img{width:5.6em;height:5.6em}#libro .fichas:has(article:nth-child(4)) .que{gap:.12em}
-#libro .porganar .que small{color:var(--ocre)}
-#libro .porganar img,#libro .ajenas img{filter:grayscale(1) brightness(.8);border-color:var(--linea)}
-#libro .que{flex:1;display:grid;gap:.35em}
-#libro .que small{font-size:1em;color:var(--polvo)}
-#libro .que p{max-width:44em;font-size:1.15em;line-height:1.35}
-#libro .que .como{font-size:1em;color:var(--polvo)}
-/* la tecla: un pedazo de cinta rotulada */
-#libro button.tecla{flex:none;min-width:6.2em;padding:.35em .9em .3em;border:0;background:var(--tira),#cfc5a8;color:#1c1d19;font:700 condensed 1.2em/1.2 var(--letrero)}
-#libro button.tecla:hover{background:var(--tira),#e4dbc0}
-#libro button.tecla.espera{background:var(--tira),var(--ocre)}
-#libro .grupos{display:grid;gap:.5em}#libro .grupos h3{margin-top:.3em;font-size:1.3em}
-#libro .lista{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em 1em}
-#libro .lista div{display:flex;align-items:center;justify-content:space-between;gap:.6em;padding:.45em .7em;background:var(--placa)}
-#libro .pie{justify-content:space-between;margin-top:1em;color:var(--polvo)}
-#libro footer{min-height:2.4em}#libro footer p{font-size:1.1em}#libro footer span{display:flex;gap:.5em}
+/* el libro: la línea de una vocación, con sus habilidades en el nivel del traje en que se gana cada una */
+#libro>section{display:flex;flex-direction:column}
+#libro header{display:flex;align-items:flex-start;justify-content:space-between}
+#libro nav{display:flex;gap:2.6em}
+#stage #libro nav button{font:700 3.8em/1 var(--letrero);color:#6f6c62}
+#stage #libro nav button:hover{color:#cfc9b8}#stage #libro nav button.cur{color:var(--papel)}
+#stage #libro nav button:is(:focus-visible,.div-foco){outline:0;box-shadow:0 .09em 0 var(--ocre)}
+#libro main{flex:1;min-height:0;display:flex;flex-direction:column}
+#libro .vocs{display:flex;gap:2.6em;margin-top:2.6em}
+#stage #libro .vocs button{position:relative;gap:.45em;padding-top:.6em;font-size:1.6em}
+#libro .vocs button::before{content:"";position:absolute;left:0;top:0;width:100%;height:.22em;border-radius:1em;background:var(--mi);opacity:.55}
+#libro .vocs button.cur{color:var(--papel)}#libro .vocs button.cur::before{opacity:1;height:.36em;top:-.07em}
+#libro .vocs small{font-size:.72em;color:#a39d8d}
+#libro .traje{display:flex;align-items:baseline;gap:1.2em;margin-top:3em}
+#libro .traje h2{font-size:3.2em}#libro .traje p{font-size:1.7em;font-weight:600;color:#cfc9b8}
+#libro .recurso{margin-top:.35em;font-size:1.4em;color:#cfc9b8}
+#libro .recurso b{margin-right:.6em;color:var(--papel);font-weight:700}
+#libro .fichas{display:grid;grid-template-columns:repeat(4,1fr);margin-top:3.2em}
+#libro .parada{position:relative;height:8.4em}
+#libro .parada img{position:relative;display:block;width:8.4em;height:8.4em;border-radius:50%;border:.5em solid var(--mi);box-shadow:0 0 0 .3em var(--tunel)}
+#libro .parada .via{position:absolute;left:4em;width:100%;top:50%;height:.8em;margin-top:-.4em;border-radius:0;background:#4a4b44}
+#libro .parada .via i{border-radius:0;background:var(--mi)}
+#libro .que{display:grid;gap:.4em;padding:1.5em 2.4em 0 .2em}
+#libro .que small{font:600 1.3em/1 var(--letrero);color:#cfc9b8}
+#libro .que h3{font:700 2.3em/1 var(--letrero)}
+#libro .que p{font-size:1.45em;line-height:1.3;color:#ddd7c7}
+#libro .que .como{margin-top:.3em;font-size:1.2em;color:#a39d8d}
+#libro .porganar img{filter:grayscale(1) brightness(.5);border-color:#8b887c}
+#libro .porganar .que small{color:var(--ocre)}#libro .porganar :is(h3,.que p){color:#a39d8d}
+/* una tecla: estación con su letra; al hacer clic queda esperando la nueva */
+#stage #libro button.tecla{display:inline-grid;min-width:1.9em;height:1.9em;padding:0 .5em;border:.14em solid var(--papel);border-radius:1em;background:#1b1d1b;font:700 1.35em/1 var(--letrero);color:var(--papel);text-align:center;white-space:nowrap}
+#stage #libro button.tecla:hover{border-color:var(--ocre)}
+#stage #libro button.tecla.espera{border-color:var(--ocre);background:var(--ocre);color:#1c1d19}
+#stage #libro .parada .tecla{position:absolute;left:4.55em;bottom:-.35em;font-size:1.6em}
+#libro .grupos{columns:3;column-gap:3em;margin-top:2.8em}
+#libro .grupos section{position:static;break-inside:avoid;padding-bottom:1.9em}
+#libro .grupos h3{margin-bottom:.45em;font:700 1.9em/1 var(--letrero)}
+#libro .lista{display:grid;gap:.5em}
+#libro .lista div{display:grid;grid-template-columns:6.4em 1fr;align-items:center;gap:.6em}
+#libro .lista .tecla{justify-self:start}
+#libro .lista span{font-size:1.45em;line-height:1.1;color:#ddd7c7}
+#libro .pie{display:flex;align-items:center;gap:2.4em;margin-top:auto;color:#a39d8d;font-size:1em}#libro .pie p{font-size:1.25em}
+#libro footer{display:flex;align-items:center;gap:1.6em;min-height:2.6em}#libro footer p{font-size:1.35em;color:#cfc9b8}#libro footer span{display:flex;gap:1.4em}
+#stage #libro footer button{color:var(--ocre)}
 /* sobre el cuerpo (habilidades-cuerpo.js): los golpes que le quedan a la placa, sobre la vida, y el borde de pintura mientras dura el camuflaje */
 #placa{position:absolute;left:12.6em;bottom:3.75em;display:flex;gap:.35em}#placa[hidden]{display:none}
 #placa i{width:1.7em;height:1.15em;border-radius:.16em;background:linear-gradient(#d6a83c .3em,#aeb4b0 0);box-shadow:0 0 0 .16em var(--funda)}

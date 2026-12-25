@@ -11,18 +11,19 @@ const tabOrden=(L,s)=>[...L.filter(q=>q===s),...["va","hay","falta","hecha"].fla
 const tabLuego=L=>{const n=tabTodas().length-L.length;return n>0?"Más adelante: "+(n>1?n+" misiones más":"una misión más"):"";};
 const tabDonde=q=>q.estado==="falta"?q.antes:q.estado==="hecha"?"Cumplida.":q.ahora();
 const TABLERO=(()=>{
-  const el=document.createElement("form");el.id="tablero";el.hidden=true;el.setAttribute("aria-labelledby","tableroTitulo");
-  el.innerHTML='<section class="lona"><header><h2 id="tableroTitulo" class="cinta">Tablero de misiones</h2><p>Lo que elijas lo sigue toda la sala y queda marcado en el mapa.</p></header><fieldset aria-label="Misiones"></fieldset><div class="ficha" aria-live="polite"><p class="de"></p><h3></h3><p class="pide"></p><h4>Ahora</h4><p class="ahora"></p><h4 class="pagaT">Recompensa</h4><p class="paga"></p><button type="submit"></button><button type="button" class="luego">Cerrar</button></div></section>';
+  const el=document.createElement("form");el.id="tablero";el.className="hoja";el.hidden=true;el.setAttribute("aria-labelledby","tableroTitulo");
+  el.innerHTML='<canvas aria-hidden="true"></canvas><section><header><h2 id="tableroTitulo">Misiones</h2><button type="button" class="luego"><kbd class="est" data-k="Esc" data-m="B"></kbd>Cerrar</button></header><fieldset aria-label="Misiones"></fieldset><div class="ficha" aria-live="polite"><p class="de"></p><h3></h3><p class="pide"></p><h4>Ahora</h4><p class="ahora"></p><h4 class="pagaT">Recompensa</h4><p class="paga"></p><button type="submit"><kbd class="est" data-k="E" data-m="A"></kbd><span></span></button><p class="sala">La sigue toda la sala</p></div></section>';
   stage.append(el);
   const lista=el.querySelector("fieldset"),q=s=>el.querySelector(s),nodo=(t,txt)=>{const n=document.createElement(t);if(txt)n.textContent=txt;return n;};
   let id="",visto="";
   function ficha(L,sigue){
     const V=tabOrden(L,sigue),m=V.find(m=>m.id===id)||V[0]||L[0],va=m===sigue,p=tabSePuede(m),b=q("[type=submit]");id=m.id;
     const r=lista.querySelector('[value="'+CSS.escape(id)+'"]');if(r)r.checked=true;
-    q(".de").textContent=m.de;q("h3").textContent=m.nombre;q(".pide").textContent=m.pide?"«"+m.pide+"»":"";q(".ahora").textContent=tabDonde(m);
+    q(".de").textContent="La pide "+m.de;q("h3").textContent=m.nombre;q(".pide").textContent=m.pide?"«"+m.pide+"»":"";q(".ahora").textContent=tabDonde(m);
     q(".paga").textContent=m.estado==="hecha"?"":m.paga();q(".pagaT").hidden=!q(".paga").textContent;
     const otra=m.acepta&&ZONV.p.m?zonaMis(ZONV.p.m):null; // hay una sola misión de zona a la vez
-    b.disabled=!p||va&&!m.acepta&&ciclo.alijo.sigue===id;b.textContent=!p?TAB_DICE[m.estado]:b.disabled?"Ya la siguen":m.acepta?otra?"Aceptar y dejar «"+otra.nombre+"»":"Aceptar misión":m.libre&&m.estado==="hay"?"Salir a cazar":"Seguir esta misión";
+    b.disabled=!p||va&&!m.acepta&&ciclo.alijo.sigue===id;b.hidden=!p;q(".sala").hidden=!p;b.lastChild.textContent=!p?TAB_DICE[m.estado]:b.disabled?"Ya la siguen":m.acepta?otra?"Aceptar y dejar «"+otra.nombre+"»":"Aceptar misión":m.libre&&m.estado==="hay"?"Salir a cazar":"Seguir esta misión";
+    tabPlano(el.querySelector("canvas"),m);
   }
   function dibuja(fuerza){
     const L=tabVer(),sigue=tableroSigue(ciclo.alijo,L),k=JSON.stringify(L.map(m=>[m.id,m.nombre,m.estado,tabDonde(m)]))+sigue?.id+ciclo.alijo.sigue+ZONV.p.m;
@@ -30,8 +31,8 @@ const TABLERO=(()=>{
     const foco=el.contains(document.activeElement)&&document.activeElement.name==="mision";
     const mas=nodo("p",tabLuego(L));mas.className="mas";
     lista.replaceChildren(...tabOrden(L,sigue).map(m=>{
-      const l=nodo("label"),r=nodo("input"),s=nodo("span",m.nombre);r.type="radio";r.name="mision";r.value=m.id;l.dataset.estado=m.estado;
-      s.append(nodo("small",m===sigue?"Sigan esta":TAB_DICE[m.estado]));if(m===sigue)l.dataset.sigue="";l.append(r,s);return l;}),mas);
+      const l=nodo("label"),r=nodo("input"),s=nodo("span");s.append(nodo("b",m.nombre));r.type="radio";r.name="mision";r.value=m.id;l.dataset.estado=m.estado;
+      s.append(nodo("small",m===sigue?ciclo.alijo.sigue===m.id?"La siguen":"Sigan esta":TAB_DICE[m.estado]));if(m===sigue)l.dataset.sigue="";const e=nodo("i",m.estado==="hecha"?"✓":"");e.className="est";l.append(r,e,s);return l;}),mas);
     ficha(L,sigue);if(foco)lista.querySelector("input:checked")?.focus();
   }
   function abrir(){
@@ -47,11 +48,34 @@ const TABLERO=(()=>{
   addEventListener("keydown",e=>{ // con la ventana abierta, ninguna otra tecla del juego responde
     if(el.hidden)return;
     e.stopImmediatePropagation();
-    if(e.code==="Escape"&&!e.repeat){e.preventDefault();cerrar();}
-    else if(e.code==="Enter"&&e.target.type==="radio"){e.preventDefault();el.requestSubmit();}
+    if(e.repeat&&!/^Arrow/.test(e.code))return;
+    if(e.code==="Escape"){e.preventDefault();cerrar();}
+    else if(e.code==="KeyE"||e.code==="Enter"&&e.target.type==="radio"){e.preventDefault();el.requestSubmit();}
   },true);
   return{abrir,cerrar,dibuja,get abierto(){return!el.hidden;}};
 })();
+/* ---- el plano de la ficha: el Maipú real con la línea desde PM-01 hasta donde toca, a 45° como en un plano de metro. Va al fondo, detrás de todo ---- */
+function tabPlano(cv,m){
+  const w=cv.clientWidth*devicePixelRatio|0,h=cv.clientHeight*devicePixelRatio|0;if(!w)return;
+  const u=w/100,P=tabPm(),zona=m.caza&&m.estado==="va"?cazZona(CAZ.p):null,L=m.id.startsWith("z:")&&m.estado==="va"?zonaFaltan():[];
+  const D=tabSePuede(m)?m.donde||(zona?{x:zona[0],z:zona[1]}:L[0]):null,todos=[P,...(D?[D]:[]),...L];
+  const k=JSON.stringify([w,h,m.id,todos.map(q=>[q.x|0,q.z|0]),zona]);if(cv._k===k)return;cv._k=k;cv.width=w;cv.height=h;
+  const x0=Math.min(...todos.map(q=>q.x)),x1=Math.max(...todos.map(q=>q.x)),z0=Math.min(...todos.map(q=>q.z)),z1=Math.max(...todos.map(q=>q.z));
+  const cx=72*u,cy=h*0.5,S=Math.min(1.5*u/19.2*2,30*u/Math.max(x1-x0,1),h*0.6/Math.max(z1-z0,1)),X=x=>cx+(x-(x0+x1)/2)*S,Z=z=>cy+(z-(z0+z1)/2)*S,c=cv.getContext("2d");
+  mapaPlanta(c,S,X(0),Z(0));
+  const mi=getComputedStyle(stage).getPropertyValue("--mi")||MAPA.ocre,lejos=D&&Math.hypot(D.x-P.x,D.z-P.z)>25;
+  const letra=(t,x,y,n,col)=>{c.font="700 "+n*u+"px 'Barlow Condensed',Bahnschrift,sans-serif";c.textAlign="center";c.lineJoin="round";c.lineWidth=0.5*u;c.strokeStyle=MAPA.fondo;c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y);};
+  const est=(q,r,borde,fondo)=>{for(const [R,k] of [[r+0.2*u,MAPA.fondo],[r,borde],[r*0.6,fondo]]){c.fillStyle=k;c.beginPath();c.arc(X(q.x),Z(q.z),R,0,6.283);c.fill();}};
+  if(zona){c.fillStyle=MAPA.ocre;c.globalAlpha=0.16;c.beginPath();c.arc(X(zona[0]),Z(zona[1]),zona[2]*S,0,6.283);c.fill();c.globalAlpha=1;}
+  if(lejos){
+    const ax=X(P.x),az=Z(P.z),bx=X(D.x),bz=Z(D.z),d=Math.min(Math.abs(bx-ax),Math.abs(bz-az)),sx=Math.sign(bx-ax),sz=Math.sign(bz-az);
+    for(const [g,k] of [[1.15*u,MAPA.fondo],[0.6*u,mi]]){c.strokeStyle=k;c.lineWidth=g;c.lineJoin=c.lineCap="round";c.beginPath();c.moveTo(ax,az);c.lineTo(bx-sx*d,bz-sz*d);c.lineTo(bx,bz);c.stroke();}
+  }
+  for(const q of L)est(q,0.7*u,MAPA.ocre,MAPA.fondo);
+  est(P,0.95*u,MAPA.papel,D&&!lejos?MAPA.ocre:MAPA.fondo);
+  const arriba=lejos&&D.z<P.z;letra("PM-01",X(P.x),Z(P.z)+(arriba?2.6:-1.7)*u,1.5,MAPA.papel);
+  if(lejos){est(D,1.15*u,MAPA.papel,MAPA.ocre);letra(Math.round(Math.hypot(D.x-P.x,D.z-P.z)/10)*10+" m",X(D.x),Z(D.z)+(arriba?-2:3.2)*u,2,MAPA.ocre);}
+}
 function tableroElige(id){
   if(enRed){misionPide("tablero","sigue",id);return;}
   const r=tableroUsar(ciclo.alijo,tabMis(),players[0],id);if(r){tableroSuceso(r);cicloGuardar();}
