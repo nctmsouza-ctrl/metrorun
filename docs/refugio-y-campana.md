@@ -110,11 +110,18 @@ En la base queda legible el horario de trenes, con una hora encerrada a mano: na
 
 **Kim (Matías, 2026-12-25):** la hija de Rubén, runner contra su voluntad; salió a una misión y no volvió, y nunca se sabe qué le pasó. Él inventó misiones para que sus runners recorrieran la zona, y murieron. Lo que te pide a ti es real y sirve por sí solo («no quiero que te mande a misiones basura»). Su casillero está detrás de Rubén desde el principio (`kim-vista.js`).
 
-### «El filtro prestado», Elisa (2026-12-22, por jugar)
+### «El filtro prestado», El Sudario y Elisa (por jugar)
 
-Se abre con la torre ganada y «Agua» hecha. Un rastro de bengalas va del Templo a la puerta de PM-01 y de ahí a la rampa poniente del subterráneo del Mercado; se puede tomar en cualquier punto. Abajo las Pesadillas ven poco y van donde hay ruido: trotar se oye, caminar (Z) no. Elisa, ya Pesadilla, ronda sus bengalas y no ataca primero. Uno se le acerca y **mantiene E** (18 s) sin correr; con otra Pesadilla despierta cerca no avanza, y en grupo llegan dos tandas. Tres tiros cerca, o herirla, y se defiende un rato; si muere así, cuenta como detenerla y no da XP. Con la llave, la sala vota: **E dejarla ir** (algunas noches se ve lejos una bengala camino a PM-01) o **Q detenerla**. Rubén pregunta y se le contesta con E (Q cambia la respuesta: la verdad, que no la hallaron, nada). La reja queda abierta y en el tablero queda la nota de Ariel, sin marcador.
+Es la **cuarta** (rehecha 2026-12-25): se abre al terminar «La línea», y la misión pone la noche.
+1. **El portón:** tres bengalas prendidas frente a PM-01 traen criaturas. Se pisan con E y dejan de llegar. Rubén pide seguir las otras y mirar bien alrededor.
+2. **La plaza de El Sudario:** a 5,5 m de una bengala encendida no hay niebla ni agarra, y cerca de ellas se le ve el cuerpo y le duele más del doble. Él las apaga al pasar; cualquiera las prende con E. Antes de esta misión se lo ve solo de lejos, y su cacería se abre después.
+3. **La lista:** no muere. Al 8 % se queda quieto leyendo un papel, y se le recibe. Es de Rubén: dónde buscar, qué decirles a los suyos y «no» en cada lugar, menos el Templo. Que buscaba a Kim no se dice todavía.
+4. **Elisa,** abajo del Mercado: las Pesadillas ven poco y van donde hay ruido; caminar (Z) no se oye. **No se mantiene nada:** basta acercarse de a poco (`FIL_.calma`); de golpe se echa atrás, y al final estira la mano a tu máscara. En grupo llegan dos tandas. Tres tiros cerca, o herirla, y se defiende; si muere así, cuenta como detenerla.
+5. **Su radio** guarda la orden: el rescate del Templo, y «si es una cabra, me avisas a mí primero». La sala vota: **E dejarla ir** (algunas noches se ve lejos una bengala) o **Q detenerla**. Rubén pregunta, se le contesta con E (Q cambia la respuesta), guarda la llave y cambia de tema.
 
-Reglas en `filtro.js`, lo que se ve en `filtro-vista.js`, números en `CONFIG.filtro`. Se guarda `filtro: {fase, vista, destino, dijo}`; la misión 5 puede leer `destino`. Su cuerpo es el de la intro, apagado y encorvado: el aspecto lo decide Matías. Atajos, no guardan: `?mision=elisa` (la rampa), `elisa-rastro`, `elisa-calma`, `elisa-voto`, `elisa-ruben`. Pruebas: `tests/filtro.js` y `tests/red-filtro.js`.
+Lo de antes de bajar está en `filtro-plaza.js` (`CONFIG.filtroPlaza`) y `filtro-plaza-vista.js`, y se guarda en `pl`. Atajos propios: `?mision=elisa-porton`, `elisa-plaza`, `elisa-lista`. Las frases nuevas están solo escritas.
+
+Reglas en `filtro.js`, lo que se ve en `filtro-vista.js`, números en `CONFIG.filtro`. Se guarda `filtro: {fase, vista, destino, dijo, pl}`; la misión 5 puede leer `destino`. Su cuerpo es el de la intro, apagado y encorvado: el aspecto lo decide Matías. Atajos, no guardan: `?mision=elisa` (la rampa), `elisa-rastro`, `elisa-calma`, `elisa-voto`, `elisa-ruben`. Pruebas: `tests/filtro.js` y `tests/red-filtro.js`.
 
 ### «Señal», la antena de Ariel (2026-12-22, por jugar)
 
