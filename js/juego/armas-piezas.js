@@ -22,19 +22,19 @@ if(!SIN_DIBUJO)(()=>{
     const raiz=x=>{while(f[x]!==x)x=f[x]=f[f[x]];return x;};
     for(let i=0;i<n;i++){const k=Math.round(P.getX(i)*2e4)+","+Math.round(P.getY(i)*2e4)+","+Math.round(P.getZ(i)*2e4),j=vistos.get(k);if(j===undefined)vistos.set(k,i);else f[raiz(i)]=raiz(j);}
     for(let i=0;i<T.length;i+=3){f[raiz(T[i])]=raiz(T[i+1]);f[raiz(T[i+1])]=raiz(T[i+2]);}
-    const caja=new Map();
+    const X=g0.userData.extras&&g0.userData.extras.piezas,Q=X?Object.entries(X).map(([k,C])=>[k,(x,y,z)=>C.some(c=>Math.hypot(c[0]-x,c[1]-y,c[2]-z)<8e-4)]):PIEZAS[id],caja=new Map(); // los modelos nuevos (taller_armas.py) dicen ellos mismos el centro de cada bulto que se mueve
     for(const v of T){const r=raiz(v);let c=caja.get(r);if(!c)caja.set(r,c=[9,9,9,-9,-9,-9]);const q=[P.getX(v),P.getY(v),P.getZ(v)];for(let k=0;k<3;k++){c[k]=Math.min(c[k],q[k]);c[k+3]=Math.max(c[k+3],q[k]);}}
-    const de=new Map();for(const [r,c] of caja){const i=PIEZAS[id].findIndex(p=>p[1]((c[0]+c[3])/2,(c[1]+c[4])/2,(c[2]+c[5])/2));de.set(r,i);}
-    const L=[[],...PIEZAS[id].map(()=>[])];for(let i=0;i<T.length;i+=3)L[de.get(raiz(T[i]))+1].push(T[i],T[i+1],T[i+2]);
+    const de=new Map();for(const [r,c] of caja){const i=Q.findIndex(p=>p[1]((c[0]+c[3])/2,(c[1]+c[4])/2,(c[2]+c[5])/2));de.set(r,i);}
+    const L=[[],...Q.map(()=>[])];for(let i=0;i<T.length;i+=3)L[de.get(raiz(T[i]))+1].push(T[i],T[i+1],T[i+2]);
     const hace=ix=>{const g=new THREE.BufferGeometry();for(const k in g0.attributes)g.setAttribute(k,g0.attributes[k]);g.setIndex(new THREE.BufferAttribute(new (n>65535?Uint32Array:Uint16Array)(ix),1));g.userData=g0.userData;return g;};
-    return {base:hace(L[0]),piezas:PIEZAS[id].map((p,i)=>L[i+1].length?[p[0],hace(L[i+1])]:null).filter(Boolean)};
+    return {base:hace(L[0]),piezas:Q.map((p,i)=>L[i+1].length?[p[0],hace(L[i+1])]:null).filter(Boolean)};
   }
   // lo que queda a la vista cuando la pieza se corre: cañón de la pistola, cuerpo del cerrojo
   const mFierro=new THREE.MeshStandardMaterial({color:0x74797f,roughness:0.34,metalness:0.75,envMapIntensity:0.9});
   const DENTRO={pistol:()=>new THREE.CylinderGeometry(0.0078,0.0078,0.15,14).rotateX(Math.PI/2).translate(0,0.054,-0.078),cerrojo:()=>new THREE.CylinderGeometry(0.0095,0.0095,0.13,14).rotateX(Math.PI/2).translate(0,0.052,0.005)};
   const malla=ARMAS3D.malla;
   ARMAS3D.malla=id=>{
-    const g=malla(id),m=g.children[0];if(!PIEZAS[id]||!m.geometry.userData.glb)return g; // las armas de respaldo, por código, no traen piezas sueltas
+    const g=malla(id),m=g.children[0];if(!(PIEZAS[id]||m.geometry.userData.extras?.piezas)||!m.geometry.userData.glb)return g; // las armas de respaldo, por código, no traen piezas sueltas
     const G=PZ.geo[id]||(PZ.geo[id]=separa(id,m.geometry));if(!G.piezas.length)return g;
     m.geometry=G.base;g.userData.piezas={};
     for(const [k,q] of G.piezas){const p=new THREE.Mesh(q,m.material);p.castShadow=true;g.add(p);g.userData.piezas[k]=p;}
