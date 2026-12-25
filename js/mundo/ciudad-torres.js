@@ -10,6 +10,14 @@ const INTR=[],USE=[];let useCur=null;
 const hintEl=document.createElement("div");
 hintEl.id="pista";
 document.body.appendChild(hintEl);
+// «E · Abrir»: la tecla va en su estación. El texto queda entero, con su punto, para quien lo lea
+function pistaPone(t){
+  if(hintEl._p===t&&hintEl.textContent===t)return;
+  hintEl._p=t;const m=/^([^ ·]{1,8})( +· +)(.+)$/s.exec(t);
+  if(!m){hintEl.textContent=t;return;}
+  const k=document.createElement("span"),s=document.createElement("s");k.className="est";k.textContent=m[1];s.textContent=m[2];
+  hintEl.replaceChildren(k,s,m[3]);
+}
 const tpFl=document.createElement("div");
 tpFl.style.cssText="position:fixed;inset:0;background:#ece6d6;opacity:0;pointer-events:none;z-index:4";
 document.body.appendChild(tpFl);

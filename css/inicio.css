@@ -1,9 +1,6 @@
 /* Pantalla de inicio: portada y elección de personaje sobre el andén de verdad (js/juego/inicio-escena.js).
    Sin cajas ni letreros: la imagen manda, y el menú es una línea de metro con una estación por opción. Ocre = dónde estás. */
-@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(letra/barlow-condensed-500.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(letra/barlow-condensed-600.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(letra/barlow-condensed-700.woff2) format("woff2")}
-#start{--voc:var(--ocre);--titular:"Barlow Condensed",Bahnschrift,"Arial Narrow",sans-serif;--suave:rgb(236 230 214/.68);--hilo:rgb(236 230 214/.26);
+#start{--voc:var(--ocre);--titular:var(--letrero);--suave:rgb(236 230 214/.68);--hilo:rgb(236 230 214/.26);
   position:absolute;inset:0;z-index:20;overflow:hidden;color:var(--papel);text-shadow:0 0 .5em rgb(0 0 0/.55)}
 #start [hidden]{display:none!important}
 #start button{padding:0;border:0;background:none;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}

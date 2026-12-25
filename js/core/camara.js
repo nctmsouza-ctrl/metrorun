@@ -278,8 +278,8 @@ if(typeof escenas==="undefined"||!escenas||escenas.current==="superficie")best=p
 if(st.inmovil)best=null;
 useCur=best;
   hintEl.style.display=(best&&started&&!paused)?"block":"none";
-  if(best)hintEl.textContent=conTeclas((best.aviso?"":"E · ")+best.txt);
-  const caido=cicloCerca();if(CIC.cerca)useCur=null;if(caido&&started&&!paused){hintEl.style.display="block";hintEl.textContent=conTeclas(caido);}
+  if(best)pistaPone(conTeclas((best.aviso?"":"E · ")+best.txt));
+  const caido=cicloCerca();if(CIC.cerca)useCur=null;if(caido&&started&&!paused){hintEl.style.display="block";pistaPone(conTeclas(caido));}
   // El De Arriba lo tiene tomado: nadie adivina solo que hay que saltar
   if(st.agT>0&&started&&!paused&&enemies.some(e=>e.jx==="dearriba"&&e.pes.acc==="arrastra"&&Math.hypot(e.x-st.x,e.z-st.z)<1.8)){hintEl.style.display="block";hintEl.textContent=(gpId!==null?"SALTA":teclaVe("Space"))+" VARIAS VECES · SUÉLTATE";}
   const hasWeather=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.weather;

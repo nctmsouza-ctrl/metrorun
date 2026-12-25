@@ -964,7 +964,7 @@ const CONFIG = {
     barraJefe: true,        // línea fina con la vida y el nombre del jefe, solo mientras pelea
     textosFlotantes: false, // números de daño, CABEZA, +XP, +balas y el resto de los textos en el mundo
     marcasGolpe: false,     // "inflado" del enemigo al pegarle (la sangre va en CONFIG.sangre)
-    aparece: { vida: 5, vidaBaja: 0.5, arma: 5, lugar: 5 }, // s que cada pieza del HUD sigue a la vista; la vida queda fija bajo esa fracción
+    aparece: { vidaBaja: 0.5, arma: 5, lugar: 5 }, // s que el arma y el letrero del lugar siguen a la vista · bajo qué fracción la vida se pone roja
     inicio: { // el andén detrás del menú (js/juego/inicio-escena.js), en metros de la estación
       portada: { desde: [3.2, -19.6, -49], mira: [6.6, -19.9, -70], fov: 34, lado: 0.14, abre: 1.2 }, // lado: cuánto se corre la imagen a la derecha, para el menú · abre: desenfoque de lo que está fuera de foco
       elige: { desde: [0.15, 1.15, 4.5], mira: 0.95, fov: 32, lado: -0.03, abre: 4 }, // desde: respecto del elegido · mira: altura

@@ -189,7 +189,7 @@ const PRUEBAS = {
     const r = {}, en = f => p.evaluate(f), clic = l => p.click(`#libro [data-accion="${l}"]`);
     await p.keyboard.press('KeyK'); r.abre = await en(() => LIBRO.abierto && paused && document.querySelectorAll('#libro article').length === 3);
     r.vocaciones = await en(async () => { const mal = []; for (const b of document.querySelectorAll('#libro .vocs button')) { b.click(); for (const i of document.querySelectorAll('#libro article img')) { await i.decode().catch(() => mal.push(i.src)); } if (document.querySelectorAll('#libro article .que p').length !== 6) mal.push(b.textContent); } return mal.join(); });
-    await p.click('#libro .vocs button:nth-child(3)'); await clic('KeyQ'); await p.keyboard.press('KeyP'); r.libre = await en(() => teclaVe('KeyQ') + document.querySelector('.sk .cinta').textContent);
+    await p.click('#libro .vocs button:nth-child(3)'); await clic('KeyQ'); await p.keyboard.press('KeyP'); r.libre = await en(() => teclaVe('KeyQ') + document.querySelector('.sk span').textContent);
     await clic('Digit2'); await p.keyboard.press('KeyR'); r.choque = await en(() => teclaVe('Digit2') + document.querySelectorAll('#libro footer button').length); await p.click('#libro footer button'); r.cambio = await en(() => teclaVe('Digit2') + teclaVe('KeyR'));
     await clic('Digit3'); await p.keyboard.press('Escape'); r.cancela = await en(() => teclaVe('Digit3') + LIBRO.abierto);
     await p.keyboard.press('Escape'); r.cierra = await en(() => !LIBRO.abierto && !paused); await en(() => { st.hp = 40; st.en = 100; st.cd.fill(0); });
@@ -203,12 +203,15 @@ const PRUEBAS = {
     const { p, errs } = await abrir(b);
     await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
     const rol = await p.evaluate(() => document.getElementById('pwrap').dataset.role);
-    // cada pieza aparece cuando importa y se va sola
+    // la vida se ve siempre y avisa cuando queda poca; el arma aparece al usarla y se va sola
     const aparece = await p.evaluate(() => {
-      const ve = () => ['uf', 'arma'].filter(id => document.getElementById(id).classList.contains('ve')).join(), pasa = () => { for (let i = 0; i < 80; i++) hud(0.1); return ve(); };
-      const antes = [st.hp, st.en], calma = pasa(); st.hp = hpMax() - 10; hud(0.1);
-      const golpe = ve(), luego = pasa(); st.hp = hpMax() * 0.4; const baja = pasa(); st.hp = antes[0]; st.en = 5; hud(0.1); const habilidad = ve(); st.en = antes[1];
-      return [calma, golpe, luego, baja, habilidad].join('|') === '|uf||uf|' && getComputedStyle(document.getElementById('skills')).opacity === '1' && document.querySelectorAll('.sk:not(.lista)').length > 0;
+      const uf = document.getElementById('uf'), arma = document.getElementById('arma'), pasa = () => { for (let i = 0; i < 80; i++) hud(0.1); };
+      const ve = () => [getComputedStyle(uf).opacity === '1' && uf.classList.contains('baja') ? 'baja' : getComputedStyle(uf).opacity === '1' ? 'vida' : '', arma.classList.contains('ve') ? 'arma' : ''].join();
+      const hp = st.hp, en = st.en; pasa(); const calma = ve();
+      st.hp = hpMax() * 0.4; hud(0.1); const baja = ve(), largo = document.getElementById('hp').style.width; st.hp = hp; hud(0.1); const sana = ve();
+      AR.mira = true; hud(0.1); AR.mira = false; const apunta = ve(); pasa(); const luego = ve();
+      st.en = 5; hud(0.1); const sinEnergia = document.querySelectorAll('.sk:not(.lista)').length > 0; st.en = en;
+      return { ok: [calma, baja, sana, apunta, luego].join('|') === 'vida,|baja,|vida,|vida,arma|vida,' && largo === '40%' && sinEnergia && getComputedStyle(document.getElementById('skills')).opacity === '1', calma, baja, sana, apunta, luego, largo, sinEnergia };
     });
     await p.keyboard.press('KeyI'); await p.waitForTimeout(300);
     const mochilaAbierta = await p.evaluate(() => !document.getElementById('backpack').hidden);
@@ -218,7 +221,7 @@ const PRUEBAS = {
     const ajustesAbiertos = await p.evaluate(() => document.getElementById('panel').classList.contains('on'));
     await p.screenshot({ path: path.join(OUT, 'hud-ajustes.png') });
     await p.keyboard.press('KeyT'); await p.close();
-    return { ok: !errs.length && aparece && rol === 'vet' && mochilaAbierta && ajustesAbiertos, aparece, rol, mochilaAbierta, ajustesAbiertos, errores: errs };
+    return { ok: !errs.length && aparece.ok && rol === 'vet' && mochilaAbierta && ajustesAbiertos, aparece, rol, mochilaAbierta, ajustesAbiertos, errores: errs };
   },
   // acabado de personajes: textura horneada puesta, postura distinta por vocación (solo dibujo: no mueve al jugador) y manos de primera persona modeladas
   async acabadoPersonajes(b) {

@@ -19,19 +19,20 @@
 <div id="stage">
   <canvas id="c"></canvas>
   <div id="cross"><i></i><i></i><i></i><i></i><i></i></div>
-  <canvas id="mm" width="140" height="140"></canvas><div id="mmLugar" class="t"></div>
+  <canvas id="mm" width="140" height="140"></canvas><div id="mmLugar"><b></b><div class="via"><i style="--x:0%"></i><i class="est" style="--x:50%"></i><i style="--x:100%"></i></div></div>
   <div id="bigmap"><canvas id="bm"></canvas><div id="bmh">M · cerrar &nbsp;|&nbsp; rueda · zoom &nbsp;|&nbsp; arrastrar · mover &nbsp;|&nbsp; C · centrar</div></div>
   <div id="uf">
-    <p><span>VIDA</span><span id="hpt"></span></p>
-    <div class="bar hp"><i id="hp"></i></div>
-    <div class="bar sta"><i id="sta"></i></div>
+    <div id="nivel"><div class="est"><b id="nivelN"></b></div></div>
+    <p class="dato"><span id="hpt"></span><small>VIDA</small></p>
+    <div class="via hp"><i id="hp"></i></div>
+    <div class="via sta"><i id="sta"></i></div>
   </div>
   <div id="skills"><div id="sks"></div></div>
   <div id="help"><section><h3>Moverse</h3><p><span><b data-t="KeyW">W</b> <b data-t="KeyA">A</b> <b data-t="KeyS">S</b> <b data-t="KeyD">D</b></span>Mover</p><p><span><b data-t="Space">ESPACIO</b></span>Saltar; dos veces, doble salto o voltereta</p><p><span><b data-t="ShiftLeft">SHIFT</b></span>Correr a fondo</p><p><span><b data-t="KeyC">C</b></span>Deslizarse</p><p><span><b data-t="KeyZ">Z</b></span>Caminar, agacharse, normal</p><p><span><b>Rueda</b> <b data-t="KeyV">V</b></span>Cámara</p></section><section><h3>Pelear</h3><p><span><b>Clic</b> <b data-t="Digit1">1</b></span>Disparar</p><p><span><b>Clic der.</b></span>Apuntar; con arma de golpe, mantener y soltar: golpe cargado</p><p><span><b data-t="KeyR">R</b></span>Recargar</p><p><span><b data-t="KeyX">X</b></span>Cambiar arma</p><p><span><b data-t="KeyG">G</b></span>Lanzable: mantén clic y suelta</p></section><section><h3>Sobrevivir</h3><p><span><b data-t="KeyE">E</b></span>Usar</p><p><span><b data-t="KeyH">H</b></span>Botiquín</p><p><span><b data-t="KeyF">F</b></span>Cambiar filtro (mantener)</p><p><span><b data-t="KeyL">L</b></span>Linterna</p><p><span><b data-t="KeyY">Y</b></span>Pasar munición</p></section><section><h3>Ventanas</h3><p><span><b data-t="KeyI">I</b></span>Mochila</p><p><span><b data-t="KeyM">M</b></span>Mapa</p><p><span><b data-t="KeyK">K</b></span>Habilidades y teclas</p><p><span><b data-t="KeyT">T</b></span>Ajustes</p><p><span><b>F1</b></span>Cerrar esta ayuda</p></section><p id="ayudaHab"></p><p id="ayudaMando"><b>Mando:</b> LS mover · RS cámara · A salto · B deslizar (a paso lento: caminar, agacharse) · X sprint · D-pad ↑ usar · ↓ mochila · Back mapa · Start ajustes · RT disparar · LT apuntar · RB primera o tercera persona · R3 recargar · D-pad → cambiar arma · habilidades: LB · ← · Y</p></div>
   <div id="keys" class="t"><b data-t="KeyW">W</b> <b data-t="KeyA">A</b> <b data-t="KeyS">S</b> <b data-t="KeyD">D</b> mover · <b data-t="Space">ESPACIO</b> saltar · <b data-t="ShiftLeft">SHIFT</b> correr · <b data-t="KeyE">E</b> usar · <b data-t="KeyI">I</b> mochila · <b id="teclaFiltro" data-t="KeyF">F</b> filtro · <b>F1</b> todos los controles</div>
   <div id="toast"></div>
   <div id="recogido"></div>
-  <div id="radio" hidden><b id="radioQuien" class="cinta"></b><p><span id="radioDicho"></span><span id="radioFalta"></span></p></div>
+  <div id="radio" hidden><b id="radioQuien"></b><p><span id="radioDicho"></span><span id="radioFalta"></span></p></div>
   <div id="flash"></div>
   <div id="sceneFade"></div>
   <div id="panel" class="lona" role="dialog" aria-labelledby="panelTitulo">
@@ -59,7 +60,7 @@
     <button id="lvlup" type="button">Subir de nivel</button><button id="pruebaJefe" type="button">Pelear con el jefe de la Torre</button> <button id="wipe" type="button">Borrar progreso</button></div>
     <footer><button id="reset" type="button">Restablecer</button><span><button id="unstuck" type="button" hidden>Destrabar jugador</button><button id="invitar" type="button" hidden>Invitar amigos</button></span></footer>
   </div>
-  <div id="bossbar" hidden><span id="bbn"></span><div class="bar"><i id="bbi"></i></div></div>
+  <div id="bossbar" hidden><span id="bbn"></span><div class="via"><i id="bbi"></i></div></div>
   <div id="start" class="cargando">
     <div id="vista"></div>
     <div id="inicioVelo"></div>

@@ -1,17 +1,27 @@
 /* Ciclo de aire y base: barra de aire, ahogo, caída y alijo (js/juego/ciclo-aire.js y ciclo-base.js) */
-/* el aire es la apuesta de la salida: siempre a la vista, abajo a la izquierda; lo urgente (small) va al centro */
-#aire:not([hidden]){position:absolute;left:0;right:0;bottom:1.4em;pointer-events:none}
-#aire::before{content:"";position:absolute;left:1.4em;bottom:0;width:19em;height:4.3em;background:var(--placa);clip-path:var(--corte)}
-#aire .dato{position:relative;display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap;width:17.2em;margin:0 0 .5em 2.3em;font:600 condensed 1em/1 var(--letrero)}
-#aire .dato b,#aire .dato span{font-size:1.5em}
-#aire .bar{width:17.2em;margin:0 0 1.1em 2.3em}
-#aire .bar u{position:absolute;top:-.3em;bottom:-.3em;width:.2em;margin-left:-.1em;background:var(--ocre)}
-#aire small{position:absolute;left:50%;bottom:5em;transform:translateX(-50%);font:600 condensed 1.7em/1.2 var(--letrero);white-space:nowrap}
-#aire[data-nivel="1"] .dato{color:var(--ocre)}#aire[data-nivel="1"] .bar i{background:var(--ocre)}
-#aire[data-nivel="2"]{color:var(--oxido)}#aire[data-nivel="2"] .bar i{background:var(--oxido)}
+/* el aire es la apuesta de la salida, siempre a la vista: un tren que vuelve hacia mi estación. El aro ocre es el punto en que hay que devolverse;
+   lo urgente (small) va al centro */
+#aire{--linea-aire:var(--mi)}
+#aire:not([hidden]){position:absolute;z-index:0;left:0;right:0;bottom:0;height:0;pointer-events:none;font-family:var(--letrero);text-shadow:var(--halo)}
+#aire svg{position:absolute;left:4.69em;bottom:1.3em;width:3.125em;height:3.125em;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#aire svg path{stroke:var(--funda);stroke-width:17}#aire svg path+path{stroke:var(--linea-aire);stroke-width:9}
+#aire .dato{position:absolute;left:8em;bottom:2.95em;width:16.9em;display:flex;align-items:baseline;gap:.7em;margin:0;line-height:1;white-space:nowrap}
+#aire .dato em{font-style:normal;font-weight:600;font-size:1.05em;color:var(--papel)}
+#aire .dato span{margin-left:auto;font-size:1.8em;font-weight:700}
+#aire .via{position:absolute;left:7.2em;bottom:2.06em;width:17.7em;height:.47em;border-radius:0 1em 1em 0}
+#aire .via i{background:var(--linea-aire);border-radius:0}
+#aire .via b{position:absolute;top:50%;width:.88em;height:.88em;margin:-.44em;border-radius:50%;background:#2a2c29;border:.16em solid #8b887c;box-shadow:0 0 0 .16em var(--funda)}
+#aire .via b.hay{background:var(--papel);border-color:var(--papel)}#aire .via b.no{display:none}
+#aire .via :is(b,u,s){z-index:1}
+#aire .via u{position:absolute;top:50%;width:1.35em;height:1.35em;margin:-.675em;border-radius:50%;background:#16181a;border:.28em solid var(--ocre);box-shadow:0 0 0 .17em var(--funda)}
+#aire .via u::after{content:"VOLVER";position:absolute;left:50%;top:1.12em;transform:translateX(-50%);font:600 .95em/1 var(--letrero);color:var(--ocre);text-decoration:none}
+#aire .via s{position:absolute;z-index:2;top:50%;width:1.4em;height:.95em;margin:-.475em -.7em;border-radius:.22em;background:linear-gradient(#1b1d1b,#1b1d1b) center/.85em .32em no-repeat var(--papel);box-shadow:0 0 0 .16em var(--funda)}
+#aire small{position:absolute;left:50%;bottom:5.6em;transform:translateX(-50%);padding:.1em 2em;background:var(--velado);font-size:1.8em;font-weight:700;line-height:1.3;white-space:nowrap}#aire small:empty{display:none}
+#aire[data-nivel="1"]{--linea-aire:var(--ocre)}#aire[data-nivel="1"] .dato span{color:var(--ocre)}
+#aire[data-nivel="2"]{--linea-aire:var(--oxido)}#aire[data-nivel="2"] :is(.dato span,small){color:var(--oxido)}
 #ahogo{position:absolute;inset:0;display:none;pointer-events:none;background:radial-gradient(transparent 30%,rgba(2,8,10,.85));backdrop-filter:blur(7px);-webkit-mask-image:radial-gradient(transparent 22%,#000 62%);mask-image:radial-gradient(transparent 22%,#000 62%)}
 /* infección (infeccion-vista.js): al lado del aire, un punto por etapa */
-#infec:not([hidden]){position:absolute;left:21em;bottom:1.7em;display:flex;align-items:center;gap:.3em;color:var(--ocre);opacity:.9;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
+#infec:not([hidden]){position:absolute;left:26.2em;bottom:4.9em;display:flex;align-items:center;gap:.3em;color:var(--ocre);opacity:.9;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
 #infec svg{width:2.3em;height:2.3em;fill:none;stroke:currentColor;stroke-width:1.6}#infec circle{fill:#14100c}
 #infec i{width:.5em;height:.5em;border:.1em solid currentColor}
 #infec:is([data-e="1"],[data-e="2"],[data-e="3"]) i:nth-of-type(1),#infec:is([data-e="2"],[data-e="3"]) i:nth-of-type(2),#infec[data-e="3"] i:nth-of-type(3){background:currentColor}
@@ -20,23 +30,26 @@
 #caido h2{margin:0;color:var(--oxido);font:700 condensed 1.8em/1.1 var(--letrero)}
 #caido b{display:block;font:700 condensed 3.8em/1.2 var(--letrero)}
 #caido p{margin:0;color:var(--polvo)}
-/* paneles de misión y votos: a la derecha, bajo el minimapa; a la izquierda van la sala, Rubén y la vida */
-#avanzada:not([hidden]),.votoSala:not([hidden]){position:absolute;right:1.33em;top:14.3em;width:23em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--ocre);pointer-events:none;font-size:1.05em;color:var(--papel)}
-#avanzada h3,.votoSala h3{margin:0 0 .5em;font:700 condensed 1.4em/1.1 var(--letrero);color:var(--papel)}
-#avanzada p,.votoSala p{display:flex;gap:.8em;margin:.25em 0}
-#avanzada b,.votoSala b{width:5.2em;flex:none;color:var(--polvo);font-weight:400}
-#avanzada div{height:.4em;margin:.6em 0 .3em;background:var(--riel)}
-#avanzada i{display:block;height:100%;width:0;background:var(--ocre)}
-#avanzada small,.votoSala small{display:block;min-height:1.3em;font-size:.9em;color:var(--ocre)}
-.votoSala b{width:6.4em;color:var(--ocre)}
-/* lo que dejó la salida (js/juego/salida.js): donde van los paneles de misión; un voto lo tapa */
-#salida:not([hidden]){position:absolute;right:1.33em;top:14.3em;width:25em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--musgo);pointer-events:none;font-size:1.05em;color:var(--papel);animation:salida 20s linear both}
+/* paneles de misión, votos, estanque y cierre de salida: a la derecha, bajo el minimapa; a la izquierda van la sala, Rubén y la vida.
+   Mismo trazo que la radio: una línea a la izquierda con el título en su estación */
+:is(#avanzada,.votoSala,#estanque,#salida):not([hidden]){position:absolute;right:1.35em;top:12.9em;width:20.5em;padding:.6em .9em .7em 1.9em;background:linear-gradient(90deg,rgb(12 13 12/.78),rgb(12 13 12/.62));pointer-events:none;font:500 1.18em/1.3 var(--letrero);color:var(--papel);--trazo:var(--ocre)}
+:is(#avanzada,.votoSala,#estanque,#salida)::before{content:"";position:absolute;left:.68em;top:1.2em;bottom:.7em;width:.24em;border-radius:1em;background:var(--trazo)}
+:is(#avanzada,.votoSala,#estanque,#salida)::after{content:"";position:absolute;left:.35em;top:.86em;width:.9em;height:.9em;border-radius:50%;background:var(--tunel);border:.2em solid var(--papel)}
+:is(#avanzada,.votoSala,#estanque,#salida) h3{margin:0 0 .4em;font:700 1.35em/1.1 var(--letrero);color:var(--papel)}
+:is(#avanzada,.votoSala,#estanque,#salida) p{display:flex;gap:.8em;margin:.25em 0}
+:is(#avanzada,.votoSala,#estanque,#salida) b{width:4.6em;flex:none;color:var(--polvo);font-weight:500}
+:is(#avanzada,#salida) div{height:.36em;margin:.6em 0 .3em;border-radius:1em;background:var(--falta)}
+:is(#avanzada,#salida) i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ocre)}
+:is(#avanzada,.votoSala,#estanque) small{display:block;min-height:1.3em;font-size:.95em;color:var(--ocre)}
+.votoSala b{width:6.4em!important;color:var(--ocre)!important}
+#estanque:not([hidden]){--trazo:var(--agua)}
+/* lo que dejó la salida (js/juego/salida.js): un voto lo tapa */
+#salida:not([hidden]){width:21.5em;--trazo:var(--musgo);animation:salida 20s linear both}
 @keyframes salida{0%{opacity:0;transform:translateX(1em)}2%,96%{opacity:1;transform:none}100%{opacity:0}}
-#salida h3{margin:0 0 .4em;font:700 condensed 1.4em/1.1 var(--letrero)}#salida h4{margin:.8em 0 .1em;font:700 condensed 1.1em/1.1 var(--letrero);color:var(--ocre)}
-#salida p{display:flex;gap:.8em;margin:.25em 0}#salida b{width:7.6em;flex:none;color:var(--polvo);font-weight:400}
-#salida div{height:.4em;margin:.5em 0 .25em;background:var(--riel)}#salida i{display:block;height:100%;background:var(--ocre)}#salida small{color:var(--polvo);font-size:.92em}
+#salida h4{margin:.8em 0 .1em;font:700 1.1em/1.1 var(--letrero);color:var(--ocre)}
+#salida b{width:7em}#salida small{color:var(--polvo);font-size:.95em}
 #stage:has(>:is(#avanzada,.votoSala,#estanque):not([hidden]))>#salida{display:none}
-#recogido small{display:block;font-size:.72em;line-height:1.1;color:var(--ocre)}
+#recogido small{display:block;font-size:.75em;line-height:1.1;color:var(--ocre)}
 /* la escena de Catalina: franjas negras y sin nada encima salvo lo que ella dice */
 #stage::before,#stage::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;z-index:1;pointer-events:none;transition:height .7s}
 #stage::before{top:0}#stage::after{bottom:0}#stage.escena::before,#stage.escena::after{height:9%}
@@ -62,11 +75,6 @@
 #minijuego .tiempo{height:.45em;margin:1em 0 .5em;background:var(--riel)}
 #minijuego .tiempo i{display:block;height:100%;background:var(--ocre)}
 #minijuego small{font-size:.85em;color:var(--polvo)}
-#estanque:not([hidden]){position:absolute;right:1.33em;top:14.3em;width:23em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--agua);pointer-events:none;font-size:1.05em;color:var(--papel)}
-#estanque h3{margin:0 0 .5em;font:700 condensed 1.4em/1.1 var(--letrero);color:var(--papel)}
-#estanque p{display:flex;gap:.8em;margin:.25em 0}
-#estanque b{width:5.2em;flex:none;color:var(--polvo);font-weight:400}
-#estanque small{display:block;min-height:1.3em;margin-top:.5em;font-size:.9em;color:var(--ocre)}
 /* conversaciones con respuestas (dialogos-vista.js) */
 #charla:not([hidden]){position:absolute;left:50%;bottom:7em;transform:translateX(-50%);z-index:5;width:34em;padding:.8em 1.1em .7em;background:var(--placa);color:var(--papel);pointer-events:none}
 #charla>b{color:var(--ocre);letter-spacing:.06em}

@@ -4,11 +4,20 @@
 Cielo cubierto y polvo; materiales mate y gastados, sin neón. La luz viene de cinta reflectante, focos y fuego. Cruz verde, nunca roja. Veredas y calles con relieve, estilizadas, sin hiperrealismo. Colores por vocación y topes de triángulos, texturas y peso: `ESTANDAR.md`, sección 3.
 
 ## Interfaz
-Letrero de metro para lo que se lee; lona y cinta para lo que se toca. Cada pieza aparece solo cuando importa (`CONFIG.pantalla`). Base en `css/estilo.css` y HUD en `css/hud.css`.
+El HUD es un plano de metro sin cajas; lona y cinta para las ventanas, que es lo que se toca. Base en `css/estilo.css` y HUD en `css/hud.css`.
 
-**Pantalla de inicio (2026-12-24, por jugar):** detrás del menú está el andén real de PM-01, dibujado con el motor de la partida: llega el tren y la cuadrilla queda a contraluz (`js/juego/inicio-escena.js`, números en `CONFIG.pantalla.inicio`). El menú es una línea de metro sin cajas (`css/inicio.css`, letra Barlow Condensed en `css/letra/`). Prueba: `node tests/regresion.js inicio vocacion` (`SIN_GPU=1` donde no haya tarjeta de video).
+**HUD «La línea» (2026-12-25, lo eligió Matías entre tres; por jugar):**
+- El nivel es la estación de partida, con el color de la vocación (`--mi`) y la experiencia alrededor. De ahí salen la vida, el aguante y el aire. Vida y aire se ven siempre.
+- El aire es un tren que vuelve hacia la estación; el aro ocre «VOLVER» es el punto en que hay que devolverse. La línea se pone ocre al llegar al límite y óxido al pasarlo.
+- Las habilidades son tres estaciones: la línea da la vuelta mientras se cargan y queda clara al estar listas.
+- El cargador lleva un tramo por bala (hasta 40; con más, un trazo entero). El arma aparece al usarla y se va.
+- Al llegar a un lugar sale su letrero arriba al centro. Radio, misiones, votos y sala usan el mismo trazo con su estación.
+- Para que se lea sobre un muro claro: `--funda` (borde oscuro de cada trazo) y `--halo` (el de las letras). Lo nuevo del HUD los usa.
+- La tecla de «E · Abrir» la separa `pistaPone`; el texto queda entero. Prueba: `linea` en `tests/pantalla.js`.
 
-**Menús (por jugar):** Continuar, Nueva partida, Unirse, Duelo y Ajustes, con teclado, mouse o mando (`js/juego/menu-mando.js`); Esc siempre vuelve atrás. Ajustes tiene Imagen, Sonido, Cámara y Teclas, cada uno con su Restablecer; las perillas de movimiento solo salen sin servidor. «Distancia de dibujo» cambia hasta dónde se ven interiores y detalles, nunca los edificios. El probador de trajes está en la elección de vocación. Prueba: `node tests/menus.js`. La luz de frente a la cuadrilla es `CONFIG.pantalla.inicioCara`. Con una ventana abierta el HUD esconde la mira, el minimapa y las pistas (clase `ventana`, `hud.js`); el lugar sale bajo el minimapa al llegar y se va; al empezar hay una línea de teclas y F1 abre la hoja completa. El tablero lista lo que dice `tableroMuestra` y cuenta lo demás en un renglón. Prueba: `tests/pantalla.js`.
+**Pantalla de inicio (2026-12-24, por jugar):** detrás del menú está el andén real de PM-01, dibujado con el motor de la partida: llega el tren y la cuadrilla queda a contraluz (`js/juego/inicio-escena.js`, números en `CONFIG.pantalla.inicio`). El menú es una línea de metro sin cajas (`css/inicio.css`; la letra, Barlow Condensed, es la de toda la interfaz: `css/letra/`). Prueba: `node tests/regresion.js inicio vocacion` (`SIN_GPU=1` donde no haya tarjeta de video).
+
+**Menús (por jugar):** Continuar, Nueva partida, Unirse, Duelo y Ajustes, con teclado, mouse o mando (`js/juego/menu-mando.js`); Esc siempre vuelve atrás. Ajustes tiene Imagen, Sonido, Cámara y Teclas, cada uno con su Restablecer; las perillas de movimiento solo salen sin servidor. «Distancia de dibujo» cambia hasta dónde se ven interiores y detalles, nunca los edificios. El probador de trajes está en la elección de vocación. Prueba: `node tests/menus.js`. La luz de frente a la cuadrilla es `CONFIG.pantalla.inicioCara`. Con una ventana abierta el HUD esconde la mira, el minimapa y las pistas (clase `ventana`, `hud.js`); al empezar hay una línea de teclas y F1 abre la hoja completa. El tablero lista lo que dice `tableroMuestra` y cuenta lo demás en un renglón. Prueba: `tests/pantalla.js`.
 
 ## Modelos
 Solo Blender por script. No se pagan servicios de modelos en 3D: `tools/blender/`. Después, `npm run modelos` o `npm run trajes <nombre>`. Comandos en `tecnico.md`.

@@ -24,41 +24,39 @@ addEventListener("keydown",e=>{
     }
   }
 });
-// cada pieza aparece cuando importa y se va sola (CONFIG.pantalla.aparece)
-const VE={vida:0,arma:0,hp:st.hp,llave:""};
+// la vida y el aire son la línea: siempre a la vista. El arma y el lugar aparecen cuando importan y se van solos (CONFIG.pantalla.aparece)
+const VE={arma:0,llave:""};
 function hudVe(el,si){si=!!si;if(el._ve!==si){el._ve=si;el.classList.toggle("ve",si);}}
 function hudAparece(dt){
   const A=CONFIG.pantalla.aparece,s=st,a=armaInfo(),baja=s.hp<hpMax()*A.vidaBaja;
-  if(s.hp<VE.hp-0.1)VE.vida=A.vida;
   const llave=AR.id+armaB.textContent+armaR.textContent+armaL.textContent;
   if(llave!==VE.llave||AR.rec||AR.mira||AR.tens>0||AR.apunta)VE.arma=A.arma;
-  VE.hp=s.hp;VE.llave=llave;
-  hudVe(ufEl,VE.vida>0||baja||!staEl._llena);
+  VE.llave=llave;
   hudVe(armaEl,VE.arma>0);
   if(ufEl._baja!==baja){ufEl._baja=baja;ufEl.classList.toggle("baja",baja);}
-  VE.vida-=dt;VE.arma-=dt;
+  VE.arma-=dt;
 }
-// el lugar bajo el minimapa: sale al llegar y se va solo (hudLabel de cada escena, en escenas.js)
+// el letrero del lugar, arriba al centro: sale al llegar y se va solo (hudLabel de cada escena, en escenas.js)
 const lugEl=$("mmLugar");let lugT=0;
 function hudLugar(dt){
   const l=(started&&!introCine()&&escenas?.active?.hudLabel?.())||"";
-  if(lugEl._l!==l){lugEl._l=l;if(l){wT(lugEl,l);lugT=CONFIG.pantalla.aparece.lugar;}else lugT=0;}
+  if(lugEl._l!==l){lugEl._l=l;if(l){wT(lugEl.firstChild,l);lugT=CONFIG.pantalla.aparece.lugar;}else lugT=0;}
   hudVe(lugEl,lugT>0);lugT-=dt;
 }
 // con el juego detenido por una ventana no se ve la mira
 function hudVentana(){const v=paused&&started;if(stageEl._ven!==v){stageEl._ven=v;stageEl.classList.toggle("ventana",v);}}
 // HUD: los elementos se buscan una sola vez y solo se escribe lo que cambió (antes: ~20 escrituras al DOM por cuadro)
-const hpEl=$("hp"),hptEl=$("hpt"),staEl=$("sta"),lvlEl=$("lvl"),xpiEl=$("xpi"),lvbEl=$("lvb"),ufEl=$("uf");
+const hpEl=$("hp"),hptEl=$("hpt"),staEl=$("sta"),lvlEl=$("lvl"),xpiEl=$("xpi"),lvbEl=$("lvb"),nivEl=$("nivelN"),ufEl=$("uf");
 const bbEl=$("bossbar"),bbiEl=$("bbi"),bbnEl=$("bbn");
 function wT(el,v){v=String(v);if(el._t!==v){el._t=v;el.textContent=v;}}
 function wS(el,p,v){v=String(v);const k="_s"+p;if(el[k]!==v){el[k]=v;el.style[p]=v;}}
 const pct=x=>clamp(x,0,100).toFixed(1)+"%";
 // arma en la mano: nombre, cargador / reserva, y la mira (se abre con el abanico; la del rifle tapa los bordes)
 const armaEl=document.createElement("div"),visorEl=document.createElement("div"),cruzEl=$("cross");
-armaEl.id="arma";armaEl.className="t";armaEl.hidden=true;armaEl.innerHTML='<span class="an"></span><span class="ab"></span><span class="ar"></span><i></i>';
+armaEl.id="arma";armaEl.hidden=true;armaEl.innerHTML='<span class="an"></span><span class="ab"></span><span class="ar"></span><div class="cg"><span><i></i><u></u></span></div>';
 visorEl.id="visor";visorEl.hidden=true;
 stageEl.insertBefore(armaEl,$("toast"));stageEl.insertBefore(visorEl,stageEl.querySelector(".t"));
-const armaN=armaEl.children[0],armaB=armaEl.children[1],armaR=armaEl.children[2],armaT=armaEl.children[3];
+const armaN=armaEl.children[0],armaB=armaEl.children[1],armaR=armaEl.children[2],armaC=armaEl.children[3],armaF=armaC.querySelector("i"),armaT=armaC.querySelector("u"); // armaC: el cargador, un tramo por bala; armaT: lo que va de la recarga o de tensar
 const armaL=document.createElement("span");armaL.className="al";armaEl.append(armaL); // lanzables a mano
 const armaI=document.createElement("b");armaI.className="ai";armaEl.insertBefore(armaI,armaN); // dibujo del arma en la mano (img/objetos)
 {const M=CONFIG.mira,p=(k,v)=>cruzEl.style.setProperty(k,v);
@@ -70,8 +68,12 @@ function hudArma(){
   wT(armaN,a.nombre);
   if(armaEl._id!==AR.id){armaEl._id=AR.id;armaI.style.backgroundImage="url(img/objetos/"+AR.id+".png)";}
   wT(armaB,a.mun||a.lanza?c:"—");wT(armaR,a.mun?"/ "+r:"");
-  const b=enMano(),lz=b?["lanzable","lanzable2"].map(k=>b.ranura(k)).filter(k=>k&&k!==AR.id).map(k=>ARMAS[k].corto+" ×"+b.quantity(k)).join(" · "):"";
-  wT(armaL,lz?teclaVe("KeyG")+"  "+lz:"");
+  const b=enMano(),lz=b?["lanzable","lanzable2"].map(k=>b.ranura(k)).filter(k=>k&&k!==AR.id).map(k=>ARMAS[k].corto+" ×"+b.quantity(k)).join("\n"):"";
+  const tz=lz?teclaVe("KeyG"):"";
+  if(armaL._z!==tz+lz){armaL._z=tz+lz;armaL.replaceChildren();if(lz){const k=document.createElement("kbd"),t=document.createElement("span");k.className="est";k.textContent=tz;t.textContent=lz;armaL.append(k,t);}}
+  const n=a.mun&&!a.lanza?a.cap:0;
+  if(armaC._n!==n){armaC._n=n;armaC.classList.toggle("balas",n>1&&n<=40);armaC.style.setProperty("--n",n||1);armaC.style.setProperty("--h",n>20?".12em":".26em");} // más de 40: un trazo entero
+  armaC.hidden=!n&&!a.tensar;wS(armaF,"width",n?pct(c/n*100):"0%");
   const vacia=!!a.mun&&c<=0;
   if(armaEl._v!==vacia){armaEl._v=vacia;armaEl.classList.toggle("vacia",vacia);}
   wS(armaT,"width",AR.rec?pct(AR.rec.t/AR.rec.dur*100):a.tensar?pct(AR.tens*100):"0%");
@@ -81,14 +83,16 @@ function hudArma(){
   if(cruzEl._g!==g){cruzEl._g=g;cruzEl.style.setProperty("--g",g+"px");}
 }
 function hud(dt){const s=st;
-  wS(hpEl,"width",pct(s.hp/hpMax()*100));wT(hptEl,Math.ceil(s.hp));
+  wS(hpEl,"width",pct(s.hp/hpMax()*100));wT(hptEl,Math.max(0,Math.ceil(s.hp)));
+  {const l=s.hp>=hpMax()-0.1;if(hpEl._ll!==l){hpEl._ll=l;hpEl.parentNode.classList.toggle("llena",l);}}
   wS(staEl,"width",pct(s.sta));
   if(staEl._exh!==s.exh){
     staEl._exh=s.exh;
     staEl.parentNode.classList.toggle("exh",s.exh);
   }
   hudArma();
-  wT(lvlEl,(prog.nombre?prog.nombre+" · ":"")+vocInfo(prog.voc).nombre);wT(lvbEl,String(prog.lvl));
+  wT(lvlEl,(prog.nombre?prog.nombre+" · ":"")+vocInfo(prog.voc).nombre);wT(lvbEl,String(prog.lvl));wT(nivEl,prog.lvl);
+  {const x=Math.round(prog.xp/need(prog.lvl)*100);if(nivEl._x!==x){nivEl._x=x;$("nivel").style.setProperty("--xp",x);}}
   wS(xpiEl,"width",pct(prog.xp/need(prog.lvl)*100));
   hudHab();
   if(started&&helpEnd===0&&!helpOn&&!stageEl._ayInit){stageEl._ayInit=1;

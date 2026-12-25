@@ -31,17 +31,19 @@ function mapaPlanta(c,S,ox,oz){
   c.restore();
 }
 /* ---- minimapa ---- */
-const mmc=$("mm").getContext("2d"),MM_S=0.85; // pixeles por metro
+const mmc=$("mm").getContext("2d"),MM_S=0.85,MM_K=2; // unidades por metro (el dibujo mide 140) · píxeles por unidad, para que se vea nítido en 2K
+$("mm").width=$("mm").height=140*MM_K;mmc.scale(MM_K,MM_K);
+const mmBorde=(x,z)=>{const d=Math.hypot(x-70,z-70),k=d>62?62/d:1;return[70+(x-70)*k,70+(z-70)*k];}; // el minimapa es redondo: lo que queda lejos se pega al borde
 let mmT=0,mmPlanta=null; // la planta ya dibujada a esa escala: en cada cuadro solo se corre
 function drawMM(){const c=mmc,cx=70,cz=70;
   if(typeof escenas!=="undefined"&&escenas?.active?.minimap?.(c,cx,cz,st))return;
   if(!mmPlanta){
-    mmPlanta=document.createElement("canvas");mmPlanta.width=Math.ceil((MAPA_R[1]-MAPA_R[0])*MM_S);mmPlanta.height=Math.ceil((MAPA_R[3]-MAPA_R[2])*MM_S);
-    mapaPlanta(mmPlanta.getContext("2d"),MM_S,-MAPA_R[0]*MM_S,-MAPA_R[2]*MM_S);
+    mmPlanta=document.createElement("canvas");mmPlanta.width=Math.ceil((MAPA_R[1]-MAPA_R[0])*MM_S*MM_K);mmPlanta.height=Math.ceil((MAPA_R[3]-MAPA_R[2])*MM_S*MM_K);
+    mapaPlanta(mmPlanta.getContext("2d"),MM_S*MM_K,-MAPA_R[0]*MM_S*MM_K,-MAPA_R[2]*MM_S*MM_K);
   }
   const S=MM_S,X=x=>cx+(x-st.x)*S,Z=z=>cz+(z-st.z)*S;
   c.fillStyle=MAPA.fondo;c.fillRect(0,0,140,140);
-  c.drawImage(mmPlanta,X(MAPA_R[0]),Z(MAPA_R[2]));
+  c.drawImage(mmPlanta,X(MAPA_R[0]),Z(MAPA_R[2]),mmPlanta.width/MM_K,mmPlanta.height/MM_K);
   for(const k of CAMPS){
     if(Math.abs(k.x-st.x)>75||Math.abs(k.z-st.z)>75)continue;
     c.strokeStyle=k.temple?MAPA.oxido:lvColor(k.lvl);
@@ -65,7 +67,7 @@ function drawMM(){const c=mmc,cx=70,cz=70;
   avanzadasMinimapa(c,X,Z);rescMapa(c,X,Z);calMapa(c,X,Z);tableroMapa(c,X,Z);
   if(enRed)for(const o of otros.values()){ // compañeros: punto blanco, pegado al borde si están lejos
     c.fillStyle=MAPA.papel;
-    c.fillRect(clamp(X(o.pos.x),8,132)-2.5,clamp(Z(o.pos.z),8,132)-2.5,5,5);
+    const [x,z]=mmBorde(X(o.pos.x),Z(o.pos.z));c.fillRect(x-2.5,z-2.5,5,5);
   }
   c.save();
   c.translate(cx,cz);

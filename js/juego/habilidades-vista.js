@@ -250,12 +250,12 @@ function updHab(dt){
 /* ================= HUD: tres íconos, siempre a la vista. Apagados se van aclarando; listos, toman su color ================= */
 const HIC=[1,2,3].map(i=>{
   const d=document.createElement("div"),im=document.createElement("img"),k=document.createElement("span");
-  d.className="sk";im.alt="";k.className="cinta";k.dataset.t=HAB.teclas[HRAN[i]];d.append(im,k);$("sks").append(d);
+  d.className="sk";im.alt="";k.dataset.t=HAB.teclas[HRAN[i]];d.append(im,k);$("sks").append(d);
   return {d,im,lista:null,k:-1};
 });
 function hudHab(){
   if(HIC.voc!==prog.voc){
-    HIC.voc=prog.voc;$("sks").style.display=HAB[prog.voc]?"":"none";$("ayudaHab").textContent=habTexto(prog.voc);
+    HIC.voc=prog.voc;stageEl.style.setProperty("--mi","#"+(HCOL[prog.voc]??0xd6a83c).toString(16).padStart(6,"0"));$("sks").style.display=HAB[prog.voc]?"":"none";$("ayudaHab").textContent=habTexto(prog.voc);
     if(HAB[prog.voc])HIC.forEach((h,i)=>{h.im.src=habIcono(prog.voc,HRAN[i+1]);h.lista=null;});
   }
   HIC.forEach((h,i)=>{

@@ -143,9 +143,9 @@ _fuerza de la ráfaga en un punto, de 0 a 1: en promedio 0,4_
 _anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
 `AGUA:4` `aguaPon:6` `aguaEn:11` `aguaCharco:18` `aguaOnda:22` `aguaPaso:23` `AGUA_GL:25` `aguaSombrea:32`
 
-## js/mundo/ciudad-torres.js — 2 KB, 47 líneas
-_lleva a un personaje (su estado "s") a otro punto y lo deja quieto_
-`roofKey:6` `mmAdd:7` `topq:8` `INTR:9` `ponerEn:17` `tpVista:30` `tpTo:42`
+## js/mundo/ciudad-torres.js — 2 KB, 55 líneas
+_«E · Abrir»: la tecla va en su estación. El texto queda entero, con su punto, para quien lo lea_
+`roofKey:6` `mmAdd:7` `topq:8` `INTR:9` `pistaPone:14` `ponerEn:25` `tpVista:38` `tpTo:50`
 
 ## js/mundo/arquitectura.js — 29 KB, 488 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
@@ -1267,17 +1267,17 @@ _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSuena:271` `puertaCerca:328`
 
-## js/juego/mapa.js — 9 KB, 190 líneas
+## js/juego/mapa.js — 10 KB, 192 líneas
 _colores de los dos mapas: los mismos de css/estilo.css_
-`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `drawMM:36` `MAPA_CALLES:87` `bmScale:90` `bmX:91` `drawBigMap:92` `toggleBigMap:148`
+`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `drawMM:38` `MAPA_CALLES:89` `bmScale:92` `bmX:93` `drawBigMap:94` `toggleBigMap:150`
 
-## js/juego/hud.js — 16 KB, 301 líneas
+## js/juego/hud.js — 17 KB, 305 líneas
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
-`ROL_RETRATO:5` `elegirVocacion:7` `hudVe:29` `hudAparece:30` `hudLugar:43` `hudVentana:49` `wT:53` `wS:54` `hudArma:67` `hud:83` `togglePanel:130` `ajustesVer:148` `syncAudioUI:157` `DIST:207` `ponerDist:208` `elegirDist:209` `POST_INP:214` `ajusteFabrica:223` `AJUSTE_FABRICA:232` `lockPtr:269` `startGame:270` `continuaTexto:294`
+`ROL_RETRATO:5` `elegirVocacion:7` `hudVe:29` `hudAparece:30` `hudLugar:41` `hudVentana:47` `wT:51` `wS:52` `hudArma:65` `hud:85` `togglePanel:134` `ajustesVer:152` `syncAudioUI:161` `DIST:211` `ponerDist:212` `elegirDist:213` `POST_INP:218` `ajusteFabrica:227` `AJUSTE_FABRICA:236` `lockPtr:273` `startGame:274` `continuaTexto:298`
 
-## js/juego/ciclo-aire.js — 17 KB, 256 líneas
+## js/juego/ciclo-aire.js — 18 KB, 259 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`cicloEmpezar:17` `cicloGuardar:26` `mochilaPoner:38` `mochilaCantidad:39` `RADIO_NIVEL:42` `radioAire:44` `cicloSalir:59` `cicloLlegar:65` `caerEnCombate:74` `segundoAliento:83` `soltarBolsa:93` `recogerBolsa:114` `reaparecer:138` `columnaLuz:148` `BALIZA_XZ:157` `updBaliza:167` `BOLSA:174` `ponerBolsa:183` `hudAire:199` `updCiclo:223`
+`cicloEmpezar:17` `cicloGuardar:26` `mochilaPoner:38` `mochilaCantidad:39` `RADIO_NIVEL:42` `radioAire:44` `cicloSalir:59` `cicloLlegar:65` `caerEnCombate:74` `segundoAliento:83` `soltarBolsa:93` `recogerBolsa:114` `reaparecer:138` `columnaLuz:148` `BALIZA_XZ:157` `updBaliza:167` `BOLSA:174` `ponerBolsa:183` `hudAire:200` `updCiclo:226`
 
 ## js/juego/compresores.js — 2 KB, 31 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_
@@ -1287,7 +1287,7 @@ _un cuadro, en la superficie (lo llama updCiclo)_
 _h: lo que manda el servidor sobre mí: [vida, caídas, etapa, avance, freno]; sin infección vienen solo los dos _
 `INFV:5` `infeccionRecibe:10` `updInfeccion:18` `antidotoUsar:23` `enfermeriaFabrica:30` `enfermeriaInstalar:35` `enfermeriaSuceso:48`
 
-## js/juego/habilidades-vista.js — 18 KB, 270 líneas
+## js/juego/habilidades-vista.js — 19 KB, 270 líneas
 _pintura sobre el piso o un muro: un plano con dibujo propio_
 `HCOL:5` `dibujo:19` `rastroCamino:187` `rastroRutas:211` `perroGuia:221` `ONDAS:229` `habOnda:232` `updHab:234` `HIC:251` `hudHab:256`
 

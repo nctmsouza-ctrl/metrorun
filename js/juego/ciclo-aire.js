@@ -188,22 +188,25 @@ function ponerBolsa(){
 
 /* ---- HUD ---- */
 const aireEl=document.createElement("div"),caidoEl=document.createElement("div"),ahogoEl=document.createElement("div");
-aireEl.id="aire";aireEl.className="t";aireEl.hidden=true;
-aireEl.innerHTML='<div class="dato"><b>AIRE</b><span></span></div><div class="bar"><i></i><u title="Aire que cuesta volver"></u></div><small></small>';
+aireEl.id="aire";aireEl.hidden=true;
+aireEl.innerHTML='<div class="via"><i></i>'+"<b></b>".repeat(5)+'<s></s><u></u></div><svg viewBox="0 0 60 60"><path d="M14 14L41 41H52"/><path d="M14 14L41 41H56"/></svg><div class="dato"><b>AIRE</b><em></em><span></span></div><small></small>';
 caidoEl.id="caido";caidoEl.hidden=true;caidoEl.innerHTML="<h2></h2><b></b><p></p>";
 ahogoEl.id="ahogo";
 canvas.after(ahogoEl); // debajo del HUD: solo se nubla el mundo
 stage.append(aireEl,caidoEl);
-const [aireTx,aireBar,aireMarca,aireNota]=["span","i","u","small"].map(q=>aireEl.querySelector(q));
+const aireEst=[...aireEl.querySelectorAll(".via b")];aireEst.forEach((b,i)=>b.style.left=(i+1)*20+"%");
+const [aireTx,aireBar,aireMarca,aireNota,aireTren,aireCar]=["span","i","u","small","s","em"].map(q=>aireEl.querySelector(q));
 const [caidoTit,caidoSeg,caidoTx]=["h2","b","p"].map(q=>caidoEl.querySelector(q));
 function hudAire(total,costo,enBase){
   const a=ciclo.aire,ref=Math.max(ciclo.salida.ref,total),n=a.repuestos.filter(c=>c.seg>0).length,tirado=aireTirado(a),t=Math.ceil(total);
   aireEl.hidden=tirado;
   const nivel=enBase?0:aireNivel(total,costo); // el reloj y la barra cuentan lo mismo: todo el aire que llevas
   if(aireEl._nivel!==nivel){aireEl._nivel=nivel;aireEl.dataset.nivel=nivel;}
-  wT(aireTx,enBase?"LIMPIO":Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+(n?" · +"+n+(n>1?" CARTUCHOS":" CARTUCHO"):""));wS(aireTx,"fontSize",n&&!enBase?"1.1em":"");
-  wS(aireBar,"width",pct(total/ref*100));
-  wS(aireMarca,"left",pct(costo/ref*100));
+  wT(aireTx,enBase?"LIMPIO":Math.floor(t/60)+":"+String(t%60).padStart(2,"0"));wT(aireCar,n&&!enBase?"+"+n+(n>1?" CARTUCHOS":" CARTUCHO"):"");
+  const va=enBase?1:total/ref,vu=costo/ref;
+  wS(aireBar,"width",pct(va*100));wS(aireTren,"left",pct(va*100));wS(aireTren,"display",enBase?"none":"block");
+  aireEst.forEach((b,i)=>{const f=(i+1)/5,q=!enBase&&(Math.abs(f-va)<0.075||Math.abs(f-vu)<0.08)?"no":f<=va?"hay":"";if(b._q!==q){b._q=q;b.className=q;}}); // la que queda bajo el tren o la marca no se dibuja
+  wS(aireMarca,"left",pct(vu*100));
   wS(aireMarca,"display",enBase?"none":"block");
   wT(aireNota,a.cambio>0?"CAMBIANDO CARTUCHO · "+Math.ceil(a.cambio/AIRE_.tiempoCambio*100)+" %":
     a.ahogo>0?"¡SIN AIRE! "+Math.ceil(a.ahogo)+" s":"");
