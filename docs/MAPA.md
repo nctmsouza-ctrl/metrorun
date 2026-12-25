@@ -1115,13 +1115,17 @@ _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado 
 _caja: medio ancho, medio largo, abajo, arriba y cuánto va adelante del centro (m): los tiros y el cuerpo usan _
 `pesEstorba:21` `rayoCaja:28` `CAM_FELIZ:37` `camTurno:39` `camSuelta:40`
 
-## js/juego/pesadillas-citypoint.js — 8 KB, 124 líneas
+## js/juego/pesadillas-citypoint.js — 6 KB, 90 líneas
 _caja: [medio ancho, medio largo, abajo, arriba, cuánto va adelante del centro] (m)_
-`CP_FRENTE:22` `cpMide:24` `CP_BOTADO:32`
+`CP_FRENTE:20` `cpMide:22`
 
 ## js/juego/pesadillas-pliegue.js — 7 KB, 75 líneas
 _¿está parada, con el pecho a la vista?_
 `PLI_ABIERTA:17` `pliMide:20` `pliLibre:22`
+
+## js/juego/pesadillas-tabique.js — 7 KB, 83 líneas
+_caja, suelta, botado: [medio ancho, medio largo, abajo, arriba, cuánto va adelante del centro] (m)_
+`tabMide:25`
 
 ## js/juego/pesadillas-horapunta.js — 15 KB, 185 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
@@ -1440,13 +1444,17 @@ _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
 `camBlanco:54` `PES_FORMA:60` `camRevienta:67` `PES_SFX:71` `camBocas:90` `camVoz:96` `camMareo:103` `pesGrandeImpacto:107`
 
-## js/juego/pesadillas-citypoint-vista.js — 12 KB, 122 líneas
+## js/juego/pesadillas-citypoint-vista.js — 9 KB, 94 líneas
 _hacia dónde queda quien está cerca: [giro, alto], con tope_
-`mira:16` `APUNTA:107` `tabTieso:114`
+`mira:15` `APUNTA:86`
 
-## js/juego/pesadillas-pliegue-vista.js — 21 KB, 154 líneas
+## js/juego/pesadillas-pliegue-vista.js — 21 KB, 155 líneas
 _varillas: ángulo desde la cabeza hacia afuera, abiertas · cerradas: hacia dónde apunta cada una [afuera, arrib_
-`PLI:8` `CARA:13` `VAR:29` `arma:68` `LISTA:79` `pide:80` `roce:109` `piel:116` `avisa:132` `zona:138` `alPegar:143`
+`PLI:8` `CARA:13` `VAR:29` `arma:68` `LISTA:79` `pide:80` `roce:109` `piel:116` `avisa:132` `zona:139` `alPegar:144`
+
+## js/juego/pesadillas-tabique-vista.js — 18 KB, 126 líneas
+_el pie que quedó muy atrás da el paso ya: no arrastra el cuerpo_
+`TAB:9` `CARA:10` `TANTEA:69` `tabPide:72` `sacude:100` `tabAvisos:106` `tieso:118`
 
 ## js/juego/pesadillas-horapunta-gente.js — 19 KB, 218 líneas
 `HORA_GENTE:3`
