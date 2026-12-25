@@ -140,6 +140,7 @@ const RUBEN={raiz:null,pide:null,t:0,h:null,listo:false,
     if(S.ev==="bota"&&!S.llega){cab[0]+=0.05*Math.sin(Math.min(1,q*2.5)*Math.PI);}
     cab[1]+=0.06*Math.sin(t*0.37);cab[0]+=0.02*Math.sin(t*0.53); // mira alrededor
     rubenHabla(dt,S,R0,L0,_.qR,_.qL,cab,pe); // conversando (habla.js)
+    const anda=typeof rubenVerdad==="function"?rubenVerdad(dt,R0,L0,_.qR,_.qL,cab,pe):0; // frente al casillero de Kim (conductor-boca-vista.js)
     if(this.malla.morphTargetInfluences)this.malla.morphTargetInfluences[0]=this.habla?this.habla.a:0;
     // torso y cabeza
     const o=this.ori("hips");B.hips.position.set(o[0]+cd[3]+0.008*Math.sin(t*0.3),o[1]+cd[4]+0.002*br,o[2]+cd[5]);
@@ -147,7 +148,7 @@ const RUBEN={raiz:null,pide:null,t:0,h:null,listo:false,
     B.spine.rotation.set(pe[0]*0.4+0.01*br,pe[1]*0.4,pe[2]*0.4);B.chest.rotation.set(pe[0]*0.6+0.015*br,pe[1]*0.6,pe[2]*0.6);
     B.neck.rotation.set(cab[0]*0.35,cab[1]*0.35,cab[2]*0.35);B.head.rotation.set(cab[0]*0.65,cab[1]*0.65,cab[2]*0.65);
     // piernas plantadas, abiertas, puntas afuera; compensan el giro de la cadera
-    for(const [n,s] of [["L",-1],["R",1]]){B["th"+n].rotation.set(0.02,-s*0.18-cd[1],s*0.09);B["kn"+n].rotation.set(0.04,0,0);B["an"+n].rotation.set(-0.06,s*0.18,-s*0.09);}
+    for(const [n,s] of [["L",-1],["R",1]]){B["th"+n].rotation.set(0.02,-s*0.18-cd[1],s*0.09);B["kn"+n].rotation.set(0.04,0,0);if(anda){const q=Math.max(0,s*Math.sin(t*0+anda*9.4))*anda;B["th"+n].rotation.x+=0.42*q;B["kn"+n].rotation.x-=0.7*q;}B["an"+n].rotation.set(-0.06,s*0.18,-s*0.09);}
     // brazos por IK
     this.raiz.updateMatrixWorld(true);
     this.ik(B.shR,B.elR,B.wrR,R0,_.qR,[0.4,0.25,-0.3]);

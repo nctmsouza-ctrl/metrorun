@@ -17,12 +17,12 @@ function tabTorre(A,m){
 }
 function tabConductor(A,m){
   const p=m.conductor,F=CON_FASE,D=p.derr.filter(v=>v>=1).length;
-  return{id:"conductor",de:"Rubén",nombre:"Último turno",donde:tabPm(),
-    pide:"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado.",
-    estado:p.fase===F.hecha?"hecha":p.fase?"va":p.abierta?"hay":"falta",antes:"Primero, «El filtro prestado».",
-    ahora:()=>p.fase<=F.tunel?"En PM-01, entren al túnel poniente por la vía o por el final del andén. El tren está 150 m adentro; los derrumbes se pasan por la derecha.":p.fase===F.sitio?"Saquen a Los Topos que tienen cercada la cabina."
+  return{id:"conductor",de:"Rubén",nombre:"Último turno",donde:p.bo<CON_B.pasa?{x:BTU.lugar.x,z:BTU.lugar.z}:tabPm(),
+    pide:p.bo<CON_B.pasa?"El aire de PM-01 entra por la boca del metro de la plaza, y algo la está tapando.":"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado.",
+    estado:p.fase===F.hecha?"hecha":p.fase||p.bo&&p.abierta?"va":p.abierta?"hay":"falta",antes:"Primero, «El filtro prestado».",
+    ahora:()=>p.bo<CON_B.porton?"Vayan a la boca del metro, en la plaza, y destápenla. El timbre de la entrada le abre el pecho.":p.bo<CON_B.pasa?"Está sujetando la entrada. Tóquenle el timbre de cierre de puertas.":p.fase<=F.tunel?"En PM-01, entren al túnel poniente por la vía o por el final del andén. El tren está 150 m adentro; los derrumbes se pasan por la derecha.":p.fase===F.sitio?"Saquen a Los Topos que tienen cercada la cabina."
       :p.fase===F.cabina?"Abran la cabina del tren.":p.fase===F.escolta?"Traigan a don Washington a PM-01 sin dejarlo solo.":p.fase===F.prueba?"Don Washington está probando el tren."
-      :conListo(p)?"Hablen con don Washington en el andén: quiere probar el tren.":"En el túnel: "+[D<3&&"despejen los derrumbes ("+D+" de 3)",!p.puesta&&(p.trato==="cambio"?"saquen la zapata del mesón de Los Topos, que ya es de ustedes":"traigan la zapata colectora")].filter(Boolean).join(" y ")+".",
+      :conListo(p)&&!p.ver?"Rubén pidió que vayan a verlo antes de prender el tren.":conListo(p)?"Hablen con don Washington en el andén: quiere probar el tren.":"En el túnel: "+[D<3&&"despejen los derrumbes ("+D+" de 3)",!p.puesta&&(p.trato==="cambio"?"saquen la zapata del mesón de Los Topos, que ya es de ustedes":"traigan la zapata colectora")].filter(Boolean).join(" y ")+".",
     paga:()=>"+"+CN_.xp+" XP, y don Washington se queda en el refugio"};
 }
 function tabRescate(A,m,o){

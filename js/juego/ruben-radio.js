@@ -22,7 +22,14 @@ const RUBEN_GUION={
   voto_luz:{txt:"Alcanza para un solo lado. Decidan ustedes, que yo después reclamo igual."},
   luz_vuelve:{txt:"Y algo de esa corriente llega hasta la casa. Vuelvan, que esto hay que verlo."},
   luz_vuelta:{txt:"Mira cómo quedó. Ahora se ve toda la mugre que teníamos."},
-  // misión 2, «Último turno»: el conductor (conductor-vista.js). Solo escritas
+  // misión 5, «Último turno»: La Hora Punta y Rubén (conductor-boca-vista.js), el conductor (conductor-vista.js). Solo escritas
+  asigna_aire:{txt:"Catalina dice que el aire de acá abajo está pesado. Entra por la boca del metro, la de la plaza, y hay algo parado encima. Vayan a destaparla, que aquí se respira por turnos."},
+  bt_jefa:{urge:1,txt:"¡Es la Hora Punta! La corriente llega al timbre de la entrada, el del cierre de puertas. Tóquenlo: cuando lo oye, abre el pecho."},
+  bt_cede:{txt:"Paró... Se está devolviendo a la entrada."},
+  bt_sujeta:{txt:"Está sujetando la entrada para que nadie la cierre. Déjenla, no le disparen. El timbre. Tóquenle el timbre."},
+  bt_golpes:{txt:"¿Oyeron?... Con ella encima no se oía nada. Eso viene del túnel poniente, y no es una cañería. Bajen a PM-01 y entren por el final del andén, o por la vía."},
+  bt_calle:{txt:"Don Washington. Cuente otra cosa."},
+  bt_vengan:{txt:"Antes de que prendan esa cosa, vengan a verme. Vengan todos."},
   asigna_conductor:{txt:"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado. Bajen a PM-01 y entren al túnel poniente, por la vía o por el final del andén."},
   co_entra:{txt:"Ese golpeteo viene del tren varado, 150 metros adentro. Todavía le parpadea una baliza: síganla con la linterna. Los derrumbes se pasan por la derecha."},
   co_sitio:{urge:1,txt:"Los Topos. Acá siempre se dijo que son ladrones, y no se me ocurrió dudarlo. Tienen cercada la cabina. Cúbranse."},
@@ -195,7 +202,7 @@ function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver l
   else if(EV.on&&EV.e.fase!==3)rubenDice("asigna_bombeo");
   else if(LIN_ON&&LIN.p.fase<LIN_F.hecha&&!FIL.p.fase&&!FIL.p.vista){if(!LIN.p.fase)rubenDice(oficioEsta("mecanico")?"asigna_linea":"asigna_nacho");}
   else if(FIL.p.fase<FIL_F.hecha){if(FIL.p.fase===FIL_F.rastro&&!FIL.p.vista)rubenDice("asigna_filtro");}
-  else if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");
+  else if(CON.p.fase<CON_FASE.refugio)rubenDice(CON.p.bo===CON_B.pasa?"asigna_conductor":"asigna_aire");
   else if(SEN.p.abierta&&SEN.p.fase===SEN_F.sube&&!SEN.p.vista)rubenDice("asigna_senal");
 }
 function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");if(avzVota(AVZ.a))rubenDice("voto_luz");rubenAsigna();}}
