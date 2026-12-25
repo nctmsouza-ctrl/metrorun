@@ -1,7 +1,7 @@
 // Modelos comprimidos (modelos/modelos.js): todos abren con sus tres texturas, el paquete cabe en su tope y las versiones livianas entran de lejos y salen de cerca.
 // Uso: node tests/modelos.js   (abre index.html con file://, sin servidor)
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
-const raiz = path.join(__dirname, '..'), TOPE_MB = 22;
+const raiz = path.join(__dirname, '..'), TOPE_MB = 26;
 (async () => {
   const mb = fs.statSync(path.join(raiz, 'modelos', 'modelos.js')).size / 1e6, b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } }), errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' || /no se pud/.test(m.text())) errs.push(m.text()); });

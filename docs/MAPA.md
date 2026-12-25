@@ -753,9 +753,9 @@ _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le rest
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
 
-## js/juego/personajes-armas.js — 18 KB, 185 líneas
+## js/juego/personajes-armas.js — 18 KB, 187 líneas
 _empuñadura inclinada y guardamonte, comunes a casi todas_
-`ARMAS3D:6` `INFO:52` `AG_DEF:79` `AG_TIPO:87` `agarre:89` `GEO:96` `MATG:98` `geo:99` `geoFlecha:109` `malla:116` `tensar:127` `PIEL:134` `IZQ:135` `MFP:138` `manosGLB:139` `manos:147` `vestirArma:176`
+`ARMAS3D:6` `INFO:53` `AG_DEF:80` `AG_TIPO:88` `agarre:90` `GEO:97` `MATG:99` `geo:100` `geoFlecha:110` `malla:117` `tensar:129` `PIEL:136` `IZQ:137` `MFP:140` `manosGLB:141` `manos:149` `vestirArma:178`
 
 ## js/juego/personajes-armas2.js — 7 KB, 75 líneas
 _lanzables: se toman del cuerpo y asoman del puño_

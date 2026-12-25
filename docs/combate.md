@@ -27,5 +27,5 @@
 - Infección: `js/juego/infeccion.js`, `infeccion-vista.js`; números en `CONFIG.infeccion`.
 - Números: `CONFIG.armas`, `retroceso`, `municion`, `efectos`, `arsenal`, `caida`, `ragdoll`, `sangre`, `duelo`.
 - Código en `js/juego/`: `armas.js`, `cuerpo-cuerpo.js`, `combate.js`, `retroceso.js`, `armas-piezas.js`, `armas-recarga.js`, `efectos-tiro.js`, `efectos-impacto.js`, `lanzables.js`, `arsenal.js`, `personajes-caido.js`, `ciclo-aire.js`, `duelo-vista.js`; en `js/core/`, `red-duelo.js`.
-- Modelos: `tools/blender/armas.py` y `armas2.py`.
+- Modelos: los nuevos en `tools/blender/armas_nuevas/<arma>.py`, uno por arma, con el taller `taller_armas.py` (por ahora la escopeta); los demás, en `armas.py` y `armas2.py` hasta rehacerse. Orden para un arma nueva: `python tools/blender/armas_nuevas/<arma>.py modelos`, `npm run modelos a_<arma>`, dedos (`tools/manos-agarres.js` y `manos_poses.py`) e ícono (`armas_nuevas/icono.py <arma>`).
 - Pruebas: `node tests/infeccion.js`, `node tests/red-infeccion.js`, `node tests/golpes.js`, `node tests/cuerpo-cuerpo.js`, `node tests/tiros.js`, `node tests/regresion.js armas armasReglas armasNuevas armasPulidas retroceso`, `node tests/red-duelo.js`.
