@@ -399,6 +399,12 @@ function updArmas(dt){
   const C=CUERPO;
   C.alza=K_ALZA;C.tens=AR.tens;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();C.golpeQ=a.lanza?null:AR.carga>0?PEG.remate:AR.tipo;recVista(dt);updGesto(dt);updPiezas();
 }
+// [munición, cuánta] que suelta el Ariete: para el arma principal, y nunca menos de unos cargadores enteros (con la cuenta de las criaturas, un subfusil recibía un tercio de lo que una escopeta).
+// Con la principal ya surtida, de la que más falte
+function jefeSuelta(b,C){
+  const p=ARMAS[b.ranura("principal")],id=p?.mun&&b.quantity(p.mun)<MUNI[p.mun].limite/2?p.mun:munFalta(b)[0];if(!id)return[];
+  const a=RANURAS.map(r=>ARMAS[b.ranura(r)]).find(a=>a?.mun===id);return[id,Math.max(MUNI[id].suelta*C.jefeBalas,(a?.cap||0)*C.jefeCargadores)];
+}
 // munición que deja un enemigo al morir: del calibre que más te falte, directo a la mochila. A veces, también algo que llevaba (arsenal.js)
 function sueltaMunicion(e){
   const b=enMano();if(!b)return;

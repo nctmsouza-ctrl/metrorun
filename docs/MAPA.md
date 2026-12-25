@@ -1004,9 +1004,9 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:9` `ARMI:18` `TRAJES_:20` `armUsa:25` `armaCon:33` `armGuarda:45` `armSaca:50` `armGuardado:59` `tallerGuardado:66` `armVer:77` `armTiro:79` `armTope:85` `cartGastado:99` `tallerUsar:102` `sobrevivienteRescata:130`
 
-## js/juego/armas.js — 25 KB, 411 líneas
+## js/juego/armas.js — 25 KB, 417 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:25` `cambiarArma:33` `armaVacia:39` `recargar:44` `recPaso:55` `updRecarga:56` `RAYO:71` `rayoEnemigos:72` `tapado:102` `MIRA:106` `apuntar:108` `dispersion:133` `desviar:140` `ESTELAS:148` `estela:154` `bocaArma:163` `VUELO:170` `lanzar:179` `CLAVADAS:197` `clavar:198` `updClavadas:205` `impacto:216` `AR_DUERME:228` `updVuelo:229` `encarar:277` `dispararArma:288` `disparar:322` `K_ALZA:347` `armasEntrada:349` `updArmas:375` `sueltaMunicion:403`
+`ARMAS:7` `empunar:25` `cambiarArma:33` `armaVacia:39` `recargar:44` `recPaso:55` `updRecarga:56` `RAYO:71` `rayoEnemigos:72` `tapado:102` `MIRA:106` `apuntar:108` `dispersion:133` `desviar:140` `ESTELAS:148` `estela:154` `bocaArma:163` `VUELO:170` `lanzar:179` `CLAVADAS:197` `clavar:198` `updClavadas:205` `impacto:216` `AR_DUERME:228` `updVuelo:229` `encarar:277` `dispararArma:288` `disparar:322` `K_ALZA:347` `armasEntrada:349` `updArmas:375` `jefeSuelta:404` `sueltaMunicion:409`
 
 ## js/juego/cuerpo-cuerpo.js — 7 KB, 91 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
