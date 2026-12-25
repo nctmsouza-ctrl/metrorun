@@ -1623,9 +1623,9 @@ _un cable que cuelga entre dos puntos_
 _en alguna parte de Maipú un tocadiscos quedó con el disco puesto: parte arrastrado, alcanza a tomar vuelo y se_
 `LIN:5` `lineaEmpezar:9` `linHace:14` `linRed:18` `linSuceso:23` `linCancion:58` `lineaInstalar:64` `linPostura:79` `linPoses:87` `linManoEn:95` `linNachoPinta:101` `linCurva:118` `linPiezasPinta:124` `updLinea:152`
 
-## js/juego/kim-vista.js — 6 KB, 46 líneas
+## js/juego/kim-vista.js — 6 KB, 48 líneas
 _la puerta gira en su canto izquierdo; lo que va en ella se arma en las medidas del casillero_
-`KIMV:7` `kimInstalar:8` `kimChaleco:27` `kimPuerta:40` `kimMira:41`
+`KIMV:7` `kimInstalar:8` `KIM_PIDE:27` `kimPapeles:28` `kimPuerta:42` `kimMira:43`
 
 ## js/juego/conductor-boca-vista.js — 16 KB, 159 líneas
 _lo que va contando mientras camina. No se le puede hacer callar_
