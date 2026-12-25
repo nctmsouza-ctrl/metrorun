@@ -47,14 +47,15 @@ const ZA = (function () {
 
   /* ---- onda: pared baja que se expande; se esquiva saltando ---- */
   function onda(x, z, o = {}) {
-    const col = o.col || 0xff4a3a, max = o.max || 13, V = o.v || 8, w = mesh(G.wall, col, 0.55,
-    true), g = mesh(G.ring, col, 0.8, true);
+    const col = o.col || 0xff4a3a, max = o.max || 13, V = o.v || 8, S = o.losa && avpOla({ x, z, y: o.y, alto: o.h || 0.6 }), w = mesh(G.wall, col, 0.55,
+    true), g = mesh(G.ring, col, 0.8, true); // losa: en vez de luz, una cresta de pavimento roto
+    w.visible = g.visible = !S;
     const y0 = o.y || 0; // y: sobre una azotea, solo a los que están ahí
     w.position.set(x, y0 + Y - 0.05, z); g.position.set(x, y0 + Y, z); const done = new Set(); // jugadores ya golpeados por esta onda
     hint("onda", "¡ONDA EXPANSIVA! · SÁLTALA (ESPACIO)", "#ff8a6a"); tone(90, 40, 0.35, "sawtooth", 0.05);
     return add({ step() {
       const r = 0.6 + V * this.t, f = 1 - r / max; w.scale.set(r, o.h || 0.6, r); g.scale.setScalar(r);
-      w.material.opacity = 0.55 * f + 0.1; g.material.opacity = 0.8 * f + 0.1;
+      if (S) S.paso(r, f); w.material.opacity = 0.55 * f + 0.1; g.material.opacity = 0.8 * f + 0.1;
       for (const j of players) {
         const st = j.st; if (done.has(j) || Math.abs(pd(j, x, z) - r) >= 0.55 || !st.onGround || o.y !== undefined && Math.abs(st.y - y0) > 1.6 || !hit(o.dmg || 14, j, x, z, y0)) continue;
         done.add(j);
@@ -63,7 +64,7 @@ const ZA = (function () {
         st.vz += (st.z - z) / d * 7;
       }
       return r < max;
-    }, end() { kill(w); kill(g); } });
+    }, end() { kill(w); kill(g); if (S) S.fin(); } });
   }
   /* ---- rayo que barre: bajo (salta) o alto (deslízate por debajo) ---- */
   function rayo(e, o = {}) {
@@ -108,7 +109,7 @@ const ZA = (function () {
 
   // se recorre una copia: si el jugador muere a mitad de un ataque, clear() vacía L dentro del ciclo (antes: "Cannot read properties of undefined (reading 't')")
   function update(dt) { for (const a of L.slice()) { if (!L.includes(a)) continue; a.t += dt; const vivo = a.step(dt);
-    if (!vivo && L.includes(a)) { a.end && a.end(); L.splice(L.indexOf(a), 1); } } }
+    if (!vivo && L.includes(a)) { a.end && a.end(); L.splice(L.indexOf(a), 1); } } if (!SIN_DIBUJO) avpPaso(dt); }
   function clear() { for (const a of L) a.end && a.end(); L.length = 0; }
   function busy(e) { for (const a of L) if (a.owner === e && a.lock && a.lock()) return true; return false; }
   return {

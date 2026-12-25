@@ -848,13 +848,17 @@ _dos huesos con las direcciones dadas en el marco del padre. sg: 1 brazo (codo),
 ## js/juego/enemigos-motor.js — 1 KB, 21 líneas
 `Z_MEDIDA:5` `zAnimate:9` `zCorpse:16` `updCorpses:20`
 
-## js/juego/zataques.js — 8 KB, 121 líneas
+## js/juego/zataques.js — 8 KB, 122 líneas
 _bordes blandos para un cilindro de luz: se apaga donde la superficie queda de canto, así se ve como un haz y n_
-`hazBlando:10` `mesh:29` `kill:30` `marker:31` `hit:43` `SEEN:44` `hint:45` `add:46` `onda:49` `rayo:69` `later:107` `update:110` `clear:112` `busy:113`
+`hazBlando:10` `mesh:29` `kill:30` `marker:31` `hit:43` `SEEN:44` `hint:45` `add:46` `onda:49` `rayo:70` `later:108` `update:111` `clear:113` `busy:114`
 
-## js/juego/particulas.js — 5 KB, 65 líneas
+## js/juego/particulas.js — 5 KB, 66 líneas
 _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
-`PARTN:6` `pTipo:11` `puff:41` `updParts:55`
+`PARTN:6` `pTipo:11` `puff:41` `partLuz:55` `updParts:57`
+
+## js/juego/avisos-piso.js — 15 KB, 132 líneas
+_distancia al canto de la placa más cercana y número de la placa_
+`AVPQ:10` `AVP_NADA:11` `AVPS:12` `avpCirculo:13` `avpBanda:14` `avpMedia:15` `AVP_FS:17` `AVP_VS:25` `AVP_VS_BORDE:26` `AVP_FIN:27` `avpMat:28` `AVP_PISO:30` `AVP_BORDE:43` `avpArma:46` `avpAlto:53` `avpNueva:59` `avpOla:86` `avpPiedra:95` `avpCalienta:97` `avpPaso:99` `avpZonaPaso:108` `avpOlaPaso:125`
 
 ## js/core/audio.js — 19 KB, 352 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
@@ -1034,15 +1038,15 @@ _pisos de la torre: MT viene de js/mundo/maipu-pajaritos-mision.js_
 _en qué fase va según su vida: 1, 2 o 3_
 `JEF:22` `jefSigue:31` `jefCadena:38` `jefOtro:46` `jefPiso:51` `jefRacimo:53` `jefSuelo:57`
 
-## js/juego/jefe-ariete.js — 24 KB, 377 líneas
+## js/juego/jefe-ariete.js — 24 KB, 376 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
-`ZA_ROCA:9` `ARI:10` `ARI_ACC:11` `arieteModelo:19` `arietePrepara:25` `arieteLlega:29` `arieteNace:40` `arietePoner:48` `arieteApunta:53` `arieteParte:66` `ARI_SON:78` `arieteGolpe:80` `ariAvance:93` `ariTopa:168` `ariPaso:176` `ariBarre:183` `ariEncara:189` `ariCamina:194` `arieteNube:218` `arieteAire:220` `ariElige:222` `ariEmpieza:238` `ariLanza:251` `ariLlama:259` `ariArrolla:268` `arietePiensa:277` `arieteVer:360` `arieteRecibe:370`
+`ZA_ROCA:9` `ARI:10` `ARI_ACC:11` `arieteModelo:19` `arietePrepara:25` `arieteLlega:29` `arieteNace:40` `arietePoner:48` `arieteApunta:53` `arieteParte:66` `ARI_SON:78` `arieteGolpe:80` `ariAvance:93` `ariTopa:167` `ariPaso:175` `ariBarre:182` `ariEncara:188` `ariCamina:193` `arieteNube:217` `arieteAire:219` `ariElige:221` `ariEmpieza:237` `ariLanza:250` `ariLlama:258` `ariArrolla:267` `arietePiensa:276` `arieteVer:359` `arieteRecibe:369`
 
-## js/juego/jefe-ariete-ataques.js — 13 KB, 207 líneas
+## js/juego/jefe-ariete-ataques.js — 12 KB, 206 líneas
 _agarre: solo la marca_
-`ariCabe:75` `ariLugar:85` `ariDonde:91` `ariBaja:101` `ariVuelo:107` `ARI_HACE:113` `ARI_SIGUE:126` `ARI_PUNO:171` `ariPuno:172` `ariSostiene:176` `ariTiraHacia:186` `ariAgarra:196` `ariPegados:202`
+`ariCabe:74` `ariLugar:84` `ariDonde:90` `ariBaja:100` `ariVuelo:106` `ARI_HACE:112` `ARI_SIGUE:125` `ARI_PUNO:170` `ariPuno:171` `ariSostiene:175` `ariTiraHacia:185` `ariAgarra:195` `ariPegados:201`
 
-## js/juego/jefe-ariete-suelo.js — 10 KB, 134 líneas
+## js/juego/jefe-ariete-suelo.js — 9 KB, 134 líneas
 _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, giro en z]; se arma acostada en e_
 `ariVaria:95` `ariVariante:96` `ariPuertas:103` `ariRemata:125` `ariCornea:130`
 

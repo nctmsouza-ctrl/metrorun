@@ -10,61 +10,60 @@ const ariSuave=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
 
 /* ---- marcas y golpes (ZA) ---- */
 {
-  const {add,mesh,marker,kill,hit,pd,G,Y,banda,cortado}=ZA._;
-  G.medio=new THREE.CircleGeometry(1,40,-Math.PI/2,Math.PI);G.medio.rotateX(-Math.PI/2); // medio círculo hacia +x
+  const {add,hit,pd,cortado}=ZA._;
   // agarre: solo la marca
   ZA.garra=(e,o)=>{
-    const B=banda(o,0xffb03a);
-    return add({step(){if(cortado(e))return false;B.llena(Math.min(1,this.t/o.wind));return this.t<o.wind;},end(){for(const m of B.M)kill(m);}});
+    const B=avpBanda({...o,grieta:0,luz:0});
+    return add({step(){if(cortado(e))return false;B.paso(Math.min(1,this.t/o.wind));return this.t<o.wind;},end(){B.fin();}});
   };
   // un golpe del combo: círculo donde cae, y empuja hacia "a"
   ZA.puno=(e,o)=>{
-    const M=marker(o.x,o.z,o.r,0xff6a2a);
+    const S=avpCirculo(o);
     return add({step(){
       if(cortado(e))return false;
-      const k=Math.min(1,this.t/o.wind);M[0].material.opacity=0.1+0.35*k;M[1].material.opacity=0.4+0.6*k;M[1].scale.setScalar(o.r*(1.3-0.3*k));
+      const k=Math.min(1,this.t/o.wind);S.paso(k);
       if(k<1)return true;
-      puff(o.x,0.6,o.z,14,0x8d867a,5,2);
+      S.pega();puff(o.x,0.6,o.z,14,0x8d867a,5,2);
       for(const j of players)if(pd(j,o.x,o.z)<o.r&&j.st.y<2.4&&hit(o.dmg,j,o.x,o.z)){j.st.vx+=Math.cos(o.a)*o.push;j.st.vz+=Math.sin(o.a)*o.push;}
       return false;
-    },end(){for(const m of M)kill(m);}});
+    },end(){S.fin();}});
   };
-  // barrido: media luna en el suelo y una barra a la altura que hay que saltar; parte en a0 y gira "giro"
+  // barrido: el piso se triza en media luna y el tope arrastra una cortina de polvo a la altura que hay que saltar; parte en a0 y gira "giro"
   ZA.barre=(e,o)=>{
-    const dir=o.a0+o.giro/2,M=[mesh(G.medio,0xff6a2a,0.12),mesh(G.box,0xff8a3a,0.5,true)],ya=new Set();let antes=0,avisa=false;
-    M[0].position.set(o.x,Y,o.z);M[0].scale.setScalar(o.r);M[0].rotation.y=-dir;M[1].scale.set(o.r,0.07,0.07);
-    const barra=a=>{M[1].position.set(o.x+Math.cos(a)*o.r/2,o.salta,o.z+Math.sin(a)*o.r/2);M[1].rotation.y=-a;};barra(o.a0);
+    const dir=o.a0+o.giro/2,S=avpMedia({x:o.x,z:o.z,a:dir,r:o.r}),ya=new Set();let antes=0,avisa=false;
+    const barre=a=>{for(let i=0;i<4;i++){const d=o.r*(0.35+0.65*Math.random()),b=a-Math.sign(o.giro)*Math.random()*0.35;puff(o.x+Math.cos(b)*d,o.salta*(0.35+0.65*Math.random()),o.z+Math.sin(b)*d,2,0x9d927f,1.4,0.6,2,0.3);}};
     return add({step(){
       if(cortado(e))return false;
       const u=(this.t-o.wind)/o.dura;
-      if(u<0){const k=this.t/o.wind;M[0].material.opacity=0.08+0.3*k;M[1].material.opacity=0.2+0.6*k;return true;}
+      if(u<0){S.paso(this.t/o.wind);return true;}
+      S.pega();
       if(enRed&&!avisa){avisa=true;e.ari.guia=this;}
-      const va=ariSuave(u)*Math.PI,s=Math.sign(o.giro);barra(o.a0+s*va);
+      const va=ariSuave(u)*Math.PI,s=Math.sign(o.giro);if(u<=1)barre(o.a0+s*va);
       if(u<=1.1)for(const j of players){
         const st=j.st,d=pd(j,o.x,o.z);if(ya.has(j)||d>o.r||st.y>o.salta||st.sliding)continue;
         const q=((Math.atan2(st.z-o.z,st.x-o.x)-o.a0)*s%6.2832+6.2832)%6.2832;
         if(q<antes-0.12||q>va+0.12||!hit(o.dmg,j,e.x,e.z))continue;
         ya.add(j);const a=o.a0+s*va+s*0.9;st.vx+=Math.cos(a)*o.push;st.vz+=Math.sin(a)*o.push;
       }
-      antes=va;M[0].material.opacity*=0.9;if(u>1)M[1].visible=false;
+      antes=va;
       return u<1.1||enRed&&u<2;
     },guia(){const u=(this.t-o.wind)/o.dura;return{x:o.x,z:o.z,ry:-(o.a0+o.giro*ariSuave(u))-Math.PI/2,fin:u>=1};},
-    end(){for(const m of M)kill(m);}});
+    end(){S.fin();}});
   };
   // salto de demolición: marca donde cae desde que se agacha, y golpe al caer (la onda y los escombros los lanza arietePiensa)
   ZA.demole=(e,o)=>{
-    const M=marker(o.x,o.z,o.r,0xff3a2a);for(const m of M)m.position.y=o.y+Y;let avisa=false,cayo=false;e.ari.vd=o.dura; // lo que dura el vuelo, para la pose
+    const S=avpCirculo({...o,cae:1,grieta:0,luz:0});let avisa=false,cayo=false;e.ari.vd=o.dura; // lo que dura el vuelo, para la pose
     return add({step(){
       if(!enemies.includes(e)||!avisa&&cortado(e))return false;
       const k=Math.min(1,this.t/(o.wind+o.dura));
       if(this.t>=o.wind&&enRed&&!avisa)e.ari.guia=this;
       avisa=avisa||this.t>=o.wind;
-      M[0].material.opacity=0.1+0.35*k;M[1].material.opacity=0.5+0.4*Math.sin(this.t*(8+14*k));M[1].scale.setScalar(o.r*(1.5-0.5*k));
+      S.paso(k);
       if(k<1)return true;
-      if(!cayo){cayo=true;for(const m of M)m.visible=false;puff(o.x,o.y+0.4,o.z,60,0x8d867a,9,4);
+      if(!cayo){cayo=true;S.pega();puff(o.x,o.y+0.4,o.z,60,0x8d867a,9,4);
         for(const j of players)if(pd(j,o.x,o.z)<o.r&&Math.abs(j.st.y-o.y)<1.6)hit(o.dmg,j,o.x,o.z,o.y);}
       return enRed&&this.t<o.wind+o.dura+0.6;
-    },guia(){const p=ariVuelo(o,(this.t-o.wind)/o.dura);p.ry=o.ry;p.fin=this.t>=o.wind+o.dura;return p;},end(){for(const m of M)kill(m);}});
+    },guia(){const p=ariVuelo(o,(this.t-o.wind)/o.dura);p.ry=o.ry;p.fin=this.t>=o.wind+o.dura;return p;},end(){S.fin();}});
   };
 }
 
@@ -129,7 +128,7 @@ const ARI_SIGUE={
     const a=e.ari,C=ARI.salto,o=a.o,p=ariVuelo(o,a.t/o.dura);e.x=p.x;e.z=p.z;e.air=p.air;
     if(a.t<o.dura)return;
     e.air=o.y>0.4?o.y:0;
-    ZA.onda(o.x,o.z,{max:C.onda.max,v:C.onda.v,dmg:ariDano(e,C.onda.dano),col:0xff5a2a,h:1,y:e.air||undefined});
+    ZA.onda(o.x,o.z,{max:C.onda.max,v:C.onda.v,dmg:ariDano(e,C.onda.dano),losa:1,h:1,y:e.air||undefined});
     const g=simRnd()*6.28;
     for(let i=0;i<C.trozos;i++){ // escombros alrededor, solo donde hay piso
       const b=g+i*6.283/C.trozos,r=4.6+simRnd()*2.4,x=o.x+Math.cos(b)*r,z=o.z+Math.sin(b)*r;
