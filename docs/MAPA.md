@@ -950,9 +950,9 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:9` `ARMI:18` `TRAJES_:20` `armUsa:25` `armaCon:33` `armGuarda:45` `armSaca:50` `armGuardado:59` `tallerGuardado:66` `armVer:77` `armTiro:79` `armTope:85` `cartGastado:100` `tallerUsar:103` `sobrevivienteRescata:132`
 
-## js/juego/armas.js — 25 KB, 417 líneas
+## js/juego/armas.js — 25 KB, 418 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:25` `cambiarArma:33` `armaVacia:39` `recargar:44` `recPaso:55` `updRecarga:56` `RAYO:71` `rayoEnemigos:72` `tapado:102` `MIRA:106` `apuntar:108` `dispersion:133` `desviar:140` `ESTELAS:148` `estela:154` `bocaArma:163` `VUELO:170` `lanzar:179` `CLAVADAS:197` `clavar:198` `updClavadas:205` `impacto:216` `AR_DUERME:228` `updVuelo:229` `encarar:277` `dispararArma:288` `disparar:322` `K_ALZA:347` `armasEntrada:349` `updArmas:375` `jefeSuelta:404` `sueltaMunicion:409`
+`ARMAS:7` `empunar:25` `cambiarArma:33` `armaVacia:39` `recargar:44` `recPaso:55` `updRecarga:56` `RAYO:71` `rayoEnemigos:72` `tapado:103` `MIRA:107` `apuntar:109` `dispersion:134` `desviar:141` `ESTELAS:149` `estela:155` `bocaArma:164` `VUELO:171` `lanzar:180` `CLAVADAS:198` `clavar:199` `updClavadas:206` `impacto:217` `AR_DUERME:229` `updVuelo:230` `encarar:278` `dispararArma:289` `disparar:323` `K_ALZA:348` `armasEntrada:350` `updArmas:376` `jefeSuelta:405` `sueltaMunicion:410`
 
 ## js/juego/cuerpo-cuerpo.js — 7 KB, 91 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
@@ -1194,9 +1194,9 @@ _g: lo guardado de ese rescate. Solo se toma lo que existe_
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
 `TREPA_FASE:6` `TREPA_SUBE:7` `torreSuelta:10` `torrePiso:12` `trepaEmpezar:16` `huecoEmpezar:24` `torreMover:31` `huecoPaso:64`
 
-## js/core/fisica.js — 15 KB, 332 líneas
+## js/core/fisica.js — 15 KB, 333 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
-`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:235`
+`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:236`
 
 ## js/core/red-comun.js — 8 KB, 109 líneas
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
@@ -1224,6 +1224,31 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 
 ## js/core/red-bultos.js — 2 KB, 34 líneas
 `BUL:5` `bultoUsar:9`
+
+## js/juego/bestias-huesos.js — 21 KB, 106 líneas
+`BES_HUESOS:4`
+
+## js/juego/bestia-cuerpos.js — 8 KB, 51 líneas
+_f: en qué momento del ciclo pisa cada una (atrás derecha, adelante derecha, atrás izquierda, adelante izquierd_
+`BES_CUERPO:7`
+
+## js/juego/bestia-marcha.js — 36 KB, 244 líneas
+_exacto para cualquier dt: no explota con cuadros largos_
+
+## js/juego/bestia-pelea.js — 19 KB, 138 líneas
+_cómo cae: [s desde lo anterior, postura, brío]. Lo repite el que la dibuja, porque muerta ya no la lleva nadie_
+`BES_COMUN:9` `BES:12` `BES_MUERE:34` `besTiro:132`
+
+## js/juego/bestia-ataques.js — 15 KB, 66 líneas
+_la vieron o le dispararon: se da vuelta, se levanta y ruge. Recién después ataca_
+
+## js/juego/bestias-suelo.js — 8 KB, 94 líneas
+_avanza el cálculo unos ms; devuelve true cuando ya está_
+`BES_T:9` `BES_S:15` `besSueloPaso:18` `besDistancia:46` `besSuelo:55` `BES_RONDA:70` `BES_VUELTA:76` `besCerca:78` `BES_CAMPO:81`
+
+## js/juego/bestias.js — 15 KB, 159 líneas
+_cubierto: con techo encima, o parado en algo más alto que una terraza_
+`BEC:22` `BES_ZONAS:23` `BES_CEN:24` `besMueve:42` `besNace:51` `besVida:59` `besPone:60` `besSigue:62` `besRonda:63` `besAtaca:76` `besPiensa:85` `besNoche:103` `BES_CUERPO_V:112` `besGolpe:115` `besMuere:121` `besEscribe:125` `besEscribeE:133` `besEstado:140` `besVer:142` `besPrepara:148` `besRayo:150` `besMano:154`
 
 ## js/core/red-enemigos.js — 15 KB, 266 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
@@ -1471,6 +1496,18 @@ _al lado de ella gana sobre lo que haya para saquear: el punto va con uno_
 ## js/juego/senal-vista.js — 25 KB, 218 líneas
 _por dónde sube el cable: [x, y, z], de la explanada al mirador por los dos caracoles_
 `SEN:6` `SEN_CABLE:9` `senalEmpezar:19` `SEN_PRUEBAS:25` `senHace:26` `senRed:30` `SEN_ROTA:34` `senSuceso:35` `senCoro:58` `senSuena:60` `SEN_VOTO:67` `senVotoPanel:71` `senalInstalar:80` `SEN_MOCHILA:95` `senArma:96` `senFlechas:119` `senCalleArma:127` `senCalleVe:144` `senElisa:152` `senCorro:164` `SEN_AIRE:171` `senCargas:174` `senCargaVe:183` `updSenal:191`
+
+## js/juego/bestias-marcas.js — 18 KB, 145 líneas
+_onda de polvo y piedra que corre por el suelo; no se mete dentro de los edificios_
+`BEQ:6` `BMR:7` `BES_VS:12` `BES_FS:14` `besTabla:32` `besHueso:38` `besMarcas:44` `besPolvo:65` `besPolvoA:69` `besVuela:70` `besClava:75` `besPuas:76` `besPeligro:85` `besQuita:92` `besVive:94` `besCir:111` `besDibuja:112` `besHoja:125` `besPeligros:134` `besMarcasPaso:135`
+
+## js/juego/bestias-sonido.js — 6 KB, 68 líneas
+_varias gargantas a la vez, que se quiebran_
+`BSO:5` `besRuido:9` `besTono:13` `besVoz:18` `besSuena:26` `besPisa:54` `besPega:55` `besSuceso:57` `besBalas:65`
+
+## js/juego/bestias-vista.js — 19 KB, 210 líneas
+_la geometría viene por columnas: diferencias, bytes bajos y después altos. Se rehace cediendo el cuadro cada t_
+`BEV:10` `BESM:19` `BES_DET:20` `besBaja:26` `besDetalle:27` `besAbre:35` `BES_COME:63` `BES_RUIDO:64` `besComun:67` `besConDetalle:76` `besMaterial:93` `besTrae:108` `besRecibe:155` `BES_YO:160` `besLocal:161` `besAnima:163` `besImpacto:167` `besCae:173` `besMuriendo:176` `besQuitaTodo:185` `besBorra:186` `besCuadro:190` `besProbar:202`
 
 ## js/juego/caceria-vista.js — 11 KB, 148 líneas
 _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrastre con manos · 3: gotas_

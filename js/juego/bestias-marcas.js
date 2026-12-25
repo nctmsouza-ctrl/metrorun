@@ -1,0 +1,144 @@
+/* Metrorunners · js/juego/bestias-marcas.js — lo que avisan y lo que levantan La Zancuda y El Portón: marcas en el suelo, ondas, hojas de hueso, púas y polvo.
+   Cada peligro llega como una lista corta (V.H; las letras están en besPeligro) y se dibuja con la misma cuenta que usa la pelea para pegar (bestia-pelea.js). Aquí nada hace daño.
+   Las marcas siguen el relieve: el suelo del Templo (BES_S.G) va en una textura y cada vértice toma de ahí su alto.
+   Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+const BEQ={polvo:900,tablas:168,puas:{pelo:180,rezo:240},rojo:"#ff1c04",ambar:"#ff5a14",aviso:"#ff3208",claro:"#c9b8a8",hueco:"#e9dcc0"};
+let BMR=null; // se arma una vez, antes de compilar
+const _bmM=new THREE.Matrix4(),_bmQ=new THREE.Quaternion(),_bmE=new THREE.Euler(),_bmA=new THREE.Vector3(),_bmB=new THREE.Vector3();
+const besSua=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+
+/* ---- piezas ---- */
+const BES_VS=`uniform sampler2D alt;uniform vec4 org;uniform float piso;varying vec2 u;varying float vD;
+float suelo(vec2 p){return piso>-90.?piso:texture2D(alt,(p-org.xy)/org.zw).r;}`;
+const BES_FS=`varying vec2 u;varying float vD;uniform vec3 fogC;uniform float fogD;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float n(vec2 p){vec2 i=floor(p),w=fract(p);w=w*w*(3.-2.*w);return mix(mix(h(i),h(i+vec2(1,0)),w.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),w.x),w.y);}
+vec4 bruma(vec4 c){float f=exp(-fogD*fogD*vD*vD);return vec4(mix(fogC,c.rgb,f),c.a*mix(.25,1.,f));}`;
+const besU=o=>({alt:BMR.alt,org:BMR.org,fogC:BMR.fogL,fogD:GFU.fogD,piso:{value:-99},...o});
+const besMarca=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,uniforms:besU({k:{value:0},f:{value:0},c:{value:new THREE.Color(BEQ.aviso)},r:{value:5},q:{value:0},ab:{value:1}}),
+  vertexShader:BES_VS+"void main(){u=uv*2.-1.;vec4 w=modelMatrix*vec4(position,1.);w.y=suelo(w.xz)+position.y+.10;vec4 m=viewMatrix*w;vD=-m.z;gl_Position=projectionMatrix*m;}",
+  fragmentShader:"uniform float k,f,r,q,ab;uniform vec3 c;"+BES_FS+`
+void main(){float a=0.;vec3 o=c;
+if(q<.5){float d=length(u);if(d>1.)discard;float w=.16/r+.012,g=n(u*r*1.3)*.6+n(u*r*3.1)*.4;float bo=smoothstep(1.,1.-w*.5,d)*smoothstep(1.-w*2.6,1.-w,d),re=smoothstep(k,k-.04,d)*smoothstep(k-.30,k,d);a=bo*(.80+.20*k)+re*(.25+.45*k)*(.5+.5*g)+(.16+.30*k)*(.35+.65*g)*step(d,k)+.12;a+=f*(.30+.35*g);o=mix(c*vec3(.32,.18,.14),c*1.15,clamp(bo+re*.8+k*k*.35+f*.5+(g-.5)*.4,0.,1.));}
+else if(q<1.5){float s=(u.x*.5+.5),z=(n(vec2(s*r*.5,3.))-.5)*1.1+(n(vec2(s*r*1.7,9.))-.5)*.5,d=abs(u.y-z*.62*smoothstep(0.,.06,s)),w=.05+.30*k*(1.-s*.6);a=smoothstep(w,w*.35,d)*step(s,k*1.6)*(1.-smoothstep(.93,1.,s));o=mix(c,vec3(1.,.75,.35),smoothstep(w*.5,0.,d)*k);a+=.10*k*smoothstep(1.,.7,abs(u.y));}
+else{float d=length(u),an=abs(atan(u.x,u.y));if(d>1.||an>ab*.5)discard;float e=smoothstep(ab*.5,ab*.5-.02,an);a=(.10+.22*k)*(.5+n(u*30.))*e+smoothstep(ab*.5-.018,ab*.5-.004,an)*.5+smoothstep(k,k-.02,d)*.16;}
+gl_FragColor=bruma(vec4(o*.6,clamp(a*1.05,0.,.94)));}`});
+// onda de polvo y piedra que corre por el suelo; no se mete dentro de los edificios
+const besOnda=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:besU({r:{value:1},t:{value:0},c:{value:new THREE.Color("#ff5a1c")},al:{value:1},alto:{value:1}}),
+  vertexShader:"uniform float alto;varying float vT;"+BES_VS+"void main(){u=uv;vec4 w=modelMatrix*vec4(position.x,0.,position.z,1.);vT=texture2D(alt,(w.xz-org.xy)/org.zw).g;w.y=suelo(w.xz)-.15+position.y*alto;vec4 m=viewMatrix*w;vD=-m.z;gl_Position=projectionMatrix*m;}",
+  fragmentShader:"uniform float r,t,al;uniform vec3 c;varying float vT;"+BES_FS+`
+void main(){if(vT>.5)discard;float s=u.x*r*3.;float g=n(vec2(s,u.y*2.-t*3.))*.6+n(vec2(s*2.7,u.y*5.-t*5.))*.4;float a=smoothstep(1.,.15,u.y+(g-.5)*.9);vec3 o=mix(c*1.6,fogC*1.15,smoothstep(.02,.35,u.y+(g-.5)*.2));gl_FragColor=bruma(vec4(o,a*al*(.55+.45*smoothstep(.3,0.,u.y))));}`});
+// colmillo o costilla: redondo, torcido, con nudos y punta
+function besTabla(){
+  const N=11,M=9,p=[],u=[],ix=[];for(let i=0;i<=N;i++){const y=i/N,w=.5*Math.pow(1-y,.62)*(1+.13*Math.sin(y*17)+.08*Math.sin(y*41+1))+(i===N?0:.03),cx=Math.sin(y*2.6)*.24-y*y*.34,cz=y*y*1.5-.12*Math.sin(y*6);for(let k=0;k<=M;k++){const a=k/M*6.2832,q=1+.10*Math.sin(a*3+y*4);p.push(cx+Math.sin(a)*w*q,y,cz+Math.cos(a)*w*q);u.push(k/M*1.4,y*4.5);}}
+  for(let i=0;i<N;i++)for(let k=0;k<M;k++){const a=i*(M+1)+k,b=a+M+1;ix.push(a,a+1,b,a+1,b+1,b);}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();return g;
+}
+// el hueso sale de la baldosa de hueso del cuerpo: relieve en rojo y verde, alto en azul
+function besHueso(){
+  const T=BES_DET.value,n=T.image.width,s=n/512,A=new Uint8Array(512*512*4),B=new Uint8Array(512*512*4),I=T.image.data,b=2*n*n*4;
+  for(let y=0;y<512;y++)for(let x=0;x<512;x++){const q=b+((y*s|0)*n+(x*s|0))*4,i=(y*512+x)*4,h=I[q+2]/255;A[i]=70+185*h;A[i+1]=58+190*h;A[i+2]=42+190*h;B[i]=I[q];B[i+1]=I[q+1];B[i+2]=235;A[i+3]=B[i+3]=255;}
+  const t=d=>{const t=new THREE.DataTexture(d,512,512);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t;},map=t(A);map.colorSpace=THREE.SRGBColorSpace;
+  const m=new THREE.MeshStandardMaterial({color:"#d9c7a4",roughness:.62,map,normalMap:t(B)});m.normalScale.set(1.6,1.6);return m;
+}
+function besMarcas(){
+  if(BMR)return;const T=BES_T,n=T.w*T.h,G=new THREE.Group();G.name="bestias_marcas";BMR={G,alt:{value:null},org:{value:new THREE.Vector4(T.x0,T.z0,T.w,T.h)},fogL:{value:new THREE.Color()},puas:[],t:0,mar:0};
+  const D=new Uint16Array(n*2),H=THREE.DataUtils.toHalfFloat;for(let k=0;k<n;k++){D[k*2]=H(BES_S.G[k]);D[k*2+1]=H(BES_S.A[k]-BES_S.G[k]>2.4?1:0);}
+  const t=BMR.alt.value=new THREE.DataTexture(D,T.w,T.h,THREE.RGFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;
+  const plano=new THREE.PlaneGeometry(2,2,28,28).rotateX(-Math.PI/2),larga=new THREE.PlaneGeometry(1,1,40,2).translate(.5,0,0).rotateX(-Math.PI/2),cil=new THREE.CylinderGeometry(1,1,1,160,3,true).translate(0,.5,0);
+  const pila=crea=>{const L=[],saca=()=>{let o=L.find(x=>!x.visible);if(!o){o=crea();o.frustumCulled=false;L.push(o);G.add(o);}o.visible=true;return o;};saca().visible=false;return{L,saca,limpia(){for(const o of L)o.visible=false;}};};
+  const mk=(g,q)=>()=>{const o=new THREE.Mesh(g,besMarca());o.material.uniforms.q.value=q;o.renderOrder=2;return o;};
+  BMR.cir=pila(mk(plano,0));BMR.gri=pila(mk(larga,1));BMR.con=pila(mk(plano,2));BMR.ani=pila(()=>{const o=new THREE.Mesh(cil,besOnda());o.renderOrder=3;return o;});
+  const hu=besHueso(),tabla=besTabla();BMR.pue=pila(()=>{const o=new THREE.InstancedMesh(tabla,hu,BEQ.tablas);o.castShadow=o.receiveShadow=true;return o;});
+  const punta=new THREE.ConeGeometry(.5,1,7).translate(0,.5,0);BMR.PU={pelo:new THREE.InstancedMesh(punta,new THREE.MeshStandardMaterial({color:"#0c090a",roughness:.35}),BEQ.puas.pelo),rezo:new THREE.InstancedMesh(tabla,hu,BEQ.puas.rezo)};
+  for(const k in BMR.PU){const o=BMR.PU[k];o.frustumCulled=false;o.castShadow=true;o.count=0;o.visible=false;G.add(o);}
+  // polvo: motas grandes que se abren y se apagan
+  const N=BEQ.polvo,g=new THREE.BufferGeometry();BMR.pp=new Float32Array(N*3).fill(-999);BMR.pq=new Float32Array(N*2);g.setAttribute("position",new THREE.BufferAttribute(BMR.pp,3));g.setAttribute("q",new THREE.BufferAttribute(BMR.pq,2));
+  BMR.pol=Array.from({length:N},()=>({t:9,d:1,r:1,x:0,y:0,z:0}));BMR.ip=0;
+  BMR.pt=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{m:{value:glowTex},h:{value:800},fogC:BMR.fogL,fogD:GFU.fogD},
+    vertexShader:"attribute vec2 q;varying float a,vD,vG;uniform float h;void main(){a=q.y;vec4 p=modelViewMatrix*vec4(position,1.);vD=-p.z;vG=fract(position.x*.37+position.z*.73);gl_Position=projectionMatrix*p;gl_PointSize=min(q.x*h/max(.5,-p.z),700.);}",
+    fragmentShader:"uniform float fogD;uniform vec3 fogC;varying float a,vD,vG;void main(){vec2 c=gl_PointCoord-.5;float d=length(c)*2.,w=sin(atan(c.y,c.x)*3.+vG*40.)*.12+sin(atan(c.y,c.x)*7.+vG*90.)*.06,k=smoothstep(1.,.15,d+w);if(k*a<.004)discard;float f=exp(-fogD*fogD*vD*vD);gl_FragColor=vec4(mix(fogC,fogC*mix(.8,1.25,vG)*(1.1-.4*gl_PointCoord.y),f),k*a);}"}));
+  BMR.pt.frustumCulled=false;BMR.pt.renderOrder=4;BMR.pt.visible=false;G.add(BMR.pt);scene.add(G);
+}
+
+/* ---- polvo y púas ---- */
+function besPolvo(x,z,f,y=besSuelo(x,z)){
+  if(!BMR||Math.hypot(camera.position.x-x,camera.position.z-z)>260)return;const n=Math.round(16*f)+6;
+  for(let i=0;i<n;i++){const a=i/n*6.283+Math.random(),s=(3.5+Math.random()*3.5)*f;besPolvoA(x+Math.sin(a)*3.2,y+.4,z+Math.cos(a)*3.2,Math.sin(a)*s,.8+Math.random()*1.3*f,Math.cos(a)*s,(1.8+Math.random()*2.4)*(.7+f*.5),1.6+Math.random()*1.6);}
+}
+function besPolvoA(x,y,z,vx,vy,vz,r=2,d=1){if(!BMR)return;const k=BMR.ip=(BMR.ip+1)%BEQ.polvo,o=BMR.pol[k];o.t=0;o.d=d;o.r=r;o.x=vx;o.y=vy;o.z=vz;BMR.pp[k*3]=x;BMR.pp[k*3+1]=y;BMR.pp[k*3+2]=z;BMR.hay=3.5;}
+function besVuela(dt){
+  const P=BMR.pt;P.visible=(BMR.hay=(BMR.hay||0)-dt)>0;if(!P.visible)return;const {pp,pq,pol}=BMR,k=Math.exp(-dt*1.7);
+  for(let i=0;i<pol.length;i++){const o=pol[i];if(o.t>=o.d){pq[i*2+1]=0;continue;}o.t+=dt;o.x*=k;o.y*=k;o.z*=k;pp[i*3]+=o.x*dt;pp[i*3+1]+=o.y*dt;pp[i*3+2]+=o.z*dt;const u=o.t/o.d;pq[i*2]=o.r*(1+u*2.6);pq[i*2+1]=.42*Math.min(1,u*9)*(1-u)*(1-u);}
+  P.geometry.attributes.position.needsUpdate=P.geometry.attributes.q.needsUpdate=true;P.material.uniforms.h.value=RH*.42/Math.tan(camera.fov*Math.PI/360);
+}
+function besClava(k,x,z,n,r,alto,y=besSuelo(x,z)){for(let i=0;i<n;i++){const a=i/n*6.283+Math.random(),d=k==="pelo"?Math.random()*r*.7:(.2+.6*Math.random())*r;BMR.puas.push({k,x:x+Math.sin(a)*d,y,z:z+Math.cos(a)*d,t:0,h:alto*(.6+.6*Math.random()),w:k==="pelo"?.16+.1*Math.random():.7+.6*Math.random(),ix:simVis(.25),iy:Math.random()*6.3,iz:simVis(.25)});}}
+function besPuas(dt){
+  const n={pelo:0,rezo:0},L=BMR.puas;
+  for(let i=L.length-1;i>=0;i--){const p=L[i],ne=p.k==="pelo";p.t+=dt;const V=ne?1.5:1;if(p.t>V+.5){L.splice(i,1);continue;}const s=p.t>V?1-(p.t-V)/.5:1,I=BMR.PU[p.k];if(n[p.k]>=I.instanceMatrix.count)continue;
+    let y=p.y,h=p.h;if(ne)y+=p.h*.86*s+Math.max(0,.14-p.t)*260;else h*=(1-Math.pow(1-clamp(p.t/.11,0,1),3))*s;
+    I.setMatrixAt(n[p.k]++,_bmM.compose(_bmA.set(p.x,y-(ne?0:.15),p.z),_bmQ.setFromEuler(_bmE.set(p.ix+(ne?Math.PI:0),p.iy,p.iz)),_bmB.set(p.w,h+.01,p.w)));}
+  for(const k in n){const I=BMR.PU[k];I.count=n[k];I.visible=n[k]>0;if(n[k])I.instanceMatrix.needsUpdate=true;}
+}
+
+/* ---- los peligros ---- a anillo · c círculo · g grieta · d hoja de puerta · m mano · b barrido · q bocado · s inhala · i mirada · o soplido ---- */
+function besPeligro(V,a,edad){
+  const [id,k,...p]=a,h={id,k,t:edad};
+  if(k==="a")[h.x,h.z,h.r0,h.v,h.max,h.alto,h.espera,h.grito]=p;else if(k==="c")[h.x,h.z,h.r,h.aviso,h.clase,h.y]=p;else if(k==="g")[h.x,h.z,h.a,h.largo,h.ancho,h.aviso]=p;
+  else if(k==="d")[h.x,h.z,h.a,h.v,h.fin,h.largo,h.hueco,h.centro,h.g,h.espera]=p;else if(k==="m"||k==="b"){h.P=V.b.pat[p[0]];h.r=p[1];}else if(k==="q")[h.a,h.c,h.T,h.r]=p;
+  else if(k==="s"){[h.r,h.v,h.T]=p;besSuena(V,"traga",{T:h.T});}else if(k==="i")[h.aviso,h.dura]=p;else if(k==="o")[h.x,h.z,h.a,h.cono,h.largo,h.aviso]=p;
+  V.H.push(h);
+}
+function besQuita(V,[id,menos]){V.H=id?V.H.filter(h=>h.id!==id):menos?V.H.filter(h=>h.k==="a"):[];}
+// true mientras siga vivo. Lo que hace al terminar se ve y se oye aquí
+function besVive(V,h,dt){
+  const antes=h.t;h.t+=dt;const b=V.b,t=h.t;
+  if(h.k==="a"){if(antes<h.espera&&t>=h.espera&&h.grito)besSuena(V,"grita",{n:h.espera});h.r=h.r0+h.v*Math.max(0,t-h.espera);return h.r<h.max;}
+  if(h.k==="c"){if(h.clase==="cuerpo"){h.x=b.x;h.z=b.z;}if(t<h.aviso)return true;const y=h.y>-90?h.y:undefined;
+    if(h.clase==="pelo"){besClava("pelo",h.x,h.z,3,h.r,9,y);besSuena(V,"pelo",h);}else if(h.clase==="rezo"){besClava("rezo",h.x,h.z,Math.round(5+h.r*1.2),h.r,4.2,y);besPolvo(h.x,h.z,.5,y);besSuena(V,"rezo",h);}return false;}
+  if(h.k==="g"){if(t<h.aviso)return true;for(let i=1;i<7;i++){const u=i/7*h.largo,x=h.x+Math.sin(h.a)*u,z=h.z+Math.cos(h.a)*u;if(BES_S.A[besI(x,z)]-besSuelo(x,z)>3)break;if(i%2)besPolvo(x,z,.45);besClava("rezo",x,z,3,1.5,3.6);}besSuena(V,"revienta",h);return false;}
+  if(h.k==="d"){h.u=Math.min(h.fin,h.v*Math.max(0,t-h.espera));if(h.u<h.fin)return true;const nx=Math.sin(h.a),nz=Math.cos(h.a);for(let i=-3;i<4;i++)besPolvo(h.x+nx*h.fin+nz*i*11,h.z+nz*h.fin-nx*i*11,1.1);besSuena(V,"cierra",{x:h.x+nx*h.fin,z:h.z+nz*h.fin});return false;}
+  if(h.k==="m")return !!h.P.man&&h.P.man.et<2;
+  if(h.k==="b")return !!h.P.man&&h.P.man.et<3;
+  if(h.k==="q"){b.post.cabY=(h.a+(h.c-h.a)*besSua(t/h.T))/BESTIA_M.GR;return t<h.T+.12;}
+  if(h.k==="s"){const p=V.frente();h.x=p.x;h.z=p.z;if(enRed&&!st.inmovil&&!st.pm&&Math.hypot(st.x-h.x,st.z-h.z)<120&&!besTecho()){st.besTira=[h.x,h.z,h.v*besSua(t/.7)];st.besT=.3;}else if(enRed)st.besTira=null;if(t<h.T)return true;st.besTira=null;return false;}
+  if(h.k==="i")return t<h.aviso+h.dura+.3;
+  if(h.k==="o"){if(t<h.aviso)return true;for(let i=0;i<26;i++){const a=h.a+(Math.random()-.5)*h.cono,r=8+Math.random()*h.largo*.8,x=h.x+Math.sin(a)*r,z=h.z+Math.cos(a)*r;besPolvoA(x,besSuelo(x,z)+1+Math.random()*6,z,Math.sin(a)*34,3,Math.cos(a)*34,5,.9);}besSuena(V,"sopla",h);return false;}
+  return false;
+}
+// bajo techo no lo arrastra: la misma regla del servidor (BesJugador.mide)
+let _btT=0,_btV=false;function besTecho(){const n=performance.now();if(n>_btT){_btT=n+200;_btV=jefPiso(st)-besSuelo(st.x,st.z)>4.5||rayHit(qBoxes(st.x-.2,st.x+.2,st.z-.2,st.z+.2),st.x,st.y+1.9,st.z,0,1,0,0,60)<59.5;}return _btV;}
+function besCir(x,z,r,k,f=0,c=BEQ.aviso,y=-99){const o=BMR.cir.saca(),u=o.material.uniforms;o.position.set(x,0,z);o.scale.set(r,1,r);u.k.value=k;u.f.value=f;u.r.value=r;u.c.value.set(c);u.piso.value=y;}
+function besDibuja(V,h,dt){
+  const t=BMR.t;
+  if(h.k==="c")besCir(h.x,h.z,h.r,clamp(h.t/h.aviso,0,1),0,h.clase==="pelo"?BEQ.claro:BEQ.aviso,h.y);
+  else if(h.k==="m"){const M=h.P.man;if(M)besCir(h.P.a_.x,h.P.a_.z,h.r,clamp(M.t/(M.sube+M.fija+M.cae),0,1),M.et>=1?.55+.35*Math.sin(t*34):0,M.et>=1?BEQ.rojo:BEQ.ambar);}
+  else if(h.k==="b"){const p=h.P.pos;besCir(p.x,p.z,h.r,1,.3,BEQ.rojo);}
+  else if(h.k==="q"){const p=V.zona("boca",V.vB);besCir(p.x,p.z,h.r,1,.4,BEQ.rojo);}
+  else if(h.k==="g"){const o=BMR.gri.saca(),u=o.material.uniforms;o.position.set(h.x,0,h.z);o.rotation.y=h.a-Math.PI/2;o.scale.set(h.largo,1,h.ancho*1.9);u.k.value=clamp(h.t/h.aviso,0,1);u.r.value=h.largo;}
+  else if(h.k==="o"){const o=BMR.con.saca(),u=o.material.uniforms;o.position.set(h.x,0,h.z);o.rotation.y=h.a+Math.PI;o.scale.set(h.largo,1,h.largo);u.k.value=clamp(h.t/h.aviso,0,1);u.ab.value=h.cono;}
+  else if(h.k==="a"&&h.t>=h.espera){const o=BMR.ani.saca(),u=o.material.uniforms;o.position.set(h.x,0,h.z);o.scale.set(h.r,1,h.r);u.alto.value=h.alto*1.35;u.r.value=h.r;u.t.value=t;u.al.value=clamp((h.max-h.r)/12,0,1);}
+  else if(h.k==="d")besHoja(h,t,dt);
+  else if(h.k==="s"){besCir(h.x,h.z,h.r,1,.25+.15*Math.sin(t*20),BEQ.rojo);for(let i=0;i<2;i++)if(Math.random()<dt*70){const a=Math.random()*6.283,r=22+Math.random()*50,x=h.x+Math.sin(a)*r,z=h.z+Math.cos(a)*r,y=besSuelo(x,z)+.5+Math.random()*5,g=besSuelo(h.x,h.z)+14;_bmA.set(h.x-x,g-y,h.z-z).setLength(38);besPolvoA(x,y,z,_bmA.x,_bmA.y,_bmA.z,1.7,1.3);}}
+}
+// hoja de puerta: tablas de hueso que brotan y avanzan; el hueco queda marcado en claro
+function besHoja(h,t,dt){
+  const o=BMR.pue.saca(),n=BEQ.tablas,nx=Math.sin(h.a),nz=Math.cos(h.a),w=h.largo/n,br=clamp(h.t/.5,0,1),X=h.x+nx*h.u,Z=h.z+nz*h.u;let c=0;
+  for(let i=0;i<n;i++){const q=-h.largo/2+(i+.5)*w;if(Math.abs(q-h.centro)<h.hueco/2)continue;const s1=Math.abs(Math.sin(i*12.9898)*43758.5453%1),s2=Math.abs(Math.sin(i*78.233)*9631.7%1),at=i%2?1.1:0,x=X+nz*q-nx*at,z=Z-nx*q-nz*at,y=besSuelo(x,z);if(BES_S.A[besI(x,z)]-y>7)continue;
+    const bo=Math.max(0,3.5-Math.abs(Math.abs(q-h.centro)-h.hueco/2)),al=(6.5+6*s1+bo*1.7)*br*(1+.03*Math.sin(t*17+i));o.setMatrixAt(c++,_bmM.compose(_bmA.set(x,y-.4,z),_bmQ.setFromEuler(_bmE.set(-.12+s2*.2,h.a+(i%2?Math.PI:0)+(s1-.5)*1.1,(s2-.5)*.42)),_bmB.set(1.25+s2*.8,al,1.25+s1*.9)));}
+  o.count=c;o.instanceMatrix.needsUpdate=true;
+  if(h.u>0&&Math.random()<dt*24){const q=(Math.random()-.5)*h.largo;if(Math.abs(q-h.centro)>h.hueco/2){const x=X+nz*q,z=Z-nx*q;besPolvoA(x,besSuelo(x,z)+.6,z,nx*4,2.5,nz*4,3.2,.8);}}
+  besCir(X+nz*h.centro,Z-nx*h.centro,h.hueco*.42,.15,0,BEQ.hueco);
+}
+// con la que se mueve (besAnima): avanza sus peligros. El dibujo va aparte, una vez por cuadro
+function besPeligros(V,dt){V.H=V.H.filter(h=>besVive(V,h,dt));if(enRed&&V.d<100&&!st.pm){st.besManos=besManos(V.b,V.k);st.besT=Math.max(st.besT||0,.3);}}
+function besMarcasPaso(dt){
+  if(!BMR)return;BMR.t+=dt;for(const k of ["cir","gri","con","ani","pue"])BMR[k].limpia();BMR.fogL.value.copy(scene.fog.color);for(const c of ["r","g","b"])BMR.fogL.value[c]**=2.2; // el color de la bruma viene como se ve en pantalla
+ 
+  let negro=0;for(const k of BES_K){const V=BESM[k]&&BESM[k].V;if(!V)continue;for(const h of V.H)besDibuja(V,h,dt);if(V.apaga&&V.d<140)negro=.5;
+    if(V.d<170&&!V.fin)for(const p of V.b.pat)if(p.aire&&!p.man&&p.s_>.25)besCir(p.a_.x,p.a_.z,V.C.pisada,p.s_*.8,0,"#5a2a18");} // la sombra de donde va a pisar
+  besPuas(dt);besVuela(dt);besOscurece(negro,dt);
+}
+// La mirada: se apaga todo menos lo que uno alcanza a ver al lado
+let _bnD=null,_bnV=0;function besOscurece(q,dt){_bnV+=(q-_bnV)*(1-Math.exp(-dt*3.5));if(_bnV<.004&&!q){if(_bnD)_bnD.style.display="none";return;}
+  if(!_bnD){_bnD=document.createElement("div");_bnD.style.cssText="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.55) 20%,#000 90%)";canvas.after(_bnD);}_bnD.style.display="";_bnD.style.opacity=_bnV*1.5;}

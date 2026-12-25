@@ -21,7 +21,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - **Mapa:** Maipú real del Templo al Estadio, con interiores, comunidades y eventos en la calle.
 - **Historia:** la intro «El filtro», la huida, las cinco misiones y las doce historias de «Lo pendiente». El tren queda listo y no parte: falta la estación final.
 - **Gente:** Rubén, Catalina, Nacho y don Washington en PM-01, 42 personas con cuerpo propio y conversación con Osvaldo, de Bomberos.
-- **Enemigos:** nueve Pesadillas, cinco jefes con tres fases y cuatro cacerías.
+- **Enemigos:** nueve Pesadillas, cinco jefes con tres fases, cuatro cacerías y las dos bestias del Templo, La Zancuda y El Portón.
 - **Personajes:** seis, con habilidades, cuatro trajes, 10 colores y guardado propio que entra a cualquier partida.
 - **Refugio:** enfermería, taller, tren y habitaciones con niveles, alijo, tablero y racha de salidas.
 - **Red:** hasta 6 personas, pantalla dividida y un duelo uno contra uno en bruto.
@@ -38,6 +38,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Jugar la primera hora y decir cómo se siente.
 - Corregir la visión (`docs/vision.md`).
 - La estación final y los jefes del Templo (lo está pensando).
+- Pelear con La Zancuda y El Portón (`?jefe=zancuda`, `?jefe=porton`) y decir si son justas y si se ven bien. Después viene La Rezadora.
 - El aspecto de Elisa como Pesadilla.
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.
 - Botín: ¿sale poco, justo o demasiado?

@@ -108,7 +108,7 @@ function hud(dt){const s=st;
       for(const e of enemies){
         if(!e.isBoss||e.hp<=0||introActiva(INT.p)||senViva()||!(e.prov>0||e.hp<e.max)||e.sud?.acc==="oculto"||e.jx&&(JEFX[e.jx].oculto(e)||JEFX[e.jx].quieto?.(e)))continue; // solo mientras pelea
         const dist=Math.hypot(e.x-st.x,e.z-st.z);
-        if(dist>70)continue;
+        if(dist>(e.ver?190:70))continue;
         const sc=dist-(e.prov>0?25:0);
         if(sc<bestScore){bestScore=sc;boss=e;}
       }

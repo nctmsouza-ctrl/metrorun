@@ -49,13 +49,13 @@ function tubazo(j,id,a,dir,op){
   const st=j.st,H=Math.hypot(dir[0],dir[2])||1,fx=dir[0]/H,fz=dir[2]/H,oy=st.y+1.1,q=op.golpe||PEG.derecha,k=op.carga||0,llega=a.alcance+(q.largo||0),M=op.mira;let n=0;
   const dano=a.dano*(op.mul||1)*(k?lerp(PEGC.dano[0],PEGC.dano[1],k):q.dano),empuje=a.empuje*(op.derriba?1.5:k?1.3:q.empuje),aturde=op.derriba?CMB.derribo:Math.min(CMB.derribo,a.aturde*(k?1.6:q.aturde)),pesa=k?1+k:q.pesa||1;
   for(const e of enemies.slice()){
-    const dx=e.x-st.x,dz=e.z-st.z,d=Math.hypot(dx,dz)||0.001;
-    if(a.area?Math.hypot(dx-fx*1.3,dz-fz*1.3)>a.area+e.r:d>llega+e.r||(dx*fx+dz*fz)/d<q.abre&&d>e.r+0.4)continue;
+    const E=e.ver?JEFX[e.jx].mano(e,st):e,dx=E.x-st.x,dz=E.z-st.z,d=Math.hypot(dx,dz)||0.001; // a una bestia del Templo se le pega en la mano
+    if(a.area?Math.hypot(dx-fx*1.3,dz-fz*1.3)>a.area+E.r:d>llega+E.r||(dx*fx+dz*fz)/d<q.abre&&d>E.r+0.4)continue;
     if(st.y>e.y+(e.air||0)+e.h||st.y+1.7<e.y+(e.air||0))continue;
-    if(tapado(st.x,oy,st.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
-    const ve=M&&M.e===e,zona=ve?M.zona:0,cab=ve&&M.cabeza,dm=dano*(cab?CMB.cabeza:1);
-    n++;if(!SIN_DIBUJO){const s=Math.max(0,d-e.r-0.5),y=Math.min(oy,e.y+(e.air||0)+e.h*0.65),p=GOLPE.da(e,st.x+dx/d*s,y,st.z+dz/d*s,dx,0,dz,dm,cab||zona>0,CONFIG.golpes.filo.includes(id))||{x:st.x+dx/d*Math.min(d,1.3),y:oy,z:st.z+dz/d*Math.min(d,1.3)};SANGRE.tiro(e,p.x,p.y,p.z,dx,0,dz,cab||zona>0,zona,clamp(0.7+dm/70,0.8,1.7));}
-    ZR.punto=[e.x,Math.min(oy,e.y+(e.air||0)+e.h*0.7),e.z];hitEnemy(e,dm,dx,dz,empuje,aturde,j,zona);ZR.punto=null;
+    if(E===e&&tapado(st.x,oy,st.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
+    const ve=M&&M.e===e,zona=ve?M.zona:E===e?0:JEFX[e.jx].zonaMano,cab=ve&&M.cabeza,dm=dano*(cab?CMB.cabeza:1);
+    n++;if(!SIN_DIBUJO){const s=Math.max(0,d-E.r-0.5),y=Math.min(oy,e.y+(e.air||0)+e.h*0.65),p=GOLPE.da(e,st.x+dx/d*s,y,st.z+dz/d*s,dx,0,dz,dm,cab||zona>0,CONFIG.golpes.filo.includes(id))||{x:st.x+dx/d*Math.min(d,1.3),y:oy,z:st.z+dz/d*Math.min(d,1.3)};SANGRE.tiro(e,p.x,p.y,p.z,dx,0,dz,cab||zona>0,zona,clamp(0.7+dm/70,0.8,1.7));}
+    ZR.punto=[E.x,Math.min(oy,e.y+(e.air||0)+e.h*0.7),E.z];hitEnemy(e,dm,dx,dz,empuje,aturde,j,zona);ZR.punto=null;
     if(op.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
   }
   if(a.area&&!efectosMudos){const x=st.x+fx*1.3,z=st.z+fz*1.3;puff(x,st.y+0.08,z,12,0xb0aa9c,4,1.6);if(!n){MUE.duro=true;sfxArma(id,"pega",1,0.6);if(j.local)retroPega(a,true);}}

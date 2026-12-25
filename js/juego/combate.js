@@ -501,7 +501,7 @@ function updCamps(dt){
   if(refresh)THREAT.pulse=DG_.intervaloDirector||0.8;
   if(refresh||CAMPS.some(c=>!c.active&&distJugadores(c.x,c.z)<rOn))repartirHorda(rOn);
   for(const c of CAMPS){
-    const d=distJugadores(c.x,c.z);if(arieteCalla(c))continue;
+    const d=distJugadores(c.x,c.z);if(arieteCalla(c)||besCalla(c))continue;
     if(!c.active&&d<rOn){
       c.active=true;c.slots=new Array(c.targetCount).fill(null);
       for(let i=0;i<c.targetCount;i++){c.slots[i]=null;spawnMob(c,i);}

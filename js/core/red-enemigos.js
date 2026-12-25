@@ -112,7 +112,7 @@ function redVer(w,j){
   const V=j.vistos,n=[],m=[],q=[],R=CR_.verEnemigos,ya=new Set(),L=[];
   for(const e of w.enemigos){
     const d=Math.hypot(e.x-j.st.x,e.z-j.st.z);
-    const r=e.isBoss&&e.grande?CR_.verColoso:R;if(d<(V.has(e.id)?r+12:r))L.push([V.has(e.id)?d-6:d,e]);
+    const r=e.ver||(e.isBoss&&e.grande?CR_.verColoso:R);if(d<(V.has(e.id)?r+12:r))L.push([e.ver?0:V.has(e.id)?d-6:d,e]); // e.ver: las bestias del Templo se ven desde lejos y siempre tienen cupo
   }
   if(L.length>CR_.maxEnemigos){L.sort((a,b)=>a[0]-b[0]);L.length=CR_.maxEnemigos;}
   for(const [,e] of L){

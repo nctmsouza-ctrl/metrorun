@@ -108,7 +108,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     if (m.t === 'crear') {
       if (salas.size >= M.CONFIG.red.maxPartidas) return 'Este servidor ya tiene el máximo de partidas.';
       sala = { codigo: nuevoCodigo(), jugadores: [], paso: 0, ids: 1, mundo: M.redMundoNuevo(m.duelo === true ? undefined : m.guardado) };
-      if (m.jefe === 'ariete' || m.jefe === 'sudario' || m.jefe === 'tendido' || m.jefe === 'ahogado') sala.mundo.prueba = m.jefe; // partida para probar a un jefe
+      if (['ariete', 'sudario', 'tendido', 'ahogado', 'zancuda', 'porton', 'bestias'].includes(m.jefe)) sala.mundo.prueba = m.jefe; // partida para probar a un jefe
       else if (m.duelo !== true && m.hora >= 0 && m.hora < 24) sala.mundo.hora = m.hora; // ?hora= de quien la crea
       else if (m.duelo === true) M.dueloMundo(sala.mundo); // los jugadores se dañan entre ellos: js/core/red-duelo.js
     } else {
@@ -119,7 +119,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     }
     if (sala.mundo.duelo && sinOficio) return DUELO;
     let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
-    const p = M.redAparicion(lugar, sala.mundo.prueba ? (M.CONFIG[{ sudario: 'jefeSudario', tendido: 'jefeTendido', ahogado: 'jefeAhogado' }[sala.mundo.prueba] || 'jefeAriete']).pruebaEn : undefined), j = M.crearJugador(sala.ids++);
+    const p = M.redAparicion(lugar, sala.mundo.prueba ? (M.CONFIG[{ sudario: 'jefeSudario', tendido: 'jefeTendido', ahogado: 'jefeAhogado', zancuda: 'bestias', porton: 'bestias', bestias: 'bestias' }[sala.mundo.prueba] || 'jefeAriete']).pruebaEn : undefined), j = M.crearJugador(sala.ids++);
     Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, nombre: M.nombreLimpio(m.nombre), cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, llegaron: 0, volvio: 0, golpes: [], ruido: 0, tiros: [], golpeados: 0, zonas: [], zonasVistas: new Set(), arma: null, vistos: new Map(), caidas: 0, caida: null, ciclo: [0, 0, 0, 0, 0], arm: M.armGuardado(), curo: 0, usos: [], du: M.dueloNuevo() });
     j.prog.voc = j.vocacion; // a cada vocación se le da mejor un minijuego
     // nivel de su personaje: decide su vida máxima y la XP que recibe. En el duelo todos van en nivel 1

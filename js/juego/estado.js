@@ -105,5 +105,5 @@ function respawnAt(x,y,z,yaw=-0.55,j=players[0]){
 }
 function respawn(j=players[0]){if(j.local&&j.st.hp<=0&&typeof caerEnCombate==="function"&&caerEnCombate())return;
   if(!j.local)j.caidas=(j.caidas||0)+1; // en el servidor
-  if(j.local&&typeof escenas!=="undefined"&&escenas)escenas.respawn();else{const p=redMundo?.prueba?ARI.pruebaEn:CJ_.inicio;respawnAt(p.x,p.y,p.z,undefined,j);}}
+  if(j.local&&typeof escenas!=="undefined"&&escenas)escenas.respawn();else{const p=redMundo?.prueba?JEFX[redMundo.prueba]?.pruebaEn||ARI.pruebaEn:CJ_.inicio;respawnAt(p.x,p.y,p.z,undefined,j);}}
 
