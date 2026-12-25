@@ -42,7 +42,7 @@ window.HORA = (() => {
   }
   // el Ariete, con manos de alguien que ya juega: se mueve de lado, le apunta a la cara, y cuando avisa un golpe corre al costado
   async function ariete(e, s) {
-    { const con = [backpack.ranura('principal'), backpack.ranura('secundaria')].find(id => id && backpack.quantity(ARMAS[id].mun) + backpack.cargador(id) > 0); for (let i = 0; i < 3 && con && !(ARMAS[AR.id].mun && armaReserva() + armaCargada() > 0); i++) { TESTER.toque('KeyX'); await corre(0.4); } } // con balas y el fierro en la mano: vuelve al arma
+    { const con = [backpack.ranura('principal'), backpack.ranura('secundaria')].find(id => id && backpack.quantity(ARMAS[id].mun) + backpack.cargador(id) > 0); for (let i = 0; i < 3 && con && AR.id !== con; i++) { TESTER.toque('KeyX'); await corre(0.4); } } // con balas para la principal, no pelea con otra
     const K = (c, on) => { const S = H.teclas || (H.teclas = new Set()); if (on === S.has(c)) return; on ? S.add(c) : S.delete(c); document.body.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: c, key: c.replace('Key', '').toLowerCase(), bubbles: true, cancelable: true })); };
     const z = Math.random, norma = a => Math.atan2(Math.sin(a), Math.cos(a)), todas = ['KeyW', 'KeyA', 'KeyD', 'KeyS', 'Digit1', 'ShiftLeft'], V = new THREE.Vector3(); let t = 0, lado = 'KeyA', cambia = 0, ex = 0, ey = 0, erra = 0, vio = '', reac = 0, esq = false, corre2 = 0, la = 1, cura = 0, px = st.x, pz = st.z, mira = 0.8, ciego = 0, h0 = st.hp, rec = 0;
     await corre(s, () => {
