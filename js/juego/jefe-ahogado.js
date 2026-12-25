@@ -1,20 +1,20 @@
 /* Metrorunners · js/juego/jefe-ahogado.js — reglas del AHOGADO, abominación de 6 m que vive en las alcantarillas de la avenida, frente a la oficina del agua (maipu-smapa.js).
-   Alguien a quien el agua estiró: flaco, pálido, con el pelo hasta el suelo. Una tapa de alcantarilla le cierra la cara y, abierta, es su aureola; en la espalda, la bomba que lo mueve.
+   Alguien a quien el agua estiró: se alza sobre los brazos y arrastra las piernas dentro de su propia piel. Una tapa de alcantarilla le cierra la cara y, abierta, es su aureola; en la espalda, la bomba que lo mueve.
    Mientras dura «Agua» está en La Colonia (AHO_POZO): tapa una grieta, nada en el pozo que se llena y pelea en la calle, sin morir (estanque.js). Después, si se quedó tapando, sube por aquí.
    Sale cuando alguien se acerca y vuelve abajo cuando se van. Corre igual jugando solo y en el servidor (allá dentro de redEnMundo).
    tapas     antes de salir la tapa tiembla y burbujea (1,6 s): encima de ella no hay que estar
-   galope    corre en cuatro patas sobre los nudillos; de cerca da un zarpazo (abanico que avisa) y de lejos embiste en línea: si choca un muro queda aturdido
+   brazadas  avanza tirándose con las manos; de cerca da un zarpazo (abanico que avisa) y de lejos embiste en línea: si choca un muro queda aturdido
    succión   abre la tapa (la cara: daño ×3) y traga aire: arrastra hacia él. Después vomita agua negra que gasta el filtro ×2,5 al pisarla
    arrastre  agarra al que tenga encima, corre a la alcantarilla más cercana y se hunde con él. Se le suelta pegándole a la boca, que es lo único que asoma
    bomba     la de la espalda se rompe a balazos: lo aturde y ya no puede tragar ni vomitar
    Desde la fase 2 encadena, brotan columnas bajo cada jugador (racimo) e inunda el suelo: hay que subirse a algo (jefe-fases.js).
    Los ataques de agua y los remates que cambian están en jefe-ahogado-agua.js.
-   Se mete por una alcantarilla y sale por otra cerca del más solo. Números en CONFIG.jefeAhogado; cuerpo y sonido en jefe-ahogado-vista.js.
+   Se mete por una alcantarilla y sale por otra cerca del más solo. Números en CONFIG.jefeAhogado; cuerpo y sonido en jefe-ahogado-vista.js; cómo se mueve, en jefe-ahogado-anim.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 CONFIG.jefeAhogado={ nombre: "EL AHOGADO", centro: { x: -78, z: 175 }, despierta: 105, suelta: 150, zona: { x0: -180, x1: 20, z0: 85, z1: 275 },
     tapas: [[-114, 171], [-6, 155], [-58, 247], [-70, 103], [-98, 247], [-34, 131], [-30, 183], [-142, 171]], // alcantarillas: lugares abiertos alrededor del pozo
-    vida: 4800, vidaPorJugador: 0.75, nivelMin: 3, xpMul: 2.5, esc: 3, radio: 1.8, blanco: 2.4, alto: 5.2,
+    vida: 4800, vidaPorJugador: 0.75, nivelMin: 3, xpMul: 2.5, esc: 3, radio: 1.8, blanco: 2.4, alto: 5.8,
     vel: { galope: 6.6, furia: 1.25 }, giro: 2.8, arranque: 7,
     dano: { tapa: 0.3, boca: 3.5, bomba: 2.5, cuerpo: 0.8, fuego: 1 }, bombaVida: 0.08, sueltaVida: 0.012, furia: 0.66,
     asoma: { aviso: 1.4, radio: 3.6, dano: 18, sale: 1.1 }, hunde: 1.1, abajo: 2.2, cambia: [18, 28], pausa: [0.6, 1.3], recupera: 0.9, revienta: 2.2, seva: 1.4,
@@ -132,8 +132,8 @@ function ahoPoner(e,acc){const a=e.aho;a.antes=a.acc;a.acc=acc;a.t=a.v=0;a.n++;i
 function ahoAsoma(e,i,aviso=AHO.asoma.aviso){const a=e.aho,p=i<0?{x:e.x,z:e.z}:ahoTapa(i,e);if(i>=0)a.tapa=i;a.sube=aviso;e.x=p.x;e.z=p.z;ZA.tapa(e,{x:p.x,z:p.z,r:AHO.asoma.radio,wind:aviso,dmg:ariDano(e,AHO.asoma.dano)});ahoPoner(e,"asoma");}
 
 /* ---- dónde le duele ---- zona: 0 cuerpo · 1 tapa (boca si está abierta) · 2 bomba ---- */
-// [zona, hueso, x, y, z, radio] en el modelo (1 = 3 m), las mismas piezas de tools/blender/jefes/ahogado.py
-const AHO_PUNTOS=[[1,"head",0,1.11,-1.02,0.22],[2,"chest",0,1.42,0.22,0.21]];
+// [zona, hueso, x, y, z, radio] en el modelo (1 = 3 m), las mismas piezas de tools/blender/jefes/ahogado.py: la tapa y la bomba
+const AHO_PUNTOS=[[1,"head",0,1.65,-1.11,0.28],[2,"chest",0,1.68,0.34,0.25]];
 const _ahP=new THREE.Vector3();
 function ahogadoApunta(e,ox,oy,oz,dx,dy,dz){
   const H=e.zm.K&&e.zm.K.h;if(!H)return 0;let zona=0,md=1;

@@ -10,7 +10,7 @@ const MANOJ=(()=>{
   // dir y dorso: hacia dónde caen los dedos y mira el dorso en reposo (los del modelo del cuerpo; s: 1 derecha, -1 izquierda) · mide: agranda la mano · polo: el codo · max: cuánto se estira el brazo
   const DE={
     ariete:{lados:[-1],mide:1.62,dir:s=>[0,-1,-0.1],dorso:s=>[s*0.5,0,-1],polo:[0.85,-0.35,0.5],max:1.12,piel:{grano:9,hondo:0.0016,mojado:0.35,sangre:0x420608},partes:K=>({raiz:K.player,chest:K.chest,sh:{[-1]:K.armL.sh},el:{[-1]:K.armL.el},wr:{[-1]:K.armL.wr}})},
-    ahogado:{garra:0.009,lados:[1,-1],mide:1.85,dir:s=>[s*0.1,-0.32,-1],dorso:s=>[0,1,-0.35],apoya:[0.22,[0.2,-0.42,-0.9],[0,0.9,-0.42]],polo:[0.6,0,1],max:1.3,piel:{grano:7,hondo:0.0018,mojado:0.55,sangre:0x1c1014}},
+    ahogado:{garra:0.009,lados:[1,-1],mide:3.1,dir:s=>[s*0.1,-0.32,-1],dorso:s=>[0,1,-0.35],apoya:[0.36,[0.2,-0.42,-0.9],[0,0.9,-0.42]],polo:[0.6,0,1],max:1.3,piel:{grano:7,hondo:0.0018,mojado:0.55,sangre:0x1c1014}},
     sudario:{garra:0.013,lados:[1,-1],mide:1.85,dir:s=>[s*0.07,-1,-0.22],dorso:s=>[s*0.75,0.1,-0.6],apoya:[0.32,[0.2,-0.6,-0.8],[0,0.8,-0.6]],polo:[0.9,0.25,0.55],max:2.4,piel:{grano:7,hondo:0.0018,mojado:0.3,sangre:0x2a0a08}}};
   const P={
     cuelga:[-8,10,14,16, -6,16,30,20, -1,22,34,22, 5,26,36,22, 11,30,36,22],
