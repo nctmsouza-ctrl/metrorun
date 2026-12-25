@@ -195,7 +195,7 @@ function redUsarTecla(signo){
   if(!u||(signo<0&&!u.alt))return;
   if(u.puerta){red.usar=u.cod;return;}
   if(u.pm!==undefined){if(signo>0&&pmDestino(st,u.pm))red.usar=PM_USO+u.pm;sfx("interact");return;}
-  if(u.propia){(signo>0?u.fn:u.alt)();sfx("interact");return;} // cada uno abre sus armarios de armas
+  if(u.propia){(signo>0?u.fn:u.alt)();if(!u.mudo)sfx("interact");return;} // cada uno abre sus armarios de armas
   const n=signo*(USE.indexOf(u)+1);
   if(n&&redDestino(n))red.usar=n;
   sfx("interact");
