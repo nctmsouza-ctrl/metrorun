@@ -181,7 +181,7 @@ const inventario=(()=>{
       k=band.sacar(q.b,n||q.b.n);
       if(!k&&!(enRed&&(band.alijo||band.red)&&backpack.room(q.id))){avisar(backpack.weight()+backpack.items[q.id].w>backpack.maxWeight()?"Pesa demasiado: deja algo primero.":ARMAS[q.id]&&!ARMAS[q.id].lanza&&backpack.quantity(q.id)?"Ya llevas una igual.":"No te cabe: haz lugar en la mochila.");return;}
     }else{
-      if(backpack.fija(q.id)){avisar("Es de tu vocación: siempre la llevas.");return;}
+      if(backpack.fija(q.id)){avisar("Es tuya: siempre la llevas.");return;}
       k=band.meter(q.id,n||(q.p?q.p.n:backpack.quantity(q.id)));
       if(!k){avisar(band.alijo?"El alijo está lleno.":"Ahí no cabe.");return;}
     }
@@ -203,7 +203,7 @@ const inventario=(()=>{
   // con la bandeja abierta va ahí; si no, a un bulto en el suelo
   function dejar(q){
     if(band){pasar(q);return;}
-    if(backpack.fija(q.id)){avisar("Es de tu vocación: siempre la llevas.");return;}
+    if(backpack.fija(q.id)){avisar("Es tuya: siempre la llevas.");return;}
     if(escenas.current!=="superficie"){avisar("Aquí adentro, guárdalo en el alijo.");return;}
     if(bultoDejar(q.id,q.p?q.p.n:backpack.quantity(q.id))){sel=null;suena();dibujar();}
     else avisar("Ese bulto ya está lleno.");

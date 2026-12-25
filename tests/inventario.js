@@ -19,13 +19,13 @@ const r = JSON.parse(evaluar(`(() => {
 
   let B = nueva(); si('todo tiene tamaño', Object.keys(B.items).every(id => I.piezas[id]));
   si('todo cabe en una mochila vacía', Object.entries(I.piezas).every(([, m]) => m[0] <= I.ancho && m[1] <= I.mochilas[0].alto));
-  for (const v of ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante']) { prog.voc = v; B = nueva(); B.begin(); sana('inicio ' + v, B); si('sin lugar al empezar ' + v, !B.rejilla().fuera); si('armas ' + v, armasDe(v).every(id => B.quantity(id))); }
+  for (const v of ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante']) { prog.voc = v; B = nueva(); B.begin(); sana('inicio ' + v, B); si('sin lugar al empezar ' + v, !B.rejilla().fuera); si('armas ' + v, armasMias().every(id => B.quantity(id))); }
 
   // mover, girar, trueque y montones
   prog.voc = 'veterinario'; B = nueva(); B.begin(); si('parte chica', B.rejilla().alto === 4 && B.maxWeight() >= 22); B.mejorar(2); let C = B.rejilla(); si('mochila grande', C.alto === 6); sana('mejorada', B);
-  const de = id => C.piezas.findIndex(p => p.id === id), rifle = C.piezas[de('dardosLarga')];
-  si('fuera del borde no', !C.mover(de('dardosLarga'), 7, 0, 0) && C.prueba(de('dardosLarga'), -1, 0, 0) === null);
-  si('gira', [...Array(I.ancho * C.alto).keys()].some(k => { const x = k % I.ancho, y = k / I.ancho | 0; return C.prueba(de('dardosLarga'), x, y, 1) === 'libre' && C.mover(de('dardosLarga'), x, y, 1) && rifle.x === x; }) && rifle.r === 1); sana('girada', B);
+  const de = id => C.piezas.findIndex(p => p.id === id), rifle = C.piezas[de('carabina')];
+  si('fuera del borde no', !C.mover(de('carabina'), 7, 0, 0) && C.prueba(de('carabina'), -1, 0, 0) === null);
+  si('gira', [...Array(I.ancho * C.alto).keys()].some(k => { const x = k % I.ancho, y = k / I.ancho | 0; return C.prueba(de('carabina'), x, y, 1) === 'libre' && C.mover(de('carabina'), x, y, 1) && rifle.x === x; }) && rifle.r === 1); sana('girada', B);
   const bot = C.piezas[de('medkit')], en = C.piezas[de('energy')], a = [bot.x, bot.y], b = [en.x, en.y];
   si('trueque', C.mover(de('medkit'), b[0], b[1], 0) && bot.x === b[0] && bot.y === b[1] && en.x === a[0] && en.y === a[1]); sana('trueque', B);
 
@@ -39,7 +39,7 @@ const r = JSON.parse(evaluar(`(() => {
   const v = nueva(); v.importState(copia(B)); si('vacía sigue vacía', v.ranura('principal') === null); sana('vacía', v);
   si('cuerpo no queda vacío', !B.sacarDeRanura('cuerpo') && B.ranura('cuerpo') === 'tubo');
   si('ranura equivocada', !B.ponerEnRanura('cerrojo', 'secundaria') && !B.ponerEnRanura('cerrojo', 'chaleco') && !B.ponerEnRanura('medkit', 'principal'));
-  si('equipa', B.use('dardosLarga') && B.ranura('principal') === 'dardosLarga' && AR.id === 'dardosLarga'); sana('equipa', B);
+  si('equipa', B.use('carabina') && B.ranura('principal') === 'carabina' && AR.id === 'carabina'); sana('equipa', B);
   si('cambia', B.ponerEnRanura('cerrojo', 'principal') && B.ranura('principal') === 'cerrojo' && AR.id === 'cerrojo'); sana('cambia', B);
   B.add('vest'); si('chaleco', B.use('vest') && B.armor === 4 && B.chaleco === 'vest'); sana('chaleco', B); si('se saca el chaleco', B.sacarDeRanura('chaleco') && B.armor === 0); sana('sin chaleco', B);
   B.add('molotov', 2); B.add('humo', 1); B.ponerEnRanura('molotov', 'lanzable2'); si('lanzables cambian de lado', B.ranura('lanzable') === 'humo' && B.ranura('lanzable2') === 'molotov'); sana('lanzables', B);
@@ -61,7 +61,7 @@ const r = JSON.parse(evaluar(`(() => {
   // seis casillas (3×2): lo que se recoge solo no las usa mientras quede otro lugar, y una partida de cuando eran dos vuelve con todo en su sitio
   si('bolsillo de 6', I.bolsillo[0] * I.bolsillo[1] === 6);
   B = nueva(); B.begin(); B.add('joyas', 3); B.add('disco', 1); B.add('circuit', 20); si('lo recogido no cae al bolsillo', !B.bolsillo().cosas.length && !B.rejilla().fuera); sana('recogido', B);
-  C = B.rejilla(); const pon = (id, x, y) => C.mover(C.piezas.findIndex(p => p.id === id), x, y, 0); si('caben en el bolsillo', pon('joyas', 9, 2) && pon('disco', 9, 3)); si('a medias no cuenta', pon('dardosLarga', 4, 2) && B.bolsillo().cosas.length === 2);
+  C = B.rejilla(); const pon = (id, x, y) => C.mover(C.piezas.findIndex(p => p.id === id), x, y, 0); si('caben en el bolsillo', pon('joyas', 9, 2) && pon('disco', 9, 3)); si('a medias no cuenta', pon('carabina', 4, 2) && B.bolsillo().cosas.length === 2);
   { const V = copia(B), o = nueva(); o.importState(V); si('la de antes vuelve igual', JSON.stringify(copia(o).piezas) === JSON.stringify(V.piezas) && foto(o) === foto(B) && o.bolsillo().cosas.length === 2); sana('la de antes', o); o.mejorar(2); si('sube con la mochila', o.bolsillo().cosas.length === 2); sana('la de antes, grande', o); }
   B = nueva(); B.begin(); B.add('joyas', 1); C = B.rejilla(); C.mover(C.piezas.findIndex(p => p.id === 'joyas'), 9, 3, 0); B.mejorar(1);
   const g = nueva(); g.importState(copia(B)); si('guarda la mochila', g.nivel === 1 && g.bolsillo().cosas.join() === 'joyas,1');

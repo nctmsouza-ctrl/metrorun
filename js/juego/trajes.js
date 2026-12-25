@@ -6,12 +6,11 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const TRAJE={onda:{value:new THREE.Vector2()},pedido:{},geo:{},piezas:{},pliega:{value:0}};
-// traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el juego: solo es la base sobre la que se arma
+// ropa que corresponde a un nivel del traje (trajes-progreso.js): 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el juego: solo es la base sobre la que se arma
 const trajeDeNivel=lvl=>CONFIG.trajes.niveles.filter(n=>lvl>=n).length;
 // el que lleva el jugador de este PC: el que eligió, si ya lo ganó; si no ha elegido, el último ganado
 // devuelve el código con su color (trajes-color.js)
-const trajeMio=()=>{const m=trajeDeNivel(prog.lvl),n=Number.isInteger(prog.traje)?clamp(prog.traje,1,m):m;return trajeCodigo(n,tonoDe(prog.voc,n));};
-const trajeNombre=(voc,n)=>CONFIG.trajes.nombres[voc]?.[n]||"";
+const trajeMio=()=>{const m=trajeDeNivel(nivelTraje()),n=Number.isInteger(prog.traje)?clamp(prog.traje,1,m):m;return trajeCodigo(n,tonoDe(prog.voc,n),figuraOtro(prog.voc,prog.sexo));};
 const trajeClave=(voc,n)=>n?voc+"@"+n:voc;
 
 /* ---- carga a pedido ---- */
@@ -28,6 +27,7 @@ function trajeCarga(voc,n){
     if(C)g.userData.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));g.userData.cuerpo=M;}caraPone(g,voc);peloPone(g,voc);g.computeBoundingSphere();matPiel(g);
     return Promise.all([g.userData.lista,tramaPone(g,undefined,!esGente(voc),voc)]).then(()=>{g.userData.ok=true;});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("cuerpo entero "+voc+": "+e.message);throw e;}));
+  if(trajeOtro(n))return TRAJE.pedido[c]||(TRAJE.pedido[c]=trajeCarga(voc,trajeNivel(n)).then(()=>figuraArma(voc,trajeNivel(n))).catch(e=>{delete TRAJE.pedido[c];throw e;}));
   return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{
     const p=TRAJE.piezas[c]=trajeAlto(_trajeReparte(trajeOnda(glbGeometry("t_"+voc+"_"+n))));return _trajeArchivo(p.userData.extras.color).then(()=>{
       const g=TRAJE.geo[c]=_trajeCuerpo(voc,p),telas=[tramaPone(g,matPiel(g),true),tramaPone(p,matPiel(p,undefined,undefined,undefined,true))];
@@ -146,20 +146,21 @@ function trajePiezas(K,voc,n){
   m.bind(new THREE.Skeleton(u.huesos.map(h=>gr[h]),u.huesos.map(h=>new THREE.Matrix4().makeTranslation(-o(h)[0],-o(h)[1],-o(h)[2]))),new THREE.Matrix4());
   m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(conLOD(m));K.piel.push(m);
   K.cuelga=cad.length?trajeCadenas(cad,ori):null;
+  if(trajeOtro(n)&&CONFIG.figura[voc].pelo==="cola"){const q=figuraCola(),h=new THREE.Mesh(q.g,q.m),a=ori("head");h.position.set(-a[0],-a[1],-a[2]);h.castShadow=true;K.head.add(h);K.sueltos.push(h);}
   if(x.espalda){const E=x.espalda,w=ARMAS3D.malla(E.arma),a=ori(E.h);w.position.set(E.p[0]-a[0],E.p[1]-a[1],E.p[2]-a[2]);w.quaternion.set(...E.q);gr[E.h].add(w);K.sueltos.push(w);K.espalda={id:E.arma,g:w};trajeEspalda(K);}
 }
 function trajeEspalda(K){if(K.espalda)K.espalda.g.visible=K.arma!==K.espalda.id;} // el arma larga está en la espalda o en la mano, nunca en las dos
 // pone el traje (código: 1 a 4, más 10 por el número de su color) al cuerpo K, de inmediato si ya está cargado. Devuelve una promesa para quien quiera esperarlo
 function trajePone(K,cod){
   if(SIN_DIBUJO||!K)return Promise.resolve();
-  const voc=K.voc,sob=cuerpoEntero(voc);cod|=0;const n=sob?1:clamp(trajeNivel(cod),1,4),t=!sob&&tonoVale(voc,trajeTono(cod))?trajeTono(cod):0;if(sob&&/[?&]procedural/.test(location.search))return Promise.resolve();const q=K.trajeQ=trajeCodigo(n,t);
+  const voc=K.voc,sob=cuerpoEntero(voc);cod|=0;const n=sob?1:clamp(trajeNivel(cod),1,4)+(trajeOtro(cod)&&CONFIG.figura[voc]?TRAJE_OTRO:0),t=!sob&&tonoVale(voc,trajeTono(cod))?trajeTono(cod):0;if(sob&&/[?&]procedural/.test(location.search))return Promise.resolve();const q=K.trajeQ=trajeCodigo(n,t);
   if(trajeListo(voc,n)){_trajeViste(K,q);return Promise.resolve();}
   if(!sob&&!PGLB.geo[voc]||PGLB.falla[voc])return Promise.resolve(); // sin el modelo base (?procedural) no hay traje
   const ve=v=>{for(const m of K.piel)m.visible=v;};if(!K.traje)ve(false);
   return trajeCarga(voc,n).then(()=>{if(K.trajeQ===q&&K.voc===voc)_trajeViste(K,q);},()=>{if(K.trajeQ===q&&K.voc===voc){K.trajeQ=trajeCodigo(K.traje||0,K.tono);ve(true);}}); // si el archivo falta, queda el cuerpo base: mejor que nadie
 }
 function _trajeViste(K,cod){
-  const voc=K.voc,arma=K.arma,n=trajeNivel(cod),t=trajeTono(cod);
+  const voc=K.voc,arma=K.arma,t=trajeTono(cod),n=cod-10*t;
   if((K.traje||0)!==n){K.voc=null;vestirCuerpo(K,voc,n);K.tono=null;if(arma)vestirArma(K,arma);}
   if((K.tono??-1)!==t&&!cuerpoEntero(voc))trajePinta(K,t);
   K.trajeQ=cod;

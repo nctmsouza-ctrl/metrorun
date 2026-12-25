@@ -40,11 +40,11 @@ function sueltaBotin(e){
   recogido(L);sfx("recoge");
 }
 // lo que trae un mueble: lo fijo de ese punto, lo de su clase de lugar, unas tiradas de la tabla y lo que solo sirve en PM-01
-function contenidoCaja(c,b){
+function contenidoCaja(c,b,r=rachaMia()){
   const q=BOT.lugares[c.lugar||lugarDe(c)],todo=botinViaje(b,q.balas,q.filtro,q.botiquin);
   for(const L of [c.da||{},(nocheZona(c.x,c.y||0,c.z)?nocheTira:tirarBotin)(q.tabla,c.tiradas||q.tiradas,simRnd,esDeCaja)])for(const id in L)todo[id]=(todo[id]||0)+L[id];
   for(const id in q.valor)if(simRnd()<q.valor[id])todo[id]=(todo[id]||0)+1;
-  const V=Object.keys(q.valor).filter(id=>id!=="antidoto"),r=rachaMia();
+  const V=Object.keys(q.valor).filter(id=>id!=="antidoto");
   if(r&&V.length&&simRnd()<VOL_.racha.suerte*r){const id=V[simRnd()*V.length|0];todo[id]=(todo[id]||0)+1;} // la racha de salidas (pendientes.js)
   return todo;
 }
@@ -57,7 +57,7 @@ function reponeEn(){const R=BOT.reponer;let d=1;while(d<R.maxDias&&simRnd()>=R.p
 for(const q of BOT.cajas){
   const c={...q,abre:0,g:null,lugar:lugarDe(q)};
   CAJAS.push(c);
-  USE.push({x:q.x,y:q.y||0,z:q.z,r:2.2,txt:"SAQUEAR · "+q.rotulo,propia:true,fn:()=>abrirCaja(c)});
+  if(!esAMano(c))USE.push({x:q.x,y:q.y||0,z:q.z,r:2.2,txt:"SAQUEAR · "+q.rotulo,propia:true,fn:()=>abrirCaja(c)});
   if(SIN_DIBUJO)continue;
   c.g={position:new THREE.Vector3(q.x,q.y||0,q.z),visible:false}; // el mueble y su luz verde se dibujan junto con los demás (updCajas)
 }
@@ -76,7 +76,7 @@ function cajaProp(id){
 function cajaUbica(c){
   if(c.du===undefined)c.du=DUS.find(u=>c.x>u.x0&&c.x<u.x1&&c.z>u.z0&&c.z<u.z1)||null;
   if(c.du&&c.du.st!==2)return false;
-  const q=BOT.lugares[c.lugar],p=lugarContraMuro(c.x,c.y||0,c.z,q.mide);
+  const q=esAMano(c)?SUE.muebles[c.lugar]:BOT.lugares[c.lugar],p=lugarContraMuro(c.x,c.y||0,c.z,q.mide);
   c.giro=p.giro;c.g.position.x=p.x;c.g.position.z=p.z;
   return c.puesta=true;
 }
@@ -97,7 +97,7 @@ function creaCajasMalla(){
 function updCajas(){
   if(SIN_DIBUJO)return;
   const ver=[];let clave="";
-  CAJAS.forEach((c,i)=>{if(!c.g)return;
+  CAJAS.forEach((c,i)=>{if(!c.g||esAMano(c))return;
     const d=Math.hypot(c.x-st.x,c.z-st.z);
     c.g.visible=d<110;
     if(c.g.visible){

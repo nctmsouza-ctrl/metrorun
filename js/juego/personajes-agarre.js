@@ -245,7 +245,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
   Q.c.copy(K.hips.quaternion).multiply(K.spine.quaternion).multiply(K.chest.quaternion);
   // porte: reposo -> corriendo -> recargando -> apuntando
   const P0=P.rep||P.rec||null;
-  if(P0){_porte(P0,W.q,W.G);const f=P.rep&&K.clave&&(AGARRE.afuera[K.clave]||AGARRE.afuera[K.clave.split("@")[0]]);if(f){W.G.x+=f[0];W.G.y+=f[1];W.G.z+=f[2];}}
+  if(P0){_porte(P0,W.q,W.G);const f=P.rep&&K.clave&&(AGARRE.afuera[K.clave.replace("@100","@")]||AGARRE.afuera[K.clave.split("@")[0]]);if(f){W.G.x+=f[0];W.G.y+=f[1];W.G.z+=f[2];}}
   if(P.sig&&K.agaW>0.01){_porte(P.sig,W.qa,W.v);W.q.slerp(W.qa,K.agaW);W.G.lerp(W.v,K.agaW);} // agachado: el arma lista al frente
   if(P.cor&&K.corW>0.01){_porte(P.cor,W.qa,W.v);W.G.y+=0.012*Math.sin(2*(s.phase||0));W.q.slerp(W.qa,K.corW);W.G.lerp(W.v,K.corW);}
   if(P.rec&&K.recW>0.01&&P.rec!==P0){_porte(P.rec,W.qa,W.v);W.q.slerp(W.qa,K.recW);W.G.lerp(W.v,K.recW);}

@@ -39,7 +39,7 @@ Manda sobre cualquier otro documento del repo. Lo que Matías diga en el chat ma
 | Pesadilla común | 42.000 | 2048 | 3 MB |
 | Manos (1.ª persona) | 5.000 | 1024 | 0,8 MB |
 | Perro | 12.000 | 1024 | 1 MB |
-| Arma | 10.000 | 1024 | 0,5 MB |
+| Arma | 22.000 | 2048 larga, 1024 chica | 1,8 MB |
 | Objeto grande / escombro | 8.000 | 1024 | 0,8 MB |
 | Objeto chico | 2.000 | 512 | 0,2 MB |
 
@@ -50,7 +50,7 @@ Topes de personajes y criaturas puestos al día el 2026-12-24 con lo que ya hay 
   - Paño ancho: varias cadenas de igual largo con una letra en orden de borde a borde (`abrigoa`, `abrigob`, `abrigoc`); si da la vuelta, se cierra solo. Dos paños iguales: número antes de la letra (`cinta1a`, `cinta2a`).
   - 3 a 5 huesos por cadena, una fila de vértices cada 4 cm o menos, la de arriba 100 % en el hueso padre. Se modela en reposo, sin viento y a 1 cm o más del cuerpo y la mochila. La onda del ruedo la pone el juego.
 - **LOD obligatorio** en todo lo que se repite o se ve a más de 40 m, menos los edificios: nunca cambian a una versión simple (Matías, 2026-12-15).
-- **Carga:** `modelos/modelos.js` máximo **22 MB** (hoy 21,8, casi lleno; lo revisa `tests/modelos.js`; los `.glb` no se achican a mano: `npm run modelos` los comprime y les hace las versiones livianas). Los amigos bajan todo esto al entrar: cada mega se nota.
+- **Carga:** `modelos/modelos.js` máximo **26 MB** (hoy 22,3; subido el 2026-12-25 por las armas nuevas; lo revisa `tests/modelos.js`; los `.glb` no se achican a mano: `npm run modelos` los comprime y les hace las versiones livianas). Los amigos bajan todo esto al entrar: cada mega se nota.
 - **Fluidez:** meta 60 fps a 2560×1440 (RTX 4060), juzgada por Matías jugando. Si falta, se busca la causa; no se bajan los gráficos. Lo medido: `docs/tecnico.md`.
 
 ## 4. Terminado significa

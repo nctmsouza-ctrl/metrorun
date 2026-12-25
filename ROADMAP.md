@@ -22,7 +22,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - **Historia:** la intro «El filtro», la huida, las cinco misiones y las doce historias de «Lo pendiente». El tren queda listo y no parte: falta la estación final.
 - **Gente:** Rubén, Catalina, Nacho y don Washington en PM-01, 42 personas con cuerpo propio y conversación con Osvaldo, de Bomberos.
 - **Enemigos:** nueve Pesadillas, el escuadrón propio de City Point (cuatro más, por jugar), cinco jefes con tres fases, cuatro cacerías y las dos bestias del Templo, La Zancuda y El Portón.
-- **Personajes:** seis, con habilidades, cuatro trajes, 10 colores y guardado propio que entra a cualquier partida.
+- **Personajes:** seis trajes que se cambian en el vestidor de la base, para mujer y hombre, cada uno con su nivel y habilidades; 10 colores y guardado propio que entra a cualquier partida.
 - **Refugio:** enfermería, taller, tren y habitaciones con niveles, alijo, tablero y racha de salidas.
 - **Red:** hasta 6 personas, pantalla dividida y un duelo uno contra uno en bruto.
 
@@ -36,7 +36,6 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 
 ## Espera a Matías
 - Jugar la primera hora y decir cómo se siente.
-- Jugar con el HUD nuevo, «La línea», y decir si se lee bien en plena pelea (`docs/arte-y-sonido.md`).
 - Corregir la visión (`docs/vision.md`).
 - La estación final y los jefes del Templo (lo está pensando).
 - Pelear con El Ariete sin marcas pintadas (`?jefe=ariete`): ¿el piso que se rompe avisa bien? Si le gusta, sigue el resto de los jefes, las bestias y las criaturas (lista en `enemigos.md`).
@@ -45,3 +44,4 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - El aspecto de Elisa como Pesadilla.
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.
 - Botín: ¿sale poco, justo o demasiado?
+- El botín que se ve y se toma con la mano, en City Point: decir si va a todo el mapa (`docs/mundo.md`).

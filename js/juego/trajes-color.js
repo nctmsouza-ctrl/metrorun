@@ -1,9 +1,12 @@
 /* Metrorunners · js/juego/trajes-color.js — el color que cada jugador le pone a su traje (CONFIG.trajes.tonos): dos amigos con la misma vocación no se ven iguales.
    No hay más imágenes: la tarjeta gráfica reconoce en la textura el color de fábrica de la vocación (CONFIG.trajes.acento) y lo cambia, conservando sombras, costuras y desgaste.
-   El traje que se lleva es un solo número, traje + 10·color ("código"), que es lo que se guarda en K.trajeQ y se manda por red. También, las piezas altas de la espalda del
+   El traje que se lleva es un solo número, traje + 10·color, más 1000 si va en el otro cuerpo ("código"), que es lo que se guarda en K.trajeQ y se manda por red. También, las piezas altas de la espalda del
    jugador propio se pliegan al apuntar. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const trajeCodigo=(n,tono)=>n+10*(tono|0),trajeNivel=c=>c%10,trajeTono=c=>Math.floor(c/10);
+const TRAJE_OTRO=1000; // lo que suma el código cuando lo lleva el otro cuerpo: una mujer en un traje modelado en un hombre, o al revés (trajes-figura.js)
+const trajeCodigo=(n,tono,otro)=>n+10*(tono|0)+(otro?TRAJE_OTRO:0),trajeNivel=c=>c%10,trajeTono=c=>Math.floor(c%TRAJE_OTRO/10),trajeOtro=c=>c>=TRAJE_OTRO;
+// ¿con ese sexo ("f", "m" o nada: el de siempre) toca el otro cuerpo?
+const figuraOtro=(voc,sexo)=>!!sexo&&!!CONFIG.figura[voc]&&CONFIG.figura[voc].hace!==sexo;
 // ¿existe ese color para esa vocación? También lo usa el servidor (sim/partidas.js)
 const tonoVale=(voc,t)=>Number.isInteger(t)&&t>=0&&t<CONFIG.trajes.tonos.length&&(!t||!!CONFIG.trajes.acento[voc]&&!CONFIG.trajes.tonosNo[voc]?.includes(t));
 // prog.tonos: el color de cada uno de los cuatro traje. Lo guardado puede venir de un archivo: aquí toma forma conocida
