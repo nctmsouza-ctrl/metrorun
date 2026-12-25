@@ -97,18 +97,9 @@ function ariAvance(o,t){ // metros recorridos a los t segundos
 
 /* ---- ataques (ZA) ---- */
 {
-  const {add,mesh,marker,kill,hit,pd,sacudir,G,Y}=ZA._;
-  // rectángulo en el suelo desde (x,z) hacia el ángulo a, que se va llenando: cuando se llena, pega
-  const banda=(o,col)=>{
-    const c=Math.cos(o.a),s=Math.sin(o.a),M=[mesh(G.box,col,0.16),mesh(G.box,col,0.3,true),mesh(G.box,col,0.6,true),mesh(G.box,col,0.6,true)];
-    M[0].scale.set(o.len,0.02,o.w*2);M[2].scale.set(o.len,0.03,0.1);M[3].scale.set(o.len,0.03,0.1);
-    const pon=(m,d,l)=>m.position.set(o.x+c*d-s*l,Y,o.z+s*d+c*l);
-    for(const m of M)m.rotation.y=-o.a;
-    pon(M[0],o.len/2,0);pon(M[2],o.len/2,o.w);pon(M[3],o.len/2,-o.w);
-    return{M,llena(k){const l=Math.max(0.05,o.len*k);M[1].scale.set(l,0.025,o.w*2);pon(M[1],l/2,0);M[1].material.opacity=0.12+0.3*k;},apaga(k){for(const m of M)m.material.opacity*=k;}};
-  };
+  const {add,mesh,kill,hit,pd,sacudir,G}=ZA._;
   const cortado=e=>!enemies.includes(e)||e.ari.acc==="tambalea"; // le rompieron un tanque a medio golpe
-  Object.assign(ZA._,{banda,cortado}); // para jefe-ariete-ataques.js
+  ZA._.cortado=cortado; // para jefe-ariete-ataques.js
   const enBanda=(st,o)=>{const dx=st.x-o.x,dz=st.z-o.z,c=Math.cos(o.a),s=Math.sin(o.a),d=dx*c+dz*s;return d>-0.5&&d<o.len+0.3&&Math.abs(dz*c-dx*s)<o.w+0.2;};
   // embestida: solo la marca. El cuerpo lo mueve arietePiensa; en red, el navegador lo adelanta él mismo (arieteGuia), para que se vea donde de verdad pega
   ZA.franja=(e,o)=>{
@@ -289,7 +280,7 @@ function arietePiensa(e,dt){
   const libre=a.acc==="anda"||a.acc==="recupera";
   if(libre&&a.fase<3&&e.hp/e.max<=ARI.fases[a.fase-1]){
     a.fase++;arietePoner(e,"furia");ZA.onda(e.x,e.z,{max:ARI.onda.max,v:ARI.onda.v,dmg:ariDano(e,ARI.onda.dano),h:0.8,y:e.air||undefined});
-    if(a.fase===2){if(!a.caza)ariLlama(e);}else jefSuelo(e,ariDano(e,JEF.suelo.dano),0x9ad8ff,"chispa");
+    if(a.fase===2){if(!a.caza)ariLlama(e);}else jefSuelo(e,ariDano(e,JEF.suelo.dano),"chispa");
   }
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0,ang=j?Math.atan2(st.z-e.z,st.x-e.x):0,E=ARI.embestida;
   a.saltoT-=dt;a.sueloT-=dt;ariPegados(e,vivos,libre,dt);

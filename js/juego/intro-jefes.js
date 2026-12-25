@@ -156,11 +156,11 @@ const introVa_a=(s,t)=>({x:s.x+s.vx*t,z:s.z+s.vz*t}); // dónde va a estar en t 
 const introCirculo=(x,z)=>({x:red2(x),y:red2(groundYAt(x,z,1)),z:red2(z)});
 // tipo, suelta: qué vuela hasta ahí y a los cuántos segundos sale de su mano
 const introLanza=(e,L,A,tipo,suelta,arco)=>ZA.lanza(e,{L,t:A.aviso,tipo,suelta,arco});
-const introCae_=(e,donde,A,col,son)=>ZA.racimo(e,{donde,r:A.radio,wind:A.aviso,dmg:A.dano,junta:0,tope:1,col,son});
+const introCae_=(e,donde,A,son)=>ZA.racimo(e,{donde,r:A.radio,wind:A.aviso,dmg:A.dano,junta:0,tope:1,son});
 const INT_ATACA={
   ariete(e,j){
     const A=INT_.onda,v=Math.hypot(j.st.vx,j.st.vz),q=v<2?j.st:introRumbo(j.st)<0?introVa_a(j.st,A.aviso):introEn(j.intU+v*A.aviso+A.delante),c=introCirculo(q.x,q.z);
-    introPone(e,"arranca");e.sig=[[ARI.escombro.aviso,"anda"]];introCae_(e,[c],A,0xff7a3a,"martillazo");introLanza(e,[c],A,"roca",ARI.escombro.aviso*0.97,3);
+    introPone(e,"arranca");e.sig=[[ARI.escombro.aviso,"anda"]];introCae_(e,[c],A,"martillazo");introLanza(e,[c],A,"roca",ARI.escombro.aviso*0.97,3);
     ZA.later(A.aviso,()=>{if(enemies.includes(e))ZA.onda(c.x,c.z,{max:A.max,v:A.v,dmg:A.dano,h:0.7});});
   },
   sudario(e,j){
@@ -171,17 +171,17 @@ const INT_ATACA={
   },
   tendido(e,j){
     const A=INT_.rayos;introPone(e,"pisa");e.sig=[[TEN.descarga.aviso,"descarga"],[0.9,"anda"]];
-    for(let i=0;i<A.n;i++)ZA.later(i*A.cada+0.01,()=>{if(!enemies.includes(e)||!players.includes(j)||enMetro(j))return;const q=introVa_a(j.st,A.aviso);const L=[introCirculo(q.x,q.z)];introCae_(e,L,A,0x9ad8ff,"chispa");introLanza(e,L,A,"chispa",0.3,2);});
+    for(let i=0;i<A.n;i++)ZA.later(i*A.cada+0.01,()=>{if(!enemies.includes(e)||!players.includes(j)||enMetro(j))return;const q=introVa_a(j.st,A.aviso);const L=[introCirculo(q.x,q.z)];introCae_(e,L,A,"chispa");introLanza(e,L,A,"chispa",0.3,2);});
   },
   ahogado(e,j){ // cruza la calle; el hueco nunca queda donde uno ya va
     const A=INT_.fila,q=introVa_a(j.st,A.aviso),b=introEn(introVa_m(q.x,q.z)).a,n=A.lados,hueco=(simRnd()<0.5?-1:1)*(1+(simRnd()*(n-1)|0)),L=[];
     for(let i=-n;i<=n;i++)if(i!==hueco)L.push(introCirculo(q.x-Math.sin(b)*i*A.paso,q.z+Math.cos(b)*i*A.paso));
-    introPone(e,"geiser");e.sig=[[1.6,"anda"]];introCae_(e,L,A,0x3f8f86,"chapoteo");introLanza(e,L,A,"agua",0.55,4);
+    introPone(e,"geiser");e.sig=[[1.6,"anda"]];introCae_(e,L,A,"chapoteo");introLanza(e,L,A,"agua",0.55,4);
   },
   horapunta(e,j){
     const A=INT_.manotazo,q=introVa_a(j.st,A.aviso);e.pes.x=[horPunto(simRnd()<0.5?0:1,C_HOR,0,0),e.pes.x[1]];
     const g=simRnd()*6.283,c=introCirculo(q.x,q.z);
-    introPone(e,"alza");e.sig=[[0.75,"manotazo"],[0.9,"anda"]];introCae_(e,[c],A,0xff4a2a,"martillazo");
+    introPone(e,"alza");e.sig=[[0.75,"manotazo"],[0.9,"anda"]];introCae_(e,[c],A,"martillazo");
     introLanza(e,[0,1,2].map(i=>introCirculo(c.x+Math.cos(g+i*2.09)*A.radio*0.5,c.z+Math.sin(g+i*2.09)*A.radio*0.5)),A,"puerta",0.75,2.5);
   }
 };
@@ -192,7 +192,7 @@ function introZarpa(p,F,dt){
   if((p.zarpa-=dt)>0)return;const A=INT_.zarpa;
   for(const j of F)for(const e of p.malos){
     if(e.intro!=="jefe"||introEstado(e).acc!=="anda"||e.jk===p.zult||(e.air||0)>3||Math.hypot(e.x-j.st.x,e.z-j.st.z)>INT_.jefes[e.jk].r+A.llega)continue;
-    const q=introVa_a(j.st,0.3);p.zarpa=A.cada;p.zult=e.jk;introPone(e,INT_ZARPA[e.jk]);e.sig=e.jk==="horapunta"?[[0.6,"manotazo"],[0.8,"anda"]]:[[A.aviso+0.35,"anda"]];introCae_(e,[introCirculo(q.x,q.z)],A,0xff4a2a,"martillazo");return;
+    const q=introVa_a(j.st,0.3);p.zarpa=A.cada;p.zult=e.jk;introPone(e,INT_ZARPA[e.jk]);e.sig=e.jk==="horapunta"?[[0.6,"manotazo"],[0.8,"anda"]]:[[A.aviso+0.35,"anda"]];introCae_(e,[introCirculo(q.x,q.z)],A,"martillazo");return;
   }
   p.zult=null;
 }

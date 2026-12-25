@@ -111,7 +111,7 @@ function tendidoRayo(e,p){
   const K=e.zm.K,o=new THREE.Vector3();if(K)K.halo.getWorldPosition(o);else o.set(e.x,(e.air||0)+11,e.z);
   for(let r=0;r<3;r++){const P=[],n=16;for(let i=0;i<n;i++){const u=i/(n-1),j=i&&i<n-1?Math.sin(u*Math.PI)*(r?1.5:0.7):0;P.push(new THREE.Vector3(lerp(o.x,p.x,u)+simRR(-1,1)*j,lerp(o.y,p.y+0.2,u)+Math.sin(u*Math.PI)*1.5+simRR(-1,1)*j*0.6,lerp(o.z,p.z,u)+simRR(-1,1)*j));}
     const L=tenHilo(n,r?0x3a78c8:0xb8e0ff,true);L.pon(P,r?0.03:0.08);scene.add(L);TENV.fx.push({L,t:0,T:0.2+r*0.09});}
-  puff(p.x,p.y+0.4,p.z,22,0xcfeaff,7,4,12,0.3);puff(p.x,p.y+0.2,p.z,10,0x404040,3,2,6,1);
+  puff(p.x,p.y+0.4,p.z,22,0xffe0b0,7,4,12,0.3,CHISPA);puff(p.x,p.y+0.2,p.z,10,0x404040,3,2,6,1);
   const v=clamp(1.2-Math.hypot(st.x-p.x,st.z-p.z)/70,0,1);if(v>0.03){sfx("chispa",{v:v*2});sfx("thunder",{v});}
   const d=Math.hypot(st.x-p.x,st.z-p.z);if(d<14)st.shake=Math.max(st.shake||0,0.35*(1-d/14));
 }

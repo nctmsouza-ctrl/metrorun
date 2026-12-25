@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/zataques.js — la base de los ataques que se ven venir: lista en curso, marcas, golpe a quien esté ahí, y dos que usan los jefes:
+/* Metrorunners · js/juego/zataques.js — la base de los ataques que se ven venir: lista en curso, golpe a quien esté ahí, y dos que usan los jefes:
      onda     pared baja que se expande (sáltala)
      rayo     haz que barre en abanico: bajo (sáltalo) o alto (deslízate por debajo, tecla C)
    Cada jefe agrega los suyos en su archivo; las Pesadillas, en pesadillas-mentes.js.
@@ -16,24 +16,14 @@ function hazBlando(m, n) {
 }
 const ZA = (function () {
   const L = []; // ataques en curso
-  const flat = g => { g.rotateX(-Math.PI / 2); return g; };
-  const G = { disc: flat(new THREE.CircleGeometry(1, 40)), ring: flat(new THREE.RingGeometry(0.88,
-  1, 48)), wall: new THREE.CylinderGeometry(1, 1, 1, 56, 1, true),
-    box: new THREE.BoxGeometry(1, 1, 1), haz: new THREE.CylinderGeometry(0.5, 0.5, 1, 14, 1, true).rotateZ(Math.PI / 2) };
-  G.wall.translate(0, 0.5, 0);
-  const Y = 0.17; // altura de las marcas en el suelo (sobre la calle y casi a ras de la vereda)
+  const G = { box: new THREE.BoxGeometry(1, 1, 1), haz: new THREE.CylinderGeometry(0.5, 0.5, 1, 14, 1, true).rotateZ(Math.PI / 2) };
+  const Y = 0.17; // altura de lo que queda tirado en el suelo (sobre la calle y casi a ras de la vereda)
   const mat = (col, op, add) => new THREE.MeshBasicMaterial({
     color: col, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide,
     blending: add ? THREE.AdditiveBlending : THREE.NormalBlending
   });
   function mesh(geo, col, op, add) { const m = new THREE.Mesh(geo, mat(col, op, add)); scene.add(m); return m; }
   function kill(m) { scene.remove(m); m.material.dispose(); }
-  function marker(x, z, r, col) {
-    const d = mesh(G.disc, col, 0.12), o = mesh(G.ring, col, 0.5, true);
-    for (const m of [d, o]) { m.position.set(x, Y, z);
-    m.scale.setScalar(r);
-    } return [d, o];
-  }
   const alive = e => !e || enemies.includes(e);
   // apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]
   const pd = (j, x, z) => Math.hypot(j.st.x - x, j.st.z - z);
@@ -104,7 +94,7 @@ const ZA = (function () {
   function busy(e) { for (const a of L) if (a.owner === e && a.lock && a.lock()) return true; return false; }
   return {
     onda, rayo, later, update, clear,
-    busy, _: { add, mesh, marker, kill, hit, pd, sacudir, G, Y }, lista: L, // "_": para ataques escritos en otro archivo (jefe-ariete.js)
+    busy, _: { add, mesh, kill, hit, pd, sacudir, G, Y }, lista: L, // "_": para ataques escritos en otro archivo (jefe-ariete.js)
     get count() { return L.length;
     }
   };

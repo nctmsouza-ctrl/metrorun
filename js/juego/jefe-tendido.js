@@ -2,8 +2,8 @@
    Los linieros que subieron a devolver la luz, fundidos en uno: un crucificado amarrado a la cruceta y, debajo, el cuerpo que lo carga: cuatro extremidades de
    trepador, el transformador a la espalda y la descarga dentro de la panza abierta. Vive arriba: salta de techo en techo, baja y sube por las fachadas (y ataca colgado de ellas), y pisa la calle para cazar.
    Corre igual jugando solo y en el servidor (allá dentro de redEnMundo). Cada ataque avisa con su pose y su sonido, y no siempre termina igual (ariVariante):
-   latigazo  lanza un cable (la franja avisa 1 s): iza al que toca y lo muerde, o el cable queda vivo en el suelo. Al izado lo suelta un compañero pegándole en la cara, o la atleta zafándose
-   desplome  marca un círculo y se deja caer encima: solo, con una onda, o rebotando otra vez. Después caza un rato abajo, con la panza a la vista (×2,5)
+   latigazo  lanza un cable (el piso avisa por dónde cae): iza al que toca y lo muerde, o el cable queda vivo en el suelo. Al izado lo suelta un compañero pegándole en la cara, o la atleta zafándose
+   desplome  le hace sombra a alguien y se deja caer encima: solo, con una onda, o rebotando otra vez. Después caza un rato abajo, con la panza a la vista (×2,5)
    tormenta, postes, estaca y descarga: en jefe-tendido-rayos.js
    piso      desde la fase 2 electrifica lo que pisa: salir o subirse a algo. Sus rayos castigan a los que están juntos (jefe-fases.js)
    Cara      tapada por el pelo aguanta; cuando se carga la estática se lo levanta y ahí recibe ×3. Si le pegan harto mientras carga, pierde el ataque
@@ -204,30 +204,30 @@ function tenDerriba(e){
   tenTramo(e,"derriba",{a:{x:q.x,y:0,z:q.z},T:a.sup===0?0.35:0.5+Math.sqrt(a.B.y/9.8),sup:0,alto:a.sup===0?0.5:1});tenPoner(e,"derriba");
 }
 
-/* ---- marcas (ZA) ---- */
+/* ---- avisos y golpes (ZA) ---- */
 {
-  const {add,mesh,marker,kill,hit,pd,G,Y,banda}=ZA._;
-  ZA.cable=(e,o)=>{const B=banda(o,0x9ad8ff);for(const m of B.M)m.position.y+=o.y||0;return add({cable:e,o,step(){if(!enemies.includes(e))return false;B.llena(Math.min(1,this.t/o.wind));B.M[1].position.y=Y+(o.y||0);return this.t<o.wind+0.1;},end(){for(const m of B.M)kill(m);}});};
-  // círculo donde va a caer: el que siga ahí al final recibe el golpe y sale volando
-  ZA.desplome=(e,o)=>{const M=marker(o.x,o.z,o.r,0x9ad8ff);for(const m of M)m.position.y=(o.y||0)+Y;
-    return add({step(){if(!enemies.includes(e))return false;const k=Math.min(1,this.t/o.wind);M[0].material.opacity=0.08+0.3*k;M[1].scale.setScalar(o.r*(1.25-0.25*k));
+  const {add,hit,pd}=ZA._;
+  ZA.cable=(e,o)=>{const S=avpBanda({x:o.x,z:o.z,y:o.y||0,a:o.a,len:o.len,w:o.w,chispa:1,luz:AVPQ.fria});return add({cable:e,o,step(){if(!enemies.includes(e))return false;S.paso(this.t/o.wind);if(this.t>=o.wind)S.pega();return this.t<o.wind+0.1;},end(){S.fin();}});};
+  // el piso donde va a caer: crece su sombra y llueve gravilla. El que siga ahí al final recibe el golpe y sale volando
+  ZA.desplome=(e,o)=>{const S=avpCirculo({x:o.x,z:o.z,y:o.y||0,r:o.r,cae:1,grieta:0,luz:0});
+    return add({step(){if(!enemies.includes(e))return false;S.paso(this.t/o.wind);
       if(this.t<o.wind)return true;
+      S.pega();
       for(const j of players){const st=j.st;if(pd(j,o.x,o.z)>o.r||Math.abs(st.y-(o.y||0))>3||!hit(o.dmg,j,o.x,o.z,o.y||0))continue;const d=pd(j,o.x,o.z)||1;st.vx+=(st.x-o.x)/d*o.push;st.vz+=(st.z-o.z)/d*o.push;if(st.hp>0)st.vy=Math.max(st.vy,6);}
-      return false;},end(){for(const m of M)kill(m);}});};
-  // rayos: un círculo por punto, cada uno un poco después del anterior; si le cortan la carga, los que faltan no caen
+      return false;},end(){S.fin();}});};
+  // rayos: el piso se carga en cada punto, uno un poco después del anterior; si le cortan la carga, los que faltan no caen
   ZA.arcos=(e,o)=>{ // cada punto puede traer su radio (r) y cuándo empieza (t0)
     const L=o.donde.map((p,i)=>({r:o.r,t0:i*o.entre,...p}));
     return add({step(){
       let vivo=false;
       for(const p of L){if(p.ya)continue;vivo=true;const t=this.t-p.t0;if(t<0)continue;
-        if(!p.M){p.M=marker(p.x,p.z,p.r,0xb8e8ff);for(const m of p.M)m.position.y=p.y+Y;}
-        const k=Math.min(1,t/o.wind);p.M[0].material.opacity=0.08+0.32*k;p.M[1].scale.setScalar(p.r*(1.3-0.3*k));
+        (p.S=p.S||avpCirculo({x:p.x,z:p.z,y:p.y,r:p.r,chispa:1,luz:AVPQ.fria})).paso(t/o.wind);
         if(t<o.wind)continue;
-        p.ya=true;for(const m of p.M)kill(m);p.M=null;if(!SIN_DIBUJO)tendidoRayo(e,p);
+        p.ya=true;p.S.pega();if(!SIN_DIBUJO)tendidoRayo(e,p);
         for(const j of players)if(pd(j,p.x,p.z)<p.r&&Math.abs(j.st.y-p.y)<2.5){const n=o.junta?L.filter(q=>pd(j,q.x,q.z)<q.r&&Math.abs(j.st.y-q.y)<2.5).length:1;hit(Math.round(o.dmg*Math.min(JEF.racimo.tope,1+(o.junta||0)*(n-1))),j);}
       }
       return vivo&&!tenCorta(e);
-    },end(){for(const p of L)if(p.M)for(const m of p.M)kill(m);}});};
+    },end(){for(const p of L)if(p.S)p.S.fin();}});};
 }
 
 /* ---- rutas ---- pasos: {ir:x,z} caminar en lo que pisa · {salta:k} · {baja} por la fachada a la calle · {sube:k} por la fachada al techo k ---- */
@@ -319,7 +319,7 @@ function tenElige(e,j,d){
 }
 function tenEmpieza(e,k,j){
   const a=e.ten,st=j.st,o=tenOjo(e);a.ult=k;e.obj=j;a.pausa=simRR(...TEN.pausa);a.piso=false;
-  if(k==="latigo"){const C=TEN.latigazo,ang=ariAdelanta(e,st,C.aviso*0.6);a.dir=ang;ariVariante(a,"latigo",2);ZA.cable(e,{x:o.x,z:o.z,a:ang,len:a.largo=Math.min(C.llega,Math.hypot(st.x-o.x,st.z-o.z)+3),w:C.ancho,wind:C.aviso,y:st.y});tenPoner(e,"latigo");}
+  if(k==="latigo"){const C=TEN.latigazo,ang=ariAdelanta(e,st,C.aviso*0.6);a.dir=ang;ariVariante(a,"latigo",2);ZA.cable(e,{x:o.x,z:o.z,a:ang,len:a.largo=Math.min(C.llega,Math.hypot(st.x-o.x,st.z-o.z)+3),w:C.ancho,wind:C.aviso,y:tenPiso(st)});tenPoner(e,"latigo");}
   else if(k==="desplome"){ariVariante(a,"desplome",3);tenSobre(e,st,TEN.desplome,"salta");}
   else if(TEN_EMPIEZA[k])TEN_EMPIEZA[k](e,j);
   else{tenPoner(e,"pisa");}
