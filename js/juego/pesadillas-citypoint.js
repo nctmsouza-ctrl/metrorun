@@ -1,67 +1,29 @@
 /* Metrorunners · js/juego/pesadillas-citypoint.js — el escuadrón de City Point: cuatro Pesadillas hechas para pasillos de 2,4 m y puertas de una hoja (cuerpo y sonido, en pesadillas-citypoint-vista.js).
-     ovillo    se encierra en su caparazón y rueda por el pasillo; rebota en los muros. Cerrado casi no le entran las balas; al terminar se abre mareado, con la cara y el pecho a la vista
-     pliegue   su cuerpo y sus reglas van aparte (pesadillas-pliegue.js)
-     tabique   también (pesadillas-tabique.js)
+     pliegue, tabique, ovillo   su cuerpo y sus reglas van aparte (pesadillas-pliegue.js, pesadillas-tabique.js, pesadillas-ovillo.js)
      recado    caras que se deslizan por el piso. Solas no matan: a quien tocan lo delatan, y las demás van para allá
    Corre igual jugando solo y en el servidor. Script clásico: va después de pesadillas-grandes.js (usa su caja girada). */
 "use strict";
 // caja: [medio ancho, medio largo, abajo, arriba, cuánto va adelante del centro] (m)
 Object.assign(PES_T,{
-  ovillo:{vida:5,vel:2.5,anda:0.9,giro:3,r:0.6,h:1.25,blanco:0.6,xp:4,kb:0.12,debil:2.5,ver:26,pausa:[1.2,2.2],
-    enrolla:1.05,rueda:3,ruedaVel:9.5,rebotes:3,dano:1.9,duro:0.15,aturdido:2.3,manazo:0.9,llega:2.1,golpea:1.5},
   recado:{vida:0.32,vel:6,anda:1.6,giro:9,r:0.24,h:0.24,blanco:0.3,xp:0.35,kb:1.2,debil:1,ver:20,pausa:[0.8,2],manada:[3,4],
     susurra:1,roza:0.5,rozaVel:8.5,dano:0.3,lento:1.3,delata:34,huye:1.5}
 });
 Object.assign(PES.tope,{ovillo:1,pliegue:2,tabique:1,recado:1});Object.assign(PES.prueba,{ovillo:1,pliegue:2,tabique:1,recado:1});
-PES.angosto.cuales.push("ovillo");PES.corta.push("enrolla","manazo","susurra");
-PES_ACC.push("manazo","enrolla","rueda","abre","cierra","expuesto","dolida","raspa","corre","empellon","embiste","arrasa","tumba","tumbado","levanta","susurra","roza");
+PES.corta.push("susurra");
+PES_ACC.push("enrolla","rueda","abre","cierra","expuesto","dolida","raspa","corre","empellon","embiste","arrasa","tumba","tumbado","levanta","susurra","roza");
 for(const k of ["expuesto","dolida","tumbado","levanta"])PES_CALMA.add(k);
 
 const CP_FRENTE=e=>-e.g.rotation.y-Math.PI/2; // hacia dónde mira
 // alto y ancho que reciben los tiros según cómo está; lo calculan el servidor y cada pantalla, cada uno por su cuenta
 function cpMide(e){
   const a=e.pes,C=PES_T[a.k];
-  if(a.k==="ovillo"){const c=a.x[0];e.h=c?0.92:C.h;e.blanco=c?0.47:C.blanco;}
+  if(a.k==="ovillo")oviMide(e,C);
   else if(a.k==="pliegue")pliMide(e,C);
   else if(a.k==="tabique")tabMide(e,C);
 }
 
-/* ================= El Ovillo ================= */
-Object.assign(PES_PLAN,{
-  ovillo:[["manazo",0,2,3],["enrolla",2.6,18,3,pesLibreA]],
-  recado:[["susurra",0,3.6,3,pesLibreA]]
-});
-PES_ES.ovillo={
-  nace(e,a){a.x=[0,0];},ataca:pesEscoge,
-  paso(e,C,a){const c=a.ancho||a.acc==="rueda"?1:0;if(a.x[0]!==c)a.x=[c,a.x[1]];cpMide(e);}, // por una puerta angosta solo pasa cerrado
-  golpe:(e,a,dmg,z,j,C)=>a.x[0]?dmg*C.duro:z?dmg*C.debil:dmg,zona:true
-};
-PES_HACE.ovillo={
-  manazo(e,a,dt,C){
-    if(e.obj&&a.t<C.manazo*0.75)a.dir=pesHacia(e,e.obj.st);pesQuieta(e,dt,a.dir,3.4);
-    if(a.t>=pesDura(a,C,"manazo")&&!a.ya){a.ya=1;for(const j of pesAlFrente(e,CP_FRENTE(e),C.llega,1.05))pesPega(e,j,C.golpea,7,3);}
-    if(a.t>=pesDura(a,C,"manazo")+0.6)pesListo(e);return 0;
-  },
-  enrolla(e,a,dt,C){
-    if(e.obj&&a.t<C.enrolla*0.8)a.dir=ariAdelanta(e,e.obj.st,0.2);pesQuieta(e,dt,a.dir,5);
-    if(a.t>=pesDura(a,C,"enrolla")){pesPoner(e,"rueda");a.ya=new Set();a.reb=0;}return 0;
-  },
-  rueda(e,a,dt,C){
-    const V=Math.min(C.ruedaVel,3+a.t*16),c=Math.cos(a.dir),s=Math.sin(a.dir),x=e.x,z=e.z;pesMueve(e,c*V,s*V,dt);ariEncara(e,a.dir,14,dt);
-    for(const j of pesBlancos(e.x,e.z,1.05))if(!a.ya.has(j)&&Math.abs(j.st.y-e.y)<1&&pesPega(e,j,C.dano,11,5))a.ya.add(j);
-    const tx=Math.abs(c)>0.15&&Math.abs(e.x-x)<Math.abs(c)*V*dt*0.3,tz=Math.abs(s)>0.15&&Math.abs(e.z-z)<Math.abs(s)*V*dt*0.3; // qué lado chocó
-    if(a.t>0.12&&(tx||tz)){
-      let g=Math.atan2(tz?-s:s,tx?-c:c);a.x=[1,a.x[1]+1&255];
-      if(++a.reb>C.rebotes){pesPoner(e,"aturdido");return 0;}
-      const st=e.obj&&e.obj.st;if(st){const h=pesHacia(e,st);if(Math.abs(ariGiro(g,h))<1.3&&pesRecta(e,e.x,e.z,e.x+Math.cos(h)*1.4,e.z+Math.sin(h)*1.4))g=h;} // al rebotar busca de nuevo a su presa
-      a.dir=g;a.ya.clear();
-    }
-    if(a.t>=C.rueda)pesPoner(e,"aturdido");return V;
-  },
-  aturdido(e,a,dt,C){pesQuieta(e,dt);if(a.t>=C.aturdido)pesListo(e);return 0;}
-};
-
 /* ================= Los Recados ================= */
+PES_PLAN.recado=[["susurra",0,3.6,3,pesLibreA]];
 PES_ES.recado={
   nace(e,a,C){ // la primera trae a las demás; x[0]: qué cara
     a.lug=simRnd()*6.283;if(e.owner)return;a.x=[simRnd()*4|0,0];const n=C.manada[0]+(simRnd()*(C.manada[1]-C.manada[0]+1)|0);
@@ -86,4 +48,4 @@ PES_HACE.recado={
 };
 
 /* ---- al motor ---- */
-for(const k of ["ovillo","recado"])pesEnchufa(k);
+pesEnchufa("recado");

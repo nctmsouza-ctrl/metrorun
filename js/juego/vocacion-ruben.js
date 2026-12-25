@@ -24,13 +24,13 @@ const OFICIO=(()=>{
   function nombres(){for(const i of lista.querySelectorAll("input")){const v=vocInfo(i.value),s=i.parentNode.querySelector("span"),p=prog.trajes[v.id];
     s.children[0].textContent=vocNombre(v.id,figuraOtro(v.id,sexo));s.children[1].textContent=primera()?v.rol:(v.id===prog.voc?"Lo llevas · nivel ":"Nivel ")+(p?.lvl||1);}}
   function muestra(id){
-    voc=id;const v=vocInfo(id),p=prog.trajes[id],lvl=p?.lvl||1,n=ropa(id),otro=figuraOtro(id,sexo),mio=id===prog.voc,sig=CONFIG.trajes.niveles.find(k=>k>lvl);
+    voc=id;const v=vocInfo(id),p=prog.trajes[id],lvl=p?.lvl||1,n=ropa(id),otro=figuraOtro(id,sexo),mio=id===prog.voc,sig=CONFIG.trajes.niveles.find(k=>k>lvl),prox=habProxima(id,lvl);
     lista.querySelector('[value="'+id+'"]').checked=true;el.style.setProperty("--voc",v.color);nombres();
     q("h3").textContent=vocNombre(id,otro);q(".desc").textContent=v.desc;q(".aviso").textContent="";
-    q(".nivel").textContent=primera()?"":"Traje nivel "+lvl+(lvl<CJ_.nivelMax?" · faltan "+Math.max(1,need(lvl)-(p?.xp||0))+" XP":"")+(sig?" · ropa nueva en el "+sig:"");
+    q(".nivel").textContent=primera()?"":"Traje nivel "+lvl+(lvl<CJ_.nivelMax?" · faltan "+Math.max(1,need(lvl)-(p?.xp||0))+" XP":"")+(prox?" · "+HAB[id][prox].nombre.toLowerCase()+" en el "+HAB.nivel[prox]:sig?" · ropa nueva en el "+sig:"");
     const grandes=armasMias({voc:id,base:prog.base||(primera()?id:prog.voc)}).filter(a=>a!==armaTraje(id));
     q(".armas").textContent="Trae: "+nombra(armaTraje(id))+"."+(grandes.length?" "+(primera()?"Y para ti, para siempre: ":"Siguen contigo: ")+grandes.map(nombra).join(", ")+".":"");
-    q("ul").replaceChildren(...[...HRAN.slice(1),"extra"].filter(k=>HAB[id][k]).map(k=>{const li=nodo("li"),im=nodo("img"),d=nodo("div");im.src=habIcono(id,k);im.alt="";d.append(nodo("b",HAB[id][k].nombre),nodo("span",HLIBRO[id][k]));li.append(im,d);return li;}));
+    q("ul").replaceChildren(...HORDEN.filter(k=>HAB[id][k]).map(k=>{const li=nodo("li"),im=nodo("img"),d=nodo("div");im.src=habIcono(id,k);im.alt="";const b=nodo("b",HAB[id][k].nombre);if(HAB.nivel[k]>lvl){li.className="porganar";b.append(nodo("small","nivel "+HAB.nivel[k]));}d.append(b,nodo("span",HLIBRO[id][k]));li.append(im,d);return li;}));
     q("[type=submit]").textContent=mio?"Dejármelo así":"Ponerme el traje";
     tono=tonoDe(id,n,(mio?prog.tonos:p?.tonos)||[]);pintaTono(id,n,tono);
     invCuerpo.abrir(id,codigo(),armaTraje(id));invCuerpo.arma=armaTraje(id);viste();
@@ -40,7 +40,7 @@ const OFICIO=(()=>{
     paused=true;mouseL=false;for(const k in keys)keys[k]=false;for(const k in pressedK)delete pressedK[k];
     if(locked())document.exitPointerLock();
     const c=$("invCuerpo"),una=primera();casa={p:c.parentNode,s:c.nextSibling};q(".cuerpo").append(c);
-    q("h2").textContent=una?"Elige tu vocación":"Vestidor";q("header p").textContent=una?"Rubén: «Los trajes son de los que no volvieron. Escoge el que vas a honrar».":"Cada traje trae sus habilidades y su arma, y sube de nivel aparte.";
+    q("h2").textContent=una?"Elige tu vocación":"Vestidor";q("header p").textContent=una?"Rubén: «Los trajes son de los que no volvieron. Escoge el que vas a honrar».":"Cada traje trae su arma y sube de nivel aparte. Al subirlo se ganan sus habilidades.";
     q(".luego").textContent=una?"Todavía no":"Dejar todo como está";
     sexo=prog.sexo||CONFIG.figura[prog.voc]?.hace||"f";for(const i of el.querySelectorAll("[name=oficioCuerpo]"))i.checked=i.value===sexo;
     el.hidden=false;muestra(id||(una?voc||"atleta":prog.voc));lista.querySelector("input:checked").focus();

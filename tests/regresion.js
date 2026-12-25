@@ -123,8 +123,8 @@ const PRUEBAS = {
     const lleva = async (de, a, tecla) => { await p.mouse.move(...de); await p.mouse.down(); await p.mouse.move(de[0] + 12, de[1] + 4); await p.mouse.move(...a, { steps: 4 }); if (tecla) await p.keyboard.press(tecla); await p.mouse.up(); };
     // medidas: todo dentro del panel y las ranuras no pisan la cuadrícula
     const med = await p.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), S = q('#backpack section'), m = [];
-      for (const s of ['#backpack header', '#invIzq', '#invCuerpo', '#invDer', '#invCampo', '#invAbajo', '#invAyuda']) { const r = q(s); if (r.left < S.left || r.right > S.right + 1 || r.top < S.top || r.bottom > S.bottom + 1 || r.width < 20 || r.height < 8) m.push(s + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round)); }
-      if (q('#invDer').right > q('#invCampo').left) m.push('ranuras sobre la cuadrícula'); if (S.height > innerHeight || S.width > innerWidth) m.push('panel más grande que la pantalla'); return m; });
+      for (const s of ['#backpack header', '#invEquipo', '#invCuerpo', '#invMochila', '#invAbajo', '#invAyuda']) { const r = q(s); if (r.left < S.left || r.right > S.right + 1 || r.top < S.top || r.bottom > S.bottom + 1 || r.width < 20 || r.height < 8) m.push(s + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round)); }
+      if (q('#invEquipo').right > q('#invCampo').left) m.push('ranuras sobre la cuadrícula'); if (q('#invEquipo').bottom > q('#uf').top + 8 || q('#aire').width && q('#invYo').left < q('#uf').right) m.push('sobre la vida y el aire'); if (S.height > innerHeight || S.width > innerWidth) m.push('panel más grande que la pantalla'); return m; });
     mal.push(...med);
     // arrastrar a una casilla, y girar en el aire
     await lleva(await centro({ id: 'medkit' }), await casilla(9, 5)); si('arrastra', String(await lugar('medkit')) === '9,5,0');
@@ -146,15 +146,15 @@ const PRUEBAS = {
     // mando: cruceta, A, X (equipa) y B (cierra)
     await p.evaluate(() => { window._gp = { index: 0, id: 'prueba', axes: [0, 0, 0, 0], buttons: [...Array(17)].map(() => ({ pressed: false })) }; navigator.getGamepads = () => [_gp]; gpId = 0; });
     const cuadros = () => p.evaluate(() => new Promise(r => { let n = 0; const f = () => ++n > 4 ? r() : requestAnimationFrame(f); f(); })); const boton = async i => { await p.evaluate(i => { _gp.buttons[i].pressed = true; }, i); await cuadros(); await p.evaluate(i => { _gp.buttons[i].pressed = false; }, i); await cuadros(); };
-    await cuadros(); await boton(13); si('ayuda del mando', /RB ordena/.test(await p.evaluate(() => document.getElementById('invAyuda').textContent)));
-    for (let i = 0; i < 12; i++) await boton(14); await boton(12); await boton(12); await boton(2); si('mando saca la principal', await p.evaluate(() => backpack.ranura('principal') === null && !!AR.id));
+    await cuadros(); await boton(13); si('ayuda del mando', /RBOrdenar/.test(await p.evaluate(() => document.getElementById('invOrdenar').textContent)));
+    for (let i = 0; i < 12; i++) await boton(14); for (let i = 0; i < 6; i++) await boton(12); await boton(2); si('mando saca la principal', await p.evaluate(() => backpack.ranura('principal') === null && !!AR.id));
     await boton(1); si('mando cierra', await p.evaluate(() => !inventario.abierto && !paused)); si('personaje a la vista', await p.evaluate(() => !invCuerpo.falla && !!invCuerpo.K));
     // saquear: se descubre de a una con el mundo andando, se elige arrastrando o con T, lo que queda sigue ahí, y un golpe cierra
     await p.evaluate(() => { backpack.begin(); window._c = { rotulo: 'FARMACIA', tabla: 'medical', abre: 0 }; abrirMueble(_c, () => ({ medkit: 1, antibiot: 2, herram: 1, bencina: 1, scrap: 6 }), 300); });
     si('tapado y andando', await p.evaluate(() => inventario.sigue && _c.band.cuad.piezas.every(q => q.oculta) && document.querySelectorAll('#invOtro .tapada').length === 5));
     await p.waitForFunction(() => _c.band.cuad.piezas.every(q => !q.oculta));
     const enOtro = id => p.evaluate(id => { const r = document.querySelector(`#invOtro [data-b="${_c.band.cuad.piezas.findIndex(x => x.id === id)}"]`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, id);
-    const sal = await p.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), S = q('#backpack section'); return ['#invBandeja', '#invCampo', '#invIzq', '#invDer'].filter(s => { const r = q(s); return r.left < S.left || r.right > S.right + 1 || r.bottom > S.bottom + 1 || r.width < 60; }).concat(q('#invBandeja').right > q('#invCampo').left ? ['bandeja sobre la mochila'] : []); }); mal.push(...sal);
+    const sal = await p.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), S = q('#backpack section'); return ['#invBandeja', '#invCampo', '#invEquipo'].filter(s => { const r = q(s); return r.left < S.left || r.right > S.right + 1 || r.bottom > S.bottom + 1 || r.width < 60; }).concat(q('#invBandeja').right > q('#invCampo').left ? ['bandeja sobre la mochila'] : []); }); mal.push(...sal);
     await lleva(await enOtro('antibiot'), await casilla(9, 3)); si('al bolsillo arrastrando', await p.evaluate(() => backpack.bolsillo().cosas.join() === 'antibiot,2' && !_c.band.Q.has('antibiot')));
     await p.waitForTimeout(450); await p.mouse.dblclick(...await enOtro('herram')); si('doble clic toma', await p.evaluate(() => backpack.quantity('herram') === 1));
     const ot = await p.evaluate(() => { const r = document.getElementById('invOtro').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await lleva(await centro({ id: 'herram' }), ot); si('se devuelve', await p.evaluate(() => backpack.quantity('herram') === 0 && _c.band.Q.get('herram') === 1));
@@ -187,7 +187,7 @@ const PRUEBAS = {
   async libro(b) {
     const { p, errs } = await abrir(b); await p.click('#irSolo'); await p.click('#elige .medica'); await p.click('#eligeEntrar'); await p.waitForTimeout(600);
     const r = {}, en = f => p.evaluate(f), clic = l => p.click(`#libro [data-accion="${l}"]`);
-    await p.keyboard.press('KeyK'); r.abre = await en(() => LIBRO.abierto && paused && document.querySelectorAll('#libro article').length === 3);
+    await p.keyboard.press('KeyK'); r.abre = await en(() => LIBRO.abierto && paused && document.querySelectorAll('#libro article').length === 4);
     r.vocaciones = await en(async () => { const mal = []; for (const b of document.querySelectorAll('#libro .vocs button')) { b.click(); for (const i of document.querySelectorAll('#libro article img')) { await i.decode().catch(() => mal.push(i.src)); } const n = document.querySelectorAll('#libro article').length; if (n < 3 || document.querySelectorAll('#libro article .que p').length !== n * 2) mal.push(b.textContent); } return mal.join(); });
     await p.click('#libro .vocs button:nth-child(3)'); await clic('KeyQ'); await p.keyboard.press('KeyP'); r.libre = await en(() => teclaVe('KeyQ') + document.querySelector('.sk [data-t=KeyQ]').textContent);
     await clic('Digit2'); await p.keyboard.press('KeyR'); r.choque = await en(() => teclaVe('Digit2') + document.querySelectorAll('#libro footer button').length); await p.click('#libro footer button'); r.cambio = await en(() => teclaVe('Digit2') + teclaVe('KeyR'));
@@ -202,7 +202,7 @@ const PRUEBAS = {
   async hud(b) {
     const { p, errs } = await abrir(b);
     await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
-    const rol = await p.evaluate(() => document.getElementById('pwrap').dataset.role);
+    const rol = await p.evaluate(() => { hud(0.01); return document.getElementById('lvl').textContent + document.getElementById('lvb').textContent; });
     // la vida se ve siempre y avisa cuando queda poca; el arma aparece al usarla y se va sola
     const aparece = await p.evaluate(() => {
       const uf = document.getElementById('uf'), arma = document.getElementById('arma'), pasa = () => { for (let i = 0; i < 80; i++) hud(0.1); };
@@ -221,7 +221,7 @@ const PRUEBAS = {
     const ajustesAbiertos = await p.evaluate(() => document.getElementById('panel').classList.contains('on'));
     await p.screenshot({ path: path.join(OUT, 'hud-ajustes.png') });
     await p.keyboard.press('KeyT'); await p.close();
-    return { ok: !errs.length && aparece.ok && rol === 'vet' && mochilaAbierta && ajustesAbiertos, aparece, rol, mochilaAbierta, ajustesAbiertos, errores: errs };
+    return { ok: !errs.length && aparece.ok && rol === 'Veterinario1' && mochilaAbierta && ajustesAbiertos, aparece, rol, mochilaAbierta, ajustesAbiertos, errores: errs };
   },
   // acabado de personajes: textura horneada puesta, postura distinta por vocación (solo dibujo: no mueve al jugador) y manos de primera persona modeladas
   async acabadoPersonajes(b) {
@@ -430,7 +430,7 @@ const PRUEBAS = {
     const juega = await p.evaluate(() => started && !paused && !vistaPrevia.viva);
     await p.reload(); await p.waitForFunction(() => window.__cv);
     const recordada = await p.evaluate(() => [prog.voc, CUERPO.voc].join()); await p.close();
-    const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, true, 3].join(); });
+    const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, true, 4].join(); });
     return { ok: !errs.length && bien && juega && recordada === 'cantante,cantante', r, juega, recordada, errores: errs };
   },
   // pantalla de inicio: el andén de PM-01 con la cuadrilla tapa el juego, están las seis vocaciones, la elegida da un paso al frente, se gira arrastrando,

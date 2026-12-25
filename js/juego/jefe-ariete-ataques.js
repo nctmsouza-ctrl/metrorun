@@ -153,13 +153,13 @@ const ARI_SIGUE={
   agarre(e,dt,j,R){
     const a=e.ari,C=ARI.agarre;ariEncara(e,a.dir,5,dt);if(a.t<C.aviso/R)return;
     const c=Math.cos(a.dir),s=Math.sin(a.dir),q=players.filter(p=>{const st=p.st,dx=st.x-e.x,dz=st.z-e.z,d=dx*c+dz*s;
-      return st.hp>0&&!st.inmovil&&!st.pm&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.4&&d>0&&d<C.llega&&Math.abs(dz*c-dx*s)<C.ancho+0.2&&!golpeTapado(e.x,1.4,e.z,st);}).sort((p,r)=>Math.hypot(p.st.x-e.x,p.st.z-e.z)-Math.hypot(r.st.x-e.x,r.st.z-e.z))[0];
+      return st.hp>0&&!st.inmovil&&!st.pm&&!habLibre(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.4&&d>0&&d<C.llega&&Math.abs(dz*c-dx*s)<C.ancho+0.2&&!golpeTapado(e.x,1.4,e.z,st);}).sort((p,r)=>Math.hypot(p.st.x-e.x,p.st.z-e.z)-Math.hypot(r.st.x-e.x,r.st.z-e.z))[0];
     if(!q){arietePoner(e,"recupera");return;}
     arietePoner(e,"sostiene");a.preso=q;a.y0=q.st.y;ariSostiene(e,0);
   },
   sostiene(e,dt){
     const a=e.ari,C=ARI.agarre,q=a.preso,st=q&&q.st;
-    if(!st||!players.includes(q)||st.hp<=0||st.inmovil||st.pm){arietePoner(e,"recupera");return;}
+    if(!st||!players.includes(q)||st.hp<=0||st.inmovil||st.pm||habLibre(q)){if(st)st.agT=0;arietePoner(e,"recupera");return;}
     if(a.t>C.sostiene*0.5){if(a.tira===undefined)a.tira=ariTiraHacia(e);ariEncara(e,a.tira,3.5,dt);}
     if(a.t<C.sostiene){ariSostiene(e,a.t);return;}
     const h=a.tira;a.tira=undefined;ariSostiene(e,a.t);st.agT=0;arietePoner(e,"recupera");hurt(ariDano(e,C.dano),q);

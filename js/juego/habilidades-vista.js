@@ -59,12 +59,6 @@ const HV=(()=>{
       caja(c,0.26,0.22,0.36,0x7a6a3c,0,0,0);caja(c,0.12,0.2,0.16,0x3a3d3b,0.18,0.06,0.04);
       const t=tubo(c,0.03,0.03,0.4,0x2c2f31,0,0.02,-0.34);t.rotation.x=Math.PI/2;caja(c,0.04,0.04,0.02,0xd9682a,0,0.13,-0.17,true);
     },
-    generador(z){
-      const g=z.v.g;
-      caja(g,0.9,0.5,0.55,0x8a6f30,0,0.4,0);caja(g,1,0.07,0.65,0x2f3234,0,0.1,0);caja(g,0.3,0.34,0.02,0x2f3234,-0.2,0.42,0.285);tubo(g,0.04,0.04,0.35,0x3a3d3b,0.34,0.8,-0.14);
-      tubo(g,0.025,0.025,1.5,0x4a4d4b,-0.38,1.3,0);caja(g,0.34,0.16,0.14,0x3a3d3b,-0.38,2.05,0);caja(g,0.28,0.1,0.02,0xffe6b8,-0.38,2.05,0.08,true);
-      luz(z,0xffd9a0,z.c.luz,2.1);
-    },
     sobrecarga(z){
       const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(14*6*2*3),3));
       z.v.rayo=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xbfdfe6,transparent:true,opacity:0.85}));z.v.rayo.frustumCulled=false;z.v.g.add(z.v.rayo);
@@ -111,7 +105,6 @@ const HV=(()=>{
       z.v.son=z.c.cada;estela(z.x,z.y+0.87,z.z,[x/L,y/L,q/L],L);puff(e.x,pechoDe(e),e.z,2,0xb8bec4,1.6,1.2);
       tone(760,210,0.05,"square",0.035*habOye(z,40));
     },
-    generador(z,dt){if((z.v.son-=dt)>0)return;z.v.son=0.24;const v=habOye(z,14);if(v)tone(62,58,0.26,"triangle",0.03*v*v);z.v.g.rotation.z=(Math.random()-0.5)*0.006;},
     sobrecarga(z,dt){
       z.v.luz.k=0.5+Math.random()*1.2;
       if((z.v.son-=dt)>0)return;
@@ -220,7 +213,7 @@ function rastroRutas(z){
 // adónde va el perro mientras guía: unos metros adelante de mí por el camino
 function perroGuia(){
   const G=HB.guia;
-  if(!G||charge)return null;
+  if(!G)return null;
   while(G.i<G.L.length-1&&Math.hypot(G.L[G.i][0]-st.x,G.L[G.i][1]-st.z)<6)G.i++;
   return G.L[G.i];
 }
@@ -235,12 +228,10 @@ function updHab(dt){
   HB.no-=dt;
   for(const o of ONDAS)if(o.t>0){o.t-=dt;const u=1-Math.max(0,o.t)/0.6;o.m.scale.setScalar(0.5+o.r*u);o.m.material.opacity=0.5*(1-u);if(o.t<=0)o.m.visible=false;}
   if(HB.guia&&(HB.guia.t-=dt)<=0)HB.guia=null;
+  if(HB.guia&&prog.voc==="veterinario"&&(HB.guia.pide=(HB.guia.pide||0)-dt)<=0){const G=perroGuia();HB.guia.pide=0.4;if(enRed)misionPide("hab","guia",[G[0],st.y,G[1]].map(red2).join(":"));else if(players[0].can)perroGuiaA(players[0].can,G[0],st.y,G[1]);}
   habEmbiste(dt);
   habCuerpos(dt);
   HB.ult=Math.min(100,HB.ult+HAB.carga.porSegundo*dt);
-  // un generador en la Torre le devuelve las luces; si se va, se apagan otra vez
-  const c=AVZ.on&&AVZ.a.fase!==2&&habCorriente();
-  if(c!==!!HB.corriente){HB.corriente=c;if(AVZ.a.fase!==2){AVZ.luz=c?9999:-1;avzLuzHasta(AVZ.luz);}}
   // brillo: un destello al usar una, y uno tenue que respira mientras la definitiva está lista
   HB.destello=Math.max(0,(HB.destello||0)-dt*2.5);
   const ver=started&&!FP&&st.hp>0,k=ver?0.45*HB.destello+(habLista(3)?0.1+0.04*Math.sin(performance.now()/400):0):0;
@@ -251,13 +242,14 @@ function updHab(dt){
 /* ================= HUD: los íconos, siempre a la vista. Apagados se van aclarando; listos, toman su color ================= */
 const HIC=[4,1,2,3].map(i=>{ // la que está a prueba va primero: la definitiva es la última y la más grande
   const d=document.createElement("div"),im=document.createElement("img"),k=document.createElement("span");
-  d.className="sk";im.alt="";k.dataset.t=HAB.teclas[habRan(i)];d.append(im,k);$("sks").append(d);
+  d.className="sk";im.alt="";k.dataset.t=HAB.teclas[habRan(i)];const n=document.createElement("em");n.textContent="Nivel "+HAB.nivel[habRan(i)];d.append(im,k,n);$("sks").append(d);
   return {i,d,im,lista:null,k:-1};
 });
 function hudHab(){
-  if(HIC.voc!==prog.voc){
-    HIC.voc=prog.voc;stageEl.style.setProperty("--mi","#"+(HCOL[prog.voc]??0xd6a83c).toString(16).padStart(6,"0"));$("sks").style.display=HAB[prog.voc]?"":"none";$("ayudaHab").textContent=habTexto(prog.voc);
-    if(HAB[prog.voc])HIC.forEach(h=>{const hay=!!habMia(h.i);h.d.style.display=hay?"":"none";if(hay)h.im.src=habIcono(prog.voc,habRan(h.i));h.lista=null;});
+  const van=prog.voc+HIC.map(h=>habSuya(h.i)?1:0).join("");
+  if(HIC.voc!==van){
+    HIC.voc=van;stageEl.style.setProperty("--mi","#"+(HCOL[prog.voc]??0xd6a83c).toString(16).padStart(6,"0"));$("sks").style.display=HAB[prog.voc]?"":"none";$("ayudaHab").textContent=habTexto(prog.voc);
+    if(HAB[prog.voc])HIC.forEach(h=>{const hay=!!habMia(h.i);h.d.style.display=hay?"":"none";if(hay)h.im.src=habIcono(prog.voc,habRan(h.i));h.d.classList.toggle("porganar",!habSuya(h.i));h.lista=null;});
   }
   HIC.forEach(h=>{
     const i=h.i,l=habLista(i),k=Math.round(habAvance(i)*20)/20;

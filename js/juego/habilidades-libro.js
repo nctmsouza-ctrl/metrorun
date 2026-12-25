@@ -8,15 +8,15 @@ const HLIBRO={
   atleta:{recurso:"Se llena solo, y mucho más rápido corriendo a fondo.",tactica:"Te lanzas de hombro hacia donde miras. Derribas y dejas aturdidos a los que se crucen.",
     comodidad:"Tiendes un cable desde tus pies hasta el piso o el techo al que apuntas. Cualquiera se desliza por él, de ida o de vuelta.",definitiva:"Tú y los que estén cerca corren sin cansarse por un rato y recuperan aire del filtro.",extra:"Un esquive corto hacia donde caminas; quieto, hacia atrás. Mientras dura, los golpes no te alcanzan."},
   ingeniero:{recurso:"Se junta sola de a poco, y bastante más con cada enemigo que vences.",tactica:"Pones una torreta que dispara clavos al enemigo más cercano que vea, hasta que se agota.",
-    comodidad:"Dejas un generador encendido: da luz y, en la Torre, le devuelve la corriente al ascensor.",definitiva:"Electrificas el suelo a tu alrededor. Todo enemigo que lo pise recibe descargas y queda aturdido.",extra:"Le pones una placa al compañero que miras; si no hay nadie, a ti. Anula los tres golpes que siguen."},
+    comodidad:"Dejas a punto tu arma y las de los que estén cerca: por unos segundos nadie tiene que recargar (la ballesta recarga más rápido). Las balas salen igual de la mochila.",definitiva:"Electrificas el suelo a tu alrededor. Todo enemigo que lo pise recibe descargas y queda aturdido.",extra:"Le pones una placa al compañero que miras; si no hay nadie, a ti. Anula los tres golpes que siguen."},
   medica:{recurso:"Se prepara sola de a poco.",tactica:"Disparas un dardo que cura al compañero y duerme al enemigo. Si no hay nadie en la mira, te lo pones tú.",
-    comodidad:"Instalas un purificador: dentro del círculo, nadie gasta filtro ni se ahoga.",definitiva:"Levantas de golpe a todos los caídos cercanos y curas al resto. También te levanta a ti."},
-  veterinario:{recurso:"Crece sola de a poco.",tactica:"Marcas al enemigo en la mira y tu perro corre a morderlo. Marcado, todos le hacen más daño.",
-    comodidad:"Tu perro olfatea: aparecen huellas hacia el botín cercano sin abrir y hacia el metro, por donde hay menos enemigos.",definitiva:"Llegan perros callejeros que pelean a tu lado y te siguen por un rato."},
+    comodidad:"Instalas un purificador: dentro del círculo, nadie gasta filtro ni se ahoga, y las heridas se curan de a poco.",definitiva:"Levantas de golpe a todos los caídos cercanos y curas al resto. También te levanta a ti.",extra:"Por unos segundos corres más rápido, sin cansarte y sin que nada te agarre. Al caído que tocas lo levantas al tiro."},
+  veterinario:{recurso:"Crece sola de a poco.",tactica:"Marcas al enemigo en la mira y tu perro corre a morderlo y le corta el ataque. Marcado, todos le hacen más daño.",
+    comodidad:"Tu perro olfatea: aparecen huellas hacia el botín cercano sin abrir y hacia el metro, por donde hay menos enemigos.",definitiva:"Llegan perros callejeros que pelean a tu lado y te siguen por un rato.",extra:"Si hay un compañero caído, tu perro corre y lo levanta; a ti también. Si no, se lleva por un rato a la criatura que miras. A los jefes no."},
   grafitera:{recurso:"Se llena sola, y más con cada golpe que das.",tactica:"Lanzas una bomba de pintura. Los que alcanza quedan ciegos, lentos y marcados.",
     comodidad:"Pintas en el suelo una flecha hacia donde miras, para que tu equipo no se pierda. Se quedan ahí.",definitiva:"Pintas un mural que aturde a los de cerca y distrae al resto. Después queda como refugio: ahí no te persiguen.",extra:"Te cubres de pintura y las criaturas te pierden por unos segundos. Se corta si atacas, y a los jefes no los engaña."},
   cantante:{recurso:"Sube solo, y más con cada golpe que das.",tactica:"Un golpe de bajo que empuja lejos a todos los que tienes delante.",
-    comodidad:"Lanzas un parlante que suena fuerte: la horda va hacia él y se olvida de ustedes.",definitiva:"Cantas, y el equipo que esté cerca recarga mucho más rápido y no gasta filtro."}
+    comodidad:"Lanzas un parlante que suena fuerte: la horda va hacia él y se olvida de ustedes.",definitiva:"Tocas tu canción, y el equipo que esté cerca recarga mucho más rápido, recibe la mitad del daño y no gasta filtro.",extra:"Tocas una marcha: tú y los que estén cerca corren más rápido y sin cansarse por unos segundos."}
 };
 const habIcono=(v,k)=>"img/habilidades/"+v+"-"+k+".svg";
 const LIBRO=(()=>{
@@ -53,10 +53,11 @@ const LIBRO=(()=>{
     for(const v in HLIBRO){const b=boton(vocInfo(v).nombre,()=>{voc=v;deja();di("");dibuja();},v===voc?"cur":"");b.setAttribute("aria-pressed",v===voc);fila.append(b);}
     const R=nodo("p","recurso");R.append(nodo("b",null,HAB[voc].recurso.nombre),HLIBRO[voc].recurso);
     const L=nodo("div","fichas"+(mia?"":" ajenas"));
-    for(const k of [...HRAN.slice(1),"extra"]){
+    for(const k of HORDEN){
       if(!HAB[voc][k])continue;
       const f=nodo("article"),im=nodo("img"),t=nodo("div","que");im.src=habIcono(voc,k);im.alt="";
-      t.append(nodo("small",null,HTIPO[k][0]),nodo("h3",null,HAB[voc][k].nombre),nodo("p",null,HLIBRO[voc][k]),nodo("p","como",k==="tactica"?"Gasta "+HAB[voc].recurso.nombre.toLowerCase():HTIPO[k][1]));
+      const suya=habVeo(voc,k);if(!suya)f.className="porganar";
+      t.append(nodo("small",null,HTIPO[k][0]+(suya?"":" · se gana con el traje en nivel "+HAB.nivel[k])),nodo("h3",null,HAB[voc][k].nombre),nodo("p",null,HLIBRO[voc][k]),nodo("p","como",k==="tactica"?"Gasta "+HAB[voc].recurso.nombre.toLowerCase():HTIPO[k][1]));
       f.append(im,t);if(mia)f.append(tecla(HAB.teclas[k]));
       L.append(f);
     }

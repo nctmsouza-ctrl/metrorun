@@ -37,3 +37,4 @@
 #oficio .figura label+label{border-left:0}
 #oficio .figura label:has(input:checked){background:var(--papel);color:#1c1d19}
 #oficio ul:has(li:nth-child(4)){gap:.4em;margin-bottom:.8em}#oficio ul:has(li:nth-child(4)) img{width:3.2em;height:3.2em}
+#oficio li.porganar img{filter:grayscale(1) brightness(.5);border-color:var(--linea)}#oficio li b small{margin-left:.6em;font:400 .85em var(--lectura);color:var(--ocre)}

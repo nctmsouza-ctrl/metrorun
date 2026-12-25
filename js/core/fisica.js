@@ -10,7 +10,7 @@ function jumpKind(s,wx,wz,wm,sp0){
   const ad=Math.abs(d),side=d>0?-1:1;
   if(ad<0.6)return {t:(s.sprinting&&sp0>P.runSpeed*1.1)?1:0,side:0};
   if(ad<1.25)return {t:2,side};if(ad<1.95)return {t:3,side};return {t:4,side:0};}
-function redirect(s,wx,wz,wm,keep){const sp1=Math.max(Math.hypot(s.vx,s.vz)*keep,P.runSpeed*0.85*efectoPeso(s.peso).vel);s.vx=wx/wm*sp1;s.vz=wz/wm*sp1;}
+function redirect(s,wx,wz,wm,keep){const sp1=Math.max(Math.hypot(s.vx,s.vz)*keep,P.runSpeed*0.85*habVel(s,efectoPeso(s.peso)).vel);s.vx=wx/wm*sp1;s.vz=wz/wm*sp1;}
 function land(imp,j=players[0]){
   const st=j.st;
   if(imp>4){
@@ -31,7 +31,7 @@ function physics(dt,inp,j=players[0]){
   if(inp.reset)respawn(j);
   if(s.besT>0)besMueve(s,dt); // las manos y el aliento de las bestias del Templo (bestias.js)
   if(s.inmovil)inp=s.arrastra&&s.onGround?{ix:inp.ix,iz:inp.iz}:INP_NADA; // caído: solo arrastrarse
-  if(s.marT>0)s.marT-=dt;const c0=efectoPeso(s.peso),carga=s.marT>0?{...c0,vel:c0.vel*0.6}:c0,trote=P.runSpeed*carga.vel;
+  if(s.marT>0)s.marT-=dt;const c0=habVel(s,efectoPeso(s.peso)),carga=s.marT>0?{...c0,vel:c0.vel*0.6}:c0,trote=P.runSpeed*carga.vel;
   const jumpVelocity=P.jumpVel;
   const sp0=Math.hypot(s.vx,s.vz);
   const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
@@ -56,7 +56,8 @@ function physics(dt,inp,j=players[0]){
   // stamina y sprint continuo (mantener Shift)
   const spr=inp.sprintHeld&&!lento&&wm>0.2&&!s.exh&&!s.sliding&&(s.onGround||sp0>trote*0.9);s.sprinting=spr;
   if(s.inT>0){s.inT=Math.max(0,s.inT-dt);s.sta=100;s.exh=false;} // segundo aire del Atleta: sprint sin fin
-  if(spr){if(!(s.inT>0))s.sta-=P.staDrain*carga.sta*dt;
+  if(s.adT>0||s.maT>0){s.sta=100;s.exh=false;} // urgencia y marcha: tampoco cansan
+  if(spr){if(!(s.inT>0||s.adT>0||s.maT>0))s.sta-=P.staDrain*carga.sta*dt;
   s.staDelay=0.6;
   }else{
     s.staDelay-=dt;

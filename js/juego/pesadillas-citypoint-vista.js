@@ -1,13 +1,11 @@
 /* Metrorunners · js/juego/pesadillas-citypoint-vista.js — cómo se ven, se mueven y suenan las cuatro de City Point (reglas en pesadillas-citypoint.js).
-   Usa el mismo dibujo en lote y la misma animación que las demás (pesadillas-vista.js y pesadillas-poses.js). El Ovillo lleva dos cuerpos en el mismo modelo,
-   abierto y cerrado, y se cambia de uno a otro al cerrarse. El Pliegue y El Tabique van aparte, en pesadillas-pliegue-vista.js y pesadillas-tabique-vista.js.
+   Aquí, Los Recados, con el mismo dibujo en lote y la misma animación que las demás (pesadillas-vista.js y pesadillas-poses.js), y los ruidos de todo el escuadrón.
+   El Pliegue, El Tabique y El Ovillo van aparte, en pesadillas-pliegue-vista.js, pesadillas-tabique-vista.js y pesadillas-ovillo-vista.js.
    Modelos: tools/blender/pesadillas/citypoint (LEEME.md). Solo navegador. Script clásico: va después de pesadillas-grandes-vista.js. */
 "use strict";
 {
 const piel={comun:true,doble:false,grano:9,hondo:0.0014,mojado:0.35,herida:0};
 Object.assign(PESP,{
-  ovillo:{mancha:1,largoM:1.2,raiz:"raiz",pecho:"pe",zanc:0.95,apoya:0.62,sube:0.13,peso:0.7,L:[["shR","elR","wrR",0,[0.5,0.1,0.8]],["shL","elL","wrL",0.5,[-0.5,0.1,0.8]],["thR","knR","anR",0.56,[0.4,-0.2,-1]],["thL","knL","anL",0.06,[-0.4,-0.2,-1]]],
-    radio:1.1,debil:[[1,"ca",[0,0.02,-0.08],0.19],[2,"pe",[0,-0.14,0.02],0.2]],grosor:{cuerpo:0.36,pe:0.34,cad:0.28,ca:0.13,sh:0.1,el:0.1,wr:0.07,th:0.1,kn:0.09,an:0.06,raiz:0.05,bola:0.05},piel:{...piel,pecho:[0,0.6,0,0.3,0]}},
   recado:{mancha:0.32,largoM:1.5,raiz:"raiz",pecho:"raiz",zanc:0.6,apoya:0.6,sube:0.05,peso:0,L:[],radio:0.45,debil:[],grosor:{raiz:0.03,b:0.05,c:0.06,f:0.03,l:0.03,r:0.03,t:0.03,u:0.02},piel:{...piel,pecho:[0,0.1,0,0.1,0]}}
 });
 const G=Math.PI/180,_ps=ariSuave,mez=(a,b,q)=>a+(b-a)*q;
@@ -18,22 +16,6 @@ function mira(e,m,ojo,tope){
 }
 
 Object.assign(PES_POSE,{
-  ovillo(e,a,m,g,t,u,k,f){
-    const C=PES_T.ovillo,s=Math.sin(f),w=mira(e,m,0.75,0.9),re=Math.sin(t*1.5);let ci=a.x[0]?1:0;
-    // pesado: el caparazón se balancea sobre los puños, la cabeza cuelga y mira de lado
-    g("cuerpo",0.012*re,s*0.07*k,s*0.075*k);g("pe",0.02*re+0.03*k,-s*0.06*k,0);g("cad",0,-s*0.09*k,-s*0.05*k);m.o[1]=-0.02-0.03*Math.abs(Math.cos(f))*k+0.006*re;m.o[0]=s*0.03*k;
-    g("cu",0.1+w[1]*0.3,w[0]*0.35,0.1*Math.sin(t*0.7));g("cu2",0.05,w[0]*0.3);g("ca",w[1]*0.5-0.04,w[0]*0.35,0.16*Math.sin(t*0.53)+0.05*s*k);
-    for(const l of"RL")g("xd"+l,0.12+0.1*Math.sin(t*2+(l==="R"?0:2))*(1-k));
-    switch(a.acc){
-      case"manazo":{const q=_ps(u/(C.manazo*0.6)),v=_ps((u-C.manazo+0.1)/0.1),z=1-_ps((u-C.manazo-0.25)/0.3);g("cuerpo",0.3*q*(1-v)-0.12*v*z);g("cu",-0.2*q);m.o[1]+=0.1*q*(1-v)-0.06*v*z;m.o[2]=0.1*q*(1-v)-0.14*v*z;
-        for(const [i,l] of [[0,1],[1,-1]])m.man[i]=[q*z,l*mez(0.42,0.2,v),mez(1.35,0.12,v),mez(-0.35,-1.35,v)];m.rap=v>0?40:14;break;}
-      case"enrolla":{const q=_ps(u/(C.enrolla*0.5));ci=u>C.enrolla*0.62?1:0;g("cuerpo",-0.16*q);g("pe",-0.22*q);g("cu",-0.5*q);g("ca",-0.5*q);m.o[1]-=0.16*q;m.o[0]=0.012*Math.sin(t*46)*q;for(const [i,l] of [[0,1],[1,-1]])m.man[i]=[q,l*0.28,0.24,-0.34];m.rap=18;break;}
-      case"rueda":ci=1;m.lib=1;m.o[1]=0;break;
-      case"aturdido":{const q=1-_ps((u-C.aturdido+0.4)/0.4);m.o[1]-=0.13*q;g("cuerpo",0.16*q,0,Math.sin(t*2.4)*0.09*q);g("pe",0.14*q);g("cu",0.3*q,Math.sin(t*2.9)*0.25*q);g("ca",0.25*q,Math.sin(t*2.1)*0.3*q,Math.sin(t*3.3)*0.25*q);for(const [i,l] of [[0,1],[1,-1]])m.man[i]=[q,l*0.62,0.1,-0.42+0.05*Math.sin(t*3+i)];m.rap=10;break;}
-    }
-    m.cierra=ci;if(ci){m.lib=1;const vg=Math.min(1.6,Math.abs(m.va));m.rod=(m.rod||0);if(m.va>1&&performance.now()/1000-(m.rodT||0)>0.34){m.rodT=performance.now()/1000;pesOye(e,"rodar",0.35+0.4*Math.min(1,m.va/8));}}
-    if(m.reb!==undefined&&m.reb!==a.x[1]){puff(e.x,e.y+0.4,e.z,16,0x8c8478,3,1.4,3,0.8);pesOye(e,"topon",1.3);const d=Math.hypot(st.x-e.x,st.z-e.z);if(d<9)st.shake=Math.max(st.shake||0,0.35*(1-d/9));}m.reb=a.x[1];
-  },
   recado(e,a,m,g,t,u,k,f){
     const i=a.x[0]&3,C=PES_T.recado,s=Math.sin(f),w=mira(e,m,0.15,0.6);let al=0.08+0.05*Math.sin(t*1.3+i),v=1;
     m.o[1]=0.012*Math.max(0,s)*k;
@@ -50,12 +32,6 @@ Object.assign(PES_POSE,{
 });
 const oculta=(o,s)=>o.scale.setScalar(Math.max(0.001,s));
 Object.assign(PES_FORMA,{
-  ovillo(a,m,h,c,e){
-    const t=performance.now()/1000,dt=Math.min(0.1,t-(m.ciT||t));m.ciT=t;if(m.ci===undefined)m.ci=m.cierra||0;m.ci+=((m.cierra||0)-m.ci)*(1-Math.exp(-16*dt));
-    const ab=1-_ps((m.ci-0.45)/0.35),bo=_ps((m.ci-0.2)/0.4);for(const b of["cuerpo","pe","cad"])oculta(h[b],b==="cuerpo"?ab:ab<0.01?0.001:1);
-    oculta(h.bola,bo*(a.x[0]&&a.acc!=="rueda"?0.9:1));m.rodo=(m.rodo||0)-(m.vx*-Math.sin(e.g.rotation.y)+m.vz*-Math.cos(e.g.rotation.y))*dt/0.45;h.bola.rotation.set(m.rodo,0,0);h.bola.position.y=h.bola.userData.p.y-(a.x[0]&&a.acc!=="rueda"?0.04:0);
-    h.raiz.rotation.set(0,0,0);if(bo>0.5){h.raiz.position.copy(h.raiz.userData.p);}
-  },
   recado(a,m,h){for(let i=0;i<4;i++)oculta(h["b"+i],i===(a.x[0]&3)?1:0.001);}
 });
 
@@ -75,19 +51,9 @@ Object.assign(PES_SFX,{
   roce:v=>{_noiseBurst(0.3,700,"bandpass",1.2,0.1*v,300);}
 });
 Object.assign(PES_SON,{
-  ovillo:{manazo:[["grunido",0.9]],enrolla:[["cierra",1.5],["grunido",0.7]],rueda:[["rodar",1.2]],aturdido:[["topon",1.2],["grunido",0.5]]},
   recado:{susurra:[["susurro",1.6]],roza:[["roce",1.2]],huye:[["susurro",0.6]]}
 });
 
-/* ---- al motor ---- lo que se le ve decide si hay punto débil: el caparazón cerrado y el muro de frente no tienen */
-const anima=(e,dt)=>{if(enRed)cpMide(e);pesAnima(e,dt);};
-const frenteDe=(e,ox,oz)=>pesRel(e,ox,oz)[0];
-const impacto=(e,z)=>{const a=e.pes,v=a.k==="ovillo"&&a.x[0];e.zm.gp=Math.min(1.2,(e.zm.gp||0)+(z?0.45:0.15));e.zm.gl=Math.random()*2-1;return v?"clang":"hit";};
-const APUNTA={
-  ovillo:(e,...r)=>e.pes.x[0]||frenteDe(e,r[0],r[2])<0.2?0:pesApunta(e,...r),
-  recado:()=>0
-};
-// al morir se abre: nadie queda tirado como pelota ni con otra cara encima
-const cae={ovillo:e=>{const K=e.zm.K;if(K){for(const b of["cuerpo","pe","cad"])K.h[b].scale.setScalar(1);K.h.bola.scale.setScalar(0.001);}pesCae(e,0.6);},recado:e=>pesCae(e,0.5)};
-for(const k in APUNTA)Object.assign(JEFX[k],{anima,impacto,apunta:APUNTA[k],cae:cae[k],caidos(){},probar:pesProbar});
+/* ---- al motor ---- */
+Object.assign(JEFX.recado,{anima(e,dt){if(enRed)cpMide(e);pesAnima(e,dt);},impacto(e,z){e.zm.gp=Math.min(1.2,(e.zm.gp||0)+(z?0.45:0.15));e.zm.gl=Math.random()*2-1;return"hit";},apunta:()=>0,cae:e=>pesCae(e,0.5),caidos(){},probar:pesProbar});
 }

@@ -31,10 +31,11 @@ function trajeCambia(pg,voc){
   const q=pg.trajes[voc]||(pg.trajes[voc]={lvl:1,xp:0,traje:null,tonos:null});pg.traje=q.traje;pg.tonos=q.tonos;
   return true;
 }
-// la XP que gana el personaje también la gana el traje que lleva
+// la XP que gana el personaje también la gana el traje que lleva. Negativa: la que el servidor no contó (red.js)
 function trajeSuma(pg,n){
   const q=pg.trajes?.[pg.voc],tope=CONFIG.jugador.nivelMax;if(!q)return;
-  q.xp+=n;while(q.lvl<tope&&q.xp>=need(q.lvl)){q.xp-=need(q.lvl);q.lvl++;}
+  q.xp+=n;while(q.xp<0&&q.lvl>1)q.xp+=need(--q.lvl);q.xp=Math.max(0,q.xp);
+  while(q.lvl<tope&&q.xp>=need(q.lvl)){q.xp-=need(q.lvl);q.lvl++;}
   if(q.lvl>=tope)q.xp=Math.min(q.xp,need(tope));
 }
 /* ---- nombres: el mismo oficio, dicho para mujer o para hombre. otro: lo lleva el otro cuerpo (trajeOtro) ---- */

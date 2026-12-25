@@ -24,7 +24,7 @@ function redEscena(){
 }
 function redCaidas(L){
   const a=ciclo.aire,yo=L.find(q=>q[0]===red.id);
-  CIC.caidos=L;
+  CIC.caidos=L;CIC.perro=!!yo&&yo[4]===-2;
   if(yo){CIC.pide=false;a.desmayo=a.caido=a.muerto=0;a[yo[1]]=Math.max(0.01,yo[2]);a.levantar=yo[4]?Math.max(0.01,yo[3]*CAIDA_.segundoAliento):0;}
   else if(!CIC.pide)a.desmayo=a.caido=a.muerto=a.levantar=0;
 }

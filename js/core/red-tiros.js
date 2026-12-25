@@ -14,7 +14,7 @@ const TIR={
   hab:{cupo:14,porSegundo:5},
   minuto:60            // s en que puede aparecer munición por todo lo que cabe, además de lo que ya cabe de una vez
 };
-const TIR_HAB={veterinario:{h:HAB.veterinario.tactica,r:60,libre:true},cantante:{h:HAB.cantante.tactica,r:HAB.cantante.tactica.radio+3},atleta:{h:HAB.atleta.tactica,r:6}}; // libre: el perro corre y dobla esquinas
+const TIR_HAB={cantante:{h:HAB.cantante.tactica,r:HAB.cantante.tactica.radio+3},atleta:{h:HAB.atleta.tactica,r:6}};
 // de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cuánta puede haber entre la mochila y los cargadores
 const tiroMun=id=>ARMAS[id].mun||(ARMAS[id].lanza?id:"");
 const TIR_TOPE={};
@@ -46,19 +46,20 @@ function municionAvisa(j,n,L){
 // tiro s de j: ¿tenía con qué? Si vale, queda esperando sus golpes
 function tiroVale(w,j,s,paso){
   if(w.duelo)return true;
-  const q=tirosDe(j),id=s[0],a=armaCon(id,j.arm),T=q.T??0,lleno=a.mun?a.cap+(a.mas1?1:0):0,k=tiroMun(id);
+  const q=tirosDe(j),id=s[0],a=armaCon(id,j.arm),T=q.T??0,lleno=a.mun?a.cap+(a.mas1?1:0):0,k=tiroMun(id),punto=a.mun&&a.modo!=="solo"&&j.st.puT>0; // punto: el ingeniero le dejó el arma a punto, el cargador se llena solo
   if(id===DARDO&&!afinDe(j,a))return false; // el dardo curativo es solo de la Médica
   const A=q.arma[id]||(q.arma[id]={t:T-60,c:0,n:lleno}),paso1=a.cad*Math.min(1,a.cadAfin||1)*0.9,va=T-A.t;
   const c=Math.min(Math.max(2,0.3/paso1),A.c+va/paso1);
   let n=A.n;
   if(a.mun){ // lo que alcanzó a recargar desde el último tiro
-    const r=a.recarga*TIR.recarga/(w.zonas.some(z=>z.tipo==="cancion"&&Math.hypot(z.x-j.st.x,z.z-j.st.z)<z.c.radio+4)?HABZ.cancion.recargaArma:1);
+    const r=a.recarga*TIR.recarga/(w.zonas.some(z=>z.tipo==="cancion"&&Math.hypot(z.x-j.st.x,z.z-j.st.z)<z.c.radio+4)?HABZ.cancion.recargaArma:1)/(a.modo==="solo"&&j.st.puT>0?HAB.ingeniero.comodidad.solo:1);
     if(a.modo==="uno")n=Math.min(lleno,n+va/r*2);else if(va>=r-0.05)n=lleno; // de a uno: la Ingeniera mete dos por vez
+    if(punto)n=lleno;
     if(n<1)return false;
   }
   if(c<1||k&&!(q.hay[k]>=1))return false;
   j.st.camT=0; // atacar corta el camuflaje
-  A.t=T;A.c=c-1;A.n=n-1;if(k)q.hay[k]--;
+  A.t=T;A.c=c-1;A.n=punto?n:n-1;if(k)q.hay[k]--;
   if(a.zona)q.lanza[id]=Math.min(4,(q.lanza[id]||0)+1);
   const vuela=a.vel?a.alcance/(a.vel*(0.45+0.55*clamp(s[4],0,1)))*1.6:0;
   q.salvas.push({id,a,ack:j.recibido,paso,fin:paso+Math.ceil((vuela+TIR.gracia)*60),de:null,ya:new Set(),max:a.vel?1:12,tope:tiroTope(j,a.dano*(a.perdigones||(a.ranura==="cuerpo"?Math.max(1,CONFIG.pelea.carga.dano[1]/1.6):1))*(a.duerme?1:CONFIG.combate.cabeza))});
@@ -102,7 +103,7 @@ function golpeVale(w,j,g){
   const [id,,,,,,,x,y,z,arma]=g,q=j.tir,e=w.enemigos.find(e=>e.id===id);
   if(!e||e.hp<=0||!golpeToca(e,x,y,z))return false;
   if(!arma){
-    const C=TIR_HAB[j.vocacion],s=j.st;if(!C||q.hab<1||Math.hypot(x-s.x,z-s.z)>C.r+(e.r||0)||!C.libre&&tapado(s.x,s.y+1,s.z,x,y,z))return false;
+    const C=TIR_HAB[j.vocacion],s=j.st;if(!C||q.hab<1||Math.hypot(x-s.x,z-s.z)>C.r+(e.r||0)||tapado(s.x,s.y+1,s.z,x,y,z))return false;
     q.hab--;g[1]=Math.min(g[1],tiroTope(j,C.h.dano));return true;
   }
   for(let i=q.salvas.length-1;i>=0;i--){ // del más nuevo al más viejo: el primero que pudo llegar

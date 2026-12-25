@@ -1,6 +1,6 @@
 /* Base común de toda la interfaz (se carga primero). Dos materiales:
    - la línea: el HUD es un plano de metro, sin cajas (css/hud.css). La placa queda para lo que se LEE en ventanas y paneles
-   - lona y cinta: equipo de campo, para lo que se TOCA (mochila, alijo, quién habla por radio)
+   - lona y cinta: las ventanas que todavía no pasan a la línea (libro, tablero, oficio, ajustes). La mochila ya pasó (css/inventario.css)
    Los colores tienen un solo significado: ocre = elegido o se puede hacer, óxido = peligro, musgo = mejora. Sin colores sueltos en los demás .css. */
 @font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(letra/barlow-condensed-500.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(letra/barlow-condensed-600.woff2) format("woff2")}
@@ -21,6 +21,6 @@
 .cinta{display:inline-block;padding:.16em .9em .12em;background:var(--tira),#cfc5a8;color:#1c1d19;font-family:var(--letrero);font-stretch:condensed;font-weight:700;text-shadow:none;transform:rotate(-.7deg);
   clip-path:polygon(0 0,100% 0,99% 18%,100% 34%,98.8% 52%,100% 70%,99.2% 86%,100% 100%,0 100%,1% 84%,0 66%,1.2% 48%,0 30%,.9% 14%)}
 /* botón de acero, igual en todas las ventanas */
-:is(#panel,#invita,#redCaida,#probador,#backpack,#libro) button{border:1px solid var(--linea);border-radius:0;background:var(--acero);color:var(--papel);font:inherit;font-stretch:condensed;padding:.4em 1em;cursor:pointer}
-:is(#panel,#invita,#redCaida,#probador,#backpack,#libro) button:hover:not(:disabled){background:#343933;border-color:var(--polvo)}
-:is(#panel,#invita,#redCaida,#probador,#backpack,#libro) :is(:focus-visible,.div-foco){outline:2px solid var(--ocre);outline-offset:1px}
+:is(#panel,#invita,#redCaida,#probador,#libro) button{border:1px solid var(--linea);border-radius:0;background:var(--acero);color:var(--papel);font:inherit;font-stretch:condensed;padding:.4em 1em;cursor:pointer}
+:is(#panel,#invita,#redCaida,#probador,#libro) button:hover:not(:disabled){background:#343933;border-color:var(--polvo)}
+:is(#panel,#invita,#redCaida,#probador,#libro) :is(:focus-visible,.div-foco){outline:2px solid var(--ocre);outline-offset:1px}

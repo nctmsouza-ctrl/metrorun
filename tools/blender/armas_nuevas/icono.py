@@ -1,8 +1,9 @@
-# Metrorunners · tools/blender/armas_nuevas/icono.py — ícono de la mochila (img/objetos/<arma>.png) con las texturas de verdad del arma
-# Uso: python tools/blender/armas_nuevas/icono.py bombeo [otra ...]   (lee modelos/a_<arma>.glb y escribe el .png de 256×128, sin fondo)
+# Metrorunners · tools/blender/armas_nuevas/icono.py — íconos de la mochila (img/objetos/<id>.webp) con los modelos de verdad del juego
+# Uso: python tools/blender/armas_nuevas/icono.py bombeo medkit [otro ...]   (lee modelos/a_<id>.glb, 512×256, o modelos/botin/o_<id>.glb, 256×256; sin fondo y recortado al borde. Pide bpy y pillow)
 import sys, os
 import bpy
 from mathutils import Vector
+from PIL import Image
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
 
 
@@ -14,8 +15,10 @@ def metros(g):
     return a["min"], a["max"]
 
 
-def icono(arma, res=(256, 128), desde=(1.0, -0.3, 0.35), margen=1.06):
-    g = os.path.join(RAIZ, "modelos", "a_" + arma + ".glb"); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=g)
+def icono(arma, margen=1.06):
+    g = os.path.join(RAIZ, "modelos", "a_" + arma + ".glb"); es = os.path.exists(g); res, desde = ((512, 256), (1.0, -0.3, 0.35)) if es else ((256, 256), (0.62, -1.0, 0.62))
+    if not es: g = os.path.join(RAIZ, "modelos", "botin", "o_" + arma + ".glb")
+    bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=g)
     sc = bpy.context.scene; o = max((o for o in sc.objects if o.type == "MESH"), key=lambda o: len(o.data.vertices))
     # juego (x, y, z) → Blender (x, −z, y), estirado a su medida real
     lo, hi = metros(g); A, B = Vector((lo[0], -hi[2], lo[1])), Vector((hi[0], -lo[2], hi[1])); V = [v.co.copy() for v in o.data.vertices]
@@ -33,7 +36,9 @@ def icono(arma, res=(256, 128), desde=(1.0, -0.3, 0.35), margen=1.06):
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.42, 0.44, 0.48, 1)
     sc.render.engine = "CYCLES"; sc.cycles.samples = 64; sc.cycles.max_bounces = 3; sc.render.film_transparent = True; sc.view_settings.view_transform = "Standard"
     sc.render.resolution_x, sc.render.resolution_y = res; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"
-    sc.render.filepath = os.path.abspath(os.path.join(RAIZ, "img", "objetos", arma + ".png")); bpy.ops.render.render(write_still=True); print("ícono", arma)
+    tmp = sc.render.filepath = os.path.join(bpy.app.tempdir, arma + ".png"); bpy.ops.render.render(write_still=True)
+    im = Image.open(tmp); b = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    im.crop((max(0, b[0] - 2), max(0, b[1] - 2), min(im.width, b[2] + 2), min(im.height, b[3] + 2))).save(os.path.join(RAIZ, "img", "objetos", arma + ".webp"), quality=90, method=6); print("ícono", arma)
 
 
 for a in sys.argv[1:]: icono(a)

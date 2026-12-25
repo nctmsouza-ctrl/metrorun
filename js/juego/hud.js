@@ -2,16 +2,13 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= HUD ================= */
-const ROL_RETRATO={atleta:"athlete",ingeniero:"engineer",medica:"medic",veterinario:"vet",grafitera:"artist",cantante:"singer",vecina:"vecina",trabajador:"trabajador"};
-// cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian.
+// cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian.
 function elegirVocacion(id){
   prog.voc=id;if(SOBREV.has(id))prog.sexo=SOBREV.get(id).sexo; // quien empieza como mujer u hombre lo sigue siendo con cualquier traje
   saveProg();
   vestirCuerpo(CUERPO,id);trajePone(CUERPO,trajeMio());
   if(!started&&typeof backpack!=="undefined")backpack.begin(); // sus armas (al continuar una partida, la mochila guardada las reemplaza)
-  $("pwrap").dataset.role=ROL_RETRATO[id];
 }
-$("pwrap").dataset.role=ROL_RETRATO[prog.voc];
 trajePone(CUERPO,trajeMio()); // con la partida ya leída (estado.js): el traje se va cargando desde el principio
 /* HUD que no estorba: una línea de ayuda los primeros segundos, y la hoja completa con F1 */
 let helpEnd=0,helpOn=false;const stageEl=$("stage");
@@ -66,7 +63,7 @@ function hudArma(){
   const a=armaInfo(),c=armaCargada(),r=armaReserva(),fuera=!started;
   if(armaEl.hidden!==fuera)armaEl.hidden=fuera;
   wT(armaN,a.nombre);
-  if(armaEl._id!==AR.id){armaEl._id=AR.id;armaI.style.backgroundImage="url(img/objetos/"+AR.id+".png)";}
+  if(armaEl._id!==AR.id){armaEl._id=AR.id;armaI.style.backgroundImage="url(img/objetos/"+AR.id+".webp)";}
   wT(armaB,a.mun||a.lanza?c:"—");wT(armaR,a.mun?"/ "+r:"");
   const b=enMano(),lz=b?["lanzable","lanzable2"].map(k=>b.ranura(k)).filter(k=>k&&k!==AR.id).map(k=>ARMAS[k].corto+" ×"+b.quantity(k)).join("\n"):"";
   const tz=lz?teclaVe("KeyG"):"";
@@ -75,6 +72,7 @@ function hudArma(){
   if(armaC._n!==n){armaC._n=n;armaC.classList.toggle("balas",n>1&&n<=40);armaC.style.setProperty("--n",n||1);armaC.style.setProperty("--h",n>20?".12em":".26em");} // más de 40: un trazo entero
   armaC.hidden=!n;wS(armaF,"width",n?pct(c/n*100):"0%");
   const vacia=!!a.mun&&c<=0;
+  {const p=st.puT>0&&!!a.mun;if(armaEl._p!==p){armaEl._p=p;armaEl.classList.toggle("punto",p);}} // arma a punto: el cargador en ocre mientras dura
   if(armaEl._v!==vacia){armaEl._v=vacia;armaEl.classList.toggle("vacia",vacia);}
   wS(armaT,"width",AR.rec?pct(AR.rec.t/AR.rec.dur*100):"0%");
   if(visorEl.hidden===!!AR.mira)visorEl.hidden=!AR.mira;
@@ -91,9 +89,9 @@ function hud(dt){const s=st;
     staEl.parentNode.classList.toggle("exh",s.exh);
   }
   hudArma();
-  wT(lvlEl,(prog.nombre?prog.nombre+" · ":"")+vocNombre(prog.voc,trajeOtro(trajeMio())));wT(lvbEl,String(prog.lvl));wT(nivEl,prog.lvl);
+  wT(lvlEl,(prog.nombre?prog.nombre+" · ":"")+vocNombre(prog.voc,trajeOtro(trajeMio())));wT(lvbEl,nivelTraje());wT(nivEl,prog.lvl);
   {const x=Math.round(prog.xp/need(prog.lvl)*100);if(nivEl._x!==x){nivEl._x=x;$("nivel").style.setProperty("--xp",x);}}
-  wS(xpiEl,"width",pct(prog.xp/need(prog.lvl)*100));
+  {const q=prog.trajes?.[prog.voc]||prog;wS(xpiEl,"width",pct(q.xp/need(q.lvl)*100));} // en la mochila, lo que lleva el traje puesto
   hudHab();
   if(started&&helpEnd===0&&!helpOn&&!stageEl._ayInit){stageEl._ayInit=1;
   helpEnd=performance.now()+14000;

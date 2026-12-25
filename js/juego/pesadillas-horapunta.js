@@ -46,11 +46,11 @@ function horTrepa(e,C,a,dt){
   for(const [j,t] of a.noSube)if(t<=dt)a.noSube.delete(j);else a.noSube.set(j,t-dt);
   const abajo=a.acc==="sale"||a.acc==="hunde";
   if(!abajo)for(const j of players){
-    const s=j.st;if(a.sube.has(j)||a.noSube.has(j)||s.agT>0||s.onGround||!pesSirve(j))continue;
+    const s=j.st;if(a.sube.has(j)||a.noSube.has(j)||s.agT>0||s.onGround||habLibre(j)||!pesSirve(j))continue;
     const [p,q]=pesRel(e,s.x,s.z),y=s.y-e.y;if(p>-5&&p<-2&&Math.abs(q)<1.7&&y>0.35&&y<8.5){s.zafa=false;a.sube.set(j,{t:C.sube*clamp((y-1.4)/9,0,0.45)});}
   }
   for(const [j,S] of a.sube){
-    if(!players.includes(j)||!pesSirve(j)){a.sube.delete(j);if(players.includes(j))pesAlarga(j);continue;}
+    if(!players.includes(j)||habLibre(j)||!pesSirve(j)){a.sube.delete(j);if(players.includes(j))pesAlarga(j);continue;}
     if(abajo){horSuelta(e,a,j,6);continue;}
     const s=j.st;if(s.zafa&&S.t>0.35){horSuelta(e,a,j,7);continue;}s.zafa=false;S.t+=dt;
     const [p,q,y]=horDonde(C,S.t),[x,z]=horMundo(e,p,q);

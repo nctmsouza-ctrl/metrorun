@@ -202,7 +202,6 @@ function redEnemigosEstado(m){
     const e=ZR.porId.get(id);
     if(e){
       ZR.porId.delete(id);e.hp=0;
-      if(charge&&charge.e===e)charge.ph=1;
       if(e.g.visible)zCorpse(e);
       if(e.jx==="manoteo")pesDevuelve(e);
       removeEnemy(e);

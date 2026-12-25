@@ -30,7 +30,6 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 ## Pendientes chicos
 - Munición en red: lo que se recoge lo declara cada PC; el servidor solo limita el ritmo (`docs/red.md`).
 - En el duelo, habilidades, fuego y granadas no dañan al rival.
-- Las tres habilidades se tienen desde el nivel 1: falta repartirlas.
 - Voz para Elisa, don Washington y las misiones que siguen.
 - La música de fondo es provisoria: no sirve para vender el juego (`docs/arte-y-sonido.md`).
 - Después de la meta de la primera hora: puertas con llave, tablones y persiana en algunas casas y locales del Maipú real (Matías dijo que sí, 2026-12-24). Ya están hechas en `js/mundo/puertas.js`, con la escena `?prueba=puertas`; hoy el mapa no tiene ninguna.

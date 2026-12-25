@@ -83,7 +83,7 @@ class Cuerpo:
         V=s.V if V is None else V; e=np.array([lado,1,1.]); m=np.diag(e); j=V[np.unique(mh.Q4[mh.G=='joint-'+GR_[t]['j'][0]])].mean(0); b='spine01' if t=='D' else 'root'
         ho=(s.lleva(j[None],s.W[[cKDTree(s.V).query(j)[1]]]*0+np.eye(len(PRIN))[[PRIN.index('clavicle.R' if t=='D' else 'pelvis.R')]])[0] if lado>0 else s.lleva((j*e)[None],np.eye(len(PRIN))[[PRIN.index('clavicle.L' if t=='D' else 'pelvis.L')]])[0]) if ho is None else np.asarray(ho,'f8')
         co,mu=np.asarray(co,'f8'),np.asarray(mu,'f8'); rz=(m@s.R[b]@m).T; corta=corta if corta is not None else ([((.75,0,0),(1,0,0)),((0,0,3.6),(0,0,1))] if t=='D' else [((0,0,1.6),(0,0,-1)),((.06,0,0),(1,0,0))])
-        r=miembro_real(V,t,ho*e,co*e,mu*e,np.asarray(frente)*e,rz,g,re=re,su=su,he=he,sem=sem,fina=fina,corta=corta); r=r if lado>0 else espejo(*r); p,n,A,W,pl=r; nube_p(C,p,n,A,W,k,pl)
+        r=miembro_real(V,t,ho*e,co*e,mu*e,np.asarray(frente)*e,rz,g,re=re,su=su,he=he,sem=sem,fina=fina,corta=corta); r=r if lado>0 else espejo(*r); p,n,A,W,pl=r; s.ult=(p[::3].astype('f4'),W[::3].astype('f4')); nube_p(C,p,n,A,W,k,pl)
         u=(co-ho)/np.linalg.norm(co-ho); d=(mu-co)/np.linalg.norm(mu-co); x=u-d; x/=np.linalg.norm(x)+1e-9; q=g[1]*.42*hueso
         if hueso: C.eli(co+x*q*.5,(q*.75,)*3,k=q); C.linea([mu-d*g[2]*1.2,mu],[g[2]*.42,g[2]*.40],g[2]*.4); C.eli(mu,(g[2]*.42,)*3,k=.4)
         return ho,co,mu,x

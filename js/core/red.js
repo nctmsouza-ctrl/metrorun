@@ -100,7 +100,7 @@ function redInfo(){
   if(!enRed)return;
   const yo=red.jugadores.length<2?" · invita desde Ajustes ("+teclaVe("KeyT")+")":"";
   const el=$("redInfo");el.textContent="PARTIDA "+red.codigo+" · "+red.jugadores.length+"/"+red.max+yo;
-  for(const j of red.jugadores){const i=document.createElement("i");i.style.setProperty("--c","#"+(HCOL[j.vocacion]??0x5a5c53).toString(16).padStart(6,"0"));el.append("\n",i,jugadorNombre(j)+" · "+vocInfo(j.vocacion).nombre+(j.id===red.id?" (tú)":""));}
+  for(const j of red.jugadores){const i=document.createElement("i");i.style.setProperty("--c","#"+(HCOL[j.vocacion]??0x5a5c53).toString(16).padStart(6,"0"));el.append("\n",i,jugadorNombre(j)+" · "+vocNombre(j.vocacion,trajeOtro(j.traje|0))+(j.id===red.id?" (tú)":""));}
 }
 
 /* ---- predicción ---- */
@@ -151,7 +151,7 @@ function redXP(n){
   const falta=Math.round(d-red.xpBase);if(!falta)return;
   red.med.xp.push(falta);
   if(falta>0){addXP(falta);st.hp=ZR.hp;return;}
-  const p={lvl:1,xp:0};sumarXP(p,Math.max(0,xpTotal()+falta));prog.lvl=p.lvl;prog.xp=p.xp;st.hp=ZR.hp;saveProg();
+  const p={lvl:1,xp:0};sumarXP(p,Math.max(0,xpTotal()+falta));prog.lvl=p.lvl;prog.xp=p.xp;trajeSuma(prog,falta);st.hp=ZR.hp;saveProg();
 }
 // llegó el estado del servidor: ¿coincide con lo que predije para ese mismo comando?
 function redEstado(m){
@@ -163,6 +163,7 @@ function redEstado(m){
   red.base=y;
   redOtrosEstado(m);
   redEnemigosEstado(m);
+  perrosRecibe(m);
   if(m.p)redPuertas(m.p);
   if(m.du)dueloEstado(m.du);
   redCaidas(m.c||[]);

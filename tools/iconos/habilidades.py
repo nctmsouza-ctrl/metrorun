@@ -44,17 +44,19 @@ def iconos(v, c, s):
         'extra': [t('M34 9C46 12 53 20 54 31', PAPEL, 3, 2.4), f('M47 30L61 30L54 41Z', PAPEL, 2.4), t('M38 20L44 12M46 24L54 17', SOMBRA, 2.4, 2)] + persona(c, (17, 17), ['M20 26L29 42', 'M20 28L31 25L37 31', 'M18 28L9 34L13 42', 'M29 42L42 44L46 56', 'M29 42L20 49L10 56'], 6.5)}
     if v == 'ingeniero': return {
         'tactica': [t('M28 36L15 57M28 36L41 57M28 36L28 55', ACERO, 4.4), f(caja(14, 20, 26, 17), c), f('M14 31L40 31L40 37L14 37Z', s, 0), f(caja(40, 24, 9, 6), ACERO), f(caja(20, 11, 11, 9), FIERRO), t('M53 27L62 27', PAPEL, 2.6, 2.4), t('M52 17L60 13M52 37L60 41', OCRE, 2.6, 2.4)],
-        'comodidad': [f(caja(7, 29, 40, 22), c), f(caja(7, 44, 40, 7), s, 0), t('M5 54L49 54', FIERRO, 4), f(mover(RAYO, 22, 39, .72), PAPEL, 2.6), t('M34 35L42 35M34 40L42 40', O, 2, 0), t('M53 54L53 20', ACERO, 3.4), f('M44 10L62 10L58 21L48 21Z', PAPEL), t('M42 5L38 2M40 14L34 15M53 5L53 2', OCRE, 2.4, 2)],
+        'comodidad': [f('M20 20L42 14L42 24L46 54L24 60L20 34Z', c), f('M24 50L45 44L46 54L24 60Z', s, 0), t('M25 31L39 27M26 38L40 34', O, 2, 0), f('M22 19L22 12L37 6L42 8L42 14Z', PAPEL), t('M22 13L36 8', OCRE, 2.4, 0), t('M8 46C3 32 7 18 14 11', PAPEL, 3.2, 2.4), f('M8 5L20 6L15 17Z', PAPEL, 2.4), t('M50 20L57 16M52 30L60 30M51 39L58 43', OCRE, 2.6, 2.4)],
         'definitiva': [('g', [t(circ(32, 48, 27, 10), c, 3.2), t(circ(32, 48, 15, 5), s, 2.6)]), f('M35 3L17 29L28 29L23 49L47 23L35 23L43 3Z', PAPEL), t('M12 26L7 33L13 35L8 42', OCRE, 2.6, 2.4), t('M52 24L58 30L52 34L58 41', OCRE, 2.6, 2.4)],
         'extra': [t('M14 4L14 60M50 4L50 60', s, 4.4, 2.6), f('M8 8L56 8L54 23L10 23Z', ACERO), f('M10 26L54 26L52 40L12 40Z', c), f('M12 43L52 43L48 57L16 57Z', ACERO), f('M10 18L54.5 18L54 23L10 23ZM11.4 35.5L52.6 35.5L52 40L12 40ZM14.6 52.5L49.4 52.5L48 57L16 57Z', FIERRO, 0)] + [f(circ(x, y, 1.9), O, 0) for x, y in ((14, 13), (50, 13), (16, 31), (48, 31), (18, 48), (46, 48))] + [t('M27 11L33 16L30 21', O, 2, 0)]}
     if v == 'medica': return {
         'tactica': [f('M55 4L60 9L49 20L44 15Z', c), f('M46 8L56 18L52 22L42 12Z', s, 2.4), f('M41 15L49 23L27 45L19 37Z', PAPEL), f('M33 23L41 31L27 45L19 37Z', c, 0), t('M23 41L6 58', ACERO, 2.6, 2.6), cruz(49, 47, 10.5)],
         'comodidad': [f(caja(17, 26, 30, 31), PAPEL), f(caja(40, 27.5, 5.5, 28), SOMBRA, 0), t('M21 33L43 33M21 38L43 38', FIERRO, 2, 0), f(caja(21, 18, 22, 8), FIERRO), cruz(32, 48, 6.5), t('M23 13C18 9 28 7 23 2M32 13C27 9 37 7 32 2M41 13C36 9 46 7 41 2', c, 2.8, 2.4), t('M4 37L13 37M4 46L13 46', SOMBRA, 2.6, 2), f('M9 33L15 37L9 41Z', SOMBRA, 2), t('M51 37L60 37M51 46L60 46', c, 2.6, 2)],
-        'definitiva': [f('M32 56C8 39 5 30 5 22C5 8 24 5 32 18C40 5 59 8 59 22C59 30 56 39 32 56Z', c), f('M56 25C54 33 47 40 32 52C50 43 59 33 56 25Z', s, 0), t('M5 32L20 32L25 22L32 42L38 27L41 32L59 32', PAPEL, 3.6)]}
+        'definitiva': [f('M32 56C8 39 5 30 5 22C5 8 24 5 32 18C40 5 59 8 59 22C59 30 56 39 32 56Z', c), f('M56 25C54 33 47 40 32 52C50 43 59 33 56 25Z', s, 0), t('M5 32L20 32L25 22L32 42L38 27L41 32L59 32', PAPEL, 3.6)],
+        'extra': [t('M3 22L16 22M2 32L12 32M4 42L14 42', SOMBRA, 2.8, 2)] + persona(c, (39, 14), ['M35 23L27 39', 'M36 25L48 31L55 25', 'M34 25L23 25L18 33', 'M27 39L38 45L36 58', 'M27 39L20 49L9 50'], 6.5) + [cruz(52, 47, 9.5)]}
     if v == 'veterinario': return {
         'tactica': perro(23, 40, 1.22, c, c) + [('g', [t(circ(50, 14, 8), OCRE, 3), t('M50 2L50 9M50 19L50 26M38 14L45 14M55 14L62 14', OCRE, 3)])],
         'comodidad': pata(14, 51, 1.05, c) + pata(27, 35, 1.05, c) + pata(15, 19, .95, s) + [f(caja(38, 12, 21, 15), OCRE), f('M38 12L42 5L55 5L59 12Z', '#b08a28'), f(caja(46, 15, 5, 5), O, 0), t('M40 43L47 35', PAPEL, 3), f('M51 31L49 40L42 34Z', PAPEL, 2)],
-        'definitiva': perro(12, 22, .74, s, s) + perro(52, 22, .74, s, s) + perro(32, 40, 1.2, c, c)}
+        'definitiva': perro(12, 22, .74, s, s) + perro(52, 22, .74, s, s) + perro(32, 40, 1.2, c, c),
+        'extra': perro(24, 24, 1.05, c, c) + [t('M6 55L38 55', PAPEL, 7), f(circ(48, 53, 6), PAPEL), f('M47 6L60 21L52 21L52 38L42 38L42 21L34 21Z', OCRE)]}
     if v == 'grafitera': return {
         'tactica': [f('M30 5C34 14 39 8 41 16C50 10 53 15 48 23C61 22 62 30 52 33C62 40 55 47 47 43C48 56 40 58 36 49C32 61 22 60 24 48C13 54 6 47 16 39C2 38 3 29 14 28C5 19 12 12 22 19C21 9 26 3 30 5Z', c), f(circ(55, 10, 3.4), c, 2.4), f(circ(8, 55, 3), c, 2.4), f(circ(32, 33, 13.5), PAPEL), f('M20 38C26 44 38 44 44 38C42 45 37 46.5 32 46.5C27 46.5 22 45 20 38Z', SOMBRA, 0), t('M25 28L30 33M30 28L25 33M35 28L40 33M40 28L35 33', O, 2.8, 0)],
         'comodidad': [f('M4 32L26 10L26 22L42 22L42 42L26 42L26 54Z', c), f('M26 42L42 42L42 36L12 36Z', s, 0), t('M31 44L31 52M37 44L37 49', c, 3, 2.4), f(caja(48, 30, 12, 27), PAPEL), f(caja(48, 39, 12, 9), c, 0), f(caja(50, 23, 8, 7), ACERO), t('M47 22L45 17M51 17L51 12M56 18L59 13', SOMBRA, 2.2, 2)],
@@ -63,7 +65,8 @@ def iconos(v, c, s):
     return {
         'tactica': [f('M4 24L13 24L27 11L27 53L13 40L4 40Z', c), f('M4 34L13 34L27 46L27 53L13 40L4 40Z', s, 0)] + [t(arco(24, 32, r, -a, a), col, 4.4) for r, a, col in ((13, 36, PAPEL), (23, 40, c), (33, 42, s))],
         'comodidad': parlante(21, 14, 22, 42, c, s) + [t(arco(24, 30, 15, 145, 215), PAPEL, 2.8, 2.4), t(arco(40, 30, 15, -35, 35), PAPEL, 2.8, 2.4), f('M2 44L10 49L2 54Z', OCRE, 2.4), f('M62 44L54 49L62 54Z', OCRE, 2.4), f('M27 1L37 1L32 8Z', OCRE, 2.4)],
-        'definitiva': [t(f'M{32+20*math.cos(a):.1f} {24+20*math.sin(a):.1f}L{32+28*math.cos(a):.1f} {24+28*math.sin(a):.1f}', OCRE, 3, 2.4) for a in (math.radians(g) for g in (-170, -135, -45, -10, 25, 155))] + [f('M25 33L39 33L36 60L28 60Z', FIERRO), f(circ(32, 21, 13.5), PAPEL), t('M22 15L42 27M28 9L45 20M19 22L36 32M42 15L22 27M36 9L19 20M45 22L28 32', SOMBRA, 1.6, 0), f(caja(22, 31, 20, 6.5), c)]}
+        'definitiva': [t(f'M{32+20*math.cos(a):.1f} {24+20*math.sin(a):.1f}L{32+28*math.cos(a):.1f} {24+28*math.sin(a):.1f}', OCRE, 3, 2.4) for a in (math.radians(g) for g in (-170, -135, -45, -10, 25, 155))] + [f('M25 33L39 33L36 60L28 60Z', FIERRO), f(circ(32, 21, 13.5), PAPEL), t('M22 15L42 27M28 9L45 20M19 22L36 32M42 15L22 27M36 9L19 20M45 22L28 32', SOMBRA, 1.6, 0), f(caja(22, 31, 20, 6.5), c)],
+        'extra': [f(circ(24, 38, 19, 17), c), f('M5 38C5 58 43 58 43 38C43 50 5 50 5 38Z', s, 0), f(circ(24, 32, 18, 11), PAPEL), t('M14 14L28 31M37 11L27 30', '#b08a28', 3.6), f(circ(28, 31, 3), OCRE, 2), f('M44 20L53 20L62 32L53 44L44 44L52 32Z', OCRE)]}
 
 def svg(v, L):
     c, s = VOC[v]
