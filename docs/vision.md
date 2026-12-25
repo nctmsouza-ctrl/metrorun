@@ -20,7 +20,7 @@ Al día con lo que dijo Matías hasta el 2026-12-24. Si algo choca, vale lo más
 - **Ciclo:** refugio, salir con una misión como ancla, desviarse a explorar, volver por aire, munición, noche o misión cumplida, mejorar.
 - **Meta de la historia:** habilitar el metro para un solo viaje y salir de Maipú, en cinco misiones largas (`refugio-y-campana.md`).
 - **El coop es el estándar**, hasta 6 personas. Jugar solo es una sala de uno.
-- **Seis personajes, cinco oficios:** atleta, ingeniero, médica, veterinario y artista (grafitera o cantante). No se rehacen en clases nuevas.
+- **Seis personajes, cinco oficios:** atleta, ingeniero, médica, veterinario y artista (grafitera o músico). No se rehacen en clases nuevas.
 - **Profundidad en capas:** entrar es simple; lo hondo aparece con el nivel y el refugio. Nivel máximo 80.
 - **Noche:** más peligro y mejor botín, no más botín. Las piezas para mejorar la base salen de noche.
 - **Sin moneda:** trueque. Más saqueo que fabricación. El botín es de todos y no se duplica.

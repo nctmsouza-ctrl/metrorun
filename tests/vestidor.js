@@ -35,6 +35,9 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
 
     // la ventana: de mujer a hombre, ponerse el de ingeniero, y volver
     const armas = () => p.evaluate(() => Object.keys(ARMAS).filter(k => backpack.quantity(k)).join());
+    // se llama músico, o música si lleva el cuerpo de mujer; en ninguna parte de la ventana dice cantante
+    await p.evaluate(() => useCur.fn()); await p.click('#oficio label:has([value=cantante])'); const musico = []; for (const c of ['m', 'f']) { await p.click('#oficio .figura label:has([value=' + c + '])'); await p.waitForTimeout(500); musico.push(await p.evaluate(() => $('oficio').querySelector('h3').textContent + (/cantante/i.test($('oficio').innerText) ? '!' : ''))); }
+    await foto('musica'); prueba('musico', musico.join() === 'Músico,Música' && await p.evaluate(() => vocInfo('cantante').nombre === 'Músico'), musico); await p.click('#oficio .luego');
     const antes = await armas(); await p.evaluate(() => { backpack.gastar('subfusil'); backpack.gastar('subfusil'); useCur.fn(); }); await p.click('#oficio label:has([value=ingeniero])'); await p.waitForTimeout(1500); await foto('panel-hombre'); await p.click('#oficio .figura label:has([value=f])'); await p.waitForTimeout(1200); await foto('panel-mujer');
     const panel = await p.evaluate(() => { const r = $('oficio').querySelector('section'); return { cabe: r.scrollHeight <= r.clientHeight + 1 && r.scrollWidth <= r.clientWidth + 1, h3: r.querySelector('h3').textContent, nivel: r.querySelector('.nivel').textContent, armas: r.querySelector('.armas').textContent, boton: r.querySelector('[type=submit]').textContent, cerradas: [...r.querySelectorAll('li.porganar small')].map(q => q.textContent).join() }; });
     prueba('ventana', panel.cabe && panel.h3 === 'Ingeniera' && /nivel 1 /.test(panel.nivel) && /clavadora/.test(panel.armas) && /ballesta/.test(panel.armas), panel);
