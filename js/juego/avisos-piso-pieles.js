@@ -26,7 +26,7 @@ float D=d+(n-.5)*.42,en=smoothstep(-.02,.1,D),ep=smoothstep(-.30,.55,d+(n-.5)*1.
 float gz=re?1.25:.88,gt=t/gz+(no(vec2(s*.22,5.))-.5)*.9,G=floor(gt),u=fract(gt),lg=re?3.4:4.6,sg=s/lg+h1(vec2(G,9.1))*7.,S=floor(sg),v=fract(sg),h=h1(vec2(G,S));
 float q1=u*6.-1.,id=floor(q1),g=abs(fract(q1)-.5+(no(vec2(s*3.1,id*4.+G))-.5)*.30)*gz/6.,dd=h1(vec2(id,G+S*3.));
 float va=smoothstep(k*1.5+.03,k*1.5-.05,av+h*.34),ta=smoothstep(.02+.12*dd,.16+.12*dd,v)*smoothstep(.98-.2*dd,.72-.2*dd,v),on=step(0.,q1)*step(q1,4.)*step(re?.30:.12,h)*va*en*ta;
-float w=(.006+.022*k)*(.45+.8*dd)*(.35+1.2*n3)*on,co=smoothstep(w+.007,w*.5,g)*step(.002,w),ce=smoothstep(w+.055,w,g)*step(.002,w)*(.25+1.1*n3);
+float w=(.006+.022*k)*(.45+.8*dd)*(.35+1.2*n3)*on,px=length(fwidth(vW))*.6+1e-4,co=smoothstep(w+.007+px,w*.5-px*.3,g)*step(.002,w)*min(1.,w*2./px),ce=smoothstep(w+.055,w,g)*step(.002,w)*(.25+1.1*n3);
 float bo=smoothstep(.045,.01,abs(D-.06))*smoothstep(0.,.12,k)*step(.42,n2)*.8;
 float pol=ep*(.12+.22*k)*(.30+1.*n)*(.5+.5*va)+on*.12*k;vec3 c=vec3(.74,.71,.64)*(.70+.55*n2)*(uLuz*.9+.17);float a=max(pol,ce*.80);
 c=mix(c,vec3(.030,.027,.024),max(co*.9,bo));a=max(a,max(co*.9,bo*.85));vec3 br=luz*0.;float a2=0.;a*=f;`;
