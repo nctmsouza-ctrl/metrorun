@@ -143,7 +143,7 @@ Object.assign(JEFX.elisa,{anima:filAnima,cae:filCae,caidos:filCaidos,borra:filBo
 function updFiltro(dt){
   const G=FIL.g;if(!started||!G)return;
   const p=FIL.p,F=FIL_F,metro=enMetro(players[0]),abajo=!metro&&filDentro(st);
-  if(!enRed&&!paused){filAbre(p,AVZ.a,EV.e);for(const e of filPaso(p,dt,players))filSuceso(e);filReja(p);}
+  if(!enRed&&!paused){filAbre(p,AVZ.a,EV.e,LIN.p);for(const e of filPaso(p,dt,players))filSuceso(e);filReja(p);}
   FIL.e=enRed?enemies.find(e=>e.jx==="elisa"&&e.hp>0)||null:p.el;
   if(FIL.ac!==p.acc){FIL.ac=p.acc;FIL.acT=0;if(p.acc==="aviso"&&FIL.e){filRespira(1.6);const v=clamp(1.1-Math.hypot(FIL.e.x-st.x,FIL.e.z-st.z)/26,0,1);_noiseBurst(1.1,240,"lowpass",0.8,0.16*v,90);}}FIL.acT+=dt;
   if(p.abierta&&!FIL.abrio&&RUBEN_RADIO.inicio<=0){FIL.abrio=true;rubenAsigna();}

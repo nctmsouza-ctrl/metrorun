@@ -4,7 +4,7 @@
    atraso; aquí solo se anota si lo ganó. El lado del navegador está en js/juego/misiones-red.js.
    Se carga también en el navegador (MISR y misionCarga los usa redPaso). Script clásico: el orden de carga de index.html importa. */
 "use strict";
-const MISR={torre:null,estanque:null,zonas:null,conductor:null,intro:null,filtro:null,senal:null,caceria:null}; // las de la sala que se está simulando (en el navegador, las de mi partida)
+const MISR={torre:null,estanque:null,zonas:null,conductor:null,intro:null,filtro:null,linea:null,senal:null,caceria:null}; // las de la sala que se está simulando (en el navegador, las de mi partida)
 const MIS_={cerca:1.8,alto:2.6,margen:6,cola:24,premio:130}; // m de holgura · m de altura · s de más para el minijuego · acciones en cola · m para recibir el premio
 const misId=j=>j.id<0?0:j.id; // en el navegador el jugador propio se llama 0 en las reglas
 const misionCarga=j=>!!MISR.torre&&MISR.torre.cargas.has(misId(j));
@@ -29,12 +29,12 @@ function misionesGuardadas(g){
     if(E&&C.baterias.every(vale))r.torre.escondites=Object.fromEntries(C.baterias.map(q=>{const p=E[q.id];return[q.id,{piso:p.piso,x:p.x,y:MT.y(p.piso),z:p.z,pista:p.pista}];}));
   }
   if(e&&[0,1,2,3,4,5].includes(e.fase)&&[0,1,2].includes(e.nivel))r.estanque={fase:e.fase,nivel:e.nivel,sello:!!e.sello,leida:!!e.leida,rota:!!e.rota,destino:eqLado(e.destino),av:e.av>=1?1:0,oida:!!e.oida,bomba:!!e.bomba};
-  r.intro=g&&g.intro;r.conductor=g&&g.conductor;r.filtro=g&&g.filtro;r.senal=g&&g.senal;r.resc=g&&g.resc; // nuevoConductor, nuevoFiltro y nuevaSenal solo toman de ahí lo que tiene sentido
+  r.intro=g&&g.intro;r.conductor=g&&g.conductor;r.filtro=g&&g.filtro;r.linea=g&&g.linea;r.senal=g&&g.senal;r.resc=g&&g.resc; // nuevoConductor, nuevoFiltro y nuevaSenal solo toman de ahí lo que tiene sentido
   return r;
 }
 function misionesNuevas(g){
   g=misionesGuardadas(g);
-  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),resc:nuevoRescate(g.resc),zona:nuevaZona(),pend:nuevoPend(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),senal:nuevaSenal(g.senal),caceria:nuevaCaceria(),calle:calleNueva(),ev:[],texto:{}};
+  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),resc:nuevoRescate(g.resc),zona:nuevaZona(),pend:nuevoPend(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),linea:nuevaLinea(g.linea),senal:nuevaSenal(g.senal),caceria:nuevaCaceria(),calle:calleNueva(),ev:[],texto:{}};
   m.torre.accesos.forEach((c,i)=>{const q=c.q;c.caja=MIS_CAJAS[i]||(MIS_CAJAS[i]=addBox(q.x,-60,q.z,q.w,1,q.d,"b"));});
   if(AVZ_.torre.ascensor){const [x,z,w,h]=avzAscVano();m.torre.ascCaja=MIS_CAJAS.asc||(MIS_CAJAS.asc=addBox(x,0,z,w,h,0.12,"b"));}
   return m;
@@ -42,7 +42,7 @@ function misionesNuevas(g){
 // deja el mapa como lo tiene esta sala. Va antes de mover a sus jugadores
 function misionesPoner(w,dt){
   const m=w.mis;
-  MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;MISR.conductor=m.conductor;MISR.intro=m.intro;MISR.filtro=m.filtro;MISR.senal=m.senal;MISR.caceria=m.caceria;conCajas(m.conductor);trenCajas(m.conductor,w.alijo);viaPoner(m.estanque);filReja(m.filtro);
+  MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;MISR.conductor=m.conductor;MISR.intro=m.intro;MISR.filtro=m.filtro;MISR.linea=m.linea;MISR.senal=m.senal;MISR.caceria=m.caceria;conCajas(m.conductor);trenCajas(m.conductor,w.alijo);viaPoner(m.estanque);filReja(m.filtro);
   for(const c of m.torre.accesos)avzCaja(m.torre,c);
   avzAscCaja(m.torre);
   avanzadaSegura(m.torre);
@@ -65,12 +65,13 @@ const misionValida=u=>Array.isArray(u)&&u.length<=MIS_.cola&&u.every(q=>Array.is
 function misionUsar(m,j,[mis,que,dato],js,ev){
   const t=m.torre,e=m.estanque,hay=mis==="torre"?t:mis==="estanque"?e:null;
   if(mis==="intro"){introUsar(m.intro,j,que,dato,js);return;}
-  if(mis!=="resc"&&mis!=="conductor"&&mis!=="zona"&&mis!=="pend"&&mis!=="filtro"&&mis!=="senal"&&mis!=="caceria"&&!hay)return;
+  if(mis!=="resc"&&mis!=="conductor"&&mis!=="zona"&&mis!=="pend"&&mis!=="filtro"&&mis!=="linea"&&mis!=="senal"&&mis!=="caceria"&&!hay)return;
   if(j.st.hp<=0||j.st.inmovil)return;
   if(mis==="zona"){const r=zonaUsar(m.zona,redMundo.alijo,j,que,dato);if(r)ev.push(r);return;}
   if(mis==="pend"){const r=pendUsar(m.pend,redMundo.alijo,j,que);if(r)ev.push(r);return;}
   if(mis==="conductor"){const r=conUsar(m.conductor,j,que,dato,redMundo.alijo);if(r)ev.push(r);return;}
   if(mis==="filtro"){const r=filUsar(m.filtro,j,que,dato);if(r)ev.push(r);return;}
+  if(mis==="linea"){const r=linUsar(m.linea,j,que,dato);if(r)ev.push(r);return;}
   if(mis==="senal"){const r=senUsar(m.senal,j,que,dato);if(r)ev.push(r);return;}
   if(mis==="caceria"){const r=cazUsar(m.caceria,j,que,dato);if(r)ev.push(r);return;}
   if(que==="suelta"){if(hay)hay.trabajos.delete(j.id);return;}
@@ -101,7 +102,7 @@ function misionXP(c,n,js){
 // un paso de las misiones de una sala, dentro de su mundo: aquí aparecen y piensan los zombis de las oleadas
 function redPasoMisiones(w,js,dt){
   redEnMundo(w,js,()=>{
-    const m=w.mis,ev={torre:[],estanque:[],resc:[],zona:[],pend:[],conductor:[],intro:[],filtro:[],senal:[],caceria:[]};if(w.duelo)m.resc.on=false;
+    const m=w.mis,ev={torre:[],estanque:[],resc:[],zona:[],pend:[],conductor:[],intro:[],filtro:[],linea:[],senal:[],caceria:[]};if(w.duelo)m.resc.on=false;
     for(const j of js)for(const u of j.usos.splice(0))if(Object.hasOwn(ev,u[0]))misionUsar(m,j,u,js,ev[u[0]]);
     if(introActiva(m.intro)){ // mientras dura, la ciudad espera: solo corre ella
       if(introPaso(m.intro,dt,js)==="todo")for(const j of js)if(!j.st.pm)pmPoner(j.st,PMR.pasos[0].a); // se la saltaron: directo al refugio
@@ -113,12 +114,14 @@ function redPasoMisiones(w,js,dt){
     conAbre(m.conductor,m.filtro);
     ev.conductor.push(...conPaso(m.conductor,dt,js,w.alijo));
     for(const e of ev.conductor)if(e.t==="lista"){e.xp={};for(const j of js){e.xp[j.id]=CN_.xp;if(sumarXP(j.prog,CN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
-    filAbre(m.filtro,m.torre,m.estanque);ev.filtro.push(...filPaso(m.filtro,dt,js));
+    linAbre(m.linea,m.estanque,w.alijo);ev.linea.push(...linPaso(m.linea,dt,js));linHora(w,m.linea);
+    for(const e of ev.linea)if(e.t==="hecha"){linPaga(w.alijo,e.id);e.xp={};for(const j of js){e.xp[j.id]=LIN_.xp;if(sumarXP(j.prog,LIN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
+    filAbre(m.filtro,m.torre,m.estanque,m.linea);ev.filtro.push(...filPaso(m.filtro,dt,js));
     for(const e of ev.filtro)if(e.t==="dice"){e.xp={};for(const j of js){e.xp[j.id]=FIL_.xp;if(sumarXP(j.prog,FIL_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
     senAbre(m.senal,m.filtro,m.conductor);ev.senal.push(...senPaso(m.senal,dt,js));
     for(const e of ev.senal)if(e.t==="hecha"){e.xp={};for(const j of js){e.xp[j.id]=SEN_.xp;if(sumarXP(j.prog,SEN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
     ev.caceria.push(...cazPaso(m.caceria,dt,js,w.alijo));
-    zonaDon(w.alijo,m.conductor.fase);estanqueDon(w.alijo,m.estanque);senalDon(w.alijo,m.senal);
+    zonaDon(w.alijo,m.conductor.fase);estanqueDon(w.alijo,m.estanque);lineaDon(w.alijo,m.linea);senalDon(w.alijo,m.senal);
     ev.zona.push(...zonaPaso(m.zona,dt,js),...zonasReloj(m.zona,w.alijo,dt));
     for(const e of ev.zona)if(e.t==="cumple")for(const j of js)if(sumarXP(j.prog,ZON_.xp))j.st.hp=hpMax(j.prog); // a todos, estén donde estén
     if(!w.duelo&&!w.prueba)pendPaso(m.pend,w.alijo,dt,js);
@@ -148,6 +151,7 @@ function misionesFoto(m,alijo,bultos,hum,suelo){
     conductor:JSON.stringify(conFoto(m.conductor)),
     intro:JSON.stringify(introFoto(m.intro)),
     filtro:JSON.stringify(filFoto(m.filtro)),
+    linea:JSON.stringify(linFoto(m.linea)),
     senal:JSON.stringify(senFoto(m.senal)),
     caceria:JSON.stringify(cazFoto(m.caceria)),calle:JSON.stringify(calFoto(m.calle))
   };

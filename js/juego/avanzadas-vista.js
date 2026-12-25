@@ -116,9 +116,9 @@ function avzHueco(){
   wS(avzNegro,"opacity",Math.min(1,st.huT*5,(st.huD-st.huT)*5));
 }
 /* ---- subir por fuera: W sube, S baja, salto suelta ---- */
-function avzTrepa(d){
+function avzTrepa(d,n=0){ // n: cuál escala (TREPAS, torre-mover.js)
   if(MJ.g)return;
-  if(enRed)red.usar=d>0?TREPA_SUBE:TREPA_BAJA;else trepaEmpezar(st,d);
+  if(enRed)red.usar=(d>0?TREPA_SUBE:TREPA_BAJA)+2*n;else trepaEmpezar(st,d,n);
 }
 
 /* ---- piezas del mundo ---- */
@@ -275,7 +275,7 @@ function avzTextoGanada(a){
 function updAvanzadas(dt){
   if(!AVZ.on||!started)return;
   avzHueco();
-  if(st.trF===1||st.trF===4)cam.yaw+=torreGiro(cam.yaw,trepaDe(AVZ.C.trepa).g)*Math.min(1,8*dt); // la cámara queda a la espalda
+  if(st.trF===1||st.trF===4)cam.yaw+=torreGiro(cam.yaw,trepaDe((TREPAS[st.trN]||TREPAS[0]).q).g)*Math.min(1,8*dt); // la cámara queda a la espalda
   if(!paused&&escenas.current==="superficie"){
     rubenPaso(dt);
     if(!enRed){const L=avanzadaPaso(AVZ.a,dt);avzRuido(L);avzContar(L);

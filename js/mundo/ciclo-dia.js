@@ -36,6 +36,9 @@ const CICLO=(function(){
   // en red manda el reloj de la partida: para todos es de noche a la vez. ?hora= en la dirección sigue mandando en ese PC
   function sincroniza(h,quieta){if(fija==null){if(quieta)fija=h;else t0=performance.now()/1000-(h-C.horaInicio)*C.diaMinutos*60/24;}}
 
+  // lo contrario de sincroniza(h,1): el reloj vuelve a andar desde h (linea-vista.js)
+  function suelta(h){if(fija!=null&&pedida==null){fija=null;sincroniza(h);}}
+
   const col=a=>new THREE.Color(a[0],a[1],a[2]);
   const tmp=new THREE.Color();
   const NIEBLA_NOCHE=col(C.color.nieblaNoche),AMB_NOCHE=col(C.color.ambienteNoche),NIEBLA_DIA=col(C.color.nieblaDia),NIEBLA_TARDE=col(C.color.nieblaTarde),
@@ -75,6 +78,7 @@ const CICLO=(function(){
     LUZ_DIR.set(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)).multiplyScalar(80);
     // de día los faroles, sus haces y charcos de luz casi no se notan
     if(typeof LP!=="undefined")for(const p of LP){if(!(p.src&&p.src.in))p.l.intensity*=(1-0.65*d)*lerp(1,L.farolNoche,n);else if(p.src.noche)p.l.intensity*=E.noche;} // noche: la que entra por una ventana, solo a esa hora
+    if(typeof linAmbiente==="function")linAmbiente(ci); // los once segundos de «La línea»
     const brillo=Math.round((1-0.75*d)*50)/50;
     if(brillo!==brilloAntes&&typeof MATB!=="undefined"){
       brilloAntes=brillo;
@@ -85,5 +89,5 @@ const CICLO=(function(){
       }
     }
   }
-  return {en,aplicar,pareja,solAfuera,claro:()=>claro,ahora,horaEn,sincroniza,pedida,get estado(){return estado;},ponerHora(h){fija=h;}};
+  return {en,aplicar,pareja,solAfuera,claro:()=>claro,ahora,horaEn,sincroniza,suelta,pedida,get estado(){return estado;},ponerHora(h){fija=h;}};
 })();

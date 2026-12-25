@@ -33,6 +33,7 @@ function redMisiones(mi,me){
   if(mi.conductor)conRed(mi.conductor);
   if(mi.intro)introRed(mi.intro);
   if(mi.filtro)filRed(mi.filtro);
+  if(mi.linea)linRed(mi.linea);
   if(mi.senal)senRed(mi.senal);
   if(mi.caceria)Object.assign(CAZ.p,mi.caceria);
   if(mi.calle!==undefined)calRed(mi.calle);
@@ -47,6 +48,7 @@ function misionSuceso(m,e){
   if(m==="pend"){pendSuceso({...e,mio:e.j===red.id});return;}
   if(m==="conductor"){conSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="senal"){senSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
+  if(m==="linea"){linSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="caceria"){cazSuceso({...e,mio:e.j===red.id});return;}
   if(m==="filtro"){filSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   const mio=e.j===red.id,q=e.q&&AVZ.C.accesos.find(c=>c.id===e.q);
