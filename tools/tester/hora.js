@@ -36,7 +36,7 @@ async function entra(b, url, voc, codigo, log) {
 }
 async function pasada(n) {
   const P = await puerto(), url = `http://127.0.0.1:${P}/`, t0 = Date.now(), voc = VOC[n % VOC.length], F = path.join(DIR, `pasada-${N}j-${String(n + 1).padStart(2, '0')}`), sal = []; let b;
-  const srv = spawn(process.execPath, ['--require', path.join(__dirname, 'escala.js'), 'server.js'], { cwd: RAIZ, env: { ...process.env, PORT: P, ESCALA: K, MAPA_PRUEBA: 'real' } }); for (const s of [srv.stdout, srv.stderr]) s.on('data', d => sal.push(String(d)));
+  const srv = spawn(process.execPath, ['--require', path.join(__dirname, 'escala.js'), 'server.js'], { cwd: RAIZ, env: { ...process.env, PORT: P, ESCALA: K, MAPA_PRUEBA: 'real', VIGIA: F + '.vigia.json' } }); for (const s of [srv.stdout, srv.stderr]) s.on('data', d => sal.push(String(d)));
   const R = { pasada: n + 1, jugadores: N, voc, ok: false, fallas: [] }, log = s => fs.appendFileSync(F + '.txt', s + '\n'); fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(F + '.txt', '');
   try {
     for (let i = 0; i < 100 && !/listening/.test(sal.join('')); i++) await espera(100);

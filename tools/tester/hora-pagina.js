@@ -26,7 +26,7 @@ window.HORA = (() => {
     for (let i = desde; i < L.length; i++) {
       let v; for (let k = 0, peleas = 0; k < (o.veces || 5); k++) { const d0 = TESTER.disp || 0; v = await viaja(...L[i], { s: 14, r: 1.4, corre: !!o.corre, pelea: o.pelea !== false }); if (o.corta && o.corta()) return 'corta'; if (v.fin === 'ventana abierta') { falla('ventana abierta caminando', document.activeElement?.id); return 'ventana'; } if (v.fin !== 'tiempo') break; if ((TESTER.disp || 0) - d0 > 90 && ++peleas < 12) k--; }
       if (v.fin === 'caído') return 'caído'; if (v.fin === 'llegué') { mal = 0; continue; }
-      di('no llega a', L[i].join(), v.fin, 'en', P()); if (++mal > 2) { falla('no llega', L[i].join()); return 'trabado'; }
+      di('no llega a', L[i].join(), v.fin, 'en', P()); di('  yo', JSON.stringify(st, (k, w) => typeof w === 'number' ? +w.toFixed(2) : w && typeof w === 'object' && k ? undefined : w)); di('  pies', JSON.stringify({ modo: TESTER.modo, meta: TESTER.meta, ruta: (TESTER.ruta || []).slice(0, 6), i: TESTER.i, teclas: Object.keys(keys).filter(k => keys[k]), pend: red.pend.length, corr: red.med.correcciones })); di('  cerca', enemies.filter(e => Math.hypot(e.x - st.x, e.z - st.z) < 12).map(e => e.variant + ':' + (e.pes ? e.pes.acc : e.state) + '@' + [e.x, e.y, e.z].map(q => q.toFixed(1))).join(' ')); if (++mal > 2) { falla('no llega', L[i].join()); return 'trabado'; }
     }
     return 'llegué';
   }
