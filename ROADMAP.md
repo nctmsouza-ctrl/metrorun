@@ -32,11 +32,11 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Las tres habilidades se tienen desde el nivel 1: falta repartirlas.
 - Voz para Elisa, don Washington y las misiones que siguen.
 - La música de fondo es provisoria: no sirve para vender el juego (`docs/arte-y-sonido.md`).
+- Después de la meta de la primera hora: puertas con llave, tablones y persiana en algunas casas y locales del Maipú real (Matías dijo que sí, 2026-12-24). Ya están hechas en `js/mundo/puertas.js`, con la escena `?prueba=puertas`; hoy el mapa no tiene ninguna.
 
 ## Espera a Matías
 - Jugar la primera hora y decir cómo se siente.
 - Corregir la visión (`docs/vision.md`).
-- Las puertas que se abren, se traban y se rompen (`js/mundo/puertas.js`): solo existían en el mapa viejo, el Maipú real no tiene ninguna. Decidir si se ponen en sus casas y locales o si salen.
 - La estación final y los jefes del Templo (lo está pensando).
 - El aspecto de Elisa como Pesadilla.
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.
