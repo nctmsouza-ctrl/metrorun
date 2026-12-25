@@ -79,7 +79,7 @@ const _s2=new Qt(),_e=new THREE.Euler();
 const CUBRE=[-0.08,0.32,-0.42,0.2,1.2,0.25],ABRE=[0.72,0.16,-0.36,-0.7,0.2,-0.1],ABRAZA=[-0.12,-0.16,-0.80,-1.2,1.1,0.35],REZA=[0.30,-0.62,-0.42,1.9,0.2,-0.05];
 const PANZA=108*G;
 /* ---- qué pide cada acción ---- */
-function pide(e,a,m,B){
+function oviPide(e,a,m,B){
   const C=PES_T.ovillo,u=a.t,O=B.o,V=B.ov;Object.assign(O,PLI_.TAB_A0);Object.assign(V,O0);O.mano=[CUBRE,CUBRE];O.rap=4;const cerrada=(ci=1)=>{V.ci=ci;V.ru=1;};
   switch(a.acc){
     case"brazada":{const Tm=a.dura||C.brazada,q=sua(u/(Tm*0.62)),c=u>Tm-0.15,z=1-sat((u-Tm-0.25)/0.35);if(!c){O.par=0.42*q;O.ade=-5*q;O.baja=-2*q;O.cue=9*q;O.mano=[ABRE,ABRE];O.rap=4.4;O.tie=q*0.5;V.ab=0.16*q;}else{O.par=-0.12*z;O.ade=13*z;O.baja=6*z;O.cue=2*z;O.mano=z>0.05?[ABRAZA,ABRAZA]:[CUBRE,CUBRE];O.rap=z>0.05?9:4;}break;}
@@ -99,7 +99,7 @@ Object.assign(PES_POSE,{ovillo(e,a,m){m.rap=10;m.e_=e;}});
 Object.assign(PES_FORMA,{ovillo(a,m,h,c,e){
   const dt=-Math.log(1-Math.min(0.9,c))/10;let B=m.cue;if(!B||m.cueR!==m.R){const PU=m.K.V.PU;B=m.cue=arma(e,m,class extends OviCuerpo{constructor(q,H,o){super(q,H,{...o,PU});}});m.cueR=m.R;B.pesa=5;
     const pi=B.pinta;B.pinta=()=>{pi();const s=Math.max(0.02,1-sat(B.ru*1.6)*(1-sat(B.R2.pa.x*1.3)));for(const t of B.raices)t.h.b.scale.setScalar(s);};} // cerrado, el pelo queda adentro
-  pide(e,a,m,B);B.extremos();const s=Math.sin(e.g.rotation.y),co=Math.cos(e.g.rotation.y),va=-(m.vx*s+m.vz*co),de=clamp(giroCorto(e.g.rotation.y-B.rumbo),-0.6,0.6),rue=B.ru>0.5;B.quieto=Math.abs(va)<0.15?(B.quieto||0)+dt*T:0;
+  oviPide(e,a,m,B);B.extremos();const s=Math.sin(e.g.rotation.y),co=Math.cos(e.g.rotation.y),va=-(m.vx*s+m.vz*co),de=clamp(giroCorto(e.g.rotation.y-B.rumbo),-0.6,0.6),rue=B.ru>0.5;B.quieto=Math.abs(va)<0.15?(B.quieto||0)+dt*T:0;
   if(m.gp>(m.gpA||0)+0.12)B.empuja({y:1.8*m.gp,lado:0.05*(m.gl||0),pit:0.04,cab:1});m.gpA=m.gp;
   const mi=rue?null:pesMiraA(e,e.prov>0?26:7),mm={avance:0,giro:0,mira:mi?{x:mi.x*E,y:(mi.y+0.6)*E,z:mi.z*E}:null};
   if(dt>0){const D=B.D.paso;B.vr=va;mm.avance=rue?0:va*E/T/D.v;mm.giro=rue?0:de/Math.max(0.03,dt)*0.22/T/D.w;let q=Math.min(dt,0.1)*T;while(q>1e-5){const z=Math.min(q,0.1);B.mueve(z,mm);q-=z;}
@@ -109,7 +109,7 @@ Object.assign(PESP,{ovillo:{mancha:1.1,largoM:1.2,raiz:"raiz",pecho:"pecho",zanc
   grosor:{cadera:0.2,lomo:0.24,pecho:0.27,cu:0.13,ca:0.13,om:0.16,cola:0.14,RD:0.09,LD:0.09,RT:0.09,LT:0.09,p:0.03,raiz:0.05},piel:PESP.pliegue.piel}});
 
 /* ---- lo que avisa el lugar ---- nada pintado: salta polvo donde va a pegar */
-function avisos(e,a,m){
+function oviAvisos(e,a,m){
   const C=PES_T.ovillo;if(SIN_DIBUJO)return;
   if(a.acc==="rueda"){if(m.cho!==undefined&&m.cho!==a.x[1]){for(let i=0;i<4;i++)puff(e.x,e.y+0.3+i*0.25,e.z,8,0x9a9284,3,1.2,2.4,0.8);pesOye(e,"topon",1.4);sacude(e,10,0.4);}m.cho=a.x[1];
     if((m.polT=(m.polT||0)-e.zm.dt_)<=0){m.polT=0.05;puff(e.x-m.vx*0.05,e.y+0.06,e.z-m.vz*0.05,3,0x8c8478,1.6,0.7,1.2,0.6);}if((m.rodT=(m.rodT||0)-e.zm.dt_)<=0){m.rodT=0.26;pesOye(e,"rodar",0.9);}}else m.cho=undefined;
@@ -125,7 +125,7 @@ function avisos(e,a,m){
 }
 PES_SON.ovillo={brazada:[["grunido",0.9],["cruje",0.8]],enrolla:[["cierra",1.6],["grunido",0.6]],rueda:[["rodar",1.2]],bota:[["cierra",0.9]],eriza:[["cruje2",1.5],["estirada",0.8]],cierra:[["cierra",1.8]],aturdido:[["topon",1.1],["grunido",0.5]],dolida:[["derrumbe",0.9],["grunido",1.2]],levanta:[["cierra",0.8]],calma:[["inhalan",0.7]]};
 
-const anima=(e,dt)=>{e.zm.dt_=dt;if(enRed)oviMide(e,PES_T.ovillo);pesAnima(e,dt);if(e.zm.K)avisos(e,e.pes,e.zm);};
+const anima=(e,dt)=>{e.zm.dt_=dt;if(enRed)oviMide(e,PES_T.ovillo);pesAnima(e,dt);if(e.zm.K)oviAvisos(e,e.pes,e.zm);};
 const delante=(e,x,z)=>pesRel(e,x,z)[0]>0;
 Object.assign(JEFX.ovillo,{anima,impacto(e,z){const a=e.pes;e.zm.gp=Math.min(1.1,(e.zm.gp||0)+(z?0.45:0.12));e.zm.gl=Math.random()*2-1;return z?"hit":a.x[0]||!oviPanza(a)&&!delante(e,st.x,st.z)?"clang":"hit";},
   // cerrado, solo la luz entre las placas separadas; abierto, la cara y el pecho, de frente o panza arriba

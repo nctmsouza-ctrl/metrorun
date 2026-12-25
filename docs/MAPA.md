@@ -1119,9 +1119,9 @@ _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado 
 _caja: medio ancho, medio largo, abajo, arriba y cuánto va adelante del centro (m): los tiros y el cuerpo usan _
 `pesEstorba:21` `rayoCaja:28` `CAM_FELIZ:37` `camTurno:39` `camSuelta:40`
 
-## js/juego/pesadillas-citypoint.js — 6 KB, 90 líneas
+## js/juego/pesadillas-citypoint.js — 3 KB, 52 líneas
 _caja: [medio ancho, medio largo, abajo, arriba, cuánto va adelante del centro] (m)_
-`CP_FRENTE:20` `cpMide:22`
+`CP_FRENTE:16` `cpMide:18`
 
 ## js/juego/pesadillas-pliegue.js — 7 KB, 75 líneas
 _¿está parada, con el pecho a la vista?_
@@ -1130,6 +1130,10 @@ _¿está parada, con el pecho a la vista?_
 ## js/juego/pesadillas-tabique.js — 7 KB, 83 líneas
 _caja, suelta, botado: [medio ancho, medio largo, abajo, arriba, cuánto va adelante del centro] (m)_
 `tabMide:25`
+
+## js/juego/pesadillas-ovillo.js — 10 KB, 105 líneas
+_¿tiene las placas separadas, con la luz a la vista?_
+`OVI_CERRADO:23` `oviAlto:29` `oviMide:30` `oviRumbo:56`
 
 ## js/juego/pesadillas-horapunta.js — 15 KB, 185 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
@@ -1456,9 +1460,9 @@ _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
 `camBlanco:54` `PES_FORMA:60` `camRevienta:67` `PES_SFX:71` `camBocas:90` `camVoz:96` `camMareo:103` `pesGrandeImpacto:107`
 
-## js/juego/pesadillas-citypoint-vista.js — 9 KB, 94 líneas
+## js/juego/pesadillas-citypoint-vista.js — 5 KB, 60 líneas
 _hacia dónde queda quien está cerca: [giro, alto], con tope_
-`mira:15` `APUNTA:86`
+`mira:13`
 
 ## js/juego/pesadillas-pliegue-vista.js — 21 KB, 155 líneas
 _varillas: ángulo desde la cabeza hacia afuera, abiertas · cerradas: hacia dónde apunta cada una [afuera, arrib_
@@ -1467,6 +1471,10 @@ _varillas: ángulo desde la cabeza hacia afuera, abiertas · cerradas: hacia dó
 ## js/juego/pesadillas-tabique-vista.js — 18 KB, 126 líneas
 _el pie que quedó muy atrás da el paso ya: no arrastra el cuerpo_
 `TAB:9` `CARA:10` `TANTEA:69` `tabPide:72` `sacude:100` `tabAvisos:106` `tieso:118`
+
+## js/juego/pesadillas-ovillo-vista.js — 20 KB, 137 líneas
+_lo calculan ov.py y pliega_o.py: cuánto gira cada vértebra respecto de la anterior para cerrar la rueda (grado_
+`REL:10` `PLIEGA:11` `CARA:12` `COLA:24` `CUBRE:79` `PANZA:80` `oviPide:82` `oviAvisos:112`
 
 ## js/juego/pesadillas-horapunta-gente.js — 19 KB, 218 líneas
 `HORA_GENTE:3`
