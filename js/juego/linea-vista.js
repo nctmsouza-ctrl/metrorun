@@ -29,14 +29,14 @@ function linSuceso(e){
     case"viva":linOye("chispa",I,1.4);linOye("zumbido",I,1,{d:1.2});LIN.corte=1;break;
     case"miedo":linNacho("¡Oye, se me vienen! ¡Se me vienen!");break;
     case"asusta":linNacho(e.jefe?"¡Viene para acá! ¡No puedo!":"¡Perdón! ¡La solté, está viva!");toast("LA LÍNEA VOLVIÓ · ESTÁ VIVA","#ff7a5a",true);break;
-    case"firme":linNacho("No la suelto. Esta vez no la suelto.");break;
+    case"firme":linNacho("No la suelto. Dale tranquilo, que no la suelto.");break;
     case"pica":{const j=mio?st:otros.get(typeof e.j==="object"?e.j.id:e.j)?.pos;if(j){puff(j.x,j.y+1.2,j.z,26,0xcfeaff,6,4,12,0.3,CHISPA);linOye("chispa",j,2.2);}if(mio){st.shake=Math.max(st.shake,0.6);toast("ESTABA VIVA · ALGUIEN TIENE QUE CORTARLA","#ff7a5a",true);}break;}
     case"quema":if(mio){st.shake=Math.max(st.shake,0.45);toast("VOLVIÓ LA CORRIENTE · SUELTA, O TE QUEMAS","#ff7a5a",true);}linOye("chispa",LIN_.hueco,1.8);break;
     case"llegan":linOye("escombro",LIN_.empalmes[Math.min(1,e.n)],0.6);break;
     case"unido":linOye("martillazo",LIN_.empalmes[e.n],0.7);linNacho(e.n?"Dos. Queda el último, y... ¿qué es eso?":"Uno. El otro está más al fondo, en el techo alto.");conductorGuardar();break;
     case"viene":rubenDice("li_mira",true);toast("CON LA LÍNEA CORTADA PIERDE LOS RAYOS","#83ffd7");break;
     case"duda":linOye("zumbido",LIN_.suyo,0.6,{d:0.5});break; // se queda mirando el interruptor: nadie lo explica
-    case"rendido":rubenDice("li_calla",true);linOye("madera",LIN_.suyo,1.4);conductorGuardar();break;
+    case"rendido":rubenDice("li_calla",true);setTimeout(()=>radio("","Uno... dos... tres...","#c9b48a","EL TENDIDO"),5200);linOye("madera",LIN_.suyo,1.4);conductorGuardar();break;
     case"entra":if(!mio)toast(nom()+(e.n>1?" EMPALMA EL ÚLTIMO TRAMO":" ESTÁ AMARRANDO UNA PUNTA"),"#83ffd7",true);linOye("cruje",LIN_.puntas[e.n],0.8);break;
     case"amarra":linOye("martillazo",LIN_.puntas[e.n],0.8);linOye("cruje",LIN_.suyo,0.7);toast(e.quedan?"UNA PUNTA AMARRADA · FALTA LA OTRA":"LAS DOS AMARRADAS · EMPÁLMALAS AL MEDIO","#83ffd7",true);break;
     case"frase":rubenDice("li_aguanta"+(e.n+1),true);break;
@@ -44,8 +44,8 @@ function linSuceso(e){
     case"radio":
       sfx("radio");
       if(e.antes){radio("","Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ EN LA RADIO");break;}
-      radio("","¿Me escuchái? Júntalas con la mano, si hay que hacerlo. El cabro del interruptor ya tiene la orden. Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ EN LA RADIO");
-      linNacho("Esa voz... Es Rubén. A mí también me la dio, esa orden. «Dale no más, que están listos». Y yo le di.");rubenDice("li_radio",true);conductorGuardar();break;
+      radio("","¿Me escuchái, Flaco? Ya sé que se quieren devolver. Busquen adentro del Templo, una vuelta más. Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ EN LA RADIO");
+      linNacho("Esa voz es la de Rubén. ¿A quién le está hablando?");rubenDice("li_radio",true);conductorGuardar();break;
     case"destino":linNacho(e.id==="linea"?"¿Otra vez?... Ya. Dale tú, que a mí no me da la mano.":"Espera... Ya está en el suelo. Ahora sí.");linOye("tapa",I,1);conductorGuardar();break;
     case"luz":LIN.luzT=0;linOye("clang",I,2);linOye("chispa",I,1.5);sfx("zumbido",{v:1.4,d:LIN_.luz});linCancion();conductorGuardar();break;
     case"hecha":

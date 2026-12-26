@@ -42,7 +42,7 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '�
     Object.assign(f(), { fase: 5, derr: [1, 1, 1], puesta: true }); limpia(); await A.waitForFunction(() => prepararRefugio.listo, null, { timeout: 90000 });
     for (const [p, j, d] of [[A, J(0), -1], [B, J(1), -1.8]]) { await poner(p, j, M.R.x + d, M.R.y + 0.05, M.R.z); await pag(p, 'en la base', () => escenas.current === 'metro-pm01' && st.pm); }
     await pag(A, 'E Rubén', () => useCur && useCur.txt === 'ESCUCHAR A RUBÉN'); await A.keyboard.press('e'); await hasta('cuenta', () => f().verT > 0); await pag(B, 'B lo oye', () => BTV.verT > 0 && !(useCur && useCur.txt === 'ESCUCHAR A RUBÉN'));
-    f().verT = 68.5; await hasta('terminó', () => f().ver === 1); await pag(B, 'casillero', () => btvAbierto() && KIMV.puerta.rotation.y < -1.2); prueba('laVerdadParaLosDos', true, f().ver);
+    f().verT = 63.5; await hasta('terminó', () => f().ver === 1); await pag(B, 'casillero', () => btvAbierto() && KIMV.puerta.rotation.y < -1.2); prueba('laVerdadParaLosDos', true, f().ver);
   } catch (e) { fallas++; console.log('✗ redboca', paso, e.message.split('\n')[0]); for (const p of [A, B]) try { console.log(await p.evaluate(() => [escenas.current, st.x, st.y, st.z, useCur && useCur.txt, FIL.p.fase, FIL.p.acc, _t.slice(-5)])); } catch (_) {} }
   prueba('sinErrores', !errs.length, errs.slice(0, 5));
   if (b) await b.close(); process.exit(fallas ? 1 : 0);

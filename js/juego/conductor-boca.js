@@ -18,7 +18,7 @@ CONFIG.boca={
   sujeta:{x:39,z:-29.6,vel:3.4,espera:4},        // dónde se planta a sujetar la boca · s ahí antes de que el timbre sirva
   suelta:9,silencio:6.5,                         // s que demora en irse · s de silencio antes de los golpes
   cuenta:[126,100,74,46],                        // m del túnel en que don Washington va contando
-  verdad:73                                      // s que dura lo que cuenta Rubén
+  verdad:68                                      // s que dura lo que cuenta Rubén
 };
 const BTU=CONFIG.boca,CON_B={aire:0,pelea:1,porton:2,silencio:3,pasa:4};
 PES_ACC.push("vuelve","sujeta","suelta"); // al final: en red viajan por su número

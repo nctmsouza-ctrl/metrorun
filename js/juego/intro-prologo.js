@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/intro-prologo.js — las cuatro ideas grandes de la cinemática de «El filtro» que no son gestos ni cosas en la mano:
-     prólogo      una bengala cae del cielo entre los cinco gigantes y va a dar al lado mío; los cinco runners llegan corriendo y uno me salta por encima
+     prólogo      el dron de Rubén baja entre los cinco gigantes, buscándome, y me alumbra; los cinco runners llegan corriendo y uno me salta por encima
      la aguja     el mundo se congela y la cámara da la vuelta entera a la batalla
      las luces    cada runner lleva una al pecho y se apaga cuando cae; queda todo en silencio hasta que Elisa prende su bengala
      el título    yo de pie frente a los cinco
@@ -12,14 +12,16 @@ function introCurva(L,t){
   let i=0;while(t>=L[i+1][0])i++;const p=L[i],q=L[i+1],d=q[0]-p[0],k=(t-p[0])/d,k2=k*k,k3=k2*k,ta=(n,c)=>n<=0||n>=u?(L[Math.min(u,n+1)][c]-L[Math.max(0,n-1)][c])/(L[Math.min(u,n+1)][0]-L[Math.max(0,n-1)][0]):(L[n+1][c]-L[n-1][c])/(L[n+1][0]-L[n-1][0]);
   return p.slice(1).map((v,n)=>{const c=n+1;return(2*k3-3*k2+1)*v+(k3-2*k2+k)*d*ta(i,c)+(3*k2-2*k3)*q[c]+(k3-k2)*d*ta(i+1,c);});
 }
-/* ---- la bengala que cae ---- [hora, m hacia la huida, al costado, alto]. Termina siendo una de las cuatro del suelo (INT_SUELO) */
-const INT_CAIDA=[[-10.5,-57,-9,30],[-9.2,-44,-8,17],[-8.0,-31,-5,10.5],[-6.9,-16,2.5,7.5],[-5.9,-3,1.5,4.2],[-5.15,3.0,-2.4,0.6],[-4.95,3.4,-2.7,0.05]];
+/* ---- el dron que me busca ---- [hora, m hacia la huida, al costado, alto]. Queda encima mío y se va cuando llegan los runners */
+const INT_CAIDA=[[-10.5,-57,-9,30],[-9.2,-44,-8,17],[-8.0,-31,-5,10.5],[-6.9,-16,2.5,7.5],[-5.9,-3,1.5,4.2],[-5.0,3.2,-2.5,2.7],[-2.2,3.6,-2.9,2.6],[0.3,9,-8,13]];
 const introCaida=(t,v)=>cineS(INT.O,...introCurva(INT_CAIDA,t),v);
-// la estela: humo rojo que se queda colgando por donde pasó, y gotas de fuego
-function introCaeLuz(b,p,t){
-  if(t>-4.95){b.scale.setScalar(1);return;}
-  b.scale.setScalar(1.9);b.userData.luz.scale.setScalar(2.4);b.rotation.set(-0.9,t*3,0);
-  puff(p.x,p.y+0.1,p.z,2,0xa03426,0.35,0.3,-0.35,1.7);if(Math.random()<0.6)puff(p.x,p.y,p.z,2,0xffa060,1.1,0.6,7,0.7);
+// el cuerpo del dron (intro-dron.js) sobre esa ruta: alumbra adelante mientras busca y después a mí. Quien lo mueve en la huida es dronVuela
+const _cdA=new THREE.Vector3(),_cdB=new THREE.Vector3();
+function introDronBusca(t,dt){
+  const D=DRON,v=t<0.3;if(D.on||!v&&!D.busco)return;const g=dronArma();if(!v){D.busco=false;g.visible=false;dronCalla();return;}
+  D.busco=g.visible=true;const p=introCaida(t,_cdA),m=introCaida(t+0.7,_cdB);m.y-=4;m.lerp(cineS(INT.O,0.85,0.05,0.2,_iv),suave((t+6.6)/1.2));
+  D.v.copy(p).sub(D.p).clampLength(0,1);D.p.copy(p);D.t+=dt;g.position.copy(p);
+  const x=m.x-p.x,z=m.z-p.z;D.yaw=Math.atan2(-x,-z);g.rotation.set(-0.16*(1-suave((t+6)/1)),D.yaw,0.05*Math.sin(t*2.3),"YXZ");D.cabeza.rotation.set(clamp(Math.atan2(m.y-p.y,Math.hypot(x,z)),-1.4,0.3),0,0);dronLuces(dt);dronSuena(dt);
 }
 /* ---- los que llegan ---- por dónde pasa cada uno hasta quedar en su puesto. mid: [hora en que pasa a mi lado, m al costado] · salta: por encima mío */
 const INT_LLEGAN=[{de:[33,-1.9],mid:[-0.55,-1.3]},{de:[31,0.7],mid:[-0.2,0],salta:1.25},{de:[36,-3.4],mid:[0.3,-2.5]},{de:[35,2.6],mid:[0.55,1.75]}],INT_EN_PUESTO=2;
@@ -80,7 +82,7 @@ function introHalo(){
   o.visible=true;o.position.set(q.x,q.y,q.z);o.scale.setScalar(q.s||1);o.children[0].material.color.setHex(q.col||0x5fb8ff);o.children[0].material.opacity=0.95*q.k;o.children[1].material.opacity=0.7*q.k;
 }
 /* ---- las tomas del prólogo ---- */
-function introCaeCam(t){ // detrás de la bengala, hasta que cae y me encuentra
+function introCaeCam(t){ // detrás del dron, hasta que me encuentra
   const k=suave((t+6.5)/1.25);introCaida(t-0.62,_ic);_ic.y+=1.5;introCaida(t+0.55,_im);
   if(k>0){_ic.lerp(cineS(INT.O,3.3,-1.9,1.5,_iv),k);_im.lerp(cineS(INT.O,0.85,0.05,0.2,_iv),k);}
   return[lerp(64,46,k),0.16*Math.sin((t+10.5)*0.9)*(1-k),0.03*(1-k)+0.004];
@@ -102,7 +104,7 @@ function introPrologoSuena(t,pasa){
   for(const k of INT_JEFE_DE)for(const [q,f] of INT_MUERTE_SUENA[k])if(q<0&&pasa(INT_.caen[k].t+q))f(); // lo que se oye justo antes de que caiga cada uno
   if(pasa(-10.35)){introBronce(0.7);_noiseBurst(3.5,900,"bandpass",0.5,0.12,300);}
   for(const [s,q] of [[-9.0,"ruge"],[-7.7,"grunido"],[-7.0,"ruge"]])if(pasa(s))sfx(q,{v:0.7});
-  if(pasa(-5.1)){sfx("chispa",{v:0.8});sfx("plaf",{v:0.35});}
+  if(pasa(-5.1)){tone(1500,1500,0.07,"square",0.03);setTimeout(()=>tone(1500,1500,0.07,"square",0.03),130);}
   INT_TAMBOR.forEach((s,i)=>{if(pasa(s)){tone(i%3?74:96,i%3?38:44,0.24,"sine",0.42);_noiseBurst(0.09,1200,"bandpass",0.8,0.1,300);}});
   for(const s of [-1.35,-0.95,-0.72,-0.35,0.1,0.35,0.7])if(pasa(s))sfx("step",{v:1,sprint:1});
   if(pasa(INT_.reloj.lentos[1][0]+0.03)){tone(2350,2310,3.9,"sine",0.03);tone(3520,3490,3.2,"sine",0.012);tone(40,30,1.2,"sine",0.5);setTimeout(()=>{if(introHielo()>0)tone(56,36,0.3,"sine",0.55);},1700);setTimeout(()=>{if(introHielo()>0)tone(56,36,0.3,"sine",0.6);},3000);}

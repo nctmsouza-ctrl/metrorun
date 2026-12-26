@@ -36,8 +36,8 @@ function filSuceso(e){
   }
 }
 
-// la radio de ella todavía guarda la orden
-function filRadio(){setTimeout(()=>{sfx("radio");radio("","Es un rescate cualquiera, Elisa. Hay alguien respirando en el Templo. Vayan los cinco... Y si es una cabra, me avisas a mí primero.","#c9b48a","LA RADIO DE ELISA");},2600);}
+// la radio de ella todavía guarda lo último que hablaron: lo encaró por mandar a un novato, y él le dijo dónde
+function filRadio(){setTimeout(()=>{sfx("radio");radio("","Ya, Elisa. Sí, fui yo. Es al Templo, por la explanada. Si van a ir igual, vayan... Y si ven a una cabra, me avisas a mí primero.","#c9b48a","LA RADIO DE ELISA");},2600);}
 
 /* ---- el voto ---- */
 const FIL_VOTO={ir:["DEJARLA IR","Se va por donde llegaron. Va a seguir prendiendo bengalas, mientras se acuerde."],parar:["DETENERLA","Se queda aquí, y su credencial vuelve al tablero."]};

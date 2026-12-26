@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/bestia-pelea.js — reglas de la pelea contra La Zancuda y El Portón, las dos que rondan el Templo. No dibuja nada: mueve a la bestia (bestia-marcha.js),
+/* Metrorunners · js/juego/bestia-pelea.js — reglas de la pelea contra La Prometida y El Portón, las dos que rondan el Templo. No dibuja nada: mueve a la bestia (bestia-marcha.js),
    lleva los peligros en H y avisa todo con emite(nombre,datos). Los ataques, uno por uno, en bestia-ataques.js; dónde rondan y cómo se conectan con el juego, en bestias.js.
      peligros   cada uno sabe responder toca(x,y,z,ta): ¿pega ahí dentro de ta segundos? El dibujo, los daños y las pruebas miran lo mismo
      codos      se rompen a balazos: la botan y queda el pecho a la vista (corazón o vientre). La boca y el rostro valen caro, pero solo abiertos; ahí también se le corta el ataque
@@ -10,7 +10,7 @@ const BES_COMUN={fases:[.66,.33],
   descansa:[1.35,.9,.55],cadena:[.25,.55,.75],seguidos:[1,2,3],expuesto:1.7, // s entre ataques · probabilidad de seguir sin descansar · cuántos seguidos · s de descanso tras una cadena
   mult:{cuerpo:.22,mano:.5,codo:1.5,nuca:3,corazon:2.6,boca:3.6,rostro:3.6,vientre:2.2,lomo:3},tapado:.5,caida:1.4}; // mult: cuánto entra según dónde le den · caida: y cuánto más mientras está en el suelo
 const BES={
-zancuda:{nombre:"LA ZANCUDA",descansa:[1.0,.65,.35],cadena:[.4,.65,.85],vida:9000,codo:.08,mano:4.6,pisada:4.2,danoPisada:20,cae:5.4,
+zancuda:{nombre:"LA PROMETIDA",descansa:[1.0,.65,.35],cadena:[.4,.65,.85],vida:9000,codo:.08,mano:4.6,pisada:4.2,danoPisada:20,cae:5.4,
   clavada:{sube:[1.05,.98,.9],fija:[[.6],[.52,.82],[.5,.68,1.05]],cae:.24,alto:25,lleva:[0,.16,.24],vel:15,dano:42,empuja:13},
   barre:{antes:.42,T:1.0,ancho:4.4,alto:1.7,gira:78,dano:30},
   rosario:{n:[4,5,7],sube:[.72,.6,.6,.85,.55,.6,.9],fija:.4,dano:32,r:3.7,lleva:[0,.08,.16]},

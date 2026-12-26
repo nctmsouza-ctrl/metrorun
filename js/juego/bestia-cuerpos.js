@@ -1,12 +1,12 @@
 /* Metrorunners · js/juego/bestia-cuerpos.js — cómo es y cómo camina cada bestia; con esto y sus huesos (bestias-huesos.js) la mueve bestia-marcha.js.
-     La Zancuda  patas de ciervo que terminan en manos. Pisa con los dedos primero, sin ruido, y no deja de mirar
+     La Prometida  patas de ciervo que terminan en manos. Pisa con los dedos primero, sin ruido, y no deja de mirar
      El Portón   pesa: cada mano cae, el hombro se hunde y el resto llega después. El cráneo son dos hojas que se abren; adentro duerme un rostro
    v y w: a cuántos m/s y rad/s camina · T0 y T1: s que dura el ciclo lento y rápido · centro, largo, mano: medidas en m · gestos: [segundo, cuánto] de cada cosa que mueve.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const BES_CUERPO={
 zancuda:H=>{const pel=[];for(const[p,n,m]of[["pelo",16,12],["crin",5,4]])for(let i=0;i<n;i++)pel.push(Array.from({length:m},(_,k)=>p+(p==="pelo"?String(i).padStart(2,"0"):i)+"_"+k));for(const l of"RL")for(let i=0;i<6;i++)pel.push(Array.from({length:5},(_,k)=>"velo"+l+i+"_"+k));
-return{nombre:"La Zancuda",H,centro:[0,58,0],largo:32,mano:7,lejos:1.35,
+return{nombre:"La Prometida",H,centro:[0,58,0],largo:32,mano:7,lejos:1.35,
   baja:20, // m que puede hundir el cuerpo para alcanzar con una mano
   // f: en qué momento del ciclo pisa cada una (atrás derecha, adelante derecha, atrás izquierda, adelante izquierda)
   patas:[{k:"RT",f:0,abre:2.6,alza:.85},{k:"RD",f:.25,del:true,fuera:.25},{k:"LT",f:.5,abre:2.6,alza:.85},{k:"LD",f:.75,del:true,fuera:.25}],

@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/pesadillas-pliegue-vista.js — el cuerpo de El Pliegue: lo mueve el mismo motor de La Zancuda y El Portón (bestia-marcha.js), a su porte.
+/* Metrorunners · js/juego/pesadillas-pliegue-vista.js — el cuerpo de El Pliegue: lo mueve el mismo motor de La Prometida y El Portón (bestia-marcha.js), a su porte.
    Nada está grabado: cada mano se clava donde pisa, el cuerpo cuelga de resortes y el pelo pesa. Las reglas (pesadillas-pliegue.js) dicen qué hace; acá se decide cómo se ve.
      abanico   diez varillas que nacen del espinazo con piel plegada entre ellas. Cerrado es su caparazón; parado y abierto tapa el pasillo; se cierra hacia adelante como un libro
      tamaño    el motor piensa en bestias de 60 m: aquí todo va en unidades de 1/PLI.E metros y con el tiempo apurado PLI.T veces, así pesa como algo de su porte

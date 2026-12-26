@@ -1576,7 +1576,7 @@ _lo último que saben, dicho de otra manera. n: cuántas veces lo ha repetido_
 _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, prenden hasta los que estaban muerto_
 `TOPOV:5` `topoFocos:10` `topoLuces:16` `topoDibujo:27` `topoBaterias:46` `toposInstalar:53` `topoPanel:60` `topoSuceso:69` `updTopos:87`
 
-## js/juego/conductor-vista.js — 19 KB, 234 líneas
+## js/juego/conductor-vista.js — 18 KB, 234 líneas
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `conBoca:183` `updConductor:195` `conTren:223`
 
@@ -1628,9 +1628,9 @@ _n terrones desde un punto. f: con cuánta fuerza (m/s) · dx, dz: hacia dónde 
 _por dónde pasa Manuel en la mano del Ariete desde que se le acaban los tiros: [u, m adelante del jefe, alto de_
 `INT_LUZ_FIN:9` `INT_SUELTA:10` `INT_AZOTE:15` `introAzote:16` `introVuelca:22` `introSueltaCuerpo:29` `INT_MUERTE:35` `introHiere:110` `introSangreMate:112` `introGotea:113` `introTiroDe:115` `INT_GRAVEDAD:117` `introCopia:119` `introArmaCae:120` `introGrieta:132` `introMuertesFuera:138` `introLug:143` `INT_MUERTE_TOMAS:148` `INT_MUERTE_SUENA:181` `introSangra:187` `INT_MANO:189` `introAgarres:190` `introMuerte:200`
 
-## js/juego/intro-prologo.js — 10 KB, 113 líneas
+## js/juego/intro-prologo.js — 11 KB, 115 líneas
 _curva suave por puntos [hora, a, b, c...]: pasa por todos sin quiebres_
-`INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introCaeLuz:19` `INT_LLEGAN:25` `introLlega:26` `introFaro:34` `introFaros:41` `introFarosFuera:42` `INT_HIELO:44` `introCongela:47` `introBalas:52` `introVuelta:64` `introContraluz:70` `introHalo:77` `introCaeCam:83` `introCorrenCam:88` `INT_TIT:93` `introTitulo:94` `introBronce:99` `INT_TAMBOR:100` `introPrologoSuena:101`
+`INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introDronBusca:20` `INT_LLEGAN:27` `introLlega:28` `introFaro:36` `introFaros:43` `introFarosFuera:44` `INT_HIELO:46` `introCongela:49` `introBalas:54` `introVuelta:66` `introContraluz:72` `introHalo:79` `introCaeCam:85` `introCorrenCam:90` `INT_TIT:95` `introTitulo:96` `introBronce:101` `INT_TAMBOR:102` `introPrologoSuena:103`
 
 ## js/juego/intro-cine.js — 26 KB, 188 líneas
 _lo que se oye por la radio va con el nombre delante_
@@ -1648,16 +1648,16 @@ _en alguna parte de Maipú un tocadiscos quedó con el disco puesto: parte arras
 _la puerta gira en su canto izquierdo; lo que va en ella se arma en las medidas del casillero_
 `KIMV:7` `kimInstalar:8` `KIM_PIDE:27` `kimPapeles:28` `kimPuerta:42` `kimMira:43`
 
-## js/juego/conductor-boca-vista.js — 16 KB, 159 líneas
-_lo que va contando mientras camina. No se le puede hacer callar_
-`BTV:5` `BTV_DICE:6` `btvTimbre:10` `btvGolpes:11` `btvSuceso:14` `BTV_CUENTA:30` `BTV_LIBRO:36` `bocaInstalar:39` `btvHoja:64` `BTV_VERDAD:100` `BTV_VT:105` `BTV_KIM:106` `rubenVerdad:110` `updBoca:124` `bocaEmpezar:158`
+## js/juego/conductor-boca-vista.js — 13 KB, 135 líneas
+_la canción de la Vivi: siempre la misma frase, como de acordeón y desde adentro de ella_
+`BTV:5` `BTV_DICE:6` `BTV_CANCION:8` `btvTimbre:13` `btvGolpes:14` `btvSuceso:17` `BTV_CUENTA:33` `bocaInstalar:41` `BTV_VERDAD:79` `BTV_VT:84` `BTV_KIM:85` `rubenVerdad:89` `updBoca:103` `bocaEmpezar:134`
 
 ## js/juego/filtro-plaza-vista.js — 9 KB, 101 líneas
-_a dónde los mandó, con qué cuento y qué encontraron. Es la lista de Rubén: la última quedó en blanco_
+_los pacientes de la Pame, dónde los encontró y quién estuvo con ellos al final. La última es ella, y nadie la _
 `FPV:5` `FPV_LISTA:7` `fpvSuceso:10` `fpvInstalar:30` `fpvHoja:39` `fpvLee:58` `fpvPoses:67` `updFiltroPlaza:79` `FPV_I:89` `fpvPinta:90` `fpvLuz:96`
 
 ## js/juego/filtro-vista.js — 18 KB, 187 líneas
-_la radio de ella todavía guarda la orden_
+_la radio de ella todavía guarda lo último que hablaron: lo encaró por mandar a un novato, y él le dijo dónde_
 `FIL:6` `FIL_RESP:7` `filtroEmpezar:10` `filHace:15` `filRed:19` `filSuceso:22` `filRadio:40` `FIL_VOTO:43` `filVotoPanel:47` `filtroInstalar:56` `filRejaArma:68` `filBengala:76` `filArma:81` `filRespira:98` `filDeslava:103` `FIL_POSE:110` `FIL_ACC:121` `filAnima:122` `filBorra:142` `filCuerpoFuera:143` `filCae:145` `filCaidos:146` `updFiltro:150` `filLejana:178`
 
 ## js/juego/senal-vista.js — 29 KB, 269 líneas

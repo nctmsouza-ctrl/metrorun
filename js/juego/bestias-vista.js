@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/bestias-vista.js — La Zancuda y El Portón en pantalla: bajan sus modelos, se arman, se mueven y se mueren.
+/* Metrorunners · js/juego/bestias-vista.js — La Prometida y El Portón en pantalla: bajan sus modelos, se arman, se mueven y se mueren.
    La que se ve no decide nada: repite a la que manda (bestias.js) con dónde va, qué patas levanta y qué ataque hizo. Jugando solo recibe lo mismo que por la red.
      modelos/bestias/<cual>.bin   lo escribe tools/blender/bestias/empaca.py: cabecera, geometría apretada y texturas webp. Baja al acercarse al Templo, de a pedazos para no trabar el juego
      detalle de cerca             cuatro baldosas (piel, carne, hueso, tela) pegadas al cuerpo en reposo por sus tres lados: no hay costuras ni se corren al caminar

@@ -10,14 +10,14 @@
 const INT_PARA=59.1,INT_PINCHA=CT.pincha,INT_CAE=INT_.caen.horapunta.t; // dejo de estar tendido (de ahí manda cineMeParo) · entra la aguja · la alcanzan
 const introNom=i=>{const q=INT_RUNNER[introElenco().cuatro[i]][0];return q[0]+q.slice(1).toLowerCase();};
 // lo que se oye por la radio va con el nombre delante
-const INT_CINE=[[-10,"RUBÉN: «La bengala cayó al lado suyo. ¿La ven?»"],[-7.6,"RUBÉN: «Hay cinco cosas enormes entre medio.»"],[-4.9,"ELISA: «Entonces corremos.»"],[-2.6,""],[3.3,"¡Eh! ¡Eh, mírame! ¡Respira!"],[6.3,""],[7.4,"¡Está vivo! ¡Aguanten la línea!"],[10.2,"Tu filtro está muerto."],[12.6,"Toma el mío. A mí me queda aire para un rato."],[15.9,""],[16.8,"Adrenalina. Esto va a doler."],[19.1,""],[20.3,"Eso. Eso es. Quédate conmigo."],[22.5,()=>"RUBÉN: «Elisa, contesta. ¿Lo encontraste?»"],[24.3,"Toma mi radio. Rubén te va a guiar hasta el metro."],[26.3,"Hazle caso en todo."],[27.4,""],[28.6,"¡No los dejen pasar!"],[30.6,()=>"¡"+introNom(0)+", al costado!"],[32.1,""],[33.9,()=>"¡"+introNom(0)+"!"],[37.6,()=>"¡"+introNom(1)+", no! ¡Vuelve!"],[39.3,""],[43.2,()=>"¡"+introNom(2)+", atrás tuyo!"],[45,""],[47.85,()=>introNom(3)+"..."],[48.7,""],[53,"¡ACÁ! ¡Mírenme a mí!"],[55.2,""],[56.1,"¡No mires! ¡CORRE!"],[57.9,""],[59.9,()=>"RUBÉN: «Elisa cayó. Tú, el de su radio.»"],[61,""],[61.9,()=>"RUBÉN: «No la mirí. Corre. Yo te traigo.»"]];
+const INT_CINE=[[-10,"RUBÉN: «Lo tengo en el dron. Ahí, en el suelo. ¿Lo ven?»"],[-7.6,"RUBÉN: «Hay cinco cosas enormes entre medio.»"],[-4.9,"ELISA: «Entonces corremos.»"],[-2.6,""],[3.3,"¡Eh! ¡Eh, mírame! ¡Respira!"],[6.3,""],[7.4,"¡Está vivo! ¡Aguanten la línea!"],[10.2,"Tu filtro está muerto."],[12.6,"Toma el mío. A mí me queda aire para un rato."],[15.9,""],[16.8,"Adrenalina. Esto va a doler."],[19.1,""],[20.3,"Eso. Eso es. Quédate conmigo."],[22.5,()=>"RUBÉN: «Elisa, contesta. ¿Lo encontraste?»"],[24.3,"Toma mi radio. Él te mandó, que él te traiga."],[26.3,"Al metro. No pares por nada."],[27.4,""],[28.6,"¡No los dejen pasar!"],[30.6,()=>"¡"+introNom(0)+", al costado!"],[32.1,""],[33.9,()=>"¡"+introNom(0)+"!"],[37.6,()=>"¡"+introNom(1)+", no! ¡Vuelve!"],[39.3,""],[43.2,()=>"¡"+introNom(2)+", atrás tuyo!"],[45,""],[47.85,()=>introNom(3)+"..."],[48.7,""],[53,"¡ACÁ! ¡Mírenme a mí!"],[55.2,""],[56.1,"¡No mires! ¡CORRE!"],[57.9,""],[59.9,()=>"RUBÉN: «Elisa cayó. Escúchame, soy yo.»"],[61,""],[61.9,()=>"RUBÉN: «No la mirí. Corre. Yo te traigo.»"]];
 const INT_TOMAS=[30.2,37.3,42.9,47.6]; // cuándo parte la toma de cada uno de los cuatro
 const introPitch=()=>FP?0:0.22,_iq=new THREE.Quaternion(),_ic=new THREE.Vector3(),_im=new THREE.Vector3(),_iv=new THREE.Vector3(),_iw=new THREE.Vector3();
 /* ---- las tomas ---- {de: s en que parte, foco: "el" su cara, "yo", "mano", un número: ese de los cuatro, o m · abre: cuánto se desenfoca lo demás · negro: corte con un golpe de negro
    cam(t,k,E): pone _ic (dónde) y _im (a qué mira) en el escenario O y devuelve [campo, giro, temblor]. k: 0 a 1 en la toma */
 const _cS=(v,f,l,y)=>cineS(INT.O,f,l,y,v),INT_OJOS=(f,l,y)=>{cineDe(CUERPO.head,0,0.13,-0.09,_ic);_cS(_im,f,l,y);};
 const INT_PLANO=[
-  {de:INT_.reloj.de,foco:"caida",abre:2.5,clave:[0.6,0.7,1.3],cam:introCaeCam}, // la bengala que cae entre los cinco
+  {de:INT_.reloj.de,foco:"caida",abre:2.5,clave:[0.6,0.7,1.3],cam:introCaeCam}, // el dron de Rubén baja entre los cinco y me encuentra
   {de:-4.7,foco:"el",abre:4,clave:[-1.6,0.5,1.4],contra:[9,7,1.7,0xff5a28],cam:introCorrenCam}, // los cinco runners, de frente
   {de:INT_ABRE,foco:"el",abre:7,pov:1,cam(t){ // tendido: mis botas, la arena, y allá al fondo lo que viene. Ella entra corriendo
     const v=suave((t-2.3)/1.1),r=cineRemece(t);INT_OJOS(-6,0.2,2.6);_iv.setFromMatrixPosition(INT.g.el.K.head.matrixWorld);_im.lerp(_iv,(0.82+0.13*suave((t-3.1)/0.6))*v);_im.y+=0.1*v-0.03;return[lerp(74,58,suave(t/6)),0.13+0.05*Math.sin(t*0.8)+0.05*r,0.004+0.012*Math.abs(r)];}},
@@ -49,16 +49,16 @@ const introGris=t=>t<INT_ABRE?0.25:t<CT.clic?0.88:Math.max(0.88*(1-suave((t-CT.c
 const introOscuro=t=>1-0.94*suave((t-INT_.caen.sudario.t-2.2)/0.7)*(1-suave((t-52.55)/0.3));
 const introLuzEn=i=>typeof INT_PLANO[i].foco==="number"?introCuaDonde(INT_PLANO[i].foco,_iw):_im; // qué se alumbra: al que muere, aunque la cámara mire a otro lado
 /* ---- la luz de cada toma ---- las cuatro bengalas del suelo y, según la toma, una luz de contra */
-const INT_PRENDE=[-0.4,0.6,0.2,-11]; // cuándo está cada una en el suelo: las tiran al pasar, y la última es la que cayó del cielo
+const INT_PRENDE=[-0.4,0.6,0.2,0.4]; // cuándo está cada una en el suelo: las tiran al pasar
 const introMuere=i=>INT_.caen[INT_JEFE_DE[i]].t+INT_LUZ_FIN[INT_JEFE_DE[i]]+0.2; // y cuándo se consume: una con cada runner que cae. Cuando cae el cuarto no queda ninguna
 const INT_SUELO=[[-2.6,-3.4],[-3.6,2.9],[1.9,3.6],[3.4,-2.7]]; // m hacia la huida y al costado
 function introLuces(t,tm){
   const G=INT.g,O=INT.O,r0=introHielo()>=0?0.12:introRelampago(t), // también el relámpago queda detenido
     r=r0<0.08?0:r0,A=INT_LUCES,late=i=>0.82+0.18*Math.sin(t*29+i*7)*Math.sin(t*17+i*3);A.length=0;
   if(!G.suelo){G.suelo=INT_SUELO.map(()=>{const b=introBengala();scene.add(b);return b;});}
-  G.suelo.forEach((b,i)=>{const p=cineS(O,INT_SUELO[i][0],INT_SUELO[i][1],0.05,_iv);const q=clamp((introMuere(i)-t)/0.5,0,1);b.visible=t>INT_PRENDE[i]&&q>0;if(!b.visible)return;if(i===3&&t<-4.95)introCaida(t,p);b.position.copy(p);b.rotation.set(0,i*1.9,0);b.userData.luz.scale.setScalar(1.5*late(i)*q);introBengalaArde(p.x,p.y+0.05,p.z,0.8*q);if(i===3)introCaeLuz(b,p,t);});
+  G.suelo.forEach((b,i)=>{const p=cineS(O,INT_SUELO[i][0],INT_SUELO[i][1],0.05,_iv);const q=clamp((introMuere(i)-t)/0.5,0,1);b.visible=t>INT_PRENDE[i]&&q>0;if(!b.visible)return;b.position.copy(p);b.rotation.set(0,i*1.9,0);b.userData.luz.scale.setScalar(1.5*late(i)*q);introBengalaArde(p.x,p.y+0.05,p.z,0.8*q);});
   const c=[0,1,2,3].filter(i=>G.suelo[i].visible).sort((a,b)=>G.suelo[a].position.distanceToSquared(_im)-G.suelo[b].position.distanceToSquared(_im));
-  const vuela=t<-4.95,p=c.length?G.suelo[c[0]].position:null;if(p)A.push(vuela?{x:p.x,y:p.y+0.4,z:p.z,col:0xff2408,k:clamp((p.y-O.y)*0.9,1.8,10)*late(3),d:34,decae:1.05}:{x:p.x,y:p.y+0.7,z:p.z,col:0xff2408,k:3.2*late(c[0])*clamp((introMuere(c[0])-t)/0.5,0,1),d:11});
+  const vuela=t<0.3,p=vuela?introCaida(t,_iw):c.length?G.suelo[c[0]].position:null;if(p)A.push(vuela?{x:p.x,y:p.y-0.7,z:p.z,col:0xffe0b0,k:clamp((p.y-O.y)*0.9,1.8,10)*late(3),d:34,decae:1.05}:{x:p.x,y:p.y+0.7,z:p.z,col:0xff2408,k:3.2*late(c[0])*clamp((introMuere(c[0])-t)/0.5,0,1),d:11});
   const bajo=y=>clamp((y-O.y-0.35)/2.3,0.12,1); // cerca del piso, menos: quemaría la arena
   // la que le da forma a lo que se mira: fuego de bengala, a un lado de la cámara y bajo
   const de=_iv.subVectors(_im,_ic).setY(0).normalize(),K=INT_PLANO[tm].clave||[1.1,0.5,1.9];const B=introLuzEn(tm),l=B===_im?0.9:1.3;A.push({x:B.x-de.x*l+de.z*K[0],y:B.y+K[1],z:B.z-de.z*l-de.x*K[0],col:0xff7038,k:1.5*K[2]*late(1)*introOscuro(t)*bajo(B.y+K[1])*(vuela?suave((t+6.2)/1.2):1),d:K[3]||7});
@@ -132,7 +132,7 @@ function introMira(dt,antes=INT.t-dt,real=dt){ // dt: lo que avanzó la hora de 
     const c=cineDe(E.K.chest,-0.02,0.1,-0.34).lerp(cineDe(E.K.chest,-0.34+0.12*Math.sin(t*8.5)*v,0.62,-0.08),u);cineBrazo(E.K,-1,{c,d:en(0.8*(1-u)-0.05,1.0*u+0.1,-0.25).normalize(),n:en(0.55*(1-u),-0.3*(1-u),0.2-1.2*u).normalize(),codo:[0.9,-0.35,-0.1],dedos:"puno"});
     const L=E.K.armL;G.brazoB=[L.sh,L.el,L.wr].map(o=>o.quaternion.clone());
   }else if(cae&&t<INT_CAE+0.3&&G.brazoB){const w=1-suave((t-INT_CAE)/0.3),L=E.K.armL;[L.sh,L.el,L.wr].forEach((o,i)=>o.quaternion.slerp(G.brazoB[i],w));} // el golpe le baja el brazo, no se lo cambia de sitio
-  introCuadrilla(t,dt);introAgarres(t,dt);introTierraMueve(dt);introCosas(t,E,dt);introFaros(t);introBalas();introTitulo();
+  introCuadrilla(t,dt);introAgarres(t,dt);introTierraMueve(dt);introCosas(t,E,dt);introDronBusca(t,dt);introFaros(t);introBalas();introTitulo();
   // su bengala: la prende, la alza y, cuando la alcanzan, rueda sola por el suelo
   const B=G.bengala||(G.bengala=introBengala());if(B.parent!==scene)scene.add(B);B.visible=t>52.5;
   if(B.visible){

@@ -114,11 +114,11 @@ function introPantalla(v){introEl.hidden=!v;$("stage").classList.toggle("cine",v
 function introOjos(a){const h=(1-a)*52+"%";intArriba.style.height=intAbajo.style.height=h;}
 /* ---- la huida ---- [parte de la ruta, evento, qué dice Rubén por la radio de Elisa]. Enseña a correr, deslizarse y saltar con las teclas de cada uno */
 const INT_RADIO=[
-  [0,"corre",()=>"Ese dron es mío: por ahí te veo. "+teclaVe("ShiftLeft")+" y no aflojí. Sigue la luz hasta mi puerta."],
+  [0,"corre",()=>"Por el dron te veo. "+teclaVe("ShiftLeft")+" y no aflojí. Sigue la luz hasta la casa."],
   [0.06,"salta",()=>"Cuando golpee el suelo viene una onda. Sáltala, "+teclaVe("Space")+". Y no te demorí: ese filtro da justo para llegar."],
   [0.17,"desliza",()=>"Si la escuchái gritar, viene un rayo alto. "+teclaVe("KeyC")+" y pasái por debajo. ¡No te quedí parado!"],
   [0.45,"marcas",()=>"Mira el suelo: donde se pone rojo, pegan. Cambia de lado."],
-  [0.66,"elisa",()=>"Por aquí volvía siempre Elisa. ... Hoy te toca a ti. ¿Veí la luz celeste? Ese es mi portón."],
+  [0.66,"elisa",()=>"Por aquí volvía siempre Elisa. ... Hoy te toca a ti. ¿Veí la luz celeste? Esa es la casa."],
   [0.85,"ruben",()=>"Ese es el portón y se corre solo. Baja la escalera y golpea la compuerta con "+teclaVe("KeyE")+"."]];
 // entre medio, si uno se desvía o se queda parado, él lo corrige. Los segundos van en CONFIG.intro.guia
 function introGuia(dt,u){
@@ -168,7 +168,7 @@ introRadio(f(),"#ffcf8a","RUBÉN");
 }
 
 /* ---- la llegada ---- [segundo, qué dice Rubén]. Ya sabe lo que pasó, porque los oyó por la radio de Elisa y los vio con el dron: no pregunta por nadie (Matías, 2026-12-25) */
-const INT_LLEGA=[[1.2,()=>"Llegaste. ... No tení que contarme nada. Los escuché por la radio y los vi por el dron."],[8.8,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Elisa te puso su filtro. Y "+n.slice(0,3).join(", ")+" y "+n[3]+" aguantaron para que alcanzarai a correr.";}],[17.4,()=>"..."],[18.8,()=>"Cierren la compuerta."],[22.4,()=>"Eran todos los que teníamos. "+(enRed&&red.jugadores.length>1?"Ahora los únicos runners son ustedes.":"Ahora el único runner soi tú.")],[28.6,()=>"Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."]],INT_LLEGA_FIN=35.2;
+const INT_LLEGA=[[1.2,()=>"Llegaste. ... No tení que contarme nada. Los escuché por la radio y los vi por el dron."],[8.8,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Elisa te puso su filtro. Y "+n.slice(0,3).join(", ")+" y "+n[3]+" aguantaron para que alcanzarai a correr.";}],[17.4,()=>"..."],[18.8,()=>"Cierren la compuerta."],[22.4,()=>"Eran los últimos que me quedaban. "+(enRed&&red.jugadores.length>1?"Ahora están ustedes, y Catalina, que anda afuera.":"Ahora estái tú, y Catalina, que anda afuera.")],[28.6,()=>enRed&&red.jugadores.length>1?"Yo les dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla.":"Yo te dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla."]],INT_LLEGA_FIN=35.2;
 function introLlegada(dt){
   const t=INT.lleg;
   if(INT.corrio&&t<0){INT.lleg=0;RADIO.cola.length=0;RADIO.va=null;radioAbrir(null);}

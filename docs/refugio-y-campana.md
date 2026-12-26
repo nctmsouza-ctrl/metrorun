@@ -88,8 +88,9 @@ Números en `CONFIG.avanzadas.luz`; reglas en `js/juego/avanzadas.js`, pantalla 
 ### «Último turno» (rehecha 2026-12-25, por jugar)
 Es la **quinta**: se abre al cerrar «El filtro prestado». Todo lo nuevo está solo escrito, sin voz.
 - **Antes del túnel** (`conductor-boca.js`, `conductor-boca-vista.js`, `CONFIG.boca`; se guarda en `bo`): el aire de PM-01 entra por la boca sur del metro, en la plaza, y La Hora Punta la tapa. La misión pone la hora. Un timbre de cierre de puertas junto a la entrada le abre el pecho 5,5 s, cada 26 s: uno toca y los demás le dan a las luces. No muere: al 8 % vuelve a la entrada y la sujeta con las dos manos; el mismo timbre le dice que ya puede soltar. Vuelve el aire, hay silencio (tampoco entra la radio) y recién ahí se oyen los golpes en los rieles. Antes de la misión solo se la ve de lejos; después sigue saliendo a las horas punta.
-- **Don Washington cuenta** mientras camina (`BTV_CUENTA`), y es la primera vez que alguien habla del tren. Su libro queda en el andén: quién pasó, por qué dijo que iba y qué trajo. La primera es Kim.
-- **La verdad** (`ver`): con la vía libre y la zapata puesta, el tren no se prueba hasta escuchar a Rubén. Cuenta que inventaba misiones, y abre el casillero de Kim: adentro están los papeles en que ella le pedía salir, cada uno con su NO, y el último sin contestar. Queda abierto. Qué fue de ella no se dice.
+- **Don Washington cuenta** mientras camina (`BTV_CUENTA`): es rehén de Los Topos, que vienen de San Pablo y lo tenían para echar a andar el tren. Antes tenían a Nacho, que se les arrancó.
+- **Quién era cada jefe** lo cuenta Rubén al terminar su misión (`bo_fin`, `li_fin`, `el_lista`, `bt_sujeta`). La historia completa: https://claude.ai/artifact/Bt4t8uM2kcgKceudB3gKpp
+- **La verdad** (`ver`): con la vía libre y la zapata puesta, el tren no se prueba hasta escuchar a Rubén. Confiesa que sabía que era tarde para Kim, que quería darle un descanso y que mintió sobre el riesgo. Abre el casillero de ella: adentro están los papeles en que ella le pedía salir, cada uno con su NO, y el último sin contestar. Queda abierto. Él no sabe que está viva: no decirlo.
 
 Atajos: `?mision=turno-aire`, `turno-porton`, `turno-verdad`. Prueba en red: `tests/red-boca.js`.
 
@@ -144,7 +145,7 @@ Reglas en `filtro.js`, lo que se ve en `filtro-vista.js`, números en `CONFIG.fi
 
 ### «Señal», la antena de Ariel (2026-12-22, por jugar)
 
-Se abre al terminar «Último turno». El cable naranjo de Ariel lleva de la explanada al mirador del Templo. Arriba se **mantiene E** (45 s, no se pierde lo hecho): se despierta la plaza, suben tandas, y La Zancuda y El Portón dejan su ronda y se paran a los dos lados de la explanada a mirar; en grupo uno sostiene y los demás cubren, solo va por turnos. Se oye una voz cortada, **sin lugar**.
+Se abre al terminar «Último turno». El cable naranjo de Ariel lleva de la explanada al mirador del Templo. Arriba se **mantiene E** (45 s, no se pierde lo hecho): se despierta la plaza, suben tandas, y La Prometida y El Portón dejan su ronda y se paran a los dos lados de la explanada a mirar; en grupo uno sostiene y los demás cubren, solo va por turnos. Se oye una voz cortada, **sin lugar**.
 
 **Aguanta un poco más (2026-12-25, por jugar):** con eso la misión ya está cumplida, pero Rubén pide más, porque espera oír a Kim (`senAguanta`, `CONFIG.senal.aguanta`). **Nadie avisa que se puede soltar**: el texto deja de mostrar el porcentaje, las luces quedan verdes y siguen subiendo tandas. Lo que contesta es la orden vieja de Rubén. Termina de tres maneras, guardadas en `fin`: `suelta` (la antena queda de pie sola), `cae` (cayó sosteniéndola) o `agota` (78 s, se quema). Cambia lo que dice Rubén ahí y al final; no hay premio ni castigo. No se sabe qué fue de Kim.
 

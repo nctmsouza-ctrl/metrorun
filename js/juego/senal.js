@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/senal.js — reglas de «Señal», la última misión de la campaña: terminar la antena que Ariel dejó a medias en lo alto del Templo.
      sube     al mirador del Templo, siguiendo el cable de Ariel. Pelea baja con Pesadillas
-     conecta  hay que sostener la conexión: despierta la plaza, y La Zancuda y El Portón dejan su ronda y vienen a mirar. En grupo, uno sostiene y los demás cubren; solo, una cosa y después la otra
+     conecta  hay que sostener la conexión: despierta la plaza, y La Prometida y El Portón dejan su ronda y vienen a mirar. En grupo, uno sostiene y los demás cubren; solo, una cosa y después la otra
      aguanta  (dentro de conecta, p.agu>0) la señal YA salió y Rubén pide un poco más, porque espera oír a Kim. Nadie dice que se puede soltar. fin: suelta (la soltaron), cae (cayó sosteniéndola) o agota (se quemó en sus manos)
      corre    la ruta de la intro hasta PM-01: al principio las dos tiran pedazos de calle, después viene La Jauría por detrás. El que cae vuelve a la última flecha de Ariel. Lo decidido antes cambia la calle (senCalle)
      carga    la sala vota qué se sube al tren · cuelga: la credencial en el gancho vacío · hecha: el tren queda listo, y no parte
@@ -91,7 +91,7 @@ function senDespierta(p){
 // al partir la carrera se duermen los focos que no tienen a nadie al lado
 function senDuerme(js){for(const c of CAMPS)if(c.active&&!js.some(j=>!enMetro(j)&&j.st.y<8&&Math.hypot(j.st.x-c.x,j.st.z-c.z)<c.radius+14)){for(const s of c.slots)if(s&&s.g)removeEnemy(s);c.active=false;c.slots=[];}}
 
-/* ---- La Zancuda y El Portón ---- rondan siempre (bestias.js). Desde que se prende la antena dejan la ronda y se paran a los dos lados de la explanada, a mirar arriba ---- */
+/* ---- La Prometida y El Portón ---- rondan siempre (bestias.js). Desde que se prende la antena dejan la ronda y se paran a los dos lados de la explanada, a mirar arriba ---- */
 const senBestia=k=>enemies.find(e=>e.bes&&e.bes.P&&e.jx===k&&e.hp>0)||null;
 // a dónde la llama la antena: {x, z, u} o null. Cada una va al lado que le queda más cerca
 function senLlama(k){
@@ -187,7 +187,7 @@ function senCarrera(p,dt,js,ev){
   senAgua(p,h,va,tras,C,ev);
   const L=G.filter(j=>!cierreDentro(j.st.x,j.st.z));if(!L.length)return;
   introZarpa(h,L,dt);if((h.espera-=dt)>0)return;
-  // de a uno: donde sale el agua ataca El Ahogado; cerca del Templo, La Zancuda y El Portón por turnos; más allá, La Jauría
+  // de a uno: donde sale el agua ataca El Ahogado; cerca del Templo, La Prometida y El Portón por turnos; más allá, La Jauría
   const j=L[h.turno++%L.length],T=SEN_.ataca,k=j.intU/INT_TOTAL,e=h.aho;h.espera=lerp(T.cada[0],T.cada[1],k);
   if(e){if(introEstado(e).acc==="anda")INT_ATACA[e.jk](e,j);}
   else if(j.intU<SEN_.piedra.hasta){const o=["zancuda","porton"],n=o[h.turno%2],b=senBestia(n)||senBestia(o[(h.turno+1)%2]);if(b)senPiedra(b,j,b.jx);}
