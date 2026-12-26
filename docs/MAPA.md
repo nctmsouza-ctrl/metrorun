@@ -868,7 +868,7 @@ _dos huesos con las direcciones dadas en el marco del padre. sg: 1 brazo (codo),
 ## js/juego/enemigos-motor.js — 1 KB, 21 líneas
 `Z_MEDIDA:5` `zAnimate:9` `zCorpse:16` `updCorpses:20`
 
-## js/juego/zataques.js — 7 KB, 102 líneas
+## js/juego/zataques.js — 8 KB, 102 líneas
 _bordes blandos para un cilindro de luz: se apaga donde la superficie queda de canto, así se ve como un haz y n_
 `hazBlando:10` `mesh:25` `kill:26` `hit:33` `SEEN:34` `hint:35` `add:36` `onda:39` `rayo:57` `later:88` `update:91` `clear:93` `busy:94`
 
@@ -1106,9 +1106,9 @@ _el poniente es de casas bajas sin azotea: ronda los edificios al norte de la pl
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
 `tenCarga:22` `POSTE:40` `tenPiso:103` `tenLibre:105` `tenSobre:107` `tenRueda:112` `TEN_EMPIEZA:117` `TEN_SIGUE:133` `tenOnda:170` `tenVivo:172`
 
-## js/juego/jefe-ahogado.js — 24 KB, 272 líneas
+## js/juego/jefe-ahogado.js — 24 KB, 273 líneas
 _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde persigue; al norte parte la del _
-`AHO_REAL:32` `AHO:35` `AHO_ACC:36` `AHO_SOLO:37` `AHO_AGUA:38` `AHO_ABAJO:43` `ahogadoAire:50` `ahogadoNoche:58` `ahogadoNace:69` `ahogadoLlega:76` `ahoTapaPara:78` `ahogadoModelo:83` `ahogadoPrepara:84` `ahoPoner:88` `ahoAsoma:90` `AHO_PUNTOS:94` `ahogadoApunta:96` `ahoFrente:106` `ahogadoParte:107` `ahogadoGolpe:114` `ahoElige:164` `ahoEmpieza:178` `ahoAgarra:187` `ahoTapaCerca:192` `ahoLleva:193` `ahoSuelta:194` `ahogadoPiensa:199` `ahogadoVer:257` `ahogadoRecibe:263`
+`AHO_REAL:32` `AHO:35` `AHO_ACC:36` `AHO_SOLO:37` `AHO_AGUA:38` `AHO_ABAJO:43` `ahogadoAire:50` `ahogadoNoche:58` `ahogadoNace:69` `ahogadoLlega:76` `ahoTapaPara:78` `ahogadoModelo:83` `ahogadoPrepara:84` `ahoPoner:88` `ahoAsoma:90` `AHO_PUNTOS:94` `ahogadoApunta:96` `ahoFrente:106` `ahogadoParte:107` `ahogadoGolpe:114` `ahoElige:164` `ahoEmpieza:178` `ahoAgarra:187` `ahoTapaCerca:192` `ahoLleva:193` `ahoSuelta:194` `ahogadoPiensa:199` `ahogadoVer:258` `ahogadoRecibe:264`
 
 ## js/juego/jefe-ahogado-agua.js — 6 KB, 88 líneas
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
@@ -1290,13 +1290,13 @@ _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos vec
 _de una lista de lugares, el que caiga más cerca sin quedar encima de nadie. null si no cabe en ninguno_
 `cazSitioSale:51` `cazSitioHuye:56` `cazDespeja:62` `TEN_TRANSITO:92` `cazAtajos:139`
 
-## js/juego/caceria-final.js — 12 KB, 161 líneas
-_lo suyo queda cerca de la guarida, en suelo parejo y con espacio. El refugio del Ariete va derecho: es sólido_
-`CFN:18` `cfinSitio:20` `cfinCajas:37` `cfinEmpieza:44` `cfinCae:52` `CFN_PONE:54` `cfinVa:56` `cfinCorre:61` `cfinLlega:72` `cfinUsar:73` `CFIN:81`
+## js/juego/caceria-final.js — 15 KB, 182 líneas
+_pelea: s que pelea entre un hueco y otro · mira y quieto: como en el Ariete · pisa: m a los que bota al que se_
+`CFN:21` `cfinSitio:23` `cfinCajas:40` `cfinEmpieza:47` `cfinCae:55` `CFN_PONE:57` `cfinVa:59` `cfinCorre:64` `cfinLlega:76` `cfinUsar:77` `cfinPisa:86` `CFIN:94` `SUD_NOMBRA:181`
 
-## js/juego/caceria-horapunta.js — 8 KB, 104 líneas
-_frases: cuándo va cada nota, en s desde la primera · nota: Hz, la canción de la Vivi · silba: s antes de canta_
-`cazHorCerca:43`
+## js/juego/caceria-horapunta.js — 9 KB, 113 líneas
+_pelea: s entre una canción y otra · canta: s que dura · toca: s de guitarra para cortarla, uno solo · tira: m _
+`cazHorCerca:54`
 
 ## js/juego/rescates-rastro.js — 5 KB, 73 líneas
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
@@ -1732,11 +1732,11 @@ _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrast
 _calco dibujado una vez. pinta(k, azar): k es el lienzo de 512 × 512_
 `cjCalco:10` `cjPiso:16` `cjMuro:21` `cjPared:30` `cjTrozos:35` `cjLosa:39` `cjReja:61` `cjHilo:106` `cjAislador:111` `cjTira:155` `cjCareta:162`
 
-## js/juego/caceria-final-vista.js — 21 KB, 170 líneas
+## js/juego/caceria-final-vista.js — 21 KB, 171 líneas
 _letrero pintado a mano: L, los renglones_
-`CFV:5` `cfvLetras:10` `CFV_DE:23` `cfvSuceso:116` `cfvSilba:137` `cfvPoses:140` `cfvInstala:150` `cfvQuita:156` `cfvRed:158` `updCazaFinal:161`
+`CFV:5` `cfvLetras:10` `CFV_DE:23` `cfvSuceso:115` `cfvSilba:138` `cfvPoses:141` `cfvInstala:151` `cfvQuita:157` `cfvRed:159` `updCazaFinal:162`
 
-## js/juego/caceria-horapunta-vista.js — 18 KB, 144 líneas
+## js/juego/caceria-horapunta-vista.js — 17 KB, 140 líneas
 _el cuero: secciones de talón a punta [x, medio ancho, alto]; la suela, la misma huella un poco más ancha_
 `CH_HORMA:9` `chUno:15` `CH_CUERO:20` `chPar:21` `chBoletos:25` `chMochila:26` `CH_CU:52` `chFrase:65` `chGuitarra:69`
 
