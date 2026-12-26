@@ -358,8 +358,9 @@ const CONFIG = {
     x: 55, y: -6.45, z: -44.6, r: 2.4, // el banco de trabajo (metro-real.js)
     cuesta: [null, null, null], // no se paga: cada nivel sube al traer sus piezas (js/config-piezas.js)
     // tiros o golpes que aguanta cada arma antes de quedar inservible. La que no está (el tubo, los lanzables) no se gasta
-    dura: { pistol: 400, subfusil: 800, bombeo: 180, clavadora: 800, fusil: 700, cerrojo: 150,
-      machete: 400, hacha: 300, revolver: 250, carabina: 500, ballesta: 160 },
+    // Aguantan unas tres salidas con toda su munición, y desde que avisa queda más de media (tests/municion.js, «desgaste»)
+    dura: { pistol: 1200, subfusil: 2400, bombeo: 750, clavadora: 2400, fusil: 2100, cerrojo: 600,
+      machete: 1200, hacha: 900, revolver: 750, carabina: 1500, ballesta: 480 },
     avisa: 0.8,               // con esta fracción gastada avisa una vez
     repara: { igual: 1, rota: 0.5 }, // se repara desarmando otra del alijo: cuánto arregla una del mismo tipo y cuánto un arma rota cualquiera (el botín «rota»)
     apuro: 0.5,               // arma de fuego rota o ya avisada, y sin otra que desarmar: el banco la deja gratis con este gasto, para que nadie quede solo con el tubo
@@ -934,7 +935,7 @@ const CONFIG = {
       palanca: 8,                  // letras de la secuencia final
       olaNivel: 3, olaTipos: ["apretados", "atrasado", "manoteo"],
       arranque: 40,        // s que tarda en volver la corriente; se detiene con dos accesos abiertos
-      jefeSolo: 0.74, jefeBalas: 3, jefeCargadores: 2, // vida del Ariete si se juega solo (de a dos o más, entera) · lo que suelta en cada cambio de fase y cada vez que vuelve, en veces lo que deja una criatura, y como mínimo estos cargadores del arma principal
+      jefeSolo: 0.6, jefeBalas: 5, jefeCargadores: 3, // vida del Ariete si se juega solo (de a dos o más, entera) · lo que suelta en cada cambio de fase y cada vez que vuelve, en veces lo que deja una criatura, y como mínimo estos cargadores del arma principal
       luzGana: 6.5,              // luz blanca de la sala del generador cuando vuelve la corriente
       arranqueOla: 17, arranqueGolpe: 1.7, // mientras vuelve la corriente: s entre oleadas, y cuánto más rápido ceden los accesos
       rotosMax: 1,
@@ -945,7 +946,7 @@ const CONFIG = {
 
   /* ---- El Ariete, jefe de la Torre (js/juego/jefe-ariete.js). Segundos, metros y radianes; los daños son a nivel 1 y suben con él ---- */
   jefeAriete: { nombre: "EL ARIETE", zona: 78, vuelve: 62, despeja: 34, olvido: 20, nivelMin: 3, // sin nadie a "zona" por "olvido" s, se retira
-    vida: 4600, vidaPorJugador: 0.5, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
+    vida: 6500, vidaPorJugador: 0.75, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
     frente: 0.61, dano: { frente: 0.15, visor: 3, tanque: 3, rota: 1.5, fuego: 0.5, cuerpo: 0.8 }, duro: 0.8, // duro: cuánto entra de cada golpe cuando pierde la piel (última fase) · mitad del cono blindado · cuánto entra según dónde le den
     fases: [0.66, 0.33], media: 1.08, furia: 1.15, sinTanques: 0.75, vel: 3.4, giro: 2.2, terco: 2.5, entra: 3.2, ruge: 1.6, tambalea: 2, recupera: 0.65, arranque: 4.5, // arranque: m/s² al echarse a andar
     tras: { martinete: 1, piston: 0.8, carga: 0.9, barrido: 0.9, vuela: 1.2, sostiene: 0.8, agarre: 0.75, cornea: 1, remata: 1.1, rieles: 0.8, puertas: 1 }, // s que queda expuesto después de cada ataque (el resto: recupera)

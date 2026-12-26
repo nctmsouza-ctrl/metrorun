@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 142 KB, 1420 líneas
+## js/config.js — 142 KB, 1421 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -92,9 +92,9 @@ _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
 `CAPA_SOMBRA:5` `SOMBRAS:6` `sombrasFijas:8` `LEJOS:15` `sombraLejosCalidad:16` `sombraLejosToca:17`
 
-## js/core/preparar.js — 8 KB, 95 líneas
+## js/core/preparar.js — 8 KB, 96 líneas
 _abre el modelo n fuera del juego. Si no se puede, no pasa nada: glbGeometry lo abre como siempre_
-`PREP:7` `GLB_LISTO:11` `prepHilos:12` `glbAdelanta:25` `fotoAbre:32` `texturaSube:38` `prepReloj:40` `prepPaso:43` `programasQuedan:52` `conJugador:54` `PREP_MAPAS:59` `compila:61` `prepMalla:70` `prepara:72` `postProgramas:79` `mundoListo:85`
+`PREP:7` `GLB_LISTO:12` `prepHilos:13` `glbAdelanta:26` `fotoAbre:33` `texturaSube:39` `prepReloj:41` `prepPaso:44` `programasQuedan:53` `conJugador:55` `PREP_MAPAS:60` `compila:62` `prepMalla:71` `prepara:73` `postProgramas:80` `mundoListo:86`
 
 ## js/core/puerta.js — 4 KB, 41 líneas
 _ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de c_
@@ -597,9 +597,9 @@ _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de
 _textura repetible pintada a mano, con su relieve y rugosidad_
 `PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:114` `pzV:116` `pzP:118` `pzPiso:131` `pzCorta:140` `pzDentro:143` `pzCaja:145` `pzBarra:155` `PZ_UV:164` `pzMancha:165` `pzHoja:170` `pzMata:172` `pzBaranda:175`
 
-## js/mundo/metro-fotos.js — 3 KB, 28 líneas
+## js/mundo/metro-fotos.js — 3 KB, 29 líneas
 _relieve y aspereza: f=fuerza, ns=escala del relieve, a/b=aspereza minima y maxima, ch=charcos_
-`juego:12` `poner:21`
+`juego:13` `poner:22`
 
 ## js/mundo/maipu-plaza-metro.js — 27 KB, 285 líneas
 _prado poniente: del borde de la terraza (0,15) al murete que baja hacia las graderías_
@@ -1290,9 +1290,9 @@ _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos vec
 _de una lista de lugares, el que caiga más cerca sin quedar encima de nadie. null si no cabe en ninguno_
 `cazSitioSale:51` `cazSitioHuye:56` `cazDespeja:62` `TEN_TRANSITO:92` `cazAtajos:139`
 
-## js/juego/caceria-final.js — 10 KB, 138 líneas
+## js/juego/caceria-final.js — 12 KB, 161 líneas
 _lo suyo queda cerca de la guarida, en suelo parejo y con espacio. El refugio del Ariete va derecho: es sólido_
-`CFN:17` `cfinSitio:19` `cfinCajas:32` `cfinEmpieza:39` `cfinCae:45` `CFN_PONE:47` `cfinVa:49` `cfinCorre:54` `cfinLlega:65` `cfinUsar:66` `CFIN:74`
+`CFN:18` `cfinSitio:20` `cfinCajas:37` `cfinEmpieza:44` `cfinCae:52` `CFN_PONE:54` `cfinVa:56` `cfinCorre:61` `cfinLlega:72` `cfinUsar:73` `CFIN:81`
 
 ## js/juego/caceria-horapunta.js — 8 KB, 104 líneas
 _frases: cuándo va cada nota, en s desde la primera · nota: Hz, la canción de la Vivi · silba: s antes de canta_
@@ -1479,9 +1479,9 @@ _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unida
 _se pide antes de que llegue, para que entre entero_
 `ARI_PIEL:7` `ARI_PIEL_H:8` `ARI_CLAVE:9` `ariCalienta:21` `ariCuerpo:31` `arieteViste:36` `ariMuda:49` `ariPiel:57` `ARI_JIRON:64` `arieteOye:67` `ariRetumba:68` `arieteSuena:70` `arieteImpacto:108` `ARI_MOMENTO:124` `arieteGuia:134` `ARI_ABRE:142` `arieteAnima:145` `ariNube:185` `arieteBorra:193` `arieteCae:196` `arieteCaidos:201` `arieteProbar:213`
 
-## js/juego/jefe-ariete-anim.js — 31 KB, 284 líneas
+## js/juego/jefe-ariete-anim.js — 30 KB, 279 líneas
 _embestida_
-`ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:104` `ARI_TRAS:107` `ariGuion:125` `ariMuestra:160` `ariResorte:168` `ARI_MARCHA:174` `ariPies:175` `ariPosar:214` `ariMueve:238` `ariPisada:281`
+`ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:102` `ARI_TRAS:105` `ariGuion:123` `ariMuestra:155` `ariResorte:163` `ARI_MARCHA:169` `ariPies:170` `ariPosar:209` `ariMueve:233` `ariPisada:276`
 
 ## js/juego/jefe-sudario-vista.js — 13 KB, 158 líneas
 _acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se hincha al inhalar_

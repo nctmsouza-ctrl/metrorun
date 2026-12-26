@@ -34,6 +34,10 @@ const L = Object.values(T), corto = Object.entries(T).flatMap(([id, o]) => Objec
 prueba('jefes', corto.every(c => c.startsWith('subfusil')) && !corto.includes('subfusil:Ariete') && !corto.includes('subfusil:Ahogado'), { corto });
 prueba('salida', L.every(o => o.salida > o.gastaEnEnemigos * 2 && o.salida < o.cabe * 3 && o.inicio < o.cabe / 2 && o.casillas <= 5 && o.kg <= 4), L.map(o => [o.salida, o.gastaEnEnemigos, o.cabe]));
 
+// un arma aguanta unas tres salidas gastando todo lo que se encuentra, y desde que avisa que está gastada queda para más de media: no se rompe a mitad de misión sin haber avisado en la anterior
+const D = evaluar('CONFIG.taller'), G = Object.entries(T).map(([id, o]) => [id, +(D.dura[id] / o.salida).toFixed(1), +(D.dura[id] * (1 - D.avisa) / o.salida).toFixed(2)]);
+prueba('desgaste', G.every(([, n, q]) => n >= 3 && q > 0.5), G);
+
 // pasar munición: cerca sí; lejos, caído, a sí mismo, en un duelo o con datos raros no (y lo descontado vuelve); lo que no cabe vuelve a quien lo dio, una sola vez
 const P = evaluar(`(()=>{redServidor();const w=redMundoNuevo(),js=[1,2].map(i=>Object.assign(crearJugador(i),{usos:[],golpes:[],zonas:[],tiros:[],vistos:new Map(),vocacion:"medica",ruido:0,ciclo:[0,0,0,0,0],arm:armGuardado(),caida:null,caidas:0})),[a,b]=js,r={};
   const cerca=d=>{Object.assign(a.st,{x:0,y:0,z:0,pm:false});Object.assign(b.st,{x:d,y:0,z:0,pm:false});},
