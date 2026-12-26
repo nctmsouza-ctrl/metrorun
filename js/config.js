@@ -343,7 +343,7 @@ const CONFIG = {
     nivel: 1,                 // con el que parte una partida nueva; se mejora desde el alijo
     x: 52.4, y: -6.85, z: -64.1, r: 2.4, // desde dónde se usa, al lado de la camilla (metro-real.js)
     cura: [0.7, 1, 1],        // hasta qué fracción de la vida cura cada nivel
-    cuesta: [null, { antibiot: 2, herram: 1, scrap: 15 }, { antibiot: 4, portatil: 1, circuit: 10, scrap: 25 }], // qué se gasta del alijo para llegar a cada nivel
+    cuesta: [null, null, null], // no se paga: cada nivel sube al traer sus piezas (js/config-piezas.js)
     fabrica: { nivel: 2, cuesta: { scrap: 5, circuit: 1 }, da: { medkit: 1, venda: 2 } },
     curaInfeccion: 3,         // nivel que cura la infección
     revive: { nivel: 3, vida: 0.2, espera: 300 }, // trae a un compañero caído: con cuánta vida y s hasta poder hacerlo de nuevo
@@ -751,20 +751,20 @@ const CONFIG = {
     armarioMunicion: 7,
     armarioFiltro: 0.5, // y a veces un cartucho de filtro: probabilidad
     /* Qué es cada punto de saqueo (la clase sale de su rótulo: js/juego/saqueo-lugares.js).
-       prop: mueble que se ve · mide: [izquierda, derecha, espalda] en m · tabla: de botin.js · tiradas: al azar de la tabla
+       Su mueble está en CONFIG.botin.suelo.muebles (js/config-suelo.js) · tabla: de botin.js · tiradas: al azar de la tabla
        botiquin y filtro: probabilidad de uno asegurado aparte (1 = siempre) · balas: veces lo que suelta un enemigo, para el arma que tenga menos
        valor: probabilidad de cada cosa que solo sirve en PM-01 (inventario.valor) y del antídoto */
     lugares: {
-      salud:   { prop: "remedios",    mide: [0.4, 0.5, 0.2],    tabla: "medical",    tiradas: 2, botiquin: 1,    filtro: 0.4,  balas: 0, valor: { antibiot: 0.3, antidoto: 0.06 } },
-      viveres: { prop: "viveres",     mide: [0.4, 0.9, 0.3],    tabla: "food",       tiradas: 2, botiquin: 0.1,  filtro: 0.1,  balas: 3, valor: { conservas: 0.4 } },
-      casa:    { prop: "comoda",      mide: [0.5, 0.5, 0.23],   tabla: "civilian",   tiradas: 2, botiquin: 0.35, filtro: 0.15, balas: 4, valor: { abrigo: 0.22, joyas: 0.08, portatil: 0.06 } },
-      ropa:    { prop: "bolso",       mide: [0.68, 0.85, 0.23], tabla: "clothes",    tiradas: 2, botiquin: 0.1,  filtro: 0.1,  balas: 3, valor: { abrigo: 0.45 } },
-      oficina: { prop: "archivador",  mide: [0.46, 0.47, 0.25], tabla: "civic",      tiradas: 2, botiquin: 0.2,  filtro: 0.1,  balas: 3, valor: { libros: 0.22, disco: 0.2, portatil: 0.1 } },
-      valores: { prop: "cajafuerte",  mide: [0.36, 0.64, 0.28], tabla: "valuables",  tiradas: 2, botiquin: 0,    filtro: 0,    balas: 6, valor: { joyas: 0.6, disco: 0.15 } },
-      electro: { prop: "electronica", mide: [0.5, 0.52, 0.28],  tabla: "lab",        tiradas: 3, botiquin: 0,    filtro: 0.2,  balas: 2, valor: { disco: 0.35, portatil: 0.3 } },
-      taller:  { prop: "taller",      mide: [0.38, 0.46, 0.24], tabla: "industrial", tiradas: 3, botiquin: 0.1,  filtro: 0.4,  balas: 4, valor: { herram: 0.35, bencina: 0.14 } },
-      escuela: { prop: "casillero",   mide: [0.48, 0.4, 0.22],  tabla: "school",     tiradas: 2, botiquin: 0.25, filtro: 0.1,  balas: 2, valor: { libros: 0.45, portatil: 0.08 } },
-      militar: { prop: "municiones",  mide: [0.85, 0.54, 0.3],  tabla: "military",   tiradas: 2, botiquin: 0.5,  filtro: 0.5,  balas: 9, valor: { radiomil: 0.16, conservas: 0.25, bencina: 0.08, antidoto: 0.04 } }
+      salud:   { tabla: "medical",    tiradas: 2, botiquin: 1,    filtro: 0.4,  balas: 0, valor: { antibiot: 0.3, antidoto: 0.06 } },
+      viveres: { tabla: "food",       tiradas: 2, botiquin: 0.1,  filtro: 0.1,  balas: 3, valor: { conservas: 0.4 } },
+      casa:    { tabla: "civilian",   tiradas: 2, botiquin: 0.35, filtro: 0.15, balas: 4, valor: { abrigo: 0.22, joyas: 0.08, portatil: 0.06 } },
+      ropa:    { tabla: "clothes",    tiradas: 2, botiquin: 0.1,  filtro: 0.1,  balas: 3, valor: { abrigo: 0.45 } },
+      oficina: { tabla: "civic",      tiradas: 2, botiquin: 0.2,  filtro: 0.1,  balas: 3, valor: { libros: 0.22, disco: 0.2, portatil: 0.1 } },
+      valores: { tabla: "valuables",  tiradas: 2, botiquin: 0,    filtro: 0,    balas: 6, valor: { joyas: 0.6, disco: 0.15 } },
+      electro: { tabla: "lab",        tiradas: 3, botiquin: 0,    filtro: 0.2,  balas: 2, valor: { disco: 0.35, portatil: 0.3 } },
+      taller:  { tabla: "industrial", tiradas: 3, botiquin: 0.1,  filtro: 0.4,  balas: 4, valor: { herram: 0.35, bencina: 0.14 } },
+      escuela: { tabla: "school",     tiradas: 2, botiquin: 0.25, filtro: 0.1,  balas: 2, valor: { libros: 0.45, portatil: 0.08 } },
+      militar: { tabla: "military",   tiradas: 2, botiquin: 0.5,  filtro: 0.5,  balas: 9, valor: { radiomil: 0.16, conservas: 0.25, bencina: 0.08, antidoto: 0.04 } }
     },
     reponer: { prob: 0.5, maxDias: 4 }, // muebles y armarios: cada día del juego que pasa, probabilidad de que vuelva a tener cosas; a los maxDias, seguro
     cajas: [

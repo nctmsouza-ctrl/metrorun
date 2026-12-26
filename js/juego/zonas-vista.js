@@ -2,7 +2,9 @@
    y cómo cambia cada zona de PM-01 al subir de nivel (las piezas las arma metro-niveles.js). Las reglas están en zonas.js: en red las aplica el servidor.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const ZONV={p:nuevaZona(),g:{},pita:0,d:nuevoDescanso(),nombres:{habitaciones:"Habitaciones",anden:"Tren"},sube:{taller:"El taller"}}; // d: mi descanso · g: "zona:índice:punto" -> {g, luz}
+const ZONV={p:nuevaZona(),g:{},pita:0,d:nuevoDescanso(),da:{ // qué se gana con el nivel que sigue, para la lista de quien lo pide
+  enfermeria:n=>["cura toda la vida y fabrica botiquines","cura la infección y levanta a un caído"][n]+"; el filtro dura más",taller:n=>["fabrica munición","pone miras, cargadores y silenciadores"][n],
+  anden:n=>"el tren trae más y vuelve en "+ZON_.anden.espera[n+1]/60+" min",habitaciones:n=>"tras descansar, el filtro se gasta "+Math.round((1-ZON_.habitaciones.aire[n+1])*100)+" % menos por "+ZON_.habitaciones.dura[n+1]/60+" min"}}; // d: mi descanso · g: "zona:índice:punto" -> {g, luz}
 const zonaDice=(M,frase,urge)=>radio(frase,frase,urge?"#ff5060":"#d8cfae",OFI_[M.de].nombre.toUpperCase());
 function zonaHace(que,id){
   if(enRed){misionPide("zona",que,id);return;}
@@ -55,28 +57,26 @@ function zonaSuceso(e){
   else if(e.t==="apaga")toast("SE APAGÓ · PRÉNDELO DE NUEVO","#ffb347",true);
   else if(e.t==="listo"){sfx("recoge");zonaDice(M,s.find(q=>q.t==="aguanta").listo);}
   else if(e.t==="cumple"){
-    sfx("recoge");enMetro(players[0])?radioContesta(M.fin,"#d8cfae",OFI_[M.de].nombre.toUpperCase()):zonaDice(M,M.fin);toast("MISIÓN CUMPLIDA · +"+ZON_.xp+" XP · "+(M.sube?ZONV.sube[e.m.split(":")[0]].toUpperCase()+" SUBIÓ A NIVEL "+(+e.m.split(":")[1]+2):"YA SE PUEDE MEJORAR LA ZONA"),"#83ffd7",true);addXP(ZON_.xp);
+    sfx("recoge");enMetro(players[0])?radioContesta(M.fin,"#d8cfae",OFI_[M.de].nombre.toUpperCase()):zonaDice(M,M.fin);toast("MISIÓN CUMPLIDA · +"+ZON_.xp+" XP · "+(M.sube?(/^habitaciones/.test(e.m)?"SUBIERON ":"SUBIÓ ")+TAB_ZONA[e.m.split(":")[0]].toUpperCase()+" A NIVEL "+(+e.m.split(":")[1]+2):"YA SE PUEDE MEJORAR LA ZONA"),"#83ffd7",true);addXP(ZON_.xp);
     if(!enRed){inventario.refrescar();cicloGuardar();}
   }
 }
 // al hablarle a alguien: true si era para entregarle la misión
 function zonaEntrega(o){const M=zonaVuelve(ZONV.p);if(!M||M.de!==o)return false;zonaHace("entrega");return true;}
-// la línea de su misión en la lista de esa persona; null si no pide nada
-function zonaLinea(o){
-  const m=zonaPide(ciclo.alijo,o),M=m&&zonaMis(m);if(!M)return null;
-  const va=ZONV.p.m===m;
-  return{cost:{},puede:!va,nombre:"Misión · "+M.nombre,nota:va?"En curso: mira el mapa":M.sube?"Al traer lo que pide, su zona sube de nivel":"Abre el nivel que sigue de su zona",hacer(){closeBackpack();zonaHace("acepta",o);}};
+// la línea de una misión en la lista de quien la pide
+function zonaLinea(m){
+  const M=zonaMis(m),[z,n]=m.split(":"),va=ZONV.p.m===m;
+  return{cost:{},puede:!va,nombre:"Misión · "+M.nombre,nota:va?"En curso: mira el mapa":"Sube "+TAB_ZONA[z]+" a nivel "+(+n+2)+": "+ZONV.da[z](+n),hacer(){closeBackpack();zonaHace("acepta",m);}};
 }
-// lo que se agrega arriba en la lista de esa persona: su misión, la mejora de su zona y lo que se le puede pedir
+// lo que se agrega arriba en la lista de esa persona: sus misiones y lo que se le puede pedir
 function zonaLineas(o){
-  const A=ciclo.alijo,L=[zonaLinea(o)],z=Object.keys(ZONV.nombres).find(k=>ZON_.misiones[k]?.[0].de===o);
+  const A=ciclo.alijo,L=zonasPide(A,o).map(zonaLinea);
   if(o==="maquinista"){
     const c=ZON_.anden.pide,va=A.viaje>0;
     L.push({cost:va?{}:c,hay:id=>A.stock[id]||0,puede:!va&&Object.entries(c).every(([id,q])=>(A.stock[id]||0)>=q),nombre:va?"El tren anda afuera":"Mandar el tren",
       nota:va?"Vuelve en "+Math.ceil(A.viaje/60)+" min":"Trae "+nombreDe(zonaDe(A,"anden","trae")),hacer(){zonaHace("manda");}});
   }
-  if(z)L.push(...alijoMejoras().filter(m=>m.que===z));
-  return L.filter(Boolean);
+  return L;
 }
 // los puntos que faltan
 function zonaFaltan(){

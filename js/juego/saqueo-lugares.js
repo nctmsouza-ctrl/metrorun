@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/saqueo-lugares.js — qué es cada punto de saqueo según su lugar: de su rótulo y su tabla sale una clase (salud, víveres, taller…)
-   con su mueble (modelos/prop_<id>.glb, tools/blender/saqueo.py), su tabla de botín y sus botiquines, balas y filtros. Números: CONFIG.botin.lugares.
+   con su mueble (CONFIG.botin.suelo.muebles), su tabla de botín y sus botiquines, balas y filtros. Números: CONFIG.botin.lugares.
    También decide contra qué muro va el mueble. Sin dibujo: lo usa saqueo.js. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 // el rótulo manda sobre la tabla; se prueba en orden
@@ -20,18 +20,20 @@ function lugarDe(c){
   if(c.tabla!=="military"&&r!=="CASA")for(const [k,re] of LUGAR_ROTULO)if(re.test(r))return k;
   return LUGAR_TABLA[c.tabla]||"casa";
 }
-// ¿el mueble m puesto en x,z con ese giro atraviesa algo alto (muro, mesón, otro mueble)?
-function lugarChoca(x,y,z,g,m){
+// ¿el mueble m puesto en x,z con ese giro atraviesa algo alto (muro, mesón, otro mueble)? desde: m sobre el piso desde los que algo estorba
+function lugarChoca(x,y,z,g,m,desde=0.45){
   const c=Math.cos(g),s=Math.sin(g);
-  for(let a=-m[0]+0.06;a<m[1];a+=0.2)for(const b of [0.08-m[2],0,0.15]){
+  const B=[0.08-m[2],0,0.15];for(let b=0.22;b<=(m[3]||0)+0.03;b+=0.07)B.push(b);
+  for(let a=-m[0]+0.06;a<m[1];a+=0.2)for(const b of B){
     const px=x+a*c+b*s,pz=z-a*s+b*c;
-    if(qBoxes(px-0.01,px+0.01,pz-0.01,pz+0.01).some(q=>q.x0<px&&q.x1>px&&q.z0<pz&&q.z1>pz&&q.y1>y+0.45&&q.y0<y+0.9))return true;
+    if(qBoxes(px-0.01,px+0.01,pz-0.01,pz+0.01).some(q=>q.x0<px&&q.x1>px&&q.z0<pz&&q.z1>pz&&q.y1>y+desde&&q.y0<y+0.9))return true;
   }
   return false;
 }
 /* Dónde va el mueble: de espaldas al muro más cercano y pegado a él si está a menos de "corre" m, con sitio a los lados y sin atravesar nada.
    Si ahí no cabe, prueba con los otros muros y luego desde puntos vecinos (siempre a mano de la E).
-   m: [medio ancho izquierdo, medio ancho derecho, espalda] en m. Devuelve {x,z,giro,muro}; muro=false si no hay ninguno cerca */
+   Prefiere donde tampoco haya nada bajo (tarimas, escombros). m: [medio ancho izquierdo, medio ancho derecho, espalda, y hasta dónde sale adelante si tiene un cajón o una puerta abierta] en m.
+   Devuelve {x,z,giro,muro,choca}; muro=false si no hay ninguno cerca, choca=true si no cabe en ninguna parte */
 function lugarContraMuro(x,y,z,m,corre=1.3){
   const N=32,A=i=>i*2*Math.PI/N,max=3.2,rayo=(px,pz,a,h)=>rayoMuro(px,y+h,pz,Math.sin(a),0,Math.cos(a),max);
   const prueba=(x,z,D,i)=>{
@@ -52,7 +54,7 @@ function lugarContraMuro(x,y,z,m,corre=1.3){
     px+=Math.sin(a-Math.PI/2)*s;pz+=Math.cos(a-Math.PI/2)*s;
     return{x:px,z:pz,giro:a+Math.PI,muro:true};
   };
-  let primero=null;
+  let primero=null,bajo=null;
   for(const r of [0,0.7,1.2])for(let k=0;k<(r?8:1);k++){
     const ox=x+Math.sin(k*Math.PI/4)*r,oz=z+Math.cos(k*Math.PI/4)*r;
     if(r&&rayoMuro(x,y+1.1,z,(ox-x)/r,0,(oz-z)/r,r)<r-0.05&&rayoMuro(x,y+1.1,z,(ox-x)/r,0,(oz-z)/r,r)>0.02)continue; // del otro lado de un muro
@@ -64,9 +66,29 @@ function lugarContraMuro(x,y,z,m,corre=1.3){
       const p=prueba(ox,oz,D,i);
       if(Math.hypot(p.x-x,p.z-z)>1.7)continue;
       primero=primero||p;
-      if(!lugarChoca(p.x,y,p.z,p.giro,m))return p;
+      if(!lugarChoca(p.x,y,p.z,p.giro,m,0.1))return p;
+      if(!bajo&&!lugarChoca(p.x,y,p.z,p.giro,m))bajo=p;
     }
     if(!r&&!L.length&&!lugarChoca(x,y,z,0,m))return{x,z,giro:0,muro:false};
   }
-  return primero||{x,z,giro:0,muro:false};
+  return bajo||(primero?{...primero,choca:true}:{x,z,giro:0,muro:false});
+}
+// el piso de verdad bajo x,z: el de los puntos viene escrito a mano y a veces queda unos centímetros corrido
+function lugarPiso(x,y,z){
+  let p=groundYAt(x,z,y+0.35);if(Math.abs(p-y)>0.35)p=-1e9;
+  for(const q of qBoxes(x-0.01,x+0.01,z-0.01,z+0.01))if(q.x0<x&&q.x1>x&&q.z0<z&&q.z1>z&&q.y1>p&&Math.abs(q.y1-y)<0.35)p=q.y1;
+  return p>-1e8?p:y;
+}
+// qué mueble le toca al punto c y dónde: el de su clase contra un muro o, si no hay muro o no cabe, la lona del piso en el sitio libre más cercano
+function lugarMueble(c){
+  const y=c.y||0,F=CONFIG.botin.suelo.muebles,p=lugarContraMuro(c.x,y,c.z,F[c.lugar].mide);let q={...p,mueble:c.lugar};
+  if(!p.muro||p.choca){
+    q={x:c.x,z:c.z,giro:azarDe(Math.round(c.x*7+c.z*13))()*2*Math.PI,mueble:"suelto"};
+    busca:for(const r of [0,0.4,0.8,1.2])for(let k=0;k<(r?8:1);k++)for(const g of [q.giro,q.giro+Math.PI/2]){
+      const x=c.x+Math.sin(k*Math.PI/4)*r,z=c.z+Math.cos(k*Math.PI/4)*r;
+      if(r&&tapado(c.x,y+0.8,c.z,x,y+0.8,z)||lugarChoca(x,y,z,g,F.suelto.mide,0.1))continue;
+      q={...q,x,z,giro:g};break busca;
+    }
+  }
+  return{...q,y:lugarPiso(q.x,y,q.z)};
 }

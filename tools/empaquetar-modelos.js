@@ -39,7 +39,7 @@ function avif(im, k) {
 function empaca(nombre, carpeta = dir, liviano = /^(p_|prop_|mano_)/.test(nombre)) {
   const G = leeGlb(path.join(carpeta, nombre + '.glb')), n = G.pos.length / 3, img = G.img.map(avif), mP = (1 << BITS.pos) - 1, q = [0, 1, 2].map(k => (G.max[k] - G.min[k]) / mP);
   const bu = G.img.length ? Math.ceil(Math.log2(Math.max(...G.img.map(i => ancho(i.bytes))))) + 2 : 12, bk = G.img.length >= 3 ? BITS.color : 8, mU = (1 << bu) - 1, mK = (1 << bk) - 1;
-  const M = { wp: new Int32Array(n), U: Array.from(G.uv, x => Math.round(x * mU / 65535)), N: new Int32Array(n * 2), K: Array.from(G.col, x => Math.round(x * mK / 255)), Si: G.si, Sw: G.sw, q, bn: BITS.normal, bj: G.huesos && G.huesos.length > 128 ? 8 : G.huesos.length > 64 ? 7 : 6, lods: [] }, ids = new Map(), P = [], o = [0, 0];
+  const M = { wp: new Int32Array(n), U: Array.from(G.uv, x => Math.round(x * mU / 65535)), N: new Int32Array(n * 2), K: Array.from(G.col, x => Math.round(x * mK / 255)), Si: G.si, Sw: G.sw, q, bn: BITS.normal, bj: G.huesos?.length > 128 ? 8 : G.huesos?.length > 64 ? 7 : 6, lods: [] }, ids = new Map(), P = [], o = [0, 0];
   for (let i = 0; i < n; i++) { const p = [0, 1, 2].map(k => Math.round(G.pos[i * 3 + k] * mP / 65535)), c = p.join(); if (!ids.has(c)) { ids.set(c, ids.size); P.push(...p); } M.wp[i] = ids.get(c);
     CVM.oct(G.nor[i * 3], G.nor[i * 3 + 1], G.nor[i * 3 + 2], (1 << BITS.normal) - 1, o); M.N[i * 2] = o[0]; M.N[i * 2 + 1] = o[1]; }
   M.P = P; M.np = ids.size; M.T = G.ix;
@@ -69,7 +69,9 @@ function comprueba(nombre, G, D, M) {
 
 module.exports = { empaca, avif }; // los trajes usan lo mismo: tools/empaquetar-trajes.js
 if (require.main === module) {
-const glbs = fs.readdirSync(dir).filter(f => f.endsWith('.glb')).sort(), suma = { malla: 0, img: 0 };
+// sus .glb siguen en modelos/, pero ningún archivo del juego los nombra: no se mandan. Para usar uno, sacarlo de aquí
+const SIN_USO = new Set(['camaperro', 'clima', 'demoledor', 'despensa', 'hidroponia', 'mesavet', 'monticulo', 'pallets', 'vajilla'].map(n => 'prop_' + n + '.glb'));
+const glbs = fs.readdirSync(dir).filter(f => f.endsWith('.glb') && !SIN_USO.has(f)).sort(), suma = { malla: 0, img: 0 };
 let out = '/* generado por tools/empaquetar-modelos.js: no editar ni leer (datos base64) */\nwindow.MODELOS_GLB={\n';
 // con nombres (npm run modelos mano_piel): solo esos; los demás conservan su línea
 const solo = process.argv.slice(2).filter(a => !a.startsWith('-')), antes = solo.length ? new Map(fs.readFileSync(path.join(dir, 'modelos.js'), 'utf8').split('\n').filter(l => /^"\w+":"/.test(l)).map(l => [l.slice(1, l.indexOf('"', 1)), l])) : null;

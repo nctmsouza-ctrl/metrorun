@@ -13,11 +13,10 @@ const zonaNivel=(A,z)=>A[SALAS[z][0]]||0; // desde 0
 const zonaCumple=(A,z)=>Math.max(A.abre?.[z]||0,zonaNivel(A,z));
 // la misión que falta para subir la zona desde el nivel n; null si se puede pagar altiro
 const zonaFalta=(A,z,n)=>Object.hasOwn(ZON_.misiones,z)&&zonaCumple(A,z)<=n&&ZON_.misiones[z][n]||null;
-// la que pide ahora esa persona: "zona:índice", o "" si no le falta nada o primero hay que mejorar la zona
-function zonaPide(A,o){
-  if(!A.gente?.includes(o))return"";
-  for(const z in ZON_.misiones){const n=zonaNivel(A,z),q=zonaFalta(A,z,n);if(q&&q.de===o)return z+":"+n;}
-  return"";
+// las que pide ahora esa persona, una por zona: ["zona:índice"]. Catalina pide las de la enfermería y las de las habitaciones
+function zonasPide(A,o){
+  if(!A.gente?.includes(o))return[];
+  return Object.keys(ZON_.misiones).filter(z=>zonaFalta(A,z,zonaNivel(A,z))?.de===o).map(z=>z+":"+zonaNivel(A,z));
 }
 const zonaPasoDe=p=>zonaMis(p.m)?.pasos[p.paso]||null;
 const zonaVuelve=p=>{const q=zonaMis(p.m);return q&&p.paso>=q.pasos.length?q:null;};
@@ -25,7 +24,7 @@ const zonaVuelve=p=>{const q=zonaMis(p.m);return q&&p.paso>=q.pasos.length?q:nul
 function zonaLugar(p,A,que,id){
   const s=zonaPasoDe(p);if(s&&s.t==="trae"){const q=pzLugar(p,que,id);if(q)return q;}
   if(que==="manda")return trenPuede(A)?{...OFI_.maquinista,r:oficioR("maquinista"),pm:true}:null;
-  if(que==="acepta"){const m=typeof id==="string"&&Object.hasOwn(OFI_,id)?zonaPide(A,id):"";return m&&m!==p.m?{...OFI_[id],r:oficioR(id),pm:true}:null;}
+  if(que==="acepta"){const o=zonaMis(id)?.de;return o&&id!==p.m&&zonasPide(A,o).includes(id)?{...OFI_[o],r:oficioR(o),pm:true}:null;}
   if(que==="entrega"){const q=zonaVuelve(p);return q&&{...OFI_[q.de],r:oficioR(q.de),pm:true};}
   if(que==="toma"){const q=s&&s.t==="junta"&&s.que.find(k=>k.id===id);return q&&!p.h[id]?{x:q.x,y:q.y,z:q.z,r:2}:null;}
   if(que==="prende")return s&&s.t==="aguanta"&&!p.on?{x:s.x,y:s.y,z:s.z,r:2}:null;
@@ -48,7 +47,7 @@ function zonaLlama(p,dt){
 function zonaUsar(p,A,j,que,id){
   if(que==="deja")return pzUsar(p,A,j,que);
   const q=zonaLugar(p,A,que,id);if(!q||j.st.hp<=0||j.st.inmovil||!zonaCerca(j,q))return null;
-  if(que==="acepta"){Object.assign(p,nuevaZona(),{m:zonaPide(A,id)});A.sigue="z:"+p.m.split(":")[0];return{t:"acepta",j,m:p.m};}
+  if(que==="acepta"){Object.assign(p,nuevaZona(),{m:id});A.sigue="z:"+p.m.split(":")[0];return{t:"acepta",j,m:p.m};}
   if(que==="manda")return trenManda(A,j);
   const m=p.m,s=zonaPasoDe(p);
   if(s&&s.t==="trae")return pzUsar(p,A,j,que,id);

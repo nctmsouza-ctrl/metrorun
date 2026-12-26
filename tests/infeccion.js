@@ -30,14 +30,14 @@ prueba('etapas', B.uno.join() === '1,1,true' && B.dos.join() === `2,${evaluar('I
 const C = evaluar(`(()=>{const [j]=sala();usa(j,"antidoto");const sano=j.inf;j.inf={t:100,fr:0,pulso:0};usa(j,"antidoto");pasa(INF_.frena-1);const fr=j.inf.t;pasa(11);return{sano,fr,sigue:Math.round(j.inf.t),ver:infeccionVer(j)};})()`);
 prueba('antidoto', C.sano == null && Math.abs(C.fr - 100) < 0.1 && Math.abs(C.sigue - 110) <= 1 && C.ver[0] === 1, C);
 
-// (d) enfermería: mejora pagada con el alijo; nivel 1 cura una parte; 2 fabrica; 3 cura la infección y trae al caído, con espera
-const D = evaluar(`(()=>{const [a,b]=sala(2),A=w.alijo,r={parte:A.enf,abre:Object.keys(A.abre={enfermeria:2}).length},mejora=()=>{a.usos.push(["alijo","mejora","enfermeria:"+A.enf]);redPasoCiclo(w,js,0.05);w.mis.ev.length=0;return A.enf;},paga=()=>{for(const [id,n] of Object.entries(ENF_.cuesta[A.enf+1]||{}))A.stock[id]=n;};
+// (d) enfermería: no se paga con el alijo, sube con sus piezas (tests/zonas.js); nivel 1 cura una parte; 2 fabrica; 3 cura la infección y trae al caído, con espera
+const D = evaluar(`(()=>{const [a,b]=sala(2),A=w.alijo,r={parte:A.enf,abre:Object.keys(A.abre={enfermeria:2}).length},pide=()=>{a.usos.push(["alijo","mejora","enfermeria:"+A.enf]);redPasoCiclo(w,js,0.05);w.mis.ev.length=0;return A.enf;};
   const max=hpMax(a.prog);a.inf={t:200,fr:0,pulso:0};
-  a.st.hp=10;usa(a,"atiende");r.lejos=a.st.hp;abajo(a);r.falta=mejora();usa(a,"atiende");r.n1=[a.st.hp/max,!!a.inf];A.stock={scrap:50,circuit:50};r.sinNivel=usa(a,"fabrica").length;
-  paga();r.sube=mejora();A.stock={...ENF_.fabrica.cuesta};a.st.hp=10;usa(a,"atiende");r.n2=[a.st.hp/max,!!a.inf];
+  a.st.hp=10;usa(a,"atiende");r.lejos=a.st.hp;abajo(a);r.falta=pide();usa(a,"atiende");r.n1=[a.st.hp/max,!!a.inf];A.stock={scrap:50,circuit:50};r.sinNivel=usa(a,"fabrica").length;
+  r.sube=A.enf=1;A.stock={...ENF_.fabrica.cuesta};a.st.hp=10;usa(a,"atiende");r.n2=[a.st.hp/max,!!a.inf];
   r.fabrica=usa(a,"fabrica").map(e=>e.id+e.n).join();r.gasto=Object.keys(A.stock).length;r.sinMaterial=usa(a,"fabrica").length;
   b.caida={k:"caido",t:50,lev:0};b.st.inmovil=true;b.st.hp=0;usa(a,"atiende");r.n2trae=!b.caida;
-  paga();mejora();r.tope=mejora();const e=usa(a,"atiende");r.n3=[a.inf===null,a.st.inf,b.caida===null,b.st.pm,b.st.inmovil,+(b.st.hp/max).toFixed(2)];
+  r.tope=A.enf=2;const e=usa(a,"atiende");r.n3=[a.inf===null,a.st.inf,b.caida===null,b.st.pm,b.st.inmovil,+(b.st.hp/max).toFixed(2)];
   b.caida={k:"caido",t:50,lev:0};const f=usa(a,"atiende").find(q=>q.t==="atiende");r.espera=[!!b.caida,f.espera>0];return r;})()`);
 prueba('enfermeria', D.parte === 0 && D.lejos === 10 && D.falta === 0 && D.n1.join() === '0.7,true' && D.sinNivel === 0 && D.sube === 1 && D.n2.join() === '1,true' && D.fabrica === 'medkit1,venda2' && D.gasto === 0 && D.sinMaterial === 0 && !D.n2trae && D.tope === 2 && D.n3.join() === 'true,0,true,true,false,0.2' && D.espera.join() === 'true,true', D);
 

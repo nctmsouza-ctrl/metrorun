@@ -53,7 +53,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     // ---- en el refugio: B la instala y queda a la vista para los dos; con la última, el taller sube solo
     va(ja, P.T, true); va(jb, P.T, true); await usa(B, 'INSTALAR LA PRENSA'); for (const p of [A, B]) await hasta('puesta', () => p.evaluate(() => ciclo.alijo.pz.prensa === 1 && PZV.puestas.prensa.visible && ZONV.p.paso === 1 && !CUERPO.bulto));
     z.paso = 2; await hasta('sale el generador', () => z.z?.id === 'generador'); Object.assign(z.z, { e: 1, j: ja.id }); await usa(A, 'INSTALAR EL GENERADOR');
-    for (const p of [A, B]) { await hasta('nivel 2', () => p.evaluate(() => ciclo.alijo.taller === 1 && PZV.puestas.generador.visible && tallerLista().some(q => q.id === 'b9'))); await hasta('lo dice', () => dijo(p, 'SUBIÓ A NIVEL 2')); }
+    for (const p of [A, B]) { await hasta('nivel 2', () => p.evaluate(() => ciclo.alijo.taller === 1 && PZV.puestas.generador.visible && tallerLista().some(q => q.id === 'b9'))); await hasta('lo dice', () => dijo(p, 'SUBIÓ EL TALLER A NIVEL 2')); }
     const g = await A.evaluate(() => { cicloGuardar(); return redGuardado().alijo; }); prueba('subeSolo', g.taller === 1 && g.pz.prensa === 1 && g.pz.generador === 1 && g.abre.taller === 1, { pz: g.pz, abre: g.abre });
 
     // ---- se va el que la llevaba: queda en el suelo para el otro

@@ -1,11 +1,14 @@
 /* Metrorunners · js/juego/piezas.js — reglas de las piezas con nombre: el paso "trae" de las misiones de las zonas (datos en js/config-piezas.js).
    La pieza está en uno de sus lugares (A.pzl, sorteado una vez por partida). Si se llega a uno equivocado, el papel que hay ahí dice cuál es: se visitan dos como mucho.
-   Uno la lleva con las dos manos: sin arma, más lento y sin correr. La suelta con E, si cae o si se va, y queda donde estaba parado. En el banco del taller se
+   Uno la lleva con las dos manos: sin arma, más lento y sin correr. La suelta con E, si cae o si se va, y queda donde estaba parado. En su zona de PM-01 (donde) se
    instala (A.pz) y con la última la zona sube de nivel (M.sube, zonaCumplida en zonas.js). Lo instalado se guarda con el alijo; lo que va a medio camino, no.
    p.z = {id, l: lugar, v: ¿ya se sabe cuál es?, no: lugares descartados, e: 0 en su lugar · 1 en las manos · 2 en el suelo, j: quién la lleva, x, y, z, pm: dónde quedó}
    Corre igual jugando solo y en el servidor. Lo que se ve, en piezas-vista.js. Script clásico: va después de zonas.js. */
 "use strict";
 const PZA_=CONFIG.piezas;
+// en qué zona se instala cada una, y dónde
+const PZ_ZONA={};for(const z in ZON_.misiones)for(const M of ZON_.misiones[z])for(const s of M.pasos)if(s.pieza)PZ_ZONA[s.pieza]=z;
+const pzDonde=id=>PZA_.donde[PZ_ZONA[id]];
 const pzPaso=p=>{const s=zonaPasoDe(p);return s&&s.t==="trae"?s:null;};
 // la pieza del paso en curso, con su estado; null si el paso no es de traer
 const pzDe=p=>pzPaso(p)&&p.z?{...PZA_.lista[p.z.id],s:p.z}:null;
@@ -22,7 +25,7 @@ function pzLugar(p,que,id){
   const D=pzDe(p),z=D&&D.s;if(!D)return null;
   if(que==="toma"&&id===z.id)return z.e===0?{...D.lugares[z.l],r:PZA_.r}:z.e===2?{x:z.x,y:z.y,z:z.z,pm:z.pm,r:PZA_.r}:null;
   if(que==="mira"){const i=+id,q=D.lugares[i];return q&&z.e===0&&!z.v&&i!==z.l&&!z.no.includes(i)?{...q,r:PZA_.r}:null;}
-  if(que==="instala")return z.e===1?{...TAL_,pm:true}:null;
+  if(que==="instala")return z.e===1?{...pzDonde(z.id),pm:true}:null;
   return null;
 }
 function pzCae(p){const z=p.z;z.e=2;z.j=null;return{t:"suelta",m:p.m,id:z.id};}
@@ -73,12 +76,12 @@ function pzFaltan(A,z){const M=zonaFalta(A,z,zonaNivel(A,z));return M&&M.sube?M.
 function pzAhora(p){
   const D=pzDe(p);if(!D)return"Miren el mapa.";
   const z=D.s,L=D.lugares;
-  if(z.e===1)return"Lleven "+D.la+" al banco del taller, en PM-01. Uno carga y los demás lo cubren.";
-  if(z.e===2)return z.pm?"Ya está en el refugio. Falta instalar "+D.la+" en el banco del taller.":"Quedó botada en el camino: "+D.la+" está en el mapa.";
+  if(z.e===1)return"Lleven "+D.la+" a "+pzDonde(z.id).en+", en PM-01. Uno carga y los demás lo cubren.";
+  if(z.e===2)return z.pm?"Ya está en el refugio. Falta instalar "+D.la+" en "+pzDonde(z.id).en+".":"Quedó botada en el camino: "+D.la+" está en el mapa.";
   return z.v?"Traigan "+D.la+": está en "+L[z.l].en+".":"Busquen "+D.la+". Hay "+L.length+" lugares marcados en el mapa y está en uno.";
 }
-// para probarlas sin jugar lo anterior: ?mision=taller parte al lado de Nacho; taller-torno, lo mismo con la prensa y el generador ya puestos (los usa dialogos.js)
-const _pzPrueba=n=>[()=>[53.6,OFI_.mecanico.y+0.05,-42.6,-Math.PI/2],A=>{
-  const G=A.gente||(A.gente=[]);for(const o of ["medica","mecanico"])if(!G.includes(o))G.push(o);
-  (A.abre||(A.abre={})).taller=n;pzGuardado(A,{});A.stock.rota=(A.stock.rota||0)+2;}];
-const PZ_PRUEBA={taller:_pzPrueba(0),"taller-torno":_pzPrueba(1)};
+// para probarlas sin jugar lo anterior: ?mision=taller parte al lado de quien las pide; con el nombre largo, lo mismo con el nivel 2 ya puesto (los usa dialogos.js). No guardan
+const _pzPrueba=(z,n)=>[()=>{const o=OFI_[ZON_.misiones[z][n].de];return[o.x-2*Math.sin(o.giro),o.y+0.05,o.z-2*Math.cos(o.giro),o.giro+Math.PI];},A=>{
+  const G=A.gente||(A.gente=[]);for(const o of Object.keys(OFI_))if(!G.includes(o))G.push(o);
+  (A.abre||(A.abre={}))[z]=n;pzGuardado(A,{});A.stock.rota=(A.stock.rota||0)+2;}];
+const PZ_PRUEBA=Object.fromEntries([["taller","taller",0],["taller-torno","taller",1],["enfermeria","enfermeria",0],["enfermeria-frio","enfermeria",1],["tren","anden",0],["tren-radio","anden",1],["habitaciones","habitaciones",0],["habitaciones-aire","habitaciones",1]].map(([q,z,n])=>[q,_pzPrueba(z,n)]));
