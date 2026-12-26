@@ -34,7 +34,7 @@ function maqArma(){
     foco.position.set(f.x,f.y,f.z);h.position.set(f.x,f.y,f.z);G.add(foco,h);RMV.tab[id]={foco,h,bt};
   }
   // las ampolletas que alimenta el generador: dos en la sala de máquinas, una en la cámara y una sobre cada tablero
-  for(const [a,b,h,col,k] of [[77,53,2.7,0xffd9a0,1.5],[69.8,48.2,2.5,0xffd9a0,1.1],[16.5,53,2.6,0xcfe6ff,1.1],[60.3,48,2.5,0xffd9a0,0.8],[18.2,48,2.5,0xffd9a0,0.8]]){
+  for(const [a,b,h,col,k] of [[77,53,2.7,0xffd9a0,3.4],[69.8,47.4,2.5,0xffd9a0,3],[16.5,53,2.6,0xcfe6ff,2.8],[60,47.4,2.5,0xffd9a0,2.4],[17.6,47.4,2.5,0xffd9a0,2.6]]){
     const p=maqPunto(a,b,h),L={x:p.x,y:p.y-0.15,z:p.z,col,k,k0:k,in:true,off:true},o=new THREE.Mesh(new THREE.SphereGeometry(0.05,12,8),new THREE.MeshBasicMaterial({color:col})),hl=glow(col,0.7,0.7,0.4),c=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,MSU.T-p.y,5),m(0x17191a));
     o.position.set(p.x,p.y,p.z);hl.position.copy(o.position);c.position.set(p.x,(p.y+MSU.T)/2,p.z);G.add(o,hl,c);LS.push(L);RMV.luz.push({L,o,hl,col:new THREE.Color(col)});
   }
