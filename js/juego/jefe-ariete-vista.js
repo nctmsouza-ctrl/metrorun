@@ -1,7 +1,7 @@
 /* Metrorunners · js/juego/jefe-ariete-vista.js — el Ariete en pantalla: cuerpo, lo que se mueve aparte (hojas de la frente, sacos, tope, melena, faldón), chispas, nube de gas, sonido, caída
    y el modo de prueba (?jefe=ariete). Las reglas están en jefe-ariete.js; aquí solo se dibuja lo que dice e.ari (acción, tiempo, fase y sacos, que en las reglas se llaman tanques). Las poses: jefe-ariete-anim.js.
    Usa el esqueleto de los personajes (crearCuerpo) con dos mallas encima: el cuerpo, t_ariete_carne (tools/blender/jefes/ariete-carne/LEEME.md), y lo duro, t_ariete (tools/blender/jefes/ariete.py). Los huesos extra vienen en el archivo (extras.cuelgan).
-   Hay dos: ese es el de la historia; el de las cacerías es otro, huesudo, oscuro y con melena (t_ariete_hueso, una sola malla). Pelean igual y comparten huesos y poses.
+   Hay dos: ese es el de la historia; con un tercio de vida se le cae la piel (ariMuda) y queda huesudo, oscuro y con melena (t_ariete_hueso, una sola malla); así anda en su cacería. Pelean igual y comparten huesos y poses.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const ARI_PIEL={rubor:"0.03,-0.07,-0.02",grano:5.5,hondo:0.0022,mojado:0.3,luz:0.6,herida:0.45,sangre:0x1c0a0a,pecho:[0,1.16,-0.02,0.26,0.012]}; // acabado (jefes-piel.js)
@@ -33,8 +33,8 @@ function ariCuerpo(K){
   const m=new THREE.SkinnedMesh(ariCarne,matPiel(ariCarne));m.bind(new THREE.Skeleton(u.map(i=>S.bones[i]),u.map(i=>S.boneInverses[i].clone())),new THREE.Matrix4());
   m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(conLOD(m));K.piel.push(m);
 }
-function arieteViste(zm){
-  const h=zm.hueso=ariHueso(),tr=h?"ariete_hueso":"ariete";
+function arieteViste(zm,hueso){
+  const h=zm.hueso=hueso??ariHueso(),tr=h?"ariete_hueso":"ariete";
   const K=zm.K=crearCuerpo("ingeniero");K.player.visible=false;zm.g.add(K.player);scene.add(zm.g);
   Object.assign(zm,{pose:null,tqv:[1,1],nube:null,cae:false});
   arieteTrae(h).then(()=>{
@@ -44,6 +44,24 @@ function arieteViste(zm){
     const G={};for(const c of K.cuelga.L)c.q.h.forEach((h,i)=>G[h]=c.G[i]);zm.G=G;zm.piel=jefePiel(matPiel(h?g:ariCarne));
   }).finally(()=>{K.gunM.visible=false;K.player.visible=true;});
 }
+
+// con un tercio de vida se le cae la piel y queda el huesudo: el mismo cuerpo, más duro (ARI.duro). El archivo se pide desde la segunda fase, para que el cambio entre de una vez
+function ariMuda(e){
+  const a=e.ari,m=e.zm;if(m.hueso||e.intro||a.fase<2)return;if(!m.pidio){m.pidio=true;arieteTrae(true);}
+  if(a.fase<3||!m.K||m.muda||!TRAJE.piezas[ARI_CLAVE_H]||a.acc==="furia"&&a.t<0.35)return;
+  m.muda=true;const v=m.K,x=e.x,z=e.z,y=e.g.position.y;
+  arieteViste(m,true);for(const k of ["CJ","TJ"])Object.assign(m.K[k],v[k]);m.K.hipY=v.hipY;m.K.animT=v.animT;v.player.parent?.remove(v.player);
+  arieteOye("cruje2",x,z,1.6);arieteOye("ruge",x,z,1.2);arieteOye("gas",x,z,1.2);ariRetumba(e,0.5,45);for(let i=0;i<9;i++)puff(x+simRR(-1.2,1.2),y+0.6+i*0.4,z+simRR(-1.2,1.2),10,i%3?0xb9a695:0x5a1512,4.5,2.6,8,1);ariPiel(x,y,z);
+}
+// los pedazos que se le caen: vuelan, aterrizan y se quedan un rato
+function ariPiel(x,y,z){
+  const mt=ARI_JIRON||(ARI_JIRON=new THREE.MeshStandardMaterial({color:0x6f4a3f,roughness:0.55,side:THREE.DoubleSide})),L=[],s0=groundYAt(x,z,y+0.5);
+  for(let i=0;i<16;i++){const g=new THREE.PlaneGeometry(0.7+Math.random()*0.7,0.2+Math.random()*0.35,6,3),P=g.attributes.position;for(let k=0;k<P.count;k++)P.setXYZ(k,P.getX(k)*(0.7+Math.random()*0.5),P.getY(k)*(0.6+Math.random()*0.6),P.getX(k)**2*(i%2?1.1:-0.9)+(Math.random()-0.5)*0.12);g.computeVertexNormals();
+    const o=new THREE.Mesh(g,mt),b=Math.random()*6.283,v=2+Math.random()*4;o.position.set(x+Math.cos(b)*0.8,y+1+Math.random()*2.6,z+Math.sin(b)*0.8);o.rotation.set(Math.random()*6,b,Math.random()*6);o.castShadow=true;scene.add(o);L.push({o,vx:Math.cos(b)*v,vy:2+Math.random()*3,vz:Math.sin(b)*v,w:(Math.random()-0.5)*7,ya:0});}
+  let t=0;ZA._.add({step(dt){t+=dt;for(const q of L){if(q.ya){q.o.rotation.x+=(-Math.PI/2-q.o.rotation.x)*Math.min(1,dt*9);continue;}q.vy-=11*dt;q.o.position.x+=q.vx*dt;q.o.position.y+=q.vy*dt;q.o.position.z+=q.vz*dt;q.o.rotation.x+=q.w*dt;q.o.rotation.z+=q.w*0.7*dt;if(q.o.position.y<s0+0.06){q.o.position.y=s0+0.05;q.o.rotation.x=(q.o.rotation.x+Math.PI)%(Math.PI*2)-Math.PI;q.o.rotation.z=0;q.ya=1;}}
+    if(t>26)for(const q of L)q.o.scale.multiplyScalar(1-Math.min(1,dt*1.5));return t<30;},end(){for(const q of L){q.o.parent?.remove(q.o);q.o.geometry.dispose();}}});
+}
+let ARI_JIRON=null;
 
 /* ---- sonido ---- */
 function arieteOye(k,x,z,vol=1){const v=vol*clamp(1.2-Math.hypot(st.x-x,st.z-z)/90,0,1);if(v>0.03)sfx(k,{v,jefe:1,en:{x,y:1.5,z}});}
@@ -125,7 +143,7 @@ const ARI_ABRE={entra:1,furia:1,apunta:0.45,planta:0,carga:0,muro:0,aturdido:1,t
 const ariAbre=(a,m)=>a.acc==="puertas"?(a.t<ARI.puertas.aviso/ariRitmo(a)+ARI.puertas.cierra*0.6?1:0):ARI_ABRE[a.acc]??(m.hueso?0.14:0.03);
 // cada cuadro (la llama zAnimate)
 function arieteAnima(e,dt){
-  const a=e.ari,m=e.zm,K=m.K;if(!K)return;
+  const a=e.ari,m=e.zm;if(!m.K)return;ariMuda(e);const K=m.K;
   if(enRed)a.t+=dt;arieteGuia(e);
   if(m.mn!==a.n){m.mn=a.n;m.mt=-1;}
   for(const [s,f] of ARI_MOMENTO[a.acc]||[]){const h=s/(a.acc==="aturdido"||a.acc==="tambalea"||a.acc==="muere"?1:ariRitmo(a));if(m.mt<h&&a.t>=h&&m.res)f(e);}

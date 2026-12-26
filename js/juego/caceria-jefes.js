@@ -91,7 +91,7 @@ CAZ_JEFE.ariete={
 /* ---- El Tendido ---- */
 const TEN_TRANSITO=["nace","agacha","vuela","aterriza","desciende","baja","pie","trepa","sube","corona","cae","derriba"]; // a medio salto o a media fachada: se termina antes de hacer otra cosa
 CAZ_JEFE.tendido={
-  abre:m=>cazTorre(m)&&(!LIN_ON||!!m.linea&&m.linea.fase===LIN_F.hecha&&m.linea.destino!=="baja"),get antes(){return LIN_ON?linDescansa()?"Lo bajaron del cable. Descansa.":"Primero, «La línea».":CAZ_TORRE;},noche:TEN.noche,deja:25,
+  abre:m=>cazTorre(m)&&(!LIN_ON||!!m.linea&&m.linea.fase===LIN_F.hecha),get antes(){return LIN_ON?"Primero, «La línea».":CAZ_TORRE;},noche:TEN.noche,deja:25,
   echa(e){if(e.ten.acc!=="seva")tenSuelta(e,"seva");},
   sale:()=>tendidoLlega(true),
   nace(G){const e=tendidoNace(G.x,G.z),a=e.ten;Object.assign(a.B,{x:G.x,y:34,z:G.z});a.arriba=1;tenTramo(e,"cae",{a:{x:G.x,y:groundYAt(G.x,G.z),z:G.z},T:1.3,sup:0});tenPoner(e,"cae");tenCuerpo(e);return e;}, // se deja caer desde la oscuridad

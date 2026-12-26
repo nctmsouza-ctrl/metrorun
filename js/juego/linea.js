@@ -60,7 +60,7 @@ const linTecho=()=>{const Q=LIN_.suyo;return tenTechos().findIndex(t=>Q.x>t.x0&&
 // la que se está jugando en este mundo; null en las pruebas de jefes
 const linDe=()=>redMundo?redMundo.prueba?null:redMundo.mis&&redMundo.mis.linea:enRed||typeof LIN==="undefined"||AVZ.prueba?null:LIN.p;
 // hasta terminarla, El Tendido se ve solo de lejos (tendidoNoche). Si lo bajaron, no vuelve
-const linEspera=()=>{const p=linDe();return!!p&&LIN_ON&&p.fase<LIN_F.hecha;},linDescansa=()=>{const p=linDe();return!!p&&p.fase===LIN_F.hecha&&p.destino==="baja";};
+const linEspera=()=>{const p=linDe();return!!p&&LIN_ON&&p.fase<LIN_F.hecha;},LIN_SEVA=7; // s tendido después de que lo bajan: se levanta y se va
 const LIN_LEJOS=[95,72]; // m a los que aparece y a los que se va
 
 /* ---- lo que hace cada uno ---- */
@@ -152,7 +152,7 @@ function linPaso(p,dt,js){
   const Z=js.filter(j=>!enMetro(j)&&linZona(j.st)),V=Z.filter(linVivo),en=p.fase>F.espera&&p.fase<F.hecha;
   p.solo=Z.length?0:p.solo+dt;p.malos=conVivos(p.malos);
   if(p.e&&!enemies.includes(p.e))p.e=null;
-  if(p.fase===F.hecha||!en){p.noche=false;if(p.e){if(p.destino==="linea"&&p.e.ten.acc!=="seva"){p.e.ten.linea=null;tenPoner(p.e,"seva");p.e=null;}else if(p.destino==="baja"&&p.solo>LIN_.abandona){removeEnemy(p.e);p.e=null;}}return ev;}
+  if(p.fase===F.hecha||!en){p.noche=false;if(p.e){if(p.destino==="linea"&&p.e.ten.acc!=="seva"){p.e.ten.linea=null;tenPoner(p.e,"seva");p.e=null;}else if(p.destino==="baja"&&(p.solo>LIN_.abandona||p.e.ten.t>LIN_SEVA&&p.e.ten.acc==="tendido")){p.e.ten.linea=null;tenPoner(p.e,"seva");p.e=null;ev.push({t:"seva"});}}return ev;}
   if(p.solo>LIN_.abandona&&p.fase!==F.luz){if(p.noche)linLimpia(p);p.noche=false;return ev;}
   if(Z.length)p.noche=true;if(!Z.length&&p.fase!==F.luz)return ev;
   linCorte(p,dt,js,V,ev);

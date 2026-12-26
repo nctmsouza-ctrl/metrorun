@@ -96,7 +96,7 @@ function redPasoEnemigos(w,js,dt){
   });
 }
 // murió e, lo mató j: XP para todos los que estaban cerca
-function redPremio(e,j){
+function redPremio(e,j,fue){
   if(e.jx&&JEFX[e.jx].sinPremio){redMundo.muertes.push([e.id,0,{}]);return;}
   const xp={};
   for(const q of players){
@@ -105,7 +105,7 @@ function redPremio(e,j){
     if(sumarXP(q.prog,n))q.st.hp=hpMax(q.prog);
     xp[q.id]=n;
   }
-  redMundo.muertes.push([e.id,j.id,xp]);
+  redMundo.muertes.push([e.id,j.id,xp,fue]);
 }
 // lo que cambió alrededor del jugador j desde el último envío: n nuevos · m posiciones · q los que ya no ve
 function redVer(w,j){
@@ -198,16 +198,16 @@ function redEnemigosEstado(m){
     for(const id of m.z.q)redQuitar(id);
     ZR.previo=t;
   }
-  for(const [id,quien,xp] of m.d||[]){
+  for(const [id,quien,xp,fue] of m.d||[]){
     const e=ZR.porId.get(id);
     if(e){
-      ZR.porId.delete(id);e.hp=0;
-      if(e.g.visible)zCorpse(e);
+      ZR.porId.delete(id);if(!fue)e.hp=0;
+      if(e.g.visible&&!fue)zCorpse(e);
       if(e.jx==="manoteo")pesDevuelve(e);
       removeEnemy(e);
-      if(CONFIG.pantalla.marcasGolpe)puff(e.x,e.y+0.5*e.sc,e.z,e.isBoss?34:14,e.isBoss?0xff4a3a:0x8a2428,e.isBoss?7:4.5,e.isBoss?5:3.5);
-      if(xp)premioEnemigo(e,xp,quien===red.id);
-      if(e.isBoss)toast("DERROTADO: "+e.name,"#ffd25a");
+      if(CONFIG.pantalla.marcasGolpe&&!fue)puff(e.x,e.y+0.5*e.sc,e.z,e.isBoss?34:14,e.isBoss?0xff4a3a:0x8a2428,e.isBoss?7:4.5,e.isBoss?5:3.5);
+      if(xp)premioEnemigo(e,xp,quien===red.id,fue);
+      if(e.isBoss&&!fue)toast("DERROTADO: "+e.name,"#ffd25a");
     }else if(xp)addXP(xp);
     // el nivel lo lleva también el servidor: la vida que manda ya viene completa si subió
   }

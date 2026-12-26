@@ -60,7 +60,7 @@ function ahogadoNoche(dt){ // (no depende de la hora: vive abajo y sube cuando h
   S.espera=Math.max(0,(S.espera||0)-dt);if(!prueba&&cazTiene("ahogado"))return; // en una cacería sale cuando lo encuentran
   if(e||!redMundo&&!prueba&&typeof EV!=="undefined"&&!EV.listo)return; // al cargar, espera a saber cómo está la Cámara
   const P=ahoPozo(),G=P&&P.fase!==3?AHO_POZO:AHO,D=P&&P.fase===3&&P.destino==="grieta"?EQ_.destino.grieta:null; // escapó herido: anda por las alcantarillas, vuelve antes y sale desde más lejos
-  if(P&&(P.fase===4||P.fase===3&&P.destino==="cierra"))return; // recién se lo llevó el agua, o descansa (partidas de antes)
+  if(P&&(P.fase===4||P.fase===3&&P.destino==="cierra"))return; // recién se lo llevó el agua, o cerraron la llave (partidas de antes): ya solo se lo encuentra cazándolo
   if(P&&P.fase<3){if(!P.fue&&ahoCerca(players,G.despierta,G.centro).length)ahogadoTapa();return;}
   if(S.espera>0||!ahoCerca(players,prueba?200:G.despierta+(D?D.mas:0),G.centro).length)return;
   if(!prueba&&(!cazLibre()||enemies.some(q=>q.sud&&q.hp>0&&Math.hypot(q.x-G.centro.x,q.z-G.centro.z)<G.despierta)))return; // la calle es de la carrera de «Señal», o anda ahí El Sudario

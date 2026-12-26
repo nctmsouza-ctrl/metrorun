@@ -25,8 +25,9 @@ const chBoleto=()=>cjMat("boleto",(()=>{const c=mkCanvas(128,80),k=c.getContext(
 function chBoletos(g,x,z,n,r,R){for(let i=0;i<n;i++){const a=R()*6.283,d=r*Math.sqrt(R()),X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d,o=new THREE.Mesh(cjGeo("boleto",()=>new THREE.PlaneGeometry(0.11,0.07).rotateX(-Math.PI/2)),chBoleto());o.position.set(X,groundYAt(X,Z,0.6)+0.015+R()*0.01,Z);o.rotation.set((R()-0.5)*0.25,R()*6,(R()-0.5)*0.25);o.receiveShadow=true;g.add(o);}}
 function chMochila(g,x,z,giro,i){
   const m=cjMat("mochila"+i%3,{color:[0x2c3f57,0x5a2f2a,0x37432f][i%3],roughness:0.9}),o=new THREE.Group(),pon=(geo,x,y,z)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;o.add(q);return q;};
-  pon(cjGeo("mochA",()=>new THREE.SphereGeometry(0.2,16,14).scale(0.85,1.15,0.6)),0,0.21,0);pon(cjGeo("mochB",()=>new THREE.SphereGeometry(0.13,14,12).scale(0.95,0.8,0.55)),0,0.13,0.11);
-  for(const l of [-1,1])pon(cjGeo("mochC",()=>new THREE.TorusGeometry(0.11,0.014,6,16,3.4).rotateZ(-1.7).rotateY(Math.PI/2)),l*0.08,0.23,-0.1);
+  pon(cjGeo("mochA",()=>cajaBisel(0.29,0.41,0.16,0.055)),0,0.205,0);pon(cjGeo("mochB",()=>cajaBisel(0.23,0.17,0.07,0.028)),0,0.12,0.1);pon(cjGeo("mochD",()=>cajaBisel(0.3,0.1,0.18,0.045)),0,0.375,0.008);
+  const cie=new THREE.Mesh(cjGeo("cierre",()=>new THREE.BoxGeometry(0.19,0.006,0.004)),cjMat("cordon",{color:0xb9b2a0,roughness:0.95}));cie.position.set(0,0.185,0.137);o.add(cie);
+  for(const l of [-1,1])pon(cjGeo("mochC",()=>new THREE.TorusGeometry(0.13,0.011,5,18,3.2).scale(1,1,2.6).rotateZ(-1.6).rotateY(Math.PI/2)),l*0.085,0.22,-0.075);pon(cjGeo("mochE",()=>new THREE.TorusGeometry(0.035,0.008,5,12,3.14)),0,0.42,-0.04);
   o.position.set(x,groundYAt(x,z,0.6),z);o.rotation.set(-0.12,giro,0.06*(i%3-1));g.add(o);
 }
 CAZV.horapunta={

@@ -4,7 +4,7 @@
      huye      deja un rastro en el suelo hasta su guarida, que cambia de una cacería a otra
      guarida   sale con la vida que le quedaba, en su última fase. La última bala no lo mata:
      final     se queda sin fuerzas y va a terminar lo que dejó a medias, distinto en cada uno (caceria-final.js). Ahí cae, y las piezas quedan en el suelo una sola vez, para todos
-   Cada jefe cae una sola vez por partida: queda anotado en A.caidos y no vuelve a salir.
+   Cada jefe cae una sola vez por partida: queda anotado en A.caidos y no vuelve a salir. En su misión, o si anda suelto, se va herido antes de caer (cazTope) y da lo mismo que si cayera.
    Si nadie queda cerca de él, o todos vuelven a PM-01, se recupera y la cacería vuelve al tablero. La cacería a medias no se guarda: al cargar una partida está otra vez en el tablero.
    Lo de cada jefe son datos: lugares y piezas en CONFIG.caceria.jefes, y su cuerpo (cómo sale, escapa y espera en la guarida) en CAZ_JEFE. Aquí está El Ahogado; los demás, en caceria-jefes.js.
    Corre igual jugando solo y en el servidor (dentro de redEnMundo). Cada jefe-*.js llama a cazTope, cazCorre y cazMuere; lo que se ve, en caceria-vista.js.
@@ -15,6 +15,7 @@ CONFIG.caceria={
   zona:[80,50,28],guarida:32,   // radio del círculo del mapa: por huella, y el de la guarida
   separa:34,                    // m como mínimo entre una huella y la que sigue
   huye:0.33,                    // con esta fracción de vida se escapa
+  hiere:0.06,                   // fuera de su cacería nadie lo termina: con esta se va, herido
   olvida:240,                   // s con todos en PM-01 antes de que se recupere, mientras está en la guarida
   participa:120,                // m del jefe para contar como cazador
   lado:48,                      // m desde el centro de la guarida hasta donde persigue
@@ -96,9 +97,12 @@ function cazCierra(p){Object.assign(p,{fase:CAZ_F.no,e:null,fin:true});CAZ_JEFE[
 function cazVuelve(p){cazCierra(p);p.si=p.ci=null;p.cola.push({t:"vuelve"});}
 
 /* ---- lo que avisa su cuerpo (jefe-*.js) ---- */
+// en la campaña y sin una misión que decida por él. En las pruebas de jefes, en la intro y en «Señal» caen como cualquiera
+const cazSuelto=(e,a)=>!!cazDe()&&!e.intro&&!e.sen&&!e.prueba&&!a.linea&&!a.filtro&&!a.turno&&!(typeof AVZ!=="undefined"&&AVZ.prueba)&&!PES_PR.k;
 // cuánto del golpe le entra en la primera pelea: nunca más que hasta "huye"
 function cazTope(e,dmg){
-  const a=cazCuerpo(e);if(!a.caza)return dmg;if(a.huye)return 0;
+  const a=cazCuerpo(e);if(a.huye)return 0;
+  if(!a.caza){const q=e.hp-e.max*CAZ_.hiere;if(dmg<q||!cazSuelto(e,a))return dmg;a.huye=a.herido=true;return Math.max(0,q);}
   if(a.caza!=="pelea"){if(dmg<e.hp-1)return dmg;cfinEmpieza(e);return a.fin?Math.max(0,e.hp-1):dmg;} // en la guarida: su final
   const q=e.hp-e.max*CAZ_.huye;if(dmg<q)return dmg;
   a.huye=true;return Math.max(0,q);
@@ -111,7 +115,8 @@ const cazCorre=(e,dt)=>cazCuerpo(e).fin?cfinCorre(e,dt):CAZ_JEFE[cazQuien(e)].co
 const cazPie=e=>{const J=CAZ_JEFE[cazQuien(e)];return J.pie?J.pie(e):[e.x,e.z];};
 // ya no está a la vista: sale del mundo hasta que lo encuentren
 function cazHuyo(e){
-  const p=cazDe();removeEnemy(e);if(!p||p.e!==e)return;
+  const p=cazDe();if(cazCuerpo(e).herido){const q=cazQuien(e);seVaEnemigo(e);CAZ_JEFE[q].espera(CAZ_.espera);return;}
+  removeEnemy(e);if(!p||p.e!==e)return;
   Object.assign(p,{fase:CAZ_F.huye,e:null,vida:e.hp/e.max,max:e.max,trae:CAZ_JEFE[p.quien].guarda(e),sale:cazPie(e).map(red2),sin:0,cayo:false});p.cola.push({t:"huye"});
 }
 function cazMuere(e){
@@ -158,7 +163,7 @@ function cazPaso(p,dt,js,A){
 }
 
 CAZ_JEFE.ahogado={
-  abre:m=>m.estanque.fase===3&&m.estanque.destino!=="cierra",get antes(){return MISR.estanque?.destino==="cierra"?"Cerraron la llave. Descansa.":"Primero, «Agua».";}, // si se quedó tapando, sale de tanto en tanto
+  abre:m=>m.estanque.fase===3,antes:"Primero, «Agua».",
   echa(e){if(!ahoQuieto(e)){if(ahoOculto(e))removeEnemy(e);else ahoSuelta(e,"seva");}},
   sale:()=>ahogadoLlega(),nace:G=>ahogadoNace(G),
   guarda:e=>({bv:e.aho.bv,bomba:e.aho.bomba}),

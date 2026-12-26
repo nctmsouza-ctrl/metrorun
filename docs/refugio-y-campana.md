@@ -126,7 +126,7 @@ Es la **tercera**: se abre con «Agua» hecha y pide a Nacho en la base. La misi
 1. **El interruptor:** quien corta mantiene E. El foco rojo de los empalmes dice que el cable está vivo: unir así da la corriente. Se sube por la escala de la fachada de enfrente y se unen tres empalmes.
 2. **La pelea:** El Tendido viene por los techos. En los techos se queda, salvo que baje por quien corta.
 3. **El hueco:** no muere. Vuelve a sostener las dos puntas del cable. Con la línea cortada se le saca cada una y se amarra a su poste (7 s, en cualquier orden, o entre dos a la vez), y al medio se empalman con las manos (10 s). Si se suelta, se pierde solo lo que iba a medias. Queda el nudo, y él se suelta porque ya no hace falta. Rubén dice «Aguanta un poco más». Al lado está su radio; abajo, Nacho confirma que esa voz es la de Rubén.
-4. **La decisión:** **E dar la corriente** con él en la línea (en el taller, un arma rota arregla más; sigue rondando y se abre su cacería) o **Q bajarlo** (descansa y no vuelve, y deja cobre). Con cualquiera, Maipú entero se enciende once segundos.
+4. **La decisión:** **E dar la corriente** con él en la línea (en el taller, un arma rota arregla más; sigue rondando y se abre su cacería) o **Q bajarlo** (deja cobre; a los pocos segundos se levanta y se va). Con cualquiera, Maipú entero se enciende once segundos.
 
 En la base queda legible el horario de trenes, con una hora encerrada a mano: nadie lo comenta. Números en `LIN_` (`linea.js`, las reglas); se ve en `linea-vista.js` y `linea-piezas.js`; las luces de la ciudad, `linMaipu`. Se guarda en `linea`. Sus frases están solo escritas, sin voz. Atajos, no guardan: `?mision=linea`, `linea-techo`, `linea-pelea`, `linea-aguanta`, `linea-radio`, `linea-luz`. Pruebas: `tests/linea.js` y `tests/red-linea.js`.
 
@@ -157,9 +157,20 @@ Después se huye hasta PM-01 por la ruta de la intro; las dos bestias tiran peda
 
 Reglas en `senal.js`, lo que se ve en `senal-vista.js`, números en `CONFIG.senal`. Se guarda `senal: {abierta, fase, vista, carga, lleva, cred, venc, fin}`. Atajos, no guardan: `?mision=senal`, `senal-antena`, `senal-carrera` (lo decidido ayuda), `senal-carrera-dura` (lo contrario), `senal-voto`, `senal-credencial`. Pruebas: `tests/senal.js` y `tests/red-senal.js`.
 
+### Escapa en la misión, cae en la cacería (2026-12-26, por jugar)
+
+Los cinco jefes caen una sola vez por partida (`A.caidos`, se guarda), y siempre en su cacería. En su misión, o si andan sueltos, al 6 % de vida se van heridos (`CAZ_.hiere`, `cazTope` y `seVaEnemigo`): pagan igual y sale «SE FUE, HERIDO». En `?jefe=` y en la intro mueren como cualquiera.
+
+En la guarida, al quedar sin vida, parte su final (`caceria-final.js`, `CFN`; en pantalla, `caceria-final-vista.js`). Si los dejan solos, termina igual. Se puede hacer solo.
+- **El Ariete:** cree que sigue abriendo paso en la torre. Se le sostiene la puerta entre golpe y golpe, y al tercero sale la gente.
+- **El Ahogado:** se le da agua y se le contesta el silbido, hasta que llega su perro.
+- **El Tendido:** cuenta hasta tres; en cada tres se baja una palanca con él, y se prende su villa.
+- **El Sudario:** se lee en voz alta su lista, un nombre a la vez, y las caras se apagan.
+- **La Hora Punta** (`caceria-horapunta.js`): huye a la entrada del metro y toca su canción. Cada frase se le repite con **E**, al ritmo.
+
 ### Cacería del Ahogado (2026-12-22, por jugar)
 
-Repetible, una a la vez y de toda la sala. Se abre en el tablero al terminar la Cámara de Bombeo y no toca sola: hay que elegirla. Tres huellas alrededor de la oficina del agua, SMAPA, a unos 145 m de PM-01 (**E**), que cambian de lugar; cada una achica el círculo del mapa y el Rastro del perro lleva a la que sigue. Con la tercera sale el jefe; al 33 % de vida huye y deja agua hasta una de tres guaridas, y ahí muere. Si nadie queda cerca o todos vuelven a PM-01, se recupera y la cacería vuelve al tablero.
+Una a la vez y de toda la sala; terminada, no se repite. Se abre en el tablero al terminar la Cámara de Bombeo y no toca sola: hay que elegirla. Tres huellas alrededor de la oficina del agua, SMAPA, a unos 145 m de PM-01 (**E**), que cambian de lugar; cada una achica el círculo del mapa y el Rastro del perro lleva a la que sigue. Con la tercera sale el jefe; al 33 % de vida huye y deja agua hasta una de tres guaridas, y ahí muere. Si nadie queda cerca o todos vuelven a PM-01, se recupera y la cacería vuelve al tablero.
 
 **Piezas**, en un solo bulto para todos: 2 gomas por cazador, y 1 válvula por cazador si le rompieron la bomba. Con el taller en nivel 2: **sellos de goma** (el arma se gasta la mitad) y **tela encerada** (el filtro dura 10 % más, y un trofeo en el cinturón que ven los demás). Van con el personaje (`arm.m` y `arm.t`).
 
@@ -167,10 +178,11 @@ Reglas y números en `caceria.js` (`CONFIG.caceria`), lo que se ve en `caceria-v
 
 ### Cacerías de los demás jefes (2026-12-23, por jugar)
 
-Mismas reglas, por datos en `CONFIG.caceria.jefes`. Se abren con la torre médica ganada; nunca hay dos jefes a la vez. Lo de cada uno (lugares, cuerpo, huida) en `caceria-jefes.js`, lo que se ve en `caceria-jefes-vista.js`. Atajos, no guardan: `?mision=caceria-<jefe>`, `-pelea`, `-guarida`. Pruebas: `tests/caceria-jefes.js` y `tests/red-caceria-jefes.js`.
+Mismas reglas, por datos en `CONFIG.caceria.jefes`. Se abren con la torre médica ganada; nunca hay dos jefes a la vez. Lo de cada uno (lugares, cuerpo, huida) en `caceria-jefes.js`, lo que se ve en `caceria-jefes-vista.js`. Atajos, no guardan: `?mision=caceria-<jefe>`, `-pelea`, `-guarida`, `-final`. Pruebas: `tests/caceria-jefes.js` y `tests/red-caceria-jefes.js`.
 
 - **El Ariete**: Pajaritos, al poniente de la torre. Cornadas, rejas dobladas y pavimento roto. Escapa corriendo y se hunde. Piezas: placa de hueso y cuero de saco (si le rompen los dos). **Refuerzo de hueso** (cuerpo a cuerpo: empuja y aturde 40 % más) y **hombreras** (las embestidas de los jefes botan la mitad).
 - **El Tendido** (de noche): entre la torre médica y la plaza. Cables cortados, manos quemadas en las fachadas y aisladores rotos. Escapa de techo en techo y se apaga; en la guarida no hay techos y pelea en la calle. Piezas: rollo de cobre y aislador (si le revientan los tres; en la cacería no los recupera). **Resorte de cobre** (recarga 20 % más rápido, también con la Canción de guerra) y **suela aislante** (el piso peligroso de los jefes, la mitad).
+- **La Hora Punta**: por la avenida Pajaritos; se abre al terminar «Último turno». Zapatos, boletos y mochilas botadas. Si se traba, se hunde y sale cerca de ustedes. Piezas: repuestos y radio militar.
 - **El Sudario** (de noche): por la plaza. Jirones de plástico, máscaras botadas y grasa. Escapa deshaciéndose en su niebla. Piezas: tira de plástico y máscara (si le quitan todas). **Culata forrada** (patea 30 % menos) y **velo** (las Pesadillas ven recién a 7 de cada 10 metros).
 
 Los nocturnos solo se empiezan de noche; si amanece a medio camino no se van. Un trofeo por cada mejora de traje, repartidos en el cinturón (`cazSitio`).

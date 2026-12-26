@@ -11,7 +11,7 @@ function avzEsconde(C){ // cada batería, en uno de los lugares donde servía de
   for(const q of C.baterias){const l=q.lugares[Math.floor(simRnd()*q.lugares.length)];E[q.id]={piso:l.piso,x:C.x+l.x,y:MT.y(l.piso),z:C.z+l.z,pista:l.pista};}
   return E;
 }
-// vencido: cayó el Ariete, el jefe que llega al quedar cerrados los tres accesos (o, a más tardar, con la corriente; jefe-ariete.js). La Torre está ganada con él vencido y la corriente dada · jefe: mientras pelea
+// vencido: el Ariete se fue herido (cae en su cacería, caceria.js), el jefe que llega al quedar cerrados los tres accesos (o, a más tardar, con la corriente; jefe-ariete.js). La Torre está ganada con él vencido y la corriente dada · jefe: mientras pelea
 // hechos: fusibles puestos y baterías instaladas ({f1:"atleta", b1:"medica"}: guarda quién) · trabajos y cargas: por id de jugador
 function nuevaAvanzada(id,g){
   const C=AVZ_[id],a={id,fase:0,hechos:{},autores:{},premio:false,botiquin:false,leida:false,luz:"",enf:false,cabina:false,asc:g?.fase===2?"abre":"",...g,vencido:!!(g?.vencido??(g?.fase===2&&g.premio)),pta:ptaNueva(g?.pta,g?.fase===2&&!!(g.vencido??g.premio)),jefe:null,herido:g?.fase===2&&!(g.vencido??g.premio)?1:0,escondites:g?.escondites&&C.baterias.every(q=>g.escondites[q.id]?.pista)?g.escondites:avzEsconde(C),
@@ -278,7 +278,7 @@ function avzJefe(a,ev){
   if(e&&e.hp>0&&e.ari&&e.ari.acc!=="entra"&&e.ari.fase>(a.jefeFase??1)){a.jefeFase=e.ari.fase;ev.push({t:"balas"});} // se le caen los cargadores que traía clavados
   if(!e||e===true||e.hp>0&&enemies.includes(e))return;
   a.jefe=null;
-  if(e.hp<=0){a.vencido=true;if(a.fase===2)avzDispersa(a);avanzadaSegura(a);if(a.fase===2)ptaParte(a,ev);else ev.push({t:"derrota"});}else{a.herido=e.hp/e.max;for(const o of enemies.slice())if(o.owner===e){if(distJugadores(o.x,o.z)>30)removeEnemy(o);else o.owner=null;}ev.push({t:"retira"});}
+  if(e.hp<=0||e.ari&&e.ari.herido){a.vencido=true;if(a.fase===2)avzDispersa(a);avanzadaSegura(a);if(a.fase===2)ptaParte(a,ev);else ev.push({t:"derrota"});}else{a.herido=e.hp/e.max;for(const o of enemies.slice())if(o.owner===e){if(distJugadores(o.x,o.z)>30)removeEnemy(o);else o.owner=null;}ev.push({t:"retira"});}
 }
 // se fueron: la horda se dispersa y caen las barricadas, pero fusibles y baterías instaladas quedan
 function avanzadaCalmar(a){

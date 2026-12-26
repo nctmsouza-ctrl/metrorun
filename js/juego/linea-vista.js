@@ -24,6 +24,7 @@ function linSuceso(e){
   const p=LIN.p,I=LIN_.interruptor,mio=e.mio||linMio(e.j),nom=()=>enRed?misNombre(typeof e.j==="object"?e.j.id:e.j):"";
   switch(e.t){
     case"parte":linNacho("Ya. Yo corto aquí y tú unes arriba. El foco rojo es que está viva: si está rojo, no la toques. Son tres cortes.");rubenDice("li_parte");toast("LA ESCALA ESTÁ EN LA FACHADA DE ENFRENTE","#e8dcc0");conductorGuardar();break;
+    case"seva":toast("SE LEVANTÓ · SE FUE POR LOS TECHOS","#e8dcc0",true);break;
     case"toma":if(!mio)toast(nom()+" TIENE EL INTERRUPTOR","#83ffd7",true);break;
     case"cortada":linOye("clang",I,1.2);linOye("tapa",I,0.8);LIN.corte=1;if(!e.mano&&!LIN.dijo?.corta){LIN.dijo={...LIN.dijo,corta:1};linNacho("Cortada. Dale.");}break;
     case"viva":linOye("chispa",I,1.4);linOye("zumbido",I,1,{d:1.2});LIN.corte=1;break;

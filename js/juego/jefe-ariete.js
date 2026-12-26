@@ -84,7 +84,7 @@ function arieteGolpe(e,dmg,kb,zona,j){
     if(a.tq[i]<=0){a.tq[i]=0;arietePoner(e,"tambalea");if(a.tq[1-i]<=0)cazRompe(e);}
   }
   if(a.preso&&a.preso!==j&&(parte==="tanque"||parte==="rota"))arietePoner(e,"suelta"); // un compañero le pega atrás: suelta al que tiene agarrado
-  return cazTope(e,dmg*(parte==="frente"&&a.acc==="muro"?0:ARI.dano[parte]));
+  return cazTope(e,dmg*(parte==="frente"&&a.acc==="muro"?0:ARI.dano[parte])*(a.fase>2&&!e.intro?ARI.duro:1));
 }
 
 /* ---- embestida: a fondo y, si no topa con nada, los últimos "frena" metros derrapando ---- */
