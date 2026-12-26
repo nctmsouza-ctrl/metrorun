@@ -128,7 +128,7 @@ function hud(dt){const s=st;
   mmT-=dt;if(mmT<=0){mmT=0.07;drawMM();}
   if(BM.on){BM.t-=dt;if(BM.dirty||BM.t<=0){BM.dirty=false;BM.t=0.25;drawBigMap();}}}
 /* ---- panel, profesión ---- */
-const panel=$("panel");let paused=false,started=false;
+const panel=$("panel");
 function togglePanel(){
   if(!$("backpack").hidden||BM.on||!$("invita").hidden||LIBRO.abierto||OFICIO.abierto||TABLERO.abierto)return;
   const on=panel.classList.toggle("on");

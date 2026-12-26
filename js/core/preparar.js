@@ -5,6 +5,7 @@
    Lo que se prepara no se dibuja hasta que esté: quien llama espera la promesa. Script clásico: va después de render.js. */
 "use strict";
 const PREP={tx:[],n:0,reloj:0,W:null,pide:{},id:0,mundo:0}; // tx: texturas por subir · W: los hilos · mundo: 0 sin empezar, 1 preparando, 2 listo
+let paused=false,started=false; // en pausa · ya se entró a jugar. Van aquí, y no con el menú: hay mallas que terminan de cargar antes que el resto de los archivos, y preguntan por esto
 const espera_=ms=>new Promise(f=>setTimeout(f,ms));
 
 /* ---- mallas ---- */
