@@ -47,7 +47,8 @@ const RADIO_NIVEL=[null,["ESTÁS EN EL LÍMITE · VUELVE","Estás en el límite.
 function radioAire(dt,total,costo,dist){
   const frac=total/ciclo.salida.ref,aviso=AIRE_.avisos.filter(f=>frac<=f).length,nivel=aireNivel(total,costo);
   let dijo=true;ciclo.calla-=dt;
-  if(nivel>ciclo.nivel&&ciclo.calla<=0){radio(...RADIO_NIVEL[nivel]);ciclo.calla=12;}
+  // en el Templo, durante «Señal», no lo manda a volver: arriba hay un cartucho
+  if(nivel>ciclo.nivel&&ciclo.calla<=0&&!(nivel===1&&senCalla(st))){radio(...RADIO_NIVEL[nivel]);ciclo.calla=12;}
   else if(aviso>ciclo.aviso){
     const p=Math.round(AIRE_.avisos[aviso-1]*100);
     if(p===25)rubenComenta(rubenElige(RUBEN_DICE.aire));

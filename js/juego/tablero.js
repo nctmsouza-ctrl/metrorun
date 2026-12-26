@@ -77,10 +77,11 @@ function tabFiltro(m){
 }
 function tabSenal(m){
   const p=m.senal,F=SEN_F,T={x:SEN_.portal.x,z:SEN_.portal.z};
-  return{id:"senal",de:"Rubén",nombre:"Señal",donde:p.fase<F.corre?T:tabPm(),
+  return{id:"senal",de:"Rubén",nombre:"Señal",donde:p.fase>F.novia&&Array.isArray(p.ani)?{x:p.ani[0],z:p.ani[2]}:p.fase<F.corre?T:tabPm(),
     pide:"El tren tiene corriente, vía y la reja abierta, y nadie sabe a dónde ir. Ariel estaba terminando una antena en lo alto del Templo. Hay que terminarla.",
     estado:p.fase===F.hecha?"hecha":p.fase||p.vista?"va":p.abierta?"hay":"falta",antes:"Primero, «Último turno».",
-    ahora:()=>p.fase===F.cuelga?"Cuelguen su credencial en el tablero de los runners.":p.fase===F.carga?"El tren tiene poco espacio. Decidan en el andén qué se sube.":p.fase===F.corre?"¡Vuelvan a PM-01! Sigan las flechas de Ariel.":p.fase===F.conecta?"Uno sostiene la conexión. El resto, que no lleguen a la antena.":"Suban al mirador del Templo. Sigan el cable de Ariel.",
+    ahora:()=>p.fase===F.cuenta?"Rubén quiere saber qué pasó arriba. Decidan si se lo cuentan.":p.fase===F.cuelga?"Cuelguen su credencial en el tablero de los runners.":p.fase===F.carga?"El tren tiene poco espacio. Decidan en el andén qué se sube.":p.fase===F.corre?"Vuelvan a PM-01. Las flechas de Ariel marcan el camino.":p.fase===F.conecta?"Sostengan la conexión de la antena, en el mirador."
+      :p.fase===F.porton?"Peleen en el mirador. Las terrazas se le ponen a tiro; la sala, no tanto.":p.fase===F.sube?Array.isArray(p.ani)?"Quedó algo en el suelo, donde cayó.":"Suban al mirador del Templo. Sigan el cable de Ariel.":"Ella no deja pasar a nadie. Hay que enfrentarla en la explanada.",
     paga:()=>"+"+SEN_.xp+" XP y el tren cargado"};
 }
 // repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, y ahí empieza (cazEmpieza, caceria.js)

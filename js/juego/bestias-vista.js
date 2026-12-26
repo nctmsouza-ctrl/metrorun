@@ -13,6 +13,7 @@ const BEV={
   luzAtras:-95,            // hasta dónde se estira hacia atrás la luz del sol: un cuerpo de 60 m queda por delante de ella
   bruma:0.78,borde:0.55,    // cuánta bruma la tapa (1: como a todo) y cuánta le ilumina el borde: que se lea la silueta entera desde lejos
   brillo:{luz:2.1,halo:0.34,haloTam:5},
+  anillo:{de:"LDd41",a:"LDd42",en:.5,r:.8,g:.17,brilla:.75}, // en qué dedo, a qué altura y de qué tamaño (m)
   muere:{deshace:9,T:5},   // s después de morir en que empieza a deshacerse, y cuánto tarda
   detalle:{cuerpo:{k:.8},cabeza:{esc:1.7,k:.72},hoja_der:{k:.8},hoja_izq:{k:.8},rostro:{esc:2.6,k:.6},velo:{tela:1,k:.5}}
 };
@@ -124,9 +125,16 @@ function besTrae(k){
       if(q.n.startsWith("luz_"))m.luces.push({o,n:q.n.slice(4)});else{o.castShadow=true;o.userData.som=1;if(o.material.alphaTest>0)o.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:o.material.map,alphaTest:.4,side:THREE.DoubleSide});
         if(q.n==="pelo"||q.n==="velo"){o.customDepthMaterial.vertexColors=true;o.customDepthMaterial.onBeforeCompile=s=>{besMece(s,U);if(q.n==="pelo")besCara(s,k,H.huesos);};o.customDepthMaterial.customProgramCacheKey=()=>"besSom_"+q.n+(q.n==="pelo"?k:"");}}
       gr.add(o);m.mallas.push(o);}
+    if(k==="zancuda")m.anillo=besAnillo(h,R);
     for(const l of m.luces){const L=E.luz[l.n],a=R[L.hueso];l.p=L.p;const s=l.s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff5a1c,transparent:true,opacity:BEV.brillo.halo,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.position.set(L.p[0]-a[0],L.p[1]-a[1],L.p[2]-a[2]);s.scale.setScalar(L.r*BEV.brillo.haloTam);h[L.hueso].add(s);}
     while(!BES_S.listo)await besPausa();besMarcas();gr.visible=false;scene.add(gr);await besPausa();await programas(gr);m.listo=true;
   })().catch(e=>{m.pide=null;m.falla=(m.falla||0)+1;console.warn("bestias: "+e.message);});
+}
+// el anillo de compromiso de La Prometida: le quedó puesto, y creció con ella. Lo único que brilla en esa mano
+function besAnillo(h,R){
+  const a=new THREE.Vector3(...R[BEV.anillo.de]),d=new THREE.Vector3(...R[BEV.anillo.a]).sub(a),A=BEV.anillo,m=new THREE.MeshStandardMaterial({color:0xffc65a,roughness:.22,metalness:.55,emissive:0x8a5200,emissiveIntensity:A.brilla}),o=new THREE.Mesh(new THREE.TorusGeometry(A.r,A.g,12,36),m);
+  const p=new THREE.Mesh(new THREE.OctahedronGeometry(A.g*2.1,1),new THREE.MeshStandardMaterial({color:0xf4fbff,roughness:.05,metalness:.1,emissive:0xbfd6e6,emissiveIntensity:.5}));p.position.y=A.r+A.g*1.4;o.add(p);
+  o.position.copy(d).multiplyScalar(A.en);const z=d.normalize(),y=new THREE.Vector3(0,1,0).addScaledVector(z,-z.y).normalize();o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z),y,z));o.castShadow=true;h[A.de].add(o);return o;
 }
 const besLista=k=>!!(BESM[k]&&BESM[k].listo);
 
@@ -134,7 +142,7 @@ const besLista=k=>!!(BESM[k]&&BESM[k].listo);
 class BesVista{
   constructor(k,m,o,atras){
     this.k=k;this.m=m;this.id=o.i;this.luz=BES_HUESOS[k].luz;this.C=BES[k];this.codos={};for(const n in this.luz)if(n.startsWith("codo"))this.codos[n]={roto:false};this.v3=new THREE.Vector3();this.vB=new THREE.Vector3();this.H=[];this.t=0;this.fase=1;this.pelea=this.caida=this.fin=false;this.carga=this.apaga=0;this.fl={};
-    const f=o.f,b=this.b=new Bestia(THREE,m.huesos,BES_CUERPO[k](BES_HUESOS[k].H),{sigue:true,suelo:besSuelo,tapa:besTapa,x:f[0],z:f[1],rumbo:f[2]});if(o.c&&!atras)b.arma(o.c);
+    const f=o.f,al=this.arriba=!!(o.s[1]&32),b=this.b=new Bestia(THREE,m.huesos,BES_CUERPO[k](BES_HUESOS[k].H),{sigue:true,suelo:al?besTecha:besSuelo,tapa:al?besTecha:besTapa,x:f[0],z:f[1],rumbo:f[2]});if(al)besSube(b);if(o.c&&!atras)b.arma(o.c);
     b.alPisar=(P,g)=>besPisa(this,P,g);b.alPegar=(P,M)=>besPega(this,P,M);this.recibe(o,true);b.mueve(1/60,{});
   }
   punto(h,p,o){return BestiaPelea.prototype.punto.call(this,h,p,o||this.v3);}
@@ -143,17 +151,18 @@ class BesVista{
   recibe(o,primero){
     const ad=enRed?Math.min(.3,red.med.ida/1000):0,b=this.b;this.tP=o.t;
     if(!primero)b.pon(o.f,ad);else b.pon(o.f,0);
-    const [f,q,r]=o.s;this.fase=f;this.pelea=!!(q&1);this.carga=q&2?1:0;this.apaga=q&4?1:0;this.caida=!!(q&8);let i=0;for(const n in this.codos)this.codos[n].roto=!!(r&1<<i++);
+    const [f,q,r]=o.s;this.fase=f;this.pelea=!!(q&1);this.carga=q&2?1:0;this.apaga=q&4?1:0;this.caida=!!(q&8);this.duerme=!!(q&16);let i=0;for(const n in this.codos)this.codos[n].roto=!!(r&1<<i++);
     for(const [t,n,...a] of o.e||[]){const edad=Math.max(0,o.t-t)+ad;if(n==="H")besPeligro(this,a,edad);else if(n==="X")besQuita(this,a);else if(n==="E")besSuceso(this,a,edad);else{b.evento(n,a,edad);if(n==="g")this.fl[a[0]]=0;}}
   }
   mueve(dt){
     const b=this.b,m=this.m;this.t+=dt;b.mueve(dt,{});m.u.t.value=this.t%3600;m.u.res.value=(b.res||0)*.55;
-    m.bola.center.set(b.x,b.cen.y,b.z);const c=camera.position,d=Math.hypot(c.x-b.x,c.z-b.z);this.d=d;m.gr.visible=true;
+    if(this.duerme&&(this.ron=(this.ron||0)-dt)<0){this.ron=6.4;besSuena(this,"ronca",{});}
+    m.bola.center.set(b.x,b.cen.y,b.z);if(m.anillo)m.anillo.visible=m.u.mue.value<.3;const c=camera.position,d=Math.hypot(c.x-b.x,c.z-b.z);this.d=d;m.gr.visible=true;
     for(const o of m.mallas)if(o.userData.som)o.castShadow=d<BEV.sombra&&m.u.mue.value<.35;
     const viva=!this.fin,B=BEV.brillo;
     for(const l of m.luces){const roto=this.codos[l.n]&&this.codos[l.n].roto;let f=.86+.14*Math.sin(this.t*1.7+l.p[0])+.05*Math.sin(this.t*7.1+l.p[1]);
       if(this.fl[l.n]!==undefined){f+=2.6*Math.exp(-this.fl[l.n]*3.2);if((this.fl[l.n]+=dt)>3)delete this.fl[l.n];}
-      if(this.carga&&(l.n==="boca"||l.n==="rostro"))f*=1.9+.5*Math.sin(this.t*16);if(roto)f=.1;if(this.apaga)f=0;if(!viva)f=Math.max(0,.6-this.tM*.12)*f;
+      if(this.carga&&(l.n==="boca"||l.n==="rostro"))f*=1.9+.5*Math.sin(this.t*16);if(roto)f=.1;if(this.apaga||this.duerme)f=0;if(!viva)f=Math.max(0,.6-this.tM*.12)*f;
       l.v=(l.v??f)+(f-(l.v??f))*Math.min(1,dt*14);l.o.material.emissiveIntensity=B.luz*l.v;l.s.material.opacity=B.halo*l.v;l.s.visible=l.v>.02;}
   }
 }
