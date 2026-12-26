@@ -26,7 +26,7 @@ CONFIG.caceria={
   nombre:"Cacería del Ahogado",restos:"Restos del Ahogado",id:"caceria",
   pide:"El Ahogado se mudó a las alcantarillas de la oficina del agua, al oriente de la Plaza. Esa goma negra que trae encima no deja pasar ni el agua ni el aire. A Nacho le sirve.",
   donde:"cerca de la oficina del agua",rompe:"la bomba de la espalda",sigue:"Sigan el agua hasta donde duerme.",
-  final:"Llénenle el plato y contéstenle el silbido, justo después de que silbe.",
+  final:"Cuando le silbe a su perro, imítenle el silbido desde el plato. Se va a engañar.",
   suelta:{comun:["goma",6],rara:["valvula",3]}, // por cazador: cae una sola vez, así que alcanza para el arma y el traje
   // dónde puede salir cada huella; se elige una por fila, y nunca la misma dos veces seguidas
   huellas:[[[130,-12],[290,8],[246,88],[208,100],[162,66],[300,22],[112,6],[165,120]],[[140,18],[275,-12],[244,62],[208,70],[165,-14],[262,24]],[[188,8],[232,26],[206,-12],[214,4],[236,-6],[180,-14]]],
@@ -102,7 +102,7 @@ function cazVuelve(p){cazCierra(p);p.si=p.ci=null;p.cola.push({t:"vuelve"});}
 const cazSuelto=(e,a)=>!!cazDe()&&!e.intro&&!e.sen&&!e.prueba&&!a.linea&&!a.filtro&&!a.turno&&!(typeof AVZ!=="undefined"&&AVZ.prueba)&&!PES_PR.k;
 // cuánto del golpe le entra en la primera pelea: nunca más que hasta "huye"
 function cazTope(e,dmg){
-  const a=cazCuerpo(e);if(a.huye)return 0;
+  const a=cazCuerpo(e);if(a.huye)return a.fin?cfinGolpe(e):0;
   if(!a.caza){const q=e.hp-e.max*CAZ_.hiere;if(dmg<q||!cazSuelto(e,a))return dmg;a.huye=a.herido=true;return Math.max(0,q);}
   if(a.caza!=="pelea"){if(dmg<e.hp-1)return dmg;cfinEmpieza(e);return a.fin?Math.max(0,e.hp-1):dmg;} // en la guarida: su final
   const q=e.hp-e.max*CAZ_.huye;if(dmg<q)return dmg;

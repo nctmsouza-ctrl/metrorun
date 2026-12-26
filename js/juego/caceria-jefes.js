@@ -23,7 +23,7 @@ Object.assign(CAZ_.jefes,{
   tendido:{
     nombre:"Cacería del Tendido",restos:"Restos del Tendido",id:"caceria-tendido",
     pide:"Hay uno que anda por los techos entre la torre médica y la plaza, y donde pisa quema. El cobre que trae encima, Nacho lo hace resorte.",
-    donde:"de noche, entre la torre médica y la plaza",rompe:"los tres aisladores de arriba",sigue:"Sigan la quemadura y los cables hasta donde cayó.",final:"Él sostiene los cables y cuenta. Bajen la palanca justo en el tres.",
+    donde:"de noche, entre la torre médica y la plaza",rompe:"los tres aisladores de arriba",sigue:"Sigan la quemadura y los cables hasta donde cayó.",final:"Cuenta, y al tres electrifica el suelo. Bajen la palanca justo en el tres y le vuelve la descarga.",
     suelta:{comun:["cobre",6],rara:["aislador",3]},
     huellas:[[[16,-80],[-110,-162],[8,-200],[-97,-94],[14,-150],[-119,-204]],[[-10,-190],[-34,-204],[-109,-160],[10,-170],[-101,-120]],[[-67,-133],[-28,-170],[-61,-169],[-45,-168],[-79,-153]]],
     corre:{saltos:2,seg:14,apaga:1.6}, // saltos de techo en techo, s como máximo, y s que tarda en apagarse
@@ -35,7 +35,7 @@ Object.assign(CAZ_.jefes,{
   sudario:{
     nombre:"Cacería del Sudario",restos:"Restos del Sudario",id:"caceria-sudario",
     pide:"Botaron máscaras cerca de la plaza, y nadie bota una máscara. Es él, que las junta. Ese plástico no deja pasar ni el olor: a Nacho le sirve.",
-    donde:"de noche, por la plaza",rompe:"todas las máscaras de la cabeza",sigue:"Sigan las tiras de plástico hasta donde se junta de nuevo.",final:"Quédense con él y léanle su lista, nombre por nombre.",
+    donde:"de noche, por la plaza",rompe:"todas las máscaras de la cabeza",sigue:"Sigan las tiras de plástico hasta donde se junta de nuevo.",final:"Cuando ataque, díganle un nombre de su lista. Se queda a medias.",
     suelta:{comun:["plastico",6],rara:["careta",3]},
     huellas:[[[101,-100],[59,-89],[133,-165],[149,-119],[84,-212],[108,-198]],[[250,-90],[235,-104],[240,-160],[219,-192],[213,-128]],[[262,-170],[256,-140],[293,-152],[270,-190],[262,-108]]],
     lejos:[24,46], // m de los jugadores a los que aparece

@@ -188,7 +188,7 @@ function tendidoParte(e,kb,zona,j){
   return zona===3?"pata":"carcasa";
 }
 function tendidoGolpe(e,dmg,kb,zona,j){
-  const a=e.ten,p=a.parte=tendidoParte(e,kb,zona,j);
+  const a=e.ten,p=a.parte=tendidoParte(e,kb,zona,j);if(a.fin)return cfinGolpe(e);
   if(a.acc==="nace"&&a.t<0.6||a.huye||!a.linea&&!a.caza&&linEspera())return 0;
   if(a.linea&&(a.linea.fase!==LIN_F.pelea||a.linea.vencido))return 0;
   if(p==="borne"&&(a.bv[zona-10]-=dmg)<=0){

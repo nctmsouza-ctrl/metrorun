@@ -1,15 +1,14 @@
 /* Metrorunners · js/juego/caceria-horapunta.js — la cacería de La Hora Punta, la última de las cinco, y su final. Se abre después de enfrentarla en «Último turno».
      rastro    lo que se les cae a los que carga: zapatos, boletos, mochilas en fila. Escapa hundiéndose en el pavimento, y a su guarida la sigue esa misma fila
      guarida   sale en su última fase, con las luces que le quedaban
-     final     sin fuerzas, se hunde y vuelve a salir en la entrada del metro, donde está su guitarra. Tararea una frase; hay que tocársela de vuelta con el mismo ritmo.
-               Son cuatro frases, las de su canción. Con cada una se baja gente y se le prende una luz. Al final suena entera, y ahí cae
-   El ritmo se mide con el reloj del que toca (dato: s desde su primera nota), así la red no lo desafina. Si nadie le achunta, la vara se ablanda.
+     final     se hunde y vuelve a salir en la entrada del metro, donde está su guitarra. Las balas ya no la paran. Pelea, y cada tanto canta: la canción atrae a todos hacia ella para cargarlos.
+               El que toca la guitarra (mantener E) no se deja arrastrar, y si alcanza a tocarle encima, la corta y se le cae la gente. Sin ritmo que llevar. A la tercera no le queda nadie, y ahí va el último golpe
    Reglas comunes en caceria.js y caceria-final.js; lo que se ve, en caceria-horapunta-vista.js. Corre igual jugando solo y en el servidor. Script clásico: va después de caceria-final.js. */
 "use strict";
 CAZ_.jefes.horapunta={
   nombre:"Cacería de La Hora Punta",restos:"Lo que cargaba La Hora Punta",id:"caceria-horapunta",ella:true,
   pide:"La que sujetaba la entrada del metro sigue dando vueltas por la avenida, herida, con toda esa gente encima. Donde pasa quedan zapatos y boletos.",
-  donde:"por la avenida, alrededor de la plaza",rompe:"las tres luces del pecho, cuando lo abre",sigue:"Sigan la fila de zapatos hasta donde se esconde.",final:"Tóquenle de vuelta cada frase en la guitarra, con el mismo ritmo.",
+  donde:"por la avenida, alrededor de la plaza",rompe:"las tres luces del pecho, cuando lo abre",sigue:"Sigan la fila de zapatos hasta donde se esconde.",final:"Su canción arrastra a la gente. Tóquenle la guitarra encima, en la entrada del metro, para cortársela.",
   suelta:{comun:["pieza",2],rara:["radiomil",1]},
   huellas:[[[-70,-4],[-20,6],[12,-90],[130,2],[60,20],[110,20],[-55,-6],[12,-108]],[[-10,-5],[60,1],[75,20],[-5,-35],[-24,-2],[14,-72]],[[28,-12],[36,2],[22,4],[40,-14],[34,-10],[24,-9]]],
   sale:[[24,-10],[36,-12],[34,0],[-10,-4],[50,3]],
@@ -21,11 +20,23 @@ CAZ_.jefes.horapunta={
   ]
 };
 if(CAZ_.chico)Object.assign(CAZ_.jefes.horapunta,CAZ_.chico,{sale:CAZ_.chico.huellas.flat(),sitio:undefined});
-// frases: cuándo va cada nota, en s desde la primera · nota: Hz, la canción de la Vivi · silba: s antes de cantar · oye: s que espera la respuesta · cerca: cuánto se puede errar, y después de tres fallas
-CFN.horapunta={vel:3,frente:3.4,r:2.6,antes:1,oye:7,cerca:0.26,facil:0.5,suena:12,
-  frases:[[0,0.42,0.84,1.26],[0,0.42,0.84,1.68],[0,0.84,1.26,1.68],[0,0.42,0.84,1.26,2.1]],
-  notas:[[392,440,494,587],[494,440,392,330],[392,494,587,659],[587,494,440,392,392]]};
-CFN_PONE.horapunta=pesPoner;PES_ACC.push("canta","suena"); // al final: en red viajan por su número
+// pelea: s entre una canción y otra · canta: s que dura · toca: s de guitarra para cortarla, uno solo · tira: m a los que arrastra y m/s · boca: m a los que carga con uno al terminar · suelta: m que se aleja de la entrada
+// frases y notas, para que suene (caceria-horapunta-vista.js): cuándo va cada nota, en s, y Hz de la canción de la Vivi
+CFN.horapunta={frente:3.4,r:2.6,pelea:7,canta:8,toca:3,veces:3,tira:[26,5.2],boca:5,dano:26,mira:1.8,quieto:14,suelta:20,
+  frases:[[0,0.42,0.84,1.26],[0,0.42,0.84,1.68],[0,0.84,1.26,1.68]],
+  notas:[[392,440,494,587],[494,440,392,330],[392,494,587,659]]};
+CFN_PONE.horapunta=pesPoner;PES_ACC.push("canta","sola"); // al final: en red viajan por su número
+// en su final pelea en la entrada del metro, dentro de la plaza: mientras dure, ahí nadie está a salvo
+const cfhAhi=()=>{const p=cazDe();return!!p&&p.fase===CAZ_F.final&&p.quien==="horapunta"&&!!p.ci;};
+// la canción: arrastra a todos hacia ella, menos al que está con la guitarra. Si la termina, al que quede al lado se lo carga
+const cfhToca=j=>{const c=cazDe()?.ci,L=c&&c.at;return!!L&&L.has(enRed?0:j.id);};
+ZA.canto=(e,o)=>ZA._.add({owner:e,step(dt){
+  if(!enemies.includes(e)||this.t>0.5&&e.pes.acc!=="canta")return false;
+  for(const j of players){const s=j.st,d=Math.hypot(s.x-e.x,s.z-e.z);if(d>o.r||d<2.6||s.dashT>0||s.agT>0||!ahoSirve(j)||cfhToca(j))continue;const v=o.v*Math.min(1,this.t/1.2)*dt,x=s.x+(e.x-s.x)/d*v,z=s.z+(e.z-s.z)/d*v;if(!pointInBox(x,s.y+0.9,z,0.35)){s.x=x;s.z=z;}}
+  if(this.t<o.dura)return true;
+  for(const j of players){const s=j.st,d=Math.hypot(s.x-e.x,s.z-e.z)||1;if(d<o.boca&&ahoSirve(j)&&ZA._.hit(o.dmg,j,e.x,e.z)&&s.hp>0){s.vx+=(s.x-e.x)/d*13;s.vz+=(s.z-e.z)/d*13;s.vy=Math.max(s.vy,7);}}
+  return false;
+}});
 
 const cazHorSuelta=(e,todos)=>{for(const j of [...e.pes.sube?.keys()||[]])horSuelta(e,e.pes,j,7);if(todos)for(const o of enemies.slice())if(o.owner===e)removeEnemy(o);};
 CAZ_JEFE.horapunta={
@@ -62,42 +73,40 @@ function cazHorCerca(e){
       e.g.position.set(e.x,e.y+(e.air||0),e.z);zAnimate(e,dt,0);if(!SIN_DIBUJO)dibujarEnemigo(e);return;
     }
     if(!a.huye)return piensa(e,dt);
-    a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;const mv=cazCorre(e,dt);if(!enemies.includes(e))return;
+    const mv=cazCorre(e,dt);if(!enemies.includes(e))return;if(mv===false)return piensa(e,dt);
+    a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;
     e.g.position.set(e.x,e.y+(e.air||0),e.z);zAnimate(e,dt,mv);if(!SIN_DIBUJO)dibujarEnemigo(e);
   };
-  S.golpe=(e,a,dmg,z,j,C)=>{if(a.huye)return 0;const l=horLuces(a),q=golpe(e,a,dmg,z,j,C);if(a.turno||q<=0)return q;if(l&&!horLuces(a))cazRompe(e);return cazTope(e,q);};
+  S.golpe=(e,a,dmg,z,j,C)=>{if(a.huye)return a.fin?cfinGolpe(e):0;const l=horLuces(a),q=golpe(e,a,dmg,z,j,C);if(a.turno||q<=0)return q;if(l&&!horLuces(a))cazRompe(e);return cazTope(e,q);};
   S.muere=(e,a,j)=>{muere(e,a,j);cazMuere(e);};
   JEFX.horapunta.noche=dt=>{if(!cazTiene("horapunta"))noche(dt);}; // la que cazan no se va por la hora, y ya caída no vuelve
 }
 
 /* ---- su final ---- */
-const cfhFrase=(ci,C)=>{const f=C.frases[Math.min(ci.n,C.frases.length-1)],canta=C.antes+f.at(-1)+0.5,cada=canta+C.oye;return{f,canta,cada,u:ci.t%cada};}; // u: por dónde va; desde canta, espera la respuesta
-CFIN.horapunta={
-  punto:si=>[si.x,si.z],
+CFIN.horapunta={ // k: 0 se hunde y sale en la entrada del metro · 1 pelea · 2 canta · 3 se la cortaron · 4 sola
+  punto:si=>[si.x,si.z],fin:4,
   paso(e,ci,p,dt,C){
-    const a=e.pes,H=PES_T.horapunta;
-    if(ci.k===0){ // se hunde ahí y sale en la entrada del metro
+    const a=e.pes,H=PES_T.horapunta,pone=(k,acc)=>{cfinPasa(ci,k);ci.at.clear();ci.av=0;pesPoner(e,acc);};
+    if(ci.k===0){
       if(!a.baja0){a.baja0=true;cazHorSuelta(e,true);pesPoner(e,"hunde");}
-      else if(a.acc==="hunde"&&a.t>=H.hunde){[e.x,e.z]=cfinPunto(p.si,C.frente);e.y=groundYAt(e.x,e.z);e.home={x:e.x,z:e.z};e.g.rotation.y=-(p.si.a+Math.PI)-Math.PI/2;a.x=[0,0];pesPoner(e,"sale");cfinDice(p,"boca");}
-      else if(a.acc==="sale"&&a.t>=H.sale){cfinPasa(ci,1);pesPoner(e,"canta");}
+      else if(a.acc==="hunde"&&a.t>=H.hunde){[e.x,e.z]=cfinPunto(p.si,C.frente);e.y=groundYAt(e.x,e.z);e.home={x:e.x,z:e.z};e.leash=C.suelta;e.ret=false;e.g.rotation.y=-(p.si.a+Math.PI)-Math.PI/2;a.x=[0,32];pesPoner(e,"sale");cfinDice(p,"boca");}
+      else if(a.acc==="sale"&&a.t>=H.sale)pone(1,"anda");
       return pesQuieta(e,dt);
     }
-    cfinMira(e,p.si,dt);
-    if(ci.k===1){const {canta,cada,u}=cfhFrase(ci,C),v=u-dt;if(u>=C.antes&&v<C.antes)cfinDice(p,"canta",{n:ci.n});if(u>=canta&&v<canta)cfinDice(p,"oye",{n:ci.n});if(ci.t>=cada)ci.t-=cada;}
-    else if(ci.t>=C.suena)cfinCae(e,p);
+    if(ci.k===1){
+      ci.at.clear();const j=players.filter(ahoSirve).sort((p,q)=>Math.hypot(p.st.x-e.x,p.st.z-e.z)-Math.hypot(q.st.x-e.x,q.st.z-e.z))[0];
+      if(j){e.prov=1e9;e.lastX=j.st.x;e.lastZ=j.st.z;} // aunque no lo vea, sabe que está
+      if(!ci.solo&&(ci.t<C.pelea||a.acc!=="anda"))return false;if(ci.solo)return pesQuieta(e,dt);
+      cazHorSuelta(e);pone(2,"canta");ZA.canto(e,{r:C.tira[0],v:C.tira[1],dura:C.canta,boca:C.boca,dmg:Math.round(ariDano(e,C.dano))});cfinDice(p,"canta",{n:ci.n});return pesQuieta(e,dt);
+    }
+    if(ci.k===2){
+      if(ci.at.size)ci.av=Math.min(1,ci.av+dt*ci.at.size**0.6/C.toca);
+      if(ci.av>=1){const n=++ci.n,fin=n>=C.veces;pone(fin?4:3,fin?"sola":"resaca");if(fin)cazHorSuelta(e,true);else horBaja(e,H);cfinDice(p,"corta",{n});}
+      else if(ci.t>=C.canta+0.2){cfinDice(p,"termina");pone(1,"anda");}
+    }else if(ci.k===3){if(ci.t>=H.resaca)pone(1,"anda");}
+    else if(cfinQuieto(ci,p,dt,C)){ci.n=C.veces-1;cfinDice(p,"otra");pone(1,"anda");}
     return pesQuieta(e,dt);
   },
-  usa(ci,p,j,que,C,dato){
-    if(ci.k!==1||que!=="toca")return null;
-    const {f,canta,u}=cfhFrase(ci,C);if(u<canta-0.35)return{t:"fin",que:"calla",j};
-    const T=ci.to||(ci.to=new Map());let L=T.get(j.id);
-    if(!L||!(dato>0))T.set(j.id,L=[]);
-    const i=L.length,t=i?dato:0;if(i&&(!(t<9)||Math.abs(t-f[i])>(ci.mal>=3?C.facil:C.cerca))){T.delete(j.id);ci.mal=(ci.mal||0)+1;return{t:"fin",que:"desafina",j,n:ci.n};}
-    L.push(t);ci.at.set(j.id,1);if(ci.t%cfhFrase(ci,C).cada>canta+C.oye-3)ci.t-=2; // no se corta a la mitad
-    if(L.length<f.length)return{t:"fin",que:"nota",j,n:ci.n,i};
-    ci.n++;ci.t=0;T.clear();const e=p.e;if(e)e.pes.x=[0,(1<<Math.min(3,ci.n))-1];
-    if(ci.n>=C.frases.length){cfinPasa(ci,2);if(e)pesPoner(e,"suena");}
-    return{t:"fin",que:ci.k===2?"cancion":"frase",j,n:ci.n,i};
-  }
+  usa:(ci,p,j,que)=>ci.k===2&&que==="toma"?cfinToma(ci,j):null
 };
 cazAtajos("horapunta");

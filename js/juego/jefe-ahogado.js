@@ -33,7 +33,7 @@ const AHO_REAL=CONFIG.estanque.hoyo===CONFIG.estanque.real.hoyo;
 if(AHO_REAL)Object.assign(CONFIG.jefeAhogado,{centro:{x:205,z:4},despierta:60,suelta:115,zona:{x0:120,x1:292,z0:-36,z1:66},
   tapas:[[151,2],[172,18],[194,-6],[218,16],[222,-12],[246,4],[270,14],[244,42]],pruebaEn:{x:166,y:0.2,z:0}});
 const AHO=CONFIG.jefeAhogado,AHO_POZO=AHO_REAL?CONFIG.estanque.real.jefe:AHO; // AHO_POZO: por dónde sale mientras dura la misión de la Cámara de Bombeo
-const AHO_ACC=["bajo","asoma","sale","anda","zarpa","zarpazo","apunta","embiste","aturdido","abre","succiona","vomita","agarra","arrastra","ahoga","hunde","revienta","recupera","seva","alza","geiser","reves","palma","bucea","chorro","grieta","suelta","nada","borde","salta","oleaje","varado","repta","raspa","tapona","jala","yace"]; // yace: rendido, en el final de su cacería (caceria-final.js)
+const AHO_ACC=["bajo","asoma","sale","anda","zarpa","zarpazo","apunta","embiste","aturdido","abre","succiona","vomita","agarra","arrastra","ahoga","hunde","revienta","recupera","seva","alza","geiser","reves","palma","bucea","chorro","grieta","suelta","nada","borde","salta","oleaje","varado","repta","raspa","tapona","jala","yace"]; // yace: echado junto al plato, en el final de su cacería (caceria-final.js)
 const AHO_SOLO={}; // lo que en red guarda cada sala (w.aho)
 const AHO_AGUA=[]; // charcos de agua negra vivos (los pone ZA.vomito, también en cada navegador)
 const ahogadoVivo=()=>enemies.find(e=>e.aho&&e.hp>0)||null;
@@ -112,7 +112,7 @@ function ahogadoParte(e,kb,zona,j){
   return a.acc==="ahoga"?"tapa":"cuerpo"; // hundido solo asoma la cabeza
 }
 function ahogadoGolpe(e,dmg,kb,zona,j){
-  const a=e.aho,P=ahoPozo();if(ahoOculto(e))return 0;
+  const a=e.aho,P=ahoPozo();if(ahoOculto(e))return 0;if(a.fin)return cfinGolpe(e);
   const p=a.parte=ahogadoParte(e,kb,zona,j);if(ahoQuieto(e))return P?ahoCamara.golpe(e,P,dmg,p):0;
   if(p==="bomba"&&(a.bv-=dmg)<=0){a.bomba=false;if(!SIN_DIBUJO)ahogadoRevienta(e);cazRompe(e);ahoSuelta(e,null);ahoPoner(e,"revienta");}
   if((p==="boca"||p==="tapa")&&a.preso&&a.preso!==j&&(a.boca+=dmg*(p==="boca"?1:0.5))>=e.max*AHO.sueltaVida)ahoSuelta(e,"hunde");
@@ -164,7 +164,7 @@ const ahoVel=a=>AHO.vel.galope*(a.furia?AHO.vel.furia:1)*(a.bomba?1:0.85);
 function ahoElige(e,j,d){
   const a=e.aho,st=j.st,ve=!tapado(e.x,2,e.z,st.x,st.y+1,st.z),L=[],mete=(k,n)=>{if(n>0)L.push([k,k===a.ult?n*0.3:n]);};
   mete("zarpa",d<AHO.zarpazo.alcance-0.5&&st.y<2.5?4:0);
-  mete("agarra",d<AHO.arrastre.alcance&&st.y<2.2&&players.filter(ahoSirve).length>0?(players.length>1?2.5:1.5):0);
+  mete("agarra",!a.fin&&d<AHO.arrastre.alcance&&st.y<2.2&&players.filter(ahoSirve).length>0?(players.length>1?2.5:1.5):0);
   mete("embiste",ve&&d>AHO.embiste.min&&d<AHO.embiste.max?2.5:0);
   mete("abre",a.bomba&&d<AHO.succion.radio-3&&d>4?2:0);
   mete("alza",ve&&d>AHO.marea.min&&d<AHO.marea.max?2:0);
@@ -205,7 +205,8 @@ function ahogadoPiensa(e,dt){
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0;let mv=0;
   if(!a.huye&&!ahoCerca(players,lejos,O).length&&!["bajo","hunde","bucea","seva","ahoga","arrastra"].includes(a.acc)){ahoPoner(e,"seva");}
   if(a.huye&&!a.fin&&a.acc==="bajo"){cazHuyo(e);return;}
-  if(a.huye&&(a.fin||a.acc!=="hunde")){mv=cazCorre(e,dt);if(!enemies.includes(e))return;}
+  const co=a.huye&&(a.fin||a.acc!=="hunde")?cazCorre(e,dt):false; // false: pelea como siempre
+  if(!enemies.includes(e))return;if(co!==false)mv=co;
   else switch(a.acc){
     case"bajo":if(a.t>=AHO.abajo){if(!ahoCerca(players,lejos,O).length){removeEnemy(e);return;}if(players.some(ahoArriba))ahoAsoma(e,ahoTapaPara(e,L.length?L:players));}break;
     case"asoma":if(j)e.g.rotation.y=-Math.atan2(st.z-e.z,st.x-e.x)-Math.PI/2;if(a.t>=a.sube)ahoPoner(e,"sale");break;

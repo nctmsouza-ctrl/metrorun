@@ -60,18 +60,17 @@ const CFV_DE={
     },
     quita(o){o.D.parent?.remove(o.D);o.D.traverse(m=>{if(m.skeleton)m.skeleton.dispose();});},
     pinta(o,ci,dt,e,si){
-      const av=ci?ci.k>1||CFV.vk>1?1:ci.av:o.fin?1:0;o.w.visible=av>0.02;o.w.position.y=0.06+0.09*av;o.w.scale.setScalar(0.75+0.25*av);
-      if(CFV.vk===1&&ci&&ci.at.size&&!paused&&Math.random()<dt*20)puff(si.x+simRR(-0.08,0.08),groundYAt(si.x,si.z)+0.35,si.z+simRR(-0.08,0.08),1,0x9fc4cc,0.5,0.3,6,0.4);
-      const n=ci?ci.n:3;if(n<1||!ci&&!o.fin)return;
-      // de a poco: a la primera se asoma, a la segunda se acerca y a la tercera llega al plato. Al final se echa al lado de él
-      const D=o.D,fin=o.fin||ci&&ci.k>=3,r=fin?0.75:n===1?o.lejos*0.62:n===2?o.lejos*0.28:0.75,echa=fin&&CFV.t-(o.llega||1e9)>3.4,[ex,ez]=cfinPunto(si,CFN.ahogado.frente-1.35,1.15),X=echa?ex:si.x+Math.cos(o.b)*r,Z=echa?ez:si.z+Math.sin(o.b)*r;
+      o.w.visible=o.fin;
+      if(!o.fin)return;
+      // el perro llega recién cuando él ya cayó: olfatea el plato y se echa al lado
+      const D=o.D,echa=CFV.t-(o.llega||1e9)>3.4,[ex,ez]=cfinPunto(si,0.5,1.5),[cx,cz]=cfinPunto(si,2),X=echa?ex:si.x+Math.cos(o.b)*0.75,Z=echa?ez:si.z+Math.sin(o.b)*0.75;
       if(!D.visible){D.visible=true;D.position.set(si.x+Math.cos(o.b)*o.lejos,0,si.z+Math.sin(o.b)*o.lejos);cfvOye("dog",D.position.x,D.position.z,1.2);}
-      const dx=X-D.position.x,dz=Z-D.position.z,d=Math.hypot(dx,dz),v=Math.min(d,(fin?5.2:3.4)*dt*(d<1.2?0.5:1));if(d>0.08){D.position.x+=dx/d*v;D.position.z+=dz/d*v;}else if(fin&&!o.llega)o.llega=CFV.t;
-      const mx=echa&&d<0.1&&e?e.x:d>0.1?X:si.x,mz=echa&&d<0.1&&e?e.z:d>0.1?Z:si.z;D.rotation.y+=giroCorto(-Math.atan2(mz-D.position.z,mx-D.position.x)-Math.PI/2-D.rotation.y)*Math.min(1,8*dt);
-      D.position.y=groundYAt(D.position.x,D.position.z);o.q.que=fin&&o.llega&&!echa?PQ.lame:0;perroPose({g:D,q:o.q,c:o.c},dt);
+      const dx=X-D.position.x,dz=Z-D.position.z,d=Math.hypot(dx,dz),v=Math.min(d,5.2*dt*(d<1.2?0.5:1));if(d>0.08){D.position.x+=dx/d*v;D.position.z+=dz/d*v;}else if(!o.llega)o.llega=CFV.t;
+      const mx=d>0.1?X:echa?cx:si.x,mz=d>0.1?Z:echa?cz:si.z;D.rotation.y+=giroCorto(-Math.atan2(mz-D.position.z,mx-D.position.x)-Math.PI/2-D.rotation.y)*Math.min(1,8*dt);
+      D.position.y=groundYAt(D.position.x,D.position.z);o.q.que=o.llega&&!echa?PQ.lame:0;perroPose({g:D,q:o.q,c:o.c},dt);
       if(o.q.que===PQ.lame&&!paused&&(o.la=(o.la||0)-dt)<0){o.la=0.45;cfvOye("chapoteo",si.x,si.z,0.25);}
     },
-    uso:ci=>CFV.vk===1?"MANTENER · LLENARLE EL PLATO"+(ci.av>0.02?" · "+Math.round(ci.av*100)+" %":""):CFV.vk===2?"CONTESTARLE EL SILBIDO · "+ci.n+" DE 3":null,hold:ci=>CFV.vk===1
+    uso:ci=>CFV.vk===1?"IMITARLE EL SILBIDO · "+ci.n+" DE "+CFN.ahogado.veces:null
   },
   tendido:{
     arma(g,si){
@@ -91,13 +90,13 @@ const CFV_DE={
     },
     quita(o){for(const h of o.hilos)h.m.parent?.remove(h.m);},
     pinta(o,ci,dt,e,si){
-      if(ci)o.n=Math.max(o.n,ci.n);else if(o.fin)o.n=3;o.pa*=Math.exp(-3*dt);o.pal.rotation.z=-(o.fin||CFV.vk===2?1.9:1.9*Math.min(1,o.pa*1.5));o.cuT-=dt;if(o.cuT<=0)o.cu=0;
+      if(ci)o.n=Math.max(o.n,ci.n);else if(o.fin)o.n=3;o.pa*=Math.exp(-3*dt);o.pal.rotation.z=-(o.fin||CFV.vk===3?1.9:1.9*Math.min(1,o.pa*1.5));o.cuT-=dt;if(o.cuT<=0)o.cu=0;
       o.luces.forEach((q,i)=>{const v=i<o.cu?1:0;q.m.material.emissiveIntensity=2.6*v;q.h.material.opacity=0.9*v;});
       o.tramos.forEach((T,i)=>{const va=i<o.n?1:0;T.w+=(va-T.w)*(1-Math.exp(-2.5*dt));const v=T.w*(va&&T.w<0.8&&Math.random()<0.25?0.4:1);T.vidrio.emissiveIntensity=2.4*v;for(const h of T.h)h.material.opacity=0.55*v;for(const c of T.ch)c.material.opacity=0.34*v;});
       // los dos cables, del tablero a sus manos
-      const K=e&&e.zm&&e.zm.K,ve=!!K&&CFV.vk===1;o.hilos.forEach(({l,m},i)=>{m.visible=ve;if(!ve)return;const [ax,az]=cfinPunto(si,0.1,l*0.3),ay=groundYAt(si.x,si.z)+0.95;{const k=i?"t1":"t3",q=TEN_ORI[k],L=TEN_LOZA[1];K.h[k].localToWorld(_cfA.set((i?1:-1)*L[0]-q[0],L[1]-q[1],L[2]-q[2]));}const n=16;let px=ax,py=ay,pz=az;for(let k=1;k<=n;k++){const u=k/n,x=lerp(ax,_cfA.x,u),z=lerp(az,_cfA.z,u),y=lerp(ay,_cfA.y,u)-Math.sin(Math.PI*u)*0.35;_cfB.set(x-px,y-py,z-pz);const d=_cfB.length()||0.01;_cfM.compose(_cfC.set((x+px)/2,(y+py)/2,(z+pz)/2),_cfQ.setFromUnitVectors(_cfU,_cfB.divideScalar(d)),_cfS.set(1,d*1.05,1));m.setMatrixAt(k-1,_cfM);px=x;py=y;pz=z;}m.instanceMatrix.needsUpdate=true;});
+      const K=e&&e.zm&&e.zm.K,ve=!!K&&CFV.vk===2;o.hilos.forEach(({l,m},i)=>{m.visible=ve;if(!ve)return;const [ax,az]=cfinPunto(si,0.1,l*0.3),ay=groundYAt(si.x,si.z)+0.95;{const k=i?"t1":"t3",q=TEN_ORI[k],L=TEN_LOZA[1];K.h[k].localToWorld(_cfA.set((i?1:-1)*L[0]-q[0],L[1]-q[1],L[2]-q[2]));}const n=16;let px=ax,py=ay,pz=az;for(let k=1;k<=n;k++){const u=k/n,x=lerp(ax,_cfA.x,u),z=lerp(az,_cfA.z,u),y=lerp(ay,_cfA.y,u)-Math.sin(Math.PI*u)*0.35;_cfB.set(x-px,y-py,z-pz);const d=_cfB.length()||0.01;_cfM.compose(_cfC.set((x+px)/2,(y+py)/2,(z+pz)/2),_cfQ.setFromUnitVectors(_cfU,_cfB.divideScalar(d)),_cfS.set(1,d*1.05,1));m.setMatrixAt(k-1,_cfM);px=x;py=y;pz=z;}m.instanceMatrix.needsUpdate=true;});
     },
-    uso:ci=>CFV.vk===1?"BAJAR LA PALANCA EN EL TRES · "+ci.n+" DE 3":null
+    uso:ci=>CFV.vk===2?"BAJAR LA PALANCA EN EL TRES · "+ci.n+" DE 3":null
   },
   sudario:{
     arma(g,si){
@@ -107,7 +106,7 @@ const CFV_DE={
       return{V,n:0};
     },
     pinta(o,ci,dt){if(ci)o.n=Math.max(o.n,ci.n);o.V.forEach((v,i)=>{const va=i<o.n?1:0;v.w+=(va-v.w)*(1-Math.exp(-3*dt));v.p.visible=!!va;const p=v.w*(0.86+0.14*Math.sin(CFV.t*(9+i)+i*2));v.f.material.opacity=p;v.h.material.opacity=0.42*p;v.c.material.opacity=0.5*p;});},
-    uso:ci=>CFV.vk===1&&ci.t>=CFN.sudario.cada?"LEERLE EL NOMBRE QUE SIGUE · "+ci.n+" DE "+CFN.sudario.nombres.length:null
+    uso(ci){const e=cfvJefe();return CFV.vk===0&&ci.t>=CFN.sudario.cada&&e&&SUD_NOMBRA.includes(e.sud.acc)?"DECIRLE UN NOMBRE · "+ci.n+" DE "+CFN.sudario.nombres.length:null;}
   }
 };
 const [_cfA,_cfB,_cfC,_cfS]=Array.from({length:4},()=>new THREE.Vector3()),_cfU=new THREE.Vector3(0,1,0),_cfM=new THREE.Matrix4(),_cfQ=new THREE.Quaternion();
@@ -118,25 +117,27 @@ function cfvSuceso(e){
   const mio=e.mio&&(!e.j||!enRed||misMio(typeof e.j==="object"?e.j.id:e.j)===0),nom=()=>enRed?misNombre(typeof e.j==="object"?e.j.id:e.j):"",oye=(k,v,o)=>cfvOye(k,si.x,si.z,v,o),[fx,fz]=cfinPunto(si,(D.frente||0)-2.3),y=groundYAt(si.x,si.z),o=CFV.o||{};
   if(CFV_DE[p.quien].suceso)return CFV_DE[p.quien].suceso(e,mio,nom,si);
   switch(e.que){
-    case"cede":toast(p.quien==="ariete"?"VA A LA PUERTA DEL REFUGIO · LAS BALAS YA NO LO PARAN":"YA NO PELEA · SÍGUELO","#ffe2a8",true);st.shake=Math.max(st.shake,0.25);break;
+    case"cede":toast({ariete:"VA A LA PUERTA DEL REFUGIO · LAS BALAS YA NO LO PARAN",ahogado:"LAS BALAS YA NO LO PARAN · CUANDO SILBE, IMÍTALO DESDE EL PLATO",tendido:"LAS BALAS YA NO LO PARAN · VA A IR AL TABLERO",sudario:"LAS BALAS YA NO LO PARAN · CUANDO ATAQUE, DILE UN NOMBRE DE SU LISTA"}[p.quien],"#ffe2a8",true);st.shake=Math.max(st.shake,0.25);break;
     case"topa":oye("martillazo",1.3);oye("clang",1+e.n*0.2);oye("ruge",0.5);o.te=1;puff(fx,y+1.6,fz,18,0x8d867a,3,1.6);st.shake=Math.max(st.shake,0.3*clamp(1.4-Math.hypot(st.x-si.x,st.z-si.z)/22,0,1));toast(e.n===1?"VA A ROMPERLA · SAL DE SU CAMINO":"LA PUERTA YA CEDE","#ffb347",true);break;
-    case"otra":toast("VUELVE A EMBESTIR","#ff5060",true);oye("ruge",1);break;
+    case"otra":toast(p.quien==="ariete"?"VUELVE A EMBESTIR":"SE LEVANTA · SIGUE PELEANDO","#ff5060",true);oye("ruge",1);break;
     case"abre":oye("clang",1.6);oye("escombro",1);oye("reja",0.8);puff(fx,y+1.2,fz,30,0x8d867a,3,2.4);st.shake=Math.max(st.shake,0.25);break;
-    case"vacio":toast("NO HAY NADIE ADENTRO · DALE EL ÚLTIMO GOLPE","#ffe2a8",true);break;
-    case"silba":if(CFV.vk<3)cfvSilba(si,1);break;
-    case"lleno":toast("SU PLATO ESTÁ LLENO · CUANDO SILBE, CONTÉSTALE","#ffe2a8",true);oye("chapoteo",0.6);break;
-    case"responde":cfvSilba(st,0.8);toast(["","ALGO SE MOVIÓ A LO LEJOS","SE ESTÁ ACERCANDO","AHÍ VIENE"][e.n]||"","#9dffc9",true);break;
+    case"vacio":toast({ariete:"NO HAY NADIE ADENTRO",ahogado:"NO DEJA DE BUSCARLO",tendido:"NO SE PUEDE LEVANTAR",sudario:"NO LE QUEDA NADIE EN LA LISTA"}[p.quien]+" · DALE EL ÚLTIMO GOLPE","#ffe2a8",true);break;
+    case"silba":{const q=cfvJefe()||si;cfvSilba(q,1.2);audLuego(()=>{if(CFV.vk===1)cfvSilba(q,1);},1700);toast(e.n?"SILBA OTRA VEZ · AL PLATO":"LE SILBA A SU PERRO · IMÍTALO DESDE EL PLATO","#ffb347",true);break;}
+    case"responde":cfvSilba(st,1);toast("CREE QUE ES ÉL · SAL DE SU CAMINO","#ffb347",true);break;
     case"espera":if(mio)toast("ESPERA A QUE TERMINE DE SILBAR","#ffb347");break;
-    case"perro":cfvOye("dog",si.x,si.z,1.1);break;
+    case"busca":oye("arrastra",1);oye("gorgoteo",0.7);break;
+    case"nada":oye("ruge",1.1);toast("NO ESTÁ · SE DIO CUENTA","#ff5060",true);break;
+    case"va":toast("VA AL TABLERO · SI LLEGA AL TRES, ELECTRIFICA EL SUELO","#ffb347",true);break;
+    case"descarga":oye("chispa",1.8);oye("zumbido",1.1,{d:0.8});o.pa=1;st.shake=Math.max(st.shake,0.35*clamp(1.4-Math.hypot(st.x-si.x,st.z-si.z)/22,0,1));break;
     case"cuenta":o.cu=e.n;o.cuT=e.n===3?0.7:1.6;tone([0,330,392,523][e.n],[0,330,392,523][e.n],0.16,"square",0.035);oye("chispa",0.25+e.n*0.12);toast(["","UNO","DOS","TRES"][e.n],e.n===3?"#ffe2a8":"#e8dcc0");break;
-    case"chispa":o.pa=1;oye("chispa",1.4);oye("zumbido",0.7,{d:0.6});puff(si.x,y+1.4,si.z,14,0xcfeaff,3,2.4,12,0.22,CHISPA);toast(mio?"NO ERA EN EL TRES · VUELVE A CONTAR":nom()+" SE ADELANTÓ · VUELVE A CONTAR","#ffb347",true);break;
-    case"prende":case"luz":o.pa=1;o.n=e.n;oye("clang",1);oye("zumbido",0.8,{d:1.2});toast(e.que==="luz"?"VOLVIÓ LA LUZ A LA VILLA":["","PRENDIÓ LA PRIMERA PARTE · FALTAN DOS","FALTA LA ÚLTIMA"][e.n],"#ffe2a8",true);break;
-    case"nombre":{const L=D.nombres,n=L[e.n-1];oye("papel",0.7);oye("mascaras",0.35,{sale:e.n%2});toast(n.toUpperCase()+(e.n===L.length?" · LA QUE FALTABA":""),"#ffe2a8",true);break;}
+    case"chispa":o.pa=1;oye("chispa",1.4);oye("zumbido",0.7,{d:0.6});puff(si.x,y+1.4,si.z,14,0xcfeaff,3,2.4,12,0.22,CHISPA);toast(mio?"TODAVÍA NO ERA EL TRES · SE TRABÓ, SAL DE AHÍ":nom()+" SE ADELANTÓ · SALGAN DE AHÍ","#ffb347",true);break;
+    case"prende":o.pa=1;o.n=e.n;oye("clang",1);oye("chispa",1.6);oye("zumbido",0.8,{d:1.2});st.shake=Math.max(st.shake,0.3);toast(["","LE VOLVIÓ LA DESCARGA · FALTAN DOS","OTRA VEZ · FALTA UNA","SE QUEMÓ CON SU PROPIA CORRIENTE"][e.n],"#ffe2a8",true);break;
+    case"nombre":{const L=D.nombres,n=L[e.n-1];oye("papel",0.7);oye("mascaras",0.35,{sale:e.n%2});toast(n.toUpperCase()+(e.n===L.length?" · ESE ES SU NOMBRE":" · SE QUEDÓ A MEDIAS"),"#ffe2a8",true);break;}
   }
 }
 function cfvSilba(q,v){const n=0.06*v*clamp(1.2-Math.hypot(st.x-q.x,st.z-q.z)/45,0,1);if(n<0.004)return;tone(1150,1720,0.22,"sine",n);audLuego(()=>tone(1720,1180,0.34,"sine",n),240);}
 
-/* ---- el que llena el plato ---- */
+/* ---- el que sostiene algo ---- */
 function cfvPoses(dt){
   const p=CAZ.p,ci=p.ci,Q=new Map(),tras=CFV.t*2.4,g=Math.sin(tras);
   if(p.fase===CAZ_F.final&&ci)for(const id of ci.at.keys()){const yo=id===0||id===cfvYo(),o=yo?null:otros.get(id),K=yo?CUERPO:o?.K,s=yo?st:o?.s;if(K&&s&&!s.inmovil)Q.set(K,s);}
@@ -149,8 +150,8 @@ function cfvPoses(dt){
 }
 function cfvInstala(){
   const u=CFV.u={x:0,y:0,z:0,r:2,height:2.2,propia:true,mision:true,txt:"",
-    fn(){const D=CFV_DE[CAZ.p.quien],h=typeof D.hold==="function"?D.hold(CAZ.p.ci):D.hold;if(h){CFV.mano=true;CFV.manda=0;}else if(D.toca)D.toca(CAZ.p.ci);else cfvHace("toca");},
-    si(){const p=CAZ.p;if(p.fase!==CAZ_F.final||!p.ci||!p.si||st.pm||!cfvJefe())return false;const t=CFV_DE[p.quien].uso(p.ci);if(!t)return false;const [x,z]=CFIN[p.quien].punto(p.si,CFN[p.quien]);Object.assign(u,{x,z,y:groundYAt(x,z,0.6),r:CFN[p.quien].r,txt:t,mudo:!!CFV_DE[p.quien].toca});return true;}};
+    fn(){const D=CFV_DE[CAZ.p.quien],h=typeof D.hold==="function"?D.hold(CAZ.p.ci):D.hold;if(h){CFV.mano=true;CFV.manda=0;}else cfvHace("toca");},
+    si(){const p=CAZ.p;if(p.fase!==CAZ_F.final||!p.ci||!p.si||st.pm||!cfvJefe())return false;const t=CFV_DE[p.quien].uso(p.ci);if(!t)return false;const [x,z]=CFIN[p.quien].punto(p.si,CFN[p.quien],cfvJefe());Object.assign(u,{x,z,y:groundYAt(x,z,0.6),r:CFN[p.quien].r,txt:t});return true;}};
   USE.push(u);
 }
 function cfvQuita(){if(CFV.g){CFV_DE[CFV.quien].quita?.(CFV.o);CFV.g.parent?.remove(CFV.g);if(CFV.luz)CFV.luz.off=true;}Object.assign(CFV,{g:null,o:null,k:"",dijo:0});}
@@ -163,7 +164,7 @@ function updCazaFinal(dt){
   const k=si?p.quien+si.g:"";if(k!==CFV.k||CFV.g&&st.pm){if(CFV.g&&!st.pm&&!k&&Math.hypot(st.x-CFV.x,st.z-CFV.z)<60)return;cfvQuita();if(k&&!st.pm){CFV.k=k;CFV.quien=p.quien;const g=CFV.g=new THREE.Group();g.position.set(si.x,groundYAt(si.x,si.z),si.z);g.rotation.y=-si.a;scene.add(g);CFV.x=si.x;CFV.z=si.z;CFV.o=CFV_DE[p.quien].arma(g,si);}}
   if(!paused){CFV.t+=dt;if(enRed&&ci)ci.t+=dt;}
   CFV.vk=ci&&p.fase===CAZ_F.final?ci.k:-1;
-  if(CFV.mano){const D=CFV_DE[p.quien];if(paused||useCur!==CFV.u||!(keys.KeyE||gpPrev[12])||!ci||p.fase!==CAZ_F.final){CFV.mano=null;if(ci&&p.fase===CAZ_F.final)cfvHace("suelta");}else if((CFV.manda-=dt)<=0){CFV.manda=0.25;if(!ci.at.has(enRed?0:cfvYo()))cfvHace("toma");}}
+  if(CFV.mano){const D=CFV_DE[p.quien];if(paused||useCur!==CFV.u||!(keys.KeyE||gpPrev[12])||!ci||p.fase!==CAZ_F.final){CFV.mano=null;if(ci&&p.fase===CAZ_F.final)cfvHace("suelta");}else if((CFV.manda-=dt)<=0){CFV.manda=0.25;if(CFV_DE[p.quien].uso(ci)&&!ci.at.has(enRed?0:cfvYo()))cfvHace("toma");}}
   cfvPoses(dt);if(!CFV.o||!si)return;
   if(!p.fase&&ci)CFV.o.fin=true;CFV_DE[p.quien].pinta(CFV.o,ci,paused?0:dt,cfvJefe(),si);
 }

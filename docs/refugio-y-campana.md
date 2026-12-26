@@ -172,10 +172,11 @@ Los cinco jefes caen una sola vez por partida (`A.caidos`, se guarda), y siempre
 
 En la guarida, al quedar sin vida, parte su final (`caceria-final.js`, `CFN`; en pantalla, `caceria-final-vista.js`). Si los dejan solos, termina igual. Se puede hacer solo.
 - **El Ariete:** nunca deja de ser enemigo. Embiste tres veces la puerta de un refugio, arrolla al que se cruce y las balas no lo paran. Adentro no queda nadie: se queda quieto, y ahí se le da el último golpe. Si nadie se lo da, embiste otra vez.
-- **El Ahogado:** se le llena el plato a su perro y se le contesta el silbido tres veces, en la pausa.
-- **El Tendido:** cuenta hasta tres; la palanca se baja justo en el tres, tres veces, y se prende su villa.
-- **El Sudario:** se lee en voz alta su lista, un nombre a la vez, y las caras se apagan.
-- **La Hora Punta** (`caceria-horapunta.js`): huye a la entrada del metro y toca su canción. Cada frase se le repite con **E**, al ritmo.
+Los otros cuatro siguen peleando con sus ataques de siempre, las balas no les entran, y cada tanto repiten lo suyo. Ahí está el hueco. Al final quedan quietos y se les da el último golpe; si nadie se lo da en 14 s, vuelven a pelear.
+- **El Ahogado:** para de pelear y le silba a su perro. Con **E** desde el plato se le imita: se engaña y va al plato, botando al que se cruce. A la tercera se queda buscándolo. El perro llega recién cuando cae.
+- **El Tendido:** se agarra del tablero y cuenta; al tres electrifica el suelo (8,5 m). La palanca justo en el tres le devuelve la descarga. Tres veces.
+- **El Sudario:** decirle un nombre (**E**, a menos de 10 m) mientras ataca le corta el ataque y suelta al que tenga envuelto. Son seis; el último es el suyo.
+- **La Hora Punta** (`caceria-horapunta.js`): sale en la entrada del metro. Canta 8 s y arrastra a todos hacia ella; el que mantiene **E** en la guitarra no se mueve y se la corta en 3 s. Sin ritmo. Tres veces, y se queda sin gente. Mientras dura, la plaza no es zona segura (`cfhAhi`).
 
 ### Cacería del Ahogado (2026-12-22, por jugar)
 
