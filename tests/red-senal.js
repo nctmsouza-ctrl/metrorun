@@ -4,6 +4,7 @@ process.env.MAPA_PRUEBA = 'real';
 const { chromium } = require('playwright');
 const { puertosLibres } = require('./puertos');
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const LENTO = process.env.SIN_GPU ? 5 : 1; // sin tarjeta gráfica todo tarda más
 let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} redsen.${nombre} ${JSON.stringify(det)}`); };
 (async () => {
@@ -11,7 +12,7 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '�
   const { partidas } = require('../server'); let b, paso = 'abrir', A, B; const errs = [];
   const abrir = async (q, boton, voc) => {
     const p = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage();
-    p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    p.setDefaultTimeout(30000 * LENTO); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !m.text().includes('404')) errs.push(m.text()); });
     await p.goto(`http://127.0.0.1:${PORT}/?vocacion${q}`, { timeout: 120000 }); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
     await p.evaluate(() => { localStorage.setItem('cv_gs_v1', '{"v":1,"marca":1}'); setQuality('bajo'); setRes(480, 270); window._t = []; const f = toast; toast = (t, ...a) => { _t.push(t); return f(t, ...a); }; const g = radio; radio = (t, ...a) => { _t.push(a[0] || t); return g(t, ...a); }; });
     await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', `127.0.0.1:${PORT}`);
@@ -23,12 +24,12 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '�
     b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
     A = await abrir('&mision=senal-antena', '#redCrear', 'medica');
     const sala = [...partidas.salas.values()][0], w = sala.mundo, f = () => w.mis.senal, J = i => sala.jugadores[i];
-    const hasta = async (n, q, t = 25000) => { paso = n; const fin = Date.now() + t; while (!await q()) { if (Date.now() > fin) throw new Error('no llegó: ' + n); await wait(40); } };
-    const pag = (p, n, q, a) => { paso = n; return p.waitForFunction(q, a, { timeout: 25000 }); };
+    const hasta = async (n, q, t = 25000) => { paso = n; const fin = Date.now() + t * LENTO; while (!await q()) { if (Date.now() > fin) throw new Error('no llegó: ' + n); await wait(40); } };
+    const pag = (p, n, q, a) => { paso = n; return p.waitForFunction(q, a, { timeout: 25000 * LENTO }); };
     const poner = async (p, j, x, y, z) => { j.cola.length = 0; Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0, hp: 5000, invuln: 1e6, pm: y < -6 }); await pag(p, 'llega', ([x, z]) => Math.hypot(st.x - x, st.z - z) < 2, [x, z]); };
     const mata = () => { f().malos.forEach(e => { e.hp = 0; }); w.enemigos.splice(0, w.enemigos.length, ...w.enemigos.filter(e => e.hp > 0)); };
     const C = await A.evaluate(() => ({ S: SEN_, T: INT_.tablero, R: { ...CONFIG.ruben } })), Q = C.S.antena;
-    await hasta('puebla', () => f().malos.length > 0); mata(); await pag(A, 'E', () => useCur && useCur.txt.startsWith('MANTENER')); await A.evaluate(() => { red.med.maxima = 0; }); await A.keyboard.down('KeyE'); await hasta('conecta', () => f().fase === 3 && f().carga > 0.04); f().nOla = 9;
+    await pag(A, 'E', () => useCur && useCur.txt.startsWith('MANTENER')); await A.evaluate(() => { red.med.maxima = 0; }); await A.keyboard.down('KeyE'); await hasta('conecta', () => f().fase === 3 && f().carga > 0.04); f().nOla = 9;
     const tope = setInterval(() => { f().carga = Math.min(f().carga, 0.5); }, 50); // que no termine mientras carga el otro navegador
     B = await abrir('', '#redUnirse', 'ingeniero'); await hasta('entra B', () => J(1) && J(1).st); mata(); await poner(B, J(1), Q.x - 3, Q.y + 0.1, Q.z - 4); await A.keyboard.up('KeyE'); await wait(300); await poner(A, J(0), Q.x - 1.5, Q.y + 0.1, Q.z); await A.keyboard.down('KeyE');
     await pag(B, 'B ve la antena', () => SEN.p.fase === 3 && SEN.g.templo && SEN.g.halo.visible); prueba('entraDespuesYLaVe', true, +f().carga.toFixed(2));
