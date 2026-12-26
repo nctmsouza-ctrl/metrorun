@@ -15,9 +15,11 @@ const trajeClave=(voc,n)=>n?voc+"@"+n:voc;
 
 /* ---- carga a pedido ---- */
 function _trajeArchivo(n){ // como <script>: sirve igual abriendo index.html con doble clic
-  return TRAJE.pedido[n]||(TRAJE.pedido[n]=hasModel(n)?Promise.resolve():new Promise((ok,mal)=>{const s=document.createElement("script");
-    s.src="modelos/trajes/"+n+".js";s.onload=()=>{s.remove();hasModel(n)?ok():mal(new Error("vacío"));};s.onerror=()=>{s.remove();delete TRAJE.pedido[n];mal(new Error("no se pudo cargar "+n));};document.head.appendChild(s);}));
+  return TRAJE.pedido[n]||(TRAJE.pedido[n]=(hasModel(n)?Promise.resolve():new Promise((ok,mal)=>{const s=document.createElement("script");
+    s.src="modelos/trajes/"+n+".js";s.onload=()=>{s.remove();hasModel(n)?ok():mal(new Error("vacío"));};s.onerror=()=>{s.remove();delete TRAJE.pedido[n];mal(new Error("no se pudo cargar "+n));};document.head.appendChild(s);})).then(()=>glbAdelanta(n)));
 }
+// en el menú se le ve en el andén y después en la calle: queda listo para los dos
+const trajePrepara=(...L)=>Promise.all((started?[escenas.current==="superficie"?scene:escenas.metroScene]:[escenas.metroScene,scene]).flatMap(S=>L.map(g=>prepara(prepMalla(g,matPiel(g)),S))));
 const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
 // pide el traje y avisa cuando está entero, con sus texturas ya abiertas (así el cambio no muestra un personaje a medio pintar)
 function trajeCarga(voc,n){
@@ -25,13 +27,13 @@ function trajeCarga(voc,n){
   if(cuerpoEntero(voc))return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("p_"+voc).then(()=>{ // su ropa viene entera en el cuerpo: solo se ensancha igual que con los trajes
     const g=TRAJE.geo[c]=geoPiel(voc),M=g.userData.extras.cuerpo,P=_trajeEnsancha(g,M),C=CONFIG.contextura[voc];
     if(C)g.userData.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));g.userData.cuerpo=M;}caraPone(g,voc);peloPone(g,voc);g.computeBoundingSphere();matPiel(g);
-    return Promise.all([g.userData.lista,tramaPone(g,undefined,!esGente(voc),voc)]).then(()=>{g.userData.ok=true;});
+    return Promise.all([g.userData.lista,tramaPone(g,undefined,!esGente(voc),voc)]).then(()=>trajePrepara(g)).then(()=>{g.userData.ok=true;});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("cuerpo entero "+voc+": "+e.message);throw e;}));
   if(trajeOtro(n))return TRAJE.pedido[c]||(TRAJE.pedido[c]=trajeCarga(voc,trajeNivel(n)).then(()=>figuraArma(voc,trajeNivel(n))).catch(e=>{delete TRAJE.pedido[c];throw e;}));
   return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{
     const p=TRAJE.piezas[c]=trajeAlto(_trajeReparte(trajeOnda(glbGeometry("t_"+voc+"_"+n))));return _trajeArchivo(p.userData.extras.color).then(()=>{
       const g=TRAJE.geo[c]=_trajeCuerpo(voc,p),telas=[tramaPone(g,matPiel(g),true),tramaPone(p,matPiel(p,undefined,undefined,undefined,true))];
-      return Promise.all([g.userData.lista,p.userData.lista,...telas]).then(()=>{g.userData.ok=true;});});
+      return Promise.all([g.userData.lista,p.userData.lista,...telas]).then(()=>trajePrepara(g,p)).then(()=>{g.userData.ok=true;});});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("traje "+c+": "+e.message);throw e;}));
 }
 

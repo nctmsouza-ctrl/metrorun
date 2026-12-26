@@ -115,10 +115,12 @@ function introGotea(i,tam){introSangreMate(true);const p=introTronco(i,_mh),y=gr
 function introTiroDe(c,x,y,z){const {K,s}=c;HUV.disparo({x:s.x,y:s.y,agacha:false,z:s.z,g:{visible:true,rotation:{y:s.face}},zm:{K}},x+(Math.random()-0.5)*0.6,y+(Math.random()-0.5)*0.6,z+(Math.random()-0.5)*0.6,c.arma,true);K.patada=1;INT.fogon=0.035;}
 // el arma se le va de las manos y queda tirada donde cayó. La de Giuliano, con la luz que se le soltó del pecho: es lo único que queda de él. u: s desde que la suelta
 const INT_GRAVEDAD=9;
+// copia para mirar: comparte malla y material. Sin userData, que Three copia pasando todo a texto, fotos incluidas (era más de un segundo pegado por cada muerte)
+function introCopia(o){const L=[];o.traverse(q=>{L.push([q,q.userData]);q.userData={};});try{return o.clone(true);}finally{for(const [q,u] of L)q.userData=u;}}
 function introArmaCae(c,i,u,y0){
   const G=INT.g,K=c.K,F=G.fierros||(G.fierros=[]);let o=F[i];
   if(!o){
-    if(!K.armaG)return;o=F[i]=new THREE.Group();const m=K.armaG.clone(true);K.armaG.updateWorldMatrix(true,false);m.position.set(0,0,0);m.quaternion.identity();m.scale.copy(K.armaG.getWorldScale(_mq));o.add(m);
+    if(!K.armaG)return;o=F[i]=new THREE.Group();const m=introCopia(K.armaG);K.armaG.updateWorldMatrix(true,false);m.position.set(0,0,0);m.quaternion.identity();m.scale.copy(K.armaG.getWorldScale(_mq));o.add(m);
     K.armaG.getWorldPosition(o.position);K.armaG.getWorldQuaternion(o.quaternion);o.de=o.position.clone();o.qa=o.quaternion.clone();o.qb=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,c.s.face+0.9+i,Math.PI/2,"YXZ"));o.piso=groundYAt(o.de.x,o.de.z,y0+0.5);o.cae=Math.sqrt(2*Math.max(0.2,o.de.y-o.piso)/INT_GRAVEDAD);
     if(i===3){o.luz=new THREE.Group();o.luz.add(glow(0xffc27a,1.1,1.1,0.8),glow(0xfff2dc,0.2,0.2,1));scene.add(o.luz);}scene.add(o);
   }

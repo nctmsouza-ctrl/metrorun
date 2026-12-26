@@ -5,18 +5,17 @@
 "use strict";
 const ARI_PIEL={grano:7,hondo:0.0022,mojado:0.4,sangre:0x420608,pecho:[0,1.16,-0.02,0.26,0.012]}; // acabado (jefes-piel.js)
 const ARI_CLAVE=trajeClave("ingeniero","ariete"),ARI_CAIDOS=[];let ariPedido=null;
-const arieteTrae=()=>ariPedido||(ariPedido=_trajeArchivo("t_ariete").then(()=>{const g=trajeOnda(glbGeometry("t_ariete"));jefePiel(matPiel(g),ARI_PIEL);return g.userData.lista.then(()=>{TRAJE.piezas[ARI_CLAVE]=g;ariCalienta();});}).catch(e=>{ariPedido=null;console.warn("Ariete: "+e.message);})); // se pide antes de que llegue, para que entre entero
+const arieteTrae=()=>ariPedido||(ariPedido=_trajeArchivo("t_ariete").then(()=>{const g=trajeOnda(glbGeometry("t_ariete"));jefePiel(matPiel(g),ARI_PIEL);return g.userData.lista.then(()=>{ariCalienta();return prepara(prepMalla(g,matPiel(g)));}).then(()=>{TRAJE.piezas[ARI_CLAVE]=g;});}).catch(e=>{ariPedido=null;console.warn("Ariete: "+e.message);})); // se pide antes de que llegue, para que entre entero
 // deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque del suelo): sin esto el juego se pega al rugir.
 // Queda escondido en la escena para que Three no bote los programas cuando se apaga el último efecto que los usa
 let ariListo=null;
 function ariCalienta(){
   if(ariListo||SIN_DIBUJO)return;
   const g=ariListo=new THREE.Group(),c=new THREE.BoxGeometry(0.1,0.1,0.1),pone=o=>{o.visible=false;g.add(o);};
-  for(const t of CONFIG.avanzadas?.torre?.olaTipos||[])pesTrae(t);
+  if(!introActiva(INT.p)&&started)for(const t of CONFIG.avanzadas?.torre?.olaTipos||[])pesTrae(t); // en la intro no pelean: después las trae pesPrecarga
   for(const b of [THREE.NormalBlending,THREE.AdditiveBlending])pone(new THREE.Mesh(c,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:b})));
   pone(new THREE.Sprite(ariGasMat()));pone(new THREE.Mesh(c,new THREE.MeshLambertMaterial({color:0x7a746a})));
-  scene.add(g);
-  compilarEn(scene);
+  scene.add(g);prepara(g);
 }
 const ariGasMat=()=>new THREE.SpriteMaterial({map:TX_HUMO,color:0x7d9a2e,transparent:true,opacity:0.2,depthWrite:false,fog:true});
 function arieteViste(zm){

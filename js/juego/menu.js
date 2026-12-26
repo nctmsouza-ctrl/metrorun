@@ -91,7 +91,7 @@
     modo=form.dataset.modo=m;
     $("eligeTitulo").textContent=sala?"Sala "+sala:TITULO[m];$("eligeEntrar").textContent=BOTON[m];
     $("redDatos").hidden=m!=="unirse"||!!sala;ip.value=sala;
-    menu.hidden=true;form.hidden=false;redMensaje("");
+    menu.hidden=true;form.hidden=false;redMensaje("");if(m!=="duelo"&&m!=="personajes")introPrecarga();
     progNuevo();listar(m==="duelo"||directo||dueloPide());elegido=null;como.value=prog.nombre=nombreLimpio(DIVIDIDA==="mando"?"":previo.nombre||"");marcarActual();vistaPrevia.modo("elige");
     if(elegido&&(m!=="unirse"||sala))lista.querySelector("input:checked").focus();else if(!oficio&&!elegido)como.focus();else if(m==="unirse"&&!sala)ip.focus();else lista.querySelector("input:checked").focus();
   }

@@ -1,0 +1,31 @@
+// Lo que se deja listo antes de aparecer (js/core/preparar.js): el otro hilo abre lo mismo que el juego, y ningún arreglo de los tirones de la huida se echa atrás.
+// Uso: node tests/preparar.js     (1 min)
+"use strict";
+const path = require("path"), { chromium } = require("playwright");
+(async () => {
+  const exe = process.env.CHROMIUM, b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: [...(process.platform === "win32" ? ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "--allow-file-access-from-files"] });
+  const p = await b.newPage({ viewport: { width: 320, height: 180 } }), errs = []; p.on("pageerror", e => errs.push(e.message));
+  await p.goto("file:///" + path.resolve(__dirname, "..", "index.html").replace(/\\/g, "/") + "?solo&prueba=modelos&intro=no", { waitUntil: "commit", timeout: 90000 });
+  await p.waitForFunction(() => window.__cv, null, { timeout: 120000 });
+  const r = await p.evaluate(async () => {
+    const R = {}, ok = (n, v, d) => { R[n] = [!!v, d]; }, n = "a_" + Object.keys(CONFIG.armas).find(k => hasModel("a_" + k)), claves = () => new Set(renderer.info.programs.map(q => q.cacheKey));
+    const igual = (a, b) => a === b || a && b && a.length === b.length && a.every((v, i) => v === b[i]);
+    // la malla abierta en el otro hilo es la misma, y se usa una sola vez
+    const A = cvmAbre(cvmBytes(MODELOS_GLB[n])); await glbAdelanta(n); const B = GLB_LISTO[n];
+    ok("otroHilo", B && ["pos", "nor", "uv", "ix"].every(k => igual(A[k], B[k])) && A.img.length === B.img.length && A.img.every((m, i) => igual(m.bytes, B.img[i].bytes)), { modelo: n, abierta: !!B });
+    glbGeometry(n); ok("seUsaUnaVez", !GLB_LISTO[n]);
+    // el arma que se toma otra vez no pide otro programa
+    const K = iniciarPose(crearCuerpo("ingeniero")), arma = Object.keys(CONFIG.armas)[0]; const de = () => { const L = []; vestirArma(K, arma); K.player.traverse(m => { if (m.material) for (const q of [].concat(m.material)) L.push(q.customProgramCacheKey()); }); return L.join("\n").length; };
+    const c1 = de(), c2 = (de(), de()); ok("armaMismoPrograma", c1 === c2, { primera: c1, tercera: c2 });
+    // copiar el arma del que cae: sin los datos, que vuelven a su lugar
+    const o = new THREE.Group(), h = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()); o.add(h); const u = h.userData = { foto: 1 }, c = introCopia(o); ok("copiaLiviana", c.children[0].geometry === h.geometry && !("foto" in c.children[0].userData) && h.userData === u);
+    // una Pesadilla que dice estar lista se dibuja sin armar nada
+    await pesTrae("apretados"); const V = PESV.L.apretados, antes = claves(); await programas(V.mallas[0]); const nuevas = [...claves()].filter(k => !antes.has(k)); ok("listaDeVerdad", V.listo && !nuevas.length && renderer.info.programs.every(q => !q.program || q.isReady()), { nuevas: nuevas.length });
+    // un ataque avisado en el piso usa los programas ya hechos
+    let normales = 0; AVPS.cal.traverse(m => { if (m.geometry?.attributes.normal) normales++; }); ok("avisosComoLosDeVerdad", !normales, { normales });
+    return R;
+  });
+  let mal = 0; for (const k in r) { if (!r[k][0]) mal++; console.log(`${r[k][0] ? "✔" : "✗"} preparar.${k}`, JSON.stringify(r[k][1] || {})); }
+  for (const e of errs) { mal++; console.log("✗ " + e); }
+  console.log(mal ? mal + " fallas" : "preparar: todo bien"); await b.close(); process.exit(mal ? 1 : 0);
+})();
