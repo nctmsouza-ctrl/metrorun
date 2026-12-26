@@ -17,8 +17,8 @@ function nocheVe(q,callado){
 // q.que: otra caja con las mismas maneras (calle-vista.js): {rotulo, txt, modelo, columna: false para que no se vea de lejos, saca(b): lo que trae, abre(): al abrirla}
 function nocheCajaPone(q){
   const Q={rotulo:"Bulto",txt:"ABRIR BULTO",modelo:"prop_municiones",columna:true,saca:nocheCaja,...q.que};
-  const hay=hasModel(Q.modelo),geo=hay?glbGeometry(Q.modelo):new THREE.BoxGeometry(1.1,0.6,0.6).translate(0,0.3,0),g=new THREE.Group();
-  const m=new THREE.Mesh(geo,hay?matPiel(geo,false,1.5):new THREE.MeshStandardMaterial({color:0x4d5a3c,roughness:0.85})),luz=glow(0xffa04a,1.8,1.8,0.8);
+  const hay=hasModel(Q.modelo),g=new THREE.Group();
+  const m=new THREE.Mesh(...(hay?muebleGLB(Q.modelo):[new THREE.BoxGeometry(1.1,0.6,0.6).translate(0,0.3,0),new THREE.MeshStandardMaterial({color:0x4d5a3c,roughness:0.85})])),luz=glow(0xffa04a,1.8,1.8,0.8);
   m.castShadow=m.receiveShadow=true;luz.position.y=0.9;g.add(m,luz);if(Q.columna)g.add(columnaLuz(0xffa04a,0.1,12,0.35));g.position.set(q.x,q.y,q.z);scene.add(g);
   const c={id:q.id,rotulo:Q.rotulo,abre:0,g,luz};
   c.uso={x:q.x,y:q.y,z:q.z,r:2.2,txt:Q.txt,propia:true,fn(){

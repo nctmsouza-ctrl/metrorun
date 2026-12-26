@@ -6,7 +6,7 @@ const PZV={bulto:null,manos:{},L:[],suelo:null,puestas:{}};
 const pzKilos=()=>pzLleva(players[0])?.kg||0;
 const pzId=D=>D&&Object.keys(PZA_.lista).find(id=>PZA_.lista[id]===D);
 function piezaMalla(id){
-  const D=PZA_.lista[id],n="prop_"+D.prop,geo=hasModel(n)?glbGeometry(n):new THREE.BoxGeometry(0.6,0.4,0.4).translate(0,0.2,0),o=new THREE.Mesh(geo,matPiel(geo,false,1.5));
+  const D=PZA_.lista[id],n="prop_"+D.prop,o=new THREE.Mesh(...(hasModel(n)?muebleGLB(n):[new THREE.BoxGeometry(0.6,0.4,0.4).translate(0,0.2,0),matPiel()]));
   o.castShadow=o.receiveShadow=true;return o;
 }
 // instalada: sola, sobre su mesita o colgada del techo

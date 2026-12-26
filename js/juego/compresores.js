@@ -13,8 +13,7 @@ function compresorListo(id){
   sfx("recoge");toast("FILTRO +"+Math.round(AIRE_.compresores.da*100)+" %","#83ffd7",true);
 }
 for(const q of AIRE_.compresores.puntos){
-  const g=new THREE.Group(),hay=hasModel("prop_compresor"),geo=hay?glbGeometry("prop_compresor"):new THREE.BoxGeometry(1,0.8,0.65).translate(0,0.4,0);
-  const m=new THREE.Mesh(geo,hay?matPiel(geo,false,1.5):new THREE.MeshStandardMaterial({color:0x8a6a2c,roughness:0.8}));
+  const g=new THREE.Group(),hay=hasModel("prop_compresor"),m=new THREE.Mesh(...(hay?muebleGLB("prop_compresor"):[new THREE.BoxGeometry(1,0.8,0.65).translate(0,0.4,0),new THREE.MeshStandardMaterial({color:0x8a6a2c,roughness:0.8})]));
   const luz=glow(0x5dffa0,0.5,0.5,0.8);luz.position.set(0.3,0.95,0.2); // encendida: te queda aire ahí
   m.castShadow=m.receiveShadow=true;g.add(hay?conLOD(m):m,luz);
   g.position.set(q.x,q.y,q.z);g.rotation.y=q.giro;g.visible=false;scene.add(g);

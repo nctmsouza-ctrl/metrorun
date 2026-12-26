@@ -30,9 +30,12 @@ function relCorte(q,T){const e=1e-3,lim=k=>{const v=T.map(p=>p[k]);return [Math.
   const i=relLinea(q.X,(X[0]+X[1])/2),j=relLinea(q.Z,(Z[0]+Z[1])/2),w=q.X[i+1]-q.X[i],d=q.Z[j+1]-q.Z[j],n=[1/w,1/d,q.X[i]/w+q.Z[j]/d+1],s=T.map(p=>p[0]*n[0]+p[1]*n[1]-n[2]);return Math.min(...s)<-e&&Math.max(...s)>e?n:null;}
 // B: {P, N, A:[[arreglo, tamaño]…], I, nuevo(n), tri(a,b,c)}; baja los vértices que caen en las zonas
 function relMalla(P,I,nv,ni,N,mezcla,tri,listo){
-  const Z=Object.values(REL);let hay=false;
-  for(const q of Z)for(let t=0;t<ni;t+=3){const a=I()[t],b=I()[t+1],c=I()[t+2],p=P(),A=[p[a*3],p[a*3+2],a],B=[p[b*3],p[b*3+2],b],C=[p[c*3],p[c*3+2],c];
-    const x0=Math.min(A[0],B[0],C[0]),x1=Math.max(A[0],B[0],C[0]),z0=Math.min(A[1],B[1],C[1]),z1=Math.max(A[1],B[1],C[1]);if(x1<=q.x0||x0>=q.x1||z1<=q.z0||z0>=q.z1)continue;hay=true;
+  const Z=Object.values(REL),caen=Z.map(()=>[]);let hay=false;
+  // casi todos quedan fuera de todas las zonas: se apartan en una sola pasada
+  {const L=I(),p=P();for(let t=0;t<ni;t+=3){const a=L[t]*3,b=L[t+1]*3,c=L[t+2]*3,x0=Math.min(p[a],p[b],p[c]),x1=Math.max(p[a],p[b],p[c]),z0=Math.min(p[a+2],p[b+2],p[c+2]),z1=Math.max(p[a+2],p[b+2],p[c+2]);
+    for(let k=0;k<Z.length;k++){const q=Z[k];if(!(x1<=q.x0||x0>=q.x1||z1<=q.z0||z0>=q.z1))caen[k].push(t);}}}
+  for(let k=0;k<Z.length;k++)for(const t of caen[k]){const q=Z[k],L=I(),a=L[t],b=L[t+1],c=L[t+2],p=P(),ax=p[a*3],bx=p[b*3],cx=p[c*3],az=p[a*3+2],bz=p[b*3+2],cz=p[c*3+2];
+    const x0=Math.min(ax,bx,cx),x1=Math.max(ax,bx,cx),z0=Math.min(az,bz,cz),z1=Math.max(az,bz,cz);if(x1<=q.x0||x0>=q.x1||z1<=q.z0||z0>=q.z1)continue;hay=true;const A=[ax,az,a],B=[bx,bz,b],C=[cx,cz,c];
     if(Math.max(x1-x0,z1-z0)<0.8||relPlano(q,A,B,C))continue;
     const cola=[[A,B,C]],sal=[],M=new Map();
     const medio=(U,V,s)=>{const k=U[2]<V[2]?U[2]+"|"+V[2]:V[2]+"|"+U[2];let w=M.get(k);if(w)return w;const t=s(U)/(s(U)-s(V));w=[U[0]+(V[0]-U[0])*t,U[1]+(V[1]-U[1])*t,mezcla(U[2],V[2],t)];M.set(k,w);return w;};
@@ -73,8 +76,8 @@ function relCajas(){const mas=[],suelo=[];
 /* ---- huecos en el suelo, para bajar a un subterráneo: REL_HUECO lleva polígonos convexos [[x,z]…]; se saca lo que esté a ras de suelo ---- */
 const REL_HUECO=[];
 function relHuecoMalla(P,I,ni,mezcla,tri){for(const H of REL_HUECO){const S=H.reduce((s,p,i)=>{const q=H[(i+1)%H.length];return s+p[0]*q[1]-q[0]*p[1];},0)>0?1:-1,x0=Math.min(...H.map(p=>p[0])),x1=Math.max(...H.map(p=>p[0])),z0=Math.min(...H.map(p=>p[1])),z1=Math.max(...H.map(p=>p[1])),N=I.n;
-  for(let t=0;t<N;t+=3){const p=P.a,v=[I.a[t],I.a[t+1],I.a[t+2]].map(i=>[p[i*3],p[i*3+2],i,p[i*3+1]]);if(v.some(q=>q[3]>0.32||q[3]<-0.1))continue;
-    if(Math.max(v[0][0],v[1][0],v[2][0])<=x0||Math.min(v[0][0],v[1][0],v[2][0])>=x1||Math.max(v[0][1],v[1][1],v[2][1])<=z0||Math.min(v[0][1],v[1][1],v[2][1])>=z1)continue;
+  for(let t=0;t<N;t+=3){const p=P.a,a=I.a[t]*3,b=I.a[t+1]*3,c=I.a[t+2]*3;if(p[a+1]>0.32||p[b+1]>0.32||p[c+1]>0.32||Math.max(p[a],p[b],p[c])<=x0||Math.min(p[a],p[b],p[c])>=x1||Math.max(p[a+2],p[b+2],p[c+2])<=z0||Math.min(p[a+2],p[b+2],p[c+2])>=z1)continue; // casi todos quedan lejos del hueco
+    const v=[I.a[t],I.a[t+1],I.a[t+2]].map(i=>[p[i*3],p[i*3+2],i,p[i*3+1]]);if(v.some(q=>q[3]<-0.1))continue;
     let Q=v;const sal=[];for(let e=0;e<H.length&&Q.length>2;e++){const a=H[e],b=H[(e+1)%H.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),s=q=>{const w=((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]))*S/l;return Math.abs(w)<1e-4?0:w;},D=[],F=[];
       for(let i=0;i<Q.length;i++){const u=Q[i],w=Q[(i+1)%Q.length],m=s(u),n=s(w);if(m>=0)D.push(u);if(m<=0)F.push(u);if(m*n<0){const k=m/(m-n),c=[u[0]+(w[0]-u[0])*k,u[1]+(w[1]-u[1])*k,mezcla(u[2],w[2],k),0];D.push(c);F.push(c);}}
       if(F.some(q=>s(q)<0))for(let i=1;i+1<F.length;i++)sal.push([F[0],F[i],F[i+1]]);Q=D.some(q=>s(q)>0)?D:[];}

@@ -1,7 +1,7 @@
 /* Metrorunners · mundo/maipu-ensamblado.js — continuación de maipu.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- ensamblado ---- */
-if(MAIPU_REAL_ON){maipuReal();desnivelesConstruir();} // la planta real del sector (maipu-real.js)
+if(MAIPU_REAL_ON)desnivelesConstruir(); // la planta real ya está puesta (ensambla-*.js)
 else stack(50,0,24,10,5,2,"r|"+hx(0x3a3e44)); // escena chica: un muro de 5 m para probar choques y tiros
 // ---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su miedo (jaurías al sur y poniente, balones en la feria y los blocks, sirenas en plazas y azoteas) ----
 const ZCAMPS=[

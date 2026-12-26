@@ -153,7 +153,7 @@ function _pbrHash(x,y,s){
 function _pbrNoise(u,v,freq,seed){
   const fx=u*freq,fy=v*freq,x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0;
   const sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),x1=(x0+1)%freq,y1=(y0+1)%freq,xm=x0%freq,ym=y0%freq;
-  const a=_pbrHash(xm,ym,seed),b=_pbrHash(x1,ym,seed),c=_pbrHash(xm,y1,seed),d=_pbrHash(x1,y1,seed);
+  const T=typeof seed==="object",a=T?seed[ym*freq+xm]:_pbrHash(xm,ym,seed),b=T?seed[ym*freq+x1]:_pbrHash(x1,ym,seed),c=T?seed[y1*freq+xm]:_pbrHash(xm,y1,seed),d=T?seed[y1*freq+x1]:_pbrHash(x1,y1,seed); // seed: un número, o los nudos ya sacados (derivePBR)
   return a+(b-a)*sx+(c-a+(a-b-c+d)*sx)*sy;
 }
 function derivePBR(src,opts,dst){
@@ -171,33 +171,34 @@ function derivePBR(src,opts,dst){
   const h=new Float32Array(S*S);
   for(let i=0;i<S*S;i++)h[i]=(px[i*4]*0.299+px[i*4+1]*0.587+px[i*4+2]*0.114)/255;
   const nd=new Uint8Array(S*S*4),rd=new Uint8Array(S*S*4);
+  // charcos: el azar de cada nudo se saca una vez, no una por píxel
+  const red=(f,s)=>{const L=new Float64Array(f*f);for(let y=0;y<f;y++)for(let x=0;x<f;x++)L[y*f+x]=_pbrHash(x,y,s);return (u,v)=>_pbrNoise(u,v,f,L);},ch1=puddles>0&&red(3,seed),ch2=puddles>0&&red(7,seed+31);
   for(let y=0;y<S;y++){
-    const ym=(y+S-1)%S,yp=(y+1)%S,v=y/S;
+    const m=((y+S-1)%S)*S,n=y*S,p=((y+1)%S)*S,v=y/S;
+    // Sobel 3×3 para relieve limpio sin ruido punteado. La ventana avanza de a una columna: lee tres alturas por píxel y no nueve
+    let tl=h[m+S-1],l=h[n+S-1],bl=h[p+S-1],t=h[m],c0=h[n],b=h[p];
     for(let x=0;x<S;x++){
-      const xm=(x+S-1)%S,xp=(x+1)%S,i=y*S+x,u=x/S;
-      // Sobel 3×3 para relieve limpio sin ruido punteado
-      const tl=h[ym*S+xm],t=h[ym*S+x],tr=h[ym*S+xp];
-      const l=h[y*S+xm],c0=h[i],r=h[y*S+xp];
-      const bl=h[yp*S+xm],b=h[yp*S+x],br=h[yp*S+xp];
+      const xp=x+1===S?0:x+1,i=(n+x)*4,tr=h[m+xp],r=h[n+xp],br=h[p+xp];
       let pMask=0;
       if(puddles>0){
-        const n1=_pbrNoise(u,v,3,seed)*0.65+_pbrNoise(u,v,7,seed+31)*0.35;
+        const u=x/S,n1=ch1(u,v)*0.65+ch2(u,v)*0.35;
         const pRaw=(n1-(1-puddles))*4.2;
         pMask=pRaw<=0?0:pRaw>=1?1:pRaw*pRaw*(3-2*pRaw);
       }
       const damp=1-pMask*0.88; // los charcos alisan el relieve del asfalto
       const gx=(tr+2*r+br-tl-2*l-bl)*str*damp;
       const gy=(bl+2*b+br-tl-2*t-tr)*str*damp;
-      const invL=1/Math.hypot(gx,gy,1);
-      nd[i*4]=((-gx*invL)*0.5+0.5)*255;
-      nd[i*4+1]=((gy*invL)*0.5+0.5)*255;
-      nd[i*4+2]=(invL*0.5+0.5)*255;
-      nd[i*4+3]=255;
+      const invL=1/Math.sqrt(gx*gx+gy*gy+1); // Math.hypot es mucho más lento
+      nd[i]=((-gx*invL)*0.5+0.5)*255;
+      nd[i+1]=((gy*invL)*0.5+0.5)*255;
+      nd[i+2]=(invL*0.5+0.5)*255;
+      nd[i+3]=255;
       const hv=invR?(1-c0):c0;
       let ro=roMin+(roMax-roMin)*hv;
       if(pMask>0)ro=ro*(1-pMask)+(0.07+0.06*(1-c0))*pMask;
       const rv=Math.max(0,Math.min(255,(ro*255)|0));
-      rd[i*4]=rd[i*4+1]=rd[i*4+2]=rv;rd[i*4+3]=255;
+      rd[i]=rd[i+1]=rd[i+2]=rv;rd[i+3]=255;
+      tl=t;t=tr;l=c0;c0=r;bl=b;b=br;
     }
   }
   const mkOrUpd=(old,data)=>{

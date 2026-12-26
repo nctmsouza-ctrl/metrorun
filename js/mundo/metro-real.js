@@ -109,7 +109,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   const pieza=(id,x,y,z,giro=0,col,esc=1)=>{
     if(col&&addCollider)addCollider(x,y,z,col[0],col[1],col[2]);
     if(typeof SIN_DIBUJO!=="undefined"&&SIN_DIBUJO||typeof hasModel!=="function"||!hasModel("prop_"+id))return;
-    const m=new THREE.Mesh(glbGeometry("prop_"+id),matPiel(glbGeometry("prop_"+id),false,1.5));
+    const m=new THREE.Mesh(...muebleGLB("prop_"+id));
     m.position.set(x,y,z);m.rotation.y=giro;m.scale.setScalar(esc);m.name="prop_"+id;group.add(conLOD(m));
   };
   const choque=(x0,y0,z0,x1,y1,z1)=>addCollider&&addCollider((x0+x1)/2,y0,(z0+z1)/2,x1-x0,y1-y0,z1-z0);

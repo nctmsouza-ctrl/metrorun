@@ -140,7 +140,7 @@ function pzPiso(mat,P,h,col,abajo){
 function pzCorta(P,a,b,c){const o=[];for(let i=0,j=P.length-1;i<P.length;j=i++){const p=P[j],q=P[i],u=a*p[0]+b*p[1]-c,v=a*q[0]+b*q[1]-c;
   if((u<=0)!==(v<=0)){const t=u/(u-v);o.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]);}if(v<=0)o.push(q);}return o;}
 const pzFranja=(P,a,b,c0,c1)=>pzCorta(pzCorta(P,a,b,c1),-a,-b,-c0);
-function pzDentro(P,x,z){let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)r=!r;}return r;}
+function pzDentro(P,x,z){let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const p=P[i],q=P[j],xi=p[0],zi=p[1],xj=q[0],zj=q[1];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)r=!r;}return r;}
 // caja orientada: centro, medios lados y tres ejes; choca aparte
 function pzCaja(mat,x,y,z,w,h,d,yaw,col,o){
   if(SIN_DIBUJO)return;o=o||{};

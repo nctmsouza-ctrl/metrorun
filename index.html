@@ -66,7 +66,7 @@
   <div id="start" class="cargando">
     <div id="vista"></div>
     <div id="inicioVelo"></div>
-    <div id="carga" role="status" data-partes="0"><h1>METRORUNNERS</h1><p id="cargaDice">Bajando el juego…</p><div class="bar"><i id="cargaBarra"></i></div><p id="cargaNota">La primera vez tarda más. No recargues la página.</p></div>
+    <div id="carga" role="status" data-partes="0" data-tramos="0"><h1>METRORUNNERS</h1><p id="cargaDice">Bajando el juego…</p><div class="bar"><i id="cargaBarra"></i></div><p id="cargaNota">La primera vez tarda más. No recargues la página.</p></div>
     <div id="menuInicio">
       <h1>METRORUNNERS</h1>
       <nav aria-label="Menú">
@@ -132,17 +132,18 @@
   <div id="err"><div><h2>No se pudo iniciar el juego</h2><p id="errmsg"></p></div></div>
 </div>
 <script>
-/* barra de carga: el menú no aparece hasta que el juego puede responder (lo quita js/juego/menu.js). Cuenta los scripts que ya llegaron */
+/* barra de carga: el menú no aparece hasta que el juego puede responder (lo quita js/juego/menu.js). Mitad por lo que ya llegó, mitad por los tramos ya armados */
 (()=>{
-  const de=i=>document.getElementById(i),hay=new Set();let mal=false;
+  const de=i=>document.getElementById(i),hay=new Set();let mal=false,hechos=0;
   const es=n=>/\/(vendor|modelos|js)\/[^?]+\.js(\?|$)/.test(n);
   const pinta=()=>{
     if(mal||!de("start").classList.contains("cargando"))return;
-    const listos=Math.min(1,hay.size/(+de("carga").dataset.partes||document.querySelectorAll("script[src]").length||1)); // data-partes: cuántos son, lo pone server.js
-    de("cargaBarra").style.width=Math.round(listos*100)+"%";
-    de("cargaDice").textContent=listos<1?"Bajando el juego… "+Math.round(listos*100)+" %":"Armando la ciudad… puede pegarse unos segundos.";
+    const n=+de("carga").dataset.partes||document.querySelectorAll("script[src]").length||1,listos=Math.min(1,hay.size/n),armado=Math.min(1,hechos/(+de("carga").dataset.tramos||n)); // cuántos son lo pone server.js: data-partes, todos; data-tramos, los del juego
+    de("cargaBarra").style.width=Math.round((listos+armado)*50)+"%";
+    de("cargaDice").textContent=listos<1?"Bajando el juego… "+Math.round(listos*100)+" %":"Armando la ciudad… "+Math.round(armado*100)+" %";
   };
   try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(es(e.name))hay.add(e.name);pinta();}).observe({type:"resource",buffered:true});}catch(e){}
+  document.addEventListener("load",e=>{if(e.target.tagName==="SCRIPT"&&/\/js\//.test(e.target.src)){hechos++;pinta();}},true);
   addEventListener("error",e=>{
     if(e.target.tagName!=="SCRIPT"||!de("start").classList.contains("cargando"))return;
     mal=true;de("cargaDice").textContent="Se cortó la descarga. Revisa Hamachi y recarga la página: lo que ya bajó queda guardado.";de("cargaNota").textContent="";
@@ -343,6 +344,9 @@
 <script src="js/mundo/lotes-juntos.js"></script>
 <script src="js/mundo/pasillo-acabado.js"></script>
 <script src="js/mundo/interior-detalle.js"></script>
+<script src="js/mundo/ensambla-planta.js"></script>
+<script src="js/mundo/ensambla-templo.js"></script>
+<script src="js/mundo/ensambla-barrios.js"></script>
 <script src="js/mundo/maipu-ensamblado.js"></script>
 <script src="js/mundo/duelo-arena.js"></script>
 <script src="js/mundo/tunel-l5.js"></script>

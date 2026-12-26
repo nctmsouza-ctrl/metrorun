@@ -3,24 +3,24 @@
    Lo que conviene tener listo de antes va igual por prepara() (preparar.js): esto atrapa lo que nadie previó. Script clásico: va después de preparar.js. */
 "use strict";
 // ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de cada juego de atributos
-const PUERTA={ya:new WeakMap(),va:new WeakMap(),geo:new WeakMap(),nom:new Map(),cola:[],n:0,sin:new WeakMap()};
+const PUERTA={ya:new WeakMap(),va:new WeakMap(),geo:new WeakMap(),nom:new Map(),cola:[],n:0,sin:new WeakMap(),visto:[new WeakSet(),new WeakSet()],tope:0,gasto:0,falta:0};
 const puertaVacia=()=>!PUERTA.cola.length&&!PUERTA.n;
-// el programa depende del material, de qué atributos trae la malla y de cómo se repite o se mueve. som: el material de sombra es uno solo para casi todo, y Three le cambia lo demás en cada malla
-function puertaFirma(g,m,o,som){
+// el programa depende del material, de qué atributos trae la malla, de cómo se repite o se mueve y de la escena: la calle y el metro tienen otra cantidad de luces. som: el material de sombra es uno solo para casi todo, y Three le cambia lo demás en cada malla
+function puertaFirma(g,m,o,som,S){
   let a=PUERTA.geo.get(g);
   if(a===undefined){const k=Object.keys(g.attributes).sort().join()+(g.attributes.color?.itemSize||0)+Object.keys(g.morphAttributes||{}).join();a=PUERTA.nom.get(k);if(a===undefined)PUERTA.nom.set(k,a=PUERTA.nom.size);PUERTA.geo.set(g,a);}
   let f=(o.isInstancedMesh?1:0)+(o.isSkinnedMesh?2:0)+(o.receiveShadow?4:0)+(o.instanceColor?8:0)+(o.isBatchedMesh?16:0);
-  f+=(m.map?256:0)+(m.alphaTest>0?512:0)+(m.alphaMap?1024:0)+(som?m.side*64:m.normalMap?64:0); // hay fotos que llegan cuando la malla ya se veía
-  return a*2048+f;
+  f+=(m.map?256:0)+(m.alphaTest>0?512:0)+(m.alphaMap?1024:0)+(som?m.side*64:m.normalMap?64:0)+(!som&&S===escenas?.metroScene?2048:0); // hay fotos que llegan cuando la malla ya se veía
+  return a*4096+f;
 }
 // lo que compila() ya dejó listo no espera
-function puertaAbre(o,S){if(S===scene||S===escenas?.metroScene)o.traverse(q=>{if(q.geometry&&q.material)for(const m of [].concat(q.material))puertaPone(PUERTA.ya,m,puertaFirma(q.geometry,m,q,false));});}
+function puertaAbre(o,S){if(S===scene||S===escenas?.metroScene)o.traverse(q=>{if(q.geometry&&q.material)for(const m of [].concat(q.material))puertaPone(PUERTA.ya,m,puertaFirma(q.geometry,m,q,false,S));});}
 const puertaPone=(W,m,k)=>{const s=W.get(m);if(s)s.add(k);else W.set(m,new Set([k]));};
 // true: esta malla todavía no se dibuja
 function puertaCierra(S,g,m,o){
   const som=S===null;
   if(som?!m.isMeshDepthMaterial:S!==scene&&S!==escenas?.metroScene||renderer.getRenderTarget()!==rtS)return false; // mapas, retratos y fotos se dibujan una sola vez: esos no esperan
-  const k=puertaFirma(g,m,o,som);if(PUERTA.ya.get(m)?.has(k))return false;
+  const k=puertaFirma(g,m,o,som,S);if(PUERTA.ya.get(m)?.has(k))return false;
   if(PREP.mundo!==2||PRUEBA){puertaPone(PUERTA.ya,m,k);return false;}
   if(!PUERTA.va.get(m)?.has(k)){puertaPone(PUERTA.va,m,k);PUERTA.cola.push({S:som?escenas?.renderScene||scene:S,som,m,k,o:Object.create(o,{material:{value:som&&m!==o.customDepthMaterial?m.clone():m}})});}
   return true;
@@ -37,4 +37,14 @@ function puertaPaso(ms){
     if(performance.now()-t0>ms)break;
   }
 }
-if(!SIN_DIBUJO){const dibuja=renderer.renderBufferDirect;renderer.renderBufferDirect=function(c,S,g,m,o,gr){if(!puertaCierra(S,g,m,o))dibuja.call(this,c,S,g,m,o,gr);};}
+// La primera vez que se dibuja algo suben a la tarjeta su malla y sus imágenes: toda la calle de una vez eran 1,5 s. Mientras la tapa el menú o el negro de la espera, cada cuadro estrena
+// piezas hasta gastar unos ms (tope) y el resto queda para el siguiente. falta: las que quedaron afuera en el último dibujo
+function puertaDeAPocos(f){
+  PUERTA.tope=CONFIG.mundo.estrenoMs;PUERTA.gasto=PUERTA.falta=0;
+  try{f();}finally{PUERTA.tope=0;if(PUERTA.falta)SOMBRAS.clave=LEJOS.clave="";} // la sombra guardada se hizo sin ellas
+}
+if(!SIN_DIBUJO){const dibuja=renderer.renderBufferDirect;renderer.renderBufferDirect=function(c,S,g,m,o,gr){
+  if(puertaCierra(S,g,m,o))return;
+  const V=PUERTA.visto[S===null?1:0];if(!PUERTA.tope||V.has(o)){dibuja.call(this,c,S,g,m,o,gr);return;}
+  if(PUERTA.gasto>PUERTA.tope){PUERTA.falta++;return;}
+  const t=performance.now();dibuja.call(this,c,S,g,m,o,gr);V.add(o);PUERTA.gasto+=performance.now()-t;};}

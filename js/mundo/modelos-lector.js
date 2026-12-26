@@ -20,15 +20,24 @@ const CVM={
   cara(P,q,a,b,c,m,o){const X=(i,j,k)=>(P[i*3+k]-P[j*3+k])*q[k],ax=X(b,a,0),ay=X(b,a,1),az=X(b,a,2),bx=X(c,a,0),by=X(c,a,1),bz=X(c,a,2);
     CVM.oct(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx,m,o);}
 };
-/* ---- lector aritmético: un bit por vez, cada uno con su probabilidad que aprende ---- */
+/* ---- lector aritmético: un bit por vez, cada uno con su probabilidad que aprende ----
+   El paso del bit está escrito tres veces a propósito: con el estado en variables locales abre los modelos en la mitad del tiempo que llamando a una función por bit */
 function cvmLector(u8,p){
-  let rango=0xFFFFFFFF,cod=0;p++;for(let i=0;i<4;i++)cod=(cod<<8|u8[p++])>>>0;
-  const bit=(C,i)=>{const q=C[i],lim=(rango>>>12)*q;let b;
-    if(cod<lim){rango=lim;C[i]=q+((4096-q)>>4);b=0;}else{rango-=lim;cod-=lim;C[i]=q-(q>>4);b=1;}
-    while(rango<16777216){rango=(rango<<8)>>>0;cod=(cod<<8|u8[p++])>>>0;}return b;};
-  const sim=(C,n)=>{let m=1;for(let i=0;i<n;i++)m=m<<1|bit(C,m);return m-(1<<n);};
+  const E=new Uint32Array(2);let c0=0;p++;for(let i=0;i<4;i++)c0=(c0<<8|u8[p++])>>>0;E[0]=0xFFFFFFFF;E[1]=c0; // rango, código
+  const bit=(C,i)=>{let r=E[0],c=E[1],b=0;const q=C[i],l=(r>>>12)*q;
+    if(c<l){r=l;C[i]=q+((4096-q)>>4);}else{r-=l;c-=l;C[i]=q-(q>>4);b=1;}
+    while(r<16777216){r=(r<<8)>>>0;c=(c<<8|u8[p++])>>>0;}E[0]=r;E[1]=c;return b;};
+  const sim=(C,n)=>{let r=E[0],c=E[1],m=1;
+    for(let i=0;i<n;i++){const q=C[m],l=(r>>>12)*q;
+      if(c<l){r=l;C[m]=q+((4096-q)>>4);m=m<<1;}else{r-=l;c-=l;C[m]=q-(q>>4);m=m<<1|1;}
+      while(r<16777216){r=(r<<8)>>>0;c=(c<<8|u8[p++])>>>0;}}
+    E[0]=r;E[1]=c;return m-(1<<n);};
   // entero con signo: primero cuántos bits ocupa, luego esos bits (los dos de arriba con probabilidad propia)
-  const ent=C=>{const k=sim(C,5);if(!k)return 0;let v=1;for(let i=k-2;i>=0;i--)v=v<<1|bit(C,32+k*8+(i===k-2?1:i===k-3?2+(v&1):4+Math.min(i,3)));return v&1?-(v+1>>1):v>>1;};
+  const ent=C=>{const k=sim(C,5);if(!k)return 0;let r=E[0],c=E[1],v=1;
+    for(let i=k-2;i>=0;i--){const j=32+k*8+(i===k-2?1:i===k-3?2+(v&1):i>2?7:4+i),q=C[j],l=(r>>>12)*q;
+      if(c<l){r=l;C[j]=q+((4096-q)>>4);v=v<<1;}else{r-=l;c-=l;C[j]=q-(q>>4);v=v<<1|1;}
+      while(r<16777216){r=(r<<8)>>>0;c=(c<<8|u8[p++])>>>0;}}
+    E[0]=r;E[1]=c;return v&1?-(v+1>>1):v>>1;};
   return {bit,sim,ent};
 }
 const cvmCtx=n=>new Uint16Array(n||320).fill(2048);
@@ -88,6 +97,11 @@ function glbGeometry(name){
   g.computeBoundingSphere();
   if(M.lods.length)g.userData.lods=M.lods.map(l=>({ix:IX(l.ix),cristal:l.cristal}));
   return g;}
+// mueble de Blender que se repite por el mundo: [geometría, material] de una sola vez. Antes cada estante o bitácora abría su copia, con sus tres imágenes aparte en la tarjeta
+const MUEBLES={};
+function muebleGLB(n){const g=MUEBLES[n]||(MUEBLES[n]=glbGeometry(n));return [g,matPiel(g,false,1.5)];}
+// casi todos se usan al abrir el juego: los otros hilos los van abriendo mientras se arma la ciudad
+if(!SIN_DIBUJO&&!PRUEBA)for(const n in window.MODELOS_GLB)if(n.startsWith("prop_"))glbAdelanta(n);
 /* versiones livianas: la malla cambia de lista de triángulos según cuánto ocupa en la pantalla (así la mira con aumento también cuenta). Comparten vértices,
    textura y material con la completa. Se decide al dibujarla y vale desde el cuadro siguiente; lo que no se ve no cuesta nada. */
 function conLOD(m){

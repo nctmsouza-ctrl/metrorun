@@ -16,7 +16,7 @@ function rescPaciente(C,q){
   const g=new THREE.Group(),m=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.95,...o}),G=new THREE.PlaneGeometry(0.98,RESE_L,18,40);G.rotateX(-Math.PI/2);
   const s=new THREE.Mesh(G,m(0xa9a596,{side:THREE.DoubleSide})),c=new THREE.Mesh(new THREE.BoxGeometry(0.78,0.07,1.96),m(0x3d4a40));c.position.y=0.035;
   s.castShadow=s.receiveShadow=c.receiveShadow=true;g.add(s,c);
-  if(hasModel("prop_suero")){const G=glbGeometry("prop_suero"),o=new THREE.Mesh(G,matPiel(G,false,1.5));o.position.set(1.12,0,-0.62);o.castShadow=true;g.add(o);}
+  if(hasModel("prop_suero")){const o=new THREE.Mesh(...muebleGLB("prop_suero"));o.position.set(1.12,0,-0.62);o.castShadow=true;g.add(o);}
   // el cilindro: acero verde, válvula, y la alarma que avisa que se acaba
   const cil=new THREE.Group(),pon=(geo,mat,x,y,z)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;cil.add(o);return o;};
   pon(new THREE.CylinderGeometry(0.09,0.09,0.62,18),m(0x3f6a52,{roughness:0.45,metalness:0.5}),0,0.31,0);pon(new THREE.SphereGeometry(0.09,18,10,0,6.3,0,Math.PI/2),m(0xd8d4c4,{roughness:0.5}),0,0.62,0);

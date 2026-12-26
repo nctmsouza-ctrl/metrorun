@@ -191,9 +191,12 @@ function maipuReal(){
     for(const f of mrFranjas(P,1))for(const [x0,x1] of f.tr)
       if(x1-x0>0.05)addBox((x0+x1)/2,0,(f.z0+f.z1)/2,x1-x0,h,f.z1-f.z0,"b");
   }
-  mrPumay();mrPajaritos();mrCityPoint();mrMeds();mrOriente();mrSur();maipuTemplo();maipuPlazaMetro();maipuLejos(); // los malls, la hilera de Alberto Llona y, al final, la Plaza Mayor con sus avenidas (maipu-plaza-metro.js)
+  mrPumay();mrPajaritos();mrCityPoint();mrMeds();mrOriente();mrSur(); // los malls y la hilera de Alberto Llona
+}
+// lo último: la Plaza Mayor con sus avenidas ya está puesta
+function maipuArboles(){
   // árboles del modelo: algunos secos (ciudad muerta)
-  for(const [x,z] of M.arboles)tree(x,z,rng()<0.3?"dead":"lush",losaEn(x,z));
+  for(const [x,z] of plazaMetroSin(MAIPU_REAL).arboles)tree(x,z,rng()<0.3?"dead":"lush",losaEn(x,z));
 }
 // ?prueba=puertas: cuatro cuadras de casas y locales con puertas que se abren, se traban y se rompen (puertas.js). El Maipú real todavía no tiene ninguna
 if(PRUEBA&&PRUEBA.includes("puertas"))for(let i=0;i<64;i++){const casa=i%4>0;

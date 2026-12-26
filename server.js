@@ -9,24 +9,32 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT = __dirname;
 const entrega = crearEntrega(ROOT);
-const JS = 'application/javascript; charset=utf-8';
+const JS = 'application/javascript; charset=utf-8', PARTE = 250e3;
 
+let ultimas = []; // las partes de la última página entregada: así cada pedido no vuelve a leer todos los archivos
 function buildServePayload() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const scriptRe = /[ \t]*<script src="(js\/[^"]+)"><\/script>\r?\n?/g;
   const files = [];
   let m;
   while ((m = scriptRe.exec(html)) !== null) files.push(m[1]);
-  const bundle = files
-    .map(f => `/* === ${f} === */\n` + fs.readFileSync(path.join(ROOT, f), 'utf8'))
-    .join('\n;\n');
+  // en partes, y no de una vez: entre una y otra la página respira (avanza la barra, llega lo que abrieron los otros hilos)
+  const partes = []; let va = '';
+  const cierra = () => { if (va) partes.push({ codigo: va, v: entrega.huella(va) }); va = ''; };
+  files.forEach(f => {
+    if (/ensambl/.test(f)) cierra(); // cada tramo del mapa va solo: son los que más demoran
+    va += `/* === ${f} === */\n` + fs.readFileSync(path.join(ROOT, f), 'utf8') + '\n;\n';
+    if (va.length >= PARTE || /ensambl/.test(f)) cierra();
+  });
+  cierra();
   let replaced = false;
   const servedHtml = html.replace(scriptRe, () => {
     if (replaced) return '';
     replaced = true;
-    return `<script src="js/all.js?v=${entrega.huella(bundle)}"></script>\n`;
+    return partes.map((p, i) => `<script src="js/parte-${i}.js?v=${p.v}"></script>\n`).join('');
   });
-  return { servedHtml, bundle };
+  ultimas = partes;
+  return { servedHtml, partes };
 }
 
 // MAPA_PRUEBA=<lista>: servidor de pruebas con la escena chica (PRUEBA en js/core/arranque.js); la página va al mismo mapa que carga sim/cargar-mundo.js.
@@ -38,16 +46,18 @@ app.get(['/', '/index.html'], (req, res) => {
   const conModelos = req.query.prueba === undefined || /modelos|real/.test(req.query.prueba);
   const P = conModelos ? entrega.modelos() : [];
   const etiquetas = conModelos ? P.map((p, i) => `<script src="modelos/pedazo-${i}.js?v=${p.v}"></script>`).join('\n') : '<script>window.MODELOS_GLB={}</script>';
-  res.type('html').send(buildServePayload().servedHtml.replace('<script src="modelos/modelos.js"></script>', () => etiquetas).replace('data-partes="0"', `data-partes="${P.length + 2}"`)); // ?prueba: escena chica de las pruebas, sin los modelos (PRUEBA en js/core/arranque.js)
+  const { servedHtml, partes } = buildServePayload();
+  res.type('html').send(servedHtml.replace('<script src="modelos/modelos.js"></script>', () => etiquetas).replace('data-partes="0"', `data-partes="${P.length + partes.length + 1}"`).replace('data-tramos="0"', `data-tramos="${partes.length}"`)); // ?prueba: escena chica de las pruebas, sin los modelos (PRUEBA en js/core/arranque.js)
 });
 
 // pantalla dividida: dos mitades del juego, cada una un jugador de la misma sala
 app.get('/dividida', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.sendFile('dividida.html', { root: ROOT }); });
 
 // con ?v= de lo que hay ahora, el navegador lo guarda; con otra (se editó algo entre la página y esto) va lo de ahora, sin guardarse
-app.get('/js/all.js', (req, res, next) => {
-  const { bundle } = buildServePayload(), v = entrega.huella(bundle);
-  entrega.enviar(req, res, 'all-' + v, bundle, JS, req.query.v === v ? entrega.PARA_SIEMPRE : 'no-cache').catch(next);
+app.get(/^\/js\/parte-(\d+)\.js$/, (req, res, next) => {
+  const i = req.params[0], p = ultimas[i]?.v === req.query.v ? ultimas[i] : buildServePayload().partes[i];
+  if (!p) return res.status(404).end();
+  entrega.enviar(req, res, 'parte-' + p.v, p.codigo, JS, req.query.v === p.v ? entrega.PARA_SIEMPRE : 'no-cache').catch(next);
 });
 app.get(/^\/modelos\/pedazo-(\d+)\.js$/, (req, res, next) => {
   const p = entrega.modelos()[req.params[0]];

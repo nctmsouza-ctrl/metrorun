@@ -27,6 +27,12 @@ const path = require("path"), { chromium } = require("playwright");
     const nue = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.31, defines: { STANDARD: '', RARO: 7 } })), k = puertaFirma(nue.geometry, nue.material, nue, false); const no = !PUERTA.ya.get(nue.material);
     PUERTA.cola.push({ S: scene, som: false, m: nue.material, k, o: nue }); puertaPaso(5); const espera = !puertaVacia() || PUERTA.ya.get(nue.material)?.has(k); for (let i = 0; i < 400 && !puertaVacia(); i++) await espera_(25); const L1 = claves(); await programas(nue);
     ok("puertaDejaPasar", no && espera && puertaVacia() && PUERTA.ya.get(nue.material).has(k) && [...claves()].every(q => L1.has(q))); const inst = new THREE.InstancedMesh(nue.geometry, nue.material, 2); ok("puertaDistingue", puertaFirma(inst.geometry, inst.material, inst, false) !== k);
+    // el mueble repetido es uno solo, y lo que ya se tomó no vuelve a quedar guardado
+    const p = Object.keys(MODELOS_GLB).find(k => k.startsWith("prop_")), [g1, m1] = muebleGLB(p), [g2, m2] = muebleGLB(p); await glbAdelanta(p); ok("muebleUnaVez", g1 === g2 && m1 === m2 && !GLB_LISTO[p], { modelo: p });
+    // estrenar de a pocos: lo que no cabe en este cuadro entra en los siguientes, sin que falte nada
+    const G = new THREE.Group(), M = new THREE.MeshBasicMaterial(), ver = o => PUERTA.visto[0].has(o), rt = renderer.getRenderTarget(), tope = CONFIG.mundo.estrenoMs, S = new THREE.Scene(); for (let i = 0; i < 5; i++) { const q = new THREE.Mesh(new THREE.BoxGeometry(), M); q.frustumCulled = false; G.add(q); } S.add(G);
+    CONFIG.mundo.estrenoMs = -1; const van = []; for (let i = 0; i < 2; i++) { puertaDeAPocos(() => { renderer.setRenderTarget(rtS); renderer.render(S, camera); renderer.setRenderTarget(rt); }); van.push(G.children.filter(ver).length); } CONFIG.mundo.estrenoMs = tope;
+    CONFIG.mundo.estrenoMs = 1e4; puertaDeAPocos(() => { renderer.setRenderTarget(rtS); renderer.render(S, camera); renderer.setRenderTarget(rt); }); CONFIG.mundo.estrenoMs = tope; ok("estrenaDeAPocos", van[0] === 0 && G.children.every(ver) && !PUERTA.falta && !PUERTA.tope, { van });
     return R;
   });
   let mal = 0; for (const k in r) { if (!r[k][0]) mal++; console.log(`${r[k][0] ? "✔" : "✗"} preparar.${k}`, JSON.stringify(r[k][1] || {})); }

@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 142 KB, 1421 líneas
+## js/config.js — 143 KB, 1422 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -92,17 +92,17 @@ _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
 `CAPA_SOMBRA:5` `SOMBRAS:6` `sombrasFijas:8` `LEJOS:15` `sombraLejosCalidad:16` `sombraLejosToca:17`
 
-## js/core/preparar.js — 8 KB, 96 líneas
+## js/core/preparar.js — 9 KB, 107 líneas
 _abre el modelo n fuera del juego. Si no se puede, no pasa nada: glbGeometry lo abre como siempre_
-`PREP:7` `GLB_LISTO:12` `prepHilos:13` `glbAdelanta:26` `fotoAbre:33` `texturaSube:39` `prepReloj:41` `prepPaso:44` `programasQuedan:53` `conJugador:55` `PREP_MAPAS:60` `compila:62` `prepMalla:71` `prepara:73` `postProgramas:80` `mundoListo:86`
+`PREP:7` `GLB_LISTO:12` `prepHilos:13` `glbAdelanta:26` `fotoAbre:33` `texturaSube:39` `prepReloj:41` `prepPaso:44` `programasQuedan:53` `conJugador:55` `PREP_MAPAS:60` `compila:62` `compilaTramos:69` `prepMalla:82` `prepara:84` `postProgramas:91` `mundoListo:97`
 
-## js/core/puerta.js — 4 KB, 41 líneas
+## js/core/puerta.js — 5 KB, 51 líneas
 _ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de c_
-`PUERTA:6` `puertaFirma:9` `puertaAbre:17` `puertaCierra:20` `puertaPaso:31`
+`PUERTA:6` `puertaFirma:9` `puertaAbre:17` `puertaCierra:20` `puertaPaso:31` `puertaDeAPocos:42`
 
-## js/mundo/texturas.js — 16 KB, 319 líneas
+## js/mundo/texturas.js — 16 KB, 320 líneas
 _nube de humo o polvo: bordes deshilachados y densidad dispareja (blanca; el color lo pone quien la usa)_
-`mkCanvas:5` `TX_HUMO:17` `TX_FOGON:22` `TX_PUDDLE:26` `glow:41` `ANISO:50` `smoothT:51` `blobs:59` `speck:71` `crack:78` `TX_CONC:86` `TX_PAVE:103` `TX_TILE:113` `TX_GRND:127` `TX_ASPH:140` `_pbrHash:149` `_pbrNoise:153` `derivePBR:159` `mkPBRPair:210` `loadImgTex:217` `texFoto:230` `PBR_ASPH:234` `PBR_CONC:235` `PBR_PAVE:236` `PBR_GRND:237` `PBR_TILE:238` `TX_BARK:239` `PBR_BARK:240` `TX_LEAF:248` `TX_SPLASH:276` `TX_PROPS:287` `TX_PROPS2:296` `TX_WIN_HD:305`
+`mkCanvas:5` `TX_HUMO:17` `TX_FOGON:22` `TX_PUDDLE:26` `glow:41` `ANISO:50` `smoothT:51` `blobs:59` `speck:71` `crack:78` `TX_CONC:86` `TX_PAVE:103` `TX_TILE:113` `TX_GRND:127` `TX_ASPH:140` `_pbrHash:149` `_pbrNoise:153` `derivePBR:159` `mkPBRPair:211` `loadImgTex:218` `texFoto:231` `PBR_ASPH:235` `PBR_CONC:236` `PBR_PAVE:237` `PBR_GRND:238` `PBR_TILE:239` `TX_BARK:240` `PBR_BARK:241` `TX_LEAF:249` `TX_SPLASH:277` `TX_PROPS:288` `TX_PROPS2:297` `TX_WIN_HD:306`
 
 ## js/mundo/nivel.js — 6 KB, 116 líneas
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
@@ -215,9 +215,9 @@ _coloca una pieza contra el muro s; h = altura (evita ventanas si es más alta q
 _antejardín (pasto) y camino_
 `lotParts:4` `casa:39` `edificio:60`
 
-## js/mundo/modelos-lector.js — 9 KB, 107 líneas
+## js/mundo/modelos-lector.js — 10 KB, 121 líneas
 _normal ↔ octaedro de 2 enteros (0..m)_
-`hasModel:5` `CVM:8` `cvmLector:24` `cvmTriangulos:36` `cvmAbre:55` `cvmBytes:80` `glbGeometry:82` `conLOD:93`
+`hasModel:5` `CVM:8` `cvmLector:25` `cvmTriangulos:45` `cvmAbre:64` `cvmBytes:89` `glbGeometry:91` `MUEBLES:101` `muebleGLB:102` `conLOD:107`
 
 ## js/mundo/escombros.js — 11 KB, 155 líneas
 _0: mancha difusa de humedad / hollín_
@@ -403,9 +403,9 @@ _lista de puestos: i, esquina a, plano b del frente, lado al que mira_
 _rampas en coordenadas del mundo: esquina, giro y si se baja hacia donde crece el largo; va0, va1: hasta dónde _
 `MSU:6` `mercadoSubHuecos:17` `mercadoSubConstruir:20` `msRampa:38` `msEscalera:51`
 
-## js/mundo/maipu-relieve.js — 13 KB, 109 líneas
+## js/mundo/maipu-relieve.js — 14 KB, 112 líneas
 _X, Z: líneas donde el terreno puede quebrarse (incluyen los bordes de la zona); alto(x,z): cuánto baja en cada_
-`REL:7` `relZona:9` `relEnZona:14` `relEn:18` `relPlano:20` `relCorte:28` `relMalla:32` `relLote:50` `relTemplo:53` `relRango:56` `relCajas:59` `REL_HUECO:74` `relHuecoMalla:75` `relHuecoCajas:82` `relAplicar:91` `relUnidad:108`
+`REL:7` `relZona:9` `relEnZona:14` `relEn:18` `relPlano:20` `relCorte:28` `relMalla:32` `relLote:53` `relTemplo:56` `relRango:59` `relCajas:62` `REL_HUECO:77` `relHuecoMalla:78` `relHuecoCajas:85` `relAplicar:94` `relUnidad:111`
 
 ## js/mundo/maipu-piscina.js — 13 KB, 73 líneas
 _fondo del vaso: [z, profundidad]_
@@ -589,9 +589,9 @@ _tira de locales iguales: q = lista de "tipo:rubro:botín" (a abierta, v vitrina
 _frontón de otro color: triángulo pegado al hastial, por tramos_
 `scPuerta:8` `scFronton:10` `scCasa:11` `scBalcon:15` `SC_MURO:72` `scMuro:73` `SC_PATIO:74` `scPatio:75` `SC_RC:81` `SC_CAJAS:103` `suCasas:104`
 
-## js/mundo/maipu-real.js — 14 KB, 201 líneas
+## js/mundo/maipu-real.js — 14 KB, 204 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
-`MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128`
+`MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128` `maipuArboles:197`
 
 ## js/mundo/maipu-plaza-metro-base.js — 19 KB, 200 líneas
 _textura repetible pintada a mano, con su relieve y rugosidad_
@@ -725,6 +725,12 @@ _rectángulo en metros del mundo; o.tipo: "placas" (cielo de placas) o "tubos" (
 ## js/mundo/interior-detalle.js — 6 KB, 41 líneas
 _1. caras que miran hacia arriba, en una grilla de 25 cm: por celda, sus alturas y en qué trozo del edificio es_
 `IDET:5` `IDET_CASA:6`
+
+## js/mundo/ensambla-planta.js — 0 KB, 4 líneas
+
+## js/mundo/ensambla-templo.js — 0 KB, 4 líneas
+
+## js/mundo/ensambla-barrios.js — 0 KB, 4 líneas
 
 ## js/mundo/maipu-ensamblado.js — 7 KB, 91 líneas
 _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su miedo (jaurías al sur y poniente, b_
@@ -1395,9 +1401,9 @@ _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
 `cicloEmpezar:17` `cicloGuardar:29` `mochilaPoner:41` `mochilaCantidad:42` `RADIO_NIVEL:45` `radioAire:47` `dotacion:64` `cicloSalir:74` `cicloLlegar:81` `caerEnCombate:90` `segundoAliento:99` `soltarBolsa:109` `recogerBolsa:130` `reaparecer:154` `columnaLuz:164` `BALIZA_XZ:173` `updBaliza:183` `BOLSA:190` `ponerBolsa:199` `hudAire:216` `updCiclo:243`
 
-## js/juego/compresores.js — 2 KB, 31 líneas
+## js/juego/compresores.js — 2 KB, 30 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_
-`COMPRESORES:5` `compresorUsar:6` `compresorListo:11` `updCompresores:25`
+`COMPRESORES:5` `compresorUsar:6` `compresorListo:11` `updCompresores:24`
 
 ## js/juego/infeccion-vista.js — 4 KB, 66 líneas
 _h: lo que manda el servidor sobre mí: [vida, caídas, etapa, avance, freno]; sin infección vienen solo los dos _

@@ -7,7 +7,7 @@ const LB_ZONAS=[[-960,900,-436,398]]; // [x0,x1,z0,z1]
 const LB_AJUSTE=[[-4370,939,[-4370,960,202,243]],[-2948,1127,[-2948,1144,187,100]]];
 const lbEsq=(x,z,w,d,g,m)=>{const c=Math.cos(g),s=Math.sin(g),W=w/2+m,D=d/2+m;return [[-W,-D],[W,-D],[W,D],[-W,D]].map(([a,b])=>[x+a*c-b*s,z+a*s+b*c]);};
 // dos rectángulos girados se pisan si ninguna de sus cuatro direcciones los separa
-function lbPisa(P,Q){for(const R of [P,Q])for(let i=0;i<2;i++){const nx=R[i+1][1]-R[i][1],nz=R[i][0]-R[i+1][0],v=T=>T.map(p=>p[0]*nx+p[1]*nz),a=v(P),b=v(Q);if(Math.max(...a)<=Math.min(...b)||Math.max(...b)<=Math.min(...a))return false;}return true;}
+function lbPisa(P,Q){for(const R of [P,Q])for(let i=0;i<2;i++){const nx=R[i+1][1]-R[i][1],nz=R[i][0]-R[i+1][0];let a=1e99,b=-1e99,c=1e99,d=-1e99;for(const p of P){const t=p[0]*nx+p[1]*nz;if(t<a)a=t;if(t>b)b=t;}for(const p of Q){const t=p[0]*nx+p[1]*nz;if(t<c)c=t;if(t>d)d=t;}if(b<=c||d<=a)return false;}return true;}
 // edificio de planta irregular -> rectángulos: se cuadricula con sus propias esquinas y se saca cada vez el más grande
 function lbPartes(Q){const N=Q.length/2,V=[];let L=0,g=0;for(let i=0;i<N;i++){V.push([Q[i*2]/10,Q[i*2+1]/10]);const j=(i+1)%N,u=(Q[j*2]-Q[i*2])/10,v=(Q[j*2+1]-Q[i*2+1])/10,l=Math.hypot(u,v);if(l>L)L=l,g=Math.atan2(v,u);}
   for(let i=0;i<N;i++){const a=V[i],b=V[(i+1)%N],u=b[0]-a[0],v=b[1]-a[1];if(Math.hypot(u,v)>2&&Math.abs(Math.sin(2*(Math.atan2(v,u)-g)))>0.15)return null;}

@@ -38,7 +38,7 @@ Movimiento, enemigos, jefes, misiones, PM-01, alijo de la sala, aire, desmayo, h
 
 ## Cómo baja el juego un amigo (`sim/entrega.js`)
 - La primera vez son unos 18 MB (comprimidos) y el menú no aparece hasta que responde: antes de eso, barra de carga (`#carga`, index.html).
-- `modelos.js` va en pedazos con `?v=`, igual que `all.js`: el navegador los guarda y un F5 no los baja de nuevo.
+- `modelos.js` va en pedazos con `?v=`, y el juego en unas 30 partes (`js/parte-N.js`, las arma `server.js`): el navegador los guarda y un F5 no los baja de nuevo. Entre una parte y otra la página respira, así que lo que demora al cargar va en su propio archivo (`js/mundo/ensambla-*.js`).
 - No volver a poner `no-store` en los archivos del juego: por Hamachi cada recarga bajaba todo otra vez.
 
 ## El servidor de Matías

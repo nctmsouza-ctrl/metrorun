@@ -34,7 +34,7 @@ fn(S,al,hh,ro);
   const nd=new Uint8ClampedArray(S*S*4),rd=new Uint8ClampedArray(S*S*4);
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,l=hh[y*S+(x+S-1)%S],r=hh[y*S+(x+1)%S],
   u=hh[((y+S-1)%S)*S+x],d=hh[((y+1)%S)*S+x];
-    const nx=(l-r)*nStr,ny=(d-u)*nStr,L=Math.hypot(nx,ny,1);
+    const nx=(l-r)*nStr,ny=(d-u)*nStr,L=Math.sqrt(nx*nx+ny*ny+1);
     nd[i*4]=(nx/L*0.5+0.5)*255;
     nd[i*4+1]=(ny/L*0.5+0.5)*255;
     nd[i*4+2]=(1/L*0.5+0.5)*255;

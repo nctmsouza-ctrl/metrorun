@@ -26,11 +26,11 @@ const vistaPrevia={
   },
   // la estación se compila sin congelar la página, ya con todos los cuerpos adentro: mientras, el menú responde sobre negro
   compilar(){
-    let p;this.compila=true;this.presta(()=>{const rt=renderer.getRenderTarget();renderer.setRenderTarget(rtS);p=Promise.all([compila(escenas.metroScene),...postProgramas()]);renderer.setRenderTarget(rt);});
-    p.catch(e=>console.warn("escena de inicio: "+e.message)).then(()=>{this.lista=true;});
+    this.compila=true;const S=escenas.metroScene,enRts=f=>{let r;this.presta(()=>{const rt=renderer.getRenderTarget();renderer.setRenderTarget(rtS);r=f();renderer.setRenderTarget(rt);});return r;};
+    Promise.all([compilaTramos(S,enRts),...enRts(postProgramas)]).catch(e=>console.warn("escena de inicio: "+e.message)).then(()=>{this.lista=true;});
   },
   // el mundo de atrás ya se dibujó 8 veces y terminó de armar lo cercano: hasta empezar a jugar no hace falta tocarlo
-  mundoDescansa(){return this.cubre&&this.salto>=64&&!AQQ.length&&!AQCUR;},
+  mundoDescansa(){return this.cubre&&this.salto>=64&&!PUERTA.falta&&!AQQ.length&&!AQCUR;},
   cerrar(){this.modo("portada");},
   apagar(){
     this.viva=this.cubre=false;$("vista").classList.remove("lista");
