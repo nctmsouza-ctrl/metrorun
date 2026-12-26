@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 143 KB, 1422 líneas
+## js/config.js — 143 KB, 1423 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 

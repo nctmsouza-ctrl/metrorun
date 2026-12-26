@@ -57,7 +57,7 @@ function introPrecarga(){
 function introListos(){
   introPrecarga();const L=INT.listo||(INT.listo={i:0,ok:0,de:performance.now(),a:0}),t=performance.now(),d=t-L.a;L.a=t;
   if(L.i<5){if(L.i)introCuaUno(L.i-1);else introCuerpo("el",introElenco().lider,2);L.i++;return false;}
-  const G=INT.g,van=[G.el,G.cua0,G.cua1,G.cua2,G.cua3].every(c=>c&&c.K.traje===c.K.trajeQ);if(van&&INT.pre.ok&&!L.prog){L.prog=1;Promise.all([scene,...[G.el,G.cua0,G.cua1,G.cua2,G.cua3].map(c=>c.K.player)].map(o=>programas(o))).then(()=>{L.prog=2;});} // ya están todos: sus armas y los haces, antes del primer cuadro
+  const G=INT.g,van=[G.el,G.cua0,G.cua1,G.cua2,G.cua3].every(c=>c&&c.K.traje===c.K.trajeQ);if(van&&INT.pre.ok&&!L.prog){L.prog=1;Promise.race([compilaTramos(scene,f=>conJugador(scene,f)),espera_(15000)]).then(()=>Promise.all([G.el,G.cua0,G.cua1,G.cua2,G.cua3].map(c=>programas(c.K.player)))).then(()=>{L.prog=2;});} // ya están todos: sus armas y los haces, antes del primer cuadro
   L.ok=L.prog===2&&puertaVacia()&&d<120?L.ok+1:0;
   return L.ok>8||t-L.de>25000;
 }

@@ -65,14 +65,14 @@ function compila(o,S=null){
     L=L.filter(p=>{if(!p.program)return false;if(performance.now()-t>6||!p.isReady())return true;p.getUniforms();p.getAttributes();p.visto=true;return false;}); // preguntar por sus datos también detiene: aquí, de a pocos
     if(L.length)setTimeout(f,10);else{puertaAbre(o,S||o);ok();}};f();});
 }
-// los de una escena entera, unos pocos por cuadro: pedirlos todos juntos detenía la página cerca de un segundo. en(f): corre f con las luces y la cámara con que se va a dibujar
+// los de una escena entera, unos pocos por cuadro y sin dejar más de enFila esperando: con cien en fila, la tarjeta no atendía nada más y cualquier imagen detenía la página cerca de un segundo. en(f): corre f con las luces y la cámara con que se va a dibujar
 async function compilaTramos(S,en){
-  const L=[],v=new Map(),nada={traverse(){},traverseVisible(){}};
+  const L=[],v=new Map(),nada={traverse(){},traverseVisible(){}},Q=CONFIG.mundo.programas,fila=()=>renderer.info.programs.filter(p=>p.program&&!p.visto&&!p.isReady()).length;
   S.traverse(o=>{if(!o.geometry)return;for(const m of [].concat(o.material||[])){const k=puertaFirma(o.geometry,m,o,false,S),s=v.get(m)||v.set(m,new Set()).get(m);if(s.has(k))continue;s.add(k);L.push(Object.create(o,{material:{value:m}}));}});
   while(L.length){
     const t=performance.now();
-    do{const q=L.splice(0,3);en(()=>renderer.compile({...nada,traverse:f=>q.forEach(f)},camera,S));}while(L.length&&performance.now()-t<CONFIG.mundo.estrenoMs);
-    await espera_(12);
+    do{const q=L.splice(0,3);en(()=>renderer.compile({...nada,traverse:f=>q.forEach(f)},camera,S));}while(L.length&&performance.now()-t<CONFIG.mundo.estrenoMs&&fila()<Q.enFila);
+    do await espera_(12);while(fila()>=Q.enFila&&performance.now()-t<Q.topeMs); // topeMs: si la tarjeta no avisa, sigue igual
   }
   await en(()=>compila(nada,S));puertaAbre(S,S);
 }
@@ -101,6 +101,6 @@ function mundoListo(){
   if(PRUEBA){PREP.mundo=2;return true;} // la escena de prueba es chica
   PREP.mundo=1;
   const P=conJugador(scene,postProgramas),T=new Set();scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k of PREP_MAPAS)if(m[k]?.image)T.add(m[k]);});
-  Promise.race([Promise.all([compilaTramos(scene,f=>conJugador(scene,f)),...P,...[...T].map(texturaSube)]),espera_(30000)]).catch(e=>console.warn("mundo: "+e.message)).then(()=>{PREP.mundo=2;if($("continueBtn").hidden)introPrecarga();}); // sin partida guardada, lo que viene es la intro
+  Promise.race([Promise.all([...P,...[...T].map(texturaSube)]).then(()=>compilaTramos(scene,f=>conJugador(scene,f))),espera_(30000)]).catch(e=>console.warn("mundo: "+e.message)).then(()=>{PREP.mundo=2;if($("continueBtn").hidden)introPrecarga();}); // sin partida guardada, lo que viene es la intro
   return false;
 }
