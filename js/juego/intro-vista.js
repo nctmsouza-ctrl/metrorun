@@ -114,11 +114,11 @@ function introPantalla(v){introEl.hidden=!v;$("stage").classList.toggle("cine",v
 function introOjos(a){const h=(1-a)*52+"%";intArriba.style.height=intAbajo.style.height=h;}
 /* ---- la huida ---- [parte de la ruta, evento, qué dice Rubén por la radio de Elisa]. Enseña a correr, deslizarse y saltar con las teclas de cada uno */
 const INT_RADIO=[
-  [0,"corre",()=>"Por el dron te veo. "+teclaVe("ShiftLeft")+" y no aflojí. Sigue la luz hasta la casa."],
+  [0,"corre",()=>"Ese dron es mío: por ahí te veo. "+teclaVe("ShiftLeft")+" y no aflojí. Sigue la luz hasta mi puerta."],
   [0.06,"salta",()=>"Cuando golpee el suelo viene una onda. Sáltala, "+teclaVe("Space")+". Y no te demorí: ese filtro da justo para llegar."],
   [0.17,"desliza",()=>"Si la escuchái gritar, viene un rayo alto. "+teclaVe("KeyC")+" y pasái por debajo. ¡No te quedí parado!"],
   [0.45,"marcas",()=>"Mira el suelo: donde se pone rojo, pegan. Cambia de lado."],
-  [0.66,"elisa",()=>"Por aquí volvía siempre Elisa. ... Hoy te toca a ti. ¿Veí la luz celeste? Esa es la casa."],
+  [0.66,"elisa",()=>"Por aquí volvía siempre Elisa. ... Hoy te toca a ti. ¿Veí la luz celeste? Ese es mi portón."],
   [0.85,"ruben",()=>"Ese es el portón y se corre solo. Baja la escalera y golpea la compuerta con "+teclaVe("KeyE")+"."]];
 // entre medio, si uno se desvía o se queda parado, él lo corrige. Los segundos van en CONFIG.intro.guia
 function introGuia(dt,u){
