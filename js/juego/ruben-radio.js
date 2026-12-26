@@ -79,28 +79,31 @@ const RUBEN_GUION={
   el_verdad:{txt:"Gracias por decírmelo de frente. Sacó a once de la calle. Esta vez alguien fue por ella."},
   el_no:{txt:"No la hallaron. Ya. Entonces la dejo anotada en la lista de salida, como si volviera."},
   el_nada:{txt:"Traen una llave y no traen a Elisa. No hace falta que digan nada."},
-  // misión 5, «Señal»: la antena de Ariel (senal-vista.js). Solo escritas
+  // misión 6, «Señal» (senal-vista.js). Solo escritas. Lo que dice al final, al lado de él, está en senal-final.js
   asigna_senal:{txt:"Hay tren, hay vía y la reja está abierta. Lo que no hay es a dónde ir. Ariel andaba terminando una antena en lo alto del Templo. Terminémosla."},
-  se_cable:{txt:"Ese cable naranjo es de Ariel. Llegó más arriba de lo que nos contó. Síganlo. Esas dos que rondan afuera no los han oído... Cuando prendamos, van a oír."},
-  se_enciende:{txt:"¡Está andando! No la suelten... Las dos pararon. Vienen para acá."},
-  se_suben:{urge:1,txt:"Van subiendo por los torreones. Que no lleguen a la antena."},
+  se_cable:{txt:"Ese cable naranjo es de Ariel, y llega hasta arriba del Templo. Pero no anda nadie más ahí... Es por ella. Los oyó. Viene derecho a ustedes."},
+  se_nota:{txt:"Espera. Eso que le brilla en la mano... ¿Es un anillo?"},
+  se_novia:{txt:"Se está deshaciendo. Ya descansa... Dejó algo en el suelo, cerca tuyo."},
+  se_anillo:{txt:"Es el que me contaste. El de Millaray... Yo te dije que por el Templo habían visto gente. Lo dije para que fueras. Perdóname. Tómate el tiempo que querái. Después sigan el cable, y callados: en el techo hay algo tirado, y es más grande que ella."},
+  se_despierta:{urge:1,txt:"¡Se está moviendo! ¡Despertó! ¡Sepárense, que no los agarre juntos!"},
+  se_porton:{txt:"Cayó... Cayó de verdad. Nunca había visto una cosa así. La antena está ahí mismo. Terminemos esto."},
+  se_enciende:{txt:"¡Está andando! No la suelten."},
   // la señal ya salió, y él pide más
   se_salio:{urge:1,txt:"Hay alguien. ¡Hay alguien!... No, espera. No la sueltes. Aguanta un poco más."},
   se_mas0:{txt:"Kim se llevó una radio. Si la tiene prendida, está oyendo esto. Un poco más."},
   se_mas2:{txt:"Esa es mi voz. Todavía anda dando vueltas... Aguanta, que puede venir otra detrás."},
   se_mas3:{txt:"Aguanta un poco más."},
   se_mas4:{txt:"Un poco más. Un poquito más."},
-  se_suelta:{txt:"...La soltaste. Y sigue andando sola. Ya. Estuvo bien. A ninguno de ellos le dije que podía... Bajen y corran: Ariel pintó flechas hasta la puerta."},
-  se_cae:{urge:1,txt:"¡No! Déjala. Déjala, ya está, si había salido hace rato. Levántate... Bajen y corran: Ariel pintó flechas hasta la puerta."},
-  se_agota:{txt:"Se quemó... No contestó nadie más. Y yo te iba a seguir pidiendo. Bajen, por favor. Corran: Ariel pintó flechas hasta la puerta."},
+  se_suelta:{txt:"...La soltaste. Y sigue andando sola. Ya. Estuvo bien. A ninguno de ellos le dije que podía... Vuelvan tranquilos, que en la calle no queda nadie. Voy a apagar esto un rato. Hace cuatro meses que no lo apago."},
+  se_agota:{txt:"Se quemó... No contestó nadie más. Y yo te iba a seguir pidiendo. Vuelvan, por favor. Voy a apagar esto un rato. Hace cuatro meses que no lo apago."},
   se_manada:{urge:1,txt:"¡Perros! Vienen por detrás. ¡No se paren!"},
   se_alguien:{urge:1,txt:"Hay una bengala prendida en medio de la calle, y alguien al lado. Cuidado."},
   se_marca:{txt:"Es ella. Sigue mostrando la salida. Pasen por su bengala."},
   se_agua:{urge:1,txt:"Esa es el agua de la Cámara 3. Y no viene sola. ¡No paren!"},
   se_llegan:{txt:"Cierren. ¿Están todos?... Don Washington dice que el tren tiene poco espacio. Vayan al andén y decidan qué se sube."},
   se_cuelga:{txt:"Queda un gancho vacío en el tablero de los runners. Vengan a colgar la suya."},
-  se_fin:{txt:"Lo de Ariel está terminado. Ese gancho lo guardé harto tiempo. Y si alguna vez salgo a buscarla de nuevo, lo digo con su nombre."},
-  se_fin_agota:{txt:"Lo de Ariel está terminado. Te quedaste hasta que se quemó, igual que los míos. No lo hagas de nuevo. Ni aunque te lo pida yo."},
+  se_colgo:{txt:"Ese gancho lo guardé harto tiempo. Queda bien ahí... Oye, ven un momento. Te quedaste harto rato arriba, después de que apagué la radio."},
+  se_colgo_agota:{txt:"Queda bien ahí. Te quedaste hasta que se quemó, igual que los míos. No lo hagái de nuevo, ni aunque te lo pida yo... Oye, ven un momento."},
   co_listo:{txt:"Vía libre y zapata puesta. Háblenle en el andén: quiere probarlo."},
   co_vence:{txt:"Un tren andando en la Línea 5. Yo no lloro, es el polvo. Don Washington se queda con nosotros."},
   // la cacería del Ahogado (caceria.js). Solo escritas
@@ -213,7 +216,7 @@ function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver l
   else if(LIN_ON&&LIN.p.fase<LIN_F.hecha&&!FIL.p.fase&&!FIL.p.vista){if(!LIN.p.fase)rubenDice(oficioEsta("mecanico")?"asigna_linea":"asigna_nacho");}
   else if(FIL.p.fase<FIL_F.hecha){if(FIL.p.fase===FIL_F.rastro&&!FIL.p.vista)rubenDice("asigna_filtro");}
   else if(CON.p.fase<CON_FASE.refugio)rubenDice(CON.p.bo===CON_B.pasa?"asigna_conductor":"asigna_aire");
-  else if(SEN.p.abierta&&SEN.p.fase===SEN_F.sube&&!SEN.p.vista)rubenDice("asigna_senal");
+  else if(SEN.p.abierta&&SEN.p.fase===SEN_F.novia&&!SEN.p.vista)rubenDice("asigna_senal");
 }
 function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");if(avzVota(AVZ.a))rubenDice("voto_luz");rubenAsigna();}}
 // en qué piso de la torre médica está: 0 es la entrada y la escala; null, afuera o en la azotea

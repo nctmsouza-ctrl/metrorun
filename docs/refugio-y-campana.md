@@ -130,7 +130,7 @@ Es la **tercera**: se abre con «Agua» hecha y pide a Nacho en la base. La misi
 
 En la base queda legible el horario de trenes, con una hora encerrada a mano: nadie lo comenta. Números en `LIN_` (`linea.js`, las reglas); se ve en `linea-vista.js` y `linea-piezas.js`; las luces de la ciudad, `linMaipu`. Se guarda en `linea`. Sus frases están solo escritas, sin voz. Atajos, no guardan: `?mision=linea`, `linea-techo`, `linea-pelea`, `linea-aguanta`, `linea-radio`, `linea-luz`. Pruebas: `tests/linea.js` y `tests/red-linea.js`.
 
-**Kim (Matías, 2026-12-25):** la hija de Rubén, runner contra su voluntad; salió a una misión y no volvió, y nunca se sabe qué le pasó. Él inventó misiones para que sus runners recorrieran la zona, y murieron. Lo que te pide a ti es real y sirve por sí solo («no quiero que te mande a misiones basura»). Su casillero está detrás de Rubén desde el principio (`kim-vista.js`).
+**Kim (Matías, 2026-12-25):** la hija de Rubén, runner contra su voluntad; salió a una misión y no volvió, y no se sabe qué le pasó hasta el final de «Señal». Él inventó misiones para que sus runners recorrieran la zona, y murieron. Lo que te pide a ti es real y sirve por sí solo («no quiero que te mande a misiones basura»). Su casillero está detrás de Rubén desde el principio (`kim-vista.js`).
 
 ### «El filtro prestado», El Sudario y Elisa (por jugar)
 
@@ -145,26 +145,33 @@ Lo de antes de bajar está en `filtro-plaza.js` (`CONFIG.filtroPlaza`) y `filtro
 
 Reglas en `filtro.js`, lo que se ve en `filtro-vista.js`, números en `CONFIG.filtro`. Se guarda `filtro: {fase, vista, destino, dijo, pl}`; la misión 5 puede leer `destino`. Su cuerpo es el de la intro, apagado y encorvado: el aspecto lo decide Matías. Atajos, no guardan: `?mision=elisa` (la rampa), `elisa-rastro`, `elisa-calma`, `elisa-voto`, `elisa-ruben`. Pruebas: `tests/filtro.js` y `tests/red-filtro.js`.
 
-### «Señal», la antena de Ariel (2026-12-22, por jugar)
+### «Señal», la última misión (rehecha 2026-12-26, por jugar)
 
-Se abre al terminar «Último turno». El cable naranjo de Ariel lleva de la explanada al mirador del Templo. Arriba se **mantiene E** (45 s, no se pierde lo hecho): se despierta la plaza, suben tandas, y La Prometida y El Portón dejan su ronda y se paran a los dos lados de la explanada a mirar; en grupo uno sostiene y los demás cubren, solo va por turnos. Se oye una voz cortada, **sin lugar**.
+Se abre al terminar «Último turno». Fases en `SEN_F` (`senal.js`):
 
-**Aguanta un poco más (2026-12-25, por jugar):** con eso la misión ya está cumplida, pero Rubén pide más, porque espera oír a Kim (`senAguanta`, `CONFIG.senal.aguanta`). **Nadie avisa que se puede soltar**: el texto deja de mostrar el porcentaje, las luces quedan verdes y siguen subiendo tandas. Lo que contesta es la orden vieja de Rubén. Termina de tres maneras, guardadas en `fin`: `suelta` (la antena queda de pie sola), `cae` (cayó sosteniéndola) o `agota` (78 s, se quema). Cambia lo que dice Rubén ahí y al final; no hay premio ni castigo. No se sabe qué fue de Kim.
+1. **La Prometida** sale a buscarlos a la explanada; al 50 % se le nota el anillo. Al caer descansa y deja en el suelo el anillo de Millaray, siempre al alcance.
+2. **Subir** por el cable naranjo de Ariel. El Portón duerme en el techo, afirmado detrás del mirador (`BES_ALTO`, `bestia-techo.js`); dormido no recibe daño y se le puede mirar.
+3. **El Portón** despierta 5 s después de que alguien llega arriba. No camina: ataca las terrazas (zarpazo, asoma, abrazo, soplido, rezo). La sala es refugio de casi todo. Si todos bajan 25 s, se vuelve a echar con la vida que tenía.
+4. **La antena:** se mantiene E 18 s y después Rubén pide aguantar más. **Nadie avisa que se puede soltar.** Termina en `fin`: `suelta` o `agota` (58 s, se quema); cambia lo que se dice, no el premio.
+5. **Kim por la radio** (`senKim`), con la de Rubén apagada: se reporta, dice su nombre y se corta antes del lugar. **La estación no está decidida y no se nombra.** Antes de esta escena nada dice que está viva.
+6. **La vuelta** es a pie y tranquila. La carrera anterior quedó guardada en `CONFIG.senal.vuelta.corre`.
+7. **El andén y las credenciales**, como abajo.
+8. **¿Se lo cuentas a Rubén?** (`senal-final.js`): E contárselo, Q no decir nada; en grupo se vota. `cuenta`: queda para siempre pegado a la radio, llamándola. `calla`: guarda las cosas de Kim y cierra su casillero. Se guarda en `dice`.
 
-Después se huye hasta PM-01 por la ruta de la intro; las dos bestias tiran pedazos de calle los primeros 330 m y más allá viene La Jauría por detrás; al caer o quedarse sin aire se vuelve a la última flecha. En el camino se nota lo decidido: luz (focos en Pajaritos o compresor), Topos (salida abierta o encadenada), agua (El Ahogado o seco) y Elisa (marca el lado libre o quedan sus bengalas gastadas). En el andén la sala vota qué se sube al tren, **E los remedios** o **Q las herramientas**; no quita nada del alijo. Remedios: la enfermería cura 15 % más de la vida (tope 100 %), atenderse frena 120 s la infección que todavía no puede curar, fabrica 3 vendas en vez de 2 y trae al caído con 40 % de vida cada 200 s (antes 20 % cada 300 s). Herramientas: reparar cuesta la mitad, y se multiplica con lo de Nacho (de 8 a 4, con él de 4 a 2). Vale también para partidas que ya votaron (`senalDon`; `CONFIG.enfermeria.remedios`, `CONFIG.taller.reparaTren`). Cada uno cuelga su credencial en el gancho vacío; caben las 6 de una sala llena (`CONFIG.senal.credenciales`). El tren queda listo y **no parte**.
+Caer no reinicia: se vuelve al punto de esa parte y la bestia recupera 4 % (`rehace`). Mientras dura la misión, los focos de la explanada no sueltan a nadie (`senCalla`). Vencidas, las dos no vuelven al Templo en esa partida.
 
-**Jefes del Templo, pendientes:** los elige Matías. En `CONFIG.senal.jefes` hay tres lugares en orden, explanada, nave y torre, con `quien: ""`. Con el nombre de un jefe sale al acercarse, y la antena no se conecta hasta vencerlos.
+En el andén la sala vota qué se sube al tren, **E los remedios** o **Q las herramientas**; no quita nada del alijo. Remedios: la enfermería cura 15 % más de la vida (tope 100 %), atenderse frena 120 s la infección que todavía no puede curar, fabrica 3 vendas en vez de 2 y trae al caído con 40 % de vida cada 200 s (antes 20 % cada 300 s). Herramientas: reparar cuesta la mitad, y se multiplica con lo de Nacho (de 8 a 4, con él de 4 a 2). Vale también para partidas que ya votaron (`senalDon`; `CONFIG.enfermeria.remedios`, `CONFIG.taller.reparaTren`). Cada uno cuelga su credencial en el gancho vacío; caben las 6 de una sala llena (`CONFIG.senal.credenciales`). El tren queda listo y **no parte**.
 
-Reglas en `senal.js`, lo que se ve en `senal-vista.js`, números en `CONFIG.senal`. Se guarda `senal: {abierta, fase, vista, carga, lleva, cred, venc, fin}`. Atajos, no guardan: `?mision=senal`, `senal-antena`, `senal-carrera` (lo decidido ayuda), `senal-carrera-dura` (lo contrario), `senal-voto`, `senal-credencial`. Pruebas: `tests/senal.js` y `tests/red-senal.js`.
+Reglas en `senal.js`, lo que se ve en `senal-vista.js`, números en `CONFIG.senal`. Atajos, no guardan: `?mision=senal`, `senal-techo`, `senal-antena`, `senal-vuelta`, `senal-vuelta-dura` (la carrera guardada), `senal-voto`, `senal-credencial`, `senal-cuenta`. Pruebas: `tests/senal.js` y `tests/red-senal.js`.
 
 ### Escapa en la misión, cae en la cacería (2026-12-26, por jugar)
 
 Los cinco jefes caen una sola vez por partida (`A.caidos`, se guarda), y siempre en su cacería. En su misión, o si andan sueltos, al 6 % de vida se van heridos (`CAZ_.hiere`, `cazTope` y `seVaEnemigo`): pagan igual y sale «SE FUE, HERIDO». En `?jefe=` y en la intro mueren como cualquiera.
 
 En la guarida, al quedar sin vida, parte su final (`caceria-final.js`, `CFN`; en pantalla, `caceria-final-vista.js`). Si los dejan solos, termina igual. Se puede hacer solo.
-- **El Ariete:** cree que sigue abriendo paso en la torre. Se le sostiene la puerta entre golpe y golpe, y al tercero sale la gente.
-- **El Ahogado:** se le da agua y se le contesta el silbido, hasta que llega su perro.
-- **El Tendido:** cuenta hasta tres; en cada tres se baja una palanca con él, y se prende su villa.
+- **El Ariete:** golpea tres veces la puerta de un refugio. Se empuja con él, y rinde más justo después del tercer golpe. Adentro no queda nadie: salieron todos.
+- **El Ahogado:** se le llena el plato a su perro y se le contesta el silbido tres veces, en la pausa.
+- **El Tendido:** cuenta hasta tres; la palanca se baja justo en el tres, tres veces, y se prende su villa.
 - **El Sudario:** se lee en voz alta su lista, un nombre a la vez, y las caras se apagan.
 - **La Hora Punta** (`caceria-horapunta.js`): huye a la entrada del metro y toca su canción. Cada frase se le repite con **E**, al ritmo.
 
