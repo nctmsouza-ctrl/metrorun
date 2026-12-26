@@ -6,7 +6,7 @@
 const CARGA={p:[0,-0.28,-0.4],fp:[0,-0.6,-0.6],hombro:[-0.06,0.02,0.4],ded:{dedI:[0.3,0.55],dedD:[0.3,0.5],dedG:1.3}};
 const _cg={X:new THREE.Vector3(1,0,0),Y:new THREE.Vector3(0,1,0),W:new THREE.Vector3(),q:new THREE.Quaternion(),g:new THREE.Vector3(),asa:new THREE.Vector3(),S:new THREE.Vector3(),toma:AGARRE.TOMAS.barra.concat(AGARRE.TOMAS.guardamano)};
 const _espejo=q=>q.set(q.x,-q.y,-q.z,q.w); // la misma mano del otro lado del cuerpo
-/* pone o saca el bulto. m: {malla (base en el origen), asa:[x,y,z] del asa derecha, largas hacia el frente} o null */
+/* pone o saca el bulto. m: {malla (base en el origen), asa:[x,y,z] del asa derecha, largas hacia el frente; pose: f(K), si pone las manos por su cuenta (hernan-vista.js)} o null */
 function cargarBulto(K,m){
   if(K.bulto===m)return;
   if(K.bulto)K.bulto.malla.parent?.remove(K.bulto.malla);
@@ -47,6 +47,7 @@ function _cargaPose(K,base,k,fp){
 function poseBulto(K,k){
   if(!K.bulto)return false;
   if(K.armR.sh0){K.armR.sh.position.copy(K.armR.sh0);K.armL.sh.position.copy(K.armL.sh0);}
+  if(K.bulto.pose){K.bulto.pose(K);return true;}
   _cargaPlomo(K);_cargaPose(K,K.bulto.malla.position,k,false);
   return true;
 }
@@ -60,6 +61,7 @@ function poseBultoFP(m,ver,hv,dt){
   const b=K.bulto.malla.position,p=AGARRE.FP.pecho,f=CARGA.fp,v=Math.min(1,hv/5);
   b.set(f[0]+Math.sin(cargaFp.t)*0.012*v,f[1]+Math.abs(Math.cos(cargaFp.t))*0.016*v,f[2]);
   for(const a of [K.armL,K.armR]){a.sh.quaternion.set(0,0,0,1);a.el.quaternion.set(0,0,0,1);a.wr.quaternion.set(0,0,0,1);}
+  if(K.bulto.pose){K.bulto.pose(K);return;}
   _cg.base=(_cg.base||new THREE.Vector3()).set(b.x-p[0],b.y-p[1],b.z-p[2]);
   _cargaPose(K,_cg.base,1,true);
 }

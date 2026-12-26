@@ -33,8 +33,8 @@ function rescAlcanza(q,t=performance.now()/1000-RSC_.atraso){
 }
 function rescRed(r){
   RESCV.p.on=Object.keys(r).length>0;
-  for(const o in r){const q=RESCV.p.q[o],[f,x,y,z,g,de,agacha,pistas,vista,trato,votos,votoT]=r[o];
-    if(pistas&&RESCV.p.r[o]){Object.assign(RESCV.p.r[o],{pistas,vista:!!vista});if(trato)RESCV.p.r[o].trato=trato;Object.assign(q,{trato,votoT,votos:new Map(votos.map(([id,k])=>[misMio(id),k]))});}
+  for(const o in r){const q=RESCV.p.q[o],[f,x,y,z,g,de,agacha,pistas,vista,trato,votos,votoT,her]=r[o];
+    if(pistas&&RESCV.p.r[o]){Object.assign(RESCV.p.r[o],{pistas,vista:!!vista});if(trato)RESCV.p.r[o].trato=trato;Object.assign(q,{trato,votoT,votos:new Map(votos.map(([id,k])=>[misMio(id),k]))});if(her)herLee(q.h,her);}
     Object.assign(q,{f,g,de:de||null,agacha:!!agacha});if(q.maq){const m=r[o].at(-1);if(Array.isArray(m)){maqLee(q.maq,m);maqCaja(RESCV.p);}}rescAnota(q,x,y,z);}
 }
 function rescSuceso(e){
@@ -43,13 +43,13 @@ function rescSuceso(e){
   const C=RSC_.quienes[e.o],N=OFI_[e.o].nombre.toUpperCase(),cerca=Math.hypot(RESCV.p.q[e.o].x-st.x,RESCV.p.q[e.o].z-st.z)<(C.oyen||RSC_.oyen);
   if(e.t==="encuentra"){if(cerca)rescDice(e.o,C.ve);}
   else if(e.t==="otra"){if(cerca&&C.olas[e.n].dice)rescDice(e.o,C.olas[e.n].dice);}
-  else if(e.t==="libre"){RESE.calla=e.o==="medica"?5:0;if(cerca&&RESCV.p.q[e.o].trato!=="aire")e.o==="medica"?reseDice(C.va):rescDice(e.o,C.va);toast("LLEVA A "+N+" A PM-01","#83ffd7",true);}
+  else if(e.t==="libre"){const her=herVa(RESCV.p.q[e.o]);RESE.calla=e.o==="medica"&&!her?5:0;if(cerca&&!her)e.o==="medica"?reseDice(C.va):rescDice(e.o,C.va);toast(her?"LEVANTA A HERNÁN Y LLÉVALO A PM-01":"LLEVA A "+N+" A PM-01","#83ffd7",true);}
   else if(e.t==="sigue"){if(e.mio)toast(N+" TE SIGUE","#83ffd7");}
   else if(e.t==="queda")toast(e.pide?N+" ESPERA AQUÍ":N+" SE QUEDÓ ATRÁS · DEVUÉLVETE","#ffb347",!e.pide);
   else if(e.t==="vuelve")toast(N+" SE ESCONDIÓ DE NUEVO","#ffb347",true);
   else if(e.t==="llega"){ // en red, la llegada a PM-01 la avisa el servidor aparte (suceso "rescate")
     if(!enRed){ciclo.alijo.gente.push(e.o);tallerSuceso({t:"rescate",o:e.o},true);e.da=rescTrae(RESCV.p,ciclo.alijo,e.o);}
-    const A=C.adios?.[RESCV.p.r[e.o]?.trato];if(A){oficioDice(e.o,A.casa);if(e.da)toast("SU MALETÍN QUEDÓ EN EL ALIJO","#9dffc9",true);}
+    const A=C.adios?.[RESCV.p.r[e.o]?.trato];if(A){oficioDice(e.o,A.casa);if(e.da)toast("SUS INSUMOS QUEDARON EN EL ALIJO","#9dffc9",true);}
     if(C.casa){oficioDice(e.o,C.casa);if(e.da)toast("LAS PIEZAS DE NACHO QUEDARON EN EL ALIJO","#9dffc9",true);}
     if(enRed?e.xp:true)addXP(e.xp||RSC_.xp);sfx("recoge");cicloGuardar();
     if(e.o==="medica"&&!rubenTorreGanada())rubenAsigna(); // ya hay doctora: ahora, la luz
@@ -69,7 +69,7 @@ function updRescates(dt){
   if(!enRed&&!paused)for(const e of rescPaso(p,dt,players,ciclo.alijo.gente))rescSuceso({...e,mio:true});
   if(!paused||enRed)rescAvisa(dt);
   const calle=escenas.current==="superficie",M=RSC_.quienes.medica;
-  if(calle&&Math.hypot(M.x-st.x,M.z-st.z)<60&&Math.abs(M.y-st.y)<8&&!RESCV.paciente)RESCV.paciente=rescPaciente(M.paciente,M);
+  if(calle&&Math.hypot(M.x-st.x,M.z-st.z)<60&&Math.abs(M.y-st.y)<8&&!RESCV.paciente)RESCV.paciente=rescPaciente(HER_,M);
   rastroPaso();if(RESCV.paciente)RESCV.paciente.visible=calle&&Math.abs(M.y-st.y)<8&&Math.hypot(M.x-st.x,M.z-st.z)<70;
   reseCuadro(dt);updMaquinas(dt);
   for(const o in p.q){

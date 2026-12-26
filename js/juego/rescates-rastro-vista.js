@@ -7,6 +7,7 @@ function rescatesEmpezar(){ // la llama conductorEmpezar
   const q=conPide(),on=RESCV.p.on;
   RESCV.p=q&&conPruebaResc(q,enRed?null:ciclo.alijo)||nuevoRescate(!redAjena()&&!q&&!jefePide()?GS.load()?.resc:null);
   if(enRed)RESCV.p.on=on;
+  MISR.resc=RESCV.p;
 }
 const rescRuben=t=>radio(t,t,"#ffcf8a","RUBÉN");
 // lo último que saben, dicho de otra manera. n: cuántas veces lo ha repetido

@@ -106,6 +106,7 @@ function oficioCharla(o){
   const A=ciclo.aire,ojo=q.infectado&&st.inf>0?q.infectado:q.herido&&st.hp<hpMax()*0.5?q.herido:q.sinAire&&A&&A.cartucho.seg<filtroLleno()*0.3?q.sinAire
     :q.gastada&&Object.keys(TAL_.dura).some(id=>backpack.quantity(id)&&armGasto(ARMI,id)>=TAL_.avisa)?q.gastada:null;
   if(ojo)return oficioDice(o,ojo,true);
+  const el=o==="medica"&&RSC_.quienes.medica.adios[RESCV.p.r.medica?.trato]?.elisa;if(el&&!OFIV.dicho.has("elisa")){OFIV.dicho.add("elisa");return oficioDice(o,el,true);} // lo que se decidió con Hernán no se le olvida
   if(q.agua&&ciclo.alijo.agua&&!OFIV.dicho.has(o+":agua")){OFIV.dicho.add(o+":agua");return oficioDice(o,q.agua,true);}
   const L=q.sinLuz&&!pmLuz()?q.sinLuz:q.dichos;if(!L?.length)return;
   const n=OFIV.n[o]=((OFIV.n[o]??Math.floor(Math.random()*L.length))+1)%L.length;oficioDice(o,L[n],true);

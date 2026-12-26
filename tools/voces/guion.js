@@ -38,7 +38,10 @@ for(const q of saca("js/juego/ruben-atento.js","RUBEN_LUGARES"))if(["teatro","ci
 /* Catalina y Nacho: el rescate, la base y sus misiones */
 const A=Q.medica.adios;
 Q.medica.pistas.forEach(p=>pon("c_pista_"+p.id,c,p.dice,"","carta"));
-pon("c_ve",c,Q.medica.ve);pon("c_va",c,Q.medica.va);pon("c_adios",c,A.dice);pon("c_hora",c,A.hora.dice,A.hora.dice.replace("{hora}. ",""));pon("c_aire",c,A.aire.dice);pon("c_casa_hora",c,A.hora.casa);pon("c_casa_aire",c,A.aire.casa);
+pon("c_ve",c,Q.medica.ve);pon("c_va",c,Q.medica.va);pon("c_cuenta",c,Q.medica.cuenta);pon("c_tabla",c,Q.medica.tabla,"","urge");pon("c_adios",c,A.dice);
+{const H=Q.medica.hernan;pon("h_grito","hernan",H.grito,"","urge");pon("c_alza",c,H.alza);H.suelo.forEach((t,i)=>pon("c_suelo_"+i,c,t));pon("c_aguja_0",c,H.aguja[0]);pon("c_aguja_1",c,H.aguja[1],"","urge");pon("c_muere",c,H.muere);pon("c_cama",c,H.cama_dice);H.dichos.forEach((t,i)=>pon("h_dichos_"+i,"hernan",t));
+  for(const k of ["carga","deja"])for(const [n,t] of [["",A[k].dice],["_casa",A[k].casa],["_elisa",A[k].elisa]])pon("c_"+k+n,c,t);
+  pon("c_tarde_casa",c,A.tarde.casa);pon("c_tarde_elisa",c,A.tarde.elisa);}
 pon("n_ve",n,Q.mecanico.ve,"","urge");pon("n_va",n,Q.mecanico.va);Q.mecanico.olas.forEach((o,i)=>pon("n_ola_"+i,n,o.dice,"","urge"));
 for(const [o,k,p] of [["medica",c,"c"],["mecanico",n,"n"]]){
   const q=O[o];for(const e of ["saluda","conLuz","herido","infectado","sinAire","gastada","agua"])pon(p+"_"+e,k,q[e]);

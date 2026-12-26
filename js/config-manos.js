@@ -8,7 +8,7 @@ CONFIG.manos={
   de:{
     veterinario:["cuero","#6b4a30"],atleta:["tecnico","#3a3f45"],ingeniero:["obra","#8a6540"],medica:["nitrilo","#8fb7d6"],grafitera:["pintor","#3c4046"],cantante:["fino","#2c2e33"],
     vecina:["fino","#4a4642"],trabajador:["obra","#8a6a45"],
-    catalina:["piel","#6b4531"],nacho:["obra","#8a6a45"],rosa:["piel","#c49272"],elba:["obra","#8c7a56"],washington:["piel","#b98a68"],
+    catalina:["piel","#6b4531"],nacho:["obra","#8a6a45"],rosa:["piel","#c49272"],elba:["obra","#8c7a56"],washington:["piel","#b98a68"],herido:["piel","#b07f5f"],
     elisa:["tecnico","#33363a"],manuel:["obra","#8a6a45"],marin:["nitrilo","#7f9cae"],ariel:["pintor","#4a4d50"],giuliano:["fino","#2b2420"],
     segundo:["obra","#7d6a4c"],jacqueline:["fino","#4a4440"],nahuel:["tecnico","#3a3d3f"],ivonne:["obra","#6a5a44"],boris:["cuero","#26282a"],abelina:["fino","#5a5248"],rene:["obra","#8a6a45"],
     osvaldo:["obra","#8a6a45"],yasna:["obra","#4a4640"],benjamin:["obra","#8a6a45"],gladys:["cuero","#5f5648"],wilner:["obra","#6b5a44"],tito:["cuero","#6b4f35"],

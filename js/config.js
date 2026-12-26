@@ -459,43 +459,58 @@ const CONFIG = {
     quienes: {
       // Catalina ya no está en la farmacia: hay que seguirle el rastro (rescates-rastro.js) hasta el último piso de City Point. La escala está trancada en la calle y caída al final
       medica: { x: -39.5, y: 19.9, z: -124.2, giro: -1.57, n: 7, tipos: ["apretados", "atrasado"], sale: [[-66, -119.5, 19.9], [-27.2, -111, 19.9], [-53, -103, 19.9]], disp: 1.2,
-        paciente: { x: -38.65, z: -124.2 }, // el que ya no respira: está a su lado, y ella no se va hasta terminar
+        // Hernán, el que ella encontró malherido arriba (hernan.js): la pierna rota y un cilindro casi vacío
+        hernan: { cuerpo: "herido", x: -38.65, z: -124.2,
+          cuenta: 14, grita: 17, tabla: 14, ata: 24, // s desde que le hablan hasta que cuenta, y hasta que le endereza la pierna y él grita: ahí vienen · s de oleada en que pide un poco más, y en que la pierna queda lista
+          ruido: 70,                      // m a los que se oye el grito
+          aire: 480, avisa: [0.5, 0.2],   // s que le quedan desde que se decide (la bajada cargándolo toma 2 a 4 min peleando) · con qué parte del aire lo dice Catalina
+          peso: { nombre: "HERNÁN", la: "a Hernán", kg: 0, vel: 0.62 }, // en brazos: sin arma, sin correr
+          r: 2.2, cama: { x: 53.2, y: -6.85, z: -68.1, alto: 0.62, r: 2.4 }, // la segunda camilla de la enfermería
+          grito: "¡Aaaah! ¡La pierna, la pierna!",
+          alza: "Con las dos manos. Una bajo la espalda, la otra bajo las rodillas.",
+          suelo: ["Yo me quedo con él. Usted encárguese.", "Déjemelo aquí. Vaya.", "Aquí estoy con él. Rápido."],
+          aguja: ["Va respirando más corto. No se detengan.", "La aguja está en cero. ¡Falta poco, Hernán, aguante!"],
+          muere: "Paren... Paren. Ya no está. Déjenmelo aquí un momento.",
+          cama_dice: "Ya. Respire, Hernán. Esto es aire de verdad, no de tarro.",
+          dichos: ["No me acuerdo de la bajada. Me acuerdo de que no me soltaron.", "Subí a buscar tornillos y se vino el piso abajo. Tornillos, imagínese.", "La doctora dice que en dos meses camino. Yo le digo que en uno, y se enoja."] },
         zona: [-5, -150, 95],               // x, z y radio de lo que muestra el mapa mientras no la vean
-        // titulo y dice: lo que lee quien la encuentra · papel: lo que se alcanza a leer en la hoja, sin tocarla (hasta 6 renglones de 14 letras) · ruben: lo que les cuenta por radio a los que andan lejos · muro: pegada en una pared · sangre: por dónde goteó el paciente, de la calle a la pista
+        // titulo y dice: lo que lee quien la encuentra · papel: lo que se alcanza a leer en la hoja, sin tocarla (hasta 6 renglones de 14 letras) · ruben: lo que les cuenta por radio a los que andan lejos · muro: pegada en una pared · sangre: por dónde gotearon los heridos, de la calle a la pista
         pistas: [
-          { id: "farmacia", x: -16.6, y: 1.18, z: -160, giro: 1.57, papel: ["Se acabó", "el oxígeno.", "Me lo llevo", "al TEATRO,", "por el costado.", "     C.D."], sangre: [[-15.7, 0.15, -160], [-11, 0.15, -159.2], [4, 0.15, -159.4], [20, 0.15, -175]], txt: "LEER LA RECETA", titulo: "RECETA, LETRA DE DOCTORA",
-            dice: "Aquí se acabó el oxígeno. Me llevo al paciente en la camilla. En el Teatro hay gente que todavía ayuda a cargar: voy a preguntar en los camarines. C. Desrosiers.",
-            ruben: "Encontraron una receta de la doctora. Se fue con un enfermo al Teatro, a los camarines. Se entra por el costado, por Chacabuco." },
-          { id: "teatro", x: 60.8, y: 0.99, z: -186.4, giro: 0, papel: ["aguanta", "CITY POINT", "consultas", "arriba"], sangre: [[67.2, 0.2, -177.3], [67, 0.2, -179.3], [60.1, 0.2, -179.6], [60.2, 0.2, -181.6], [60.7, 0.2, -185.4]], txt: "MIRAR LAS VENDAS", titulo: "SU CREDENCIAL, ESCRITA POR ATRÁS",
-            dice: "Le cambié las vendas. Todavía aguanta. Me dicen que queda un cilindro en City Point, en las consultas que están encima de las tiendas. Voy para allá.",
-            ruben: "La doctora pasó por los camarines. Iba a City Point por un cilindro, a las consultas de arriba de las tiendas." },
-          { id: "escala", x: -31.31, y: 1.5, z: -99.6, giro: 1.57, muro: 1, papel: ["TRANCADO.", "Si todavía", "piensa, suba", "por el patio", "de comidas.", "Último piso."], sangre: [[-13.7, 0.15, -116], [-13.7, 0.15, -106], [-16.5, 0.15, -102.8], [-24.5, 0.15, -102.4], [-27.7, 0.15, -99.6], [-30.9, 0.15, -99.6]], txt: "LEER EL PAPEL", titulo: "PAPEL PEGADO CON CINTA",
-            dice: "Tranqué la escala por dentro. Si usted todavía piensa, dé la vuelta por el patio de comidas. Estoy en el último piso, donde guardan los insumos. Golpee despacio.",
-            ruben: "La doctora trancó la escala de City Point. Hay que subir por las comidas. Está en el último piso, donde guardan los insumos." }],
+          { id: "farmacia", x: -16.6, y: 1.18, z: -160, giro: 1.57, papel: ["Aquí no queda", "ni una venda.", "Hay heridos", "en el TEATRO.", "Voy sola.", "     C.D."], sangre: [[-15.7, 0.15, -160], [-11, 0.15, -159.2], [4, 0.15, -159.4], [20, 0.15, -175]], txt: "LEER LA RECETA", titulo: "RECETA, LETRA DE DOCTORA",
+            dice: "Aquí ya no queda ni una venda. Me vinieron a buscar del Teatro: hay heridos en los camarines. Voy sola, por el costado. C. Desrosiers.",
+            ruben: "Encontraron una receta de la doctora. Se fue al Teatro, a ver a unos heridos en los camarines. Se entra por el costado, por Chacabuco." },
+          { id: "teatro", x: 60.8, y: 0.99, z: -186.4, giro: 0, papel: ["faltan vendas", "CITY POINT", "consultas", "arriba"], sangre: [[67.2, 0.2, -177.3], [67, 0.2, -179.3], [60.1, 0.2, -179.6], [60.2, 0.2, -181.6], [60.7, 0.2, -185.4]], txt: "MIRAR LAS VENDAS", titulo: "SU CREDENCIAL, ESCRITA POR ATRÁS",
+            dice: "Alcancé a vendar a los que pude y se me acabó todo. Me dicen que quedan insumos en City Point, en las consultas que están encima de las tiendas. Voy y vuelvo.",
+            ruben: "La doctora pasó por los camarines y se quedó sin vendas. Iba a City Point a buscar más, a las consultas de arriba de las tiendas." },
+          { id: "escala", x: -31.31, y: 1.5, z: -99.6, giro: 1.57, muro: 1, papel: ["HAY UN HERIDO.", "Sola no puedo", "bajarlo. Suba", "por el patio", "de comidas.", "Último piso."], sangre: [[-13.7, 0.15, -116], [-13.7, 0.15, -106], [-16.5, 0.15, -102.8], [-24.5, 0.15, -102.4], [-27.7, 0.15, -99.6], [-30.9, 0.15, -99.6]], txt: "LEER EL PAPEL", titulo: "PAPEL PEGADO CON CINTA",
+            dice: "Arriba hay un hombre malherido y yo sola no lo puedo bajar. Tranqué esta escala por dentro. Dé la vuelta por el patio de comidas. Estamos en el último piso, donde guardan los insumos. Golpee despacio.",
+            ruben: "La doctora trancó la escala de City Point. Está arriba con un herido y no lo puede bajar sola. Suban por las comidas, hasta el último piso, donde guardan los insumos." }],
         // lo mismo con otras palabras, si llevan rato sin avanzar: [sin pistas, con la primera, con la segunda, con la tercera]
         otra: [["La doctora atendía donde se compran los remedios, en Chacabuco. Miren los mesones: algo habrá dejado escrito.", "Al norponiente, la farmacia que da a la calle. Los doctores escriben hasta en las servilletas."],
-          ["Iba con una camilla a donde hay telón. Busquen atrás, donde se arreglan los artistas.", "Con un enfermo a cuestas no llegó lejos. ¿Ya vieron los camarines del Teatro?"],
-          ["Un cilindro de oxígeno, en las consultas que están encima de las tiendas. City Point, el que tiene la torre.", "City Point. Si una puerta no abre, lean lo que tenga pegado."],
+          ["Se fue a donde hay telón. Busquen atrás, donde se arreglan los artistas.", "La vinieron a buscar por unos heridos. ¿Ya vieron los camarines del Teatro?"],
+          ["Andaba buscando vendas, en las consultas que están encima de las tiendas. City Point, el que tiene la torre.", "City Point. Si una puerta no abre, lean lo que tenga pegado."],
           ["Arriba del todo, donde guardan los insumos. Por las comidas se llega a la otra parte de la escala.", "Si la escala se corta antes del final, busquen en ese piso por dónde se cayó el techo. Por ahí se sube."]],
         yaVista: ["Ya saben dónde está la doctora: en lo alto de City Point. Vuelvan por ella."],
-        busca: ["Pregunten por ella en la farmacia de Chacabuco, al norponiente.", "Se fue con un paciente al Teatro, a los camarines.", "Buscaba oxígeno en City Point, en las consultas de encima de las tiendas.", "Está en el último piso de City Point, donde guardan los insumos."],
+        busca: ["Pregunten por ella en la farmacia de Chacabuco, al norponiente.", "Se fue a ver a unos heridos al Teatro, a los camarines.", "Buscaba vendas en City Point, en las consultas de encima de las tiendas.", "Está en el último piso de City Point con un herido, donde guardan los insumos."],
         // las que viven en el camino: [criatura, x, y, z, desde cuántos jugadores]
         guardia: [["atrasado", -9, 0.15, -156.5], ["apretados", -2, 0.15, -166], ["atrasado", 52, 0.2, -188], ["apretados", 66, 0.2, -188.4], ["atrasado", 62, 0.2, -194.4, 2],
           // City Point: su propio escuadrón (js/juego/pesadillas-citypoint.js), de a poco y cada vez más junto mientras se sube
           ["cortina", -50, 0.15, -119], ["pliegue", -62, 0.15, -105], ["abrazo", -46, 4.9, -116], ["ovillo", -60, 4.9, -101], ["pliegue", -53, 9.4, -119.5], ["pliegue", -40, 12.9, -102.5], ["abrazo", -28, 12.9, -112, 3],
           ["tabique", -53, 16.4, -111], ["cortina", -38, 16.4, -119], ["pliegue", -62, 16.4, -119.5], ["ovillo", -46, 16.4, -102.5, 2],
           ["ovillo", -56, 19.9, -119.5], ["cortina", -70, 19.9, -112], ["pliegue", -53, 19.9, -106], ["tabique", -46, 19.9, -119.5, 2], ["pliegue", -34, 19.9, -119.5, 3]],
-        // las que atrajo la sirena y esperan en la vuelta, con ella detrás: salen cuando ya los sigue, una sola vez. Mismo formato
+        // las que atrajo el grito y esperan en la vuelta, con ella detrás: salen cuando ya los sigue, una sola vez. Mismo formato
         vuelta: [["pliegue", -62, 16.4, -119.5], ["ovillo", -38, 16.4, -119], ["abrazo", -28, 12.9, -112], ["pliegue", -46, 4.9, -116], ["tabique", -53, 9.4, -119.5], ["cortina", -46, 16.4, -102.5],
           ["ovillo", -50, 0.15, -119], ["apretados", -9, 0.15, -156.5], ["atrasado", -2, 0.15, -166, 2], ["pliegue", -40, 12.9, -102.5, 3]],
         pide: "Catalina salió hace dos días a ver a un enfermo, al centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. No sabe lo de Elisa. Eran amigas.",
-        ve: "No me voy hasta terminar con él. Ya sé que no respira. Cuiden esa entrada, que vienen por la sirena del oxígeno.", va: "Ese filtro es de Elisa. ¿Dónde está ella?... Ya. No me lo digan aquí. Caminen ustedes adelante, yo los sigo.",
-        // botada la oleada, los que están con ella deciden. voto: s para decidir desde el primero · r: m de ella para que cuente · {hora}: la que marca el juego
-        // dura: s hasta que parte · miedo: cuánto aguanta agachada con una Pesadilla encima, de lo normal · da: lo que deja en el alijo al llegar · casa: lo que dice en PM-01
-        adios: { voto: 20, r: 15, titulo: "¿QUÉ HACEMOS CON SU PACIENTE?", ahora: "Está terminando con su paciente. Decidan al lado de ella.",
-          dice: "Se calló la sirena. Dos días dándole aire a alguien que ya no estaba... Me falta anotar la hora. ¿Qué hora tiene usted?",
-          hora: { dura: 9, miedo: 0.35, da: { medkit: 2, venda: 3, antibiot: 1 }, op: "DECIRLE LA HORA", que: "Termina con él. Se va tranquila y lleva su maletín al refugio.", dice: "{hora}. Anotado. Se llamaba Hernán. Me pidió que no lo dejara solo, y no lo dejé.", casa: "Traje mi maletín. Con esto se puede empezar. Y gracias por la hora." },
-          aire: { dura: 3.5, miedo: 1, op: "LLEVARSE EL CILINDRO", que: "Le queda aire: se llenan los filtros de los que están aquí. Ella se va sin terminar.", dice: "Eso era de él. Sáquenlo, entonces. Los vivos primero.", casa: "¿Les duró el aire? Bien. Entonces sirvió de algo." } } },
+        ve: "Llegaron. Él es Hernán, lo encontré con la pierna quebrada. Antes de moverlo tengo que enderezársela, y va a gritar. Cuiden esa entrada, que lo van a oír todas.", cuenta: "A la cuenta de tres, Hernán. Uno... dos...", tabla: "¡Ya tengo la tabla puesta! ¡Aguanten un poco más!",
+        va: "Ese filtro es de Elisa. ¿Dónde está ella?... Ya. No me lo digan aquí. Caminen ustedes adelante, yo los sigo.",
+        // botada la oleada, los que están con ella deciden. voto: s para decidir desde el primero · r: m de ella para que cuente
+        // dura: s hasta que parte · miedo: cuánto aguanta agachada con una Pesadilla encima, de lo normal · da: lo que deja en el alijo al llegar (cargándolo, su maletín se gasta en él) · casa: lo que dice en PM-01 · elisa: lo que dice de ella, ya en casa · tarde: lo cargaron y no alcanzó
+        adios: { voto: 20, r: 15, titulo: "¿QUÉ HACEMOS CON HERNÁN?", ahora: "Catalina no puede bajar sola a Hernán. Decidan al lado de ella.",
+          dice: "La pierna quedó firme. Pero miren la aguja. Respiró aire de afuera y el pecho ya no le da para un filtro. Le queda para un rato. Después de eso, no hay nada que yo pueda hacer. Y sola no lo bajo.",
+          carga: { dura: 6, op: "LLEVARLO EN BRAZOS", que: "Uno lo carga hasta la enfermería, sin arma y sin correr. Si se le acaba el aire en el camino, muere.", dice: "Entonces rápido. Le dejo puesta la mascarilla. Uno lo carga y los otros lo cuidan.", casa: "Acuéstenlo en la camilla del fondo. Aquí el aire está limpio.", elisa: "Elisa me habría retado por subir sola. Y después lo habría cargado ella. Gracias por hacerlo ustedes." },
+          deja: { dura: 13, miedo: 0.35, da: { medkit: 2, venda: 3, antibiot: 1 }, op: "DEJARLO AQUÍ", que: "Catalina lo duerme para que no sufra y se despide. Bajan livianos, con los insumos que juntó.", dice: "Hernán, míreme. Le voy a poner algo para que descanse. No le va a doler. No, todavía no nos vamos... Yo me quedo hasta que se duerma.", casa: "Ahí están los insumos que junté. Ordénenlos ustedes. Yo necesito un minuto.", elisa: "Elisa habría cargado a ese hombre por las escalas. Usted y yo lo sabemos. Yo también me fui, no crea que se me olvida." },
+          tarde: { casa: "Se llamaba Hernán. Anótenlo en alguna parte, por favor.", elisa: "Elisa decía que uno carga igual, aunque no alcance. Ustedes lo cargaron. Eso yo lo vi." } } },
       // Nacho se les escapó a Los Topos, que lo querían para echar a andar el tren, y se escondió en la sala de máquinas del Mercado: deja el generador andando para que la bulla junte Pesadillas y nadie baje a buscarlo. No lo cuenta: lo calla hasta «Último turno»
       // sale: al pie de las dos rampas, oriente y poniente. Más arriba no: el camino se calcula en planta y se iban por la nave · oyen: m de él en que todavía se está con él (el estacionamiento mide 80)
       mecanico: { x: 387.25, y: -4.25, z: -224.8, giro: 1, sale: [[371.4, -291.81, -4.25], [324.76, -290.09, -4.25]], disp: 1.2, porJugador: 1, oyen: 110,

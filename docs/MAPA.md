@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 143 KB, 1423 líneas
+## js/config.js — 145 KB, 1438 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -36,7 +36,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 28 líneas
 _piel: luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da la vuelta), brillo de grasa y r_
 
-## js/config-caras.js — 6 KB, 65 líneas
+## js/config-caras.js — 7 KB, 66 líneas
 _PM-01 y los que se rescatan_
 
 ## js/config-voces.js — 2 KB, 21 líneas
@@ -789,9 +789,9 @@ _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho co
 _las dos manos en una malla: los 16 huesos de la derecha y los 16 de la izquierda, en espejo_
 `MANOS:11` `geo:27` `mat:43` `quita:49` `saca:59` `viste:61` `calza:78` `calzaI:79` `arma:81` `pide:83` `mueve:87` `pone:113`
 
-## js/juego/personajes-carga.js — 5 KB, 75 líneas
+## js/juego/personajes-carga.js — 5 KB, 77 líneas
 _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
-`CARGA:6` `cargarBulto:10` `_cargaPlomo:18` `_cargaMano:25` `_cargaPose:38` `poseBulto:47` `poseBultoFP:55` `cargaMide:67`
+`CARGA:6` `cargarBulto:10` `_cargaPlomo:18` `_cargaMano:25` `_cargaPose:38` `poseBulto:47` `poseBultoFP:56` `cargaMide:69`
 
 ## js/juego/contextura.js — 4 KB, 38 líneas
 _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y otra_
@@ -941,12 +941,12 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/voces-boca.js — 25 KB, 157 líneas
+## js/juego/voces-boca.js — 28 KB, 179 líneas
 `VOZ_T:4`
 
-## js/juego/voces.js — 9 KB, 110 líneas
+## js/juego/voces.js — 9 KB, 111 líneas
 _la misma cuenta que clave() de tools/voces/arma.py: sin las palabras que no tienen minúsculas (teclas, horas, _
-`VOZ_ALFA:7` `VOZ:8` `vozClave:10` `vozTrae:19` `vozAbre:27` `VOZ_V:33` `vozCuerpo:35` `vozDonde:40` `vozParte:43` `vozCine:49` `vozToca:53` `vozConecta:57` `vozLugar:71` `vozCalla:77` `vozCorta:81` `vozBoca:84` `updVoces:91` `vozVigila:109`
+`VOZ_ALFA:7` `VOZ:8` `vozClave:10` `vozTrae:19` `vozAbre:27` `VOZ_V:33` `vozCuerpo:35` `vozDonde:41` `vozParte:44` `vozCine:50` `vozToca:54` `vozConecta:58` `vozLugar:72` `vozCalla:78` `vozCorta:82` `vozBoca:85` `updVoces:92` `vozVigila:110`
 
 ## js/juego/habla.js — 7 KB, 74 líneas
 _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: sh?X + adelante · shRZ/-shLZ + h_
@@ -1216,9 +1216,13 @@ _las entradas que sirven ahora; si las están mirando todas, la que queda más l
 _en: la que suena, o "" · t: s que le quedan · enf: s para poder prender cada una de nuevo · cerro: la cámara y_
 `RMQ_:8` `maqPresas:13` `maqLugar:18` `maqUsar:23` `maqSuelta:37` `maqApaga:38` `maqPaso:42` `maqCaja:58` `maqLee:61`
 
-## js/juego/rescates.js — 9 KB, 138 líneas
+## js/juego/rescates.js — 10 KB, 148 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
-`RSC_:10` `rescLugar:21` `rescGuia:30` `rescUsar:32` `rescLanza:49` `rescLlama:54` `rescOla:55` `rescLibre:74` `rescDecide:80` `rescTrae:90` `rescSigue:95` `rescPaso:123`
+`RSC_:10` `rescLugar:21` `rescGuia:31` `rescUsar:33` `rescLanza:51` `rescLlama:56` `rescOla:57` `rescLibre:78` `rescDecide:84` `rescTrae:94` `rescSigue:99` `rescFalta:121` `rescAnda:123` `rescPaso:132`
+
+## js/juego/hernan.js — 6 KB, 80 líneas
+_¿todavía hay que llevarlo? Mientras tanto Catalina no se separa de él_
+`HER_:9` `herLugar:17` `herTiende:24` `herBaja:29` `herUsar:31` `herAntes:44` `herPaso:52` `herEscolta:69`
 
 ## js/juego/zonas.js — 6 KB, 88 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
@@ -1304,9 +1308,9 @@ _pelea: s que pelea entre un hueco y otro · mira y quieto: como en el Ariete ·
 _pelea: s entre una canción y otra · canta: s que dura · toca: s de guitarra para cortarla, uno solo · tira: m _
 `cazHorCerca:54`
 
-## js/juego/rescates-rastro.js — 5 KB, 73 líneas
+## js/juego/rescates-rastro.js — 6 KB, 74 líneas
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
-`nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:67`
+`nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:68`
 
 ## js/juego/torre-mover.js — 5 KB, 76 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
@@ -1445,9 +1449,9 @@ _d: lo que se ve {j, e, ci, de, n, op, texto, T: s que quedan en pantalla} · vo
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
 `alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:55` `alijoAbrir:67` `alijoInstalar:70`
 
-## js/juego/taller-vista.js — 10 KB, 138 líneas
+## js/juego/taller-vista.js — 11 KB, 139 líneas
 _una línea de la lista: qué cuesta (del alijo) y qué hace_
-`tallerPide:5` `tallerLista:21` `oficioLista:33` `bandejaAbre:44` `tallerAbrir:45` `oficioAbrir:46` `tallerSuceso:48` `armRecibe:57` `armaGasta:59` `armaEstado:66` `OFIV:75` `ORON_:76` `oficiosInstalar:78` `oficioRonda:83` `oficioDonde:92` `oficioDice:101` `oficioCharla:104` `oficiosMueve:113` `oficioPon:133`
+`tallerPide:5` `tallerLista:21` `oficioLista:33` `bandejaAbre:44` `tallerAbrir:45` `oficioAbrir:46` `tallerSuceso:48` `armRecibe:57` `armaGasta:59` `armaEstado:66` `OFIV:75` `ORON_:76` `oficiosInstalar:78` `oficioRonda:83` `oficioDonde:92` `oficioDice:101` `oficioCharla:104` `oficiosMueve:114` `oficioPon:134`
 
 ## js/juego/minijuegos-vista.js — 6 KB, 94 líneas
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
@@ -1606,17 +1610,21 @@ _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuj
 _la hoja de la cámara: panel blanco con su manilla, colgada del riel por fuera_
 `RMV:5` `maqHace:8` `maqInstalar:12` `maqArma:23` `RMV_MOTOR:44` `maqSuena:45` `maqSuceso:60` `updMaquinas:68`
 
-## js/juego/rescates-escena.js — 13 KB, 160 líneas
-_el cilindro: acero verde, válvula, y la alarma que avisa que se acaba_
-`RESE:5` `RESE_M:6` `RESE_NOMBRE:7` `reseDice:8` `RESE_FAROL:13` `RESE_F:14` `rescPaciente:15` `reseSabana:36` `resePaciente:45` `reseAlarma:55` `reseHace:66` `rescEscenaInstalar:70` `resePanel:73` `rescEscena:81` `reseCalla:99` `reseSolo:100` `RESE_T:105` `RESE_LUZ:109` `reseNotaToma:111` `reseToma:115` `updRescEscena:122` `resePose:141` `reseCuadro:152`
+## js/juego/rescates-escena.js — 16 KB, 195 líneas
+_el farol con que atiende: en el suelo, a los pies de él, le da en la cara y en las manos_
+`RESE:5` `RESE_M:6` `RESE_NOMBRE:7` `reseCorta:8` `reseDice:9` `RESE_FAROL:13` `RESE_F:14` `reseFrazada:15` `rescPaciente:22` `reseSabana:36` `RESE_SUBE:45` `resePaciente:46` `reseHace:56` `rescEscenaInstalar:60` `resePanel:64` `rescEscena:72` `reseCalla:87` `reseSolo:88` `RESE_T:93` `RESE_LUZ:98` `reseNotaToma:100` `reseToma:104` `updRescEscena:111` `resePose:132` `RESE_MANOS:145` `reseTareas:147` `reseManos:165` `reseLleva:178` `reseCuadro:187`
+
+## js/juego/hernan-vista.js — 19 KB, 183 líneas
+_la mascarilla: una copa blanda sobre nariz y boca, su borde, la boquilla y el elástico_
+`HERV:5` `HER_NOMBRE:6` `HERV_:7` `herDial:15` `herCilindro:23` `herViste:34` `herArma:50` `herManguera:56` `herEnBrazos:66` `herSujeta:86` `herTendido:95` `herQuien:112` `updHernan:113` `herEsconde:141` `herReloj:147` `herHace:154` `herSuelta:159` `herInstalar:160` `herSuceso:169` `herGrita:182`
 
 ## js/juego/calle-vista.js — 8 KB, 131 líneas
 _f: la foto · q: la persona {x, y, z, g, va} · K, s: su cuerpo y su estado · caja: de qué evento es el bulto pu_
 `CALV:6` `calleInstalar:13` `calAccion:20` `calPideRegla:27` `calToca:28` `calCuerpoFuera:37` `calRed:44` `calCuerpo:58` `CAL_GENTE:77` `calSuceso:79` `calHabla:92` `calFierro:103` `updCalle:111` `calMapa:117`
 
-## js/juego/rescates-rastro-vista.js — 7 KB, 76 líneas
+## js/juego/rescates-rastro-vista.js — 7 KB, 77 líneas
 _lo último que saben, dicho de otra manera. n: cuántas veces lo ha repetido_
-`RASTV:4` `rescatesEmpezar:6` `rescRepite:13` `rastroSuceso:14` `rastroHoja:27` `rastroArma:41` `rastroInstalar:61` `rastroPaso:67` `rastroMapa:69` `rescPisoListo:75`
+`RASTV:4` `rescatesEmpezar:6` `rescRepite:14` `rastroSuceso:15` `rastroHoja:28` `rastroArma:42` `rastroInstalar:62` `rastroPaso:68` `rastroMapa:70` `rescPisoListo:76`
 
 ## js/juego/topos-vista.js — 8 KB, 92 líneas
 _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, prenden hasta los que estaban muerto_

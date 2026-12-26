@@ -48,14 +48,14 @@ r_jefe_sudario3|[tense] Ahora grita DOS veces: una alta y una baja. [warning] No
 r_jefe_tendido1|[low, focused] El Tendido. Cuando junta corriente se le levanta el pelo: en la CARA, ahí mismo... y pierde el ataque.
 r_jefe_tendido2|[alarmed, low] Se recargó. Electrifica lo que pisa: ¡salgan o súbanse! Y si se juntan, los rayos les pegan a TODOS.
 r_jefe_tendido3|[tense, low] Viene rabioso y cambia de blanco. [firm] Al que NO está mirando, que le apunte a la cara.
-r_pista_farmacia|[interested] Encontraron una receta de la doctora. Se fue con un enfermo al Teatro, a los camarines. [practical] Se entra por el costado, por Chacabuco.
-r_pista_teatro|[thinking aloud] La doctora pasó por los camarines. Iba a City Point... por un cilindro, a las consultas de arriba de las tiendas.
-r_pista_escala|[grunts] La doctora trancó la escala de City Point. Hay que subir por las comidas. [low] Está en el último piso, donde guardan los insumos.
+r_pista_farmacia|[interested] Encontraron una receta de la doctora. Se fue al Teatro, a ver a unos heridos en los camarines. [practical] Se entra por el costado, por Chacabuco.
+r_pista_teatro|[thinking aloud] La doctora pasó por los camarines y se quedó sin vendas. [hinting] Iba a City Point a buscar más... a las consultas de arriba de las tiendas.
+r_pista_escala|[grunts] La doctora trancó la escala de City Point. [worried, low] Está arriba con un herido y no lo puede bajar sola. [firm] Suban por las comidas, hasta el último piso, donde guardan los insumos.
 r_otra_0|[patient] La doctora atendía donde se compran los remedios, en Chacabuco. [hinting] Miren los mesones: algo habrá dejado escrito.
 r_otra_1|[gruff] Al norponiente, la farmacia que da a la calle. [chuckles] Los doctores escriben hasta en las servilletas.
-r_otra_2|[hinting] Iba con una camilla... a donde hay telón. Busquen atrás, donde se arreglan los artistas.
-r_otra_3|[thoughtful, low] Con un enfermo a cuestas no llegó lejos. ¿Ya vieron los camarines del Teatro?
-r_otra_4|[practical] Un cilindro de oxígeno, en las consultas que están encima de las tiendas. City Point... el que tiene la torre.
+r_otra_2|[hinting] Se fue a donde hay telón. [gruff] Busquen atrás, donde se arreglan los artistas.
+r_otra_3|[thoughtful, low] La vinieron a buscar por unos heridos. ¿Ya vieron los camarines del Teatro?
+r_otra_4|[practical] Andaba buscando vendas, en las consultas que están encima de las tiendas. City Point... el que tiene la torre.
 r_otra_5|[gruff] City Point. [mildly annoyed] Si una puerta no abre, LEAN lo que tenga pegado.
 r_otra_6|[low] Arriba del todo, donde guardan los insumos. Por las comidas se llega a la otra parte de la escala.
 r_otra_7|[patient, low] Si la escala se corta antes del final, busquen en ese piso por dónde se cayó el techo. Por AHÍ se sube.
@@ -92,16 +92,34 @@ r_ver_6|[grieving] No quería que anduviera por ahí, como ellos... sin poder de
 r_ver_7|[sad] Me lo pedía por escrito, para que yo no me hiciera el leso. Guardé todos los papeles. El último... no lo alcancé a contestar.
 r_ver_8|[firm] Y a ustedes les dije que era una vuelta corta. Yo sabía que no. [ashamed] Les mentí... y por eso Elisa no está.
 r_ver_9|[gruff] Eso era. Vayan a prender ese tren.
-c_pista_farmacia|[weary, dictating] Aquí se acabó el oxígeno. Me llevo al paciente en la camilla. [a little hopeful] En el Teatro hay gente que todavía ayuda a cargar: voy a preguntar en los camarines. [tired] C. Desrosiers.
-c_pista_teatro|[tired, soft] Le cambié las vendas. Todavía aguanta. [determined] Me dicen que queda un cilindro en City Point, en las consultas que están encima de las tiendas. Voy para allá.
-c_pista_escala|[exhausted, low] Tranqué la escala por dentro. [wary] Si usted todavía piensa, dé la vuelta por el patio de comidas. Estoy en el último piso, donde guardan los insumos. [whispering] Golpee despacio.
-c_ve|[firm, strained] No me voy hasta terminar con él. [quietly] Ya sé que no respira. [urgent] Cuiden esa entrada, que vienen por la sirena del oxígeno.
+c_pista_farmacia|[weary, dictating] Aquí ya no queda ni una venda. Me vinieron a buscar del Teatro: hay heridos en los camarines. [determined] Voy sola, por el costado. [tired] C. Desrosiers.
+c_pista_teatro|[tired, soft] Alcancé a vendar a los que pude... y se me acabó todo. [determined] Me dicen que quedan insumos en City Point, en las consultas que están encima de las tiendas. Voy y vuelvo.
+c_pista_escala|[exhausted, low] Arriba hay un hombre malherido y yo sola no lo puedo bajar. [wary] Tranqué esta escala por dentro. Dé la vuelta por el patio de comidas. Estamos en el último piso, donde guardan los insumos. [whispering] Golpee despacio.
+c_ve|[relieved, out of breath] Llegaron. [quickly, practical] Él es Hernán, lo encontré con la pierna quebrada. Antes de moverlo tengo que enderezársela... [grave] y va a gritar. [firm, urgent] Cuiden esa entrada, que lo van a oír todas.
 c_va|[uneasy] Ese filtro es de Elisa. ¿Dónde está ella?... [exhales] Ya. No me lo digan aquí. Caminen ustedes adelante, yo los sigo.
-c_adios|[hollow] Se calló la sirena. Dos días dándole aire a alguien que ya no estaba... [composing herself] Me falta anotar la hora. ¿Qué hora tiene usted?
-c_hora|[soft] Anotado. Se llamaba Hernán. [voice trembling] Me pidió que no lo dejara solo... y no lo dejé.
-c_aire|[quiet, pained] Eso era de él. [sighs, firm] Sáquenlo, entonces. Los vivos primero.
-c_casa_hora|[brisk] Traje mi maletín. Con esto se puede empezar. [softly, sincere] Y gracias por la hora.
-c_casa_aire|[dry] ¿Les duró el aire? Bien. [softer] Entonces sirvió de algo.
+c_adios|[exhales, exhausted] La pierna quedó firme. [low, worried] Pero miren la aguja. Respiró aire de afuera... y el pecho ya no le da para un filtro. [quiet, holding back] Le queda para un rato. Después de eso, no hay nada que yo pueda hacer. [voice breaking slightly] Y sola no lo bajo.
+c_cuenta|[gentle, steadying him] A la cuenta de tres, Hernán. [tense] Uno... dos...
+c_tabla|[shouting, strained] ¡Ya tengo la tabla puesta! [pleading, urgent] ¡Aguanten un poco más!
+h_grito|[screaming in agony] ¡AAAAH! [crying out in pain] ¡La pierna, la PIERNA!
+c_alza|[focused, instructing] Con las dos manos. Una bajo la espalda... la otra bajo las rodillas.
+c_suelo_0|[steady, brave] Yo me quedo con él. [firm] Usted encárguese.
+c_suelo_1|[quick, breathless] Déjemelo aquí. [urgent] Vaya.
+c_suelo_2|[reassuring] Aquí estoy con él. [anxious] Rápido.
+c_aguja_0|[alarmed, low] Va respirando más corto. [pressing] No se detengan.
+c_aguja_1|[panicking, controlled] La aguja está en cero. [pleading, shouting] ¡Falta poco, Hernán, aguante!
+c_muere|[breathless] Paren... Paren. [broken, very quiet] Ya no está. [whispering] Déjenmelo aquí un momento.
+c_cama|[relieved, exhales] Ya. [tender] Respire, Hernán. [smiling, moved] Esto es aire de verdad... no de tarro.
+h_dichos_0|[weak, hoarse, grateful] No me acuerdo de la bajada. [moved] Me acuerdo de que no me soltaron.
+h_dichos_1|[hoarse, wry] Subí a buscar tornillos y se vino el piso abajo. [weak chuckle] Tornillos, imagínese.
+h_dichos_2|[playful, tired] La doctora dice que en dos meses camino. Yo le digo que en uno... [chuckles, coughs] y se enoja.
+c_carga|[jumping into action] Entonces rápido. Le dejo puesta la mascarilla. [commanding] Uno lo carga... y los otros lo cuidan.
+c_carga_casa|[breathless, hopeful] Acuéstenlo en la camilla del fondo. [relieved] Aquí el aire está limpio.
+c_carga_elisa|[bittersweet, small laugh] Elisa me habría retado por subir sola. [fond] Y después lo habría cargado ella. [sincere, soft] Gracias por hacerlo ustedes.
+c_deja|[tender, holding back tears] Hernán, míreme. Le voy a poner algo para que descanse. [soothing] No le va a doler. [firm, to the others] No, todavía no nos vamos... [very soft] Yo me quedo hasta que se duerma.
+c_deja_casa|[flat, drained] Ahí están los insumos que junté. Ordénenlos ustedes. [voice cracking] Yo necesito un minuto.
+c_deja_elisa|[quiet, resentful] Elisa habría cargado a ese hombre por las escalas. Usted y yo lo sabemos. [ashamed] Yo también me fui... [bitter] no crea que se me olvida.
+c_tarde_casa|[numb, soft] Se llamaba Hernán. [holding back tears] Anótenlo en alguna parte, por favor.
+c_tarde_elisa|[quiet, grieving] Elisa decía que uno carga igual, aunque no alcance. [grateful, soft] Ustedes lo cargaron. Eso yo lo vi.
 n_ve|[nervous] ¿Vienen del túnel? ¿No? [exhales] Uf. Dejé esto andando para que se llenara de Pesadillas y no bajara nadie. [panicked] ¡Y ahora bajan TODAS! Prendan las bombas: van donde hay bulla.
 n_va|[relieved] Ya. Lo corto yo... [quiet] Escuchen. Se me había olvidado el silencio. Caminen, yo los sigo. [uneasy] Pero por arriba: por el túnel yo no voy.
 n_ola_1|[shouting] ¡Por la OTRA rampa! ¡Prendan la cámara de frío y, cuando entren, ciérrenles la puerta!

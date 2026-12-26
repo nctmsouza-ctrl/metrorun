@@ -50,6 +50,12 @@
 #salida b{width:7em}#salida small{color:var(--polvo);font-size:.95em}
 #stage:has(>:is(#avanzada,.votoSala,#estanque):not([hidden]))>#salida{display:none}
 #recogido small{display:block;font-size:.75em;line-height:1.1;color:var(--ocre)}
+/* cuánto aire le queda a Hernán (js/juego/hernan-vista.js) */
+#aireHernan:not([hidden]){width:13.5em}
+#aireHernan svg{display:block;width:8.4em;margin:.1em auto 0;fill:none;stroke-width:5;stroke:var(--polvo)}
+#aireHernan .r{stroke:#c0402c;stroke-width:7}#aireHernan :is(.f,circle){fill:var(--papel);stroke:none}
+#aireHernan small{margin-top:.2em;text-align:center}#aireHernan.poco{--trazo:#c0402c}#aireHernan.poco .f{fill:#ff7a5c;animation:aguja .5s ease-in-out infinite alternate}
+@keyframes aguja{to{opacity:.45}}
 /* la escena de Catalina: franjas negras y sin nada encima salvo lo que ella dice */
 #stage::before,#stage::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;z-index:1;pointer-events:none;transition:height .7s}
 #stage::before{top:0}#stage::after{bottom:0}#stage.escena::before,#stage.escena::after{height:9%}

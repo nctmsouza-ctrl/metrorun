@@ -10,7 +10,7 @@
 const rescCamino=C=>[...C.guardia,...(C.vuelta||[])];
 function nuevoRastro(o,g){
   const P=RSC_.quienes[o].pistas,L=g&&Array.isArray(g.pistas)?g.pistas:[];
-  return{pistas:P.map(q=>q.id).filter(id=>L.includes(id)),vista:!!(g&&g.vista),trato:RESC_TRATOS.includes(g?.trato)?g.trato:"",t:0,n:0,tic:0,reloj:0,guardia:rescCamino(RSC_.quienes[o]).map(()=>({e:null,cae:-1e9,lejos:0}))};
+  return{pistas:P.map(q=>q.id).filter(id=>L.includes(id)),vista:!!(g&&g.vista),trato:RESC_GUARDA.includes(g?.trato)?g.trato:"",t:0,n:0,tic:0,reloj:0,guardia:rescCamino(RSC_.quienes[o]).map(()=>({e:null,cae:-1e9,lejos:0}))};
 }
 const nuevosRastros=g=>Object.fromEntries(Object.keys(RSC_.quienes).filter(o=>RSC_.quienes[o].pistas).map(o=>[o,nuevoRastro(o,g&&typeof g==="object"&&Object.hasOwn(g,o)?g[o]:null)]));
 const rescGuardado=p=>Object.fromEntries(Object.entries(p.r).map(([o,r])=>[o,{pistas:r.pistas,vista:r.vista,...(r.trato?{trato:r.trato}:{})}]));
@@ -53,13 +53,14 @@ function rescRastro(p,o,dt,js,ev){
   });
 }
 
-/* ---- para probarlo sin jugar lo anterior ---- ?mision=catalina (en la calle, recién salidos) · catalina-torre (en el patio de City Point, con todas las pistas) · catalina-piso (en su mismo piso) y catalina-adios (con la oleada ya botada, para decidir) · nacho (en la rampa del Mercado, con Catalina ya en casa) y nacho-sala (a su lado). El octavo dato es lo que ya saben */
+/* ---- para probarlo sin jugar lo anterior ---- ?mision=catalina (en la calle, recién salidos) · catalina-torre (en el patio de City Point, con todas las pistas) · catalina-piso (en su mismo piso) y catalina-adios (con la oleada ya botada, para decidir) · catalina-carga (decidido, para levantar a Hernán) · catalina-camilla (él ya en la enfermería) · nacho (en la rampa del Mercado, con Catalina ya en casa) y nacho-sala (a su lado). El octavo dato es lo que ya saben */
 {
   const T=RSC_.quienes.medica.pistas.map(q=>q.id);
   Object.assign(CON_PRUEBA,{
     catalina:[{},()=>[RESC_PM.x-9,groundYAt(RESC_PM.x-9,RESC_PM.z)+0.05,RESC_PM.z,Math.PI/2],,,,,,{}],
     "catalina-torre":[{},[-21,0.2,-110,Math.PI/2],,,,,,{pistas:T}],
     "catalina-piso":[{},[-62,19.95,-119.5,-Math.PI/2],,,,,,{pistas:T}],"catalina-adios":[{},[-41.6,19.95,-123,-Math.PI/2],,,,,,{pistas:T,adios:1}],
+    "catalina-carga":[{},[-41.6,19.95,-123,-Math.PI/2],,,,,,{pistas:T,carga:1}],"catalina-camilla":[{},[53.2,-6.8,-65.6,0],,,,,,{vista:true,trato:"carga",casa:1}],
     nacho:[{},()=>{const [x,z]=msMundo(MSU.R[0],-7,2.7);return[x,groundYAt(x,z,1)+0.05,z,-2];},,,,,,{nacho:1}],"nacho-sala":[{},()=>{const [x,z]=msMer(69.8,46.5);return[x,MSU.F+0.05,z,Math.PI];},,,,,,{nacho:1}]});
   CON_PRUEBAS.splice(0,CON_PRUEBAS.length,...Object.keys(CON_PRUEBA));
 }
@@ -67,6 +68,6 @@ function rescRastro(p,o,dt,js,ev){
 function conPruebaResc(que,A){
   const g=CON_PRUEBA[que]?.[7];if(!g)return null;
   if(g.nacho){if(A)A.gente=[...A.gente.filter(o=>o!=="mecanico"&&o!=="medica"),"medica"];return nuevoRescate(null);}
-  if(A)A.gente=A.gente.filter(o=>o!=="medica");
-  const p=nuevoRescate({medica:g});if(g.adios)p.q.medica.f=RESC_FASE.adios;return p;
+  if(A)A.gente=[...A.gente.filter(o=>o!=="medica"),...(g.casa?["medica"]:[])];
+  const p=nuevoRescate({medica:g});const q=p.q.medica;if(g.adios||g.carga){q.f=RESC_FASE.adios;q.h.antes=HER_.grita;}if(g.carga){q.f=RESC_FASE.sigue;q.trato=p.r.medica.trato="carga";}return p;
 }

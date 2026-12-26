@@ -1,7 +1,7 @@
-# Metrorunners · tools/blender/npc/refugio.py — la gente que vive en PM-01: Catalina, Nacho y don Washington (Rosa y Elba quedan solo de archivo), con las piezas de personajes.py.
+# Metrorunners · tools/blender/npc/refugio.py — la gente que vive en PM-01: Catalina, Nacho, don Washington y Hernán, el herido (Rosa y Elba quedan solo de archivo), con las piezas de personajes.py.
 # El mismo filtro que los runners: estilizados, un solo traje, telas de verdad (algodón, lana, mezclilla, gabardina) y nada de disfraz ni cliché.
 # Adentro el aire es limpio: van a cara descubierta y con la mascarilla colgada al cuello. Colores mate y gastados, sin neón; la cruz es verde.
-# Uso (desde la raíz del repo): blender -b -P tools/blender/npc/refugio.py -- <catalina|nacho|rosa|elba|washington> <carpeta .glb> [- lamina.png]
+# Uso (desde la raíz del repo): blender -b -P tools/blender/npc/refugio.py -- <catalina|nacho|rosa|elba|washington|herido> <carpeta .glb> [- lamina.png]
 #   deja p_<cuál>.glb en modelos/trajes; luego: npm run trajes p_<cuál>. En el juego: "cuerpo" en CONFIG.oficios (js/juego/sobrevivientes.js: CUERPOS_PM)
 import sys, os, math
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(AQ), os.path.join(os.path.dirname(AQ), "trajes")]
@@ -204,6 +204,24 @@ def washington():
     colgada(t, "#33383a", "#8d9399", z=1.2)
 
 
+def herido():
+    # Hernán, el que Catalina encontró arriba de City Point: camisa a cuadros, chaleco de lana y jeans, con la pierna derecha rota bajo la rodilla.
+    # Va a cara descubierta: la mascarilla de oxígeno, las tablillas y el cilindro los pone el juego (js/juego/hernan-vista.js)
+    PIEL, LN, LN2, SAN = "#b07f5f", "#5f4a3c", "#46362c", "#3f0d0b"
+    cabeza(PIEL, "#4a433d", ceno=0.55, cejas="#3a322c", iris="#3a2a1c", barba=0.55, melena_kw=dict(vol=0.35, grosor=0.0095, nuca=-0.35, lados=0.0, frente=0.8, n=46, sem=6.0))
+    edad(0.65); manos(PIEL, estilo="fino")
+    pan = pantalon(uso("#3f4c5c", suciedad((-LX, 0.045, 0.44), 0.09, "#4a4038", 0.7, 2.0), suciedad((LX, 0.05, 0.33), 0.075, SAN, 0.95, 4.0), suciedad((LX, -0.03, 0.26), 0.07, SAN, 0.9, 9.0)), r=1.04, sem=4.0, cadera=1.03, mat="mezclilla")
+    botas("#4a3626", "#1f1a16", cana=0.12)
+    cam = cuadros("#7a8792", "#a9a698", "#4a3a3a", 0.03); ancho = lambda z: 0.012 + 0.06 * ss(1.06, 1.26, z)
+    def camisa(p, n):
+        if p.z > 1.262 and abs(p.x) < (p.z - 1.25) * 1.1: return PIEL
+        return (*hexc(cam(p, n)) , "algodon") if isinstance(cam(p, n), str) else cam(p, n)
+    ch = torso(uso(abierta(LN, LN2, camisa, ancho, 0.0), suciedad((0.1, 0.1, 0.99), 0.075, SAN, 0.7, 6.0), suciedad((-0.08, 0.1, 1.08), 0.06, "#2c2822", 0.6, 3.0)), 0.174, 0.12, 0.87, cuello=0.022, tris=3300, sem=7.0, pecho=0.7, cintura=1.06, cadera=1.04, mat="lana")
+    mangas(uso(lambda p, n: cam(p, n), suciedad((AX, 0.03, 0.82), 0.06, SAN, 0.75, 8.0), suciedad((-AX, 0.03, 0.86), 0.06, "#2c2822", 0.6, 5.0)), r=(0.055, 0.051, 0.044), hombro=0.058, sem=4.0, puno=0.009, mat="algodon")
+    t = arbol([ch]); orillas(t, ancho, LN2, (0.89, 0.95, 1.01, 1.07, 1.13, 1.19, 1.25)); RO.botones(t, [(0.0, 0, z) for z in (1.08, 1.02, 0.96)], r_torso, r=0.0075, color="#26211c", mat="plastico", nombre="botonH")
+    cinturon(t, 0.885, "#33261c", 0.034)
+
+
 # telas reales: el detalle fino de cada una al hornear (rugosidad, metal y su trama)
 def _fx_algodon(p, nh, base, k, rug, met, curv, ao):   # tejido plano fino: trama y urdimbre, y canto algo blanqueado
     return mezcla(base, (0.8, 0.8, 0.78), 0.18 * ss(0.12, 0.6, curv)), k * (1 + 0.05 * math.sin(p.z * 2300) * math.sin((p.x + p.y) * 2300) + 0.05 * nz(p * 140)), rug, met, nh + nvec(p * 520) * 0.04
@@ -219,7 +237,7 @@ L.MAT_FX.update({"algodon": _fx_algodon, "lana": _fx_lana, "mezclilla": _fx_mezc
 
 
 from personajes import CRUZ
-S.SOBREVIVIENTES.update({"catalina": (catalina, ((7, 1, 7), 0.5)), "nacho": (nacho, ((11, 1, 7), 0.5)), "rosa": (rosa, ((7, 1, 9), 0.5)), "elba": (elba, ((9, 1, 7), 0.5)), "washington": (washington, ((11, 1, 9), 0.5))})
+S.SOBREVIVIENTES.update({"catalina": (catalina, ((7, 1, 7), 0.5)), "nacho": (nacho, ((11, 1, 7), 0.5)), "rosa": (rosa, ((7, 1, 9), 0.5)), "elba": (elba, ((9, 1, 7), 0.5)), "washington": (washington, ((11, 1, 9), 0.5)), "herido": (herido, ((9, 1, 9), 0.5))})
 
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]; cual, sal = a[0], os.path.abspath(a[1]); lam = os.path.abspath(a[3]) if len(a) > 3 else ""

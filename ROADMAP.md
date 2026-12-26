@@ -24,6 +24,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - **Gente:** Rubén, Catalina, Nacho y don Washington en PM-01, 42 personas con cuerpo propio y conversación con Osvaldo, de Bomberos.
 - **Enemigos:** nueve Pesadillas, el escuadrón propio de City Point (cinco más, por jugar), cinco jefes con tres fases, cinco cacerías, cada una con su final y las dos bestias del Templo, La Zancuda y El Portón.
 - **Personajes:** seis trajes que se cambian en el vestidor de la base, para mujer y hombre, cada uno con su nivel y habilidades; 10 colores y guardado propio que entra a cualquier partida.
+- **Rescate de Catalina:** en City Point está con Hernán, vivo y con la pierna rota; la sala decide si lo carga a PM-01 (se le acaba el aire en el camino) o lo deja. Por jugar.
 - **Refugio:** enfermería, taller, tren y habitaciones con niveles, alijo, tablero y racha de salidas.
 - **Red:** hasta 6 personas, pantalla dividida y un duelo uno contra uno en bruto.
 

@@ -5,7 +5,7 @@
 const SOBREV=new Map(CONFIG.sobrevivientes.map(s=>[s.id,s]));
 const esSobreviviente=id=>SOBREV.has(id);
 // la gente que vive en PM-01 (CONFIG.oficios): cuerpo propio y sin arma (tools/blender/npc/refugio.py). No se eligen en el menú
-const CUERPOS_PM=new Set(Object.values(CONFIG.oficios).map(q=>q.cuerpo)),esDePM=id=>CUERPOS_PM.has(id);
+const CUERPOS_PM=new Set([...Object.values(CONFIG.oficios).map(q=>q.cuerpo),CONFIG.rescates.quienes.medica.hernan.cuerpo]),esDePM=id=>CUERPOS_PM.has(id);
 // los del lore (CONFIG.gente): runners caídos, Topos y comunidades. Cuerpo propio, pero estos sí van armados
 const CUERPOS_GENTE=new Set(Object.values(CONFIG.gente).flatMap(q=>Object.keys(q))),esGente=id=>CUERPOS_GENTE.has(id);
 const cuerpoEntero=id=>esSobreviviente(id)||esDePM(id)||esGente(id); // la ropa viene en el mismo archivo del cuerpo (p_<id>), sin trajes por nivel

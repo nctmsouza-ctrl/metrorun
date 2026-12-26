@@ -20,11 +20,11 @@ function pzPuesta(id,D){
 // lo que va en las manos: la malla cuelga "baja" m más abajo para que no tape la cara
 function pzMano(id){const D=PZA_.lista[id],m=new THREE.Group(),o=piezaMalla(id);o.position.y=-D.baja;m.add(o);return{malla:m,asa:[D.asa[0],D.asa[1]-D.baja,0]};}
 const pzMio=id=>PZV.manos[id]||(PZV.manos[id]={tp:pzMano(id),fp:pzMano(id)});
-const pzFP=()=>{const D=pzLleva(players[0]);return D?pzMio(pzId(D)).fp:null;};
+const pzFP=()=>{const D=pzLleva(players[0]);return D===HER_.peso?herFP():D?pzMio(pzId(D)).fp:null;};
 // la que lleva un compañero (misiones-red.js)
-function pzBulto(o){const D=pzLleva(o);if(!D)return null;const id=pzId(D),M=o.piezas||(o.piezas={});return M[id]||(M[id]=pzMano(id));}
+function pzBulto(o){const D=pzLleva(o);if(!D)return null;if(D===HER_.peso)return herBulto(o);const id=pzId(D),M=o.piezas||(o.piezas={});return M[id]||(M[id]=pzMano(id));}
 // E sin nada cerca: la deja en el suelo (doUse)
-function pzSoltar(){if(!pzLleva(players[0]))return false;zonaHace("deja");return true;}
+function pzSoltar(){if(herSuelta())return true;if(!pzLleva(players[0]))return false;zonaHace("deja");return true;}
 function pzToma(id){if(pzOcupado(players[0])){toast("TIENES LAS MANOS OCUPADAS","#ffb347",true);return;}zonaHace("toma",id);}
 function piezasInstalar(){ // una vez, después de zonasInstalar
   const p=()=>ZONV.p,A=()=>ciclo.alijo,D0=escenas.get("metro-pm01").interactables,en=(que,id)=>!!pzLugar(p(),que,id);
@@ -66,8 +66,8 @@ function pzMarcas(){
 // un cuadro (la llama updZonasPM)
 function updTraidas(t){
   const p=ZONV.p,z=pzPaso(p)?p.z:null,D=pzLleva(players[0]),pz=ciclo.alijo.pz||{};
-  PZV.bulto=D&&!st.inmovil?pzMio(pzId(D)).tp:null;
-  if(PZV.bulto&&CUERPO.bulto!==PZV.bulto||!PZV.bulto&&Object.values(PZV.manos).some(q=>q.tp===CUERPO.bulto))cargarBulto(CUERPO,null);
+  PZV.bulto=!D||st.inmovil?null:D===HER_.peso?herBulto():pzMio(pzId(D)).tp;
+  if(PZV.bulto&&CUERPO.bulto!==PZV.bulto||!PZV.bulto&&(CUERPO.bulto===HERV.manos.yo||Object.values(PZV.manos).some(q=>q.tp===CUERPO.bulto)))cargarBulto(CUERPO,null);
   for(const q of PZV.L){
     const mia=!!z&&z.id===q.id&&z.e===0,luz=t%1.2<0.7;
     q.v.g.visible=mia&&z.l===q.i;q.v.luz.visible=luz;if(q.n){q.n.g.visible=mia&&z.l!==q.i&&!z.v;q.n.luz.visible=luz;}

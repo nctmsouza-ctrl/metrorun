@@ -100,7 +100,7 @@ window.HORA = (() => {
       if (medica().f === RESC_FASE.ola) falla('la oleada de Catalina no termina', medica().ola?.length ?? ''); else di('oleada ganada, vida', Math.round(st.hp));
     },
     async adios() { // qué hacer con el paciente, y que ella nos siga
-      const F = RESC_FASE; for (let k = 0; k < 12 && medica().f !== F.sigue && medica().f !== F.casa; k++) { if (!medica().trato) { await viaja(-40.8, 19.9, -122.8, { s: 6, r: 0.6, corre: false }); if (/HORA|AIRE|PACIENTE|DEJ|DES/i.test(uso())) TESTER.toque('KeyE'); if (k === 0) di('adiós:', uso()); } await corre(3); if (st.inmovil) return; }
+      const F = RESC_FASE; for (let k = 0; k < 12 && medica().f !== F.sigue && medica().f !== F.casa; k++) { if (!medica().trato) { await viaja(-40.8, 19.9, -122.8, { s: 6, r: 0.6, corre: false }); if (/DEJARLO/i.test(uso())) TESTER.toque('KeyQ'); if (k === 0) di('adiós:', uso()); } await corre(3); if (st.inmovil) return; }
       if (medica().f === F.adios) { falla('Catalina no termina de despedirse', uso()); return 'trabado'; } di('trato', medica().trato);
     },
     async llama() { const q = medica(); const v = await viaja(q.x, q.y, q.z, { s: 14, r: 2, corre: false }); if (/QUE TE SIGA/.test(uso())) { TESTER.toque('KeyE'); await corre(1); di('Catalina nos sigue'); } H.pide = v.fin === 'llegué' ? 0 : (H.pide || 0) + 1; if (H.pide > 8) { falla('no logra llegar a Catalina', P(q)); H.pide = 0; return 'trabado'; } },

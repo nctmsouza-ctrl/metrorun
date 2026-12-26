@@ -14,7 +14,7 @@ CONFIG.ojos={
     rene:"3a2a1c",osvaldo:"4a4a3a",yasna:"3f2a1c",benjamin:"4f6a5a",gladys:"2f1f15",wilner:"1c110c",tito:"4a5a5f",marcela:"4a3a2a",cristobal:"2f1f15",hernan:"2f1f15",antonia:"4f6a6a",
     bastian:"4f6a6a",daniela:"3a2a1c",ximena:"2f1f15",maicol:"3a2a1c",lucho:"3a2a1c",yerko:"24160f",camila:"2b1a12",quispe:"24160f",soledad:"2f1f15",rodrigo:"4a5a4a",mireya:"3a2a1c",
     kevin:"4f5a5f",patricio:"4a5a4a",rosalba:"2f1f15",yulimar:"2b1a12",oscar:"4a5a5f",nelson:"2f1f15",deyanira:"1c110c",franco:"3f4f3a",ruth:"4a5a5f",
-    catalina:"2c1a12",nacho:"2f1d14",washington:"3a2a1c",vecina:"5a3d24",trabajador:"4a3020"},
+    catalina:"2c1a12",nacho:"2f1d14",washington:"3a2a1c",vecina:"5a3d24",trabajador:"4a3020",herido:"3a2a1c"},
   // por cabeza (x_c0, x_c1…): [blanco, iris, pupila (1 = dilatada), hacia dónde se le va la mirada (derecha, arriba), cuánto sigue a quien lo ve]
   criaturas:{
     apretados:[["b9b4a0","9a9b94",0.4,0,0,0.9],["b9b4a0","9a9b94",0.4,0,0,0.9],["b9b4a0","9a9b94",0.4,0,0,0.9],["b9b4a0","9a9b94",0.4,0,0,0.9]],

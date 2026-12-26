@@ -29,7 +29,7 @@ evaluar(`
   // guarda, carga y compara: el tablero tiene que decir lo mismo antes y después
   var vuelve = () => { va(0, 0.2, 0); pasa(1); const a = tab(); abre(guarda()); const b = tab(); return { igual: JSON.stringify(a) === JSON.stringify(b), ...b, ...(JSON.stringify(a) === JSON.stringify(b) ? {} : { antes: a }) }; };
   var espera = (r, toca, campana, caza) => ({ ok: r.igual && r.toca === toca && r.dice && r.donde && r.campana === campana && r.caza === caza, ...r });
-  var rescata = o => { const q = M().resc.q[o], F = RESC_FASE; vaA(q); if (M().resc.r[o]) M().resc.r[o].vista = true; usa('resc', 'habla', o); pasa(0.2); pasa(400, () => { if (q.f !== F.ola) return false; mundo(() => { for (const e of q.ola) if (enemies.includes(e)) removeEnemy(e); }); }); if (q.f === F.adios) { todos('resc', 'adios', 'aire'); pasa(60, () => q.f === F.adios); }
+  var rescata = o => { const q = M().resc.q[o], F = RESC_FASE; vaA(q); if (M().resc.r[o]) M().resc.r[o].vista = true; usa('resc', 'habla', o); pasa(0.2); pasa(400, () => { if (q.f !== F.ola) return false; mundo(() => { for (const e of q.ola) if (enemies.includes(e)) removeEnemy(e); }); }); if (q.f === F.adios) { todos('resc', 'adios', 'deja'); pasa(60, () => q.f === F.adios); }
     if (q.f !== F.sigue) return 'quedó en ' + q.f; if (q.de === null) { usa('resc', 'habla', o); pasa(0.1); } Object.assign(q, { x: RESC_PM.x + 1, z: RESC_PM.z + 1, y: 0.2, rastro: [] }); va(RESC_PM.x, 0.2, RESC_PM.z); pasa(3, () => q.f !== F.casa); return hayOficio(W.alijo, o); };
 `);
 const pasos = [

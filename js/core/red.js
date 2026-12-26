@@ -92,7 +92,7 @@ function redComenzar(m,continuar=false){
   $("invitar").hidden=false;
   startGame(continuar);
   estanqueEmpezar();
-  MISR.zona=ZONV.p;MISR.torre=AVZ.a;MISR.estanque=EV.e;MISR.conductor=CON.p;MISR.filtro=FIL.p;MISR.linea=LIN.p;MISR.senal=SEN.p;MISR.caceria=CAZ.p;
+  MISR.resc=RESCV.p;MISR.zona=ZONV.p;MISR.torre=AVZ.a;MISR.estanque=EV.e;MISR.conductor=CON.p;MISR.filtro=FIL.p;MISR.linea=LIN.p;MISR.senal=SEN.p;MISR.caceria=CAZ.p;
   if(m.noc)nocheVe(m.noc,true);
   redInfo();
 }
