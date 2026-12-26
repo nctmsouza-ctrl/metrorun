@@ -2,12 +2,12 @@
    cinePosa(K,P,w) pone el cuerpo entero donde diga P, sin la animación de siempre (w: cuánto manda; menos de 1, se mezcla con ella):
      h, q         dónde está la cadera (en el mundo) y cómo está girada        sp ch nk hd   giros de espalda, pecho, cuello y cabeza [x, y, z]
      mira         punto que busca con la cabeza, hasta donde da el cuello      R, L          cada mano: {c: dónde queda el centro de la palma, d: hacia dónde van los dedos,
-     pR, pL       cada pie: {p: el tobillo, d: la punta, y: hacia arriba, r: la rodilla}         n: hacia dónde mira la palma, codo, dedos: postura de MANOS, corre: del centro al objeto}
+     pR, pL       cada pie: {p: el tobillo, d: la punta, y: el empeine, r: la rodilla, tob: giro del tobillo suelto (manda tobW)}         n: hacia dónde mira la palma, codo, dedos: postura de MANOS, corre: del centro al objeto}
    Manos, pies y rodillas tocan de verdad el suelo, el pecho o lo que tomen: las cosas (filtro, jeringa, radio) van pegadas a la mano que las lleva (cineLleva), nunca al revés.
    El lugar se da en "el escenario" (cineS): m hacia donde se huye, m al costado (del lado de Elisa) y m sobre el suelo, desde donde despierta cada uno.
    Tiempos en segundos de INT.t. Solo navegador. Script clásico: va después de intro-cuadrilla.js y antes de intro-cine.js. */
 "use strict";
-const CP_={cad:35*V,L1:16*V,L2:15*V,palma:[0.012,0.1,0.004],puno:[0.0178,0.094,0.035]}; // palma y puño: de la muñeca al centro, [hacia la palma, hacia los dedos, hacia el pulgar] en m
+const CP_={cad:35*V,L1:16*V,L2:15*V,palma:[0.012,0.1,0.004],puno:[0.0178,0.094,0.035],tobillo:1.15}; // palma y puño: de la muñeca al centro, [hacia la palma, hacia los dedos, hacia el pulgar] en m · tobillo: lo más que dobla, en radianes
 const _cpV=Array.from({length:12},()=>new THREE.Vector3()),_cpQ=Array.from({length:7},()=>new THREE.Quaternion()),_cpE=new THREE.Euler(0,0,0,"YXZ");
 Object.assign(MANOS.P,{
   jeringa:[0,-30,-6,8,12, -8,38,58,34, 0,46,64,36, 7,48,64,36, 12,48,62,34], // empuñada, con el pulgar libre para el émbolo
@@ -36,7 +36,7 @@ function cinePierna(K,s,P){
   const qh=K.hips.getWorldQuaternion(_cpQ[0]),r=_cpV[1].copy(P.r).applyQuaternion(_cpQ[1].copy(qh).invert()),len=d.length(),a=CP_.L1,b=CP_.L2,D=clamp(len,0.12,(a+b)*0.997);d.multiplyScalar(1/Math.max(len,1e-6));
   r.addScaledVector(d,-r.dot(d)).normalize();const co=(a*a+D*D-b*b)/(2*a*D),si=Math.sqrt(Math.max(0,1-co*co)),u=_cpV[2].copy(d).multiplyScalar(co).addScaledVector(r,si),k=_cpV[3].copy(d).multiplyScalar(D).addScaledVector(u,-a).multiplyScalar(1/b);
   tirMiembro(L.th,L.kn,u.x,u.y,u.z,k.x,k.y,k.z,-1,1);
-  L.kn.updateWorldMatrix(true,false);L.an.quaternion.copy(L.kn.getWorldQuaternion(_cpQ[2]).invert().multiply(cineGiro(P.y,P.d,_cpQ[3])));L.to.quaternion.identity();if(P.punta)L.to.rotation.x=P.punta;
+  L.kn.updateWorldMatrix(true,false);L.an.quaternion.copy(L.kn.getWorldQuaternion(_cpQ[2]).invert().multiply(cineGiro(P.y,P.d,_cpQ[3])));if(P.tob&&P.tobW>0)L.an.quaternion.slerp(_cpQ[3].setFromEuler(_cpE.set(...P.tob)),P.tobW);{const g=2*Math.acos(Math.min(1,Math.abs(L.an.quaternion.w))),m=P.tope||CP_.tobillo;if(g>m)L.an.quaternion.slerp(_cpQ[3].identity(),1-m/g);}L.to.quaternion.identity();if(P.punta)L.to.rotation.x=P.punta;
 }
 // el codo queda afuera y el brazo no cruza el tronco; si la mano no alcanza el giro pedido, cede la muñeca y el punto de la palma llega igual (por eso las tres pasadas)
 function cineBrazo(K,s,M){
@@ -102,10 +102,10 @@ function cineYo(K,O,t,n=0){
   if(!n&&t>3&&t<pi&&!alza){P.mira=null;}
   if(sube>0){P.mira=n?S(-8,0,2):t<29.6?_cpV[11].copy(INT.g.cara||S(0.9,0.7,0.9)):cineMiraA(t);P.miraW=sube;}
   // piernas: una estirada y vencida hacia afuera, la otra recogida; con la aguja patean; despiertas, empujan la arena
-  const e=k=>0.5+0.5*Math.sin(t*3.1+k),em=s((t-31.7)/0.3)*(1-s((t-58)/0.6)),pa=Math.sin(u*31)*ag;
+  const e=k=>0.5+0.5*Math.sin(t*3.1+k),em=s((t-31.7)/0.3)*(1-s((t-58)/0.6)),pa=Math.sin(u*31)*ag,flojo=1-Math.max(sube,para); // flojo: el pie cuelga del tobillo; al apoyarse en los codos planta la suela
   const fR=0.72-0.66+atras*0.25+0.3*sube+0.1*em*e(0)+0.09*ag+0.05*pa,fL=0.72-0.55+atras*0.2+0.1*sube+0.12*em*e(2.6)+0.16*ag-0.05*pa;
-  P.pR={p:S(fR,-0.2-0.02*r,0.075),d:D(-0.45+0.2*sube,-0.72*(1-0.7*sube),0.62),y:D(-0.8,0.02,0.45),r:D(-0.15,-0.5+0.3*sube,0.85)};
-  P.pL={p:S(fL,0.17+0.02*r,0.075),d:D(-0.55,0.55*(1-0.6*sube),0.68),y:D(-0.85,-0.02,0.42),r:D(-0.1,0.55-0.35*sube,0.9)};
+  P.pR={p:S(fR,-0.2-0.02*r,0.075),d:D(-0.94,-0.24,0.05),y:D(0.05,0,1),tob:[-0.42-0.3*ag+0.1*pa,-0.1,0.16],tobW:flojo,tope:lerp(0.85,CP_.tobillo,para),r:D(-0.15,-0.5+0.3*sube,0.85)};
+  P.pL={p:S(fL,0.17+0.02*r,0.075),d:D(-0.95,0.2,0.05),y:D(0.05,0,1),tob:[-0.3-0.3*ag-0.1*pa,0.08,-0.12],tobW:flojo,tope:lerp(0.85,CP_.tobillo,para),r:D(-0.1,0.55-0.35*sube,0.9)};
   // manos: caídas en la arena, distintas; se clavan con la aguja; después sostienen el cuerpo, y la derecha recibe la radio
   const cl=s((u-pi)/0.12)*(1-s((u-pi-2.2)/0.6)),apo=sube,xR=lerp(0.84,1.32,apo)+atras,xL=lerp(1.0,1.36,apo)+atras,y0=0.028;
   P.R={c:S(xR+0.02*r,lerp(-0.5,-0.4,apo)-0.05*ag,y0+0.05*Math.max(0,r)),d:D(-0.75+0.2*apo,-0.62,-0.05),n:apo>0.3?D(0,0,-1):D(0.1,0.25,lerp(1,-1,s(cl*3))),codo:[0.75,-0.1,0.65],dedos:cl>0.2?"garra":apo>0.3?"palma":"floja"};
@@ -152,7 +152,7 @@ function cineElisa(K,O,t){
   const q=cineGiro(new THREE.Vector3(dir.x*Math.sin(inc*0.35),Math.cos(inc*0.35),dir.z*Math.sin(inc*0.35)),dir);
   const cara=cineDe(Y.head,0,0.1,-0.1),pecho=cineDe(Y.chest,0,0.09,-0.13),P={h,q,sp:[-inc*0.6,0.05*b,0.03*r],ch:[-inc*0.65+0.02*b,0.04*r-0.1*cae,-0.04*r],mira:cara};
   // rodilla derecha en la arena, pie izquierdo plantado del lado de mi cadera
-  P.pR={p:S(1.3,l+0.36,0.085),d:D(0.05,-0.25,-1),y:D(0.02,1,-0.15),r:D(0.12,-0.75,-0.6),punta:0.7};P.pL={p:S(0.88,l-0.24,0.09),d:D(-0.12,-1,0),y:D(0,0,1),r:D(-0.12,-0.85,0.6)};
+  P.pR={p:S(1.3,l+0.36,0.14),d:D(0.05,0.55,-0.85),y:D(0.02,-0.85,-0.55),r:D(0.12,-0.75,-0.6),punta:0.7};P.pL={p:S(0.88,l-0.24,0.09),d:D(-0.12,-1,0),y:D(0,0,1),r:D(-0.12,-0.85,0.6)};
   // hacia dónde mira mi cara, y la suya
   const mf=new THREE.Vector3(0,0,-1).applyQuaternion(Y.head.getWorldQuaternion(_cpQ[0])),mu=new THREE.Vector3(0,1,0).applyQuaternion(_cpQ[0]);
   // mirar atrás, a los suyos
