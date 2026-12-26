@@ -23,6 +23,10 @@ const path = require("path"), { chromium } = require("playwright");
     await pesTrae("apretados"); const V = PESV.L.apretados, antes = claves(); await programas(V.mallas[0]); const nuevas = [...claves()].filter(k => !antes.has(k)); ok("listaDeVerdad", V.listo && !nuevas.length && renderer.info.programs.every(q => !q.program || q.isReady()), { nuevas: nuevas.length });
     // un ataque avisado en el piso usa los programas ya hechos
     let normales = 0; AVPS.cal.traverse(m => { if (m.geometry?.attributes.normal) normales++; }); ok("avisosComoLosDeVerdad", !normales, { normales });
+    // lo que nadie previó espera afuera, se arma aparte y después se dibuja sin armar nada más
+    const nue = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.31, defines: { STANDARD: '', RARO: 7 } })), k = puertaFirma(nue.geometry, nue.material, nue, false); const no = !PUERTA.ya.get(nue.material);
+    PUERTA.cola.push({ S: scene, som: false, m: nue.material, k, o: nue }); puertaPaso(5); const espera = !puertaVacia() || PUERTA.ya.get(nue.material)?.has(k); for (let i = 0; i < 400 && !puertaVacia(); i++) await espera_(25); const L1 = claves(); await programas(nue);
+    ok("puertaDejaPasar", no && espera && puertaVacia() && PUERTA.ya.get(nue.material).has(k) && [...claves()].every(q => L1.has(q))); const inst = new THREE.InstancedMesh(nue.geometry, nue.material, 2); ok("puertaDistingue", puertaFirma(inst.geometry, inst.material, inst, false) !== k);
     return R;
   });
   let mal = 0; for (const k in r) { if (!r[k][0]) mal++; console.log(`${r[k][0] ? "✔" : "✗"} preparar.${k}`, JSON.stringify(r[k][1] || {})); }
