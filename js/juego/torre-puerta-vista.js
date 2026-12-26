@@ -133,9 +133,9 @@ const ptaOye=(k,q,v=1,o)=>{const n=v*clamp(1.2-Math.hypot(st.x-q.x,st.z-q.z)/60,
 function ptaSuceso(e){
   const Q=PTA_Q.afirma,mio=e.j===undefined?false:typeof e.j==="object"?e.j===players[0]:misMio(e.j)===0,nom=()=>enRed?misNombre(typeof e.j==="object"?e.j.id:e.j):"";
   switch(e.t){
-    case"puerta":PTAV.dijo=false;radio("LA PUERTA DE LA ESQUINA QUEDÓ SOLA","Cayó. Pero la puerta de la esquina la sostenía él, y vienen más.","#ffb347");rubenDice("pt_vienen",true);avzMarcaPuerta();return true;
+    case"puerta":PTAV.dijo=false;radio("VIENEN MÁS POR LA ESQUINA","Cayó. La puerta de la esquina quedó sola y vienen más. Bajen la cortina.","#ffb347");avzMarcaPuerta();return true;
     case"pta_baja":ptaOye("cadena",PTA_Q.baja,1);ptaOye("cruje",PTA_Q.baja,0.8);return false;
-    case"pta_cerrada":ptaOye("clang",Q,2);ptaOye("escombro",Q,0.7);st.shake=Math.max(st.shake,0.2);rubenDice("pt_traba",true);toast("ABAJO · ESA CORTINA SOLA NO AGUANTA","#ffb347",true);return false;
+    case"pta_cerrada":ptaOye("clang",Q,2);ptaOye("escombro",Q,0.7);st.shake=Math.max(st.shake,0.2);toast("LA CORTINA SOLA NO AGUANTA · TRÁBALA CON LA TRANCA DEL LOCAL DE AL LADO Y LA MÁQUINA DE BEBIDAS","#ffb347",true);return false;
     case"pta_afirma":if(!mio)toast(nom()+" ESTÁ AFIRMANDO LA PUERTA","#83ffd7",true);return false;
     case"pta_toma":sfx("recoge");toast(mio?"CRÚZALA EN LOS GANCHOS, ENTRE GOLPE Y GOLPE":nom()+" TRAE LA TRANCA","#e8dcc0",true);return false;
     case"pta_aviso":for(let i=0;i<4;i++)audLuego(()=>ptaOye("pisada",Q,0.5+i*0.18),i*330);ptaOye("ruge",Q,e.n>1?0.8:0.45);return false;
@@ -152,7 +152,7 @@ function ptaSuceso(e){
     case"pta_queda":
       ptaOye("martillazo",Q,1);PTAV.golpe=0.8;PTAV.bate=[1.9,3.3,5.2]; // golpean igual, tres veces más, y no se mueve
       toast("SUÉLTENLA · SE SOSTIENE SOLA","#9dffc9",true);return true;
-    case"pta_radio":sfx("radio");_noiseBurst(1.8,2000,"bandpass",1,0.07,1200);radio("","... kzzz ... —co más ... kzzzz ...","#c9b48a","UNA RADIO ROTA · CANAL DE PM-01");rubenDice("pt_radio",true);return true;
+    case"pta_radio":sfx("radio");_noiseBurst(1.8,2000,"bandpass",1,0.07,1200);radio("","... kzzz ... kzzzz ...","#c9b48a","UNA RADIO ROTA · CANAL DE PM-01");return true;
   }
 }
 const avzMarcaPuerta=()=>toast("PLANTA BAJA · LA ENTRADA DE LA ESQUINA, HACIA LA AVENIDA","#e8dcc0");

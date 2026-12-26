@@ -17,7 +17,7 @@ const PTA_Q={
   tranca:{...PTA_.tranca,r:1.5}};
 const PTA_GIRO=(()=>{const a=ptaP(0,0),b=ptaP(0,-1);return Math.atan2(a.x-b.x,a.z-b.z);})(); // de espaldas a la calle
 const ptaNueva=(g,ganada)=>({f:!ganada?0:[1,2].includes(g)?1:[3,4].includes(g)?g:5,baja:0,cede:0,pone:0,tranca:g===3||g===4,maq:g===3||g===4?1:0,at:new Map(),gol:0,n:0,quedan:0,dado:0,ola:0,solo:0,frase:0});
-const ptaVa=a=>a.pta.f>=PTA_F.cae&&a.pta.f<=PTA_F.radio;
+const ptaVa=a=>a.pta?.f>=PTA_F.cae&&a.pta.f<=PTA_F.radio;
 const ptaMaq=p=>ptaP(PTA_MEDIO,-lerp(PTA_.maquina.desde,PTA_.maquina.hasta,p.maq)); // el centro de la máquina
 const ptaEmpuja=p=>{const d=lerp(PTA_.maquina.desde,PTA_.maquina.hasta,p.maq);return{...ptaP(PTA_MEDIO,-d-0.98),r:0.85};};
 const ptaTranca=a=>a.pta.tranca||[...a.cargas.values()].includes("tranca")?null:a.sueltas.tranca?{...a.sueltas.tranca,r:1.5}:PTA_Q.tranca;
