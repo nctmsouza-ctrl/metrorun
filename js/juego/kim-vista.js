@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/kim-vista.js — el casillero de Kim: el puesto de runner que Rubén nunca le quiso dar. Está en PM-01 desde el primer día, a su espalda, cerrado y sin una mota de polvo.
    Si alguien lo mira, Rubén corta. Lo abre él mismo al final de «Último turno» (conductor-boca-vista.js) y así queda: adentro están los papeles en que ella le pedía salir, cada uno con su NO, y el último, que él no alcanzó a contestar.
-   Qué fue de ella no se cuenta nunca (docs/refugio-y-campana.md).
+   Qué fue de ella no se sabe hasta el final de «Señal» (docs/refugio-y-campana.md).
    Solo navegador. Script clásico: va después de linea-vista.js. */
 "use strict";
 CONFIG.kim={x:57.42,y:-6.85,z:-52.62,giro:-Math.PI/2,w:0.46,h:1.86,d:0.48};
@@ -39,9 +39,11 @@ function kimPapeles(g,mete){
   const l=KIMV.luz=glow(0xffe2b0,0.5,0.8,0);l.position.set(0,1.3,-0.05);g.add(l);
 }
 // la llama updBoca
-function kimPuerta(dt){const P=KIMV.puerta;if(!P)return;const a=btvAbierto()?-1.95:0;P.rotation.y+=(a-P.rotation.y)*Math.min(1,1.6*dt);KIMV.luz.material.opacity=0.22*clamp(-P.rotation.y-0.4,0,1);}
+const kimAbierto=()=>btvAbierto()&&!senCerro(); // Rubén lo cierra si no le cuentan lo de Kim (senal-final.js)
+function kimPuerta(dt){const P=KIMV.puerta;if(!P)return;const a=kimAbierto()?-1.95:0;P.rotation.y+=(a-P.rotation.y)*Math.min(1,1.6*dt);KIMV.luz.material.opacity=0.22*clamp(-P.rotation.y-0.4,0,1);}
 function kimMira(){
-  if(btvAbierto()){sfx("interact");toast("«HOY VOY IGUAL. VUELVO A LA ONCE. KIM» · ESE NO TIENE RESPUESTA","#d9c9a0");return;}
+  if(senCerro()){sfx("interact");toast("«KIM» · RUBÉN GUARDÓ SUS COSAS","#d9c9a0");return;}
+  if(kimAbierto()){sfx("interact");toast("«HOY VOY IGUAL. VUELVO A LA ONCE. KIM» · ESE NO TIENE RESPUESTA","#d9c9a0");return;}
   sfx("cruje",{v:0.35});toast("«KIM» · CERRADO CON CANDADO · NO TIENE POLVO","#d9c9a0");
   if(!KIMV.mira++)rubenDice("kim_casillero",true);
 }

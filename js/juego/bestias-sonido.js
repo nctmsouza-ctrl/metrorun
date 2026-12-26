@@ -3,7 +3,7 @@
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const BSO={oye:320,vol:.42,pisa:{zancuda:.55,porton:1.15},tono:{zancuda:[78,92,74,60],porton:[52,58,46,38]}, // m hasta donde se oyen · volumen general · peso de cada pisada · grito, segundo grito, rugido y muerte (Hz)
-  dice:{mirada:"No te muevas",portazo:"Cruza por el hueco",inhala:"Corre hacia afuera",grito:"Salta las ondas"}}; // solo la primera vez que hace cada uno
+  dice:{mirada:"No te muevas",portazo:"Cruza por el hueco",inhala:"Corre hacia afuera",zarpazo:"Sal de la terraza",asoma:"Cuando baje la cara, dispárale",abrazo:"Adentro, a la sala",grito:"Salta las ondas"}}; // solo la primera vez que hace cada uno
 const _bsDicho=new Set();
 const besLej=(x,z)=>{const d=Math.hypot(st.x-x,st.z-z);return clamp(1.12-d/BSO.oye,0,1)**1.6;};
 function besRuido(v,f0,f1,T,q=.8,tipo="lowpass"){
@@ -30,6 +30,7 @@ function besSuena(V,n,d){
     else if(n==="ruge"){besVoz(2.4,H[2],1.5*l);R(.8,240);}
     else if(n==="vence"){besVoz(3.6,H[3],1.5*l);sfx("muereGigante",{v:l});R(.8,240);}
     else if(n==="nota"){besVoz(.9,H[3]*1.1,.6*l);}
+    else if(n==="ronca"){besRuido(.9*l,150,420,2.6,2.2,"bandpass");besTono(.5*l,38,52,2.4,"triangle",1);}
     else if(n==="toma"||n==="abre")besRuido(.9*l,260,700,.9,1.4,"bandpass");
     else if(n==="traga"){besRuido(1.5*l,240,900,d.T,.9,"bandpass");besTono(.4*l,44,60,d.T,"triangle",.6);}
     else if(n==="sopla"){besRuido(2*l,1600,160,1,.7);R(.6,110);}
@@ -55,8 +56,8 @@ function besPisa(V,P,f){besPolvo(P.pos.x,P.pos.z,V.k==="zancuda"?.55*f:1.5*f,P.p
 function besPega(V,P,M){const f=M.peso||1;besPolvo(P.pos.x,P.pos.z,1.5*f,P.pos.y);besPolvo(P.pos.x,P.pos.z,f,P.pos.y);puff(P.pos.x,P.pos.y+.4,P.pos.z,16,0x6a6258,11,7,16,.8);besSuena(V,"mano",{x:P.pos.x,z:P.pos.z,f});}
 // [nombre, ...] como sale de besEscribeE
 function besSuceso(V,a,edad){
-  const n=a[0];
-  if(n==="tierra"){const f=a[3]||1;for(let i=0;i<7;i++){const g=i/7*6.283;besPolvo(a[1]+Math.sin(g)*14,a[2]+Math.cos(g)*14,f);}besSuena(V,"tierra",{x:a[1],z:a[2]});}
+  const n=a[0];besDonde(V);
+  if(n==="tierra"){const f=a[3]||1;for(let i=0;i<7;i++){const g=i/7*6.283;const x=a[1]+Math.sin(g)*14,z=a[2]+Math.cos(g)*14;besPolvo(x,z,f,besPi(x,z));}besSuena(V,"tierra",{x:a[1],z:a[2]});}
   else if(n==="ataque"){const x=BSO.dice[a[1]];if(x&&!_bsDicho.has(a[1])&&Math.hypot(st.x-V.b.x,st.z-V.b.z)<130){_bsDicho.add(a[1]);toast(x,"#e8dcc0");}}
   else if(n==="balas")besBalas(V);
   else if(edad<1.2)besSuena(V,n,{T:+a[1]||1});

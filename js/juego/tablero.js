@@ -53,7 +53,7 @@ function tabEstanque(A,m){
   const e=m.estanque;
   return{id:"estanque",de:"Catalina",nombre:"Agua",donde:TAB_EV,pide:"Queda agua para un día. Marín dejó la bomba de la Cámara 3 a medio armar, en La Colonia.",
     estado:e.fase===3?"hecha":e.fase||e.sello||e.leida?"va":"hay",
-    ahora:()=>e.fase===5?e.av<1?"Bajen a la grieta, en el fondo de la piscina B, y tápenla.":"Decidan qué hacer con él, abajo, junto a la grieta.":e.fase===4?"Uno gira la llave junto a la escalera para secar la calle. El resto, que no se le acerque.":e.fase===2?"¡Se abrió la pared! Suban con el agua.":e.fase===1?"La bomba está armada. Lleguen a la palanca sin correr ni disparar.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
+    ahora:()=>e.fase===4?"Cierren el desagüe con la tapa: cuélguenla de la grúa y calmen la corriente con los volantes.":e.fase===2?"Con el agua alta casi no se le ve. Cuando la cámara se seca queda tirado: denle en la cara.":e.fase===1?"La bomba está armada. Lleguen a la palanca sin correr ni disparar.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
     paga:()=>"+"+EQ_.xp+" XP y agua en la llave"};
 }
 function tabLinea(A,m){
@@ -77,10 +77,11 @@ function tabFiltro(m){
 }
 function tabSenal(m){
   const p=m.senal,F=SEN_F,T={x:SEN_.portal.x,z:SEN_.portal.z};
-  return{id:"senal",de:"Rubén",nombre:"Señal",donde:p.fase<F.corre?T:tabPm(),
+  return{id:"senal",de:"Rubén",nombre:"Señal",donde:p.fase>F.novia&&Array.isArray(p.ani)?{x:p.ani[0],z:p.ani[2]}:p.fase<F.corre?T:tabPm(),
     pide:"El tren tiene corriente, vía y la reja abierta, y nadie sabe a dónde ir. Ariel estaba terminando una antena en lo alto del Templo. Hay que terminarla.",
     estado:p.fase===F.hecha?"hecha":p.fase||p.vista?"va":p.abierta?"hay":"falta",antes:"Primero, «Último turno».",
-    ahora:()=>p.fase===F.cuelga?"Cuelguen su credencial en el tablero de los runners.":p.fase===F.carga?"El tren tiene poco espacio. Decidan en el andén qué se sube.":p.fase===F.corre?"¡Vuelvan a PM-01! Sigan las flechas de Ariel.":p.fase===F.conecta?"Uno sostiene la conexión. El resto, que no lleguen a la antena.":"Suban al mirador del Templo. Sigan el cable de Ariel.",
+    ahora:()=>p.fase===F.cuenta?"Rubén quiere saber qué pasó arriba. Decidan si se lo cuentan.":p.fase===F.cuelga?"Cuelguen su credencial en el tablero de los runners.":p.fase===F.carga?"El tren tiene poco espacio. Decidan en el andén qué se sube.":p.fase===F.corre?"Vuelvan a PM-01. Las flechas de Ariel marcan el camino.":p.fase===F.conecta?"Sostengan la conexión de la antena, en el mirador."
+      :p.fase===F.porton?"Peleen en el mirador. Las terrazas se le ponen a tiro; la sala, no tanto.":p.fase===F.sube?Array.isArray(p.ani)?"Quedó algo en el suelo, donde cayó.":"Suban al mirador del Templo. Sigan el cable de Ariel.":"Ella no deja pasar a nadie. Hay que enfrentarla en la explanada.",
     paga:()=>"+"+SEN_.xp+" XP y el tren cargado"};
 }
 // repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, y ahí empieza (cazEmpieza, caceria.js)

@@ -1,41 +1,49 @@
-/* Metrorunners · js/juego/senal.js — reglas de «Señal», la última misión de la campaña: terminar la antena que Ariel dejó a medias en lo alto del Templo.
-     sube     al mirador del Templo, siguiendo el cable de Ariel. Pelea baja con Pesadillas
-     conecta  hay que sostener la conexión: despierta la plaza, y La Prometida y El Portón dejan su ronda y vienen a mirar. En grupo, uno sostiene y los demás cubren; solo, una cosa y después la otra
-     aguanta  (dentro de conecta, p.agu>0) la señal YA salió y Rubén pide un poco más, porque espera oír a Kim. Nadie dice que se puede soltar. fin: suelta (la soltaron), cae (cayó sosteniéndola) o agota (se quemó en sus manos)
-     corre    la ruta de la intro hasta PM-01: al principio las dos tiran pedazos de calle, después viene La Jauría por detrás. El que cae vuelve a la última flecha de Ariel. Lo decidido antes cambia la calle (senCalle)
-     carga    la sala vota qué se sube al tren · cuelga: la credencial en el gancho vacío · hecha: el tren queda listo, y no parte
-   LOS JEFES DEL TEMPLO van en CONFIG.senal.jefes, en orden: explanada, nave y torre. Con "quien" puesto (el nombre de un jefe de spawnZombieAt) sale al acercarse, y la antena
-   no conecta hasta vencerlos. Vacío, se pasa de largo.
-   Sin pantalla ni guardado (senal-vista.js): corre igual en el servidor. Reusa la huida de la intro (intro.js, intro-jefes.js) con su propio estado, p.hui. Script clásico: va después de filtro.js. */
+/* Metrorunners · js/juego/senal.js — reglas de «Señal», la última misión de la campaña: terminar la antena que Ariel dejó a medias en lo alto del Templo, y lo que hay que pasar para llegar.
+     novia    en la explanada, La Prometida: era Millaray. Al que entra lo va a buscar. No se cura al perderlos de vista; solo un poco cada vez que alguien cae. Queda su anillo en el suelo
+     sube     al mirador, siguiendo el cable de Ariel. El Portón duerme en el techo: despierta con alguien arriba
+     porton   la pelea en el mirador (bestia-techo.js). El que cae vuelve al final del caracol
+     conecta  ya sin nadie que moleste, hay que sostener la antena. p.agu>0: la señal YA salió y Rubén pide un poco más, porque espera oír a Kim. Nadie dice que se puede soltar. fin: suelta o agota
+     corre    Rubén se despidió y apagó su radio. Ahí se oye a Kim (p.kim): él no la oyó. La vuelta a PM-01 es por calles vacías, con lo decidido antes a la vista (senCalle).
+              Con SEN_.vuelta.corre en true es la carrera de antes: grupos al paso, La Jauría por detrás y El Ahogado en su agua
+     carga    la sala vota qué se sube al tren · cuelga: la credencial en el gancho vacío
+     cuenta   junto a Rubén, la sala vota si le cuentan lo de Kim. Queda en p.dice y se guarda · hecha: el tren queda listo, y no parte
+   LOS JEFES DEL TEMPLO van en CONFIG.senal.jefes, en orden: explanada, nave y torre. Con "quien" puesto (el nombre de un jefe de spawnZombieAt) sale al acercarse, y El Portón
+   no despierta hasta vencerlos. Vacío, se pasa de largo.
+   Sin pantalla ni guardado (senal-vista.js, senal-final.js): corre igual en el servidor. Reusa la ruta de la intro (intro.js, intro-jefes.js) con su propio estado, p.hui. Script clásico: va después de filtro.js. */
 "use strict";
-const SEN_=CONFIG.senal,SEN_FIN=["suelta","cae","agota"],SEN_F={sube:0,conecta:1,corre:2,carga:3,cuelga:4,hecha:5},SEN_LADOS=["remedios","herramientas"];
+const SEN_=CONFIG.senal,SEN_V=2,SEN_FIN=["suelta","agota"],SEN_F={novia:0,sube:1,porton:2,conecta:3,corre:4,carga:5,cuelga:6,cuenta:7,hecha:8},SEN_LADOS=["remedios","herramientas"],SEN_DICE=["cuenta","calla"];
 const senHuida=()=>({fase:INT_F.huida,r:1,t:0,malos:[],tras:null,punto:new Map(),caidas:new Map(),grupo:0,turno:0,espera:SEN_.ataca.espera,zarpa:3,zult:null,aho:null});
 const senCred=L=>(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof q[0]==="string"&&q[0]&&typeof q[1]==="string"&&!!vocInfo(q[1])).slice(0,SEN_.credenciales).map(q=>[q[0].slice(0,20),q[1]]);
-// agu: s que se lleva aguantando con la señal ya afuera · fr: cuántas veces ha pedido más · libre: s sin nadie en la antena · tanda: s para que suban otras · cayo: el que la tenía se cayó
-const senSuelto=()=>({agu:0,fr:0,libre:0,tanda:0,cayo:false});
-// g: lo guardado. Quien cerró el juego arriba o en la carrera vuelve a subir, con la conexión adelantada
+const senParteDe=v=>Number.isFinite(v)?clamp(v,0.05,1):1;
+// agu: s que se lleva aguantando con la señal ya afuera · fr: cuántas veces ha pedido más · libre: s sin nadie en la antena
+const senSuelto=()=>({agu:0,fr:0,libre:0});
+// g: lo guardado. Lo de antes de que estuvieran La Prometida y El Portón (sin v) empieza de nuevo. Quien cerró el juego en la vuelta aparece ya en PM-01
 function nuevaSenal(g){
-  g=g&&typeof g==="object"?g:{};
-  const lleva=SEN_LADOS.includes(g.lleva)?g.lleva:"",cred=senCred(g.cred);let fase=[3,4,5].includes(g.fase)?g.fase:0;
-  if(fase>3&&!lleva)fase=3;if(fase===5&&!cred.length)fase=4;
-  return{abierta:fase>0,fase,vista:fase>0||g.vista===true,carga:fase>0?1:clamp(Number(g.carga)||0,0,SEN_.guarda),lleva:fase>3?lleva:"",cred:fase>3?cred:[],venc:(Array.isArray(g.venc)?g.venc:[]).filter(k=>SEN_.jefes.some(q=>q.id===k)),
-    fin:fase>2&&SEN_FIN.includes(g.fin)?g.fin:"",...senSuelto(),hay:false,traba:false,ola:false,nOla:0,eli:0,solo:0,puebla:false,jefe:null,malos:[],manos:new Map(),va:new Set(),llego:0,votos:new Map(),votoT:0,hui:senHuida()};
+  g=g&&typeof g==="object"?g:{};const F=SEN_F,va=g.v===SEN_V,kim=va&&g.kim===true;
+  const lleva=SEN_LADOS.includes(g.lleva)?g.lleva:"",cred=senCred(g.cred),dice=SEN_DICE.includes(g.dice)?g.dice:"";let f=va&&Number.isInteger(g.fase)&&g.fase>=0&&g.fase<=F.hecha?g.fase:0;
+  if(f===F.porton)f=F.sube;if(f===F.corre)f=kim?F.carga:F.conecta;if(f>F.carga&&!lleva)f=F.carga;if(f>F.cuelga&&!cred.length)f=F.cuelga;if(f===F.hecha&&!dice)f=F.cuenta;
+  return{abierta:f>0,fase:f,vista:f>0||g.vista===true,nov:f?0:senParteDe(g.nov),por:f>F.porton?0:senParteDe(g.por),ani:f>0&&va&&g.ani===1?1:0,kim:f>F.conecta,carga:f>F.conecta?1:clamp(Number(g.carga)||0,0,SEN_.guarda),lleva:f>F.carga?lleva:"",cred:f>F.carga?cred:[],dice:f===F.hecha?dice:"",
+    venc:(Array.isArray(g.venc)?g.venc:[]).filter(k=>SEN_.jefes.some(q=>q.id===k)),fin:f>F.conecta&&SEN_FIN.includes(g.fin)?g.fin:"",...senSuelto(),
+    hay:false,eli:0,solo:0,puebla:false,despT:0,nadie:0,notado:false,prendio:false,callo:false,muerta:null,jefe:null,malos:[],manos:new Map(),va:new Set(),llego:0,votos:new Map(),votoT:0,hui:senHuida()};
 }
-const senGuardado=p=>({fase:p.fase<3?0:p.fase,vista:p.vista,carga:p.fase===2?SEN_.guarda:Math.min(p.carga,SEN_.guarda),lleva:p.lleva,cred:p.cred,venc:p.venc,fin:p.fin});
-const senFoto=p=>({abierta:p.abierta,fase:p.fase,vista:p.vista,carga:Math.floor(p.carga*50)/50,lleva:p.lleva,cred:p.cred,venc:p.venc,hay:p.hay,traba:p.traba,ola:p.ola,eli:p.eli,fin:p.fin,agu:Math.ceil(p.agu*2)/2,man:[...p.manos.keys()],va:[...p.va],caidas:[...p.hui.caidas],votos:[...p.votos],votoT:Math.ceil(p.votoT)});
+const senDos=v=>Math.round(v*100)/100;
+const senGuardado=p=>({v:SEN_V,fase:p.fase,vista:p.vista,nov:senDos(p.nov),por:senDos(p.por),ani:p.ani?1:0,kim:p.kim,carga:Math.min(p.carga,SEN_.guarda),lleva:p.lleva,cred:p.cred,dice:p.dice,venc:p.venc,fin:p.fin});
+const senFoto=p=>({abierta:p.abierta,fase:p.fase,vista:p.vista,ani:p.ani,kim:p.kim,carga:Math.floor(p.carga*50)/50,lleva:p.lleva,cred:p.cred,dice:p.dice,venc:p.venc,hay:p.hay,eli:p.eli,fin:p.fin,agu:Math.ceil(p.agu*2)/2,man:[...p.manos.keys()],va:[...p.va],caidas:[...p.hui.caidas],votos:[...p.votos],votoT:Math.ceil(p.votoT)});
 const senAbre=(p,f,c)=>{p.abierta=TUNEL.on&&(p.fase>0||f.fase===FIL_F.hecha&&c.fase===CON_FASE.hecha);};
-const senViva=()=>{const p=MISR.senal;return!!p&&(p.fase===SEN_F.conecta||p.fase===SEN_F.corre);}; // los jefes de la noche no aparecen
-const senCorre=()=>MISR.senal?.fase===SEN_F.corre;                                             // la ciudad también: en la calle solo está lo de la carrera
+// mientras se está en eso no aparecen los jefes de la noche
+const senViva=()=>{const p=MISR.senal,F=SEN_F;return!!p&&!!p.abierta&&(p.fase===F.corre||p.fase<F.corre&&p.puebla);};
+const senCorre=()=>MISR.senal?.fase===SEN_F.corre; // la ciudad tampoco: en la calle solo está lo de la vuelta
 
 /* ---- lugares ---- */
 const senZona=s=>{const Z=SEN_.zona;return!s.pm&&s.x>Z.x0&&s.x<Z.x1&&s.z>Z.z0&&s.z<Z.z1;};
 const senVivo=j=>j.st.hp>0&&!j.st.inmovil;
-const senArriba=s=>senZona(s)&&s.y>SEN_.antena.y-2.5&&Math.hypot(s.x-SEN_.antena.x,s.z-SEN_.antena.z)<16;
+const senArriba=s=>senZona(s)&&s.y>SEN_.antena.y-2.5&&s.x>-797;
 const senJunto=(j,r=SEN_.antena.r)=>senVivo(j)&&Math.hypot(j.st.x-SEN_.antena.x,j.st.z-SEN_.antena.z)<=r&&Math.abs(j.st.y-SEN_.antena.y)<2;
 const senCerca=(j,q,m=0)=>senVivo(j)&&enMetro(j)&&Math.hypot(j.st.x-q.x,j.st.z-q.z)<=q.r+m&&Math.abs(j.st.y-q.y)<2.6;
 // lo que la sala subió al tren mejora la enfermería (enfermeria.js) o el taller (taller.js). Sale de la misión en cada paso, así vale también para quien ya había votado
 const senalDon=(A,p)=>{A.lleva=p.lleva;};
 const senListo=p=>SEN_.jefes.every(q=>!q.quien||p.venc.includes(q.id)); // sin jefes pendientes
+const senRuben=()=>({x:CONFIG.ruben.x,y:CONFIG.ruben.y,z:CONFIG.ruben.z,r:SEN_.cuenta.r});
 // lo que cambia en la calle con lo que la sala decidió en las otras misiones. Sin dato, valor neutro: "" o false
 let senMis=()=>MISR; // en el navegador, las de esta partida (senal-vista.js)
 function senCalle(){const m=senMis();return{luz:m.torre?.luz||"",topos:m.conductor?.trato||"",agua:m.estanque?.destino||"",elisa:m.filtro?.destino||""};}
@@ -44,70 +52,64 @@ const senNombre=j=>String(j.nombre||(typeof prog!=="undefined"&&prog.nombre)||"R
 const senColgo=(p,j)=>p.cred.some(q=>q[0]===senNombre(j)&&q[1]===senVoc(j));
 
 /* ---- lo que hace cada uno ---- */
+// un voto de la sala: el primero echa a andar el reloj
+function senVota(p,j,id){const primero=!p.votos.size;if(primero)p.votoT=SEN_.voto;p.votos.set(j.id,id);return{t:"voto",j,id,primero};}
 function senUsar(p,j,que,dato){
   if(que==="suelta"){p.manos.delete(j.id);return null;}
-  if(!senVivo(j))return null;
-  if(que==="liga"){if(p.abierta&&p.fase<=SEN_F.conecta&&senListo(p)&&senJunto(j,SEN_.antena.r+MIS_.cerca))p.manos.set(j.id,1);return null;}
-  if(que==="aire"){if(p.fase===SEN_F.corre&&p.va.has(j.id))senCae(j);return null;} // se quedó sin aire (lo lleva su PC)
+  if(!senVivo(j))return null;const F=SEN_F;
+  if(que==="anillo"){if(!Array.isArray(p.ani)||p.fase<F.sube||enMetro(j)||Math.hypot(j.st.x-p.ani[0],j.st.z-p.ani[2])>SEN_.novia.toma+MIS_.cerca)return null;p.ani=1;return{t:"anillo",j};}
+  if(que==="liga"){if(p.abierta&&p.fase===F.conecta&&senListo(p)&&senJunto(j,SEN_.antena.r+MIS_.cerca))p.manos.set(j.id,1);return null;}
+  if(que==="aire"){if(p.fase===F.corre&&p.va.has(j.id))senCae(j);return null;} // se quedó sin aire (lo lleva su PC)
   if(que==="topos"){ // la salida de Los Topos: se baja en una y se sale en la otra
     const T=SEN_.topos,a=senEn(T.entra,T.lado),b=senEn(T.sale,T.lado*0.6);
-    if(p.fase!==SEN_F.corre||senCalle().topos!=="cambio"||enMetro(j)||Math.hypot(j.st.x-a.x,j.st.z-a.z)>T.r+MIS_.cerca)return null;
+    if(p.fase!==F.corre||senCalle().topos!=="cambio"||enMetro(j)||Math.hypot(j.st.x-a.x,j.st.z-a.z)>T.r+MIS_.cerca)return null;
     ponerEn(j.st,b.x,b.y+0.05,b.z,introYaw(b.a));j.st.hp=Math.min(hpMax(j.prog),j.st.hp+T.cura);j.st.invuln=Math.max(j.st.invuln||0,1.5);p.hui.espera=Math.max(p.hui.espera,T.respiro);return{t:"topos",j};
   }
-  if(que==="voto"){
-    if(p.fase!==SEN_F.carga||!SEN_LADOS.includes(dato)||p.votos.get(j.id)===dato||!senCerca(j,SEN_.tren,MIS_.cerca))return null;
-    const primero=!p.votos.size;if(primero)p.votoT=SEN_.voto;
-    p.votos.set(j.id,dato);return{t:"voto",j,id:dato,primero};
-  }
-  if(que!=="cuelga"||p.fase<SEN_F.cuelga||p.cred.length>=SEN_.credenciales||senColgo(p,j)||!senCerca(j,{...INT_.tablero,r:2},MIS_.cerca))return null;
-  p.cred=[...p.cred,[senNombre(j),senVoc(j)]];
-  const cierra=p.fase===SEN_F.cuelga;if(cierra)p.fase=SEN_F.hecha;
-  return{t:cierra?"hecha":"cuelga",j};
+  if(que==="voto")return p.fase!==F.carga||!SEN_LADOS.includes(dato)||p.votos.get(j.id)===dato||!senCerca(j,SEN_.tren,MIS_.cerca)?null:senVota(p,j,dato);
+  if(que==="dice")return p.fase!==F.cuenta||!SEN_DICE.includes(dato)||p.votos.get(j.id)===dato||!senCerca(j,senRuben(),MIS_.cerca)?null:senVota(p,j,dato);
+  if(que!=="cuelga"||p.fase<F.cuelga||p.cred.length>=SEN_.credenciales||senColgo(p,j)||!senCerca(j,{...INT_.tablero,r:2},MIS_.cerca))return null;
+  p.cred=[...p.cred,[senNombre(j),senVoc(j)]];const primera=p.fase===F.cuelga;if(primera)p.fase=F.cuenta;
+  return{t:"cuelga",j,primera};
 }
-// cayó arriba o en la carrera (la llama hurt): sigue desde el último lugar seguro. true si la misión se hizo cargo
+// cayó en la misión (la llama hurt): sigue desde el último lugar seguro. true si la misión se hizo cargo
 function senCae(j){
-  const p=MISR.senal;if(!p||!j||j.npc||!j.st||enMetro(j)||!senViva())return false;
-  const s=j.st,h=p.hui;let q,yaw;
-  if(p.fase===SEN_F.conecta){if(!senArriba(s))return false;q=SEN_.vuelve;yaw=q.giro;if(!p.agu)p.carga=Math.max(0,p.carga-SEN_.pierde);else if(p.manos.has(j.id))p.cayo=true;p.manos.delete(j.id);}
-  else{
+  const p=MISR.senal,F=SEN_F;if(!p||!p.abierta||!j||j.npc||!j.st||enMetro(j)||p.fase>F.corre)return false;
+  const s=j.st,h=p.hui;let q;
+  if(p.fase===F.corre){
     if(!p.va.has(j.id))return false;
     const u=INT_TRAMO[h.punto.get(j.id)-1]||0;
-    if(u){const e=introEn(u);q={x:e.x,z:e.z,y:groundYAt(e.x,e.z,0.5)};yaw=introYaw(e.a);introRetrocede(h,u);}else{q=SEN_.portal;yaw=q.giro;h.espera=Math.max(h.espera,SEN_.ataca.espera);}
-  }
-  ponerEn(s,q.x,q.y+0.03,q.z,yaw);s.hp=hpMax(j.prog);s.sta=100;s.exh=false;s.invuln=3;s.agT=0;
+    if(u){const e=introEn(u);q={x:e.x,z:e.z,y:groundYAt(e.x,e.z,0.5),giro:introYaw(e.a)};introRetrocede(h,u);}else{q=SEN_.portal;h.espera=Math.max(h.espera,SEN_.ataca.espera);}
+  }else if(p.fase===F.novia){ // con ella encima: se vuelve a la puerta del Templo, y ella se rehace un poco
+    const e=senBestia("zancuda");if(!e||!besPeleando(e)||Math.hypot(s.x-e.x,s.z-e.z)>BEC.suelta)return false;q=SEN_.portal;senRehace(e);
+  }else{if(!senZona(s))return false;q=p.fase===F.sube&&s.y<40?SEN_.portal:SEN_.vuelve;if(p.fase===F.porton)senRehace(senBestia("porton"));p.manos.delete(j.id);}
+  ponerEn(s,q.x,q.y+0.03,q.z,q.giro);s.hp=hpMax(j.prog);s.sta=100;s.exh=false;s.invuln=3;s.agT=0;s.besTira=s.besManos=null;
   h.caidas.set(j.id,(h.caidas.get(j.id)||0)+1);return true;
 }
 
-/* ---- las Pesadillas ---- */
-function senLimpia(p){introLimpia(p.hui);for(const e of [p.jefe,...p.malos])if(e&&enemies.includes(e))removeEnemy(e);p.malos=[];p.jefe=null;p.puebla=false;p.manos.clear();Object.assign(p,{hay:false,traba:false,ola:false,nOla:0,eli:0,llego:0},senSuelto());p.va.clear();p.hui=senHuida();}
-function senNace(p,[k,x,y,z],lvl,caza){const e=spawnZombieAt(k,x,z,{lvl,y,forzar:true});e.leash=60;e.senT=0;if(caza){e.prov=e.alert=20;e.lastX=SEN_.antena.x;e.lastZ=SEN_.antena.z;}p.malos.push(e);return e;}
-// suben por los dos torreones
-function senOla(p,n,js){const L=SEN_.suben;for(let i=0;i<n;i++){const q=L[i%L.length],k=SEN_.arriba[(p.nOla*2+i)%SEN_.arriba.length];senNace(p,[k,q[0]+simRR(-0.5,0.5),q[1],q[2]+simRR(-0.5,0.5)],conNivel(js),true);}}
-// la plaza despierta. Desde el mirador se ven llegar
-function senDespierta(p){
-  const h=p.hui;
-  for(const [k,x,z] of SEN_.plaza){const m=spawnZombieAt(k,x,z,{lvl:1});if(m){m.leash=26;h.malos.push(m);}}
-}
-// al partir la carrera se duermen los focos que no tienen a nadie al lado
+/* ---- las Pesadillas de la subida ---- */
+function senLimpia(p){introLimpia(p.hui);for(const e of [p.jefe,...p.malos])if(e&&enemies.includes(e))removeEnemy(e);p.malos=[];p.jefe=null;p.puebla=false;p.manos.clear();Object.assign(p,{hay:false,eli:0,llego:0,despT:0},senSuelto());p.va.clear();p.hui=senHuida();}
+function senNace(p,[k,x,y,z],lvl){const e=spawnZombieAt(k,x,z,{lvl,y,forzar:true});e.leash=60;p.malos.push(e);return e;}
+// al partir la vuelta se duermen los focos que no tienen a nadie al lado
 function senDuerme(js){for(const c of CAMPS)if(c.active&&!js.some(j=>!enMetro(j)&&j.st.y<8&&Math.hypot(j.st.x-c.x,j.st.z-c.z)<c.radius+14)){for(const s of c.slots)if(s&&s.g)removeEnemy(s);c.active=false;c.slots=[];}}
 
-/* ---- La Prometida y El Portón ---- rondan siempre (bestias.js). Desde que se prende la antena dejan la ronda y se paran a los dos lados de la explanada, a mirar arriba ---- */
+/* ---- La Prometida y El Portón ---- (bestias.js) fuera de esta misión rondan el Templo, siempre ---- */
 const senBestia=k=>enemies.find(e=>e.bes&&e.bes.P&&e.jx===k&&e.hp>0)||null;
-// a dónde la llama la antena: {x, z, u} o null. Cada una va al lado que le queda más cerca
-function senLlama(k){
-  const p=MISR.senal;if(!p||!senViva())return null;
-  if(!p.van){
-    const L=SEN_.bestias.lados.map(([x,z])=>({x,z,u:besCerca(x,z).u})),a=senBestia("zancuda"),b=senBestia("porton");if(!a&&!b)return null;
-    const de=(e,q)=>e?Math.abs(besGiro(q.u-besCerca(e.x,e.z).u)):0,i=de(a,L[0])+de(b,L[1])<=de(a,L[1])+de(b,L[0])?0:1;p.van={zancuda:L[i],porton:L[1-i]};
-  }
-  return p.van[k];
+// cómo está cada una según la misión: "" ronda como siempre · "va" sale a buscar al que entra · "techo" El Portón, arriba · "no" ya cayó, y no vuelve
+function senBesModo(k){
+  const p=MISR.senal,F=SEN_F;if(!p||!p.abierta||besPrueba())return"";if(p.muerta===k)return"no"; // recién cayó: que no nazca otra antes de que la misión lo anote
+  return k==="zancuda"?p.fase>F.novia?"no":p.puebla?"va":"":p.fase>F.porton?"no":"techo";
 }
-function senGrita(){for(const [k,g] of [["zancuda","grita"],["porton","abre"]])senBestia(k)?.bes.b.gesto(g);}
-// tira pedazos de calle a donde va a estar j; por los lados queda paso
-function senPiedra(e,j,k){
-  const A=SEN_.piedra,s=j.st,v=Math.hypot(s.vx,s.vz),u=j.intU,q=v<2?{x:s.x,z:s.z}:introEn(clamp(u+(introRumbo(s)<0?-1:1)*v*A.aviso,0,INT_TOTAL-20)),a=introEn(u).a,m=simRnd()<0.5?-1:1;
-  const L=[[0,0],[A.lado*m,3],[-A.lado*0.2*m,-A.lado]].map(([l,d])=>introCirculo(q.x-Math.sin(a)*l+Math.cos(a)*d,q.z+Math.cos(a)*l+Math.sin(a)*d));
-  e.bes.b.gesto(k==="zancuda"?"grita":"aplasta");introCae_(e,L,A,"martillazo");introLanza(e,L,A,"roca",0.25,16);
+// alrededor del Templo no anda nada más mientras ella espere abajo o él duerma arriba: los focos de la explanada no sueltan a nadie
+const senCalla=c=>{const p=MISR.senal;return!!p&&p.abierta&&p.fase<SEN_F.corre&&Math.hypot(c.x+735,c.z-30)<SEN_.calla;};
+const senBesVida=k=>{const p=MISR.senal;return!senBesModo(k)?1:k==="zancuda"?p.nov:p.por;}; // con cuánta vida aparece
+// a dónde sale a buscarlos: al frente de la explanada
+function senLlama(k){if(k!=="zancuda"||senBesModo(k)!=="va")return null;const [x,z]=SEN_.novia.frente;return{x,z,u:besCerca(x,z).u};}
+function senRehace(e){if(!e)return;e.hp=Math.min(e.max,e.hp+e.max*SEN_.rehace);e.bes.P.vida=e.hp;}
+// cayó una (besMuere). La Prometida deja su anillo al lado de quien la venció: así siempre se alcanza
+function senBesMuere(e,j){
+  const p=MISR.senal;if(!p||!senBesModo(e.jx))return;p.muerta=e.jx;if(e.jx!=="zancuda")return;
+  const s=j&&j.st&&!j.st.pm&&Math.hypot(j.st.x-e.x,j.st.z-e.z)<BEC.suelta?j.st:SEN_.portal,a=Math.atan2(e.x-s.x,e.z-s.z);let x=s.x+Math.sin(a)*2.6,z=s.z+Math.cos(a)*2.6,y=groundYAt(x,z,s.y+1);
+  if(Math.abs(y-s.y)>1.2||eOverlap({r:0.35,h:1,y:y+0.1},x,z)){x=s.x;z=s.z;y=groundYAt(x,z,s.y+1);}p.ani=[senDos(x),senDos(y),senDos(z)];
 }
 // La Jauría, por detrás. Si la anterior sigue viva, no viene otra
 function senManada(h,j){
@@ -120,77 +122,80 @@ function senManada(h,j){
 /* ---- un paso ---- devuelve lo que pasó */
 function senPaso(p,dt,js){
   const F=SEN_F,ev=[];if(!p.abierta)return ev;
-  if(p.fase===F.sube||p.fase===F.conecta)senTemplo(p,dt,js,ev);
-  else if(p.fase===F.corre)senCarrera(p,dt,js,ev);
-  else if(p.fase===F.carga){
+  if(!p.callo){p.callo=true;for(const c of CAMPS)if(c.active&&senCalla(c)){for(const s of c.slots)if(s&&s.g)removeEnemy(s);c.active=false;c.slots=[];}}
+  if(p.fase<F.corre)senTemplo(p,dt,js,ev);
+  else if(p.fase===F.corre)senVuelta(p,dt,js,ev);
+  else if(p.fase===F.carga||p.fase===F.cuenta){
     for(const id of [...p.votos.keys()])if(!js.some(j=>j.id===id))p.votos.delete(id);
-    const g=p.votos.size?votoGana(p.votos,js,(p.votoT-=dt)<=0,SEN_LADOS):"";
-    if(g){p.lleva=g;p.fase=F.cuelga;p.votos.clear();p.votoT=0;ev.push({t:"sube",id:g});}
+    const tren=p.fase===F.carga,g=p.votos.size?votoGana(p.votos,js,(p.votoT-=dt)<=0,tren?SEN_LADOS:SEN_DICE):"";
+    if(g){p.votos.clear();p.votoT=0;if(tren){p.lleva=g;p.fase=F.cuelga;ev.push({t:"sube",id:g});}else{p.dice=g;p.fase=F.hecha;ev.push({t:"hecha",id:g});}}
   }
   return ev;
 }
 function senTemplo(p,dt,js,ev){
-  const F=SEN_F,Z=js.filter(j=>!enMetro(j)&&senZona(j.st)),V=Z.filter(senVivo),A=V.filter(j=>senArriba(j.st));
+  const F=SEN_F,Z=js.filter(j=>!enMetro(j)&&senZona(j.st)),V=Z.filter(senVivo),A=V.filter(j=>senArriba(j.st)),N=senBestia("zancuda"),P=senBestia("porton");
   p.solo=Z.length?0:p.solo+dt;p.malos=conVivos(p.malos);
-  if(p.solo>SEN_.abandona){if(p.puebla||p.fase===F.conecta)senLimpia(p);p.carga=Math.min(p.carga,SEN_.guarda);p.fase=F.sube;return;}
+  if(N&&p.fase===F.novia){p.nov=N.hp/N.max;if(!p.notado&&besPeleando(N)&&p.nov<SEN_.novia.nota){p.notado=true;ev.push({t:"nota"});}}
+  if(P&&P.bes.P.arriba&&p.fase<=F.porton)p.por=P.hp/P.max;
+  if(p.muerta){const k=p.muerta;p.muerta=null;
+    if(k==="zancuda"&&p.fase===F.novia){p.fase=F.sube;p.nov=0;p.puebla=false;ev.push({t:"novia"});}else if(k==="porton"&&p.fase===F.porton){p.fase=F.conecta;p.por=0;ev.push({t:"porton"});}}
+  if(p.solo>SEN_.abandona&&!(N&&besPeleando(N))){if(p.puebla)senLimpia(p);p.carga=Math.min(p.carga,SEN_.guarda);if(p.fase===F.porton){p.fase=F.sube;}return;}
   if(!Z.length)return;
-  if(!p.puebla){p.puebla=true;for(const q of SEN_.malos)senNace(p,q,conNivel(js));if(!p.vista){p.vista=true;ev.push({t:"llega"});}}
-  if(p.salta){p.salta=false;senDespierta(p);p.carga=1;senParte(p,js,Z,A,"suelta",ev);return;} // los atajos de la carrera
+  if(!p.puebla){p.puebla=true;if(p.fase===F.sube)for(const q of SEN_.malos)senNace(p,q,conNivel(js));if(!p.vista){p.vista=true;ev.push({t:"llega"});}}
+  if(p.fase===F.novia)return;
+  // el que se bajó al techo de la nave no tiene por dónde volver
+  for(const j of V){const s=j.st;if(s.x<-797.5&&s.y>14&&s.onGround){if((j.senT=(j.senT||0)+dt)>1.2){j.senT=0;senCae(j);}}else j.senT=0;}
   // los jefes, si los hay
   if(p.jefe&&!(enemies.includes(p.jefe)&&p.jefe.hp>0)){const q=SEN_.jefes.find(q=>q.id===p.jefeId);p.jefe=null;if(q&&!p.venc.includes(q.id)){p.venc=[...p.venc,q.id];ev.push({t:"vence",id:q.id});}}
   if(!p.jefe){const q=SEN_.jefes.find(q=>q.quien&&!p.venc.includes(q.id));if(q&&V.some(j=>Math.hypot(j.st.x-q.x,j.st.z-q.z)<q.r&&Math.abs(j.st.y-q.y)<5)){p.jefe=spawnZombieAt(q.quien,q.x,q.z,{lvl:conNivel(js),y:q.y,forzar:true});p.jefeId=q.id;ev.push({t:"jefe",id:q.id});}}
+  if(p.fase===F.sube){ // duerme hasta que alguien lleva un rato arriba
+    if(!P||!A.length||!senListo(p)){p.despT=0;return;}
+    if((p.despT+=dt)>SEN_.despierta){p.fase=F.porton;p.nadie=0;for(const e of p.malos)if(e.y>40)removeEnemy(e);p.malos=conVivos(p.malos);ev.push({t:"despierta"});}
+    return;
+  }
+  if(p.fase===F.porton){p.nadie=Z.some(j=>j.st.y>40)?0:p.nadie+dt;if(p.nadie>SEN_.duerme){p.fase=F.sube;p.despT=0;}return;} // si bajan, se vuelve a echar. Lo herido, herido queda
   for(const id of [...p.manos.keys()]){const j=V.find(j=>j.id===id);if(!j||!senJunto(j)||Math.hypot(j.st.vx,j.st.vz)>3)p.manos.delete(id);}
-  p.hay=p.manos.size>0;
-  if(p.fase===F.sube){if(p.hay){p.fase=F.conecta;p.nOla=0;p.carga=Math.min(p.carga,SEN_.guarda);p.van=null;p.fin="";while(SEN_.olas[p.nOla]&&SEN_.olas[p.nOla][0]<p.carga-0.1)p.nOla++;senDespierta(p);ev.push({t:"enciende"});}return;}
-  const S=SEN_.antena,solo=js.length<2;
-  // las que no encuentran por dónde llegar se van
-  for(const e of p.malos)if(e.y>40&&Math.hypot(e.x-S.x,e.z-S.z)<13)e.senT=0;else if(e.prov>0&&(e.senT+=dt)>SEN_.pierden)removeEnemy(e);
-  const encima=p.malos.filter(e=>e.y>40);p.ola=encima.length>0;
-  if(p.agu>0){senAguanta(p,dt,js,Z,A,ev);return;}
-  p.traba=p.hay&&(solo?p.ola:encima.some(e=>Math.hypot(e.x-S.x,e.z-S.z)<S.traba&&Math.abs(e.y-S.y)<2.5));
-  if(p.hay){if(!p.traba)p.carga+=dt/S.seg;}else if(!solo&&!p.ola)p.carga=Math.max(0,p.carga-dt/S.seg*S.baja);
-  const o=SEN_.olas[p.nOla];
-  if(o&&!p.ola&&A.length&&p.carga>o[0]){senOla(p,Math.round(o[1]+(js.length-1)*SEN_.porJugador),js);p.nOla++;ev.push({t:"suben"});}
-  if(p.carga>=1){Object.assign(p,senSuelto(),{carga:1,agu:0.01,tanda:SEN_.aguanta.tanda*0.6});senGrita();ev.push({t:"salio"});}
+  const S=SEN_.antena,habia=p.hay;p.hay=p.manos.size>0;
+  if(p.agu>0){senAguanta(p,dt,js,Z,ev);return;}
+  if(p.hay){if(!habia&&!p.prendio){p.prendio=true;ev.push({t:"enciende"});}p.carga+=dt/S.seg;}
+  if(p.carga>=1){Object.assign(p,senSuelto(),{carga:1,agu:0.01});ev.push({t:"salio"});}
 }
-// la señal ya salió. Termina cuando la sueltan, cuando cae el que la tenía o cuando se quema: nadie avisa que se puede
-function senAguanta(p,dt,js,Z,A,ev){
-  const G=SEN_.aguanta;p.agu+=dt;p.traba=false;if(p.hay){p.libre=0;p.cayo=false;}else p.libre+=dt;
+// la señal ya salió. Termina cuando la sueltan o cuando se quema: nadie avisa que se puede
+function senAguanta(p,dt,js,Z,ev){
+  const G=SEN_.aguanta;p.agu+=dt;p.libre=p.hay?0:p.libre+dt;
   if(p.fr<G.frases.length&&p.agu>G.frases[p.fr]){if(p.hay)ev.push({t:"pide",n:p.fr});p.fr++;}
-  if((p.tanda-=dt)<=0&&A.length&&p.malos.filter(e=>e.y>40).length<G.tope){p.tanda=G.tanda;senOla(p,Math.round(G.suben+(js.length-1)*SEN_.porJugador),js);p.nOla++;ev.push({t:"suben",mas:true});}
-  const fin=p.agu>=G.dura?"agota":p.agu>G.antes&&p.libre>G.suelta?p.cayo?"cae":"suelta":"";
-  if(fin)senParte(p,js,Z,A,fin,ev);
+  const fin=p.agu>=G.dura?"agota":p.agu>G.antes&&p.libre>G.suelta?"suelta":"";if(fin)senParte(p,js,Z,fin,ev);
 }
-function senParte(p,js,Z,A,fin,ev){
-  p.hay=p.traba=p.ola=false;p.manos.clear();p.fase=SEN_F.corre;p.fin=fin;p.agu=0;p.va=new Set(Z.map(j=>j.id));p.llego=0;p.eli=0;p.hui.t=0;
-  for(const e of p.malos)if(e.y<40||!A.some(j=>Math.hypot(j.st.x-e.x,j.st.z-e.z)<18))removeEnemy(e);p.malos=conVivos(p.malos);senDuerme(js);ev.push({t:"senal",fin});
+function senParte(p,js,Z,fin,ev){
+  p.hay=p.kim=false;p.manos.clear();p.fase=SEN_F.corre;p.fin=fin;p.agu=0;p.va=new Set(Z.map(j=>j.id));p.llego=0;p.eli=0;p.hui=senHuida();
+  for(const e of p.malos)removeEnemy(e);p.malos=[];senDuerme(js);ev.push({t:"senal",fin});
 }
 
-/* ---- la carrera ---- */
-function senCarrera(p,dt,js,ev){
-  const h=p.hui,C=senCalle();h.t+=dt;p.malos=conVivos(p.malos);
+/* ---- la vuelta ---- */
+function senVuelta(p,dt,js,ev){
+  const h=p.hui,C=senCalle(),carrera=SEN_.vuelta.corre;h.t+=dt;p.malos=conVivos(p.malos);
+  if(!p.kim&&h.t>SEN_.kim){p.kim=true;ev.push({t:"kim"});}
   for(const e of h.malos)if(e.intro)e.hp=e.max;
   for(const j of js)if(!enMetro(j)&&senZona(j.st))p.va.add(j.id);
   for(const id of [...p.va]){const j=js.find(j=>j.id===id);if(!j)p.va.delete(id);else if(enMetro(j)){p.va.delete(id);p.llego++;ev.push({t:"adentro",j});}}
-  if(!p.va.size||h.t>SEN_.tope){
-    const si=p.llego>0;senLimpia(p);if(si){p.fase=SEN_F.carga;ev.push({t:"llegan"});}else{p.fase=SEN_F.sube;p.carga=SEN_.guarda;}return;
+  if(!p.va.size||carrera&&h.t>SEN_.tope){ // llegaron todos, o se fueron: el que alcanzó a oír a Kim sigue en PM-01
+    const si=p.kim;senLimpia(p);if(si){p.fase=SEN_F.carga;ev.push({t:"llegan"});}else{p.fase=SEN_F.conecta;p.carga=SEN_.guarda;}return;
   }
   const R=js.filter(j=>p.va.has(j.id)&&senVivo(j)),G=[];
   for(const j of R){
-    const s=j.st,u=introVa_m(s.x,s.z);j.intU=u;s.inT=Math.max(s.inT||0,1.5);if(u<2||senZona(s)&&s.x<-712)continue;G.push(j);
+    const s=j.st,u=introVa_m(s.x,s.z);j.intU=u;if(carrera)s.inT=Math.max(s.inT||0,1.5);if(u<2||senZona(s)&&s.x<-712)continue;G.push(j);
     let n=h.punto.get(j.id)||0;while(n<INT_TRAMO.length&&u>INT_TRAMO[n]-3){n++;s.hp=Math.min(hpMax(j.prog),s.hp+SEN_.cura);}h.punto.set(j.id,n);
   }
-  h.tras=G.reduce((a,j)=>!a||j.intU<a.intU?j:a,null);if(!G.length)return; // nada ataca hasta que alguien sale a la ruta
+  h.tras=G.reduce((a,j)=>!a||j.intU<a.intU?j:a,null);if(!G.length)return; // nada pasa hasta que alguien sale a la ruta
   const va=Math.max(...G.map(j=>j.intU)),tras=h.tras.intU;
-  senGrupos(p,h,va,tras,G.length,C);
   if(C.elisa==="ir"){const E=SEN_.elisa;if(p.eli===0&&va>E.u-E.ve){p.eli=1;ev.push({t:"alguien"});}else if(p.eli===1&&va>E.u-E.marca){p.eli=2;ev.push({t:"marca"});}else if(p.eli===2&&tras>E.u+40)p.eli=3;}
-  senAgua(p,h,va,tras,C,ev);
+  if(!carrera)return;
+  senGrupos(p,h,va,tras,G.length,C);senAgua(p,h,va,tras,C,ev);
   const L=G.filter(j=>!cierreDentro(j.st.x,j.st.z));if(!L.length)return;
   introZarpa(h,L,dt);if((h.espera-=dt)>0)return;
-  // de a uno: donde sale el agua ataca El Ahogado; cerca del Templo, La Prometida y El Portón por turnos; más allá, La Jauría
+  // de a uno: donde sale el agua ataca El Ahogado; en el resto, La Jauría
   const j=L[h.turno++%L.length],T=SEN_.ataca,k=j.intU/INT_TOTAL,e=h.aho;h.espera=lerp(T.cada[0],T.cada[1],k);
   if(e){if(introEstado(e).acc==="anda")INT_ATACA[e.jk](e,j);}
-  else if(j.intU<SEN_.piedra.hasta){const o=["zancuda","porton"],n=o[h.turno%2],b=senBestia(n)||senBestia(o[(h.turno+1)%2]);if(b)senPiedra(b,j,b.jx);}
   else if(j.intU<INT_TOTAL-SEN_.manada.fin&&senManada(h,j)){h.espera=SEN_.manada.cada;ev.push({t:"manada"});}
 }
 // las que salen al paso: siempre con un tramo limpio entre grupo y grupo
@@ -218,15 +223,16 @@ function senAgua(p,h,va,tras,C,ev){
 
 /* ---- para probarla sin jugar lo anterior ---- ?mision=senal… (CON_PRUEBA, conductor.js). El quinto dato es cómo parte esta misión */
 {
-  const seca={fase:3,destino:"cierra"},ir={fase:4,destino:"ir",dijo:"verdad"},A=SEN_.antena,arriba=()=>[A.x-2,A.y+0.05,A.z,-Math.PI/2],anden=()=>[SEN_.tren.x-1,SEN_.tren.y+0.05,SEN_.tren.z,-Math.PI/2];
-  const sale=()=>{const q=SEN_.portal;return[q.x,q.y+0.05,q.z,q.giro];};
+  const con={fase:7,trato:"cambio"},seca={fase:3,destino:"cierra"},ir={fase:4,destino:"ir",dijo:"verdad"},A=SEN_.antena,F=SEN_F,G=(fase,o)=>({v:SEN_V,fase,kim:fase>F.conecta,vista:true,ani:fase>0?1:0,...o});
+  const en=(q,d=0)=>()=>[q.x-d,q.y+0.05,q.z,q.giro??-Math.PI/2],R=CONFIG.ruben;
   Object.assign(CON_PRUEBA,{
-    senal:[{fase:7,trato:"cambio"},()=>[-716,groundYAt(-716,30,0.5)+0.05,30,Math.PI/2],seca,ir,{}],"senal-antena":[{fase:7,trato:"cambio"},arriba,seca,ir,{vista:true}],
-    // la carrera con todo a favor, y con todo en contra
-    "senal-carrera":[{fase:7,trato:"cambio"},sale,seca,ir,{corre:true},"avenida"],"senal-carrera-dura":[{fase:7,trato:"quita"},sale,{fase:3,destino:"grieta"},{fase:4,destino:"parar",dijo:"no"},{corre:true},"torre"],
-    "senal-voto":[{fase:7,trato:"cambio"},anden,seca,ir,{fase:3}],"senal-credencial":[{fase:7,trato:"cambio"},()=>[INT_.tablero.x+0.6,INT_.tablero.y+0.05,INT_.tablero.z+1.5,0],seca,ir,{fase:4,lleva:"remedios"}]});
+    senal:[con,()=>[-716,groundYAt(-716,30,0.5)+0.05,30,Math.PI/2],seca,ir,{}],"senal-techo":[con,en(SEN_.vuelve),seca,ir,G(F.sube)],"senal-antena":[con,en(A,2),seca,ir,G(F.conecta)],
+    // la vuelta con todo a favor, y con todo en contra
+    "senal-vuelta":[con,en(SEN_.portal),seca,ir,G(F.conecta,{corre:true}),"avenida"],"senal-vuelta-dura":[{fase:7,trato:"quita"},en(SEN_.portal),{fase:3,destino:"grieta"},{fase:4,destino:"parar",dijo:"no"},G(F.conecta,{corre:true}),"torre"],
+    "senal-voto":[con,en(SEN_.tren,1),seca,ir,G(F.carga)],"senal-credencial":[con,()=>[INT_.tablero.x+0.6,INT_.tablero.y+0.05,INT_.tablero.z+1.5,0],seca,ir,G(F.cuelga,{lleva:"remedios"})],
+    "senal-cuenta":[con,()=>[R.x-1.7,R.y+0.05,R.z-0.6,-Math.PI/2],seca,ir,G(F.cuenta,{lleva:"remedios",cred:[["Ariel","grafitera"]]})]});
   CON_PRUEBAS.splice(0,CON_PRUEBAS.length,...Object.keys(CON_PRUEBA));
 }
-// cómo parte esta misión en los atajos; null en los que no la tocan. En los de la carrera arranca corriendo
-function conPruebaSenal(que){const g=CON_PRUEBA[que]?.[4];if(!g)return null;const p=nuevaSenal(g);if(g.corre){p.vista=true;p.fase=SEN_F.conecta;p.carga=0.999;p.nOla=9;p.salta=true;}return p;}
+// cómo parte esta misión en los atajos; null en los que no la tocan. Los de la vuelta parten con la señal ya enviada
+function conPruebaSenal(que){const g=CON_PRUEBA[que]?.[4];if(!g)return null;const p=nuevaSenal(g);if(g.corre)Object.assign(p,{fase:SEN_F.corre,carga:1,fin:"suelta"});return p;}
 const conPruebaLuz=que=>CON_PRUEBA[que]?.[5]||"";

@@ -1017,30 +1017,27 @@ const CONFIG = {
     voto: 45, para: 4.5, abandona: 20, xp: 450,                    // s para votar desde el primero · s hasta que se deja caer · s sin nadie abajo
     lejana: { min: 60, max: 190, noches: 0.45 }                    // si la dejaron ir: m a los que se ve su bengala · en qué parte de las horas de la noche
   },
-  /* «Señal»: la antena de Ariel en lo alto del Templo y la carrera de vuelta (senal.js, senal-vista.js). u: m de la ruta de la intro; lado: de -1 (norte) a 1 (sur) del ancho de la calle */
+  /* «Señal»: La Prometida, El Portón, la antena de Ariel en lo alto del Templo y la vuelta (senal.js, senal-vista.js, senal-final.js; la pelea de arriba, en bestia-techo.js). u: m de la ruta de la intro; lado: de -1 (norte) a 1 (sur) del ancho de la calle */
   senal: {
-    // los jefes del Templo, en orden. quien: "" = todavía no hay; con el nombre de un jefe (como en spawnZombieAt) sale al acercarse a r m y hay que vencerlo para conectar la antena
+    // jefes que se quieran sumar al Templo, en orden. quien: "" = no hay; con el nombre de un jefe (como en spawnZombieAt) sale al acercarse a r m y hay que vencerlo para que despierte El Portón
     jefes: [{ id: "explanada", quien: "", x: -738, y: -0.9, z: 30, r: 24 }, { id: "nave", quien: "", x: -806, y: 3.5, z: 30, r: 18 }, { id: "torre", quien: "", x: -788, y: 59.4, z: 30, r: 12 }],
-    zona: { x0: -838, x1: -704, z0: -8, z1: 68 }, abandona: 40, // el Templo y su explanada · s sin nadie ahí para que se deshaga
-    antena: { x: -783.2, y: 59.35, z: 31.5, r: 2.4, seg: 45, baja: 0.4, traba: 6 }, // s sosteniendo la conexión · qué tan rápido se pierde al soltarla en grupo · m a los que una Pesadilla la corta
-    portal: { x: -777, y: 2.8, z: 30, giro: -1.571 }, vuelve: { x: -782, y: 13.75, z: 30, giro: 0 }, // dónde sigue el que cae al bajar · y el que cae sosteniendo la antena: el coro
-    pierde: 0.12, guarda: 0.6,   // parte de la conexión que se pierde al caer · con cuánta se parte si hay que volver a subir
-    malos: [["apretados", -800, 3.7, 35], ["atrasado", -789, 3.7, 35], ["atrasado", -781.5, 13.8, 35], ["manoteo", -782, 13.8, 25], ["atrasado", -785, 59.4, 18]],
-    suben: [[-784, 59.4, 18.5], [-785, 59.4, 41.5], [-785, 59.4, 18], [-788, 59.4, 42]], arriba: ["atrasado", "manoteo", "atrasado"], // por los dos torreones: solo las que caben por las puertas
-    quienes: ["apretados", "atrasado", "manoteo", "apretados"],  // en la calle
-    olas: [[0.12, 2], [0.45, 3], [0.78, 3]], porJugador: 1, pierden: 14, // [parte de la conexión, cuántas] · s de una que no encuentra por dónde llegar
-    // con la señal ya afuera: s que dura en sus manos antes de quemarse · antes: s en que todavía no cuenta soltarla (se oye la voz y a Rubén pedir más) · suelta: s sin nadie para que valga como soltada
-    // frases: en qué s pide otra vez · tanda: s entre las que suben, cuántas y cuántas a la vez como mucho
-    aguanta: { dura: 78, antes: 10, suelta: 1.6, frases: [17, 30, 40, 54, 66], tanda: 13, suben: 2, tope: 5 },
-    bestias: { lados: [[-706, 69], [-706, -11]] },               // dónde se paran a mirar la antena, a los dos lados de la explanada
-    piedra: { hasta: 330, aviso: 2.1, radio: 2.8, dano: 17, lado: 6.5 }, manada: { atras: 24, cada: 16, fin: 150 }, // en la carrera: lo que tiran las dos, hasta qué m · a cuántos m por detrás sale La Jauría, s entre una y otra, m antes del final en que ya no viene
-    plaza: [["apretados", -728, 56], ["atrasado", -736, 60], ["apretados", -722, 62], ["atrasado", -748, 4], ["apretados", -728, 2]], // las que se juntan abajo
+    zona: { x0: -838, x1: -704, z0: -8, z1: 68 }, abandona: 40, calla: 130, // el Templo y su explanada · s sin nadie ahí para que se deshaga · m alrededor donde no hay más Pesadillas que las de la misión
+    novia: { frente: [-672, 24], nota: 0.5, toma: 2, ceniza: 15 }, // a dónde sale a buscarlos · con qué parte de su vida se le nota el anillo · m para recogerlo · s hasta que se le ve en el suelo
+    rehace: 0.04, despierta: 5, duerme: 25, kim: 27,            // parte de su vida que recupera la bestia cuando alguien cae · s con alguien arriba para que despierte El Portón · s sin nadie para que se vuelva a echar · s después de la señal en que se oye a Kim
+    antena: { x: -783.2, y: 59.35, z: 31.5, r: 2.4, seg: 18 }, guarda: 0.6, // s sosteniendo la conexión · con cuánta se parte si hay que volver
+    portal: { x: -777, y: 2.8, z: 30, giro: -1.571 }, vuelve: { x: -780.6, y: 59.4, z: 18.4, giro: 1.571 }, // dónde sigue el que cae abajo · y arriba: donde termina el caracol
+    malos: [["apretados", -800, 3.7, 35], ["atrasado", -789, 3.7, 35], ["atrasado", -781.5, 13.8, 35], ["manoteo", -782, 13.8, 25]],
+    quienes: ["apretados", "atrasado", "manoteo", "apretados"],  // en la calle, solo en la carrera
+    // con la señal ya afuera: s que dura en sus manos antes de quemarse · antes: s en que todavía no cuenta soltarla (se oye la voz y a Rubén pedir más) · suelta: s sin nadie para que valga como soltada · frases: en qué s pide otra vez
+    aguanta: { dura: 58, antes: 9, suelta: 1.6, frases: [13, 22, 31, 40, 49] },
+    vuelta: { corre: false },                                    // true: la vuelta es una carrera, con Pesadillas al paso y La Jauría por detrás
+    manada: { atras: 24, cada: 16, fin: 150 },                   // en la carrera: a cuántos m por detrás sale La Jauría, s entre una y otra, m antes del final en que ya no viene
     ataca: { espera: 6, cada: [5.5, 4] }, tope: 900, cura: 10,   // s antes del primer ataque · s entre uno y otro, al partir y al llegar · s para llegar · vida que devuelve cada flecha
     grupos: { delante: 60, porJugador: 0.7, conLuz: 1, lista: [[95, 3], [185, 4, "elisa"], [275, 3], [365, 3], [475, 3, "agua"], [600, 3], [690, 3, "avenida"]] }, // [m de la ruta, cuántas, tramo]
     elisa: { u: 185, ve: 45, marca: 24, lado: 0.8 },              // m antes en que se la ve · en que se corre a marcar el paso
     topos: { entra: 332, sale: 408, lado: 0.85, r: 2.6, cura: 35, respiro: 6 }, // la salida de Los Topos: baja en una y sale en la otra
     agua: { de: 428, a: 522 }, aire: { u: 560, lado: 0.85, r: 3.2 }, luz: { de: 625, a: 735, cada: 22 }, // por dónde corre el agua · el compresor que prende la torre médica · el tramo con luz
-    tren: { x: 6.2, y: -21.3, z: -88, r: 3 }, voto: 45, credenciales: 6, xp: 700
+    tren: { x: 6.2, y: -21.3, z: -88, r: 3 }, cuenta: { r: 3.2 }, voto: 45, credenciales: 6, xp: 700
   },
   /* «Último turno»: rescatar al conductor (tunel-l5.js, conductor.js, conductor-vista.js). En el túnel, lado = m desde el eje (+ oriente) y d = m desde la boca */
   conductor: {
@@ -1379,25 +1376,26 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     velAgua: 0.55,              // m/s al abrir una compuerta
     ruido: 42,                  // m: hasta dónde se oye girar una compuerta
     rodetePeso: 14,             // kg
-    huida: { agua: -1.0, vel: 0.26, flota: 1.5 }, // al soltar la grieta el agua sube hasta ahí · vel: m/s · flota: m/s con que te levanta
-    // El Ahogado tapa la grieta con el cuerpo hasta que parte la bomba o lo despiertan. u, v: dónde está parado (v 23,5 es el muro) · suelta: s que tarda en meterse por ella
-    // cansa: [u, v] donde queda cuando ya no puede sostenerla
-    grieta: { u: 38, v: 21.2, suelta: 1.3, cansa: [40.4, 19.6] },
+    // El Ahogado está atascado de espaldas en la boca del desagüe, por donde se va el agua: es el tapón. u, v: dónde (v 23,5 es el muro) · alto: m del fondo al centro de la boca · suelta: s que tarda en salir disparado
+    desague: { u: 38, v: 21.9, alto: 1.4, suelta: 1.5 },
     // con la bomba armada escucha: correr cerca de él (r m, más rápido que corre m/s) lo despierta en seg s; un tiro o un golpe, altiro · calma: s en olvidarlo
-    // Si despierta antes de partir la bomba, la calle se seca más lento (floja)
-    oye: { r: 22, corre: 3.4, seg: 1.6, calma: 5, floja: 0.55 },
-    // la pelea: la calle inundada va de 1 a 0. La llave se gira parándose junto a ella (r) · seca: s de llave hasta el fondo · llena: s en volver a llenarse
-    // bajo "seco" El Ahogado se arrastra con la cara abierta (lento) · queda: s que sigue seca al soltar la llave · mojado: cuánto más rápido va con agua y cuántas veces más seguido se hunde
-    // mira: s que se queda mirando la llave si alguien la cierra hasta el fondo · rinde: con esta parte de la vida deja de pelear · baja: s hasta que vuelve a la grieta
-    calle: { seca: 11, llena: 20, seco: 0.3, queda: 12, lento: 0.5, mojado: 1.2, hunde: 1.6, mira: 2.6, rinde: 0.08, baja: 3.5 },
-    llave: { r: 2.8, cerca: 55, abandona: 25, voto: 45 }, // cerca: m a los que cuentan los que pelean · abandona: s sin nadie · voto: s desde el primero
-    // ponerse en la grieta en su lugar. seg: s que hay que aguantar · r: m que te puedes mover · pierde: s en perderlo todo si nadie la tapa · fuga: m que sube el agua · frases: en qué parte habla Rubén
-    aguanta: { seg: 34, r: 1.3, pierde: 45, fuga: 1.1, frases: [0.12, 0.55, 0.86] },
-    // qué se hace con él. grieta: se queda tapando y PM-01 tiene agua todos los días (limpia: s de aire con que Catalina devuelve un cartucho); sube a la calle cada tantos s y desde tantos m más lejos
-    // cierra: descansa y no vuelve, PM-01 queda con lo que juntó y Los Topos, que vivían de esa agua, piden más por la zapata (topos: por cuánto) · da: lo que deja
+    // Si despierta antes de partir la bomba, la cámara se vacía más lento (floja)
+    oye: { r: 22, corre: 3.4, seg: 1.6, calma: 5, floja: 0.7 },
+    // Nadie queda bajo el agua: hasta hondo (m) se camina; más allá se flota con la cabeza afuera y la corriente (vel, m/s) lo lleva a la escalera más cercana
+    // lento: cuánto frena por segundo el agua en las piernas · dano: por cada golpe, y cada cuántos s · sube: m/s por los peldaños · hoyo: a cuántos m del desagüe abierto lo estrella contra el muro, con cuánto daño
+    corriente: { hondo: 1.15, vel: 3.2, lento: 1.6, dano: 7, primero: 0.5, cada: 3.5, sube: 3.3, hoyo: { r: 1.9, desde: 35.6, dano: 14, bota: 9 } },
+    // la pelea, en la cámara. El agua es una sola: la bomba la sube (sube, m/s) hasta alta mientras él tapa, y con el desagüe abierto se va: drena m/s arriba y rapido bajo honda. seca: el fondo
+    // valvula: cuántas veces más rápido baja si alguien sostiene un volante · rinde: con esta parte de la vida ya no se aguanta agarrado · abandona: s sin nadie
+    camara: { alta: -3.4, honda: -6.1, seca: -8.75, sube: 0.62, drena: 0.115, rapido: 0.5, valvula: 2.2, rinde: 0.4, abandona: 20 },
+    // después: la tapa de él, colgada de la grúa, contra el desagüe. va: m/s con que baja el agua (calma: cuánto menos con las compuertas cerradas) · vuelve: m/s con que la bomba ceba de nuevo
+    // cierra: s girando el volante para calmar la corriente · abre: s en que se vuelve a abrir solo · pide: calma que hace falta para bajar la tapa · baja: s · azota: cada cuánto la estrella la corriente, cuánto se pierde y daño a los que estén a r m
+    // engancha: s · asienta: s que hay que sostenerla hasta que la presión la pega · frase: en qué parte habla Rubén
+    tapon: { empieza: -3.6, va: 0.045, calma: 0.75, vuelve: 0.35, cierra: 2.6, abre: 15, pide: 0.4, baja: 7, azota: { cada: 1.1, pierde: 0.22, dano: 9, r: 4 }, engancha: 2.2, asienta: 9, frase: 0.35 },
+    // grua: u, v, y del gancho en reposo · tapa: dónde queda la tapa, sobre el pilar de la B · alza, sobre: alto al que viaja y el punto donde queda frente al desagüe · m/s de cada eje
+    grua: { u: 13, v: 15.5, y: -1.7, tapa: [35.2, 14], alza: -0.7, sobre: [38, 22.95], vel: [3.4, 1.9, 1.3] },
+    // qué pasa después. grieta (así se llama en las partidas guardadas): el desagüe quedó cerrado, PM-01 tiene agua todos los días (limpia: s de aire con que Catalina devuelve un cartucho) y él anda herido por las alcantarillas: vuelve a salir cada tantos s y desde tantos m más lejos
+    // cierra: solo en partidas viejas. Él no vuelve y Los Topos piden más por la zapata (topos: por cuánto)
     destino: { grieta: { vuelve: 110, mas: 35, limpia: 240 }, cierra: { topos: 2, da: { goma: 4, valvula: 2 } } },
-    ahogo: { aire: 3, filtro: 3, dano: 8, cada: 1 }, // s bajo el agua antes de dañar · s de filtro por segundo sumergido
-    horda: { n: 4, nivel: 5, tipos: ["apretados", "atrasado", "balon"] },
     premio: { armas: ["bombeo", "cerrojo", "ballesta"], da: { cartucho: 3, medkit: 2 }, tabla: "lab", tiradas: 6 },
     xp: 700
   },

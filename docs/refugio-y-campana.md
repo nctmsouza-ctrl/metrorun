@@ -104,19 +104,21 @@ Atajos: `?mision=turno-aire`, `turno-porton`, `turno-verdad`. Prueba en red: `te
 
 Probar directo: `?mision=conductor` (boca del túnel), `conductor-refugio` (con él ya a salvo), `conductor-tren` (en el andén, todo listo para probar el tren y verlo llegar), `conductor-topos` (cerca del campamento, con lo del trato en el alijo), `conductor-quita` y `conductor-cambio` (el túnel después de cada decisión); no tocan la partida guardada. Pruebas: `node tests/conductor.js`, `node tests/red-conductor.js`.
 
-### «Agua», la Cámara de Bombeo (rehecha 2026-12-25, por jugar)
+### «Agua», la Cámara de Bombeo (rehecha de nuevo 2026-12-26, por jugar)
 
-Es la **segunda** misión: se abre al ganar la torre. Antes de ir, la llave de la enfermería está seca y hay una fila de baldes hasta el pozo (`agua-vista.js`). Abajo, El Ahogado tapa una grieta con el cuerpo, de espaldas, y mueve la cabeza cuando se gira una compuerta.
-1. **Silencio:** con la bomba armada, él oye: correr, disparar o pegarle lo despierta (`oye`); si la palanca la parte alguien antes, la llave de arriba seca más rápido (`bomba`).
-2. **La calle:** se abre la pared, el agua sube y te levanta con él nadando abajo. Arriba la calle está inundada: en el agua es rápido y se hunde; con alguien en la llave se seca, se arrastra y muestra la cara. Con la llave cerrada del todo se queda mirándola unos segundos (no se explica: está dibujado en el muro).
-3. **La grieta:** aquí no muere. Al 8 % de vida vuelve abajo, y alguien se pone en su lugar 34 s (`aguanta`), mientras Rubén dice «Aguanta un poco más». Al lado queda su radio, con la voz de Rubén.
-4. **Voto sin apuro:** **E dejarlo tapando** (PM-01 tiene agua, Catalina limpia cartuchos con 240 s, y él a veces sale) o **Q cerrar la llave** (descansa y no vuelve ni en cacería, deja goma y válvulas, y Los Topos cobran el doble). Se guarda en `estanque.destino`; las partidas viejas pasan solas («refugio» a `grieta`, «colonia» a `cierra`).
+Es la **segunda** misión: se abre al ganar la torre. Antes de ir, la llave de la enfermería está seca y hay una fila de baldes hasta el pozo (`agua-vista.js`). El agua se va por el desagüe del muro sur, y El Ahogado está metido ahí de espaldas: él es el tapón. **Nadie queda nunca bajo el agua** (`estanqueNada`, regla de Matías): donde se pisa llega a la cintura, y en lo hondo la corriente lo lleva a uno a una escalera en unos segundos, golpeado.
+1. **Silencio:** con la bomba armada, él oye: correr, disparar o pegarle lo despierta (`oye`). Si despierta antes de la palanca, la cámara se vacía más lento (`bomba`).
+2. **La pelea (fase 2, `estanque-camara.js` y `jefe-ahogado-camara.js`):** con el agua alta nada por abajo (se ve la sombra), se cuelga del borde, salta por encima de la sala central y manda olas. Suelto, el agua se va: al secarse queda tirado, con la cara abierta, y se arrastra a tapar de nuevo. Sostener un volante la vacía más rápido. Pierde como mucho 21 % de la vida por vuelta (`aguanta`).
+3. **Escapa herido:** al 40 % (`rinde`) el agua se lo lleva. Se agarra del pilar, se le suelta la tapa y se oye el silbido con que don Mario llamaba a su perro.
+4. **El desagüe (fase 4):** su tapa es más ancha que la boca. Botonera (sala central) para traer la grúa, enganchar en el pilar, llevarla al muro, calmar la corriente con un volante y sostenerla abajo hasta que la presión la pega. El agua que queda es el tiempo; si se vacía, la bomba ceba de nuevo. Uno solo alcanza; en grupo es más rápido.
 
-En la base la llave corre, Catalina se lava las manos y se oye un motor lejos. Números en `CONFIG.estanque`; reglas en `estanque.js` y `jefe-ahogado.js`. Las frases nuevas están solo escritas, sin voz.
+Después la radio de él queda en el pilar, PM-01 tiene agua y Catalina limpia cartuchos con 240 s. No hay voto: se guarda siempre `destino` `grieta`; `cierra` queda solo en partidas viejas.
+
+En la base la llave corre, Catalina se lava las manos y se oye un motor lejos. Números en `CONFIG.estanque`; reglas en los archivos de arriba y `estanque.js`; lo que se ve, en `estanque-camara-vista.js`.
 
 **Dónde quedó el pozo:** en el Maipú real va en la explanada de La Colonia (x 36–80, z 190–214), porque donde estaba lo tapaban la vereda y las casas. Para moverlo basta `CONFIG.estanque.real` (hoyo, y zona y tapas del Ahogado durante la misión); el cambio va solo en el commit d214070. `node tests/estanque.js` comprueba que se baja y se sube.
 
-Atajos, no guardan: `?mision=bombeo`, `bombeo-palanca`, `bombeo-llave` (la pelea), `bombeo-grieta`, `bombeo-tapa` y `bombeo-cierra` (después de cada decisión).
+Atajos, no guardan: `?mision=bombeo`, `bombeo-palanca`, `bombeo-pelea`, `bombeo-desague`, `bombeo-tunel` (el túnel ya seco) y `bombeo-cierra` (una partida vieja).
 
 ### «La línea», El Tendido (nueva, 2026-12-25, por jugar)
 
@@ -128,7 +130,7 @@ Es la **tercera**: se abre con «Agua» hecha y pide a Nacho en la base. La misi
 
 En la base queda legible el horario de trenes, con una hora encerrada a mano: nadie lo comenta. Números en `LIN_` (`linea.js`, las reglas); se ve en `linea-vista.js` y `linea-piezas.js`; las luces de la ciudad, `linMaipu`. Se guarda en `linea`. Sus frases están solo escritas, sin voz. Atajos, no guardan: `?mision=linea`, `linea-techo`, `linea-pelea`, `linea-aguanta`, `linea-radio`, `linea-luz`. Pruebas: `tests/linea.js` y `tests/red-linea.js`.
 
-**Kim (Matías, 2026-12-25):** la hija de Rubén, runner contra su voluntad; salió a una misión y no volvió, y nunca se sabe qué le pasó. Él inventó misiones para que sus runners recorrieran la zona, y murieron. Lo que te pide a ti es real y sirve por sí solo («no quiero que te mande a misiones basura»). Su casillero está detrás de Rubén desde el principio (`kim-vista.js`).
+**Kim (Matías, 2026-12-25):** la hija de Rubén, runner contra su voluntad; salió a una misión y no volvió, y no se sabe qué le pasó hasta el final de «Señal». Él inventó misiones para que sus runners recorrieran la zona, y murieron. Lo que te pide a ti es real y sirve por sí solo («no quiero que te mande a misiones basura»). Su casillero está detrás de Rubén desde el principio (`kim-vista.js`).
 
 ### «El filtro prestado», El Sudario y Elisa (por jugar)
 
@@ -143,17 +145,24 @@ Lo de antes de bajar está en `filtro-plaza.js` (`CONFIG.filtroPlaza`) y `filtro
 
 Reglas en `filtro.js`, lo que se ve en `filtro-vista.js`, números en `CONFIG.filtro`. Se guarda `filtro: {fase, vista, destino, dijo, pl}`; la misión 5 puede leer `destino`. Su cuerpo es el de la intro, apagado y encorvado: el aspecto lo decide Matías. Atajos, no guardan: `?mision=elisa` (la rampa), `elisa-rastro`, `elisa-calma`, `elisa-voto`, `elisa-ruben`. Pruebas: `tests/filtro.js` y `tests/red-filtro.js`.
 
-### «Señal», la antena de Ariel (2026-12-22, por jugar)
+### «Señal», la última misión (rehecha 2026-12-26, por jugar)
 
-Se abre al terminar «Último turno». El cable naranjo de Ariel lleva de la explanada al mirador del Templo. Arriba se **mantiene E** (45 s, no se pierde lo hecho): se despierta la plaza, suben tandas, y La Prometida y El Portón dejan su ronda y se paran a los dos lados de la explanada a mirar; en grupo uno sostiene y los demás cubren, solo va por turnos. Se oye una voz cortada, **sin lugar**.
+Se abre al terminar «Último turno». Fases en `SEN_F` (`senal.js`):
 
-**Aguanta un poco más (2026-12-25, por jugar):** con eso la misión ya está cumplida, pero Rubén pide más, porque espera oír a Kim (`senAguanta`, `CONFIG.senal.aguanta`). **Nadie avisa que se puede soltar**: el texto deja de mostrar el porcentaje, las luces quedan verdes y siguen subiendo tandas. Lo que contesta es la orden vieja de Rubén. Termina de tres maneras, guardadas en `fin`: `suelta` (la antena queda de pie sola), `cae` (cayó sosteniéndola) o `agota` (78 s, se quema). Cambia lo que dice Rubén ahí y al final; no hay premio ni castigo. No se sabe qué fue de Kim.
+1. **La Prometida** sale a buscarlos a la explanada; al 50 % se le nota el anillo. Al caer descansa y deja en el suelo el anillo de Millaray, siempre al alcance.
+2. **Subir** por el cable naranjo de Ariel. El Portón duerme en el techo, afirmado detrás del mirador (`BES_ALTO`, `bestia-techo.js`); dormido no recibe daño y se le puede mirar.
+3. **El Portón** despierta 5 s después de que alguien llega arriba. No camina: ataca las terrazas (zarpazo, asoma, abrazo, soplido, rezo). La sala es refugio de casi todo. Si todos bajan 25 s, se vuelve a echar con la vida que tenía.
+4. **La antena:** se mantiene E 18 s y después Rubén pide aguantar más. **Nadie avisa que se puede soltar.** Termina en `fin`: `suelta` o `agota` (58 s, se quema); cambia lo que se dice, no el premio.
+5. **Kim por la radio** (`senKim`), con la de Rubén apagada: se reporta, dice su nombre y se corta antes del lugar. **La estación no está decidida y no se nombra.** Antes de esta escena nada dice que está viva.
+6. **La vuelta** es a pie y tranquila. La carrera anterior quedó guardada en `CONFIG.senal.vuelta.corre`.
+7. **El andén y las credenciales**, como abajo.
+8. **¿Se lo cuentas a Rubén?** (`senal-final.js`): E contárselo, Q no decir nada; en grupo se vota. `cuenta`: queda para siempre pegado a la radio, llamándola. `calla`: guarda las cosas de Kim y cierra su casillero. Se guarda en `dice`.
 
-Después se huye hasta PM-01 por la ruta de la intro; las dos bestias tiran pedazos de calle los primeros 330 m y más allá viene La Jauría por detrás; al caer o quedarse sin aire se vuelve a la última flecha. En el camino se nota lo decidido: luz (focos en Pajaritos o compresor), Topos (salida abierta o encadenada), agua (El Ahogado o seco) y Elisa (marca el lado libre o quedan sus bengalas gastadas). En el andén la sala vota qué se sube al tren, **E los remedios** o **Q las herramientas**; no quita nada del alijo. Remedios: la enfermería cura 15 % más de la vida (tope 100 %), atenderse frena 120 s la infección que todavía no puede curar, fabrica 3 vendas en vez de 2 y trae al caído con 40 % de vida cada 200 s (antes 20 % cada 300 s). Herramientas: reparar cuesta la mitad, y se multiplica con lo de Nacho (de 8 a 4, con él de 4 a 2). Vale también para partidas que ya votaron (`senalDon`; `CONFIG.enfermeria.remedios`, `CONFIG.taller.reparaTren`). Cada uno cuelga su credencial en el gancho vacío; caben las 6 de una sala llena (`CONFIG.senal.credenciales`). El tren queda listo y **no parte**.
+Caer no reinicia: se vuelve al punto de esa parte y la bestia recupera 4 % (`rehace`). Mientras dura la misión, los focos de la explanada no sueltan a nadie (`senCalla`). Vencidas, las dos no vuelven al Templo en esa partida.
 
-**Jefes del Templo, pendientes:** los elige Matías. En `CONFIG.senal.jefes` hay tres lugares en orden, explanada, nave y torre, con `quien: ""`. Con el nombre de un jefe sale al acercarse, y la antena no se conecta hasta vencerlos.
+En el andén la sala vota qué se sube al tren, **E los remedios** o **Q las herramientas**; no quita nada del alijo. Remedios: la enfermería cura 15 % más de la vida (tope 100 %), atenderse frena 120 s la infección que todavía no puede curar, fabrica 3 vendas en vez de 2 y trae al caído con 40 % de vida cada 200 s (antes 20 % cada 300 s). Herramientas: reparar cuesta la mitad, y se multiplica con lo de Nacho (de 8 a 4, con él de 4 a 2). Vale también para partidas que ya votaron (`senalDon`; `CONFIG.enfermeria.remedios`, `CONFIG.taller.reparaTren`). Cada uno cuelga su credencial en el gancho vacío; caben las 6 de una sala llena (`CONFIG.senal.credenciales`). El tren queda listo y **no parte**.
 
-Reglas en `senal.js`, lo que se ve en `senal-vista.js`, números en `CONFIG.senal`. Se guarda `senal: {abierta, fase, vista, carga, lleva, cred, venc, fin}`. Atajos, no guardan: `?mision=senal`, `senal-antena`, `senal-carrera` (lo decidido ayuda), `senal-carrera-dura` (lo contrario), `senal-voto`, `senal-credencial`. Pruebas: `tests/senal.js` y `tests/red-senal.js`.
+Reglas en `senal.js`, lo que se ve en `senal-vista.js`, números en `CONFIG.senal`. Atajos, no guardan: `?mision=senal`, `senal-techo`, `senal-antena`, `senal-vuelta`, `senal-vuelta-dura` (la carrera guardada), `senal-voto`, `senal-credencial`, `senal-cuenta`. Pruebas: `tests/senal.js` y `tests/red-senal.js`.
 
 ### Cacería del Ahogado (2026-12-22, por jugar)
 
