@@ -56,7 +56,7 @@ function sudarioNoche(dt){
 }
 const AVZ_PRUEBA_SUD=()=>typeof AVZ!=="undefined"&&AVZ.prueba==="sudario";
 const sudZona=e=>e.sud&&e.sud.lugar?e.sud.lugar.zona:e.sud&&e.sud.filtro?FPZ.arena:SUD.plaza; // en su cacería termina en una guarida (caceria-jefes.js)
-function sudCabe(e,x,z){const p=sudZona(e);return x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1&&!ariTopa(e,x,z);}
+function sudCabe(e,x,z){const p=sudZona(e);return x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1&&!ariTopa(e,x,z)&&groundYAt(x,z)>-0.6;} // ni abajo en el canal: ahí queda atrapado
 // un lugar libre de la plaza; "bueno" lo filtra. null si no encontró
 function sudLugar(e,bueno){
   const p=sudZona(e);
@@ -109,7 +109,7 @@ function sudarioParte(e,kb,zona,j){
   return zona===2&&fr>0.3?"cuerpo":"plastico";
 }
 function sudarioGolpe(e,dmg,kb,zona,j){
-  const a=e.sud,p=a.parte=sudarioParte(e,kb,zona,j);
+  const a=e.sud,p=a.parte=sudarioParte(e,kb,zona,j);if(a.fin)return cfinGolpe(e);
   if(sudHundido(a)||a.huye||!a.filtro&&!a.lugar&&!cazTiene("sudario")&&fpzEspera())return 0;
   if(p==="mascara"&&(a.mv[zona-10]-=dmg)<=0){a.masc&=~(1<<zona-10);a.duele++;if(!SIN_DIBUJO)sudarioPierde(e,zona-10);if(!a.masc)cazRompe(e);}
   if(p==="bracitos"&&a.preso&&a.preso!==j&&(a.brazo+=dmg)>=e.max*SUD.sueltaVida)sudSuelta(e,"duele");
@@ -126,7 +126,7 @@ function sudarioGolpe(e,dmg,kb,zona,j){
     const S=avpCirculo({x:o.x,z:o.z,r:o.r,piel:"rasgo"}),M=[0,1].map(()=>avpFila({alto:o.salta*0.8,piel:"rasgo"})),ya=new Set();let antes=0;
     const barra=(a,f)=>M.forEach((m,i)=>m.paso(o.x,o.z,a+i*Math.PI,o.r,f));
     return add({step(){
-      if(!enemies.includes(e))return false;
+      if(!enemies.includes(e)||e.sud.acc==="duele")return false; // en su final, un nombre se lo corta
       const u=(this.t-o.wind)/o.dura;
       if(u<0){const k=this.t/o.wind;S.paso(k);barra(o.a0,k*0.6);return true;}
       const va=ariSuave(u)*6.2832;S.paso(1);barra(o.a0+va,1); // cada barra barre media circunferencia antes de llegar donde empezó la otra

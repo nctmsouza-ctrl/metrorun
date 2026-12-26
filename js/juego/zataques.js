@@ -64,7 +64,7 @@ const ZA = (function () {
     if (!o.mudo) hint(high ? "rayoA" : "rayoB", high ? "¡RAYO ALTO! · DESLÍZATE POR DEBAJO (C)" : "¡RAYO BAJO! · SÁLTALO (ESPACIO)",
     high ? "#ff8af8" : "#7ae8ff");
     const A = add({ owner: e, step() {
-      if (!alive(e)) return false;
+      if (!alive(e) || e.sud && e.sud.acc === "duele") return false; // al Sudario le cortan el grito (caceria-final.js)
       const k = this.t < T0 ? 0 : Math.min(1, (this.t - T0) / T1), ang = a0 - dir * sw / 2 + dir * sw * k,
       c = Math.cos(ang), s = Math.sin(ang), on = this.t >= T0;
       this.ang = ang; this.alto = high; // hacia dónde mira quien lo lanza (jefe-sudario-anim.js)

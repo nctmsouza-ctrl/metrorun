@@ -49,7 +49,7 @@ function veA(e,d,st){
 /* ---- objetivo: a qué jugador persigue cada enemigo (e.obj) ----
    Prefiere a los que ve; entre esos, el más cercano, y no suelta al actual salvo que otro esté claramente más cerca.
    Los que están en zona segura o caídos solo cuentan si no queda nadie más. Con un jugador siempre es ese. */
-const jugadorFuera=j=>!!j.st.pm||inSafe(j.st.x,j.st.z)||habRefugio(j.st)||j.st.hp<=0;
+const jugadorFuera=j=>!!j.st.pm||inSafe(j.st.x,j.st.z)&&!cfhAhi()||habRefugio(j.st)||j.st.hp<=0;
 const jugadorOculto=j=>jugadorFuera(j)||j.st.camT>0; // además, camuflado (habilidades.js): las criaturas y la gente lo pierden; para el resto del juego sigue ahí
 const OBJ={j:null,d:0,fuera:false,seen:false};
 function elegirObjetivo(e){

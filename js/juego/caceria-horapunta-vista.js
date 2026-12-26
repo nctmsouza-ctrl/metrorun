@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/caceria-horapunta-vista.js — la cacería de La Hora Punta en pantalla (reglas en caceria-horapunta.js): zapatos, boletos y mochilas en fila donde pasa; y su final: el estuche con la
-   guitarra en la entrada del metro, las monedas que marcan el ritmo, su voz, las cuerdas y las luces del pecho que se le prenden de a una.
+   guitarra en la entrada del metro, las monedas que brillan con cada nota, su voz y las cuerdas.
    La canción es la misma que tararea en «Último turno» (BTV_CANCION, conductor-boca-vista.js), entera. Atajos: ?mision=caceria-horapunta, -pelea, -guarida y -final.
    Solo navegador. Script clásico: va después de caceria-final-vista.js y de conductor-boca-vista.js; el orden de carga de index.html importa. */
 "use strict";
@@ -63,7 +63,7 @@ const chVoz=(f,d,v)=>{
 const chVol=(x,z,k=60)=>clamp(1.2-Math.hypot(st.x-x,st.z-z)/k,0,1);
 // la frase n; quien: "ella", "cuerda" o las dos
 function chFrase(n,v,cuerda,voz){const f=CFN.horapunta.frases[n],N=CFN.horapunta.notas[n];f.forEach((s,i)=>audLuego(()=>{const d=Math.min(0.75,(f[i+1]??s+0.8)-s);if(voz)chVoz(N[i],d,v);if(cuerda){chCuerda(N[i],v);if(i===0||s>0.8)chCuerda(N[i]/2,v*0.6);}CH.mon=[n,i,CFV.t];},s*1000));}
-const CH={mon:null,i:0,t0:0,ult:0}; // mon: la moneda que brilla · i, t0: cuántas notas llevo tocadas y cuándo partí
+const CH={mon:null}; // la moneda que brilla
 
 /* ================= la guitarra ================= */
 function chGuitarra(){ // boca en el origen, mástil hacia -x, tapa hacia -z
@@ -97,47 +97,43 @@ CFV_DE.horapunta={
   },
   quita(o){o.gui.parent?.remove(o.gui);},
   pinta(o,ci,dt,e){
-    const C=CFN.horapunta;if(ci)o.n=Math.max(o.n,ci.n);const n=Math.min(o.n,3),f=C.frases[n],t=CFV.t,M=CH.mon;
-    o.mon.forEach((q,i)=>{const ve=i<f.length&&CFV.vk===1;q.o.visible=ve;q.o.position.z=-0.62+f[Math.min(i,f.length-1)]*0.6;const va=M&&M[0]===n&&M[1]===i&&t-M[2]<0.28?1:i<CH.i?0.45:0;q.w+=(va-q.w)*(1-Math.exp(-(va>q.w?30:7)*dt));q.m.emissiveIntensity=1.8*q.w;q.h.material.opacity=0.8*q.w;});
+    const C=CFN.horapunta;if(ci)o.n=Math.max(o.n,ci.n);const n=Math.min(ci?ci.n:0,C.frases.length-1),f=C.frases[n],t=CFV.t,M=CH.mon,ella=e||o.E.parent.position;
+    // canta: se oye la frase una y otra vez, y con la guitarra encima se le pisa
+    if(CFV.vk===2&&dt>0&&(o.can=(o.can??0)-dt)<=0){o.can=f.at(-1)+0.95;const v=chVol(ella.x,ella.z);chFrase(n,v*(1-0.7*ci.av),false,true);if(ci.at.size)chFrase(n,v,true,false);}
+    if(CFV.vk!==2)o.can=0;else if(ci.at.size&&!o.to){o.to=true;chFrase(n,chVol(ella.x,ella.z),true,false);}if(!ci||!ci.at.size)o.to=false;
+    o.mon.forEach((q,i)=>{const ve=i<f.length&&CFV.vk>0;q.o.visible=ve;q.o.position.z=-0.62+f[Math.min(i,f.length-1)]*0.6;const va=M&&M[0]===n&&M[1]===i&&t-M[2]<0.28?1:0;q.w+=(va-q.w)*(1-Math.exp(-(va>q.w?30:7)*dt));q.m.emissiveIntensity=1.8*q.w;q.h.material.opacity=0.8*q.w;});
     o.charco.forEach((c,i)=>{const va=i<o.n?1:0;o.w[i]+=(va-o.w[i])*(1-Math.exp(-1.6*dt));c.material.opacity=o.w[i]*(0.24+0.03*Math.sin(t*1.7+i));});
-    if(CH.i&&t-CH.ult>2.4)CH.i=0;
+    // la gente que va hacia ella: polvo que corre por el suelo
+    if(CFV.vk===2&&e&&dt>0)for(let i=0;i<2;i++){const a=Math.random()*6.283,r=4+Math.random()*16,x=e.x+Math.cos(a)*r,z=e.z+Math.sin(a)*r;puff(x,groundYAt(x,z)+0.15,z,1,0x8d867a,1,0.8);}
     // la guitarra: en las manos del que toca, o en su estuche
     let K=null;if(ci&&CAZ.p.fase===CAZ_F.final)for(const id of ci.at.keys()){K=id===0||id===cfvYo()?CUERPO:otros.get(id)?.K;if(K)break;}
     const en=K&&K.chest||o.E;if(o.gui.parent!==en){en.add(o.gui);const m=en!==o.E;o.gui.userData.correa.visible=m;if(m){o.gui.position.set(0.05,-0.03,-0.175);o.gui.rotation.set(0.1,0.1,-0.34);}else{o.gui.position.set(0.02,0.12,-0.02);o.gui.rotation.set(Math.PI/2,0,Math.PI/2);}}
   },
-  postura(s,u){const k=CFV.vk===2?Math.abs(Math.sin(u*2.4)):Math.max(0,1-(CFV.t-CH.ult)*4);return{spRX:-0.06,chRX:-0.05,hdRX:-0.3,hdRZ:0.08*Math.sin(u*0.8),shLX:0.72,shLZ:0.34,elL:1.35,shRX:0.42+0.05*k,shRZ:0.16,elR:1.5+0.22*k,thLX:0.18,knL:0.2};},
+  postura(s,u){const k=Math.abs(Math.sin(u*7));return{spRX:-0.06,chRX:-0.05,hdRX:-0.3,hdRZ:0.08*Math.sin(u*0.8),shLX:0.72,shLZ:0.34,elL:1.35,shRX:0.42+0.05*k,shRZ:0.16,elR:1.5+0.22*k,thLX:0.18,knL:0.2};},
   mira:si=>cfinPunto(si,6),
-  uso:ci=>{if(CFV.vk!==1)return null;const {f,canta,u}=cfhFrase(ci,CFN.horapunta);return u<canta-0.2?"ESCUCHA LA FRASE · "+(ci.n+1)+" DE 4":"TOCAR LA FRASE · "+f.map((_,i)=>i<CH.i?"●":"○").join(" ");},
-  toca(ci){ // la nota suena aquí mismo; la regla decide si iba a tiempo
-    const C=CFN.horapunta,{f,canta,u}=cfhFrase(ci,C);if(u<canta-0.3){toast("ESPERA A QUE TERMINE LA FRASE","#ffb347");return;}
-    if(CH.i>=f.length||CFV.t-CH.ult>2.2)CH.i=0;if(!CH.i)CH.t0=CFV.t;const i=CH.i++,d=i?+(CFV.t-CH.t0).toFixed(3):0;CH.ult=CFV.t;chCuerda(C.notas[ci.n][i],1);CH.mon=[ci.n,i,CFV.t];cfvHace("toca",d);
-  },
+  uso:ci=>CFV.vk===2?"MANTENER · TOCARLE ENCIMA"+(ci.av>0.02?" · "+Math.round(ci.av*100)+" %":""):null,hold:()=>true,
   suceso(e,mio,nom,si){
     const v=chVol(si.x,si.z);
     switch(e.que){
-      case"cede":toast("YA NO PELEA · SE HUNDE","#ffe2a8",true);break;
-      case"boca":toast("LA MÚSICA VIENE DE LA ENTRADA DEL METRO","#ffe2a8",true);CH.i=0;break;
-      case"canta":CH.i=0;chFrase(e.n,v,false,true);break;
-      case"oye":if(!CFV.dijo){CFV.dijo=1;toast("TÓCALE LO MISMO, CON EL MISMO RITMO","#ffe2a8",true);}break;
-      case"calla":if(mio&&enRed)toast("ESPERA A QUE TERMINE LA FRASE","#ffb347");break;
-      case"desafina":if(mio)CH.i=0;audLuego(()=>{chCuerda(233,v*0.7);chCuerda(247,v*0.7);},90);if(mio)toast("ESE NO ERA EL RITMO · ESCÚCHALA DE NUEVO","#ffb347",true);break;
-      case"nota":if(!mio)chCuerda(CFN.horapunta.notas[e.n][e.i],v);break;
-      case"frase":case"cancion":CH.i=0;if(!mio)chCuerda(CFN.horapunta.notas[e.n-1][e.i],v);btvTimbre(v*0.7,3);audLuego(()=>PES_SFX.multitud(v*1.2),500);
-        toast(["","SE BAJARON LOS DEL PRIMER CARRO","SE BAJARON LOS DEL SEGUNDO CARRO","SE BAJARON LOS DEL TERCER CARRO","NO QUEDA NADIE ARRIBA · AHORA, ENTERA"][e.n],"#ffe2a8",true);
-        if(e.que==="cancion"){let s=1.3;for(let q=0;q<4;q++){audLuego(()=>chFrase(q,v,true,true),s*1000);s+=CFN.horapunta.frases[q].at(-1)+0.55;}}break;
+      case"cede":toast("LAS BALAS YA NO LA PARAN · SE HUNDE","#ffe2a8",true);break;
+      case"boca":toast("SALIÓ EN LA ENTRADA DEL METRO · AHÍ ESTÁ SU GUITARRA","#ffe2a8",true);break;
+      case"canta":toast(e.n?"CANTA DE NUEVO · A LA GUITARRA":"SU CANCIÓN TE ARRASTRA · TOCA LA GUITARRA PARA CORTARLA","#ffb347",true);PES_SFX.multitud(v);break;
+      case"termina":toast("TERMINÓ DE CANTAR · SIGUE CARGANDO GENTE","#ff5060",true);PES_SFX.multitud(v*1.4);break;
+      case"corta":btvTimbre(v*0.7,3);audLuego(()=>PES_SFX.multitud(v*1.2),300);st.shake=Math.max(st.shake,0.25);toast(["","SE LA CORTASTE · SE LE CAE LA GENTE","OTRA VEZ · YA CASI NO LE QUEDAN","SE BAJARON TODOS"][e.n],"#ffe2a8",true);break;
+      case"vacio":toast("QUEDÓ SOLA · DALE EL ÚLTIMO GOLPE","#ffe2a8",true);break;
+      case"otra":toast("VUELVE A CANTAR","#ff5060",true);break;
     }
   }
 };
 
-/* ---- su cuerpo ---- canta: agachada sobre la guitarra, con las manos a los lados · suena: se endereza, se mece, y al final baja la cabeza */
+/* ---- su cuerpo ---- canta: agachada sobre la guitarra, con las manos a los lados · sola: en la misma postura, callada y con la cabeza abajo */
 {const f=PES_POSE.horapunta;PES_POSE.horapunta=(e,a,m,g,t,u,k,fz)=>{
-  f(e,a,m,g,t,u,k,fz);if(a.acc!=="canta"&&a.acc!=="suena")return;
-  const su=a.acc==="suena",s=su?1:_ps(u/2.4),q=su?_ps(u/2.6)*(1-_ps((u-9.2)/2.4)):0,b=Math.sin(t*3.74)*(su?1:0.55),dobla=(v,w=v)=>{for(const d of ["tr0","tr1","tr2","tr3"])g(d,v,0,b*0.012);g("cr1",w);g("cr2",w,0,b*0.05);};
-  dobla((-0.15+0.13*q)*s,(-0.2+0.24*q)*s);m.o[2]-=1.2*s*(1-q);m.o[1]-=(2+0.12*Math.sin(t*1.87))*s*(1-0.7*q);g("puL",0,1.5*s);g("puR",0,-1.5*s);
-  const x=lerp(4,4.9,q),y=lerp(0.7,2.9+0.5*b,q),z=lerp(-5.2,-3.4,q);m.man[0]=[s,-x,y,z];m.man[1]=[s,x,y+(q?-b:0),z];m.rap=4;
+  f(e,a,m,g,t,u,k,fz);if(a.acc!=="canta"&&a.acc!=="sola")return;
+  const so=a.acc==="sola",s=so?1:_ps(u/1.4),b=so?0.06*Math.sin(t*0.9):0.75*Math.sin(t*3.74),q=so?_ps(u/2):0,dobla=(v,w=v)=>{for(const d of ["tr0","tr1","tr2","tr3"])g(d,v,0,b*0.012);g("cr1",w);g("cr2",w,0,b*0.05);};
+  dobla((-0.15-0.05*q)*s,(-0.2-0.16*q)*s);m.o[2]-=1.2*s;m.o[1]-=(2+0.12*Math.sin(t*1.87)+0.5*q)*s;g("puL",0,1.5*s);g("puR",0,-1.5*s);
+  m.man[0]=[s,-4,0.7,-5.2];m.man[1]=[s,4,0.7,-5.2];m.rap=4;
 };
 const fo=PES_FORMA.horapunta;PES_FORMA.horapunta=(a,m,h,c,e)=>{
-  const fin=a.acc==="canta"||a.acc==="suena"||a.acc==="sale"&&!(a.x[1]&7);if(fin)m.yaL=0;fo(a,m,h,c,e);if(!fin||!m.bri)return; // aquí no se le rompen: se le habían apagado
-  for(let i=0;i<3;i++){const v=!!(a.x[1]&1<<i);m.bri[i].material.color.setHex(0xffe0a6);if(v){m.bri[i].material.opacity=0.85+0.12*Math.sin(performance.now()/420+i);m.bri[i].scale.setScalar(2.4);}}
+  if(a.acc==="sale"&&!(a.x[1]&7))m.yaL=0;fo(a,m,h,c,e); // en su final no se le rompen: ya las traía apagadas
 };}
 PES_SON.horapunta.canta=[["fierros",0.7]];
