@@ -66,19 +66,10 @@ escenas=createSceneManager({
 });
 alijoInstalar();oficioInstalar(escenas.get("metro-pm01").interactables);vestidorInstalar();conductorInstalar();enfermeriaInstalar();oficiosInstalar();rescInstalar();zonasInstalar();piezasInstalar();pendInstalar();tableroInstalar();introInstalar();lineaInstalar();kimInstalar();bocaInstalar();filtroInstalar();senalInstalar();caceriaInstalar();calleInstalar();
 pmInstalar(escenas);
-// deja compilando los materiales de una escena, con el personaje y sus luces adentro. El programa depende de cuántas luces hay: sin ellas se
-// compila todo de nuevo para una cuenta que no existe, y el juego se pega unos 10 s (pasaba al cargar una Pesadilla estando en PM-01)
-function compilarEn(S){
-  if(S===scene&&!SIN_DIBUJO&&!AVPS?.cal){const g=new THREE.Group();avpCalienta(g);scene.add(g);}
-  const L=[player,pluces,dog].filter(o=>o.parent!==S),antes=L.map(o=>o.parent),rt=renderer.getRenderTarget();
-  for(const o of L)S.add(o);
-  renderer.setRenderTarget(rtS);renderer.compile(S,camera);renderer.setRenderTarget(rt);
-  L.forEach((o,i)=>antes[i]&&antes[i].add(o));
-}
 // sin esto, la primera bajada congela el juego varios segundos
 function prepararRefugio(){
   if(escenas.current!=="superficie")return;
-  compilarEn(escenas.metroScene);prepararRefugio.listo=true;
+  programas(escenas.metroScene,escenas.metroScene).then(()=>{prepararRefugio.listo=true;});
 }
 if(!SIN_DIBUJO){acabadoCapas();acabadoPasos(AQM);acabadoPasos(TVM);acabadoBordes(scene);acabadoBordes(escenas.metroScene);}
 window.__cv={
@@ -93,7 +84,7 @@ window.__cv={
 // y la pulsación se guarda hasta el siguiente (antes se perdía)
 let pendSalto=false,pendDesliza=false;
 function frame(now){
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame);prepPaso();
   // el navegador puede marcar el primer cuadro con una hora anterior a "last": sin el máximo, dt sale negativo y la animación explota
   let dt=Math.max(0,(now-last)/1000);last=now;if(dt>0.1)dt=0.1;
   const inp=readInput();
@@ -140,7 +131,9 @@ function frame(now){
   animate(dt,inp);updOtros(dt);senDespues();updCamera(dt,inp);updRescEscena(dt,inp);updIntro(dt);updOficio(dt);VESTIDOR.upd(dt);updTablero(dt);updLinterna();updParts(dt*(INT.lento||1));updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);updPuertas(dt);
   pesDibuja();polDibuja(dt);
   // mientras el menú se abre, el mundo se dibuja 1 de cada 8 cuadros para dejar cargados sus materiales; después descansa (inicio-escena.js)
-  if(started||!vistaPrevia.cubre||++vistaPrevia.salto%8===0)renderPost(dt);
+  // y mientras se preparan los programas de la calle no se dibuja: esperarlos detendría la página
+  const listo=mundoListo();
+  if(started?listo||!introEspera():listo&&(!vistaPrevia.cubre||++vistaPrevia.salto%8===0))renderPost(dt);
   vistaPrevia.cuadro(dt); // encima, el andén del menú
 }
 requestAnimationFrame(frame);

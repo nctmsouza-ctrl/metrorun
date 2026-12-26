@@ -20,7 +20,7 @@ const LANZA_HACE={
   chispa(){const g=new THREE.Group();g.add(glow(0x9ad8ff,2.2,2.2,0.95));for(let i=0;i<5;i++)g.add(lanzaMalla(LANZA.caja,LANZA.rayo,false));return g;}
 };
 // para que nada se trabe la primera vez: se preparan durante la cinemática, bajo el suelo
-function lanzaPrepara(){lanzaArma();const g=new THREE.Group(),C=INT_.despierta;for(const k in LANZA_HACE)g.add(LANZA_HACE[k]());g.add(lanzaMalla(LANZA.columna,LANZA.espuma,false));g.position.set(C.x,-30,C.z);scene.add(g);compilarEn(scene);setTimeout(()=>scene.remove(g),4000);}
+function lanzaPrepara(){lanzaArma();const g=new THREE.Group(),C=INT_.despierta;for(const k in LANZA_HACE)g.add(LANZA_HACE[k]());g.add(lanzaMalla(LANZA.columna,LANZA.espuma,false));g.position.set(C.x,-30,C.z);scene.add(g);prepara(g).then(()=>scene.remove(g));}
 const _laA=new THREE.Vector3(),_laB=new THREE.Vector3(),_laQ=new THREE.Quaternion(),_laY=new THREE.Vector3(0,1,0);
 // de dónde sale: la mano, la boca o el halo de quien lo tira
 function lanzaMano(e,v){

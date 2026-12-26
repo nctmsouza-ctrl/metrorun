@@ -42,13 +42,12 @@ function pesTrae(k){
         const q=new THREE.InstancedBufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(ix);
         const f=new THREE.InstancedBufferAttribute(new Float32Array(MAX),1);f.setUsage(THREE.DynamicDrawUsage);q.setAttribute("pesFila",f);q.instanceCount=0;
         const m=new THREE.Mesh(q,mt);m.frustumCulled=false;m.castShadow=i<2;m.receiveShadow=true;m.customDepthMaterial=so;m.visible=false;scene.add(m);m.userData.fila=f;return m;});
-      compilarEn(scene); // prepara el programa antes de que aparezca
-      V.listo=true;});
+      return prepara(V.mallas[0]).then(()=>{V.listo=true;});}); // no aparece hasta que dibujarla no trabe el cuadro
   }).catch(e=>{V.pide=null;console.warn("pesadilla "+k+": "+e.message);}));
 }
 function pesViste(zm,k){eleCriatura(k);if(k!=="polillas")pesTrae(k);if(k==="horapunta")genteTrae();}
-// al pelear conviene tenerlas todas listas: se piden de a una mientras se juega
-function pesPrecarga(){if(PESV.pre||!started)return;PESV.pre=1;let p=Promise.resolve();for(const k in PES_T)if(k!=="polillas")p=p.then(()=>pesTrae(k));p.then(genteTrae);}
+// al pelear conviene tenerlas todas listas: se piden de a una mientras se juega. En la intro no: las suyas ya vienen (introPrecarga) y el resto le quitaría cuadros a la huida
+function pesPrecarga(){if(PESV.pre||!started||introActiva(INT.p))return;PESV.pre=1;let p=Promise.resolve();for(const k in PES_T)if(k!=="polillas")p=p.then(()=>pesTrae(k));p.then(genteTrae);}
 function pesMonta(zm){
   const V=PESV.L[zm.v];if(!V||!V.listo)return false;
   const {raiz,h}=jefxEsqueleto(V.HU,V.ori);zm.g.add(raiz);zm.K={raiz,h,V,B:V.nom.map(n=>h[n])};return true;

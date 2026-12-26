@@ -20,11 +20,13 @@ const vistaPrevia={
   montar(){
     this.monta=this.lista=false;this.t=0;if(!this.grupo)this.armar();
     escenas.metroScene.add(this.grupo);if(this.elegida)this.elegir(this.elegida);
-    this.faltan=[...Object.keys(this.LUGAR),...Object.keys(this.APARTE)]; // los cuerpos se crean de a uno por cuadro, para no trabar la carga
+    this.faltan=[];const T=[...Object.keys(this.LUGAR),...Object.keys(this.APARTE)];let n=T.length; // cada cuerpo se crea cuando otro hilo ya abrió su malla, y de a uno por cuadro
+    for(const id of T)(PGLB.geo[id]?Promise.resolve():glbAdelanta("p_"+id)).then(()=>{this.faltan.push(id);n--;});
+    this.vienen=()=>n>0;
   },
   // la estación se compila sin congelar la página, ya con todos los cuerpos adentro: mientras, el menú responde sobre negro
   compilar(){
-    let p;this.compila=true;this.presta(()=>{const rt=renderer.getRenderTarget();renderer.setRenderTarget(rtS);p=renderer.compileAsync(escenas.metroScene,camera);renderer.setRenderTarget(rt);});
+    let p;this.compila=true;this.presta(()=>{const rt=renderer.getRenderTarget();renderer.setRenderTarget(rtS);p=Promise.all([compila(escenas.metroScene),...postProgramas()]);renderer.setRenderTarget(rt);});
     p.catch(e=>console.warn("escena de inicio: "+e.message)).then(()=>{this.lista=true;});
   },
   // el mundo de atrás ya se dibujó 8 veces y terminó de armar lo cercano: hasta empezar a jugar no hace falta tocarlo
@@ -94,7 +96,8 @@ const vistaPrevia={
     if(!this.viva)return;
     if(this.monta)this.montar();
     const I=CONFIG.pantalla.inicio,calmo=matchMedia("(prefers-reduced-motion:reduce)").matches,elige=this.fase==="elige",k=x=>1-Math.exp(-x*dt),t=this.t+=this.lista?dt:0;
-    if(this.faltan.length)this.cuerpo(this.faltan.shift());else if(!this.compila)this.compilar();
+    if(this.faltan.length)this.cuerpo(this.faltan.shift());else if(!this.compila&&!this.vienen())this.compilar();
+    if(!this.cuerpos.ingeniero)return; // todavía no hay a quién mirar
     // personajes: el elegido avanza un paso y gira; los demás vuelven a su lugar y, ya de cerca, ni se ven ni gastan
     const E=elige&&this.cuerpos[this.elegida]||null;
     this.acerca+=((E?1:0)-this.acerca)*k(E?3.2:2.6);

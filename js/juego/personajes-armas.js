@@ -32,7 +32,9 @@ const ARMAS3D=(()=>{
   };
   /* acero del taller nuevo: refleja el cielo de verdad. Y al apuntar la culata pasa pegada al ojo, más cerca que lo mínimo que dibuja la cámara (10 cm):
      el fondo entre 4 y 25 cm se aprieta para que quepa, y así no se ve cortada ni hueca. Lo demás del mundo no cambia */
+  const yaTaller=new WeakSet(); // cada arma comparte su material: sin esto, cada vez que alguien la tomaba se le sumaba otra vez y la tarjeta lo preparaba de nuevo
   function delTaller(m){
+    if(yaTaller.has(m))return;yaTaller.add(m);
     m.envMapIntensity=1.25;const antes=m.onBeforeCompile,llave=m.customProgramCacheKey;
     m.onBeforeCompile=function(s,r){antes.call(this,s,r);s.vertexShader=s.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
   if(gl_Position.w>0.0&&gl_Position.w<0.25&&projectionMatrix[3][3]==0.0){float cd=max(0.1+(gl_Position.w-0.04)*0.7143,0.001);gl_Position.z=(projectionMatrix[3][2]-projectionMatrix[2][2]*cd)/cd*gl_Position.w;}`);};

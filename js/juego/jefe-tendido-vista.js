@@ -17,7 +17,7 @@ function tendidoTrae(){
     return Promise.all(L.map(g=>g.userData.lista)).then(()=>{
       const q=new THREE.Group();q.visible=false;TENV.geo=L;
       L.forEach((g,i)=>{const m=new THREE.SkinnedMesh(g,M[i]);m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);});scene.add(q);
-      compilarEn(scene);});
+      return prepara(q);});
   }).catch(e=>{TENV.pide=null;console.warn("tendido: "+e.message);throw e;}));
 }
 const tenBrillo=(col,op)=>new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));

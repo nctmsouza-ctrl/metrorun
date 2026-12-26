@@ -125,7 +125,7 @@ function besTrae(k){
         if(q.n==="pelo"||q.n==="velo"){o.customDepthMaterial.vertexColors=true;o.customDepthMaterial.onBeforeCompile=s=>{besMece(s,U);if(q.n==="pelo")besCara(s,k,H.huesos);};o.customDepthMaterial.customProgramCacheKey=()=>"besSom_"+q.n+(q.n==="pelo"?k:"");}}
       gr.add(o);m.mallas.push(o);}
     for(const l of m.luces){const L=E.luz[l.n],a=R[L.hueso];l.p=L.p;const s=l.s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff5a1c,transparent:true,opacity:BEV.brillo.halo,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.position.set(L.p[0]-a[0],L.p[1]-a[1],L.p[2]-a[2]);s.scale.setScalar(L.r*BEV.brillo.haloTam);h[L.hueso].add(s);}
-    while(!BES_S.listo)await besPausa();besMarcas();gr.visible=false;scene.add(gr);await besPausa();compilarEn(scene);await besPausa();m.listo=true;
+    while(!BES_S.listo)await besPausa();besMarcas();gr.visible=false;scene.add(gr);await besPausa();await programas(gr);m.listo=true;
   })().catch(e=>{m.pide=null;m.falla=(m.falla||0)+1;console.warn("bestias: "+e.message);});
 }
 const besLista=k=>!!(BESM[k]&&BESM[k].listo);

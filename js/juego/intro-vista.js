@@ -194,8 +194,8 @@ function updIntro(dt){
     if(introEl.hidden)introPantalla(true);
     ciclo.aire.cartucho.seg=INT_.aire.de;
     if(p.fase===F.espera){
-      introOjos(0);intDice.textContent="";intSalta.textContent=enRed&&$("invita").hidden&&red.id!==introPrimero()?"ESPERANDO A QUE PARTA LA PARTIDA":"";
-      const ya=introListos();if(!enRed){if(ya&&!paused)INT.p.fase=INT_F.cine;}
+      introOjos(0);intDice.textContent="";const ya=introListos();intSalta.textContent=!ya?"CARGANDO":enRed&&$("invita").hidden&&red.id!==introPrimero()?"ESPERANDO A QUE PARTA LA PARTIDA":"";
+      if(!enRed){if(ya&&!paused)INT.p.fase=INT_F.cine;}
       else if(ya&&!paused&&red.id===introPrimero()&&(INT.pide-=dt)<=0){INT.pide=1;misionPide("intro","parte");}
     }else{
       const antes=INT.t;if(!red.pausa&&!(paused&&!enRed))INT.T+=dt;

@@ -6,18 +6,17 @@
 const ARI_PIEL={rubor:"0.03,-0.07,-0.02",grano:5.5,hondo:0.0022,mojado:0.3,luz:0.6,herida:0.45,sangre:0x1c0a0a,pecho:[0,1.16,-0.02,0.26,0.012]}; // acabado (jefes-piel.js)
 const ARI_CLAVE=trajeClave("ingeniero","ariete"),ARI_CAIDOS=[];let ariPedido=null;
 let ariCarne=null; // el cuerpo (t_ariete_carne); lo duro (t_ariete) va como un traje, y los dos usan los mismos huesos
-const arieteTrae=()=>ariPedido||(ariPedido=Promise.all(["t_ariete","t_ariete_carne"].map(_trajeArchivo)).then(()=>{const L=["t_ariete","t_ariete_carne"].map(n=>trajeOnda(glbGeometry(n)));for(const g of L)jefePiel(matPiel(g),ARI_PIEL);return Promise.all(L.map(g=>g.userData.lista)).then(()=>{TRAJE.piezas[ARI_CLAVE]=L[0];ariCarne=L[1];ariCalienta();});}).catch(e=>{ariPedido=null;console.warn("Ariete: "+e.message);})); // se pide antes de que llegue, para que entre entero
+const arieteTrae=()=>ariPedido||(ariPedido=Promise.all(["t_ariete","t_ariete_carne"].map(_trajeArchivo)).then(()=>{const L=["t_ariete","t_ariete_carne"].map(n=>trajeOnda(glbGeometry(n)));for(const g of L)jefePiel(matPiel(g),ARI_PIEL);return Promise.all(L.map(g=>g.userData.lista)).then(()=>{ariCalienta();return Promise.all(L.map(g=>prepara(prepMalla(g,matPiel(g)))));}).then(()=>{TRAJE.piezas[ARI_CLAVE]=L[0];ariCarne=L[1];});}).catch(e=>{ariPedido=null;console.warn("Ariete: "+e.message);})); // se pide antes de que llegue, para que entre entero
 // deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque del suelo): sin esto el juego se pega al rugir.
 // Queda escondido en la escena para que Three no bote los programas cuando se apaga el último efecto que los usa
 let ariListo=null;
 function ariCalienta(){
   if(ariListo||SIN_DIBUJO)return;
   const g=ariListo=new THREE.Group(),c=new THREE.BoxGeometry(0.1,0.1,0.1),pone=o=>{o.visible=false;g.add(o);};
-  for(const t of CONFIG.avanzadas?.torre?.olaTipos||[])pesTrae(t);
+  if(!introActiva(INT.p)&&started)for(const t of CONFIG.avanzadas?.torre?.olaTipos||[])pesTrae(t); // en la intro no pelean: después las trae pesPrecarga
   for(const b of [THREE.NormalBlending,THREE.AdditiveBlending])pone(new THREE.Mesh(c,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:b})));
   pone(new THREE.Sprite(ariGasMat()));pone(new THREE.Mesh(c,new THREE.MeshLambertMaterial({color:0x7a746a})));
-  scene.add(g);
-  compilarEn(scene);
+  scene.add(g);prepara(g);
 }
 const ariGasMat=()=>new THREE.SpriteMaterial({map:TX_HUMO,color:0x7d9a2e,transparent:true,opacity:0.2,depthWrite:false,fog:true});
 // la carne, colgada de los huesos que ya armó lo duro

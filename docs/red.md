@@ -32,7 +32,7 @@ Movimiento, enemigos, jefes, misiones, PM-01, alijo de la sala, aire, desmayo, h
 - Si cambia el formato de los mensajes, **subir `RED_VERSION`** (`red-comun.js`).
 - El servidor manda la XP total que te lleva cada vez que cambia (`n`, `redXP` en `red.js`). Si algo se contó en un solo lado, manda la suya: los dos niveles no se separan.
 - El movimiento va en `physics` o `redPaso`: corren igual en los dos lados.
-- **Luces y congelones:** no sumar ni sacar luces de una escena ya dibujada (créalas al principio, con fuerza 0) y compilar siempre con `compilarEn(escena)` (`bucle.js`): si cambia la cuenta de luces, se compila todo de nuevo y el juego se pega unos 10 s.
+- **Luces y congelones:** no sumar ni sacar luces de una escena ya dibujada (créalas al principio, con fuerza 0) y compilar siempre con `programas(o)` o `prepara(o)` (`preparar.js`): si cambia la cuenta de luces, se compila todo de nuevo y el juego se pega unos 10 s.
 - El código que también carga el servidor no puede dibujar: revisar `SIN_DIBUJO`.
 - Pruebas: `node tests/red-<tema>.js`, solo la de lo tocado. `npm run red` corre todas.
 

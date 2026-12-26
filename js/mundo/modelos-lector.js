@@ -1,6 +1,6 @@
 /* Metrorunners · js/mundo/modelos-lector.js — abre los modelos comprimidos de modelos/modelos.js (window.MODELOS_GLB).
    Los hace tools/empaquetar-modelos.js desde los .glb de Blender: la malla va con un compresor propio (aritmético adaptativo, sin bibliotecas) y
-   las texturas en AVIF. Se lee SÍNCRONO a propósito: el modelo entra al mundo junto con todo lo demás, sin tirones al empezar a jugar.
+   las texturas en AVIF. Lo que entra con el mundo se lee aquí mismo; lo que se pide después (trajes, criaturas, jefes) lo abre antes otro hilo (preparar.js).
    Cualquier cambio en el orden o la predicción de aquí va igual en tools/modelos-codec.js (el empaquetador comprueba ida y vuelta). */
 function hasModel(name){return typeof window!=="undefined"&&!!(window.MODELOS_GLB&&window.MODELOS_GLB[name]);}
 
@@ -77,10 +77,11 @@ function cvmAbre(u8){
   let b=8+nj+ng;const img=(J.img||[]).map(([mime,n])=>{const s=b;b+=n;return {mime,bytes:u8.slice(s,b)};});
   return {J,pos,nor,uv,col,si:Si,sw:Sw,ix:I,lods,img};
 }
+function cvmBytes(t){const bin=atob(t),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8;}
 /* modelo → BufferGeometry de Three.js, con huesos, medidas (extras), texturas (img) y versiones livianas (lods) en userData */
 function glbGeometry(name){
-  const bin=atob(window.MODELOS_GLB[name]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-  const M=cvmAbre(u8),J=M.J,g=new THREE.BufferGeometry(),A=(a,n,z)=>new THREE.BufferAttribute(a,n,z),IX=a=>A(M.pos.length/3>65535?a:new Uint16Array(a),1);
+  const ya=typeof GLB_LISTO!=="undefined"&&GLB_LISTO[name];if(ya)delete GLB_LISTO[name]; // lo abrió otro hilo (preparar.js)
+  const M=ya||cvmAbre(cvmBytes(window.MODELOS_GLB[name])),J=M.J,g=new THREE.BufferGeometry(),A=(a,n,z)=>new THREE.BufferAttribute(a,n,z),IX=a=>A(M.pos.length/3>65535?a:new Uint16Array(a),1);
   g.setAttribute("position",A(M.pos,3));g.setAttribute("normal",A(M.nor,3));g.setAttribute("uv",A(M.uv,2,true));g.setAttribute("color",A(M.col,4,true));
   if(J.huesos){g.setAttribute("skinIndex",A(M.si,4));g.setAttribute("skinWeight",A(M.sw,4,true));g.userData.huesos=J.huesos;g.userData.extras=J.extras||{};}
   g.setIndex(IX(M.ix));if(M.img.length)g.userData.img=M.img; // textura horneada: [color, relieve, material] como bytes de imagen
