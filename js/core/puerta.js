@@ -1,0 +1,40 @@
+/* Metrorunners · js/core/puerta.js — lo que la tarjeta todavía no sabe dibujar espera afuera en vez de detener el juego. Antes, el primer cuadro en que aparecía una pared, una mano o un bulto
+   nuevo quedaba pegado hasta que la tarjeta armara su programa (hasta 2,4 s en la carrera al metro). Ahora esa pieza se arma aparte y entra cuando está lista; lo demás se sigue dibujando.
+   Lo que conviene tener listo de antes va igual por prepara() (preparar.js): esto atrapa lo que nadie previó. Script clásico: va después de preparar.js. */
+"use strict";
+// ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de cada juego de atributos
+const PUERTA={ya:new WeakMap(),va:new WeakMap(),geo:new WeakMap(),nom:new Map(),cola:[],n:0,sin:new WeakMap()};
+const puertaVacia=()=>!PUERTA.cola.length&&!PUERTA.n;
+// el programa depende del material, de qué atributos trae la malla y de cómo se repite o se mueve. som: el material de sombra es uno solo para casi todo, y Three le cambia lo demás en cada malla
+function puertaFirma(g,m,o,som){
+  let a=PUERTA.geo.get(g);
+  if(a===undefined){const k=Object.keys(g.attributes).sort().join()+(g.attributes.color?.itemSize||0)+Object.keys(g.morphAttributes||{}).join();a=PUERTA.nom.get(k);if(a===undefined)PUERTA.nom.set(k,a=PUERTA.nom.size);PUERTA.geo.set(g,a);}
+  let f=(o.isInstancedMesh?1:0)+(o.isSkinnedMesh?2:0)+(o.receiveShadow?4:0)+(o.instanceColor?8:0)+(o.isBatchedMesh?16:0);
+  f+=(m.map?256:0)+(m.alphaTest>0?512:0)+(m.alphaMap?1024:0)+(som?m.side*64:m.normalMap?64:0); // hay fotos que llegan cuando la malla ya se veía
+  return a*2048+f;
+}
+// lo que compila() ya dejó listo no espera
+function puertaAbre(o,S){if(S===scene||S===escenas?.metroScene)o.traverse(q=>{if(q.geometry&&q.material)for(const m of [].concat(q.material))puertaPone(PUERTA.ya,m,puertaFirma(q.geometry,m,q,false));});}
+const puertaPone=(W,m,k)=>{const s=W.get(m);if(s)s.add(k);else W.set(m,new Set([k]));};
+// true: esta malla todavía no se dibuja
+function puertaCierra(S,g,m,o){
+  const som=S===null;
+  if(som?!m.isMeshDepthMaterial:S!==scene&&S!==escenas?.metroScene||renderer.getRenderTarget()!==rtS)return false; // mapas, retratos y fotos se dibujan una sola vez: esos no esperan
+  const k=puertaFirma(g,m,o,som);if(PUERTA.ya.get(m)?.has(k))return false;
+  if(PREP.mundo!==2||PRUEBA){puertaPone(PUERTA.ya,m,k);return false;}
+  if(!PUERTA.va.get(m)?.has(k)){puertaPone(PUERTA.va,m,k);PUERTA.cola.push({S:som?escenas?.renderScene||scene:S,som,m,k,o:Object.create(o,{material:{value:som&&m!==o.customDepthMaterial?m.clone():m}})});}
+  return true;
+}
+// la sombra se dibuja sin niebla ni reflejo del cielo
+const puertaSin=S=>{let q=PUERTA.sin.get(S);if(!q)PUERTA.sin.set(S,q=Object.create(S,{fog:{value:null},environment:{value:null}}));return q;};
+// una vez por cuadro (prepPaso): manda a armar lo que llegó. Pedirlo también cuesta, así que va de a pocos
+function puertaPaso(ms){
+  const t0=performance.now();
+  while(PUERTA.cola.length){
+    const {S,som}=PUERTA.cola[0],L=[];while(L.length<6&&PUERTA.cola[0]?.S===S&&PUERTA.cola[0].som===som)L.push(PUERTA.cola.shift());
+    const grupo={traverse:f=>L.forEach(q=>f(q.o)),traverseVisible(){}},fin=()=>{PUERTA.n--;for(const q of L){puertaPone(PUERTA.ya,q.m,q.k);PUERTA.va.get(q.m)?.delete(q.k);}if(som)SOMBRAS.clave=LEJOS.clave="";}; // la sombra guardada se hizo sin ellas
+    PUERTA.n++;Promise.race([conJugador(S,()=>compila(grupo,som?puertaSin(S):S)),espera_(15000)]).then(fin,e=>{console.warn("puerta: "+e.message);fin();});
+    if(performance.now()-t0>ms)break;
+  }
+}
+if(!SIN_DIBUJO){const dibuja=renderer.renderBufferDirect;renderer.renderBufferDirect=function(c,S,g,m,o,gr){if(!puertaCierra(S,g,m,o))dibuja.call(this,c,S,g,m,o,gr);};}

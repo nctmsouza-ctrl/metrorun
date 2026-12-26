@@ -96,6 +96,10 @@ _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajarito
 _abre el modelo n fuera del juego. Si no se puede, no pasa nada: glbGeometry lo abre como siempre_
 `PREP:7` `GLB_LISTO:11` `prepHilos:12` `glbAdelanta:25` `fotoAbre:32` `texturaSube:38` `prepReloj:40` `prepPaso:43` `programasQuedan:52` `conJugador:54` `PREP_MAPAS:59` `compila:61` `prepMalla:70` `prepara:72` `postProgramas:79` `mundoListo:85`
 
+## js/core/puerta.js — 4 KB, 41 líneas
+_ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de c_
+`PUERTA:6` `puertaFirma:9` `puertaAbre:17` `puertaCierra:20` `puertaPaso:31`
+
 ## js/mundo/texturas.js — 16 KB, 319 líneas
 _nube de humo o polvo: bordes deshilachados y densidad dispareja (blanca; el color lo pone quien la usa)_
 `mkCanvas:5` `TX_HUMO:17` `TX_FOGON:22` `TX_PUDDLE:26` `glow:41` `ANISO:50` `smoothT:51` `blobs:59` `speck:71` `crack:78` `TX_CONC:86` `TX_PAVE:103` `TX_TILE:113` `TX_GRND:127` `TX_ASPH:140` `_pbrHash:149` `_pbrNoise:153` `derivePBR:159` `mkPBRPair:210` `loadImgTex:217` `texFoto:230` `PBR_ASPH:234` `PBR_CONC:235` `PBR_PAVE:236` `PBR_GRND:237` `PBR_TILE:238` `TX_BARK:239` `PBR_BARK:240` `TX_LEAF:248` `TX_SPLASH:276` `TX_PROPS:287` `TX_PROPS2:296` `TX_WIN_HD:305`
@@ -367,9 +371,9 @@ _[ancho, clase (0 pasaje, 1 calle, 2 colectora, 3 avenida), [x,z,...]]_
 
 ## js/mundo/maipu-lejos-casas2.js — 25 KB, 21 líneas
 
-## js/mundo/huida-explanada.js — 5 KB, 44 líneas
+## js/mundo/huida-explanada.js — 5 KB, 47 líneas
 _a cuántos metros del camino de la huida queda un punto_
-`hxCamino:8` `hxDuna:11` `hxSilla:22` `huidaExplanada:34`
+`hxCamino:8` `hxDuna:12` `hxSilla:23` `huidaExplanada:35`
 
 ## js/mundo/maipu-lejos.js — 13 KB, 83 líneas
 _el vaso de la piscina municipal va hundido: ahí no hay suelo, y las áreas que lo tocan se pintan por celdas_

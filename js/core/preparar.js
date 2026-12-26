@@ -43,7 +43,7 @@ const introEspera=()=>started&&INT.p.fase===INT_F.espera; // en negro, antes de 
 function prepPaso(){
   const t0=performance.now(),ms=!started||introEspera()?12:2;PREP.n++;
   while(PREP.tx.length){const [t,ok]=PREP.tx.shift();try{renderer.initTexture(t);}catch(e){console.warn("textura: "+e.message);}ok();if(performance.now()-t0>ms)break;}
-  programasQuedan();
+  puertaPaso(ms);programasQuedan();
 }
 
 /* ---- programas ---- */
@@ -59,10 +59,10 @@ function conJugador(S,f){
 const PREP_MAPAS=["map","normalMap","roughnessMap","metalnessMap","emissiveMap","alphaMap"];
 // arma los programas de o y se cumple cuando están todos. compileAsync de Three espera solo el último de cada material, y uno que sirve para mallas sueltas y repetidas tiene dos: el otro trababa el primer cuadro
 function compila(o,S=null){
-  renderer.compile(o,camera,S);let L=[...renderer.info.programs];
+  renderer.compile(o,camera,S);let L=renderer.info.programs.filter(p=>!p.visto);
   return new Promise(ok=>{const f=()=>{const t=performance.now();
-    L=L.filter(p=>{if(!p.program)return false;if(performance.now()-t>6||!p.isReady())return true;p.getUniforms();p.getAttributes();return false;}); // preguntar por sus datos también detiene: aquí, de a pocos
-    if(L.length)setTimeout(f,10);else ok();};f();});
+    L=L.filter(p=>{if(!p.program)return false;if(performance.now()-t>6||!p.isReady())return true;p.getUniforms();p.getAttributes();p.visto=true;return false;}); // preguntar por sus datos también detiene: aquí, de a pocos
+    if(L.length)setTimeout(f,10);else{puertaAbre(o,S||o);ok();}};f();});
 }
 // los programas de o para dibujarlo en S
 const programas=(o,S=scene)=>SIN_DIBUJO?Promise.resolve():Promise.race([conJugador(S,()=>compila(o,S)),espera_(15000)]); // si la tarjeta no avisa, sigue igual

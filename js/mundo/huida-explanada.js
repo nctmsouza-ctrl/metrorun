@@ -6,7 +6,8 @@
 const HX={sillas:0,dunas:0,panos:0,cerca:99},HX_PLAS=[0xb8b4a6,0xa9a698,0x9c988a,0x6f7f86];
 // a cuántos metros del camino de la huida queda un punto
 function hxCamino(x,z){const P=CONFIG.intro.ruta;let m=1e9;for(let i=0;i+1<P.length;i++)m=Math.min(m,segDist(x,z,P[i][0],P[i][1],P[i+1][0],P[i+1][1]));return m;}
-const hxLibre=(x,z,r)=>!boxes.some(b=>b.y1>0.45&&b.y0<1.6&&b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r);
+let hxChoca=[]; // de todas las cajas de la ciudad, las de la explanada: recorrerlas todas por cada silla demoraba la carga más de un segundo
+const hxLibre=(x,z,r)=>!hxChoca.some(b=>b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r);
 // lengua de arena: lomo bajo y largo, con la cara del viento tendida y la otra más parada. yaw: hacia dónde corre el lomo
 function hxDuna(x,z,l,w,h,yaw,R){
   const n=Math.max(8,l/0.8|0),m=10,f=R()*6.3,c=Math.cos(yaw),s=Math.sin(yaw),y=LJ.Y;HX.dunas++;
@@ -34,10 +35,12 @@ function hxSilla(x,z,yaw,cae,hunde,col){
 function huidaExplanada(){
   const C=CONFIG.mundo.explanada;if(SIN_DIBUJO||!C)return;MATB.HX_ARE=TVM.MAI; // el mismo maicillo del suelo
   const R=aRand(7715),r=(a,b)=>a+(b-a)*R(),y=LJ.Y;
+  {const Z=[...C.filas,C.arena.zona],x0=Math.min(...Z.map(q=>q[0]))-4,x1=Math.max(...Z.map(q=>q[1]))+4,z0=Math.min(...Z.map(q=>q[2]))-4,z1=Math.max(...Z.map(q=>q[3]))+4;hxChoca=boxes.filter(b=>b.y1>0.45&&b.y0<1.6&&b.x1>x0&&b.x0<x1&&b.z1>z0&&b.z0<z1);}
   for(const [x0,x1,z0,z1] of C.filas)for(let x=x0;x<x1;x+=C.fila[0])for(let z=z0;z<z1;z+=C.fila[1]){ // el frente mira al Templo, al poniente
     const lejos=hxCamino(x,z);if(R()<C.faltan+0.4*Math.abs((z-z0)/(z1-z0)*2-1)**2||lejos<C.libre)continue;const suelta=R()<0.6,px=x+(suelta?r(-0.7,0.7):r(-0.06,0.06)),pz=z+(suelta?r(-0.5,0.5):r(-0.05,0.05)),d=hxCamino(px,pz);if(d<C.libre||!hxLibre(px,pz,0.5))continue;
     HX.cerca=Math.min(HX.cerca,d);hxSilla(px,pz,-Math.PI/2+(suelta?r(-1.5,1.5):r(-0.09,0.09)),suelta?1+(R()*3|0):R()<0.3?1:0,suelta?r(0,0.09):r(0,0.05),dimc(HX_PLAS[R()<0.1?3:R()*3|0],r(0.8,1)));}
   const [a,b,c,d]=C.arena.zona;for(let i=0,t=0;i<C.arena.n&&t<C.arena.n*6;t++){const x=r(a,b),z=r(c,d),l=r(5,14),q=hxCamino(x,z);if(!hxLibre(x,z,2.5))continue;i++;hxDuna(x,z,l,r(1.6,3.8),q<6?r(0.05,0.1):r(0.14,0.34),0.5+r(-0.3,0.3),R);} // el viento viene siempre del mismo lado
   for(let i=0;i<C.panos;i++){const x=r(a,b),z=r(c,d),g=r(0,6.3),k=r(0.12,0.2),u=Math.cos(g)*k,v=Math.sin(g)*k;if(!hxLibre(x,z,0.3))continue;HX.panos++;pzP("PZ_LON",[[x-u,y+0.02,z-v],[x-v,y+r(0.02,0.08),z+u],[x+u,y+0.02,z+v],[x+v,y+0.02,z-u]],dimc(0xc9c4b4,r(0.7,1)));}
   for(let i=0;i<C.panos*0.4;i++)pzMancha(i%2?1:3,r(a,b),y,r(c,d),r(2.5,6),r(2.5,6),r(0,6.3),i%2?0x4a3d28:0x6b5836);
+  hxChoca=[];
 }
