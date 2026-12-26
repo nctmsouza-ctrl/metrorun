@@ -1134,7 +1134,7 @@ _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado 
 _caja: medio ancho, medio largo, abajo, arriba y cuánto va adelante del centro (m): los tiros y el cuerpo usan _
 `pesEstorba:21` `rayoCaja:28` `CAM_FELIZ:37` `camTurno:39` `camSuelta:40`
 
-## js/juego/pesadillas-citypoint.js — 1 KB, 18 líneas
+## js/juego/pesadillas-citypoint.js — 1 KB, 19 líneas
 _alto y ancho que reciben los tiros según cómo está; lo calculan el servidor y cada pantalla, cada uno por su c_
 `CP_FRENTE:9` `cpMide:11`
 
@@ -1150,9 +1150,13 @@ _caja, suelta, botado: [medio ancho, medio largo, abajo, arriba, cuánto va adel
 _¿tiene las placas separadas, con la luz a la vista?_
 `OVI_CERRADO:23` `oviAlto:29` `oviMide:30` `oviRumbo:56`
 
-## js/juego/pesadillas-recado.js — 14 KB, 172 líneas
-_x[1] de la que la espera: de dónde viene la luz, a qué velocidad y a qué distancia, en un solo número_
-`REC_ABIERTA:24` `recEco:31` `recAlto:38` `recMide:39` `recDa:43` `recPara:47` `recPide:52` `recHereda:54` `recEntrega:60` `recToca:62` `recVuelta:74`
+## js/juego/pesadillas-cortina.js — 7 KB, 84 líneas
+_cuánto va girada en el aire (rad, hacia el lado l) a los u segundos de soltar el velo_
+`COR_GIRO:21` `corMide:27` `corLaMira:30` `corGira:48`
+
+## js/juego/pesadillas-abrazo.js — 8 KB, 96 líneas
+_¿tiene los brazos abiertos, con la luz a la vista?_
+`ABR_ABIERTO:21` `abrMide:24` `abrLeDaLaEspalda:26` `abrSuelta:30`
 
 ## js/juego/pesadillas-horapunta.js — 15 KB, 185 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
@@ -1521,9 +1525,13 @@ _el pie que quedó muy atrás da el paso ya: no arrastra el cuerpo_
 _lo calculan ov.py y pliega_o.py: cuánto gira cada vértebra respecto de la anterior para cerrar la rueda (grado_
 `REL:10` `PLIEGA:11` `CARA:12` `COLA:24` `CUBRE:79` `PANZA:80` `oviPide:82` `oviAvisos:112`
 
-## js/juego/pesadillas-recado-vista.js — 20 KB, 164 líneas
-_pit, baja, ade…: hacia dónde se echa el cuerpo · pie: null hace bocina; si no, a dónde van las piernas [afuera_
-`BOCA:18` `ALZA:73` `ENCOGE:74` `recPide_:77` `LUZ:96` `NUC:99` `BRASAS:100` `luces:101` `borra:102` `alumbra:105` `brasas:107` `luzPaso:109` `recAvisos:146` `cuelloDuro:155`
+## js/juego/pesadillas-cortina-vista.js — 24 KB, 192 líneas
+_postura · manos: [derecha, izquierda] y cada una [afuera, arriba, atrás] desde el eje del cuerpo (m) · aro: [a_
+`viste:108` `corPide_:139` `LUZ:170` `luzPaso:172` `luzDe:178` `avisos:183`
+
+## js/juego/pesadillas-abrazo-vista.js — 14 KB, 112 líneas
+_la muñeca, desde el pecho; el hombro acompaña_
+`CRUZA:18` `QUIETAS:61` `abrPide:62` `abrAvisos:92` `LATE:103`
 
 ## js/juego/pesadillas-horapunta-gente.js — 2 KB, 21 líneas
 `HORA_GENTE:3`

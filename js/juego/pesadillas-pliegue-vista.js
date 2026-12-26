@@ -65,8 +65,8 @@ class PliCuerpo extends Bestia{
   _escribe(){if(this.pinta)this.pinta();}
 }
 const nombre=n=>n==="ca"?"cabeza":n==="xq"?"quijada":/^x[RL][DT]/.test(n)?n.slice(1):n[0]==="p"&&n[2]==="_"?"pelo"+n.slice(1):n;
-function arma(e,m,Cuerpo=PliCuerpo){
-  const K=m.K,HU=K.V.HU,H=[],hu={},E=PLI.E;for(const k of K.V.nom){const n=nombre(k);H.push([n,HU[k][0]?nombre(HU[k][0]):null,HU[k].slice(1).map(x=>x*E)]);hu[n]=K.h[k];}
+function arma(e,m,Cuerpo=PliCuerpo,E=PLI.E){
+  const K=m.K,HU=K.V.HU,H=[],hu={};for(const k of K.V.nom){const n=nombre(k);H.push([n,HU[k][0]?nombre(HU[k][0]):null,HU[k].slice(1).map(x=>x*E)]);hu[n]=K.h[k];}
   const B=new Cuerpo(hu,H,{x:e.x*E,z:e.z*E,rumbo:e.g.rotation.y,suelo:()=>e.y*E,alPisar:(P,f)=>{if(pesSeVe(e.x,e.z,18)<24)pesOye(e,"pisada",(P.del?0.5:0.32)*(0.5+f));}});
   B.pesa=4; // al bajar de golpe, el pelo no se le para
   B.pinta=()=>{const s=e.sc||1;for(const h of B.H){const b=h.b;if(h.pa<0){const c=Math.cos(e.g.rotation.y),q=Math.sin(e.g.rotation.y),dx=h.P.x/E-e.x,dz=h.P.z/E-e.z;b.position.set((dx*c-dz*q)/s,(h.P.y/E-e.y)/s,(dx*q+dz*c)/s);b.quaternion.setFromAxisAngle(EY,B.rumbo-e.g.rotation.y);continue;}

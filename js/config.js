@@ -481,11 +481,11 @@ const CONFIG = {
         // las que viven en el camino: [criatura, x, y, z, desde cuántos jugadores]
         guardia: [["atrasado", -9, 0.15, -156.5], ["apretados", -2, 0.15, -166], ["atrasado", 52, 0.2, -188], ["apretados", 66, 0.2, -188.4], ["atrasado", 62, 0.2, -194.4, 2],
           // City Point: su propio escuadrón (js/juego/pesadillas-citypoint.js), de a poco y cada vez más junto mientras se sube
-          ["recado", -50, 0.15, -119], ["pliegue", -62, 0.15, -105], ["recado", -46, 4.9, -116], ["ovillo", -60, 4.9, -101], ["pliegue", -53, 9.4, -119.5], ["pliegue", -40, 12.9, -102.5], ["recado", -28, 12.9, -112, 3],
-          ["tabique", -53, 16.4, -111], ["recado", -38, 16.4, -119], ["pliegue", -62, 16.4, -119.5], ["ovillo", -46, 16.4, -102.5, 2],
-          ["ovillo", -56, 19.9, -119.5], ["recado", -70, 19.9, -112], ["pliegue", -53, 19.9, -106], ["tabique", -46, 19.9, -119.5, 2], ["pliegue", -34, 19.9, -119.5, 3]],
+          ["cortina", -50, 0.15, -119], ["pliegue", -62, 0.15, -105], ["abrazo", -46, 4.9, -116], ["ovillo", -60, 4.9, -101], ["pliegue", -53, 9.4, -119.5], ["pliegue", -40, 12.9, -102.5], ["abrazo", -28, 12.9, -112, 3],
+          ["tabique", -53, 16.4, -111], ["cortina", -38, 16.4, -119], ["pliegue", -62, 16.4, -119.5], ["ovillo", -46, 16.4, -102.5, 2],
+          ["ovillo", -56, 19.9, -119.5], ["cortina", -70, 19.9, -112], ["pliegue", -53, 19.9, -106], ["tabique", -46, 19.9, -119.5, 2], ["pliegue", -34, 19.9, -119.5, 3]],
         // las que atrajo la sirena y esperan en la vuelta, con ella detrás: salen cuando ya los sigue, una sola vez. Mismo formato
-        vuelta: [["pliegue", -62, 16.4, -119.5], ["ovillo", -38, 16.4, -119], ["recado", -28, 12.9, -112], ["pliegue", -46, 4.9, -116], ["tabique", -53, 9.4, -119.5], ["recado", -46, 16.4, -102.5],
+        vuelta: [["pliegue", -62, 16.4, -119.5], ["ovillo", -38, 16.4, -119], ["abrazo", -28, 12.9, -112], ["pliegue", -46, 4.9, -116], ["tabique", -53, 9.4, -119.5], ["cortina", -46, 16.4, -102.5],
           ["ovillo", -50, 0.15, -119], ["apretados", -9, 0.15, -156.5], ["atrasado", -2, 0.15, -166, 2], ["pliegue", -40, 12.9, -102.5, 3]],
         pide: "Falta una doctora, Catalina. Atendía en el centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. Lleva días de turno. Ni la muerte le firma la salida.",
         ve: "No me voy hasta terminar con él. Ya sé que no respira. Cuiden esa entrada, que vienen por la sirena del oxígeno.", va: "Ya. Ahora sí. Caminen ustedes adelante, yo los sigo.",
