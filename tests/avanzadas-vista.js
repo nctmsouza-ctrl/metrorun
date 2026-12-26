@@ -70,12 +70,12 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
     await p.evaluate(async () => { const E = AVZ.a.jefe, t0 = performance.now(); window._vio = new Set(); E.hp = E.max * 0.59;
       while (performance.now() - t0 < 60000 && !(_vio.size >= 6 && E.ari.fase === 2 && E.zm.nube)) { const k = (performance.now() - t0) / 1800; st.invuln = 1; st.hp = hpMax(); ponerEn(st, CONFIG.jefeAriete.pruebaEn.x + 9 + Math.cos(k) * 9, 0.17, CONFIG.jefeAriete.pruebaEn.z + Math.sin(k) * 9, null); _vio.add(E.ari.acc); await new Promise(r => setTimeout(r, 120)); } });
     await hasta('pelea', () => _vio.size >= 6 && AVZ.a.jefe.ari.fase === 2 && AVZ.a.jefe.zm.nube);
-    await p.evaluate(async () => { while (AVZ.a.jefe && AVZ.a.jefe.hp > 0) { hitEnemy(AVZ.a.jefe, 1e6, 1, 0, 4, 0, players[0]); await new Promise(r => setTimeout(r, 50)); } }); /* avanzando como muro, de frente no recibe daño: se insiste */ await hasta('vencido', () => AVZ.a.vencido && !AVZ.a.jefe && ARI_CAIDOS.length === 1);
+    await p.evaluate(async () => { while (AVZ.a.jefe && AVZ.a.jefe.hp > 0) { hitEnemy(AVZ.a.jefe, 1e6, 1, 0, 4, 0, players[0]); await new Promise(r => setTimeout(r, 50)); } }); /* avanzando como muro, de frente no recibe daño: se insiste */ await hasta('vencido', () => AVZ.a.vencido && !AVZ.a.jefe); /* se va herido: cae en su cacería, así que aquí no queda cuerpo */
     await p.evaluate(() => { for (const e of enemies.slice()) removeEnemy(e); });
     await ir(asc.x, 0.17, asc.z); await hasta('ascensorListo', () => { for (const e of enemies.slice()) if (Math.hypot(e.x - st.x, e.z - st.z) < 6) removeEnemy(e); /* con criaturas en la puerta no se usa */ if (useCur && useCur.txt === 'REVISAR LA CABINA') doUse(); /* primero, lo que quedó adentro */ return useCur && /ASCENSOR/.test(useCur.txt) && !/TRANCAR/.test(useCur.txt); }); await p.evaluate(() => doUse()); // puede haber quedado trancado: ahí se trepa por el hueco await hasta('ascensorSube', () => st.y > 5);
     await ir(C.premio.x, C.techo, C.premio.z + 1); await usar('ABRIR'); await hasta('premio', () => AVZ.a.premio);
     await entrar(); await p.evaluate(() => startGame(true));
-    await hasta('sigueEncendida', () => AVZ.on && AVZ.a.fase === 2 && AVZ.a.premio && !torreSinLuz() && inSafe(AVZ.C.x, AVZ.C.z));
+    await hasta('sigueEncendida', () => AVZ.on && AVZ.a.fase === 2 && AVZ.a.premio && !torreSinLuz() && ptaVa(AVZ.a) && !inSafe(AVZ.C.x, AVZ.C.z)); // no es segura hasta cerrar la puerta de la esquina (red-puerta.js)
     paso = 'fin';
   } catch (e) { errs.push(paso + ': ' + e.message.split('\n')[0]); if (paso === 'pelea') errs.push(await p.evaluate(() => { const E = AVZ.a.jefe; return JSON.stringify({ vio: [...(window._vio || [])], E: E && [E.ari.acc, E.ari.fase, E.hp / E.max, E.x, E.z, E.ari.olvido], st: [st.x, st.z, st.hp, st.inmovil], nube: !!E?.zm.nube, paused, enemigos: enemies.length }); })); }
   await b.close();

@@ -59,6 +59,7 @@ Solo en una partida nueva del mapa real. Números en `CONFIG.intro`; reglas en `
 3. **Llegada:** dentro de PM-01 Rubén habla en persona, sin radio ni holograma (`rubenAqui`). Ya sabe lo que pasó, porque los oyó por la radio de Elisa y los vio con el dron: no pregunta por nadie ni se sorprende (Matías, 2026-12-25). Quedas como el único runner (en coop, ustedes) y dice que habrá que encontrar más. Sus credenciales quedan en un tablero de PM-01, con un gancho vacío. Las credenciales llevan una nota con lo que cada uno dejó a medias: se lee con E y queda tachada y con timbre al cumplirse (`INT_RUNNER`, `INT_LISTA`). Se llamaba Elías; cambió a Elisa porque su modelo es de mujer (Matías, 2026-12-22, «de momento»). Elisa no tiene familia esperándola: Matías la sacó por cliché (2026-12-21).
 
 Coop: todos despiertan juntos (empieza cuando el anfitrión aprieta Jugar); quien entra después aparece en PM-01. Probar: `?intro` (no guarda nada); `?intro=no` la quita. Pruebas: `node tests/intro.js`, `node tests/intro-cine.js` (la escena cuadro a cuadro), `node tests/red-intro.js`.
+Campaña de corrido: `node tests/campana.js [jugadores]` juega las reglas de las seis misiones y las cacerías en una sola partida, guardando y volviendo a abrir entre una y otra.
 
 **Ganchos, sin hacer:** reclutar runners de a poco, porque no queda ninguno más.
 

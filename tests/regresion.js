@@ -610,7 +610,7 @@ const PRUEBAS = {
         for (const c of CAMPS) Object.assign(c, { active: false, slots: [], alertT: 0, patrolIndex: 0, patrolWait: 0, vacia: 0, targetCount: c.baseCount || c.count });
         Object.assign(__cv.prog, { lvl: 1, xp: 0, prof: null, kills: 0 }); // subir de nivel cura: el progreso también es estado inicial
         perception.NOISES.length = 0; THREAT.pulse = 0; enemyId = 0; RUT.cel.clear(); RUT.viejo = 0; RUT.ms = Infinity; simSemilla(semilla); // rutas: mismo turno y sin el tope de reloj
-        TAC.nuevo(players[0]); Object.assign(st, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e9, invuln: 0, dashT: 0, onGround: true });
+        TAC.nuevo(players[0]); players[0].can = null; /* el perro muerde: también parte de cero */ Object.assign(st, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e9, invuln: 0, dashT: 0, onGround: true });
         for (let i = 0; i < 360; i++) updCombat(1 / 60);
         return JSON.stringify([st.hp, enemies.map(e => [e.variant, e.x, e.z, e.cool, e.atkIdx])]);
       };

@@ -72,7 +72,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     await hasta('tienda', () => B.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON CATALINA')); await B.evaluate(() => doUse());
     const L = await B.evaluate(() => [...document.querySelectorAll('#invFabrica li button')].map(q => q.textContent));
     const g = await A.evaluate(() => { cicloGuardar(); return redGuardado().alijo.gente; });
-    prueba('rescatada', xp(ja) > x0[0] && xp(jb) > x0[1] && /Encargo · Antibióticos/.test(L[1]) && await dijo(B, 'linterna') && g.includes('medica'), { L, g });
+    prueba('rescatada', xp(ja) > x0[0] && xp(jb) > x0[1] && L.some(l => /Encargo · Antibióticos/.test(l)) && await dijo(B, 'maletín') && g.includes('medica'), { L, g });
     prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
     await A.close(); await B.close();
 
@@ -86,8 +86,8 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     await C.click('#irSolo'); await C.click('#eligeEntrar'); await C.waitForFunction(() => started, null, { timeout: 60000 });
     await C.evaluate(() => { const q = RESCV.p.q.mecanico; ponerEn(st, q.x - 1, q.y + 0.1, q.z, 0); st.hp = 1e5; });
     await hasta('solo: hablar', () => C.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON NACHO')); await C.evaluate(() => doUse());
-    await hasta('solo: oleada', () => C.evaluate(() => RESCV.p.q.mecanico.f === 1)); await C.evaluate(() => { for (const e of enemies.slice()) removeEnemy(e); });
-    await hasta('solo: libre', () => C.evaluate(() => RESCV.p.q.mecanico.f === 2));
+    await hasta('solo: oleada', () => C.evaluate(() => RESCV.p.q.mecanico.f === 1)); // Nacho aguanta tres tandas: se bota cada una hasta que queda libre
+    await hasta('solo: libre', () => C.evaluate(() => { st.hp = 1e5; const q = RESCV.p.q.mecanico; if (q.f === 1) for (const e of q.ola.slice()) removeEnemy(e); return q.f === 2; }), 60000);
     await C.evaluate(() => { const q = RESCV.p.q.mecanico; Object.assign(q, { x: 67.9, y: 0, z: -52 }); });
     await hasta('solo: en casa', () => C.evaluate(() => ciclo.alijo.gente.includes('mecanico') && GS.load().ciclo.alijo.gente.includes('mecanico')));
     await C.evaluate(() => toggleBigMap()); await wait(300); await C.evaluate(() => toggleBigMap());

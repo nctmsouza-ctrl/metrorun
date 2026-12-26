@@ -50,11 +50,11 @@ const acabar = CARGA.evaluar(`(p, JS) => acabaCaceria((max, paso) => paso(), () 
     for (const p of [A, B]) await pag(p, 'lo ven en su guarida', () => enemies.some(e => e.aho && !e.aho.bomba)); await hasta('se rinde', () => { cerca(); pega(1e5); return f().fase === 5; }, 60000);
     for (const p of [A, B]) await pag(p, 'ven su final', () => CAZ.p.fase === 5 && CAZ.p.ci); await hasta('cae', () => { acabar(f(), [J(0), J(1)]); return f().fase === 0; }, 200000); // las reglas del final, en tests/caceria.js
     for (const p of [A, B]) await pag(p, 'queda anotado', () => CAZ.p.fase === 0 && CAZ.p.caidos.includes('ahogado')); prueba('finalEnLosDos', f().caidos.join() === 'ahogado', f().caidos);
-    const L = w.bultos || []; prueba('piezas', L.length === 1 && JSON.stringify(L[0].Q) === '{"goma":4,"valvula":2}', L.map(b => b.Q));
-    for (const p of [A, B]) await pag(p, 'ven el bulto', () => BULTOS.some(b => b.band.Q.get('goma') === 4));
-    await juntos(L[0].x, L[0].z); await A.evaluate(() => { const b = BULTOS.find(b => b.n); misionPide('bulto', 'saca', b.n + ':goma:2'); }); await B.evaluate(() => { const b = BULTOS.find(b => b.n); misionPide('bulto', 'saca', b.n + ':goma:9'); });
-    await pag(A, 'A lleva', () => backpack.quantity('goma') === 2); await pag(B, 'B lleva', () => backpack.quantity('goma') === 2); await wait(500);
-    prueba('cadaUnoLoSuyo', JSON.stringify(L[0]?.Q) === '{"valvula":2}', [await A.evaluate(() => backpack.quantity('goma')), await B.evaluate(() => backpack.quantity('goma')), L[0]?.Q]);
+    const L = w.bultos || []; prueba('piezas', L.length === 1 && JSON.stringify(L[0].Q) === '{"goma":12,"valvula":6}', L.map(b => b.Q));
+    for (const p of [A, B]) await pag(p, 'ven el bulto', () => BULTOS.some(b => b.band.Q.get('goma') === 12));
+    await juntos(L[0].x, L[0].z); await A.evaluate(() => { const b = BULTOS.find(b => b.n); misionPide('bulto', 'saca', b.n + ':goma:6'); }); await B.evaluate(() => { const b = BULTOS.find(b => b.n); misionPide('bulto', 'saca', b.n + ':goma:20'); });
+    await pag(A, 'A lleva', () => backpack.quantity('goma') === 6); await pag(B, 'B lleva', () => backpack.quantity('goma') === 6); await wait(500);
+    prueba('cadaUnoLoSuyo', JSON.stringify(L[0]?.Q) === '{"valvula":6}', [await A.evaluate(() => backpack.quantity('goma')), await B.evaluate(() => backpack.quantity('goma')), L[0]?.Q]);
     // el banco de trabajo: la tela, y el otro ve el trofeo
     w.alijo.stock = { goma: 6, valvula: 3 }; w.alijo.taller = 1; const T = await A.evaluate(() => [TAL_.x, TAL_.y, TAL_.z]); await poner(A, J(0), T[0], -6.65, T[2]); await poner(B, J(1), T[0] + 1.5, -6.65, T[2] - 1);
     await pag(A, 'taller 2', () => ciclo.alijo.taller === 1 && ciclo.alijo.stock.goma === 6); await A.evaluate(() => tallerAbrir()); await pag(A, 'sale en la lista', () => [...document.querySelectorAll('#invFabrica li button')].some(q => q.textContent.includes('Tela encerada') && !q.disabled));

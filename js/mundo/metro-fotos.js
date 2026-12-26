@@ -1,8 +1,9 @@
 /* Texturas del metro y su plaza hechas a partir de fotos de Wikimedia Commons (autores y licencias en img/tex/metro/CREDITOS.md).
-   Cada una trae color; el relieve y la aspereza salen de la misma imagen (derivePBR). ?sinfotos=1 muestra el acabado anterior. */
+   Cada una trae color; el relieve y la aspereza salen de la misma imagen (derivePBR). ?sinfotos=1 muestra el acabado anterior; también al abrir index.html
+   sin servidor, porque ahí el navegador no deja usar fotos. */
 "use strict";
 (function(){
-  if(typeof window==="undefined"||SIN_DIBUJO||/[?&]sinfotos/.test(location.search))return;
+  if(typeof window==="undefined"||SIN_DIBUJO||!_isHttp||/[?&]sinfotos/.test(location.search))return;
   const IM={"granito":"img/tex/metro/granito.jpg","PZ_PAR":"img/tex/metro/pz_par.jpg","PZ_AGR":"img/tex/metro/pz_agr.jpg","hormigon":"img/tex/metro/hormigon.jpg","PZ_HOR":"img/tex/metro/pz_hor.jpg","lamas":"img/tex/metro/lamas.jpg","mosaico":"img/tex/metro/mosaico.jpg","moteado":"img/tex/metro/moteado.jpg","negro":"img/tex/metro/negro.jpg","metal":"img/tex/metro/metal.jpg","PZ_MET":"img/tex/metro/pz_met.jpg","PZ_BAL":"img/tex/metro/pz_bal.jpg"};
   // relieve y aspereza: f=fuerza, ns=escala del relieve, a/b=aspereza minima y maxima, ch=charcos
   const O={granito:{f:1.4,ns:.5,a:.32,b:.75},lamas:{f:2.2,ns:.8,a:.28,b:.55},moteado:{f:2,ns:.6,a:.25,b:.6},negro:{f:1.2,ns:.35,a:.12,b:.4},
