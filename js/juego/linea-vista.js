@@ -152,7 +152,7 @@ function linPiezasPinta(dt){
 const linLado=(K,s)=>{const w=linManoEn(K,"L",_lD).x;return w>linManoEn(K,"R",_lD).x===s<0?"L":"R";},_lD=new THREE.Vector3(); // la mano que queda de ese lado
 const linDer=e=>{const K=e.zm.K;return K.h.t1.getWorldPosition(_lD).x>K.h.t3.getWorldPosition(_lD).x;};
 // cuánto brilla El Tendido por la misión: null, lo de siempre (jefe-tendido-vista.js)
-const linTenLuz=a=>a.acc==="tendido"?0:a.acc==="sostiene"?LIN.luzT>=0?3.2:LIN.p.cortada?0.12:1.1:a.acc==="duda"?0.08:LIN.p.fase===LIN_F.pelea&&LIN.p.cortada?0.14:null;
+const linTenLuz=a=>a.fin||CFV.vk>=0&&CAZ.p.quien==="tendido"?a.acc==="sostiene"?0.6+0.7*(CFV.o?.cu||0):a.acc==="tendido"?0:null:a.acc==="tendido"?0:a.acc==="sostiene"?LIN.luzT>=0?3.2:LIN.p.cortada?0.12:1.1:a.acc==="duda"?0.08:LIN.p.fase===LIN_F.pelea&&LIN.p.cortada?0.14:null;
 
 /* ---- un cuadro (lo llama el bucle) ---- */
 function updLinea(dt){

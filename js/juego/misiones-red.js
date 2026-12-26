@@ -36,7 +36,7 @@ function redMisiones(mi,me){
   if(mi.filtro)filRed(mi.filtro);
   if(mi.linea)linRed(mi.linea);
   if(mi.senal)senRed(mi.senal);
-  if(mi.caceria)Object.assign(CAZ.p,mi.caceria);
+  if(mi.caceria){Object.assign(CAZ.p,mi.caceria);cfvRed(CAZ.p);}
   if(mi.calle!==undefined)calRed(mi.calle);
   for(const [m,q] of me)misionSuceso(m,q);
 }

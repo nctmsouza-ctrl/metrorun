@@ -19,6 +19,7 @@ function cazSuceso(e){
   if(e.t==="huella"){if(e.mio)sfx(CAZV[CAZ.p.quien].toma,{v:0.5});if(!lejos)cazDice("huella"+e.n);}
   else if(e.t==="huye"||e.t==="guarida"){if(!lejos)cazDice(e.t);}
   else if(e.t==="rompe"){if(!lejos)sfx("clang",{v:0.6});}
+  else if(e.t==="fin")cfvSuceso(e);
   else if(e.t==="muere"){cazDice("muere");cicloGuardar();}
   else if(e.t==="vuelve")cazDice("vuelve");
 }
@@ -133,7 +134,7 @@ function cazTrofeo(K,va){
 
 /* ---- un cuadro (lo llama el bucle) ---- */
 function updCaceria(dt){
-  if(!started)return;const p=CAZ.p,F=CAZ_F;
+  if(!started)return;const p=CAZ.p,F=CAZ_F;updCazaFinal(dt);
   if(!enRed&&!paused&&ciclo.on&&!introActiva(INT.p))for(const e of cazPaso(p,dt,players,ciclo.alijo))cazSuceso({...e,mio:true});
   cazTrofeo(CUERPO,enRed&&red.duelo?0:ARMI.t||0);if(enRed)for(const o of otros.values())cazTrofeo(o.K,o.trofeo);
   const k=p.fase?p.quien+p.ch.join("|"):"",V=CAZV[p.quien],pone=g=>{scene.add(g);return g;};

@@ -9,7 +9,7 @@
 let ZA_ROCA=null;
 const ARI=CONFIG.jefeAriete;
 const ARI_ACC=["anda","entra","apunta","planta","carga","martinete","piston","arranca","muro","aturdido","tambalea","furia","recupera",
-  "agarre","sostiene","suelta","salto","vuela","combo","barrido","cornea","remata","rieles","puertas","hunde","azota"]; // por la red viaja el número
+  "agarre","sostiene","suelta","salto","vuela","combo","barrido","cornea","remata","rieles","puertas","hunde","azota","toca","forceja","reposa"]; // por la red viaja el número. Las tres últimas, en su final (caceria-final.js)
 const arieteVivo=()=>enemies.find(e=>e.ari&&e.hp>0)||null;
 const ariGiro=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const ariCerca=(x,z,r)=>players.filter(j=>j.st.hp>0&&!j.st.pm&&Math.hypot(j.st.x-x,j.st.z-z)<r);
@@ -269,7 +269,7 @@ function arietePiensa(e,dt){
   a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;let mv=0;
   for(const [j,t] of a.dados)a.dados.set(j,t-dt);
   if(cerca.length)a.olvido=0;
-  else if((a.olvido+=dt)>=ARI.olvido){removeEnemy(e);return;} // se aburre y se va: quien lo llamó (avanzadas.js) nota que ya no está
+  else if(!a.fin&&(a.olvido+=dt)>=ARI.olvido){removeEnemy(e);return;} // se aburre y se va: quien lo llamó (avanzadas.js) nota que ya no está
   if(a.huye&&a.acc!=="vuela"&&!(e.air>1)){ // en su cacería, escapa (caceria.js)
     mv=cazCorre(e,dt);if(!enemies.includes(e))return;
     if(a.acc==="hunde"){const k=a.t/CAZ_.jefes.ariete.corre.hunde;e.y=groundYAt(e.x,e.z)-(ARI.alto+0.6)*k*k;}else cuerpoJefe(e,dt);
