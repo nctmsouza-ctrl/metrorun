@@ -11,10 +11,11 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
-## js/config-zonas.js — 9 KB, 89 líneas
+## js/config-zonas.js — 4 KB, 43 líneas
 _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m entre ganchos · alto: el riel · r: _
 
-## js/config-piezas.js — 6 KB, 46 líneas
+## js/config-piezas.js — 17 KB, 132 líneas
+_dónde se instalan las de cada zona, y cómo se dice_
 
 ## js/config-volver.js — 10 KB, 100 líneas
 _dónde suele salir cada cosa, según la clase de lugar (CONFIG.botin.lugares)_
@@ -57,7 +58,7 @@ _el que ya ayudaron se va: m/s tranquilo y perseguido · m a los que una criatur
 
 ## js/config-tactica.js — 4 KB, 30 líneas
 
-## js/config-suelo.js — 3 KB, 31 líneas
+## js/config-suelo.js — 4 KB, 36 líneas
 
 ## js/juego/botin.js — 8 KB, 159 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
@@ -729,7 +730,7 @@ _desde aquí, coordenadas respecto del centro_
 _muros, techo y cierres_
 `CN_:6` `tunelArma:10` `TELA:52` `tunelVia:77`
 
-## js/mundo/metro-niveles.js — 6 KB, 65 líneas
+## js/mundo/metro-niveles.js — 5 KB, 59 líneas
 _guirnalda de ampolletas entre dos puntos, con su comba_
 
 ## js/mundo/metro-zonas.js — 10 KB, 110 líneas
@@ -1045,17 +1046,17 @@ _aparece junto a su dueño: no había cómo llegar, o cambió de lugar por un as
 _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ninguna cabe, o null si ya las tiene_
 `ARS:6` `darUna:9` `abrirArmario:17` `sueltaEquipo:26` `updArmarios:53`
 
-## js/juego/saqueo-lugares.js — 5 KB, 73 líneas
+## js/juego/saqueo-lugares.js — 7 KB, 95 líneas
 _el rótulo manda sobre la tabla; se prueba en orden_
-`LUGAR_ROTULO:6` `LUGAR_TABLA:16` `lugarDe:18` `lugarChoca:24` `lugarContraMuro:35`
+`LUGAR_ROTULO:6` `LUGAR_TABLA:16` `lugarDe:18` `lugarChoca:24` `lugarContraMuro:37` `lugarPiso:77` `lugarMueble:83`
 
-## js/juego/botin-suelo.js — 4 KB, 68 líneas
+## js/juego/botin-suelo.js — 5 KB, 73 líneas
 _una mochila de mentira que solo sabe qué armas lleva ese jugador: en red el servidor no conoce la de verdad, a_
-`SUE:6` `SUE_SOLO:9` `SUE_PUNTOS:10` `sueloParte:18` `sueloTira:32` `sueloPaso:42` `sueloToma:55` `sueloUsar:63`
+`SUE:6` `SUE_SOLO:8` `sueloParte:15` `sueloTira:29` `sueloPaso:39` `sueloToma:52` `sueloUsar:60` `sueloVer:66`
 
-## js/juego/saqueo.js — 8 KB, 119 líneas
+## js/juego/saqueo.js — 3 KB, 54 líneas
 _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
-`BOT:6` `darBotin:9` `tirarBotin:16` `botinViaje:22` `azarDe:30` `sueltaBotin:34` `contenidoCaja:43` `abrirCaja:51` `reponeEn:56` `CAJA_VE:66` `cajaProp:68` `cajaUbica:76` `creaCajasLuz:85` `creaCajasMalla:90` `updCajas:97`
+`BOT:5` `darBotin:8` `tirarBotin:15` `botinViaje:21` `azarDe:29` `sueltaBotin:33` `contenidoCaja:42` `reponeEn:51`
 
 ## js/juego/minijuegos.js — 2 KB, 30 líneas
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
@@ -1185,13 +1186,13 @@ _las entradas que sirven ahora; si las están mirando todas, la que queda más l
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
 `RSC_:10` `rescLugar:21` `rescGuia:29` `rescUsar:31` `rescLanza:47` `rescLlama:52` `rescOla:53` `rescLibre:72` `rescDecide:78` `rescTrae:88` `rescSigue:93` `rescPaso:121`
 
-## js/juego/zonas.js — 6 KB, 89 líneas
+## js/juego/zonas.js — 6 KB, 88 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
-`ZON_:8` `zonaPide:17` `zonaLugar:25` `zonaOla:37` `zonaSigue:41` `zonaLlama:43` `zonaUsar:48` `zonaCumplida:65` `zonaPaso:72` `zonasGuardadas:88`
+`ZON_:8` `zonasPide:17` `zonaLugar:24` `zonaOla:36` `zonaSigue:40` `zonaLlama:42` `zonaUsar:47` `zonaCumplida:64` `zonaPaso:71` `zonasGuardadas:87`
 
-## js/juego/piezas.js — 6 KB, 85 líneas
-_la pieza del paso en curso, con su estado; null si el paso no es de traer_
-`PZA_:8` `pzNace:15` `pzLugar:21` `pzCae:28` `pzUsar:30` `pzAnda:46` `pzGuardado:61` `pzFaltan:71` `pzAhora:73` `PZ_PRUEBA:84`
+## js/juego/piezas.js — 6 KB, 88 líneas
+_en qué zona se instala cada una, y dónde_
+`PZA_:8` `PZ_ZONA:10` `pzNace:18` `pzLugar:24` `pzCae:31` `pzUsar:33` `pzAnda:49` `pzGuardado:64` `pzFaltan:74` `pzAhora:76` `PZ_PRUEBA:87`
 
 ## js/juego/zonas-uso.js — 3 KB, 43 líneas
 _lo guardado con el alijo, sin nada que no valga_
@@ -1213,9 +1214,9 @@ _f: s que llevan en la calle · prox: a los cuántos sale el que viene · bolsa:
 _el que toca ahora; null si faltan condiciones o ya no queda ninguno_
 `VOL_:8` `pendLugar:15` `pendSaca:20` `pendUsar:26` `pendPaso:46`
 
-## js/juego/tablero.js — 14 KB, 122 líneas
+## js/juego/tablero.js — 14 KB, 121 líneas
 _repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, y ahí empieza (cazEmpieza, cace_
-`TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:48` `tabEstanque:53` `tabLinea:60` `tabFiltro:69` `tabSenal:79` `tabCaceria:88` `tabPend:96` `tableroUsar:115`
+`TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:47` `tabEstanque:52` `tabLinea:59` `tabFiltro:68` `tabSenal:78` `tabCaceria:87` `tabPend:95` `tableroUsar:114`
 
 ## js/juego/intro.js — 9 KB, 113 líneas
 _g: lo guardado_
@@ -1273,7 +1274,7 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
 
-## js/core/red-misiones.js — 12 KB, 164 líneas
+## js/core/red-misiones.js — 12 KB, 165 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:65` `misionXP:97` `redPasoMisiones:103` `misionesFoto:142` `misionesVer:159`
 
@@ -1374,9 +1375,9 @@ _una orden nueva: ladra, y si volvía de morder, suena la mordida_
 _cosas: {id: cantidad}. busca: parte tapado y se descubre de a una_
 `crearBandeja:7` `abrirMueble:35` `BULTOS:43` `bultoNuevo:47` `bultoPide:56` `bultoManda:66` `bultosRed:74` `bultoLlega:87` `bultoCerca:98` `bultoQuitar:104` `bultoDejar:108`
 
-## js/juego/botin-vista.js — 12 KB, 187 líneas
+## js/juego/botin-vista.js — 13 KB, 201 líneas
 _la malla de un modelo: null mientras no está. Se abre uno por cuadro, para que llegar a una tienda no dé un ti_
-`SUV:5` `sueloRed:13` `sueloArchivo:17` `sueloForma:24` `sueloAbre:29` `sueloAcuesta:38` `sueloMalla:43` `sueloReparte:55` `updSuelo:83` `sueloCerca:115` `sueloPide:132` `sueloLlega:141` `sueloSeguido:148` `SUE_BORDE:160` `sueloMarca:164` `sueloSale:170` `sueloVuela:177`
+`SUV:5` `sueloRed:13` `SUE_LUGARES:18` `sueloArchivo:23` `sueloForma:30` `sueloAbre:35` `sueloAcuesta:44` `sueloMalla:49` `sueloReparte:61` `SUE_VE:90` `sueloUbica:92` `updSuelo:97` `sueloCerca:129` `sueloPide:146` `sueloLlega:155` `sueloSeguido:162` `SUE_BORDE:174` `sueloMarca:178` `sueloSale:184` `sueloVuela:191`
 
 ## js/juego/noche-vista.js — 3 KB, 45 líneas
 _callado: se entró con el evento ya andando_
@@ -1390,9 +1391,9 @@ _entrega de la mochila lo que cuesta y pide el cambio; si no se puede, vuelve (c
 _d: lo que se ve {j, e, ci, de, n, op, texto, T: s que quedan en pantalla} · voto: {k, ci, j, si, no, n, t, mio_
 `DLGV:7` `DLG_TECLA:8` `DLG_AVISO:19` `dlgTexto:25` `dlgSuceso:29` `dlgCierra:53` `dlgDibuja:54` `DLG_VOTO:65` `dlgVotoDibuja:66` `dlgContesta:75` `dlgAprieta:82` `dlgSuelta:87` `dlgAvance:88` `dlgEntrada:96` `dlgTijeraArma:107` `dlgMapa:120` `updDialogos:126`
 
-## js/juego/ciclo-base.js — 5 KB, 83 líneas
+## js/juego/ciclo-base.js — 5 KB, 82 líneas
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
-`alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:56` `alijoAbrir:68` `alijoInstalar:71`
+`alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:55` `alijoAbrir:67` `alijoInstalar:70`
 
 ## js/juego/taller-vista.js — 10 KB, 138 líneas
 _una línea de la lista: qué cuesta (del alijo) y qué hace_
@@ -1561,11 +1562,11 @@ _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del p
 
 ## js/juego/zonas-vista.js — 8 KB, 111 líneas
 _lo que hay en un punto de una misión, con su luz ámbar; oculto hasta que toque. Lo usan también los pendientes_
-`ZONV:5` `zonaHace:7` `zonaPunto:12` `zonasInstalar:20` `zonaDuerme:36` `zonaSuceso:41` `zonaEntrega:63` `zonaLinea:65` `zonaLineas:71` `zonaFaltan:82` `zonaMapa:86` `updZonasPM:94`
+`ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:22` `zonaDuerme:38` `zonaSuceso:43` `zonaEntrega:65` `zonaLinea:67` `zonaLineas:72` `zonaFaltan:82` `zonaMapa:86` `updZonasPM:94`
 
-## js/juego/piezas-vista.js — 5 KB, 70 líneas
-_lo que va en las manos: la malla cuelga "baja" m más abajo para que no tape la cara_
-`PZV:5` `piezaMalla:8` `pzMano:13` `pzBulto:17` `pzSoltar:19` `pzToma:20` `piezasInstalar:21` `pzSuceso:41` `pzMarcas:51` `updTraidas:59`
+## js/juego/piezas-vista.js — 6 KB, 78 líneas
+_instalada: sola, sobre su mesita o colgada del techo_
+`PZV:5` `piezaMalla:8` `pzPuesta:13` `pzMano:21` `pzBulto:25` `pzSoltar:27` `pzToma:28` `piezasInstalar:29` `pzSuceso:49` `pzMarcas:59` `updTraidas:67`
 
 ## js/juego/pendientes-vista.js — 6 KB, 71 líneas
 _un rombo; en el mapa grande, con el nombre_

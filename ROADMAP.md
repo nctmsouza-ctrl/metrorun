@@ -48,5 +48,5 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - El aspecto de Elisa como Pesadilla.
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.
 - Botín: ¿sale poco, justo o demasiado?
-- El botín que se ve y se toma con la mano, en City Point: decir si va a todo el mapa (`docs/mundo.md`).
-- Piezas con nombre en el taller de Nacho (`?solo&mision=taller`): decir si pasa a las demás mejoras (`docs/refugio-y-campana.md`).
+- El botín a la vista, ya en todo el mapa: ¿los muebles calzan con cada lugar y los fps aguantan en el Pumay y City Point?
+- Piezas con nombre en taller, enfermería, tren y habitaciones (`?solo&mision=taller`, `enfermeria`, `tren`, `habitaciones`): `docs/refugio-y-campana.md`.

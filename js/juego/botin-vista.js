@@ -10,7 +10,13 @@ const SUV={
   mira:null,mant:null,vuelan:[],t:0
 };
 const sueloS=()=>enRed?SUV.red:SUE_SOLO;
-function sueloRed(L){SUV.red.P=Object.fromEntries(L.map(([i,g,q])=>[i,{g,L:q}]));SUV.red.n++;SUV.espera.clear();}
+function sueloRed([nuevo,...L]){
+  if(nuevo)SUV.red.P={};
+  for(const [i,g,q] of L){if(q)SUV.red.P[i]={g,L:q};else delete SUV.red.P[i];for(const k of SUV.espera.keys())if(k.startsWith(i+":"))SUV.espera.delete(k);}
+  SUV.red.n++;
+}
+const SUE_LUGARES={}; // mueble -> cuántos puntos lo pueden llevar
+for(const c of CAJAS)SUE_LUGARES[c.lugar]=(SUE_LUGARES[c.lugar]||0)+1;
 
 /* ---- modelos ---- */
 const sueloModelo=id=>ARMAS[id]?"a_"+id:"o_"+id;
@@ -46,14 +52,14 @@ function sueloMalla(n){
   const mat=g.userData.img||g.attributes.color?matPiel(g,false,0):new THREE.MeshStandardMaterial({color:0x9a7a52,roughness:0.9});
   // el metal del todo pulido se ve negro adentro, sin cielo que reflejar
   if(!n.startsWith("o_m_"))(g.userData.lista||Promise.resolve()).then(()=>{if(!mat.map)return;mat.metalness=0.55;mat.emissiveMap=mat.map;mat.emissive.setScalar(SUE.tenue);mat.needsUpdate=true;});
-  m=SUV.malla[n]=new THREE.InstancedMesh(g,mat,n.startsWith("o_m_")?sueloPuntos().length:96);
+  m=SUV.malla[n]=new THREE.InstancedMesh(g,mat,n.startsWith("o_m_")?SUE_LUGARES[n.slice(4)]||CAJAS.length:160);
   m.castShadow=m.receiveShadow=true;m.count=0;m.name="botin_"+n;scene.add(conLOD(m));return m;
 }
 
 /* ---- dónde va cada cosa ---- */
 // reparte la lista completa (también lo ya tomado: así nada se corre al sacar algo) entre las repisas; lo que no cabe queda en el suelo, delante. null: falta abrir algún modelo
 function sueloReparte(i,p){
-  const c=CAJAS[i],R=SUE.muebles[c.lugar].rep,G=p.L.map(q=>sueloForma(sueloModelo(q[0])));
+  const c=CAJAS[i],R=SUE.muebles[c.m.mueble].rep,G=p.L.map(q=>sueloForma(sueloModelo(q[0])));
   if(G.some(g=>!g))return null;
   const azar=azarDe(i*97+p.g),caja=G.map(g=>g.boundingBox.getSize(new THREE.Vector3())),filas=R.map(()=>[]),usado=R.map(()=>0),suelo=[];
   // las más grandes primero, cada una en la repisa más vacía donde quepa; las de la vista van antes
@@ -71,36 +77,44 @@ function sueloReparte(i,p){
     F.forEach((k,j)=>{const s=caja[k],hz=Math.max(0,(z1-z0-s.z)/2);x+=sobra*P[j]/T*0.9;
       pone(k,x+s.x/2+0.025,y,(z0+z1)/2+hz*(azar()*1.1-0.2),(azar()-0.5)*(s.x>0.3?0.1:0.5));x+=s.x+0.05;});
   });
-  const [,ax,bx,,z1]=R[R.length-1];let x=ax;
-  for(const k of suelo){const s=caja[k];if(x+s.x>bx+0.3)x=ax+0.1;pone(k,x+s.x/2,0.005,z1+0.24+s.z/2+azar()*0.08,(azar()-0.5)*0.7);x+=s.x+0.1;}
   // al mundo
-  const a=c.giro,co=Math.cos(a),se=Math.sin(a),O=c.g.position;
-  return L.map(q=>{const X=O.x+q.x*co+q.z*se,Z=O.z-q.x*se+q.z*co;return{m:new THREE.Matrix4().makeRotationY(a+q.g).setPosition(X,O.y+q.y,Z),x:X,y:O.y+q.y+q.alto/2,z:Z};});
+  const O=c.m,a=O.giro,co=Math.cos(a),se=Math.sin(a),X=(x,z)=>O.x+x*co+z*se,Z=(x,z)=>O.z-x*se+z*co;
+  const libre=(x,z)=>{const u=X(x,z),v=Z(x,z);return !qBoxes(u-0.1,u+0.1,v-0.1,v+0.1).some(q=>q.x0<u+0.1&&q.x1>u-0.1&&q.z0<v+0.1&&q.z1>v-0.1&&q.y1>O.y+0.03&&q.y0<O.y+0.5);};
+  const [,ax,bx,,z1]=R[R.length-1];let x=ax,fz=z1+0.24;
+  for(const k of suelo){const s=caja[k];for(let j=0;j<8;j++){if(x>ax&&x+s.x>bx+0.3){x=ax+0.1;fz+=0.24;}if(libre(x+s.x/2,fz+s.z/2))break;x+=0.25;}pone(k,x+s.x/2,0.005,fz+s.z/2+azar()*0.06,(azar()-0.5)*0.7);x+=s.x+0.1;}
+  return L.map(q=>{const x=X(q.x,q.z),z=Z(q.x,q.z);return{m:new THREE.Matrix4().makeRotationY(a+q.g).setPosition(x,O.y+q.y,z),x,y:O.y+q.y+q.alto/2,z};});
 }
 const sueloQueda=(i,p,k)=>p.L[k][2]>0&&!((SUV.espera.get(i+":"+p.g+":"+k)||0)>performance.now());
 
 /* ---- un cuadro ---- */
+const SUE_VE=45,SUE_PISO=7; // m a los que se dibuja el mueble, de lejos y de alto
+// c.m: su mueble y dónde quedó (lugarMueble), una vez que el edificio que lo contiene tiene sus muros
+function sueloUbica(c){
+  if(c.du===undefined)c.du=DUS.find(u=>c.x>u.x0&&c.x<u.x1&&c.z>u.z0&&c.z<u.z1)||null;
+  if(c.du&&c.du.st!==2)return false;
+  c.m=lugarMueble(c);return true;
+}
 function updSuelo(dt){
   if(SIN_DIBUJO||!started)return;
   if(!enRed&&!paused)sueloPaso(SUE_SOLO,dt,players);
   sueloAbre();sueloVuela(dt);sueloSeguido(dt);
   if((SUV.t-=dt)>0&&SUV.clave)return;SUV.t=0.12;
   const S=sueloS(),arriba=escenas.current==="superficie",cerca=[];let clave=(enRed?"r":"s")+S.n+(arriba?"":"b")+[...SUV.espera].filter(q=>q[1]>performance.now()).length;
-  if(arriba)for(const i of sueloPuntos()){
+  if(arriba)for(let i=0;i<CAJAS.length;i++){
     const c=CAJAS[i],d=Math.hypot(c.x-st.x,c.z-st.z),h=Math.abs((c.y||0)-st.y);
     if(d<70)sueloArchivo();
-    c.g.visible=d<CAJA_VE&&h<CAJA_PISO&&(c.puesta||cajaUbica(c));if(!c.g.visible)continue;
+    if(d>SUE_VE||h>SUE_PISO||!c.m&&!sueloUbica(c))continue;
     const cosas=d<SUE.ve&&h<SUE.vePiso&&S.P[i];cerca.push([i,cosas]);clave+=","+i+(cosas?"v":"");
   }
   if(clave===SUV.clave)return;
   SUV.clave=clave;SUV.ve=[];const por={},pon=(n,m)=>{(por[n]||(por[n]=[])).push(m);};
   for(const [i,p] of cerca){
-    const c=CAJAS[i];pon("o_m_"+c.lugar,new THREE.Matrix4().makeRotationY(c.giro).setPosition(c.g.position.x,c.g.position.y,c.g.position.z));
+    const c=CAJAS[i];pon("o_m_"+c.m.mueble,new THREE.Matrix4().makeRotationY(c.m.giro).setPosition(c.m.x,c.m.y,c.m.z));
     if(!p)continue;
     let q=SUV.pos[i];if(!q||q.g!==p.g){const L=sueloReparte(i,p);if(!L){SUV.clave="";continue;}q=SUV.pos[i]={g:p.g,L};}
     p.L.forEach((o,k)=>{if(!sueloQueda(i,p,k))return;pon(sueloModelo(o[0]),q.L[k].m);SUV.ve.push({i,g:p.g,k,id:o[0],n:o[2],...q.L[k]});});
   }
-  for(const i of sueloPuntos()){const p=S.P[i];CAJAS[i].abre=p&&sueloVacio(p)?performance.now()+6e5:0;} // para el mapa y las habilidades: ¿queda algo ahí?
+  for(let i=0;i<CAJAS.length;i++){const p=S.P[i];CAJAS[i].abre=p&&sueloVacio(p)?performance.now()+6e5:0;} // para el mapa y las habilidades: ¿queda algo ahí?
   for(const n in por)if(!sueloMalla(n))SUV.clave="";
   for(const n in SUV.malla){
     const m=SUV.malla[n],L=(por[n]||[]).slice(0,m.instanceMatrix.count);

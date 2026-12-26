@@ -39,15 +39,15 @@ async function abrir(b, url, boton) {
     // ---- se guarda con la partida del que la creó, para continuar igual
     const g = await A.evaluate(() => { cicloGuardar(); return ({ ...redGuardado(), inf: PJ.en.inf, arm: PJ.en.arm }).inf; }); prueba('guardado', g && g[0] >= 199 && g[1] > 200, g);
 
-    // ---- la enfermería, por la tecla E: en nivel 1 no cura la infección; se mejora desde el alijo y en nivel 3 sí
+    // ---- la enfermería, por la tecla E: en nivel 1 no cura la infección; en nivel 3 sí
     const C = await A.evaluate(() => [ENF_.x, ENF_.y + 0.2, ENF_.z]);
     const bajar = j => { j.cola.length = 0; Object.assign(j.st, { x: C[0], y: C[1], z: C[2], vx: 0, vy: 0, vz: 0, pm: true }); };
     bajar(ja); ja.st.hp = 20; await hasta('punto de uso', () => A.evaluate(() => escenas.current === 'metro-pm01' && !!useCur && useCur.txt === 'ENFERMERÍA' && !useCur.alt));
     const E = () => A.evaluate(() => doUse());
     await E(); await hasta('cura algo', () => ja.st.hp > 60); await wait(200); const n1 = [Math.round(ja.st.hp), !!ja.inf, await A.evaluate(() => _toasts.at(-1))];
-    w.alijo.abre = { enfermeria: 2 }; // sus misiones ya hechas (tests/zonas.js)
+    w.alijo.abre = { enfermeria: 2 }; w.alijo.enf = 2; // sus misiones ya hechas (tests/zonas.js)
     w.alijo.stock = { antibiot: 6, herram: 1, portatil: 1, circuit: 12, scrap: 50 }; await hasta('alijo', () => A.evaluate(() => ciclo.alijo.stock.antibiot === 6));
-    for (const n of [1, 2]) { await A.evaluate(() => alijoMejoras().find(m => /Enfermería/.test(m.nombre)).hacer()); await hasta('nivel ' + (n + 1), () => A.evaluate(n => ciclo.alijo.enf === n, n)); }
+    await hasta('nivel 3', () => A.evaluate(() => ciclo.alijo.enf === 2));
     const k0 = await A.evaluate(() => [backpack.quantity('medkit'), backpack.quantity('venda')]);
     await hasta('Q', () => A.evaluate(() => !!useCur && !!useCur.alt && /FABRICAR/.test(useCur.txt))); await A.evaluate(() => redUsarTecla(-1));
     await hasta('fabrica', () => A.evaluate(k => backpack.quantity('venda') === k + 2, k0[1])); const k1 = await A.evaluate(() => [backpack.quantity('medkit'), backpack.quantity('venda')]);

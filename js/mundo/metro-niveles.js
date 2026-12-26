@@ -1,5 +1,4 @@
-/* Metrorunners · js/mundo/metro-niveles.js — cómo cambia cada zona de PM-01 al subir a nivel 2 y 3: un grupo de piezas por nivel, escondido hasta que se paga
-   la mejora (zonas-vista.js lo muestra). No agrega choques ni luces nuevas: los choques son los mismos en todas las salas del servidor, y una luz de más
+/* Metrorunners · js/mundo/metro-niveles.js — cómo cambia cada zona de PM-01 al subir a nivel 2 y 3: un grupo por nivel, escondido hasta que sube (zonas-vista.js lo muestra). No agrega choques ni luces nuevas: los choques son los mismos en todas las salas del servidor, y una luz de más
    obligaría a recompilar el refugio. Por eso todo va colgado, contra un muro o encima de lo que ya choca.
    K: las herramientas de metro-real.js. L: las luces de cada zona. Solo dibujo. Script clásico: va antes de metro-zonas.js. */
 "use strict";
@@ -9,17 +8,13 @@ window.metroNiveles=function(K,L){
   const nivel=f=>{const n=group.children.length,g=new THREE.Group();f();for(const m of group.children.slice(n)){g.add(m);}METRO_ACABADO.unir(THREE,g,new Set());g.visible=false;group.add(g);return g;};
   const zona=(z,...f)=>{R[z]={g:f.map(nivel),luz:L[z],base:L[z]?L[z].intensity:0,va:-1};};
   const tubo=(x,y,z,l,giro=0)=>{box(x,y,z,l,.05,.12,"acero",0xb9bfc3,{metal:.5,rotY:giro});box(x,y-.03,z,l-.08,.03,.07,"liso",0xeef4ec,{em:.8,rotY:giro});};
-  /* enfermería · 2: lámpara de pabellón, esterilizador y piso lavado · 3: refrigerador, oxígeno por cañería y segunda cruz */
+  /* Lo que se trae cargando (js/config-piezas.js) lo pone piezas-vista.js apenas se instala; aquí va lo demás.
+     enfermería · 2: piso lavado y tubos · 3: oxígeno por cañería y segunda cruz */
   const x=CONFIG.enfermeria.x,z=CONFIG.enfermeria.z-1.1;
   zona("enfermeria",()=>{
     caja2(50.1,F+.02,-66.6,54.7,F+.026,-61.9,"liso",0xd3d9d2,{rough:.45});
-    bar([x,F+3.6,z],[x,F+2.35,z],.03,"acero",0xaab1b5,{metal:.6});bar([x,F+2.4,z],[x+.5,F+2.2,z+.1],.025,"acero",0xaab1b5,{metal:.6});
-    {const g=new THREE.CylinderGeometry(.34,.4,.12,20);g.translate(x+.5,F+2.1,z+.1);group.add(new THREE.Mesh(g,K.material("acero",0xd8dcd8,{metal:.4,rough:.35})));}
-    for(const [a,b] of[[0,0],[.18,0],[-.18,0],[0,.18],[0,-.18]])box(x+.5+a,F+2.03,z+.1+b,.1,.02,.1,"liso",0xfff6e2,{em:1});
-    pieza("compresor",x-.55,F+.78,z-.86,0,null,.45);box(x+.55,F+.76,z-.86,.55,.36,.3,"acero",0xc9cfcc,{metal:.5,rough:.35});box(x+.55,F+.86,z-.7,.3,.16,.02,"liso",0x1c2a26);
     for(let i=0;i<3;i++)tubo(51+i*1.9,F+2.9,-67.4,1.3);
   },()=>{
-    box(56.62,F+2.15,-65.9,.5,.5,1.2,"acero",0xdfe4e2,{metal:.3,rough:.4});box(56.35,F+2.32,-65.6,.02,.14,.3,"liso",0x9fe8c4,{em:.7});
     for(const y of[1.5,1.58])bar([50,F+y,-69.2],[56.7,F+y,-69.2],.016,"acero",y<1.55?0x4f8f6a:0xd9dcd6,{metal:.3});
     for(const a of[51.6,53.2,54.8]){box(a,F+1.42,-69.16,.16,.26,.07,"liso",0xe4e8e4);box(a,F+1.32,-69.12,.05,.09,.05,"liso",0x4f8f6a);}
     for(const [w,h,y] of[[.7,.22,2.29],[.22,.7,2.05]])box(53.2,F+y,-69.18,w,h,.03,"liso",0x3f9f73,{rough:.7});
@@ -51,14 +46,13 @@ window.metroNiveles=function(K,L){
     box(51.5,F+.82,-95.6,.34,.2,.14,"liso",0x5b3a28,{rough:.6});box(51.5,F+.88,-95.52,.2,.08,.01,"liso",0xffd9a0,{em:.6});
     for(const [a,b] of[[52.2,-95.9],[52.5,-95.5]])box(a,F+.82,b,.08,.09,.08,"liso",0xc9cdc4,{rough:.5});
   });
-  /* andén de don Washington, contra el muro y sobre su banca · 2: tablero de la línea y ampolletas · 3: radio larga y su antena */
+  /* andén de don Washington, contra el muro y sobre su banca · 2: tablero de la línea y ampolletas · 3: la antena de la radio */
   const P=CONFIG.oficios.maquinista.y;
   zona("anden",()=>{
     box(1.83,P+1.35,-101.8,.04,.7,2.3,"liso",0xd8d2c0,{rough:.9});box(1.86,P+1.68,-101.8,.012,.05,2.1,"liso",0x2f8f63);for(let i=0;i<7;i++)box(1.87,P+1.65,-102.75+i*.32,.014,.11,.11,"liso",i===3?0xb5452f:0xf2f0e6);
     guirnalda([1.95,P+2.6,-104.5],[1.95,P+2.6,-96],12,.3);
     box(2.1,P+.5,-100.6,.35,.3,.5,"liso",0x5b4a36,{rough:.9});
   },()=>{
-    box(2.1,P+.5,-102.9,.36,.32,.62,"acero",0x4a5a50,{metal:.4,rough:.6});box(2.29,P+.62,-102.8,.012,.1,.26,"liso",0xffd9a0,{em:.7});for(const u of[-.2,-.1])box(2.29,P+.6,-102.95+u,.02,.06,.06,"liso",0x1b1d1e);
     bar([1.9,P+.8,-103.1],[1.9,P+3.4,-103.1],.012,"acero",0xaab1b5,{metal:.6});for(const h of[2.2,2.7,3.2])bar([1.9,P+h,-103.5],[1.9,P+h,-102.7],.008,"acero",0xaab1b5,{metal:.6});
   });
 };
