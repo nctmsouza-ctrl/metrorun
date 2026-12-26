@@ -2,7 +2,7 @@
    No hay flechas ni nombres: los papeles se encuentran mirando. Solo navegador. Script clásico: va después de rescates-vista.js. */
 "use strict";
 const RASTV={g:null,mat:{}};
-const rescPrueba=()=>!!conPide()?.startsWith("catalina"); // los atajos no guardan nada
+const rescPrueba=()=>/^(catalina|nacho)/.test(conPide()||""); // los atajos no guardan nada
 function rescatesEmpezar(){ // la llama conductorEmpezar
   const q=conPide(),on=RESCV.p.on;
   RESCV.p=q&&conPruebaResc(q,enRed?null:ciclo.alijo)||nuevoRescate(!redAjena()&&!q&&!jefePide()?GS.load()?.resc:null);

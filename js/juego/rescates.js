@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/rescates.js — reglas de los rescates: la médica y el mecánico esperan escondidos en el Maipú real.
      espera  hablarle despierta a las Pesadillas del lugar
-     ola     hay que botarlas; si todos se van, se esconde de nuevo
+     ola     hay que botarlas (con Nacho, también distraerlas y encerrarlas: rescates-maquinas.js); si todos se van, se esconde de nuevo
      adios   solo Catalina: antes de irse, la sala decide qué hace con su paciente (C.adios). Lo que se decide queda en r.trato y cambia lo que ella trae y cómo camina
      sigue   camina sobre las pisadas de quien lo guía, así pasa por donde pasó su guía. Con una Pesadilla encima se agacha y no avanza
      casa    al llegar al portón entra a PM-01 y abre su tienda (taller.js). Queda para toda la sala y se guarda con el alijo
@@ -8,7 +8,7 @@
    rescates-vista.js; números y lugares, en CONFIG.rescates. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const RSC_=CONFIG.rescates,RESC_FASE={espera:0,ola:1,sigue:2,casa:3,adios:4},RESC_TRATOS=["hora","aire"],RESC_PM=MAIPU_MAP.metroEntrance();
-const rescNuevo=o=>{const q=RSC_.quienes[o];return{f:0,x:q.x,y:q.y,z:q.z,g:q.giro,de:null,rastro:[],ola:[],nOla:0,t:0,solo:0,miedo:0,calma:0,agacha:false,trato:"",votos:new Map(),votoT:0};};
+const rescNuevo=o=>{const q=RSC_.quienes[o];return{f:0,x:q.x,y:q.y,z:q.z,g:q.giro,de:null,rastro:[],ola:[],nOla:0,t:0,solo:0,miedo:0,calma:0,agacha:false,trato:"",votos:new Map(),votoT:0,...(q.maq?{maq:maqNueva()}:{})};};
 // on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía
 // r: el rastro de quien ya no está donde dice Rubén (rescates-rastro.js) · g: lo guardado
 const nuevoRescate=g=>({on:MAIPU_REAL_ON,q:Object.fromEntries(Object.keys(RSC_.quienes).map(o=>[o,rescNuevo(o)])),r:nuevosRastros(g)});
@@ -21,6 +21,7 @@ const rescVale=j=>!j.st.pm&&!j.st.inmovil&&j.st.hp>0;
 function rescLugar(p,que,o){
   if(que==="pista"){const L=rescPista(p,o);return L&&{x:L[1].x,y:L[1].y,z:L[1].z,r:2.1};}
   if(que==="adios"){const k=RESC_TRATOS.includes(o)&&rescAdios(p),q=k&&p.q[k];return q?{x:q.x,y:q.y,z:q.z,r:3.2}:null;}
+  if(que==="maquina")return p.on?maqLugar(p.q.mecanico,o):null;
   const q=que==="habla"&&p.on&&typeof o==="string"&&Object.hasOwn(p.q,o)?p.q[o]:null;
   return q&&(q.f===RESC_FASE.espera||q.f===RESC_FASE.sigue)?{x:q.x,y:q.y,z:q.z,r:2.4}:null;
 }
@@ -31,6 +32,7 @@ function rescGuia(q,j){q.de=j.id;q.rastro=[[j.st.x,j.st.y,j.st.z]];}
 function rescUsar(p,j,que,o){
   if(!rescLugar(p,que,o))return null;
   if(que==="pista")return rescLee(p,j,o);
+  if(que==="maquina")return maqUsar(p.q.mecanico,j,o);
   if(que==="adios"){
     const k=rescAdios(p),q=p.q[k],primero=!q.votos.size;if(q.votos.get(j.id)===o)return null;
     if(primero)q.votoT=RSC_.quienes[k].adios.voto;q.votos.set(j.id,o);return{t:"voto",j,o:k,id:o,primero};
@@ -46,25 +48,25 @@ function rescUsar(p,j,que,o){
 // C.olas: varias, cada una con sus tipos y sus entradas (por: cuáles de C.sale); sin olas, una sola con C.n y C.tipos
 function rescLanza(q,C){
   const O=C.olas?C.olas[q.nOla]:C,n=(O.n||O.tipos.length)+(C.porJugador??RSC_.porJugador)*(players.length-1),lvl=Math.max(...players.map(k=>k.prog.lvl));
-  q.t=0;q.nOla++;q.ola.push(...llegaOla(llegaTipos(O.tipos,n),O.por?O.por.map(i=>C.sale[i]):C.sale,{lvl,leash:RSC_.oyen,m:C.disp}));rescLlama(q);
+  q.t=0;q.nOla++;q.ola.push(...llegaOla(llegaTipos(O.tipos,n),O.por?O.por.map(i=>C.sale[i]):C.sale,{lvl,leash:C.oyen||RSC_.oyen,m:C.disp}));rescLlama(q);
 }
 // las de la oleada saben dónde está
 function rescLlama(q){for(const e of q.ola){e.prov=Math.max(e.prov,4);e.alert=Math.max(e.alert,4);if(!e.obj||!rescVale(e.obj)){e.lastX=q.x;e.lastZ=q.z;}}}
 function rescOla(q,o,dt,js,ev){
-  const antes=Math.floor(q.t);q.t+=dt;
+  const antes=Math.floor(q.t),C=RSC_.quienes[o],oyen=C.oyen||RSC_.oyen;q.t+=dt;
   q.ola=q.ola.filter(e=>e.hp>0&&enemies.includes(e));
-  const cerca=js.filter(j=>rescVale(j)&&Math.hypot(j.st.x-q.x,j.st.z-q.z)<RSC_.oyen);
+  const cerca=js.filter(j=>rescVale(j)&&Math.hypot(j.st.x-q.x,j.st.z-q.z)<oyen);
   q.solo=cerca.length?0:q.solo+dt;
-  if(q.solo>RSC_.solo){for(const e of q.ola)removeEnemy(e);Object.assign(q,rescNuevo(o));ev.push({t:"vuelve",o});return;}
+  if(q.solo>RSC_.solo){if(q.maq)maqApaga(q);for(const e of q.ola)removeEnemy(e);Object.assign(q,rescNuevo(o));ev.push({t:"vuelve",o});return;}
   if(!cerca.length)return;
-  const C=RSC_.quienes[o];
+  if(q.maq)maqPaso(q,dt,js,ev);
   if(C.olas&&q.nOla<C.olas.length){ // viene otra: cuando quedan pocas o ya pasó su rato
     if(q.ola.length<=C.quedan||q.t>C.cada){ev.push({t:"otra",o,n:q.nOla});rescLanza(q,C);}
     else if(Math.floor(q.t)!==antes)rescLlama(q);
     return;
   }
-  if(!q.ola.length||q.t>RSC_.topeOla){ // el tope es por si alguna quedó atascada
-    q.ola=[];
+  if(!q.ola.length||q.t>(C.tope||RSC_.topeOla)){ // el tope es por si alguna quedó atascada
+    q.ola=[];if(q.maq)maqApaga(q);
     if(RSC_.quienes[o].adios){q.f=RESC_FASE.adios;q.t=q.votoT=0;q.trato="";q.votos.clear();ev.push({t:"adios",o});}
     else rescLibre(q,o,cerca,ev);
   }else if(Math.floor(q.t)!==antes)rescLlama(q);
@@ -84,9 +86,9 @@ function rescDecide(p,q,o,dt,js,ev){
   const g=votoGana(q.votos,L,(q.votoT-=dt)<=0,RESC_TRATOS);if(!g)return;
   q.trato=g;q.t=0;q.votos.clear();if(p.r[o])p.r[o].trato=g;ev.push({t:"trato",o,id:g});
 }
-// lo que trae al llegar, según lo que decidieron: va al alijo. Devuelve qué fue, o null
+// lo que trae al llegar, siempre (C.da) o según lo que decidieron: va al alijo. Devuelve qué fue, o null
 function rescTrae(p,A,o){
-  const D=RSC_.quienes[o].adios?.[p.r[o]?.trato]?.da;if(!D)return null;
+  const D=RSC_.quienes[o].da||RSC_.quienes[o].adios?.[p.r[o]?.trato]?.da;if(!D)return null;
   for(const id in D)A.stock[id]=(A.stock[id]||0)+D[id];return D;
 }
 const rescLejos=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
@@ -131,5 +133,5 @@ function rescPaso(p,dt,js,gente){
   }
   return ev;
 }
-// lo que viaja por la red: {oficio: [fase, x, y, z, giro, quién lo guía (0: nadie), agachado, y si dejó rastro: sus pistas halladas, si ya la vieron, lo decidido con su paciente, los votos y los s que quedan]}
-const rescFoto=p=>p.on?Object.fromEntries(Object.entries(p.q).map(([o,q])=>[o,[q.f,...[q.x,q.y,q.z,q.g].map(v=>Math.round(v*100)/100),q.de||0,q.agacha?1:0,...(p.r[o]?[p.r[o].pistas,p.r[o].vista?1:0,q.trato,[...q.votos],Math.ceil(q.votoT)]:[])]])):{};
+// lo que viaja por la red: {oficio: [fase, x, y, z, giro, quién lo guía (0: nadie), agachado, y si dejó rastro: sus pistas halladas, si ya la vieron, lo decidido con su paciente, los votos y los s que quedan; y si hay máquinas, cómo están (maqFoto)]}
+const rescFoto=p=>p.on?Object.fromEntries(Object.entries(p.q).map(([o,q])=>[o,[q.f,...[q.x,q.y,q.z,q.g].map(v=>Math.round(v*100)/100),q.de||0,q.agacha?1:0,...(p.r[o]?[p.r[o].pistas,p.r[o].vista?1:0,q.trato,[...q.votos],Math.ceil(q.votoT)]:[]),...(q.maq?[maqFoto(q.maq)]:[])]])):{};

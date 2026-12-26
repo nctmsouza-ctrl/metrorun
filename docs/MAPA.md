@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 140 KB, 1409 líneas
+## js/config.js — 142 KB, 1418 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -395,9 +395,9 @@ _lucernarios chicos, en coordenadas del mundo_
 _lista de puestos: i, esquina a, plano b del frente, lado al que mira_
 `MER_COC:5` `MER_AB:6` `merPuestos:8` `merPatio:30`
 
-## js/mundo/maipu-mercado-sub.js — 17 KB, 101 líneas
+## js/mundo/maipu-mercado-sub.js — 18 KB, 108 líneas
 _rampas en coordenadas del mundo: esquina, giro y si se baja hacia donde crece el largo; va0, va1: hasta dónde _
-`MSU:6` `mercadoSubHuecos:17` `mercadoSubConstruir:20` `msRampa:37` `msEscalera:50`
+`MSU:6` `mercadoSubHuecos:17` `mercadoSubConstruir:20` `msRampa:38` `msEscalera:51`
 
 ## js/mundo/maipu-relieve.js — 13 KB, 109 líneas
 _X, Z: líneas donde el terreno puede quebrarse (incluyen los bordes de la zona); alto(x,z): cuánto baja en cada_
@@ -931,7 +931,7 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/voces-boca.js — 23 KB, 151 líneas
+## js/juego/voces-boca.js — 25 KB, 157 líneas
 `VOZ_T:4`
 
 ## js/juego/voces.js — 9 KB, 110 líneas
@@ -1110,9 +1110,9 @@ _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde 
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 `ahoZarpa:42` `ahoMarea:45` `AHO_EMPIEZA:46` `AHO_SIGUE:52` `ahoRemata:79` `ahoEscupe:83`
 
-## js/juego/jefe-ahogado-camara.js — 11 KB, 161 líneas
+## js/juego/jefe-ahogado-camara.js — 12 KB, 169 líneas
 _un golpe. La cara abierta es lo que duele (jefe-ahogado.js pone cuánto)_
-`AHC:25` `ahcPresa:43` `ahcDano:44` `ahcVa:46` `ahcGira:56` `ahoTapando:59` `AHC_HACE:69` `ahcSalta:152` `ahcDe:155` `ahogadoTapa:157`
+`AHC:26` `ahcPresa:47` `ahcDano:48` `ahcVa:50` `ahcGira:60` `ahoTapando:63` `AHC_HACE:73` `ahcSalta:160` `ahcDe:163` `ahogadoTapa:165`
 
 ## js/juego/pesadillas.js — 17 KB, 200 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
@@ -1190,9 +1190,9 @@ _¿se vería aparecer ahí? De noche, más allá de SUE_.noVe metros no se disti
 _lo que les falta hoy: [cuál, {cosa: cantidad}]_
 `FAMA:11` `COM_RED:12` `comGuardado:16` `comMemoria:21` `comPedido:27` `comRegalo:28` `comAvisa:29` `comSuma:31` `comReloj:40` `comPaz:49` `comDice:59` `comEnoja:67` `comGolpe:69` `comMuere:82` `comSuelta:93` `comManda:95` `comPaso:101` `comDesconocido:120` `comCamino:134` `comAuxilio:139` `comLado:146` `comActua:153` `comLevanta:174` `comUsar:180`
 
-## js/juego/estanque.js — 11 KB, 167 líneas
+## js/juego/estanque.js — 12 KB, 173 líneas
 _dónde está cada punto de uso_
-`EQ_:9` `EV_P:12` `EQ_LADOS:15` `nuevoEstanque:19` `viaPoner:36` `estanqueBalsas:40` `estanqueAguaEn:46` `EV_PELD:54` `estanqueNada:58` `estanqueUsar:86` `estanqueFlota:119` `estanqueRuido:124` `estanqueEscucha:135` `estanquePaso:142`
+`EQ_:9` `EV_P:12` `EQ_LADOS:15` `nuevoEstanque:19` `viaPoner:36` `estanqueBalsas:40` `estanqueAguaEn:46` `EV_PELD:54` `estanqueNada:58` `estanqueUsar:92` `estanqueFlota:125` `estanqueRuido:130` `estanqueEscucha:141` `estanquePaso:148`
 
 ## js/juego/estanque-camara.js — 6 KB, 73 líneas
 _¿se puede hacer ahora?_
@@ -1202,9 +1202,13 @@ _¿se puede hacer ahora?_
 _las entradas que sirven ahora; si las están mirando todas, la que queda más lejos de la gente_
 `LLE_:6` `llegaEntradas:9` `llegaOla:14`
 
-## js/juego/rescates.js — 9 KB, 136 líneas
+## js/juego/rescates-maquinas.js — 4 KB, 62 líneas
+_en: la que suena, o "" · t: s que le quedan · enf: s para poder prender cada una de nuevo · cerro: la cámara y_
+`RMQ_:8` `maqPresas:13` `maqLugar:18` `maqUsar:23` `maqSuelta:37` `maqApaga:38` `maqPaso:42` `maqCaja:58` `maqLee:61`
+
+## js/juego/rescates.js — 9 KB, 138 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
-`RSC_:10` `rescLugar:21` `rescGuia:29` `rescUsar:31` `rescLanza:47` `rescLlama:52` `rescOla:53` `rescLibre:72` `rescDecide:78` `rescTrae:88` `rescSigue:93` `rescPaso:121`
+`RSC_:10` `rescLugar:21` `rescGuia:30` `rescUsar:32` `rescLanza:49` `rescLlama:54` `rescOla:55` `rescLibre:74` `rescDecide:80` `rescTrae:90` `rescSigue:95` `rescPaso:123`
 
 ## js/juego/zonas.js — 6 KB, 88 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
@@ -1278,9 +1282,9 @@ _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos vec
 _de una lista de lugares, el que caiga más cerca sin quedar encima de nadie. null si no cabe en ninguno_
 `cazSitioSale:51` `cazSitioHuye:56` `cazDespeja:62` `TEN_TRANSITO:92`
 
-## js/juego/rescates-rastro.js — 5 KB, 71 líneas
+## js/juego/rescates-rastro.js — 5 KB, 73 líneas
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
-`nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:66`
+`nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:67`
 
 ## js/juego/torre-mover.js — 5 KB, 76 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
@@ -1487,9 +1491,9 @@ _dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carn
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los escribe el taller en tools_
 `AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:11` `ahogadoTrae:14` `ahogadoViste:23` `ahoBoca2:35` `ahoOye:43` `ahogadoSuena:44` `ahoSalpica:79` `ahogadoImpacto:80` `ahogadoRevienta:88` `ahogadoBorra:94` `ahogadoCae:97` `ahogadoCaidos:102` `AHO_TAPAS:112` `ahogadoTapas:113` `ahogadoProbar:125`
 
-## js/juego/jefe-ahogado-anim.js — 21 KB, 184 líneas
+## js/juego/jefe-ahogado-anim.js — 22 KB, 186 líneas
 _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae derecho, con un vaivén (x, z) de m_
-`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:135` `ahoCola:145` `ahoApoyos:162` `ahoPisa:180`
+`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:137` `ahoCola:147` `ahoApoyos:164` `ahoPisa:182`
 
 ## js/juego/pesadillas-peso.js — 3 KB, 34 líneas
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
@@ -1556,7 +1560,7 @@ _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
 _trazadoras y llamaradas: pocas a la vez, de una reserva_
 `HUV:8` `CAIDOS:10` `upd:17` `boca:30` `disparo:35` `vozSuena:55` `enVista:67` `anima:69` `cae:93` `borra:98` `HUM_ARMA3D:102` `HUM_SFX:103`
 
-## js/juego/estanque-vista.js — 20 KB, 249 líneas
+## js/juego/estanque-vista.js — 20 KB, 250 líneas
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
 `EV_NO:6` `estanqueGuardar:12` `evOlas:15` `evFundir:23` `viaArma:38` `viaVer:51` `evMalla:58` `GEO:69` `evUsar:134` `evBitacora:143` `evPremio:149` `estanqueEmpezar:170` `evContar:180` `evPanel:205` `updEstanque:218`
 
@@ -1568,9 +1572,13 @@ _la boca: un tubo grande con su collar apernado y, adentro, negro_
 _lo que ha oído, de 0 a 1: cuánto gira la cabeza (jefe-ahogado-vista.js)_
 `AGU_:13` `AGU_NOMBRES:20` `aguaCinta:21` `aguaFila:26` `TONO:30` `aguaDibujos:43` `aguaArma:54` `aguaLlave:68` `aguaCasa:80` `aguaSuceso:102` `updAgua:113`
 
-## js/juego/rescates-vista.js — 7 KB, 105 líneas
+## js/juego/rescates-vista.js — 7 KB, 106 líneas
 _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, _
-`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:58` `updRescates:66` `rescMapa:93`
+`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:59` `updRescates:67` `rescMapa:94`
+
+## js/juego/rescates-maquinas-vista.js — 8 KB, 89 líneas
+_la hoja de la cámara: panel blanco con su manilla, colgada del riel por fuera_
+`RMV:5` `maqHace:8` `maqInstalar:12` `maqArma:23` `RMV_MOTOR:44` `maqSuena:45` `maqSuceso:60` `updMaquinas:68`
 
 ## js/juego/rescates-escena.js — 13 KB, 160 líneas
 _el cilindro: acero verde, válvula, y la alarma que avisa que se acaba_

@@ -453,7 +453,7 @@ const CONFIG = {
     jefesTras: 150,                  // s que esperan todavía desde que Catalina llega, si nadie entra a PM-01: así no le cortan la palabra en la puerta
     ve: 14, atasco: 240,             // m a los que se la ve por primera vez · s buscando sin avanzar hasta que Rubén repite la última pista con otras palabras
     guardia: { sale: 34, alto: 6, lejos: 30, vuelven: 600 }, // las del camino: m y m de altura a los que aparecen (el piso vecino) · s sin nadie cerca para irse · s que tardan en volver las que caen
-    aviso: 25, xp: 220,              // s en la calle hasta que Rubén habla del que falta · XP para los que estén cerca de PM-01
+    aviso: 25, xp: 220, xpPresa: 14,              // s en la calle hasta que Rubén habla del que falta · XP para los que estén cerca de PM-01
     // sale: por dónde llegan las Pesadillas
     quienes: {
       // Catalina ya no está en la farmacia: hay que seguirle el rastro (rescates-rastro.js) hasta el último piso de City Point. La escala está trancada en la calle y caída al final
@@ -495,14 +495,23 @@ const CONFIG = {
           dice: "Se calló la sirena. Dos días dándole aire a alguien que ya no estaba... Me falta anotar la hora. ¿Qué hora tiene usted?",
           hora: { dura: 9, miedo: 0.35, da: { medkit: 2, venda: 3, antibiot: 1 }, op: "DECIRLE LA HORA", que: "Termina con él. Se va tranquila y lleva su maletín al refugio.", dice: "{hora}. Anotado. Se llamaba Hernán. Me pidió que no lo dejara solo, y no lo dejé.", casa: "Traje mi maletín. Con esto se puede empezar. Y gracias por la hora." },
           aire: { dura: 3.5, miedo: 1, op: "LLEVARSE EL CILINDRO", que: "Le queda aire: se llenan los filtros de los que están aquí. Ella se va sin terminar.", dice: "Eso era de él. Sáquenlo, entonces. Los vivos primero.", casa: "¿Les duró el aire? Bien. Entonces sirvió de algo." } } },
-      mecanico: { x: 46, y: 0.15, z: 96, giro: -1.57, sale: [[68.6, 92.2], [13.8, 90.6], [63, 97.8]], porJugador: 1,
-        // la bulla las trae de a tandas: primero por el oriente, después por la otra puerta, al final por las dos. quedan, cada: la que sigue sale cuando quedan tantas o a esos s · por: entradas de sale
-        quedan: 2, cada: 32, olas: [
-          { por: [0, 2], tipos: ["apretados", "atrasado", "atrasado", "apretados", "atrasado"] },
-          { por: [1], tipos: ["atrasado", "apretados", "atrasado", "manoteo", "apretados", "atrasado", "atrasado", "apretados"], dice: "¡Por la otra puerta! ¡Vienen por atrás!" },
-          { tipos: ["apretados", "atrasado", "atrasado", "apretados", "atrasado", "manoteo", "atrasado", "apretados", "atrasado", "apretados"], dice: "¡Son hartas! ¡Por los dos lados!" }],
-        pide: "En los talleres al sur de la plaza hay un cabro golpeando fierros: Nacho, mecánico. Vayan antes que se lo coman por bullicioso.",
-        ve: "¡Por fin! Oye, hice harto ruido. ¡Harto! ¡Atrás, atrás!", va: "Ya, vamos. Corran no más, que yo aguanto el trote." }
+      // Nacho se les escapó a Los Topos, que lo querían para echar a andar el tren, y se escondió en la sala de máquinas del Mercado: deja el generador andando para que la bulla junte Pesadillas y nadie baje a buscarlo. No lo cuenta: lo calla hasta «Último turno»
+      // sale: al pie de las dos rampas, oriente y poniente. Más arriba no: el camino se calcula en planta y se iban por la nave · oyen: m de él en que todavía se está con él (el estacionamiento mide 80)
+      mecanico: { x: 387.25, y: -4.25, z: -224.8, giro: 1, sale: [[371.4, -291.81, -4.25], [324.76, -290.09, -4.25]], disp: 1.2, porJugador: 1, oyen: 110,
+        // el ruido del generador las trae de a tandas: primero por la rampa del oriente, después por la otra, al final por las dos. quedan, cada: la que sigue sale cuando quedan tantas o a esos s · por: entradas de sale
+        quedan: 2, cada: 40, tope: 130, olas: [
+          { por: [0], tipos: ["apretados", "atrasado", "atrasado", "apretados", "atrasado"] },
+          { por: [1], tipos: ["atrasado", "apretados", "atrasado", "manoteo", "apretados", "atrasado", "atrasado", "apretados"], dice: "¡Por la otra rampa! ¡Prendan la cámara de frío y, cuando entren, ciérrenles la puerta!" },
+          { tipos: ["apretados", "atrasado", "atrasado", "apretados", "atrasado", "manoteo", "atrasado", "apretados", "atrasado", "apretados"], dice: "¡Vienen por todos lados! ¡Una máquina a la vez, que el generador no da para dos!" }],
+        // las máquinas que prende el jugador (rescates-maquinas.js), en metros del mercado. boton: dónde se prende · ruido: hasta dónde van · dura: s que suena · cada: s para prenderla de nuevo
+        // r: m del botón · oye: m a los que la oye la que todavía no baja · junto, suelta: m a los que la gente les importa más que el ruido, y a los que se olvidan de él · pica: s que no se distrae la que recibió un golpe · camara: por dentro, de esquina a esquina
+        maq: { r: 2, oye: 60, junto: 4.5, suelta: 3, pica: 4, camara: [13.4, 49, 19.75, 57], golpes: 45, lista: {
+          bombas: { nombre: "LAS BOMBAS", boton: [60.3, 48.6], ruido: [58.7, 54.2], dura: 14, cada: 24 },
+          frio: { nombre: "LA CÁMARA DE FRÍO", boton: [18.2, 48.6], ruido: [16.6, 54.6], dura: 34, cada: 12 } } },
+        pide: "Abajo del Mercado hay luz, y no debería. Es Nacho, el mecánico: tiene andando un generador que se oye hasta aquí. Bajen por las rampas, antes que lo oigan otros.",
+        ve: "¿Vienen del túnel? ¿No? Uf. Dejé esto andando para que se llenara de Pesadillas y no bajara nadie. ¡Y ahora bajan todas! Prendan las bombas: van donde hay bulla.",
+        va: "Ya. Lo corto yo... Escuchen. Se me había olvidado el silencio. Caminen, yo los sigo. Pero por arriba: por el túnel yo no voy.",
+        da: { scrap: 12, circuit: 2 }, casa: "Oye, si alguien pregunta por un mecánico, aquí no hay ninguno. Les arreglo lo que quieran, pero esos escombros del andén déjenlos donde están." }
     }
   },
 

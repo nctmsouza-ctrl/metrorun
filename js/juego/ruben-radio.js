@@ -53,7 +53,7 @@ const RUBEN_GUION={
   via_bengalas:{txt:"Más bengalas de ella. También andaba por aquí."},
   // misión 4, «El filtro prestado»: Elisa (filtro-vista.js). Solo escritas
   // misión 3, «La línea» (linea-vista.js). Solo escritas
-  asigna_nacho:{txt:"Se paró la bomba. La luz de la torre no le alcanza. El que sabe de cables es Nacho, el que golpea fierros en los talleres, al sur de la plaza. Tráiganlo."},
+  asigna_nacho:{txt:"Se paró la bomba. La luz de la torre no le alcanza. El que sabe de cables es Nacho, el que tiene luz abajo del Mercado. Tráiganlo."},
   asigna_linea:{txt:"Se paró la bomba. La luz de la torre no le alcanza. Nacho dice que hay otra línea, por los techos, y ya partió para allá. No lo hagan esperar: solo, se pone a hablar."},
   li_parte:{txt:"Nacho corta abajo y tú unes arriba. Si te cae bien el Nacho, mejor."},
   li_mira:{urge:1,txt:"Eso que está en el tramo largo... Eso no es un poste. ¡Muévete!"},

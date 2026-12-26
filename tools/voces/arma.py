@@ -2,6 +2,7 @@
 Entra: una carpeta con <id>.wav (una frase cada uno; los id los da `node tools/voces/guion.js`).
 Sale:  modelos/voces/voces.bin, todas en un paquete (NO va al repositorio: es público) y js/juego/voces-boca.js (cuánto dura cada frase y cómo va la boca; ese sí).
 Catalina se baja un poco de tono (tiene 46). Rubén ya es grave y rasposo: solo se le bajan los gritos, que se le van a agudo. A Nacho también, menos. Todos se apuran apenas: Matías no los quiere lentos.
+Basta con las frases nuevas en la carpeta: las demás se conservan del voces.bin que ya esté en modelos/voces/, si su texto sigue igual.
 Uso: python3 tools/voces/arma.py <carpeta de wav>     (necesita ffmpeg con rubberband, numpy y praat-parselmouth)"""
 import json, os, re, subprocess, sys, unicodedata
 from concurrent.futures import ThreadPoolExecutor
@@ -55,6 +56,20 @@ def boca(wav):
     return "".join(ALFA[int(round(min(1, p) * 7)) * 8 + int(round((np.clip(q, -1, 1) + 1) * 3.5))] for p, q in zip(a, r))
 
 
+def anteriores():
+    """lo ya grabado: (clave, id) → la misma fila que devuelve una()"""
+    bin_, js = os.path.join(SALE, "voces.bin"), os.path.join(RAIZ, "js", "juego", "voces-boca.js")
+    if not (os.path.exists(bin_) and os.path.exists(js)):
+        return {}
+    with open(bin_, "rb") as o:
+        d = o.read()
+    n = int.from_bytes(d[:4], "little")
+    indice, base = json.loads(d[4:4 + n]), 4 + n
+    with open(js, encoding="utf-8") as o:
+        filas = re.findall(r'"(\w{8})":\["([^"]+)",([\d.]+),"([^"]*)"\]', o.read())
+    return {(k, i): (k, i, float(s), b, d[base + indice[i][0]:base + sum(indice[i])]) for k, i, s, b in filas if i in indice}
+
+
 def una(f, carpeta):
     q, V = f["quien"], VOZ[f["quien"]]
     ent = os.path.join(carpeta, f["id"] + ".wav")
@@ -89,10 +104,12 @@ def una(f, carpeta):
 if __name__ == "__main__":
     G = json.loads(subprocess.check_output(["node", os.path.join(RAIZ, "tools", "voces", "guion.js"), "--json"]))
     os.makedirs(SALE, exist_ok=True)
+    antes = anteriores()
     with ThreadPoolExecutor(4) as ex:
-        R = list(ex.map(lambda f: una(f, sys.argv[1]), G))
+        R = list(ex.map(lambda f: una(f, sys.argv[1]) or antes.get((clave(f["txt"]), f["id"])), G))
     falta = [f["id"] for f, r in zip(G, R) if not r]
-    R = [r for r in R if r]
+    ids = {f["id"] for f in G}
+    R = [r for r in R if r] + [r for r in antes.values() if r[1] not in ids]  # las que guion.js ya no lista no se botan
     assert len({r[0] for r in R}) == len(R), "dos frases con la misma clave"
     indice, va = {}, 0
     for r in R:

@@ -29,6 +29,7 @@ const G=saca("js/juego/ruben-radio.js","RUBEN_GUION");
 for(const k of ["oficio_aqui","oficio_ven","oficio_listo","oficio_afuera","tablero","notas","asigna_catalina","asigna_torre","entra_torre","piso6","torre_lista","voto_luz","luz_vuelve","luz_vuelta","asigna_conductor",
   ...["ariete","sudario","tendido"].flatMap(j=>[1,2,3].map(i=>"jefe_"+j+i))])pon("r_"+k,r,G[k].txt,"",G[k].urge?"urge":"");
 Q.medica.pistas.forEach(p=>pon("r_pista_"+p.id,r,p.ruben));Q.medica.otra.flat().forEach((t,i)=>pon("r_otra_"+i,r,t));pon("r_yavista",r,Q.medica.yaVista[0]);pon("r_nacho",r,Q.mecanico.pide);
+saca("js/juego/conductor-boca-vista.js","BTV_VERDAD").forEach((t,i)=>pon("r_ver_"+i,r,t));
 const AS=CONFIG.avanzadas;for(const k of ["baja","abre","tranca"])pon("r_asc_"+k,r,AS.ascensor[k],"","urge");pon("r_despierta",r,AS.despierta.dice);
 pon("r_infeccion",r,"Esa herida se infectó. Un antídoto la frena; curarla, solo en la enfermería.");
 const D=saca("js/juego/ruben-atento.js","RUBEN_DICE");for(const k of ["aire","reto","noche"])D[k].forEach((t,i)=>pon("r_"+k+"_"+i,r,t));

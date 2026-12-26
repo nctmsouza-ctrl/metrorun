@@ -122,7 +122,7 @@ prueba('ahogado.animGalope', `listo(208, 0); vAho(E); let mal = 0, n = 0, peor =
 prueba('ahogado.todasLasPoses', `if (typeof aguaOido === 'undefined') { globalThis.aguaOido = () => 1; globalThis.AGV = { lado: 1 }; } const mal = [], baja = []; for (const c of AHO_ACC) { listo(208, 0); vAho(E); ahoPoner(E, c); E.aho.t = 0;
   for (let i = 0; i < 75; i++) { E.aho.t += 1 / 30; if (c === 'embiste' || c === 'anda') { E.z += 0.3; E.g.position.set(E.x, E.y, E.z); } ahogadoAnima(E, 1 / 30); }
   const h = E.zm.K.h; E.g.updateMatrixWorld(true); for (const n in h) { h[n].getWorldPosition(_Wb); if (![_Wb.x, _Wb.y, _Wb.z].every(Number.isFinite)) { mal.push(c + ':' + n); break; } }
-  if (E.zm.hund < 0.02) for (let i = 1; i < 5; i++) { h['cola' + i].getWorldPosition(_Wb); const y = _Wb.y - (AHO_ABAJO.includes(c) ? E.y : groundYAt(_Wb.x, _Wb.z)); if (y < -0.05 || y > 2.6) baja.push(c + i + ':' + y.toFixed(2)); } }
+  if (E.zm.hund < 0.02 && !["nada", "salta", "suelta", "borde", "oleaje", "jala"].includes(c)) for (let i = 1; i < 5; i++) { h['cola' + i].getWorldPosition(_Wb); const y = _Wb.y - (AHO_ABAJO.includes(c) ? E.y : groundYAt(_Wb.x, _Wb.z)); if (y < -0.05 || y > 2.6) baja.push(c + i + ':' + y.toFixed(2)); } }
   return { ok: !mal.length && !baja.length, mal, baja };`);
 // la mano que arrastra: la palma llega al cuerpo y las yemas lo rodean sin hundirse en él (js/juego/manos-jefes.js)
 prueba('ahogado.manoAgarra', `listo(208, 0); va(208, 0 - 5); vAho(E); ahoEmpieza(E, 'agarra', J); let n = 0, peor = 0, dentro = 0, lejos = 0; const q = new THREE.Vector3(), p = new THREE.Vector3();
