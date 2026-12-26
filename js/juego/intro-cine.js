@@ -58,7 +58,7 @@ function introLuces(t,tm){
   if(!G.suelo){G.suelo=INT_SUELO.map(()=>{const b=introBengala();scene.add(b);return b;});}
   G.suelo.forEach((b,i)=>{const p=cineS(O,INT_SUELO[i][0],INT_SUELO[i][1],0.05,_iv);const q=clamp((introMuere(i)-t)/0.5,0,1);b.visible=t>INT_PRENDE[i]&&q>0;if(!b.visible)return;b.position.copy(p);b.rotation.set(0,i*1.9,0);b.userData.luz.scale.setScalar(1.5*late(i)*q);introBengalaArde(p.x,p.y+0.05,p.z,0.8*q);});
   const c=[0,1,2,3].filter(i=>G.suelo[i].visible).sort((a,b)=>G.suelo[a].position.distanceToSquared(_im)-G.suelo[b].position.distanceToSquared(_im));
-  const vuela=t<0.3,p=vuela?introCaida(t,_iw):c.length?G.suelo[c[0]].position:null;if(p)A.push(vuela?{x:p.x,y:p.y-0.7,z:p.z,col:0xffe0b0,k:clamp((p.y-O.y)*0.9,1.8,10)*late(3),d:34,decae:1.05}:{x:p.x,y:p.y+0.7,z:p.z,col:0xff2408,k:3.2*late(c[0])*clamp((introMuere(c[0])-t)/0.5,0,1),d:11});
+  const vuela=t<0.3,p=vuela?introCaida(t,_iw):c.length?G.suelo[c[0]].position:null;if(p)A.push(vuela?{x:p.x,y:p.y-0.7,z:p.z,col:0xffe0b0,k:(t<-4.7?clamp((p.y-O.y)*0.9,1.8,10):0.6)*late(3),d:34,decae:1.05}:{x:p.x,y:p.y+0.7,z:p.z,col:0xff2408,k:3.2*late(c[0])*clamp((introMuere(c[0])-t)/0.5,0,1),d:11});
   const bajo=y=>clamp((y-O.y-0.35)/2.3,0.12,1); // cerca del piso, menos: quemaría la arena
   // la que le da forma a lo que se mira: fuego de bengala, a un lado de la cámara y bajo
   const de=_iv.subVectors(_im,_ic).setY(0).normalize(),K=INT_PLANO[tm].clave||[1.1,0.5,1.9];const B=introLuzEn(tm),l=B===_im?0.9:1.3;A.push({x:B.x-de.x*l+de.z*K[0],y:B.y+K[1],z:B.z-de.z*l-de.x*K[0],col:0xff7038,k:1.5*K[2]*late(1)*introOscuro(t)*bajo(B.y+K[1])*(vuela?suave((t+6.2)/1.2):1),d:K[3]||7});
