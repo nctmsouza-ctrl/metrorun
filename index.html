@@ -37,8 +37,8 @@
   <div id="radio" hidden><b id="radioQuien"></b><p><span id="radioDicho"></span><span id="radioFalta"></span></p></div>
   <div id="flash"></div>
   <div id="sceneFade"></div>
-  <div id="panel" class="lona" role="dialog" aria-labelledby="panelTitulo">
-    <header><h2 id="panelTitulo" class="cinta">Ajustes</h2><button id="panelCerrar" type="button">Cerrar</button></header>
+  <div id="panel" class="hoja" role="dialog" aria-labelledby="panelTitulo">
+    <header><h2 id="panelTitulo">Ajustes</h2><button id="panelCerrar" type="button"><kbd class="est" data-k="Esc" data-m="B"></kbd>Cerrar</button></header>
     <nav aria-label="Secciones"><button type="button" data-sec="imagen">Imagen</button><button type="button" data-sec="sonido">Sonido</button><button type="button" data-sec="camara">Cámara</button><button type="button" data-sec="movimiento" hidden>Movimiento</button><button type="button" id="verLibro">Teclas</button></nav>
     <section id="sec-imagen">
       <div class="row"><label for="qual">Calidad gráfica</label>
@@ -100,14 +100,14 @@
       </div>
     </form>
   </div>
-  <div id="invita" role="dialog" aria-modal="true" aria-labelledby="invitaTitulo" hidden>
-    <section class="lona">
-      <h2 id="invitaTitulo" class="cinta">Invitar</h2>
-      <p class="sala">Sala <b id="invitaCodigo"></b></p>
-      <button type="button" id="invitaCopiar">Copiar invitación</button>
+  <div id="invita" class="hoja" role="dialog" aria-modal="true" aria-labelledby="invitaTitulo" hidden>
+    <section>
+      <h2 id="invitaTitulo">Invitar</h2>
+      <p class="sub">Tus amigos entran con este código</p>
+      <b id="invitaCodigo"></b>
+      <div class="hacer"><button type="button" id="invitaCopiar"><kbd class="est" data-k="Enter" data-m="A"></kbd><span></span></button><button type="button" id="invitaCerrar"><kbd class="est" data-k="Esc" data-m="B"></kbd>Jugar</button></div>
       <ul id="invitaLista"></ul>
       <p class="sub" id="invitaNota">Este PC es el servidor: no cierres su ventana mientras jueguen.</p>
-      <button type="button" id="invitaCerrar">Jugar</button>
     </section>
   </div>
   <div id="probador" class="t" hidden>
@@ -117,7 +117,7 @@
     <button type="button" id="probSalir">Salir</button>
   </div>
   <div id="redInfo" class="t"></div>
-  <div id="redCaida" hidden><p>Se perdió la conexión con la partida.</p><button type="button" id="redRecargar">Volver al menú</button></div>
+  <div id="redCaida" class="hoja" hidden><section><h2>Se perdió la conexión</h2><button type="button" id="redRecargar"><kbd class="est" data-k="Enter" data-m="A"></kbd>Volver al menú</button></section></div>
   <div id="backpack" role="dialog" aria-modal="true" aria-labelledby="backpackTitle" hidden>
     <section>
       <header><h2 id="backpackTitle">Mochila</h2><button id="invOrdenar" type="button"><kbd class="est">O</kbd><span>Ordenar</span></button><button id="backpackClose" type="button"><kbd class="est">I</kbd><span>Cerrar</span></button></header>

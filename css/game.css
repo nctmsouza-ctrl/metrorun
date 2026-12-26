@@ -20,36 +20,53 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--tunel)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ===== Ventanas de lona: ajustes (T) e invitación; y conexión perdida ===== */
-#panel{position:absolute;right:1.4em;top:1.4em;bottom:1.4em;z-index:30;width:34em;padding:1.7em 2em;display:none;flex-direction:column;gap:1em;user-select:auto;font-size:1.1em}
+/* ===== Ajustes (T): al costado, para ver en el juego lo que cambia; invitación y conexión perdida, hojas enteras (.hoja, estilo.css) ===== */
+#panel{position:absolute;inset:0 0 0 auto;z-index:30;width:44em;padding:2.1em 3.2em 1.8em 7em;display:none;flex-direction:column;background:linear-gradient(270deg,rgb(9 10 9/.96) 76%,rgb(9 10 9/.6) 90%,transparent);backdrop-filter:none;user-select:auto}
 #panel.on{display:flex}
-#panel h2,#invita h2{margin:0;font-size:1.6em;align-self:flex-start}
-#panel :is(header,footer,footer span),#panel>nav{display:flex;align-items:center;gap:.5em}
-#panel :is(header,footer){justify-content:space-between}
-#panel>nav button{flex:1;padding:.5em .2em}
-#panel>nav button.cur{border-color:var(--ocre);color:var(--ocre)}
-#panel>section{flex:1;min-height:0;overflow:auto;padding:.2em 1em;background:var(--placa)}
+#panel :is(header,footer){display:flex;align-items:center;justify-content:space-between;gap:1em}
+#panel footer{flex-wrap:wrap;padding-top:1.4em}#panel footer span{display:flex;gap:1.6em}
+/* las secciones, sobre un trazo: la que se ve va en mi color */
+#panel>nav{display:flex;gap:2em;margin:1.6em 0 1.3em}
+#stage #panel>nav button{position:relative;padding-top:.65em;font-size:1.6em}
+#panel>nav button::before{content:"";position:absolute;left:0;right:0;top:0;height:.24em;border-radius:1em;background:#4a4b44}
+#stage #panel>nav button.cur{color:var(--papel)}#panel>nav button.cur::before{background:var(--mi)}
+#stage #panel>nav button:is(:focus-visible,.div-foco){outline:0;box-shadow:0 .12em 0 var(--ocre)}
+#panel>section{position:static;flex:1;min-height:0;overflow:auto;padding:0 .8em;margin:0 -.8em;scrollbar-width:thin;scrollbar-color:var(--linea) transparent}
 #panel [hidden]{display:none}
-.row{margin:.9em 0}.row label{display:flex;justify-content:space-between;margin-bottom:.25em}
-.row input[type=range]{width:100%;accent-color:var(--ocre)}
-.row select{width:100%;background:var(--acero);color:var(--papel);border:1px solid var(--linea);padding:.35em;font:inherit}
+#panel h3{font:700 1.7em/1.2 var(--letrero)}
+#pruebas{padding-top:1em}#pruebas button{margin:.35em 0}
+.row{margin:0 0 .85em}.row label{display:flex;justify-content:space-between;gap:1em;margin-bottom:.35em;font:600 1.4em/1.15 var(--letrero);color:#cfc9b8}
+.row label span+span{color:var(--papel);font-weight:700}
+/* una barra es un tramo con su estación */
+.row input[type=range]{display:block;width:100%;height:1.5em;margin:0;background:none;appearance:none;cursor:pointer}
+.row input[type=range]::-webkit-slider-runnable-track{height:.42em;border-radius:1em;background:linear-gradient(90deg,var(--papel) calc(var(--p,0)*100%),#4a4b44 0)}
+.row input[type=range]::-webkit-slider-thumb{appearance:none;width:1.35em;height:1.35em;margin-top:-.47em;border-radius:50%;border:.26em solid var(--papel);background:#1b1d1b;box-shadow:0 0 0 .18em var(--tunel)}
+.row input[type=range]::-moz-range-track{height:.42em;border-radius:1em;background:linear-gradient(90deg,var(--papel) calc(var(--p,0)*100%),#4a4b44 0)}
+.row input[type=range]::-moz-range-thumb{width:.85em;height:.85em;border-radius:50%;border:.26em solid var(--papel);background:#1b1d1b}
+.row input[type=range]:is(:hover,:focus-visible,.div-foco)::-webkit-slider-thumb{border-color:var(--ocre)}
+.row input[type=range]:is(:focus-visible,.div-foco){outline:0}
+.row select{width:100%;padding:0 1.4em .16em 0;border:0;border-bottom:.12em solid #4a4b44;border-radius:0;appearance:none;background:linear-gradient(45deg,transparent 50%,#cfc9b8 0) right .55em top 48%/.36em .36em no-repeat,linear-gradient(-45deg,transparent 50%,#cfc9b8 0) right .2em top 48%/.36em .36em no-repeat;color:var(--papel);font:600 1.6em/1.2 var(--letrero);cursor:pointer}
+.row select:is(:hover,:focus-visible,.div-foco){outline:0;border-bottom-color:var(--ocre)}
+.row select option{background:var(--tunel)}
 #panel textarea{width:100%;height:6em;margin-top:.6em;background:var(--tunel);color:var(--papel);border:1px solid var(--linea);font:inherit;display:none}
-#invita:not([hidden]),#redCaida:not([hidden]){position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;background:var(--velo);font-size:1.25em}
-#invita section{width:38em;max-width:92%;max-height:92%;overflow:auto;display:flex;flex-direction:column;gap:.9em;padding:1.8em 2.2em}
-#invita p{margin:0}
-/* el código, para dictarlo: letrero de estación */
-#invita .sala{display:flex;align-items:center;justify-content:center;gap:.7em;padding:.5em;background:var(--tunel);border-bottom:.2em solid var(--ocre);color:var(--polvo);font:700 condensed 1.4em/1 var(--letrero)}
-#invita .sala b{color:var(--papel);font-size:3.2em;letter-spacing:.16em;user-select:text}
-#invita p.sub,#invita li small{color:var(--polvo)}
-#invita ul{margin:0;padding:0;list-style:none}
-#invita li{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.45em 0;border-top:1px solid var(--linea)}
-#invita li small{margin-left:.8em}
-#invita code{display:block;margin-top:.15em;color:var(--polvo);font:inherit;overflow-wrap:anywhere;user-select:text}
+#invita,#redCaida{z-index:40!important}
+#invita>section,#redCaida>section{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em}
+#invita .sub{font-size:1.5em;color:#cfc9b8}
+/* el código, para dictarlo: una estación por letra */
+#invitaCodigo{position:relative;display:flex;gap:2.4em;margin:2em 0 2.4em;user-select:text}
+#invitaCodigo::before{content:"";position:absolute;left:3em;right:3em;top:50%;height:.8em;margin-top:-.4em;background:var(--mi)}
+#invitaCodigo .est{position:relative;width:1.75em;height:1.75em;border-width:.09em;box-shadow:0 0 0 .06em var(--tunel);font:700 5em/1 var(--letrero)}
+#invita .hacer{display:flex;gap:3em}
+#stage :is(#invita .hacer,#redCaida) button{font-size:1.9em;font-weight:700}
+#stage :is(#invita .hacer,#redCaida) button:focus-visible{outline:0}
+:is(#invita .hacer,#redCaida) button:is(:focus,.div-foco) kbd{border-color:var(--ocre);background:var(--ocre);color:#1c1d19}
+:is(#invita .hacer,#redCaida) button:is(:focus,.div-foco){color:var(--papel)!important}
+#invita ul{width:44em;max-width:100%;margin:2.4em 0 .6em;padding:0;list-style:none;font-size:1em;color:#a39d8d;text-align:left}
+#invita li{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.4em 0}
+#invita li b{font-size:1.4em;font-weight:600;color:var(--papel)}
+#invita li small{margin-left:.8em;font-size:1.2em}
+#invita code{display:block;margin-top:.1em;font:500 1.2em/1.2 var(--letrero);overflow-wrap:anywhere;user-select:text}
 #invita li button{flex:none}
-#invita :is(#invitaCopiar,#invitaCerrar){padding:.6em 1em;font-weight:700}
-#invita #invitaCopiar{border:0;background:var(--tira),#cfc5a8;color:#1c1d19;font-size:1.15em}
-#invita #invitaCopiar:hover{background:var(--tira),#e4dbc0}
-#invita #invitaCerrar{background:var(--ocre);border-color:var(--ocre);color:var(--tunel)}
 /* probador de trajes: solo personaje, traje y nivel, abajo al centro */
 .probando>:is(#uf,#skills,#keys,#help,#mm,#mmLugar,#redInfo){display:none!important}
 

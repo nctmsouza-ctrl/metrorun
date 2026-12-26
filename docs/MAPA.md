@@ -1342,9 +1342,9 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _colores de los dos mapas: los mismos de css/estilo.css_
 `MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `drawMM:38` `MAPA_CALLES:89` `bmScale:92` `bmX:93` `drawBigMap:94` `toggleBigMap:150`
 
-## js/juego/hud.js — 17 KB, 303 líneas
+## js/juego/hud.js — 17 KB, 306 líneas
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
-`elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:132` `ajustesVer:150` `syncAudioUI:159` `DIST:209` `ponerDist:210` `elegirDist:211` `POST_INP:216` `ajusteFabrica:225` `AJUSTE_FABRICA:234` `lockPtr:271` `startGame:272` `continuaTexto:296`
+`elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:132` `panelTramos:151` `ajustesVer:153` `syncAudioUI:162` `DIST:212` `ponerDist:213` `elegirDist:214` `POST_INP:219` `ajusteFabrica:228` `AJUSTE_FABRICA:237` `lockPtr:274` `startGame:275` `continuaTexto:299`
 
 ## js/juego/ciclo-aire.js — 19 KB, 275 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -1703,7 +1703,7 @@ _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
 _lo guardado, o lo que trae un archivo, con forma conocida; null si no es un personaje. El resto lo revisan imp_
 `pjLimpio:9` `pjLee:19` `pjEscribe:20` `pjPone:25` `pjUsa:27` `pjTraje:28` `pjTono:29` `pjBorra:30` `pjEntra:32` `pjGuarda:39` `pjBaja:46` `pjSube:52`
 
-## js/juego/menu.js — 16 KB, 210 líneas
+## js/juego/menu.js — 16 KB, 211 líneas
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:9` `BOTON:10` `listar:26` `mostrarPj:35` `marcar:47` `marcarActual:49` `mostrar:50` `listarTrajes:69` `abrir:90` `volver:99` `copiar:161` `copiaEn:170`
 
