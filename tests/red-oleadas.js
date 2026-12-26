@@ -17,7 +17,8 @@ const T = evaluar(`(()=>{const C=AVZ_.torre,t=w.mis.torre;for(const j of js){pon
   const vida=js.map(j=>Math.round(j.st.hp));for(const j of js)pon(j,j.st.x,j.st.y,j.st.z);
   for(const j of js)j.st.invuln=1e9;
   for(const c of t.accesos)c.vida=1e5;t.arranque=0.01;const b=corre(C.arranque+30,true),z=t.jefe,llega=!!z&&w.enemigos.includes(z)&&!t.vencido;
-  pon(js[0],z.x,0.1,z.z+5);z.hp=1;js[0].golpes.push([z.id,50,0,0,0,0]);const c=corre(1,false);
+  pon(js[0],z.x,0.1,z.z+5);z.hp=1;js[0].golpes.push([z.id,50,0,0,0,0]);const c=corre(6,false); // no cae: se hunde y se va herido, y eso toma unos segundos
+ 
   return{ola:a.ev.filter(e=>e[1].t==="ola").map(e=>e[1].n),vivos:vivos.length,cerca,vida,fase:t.fase,olas2:b.ev.filter(e=>e[1].t==="ola").length,llega,vencido:t.vencido,puerta:c.ev.filter(e=>e[1].t==="puerta").length,siguen:w.enemigos.filter(e=>e.ola==="torre").length,msPeor:Math.round(Math.max(a.peor,b.peor))};})()`);
 prueba('torre', T.ola.length > 0 && T.vivos > 0 && T.cerca < 12 && T.fase === 2 && T.llega && T.vencido && T.puerta === 1 && T.siguen === 0, T);
 // la pelea de «Agua» con la sala llena: él sale del desagüe, el agua sube y todos siguen dentro del tope de tiempo
