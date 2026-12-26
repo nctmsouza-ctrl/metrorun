@@ -34,7 +34,12 @@ const ve = (n, ok, d = '') => { if (!ok) fallas++; console.log((ok ? '✔ ' : '�
       st.pm = true; radioContesta('Hola, esto no está grabado en ninguna parte.', '#d8cfae', 'NACHO'); let sin = 0; await pasa(1.2, () => { mueve(); sin = Math.max(sin, K.habla.a); }); d.sinVoz = sin; d.muda = !vozSuena(); radioAbrir(null); st.pm = met;
       d.llega = INT_LLEGA.map(([s, f]) => [s, f()]).filter(([, t]) => t !== '...').map(([s, t], i, L) => [vozDe(t)?.[0], +((L[i + 1]?.[0] ?? INT_LLEGA_FIN) - s - (vozDe(t)?.[1] ?? 99)).toFixed(2), t.includes('?')]);
       d.elisa = [...INT_CINE.filter(q => q[0] > INT_CAE).map(q => typeof q[1] === 'function' ? q[1]() : q[1]), ...INT_RADIO.map(q => q[2]()), ...INT_LLEGA.map(q => q[1]())].filter(t => /Elisa[,.?]? *(¿|\.\.\. Elisa)|¿[^?]*Elisa/.test(t));
-      vozCine('RUBÉN: «Elisa, contesta. ¿Lo encontraste?»'); await dorm(60); updVoces(); d.cine = VOZ.va?.e?.[0]; vozParte(null); return d;
+      vozCine('RUBÉN: «Elisa, contesta. ¿Lo encontraste?»'); await dorm(60); updVoces(); d.cine = VOZ.va?.e?.[0]; vozParte(null);
+      // la cinemática: cada frase alcanza a terminar antes de la que sigue (la última de Rubén sigue en la huida) y los runners hablan desde su cuerpo
+      { const D = INT_CINE.map(([t, x]) => [t, typeof x === 'function' ? x() : x]).filter(q => q[1]); d.encima = D.slice(0, -1).map(([t, x], i) => [x, +(introT(D[i + 1][0]) - introT(t) - (vozDe(x.replace(/^[A-ZÁÉÍÓÚÑ]+: «(.+)»$/, '$1'))?.[1] ?? 99)).toFixed(2)]).filter(q => q[1] < -0.12); d.nCine = D.length; }
+      introCuerpo('el', introElenco().lider, 2); introElenco().cuatro.forEach((v, i) => introCuerpo('cua' + i, v, 2)); const Kj = [INT.g.el.K, ...[0, 1, 2, 3].map(i => INT.g['cua' + i].K)];
+      d.runners = ['¡Respira!', 'MANUEL: «¡Suéltame!»', 'MARÍN: «¡Ya voy!»', 'ARIEL: «¡Son muchos!»', 'GIULIANO: «No.»'].map((f, i) => { vozCine(f); const c = VOZ.va?.c; return !!c && c.K === Kj[i] && !!c.cine; });
+      vozCine('¡No los dejen pasar!'); await dorm(120); updVoces(); await dorm(120); updVoces(); d.gritaElisa = VOZ.va.e?.[0]; d.oyeElisa = vozSuena() && Kj[0].habla.w === 0; vozParte(null); return d;
     }, G);
     ve('las ' + G.length + ' frases tienen su voz y ninguna se cruza', !r.sin.length && !r.otra.length, [...r.sin, ...r.otra].join(' '));
     ve('la boca de cada una se abre y dura lo que dura la voz', !r.quietas.length && !r.largas.length, [...r.quietas, ...r.largas].join(' '));
@@ -42,7 +47,7 @@ const ve = (n, ok, d = '') => { if (!ok) fallas++; console.log((ok ? '✔ ' : '�
     if (HAY) { ve('suena por la radio, se calla en pausa, retoma y lo urgente la corta', r.hay >= G.length && r.suena && r.radio && r.pausa && r.vuelve && r.corta, r); ve('en persona suena, y el texto la espera', r.suenaAqui && r.espera > 3, r.espera); }
     else ve('sin grabaciones el juego sigue solo con texto', !r.suena && r.corta && !r.suenaAqui && r.espera === 0);
     ve('al hablar mueve la boca y las manos, y después las suelta', r.persona === 'mecanico' && r.abre > 0.5 && r.cruces >= 5 && r.mano > 0.4 && r.cierra, { abre: +r.abre.toFixed(2), cruces: r.cruces, mano: r.mano, cierra: r.cierra });
-    ve('quien no tiene grabación igual mueve la boca', r.sinVoz > 0.4 && r.muda, +r.sinVoz.toFixed(2)); ve('la cinemática también lo encuentra', r.cine === 'r_cine_2', r.cine); ve('en la llegada Rubén no pregunta nada y ninguna frase corta a la anterior', r.llega.every(q => q[0] && q[1] > 0 && !q[2]), r.llega); ve('desde que Elisa muere, Rubén no la llama ni pregunta por ella', !r.elisa.length, r.elisa); ve('sin errores', !errs.length, errs.join(' | '));
+    ve('quien no tiene grabación igual mueve la boca', r.sinVoz > 0.4 && r.muda, +r.sinVoz.toFixed(2)); ve('la cinemática también lo encuentra', r.cine === 'r_cine_2', r.cine); ve('en la cinemática ninguna frase pisa a otra y cada runner habla desde su cuerpo', !r.encima.length && r.nCine > 25 && r.runners.every(q => q) && (!HAY || r.oyeElisa), { encima: r.encima, runners: r.runners, elisa: r.gritaElisa, oye: r.oyeElisa }); ve('en la llegada Rubén no pregunta nada y ninguna frase corta a la anterior', r.llega.every(q => q[0] && q[1] > 0 && !q[2]), r.llega); ve('desde que Elisa muere, Rubén no la llama ni pregunta por ella', !r.elisa.length, r.elisa); ve('sin errores', !errs.length, errs.join(' | '));
   } catch (e) { ve('voces', false, e.message); } finally { await b.close(); s.close(); }
   process.exit(fallas ? 1 : 0);
 })();

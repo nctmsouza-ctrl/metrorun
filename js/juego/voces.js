@@ -42,12 +42,14 @@ function vozDonde(c){return c.ruben?RUBEN.raiz.getWorldPosition(VOZ_V):c.K.playe
 
 /* ---- suena ---- */
 function vozParte(m){vozCorta();if(!m)return;vozTrae();const e=vozDe(m.texto);
-  const c=vozCuerpo(m.quien);if(!e&&!c)return; // un aviso de la radio, o alguien que no se ve y no tiene voz
+  const c=m.cine?vozRunner(m.quien):vozCuerpo(m.quien);if(!e&&!c)return; // un aviso de la radio, o alguien que no se ve y no tiene voz
   const va=VOZ.va={e,c,texto:m.texto,quien:m.quien,t:0,dura:e?e[1]:m.texto.length/VOZ_.C.letras,src:null,pide:false,med:0};
   if(e)vozToca(va);
 }
-// lo que dice Rubén en la cinemática, que no pasa por la ventanita: "RUBÉN: «...»"
-function vozCine(f){const m=/^RUBÉN: «(.+)»$/.exec(f);if(m)vozParte({texto:m[1],quien:"RUBÉN"});} // sin cuerpo cerca: por la radio de Elisa
+// lo que se dice en la cinemática, que no pasa por la ventanita: "RUBÉN: «...»" por la radio de Elisa; los cinco runners, desde donde están. Sin nombre es Elisa
+function vozCine(f){if(!f)return;const m=/^([A-ZÁÉÍÓÚÑ]+): «(.+)»$/.exec(f),quien=m?m[1]:"ELISA";vozParte({texto:m?m[2]:f,quien,cine:quien!=="RUBÉN"});}
+// el cuerpo de un runner de la cinemática. cine: se oye desde la cámara y solo mueve la boca, porque las manos las lleva la escena
+function vozRunner(quien){const G=INT.g,i=introElenco().cuatro.findIndex(v=>INT_RUNNER[v][0]===quien),c=G&&(i<0?G.el:G["cua"+i]);return c?{o:"runner",K:c.K,cine:true}:null;}
 // s que la ventanita espera a la voz; 0 si no suena
 const vozDura=m=>{const v=VOZ.va;return v&&v.e&&v.texto===m.texto&&(v.src||v.pide)?v.dura+VOZ_.C.cola:0;};
 const vozFalta=()=>vozSuena()?Math.max(0,VOZ.va.dura-VOZ.va.t):0; // s que le quedan al que está hablando
@@ -63,7 +65,7 @@ function vozConecta(va,b){
     filtro("peaking",1500,0.8).gain.value=5;filtro("lowpass",R.lp,0.9);
     if(AUD_NOISE){const r=AC.createBufferSource(),q=AC.createGain(),h=AC.createBiquadFilter();r.buffer=AUD_NOISE;r.loop=true;h.type="bandpass";h.frequency.value=1900;h.Q.value=0.5;q.gain.value=R.ruido;r.connect(h);h.connect(q);q.connect(g);r.start();va.ruido=r;N.push(q,h);}
   }
-  u.connect(g);g.connect(AUD_MASTER);if(va.c){const q=AC.createGain();q.gain.value=C.eco;g.connect(q);q.connect(ecoEntra());ecoPone();N.push(q);} // en persona, con el eco del lugar
+  u.connect(g);g.connect(INT.sordoV&&INT.sordo?INT.sordoV:AUD_MASTER);if(va.c){const q=AC.createGain();q.gain.value=C.eco;g.connect(q);q.connect(ecoEntra());ecoPone();N.push(q);} // en persona, con el eco del lugar
   va.g=g;va.src=s;va.nodos=N;vozLugar(va,true);
   s.start(0,Math.max(0,va.t));va.t0=AC.currentTime-va.t;s.onended=()=>{if(va.src===s)vozCalla(va);};
   if(typeof audBaja==="function")audBaja(C.fondo,Math.max(0.2,va.dura-va.t));
@@ -72,8 +74,8 @@ function vozConecta(va,b){
 function vozLugar(va,ya){
   const C=VOZ_.C,t=AC.currentTime,pon=(p,v)=>ya?p.setValueAtTime(v,t):p.setTargetAtTime(v,t,0.05);
   if(!va.c){pon(va.g.gain,C.radio.vol);return;}
-  const p=vozDonde(va.c),dx=p.x-st.x,dz=p.z-st.z,d=Math.hypot(dx,dz),k=clamp((d-0.4)/2,0,1),s=Math.sin(cam.yaw),q=Math.cos(cam.yaw),lado=d>0.01?(dx*q-dz*s)/d:0;
-  pon(va.g.gain,C.vol*Math.max(C.piso,Math.min(1,C.cerca/Math.max(d,0.1))));pon(va.lp.frequency,Math.max(2400,18000*Math.exp(-Math.max(0,d-C.cerca)/16)));if(va.pan)pon(va.pan.pan,lado*k*0.7);
+  const p=vozDonde(va.c),E=camera.matrixWorld.elements,ci=va.c.cine,dx=p.x-(ci?E[12]:st.x),dz=p.z-(ci?E[14]:st.z),d=Math.hypot(dx,dz),k=clamp((d-0.4)/2,0,1),s=Math.sin(cam.yaw),q=Math.cos(cam.yaw),lado=d<0.01?0:ci?(dx*E[0]+dz*E[2])/d:(dx*q-dz*s)/d;
+  pon(va.g.gain,C.vol*Math.max(ci?C.cine.piso:C.piso,Math.min(1,C.cerca/Math.max(d,0.1))));pon(va.lp.frequency,Math.max(2400,18000*Math.exp(-Math.max(0,d-C.cerca)/16)));if(va.pan)pon(va.pan.pan,lado*k*0.7);
 }
 function vozCalla(va){
   const s=va.src;if(!s)return;va.src=null;const t=AC.currentTime,g=va.g;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,0.025);
@@ -104,7 +106,7 @@ function updVoces(){
   if(K)VOZ.cierra?.delete(K);VOZ.ultimo=K;
   // los que dejaron de hablar cierran la boca y bajan las manos de a poco
   for(const H of VOZ.cierra||[]){const k=Math.exp(-12*dt);H.va=false;H.a*=k;H.r*=k;H.g*=k;H.w=Math.max(0,H.w-dt/0.6);if(H.w<=0&&H.a<0.004){H.a=0;VOZ.cierra.delete(H);}}
-  if(K)K.w=clamp(K.w+(K.va?dt/0.35:-dt/0.6),0,1);
+  if(K&&!va?.c?.cine)K.w=clamp(K.w+(K.va?dt/0.35:-dt/0.6),0,1);
 }
 // en pausa nadie llama a updVoces: la voz se calla y después retoma donde iba (lo revisa un reloj aparte, que parte con la primera frase)
 function vozVigila(){const v=VOZ.va;if(v&&v.src&&performance.now()/1000-VOZ.antes>0.35){v.t=AC.currentTime-v.t0;vozCalla(v);v.pausa=true;}}

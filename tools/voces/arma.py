@@ -12,7 +12,8 @@ import parselmouth
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SALE = os.path.join(RAIZ, "modelos", "voces")
 # tono: semitonos que se mueve · grita: Hz desde donde una frase cuenta como grito y se baja hasta `baja` semitonos · lps: letras por segundo a las que se lleva (nunca más de TOPE más rápido)
-VOZ = {"ruben": dict(tono=0, grita=120, baja=4, lps=17.5), "catalina": dict(tono=-1.6, lps=16.5), "nacho": dict(tono=0, grita=240, baja=4, lps=17.5), "hernan": dict(tono=0, lps=17.0)}
+VOZ = {"ruben": dict(tono=0, grita=120, baja=4, lps=17.5), "catalina": dict(tono=-1.6, lps=16.5), "nacho": dict(tono=0, grita=240, baja=4, lps=17.5), "hernan": dict(tono=0, lps=17.0),
+       **{q: dict(tono=0, lps=17.0) for q in ("elisa", "manuel", "marin", "ariel", "giuliano")}}  # los cinco de la cinemática gritan en plena pelea: no se les baja
 TOPE, CADA, SR = 1.08, 0.04, 24000
 ALFA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"  # abertura (8) x forma de los labios (8)
 
