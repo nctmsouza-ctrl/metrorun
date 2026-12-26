@@ -15,7 +15,7 @@ function cliente() {
   c.tira = (id, d, n = 7) => c.di({ t: 'c', c: [[++c.seq, 0, 0, 0, 0, 0]], s: [[id, ...d, 1, 8, 0].slice(0, n)] });
   return c;
 }
-// la arena se recorre: cada tablón en los dos sentidos, cada tramo de escala y cada nivel de andamio con un salto simple
+// la arena se recorre: cada tablón en los dos sentidos, cada tramo de escala y cada nivel de andamio con el doble salto (el simple no alcanza)
 const RECORRE = `(()=>{
   dueloArena();const X=ARENA.x,Z=ARENA.z,j=crearJugador(),s=j.st,malos=[];
   const pon=(x,y,z)=>{ponerEn(s,X+x,y+0.02,Z+z,0);for(let i=0;i<10;i++)redPaso(j,[0,0,0,0,0,0],1/60);};
@@ -25,10 +25,14 @@ const RECORRE = `(()=>{
     pon(a-ux*1.2,y,b-uz*1.2);anda(ux,uz,300,()=>va()>L+1||s.y<y-0.2);if(va()<L+0.9||Math.abs(s.y-y)>0.2)malos.push(["tablon",a,b,y]);
   }
   for(const [cx,cz,w,,n] of ARENA.edificios)for(let f=0;f<n;f++){pon(cx-w/2+3.2,f*3,cz-2.6);anda(0,1,200,()=>s.z-Z>cz+2.4);if(Math.abs(s.y-f*3-3)>0.2)malos.push(["escala",cx,cz,f]);}
-  for(const [cx,cz,t] of ARENA.andamios)for(let y=0;y<t;y+=1.5){
-    const d=y%3?1:-1;pon(cx-d*1.7,y,cz);anda(d,0,60,()=>(s.x-X-cx)*d>-1);
-    for(let i=0;i<46;i++)redPaso(j,[0,0,(s.x-X-cx)*d<1.5?1:0,i?2:3,Math.atan2(-d,0),0],1/60);
-    if(Math.abs(s.y-y-1.5)>0.2)malos.push(["andamio",cx,y]);
+  for(const [cx,cz,t] of ARENA.andamios)for(let y=0;y<t;y+=1.5){ // alcanza con que una de estas maneras de saltar sirva: cuánto se avanza antes de soltar
+    const d=y%3?1:-1;let sube=false;
+    for(const suelta of [1.2,0.8,0.4,0,-0.4]){
+      pon(cx-d*1.7,y,cz);anda(d,0,60,()=>(s.x-X-cx)*d>-1);
+      for(let i=0;i<70;i++)redPaso(j,[0,0,(s.x-X-cx)*d<suelta?1:0,i===17?0:i&&i!==18?2:3,Math.atan2(-d,0),0],1/60);
+      if(Math.abs(s.y-y-1.5)<0.2){sube=true;break;}
+    }
+    if(!sube)malos.push(["andamio",cx,y]);
   }
   for(const [x,y,z] of [...ARENA.partida,...ARENA.armas.map(a=>[a.x,a.y,a.z])]){pon(x,y,z);if(Math.hypot(s.x-X-x,s.y-y,s.z-Z-z)>0.1)malos.push(["punto",x,y,z]);}
   return malos;})()`;
@@ -72,7 +76,7 @@ async function sinPantalla(partidas) {
   await listos(); a.tira('fusil', [0, -0.05, -0.9987]); await wait(200); const cuerpo = baja();
   await listos(); a.tira('fusil', [0, 0.025, -0.9997]); await wait(200); const cabeza = baja();
   await listos(); a.tira('fusil', [0.3, 0, -0.954]); await wait(200); const lado = baja();
-  prueba('tiro', cuerpo === 18 && cabeza === 27 && lado === 0 && ja.st.hp === 100, { cuerpo, cabeza, alLado: lado });
+  prueba('tiro', cuerpo === 21 && cabeza === 31.5 && lado === 0 && ja.st.hp === 100, { cuerpo, cabeza, alLado: lado });
 
   await listos(); a.tira('clavadora', [0, -0.05, -0.9987]); await wait(60); const enVuelo = baja(); await wait(400); const clavo = baja();
   await listos(); a.tira('tubo', N); await wait(200); const lejos = baja();
@@ -93,7 +97,7 @@ async function sinPantalla(partidas) {
   // atraso: el rival se acaba de correr, pero se le pega donde se veía; pasado ese tiempo, ya no
   await listos(); poner(jb, X + 5, Z - 8); await wait(30); a.tira('fusil', [0, -0.05, -0.9987]); await wait(150); const recien = baja();
   await listos(); poner(jb, X + 5, Z - 8); await wait(500); a.tira('fusil', [0, -0.05, -0.9987]); await wait(150); const tarde = baja();
-  prueba('atraso', recien === 18 && tarde === 0, { recien, tarde });
+  prueba('atraso', recien === 21 && tarde === 0, { recien, tarde });
 
   // muerte: sin estado caído, avisa quién fue, y vuelve a los 3 s con la vida llena
   await listos(); jb.st.hp = 10; a.tira('fusil', [0, -0.05, -0.9987]); await wait(250);

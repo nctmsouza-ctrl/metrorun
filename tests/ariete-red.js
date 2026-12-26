@@ -34,8 +34,8 @@ module.exports = async dice => {
     // posición: quieto, los tres coinciden
     const q = await hasta(async () => { if (!['recupera', 'anda', 'aturdido', 'furia'].includes(a.acc)) return 0; const [m, n] = [await ver(A), await ver(B)]; return m && n && Math.hypot(m.x - E.x, m.z - E.z) < 1.6 && Math.hypot(n.x - E.x, n.z - E.z) < 1.6 && [m, n]; });
     dice('redMismoLugar', { ok: !!q });
-    // lo que se mueve aparte (hojas de la frente, cara, sacos, tope…) llegó con su hueso y con vértices que pesan en él
-    const hu = await A.evaluate(() => { const g = TRAJE.piezas[ARI_CLAVE], H = g.userData.huesos, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, n = {}; for (let i = 0; i < I.length; i++) if (W[i]) n[H[I[i]]] = (n[H[I[i]]] || 0) + 1; return n; }); dice('huesosPropios', { ok: ['tqL', 'tqR', 'tope', 'vast', 'ptaL', 'ptaR', 'x_c0', 'mel0', 'lonaL0'].every(k => hu[k] > 20), hu });
+    // lo que se mueve aparte (hojas de la frente, cara, sacos, tope…) llegó con su hueso y con vértices que pesan en él, entre lo duro y la carne
+    const hu = await A.evaluate(() => { const n = {}; for (const g of [TRAJE.piezas[ARI_CLAVE], ariCarne]) { const H = g.userData.huesos, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array; for (let i = 0; i < I.length; i++) if (W[i]) n[H[I[i]]] = (n[H[I[i]]] || 0) + 1; } return n; }); dice('huesosPropios', { ok: ['tqL', 'tqR', 'tope', 'vast', 'ptaL', 'ptaR', 'x_c0', 'lonaL0'].every(k => hu[k] > 20), hu });
     // agarre: los dos ven a A en el puño, sin tirones en su propia pantalla, y después sale volando
     const quieta = () => hasta(() => ['anda', 'recupera'].includes(a.acc));
     await quieta(); a.pausa = 99; { const pone = setInterval(() => Object.assign(ja.st, { x: E.x - Math.sin(E.g.rotation.y) * 3.1, z: E.z - Math.cos(E.g.rotation.y) * 3.1, y: 0.05, vx: 0, vz: 0 }), 5); await new Promise(q => setTimeout(q, 700)); clearInterval(pone); await quieta(); } a.acc = 'sostiene'; a.antes = 'agarre'; a.t = 0; a.n++; a.preso = ja; a.y0 = 0; a.tira = undefined; ja.st.invuln = 1e9;

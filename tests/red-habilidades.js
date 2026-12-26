@@ -31,7 +31,7 @@ async function abrir(b, url, boton, vocacion) {
     const ve = (p, tipo) => p.evaluate(t => ZONAS.some(z => z.tipo === t && z.v), tipo);
     for (const voc of ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante']) {
       w.zonas.length = 0; for (const p of [A, B]) await p.evaluate(() => { while (ZONAS.length) zonaBorra(0); });
-      ja.vocacion = ja.prog.voc = voc; poner(ja, -746, 19); await A.evaluate(v => elegirVocacion(v), voc); await wait(500);
+      ja.vocacion = ja.prog.voc = voc; poner(ja, -746, 19); (ja.prog.trajes ||= {})[voc] = { lvl: 20, xp: 0 }; await A.evaluate(v => { prog.trajes[v] = { ...prog.trajes[v], lvl: 20 }; elegirVocacion(v); }, voc); await wait(500); // con el traje en nivel 20 están todas ganadas
       const d = {};
       for (const [k, tecla] of [['tactica', 'KeyQ'], ['comodidad', 'Digit2'], ['definitiva', 'Digit3']]) {
         paso = voc + ' ' + k;

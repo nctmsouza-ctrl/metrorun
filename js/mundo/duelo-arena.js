@@ -1,7 +1,7 @@
 /* Metrorunners · js/mundo/duelo-arena.js — Techos de Pajaritos, la arena del duelo 1v1: cinco edificios abiertos de 3 a 7 pisos unidos por
    tablones, andamios y dos cables (la tirolesa de siempre), con la calle abajo. Está lejos del mapa (CONFIG.duelo.arena) y se arma recién al
    entrar a un duelo: el coop no la carga ni la cuenta en redHuella. La arma igual el servidor, solo con sus choques.
-   Medidas: piso 3 m (se llega con doble salto), andamio 1,5 m (salto simple). Script clásico: el orden de carga de index.html importa. */
+   Medidas: piso 3 m (se llega con doble salto), andamio 1,5 m (también). Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const ARENA={
   ya:false,x:CONFIG.duelo.arena.x,z:CONFIG.duelo.arena.z,mx:32,mz:28, // mx, mz: media calle, hasta las fachadas del borde

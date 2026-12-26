@@ -83,7 +83,7 @@ async function abrir(b, url, boton, vocacion) {
     await hasta('cura', () => jb.st.hp > 50, 5000); await wait(200); prueba('dardo', Math.round(jb.st.hp) === 55 && await B.evaluate(() => Math.round(st.hp)) === 55, { hp: jb.st.hp });
 
     // ---- el Veterinario suelta la jauría: la zona la crea el servidor y los dos la ven
-    await B.evaluate(() => { HB.ult = 100; st.cd[3] = 0; trySkill(3); }); const ven = p => p.evaluate(() => ZONAS.some(z => z.tipo === 'jauria' && z.v && z.v.perros.length === 3));
+    jb.prog.trajes.veterinario = { lvl: 20, xp: 0 }; await B.evaluate(() => { prog.trajes.veterinario = { ...prog.trajes.veterinario, lvl: 20 }; HB.ult = 100; st.cd[3] = 0; trySkill(3); }); /* se gana con el traje en nivel 8 */ const ven = p => p.evaluate(() => ZONAS.some(z => z.tipo === 'jauria' && z.v && z.v.perros.length === 3));
     await hasta('jauría', async () => await ven(A) && await ven(B), 5000); prueba('jauria', await B.evaluate(() => HB.ult < 100 && st.cd[3] > 0), {});
 
     // ---- un compresor de la calle: con E, +40 % del filtro para B una sola vez; A todavía tiene el suyo
