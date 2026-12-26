@@ -103,7 +103,7 @@ function introJefe(e,p,dt){
   const J=INT_.jefes[e.jk],Z=INT_.caza,a=introEstado(e),C=INT_.despierta;a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;let v=0,x=e.x,z=e.z,mira;
   while(e.sig.length&&a.t>=e.sig[0][0]){const [,acc,f]=e.sig.shift();introPone(e,acc);if(f)f();}
   const lejos=e.sal&&e.sal.t>0;
-  if(p.fase===INT_F.cine){
+  if(p.fase===INT_F.cine||p.fase===INT_F.espera){
     const h=introHora(p.t);
     const r=lerp(Z.de,Z.a,clamp(h/INT_.cine,0,1))+J.lejos;x=C.x+Math.cos(e.ang)*r;z=C.z+Math.sin(e.ang)*r;
     { // llega hasta su runner, lo mata y vuelve al arco

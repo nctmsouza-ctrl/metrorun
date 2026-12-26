@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 145 KB, 1438 líneas
+## js/config.js — 145 KB, 1440 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1260,7 +1260,7 @@ _el que toca ahora; null si faltan condiciones o ya no queda ninguno_
 _repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, y ahí empieza (cazEmpieza, cace_
 `TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:47` `tabEstanque:52` `tabLinea:59` `tabFiltro:68` `tabSenal:78` `tabCaceria:88` `tabPend:96` `tableroUsar:115`
 
-## js/juego/intro.js — 9 KB, 113 líneas
+## js/juego/intro.js — 10 KB, 114 líneas
 _g: lo guardado_
 `INT_:10` `INT_RELOJ:15` `INT_DURA:16` `introAbre:21` `introLugar:23` `INT_LARGO:26` `introVa_m:28` `introEn:34` `INT_TRAMO:39` `introCaeEn:41` `introElias:46` `introCae:52` `introUsar:59` `introLimpia:64` `introTermina:65` `introCerco:67` `introPaso:78` `INT_COME:97` `introPiensa:99`
 
@@ -1658,9 +1658,9 @@ _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
 `INT:5` `introPide:7` `introSordo:22` `introEmpezar:37` `introRed:47` `introCierra:53` `introEntrada:61` `introAyuda:70` `introSalta:74` `introInstalar:77` `introArma:82` `introFuera3D:91` `introCosasFuera:93` `introFiltro:99` `introFiltros:105` `introCuerpo:109` `introPantalla:116` `introOjos:118` `INT_RADIO:120` `introGuia:128` `introRadio:138` `introCorre:139` `introAire:146` `introHuye:158` `INT_LLEGA:175` `introLlegada:176` `updIntro:186`
 
-## js/juego/intro-cuadrilla.js — 16 KB, 147 líneas
+## js/juego/intro-cuadrilla.js — 18 KB, 165 líneas
 _cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo que le faltó (las que no tienen m_
-`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:11` `INT_NOTA_LIDER:16` `INT_LISTA:17` `INT_CUERPO:20` `INT_FLAIL:27` `INT_HACE:30` `INT_PASO_T:36` `introCuaVa:38` `introCuaUno:45` `introPrecarga:51` `introListos:57` `introCuaPon:64` `introCuaDonde:71` `introCuadrilla:72` `INT_OFICIO:95` `introNotas:100` `introTablero:101` `introTabMias:124` `introNotaPinta:135` `introCredencial:143`
+`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:11` `INT_NOTA_LIDER:16` `INT_LISTA:17` `INT_CUERPO:20` `INT_FLAIL:27` `INT_HACE:30` `INT_PASO_T:36` `introCuaVa:38` `introCuaUno:45` `introPrecarga:51` `introListos:57` `introEnsaya:65` `introCuaPon:82` `introCuaDonde:89` `introCuadrilla:90` `INT_OFICIO:113` `introNotas:118` `introTablero:119` `introTabMias:142` `introNotaPinta:153` `introCredencial:161`
 
 ## js/juego/intro-cuerpos.js — 23 KB, 211 líneas
 _el escenario: O: {x, z, y, f: [x,z] hacia donde se huye, l: [x,z] al costado}_

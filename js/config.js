@@ -1095,6 +1095,8 @@ const CONFIG = {
     // por dónde se huye: [x, z, m a cada lado que pueden abrirse los jefes]
     ruta: [[-715, 30, 7], [-637, 43, 7], [-561, 35, 3], [-548, 28, 1], [-470, 11, 6], [-391, 9, 6], [-312, 7, 6], [-232, 7, 6], [-152, 7, 6], [-72, 7, 6], [-3, -14, 4], [10, -32, 1], [34, -54, 1], [48, -53.5, 1], [61, -51.2, 1], [68.4, -51.2, 1], [67.9, -57.4, 1]],
     tramo: 39,                   // m entre un punto y otro de los que se vuelve al caer; al pasar cada uno se recupera algo de vida y salen Pesadillas al paso
+    ensayo: 330, // m alrededor que quedan subidos a la tarjeta antes de partir, en negro (introEnsaya)
+    esperaTope: 25, // s que puede durar, como mucho, la espera en negro
     cine: 64,                  // s de la escena en que termina la cinemática (la hora de la escena; en el reloj dura más, por el prólogo y los tiempos lentos)
     // reloj: de: a qué hora de la escena parte el prólogo · lentos: [desde, hasta, velocidad]: los runners llegando, la aguja con el mundo congelado, cada golpe de las cuatro muertes (el agarre, los tiros, los dos azotes, el apretón y el vuelo de Manuel; la corriente y la caída de Marín; los dos de Ariel; la mirada y el apretón de Giuliano), el silencio antes de la bengala y el plano del título
     reloj: { de: -10.5, lentos: [[-4.6, -2.9, 0.55], [19.17, 19.27, 0.025], [31.9, 32.15, 0.6], [32.28, 32.56, 0.42], [33.02, 33.14, 0.3], [33.72, 33.86, 0.28], [34.45, 34.8, 0.6], [35.04, 35.6, 0.42], [40.3, 40.75, 0.5], [42.17, 42.3, 0.3], [44.29, 44.39, 0.35], [46.02, 46.16, 0.28], [48.1, 48.4, 0.5], [49.48, 49.72, 0.4], [51.85, 52.1, 0.156], [61.05, 61.45, 0.167]] },

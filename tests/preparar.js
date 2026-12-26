@@ -33,6 +33,9 @@ const path = require("path"), { chromium } = require("playwright");
     const G = new THREE.Group(), M = new THREE.MeshBasicMaterial(), ver = o => PUERTA.visto[0].has(o), rt = renderer.getRenderTarget(), tope = CONFIG.mundo.estrenoMs, S = new THREE.Scene(); for (let i = 0; i < 5; i++) { const q = new THREE.Mesh(new THREE.BoxGeometry(), M); q.frustumCulled = false; G.add(q); } S.add(G);
     CONFIG.mundo.estrenoMs = -1; const van = []; for (let i = 0; i < 2; i++) { puertaDeAPocos(() => { renderer.setRenderTarget(rtS); renderer.render(S, camera); renderer.setRenderTarget(rt); }); van.push(G.children.filter(ver).length); } CONFIG.mundo.estrenoMs = tope;
     CONFIG.mundo.estrenoMs = 1e4; puertaDeAPocos(() => { renderer.setRenderTarget(rtS); renderer.render(S, camera); renderer.setRenderTarget(rt); }); CONFIG.mundo.estrenoMs = tope; ok("estrenaDeAPocos", van[0] === 0 && G.children.every(ver) && !PUERTA.falta && !PUERTA.tope, { van });
+    // en la espera de la intro se dibuja una vez lo escondido y lo que queda a la espalda, y después todo vuelve a como estaba
+    { const D = CONFIG.intro.despierta, pon = (x, g) => { const q = new THREE.Mesh(new THREE.BoxGeometry(), M), p = new THREE.Group(); p.add(q); p.visible = g; p.position.set(x, 0, D.z); p.updateMatrixWorld(true); scene.add(p); return { p, q }; }, A = pon(D.x, false), B = pon(D.x + 9e3, false), antes = INT.listo; let vio = null; INT.listo = { prog: 2 };
+    introEnsaya(() => { vio = [A.p.visible, A.q.frustumCulled, B.p.visible]; }); ok("ensayaIntro", vio[0] && !vio[1] && !vio[2] && !A.p.visible && A.q.frustumCulled && !B.p.visible, { vio }); INT.listo = antes; scene.remove(A.p, B.p); }
     return R;
   });
   let mal = 0; for (const k in r) { if (!r[k][0]) mal++; console.log(`${r[k][0] ? "✔" : "✗"} preparar.${k}`, JSON.stringify(r[k][1] || {})); }
