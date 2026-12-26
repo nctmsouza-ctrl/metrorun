@@ -5,8 +5,8 @@
 "use strict";
 const OFICIO=(()=>{
   const el=document.createElement("form"),velo=document.createElement("div");
-  el.id="oficio";el.hidden=true;el.setAttribute("aria-labelledby","oficioTitulo");velo.id="oficioVelo";
-  el.innerHTML='<section class="lona"><header><h2 id="oficioTitulo" class="cinta"></h2><p></p></header><fieldset class="lista" aria-label="Vocación"></fieldset><div class="cuerpo"></div><div class="ficha"><h3></h3><p class="nivel"></p><p class="desc"></p><div class="opciones"><div class="figura" role="radiogroup" aria-label="Cuerpo"></div><div class="tono" id="oficioTono" role="radiogroup" aria-label="Color del traje"></div></div><p class="armas"></p><ul></ul><p class="aviso" role="status"></p><button type="submit"></button><button type="button" class="luego">Todavía no</button></div></section>';
+  el.id="oficio";el.className="hoja";el.hidden=true;el.setAttribute("aria-labelledby","oficioTitulo");velo.id="oficioVelo";
+  el.innerHTML='<section><header><div><h2 id="oficioTitulo"></h2><p></p></div><button type="button" class="luego"><kbd class="est" data-k="Esc" data-m="B"></kbd><span></span></button></header><fieldset class="lista" aria-label="Vocación"></fieldset><div class="cuerpo"></div><div class="ficha"><h3></h3><p class="nivel"></p><p class="desc"></p><div class="opciones"><div class="figura" role="radiogroup" aria-label="Cuerpo"></div><div class="tono" id="oficioTono" role="radiogroup" aria-label="Color del traje"></div></div><p class="armas"></p><ul></ul><p class="aviso" role="status"></p><button type="submit"><kbd class="est" data-k="Enter" data-m="A"></kbd><span></span></button></div></section>';
   stage.append(el,velo);
   const lista=el.querySelector(".lista"),q=s=>el.querySelector(s),nodo=(t,txt)=>{const n=document.createElement(t);if(txt)n.textContent=txt;return n;};
   const nombra=a=>ARMAS[a].nombre[0].toLowerCase()+ARMAS[a].nombre.slice(1),primera=()=>esSobreviviente(prog.voc);
@@ -31,7 +31,7 @@ const OFICIO=(()=>{
     const grandes=armasMias({voc:id,base:prog.base||(primera()?id:prog.voc)}).filter(a=>a!==armaTraje(id));
     q(".armas").textContent="Trae: "+nombra(armaTraje(id))+"."+(grandes.length?" "+(primera()?"Y para ti, para siempre: ":"Siguen contigo: ")+grandes.map(nombra).join(", ")+".":"");
     q("ul").replaceChildren(...HORDEN.filter(k=>HAB[id][k]).map(k=>{const li=nodo("li"),im=nodo("img"),d=nodo("div");im.src=habIcono(id,k);im.alt="";const b=nodo("b",HAB[id][k].nombre);if(HAB.nivel[k]>lvl){li.className="porganar";b.append(nodo("small","nivel "+HAB.nivel[k]));}d.append(b,nodo("span",HLIBRO[id][k]));li.append(im,d);return li;}));
-    q("[type=submit]").textContent=mio?"Dejármelo así":"Ponerme el traje";
+    q("[type=submit]").lastChild.textContent=mio?"Dejármelo así":"Ponerme el traje";
     tono=tonoDe(id,n,(mio?prog.tonos:p?.tonos)||[]);pintaTono(id,n,tono);
     invCuerpo.abrir(id,codigo(),armaTraje(id));invCuerpo.arma=armaTraje(id);viste();
   }
@@ -41,7 +41,7 @@ const OFICIO=(()=>{
     if(locked())document.exitPointerLock();
     const c=$("invCuerpo"),una=primera();casa={p:c.parentNode,s:c.nextSibling};q(".cuerpo").append(c);
     q("h2").textContent=una?"Elige tu vocación":"Vestidor";q("header p").textContent=una?"Rubén: «Los trajes son de los que no volvieron. Escoge el que vas a honrar».":"Cada traje trae su arma y sube de nivel aparte. Al subirlo se ganan sus habilidades.";
-    q(".luego").textContent=una?"Todavía no":"Dejar todo como está";
+    q(".luego").lastChild.textContent=una?"Todavía no":"Dejar todo como está";
     sexo=prog.sexo||CONFIG.figura[prog.voc]?.hace||"f";for(const i of el.querySelectorAll("[name=oficioCuerpo]"))i.checked=i.value===sexo;
     el.hidden=false;muestra(id||(una?voc||"atleta":prog.voc));lista.querySelector("input:checked").focus();
   }

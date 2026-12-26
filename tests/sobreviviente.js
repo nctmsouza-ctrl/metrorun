@@ -43,7 +43,7 @@ const hasta = async (n, f, t = 20000) => { paso = n; const fin = Date.now() + t;
 
     // ---- desde la calle el servidor no lo acepta; con Rubén, sí
     await A.evaluate(() => red.ws.send(JSON.stringify({ t: 'c', c: [], o: 'cantante' }))); await wait(400); const calle = ja.vocacion;
-    const C = await A.evaluate(() => [CONFIG.ruben.x + 0.6, CONFIG.ruben.y + 0.3, CONFIG.ruben.z + 0.9]);
+    const C = await A.evaluate(() => [CONFIG.ruben.x - 0.6, CONFIG.ruben.y + 0.3, CONFIG.ruben.z + 0.9]);
     ja.cola.length = 0; Object.assign(ja.st, { x: C[0], y: C[1], z: C[2], vx: 0, vy: 0, vz: 0, pm: true });
     await hasta('punto de Rubén', () => A.evaluate(() => escenas.current === 'metro-pm01' && /ELEGIR VOCACIÓN/.test(useCur?.txt || ''))); await hasta('Rubén llama', () => A.evaluate(() => ['oficio_ven', 'oficio_aqui'].some(k => RUBEN_RADIO.dichas.has(k))));
     await A.keyboard.press('KeyE'); await hasta('ventana', () => A.evaluate(() => OFICIO.abierto));

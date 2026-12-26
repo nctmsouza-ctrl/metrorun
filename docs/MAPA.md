@@ -58,7 +58,7 @@ _el que ya ayudaron se va: m/s tranquilo y perseguido · m a los que una criatur
 
 ## js/config-tactica.js — 4 KB, 30 líneas
 
-## js/config-suelo.js — 3 KB, 31 líneas
+## js/config-suelo.js — 4 KB, 36 líneas
 
 ## js/juego/botin.js — 8 KB, 159 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
@@ -1046,17 +1046,17 @@ _aparece junto a su dueño: no había cómo llegar, o cambió de lugar por un as
 _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ninguna cabe, o null si ya las tiene_
 `ARS:6` `darUna:9` `abrirArmario:17` `sueltaEquipo:26` `updArmarios:53`
 
-## js/juego/saqueo-lugares.js — 5 KB, 73 líneas
+## js/juego/saqueo-lugares.js — 7 KB, 95 líneas
 _el rótulo manda sobre la tabla; se prueba en orden_
-`LUGAR_ROTULO:6` `LUGAR_TABLA:16` `lugarDe:18` `lugarChoca:24` `lugarContraMuro:35`
+`LUGAR_ROTULO:6` `LUGAR_TABLA:16` `lugarDe:18` `lugarChoca:24` `lugarContraMuro:37` `lugarPiso:77` `lugarMueble:83`
 
-## js/juego/botin-suelo.js — 4 KB, 68 líneas
+## js/juego/botin-suelo.js — 5 KB, 73 líneas
 _una mochila de mentira que solo sabe qué armas lleva ese jugador: en red el servidor no conoce la de verdad, a_
-`SUE:6` `SUE_SOLO:9` `SUE_PUNTOS:10` `sueloParte:18` `sueloTira:32` `sueloPaso:42` `sueloToma:55` `sueloUsar:63`
+`SUE:6` `SUE_SOLO:8` `sueloParte:15` `sueloTira:29` `sueloPaso:39` `sueloToma:52` `sueloUsar:60` `sueloVer:66`
 
-## js/juego/saqueo.js — 8 KB, 119 líneas
+## js/juego/saqueo.js — 3 KB, 54 líneas
 _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
-`BOT:6` `darBotin:9` `tirarBotin:16` `botinViaje:22` `azarDe:30` `sueltaBotin:34` `contenidoCaja:43` `abrirCaja:51` `reponeEn:56` `CAJA_VE:66` `cajaProp:68` `cajaUbica:76` `creaCajasLuz:85` `creaCajasMalla:90` `updCajas:97`
+`BOT:5` `darBotin:8` `tirarBotin:15` `botinViaje:21` `azarDe:29` `sueltaBotin:33` `contenidoCaja:42` `reponeEn:51`
 
 ## js/juego/minijuegos.js — 2 KB, 30 líneas
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
@@ -1274,7 +1274,7 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
 
-## js/core/red-misiones.js — 12 KB, 164 líneas
+## js/core/red-misiones.js — 12 KB, 165 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:65` `misionXP:97` `redPasoMisiones:103` `misionesFoto:142` `misionesVer:159`
 
@@ -1343,9 +1343,9 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _colores de los dos mapas: los mismos de css/estilo.css_
 `MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `drawMM:38` `MAPA_CALLES:89` `bmScale:92` `bmX:93` `drawBigMap:94` `toggleBigMap:150`
 
-## js/juego/hud.js — 17 KB, 303 líneas
+## js/juego/hud.js — 17 KB, 306 líneas
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
-`elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:132` `ajustesVer:150` `syncAudioUI:159` `DIST:209` `ponerDist:210` `elegirDist:211` `POST_INP:216` `ajusteFabrica:225` `AJUSTE_FABRICA:234` `lockPtr:271` `startGame:272` `continuaTexto:296`
+`elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:132` `panelTramos:151` `ajustesVer:153` `syncAudioUI:162` `DIST:212` `ponerDist:213` `elegirDist:214` `POST_INP:219` `ajusteFabrica:228` `AJUSTE_FABRICA:237` `lockPtr:274` `startGame:275` `continuaTexto:299`
 
 ## js/juego/ciclo-aire.js — 19 KB, 275 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -1375,9 +1375,9 @@ _una orden nueva: ladra, y si volvía de morder, suena la mordida_
 _cosas: {id: cantidad}. busca: parte tapado y se descubre de a una_
 `crearBandeja:7` `abrirMueble:35` `BULTOS:43` `bultoNuevo:47` `bultoPide:56` `bultoManda:66` `bultosRed:74` `bultoLlega:87` `bultoCerca:98` `bultoQuitar:104` `bultoDejar:108`
 
-## js/juego/botin-vista.js — 12 KB, 187 líneas
+## js/juego/botin-vista.js — 13 KB, 201 líneas
 _la malla de un modelo: null mientras no está. Se abre uno por cuadro, para que llegar a una tienda no dé un ti_
-`SUV:5` `sueloRed:13` `sueloArchivo:17` `sueloForma:24` `sueloAbre:29` `sueloAcuesta:38` `sueloMalla:43` `sueloReparte:55` `updSuelo:83` `sueloCerca:115` `sueloPide:132` `sueloLlega:141` `sueloSeguido:148` `SUE_BORDE:160` `sueloMarca:164` `sueloSale:170` `sueloVuela:177`
+`SUV:5` `sueloRed:13` `SUE_LUGARES:18` `sueloArchivo:23` `sueloForma:30` `sueloAbre:35` `sueloAcuesta:44` `sueloMalla:49` `sueloReparte:61` `SUE_VE:90` `sueloUbica:92` `updSuelo:97` `sueloCerca:129` `sueloPide:146` `sueloLlega:155` `sueloSeguido:162` `SUE_BORDE:174` `sueloMarca:178` `sueloSale:184` `sueloVuela:191`
 
 ## js/juego/noche-vista.js — 3 KB, 45 líneas
 _callado: se entró con el evento ya andando_
@@ -1427,9 +1427,9 @@ _la suya si está grabada (audio-eleven.js); si no, una común con el tono de ca
 _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
 `JPI:6` `jefeDetalle:11` `JPI_GLSL:18` `jefePiel:22`
 
-## js/juego/jefe-ariete-vista.js — 15 KB, 189 líneas
+## js/juego/jefe-ariete-vista.js — 16 KB, 196 líneas
 _deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque _
-`ARI_PIEL:6` `ARI_CLAVE:7` `ariCalienta:12` `arieteViste:22` `arieteOye:34` `ariRetumba:35` `arieteSuena:37` `arieteImpacto:75` `ARI_MOMENTO:91` `arieteGuia:101` `ARI_ABRE:109` `arieteAnima:112` `ariNube:152` `arieteBorra:160` `arieteCae:163` `arieteCaidos:168` `arieteProbar:180`
+`ARI_PIEL:6` `ARI_CLAVE:7` `ariCalienta:13` `ariCuerpo:24` `arieteViste:29` `arieteOye:41` `ariRetumba:42` `arieteSuena:44` `arieteImpacto:82` `ARI_MOMENTO:98` `arieteGuia:108` `ARI_ABRE:116` `arieteAnima:119` `ariNube:159` `arieteBorra:167` `arieteCae:170` `arieteCaidos:175` `arieteProbar:187`
 
 ## js/juego/jefe-ariete-anim.js — 30 KB, 278 líneas
 _embestida_
@@ -1704,7 +1704,7 @@ _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
 _lo guardado, o lo que trae un archivo, con forma conocida; null si no es un personaje. El resto lo revisan imp_
 `pjLimpio:9` `pjLee:19` `pjEscribe:20` `pjPone:25` `pjUsa:27` `pjTraje:28` `pjTono:29` `pjBorra:30` `pjEntra:32` `pjGuarda:39` `pjBaja:46` `pjSube:52`
 
-## js/juego/menu.js — 16 KB, 210 líneas
+## js/juego/menu.js — 16 KB, 211 líneas
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:9` `BOTON:10` `listar:26` `mostrarPj:35` `marcar:47` `marcarActual:49` `mostrar:50` `listarTrajes:69` `abrir:90` `volver:99` `copiar:161` `copiaEn:170`
 

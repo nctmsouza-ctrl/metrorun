@@ -2,7 +2,7 @@
 # Cada criatura es un archivo con H (huesos), PUNTA (dónde termina el último hueso de cada cadena) y arma(); se hacen con hacer.py.
 # Medidas reales en metros, en las coordenadas de Blender (X derecha, Y frente, Z arriba). En el juego: (x, z, -y).
 import sys, os, math, random
-AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(AQUI, "..", "trajes")); sys.path.insert(0, os.path.join(AQUI, ".."))
+AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(AQUI, "..")); sys.path.insert(0, os.path.join(AQUI, "..", "trajes"))
 from piezas import *
 from piezas import _lim
 import numpy as np

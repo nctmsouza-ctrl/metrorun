@@ -34,7 +34,7 @@ CONFIG.piezas={
     sueros:{nombre:"CAJA DE SUEROS",la:"la caja de sueros",prop:"hielera",kg:16,vel:0.8,asa:[0.29,0.2],baja:0.1,puesta:[56.1,-6.25,-61.9,Math.PI],lugares:[
       {nombre:"FARMACIA DE CHACABUCO",en:"la farmacia de Chacabuco",x:-14.2,y:0.15,z:-163.6,giro:0,ola:4,sale:[[5.4,-168.6],[-7,-135.8],[-20.6,-176.2]]},
       {nombre:"BODEGA DE REMEDIOS",en:"la bodega de remedios, al poniente de Chacabuco",x:-70.7,y:0.2,z:-155,giro:-1.57,ola:5,sale:[[-64,-142.2],[-62.8,-166.6],[-83.2,-162.2]]},
-      {nombre:"CLÍNICA DE 5 DE ABRIL",en:"la clínica de 5 de Abril",x:96.4,y:0.2,z:30.3,giro:0,ola:4,sale:[[110.6,39.4],[72.6,11.4],[97.8,47.4]]}]},
+      {nombre:"CLÍNICA DE 5 DE ABRIL",en:"la clínica de 5 de Abril",x:96.4,y:0.2,z:30.3,giro:0,ola:4,sale:[[115.4,27.4],[72.6,11.4],[97.8,47.4]]}]},
     refrigerador:{nombre:"REFRIGERADOR",la:"el refrigerador",prop:"friosuero",kg:36,vel:0.63,asa:[0.29,0.34],baja:0.25,puesta:[56.6,-6.85,-63.35,-Math.PI/2],lugares:[
       {nombre:"URGENCIA DE CITY POINT",en:"la urgencia de City Point",x:-58,y:0.15,z:-90,giro:0,ola:0}]},
     // el tren

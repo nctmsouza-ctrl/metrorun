@@ -160,7 +160,7 @@ const PRUEBAS = {
     const ot = await p.evaluate(() => { const r = document.getElementById('invOtro').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await lleva(await centro({ id: 'herram' }), ot); si('se devuelve', await p.evaluate(() => backpack.quantity('herram') === 0 && _c.band.Q.get('herram') === 1));
     await p.keyboard.press('KeyT'); si('T toma todo lo que cabe', await p.evaluate(() => (backpack.quantity('bencina') || backpack.quantity('herram')) && backpack.weight() <= backpack.maxWeight() + 1e-6 && !backpack.rejilla().fuera));
     await p.keyboard.press('KeyE'); si('E cierra', await p.evaluate(() => !inventario.abierto && !paused));
-    await p.evaluate(() => { _c.band.Q.set('libros', 1); abrirCaja(_c); }); si('lo que queda sigue', await p.evaluate(() => inventario.abierto && _c.band.Q.get('libros') === 1));
+    await p.evaluate(() => { _c.band.Q.set('libros', 1); abrirMueble(_c); }); si('lo que queda sigue', await p.evaluate(() => inventario.abierto && _c.band.Q.get('libros') === 1));
     await p.evaluate(() => { st.hp -= 5; }); await p.waitForFunction(() => !inventario.abierto, null, { timeout: 5000 }).catch(() => mal.push('un golpe cierra'));
     // morir: se pierde todo menos el bolsillo
     si('al morir queda el bolsillo', await p.evaluate(() => { soltarBolsa(); return backpack.quantity('antibiot') === 2 && backpack.quantity('scrap') === 0 && backpack.bolsillo().cosas.join() === 'antibiot,2' && ciclo.bolsa.stock.some(q => q[0] === 'scrap'); }));
@@ -1368,12 +1368,13 @@ const PRUEBAS = {
       updCiclo(0.01);
       const kg = [+B.weight().toFixed(1)];
       const antes = Object.fromEntries(MAT.map(id => [id, B.quantity(id)]));
-      // las tres cajas cercanas, llegando a cada una y apretando E
+      // los tres puntos cercanos, llegando a cada uno y tomando de a una cosa (la mira y la E: tests/red-botin.js)
       const balas = () => B.exportState().stock.reduce((n, [id, q]) => n + (CONFIG.municion[id] ? q : 0), 0), b0 = balas();
       for (const c of CAJAS.slice(0, 3)) {
-        Object.assign(s, { x: c.x + 1, y: 0.2, z: c.z }); for (let f = 0; f < 20; f++) physics(1 / 60, { ix: 0, iz: 0 }); updUse();
-        si('se llega a ' + c.id, useCur && /SAQUEAR/.test(useCur.txt)); if (useCur) useCur.fn(); if (!inventario.sigue) mal.push('no abre ' + c.id); else { for (const q of [...c.band.cuad.piezas].filter(q => B.items[q.id].kind !== 'valor')) c.band.sacar(q, q.n); closeBackpack(); }
-        const w = B.weight(); if (useCur) useCur.fn(); closeBackpack(); si('queda revisada ' + c.id, B.weight() === w && abreEn(c) > 200);
+        const i = CAJAS.indexOf(c); Object.assign(s, { x: c.x + 1, y: 0.2, z: c.z }); for (let f = 0; f < 20; f++) physics(1 / 60, { ix: 0, iz: 0 }); sueloPaso(SUE_SOLO, 1, players);
+        const q = SUE_SOLO.P[i]; if (!q) { mal.push('no se llena ' + c.id); continue; }
+        q.L.forEach(([id, , n], k) => { if (B.items[id].kind === 'valor') return; const e = sueloToma(SUE_SOLO, s, [i, q.g, k, n].join(':')); if (e) sueloLlega(e.id, e.n); else mal.push('no se toma ' + id + ' de ' + c.id); });
+        si('queda revisado ' + c.id, q.t > 200 && !sueloToma(SUE_SOLO, s, [i, q.g, 0, 1].join(':')));
       }
       updCiclo(0.01);
       si('trae balas', balas() > b0);

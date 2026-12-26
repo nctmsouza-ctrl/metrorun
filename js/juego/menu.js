@@ -168,13 +168,13 @@
   const enlace=r=>(r.url||"http://"+r.ip+":"+red.puerto)+"/?sala="+red.codigo;
   const invitacion=r=>"Metrorunners · sala "+red.codigo+" · "+enlace(r); // la entiende redInvitacion (red.js)
   async function copiaEn(b,r){
-    const antes=b.dataset.dice||(b.dataset.dice=b.textContent),ok=await copiar(invitacion(r));
-    b.textContent=ok?"Copiada":"Cópiala a mano";setTimeout(()=>{b.textContent=b.dataset.dice=antes;},1800);
+    const antes=b.dataset.dice||(b.dataset.dice=b.textContent),t=b.querySelector("span")||b,ok=await copiar(invitacion(r));
+    t.textContent=ok?"Copiada":"Cópiala a mano";setTimeout(()=>{t.textContent=b.dataset.dice=antes;},1800);
     return ok;
   }
   window.listarInvita=()=>{
     const L=$("invitaLista"),b=$("invitaCopiar"),[r]=red.ips; // la primera es la que sirve desde más lejos: túnel, Hamachi… (direcciones, sim/partidas.js)
-    b.hidden=!r;b.textContent=b.dataset.dice="Copiar invitación"+(r?" · "+r.tipo:"");
+    b.hidden=!r;b.lastChild.textContent=b.dataset.dice="Copiar invitación"+(r?" · "+r.tipo:"");
     L.replaceChildren();
     for(const q of red.ips){
       const li=document.createElement("li"),div=document.createElement("div"),n=document.createElement("b"),s=document.createElement("small"),a=document.createElement("code");
@@ -186,7 +186,8 @@
   };
   window.abrirInvita=()=>{
     listarInvita();
-    $("invitaCodigo").textContent=red.codigo;$("invitaNota").hidden=!local;
+    $("invitaCodigo").replaceChildren(...[...red.codigo||""].map(l=>{const s=document.createElement("span");s.className="est";s.textContent=l;return s;})); // una estación por letra
+    $("invitaNota").hidden=!local;
     for(const k in keys)keys[k]=false;
     paused=true;$("invita").hidden=false;
     if(document.pointerLockElement)document.exitPointerLock();
