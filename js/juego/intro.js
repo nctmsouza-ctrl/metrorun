@@ -76,6 +76,7 @@ function introCerco(p){
 const introFuera=js=>js.filter(j=>!enMetro(j));
 // un paso. Devuelve "todo" si se la saltaron entera: hay que llevarlos al refugio
 function introPaso(p,dt,js){
+  if((p.fase===INT_F.espera||p.fase===INT_F.cine)&&!p.malos.length)introCerco(p); // ya están en su lugar, quietos: armar sus cuerpos en el primer cuadro de la escena lo trababa
   if(p.fase===INT_F.espera)return"";
   p.t+=dt;
   for(const e of p.malos)if(e.intro)e.hp=e.max;
@@ -83,7 +84,6 @@ function introPaso(p,dt,js){
   const F=introFuera(js),pide=p.votos.size>0&&p.votos.size>=(p.fase===INT_F.cine?js:F).length;
   if(pide&&[...p.votos.values()].every(v=>v==="todo")){introTermina(p);return"todo";}
   if(p.fase===INT_F.cine){
-    if(!p.malos.length)introCerco(p);
     p.r=lerp(INT_.cerco.de,INT_.cerco.a,clamp(introHora(p.t)/INT_.cine,0,1));
     if(pide||p.t>=INT_DURA){p.fase=INT_F.huida;p.t=0;p.votos.clear();p.espera=INT_.ataques.espera;p.zarpa=4;p.grupo=0;p.turno=0;p.punto.clear();p.caidas.clear();for(const j of js)j.ahoga=-1;}
     return"";
@@ -101,6 +101,7 @@ function introPiensa(e,dt){
   if(e.intro==="jefe"){introJefe(e,p,dt);return;}
   if(e.intro==="techo"){introAzotea(e,p,dt);return;}
   const C=INT_.despierta,r=p.r+e.lejos;e.pes.t+=dt;
+  if(p.fase===INT_F.espera){e.g.position.set(e.x,e.y+(e.air||0),e.z);if(!SIN_DIBUJO)dibujarEnemigo(e);return;}
   const M=INT_.comen,s=p.fase===INT_F.cine?introHora(p.t):INT_.cine;
   if(s>=M.de){ // se le tiran encima a Elisa y ya no la sueltan
     const q=introElias(s),i=p.malos.indexOf(e),d=M.junto*(i%2?1:1.9),x=q.x+Math.cos(e.ang)*d,z=q.z+Math.sin(e.ang)*d,v=pesCamina(e,x,z,M.vel,dt,Math.atan2(q.z-e.z,q.x-e.x))||0;

@@ -53,13 +53,31 @@ function introPrecarga(){
   Promise.all([arieteTrae,tendidoTrae,ahogadoTrae,sudarioTrae,()=>pesTrae("horapunta"),genteTrae,dronModelo,...[...new Set([...cerco.quienes,...grupos.quienes,...grupos.techo])].map(k=>()=>pesTrae(k))]
     .map(f=>Promise.resolve().then(f).catch(e=>console.warn("intro: "+e.message)))).then(()=>{P.ok=true;});
 }
-// antes de partir, en negro: arma los cuerpos de a uno, espera a los jefes y a que el juego deje de trabarse. true: ya se puede empezar (a los 25 s, igual)
+// antes de partir, en negro: arma los cuerpos de a uno, espera a los jefes y a que el juego deje de trabarse. true: ya se puede empezar (pasado esperaTope, igual)
 function introListos(){
   introPrecarga();const L=INT.listo||(INT.listo={i:0,ok:0,de:performance.now(),a:0}),t=performance.now(),d=t-L.a;L.a=t;
   if(L.i<5){if(L.i)introCuaUno(L.i-1);else introCuerpo("el",introElenco().lider,2);L.i++;return false;}
   const G=INT.g,van=[G.el,G.cua0,G.cua1,G.cua2,G.cua3].every(c=>c&&c.K.traje===c.K.trajeQ);if(van&&INT.pre.ok&&!L.prog){L.prog=1;Promise.race([compilaTramos(scene,f=>conJugador(scene,f)),espera_(15000)]).then(()=>Promise.all([G.el,G.cua0,G.cua1,G.cua2,G.cua3].map(c=>programas(c.K.player)))).then(()=>{L.prog=2;});} // ya están todos: sus armas y los haces, antes del primer cuadro
-  L.ok=L.prog===2&&puertaVacia()&&d<120?L.ok+1:0;
-  return L.ok>8||t-L.de>25000;
+  L.ok=L.ensayado&&!PUERTA.falta&&puertaVacia()&&d<120?L.ok+1:0;
+  return L.ok>8||t-L.de>INT_.esperaTope*1000;
+}
+// en la espera, todavía en negro, dibuja también lo que la cámara no mira: el Templo y las calles que muestra la intro, los jefes y la cuadrilla. Si no, todo eso subía a la tarjeta en el primer cuadro y la trababa
+function introEnsaya(dibuja){
+  const L=INT.listo;if(!L||L.prog!==2||L.ensayado){dibuja();return;}
+  if(!L.ensayo){L.ensayo=[];const D=INT_.despierta,p=new THREE.Vector3();
+    scene.traverse(o=>{if(!o.geometry||!o.material)return;
+      if(!o.isSkinnedMesh&&!o.isInstancedMesh&&!o.geometry.isInstancedBufferGeometry){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+        p.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);if(Math.hypot(p.x-D.x,p.z-D.z)-g.boundingSphere.radius>INT_.ensayo)return;}
+      L.ensayo.push(o);});}
+  L.ensayo=L.ensayo.filter(o=>!PUERTA.visto[0].has(o)||o.castShadow&&!PUERTA.visto[1].has(o));
+  const V=[];for(const o of L.ensayo){V.push([o,o.frustumCulled]);o.frustumCulled=false;}
+  const E=[];for(const o of L.ensayo)for(let q=o;q&&q!==scene;q=q.parent)if(!q.visible){E.push(q);q.visible=true;}
+  for(const q of [...E])q.traverse(l=>{if(l.isLight&&l.visible){E.push(l);l.visible=false;}}); // otra cantidad de luces pediría otros programas
+  // las repetidas que todavía no tienen ninguna puesta no se dibujarían: una, un momento
+  const U=[];for(const o of L.ensayo)for(const [q,k] of [[o,"count"],[o.geometry,"instanceCount"]])if(q[k]===0){U.push([q,k]);q[k]=1;}
+  SOMBRAS.clave=LEJOS.clave="";
+  try{dibuja();}finally{for(const [q,k] of U)q[k]=0;for(const [o,v] of V)o.frustumCulled=v;for(const q of E)q.visible=!!q.isLight;SOMBRAS.clave=LEJOS.clave="";}
+  L.ensayado=!PUERTA.falta&&puertaVacia();
 }
 function introCuaPon(c,x,y,z,face,dt,vx=0,vz=0,vy=0){
   const {K,s}=c;if(K.player.parent!==scene)scene.add(K.player);K.player.visible=true;
