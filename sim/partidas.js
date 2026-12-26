@@ -219,7 +219,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         for (const j of sala.jugadores) {
           const e = { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id), h: [Math.round(j.st.hp * 10) / 10, j.caidas, ...M.infeccionVer(j)] };
           if (w.muertes.length) { // quien lo mató y mi XP
-            e.d = w.muertes.filter(d => j.vistos.has(d[0]) || d[2][j.id]).map(d => [d[0], d[1], d[2][j.id] || 0]);
+            e.d = w.muertes.filter(d => j.vistos.has(d[0]) || d[2][j.id]).map(d => [d[0], d[1], d[2][j.id] || 0, ...(d[3] ? [1] : [])]);
             for (const d of e.d) j.vistos.delete(d[0]);
           }
           if (conZ) { e.z = M.redVer(w, j); const pe = M.perrosVer(sala.jugadores, j); if (pe) e.pe = pe; }

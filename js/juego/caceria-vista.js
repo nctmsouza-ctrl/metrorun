@@ -2,7 +2,7 @@
    arrastre), el agua que deja al huir y su guarida. Lo de cada jefe va en CAZV; los demás, en caceria-jefes-vista.js. Reglas en caceria.js. En la calle no hay flechas ni letreros: de cerca se oye.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const CAZV={}; // quien -> {trae(), toma: sonido al examinar, son:[sonido, volumen], huella([x,z,tipo]), rastro(p, puntos), trofeo()}. huella y rastro devuelven un grupo; trofeo cuelga desde el origen, con la cara hacia +z
+const CAZV={}; // quien -> {trae(), toma: sonido al examinar, son:[sonido, volumen] u oye(v), dice: letreros en vez de la radio, huella([x,z,tipo]), rastro(p, puntos), trofeo()}. huella y rastro devuelven un grupo; trofeo cuelga desde el origen, con la cara hacia +z
 const CAZ={p:nuevaCaceria(),g:null,huellas:[],agua:null,k:"",kAgua:"",gota:0,mat:{}};
 const cazPrueba=()=>/^caceria/.test(conPide()||"")||Object.hasOwn(PZ_PRUEBA,conPide()||""); // los atajos no guardan nada
 function caceriaEmpezar(){ // la llama conductorEmpezar
@@ -13,12 +13,13 @@ function cazHace(que,dato){
   if(enRed){misionPide("caceria",que,dato);return;}
   const r=cazUsar(CAZ.p,players[0],que,dato);if(r)cazSuceso({...r,mio:true});
 }
-const cazDice=e=>{const ev=(CAZ.p.quien==="ahogado"?"cz_":"cz_"+CAZ.p.quien+"_")+e;RUBEN_RADIO.dichas.add(ev);rubenDice(ev,true);}; // escrito, sin holograma
+const cazDice=e=>{const t=CAZV[CAZ.p.quien].dice;if(t){if(t[e])toast(t[e],"#e8dcc0",true);return;}const ev=(CAZ.p.quien==="ahogado"?"cz_":"cz_"+CAZ.p.quien+"_")+e;RUBEN_RADIO.dichas.add(ev);rubenDice(ev,true);}; // escrito, sin holograma
 function cazSuceso(e){
   const lejos=st.pm&&!["muere","vuelve"].includes(e.t);
   if(e.t==="huella"){if(e.mio)sfx(CAZV[CAZ.p.quien].toma,{v:0.5});if(!lejos)cazDice("huella"+e.n);}
   else if(e.t==="huye"||e.t==="guarida"){if(!lejos)cazDice(e.t);}
   else if(e.t==="rompe"){if(!lejos)sfx("clang",{v:0.6});}
+  else if(e.t==="fin")cfvSuceso(e);
   else if(e.t==="muere"){cazDice("muere");cicloGuardar();}
   else if(e.t==="vuelve")cazDice("vuelve");
 }
@@ -133,7 +134,7 @@ function cazTrofeo(K,va){
 
 /* ---- un cuadro (lo llama el bucle) ---- */
 function updCaceria(dt){
-  if(!started)return;const p=CAZ.p,F=CAZ_F;
+  if(!started)return;const p=CAZ.p,F=CAZ_F;updCazaFinal(dt);
   if(!enRed&&!paused&&ciclo.on&&!introActiva(INT.p))for(const e of cazPaso(p,dt,players,ciclo.alijo))cazSuceso({...e,mio:true});
   cazTrofeo(CUERPO,enRed&&red.duelo?0:ARMI.t||0);if(enRed)for(const o of otros.values())cazTrofeo(o.K,o.trofeo);
   const k=p.fase?p.quien+p.ch.join("|"):"",V=CAZV[p.quien],pone=g=>{scene.add(g);return g;};
@@ -143,5 +144,5 @@ function updCaceria(dt){
   if(ka!==CAZ.kAgua){if(CAZ.agua)scene.remove(CAZ.agua);CAZ.agua=ka?pone(V.rastro(p,cazPuntos(p))):null;CAZ.kAgua=ka;}
   // suena de cerca: así se encuentra también de noche
   const q=cazMeta(p);if(!q||st.pm||paused||(CAZ.gota-=dt)>0)return;CAZ.gota=2.2+Math.random()*1.6;
-  const v=clamp(1-Math.hypot(st.x-q[0],st.z-q[1])/32,0,1);if(v>0.05)sfx(V.son[0],{v:V.son[1]*v});
+  const v=clamp(1-Math.hypot(st.x-q[0],st.z-q[1])/32,0,1);if(v>0.05){if(V.oye)V.oye(v);else sfx(V.son[0],{v:V.son[1]*v});}
 }

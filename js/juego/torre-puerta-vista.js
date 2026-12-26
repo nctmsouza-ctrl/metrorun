@@ -133,7 +133,7 @@ const ptaOye=(k,q,v=1,o)=>{const n=v*clamp(1.2-Math.hypot(st.x-q.x,st.z-q.z)/60,
 function ptaSuceso(e){
   const Q=PTA_Q.afirma,mio=e.j===undefined?false:typeof e.j==="object"?e.j===players[0]:misMio(e.j)===0,nom=()=>enRed?misNombre(typeof e.j==="object"?e.j.id:e.j):"";
   switch(e.t){
-    case"puerta":PTAV.dijo=false;radio("VIENEN MÁS POR LA ESQUINA","Cayó. La puerta de la esquina quedó sola y vienen más. Bajen la cortina.","#ffb347");avzMarcaPuerta();return true;
+    case"puerta":PTAV.dijo=false;radio("VIENEN MÁS POR LA ESQUINA","Se fue. La puerta de la esquina quedó sola y vienen más. Bajen la cortina.","#ffb347");avzMarcaPuerta();return true;
     case"pta_baja":ptaOye("cadena",PTA_Q.baja,1);ptaOye("cruje",PTA_Q.baja,0.8);return false;
     case"pta_cerrada":ptaOye("clang",Q,2);ptaOye("escombro",Q,0.7);st.shake=Math.max(st.shake,0.2);toast("LA CORTINA SOLA NO AGUANTA · TRÁBALA CON LA TRANCA DEL LOCAL DE AL LADO Y LA MÁQUINA DE BEBIDAS","#ffb347",true);return false;
     case"pta_afirma":if(!mio)toast(nom()+" ESTÁ AFIRMANDO LA PUERTA","#83ffd7",true);return false;

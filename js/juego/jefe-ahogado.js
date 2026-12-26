@@ -33,7 +33,7 @@ const AHO_REAL=CONFIG.estanque.hoyo===CONFIG.estanque.real.hoyo;
 if(AHO_REAL)Object.assign(CONFIG.jefeAhogado,{centro:{x:205,z:4},despierta:60,suelta:115,zona:{x0:120,x1:292,z0:-36,z1:66},
   tapas:[[151,2],[172,18],[194,-6],[218,16],[222,-12],[246,4],[270,14],[244,42]],pruebaEn:{x:166,y:0.2,z:0}});
 const AHO=CONFIG.jefeAhogado,AHO_POZO=AHO_REAL?CONFIG.estanque.real.jefe:AHO; // AHO_POZO: por dónde sale mientras dura la misión de la Cámara de Bombeo
-const AHO_ACC=["bajo","asoma","sale","anda","zarpa","zarpazo","apunta","embiste","aturdido","abre","succiona","vomita","agarra","arrastra","ahoga","hunde","revienta","recupera","seva","alza","geiser","reves","palma","bucea","chorro","grieta","suelta","nada","borde","salta","oleaje","varado","repta","raspa","tapona","jala"];
+const AHO_ACC=["bajo","asoma","sale","anda","zarpa","zarpazo","apunta","embiste","aturdido","abre","succiona","vomita","agarra","arrastra","ahoga","hunde","revienta","recupera","seva","alza","geiser","reves","palma","bucea","chorro","grieta","suelta","nada","borde","salta","oleaje","varado","repta","raspa","tapona","jala","yace"]; // yace: rendido, en el final de su cacería (caceria-final.js)
 const AHO_SOLO={}; // lo que en red guarda cada sala (w.aho)
 const AHO_AGUA=[]; // charcos de agua negra vivos (los pone ZA.vomito, también en cada navegador)
 const ahogadoVivo=()=>enemies.find(e=>e.aho&&e.hp>0)||null;
@@ -60,7 +60,7 @@ function ahogadoNoche(dt){ // (no depende de la hora: vive abajo y sube cuando h
   S.espera=Math.max(0,(S.espera||0)-dt);if(!prueba&&cazTiene("ahogado"))return; // en una cacería sale cuando lo encuentran
   if(e||!redMundo&&!prueba&&typeof EV!=="undefined"&&!EV.listo)return; // al cargar, espera a saber cómo está la Cámara
   const P=ahoPozo(),G=P&&P.fase!==3?AHO_POZO:AHO,D=P&&P.fase===3&&P.destino==="grieta"?EQ_.destino.grieta:null; // escapó herido: anda por las alcantarillas, vuelve antes y sale desde más lejos
-  if(P&&(P.fase===4||P.fase===3&&P.destino==="cierra"))return; // recién se lo llevó el agua, o descansa (partidas de antes)
+  if(P&&(P.fase===4||P.fase===3&&P.destino==="cierra"))return; // recién se lo llevó el agua, o cerraron la llave (partidas de antes): ya solo se lo encuentra cazándolo
   if(P&&P.fase<3){if(!P.fue&&ahoCerca(players,G.despierta,G.centro).length)ahogadoTapa();return;}
   if(S.espera>0||!ahoCerca(players,prueba?200:G.despierta+(D?D.mas:0),G.centro).length)return;
   if(!prueba&&(!cazLibre()||enemies.some(q=>q.sud&&q.hp>0&&Math.hypot(q.x-G.centro.x,q.z-G.centro.z)<G.despierta)))return; // la calle es de la carrera de «Señal», o anda ahí El Sudario
@@ -204,8 +204,8 @@ function ahogadoPiensa(e,dt){
   let j=null,bd=1e9;for(const q of L){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1);if(d<bd){bd=d;j=q;}}
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0;let mv=0;
   if(!a.huye&&!ahoCerca(players,lejos,O).length&&!["bajo","hunde","bucea","seva","ahoga","arrastra"].includes(a.acc)){ahoPoner(e,"seva");}
-  if(a.huye&&a.acc==="bajo"){cazHuyo(e);return;}
-  if(a.huye&&a.acc!=="hunde")mv=cazCorre(e,dt);
+  if(a.huye&&!a.fin&&a.acc==="bajo"){cazHuyo(e);return;}
+  if(a.huye&&(a.fin||a.acc!=="hunde")){mv=cazCorre(e,dt);if(!enemies.includes(e))return;}
   else switch(a.acc){
     case"bajo":if(a.t>=AHO.abajo){if(!ahoCerca(players,lejos,O).length){removeEnemy(e);return;}if(players.some(ahoArriba))ahoAsoma(e,ahoTapaPara(e,L.length?L:players));}break;
     case"asoma":if(j)e.g.rotation.y=-Math.atan2(st.z-e.z,st.x-e.x)-Math.PI/2;if(a.t>=a.sube)ahoPoner(e,"sale");break;

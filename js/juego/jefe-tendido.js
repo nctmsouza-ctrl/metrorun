@@ -103,7 +103,7 @@ function tendidoNoche(dt){
   if(!prueba&&cazTiene("tendido"))return; // lo están cazando, o cazan a otro (caceria.js)
   const espera=!prueba&&linEspera(),lin=e&&e.ten.linea;if(lin)return; // en «La línea» lo lleva la misión. Antes de terminarla se lo ve solo de lejos
   if(e&&espera&&e.ten.acc!=="seva"&&(linDe().fase||distJugadores(e.x,e.z)<LIN_LEJOS[1])){S.ya=true;tenPoner(e,"seva");return;}
-  if(!prueba&&(linDescansa()||espera&&linDe().fase))return;
+  if(!prueba&&espera&&linDe().fase)return;
   if(!prueba&&CICLO.en(h).noche<TEN.noche){S.ya=false;if(e&&e.ten.acc!=="seva")tenPoner(e,"seva");return;}
   if(!prueba&&torreEnVela())S.ya=true;
   if(e){S.t=0;if(!prueba&&torreEnVela()&&e.ten.acc!=="seva")tenPoner(e,"seva");return;}

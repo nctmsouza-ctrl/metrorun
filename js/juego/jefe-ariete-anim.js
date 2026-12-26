@@ -94,6 +94,9 @@ const ARI_POSE={base:ariArma(ARI_BASE)};
   D("xMira",{cr:[0.08,0,0],co:[0.05,0,0],pe:[0.08,0,0.05],cu:[0.35,0.15,0.05]},"xRodillas");
   D("xCede",{ca:[0,0.35,0.08],cr:[-0.3,0,0],co:[-0.2,0,0],pe:[-0.25,0,0],cu:[-0.55,0.1,0]},"xRodillas");
   D("xBruces",{ca:[0,0.5,0.44],cr:[-1.5,0.04,0],co:[0,0,0],pe:[0.02,0,0],cu:[0.1,0.5,0],hI:[2.2,0,-0.7],cI:0.5,hD:[0.15,0,0.35],cD:0.1,pI:[0.2,-0.24,0.2],pD:[0.18,-0.25,0.3],aI:[0,1.35],aD:[0,1.35]},"xRodillas");
+  // su final (caceria-final.js): empuja la puerta con el hombro
+  D("fHombro",{ca:[0.02,0.22,0.17],cr:[-0.42,-0.3,0],co:[-0.3,-0.18,0],pe:[-0.22,-0.28,0],cu:[0.35,0.4,0.1],hI:[1.35,0,0.5],cI:0.95,hD:[1.25,0,0.1],cD:0.7,pI:[0.22,0.3,0],pD:[0.24,-0.4,0.3],aD:[0,0.85]});
+  D("fHombro2",{ca:[0.03,0.25,0.23],cr:[-0.48,-0.32,0],pe:[-0.27,-0.3,0],cu:[0.2,0.45,0.12],aD:[0,1]},"fHombro");
   D("xRebota",{ca:[0,0.46,0.46],cr:[-1.42,0.04,0],pe:[0.1,0,0]},"xBruces");
 }
 
@@ -147,7 +150,10 @@ function ariGuion(a){
     case"tambalea":return[[[0,"base"],[0.1,"dolor","f"],[0.32,"dolor"],[0.62,"dolor2","s"],[0.95,"rodilla","g"],[1.45,"rodilla2","s"],[2,"base","s"]],t,0.05];
     case"suelta":return[[[0,"sCara"],[0.1,"dolor","f"],[0.35,"dolor"],[0.7,"dolor2","s"],[1.15,"base","s"]],t,0.05];
     case"recupera":return[ARI_TRAS[a.antes]||[[0,"base"]],t*(a.antes==="combo"?1:R),a.antes==="barrido"?0.14:0.06];
-    case"muere":return[[[0,"base"],[0.12,"dolor","f"],[0.4,"dolor"],[0.9,"xRodillas","g"],[1.25,"xMira","s"],[1.85,"xMira"],[2.15,"xCede","s"],[2.7,"xBruces","g"],[2.82,"xRebota","f"],[3,"xBruces","g"]],t,0.08];
+    case"toca":{const L=[[0,"base"]];for(const g of CFN.ariete.golpes)L.push([g-0.28,"pArma","f"],[g,"pGolpe","g"],[g+0.12,"pRetro","f"]);return[[...L,[CFN.ariete.toca,"fHombro","s"]],t,0.2];}
+    case"forceja":{const u=t%1.1;return[[[0,"fHombro"],[0.5,"fHombro2","s"],[1.1,"fHombro","s"]],u,0.14];}
+    case"reposa":return[[[0,"base"],[1.1,"xRodillas","s"],[2,"xMira","s"],[3.6,"xMira"],[4.6,"xCede","s"]],t,0.25];
+    case"muere":if(a.antes==="reposa")return[[[0,"xCede"],[0.75,"xBruces","g"],[0.88,"xRebota","f"],[1.06,"xBruces","g"]],t,0.1];return[[[0,"base"],[0.12,"dolor","f"],[0.4,"dolor"],[0.9,"xRodillas","g"],[1.25,"xMira","s"],[1.85,"xMira"],[2.15,"xCede","s"],[2.7,"xBruces","g"],[2.82,"xRebota","f"],[3,"xBruces","g"]],t,0.08];
   }
   return[[[0,"base"]],t,0.35];
 }

@@ -24,6 +24,7 @@ function linSuceso(e){
   const p=LIN.p,I=LIN_.interruptor,mio=e.mio||linMio(e.j),nom=()=>enRed?misNombre(typeof e.j==="object"?e.j.id:e.j):"";
   switch(e.t){
     case"parte":linNacho("Ya. Yo corto aquí y tú unes arriba. El foco rojo es que está viva: si está rojo, no la toques. Son tres cortes.");rubenDice("li_parte");toast("LA ESCALA ESTÁ EN LA FACHADA DE ENFRENTE","#e8dcc0");conductorGuardar();break;
+    case"seva":toast("SE LEVANTÓ · SE FUE POR LOS TECHOS","#e8dcc0",true);break;
     case"toma":if(!mio)toast(nom()+" TIENE EL INTERRUPTOR","#83ffd7",true);break;
     case"cortada":linOye("clang",I,1.2);linOye("tapa",I,0.8);LIN.corte=1;if(!e.mano&&!LIN.dijo?.corta){LIN.dijo={...LIN.dijo,corta:1};linNacho("Cortada. Dale.");}break;
     case"viva":linOye("chispa",I,1.4);linOye("zumbido",I,1,{d:1.2});LIN.corte=1;break;
@@ -152,7 +153,7 @@ function linPiezasPinta(dt){
 const linLado=(K,s)=>{const w=linManoEn(K,"L",_lD).x;return w>linManoEn(K,"R",_lD).x===s<0?"L":"R";},_lD=new THREE.Vector3(); // la mano que queda de ese lado
 const linDer=e=>{const K=e.zm.K;return K.h.t1.getWorldPosition(_lD).x>K.h.t3.getWorldPosition(_lD).x;};
 // cuánto brilla El Tendido por la misión: null, lo de siempre (jefe-tendido-vista.js)
-const linTenLuz=a=>a.acc==="tendido"?0:a.acc==="sostiene"?LIN.luzT>=0?3.2:LIN.p.cortada?0.12:1.1:a.acc==="duda"?0.08:LIN.p.fase===LIN_F.pelea&&LIN.p.cortada?0.14:null;
+const linTenLuz=a=>a.fin||CFV.vk>=0&&CAZ.p.quien==="tendido"?a.acc==="sostiene"?0.6+0.7*(CFV.o?.cu||0):a.acc==="tendido"?0:null:a.acc==="tendido"?0:a.acc==="sostiene"?LIN.luzT>=0?3.2:LIN.p.cortada?0.12:1.1:a.acc==="duda"?0.08:LIN.p.fase===LIN_F.pelea&&LIN.p.cortada?0.14:null;
 
 /* ---- un cuadro (lo llama el bucle) ---- */
 function updLinea(dt){

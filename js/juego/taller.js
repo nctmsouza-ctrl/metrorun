@@ -70,6 +70,7 @@ function tallerGuardado(A,g){
   A.com=comGuardado(com);A.armas={};A.enc={};A.abre=zonasGuardadas(abre);A.pend=pendGuardado(g?.pend);zonasUsoGuardado(A,g);pzGuardado(A,g);
   if(tableroVale(sigue))A.sigue=sigue;else delete A.sigue; // la misión elegida en el tablero
   for(const id in TAL_.dura){const L=armas?.[id];if(Array.isArray(L)&&L.length&&A.stock[id])A.armas[id]=L.slice(0,A.stock[id]).map(q=>[_armTiros(id,q?.[0]),_armMods(id,q?.[1])]);}
+  const C=Array.isArray(g?.caidos)?Object.keys(CAZ_JEFE).filter(q=>g.caidos.includes(q)):[];if(C.length)A.caidos=C;else delete A.caidos; // los jefes que cayeron en su cacería (caceria.js)
   A.gente=Object.keys(OFI_).filter(o=>Array.isArray(gente)&&gente.includes(o));
   for(const o of A.gente)if(Number.isInteger(enc?.[o])&&enc[o]>0)A.enc[o]=Math.min(enc[o],OFI_[o].encargos.length); // cuántos lleva cumplidos
   return A;

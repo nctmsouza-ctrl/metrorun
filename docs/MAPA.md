@@ -958,9 +958,9 @@ _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su aud
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
 `RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:40` `rubenAtentoNuevo:41` `rubenElige:45` `rubenComenta:50` `RUBEN_RUMBOS:53` `rubenDonde:54` `rubenViene:63` `rubenReta:72` `rubenCaido:82` `rubenAmbiente:94` `rubenAtento:104`
 
-## js/juego/combate.js — 27 KB, 575 líneas
+## js/juego/combate.js — 28 KB, 580 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:54` `elegirObjetivo:55` `pointInBox:81` `rayHit:88` `hurt:122` `sumarXP:145` `xpTotal:146` `addXP:147` `CC_:162` `DG_:163` `THREAT:164` `threatDanger:165` `campAlert:168` `patrolEnemy:173` `updateCampGroups:186` `campTarget:193` `directorBudget:202` `spawnEnemy:215` `groundYAt:216` `eOverlap:226` `moveEnemy:233` `hitEnemy:248` `killEnemy:280` `premioEnemigo:300` `wander:313` `separateEnemies:325` `dibujarEnemigo:344` `updLights:362` `ss:397` `updZone:401` `lvSprite:414` `lvColor:434` `HBMAT:435` `spawnZombieAt:438` `spawnMob:474` `removeEnemy:486` `repartirHorda:488` `updCamps:501` `pensarEnemigos:531` `updCombat:545`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:54` `elegirObjetivo:55` `pointInBox:81` `rayHit:88` `hurt:122` `sumarXP:145` `xpTotal:146` `addXP:147` `CC_:162` `DG_:163` `THREAT:164` `threatDanger:165` `campAlert:168` `patrolEnemy:173` `updateCampGroups:186` `campTarget:193` `directorBudget:202` `spawnEnemy:215` `groundYAt:216` `eOverlap:226` `moveEnemy:233` `hitEnemy:248` `killEnemy:280` `seVaEnemigo:300` `premioEnemigo:305` `wander:318` `separateEnemies:330` `dibujarEnemigo:349` `updLights:367` `ss:402` `updZone:406` `lvSprite:419` `lvColor:439` `HBMAT:440` `spawnZombieAt:443` `spawnMob:479` `removeEnemy:491` `repartirHorda:493` `updCamps:506` `pensarEnemigos:536` `updCombat:550`
 
 ## js/juego/cuerpos.js — 8 KB, 121 líneas
 _tamaño de la criatura y sus medidas; se saca una vez_
@@ -978,9 +978,9 @@ _un golpe de "como" (CONFIG.infeccion.prob) le llegó a j. Solo decide el servid
 _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y la infección desde el 2_
 `ENF_:6` `enfermeriaUsar:16` `enfermeriaTrae:30`
 
-## js/juego/taller.js — 10 KB, 147 líneas
+## js/juego/taller.js — 10 KB, 148 líneas
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
-`TAL_:10` `ARMI:19` `TRAJES_:21` `armUsa:26` `armaCon:34` `armGuarda:46` `armSaca:51` `armGuardado:60` `tallerGuardado:67` `armVer:78` `armTiro:80` `armTope:86` `reparaDesarma:98` `cartGastado:108` `tallerUsar:111` `sobrevivienteRescata:143`
+`TAL_:10` `ARMI:19` `TRAJES_:21` `armUsa:26` `armaCon:34` `armGuarda:46` `armSaca:51` `armGuardado:60` `tallerGuardado:67` `armVer:79` `armTiro:81` `armTope:87` `reparaDesarma:99` `cartGastado:109` `tallerUsar:112` `sobrevivienteRescata:144`
 
 ## js/juego/armas.js — 24 KB, 407 líneas
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
@@ -1278,13 +1278,21 @@ _g: lo guardado. Lo que quedó a medias parte del último empalme; la pelea, des
 _agu: s que se lleva aguantando con la señal ya afuera · fr: cuántas veces ha pedido más · libre: s sin nadie e_
 `SEN_:14` `nuevaSenal:21` `senCalle:49` `senVota:56` `senUsar:57` `senCae:75` `senLimpia:90` `senNace:91` `senDuerme:93` `senBesModo:98` `senLlama:106` `senRehace:107` `senBesMuere:109` `senManada:115` `senPaso:123` `senTemplo:135` `senAguanta:164` `senParte:169` `senVuelta:175` `senGrupos:202` `senAgua:216` `conPruebaSenal:237`
 
-## js/juego/caceria.js — 14 KB, 181 líneas
+## js/juego/caceria.js — 15 KB, 198 líneas
 _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos veces seguidas_
-`CAZ_:40` `nuevaCaceria:43` `CAZ_JEFE:44` `cazFalta:55` `cazCirculo:62` `cazEmpieza:63` `cazMeta:77` `cazUsar:83` `cazCierra:89` `cazTope:93` `cazRompe:99` `cazHuyo:105` `cazMuere:109` `cazSuelta:115` `cazPaso:122` `conPruebaCaceria:175`
+`CAZ_:44` `nuevaCaceria:47` `CAZ_JEFE:48` `cazFalta:60` `cazCirculo:67` `cazEmpieza:68` `cazMeta:82` `cazUsar:88` `cazCierra:95` `cazVuelve:97` `cazTope:103` `cazRompe:111` `cazHuyo:117` `cazMuere:122` `cazSuelta:128` `cazPaso:135` `conPruebaCaceria:192`
 
-## js/juego/caceria-jefes.js — 11 KB, 149 líneas
+## js/juego/caceria-jefes.js — 11 KB, 146 líneas
 _de una lista de lugares, el que caiga más cerca sin quedar encima de nadie. null si no cabe en ninguno_
-`cazSitioSale:51` `cazSitioHuye:56` `cazDespeja:62` `TEN_TRANSITO:92`
+`cazSitioSale:51` `cazSitioHuye:56` `cazDespeja:62` `TEN_TRANSITO:92` `cazAtajos:139`
+
+## js/juego/caceria-final.js — 10 KB, 138 líneas
+_lo suyo queda cerca de la guarida, en suelo parejo y con espacio. El refugio del Ariete va derecho: es sólido_
+`CFN:17` `cfinSitio:19` `cfinCajas:32` `cfinEmpieza:39` `cfinCae:45` `CFN_PONE:47` `cfinVa:49` `cfinCorre:54` `cfinLlega:65` `cfinUsar:66` `CFIN:74`
+
+## js/juego/caceria-horapunta.js — 8 KB, 104 líneas
+_frases: cuándo va cada nota, en s desde la primera · nota: Hz, la canción de la Vivi · silba: s antes de canta_
+`cazHorCerca:43`
 
 ## js/juego/rescates-rastro.js — 5 KB, 73 líneas
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
@@ -1302,7 +1310,7 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
 
-## js/core/red-misiones.js — 12 KB, 166 líneas
+## js/core/red-misiones.js — 13 KB, 166 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:66` `misionXP:98` `redPasoMisiones:104` `misionesFoto:143` `misionesVer:160`
 
@@ -1463,13 +1471,13 @@ _la suya si está grabada (audio-eleven.js); si no, una común con el tono de ca
 _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
 `JPI:6` `jefeDetalle:11` `JPI_GLSL:18` `jefePiel:22`
 
-## js/juego/jefe-ariete-vista.js — 17 KB, 204 líneas
+## js/juego/jefe-ariete-vista.js — 20 KB, 222 líneas
 _se pide antes de que llegue, para que entre entero_
-`ARI_PIEL:7` `ARI_PIEL_H:8` `ARI_CLAVE:9` `ariCalienta:21` `ariCuerpo:31` `arieteViste:36` `arieteOye:49` `ariRetumba:50` `arieteSuena:52` `arieteImpacto:90` `ARI_MOMENTO:106` `arieteGuia:116` `ARI_ABRE:124` `arieteAnima:127` `ariNube:167` `arieteBorra:175` `arieteCae:178` `arieteCaidos:183` `arieteProbar:195`
+`ARI_PIEL:7` `ARI_PIEL_H:8` `ARI_CLAVE:9` `ariCalienta:21` `ariCuerpo:31` `arieteViste:36` `ariMuda:49` `ariPiel:57` `ARI_JIRON:64` `arieteOye:67` `ariRetumba:68` `arieteSuena:70` `arieteImpacto:108` `ARI_MOMENTO:124` `arieteGuia:134` `ARI_ABRE:142` `arieteAnima:145` `ariNube:185` `arieteBorra:193` `arieteCae:196` `arieteCaidos:201` `arieteProbar:213`
 
-## js/juego/jefe-ariete-anim.js — 30 KB, 278 líneas
+## js/juego/jefe-ariete-anim.js — 31 KB, 284 líneas
 _embestida_
-`ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:101` `ARI_TRAS:104` `ariGuion:122` `ariMuestra:154` `ariResorte:162` `ARI_MARCHA:168` `ariPies:169` `ariPosar:208` `ariMueve:232` `ariPisada:275`
+`ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:104` `ARI_TRAS:107` `ariGuion:125` `ariMuestra:160` `ariResorte:168` `ARI_MARCHA:174` `ariPies:175` `ariPosar:214` `ariMueve:238` `ariPisada:281`
 
 ## js/juego/jefe-sudario-vista.js — 13 KB, 158 líneas
 _acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se hincha al inhalar_
@@ -1499,9 +1507,9 @@ _dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carn
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los escribe el taller en tools_
 `AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:11` `ahogadoTrae:14` `ahogadoViste:23` `ahoBoca2:35` `ahoOye:43` `ahogadoSuena:44` `ahoSalpica:79` `ahogadoImpacto:80` `ahogadoRevienta:88` `ahogadoBorra:94` `ahogadoCae:97` `ahogadoCaidos:102` `AHO_TAPAS:112` `ahogadoTapas:113` `ahogadoProbar:125`
 
-## js/juego/jefe-ahogado-anim.js — 22 KB, 186 líneas
+## js/juego/jefe-ahogado-anim.js — 22 KB, 187 líneas
 _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae derecho, con un vaivén (x, z) de m_
-`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:137` `ahoCola:147` `ahoApoyos:164` `ahoPisa:182`
+`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:138` `ahoCola:148` `ahoApoyos:165` `ahoPisa:183`
 
 ## js/juego/pesadillas-peso.js — 3 KB, 34 líneas
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
@@ -1668,9 +1676,9 @@ _lo que se oye por la radio va con el nombre delante_
 _un cable que cuelga entre dos puntos_
 `LINP:6` `linTira:9` `linArma:15` `evFundirGeo:61` `linDibujo:66` `LIN_LUCES:75` `linPuntos:76` `linMaipu:89` `linAmbiente:99` `linHorario:106`
 
-## js/juego/linea-vista.js — 18 KB, 178 líneas
+## js/juego/linea-vista.js — 18 KB, 179 líneas
 _en alguna parte de Maipú un tocadiscos quedó con el disco puesto: parte arrastrado, alcanza a tomar vuelo y se_
-`LIN:5` `lineaEmpezar:9` `linHace:14` `linRed:18` `linSuceso:23` `linCancion:58` `lineaInstalar:64` `linPostura:79` `linPoses:87` `linManoEn:95` `linNachoPinta:101` `linCurva:118` `linPiezasPinta:124` `updLinea:158`
+`LIN:5` `lineaEmpezar:9` `linHace:14` `linRed:18` `linSuceso:23` `linCancion:59` `lineaInstalar:65` `linPostura:80` `linPoses:88` `linManoEn:96` `linNachoPinta:102` `linCurva:119` `linPiezasPinta:125` `updLinea:159`
 
 ## js/juego/kim-vista.js — 6 KB, 50 líneas
 _la puerta gira en su canto izquierdo; lo que va en ella se arma en las medidas del casillero_
@@ -1708,13 +1716,21 @@ _varias gargantas a la vez, que se quiebran_
 _la geometría viene por columnas: diferencias, bytes bajos y después altos. Se rehace cediendo el cuadro cada t_
 `BEV:10` `BESM:20` `BES_DET:21` `besBaja:27` `besDetalle:28` `besAbre:36` `BES_COME:64` `BES_RUIDO:65` `besComun:68` `besConDetalle:77` `besMece:95` `besMaterial:97` `besTrae:114` `besAnillo:134` `besRecibe:170` `BES_YO:175` `besLocal:176` `besAnima:178` `besImpacto:182` `besCae:188` `besMuriendo:191` `besQuitaTodo:200` `besBorra:201` `besCuadro:205` `besProbar:217`
 
-## js/juego/caceria-vista.js — 11 KB, 148 líneas
+## js/juego/caceria-vista.js — 11 KB, 149 líneas
 _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrastre con manos · 3: gotas_
-`CAZV:5` `CAZ:6` `caceriaEmpezar:8` `cazHace:12` `cazSuceso:17` `cazMancha:28` `cazPiso:45` `cazTapa:50` `cazPuntos:57` `cazHuella:62` `cazAgua:68` `caceriaInstalar:75` `cazMapa:82` `cazSitio:93` `cazTrofeoHace:110` `CAZ_TROFEO:119` `cazTrofeo:121` `updCaceria:135`
+`CAZV:5` `CAZ:6` `caceriaEmpezar:8` `cazHace:12` `cazSuceso:17` `cazMancha:29` `cazPiso:46` `cazTapa:51` `cazPuntos:58` `cazHuella:63` `cazAgua:69` `caceriaInstalar:76` `cazMapa:83` `cazSitio:94` `cazTrofeoHace:111` `CAZ_TROFEO:120` `cazTrofeo:122` `updCaceria:136`
 
 ## js/juego/caceria-jefes-vista.js — 18 KB, 192 líneas
 _calco dibujado una vez. pinta(k, azar): k es el lienzo de 512 × 512_
 `cjCalco:10` `cjPiso:16` `cjMuro:21` `cjPared:30` `cjTrozos:35` `cjLosa:39` `cjReja:61` `cjHilo:106` `cjAislador:111` `cjTira:155` `cjCareta:162`
+
+## js/juego/caceria-final-vista.js — 21 KB, 170 líneas
+_letrero pintado a mano: L, los renglones_
+`CFV:5` `cfvLetras:10` `CFV_DE:23` `cfvSuceso:116` `cfvSilba:137` `cfvPoses:140` `cfvInstala:150` `cfvQuita:156` `cfvRed:158` `updCazaFinal:161`
+
+## js/juego/caceria-horapunta-vista.js — 18 KB, 144 líneas
+_el cuero: secciones de talón a punta [x, medio ancho, alto]; la suela, la misma huella un poco más ancha_
+`CH_HORMA:9` `chUno:15` `CH_CUERO:20` `chPar:21` `chBoletos:25` `chMochila:26` `CH_CU:52` `chFrase:65` `chGuitarra:69`
 
 ## js/juego/ruben-vista.js — 24 KB, 250 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_

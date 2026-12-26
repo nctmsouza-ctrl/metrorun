@@ -257,7 +257,7 @@ function avzContar(L){
     else if(e.t==="retira")toast("SE FUE · VUELVE, IGUAL DE HERIDO, CUANDO SE ACERQUEN","#e8dcc0",true);
     else if(e.t==="vuelve")radio("VOLVIÓ EL ARIETE","Volvió. Viene igual de herido que cuando lo dejaron.","#ff5060");
     else if(e.t==="balas"){const b=enMano(),[id,q]=b?jefeSuelta(b,C):[];if(id&&!st.inmovil&&Math.hypot(st.x-C.x,st.z-C.z)<C.radio){const n=b.add(id,q);if(n){recogido([MUNI[id].nombre+" ×"+n]);sfx("recoge");radio("LE CAYÓ MUNICIÓN","Se le cayeron los cargadores de los que ya lo enfrentaron. Son tuyos.","#83ffd7");}}}
-    else if(e.t==="derrota"){radio("CAYÓ EL ARIETE","Cayó. Ahora denle corriente a la Torre y es de ustedes.","#83ffd7");guarda=true;}
+    else if(e.t==="derrota"){radio("SE FUE EL ARIETE, HERIDO","Se fue. Ahora denle corriente a la Torre y es de ustedes.","#83ffd7");guarda=true;}
     else if(e.t==="vencido"){
       radio(C.nombre+" GANADA",avzTextoGanada(AVZ.a),"#83ffd7");
       addXP(enRed?e.xp[red.id]||0:C.xp);guarda=true;rubenTorreLista();

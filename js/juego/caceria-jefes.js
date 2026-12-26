@@ -9,9 +9,9 @@
 Object.assign(CAZ_.jefes,{
   ariete:{
     nombre:"Cacería del Ariete",restos:"Restos del Ariete",id:"caceria-ariete",
-    pide:"El Ariete no era uno solo. Hay otro por Pajaritos, al poniente de la torre, abriendo muros a cabezazos. Ese hueso para los golpes: a Nacho le sirve.",
-    donde:"por Pajaritos, al poniente de la torre médica",rompe:"los dos sacos de la espalda",sigue:"Sigan el pavimento roto hasta donde se esconde.",paga:"si le rompen los dos sacos",
-    suelta:{comun:["hueso",2],rara:["saco",1]},
+    pide:"El de la torre no quedó muerto. Anda herido por Pajaritos, al poniente, abriendo muros a cabezazos. Ese hueso para los golpes: a Nacho le sirve.",
+    donde:"por Pajaritos, al poniente de la torre médica",rompe:"los dos sacos de la espalda",sigue:"Sigan el pavimento roto hasta donde se esconde.",final:"Empujen la puerta con él, justo después del tercer golpe.",
+    suelta:{comun:["hueso",6],rara:["saco",3]},
     huellas:[[[-44,-18],[36,4],[10,6],[-66,2],[60,-2],[-101,73]],[[-108,28],[-98,-2],[-132,48],[-172,26],[-182,4]],[[-138,-18],[-120,32],[-156,-14],[-154,26],[-128,14]]],
     sale:[[-136,6],[-118,6],[-154,6],[-172,6],[-142,21],[-184,-4]], // donde aparece y hacia donde corre al escapar
     corre:{vel:9.5,seg:6,hunde:1.7},  // m/s, s como máximo, y s que tarda en hundirse
@@ -23,8 +23,8 @@ Object.assign(CAZ_.jefes,{
   tendido:{
     nombre:"Cacería del Tendido",restos:"Restos del Tendido",id:"caceria-tendido",
     pide:"Hay uno que anda por los techos entre la torre médica y la plaza, y donde pisa quema. El cobre que trae encima, Nacho lo hace resorte.",
-    donde:"de noche, entre la torre médica y la plaza",rompe:"los tres aisladores de arriba",sigue:"Sigan la quemadura y los cables hasta donde cayó.",paga:"si le revientan los tres aisladores",
-    suelta:{comun:["cobre",2],rara:["aislador",1]},
+    donde:"de noche, entre la torre médica y la plaza",rompe:"los tres aisladores de arriba",sigue:"Sigan la quemadura y los cables hasta donde cayó.",final:"Él sostiene los cables y cuenta. Bajen la palanca justo en el tres.",
+    suelta:{comun:["cobre",6],rara:["aislador",3]},
     huellas:[[[16,-80],[-110,-162],[8,-200],[-97,-94],[14,-150],[-119,-204]],[[-10,-190],[-34,-204],[-109,-160],[10,-170],[-101,-120]],[[-67,-133],[-28,-170],[-61,-169],[-45,-168],[-79,-153]]],
     corre:{saltos:2,seg:14,apaga:1.6}, // saltos de techo en techo, s como máximo, y s que tarda en apagarse
     guaridas:[
@@ -35,8 +35,8 @@ Object.assign(CAZ_.jefes,{
   sudario:{
     nombre:"Cacería del Sudario",restos:"Restos del Sudario",id:"caceria-sudario",
     pide:"Botaron máscaras cerca de la plaza, y nadie bota una máscara. Es él, que las junta. Ese plástico no deja pasar ni el olor: a Nacho le sirve.",
-    donde:"de noche, por la plaza",rompe:"todas las máscaras de la cabeza",sigue:"Sigan las tiras de plástico hasta donde se junta de nuevo.",paga:"si le quitan todas las máscaras",
-    suelta:{comun:["plastico",2],rara:["careta",1]},
+    donde:"de noche, por la plaza",rompe:"todas las máscaras de la cabeza",sigue:"Sigan las tiras de plástico hasta donde se junta de nuevo.",final:"Quédense con él y léanle su lista, nombre por nombre.",
+    suelta:{comun:["plastico",6],rara:["careta",3]},
     huellas:[[[101,-100],[59,-89],[133,-165],[149,-119],[84,-212],[108,-198]],[[250,-90],[235,-104],[240,-160],[219,-192],[213,-128]],[[262,-170],[256,-140],[293,-152],[270,-190],[262,-108]]],
     lejos:[24,46], // m de los jugadores a los que aparece
     guaridas:[
@@ -62,7 +62,7 @@ function cazSitioHuye(L,e,max=60){
 function cazDespeja(q){
   for(const e of enemies.slice()){
     if(!(e.hp>0)||e.intro||e.sen||cazQuien(e)===q)continue;
-    if(e.aho)CAZ_JEFE.ahogado.echa(e);else if(e.sud&&e.sud.acc!=="seva")sudSuelta(e,"seva");else if(e.ten&&e.ten.acc!=="seva")tenSuelta(e,"seva");
+    if(e.aho)CAZ_JEFE.ahogado.echa(e);else if(e.sud&&e.sud.acc!=="seva")sudSuelta(e,"seva");else if(e.ten&&e.ten.acc!=="seva")tenSuelta(e,"seva");else if(e.jx==="horapunta"&&!e.pes.turno)CAZ_JEFE.horapunta.echa(e);
   }
 }
 
@@ -91,7 +91,7 @@ CAZ_JEFE.ariete={
 /* ---- El Tendido ---- */
 const TEN_TRANSITO=["nace","agacha","vuela","aterriza","desciende","baja","pie","trepa","sube","corona","cae","derriba"]; // a medio salto o a media fachada: se termina antes de hacer otra cosa
 CAZ_JEFE.tendido={
-  abre:m=>cazTorre(m)&&(!LIN_ON||!!m.linea&&m.linea.fase===LIN_F.hecha&&m.linea.destino!=="baja"),get antes(){return LIN_ON?linDescansa()?"Lo bajaron del cable. Descansa.":"Primero, «La línea».":CAZ_TORRE;},noche:TEN.noche,deja:25,
+  abre:m=>cazTorre(m)&&(!LIN_ON||!!m.linea&&m.linea.fase===LIN_F.hecha),get antes(){return LIN_ON?"Primero, «La línea».":CAZ_TORRE;},noche:TEN.noche,deja:25,
   echa(e){if(e.ten.acc!=="seva")tenSuelta(e,"seva");},
   sale:()=>tendidoLlega(true),
   nace(G){const e=tendidoNace(G.x,G.z),a=e.ten;Object.assign(a.B,{x:G.x,y:34,z:G.z});a.arriba=1;tenTramo(e,"cae",{a:{x:G.x,y:groundYAt(G.x,G.z),z:G.z},T:1.3,sup:0});tenPoner(e,"cae");tenCuerpo(e);return e;}, // se deja caer desde la oscuridad
@@ -135,14 +135,11 @@ CAZ_JEFE.sudario={
   corre(e){const a=e.sud;if(!a.va){a.va=true;sudSuelta(e,"disuelve");}else if(a.t>=SUD.salta.disuelve)cazHuyo(e);return true;}
 };
 
-/* ---- atajos ---- ?mision=caceria-ariete, -pelea y -guarida */
-{
-  const con={fase:7,trato:"cambio"},seca={fase:3,destino:"grieta"};
-  for(const quien in CAZ_.jefes){
-    if(quien==="ahogado")continue;
-    const D=CAZ_.jefes[quien],en=(q,dx=0)=>()=>[q[0]+dx,groundYAt(q[0]+dx,q[1])+0.05,q[1],Math.PI/2],C=D.guaridas[0].camino;
-    Object.assign(CON_PRUEBA,{[D.id]:[con,en(D.huellas[0][0],-4),seca,,,,{quien}],[D.id+"-pelea"]:[con,en(D.huellas[2][0]),seca,,,,{quien,fase:CAZ_F.pelea,n:3}],
-      [D.id+"-guarida"]:[con,en(C[Math.max(0,C.length-4)]),seca,,,,{quien,fase:CAZ_F.huye,n:3,sale:C[0]}]});
-  }
+/* ---- atajos ---- ?mision=caceria-ariete, -pelea, -guarida y -final */
+function cazAtajos(quien){
+  const con={fase:7,trato:"cambio"},seca={fase:3,destino:"grieta"},D=CAZ_.jefes[quien],en=(q,dx=0)=>()=>[q[0]+dx,groundYAt(q[0]+dx,q[1])+0.05,q[1],Math.PI/2],C=D.guaridas[0].camino;
+  Object.assign(CON_PRUEBA,{[D.id]:[con,en(D.huellas[0][0],-4),seca,,,,{quien}],[D.id+"-pelea"]:[con,en(D.huellas[2][0]),seca,,,,{quien,fase:CAZ_F.pelea,n:3}],
+    [D.id+"-guarida"]:[con,en(C[Math.max(0,C.length-4)]),seca,,,,{quien,fase:CAZ_F.huye,n:3,sale:C[0]}],[D.id+"-final"]:[con,en(C[Math.max(0,C.length-3)]),seca,,,,{quien,fase:CAZ_F.huye,n:3,sale:C[0],vida:0.02}]});
   CON_PRUEBAS.splice(0,CON_PRUEBAS.length,...Object.keys(CON_PRUEBA));
 }
+for(const q in CAZ_.jefes)if(q!=="ahogado")cazAtajos(q);

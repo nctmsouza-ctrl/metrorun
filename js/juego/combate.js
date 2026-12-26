@@ -296,15 +296,20 @@ function killEnemy(e,j=players[0]){
   if(redMundo){redPremio(e,j);return;} // en el servidor
   premioEnemigo(e,xpEnemigo(e,prog),true);
 }
+// un jefe que se va herido en vez de caer (cazTope, caceria.js): paga igual, a los que estaban cerca
+function seVaEnemigo(e){
+  const j=players.reduce((m,q)=>!m||Math.hypot(q.st.x-e.x,q.st.z-e.z)<Math.hypot(m.st.x-e.x,m.st.z-e.z)?q:m,null);removeEnemy(e);if(!j)return;comMuere(e,j);
+  if(redMundo)redPremio(e,j,1);else premioEnemigo(e,xpEnemigo(e,prog),true,1);
+}
 // lo que recibe el jugador de este PC. mia: lo mató él (la munición es para quien lo mata; la XP, para todos los que estaban cerca)
-function premioEnemigo(e,xp,mia){
+function premioEnemigo(e,xp,mia,fue){
   if(e.jx&&JEFX[e.jx].sinPremio)return; // Elisa: por eso no se gana nada
   if(mia){prog.kills++;sueltaMunicion(e);habMuerte();}
   sueltaBotin(e); // materiales: compartidos, a todos los que reciben la XP
   popup("+"+xp+" XP",e.x,e.y+e.h+0.8,e.z,"#22e8ff");
   addXP(xp);
   if(e.isBoss){
-    toast("DERROTADO: "+e.name,"#ffd25a");
+    toast(fue?"SE FUE, HERIDO: "+e.name.toUpperCase():"DERROTADO: "+e.name,"#ffd25a",!!fue);
     tone(220,520,0.35,"triangle",0.06);
   }
 }

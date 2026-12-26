@@ -42,7 +42,7 @@ function misionesNuevas(g){
 // deja el mapa como lo tiene esta sala. Va antes de mover a sus jugadores
 function misionesPoner(w,dt){
   const m=w.mis;
-  MISR.zona=m.zona;MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;MISR.conductor=m.conductor;MISR.intro=m.intro;MISR.filtro=m.filtro;MISR.linea=m.linea;MISR.senal=m.senal;MISR.caceria=m.caceria;conCajas(m.conductor);maqCaja(m.resc);trenCajas(m.conductor,w.alijo);viaPoner(m.estanque);filReja(m.filtro);
+  MISR.zona=m.zona;MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;MISR.conductor=m.conductor;MISR.intro=m.intro;MISR.filtro=m.filtro;MISR.linea=m.linea;MISR.senal=m.senal;MISR.caceria=m.caceria;conCajas(m.conductor);maqCaja(m.resc);trenCajas(m.conductor,w.alijo);viaPoner(m.estanque);filReja(m.filtro);cfinCajas(m.caceria);
   for(const c of m.torre.accesos)avzCaja(m.torre,c);
   avzAscCaja(m.torre);ptaCajas(m.torre);
   avanzadaSegura(m.torre);
