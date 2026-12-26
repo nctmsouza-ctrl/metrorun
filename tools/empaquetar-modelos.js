@@ -5,7 +5,7 @@
 // Uso: npm run modelos [nombre ...]   (después de regenerar un .glb con Blender; ver tools/blender/)
 // modelos/ está en .agentignore: las IA no deben leer ese archivo (son datos, no código).
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto'), { spawnSync } = require('child_process');
-const { comprime, cvmAbre, CVM } = require('./modelos-codec'), { livianas } = require('./modelos-lod');
+const { comprime, cvmAbre, CVM } = require('./modelos-codec'), { livianas } = require('./modelos-lod'), { relleno } = require('./modelos-relleno');
 const dir = path.join(__dirname, '..', 'modelos'), cache = path.join(dir, '.cache');
 const CRF = [20, 22, 24];      // calidad AVIF de [color, relieve, material]: menor = mejor
 const BITS = { pos: 14, normal: 9, color: 5 }; // el color por vértice solo se ve mientras cargan las texturas
@@ -24,20 +24,42 @@ function ancho(b) {
   if (b.toString('latin1', 0, 4) === 'RIFF') { const t = b.toString('latin1', 12, 16); return t === 'VP8 ' ? b.readUInt16LE(26) & 0x3fff : t === 'VP8L' ? (b.readUInt16LE(21) & 0x3fff) + 1 : b.readUIntLE(24, 3) + 1; }
   for (let i = 2; i < b.length;) { const m = b[i + 1]; if (m >= 0xc0 && m <= 0xc3) return b.readUInt16BE(i + 7); i += 2 + b.readUInt16BE(i + 2); }
 }
-function avif(im, k) {
-  const h = crypto.createHash('sha1').update(im.bytes).update('v1-' + CRF[k]).digest('hex'), f = path.join(cache, h + '.avif');
+function avif(im, k, crf = CRF[k]) {
+  const h = crypto.createHash('sha1').update(im.bytes).update('v1-' + crf).digest('hex'), f = path.join(cache, h + '.avif');
   if (!fs.existsSync(f)) {
     fs.mkdirSync(cache, { recursive: true });
-    const t = path.join(os.tmpdir(), h + (im.mime === 'image/webp' ? '.webp' : '.jpg')); fs.writeFileSync(t, im.bytes);
-    const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', t, '-vf', 'scale=out_color_matrix=bt601:out_range=pc:flags=accurate_rnd+full_chroma_int+lanczos,format=yuv420p', '-c:v', 'libaom-av1', '-still-picture', '1', '-cpu-used', '3', '-crf', String(CRF[k]), '-b:v', '0',
+    const t = path.join(os.tmpdir(), h + (({ 'image/webp': '.webp', 'image/png': '.png' })[im.mime] || '.jpg')); fs.writeFileSync(t, im.bytes);
+    const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', t, '-vf', 'scale=out_color_matrix=bt601:out_range=pc:flags=accurate_rnd+full_chroma_int+lanczos,format=yuv420p', '-c:v', 'libaom-av1', '-still-picture', '1', '-cpu-used', '3', '-crf', String(crf), '-b:v', '0',
       '-color_range', 'pc', '-colorspace', 'smpte170m', '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', f]);
     fs.unlinkSync(t); if (r.status !== 0) { fs.rmSync(f, { force: true }); throw new Error('ffmpeg no pudo pasar una textura a AVIF: ' + (r.error ? r.error.message : r.stderr)); }
   }
   const b = fs.readFileSync(f); return b.length < im.bytes.length ? { mime: 'image/avif', bytes: b } : im;
 }
 
-function empaca(nombre, carpeta = dir, liviano = /^(p_|prop_|mano_)/.test(nombre)) {
-  const G = leeGlb(path.join(carpeta, nombre + '.glb')), n = G.pos.length / 3, img = G.img.map(avif), mP = (1 << BITS.pos) - 1, q = [0, 1, 2].map(k => (G.max[k] - G.min[k]) / mP);
+// afina: {tri, error, crf} alivia la copia empaquetada (el .glb no se toca): limpia lo que ningún triángulo usa de cada textura (modelos-relleno.js), le da otra calidad AVIF
+// a cada una y junta los triángulos que no se distinguen, sin correr nunca la superficie más que error (fracción del largo del modelo)
+function menos(G, tri, error, giro = 5) {
+  const n = G.pos.length / 3, ids = new Map(), P = [], wp = new Int32Array(n), q = [0, 1, 2].map(k => (G.max[k] - G.min[k]) / 65535);
+  for (let i = 0; i < n; i++) { const p = [G.pos[i * 3], G.pos[i * 3 + 1], G.pos[i * 3 + 2]], c = p.join(); if (!ids.has(c)) { ids.set(c, ids.size); P.push(...p); } wp[i] = ids.get(c); }
+  const T = livianas({ wp, P, q, np: ids.size, T: G.ix, U: G.uv, nor: G.nor, giro: Math.cos(giro * Math.PI / 180) }, [[tri, error]], () => 0)[0].T, va = new Map(), ix = Uint32Array.from(T, v => va.has(v) ? va.get(v) : (va.set(v, va.size), va.size - 1)), de = [...va.keys()];
+  const saca = (A, z) => A && A.constructor.from({ length: de.length * z }, (_, i) => A[de[i / z | 0] * z + i % z]);
+  return { ...G, ix, junta: Uint32Array.from(T), pos: saca(G.pos, 3), nor: saca(G.nor, 3), uv: saca(G.uv, 2), col: saca(G.col, 4), si: saca(G.si, 4), sw: saca(G.sw, 4) };
+}
+
+// textura sin el relleno del horno, como PNG
+function limpia(im, G, listas) {
+  const h = crypto.createHash('sha1').update(im.bytes).update(G.uv); listas.forEach(l => h.update(l)); const f = path.join(cache, h.digest('hex') + '.png');
+  if (!fs.existsSync(f)) {
+    fs.mkdirSync(cache, { recursive: true }); const t = f + '.origen'; fs.writeFileSync(t, im.bytes); const corre = (a, o) => { const r = spawnSync('ffmpeg', ['-v', 'error', '-y', ...a], { maxBuffer: 1e9, ...o }); if (r.status !== 0) throw new Error('ffmpeg no pudo limpiar una textura: ' + (r.error ? r.error.message : r.stderr)); return r.stdout; };
+    const px = corre(['-i', t, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']), w = ancho(im.bytes); corre(['-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', w + 'x' + px.length / 3 / w, '-i', '-', f], { input: relleno(px, w, px.length / 3 / w, G.uv, listas).px }); fs.unlinkSync(t);
+  }
+  return { mime: 'image/png', bytes: fs.readFileSync(f) };
+}
+
+function empaca(nombre, carpeta = dir, liviano = /^(p_|prop_|mano_)/.test(nombre), afina = {}) {
+  let G = leeGlb(path.join(carpeta, nombre + '.glb')), imgs = G.img; const G0 = G; if (afina.tri) G = menos(G, afina.tri, afina.error, afina.giro);
+  if (afina.crf) imgs = imgs.map(im => limpia(im, G0, [G0.ix, ...(afina.tri ? [G.junta] : [])]));
+  const n = G.pos.length / 3, img = imgs.map((im, k) => avif(im, k, afina.crf?.[k])), mP = (1 << BITS.pos) - 1, q = [0, 1, 2].map(k => (G.max[k] - G.min[k]) / mP);
   const bu = G.img.length ? Math.ceil(Math.log2(Math.max(...G.img.map(i => ancho(i.bytes))))) + 2 : 12, bk = G.img.length >= 3 ? BITS.color : 8, mU = (1 << bu) - 1, mK = (1 << bk) - 1;
   const M = { wp: new Int32Array(n), U: Array.from(G.uv, x => Math.round(x * mU / 65535)), N: new Int32Array(n * 2), K: Array.from(G.col, x => Math.round(x * mK / 255)), Si: G.si, Sw: G.sw, q, bn: BITS.normal, bj: G.huesos?.length > 128 ? 8 : G.huesos?.length > 64 ? 7 : 6, lods: [] }, ids = new Map(), P = [], o = [0, 0];
   for (let i = 0; i < n; i++) { const p = [0, 1, 2].map(k => Math.round(G.pos[i * 3 + k] * mP / 65535)), c = p.join(); if (!ids.has(c)) { ids.set(c, ids.size); P.push(...p); } M.wp[i] = ids.get(c);

@@ -18,3 +18,5 @@ Carpetas de trabajo fijas: `/root/w` (estos archivos), `/root/w/rig` (`hace_g.py
 **El Abrazo** (1 unidad = 1/40 m): `AB.py` (cuerpo, con los brazos abiertos y lejos: el juego los cruza) y `CZ='[0,16.5,77]' python3 EH.py` (cabeza); `sh hornea_ab.sh`, unos 4 minutos; después `H=.3 VE=1 python3 AB.py` y `rig/hace_ab.py`. En los pesos, manos y antebrazos solo pueden seguir a su brazo: si no, un dedo se queda pegado a la pierna. Piernas y tronco, motor de las bestias; brazos, `pesadillas-abrazo-vista.js`.
 
 Los Recados salieron el 2026-12-25; respaldo en git (4040528).
+
+- Peso: `node tools/empaquetar-trajes.js t_p_<nombre>` alivia la copia que baja el juego según `AFINA` (limpia el relleno de las texturas y, en El Tabique y El Ovillo, junta triángulos sin mover el sombreado). El .glb queda intacto. El Ovillo y El Pliegue siguen sobre los 3 MB: bajar más se nota.
