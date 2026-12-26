@@ -53,7 +53,7 @@ function tabEstanque(A,m){
   const e=m.estanque;
   return{id:"estanque",de:"Catalina",nombre:"Agua",donde:TAB_EV,pide:"Queda agua para un día. Marín dejó la bomba de la Cámara 3 a medio armar, en La Colonia.",
     estado:e.fase===3?"hecha":e.fase||e.sello||e.leida?"va":"hay",
-    ahora:()=>e.fase===5?e.av<1?"Bajen a la grieta, en el fondo de la piscina B, y tápenla.":"Decidan qué hacer con él, abajo, junto a la grieta.":e.fase===4?"Uno gira la llave junto a la escalera para secar la calle. El resto, que no se le acerque.":e.fase===2?"¡Se abrió la pared! Suban con el agua.":e.fase===1?"La bomba está armada. Lleguen a la palanca sin correr ni disparar.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
+    ahora:()=>e.fase===4?"Cierren el desagüe con la tapa: cuélguenla de la grúa y calmen la corriente con los volantes.":e.fase===2?"Con el agua alta casi no se le ve. Cuando la cámara se seca queda tirado: denle en la cara.":e.fase===1?"La bomba está armada. Lleguen a la palanca sin correr ni disparar.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
     paga:()=>"+"+EQ_.xp+" XP y agua en la llave"};
 }
 function tabLinea(A,m){

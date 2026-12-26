@@ -104,19 +104,21 @@ Atajos: `?mision=turno-aire`, `turno-porton`, `turno-verdad`. Prueba en red: `te
 
 Probar directo: `?mision=conductor` (boca del túnel), `conductor-refugio` (con él ya a salvo), `conductor-tren` (en el andén, todo listo para probar el tren y verlo llegar), `conductor-topos` (cerca del campamento, con lo del trato en el alijo), `conductor-quita` y `conductor-cambio` (el túnel después de cada decisión); no tocan la partida guardada. Pruebas: `node tests/conductor.js`, `node tests/red-conductor.js`.
 
-### «Agua», la Cámara de Bombeo (rehecha 2026-12-25, por jugar)
+### «Agua», la Cámara de Bombeo (rehecha de nuevo 2026-12-26, por jugar)
 
-Es la **segunda** misión: se abre al ganar la torre. Antes de ir, la llave de la enfermería está seca y hay una fila de baldes hasta el pozo (`agua-vista.js`). Abajo, El Ahogado tapa una grieta con el cuerpo, de espaldas, y mueve la cabeza cuando se gira una compuerta.
-1. **Silencio:** con la bomba armada, él oye: correr, disparar o pegarle lo despierta (`oye`); si la palanca la parte alguien antes, la llave de arriba seca más rápido (`bomba`).
-2. **La calle:** se abre la pared, el agua sube y te levanta con él nadando abajo. Arriba la calle está inundada: en el agua es rápido y se hunde; con alguien en la llave se seca, se arrastra y muestra la cara. Con la llave cerrada del todo se queda mirándola unos segundos (no se explica: está dibujado en el muro).
-3. **La grieta:** aquí no muere. Al 8 % de vida vuelve abajo, y alguien se pone en su lugar 34 s (`aguanta`), mientras Rubén dice «Aguanta un poco más». Al lado queda su radio, con la voz de Rubén.
-4. **Voto sin apuro:** **E dejarlo tapando** (PM-01 tiene agua, Catalina limpia cartuchos con 240 s, y él a veces sale) o **Q cerrar la llave** (descansa y no vuelve ni en cacería, deja goma y válvulas, y Los Topos cobran el doble). Se guarda en `estanque.destino`; las partidas viejas pasan solas («refugio» a `grieta`, «colonia» a `cierra`).
+Es la **segunda** misión: se abre al ganar la torre. Antes de ir, la llave de la enfermería está seca y hay una fila de baldes hasta el pozo (`agua-vista.js`). El agua se va por el desagüe del muro sur, y El Ahogado está metido ahí de espaldas: él es el tapón. **Nadie queda nunca bajo el agua** (`estanqueNada`, regla de Matías): donde se pisa llega a la cintura, y en lo hondo la corriente lo lleva a uno a una escalera en unos segundos, golpeado.
+1. **Silencio:** con la bomba armada, él oye: correr, disparar o pegarle lo despierta (`oye`). Si despierta antes de la palanca, la cámara se vacía más lento (`bomba`).
+2. **La pelea (fase 2, `estanque-camara.js` y `jefe-ahogado-camara.js`):** con el agua alta nada por abajo (se ve la sombra), se cuelga del borde, salta por encima de la sala central y manda olas. Suelto, el agua se va: al secarse queda tirado, con la cara abierta, y se arrastra a tapar de nuevo. Sostener un volante la vacía más rápido. Pierde como mucho 21 % de la vida por vuelta (`aguanta`).
+3. **Escapa herido:** al 40 % (`rinde`) el agua se lo lleva. Se agarra del pilar, se le suelta la tapa y se oye el silbido con que don Mario llamaba a su perro.
+4. **El desagüe (fase 4):** su tapa es más ancha que la boca. Botonera (sala central) para traer la grúa, enganchar en el pilar, llevarla al muro, calmar la corriente con un volante y sostenerla abajo hasta que la presión la pega. El agua que queda es el tiempo; si se vacía, la bomba ceba de nuevo. Uno solo alcanza; en grupo es más rápido.
 
-En la base la llave corre, Catalina se lava las manos y se oye un motor lejos. Números en `CONFIG.estanque`; reglas en `estanque.js` y `jefe-ahogado.js`. Las frases nuevas están solo escritas, sin voz.
+Después la radio de él queda en el pilar, PM-01 tiene agua y Catalina limpia cartuchos con 240 s. No hay voto: se guarda siempre `destino` `grieta`; `cierra` queda solo en partidas viejas.
+
+En la base la llave corre, Catalina se lava las manos y se oye un motor lejos. Números en `CONFIG.estanque`; reglas en los archivos de arriba y `estanque.js`; lo que se ve, en `estanque-camara-vista.js`.
 
 **Dónde quedó el pozo:** en el Maipú real va en la explanada de La Colonia (x 36–80, z 190–214), porque donde estaba lo tapaban la vereda y las casas. Para moverlo basta `CONFIG.estanque.real` (hoyo, y zona y tapas del Ahogado durante la misión); el cambio va solo en el commit d214070. `node tests/estanque.js` comprueba que se baja y se sube.
 
-Atajos, no guardan: `?mision=bombeo`, `bombeo-palanca`, `bombeo-llave` (la pelea), `bombeo-grieta`, `bombeo-tapa` y `bombeo-cierra` (después de cada decisión).
+Atajos, no guardan: `?mision=bombeo`, `bombeo-palanca`, `bombeo-pelea`, `bombeo-desague`, `bombeo-tunel` (el túnel ya seco) y `bombeo-cierra` (una partida vieja).
 
 ### «La línea», El Tendido (nueva, 2026-12-25, por jugar)
 

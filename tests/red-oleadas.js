@@ -20,10 +20,11 @@ const T = evaluar(`(()=>{const C=AVZ_.torre,t=w.mis.torre;for(const j of js){pon
   pon(js[0],z.x,0.1,z.z+5);z.hp=1;js[0].golpes.push([z.id,50,0,0,0,0]);const c=corre(1,false);
   return{ola:a.ev.filter(e=>e[1].t==="ola").map(e=>e[1].n),vivos:vivos.length,cerca,vida,fase:t.fase,olas2:b.ev.filter(e=>e[1].t==="ola").length,llega,vencido:t.vencido,puerta:c.ev.filter(e=>e[1].t==="puerta").length,siguen:w.enemigos.filter(e=>e.ola==="torre").length,msPeor:Math.round(Math.max(a.peor,b.peor))};})()`);
 prueba('torre', T.ola.length > 0 && T.vivos > 0 && T.cerca < 12 && T.fase === 2 && T.llega && T.vencido && T.puerta === 1 && T.siguen === 0, T);
-const E = evaluar(`(()=>{const m=w.mis,e=m.estanque,h=EQ_.hoyo;for(const j of js){j.st.invuln=1e9;pon(j,EV_P.palanca.x-1-j.id*0.5,EV_P.palanca.y+0.1,EV_P.palanca.z);}
-  e.fase=2;const antes=w.enemigos.length,n=redEnMundo(w,js,()=>estanqueHorda(e));const a=corre(6,false);for(const j of js)pon(j,(h.x0+h.x1)/2+j.id*2,0.1,h.z0-12);const b=corre(12,false);
-  return{n,antes,despues:w.enemigos.length,fase:e.fase,ev:[...a.ev,...b.ev].map(q=>q[1].t),cerca:w.enemigos.filter(z=>z.hp>0&&Math.hypot(z.x-js[0].st.x,z.z-js[0].st.z)<25).length,vida:js.map(j=>Math.round(j.st.hp)),msPeor:Math.round(Math.max(a.peor,b.peor))};})()`);
-prueba('estanque', E.fase === 4 && E.n > 0 && E.ev.includes('afuera') && E.cerca > 0, E);
+// la pelea de «Agua» con la sala llena: él sale del desagüe, el agua sube y todos siguen dentro del tope de tiempo
+const E = evaluar(`(()=>{const m=w.mis,e=m.estanque;for(const z of w.enemigos.slice())redEnMundo(w,js,()=>removeEnemy(z));for(const j of js){j.st.invuln=1e9;pon(j,esqX(20+j.id),EQ_.pasillo+0.1,esqZ(8));}
+  e.fase=1;corre(1,false);redEnMundo(w,js,()=>{e.bomba=true;camParte(e);});const a=corre(14,false),z=w.enemigos.find(q=>q.aho);
+  return{fase:e.fase,acc:z&&z.aho.acc,h:e.h,pozo:!!z&&enPozo(z.x,z.z),msPeor:Math.round(a.peor)};})()`);
+prueba('estanque', E.fase === 2 && ['nada', 'borde', 'salta', 'oleaje'].includes(E.acc) && E.pozo && E.h > -5.5, E);
 // un zombi bota a uno de verdad: queda caído, los demás lo levantan; si nadie ayuda, muere y vuelve en PM-01
 const C = evaluar(`(()=>{const [a,b]=js,paso=s=>{for(let i=0;i<s*20;i++)redPasoCiclo(w,js,0.05);};for(const j of js)pon(j,-716,0.1,20);pon(js[2],0,0.1,0);
   const bota=()=>redEnMundo(w,js,()=>{a.st.invuln=0;hurt(1e4,a);});bota();paso(0.1);const r={cae:a.caida&&a.caida.k,vida:a.st.hp,quieto:a.st.inmovil};

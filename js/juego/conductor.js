@@ -198,13 +198,13 @@ const _enPozo=(u,v,y,a)=>{const p=evDe(u,v,y);return[p.x,p.y,p.z,a];},_conSeca=(
 const CON_ENTRA=[conX(2.4),0.05,conZ(3.5),0],_conAnden=[CN_.anden.x,CN_.anden.y+0.05,CN_.anden.z+2,Math.PI];
 const CON_PRUEBA={conductor:[{abierta:true,bo:4},CON_ENTRA],"conductor-refugio":[{fase:5},_conAnden],"conductor-topos":[{fase:5,derr:[1,1,1]},[conX(3),0.05,conZ(192),0]],
   "conductor-quita":[{fase:7,trato:"quita"},CON_ENTRA],"conductor-cambio":[{fase:7,trato:"cambio"},CON_ENTRA],"conductor-tren":[{fase:5,derr:[1,1,1],puesta:true,ver:1},[CN_.anden.x,CN_.anden.y+0.05,-97,0]],
-  // la Cámara de Bombeo, con «Último turno» hecho: arriba de la escalera, con la bomba armada junto a la palanca, en la llave, y en el túnel ya seco con cada decisión
+  // la Cámara de Bombeo, con «Último turno» hecho: arriba de la escalera, con la bomba armada junto a la palanca, la pelea, el desagüe abierto, y en el túnel ya seco (bombeo-cierra: como quedaba en las partidas de antes)
   bombeo:[{fase:7,trato:"cambio"},()=>_enPozo(10.2,-4,0.2,Math.PI),{}],"bombeo-palanca":[{fase:7,trato:"cambio"},()=>_enPozo(35.2,13,EQ_.pasillo+0.6,-Math.PI/2),{fase:1,nivel:0,sello:true,leida:true}],
-  "bombeo-llave":[{fase:7,trato:"cambio"},()=>_enPozo(12.7,-4.4,0.2,Math.PI),{fase:4,calle:1,sello:true,leida:true,rota:true,bomba:true}],
-  "bombeo-grieta":[{fase:7,trato:"cambio"},()=>_enPozo(34,18,EQ_.fondo+0.05,-2.4),{fase:5,sello:true,leida:true}],
-  "bombeo-tapa":[{fase:7,trato:"cambio"},_conSeca,{fase:3,destino:"grieta"}],"bombeo-cierra":[{fase:7,trato:"cambio"},_conSeca,{fase:3,destino:"cierra"}]},CON_PRUEBAS=Object.keys(CON_PRUEBA);
+  "bombeo-pelea":[{fase:7,trato:"cambio"},()=>_enPozo(22,10,EQ_.pasillo+0.05,-Math.PI/2),{fase:1,nivel:0,sello:true,leida:true,parte:1}],
+  "bombeo-desague":[{fase:7,trato:"cambio"},()=>_enPozo(24.6,14,EQ_.pasillo+0.05,-Math.PI/2),{fase:4,sello:true,leida:true}],
+  "bombeo-tunel":[{fase:7,trato:"cambio"},_conSeca,{fase:3,destino:"grieta"}],"bombeo-cierra":[{fase:7,trato:"cambio"},_conSeca,{fase:3,destino:"cierra"}]},CON_PRUEBAS=Object.keys(CON_PRUEBA);
 // A: el alijo de la sala
 function conPrueba(que,A){if(que==="conductor-topos"&&A)for(const [id,n] of Object.entries(topoCobra()))A.stock[id]=(A.stock[id]||0)+n;if(A)DLG_PRUEBA[que]?.[1](A);return nuevoConductor(CON_PRUEBA[que][0]);} // DLG_PRUEBA: dialogos.js
 const conPruebaEn=que=>{const a=CON_PRUEBA[que][1];return typeof a==="function"?a():a;};
 // cómo parte la Cámara de Bombeo en esos atajos; null en los que no la tocan
-function conPruebaPozo(que){const g=CON_PRUEBA[que]?.[2];if(!g)return null;const e=nuevoEstanque(g);if(g.fase===4)Object.assign(e,{fase:4,calle:1});return e;}
+function conPruebaPozo(que){const g=CON_PRUEBA[que]?.[2];if(!g)return null;const e=nuevoEstanque(g);if(g.parte){e.bomba=true;camParte(e);}return e;}

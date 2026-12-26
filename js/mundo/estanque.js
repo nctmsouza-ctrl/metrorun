@@ -84,8 +84,8 @@ function estanqueConstruir(){
     for(let k=0;k<3;k++)esqTubo([u-0.14+k*0.14,3.4,v],[u-0.3+k*0.26+R()*0.2,3.9+R()*0.5,v+(R()-0.5)*0.5],0.018,OXI,5);
   }
   for(const v of [4.6,22.6]){esqB(1.2,42.8,3,3.3,v-0.14,v+0.14,FE,FE,false);esqB(1.2,42.8,3.3,3.36,v-0.24,v+0.24,OXI,OXI,false);}
-  esqB(12.8,13.2,3.36,3.7,4.3,22.9,AMA,AMA,false);                                        // carro de la grúa
-  esqTubo([13,3.4,15.5],[13,-1.2,15.5],0.025,NEG,5);esqTubo([13,-1.2,15.5],[13,-1.7,15.5],0.09,AMA,8);
+  // peldaños de fierro: suben del agua al pasillo norte, al pilar de la palanca y a la sala central (EV_PELD, js/juego/estanque.js). La grúa que corre por las vigas está en estanque-camara-vista.js
+  for(const [u,v,hu,y1] of [[14,4.04,1,P],[30,4.04,1,P],[36,10.96,1,P+0.55],[26.04,8.4,0,P]])for(let y=F+0.35;y<y1;y+=0.36)esqTubo(hu?[u-0.24,y,v+0.09]:[u,y,v-0.24],hu?[u+0.24,y,v+0.09]:[u,y,v+0.24],0.022,OXI,6);
   brokenSlab(R,esqX(27),3.05,esqZ(21.4),5.5,2.6,0.22,-0.35,-0.5,0x585c60);
   brokenSlab(R,esqX(5),F+0.25,esqZ(19.4),3.4,1.9,0.24,0.5,0.14,0x54585c);
   esqC(4.6,8,F,F+0.55,18.4,20.6);

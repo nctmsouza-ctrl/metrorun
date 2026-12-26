@@ -28,7 +28,7 @@ function misionesGuardadas(g){
     const E=t.escondites,vale=q=>{const p=E[q.id];return p&&q.lugares.some(l=>l.piso===p.piso&&l.pista===p.pista&&Math.hypot(C.x+l.x-p.x,C.z+l.z-p.z)<0.1);};
     if(E&&C.baterias.every(vale))r.torre.escondites=Object.fromEntries(C.baterias.map(q=>{const p=E[q.id];return[q.id,{piso:p.piso,x:p.x,y:MT.y(p.piso),z:p.z,pista:p.pista}];}));
   }
-  if(e&&[0,1,2,3,4,5].includes(e.fase)&&[0,1,2].includes(e.nivel))r.estanque={fase:e.fase,nivel:e.nivel,sello:!!e.sello,leida:!!e.leida,rota:!!e.rota,destino:eqLado(e.destino),av:e.av>=1?1:0,oida:!!e.oida,bomba:!!e.bomba};
+  if(e&&[0,1,2,3,4,5].includes(e.fase)&&[0,1,2].includes(e.nivel))r.estanque={fase:e.fase,nivel:e.nivel,sello:!!e.sello,leida:!!e.leida,destino:eqLado(e.destino),oida:!!e.oida,bomba:!!e.bomba};
   r.intro=g&&g.intro;r.conductor=g&&g.conductor;r.filtro=g&&g.filtro;r.linea=g&&g.linea;r.senal=g&&g.senal;r.resc=g&&g.resc; // nuevoConductor, nuevoFiltro y nuevaSenal solo toman de ahí lo que tiene sentido
   return r;
 }
@@ -75,7 +75,7 @@ function misionUsar(m,j,[mis,que,dato],js,ev){
   if(mis==="linea"){const r=linUsar(m.linea,j,que,dato);if(r)ev.push(r);return;}
   if(mis==="senal"){const r=senUsar(m.senal,j,que,dato);if(r)ev.push(r);return;}
   if(mis==="caceria"){const r=cazUsar(m.caceria,j,que,dato);if(r)ev.push(r);return;}
-  if(que==="suelta"){if(hay){hay.trabajos.delete(j.id);hay.pta?.at.delete(j.id);}return;}
+  if(que==="suelta"){if(hay){hay.trabajos.delete(j.id);hay.pta?.at.delete(j.id);hay.at?.delete(j.id);}return;}
   if(que==="fin"){ // terminó su minijuego (dato 1: lo ganó). Nadie lo gana en un instante
     const w=hay&&hay.trabajos.get(j.id);
     if(w&&!w.juego.fin)w.juego.fin=dato===1&&w.juego.t>0.4?"gana":"falla";
@@ -134,7 +134,7 @@ function redPasoMisiones(w,js,dt){
     for(const e of ev.torre)if(e.t==="vencido")e.xp=misionXP(AVZ_.torre,AVZ_.torre.xp,js);
     for(const e of ev.estanque){
       if(e.t==="andando")e.xp=misionXP({x:(h.x0+h.x1)/2,z:(h.z0+h.z1)/2},EQ_.xp,js);
-      else if(e.t==="ahogo")hurt(EQ_.ahogo.dano,e.j);
+      else if(e.t==="ahogo")hurt(e.dano,e.j);
     }
     for(const k in ev)for(const e of ev[k])m.ev.push([k,{...e,j:e.j?e.j.id:undefined,q:e.q?e.q.id:undefined}]);
   });
