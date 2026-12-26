@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/bestias-sonido.js — cómo suenan La Zancuda y El Portón, y lo que se siente al lado: pisadas, golpes, aliento, rugidos y temblor de cámara.
+/* Metrorunners · js/juego/bestias-sonido.js — cómo suenan La Prometida y El Portón, y lo que se siente al lado: pisadas, golpes, aliento, rugidos y temblor de cámara.
    Hecho aquí mismo con ruido y tonos graves, encima de las grabaciones que haya (pisaGigante, escombro, muereGigante). Nada agudo. Se oyen de más lejos que cualquier otra criatura.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";

@@ -53,18 +53,20 @@ function rescRastro(p,o,dt,js,ev){
   });
 }
 
-/* ---- para probarlo sin jugar lo anterior ---- ?mision=catalina (en la calle, recién salidos) · catalina-torre (en el patio de City Point, con todas las pistas) · catalina-piso (en su mismo piso) y catalina-adios (con la oleada ya botada, para decidir). El octavo dato es lo que ya saben */
+/* ---- para probarlo sin jugar lo anterior ---- ?mision=catalina (en la calle, recién salidos) · catalina-torre (en el patio de City Point, con todas las pistas) · catalina-piso (en su mismo piso) y catalina-adios (con la oleada ya botada, para decidir) · nacho (en la rampa del Mercado, con Catalina ya en casa) y nacho-sala (a su lado). El octavo dato es lo que ya saben */
 {
   const T=RSC_.quienes.medica.pistas.map(q=>q.id);
   Object.assign(CON_PRUEBA,{
     catalina:[{},()=>[RESC_PM.x-9,groundYAt(RESC_PM.x-9,RESC_PM.z)+0.05,RESC_PM.z,Math.PI/2],,,,,,{}],
     "catalina-torre":[{},[-21,0.2,-110,Math.PI/2],,,,,,{pistas:T}],
-    "catalina-piso":[{},[-62,19.95,-119.5,-Math.PI/2],,,,,,{pistas:T}],"catalina-adios":[{},[-41.6,19.95,-123,-Math.PI/2],,,,,,{pistas:T,adios:1}]});
+    "catalina-piso":[{},[-62,19.95,-119.5,-Math.PI/2],,,,,,{pistas:T}],"catalina-adios":[{},[-41.6,19.95,-123,-Math.PI/2],,,,,,{pistas:T,adios:1}],
+    nacho:[{},()=>{const [x,z]=msMundo(MSU.R[0],-7,2.7);return[x,groundYAt(x,z,1)+0.05,z,-2];},,,,,,{nacho:1}],"nacho-sala":[{},()=>{const [x,z]=msMer(69.8,46.5);return[x,MSU.F+0.05,z,Math.PI];},,,,,,{nacho:1}]});
   CON_PRUEBAS.splice(0,CON_PRUEBAS.length,...Object.keys(CON_PRUEBA));
 }
 // cómo parte en los atajos; null en los que no la tocan. A: el alijo, donde ella todavía no puede estar
 function conPruebaResc(que,A){
   const g=CON_PRUEBA[que]?.[7];if(!g)return null;
+  if(g.nacho){if(A)A.gente=[...A.gente.filter(o=>o!=="mecanico"&&o!=="medica"),"medica"];return nuevoRescate(null);}
   if(A)A.gente=A.gente.filter(o=>o!=="medica");
   const p=nuevoRescate({medica:g});if(g.adios)p.q.medica.f=RESC_FASE.adios;return p;
 }

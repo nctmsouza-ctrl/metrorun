@@ -22,13 +22,14 @@ const SINT={corre:"Ese dron es mío: por ahí te veo. Corre, y no aflojí. Sigue
 for(const [,ev,f] of saca("js/juego/intro-vista.js","INT_RADIO",{teclaVe:k=>TEC[k]}))pon("r_huida_"+ev,r,f(),SINT[ev],"urge");
 ["¡Para el otro lado! ¡Date la vuelta!","Por ahí no. ¡A tu izquierda!","Por ahí no. ¡A tu derecha!","¿Por qué parái? Los tení encima. ¡Muévete!"].forEach((t,i)=>pon("r_corrige_"+i,r,t,"","urge"));
 {const V=saca("js/juego/intro-dron.js","INT_VE");for(const k in V)pon("r_ve_"+k,r,V[k],"","urge");}
-["La bengala cayó al lado suyo. ¿La ven?","Hay cinco cosas enormes entre medio.","Elisa, contesta. ¿Lo encontraste?","Elisa cayó. Tú, el de su radio.","No la mirí. Corre. Yo te traigo."].forEach((t,i)=>pon("r_cine_"+i,r,t));
+["Lo tengo en el dron. Ahí, en el suelo. ¿Lo ven?","Hay cinco cosas enormes entre medio.","Elisa, contesta. ¿Lo encontraste?","Elisa cayó. Escúchame, soy yo.","No la mirí. Corre. Yo te traigo."].forEach((t,i)=>pon("r_cine_"+i,r,t));
 ["Llegaste. ... No tení que contarme nada. Los escuché por la radio y los vi por el dron.","Elisa te puso su filtro. Y Manuel, Marín, Ariel y Giuliano aguantaron para que alcanzarai a correr.","Cierren la compuerta.",
-  "Eran todos los que teníamos. Ahora el único runner soi tú.","Eran todos los que teníamos. Ahora los únicos runners son ustedes.","Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."].forEach((t,i)=>pon("r_llega_"+i,r,t));
+  "Eran los últimos que me quedaban. Ahora estái tú, y Catalina, que anda afuera.","Eran los últimos que me quedaban. Ahora están ustedes, y Catalina, que anda afuera.","Yo te dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla.","Yo les dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla."].forEach((t,i)=>pon("r_llega_"+i,r,t));
 const G=saca("js/juego/ruben-radio.js","RUBEN_GUION");
 for(const k of ["oficio_aqui","oficio_ven","oficio_listo","oficio_afuera","tablero","notas","asigna_catalina","asigna_torre","entra_torre","piso6","torre_lista","voto_luz","luz_vuelve","luz_vuelta","asigna_conductor",
   ...["ariete","sudario","tendido"].flatMap(j=>[1,2,3].map(i=>"jefe_"+j+i))])pon("r_"+k,r,G[k].txt,"",G[k].urge?"urge":"");
 Q.medica.pistas.forEach(p=>pon("r_pista_"+p.id,r,p.ruben));Q.medica.otra.flat().forEach((t,i)=>pon("r_otra_"+i,r,t));pon("r_yavista",r,Q.medica.yaVista[0]);pon("r_nacho",r,Q.mecanico.pide);
+saca("js/juego/conductor-boca-vista.js","BTV_VERDAD").forEach((t,i)=>pon("r_ver_"+i,r,t));
 const AS=CONFIG.avanzadas;for(const k of ["baja","abre","tranca"])pon("r_asc_"+k,r,AS.ascensor[k],"","urge");pon("r_despierta",r,AS.despierta.dice);
 pon("r_infeccion",r,"Esa herida se infectó. Un antídoto la frena; curarla, solo en la enfermería.");
 const D=saca("js/juego/ruben-atento.js","RUBEN_DICE");for(const k of ["aire","reto","noche"])D[k].forEach((t,i)=>pon("r_"+k+"_"+i,r,t));

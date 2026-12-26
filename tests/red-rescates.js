@@ -84,7 +84,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
 
     // ---- sin servidor: las mismas reglas, y se guarda
     await C.click('#irSolo'); await C.click('#eligeEntrar'); await C.waitForFunction(() => started, null, { timeout: 60000 });
-    await C.evaluate(() => { const q = RESCV.p.q.mecanico; ponerEn(st, q.x + 1, 0.3, q.z, 0); st.hp = 1e5; });
+    await C.evaluate(() => { const q = RESCV.p.q.mecanico; ponerEn(st, q.x - 1, q.y + 0.1, q.z, 0); st.hp = 1e5; });
     await hasta('solo: hablar', () => C.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON NACHO')); await C.evaluate(() => doUse());
     await hasta('solo: oleada', () => C.evaluate(() => RESCV.p.q.mecanico.f === 1)); await C.evaluate(() => { for (const e of enemies.slice()) removeEnemy(e); });
     await hasta('solo: libre', () => C.evaluate(() => RESCV.p.q.mecanico.f === 2));

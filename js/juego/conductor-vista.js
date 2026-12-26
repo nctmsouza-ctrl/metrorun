@@ -126,15 +126,15 @@ function conSuceso(e){
     case"sitio":rubenDice("co_sitio",true);break;
     case"ola":sfx("clamor",{v:0.9});rubenDice("co_ola",true);break;
     case"limpio":rubenDice("co_limpio",true);donDice("¿Se fueron? Golpeen dos veces si son gente.");break;
-    case"abre":sfx("clang");donDice("Washington Cáceres, conductor de la Línea 5. Estoy de turno desde que empezó esto, así que disculpen la facha.");donDice("El Giuliano Donoso dijo que volvía antes del cambio de turno. ¿Viene con ustedes?");rubenDice("co_escolta",true);break;
+    case"abre":sfx("clang");donDice("Washington Cáceres, conductor de la Línea 5. Me tienen aquí para que les mueva el tren. Disculpen la facha.");donDice("Uno de ustedes, Giuliano, me oyó golpear y dijo que volvía con más gente. ¿Viene atrás?");rubenDice("co_escolta",true);break;
     case"cae":sfx("plaf");toast("DON WASHINGTON CAYÓ · LEVÁNTALO","#ff8a6a",true);donDice("¡Me dieron! ¡No me dejen aquí!",true);break;
     case"dePie":sfx("recoge");donDice("Ya, ya. He tenido peores lunes.");break;
     case"muere":rubenDice("co_muere",true);break;
-    case"llega":sfx("recoge");donDice("Luz, gente y olor a sopa. Ya se me había olvidado. El libro lo dejo aquí, abierto, por si alguien quiere leer.");rubenDice("co_pide",true);break;
+    case"llega":sfx("recoge");donDice("Luz, gente y olor a sopa. Ya se me había olvidado.");rubenDice("co_pide",true);break;
     case"campo":rubenDice("co_campo",true);break;
     case"toma":sfx("recoge");if(e.apaga){sfx("chispa",{v:0.9});rubenDice("co_quita",true);conductorGuardar();}else if(e.mio)rubenDice("co_zapata",true);if(!e.mio)toast(misNombre(e.j)+" LLEVA LA ZAPATA · CÚBRELO","#ffcf8a");break;
     case"suelta":toast("LA ZAPATA QUEDÓ BOTADA","#ff8a5a",true);break;
-    case"entrega":sfx("clang");donDice(p.trato==="cambio"?"¿Se la cambiaron? Mire usted. Yo les pasé por el lado toda la vida y nunca les toqué la bocina.":"Esta es. Está tibia todavía. ¿Y ellos con qué se quedaron? No, no me digan.");if(e.listo)rubenDice("co_listo",true);break;
+    case"entrega":sfx("clang");donDice(p.trato==="cambio"?"¿Se la cambiaron? Mire usted. A mí me llevaron sin preguntar.":"Esta es. Está tibia todavía. ¿Y ellos con qué se quedaron? No, no me digan.");if(e.listo)rubenDice("co_listo",true);break;
     case"libre":sfx("rompe",{v:1.2});if(e.listo)rubenDice("co_listo",true);else toast("VÍA DESPEJADA · "+e.n+" DE 3","#83ffd7");break;
     case"prueba":CON.tr=0.01;sfx("radio");donDice("Atención, pasajeros: este tren va a partir. No se apoyen en las puertas.");break;
     case"lista":if(enRed?e.xp:true)conPaga(e.xp||CN_.xp);break;

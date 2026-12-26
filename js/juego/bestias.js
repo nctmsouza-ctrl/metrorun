@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/bestias.js — La Zancuda y El Portón en el juego: viven en el Templo y rondan alrededor, siempre. No salen de ahí ni aparecen por horario.
+/* Metrorunners · js/juego/bestias.js — La Prometida y El Portón en el juego: viven en el Templo y rondan alrededor, siempre. No salen de ahí ni aparecen por horario.
      ronda    las dos dan vueltas al Templo por el mismo anillo (BES_RONDA), una frente a la otra; paran, miran, hacen un gesto y siguen. Lejos de todos solo se lleva la cuenta de dónde van
      pelea    una se despierta si alguien se le acerca o le dispara; la otra se queda al otro lado, mirando. Si todos se van, caen o se esconden, vuelve a su ronda y se cura
      nunca    durante la intro no existen. En «Señal» no pelean ni pisan a nadie: cuando se prende la antena dejan la ronda y van a mirarla (besVa, senLlama)

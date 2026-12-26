@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 139 KB, 1408 líneas
+## js/config.js — 141 KB, 1417 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -399,9 +399,9 @@ _lucernarios chicos, en coordenadas del mundo_
 _lista de puestos: i, esquina a, plano b del frente, lado al que mira_
 `MER_COC:5` `MER_AB:6` `merPuestos:8` `merPatio:30`
 
-## js/mundo/maipu-mercado-sub.js — 17 KB, 101 líneas
+## js/mundo/maipu-mercado-sub.js — 18 KB, 108 líneas
 _rampas en coordenadas del mundo: esquina, giro y si se baja hacia donde crece el largo; va0, va1: hasta dónde _
-`MSU:6` `mercadoSubHuecos:17` `mercadoSubConstruir:20` `msRampa:37` `msEscalera:50`
+`MSU:6` `mercadoSubHuecos:17` `mercadoSubConstruir:20` `msRampa:38` `msEscalera:51`
 
 ## js/mundo/maipu-relieve.js — 13 KB, 109 líneas
 _X, Z: líneas donde el terreno puede quebrarse (incluyen los bordes de la zona); alto(x,z): cuánto baja en cada_
@@ -935,7 +935,7 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/voces-boca.js — 23 KB, 151 líneas
+## js/juego/voces-boca.js — 25 KB, 157 líneas
 `VOZ_T:4`
 
 ## js/juego/voces.js — 9 KB, 110 líneas
@@ -1198,9 +1198,13 @@ _dónde está cada punto de uso_
 _las entradas que sirven ahora; si las están mirando todas, la que queda más lejos de la gente_
 `LLE_:6` `llegaEntradas:9` `llegaOla:14`
 
-## js/juego/rescates.js — 9 KB, 136 líneas
+## js/juego/rescates-maquinas.js — 4 KB, 62 líneas
+_en: la que suena, o "" · t: s que le quedan · enf: s para poder prender cada una de nuevo · cerro: la cámara y_
+`RMQ_:8` `maqPresas:13` `maqLugar:18` `maqUsar:23` `maqSuelta:37` `maqApaga:38` `maqPaso:42` `maqCaja:58` `maqLee:61`
+
+## js/juego/rescates.js — 9 KB, 138 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
-`RSC_:10` `rescLugar:21` `rescGuia:29` `rescUsar:31` `rescLanza:47` `rescLlama:52` `rescOla:53` `rescLibre:72` `rescDecide:78` `rescTrae:88` `rescSigue:93` `rescPaso:121`
+`RSC_:10` `rescLugar:21` `rescGuia:30` `rescUsar:32` `rescLanza:49` `rescLlama:54` `rescOla:55` `rescLibre:74` `rescDecide:80` `rescTrae:90` `rescSigue:95` `rescPaso:123`
 
 ## js/juego/zonas.js — 6 KB, 88 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
@@ -1274,9 +1278,9 @@ _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos vec
 _de una lista de lugares, el que caiga más cerca sin quedar encima de nadie. null si no cabe en ninguno_
 `cazSitioSale:51` `cazSitioHuye:56` `cazDespeja:62` `TEN_TRANSITO:92`
 
-## js/juego/rescates-rastro.js — 5 KB, 71 líneas
+## js/juego/rescates-rastro.js — 5 KB, 73 líneas
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
-`nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:66`
+`nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:67`
 
 ## js/juego/torre-mover.js — 5 KB, 76 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
@@ -1290,7 +1294,7 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
 
-## js/core/red-misiones.js — 12 KB, 166 líneas
+## js/core/red-misiones.js — 13 KB, 166 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:66` `misionXP:98` `redPasoMisiones:104` `misionesFoto:143` `misionesVer:160`
 
@@ -1560,9 +1564,13 @@ _lo que se lleva en las manos va por el mismo camino que las baterías de la Tor
 _lo que ha oído, de 0 a 1: cuánto gira la cabeza (jefe-ahogado-vista.js)_
 `AGU_:13` `AGU_NOMBRES:20` `aguaCinta:21` `aguaFila:26` `TONO:30` `aguaDibujos:43` `aguaArma:54` `aguaLlave:69` `aguaCasa:81` `aguaSuceso:103` `updAgua:121`
 
-## js/juego/rescates-vista.js — 7 KB, 105 líneas
+## js/juego/rescates-vista.js — 7 KB, 106 líneas
 _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, _
-`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:58` `updRescates:66` `rescMapa:93`
+`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:59` `updRescates:67` `rescMapa:94`
+
+## js/juego/rescates-maquinas-vista.js — 8 KB, 89 líneas
+_la hoja de la cámara: panel blanco con su manilla, colgada del riel por fuera_
+`RMV:5` `maqHace:8` `maqInstalar:12` `maqArma:23` `RMV_MOTOR:44` `maqSuena:45` `maqSuceso:60` `updMaquinas:68`
 
 ## js/juego/rescates-escena.js — 13 KB, 160 líneas
 _el cilindro: acero verde, válvula, y la alarma que avisa que se acaba_
@@ -1580,7 +1588,7 @@ _lo último que saben, dicho de otra manera. n: cuántas veces lo ha repetido_
 _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, prenden hasta los que estaban muerto_
 `TOPOV:5` `topoFocos:10` `topoLuces:16` `topoDibujo:27` `topoBaterias:46` `toposInstalar:53` `topoPanel:60` `topoSuceso:69` `updTopos:87`
 
-## js/juego/conductor-vista.js — 19 KB, 234 líneas
+## js/juego/conductor-vista.js — 18 KB, 234 líneas
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `conBoca:183` `updConductor:195` `conTren:223`
 
@@ -1632,9 +1640,9 @@ _n terrones desde un punto. f: con cuánta fuerza (m/s) · dx, dz: hacia dónde 
 _por dónde pasa Manuel en la mano del Ariete desde que se le acaban los tiros: [u, m adelante del jefe, alto de_
 `INT_LUZ_FIN:9` `INT_SUELTA:10` `INT_AZOTE:15` `introAzote:16` `introVuelca:22` `introSueltaCuerpo:29` `INT_MUERTE:35` `introHiere:110` `introSangreMate:112` `introGotea:113` `introTiroDe:115` `INT_GRAVEDAD:117` `introCopia:119` `introArmaCae:120` `introGrieta:132` `introMuertesFuera:138` `introLug:143` `INT_MUERTE_TOMAS:148` `INT_MUERTE_SUENA:181` `introSangra:187` `INT_MANO:189` `introAgarres:190` `introMuerte:200`
 
-## js/juego/intro-prologo.js — 10 KB, 113 líneas
+## js/juego/intro-prologo.js — 11 KB, 115 líneas
 _curva suave por puntos [hora, a, b, c...]: pasa por todos sin quiebres_
-`INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introCaeLuz:19` `INT_LLEGAN:25` `introLlega:26` `introFaro:34` `introFaros:41` `introFarosFuera:42` `INT_HIELO:44` `introCongela:47` `introBalas:52` `introVuelta:64` `introContraluz:70` `introHalo:77` `introCaeCam:83` `introCorrenCam:88` `INT_TIT:93` `introTitulo:94` `introBronce:99` `INT_TAMBOR:100` `introPrologoSuena:101`
+`INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introDronBusca:20` `INT_LLEGAN:27` `introLlega:28` `introFaro:36` `introFaros:43` `introFarosFuera:44` `INT_HIELO:46` `introCongela:49` `introBalas:54` `introVuelta:66` `introContraluz:72` `introHalo:79` `introCaeCam:85` `introCorrenCam:90` `INT_TIT:95` `introTitulo:96` `introBronce:101` `INT_TAMBOR:102` `introPrologoSuena:103`
 
 ## js/juego/intro-cine.js — 26 KB, 188 líneas
 _lo que se oye por la radio va con el nombre delante_
@@ -1652,16 +1660,16 @@ _en alguna parte de Maipú un tocadiscos quedó con el disco puesto: parte arras
 _la puerta gira en su canto izquierdo; lo que va en ella se arma en las medidas del casillero_
 `KIMV:7` `kimInstalar:8` `KIM_PIDE:27` `kimPapeles:28` `kimPuerta:42` `kimMira:43`
 
-## js/juego/conductor-boca-vista.js — 16 KB, 159 líneas
-_lo que va contando mientras camina. No se le puede hacer callar_
-`BTV:5` `BTV_DICE:6` `btvTimbre:10` `btvGolpes:11` `btvSuceso:14` `BTV_CUENTA:30` `BTV_LIBRO:36` `bocaInstalar:39` `btvHoja:64` `BTV_VERDAD:100` `BTV_VT:105` `BTV_KIM:106` `rubenVerdad:110` `updBoca:124` `bocaEmpezar:158`
+## js/juego/conductor-boca-vista.js — 13 KB, 135 líneas
+_la canción de la Vivi: siempre la misma frase, como de acordeón y desde adentro de ella_
+`BTV:5` `BTV_DICE:6` `BTV_CANCION:8` `btvTimbre:13` `btvGolpes:14` `btvSuceso:17` `BTV_CUENTA:33` `bocaInstalar:41` `BTV_VERDAD:79` `BTV_VT:84` `BTV_KIM:85` `rubenVerdad:89` `updBoca:103` `bocaEmpezar:134`
 
 ## js/juego/filtro-plaza-vista.js — 9 KB, 101 líneas
-_a dónde los mandó, con qué cuento y qué encontraron. Es la lista de Rubén: la última quedó en blanco_
+_los pacientes de la Pame, dónde los encontró y quién estuvo con ellos al final. La última es ella, y nadie la _
 `FPV:5` `FPV_LISTA:7` `fpvSuceso:10` `fpvInstalar:30` `fpvHoja:39` `fpvLee:58` `fpvPoses:67` `updFiltroPlaza:79` `FPV_I:89` `fpvPinta:90` `fpvLuz:96`
 
 ## js/juego/filtro-vista.js — 18 KB, 187 líneas
-_la radio de ella todavía guarda la orden_
+_la radio de ella todavía guarda lo último que hablaron: lo encaró por mandar a un novato, y él le dijo dónde_
 `FIL:6` `FIL_RESP:7` `filtroEmpezar:10` `filHace:15` `filRed:19` `filSuceso:22` `filRadio:40` `FIL_VOTO:43` `filVotoPanel:47` `filtroInstalar:56` `filRejaArma:68` `filBengala:76` `filArma:81` `filRespira:98` `filDeslava:103` `FIL_POSE:110` `FIL_ACC:121` `filAnima:122` `filBorra:142` `filCuerpoFuera:143` `filCae:145` `filCaidos:146` `updFiltro:150` `filLejana:178`
 
 ## js/juego/senal-vista.js — 29 KB, 269 líneas

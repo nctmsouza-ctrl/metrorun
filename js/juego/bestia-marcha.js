@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/bestia-marcha.js — cómo se mueven La Zancuda y El Portón. Nada está grabado: cada mano se clava donde pisa y el cuerpo se acomoda encima.
+/* Metrorunners · js/juego/bestia-marcha.js — cómo se mueven La Prometida y El Portón. Nada está grabado: cada mano se clava donde pisa y el cuerpo se acomoda encima.
    Frente hacia -z, metros. Los huesos en reposo no tienen giro, solo lugar (BES_HUESOS). Los cuerpos (medidas, ritmo, gestos) están en bestia-cuerpos.js.
    Hay dos maneras de usarla:
      la que manda    (servidor, o jugando solo) decide los pasos y avisa cada uno con avisa(nombre,...datos); con ciega:true no mueve dedos, pelo ni huesos de dibujo
