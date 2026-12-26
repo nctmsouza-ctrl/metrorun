@@ -125,7 +125,7 @@ function piel(mt){
     antes(sh);};mt.customProgramCacheKey=()=>"pesPli";
 }
 Object.assign(PESP,{pliegue:{mancha:1,largoM:1.5,raiz:"raiz",pecho:"pecho",zanc:1.2,apoya:0.6,sube:0.1,peso:0,L:[],radio:1.9,debil:[[1,"pecho",[0,-0.27,-0.24],0.24],[2,"ca",[0,0.03,-0.07],0.19]],
-  grosor:{cadera:0.2,lomo:0.2,pecho:0.26,cu:0.11,ca:0.13,om:0.16,RD:0.1,LD:0.1,RT:0.09,LT:0.09,f:0.05,g:0.03,p:0.03,raiz:0.05},piel:{comun:true,viste:piel,espera:()=>{if(!SIN_DIBUJO&&!PLI.cal){avpCalienta(PLI.cal=new THREE.Group());scene.add(PLI.cal);}return besDetalle();}}}});
+  grosor:{cadera:0.2,lomo:0.2,pecho:0.26,cu:0.11,ca:0.13,om:0.16,RD:0.1,LD:0.1,RT:0.09,LT:0.09,f:0.05,g:0.03,p:0.03,raiz:0.05},piel:{comun:true,viste:piel,espera:()=>{if(!SIN_DIBUJO&&!PLI.cal){avpCalienta(PLI.cal=new THREE.Group());scene.add(PLI.cal);}return _isHttp?besDetalle():null;}}}});
 
 /* ---- lo que se mueve donde va a pegar ---- nada pintado: el piso avisa con avisos-piso.js, sin trizarse (bajo techo solo salta polvo y gravilla). Cubre lo que alcanza de verdad, de muro a muro.
    abre: hasta donde llega el salto. raspa: el pasillo entero, menos el hueco del lado cerrado. */

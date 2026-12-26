@@ -6,6 +6,9 @@ const { puertosLibres } = require('./puertos');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} redcaz.${nombre} ${JSON.stringify(det)}`); };
+// juega el final como en tests/caceria-final-ayuda.js, pero al ritmo del servidor
+const CARGA = require('../sim/cargar-mundo').cargarMundo(); CARGA.evaluar(require('./caceria-final-ayuda'));
+const acabar = CARGA.evaluar(`(p, JS) => acabaCaceria((max, paso) => paso(), () => p, JS, (j, x, z) => { j.cola.length = 0; Object.assign(j.st, { x, z, y: groundYAt(x, z) + 0.05, vx: 0, vy: 0, vz: 0, hp: 1e6, invuln: 1e6 }); })`);
 (async () => {
   const [PORT] = await puertosLibres(1, 57); process.env.PORT = String(PORT);
   const { partidas } = require('../server'); let b, paso = 'abrir', A, B; const errs = [];
@@ -44,7 +47,9 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '�
     await hasta('huye', () => { cerca(); pega(1e5); return f().fase === 3; }, 60000); const v = f().vida;
     for (const p of [A, B]) await pag(p, 'ven el agua', () => CAZ.p.fase === 3 && CAZ.agua && !enemies.some(e => e.aho)); prueba('huye', v > 0.3 && v <= 0.3301, v);
     const G = await A.evaluate(() => CAZ_.jefes.ahogado.guaridas[CAZ.p.g]); await juntos(G.x + 6, G.z);
-    for (const p of [A, B]) await pag(p, 'lo ven en su guarida', () => enemies.some(e => e.aho && !e.aho.bomba)); await hasta('muere', () => { cerca(); pega(1e5); return f().fase === 0; }, 60000);
+    for (const p of [A, B]) await pag(p, 'lo ven en su guarida', () => enemies.some(e => e.aho && !e.aho.bomba)); await hasta('se rinde', () => { cerca(); pega(1e5); return f().fase === 5; }, 60000);
+    for (const p of [A, B]) await pag(p, 'ven su final', () => CAZ.p.fase === 5 && CAZ.p.ci); await hasta('cae', () => { acabar(f(), [J(0), J(1)]); return f().fase === 0; }, 200000); // las reglas del final, en tests/caceria.js
+    for (const p of [A, B]) await pag(p, 'queda anotado', () => CAZ.p.fase === 0 && CAZ.p.caidos.includes('ahogado')); prueba('finalEnLosDos', f().caidos.join() === 'ahogado', f().caidos);
     const L = w.bultos || []; prueba('piezas', L.length === 1 && JSON.stringify(L[0].Q) === '{"goma":4,"valvula":2}', L.map(b => b.Q));
     for (const p of [A, B]) await pag(p, 'ven el bulto', () => BULTOS.some(b => b.band.Q.get('goma') === 4));
     await juntos(L[0].x, L[0].z); await A.evaluate(() => { const b = BULTOS.find(b => b.n); misionPide('bulto', 'saca', b.n + ':goma:2'); }); await B.evaluate(() => { const b = BULTOS.find(b => b.n); misionPide('bulto', 'saca', b.n + ':goma:9'); });
