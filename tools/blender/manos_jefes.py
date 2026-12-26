@@ -16,7 +16,7 @@ TRIS = 6000                                # por mano, sin las uñas ni lo que l
 # largo: por dedo (pulgar a meñique) · grueso: por falange · nudo: cuánto sobresale cada articulación · palma: (ancho, grosor)
 JEFES = {
     "ariete": dict(largo=(1.0, 0.98, 0.98, 0.98, 1.0), grueso=(1.42, 1.38, 1.3), nudo=0.0042, palma=(1.12, 1.3), tendon=0.0016, vena=0.0011, flaco=0.0,
-                   base="#a5705c", oscuro="#4c2a26", rojo="#7c2b22", punta="#6a3a30", hasta=0.03, una="#b39b6c", garra=0.009, brillo="piel"),
+                   base="#6c5f64", oscuro="#2a2029", rojo="#4a3038", punta="#130f13", hasta=0.11, una="#1b1618", garra=0.009, brillo="piel"),
     "ahogado": dict(largo=(1.12, 1.2, 1.2, 1.2, 1.25), grueso=(1.08, 1.0, 0.98), nudo=0.0024, palma=(1.02, 1.0), tendon=0.0013, vena=0.0009, flaco=0.0008,
                     base="#5d6a78", oscuro="#2c3448", rojo="#4a3f5c", punta="#262b3c", hasta=0.075, una="#8b8a68", garra=0.02, brillo="mojada", tela=0.6),
     "sudario": dict(largo=(1.5, 1.85, 1.85, 1.85, 1.9), grueso=(0.92, 0.86, 0.8), nudo=0.0021, palma=(0.92, 0.84), tendon=0.0022, vena=0.0008, flaco=0.0008,
@@ -140,10 +140,10 @@ def hacer(jefe, salida):
             j = round(f); w = math.exp(-((f - j) / 0.15) ** 2) if 1 <= j <= 2 else 0
             c = mezcla(c, S["rojo"], 0.55 * w); c = mezcla(c, S["punta"], 0.92 * ss(S["hasta"], S["hasta"] * 0.25, res + 0.012 * nz(p * 60)))
         else: c = mezcla(c, S["rojo"], 0.5 * max(math.exp(-((p.y - Z.nud[q].y) / 0.008) ** 2 - ((p.z - Z.nud[q].z) / 0.012) ** 2) for q in range(2, 6)))
-        if dorso: c = mezcla(c, {"ariete": "#3c1a22", "ahogado": "#1d2338", "sudario": "#1f1a28"}[jefe], 0.4 * vena(p) * (0.5 if enD else 1))
+        if dorso: c = mezcla(c, {"ariete": "#1f1a28", "ahogado": "#1d2338", "sudario": "#1f1a28"}[jefe], 0.4 * vena(p) * (0.5 if enD else 1))
         if not dorso and not enD: c = mezcla(c, S["base"], 0.35)
         if jefe == "ariete":
-            q = nz(p * 34 + Vector((9, 2, 5))); c = mezcla(c, "#4a0f0c", 0.85 * ss(0.34, 0.44, q)); c = mezcla(c, "#241d19", 0.5 * ss(0.1, 0.5, nz(p * 15 + Vector((2, 7, 1)))))
+            q = nz(p * 34 + Vector((9, 2, 5))); c = mezcla(c, "#26100f", 0.8 * ss(0.34, 0.44, q)); c = mezcla(c, "#241d19", 0.5 * ss(0.1, 0.5, nz(p * 15 + Vector((2, 7, 1)))))
         return (*c[:3], m)
     bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm = L._evalua(bm, [("DECIMATE", dict(ratio=TRIS / len(bm.faces)))]); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.normal_update()
     pt = Parte("mano", bm, color, regla, True, S["brillo"], alta, 1.0); pt.rayo = 0.008; L.PARTES.append(pt)

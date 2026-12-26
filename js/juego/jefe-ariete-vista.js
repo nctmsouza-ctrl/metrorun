@@ -1,11 +1,12 @@
 /* Metrorunners · js/juego/jefe-ariete-vista.js — el Ariete en pantalla: cuerpo, lo que se mueve aparte (hojas de la frente, sacos, tope, melena, faldón), chispas, nube de gas, sonido, caída
    y el modo de prueba (?jefe=ariete). Las reglas están en jefe-ariete.js; aquí solo se dibuja lo que dice e.ari (acción, tiempo, fase y sacos, que en las reglas se llaman tanques). Las poses: jefe-ariete-anim.js.
-   Usa el esqueleto de los personajes (crearCuerpo) con otro cuerpo encima: modelos/trajes/t_ariete, de tools/blender/jefes/ariete.py. Los huesos extra vienen en el archivo (extras.cuelgan).
+   Usa el esqueleto de los personajes (crearCuerpo) con dos mallas encima: el cuerpo, t_ariete_carne (tools/blender/jefes/ariete-carne/LEEME.md), y lo duro, t_ariete (tools/blender/jefes/ariete.py). Los huesos extra vienen en el archivo (extras.cuelgan).
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const ARI_PIEL={grano:7,hondo:0.0022,mojado:0.4,sangre:0x420608,pecho:[0,1.16,-0.02,0.26,0.012]}; // acabado (jefes-piel.js)
+const ARI_PIEL={rubor:"0.03,-0.07,-0.02",grano:5.5,hondo:0.0022,mojado:0.3,luz:0.6,herida:0.45,sangre:0x1c0a0a,pecho:[0,1.16,-0.02,0.26,0.012]}; // acabado (jefes-piel.js)
 const ARI_CLAVE=trajeClave("ingeniero","ariete"),ARI_CAIDOS=[];let ariPedido=null;
-const arieteTrae=()=>ariPedido||(ariPedido=_trajeArchivo("t_ariete").then(()=>{const g=trajeOnda(glbGeometry("t_ariete"));jefePiel(matPiel(g),ARI_PIEL);return g.userData.lista.then(()=>{TRAJE.piezas[ARI_CLAVE]=g;ariCalienta();});}).catch(e=>{ariPedido=null;console.warn("Ariete: "+e.message);})); // se pide antes de que llegue, para que entre entero
+let ariCarne=null; // el cuerpo (t_ariete_carne); lo duro (t_ariete) va como un traje, y los dos usan los mismos huesos
+const arieteTrae=()=>ariPedido||(ariPedido=Promise.all(["t_ariete","t_ariete_carne"].map(_trajeArchivo)).then(()=>{const L=["t_ariete","t_ariete_carne"].map(n=>trajeOnda(glbGeometry(n)));for(const g of L)jefePiel(matPiel(g),ARI_PIEL);return Promise.all(L.map(g=>g.userData.lista)).then(()=>{TRAJE.piezas[ARI_CLAVE]=L[0];ariCarne=L[1];ariCalienta();});}).catch(e=>{ariPedido=null;console.warn("Ariete: "+e.message);})); // se pide antes de que llegue, para que entre entero
 // deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque del suelo): sin esto el juego se pega al rugir.
 // Queda escondido en la escena para que Three no bote los programas cuando se apaga el último efecto que los usa
 let ariListo=null;
@@ -19,14 +20,20 @@ function ariCalienta(){
   compilarEn(scene);
 }
 const ariGasMat=()=>new THREE.SpriteMaterial({map:TX_HUMO,color:0x7d9a2e,transparent:true,opacity:0.2,depthWrite:false,fog:true});
+// la carne, colgada de los huesos que ya armó lo duro
+function ariCuerpo(K){
+  const d=K.piel[0].isLOD?K.piel[0].levels[0].object:K.piel[0],S=d.skeleton,ix=d.geometry.userData.huesos,u=ariCarne.userData.huesos.map(h=>ix.indexOf(h));
+  const m=new THREE.SkinnedMesh(ariCarne,matPiel(ariCarne));m.bind(new THREE.Skeleton(u.map(i=>S.bones[i]),u.map(i=>S.boneInverses[i].clone())),new THREE.Matrix4());
+  m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(conLOD(m));K.piel.push(m);
+}
 function arieteViste(zm){
   const K=zm.K=crearCuerpo("ingeniero");K.player.visible=false;zm.g.add(K.player);scene.add(zm.g);
   Object.assign(zm,{pose:null,tqv:[1,1],nube:null,cae:false});
   arieteTrae().then(()=>{
     const g=TRAJE.piezas[ARI_CLAVE];if(!g)return; // sin el archivo, pelea invisible no: queda el ingeniero gigante
-    for(const p of K.piel)p.parent.remove(p);K.piel=[];MANOS.saca(K);trajeHuesos(K,g.userData.extras.cuerpo);MANOJ.quita(g,"ariete",{[-1]:new THREE.Vector3(...trajeOri(g.userData.extras.cuerpo)("wrL"))});trajePiezas(K,"ingeniero","ariete");MANOJ.viste(zm,"ariete");
+    for(const p of K.piel)p.parent.remove(p);K.piel=[];MANOS.saca(K);trajeHuesos(K,g.userData.extras.cuerpo);MANOJ.quita(g,"ariete",{[-1]:new THREE.Vector3(...trajeOri(g.userData.extras.cuerpo)("wrL"))});trajePiezas(K,"ingeniero","ariete");ariCuerpo(K);MANOJ.viste(zm,"ariete");
     K.trozo=new THREE.Mesh(rocaGeo(0.44,0.34,0.38),new THREE.MeshLambertMaterial({color:0x7a746a}));K.trozo.castShadow=true;K.trozo.position.set(0,-0.22,-0.04);K.trozo.visible=false;K.armL.wr.add(K.trozo); // el bloque que arranca del suelo
-    const G={};for(const c of K.cuelga.L)c.q.h.forEach((h,i)=>G[h]=c.G[i]);zm.G=G;zm.piel=jefePiel(matPiel(g));
+    const G={};for(const c of K.cuelga.L)c.q.h.forEach((h,i)=>G[h]=c.G[i]);zm.G=G;zm.piel=jefePiel(matPiel(ariCarne));
   }).finally(()=>{K.gunM.visible=false;K.player.visible=true;});
 }
 
@@ -107,7 +114,7 @@ function arieteGuia(e){
 }
 // cuánto abre la frente según lo que hace (0 cerrada, 1 del todo)
 const ARI_ABRE={entra:1,furia:1,apunta:0.45,planta:0,carga:0,muro:0,aturdido:1,tambalea:0.9,suelta:0.8,sostiene:1,azota:1,cornea:0.1,recupera:0.6,combo:0.3,rieles:0.7,arranca:0.5,muere:0.75};
-const ariAbre=a=>a.acc==="puertas"?(a.t<ARI.puertas.aviso/ariRitmo(a)+ARI.puertas.cierra*0.6?1:0):ARI_ABRE[a.acc]??0.14;
+const ariAbre=a=>a.acc==="puertas"?(a.t<ARI.puertas.aviso/ariRitmo(a)+ARI.puertas.cierra*0.6?1:0):ARI_ABRE[a.acc]??0.03;
 // cada cuadro (la llama zAnimate)
 function arieteAnima(e,dt){
   const a=e.ari,m=e.zm,K=m.K;if(!K)return;
