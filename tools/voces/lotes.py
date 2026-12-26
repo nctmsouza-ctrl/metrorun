@@ -1,5 +1,5 @@
 # Metrorunners · tools/voces/lotes.py — junta las frases en tandas para grabar, con la entonación de direccion.txt. Avisa si a una frase le falta dirección o si sus palabras
-# ya no son las del juego. Uso: python3 tools/voces/lotes.py [ruben|catalina|nacho] [letras por tanda, 550] → cada tanda lista para pegar y sus créditos (0,5 por letra).
+# ya no son las del juego. Uso: python3 tools/voces/lotes.py [ruben|catalina|nacho|elisa...] [letras por tanda, 550] → cada tanda lista para pegar y sus créditos (0,5 por letra).
 # Con más de unas 600 letras ElevenLabs no devuelve en qué segundo va cada palabra, y cortar por silencios falla con estas voces.
 import json, os, re, subprocess, sys, unicodedata
 AQUI = os.path.dirname(os.path.abspath(__file__))

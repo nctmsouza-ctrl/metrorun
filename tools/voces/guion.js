@@ -22,7 +22,9 @@ const SINT={corre:"Ese dron es mío: por ahí te veo. Corre, y no aflojí. Sigue
 for(const [,ev,f] of saca("js/juego/intro-vista.js","INT_RADIO",{teclaVe:k=>TEC[k]}))pon("r_huida_"+ev,r,f(),SINT[ev],"urge");
 ["¡Para el otro lado! ¡Date la vuelta!","Por ahí no. ¡A tu izquierda!","Por ahí no. ¡A tu derecha!","¿Por qué parái? Los tení encima. ¡Muévete!"].forEach((t,i)=>pon("r_corrige_"+i,r,t,"","urge"));
 {const V=saca("js/juego/intro-dron.js","INT_VE");for(const k in V)pon("r_ve_"+k,r,V[k],"","urge");}
-["Lo tengo en el dron. Ahí, en el suelo. ¿Lo ven?","Hay cinco cosas enormes entre medio.","Elisa, contesta. ¿Lo encontraste?","Elisa cayó. Escúchame, soy yo.","No la mirí. Corre. Yo te traigo."].forEach((t,i)=>pon("r_cine_"+i,r,t));
+// la cinemática: Rubén por la radio y los cinco runners (sin nombre es Elisa)
+{const n={},N=saca("js/juego/intro-cuadrilla.js","INT_RUNNER"),V=Object.keys(N).map(k=>N[k][0]);for(const [,x] of saca("js/juego/intro-cine.js","INT_CINE",{introNom:i=>V[i][0]+V[i].slice(1).toLowerCase()})){const f=typeof x==="function"?x():x;if(!f)continue;
+  const m=/^([A-ZÁÉÍÓÚÑ]+): «(.+)»$/.exec(f),q=(m?m[1]:"ELISA").toLowerCase().normalize("NFD").replace(/[^a-z]/g,""),i=n[q]=(n[q]??-1)+1;pon((q===r?"r":q)+"_cine_"+i,q,m?m[2]:f,"",q===r?"":"urge");}}
 ["Llegaste. ... No tení que contarme nada. Los escuché por la radio y los vi por el dron.","Elisa te puso su filtro. Y Manuel, Marín, Ariel y Giuliano aguantaron para que alcanzarai a correr.","Cierren la compuerta.",
   "Eran los últimos que me quedaban. Ahora estái tú, y Catalina, que anda afuera.","Eran los últimos que me quedaban. Ahora están ustedes, y Catalina, que anda afuera.","Yo te dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla.","Yo les dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla."].forEach((t,i)=>pon("r_llega_"+i,r,t));
 const G=saca("js/juego/ruben-radio.js","RUBEN_GUION");

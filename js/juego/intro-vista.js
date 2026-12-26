@@ -24,7 +24,11 @@ function introSordo(k){
   try{
     if(k>0&&!INT.sordo){const f=INT.sordo=AC.createBiquadFilter();f.type="lowpass";AUD_MASTER.disconnect();AUD_MASTER.connect(f);f.connect(AUD_SALE);}
     if(!INT.sordo)return;
-    if(k>0)INT.sordo.frequency.value=260+9000*Math.pow(1-k,3);
+    if(k>0){
+      INT.sordo.frequency.value=260+9000*Math.pow(1-k,3);
+      // las voces se tapan menos que las balas: hay que entender lo que dicen
+      const o=CONFIG.habla.cine.oye,V=INT.sordoV||(INT.sordoV=AC.createBiquadFilter());if(!V.sale){V.type="lowpass";V.connect(V.sale=AC.createGain());V.sale.connect(AUD_SALE);}V.frequency.value=o[0]+(o[1]-o[0])*Math.pow(1-k,2);V.sale.gain.value=AUD_MASTER.gain.value;
+    }
     else{AUD_MASTER.disconnect();INT.sordo.disconnect();AUD_MASTER.connect(AUD_SALE);INT.sordo=null;}
   }catch(e){}
 }
@@ -109,7 +113,7 @@ function introCuerpo(k,voc,traje){
 }
 
 /* ---- pantalla de la escena (las tomas, en intro-cine.js) ---- */
-function introPantalla(v){introEl.hidden=!v;$("stage").classList.toggle("cine",v);if(!v)canvas.style.filter="";}
+function introPantalla(v){introEl.hidden=!v;$("stage").classList.toggle("cine",v);if(!v){canvas.style.filter="";if(VOZ.va?.c?.cine)vozCorta();}}
 // los párpados. a: 0 cerrados, 1 abiertos
 function introOjos(a){const h=(1-a)*52+"%";intArriba.style.height=intAbajo.style.height=h;}
 /* ---- la huida ---- [parte de la ruta, evento, qué dice Rubén por la radio de Elisa]. Enseña a correr, deslizarse y saltar con las teclas de cada uno */

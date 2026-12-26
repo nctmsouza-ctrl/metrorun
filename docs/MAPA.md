@@ -39,7 +39,7 @@ _piel: luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da
 ## js/config-caras.js — 7 KB, 66 líneas
 _PM-01 y los que se rescatan_
 
-## js/config-voces.js — 2 KB, 21 líneas
+## js/config-voces.js — 2 KB, 22 líneas
 _la voz grabada (modelos/voces/, no va en el repositorio). false: solo texto, y la boca y los gestos siguen igu_
 
 ## js/config-primera.js — 4 KB, 44 líneas
@@ -941,12 +941,12 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/voces-boca.js — 28 KB, 179 líneas
+## js/juego/voces-boca.js — 30 KB, 204 líneas
 `VOZ_T:4`
 
-## js/juego/voces.js — 9 KB, 111 líneas
+## js/juego/voces.js — 9 KB, 113 líneas
 _la misma cuenta que clave() de tools/voces/arma.py: sin las palabras que no tienen minúsculas (teclas, horas, _
-`VOZ_ALFA:7` `VOZ:8` `vozClave:10` `vozTrae:19` `vozAbre:27` `VOZ_V:33` `vozCuerpo:35` `vozDonde:41` `vozParte:44` `vozCine:50` `vozToca:54` `vozConecta:58` `vozLugar:72` `vozCalla:78` `vozCorta:82` `vozBoca:85` `updVoces:92` `vozVigila:110`
+`VOZ_ALFA:7` `VOZ:8` `vozClave:10` `vozTrae:19` `vozAbre:27` `VOZ_V:33` `vozCuerpo:35` `vozDonde:41` `vozParte:44` `vozCine:50` `vozRunner:52` `vozToca:56` `vozConecta:60` `vozLugar:74` `vozCalla:80` `vozCorta:84` `vozBoca:87` `updVoces:94` `vozVigila:112`
 
 ## js/juego/habla.js — 7 KB, 74 líneas
 _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: sh?X + adelante · shRZ/-shLZ + h_
@@ -1654,9 +1654,9 @@ _un rombo; en el mapa grande, con el nombre_
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 `SAL:5` `SALIDA:6` `salidaNueva:7` `metasLista:14` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:56` `salTrae:66` `salidaMuestra:71` `updSalida:87`
 
-## js/juego/intro-vista.js — 16 KB, 212 líneas
+## js/juego/intro-vista.js — 17 KB, 216 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
-`INT:5` `introPide:7` `introSordo:22` `introEmpezar:33` `introRed:43` `introCierra:49` `introEntrada:57` `introAyuda:66` `introSalta:70` `introInstalar:73` `introArma:78` `introFuera3D:87` `introCosasFuera:89` `introFiltro:95` `introFiltros:101` `introCuerpo:105` `introPantalla:112` `introOjos:114` `INT_RADIO:116` `introGuia:124` `introRadio:134` `introCorre:135` `introAire:142` `introHuye:154` `INT_LLEGA:171` `introLlegada:172` `updIntro:182`
+`INT:5` `introPide:7` `introSordo:22` `introEmpezar:37` `introRed:47` `introCierra:53` `introEntrada:61` `introAyuda:70` `introSalta:74` `introInstalar:77` `introArma:82` `introFuera3D:91` `introCosasFuera:93` `introFiltro:99` `introFiltros:105` `introCuerpo:109` `introPantalla:116` `introOjos:118` `INT_RADIO:120` `introGuia:128` `introRadio:138` `introCorre:139` `introAire:146` `introHuye:158` `INT_LLEGA:175` `introLlegada:176` `updIntro:186`
 
 ## js/juego/intro-cuadrilla.js — 16 KB, 147 líneas
 _cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo que le faltó (las que no tienen m_
@@ -1690,8 +1690,8 @@ _por dónde pasa Manuel en la mano del Ariete desde que se le acaban los tiros: 
 _curva suave por puntos [hora, a, b, c...]: pasa por todos sin quiebres_
 `INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introDronBusca:20` `INT_LLEGAN:27` `introLlega:28` `introFaro:36` `introFaros:43` `introFarosFuera:44` `INT_HIELO:46` `introCongela:49` `introBalas:54` `introVuelta:66` `introContraluz:72` `introHalo:79` `introCaeCam:85` `introCorrenCam:90` `INT_TIT:95` `introTitulo:96` `introBronce:101` `INT_TAMBOR:102` `introPrologoSuena:103`
 
-## js/juego/intro-cine.js — 26 KB, 188 líneas
-_lo que se oye por la radio va con el nombre delante_
+## js/juego/intro-cine.js — 27 KB, 188 líneas
+_quién habla va con el nombre delante; sin nombre es Elisa. Las voces, en voces.js (vozCine): si se cambia una _
 `INT_PARA:10` `INT_CINE:13` `INT_TOMAS:14` `INT_PLANO:19` `INT_LEJOS:44` `INT_PRENDE:52` `INT_SUELO:54` `introLuces:55` `introCosas:73` `introGesto:102` `INT_CERCA:109` `introLente:110` `introMira:111` `introSuena:172`
 
 ## js/juego/linea-piezas.js — 14 KB, 119 líneas

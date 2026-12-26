@@ -6,6 +6,7 @@ CONFIG.habla={
   voz:true,vol:1.05,         // volumen al lado de la persona
   cerca:3.5,piso:0.3,        // m hasta donde se oye entera · lo menos que baja con la distancia (si su texto se lee, se tiene que oír)
   radio:{vol:0.95,hp:330,lp:3400,sucia:2.2,ruido:0.010}, // por radio: de qué a qué frecuencia pasa, cuánto satura y cuánto sopla de fondo
+  cine:{piso:0.6,oye:[1500,11000]}, // en la cinemática: lo menos que baja con la distancia · Hz hasta donde se oye la voz con el oído tapado, del todo y nada
   eco:0.12,                  // cuánto del eco del lugar lleva quien habla en persona
   fondo:0.5,                 // a cuánto baja el ambiente mientras alguien habla
   cola:0.45,                 // s que queda el texto después de la última palabra
