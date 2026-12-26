@@ -1,7 +1,7 @@
 // Versiones livianas de una malla (LOD): junta vértices vecinos partiendo por donde menos se nota (error cuadrático), sin crear vértices nuevos:
 // cada versión es solo otra lista de triángulos sobre los mismos vértices. Las costuras de textura y los bordes se corren a lo largo de sí mismos.
 // M: {np, wp, P, q, T, U, mU (textura: 0..mU)} · metas: [triángulos, error]: baja hasta esa cantidad, pero nunca corre la superficie ni la textura más que el error
-// (fracción del largo del modelo; una pieza suelta más chica que el doble de eso, como un perno, desaparece) · grupo(t): triángulos de grupos distintos (vidrio) no se mezclan
+// (con nor y giro, tampoco el sombreado más que ese ángulo, en coseno) (fracción del largo del modelo; una pieza suelta más chica que el doble de eso, como un perno, desaparece) · grupo(t): triángulos de grupos distintos (vidrio) no se mezclan
 function livianas(M, metas, grupo) {
   const { wp, np } = M, X = new Float64Array(np * 3); for (let i = 0; i < np * 3; i++) X[i] = M.P[i] * M.q[i % 3];
   const T = Int32Array.from(M.T), nt = T.length / 3, vivo = new Uint8Array(nt).fill(1), de = Array.from({ length: np }, () => new Set()), Q = new Float64Array(np * 10), ver = new Int32Array(np), peso = new Float64Array(np);
@@ -32,7 +32,8 @@ function livianas(M, metas, grupo) {
       const bar = [0, 1, 2].map(i => { const x = [p[0], p[1], p[2]]; x[i] = a; normal(...x, n2); return (n[0] * n2[0] + n[1] * n2[1] + n[2] * n2[2]) / l; }), m = Math.min(...bar), g = bar.map(x => Math.max(0, x)), s = g[0] + g[1] + g[2];
       const uv = [0, 1].map(k => (g[0] * M.U[w[0] * 2 + k] + g[1] * M.U[w[1] * 2 + k] + g[2] * M.U[w[2] * 2 + k]) / s - M.U[vieja * 2 + k]), o = [0, 1, 2].map(i => T[t * 3 + i]);
       const au = Math.abs((M.U[o[1] * 2] - M.U[o[0] * 2]) * (M.U[o[2] * 2 + 1] - M.U[o[0] * 2 + 1]) - (M.U[o[1] * 2 + 1] - M.U[o[0] * 2 + 1]) * (M.U[o[2] * 2] - M.U[o[0] * 2])), e = au > 0 ? Math.hypot(...uv) * Math.sqrt(A0 / au) : 0;
-      if (!mejor.has(vieja) || mejor.get(vieja)[0] < m) mejor.set(vieja, [m, e]);
+      let gira = false; if (M.nor) { const v = [0, 1, 2].map(k => g[0] * M.nor[w[0] * 3 + k] + g[1] * M.nor[w[1] * 3 + k] + g[2] * M.nor[w[2] * 3 + k]), z = [0, 1, 2].map(k => M.nor[vieja * 3 + k]); gira = v[0] * z[0] + v[1] * z[1] + v[2] * z[2] < M.giro * Math.hypot(...v) * Math.hypot(...z); }
+      if (!mejor.has(vieja) || mejor.get(vieja)[0] < m) mejor.set(vieja, [m, gira ? Infinity : e]);
     }
     return Math.max(0, ...[...mejor.values()].map(x => x[1]));
   };
