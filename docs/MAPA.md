@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 138 KB, 1402 líneas
+## js/config.js — 140 KB, 1411 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -395,9 +395,9 @@ _lucernarios chicos, en coordenadas del mundo_
 _lista de puestos: i, esquina a, plano b del frente, lado al que mira_
 `MER_COC:5` `MER_AB:6` `merPuestos:8` `merPatio:30`
 
-## js/mundo/maipu-mercado-sub.js — 17 KB, 101 líneas
+## js/mundo/maipu-mercado-sub.js — 18 KB, 108 líneas
 _rampas en coordenadas del mundo: esquina, giro y si se baja hacia donde crece el largo; va0, va1: hasta dónde _
-`MSU:6` `mercadoSubHuecos:17` `mercadoSubConstruir:20` `msRampa:37` `msEscalera:50`
+`MSU:6` `mercadoSubHuecos:17` `mercadoSubConstruir:20` `msRampa:38` `msEscalera:51`
 
 ## js/mundo/maipu-relieve.js — 13 KB, 109 líneas
 _X, Z: líneas donde el terreno puede quebrarse (incluyen los bordes de la zona); alto(x,z): cuánto baja en cada_
@@ -1186,9 +1186,13 @@ _dónde está cada punto de uso_
 _las entradas que sirven ahora; si las están mirando todas, la que queda más lejos de la gente_
 `LLE_:6` `llegaEntradas:9` `llegaOla:14`
 
-## js/juego/rescates.js — 9 KB, 136 líneas
+## js/juego/rescates-maquinas.js — 4 KB, 62 líneas
+_en: la que suena, o "" · t: s que le quedan · enf: s para poder prender cada una de nuevo · cerro: la cámara y_
+`RMQ_:8` `maqPresas:13` `maqLugar:18` `maqUsar:23` `maqSuelta:37` `maqApaga:38` `maqPaso:42` `maqCaja:58` `maqLee:61`
+
+## js/juego/rescates.js — 9 KB, 138 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
-`RSC_:10` `rescLugar:21` `rescGuia:29` `rescUsar:31` `rescLanza:47` `rescLlama:52` `rescOla:53` `rescLibre:72` `rescDecide:78` `rescTrae:88` `rescSigue:93` `rescPaso:121`
+`RSC_:10` `rescLugar:21` `rescGuia:30` `rescUsar:32` `rescLanza:49` `rescLlama:54` `rescOla:55` `rescLibre:74` `rescDecide:80` `rescTrae:90` `rescSigue:95` `rescPaso:123`
 
 ## js/juego/zonas.js — 6 KB, 88 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
@@ -1262,9 +1266,9 @@ _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos vec
 _de una lista de lugares, el que caiga más cerca sin quedar encima de nadie. null si no cabe en ninguno_
 `cazSitioSale:51` `cazSitioHuye:56` `cazDespeja:62` `TEN_TRANSITO:92`
 
-## js/juego/rescates-rastro.js — 5 KB, 71 líneas
+## js/juego/rescates-rastro.js — 5 KB, 73 líneas
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
-`nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:66`
+`nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:67`
 
 ## js/juego/torre-mover.js — 5 KB, 76 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
@@ -1540,9 +1544,13 @@ _lo que se lleva en las manos va por el mismo camino que las baterías de la Tor
 _lo que ha oído, de 0 a 1: cuánto gira la cabeza (jefe-ahogado-vista.js)_
 `AGU_:13` `AGU_NOMBRES:20` `aguaCinta:21` `aguaFila:26` `TONO:30` `aguaDibujos:43` `aguaArma:54` `aguaLlave:69` `aguaCasa:81` `aguaSuceso:103` `updAgua:121`
 
-## js/juego/rescates-vista.js — 7 KB, 105 líneas
+## js/juego/rescates-vista.js — 7 KB, 106 líneas
 _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, _
-`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:58` `updRescates:66` `rescMapa:93`
+`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:59` `updRescates:67` `rescMapa:94`
+
+## js/juego/rescates-maquinas-vista.js — 8 KB, 89 líneas
+_la hoja de la cámara: panel blanco con su manilla, colgada del riel por fuera_
+`RMV:5` `maqHace:8` `maqInstalar:12` `maqArma:23` `RMV_MOTOR:44` `maqSuena:45` `maqSuceso:60` `updMaquinas:68`
 
 ## js/juego/rescates-escena.js — 13 KB, 160 líneas
 _el cilindro: acero verde, válvula, y la alarma que avisa que se acaba_

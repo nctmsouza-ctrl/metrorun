@@ -13,7 +13,7 @@ CONFIG.piezas={
     anden:{x:3.2,y:-21.3,z:-99,r:3,en:"el andén de don Washington",a:"AL ANDÉN"},habitaciones:{x:52,y:-6.85,z:-98.5,r:3,en:"las habitaciones",a:"A LAS HABITACIONES"}},
   lista:{
     prensa:{nombre:"PRENSA",la:"la prensa",prop:"prensa",kg:38,vel:0.62,asa:[0.21,0.3],baja:0.2,puesta:[56,-5.95,-45.45,-Math.PI/2],lugares:[
-      {nombre:"TALLER DEL SUR",en:"el taller del sur, donde encontraron a Nacho",x:44.05,y:0.2,z:95.55,giro:1.57,ola:5,tipos:["apretados","atrasado","atrasado"],sale:[[66.2,93.4],[13.8,90.6],[61.8,101.4]]},
+      {nombre:"TALLER DEL SUR",en:"el taller del sur, donde trabajaba Nacho",x:44.05,y:0.2,z:95.55,giro:1.57,ola:5,tipos:["apretados","atrasado","atrasado"],sale:[[66.2,93.4],[13.8,90.6],[61.8,101.4]]},
       {nombre:"FERRETERÍA DEL PONIENTE",en:"la ferretería del poniente",x:-118.5,y:0.15,z:-82.3,giro:0,ola:5,tipos:["atrasado","apretados","atrasado"],sale:[[-136.5,-80.6],[-127.3,-71.4],[-130.1,-90.2]]},
       {nombre:"FERRETERÍA DEL ORIENTE",en:"la ferretería del oriente",x:189.8,y:0.15,z:-110,giro:-1.57,ola:5,tipos:["apretados","atrasado","atrasado"],sale:[[175.7,-110],[180.1,-99.6],[178.9,-122.4]]}]},
     generador:{nombre:"GENERADOR",la:"el generador",prop:"genchico",kg:32,vel:0.66,asa:[0.31,0.3],baja:0.1,puesta:[51.35,-6.85,-45.1,Math.PI/2],lugares:[
