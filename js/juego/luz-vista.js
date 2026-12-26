@@ -81,12 +81,13 @@ function enfLuz(dt){
 }
 
 /* ---- probarlo sin hacer la torre: ?mision=voto, jugando solo. Parte al lado del tablero con la torre recién ganada y no toca la partida guardada ---- */
-const luzPide=()=>new URLSearchParams(location.search).get("mision")==="voto";
+const luzPrueba=()=>new URLSearchParams(location.search).get("mision"),LUZ_PRUEBAS=["voto","puerta"];
+const luzPide=()=>LUZ_PRUEBAS.includes(luzPrueba());
 function luzProbar(){
   if(enRed||!started)return;
   const a=AVZ.a,C=AVZ.C;avanzadaCalmar(a);Object.assign(a,{fase:2,vencido:true,luz:"",enf:false});avanzadaSegura(a);
   for(const e of enemies.slice())if(e.ari)removeEnemy(e);
-  AVZ.luz=9999;avzLuzHasta(9999);respawnAt(C.tablero.x,0.17,C.tablero.z,st.face);
+  AVZ.luz=9999;avzLuzHasta(9999);if(luzPrueba()==="puerta"){ptaProbar();return;}respawnAt(C.tablero.x,0.17,C.tablero.z,st.face);
 }
 
 /* ---- un cuadro (lo llama updAvanzadas) ---- */

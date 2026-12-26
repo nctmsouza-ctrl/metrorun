@@ -481,21 +481,21 @@ const CONFIG = {
         // las que viven en el camino: [criatura, x, y, z, desde cuántos jugadores]
         guardia: [["atrasado", -9, 0.15, -156.5], ["apretados", -2, 0.15, -166], ["atrasado", 52, 0.2, -188], ["apretados", 66, 0.2, -188.4], ["atrasado", 62, 0.2, -194.4, 2],
           // City Point: su propio escuadrón (js/juego/pesadillas-citypoint.js), de a poco y cada vez más junto mientras se sube
-          ["recado", -50, 0.15, -119], ["pliegue", -62, 0.15, -105], ["recado", -46, 4.9, -116], ["ovillo", -60, 4.9, -101], ["pliegue", -53, 9.4, -119.5], ["pliegue", -40, 12.9, -102.5], ["recado", -28, 12.9, -112, 3],
-          ["tabique", -53, 16.4, -111], ["recado", -38, 16.4, -119], ["pliegue", -62, 16.4, -119.5], ["ovillo", -46, 16.4, -102.5, 2],
-          ["ovillo", -56, 19.9, -119.5], ["recado", -70, 19.9, -112], ["pliegue", -53, 19.9, -106], ["tabique", -46, 19.9, -119.5, 2], ["pliegue", -34, 19.9, -119.5, 3]],
+          ["cortina", -50, 0.15, -119], ["pliegue", -62, 0.15, -105], ["abrazo", -46, 4.9, -116], ["ovillo", -60, 4.9, -101], ["pliegue", -53, 9.4, -119.5], ["pliegue", -40, 12.9, -102.5], ["abrazo", -28, 12.9, -112, 3],
+          ["tabique", -53, 16.4, -111], ["cortina", -38, 16.4, -119], ["pliegue", -62, 16.4, -119.5], ["ovillo", -46, 16.4, -102.5, 2],
+          ["ovillo", -56, 19.9, -119.5], ["cortina", -70, 19.9, -112], ["pliegue", -53, 19.9, -106], ["tabique", -46, 19.9, -119.5, 2], ["pliegue", -34, 19.9, -119.5, 3]],
         // las que atrajo la sirena y esperan en la vuelta, con ella detrás: salen cuando ya los sigue, una sola vez. Mismo formato
-        vuelta: [["pliegue", -62, 16.4, -119.5], ["ovillo", -38, 16.4, -119], ["recado", -28, 12.9, -112], ["pliegue", -46, 4.9, -116], ["tabique", -53, 9.4, -119.5], ["recado", -46, 16.4, -102.5],
+        vuelta: [["pliegue", -62, 16.4, -119.5], ["ovillo", -38, 16.4, -119], ["abrazo", -28, 12.9, -112], ["pliegue", -46, 4.9, -116], ["tabique", -53, 9.4, -119.5], ["cortina", -46, 16.4, -102.5],
           ["ovillo", -50, 0.15, -119], ["apretados", -9, 0.15, -156.5], ["atrasado", -2, 0.15, -166, 2], ["pliegue", -40, 12.9, -102.5, 3]],
-        pide: "Falta una doctora, Catalina. Atendía en el centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. Lleva días de turno. Ni la muerte le firma la salida.",
-        ve: "No me voy hasta terminar con él. Ya sé que no respira. Cuiden esa entrada, que vienen por la sirena del oxígeno.", va: "Ya. Ahora sí. Caminen ustedes adelante, yo los sigo.",
+        pide: "Catalina salió hace dos días a ver a un enfermo, al centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. No sabe lo de Elisa. Eran amigas.",
+        ve: "No me voy hasta terminar con él. Ya sé que no respira. Cuiden esa entrada, que vienen por la sirena del oxígeno.", va: "Ese filtro es de Elisa. ¿Dónde está ella?... Ya. No me lo digan aquí. Caminen ustedes adelante, yo los sigo.",
         // botada la oleada, los que están con ella deciden. voto: s para decidir desde el primero · r: m de ella para que cuente · {hora}: la que marca el juego
         // dura: s hasta que parte · miedo: cuánto aguanta agachada con una Pesadilla encima, de lo normal · da: lo que deja en el alijo al llegar · casa: lo que dice en PM-01
         adios: { voto: 20, r: 15, titulo: "¿QUÉ HACEMOS CON SU PACIENTE?", ahora: "Está terminando con su paciente. Decidan al lado de ella.",
           dice: "Se calló la sirena. Dos días dándole aire a alguien que ya no estaba... Me falta anotar la hora. ¿Qué hora tiene usted?",
           hora: { dura: 9, miedo: 0.35, da: { medkit: 2, venda: 3, antibiot: 1 }, op: "DECIRLE LA HORA", que: "Termina con él. Se va tranquila y lleva su maletín al refugio.", dice: "{hora}. Anotado. Se llamaba Hernán. Me pidió que no lo dejara solo, y no lo dejé.", casa: "Traje mi maletín. Con esto se puede empezar. Y gracias por la hora." },
           aire: { dura: 3.5, miedo: 1, op: "LLEVARSE EL CILINDRO", que: "Le queda aire: se llenan los filtros de los que están aquí. Ella se va sin terminar.", dice: "Eso era de él. Sáquenlo, entonces. Los vivos primero.", casa: "¿Les duró el aire? Bien. Entonces sirvió de algo." } } },
-      // Nacho cuida el generador del subterráneo del Mercado (sala de máquinas): los locatarios le dejaron la insulina en la cámara de frío y le pidieron tenerla helada hasta volver
+      // Nacho se les escapó a Los Topos, que lo querían para echar a andar el tren, y se escondió en la sala de máquinas del Mercado: deja el generador andando para que la bulla junte Pesadillas y nadie baje a buscarlo. No lo cuenta: lo calla hasta «Último turno»
       // sale: al pie de las dos rampas, oriente y poniente. Más arriba no: el camino se calcula en planta y se iban por la nave · oyen: m de él en que todavía se está con él (el estacionamiento mide 80)
       mecanico: { x: 387.25, y: -4.25, z: -224.8, giro: 1, sale: [[371.4, -291.81, -4.25], [324.76, -290.09, -4.25]], disp: 1.2, porJugador: 1, oyen: 110,
         // el ruido del generador las trae de a tandas: primero por la rampa del oriente, después por la otra, al final por las dos. quedan, cada: la que sigue sale cuando quedan tantas o a esos s · por: entradas de sale
@@ -509,9 +509,9 @@ const CONFIG = {
           bombas: { nombre: "LAS BOMBAS", boton: [60.3, 48.6], ruido: [58.7, 54.2], dura: 14, cada: 24 },
           frio: { nombre: "LA CÁMARA DE FRÍO", boton: [18.2, 48.6], ruido: [16.6, 54.6], dura: 34, cada: 12 } } },
         pide: "Abajo del Mercado hay luz, y no debería. Es Nacho, el mecánico: tiene andando un generador que se oye hasta aquí. Bajen por las rampas, antes que lo oigan otros.",
-        ve: "¡Por fin! Esto enfría la insulina de medio Mercado. Me pidieron cuidarla hasta que volvieran. ¡Ojo, ya nos oyeron! Prendan las bombas: van donde hay bulla.",
-        va: "Ya. Lo corto yo... Escuchen. Se me había olvidado el silencio. La insulina se va conmigo. Caminen, yo los sigo.",
-        da: { medkit: 2, antibiot: 1 }, casa: "Traje la insulina, que la guarde la doctora. Oye, una voz en la radio me decía «aguanta un poco más, ya van». Nunca supe quién era." }
+        ve: "¿Vienen del túnel? ¿No? Uf. Dejé esto andando para que se llenara de Pesadillas y no bajara nadie. ¡Y ahora bajan todas! Prendan las bombas: van donde hay bulla.",
+        va: "Ya. Lo corto yo... Escuchen. Se me había olvidado el silencio. Caminen, yo los sigo. Pero por arriba: por el túnel yo no voy.",
+        da: { scrap: 12, circuit: 2 }, casa: "Oye, si alguien pregunta por un mecánico, aquí no hay ninguno. Les arreglo lo que quieran, pero esos escombros del andén déjenlos donde están." }
     }
   },
 
@@ -904,6 +904,12 @@ const CONFIG = {
       altavoz: "Números del cuarenta y uno al sesenta: bajen a la planta baja. El doctor los va a recibir.", // la grabación de la torre, que nunca se apagó
       baja: "El ascensor viene bajando y nadie lo llamó. Se quedaron esperando su número ahí adentro. Tráncale la puerta antes de que llegue, o recíbelos.",
       abre: "Llegaron. Todavía creen que los van a atender.", tranca: "Trancado. Los que venían ahí se quedan ahí. Para subir vai a tener que trepar por el hueco." },
+    // el final de la torre: la puerta que afirmaba El Ariete (torre-puerta.js). Segundos, salvo lo que se diga
+    // baja: colgarse de la cadena · primero: hasta el primer golpe · cada (y cadaMin en grupo): entre tandas · aviso: antes de cada tanda · seguido: entre dos golpes de una tanda · respira: de más cuando entran
+    // cede: parte que se abre por golpe sin nadie afirmando, y conTranca, por cuánto se multiplica · devuelve: lo que baja si alguien afirma · queda: cómo queda después de que entran · entran: cuántas
+    // tranca: dónde está, cruzada en la cortina del local de al lado · maquina: m hasta la puerta al empezar y al terminar, y hasta qué parte llega sin la tranca puesta · frases: en qué golpe habla Rubén
+    puerta: { baja: 4, primero: 7, cada: 6.8, cadaMin: 5.4, aviso: 1.7, seguido: 1.2, respira: 4, tandas: [1, 1, 2, 1, 2, 2], cede: 0.34, conTranca: 0.55, devuelve: 0.12, queda: 0.35, entran: 2,
+      horda: 5, olaCada: 12, pone: 3, lejos: 45, olvido: 12, tranca: { x: -24.55, y: 0.17, z: 35.6 }, maquina: { desde: 6.2, hasta: 0.92, espera: 0.66, seg: 21 }, frases: [1, 5, 9] },
     despierta: { n: [2, 3], tipo: "atrasado", lejos: 8, sube: { n: [0, 1], porJugador: 1, tipo: "manoteo", x: -28.2, z: 63 }, // sube: las que vienen por la escala desde el piso de abajo, y cuántas más por compañero
       dice: "Lo que esa batería tenía andando se apagó. Alguien en ese piso lo notó." },
     trepar: { otros: 12, atleta: 6, bajar: 5, entra: 0.3, borde: 0.7 }, // s en la fachada

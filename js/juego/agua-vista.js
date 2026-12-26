@@ -105,14 +105,14 @@ function aguaSuceso(ev){
   else if(ev.t==="revienta"){st.shake=Math.max(st.shake,0.5);if(ev.mal)radio("DESPERTÓ","Lo despertaron. ¡Se abrió la pared! ¡Arriba, arriba!","#ff5060","RUBÉN");}
   else if(ev.t==="seca"){sfx("tapa");toast("LA CALLE SE SECÓ · AHORA SE ARRASTRA","#83ffd7",true);}
   else if(ev.t==="moja"){sfx("chapoteo");toast("EL AGUA VUELVE A SUBIR","#ffb347",true);}
-  else if(ev.t==="rendido"){sfx("gorgoteo",{v:0.6});rubenDice("ag_baja",true);}
+  else if(ev.t==="rendido"){sfx("gorgoteo",{v:0.6});[0,900].forEach(q=>setTimeout(()=>{tone(1150,1720,0.22,"sine",0.06);setTimeout(()=>tone(1720,1180,0.34,"sine",0.06),240);},1400+q)); /* el silbido con que don Mario llamaba a su perro */rubenDice("ag_baja",true);}
   else if(ev.t==="entra"){sfx("chapoteo",{v:0.7});if(!enRed||ev.j===red.id)toast("AGUANTA · SI TE MUEVES, SE ABRE","#83ffd7");else toast(misNombre(ev.j)+" ESTÁ TAPANDO LA GRIETA","#83ffd7",true);}
   else if(ev.t==="suelta"){sfx("chapoteo");toast("LA GRIETA SE ABRIÓ · ALGUIEN TIENE QUE TAPARLA","#ffb347",true);}
   else if(ev.t==="frase")rubenDice("ag_aguanta"+(ev.n+1),true);
   else if(ev.t==="releva"){sfx("gorgoteo",{v:0.5});toast("SE LEVANTÓ · VUELVE A SU LUGAR","#e8dcc0",true);estanqueGuardar();}
   else if(ev.t==="radio"){
     if(ev.antes){sfx("radio");radio("","Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ GASTADA");return true;}
-    sfx("radio");radio("","...cuchái? ...La grieta, tápala con lo que sea. Ya vamos para allá. Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ GASTADA");rubenDice("ag_radio",true);estanqueGuardar();
+    sfx("radio");radio("","...cuchái, Mario? ...Ya sé que se quieren devolver. Ella tiene que estar ahí. Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ GASTADA");rubenDice("ag_radio",true);estanqueGuardar();
   }else return false;
   return true;
 }

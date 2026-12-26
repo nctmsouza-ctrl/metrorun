@@ -1,8 +1,8 @@
-/* Metrorunners · js/juego/pesadillas-citypoint.js — el escuadrón de City Point: cuatro Pesadillas hechas para pasillos de 2,4 m y puertas de una hoja (cuerpo y sonido, en pesadillas-citypoint-vista.js).
-   Aquí, lo que comparten. El cuerpo y las reglas de cada una van aparte: pesadillas-pliegue.js, pesadillas-tabique.js, pesadillas-ovillo.js y pesadillas-recado.js.
+/* Metrorunners · js/juego/pesadillas-citypoint.js — el escuadrón de City Point: cinco Pesadillas hechas para pasillos de 2,4 m y puertas de una hoja (cuerpo y sonido, en pesadillas-citypoint-vista.js).
+   Aquí, lo que comparten. El cuerpo y las reglas de cada una van aparte: pesadillas-pliegue.js, pesadillas-tabique.js, pesadillas-ovillo.js, pesadillas-cortina.js y pesadillas-abrazo.js.
    Corre igual jugando solo y en el servidor. Script clásico: va después de pesadillas-grandes.js (usa su caja girada). */
 "use strict";
-Object.assign(PES.tope,{ovillo:1,pliegue:2,tabique:1,recado:1});Object.assign(PES.prueba,{ovillo:1,pliegue:2,tabique:1,recado:1});
+Object.assign(PES.tope,{ovillo:1,pliegue:2,tabique:1,cortina:1,abrazo:1});Object.assign(PES.prueba,{ovillo:1,pliegue:2,tabique:1,cortina:1,abrazo:1});
 PES_ACC.push("enrolla","rueda","abre","cierra","expuesto","dolida","raspa","corre","empellon","embiste","arrasa","tumba","tumbado","levanta","susurra","roza"); // susurra y roza ya no se usan: quedan para no correr los números
 for(const k of ["expuesto","dolida","tumbado","levanta"])PES_CALMA.add(k);
 
@@ -13,5 +13,6 @@ function cpMide(e){
   if(a.k==="ovillo")oviMide(e,C);
   else if(a.k==="pliegue")pliMide(e,C);
   else if(a.k==="tabique")tabMide(e,C);
-  else if(a.k==="recado")recMide(e,C);
+  else if(a.k==="cortina")corMide(e,C);
+  else if(a.k==="abrazo")abrMide(e,C);
 }

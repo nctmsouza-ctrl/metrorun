@@ -1,9 +1,12 @@
 /* Metrorunners · js/juego/conductor-boca-vista.js — lo que se ve y se oye al abrir y al cerrar «Último turno»: el timbre de cierre de puertas, La Hora Punta sujetando la boca
-   del metro y soltándola, el aire que vuelve, el silencio, los golpes en los rieles, el libro de turno de don Washington y Rubén frente al casillero de Kim.
+   del metro y soltándola, el aire que vuelve, el silencio, los golpes en los rieles y Rubén frente al casillero de Kim.
    Reglas en conductor-boca.js. Atajos: ?mision=turno-aire, turno-porton, turno-verdad. Solo navegador. Script clásico: va después de kim-vista.js. */
 "use strict";
-const BTV={g:null,hor:false,t:0,sil:-1,golpe:1.5,murT:3,murN:0,verT:-1,verN:0,w:0,hoja:null,hojaT:0,libro:null,abrio:false,aireT:0};
-const BTV_DICE=["¿Ya abrieron?","No cierren. Falta gente.","Aguanta un poco más. Aguanta un poco más.","¿Ya abrieron? Falta gente..."];
+const BTV={g:null,hor:false,t:0,sil:-1,golpe:1.5,murT:3,murN:0,verT:-1,verN:0,w:0,abrio:false,aireT:0};
+const BTV_DICE=["Por aquí. Sigan la música.","Pasen, pasen. Los niños primero.","No cierren. Falta gente...","Un poco más. Falta gente..."];
+// la canción de la Vivi: siempre la misma frase, como de acordeón y desde adentro de ella
+const BTV_CANCION=[[392,0],[440,0.38],[494,0.76],[587,1.14],[494,1.9],[440,2.28],[392,2.66],[330,3.42],[392,3.8]];
+const btvCanta=v=>{if(v>0.03)for(const [f,s] of BTV_CANCION)setTimeout(()=>{tone(f,f,0.5,"triangle",0.05*v);tone(f*1.005,f,0.5,"sawtooth",0.008*v);},s*1000);};
 
 /* ---- sonidos ---- */
 const btvEn=(q,v)=>v*clamp(1.15-Math.hypot(st.x-q.x,st.z-q.z)/70,0,1);
@@ -28,12 +31,11 @@ function btvSuceso(e){
 }
 // lo que va contando mientras camina. No se le puede hacer callar
 const BTV_CUENTA=[
-  ["¿Los mandó el Balacera? Mire usted. Todavía manda gente.","Este tren todavía anda, ¿sabe? Nadie me lo ha venido a pedir. Me piden bencina."],
-  ["Por aquí pasaron todos los de él. Yo los anoto. Estoy de turno: el que pasa, se anota.",["R","bt_calle"]],
-  ["El del agua, por una bomba. El de los cables, por una antena. La de la lista, por remedios. Todos para el mismo lado, y allá no había nada."],
-  ["Yo le dije por la radio. Balacera, allá no hay nada. Y me dijo: ya sé."]
+  ["Vienen de San Pablo, ¿sabe? Estación por estación. Quieren llegar a Plaza de Maipú y echar a andar la línea.","Para eso necesitan a alguien que maneje. Y yo manejo."],
+  ["Primero tenían a un cabro mecánico. Se les arrancó, y al otro día me fueron a buscar a mí.",["R","bt_calle"]],
+  ["No son puros malos. Hay niños allá adentro, hay viejos. Pero el que manda quiere el andén de ustedes."],
+  ["Ahora saben dónde estoy yo. Y saben dónde viven ustedes."]
 ];
-const BTV_LIBRO=[["Kim","no dijo",""],["el de la puerta","gente viva","nada"],["el del agua","una bomba","nada"],["el de los cables","una antena","nada"],["la de la lista","remedios","nada"],["la del portón","pilas","nada"],["Elisa y cuatro más","un rescate",""]];
 
 /* ---- lo que hay que usar ---- */
 function bocaInstalar(){ // una vez, al crear las escenas
@@ -51,32 +53,9 @@ function bocaInstalar(){ // una vez, al crear las escenas
   // Rubén, antes de prender el tren
   const A=escenas.get("metro-pm01").interactables,R=CONFIG.ruben;
   A.push({x:R.x,y:R.y+0.3,z:R.z,r:R.r,height:2.2,propia:true,mision:true,txt:"ESCUCHAR A RUBÉN",si:()=>CON.p.fase===CON_FASE.refugio&&conListo(CON.p)&&!CON.p.ver&&!CON.p.verT,fn:()=>conHace("verdad")});
-  // el libro de turno, abierto sobre un cajón del andén
-  const C=CN_.don.casa,L=BTV.libro=new THREE.Group(),m=(geo,mt,x,y,z,rz=0)=>{const o=new THREE.Mesh(geo,mt);o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=o.receiveShadow=true;L.add(o);},pa=conMat(0xcfc6a8);pa.metalness=0;
-  m(cajaBisel(0.62,0.6,0.44),conMat(0x5a4632),0,0.3,0);m(new THREE.BoxGeometry(0.46,0.012,0.32),conMat(0x3a1f1c),0,0.606,0);m(new THREE.BoxGeometry(0.21,0.022,0.3),pa,-0.108,0.622,0,0.05);m(new THREE.BoxGeometry(0.21,0.022,0.3),pa,0.108,0.622,0,-0.05);
-  L.position.set(C.x+1.2,C.y,C.z-3.2);L.rotation.y=-Math.PI/2+0.15;L.visible=false;escenas.metroScene.add(L);
-  A.push({x:L.position.x,y:C.y+0.3,z:L.position.z,r:1.3,height:2.2,propia:true,mision:true,txt:"LEER EL LIBRO DE TURNO",si:()=>L.visible,fn:()=>{sfx("interact");btvHoja(BTV.hojaT<=0);}});
 }
 const btvJefa=()=>enemies.find(e=>e.jx==="horapunta"&&e.hp>0)||null;
 const btvEspera=()=>{const p=CON.p,e=btvJefa();return p.bo===CON_B.pelea?(enRed?!!p.tim:p.timT>0)||!e||e.pes.acc==="sale":!e||e.pes.acc!=="sujeta"||e.pes.t<BTU.sujeta.espera;};
-
-/* ---- el libro ---- una página a un lado de la pantalla; se va sola o al alejarse */
-function btvHoja(si){
-  if(!si){if(BTV.hoja)BTV.hoja.hidden=true;BTV.hojaT=0;return;}
-  if(!BTV.hoja){
-    const c=BTV.hoja=mkCanvas(680,760),k=c.getContext("2d"),R=aRand(3307);c.id="libroTurno";
-    c.style.cssText="position:absolute;right:4%;top:19%;height:62%;z-index:20;transform:rotate(-1.2deg);filter:drop-shadow(0 .4em 1.2em #000a);pointer-events:none";
-    k.fillStyle="#cdc5a4";k.fillRect(0,0,680,760);k.strokeStyle="#5c6f5a77";k.lineWidth=1.5;for(let y=150;y<750;y+=40){k.beginPath();k.moveTo(0,y);k.lineTo(680,y);k.stroke();}
-    k.strokeStyle="#8a3a3288";for(const x of [300,520]){k.beginPath();k.moveTo(x,96);k.lineTo(x,760);k.stroke();}
-    k.fillStyle="#3a3f36";k.font="700 26px Georgia,serif";k.fillText("LIBRO DE NOVEDADES · LÍNEA 5",40,52);k.font="600 19px Georgia,serif";k.fillText("PASÓ",40,128);k.fillText("DIJO QUE IBA POR",316,128);k.fillText("TRAJO",540,128);
-    const t=(s,x,y,n,an)=>{k.save();k.translate(x+R()*3,y+R()*3);k.rotate((R()-0.5)*0.02);k.fillStyle="#1c2333";let m=n;do k.font="600 "+m+"px 'Segoe Print','Bradley Hand','Ink Free','Comic Sans MS',cursive";while(k.measureText(s).width>an&&--m>13);k.fillText(s,0,0);k.restore();};
-    BTV_LIBRO.forEach(([a,b,n],i)=>{const y=186+i*80;t(a,40,y,30,250);t(b,316,y,29,196);if(n)t(n,540,y,30,120);});
-    k.strokeStyle="#1c2333";k.lineWidth=2.5;for(const y of [180,660]){k.beginPath();k.moveTo(540,y);k.lineTo(618,y-3);k.stroke();}
-    for(let i=0;i<9;i++){k.fillStyle="rgba(66,58,30,"+(0.05+R()*0.1)+")";k.beginPath();k.arc(R()*680,R()*760,20+R()*90,0,6.283);k.fill();}
-    stage.append(c);
-  }
-  BTV.hoja.hidden=false;BTV.hojaT=18;
-}
 
 /* ---- La Hora Punta ---- vuelve a la boca, la sujeta con las dos manos y, cuando oye el cierre, se le apagan las luces y se va */
 {const f=PES_POSE.horapunta;PES_POSE.horapunta=(e,a,m,g,t,u,k,fz)=>{
@@ -97,11 +76,11 @@ const fo=PES_FORMA.horapunta;PES_FORMA.horapunta=(a,m,h,c,e)=>{
 PES_SON.horapunta.vuelve=[["fierros",1.4],["multitud",1.6]];PES_SON.horapunta.sujeta=[["fierros",1.8]];PES_SON.horapunta.suelta=[["puertas",1.8]];
 
 /* ---- Rubén lo cuenta ---- de espaldas a todos, con la mano en el casillero. A mitad de camino lo abre */
-const BTV_VERDAD=["Apaguen eso un rato.","Don Washington lo anota todo, así que ya lo saben. No había remedios. No había antena. No había nada.",
-  "Kim es mi hija. Quería ser runner, y yo le dije que no. Todos los días le dije que no.","Un día salió igual. Y no volvió.",
-  "Entonces empecé a mandar gente, siempre para el mismo lado, y a cada uno le inventé una misión. Si les decía la verdad, me iban a decir que ya era tarde.",
-  "Eran los míos. Me creían. Yo les pedía que aguantaran un poco más, y aguantaban.","Ustedes los conocieron. Una puerta, una grieta, un cable, una lista, un portón. Ahí se quedaron, haciéndome caso.",
-  "Me lo pedía por escrito, para que yo no me hiciera el leso. Guardé todos los papeles. El último no lo alcancé a contestar.","A ustedes no les inventé nada: el agua era agua. Pero siempre los mandé para allá, y eso no se los dije.","Eso era. Vayan a prender ese tren."];
+const BTV_VERDAD=["Apaguen eso un rato.","De los cinco ya les conté. Falta lo mío.",
+  "Kim quería ser runner, y yo le dije que no. Todos los días le dije que no.","Un día salió igual. Y no volvió.",
+  "Mandé a buscarla a los mejores que tenía. Llegaron al Templo, me pidieron volver, y yo les dije que aguantaran un poco más. Me creían, y aguantaron.",
+  "Yo ya sabía que era tarde. Ni siquiera la buscaba viva.","No quería que anduviera por ahí, como ellos, sin poder descansar. Eso no más quería: darle un descanso.",
+  "Me lo pedía por escrito, para que yo no me hiciera el leso. Guardé todos los papeles. El último no lo alcancé a contestar.","Y a ustedes les dije que era una vuelta corta. Yo sabía que no. Les mentí, y por eso Elisa no está.","Eso era. Vayan a prender ese tren."];
 const BTV_VT=(()=>{let t=1.2;const R=CONFIG.radio;return BTV_VERDAD.map(s=>{const a=t;t+=s.length/R.letras+clamp(s.length/R.lectura,R.minimo,R.maximo)+0.5;return a;}).concat(t);})(); // a qué segundo va cada frase
 const BTV_KIM=[BTV_VT[2]-1.6,BTV_VT[7]-1.2,BTV_VT[8]+0.8]; // se vuelve hacia el casillero · lo abre · se vuelve hacia ellos
 const btvAbierto=()=>CON.p.ver===1||BTV.verT>BTV_KIM[1];
@@ -129,7 +108,7 @@ function updBoca(dt){
   G.g.visible=!metro;if(!metro){const l=(p.bo===B.pelea||p.bo===B.porton)&&!btvEspera();G.haz.visible=l;G.luz.material.opacity=l?0.65+0.35*Math.sin(BTV.t*6):0.12;BTV.toca=Math.max(0,(BTV.toca||0)-dt*0.6);G.bot.position.z=0.145-0.02*Math.min(1,BTV.toca*2);}
   const e=btvJefa();
   if(e&&!paused){const d=Math.hypot(e.x-st.x,e.z-st.z);
-    if(e.pes.acc==="sujeta"&&d<34&&(BTV.murT-=dt)<0){BTV.murT=5.2;pesOye(e,"multitud",1.4);radio("",BTV_DICE[BTV.murN++%BTV_DICE.length],"#c9b48a","LA GENTE");}
+    if(e.pes.acc==="sujeta"&&d<34&&(BTV.murT-=dt)<0){BTV.murT=5.2;pesOye(e,"multitud",1.4);radio("",BTV_DICE[BTV.murN++%BTV_DICE.length],"#c9b48a","LA HORA PUNTA");btvCanta(btvEn(e,1));}
     if(e.pes.acc==="sujeta")st.shake=Math.max(st.shake||0,0.05*clamp(1.2-d/30,0,1));}
   // se fue: el aire vuelve a entrar por la boca y todo lo suelto se va con él. Después no se oye nada
   if(BTV.sil>=0&&!paused){
@@ -140,9 +119,6 @@ function updBoca(dt){
   }
   // los golpes, hasta que alguien baja: se oyen en la boca y, más fuerte, en el andén, hacia el túnel poniente
   if(!paused&&p.abierta&&p.bo===B.pasa&&p.fase===CON_FASE.cerrada&&(BTV.golpe-=dt)<0){BTV.golpe=7;btvGolpes(metro?clamp(1.2-Math.hypot(st.x-CN_.anden.x,st.z-CN_.anden.z)/110,0.15,1.1):btvEn(BTU.lugar,0.5));}
-  // el libro
-  if(BTV.libro)BTV.libro.visible=metro&&p.fase>=CON_FASE.refugio;
-  if(BTV.hojaT>0&&((BTV.hojaT-=dt)<=0||!metro||Math.hypot(st.x-BTV.libro.position.x,st.z-BTV.libro.position.z)>3.4))btvHoja(false);
   // Rubén
   if(p.fase===CON_FASE.refugio&&conListo(p)&&!p.ver&&!p.verT&&BTV.verT<0)rubenDice("bt_vengan");
   if(BTV.verT>=0&&!paused){
@@ -155,4 +131,4 @@ function updBoca(dt){
 }
 // el silencio después de ella: tampoco entra la radio
 const bocaMuda=()=>started&&!paused&&BTV.sil>2&&BTV.sil<BTU.suelta+BTU.silencio;
-function bocaEmpezar(){Object.assign(BTV,{hor:false,sil:-1,golpe:1.5,verT:-1,verN:0,w:0,abrio:false});if(BTV.hoja)BTV.hoja.hidden=true;BTV.hojaT=0;}
+function bocaEmpezar(){Object.assign(BTV,{hor:false,sil:-1,golpe:1.5,verT:-1,verN:0,w:0,abrio:false});}

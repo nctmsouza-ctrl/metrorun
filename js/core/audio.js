@@ -279,6 +279,7 @@ function sfx(kind,opts){
     case"valvula":{const v=o.v??1;_noiseBurst(1.45,2200,"bandpass",5,0.06*v,6200);tone(1500*j,3100,1.4,"sine",0.016*v);break;}
     case"grito":{const v=o.v??1;for(const f of [420,560,633])tone(f*j,f*1.9,0.55,"sawtooth",0.034*v);audLuego(()=>{for(const f of [800,1064,1203])tone(f*j,f*0.55,1.1,"sawtooth",0.03*v);},480);_noiseBurst(1.6,1500,"bandpass",1.4,0.09*v,2900);break;}
     case"yeso":{const v=o.v??1;for(let i=0;i<8;i++)audLuego(()=>_noiseBurst(0.05+Math.random()*0.08,1500+Math.random()*1800,"bandpass",1.5,0.045*v,700),i*110+Math.random()*80);tone(95*j,70,0.5,"sawtooth",0.02*v);break;}
+    case"cadena":{const v=o.v??1;for(let i=0;i<9;i++)audLuego(()=>{tone(2100+Math.random()*900,1700,0.05,"triangle",0.016*v);_noiseBurst(0.03,5200,"highpass",1,0.03*v);},i*62+Math.random()*24);break;}
     case"cruje":{const v=o.v??1;for(let i=0;i<5;i++)audLuego(()=>tone(240+Math.random()*320,120,0.035,"square",0.03*v),i*55+Math.random()*30);_noiseBurst(0.25,700,"bandpass",2,0.05*v,260);break;}
     case"grunido":{const v=o.v??1;tone(92*j,58,0.55,"sawtooth",0.06*v);tone(61*j,44,0.6,"square",0.03*v);_noiseBurst(0.5,480,"bandpass",2.2,0.08*v,230);break;}
     case"aleteo":{const v=o.v??1;for(let i=0;i<14;i++)audLuego(()=>_noiseBurst(0.025,2400+Math.random()*2600,"bandpass",1.2,0.03*v),i*38+Math.random()*22);break;}

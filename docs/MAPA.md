@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 140 KB, 1411 líneas
+## js/config.js — 141 KB, 1417 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -880,9 +880,9 @@ _ruido y placas de pavimento quebrado; los usan también las bestias del Templo 
 _lomo de agua que corre (avpOla y avpFila): oscuro, con vetas que suben y espuma rota en la cresta_
 `AVP_AGUA:7` `AVP_LOMO:19` `AVP_RASGO:23` `AVP_NIEBLA:33` `AVP_PIEL:36` `AVP_TUBO:53` `avpColumna:54`
 
-## js/core/audio.js — 19 KB, 352 líneas
+## js/core/audio.js — 19 KB, 353 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:136` `_noiseBurst:152` `sfx:168` `updAudio:312`
+`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:136` `_noiseBurst:152` `sfx:168` `updAudio:313`
 
 ## js/core/audio-lugar.js — 4 KB, 52 líneas
 _quien oye: el jugador, mirando hacia donde mira la cámara; en la cinemática, la cámara_
@@ -946,9 +946,9 @@ _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: 
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioContesta:20` `radioAbrir:26` `radioLetras:36` `updRadio:40`
 
-## js/juego/ruben-radio.js — 21 KB, 245 líneas
+## js/juego/ruben-radio.js — 22 KB, 249 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:152` `rubenDice:156` `rubenRadioArmar:162` `rubenHolo:169` `rubenVoz:184` `rubenRadioNueva:188` `rubenSalida:204` `rubenAsigna:206` `rubenTorreLista:218` `rubenPiso:220` `rubenJefes:227` `rubenPaso:235`
+`RUBEN_GUION:8` `RUBEN_RADIO:156` `rubenDice:160` `rubenRadioArmar:166` `rubenHolo:173` `rubenVoz:188` `rubenRadioNueva:192` `rubenSalida:208` `rubenAsigna:210` `rubenTorreLista:222` `rubenPiso:224` `rubenJefes:231` `rubenPaso:239`
 
 ## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -1066,9 +1066,13 @@ _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
 `MJ_:5` `nuevoJuego:7` `mjTecla:17` `mjPaso:25`
 
-## js/juego/avanzadas.js — 20 KB, 305 líneas
+## js/juego/avanzadas.js — 20 KB, 306 líneas
 _pisos de la torre: MT viene de js/mundo/maipu-pajaritos-mision.js_
-`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:83` `avzTermina:90` `avzDesenchufa:115` `avzAscCaja:128` `avzAscPaso:132` `avzOla:147` `avzRuta:163` `avzGuiar:174` `avanzadaPaso:189` `LUZ_:230` `avzVoto:233` `votoGana:240` `avzCuenta:246` `avzVotoPaso:251` `avzCasa:253` `avzRuido:261` `avzLlama:273` `avzJefe:274` `avanzadaCalmar:283` `avanzadaEncender:293` `avanzadaSegura:300`
+`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:84` `avzTermina:91` `avzDesenchufa:116` `avzAscCaja:129` `avzAscPaso:133` `avzOla:148` `avzRuta:164` `avzGuiar:175` `avanzadaPaso:190` `LUZ_:231` `avzVoto:234` `votoGana:241` `avzCuenta:247` `avzVotoPaso:252` `avzCasa:254` `avzRuido:262` `avzLlama:274` `avzJefe:275` `avanzadaCalmar:284` `avanzadaEncender:294` `avanzadaSegura:301`
+
+## js/juego/torre-puerta.js — 10 KB, 135 líneas
+_lo que se puede hacer ahora, y dónde_
+`PTA_:9` `PTA_L:10` `PTA_MEDIO:11` `PTA_Q:12` `PTA_GIRO:18` `ptaLugar:25` `ptaParte:38` `ptaTrancados:42` `ptaUsar:45` `PTA_CAJAS:56` `ptaCajas:57` `ptaOla:72` `ptaRevienta:80` `ptaSueltan:85` `ptaGolpe:86` `ptaPaso:94`
 
 ## js/juego/jefe-fases.js — 6 KB, 92 líneas
 _en qué fase va según su vida: 1, 2 o 3_
@@ -1130,7 +1134,7 @@ _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado 
 _caja: medio ancho, medio largo, abajo, arriba y cuánto va adelante del centro (m): los tiros y el cuerpo usan _
 `pesEstorba:21` `rayoCaja:28` `CAM_FELIZ:37` `camTurno:39` `camSuelta:40`
 
-## js/juego/pesadillas-citypoint.js — 1 KB, 18 líneas
+## js/juego/pesadillas-citypoint.js — 1 KB, 19 líneas
 _alto y ancho que reciben los tiros según cómo está; lo calculan el servidor y cada pantalla, cada uno por su c_
 `CP_FRENTE:9` `cpMide:11`
 
@@ -1146,9 +1150,13 @@ _caja, suelta, botado: [medio ancho, medio largo, abajo, arriba, cuánto va adel
 _¿tiene las placas separadas, con la luz a la vista?_
 `OVI_CERRADO:23` `oviAlto:29` `oviMide:30` `oviRumbo:56`
 
-## js/juego/pesadillas-recado.js — 14 KB, 172 líneas
-_x[1] de la que la espera: de dónde viene la luz, a qué velocidad y a qué distancia, en un solo número_
-`REC_ABIERTA:24` `recEco:31` `recAlto:38` `recMide:39` `recDa:43` `recPara:47` `recPide:52` `recHereda:54` `recEntrega:60` `recToca:62` `recVuelta:74`
+## js/juego/pesadillas-cortina.js — 7 KB, 84 líneas
+_cuánto va girada en el aire (rad, hacia el lado l) a los u segundos de soltar el velo_
+`COR_GIRO:21` `corMide:27` `corLaMira:30` `corGira:48`
+
+## js/juego/pesadillas-abrazo.js — 8 KB, 96 líneas
+_¿tiene los brazos abiertos, con la luz a la vista?_
+`ABR_ABIERTO:21` `abrMide:24` `abrLeDaLaEspalda:26` `abrSuelta:30`
 
 ## js/juego/pesadillas-horapunta.js — 15 KB, 185 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
@@ -1250,9 +1258,9 @@ _las del rastro que quedan dentro de su plaza_
 _g: lo guardado. La pelea vuelve a empezar; lo que ya había pasado de aquí no vuelve atrás_
 `BTU:23` `bocTrae:37` `bocSuelta:42` `bocGolpe:44` `HOR_QUIETA:56` `bocUsar:62` `bocPaso:77`
 
-## js/juego/linea.js — 18 KB, 227 líneas
+## js/juego/linea.js — 19 KB, 235 líneas
 _g: lo guardado. Lo que quedó a medias parte del último empalme; la pelea, desde el principio_
-`LIN_:36` `LIN_ON:37` `nuevaLinea:40` `LIN_ESCALA:52` `LIN_LEJOS:62` `linUsar:65` `linLlegan:87` `linTrae:96` `linLimpia:108` `linGolpe:110` `linLleva:117` `linCaza:136` `linPaso:143` `linCorte:164` `linPica:185` `linUne:186` `linPelea:197` `linAguanta:203` `conPruebaLinea:223` `linPaga:226`
+`LIN_:38` `LIN_ON:39` `nuevaLinea:42` `LIN_ESCALA:54` `LIN_LEJOS:64` `linUsar:67` `linLlegan:94` `linTrae:103` `linLimpia:115` `linGolpe:117` `linLleva:124` `linCaza:143` `linPaso:150` `linCorte:171` `linPica:192` `linUne:193` `linPelea:204` `linAguanta:210` `conPruebaLinea:231` `linPaga:234`
 
 ## js/juego/senal.js — 20 KB, 233 líneas
 _agu: s que se lleva aguantando con la señal ya afuera · fr: cuántas veces ha pedido más · libre: s sin nadie e_
@@ -1282,9 +1290,9 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
 
-## js/core/red-misiones.js — 12 KB, 165 líneas
+## js/core/red-misiones.js — 13 KB, 166 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
-`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:65` `misionXP:97` `redPasoMisiones:103` `misionesFoto:142` `misionesVer:159`
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:66` `misionXP:98` `redPasoMisiones:104` `misionesFoto:143` `misionesVer:160`
 
 ## js/juego/dialogos.js — 14 KB, 202 líneas
 _en el refugio de un aliado el aire es limpio (aire.js)_
@@ -1411,17 +1419,21 @@ _una línea de la lista: qué cuesta (del alijo) y qué hace_
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
 `MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:40` `mjDibuja:58` `updMinijuego:70` `LINT:79` `linternaCambia:83` `updLinterna:85`
 
-## js/juego/avanzadas-vista.js — 22 KB, 290 líneas
+## js/juego/avanzadas-vista.js — 22 KB, 292 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
-`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:174` `avzZumbido:206` `avzPanel:212` `avanzadasMinimapa:224` `avzContar:235` `avzTextoGanada:268` `updAvanzadas:275`
+`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:174` `avzZumbido:206` `avzPanel:212` `avanzadasMinimapa:224` `avzContar:236` `avzTextoGanada:270` `updAvanzadas:277`
 
-## js/juego/luz-vista.js — 7 KB, 98 líneas
+## js/juego/luz-vista.js — 7 KB, 99 líneas
 _lo que pasó con la luz (lo llama avzContar). Devuelve true si hay que guardar_
-`ENF_PRENDE:7` `LUZ_DA:10` `luzVota:12` `votoPanel:20` `luzSuceso:29` `luzFocos:41` `luzAvenida:51` `enfLinterna:60` `enfLuz:65` `luzProbar:85` `updLuz:93`
+`ENF_PRENDE:7` `LUZ_DA:10` `luzVota:12` `votoPanel:20` `luzSuceso:29` `luzFocos:41` `luzAvenida:51` `enfLinterna:60` `enfLuz:65` `luzProbar:86` `updLuz:94`
 
 ## js/juego/avanzadas-ascensor.js — 6 KB, 59 líneas
 _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mientras no hay corriente_
 `ASC:4` `ascArma:6` `ascNumero:19` `ascSuceso:25` `updAscensor:47`
+
+## js/juego/torre-puerta-vista.js — 20 KB, 191 líneas
+_la cara, hacia el pasillo: vitrina sin luz con latas, letrero, monedero y boca de salida (sin marca)_
+`PTAV_LUZ:5` `PTAV:6` `PTAV_T:7` `ptaHace:10` `ptaSuelta:14` `ptaTrancaMalla:17` `ptaMaquinaMalla:24` `ptaRadioMalla:39` `ptaTexCortina:48` `ptaArma:56` `ptaCortina:80` `ptaPinta:93` `ptaPostura:113` `ptaPoses:121` `ptaSuceso:133` `ptaProbar:174` `updPuerta:177`
 
 ## js/juego/golpes-vista.js — 17 KB, 181 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un _
@@ -1435,9 +1447,9 @@ _la suya si está grabada (audio-eleven.js); si no, una común con el tono de ca
 _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
 `JPI:6` `jefeDetalle:11` `JPI_GLSL:18` `jefePiel:22`
 
-## js/juego/jefe-ariete-vista.js — 16 KB, 195 líneas
-_deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque _
-`ARI_PIEL:6` `ARI_CLAVE:7` `ariCalienta:13` `ariCuerpo:23` `arieteViste:28` `arieteOye:40` `ariRetumba:41` `arieteSuena:43` `arieteImpacto:81` `ARI_MOMENTO:97` `arieteGuia:107` `ARI_ABRE:115` `arieteAnima:118` `ariNube:158` `arieteBorra:166` `arieteCae:169` `arieteCaidos:174` `arieteProbar:186`
+## js/juego/jefe-ariete-vista.js — 17 KB, 204 líneas
+_se pide antes de que llegue, para que entre entero_
+`ARI_PIEL:7` `ARI_PIEL_H:8` `ARI_CLAVE:9` `ariCalienta:21` `ariCuerpo:31` `arieteViste:36` `arieteOye:49` `ariRetumba:50` `arieteSuena:52` `arieteImpacto:90` `ARI_MOMENTO:106` `arieteGuia:116` `ARI_ABRE:124` `arieteAnima:127` `ariNube:167` `arieteBorra:175` `arieteCae:178` `arieteCaidos:183` `arieteProbar:195`
 
 ## js/juego/jefe-ariete-anim.js — 30 KB, 278 líneas
 _embestida_
@@ -1517,20 +1529,24 @@ _el pie que quedó muy atrás da el paso ya: no arrastra el cuerpo_
 _lo calculan ov.py y pliega_o.py: cuánto gira cada vértebra respecto de la anterior para cerrar la rueda (grado_
 `REL:10` `PLIEGA:11` `CARA:12` `COLA:24` `CUBRE:79` `PANZA:80` `oviPide:82` `oviAvisos:112`
 
-## js/juego/pesadillas-recado-vista.js — 20 KB, 164 líneas
-_pit, baja, ade…: hacia dónde se echa el cuerpo · pie: null hace bocina; si no, a dónde van las piernas [afuera_
-`BOCA:18` `ALZA:73` `ENCOGE:74` `recPide_:77` `LUZ:96` `NUC:99` `BRASAS:100` `luces:101` `borra:102` `alumbra:105` `brasas:107` `luzPaso:109` `recAvisos:146` `cuelloDuro:155`
+## js/juego/pesadillas-cortina-vista.js — 24 KB, 192 líneas
+_postura · manos: [derecha, izquierda] y cada una [afuera, arriba, atrás] desde el eje del cuerpo (m) · aro: [a_
+`viste:108` `corPide_:139` `LUZ:170` `luzPaso:172` `luzDe:178` `avisos:183`
 
-## js/juego/pesadillas-horapunta-gente.js — 19 KB, 218 líneas
+## js/juego/pesadillas-abrazo-vista.js — 14 KB, 112 líneas
+_la muñeca, desde el pecho; el hombro acompaña_
+`CRUZA:18` `QUIETAS:61` `abrPide:62` `abrAvisos:92` `LATE:103`
+
+## js/juego/pesadillas-horapunta-gente.js — 2 KB, 21 líneas
 `HORA_GENTE:3`
 
 ## js/juego/pesadillas-gente.js — 5 KB, 48 líneas
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
 `GENTE:5` `genteTrae:10` `genteUna:25` `genteEnOla:36`
 
-## js/juego/pesadillas-horapunta-vista.js — 17 KB, 134 líneas
+## js/juego/pesadillas-horapunta-vista.js — 17 KB, 136 líneas
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
-`horaRompe:48` `HMA:51` `HMA_FS:52` `horaMarcasArma:54` `horaMarcas:58` `HOLA:74` `horaOlaArma:75` `horaOla:80` `horaCuadro:92` `HVI:107` `horaViento:108` `horaHojas:109` `horaApunta:131`
+`horaRompe:50` `HMA:53` `HMA_FS:54` `horaMarcasArma:56` `horaMarcas:60` `HOLA:76` `horaOlaArma:77` `horaOla:82` `horaCuadro:94` `HVI:109` `horaViento:110` `horaHojas:111` `horaApunta:133`
 
 ## js/juego/humanos-vista.js — 8 KB, 108 líneas
 _trazadoras y llamaradas: pocas a la vez, de una reserva_
@@ -1568,7 +1584,7 @@ _lo último que saben, dicho de otra manera. n: cuántas veces lo ha repetido_
 _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, prenden hasta los que estaban muerto_
 `TOPOV:5` `topoFocos:10` `topoLuces:16` `topoDibujo:27` `topoBaterias:46` `toposInstalar:53` `topoPanel:60` `topoSuceso:69` `updTopos:87`
 
-## js/juego/conductor-vista.js — 19 KB, 234 líneas
+## js/juego/conductor-vista.js — 18 KB, 234 líneas
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `conBoca:183` `updConductor:195` `conTren:223`
 
@@ -1620,36 +1636,36 @@ _n terrones desde un punto. f: con cuánta fuerza (m/s) · dx, dz: hacia dónde 
 _por dónde pasa Manuel en la mano del Ariete desde que se le acaban los tiros: [u, m adelante del jefe, alto de_
 `INT_LUZ_FIN:9` `INT_SUELTA:10` `INT_AZOTE:15` `introAzote:16` `introVuelca:22` `introSueltaCuerpo:29` `INT_MUERTE:35` `introHiere:110` `introSangreMate:112` `introGotea:113` `introTiroDe:115` `INT_GRAVEDAD:117` `introCopia:119` `introArmaCae:120` `introGrieta:132` `introMuertesFuera:138` `introLug:143` `INT_MUERTE_TOMAS:148` `INT_MUERTE_SUENA:181` `introSangra:187` `INT_MANO:189` `introAgarres:190` `introMuerte:200`
 
-## js/juego/intro-prologo.js — 10 KB, 113 líneas
+## js/juego/intro-prologo.js — 11 KB, 115 líneas
 _curva suave por puntos [hora, a, b, c...]: pasa por todos sin quiebres_
-`INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introCaeLuz:19` `INT_LLEGAN:25` `introLlega:26` `introFaro:34` `introFaros:41` `introFarosFuera:42` `INT_HIELO:44` `introCongela:47` `introBalas:52` `introVuelta:64` `introContraluz:70` `introHalo:77` `introCaeCam:83` `introCorrenCam:88` `INT_TIT:93` `introTitulo:94` `introBronce:99` `INT_TAMBOR:100` `introPrologoSuena:101`
+`INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introDronBusca:20` `INT_LLEGAN:27` `introLlega:28` `introFaro:36` `introFaros:43` `introFarosFuera:44` `INT_HIELO:46` `introCongela:49` `introBalas:54` `introVuelta:66` `introContraluz:72` `introHalo:79` `introCaeCam:85` `introCorrenCam:90` `INT_TIT:95` `introTitulo:96` `introBronce:101` `INT_TAMBOR:102` `introPrologoSuena:103`
 
 ## js/juego/intro-cine.js — 26 KB, 188 líneas
 _lo que se oye por la radio va con el nombre delante_
 `INT_PARA:10` `INT_CINE:13` `INT_TOMAS:14` `INT_PLANO:19` `INT_LEJOS:44` `INT_PRENDE:52` `INT_SUELO:54` `introLuces:55` `introCosas:73` `introGesto:102` `INT_CERCA:109` `introLente:110` `introMira:111` `introSuena:172`
 
-## js/juego/linea-piezas.js — 13 KB, 117 líneas
+## js/juego/linea-piezas.js — 14 KB, 119 líneas
 _un cable que cuelga entre dos puntos_
-`LINP:6` `linTira:9` `linArma:15` `evFundirGeo:59` `linDibujo:64` `LIN_LUCES:73` `linPuntos:74` `linMaipu:87` `linAmbiente:97` `linHorario:104`
+`LINP:6` `linTira:9` `linArma:15` `evFundirGeo:61` `linDibujo:66` `LIN_LUCES:75` `linPuntos:76` `linMaipu:89` `linAmbiente:99` `linHorario:106`
 
-## js/juego/linea-vista.js — 17 KB, 172 líneas
+## js/juego/linea-vista.js — 18 KB, 178 líneas
 _en alguna parte de Maipú un tocadiscos quedó con el disco puesto: parte arrastrado, alcanza a tomar vuelo y se_
-`LIN:5` `lineaEmpezar:9` `linHace:14` `linRed:18` `linSuceso:23` `linCancion:58` `lineaInstalar:64` `linPostura:79` `linPoses:87` `linManoEn:95` `linNachoPinta:101` `linCurva:118` `linPiezasPinta:124` `updLinea:152`
+`LIN:5` `lineaEmpezar:9` `linHace:14` `linRed:18` `linSuceso:23` `linCancion:58` `lineaInstalar:64` `linPostura:79` `linPoses:87` `linManoEn:95` `linNachoPinta:101` `linCurva:118` `linPiezasPinta:124` `updLinea:158`
 
 ## js/juego/kim-vista.js — 6 KB, 48 líneas
 _la puerta gira en su canto izquierdo; lo que va en ella se arma en las medidas del casillero_
 `KIMV:7` `kimInstalar:8` `KIM_PIDE:27` `kimPapeles:28` `kimPuerta:42` `kimMira:43`
 
-## js/juego/conductor-boca-vista.js — 16 KB, 159 líneas
-_lo que va contando mientras camina. No se le puede hacer callar_
-`BTV:5` `BTV_DICE:6` `btvTimbre:10` `btvGolpes:11` `btvSuceso:14` `BTV_CUENTA:30` `BTV_LIBRO:36` `bocaInstalar:39` `btvHoja:64` `BTV_VERDAD:100` `BTV_VT:105` `BTV_KIM:106` `rubenVerdad:110` `updBoca:124` `bocaEmpezar:158`
+## js/juego/conductor-boca-vista.js — 13 KB, 135 líneas
+_la canción de la Vivi: siempre la misma frase, como de acordeón y desde adentro de ella_
+`BTV:5` `BTV_DICE:6` `BTV_CANCION:8` `btvTimbre:13` `btvGolpes:14` `btvSuceso:17` `BTV_CUENTA:33` `bocaInstalar:41` `BTV_VERDAD:79` `BTV_VT:84` `BTV_KIM:85` `rubenVerdad:89` `updBoca:103` `bocaEmpezar:134`
 
 ## js/juego/filtro-plaza-vista.js — 9 KB, 101 líneas
-_a dónde los mandó, con qué cuento y qué encontraron. Es la lista de Rubén: la última quedó en blanco_
+_los pacientes de la Pame, dónde los encontró y quién estuvo con ellos al final. La última es ella, y nadie la _
 `FPV:5` `FPV_LISTA:7` `fpvSuceso:10` `fpvInstalar:30` `fpvHoja:39` `fpvLee:58` `fpvPoses:67` `updFiltroPlaza:79` `FPV_I:89` `fpvPinta:90` `fpvLuz:96`
 
 ## js/juego/filtro-vista.js — 18 KB, 187 líneas
-_la radio de ella todavía guarda la orden_
+_la radio de ella todavía guarda lo último que hablaron: lo encaró por mandar a un novato, y él le dijo dónde_
 `FIL:6` `FIL_RESP:7` `filtroEmpezar:10` `filHace:15` `filRed:19` `filSuceso:22` `filRadio:40` `FIL_VOTO:43` `filVotoPanel:47` `filtroInstalar:56` `filRejaArma:68` `filBengala:76` `filArma:81` `filRespira:98` `filDeslava:103` `FIL_POSE:110` `FIL_ACC:121` `filAnima:122` `filBorra:142` `filCuerpoFuera:143` `filCae:145` `filCaidos:146` `updFiltro:150` `filLejana:178`
 
 ## js/juego/senal-vista.js — 29 KB, 269 líneas
@@ -1688,9 +1704,9 @@ _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 4 KB, 77 líneas
+## js/juego/misiones-red.js — 4 KB, 79 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
-`misionPide:6` `redMisiones:10` `misionSuceso:42` `misionJuego:63` `updMisionesRed:68`
+`misionPide:6` `redMisiones:10` `misionSuceso:43` `misionJuego:64` `updMisionesRed:69`
 
 ## js/core/escenas.js — 17 KB, 501 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_

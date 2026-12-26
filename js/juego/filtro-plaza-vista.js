@@ -1,10 +1,10 @@
 /* Metrorunners · js/juego/filtro-plaza-vista.js — lo que se ve y se oye antes de encontrar a Elisa: las bengalas del portón, las de la plaza que El Sudario va apagando,
-   el papel que se queda leyendo cuando se rinde y la lista de Rubén. También la postura de quien se le acerca a ella (la usa filtro-vista.js).
+   el papel que se queda leyendo cuando se rinde y la lista de la Pame. También la postura de quien se le acerca a ella (la usa filtro-vista.js).
    Reglas en filtro-plaza.js. Atajos: ?mision=elisa-porton, elisa-plaza, elisa-lista. Solo navegador. Script clásico: va antes de filtro-vista.js. */
 "use strict";
 const FPV={beng:[],papel:null,hoja:null,hojaT:0,murT:2,murN:0,poses:new Map(),noche:false,t:0,polvo:0};
-// a dónde los mandó, con qué cuento y qué encontraron. Es la lista de Rubén: la última quedó en blanco
-const FPV_LISTA=[["Plaza","remedios","no"],["Mercado","pilas","no"],["Monumento","una radio","no"],["Pajaritos","agua","no"],["Plaza, otra vez","remedios","no"],["Templo","un rescate",""]];
+// los pacientes de la Pame, dónde los encontró y quién estuvo con ellos al final. La última es ella, y nadie la acompañó
+const FPV_LISTA=[["Sra. Norma","la plaza","yo"],["Don Luis","Monumento","su hija"],["Un cabro. No supe","el Mercado","yo"],["Hna. Berta","Pajaritos","yo"],["El Nano","el Templo","yo"],["Pame","el Templo",""]];
 
 /* ---- lo que pasó ---- true: era de aquí (filSuceso) */
 function fpvSuceso(e){
@@ -39,14 +39,14 @@ const fpvSud=()=>enemies.find(e=>e.sud&&e.hp>0&&e.sud.acc==="lee")||null;
 function fpvHoja(si){
   if(!si){if(FPV.hoja)FPV.hoja.hidden=true;FPV.hojaT=0;return;}
   if(!FPV.hoja){
-    const c=FPV.hoja=mkCanvas(620,760),k=c.getContext("2d"),R=aRand(2291);c.id="listaRuben";
+    const c=FPV.hoja=mkCanvas(620,760),k=c.getContext("2d"),R=aRand(2291);c.id="listaPame";
     c.style.cssText="position:absolute;right:5%;top:21%;height:60%;z-index:20;transform:rotate(1.6deg);filter:drop-shadow(0 .4em 1.2em #000a);pointer-events:none";
     k.fillStyle="#d3ccb4";k.fillRect(0,0,620,760);k.strokeStyle="#8fa3ad66";k.lineWidth=1.5;for(let y=128;y<740;y+=46){k.beginPath();k.moveTo(0,y);k.lineTo(620,y);k.stroke();}
     k.strokeStyle="#b5534a88";k.beginPath();k.moveTo(66,0);k.lineTo(66,760);k.stroke();
     const t=(s,x,y,n,col="#1f2a3c",an=500)=>{k.save();k.translate(x+R()*3,y+R()*4);k.rotate((R()-0.5)*0.025);k.fillStyle=col;k.font="600 "+n+"px 'Segoe Print','Bradley Hand','Ink Free','Comic Sans MS',cursive";let m=n;while(k.measureText(s).width>an&&m>14)k.font=k.font.replace(m+"px",--m+"px");k.fillText(s,0,0);k.restore();};
-    t("Dónde buscar",84,72,42);t("dónde",84,120,21,"#5b6470");t("decirles que es por",300,120,21,"#5b6470",250);
-    FPV_LISTA.forEach(([a,b,n],i)=>{const y=172+i*92;t(a,84,y,32,undefined,196);t(b,300,y,29,undefined,200);if(n)t(n,520,y,36,"#8a2f26",80);});
-    k.strokeStyle="#1f2a3c";k.lineWidth=3;k.beginPath();k.moveTo(512,640);k.lineTo(584,637);k.stroke();t("Que no sepan.",330,716,30,undefined,260);
+    t("Que nadie se vaya solo",84,72,42);t("quién",84,120,21,"#5b6470");t("dónde",300,120,21,"#5b6470",180);t("con quién",490,120,21,"#5b6470",110);
+    FPV_LISTA.forEach(([a,b,n],i)=>{const y=172+i*92;t(a,84,y,32,undefined,196);t(b,300,y,29,undefined,200);if(n)t(n,490,y,29,"#1f2a3c",112);});
+    k.strokeStyle="#1f2a3c";k.lineWidth=3;k.beginPath();k.moveTo(512,640);k.lineTo(584,637);k.stroke();
     for(let i=0;i<9;i++){k.fillStyle="rgba(78,66,44,"+(0.06+R()*0.12)+")";k.beginPath();k.arc(R()*620,R()*760,20+R()*80,0,6.283);k.fill();}
     stage.append(c);
   }
@@ -54,7 +54,7 @@ function fpvHoja(si){
 }
 
 /* ---- El Sudario leyendo ---- el papel va entre sus manos; las máscaras lo repiten en voz baja */
-const _fA=new THREE.Vector3(),_fB=new THREE.Vector3(),FPV_DICE=["La plaza, no. El Mercado, no. El Monumento, no.","Pajaritos, no. La plaza otra vez, no.","El Templo... El Templo...","Aguanta un poco más. Dime dónde falta."];
+const _fA=new THREE.Vector3(),_fB=new THREE.Vector3(),FPV_DICE=["La señora Norma, conmigo. Don Luis, con su hija.","El cabro del Mercado... ¿cómo te llamabas?","El Nano, conmigo. El Nano, conmigo.","¿Quién falta? Dime tu nombre."];
 function fpvLee(dt){
   const e=fpvSud(),K=e&&e.zm.K;if(!K){if(FPV.papel)FPV.papel.visible=false;return;}
   if(!FPV.papel){const c=mkCanvas(128,160),k=c.getContext("2d");k.fillStyle="#cfc8b0";k.fillRect(0,0,128,160);k.fillStyle="#2a3346";for(let i=0;i<9;i++)k.fillRect(14,18+i*15,40+((i*37)%50),3);

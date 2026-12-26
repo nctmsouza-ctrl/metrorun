@@ -14,7 +14,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     for (const s of ['redCrear', 'eligeEntrar']) { await p.evaluate(s => document.getElementById(s).click(), s); await wait(500); }
     await p.waitForFunction(() => enRed, null, { timeout: 60000 }); await p.evaluate(() => invitaCerrar.click()); // solo y con un panel abierto, el mundo espera
     await wait(500); const w = [...partidas.salas.values()][0].mundo, j = [...partidas.salas.values()][0].jugadores[0], F = { ...w.camps[0] };
-    for (const k of ['recado', 'ovillo', 'pliegue', 'tabique']) {
+    for (const k of ['cortina', 'abrazo', 'ovillo', 'pliegue', 'tabique']) {
       w.enemigos.length = 0; w.camps.length = 0; w.camps.push(Object.assign({}, F, { x: 4, z: k === 'tabique' ? 145.5 : 142, pool: [k], baseCount: 1, targetCount: 1, radius: 2, active: false, slots: [] }));
       const camino = new Map(), ve = new Set(), hace = new Set(); let lejos = 0, forma = 0, n = 0, luz = 0;
       const fin = Date.now() + 11000; while (Date.now() < fin) {

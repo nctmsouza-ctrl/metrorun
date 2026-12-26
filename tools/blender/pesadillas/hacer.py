@@ -5,4 +5,4 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import comun
 a = sys.argv[sys.argv.index("--") + 1:]
 m = importlib.import_module(a[0])
-comun.hacer(a[0], m.arma, tex=getattr(m, "TEX", 1024), tris=getattr(m, "TRIS", 1.0), huesos=m.HU, punta=m.PU, foto=a[1] if len(a) > 1 else None, mugre=getattr(m, "MUGRE", 0.25))
+comun.hacer(a[0], m.arma, tex=getattr(m, "TEX", 1024), tris=getattr(m, "TRIS", 1.0), huesos=m.HU, punta=m.PU, foto=a[1] if len(a) > 1 else None, mugre=getattr(m, "MUGRE", 0.25), sal=os.environ.get("SAL"))

@@ -1,6 +1,6 @@
-/* Metrorunners · js/juego/bestia-ataques.js — cada ataque de La Zancuda y de El Portón, y cómo despiertan, caen de fase y rugen.
+/* Metrorunners · js/juego/bestia-ataques.js — cada ataque de La Prometida y de El Portón, y cómo despiertan, caen de fase y rugen.
    Un ataque es una función* que cede cada cuadro: mueve el cuerpo con post(), pone peligros y espera. La seña es la misma y el remate cambia: nunca el mismo dos veces seguidas.
-     La Zancuda  clavada (mano) · rosario (manos seguidas) · grito (ondas que se saltan) · bocado (barre con la cabeza) · pelo (agujas) · mirada (quedarse quieto)
+     La Prometida  clavada (mano) · rosario (manos seguidas) · grito (ondas que se saltan) · bocado (barre con la cabeza) · pelo (agujas) · mirada (quedarse quieto)
      El Portón   clavada · portazo (dos hojas que se cierran: se cruza por el hueco) · inhala (traga y después sopla o aplasta) · rezo (huesos del suelo) · desplome (se deja caer) · procesión (pisadas con onda)
    Los números, en BES (bestia-pelea.js). Script clásico: va después de bestia-pelea.js. */
 "use strict";
@@ -22,7 +22,7 @@ Object.assign(BestiaPelea.prototype,{
     if(re==="doble"){const Q=this._elige(j,P.del?[P.k==="RD"?"LD":"RD"]:["RD","LD"]);yield* this.hasta(()=>P.man!==M,2);const Q2=this._elige(j,["RD","LD","RT","LT"].filter(k=>k!==P.k));if(Q2&&this.alcanza(Q2,j,6)){const N=this.mano(Q2,j,{sube:this.de(C.sube)*.74,fija:Z?.5:.62,queda:.6,lleva:this.de(C.lleva)});if(N)yield* this.hasta(()=>Q2.man!==N);}}
     yield* this.hasta(()=>P.man!==M);},
   luego(s,f){this.cola=this.cola||[];this.cola.push({t:this.t+s,f});},
-  // --- La Zancuda
+  // --- La Prometida
   *rosario(j){const C=this.C.rosario,n=this.de(C.n);this.b.brio=2.4;this.mira=j;let u=null;for(let i=0;i<n;i++){yield* this.hasta(()=>["RD","LD","RT","LT"].some(k=>this.b.libre(k)),1.5);const L=["RD","LD","RT","LT"].filter(k=>k!==u),P=this._elige(j,L);if(!P||!this.alcanza(P,j,8))break;u=P.k;const M=this.mano(P,j,{sube:C.sube[i%C.sube.length],fija:C.fija,queda:.04,dano:C.dano,r:C.r,lleva:this.de(C.lleva),peso:.6});if(!M)break;yield* this.hasta(()=>P.man!==M,3);}yield* this.esp(.5);},
   *grito(j){const C=this.C.grito,b=this.b,L=this.varia("grito",this.fase===1?[C.entre[0],C.entre[1]]:this.fase===2?[C.entre[1],C.entre[2]]:[C.entre[2],[0,.5,1.35,1.9],[0,1.1,1.55]]);this.mira=j;b.clava=true;this.post({agacha:9,cuello:-12,cabP:-14,pit:-4,boca:.05},2.2);this.emite("toma",{});yield* this.esp(C.carga*.55);
     this.carga=this.max*C.corta;this.post({agacha:2,cuello:12,cabP:13,pit:2,boca:1.12},2.4);const O=this.zona("boca",new this.T.Vector3());this.circulo(O.x,O.z,8,C.carga*.45,C.dano,{que:"grito",clase:"grito"});for(const s of L)this.anillo(O.x,O.z,{v:C.v,alto:C.alto,dano:C.dano,max:C.max,r0:7,espera:C.carga*.45+s,que:"grito",alSalir:()=>{this.emite("grita",{n:s});b.pulsa("cabP",.5,.14);}});yield* this.esp(C.carga*.45);yield* this.esp(L[L.length-1]);

@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/bestias-huesos.js — esqueletos de La Zancuda y El Portón: [hueso, padre, x, y, z] en reposo (y arriba, frente hacia -z, metros) y dónde están sus puntos débiles (r: radio en m).
+/* Metrorunners · js/juego/bestias-huesos.js — esqueletos de La Prometida y El Portón: [hueso, padre, x, y, z] en reposo (y arriba, frente hacia -z, metros) y dónde están sus puntos débiles (r: radio en m).
    Lo escribe tools/blender/bestias/huesos.py con lo que dejan ZF.py y PF.py. No se edita a mano. */
 "use strict";
 const BES_HUESOS={

@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/pesadillas-citypoint-vista.js — los ruidos del escuadrón de City Point.
-   El cuerpo de cada una va aparte: pesadillas-pliegue-vista.js, pesadillas-tabique-vista.js, pesadillas-ovillo-vista.js y pesadillas-recado-vista.js.
+   El cuerpo de cada una va aparte: pesadillas-pliegue-vista.js, pesadillas-tabique-vista.js, pesadillas-ovillo-vista.js, pesadillas-cortina-vista.js y pesadillas-abrazo-vista.js.
    Modelos: tools/blender/pesadillas/citypoint (LEEME.md). Solo navegador. Script clásico: va después de pesadillas-grandes-vista.js. */
 "use strict";
 {

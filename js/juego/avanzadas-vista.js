@@ -58,7 +58,7 @@ function avanzadaSoltar(){
   if(!AVZ.on)return false;
   if(enRed){if(!AVZ.a.cargas.has(0))return false;misionPide("torre","deja");return true;}
   if(!avanzadaSuelta(AVZ.a,players[0]))return false;
-  toast("BATERÍA EN EL SUELO","#e8dcc0",true);sfx("clava");return true;
+  toast((AVZ.a.fase===2?"TRANCA":"BATERÍA")+" EN EL SUELO","#e8dcc0",true);sfx("clava");return true;
 }
 const avanzadaKilos=()=>AVZ.on&&AVZ.a.cargas.has(0)?AVZ.C.bateriaPeso:0;
 function avzPisosFaltan(){return AVZ.C.baterias.filter(q=>!AVZ.a.hechos[q.id]).map(q=>AVZ.a.escondites[q.id].piso);}
@@ -222,6 +222,7 @@ function avzPanel(){
   wT(avzNota,quieta?"SE DETUVO · CIERRA UN ACCESO":a.arranque>0?"AGUANTA "+Math.ceil(C.arranque-a.arranque)+" S":a.cargas.has(0)?"LLEVAS UNA BATERÍA AL TABLERO · E PARA SOLTARLA":z>0.72?"ZUMBIDO MUY FUERTE · ESTÁ AQUÍ":z>0.4?"ZUMBIDO FUERTE":z>0?"ZUMBIDO LEJANO EN ESTE PISO":"");
 }
 function avanzadasMinimapa(c,X,Z){
+  if(AVZ.on&&ptaVa(AVZ.a)){const q=AVZ.a.pta.f===PTA_F.cae?PTA_Q.baja:AVZ.a.pta.f===PTA_F.radio?PTA_Q.radio:PTA_Q.afirma;c.fillStyle=MAPA.oxido;c.fillRect(X(q.x)-3,Z(q.z)-3,6,6);return;}
   if(!AVZ.on||AVZ.a.fase===2)return;
   const a=AVZ.a,C=AVZ.C,punto=(q,col)=>{c.fillStyle=col;c.fillRect(X(q.x)-2.5,Z(q.z)-2.5,5,5);};
   if(Math.hypot(st.x-C.x,st.z-C.z)>90)return;
@@ -236,6 +237,7 @@ function avzContar(L){
   const C=AVZ.C;let guarda=false;
   for(const e of L){
     if(ascSuceso(e)){guarda=guarda||e.t==="tranca";continue;}
+    {const g=ptaSuceso(e);if(g!==undefined){guarda=guarda||g;continue;}}
     if(e.t==="despierta"){radio("LA TORRE DESPERTÓ · VIENEN","Los despertaste. Cierra los accesos.","#ffb347");}
     else if(e.t==="carga"){toast("BATERÍA AL TABLERO "+(C.donde||"DEL VESTÍBULO"),"#e8dcc0",true);sfx("recoge");}
     else if(e.t==="fusible"){toast("FUSIBLE "+e.n+" DE "+C.fusibles.length,"#9dffc9",true);sfx("interact");guarda=true;}
@@ -250,7 +252,7 @@ function avzContar(L){
     else if(e.t==="arranca"){radio("VUELVE LA CORRIENTE · AGUANTA "+C.arranque+" SEGUNDOS","La corriente está volviendo. Aguanta.","#ffb347");arieteTrae();sfx("boom");}
     else if(e.t==="calma")toast("LA TORRE SE CALMÓ · LO INSTALADO SIGUE AHÍ","#e8dcc0",true);
     else if(e.t==="encendida"){sfx("boom");AVZ.luz=0;guarda=true;}
-    else if(e.t==="jefe")radio("ALGO ENORME VIENE "+(C.jefeViene||"POR EL SUR"),(AVZ.a.fase===2?"Volvió la luz. Y":"Todo ese ruido lo despertó:")+" algo enorme viene "+(C.jefeViene||"por el sur").toLowerCase()+". No le disparen al escudo.","#ff5060");
+    else if(e.t==="jefe"){[0,520,1040].forEach(q=>setTimeout(()=>sfx("martillazo",{v:0.9}),q)); /* golpea tres veces antes de entrar */radio("ALGO ENORME VIENE "+(C.jefeViene||"POR EL SUR"),(AVZ.a.fase===2?"Volvió la luz. Y":"Todo ese ruido lo despertó:")+" algo enorme viene "+(C.jefeViene||"por el sur").toLowerCase()+". No le disparen al escudo.","#ff5060");}
     else if(e.t==="voto"||e.t==="luz"||e.t==="enfermeria"){if(luzSuceso(e))guarda=true;}
     else if(e.t==="retira")toast("SE FUE · VUELVE, IGUAL DE HERIDO, CUANDO SE ACERQUEN","#e8dcc0",true);
     else if(e.t==="vuelve")radio("VOLVIÓ EL ARIETE","Volvió. Viene igual de herido que cuando lo dejaron.","#ff5060");
@@ -285,5 +287,5 @@ function updAvanzadas(dt){
   }else if(!enRed&&escenas.current!=="superficie"&&AVZ.a.fase===1)avzContar(avanzadaPaso(AVZ.a,dt,[])); // bajó al refugio
   else if(!enRed&&!paused&&escenas.current==="metro-pm01"){const L=[];avzCasa(AVZ.a,players,L);avzContar(L);} // con la torre ganada: se enciende la enfermería
   if(AVZ.a.fase===2&&AVZ.luz<9999){AVZ.luz+=dt*9;if(AVZ.luz>60)AVZ.luz=9999;avzLuzHasta(AVZ.luz);} // las luces suben piso por piso
-  updLuz(dt);updAscensor(dt);avzPintar();avzPanel();
+  updLuz(dt);updAscensor(dt);updPuerta(dt);avzPintar();avzPanel();
 }

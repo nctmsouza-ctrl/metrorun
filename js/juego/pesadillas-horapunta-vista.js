@@ -2,12 +2,13 @@
    Además de la postura: la ola de gente que barre la calle, el viento que corre hacia ella, el brillo de sus tres luces y el temblor del suelo.
    Usa el dibujo en lote de pesadillas-vista.js. Solo navegador. Script clásico. */
 "use strict";
-PESP.horapunta={piel:{doble:false,grano:0.75,hondo:0.014,mojado:0.2,herida:0.7,sangre:0x24090a,pecho:[0,6.4,1.2,2.6,0.07]},mancha:4.6,largoM:1,raiz:"base",pecho:"tr2",zanc:4,apoya:0.6,sube:0,peso:0,L:[["shL","elL","wrL",null,[-1,0.5,0.7]],["shR","elR","wrR",null,[1,0.5,0.7]]],
+PESP.horapunta={piel:{doble:false,grano:0.75,hondo:0.007,mojado:0.24,herida:0.7,rubor:"0.03,-0.05,-0.03",sangre:0x24090a,pecho:[0,6.4,1.2,2.6,0.07]},mancha:4.6,largoM:1,raiz:"base",pecho:"tr2",zanc:4,apoya:0.6,sube:0,peso:0,L:[["shL","elL","wrL",null,[-1,0.5,0.7]],["shR","elR","wrR",null,[1,0.5,0.7]]],
   debil:[[1,"lu0",[0,0,-0.05],0.42],[2,"lu1",[0,0,-0.05],0.42],[3,"lu2",[0,0,-0.05],0.46]],
   grosor:{base:0.9,tr0:1.5,tr1:1.4,tr2:1.3,tr3:1.1,cr1:0.7,cr2:1,cab:0.7,hal:0.1,man:0.4,pu:0.4,pe:0.3,pa:0.3,pi:0.2,lu0:0.3,lu1:0.3,lu2:0.3,sh:0.7,el:0.55,wr:0.45,de:0.25,f:0.5,g:0.5}};
 for(const b of ["sh","el","wr","de","pu","pe","pa","pi"])for(const l of ["L","R"])PESP.horapunta.grosor[b+l]=PESP.horapunta.grosor[b];
 
-PES_POSE.horapunta=(e,a,m,g,t,u,k,f)=>{
+PES_POSE.horapunta=(e,a,m,g0,t,u,k,f)=>{
+  let cae=0,lad=0;const g=(b,x=0,y=0,z=0)=>{if(b[0]==="t"||b[0]==="c"){cae+=x;lad+=z;}g0(b,x,y,z);}; // cuánto se inclina la cabeza: el pelo, que pesa, cuelga igual
   const C=PES_T.horapunta,tr=["tr0","tr1","tr2","tr3"],dobla=(v,w=v)=>{for(const b of tr)g(b,v);g("cr1",w);g("cr2",w);},tiemble=v=>{m.o[0]+=Math.sin(t*47)*v;g("tr2",0,0,Math.sin(t*39)*v*0.5);};
   // en reposo: marea lenta, la gente que se asoma y braceos sueltos
   tr.forEach((b,i)=>g(b,Math.sin(t*0.9-i*0.7)*0.03,Math.sin(t*0.5-i*0.5)*0.04,Math.sin(t*0.7-i*0.8)*(0.03+0.02*k)));g("cr1",Math.sin(t*0.9-3)*0.04);
@@ -36,6 +37,7 @@ PES_POSE.horapunta=(e,a,m,g,t,u,k,f)=>{
     case"despierta":{const q=_ps(u/0.9),w=_ps((u-C.despierta*0.45)/0.2),z=1-_ps((u-C.despierta+0.5)/0.5);dobla((0.14*q-0.2*w)*z,0.15*q*z);cab((0.6*q-0.35*w)*z,0,Math.sin(t*31)*0.04*w*z);bo((0.2*q+0.55*w)*z);tiemble(0.07*w*z);g("hal",0,0,Math.sin(t*23)*0.05*w*z);L=[z,-5.8,4+5*q-2*w,-1.5*w];R=[z,5.8,4+5*q-2*w,-1.5*w];for(let i=0;i<10;i++)g("g"+i,Math.sin(t*27+i)*0.4*w);m.rap=16;break;}
     case"sacude":{const q=_ps(u/C.sacude),w=1-_ps((u-C.sacude-0.1)/0.4);tr.forEach((b,i)=>g(b,0,Math.sin(t*(9+q*12)-i)*0.1*q*w,Math.sin(t*(11+q*12)-i*0.8)*0.08*q*w));for(let i=0;i<10;i++)g("g"+i,Math.sin(t*30+i)*0.4*q);L=[q,-5,6,-1];R=[q,5,6,-1];m.rap=24;break;}
   }
+  for(const l of ["L","R"]){g0("pe"+l,-cae*0.55,0,-lad*0.4);g0("pa"+l,-cae*0.3,0,-lad*0.3);}
   m.man[0]=L;m.man[1]=R;PESV.L.horapunta?.piel?.mueve(e,Math.sin(t*0.9));
 };
 PES_FORMA.horapunta=(a,m,h,c,e)=>{

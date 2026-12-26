@@ -164,7 +164,7 @@ function tendidoAnima(e,dt){
     case"seva":baja+=0.4*u;break;
     // «La línea» (linea.js): mira el interruptor, quieto; sostiene las dos puntas con el cuerpo colgando; y, relevado, queda tendido
     case"duda":{const k=ariSuave(a.t/0.35);baja+=0.12*k;pec=0.12*k;cab=0.25*k;m.trem=0;break;}
-    case"sostiene":{const k=ariSuave(a.t/0.9);baja+=0.42*k;pec=0.18*k+0.02*Math.sin(t*1.3);cab=(-0.55+0.05*Math.sin(t*0.8))*k;cue=-0.08*k;m.trem=LIN.luzT>=0?0.03:0.006;break;}
+    case"sostiene":{const k=ariSuave(a.t/0.9),ya=(LIN.p.fase===LIN_F.cuelga?LIN.p.av:0)*k;baja+=0.42*k+0.22*ya;pec=0.18*k+0.02*Math.sin(t*1.3);cab=(-0.55+0.05*Math.sin(t*0.8))*k;cue=-0.08*k;m.trem=LIN.luzT>=0?0.03:0.006;break;}
     case"tendido":{const k=ariSuave(a.t/1.3);yace=0.8*k;baja+=1.05*k;rol=0.14*k;cue=-0.14*k;pec=-0.2*k+0.012*Math.sin(t*0.9)*k;cab=-0.6*ariSuave((a.t-0.6)/1);m.trem=0;break;}
   }
   if(!["carga","rueda","postes","chispazo","derribado"].includes(a.acc))m.trem*=Math.exp(-6*dt);

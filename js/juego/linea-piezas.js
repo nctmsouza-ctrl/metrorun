@@ -48,6 +48,8 @@ function linArma(){
   }
   for(const c of LINP.caja)g.add(c.L,c.R);
   for(const s of [-1,1]){const a=linPunta(H,s);pon(cil(0.05,a.y-H.y),M.oxido,a.x,(a.y+H.y)/2-0.1,a.z);pon(caja(0.4,0.05,0.4),M.oxido,a.x,H.y+0.025,a.z);aisla(a.x,a.y-0.19,a.z);foco(a.x,a.y+0.3,a.z);}
+  LINP.nudo=pon(new THREE.TorusKnotGeometry(0.055,0.018,48,6,2,5),M.cobre,H.x,H.y+1.22,H.z+0.75);LINP.nudo.visible=false;
+  LINP.atado=[-1,1].map(s=>{const a=linPunta(H,s),o=new THREE.Group();for(let i=0;i<4;i++)pon(new THREE.TorusGeometry(0.07,0.017,6,16),M.cobre,a.x,a.y-0.2-i*0.034,a.z,Math.PI/2+0.12,0,0,o);o.visible=false;g.add(o);return o;}); // las vueltas del amarre
   for(const s of ["a","b"]){const h=LINP.hilo[s]=tenHilo(26,0x15171a,false,7);g.add(h);}
   /* su radio, al lado */
   const r=LINP.radio=new THREE.Group(),neg=conMat(0x23282a);pon(caja(0.1,0.24,0.06),neg,0,0.12,0,0,0,0,r);pon(new THREE.CylinderGeometry(0.008,0.012,0.22,8),neg,0.035,0.34,0,0,0,0,r);pon(caja(0.075,0.07,0.004),conMat(0x4a4f48),0,0.16,-0.031,0,0,0,r);

@@ -14,12 +14,13 @@ function redMisiones(mi,me){
   if(mi.suelo)sueloRed(mi.suelo);
   if(mi.com)COM_RED.ira=mi.com;
   if(mi.torre){
-    const {cargas,vidas,votos,...t}=mi.torre;
+    const {cargas,vidas,votos,pta,...t}=mi.torre;
     Object.assign(a,t);
     a.cargas=new Map(cargas.map(([id,b])=>[misMio(id),b]));
     a.votos=new Map(votos.map(([id,k])=>[misMio(id),k]));
     a.accesos.forEach((c,i)=>{c.vida=vidas[i];c.avisado=c.vida<AVZ.C.accesoVida*0.4;avzCaja(a,c);});
-    avanzadaSegura(a);avzAscCaja(a);
+    Object.assign(a.pta,pta,{at:new Map(pta.at.map(([id,k])=>[misMio(id),k]))});
+    avanzadaSegura(a);avzAscCaja(a);ptaCajas(a);
   }
   if(mi.estanque){
     const {lleva,balsa,votos,en,...t}=mi.estanque;
@@ -56,7 +57,7 @@ function misionSuceso(m,e){
   if(e.t==="no"){if(mio)m==="torre"?avzNo(e.por):toast(EV_NO[e.por],"#ffb347");return;}
   if(e.t==="corta"&&mio&&MJ.g&&MJ.dueno===m)minijuegoCerrar();
   if(!mio&&["carga","falla","vano","corta","ahogo","deja"].includes(e.t))return; // esto solo le importa a quien le pasó
-  if(e.t==="deja"){toast("BATERÍA EN EL SUELO","#e8dcc0",true);sfx("clava");return;}
+  if(e.t==="deja"){toast((AVZ.a.fase===2?"TRANCA":"BATERÍA")+" EN EL SUELO","#e8dcc0",true);sfx("clava");return;}
   (m==="torre"?avzContar:evContar)([{...e,q}]);
 }
 // el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
@@ -69,8 +70,9 @@ function updMisionesRed(){
   if(!enRed)return;
   for(const o of otros.values()){
     const b=AVZ.a.cargas.has(o.id),r=EV.e.lleva.has(o.id);
+    const tr=b&&AVZ.a.cargas.get(o.id)==="tranca";if(tr&&!o.tranca)o.tranca=ptaMano();
     if(b&&!o.bateria)o.bateria=AVZ.mano();
     if(r&&!o.rodete)o.rodete=EV.mano();
-    cargarBulto(o.K,b?o.bateria:r?o.rodete:pzBulto(o));
+    cargarBulto(o.K,tr?o.tranca:b?o.bateria:r?o.rodete:pzBulto(o));
   }
 }

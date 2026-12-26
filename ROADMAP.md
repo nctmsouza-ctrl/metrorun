@@ -22,7 +22,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - **Campaña nueva, en curso:** seis misiones, una por jefe, de a una (`refugio-y-campana.md`). Las seis están hechas y por jugar enteras; falta grabar las voces nuevas.
 - **Historia:** la intro «El filtro», la huida, las cinco misiones y las doce historias de «Lo pendiente». El tren queda listo y no parte: falta la estación final.
 - **Gente:** Rubén, Catalina, Nacho y don Washington en PM-01, 42 personas con cuerpo propio y conversación con Osvaldo, de Bomberos.
-- **Enemigos:** nueve Pesadillas, el escuadrón propio de City Point (cuatro más, por jugar), cinco jefes con tres fases, cuatro cacerías y las dos bestias del Templo, La Zancuda y El Portón.
+- **Enemigos:** nueve Pesadillas, el escuadrón propio de City Point (cinco más, por jugar), cinco jefes con tres fases, cuatro cacerías y las dos bestias del Templo, La Zancuda y El Portón.
 - **Personajes:** seis trajes que se cambian en el vestidor de la base, para mujer y hombre, cada uno con su nivel y habilidades; 10 colores y guardado propio que entra a cualquier partida.
 - **Refugio:** enfermería, taller, tren y habitaciones con niveles, alijo, tablero y racha de salidas.
 - **Red:** hasta 6 personas, pantalla dividida y un duelo uno contra uno en bruto.
@@ -36,13 +36,15 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 
 ## Espera a Matías
 - Jugar la primera hora y decir cómo se siente.
-- Jugar «Agua» (`?mision=bombeo`; la pelea sola, `?mision=bombeo-llave`) y «La línea» (`?mision=linea`; la pelea, `?mision=linea-pelea`) y «El filtro prestado» (`?mision=elisa-porton`; El Sudario, `elisa-plaza`; Elisa, `elisa-calma`) y «Último turno» (`?mision=turno-aire`; Rubén, `turno-verdad`).
+- Jugar el final de la torre médica (`?mision=puerta`) y el tercer cable de «La línea» (`?mision=linea-aguanta`), nuevos del 2026-12-26; sus frases van sin voz grabada.
+- Jugar «Agua» (`?mision=bombeo`; se está repensando; la pelea sola, `?mision=bombeo-llave`) y «La línea» (`?mision=linea`; la pelea, `?mision=linea-pelea`) y «El filtro prestado» (`?mision=elisa-porton`; El Sudario, `elisa-plaza`; Elisa, `elisa-calma`) y «Último turno» (`?mision=turno-aire`; Rubén, `turno-verdad`).
 - Corregir la visión (`docs/vision.md`).
 - La estación final y los jefes del Templo (lo está pensando).
-- Mirar y pelear con El Tendido nuevo (`?jefe=tendido`): poste de luz hecho carne, con el cuerpo colgando de sus cables. ¿Quedó como quería? Sigue La Hora Punta.
+- Mirar y pelear con El Tendido nuevo (`?jefe=tendido`): poste de luz hecho carne, con el cuerpo colgando de sus cables. ¿Quedó como quería?
 - Mirar y pelear con El Ahogado nuevo (`?jefe=ahogado`): se alza sobre los brazos y arrastra las piernas dentro de su propia piel; avanza a brazadas. ¿Quedó como quería?
 - Mirar y pelear con El Sudario nuevo (`?jefe=sudario`): mismo personaje, con manto que arrastra cola, costillas como dos puertas y una cara dormida bajo cada máscara. ¿Quedó como quería?
-- Mirar y pelear con El Ariete nuevo (`?jefe=ariete`): mismo personaje, con su cara calcada en las dos hojas de la frente y las manos de la multitud en la espalda. ¿Quedó como quería?
+- Mirar y pelear con El Ariete nuevo (`?jefe=ariete`): mismo personaje, con su cara calcada en las dos hojas de la frente y las manos de la multitud en la espalda. En las cacerías sale el huesudo de antes (`?jefe=ariete&hueso`). ¿Quedaron bien repartidos?
+- Mirar y pelear con La Hora Punta nueva (`?pesadilla=horapunta`): mismo personaje, con cuerpo, cara, pelo y brazos esculpidos de nuevo. ¿Quedó como quería?
 - Pelear con La Zancuda y El Portón (`?jefe=zancuda`, `?jefe=porton`) y decir si son justas y si se ven bien. Después viene La Rezadora.
 - El aspecto de Elisa como Pesadilla.
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.

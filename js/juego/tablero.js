@@ -9,10 +9,10 @@ const tabFaltan=(c,A)=>Object.fromEntries(Object.entries(c).map(([id,n])=>[id,n-
 const tabPm=()=>({x:RESC_PM.x,z:RESC_PM.z}); // lo que se hace en el refugio se marca en su entrada
 function tabTorre(A,m){
   const a=m.torre,C=AVZ_.torre,f=C.fusibles.length-avzHechos(a,C.fusibles),b=C.baterias.length-avzHechos(a,C.baterias),n=f+b;
-  return{id:"torre",de:"Rubén",nombre:"La torre médica",donde:{x:C.x,z:C.z},
+  return{id:"torre",de:"Rubén",nombre:"La torre médica",donde:ptaVa(a)?ptaP(PTA_MEDIO,-1):{x:C.x,z:C.z},
     pide:"La torre médica del mall grande está sin corriente. Con luz, esa torre es nuestra.",
-    estado:a.fase===2&&a.vencido?"hecha":a.fase||n<C.fusibles.length+C.baterias.length?"va":"hay",
-    ahora:()=>a.fase===2?"Volvió la luz, pero queda el Ariete. Vénzanlo.":n?"Busquen "+[f&&f+(f>1?" fusibles":" fusible"),b&&b+(b>1?" baterías":" batería")].filter(Boolean).join(" y ")+" dentro de la torre.":"Está todo puesto. Tiren la palanca del estacionamiento y aguanten.",
+    estado:avzGanada(a)?"hecha":a.fase||n<C.fusibles.length+C.baterias.length?"va":"hay",
+    ahora:()=>ptaVa(a)?a.pta.f===PTA_F.radio?"La puerta se sostiene sola. En el suelo quedó algo de él.":"La puerta de la esquina la sostenía él. Bájenle la cortina y trábenla con la tranca y la máquina de bebidas.":a.fase===2?"Volvió la luz, pero queda el Ariete. Vénzanlo.":n?"Busquen "+[f&&f+(f>1?" fusibles":" fusible"),b&&b+(b>1?" baterías":" batería")].filter(Boolean).join(" y ")+" dentro de la torre.":"Está todo puesto. Tiren la palanca del estacionamiento y aguanten.",
     paga:()=>"+"+C.xp+" XP y una zona segura"};
 }
 function tabConductor(A,m){
@@ -62,7 +62,7 @@ function tabLinea(A,m){
     pide:"Con la pura luz de la torre, la bomba se para. Hay otra línea: va por los techos del mall chico, y está cortada en tres partes. Uno sube y otro la corta abajo.",
     estado:p.fase===F.hecha?"hecha":p.fase?"va":p.abierta?"hay":"falta",antes:hayOficio(A,"mecanico")?"Primero, «Agua».":"Primero, rescatar a Nacho: sabe por dónde va el cable.",
     ahora:()=>p.fase===F.une?"Suban por la escala del mall chico y unan el cable, solo cuando la línea esté cortada. Van "+p.n+" de 3.":p.fase===F.pelea?"Con la línea viva casi no le duele. Péguenle cuando esté cortada."
-      :p.fase===F.cuelga?"Volvió al tramo roto. Alguien tiene que ponerse en su lugar.":p.fase===F.decide?p.oida?"Vuelvan al interruptor de la calle y decidan.":"Se soltó. Al lado de él quedó algo.":"Nacho espera en el interruptor de Pajaritos, frente al mall chico.",
+      :p.fase===F.cuelga?"Volvió al tramo roto y sostiene las dos puntas. Amárrenlas a los postes y empálmenlas.":p.fase===F.decide?p.oida?"Vuelvan al interruptor de la calle y decidan.":"Se soltó. Al lado de él quedó algo.":"Nacho espera en el interruptor de Pajaritos, frente al mall chico.",
     paga:()=>"+"+LIN_.xp+" XP y la bomba andando"};
 }
 function tabFiltro(m){

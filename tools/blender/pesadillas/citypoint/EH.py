@@ -1,16 +1,16 @@
-# Los Recados: tres cabezas (V=0,1,2) para el mismo cuerpo. Las tres llaman con la boca abierta y no les sale: 0 ojos cerrados, 1 los ojos se le hundieron de tanto buscar, 2 los ojos en blanco
+# El Abrazo: cabeza (plantilla de RH). (V=0,1,2) para el mismo cuerpo. Las tres llaman con la boca abierta y no les sale: 0 ojos cerrados, 1 los ojos se le hundieron de tanto buscar, 2 los ojos en blanco
 import os,bes; from chico import *; from scipy.ndimage import gaussian_filter
-limpia(); T0=time.time(); VE=os.environ.get('VE',''); V=int(os.environ.get('V','0')); CZ=np.array((0,15.0,23.4)); ES=3.95; al=lambda t:np.clip(t,0,1); M=Rax((1,0,0),R(6)); L2=lambda k,w:[(k%l,w) for l in('left','right')]
-VAR=[dict(L=[('caucasian-female-young',.6),('asian-female-young',.4),('universal-female-young-averagemuscle-minweight',1),('head-oval',.5),*L2('x-cau-eye-%s-closure',1.0),*L2('x-cau-eyebrows-%s-inner-up',1.0),('l-cheek-volume-decr',.5),('r-cheek-volume-decr',.5)],ab=27,sx=.92,sz=1.10),
-     dict(L=[('caucasian-male-young',.6),('african-male-young',.4),('universal-male-young-minmuscle-minweight',1),('head-rectangular',.4),*L2('x-cau-eyebrows-%s-up',.8),*L2('x-cau-eye-%s-opened-up',.7),('l-cheek-volume-decr',.9),('r-cheek-volume-decr',.9)],ab=33,sx=.86,sz=1.16),
-     dict(L=[('asian-female-old',.6),('caucasian-female-old',.4),('universal-female-old-minmuscle-minweight',1),('head-invertedtriangular',.4),*L2('x-cau-eyebrows-%s-inner-up',.7),*L2('x-cau-eye-%s-opened-up',.35),('l-cheek-volume-decr',1.),('r-cheek-volume-decr',1.)],ab=30,sx=.95,sz=1.07)][V]
+limpia(); T0=time.time(); VE=os.environ.get('VE',''); V=int(os.environ.get('V','0')); CZ=np.array(json.loads(os.environ['CZ'])); ES=dict(ea=7.2,lc=5.2)[os.environ.get('QH','ea')]; al=lambda t:np.clip(t,0,1); M=Rax((1,0,0),R(dict(ea=-35,lc=-14)[os.environ.get('QH','ea')])); L2=lambda k,w:[(k%l,w) for l in('left','right')]
+QH=os.environ.get('QH','ea')
+VAR=dict(L=[('caucasian-male-old',.55),('african-male-young',.25),('caucasian-male-young',.2),('universal-male-old-averagemuscle-averageweight',1),('head-rectangular',.5),*L2('x-cau-eye-%s-closure',1.0),*L2('x-cau-eyebrows-%s-inner-up',1.0),('l-cheek-volume-decr',.6),('r-cheek-volume-decr',.6)],ab=7,sx=.94,sz=1.10)
+if QH=='lc': VAR=dict(L=[('caucasian-female-old',.4),('asian-female-young',.35),('caucasian-female-young',.25),('universal-female-young-averagemuscle-minweight',1),('head-oval',.6),*L2('x-cau-eye-%s-closure',1.0),*L2('x-cau-eyebrows-%s-inner-up',.8),('l-cheek-volume-decr',.7),('r-cheek-volume-decr',.7)],ab=4,sx=.90,sz=1.14)
 AB=VAR['ab']
 def dz(P):
     P=P.copy(); z=P[:,2]; b=np.clip(-z,0,3); P[:,0]*=VAR['sx']-.07*al(b/1.3); P[:,2]=np.where(z<0,z*(VAR['sz']+.05*b),z*1.04)
     h=np.exp(-((np.abs(P[:,0])-.50)**2/.05+(P[:,2]+.72)**2/.16+(P[:,1]-.80)**2/.3)); P[:,1]-=.14*h; P[:,0]*=1-.14*h; return P
 p,n,d_,OJ=cabeza(VAR['L'],AB,dz); G=lambda x,y,z:np.array((x,y,z))@M.T*ES+CZ; p=p@M.T*ES+CZ; n=n@M.T
 e=dz(np.array(OJ['l-eye'])[None])[0]; e[0]=abs(e[0]); ex,ey,ez=e; by,bz,_=OJ['boca']; print('ojo',e.round(2),'boca',by.round(2),bz.round(2))
-C=Escultura((-6.5,9,9),(6.5,28,38.5),.045 if not VE else .06); C.nube(p,n,.08,(G(0,-.35,-.75),M@np.array((0,.62,.785))),borde=1.)
+C=Escultura(CZ-[10.5,11,15],CZ+[10.5,19,19],.075 if not VE else .12); C.nube(p,n,.08,(G(0,-.35,-.75),M@np.array((0,.62,.785))),borde=1.)
 g_=math.sin(R(AB))*.95*VAR['sz']; zc=bz-g_*.50
 C.eli(G(0,by-.42,zc),(.255*ES,.46*ES,(g_*.44+.05)*ES),k=.18,resta=True); C.eli(G(0,by-.10,zc),(.225*ES,.32*ES,(g_*.44)*ES),k=.12,resta=True)
 hz=g_*.44; RX=(.215,.262,.232)[V]; yl=lambda a:by+(-.045,-.050,-.012)[V]-(.0,.04,.0)[V]*(1-math.sin(a))-.105*(1-math.sin(a)); lab=lambda a,k=1.:np.array((k*RX*math.cos(a)*(1-.10*math.cos(a)**2),yl(a)-.07*abs(math.cos(a))**3,zc+k*(hz+.015)*math.sin(a)))
@@ -32,10 +32,10 @@ if V:   # bordes sin dientes de sierra, en ojos y boca
 C.eli(G(0,-.15,-.15),(1.9,2.7,2.0),k=.9); C.linea(suave([G(0,.24,-.78),G(0,-.12,-.88),G(0,-.62,-.80)]),np.linspace(.75,1.6,11),1.1)
 for s in(-1,1): C.linea(suave([G(s*.40,-.05,-.48),G(s*.34,-.12,-.82),G(s*.26,-.42,-1.05)]),np.linspace(.28,.80,11),.45)
 if VE:
-    from vista import vista; f=G(0,.4,-.35); vista(C,f'rh{V}',[(0,f[2]+1,21,0,f[2],-f[1]),(-50,f[2],22,0,f[2],-f[1]),(-90,f[2],22,0,f[2],-f[1])],560,640)
-    from PIL import Image; I=[Image.open(f'/tmp/v_rh{V}_{i}.jpg') for i in range(3)]; S=Image.new('RGB',(1680,640)); [S.paste(m,(i*560,0)) for i,m in enumerate(I)]; S.save(f'/tmp/v_rh{V}.jpg',quality=88); print(round(time.time()-T0)); sys.exit()
+    from vista import vista; f=G(0,.4,-.35); vista(C,'eh_'+QH,[(0,f[2]-6,38,0,f[2],-f[1]),(-50,f[2],38,0,f[2],-f[1]),(-90,f[2],38,0,f[2],-f[1])],560,640)
+    from PIL import Image; I=[Image.open(f'/tmp/v_eh_{QH}_{i}.jpg') for i in range(3)]; S=Image.new('RGB',(1680,640)); [S.paste(m,(i*560,0)) for i,m in enumerate(I)]; S.save(f'/tmp/v_eh_{QH}.jpg',quality=88); print(round(time.time()-T0)); sys.exit()
 bo=lambda P:np.exp(-(((P-G(0,by-.25,zc))/[.30*ES,.55*ES,.42*ES])**2).sum(1)*1.2)*1.3-.25
-base=tono_piel(claro=[(.49,.44,.375),(.43,.385,.33),(.46,.42,.37)][V],crudo=bo)
+base=tono_piel(medio=(.235,.18,.16),claro=[(.49,.44,.375),(.43,.385,.33),(.46,.42,.37)][V],crudo=bo)
 def tono(P,N,c1,c2,n1,n2):
     c=base(P,N,c1,c2,n1,n2); o=np.zeros(len(P)); Q=(P-CZ)@M/ES
     for s in(-1,1):
@@ -45,4 +45,4 @@ def tono(P,N,c1,c2,n1,n2):
         if V==2: g=np.linalg.norm(Q-[s*ex,ey+.005,ez],axis=1); w_=al((.145-g)/.012)[:,None]*(Q[:,1:2]>ey+.03); o*=1-w_[:,0]; c=c*(1-w_)+np.array((.52,.48,.40))*w_
     q=Q-[0,by,zc]; lb=np.exp(-((np.abs(np.hypot(q[:,0]/.25,q[:,2]/(g_*.47+.06))-1)/.22)**2))*al((q[:,1]+.25)/.15); c=c*(1-lb*.55)[:,None]+c*np.array((.95,.42,.42))*lb[:,None]*.55
     w=al(1.2-DI.query(P,workers=4)[0]/.17)[:,None]; c=c*(1-w)+np.array((.36,.30,.19))*(.5+.6*al(c1/.2))[:,None]*w; o=al(o+n1*.10*(o>.05))[:,None]; return c*(1-o)+np.array((.030,.016,.018))*o
-tono.hueso,tono.crudo=(lambda P:al(1.2-DI.query(P,workers=4)[0]/.17)),bo; saca(C,tono,f'rh{V}_h',.012,1.1); np.save(f'rcab{V}.npy',np.array([dict(CZ=CZ,ES=ES,M=M,boca=G(0,by-.2,zc),fondo=G(0,by-.62,zc+.02),ojo=e)],object),allow_pickle=True); print('cabeza',round(time.time()-T0))
+tono.hueso,tono.crudo=(lambda P:al(1.2-DI.query(P,workers=4)[0]/.17)),bo; saca(C,tono,QH+'_h',.012,1.1); np.save(f'{QH}cab.npy',np.array([dict(CZ=CZ,ES=ES,M=M,boca=G(0,by-.2,zc),fondo=G(0,by-.62,zc+.02),ojo=e)],object),allow_pickle=True); print('cabeza',round(time.time()-T0))

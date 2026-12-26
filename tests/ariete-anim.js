@@ -18,6 +18,9 @@ module.exports = (evaluar, prueba) => {
   evaluar(`var M0 = { x: 4, z: 56 }, arma = (x, z) => { empieza(x, z); viste(E); listo(); for (const e of enemies.slice()) if (e !== E) removeEnemy(e); E.hp = E.max; };
     // pelea "s" segundos como en el juego (60 pasos) y le pasa cada cuadro a f
     var corre = (s, f) => { for (let t = 0; t < s; t += 1 / 60) { sano(); pensarEnemigos(1 / 60); if (!enemies.includes(E)) break; arieteAnima(E, 1 / 60); if (f(mide(E), t) === false) break; } };`);
+  // el de la historia lleva piel; al que se caza, el cuerpo huesudo de antes
+  prueba('dosCuerpos', `const r = {}, M = MISR.caceria; MISR.caceria = null; r.torre = ariHueso(); MISR.caceria = { fase: 1, quien: 'ariete' }; r.caza = ariHueso(); MISR.caceria = { fase: 1, quien: 'sudario' }; r.otra = ariHueso(); MISR.caceria = { fase: 0, quien: 'ariete' }; r.fin = ariHueso(); MISR.caceria = M;
+    return { ok: !r.torre && r.caza && !r.otra && !r.fin, r };`);
   prueba('animPiesPlantados', `arma(4, 70); E.x = 4; E.z = 42; E.ari.pausa = 99; let pat = 0, sep = 0, pasos = 0, rod = 9, cad = [9, 0]; const ant = [null, null];
     corre(6, (m, t) => { va(4 + 14 * Math.sin(t * 0.5), 62 + t); E.ari.pausa = 99; E.zm.pies.forEach((f, i) => { const K = E.zm.K, w = hu(i ? K.legR.an : K.legL.an, 0, -4 * V, -5 * V), q = ant[i];
       if (f.on && q && q.on) pat = Math.max(pat, Math.hypot(w[0] - q.w[0], w[2] - q.w[2])); if (f.on && q && !q.on) pasos++; ant[i] = { on: f.on, w }; if (t > 1) sep = Math.max(sep, w[1]); });

@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/pesadillas-pliegue-vista.js — el cuerpo de El Pliegue: lo mueve el mismo motor de La Zancuda y El Portón (bestia-marcha.js), a su porte.
+/* Metrorunners · js/juego/pesadillas-pliegue-vista.js — el cuerpo de El Pliegue: lo mueve el mismo motor de La Prometida y El Portón (bestia-marcha.js), a su porte.
    Nada está grabado: cada mano se clava donde pisa, el cuerpo cuelga de resortes y el pelo pesa. Las reglas (pesadillas-pliegue.js) dicen qué hace; acá se decide cómo se ve.
      abanico   diez varillas que nacen del espinazo con piel plegada entre ellas. Cerrado es su caparazón; parado y abierto tapa el pasillo; se cierra hacia adelante como un libro
      tamaño    el motor piensa en bestias de 60 m: aquí todo va en unidades de 1/PLI.E metros y con el tiempo apurado PLI.T veces, así pesa como algo de su porte
@@ -65,8 +65,8 @@ class PliCuerpo extends Bestia{
   _escribe(){if(this.pinta)this.pinta();}
 }
 const nombre=n=>n==="ca"?"cabeza":n==="xq"?"quijada":/^x[RL][DT]/.test(n)?n.slice(1):n[0]==="p"&&n[2]==="_"?"pelo"+n.slice(1):n;
-function arma(e,m,Cuerpo=PliCuerpo){
-  const K=m.K,HU=K.V.HU,H=[],hu={},E=PLI.E;for(const k of K.V.nom){const n=nombre(k);H.push([n,HU[k][0]?nombre(HU[k][0]):null,HU[k].slice(1).map(x=>x*E)]);hu[n]=K.h[k];}
+function arma(e,m,Cuerpo=PliCuerpo,E=PLI.E){
+  const K=m.K,HU=K.V.HU,H=[],hu={};for(const k of K.V.nom){const n=nombre(k);H.push([n,HU[k][0]?nombre(HU[k][0]):null,HU[k].slice(1).map(x=>x*E)]);hu[n]=K.h[k];}
   const B=new Cuerpo(hu,H,{x:e.x*E,z:e.z*E,rumbo:e.g.rotation.y,suelo:()=>e.y*E,alPisar:(P,f)=>{if(pesSeVe(e.x,e.z,18)<24)pesOye(e,"pisada",(P.del?0.5:0.32)*(0.5+f));}});
   B.pesa=4; // al bajar de golpe, el pelo no se le para
   B.pinta=()=>{const s=e.sc||1;for(const h of B.H){const b=h.b;if(h.pa<0){const c=Math.cos(e.g.rotation.y),q=Math.sin(e.g.rotation.y),dx=h.P.x/E-e.x,dz=h.P.z/E-e.z;b.position.set((dx*c-dz*q)/s,(h.P.y/E-e.y)/s,(dx*q+dz*c)/s);b.quaternion.setFromAxisAngle(EY,B.rumbo-e.g.rotation.y);continue;}

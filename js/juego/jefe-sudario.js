@@ -213,7 +213,7 @@ function sudarioPiensa(e,dt){
       else{a.v=0;ariEncara(e,Math.atan2(z-e.z,x-e.x),SUD.giro,dt);}
       break;
     }
-    case"disuelve":if(a.t>=SUD.salta.disuelve){const q=sudReaparece(e,L);e.x=q.x;e.z=q.z;if(q.j)e.g.rotation.y=-Math.atan2(q.j.st.z-q.z,q.j.st.x-q.x)-Math.PI/2;sudPoner(e,"oculto");}break;
+    case"disuelve":if(a.t>=SUD.salta.disuelve){const q=sudReaparece(e,L);e.x=q.x;e.z=q.z;e.y=groundYAt(q.x,q.z);e.vy=0;/* el terreno sube y baja: no sale enterrado */if(q.j)e.g.rotation.y=-Math.atan2(q.j.st.z-q.z,q.j.st.x-q.x)-Math.PI/2;sudPoner(e,"oculto");}break;
     case"oculto":if(a.t>=SUD.salta.oculto){sudPoner(e,"surge");if(a.fase>1)jefSuelo(e,ariDano(e,JEF.suelo.dano),"gas",SUD.salta.surge);}break;
     case"surge":if(j)ariEncara(e,Math.atan2(st.z-e.z,st.x-e.x),SUD.giro,dt);if(a.t>=SUD.salta.surge){a.salta=SUD.salta.cada/jefRitmo(e,a.fase);a.terco=0;a.pausa=0.5;sudPoner(e,"anda");}break;
     case"recoge":{

@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/bestias-marcas.js — lo que avisan y lo que levantan La Zancuda y El Portón: el suelo que se quiebra, ondas, hojas de hueso, púas y polvo.
+/* Metrorunners · js/juego/bestias-marcas.js — lo que avisan y lo que levantan La Prometida y El Portón: el suelo que se quiebra, ondas, hojas de hueso, púas y polvo.
    Cada peligro llega como una lista corta (V.H; las letras están en besPeligro) y se dibuja con la misma cuenta que usa la pelea para pegar (bestia-pelea.js). Aquí nada hace daño.
    Nada pinta el piso: se triza en placas grandes, bota polvo por el borde y crece la sombra de lo que cae (mismo criterio que avisos-piso.js). Lo claro es siempre lo seguro.
    Todo sigue el relieve: el suelo del Templo (BES_S.G) va en una textura y cada vértice toma de ahí su alto.

@@ -50,7 +50,7 @@ function rescSuceso(e){
   else if(e.t==="llega"){ // en red, la llegada a PM-01 la avisa el servidor aparte (suceso "rescate")
     if(!enRed){ciclo.alijo.gente.push(e.o);tallerSuceso({t:"rescate",o:e.o},true);e.da=rescTrae(RESCV.p,ciclo.alijo,e.o);}
     const A=C.adios?.[RESCV.p.r[e.o]?.trato];if(A){oficioDice(e.o,A.casa);if(e.da)toast("SU MALETÍN QUEDÓ EN EL ALIJO","#9dffc9",true);}
-    if(C.casa){oficioDice(e.o,C.casa);if(e.da)toast("LOS REMEDIOS DEL MERCADO QUEDARON EN EL ALIJO","#9dffc9",true);}
+    if(C.casa){oficioDice(e.o,C.casa);if(e.da)toast("LAS PIEZAS DE NACHO QUEDARON EN EL ALIJO","#9dffc9",true);}
     if(enRed?e.xp:true)addXP(e.xp||RSC_.xp);sfx("recoge");cicloGuardar();
     if(e.o==="medica"&&!rubenTorreGanada())rubenAsigna(); // ya hay doctora: ahora, la luz
   }
