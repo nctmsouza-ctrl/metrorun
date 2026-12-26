@@ -14,12 +14,12 @@ function avzEsconde(C){ // cada batería, en uno de los lugares donde servía de
 // vencido: cayó el Ariete, el jefe que llega al quedar cerrados los tres accesos (o, a más tardar, con la corriente; jefe-ariete.js). La Torre está ganada con él vencido y la corriente dada · jefe: mientras pelea
 // hechos: fusibles puestos y baterías instaladas ({f1:"atleta", b1:"medica"}: guarda quién) · trabajos y cargas: por id de jugador
 function nuevaAvanzada(id,g){
-  const C=AVZ_[id],a={id,fase:0,hechos:{},autores:{},premio:false,botiquin:false,leida:false,luz:"",enf:false,cabina:false,asc:g?.fase===2?"abre":"",...g,vencido:!!(g?.vencido??(g?.fase===2&&g.premio)),jefe:null,herido:g?.fase===2&&!(g.vencido??g.premio)?1:0,escondites:g?.escondites&&C.baterias.every(q=>g.escondites[q.id]?.pista)?g.escondites:avzEsconde(C),
+  const C=AVZ_[id],a={id,fase:0,hechos:{},autores:{},premio:false,botiquin:false,leida:false,luz:"",enf:false,cabina:false,asc:g?.fase===2?"abre":"",...g,vencido:!!(g?.vencido??(g?.fase===2&&g.premio)),pta:ptaNueva(g?.pta,g?.fase===2&&!!(g.vencido??g.premio)),jefe:null,herido:g?.fase===2&&!(g.vencido??g.premio)?1:0,escondites:g?.escondites&&C.baterias.every(q=>g.escondites[q.id]?.pista)?g.escondites:avzEsconde(C),
     votos:new Map(),votoT:0,ascPiso:null,sacadas:new Set(),trabajos:new Map(),cargas:new Map(),sueltas:{},arranque:0,ola:C.olaPrimera,nOla:0,solo:0,acum:0};
   a.accesos=C.accesos.map(q=>({q,vida:0,caja:null,avisado:false}));
   return a;
 }
-const avanzadaGuardada=a=>({fase:a.fase===2?2:0,hechos:a.hechos,autores:a.autores,premio:a.premio,botiquin:a.botiquin,leida:a.leida,escondites:a.escondites,vencido:a.vencido,luz:a.luz,enf:a.enf,asc:a.fase===2?a.asc:"",cabina:a.cabina});
+const avanzadaGuardada=a=>({fase:a.fase===2?2:0,hechos:a.hechos,autores:a.autores,premio:a.premio,botiquin:a.botiquin,leida:a.leida,escondites:a.escondites,vencido:a.vencido,luz:a.luz,enf:a.enf,asc:a.fase===2?a.asc:"",cabina:a.cabina,pta:a.pta.f===PTA_F.aguanta?PTA_F.cae:a.pta.f%PTA_F.vieja||undefined});
 const avzHechos=(a,L)=>L.filter(q=>a.hechos[q.id]).length;
 const avzLista=a=>{const C=AVZ_[a.id];return avzHechos(a,C.fusibles)===C.fusibles.length&&avzHechos(a,C.baterias)===C.baterias.length;};
 const avzRotos=a=>a.accesos.filter(c=>c.vida<=0).length;
@@ -47,6 +47,7 @@ function avzDespertar(a,ev){if(a.fase)return;a.fase=1;a.ola=AVZ_[a.id].olaPrimer
 function avanzadaUsar(a,j,tipo,id,js=players){
   const C=AVZ_[a.id],carga=a.cargas.get(j.id);
   if(tipo==="voto")return avzVoto(a,j,id,js);
+  if(tipo==="puerta")return ptaUsar(a,j,id); // el final: torre-puerta.js
   if(a.fase===2){const L=[];if(tipo==="tablero"&&!a.vencido&&!a.jefe)avzLlama(a,L);return L.length?L:"ya";} // se había retirado: la palanca lo llama otra vez
   if(a.trabajos.has(j.id))return"ocupado";
   let juego=null;
@@ -188,7 +189,7 @@ function avzGuiar(a){
 /* ---- un paso. Cambia la zona y devuelve lo que pasó, para que la vista lo cuente ---- */
 function avanzadaPaso(a,dt,js=players){
   const C=AVZ_[a.id],ev=[];
-  if(a.fase===2){avzJefe(a,ev);if(!a.vencido&&(a.acum+=dt)>0.25){a.acum=0;if(js.some(j=>avzVivo(j)&&!j.st.pm&&Math.hypot(j.st.x-C.x,j.st.z-C.z)<C.radio))avzGuiar(a);}avzVotoPaso(a,dt,js,ev);avzCasa(a,js,ev);return ev;}
+  if(a.fase===2){avzJefe(a,ev);if(!a.vencido&&(a.acum+=dt)>0.25){a.acum=0;if(js.some(j=>avzVivo(j)&&!j.st.pm&&Math.hypot(j.st.x-C.x,j.st.z-C.z)<C.radio))avzGuiar(a);}ptaPaso(a,dt,js,ev);avzVotoPaso(a,dt,js,ev);avzCasa(a,js,ev);return ev;}
   for(const [id,w] of a.trabajos){
     const j=js.find(k=>k.id===id);
     if(!j||!avzVivo(j)||Math.abs(j.st.y-w.y)>1.5||Math.hypot(j.st.x-w.x,j.st.z-w.z)>1.6){a.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}
@@ -221,14 +222,14 @@ function avanzadaPaso(a,dt,js=players){
   if((js.length>1||vivos.some(j=>j.st.y<5))&&(a.ola-=dt)<=0){const n=avzOla(a);if(n)ev.push({t:"ola",n});}
   if((a.acum+=dt)>0.25){a.acum=0;avzGuiar(a);}
   avzAscPaso(a,js,ev);
-  if(a.arranque>0&&avzRotos(a)<=C.rotosMax&&(a.arranque+=dt)>=C.arranque){avanzadaEncender(a);ev.push({t:"encendida"});if(a.vencido)ev.push({t:"vencido"});else if(!a.jefe)avzLlama(a,ev);}
+  if(a.arranque>0&&avzRotos(a)<=C.rotosMax&&(a.arranque+=dt)>=C.arranque){avanzadaEncender(a);ev.push({t:"encendida"});if(a.vencido)ptaParte(a,ev);else if(!a.jefe)avzLlama(a,ev);}
   return ev;
 }
 /* ---- ganada: la corriente alcanza para un solo lado y la sala vota una vez, en el tablero de la torre ----
    a.luz: "" (por votar), "torre" (con luz y aire limpio) o "avenida" (Pajaritos iluminada de noche y con menos Pesadillas) · a.votos: id -> opción · a.votoT: s que quedan desde el primer voto
    Una partida que ganó la torre antes de que esto existiera también puede votar. js[0] es el anfitrión: el que lleva más tiempo en la sala */
 const LUZ_=AVZ_.luz,LUZ_LADOS=["torre","avenida"];
-const avzGanada=a=>a.fase===2&&a.vencido;
+const avzGanada=a=>a.fase===2&&a.vencido&&!ptaVa(a); // falta la puerta: todavía no
 const avzVota=a=>avzGanada(a)&&!a.luz;
 function avzVoto(a,j,id,js){
   if(!avzVota(a)||!LUZ_LADOS.includes(id))return"ya";
@@ -277,7 +278,7 @@ function avzJefe(a,ev){
   if(e&&e.hp>0&&e.ari&&e.ari.acc!=="entra"&&e.ari.fase>(a.jefeFase??1)){a.jefeFase=e.ari.fase;ev.push({t:"balas"});} // se le caen los cargadores que traía clavados
   if(!e||e===true||e.hp>0&&enemies.includes(e))return;
   a.jefe=null;
-  if(e.hp<=0){a.vencido=true;if(a.fase===2)avzDispersa(a);avanzadaSegura(a);ev.push({t:a.fase===2?"vencido":"derrota"});}else{a.herido=e.hp/e.max;for(const o of enemies.slice())if(o.owner===e){if(distJugadores(o.x,o.z)>30)removeEnemy(o);else o.owner=null;}ev.push({t:"retira"});}
+  if(e.hp<=0){a.vencido=true;if(a.fase===2)avzDispersa(a);avanzadaSegura(a);if(a.fase===2)ptaParte(a,ev);else ev.push({t:"derrota"});}else{a.herido=e.hp/e.max;for(const o of enemies.slice())if(o.owner===e){if(distJugadores(o.x,o.z)>30)removeEnemy(o);else o.owner=null;}ev.push({t:"retira"});}
 }
 // se fueron: la horda se dispersa y caen las barricadas, pero fusibles y baterías instaladas quedan
 function avanzadaCalmar(a){
@@ -285,7 +286,7 @@ function avanzadaCalmar(a){
   for(const e of avzOleada(a))removeEnemy(e);
   if(a.jefe){if(a.jefe!==true){a.herido=a.jefe.hp/a.jefe.max;removeEnemy(a.jefe);}a.jefe=null;} // true: partida en red, el jefe es del servidor
   for(const c of a.accesos){c.vida=0;avzCaja(a,c);}
-  Object.assign(a,{fase:0,arranque:0,ola:C.olaPrimera,nOla:0,solo:0,sueltas:{},ascPiso:null});
+  Object.assign(a,{fase:0,arranque:0,ola:C.olaPrimera,nOla:0,solo:0,sueltas:{},ascPiso:null,pta:ptaNueva()});ptaCajas(a);
   a.cargas.clear();a.trabajos.clear();
 }
 // con corriente para siempre: los accesos quedan abiertos. Vencido el jefe, los zombis ya no persiguen adentro (inSafe)
@@ -300,5 +301,5 @@ function avanzadaEncender(a){
 function avanzadaSegura(a){
   const C=AVZ_[a.id],i=SEGURAS.findIndex(s=>s.id===a.id);
   if(i>=0)SEGURAS.splice(i,1);
-  if(a.fase===2&&a.vencido)SEGURAS.push({id:a.id,x0:C.x-C.ancho/2,x1:C.x+C.ancho/2,z0:C.z-C.fondo/2,z1:C.z+C.fondo/2});
+  if(avzGanada(a))SEGURAS.push({id:a.id,x0:C.x-C.ancho/2,x1:C.x+C.ancho/2,z0:C.z-C.fondo/2,z1:C.z+C.fondo/2});
 }

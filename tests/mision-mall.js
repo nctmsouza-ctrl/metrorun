@@ -22,7 +22,7 @@ evaluar(`
 prueba('misionCompleta', `limpia(); arma(); const lista = avzLista(A), L = []; sinHorda(); L.push(...cierra(C.accesos[0])); sinHorda(); L.push(...cierra(C.accesos[1])); const antes = L.includes('jefe'); sinHorda(); L.push(...cierra(C.accesos[2]));
   const e = A.jefe, jefe = L.includes('jefe') && !!e && !ariTopa(e, e.x, e.z), donde = e && [e.x - 25, 12 - e.z]; e.hp = 0; const D = pasa(0.1);
   va(C.tablero.x, C.tablero.z); avanzadaUsar(A, J, 'tablero'); const tira = juega().includes('arranca'); const F = []; for (let k = 0; k < 60 && A.fase < 2; k++) { F.push(...pasa(1)); sinHorda(); }
-  return { ok: lista && !antes && jefe && D.includes('derrota') && tira && A.fase === 2 && F.includes('vencido') && inSafe(C.tablero.x, C.tablero.z), lista, antes, jefe, donde, D, tira, F: [...new Set(F)] };`);
+  return { ok: lista && !antes && jefe && D.includes('derrota') && tira && A.fase === 2 && F.includes('puerta') && !F.includes('vencido') && !inSafe(C.tablero.x, C.tablero.z), lista, antes, jefe, donde, D, tira, F: [...new Set(F)] };`);
 
 prueba('escalaDeServicio', `limpia(); const q = C.trepa; va(q.x + 0.5, q.z, 0.17); const ini = trepaEmpezar(J.st, 1); let t = 0; for (; t < 40 && J.st.trF; t += 1 / 60) torreMover(J.st, 1 / 60, { ix: 0, iz: 1 }, 'medica');
   for (let f = 0; f < 60; f++) physics(1 / 60, { ix: 0, iz: 0 }); const arriba = Math.abs(J.st.y - C.techo) < 0.1, s = [J.st.x, J.st.y, J.st.z].map(v => +v.toFixed(2));

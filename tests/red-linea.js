@@ -28,7 +28,7 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
     const poner = async (p, j, q) => { j.cola.length = 0; Object.assign(j.st, { ...q, vx: 0, vy: 0, vz: 0, hp: 5000, invuln: 1e6, pm: false }); await pag(p, 'llega', q => Math.hypot(st.x - q.x, st.z - q.z) < 1.2, q); };
     const limpia = () => w.enemigos.splice(0, w.enemigos.length, ...w.enemigos.filter(e => e.ten)), quita = setInterval(limpia, 300);
     B = await abrir('', '#redUnirse', 'ingeniero'); await hasta('entra B', () => J(1) && J(1).st); await wait(500);
-    const E = await A.evaluate(() => [LIN_.empalmes[1], LIN_.hueco, LIN_.radio].map(q => ({ x: q.x, y: q.y + 0.05, z: q.z })));
+    const E = await A.evaluate(() => [LIN_.empalmes[1], LIN_.puntas[2], LIN_.radio].map(q => ({ x: q.x, y: q.y + 0.05, z: q.z })));
     await poner(A, J(0), Q); await pag(A, 'Nacho', () => useCur && useCur.txt === 'HABLAR CON NACHO' && LIN.nac); await A.keyboard.press('e'); await hasta('parte', () => f().fase === 1);
     await pag(B, 'noche', () => LIN.p.fase === 1 && Math.abs(CICLO.ahora() - LIN_.hora) < 0.3); prueba('nochePareja', true, 1);
     // A corta y B une: la postura de cada uno se ve en la otra pantalla
@@ -37,8 +37,8 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
     await pag(B, 've cortar', () => { const o = [...otros.values()][0]; return LIN.p.mano === [...otros.keys()][0] && o.K.gesto && o.K.gesto.que === 'corta' && CUERPO.gesto && CUERPO.gesto.que === 'une'; }); prueba('posturasCruzadas', true, 1);
     await hasta('unido', () => f().fase === 2, 60000); await B.keyboard.up('KeyE'); await hasta('viene', () => f().e); await pag(B, 'se ve', () => { const e = linTen(); return e && e.zm.K; }); prueba('sale', f().cortada, f().e.ten.acc);
     f().vencido = true; await hasta('sostiene', () => f().fase === 3 && f().e && f().e.ten.acc === 'sostiene', 60000);
-    await poner(B, J(1), E[1]); await pag(B, 'E hueco', () => useCur && useCur.txt.startsWith('MANTENER Â· TOMAR')); await B.keyboard.down('KeyE'); await hasta('B sostiene', () => f().en === J(1).id && f().av > 0.03);
-    await pag(A, 'A lo ve', () => { const o = [...otros.values()][0]; return LIN.p.en === [...otros.keys()][0] && o.K.gesto && o.K.gesto.que === 'hueco'; }); f().av = 0.97; await hasta('releva', () => f().fase === 4); await B.keyboard.up('KeyE'); await A.keyboard.up('KeyE');
+    f().pu = [1, 1, 0]; await poner(B, J(1), E[1]); await pag(B, 'E hueco', () => useCur && useCur.txt.startsWith('MANTENER Â· EMPALMAR')); await B.keyboard.down('KeyE'); await hasta('B sostiene', () => f().at.get(J(1).id) === 2 && f().pu[2] > 0.03);
+    await pag(A, 'A lo ve', () => { const o = [...otros.values()][0]; return LIN.p.at.get([...otros.keys()][0]) === 2 && o.K.gesto && o.K.gesto.que === 'une'; }); f().pu[2] = 0.97; await hasta('releva', () => f().fase === 4); await B.keyboard.up('KeyE'); await A.keyboard.up('KeyE');
     prueba('nachoNoSuelta', f().cortada, f().e && f().e.ten.acc);
     await poner(B, J(1), E[2]); await pag(B, 'radio', () => useCur && useCur.txt === 'ESCUCHAR SU RADIO'); await B.keyboard.press('e'); await hasta('oida', () => f().oida);
     await pag(A, 'decide', () => useCur && useCur.alt && useCur.txt.startsWith('DAR LA CORRIENTE')); const xp = await B.evaluate(() => xpTotal()); await A.keyboard.press('q'); await hasta('destino', () => f().fase >= 5);
