@@ -63,9 +63,16 @@ function ahogadoSuena(e){
     case"hunde":ahoOye(e,"chapoteo",1.6);ahoOye(e,"burbujas",1.4);break;
     case"revienta":ahoOye(e,"pistonazo",1.6);ahoOye(e,"gas",1.4);ahoOye(e,"ruge",0.8);break;
     case"seva":ahoOye(e,"burbujas",1.2);break;
-    case"mira":ahoOye(e,"tapa",0.8);break;
-    case"vuelve":ahoOye(e,"gorgoteo",1);break;
     case"nada":ahoOye(e,"burbujas",2);break;
+    case"suelta":case"salta":ahoOye(e,"chapoteo",2);ahoOye(e,"ruge",0.8);ariRetumba(e,0.3,30);break;
+    case"oleaje":ahoOye(e,"gorgoteo",1.8);ahoOye(e,"burbujas",2);break;
+    case"borde":ahoOye(e,"chapoteo",1.8);ahoOye(e,"inhalan",1);break;
+    case"varado":ahoOye(e,"tapa",1.6);ahoOye(e,"gorgoteo",1.8);ariRetumba(e,0.35,30);break;
+    case"repta":ahoOye(e,"arrastra",1.4);break;
+    case"raspa":ahoOye(e,"gorgoteo",1.1);break;
+    case"tapona":ahoOye(e,"arrastra",1.6);ahoOye(e,"tapa",1);break;
+    case"grieta":ahoOye(e,"martillazo",0.8);break;
+    case"jala":ahoOye(e,"ruge",1.4);ahoOye(e,"chapoteo",2);break;
   }
 }
 const _aiV=new THREE.Vector3();

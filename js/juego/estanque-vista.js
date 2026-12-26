@@ -3,7 +3,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const EV={via:null,ruido:0,on:false,listo:false,e:nuevoEstanque(),g:null,p:null,usos:[],bulto:null,manos:null,fpBase:null,t:0,acum:0};
-const EV_NO={ocupado:"TERMINA LO QUE ESTÁS HACIENDO",reventada:"LA CAÑERÍA REVENTÓ · SAL DE AHÍ",tope:"ESA PISCINA YA ESTÁ LLENA",ya:"YA ESTÁ LISTO",agua:"ESTÁ BAJO EL AGUA · VACÍA LA PISCINA",
+const EV_NO={ocupado:"TERMINA LO QUE ESTÁS HACIENDO",reventada:"EL DESAGÜE ESTÁ ABIERTO · ESTO YA NO CAMBIA EL AGUA DE LADO",tope:"ESA PISCINA YA ESTÁ LLENA",ya:"YA ESTÁ LISTO",agua:"ESTÁ BAJO EL AGUA · VACÍA LA PISCINA",
   rodete:"LE FALTA EL RODETE",manos:"TIENES LAS MANOS OCUPADAS",sello:"LE FALTA EL SELLO",falta:"LA BOMBA ESTÁ DESARMADA · ESTÁ EN EL FONDO DE LA PISCINA A"};
 // lo que se lleva en las manos va por el mismo camino que las baterías de la Torre
 const _cargarBultoBase=cargarBulto;
@@ -33,25 +33,6 @@ function evFundir(o){
     const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));
     const r=new THREE.Mesh(g,m);r.castShadow=r.receiveShadow=true;o.add(r);
   }
-}
-// la rotura del muro sur de la piscina B. Mientras El Ahogado la tapa, el agua se cuela por los bordes; al soltarla, entra a chorros
-function evGrieta(g){
-  const G=EQ_.grieta,z=esqZ(23.44),y0=EQ_.fondo,c=mkCanvas(256,512),x=c.getContext("2d"),R=aRand(3303),P=EV.p;
-  x.fillStyle="#050707";x.beginPath();const lado=s=>Array.from({length:15},(_,i)=>{const t=i/14,w=Math.sin(Math.PI*Math.min(1,t*0.9+0.1))*(62+R()*34)+6;return[128+s*w,14+t*484];});
-  const A=lado(-1),B=lado(1).reverse();[...A,...B].forEach(([a,b],i)=>x[i?"lineTo":"moveTo"](a,b));x.closePath();x.fill();
-  x.strokeStyle="#0b0e0e";x.lineCap="round";for(let i=0;i<13;i++){let [a,b]=(i%2?A:B)[2+Math.floor(R()*11)];x.lineWidth=5;const s=i%2?-1:1;for(let k=0;k<4;k++){x.beginPath();x.moveTo(a,b);a+=s*(6+R()*18);b+=(R()-0.5)*40;x.lineTo(a,b);x.stroke();x.lineWidth*=0.6;}}
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,5.6),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c),transparent:true,roughness:0.4,depthWrite:false}));m.position.set(esqX(G.u),y0+2.7,z);m.rotation.y=Math.PI;g.add(m);
-  // un chorro cae en parábola desde el muro, en cuatro tramos
-  const h=mkCanvas(64,128),hx_=h.getContext("2d"),Q=aRand(77); // hebras de agua que bajan: se corren solas (updEstanque)
-  hx_.fillStyle="rgba(255,255,255,0.14)";hx_.fillRect(0,0,64,128);for(let i=0;i<90;i++){const l=20+Q()*90,x0=Q()*64,yy=Q()*128;hx_.fillStyle=`rgba(255,255,255,${0.12+Q()*0.4})`;for(const d of [0,-128])hx_.fillRect(x0,yy+d,0.6+Q()*2,l);}
-  const hebra=P.hebra=new THREE.CanvasTexture(h);hebra.wrapS=hebra.wrapT=THREE.RepeatWrapping;hebra.repeat.set(2,1);
-  const agua=new THREE.MeshStandardMaterial({color:0x9ab8b0,transparent:true,opacity:0.75,map:hebra,roughness:0.12,depthWrite:false});
-  const chorros=L=>{const o=new THREE.Group();
-    for(const [u,y,v,r] of L){const T=Math.sqrt(2*(y-y0)/9.8),c=new THREE.CatmullRomCurve3(Array.from({length:7},(_,i)=>{const t=T*i/6;return new THREE.Vector3(esqX(u),y-4.9*t*t,z-v*t);}));
-      const g=new THREE.TubeGeometry(c,14,r/2,9),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getY(i),-uv.getX(i)*1.4);const m=new THREE.Mesh(g,agua);m.renderOrder=3;o.add(m);}
-    g.add(o);return o;};
-  P.fuga=chorros([[-1.15,3.9,1.1,0.05],[1.2,4.3,0.8,0.04],[-1.3,2.4,1.5,0.06],[1.35,2.9,1.2,0.05],[-0.9,5,0.6,0.04],[1,1.6,1.8,0.05]].map(([u,y,v,r])=>[G.u+u,y0+y,v,r]));
-  P.chorro=chorros([[0,2.2,5.5,0.9],[-0.6,3.2,4.4,0.55],[0.6,3.9,3.6,0.5],[0.1,4.7,2.6,0.35],[-0.9,1.6,4.8,0.4]].map(([u,y,v,r])=>[G.u+u,y0+y,v,r]));
 }
 /* ---- el tramo inundado del túnel (tunel-l5.js): agua detrás de un tablado; al secarse quedan bengalas gastadas, iguales a las de la intro ---- */
 function viaArma(){
@@ -91,7 +72,7 @@ function evMalla(){
     const G=GEO[id]||(GEO[id]=glbGeometry("prop_"+id));return conLOD(pon(p,G,matPiel(G,false),x,y,z,0,ry,0));
   };
   EV.p={};
-  // agua: una por piscina y otra para cuando revienta la cañería
+  // agua: una por piscina y otra para cuando rebalsa los pasillos
   EV.p.olas=evOlas();
   const agua=(u0,u1,v0,v1)=>{const m=pon(g,new THREE.PlaneGeometry(u1-u0,v1-v0),new THREE.MeshStandardMaterial({color:0x0f2f2c,roughness:0.06,metalness:0.55,transparent:true,opacity:0.82,
     normalMap:EV.p.olas,normalScale:new THREE.Vector2(0.55,0.55),envMapIntensity:1.6,depthWrite:false}),esqX((u0+u1)/2),0,esqZ((v0+v1)/2),-Math.PI/2);m.castShadow=false;m.renderOrder=2;return m;};
@@ -137,10 +118,6 @@ function evMalla(){
   {const o=grupo(evDe(2.4,1.2,EQ_.pasillo));modelo(o,"cajon",[1.3,0.6,0.75],0,0,0,0.3);modelo(o,"cajon",[1.3,0.6,0.75],1.5,0,0.1,-0.1);modelo(o,"cajon",[1.3,0.6,0.75],0.6,0.62,0.05,0.5);}
   {const o=grupo(evDe(22,0.66,EQ_.pasillo));modelo(o,"fusibles",[0.86,1.5,0.26],0,0.3,0,0);modelo(o,"redhumeda",[0.9,1,0.2],2.4,0,0,0);}
   EV.p.premio=grupo(EV_P.premio);modelo(EV.p.premio,"cajon",[1.3,0.6,0.75],0,0,0,0.2);brillo(EV.p.premio,0x8fe0a0,0,1,0,1.6);
-  // la llave de salida, en la calle: hay que sostenerla mientras la bomba vacía el pozo
-  {const o=grupo(EV_P.llave);o.position.z+=0.75;cil(o,0.2,0.2,0.7,TUBO_,0,0.2,0);aro(o,0.24,0.05,oxido,0,0.5,0,Math.PI/2);cil(o,0.16,0.16,2,TUBO_,1.1,0.2,0,0,Math.PI/2);cil(o,0.05,0.05,0.5,fierro,0,0.75,0);
-    const v=EV.p.llave=grupo(null,o);v.position.y=1.02;aro(v,0.42,0.04,rojo,0,0,0,Math.PI/2);cil(v,0.07,0.07,0.14,bronce,0,0,0);for(let i=0;i<3;i++)cil(v,0.024,0.024,0.82,rojo,0,0,0).rotation.set(Math.PI/2,0,i*Math.PI/3);
-    EV.p.luzLlave=brillo(o,0xffb050,0,1.5,0,1.2);}
   // lo de Marín, junto a la bitácora: su caja con el nombre en cinta, la llave francesa y una goma con el sello a medio cortar, con el cuchillo todavía adentro
   {const o=grupo(evDe(34.4,2.7,EQ_.pasillo));caja(o,0.62,0.26,0.3,rojo,0,0.13,0,0.2);cil(o,0.018,0.018,0.4,fierro,0,0.33,0,0,Math.PI/2);
     const c=mkCanvas(256,64),x=c.getContext("2d");x.fillStyle="#cfc6a8";x.fillRect(0,0,256,64);x.fillStyle="#22201c";x.font="bold 42px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("MARÍN",128,34);
@@ -148,9 +125,8 @@ function evMalla(){
     caja(o,0.44,0.02,0.07,fierro,0.62,0.012,0.12,0.7);cil(o,0.06,0.06,0.03,fierro,0.79,0.015,-0.02);
     cil(o,0.34,0.34,0.02,goma,0.5,0.012,0.72,0,0,24);const a=pon(o,new THREE.TorusGeometry(0.17,0.012,6,20,3.5),tabla,0.5,0.026,0.72,Math.PI/2);a.castShadow=false; // el corte llega hasta la mitad
     caja(o,0.2,0.012,0.03,bronce,0.6,0.04,0.86,0.9);caja(o,0.13,0.03,0.035,tabla,0.71,0.04,0.99,0.9);}
-  evGrieta(g,oxido);
   {const mano=()=>{const m=new THREE.Group(),o=rodete(m);o.rotation.x=Math.PI/2;return{malla:m,asa:[0.36,0,0]};};EV.mano=mano;EV.manos={tp:mano(),fp:mano()};}
-  evFundir(g);scene.add(g);return g;
+  evFundir(g);camArma(g);scene.add(g);return g;
 }
 
 /* ---- usar ---- */
@@ -186,9 +162,7 @@ function evPremio(){
   uso("bomba",()=>evUsar("bomba"),()=>!e().fase&&estanqueVacia(e(),0),()=>e().lleva.has(0)?"ARMAR LA BOMBA":"LA BOMBA · ESTÁ ABIERTA",2.2);
   uso("palanca",()=>evUsar("palanca"),()=>e().fase<2,"PALANCA · PARTIR LA BOMBA");
   uso("bitacora",evBitacora,()=>true,"LEER LA BITÁCORA DE MARISOL");
-  uso("grieta",()=>evUsar("grieta"),()=>e().fase===5&&e().av<1&&e().en===null,"PONERTE EN LA GRIETA, EN SU LUGAR",2);
-  uso("grieta",()=>evUsar("grieta","grieta"),()=>e().fase===5&&e().oida&&!e().destino,"DEJARLO TAPANDO LA GRIETA   ·   Q · CERRAR LA LLAVE",3);EV.usos.at(-1).alt=()=>evUsar("grieta","cierra");
-  uso("radio",()=>evUsar("radio"),()=>e().fase===5&&e().av>=1,()=>e().oida?"OÍRLA OTRA VEZ":"LEVANTAR SU RADIO",1.6);
+  uso("radio",()=>evUsar("radio"),()=>e().fase===3&&e().destino==="grieta",()=>e().oida?"OÍRLA OTRA VEZ":"LEVANTAR SU RADIO",1.4);
   uso("premio",evPremio,()=>e().fase===3&&!e().premio,"ABRIR · LO QUE DEJARON JUNTO A LA ESCALERA");
 }
 
@@ -205,25 +179,17 @@ function estanqueEmpezar(){
 /* ---- contar lo que pasó ---- */
 function evContar(L){
   for(const ev of L){
-    const mio=aguaSuceso(ev);if(mio&&ev.t!=="revienta"&&ev.t!=="compuerta")continue;
+    if(camSuceso(ev))continue;const mio=aguaSuceso(ev);if(mio&&ev.t!=="revienta"&&ev.t!=="compuerta")continue;
     if(ev.t==="compuerta"){toast("LA COMPUERTA CRUJE · EL AGUA CAMBIA DE PISCINA","#83ffd7");sfx("clava");sfx("boom");}
     else if(ev.t==="sello"){toast("SELLO DE LA BOMBA","#9dffc9");sfx("recoge");estanqueGuardar();}
     else if(ev.t==="carga"){toast("RODETE · LLÉVALO A LA BOMBA DE LA PISCINA A","#e8dcc0");sfx("recoge");}
     else if(ev.t==="armada"){radio("BOMBA ARMADA · LA PARTIDA ESTÁ EN EL PILAR DE LA B","Bomba armada. La palanca está en el pilar de la B, a unos metros de él. No vayan a...","#83ffd7");sfx("interact");estanqueGuardar();}
     else if(ev.t==="falla"){toast("SE TE ZAFÓ · EL GOLPE SE OYÓ ARRIBA","#ff8a5a");sfx("plaf");}
     else if(ev.t==="corta")toast("LO DEJASTE A MEDIAS","#ffb347");
-    else if(ev.t==="revienta"){if(!ev.mal)radio("¡SE ABRIÓ LA PARED! · SAL A LA CALLE","Estaba tapando una grieta con el cuerpo. ¡Sal de ahí, ahora!","#ff5060");sfx("boom");}
-    else if(ev.t==="ahogo"){hurt(EQ_.ahogo.dano);toast("TE AHOGAS · SUBE","#ff5060");}
+    else if(ev.t==="revienta"){toast((ev.mal?"DESPERTÓ Y SE SOLTÓ":"LA PRESIÓN LO ARRANCÓ: ÉL ERA EL TAPÓN")+" · QUÉDATE ARRIBA DEL AGUA","#ff7a5a",true);sfx("boom");}
     else if(ev.t==="apagada")toast("LA BOMBA SE CORTÓ · PUEDES PARTIRLA DE NUEVO","#e8dcc0");
-    else if(ev.t==="grieta"){const d=Math.hypot(st.x-esqX(EQ_.grieta.u),st.z-esqZ(EQ_.grieta.v));if(d<60){sfx("chapoteo",{v:1.5*clamp(1.2-d/60,0,1)});sfx("gorgoteo",{v:clamp(1.2-d/60,0,1)});}estanqueGuardar();}
-    else if(ev.t==="afuera")radio("LA CALLE SE INUNDÓ · LA LLAVE LA SECA","Con agua no lo van a ver venir. La llave de la escalera seca la calle: uno la gira, el resto lo aleja.","#ffb347");
-    else if(ev.t==="voto"){
-      if(enRed&&ev.j!==red.id){if(ev.primero)toast(misNombre(ev.j)+" VOTÓ QUÉ HACER CON ÉL · VOTA JUNTO A LA GRIETA","#ffe2a8",true);}
-      else if(enRed)toast("VOTASTE · "+EV_LADO[ev.id][0],"#9dffc9",true);
-    }
     else if(ev.t==="andando"){
-      if(ev.id==="grieta")toast("SE QUEDA TAPANDO · PM-01 TIENE AGUA","#83ffd7",true);
-      else{sfx("clava");sfx("tapa",{v:0.6});toast("LLAVE CERRADA · DESCANSA","#e8dcc0",true);}
+      sfx("clava");sfx("tapa",{v:0.6});toast("LA PRESIÓN PEGÓ LA TAPA · PM-01 TIENE AGUA","#83ffd7",true);
       rubenDice("bo_fin",true);if(CON.p.fase===CON_FASE.hecha)viaPasable();
       addXP(enRed?ev.xp[red.id]||0:EQ_.xp);sfx("boom");estanqueGuardar();
     }
@@ -231,42 +197,20 @@ function evContar(L){
 }
 
 /* ---- panel ---- */
-// qué se hace con él: título y lo que trae, a la vista antes de votar
-const EV_LADO={grieta:["DEJARLO TAPANDO","PM-01 tiene agua todos los días y los cartuchos que limpia Catalina duran el doble. Él sigue ahí, y a veces sube."],
-  cierra:["CERRAR LA LLAVE","Él descansa y no vuelve. PM-01 queda solo con lo que juntó, y no eran los únicos que tomaban de esa agua."]};
-const evVoto=document.createElement("div");evVoto.id="votoAgua";evVoto.className="votoSala";evVoto.hidden=true;
-evVoto.innerHTML='<h3>¿QUÉ HACEN CON ÉL?</h3>'+EQ_LADOS.map(k=>'<p><b></b><span>'+EV_LADO[k][1]+'</span></p>').join("")+'<small></small>';stage.append(evVoto);
-const evVotoTit=[...evVoto.querySelectorAll("b")],evVotoNota=evVoto.querySelector("small");
-function evVotoPanel(){
-  const e=EV.e,p=EV_P.grieta,ver=EV.on&&e.fase===5&&e.oida&&st.y<-6&&escenas.current==="superficie"&&Math.hypot(st.x-p.x,st.z-p.z)<6;
-  if(evVoto.hidden===ver)evVoto.hidden=!ver;if(!ver)return false;
-  const V=[...e.votos.values()],n=enRed?red.jugadores.length:1;
-  EQ_LADOS.forEach((k,i)=>{const q=V.filter(v=>v===k).length;wT(evVotoTit[i],EV_LADO[k][0]+(n>1&&q?" · "+q:""));});
-  wT(evVotoNota,n<2?"SE DECIDE UNA SOLA VEZ":V.length?"VOTARON "+V.length+" DE "+n+" · "+Math.ceil(e.votoT)+" S":"VOTA TODA LA SALA · SI EMPATAN, DECIDE "+misNombre(red.jugadores[0].id));
-  return true;
-}
 const evEl=document.createElement("div");evEl.id="estanque";evEl.hidden=true;
 evEl.innerHTML='<h3></h3><p><b>AGUA</b><span></span></p><p><b>BOMBA</b><span></span></p><small></small>';
 stage.append(evEl);
-const evPozoCerca=()=>EV.e.fase===5?60:34;
 const evTit=evEl.querySelector("h3"),[evAgua,evBomba]=evEl.querySelectorAll("span"),evNota=evEl.querySelector("small");
 const evNivel=n=>["SECA","A MEDIAS","LLENA"][n];
 function evPanel(){
-  const e=EV.e,h=EQ_.hoyo,ver=!evVotoPanel()&&EV.on&&e.fase!==3&&Math.hypot(st.x-(h.x0+h.x1)/2,st.z-(h.z0+h.z1)/2)<evPozoCerca();
+  const e=EV.e,h=EQ_.hoyo,ver=EV.on&&e.fase!==3&&Math.hypot(st.x-(h.x0+h.x1)/2,st.z-(h.z0+h.z1)/2)<34;
   if(evEl.hidden===ver)evEl.hidden=!ver;
   if(!ver)return;
-  wT(evTit,"AGUA · CÁMARA 3"+(e.fase===2?" · SE INUNDA":""));
-  if(e.fase===4){
-    wT(evAgua,e.vencido?"BAJANDO":estanqueSeca(e)?"CALLE SECA":"CALLE INUNDADA");wT(evBomba,e.bomba===false?"SIN PARTIR":"ANDANDO");
-    wT(evNota,e.vencido?"DEJÓ DE PELEAR":estanqueSeca(e)?"SE ARRASTRA · DENLE EN LA CARA":e.hay?"GIRANDO LA LLAVE":"LA LLAVE, JUNTO A LA ESCALERA, SECA LA CALLE");return;
-  }
-  if(e.fase===5){
-    wT(evAgua,e.av>=1||e.en!==null?"QUIETA":"ENTRANDO");wT(evBomba,"ANDANDO");
-    wT(evNota,e.av<1?e.en===null?"VUELVAN A LA GRIETA, ABAJO":e.en===0?"AGUANTA":"ALGUIEN LA ESTÁ TAPANDO":e.oida?"DECIDAN QUÉ HACER CON ÉL":"DEJÓ ALGO JUNTO A LA GRIETA");return;
-  }
+  wT(evTit,"AGUA · CÁMARA 3");
+  if(estanqueCorre(e)){const [a,n]=camPanel(e);wT(evAgua,a);wT(evBomba,e.bomba===false?"A MEDIA FUERZA":"ANDANDO");wT(evNota,n);return;}
   wT(evAgua,"A "+evNivel(e.nivel)+" · B "+evNivel(2-e.nivel));
   wT(evBomba,e.fase?"ARMADA":(e.sello?"SELLO ✓":"SIN SELLO")+" · "+(e.lleva.has(0)?"LLEVAS EL RODETE":"SIN RODETE"));
-  wT(evNota,e.fase===2?"SAL A LA CALLE POR LA ESCALERA":e.fase===1?"PARTE LA BOMBA DESDE EL PILAR DE LA B":!e.leida?"BUSCA LA BITÁCORA EN EL PASILLO":
+  wT(evNota,e.fase===1?"PARTE LA BOMBA DESDE EL PILAR DE LA B · SIN CORRER: ÉL ESCUCHA":!e.leida?"BUSCA LA BITÁCORA EN EL PASILLO":
     e.lleva.has(0)?"ARMA LA BOMBA EN EL FONDO DE LA A, SECA":"CAMBIA EL AGUA DE PISCINA CON LOS VOLANTES");
 }
 
@@ -280,12 +224,9 @@ function updEstanque(dt,inp){
     const L=estanquePaso(e,dt);estanqueRuido(L);evContar(L);
     if(MJ.g&&MJ.dueno==="estanque"&&!e.trabajos.has(0))minijuegoCerrar();
   }
-  if(!paused&&cerca&&!enRed){ // en red, nadar es parte de redPaso
-    if(estanqueNada(e,st,dt,inp.jumpHeld)&&EV.on&&ciclo.on)ciclo.aire.cartucho.seg=Math.max(0,ciclo.aire.cartucho.seg-EQ_.ahogo.filtro*dt);
-  }
+  if(!paused&&cerca&&!enRed)estanqueNada(e,st,dt); // en red, el agua es parte de redPaso
   const lleva=EV.on&&e.lleva.has(0)&&!st.inmovil;
   EV.bulto=lleva?EV.manos.tp:null;
-  if(enRed&&!paused&&cerca&&ciclo.on&&estanqueAguaEn(e,st.x,st.y,st.z)!==null)ciclo.aire.cartucho.seg=Math.max(0,ciclo.aire.cartucho.seg-EQ_.ahogo.filtro*dt);
   if(lleva){if(!enRed)st.peso=(backpack.weight()+avanzadaKilos()+estanqueKilos())/backpack.maxWeight();if(!CUERPO.bulto)cargarBulto(CUERPO,null);
     if(AVZ.enManos){if(AVZ.enManos.fp!==EV.manos.fp)EV.fpBase=AVZ.enManos.fp;AVZ.enManos.fp=EV.manos.fp;}}
   else{if(CUERPO.bulto===EV.manos.tp)_cargarBultoBase(CUERPO,null);if(AVZ.enManos&&AVZ.enManos.fp===EV.manos.fp)AVZ.enManos.fp=EV.fpBase;}
@@ -295,6 +236,7 @@ function updEstanque(dt,inp){
   P.olas.offset.set(EV.t*0.013,EV.t*0.021);P.hebra.offset.y=EV.t*1.9%1;
   const sobre=Math.max(estanqueAgua(e,0),estanqueAgua(e,1)),inunda=EV.on&&estanqueCorre(e)&&sobre>EQ_.pasillo;
   P.aguaA.position.y=estanqueAgua(e,0);P.aguaB.position.y=estanqueAgua(e,1);P.aguaA.visible=P.aguaB.visible=!inunda;
+  const cielo=1.6*(1-0.85*pesNoche());for(const m of [P.aguaA,P.aguaB,P.inunda])m.material.envMapIntensity=cielo; // de noche no refleja el atardecer
   P.inunda.visible=inunda;P.inunda.position.y=sobre;
   P.balsa.forEach((o,i)=>o.position.y=e.balsa[i]);
   for(const [id,i] of [["compuertaA",0],["compuertaB",1]]){const m=EQ_.balsa[i?2-e.nivel:e.nivel];if(Math.abs(m-e.balsa[i])>0.02&&e.fase<2)P.volante[id].rotation.y+=dt*3;}
@@ -302,7 +244,6 @@ function updEstanque(dt,inp){
   P.puesto.visible=e.fase>0;P.tapa.visible=e.fase===0;if(e.fase>1)P.giro.rotation.z+=dt*9;
   P.luzBomba.visible=e.fase>1;P.sello.visible=!e.sello;
   P.palanca.rotation.z=e.fase>1?2.2:0.3;P.luzNo.visible=e.fase===1;P.luzSi.visible=e.fase>1;
-  P.fuga.visible=!e.rota||e.fase===5&&(e.en!==null||e.av>=1);P.chorro.visible=e.rota&&e.fase!==3&&!(e.fase===5&&(e.en!==null||e.av>=1))&&!(inunda&&sobre>EQ_.fondo+5.5);P.luzLlave.visible=e.fase===4;if(e.hay)P.llave.rotation.y+=dt*0.7;
-  if(e.fase!==3&&(EV.ruido-=dt)<0){EV.ruido=e.rota?0.7:2.2;const d=Math.hypot(st.x-esqX(EQ_.grieta.u),st.y-EQ_.fondo,st.z-esqZ(23));if(d<24){sfx("chapoteo",{v:(e.rota?0.8:0.25)*(1-d/24)});if(!inunda)puff(esqX(EQ_.grieta.u)+simRR(-1,1),Math.max(EQ_.fondo,estanqueAgua(e,1))+0.1,esqZ(22),e.rota?14:3,0xb8c8be,e.rota?3:1,1.6);}}
+  camPinta(e,dt);
   P.bit.visible=!e.leida;P.premio.visible=e.fase===3&&!e.premio;
 }
