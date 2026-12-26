@@ -3,7 +3,7 @@
    Solo navegador. Script clásico: va después de caceria-jefes-vista.js; el orden de carga de index.html importa. */
 "use strict";
 const CFV={g:null,k:"",u:null,mano:null,manda:0,t:0,ci:null,vk:-1,poses:new Map(),luz:null},CFV_HACE={};
-const cfvYo=()=>players[0].id,cfvHace=que=>cazHace(que),cfvOye=(k,x,z,v=1,o)=>{const n=v*clamp(1.2-Math.hypot(st.x-x,st.z-z)/55,0,1);if(n>0.03)sfx(k,{v:n,en:{x,y:groundYAt(x,z)+1.2,z},...o});};
+const cfvYo=()=>players[0].id,cfvHace=(que,dato)=>cazHace(que,dato),cfvOye=(k,x,z,v=1,o)=>{const n=v*clamp(1.2-Math.hypot(st.x-x,st.z-z)/55,0,1);if(n>0.03)sfx(k,{v:n,en:{x,y:groundYAt(x,z)+1.2,z},...o});};
 const cfvPon=(g,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o;};
 const cfvJefe=()=>{const q=CAZ.p.quien;return enemies.find(e=>e.hp>0&&cazQuien(e)===q)||null;};
 // letrero pintado a mano: L, los renglones
@@ -116,6 +116,7 @@ const [_cfA,_cfB,_cfC,_cfS]=Array.from({length:4},()=>new THREE.Vector3()),_cfU=
 function cfvSuceso(e){
   const p=CAZ.p,si=p.si,D=CFN[p.quien];if(!si||Math.hypot(st.x-si.x,st.z-si.z)>70||st.pm)return;
   const mio=e.mio&&(!e.j||!enRed||misMio(typeof e.j==="object"?e.j.id:e.j)===0),nom=()=>enRed?misNombre(typeof e.j==="object"?e.j.id:e.j):"",oye=(k,v,o)=>cfvOye(k,si.x,si.z,v,o),[fx,fz]=cfinPunto(si,(D.frente||0)-2.3),y=groundYAt(si.x,si.z),o=CFV.o||{};
+  if(CFV_DE[p.quien].suceso)return CFV_DE[p.quien].suceso(e,mio,nom,si);
   switch(e.que){
     case"cede":toast("YA NO PELEA · SÍGUELO","#ffe2a8",true);st.shake=Math.max(st.shake,0.25);break;
     case"toca":oye("martillazo",0.9+e.n*0.15);oye("clang",0.8+e.n*0.2);o.te=1;puff(fx,y+1.6,fz,8,0x8d867a,1.6,1);st.shake=Math.max(st.shake,0.1*clamp(1.4-Math.hypot(st.x-si.x,st.z-si.z)/16,0,1));if(e.n===3&&!CFV.dijo){CFV.dijo=1;toast("DESPUÉS DEL TERCER GOLPE, EMPUJA CON ÉL","#ffe2a8",true);}break;
@@ -141,15 +142,15 @@ function cfvPoses(dt){
   if(p.fase===CAZ_F.final&&ci)for(const id of ci.at.keys()){const yo=id===0||id===cfvYo(),o=yo?null:otros.get(id),K=yo?CUERPO:o?.K,s=yo?st:o?.s;if(K&&s&&!s.inmovil)Q.set(K,s);}
   for(const [K,s] of Q){
     let m=CFV.poses.get(K);if(!m||K.gesto!==m)CFV.poses.set(K,m=K.gesto={para:true,w:0,P:{}});m.w=Math.min(1,m.w+dt*4.5);K.libre=true;
-    m.P=p.quien==="ariete"?{spRX:-0.5+0.04*g,chRX:-0.16,hdRX:0.4,shLX:1.5,shRX:1.5,shLZ:0.12,shRZ:-0.12,elL:0.25+0.06*g,elR:0.25-0.06*g,thLX:0.75,knL:0.7,thRX:-0.55,knR:0.25,anL:0.1}:{spRX:-0.72,chRX:-0.25,hdRX:0.15,shRX:1.0+0.04*g,elR:0.5,shLX:0.6,elL:0.8,thLX:1.05,knL:1.5,thRX:0.1,knR:1.2,anL:0.2};
-    const [x,z]=p.quien==="ariete"?cfinPunto(p.si,1.5):[p.si.x,p.si.z];let d=introYaw(Math.atan2(z-s.z,x-s.x))-s.face;d=Math.atan2(Math.sin(d),Math.cos(d));s.face+=d*Math.min(1,10*dt);s.pface=s.face;
+    const D=CFV_DE[p.quien];m.P=D.postura?D.postura(s,CFV.t):p.quien==="ariete"?{spRX:-0.5+0.04*g,chRX:-0.16,hdRX:0.4,shLX:1.5,shRX:1.5,shLZ:0.12,shRZ:-0.12,elL:0.25+0.06*g,elR:0.25-0.06*g,thLX:0.75,knL:0.7,thRX:-0.55,knR:0.25,anL:0.1}:{spRX:-0.72,chRX:-0.25,hdRX:0.15,shRX:1.0+0.04*g,elR:0.5,shLX:0.6,elL:0.8,thLX:1.05,knL:1.5,thRX:0.1,knR:1.2,anL:0.2};
+    const [x,z]=D.mira?D.mira(p.si):p.quien==="ariete"?cfinPunto(p.si,1.5):[p.si.x,p.si.z];let d=introYaw(Math.atan2(z-s.z,x-s.x))-s.face;d=Math.atan2(Math.sin(d),Math.cos(d));s.face+=d*Math.min(1,10*dt);s.pface=s.face;
   }
   for(const [K,m] of CFV.poses)if(!Q.has(K)){K.libre=false;if(K.gesto!==m){CFV.poses.delete(K);continue;}if((m.w-=dt*5)<=0){K.gesto=null;CFV.poses.delete(K);}}
 }
 function cfvInstala(){
   const u=CFV.u={x:0,y:0,z:0,r:2,height:2.2,propia:true,mision:true,txt:"",
-    fn(){const D=CFV_DE[CAZ.p.quien],h=typeof D.hold==="function"?D.hold(CAZ.p.ci):D.hold;if(h){CFV.mano=true;CFV.manda=0;}else cfvHace("toca");},
-    si(){const p=CAZ.p;if(p.fase!==CAZ_F.final||!p.ci||!p.si||st.pm||!cfvJefe())return false;const t=CFV_DE[p.quien].uso(p.ci);if(!t)return false;const [x,z]=CFIN[p.quien].punto(p.si,CFN[p.quien]);Object.assign(u,{x,z,y:groundYAt(x,z,0.6),r:CFN[p.quien].r,txt:t});return true;}};
+    fn(){const D=CFV_DE[CAZ.p.quien],h=typeof D.hold==="function"?D.hold(CAZ.p.ci):D.hold;if(h){CFV.mano=true;CFV.manda=0;}else if(D.toca)D.toca(CAZ.p.ci);else cfvHace("toca");},
+    si(){const p=CAZ.p;if(p.fase!==CAZ_F.final||!p.ci||!p.si||st.pm||!cfvJefe())return false;const t=CFV_DE[p.quien].uso(p.ci);if(!t)return false;const [x,z]=CFIN[p.quien].punto(p.si,CFN[p.quien]);Object.assign(u,{x,z,y:groundYAt(x,z,0.6),r:CFN[p.quien].r,txt:t,mudo:!!CFV_DE[p.quien].toca});return true;}};
   USE.push(u);
 }
 function cfvQuita(){if(CFV.g){CFV_DE[CFV.quien].quita?.(CFV.o);CFV.g.parent?.remove(CFV.g);if(CFV.luz)CFV.luz.off=true;}Object.assign(CFV,{g:null,o:null,k:"",dijo:0});}

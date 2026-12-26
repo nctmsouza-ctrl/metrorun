@@ -18,6 +18,7 @@ const CFN=CONFIG.cazaFinal,CFN_SITIO=new Map(),CFN_CAJAS=[];
 // lo suyo queda cerca de la guarida, en suelo parejo y con espacio. El refugio del Ariete va derecho: es sólido
 function cfinSitio(quien,g){
   const k=quien+g;if(CFN_SITIO.has(k))return CFN_SITIO.get(k);
+  const F=CAZ_.jefes[quien].sitio;if(F){const si={g,...F};CFN_SITIO.set(k,si);return si;}
   const G=CAZ_.jefes[quien].guaridas[g],ar=quien==="ariete",y=groundYAt(G.x,G.z),L=ar?[-3,0,3,CFN.ariete.frente+0.4]:[0,CFN[quien].frente],cabe=(x,z,r)=>!ariTopa({r,h:3.4,pisa:0.5},x,z)&&Math.abs(groundYAt(x,z)-y)<0.25;
   let si=null;
   busca:for(let r=ar?11:8;r<=26&&!si;r+=2)for(let b=0;b<16;b++){
@@ -54,7 +55,7 @@ function cfinCorre(e,dt){
   const p=cazDe(),q=cazQuien(e);if(!p||p.e!==e||!p.ci){removeEnemy(e);return 0;}
   const ci=p.ci,a=cazCuerpo(e);
   if(q==="tendido"&&TEN_TRANSITO.includes(a.acc))return false; // termina el salto que traía
-  if(!a.quedo){a.quedo=true;if(q==="ahogado")ahoSuelta(e,"anda");else if(q==="tendido"){a.ruta=[];tenSuelta(e,"anda");a.sup=0;a.B.y=groundYAt(e.x,e.z);}else if(q==="sudario")sudSuelta(e,"anda");else arietePoner(e,"anda");}
+  if(!a.quedo){a.quedo=true;if(q==="ahogado")ahoSuelta(e,"anda");else if(q==="tendido"){a.ruta=[];tenSuelta(e,"anda");a.sup=0;a.B.y=groundYAt(e.x,e.z);}else if(q==="sudario")sudSuelta(e,"anda");else if(q==="ariete")arietePoner(e,"anda");}
   ci.t+=dt;ci.solo=players.some(j=>ahoSirve(j)&&Math.hypot(j.st.x-e.x,j.st.z-e.z)<CFN.lejos)?0:ci.solo+dt;
   for(const id of ci.at.keys())if(!players.some(j=>j.id===id&&cfinLlega(p,j)))ci.at.delete(id);
   if(ci.solo>CFN.abandona){cfinCae(e,p);return true;}
@@ -62,10 +63,10 @@ function cfinCorre(e,dt){
 }
 // ¿j alcanza lo que hay que tocar?
 function cfinLlega(p,j){const D=CFN[p.quien],[x,z]=CFIN[p.quien].punto(p.si,D);return ahoSirve(j)&&Math.hypot(x-j.st.x,z-j.st.z)<D.r+MIS_.cerca&&Math.abs(j.st.y-groundYAt(x,z))<MIS_.alto;}
-function cfinUsar(p,j,que){
+function cfinUsar(p,j,que,dato){
   const ci=p.ci;if(p.fase!==CAZ_F.final||!ci)return null;
   if(que==="suelta"){ci.at.delete(j.id);return null;}
-  return j.st.inmovil||!cfinLlega(p,j)?null:CFIN[p.quien].usa(ci,p,j,que,CFN[p.quien]);
+  return j.st.inmovil||!cfinLlega(p,j)?null:CFIN[p.quien].usa(ci,p,j,que,CFN[p.quien],dato);
 }
 const cfinToma=(ci,j,v=1)=>{if(!ci.at.has(j.id))ci.at.set(j.id,v);return null;};
 const cfinMira=(e,si,dt)=>ariEncara(e,si.a+Math.PI,3,dt); // de cara a lo suyo

@@ -46,7 +46,7 @@ const CAZ_=CONFIG.caceria,CAZ_F={no:0,rastro:1,pelea:2,huye:3,guarida:4,final:5}
 function nuevaCaceria(g){return{fase:0,quien:"ahogado",ch:[],n:0,zonas:[],g:0,sale:null,e:null,vida:CAZ_.huye,max:0,trae:null,rota:false,van:new Set(),sin:0,cayo:false,echa:false,fin:false,hechas:0,cola:[],ult:null,si:null,ci:null,caidos:[],...g};}
 const CAZ_JEFE={}; // quien -> {abre(m), antes, noche, cuerpo(e), vivo(), echa(e), sale(p,pie), guarda(e), guarida(p,G,pie), corre(e,dt), espera(s)}
 const cazDatos=p=>CAZ_.jefes[p.quien],cazCasa=p=>cazDatos(p).guaridas[p.g];
-const cazQuien=e=>e.aho?"ahogado":e.ari?"ariete":e.ten?"tendido":e.sud?"sudario":"",cazCuerpo=e=>e.aho||e.ari||e.ten||e.sud;
+const cazQuien=e=>e.aho?"ahogado":e.ari?"ariete":e.ten?"tendido":e.sud?"sudario":e.jx==="horapunta"?"horapunta":"",cazCuerpo=e=>e.aho||e.ari||e.ten||e.sud||e.pes;
 const cazViva=p=>!!p&&p.fase>0;
 const cazDe=()=>redMundo&&redMundo.prueba?null:MISR.caceria;
 // ya cayó en su cacería · el jefe q no sale por su cuenta: ya cayó, lo están cazando, o anda afuera otro al que cazan
@@ -85,7 +85,7 @@ function cazMeta(p){
 }
 const cazLibre=()=>!senViva()&&!senCorre(); // en la antena y en la carrera de «Señal», la ciudad es de esa misión
 function cazUsar(p,j,que,dato){
-  if(que!=="mira")return cfinUsar(p,j,que);
+  if(que!=="mira")return cfinUsar(p,j,que,dato);
   if(p.fase!==CAZ_F.rastro||dato!==p.n||j.st.pm||!cazLibre())return null;
   const q=p.ch[p.n];if(Math.hypot(q[0]-j.st.x,q[1]-j.st.z)>CAZ_.cerca+MIS_.cerca||Math.abs(j.st.y-groundYAt(q[0],q[1]))>MIS_.alto)return null;
   if(++p.n>=p.ch.length)p.fase=CAZ_F.pelea;

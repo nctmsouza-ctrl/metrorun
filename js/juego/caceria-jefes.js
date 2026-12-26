@@ -62,7 +62,7 @@ function cazSitioHuye(L,e,max=60){
 function cazDespeja(q){
   for(const e of enemies.slice()){
     if(!(e.hp>0)||e.intro||e.sen||cazQuien(e)===q)continue;
-    if(e.aho)CAZ_JEFE.ahogado.echa(e);else if(e.sud&&e.sud.acc!=="seva")sudSuelta(e,"seva");else if(e.ten&&e.ten.acc!=="seva")tenSuelta(e,"seva");
+    if(e.aho)CAZ_JEFE.ahogado.echa(e);else if(e.sud&&e.sud.acc!=="seva")sudSuelta(e,"seva");else if(e.ten&&e.ten.acc!=="seva")tenSuelta(e,"seva");else if(e.jx==="horapunta"&&!e.pes.turno)CAZ_JEFE.horapunta.echa(e);
   }
 }
 
@@ -136,13 +136,10 @@ CAZ_JEFE.sudario={
 };
 
 /* ---- atajos ---- ?mision=caceria-ariete, -pelea, -guarida y -final */
-{
-  const con={fase:7,trato:"cambio"},seca={fase:3,destino:"grieta"};
-  for(const quien in CAZ_.jefes){
-    if(quien==="ahogado")continue;
-    const D=CAZ_.jefes[quien],en=(q,dx=0)=>()=>[q[0]+dx,groundYAt(q[0]+dx,q[1])+0.05,q[1],Math.PI/2],C=D.guaridas[0].camino;
-    Object.assign(CON_PRUEBA,{[D.id]:[con,en(D.huellas[0][0],-4),seca,,,,{quien}],[D.id+"-pelea"]:[con,en(D.huellas[2][0]),seca,,,,{quien,fase:CAZ_F.pelea,n:3}],
-      [D.id+"-guarida"]:[con,en(C[Math.max(0,C.length-4)]),seca,,,,{quien,fase:CAZ_F.huye,n:3,sale:C[0]}],[D.id+"-final"]:[con,en(C[Math.max(0,C.length-3)]),seca,,,,{quien,fase:CAZ_F.huye,n:3,sale:C[0],vida:0.02}]});
-  }
+function cazAtajos(quien){
+  const con={fase:7,trato:"cambio"},seca={fase:3,destino:"grieta"},D=CAZ_.jefes[quien],en=(q,dx=0)=>()=>[q[0]+dx,groundYAt(q[0]+dx,q[1])+0.05,q[1],Math.PI/2],C=D.guaridas[0].camino;
+  Object.assign(CON_PRUEBA,{[D.id]:[con,en(D.huellas[0][0],-4),seca,,,,{quien}],[D.id+"-pelea"]:[con,en(D.huellas[2][0]),seca,,,,{quien,fase:CAZ_F.pelea,n:3}],
+    [D.id+"-guarida"]:[con,en(C[Math.max(0,C.length-4)]),seca,,,,{quien,fase:CAZ_F.huye,n:3,sale:C[0]}],[D.id+"-final"]:[con,en(C[Math.max(0,C.length-3)]),seca,,,,{quien,fase:CAZ_F.huye,n:3,sale:C[0],vida:0.02}]});
   CON_PRUEBAS.splice(0,CON_PRUEBAS.length,...Object.keys(CON_PRUEBA));
 }
+for(const q in CAZ_.jefes)if(q!=="ahogado")cazAtajos(q);
