@@ -946,9 +946,9 @@ _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: 
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioContesta:20` `radioAbrir:26` `radioLetras:36` `updRadio:40`
 
-## js/juego/ruben-radio.js — 22 KB, 248 líneas
+## js/juego/ruben-radio.js — 23 KB, 252 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:155` `rubenDice:159` `rubenRadioArmar:165` `rubenHolo:172` `rubenVoz:187` `rubenRadioNueva:191` `rubenSalida:207` `rubenAsigna:209` `rubenTorreLista:221` `rubenPiso:223` `rubenJefes:230` `rubenPaso:238`
+`RUBEN_GUION:8` `RUBEN_RADIO:159` `rubenDice:163` `rubenRadioArmar:169` `rubenHolo:176` `rubenVoz:191` `rubenRadioNueva:195` `rubenSalida:211` `rubenAsigna:213` `rubenTorreLista:225` `rubenPiso:227` `rubenJefes:234` `rubenPaso:242`
 
 ## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -1274,9 +1274,9 @@ _g: lo guardado. Lo que quedó a medias parte del último empalme; la pelea, des
 _agu: s que se lleva aguantando con la señal ya afuera · fr: cuántas veces ha pedido más · libre: s sin nadie e_
 `SEN_:14` `nuevaSenal:21` `senCalle:49` `senVota:56` `senUsar:57` `senCae:75` `senLimpia:90` `senNace:91` `senDuerme:93` `senBesModo:98` `senLlama:106` `senRehace:107` `senBesMuere:109` `senManada:115` `senPaso:123` `senTemplo:135` `senAguanta:164` `senParte:169` `senVuelta:175` `senGrupos:202` `senAgua:216` `conPruebaSenal:237`
 
-## js/juego/caceria.js — 15 KB, 198 líneas
+## js/juego/caceria.js — 16 KB, 199 líneas
 _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos veces seguidas_
-`CAZ_:44` `nuevaCaceria:47` `CAZ_JEFE:48` `cazFalta:60` `cazCirculo:67` `cazEmpieza:68` `cazMeta:82` `cazUsar:88` `cazCierra:95` `cazVuelve:97` `cazTope:103` `cazRompe:111` `cazHuyo:117` `cazMuere:122` `cazSuelta:128` `cazPaso:135` `conPruebaCaceria:192`
+`CAZ_:45` `nuevaCaceria:48` `CAZ_JEFE:49` `cazFalta:61` `cazCirculo:68` `cazEmpieza:69` `cazMeta:83` `cazUsar:89` `cazCierra:96` `cazVuelve:98` `cazTope:104` `cazRompe:112` `cazHuyo:118` `cazMuere:123` `cazSuelta:129` `cazPaso:136` `conPruebaCaceria:193`
 
 ## js/juego/caceria-jefes.js — 11 KB, 146 líneas
 _de una lista de lugares, el que caiga más cerca sin quedar encima de nadie. null si no cabe en ninguno_
@@ -1712,9 +1712,9 @@ _varias gargantas a la vez, que se quiebran_
 _la geometría viene por columnas: diferencias, bytes bajos y después altos. Se rehace cediendo el cuadro cada t_
 `BEV:10` `BESM:20` `BES_DET:21` `besBaja:27` `besDetalle:28` `besAbre:36` `BES_COME:64` `BES_RUIDO:65` `besComun:68` `besConDetalle:77` `besMece:95` `besMaterial:97` `besTrae:114` `besAnillo:134` `besRecibe:170` `BES_YO:175` `besLocal:176` `besAnima:178` `besImpacto:182` `besCae:188` `besMuriendo:191` `besQuitaTodo:200` `besBorra:201` `besCuadro:205` `besProbar:217`
 
-## js/juego/caceria-vista.js — 11 KB, 149 líneas
+## js/juego/caceria-vista.js — 12 KB, 150 líneas
 _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrastre con manos · 3: gotas_
-`CAZV:5` `CAZ:6` `caceriaEmpezar:8` `cazHace:12` `cazSuceso:17` `cazMancha:29` `cazPiso:46` `cazTapa:51` `cazPuntos:58` `cazHuella:63` `cazAgua:69` `caceriaInstalar:76` `cazMapa:83` `cazSitio:94` `cazTrofeoHace:111` `CAZ_TROFEO:120` `cazTrofeo:122` `updCaceria:136`
+`CAZV:5` `CAZ:6` `caceriaEmpezar:8` `cazHace:12` `cazSuceso:17` `cazMancha:30` `cazPiso:47` `cazTapa:52` `cazPuntos:59` `cazHuella:64` `cazAgua:70` `caceriaInstalar:77` `cazMapa:84` `cazSitio:95` `cazTrofeoHace:112` `CAZ_TROFEO:121` `cazTrofeo:123` `updCaceria:137`
 
 ## js/juego/caceria-jefes-vista.js — 18 KB, 192 líneas
 _calco dibujado una vez. pinta(k, azar): k es el lienzo de 512 × 512_
