@@ -85,8 +85,8 @@ const AHC_HACE={
     const d=Math.hypot(j.st.x-e.x,j.st.z-e.z),p=(L?u-36:u-8),w=a.t*0.9; // dando vueltas hasta que le toca
     a.pausa-=dt;
     if(a.pausa>0||h<CEQ_.honda-0.6){if(d<4.2)ahcVa(e,ahcU(e)+Math.cos(w)*5,ahcV(e)+Math.sin(w)*5,AHC.vel*0.7,dt);else ahcVa(e,u,v,AHC.vel,dt);return AHC.vel;}
-    const encima=u>18&&u<26&&!baja&&a.ult!=="salta"&&simRnd()<0.35; // por sobre las cabezas de los que están en la sala central
-    if(encima){a.ult="salta";ahcSalta(e,v);return 0;}
+    const puede=u>18&&u<26&&!baja&&a.ult!=="salta",encima=puede&&(simRnd()<0.35||(a.sinSalto=(a.sinSalto||0)+1)>2); // a la tercera, seguro · por sobre las cabezas de los que están en la sala central
+    if(encima){a.ult="salta";a.sinSalto=0;ahcSalta(e,v);return 0;}
     const otra=u<22!==!L&&cerca>AHC.borde.llega-0.6;
     if(otra&&!baja){ahcSalta(e,v);return 0;}
     if(a.ult!=="oleaje"&&h>CEQ_.honda+1.4&&simRnd()<0.3){a.ult="oleaje";ahoPoner(e,"oleaje");return 0;}
