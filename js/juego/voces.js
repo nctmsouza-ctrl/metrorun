@@ -42,7 +42,7 @@ function vozDonde(c){return c.ruben?RUBEN.raiz.getWorldPosition(VOZ_V):c.K.playe
 
 /* ---- suena ---- */
 function vozParte(m){vozCorta();if(!m)return;vozTrae();const e=vozDe(m.texto);
-  const c=m.cine?vozRunner(m.quien):vozCuerpo(m.quien);if(!e&&!c)return; // un aviso de la radio, o alguien que no se ve y no tiene voz
+  if(m.cine)vozGritoFin(m.quien);const c=m.cine?vozRunner(m.quien):vozCuerpo(m.quien);if(!e&&!c)return; // un aviso de la radio, o alguien que no se ve y no tiene voz
   const va=VOZ.va={e,c,texto:m.texto,quien:m.quien,t:0,dura:e?e[1]:m.texto.length/VOZ_.C.letras,src:null,pide:false,med:0};
   if(e)vozToca(va);
 }
@@ -50,6 +50,18 @@ function vozParte(m){vozCorta();if(!m)return;vozTrae();const e=vozDe(m.texto);
 function vozCine(f){if(!f)return;const m=/^([A-ZÁÉÍÓÚÑ]+): «(.+)»$/.exec(f),quien=m?m[1]:"ELISA";vozParte({texto:m?m[2]:f,quien,cine:quien!=="RUBÉN"});}
 // el cuerpo de un runner de la cinemática. cine: se oye desde la cámara y solo mueve la boca, porque las manos las lleva la escena
 function vozRunner(quien){const G=INT.g,i=introElenco().cuatro.findIndex(v=>INT_RUNNER[v][0]===quien),c=G&&(i<0?G.el:G["cua"+i]);return c?{o:"runner",K:c.K,cine:true}:null;}
+// un grito suelto de la cinemática: no corta a los demás, solo lo que él mismo venía diciendo. n: cuál de los suyos ("manuel grito1", tools/voces/guion.js)
+const VOZ_GRITOS=new Set();
+function vozGrito(quien,n){
+  const texto=quien.toLowerCase()+" grito"+n,e=vozDe(texto),c=vozRunner(quien);vozTrae();if(!e||!c||!AC||!AUD_MASTER||!VOZ_.C.voz||!VOZ.hay.has(e[0]))return;
+  if(VOZ.va?.quien===quien)vozCorta();vozGritoFin(quien);const va={e,c,texto,quien,t:0,dura:e[1],src:null,med:0};VOZ_GRITOS.add(va);
+  vozAbre(e[0]).then(b=>{if(VOZ_GRITOS.has(va))vozConecta(va,b);}).catch(()=>VOZ_GRITOS.delete(va));
+}
+function vozGritoFin(quien){for(const va of VOZ_GRITOS)if(!quien||va.quien===quien){vozCalla(va);const H=va.c.K.habla;if(H)H.a=H.r=0;VOZ_GRITOS.delete(va);}}
+function updGritos(dt){
+  for(const va of VOZ_GRITOS){if(!va.src&&!va.t)continue;va.t+=dt;if(va.t>=va.dura){vozGritoFin(va.quien);continue;}
+    if(va.src)vozLugar(va);const H=va.c.K.habla||(va.c.K.habla={a:0,r:0,g:0,w:0,t:0}),[a,r]=vozBoca(va),k=1-Math.exp(-45*dt);H.a+=(a-H.a)*k;H.r+=(r-H.r)*k;}
+}
 // s que la ventanita espera a la voz; 0 si no suena
 const vozDura=m=>{const v=VOZ.va;return v&&v.e&&v.texto===m.texto&&(v.src||v.pide)?v.dura+VOZ_.C.cola:0;};
 const vozFalta=()=>vozSuena()?Math.max(0,VOZ.va.dura-VOZ.va.t):0; // s que le quedan al que está hablando
@@ -93,7 +105,7 @@ function vozBoca(va){ // {a, r} en este instante
 }
 function updVoces(){
   const ahora=performance.now()/1000,dt=Math.min(0.25,ahora-VOZ.antes),va=VOZ.va;VOZ.antes=ahora;
-  let K=null;
+  let K=null;updGritos(dt);
   if(va){
     va.t+=dt;
     if(va.src){const real=AC.currentTime-va.t0;if(AC.state==="running"&&Math.abs(real-va.t)>0.12)va.t=real;vozLugar(va);}
@@ -109,4 +121,4 @@ function updVoces(){
   if(K&&!va?.c?.cine)K.w=clamp(K.w+(K.va?dt/0.35:-dt/0.6),0,1);
 }
 // en pausa nadie llama a updVoces: la voz se calla y después retoma donde iba (lo revisa un reloj aparte, que parte con la primera frase)
-function vozVigila(){const v=VOZ.va;if(v&&v.src&&performance.now()/1000-VOZ.antes>0.35){v.t=AC.currentTime-v.t0;vozCalla(v);v.pausa=true;}}
+function vozVigila(){if(VOZ_GRITOS.size&&performance.now()/1000-VOZ.antes>0.35)vozGritoFin();const v=VOZ.va;if(v&&v.src&&performance.now()/1000-VOZ.antes>0.35){v.t=AC.currentTime-v.t0;vozCalla(v);v.pausa=true;}}

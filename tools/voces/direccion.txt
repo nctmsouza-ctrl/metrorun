@@ -13,6 +13,7 @@ r_corrige_3|[low, worried] ¿Por qué parái? Los tení encima. [barking] ¡Mué
 r_ve_atras|[hushed, fast] Lo tení pegado atrás. [barking] ¡No mirí, CORRE!
 r_ve_adelante|[low, quick] Veo varios adelante. [gruff] ¡Pásalos por el lado!
 r_ve_caida|[worried, low] Te perdí un segundo. [relieved, firm] Ya, arriba... ¡SIGUE la luz!
+# los gritos sueltos (<quién>_grito_N) se cortan a mano de una toma con sus etiquetas: [grunts in pain] ¡Ugh! · [groans, crushed] ¡Agh! · [long scream] ¡Aaaaah! Salen varios por toma: se elige midiendo
 elisa_cine_0|[panting, grim] Entonces corremos.
 elisa_cine_1|[yelling, frantic] ¡Eh! ¡EH, mírame! ¡RESPIRA!
 elisa_cine_2|[yelling over gunfire] ¡Está VIVO! ¡Aguanten la LÍNEA!
@@ -21,13 +22,13 @@ elisa_cine_4|[panting, urgent] ¡Toma el mío! A mí me queda aire para un rato.
 elisa_cine_5|[gasping, rushed] Adrenalina. Esto va a doler.
 elisa_cine_6|[panting, desperate] ¡Eso! Eso es. ¡Quédate conmigo!
 elisa_cine_7|[breathless, angry] ¡Toma mi radio! Él te mandó, que él te traiga.
-elisa_cine_8|[commanding, fast] Al metro. No pares por NADA.
-elisa_cine_9|[shouting] ¡No los dejen pasar!
+elisa_cine_8|[breathless order] Al metro. ¡No pares por NADA!
+elisa_cine_9|[yelling] ¡No los dejen PASAR!
 elisa_cine_10|[shouting a warning] ¡Manuel, al costado!
 elisa_cine_11|[screaming in horror] ¡Manuel!
 elisa_cine_12|[desperate, shouting] ¡Marín, NO! ¡Vuelve!
 elisa_cine_13|[shouting a warning] ¡Ariel, atrás tuyo!
-elisa_cine_14|[broken, whispering] Giuliano...
+elisa_cine_14|[broken, sobbing] Giuliano...
 elisa_cine_15|[screaming, defiant] ¡ACÁ! ¡Mírenme a MÍ!
 elisa_cine_16|[screaming in pain] ¡No mires! ¡CORRE!
 manuel_cine_0|[shouting, out of breath] ¡Ahí está! ¡Formen línea!

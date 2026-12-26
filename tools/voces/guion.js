@@ -24,7 +24,8 @@ for(const [,ev,f] of saca("js/juego/intro-vista.js","INT_RADIO",{teclaVe:k=>TEC[
 {const V=saca("js/juego/intro-dron.js","INT_VE");for(const k in V)pon("r_ve_"+k,r,V[k],"","urge");}
 // la cinemática: Rubén por la radio y los cinco runners (sin nombre es Elisa)
 {const n={},N=saca("js/juego/intro-cuadrilla.js","INT_RUNNER"),V=Object.keys(N).map(k=>N[k][0]);for(const [,x] of saca("js/juego/intro-cine.js","INT_CINE",{introNom:i=>V[i][0]+V[i].slice(1).toLowerCase()})){const f=typeof x==="function"?x():x;if(!f)continue;
-  const m=/^([A-ZÁÉÍÓÚÑ]+): «(.+)»$/.exec(f),q=(m?m[1]:"ELISA").toLowerCase().normalize("NFD").replace(/[^a-z]/g,""),i=n[q]=(n[q]??-1)+1;pon((q===r?"r":q)+"_cine_"+i,q,m?m[2]:f,"",q===r?"":"urge");}}
+  const m=/^([A-ZÁÉÍÓÚÑ]+): «(.+)»$/.exec(f),q=(m?m[1]:"ELISA").toLowerCase().normalize("NFD").replace(/[^a-z]/g,""),i=n[q]=(n[q]??-1)+1;pon((q===r?"r":q)+"_cine_"+i,q,m?m[2]:f,"",q===r?"":"urge");}
+  for(const [,q,i] of saca("js/juego/intro-cine.js","INT_GRITOS")){const k=q.toLowerCase();pon(k.normalize("NFD").replace(/[^a-z]/g,"")+"_grito_"+i,k.normalize("NFD").replace(/[^a-z]/g,""),k+" grito"+i,"","urge");}}
 ["Llegaste. ... No tení que contarme nada. Los escuché por la radio y los vi por el dron.","Elisa te puso su filtro. Y Manuel, Marín, Ariel y Giuliano aguantaron para que alcanzarai a correr.","Cierren la compuerta.",
   "Eran los últimos que me quedaban. Ahora estái tú, y Catalina, que anda afuera.","Eran los últimos que me quedaban. Ahora están ustedes, y Catalina, que anda afuera.","Yo te dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla.","Yo les dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla."].forEach((t,i)=>pon("r_llega_"+i,r,t));
 const G=saca("js/juego/ruben-radio.js","RUBEN_GUION");

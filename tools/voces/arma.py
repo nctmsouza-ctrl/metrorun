@@ -73,6 +73,8 @@ def anteriores():
 
 def una(f, carpeta):
     q, V = f["quien"], VOZ[f["quien"]]
+    if "_grito_" in f["id"]:
+        V = dict(V, grita=300, baja=4)  # los alaridos se van muy agudos
     ent = os.path.join(carpeta, f["id"] + ".wav")
     if not os.path.exists(ent):
         return None

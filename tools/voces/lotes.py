@@ -6,7 +6,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 SUENA = {"PM-01": "pe eme cero uno", "C. Desrosiers": "Catalina Desrosiers"}  # cómo se lee lo que la voz leería mal
 nor = lambda s: re.sub("[^a-z0-9]", "", "".join(c for c in unicodedata.normalize("NFD", s.lower()) if not unicodedata.combining(c)))
 def lotes(quien=None, tope=550):
-    G = json.loads(subprocess.check_output(["node", os.path.join(AQUI, "guion.js"), "--json"]))
+    G = [f for f in json.loads(subprocess.check_output(["node", os.path.join(AQUI, "guion.js"), "--json"])) if "_grito_" not in f["id"]]
     D = dict(l.rstrip("\n").split("|", 1) for l in open(os.path.join(AQUI, "direccion.txt"), encoding="utf8") if "|" in l and l[0] != "#")
     mal = [f["id"] for f in G if nor(re.sub(r"\[[^]]*\]", "", D.get(f["id"], ""))) != nor(f["dice"])]
     if mal: sys.exit("Dirección que falta o no calza con el guion: " + ", ".join(mal))

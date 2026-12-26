@@ -113,7 +113,7 @@ function introCuerpo(k,voc,traje){
 }
 
 /* ---- pantalla de la escena (las tomas, en intro-cine.js) ---- */
-function introPantalla(v){introEl.hidden=!v;$("stage").classList.toggle("cine",v);if(!v){canvas.style.filter="";if(VOZ.va?.c?.cine)vozCorta();}}
+function introPantalla(v){introEl.hidden=!v;$("stage").classList.toggle("cine",v);if(!v){canvas.style.filter="";vozGritoFin();if(VOZ.va?.c?.cine)vozCorta();}}
 // los párpados. a: 0 cerrados, 1 abiertos
 function introOjos(a){const h=(1-a)*52+"%";intArriba.style.height=intAbajo.style.height=h;}
 /* ---- la huida ---- [parte de la ruta, evento, qué dice Rubén por la radio de Elisa]. Enseña a correr, deslizarse y saltar con las teclas de cada uno */

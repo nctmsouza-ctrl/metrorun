@@ -941,12 +941,12 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/voces-boca.js — 30 KB, 204 líneas
+## js/juego/voces-boca.js — 31 KB, 217 líneas
 `VOZ_T:4`
 
-## js/juego/voces.js — 9 KB, 113 líneas
+## js/juego/voces.js — 10 KB, 125 líneas
 _la misma cuenta que clave() de tools/voces/arma.py: sin las palabras que no tienen minúsculas (teclas, horas, _
-`VOZ_ALFA:7` `VOZ:8` `vozClave:10` `vozTrae:19` `vozAbre:27` `VOZ_V:33` `vozCuerpo:35` `vozDonde:41` `vozParte:44` `vozCine:50` `vozRunner:52` `vozToca:56` `vozConecta:60` `vozLugar:74` `vozCalla:80` `vozCorta:84` `vozBoca:87` `updVoces:94` `vozVigila:112`
+`VOZ_ALFA:7` `VOZ:8` `vozClave:10` `vozTrae:19` `vozAbre:27` `VOZ_V:33` `vozCuerpo:35` `vozDonde:41` `vozParte:44` `vozCine:50` `vozRunner:52` `VOZ_GRITOS:54` `vozGrito:55` `vozGritoFin:60` `updGritos:61` `vozToca:68` `vozConecta:72` `vozLugar:86` `vozCalla:92` `vozCorta:96` `vozBoca:99` `updVoces:106` `vozVigila:124`
 
 ## js/juego/habla.js — 7 KB, 74 líneas
 _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: sh?X + adelante · shRZ/-shLZ + h_
@@ -1690,9 +1690,9 @@ _por dónde pasa Manuel en la mano del Ariete desde que se le acaban los tiros: 
 _curva suave por puntos [hora, a, b, c...]: pasa por todos sin quiebres_
 `INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introDronBusca:20` `INT_LLEGAN:27` `introLlega:28` `introFaro:36` `introFaros:43` `introFarosFuera:44` `INT_HIELO:46` `introCongela:49` `introBalas:54` `introVuelta:66` `introContraluz:72` `introHalo:79` `introCaeCam:85` `introCorrenCam:90` `INT_TIT:95` `introTitulo:96` `introBronce:101` `INT_TAMBOR:102` `introPrologoSuena:103`
 
-## js/juego/intro-cine.js — 27 KB, 188 líneas
+## js/juego/intro-cine.js — 27 KB, 191 líneas
 _quién habla va con el nombre delante; sin nombre es Elisa. Las voces, en voces.js (vozCine): si se cambia una _
-`INT_PARA:10` `INT_CINE:13` `INT_TOMAS:14` `INT_PLANO:19` `INT_LEJOS:44` `INT_PRENDE:52` `INT_SUELO:54` `introLuces:55` `introCosas:73` `introGesto:102` `INT_CERCA:109` `introLente:110` `introMira:111` `introSuena:172`
+`INT_PARA:10` `INT_CINE:13` `INT_GRITOS:15` `INT_TOMAS:16` `INT_PLANO:21` `INT_LEJOS:46` `INT_PRENDE:54` `INT_SUELO:56` `introLuces:57` `introCosas:75` `introGesto:104` `INT_CERCA:111` `introLente:112` `introMira:113` `introSuena:175`
 
 ## js/juego/linea-piezas.js — 14 KB, 119 líneas
 _un cable que cuelga entre dos puntos_
