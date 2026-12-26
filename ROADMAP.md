@@ -44,6 +44,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Mirar y pelear con El Ahogado nuevo (`?jefe=ahogado`): se alza sobre los brazos y arrastra las piernas dentro de su propia piel; avanza a brazadas. ¿Quedó como quería?
 - Mirar y pelear con El Sudario nuevo (`?jefe=sudario`): mismo personaje, con manto que arrastra cola, costillas como dos puertas y una cara dormida bajo cada máscara. ¿Quedó como quería?
 - Mirar y pelear con El Ariete nuevo (`?jefe=ariete`): mismo personaje, con su cara calcada en las dos hojas de la frente y las manos de la multitud en la espalda. Con un tercio de vida pierde la piel y queda el huesudo.
+- «Último turno»: un solo derrumbe y la pelea con Los Topos por el andén (`?mision=conductor-refugio`, `conductor-anden`). ¿Se entiende el cambio de vía?
 - Jugar el final de cada jefe: `?mision=caceria-final` (Ahogado), `caceria-ariete-final`, `caceria-tendido-final`, `caceria-sudario-final` y `caceria-horapunta-final`. En su misión ahora escapan heridos.
 - Mirar y pelear con La Hora Punta nueva (`?pesadilla=horapunta`): mismo personaje, con cuerpo, cara, pelo y brazos esculpidos de nuevo. ¿Quedó como quería?
 - Pelear con La Zancuda y El Portón (`?jefe=zancuda`, `?jefe=porton`) y decir si son justas y si se ven bien. Después viene La Rezadora.

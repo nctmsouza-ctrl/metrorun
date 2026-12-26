@@ -28,7 +28,7 @@ function navDe(ci){
 }
 // margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda
 function navCeldaLibre(x,z,y){
-  for(const b of qBoxes(x-0.6,x+0.6,z-0.6,z+0.6))if(b.tag!=="f"&&b.y1>y+0.3&&b.y0<y+1.8&&x>b.x0-0.55&&x<b.x1+0.55&&z>b.z0-0.55&&z<b.z1+0.55)return false;
+  for(const b of qBoxes(x-0.6,x+0.6,z-0.6,z+0.6))if(!b.sinNav&&b.tag!=="f"&&b.y1>y+0.3&&b.y0<y+1.8&&x>b.x0-0.55&&x<b.x1+0.55&&z>b.z0-0.55&&z<b.z1+0.55)return false;
   return true;
 }
 // arma unas filas por vez: en el servidor no se nota

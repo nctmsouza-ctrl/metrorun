@@ -85,7 +85,7 @@ function conductorInstalar(){ // una vez, al crear las escenas
   // lo que se usa una vez (fn) o se hace manteniendo la tecla (mano)
   const uso=(L,que,id,txt,mano)=>{const u={x:0,y:0,z:0,r:2,height:2.2,propia:true,txt,si:()=>{const q=conLugar(p(),yo(),que,id);if(!q)return false;u.x=q.x;u.y=q.y+0.3;u.z=q.z;u.r=q.r;if(!txt)u.txt=mano();return true;},
     fn:()=>{conHace(que,id);if(mano)CON.mano={u,id};}};L.push(u);return u;};
-  toposInstalar(uso);
+  toposInstalar(uso);andenInstalar(uso);
   uso(USE,"cabina",undefined,"ABRIR LA CABINA");
   uso(USE,"toma","don","",()=>"MANTENER · LEVANTAR A DON WASHINGTON · "+Math.round((enRed?CON.lev||0:p().don.lev/CN_.don.levanta)*100)+" %");
   CN_.derrumbes.forEach((_,i)=>uso(USE,"toma","d"+i,"",()=>"MANTENER · PALANQUEAR EL DERRUMBE · "+Math.round(p().derr[i]*100)+" %"));
@@ -120,7 +120,7 @@ function conRed(r){
 
 /* ---- lo que pasó ---- */
 function conSuceso(e){
-  if(topoSuceso(e)||btvSuceso(e))return;const p=CON.p;
+  if(andenSuceso(e)||topoSuceso(e)||btvSuceso(e))return;const p=CON.p;
   switch(e.t){
     case"entra":rubenDice("co_entra");break;
     case"sitio":rubenDice("co_sitio",true);break;
@@ -135,7 +135,7 @@ function conSuceso(e){
     case"toma":sfx("recoge");if(e.apaga){sfx("chispa",{v:0.9});rubenDice("co_quita",true);conductorGuardar();}else if(e.mio)rubenDice("co_zapata",true);if(!e.mio)toast(misNombre(e.j)+" LLEVA LA ZAPATA · CÚBRELO","#ffcf8a");break;
     case"suelta":toast("LA ZAPATA QUEDÓ BOTADA","#ff8a5a",true);break;
     case"entrega":sfx("clang");donDice(p.trato==="cambio"?"¿Se la cambiaron? Mire usted. A mí me llevaron sin preguntar.":"Esta es. Está tibia todavía. ¿Y ellos con qué se quedaron? No, no me digan.");if(e.listo)rubenDice("co_listo",true);break;
-    case"libre":sfx("rompe",{v:1.2});if(e.listo)rubenDice("co_listo",true);else toast("VÍA DESPEJADA · "+e.n+" DE 3","#83ffd7");break;
+    case"libre":sfx("rompe",{v:1.2});toast("CEDIÓ EL DERRUMBE","#83ffd7",true);if(e.listo)rubenDice("co_listo",true);break;
     case"prueba":CON.tr=0.01;sfx("radio");donDice("Atención, pasajeros: este tren va a partir. No se apoyen en las puertas.");break;
     case"lista":if(enRed?e.xp:true)conPaga(e.xp||CN_.xp);break;
   }
@@ -217,7 +217,7 @@ function updConductor(dt){
   // varado: baliza que parpadea y la última batería en ventanas y focos. Desde la prueba ya no está en el túnel, sino en el andén
   const poca=Math.sin(t*23)*Math.sin(t*3.1)<-0.55?0.1:0.32;
   G.varado.g.visible=aca&&p.fase<F.prueba;if(G.varado.g.visible)conTrenLuz(G.varado,poca,poca*1.6,t%1.3<0.35?3:0.15);
-  updTopos(p,aca);conTren(dt,metro);updBoca(dt);
+  updTopos(p,aca);updAnden(p,aca,dt);conTren(dt,metro);updBoca(dt);
 }
 // la prueba: llega al andén prendido y ahí se queda, con las luces del andén encima. Solo falta mientras don Washington anda afuera (A.viaje)
 function conTren(dt,metro){

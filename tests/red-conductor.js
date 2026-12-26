@@ -5,6 +5,7 @@ const { puertosLibres } = require('./puertos');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} redcon.${nombre} ${JSON.stringify(det)}`); };
+const PEA_CAMBIO = { lado: -0.2, d: 28 }; // CONFIG.conductor.pelea.cambio
 (async () => {
   const [PORT] = await puertosLibres(1, 31); process.env.PORT = String(PORT);
   const { partidas } = require('../server'); let b, p, paso = 'abrir'; const errs = [];
@@ -44,11 +45,16 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '�
     c().don.i = 4; c().don.st.x = X + 3.4; c().don.st.z = Z - 6; await tun(2, 5); await hasta('refugio', () => c().fase === 5);
     await tun(2.3, 40); paso = 'palanca'; await p.waitForFunction(() => useCur && useCur.txt.includes('PALANQUEAR')); await p.keyboard.down('KeyE'); await wait(2500); const ayuda = await p.evaluate(() => CON.g.ayuda1.K.player.visible && CON.g.ayuda2.K.player.visible); await p.keyboard.up('KeyE'); await wait(400);
     const v = c().derr[0]; await wait(600); prueba('palanquea', v > 0.04 && c().derr[0] === v && !c().manos.size && ayuda, { v, ayuda });
-    c().derr = [1, 1, 1]; await pag('despejado', () => CON.g.derr.every(o => !o.visible) && TUNEL.cajas.every(b => b.y0 < -50)); await tun(-3, 40); prueba('pasaPorElDerrumbe', Math.abs(j.st.x - (X - 3)) < 0.1 && j.st.y < 0.3, +j.st.y.toFixed(2));
+    c().derr = [1]; await pag('despejado', () => CON.g.derr.every(o => !o.visible) && TUNEL.cajas.every(b => b.y0 < -50)); await tun(-3, 40); prueba('pasaPorElDerrumbe', Math.abs(j.st.x - (X - 3)) < 0.1 && j.st.y < 0.3, +j.st.y.toFixed(2));
+    // la pelea por el andén: el carro se ve venir, el cambio de vía lo vuelca y los últimos se van
+    await tun(3, 12); await hasta('pelea', () => c().an === 2 && c().ca); await pag('se ve el carro', () => ANV.g.ca.g.visible && enemies.filter(e => e.hu).length >= 4 && TUNEL.carro.y0 === 0);
+    c().ca[0] = 50; await tun(PEA_CAMBIO.lado + 1, PEA_CAMBIO.d); paso = 'cambio'; await p.waitForFunction(() => useCur && useCur.txt.includes('DESVIAR')); await p.keyboard.down('KeyE'); await hasta('cambia', () => c().cam >= 1, 15000); await p.keyboard.up('KeyE'); await tun(3.4, 6); c().ca[0] = 25;
+    await hasta('vuelca', () => c().ca[2] === 2, 15000); await pag('se ve volcado', () => ANV.l && ANV.l.cae > 0.9 && Math.abs(ANV.l.l - 2.9) < 0.2); prueba('elCarroSeVuelca', true, c().ca);
+    for (const e of c().topos.slice(2)) e.hp = 0; w.enemigos.splice(0, w.enemigos.length, ...w.enemigos.filter(e => e.hp > 0)); await hasta('se rinden', () => c().an === 3); for (const e of c().topos) e.z = Z - 72; await hasta('se van', () => c().an === 4, 40000); await pag('lo sabe', () => CON.p.an === 4 && CON.p.deja); prueba('losDejaronIr', c().deja, c().deja);
     await tun(2, 175); await hasta('campo', () => c().topos.length === 7);
     // el trato: se ve lo que cuesta antes de decidir, se paga con el alijo y nadie dispara
     await tun(0.5, 232); await pag('cajita', () => !TOPOV.caja.hidden && CON.p.calma); const antes = await p.evaluate(() => [TOPOV.caja.textContent, TOPOV.como]);
-    Object.assign(w.alijo.stock, { conservas: 3, abrigo: 2, circuit: 8 }); await pag('alcanza', () => !Object.keys(topoFalta(ciclo.alijo)).length); await usar('CAMBIAR LA ZAPATA'); await hasta('trato', () => c().trato === 'cambio');
+    Object.assign(w.alijo.stock, { conservas: 2, abrigo: 1, circuit: 4 }); await pag('alcanza', () => !Object.keys(topoFalta(ciclo.alijo)).length); await usar('CAMBIAR LA ZAPATA'); await hasta('trato', () => c().trato === 'cambio');
     await pag('luz', () => TOPOV.como === 'claro' && TOPOV.g.bat.visible && TOPOV.caja.hidden && TUNEL.focos.every(f => !f.luz || !f.luz.off)); const vida = j.st.hp;
     prueba('trato', /FALTA/.test(antes[0]) && antes[1] === '' && !w.alijo.stock.conservas, antes);
     await tun(9, 263); j.st.invuln = 0; await wait(2500); prueba('noAtacan', j.st.hp >= vida && c().topos.length === 7, j.st.hp); await usar('LLEVAR LA ZAPATA'); await hasta('toma', () => c().lleva === j.id); await pag('encima', () => CON.p.lleva === 0 && (players[0].fp || CON.g.zap[0].visible));

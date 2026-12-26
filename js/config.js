@@ -1056,8 +1056,13 @@ const CONFIG = {
     don: { vida: 110, vel: 1.9, sigue: 15, aguanta: 45, levanta: 3, revive: 0.5, pausa: 0.45, // s caído antes de morir · s para levantarlo · parte de la vida con que vuelve · s entre dos golpes
       ruta: [[0.2, 148], [2.6, 146], [2.6, 138], [3.4, 126], [3.4, 2.5]], olas: [[112, 4], [58, 5]],          // olas: [al pasar por d, cuántas]
       casa: { x: 3.6, y: -21.3, z: -100, r: 2.4, giro: 3.14 } },                                 // dónde queda en el andén
-    derrumbes: [40, 78, 116],
-    derrumbe: { lado: [-6, 1.4], fondo: 4, alto: 2.3, seg: 45, ayuda: 0.6, cerca: 7, cuadrilla: 1.6, r: 4.2, olas: [4, 5, 6] }, // seg: uno solo · ayuda: por cada compañero cerca · cuadrilla: jugando solo
+    derrumbes: [40], // uno solo, pegado al andén de PM-01
+    derrumbe: { lado: [-6, 1.4], fondo: 4, alto: 2.3, seg: 62, ayuda: 0.6, cerca: 7, cuadrilla: 1.6, r: 4.2, olas: [4] }, // seg: uno solo · ayuda: por cada compañero cerca · cuadrilla: jugando solo
+    // al sacar el derrumbe, Los Topos entran por el andén (anden.js). hueco: con cuánto despejado se ven · antes: s entre que cae y que atacan · gente: cuántos, más uno por compañero · quedan: con cuántos se rinden · sale: d donde ya se fueron
+    // carro: viene por su vía (lado) desde d hasta llega, a vel m/s · trae: los que se bajan si llega · cambio: seg manteniendo E; pasa: d donde se desvía; cae: d donde se vuelca
+    pelea: { hueco: 0.6, antes: 3, gente: 6, quedan: 2, sale: 78, seVan: 25, puestos: [[-4.7, 82], [0.3, 86], [4.6, 80], [2.4, 90], [-1.2, 92], [4.8, 94], [-4.8, 95], [2, 99], [3, 103], [-1.4, 104]],
+      carro: { d: 76, lado: -2.9, vel: 0.85, llega: 10, trae: 3, ancho: 2.1, largo: 3, alto: 1.9, dano: 8, revienta: 6 }, cambio: { lado: -0.2, d: 28, r: 2, seg: 7, pasa: 24, cae: 13 } },
+    puntaAnden: { x0: 4.4, desde: 4.4, hasta: 34, alto: 1.05 }, // el final del andén de PM-01, que se mete en el túnel
     zapata: { lado: 9, d: 263, r: 2.2 },
     // la zapata les da luz a Los Topos: quitársela o cambiarla (topos.js). d y r: dónde se conversa · linea: d desde donde ya no dejan pasar sin trato
     // calma: s sin tiros cerca para que conversen · oye: m a los que un tiro cuenta · seg: s para votar desde el primer voto · pide: lo que sale del alijo

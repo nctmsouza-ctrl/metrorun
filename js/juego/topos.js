@@ -10,18 +10,19 @@ const topoNuevo=()=>({trato:"",votos:new Map(),votoT:0,tiro:0,calma:false,alto:f
 const topoFoto=p=>({trato:p.trato,campo:p.campo,calma:p.calma,votos:[...p.votos],votoT:Math.ceil(p.votoT)});
 const _topoP=()=>redMundo?redMundo.mis.conductor:MISR.conductor;
 // ¿Los Topos dejan tranquilo a j? Antes de decidir, hasta la entrada del campamento; con trato, siempre
-function conPaz(j){const p=_topoP();return!!p&&p.fase>=CON_FASE.refugio&&(p.trato==="cambio"||!p.trato&&conD(j.st)<CN_.trato.linea);}
+function conPaz(j){const p=_topoP();const a=p&&p.fase===CON_FASE.refugio?andPaz(p):null;if(a!==null)return a;return!!p&&p.fase>=CON_FASE.refugio&&(p.trato==="cambio"||!p.trato&&conD(j.st)<CN_.trato.linea);}
 // j le pegó a uno
 function conRompe(e){
   const p=_topoP();if(!p||p.fase<CON_FASE.refugio||p.trato==="quita"||!p.topos.includes(e))return;
+  if(p.fase===CON_FASE.refugio&&andGolpe(p))return;
   p.rompio=p.trato==="cambio"?"trato":"nada";p.trato="quita";p.votos.clear();
 }
 // ¿se quedaron sin luz?
 const topoOscuro=p=>p.trato==="quita"&&(p.puesta||p.lleva!==null||!!p.pieza);
 // ¿todavía se puede decidir?
 const topoHabla=p=>p.fase===CON_FASE.refugio&&!p.trato&&!p.puesta&&p.lleva===null&&!p.pieza&&!!p.campo;
-// si se cerró la llave de la Cámara 3 se quedaron sin agua: piden más
-const topoSed=()=>MISR.estanque?.destino==="cierra",topoCobra=()=>topoSed()?Object.fromEntries(Object.entries(CN_.trato.pide).map(([id,n])=>[id,n*EQ_.destino.cierra.topos])):CN_.trato.pide;
+// si se cerró la llave de la Cámara 3 se quedaron sin agua: piden más. Si en el andén dejaron ir a los suyos, la mitad
+const topoSed=()=>MISR.estanque?.destino==="cierra",topoCobra=()=>{const k=(topoSed()?EQ_.destino.cierra.topos:1)*(_topoP()?.deja?0.5:1);return k===1?CN_.trato.pide:Object.fromEntries(Object.entries(CN_.trato.pide).map(([id,n])=>[id,Math.ceil(n*k)]));};
 const topoFalta=A=>Object.fromEntries(Object.entries(topoCobra()).map(([id,n])=>[id,n-(A?.stock[id]||0)]).filter(([,n])=>n>0));
 function topoVoto(p,j,id,A){
   if(!TOPO_LADOS.includes(id))return null;

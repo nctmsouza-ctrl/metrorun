@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 141 KB, 1415 líneas
+## js/config.js — 142 KB, 1420 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -730,9 +730,9 @@ _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su mied
 _desde aquí, coordenadas respecto del centro_
 `ARENA:6` `dueloArena:22` `pared:41`
 
-## js/mundo/tunel-l5.js — 10 KB, 93 líneas
+## js/mundo/tunel-l5.js — 11 KB, 105 líneas
 _muros, techo y cierres_
-`CN_:6` `tunelArma:10` `TELA:52` `tunelVia:77`
+`CN_:6` `tunelArma:10` `TELA:52` `tunelAnden:79` `tunelVia:89`
 
 ## js/mundo/metro-niveles.js — 5 KB, 59 líneas
 _guirnalda de ampolletas entre dos puntos, con su comba_
@@ -1222,13 +1222,17 @@ _en qué zona se instala cada una, y dónde_
 _lo guardado con el alijo, sin nada que no valga_
 `ZUSO:7` `zonasUsoGuardado:10` `alijoEntra:15` `trenManda:25` `zonasReloj:30` `zonaDon:37` `descansa:40` `descansoPaso:42`
 
-## js/juego/topos.js — 4 KB, 59 líneas
+## js/juego/topos.js — 4 KB, 60 líneas
 _¿Los Topos dejan tranquilo a j? Antes de decidir, hasta la entrada del campamento; con trato, siempre_
-`TOPO_LADOS:8` `conPaz:13` `conRompe:15` `topoVoto:26` `topoSaca:34` `topoVuelta:36` `topoPaso:41`
+`TOPO_LADOS:8` `conPaz:13` `conRompe:15` `topoVoto:27` `topoSaca:35` `topoVuelta:37` `topoPaso:42`
 
-## js/juego/conductor.js — 16 KB, 211 líneas
+## js/juego/anden.js — 6 KB, 83 líneas
+_¿dejan tranquilos a los jugadores? null: no es asunto de esta pelea_
+`AND:7` `andGolpe:14` `andCajas:22` `andEmpuja:28` `andSale:32` `andBajan:35` `andPaso:40` `andTermina:68` `andCambia:69` `andCarro:73`
+
+## js/juego/conductor.js — 17 KB, 213 líneas
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
-`CON_FASE:14` `nuevoConductor:18` `aliados:38` `aliadoDuele:45` `conCajas:47` `TREN_AN:50` `trenAnden:56` `trenCajas:57` `trenEmpuja:59` `conLugar:76` `conUsar:89` `conEscolta:100` `conManos:102` `conLimpia:114` `conTopos:117` `conOla:127` `conPaso:138` `conDonPaso:159` `conTareas:178` `CON_ENTRA:198` `CON_PRUEBA:199` `conPrueba:207` `conPruebaPozo:210`
+`CON_FASE:14` `nuevoConductor:18` `aliados:38` `aliadoDuele:45` `conCajas:47` `TREN_AN:50` `trenAnden:56` `trenCajas:57` `trenEmpuja:59` `conLugar:76` `conUsar:90` `conEscolta:101` `conManos:103` `conLimpia:115` `conTopos:118` `conOla:128` `conPaso:139` `conDonPaso:160` `conTareas:179` `CON_ENTRA:200` `CON_PRUEBA:201` `conPrueba:209` `conPruebaPozo:212`
 
 ## js/juego/calle.js — 22 KB, 365 líneas
 _f: s que llevan en la calle · prox: a los cuántos sale el que viene · bolsa: los tipos que faltan de esta vuel_
@@ -1604,11 +1608,15 @@ _f: la foto · q: la persona {x, y, z, g, va} · K, s: su cuerpo y su estado · 
 _lo último que saben, dicho de otra manera. n: cuántas veces lo ha repetido_
 `RASTV:4` `rescatesEmpezar:6` `rescRepite:13` `rastroSuceso:14` `rastroHoja:27` `rastroArma:41` `rastroInstalar:61` `rastroPaso:67` `rastroMapa:69` `rescPisoListo:75`
 
-## js/juego/topos-vista.js — 7 KB, 92 líneas
+## js/juego/topos-vista.js — 8 KB, 92 líneas
 _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, prenden hasta los que estaban muerto_
 `TOPOV:5` `topoFocos:10` `topoLuces:16` `topoDibujo:27` `topoBaterias:46` `toposInstalar:53` `topoPanel:60` `topoSuceso:69` `updTopos:87`
 
-## js/juego/conductor-vista.js — 18 KB, 234 líneas
+## js/juego/anden-vista.js — 11 KB, 93 líneas
+_un letrero de estación de la Línea 5_
+`ANV:4` `anvLetrero:7` `anvCarro:15` `anvCambio:47` `andenInstalar:58` `andenSuceso:65` `updAnden:81`
+
+## js/juego/conductor-vista.js — 19 KB, 234 líneas
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `conBoca:183` `updConductor:195` `conTren:223`
 

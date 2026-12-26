@@ -103,6 +103,6 @@ function bocPaso(p,dt,js,ev){
 /* ---- para probarla sin jugar lo anterior ---- ?mision=turno-aire… (CON_PRUEBA, conductor.js) */
 {
   const seca={fase:3,destino:"grieta"},A=CN_.anden;
-  Object.assign(CON_PRUEBA,{"turno-aire":[{abierta:true},()=>[58,0.2,-24,Math.PI/2],seca],"turno-porton":[{abierta:true,bo:2},()=>[44,0.2,-14,0],seca],"turno-verdad":[{fase:5,derr:[1,1,1],puesta:true},[A.x,A.y+0.05,-97,0]]});
+  Object.assign(CON_PRUEBA,{"turno-aire":[{abierta:true},()=>[58,0.2,-24,Math.PI/2],seca],"turno-porton":[{abierta:true,bo:2},()=>[44,0.2,-14,0],seca],"turno-verdad":[{fase:5,derr:[1],puesta:true},[A.x,A.y+0.05,-97,0]]});
   CON_PRUEBAS.splice(0,CON_PRUEBAS.length,...Object.keys(CON_PRUEBA));
 }

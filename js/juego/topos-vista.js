@@ -68,7 +68,7 @@ function topoPanel(p){
 // lo que pasó con ellos (lo llama conSuceso). Devuelve true si era de aquí
 function topoSuceso(e){
   const guarda=()=>{conductorGuardar();if(!enRed){inventario.refrescar();cicloGuardar();}};
-  if(e.t==="alto")topoDice(topoSed()?"Hasta ahí no más. De esa agua tomábamos nosotros, y ustedes la cerraron. Si van a conversar, sale más caro.":"Hasta ahí no más. Si vienen a conversar, conversen. Bajito, que hay gente durmiendo.");
+  if(e.t==="alto")topoDice(topoSed()?"Hasta ahí no más. De esa agua tomábamos nosotros, y ustedes la cerraron. Si van a conversar, sale más caro.":CON.p.deja?"Ustedes dejaron volver a los míos. Por eso estamos conversando. Bajito, que hay gente durmiendo.":"Hasta ahí no más. Si vienen a conversar, conversen. Bajito, que hay gente durmiendo.");
   else if(e.t==="espera"){if(e.mio)toast("CON TIROS CERCA NO CONVERSAN","#ffb347",true);}
   else if(e.t==="falta"){if(e.mio!==false||!e.j)toast("FALTA EN EL ALIJO · "+nombreDe(e.f).toUpperCase(),"#ffb347",true);}
   else if(e.t==="voto"){

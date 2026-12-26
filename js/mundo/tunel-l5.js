@@ -39,7 +39,7 @@ function tunelArma(){
   for(const b of TUNEL.tren)Object.assign(b,{movil:true,y00:b.y0,y11:b.y1}); // cuando el tren vuelve a andar, ya no está aquí
   for(const [l,y,d,k] of [[R.lado,2.6,R.d-3,1.1],[0.2,3,R.d+7,0.8],[0.2,3,R.d+25,0.7]])lightAt(0xffcf96,conX(l),y,conZ(d),k);
   // con qué cubrirse: carros de vía, tambores de cable y cajones. El lado por donde camina el conductor (3,4) queda libre
-  for(const [l,d,w,h,f] of [[-3.4,22,2,1.1,3],[-1,60,1.4,1.2,1.4],[-4.6,64,1.6,1.4,1.8],[0.2,97,1.6,1.1,1.6],[-3.8,101,1.8,1.3,2.4],[0.4,128,1.8,1.15,1],[-3.6,131,2.2,1.2,1.2],[5.3,118,1,1.3,1.6],[5.2,188,1.3,1.2,1.6],[1.6,196,1.8,1.2,1.4],[-3,206,2.2,1.3,3],[4.4,214,1.6,1.2,1.6],[-1.6,224,1.8,1.1,1.2]])caja(l,0,d,w,h,f,(d|0)%2?FIERRO:k(0x54402c));
+  for(const [l,d,w,h,f] of [[0.4,29.6,1.7,1.05,0.7],[-5.1,17,1.2,1.1,2.4],[-1,60,1.4,1.2,1.4],[-5.2,64,1.4,1.4,1.8],[0.2,97,1.6,1.1,1.6],[-3.8,101,1.8,1.3,2.4],[0.4,128,1.8,1.15,1],[-3.6,131,2.2,1.2,1.2],[5.3,118,1,1.3,1.6],[5.2,188,1.3,1.2,1.6],[1.6,196,1.8,1.2,1.4],[-3,206,2.2,1.3,3],[4.4,214,1.6,1.2,1.6],[-1.6,224,1.8,1.1,1.2]])caja(l,0,d,w,h,f,(d|0)%2?FIERRO:k(0x54402c));
   // subestación: transformadores, tableros y el campamento
   for(const [l,d] of [[-9.5,248],[10,247],[-3,257]]){caja(l,0,d,2.6,2.3,2,k(0x4c5a50));for(const a of [-0.8,0,0.8])ve(l+a,2.3,d,0.18,0.5,0.18,GRIS);}
   for(let l=-11;l<=11;l+=2.2)if(Math.abs(l-T.via.lado)>T.via.medio+0.9)ve(l,0,fin-0.35,1.9,2.4,0.6,k(Math.abs(l)>6?0x5d6a5c:0x525c52));
@@ -60,18 +60,30 @@ function tunelArma(){
   for(let l=-6;l<=9;l+=3)amp(l,zd,l===9?0.95:0);for(let l=-5;l<=7;l+=3)amp(l,251,l===7?0.95:0);for(const d of [244,248,257])amp(-8,d,d===244?0.95:0);
   // derrumbes: solo el choque; el cascote lo dibuja conductor-vista.js
   const D=T.derrumbe;
-  TUNEL.cajas=T.derrumbes.map(d=>Object.assign(addBox(conX((D.lado[0]+D.lado[1])/2),0,conZ(d),D.lado[1]-D.lado[0],D.alto,D.fondo,"b"),{movil:true})); // movil: no cuenta en redHuella
+  TUNEL.cajas=T.derrumbes.map(d=>Object.assign(addBox(conX((D.lado[0]+D.lado[1])/2),0,conZ(d),D.lado[1]-D.lado[0],D.alto,D.fondo,"b"),{movil:true,sinNav:true})); // movil: no cuenta en redHuella
   for(const d of T.derrumbes){ve(M-0.15,2.5,d,0.14,0.2,0.7,"e|"+hx(0xffc070));lightAt(0xffc070,conX(M-0.9),2.4,conZ(d),0.9);} // una lámpara marca el lado por donde se pasa
+  tunelAnden(caja,ve,{SUCIO,FIERRO});
+  const Q=T.pelea.carro;TUNEL.carro=Object.assign(addBox(conX(0),-60,conZ((Q.d+Q.llega)/2),9,1,Q.d+4,"b"),{movil:true,sinNav:true}); // el carro de Los Topos: nace del largo de su recorrido para quedar anotado en todos los cuadros por donde pasa (andCajas)
   // adentro no llueve ni entra el día
   for(const [m,d0,d1,y,l=0] of [[M,-0.5,L,T.alto],[C.medio,L,fin+0.5,C.alto],[T.via.medio,fin+0.5,fin+T.via.largo,T.via.alto,T.via.lado]]){const r={x0:T.x+l-m,x1:T.x+l+m,z0:conZ(d1),z1:conZ(d0),y0:-1,y1:y-0.1,kind:"tunel",name:"TÚNEL PONIENTE"};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(r);else INTR.push(r);}
   mmAdd(T.x,conZ(L/2),2*M,L);mmAdd(T.x,conZ(L+C.largo/2),2*C.medio,C.largo);
   // Los Topos: una comunidad más (humanos.js), que solo aparece cuando la misión la llama. mision: sin rondas, refuerzos ni eventos de la noche
   const pone=P=>P.map(([l,d,saco])=>{if(saco)sandbagRow(conX(l)-1.1,conZ(d)+1.2,conX(l)+1.1,conZ(d)+1.2,3);return{x:conX(l),z:conZ(d),f:Math.PI/2,saco:!!saco};});
-  TUNEL.sitio=pone(T.sitio);TUNEL.campo=pone(T.campo.puestos);
+  TUNEL.anden=pone(T.pelea.puestos);TUNEL.sitio=pone(T.sitio);TUNEL.campo=pone(T.campo.puestos);
   TUNEL.vuelta=[...TUNEL.sitio.slice(0,4),...TUNEL.campo.slice(-3)]; // si les quitaron la zapata, también esperan en el túnel
   TUNEL.ci=COMUNIDADES.length;
   COMUNIDADES.push({cfg:{id:"topos",mision:true,x:T.x,z:conZ(fin/2),lvl:T.topos.nivel[0],guardias:0,patrullas:[],ronda:[10,20],paz:j=>conPaz(j),golpeado:(e,j)=>conRompe(e,j),...T.topos},puestos:TUNEL.campo});
   flushBatches();
+}
+// la punta del andén de PM-01, a este lado del derrumbe: aquí se pelea con Los Topos (anden.js)
+function tunelAnden(caja,ve,K){
+  const P=CN_.puntaAnden,M=CN_.medio,w=M-P.x0,l=P.x0+w/2,L=P.hasta-P.desde,m=P.desde+L/2,k=roofKey,LOZA=k(0xb9bcb4),AZUL=k(0x2a5f9e),BORDE=k(0xd9b23a);
+  caja(l,0,m,w,P.alto,L,K.SUCIO,k(0x77787a));ve(P.x0+0.09,P.alto,m,0.18,0.02,L,BORDE);
+  for(const [d,s] of [[P.desde,-1],[P.hasta,1]])for(let i=0;i<3;i++){const h=P.alto*(3-i)/4;caja(l,0,d+s*(0.18+i*0.36),w,h,0.36,K.SUCIO);}
+  ve(M-0.05,P.alto,m,0.1,1.9,L,LOZA);ve(M-0.07,P.alto+1.1,m,0.12,0.26,L,AZUL);for(let d=P.desde+2;d<P.hasta;d+=2)ve(M-0.105,P.alto,d,0.02,1.9,0.03,k(0x8b8e88)); // muro de loza con su franja
+  for(const d of [10,22,32]){ve(M-0.5,3.4,d,0.5,0.12,1.7,"e|"+hx(0xdfeee2));lightAt(0xdff0e4,conX(M-1.4),3.1,conZ(d),0.85);}
+  // con qué cubrirse arriba: una banca volcada, una máquina de boletos y un basurero
+  caja(5.5,P.alto,27.5,0.9,0.75,0.5,K.FIERRO);caja(5.6,P.alto,18.5,0.7,1.15,0.7,AZUL);caja(5.4,P.alto,12,1.1,0.8,0.45,k(0x6a5a2c));
 }
 // el tramo que sigue a la subestación: una sola vía hasta la reja. El agua, el tablado que la contiene y las bengalas los pone estanque-vista.js
 function tunelVia(caja,ve,fin,K){
