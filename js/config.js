@@ -895,6 +895,12 @@ const CONFIG = {
       altavoz: "Números del cuarenta y uno al sesenta: bajen a la planta baja. El doctor los va a recibir.", // la grabación de la torre, que nunca se apagó
       baja: "El ascensor viene bajando y nadie lo llamó. Se quedaron esperando su número ahí adentro. Tráncale la puerta antes de que llegue, o recíbelos.",
       abre: "Llegaron. Todavía creen que los van a atender.", tranca: "Trancado. Los que venían ahí se quedan ahí. Para subir vai a tener que trepar por el hueco." },
+    // el final de la torre: la puerta que afirmaba El Ariete (torre-puerta.js). Segundos, salvo lo que se diga
+    // baja: colgarse de la cadena · primero: hasta el primer golpe · cada (y cadaMin en grupo): entre tandas · aviso: antes de cada tanda · seguido: entre dos golpes de una tanda · respira: de más cuando entran
+    // cede: parte que se abre por golpe sin nadie afirmando, y conTranca, por cuánto se multiplica · devuelve: lo que baja si alguien afirma · queda: cómo queda después de que entran · entran: cuántas
+    // tranca: dónde está, cruzada en la cortina del local de al lado · maquina: m hasta la puerta al empezar y al terminar, y hasta qué parte llega sin la tranca puesta · frases: en qué golpe habla Rubén
+    puerta: { baja: 4, primero: 7, cada: 6.8, cadaMin: 5.4, aviso: 1.7, seguido: 1.2, respira: 4, tandas: [1, 1, 2, 1, 2, 2], cede: 0.34, conTranca: 0.55, devuelve: 0.12, queda: 0.35, entran: 2,
+      horda: 5, olaCada: 12, pone: 3, lejos: 45, olvido: 12, tranca: { x: -24.55, y: 0.17, z: 35.6 }, maquina: { desde: 6.2, hasta: 0.92, espera: 0.66, seg: 21 }, frases: [1, 5, 9] },
     despierta: { n: [2, 3], tipo: "atrasado", lejos: 8, sube: { n: [0, 1], porJugador: 1, tipo: "manoteo", x: -28.2, z: 63 }, // sube: las que vienen por la escala desde el piso de abajo, y cuántas más por compañero
       dice: "Lo que esa batería tenía andando se apagó. Alguien en ese piso lo notó." },
     trepar: { otros: 12, atleta: 6, bajar: 5, entra: 0.3, borde: 0.7 }, // s en la fachada

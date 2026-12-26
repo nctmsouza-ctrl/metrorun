@@ -23,7 +23,7 @@ function misionesGuardadas(g){
     r.torre={fase:t.fase===2?2:0,hechos:{},autores:{},leida:!!t.leida,vencido:!!(t.vencido??(t.fase===2&&t.premio))};
     for(const q of [...C.fusibles,...C.baterias])if(voc(t.hechos?.[q.id]))r.torre.hechos[q.id]=t.hechos[q.id];
     for(const k of ["arriba","adentro","afuera"])if(voc(t.autores?.[k]))r.torre.autores[k]=t.autores[k];
-    if(avzGanada(r.torre)){if(LUZ_LADOS.includes(t.luz))r.torre.luz=t.luz;r.torre.enf=t.enf===true;}
+    if(r.torre.vencido&&r.torre.fase===2){if([1,3,4].includes(t.pta))r.torre.pta=t.pta;if(LUZ_LADOS.includes(t.luz))r.torre.luz=t.luz;r.torre.enf=t.enf===true;}
     if(r.torre.fase===2)r.torre.asc=t.asc==="tranca"?"tranca":"abre";
     const E=t.escondites,vale=q=>{const p=E[q.id];return p&&q.lugares.some(l=>l.piso===p.piso&&l.pista===p.pista&&Math.hypot(C.x+l.x-p.x,C.z+l.z-p.z)<0.1);};
     if(E&&C.baterias.every(vale))r.torre.escondites=Object.fromEntries(C.baterias.map(q=>{const p=E[q.id];return[q.id,{piso:p.piso,x:p.x,y:MT.y(p.piso),z:p.z,pista:p.pista}];}));
@@ -44,7 +44,7 @@ function misionesPoner(w,dt){
   const m=w.mis;
   MISR.zona=m.zona;MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;MISR.conductor=m.conductor;MISR.intro=m.intro;MISR.filtro=m.filtro;MISR.linea=m.linea;MISR.senal=m.senal;MISR.caceria=m.caceria;conCajas(m.conductor);trenCajas(m.conductor,w.alijo);viaPoner(m.estanque);filReja(m.filtro);
   for(const c of m.torre.accesos)avzCaja(m.torre,c);
-  avzAscCaja(m.torre);
+  avzAscCaja(m.torre);ptaCajas(m.torre);
   avanzadaSegura(m.torre);
   estanqueFlota(m.estanque,dt);
 }
@@ -56,6 +56,7 @@ function misionLugar(m,que,id){
     if(que==="bateria"){const q=C.baterias.find(f=>f.id===id),p=q&&avzBateria(MISR.torre,q);return p&&{x:p.x,y:p.y,z:p.z,r:2.4};}
     if(que==="acceso"){const q=C.accesos.find(f=>f.id===id);return q&&{x:q.x,y:0.17,z:q.z,r:q.r};}
     if(que==="ascensor")return C.ascensor&&{x:C.ascensor.x,y:0.17,z:C.ascensor.z,r:2.6};
+    if(que==="puerta")return ptaLugar(MISR.torre,id);
     if(que==="tablero"||que==="bitacora"||que==="voto")return{...C[que==="voto"?"tablero":que],y:0.17,r:2.4};
   }else if(m==="estanque"){const p=Object.hasOwn(EV_P,que)&&EV_P[que];return p&&{...p,r:2.2};}
   return null;
@@ -74,7 +75,7 @@ function misionUsar(m,j,[mis,que,dato],js,ev){
   if(mis==="linea"){const r=linUsar(m.linea,j,que,dato);if(r)ev.push(r);return;}
   if(mis==="senal"){const r=senUsar(m.senal,j,que,dato);if(r)ev.push(r);return;}
   if(mis==="caceria"){const r=cazUsar(m.caceria,j,que,dato);if(r)ev.push(r);return;}
-  if(que==="suelta"){if(hay)hay.trabajos.delete(j.id);return;}
+  if(que==="suelta"){if(hay){hay.trabajos.delete(j.id);hay.pta?.at.delete(j.id);}return;}
   if(que==="fin"){ // terminó su minijuego (dato 1: lo ganó). Nadie lo gana en un instante
     const w=hay&&hay.trabajos.get(j.id);
     if(w&&!w.juego.fin)w.juego.fin=dato===1&&w.juego.t>0.4?"gana":"falla";
@@ -143,7 +144,7 @@ function misionesFoto(m,alijo,bultos,hum){
   const t=m.torre,e=m.estanque;
   m.texto={
     alijo:JSON.stringify(alijo),bultos:JSON.stringify(bultosFoto(bultos)),com:JSON.stringify(comFoto(hum)),
-    torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla,luz:t.luz,enf:t.enf,asc:t.asc,votos:[...t.votos],votoT:Math.ceil(t.votoT)}),
+    torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla,pta:ptaFoto(t.pta),luz:t.luz,enf:t.enf,asc:t.asc,votos:[...t.votos],votoT:Math.ceil(t.votoT)}),
     estanque:JSON.stringify(eqFoto(e)),
     resc:JSON.stringify(rescFoto(m.resc)),
     zona:JSON.stringify(zonaFoto(m.zona)),

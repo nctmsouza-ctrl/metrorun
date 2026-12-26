@@ -3,9 +3,10 @@
      une     dos empalmes en los techos. Solo se pueden unir con la línea CORTADA: alguien la sostiene cortada abajo. Si la suelta, el que está uniendo recibe la descarga
      pelea   El Tendido, en el techo largo. Con la línea viva está cargado y casi no le duele; cortada pierde los rayos y se le abre la cara, pero va a buscar a quien la corta.
              Cortarla justo cuando se carga lo deja mirando el interruptor
-     cuelga  no muere: vuelve al tramo roto y sostiene las dos puntas. Alguien lo releva y las aguanta, con la línea cortada
+     cuelga  no muere: vuelve al tramo roto y sostiene las dos puntas. Con la línea cortada se le saca una y se amarra a su poste, después la otra, y al medio se empalman
+             con las manos. El cable queda sostenido por los postes y el nudo, no por alguien
      decide  su radio, y quien tenga la mano en el interruptor resuelve: la corriente con él en la línea, o bajarlo primero · luz: once segundos · hecha
-   Abajo corta una persona o Nacho. Nacho se asusta si se le acercan y la suelta; mientras alguien aguanta las puntas, no. A Nacho nadie lo ataca.
+   Abajo corta una persona o Nacho. Nacho se asusta si se le acercan y la suelta; mientras alguien trabaja en ese tramo, no. A Nacho nadie lo ataca.
    Sin pantalla ni guardado (linea-vista.js): corre igual en el servidor. Script clásico: el orden de carga de index.html importa (va antes de tablero.js). */
 "use strict";
 CONFIG.linea={
@@ -13,7 +14,8 @@ CONFIG.linea={
   nacho:{x:2.5,z:-68.2,giro:1.57},                               // donde espera; al cortar se pone en el interruptor
   escala:{x:-11.5,z:-68,xTecho:-13.3,zTecho:-68,giro:Math.PI/2,techo:9.6},
   empalmes:[{x:-15.5,y:9.6,z:-71.9,r:1.5},{x:-34.6,y:12.5,z:-80,r:1.5}],
-  hueco:{x:-66,y:10.15,z:-85.9,r:1.4},                           // donde se aguantan las puntas
+  hueco:{x:-66,y:10.15,z:-85.9,r:1.4},                           // el tramo roto, entre dos postes
+  puntas:[{x:-64.35,y:10.15,z:-85.9,r:0.95},{x:-67.65,y:10.15,z:-85.9,r:0.95},{x:-66,y:10.15,z:-85.9,r:0.9}], // dónde se amarra cada punta y, al medio, dónde se empalman
   suyo:{x:-66,y:10.15,z:-82.3},                                  // donde las sostiene él
   cae:{x:-61,y:10.15,z:-81.5},                                   // donde queda tendido después · su radio, al lado
   radio:{x:-63.6,y:10.15,z:-83.6,r:1.8},
@@ -27,9 +29,9 @@ CONFIG.linea={
   nachoT:{toma:1.2,vuelve:5,miedo:4,calma:6,r:9,jefe:26},        // s que tarda en cortar · en volver después de soltar · en asustarse y en calmarse · m a los que asusta una criatura, y el jefe
   olas:{lvl:0,tipos:["atrasado","apretados","atrasado"],calle:[[13,-92],[-5,-98],[13,-46],[-7,-42],[20,-74]],techo:[[-60,10.2,-80],[-52,10.2,-84],[-70,10.2,-79]],
     empalme:[[[0.35,2,0]],[[0.2,2,1],[0.65,3,1]]],               // por empalme: [avance, cuántas en la calle, cuántas en el techo]
-    pelea:24,enPelea:2,aguanta:[[0.12,3],[0.5,4]]},              // s entre las que llegan abajo durante la pelea · las que llegan mientras se aguantan las puntas
+    pelea:24,enPelea:2,aguanta:[[0.12,3],[0.5,4]]},              // s entre las que llegan abajo durante la pelea · las que llegan mientras se arregla el tramo roto
   pelea:{viva:0.4,cortada:1.25,rinde:0.08,caza:8,sueltaR:20},    // por cuánto se multiplica el daño que recibe · vida con que se rinde · s cortada antes de ir por quien la corta
-  aguanta:{seg:26,frases:[0.18,0.55,0.86],dano:7,pierde:40},     // s con las puntas en la mano · daño por segundo si vuelve la corriente · s en perderse si las sueltan
+  aguanta:{seg:[7,7,10],frases:[0.12,0.5,0.8],dano:7,pierde:20}, // s en amarrar cada punta y en empalmarlas · daño por segundo si vuelve la corriente · s en perderse lo que quedó a medias
   luz:11,cae11:3,                                                // s con Maipú entero encendido
   xp:800,cobre:{cobre:6,aislador:1},fuerte:0.75                  // al bajarlo · con él en la línea, un arma rota rinde más al reparar (se divide por esto)
 };
@@ -41,10 +43,10 @@ function nuevaLinea(g){
   g=g&&typeof g==="object"?g:{};let fase=[1,2,3,4,6].includes(g.fase)?g.fase:0;const lado=LIN_LADOS.includes(g.destino)?g.destino:"";
   if(fase===6&&!lado)fase=4;
   return{abierta:fase>0,fase,n:fase>1?2:fase===1&&g.n===1?1:0,destino:fase===6?lado:"",oida:fase===6||fase===4&&g.oida===true,av:fase>3?1:0,cortada:false,mano:null,nacho:false,nt:0,miedo:0,firme:false,luz:0,cae:0,noche:false,vencido:false,
-    un:[0,0],une:new Map(),en:null,frase:0,corteT:0,va:false,vaR:0,ola:0,pel:0,malos:[],e:null,solo:0,pica:0};
+    un:[0,0],une:new Map(),pu:[0,0,0],at:new Map(),frase:0,corteT:0,va:false,vaR:0,ola:0,pel:0,malos:[],e:null,solo:0,pica:0};
 }
 const linGuardado=p=>({fase:p.fase===5?6:p.fase,n:p.n,destino:p.destino,oida:p.oida});
-const linFoto=p=>({abierta:p.abierta,fase:p.fase,n:p.n,destino:p.destino,oida:p.oida,av:Math.floor(p.av*50)/50,cortada:p.cortada,mano:p.mano,nacho:p.nacho,miedo:Math.round(p.miedo*10)/10,firme:p.firme,luz:Math.ceil(p.luz*2)/2,noche:p.noche,un:p.un.map(v=>Math.floor(v*50)/50),une:[...p.une.keys()],en:p.en});
+const linFoto=p=>({abierta:p.abierta,fase:p.fase,n:p.n,destino:p.destino,oida:p.oida,av:Math.floor(p.av*50)/50,cortada:p.cortada,mano:p.mano,nacho:p.nacho,miedo:Math.round(p.miedo*10)/10,firme:p.firme,luz:Math.ceil(p.luz*2)/2,noche:p.noche,un:p.un.map(v=>Math.floor(v*50)/50),une:[...p.une.keys()],pu:p.pu.map(v=>Math.floor(v*50)/50),at:[...p.at]});
 // con el agua de vuelta y Nacho en la base. El que ya la empezó, sigue
 const linAbre=(p,e,A)=>{p.abierta=LIN_ON&&(p.fase>0||e.fase===3&&hayOficio(A,"mecanico"));};
 const lineaDon=(A,p)=>{A.linea=p.fase===LIN_F.hecha&&p.destino==="linea";};
@@ -63,7 +65,7 @@ const LIN_LEJOS=[95,72]; // m a los que aparece y a los que se va
 
 /* ---- lo que hace cada uno ---- */
 function linUsar(p,j,que,dato){
-  if(que==="suelta"){if(p.mano===j.id)p.mano=null;p.une.delete(j.id);if(p.en===j.id)p.en=null;return null;}
+  if(que==="suelta"){if(p.mano===j.id)p.mano=null;p.une.delete(j.id);p.at.delete(j.id);return null;}
   if(!p.abierta||!linVivo(j)||pzLleva(j)&&["corta","une","hueco"].includes(que))return null; // con una pieza del taller en las manos, no
   const F=LIN_F,I=LIN_.interruptor,m=MIS_.cerca;
   if(que==="nacho"){if(p.fase!==F.espera||!linEn(j,I,I.r+2.5+m))return null;p.fase=F.une;p.nt=LIN_.nachoT.toma;return{t:"parte",j};}
@@ -72,7 +74,10 @@ function linUsar(p,j,que,dato){
     if(p.fase!==F.une||dato!==p.n||!linEn(j,LIN_.empalmes[dato],LIN_.empalmes[dato].r+m))return null;
     if(!p.une.has(j.id))p.une.set(j.id,0);return null;
   }
-  if(que==="hueco"){if(p.fase!==F.cuelga||p.en!==null||!linListo(p)||!linEn(j,LIN_.hueco,LIN_.hueco.r+m))return null;p.en=j.id;return{t:"entra",j};}
+  if(que==="hueco"){ // dato: 0 y 1, amarrar esa punta a su poste; 2, empalmarlas. En cada una trabaja una persona
+    if(p.fase!==F.cuelga||!linListo(p)||![0,1,2].includes(dato)||!linPuede(p,dato)||!linEn(j,LIN_.puntas[dato],LIN_.puntas[dato].r+m)||[...p.at].some(([id,k])=>k===dato&&id!==j.id))return null;
+    if(p.at.get(j.id)===dato)return null;p.at.set(j.id,dato);return{t:"entra",j,n:dato};
+  }
   if(que==="radio"){if(p.fase!==F.decide||!linEn(j,LIN_.radio,LIN_.radio.r+m))return null;const antes=p.oida;p.oida=true;return{t:"radio",j,antes};}
   if(que==="lado"){
     if(p.fase!==F.decide||!p.oida||!LIN_LADOS.includes(dato)||!linEn(j,I,I.r+m))return null;
@@ -80,6 +85,8 @@ function linUsar(p,j,que,dato){
   }
   return null;
 }
+// las puntas, en cualquier orden; el empalme, con las dos amarradas
+const linPuede=(p,k)=>p.pu[k]<1&&(k<2||p.pu[0]>=1&&p.pu[1]>=1);
 // él ya está en su lugar, con las puntas
 const linListo=p=>!!p.e&&p.e.ten.acc==="sostiene";
 
@@ -105,7 +112,7 @@ function linTrae(p,acc){
 // el techo que da a la calle del interruptor
 const linCalle=()=>{const E=LIN_.escala;return tenTechos().findIndex(t=>E.xTecho>t.x0&&E.xTecho<t.x1&&E.zTecho>t.z0&&E.zTecho<t.z1);};
 const linBorde=t=>tenEnMuro(t,3,LIN_.suyo.x,t.z0,t.y-2.4);
-function linLimpia(p){for(const e of [p.e,...p.malos])if(e&&enemies.includes(e))removeEnemy(e);p.e=null;p.malos=[];p.mano=p.en=null;p.une.clear();p.nacho=p.cortada=p.va=false;p.corteT=p.miedo=0;p.vencido=false;}
+function linLimpia(p){for(const e of [p.e,...p.malos])if(e&&enemies.includes(e))removeEnemy(e);p.e=null;p.malos=[];p.mano=null;p.une.clear();p.at.clear();p.pu=[0,0,0];p.nacho=p.cortada=p.va=false;p.corteT=p.miedo=0;p.vencido=false;}
 // cuánto le duele (tendidoGolpe). No muere: casi vencido, vuelve a su lugar
 function linGolpe(e,da){
   const p=e.ten.linea,R=LIN_.pelea;if(p.fase!==LIN_F.pelea||p.vencido)return 0;
@@ -166,7 +173,7 @@ function linCorte(p,dt,js,V,ev){
   if(p.mano!==null&&(!m||!linEn(m,I)||linVa(m.st)>LIN_.quieto*2))p.mano=null;
   if(p.fase>F.cuelga){p.cortada=true;p.nacho=true;return;}
   const e=p.e,jefe=p.fase===F.pelea&&e&&Math.hypot(e.x-I.x,e.z-I.z)<N.jefe,cerca=jefe||enemies.some(q=>q!==e&&q.hp>0&&(q.prov>0||q.alert>0)&&Math.hypot(q.x-I.x,q.z-I.z)<N.r&&Math.abs((q.y||0)-I.y)<3);
-  p.firme=p.fase===F.cuelga&&p.en!==null; // esta vez no la suelta
+  p.firme=p.fase===F.cuelga&&p.at.size>0; // esta vez no la suelta
   if(p.mano!==null){p.nacho=false;p.miedo=0;p.nt=N.toma;}
   else if(p.nacho){
     const m0=p.miedo;p.miedo=clamp(p.miedo+(cerca?dt/N.miedo:-dt/N.calma),0,1);
@@ -196,20 +203,21 @@ function linUne(p,dt,js,V,ev){
 }
 function linPelea(p,dt,js,V,ev){
   if(!p.e){if(p.n>1&&V.length){linTrae(p,"");ev.push({t:"viene"});}return;}
-  if(p.vencido){p.fase=LIN_F.cuelga;p.av=0;p.frase=0;p.pel=0;p.en=null;p.va=false;ev.push({t:"rendido"});return;}
+  if(p.vencido){p.fase=LIN_F.cuelga;p.av=0;p.frase=0;p.pel=0;p.pu=[0,0,0];p.at.clear();p.va=false;ev.push({t:"rendido"});return;}
   if((p.pel-=dt)<=0){p.pel=LIN_.olas.pelea;if(p.malos.length<4)linLlegan(p,js,LIN_.olas.enPelea+(p.mano!==null?1:0));}
   linCaza(p,dt);
 }
 function linAguanta(p,dt,js,V,ev){
-  const A=LIN_.aguanta,q=LIN_.hueco,j=p.en!==null&&V.find(k=>k.id===p.en);if(!p.e)linTrae(p,"sostiene");
-  if(p.en!==null&&(!j||!linEn(j,q,q.r+0.5)||linVa(j.st)>LIN_.quieto*2)){p.en=null;ev.push({t:"suelta"});}
-  if(p.en===null){p.av=Math.max(0,p.av-dt/A.pierde);return;}
-  if(!p.cortada){if((p.pica-=dt)<=0){p.pica=1;hurt(A.dano,j);ev.push({t:"quema",j});}return;}
-  const antes=p.av;p.av=Math.min(1,p.av+dt/A.seg);
+  const A=LIN_.aguanta;if(!p.e)linTrae(p,"sostiene");
+  for(const [id,k] of [...p.at]){const j=V.find(q=>q.id===id);if(!j||!linEn(j,LIN_.puntas[k],LIN_.puntas[k].r+0.4)||linVa(j.st)>LIN_.quieto*2)p.at.delete(id);}
+  for(const k of [0,1,2])if(p.pu[k]>0&&p.pu[k]<1&&![...p.at.values()].includes(k))p.pu[k]=Math.max(0,p.pu[k]-dt/A.pierde); // lo amarrado, amarrado queda
+  if(!p.cortada&&p.at.size){if((p.pica-=dt)<=0){p.pica=1;for(const id of p.at.keys()){const j=V.find(q=>q.id===id);hurt(A.dano,j);ev.push({t:"quema",j});}}}
+  else for(const [id,k] of [...p.at]){p.pu[k]=Math.min(1,p.pu[k]+dt/A.seg[k]);if(p.pu[k]>=1){p.at.delete(id);if(k<2)ev.push({t:"amarra",n:k,quedan:2-p.pu.slice(0,2).filter(v=>v>=1).length});}}
+  const T=A.seg.reduce((a,b)=>a+b);p.av=p.pu.reduce((a,v,k)=>a+v*A.seg[k],0)/T;
   while(p.frase<A.frases.length&&p.av>=A.frases[p.frase])ev.push({t:"frase",n:p.frase++});
-  LIN_.olas.aguanta.forEach(([u,n],i)=>{if(antes<u&&p.av>=u&&p.pel<=i){p.pel=i+1;linLlegan(p,js,n);}});
-  if(p.av<1)return;
-  p.en=null;p.fase=LIN_F.decide;p.oida=false;const e=p.e,t=tenTechos()[linTecho()];Object.assign(e.ten,{B:{x:LIN_.cae.x,y:t.y,z:LIN_.cae.z}});tenPoner(e,"tendido");ev.push({t:"releva"});
+  LIN_.olas.aguanta.forEach(([u,n],i)=>{if(p.av>=u&&p.pel<=i){p.pel=i+1;linLlegan(p,js,n);}});
+  if(p.pu[2]<1)return;
+  p.av=1;p.at.clear();p.fase=LIN_F.decide;p.oida=false;const e=p.e,t=tenTechos()[linTecho()];Object.assign(e.ten,{B:{x:LIN_.cae.x,y:t.y,z:LIN_.cae.z}});tenPoner(e,"tendido");ev.push({t:"releva"});
 }
 
 /* ---- para probarla sin jugar lo anterior ---- ?mision=linea… (CON_PRUEBA, conductor.js). El noveno dato es cómo parte */

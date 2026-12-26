@@ -19,6 +19,10 @@ const RUBEN_GUION={
   entra_torre:{voz:1,txt:"El primer piso es la última defensa. Si ahora está calmado, aprovechen, porque arriba, la verdad, no lo va a estar tanto. Los estoy viendo en el radar. Vayan informándome cómo van."},
   piso6:{voz:1,txt:"Aunque no lo creái, esas cosas son como polillas: van a estar sí o sí persiguiendo la luz. Así que apaga la linterna si no querí fiesta."},
   torre_lista:{txt:"Se ve la luz desde acá. Esa torre ya es de ustedes. Oigan, y esas puertas... No, nada. Después."},
+  // la puerta que afirmaba El Ariete (torre-puerta-vista.js)
+  pt_aguanta1:{txt:"Aguanta un poco más."},
+  pt_aguanta2:{txt:"Aguanta un poco más."},
+  pt_aguanta3:{txt:"Aguanta un poco más."},
   voto_luz:{txt:"Alcanza para un solo lado. Decidan ustedes, que yo después reclamo igual."},
   luz_vuelve:{txt:"Y algo de esa corriente llega hasta la casa. Vuelvan, que esto hay que verlo."},
   luz_vuelta:{txt:"Mira cómo quedó. Ahora se ve toda la mugre que teníamos."},
@@ -200,7 +204,7 @@ function rubenRadioNueva(){
 
 /* ---- las primeras misiones las da él, por radio ---- */
 const rubenCampana=()=>AVZ.on&&!AVZ.prueba&&AVZ.C.guarda==="torreMedica"&&!(pesPide()||ariPide()||jefePide()||conPide())&&!(enRed&&red.duelo); // solo en el mapa real, y no en las pruebas de jefes ni en el duelo
-const rubenTorreGanada=()=>AVZ.a.fase===2&&AVZ.a.vencido;
+const rubenTorreGanada=()=>avzGanada(AVZ.a);
 function rubenSalida(){if(rubenCampana()){if(esSobreviviente(prog.voc)){rubenDice("oficio_afuera");return;}rubenAsigna();}}
 const rubenEmpezo=()=>AVZ.a.fase>0||Object.keys(AVZ.a.hechos).length>0; // ya fueron directo a la torre: no los devuelve por Catalina
 function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver la enfermería con luz, la Cámara de Bombeo, Elisa, «Último turno» y la señal

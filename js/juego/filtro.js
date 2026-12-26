@@ -16,7 +16,7 @@ function nuevoFiltro(g){
 const filGuardado=p=>({fase:p.fase===1?0:p.fase,vista:p.vista,destino:p.destino,dijo:p.dijo,pl:p.pl===2?1:p.pl});
 const filFoto=p=>({abierta:p.abierta,fase:p.fase,vista:p.vista,destino:p.destino,dijo:p.dijo,calma:Math.floor(p.calma*50)/50,hay:p.hay,traba:p.traba,brusco:p.brusco,acc:p.acc,pl:p.pl,pis:p.pis,apag:p.apag,noche:p.noche,listo:p.pl===3&&p.leT>=FPZ.lee.espera,votos:[...p.votos],votoT:Math.ceil(p.votoT)});
 // se puede hacer con la torre ganada, el agua de vuelta y «La línea» hecha. El que ya había encontrado el rastro, sigue
-const filAbre=(p,t,e,l)=>{p.abierta=TUNEL.on&&(p.fase>0||p.vista||p.pl>0||p.ensayo||t.fase===2&&t.vencido&&e.fase===3&&(!LIN_ON||l.fase===LIN_F.hecha));};
+const filAbre=(p,t,e,l)=>{p.abierta=TUNEL.on&&(p.fase>0||p.vista||p.pl>0||p.ensayo||avzGanada(t)&&e.fase===3&&(!LIN_ON||l.fase===LIN_F.hecha));};
 // la reja del túnel. Es la misma caja para todas las salas
 function filReja(p){const b=TUNEL.reja;if(b){b.y0=p.fase===FIL_F.hecha?-60:0;b.y1=b.y0+CN_.via.alto;}}
 
