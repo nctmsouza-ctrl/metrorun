@@ -96,8 +96,10 @@ function senDuerme(js){for(const c of CAMPS)if(c.active&&!js.some(j=>!enMetro(j)
 const senBestia=k=>enemies.find(e=>e.bes&&e.bes.P&&e.jx===k&&e.hp>0)||null;
 // cómo está cada una según la misión: "" ronda como siempre · "va" sale a buscar al que entra · "techo" El Portón, arriba · "no" ya cayó, y no vuelve
 function senBesModo(k){
-  const p=MISR.senal,F=SEN_F;if(!p||!p.abierta||besPrueba())return"";if(p.muerta===k)return"no"; // recién cayó: que no nazca otra antes de que la misión lo anote
-  return k==="zancuda"?p.fase>F.novia?"no":p.puebla?"va":"":p.fase>F.porton?"no":"techo";
+  const p=MISR.senal,F=SEN_F;if(!p||besPrueba())return"";if(p.muerta===k)return"no"; // recién cayó: que no nazca otra antes de que la misión lo anote
+  if(k==="porton")return p.fase>F.porton?"no":"techo"; // duerme arriba desde el principio del juego
+  if(!p.abierta)return"";
+  return p.fase>F.novia?"no":p.puebla?"va":"";
 }
 // alrededor del Templo no anda nada más mientras ella espere abajo o él duerma arriba: los focos de la explanada no sueltan a nadie
 const senCalla=c=>{const p=MISR.senal;return!!p&&p.abierta&&p.fase<SEN_F.corre&&Math.hypot(c.x+735,c.z-30)<SEN_.calla;};

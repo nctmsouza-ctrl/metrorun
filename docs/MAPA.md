@@ -1288,9 +1288,9 @@ _g: lo guardado. La pelea vuelve a empezar; lo que ya había pasado de aquí no 
 _g: lo guardado. Lo que quedó a medias parte del último empalme; la pelea, desde el principio_
 `LIN_:38` `LIN_ON:39` `nuevaLinea:42` `LIN_ESCALA:54` `LIN_LEJOS:64` `linUsar:67` `linLlegan:94` `linTrae:103` `linLimpia:115` `linGolpe:117` `linLleva:124` `linCaza:143` `linPaso:150` `linCorte:171` `linPica:192` `linUne:193` `linPelea:204` `linAguanta:210` `conPruebaLinea:231` `linPaga:234`
 
-## js/juego/senal.js — 22 KB, 239 líneas
+## js/juego/senal.js — 22 KB, 241 líneas
 _agu: s que se lleva aguantando con la señal ya afuera · fr: cuántas veces ha pedido más · libre: s sin nadie e_
-`SEN_:14` `nuevaSenal:21` `senCalle:49` `senVota:56` `senUsar:57` `senCae:75` `senLimpia:90` `senNace:91` `senDuerme:93` `senBesModo:98` `senLlama:106` `senRehace:107` `senBesMuere:109` `senManada:115` `senPaso:123` `senTemplo:135` `senAguanta:164` `senParte:169` `senVuelta:175` `senGrupos:202` `senAgua:216` `conPruebaSenal:237`
+`SEN_:14` `nuevaSenal:21` `senCalle:49` `senVota:56` `senUsar:57` `senCae:75` `senLimpia:90` `senNace:91` `senDuerme:93` `senBesModo:98` `senLlama:108` `senRehace:109` `senBesMuere:111` `senManada:117` `senPaso:125` `senTemplo:137` `senAguanta:166` `senParte:171` `senVuelta:177` `senGrupos:204` `senAgua:218` `conPruebaSenal:239`
 
 ## js/juego/caceria.js — 16 KB, 199 líneas
 _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos veces seguidas_
@@ -1377,9 +1377,9 @@ _avanza el cálculo unos ms; devuelve true cuando ya está_
 _0: en la sala o afuera del mirador · -1: terraza norte · 1: terraza sur_
 `BES_ALTO:9` `besTerraza:16` `besTecha:18` `besSube:25` `BES_CAMPO_ALTO:30`
 
-## js/juego/bestias.js — 16 KB, 170 líneas
+## js/juego/bestias.js — 16 KB, 171 líneas
 _cubierto: con techo encima, o parado en algo más alto que una terraza. alto: contra El Portón del techo, ahí e_
-`BEC:22` `BES_ZONAS:23` `BES_CEN:24` `besMueve:42` `besNace:51` `besVida:60` `besPone:61` `besEcha:63` `besSigue:65` `besRonda:66` `besVa:80` `besAtaca:86` `besPiensa:95` `besNoche:114` `BES_CUERPO_V:123` `besGolpe:126` `besMuere:132` `besEscribe:136` `besEscribeE:144` `besEstado:151` `besVer:153` `besPrepara:159` `besRayo:161` `besMano:165`
+`BEC:23` `BES_ZONAS:24` `BES_CEN:25` `besMueve:43` `besNace:52` `besVida:61` `besPone:62` `besEcha:64` `besSigue:66` `besRonda:67` `besVa:81` `besAtaca:87` `besPiensa:96` `besNoche:115` `BES_CUERPO_V:124` `besGolpe:127` `besMuere:133` `besEscribe:137` `besEscribeE:145` `besEstado:152` `besVer:154` `besPrepara:160` `besRayo:162` `besMano:166`
 
 ## js/core/red-enemigos.js — 15 KB, 265 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
@@ -1737,6 +1737,10 @@ _varias gargantas a la vez, que se quiebran_
 ## js/juego/bestias-vista.js — 22 KB, 225 líneas
 _la geometría viene por columnas: diferencias, bytes bajos y después altos. Se rehace cediendo el cuadro cada t_
 `BEV:10` `BESM:20` `BES_DET:21` `besBaja:27` `besDetalle:28` `besAbre:36` `BES_COME:64` `BES_RUIDO:65` `besComun:68` `besConDetalle:77` `besMece:95` `besMaterial:97` `besTrae:114` `besAnillo:134` `besRecibe:170` `BES_YO:175` `besLocal:176` `besAnima:178` `besImpacto:182` `besCae:188` `besMuriendo:191` `besQuitaTodo:200` `besBorra:201` `besCuadro:205` `besProbar:217`
+
+## js/juego/bestia-lejos.js — 3 KB, 24 líneas
+_un cuadro (lo llama besCuadro)_
+`BLE:6` `besLejosTrae:8` `besLejosPaso:20`
 
 ## js/juego/caceria-vista.js — 12 KB, 150 líneas
 _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrastre con manos · 3: gotas_

@@ -204,7 +204,7 @@ function besBorra(e){const m=BESM[e.jx];if(m&&m.V&&!m.V.fin&&(m.V.e===e||m.V.id=
 let besLuzLarga=false,besPrimera=false;
 function besCuadro(dt){
   if(!started||!MAIPU_REAL_ON)return;
-  const intro=typeof introActiva==="function"&&introActiva(MISR.intro),d=Math.hypot(st.x-BES_CEN.x,st.z-BES_CEN.z);
+  besLejosPaso(dt);const intro=typeof introActiva==="function"&&introActiva(MISR.intro),d=Math.hypot(st.x-BES_CEN.x,st.z-BES_CEN.z);
   if(!intro&&d<BEC.precarga&&!st.pm&&location.protocol!=="file:"){
     besSueloPaso(3);
     for(const k of BES_K){const m=BESM[k];if(!(m&&m.pide)&&!(m&&m.falla>2)){besTrae(k);break;}if(!m.listo)break;}

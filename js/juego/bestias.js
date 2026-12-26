@@ -1,7 +1,8 @@
-/* Metrorunners · js/juego/bestias.js — La Prometida y El Portón en el juego: viven en el Templo y rondan alrededor, siempre. No salen de ahí ni aparecen por horario.
-     ronda    las dos dan vueltas al Templo por el mismo anillo (BES_RONDA), una frente a la otra; paran, miran, hacen un gesto y siguen. Lejos de todos solo se lleva la cuenta de dónde van
-     pelea    una se despierta si alguien se le acerca o le dispara; la otra se queda al otro lado, mirando. Si todos se van, caen o se esconden, vuelve a su ronda y se cura
-     nunca    durante la intro no existen. En «Señal» (senBesModo, senal.js) La Prometida sale a buscar al que entra, y El Portón duerme en el techo del Templo hasta que suben (bestia-techo.js). Las dos caen ahí, y no vuelven
+/* Metrorunners · js/juego/bestias.js — La Prometida y El Portón en el juego: viven en el Templo, siempre. No salen de ahí ni aparecen por horario.
+     ronda    ella da vueltas al Templo por un anillo (BES_RONDA); para, mira, hace un gesto y sigue. Lejos de todos solo se lleva la cuenta de dónde va. En ?jefe=bestias van los dos, uno frente al otro
+     duerme   él pasa todo el juego dormido en el techo, a la vista desde lejos (bestia-techo.js, bestia-lejos.js)
+     pelea    ella se despierta si alguien se le acerca o le dispara. Si todos se van, caen o se esconden, vuelve a su ronda y se cura
+     nunca    durante la intro no existen. En «Señal» (senBesModo, senal.js) La Prometida sale a buscar al que entra, y El Portón despierta cuando suben. Las dos caen ahí, y no vuelven
      red      el servidor lleva la que manda (ciega) y a cada jugador le manda dónde va y qué hizo (besVer); su PC mueve otra igual con eso (bestias-vista.js). Jugando solo pasa por el mismo camino
    Cómo caminan: bestia-marcha.js y bestia-cuerpos.js. Cómo pelean: bestia-pelea.js y bestia-ataques.js. Por dónde: bestias-suelo.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
@@ -64,7 +65,7 @@ function besEcha(e){const P=e.bes.P;P.aquieta();e.prov=0;P.obj=null;P.calmo=()=>
 // vuelve a la ronda (o empieza en ella)
 function besSigue(e){const P=e.bes.P;e.prov=0;e.bes.sinNadie=e.bes.techo=0;P.obj=null;P.calmo=dt=>besRonda(e,dt);}
 function besRonda(e,dt){
-  const S=besSala(),{P,b,ronda:R}=e.bes,c=besCerca(b.x,b.z),o=enemies.find(q=>q!==e&&q.bes&&q.hp>0),m={avance:0,giro:0};S.u[e.jx]=c.u;
+  const S=besSala(),{P,b,ronda:R}=e.bes,c=besCerca(b.x,b.z),o=enemies.find(q=>q!==e&&q.bes&&q.hp>0&&!q.bes.P.arriba),m={avance:0,giro:0};S.u[e.jx]=c.u;
   if(e.hp<e.max&&!senBesModo(e.jx)){e.hp=Math.min(e.max,e.hp+e.max*BEC.cura*dt);P.vida=e.hp;if(e.hp>=e.max){P.fase=1;e.bes.balas=e.hp;for(const k in P.codos)P.codos[k]={v:e.max*P.C.codo,roto:false};}}
   const V=senLlama(e.jx);if(V)return besVa(e,V,m);
   // a quién mira: al más cercano que tenga a la vista
