@@ -1426,9 +1426,9 @@ _la suya si está grabada (audio-eleven.js); si no, una común con el tono de ca
 _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
 `JPI:6` `jefeDetalle:11` `JPI_GLSL:18` `jefePiel:22`
 
-## js/juego/jefe-ariete-vista.js — 16 KB, 196 líneas
-_deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque _
-`ARI_PIEL:6` `ARI_CLAVE:7` `ariCalienta:13` `ariCuerpo:24` `arieteViste:29` `arieteOye:41` `ariRetumba:42` `arieteSuena:44` `arieteImpacto:82` `ARI_MOMENTO:98` `arieteGuia:108` `ARI_ABRE:116` `arieteAnima:119` `ariNube:159` `arieteBorra:167` `arieteCae:170` `arieteCaidos:175` `arieteProbar:187`
+## js/juego/jefe-ariete-vista.js — 17 KB, 205 líneas
+_se pide antes de que llegue, para que entre entero_
+`ARI_PIEL:7` `ARI_PIEL_H:8` `ARI_CLAVE:9` `ariCalienta:21` `ariCuerpo:32` `arieteViste:37` `arieteOye:50` `ariRetumba:51` `arieteSuena:53` `arieteImpacto:91` `ARI_MOMENTO:107` `arieteGuia:117` `ARI_ABRE:125` `arieteAnima:128` `ariNube:168` `arieteBorra:176` `arieteCae:179` `arieteCaidos:184` `arieteProbar:196`
 
 ## js/juego/jefe-ariete-anim.js — 30 KB, 278 líneas
 _embestida_
@@ -1512,16 +1512,16 @@ _lo calculan ov.py y pliega_o.py: cuánto gira cada vértebra respecto de la ant
 _pit, baja, ade…: hacia dónde se echa el cuerpo · pie: null hace bocina; si no, a dónde van las piernas [afuera_
 `BOCA:18` `ALZA:73` `ENCOGE:74` `recPide_:77` `LUZ:96` `NUC:99` `BRASAS:100` `luces:101` `borra:102` `alumbra:105` `brasas:107` `luzPaso:109` `recAvisos:146` `cuelloDuro:155`
 
-## js/juego/pesadillas-horapunta-gente.js — 19 KB, 218 líneas
+## js/juego/pesadillas-horapunta-gente.js — 2 KB, 21 líneas
 `HORA_GENTE:3`
 
 ## js/juego/pesadillas-gente.js — 5 KB, 48 líneas
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
 `GENTE:5` `genteTrae:10` `genteUna:25` `genteEnOla:36`
 
-## js/juego/pesadillas-horapunta-vista.js — 17 KB, 134 líneas
+## js/juego/pesadillas-horapunta-vista.js — 17 KB, 136 líneas
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
-`horaRompe:48` `HMA:51` `HMA_FS:52` `horaMarcasArma:54` `horaMarcas:58` `HOLA:74` `horaOlaArma:75` `horaOla:80` `horaCuadro:92` `HVI:107` `horaViento:108` `horaHojas:109` `horaApunta:131`
+`horaRompe:50` `HMA:53` `HMA_FS:54` `horaMarcasArma:56` `horaMarcas:60` `HOLA:76` `horaOlaArma:77` `horaOla:82` `horaCuadro:94` `HVI:109` `horaViento:110` `horaHojas:111` `horaApunta:133`
 
 ## js/juego/humanos-vista.js — 8 KB, 108 líneas
 _trazadoras y llamaradas: pocas a la vez, de una reserva_

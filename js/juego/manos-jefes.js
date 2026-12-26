@@ -42,15 +42,15 @@ const MANOJ=(()=>{
     g.setIndex(filtra(I));for(const l of g.userData.lods||[])l.ix=filtra(l.ix.array);
   }
   const GEO={};
-  function geo(jefe){
-    if(GEO[jefe])return GEO[jefe];const g=MANOS.geo(jefe),D=DE[jefe];
+  function geo(jefe,nom){
+    if(GEO[nom])return GEO[nom];const g=MANOS.geo(nom),D=DE[jefe];
     if(D.lados.length<2){const mitad=ix=>{const n=ix.count/2;return new THREE.BufferAttribute(D.lados[0]>0?ix.array.slice(0,n):ix.array.slice(n),1);};g.setIndex(mitad(g.index));for(const l of g.userData.lods||[])l.ix=mitad(l.ix);} // el Ariete tiene una sola: en la otra lleva el pistón
-    return GEO[jefe]=g;
+    return GEO[nom]=g;
   }
   /* cuelga las manos. zm.K ya armado, ori: muñecas en reposo {1:[x,y,z], -1:[...]} */
-  function viste(zm,jefe){
-    if(!hasModel("mano_"+jefe)||/[?&]procedural/.test(location.search))return;
-    const K=zm.K,D=DE[jefe],E=esqueleto(K,jefe),g=geo(jefe),x=g.userData.extras,O=x.huesos,w=O.wr,B=new Array(34),inv=new Array(34),M=zm.manoJ={jefe,E,l:{},K,ag:0};
+  function viste(zm,jefe,{nom=jefe,piel=DE[jefe].piel}={}){ // nom: otro modelo de mano para el mismo cuerpo
+    if(!hasModel("mano_"+nom)||/[?&]procedural/.test(location.search))return;
+    const K=zm.K,D=DE[jefe],E=esqueleto(K,jefe),g=geo(jefe,nom),x=g.userData.extras,O=x.huesos,w=O.wr,B=new Array(34),inv=new Array(34),M=zm.manoJ={jefe,E,l:{},K,ag:0};
     for(const s of [1,-1]){
       const hay=D.lados.includes(s),q0=marco(s,v3(...D.dir(s)),v3(...D.dorso(s))),mu=new THREE.Group(),an=new THREE.Group(),b=[],eje=[],k0=s>0?0:16;
       for(const m of [mu,an]){m.quaternion.copy(q0);m.scale.setScalar(D.mide);}
@@ -65,7 +65,7 @@ const MANOJ=(()=>{
       if(hay)M.l[s]={s,mu,q0,iq0:q0.clone().invert(),b,eje,pos,v:P.cuelga.slice(),o:P.cuelga.slice(),w:0,vel:14};
     }
     M.r=x.radio;M.rs=[M.r[0],M.r[1],M.r[2]+(D.garra||0)];M.palma=v3(-(x.muneca[0]*0.75+0.006),-0.062,-0.004); // de la muñeca al centro de la palma (derecha)
-    const m=M.m=new THREE.SkinnedMesh(g,matPiel(g));jefePiel(m.material,D.piel);m.bind(new THREE.Skeleton(B,inv),new THREE.Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;E.raiz.add(conLOD(m));
+    const m=M.m=new THREE.SkinnedMesh(g,matPiel(g));jefePiel(m.material,piel);m.bind(new THREE.Skeleton(B,inv),new THREE.Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;E.raiz.add(conLOD(m));
     if(D.apoya){const [alto,d,o]=D.apoya;K.manoAlto=alto;K.manoGira={};for(const s of [1,-1])K.manoGira[s]=marco(s,v3(s*d[0],d[1],d[2]),v3(...o)).multiply(M.l[s].iq0);} // se apoya como una araña: la palma en alto y los dedos en el suelo
   }
 

@@ -66,7 +66,7 @@ function cjReja(g,x,z,giro){
   o.position.set(x,groundYAt(x,z,0.6),z);o.rotation.set(-0.16,giro,0);g.add(o);
 }
 CAZV.ariete={
-  trae:()=>arieteTrae(),toma:"escombro",son:["gas",0.5],
+  trae:()=>arieteTrae(true),toma:"escombro",son:["gas",0.5],
   huella([x,z,tipo]){
     const g=new THREE.Group(),R=aRand(Math.abs(x*7+z*13)|0);g.add(cjPiso(cjGrieta(),x,z,tipo===2?2.6:1.9,x+z));
     if(tipo===0){const w=cjMuro(x,z)||cjLosa(g,x,z,x);g.add(cjPared(cjCornada(),w,0,1.75,2.5,2.5));cjTrozos(g,w.x-w.dx*0.8,w.z-w.dz*0.8,9,1.1,cjRoca(),R);}

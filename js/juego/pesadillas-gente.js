@@ -4,7 +4,7 @@
 "use strict";
 const GENTE={max:480,n:10,V:null,ola:[],puestos:null,
   ropa:[[0.95,1,1.08],[1.1,0.96,0.8],[0.75,0.8,0.86],[0.9,0.72,0.68],[0.78,0.92,0.8],[1.15,1.1,1],[0.62,0.62,0.66]],
-  manto:[[0.3,0.3,0.36],[0.42,0.4,0.45],[0.24,0.24,0.3]],palida:[[1.15,1.08,1],[0.95,0.9,0.85]]}; // los del manto, casi negros; los de los brazos, pálidos
+  manto:[[0.3,0.3,0.36],[0.42,0.4,0.45],[0.24,0.24,0.3]],palida:[[0.62,0.6,0.66],[0.46,0.44,0.5],[0.76,0.72,0.76]]}; // los que bracean en su ruedo: apagados, en la sombra de ella
 PESP.gente={max:GENTE.max,radio:1.25};
 // el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y huesos
 function genteTrae(){
