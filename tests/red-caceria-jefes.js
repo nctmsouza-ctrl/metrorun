@@ -8,7 +8,7 @@ let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} redjefes.${nombre} ${JSON.stringify(det)}`); };
 // juega el final como en tests/caceria-final-ayuda.js, pero al ritmo del servidor
 const CARGA = require('../sim/cargar-mundo').cargarMundo(); CARGA.evaluar(require('./caceria-final-ayuda'));
-const acabar = () => CARGA.evaluar(`(p, JS) => acabaCaceria((max, paso) => paso(), () => p, JS, (j, x, z) => { j.cola.length = 0; Object.assign(j.st, { x, z, y: groundYAt(x, z) + 0.05, vx: 0, vy: 0, vz: 0, hp: 1e6, invuln: 1e6 }); })`);
+const acabar = () => CARGA.evaluar(`(p, JS) => acabaCaceria((max, paso) => paso(), () => p, JS, (j, x, z) => { j.cola.length = 0; Object.assign(j.st, { x, z, y: groundYAt(x, z) + 0.05, vx: 0, vy: 0, vz: 0, hp: 1e6, invuln: 1e6 }); }, 120, (e, j) => j.golpes.push([e.id, 50, 0, 1, 1, 0, 0]))`);
 (async () => {
   const [PORT] = await puertosLibres(1, 58); process.env.PORT = String(PORT);
   const { partidas } = require('../server'); let b, paso = 'abrir', A, B; const errs = [];
@@ -61,7 +61,7 @@ const acabar = () => CARGA.evaluar(`(p, JS) => acabaCaceria((max, paso) => paso(
     // todos los trofeos a la vez, en las seis vocaciones y sus cuatro trajes: afuera de la ropa, sin quedar volando y sin tocarse
     const T = await B.evaluate(async () => { const mal = []; let n = 0, peor = 0; const todos = Object.values(TAL_.trajes).reduce((n, D) => n | D.bit, 0); for (const v of ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante']) for (let t = 1; t < 5; t++) { const K = crearCuerpo(v); await trajePone(K, t); cazTrofeo(K, todos); const L = K.trofeo.children.filter(o => o.visible); n = L.length; L.forEach((o, i) => { const d = Math.hypot(o.position.x, o.position.z); peor = Math.max(peor, d); if (d < 0.12 || Math.abs(d - cazSitio(K, i).d - 0.014) > 0.001 || d > 0.4) mal.push([v, t, i, +d.toFixed(3)]); for (const u of L.slice(0, i)) if (o.position.distanceTo(u.position) < 0.075) mal.push([v, t, i, 'juntos', +o.position.distanceTo(u.position).toFixed(3)]); }); cazTrofeo(K, 1); if (K.trofeo.children.filter(o => o.visible).length !== 1) mal.push([v, t, 'uno']); cazTrofeo(K, 0); if (K.trofeo.visible) mal.push([v, t, 'sin']); } return { mal, n, todos, peor }; });
     prueba('trofeos', !T.mal.length && T.n === T.todos.toString(2).replace(/0/g, '').length, T);
-  } catch (e) { fallas++; console.log('✗ redjefes', paso, e.message.split('\n')[0]); for (const p of [A, B]) try { console.log(JSON.stringify(await p.evaluate(() => [escenas.current, st.x, st.y, st.z, useCur && useCur.txt, CAZ.p.fase, CAZ.p.n, ARMI, _t.slice(-5)]))); } catch (_) {} }
+  } catch (e) { fallas++; console.log('✗ redjefes', paso, e.message.split('\n')[0]); for (const p of [A, B]) try { console.log(JSON.stringify(await p.evaluate(() => [escenas.current, st.x, st.y, st.z, useCur && useCur.txt, CAZ.p.fase, CAZ.p.ci ? [CAZ.p.ci.k, CAZ.p.ci.n] : CAZ.p.n, ARMI, _t.slice(-5)]))); } catch (_) {} }
   prueba('sinErrores', !errs.length, errs.slice(0, 5));
   if (b) await b.close(); process.exit(fallas ? 1 : 0);
 })();

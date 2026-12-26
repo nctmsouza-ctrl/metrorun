@@ -10,7 +10,7 @@ Object.assign(CAZ_.jefes,{
   ariete:{
     nombre:"Cacería del Ariete",restos:"Restos del Ariete",id:"caceria-ariete",
     pide:"El de la torre no quedó muerto. Anda herido por Pajaritos, al poniente, abriendo muros a cabezazos. Ese hueso para los golpes: a Nacho le sirve.",
-    donde:"por Pajaritos, al poniente de la torre médica",rompe:"los dos sacos de la espalda",sigue:"Sigan el pavimento roto hasta donde se esconde.",final:"Empujen la puerta con él, justo después del tercer golpe.",
+    donde:"por Pajaritos, al poniente de la torre médica",rompe:"los dos sacos de la espalda",sigue:"Sigan el pavimento roto hasta donde se esconde.",final:"Salgan de su camino mientras rompe la puerta. Cuando se quede quieto, el último golpe.",
     suelta:{comun:["hueso",6],rara:["saco",3]},
     huellas:[[[-44,-18],[36,4],[10,6],[-66,2],[60,-2],[-101,73]],[[-108,28],[-98,-2],[-132,48],[-172,26],[-182,4]],[[-138,-18],[-120,32],[-156,-14],[-154,26],[-128,14]]],
     sale:[[-136,6],[-118,6],[-154,6],[-172,6],[-142,21],[-184,-4]], // donde aparece y hacia donde corre al escapar

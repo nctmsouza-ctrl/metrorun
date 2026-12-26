@@ -171,7 +171,7 @@ Reglas en `senal.js`, lo que se ve en `senal-vista.js`, números en `CONFIG.sena
 Los cinco jefes caen una sola vez por partida (`A.caidos`, se guarda), y siempre en su cacería. En su misión, o si andan sueltos, al 6 % de vida se van heridos (`CAZ_.hiere`, `cazTope` y `seVaEnemigo`): pagan igual y sale «SE FUE, HERIDO». En `?jefe=` y en la intro mueren como cualquiera.
 
 En la guarida, al quedar sin vida, parte su final (`caceria-final.js`, `CFN`; en pantalla, `caceria-final-vista.js`). Si los dejan solos, termina igual. Se puede hacer solo.
-- **El Ariete:** golpea tres veces la puerta de un refugio. Se empuja con él, y rinde más justo después del tercer golpe. Adentro no queda nadie: salieron todos.
+- **El Ariete:** nunca deja de ser enemigo. Embiste tres veces la puerta de un refugio, arrolla al que se cruce y las balas no lo paran. Adentro no queda nadie: se queda quieto, y ahí se le da el último golpe. Si nadie se lo da, embiste otra vez.
 - **El Ahogado:** se le llena el plato a su perro y se le contesta el silbido tres veces, en la pausa.
 - **El Tendido:** cuenta hasta tres; la palanca se baja justo en el tres, tres veces, y se prende su villa.
 - **El Sudario:** se lee en voz alta su lista, un nombre a la vez, y las caras se apagan.

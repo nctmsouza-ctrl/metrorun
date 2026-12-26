@@ -89,7 +89,7 @@ function tabCaceria(m,q){
   const p=m.caceria,D=CAZ_.jefes[q],F=CAZ_F,f=p.quien===q?p.fase:F.no,no=f?"":cazFalta(m,q),{comun,rara}=D.suelta,N=id=>CONFIG.inventario.valor[id].nombre.toLowerCase();
   return{id:D.id,caza:q,de:"Rubén",nombre:D.nombre,donde:null,libre:true, // su zona la dibuja cazMapa
     pide:D.pide,estado:f?"va":cazCayo(p,q)?"hecha":no?"falta":"hay",antes:no||CAZ_JEFE[q].antes,
-    ahora:()=>f===F.rastro?"Busquen su rastro "+D.donde+". Huellas: "+p.n+" de 3.":f===F.pelea?"Peleen con él. Su punto flaco: "+D.rompe+".":f===F.huye?"Se escapó herido. "+D.sigue:f===F.guarida?"Está en su guarida. Que no se vuelva a ir.":f===F.final?"Ya no pelea. "+D.final:"Salgan a buscar su rastro "+D.donde+".",
+    ahora:()=>f===F.rastro?"Busquen su rastro "+D.donde+". Huellas: "+p.n+" de 3.":f===F.pelea?"Peleen con él. Su punto flaco: "+D.rompe+".":f===F.huye?"Se escapó herido. "+D.sigue:f===F.guarida?"Está en su guarida. Que no se vuelva a ir.":f===F.final?D.final:"Salgan a buscar su rastro "+D.donde+".",
     paga:()=>"Por cazador: "+comun[1]+" de "+N(comun[0])+" y "+rara[1]+" de "+N(rara[0])};
 }
 // «Lo pendiente»: uno a la vez (pendientes.js). Su marca en el mapa es propia (pendMapa): se puede hacer sin elegirlo

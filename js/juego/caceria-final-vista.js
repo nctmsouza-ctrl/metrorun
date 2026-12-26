@@ -40,11 +40,11 @@ const CFV_DE={
       return{hojas,tranca,m,luz,charco,ab:0,te:0};
     },
     pinta(o,ci,dt,e){
-      const ab=ci&&ci.ab?1:0;o.ab+=(ab-o.ab)*(1-Math.exp(-(ab?5:9)*dt));o.te*=Math.exp(-7*dt);const av=ci&&!ci.ab?ci.av:0,vib=(CFV.vk===2&&ci&&ci.at.size?0.015*Math.sin(CFV.t*38):0)+o.te*0.05*Math.sin(CFV.t*60);
-      o.hojas.forEach((h,i)=>h.rotation.y=(i?1:-1)*(1.9*o.ab+0.16*av+vib));o.tranca.rotation.x=0.9*o.ab;o.tranca.position.y=lerp(1.15-0.08*av,0.12,Math.min(1,o.ab*1.6));o.tranca.rotation.z=0.12*av;o.tranca.position.x=3.12+0.7*o.ab;
+      const ab=ci&&ci.ab?1:0;o.ab+=(ab-o.ab)*(1-Math.exp(-(ab?5:9)*dt));o.te*=Math.exp(-7*dt);const av=ci&&!ci.ab?ci.av:0,vib=o.te*0.05*Math.sin(CFV.t*60);
+      o.hojas.forEach((h,i)=>h.rotation.y=(i?1:-1)*(1.9*o.ab+0.3*av+vib));o.tranca.rotation.x=0.9*o.ab;o.tranca.position.y=lerp(1.15-0.14*av,0.12,Math.min(1,o.ab*1.6));o.tranca.rotation.y=0.16*av;o.tranca.position.x=lerp(3.12-0.2*av,1.7,o.ab);
       o.m.material.emissiveIntensity=0.55*o.ab;o.luz.material.opacity=0.35*o.ab;o.charco.material.opacity=0.4*o.ab;
     },
-    uso:ci=>CFV.vk===1||CFV.vk===2?"MANTENER · EMPUJAR CON ÉL"+(ci.av>0.02?" · "+Math.round(ci.av*100)+" %":""):null,hold:true
+    uso:()=>null
   },
   ahogado:{
     arma(g,si){
@@ -118,11 +118,11 @@ function cfvSuceso(e){
   const mio=e.mio&&(!e.j||!enRed||misMio(typeof e.j==="object"?e.j.id:e.j)===0),nom=()=>enRed?misNombre(typeof e.j==="object"?e.j.id:e.j):"",oye=(k,v,o)=>cfvOye(k,si.x,si.z,v,o),[fx,fz]=cfinPunto(si,(D.frente||0)-2.3),y=groundYAt(si.x,si.z),o=CFV.o||{};
   if(CFV_DE[p.quien].suceso)return CFV_DE[p.quien].suceso(e,mio,nom,si);
   switch(e.que){
-    case"cede":toast("YA NO PELEA · SÍGUELO","#ffe2a8",true);st.shake=Math.max(st.shake,0.25);break;
-    case"toca":oye("martillazo",0.9+e.n*0.15);oye("clang",0.8+e.n*0.2);o.te=1;puff(fx,y+1.6,fz,8,0x8d867a,1.6,1);st.shake=Math.max(st.shake,0.1*clamp(1.4-Math.hypot(st.x-si.x,st.z-si.z)/16,0,1));if(e.n===3&&!CFV.dijo){CFV.dijo=1;toast("DESPUÉS DEL TERCER GOLPE, EMPUJA CON ÉL","#ffe2a8",true);}break;
-    case"junto":if(mio)toast("¡AHÍ! JUNTO CON ÉL","#9dffc9");oye("ruge",0.5);break;
+    case"cede":toast(p.quien==="ariete"?"VA A LA PUERTA DEL REFUGIO · LAS BALAS YA NO LO PARAN":"YA NO PELEA · SÍGUELO","#ffe2a8",true);st.shake=Math.max(st.shake,0.25);break;
+    case"topa":oye("martillazo",1.3);oye("clang",1+e.n*0.2);oye("ruge",0.5);o.te=1;puff(fx,y+1.6,fz,18,0x8d867a,3,1.6);st.shake=Math.max(st.shake,0.3*clamp(1.4-Math.hypot(st.x-si.x,st.z-si.z)/22,0,1));toast(e.n===1?"VA A ROMPERLA · SAL DE SU CAMINO":"LA PUERTA YA CEDE","#ffb347",true);break;
+    case"otra":toast("VUELVE A EMBESTIR","#ff5060",true);oye("ruge",1);break;
     case"abre":oye("clang",1.6);oye("escombro",1);oye("reja",0.8);puff(fx,y+1.2,fz,30,0x8d867a,3,2.4);st.shake=Math.max(st.shake,0.25);break;
-    case"vacio":toast("NO QUEDA NADIE ADENTRO · SALIERON TODOS","#ffe2a8",true);break;
+    case"vacio":toast("NO HAY NADIE ADENTRO · DALE EL ÚLTIMO GOLPE","#ffe2a8",true);break;
     case"silba":if(CFV.vk<3)cfvSilba(si,1);break;
     case"lleno":toast("SU PLATO ESTÁ LLENO · CUANDO SILBE, CONTÉSTALE","#ffe2a8",true);oye("chapoteo",0.6);break;
     case"responde":cfvSilba(st,0.8);toast(["","ALGO SE MOVIÓ A LO LEJOS","SE ESTÁ ACERCANDO","AHÍ VIENE"][e.n]||"","#9dffc9",true);break;
@@ -136,14 +136,14 @@ function cfvSuceso(e){
 }
 function cfvSilba(q,v){const n=0.06*v*clamp(1.2-Math.hypot(st.x-q.x,st.z-q.z)/45,0,1);if(n<0.004)return;tone(1150,1720,0.22,"sine",n);audLuego(()=>tone(1720,1180,0.34,"sine",n),240);}
 
-/* ---- el que empuja o llena el plato ---- */
+/* ---- el que llena el plato ---- */
 function cfvPoses(dt){
   const p=CAZ.p,ci=p.ci,Q=new Map(),tras=CFV.t*2.4,g=Math.sin(tras);
   if(p.fase===CAZ_F.final&&ci)for(const id of ci.at.keys()){const yo=id===0||id===cfvYo(),o=yo?null:otros.get(id),K=yo?CUERPO:o?.K,s=yo?st:o?.s;if(K&&s&&!s.inmovil)Q.set(K,s);}
   for(const [K,s] of Q){
     let m=CFV.poses.get(K);if(!m||K.gesto!==m)CFV.poses.set(K,m=K.gesto={para:true,w:0,P:{}});m.w=Math.min(1,m.w+dt*4.5);K.libre=true;
-    const D=CFV_DE[p.quien];m.P=D.postura?D.postura(s,CFV.t):p.quien==="ariete"?{spRX:-0.5+0.04*g,chRX:-0.16,hdRX:0.4,shLX:1.5,shRX:1.5,shLZ:0.12,shRZ:-0.12,elL:0.25+0.06*g,elR:0.25-0.06*g,thLX:0.75,knL:0.7,thRX:-0.55,knR:0.25,anL:0.1}:{spRX:-0.72,chRX:-0.25,hdRX:0.15,shRX:1.0+0.04*g,elR:0.5,shLX:0.6,elL:0.8,thLX:1.05,knL:1.5,thRX:0.1,knR:1.2,anL:0.2};
-    const [x,z]=D.mira?D.mira(p.si):p.quien==="ariete"?cfinPunto(p.si,1.5):[p.si.x,p.si.z];let d=introYaw(Math.atan2(z-s.z,x-s.x))-s.face;d=Math.atan2(Math.sin(d),Math.cos(d));s.face+=d*Math.min(1,10*dt);s.pface=s.face;
+    const D=CFV_DE[p.quien];m.P=D.postura?D.postura(s,CFV.t):{spRX:-0.72,chRX:-0.25,hdRX:0.15,shRX:1.0+0.04*g,elR:0.5,shLX:0.6,elL:0.8,thLX:1.05,knL:1.5,thRX:0.1,knR:1.2,anL:0.2};
+    const [x,z]=D.mira?D.mira(p.si):[p.si.x,p.si.z];let d=introYaw(Math.atan2(z-s.z,x-s.x))-s.face;d=Math.atan2(Math.sin(d),Math.cos(d));s.face+=d*Math.min(1,10*dt);s.pface=s.face;
   }
   for(const [K,m] of CFV.poses)if(!Q.has(K)){K.libre=false;if(K.gesto!==m){CFV.poses.delete(K);continue;}if((m.w-=dt*5)<=0){K.gesto=null;CFV.poses.delete(K);}}
 }

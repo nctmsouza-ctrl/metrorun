@@ -1,6 +1,7 @@
 /* Metrorunners · js/juego/caceria-final.js — cómo cae cada jefe: el final de su cacería, distinto para cada uno. Reglas; lo que se ve, en caceria-final-vista.js.
-   En la guarida no lo mata la última bala. Se queda sin fuerzas, deja de pelear y va a terminar lo que dejó a medias; los cazadores lo acompañan, y ahí cae. Cae una sola vez por partida (A.caidos, en el alijo).
-     El Ariete   golpea tres veces la puerta de un refugio y empuja. Hay que empujar con él; vale el doble si se parte justo después del tercer golpe. Adentro no queda nadie: salieron todos
+   En la guarida no lo mata la última bala: va a repetir lo que dejó a medias, y ahí cae. No reconoce a nadie (Matías, 2026-12-26). Cae una sola vez por partida (A.caidos, en el alijo).
+     El Ariete   nunca deja de ser enemigo. Embiste la puerta de un refugio hasta romperla y arrolla al que se cruce; las balas no lo paran. Adentro no queda nadie, porque salieron todos: se queda
+                 quieto, y ahí se le da el último golpe. Si nadie se lo da, embiste al que tenga cerca y vuelve a la puerta
      El Ahogado  se tiende junto al plato seco de su perro y silba. Se le llena el plato y se le contesta el silbido tres veces, en la pausa
      El Tendido  sostiene las dos puntas del cable de un tablero y cuenta hasta tres. La palanca se baja justo en el tres; tres veces, una por cada parte de las luces
      El Sudario  se queda quieto con su lista. Hay que quedarse cerca y leerle los nombres, uno por uno; el último es el suyo
@@ -9,7 +10,7 @@
 "use strict";
 CONFIG.cazaFinal={
   lejos:45,abandona:90,        // m a los que cuenta como acompañado · s solo antes de caer igual
-  ariete:{vel:3.4,frente:5.5,r:3.6,golpes:[0.75,1.45,2.15],toca:2.6,empuja:3.2,falta:9,junto:1.8,parte:1.1,mira:4.2,reposa:4.5}, // falta: s de empuje de una persona · junto: cuánto vale partir con el tercer golpe · parte: s para que cuente así
+  ariete:{vel:3.4,frente:5.2,r:3.6,vuelo:[7.5,14],golpes:3,apunta:0.6,topa:2.3,mira:2,quieto:14,pega:3.5}, // vuelo: m a los que toma impulso, lo menos y lo más · topa: s aturdido tras cada golpe · mira: s quieto antes de que se le pueda dar el último · quieto: s hasta que vuelve a embestir · pega: s entre golpes al que se le arrima
   ahogado:{vel:3.6,frente:3.3,r:3.2,llena:3.5,cada:4.6,silba:0.5,pausa:[1.5,4],veces:3,perro:7},
   tendido:{vel:3.4,frente:2.6,r:2.4,cuenta:[0.95,0.8,0.65],antes:0.3,tras:0.42,sigue:1.7,luz:5.5}, // cuenta: s entre un número y otro, cada vez más rápido
   sudario:{vel:2.6,frente:0,r:4.2,cada:1.7,luto:5.5,nombres:["Sra. Norma","Don Luis","El cabro del Mercado","Hna. Berta","El Nano","Pamela Cifuentes"]}
@@ -20,11 +21,15 @@ function cfinSitio(quien,g){
   const k=quien+g;if(CFN_SITIO.has(k))return CFN_SITIO.get(k);
   const F=CAZ_.jefes[quien].sitio;if(F){const si={g,...F};CFN_SITIO.set(k,si);return si;}
   const G=CAZ_.jefes[quien].guaridas[g],ar=quien==="ariete",y=groundYAt(G.x,G.z),L=ar?[-3,0,3,CFN.ariete.frente+0.4]:[0,CFN[quien].frente],cabe=(x,z,r)=>!ariTopa({r,h:3.4,pisa:0.5},x,z)&&Math.abs(groundYAt(x,z)-y)<0.25;
-  let si=null;
+  let si=null,corto=null;
   busca:for(let r=ar?11:8;r<=26&&!si;r+=2)for(let b=0;b<16;b++){
     const q=b*0.3927+g*1.3,x=G.x+Math.cos(q)*r,z=G.z+Math.sin(q)*r;let a=Math.atan2(G.z-z,G.x-x);if(ar)a=Math.round(a/(Math.PI/2))*Math.PI/2;
-    if(L.every(l=>cabe(x+Math.cos(a)*l,z+Math.sin(a)*l,ar?2.3:2.7))){si={g,x:red2(x),z:red2(z),a:+a.toFixed(3)};break busca;}
+    if(!L.every(l=>cabe(x+Math.cos(a)*l,z+Math.sin(a)*l,ar?2.3:2.7)))continue;
+    const q2={g,x:red2(x),z:red2(z),a:+a.toFixed(3)};if(!ar){si=q2;break busca;}
+    const [v0,v1]=CFN.ariete.vuelo;let l=L.at(-1);while(l<v1&&cabe(x+Math.cos(a)*(l+0.5),z+Math.sin(a)*(l+0.5),2))l+=0.5; // cuánto espacio hay para tomar impulso
+    q2.l=+l.toFixed(1);if(l>=v0){si=q2;break busca;}if(!corto||l>corto.l)corto=q2;
   }
+  si=si||corto;
   si=si||{g,x:G.x+3,z:G.z,a:Math.PI};CFN_SITIO.set(k,si);return si;
 }
 const cfinPunto=(si,l,s=0)=>[si.x+Math.cos(si.a)*l-Math.sin(si.a)*s,si.z+Math.sin(si.a)*l+Math.cos(si.a)*s]; // l m hacia la guarida y s m al lado
@@ -42,6 +47,8 @@ function cfinEmpieza(e){
   if(!p.si||p.si.g!==p.g)p.si=cfinSitio(p.quien,p.g);
   p.cola.push({t:"fin",que:"cede"});
 }
+// lo que le entra en su final: nada, salvo que el suyo lo diga
+const cfinGolpe=e=>{const p=cazDe();return p&&p.e===e&&p.ci&&CFIN[p.quien].golpe?.(e,p.ci,CFN[p.quien])||0;};
 function cfinCae(e,p){const j=players.find(j=>p.van.has(j.id))||players[0];e.hp=0;killEnemy(e,j);}
 const cfinPasa=(ci,k)=>{ci.k=k;ci.t=0;},cfinDice=(p,q,o)=>p.cola.push({t:"fin",que:q,...o});
 const CFN_PONE={ariete:arietePoner,ahogado:ahoPoner,tendido:tenPoner,sudario:sudPoner};
@@ -72,23 +79,39 @@ const cfinToma=(ci,j,v=1)=>{if(!ci.at.has(j.id))ci.at.set(j.id,v);return null;};
 const cfinMira=(e,si,dt)=>ariEncara(e,si.a+Math.PI,3,dt); // de cara a lo suyo
 
 const CFIN={
-  ariete:{
+  ariete:{ // k: 0 toma distancia · 1 se agazapa · 2 embiste · 3 aturdido · 4 quieto ante la puerta rota. ci.j: a quién embiste (sin él, a la puerta)
     punto:(si,C)=>cfinPunto(si,C.frente-2),
     paso(e,ci,p,dt,C){
-      const si=p.si;
-      if(ci.k===0){const mv=cfinVa(e,ci,...cfinPunto(si,C.frente),C.vel,dt);if(mv>=0)return mv;cfinPasa(ci,1);arietePoner(e,"toca");return 0;}
-      cfinMira(e,si,dt);
-      if(ci.k===1){C.golpes.forEach((t,i)=>{if(ci.t>=t&&ci.t-dt<t)cfinDice(p,"toca",{n:i+1});});if(ci.t>=C.toca){cfinPasa(ci,2);ci.n++;arietePoner(e,"forceja");}}
-      else if(ci.k===2){
-        let s=0;for(const v of ci.at.values())s+=v;if(s)ci.av=Math.min(1,ci.av+dt*s/ci.at.size*ci.at.size**0.6/C.falta);
-        if(ci.av>=1){cfinPasa(ci,3);ci.ab=true;ci.at.clear();arietePoner(e,"anda");cfinDice(p,"abre");}
-        else if(ci.t>=C.empuja){ci.at.clear();cfinPasa(ci,1);arietePoner(e,"toca");}
-      }else if(ci.k===3){if(ci.t>=1.6&&ci.t-dt<1.6)cfinDice(p,"vacio");if(ci.t>=C.mira){cfinPasa(ci,4);arietePoner(e,"reposa");}}
-      else if(ci.t>=C.reposa)cfinCae(e,p);
+      const si=p.si,a=e.ari,R=ariRitmo(a),E=ARI.embestida,pone=k=>{cfinPasa(ci,k);arietePoner(e,k===1?"apunta":k===3?"aturdido":"anda");};
+      ci.pega=(ci.pega??1)-dt;
+      if(a.acc==="combo"){ci.t-=dt;return ARI_SIGUE.combo(e,dt,null,R)||0;}
+      if(ci.k===0){
+        const q=ci.pega<=0&&players.find(j=>ahoSirve(j)&&j.st.y<2.4&&Math.hypot(j.st.x-e.x,j.st.z-e.z)<ARI.combo.cerca);if(q){ci.pega=C.pega;ariEmpieza(e,"combo",q);return 0;} // al que se le arrima, le pega
+        if(a.acc!=="anda")arietePoner(e,"anda");const mv=cfinVa(e,ci,...cfinPunto(si,ci.ab?C.frente:si.l),C.vel,dt);if(mv<0)pone(ci.ab?4:1);return Math.max(0,mv);
+      }
+      if(ci.k===1){
+        if(a.acc==="apunta"){
+          const [x,z]=ci.j?[ci.j.st.x,ci.j.st.z]:cfinPunto(si,C.frente),ang=Math.atan2(z-e.z,x-e.x),f=ariEncara(e,ang,ARI.giro*2.4,dt);if(ci.t<C.apunta||f>0.06&&ci.t<4)return 0;
+          a.dir=ang;a.rec=0;[a.len,a.choca]=ci.j?ariBarre(e,ang,E.largo*0.7):[Math.hypot(x-e.x,z-e.z),true];
+          a.o={x:e.x,z:e.z,a:ang,len:a.len,w:E.ancho,wind:E.aviso/R,v:E.vel,frena:a.choca?0:Math.min(E.frena,a.len*0.35)};ZA.franja(e,a.o);arietePoner(e,"planta");
+        }else{ariEncara(e,a.dir,4,dt);if(a.t>=a.o.wind){a.dados.clear();cfinPasa(ci,2);arietePoner(e,"carga");}}
+        return 0;
+      }
+      if(ci.k===2){
+        const va=ariAvance(a.o,a.t),d=va-a.rec;a.rec=va;e.x+=Math.cos(a.dir)*d;e.z+=Math.sin(a.dir)*d;ariArrolla(e,d+0.6,e.r+0.9,E.ancho+0.2,ariDano(e,E.dano),E.empuje,9);
+        if(a.rec>=a.len-0.01){
+          if(ci.j){ci.j=null;pone(3);}
+          else{ci.n++;ci.av=ci.n/C.golpes;ci.ab=ci.n>=C.golpes;cfinDice(p,ci.ab?"abre":"topa",{n:ci.n});pone(ci.ab?4:3);}
+        }
+        return d/dt;
+      }
+      if(ci.k===3){if(ci.t>=C.topa)pone(0);return 0;}
+      cfinMira(e,si,dt);if(ci.t>=C.mira&&ci.t-dt<C.mira)cfinDice(p,"vacio");
+      if(ci.t>=C.quieto){const q=players.filter(ahoSirve).sort((p,q)=>Math.hypot(p.st.x-e.x,p.st.z-e.z)-Math.hypot(q.st.x-e.x,q.st.z-e.z))[0];if(q&&Math.hypot(q.st.x-e.x,q.st.z-e.z)<CFN.lejos){ci.j=q;cfinDice(p,"otra");pone(1);}}
       return 0;
     },
-    // el que empuja justo después del tercer golpe va con él
-    usa(ci,p,j,que,C){if(que!=="toma"||ci.k!==1&&ci.k!==2||ci.at.has(j.id))return null;const ya=ci.k===2&&ci.t<C.parte;cfinToma(ci,j,ya?C.junto:1);return ya?{t:"fin",que:"junto",j}:null;}
+    golpe:(e,ci,C)=>ci.k===4&&ci.t>=C.mira?e.hp+1:0, // el último golpe: solo cuando ya no le queda puerta que romper
+    usa:()=>null
   },
   ahogado:{
     punto:si=>[si.x,si.z],

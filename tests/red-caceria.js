@@ -8,7 +8,7 @@ let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} redcaz.${nombre} ${JSON.stringify(det)}`); };
 // juega el final como en tests/caceria-final-ayuda.js, pero al ritmo del servidor
 const CARGA = require('../sim/cargar-mundo').cargarMundo(); CARGA.evaluar(require('./caceria-final-ayuda'));
-const acabar = CARGA.evaluar(`(p, JS) => acabaCaceria((max, paso) => paso(), () => p, JS, (j, x, z) => { j.cola.length = 0; Object.assign(j.st, { x, z, y: groundYAt(x, z) + 0.05, vx: 0, vy: 0, vz: 0, hp: 1e6, invuln: 1e6 }); })`);
+const acabar = CARGA.evaluar(`(p, JS) => acabaCaceria((max, paso) => paso(), () => p, JS, (j, x, z) => { j.cola.length = 0; Object.assign(j.st, { x, z, y: groundYAt(x, z) + 0.05, vx: 0, vy: 0, vz: 0, hp: 1e6, invuln: 1e6 }); }, 120, (e, j) => j.golpes.push([e.id, 50, 0, 1, 1, 0, 0]))`);
 (async () => {
   const [PORT] = await puertosLibres(1, 57); process.env.PORT = String(PORT);
   const { partidas } = require('../server'); let b, paso = 'abrir', A, B; const errs = [];

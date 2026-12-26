@@ -9,7 +9,7 @@
 let ZA_ROCA=null;
 const ARI=CONFIG.jefeAriete;
 const ARI_ACC=["anda","entra","apunta","planta","carga","martinete","piston","arranca","muro","aturdido","tambalea","furia","recupera",
-  "agarre","sostiene","suelta","salto","vuela","combo","barrido","cornea","remata","rieles","puertas","hunde","azota","toca","forceja","reposa"]; // por la red viaja el número. Las tres últimas, en su final (caceria-final.js)
+  "agarre","sostiene","suelta","salto","vuela","combo","barrido","cornea","remata","rieles","puertas","hunde","azota"]; // por la red viaja el número
 const arieteVivo=()=>enemies.find(e=>e.ari&&e.hp>0)||null;
 const ariGiro=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const ariCerca=(x,z,r)=>players.filter(j=>j.st.hp>0&&!j.st.pm&&Math.hypot(j.st.x-x,j.st.z-z)<r);
@@ -78,7 +78,7 @@ function arieteParte(e,kb,zona,j){
 const ARI_SON={frente:"clang",visor:"tanque",tanque:"tanque",rota:"hit",fuego:"plaf",cuerpo:"hit"};
 // daño que de verdad entra. Rompe tanques
 function arieteGolpe(e,dmg,kb,zona,j){
-  const a=e.ari,[parte,i]=arieteParte(e,kb,zona,j);if(a.huye)return 0;a.parte=parte;a.son=ARI_SON[parte];
+  const a=e.ari,[parte,i]=arieteParte(e,kb,zona,j);a.parte=parte;a.son=ARI_SON[parte];if(a.huye)return a.fin?cfinGolpe(e):0;
   if(parte==="tanque"){
     a.tq[i]-=dmg;
     if(a.tq[i]<=0){a.tq[i]=0;arietePoner(e,"tambalea");if(a.tq[1-i]<=0)cazRompe(e);}
