@@ -11,6 +11,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 CONFIG.caceria={
+  luto:14,                      // s desde que cae hasta que Rubén dice para qué sirve lo que suelta: antes se despide
   cerca:2.2,                    // m a los que se examina una huella
   zona:[80,50,28],guarida:32,   // radio del círculo del mapa: por huella, y el de la guarida
   separa:34,                    // m como mínimo entre una huella y la que sigue

@@ -20,7 +20,8 @@ function cazSuceso(e){
   else if(e.t==="huye"||e.t==="guarida"){if(!lejos)cazDice(e.t);}
   else if(e.t==="rompe"){if(!lejos)sfx("clang",{v:0.6});}
   else if(e.t==="fin")cfvSuceso(e);
-  else if(e.t==="muere"){cazDice("muere");cicloGuardar();}
+  else if(e.t==="muere"){const k=CAZ.p.quien;cazDice("muere");if(k!=="horapunta")setTimeout(()=>{if(started&&CAZ.p.quien===k)cazDice("pieza");},CONFIG.caceria.luto*1000); // primero se despide; lo de la pieza espera
+    cicloGuardar();}
   else if(e.t==="vuelve")cazDice("vuelve");
 }
 
