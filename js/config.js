@@ -343,7 +343,7 @@ const CONFIG = {
     nivel: 1,                 // con el que parte una partida nueva; se mejora desde el alijo
     x: 52.4, y: -6.85, z: -64.1, r: 2.4, // desde dónde se usa, al lado de la camilla (metro-real.js)
     cura: [0.7, 1, 1],        // hasta qué fracción de la vida cura cada nivel
-    cuesta: [null, { antibiot: 2, herram: 1, scrap: 15 }, { antibiot: 4, portatil: 1, circuit: 10, scrap: 25 }], // qué se gasta del alijo para llegar a cada nivel
+    cuesta: [null, null, null], // no se paga: cada nivel sube al traer sus piezas (js/config-piezas.js)
     fabrica: { nivel: 2, cuesta: { scrap: 5, circuit: 1 }, da: { medkit: 1, venda: 2 } },
     curaInfeccion: 3,         // nivel que cura la infección
     revive: { nivel: 3, vida: 0.2, espera: 300 }, // trae a un compañero caído: con cuánta vida y s hasta poder hacerlo de nuevo

@@ -32,18 +32,17 @@ function tabRescate(A,m,o){
     ahora:()=>q.f===F.ola?"Boten a las Pesadillas que llegaron por el ruido.":q.f===F.adios?RSC_.quienes[o].adios.ahora:q.f===F.sigue?"Caminen con "+N+" hasta PM-01: sigue a quien le hable.":m.resc.r[o]&&!m.resc.r[o].vista?RSC_.quienes[o].busca[rescEtapa(m.resc,o)]:"Vayan a buscar a "+N+". Está en el mapa.",
     paga:()=>"+"+RSC_.xp+" XP, y "+N+" atiende en el refugio"};
 }
-const TAB_ZONA={enfermeria:"la enfermería",taller:"el taller",anden:"el tren"};
+const TAB_ZONA={enfermeria:"la enfermería",taller:"el taller",anden:"el tren",habitaciones:"las habitaciones"};
 function tabZona(A,m,z){
-  const L=ZON_.misiones[z],n=zonaNivel(A,z),M=zonaFalta(A,z,n),o=L[0].de,p=m.zona,va=p.m===z+":"+n,s=va?zonaPasoDe(p):null,N=OFI_[o].nombre,c=mejoraCuesta(z,n);
+  const L=ZON_.misiones[z],n=zonaNivel(A,z),M=zonaFalta(A,z,n),o=L[0].de,p=m.zona,va=p.m===z+":"+n,s=va?zonaPasoDe(p):null,N=OFI_[o].nombre;
   return{id:"z:"+z,de:N,nombre:M?M.nombre:"Mejorar "+TAB_ZONA[z],pide:M?M.pide:L[Math.min(n,L.length)-1]?.fin||L[0].fin,
-    estado:n>=L.length?"hecha":!hayOficio(A,o)?"falta":va||!M?"va":"hay",antes:o==="maquinista"?"Primero, «Último turno».":"Primero, rescatar a "+N+".",
+    estado:!M?"hecha":!hayOficio(A,o)?"falta":va?"va":"hay",antes:o==="maquinista"?"Primero, «Último turno».":"Primero, rescatar a "+N+".",
     acepta:M&&!va?z+":"+n:"",donde:s?null:tabPm(), // con un paso en curso, sus puntos ya salen en el mapa (zonaMapa)
     ahora:()=>{
-      if(!M){const f=tabFaltan(c,A);return Object.keys(f).length?"Para mejorar "+TAB_ZONA[z]+" falta juntar en el alijo: "+nombreDe(f)+".":"Está todo en el alijo. Paguen ahí la mejora.";}
       if(!va)return"Acepten la misión y miren el mapa.";
       return!s?"Vuelvan donde "+N+", en PM-01.":s.t==="trae"?pzAhora(p):s.t==="junta"?"Junten lo que falta: "+s.que.filter(q=>!p.h[q.id]).map(q=>q.nombre.toLowerCase()).join(", ")+".":(p.on?"No lo dejen solo: ":"Falta ")+s.nombre.toLowerCase()+".";
     },
-    paga:()=>(M?"+"+ZON_.xp+" XP y ":"")+TAB_ZONA[z]+" de nivel "+(n+2)+(M?": "+nombreDe(M.da):"")};
+    paga:()=>M?"+"+ZON_.xp+" XP y "+TAB_ZONA[z]+" de nivel "+(n+2)+": "+nombreDe(M.da):""};
 }
 function tabEncargo(A,m,o){
   const N=OFI_[o].nombre,hay=hayOficio(A,o),q=hay?encargoDe(A,o):OFI_[o].encargos[0],f=q?tabFaltan(q.pide,A):{},listo=!Object.keys(f).length;

@@ -34,7 +34,7 @@ const alijoTope=A=>CONFIG.base.alijo[A.nivel||0];
 const alijoKilos=A=>Object.entries(A.stock).reduce((t,[k,q])=>t+Math.max(0,cicloKilos(k))*q,0);
 const alijoXP=(id,n)=>n*(Math.max(0,cicloKilos(id))*CONFIG.base.xpPorKilo+(CONFIG.inventario.valor[id]?.vale||0));
 function alijoPaga(A,xp){const p=Math.max(0,xp-A.sacado);A.sacado=Math.max(0,A.sacado-xp);return p;}
-// lo que cuesta la mejora que sigue ("almacen", "enfermeria", "taller" o "mochila", desde el nivel n); null si ya es la última
+// lo que cuesta la mejora que sigue ("almacen" o "mochila", desde el nivel n); null si ya es la última o si sube con piezas
 const SALAS={almacen:["nivel",CONFIG.base.alijoCuesta],enfermeria:["enf",ENF_.cuesta],taller:["taller",TAL_.cuesta],...Object.fromEntries(["habitaciones","anden"].map(z=>[z,[z,CONFIG.zonas[z].cuesta]]))}; // sala: dónde va su nivel en el alijo y qué pide cada uno
 const mejoraCuesta=(que,n)=>(SALAS[que]?SALAS[que][1][n+1]:CONFIG.inventario.mochilas[n+1]?.cuesta)||null;
 // paga c = {id: cantidad} con lo que hay en el alijo; false si falta algo
@@ -44,7 +44,7 @@ function alijoGasta(A,c){
   return true;
 }
 function alijoMejora(A,que,n){
-  if(zonaFalta(A,que,n)||!alijoGasta(A,mejoraCuesta(que,n)))return false; // primero, la misión de quien está a cargo (zonas.js)
+  if(!alijoGasta(A,mejoraCuesta(que,n)))return false; // las zonas no se pagan: suben con sus piezas (zonas.js)
   if(SALAS[que])A[SALAS[que][0]]=n+1;
   return true;
 }

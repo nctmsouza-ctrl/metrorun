@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/piezas-vista.js — las piezas con nombre en pantalla: en su lugar, en las manos de quien la lleva, botadas en el camino y puestas en PM-01;
-   los avisos, lo que dice Nacho por radio (escrito) y las marcas del mapa. Las reglas están en piezas.js: en red las aplica el servidor.
+   los avisos, lo que dice quien la pidió por radio (escrito) y las marcas del mapa. Las reglas están en piezas.js: en red las aplica el servidor.
    Solo navegador. Script clásico: va después de zonas-vista.js. */
 "use strict";
 const PZV={bulto:null,manos:{},L:[],suelo:null,puestas:{}};
@@ -8,6 +8,14 @@ const pzId=D=>D&&Object.keys(PZA_.lista).find(id=>PZA_.lista[id]===D);
 function piezaMalla(id){
   const D=PZA_.lista[id],n="prop_"+D.prop,geo=hasModel(n)?glbGeometry(n):new THREE.BoxGeometry(0.6,0.4,0.4).translate(0,0.2,0),o=new THREE.Mesh(geo,matPiel(geo,false,1.5));
   o.castShadow=o.receiveShadow=true;return o;
+}
+// instalada: sola, sobre su mesita o colgada del techo
+function pzPuesta(id,D){
+  const g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:0x8f979b,metalness:0.55,roughness:0.5}),fierro=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);};
+  g.add(piezaMalla(id));
+  if(D.mesa){fierro(0.72,0.03,0.52,0,-0.015,0);fierro(0.66,0.02,0.46,0,-D.mesa+0.2,0);for(const x of[-0.33,0.33])for(const z of[-0.23,0.23])fierro(0.03,D.mesa,0.03,x,-D.mesa/2,z);}
+  if(D.cuelga)fierro(0.04,D.cuelga,0.04,-0.17,0.49+D.cuelga/2,0);
+  return g;
 }
 // lo que va en las manos: la malla cuelga "baja" m más abajo para que no tape la cara
 function pzMano(id){const D=PZA_.lista[id],m=new THREE.Group(),o=piezaMalla(id);o.position.y=-D.baja;m.add(o);return{malla:m,asa:[D.asa[0],D.asa[1]-D.baja,0]};}
@@ -31,9 +39,9 @@ function piezasInstalar(){ // una vez, después de zonasInstalar
     // botada: el punto de uso sigue a la pieza
     const s=()=>de()&&p().z.e===2?p().z:null,U=pm=>({get x(){return s()?.x??1e6;},get y(){return (s()?.y??0)+0.3;},get z(){return s()?.z??1e6;},r:PZA_.r,height:2.2,propia:true,mision:true,...E,si:()=>!!s()&&!!s().pm===pm});
     USE.push(U(false));D0.push(U(true));
-    D0.push({x:TAL_.x,y:TAL_.y,z:TAL_.z,r:TAL_.r,height:2.5,propia:true,mision:true,txt:"INSTALAR "+D.la.toUpperCase(),si:()=>pzLleva(players[0])===D,fn:()=>zonaHace("instala")});
-    // puesta en el taller
-    const o=PZV.puestas[id]=piezaMalla(id),[x,y,z,g]=D.puesta;o.position.set(x,y,z);o.rotation.y=g;o.visible=false;escenas.metroScene.add(o);
+    const B=pzDonde(id);D0.push({x:B.x,y:B.y,z:B.z,r:B.r,height:2.5,propia:true,mision:true,txt:"INSTALAR "+D.la.toUpperCase(),si:()=>pzLleva(players[0])===D,fn:()=>zonaHace("instala")});
+    // puesta en su zona
+    const o=PZV.puestas[id]=pzPuesta(id,D),[x,y,z,g]=D.puesta;o.position.set(x,y,z);o.rotation.y=g;o.visible=false;escenas.metroScene.add(o);
   }
   PZV.suelo=Object.fromEntries(Object.keys(PZA_.lista).map(id=>[id,[scene,escenas.metroScene].map(S=>{const o=piezaMalla(id);o.visible=false;S.add(o);return o;})]));
 }
@@ -51,7 +59,7 @@ function pzSuceso(e,M){
 function pzMarcas(){
   const D=pzDe(ZONV.p);if(!D)return[];
   const z=D.s;
-  if(z.e===1||z.e===2&&z.pm)return[{...tabPm(),nombre:"AL TALLER, EN PM-01"}];
+  if(z.e===1||z.e===2&&z.pm)return[{...tabPm(),nombre:pzDonde(z.id).a+", EN PM-01"}];
   if(z.e===2)return[{x:z.x,z:z.z,nombre:D.nombre}];
   return z.v?[D.lugares[z.l]]:D.lugares.map(q=>({...q,nombre:q.nombre+" ?"}));
 }
