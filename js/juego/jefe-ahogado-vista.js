@@ -17,7 +17,7 @@ function ahogadoTrae(){
     return Promise.all(L.map(g=>g.userData.lista)).then(()=>{
       const q=new THREE.Group();q.visible=false;AHOV.geo=L;
       L.forEach((g,i)=>{const m=new THREE.SkinnedMesh(g,M[i]);m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);});scene.add(q);
-      compilarEn(scene);});
+      return prepara(q);});
   }).catch(e=>{AHOV.pide=null;console.warn("ahogado: "+e.message);throw e;}));
 }
 function ahogadoViste(zm){

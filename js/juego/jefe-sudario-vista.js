@@ -25,7 +25,7 @@ function sudarioTrae(){
     return Promise.all(L.map(g=>g.userData.lista)).then(()=>{
       SUDV.geo=L;const q=new THREE.Group();q.visible=false; // escondido en la escena: deja compilado el material y Three no lo bota
       L.forEach((g,i)=>{const m=new THREE.SkinnedMesh(g,M[i]);m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);});q.add(new THREE.Sprite(sudNieblaMat()));scene.add(q);
-      compilarEn(scene);ariCalienta();});
+      ariCalienta();return prepara(q);});
   }).catch(e=>{SUDV.pide=null;console.warn("sudario: "+e.message);throw e;}));
 }
 const sudNieblaMat=()=>new THREE.SpriteMaterial({map:TX_HUMO,color:0x8f9a90,transparent:true,opacity:0.13,depthWrite:false,fog:false});

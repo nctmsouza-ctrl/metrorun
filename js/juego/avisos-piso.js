@@ -103,8 +103,9 @@ function avpOla(o){
 function avpFila(o){const Z=avpOla({x:0,z:0,...o});if(Z===AVP_NADA)return Z;Z.recta={x:0,z:0,a:0};Z.f=0;Z.paso=(x,z,a,r,f)=>{Object.assign(Z.recta,{x,z,a});Z.r=r;Z.f=f;};return Z;}
 const _avM=new THREE.Matrix4(),_avQ=new THREE.Quaternion(),_avE=new THREE.Euler(),_avP=new THREE.Vector3(),_avS=new THREE.Vector3();
 function avpPiedra(x,y,z,g,rx,ry,rz,fx=1,fy=0.75,gota=0){if(gota){g*=gota;if(AVPS.m<AVPQ.gotas&&g>0.01)AVPS.A.setMatrixAt(AVPS.m++,_avM.compose(_avP.set(x,y,z),_avQ.identity(),_avS.set(g*0.8,g*1.6,g*0.8)));return;}if(AVPS.n>=AVPQ.piedras||g<0.01)return;AVPS.I.setMatrixAt(AVPS.n++,_avM.compose(_avP.set(x,y,z),_avQ.setFromEuler(_avE.set(rx,ry,rz)),_avS.set(g*fx,g*fy,g)));}
-// una de cada una, escondidas, para que nada se compile a media pelea. La llama compilarEn (bucle.js) con la primera criatura que se carga
-function avpCalienta(g){if(!AVPS)avpArma();if(AVPS.cal)return;AVPS.cal=g;const c=new THREE.BoxGeometry(0.1,0.1,0.1);for(const [v,f] of [...Object.values(AVP_PIEL).map(q=>[AVP_VS,q.piso()]),[AVP_VS_BORDE,AVP_BORDE],[AVP_VS,AVP_LOMO]]){const m=new THREE.Mesh(c,avpMat(v,f,avpU({q:0,len:1,w:1,x:0,z:0})));m.visible=false;g.add(m);}}
+// una de cada una, escondidas, para que nada se compile a media pelea. La llama mundoListo (preparar.js) al abrir el juego
+function avpCalienta(g){if(!AVPS)avpArma();if(AVPS.cal)return;AVPS.cal=g;const c=new THREE.BoxGeometry(0.1,0.1,0.1);c.deleteAttribute("normal"); // como las de verdad: con normales es otro programa
+  for(const [v,f] of [...Object.values(AVP_PIEL).map(q=>[AVP_VS,q.piso()]),[AVP_VS_BORDE,AVP_BORDE],[AVP_VS,AVP_LOMO]]){const m=new THREE.Mesh(c,avpMat(v,f,avpU({q:0,len:1,w:1,x:0,z:0})));m.visible=false;g.add(m);}}
 // cada cuadro (la llama ZA.update)
 function avpPaso(dt){
   if(!AVPS||!AVPS.L.length&&!AVPS.n&&!AVPS.m)return;AVPS.T.value=(AVPS.T.value+dt)%500;AVPS.n=AVPS.m=0;AVPS.oido-=dt;partLuz(AVPS.luz.value);

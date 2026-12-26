@@ -13,7 +13,7 @@ let ariCarne=null; // el cuerpo (t_ariete_carne); lo duro (t_ariete) va como un 
 const arieteTrae=(h=ariHueso())=>ARI_PEDIDO[+h]||(ARI_PEDIDO[+h]=(async()=>{
   const N=h?["t_ariete_hueso"]:["t_ariete","t_ariete_carne"];await Promise.all(N.map(_trajeArchivo));
   const L=N.map(n=>trajeOnda(glbGeometry(n)));for(const g of L)jefePiel(matPiel(g),h?ARI_PIEL_H:ARI_PIEL);await Promise.all(L.map(g=>g.userData.lista));
-  TRAJE.piezas[h?ARI_CLAVE_H:ARI_CLAVE]=L[0];if(!h)ariCarne=L[1];ariCalienta();
+  ariCalienta();await Promise.all(L.map(g=>prepara(prepMalla(g,matPiel(g)))));TRAJE.piezas[h?ARI_CLAVE_H:ARI_CLAVE]=L[0];if(!h)ariCarne=L[1];
 })().catch(e=>{ARI_PEDIDO[+h]=null;console.warn("Ariete: "+e.message);}));
 // deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque del suelo): sin esto el juego se pega al rugir.
 // Queda escondido en la escena para que Three no bote los programas cuando se apaga el último efecto que los usa
@@ -21,11 +21,10 @@ let ariListo=null;
 function ariCalienta(){
   if(ariListo||SIN_DIBUJO)return;
   const g=ariListo=new THREE.Group(),c=new THREE.BoxGeometry(0.1,0.1,0.1),pone=o=>{o.visible=false;g.add(o);};
-  for(const t of CONFIG.avanzadas?.torre?.olaTipos||[])pesTrae(t);
+  if(!introActiva(INT.p)&&started)for(const t of CONFIG.avanzadas?.torre?.olaTipos||[])pesTrae(t); // en la intro no pelean: después las trae pesPrecarga
   for(const b of [THREE.NormalBlending,THREE.AdditiveBlending])pone(new THREE.Mesh(c,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:b})));
   pone(new THREE.Sprite(ariGasMat()));pone(new THREE.Mesh(c,new THREE.MeshLambertMaterial({color:0x7a746a})));
-  scene.add(g);
-  compilarEn(scene);
+  scene.add(g);prepara(g);
 }
 const ariGasMat=()=>new THREE.SpriteMaterial({map:TX_HUMO,color:0x7d9a2e,transparent:true,opacity:0.2,depthWrite:false,fog:true});
 // la carne, colgada de los huesos que ya armó lo duro
