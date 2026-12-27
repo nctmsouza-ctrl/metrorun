@@ -17,8 +17,11 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 18 KB, 134 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 12 KB, 120 líneas
+## js/config-volver.js — 4 KB, 39 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
+
+## js/config-pendientes.js — 14 KB, 125 líneas
+_números de cada modo_
 
 ## js/config-gente.js — 4 KB, 63 líneas
 _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que no salen aquí, con la de siempre_
@@ -1148,9 +1151,9 @@ _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 _un golpe. La cara abierta es lo que duele (jefe-ahogado.js pone cuánto)_
 `AHC:26` `ahcPresa:47` `ahcDano:48` `ahcVa:50` `ahcGira:60` `ahoTapando:63` `AHC_HACE:73` `ahcSalta:160` `ahcDe:163` `ahogadoTapa:165`
 
-## js/juego/pesadillas.js — 17 KB, 200 líneas
+## js/juego/pesadillas.js — 17 KB, 201 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
-`PES:36` `PES_ACC:37` `pesPoner:45` `pesListo:46` `pesBlancos:50` `pesPega:57` `pesAlFrente:66` `pesMueve:73` `pesCamina:78` `pesLibra:92` `pesQuieta:93` `pesCielo:95` `pesAlto:97` `pesPiensa:100` `pesSabe:110` `pesAnda:118` `pesElige:145` `pesPrepara:152` `pesGolpe:160` `pesBota:165` `pesLlama:167` `pesVer:170` `pesRecibe:176` `pesModelo:182` `PES_PR:189` `pesPrueba:190`
+`PES:36` `PES_ACC:37` `pesPoner:45` `pesListo:46` `pesBlancos:50` `pesPega:57` `pesAlFrente:66` `pesMueve:73` `pesCamina:78` `pesLibra:92` `pesQuieta:93` `pesCielo:95` `pesAlto:97` `pesPiensa:100` `pesSabe:111` `pesAnda:119` `pesElige:146` `pesPrepara:153` `pesGolpe:161` `pesBota:166` `pesLlama:168` `pesVer:171` `pesRecibe:177` `pesModelo:183` `PES_PR:190` `pesPrueba:191`
 
 ## js/juego/pesadillas-ruta.js — 16 KB, 202 líneas
 _la búsqueda está ocupada: queda anotada la que lleva más rato esperando, y la que caza pasa antes que la que p_
@@ -1256,9 +1259,9 @@ _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se ten
 _en qué zona se instala cada una, y dónde_
 `PZA_:8` `PZ_ZONA:10` `pzNace:18` `pzLugar:24` `pzCae:31` `pzUsar:33` `pzAnda:50` `pzGuardado:66` `pzFaltan:76` `pzAhora:78` `PZ_PRUEBA:89`
 
-## js/juego/zonas-modos.js — 5 KB, 80 líneas
+## js/juego/zonas-modos.js — 5 KB, 81 líneas
 _dónde hay que estar para hacerlo; null si ahora no se puede_
-`ZMO_:9` `zmParte:11` `zmLugar:17` `zmUsar:25` `zmPaso:33` `pzLimpio:58`
+`ZMO_:9` `zmParte:11` `zmLugar:17` `zmUsar:25` `zmPaso:33` `pzLimpio:58` `_zmFrente:66`
 
 ## js/juego/zonas-uso.js — 3 KB, 43 líneas
 _lo guardado con el alijo, sin nada que no valga_
@@ -1280,9 +1283,13 @@ _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo p
 _f: s que llevan en la calle · prox: a los cuántos sale el que viene · bolsa: los tipos que faltan de esta vuel_
 `CAL:13` `CAL_SOLO:16` `calAvisa:24` `calXP:30` `calLugar:38` `calPared:46` `calSaca:59` `calLlama:73` `calQuien:76` `calCae:89` `calSuelo:94` `calSeVa:98` `calHuye:100` `calCorre:113` `calAnda:128` `CAL_EV:137` `CAL_TIPOS:286` `calLibre:287` `calTranquila:294` `calTocan:301` `calEmpieza:306` `calCierra:316` `callePaso:317` `calUsar:337` `calFoto:357`
 
-## js/juego/pendientes.js — 4 KB, 62 líneas
+## js/juego/pendientes.js — 5 KB, 73 líneas
 _el que toca ahora; null si faltan condiciones o ya no queda ninguno_
-`VOL_:8` `pendLugar:15` `pendSaca:20` `pendUsar:26` `pendPaso:46`
+`VOL_:8` `pendLugar:15` `pendSaca:22` `pendUsar:30` `pendCierra:41` `pendPaso:55`
+
+## js/juego/pendientes-modos.js — 15 KB, 228 líneas
+_una quieta mirando hacia g (rad, como e.g.rotation.y se calcula desde el rumbo). Un golpe la saca de eso_
+`PMO_:12` `pendMansa:22` `pendDespierta:29` `pendSitios:32` `pendQuietas:40` `pendCamino:48` `pendMetas:217`
 
 ## js/juego/dato.js — 3 KB, 53 líneas
 _el número en CAJAS del n-ésimo; prev: el anterior, para que no quede al lado_
@@ -1674,17 +1681,25 @@ _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del p
 _lo que hay en un punto de una misión, con su luz ámbar; oculto hasta que toque. Lo usan también los pendientes_
 `ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:22` `zonaDuerme:38` `zonaSuceso:43` `zonaEntrega:65` `zonaLinea:67` `zonaLineas:72` `zonaFaltan:82` `zonaMapa:86` `updZonasPM:94`
 
-## js/juego/piezas-vista.js — 6 KB, 78 líneas
+## js/juego/piezas-vista.js — 6 KB, 80 líneas
 _instalada: sola, sobre su mesita o colgada del techo_
-`PZV:5` `piezaMalla:8` `pzPuesta:13` `pzMano:21` `pzBulto:25` `pzSoltar:27` `pzToma:28` `piezasInstalar:29` `pzSuceso:49` `pzMarcas:59` `updTraidas:67`
+`PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:23` `pzBulto:27` `pzSoltar:29` `pzToma:30` `piezasInstalar:31` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
 
 ## js/juego/zonas-modos-vista.js — 5 KB, 59 líneas
 _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 `ZMV:5` `zmInstalar:9` `ZM_DICE:19` `zmSuceso:20` `zmTexto:27` `updModos:35`
 
-## js/juego/pendientes-vista.js — 6 KB, 72 líneas
-_un rombo; en el mapa grande, con el nombre_
-`PENV:5` `pendHace:6` `pendInstalar:10` `pendSuceso:19` `pendMapa:30` `updPend:37` `pendPizarra:47` `pendPinta:56`
+## js/juego/pendientes-cosas.js — 19 KB, 142 líneas
+_una cara dibujada: f(c, ancho, alto) en un lienzo_
+`pcCara:8` `pcPapel:17` `PC_IMP:23` `PEND_COSA:25` `pcFajo:106` `pcMesita:111` `pcRonda:113` `pcEspejo:120` `pcFotoEspejo:132` `pcCuna:134`
+
+## js/juego/pendientes-vista.js — 11 KB, 137 líneas
+_un mueble de los del juego, o los hechos aquí_
+`PENV:5` `pendHace:7` `pendInstalar:12` `pendMueble:28` `pendEncima:36` `pendMonta:44` `pendEspejos:56` `PEN_VE:60` `pendDibuja:61` `pendSuceso:77` `pendMapa:90` `updPend:101` `pendPizarra:112` `pendPinta:121`
+
+## js/juego/pendientes-modos-vista.js — 7 KB, 62 líneas
+_lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
+`PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
 
 ## js/juego/salida.js — 9 KB, 101 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
@@ -1810,7 +1825,7 @@ _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 4 KB, 79 líneas
+## js/juego/misiones-red.js — 5 KB, 79 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
 `misionPide:6` `redMisiones:10` `misionSuceso:43` `misionJuego:64` `updMisionesRed:69`
 

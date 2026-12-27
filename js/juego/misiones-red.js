@@ -30,7 +30,7 @@ function redMisiones(mi,me){
   }
   if(mi.resc)rescRed(mi.resc);
   if(mi.zona){if(mi.zona.z?.e===1)mi.zona.z.j=misMio(mi.zona.z.j);Object.assign(ZONV.p,mi.zona);}
-  if(mi.pend)Object.assign(PENV.p,mi.pend);
+  if(mi.pend){const q=mi.pend;q.j=misMio(q.j);if(q.k&&q.k.j!==undefined)q.k.j=misMio(q.k.j);Object.assign(PENV.p,q);}
   if(mi.conductor)conRed(mi.conductor);
   if(mi.intro)introRed(mi.intro);
   if(mi.filtro)filRed(mi.filtro);
