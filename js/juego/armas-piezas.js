@@ -38,7 +38,7 @@ if(!SIN_DIBUJO)(()=>{
     const g=malla(id),m=g.children[0];if(!conPiezas(id,m.geometry))return g; // las armas de respaldo, por código, no traen piezas sueltas
     const G=parte(id,m.geometry);if(!G.piezas.length)return g;
     m.geometry=G.base;g.userData.piezas={};
-    for(const [k,q] of G.piezas){const p=new THREE.Mesh(q,m.material);p.castShadow=true;g.add(p);g.userData.piezas[k]=p;}
+    for(const [k,q] of G.piezas){const p=new THREE.Mesh(q,m.material);p.castShadow=true;if(k==="palanca")p.scale.x=-1;g.add(p);g.userData.piezas[k]=p;} // la palanca pasa al lado izquierdo: ahí la alcanza la mano que recarga, sin cruzar el brazo por encima del arma
     if(DENTRO[id]){const c=new THREE.Mesh(G.dentro||(G.dentro=DENTRO[id]()),mFierro);g.add(c);if(id==="cerrojo"){g.userData.piezas.cuerpo=c;c.visible=false;}}
     return g;
   };
