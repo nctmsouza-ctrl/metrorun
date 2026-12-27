@@ -1131,9 +1131,9 @@ _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
 `MJ_:5` `nuevoJuego:7` `mjTecla:17` `mjPaso:25`
 
-## js/juego/torre-cortina.js — 5 KB, 68 líneas
+## js/juego/torre-cortina.js — 6 KB, 74 líneas
 _t: de dónde a dónde va, a lo largo de la puerta (m) · paso: el vano por donde se camina · agarra: dónde cuelga_
-`CTN_:7` `CTN_Q:9` `ctnLugar:17` `ctnFrente:22` `ctnOcupado:25` `ctnCajas:30` `ctnTrabaja:39` `ctnSuelta:59`
+`CTN_:7` `CTN_Q:9` `ctnLugar:17` `ctnFrente:22` `ctnOcupado:25` `ctnCajas:30` `ctnPerro:39` `ctnTrabaja:45` `ctnSuelta:65`
 
 ## js/juego/avanzadas.js — 21 KB, 311 líneas
 _pisos de la torre: MT viene de js/mundo/maipu-pajaritos-mision.js_
