@@ -1,5 +1,5 @@
 // Busca en el mapa armado el borde de arriba y el pie de cada muro que da a la calle, y escribe js/mundo/remates-datos.js (lo lee remates.js). Repetir si cambian edificios.
-// Mismos rayos que fachadas-lugares.js: r es un borde con cielo arriba; z, un muro parejo que llega al suelo; p, dónde cabe un pilar entero (el largo es su alto); c, una franja limpia a 3 m para la cadena de hormigón. Los que miden menos de un metro no van.
+// Mismos rayos que fachadas-lugares.js: r es un borde con cielo arriba; z, un muro parejo que llega al suelo; p, dónde cabe un pilar entero (el largo es su alto); c, una franja limpia a 3 m para la cadena de hormigón; v y d, el borde de abajo y el de arriba de cada ventana (alféizar y dintel). Los que miden menos de un metro no van.
 // Con CONFIG.mundo.remates en 0 mientras se busca: si no, encuentra los que ya puso.
 // Uso: node tools/tester/mesa.js 3072 "?prueba=real&solo&intro=no&hora=17" . 1600   y, con el mapa listo: node tools/remates-lugares.js 3072
 const fs=require("fs"),PIDE=`return await p.evaluate(()=>{if(!window.rmCo){window.rmCo=[];for(let x=-420;x<420;x+=70)for(let z=-520;z<420;z+=70)rmCo.push([x,x+70,z,z+70]);}
@@ -24,6 +24,7 @@ const tile=(X0,X1,Z0,Z1)=>{const mg=14,V=[],M=[],W=[],G=new Map(),x0=X0-mg,x1=X1
  for(const [t,nx,nz,ar] of W){const a=t*9,tx=nz,tz=-nx,D=V[a]*nx+V[a+2]*nz,k=Math.round(Math.atan2(nx,nz)*180)+"|"+Math.round(D*20);let q=N.get(k);if(!q)N.set(k,q={nx,nz,D,T:[]});const e=[0,3,6].map(j=>V[a+j]*tx+V[a+j+2]*tz);q.T.push([Math.min(...e),Math.max(...e)]);}
  for(const q of N.values()){const {nx,nz,D}=q,tx=nz,tz=-nx,C2=new Set();for(const [a,b] of q.T)for(let i=Math.ceil(a/.25);i*.25<=b;i++)C2.add(i);
   const J=[...C2].sort((a,b)=>a-b);let S=null,B=null,K=null,ult=-1e9;const fin=(s,k)=>{if(s&&s.n>=4)rmSa.push([k,(s.a+s.b)/2*.25*tx+nx*D,(s.a+s.b)/2*.25*tz+nz*D,s.y,Math.atan2(nx,nz),(s.b-s.a+1)*.25]);};
+  const VA=new Map(),cierra=(k,q)=>{if(q.b-q.a>=2){const y0=q.y0,y1=q.y1,s={a:q.a,b:q.b,n:9};if(q.s)fin({...s,y:y0},"v");if(q.t)fin({...s,y:y1},"d");}VA.delete(k);};
   for(const i of J){const e=i*.25+.003,x=tx*e+nx*D,z=tz*e+nz*D;if(x<X0||x>=X1||z<Z0||z>=Z1)continue;const kk=Math.round(x*8)+","+Math.round(z*8)+","+Math.round(Math.atan2(nx,nz)*8);if(rmVi.has(kk))continue;rmVi.add(kk);
    const m=y=>{const h=ray(x+nx*.3,y,z+nz*.3,-nx,0,-nz,.36);return !!h&&h[1]===1&&Math.abs(h[0]-.3)<.03;};
    let top=null,gy=null;const dn=ray(x+nx*.35,40,z+nz*.35,0,-1,0,45);if(dn){gy=40-dn[0];if(gy>-1&&gy<3){let y=gy+.4,u=null;for(;y<26;y+=.5)if(m(y))u=y;if(u!=null){for(let f=.25;f>.012;f/=2)if(m(u+f))u+=f;top=u+.01;
@@ -31,13 +32,17 @@ const tile=(X0,X1,Z0,Z1)=>{const mg=14,V=[],M=[],W=[],G=new Map(),x0=X0-mg,x1=X1
      if(top-gy<2.4||ray(x-nx*.06,top+.05,z-nz*.06,0,1,0,40)||ray(x+nx*.05,top+.06,z+nz*.05,-nx,0,-nz,.5))top=null;}}
      else gy=null;}
    const pie=gy!=null&&m(gy+.1)&&m(gy+.3)&&m(gy+.6)?gy:null;
+   // ventanas: muro, hueco o vidrio más adentro, y muro otra vez. Un letrero o un tablero que sobresale no cuenta
+   if(gy!=null){const hu=y=>{const h=ray(x+nx*.3,y,z+nz*.3,-nx,0,-nz,.42);return !h||h[0]>.3&&h[1]!==1;},afina=(a,b)=>{for(let k=0;k<4;k++){const c=(a+b)/2;if(hu(c)===hu(a))a=c;else b=c;}return(a+b)/2;};let ini=null,ant=m(gy+.35);
+    for(let y=gy+.55;y<Math.min(gy+13,top||99);y+=.2){const h=hu(y);if(h&&ini==null&&ant)ini=afina(y-.2,y);else if(!h&&ini!=null){const y1=afina(y-.2,y),ok=m(y1+.06),k=[...VA.keys()].find(k=>{const q=VA.get(k);return q.b===i-1&&Math.abs(q.y0-ini)<.05&&Math.abs(q.y1-y1)<.05;});if(y1-ini>.4&&y1-ini<4){const s=m(ini-.05);if(k!=null){const q=VA.get(k);q.b=i;q.s&&=s;q.t&&=ok;}else VA.set(i+"|"+y.toFixed(1),{a:i,b:i,y0:ini,y1,s,t:ok});}ini=null;}ant=!h&&m(y);}}
+   for(const [k,q] of VA)if(q.b<i)cierra(k,q);
    // pilar: todo el alto limpio y 35 cm a cada lado; cadena: franja limpia a 3 m
    if(top!=null&&pie!=null&&top-gy>3.4&&e-ult>4.6){const px=x,pz=z,lim=(o)=>{for(let y=gy+.15;y<top-.1;y+=.3){const h=ray(px+tx*o+nx*.3,y,pz+tz*o+nz*.3,-nx,0,-nz,.36);if(!h||h[1]!==1||Math.abs(h[0]-.3)>.03)return false;}return true;};if(lim(0)&&lim(-.34)&&lim(.34)){ult=e;rmSa.push(["p",x,z,gy,Math.atan2(nx,nz),top-gy]);}}
    const cad=gy!=null&&(top==null||top-gy>4.2)&&m(gy+2.85)&&m(gy+3)&&m(gy+3.2)?gy+2.9:null;
    if(K&&cad!=null&&i===K.b+1&&Math.abs(cad-K.y)<.04)K.b=i,K.n++;else{fin(K&&K.n>=12?K:null,"c");K=cad!=null?{a:i,b:i,y:cad,n:1}:null;}
    if(S&&top!=null&&i===S.b+1&&Math.abs(top-S.y)<.05)S.b=i,S.n++;else{fin(S,"r");S=top!=null?{a:i,b:i,y:top,n:1}:null;}
    if(B&&pie!=null&&i===B.b+1&&Math.abs(pie-B.y)<.04)B.b=i,B.n++;else{fin(B,"z");B=pie!=null?{a:i,b:i,y:pie,n:1}:null;}}
-  fin(S,"r");fin(B,"z");fin(K&&K.n>=12?K:null,"c");}
+  for(const [k,q] of VA)cierra(k,q);fin(S,"r");fin(B,"z");fin(K&&K.n>=12?K:null,"c");}
  return [M.length,W.length];};
 let nt=0;while(rmCo.length&&performance.now()-T0<55000){const q=rmCo.shift();const o=tile(...q);nt+=o[0];}
 const c={};for(const q of rmSa)c[q[0]]=(c[q[0]]||0)+1;return JSON.stringify({faltan:rmCo.length,c,L:rmCo.length?null:rmSa.map(q=>q.map(v=>typeof v==="number"?+v.toFixed(3):v))});});

@@ -149,7 +149,7 @@ function pzMancha(k,x,y,z,w,d,yaw,col){
 function pzHoja(k,a,b,c,d,col,col2){const q=FOL_UV(k),c1=pzCol(col),c2=pzCol(col2||col);pzP("PZ_HOJ",[a,b,c,d],col,[[q[0],q[1]],[q[2],q[1]],[q[2],q[3]],[q[0],q[3]]],[c1,c1,c2,c2]);}
 // mata: tres tarjetas cruzadas. El color pedido dice si es pasto seco, pasto verde o maleza de hoja ancha
 function pzMata(x,y,z,w,h,col=0xbcc2a4){const a=PZM.R()*3.14;if(SIN_DIBUJO)return;
-  const q=Math.abs(Math.sin(x*12.99+z*78.23)*43758.5)%1,c=pzCol(col),k=c[0]>c[1]*1.02?FOL_C.pastoSeco[0]:q<0.3?FOL_C.maleza[0]:FOL_C.pasto[0],m=Math.max(...c),v=0.8+0.35*q,f=c.map(e=>Math.min(255,lerp(1,e/m,0.45)*v*255)|0),t=f[0]<<16|f[1]<<8|f[2],H=Math.max(h,w*0.45)*1.12;
+  const q=Math.abs(Math.sin(x*12.99+z*78.23)*43758.5)%1,c=pzCol(col),k=c[0]>c[1]*1.02?FOL_C.pastoSeco[0]:q<0.1?FOL_C.maleza[0]:FOL_C.pasto[0],m=Math.max(...c),v=0.8+0.35*q,f=c.map(e=>Math.min(255,lerp(1,e/m,0.45)*v*255)|0),t=f[0]<<16|f[1]<<8|f[2],H=Math.max(h,w*0.45)*1.12;
   for(let i=0;i<3;i++){const g=a+i*1.047,X=Math.cos(g)*w*0.62,Z=Math.sin(g)*w*0.62,s=(i+q*7|0)%2?1:-1;pzHoja(k,[x-X*s,y-0.04,z-Z*s],[x+X*s,y-0.04,z+Z*s],[x+X*s,y+H,z+Z*s],[x-X*s,y+H,z-Z*s],dimc(t,0.55),t);}}
 /* ---------------- barandas ----------------
    P: [[x,y,z],...] por el pie. o: alto, col, paso (entre postes), pas (doble pasamanos), barr (barrotes), malas: probabilidad de módulo dañado */
