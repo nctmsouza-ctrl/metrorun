@@ -55,6 +55,7 @@ const CARA_V="attribute vec4 cvCara;varying vec4 caP,caH;uniform vec4 caB;\n",CA
   z=-.32*J*ba*fr*me+.0045*max(R,0.)*q*exp(-pow(a/.017,2.))-.0012*max(-R,0.)*q;
   transformed+=vec3(x,y,-z);caH=vec4(p.x+x,p.y+y,J,s);}}
  #endif`.replace("_ABRE_",CONFIG.habla.abre.toFixed(4)),CARA_F=`varying vec4 caP,caH;uniform vec4 caA,caB,caD;uniform vec3 caC; // A: grosor y arco de cejas, años (0 a 1), barba · B: pecas, altura de la boca, labios, semilla · D: tinte de los labios · C: color del pelo de la cara
+float caPx=0.;
 float caR(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float caN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(caR(i),caR(i+vec2(1.,0.)),f.x),mix(caR(i+vec2(0.,1.)),caR(i+1.),f.x),f.y);}
 float caG(float v,float s){return exp(-v*v/(2.*s*s));}
@@ -81,7 +82,7 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
 #else
  const bool nu=false;
 #endif
- if((caP.w<.9||caP.w>1.5)&&!nu||caP.z<.0||caP.y<1.345||caP.y>1.6)return;vec2 p=caP.xy;float a=abs(p.x),fr=smoothstep(.0,.05,caP.z),px=fwidth(p.y)+fwidth(p.x),de=1.-smoothstep(.0012,.004,px),lj=1.-smoothstep(.004,.010,px);
+ if((caP.w<.9||caP.w>1.5)&&!nu||caP.z<.0||caP.y<1.345||caP.y>1.6)return;vec2 p=caP.xy;float a=abs(p.x),fr=smoothstep(.0,.05,caP.z),px=caPx,de=1.-smoothstep(.0012,.004,px),lj=1.-smoothstep(.004,.010,px);
  if(lj<=0.)return;
  // las rayas pintadas en el modelo (cejas, arrugas de lápiz) se borran: aquí van dibujadas de verdad
  float cl=dot(c,vec3(.3,.59,.11)),bl=dot(b,vec3(.3,.59,.11)),za=smoothstep(.045,.06,caP.z)*(1.-smoothstep(1.545,1.555,p.y));if(!nu)c=mix(c,b*1.12,za*smoothstep(.93,.72,cl/max(bl,.001))*step(1.38,p.y));
@@ -104,7 +105,8 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
  float v=(a-.0105)/.0455,ce=1.4985+.0115*v-(.0085+.0016*caA.y)*v*v+.0022*caA.y*v,th=.0040*caA.x*(1.-.60*v)*smoothstep(-.12,.02,v)*smoothstep(1.04,.8,v);
  if(v>-.06&&v<1.04&&caP.z>.03){float di=(p.y-ce)/max(th,1e-5);vec2 g=normalize(vec2(sign(p.x)*mix(.35,1.,smoothstep(0.,.35,v)),mix(1.,-.12,smoothstep(0.,.55,v))-.35*di));
   float pl=caPelos(p,g,nu?900.:1250.),bo=(1.-smoothstep(.25,1.4,abs(di)+.35*(caN(p*900.)-.5)))*smoothstep(-.06,.14,v+.10*(caN(p*1100.)-.5));c=mix(c,mix(c,caC,.5),bo*.65);c=mix(c,caC*(.6+.8*pl),bo*.94*mix(.62,smoothstep(.26,.50,pl),de));ru=mix(ru,.85,bo);gr*=1.-bo;if(nu)trE*=1.-.8*bo;}
- // relieve
+ // relieve y boca pintada: solo en la cabeza vieja. La nueva los trae en la malla y en la foto, y de lejos la vieja no los muestra
+#ifndef CABEZA
  if(de>.0){float e=.0003,h=caAlto(pb);vec2 gd=vec2(caAlto(pb+vec2(e,0.))-h,caAlto(pb+vec2(0.,e))-h)/e;float k=fr*de*smoothstep(.028,.05,caP.z)*(nu?.25:1.);n=normalize(n-M*vec3(gd*k,0.));c*=1.-clamp(-h*180.,0.,.30)*k*(nu?.4:1.);}
  // adentro: oscuro al fondo, los dientes de arriba, apenas los de abajo, y la lengua
  if(hu>0.){float x=caH.x,ho=O+U,al=smoothstep(.0,.0016,ym+O)*smoothstep(.0,.0009,U-ym);vec3 d=vec3(.045,.013,.011);
@@ -112,6 +114,7 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
   float di=abs(fract(x/.0078+.5)-.5)*2.,co=mix(1.,smoothstep(1.,.86,di),de),ta=.0068-.0012*smoothstep(.004,.02,abs(x))-.0008*caG(di-1.,.25);vec3 ma=vec3(.60,.53,.43)*(1.-.75*u*u)*mix(.55,1.,co);
   d=mix(d,ma*(.45+.55*smoothstep(0.,.0022,U-ym)),smoothstep(ta,ta-.0007-px*.5,U-ym+.0008)*smoothstep(1.02,.8,abs(u)));d=mix(d,ma*.62,smoothstep(.0021,.0014,ym+O)*smoothstep(.005,.008,ho)*smoothstep(.8,.6,abs(u)));
   c=mix(c,d*(.5+.5*al),hu);ru=mix(ru,.42,hu);gr*=1.-hu;}
+#endif
 }
 `.replace("_REL_",CONFIG.caras.piel.relieve.toFixed(2)).replace("_BRI_",CONFIG.caras.piel.brillo.toFixed(2));
 // lo que cambia de una cara a otra
