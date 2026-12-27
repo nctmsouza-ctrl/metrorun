@@ -1298,8 +1298,11 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       lado: 0.4,       // rad: cuánto pone la cadera de lado
       baja: 0.045,     // m que baja la cadera
       inclina: 0.1,    // rad: tronco hacia adelante
-      mira: [0.42, 0.26], // rad: cuánto baja y ladea la cara hacia la mira de un arma larga
-      paso: 0.15,      // s que demora un pie en acomodarse
+      avanza: 0.34,    // rad: lo más que se dobla el tronco al avanzar apuntando (sin apuntar llega a 0,7)
+      pisada: [0.1, 0.022, -0.8], // avanzando apuntando, en cada pisada: rad que cede el tronco · m que baja el arma · parte del vaivén de la cadera que los hombros llevan al revés
+      mira: [0.5, 0.26, 0.45], // rad: cuánto baja y ladea la cara hacia la mira de un arma larga · parte de eso que baja, sin ladear, con la pistola
+      paso: 0.14,      // s que demora un pie en acomodarse
+      sigue: 0.55,     // en qué parte del paso del primer pie parte el segundo: así los dos terminan junto con el arma
       pies: [[-0.13, -0.2, 0.05], [0.15, 0.17, -0.6]] // izquierdo y derecho: [al lado, atrás (- adelante), giro]
     },
     olvida: 0.5,     // s sin pegar para que la serie parta de nuevo

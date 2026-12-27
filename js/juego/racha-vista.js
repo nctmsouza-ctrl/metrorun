@@ -19,7 +19,7 @@ function rubenFarol(){
   const mancha=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({map:glowTex,color:0xff9a3c,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));
   mancha.rotation.x=-Math.PI/2;mancha.position.y=0.012;g.add(mancha);
   g.scale.setScalar(1.25);
-  g.userData.prende=si=>{halo.visible=mancha.visible=si;vela.material.color.setHex(si?0xffd08a:0x4a4640).multiplyScalar(si?2.2:1);};
+  g.userData.mancha=mancha;g.userData.prende=si=>{halo.visible=mancha.visible=si;vela.material.color.setHex(si?0xffd08a:0x4a4640).multiplyScalar(si?2.2:1);};
   return g;
 }
 // un cartón doblado que se para solo, escrito a plumón: el mismo punto del mapa y para quién es
@@ -38,18 +38,18 @@ function rubenCarton(){
 // lo que habrá en el baúl: al volver con vida o, con la racha ya en su tope, cuántos pendientes faltan para que suba
 function rachaSigue(){
   const A=ciclo.alijo,R=VOL_.racha,r=prog.sal.r+1,sube=r>rachaTope(A)&&rachaTope(A)<R.topeMax,n=R.tramo-(A.pend?.length||0)%R.tramo;
-  return{da:rachaDa(sube?r:Math.min(r,R.topeMax))||{},dice:sube?n>1?"Cierra "+n+" pendientes":"Cierra un pendiente":"Si vuelves",van:sube?R.tramo-n:-1};
+  return{da:rachaDa(r,prog.sal.n+1)||{},dice:sube?n>1?"Cierra "+n+" pendientes":"Cierra un pendiente":"Si vuelves",van:sube?R.tramo-n:-1};
 }
 // un cartón pegado al muro, a la izquierda de los palotes. Queda a la vista también con el baúl cerrado
 function rachaCartel(g,T){
   const {x,y,ancho}=T.cartel,cv=RAV.cvC=document.createElement("canvas"),canto=new THREE.MeshStandardMaterial({color:0x92754c,roughness:0.95});cv.width=1024;cv.height=640;
   RAV.texC=new THREE.CanvasTexture(cv);RAV.texC.colorSpace=THREE.SRGBColorSpace;RAV.texC.anisotropy=8;
-  const m=RAV.cartel=new THREE.Mesh(new THREE.BoxGeometry(ancho,ancho*0.625,0.006),Array.from({length:6},(_,i)=>i===4?new THREE.MeshStandardMaterial({map:RAV.texC,roughness:0.95}):canto));
+  const m=RAV.cartel=new THREE.Mesh(new THREE.BoxGeometry(ancho,ancho*0.625,0.006),Array.from({length:6},(_,i)=>i===4?new THREE.MeshStandardMaterial({map:RAV.texC,roughness:0.95,emissive:0xffc27a,emissiveMap:RAV.texC,emissiveIntensity:0.6}):canto));
   m.position.set(x,y,0.012-T.muro);m.rotation.z=0.035;m.castShadow=m.receiveShadow=true;m.visible=false;g.add(m);
 }
 function updCartel(){
-  const q=rachaSigue(),r=prog.sal.r,tope=rachaTope(ciclo.alijo),k=[q.dice,r,tope,q.van].join();if(k===RAV.claveC)return;RAV.claveC=k;
-  const ids=[...new Set(VOL_.racha.compuerta.flatMap(Object.keys))];
+  const q=rachaSigue(),r=prog.sal.r,tope=rachaTope(ciclo.alijo),k=[q.dice,r,tope,q.van,prog.sal.n].join();if(k===RAV.claveC)return;RAV.claveC=k;
+  const ids=[...new Set([...VOL_.racha.compuerta,...VOL_.racha.siempre].flatMap(Object.keys))];
   Promise.all(ids.map(id=>new Promise(l=>{if(!_isHttp)return l([id]);const o=new Image();o.onload=()=>l([id,o]);o.onerror=()=>l([id]);o.src="img/objetos/"+id+".webp";}))).then(L=>{if(RAV.claveC===k)rachaEscribe(q,r,tope,Object.fromEntries(L));});
 }
 // arriba, lo que sigue; abajo, la escalera entera: lo ya ganado con un visto, lo que sigue encerrado en rojo y el último, más grande
@@ -62,9 +62,13 @@ function rachaEscribe({da,dice,van},r,tope,F){
   c.font="700 "+(T[1]?72:116)+"px "+RAV.letra;T.forEach((q,i)=>c.fillText(q,46,(T[1]?186:236)+i*74,600));fotos(Object.keys(da),656,44,340,262);
   c.strokeStyle=tinta;c.lineCap=c.lineJoin="round";for(let i=0;van>=0&&i<R.tramo;i++){const x=54+i*62;c.lineWidth=6;c.strokeRect(x,288,38,38);if(i<van)rachaVisto(c,x+4,288,38);} // una casilla por pendiente
   c.lineWidth=5;c.beginPath();c.moveTo(40,352);c.quadraticCurveTo(W/2,342,W-40,356);c.stroke();
+  if(r>=R.topeMax){["la próxima","después","y después"].forEach((s,i)=>{ // en el máximo ya no hay escalera: los tres que se turnan
+    const w=W/3,x=i*w;fotos(Object.keys(rachaDa(r,prog.sal.n+1+i)),x+34,382,w-68,150);c.fillStyle=c.strokeStyle=i?tinta:rojo;c.textAlign="center";c.font="700 52px "+RAV.letra;c.fillText(s,x+w/2,616,w-50);
+    if(!i){c.lineWidth=10;c.beginPath();c.ellipse(x+w/2,462,w/2-14,104,0.03,0.3,6.75);c.stroke();}
+  });RAV.texC.needsUpdate=true;RAV.cartel.visible=true;return;}
   // lo ganado, chico; el último, el doble
-  const n=R.compuerta.length,va=r<tope?r:Math.min(tope,n-1),peso=R.compuerta.map((_,i)=>i===n-1?2.1:i===va?1.25:i<r?0.6:1),u=(W-32)/peso.reduce((a,b)=>a+b);let x=16;
-  R.compuerta.forEach((q,i)=>{
+  const D=Array.from({length:R.topeMax},(_,i)=>rachaDa(i+1,prog.sal.n+i+1-r)),n=D.length,va=r<tope?r:Math.min(tope,n-1),peso=D.map((_,i)=>i===n-1?2.1:i===va?1.25:i<r?0.6:1),u=(W-32)/peso.reduce((a,b)=>a+b);let x=16;
+  D.forEach((q,i)=>{
     const w=u*peso[i],ya=i<r&&i!==va,sigue=i===va,gran=i===n-1;if(!ya){c.filter="brightness(1.4)";fotos(Object.keys(q),x+3,gran?384:404,w-6,gran?160:130);c.filter="none";}
     c.fillStyle=c.strokeStyle=sigue?rojo:tinta;c.textAlign="center";c.font="700 "+(gran||sigue?74:56)+"px "+RAV.letra;c.fillText(i+1,x+w/2,612);
     if(sigue){c.lineWidth=10;c.beginPath();c.ellipse(x+w/2,496,w/2-3,128,0.04,0.3,6.75);c.stroke();}else if(ya){c.lineWidth=10;rachaVisto(c,x+w/2-28,440,56);}
@@ -114,7 +118,10 @@ function rachaInstalar(){ // una vez, al crear las escenas
   // el calor que sale de adentro, en la tapa y en el muro
   const luz=RAV.luz=new THREE.Group(),brasa=glow(0xffb45c,1.25,0.95,0.55),muro=new THREE.Mesh(new THREE.PlaneGeometry(2.7,2.3),new THREE.MeshBasicMaterial({map:glowTex,color:0xff9a3c,transparent:true,opacity:0.42,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));
   muro.material.color.multiplyScalar(2.8);brasa.position.set(0.02,0.5,-0.2);muro.position.set(0,0.9,-T.muro);luz.add(brasa,muro);g.add(luz);
-  const f=rubenFarol();f.position.set(-0.68,0,0.12);g.add(f); // en el piso, al lado: sigue prendido con el baúl cerrado
+  // colgado de un clavo sobre el cartón: sigue prendido con el baúl cerrado y se ve desde la escalera
+  const [fx,fy]=T.cartel.farol,f=rubenFarol(),clavo=new THREE.Mesh(new THREE.CylinderGeometry(0.005,0.005,0.13,8),new THREE.MeshStandardMaterial({color:0x5b5a55,roughness:0.5,metalness:0.8}));
+  f.position.set(fx,fy,0.105-T.muro);f.userData.mancha.position.y=0.012-fy/f.scale.y;clavo.rotation.x=Math.PI/2;clavo.position.set(fx,fy+0.312,0.06-T.muro);g.add(f,clavo);
+  const lava=new THREE.Mesh(new THREE.PlaneGeometry(2.5,2.3),muro.material.clone());lava.material.opacity=0.42;Object.assign(lava.material,{polygonOffsetFactor:0,polygonOffsetUnits:-2});lava.position.set(fx,fy-0.1,0.004-T.muro);g.add(lava);
   const cv=RAV.cv=document.createElement("canvas");cv.width=1024;cv.height=640;RAV.tex=new THREE.CanvasTexture(cv);RAV.tex.anisotropy=8;RAV.tex.colorSpace=THREE.SRGBColorSpace;
   const p=new THREE.Mesh(new THREE.PlaneGeometry(2,1.25),new THREE.MeshStandardMaterial({map:RAV.tex,transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6}));p.position.set(0,1.42,-T.muro);p.receiveShadow=true;g.add(p);
   const b=RAV.brillo=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.7),muro.material.clone());b.position.set(-0.05,1.12,-T.muro);b.visible=false;g.add(b); // pegada al muro, por detrás de los palotes
