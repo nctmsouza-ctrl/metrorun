@@ -115,9 +115,9 @@ function ctnCuerpo(K,m,dt){
     const a=_coV[0].set(T.o.position.x+rx*s*CTNV.ancho,T.o.position.y,T.o.position.z+rz*s*CTNV.ancho);C.en(t0+dt0*1.1,0,0.004,_coV[1]);a.lerp(_coV[1],u);a.y+=0.05*Math.sin(Math.PI*u);if(u>0&&u<1)a.addScaledVector(_coV[2].set(fx,0,fz),-0.09*Math.sin(Math.PI*u));
     // arriba: puño cerrado con la palma hacia la cortina · abajo: la palma encima de la barra
     const baja=suave(clamp((m.b-0.3)/0.4,0,1)),F=_coV[2].set(fx*lerp(0.25,0.95,baja)-rx*s*0.1,lerp(0.97,-0.12,baja),fz*lerp(0.25,0.95,baja)-rz*s*0.1).normalize(),N=_coV[3].set(fx*(1-baja),-0.25-baja,fz*(1-baja)).normalize();
-    N.addScaledVector(F,-N.dot(F)).normalize();const Q=ctnMano(_coH[2],F,N,s),W=a.addScaledVector(F,-0.078*e).addScaledVector(N,-0.03*e);
+    N.addScaledVector(F,-N.dot(F)).normalize();const Q=ctnMano(_coH[2],F,N,s),W=a.sub(_coB.set(-s*K.agI.x,K.agI.y,K.agI.z).multiplyScalar(e).applyQuaternion(Q)); // el fierro, en el hueco de la palma de cada personaje
     m.falta=Math.max(s<0?0:m.falta,_coA.copy(W).distanceTo((s>0?K.armR:K.armL).sh.getWorldPosition(_coB))-20.6*V*e);
-    tirAlcanza(K,s,W,Q,[0.75,lerp(-0.2,-0.6,baja),lerp(0.5,0.25,baja)],w,K.torso);MANOS.pide(K,s,u>0.05&&u<0.95?"abierta":"puno",0.85*w);
+    tirAlcanza(K,s,W,Q,[0.75,lerp(-0.2,-0.6,baja),lerp(0.5,0.25,baja)],w,K.torso);MANOS.pide(K,s,m.w<0.7||u>0.05&&u<0.95?"abierta":"puno",w);
   }
 }
 // después de animar los cuerpos (bucle.js)
@@ -194,7 +194,7 @@ function ctnRadio(dt){
 AVZ.usos.push({...AVZ_.radio,height:1.5,propia:true,mision:true,txt:"ESCUCHAR LA RADIO DEL SUELO",fn:()=>avzUsar("radio"),si:()=>AVZ.on&&avzGanada(AVZ.a)&&!AVZ.a.radio});
 
 /* ---- la cámara ---- mientras se baja se ve el cuerpo entero, también si se juega en primera persona: se acerca y se abre hacia el costado con más espacio */
-const CTN_CAM={giros:[0.95,0.75,0.55,0.35,0.15],lejos:2.3,pitch:0.1,s:1.1}; // rad que se puede abrir, de más a menos · m · rad · s en que se acomoda; después manda el jugador
+const CTN_CAM={giros:[0.95,0.75,0.55,0.35,0.15],lejos:1.85,pitch:0.1,s:1.1}; // rad que se puede abrir, de más a menos · m · rad · s en que se acomoda; después manda el jugador
 function ctnGiro(m){ // el giro que deja la cámara más lejos sin toparse; a igual distancia, el más abierto y el lado de donde ya venía
   const q=CTN_Q[m.id],p=ctnPunto(q,q.agarra[m.k],CTN_D+(m.fuera?1:-1)*CTN_.cerca),va=giroCorto(cam.yaw-m.g)<0?-1:1;let mejor=-1,g=0;
   const l=CTN_CAM.lejos+0.3,L=qBoxes(p.x-l,p.x+l,p.z-l,p.z+l).slice(),dentroCaja=(b,x,y,z)=>x>b.x0-0.26&&x<b.x1+0.26&&y>b.y0-0.26&&y<b.y1+0.26&&z>b.z0-0.26&&z<b.z1+0.26; // lo mismo que mira updCamera
@@ -206,7 +206,8 @@ function ctnGiro(m){ // el giro que deja la cámara más lejos sin toparse; a ig
 }
 function ctnCamara(dt){
   const q=CTN.L.find(q=>q[0]===0),m=q&&CTN.cuerpos.get(CUERPO);
-  if(!!q!==CTN.va){CTN.va=!!q;CTN.mira=q?CTN_CAM.s:0;CTN.giro=null;cam.tope=q?CTN_CAM.lejos:0;if(q&&FP){CTN.fp=true;FP=false;cam.curDist=0.5;}else if(!q&&CTN.fp){CTN.fp=false;FP=true;}}
+  if(cam.tope&&!q&&!CTN.cuerpos.has(CUERPO)){cam.tope=0;if(CTN.fp){CTN.fp=false;FP=true;}} // se aleja, o vuelve a primera persona, recién cuando ya se paró
+  if(!!q!==CTN.va){CTN.va=!!q;CTN.mira=q?CTN_CAM.s:0;CTN.giro=null;if(q)cam.tope=CTN_CAM.lejos;if(q&&FP){CTN.fp=true;FP=false;cam.curDist=0.5;}}
   if(q&&m&&(CTN.mira-=dt)>0){
     if(CTN.giro==null)CTN.giro=ctnGiro(m);
     const k=1-Math.exp(-5*dt);cam.yaw+=giroCorto(m.g+CTN.giro-cam.yaw)*k;cam.pitch+=(CTN_CAM.pitch-cam.pitch)*k;

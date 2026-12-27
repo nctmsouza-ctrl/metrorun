@@ -127,7 +127,7 @@ function updAgua(dt){
   if(paused)return;
   if(G.calle.visible&&G.nivel>0.3&&st.onGround&&st.y<G.suelo+0.5&&Math.hypot(st.vx,st.vz)>1.5&&!enPozo(st.x,st.z)&&(AGV.pasos-=dt)<0){AGV.pasos=0.3;puff(st.x,G.calle.position.y+0.05,st.z,5,0xb8c8be,2.2,2);sfx("charco",{v:0.7});}
   if(calma){ // gotas y tu respiración
-    if((AGV.gota-=dt)<0){AGV.gota=1.1+Math.random()*2.2;sfx("drip");}
+    if((AGV.gota-=dt)<0){AGV.gota=1.1+Math.random()*2.2;{const g=Math.random()*6.283,r=3+Math.random()*7;sfxEn("drip",{x:st.x+Math.cos(g)*r,z:st.z+Math.sin(g)*r},40,1.4);}}
     if((AGV.aire-=dt)<0){AGV.dentro=!AGV.dentro;AGV.aire=AGV.dentro?1.5:2.1;_noiseBurst(AGV.dentro?0.8:1.1,AGV.dentro?900:620,"bandpass",1.3,0.016+0.012*e.susto,AGV.dentro?1500:380);}
   }
 }

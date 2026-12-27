@@ -182,5 +182,5 @@ function ahoApoyos(e,dt,marcha,largo,K,suelta,junta){
 }
 function ahoPisa(e,f,i,k=1){charcoPie(f.p.x,f.p.y,f.p.z,0,0,1.2+0.8*k,0.4);
   const d=Math.hypot(st.x-f.p.x,st.z-f.p.z);if(d>60)return;const v=k*clamp(1.2-d/60,0,1);
-  sfx("chapoteo",{v:v*0.5,jefe:1});sfx("pisada",{v:v*0.5,jefe:1});sfx("arrastra",{v});if(Math.random()<0.6)puff(f.p.x,f.p.y+0.1,f.p.z,3,0x2a3420,1.2,0.6);if(d<16)ariRetumba(e,0.08*k,16);
+  audDesde({x:f.p.x,y:f.p.y,z:f.p.z},()=>{sfx("chapoteo",{v:v*0.5,jefe:1});sfx("pisada",{v:v*0.5,jefe:1});sfx("arrastra",{v});});if(Math.random()<0.6)puff(f.p.x,f.p.y+0.1,f.p.z,3,0x2a3420,1.2,0.6);if(d<16)ariRetumba(e,0.08*k,16);
 }

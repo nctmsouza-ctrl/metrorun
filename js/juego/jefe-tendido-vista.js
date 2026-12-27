@@ -214,7 +214,7 @@ function tendidoAnima(e,dt){
   if((a.acc==="chispazo"||a.acc==="derribado"&&Math.random()<0.3)&&Math.random()<0.4){h.cuerpo.getWorldPosition(_tW);puff(_tW.x+simRR(-2,2),_tW.y+simRR(0,3),_tW.z+simRR(-2,2),3,0xcfeaff,4,3,12,0.15);}
   tenLatigo(e,K,t);
   // zumbido de fondo: más fuerte cerca
-  if((m.hum=(m.hum??0)-dt)<0&&vivo){m.hum=1.1;const d=Math.hypot(st.x-B.x,st.z-B.z,st.y-B.y);if(d<55){const v=clamp(1-d/55,0,1);sfx("zumbido",{v:v*0.8,d:1.2});if((m.arr=(m.arr||0)+1)%7===3&&a.acc==="anda")sfx("arrullo",{v});}}
+  if((m.hum=(m.hum??0)-dt)<0&&vivo){m.hum=1.1;const d=Math.hypot(st.x-B.x,st.z-B.z,st.y-B.y);if(d<55){const v=clamp(1-d/55,0,1);sfx("zumbido",{v:v*0.8,d:1.2,en:e});if((m.arr=(m.arr||0)+1)%7===3&&a.acc==="anda")sfx("arrullo",{v,en:e});}}
 }
 // los hilos de corriente que saltan de la descarga a las costillas; más seguido mientras más cargado
 const _chP=Array.from({length:8},()=>new THREE.Vector3());
