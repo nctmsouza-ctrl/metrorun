@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 14 KB, 100 líneas
+## js/config-volver.js — 15 KB, 103 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -672,9 +672,9 @@ _prado poniente: del borde de la terraza (0,15) al murete que baja hacia las gra
 _pabellón: nave de 9 x 14,8 m. reja: lado abierto, "n" o "s"_
 `PZN:4` `pzPabellon:7` `pzQuiebre:52` `pzBajada:57` `plazaAccesos:82`
 
-## js/mundo/cierre-pm01.js — 13 KB, 129 líneas
+## js/mundo/cierre-pm01.js — 13 KB, 134 líneas
 _lo que choca a una Pesadilla: lo de todos, más el recinto entero_
-`CIERRE:6` `qMob:16` `cierreEcha:22` `CIE:30` `cierreTramo:32` `cierreOfrece:51` `cierreSacos:55` `cierreInstalar:59` `cierreCompuerta:64` `cierreTecho:83` `cierreHoja:90` `cierreMueve:99` `cierrePM01:105`
+`CIERRE:6` `qMob:16` `cierreEcha:22` `CIE:30` `cierreTramo:32` `cierreOfrece:51` `cierreSacos:55` `cierreInstalar:59` `cierreCompuerta:64` `cierreTecho:83` `cierreHoja:90` `cierreMueve:99` `cierreAcopio:106` `cierrePM01:110`
 
 ## js/mundo/maipu-plaza-metro-mobiliario.js — 15 KB, 125 líneas
 _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hacia +x local_
@@ -909,9 +909,9 @@ _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la
 ## js/juego/caras-tabla.js — 2 KB, 4 líneas
 `CARAS_TABLA:3`
 
-## js/juego/caras.js — 30 KB, 258 líneas
+## js/juego/caras.js — 32 KB, 273 líneas
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
-`CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:132` `peloPartes:140` `peloAlisa:150` `peloHebras:162` `peloMat:169` `bigoteNace:178` `bigotePega:200` `peloArma:205` `peloPone:211` `peloViste:252`
+`CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:132` `peloPartes:140` `peloAlisa:150` `peloHebras:162` `peloMat:169` `bigoteNace:178` `bigotePega:200` `peloArma:205` `trenzaVieja:212` `peloPone:226` `peloViste:267`
 
 ## js/juego/cabeza.js — 35 KB, 263 líneas
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
@@ -920,7 +920,7 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 77 KB, 484 líneas
+## js/juego/cortes.js — 77 KB, 486 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
 `CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `cascoMete:105` `vidrioHunde:126` `viseraSube:131` `CAP:142` `capuchaBusca:143` `capuchaCraneo:150` `capuchaAlisa:156` `capuchaPelo:167` `capuchaRuedo:174` `capuchaCinta:194` `capuchaCose:201` `filtrosBusca:209` `filtroRejilla:227` `gomaBusca:245` `gomaParche:251` `valvulaBusca:257` `valvulaArma:265` `lentesBusca:275` `lentesArma:284` `gorroFino:305` `corteGorro:395` `COLETA:426` `coletaViste:427` `CORTE_FLECO:432` `cortePone:433`
 
@@ -1911,9 +1911,13 @@ _trazos de cada letra: alto 1, desde abajo a la izquierda_
 _---- la hoja del portón: óxido, pintura vieja y brochazos. Sin esto es lata pelada y la linterna la quema_
 `PAT:4` `patioHoja:6` `patioPintaHoja:15` `PAT_ROPA:21` `patioTela:26` `patioPrenda:33` `patioLonaTex:40` `patioLona:50` `patioInstalar:57` `patioHumo:70` `updPatio:74`
 
-## js/juego/llegada-vista.js — 8 KB, 62 líneas
+## js/juego/acopio-vista.js — 5 KB, 36 líneas
+_el alto de la lona en (u,v) de 0 a 1: plano entre las puntas de los palos, vencido al medio y con un pliegue q_
+`ACO:4` `acopioAlto:6` `acopioLona:9` `acopioInstalar:15` `updAcopio:31`
+
+## js/juego/llegada-vista.js — 10 KB, 72 líneas
 _dónde va cada mano en el muro, en m desde el centro: [x, y, giro, tamaño, zurda, color]. Las primeras quedan a_
-`LLG:5` `llegadaManos:7` `llegadaMano:13` `LLG_LETRA:23` `llegadaLetras:24` `llegadaPinta:31` `llegadaRendija:38` `llegadaInstalar:44` `updLlegada:57`
+`LLG:5` `llegadaManos:7` `llegadaMano:13` `LLG_LETRA:23` `llegadaLetras:24` `llegadaGasta:34` `llegadaPinta:41` `llegadaRendija:48` `llegadaInstalar:54` `updLlegada:67`
 
 ## js/juego/recibe-caja.js — 5 KB, 56 líneas
 _cajón de tablas con dos asas de cuerda, la base en el origen_
