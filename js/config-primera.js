@@ -40,8 +40,9 @@ CONFIG.primera = {
     adelanta: [0.55, 0.2], // desde cuántos m la cadera se va hacia adelante, y cuánto (m)
     aparta: [0.13, -0.12], // m que se corre además el arma de la vista cuando la mano va hacia su lado
     aparato: 1.05, junto: 1, apoya: 0.26, mira: 1, // máquinas y tableros: m a los que llega la mano, m entre lo que toca y lo que se usa, s apoyada (más si se mantiene la tecla), rad hacia el lado que se ve
-    piel: 0.012, recuesta: 0.6, dedo: 0.1, // m de la palma a la superficie, rad que se recuesta en una pared, y de la palma al botón que aprieta el índice
-    chica: 0.42, alturas: [1.12, 0.95, 1.3, 0.75, 0.5, 0.3], abanico: [0, 0.22, -0.22, 0.45, -0.45], puntos: 240000 // m y rad de los rayos que buscan dónde apoyarse; más vértices que esto no se revisa · chica: radio (m) de lo que se puede llevar en una mano
+    hueco: 0.03, talon: 0.07, abarca: 0.035, lata: 0.048, // m del centro del agarre a la palma, cuánto se separa el talón de la mano recostada, y hasta qué fondo abarca una cosa · lata: radio de lo que toma de costado, como un vaso
+    piel: 0.004, recuesta: 0.75, pared: 1.4, dedo: 0.1, // m de la palma a la superficie, rad que se recuesta en una pared, y de la palma al botón que aprieta el índice
+    chica: 0.42, alturas: [1.12, 1.4, 1.25, 0.95, 0.75, 0.5, 0.3], abanico: [0, 0.22, -0.22, 0.45, -0.45], puntos: 240000 // m y rad de los rayos que buscan dónde apoyarse; más vértices que esto no se revisa · chica: radio (m) de lo que se puede llevar en una mano
   },
   // recargar no dura ni más ni menos (eso está en CONFIG.armas): cambia cómo se ve
   recarga: {

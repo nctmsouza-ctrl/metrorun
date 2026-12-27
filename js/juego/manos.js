@@ -22,6 +22,7 @@ const MANOS=(()=>{
   P.rollo=[0, -10,14,20,18, -3,26,38,22, 1,30,40,24, 5,32,40,24, 9,32,38,24];     // rodeando un rollo de venda o un cargador
   P.pinza=[0, 4,24,24,18, -2,38,42,24, 1,44,46,28, 5,58,60,34, 9,62,60,34];      // un cartucho entre el pulgar y dos dedos
   P.indice=[0, 2,22,30,24, -4,4,6,5, 2,52,66,40, 6,58,70,42, 10,60,70,42];     // apretando un botón: el índice estirado y los demás recogidos
+  P.estira=[0, -24,-8,0,0, -9,-26,-6,-4, 0,-26,-6,-4, 8,-26,-6,-4, 16,-24,-6,-4]; // lo más abierta que da: desde aquí cada dedo se cierra hasta tocar (tocaDedos)
   P.puno=MANOS_TABLA.tubo.d;
   const estilo=voc=>{const d=C.de[voc];return d&&hasModel("mano_"+d[0])&&!/[?&]procedural/.test(location.search)?d:null;};
   // las dos manos en una malla: los 16 huesos de la derecha y los 16 de la izquierda, en espejo
