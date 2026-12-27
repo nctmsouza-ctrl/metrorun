@@ -2,7 +2,7 @@
    Regla: ninguno se juega como otro. Cada uno trae su "modo", que sale de lo que esa persona dejó a medias (reglas en js/juego/pendientes-modos.js), y quien lo entiende puede cerrarlo sin pelear o peleando mucho menos.
      la: la cosa, con su artículo · sinLugar: la regla ya dice adónde ir
      puerta: [x, z, cómo se ve la entrada desde afuera], a pie y mirada en capturas; se dice al llegar (tabPuerta, tablero.js). Lo usan también los encargos y las misiones de la base
-     regla: qué hay que hacer, en una frase (el aviso al recogerlo y el tablero) · cosa: lo que se ve y se lleva (pendientes-cosas.js) · prop: el mueble donde está o donde queda · al: otro mueble al lado, corrido x m · junto: lo que hay al lado y choca, como en config-piezas.js (el maniquí de Marta) · en: [x, alto (null: encima), z, inclinación, tamaño] de la cosa en el mueble
+     regla: qué hay que hacer, en una frase (el aviso al recogerlo y el tablero) · cosa: lo que se ve y se lleva (pendientes-cosas.js) · prop: el mueble donde está o donde queda · al: otro mueble al lado, corrido x m · junto: lo que hay al lado y choca, como en config-piezas.js (el maniquí de Marta) · an: medio ancho, para dejar el farol al lado · en: [x, alto (null: encima), z, inclinación, tamaño] de la cosa en el mueble
    Los puntos salen del mapa real: que se llegue a pie, se vean y no estén metidos en un muro lo revisa tests/zonas.js. Script clásico: va después de config-volver.js. */
 "use strict";
 CONFIG.volver.pendiente={
@@ -54,7 +54,7 @@ CONFIG.volver.pendiente={
         modo:"silencio",la:"el reloj de pulsera",cosa:"reloj",
         regla:"Hay Pesadillas velando: entren agachados y sin disparar.",
         pide:"Elena Vidal, relojera. Se le murió el marido y pidió un día para arreglarle el reloj. El día se le hizo corto.",
-        deja:{nombre:"RELOJ DE PULSERA",lugar:"la relojería",prop:"cajon",x:-91.6,y:0.15,z:-65.6,giro:3.14},
+        deja:{nombre:"RELOJ DE PULSERA",lugar:"la relojería",prop:"escritorio",an:0.52,x:-91.6,y:0.15,z:-65.6,giro:3.14},
         halla:"Anda. Lo dejó en hora con el velorio, y el velorio era al sur de la plaza. Ahí todavía velan. Entren con respeto.",
         iba:{nombre:"PONERLE EL RELOJ",lugar:"el velatorio",puerta:[17.2,95.4,"Es donde dice FUNERARIA."],prop:"banca",x:23.73,y:0.15,z:94.59,giro:-1.57},
         fin:"Llegó tarde, pero llegó. Ya no se oye andar a nadie ahí adentro."},
@@ -70,7 +70,7 @@ CONFIG.volver.pendiente={
         modo:"limpio",la:"el vestido terminado",cosa:"vestido",
         regla:"Que no golpeen a quien lo lleva: con tres manchas hay que ir por otro.",
         pide:"Marta Ibáñez cosía por encargo. Le quedaba un vestido por entregar, y nunca entregó tarde.",
-        deja:{nombre:"VESTIDO TERMINADO",lugar:"la lavandería",puerta:[85.9,102.2,"Es la casita de muro descascarado, con la puerta café."],prop:"maletas",x:86.69,y:0.15,z:102.49,giro:0},
+        deja:{nombre:"VESTIDO TERMINADO",lugar:"la lavandería",puerta:[85.9,102.2,"Es la casita de muro descascarado, con la puerta café."],prop:"planchar",an:0.75,x:86.84,y:0.15,z:102.5,giro:0},
         halla:"Está planchado y con el nombre prendido. Era para un sábado. Lo esperaban en la tienda de ropa, al poniente de la plaza.",
         iba:{nombre:"ENTREGAR EL VESTIDO",lugar:"la tienda de ropa",puerta:[-24.6,-110.8,"Es el local donde dice ROPA, frente a la baranda."],prop:"silla",junto:{a:-0.62,b:0.1,caja:[0.38,1.5,0.38]},x:-25.14,y:0.15,z:-115.04,giro:-1.57},
         fin:"Entregado. En el papel decía: pagado, no cobrar de nuevo."},
@@ -78,7 +78,7 @@ CONFIG.volver.pendiente={
         modo:"cual",la:"la foto del elenco",cosa:"foto",espejos:[{x:60.76,y:0.2,z:-187.04,giro:3.14},{x:57.96,y:0.2,z:-187.04,giro:3.14},{x:55.16,y:0.2,z:-187.04,giro:3.14}],
         regla:"Cuélguenla en el espejo que tiene la marca de la foto que sacaron.",
         pide:"Camilo Rojas sacó la última foto de la compañía de teatro. Prometió llevarla antes de la función.",
-        deja:{nombre:"FOTO DEL ELENCO",lugar:"el estudio fotográfico",puerta:[-24.6,-117.7,"Es el local del rincón, donde termina la baranda."],prop:"mesita",x:-25.34,y:0.15,z:-123.5,giro:-1.57},
+        deja:{nombre:"FOTO DEL ELENCO",lugar:"el estudio fotográfico",puerta:[-24.6,-117.7,"Es el local del rincón, donde termina la baranda."],prop:"mesita",junto:{a:-0.78,b:0.12,caja:[0.4,1.4,0.4]},an:0.42,x:-25.34,y:0.15,z:-123.5,giro:-1.57},
         halla:"Son once en la foto, y uno sale movido porque se estaba riendo. Estuvo pegada en su espejo, en el teatro: quedó la marca de la cinta.",
         iba:{nombre:"COLGAR LA FOTO",lugar:"el camarín del teatro",puerta:[33.4,-190.8,"Es el teatro. La puerta está entre los paneles de madera."],prop:"",x:61.16,y:0.15,z:-187.3,giro:3.14},
         fin:"Quedó en el espejo. Por atrás decía: para que no se nos olvide que estuvimos."},
@@ -94,7 +94,7 @@ CONFIG.volver.pendiente={
         modo:"junta",la:"la caja de ventas",cosa:"caja",puntos:[{id:"a",x:-27.1,y:0.15,z:-76.4},{id:"b",x:-32.2,y:0.15,z:-70.4},{id:"c",x:-34.5,y:0.15,z:-78},{id:"d",x:-33,y:0.15,z:-66}],
         sinLugar:1,regla:"Junten los cuatro fajos botados en el mall chico y después lleven la caja a la bóveda del banco.",
         pide:"A Gladys Araya la culparon de una caja que no cuadraba. Volvió de noche a contarla de nuevo.",
-        deja:{nombre:"CAJA DE VENTAS",lugar:"la joyería",puerta:[-11.9,-68,"Se entra al mall chico desde la calle, entre las carpas azules."],prop:"cajon",x:-29.1,y:0.15,z:-78,giro:1.57},
+        deja:{nombre:"CAJA DE VENTAS",lugar:"la joyería",puerta:[-11.9,-68,"Se entra al mall chico desde la calle, entre las carpas azules."],prop:"mostrador",an:0.58,x:-29.1,y:0.15,z:-78,giro:1.57},
         halla:"La cuenta está bien hecha. Falta juntar la plata que se cayó. El que la acusó trabajaba en el banco, en la bóveda.",
         iba:{nombre:"DEJAR LA CUENTA",lugar:"la bóveda del banco",prop:"escritorio",x:213.44,y:0.15,z:-130.36,giro:0},
         fin:"La cuenta quedó arriba del escritorio, a la vista. No faltaba un peso."},
@@ -102,7 +102,7 @@ CONFIG.volver.pendiente={
         modo:"arma",la:"los barrotes de la cuna",cosa:"barrotes",
         regla:"Armarla hace ruido y llama Pesadillas. Si paran, dejan de venir.",
         pide:"Patricio Leiva hacía una cuna. Le faltaba lijar un lado. Los vecinos oyeron la lija tres noches después de que murió.",
-        deja:{nombre:"BARROTES DE LA CUNA",lugar:"la carpintería",prop:"baul",x:48.98,y:0.15,z:117.56,giro:-1.57},
+        deja:{nombre:"BARROTES DE LA CUNA",lugar:"la carpintería",prop:"bancocarp",en:[0,null,0.055,0],an:0.7,x:48.98,y:0.15,z:117.56,giro:-1.57},
         halla:"Están lijados. Todos. La casa queda al norte de la plaza.",
         iba:{nombre:"ARMAR LA CUNA",lugar:"la casa de Patricio",puerta:[222.1,-187.5,"Es la casa chica de techo rojo, bajo el árbol."],prop:"cuna",x:217.94,y:0.15,z:-183.05,giro:3.14},
         fin:"Hay un nombre tallado por dentro, donde nadie lo iba a ver."},
