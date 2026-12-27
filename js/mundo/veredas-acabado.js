@@ -22,13 +22,13 @@ function vrSombrea(m,defs,color,fin){
 }
 // pastelones: tono e inclinación por pieza; uno de cada doce trizado, alguno oscuro y húmedo; mugre ancha encima
 const VR_GL_BAL=`vec2 vrC=floor(vrM/VR_P),vrF=fract(vrM/VR_P)-.5;float a=vrH(vrC),b=vrH(vrC+17.3);
-float vL=dot(texture2D(map,vUv).rgb,vec3(.333)),jn=1.-smoothstep(.06,.26,vL);diffuseColor.rgb*=.9+.18*a;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,1.,.93),step(.6,b));
+float fw=length(fwidth(vrM));float vL=dot(texture2D(map,vUv).rgb,vec3(.333)),jn=1.-smoothstep(.06,.26,vL);diffuseColor.rgb*=.9+.18*a;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,1.,.93),step(.6,b));
 // a tramos la junta quedó rellena de polvo y se borra: así la cuadrícula no se lee pareja en toda la cuadra
 float ll=smoothstep(.36,.62,vrN(vrM*.31+21.)*.7+vrN(vrM*1.4+2.)*.3);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv,6.).rgb*diffuse*(.86+.16*a),jn*ll*.8);jn*=1.-.85*ll;
 // en las juntas hay tierra, y a manchones musgo; donde se junta el barro el pastelón casi no se distingue
 vec3 vT=vec3(.34,.28,.2)*(.7+.6*vrN(vrM*6.));vT=mix(vT,vec3(.17,.2,.08),smoothstep(.5,.7,vrN(vrM*.45+60.)));diffuseColor.rgb=mix(diffuseColor.rgb,vT,jn*.85);
 float bar=smoothstep(.56,.76,vrN(vrM*.21+11.)*.65+vrN(vrM*1.3+3.)*.25+vrN(vrM*5.)*.1);diffuseColor.rgb=mix(diffuseColor.rgb,vT*1.15,bar*.75);
-if(b>.91){vec2 d=vec2(cos(a*6.28),sin(a*6.28));float q=abs(dot(vrF,d)+(vrN(vrM*9.)-.5)*.22);diffuseColor.rgb*=.3+.7*smoothstep(.008,.03,q);}
+if(b>.91){vec2 d=vec2(cos(a*6.28),sin(a*6.28));float q=abs(dot(vrF,d)+(vrN(vrM*9.)-.5)*.22);diffuseColor.rgb*=1.-.7*(1.-smoothstep(.008,.03+fw*1.5,q))*.02/(.02+fw);}
 // parches de cemento de los arreglos, cada uno tapa varios pastelones; y pastelones que se sacaron: queda el hoyo de tierra, con sombra en dos bordes
 vec2 pC=floor(vrC/vec2(6.,5.)),pF=vrC-pC*vec2(6.,5.)+vrF+.5,p0=floor(vec2(vrH(pC+5.1),vrH(pC+8.7))*2.),p1=p0+2.+floor(vec2(vrH(pC+2.3),vrH(pC+3.9))*2.99),pD=min(pF-p0,p1-pF);
 float pa=step(.8,vrH(pC+31.7))*smoothstep(-.02,.05,min(pD.x,pD.y)+(vrN(vrM*7.)-.5)*.16);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.73,.69)*(.7+.36*vrN(vrM*1.1+4.)+.2*vrN(vrM*17.)),pa*.95);
@@ -46,8 +46,13 @@ diffuseColor.rgb*=.82+.4*vrN(vrM*2.7);vrInc=vec2(vrN(vrM*1.3)-.5,vrN(vrM*1.3+31.
 const VR_GL_TIE=`float a=vrN(vrM*.13)*.55+vrN(vrM*.9+5.)*.45;diffuseColor.rgb*=mix(.7,1.22,smoothstep(.25,.75,a));
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.98,.6),smoothstep(.58,.74,vrN(vrM*.3+70.))*.7);
 vrMoja=smoothstep(.42,.2,a)*.35;vrInc=vec2(vrN(vrM*1.1)-.5,vrN(vrM*1.1+31.)-.5)*.28;`;
-// solera: cada bloque con su tono; abajo, la línea de barro
-const VR_GL_SOL=`float a=vrH(vec2(floor(vrM.x),3.));diffuseColor.rgb*=.78+.4*a;diffuseColor.rgb*=mix(.6,1.,smoothstep(.0,.35,vUv.y+(vrN(vrM*3.)-.5)*.2));diffuseColor.rgb*=.85+.3*vrN(vrM*.6);`;
+// solera: cada bloque con su tono y los cantos comidos. En la cuneta (v bajo .14) se junta barro que tapa la zarpa a tramos, y trepa por la cara con musgo
+const VR_GL_SOL=`float a=vrH(vec2(floor(vrM.x),3.)),v=vUv.y;diffuseColor.rgb*=.74+.4*a;diffuseColor.rgb*=.8+.36*vrN(vrM*.6);
+float sa=smoothstep(.62,.7,vrN(vec2(vrM.x*7.,v*9.))*.6+vrN(vec2(vrM.x*23.,v*31.))*.4+.14*(1.-smoothstep(.0,.1,abs(v-.57)))-.08*step(.3,a))*step(.2,v);
+diffuseColor.rgb*=1.-sa*(.2+.3*vrN(vec2(vrM.x*46.,v*40.)));
+float su=vrN(vec2(vrM.x*.8,7.))*.6+vrN(vec2(vrM.x*3.1,v*3.))*.4,ba=1.-smoothstep(.04,.2+.34*su,v+(vrN(vec2(vrM.x*13.,v*21.))-.5)*.16);
+vec3 lo=mix(vec3(.21,.175,.125),vec3(.15,.165,.08),smoothstep(.5,.72,vrN(vec2(vrM.x*.7+40.,v*3.))))*(.65+.7*vrN(vec2(vrM.x*31.,v*27.)));
+diffuseColor.rgb=mix(diffuseColor.rgb,lo,ba*smoothstep(.2,.55,su)*.8);vrLiso=ba*.5;vrMoja=ba*.15;`;
 // calzada: paños de distinta edad, trizaduras en malla, aceite y charcos anchos
 const VR_GL_ASF=`float l0=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv*.37+.21).rgb*diffuse,.35);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv,4.).rgb*diffuse,.6);
 vec2 vrC=floor(vrM/vec2(9.,5.5));float a=vrH(vrC),n=vrN(vrM*.11)*.6+vrN(vrM*.5+8.)*.4;
@@ -114,7 +119,7 @@ function vrAdentro(D,p){const h=0.8,x=D(p[0]+h,p[1])-D(p[0]-h,p[1]),z=D(p[0],p[1
 // perfil corrido entre p y q: [[cuánto adentro, alto, v],...] desde la calle hacia la vereda
 function vrPerfil(p,q,a,b,F,mat,col){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),tx=(q[0]-p[0])/L,tz=(q[1]-p[1])/L,u0=(p[0]*tx+p[1]*tz)/2,u1=u0+L/2,e=(c,n,f)=>[c[0]+n[0]*f[0],f[1],c[1]+n[1]*f[0]];
   for(let i=0;i+1<F.length;i++){const f=F[i],g=F[i+1];pzQ(mat,e(p,a,f),e(q,b,f),e(q,b,g),e(p,a,g),col,[[u0,f[2]],[u1,f[2]],[u1,g[2]],[u0,g[2]]]);}}
-const VR_Y=0.15,VR_ZARPA=[[-0.36,0.02,0],[0,0.008,0.14]],VR_SOLERA=[[0,0,0.1],[0.016,0.112,0.5],[0.05,VR_Y+0.022,0.62],[0.17,VR_Y+0.022,0.97]],VR_SOLERILLA=[[-0.035,VR_Y-0.02,0.3],[-0.03,VR_Y+0.028,0.6],[0.035,VR_Y+0.028,0.9],[0.04,VR_Y-0.004,1]];
+const VR_Y=0.15,VR_ZARPA=[[-0.42,0.005,0],[-0.35,0.013,0.03],[0,0.007,0.14]],VR_SOLERA=[[0,0,0.1],[0.016,0.112,0.5],[0.05,VR_Y+0.022,0.62],[0.17,VR_Y+0.022,0.97]],VR_SOLERILLA=[[-0.035,VR_Y-0.02,0.3],[-0.03,VR_Y+0.028,0.6],[0.035,VR_Y+0.028,0.9],[0.04,VR_Y-0.004,1]];
 function vrSolera(p,q,D,zarpa){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=[(q[1]-p[1])/L,-(q[0]-p[0])/L],a=vrAdentro(D,p)||n,b=vrAdentro(D,q)||n;
   if(zarpa)vrPerfil(p,q,a,b,VR_ZARPA,"VR_SOL",VR.COL.zarpa);vrPerfil(p,q,a,b,VR_SOLERA,"VR_SOL",VR.COL.solera);VR.n=(VR.n||0)+1;VR.soleras.push([p,q,a]);} // soleras: las usa hojarasca.js
 /* ---------------- barrios: la grilla de maipu-lejos.js ---------------- */
@@ -149,18 +154,24 @@ function vrSector(){const [X0,X1,Z0,Z1]=[-300,260,-250,290],nx=X1-X0,nz=Z1-Z0,W=
   for(const [x0,x1,z0,z1,t] of VR.losas){for(let j=Math.max(0,Math.round(z0)-Z0);j<Math.min(nz,Math.round(z1)-Z0);j++)for(let i=Math.max(0,Math.round(x0)-X0);i<Math.min(nx,Math.round(x1)-X0);i++)if(!M[j*nx+i])M[j*nx+i]=t;}
   const v=(i,j)=>(E(i-1,j-1)+E(i,j-1)+E(i-1,j)+E(i,j))/4-0.5,D=(x,z)=>{const u=x-X0,w=z-Z0,i=Math.floor(u),j=Math.floor(w),a=u-i,b=w-j;return (v(i,j)*(1-a)+v(i+1,j)*a)*(1-b)+(v(i,j+1)*(1-a)+v(i+1,j+1)*a)*b;};
   const K=[null,VR_SUELO[1],["PZ_PAR",VR.COL.plaza]],corta=new Uint8Array(nx*nz);
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const t=M[j*nx+i];if(!t)continue;const x=X0+i,z=Z0+j,N=[[x,z+1,v(i,j+1)],[x+1,z+1,v(i+1,j+1)],[x+1,z,v(i+1,j)],[x,z,v(i,j)]];if(N.every(n=>n[2]>0))continue;corta[j*nx+i]=1;
+  // en los escalones de una diagonal el borde pasa también por la celda de afuera: si no se dibuja, la solera queda con hoyos
+  const vec=(i,j)=>{if(E(i,j)||!i||!j||i===nx-1||j===nz-1)return 0;const k=j*nx+i;return M[k-1]||M[k+1]||M[k-nx]||M[k+nx]||0;};
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const t=M[j*nx+i]||vec(i,j);if(!t)continue;const x=X0+i,z=Z0+j,N=[[x,z+1,v(i,j+1)],[x+1,z+1,v(i+1,j+1)],[x+1,z,v(i+1,j)],[x,z,v(i,j)]];if(N.every(n=>n[2]>0))continue;corta[j*nx+i]=1;
     const P=vrCorta(N,0,9);if(P.length)vrPiso(K[t],P,VR_Y);const b=vrBorde(N,0);if(b)vrSolera(b[0],b[1],D,!enHoyo(CONFIG.cityPoint.hoyo,b[0][0],b[0][1])&&!vrPozo(b[0]));}
   ljRects(nx,nz,(i,j)=>corta[j*nx+i]?0:M[j*nx+i],(a,b,c,e,t)=>vrPiso(K[t],[[X0+a,Z0+e],[X0+b,Z0+e],[X0+b,Z0+c],[X0+a,Z0+c]],VR_Y));
 }
 /* ---------------- desgaste ---------------- */
+// parche de asfalto: esquinas comidas y orilla despareja, con la brea del sello alrededor. col más oscuro que la calle: es asfalto más nuevo
+function vrParche(Q,col,R){const P=[],B=[],m=[(Q[0][0]+Q[2][0])/2,(Q[0][1]+Q[2][1])/2];
+  for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4];for(const t of [0.07,0.3,0.52,0.74,0.93]){const k=1-R()*0.05,x=m[0]+(a[0]+(b[0]-a[0])*t-m[0])*k,z=m[1]+(a[1]+(b[1]-a[1])*t-m[1])*k,l=Math.hypot(x-m[0],z-m[1]),e=0.03+R()*0.07;P.push([x,z]);B.push([x+(x-m[0])/l*e,z+(z-m[1])/l*e]);}}
+  pzPiso("PZ_ASF",B,0.006,0x232324);pzPiso("PZ_ASF",P,0.011,dimc(col,0.74));}
 function vrDesgaste(){const R=aRand(8832),r=(a,b)=>a+(b-a)*R(),calle=(x,z)=>losaEn(x,z)<0.05&&!avFuera(x,z)&&!enHoyo(CONFIG.cityPoint.hoyo,x,z)&&!enHoyo(PZM.hoyo,x,z),vereda=(x,z)=>{const y=losaEn(x,z);return y>0.1&&y<0.2&&!avFuera(x,z)&&!ljOcupa(x,z,0.4)?y:0;};
   const cada=(n,f)=>{let t=R()*n;return (L,g)=>{for(;t<L;t+=n*r(0.5,1.5))g(t);t-=L;};};
   for(const [w,cl,P] of MAIPU_LEJOS.calles){const m=w/20,tapa=cada(70),sum=cada(48),par=cada(26),gri=cada(13),pas=cada(22),mal=cada(VR.C.maleza),sucio=cada(11);
     for(let i=0;i+3<P.length;i+=2){const ax=P[i]/10,az=P[i+1]/10,L=Math.hypot(P[i+2]/10-ax,P[i+3]/10-az);if(L<0.5)continue;const u=(P[i+2]/10-ax)/L,v=(P[i+3]/10-az)/L,yaw=Math.atan2(-v,u),en=(t,o)=>[ax+u*t-v*o,az+v*t+u*o],lado=()=>R()<0.5?1:-1;
       tapa(L,t=>{const [x,z]=en(t,r(-0.4,0.4)*m);if(calle(x,z))avTapa(x,z,0.33);});
       sum(L,t=>{const [x,z]=en(t,lado()*(m-0.42));if(calle(x,z)&&losaEn(...en(t,0))<0.05)avSumidero(x,z,yaw);});
-      par(L,t=>{const o=r(-0.7,0.7)*m,a=r(0.7,2.4),b=r(0.5,1.3),[x,z]=en(t,o);if(!calle(x,z))return;const Q=[];for(const [p,q] of [[-a,-b],[a,-b],[a,b],[-a,b]])Q.push(en(t+p+r(-0.15,0.15),o+q+r(-0.12,0.12)));if(Q.every(p=>calle(p[0],p[1])))pzPiso("PZ_ASF",Q,0.011,R()<0.6?AVC.ASF2:AVC.ASF);});
+      par(L,t=>{const o=r(-0.7,0.7)*m,a=r(0.7,2.4),b=r(0.5,1.3),[x,z]=en(t,o);if(!calle(x,z))return;const Q=[];for(const [p,q] of [[-a,-b],[a,-b],[a,b],[-a,b]])Q.push(en(t+p+r(-0.15,0.15),o+q+r(-0.12,0.12)));if(Q.every(p=>calle(p[0],p[1])))vrParche(Q,R()<0.6?AVC.ASF2:AVC.ASF,R);});
       gri(L,t=>{const [x,z]=en(t,r(-0.8,0.8)*m);if(calle(x,z)&&R()<0.4)pzMancha(1,x,0,z,r(1.6,4.6),r(1.6,4.6),R()*6.3,R()<0.7?0x0c0c0d:0x141414);});
       // pastelón levantado por las raíces: un canto al aire, sin estorbar el paso
       pas(L,t=>{const [x,z]=en(t,lado()*(m+r(1.5,3))),y=vereda(x,z);if(y){const e=r(0.03,0.08)*lado();pzCaja("PZ_HOR",x,y-0.03,z,0.5,0.05,0.5,yaw,dimc(0x8a867c,r(0.75,1.05)),{sinBase:true,rol:e,cab:r(-0.05,0.05)});pzMancha(1,x,y+0.004,z,1.3,1.3,R()*6,0x2c2822);}});

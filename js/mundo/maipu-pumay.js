@@ -212,13 +212,15 @@ function pyCajon(f0,f1,T,col,trazos){const S=PY_S,ne=C3(0x17181a),bl=C3(0xe8e8e4
   pyCol(x0,S-t,x1,S,y0,y1);}
 // caja sobre una cara del edificio: b = a lo largo, p = cuánto sale hacia la calle
 function pySal(s,c){const o=s==="s"||s==="w"?-1:1;return (b0,b1,h0,h1,p0,p1,k,col,co)=>{const q0=Math.min(c+o*p0,c+o*p1),q1=Math.max(c+o*p0,c+o*p1),f=co?pyBC:pyB;if(s==="s"||s==="n")f(k,b0,q0,b1,q1,h0,h1,col);else f(k,q0,b0,q1,b1,h0,h1,col);};}
+// afiche en la cara s de un frente, a "sale" del plano (negativo: por dentro del vidrio)
+function pyAfic(s,c,a,y,w,h,sale,cual){const rev=s==="n"||s==="w",o=s==="n"||s==="e"?1:-1;aficPone(Math.round(a*53+c*17+y*7),w,h,(x,v,d)=>{const q=rev?a+w-x:a+x,z=c+o*(sale-d);return s==="e"||s==="w"?pyP3(z,y+v,q):pyP3(q,y+v,z);},cual);}
 // frente de local a la calle: zócalo, vidrio con choque, montantes, travesaño, afiches, puerta abierta, letrero en blanco y cortina
 // o = {p:[puerta], y: alto del vano, let:[y0,y1], col, marca, marco, cort: hasta dónde baja la cortina, afi:[colores]}
 function pyVidriera(s,c,a0,a1,o){const F=pySal(s,c),C=PYC,al=o.marco||C3(0x9a9ea2),yt=o.y||3.6,yl=o.let?o.let[0]:yt,[d0,d1]=o.p,yd=Math.min(2.35,yl-0.1);
   for(const [x0,x1] of [[a0,d0],[d1,a1]]){if(x1-x0<0.15)continue;F(x0,x1,0.15,0.5,-0.2,0.03,"pygra",C3(0x8a8680),true);F(x0,x1,0.5,yl,-0.06,-0.045,"glass",C.vidrio,true);
     const n=Math.max(1,Math.round((x1-x0)/1.3));for(let i=0;i<=n;i++){const x=Math.min(x1-0.06,x0+(x1-x0)*i/n);F(x,x+0.06,0.5,yl,-0.1,0,"met",al);}
     for(const y of [0.5,yd,yl-0.06])F(x0,x1,y,y+0.06,-0.1,0,"met",al);
-    let x=x0+0.2,i=0;for(const col of o.afi||[]){const w=0.7+(i%3)*0.22;if(x+w>x1-0.1)break;F(x,x+w,0.65+(i%2)*0.35,1.85+(i%2)*0.3,-0.085,-0.075,"lac",C3(col));F(x+0.1,x+w-0.1,1.35,1.55,-0.074,-0.07,"lac",C3(0xe8e6e0));x+=w+0.35+(i%2)*0.5;i++;}}
+    let x=x0+0.2,i=0;for(const col of o.afi||[]){const w=0.7+(i%3)*0.22;if(x+w>x1-0.1)break;pyAfic(s,c,x,0.65+(i%2)*0.35,w,w*1.33,-0.075);x+=w+0.35+(i%2)*0.5;i++;}}
   for(const x of [d0,d1-0.07])F(x,x+0.07,0.15,yl,-0.1,0.02,"met",al);F(d0,d1,yd,yd+0.07,-0.1,0.02,"met",al);F(d0,d1,yd+0.07,yl,-0.06,-0.045,"glass",C.vidrio);F(d0+0.08,d0+0.11,0.17,yd,-0.95,-0.1,"glass",C.vidrio);
   if(o.cort){F(a0,a1,o.cort,yl,0.03,0.07,"pycor",C3(0xa8abad),true);F(a0,a1,o.cort-0.08,o.cort,0.02,0.1,"met",al);}
   if(o.let){const [y0,y1]=o.let,cl=C3(o.col||0xe8e6e0);F(a0,a1,y0,y1,0,0.22,"met",C3(0x2a2b2e),true);F(a0+0.06,a1-0.06,y0+0.06,y1-0.06,0.22,0.235,"lac",cl);
@@ -479,7 +481,7 @@ function pumayFrente(s,c,a0,a1,piso,y1,rubro,id,color){const R=aRand(id.length*9
     // tarima de exhibición detrás del vidrio, con bloques de altura distinta, y afiches pegados por dentro
     B(x0+0.05,x1-0.05,piso,piso+0.3,-0.55,-0.04,"lac",C.blanco,false);const col=C3(color||PY_LETRA[rubro]||0x8a8a8a);
     for(let x=x0+0.15;x<x1-0.4;x+=0.5+R()*0.4)if(R()<0.75){const h=0.12+R()*0.5;B(x,x+0.32,piso+0.3,piso+0.3+h,-0.42,-0.14,"lac",R()<0.35?col:C3(0xdcd8d0),false);}
-    if(x1-x0>1.2&&R()<0.55){const x=x0+0.15+R()*(x1-x0-1.0);B(x,x+0.6,piso+1.2,piso+2.05,0.0,0.012,"lac",col,false);B(x+0.06,x+0.54,piso+1.3,piso+1.6,0.036,0.038,"lac",C3(0xf0eee8),false);}}
+    if(x1-x0>1.2&&R()<0.55){const x=x0+0.15+R()*(x1-x0-1.0);pyAfic(s,c,x,piso+1.2,0.66,0.88,0.012);}}
   // puerta: marco, travesaño y una hoja de vidrio abierta hacia adentro
   for(const x of [p0,p1-0.05])B(x,x+0.05,piso,yv,-0.01,0.08,"met",al,false);B(p0,p1,piso+2.2,piso+2.26,0,0.07,"met",al,false);B(p0,p1,piso+2.26,yv,0.02,0.035,"glass",C.vidrio,false);
   B(p0+0.05,p0+0.08,piso+0.02,piso+2.18,-0.9,-0.02,"glass",C.vidrio,false);B(p0+0.04,p0+0.09,piso+0.9,piso+1.25,-0.84,-0.8,"cromo",C3(0xc0c4c8),false);

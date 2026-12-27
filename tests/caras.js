@@ -10,7 +10,7 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
     await p.goto(URL); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
     const r = await p.evaluate(async () => {
       window.requestAnimationFrame = () => 0;
-      CONFIG.caras.nueva = true; // en el juego están apagadas por ahora (config-caras.js); aquí se siguen revisando
+      CONFIG.caras.nueva = true;
       const d = { malos: [], personas: 0, conPelo: 0, mechones: 0, ms: 0 }, formas = [], ms = [], F = { caraPone, peloPone };
       caraPone = (g, id) => { const t = performance.now(); F.caraPone(g, id); ms.push(performance.now() - t); }; peloPone = (g, id) => { const t = performance.now(); F.peloPone(g, id); ms[ms.length - 1] += performance.now() - t; };
       const rt = new THREE.WebGLRenderTarget(64, 64), esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, 0.01, 50); esc.add(new THREE.AmbientLight(0xffffff, 1)); cam.position.set(0, 1.5, -2); cam.lookAt(0, 1.5, 0);
@@ -31,6 +31,10 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
           const L = g.userData.lodG; if (L && L.length > 1) { cam.position.z = -40; cam.updateMatrixWorld(); for (let i = 0; i < 3; i++) renderer.render(esc, cam); if (m.geometry === L[0] || h.visible) d.malos.push(id + ' lleva mechones de lejos'); cam.position.z = -2; cam.updateMatrixWorld(); for (let i = 0; i < 3; i++) renderer.render(esc, cam); if (!h.visible) d.malos.push(id + ' pierde los mechones de cerca'); } } }
         renderer.setRenderTarget(null); esc.remove(K.player);
       }
+      { // K.sonrie mueve la boca y, al quitarla, la cara vuelve
+        const K = iniciarPose(crearCuerpo('catalina')); await trajePone(K, 1); esc.add(K.player); K.player.updateMatrixWorld(true); const y = caraLugar('catalina').vuelve(1.42) * K.player.scale.y, a = new Uint8Array(64 * 64 * 4), reloj = performance.now; let t = reloj.call(performance); performance.now = () => t; OJOS.fijo = 1.1; K.ojS = 0.37;
+        cam.position.set(0, y, -0.45); cam.fov = 10; cam.updateProjectionMatrix(); cam.lookAt(0, y, 0); cam.updateMatrixWorld(); const boca = v => { K.sonrie = v; renderer.setRenderTarget(rt); for (let i = 0; i < 40; i++) { t += 100; renderer.render(esc, cam); } renderer.readRenderTargetPixels(rt, 0, 0, 64, 64, a); return a.slice(); };
+        const seria = boca(0), rie = boca(1), otra = boca(0), dif = (A, B) => { let n = 0; for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) > 6) n++; return n; }; d.sonrisa = [dif(seria, rie), dif(seria, otra)]; if (!(d.sonrisa[0] > 60) || d.sonrisa[1] > 5) d.malos.push('la sonrisa no se ve o no se va: ' + d.sonrisa); performance.now = reloj; renderer.setRenderTarget(null); esc.remove(K.player); }
       // cuánto cambia una cara de otra del mismo sexo, en mm (promedio de la parte de adelante)
       d.parecidas = 9; const iguales = []; for (let a = 0; a < formas.length; a++) for (let e = 0; e < a; e++) { const [A, sa, X, L] = formas[a], [B, sb, Y, M] = formas[e]; if (sa !== sb || X.length !== Y.length) continue; let s = 0, n = 0; for (let i = 0; i < X.length; i += 3) { const y = L.y(X[i + 1]); if (y < 1.36 || y > 1.52 || X[i + 2] > -0.04) continue; s += Math.hypot(X[i] / L.x - Y[i] / M.x, y - M.y(Y[i + 1]), X[i + 2] / L.x - Y[i + 2] / M.x) * 1000; n++; } s /= n; if (s < 0.5) iguales.push(A + '/' + B + ' ' + s.toFixed(2)); if (s < d.parecidas) { d.parecidas = +s.toFixed(2); d.par = A + '/' + B; } }
       if (iguales.length) d.malos.push('caras casi iguales: ' + iguales.join(', ')); ms.sort((a, c) => a - c); d.ms = [ms[ms.length >> 1] | 0, ms[ms.length - 1] | 0];

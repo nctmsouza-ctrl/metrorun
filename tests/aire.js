@@ -30,8 +30,8 @@ prueba('compresor', [C.primera, C.segunda, C.otro, C.lejos, C.raro, C.adentro, C
 const V = evaluar(`(()=>{const a=nuevoAire(),e=aireEntorno(44,0.2,-40),ev=[];a.cartucho.seg=0.05;a.repuestos.push(nuevoCartucho('basico',1));for(let i=0;i<60;i++)ev.push(...airePaso(a,anda,e,0.1,{mantiene:true}).filter(k=>k!=='tos'));return{ev:ev.join(),vacios:a.repuestos.map(c=>c.seg).join(),puesto:a.cartucho.seg};})()`);
 prueba('vacios', V.ev === 'cambio,ahogo' && V.vacios === '0' && V.puesto === 0, V);
 
-// los compresores están en la calle, sobre el suelo y con sitio delante para usarlos
+// los compresores están en la calle, sobre el suelo y con sitio delante para usarlos (qBoxes trae el cuadro entero: hay que mirar los bordes)
 const P = evaluar(`AIRE_.compresores.puntos.map(q=>{const x=q.x+Math.sin(q.giro)*1.2,z=q.z+Math.cos(q.giro)*1.2;
-  return{id:q.id,suelo:Math.abs(groundYAt(q.x,q.z,0.5)-q.y)<0.06,afuera:!MAIPU_MAP.interiorAt(q.x,0.5,q.z),libre:!qBoxes(x-0.35,x+0.35,z-0.35,z+0.35).some(b=>b.y1>q.y+0.5&&b.y0<q.y+1.7)};})`);
+  return{id:q.id,suelo:Math.abs(groundYAt(q.x,q.z,0.5)-q.y)<0.06,afuera:!MAIPU_MAP.interiorAt(q.x,0.5,q.z),libre:!qBoxes(x-0.35,x+0.35,z-0.35,z+0.35).some(b=>b.y1>q.y+0.5&&b.y0<q.y+1.7&&b.x0<x+0.35&&b.x1>x-0.35&&b.z0<z+0.35&&b.z1>z-0.35)};})`);
 prueba('puestos', P.length === 4 && P.every(q => q.suelo && q.afuera && q.libre), P);
 console.log(fallas ? fallas + ' fallaron' : 'aire OK'); process.exit(fallas ? 1 : 0);

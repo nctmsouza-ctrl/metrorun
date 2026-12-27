@@ -43,9 +43,9 @@ function rescSuceso(e){
   const C=RSC_.quienes[e.o],N=OFI_[e.o].nombre.toUpperCase(),cerca=Math.hypot(RESCV.p.q[e.o].x-st.x,RESCV.p.q[e.o].z-st.z)<(C.oyen||RSC_.oyen);
   if(e.t==="encuentra"){if(cerca)rescDice(e.o,C.ve);}
   else if(e.t==="otra"){if(cerca&&C.olas[e.n].dice)rescDice(e.o,C.olas[e.n].dice);}
-  else if(e.t==="libre"){const her=herVa(RESCV.p.q[e.o]);RESE.calla=e.o==="medica"&&!her?5:0;if(cerca&&!her)e.o==="medica"?reseDice(C.va):rescDice(e.o,C.va);toast(her?"LEVANTA A HERNÁN Y LLÉVALO A PM-01":"LLEVA A "+N+" A PM-01","#83ffd7",true);}
+  else if(e.t==="libre"){const her=herVa(RESCV.p.q[e.o]);RESE.calla=e.o==="medica"&&!her?5:0;if(cerca&&!her)e.o==="medica"?reseDice(C.va):rescDice(e.o,C.va);toast(her?"LEVANTA A HERNÁN Y LLÉVALO A PM-01":!cerca&&enRed&&e.j!==undefined&&!e.mio?N+" VIENE CON "+misNombre(e.j):"LLEVA A "+N+" A PM-01","#83ffd7",true);}
   else if(e.t==="sigue"){if(e.mio)toast(N+" TE SIGUE","#83ffd7");}
-  else if(e.t==="queda")toast(e.pide?N+" ESPERA AQUÍ":N+" SE QUEDÓ ATRÁS · DEVUÉLVETE","#ffb347",!e.pide);
+  else if(e.t==="queda")toast(e.pide?N+" ESPERA AQUÍ":N+" SE QUEDÓ ATRÁS"+(e.mio?" · DEVUÉLVETE":""),"#ffb347",!e.pide);
   else if(e.t==="vuelve")toast(N+" SE ESCONDIÓ DE NUEVO","#ffb347",true);
   else if(e.t==="llega"){ // en red, la llegada a PM-01 la avisa el servidor aparte (suceso "rescate")
     if(!enRed){ciclo.alijo.gente.push(e.o);tallerSuceso({t:"rescate",o:e.o},true);e.da=rescTrae(RESCV.p,ciclo.alijo,e.o);}
@@ -62,7 +62,7 @@ function rescAvisa(dt){
   RESCV.dicho=true;
   if(rescArriba(RESCV.p)){rescRepite("medica");return;} // la dejaron arriba: primero ella
   const o=Object.keys(RESCV.p.q).find(o=>RESCV.p.q[o].f===RESC_FASE.espera);
-  if(o&&!Object.values(RESCV.p.q).some(q=>q.f===RESC_FASE.sigue||q.f===RESC_FASE.adios)){if(o==="medica"){if(RESCV.p.r[o].vista||rescEtapa(RESCV.p,o))rescRepite(o);else rubenDice("asigna_catalina");return;}const t=RSC_.quienes[o].pide;radio(t,t,"#ffcf8a","RUBÉN");}
+  if(o&&!Object.values(RESCV.p.q).some(q=>q.f===RESC_FASE.sigue||q.f===RESC_FASE.adios)){if(o==="medica"){if(RESCV.p.r[o].vista||rescEtapa(RESCV.p,o))rescRepite(o);else rubenDice("asigna_catalina");return;}if(TABV.sigue&&TABV.sigue.id!=="r:"+o)return; /* el tablero dice otra cosa: mandaba a buscar a Nacho en cada salida mientras tocaba la torre */const t=RSC_.quienes[o].pide;radio(t,t,"#ffcf8a","RUBÉN");}
 }
 // un cuadro (lo llama el bucle)
 function updRescates(dt){
