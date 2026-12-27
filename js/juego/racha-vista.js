@@ -177,7 +177,8 @@ function rachaTapa(){
 }
 // un cuadro (lo llama updPend, por updDato)
 function updRacha(){
-  const g=RAV.g;if(!g)return;g.visible=ciclo.on&&!red.duelo&&Math.hypot(g.position.x-st.x,g.position.z-st.z)<60;if(!g.visible)return;updCartel();rachaTapa();rachaRaya();
+  const g=RAV.g;if(!g)return;hintEl.classList.toggle("bajo",g.visible&&!st.pm&&!!rachaHay()&&Math.hypot(g.position.x-st.x,g.position.z-st.z)<VOL_.racha.sitio.lejos); // el aviso, más abajo: tapaba el regalo
+  g.visible=ciclo.on&&!red.duelo&&Math.hypot(g.position.x-st.x,g.position.z-st.z)<60;if(!g.visible)return;updCartel();rachaTapa();rachaRaya();
   const da=rachaHay(),k=prog.sal.r+":"+JSON.stringify(da);if(k===RAV.clave)return;
   const ids=Object.entries(da||{}).flatMap(([id,n])=>Array(Math.min(n,2)).fill(id));sueloArchivo();
   if(!ids.every(id=>sueloForma(sueloModelo(id))&&sueloMalla(sueloModelo(id))))return; // los modelos se abren de a uno por cuadro
