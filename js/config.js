@@ -1078,6 +1078,7 @@ const CONFIG = {
       cine: 1 // cuánto del acabado de la cinemática lleva
     },
     botinDura: 4,           // s que se ve cada línea de lo que recoges, a la derecha
+    avisoLetra: 0.065,      // s por letra que dura un aviso largo (los cortos, 2,2 s)
     todosLosAvisos: false   // false: solo aire, caída, la Torre y por qué algo no se pudo
   },
 

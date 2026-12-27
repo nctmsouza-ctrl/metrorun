@@ -114,23 +114,26 @@ function tallerUsar(A,j,accion,dato,js,avisa){
   if(s.inmovil)return;
   // sacado: si lo guarda en el alijo no se le paga de nuevo. Lo que no le quepa vuelve al alijo. Un arma entregada viene nueva
   const entrega=c=>{for(const [id,n] of Object.entries(c)){A.sacado+=alijoXP(id,n);delete M.g[id];delete M.m[id];avisa({t:"saca",j:j.id,id,n,cart:[]});}};
+  const falta=()=>{if(A.ultimo!==j)avisa({t:"nohay",j:j.id,por:"falta"});return false;}; // un compañero lo gastó primero
+  const paga=c=>alijoGasta(A,c)?(alijoUltimo(A,j),true):falta();
   if(accion==="repara"){
     if(banco&&Object.hasOwn(TAL_.dura,p)){ // dato: "arma:qué se desarma"; sin eso, lo mejor que haya
       const L=reparaCon(M,p,A),r=q?L.find(k=>k.con===q):L[0];
-      if(r){reparaDesarma(A,r.con);M.g[p]=Math.round(TAL_.dura[p]*r.queda);if(!M.g[p])delete M.g[p];avisa({t:"repara",j:j.id});}
-      else if(reparaApuro(M,p,A)){M.g[p]=Math.round(TAL_.dura[p]*TAL_.apuro);avisa({t:"repara",j:j.id});}
+      if(r){reparaDesarma(A,r.con);alijoUltimo(A,j);M.g[p]=Math.round(TAL_.dura[p]*r.queda);if(!M.g[p])delete M.g[p];avisa({t:"repara",j:j.id});}
+      else if(reparaApuro(M,p,A)){alijoUltimo(A,j);M.g[p]=Math.round(TAL_.dura[p]*TAL_.apuro);avisa({t:"repara",j:j.id});}
+      else if(armGasto(M,p))falta();
     }
   }else if(accion==="mod"){
-    if(banco&&Object.hasOwn(TAL_.dura,p)&&modSirve(A,M,p,q)&&alijoGasta(A,TAL_.mods[q].cuesta)){M.m[p]=[...(M.m[p]||[]),q];avisa({t:"repara",j:j.id});}
+    if(banco&&Object.hasOwn(TAL_.dura,p)&&modSirve(A,M,p,q)&&paga(TAL_.mods[q].cuesta)){M.m[p]=[...(M.m[p]||[]),q];avisa({t:"repara",j:j.id});}
   }else if(accion==="traje"){
-    if(banco&&telaSirve(A,M,p)&&alijoGasta(A,TAL_.trajes[p].cuesta)){M.t=(M.t||0)|TAL_.trajes[p].bit;avisa({t:"repara",j:j.id});}
+    if(banco&&telaSirve(A,M,p)&&paga(TAL_.trajes[p].cuesta)){M.t=(M.t||0)|TAL_.trajes[p].bit;avisa({t:"repara",j:j.id});}
   }else if(accion==="hace"){
-    const r=TAL_.hace[p];if(banco&&tallerHaceYa(A,r)&&alijoGasta(A,r.cuesta))entrega({[r.id]:r.n});
+    const r=TAL_.hace[p];if(banco&&tallerHaceYa(A,r)&&paga(r.cuesta))entrega({[r.id]:r.n});
   }else if(accion==="cambia"){
-    const c=o&&o.cambia[q];if(c&&alijoGasta(A,c.por))entrega(c.da);
+    const c=o&&o.cambia[q];if(c&&paga(c.por))entrega(c.da);
   }else if(accion==="limpia"&&o&&o.limpia){ // el cartucho más gastado del alijo, por uno a medias
     const da=limpiaDa(A,o),i=cartGastado(A,da);
-    if(i>=0&&alijoGasta(A,o.limpia.por)){
+    if(i>=0&&paga(o.limpia.por)){
       A.cart.splice(i,1);alijoGasta(A,{cartucho:1});A.sacado+=alijoXP("cartucho",1);
       avisa({t:"saca",j:j.id,id:"cartucho",n:1,cart:[da]});
     }
