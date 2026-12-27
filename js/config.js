@@ -133,7 +133,7 @@ const CONFIG = {
     salto: { empuja: 0.13, arma: 0.05, tronco: [0.26, -0.62, 0.22, -0.26], tuerce: 0.3, mira: 0.34 }, // s que dura el empujón de las piernas · m que se queda atrás el arma · tronco (rad): empujando, subiendo, arriba y bajando (+ atrás) · cuánto se tuerce corriendo y cuánto baja la cara a mirar dónde cae
     // caída: desde qué rapidez (m/s) cuenta y cuánto más es la más fuerte · hondo, sube y arma: de la suave a la fuerte
     cae: { desde: 5, hasta: 11, hondo: [0.35, 1.05], baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
-      corriendo: { caida: 1.65, hondo: 0.2, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
+      corriendo: { caida: 1.5, hondo: 0.24, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
   },
 
   reposo: {

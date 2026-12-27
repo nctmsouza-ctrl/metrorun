@@ -1072,9 +1072,9 @@ _gotas que saltan de (x,y,z) empujadas por (vx,vz). k: 0,3 paso lento, 1 carrera
 _en el aire la hoja se comba y aletea (aVu: 0 posada, 1 volando)_
 `TECHO:6` `techoAlto:7` `techoPaso:12` `CENIZA:21` `cenizaCrea:22` `cenizaPaso:40` `PAPEL:49` `papelesCrea:50` `papelPiso:61` `papelTapa:62` `papelPone:64` `papelSuelta:70` `papelMueve:71` `papelEmpuja:92` `papelesPaso:94` `updCenizaPapeles:107`
 
-## js/juego/lanzables.js — 12 KB, 227 líneas
+## js/juego/lanzables.js — 12 KB, 229 líneas
 _t: s que lleva (negativo: todavía no empieza) · j: quién la puso (el daño del fuego cuenta como suyo)_
-`ZONAS:7` `zonaNueva:9` `zonaDeArma:14` `zonaBorra:20` `pisoBajo:22` `zonaCae:28` `zonaCiega:38` `updZonas:47` `empunarLanzable:78` `lanzableEntrada:85` `arrojar:92` `soltarLanzable:103` `updLanzable:113` `nube:162` `piso:170` `luz:174`
+`ZONAS:7` `zonaNueva:9` `zonaDeArma:14` `zonaBorra:20` `pisoBajo:22` `zonaCae:28` `zonaCiega:38` `updZonas:47` `empunarLanzable:78` `lanzableEntrada:85` `arrojar:92` `soltarLanzable:103` `updLanzable:113` `nube:164` `piso:172` `luz:176`
 
 ## js/juego/gancho.js — 5 KB, 71 líneas
 _gaF: 0 nada · 1 hacia el muro · 2 pasa el borde del techo. gaX, gaY, gaZ: a dónde va ahora · gaA, gaB, gaC: dó_
