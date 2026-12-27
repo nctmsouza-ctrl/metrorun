@@ -379,6 +379,7 @@ function* pumayDetalle(b){
   // pisos: terrazo en pasillos (con cenefas de granito), cerámica en locales; colisión de losa
   pyCol(PY_W,PY_S,PY_E,PY_N,0,PY_F1);
   pyPlano("pybal",PY_W+0.3,PY_S+0.3,PY_E-0.3,PY_N-0.3,PY_F1+0.002,true,PYC.terrazo);
+  pyPlano("pybal",-51,PY_S+0.3,PY_E-0.3,42.4,PY_F1+0.008,true,C3(0x77716a)); // la terraza a cielo abierto: el mismo piso, con la lluvia y el barro de años
   for(const [id,e0,n0,e1,n1] of PY_L1)pyPlano("pybal",e0+0.05,n0+0.05,e1-0.05,n1-0.05,PY_F1+0.006,true,C3(0xd8d4cc));
   for(const [e0,n0,e1,n1] of [[-125.3,34.3,-118.7,80.4],[-131.7,81,-37.3,85.7],[-67.1,46,-62,80.4],[-61.7,52.3,-37.3,62.3]])pumayCenefa(e0,n0,e1,n1,PY_F1+0.004);
   yield;pyFr();

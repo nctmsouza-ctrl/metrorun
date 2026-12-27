@@ -76,7 +76,12 @@ function metalViejo(m,veces=1){if(EDF_NO)return m;m.color.multiplyScalar(1.5);fo
 function edificioDesgaste(m,k,T=EDF_TIPO[k]){if(!T)return;const q=m.onBeforeCompile;
   m.defines=Object.assign({},m.defines||{},{["EDF_"+T[0].toUpperCase()]:"",EDF_C:T[1].toFixed(2)}); // los defines separan los programas: la función es la misma para todos
   m.onBeforeCompile=(s,r)=>{if(q)q.call(m,s,r);if(OXI_USA.has(T[0]))s.uniforms.uTriz=oxidoTex();else if(T[0]==="muro")s.uniforms.uTriz=oxidoTex(CASC,"cascaron");
-    s.vertexShader="varying vec3 vEdP;varying vec3 vEdN;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvEdP=(modelMatrix*vec4(position,1.)).xyz;vEdN=mat3(modelMatrix)*normal;");
+    s.vertexShader="varying vec3 vEdP;varying vec3 vEdN;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+#ifdef USE_BATCHING
+vEdP=(modelMatrix*batchingMatrix*vec4(position,1.)).xyz;vEdN=mat3(batchingMatrix)*normal;
+#else
+vEdP=(modelMatrix*vec4(position,1.)).xyz;vEdN=mat3(modelMatrix)*normal;
+#endif`);
     s.fragmentShader="varying vec3 vEdP;varying vec3 vEdN;\n"+VR_RUIDO+(OXI_USA.has(T[0])?OXI_GL:T[0]==="muro"?CASC_GL:"")+s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
 float edfR=0.,edfM=1.;{vec3 w=abs(vEdN);float EDF_V=step(w.y,.6);vec2 e=EDF_V<.5?vEdP.xz:w.x>w.z?vEdP.zy:vEdP.xy;e+=300.;
 const mat2 G=mat2(.8,.6,-.6,.8);vec2 u=e+(vec2(vrN(e*2.1+90.),vrN(e*2.1+140.))-.5)*.3+(vec2(vrN(e*9.+20.),vrN(e*9.+50.))-.5)*.09;
