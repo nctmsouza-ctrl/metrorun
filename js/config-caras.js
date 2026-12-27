@@ -8,8 +8,8 @@ CONFIG.caras={
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
   asimetria:0.45,globo:1,iris:0.47,abren:[0.74,0.90], // cuánto difiere un lado de la cara del otro · tamaño del globo del ojo y del iris (en radios) · entre cuánto y cuánto abren los párpados (en radios)
   piel:{relieve:1,brillo:0.62,base:0.58,foto:0.0012},   // cuánto se marcan arrugas y pliegues · aspereza de la cara (menos = más grasa) · base: la del cuello y las orejas
-  // cabezas de cabeza.js. Van en dos programas cortos (piel y resto): en uno solo, junto a la ropa, en Windows botaban la tarjeta y quedaba todo blanco. false: vuelven las de antes
-  nueva:true,
+  // cabezas de cabeza.js, apagadas: se prenden con ?cabezas en la dirección. En un solo programa con la ropa botaban la tarjeta en Windows (todo blanco); en dos (piel y resto) la cinemática pasó 4 de 4 a 1280×720. Antes de prenderlas para todos: Catalina de cerca, PM-01 y 2560×1440 en el PC
+  nueva:typeof location!=="undefined"&&/[?&]cabezas\b/.test(location.search),
   // la cabeza de cada quien (js/juego/cabeza.js): origen (asi y afr, de 0 a 1; lo que falta es europeo) y rasgos con su fuerza, casi siempre de -1 a 1. Los nombres están en tools/cabezas/arma.py
   cabeza:{
     catalina:"asi:.35 afr:.25 cab-oval:.5 pomulo-bones:.4 nariz-flaring:.3 boca-lowerlip-volume:.3 ojo-bag:.3 cab-grasa:.15",
