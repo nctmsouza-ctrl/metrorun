@@ -1523,9 +1523,9 @@ _radio de la piel de la pieza c hacia (dx,dz) a la altura y, con el hueso en rep
 _f: en qué momento del ciclo pisa cada una (atrás derecha, adelante derecha, atrás izquierda, adelante izquierd_
 `BES_CUERPO:7`
 
-## js/juego/bestia-marcha.js — 39 KB, 258 líneas
+## js/juego/bestia-marcha.js — 39 KB, 260 líneas
 _exacto para cualquier dt: no explota con cuadros largos_
-`PELO:16`
+`JUNTA:16` `PELO:17`
 
 ## js/juego/bestia-pelea.js — 19 KB, 138 líneas
 _cómo cae: [s desde lo anterior, postura, brío]. Lo repite el que la dibuja, porque muerta ya no la lleva nadie_
