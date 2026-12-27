@@ -45,8 +45,10 @@ const MANOS=(()=>{
   function mat([e,color]){
     const k=e+color;if(M[k])return M[k];
     const g=geo(e);if(!g.userData.mat)matPiel(g);
-    const m=M[k]=matPiel({userData:{img:g.userData.tx,antes:g.userData.lista},attributes:{}});m.color.set(color);Promise.all([g.userData.lista,tramaPide()]).then(()=>{tramaPone(g,m,"mano",e);m.needsUpdate=true;}).catch(q=>console.warn("manos: "+q.message));return m;
+    const m=M[k]=matPiel({userData:{img:g.userData.tx,antes:g.userData.lista},attributes:{}});m.color.set(color);m.userData.lista=Promise.all([g.userData.lista,tramaPide()]).then(()=>{tramaPone(g,m,"mano",e);m.needsUpdate=true;}).catch(q=>console.warn("manos: "+q.message));return m;
   }
+  // la malla y el material de las manos de voc, ya con sus imágenes: se arman con el resto del cuerpo, para que nadie aparezca sin manos
+  const lista=voc=>{const d=estilo(voc);if(!d)return Promise.resolve(null);const m=mat(d);return m.userData.lista.then(()=>[geo(d[0]),m]);};
   // saca la mano fija del modelo (la de cerca): las piezas sueltas que mueve la muñeca (guante, correa, hebillas)
   function quita(g){
     if(g.userData.sinMano||!g.attributes.skinIndex)return;g.userData.sinMano=true;
@@ -114,5 +116,5 @@ const MANOS=(()=>{
   const GR=Math.PI/180;
   function pone(l,s){for(let f=0;f<5;f++){const v=l.v,j=1+f*4;
     for(let k=0;k<3;k++){const q=l.b[f*3+k].quaternion.setFromAxisAngle(l.eje[f*3+k],v[j+1+k]*GR);if(!k)q.premultiply(qb.setFromAxisAngle(X,v[j]*GR));}}}
-  return {P,quita,viste,saca,calza,calzaI,arma,pide,mueve,estilo,geo};
+  return {P,lista,quita,viste,saca,calza,calzaI,arma,pide,mueve,estilo,geo};
 })();
