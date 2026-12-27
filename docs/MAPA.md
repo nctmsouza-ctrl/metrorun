@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 11 KB, 82 líneas
+## js/config-volver.js — 11 KB, 84 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -1844,9 +1844,13 @@ _los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no e
 _cambia solo cuando no se está mirando: nada aparece de golpe_
 `RCB_:5` `RECV:6` `RES_:7` `updReservas:11` `recibeInstalar:16` `hazInstalar:24` `HOJ:37` `hojaInstalar:38` `updHoja:47` `hojaPlano:56` `hojaPinta:64` `recibeFrase:77` `recibeLlega:87` `recibeCamino:94` `recibePaso:96`
 
-## js/juego/porton-vista.js — 9 KB, 80 líneas
+## js/juego/porton-vista.js — 10 KB, 81 líneas
 _resplandor pintado sobre una superficie_
-`PTN:6` `PTN_:7` `portonLava:9` `portonFarol:11` `portonPlaca:18` `portonManta:33` `portonGuardia:44` `portonAlambre:52` `portonVapor:53` `portonFlecha:58` `portonInstalar:64` `updPorton:75`
+`PTN:6` `PTN_:7` `portonLava:9` `portonFarol:11` `portonPlaca:19` `portonManta:34` `portonGuardia:45` `portonAlambre:53` `portonVapor:54` `portonFlecha:59` `portonInstalar:65` `updPorton:76`
+
+## js/juego/torre-lejos-vista.js — 4 KB, 33 líneas
+_las ventanas que miran a la plaza (norte y oriente), en coordenadas del juego: [x, y, z, hacia dónde: "n" o "e_
+`TLJ:5` `torreVentanas:7` `torrePinta:14` `torreLejosInstalar:19` `updTorreLejos:26`
 
 ## js/juego/recibe-caja.js — 5 KB, 56 líneas
 _cajón de tablas con dos asas de cuerda, la base en el origen_
