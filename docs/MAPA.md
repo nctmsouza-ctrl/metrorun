@@ -48,7 +48,7 @@ _cabezas de cabeza.js, apagadas: se prenden con ?cabezas en la dirección. En un
 ## js/config-voces.js — 2 KB, 22 líneas
 _la voz grabada (modelos/voces/, no va en el repositorio). false: solo texto, y la boca y los gestos siguen igu_
 
-## js/config-primera.js — 6 KB, 62 líneas
+## js/config-primera.js — 6 KB, 63 líneas
 _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto s_
 
 ## js/config-ambiente.js — 1 KB, 26 líneas
@@ -1452,9 +1452,9 @@ _cubierto: con techo encima, o parado en algo más alto que una terraza. alto: c
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:100` `redVer:112` `ZR_PASO:132` `redGolpe:134` `redRuido:142` `redTiro:144` `redAdjuntar:151` `redVida:165` `redEnemigosEstado:175` `redQuitar:231` `redAtaque:233` `updZombisRed:247`
 
-## js/core/camara.js — 26 KB, 342 líneas
+## js/core/camara.js — 26 KB, 345 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`miraMuro:6` `animarCuerpo:8` `animate:44` `updFpArma:58` `setFP:78` `bajoTecho:90` `inInterior:95` `CARR:103` `carreraCamara:104` `orbita:124` `updCamera:129` `updUse:201` `SMK:224` `mkSmoke:225` `SPL:235` `mkSplash:236` `MST:250` `mkMist:251` `updFX:265` `updAmbient:278`
+`miraMuro:6` `animarCuerpo:8` `animate:44` `updFpArma:58` `setFP:81` `bajoTecho:93` `inInterior:98` `CARR:106` `carreraCamara:107` `orbita:127` `updCamera:132` `updUse:204` `SMK:227` `mkSmoke:228` `SPL:238` `mkSplash:239` `MST:253` `mkMist:254` `updFX:268` `updAmbient:281`
 
 ## js/juego/puertas-vista.js — 22 KB, 352 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -1729,9 +1729,9 @@ _un mueble de los del juego, o los hechos aquí_
 _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
 `PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
 
-## js/juego/salida.js — 11 KB, 118 líneas
+## js/juego/salida.js — 11 KB, 124 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
-`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:23` `metaClase:32` `metaMapa:40` `rachaPone:52` `rachaVuelve:54` `salidaCierra:60` `salTrae:70` `salSirve:75` `salidaMuestra:84` `updSalida:112`
+`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:23` `metaClase:32` `metaMapa:40` `rachaPone:52` `rachaVuelve:54` `salidaCierra:60` `salTrae:70` `salMod:76` `salSirve:80` `salidaMuestra:89` `updSalida:118`
 
 ## js/juego/racha-vista.js — 11 KB, 108 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
