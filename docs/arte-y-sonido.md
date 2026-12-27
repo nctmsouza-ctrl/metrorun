@@ -125,7 +125,7 @@ Música de fondo: suena en loop al jugar si existe `modelos/radio/musica.mp3` (o
 
 ## Cuidado
 Mira lo que hiciste con capturas del mapa que se juega. La última palabra la tiene Matías jugando.
-- **Letreros** (`letreros.js`): `letLista` elige la palabra según el rubro del local y evita repetir la del vecino; `avisoPone` arma avisos rajados y afiches. `letrasPone` usa ocho letras de fuentes libres (`letras-formas.js`, generado por `tools/letras-fuentes.py`); cada local mantiene la suya.
+- **Letreros** (`letreros.js`): `letLista` elige la palabra según el rubro del local; si no lo trae, según lo que hay de verdad en ese punto de Maipú (`letreros-datos.js`, generado por `tools/letreros-reales.js` con Overture y OpenStreetMap, sin nombres ni marcas) o a la vuelta, y evita repetir la del vecino; `avisoPone` arma avisos rajados y afiches. `letrasPone` usa ocho letras de fuentes libres (`letras-formas.js`, generado por `tools/letras-fuentes.py`); cada local mantiene la suya.
 - **Cosas repetidas** (`repetidosArma`, fachadas.js): una malla por material para muebles y basura de la calle. Su material va aparte del de las mallas sueltas (`loteMaterial`).
 - **Ventanas que no se abren** (`GFAKE`, arquitectura.js): cortinas, persianas, cartón, polvo y piedrazos por hoja. La semilla se redondea antes de usarla: interpolada, llena el vidrio de puntos.
 - **Vereda** (`VR_GL_BAL`): parches de cemento, pastelones que faltan y juntas rellenas.
