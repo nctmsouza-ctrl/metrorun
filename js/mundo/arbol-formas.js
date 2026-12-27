@@ -41,7 +41,7 @@ function arbTronco(G,P,col,tono,sem,det,o={}){ // o: nudos · sig, el punto que 
     if(i===ultimo&&!det)for(let k=1;k<K;k+=2)for(let e=0;e<3;e++)G.p[fila[k]*3+e]=(G.p[fila[k-1]*3+e]+G.p[fila[k+1]*3+e])/2;
     if(ant)for(let k=0;k<K;k++)G.i.push(ant[k],fila[k+1],ant[k+1],ant[k],fila[k],fila[k+1]);ant=fila;});
   const fin={u,largo,vueltas};if(det)return fin;
-  for(const [ra,f] of raiz){const D=R0*r(2.4,3.8)*f,g=r(-0.6,0.6),Q=[];for(let i=0;i<=6;i++){const t=i/6,a=ra+g*t*t,d=R0*0.8+D*t,q=R0*0.46*f*Math.pow(1-t*0.93,0.8);Q.push([[P[0][0][0]+Math.cos(a)*d,lerp(R0*0.12,-q*0.95,Math.pow(t,0.8))+(t>0.15&&t<0.9?r(-0.35,0.45)*q*0.5:0),P[0][0][2]+Math.sin(a)*d],q]);}
+  for(const [ra,f] of raiz){const D=R0*r(1.7,2.6)*f,g=r(-0.6,0.6),Q=[];for(let i=0;i<=6;i++){const t=i/6,a=ra+g*t*t,d=R0*0.8+D*t,q=R0*0.46*f*Math.pow(1-t*0.93,0.8);Q.push([[P[0][0][0]+Math.cos(a)*d,lerp(R0*0.12,-q*0.95,Math.pow(t,0.8))+(t>0.15&&t<0.9?r(-0.35,0.45)*q*0.5:0),P[0][0][2]+Math.sin(a)*d],q]);}
     arbTubo(G,Q,7,col,[tono[0]*0.8,tono[1]*0.78,tono[2]*0.76]);
     if(R()<0.6){const b=Q[2],a=ra+(R()<0.5?-1:1)*r(0.6,0.95),l=D*0.5;arbTubo(G,[0,0.4,1].map(t=>[[b[0][0]+Math.cos(a)*l*t,lerp(b[0][1],-b[1]*0.7,t),b[0][2]+Math.sin(a)*l*t],b[1]*(0.7-0.45*t)]),5,col,[tono[0]*0.76,tono[1]*0.74,tono[2]*0.72]);}}
   return fin;

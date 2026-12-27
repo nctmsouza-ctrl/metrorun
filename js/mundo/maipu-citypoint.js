@@ -71,12 +71,20 @@ function cpLetra(s,c,a,y,w,h,col,col2,L=CP_RUBROS,rubro){
   // visto desde afuera, la derecha crece con a en las caras sur y oriente, y al revés en las otras
   const rev=s==="n"||s==="w",o=s==="n"||s==="e"?1:-1;if(SIN_DIBUJO)return;const m=a+w/2,[X,Z]=s==="e"||s==="w"?[c+25,12-m]:[m+25,12-c];letAnota(X,Z,letrasPone(Math.round(a*37+c*91+y*13),w,h,col,col2,letLista(X,Z,L,rubro),(x,v,d)=>{const q=rev?a+w-x:a+x;return s==="e"||s==="w"?pyP3(c+o*d,y+v,q):pyP3(q,y+v,c+o*d);}),L);
 }
+// cada local mandó a hacer el suyo: [grueso del trazo, ancho de la letra, inclinación, cuánto se redondea, cuánto sobresale]
+const LET_TIPO=[[0.098,0.8,0,0.24,0.12],[0.09,0.64,0,0.26,0.07],[0.135,0.92,0,0.12,0.14],[0.085,0.74,0.2,0.26,0.07],[0.115,0.56,0,0.16,0.1],[0.092,1,0,0.28,0.08],[0.12,0.78,0.13,0.22,0.12]];
+// redondea los codos de más de 100° (O, C, S, B…); los filos de A, M, N o V quedan
+function letCurva(K,r){if(!r)return K;const n=K.length,cierra=n>3&&K[0][0]===K[n-1][0]&&K[0][1]===K[n-1][1],o=[],L=cierra?K.slice(0,-1):K,m=L.length;
+  for(let i=0;i<m;i++){const b=L[i];if(!cierra&&(i===0||i===m-1)){o.push(b);continue;}const a=L[(i+m-1)%m],c=L[(i+1)%m],l1=Math.hypot(a[0]-b[0],a[1]-b[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]),co=((a[0]-b[0])*(c[0]-b[0])+(a[1]-b[1])*(c[1]-b[1]))/(l1*l2);
+    if(co>-0.2){o.push(b);continue;}const t=Math.min(r,l1*0.48,l2*0.48),p=[b[0]+(a[0]-b[0])*t/l1,b[1]+(a[1]-b[1])*t/l1],q=[b[0]+(c[0]-b[0])*t/l2,b[1]+(c[1]-b[1])*t/l2];
+    for(const s of [0,0.33,0.67,1]){const u=1-s;o.push([0,1].map(e=>u*u*p[e]+2*u*s*b[e]+s*s*q[e]));}}
+  if(cierra)o.push(o[0]);return o;}
 // sem: semilla · P(x, alto, cuánto sale) → punto para lq, con x de izquierda a derecha como se lee
 function letrasPone(sem,w,h,col,col2,L,P){
-  const az=aRand(sem),cabe=Math.max(3,Math.round(w/(h*0.88))),mejor=Math.max(...L.map(q=>q.length<=cabe?q.length:0)),T=!mejor?[L.reduce((a,b)=>b.length<a.length?b:a)]:L.filter(q=>q.length<=mejor&&q.length>=mejor-(mejor>7?2:mejor>4?1:0)),pal=T[az()*T.length|0],n=pal.length,p=Math.min(w/n,h*1.05),x0=(w-p*n)/2,A=Math.min(p*0.76,h*0.8),g=h*0.098;
-  for(let i=0;i<n;i++){const suerte=az(),X=x0+p*i+(p-A)/2,cc=col2&&i>=n*0.38?col2:col;if(n>3&&suerte<0.075)continue;const gi=suerte>0.9?(az()-0.5)*0.55:0,co=Math.cos(gi),si=Math.sin(gi),Q=(u,v)=>[X+u*co-(v-h)*si,h+u*si+(v-h)*co];
-    for(const tr of CP_ABC[pal[i]].split("|")){const K=tr.split(" ").map(q=>[parseInt(q[0],16)/10*A,parseInt(q[1],16)/10*h]);
-      for(let k=0;k+1<K.length;k++){const [u0,v0]=K[k],[u1,v1]=K[k+1],l=Math.hypot(u1-u0,v1-v0),ex=(u1-u0)/l*g,ey=(v1-v0)/l*g,R=[[u0-ex+ey,v0-ey-ex],[u1+ex+ey,v1+ey-ex],[u1+ex-ey,v1+ey+ex],[u0-ex-ey,v0-ey+ex]].map(q=>Q(...q)),z=0.12+k%2*0.002;
+  const az=aRand(sem),cabe=Math.max(3,Math.round(w/(h*0.88))),mejor=Math.max(...L.map(q=>q.length<=cabe?q.length:0)),T=!mejor?[L.reduce((a,b)=>b.length<a.length?b:a)]:L.filter(q=>q.length<=mejor&&q.length>=mejor-(mejor>7?2:mejor>4?1:0)),pal=T[az()*T.length|0],n=pal.length,[gr,anc,inc,cur,alto]=LET_TIPO[(sem%LET_TIPO.length+LET_TIPO.length)%LET_TIPO.length],p=Math.min(w/n,h*1.32*anc),x0=(w-p*n)/2,A=Math.min(p*0.78,h*anc),g=Math.min(h*gr,A*0.2);
+  for(let i=0;i<n;i++){const suerte=az(),X=x0+p*i+(p-A)/2,cc=col2&&i>=n*0.38?col2:col;if(n>3&&suerte<0.075)continue;const gi=suerte>0.9?(az()-0.5)*0.55:0,co=Math.cos(gi),si=Math.sin(gi),Q=(u,v)=>[X+u*co-(v-h)*si+(v-h/2)*inc,h+u*si+(v-h)*co];
+    for(const tr of CP_ABC[pal[i]].split("|")){const K=letCurva(tr.split(" ").map(q=>[parseInt(q[0],16)/10*A,parseInt(q[1],16)/10*h]),cur*Math.min(A,h));
+      for(let k=0;k+1<K.length;k++){const [u0,v0]=K[k],[u1,v1]=K[k+1],l=Math.hypot(u1-u0,v1-v0),ex=(u1-u0)/l*g,ey=(v1-v0)/l*g,R=[[u0-ex+ey,v0-ey-ex],[u1+ex+ey,v1+ey-ex],[u1+ex-ey,v1+ey+ex],[u0-ex-ey,v0-ey+ex]].map(q=>Q(...q)),z=alto+k%2*0.002;
         lq("lac",...R.map(q=>P(q[0],q[1],z)),cc);for(let e=0;e<4;e++){const f=R[e],b=R[(e+1)%4];lq("lac",P(f[0],f[1],0.02),P(b[0],b[1],0.02),P(b[0],b[1],z),P(f[0],f[1],z),cmul(cc,0.55));}}}}
   return pal;
 }

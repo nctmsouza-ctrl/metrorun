@@ -245,7 +245,7 @@ const skyDome = (function () {
           // relámpago lejano: prende las nubes por dentro, de un solo lado del cielo
           if (uRayo.z > 0.0) {
             float rl = max(dot(normalize(d.xz + 1e-4), uRayo.xy), 0.0);
-            col += vec3(0.62, 0.70, 0.86) * uRayo.z * pow(rl, 14.0) * exp(-abs(h - 0.20) * 6.0) * (0.25 + 0.75 * cLow);
+            col += vec3(0.62, 0.70, 0.86) * uRayo.z * pow(rl, 14.0) * exp(-abs(h - 0.20) * 6.0) * smoothstep(0.24, 0.80, grueso);
           }
         }
 

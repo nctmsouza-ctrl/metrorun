@@ -90,9 +90,9 @@ _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 _la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD encima y nada que hacer. Se recar_
 `ajustarRes:52` `elegirRes:58` `setRes:59` `LUZ_DIR:82` `SOM_A:84` `updShadow:85` `ENV_CITY:94`
 
-## js/core/acabado.js — 6 KB, 52 líneas
+## js/core/acabado.js — 7 KB, 54 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
-`ACAB_RUIDO:5` `ACAB_COLOR:10` `acabadoSombrea:14` `acabadoBordes:29` `ACAB_CAPA:33` `acabadoCapas:34` `acabadoPasos:36` `acabadoCapa:37` `cajaBisel:39` `rocaGeo:49`
+`ACAB_RUIDO:5` `ACAB_COLOR:10` `CLARO_VIEJO:15` `acabadoSombrea:16` `acabadoBordes:31` `ACAB_CAPA:35` `acabadoCapas:36` `acabadoPasos:38` `acabadoCapa:39` `cajaBisel:41` `rocaGeo:51`
 
 ## js/core/sombras.js — 5 KB, 61 líneas
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
@@ -246,9 +246,9 @@ _normal ↔ octaedro de 2 enteros (0..m)_
 _0: mancha difusa de humedad / hollín_
 `_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `MODEL_INST:127` `flushModels:128` `sandbagRow:142`
 
-## js/mundo/maipu.js — 6 KB, 102 líneas
+## js/mundo/maipu.js — 6 KB, 103 líneas
 _chapa gastada: chorreos de óxido y agua, marco hundido, pintura saltada_
-`CAMPS:4` `addCamp:5` `dimc:24` `CONC:25` `stack:26` `TXT:28` `txtTex:29` `tsign:47` `FIRES:55` `fire:57` `woodSeg:66` `tree:89` `segDist:98`
+`CAMPS:4` `addCamp:5` `dimc:24` `CONC:25` `stack:26` `TXT:28` `txtTex:29` `tsign:47` `FIRES:55` `fire:57` `woodSeg:66` `tree:89` `segDist:99`
 
 ## js/mundo/fuego.js — 2 KB, 20 líneas
 `FUEGO:4` `fuegoCrea:5` `updFuego:19`
@@ -545,9 +545,9 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 _las que van juntas cuando no se sabe el rubro del local_
 `LET_RUBRO:5` `LET_FAMILIA:12` `LET_PUESTAS:13` `letLista:15` `avisoPone:23`
 
-## js/mundo/maipu-citypoint.js — 23 KB, 188 líneas
+## js/mundo/maipu-citypoint.js — 24 KB, 196 líneas
 _qué niveles se dibujan: el propio; entre la calle y las comidas, ambos; desde el patio, también el súper; en l_
-`CP_W:8` `CP_F:9` `CP_TW:10` `CP_FOSO:11` `CP_SUB:12` `CP_MEC:13` `CPC:14` `CITYPOINT:17` `cpRec:19` `mrCityPoint:21` `cpVer:33` `cpSuelo:38` `cpLosa:44` `cpSuelos:45` `cpPlacas:58` `cpVentanal:60` `cpAcceso:63` `CP_ABC:67` `cpLetra:70` `letrasPone:75` `cpDisco:84` `cpPlaca:86` `cpPatio:125` `cpBajada:141` `cpTorre:152` `cpTechos:168` `cpLejos:181`
+`CP_W:8` `CP_F:9` `CP_TW:10` `CP_FOSO:11` `CP_SUB:12` `CP_MEC:13` `CPC:14` `CITYPOINT:17` `cpRec:19` `mrCityPoint:21` `cpVer:33` `cpSuelo:38` `cpLosa:44` `cpSuelos:45` `cpPlacas:58` `cpVentanal:60` `cpAcceso:63` `CP_ABC:67` `cpLetra:70` `LET_TIPO:75` `letCurva:77` `letrasPone:83` `cpDisco:92` `cpPlaca:94` `cpPatio:133` `cpBajada:149` `cpTorre:160` `cpTechos:176` `cpLejos:189`
 
 ## js/mundo/maipu-citypoint-locales.js — 26 KB, 119 líneas
 _góndola doble alta: casi pelada, con alguna repisa descolgada y cabecera de color_
@@ -750,9 +750,9 @@ _caja; sin: caras que no se ven ("zyx" en minúscula la de atrás, en mayúscula
 ## js/mundo/escenas-calle-libres.js — 18 KB, 94 líneas
 `ECA_LIBRES:3`
 
-## js/mundo/escenas-calle.js — 9 KB, 85 líneas
+## js/mundo/escenas-calle.js — 9 KB, 87 líneas
 _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin adornos)_
-`ECALLE:5` `ECA_M:7` `ECA_T:11` `ECA_ORDEN:33` `ecaLibres:35` `escenasCalle:39` `escMete:75` `escDibuja:77`
+`ECALLE:5` `ECA_M:7` `ECA_T:11` `ECA_ORDEN:33` `ecaLibres:35` `escenasCalle:39` `escMete:77` `escDibuja:79`
 
 ## js/mundo/calle-detalle.js — 5 KB, 35 líneas
 _agua empozada: cuatro siluetas de borde irregular, espejo oscuro con el relieve del asfalto apenas_

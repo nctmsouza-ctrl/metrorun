@@ -60,7 +60,9 @@ function escenasCalle(){
       const [w,h,d]=ECA_M[p],c=Math.cos(gi),s=Math.sin(gi),recto=Math.min(Math.abs(c),Math.abs(s))<.2;
       if(recto||w<.45)pzChoca(X,y,Z,2*(Math.abs(c)*w+Math.abs(s)*d)*(recto?.96:.85),h,2*(Math.abs(s)*w+Math.abs(c)*d)*(recto?.96:.85));
       else{const m=Math.ceil(w/d);for(let i=0;i<m;i++){const t=((i+.5)/m*2-1)*(w-d*.2);pzChoca(X+c*t,y,Z-s*t,d*1.7,h,d*1.7);}}
-      if(!SIN_DIBUJO)escMete(p,X,y,Z,gi,.97+RD()*.06);}
+      if(!SIN_DIBUJO){escMete(p,X,y,Z,gi,.97+RD()*.06);
+        // apoyo: lo negro pegado a la base y, más ancha, la mugre que se juntó alrededor
+        pzMancha(1,X,y+.004,Z,w*2.5+.12,d*2.5+.12,gi,0x080807);pzMancha(1,X+(RD()-.5)*.3,y+.002,Z+(RD()-.5)*.3,w*3.6+.6,d*3.9+.6,gi+(RD()-.5)*.5,0x2a241b);}}
     return L;};
   const prueba=(x,z,u,v,sola)=>{const [L,F]=ECA_T[ECA_ORDEN[n%ECA_ORDEN.length]];if(malo(x,z)||!lejos(x,z,L))return false;const y=cabe(x,z,u,v,L,F,sola);if(y===null)return false;pon(x,z,u,v,y);return true;};
   // calles del mapa: cada tanto, a un lado de la calzada o contra el muro de la vereda

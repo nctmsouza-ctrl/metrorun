@@ -33,7 +33,7 @@ if(b>.91){vec2 d=vec2(cos(a*6.28),sin(a*6.28));float q=abs(dot(vrF,d)+(vrN(vrM*9
 vec2 pC=floor(vrC/vec2(6.,5.)),pF=vrC-pC*vec2(6.,5.)+vrF+.5,p0=floor(vec2(vrH(pC+5.1),vrH(pC+8.7))*2.),p1=p0+2.+floor(vec2(vrH(pC+2.3),vrH(pC+3.9))*2.99),pD=min(pF-p0,p1-pF);
 float pa=step(.8,vrH(pC+31.7))*smoothstep(-.02,.05,min(pD.x,pD.y)+(vrN(vrM*7.)-.5)*.16);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.73,.69)*(.7+.36*vrN(vrM*1.1+4.)+.2*vrN(vrM*17.)),pa*.95);
 float su=step(.9,vrH(vrC+51.9)-.14*step(vrN(vrC*.23+7.),.56))*(1.-pa),bo=min(.5-abs(vrF.x),.5-abs(vrF.y)),so=smoothstep(.0,.16,min(vrF.x+.5,vrF.y+.5));
-diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.56,.43,.29)*(.6+.6*vrN(vrM*11.))*(.35+.65*so),su*smoothstep(.02,.05,bo+(vrN(vrM*13.)-.5)*.05));vrLiso=max(pa*.95,ll*.6);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.42,.33)*(.55+.4*vrN(vrM*3.1+6.)+.4*vrN(vrM*23.))*(.35+.65*so),su*smoothstep(.02,.05,bo+(vrN(vrM*13.)-.5)*.05));vrLiso=max(pa*.95,ll*.6);
 float g=vrN(vrM*.16)*.6+vrN(vrM*.7+9.)*.4;diffuseColor.rgb*=mix(1.12,.62,smoothstep(.42,.8,g));
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.86,.58),smoothstep(.62,.85,vrN(vrM*.33+40.))*.35);
 float pz=vrN(vrM*.23+140.)*.55+vrN(vrM*.8+33.)*.3+vrN(vrM*2.9+9.)*.15+jn*.05-(vL-.5)*.06,pl=smoothstep(.994,.9992,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
