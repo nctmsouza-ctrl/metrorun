@@ -1,0 +1,40 @@
+// Ninguna acción solo con los brazos: cambiar de arma guarda una y saca la otra sin saltos, recargar y saltar mueven el cuerpo, y caer de más alto hunde más.
+// Uso: node tests/acciones.js
+"use strict";
+const path = require("path"), { chromium } = require("playwright");
+(async () => {
+  const b = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--allow-file-access-from-files"] }), p = await b.newPage({ viewport: { width: 640, height: 360 } }), errs = [];
+  p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text().slice(0, 400)); });
+  await p.goto("file:///" + path.resolve(__dirname, "..", "index.html").replace(/\\/g, "/") + "?solo&prueba=modelos&intro=no", { waitUntil: "commit", timeout: 90000 });
+  await p.waitForFunction(() => window.__cv, null, { timeout: 120000 });
+  const r = await p.evaluate(() => {
+    const R = {}, ok = (n, v, d) => R[n] = [!!v, d], r2 = v => +v.toFixed(2), dt = 1 / 120, S = new THREE.Scene(), w = new THREE.Vector3(), VOC = ["atleta", "ingeniero", "medica", "veterinario", "grafitera", "cantante"]; started = false;
+    const cuerpo = (voc, arma) => { const K = iniciarPose(crearCuerpo(voc)); vestirArma(K, arma); S.add(K.player); return K; }, nuevo = () => Object.assign(nuevoEstado(), { onGround: true, x: 0, y: 0, z: 0, face: 0, pface: 0, sq: 1 });
+    const paso = (K, s, vz, e, inp) => { Object.assign(s, e); s.vz = vz; s.z += vz * dt; animarCuerpo(s, K, dt, inp || { ix: 0, iz: Math.abs(vz) > 0.5 ? 1 : 0 }, s, false); K.player.updateMatrixWorld(true); };
+    const pies = K => [K.legL, K.legR].map(l => l.an.getWorldPosition(w).toArray());
+    const v1 = new THREE.Vector3(), q1 = new THREE.Quaternion(), RAN = { principal: "fusil", secundaria: "pistol", cuerpo: "tubo" };
+    { const D = {}; let mal = 0; // cambiar de arma: nada aparece de golpe, y lo que no está en la mano se ve colgado
+      for (const voc of VOC) { const K = cuerpo(voc, "pistol"), s = nuevo(); K.lleva = { ...RAN }; accCuelga(K, K.lleva); for (let i = 0; i < 120; i++) paso(K, s, 0);
+        const tip = g => g.localToWorld(v1.set(0, 0, 0)).toArray(), donde = () => { const o = {}; for (const r in RAN) { const c = K.colgadas[r].g; o[r] = K.armaG.visible && K.arma === RAN[r] ? tip(K.armaG) : c.visible ? tip(c) : null; } return o; };
+        let salto = 0, falta = 0, doble = 0, a = donde(), n = 0;
+        for (const id of ["fusil", "tubo", "pistol", "tubo", "fusil", "pistol"]) { armaCambia(K, id); for (let i = 0; i < 90; i++) { paso(K, s, 0); accCuelga(K, K.lleva); const q = donde(); for (const r in RAN) { if (!q[r]) falta++; else if (a[r]) salto = Math.max(salto, Math.hypot(...q[r].map((c, k) => c - a[r][k])) / dt); if (K.arma === RAN[r] && K.armaG.visible && K.colgadas[r].g.visible) doble++; } a = q; } if (K.arma !== id || K.cambio) n++; }
+        D[voc] = [r2(salto), falta, doble, n]; if (!(salto < 32 && !falta && !doble && !n)) mal++; S.remove(K.player); }
+      ok("cambio.nadaAparece", !mal, D); }
+    { const K = cuerpo("medica", "pistol"), s = nuevo(); for (let i = 0; i < 60; i++) paso(K, s, 0); armaCambia(K, "fusil"); for (let i = 0; i < 6; i++) paso(K, s, 0); armaCambia(K, "tubo"); for (let i = 0; i < 90; i++) paso(K, s, 0); const a = K.arma;
+      armaCambia(K, "fusil"); paso(K, s, 0); s.inmovil = true; for (let i = 0; i < 6; i++) paso(K, s, 0); ok("cambio.seArrepiente", a === "tubo" && K.arma === "fusil" && !K.cambio && K.armaG.visible, [a, K.arma]); S.remove(K.player); }
+    { const D = {}; let mal = 0; // recargar: baja, mira el arma, y vuelve entero
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 240; i++) paso(K, s, 0); const h0 = K.hips.position.y, c0 = K.head.getWorldDirection(v1).y;
+        for (let i = 0; i < 120; i++) { K.recargando = 0.001 + i / 121; if (i === 40) accRecarga(K, 1); paso(K, s, 0); if (i === 60) D[voc] = [r2(h0 - K.hips.position.y), r2(Math.abs(K.head.getWorldDirection(v1).y - c0))]; } K.recargando = 0; for (let i = 0; i < 480; i++) paso(K, s, 0);
+        D[voc].push(r2(Math.abs(h0 - K.hips.position.y))); if (!(D[voc][0] > 0.03 && D[voc][1] > 0.25 && D[voc][2] < 0.02)) mal++; S.remove(K.player); }
+      ok("recarga.cuerpoEntero", !mal, D); }
+    { const D = {}; let mal = 0; // caer: las rodillas reciben, más mientras más alto, y los pies no se entierran
+      for (const voc of VOC) { const o = []; let piso = 9; for (const h of [1.2, 4]) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 120; i++) paso(K, s, 0); const h0 = K.hips.position.y; s.y = h; s.onGround = false; s.vy = 0; let hondo = 0;
+          for (let i = 0; i < 240; i++) { if (!s.onGround) { s.vy -= P.gravity * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.onGround = true; } } paso(K, s, 0); if (s.onGround) { s.vy = 0; hondo = Math.max(hondo, h0 - K.hips.position.y); piso = Math.min(piso, ...pies(K).map(c => c[1])); } }
+          o.push(r2(hondo)); S.remove(K.player); }
+        D[voc] = [...o, r2(piso)]; if (!(o[0] > 0.04 && o[1] > o[0] + 0.08 && piso > 0.05)) mal++; }
+      ok("caer.conPeso", !mal, D); }
+    return R;
+  });
+  let mal = errs.length; for (const k in r) { console.log(r[k][0] ? "✔" : "✗", "acciones." + k, JSON.stringify(r[k][1])); if (!r[k][0]) mal++; } if (errs.length) console.log([...new Set(errs)].join("\n"));
+  await b.close(); process.exit(mal ? 1 : 0);
+})().catch(e => { console.error(e.message); process.exit(1); });
