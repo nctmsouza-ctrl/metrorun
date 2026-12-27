@@ -31,6 +31,8 @@ function bFrente(s,c,t0,t1,y,F,R){const e=s==="w"||s==="n"?1:-1,hz=s==="n"||s===
 const bAncho=F=>F.i0==null?F:{...F,t0:F.i0,t1:F.i1}; // interior más ancho que su puerta
 const bMarco=(E,F)=>F.s==="w"?[B_G,F.t1,-Math.PI/2]:F.s==="e"?[E.W-B_G,F.t0,Math.PI/2]:F.s==="n"?[F.t0,B_G,0]:[F.t1,E.L-B_G,Math.PI];
 const bPunto=(E,F,x,z)=>F.s==="w"?[B_G+z,F.t1-x]:F.s==="e"?[E.W-B_G-z,F.t0+x]:F.s==="n"?[F.t0+x,B_G+z]:[F.t1-x,E.L-B_G-z];
+// por dónde se entra, en el marco del local (a a lo ancho): lo que va pegado al frente tiene que dejarlo libre
+function bVano(F){const Q=bAncho(F),p=F.t0+0.15+(F.puerta==null?F.t1-F.t0-0.3-1.15:F.puerta),[u,v]=F.tipo==="vitrina"?[p,p+1.1]:[F.t0,F.t1];return F.s==="w"||F.s==="s"?[Q.t1-v,Q.t1-u]:[u-Q.t0,v-Q.t0];}
 const bMedidas=E=>{B_ALTO=E.v||2.9;B_LETRA=Math.min(0.5,E.ye-0.14-(E.Y+B_ALTO+0.06)+(E.techo==="plano"?0.1:0));};
 const bEntra=F=>F.rubro&&(F.tipo==="abierta"||F.tipo==="vitrina");
 function bEdificio(E){E.Y=E.Y||0.2;ciPone(E);const col=E.col,botin=(E.cajas||[]).slice();
