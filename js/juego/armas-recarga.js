@@ -136,7 +136,7 @@ function recPiezas(g,RV,rec){
    Con el arma y las manos ya puestas (accionManos). Junto al arma manda el arma, para que entre en su lugar */
 const _pegA=new THREE.Vector3(),_pegB=new THREE.Vector3();
 function recPega(K){
-  const R=K.rv,g=K.armaG;if(!R||!g||!(K.recargando>0)||g.userData.id!==R.id||!(R.baja>0.01)||R.mano<0.6)return;
+  const R=K.rv,g=K.armaG;if(!R||!g||!K.agI||!(K.recargando>0)||g.userData.id!==R.id||!(R.baja>0.01)||R.mano<0.6)return;
   const A=ARMAS3D.agarre(R.id),c=_apoyoIzq(A,R.mano,R),o=g.userData.piezas?.cargador,t=g.userData.cart,w=clamp(R.baja*4,0,1)*suave((R.mano-0.6)/0.35);if(!c)return;
   g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);
   _pegB.copy(c);g.worldToLocal(K.armL.wr.localToWorld(_pegA.copy(K.agI))).sub(_pegB).multiplyScalar(w);
