@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 18 KB, 134 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 4 KB, 40 líneas
+## js/config-volver.js — 6 KB, 58 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 14 KB, 125 líneas
@@ -1508,9 +1508,9 @@ _d: lo que se ve {j, e, ci, de, n, op, texto, T: s que quedan en pantalla} · vo
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
 `alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:55` `alijoAbrir:67` `alijoInstalar:70`
 
-## js/juego/taller-vista.js — 11 KB, 139 líneas
+## js/juego/taller-vista.js — 11 KB, 140 líneas
 _una línea de la lista: qué cuesta (del alijo) y qué hace_
-`tallerPide:5` `tallerLista:21` `oficioLista:33` `bandejaAbre:44` `tallerAbrir:45` `oficioAbrir:46` `tallerSuceso:48` `armRecibe:57` `armaGasta:59` `armaEstado:66` `OFIV:75` `ORON_:76` `oficiosInstalar:78` `oficioRonda:83` `oficioDonde:92` `oficioDice:101` `oficioCharla:104` `oficiosMueve:114` `oficioPon:134`
+`tallerPide:5` `tallerLista:21` `oficioLista:33` `bandejaAbre:44` `tallerAbrir:45` `oficioAbrir:46` `tallerSuceso:48` `armRecibe:57` `armaGasta:59` `armaEstado:66` `OFIV:75` `ORON_:76` `oficiosInstalar:78` `oficioRonda:83` `oficioDonde:92` `oficioDice:102` `oficioCharla:105` `oficiosMueve:115` `oficioPon:135`
 
 ## js/juego/minijuegos-vista.js — 6 KB, 94 líneas
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
@@ -1728,6 +1728,10 @@ _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 ## js/juego/racha-vista.js — 11 KB, 108 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
 `RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaToma:40` `rachaAlto:50` `BAUL:52` `baulParte:53` `rachaInstalar:68` `rachaMira:83` `rachaTiza:85` `rachaPinta:88` `updRacha:97`
+
+## js/juego/recibe-vista.js — 3 KB, 40 líneas
+_lo que dice: primero lo que se te nota (herido, infectado), después lo que lograste y lo que traes_
+`RCB_:5` `RECV:6` `recibeInstalar:8` `recibeFrase:10` `recibeLlega:19` `recibePaso:25`
 
 ## js/juego/dato-vista.js — 4 KB, 45 líneas
 _el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_
