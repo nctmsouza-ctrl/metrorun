@@ -594,6 +594,8 @@ const CONFIG = {
     golpesPorSegundo: 90, // impactos que acepta por jugador (una escopeta suma sus perdigones en uno)
     xpCompartida: 70,  // m: todos los que estén a esta distancia de un enemigo que muere reciben XP
     silencio: 1,       // s sin noticias de un jugador antes de soltarle las teclas en el servidor
+    vuelve: 60,        // s que se le guarda el lugar a quien se le cortó la conexión, y que su juego pasa intentando volver
+    sinNoticias: 8,    // s sin noticias del servidor antes de dar la conexión por cortada
     separacion: 1.4,   // m entre jugadores al aparecer
     maxPartidas: 8     // partidas a la vez en un mismo servidor
   },

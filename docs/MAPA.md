@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 150 KB, 1468 líneas
+## js/config.js — 151 KB, 1470 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1151,9 +1151,9 @@ _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, g
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
 `SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:57` `sudCabe:59` `sudLugar:61` `sudarioLlega:67` `sudarioNace:70` `sudarioModelo:76` `sudarioPrepara:77` `sudPoner:81` `SUD_CARA:86` `SUD_PUNTOS:87` `sudFrente:89` `sudarioApunta:90` `sudarioParte:103` `sudarioGolpe:111` `sudAislado:148` `sudElige:149` `sudEmpieza:159` `sudCoro:167` `sudAgarra:168` `sudLleva:175` `sudSuelta:179` `sudReaparece:188` `sudarioPiensa:193` `sudarioVer:253` `sudarioRecibe:263`
 
-## js/juego/jefe-tendido.js — 36 KB, 457 líneas
+## js/juego/jefe-tendido.js — 36 KB, 458 líneas
 _el poniente es de casas bajas sin azotea: ronda los edificios al norte de la plaza y de la torre médica_
-`JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:20` `TEN:42` `TEN_ACC:43` `TEN_SOLO:44` `TEN_CUERPO:47` `TEN_PEGADO:48` `TEN_T:51` `tenTechos:52` `TEN_N:70` `tenLado:73` `tenLadoLibre:75` `tenEnMuro:81` `tenCuerpo:86` `tenBase:93` `tendidoNoche:101` `tendidoLlega:114` `tendidoNace:129` `tendidoModelo:134` `tendidoPrepara:135` `tenPoner:140` `tenTramo:142` `tenAvanzaTramo:143` `tenInclina:151` `TEN_PUNTOS:161` `tenArriba:164` `tendidoApunta:165` `tendidoParte:181` `tendidoGolpe:190` `tenRecarga:204` `tenDerriba:206` `tenCamino:242` `tenSaltoEntre:248` `tenRutaA:249` `tenTechoCerca:260` `tenTechoSalto:267` `tenSigue:273` `tenVe:312` `tenElige:313` `tenEmpieza:329` `tenAgarra:336` `tenBoca:343` `tenLleva:346` `tenSuelta:350` `tenBlanco:356` `tenVeDesde:358` `tenDePared:360` `tendidoPiensa:364` `tendidoVer:436` `tendidoRecibe:446`
+`JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:21` `TEN:43` `TEN_ACC:44` `TEN_SOLO:45` `TEN_CUERPO:48` `TEN_PEGADO:49` `TEN_T:52` `tenTechos:53` `TEN_N:71` `tenLado:74` `tenLadoLibre:76` `tenEnMuro:82` `tenCuerpo:87` `tenBase:94` `tendidoNoche:102` `tendidoLlega:115` `tendidoNace:130` `tendidoModelo:135` `tendidoPrepara:136` `tenPoner:141` `tenTramo:143` `tenAvanzaTramo:144` `tenInclina:152` `TEN_PUNTOS:162` `tenArriba:165` `tendidoApunta:166` `tendidoParte:182` `tendidoGolpe:191` `tenRecarga:205` `tenDerriba:207` `tenCamino:243` `tenSaltoEntre:249` `tenRutaA:250` `tenTechoCerca:261` `tenTechoSalto:268` `tenSigue:274` `tenVe:313` `tenElige:314` `tenEmpieza:330` `tenAgarra:337` `tenBoca:344` `tenLleva:347` `tenSuelta:351` `tenBlanco:357` `tenVeDesde:359` `tenDePared:361` `tendidoPiensa:365` `tendidoVer:437` `tendidoRecibe:447`
 
 ## js/juego/jefe-tendido-rayos.js — 15 KB, 177 líneas
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
@@ -1857,9 +1857,13 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:51` `applyAtmosphere:77` `attachActorsTo:102` `normalizeId:115` `register:120` `unregister:152` `resolveList:162` `getColliders:166` `queryBoxes:170` `getInteractables:185` `persistState:189` `runWithFade:204` `switchImmediate:228` `go:251` `respawn:259` `update:269` `addMetroCollider:332` `block:343` `buildMetroOnce:369`
 
-## js/core/red.js — 14 KB, 207 líneas
+## js/core/red.js — 14 KB, 208 líneas
 _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra e_
-`RED_LIBRES:13` `redMensaje:15` `RED_CLAVE:23` `redDireccion:26` `redInvitacion:34` `redConectar:43` `redGuardado:73` `redComenzar:77` `redInfo:101` `redCuadro:110` `redXP:151` `redEstado:160` `redPuertas:190` `redUsarTecla:197`
+`RED_LIBRES:13` `redMensaje:15` `RED_CLAVE:23` `redDireccion:26` `redInvitacion:34` `redConectar:43` `redOye:68` `redGuardado:74` `redComenzar:78` `redInfo:102` `redCuadro:111` `redXP:152` `redEstado:161` `redPuertas:191` `redUsarTecla:198`
+
+## js/core/red-vuelve.js — 3 KB, 63 líneas
+_recién adentro. Un wifi que se va no avisa: sin noticias por un rato, se da por cortada. Se cuenta de a un seg_
+`VUELVE:5` `redVigila:8` `redPierde:18` `redIntenta:29` `redVuelve:43` `redSeFue:57`
 
 ## js/juego/red-otros.js — 6 KB, 106 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_

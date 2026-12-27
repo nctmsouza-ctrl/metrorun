@@ -51,24 +51,25 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
   ws.onopen=()=>{clearInterval(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,...(modo==="crear"&&RED_CLAVE?{clave:RED_CLAVE}:{}),lvl:prog.lvl,xp:prog.xp,vocacion,nombre:prog.nombre,traje:trajeMio(),trajes:prog.trajes,base:prog.base,codigo,huella:redHuella(),...(red.intro?{intro:1}:{}),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(modo==="crear"&&!duelo&&calPide()?{calle:calPide()}:{}),...(PJ.en?{inf:PJ.en.inf,arm:PJ.en.arm}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
-    if(m.t==="e"){if(enRed)redEstado(m);}
-    else if(m.t==="preparando")redMensaje("Preparando el mapa…");
+    if(m.t==="preparando")redMensaje("Preparando el mapa…");
     else if(m.t==="error"){red.ws=null;if(m.oficio)menuOficio();redMensaje(m.texto,true);ws.onclose=null;ws.close();}
     else if(m.t==="dentro"&&duelo&&!m.duelo){red.ws=null;redMensaje("Este servidor está sin actualizar: reinícialo para jugar el duelo.",true);ws.onclose=null;ws.close();}
-    else if(m.t==="dentro"){if(modo==="unirse")redEntro(direccion);red.duelo=!!m.duelo;red.mia=modo==="crear"&&!jefePide()&&!conPide()&&!calPide()&&!red.duelo&&!(red.intro&&introPide()==="prueba");if(m.duelo||m.prueba||modo==="crear"&&!red.mia)PJ.en=null;if(m.duelo)Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,base:null,trajes:{}});if(red.mia&&!continuar)partidaNueva();pjEntra();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
-    else if(m.t==="ips"){red.ips=m.ips;if(!$("invita").hidden)listarInvita();}
-    else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);const yo=m.jugadores.find(j=>j.id===red.id);if(yo&&enRed&&yo.vocacion!==prog.voc)OFICIO.pone(yo.vocacion);}
+    else if(m.t==="dentro"){if(modo==="unirse")redEntro(direccion);red.duelo=!!m.duelo;red.mia=modo==="crear"&&!jefePide()&&!conPide()&&!calPide()&&!red.duelo&&!(red.intro&&introPide()==="prueba");if(m.duelo||m.prueba||modo==="crear"&&!red.mia)PJ.en=null;if(m.duelo)Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,base:null,trajes:{}});if(red.mia&&!continuar)partidaNueva();pjEntra();redComenzar(m,continuar);redVigila(direccion,m.llave);if(modo==="crear"&&!continuar)abrirInvita();}
+    else redOye(m);
   };
   ws.onclose=()=>{
     clearInterval(sinRespuesta);
+    if(enRed){redPierde();return;}
     red.ws=null;
-    if(!enRed)redMensaje(modo==="crear"?"El servidor no responde. Ábrelo con npm start y prueba de nuevo.":"No responde "+direccion.replace(/^wss?:\/\/|\/red$/g,"")+". Revisen la red y que el servidor esté abierto.",true);
-    else{
-      red.caida=true;
-      $("redCaida").hidden=false;$("redRecargar").focus();
-      if(document.pointerLockElement)document.exitPointerLock();
-    }
+    redMensaje(modo==="crear"?"El servidor no responde. Ábrelo con npm start y prueba de nuevo.":"No responde "+direccion.replace(/^wss?:\/\/|\/red$/g,"")+". Revisen la red y que el servidor esté abierto.",true);
   };
+}
+// lo que llega ya adentro de la partida
+function redOye(m){
+  VUELVE.callado=0;
+  if(m.t==="e"){if(enRed)redEstado(m);}
+  else if(m.t==="ips"){red.ips=m.ips;if(!$("invita").hidden)listarInvita();}
+  else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);const yo=m.jugadores.find(j=>j.id===red.id);if(yo&&enRed&&yo.vocacion!==prog.voc)OFICIO.pone(yo.vocacion);}
 }
 function redGuardado(){
   const g=GS.load()||{},c=g.ciclo?.alijo;
@@ -102,7 +103,7 @@ function redInfo(){
   if(!enRed)return;
   const yo=red.jugadores.length<2?" · invita desde Ajustes ("+teclaVe("KeyT")+")":"";
   const el=$("redInfo");el.textContent="PARTIDA "+red.codigo+" · "+red.jugadores.length+"/"+red.max+yo;
-  for(const j of red.jugadores){const i=document.createElement("i");i.style.setProperty("--c","#"+(HCOL[j.vocacion]??0x5a5c53).toString(16).padStart(6,"0"));el.append("\n",i,jugadorNombre(j)+" · "+vocNombre(j.vocacion,trajeOtro(j.traje|0))+(j.id===red.id?" (tú)":""));}
+  for(const j of red.jugadores){const i=document.createElement("i");i.style.setProperty("--c","#"+(HCOL[j.vocacion]??0x5a5c53).toString(16).padStart(6,"0"));el.append("\n",i,jugadorNombre(j)+" · "+vocNombre(j.vocacion,trajeOtro(j.traje|0))+(j.id===red.id?" (tú)":j.aus?" (reconectando)":""));}
 }
 
 /* ---- predicción ---- */
