@@ -1801,9 +1801,9 @@ _lo que llega del servidor_
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 `SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:59` `salTrae:70` `salMod:76` `salSirve:80` `salidaMuestra:94` `salToma:122` `updSalida:127`
 
-## js/juego/racha-vista.js — 15 KB, 144 líneas
+## js/juego/racha-vista.js — 16 KB, 154 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
-`RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaSigue:39` `rachaCartel:44` `updCartel:50` `rachaEscribe:54` `rachaToma:68` `rachaAlto:78` `BAUL:80` `baulParte:81` `rachaInstalar:96` `rachaMira:113` `rachaTiza:115` `rachaPinta:118` `rachaTapa:127` `updRacha:133`
+`RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaSigue:39` `rachaCartel:44` `updCartel:50` `rachaEscribe:56` `rachaToma:78` `rachaAlto:88` `BAUL:90` `baulParte:91` `rachaInstalar:106` `rachaMira:123` `rachaTiza:125` `rachaPinta:128` `rachaTapa:137` `updRacha:143`
 
 ## js/juego/recibe-vista.js — 11 KB, 109 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe_
