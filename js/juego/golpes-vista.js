@@ -98,18 +98,18 @@ const GOLPE=(function(){
     if(lim>=0){const L=g.L[lim]||(g.L[lim]=[0,0,0,0,0,0,0]);L[3]+=lx*F*3.4;L[4]+=F*1.1;L[5]+=lz*F*3.4;L[6]+=w;if(P.L[lim][3]!==null)g.c[5]-=F*0.9;} // brazo: la mano se le va · pierna: se le hunde ese lado
     else for(let k=1;b&&b!==K.raiz&&n<4;b=b.parent){const h=V.nom[K.B.indexOf(b)];if(!h||h[0]==="x")continue;
       const r=g.s[h]||(g.s[h]=[0,0,0,0,0,0]);r[3]+=lz*F*4.6*k;r[5]-=lx*F*4.6*k;r[4]+=(Math.random()-0.5)*F*3*k;k*=0.5;n++;}
-    const junto=lim<0&&e.pes.k==="apretados"?tres(g,V.nom[i],lx,lz,F):1; // de los tres, se dobla el que recibió y a los otros los arrastra
+    const junto=lim<0&&e.pes.k==="apretados"?tres(g,V.nom[i],lx,lz,F,seco):1; // de los tres, se dobla el que recibió y a los otros los arrastra
     g.c[3]+=lz*F*0.55*junto;g.c[4]-=lx*F*0.55*junto;
     if(seco){g.bl=0.5;for(const b in g.s)for(let j=0;j<3;j++)g.s[b][j]=clamp(g.s[b][j]+g.s[b][j+3]*0.018,-0.34,0.34);for(let j=0;j<2;j++)g.c[j]+=g.c[j+3]*0.015;} // con un fierro o un tiro fuerte cede en el mismo cuadro del golpe, y se demora más en volver
     g.ac=Math.max(0,g.ac-(t-g.t)*S.tropieza.baja)+w;g.t=t;
     if(g.ac>=S.tropieza.vida&&t>g.sig&&!e.grande){g.ac=0;g.sig=t+S.tropieza.cada;const k=e.pes.acc==="anda"?1:0.45;g.c[3]+=lz*4.2*k;g.c[4]-=lx*4.2*k;g.c[5]-=1.5*k;pesOye(e,"grunido",1);} // trastabilla; si ya está atacando, menos, para que el aviso se siga leyendo
   }
   // los Apretados son tres personas: la golpeada se quiebra por la cintura y la cabeza le llega tarde; las otras dos aguantan el tirón un instante después, para el otro lado
-  function tres(g,h,lx,lz,F){
-    const de=/[LCR]$/.exec(h);if(!de)return 1;const em=(b,x,y,z)=>{const r=g.s[b]||(g.s[b]=[0,0,0,0,0,0]);r[3]+=x;r[4]+=y;r[5]+=z;},f=Math.min(F,1.6),T=S.tres;
+  function tres(g,h,lx,lz,F,seco){
+    const de=/[LCR]$/.exec(h);if(!de)return 1;const em=(b,x,y,z)=>{const r=g.s[b]||(g.s[b]=[0,0,0,0,0,0]);r[3]+=x;r[4]+=y;r[5]+=z;},f=Math.min(F,1.6),T=S.tres,O=T.otros*(seco?1:T.leve);
     for(const l of "LCR"){const q=l===de[0];
       if(q){em("ab"+l,lz*f*T.quiebra,0,-lx*f*T.quiebra);g.tarde.push({t:0.05,b:"ca"+l,v:[-lz*f*T.cabeza,(Math.random()-0.5)*f*T.cabeza,lx*f*T.cabeza]});}
-      else{const a="LCR".indexOf(l)<"LCR".indexOf(de[0])?1:-1,r=0.7+0.6*Math.random();g.tarde.push({t:0.02+0.05*Math.random(),b:"ab"+l,v:[lz*f*T.otros*r,a*f*T.otros*0.7,-a*f*T.otros*r]},{t:0.07+0.06*Math.random(),b:"ca"+l,v:[-lz*f*T.otros*r,a*f*T.otros*1.5,a*f*T.otros*0.8]});}}
+      else{const a="LCR".indexOf(l)<"LCR".indexOf(de[0])?1:-1,r=0.7+0.6*Math.random();g.tarde.push({t:0.02+0.05*Math.random(),b:"ab"+l,v:[lz*f*O*r,a*f*O*0.7,-a*f*O*r]},{t:0.07+0.06*Math.random(),b:"ca"+l,v:[-lz*f*O*r,a*f*O*1.5,a*f*O*0.8]});}}
     return T.junto;
   }
   const paso=(r,j,k,c,dt,tope)=>{r[j+3]+=(-k*r[j]-c*r[j+3])*dt;r[j]=clamp(r[j]+r[j+3]*dt,-tope,tope);};
