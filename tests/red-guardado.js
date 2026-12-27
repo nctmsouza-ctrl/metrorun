@@ -28,6 +28,17 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const avisa = v => hasta(v ? 'aviso de pausa' : 'aviso de seguir', () => !!s.jugadores[0].pausa === v, 5000);
     await A.evaluate(() => togglePanel()); await avisa(true); const k = s.paso; await wait(700); const quieto = s.paso === k; await A.evaluate(() => { red.med.maxima = 0; togglePanel(); }); await avisa(false); await wait(700);
     prueba('pausa', quieto && s.paso > k + 20 && await A.evaluate(() => red.med.maxima) < 0.1, { quieto, pasos: s.paso - k });
+    // cambiar de pestaña estando solo también detiene el mundo, aunque la página escondida no corra cuadros; al volver espera en Ajustes
+    const esconde = v => A.evaluate(v => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); if (v) { window._raf = requestAnimationFrame; window._cola = []; window.requestAnimationFrame = f => _cola.push(f); } document.dispatchEvent(new Event('visibilitychange')); if (!v) { window.requestAnimationFrame = _raf; _cola.forEach(f => _raf(f)); } }, v);
+    await esconde(true); await avisa(true); const kf = s.paso; await wait(700); const quieto2 = s.paso === kf; await esconde(false); await wait(300); const ajustes = await A.evaluate(() => paused && panel.classList.contains('on')); await A.evaluate(() => togglePanel()); await avisa(false);
+    prueba('otraVentana', quieto2 && ajustes, { quieto2, ajustes });
+    // y sigue detenido si mientras tanto se corta la conexión y vuelve sola; al volver, Ajustes
+    await esconde(true); await avisa(true); const veces = await A.evaluate(() => VUELVE.veces); Object.assign(s.jugadores[0].prog, { lvl: antes.lvl, xp: antes.xp }); /* el nivel lo lleva el servidor, y al volver manda el suyo */ s.jugadores[0].ws.terminate(); await hasta('reconecta', () => A.evaluate(v => VUELVE.veces > v && !red.caida, veces), 15000); await avisa(true); const kc = s.paso; await wait(700); const quieto3 = s.paso === kc; await esconde(false); await wait(400);
+    const trasCorte = await A.evaluate(() => paused && panel.classList.contains('on')); await A.evaluate(() => togglePanel()); await avisa(false); prueba('otraVentanaYCorte', quieto3 && trasCorte, { quieto3, trasCorte });
+    // Esc suelta el mouse y nada más llega a la página: abre Ajustes y detiene, también con un minijuego abierto, que espera
+    await A.evaluate(() => document.exitPointerLock()); await A.evaluate(async () => { for (let i = 0; i < 40 && !document.pointerLockElement; i++) { lockPtr(); await new Promise(r => setTimeout(r, 100)); } minijuegoAbrir(nuevoJuego('letras', 'medica', 0), 'PRUEBA', () => '', () => {}, 'torre', () => {}); });
+    await A.evaluate(() => { document.exitPointerLock(); }); await avisa(true); const tMJ = await A.evaluate(() => MJ.g && MJ.g.t); await wait(700); const tecla = await A.evaluate(t0 => ({ abre: panel.classList.contains('on'), espera: !!MJ.g && MJ.g.t === t0 }), tMJ); await A.evaluate(() => { minijuegoCerrar(); togglePanel(); }); await avisa(false);
+    prueba('esc', tecla.abre && tecla.espera, tecla);
     // continuar: todo como estaba
     await cargar(A); await cierra(); await entra(A, '#continueBtn'); s = sala(); m = s.mundo.mis; await wait(800);
     const ve = await A.evaluate(() => ({ lvl: prog.lvl, xp: prog.xp, kit: backpack.quantity('medkit'), aire: ciclo.aire.cartucho.seg, hechos: Object.keys(AVZ.a.hechos).length, sello: EV.e.sello, nivel: EV.e.nivel, alijo: ciclo.alijo.stock.cartucho, cart: ciclo.alijo.cart.map(c => c.seg) }));

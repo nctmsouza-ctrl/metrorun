@@ -1375,7 +1375,7 @@ _el que pide o ahora; null si no está en PM-01 o ya no le falta nada_
 _el número en CAJAS del n-ésimo; prev: el anterior, para que no quede al lado_
 `DAT_:7` `datoLugares:11` `datoElige:18` `datoCual:24` `datoPaso:32`
 
-## js/juego/tablero.js — 16 KB, 130 líneas
+## js/juego/tablero.js — 17 KB, 130 líneas
 _aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista_
 `TAB_:7` `tabTorre:12` `tabConductor:21` `tabRescate:32` `TAB_ZONA:40` `tabZona:41` `tabEncargo:53` `tabEstanque:58` `tabLinea:65` `tabFiltro:75` `tabSenal:86` `tabCaceria:96` `tabPend:104` `tableroUsar:123`
 
@@ -1516,9 +1516,9 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _colores de los dos mapas: los mismos de css/estilo.css_
 `MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `drawMM:38` `MAPA_CALLES:89` `bmScale:92` `bmX:93` `drawBigMap:94` `toggleBigMap:164`
 
-## js/juego/hud.js — 17 KB, 306 líneas
+## js/juego/hud.js — 17 KB, 308 líneas
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
-`elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:132` `panelTramos:151` `ajustesVer:153` `syncAudioUI:162` `DIST:212` `ponerDist:213` `elegirDist:214` `POST_INP:219` `ajusteFabrica:228` `AJUSTE_FABRICA:237` `lockPtr:274` `startGame:275` `continuaTexto:299`
+`elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:132` `panelTramos:151` `ajustesVer:153` `syncAudioUI:162` `DIST:212` `ponerDist:213` `elegirDist:214` `POST_INP:219` `ajusteFabrica:228` `AJUSTE_FABRICA:237` `LOCK:275` `lockPtr:276` `startGame:277` `continuaTexto:301`
 
 ## js/juego/ciclo-aire.js — 19 KB, 275 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -1576,9 +1576,9 @@ _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cu�
 _una línea de la lista: qué cuesta (del alijo) y qué hace_
 `tallerPide:5` `tallerLista:21` `oficioLista:33` `bandejaAbre:44` `tallerAbrir:45` `oficioAbrir:46` `tallerSuceso:48` `armRecibe:56` `armaGasta:58` `armaEstado:65` `OFIV:74` `ORON_:75` `oficiosInstalar:77` `oficioRonda:82` `oficioDonde:91` `oficioDice:101` `oficioCharla:104` `oficiosPrecarga:115` `oficiosMueve:116` `oficioPon:136`
 
-## js/juego/minijuegos-vista.js — 6 KB, 94 líneas
+## js/juego/minijuegos-vista.js — 6 KB, 95 líneas
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
-`MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:41` `mjDibuja:58` `updMinijuego:70` `LINT:79` `linternaCambia:83` `updLinterna:85`
+`MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:41` `mjDibuja:58` `updMinijuego:70` `LINT:80` `linternaCambia:84` `updLinterna:86`
 
 ## js/juego/avanzadas-vista.js — 23 KB, 296 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
@@ -1941,13 +1941,17 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:51` `applyAtmosphere:77` `attachActorsTo:102` `normalizeId:115` `register:120` `unregister:152` `resolveList:162` `getColliders:166` `queryBoxes:170` `getInteractables:185` `persistState:189` `runWithFade:204` `switchImmediate:228` `go:251` `respawn:259` `update:269` `addMetroCollider:332` `block:343` `buildMetroOnce:369`
 
-## js/core/red.js — 14 KB, 208 líneas
+## js/core/red.js — 14 KB, 205 líneas
 _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra e_
-`RED_LIBRES:13` `redMensaje:15` `RED_CLAVE:23` `redDireccion:26` `redInvitacion:34` `redConectar:43` `redOye:68` `redGuardado:74` `redComenzar:78` `redInfo:102` `redCuadro:111` `redXP:152` `redEstado:161` `redPuertas:191` `redUsarTecla:198`
+`RED_LIBRES:13` `redMensaje:15` `RED_CLAVE:23` `redDireccion:26` `redInvitacion:34` `redConectar:43` `redOye:68` `redGuardado:74` `redComenzar:78` `redInfo:102` `redCuadro:111` `redXP:149` `redEstado:158` `redPuertas:188` `redUsarTecla:195`
 
-## js/core/red-vuelve.js — 4 KB, 73 líneas
+## js/core/red-vuelve.js — 4 KB, 74 líneas
 _usos: lo que hice y no sé si llegó, [número del comando con que viajó, acciones]_
-`VUELVE:5` `redAnota:8` `redVigila:11` `redPierde:24` `redIntenta:36` `redVuelve:50` `redSeFue:67`
+`VUELVE:5` `redAnota:8` `redVigila:11` `redPierde:24` `redIntenta:36` `redVuelve:50` `redSeFue:68`
+
+## js/core/red-pausa.js — 2 KB, 31 líneas
+_red.fuera: la ventana del juego no está a la vista · red.debe: falta abrir Ajustes, "esc" o "fuera". Queda deb_
+`redPausa:6` `redDebe:12` `redFuera:17`
 
 ## js/juego/red-otros.js — 6 KB, 106 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
