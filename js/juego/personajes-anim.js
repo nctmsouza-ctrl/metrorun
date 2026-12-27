@@ -309,10 +309,11 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   legL.an.rotation.x=C.anL;legR.an.rotation.x=C.anR;legL.to.rotation.x=C.toL;legR.to.rotation.x=C.toR;
   armL.sh.rotation.set(C.shLX,0,C.shLZ);
   armR.sh.rotation.set(C.shRX,0,C.shRZ);
-  armL.el.rotation.x=C.elL;
-  armR.el.rotation.x=C.elR;
-  armL.wr.rotation.x=C.wrL;
-  armR.wr.rotation.x=C.wrR;reposoPalma(K);
+  armL.el.rotation.set(C.elL,0,0); // los tres ejes: si no, codo y muñeca arrastran el giro de la última arma que sostuvieron y cada golpe sale distinto
+  armR.el.rotation.set(C.elR,0,0);
+  armL.wr.rotation.set(C.wrL,0,0);
+  K.munW=(K.munW||0)+((K.golpeK>0?K.munT||0:0)-(K.munW||0))*(1-Math.exp(-PLA_.quiebra[2]*dt)); // al pegar, la muñeca se quiebra hacia donde cae el arma
+  armR.wr.rotation.set(C.wrR,PLA_.quiebra[0]*K.munW,PLA_.quiebra[1]*K.munW);reposoPalma(K);
   hips.rotation.set(C.hipsRX,C.hipsRY,C.hipsRZ);
   hips.position.x=C.hipsX;
   spine.rotation.set(C.spRX,0,C.spRZ);
@@ -332,7 +333,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   }else K.baja=0;
   if(sg>0)target=lerp(target,K.sigPaso.y-0.15*crouch,sg);
   if(s.brS>0.02&&!air&&!(K.agaW>0.05))target+=Math.max(0,H0-CONFIG.reposo.hondo-target)*suave(Math.min(1,s.brS*2.2))*(1-0.25*suave(clamp((5-hv)/3,0,1))); // frenando fuerte las rodillas ceden, pero no cae arrodillado
-  if(K.reW>0)target=lerp(target,20.1*V,K.reW);
+  if(K.reW>0)target=lerp(target,(20.1-CONFIG.acciones.reanima.baja*tirRitmo()*(K.reP??1))*V,K.reW);
   target=deslizaAlto(K,target);
   K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):K.imp?.w>0?90:lerp(30,90,sg))*dt));hips.position.y=K.hipY;
   const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv-impulsoBaja(s,K)-habBaja(s,K,dt);
@@ -463,7 +464,7 @@ function poseArma(s,hv,dt,K){
     poseArmaIK(s,7.5+2*c,dt,K,I,k);
     // arma larga corriendo (menos la ballesta, cuyas palas estorban): la izquierda suelta el guardamano y vuelve a su braceo; al apuntar o recargar, la toma de inmediato
     _izq[0].premultiply(_qB.setFromAxisAngle(_ejeZ,-0.16*c)); // el brazo que bracea, algo más abierto
-    K.suelta=I.tipo==="dos"&&K.arma!=="ballesta"?(K.corW||0)*(1-K.apuntaW)*(1-(K.recW||0))*K.llevaW:0;
+    K.suelta=I.tipo==="dos"&&K.arma!=="ballesta"?(K.corW||0)*(1-K.apuntaW)*(1-(K.recW||0))*K.llevaW:0;K.suelta=Math.max(K.suelta,golpeTambalea(K)*(1-(K.recW||0)));
     if(K.suelta>0.005){const u=suave(K.suelta);A.sh.quaternion.slerp(q[0],u);A.el.quaternion.slerp(q[1],u);A.wr.quaternion.slerp(q[2],u);
       if(A.sh0)A.sh.position.lerp(A.sh0,u);_dedos(K,ARMAS3D.agarre(K.arma),K.ikW,K.ikW*(1-u),0);}
     return;

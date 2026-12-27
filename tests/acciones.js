@@ -61,6 +61,14 @@ const path = require("path"), { chromium } = require("playwright");
       for (const voc of VOC) { const K = cuerpo(voc, "pistol"), s = nuevo(), n = []; for (const ar of ["pistol", "fusil"]) { K.lleva = { principal: "fusil", secundaria: "pistol", cuerpo: null }; if (K.arma !== ar) armaCambia(K, ar); for (let i = 0; i < 90; i++) { paso(K, s, 0); accCuelga(K, K.lleva); } const m = K.correa && K.correa.m; n.push(!!m && m.visible, m ? K.correa.v : -1); }
         const p = K.correa ? K.correa.m.geometry.attributes.position.array : [NaN]; D[voc] = n; if (!(n[0] && n[1] === 1 && n[2] && n[3] === 0 && p.every(Number.isFinite))) mal++; S.remove(K.player); }
       ok("correa.siemprePuesta", !mal, D); }
+    { const D = {}; let mal = 0; // la correa pasa sobre el hombro, cerca del cuello: en el plano del arma se metía en el brazo
+      for (const voc of VOC) { const K = cuerpo(voc, "pistol"); K.lleva = { principal: "fusil", secundaria: "pistol", cuerpo: null }; accCuelga(K, K.lleva); const O = PR.ORI.chest, G = K.correa.G.P0; let alto = -9, x = 0; for (let i = 0; i < G.length; i += 3) if (G[i + 1] > alto) { alto = G[i + 1]; x = G[i] - O[0]; }
+        D[voc] = [r2(x), r2(alto - O[1])]; if (!(x > 0.04 && x < 0.2 && alto - O[1] > 0.12)) mal++; S.remove(K.player); }
+      ok("correa.sobreElHombro", !mal, D); }
+    { const D = {}; let mal = 0; // el golpe no depende de qué arma tuvo antes en la mano: codo y muñeca no arrastran giros
+      for (const voc of VOC) { const da = antes => { const K = cuerpo(voc, antes), s = nuevo(); for (let i = 0; i < 60; i++) paso(K, s, 0); K.golpeK = 0; if (antes !== "tubo") vestirArma(K, "tubo"); K.golpeQ = PEG.derecha; for (let i = 1; i < 40; i++) { K.golpeK = i / 66; paso(K, s, 0, {}); } const r = [K.armR.el.rotation.y, K.armR.el.rotation.z, K.armR.wr.rotation.y, K.armR.wr.rotation.z]; S.remove(K.player); return r; };
+        const [t, f, q] = ["tubo", "fusil", "pistol"].map(da); D[voc] = r2(Math.max(...t.map((v, i) => Math.max(Math.abs(v - f[i]), Math.abs(v - q[i]))))); if (D[voc] > 0.02) mal++; }
+      ok("golpe.sinGiroViejo", !mal, D); }
     { const D = {}; let mal = 0; // escala: la mano y la bota apoyadas están en su peldaño y no se mueven de ahí, subiendo y bajando; siempre hay al menos dos apoyos
       const T = TREPAS[0], M = trepaDe(T.q), P = CONFIG.acciones.escala.peldanos[0], px = T.q.x + M.fx * P.lejos, pz = T.q.z + M.fz * P.lejos;
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); s.x = T.q.x + M.fx * 0.22; s.z = T.q.z + M.fz * 0.22; s.face = s.pface = M.g; s.trF = 2; s.y = 3; s.onGround = false; let lejos = 0, corre = 0, pocos = 9; const de = {};
@@ -96,6 +104,16 @@ const path = require("path"), { chromium } = require("playwright");
           if (i === 359) { rod = K.reW; llega = Math.hypot(a.x - (q.p.x - Math.sin(q.face) * 1.05), a.z - (q.p.z - Math.cos(q.face) * 1.05)); } }
         const v = Math.hypot(a.x - s.x, a.z - s.z); D[voc] = [r2(rap), nada, r2(rod), r2(llega), r2(v)]; if (!(rap < 4.2 && !nada && rod > 0.98 && Math.abs(llega - 0.6) < 0.05 && v < 0.01 && K.armaG.visible && !K.cambio)) mal++; S.remove(K.player); }
       ok("reanimar.camina", !mal, D); }
+    { const D = {}; let mal = 0; // levantar a otro: empuja con el tronco y la cadera, y cada tanto le busca el pulso en el cuello; la venda la da con los hombros, con la tira a la vista y el cañón arriba
+      const ahora = performance.now, E = CONFIG.acciones.reanima.escucha; let reloj = E.cada * 1000 * 50; performance.now = () => reloj; try {
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), q = { p: { x: s.x - 0.5, y: s.y, z: s.z - 1.2 }, face: 1.9 }; K.lleva = { ...RAN }; accCuelga(K, K.lleva); const anda = () => { reloj += dt * 1000; paso(K, s, 0); };
+        K.rea = q; for (let i = 0; i < 240; i++) anda(); let a = 9, b = -9, cu = 0, salto = 0, h = K.head.getWorldPosition(new THREE.Vector3()), p = h.clone(); const fx = -Math.sin(q.face), fz = -Math.cos(q.face);
+        for (let i = 0; i < E.cada / dt; i++) { anda(); K.head.getWorldPosition(h); a = Math.min(a, h.y); b = Math.max(b, h.y); salto = Math.max(salto, h.distanceTo(p)); p.copy(h); const m = [K.armL, K.armR].map(A => { A.wr.getWorldPosition(v1); return (v1.x - q.p.x) * fx + (v1.z - q.p.z) * fz; }); cu = Math.max(cu, Math.abs(m[0] - m[1])); }
+        K.rea = null; for (let i = 0; i < 200; i++) anda();
+        K.ges = gesNuevo(); gesParte(K.ges, "venda", K.arma, false); let g0 = 9, g1 = -9, tira = 0, alto = -9; for (let i = 0; i < 2.8 / dt; i++) { gesAvanza(K.ges, dt, false, K); anda(); gestoManos(K, false); if (K.ges.gira > 0.1 && K.ges.gira < 1.9) { g0 = Math.min(g0, K.chest.rotation.y); g1 = Math.max(g1, K.chest.rotation.y); if (K.gesTi && K.gesTi.visible) tira++; K.gunM.updateWorldMatrix(true, false); alto = Math.max(alto, v1.set(0, 0, -1).transformDirection(K.gunM.matrixWorld).y); } }
+        D[voc] = [r2(b - a), r2(cu), r2(salto), r2(g1 - g0), tira, r2(alto)]; if (!(b - a > 0.1 && cu > 0.18 && salto < 0.05 && g1 - g0 > 0.2 && tira > 30 && alto > 0.5 && !K.gesTi.visible)) mal++; S.remove(K.player); }
+      } finally { performance.now = ahora; }
+      ok("reanimar.trabajaYVenda", !mal, D); }
     { const D = {}; let mal = 0; // aterrizar: el cañón no se entierra
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0); s.y = 4; s.onGround = false; s.vy = 0; let y = 9; for (let i = 0; i < 200; i++) { if (!s.onGround) { s.vy -= P.gravity * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.onGround = true; } } paso(K, s, 0); if (s.onGround) { s.vy = 0; y = Math.min(y, K.armaG.localToWorld(v1.set(0, 0, -ARMAS3D.INFO.fusil.boca)).y); } }
         D[voc] = r2(y); if (!(y > 0.02)) mal++; S.remove(K.player); }

@@ -75,14 +75,16 @@ const GOLPE=(function(){
       if(filo&&!V.piel){_I.copy(K.B[RES.i].matrixWorld).invert();_d.copy(_c).addScaledVector(_q.copy(RES.w).sub(camera.position).normalize(),-_c.dot(_q)).normalize().transformDirection(_I);const L=0.05+0.035*F; // el filo deja un tajo, no un hoyo: la herida se alarga por donde pasó
         for(const k of [-1,1])hiere(m.her,GOLPE_N,_p.copy(RES.r).addScaledVector(_d,k*L/RES.k),(0.04+0.028*F)/RES.k,0.15);}
       dobla(e,m,K,RES.i,F*(e.grande?0.3:1)*(gx!==undefined?S.fierro:1),w,t,gx!==undefined||F>1.4,gx===undefined);
+      if(e.jx==="horapunta"&&typeof GENTE!=="undefined")GENTE.susto={x:RES.w.x,y:RES.w.y,z:RES.w.z,t,k:Math.min(1,F/1.6)}; // los que lleva pegados lo sienten (pesadillas-gente.js)
       m.golAn={b:K.B[RES.i],r:K.B[RES.i].worldToLocal(RES.w.clone())};m.ult={t,i:RES.i,dmg,cab,filo,d:_c.clone()};vivo(e,m,K,RES.i,w,dmg,filo);
     }else{
       const M=mallaJefe(m);if(!M||!m.res)return null;e.g.updateMatrixWorld(true);const P=pelo(m);let sale=null;if(P.size&&busca(M.geometry,matJefe(M),_q,_c,0.3))sale=RES.w.clone(); // la sangre sale por delante del pelo, que si no la tapa
       if(!busca(M.geometry,matJefe(M,P),_q,_c,P.size?0.75:0.3))return null;if(gx!==undefined)_c.set(gx,0,gz).normalize();
-      const sangra=!e.ari||cab||arieteParte(e,0,0,{st:{x:e.x-_c.x*5,z:e.z-_c.z*5}})[0]!=="frente";
-      if(sangra&&m.piel){jefeHiere(m,m.piel,RES,(0.14+0.08*F)*clamp(e.h/5.5,0.8,1.6)/RES.k);mana(e,m,M,F);}
-      jefeDobla(e,m,F,w,M.skeleton.bones[RES.i]);
-      if(e.ari&&sangra&&!cab)SANGRE.salpica(RES.w.x,RES.w.y,RES.w.z,_c.x,0.1,_c.z,0.8+0.4*F,CONFIG.sangre.oscura);
+      const sangra=!e.ari||cab||arieteParte(e,0,0,{st:{x:e.x-_c.x*5,z:e.z-_c.z*5}})[0]!=="frente"||gx!==undefined&&RES.w.y<e.y+(e.air||0)+e.h*0.4; // de frente lo cubre la plancha, pero las piernas no: ahí el fierro siempre saca sangre
+      if(sangra&&m.piel){const tela=e.sud&&Object.keys(m.K.h).some(k=>k.startsWith("lona")&&m.K.h[k]===M.skeleton.bones[RES.i]);jefeHiere(m,m.piel,RES,(0.14+0.08*F)*clamp(e.h/5.5,0.8,1.6)*(tela?0.55:1)/RES.k);mana(e,m,M,F); // en el plástico, menos: el hueco alcanzaba el tobillo y el pie quedaba suelto
+     }
+      jefeDobla(e,m,F,w,M.skeleton.bones[RES.i],gx!==undefined);
+      if(e.ari&&sangra&&!cab)SANGRE.salpica(RES.w.x,RES.w.y,RES.w.z,_c.x,0.1,_c.z,0.8+0.4*F,CONFIG.sangre.oscura,gx!==undefined?CONFIG.sangre.jefe:1);
       if(sale&&sale.sub(RES.w).dot(_c)<-0.2)return sale.add(RES.w);
     }
     return RES.w;
@@ -104,10 +106,10 @@ const GOLPE=(function(){
       const r=g.s[h]||(g.s[h]=[0,0,0,0,0,0]);r[3]+=lz*F*4.6*k;r[5]-=lx*F*4.6*k;r[4]+=(Math.random()-0.5)*F*3*k;if(bala&&!seco)latigo(e,r,h,lz*F,-lx*F,F,n,lado);k*=0.5;n++;}
     const junto=lim<0&&e.pes.k==="apretados"?tres(g,V.nom[i],lx,lz,F,seco):1; // de los tres, se dobla el que recibió y a los otros los arrastra
     g.c[3]+=lz*F*0.55*junto;g.c[4]-=lx*F*0.55*junto;
-    if(bala&&(lim<0||/^th/.test(V.nom[i])))frente(e,m,g,K,P,V.nom[i],lado,lim<0?F:F*S.frente.muslo,lim>=0);
+    if(lim<0||/^th/.test(V.nom[i])){const f=bala?F:F/S.fierro*S.frente.fierro*(S.frente.pesado[e.pes.k]??1);frente(e,m,g,K,P,V.nom[i],bala||Math.abs(lx)<0.25?lado:Math.sign(lx),lim<0?f:f*S.frente.muslo,lim>=0);} // con un fierro se va para donde cruzó el golpe
     if(seco){g.bl=0.5;for(const b in g.s)for(let j=0;j<3;j++)g.s[b][j]=clamp(g.s[b][j]+g.s[b][j+3]*(bala?S.duele.quiebra:0.018),-S.fuerte,S.fuerte);} // con un fierro o un tiro fuerte cede en el mismo cuadro del golpe, y se demora más en volver
     g.ac=Math.max(0,g.ac-(t-g.t)*S.tropieza.baja)+w;g.t=t;
-    if(g.ac>=S.tropieza.vida&&t>g.sig&&!e.grande){g.ac=0;g.sig=t+S.tropieza.cada;const k=e.pes.acc==="anda"?1:0.45;g.c[3]+=lz*4.2*k;g.c[4]-=lx*4.2*k;g.c[5]-=1.5*k;pesOye(e,"grunido",1);if(bala)duele(g,K,P,V.nom[i],F);} // trastabilla; si ya está atacando, menos, para que el aviso se siga leyendo
+    if(g.ac>=S.tropieza.vida&&t>g.sig&&!e.grande){g.ac=0;g.sig=t+S.tropieza.cada;const k=e.pes.acc==="anda"?1:0.45;g.c[3]+=lz*4.2*k;g.c[4]-=lx*4.2*k;g.c[5]-=1.5*k;pesOye(e,"grunido",1);duele(g,K,P,V.nom[i],F);} // trastabilla; si ya está atacando, menos, para que el aviso se siga leyendo
     if(seco)for(let j=0;j<2;j++)g.c[j]+=g.c[j+3]*(bala?S.duele.parte:0.015); // el pecho parte en el mismo cuadro del golpe; si no, la criatura se deslizaba parada
   }
   // una bala chica no la bota, pero la parte que toca salta en el mismo cuadro y vuelve al tiro: la cabeza se le va para atrás, y por el hombro el tronco gira. Atacando, menos: el aviso se tiene que leer
@@ -168,14 +170,16 @@ const GOLPE=(function(){
     return T.junto;
   }
   const paso=(r,j,k,c,dt,tope)=>{r[j+3]+=(-k*r[j]-c*r[j+3])*dt;r[j]=clamp(r[j]+r[j+3]*dt,-tope,tope);};
+  // al que pesa mucho el golpe le entra igual, pero su cuerpo se demora en irse y en volver
+  const tarda=(g,b,r,n,k)=>{const G=g.len||(g.len={}),v=G[b]||(G[b]=[0,0,0]),q=1-Math.exp(-k);for(let j=0;j<n;j++)v[j]+=(r[j]-v[j])*q;return v;};
   // lo llama pesAnima después de la postura y antes de poner las extremidades
   function pose(e,m,h,P,dt){
-    const g=m.gol;if(!g)return;dt=Math.min(dt,1/30);
+    const g=m.gol;if(!g)return;dt=Math.min(dt,1/30);const len=S.lento[e.pes.k];
     for(let i=g.tarde.length-1;i>=0;i--){const d=g.tarde[i];if((d.t-=dt)>0)continue;const r=g.s[d.b]||(g.s[d.b]=[0,0,0,0,0,0]);for(let j=0;j<3;j++)r[j+3]+=d.v[j];g.tarde.splice(i,1);}
     if(g.bl>0)g.bl-=dt;if(g.du)encoge(e,m,g,h,P,dt);if(g.coj)renguea(e,m,g,h,P,dt);if(g.qu)secuela(e,m,g,h,P,dt);
-    for(const b in g.s){const r=g.s[b];for(let j=0;j<3;j++)paso(r,j,g.bl>0?95:190,g.bl>0?12:15,dt,g.bl>0?S.fuerte:0.6);const o=h[b].rotation;o.x+=r[0];o.y+=r[1];o.z+=r[2];}
+    for(const b in g.s){const r=g.s[b];for(let j=0;j<3;j++)paso(r,j,g.bl>0?95:190,g.bl>0?12:15,dt,g.bl>0?S.fuerte:0.6);const o=h[b].rotation,v=len?tarda(g,b,r,3,len*dt):r;o.x+=v[0];o.y+=v[1];o.z+=v[2];}
     for(const i in g.L)for(let j=0;j<3;j++)paso(g.L[i],j,150,14,dt,0.5);
-    const c=g.c,R=h[P.raiz];paso(c,0,48,8,dt,0.55);paso(c,1,48,8,dt,0.55);paso(c,2,70,11,dt,0.3);const w=e.grande?S.plantada:1;R.rotation.x+=c[0]*w;R.rotation.z+=c[1]*w;R.position.y+=(c[2]-0.1*Math.min(1,Math.hypot(c[0],c[1])*2))*w;R.position.z+=c[0]*0.45*w;R.position.x-=c[1]*0.45*w; // las grandes arrastran el manto: si se inclinaran desde el suelo, se les despegaría
+    const R=h[P.raiz];paso(g.c,0,48,8,dt,0.55);paso(g.c,1,48,8,dt,0.55);paso(g.c,2,70,11,dt,0.3);const c=len?tarda(g,"_c",g.c,3,len*dt):g.c;const w=e.grande?S.plantada:1;R.rotation.x+=c[0]*w;R.rotation.z+=c[1]*w;R.position.y+=(c[2]-0.1*Math.min(1,Math.hypot(c[0],c[1])*2))*w;R.position.z+=c[0]*0.45*w;R.position.x-=c[1]*0.45*w; // las grandes arrastran el manto: si se inclinaran desde el suelo, se les despegaría
   }
   // pierna herida: cada vez que la apoya se hunde sobre ella y el tronco se le va para ese lado; la carga poco rato y la arrastra (pesPie)
   function renguea(e,m,g,h,P,dt){
@@ -186,15 +190,15 @@ const GOLPE=(function(){
   // cuánto cojea de la pata i: 0 a 1
   const coja=(m,i)=>{const o=m.gol&&m.gol.coj;return o&&o.i===i?o.k:0;};
   const mano=(m,i,v)=>{const L=m.gol&&m.gol.L[i];if(L){v.x+=L[0];v.y+=L[1];v.z+=L[2];}const d=m.gol&&m.gol.du;if(d&&d.br===i&&d.q)v.lerp(d.v,0.85*d.q);};
-  function jefeDobla(e,m,F,w,hueso){
+  function jefeDobla(e,m,F,w,hueso,fierro){
     const c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),lx=_c.x*c-_c.z*s,lz=_c.x*s+_c.z*c,R=m.res,em=(k,v)=>{if(R[k])R[k].v+=v;};
     const t=performance.now()/1000,pasa=t-(m.golT||0),J=S.jefeCede,A=e.ari||e.sud||e.ten||e.aho||e.pes;
     m.golA=Math.max(0,(m.golA||0)-pasa*0.02)+w;m.golN=Math.max(0,(m.golN||0)-pasa*J.olvida);m.golT=t;
     let k=J.fuerza*F/(1+m.golN*J.cansa)*(J.pesa[e.jx]||1);if(A&&A.acc!=="anda")k*=J.enAtaque;m.golN+=F; // una ráfaga lo remece, pero no lo deja temblando; y el aviso de un ataque se tiene que seguir leyendo
     if(m.golA>S.jefe){m.golA=0;k=Math.max(k*1.3,J.fuerza*2.6);SANGRE.salpica(RES.w.x,RES.w.y,RES.w.z,-_c.x,0.5,-_c.z,2,CONFIG.sangre.oscura,2);pedazos(RES.w,_c,5,0.12,1);} // le entró harto: se le va el cuerpo y se le desprenden pedazos
-    if(J.vence[e.jx]&&A&&A.acc==="anda"&&F>=J.vence.leve){ // el tiro corriente lo vence un poco; el fuerte, o harto daño seguido, entero
-      const V=J.vence,x=(RES.w.x-e.x)*c-(RES.w.z-e.z)*s,q=m.ven,g=F>=V.fuerte||!m.golA,ya=q?q.t:99;m.venG=g&&(!q||!q.g||ya>V.espera);
-      if(m.venG||ya>V.cae+V.dura+V.vuelve)m.ven={t:0,g:m.venG,k:m.venG?1:V.poco*Math.min(1,F/V.fuerte),l:Math.abs(x)>e.h*0.03?Math.sign(x):Math.random()<0.5?-1:1};
+    const Fv=fierro?F*J.vence.fierro:F;if((J.vence[e.jx]||fierro&&(e.ari||e.sud))&&A&&A.acc==="anda"&&Fv>=J.vence.leve){ // el tiro corriente lo vence un poco; el fuerte, o harto daño seguido, entero. A los que andan parados solo los vence el fierro, que les llega a la pierna
+      const V=J.vence,x=(RES.w.x-e.x)*c-(RES.w.z-e.z)*s,q=m.ven,g=Fv>=V.fuerte||!m.golA,ya=q?q.t:99;m.venG=g&&(!q||!q.g||ya>V.espera);
+      if(m.venG||ya>V.cae+V.dura+V.vuelve)m.ven={t:0,g:m.venG,k:m.venG?1:V.poco*Math.min(1,Fv/V.fuerte),l:Math.abs(x)>e.h*0.03?Math.sign(x):Math.random()<0.5?-1:1};
     }
     em("pec",lz*k);em("cue",lz*k);em("cab",-lz*k*0.8+(Math.random()-0.5)*k*1.2);em("lad",-lx*k*0.8);em("gir",-lx*k*0.6);em("peso",-k*J.hunde);
     const E=m.emp||(m.emp={x:{x:0,v:0},z:{x:0,v:0}}),q=k*J.cuerpo;for(const [r,v] of [[E.x,lz*q],[E.z,-lx*q]]){r.v+=v;r.x+=v*0.02;}
@@ -223,10 +227,12 @@ const GOLPE=(function(){
     const m=e.zm,E=m&&m.emp;if(m&&m.ced&&m.ced.length)cediendo(m,dt);if(!E)return;const r=e.g.rotation,T=S.jefeCede.tope;if(e.ten&&e.ten.sup>1)E.x.x=E.x.v=E.z.x=E.z.v=0;
     if(r.order!=="YXZ")r.order="YXZ";for(const j of ["x","z"]){ariResorte(E[j],0,1.25,0.42,dt);r[j]=E[j].x=clamp(E[j].x,-T,T);}
   }
+  // al que anda parado se le dobla la pierna que recibió el fierro: baja, se va sobre ese lado y el pecho compensa; los pies quedan donde estaban
+  function flaquea(e,dt,P,I,k){const v=vence(e,dt);if(!v)return;const J=S.jefeCede.vence.pierna[k],l=e.zm.venL;P[I.ca]+=l*J.corre;P[I.ca+1]+=v*J.baja;P[I.cr+2]-=l*J.ladea;P[I.pe+2]-=l*J.pecho;P[I.pe]-=v*J.dobla;P[I.pe+1]-=l*J.gira;}
   // al que anda en los brazos se le vence el lado golpeado: cae sobre él, con las manos clavadas donde estaban, y se vuelve a parar. Devuelve cuánto (0 a 1); m.venL es lo mismo con el signo del lado
   function vence(e,dt){
     const m=e.zm,q=m.ven,J=S.jefeCede.vence;if(!q)return 0;q.t+=dt;
-    if((e.ten||e.aho).acc!=="anda")q.k*=Math.exp(-12*dt); // empezó un ataque: el aviso manda
+    if((e.ten||e.aho||e.ari||e.sud).acc!=="anda")q.k*=Math.exp(-12*dt); // empezó un ataque: el aviso manda
     const v=q.k*(1-ariSuave((q.t-J.cae-J.dura)/J.vuelve)),r=1-Math.exp(-dt*2.5/J.cae);m.venV=(m.venV||0)+(v-(m.venV||0))*r;m.venL=(m.venL||0)+(v*q.l-(m.venL||0))*r;return m.venV;
   }
   function endereza(e){repone(e);if(e.zm)e.zm.ced=null;if(e.zm&&e.zm.emp){e.g.rotation.x=e.g.rotation.z=0;e.zm.emp=null;}}
@@ -310,5 +316,5 @@ const GOLPE=(function(){
         const k=clamp(b.t/0.8,0,1)*clamp((b.p.distanceTo(camera.position)-0.5)/1.2,0,1);mP.setMatrixAt(i,k>0?_M.compose(b.p,b.q,_p.copy(b.s).multiplyScalar(k)):_0);}
       mP.instanceMatrix.needsUpdate=true;}
   }
-  return {da,empuja,vence,repone,endereza,pose,mano,coja,traspie,muere,arranca,mocho,mochoCaido,upd,trozos,_:{PZ,CORTE,RES,suelta,corteDe}};
+  return {da,empuja,vence,flaquea,repone,endereza,pose,mano,coja,traspie,muere,arranca,mocho,mochoCaido,upd,trozos,_:{PZ,CORTE,RES,suelta,corteDe}};
 })();

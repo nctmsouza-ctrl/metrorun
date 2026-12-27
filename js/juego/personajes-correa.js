@@ -23,12 +23,13 @@ function correaGeo(K,id){
   const u=accLugar(K,id);if(!u||u.o||u.h!=="chest")return _COR[c]=null;
   const O=PR.ORI.chest,b=new THREE.Box3().setFromObject(ARMAS3D.malla(id)),e=new THREE.Vector3(0,0,1).applyQuaternion(u.q),h=Math.hypot(e.x,e.y),s=e.x/h,k=e.y/h;
   const en=z=>{const p=new THREE.Vector3(0,0,z).applyQuaternion(u.q).add(u.p);return [p.x+O[0],p.y+O[1],p.z+O[2]];},de=p=>[(p[0]-O[0])*s+(p[1]-O[1])*k,p[2]],ele=z=>de(en(z))[0],hasta=(z,l,v)=>{for(let i=0;i<40&&(ele(z)-l)*v>0;i++)z*=0.95;return z;}, // sin pasar de la altura del hombro ni colgar bajo la cadera
-    A3=en(hasta(b.max.z*COR_.culata,COR_.sube,1)),B3=en(hasta(b.min.z*COR_.guarda,COR_.baja,-1)),d=(A3[0]-O[0])*k-(A3[1]-O[1])*s;
+    A3=en(hasta(b.max.z*COR_.culata,COR_.sube,1)),B3=en(hasta(b.min.z*COR_.guarda,COR_.baja,-1)),d=(A3[0]-O[0])*k-(A3[1]-O[1])*s,
+    HO=COR_.hombro,corre=Math.max(0,d+(HO.alto*s-HO.x)/k),D=l=>corre*suave(clamp((l-HO.desde)/(HO.alto-HO.desde),0,1)); // hacia arriba la cinta se acerca al cuello y pasa sobre el hombro; derecha, en el plano del arma, se metía en el brazo
   // el corte: ropa del tronco que queda bajo la correa, con sus pesos
   const no=/^(sh|el|wr|d)[LR]|^dRi|^arco|^head|^hair|^neck/,C=[];
   for(const m of K.piel){const g=m.geometry,H=g.userData.huesos;if(!m.isSkinnedMesh||!H||!g.index)continue;
     const P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight,t=H.map(q=>no.test(q)?-1:Math.max(0,COR_H.indexOf(q))),ya=new Uint8Array(P.count);
-    for(const i of g.index.array){if(ya[i])continue;ya[i]=1;const x=P.getX(i)-O[0],y=P.getY(i)-O[1];if(Math.abs(x*k-y*s-d)>COR_.ancho*0.6)continue;const l=x*s+y*k;if(l<COR_.baja||l>COR_.sube)continue;
+    for(const i of g.index.array){if(ya[i])continue;ya[i]=1;const x=P.getX(i)-O[0],y=P.getY(i)-O[1];const l=x*s+y*k;if(l<COR_.baja||l>HO.sube||Math.abs(x*k-y*s-d+D(l))>COR_.ancho*0.6)continue;
       const w=[0,0,0];let f=0;for(let q=0;q<4;q++){const a=t[S.getComponent(i,q)],v=W.getComponent(i,q);if(a<0)f+=v;else w[a]+=v;}
       if(f<0.3){const n=w[0]+w[1]+w[2];C.push([l,P.getZ(i),w.map(v=>v/n)]);}}}
   if(C.length<12)return _COR[c]=null;
@@ -37,16 +38,19 @@ function correaGeo(K,id){
     let a=cerca(H,A),z=cerca(H,B);const t=correaTramo(H,a,z,N1),r=correaTramo(H,z,a,N2);
     return t.reduce((n,p)=>n+p[1],0)/N1<r.reduce((n,p)=>n+p[1],0)/N2?[...t,...r]:[...correaTramo([...H].reverse(),H.length-1-a,H.length-1-z,N1),...correaTramo([...H].reverse(),H.length-1-z,H.length-1-a,N2)];};
   const suelta=vuelta(correaRodea(C)),puesta=vuelta(correaRodea([...C,A,B]));
+  // de la culata al hombro va tirante: rodeando la mochila subía, bajaba y quedaba un arco duro en el aire. toca: dónde llega al hombro
+  let toca=1;while(toca<N1/2&&!(puesta[toca][1]<HO.atras&&C.some(q=>Math.hypot(q[0]-puesta[toca][0],q[1]-puesta[toca][1])<0.03)))toca++;
+  for(let i=0;i<toca;i++){const t=i/toca,a=puesta[0],b=puesta[toca];puesta[i]=[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];}
   { // donde va en el aire, entre la ropa y el arma, se comba con su peso: derecha parecía una varilla
     const aire=puesta.map((p,i)=>i<N1&&!C.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<0.03));for(let i=0;i<N1;i++){if(!aire[i])continue;let j=i;while(j<N1&&aire[j])j++;const a=puesta[Math.max(0,i-1)],b=puesta[Math.min(N1-1,j)],L=Math.hypot(a[0]-b[0],a[1]-b[1])*COR_.cae*4;for(let k=i;k<j;k++){const t=(k-i+1)/(j-i+1);puesta[k][0]-=L*t*(1-t);}i=j;}}
   // cinta: a lo ancho, tres hileras; la del medio algo más afuera
-  const n=COR_N,pos=(L,an)=>{const o=new Float32Array((n+1)*9);for(let i=0;i<=n;i++){const p=L[i%n],q=L[(i+1)%n],r=L[(i+n-1)%n];let tx=q[0]-r[0],tz=q[1]-r[1];const v=Math.hypot(tx,tz)||1;tx/=v;tz/=v;let nl=tz,nz=-tx;if(nl*(p[0]-0)+nz*(p[1]-O[2])<0){nl=-nl;nz=-nz;}
-      for(let j=0;j<3;j++){const f=(j-1)*COR_.ancho*0.5*an(i%n),e2=COR_.alto+(j===1?0.0015:0),l=p[0]+nl*e2,dd=d+f;o.set([O[0]+l*s+dd*k,O[1]+l*k-dd*s,p[1]+nz*e2],(i*3+j)*3);}}return o;};
-  const P0=pos(suelta,()=>1),P1=pos(puesta,i=>i<N1?1:i===N1||i===n-1?0.6:0.02);
+  const n=COR_N,pos=(L,an,co,tope=0)=>{const o=new Float32Array((n+1)*9);for(let i=0;i<=n;i++){const p=L[i%n],q=L[(i+1)%n],r=L[(i+n-1)%n];let tx=q[0]-r[0],tz=q[1]-r[1];const v=Math.hypot(tx,tz)||1;tx/=v;tz/=v;let nl=tz,nz=-tx;if(nl*(p[0]-0)+nz*(p[1]-O[2])<0){nl=-nl;nz=-nz;}
+      for(let j=0;j<3;j++){const f=(j-1)*COR_.ancho*0.5*an(i%n),e2=COR_.alto+(j===1?0.0015:0),l=p[0]+nl*e2,dd=d+f-D(Math.max(p[0],i%n<tope?L[tope][0]:-9))*co(i%n);o.set([O[0]+l*s+dd*k,O[1]+l*k-dd*s,p[1]+nz*e2],(i*3+j)*3);}}return o;};
+  const P0=pos(suelta,()=>1,()=>1),P1=pos(puesta,i=>i<N1?1:i===N1||i===n-1?0.6:0.02,i=>i<N1?Math.min(1,i/toca):0,toca);
   // pesos: los de la ropa que tiene debajo, alisados
   let W=suelta.map(p=>{let r=null,v=1e9;for(const q of C){const f=(q[0]-p[0])**2+(q[1]-p[1])**2;if(f<v){v=f;r=q[2];}}return r;});
   for(let v=0;v<4;v++)W=W.map((w,i)=>w.map((x,j)=>(W[(i+n-1)%n][j]+2*x+W[(i+1)%n][j])/4));
-  const pe=puesta.map((p,i)=>i>=N1?1:Math.max(0,1-i/12,1-(N1-1-i)/12)); // las puntas van con el arma: el hueso K.fusilH, que cuelga del pecho y mueve fusilCuelga
+  const pe=puesta.map((p,i)=>i>=N1?1:Math.max(0,1-i/toca,1-(N1-1-i)/12)); // las puntas van con el arma: el hueso K.fusilH, que cuelga del pecho y mueve fusilCuelga
   const SI=[],SW=[],UV=[],IX=[];for(let i=0;i<=n;i++){const w=W[i%n],e2=Math.min(1,pe[i%n]*1.3);for(let j=0;j<3;j++){SI.push(0,1,2,3);SW.push(w[0]*(1-e2),w[1]*(1-e2),w[2]*(1-e2),e2);UV.push(j/2,i/3);}}
   for(let i=0;i<n;i++)for(let j=0;j<2;j++){const a=i*3+j,q=a+3;IX.push(a,a+1,q,q,a+1,q+1);}
   return _COR[c]={P0,P1,SI,SW,UV,IX};
