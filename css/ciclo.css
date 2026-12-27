@@ -38,16 +38,15 @@
 :is(#avanzada,.votoSala,#estanque,#salida) h3{margin:0 0 .4em;font:700 1.35em/1.1 var(--letrero);color:var(--papel)}
 :is(#avanzada,.votoSala,#estanque,#salida) p{display:flex;gap:.8em;margin:.25em 0}
 :is(#avanzada,.votoSala,#estanque,#salida) b{width:4.6em;flex:none;color:var(--polvo);font-weight:500}
-:is(#avanzada,#salida) div{height:.36em;margin:.6em 0 .3em;border-radius:1em;background:var(--falta)}
-:is(#avanzada,#salida) i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ocre)}
+:is(#avanzada,#salida,#zonaModo) div{height:.36em;margin:.6em 0 .3em;border-radius:1em;background:var(--falta)}
+:is(#avanzada,#salida,#zonaModo) i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ocre)}
 :is(#avanzada,.votoSala,#estanque) small{display:block;min-height:1.3em;font-size:.95em;color:var(--ocre)}
 .votoSala b{width:6.4em!important;color:var(--ocre)!important}
 #estanque:not([hidden]){--trazo:var(--agua)}
 /* lo que dejó la salida (js/juego/salida.js): un voto lo tapa */
-#salida:not([hidden]){width:21.5em;--trazo:var(--musgo);animation:salida 20s linear both}
+#salida:not([hidden]){width:25em;--trazo:var(--musgo);animation:salida 20s linear both}
 @keyframes salida{0%{opacity:0;transform:translateX(1em)}2%,96%{opacity:1;transform:none}100%{opacity:0}}
-#salida h4{margin:.8em 0 .1em;font:700 1.1em/1.1 var(--letrero);color:var(--ocre)}
-#salida b{width:7em}#salida small{color:var(--polvo);font-size:.95em}
+#salida b{width:5.6em}#salida small{color:var(--polvo);font-size:.95em}
 #stage:has(>:is(#avanzada,.votoSala,#estanque):not([hidden]))>#salida{display:none}
 #recogido small{display:block;font-size:.75em;line-height:1.1;color:var(--ocre)}
 /* cuánto aire le queda a Hernán (js/juego/hernan-vista.js) */

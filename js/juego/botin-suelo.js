@@ -49,17 +49,19 @@ function sueloPaso(S,dt,js){
   }
 }
 // toma n del objeto k del punto i. Devuelve {id, n}, o null si ya no está, está lejos o el pedido no vale
-function sueloToma(S,s,dato){
+function sueloToma(S,j,dato){
+  const s=j.st;
   const [i,g,k,n]=String(dato).split(":").map(Number),p=Number.isInteger(i)&&Object.hasOwn(S.P,i)?S.P[i]:null,q=p&&p.g===g?p.L[k]:null;
   if(!q||!Array.isArray(q)||!(Number.isInteger(n)&&n>0)||s.pm||s.inmovil||s.hp<=0)return null;
   const c=CAJAS[i];if(Math.hypot(s.x-c.x,s.z-c.z)>SUE.alcance||Math.abs(s.y-(c.y||0))>2.5)return null;
   const da=Math.min(n,q[2]);if(!da)return null; // otro llegó primero
-  q[2]-=da;p.v=++S.n;if(p.t===undefined)p.t=reponeEn();
+  q[2]-=da;p.v=++S.n;if(p.d&&k<p.d&&S.dat)S.dat.hallo=misId(j)||-1; // era el dato de Rubén (dato.js)
+  if(p.t===undefined)p.t=reponeEn();
   return{id:q[0],n:da};
 }
 function sueloUsar(w,j,accion,dato){
   if(accion!=="toma"||w.duelo||!w.suelo)return;
-  const e=sueloToma(w.suelo,j.st,dato);if(e)w.mis.ev.push(["ciclo",{t:"sueloDa",...e,j:j.id}]);
+  const e=sueloToma(w.suelo,j,dato);if(e)w.mis.ev.push(["ciclo",{t:"sueloDa",...e,j:j.id}]);
 }
 /* lo que el jugador j todavía no sabe: [de cero, [punto, vez, objetos]…]; un punto sin objetos se repuso y se olvida. null si nada.
    Con el mapa entero lleno serían decenas de KB por cada cosa que alguien toma: por eso va solo lo cercano y solo lo que cambió */

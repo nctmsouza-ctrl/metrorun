@@ -53,4 +53,4 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.
 - Botín: ¿sale poco, justo o demasiado?
 - El botín a la vista, ya en todo el mapa: ¿los muebles calzan con cada lugar y los fps aguantan en el Pumay y City Point?
-- Piezas con nombre en taller, enfermería, tren y habitaciones (`?solo&mision=taller`, `enfermeria`, `tren`, `habitaciones`): `docs/refugio-y-campana.md`.
+- Piezas con nombre y mejoras que se juegan distinto (`?solo&mision=taller-caja`, `enfermeria-presion`, `enfermeria-luz`, `tren-bomba`, `tren-antena`) y la racha con el dato de Rubén (`?solo&mision=racha`). ¿Dan ganas de una salida más? `docs/refugio-y-campana.md`.

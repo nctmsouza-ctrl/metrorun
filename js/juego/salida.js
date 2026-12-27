@@ -48,9 +48,18 @@ function metaMapa(c,X,Z){
 }
 
 /* ---- la racha ---- */
-function rachaPone(r,mas=0){const S=prog.sal;prog.sal={r,m:Math.max(S.m,r),n:S.n+mas};saveProg();}
+function rachaPone(r,mas=0){const S=prog.sal;prog.sal={r,m:Math.max(S.m,r),n:S.n+mas,g:S.g||0};saveProg();}
 const rachaPierde=()=>rachaPone(0); // al morir: queda en la mochila perdida (soltarBolsa)
 function rachaVuelve(b){rachaPone(Math.max(prog.sal.r,Math.min(b.racha,rachaTope(ciclo.alijo))));b.racha=0;}
+
+// lo que espera en la compuerta con r salidas seguidas
+const rachaDa=r=>VOL_.racha.compuerta[Math.min(r,VOL_.racha.compuerta.length)-1]||null;
+// al salir (cicloSalir): una vez por cada salida que contó. Si no cabe nada, espera a la próxima
+function salidaCompuerta(){
+  const S=prog.sal,da=rachaDa(S.r);if(red.duelo||!da||S.g===S.n)return;
+  const L=darBotin(backpack,da);if(!L.length)return;
+  prog.sal={...S,g:S.n};saveProg();recogido(L);sfx("recoge");toast("RACHA DE "+S.r+" · RUBÉN TE DEJÓ "+nombreDe(da).toUpperCase()+" EN LA COMPUERTA","#83ffd7",true);
+}
 
 /* ---- el cierre ---- s: con qué se salió (nuevaSalida) */
 function salidaCierra(s){
@@ -73,14 +82,14 @@ function salidaMuestra(d){
   const min=Math.max(1,Math.round(d.seg/60)),bar=n("div"),i=n("i"),falta=need(prog.lvl)-prog.xp;i.style.width=clamp(prog.xp/need(prog.lvl)*100,0,100)+"%";bar.append(i);
   const L=[n("h3","De vuelta · "+min+" min"),fila("Ganaste",(d.xp+d.bono)+" XP"+(d.bono?" (+"+d.bono+" por volver)":"")),bar,n("small","Nivel "+prog.lvl+" · faltan "+falta+" XP"+(salTraje()?" · "+salTraje():""))];
   if(d.trae.length)L.push(fila("Traes",d.trae.map(([id,q])=>backpack.items[id].name+(q>1?" ×"+q:"")).join(", ")));
-  const tope=rachaTope(ciclo.alijo);
-  L.push(fila("Racha",d.r+" de "+tope+" · +"+Math.round(VOL_.racha.paga*d.r*100)+" % XP y mejor botín en la que viene"));
-  const M=SAL.metas,ya=M.find(m=>!m.k),cerca=M.filter(m=>m.k>0).slice(0,ya?1:2);
-  if(ya||cerca.length)L.push(n("h4","Falta poco"));
-  if(ya)L.push(fila("Ya alcanza",ya.nombre+(ya.nombre.startsWith("Encargo")?": déjalo todo en el alijo":": se paga en el alijo")));
-  for(const m of cerca){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a)),w=metaDonde(id[0]);L.push(fila(m.nombre,id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")+(w?", "+w:"")));}
-  const q=pendCual(ciclo.alijo);
-  if(q)L.push(n("h4","Queda pendiente"),fila(q.nombre,"Dejó algo en "+q.deja.lugar+". Paga "+nombreDe(q.da)+"."));
+  const tope=rachaTope(ciclo.alijo),dt=datoCual(ciclo.alijo),M=SAL.metas,ya=M.find(m=>!m.k),m=M.find(m=>m.k>0),q=pendCual(ciclo.alijo);
+  L.push(fila("Racha",d.r+" de "+tope+" · +"+Math.round(VOL_.racha.paga*d.r*100)+" % XP y mejor botín"));
+  // lo que hace querer salir de nuevo: una línea por cosa, que el panel no llegue hasta el arma
+  L.push(fila("Te espera",nombreDe(rachaDa(d.r))+" en la compuerta"+(d.r<tope?". Con una más, "+nombreDe(rachaDa(d.r+1)).toLowerCase():"")));
+  if(dt>=0)L.push(fila("El dato",CAJAS[dt].rotulo.toLowerCase()+", a "+Math.round(Math.hypot(CAJAS[dt].x-RESC_PM.x,CAJAS[dt].z-RESC_PM.z)/10)*10+" m: "+nombreDe(datoDa(ciclo.alijo,d.r)).toLowerCase()));
+  if(ya)L.push(fila("Ya alcanza",ya.nombre+(ya.nombre.startsWith("Encargo")?": déjalo en el alijo":": se paga en el alijo")));
+  else if(m){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(fila("Falta poco",m.nombre+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")+(metaDonde(id[0])?", "+metaDonde(id[0]):"")));}
+  if(q)L.push(fila("Pendiente",q.nombre+" dejó algo en "+q.deja.lugar));
   SALIDA.replaceChildren(...L);SALIDA.hidden=false;SAL.t=VOL_.cierre.dura;
 }
 // un cuadro (lo llama el bucle)

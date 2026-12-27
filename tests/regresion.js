@@ -1373,8 +1373,8 @@ const PRUEBAS = {
       for (const c of CAJAS.slice(0, 3)) {
         const i = CAJAS.indexOf(c); Object.assign(s, { x: c.x + 1, y: 0.2, z: c.z }); for (let f = 0; f < 20; f++) physics(1 / 60, { ix: 0, iz: 0 }); sueloPaso(SUE_SOLO, 1, players);
         const q = SUE_SOLO.P[i]; if (!q) { mal.push('no se llena ' + c.id); continue; }
-        q.L.forEach(([id, , n], k) => { if (B.items[id].kind === 'valor') return; const e = sueloToma(SUE_SOLO, s, [i, q.g, k, n].join(':')); if (e) sueloLlega(e.id, e.n); else mal.push('no se toma ' + id + ' de ' + c.id); });
-        si('queda revisado ' + c.id, q.t > 200 && !sueloToma(SUE_SOLO, s, [i, q.g, 0, 1].join(':')));
+        q.L.forEach(([id, , n], k) => { if (B.items[id].kind === 'valor') return; const e = sueloToma(SUE_SOLO, { st: s }, [i, q.g, k, n].join(':')); if (e) sueloLlega(e.id, e.n); else mal.push('no se toma ' + id + ' de ' + c.id); });
+        si('queda revisado ' + c.id, q.t > 200 && !sueloToma(SUE_SOLO, { st: s }, [i, q.g, 0, 1].join(':')));
       }
       updCiclo(0.01);
       si('trae balas', balas() > b0);

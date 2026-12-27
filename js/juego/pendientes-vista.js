@@ -37,6 +37,7 @@ function pendMapa(c,X,Z,grande){
 function updPend(dt){
   if(!started||!ciclo.on)return;
   const p=PENV.p,A=ciclo.alijo;if(!enRed&&!paused)pendPaso(p,A,dt,players);
+  updDato();
   const q=pendCual(A),va=q&&!red.duelo?q.id+":"+(p.id===q.id&&p.f?"cierra":"toma"):"",t=performance.now()/1000;
   for(const k in PENV.g){const o=PENV.g[k];o.g.visible=k===va;if(o.g.visible)o.luz.visible=t%1.2<0.7;}
   // Rubén lo nombra una vez, ya en la calle y sin nada encima
