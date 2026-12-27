@@ -167,8 +167,11 @@ const PGLB={geo:{},mat:null,falla:{},brillo:1.2,borde:0.3,cristal:{rug:0.07,meta
 // neutra: cuánto tinte de la luz se quita · tope: luz máxima sobre la tela · sat y cinta: en el mundo compensan el filtro de postproceso.js; el menú no lo tiene
 const ROPA={neutra:0.85,tope:{value:0.8},sat:{value:1.3},cinta:{value:1},
   en(menu){this.sat.value=menu?1.25:1.3;this.cinta.value=menu?0.3:1;},
-  glsl:`vec3 cvRopaLuz(vec3 c,float n){return mix(c,vec3(dot(c,vec3(.299,.587,.114))),n);}
-vec3 cvRopaTela(vec3 luz,vec3 tela,float n,float tope){vec3 i=cvRopaLuz(luz/max(tela,vec3(.002)),n);float l=dot(i,vec3(.299,.587,.114))/pow(tope,2.2);return tela*i/pow(1.+l*l*l,1./3.);}
+  glsl:`float cvVivo=0.;
+vec3 cvRopaLuz(vec3 c,float n){return mix(c,vec3(dot(c,vec3(.299,.587,.114))),n);}
+vec3 cvRopaTela(vec3 luz,vec3 tela,float n,float tope){vec3 i=cvRopaLuz(luz/max(tela,vec3(.002)),n);float l=dot(i,vec3(.299,.587,.114))/pow(tope,2.2);
+ if(cvVivo>0.)return tela*i/(1.+.4*l); // piel: la luz sigue subiendo donde pega de frente. Con el tope de la tela la cara quedaba pareja y la sombra terminaba en un borde duro, como cartón
+ return tela*i/pow(1.+l*l*l,1./3.);}
 `};
 // la luz de cuerpos y ropa, encima del material de Three. También la usa la cabeza (cabezaMat, cabeza.js)
 function pielLuz(sh){

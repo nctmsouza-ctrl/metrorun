@@ -43,7 +43,7 @@ async function abrir(b, url, boton, vocacion) {
     await vio('lanza', () => { const g = armasEntrada, t = performance.now(); window.quita = () => { armasEntrada = g; }; armasEntrada = i => g({ ...i, s1: performance.now() - t < 700 }); return AR.id; }, () => MAX.lanza > 0.6);
     await A.evaluate(() => quita()); await wait(1200);
     // la mano en una máquina: B la ve apoyada en el mismo punto, sin buscarlo
-    await A.evaluate(() => empunar('fusil')); await wait(2500);
+    await A.evaluate(() => empunar('fusil')); await wait(2500); await A.waitForFunction(() => !_tocaCorta(CUERPO, true), null, { timeout: 30000 }).catch(() => {}); // con la máquina cargada todavía estaba cambiando de arma
     for (const [p, f] of [[A, () => CUERPO.ag], [B, () => O.K.ag]]) await p.waitForFunction(f, null, { timeout: 60000 }).catch(() => {}); // hasta que carga su cuerpo
     const mano = await A.evaluate(() => { const c = CUERPO.player.position, f = cam.yaw, x = c.x - Math.sin(f) * 0.8, z = c.z - Math.cos(f) * 0.8, m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.9, 0.3), new THREE.MeshStandardMaterial()); m.position.set(x, c.y + 1.1, z); m.rotation.y = f; scene.add(m); m.updateMatrixWorld(true);
       let q = null; const g = tocaApoya; tocaApoya = (K, p, ...r) => { q = p.toArray(); return g(K, p, ...r); }; const T = tocaAparato(CUERPO, { x, z, txt: 'PRENDER' }); tocaApoya = g; return [T && T.tipo, q, !!CUERPO.ag]; });
