@@ -16,7 +16,7 @@ const skyDome = (function () {
   nubes.minFilter = nubes.magFilter = THREE.LinearFilter;
   nubes.needsUpdate = true;
   const uNubes = { value: nubes };
-  if (typeof SIN_DIBUJO === "undefined" || !SIN_DIBUJO) new THREE.TextureLoader().load("img/tex/nubes.jpg", t => {
+  if ((typeof SIN_DIBUJO === "undefined" || !SIN_DIBUJO) && _isHttp) new THREE.TextureLoader().load("img/tex/nubes.jpg", t => {
     t.anisotropy = ANISO;
     uNubes.value = t;
     nubes.dispose();

@@ -84,7 +84,7 @@ function reposoAntes(dt,hv,s,K,frena){
   if(frena){const a=K.asi||(K.asi=muelle(8.5,0.38));muelleGolpe(a,REP_.asienta*Math.min(1.2,hv/REP_.frena));} // el envión que traía se lo comen las rodillas y el tronco
   K.player.updateMatrixWorld(true);const y0=K.player.position.y,e=K.alto||1;
   K.pie=[K.legL,K.legR].map(l=>{l.an.getWorldPosition(_rW);l.to.getWorldPosition(_rJ);const y=Math.atan2(_rW.x-_rJ.x,_rW.z-_rJ.z),x=_rW.x-s.vx*dt,z=_rW.z-s.vz*dt,h=Math.max(0,(_rW.y-y0)/e-4*V),aire=h>0.05;
-    return {x,z,y,h,t:aire?0:1,dur:hv>1.5?REP_.paso.frena:REP_.paso.dura,x0:x,z0:z,y0:y,err:0};});
+    return {x,z,y,h,t:aire?0:1,dur:hv>1.5?REP_.paso.frena:REP_.paso.dura,x0:x,z0:z,y0:y,err:0,cae:aire?0:h};});
 }
 // un pie: dónde está, y si le toca dar un paso. p entra con el lugar que le corresponde (respecto del cuerpo) y sale con el lugar donde está. Devuelve cuánto va girado
 function reposoPlanta(K,i,p,ab,dt,s){
@@ -97,6 +97,7 @@ function reposoPlanta(K,i,p,ab,dt,s){
     F.err=Math.max(Math.abs(giroCorto(F.y-ny))/G.giro,Math.hypot(F.x-nx,F.z-nz)/G.lejos);F.q=Math.abs(giroCorto(y-(F.ya??y)))<0.4*dt&&fr<0.3?(F.q||0)+dt:0;F.ya=y;
     if(F.err>(pr||F.q>G.espera?G.acomoda:1)&&(!(O.t<1)&&F.err>=(O.err||0)||fr>2&&Math.hypot(F.x-P.x,F.z-P.z)>0.42)){F.err0=F.err;Object.assign(F,{t:0,dur:fr>1.5?G.frena:G.dura,x0:F.x,z0:F.z,y0:F.y,h:0,err:0});}
   }
+  if(F.cae>0.0005){p.y+=F.cae;F.cae*=Math.exp(-14*dt);} // si al clavarse estaba unos centímetros sobre el suelo, baja; no salta
   F.y=ny+clamp(giroCorto(F.y-ny),-G.maxGiro,G.maxGiro); // giro de golpe: el pie no se queda atrás más de lo que da la pierna
   if(F.t>=1){const cx=nx-s.vx*av,cz=nz-s.vz*av,d=Math.hypot(F.x-cx,F.z-cz);if(d>G.max){const k=G.max/d;F.x=cx+(F.x-cx)*k;F.z=cz+(F.z-cz)*k;}}
   const dx=(F.x-P.x)/e,dz=(F.z-P.z)/e;p.x=dx*c-dz*n;p.z=dx*n+dz*c;return giroCorto(F.y-ny);
