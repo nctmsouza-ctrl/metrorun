@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), os = require('os'), path = require('
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'metro-corre-')), b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }), errs = [], r = { fotos: [] };
   try {
-    const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(90000); p.on('pageerror', e => errs.push(e.message.slice(0, 200))); p.on('console', m => m.type() === 'error' && errs.push(m.text().slice(0, 200)));
+    const p = await b.newPage({ viewport: { width: +(process.argv.filter(x => /^\d+$/.test(x))[0] || 1280), height: +(process.argv.filter(x => /^\d+$/.test(x))[1] || 720) } }); p.setDefaultTimeout(90000); p.on('pageerror', e => errs.push(e.message.slice(0, 200))); p.on('console', m => m.type() === 'error' && errs.push(m.text().slice(0, 200)));
     await p.goto(process.argv[2] + '/?solo&hora=12' + (process.argv.includes('--cabezas') ? '&cabezas' : ''), { waitUntil: 'domcontentloaded', timeout: 90000 }); await p.waitForFunction(() => window.__cv && !$('start').classList.contains('cargando'));
     await p.evaluate(() => { window.__p = []; canvas.addEventListener('webglcontextlost', () => __p.push('PERDIDO fase ' + INT.p.fase + ' t ' + INT.t.toFixed(1))); document.getElementById('irSolo').click(); document.getElementById('eligeEntrar').click(); });
     const t0 = Date.now(); let n = 0;
