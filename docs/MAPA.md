@@ -561,7 +561,7 @@ _las que van juntas cuando no se sabe el rubro del local_
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
 `PIE:6` `pieLocal:8` `pieMuros:11` `cielo:35`
 
-## js/mundo/veredas-rotas.js — 6 KB, 39 líneas
+## js/mundo/veredas-rotas.js — 7 KB, 42 líneas
 _un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_
 `VROT:5` `VROT_L:6` `vrotAnota:8` `vrotLibre:12` `vrotLosa:14` `veredasRotas:17`
 
