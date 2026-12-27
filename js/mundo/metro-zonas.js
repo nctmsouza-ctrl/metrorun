@@ -91,14 +91,14 @@ window.metroZonas=function(K){
     caja2(49.2,F+.012,-82.2,54.1,F+.022,-79,"liso",0x5f3a30,{rough:1});caja2(49.4,F+.022,-82,53.9,F+.027,-79.2,"liso",0x7a4a38,{rough:1});
     for(const u of[-1.12,1.12])pieza("mesa",x+u,F,z,0,[2.2,m,1.24]);
     caja2(x-1.7,F+m,z-.24,x+1.75,F+m+.006,z+.26,"liso",0x8c9a86,{rough:1}); // un paño a lo largo
-    for(const [u,v,g] of[[-1.6,-.95,.15],[-.5,-1,-.1],[.7,-.95,.2],[-1.2,1,Math.PI+.2],[.1,.95,Math.PI-.15],[1.4,1.15,Math.PI-.6],[2.75,-.1,-Q-.2]])pieza("silla",x+u,F,z+v,g,[.42,.8,.5]);
+    for(const [u,v,g] of[[-1.6,-1.08,.15],[-2.62,0,Q+.08],[.7,-1.08,.2],[-1.2,1.13,Math.PI+.2],[.1,1.08,Math.PI-.15],[1.4,1.26,Math.PI-.35],[2.75,-.1,-Q-.2]])pieza("silla",x+u,F,z+v,g,[.42,.8,.5]);
     // pantalla de lata sobre la mesa, con su ampolleta
     bar([x,F+2.12,z],[x,F+5.2,z],.01,"liso",0x1b1d1e);{const g=new THREE.CylinderGeometry(.05,.34,.24,24,1,true),h=g.clone(),b=new THREE.SphereGeometry(.06,12,10);h.scale(.97,1,.97);h.index.array.reverse();for(const q of[g,h])q.translate(x,F+2,z);b.translate(x,F+1.93,z);add(g,"liso",0x2f5548,{metal:.3,rough:.5});add(h,"liso",0xffd9a0,{em:.55});add(b,"liso",0xffc878,{em:1});}
     pieza("estufa",49.4,F,-83.1,0,[1.9,1.6,.9]);pieza("viveres",52.2,F,-83.2,0,[1.3,1.1,.6]);pieza("hielera",53.6,F,-83.1,.2,[.65,.45,.4]);
     // la mesa puesta: platos, tazones y cucharas, uno por persona, la olla al medio y el pan
     const loza=[0xd8d2c0,0xb9c4bb,0x8fa3ad,0xc9a25e];
-    [[-1.6,-.36],[-.5,-.38],[.7,-.36],[-1.2,.4],[.1,.38],[1.4,.4]].forEach(([u,v],i)=>{const X=x+u,Z=z+v,s=Math.sign(v),t=(y,a,b,c,h)=>bar([X+a,F+y,Z+b],[X+a,F+y+h,Z+b],c,"liso",loza[i%4],{rough:.45});
-      t(m+.004,0,0,.115,.014);t(m+.018,0,0,.07,.045);t(m+.004,.2,-s*.1,.04,.085);caja2(X-.19,F+m+.004,Z-.08,X-.172,F+m+.01,Z+.08,"acero",0xaab1b5,{metal:.6,rough:.4});});
+    [[-1.6,-.42],[-2.02,0],[.7,-.42],[-1.2,.42],[.1,.42],[1.4,.42]].forEach(([u,v],i)=>{const X=x+u,Z=z+v,s=Math.sign(v),t=(y,a,b,c,h)=>bar([X+a,F+y,Z+b],[X+a,F+y+h,Z+b],c,"liso",loza[i%4],{rough:.45});
+      t(m+.004,0,0,.115,.014);t(m+.004,.2,-s*.1,.04,.085);}); // los tazones y las cucharas se mueven: vecinos-objetos.js
     bar([x+.95,F+m+.006,z],[x+.95,F+m+.2,z],.15,"acero",0x7c848a,{metal:.5,rough:.45});bar([x+.95,F+m+.2,z],[x+.95,F+m+.212,z],.158,"acero",0x9aa1a6,{metal:.5,rough:.4});bar([x+.95,F+m+.21,z],[x+.95,F+m+.245,z],.022,"liso",0x23282c);
     box(x-.75,F+m+.006,z+.02,.42,.03,.24,"liso",0x7a5a3a,{rotY:.15,rough:.9});box(x-.8,F+m+.036,z+.02,.24,.09,.12,"liso",0xb07a3e,{rotY:.3,rough:1});
     // ropa tendida entre dos postes, atrás de la estufa, y ampolletas alrededor
@@ -171,5 +171,18 @@ window.metroZonas=function(K){
       caja2(x-.12,F+.012,z-V.paso/2+.05,x-.02+.4,F+.02,z+V.paso/2-.05,"liso",0x2c2b28,{rough:1});caja2(X1-.11,F+2.2,z-.2,X1-.085,F+2.3,z+.2,"liso",0xd8d2c0,{rough:.9});caja2(X1-.115,F+2.2,z-.2,X1-.083,F+2.3,z-.13,"liso",c,{rough:.8});}
     choque(x-.22,F,a,X1+.1,F+2,b);
   }
-  uso();esclusa();comedor();estar();vestidor();mando();enfermeria();taller();habitaciones();metroNiveles({...K,guirnalda},L);
+  /* ---- el ventilador que gira alguien cuando no hay corriente: aro, marco, eje, soporte de la rueda y la manga de lona. Lo que se mueve lo pone vecinos-objetos.js ---- */
+  function ventilador(){
+    const [x,z]=CONFIG.vecinosVista.ventilador,y=F+1.02,[wx,,wz]=CONFIG.vecinosVista.rueda,A=0x4c5450,B=0x8a9296,m={metal:.4,rough:.7};
+    const cil=(r,l,cz,kind,c,o)=>{const g=new THREE.CylinderGeometry(r,r,l,40,1,true);g.rotateX(Q);const h=g.clone();h.scale(.985,.985,1);h.index.array.reverse();for(const q of[g,h]){q.translate(x,y,cz);add(q,kind,c,o);}};
+    cil(.56,.34,z,"acero",A,m);for(const d of[-.17,.17]){const g=new THREE.TorusGeometry(.56,.022,10,40);g.translate(x,y,z+d);add(g,"acero",B,{metal:.5,rough:.45});}
+    for(let i=0;i<4;i++){const a=i*Q/2,c=Math.cos(a)*.55,s=Math.sin(a)*.55;bar([x-c,y-s,z+.18],[x+c,y+s,z+.18],.006,"acero",B,{metal:.5});}
+    for(const r of[.2,.36]){const g=new THREE.TorusGeometry(r,.005,6,36);g.translate(x,y,z+.18);add(g,"acero",B,{metal:.5});}
+    for(const s of[-1,1]){caja2(x+s*.6-.03,F,z-.03,x+s*.6+.03,F+1.12,z+.03,"acero",A,m);caja2(x+s*.6-.03,F,z-.4,x+s*.6+.03,F+.06,z+.4,"acero",A,m);}
+    caja2(x-.63,F+.37,z-.03,x+.63,F+.43,z+.03,"acero",A,m);
+    caja2(wx-.035,F,wz-.135,wx+.035,F+.92,wz-.065,"acero",A,m);caja2(wx-.25,F,wz-.3,wx+.25,F+.05,wz+.1,"acero",A,m);
+    for(let i=0;i<7;i++){const g=new THREE.CylinderGeometry(.55-(i%2)*.035,.55-((i+1)%2)*.035,.26,30,1,true);g.rotateX(Q);g.translate(x,y,z-.3-i*.26);add(g,"liso",0x5b6258,{rough:1});}
+    choque(wx-.3,F,wz-.3,x+.65,F+1.6,z+.2);choque(x-.6,F,z-2.1,x+.6,F+1.6,z+.2);
+  }
+  uso();esclusa();comedor();ventilador();estar();vestidor();mando();enfermeria();taller();habitaciones();metroNiveles({...K,guirnalda},L);
 };

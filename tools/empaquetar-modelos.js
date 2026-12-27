@@ -114,7 +114,7 @@ function comprueba(nombre, G, D, M) {
 module.exports = { empaca, avif }; // los trajes usan lo mismo: tools/empaquetar-trajes.js
 if (require.main === module) {
 // sus .glb siguen en modelos/, pero ningún archivo del juego los nombra: no se mandan. Para usar uno, sacarlo de aquí
-const SIN_USO = new Set(['camaperro', 'clima', 'demoledor', 'despensa', 'hidroponia', 'mesavet', 'monticulo', 'pallets', 'vajilla'].map(n => 'prop_' + n + '.glb'));
+const SIN_USO = new Set(['clima', 'demoledor', 'despensa', 'hidroponia', 'mesavet', 'monticulo', 'vajilla'].map(n => 'prop_' + n + '.glb'));
 const glbs = fs.readdirSync(dir).filter(f => f.endsWith('.glb') && !SIN_USO.has(f)).sort(), suma = { malla: 0, img: 0 };
 let out = '/* generado por tools/empaquetar-modelos.js: no editar ni leer (datos base64) */\nwindow.MODELOS_GLB={\n';
 // con nombres (npm run modelos mano_piel): solo esos; los demás conservan su línea

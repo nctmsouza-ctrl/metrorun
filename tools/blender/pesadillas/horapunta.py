@@ -2,7 +2,6 @@
 # La carne (cuerpo, cara, pelo y brazos) se esculpe en horapunta-carne/ y ese taller une las dos cosas en t_p_horapunta.glb: ver horapunta-carne/LEEME.md
 import json, os
 from multitud import *
-from gente import SALE
 import caras as CA
 HU = {"base": (None, (0, -0.8, 0.9)), "tr0": ("base", (0, -1.4, 2.4)), "tr1": ("tr0", (0, -1.5, 4.4)), "tr2": ("tr1", (0, -1.2, 6.4)), "tr3": ("tr2", (0, -0.6, 8.3)), "cr1": ("tr3", (0, 0.1, 9.3)), "cr2": ("cr1", (0, 0.75, 10.35)),
       "cab": ("tr1", (0, 0.2, 6.5)), "hal": ("cr1", (0, 0.1, 11.0))}
@@ -65,20 +64,8 @@ def piel(z, g, sale=0.45):
     y, w, d = [a[i] + (b[i] - a[i]) * t for i in (1, 2, 3)]; a = R_(g); return V((math.sin(a) * w, y + math.cos(a) * d, z)) + V((math.sin(a) / w, math.cos(a) / d, 0)).normalized() * sale
 
 
-def vivos():
-    """los que todavía se mueven: asoman medio cuerpo entre los esculpidos y bracean (los dibuja pesadillas-gente.js)"""
-    r = random.Random(4); T = []; hu = [k for k in HU if k[0] == "g" or k[:2] == "fa"]; GIRA = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))
-    for k in range(18):
-        z, g = (0.75 + 0.3 * (k % 2), k * 360 / 14 + 12) if k < 14 else (2.5 + 0.9 * (k - 14), (75, 205, 285, 150)[k - 14])
-        p = piel(z, g + r.uniform(-6, 6), 0.02); n = (piel(z, g, 1) - piel(z, g, 0)).normalized(); d = (n * r.uniform(0.7, 1.1) + V((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), r.uniform(0.5, 1.1)))).normalized(); x, y, w = ejes(d, V((0, 0, -1)) if k % 3 else n)
-        G = Matrix((x, y, w)).transposed(); q = (GIRA @ G @ GIRA.transposed()).to_quaternion(); b = sorted(hu, key=lambda h: (V(PU[h]) - p).length)[0]; o = p - d * 0.25
-        T.append([r.randrange(len(SALE)), b, 0.6, HU[b][0]] + [round(v, 3) for v in (o.x, o.z, -o.y, q.x, q.y, q.z, q.w, 1.5, n.x, n.z, -n.y)] + [1])
-    s_ = "/* generado por tools/blender/pesadillas/horapunta.py: no editar. Los que bracean sobre La Hora Punta: cuál, hueso, peso, otro hueso, lugar, giro, tamaño, hacia dónde da y si es pálida. */\n\"use strict\";\nconst HORA_GENTE=" + json.dumps(T, separators=(",", ":")).replace("],[", "],\n[") + ";\n"
-    open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "js", "juego", "pesadillas-horapunta-gente.js"), "w", encoding="utf8", newline="\n").write(s_)
-
-
 def arma():
-    random.seed(12); rt = r_auto(["base", "tr0", "tr1", "tr2", "tr3", "cr1"], 0.55); halo(); hojas(); vivos()
+    random.seed(12); rt = r_auto(["base", "tr0", "tr1", "tr2", "tr3", "cr1"], 0.55); halo(); hojas()
     # el corazón: tres luces de cabina en un marco de fierro
     for s in (-1, 1): placa((s * 1.17, 0.16, 6.75), (0.16, 0.42, 3.2), "#8b949a", "cab", sem=3, tris=130, r=0.04)
     for z in (5.1, 8.4): placa((0, 0.16, z), (2.4, 0.42, 0.16), "#8b949a", "cab", sem=4, tris=130, r=0.04)

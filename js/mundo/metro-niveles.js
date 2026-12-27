@@ -36,7 +36,7 @@ window.metroNiveles=function(K,L){
   /* habitaciones · 2: frazadas, alfombras y ampolletas · 3: cuadros, radio sobre la mesa y otra guirnalda */
   zona("habitaciones",()=>{
     const C=[0x7a3f35,0x3f5a63,0x7d6a3c,0x4c5b40];
-    for(let i=0;i<4;i++){const a=46.9+i*2.6;box(a+.62,F+.5,-100.75,.94,.07,1.1,"liso",C[i],{rough:1});box(a+.62,F+1.42,-100.75,.94,.07,1.1,"liso",C[(i+2)%4],{rough:1});box(a+1.75,F+.013,-100.6,.85,.012,1.3,"liso",C[(i+1)%4],{rough:1});}
+    for(let i=0;i<4;i++){const a=46.9+i*2.6;box(a+.62,F+1.42,-100.75,.94,.07,1.1,"liso",C[(i+2)%4],{rough:1});box(a+1.75,F+.013,-100.6,.85,.012,1.3,"liso",C[(i+1)%4],{rough:1});}
     guirnalda([46.9,F+2.35,-99.6],[57.3,F+2.35,-99.6],14,.25);
   },()=>{
     for(let i=0;i<4;i++){const a=46.9+i*2.6;for(let k=0;k<3;k++)box(a+.045,F+1.35+.1*(k%2),-101.6+k*.55,.012,.3,.24,"liso",[0xc9bfa2,0x8a5a3a,0x5f7d6a][(i+k)%3],{rough:.9});}

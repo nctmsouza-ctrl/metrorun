@@ -4,7 +4,7 @@
 "use strict";
 const GENTE={max:480,n:10,V:null,ola:[],puestos:null,
   ropa:[[0.95,1,1.08],[1.1,0.96,0.8],[0.75,0.8,0.86],[0.9,0.72,0.68],[0.78,0.92,0.8],[1.15,1.1,1],[0.62,0.62,0.66]],
-  manto:[[0.3,0.3,0.36],[0.42,0.4,0.45],[0.24,0.24,0.3]],palida:[[0.62,0.6,0.66],[0.46,0.44,0.5],[0.76,0.72,0.76]]}; // los que bracean en su ruedo: apagados, en la sombra de ella
+  manto:[[0.82,0.68,0.76],[0.95,0.8,0.8],[0.68,0.6,0.74]],palida:[[1.4,1.22,1.32],[1.2,1.04,1.16],[1.55,1.38,1.46],[1.28,1.08,1.14]]}; // los que lleva encima: la mayoría cenicientos como ella, el resto en la sombra
 PESP.gente={max:GENTE.max,radio:1.25};
 // el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y huesos
 function genteTrae(){
@@ -40,13 +40,13 @@ function genteSusto(e,t){
 // la ola ya escribió sus huesos en la fila (viva o cayendo): cada persona sigue a los dos que más la llevan
 function genteEnOla(Vo,D,o){
   if(!GENTE.V)return;
-  const P=GENTE.puestos||(GENTE.puestos=HORA_GENTE.map(([p,a,w,b,x,y,z,qx,qy,qz,qw,k,nx,ny,nz,pal],i)=>({p,w,T:pal?GENTE.palida:GENTE.manto,a:Vo.idx[a]*16,b:Vo.idx[b]*16,f:(i*0.618034%1)*9+0.1,n:[nx,ny,nz],M:new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(qx,qy,qz,qw),new THREE.Vector3(k,k,k))})));
+  const P=GENTE.puestos||(GENTE.puestos=HORA_GENTE.map(([p,a,w,b,x,y,z,qx,qy,qz,qw,k,nx,ny,nz,pal],i)=>({p,w,T:pal?GENTE.palida:GENTE.manto,a:Vo.idx[a]*16,b:Vo.idx[b]*16,f:(i*0.618034%1)*9+0.1,n:[nx,ny,nz],q:/^(sh|el)/.test(a)?0.4:0.75,M:new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(qx,qy,qz,qw),new THREE.Vector3(k,k,k))})));
   const c=camera.position,t=performance.now()/1000,E=_geA.elements;
   for(const s of P){
     const a=o+s.a,b=o+s.b,w=s.w,u=1-w;for(let i=0;i<16;i++)E[i]=(i&3)===3?(i===15?1:0):D[a+i]*w+D[b+i]*u;
     _geM.multiplyMatrices(_geA,s.M);const e=_geM.elements,x=c.x-e[12],y=c.y-e[13],z=c.z-e[14],d=Math.hypot(x,y,z),n=s.n;
     if((E[0]*n[0]+E[4]*n[1]+E[8]*n[2])*x+(E[1]*n[0]+E[5]*n[1]+E[9]*n[2])*y+(E[2]*n[0]+E[6]*n[1]+E[10]*n[2])*z<-0.45*d)continue; // del otro lado de la ola no se ve
-    if(d>4&&-x*PESV.dir.x-z*PESV.dir.z<-2)continue;genteUna(s.p,_geM,s.f,t,1,d,s.T,genteSusto(e,t));
+    if(d>4&&-x*PESV.dir.x-z*PESV.dir.z<-2)continue;genteUna(s.p,_geM,s.f,t,s.q,d,s.T,genteSusto(e,t));
   }
 }
 PESV.extra=()=>{if(!GENTE.V)return;const t=performance.now()/1000,c=camera.position;GENTE.ola.forEach((M,i)=>{const e=M.elements;genteUna(i%GENTE.n,M,(i*0.618034%1)*9+0.1,t*2.4,1.5,Math.hypot(e[12]-c.x,e[13]-c.y,e[14]-c.z));});};
