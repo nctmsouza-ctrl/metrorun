@@ -606,6 +606,8 @@ const CONFIG = {
     golpesPorSegundo: 90, // impactos que acepta por jugador (una escopeta suma sus perdigones en uno)
     xpCompartida: 70,  // m: todos los que estén a esta distancia de un enemigo que muere reciben XP
     silencio: 1,       // s sin noticias de un jugador antes de soltarle las teclas en el servidor
+    vuelve: 60,        // s que se le guarda el lugar a quien se le cortó la conexión, y que su juego pasa intentando volver
+    sinNoticias: 8,    // s sin noticias del servidor antes de dar la conexión por cortada
     separacion: 1.4,   // m entre jugadores al aparecer
     maxPartidas: 8     // partidas a la vez en un mismo servidor
   },
@@ -1349,7 +1351,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
     estrenoMs: 8, // ms por cuadro para estrenar piezas en la tarjeta mientras el menú o el negro tapan la calle (js/core/puerta.js)
-    programas: { enFila: 6, topeMs: 3000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera (js/core/preparar.js)
+    programas: { enFila: 6, topeMs: 3000, genteMs: 60000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera, y cuánto se espera a que esté entera la gente (js/core/preparar.js)
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
     luzLineal: { aire: 1.5, luces: { relleno: 0.75, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8 },
     colorNiebla: 0x0b1622,

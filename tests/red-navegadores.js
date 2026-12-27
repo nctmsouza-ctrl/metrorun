@@ -102,11 +102,12 @@ async function abrir(b, boton, vocacion) {
     prueba('ascensorDeLejos', subida < 3, { altura: r2(subida) });
     const solo = await B.evaluate(() => [localStorage.getItem('cv_gs_v1'), (saveSession(), localStorage.getItem('cv_gs_v1')), enemies.length]);
     prueba('noPisaPartidaSolo', solo[0] === solo[1] && solo[2] === 0, { enemigos: solo[2] });
-    await B.context().close(); await A.waitForFunction(() => otros.size === 0, null, { timeout: 5000 }).catch(() => {});
+    await B.goto('about:blank'); await A.waitForFunction(() => otros.size === 0, null, { timeout: 5000 }).catch(() => {});
     prueba('salida', await A.evaluate(() => otros.size === 0 && /1\/6/.test(document.getElementById('redInfo').textContent)), {});
+    const errores = [...A.errs]; // lo de después es el navegador contando que no pudo volver a un servidor apagado
     srv.kill(); await A.waitForFunction(() => !document.getElementById('redCaida').hidden, null, { timeout: 8000 }).catch(() => {});
     prueba('caidaDelAnfitrion', await A.evaluate(() => !document.getElementById('redCaida').hidden), {});
-    prueba('sinErrores', !A.errs.length && !B.errs.length, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
+    prueba('sinErrores', !errores.length && !B.errs.length, { A: errores.slice(0, 4), B: B.errs.slice(0, 4) });
   } catch (e) { fallas++; console.log('✗ red2: ' + e.stack); }
   finally { if (b) await b.close(); srv.kill(); tubo.close(); }
   console.log(fallas ? `${fallas} prueba(s) de red con navegadores fallaron` : 'partida en red con dos navegadores OK · fotos en tests/out/regresion');

@@ -51,6 +51,19 @@ function tocaPone(s,K){
 function tocaArma(g){const T=CUERPO.toca;if(!T)return;const w=T.w,A=TOC_.arma;
   _to.P.copy(T.p);camera.worldToLocal(_to.P);const e=T.tipo==="cosa"&&T.u>0?0:clamp((_to.P.x/Math.max(0.3,-_to.P.z)+0.05)/0.35,0,1);T.e=T.e===undefined?e:T.e+(e-T.e)*0.2; // si lo que toma está del lado del arma, se aparta más
   g.position.x+=(A[0]+TOC_.aparta[0]*T.e)*w;g.position.y+=(A[1]+TOC_.aparta[1]*T.e)*w;g.position.z+=A[2]*w;g.rotation.y+=A[3]*w;}
+/* cada dedo se cierra hasta tocar la forma de lo que se toma, en vez de una postura fija. T.forma, desde T.p y en ejes del mundo: {c, eje, r, l} una barra · {c, q, h} una caja de medio lado h · {c, n} un plano.
+   q: giro de la mano en el mundo. Se calcula una vez, cuando va llegando */
+const _tocaL={pos:null,eje:null,o:new Float32Array(20)},_TOCA_R=[0.0095,0.009,0.008];
+function tocaDedos(K,T,q){
+  const l=K.mano&&K.mano.L,F=T.forma;if(!l||!F||typeof MANOJ==="undefined")return null;
+  if(!l.pos){const x=K.mano.m.geometry.userData.extras;if(!x.puntas)return null;l.pos=[];for(let f=0;f<5;f++){for(let k=0;k<3;k++)l.pos.push(l.b[f*3+k].position.clone());const p=x.huesos["f"+(f+1)+"3"],u=x.puntas[f+1];l.pos.push(new THREE.Vector3(p[0]-u[0],u[1]-p[1],u[2]-p[2]));}}
+  const L=_tocaL,i=q.clone().invert(),c=F.c.clone().applyQuaternion(i).add(K.agI),v=new THREE.Vector3();L.pos=l.pos;L.eje=l.eje;let d,barra=false;
+  if(F.eje){const e=F.eje.clone().applyQuaternion(i),m=F.l||9;barra=true;d=p=>{v.copy(p).sub(c);return v.addScaledVector(e,-clamp(v.dot(e),-m,m)).length()-F.r;};}
+  else if(F.h){const g=i.multiply(F.q).invert(),h=F.h;d=p=>{v.copy(p).sub(c).applyQuaternion(g);const x=Math.abs(v.x)-h.x,y=Math.abs(v.y)-h.y,z=Math.abs(v.z)-h.z;return Math.hypot(Math.max(x,0),Math.max(y,0),Math.max(z,0))+Math.min(0,Math.max(x,y,z));};}
+  else{const n=F.n.clone().applyQuaternion(i);d=p=>v.copy(p).sub(c).dot(n);}
+  const fina=barra&&F.r<0.02;MANOJ.cierra(L,(fina?MANOS.P.abierta:MANOS.P.estira).slice(1),d,_TOCA_R,fina?1:0.75,!fina);
+  return[0,...L.o];
+}
 // con el arma ya puesta: K son los brazos de la vista (fp) o el cuerpo. Todo en el marco del pecho
 function tocaManos(K,fp){
   if(!K)return;const T=_tocaDe(K);if(!T||!(T.w>0)||!K.ag)return;
@@ -60,6 +73,7 @@ function tocaManos(K,fp){
   if(fp){G.d.copy(T.p).sub(camera.position);const l=G.d.length();T.falta=Math.max(0,l-TOC_.vista);if(T.falta)G.P.copy(camera.position).addScaledVector(G.d,TOC_.vista/l);}
   K.chest.worldToLocal(G.P);K.chest.getWorldQuaternion(G.qi).invert();G.d.copy(T.d).applyQuaternion(G.qi);G.n.copy(T.n).applyQuaternion(G.qi);
   _gesMano(G.q,G.d,_gesOrto(G.n,G.d),true);
+  if(T.dedos===undefined&&T.t>=T.va*0.5&&K.mano)T.dedos=tocaDedos(K,T,G.qc.copy(G.qi).invert().multiply(G.q));
   if(T.de){const k=suave(clamp(T.t/T.va,0,1));G.P.lerpVectors(T.de,G.P,k);G.P.y+=0.04*Math.sin(Math.PI*k);G.qc.copy(T.dq).slerp(G.q,k);G.q.copy(G.qc);}
   if(T.u>0){G.C.set(...F.cinto);G.y.set(...F.cintoDedos).normalize();G.d.copy(G.y);_gesMano(G.qc,G.d,_gesOrto(G.z.set(-1,0,0),G.d),true);G.P.lerp(G.C,T.u);G.P.y+=0.05*Math.sin(Math.PI*T.u);G.q.slerp(G.qc,T.u);}
   if(fp===!!(FPC.on||FP)||K!==CUERPO){T.fin=(T.fin||new THREE.Vector3()).copy(G.P);T.finQ=(T.finQ||new THREE.Quaternion()).copy(G.q);}
@@ -70,15 +84,31 @@ function tocaManos(K,fp){
     S=I.sh.position.lerp(S,w);_aq.gr=1.6;}
   else{_aq.gr=1;S=_hombro(K,I,-1,W,{wS:w},G.S);T.falta=Math.max(0,W.distanceTo(S)-2*L*0.999);}
   const r=_brazoIK(H,S,W,G.q,fp?AGARRE.POLO.fpL:AGARRE.POLO.L,K.tocaFi);K.tocaFi=r[0];T.mun=r[1];_brazoPone(I,w);
-  if(K.mano){K.mano.L.w*=1-w;MANOS.pide(K,-1,T.t<T.va*0.6||T.suelta?"abierta":_TOCA_MANO[T.tipo],w);}
+  if(K.mano){K.mano.L.w*=1-w;MANOS.pide(K,-1,T.t<T.va*0.6||T.suelta?"abierta":T.dedos||_TOCA_MANO[T.tipo],w);}
 }
 // dónde está la palma de quien toma una cosa, en el mundo
 function tocaPalma(K,o){const B=K===CUERPO&&FP&&fpBrazos.K&&fpBrazos.K.chest.visible?fpBrazos.K:K;return B.armL.wr.localToWorld(o.copy(B.agI));}
 
 /* ---- qué se toca ---- */
 // una cosa del mueble: los dedos hacia ella, la palma un poco hacia abajo. alto: el de la cosa (m)
-function tocaCosa(K,x,y,z){
+// forma: su caja (tocaForma), si se sabe: la palma baja hasta tocarla y los dedos la rodean
+function tocaCosa(K,x,y,z,forma){
+  if(forma)return tocaPide(K,T=>{if(T.t)return;const c=K.player.position,h=forma.h,q=forma.q,X=forma.c.x-c.x,Z=forma.c.z-c.z,l=Math.hypot(X,Z)||1,e=_to.y;
+    T.d.set(X/l,-0.25,Z/l).normalize();T.n.set(0,1,0).addScaledVector(T.d,0.25).normalize();
+    const largo=u=>{e.copy(u).applyQuaternion(_to.qi.copy(q).invert());return Math.abs(e.x)*h.x+Math.abs(e.y)*h.y+Math.abs(e.z)*h.z;}; // cuánto mide hacia u desde su centro
+    const alto=largo(_to.z.set(0,1,0)),hondo=largo(_to.z.set(X/l,0,Z/l));
+    const ancho=Math.max(hondo,largo(_to.z.set(-Z/l,0,X/l)));
+    if(ancho<TOC_.lata&&alto>ancho*1.2){ // algo parado y delgado (un tarro, una botella): de costado, como un vaso
+      T.d.set(X/l,0,Z/l);T.n.set(T.d.z,0,-T.d.x);T.p.copy(forma.c).addScaledVector(T.n,-(TOC_.hueco-ancho-0.003)).addScaledVector(T.d,-0.01);T.p.y-=alto*0.05;
+      T.forma={c:forma.c.clone().sub(T.p),eje:new THREE.Vector3(0,1,0),r:ancho,l:alto};return;}
+    T.p.copy(forma.c);T.p.x-=X/l*Math.max(0,hondo-TOC_.abarca);T.p.z-=Z/l*Math.max(0,hondo-TOC_.abarca);T.p.y+=alto+0.004-TOC_.hueco; // si es más grande que la mano, la toma por el borde de este lado
+    T.forma={c:forma.c.clone().sub(T.p),q,h};},{tipo:"cosa",queda:TOC_.toma});
   return tocaPide(K,T=>{if(T.t)return;const c=K.player.position;T.p.set(x,y,z);T.d.set(x-c.x,Math.min(0.1,y-c.y-1.25)*0.8,z-c.z).normalize();T.n.set(0,1,0).addScaledVector(T.d,0.2);T.p.addScaledVector(T.d,-TOC_.palma);},{tipo:"cosa",queda:TOC_.toma});
+}
+// la caja de una malla, derecha con ella
+function tocaForma(g,m){
+  if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox,q=new THREE.Quaternion(),c=new THREE.Vector3(),e=new THREE.Vector3(),h=new THREE.Vector3();
+  m.decompose(c,q,e);b.getSize(h).multiply(e).multiplyScalar(0.5);h.set(Math.abs(h.x),Math.abs(h.y),Math.abs(h.z));return{c:b.getCenter(c).applyMatrix4(m),q,h};
 }
 /* Lo demás que se usa con E (máquinas, tableros, válvulas, cajas): se busca con rayos la superficie que de verdad se ve hacia ese lado y ahí se apoya la mano, así no queda
    en el aire ni metida. Si no hay nada al alcance, no hay gesto. Con la tecla apretada la mano se queda. u.mano:{x,y,z} dice el punto justo que aprieta el índice, o la barra que toma con tipo:"manilla"; u.mano:false, ninguno */
@@ -107,7 +137,7 @@ function tocaBusca(K,u,raiz,toma){
     const d=Math.hypot(h.point.x-c.x,h.point.z-c.z);if(d>TOC_.aparato||d<0.2||Math.hypot(h.point.x-u.x,h.point.z-u.z)>TOC_.junto||h.point.y<c.y+0.3)continue;
     const n=h.face.normal.clone();if(h.object.isInstancedMesh){const m=new THREE.Matrix4();h.object.getMatrixAt(h.instanceId,m);n.applyNormalMatrix(_tocaM.getNormalMatrix(m.premultiply(h.object.matrixWorld)));}else n.applyNormalMatrix(_tocaM.getNormalMatrix(h.object.matrixWorld));
     if(n.dot(D)>0)n.negate();if(n.y<-0.4)continue;
-    const nota=Math.abs(y-1.12)*0.8+Math.abs(g)*0.5+Math.max(0,d-0.6)*0.6+(1+n.dot(D))*0.35-(toma?Math.max(0,n.y)*0.7:0); // lo que se toma está encima del mueble
+    const nota=Math.abs(y-(n.y>0.6?1.12:TOC_.pared))*0.8+Math.abs(g)*0.5+Math.max(0,d-0.6)*0.6+(1+n.dot(D))*0.35-(toma?Math.max(0,n.y)*0.7:0); // lo que se toma está encima del mueble
     if(nota<mb){mb=nota;b={p:h.point.clone(),n,o:h.object};}
   }
   return b;
@@ -118,8 +148,8 @@ function tocaAparato(K,u){
   const c=K.player.position;let q=u.mano?{p:new THREE.Vector3(u.mano.x,u.mano.y,u.mano.z)}:tocaBusca(K,u,typeof escenas!=="undefined"&&escenas&&escenas.current!=="superficie"?escenas.metroScene:scene,_TOCA_TOMA.test(txt));
   if(!q||Math.hypot(q.p.x-c.x,q.p.z-c.z)>TOC_.aparato)return null;
   if(K===CUERPO&&FP){let a=Math.atan2(c.x-q.p.x,c.z-q.p.z)-cam.yaw;a-=Math.round(a/6.28319)*6.28319;if(Math.abs(a)>TOC_.mira)return null;} // fuera de lo que mira no se vería: el arma se movería sola
-  if(_TOCA_TOMA.test(txt)){const T=tocaCosa(K,q.p.x,q.p.y,q.p.z),o=q.o;
-    if(T&&o&&!o.isInstancedMesh&&!o.isLOD){const s=o.geometry.boundingSphere;if(s&&s.radius*o.matrixWorld.getMaxScaleOnAxis()<TOC_.chica)sueloCopia(o,K,T);}if(T)_tocaAvisa(K,T,q);return T;}
+  if(_TOCA_TOMA.test(txt)){const o=q.o,suelta=o&&!o.isInstancedMesh&&!o.isLOD&&o.geometry.boundingSphere&&o.geometry.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()<TOC_.chica,T=tocaCosa(K,q.p.x,q.p.y,q.p.z,suelta?tocaForma(o.geometry,o.matrixWorld):null);
+    if(T&&suelta)sueloCopia(o,K,T);if(T)_tocaAvisa(K,T,q);return T;}
   const T=tocaApoya(K,q.p,q.n,!u.mano?"palma":u.mano.tipo==="manilla"?"manilla":"boton",K===CUERPO?()=>!paused&&useCur===u&&!!(keys.KeyE||gpPrev[12]):null);
   if(T)_tocaAvisa(K,T,q);return T;
 }
@@ -129,11 +159,11 @@ const _tocaAvisa=(K,T,q)=>{if(K===CUERPO&&enRed)TOCA.aviso={T,p:q.p.clone(),n:q.
 function tocaApoya(K,p,normal,tipo,sigue){
   const c=K.player.position,q={p},barra=tipo==="manilla",boton=tipo==="boton",n=normal||new THREE.Vector3(c.x-p.x,0,c.z-p.z).normalize();
   return tocaPide(K,T=>{if(T.t)return;const X=q.p.x-c.x,Z=q.p.z-c.z,l=Math.hypot(X,Z)||1;
-    if(barra){T.d.set(X/l,0,Z/l);T.n.set(-T.d.z,0,T.d.x);T.p.copy(q.p).addScaledVector(T.n,0.012).addScaledVector(T.d,-0.025);return;}
+    if(barra){T.d.set(X/l,0,Z/l);T.n.set(T.d.z,0,-T.d.x);T.p.copy(q.p).addScaledVector(T.n,0.012).addScaledVector(T.d,-0.025);T.forma={c:q.p.clone().sub(T.p),eje:new THREE.Vector3(0,1,0),r:0.012};return;}
     if(boton){T.d.set(X/l,0.05,Z/l).normalize();T.n.set(0,1,0).addScaledVector(T.d,0.1);T.p.copy(q.p).addScaledVector(T.d,-TOC_.dedo);return;}
     // la palma contra la superficie: los dedos hacia arriba en una pared, hacia adelante en una mesa
     T.n.copy(n);T.d.set(X/l,0,Z/l).multiplyScalar(n.y>0.6?1:0.25);T.d.y+=n.y>0.6?0:1;T.d.addScaledVector(n,-T.d.dot(n)).normalize();{ // en una pared la mano va recostada: apoya los dedos, y la muñeca no se quiebra
-      const v=1-clamp(n.y/0.6,0,1),e=TOC_.recuesta*v,cs=Math.cos(e),sn=Math.sin(e),D=_to.y.copy(T.d);T.d.multiplyScalar(cs).addScaledVector(n,-sn);T.n.multiplyScalar(cs).addScaledVector(D,sn);T.p.copy(q.p).addScaledVector(n,TOC_.piel+0.095*sn);}
+      const v=1-clamp(n.y/0.6,0,1),e=TOC_.recuesta*v,cs=Math.cos(e),sn=Math.sin(e),D=_to.y.copy(T.d);T.d.multiplyScalar(cs).addScaledVector(n,-sn);T.n.multiplyScalar(cs).addScaledVector(D,sn);T.p.copy(q.p).addScaledVector(n,TOC_.piel-TOC_.hueco+TOC_.talon*sn);T.forma={c:q.p.clone().sub(T.p),n};}
   },{tipo,queda:TOC_.apoya,sigue});
 }
 // la manilla más cercana de una puerta, por la cara en que está la persona; se mueve con la hoja
@@ -147,7 +177,9 @@ function tocaPuerta(K,r,acc){
   const g0=giro(H),lado=(c.x-H.x)*Math.sin(g0)+(c.z-H.z)*Math.cos(g0)>=0?1:-1;
   return tocaPide(K,T=>{const g=giro(H),cs=Math.cos(g),sn=Math.sin(g),x=lx*H.w/W,z=lado*lz;
     T.p.set(H.x+x*cs+z*sn,H.y+ly*H.h/A,H.z-x*sn+z*cs);{const X=T.p.x-c.x,Z=T.p.z-c.z,l=Math.hypot(X,Z)||1;T.d.set(-lado*sn*0.45+X/l*0.7,0.1,-lado*cs*0.45+Z/l*0.7).normalize();} // entre la hoja y el brazo: si no, la muñeca se quiebra
-    if(mod==="doble")T.n.set(lado*-cs,0,lado*sn).multiplyScalar(-1);else T.n.set(0,1,0);});
+    if(mod==="doble")T.n.set(lado*-cs,0,lado*sn);else T.n.set(0,1,0);
+    // el tirador va contra la palma, no en medio del hueco de la mano; en la palanca el puño de siempre queda mejor
+    if(mod==="doble"){const b=T.p.clone();T.p.addScaledVector(T.n,-(TOC_.hueco-0.013));T.forma={c:b.sub(T.p),eje:new THREE.Vector3(0,1,0),r:0.014};}});
 }
 // al apretar E: la mano va a la puerta (el botín pide la suya al tomarlo)
 const TOCA={id:-1,t:-9,aviso:null};
