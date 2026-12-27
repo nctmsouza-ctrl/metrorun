@@ -2,7 +2,7 @@
    Solo dibujo: no cambia tiempos de recarga, vida ni red. Basta recargar la página. Va después de config.js. */
 "use strict";
 CONFIG.primera = {
-  refugio: { pasa: 5, arma: [-0.01, -0.1, 0.03, -0.42, 0.24] }, // donde no se pelea, el arma baja: qué tan rápido · m [x, y, z] y rad [cañón al suelo, hacia adentro]
+  refugio: { pasa: 5, arma: [-0.01, -0.1, 0.03, -0.42, 0.24], cierre: 0.17 }, // donde no se pelea, el arma baja: qué tan rápido · m [x, y, z] y rad [cañón al suelo, hacia adentro] · m más abajo mientras se muestra lo ganado al volver
   cuerpo: {
     corte: 1.23,          // m: desde aquí hacia arriba el cuerpo no se ve (el cuello quedaría pegado al ojo)
     alto: [0.2, 0.12, 0.02], bajo: [-0.1, -0.2, -0.3], // alturas del pecho y del vientre (m desde el pecho) que se cuidan de no quedar delante del ojo

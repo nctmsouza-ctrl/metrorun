@@ -34,9 +34,15 @@ function recibeSuelta(){const K=OFIV[RCJ.o]?.K;if(K&&RCJ.puesto&&K.bulto===RCJ.p
 // un cuadro (lo llama updSalida): se la pone en las manos apenas están los modelos; ya en su puesto, la guarda cuando no lo miras
 function updCaja(){
   const K=OFIV[RCJ.o]?.K;if(!K)return;
-  if(!RCJ.puesto){const m=recibeLlena(RCJ.L);if(!m)return;const [w,h]=RCB_.caja.mide;RCJ.puesto={malla:m,asa:[w/2+0.018,h*0.62+0.04,0],radio:0.011};cargarBulto(K,RCJ.puesto);}
-  if(RECV[RCJ.o])return;
+  if(!RCJ.puesto){const m=recibeLlena(RCJ.L);if(!m)return;const [w,h]=RCB_.caja.mide;RCJ.puesto={malla:m,asa:[w/2+0.018,h*0.62+0.04,0],radio:0.011,sube:new THREE.Vector3(),vuelca:0};cargarBulto(K,RCJ.puesto);}
+  const R=RECV[RCJ.o];if(R)return recibeMuestra(RCB_.espera-R.va);
+  recibeMuestra(1e9);
   const p=K.player.position,x=p.x-st.x,z=p.z-st.z,d=Math.hypot(x,z);if(ciclo.fuera||d>RCB_.caja.lejos||-(x*Math.sin(cam.yaw)+z*Math.cos(cam.yaw))<0)recibeSuelta();
+}
+// la levanta, la inclina hacia ti con un par de sacudidas cortas y la vuelve a bajar. t: s desde que llegaste
+function recibeMuestra(t){
+  const [de,a]=RCB_.caja.muestra,[y,z,g]=RCB_.caja.alza,s=suave(clamp((t-de)/0.5,0,1))*suave(clamp((a-t)/0.6,0,1)),w=Math.sin(clamp((t-de-0.55)/0.9,0,1)*Math.PI*4);
+  RCJ.puesto.sube.set(0,(y+0.014*w)*s,z*s);RCJ.puesto.vuelca=(g+0.05*w)*s;
 }
 // mientras espera, baja la vista un momento a lo que trae y vuelve a mirarte (si te le paras al frente, no te la quita: reposoVive)
 function recibeMiraCaja(V,va){const [de,a]=RCB_.caja.mira,t=RCB_.espera-va;V.ve=!(t>de&&t<a);if(!V.ve){V.tx=0;V.ty=-0.5;}}
