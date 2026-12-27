@@ -1488,9 +1488,9 @@ _una orden nueva: ladra, y si volvía de morder, suena la mordida_
 _cosas: {id: cantidad}. busca: parte tapado y se descubre de a una_
 `crearBandeja:7` `abrirMueble:35` `BULTOS:43` `bultoNuevo:47` `bultoPide:56` `bultoManda:66` `bultosRed:74` `bultoLlega:87` `bultoCerca:98` `bultoQuitar:104` `bultoDejar:108`
 
-## js/juego/botin-vista.js — 14 KB, 215 líneas
+## js/juego/botin-vista.js — 15 KB, 217 líneas
 _la malla de un modelo: null mientras no está. Se abre uno por cuadro, para que llegar a una tienda no dé un ti_
-`SUV:5` `sueloRed:13` `SUE_LUGARES:18` `sueloArchivo:23` `sueloForma:30` `sueloAbre:35` `sueloAcuesta:44` `sueloMalla:49` `sueloReparte:61` `SUE_VE:90` `sueloUbica:92` `updSuelo:97` `sueloCerca:130` `sueloPide:147` `sueloLlega:156` `sueloSeguido:163` `SUE_BORDE:175` `sueloMarca:179` `sueloSale:185` `sueloCopia:194` `sueloEnMano:198` `sueloVuela:204`
+`SUV:5` `sueloRed:13` `SUE_LUGARES:18` `sueloArchivo:23` `sueloForma:30` `sueloAbre:35` `sueloAcuesta:44` `sueloMalla:49` `sueloReparte:61` `SUE_VE:92` `sueloUbica:94` `updSuelo:99` `sueloCerca:132` `sueloPide:149` `sueloLlega:158` `sueloSeguido:165` `SUE_BORDE:177` `sueloMarca:181` `sueloSale:187` `sueloCopia:196` `sueloEnMano:200` `sueloVuela:206`
 
 ## js/juego/noche-vista.js — 3 KB, 45 líneas
 _callado: se entró con el evento ya andando_
@@ -1721,17 +1721,17 @@ _un mueble de los del juego, o los hechos aquí_
 _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
 `PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
 
-## js/juego/salida.js — 9 KB, 102 líneas
+## js/juego/salida.js — 9 KB, 105 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
-`SAL:5` `SALIDA:6` `salidaNueva:7` `metasLista:14` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:59` `salTrae:69` `salidaMuestra:77` `updSalida:97`
+`SAL:5` `SALIDA:6` `salidaNueva:7` `metasLista:14` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:59` `salTrae:69` `salidaMuestra:77` `updSalida:99`
 
-## js/juego/racha-vista.js — 8 KB, 83 líneas
+## js/juego/racha-vista.js — 11 KB, 106 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
-`RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaToma:40` `rachaAlto:50` `rachaInstalar:51` `rachaTiza:61` `rachaPinta:64` `updRacha:73`
+`RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaToma:40` `rachaAlto:50` `BAUL:52` `baulParte:53` `rachaInstalar:68` `rachaTiza:83` `rachaPinta:86` `updRacha:95`
 
-## js/juego/dato-vista.js — 3 KB, 39 líneas
+## js/juego/dato-vista.js — 4 KB, 45 líneas
 _el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_
-`DATV:4` `datoSuceso:6` `datoMapa:12` `datoMarca:20` `updDato:32`
+`DATV:4` `datoSuceso:6` `datoMapa:12` `datoMarca:20` `datoDice:36` `updDato:38`
 
 ## js/juego/intro-vista.js — 17 KB, 216 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
