@@ -1,0 +1,32 @@
+/* Metrorunners · js/mundo/veredas-rotas.js — pastelones con relieve de verdad: los que levantaron las raíces de un árbol, los que cedieron en grupo y los que alguien sacó y dejó tirados.
+   Calzan con la cuadrícula que dibuja el sombreado de VR_BAL (50 cm, por posición en el mundo): cada pieza va encima de su dibujo y lo tapa.
+   Solo dibujo, sin choque: la parte más alta queda a menos de 10 cm. Va después de maipu-plaza-metro-base.js, que avisa los pisos de VR_BAL (vrotAnota). CONFIG.mundo.veredasRotas. Script clásico. */
+"use strict";
+const VROT={anota:true,G:new Map(),n:0}; // anota: solo mientras se arma el mapa, no con las piezas de aquí
+const VROT_L=0.5,VROT_K=(i,j)=>(i+4000)*8192+j+4000;
+// un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color
+function vrotAnota(P,col){const y=P[0][1];if(P.some(p=>Math.abs(p[1]-y)>0.005))return;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of P){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[2]);d=Math.max(d,p[2]);}
+  const q={P:P.map(p=>[p[0],p[2]]),y,col};for(let i=Math.floor(a/8);i<=Math.floor(b/8);i++)for(let j=Math.floor(c/8);j<=Math.floor(d/8);j++){const k=VROT_K(i,j);let l=VROT.G.get(k);if(!l)VROT.G.set(k,l=[]);l.push(q);}}
+const vrotEn=(x,z)=>{const l=VROT.G.get(VROT_K(Math.floor(x/8),Math.floor(z/8)));return l&&l.find(q=>pzDentro(q.P,x,z))||null;};
+// el pastelón entero (i,j) está en la vereda, y sin nada encima
+function vrotLibre(i,j){const x=(i+0.5)*VROT_L,z=(j+0.5)*VROT_L,q=vrotEn(x,z);if(!q)return null;for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const o=vrotEn(x+a*0.24,z+b*0.24);if(!o||Math.abs(o.y-q.y)>0.01)return null;}
+  for(const b of qBoxes(x-0.3,x+0.3,z-0.3,z+0.3))if(b.x1>x-0.3&&b.x0<x+0.3&&b.z1>z-0.3&&b.z0<z+0.3&&b.y1>q.y+0.06&&b.y0<q.y+0.5)return null;return {x,z,y:q.y,col:q.col};}
+function vrotLosa(q,alza,rx,rz,yaw,tono,mitad){
+  const L=0.468,T=0.055,c=pzCol(q.col).map(v=>v*tono),w=mitad?L*0.5:L,s=Math.sin(Math.max(Math.abs(rx),Math.abs(rz)))*w/2;
+  pzCaja("PZ_HOR",q.x,q.y+Math.max(0.004,alza+s-T),q.z,w,T,L,yaw,dimc(0xa39c8f,tono),{matArriba:"VR_BAL",cab:rx,rol:rz,arriba:c,sinBase:1});VROT.n++;}
+function veredasRotas(){
+  const C=CONFIG.mundo.veredasRotas;if(SIN_DIBUJO||!C)return;const R=aRand(5107),r=(a,b)=>a+(b-a)*R(),ya=new Set(),tierra=(q,w)=>pzMancha(1,q.x+r(-0.05,0.05),q.y+0.002,q.z+r(-0.05,0.05),w,w,R()*6.283,dimc(0x2a231b,r(0.8,1.3)));
+  VROT.anota=false;const pone=(i,j,f)=>{const k=VROT_K(i,j);if(ya.has(k))return;const q=vrotLibre(i,j);if(!q)return;ya.add(k);f(q);};
+  // raíces: suben hacia el tronco y se ladean hacia afuera
+  for(const a of ARB.L){if(R()>C.arboles||a.esp==="palma")continue;const Rr=r(1.7,2.9),n=Math.ceil(Rr/VROT_L),ci=Math.floor(a.x/VROT_L),cj=Math.floor(a.z/VROT_L),g0=R()*6.283;
+    for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const x=(ci+i+0.5)*VROT_L-a.x,z=(cj+j+0.5)*VROT_L-a.z,d=Math.hypot(x,z),g=Math.atan2(z,x),raiz=0.5+0.5*Math.cos(g*3+g0),u=1-d/(Rr*(0.65+0.45*raiz));if(u<0.05||R()<0.12)continue;
+      pone(ci+i,cj+j,q=>{tierra(q,0.95);const t=Math.min(0.17,0.04+u*0.16)*(0.6+0.7*R()),alza=u*C.alto*(0.35+0.65*raiz);vrotLosa(q,alza,z/d*t+r(-0.03,0.03),-x/d*t+r(-0.03,0.03),r(-0.05,0.05),r(0.78,1.05));if(R()<0.16)pzMata(q.x+r(-0.25,0.25),q.y+0.01,q.z+r(-0.25,0.25),r(0.16,0.3),r(0.1,0.26),R()<0.5?0x9aa06a:0xb8ad78);});}}
+  // grupos que cedieron, por toda la ciudad: se tantea en los pisos de vereda, más seguido donde hay más vereda
+  const V=new Set();for(const l of VROT.G.values())for(const q of l)V.add(q);
+  for(const q of V){let A=0;for(let i=0,j=q.P.length-1;i<q.P.length;j=i++)A+=q.P[j][0]*q.P[i][1]-q.P[i][0]*q.P[j][1];A=Math.abs(A)/2;let m=A/C.cada;m=(m|0)+(R()<m%1?1:0);
+    for(;m>0;m--){const a=q.P[R()*q.P.length|0],b=q.P[R()*q.P.length|0],c=q.P[R()*q.P.length|0],s=R(),t=R()*(1-s),x=a[0]+(b[0]-a[0])*s+(c[0]-a[0])*t,z=a[1]+(b[1]-a[1])*s+(c[1]-a[1])*t;let i=Math.floor(x/VROT_L),j=Math.floor(z/VROT_L);
+      const eje=R()*6.283,N=4+R()*8|0;let ult=null;for(let k=0;k<N;k++){pone(i,j,p=>{ult=p;tierra(p,0.95);const f=r(0.03,0.13);vrotLosa(p,r(0,0.018),Math.cos(eje)*f*(R()<0.75?1:-1),Math.sin(eje)*f*(R()<0.75?1:-1),r(-0.04,0.04),r(0.72,1.05));});if(R()<0.5)i+=R()<0.5?1:-1;else j+=R()<0.5?1:-1;}
+      if(ult){const p={...ult,x:ult.x+r(-0.9,0.9),z:ult.z+r(-0.9,0.9)};if(vrotLibre(Math.floor(p.x/VROT_L),Math.floor(p.z/VROT_L))){const yw=R()*3;pzMancha(1,p.x,p.y+0.003,p.z,0.8,0.8,yw,0x14110d);vrotLosa(p,0.055,r(-0.05,0.05),0,yw,r(0.8,1),R()<0.45);}
+        for(let k=0;k<6;k++){const w=r(0.015,0.06);debrisChunk(R,ult.x+r(-0.7,0.7),ult.y-0.003,ult.z+r(-0.7,0.7),w,w*0.8,w*0.7,dimc(0x8d8a80,r(0.6,1.05)),{k:5});}}}}
+  VROT.G.clear();
+}
