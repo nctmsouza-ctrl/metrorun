@@ -18,9 +18,12 @@ CONFIG.volver={
   },
   // la torre médica de lejos (js/juego/torre-lejos-vista.js): baliza [x, y, z] en el techo · alto del palo · ancho del resplandor · s entre latidos y fuerza · brillo de las ventanas · a cuántos m se apagan las pintadas
   torre:{baliza:[-37,32.4,47],palo:4.5,halo:14,late:2.6,fuerza:0.95,vidrio:0.9,cerca:45},
-  // el portón de la escalera (js/juego/porton-vista.js): faroles [[x, y, z], giro del muro, suelo, largo del poste si no hay muro] · el cartón por dentro y lo que mide su flecha · la placa por fuera · la lámpara del dintel · guardia: la silla [x, y, z, giro], el farol bajo el techito, y sobre los sacos la radio y el tazón
+  // la animita de la escalera (js/juego/animita-vista.js): [x, y de la repisa, z, giro del muro] · tamaño · a cuántos m se agrega la vela nueva
+  animita:{sitio:[65.225,-2.95,-62.45,1.772],talla:1.22,lejos:14},
+  // el portón de la escalera (js/juego/porton-vista.js): faroles [[x, y, z], giro del muro, suelo] · postes en el prado [x, z, giro] · el cartón por dentro y lo que mide su flecha · la placa por fuera · la lámpara del dintel · guardia: la silla [x, y, z, giro], el farol bajo el techito, y sobre los sacos la radio y el tazón
   porton:{
-    faroles:[[[66.75,-0.85,-49.95],2.6,-1.75,1.7],[[66.42,-0.5,-58.35],Math.PI],[[68.55,-2.32,-62.5],-1.338,-3.85],[[67.35,-3.75,-67.55],-1.338,-5.35]],
+    faroles:[[[66.42,-0.5,-58.35],Math.PI],[[68.55,-2.32,-62.5],-1.338,-3.85],[[67.35,-3.75,-67.55],-1.338,-5.35]],
+    postes:[[66.75,-49.95,2.6],[66.7,-37.4,2.2]],
     carton:{sitio:[66.38,-1.1,-58.39],ancho:0.8,flecha:0.46}, placa:[66.36,-0.62,-58.245], lampara:{sitio:[67.9,0.32,-57.98],suelo:-2.3,halo:1.7,piso:4},
     guardia:{silla:[66.52,-2.33,-57.8,0.12],farol:[66.2,-0.42,-57.62],radio:[66.5,-1.62,-57.36,0.12],tazon:[66.74,-1.62,-57.12]}
   },
