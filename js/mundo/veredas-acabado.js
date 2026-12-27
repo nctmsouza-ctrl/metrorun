@@ -3,7 +3,7 @@
    tapas, sumideros, maleza). Solo dibuja: los choques los ponen maipu-real.js y maipu-lejos.js, y su azar (aRand) es propio.
    Lo llama maipuLejos() con la grilla de calles lista, antes de desnivelesConstruir(), que lo baja con el terreno. Script clásico. */
 "use strict";
-const VR={losas:[],soleras:[],COL:{vereda:0x77746c,plaza:0x7d776c,solera:0x8d8a80,zarpa:0x55534e,pasto:0x66713f,tierra:0x7a6750},C:CONFIG.mundo.veredas};
+const VR={losas:[],soleras:[],COL:{vereda:0x77746c,sendero:0x837f75,plaza:0x7d776c,solera:0x8d8a80,zarpa:0x55534e,pasto:0x66713f,tierra:0x7a6750},C:CONFIG.mundo.veredas};
 // qué acabado lleva cada tipo de suelo de la grilla: [material, color]
 const VR_SUELO={1:["VR_BAL",VR.COL.vereda],2:["VR_PAS",VR.COL.pasto],3:["VR_TIE",0x9a6b48],4:["PZ_ASF",0x55575b],5:["PZ_HOR",0x4d7a78],6:["VR_BAL",0x85817a],7:["PZ_HOR",0x8d5040],8:["VR_TIE",VR.COL.tierra],9:["VR_PAS",0x707a48]};
 /* ---------------- materiales ----------------
@@ -39,12 +39,12 @@ vrMoja=smoothstep(.42,.2,a)*.35;vrInc=vec2(vrN(vrM*1.1)-.5,vrN(vrM*1.1+31.)-.5)*
 // solera: cada bloque con su tono; abajo, la línea de barro
 const VR_GL_SOL=`float a=vrH(vec2(floor(vrM.x),3.));diffuseColor.rgb*=.78+.4*a;diffuseColor.rgb*=mix(.6,1.,smoothstep(.0,.35,vUv.y+(vrN(vrM*3.)-.5)*.2));diffuseColor.rgb*=.85+.3*vrN(vrM*.6);`;
 // calzada: paños de distinta edad, trizaduras en malla, aceite y charcos anchos
-const VR_GL_ASF=`float l0=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv*.37+.21).rgb*diffuse,.35);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv,3.5).rgb*diffuse,.4);
+const VR_GL_ASF=`float l0=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv*.37+.21).rgb*diffuse,.35);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv,4.).rgb*diffuse,.6);
 vec2 vrC=floor(vrM/vec2(9.,5.5));float a=vrH(vrC),n=vrN(vrM*.11)*.6+vrN(vrM*.5+8.)*.4;
 diffuseColor.rgb*=.84+.3*a;diffuseColor.rgb*=mix(1.2,.72,smoothstep(.3,.75,n));
 // trizaduras de foto (img/tex/suelos/trizaduras.jpg): malla de trozos en los paños malos, grietas largas en los demás; dos giros para que no se repitan
 vec3 t1=texture2D(uTriz,vrM*.21).rgb,t2=texture2D(uTriz,vec2(vrM.y,-vrM.x)*.13+.37).rgb;
-float gr=clamp(t1.r*smoothstep(.5,.62,vrN(vrM*.17+90.))*1.3+t2.r*smoothstep(.6,.7,vrN(vrM*.09+30.))+smoothstep(.25,.8,t2.g)*smoothstep(.42,.6,vrN(vrM*.12+50.)),0.,1.);diffuseColor.rgb*=1.-.72*gr;
+float gr=clamp(t1.r*smoothstep(.45,.57,vrN(vrM*.17+90.))*1.3+t2.r*smoothstep(.53,.63,vrN(vrM*.09+30.))+smoothstep(.25,.8,t2.g)*smoothstep(.42,.6,vrN(vrM*.12+50.)),0.,1.);diffuseColor.rgb*=1.-.72*gr;
 // donde está partida se junta tierra
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.1,.075),smoothstep(.55,.85,vrN(vrM*.17+90.)*.7+vrN(vrM*1.9)*.3)*.4);
 vrMoja=smoothstep(.56,.8,n)*.3-gr*.2;vrInc=vec2(vrN(vrM*.8)-.5,vrN(vrM*.8+31.)-.5)*.05;`;
@@ -136,7 +136,7 @@ function vrDesgaste(){const R=aRand(8832),r=(a,b)=>a+(b-a)*R(),calle=(x,z)=>losa
       tapa(L,t=>{const [x,z]=en(t,r(-0.4,0.4)*m);if(calle(x,z))avTapa(x,z,0.33);});
       sum(L,t=>{const [x,z]=en(t,lado()*(m-0.42));if(calle(x,z)&&losaEn(...en(t,0))<0.05)avSumidero(x,z,yaw);});
       par(L,t=>{const o=r(-0.7,0.7)*m,a=r(0.7,2.4),b=r(0.5,1.3),[x,z]=en(t,o);if(!calle(x,z))return;const Q=[];for(const [p,q] of [[-a,-b],[a,-b],[a,b],[-a,b]])Q.push(en(t+p+r(-0.15,0.15),o+q+r(-0.12,0.12)));if(Q.every(p=>calle(p[0],p[1])))pzPiso("PZ_ASF",Q,0.011,R()<0.6?AVC.ASF2:AVC.ASF);});
-      gri(L,t=>{const [x,z]=en(t,r(-0.8,0.8)*m);if(calle(x,z))pzMancha(R()<0.72?0:1,x,0,z,r(1.6,4.6),r(1.6,4.6),R()*6.3,R()<0.7?0x0c0c0d:0x141414);});
+      gri(L,t=>{const [x,z]=en(t,r(-0.8,0.8)*m);if(calle(x,z)&&R()<0.4)pzMancha(1,x,0,z,r(1.6,4.6),r(1.6,4.6),R()*6.3,R()<0.7?0x0c0c0d:0x141414);});
       // pastelón levantado por las raíces: un canto al aire, sin estorbar el paso
       pas(L,t=>{const [x,z]=en(t,lado()*(m+r(1.5,3))),y=vereda(x,z);if(y){const e=r(0.03,0.08)*lado();pzCaja("PZ_HOR",x,y-0.03,z,0.5,0.05,0.5,yaw,dimc(0x8a867c,r(0.75,1.05)),{sinBase:true,rol:e,cab:r(-0.05,0.05)});pzMancha(1,x,y+0.004,z,1.3,1.3,R()*6,0x2c2822);}});
       mal(L,t=>{const l=lado(),[x,z]=en(t,l*(m+(R()<0.45?0.24:r(0.4,1.2)))),y=vereda(x,z);if(y)pzMata(x,y,z,r(0.28,0.7),r(0.14,0.42),R()<0.5?0xa8a878:0x93a074);});
