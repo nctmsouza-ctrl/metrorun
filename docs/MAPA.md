@@ -1646,9 +1646,9 @@ _la hoja de la cámara: panel blanco con su manilla, colgada del riel por fuera_
 _el farol con que atiende: en el suelo, a los pies de él, le da en la cara y en las manos_
 `RESE:5` `RESE_M:6` `RESE_NOMBRE:7` `reseCorta:8` `reseDice:9` `RESE_FAROL:13` `RESE_F:14` `reseFrazada:15` `rescPaciente:22` `reseSabana:36` `RESE_SUBE:45` `resePaciente:46` `reseHace:56` `rescEscenaInstalar:60` `resePanel:64` `rescEscena:72` `reseCalla:87` `reseSolo:88` `RESE_T:93` `RESE_LUZ:98` `reseNotaToma:100` `reseToma:104` `updRescEscena:111` `resePose:132` `RESE_MANOS:145` `reseTareas:147` `reseManos:165` `reseLleva:178` `reseCuadro:187`
 
-## js/juego/hernan-vista.js — 19 KB, 183 líneas
+## js/juego/hernan-vista.js — 21 KB, 197 líneas
 _la mascarilla: una copa blanda sobre nariz y boca, su borde, la boquilla y el elástico_
-`HERV:5` `HER_NOMBRE:6` `HERV_:7` `herDial:15` `herCilindro:23` `herViste:34` `herArma:50` `herManguera:56` `herEnBrazos:66` `herSujeta:86` `herTendido:95` `herQuien:112` `updHernan:113` `herEsconde:141` `herReloj:147` `herHace:154` `herSuelta:159` `herInstalar:160` `herSuceso:169` `herGrita:182`
+`HERV:5` `HER_NOMBRE:6` `HERV_:7` `herDial:16` `herCilindro:24` `herViste:35` `herArropa:52` `herArma:57` `herManguera:63` `herEnBrazos:73` `herSujeta:93` `herTendido:108` `herQuien:126` `updHernan:127` `herEsconde:155` `herReloj:161` `herHace:168` `herSuelta:173` `herInstalar:174` `herSuceso:183` `herGrita:196`
 
 ## js/juego/calle-vista.js — 8 KB, 131 líneas
 _f: la foto · q: la persona {x, y, z, g, va} · K, s: su cuerpo y su estado · caja: de qué evento es el bulto pu_
