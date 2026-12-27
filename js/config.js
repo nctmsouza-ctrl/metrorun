@@ -1359,7 +1359,15 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       dobla: 0.55,     // rad: cuánto cede el tronco con el golpe más fuerte
       apuntando: 0.5,  // cuánto queda de eso al apuntar
       corre: 0.16,     // m que se corre la cadera por cada rad que cede el tronco
-      hunde: 0.07,     // m que aflojan las rodillas
+      hunde: 0.09,     // m que aflojan las rodillas
+      nuca: 1.1,       // cuánto se queda atrás la cabeza, por cada rad que cede el tronco: después lo alcanza de un latigazo
+      vuela: 0.75,     // rad que se tiende por el aire cuando lo botan
+      lento: 0.42,     // cuánto más lento vuelve a cuadrarse con el golpe más fuerte
+      atras: 1.45, lado: 1.4, // cuánto más se quiebra el tronco si lo tiran de espaldas o hacia un lado
+      // con un golpe fuerte se le va la mano izquierda del arma. desde: qué tan fuerte (0 a 1) · entra, queda, sale: s · hacia dónde lo tiran: hombro adelante, abierto y codo (rad) · mece: rapidez del braceo
+      // abre, abreLado: rad de las piernas, y cuánto más si lo tiran de lado · gira: rad del pecho · afirma: m que baja la cadera, muslo y rodilla izquierdos, muslo y rodilla derechos (rad)
+      tambalea: { desde: 0.4, entra: 0.07, queda: 0.3, sale: 0.38, atras: [0.35, -1.0, 0.9], adelante: [0.95, -0.35, 0.5], derecha: [0.05, -1.15, 1], izquierda: [0.6, -0.45, 1.3], mece: 11, abre: 0.1, abreLado: 0.24, gira: 0.12,
+        afirma: [0.09, 0.62, 0.7, -0.22, 0.45] },
       levanta: 3,      // m/s hacia arriba desde los que se considera que lo botaron
       cae: 0.17,       // m que se hunde al caer después de que lo botaron
       tiron: 5         // m/s: cambio brusco de velocidad con que se nota que le pegaron a otro jugador
