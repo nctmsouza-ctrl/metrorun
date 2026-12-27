@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 12 KB, 90 líneas
+## js/config-volver.js — 13 KB, 92 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -900,9 +900,9 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 67 KB, 427 líneas
+## js/juego/cortes.js — 70 KB, 442 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `CAP:98` `capuchaBusca:99` `capuchaCraneo:106` `capuchaAlisa:112` `capuchaPelo:123` `capuchaRuedo:130` `capuchaCinta:150` `capuchaCose:157` `filtrosBusca:165` `filtroRejilla:183` `gomaBusca:201` `valvulaBusca:207` `valvulaArma:215` `lentesBusca:225` `lentesArma:234` `gorroFino:255` `corteGorro:340` `COLETA:371` `coletaViste:372` `CORTE_FLECO:377` `cortePone:378`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `viseraSube:97` `CAP:108` `capuchaBusca:109` `capuchaCraneo:116` `capuchaAlisa:122` `capuchaPelo:133` `capuchaRuedo:140` `capuchaCinta:160` `capuchaCose:167` `filtrosBusca:175` `filtroRejilla:193` `gomaBusca:211` `valvulaBusca:217` `valvulaArma:225` `lentesBusca:235` `lentesArma:244` `gorroFino:265` `corteGorro:355` `COLETA:386` `coletaViste:387` `CORTE_FLECO:392` `cortePone:393`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -1870,6 +1870,10 @@ _dónde va cada vela en la repisa: [x, z, alto]. Las doce primeras caben sin toc
 ## js/juego/guirnalda-vista.js — 5 KB, 42 líneas
 _de 0 a 1: cuántas de las mejoras que se pueden hacer en la base ya están_
 `GUI:5` `guirnaldaVa:7` `guirnaldaTraza:9` `guirnaldaPalo:17` `guirnaldaInstalar:23` `guirnaldaPrende:34` `updGuirnalda:38`
+
+## js/juego/letrero-vista.js — 7 KB, 54 líneas
+_trazos de cada letra: alto 1, desde abajo a la izquierda_
+`LTR:5` `LTR_TRAZO:7` `letreroTrazos:10` `letreroPuntos:15` `letreroPinta:19` `letreroInstalar:31` `updLetrero:49`
 
 ## js/juego/recibe-caja.js — 5 KB, 56 líneas
 _cajón de tablas con dos asas de cuerda, la base en el origen_
