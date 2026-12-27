@@ -25,9 +25,9 @@ vec3 oxiColor(float b){return mix(vec3(.14,.066,.036),vec3(.4,.205,.095),smooths
 // estuco caído (img/tex/edificios/cascaron.jpg, tools/texturas/cascaron.py). devuelve: hueco · qué tan al fondo (ladrillo) · grano · trizaduras; edfB: sombra del canto (+) o canto con luz (-)
 const CASC={value:null},CASC_GL=`float edfB=0.,edfH=0.;
 float cascR(vec2 p,float s){return mix(texture2D(uTriz,p).r,texture2D(uTriz,vec2(-p.x,p.y)*.73+vec2(.31,.17)).r,s);}
-vec4 cascaron(vec2 e,float n){vec2 p=e*.58;float s=smoothstep(.4,.6,vrN(e*.33+4.)),w=.012+min(.4,length(fwidth(p))*2.5),t=1.-n,h=cascR(p,s),o=smoothstep(t-w,t+w,h);edfH=smoothstep(t-.16,t-.01,h)*(1.-o)*step(.02,n);
-edfB=(o-smoothstep(t-w,t+w,cascR(p+vec2(.004,.009),s)))*(1.-smoothstep(.004,.03,length(fwidth(p))));vec3 a=texture2D(uTriz,p).rgb,b=texture2D(uTriz,vec2(-p.x,p.y)*.73+vec2(.31,.17)).rgb;
-return vec4(o,smoothstep(t+.05,t+.16,h),mix(a.b,b.b,s),texture2D(uTriz,e*.55+.4).g);}
+vec4 cascaron(vec2 e,float n){vec2 p=e*.29;float s=smoothstep(.4,.6,vrN(e*.2+4.)),w=.012+min(.4,length(fwidth(p))*2.5),t=1.-n,h=cascR(p,s),o=smoothstep(t-w,t+w,h);edfH=smoothstep(t-.16,t-.01,h)*(1.-o)*step(.02,n);
+edfB=(o-smoothstep(t-w,t+w,cascR(p+vec2(.0022,.005),s)))*(1.-smoothstep(.004,.03,length(fwidth(p))));
+return vec4(o,smoothstep(t+.05,t+.16,h),texture2D(uTriz,e*.58).b,texture2D(uTriz,e*.55+.4).g);}
 `;
 function edificioFoto(m,k){const e=EDF[k];if(!e||EDF_NO)return;const [n,metros,ns]=e,r=ATS[k]/metros;
   edfTextura(n,k,t=>{t.repeat.set(r,r);m.map=t;});

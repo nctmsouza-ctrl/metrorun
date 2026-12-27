@@ -86,4 +86,5 @@ function avMarcas(R){
 // tapa redonda o rejilla de sumidero
 function avTapa(x,z,r){const n=12,c=0x46484a,P=(i,k)=>[x+Math.cos(i/n*6.2832)*k,z+Math.sin(i/n*6.2832)*k];for(let i=0;i<n;i++){pzPiso("PZ_HOR",[P(i,r+0.1),P(i+1,r+0.1),P(i+1,r),P(i,r)],0.014,0x54524c);pzPiso("PZ_MET",[[x,z],P(i,r),P(i+1,r)],0.016,dimc(c,0.8+(i%2)*0.25));}
   for(const k of [-0.5,0,0.5])pzCaja("PZ_MET",x,0.012,z+k*r,r*1.4*(k?0.8:1),0.014,0.04,0,0x5c6062,{sinBase:true});}
-function avSumidero(x,z,yaw){pzCaja("PZ_HOR",x,-0.02,z,0.95,0.031,0.6,yaw,0x4a4842,{sinBase:true});pzCaja("PZ_HOR",x,0.0,z,0.8,0.0125,0.44,yaw,0x060607,{sinBase:true});const c=Math.cos(yaw),s=Math.sin(yaw);for(let i=-4;i<=4;i++)if(i!==2)pzCaja("PZ_MET",x+c*i*0.085,0.01,z-s*i*0.085,0.034,0.0055,0.44,yaw,0x2f2a26,{sinBase:true});}
+const AV_SUMI=[];function avSumidero(x,z,yaw){AV_SUMI.push([x,z,yaw]);} // se dibujan al final, cuando ya están las soleras: van pegados a la suya, dentro de la cuneta
+function avSumideroPone(x,z,yaw,y){pzCaja("PZ_HOR",x,y-0.02,z,0.95,0.031,0.6,yaw,0x4a4842,{sinBase:true});pzCaja("PZ_HOR",x,y,z,0.8,0.0125,0.44,yaw,0x060607,{sinBase:true});const c=Math.cos(yaw),s=Math.sin(yaw);for(let i=-4;i<=4;i++)if(i!==2)pzCaja("PZ_MET",x+c*i*0.085,y+0.01,z-s*i*0.085,0.034,0.0055,0.44,yaw,0x2f2a26,{sinBase:true});}
