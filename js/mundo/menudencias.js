@@ -27,8 +27,13 @@ function mndMaterial(){
   const m=MATB.PZ_BAS=new THREE.MeshStandardMaterial({vertexColors:true,map:t,normalMap:p.normalMap,normalScale:new THREE.Vector2(0.7,0.7),alphaTest:0.4,side:THREE.DoubleSide,roughness:0.66,metalness:0,envMapIntensity:0.7});
   // en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se mueven)
   m.onBeforeCompile=s=>{vientoPone(s);s.vertexShader="attribute float aV;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
-#ifdef USE_INSTANCING
-if(aV>0.){vec2 bP=instanceMatrix[3].xz;float bG=smoothstep(.35,1.,vientoEn(bP));transformed.y+=aV*bG*(.55+.45*sin(uVT*19.+position.x*9.+position.z*7.+bP.x*3.));}
+#if defined(USE_INSTANCING)||defined(USE_BATCHING)
+#ifdef USE_BATCHING
+#define bM batchingMatrix
+#else
+#define bM instanceMatrix
+#endif
+if(aV>0.){vec2 bP=bM[3].xz;float bG=smoothstep(.35,1.,vientoEn(bP));transformed.y+=aV*bG*(.55+.45*sin(uVT*19.+position.x*9.+position.z*7.+bP.x*3.));}
 #endif`);};
   return m;
 }

@@ -37,6 +37,8 @@ function arbTronco(G,P,col,tono,sem,det,o={}){ // o: nudos · sig, el punto que 
       // lo hundido entre raíces y junto al suelo recibe menos luz
       const hun=clamp(0.5+(rr/q-1.05)*1.5,0,1),s=lerp(lerp(0.5,0.95,hun),1,clamp(c[1]/0.5,0,1))*lerp(1,clamp(0.86+(rr/q-1)*1.6,0.72,1.12),cierra);
       fila.push(arbPunto(G,[0,1,2].map(e=>c[e]+(u[e]*ca+w[e]*sa)*rr),n,k/K*vueltas,largo/1.8,[tono[0]*s,tono[1]*s,tono[2]*s],[1,0,col]));}
+    // la rama que sigue tiene la mitad de los lados: el último anillo se apoya en los de ella, o queda una rendija negra
+    if(i===ultimo&&!det)for(let k=1;k<K;k+=2)for(let e=0;e<3;e++)G.p[fila[k]*3+e]=(G.p[fila[k-1]*3+e]+G.p[fila[k+1]*3+e])/2;
     if(ant)for(let k=0;k<K;k++)G.i.push(ant[k],fila[k+1],ant[k+1],ant[k],fila[k],fila[k+1]);ant=fila;});
   const fin={u,largo,vueltas};if(det)return fin;
   for(const [ra,f] of raiz){const D=R0*r(2.4,3.8)*f,g=r(-0.6,0.6),Q=[];for(let i=0;i<=6;i++){const t=i/6,a=ra+g*t*t,d=R0*0.8+D*t,q=R0*0.46*f*Math.pow(1-t*0.93,0.8);Q.push([[P[0][0][0]+Math.cos(a)*d,lerp(R0*0.12,-q*0.95,Math.pow(t,0.8))+(t>0.15&&t<0.9?r(-0.35,0.45)*q*0.5:0),P[0][0][2]+Math.sin(a)*d],q]);}
@@ -78,7 +80,7 @@ function arbCopa(o,sem){
   const luz=(p,m)=>{const x=(p[0]-C[0])/o.W,y=(p[1]-C[1])/RY,z=(p[2]-C[2])/o.W,ro=Math.hypot(x,y,z),n=V3.uni([x*0.9+m[0]*0.22,y*0.8+0.28+m[1]*0.22,z*0.9+m[2]*0.22]),s=clamp((ro-0.3)/0.75,0,1),w=clamp((y+0.75)/1.3,0,1);return [n,lerp(0.5,1.08,s*s*(3-2*s))*lerp(0.72,1.05,w)];};
   return [0,1,2].map(det=>{const G=arbMalla(),Q=aRand(sem+77),q=(a,c)=>a+(c-a)*Q(),corte=[0,0.028+h*0.0007,0.07+h*0.001][det];
     const sigue=(i,ini)=>{let P=ini.slice();while(true){const v=N[i];P.push([v.p,v.r]);if(!v.h.length)break;const H=[...v.h].sort((x,y)=>N[y].r-N[x].r);for(const k of H.slice(1))if(N[k].r>=corte)sigue(k,[[v.p,Math.min(v.r*0.8,N[k].r*1.15)]]);if(N[H[0]].r<corte)break;i=H[0];}
-      let emp=null;if(ini.length===0){let c=P.findIndex(q=>q[0][1]>=f*0.985);if(c<3)c=Math.min(7,P.length-1);emp=arbTronco(G,P.slice(0,c+1),o.col,o.tono,sem,det,{sig:P[c+1]&&P[c+1][0]});P=P.slice(c);if(!det)arbMatas(G,b,sem,o.matas??5);}
+      let emp=null;if(ini.length===0){let c=P.findIndex(q=>q[0][1]>=f*0.985);if(c<3)c=Math.min(7,P.length-1);const S=P.slice(c),q=det||S[0][1]<0.035?S:arbSuave(S);emp=arbTronco(G,P.slice(0,c+1),o.col,o.tono,sem,det,{sig:q[1]&&q[1][0]});P=S;if(!det)arbMatas(G,b,sem,o.matas??5);}
       const r0=P[0][1];arbTubo(G,det||r0<0.035?P:arbSuave(P),det===2?(emp||r0>0.1?5:3):det===1?(emp?8:r0>0.12?7:r0>0.05?4:3):emp?10:r0>0.12?9:r0>0.05?7:r0>0.025?5:3,o.col,o.tono,false,0,emp);};sigue(0,[]);
     const cel=o.celdas,tam=o.hoja*[1,1.5,2.4][det],por=o.por[det];
     puntas.forEach((k,j)=>{if(det===2&&j%3)return;const p=N[k].p,v=0.9+Q()*0.2,am=0.95+Q()*0.1,tono=[v*am,v,v*(2-am)*0.98],fu=V3.uni([(p[0]-C[0])/o.W,(p[1]-C[1])/RY+0.15,(p[2]-C[2])/o.W]);

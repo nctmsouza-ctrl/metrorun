@@ -36,14 +36,17 @@ function edificioFoto(m,k){const e=EDF[k];if(!e||EDF_NO)return;const [n,metros,n
 // Desgaste pintado por posición en el mundo: no se repite con la foto. e: metros por el muro (x) y alto (y); EDF_V es 1 en los muros y 0 en lo horizontal
 // el ruido se arma en cuadrícula: u va torcido y cada escala girada (G), o el óxido y los cascarones salen con cantos rectos, como camuflaje
 const EDF_GL={
-  // mugre ancha y chorreos que bajan; por zonas el estuco se cae (foto): mortero y, al medio, ladrillo. El canto de arriba echa sombra dentro del hueco y el de abajo recibe luz
+  // mugre ancha y chorreos que bajan; el estuco se cae en paños grandes y sobre todo cerca del suelo, no en pecas por todo el muro (foto): mortero y, al medio, ladrillo. El canto de arriba echa sombra dentro del hueco y el de abajo recibe luz
   muro:`float g=vrN(e*.23)*.6+vrN(e*.9+7.)*.4,h=vrN(vec2(e.x*2.6,e.y*.22)+31.)*.65+vrN(vec2(e.x*7.,e.y*.5)+3.)*.35;
 diffuseColor.rgb*=mix(1.12,.7,smoothstep(.36,.78,g));diffuseColor.rgb*=1.-.34*EDF_V*smoothstep(.52,.8,h);
-float n=.02+.4*smoothstep(.5,.86,vrN(e*.21+60.)*.55+vrN(e*.8+11.)*.3+vrN(e*2.6+5.)*.15);
+float y=e.y-300.,pie=EDF_V*step(-.3,y)*(1.-smoothstep(.1,1.5,y+(vrN(e*1.4+17.)-.5)*1.1)),z=vrN(e*.13+60.)*.6+vrN(e*.55+11.)*.4;
+float n=.5*smoothstep(.56,.8,z+pie*.17+(vrN(e*2.6+5.)-.5)*.14);n*=step(.07,n);
 vec4 k=cascaron(e,n);float K=k.x*EDF_V*min(1.,EDF_C*1.4);
 vec3 mor=mix(diffuseColor.rgb*.42+vec3(.10,.088,.075),vec3(.27,.13,.085),k.y*step(.7,EDF_C))*(.35+1.3*k.z);
 diffuseColor.rgb*=1.-(.55*k.w*(1.-k.x))*EDF_V*smoothstep(.02,.2,n);diffuseColor.rgb=mix(diffuseColor.rgb,mor,K);
-diffuseColor.rgb*=1.-(.6*clamp(edfB,0.,1.)-.16*clamp(-edfB,0.,1.))*EDF_V*EDF_C;edfR=.1*K;`,
+diffuseColor.rgb*=1.-(.6*clamp(edfB,0.,1.)-.16*clamp(-edfB,0.,1.))*EDF_V*EDF_C;edfR=.1*K;
+// al pie: barro que salpica la lluvia, con la marca de hasta dónde sube la humedad, y verdín en lo que no se seca
+float su=pie*(.45+.55*vrN(e*5.+2.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.092,.07),su*.62);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.09,.045),pie*smoothstep(.55,.8,vrN(e*1.1+44.))*.5);`,
   // ladrillo: paños de distinto tono, hollín y algo de salitre
   ladrillo:`float g=vrN(e*.25)*.45+vrN(e*1.1+7.)*.3+vrN(e*4.+3.)*.25,h=vrN(vec2(e.x*2.2,e.y*.2)+31.);
 diffuseColor.rgb*=mix(1.15,.76,smoothstep(.34,.8,g));diffuseColor.rgb*=1.-.15*EDF_V*smoothstep(.6,.9,h);

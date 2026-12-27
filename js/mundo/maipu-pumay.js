@@ -222,7 +222,7 @@ function pyVidriera(s,c,a0,a1,o){const F=pySal(s,c),C=PYC,al=o.marco||C3(0x9a9ea
   for(const x of [d0,d1-0.07])F(x,x+0.07,0.15,yl,-0.1,0.02,"met",al);F(d0,d1,yd,yd+0.07,-0.1,0.02,"met",al);F(d0,d1,yd+0.07,yl,-0.06,-0.045,"glass",C.vidrio);F(d0+0.08,d0+0.11,0.17,yd,-0.95,-0.1,"glass",C.vidrio);
   if(o.cort){F(a0,a1,o.cort,yl,0.03,0.07,"pycor",C3(0xa8abad),true);F(a0,a1,o.cort-0.08,o.cort,0.02,0.1,"met",al);}
   if(o.let){const [y0,y1]=o.let,cl=C3(o.col||0xe8e6e0);F(a0,a1,y0,y1,0,0.22,"met",C3(0x2a2b2e),true);F(a0+0.06,a1-0.06,y0+0.06,y1-0.06,0.22,0.235,"lac",cl);
-    if(o.marca){const m=C3(o.marca),h=y1-y0,x=a0+(a1-a0)*(o.mx||0.14);F(x,x+h*0.7,y0+h*0.15,y0+h*0.85,0.235,0.25,"lac",m);if(a1-a0>4)F(x+h,Math.min(a1-0.5,x+h+(a1-a0)*0.4),y0+h*0.4,y0+h*0.6,0.235,0.25,"lac",m);}}}
+    if(o.marca){const h=y1-y0,w=Math.min((a1-a0)*0.72,h*5.5);cpLetra(s,c+(s==="n"||s==="e"?0.2:-0.2),(a0+a1-w)/2,y0+h*0.22,w,h*0.56,C3(o.marca),null,CP_RUBROS,o.rub);}}}
 // revestimiento café de tableros verticales con diferencias de tono, como el real
 function pyCafe(s,c,a0,a1,y0,y1,sd){const R=aRand(sd),F=pySal(s,c),n=Math.round((a1-a0)/1.22),m=(y0+y1)/2+(R()-0.5);F(a0,a1,y0,y1,0,0.1,"stuc",C3(0x2c1f18));
   const o=s==="s"||s==="w"?-1:1;for(let i=0;i<n;i++){const x0=a0+(a1-a0)*i/n+0.012,x1=a0+(a1-a0)*(i+1)/n-0.012;for(const [u,v] of [[y0+0.02,m-0.012],[m+0.012,y1-0.02]])pyCara("stuc",s,c+o*0.112,x0,x1,u,v,cmul(C3(0x4a3428),0.8+R()*0.45));}
@@ -264,7 +264,7 @@ function pumayTorre(){const C=PYC,S=PY_S,cr=PYC.crema,ne=C3(0x17181a),bl=C3(0xdc
 function pumayPajaritos(){const C=PYC,S=PY_S,E=PY_E,cr=PYC.crema,ne=C3(0x17181a),bl=C3(0xe4e3de),Y1=12.2,F=pySal("e",E),al=C3(0x8a8e92);
   // bahía de la terraza
   pyMuro("stuc","e",-51,S,42.4,PY_F1-0.15,11,[[35.5,41.5,0.15,3.6]],cr,0.3);pyVidriera("e",-51,35.5,41.5,{p:[37.6,39.4],let:[2.85,3.55],col:0x1b1b1d,marco:C3(0x232427)});
-  pyMuro("conc","s",42.4,-51,E,PY_F1-0.15,Y1,[[-50.7,-39,0.15,3.6],[-50.5,-39.5,5.2,7.2]],bl,0.3);pyVidriera("s",42.4,-50.7,-39,{p:[-46,-43.6],let:[2.85,3.6],col:0x1b1b1d,marca:0xd8d4ca,mx:0.3,afi:[0xc83a2a,0xd8a83a,0xc83a2a]});
+  pyMuro("conc","s",42.4,-51,E,PY_F1-0.15,Y1,[[-50.7,-39,0.15,3.6],[-50.5,-39.5,5.2,7.2]],bl,0.3);pyVidriera("s",42.4,-50.7,-39,{rub:"soda",p:[-46,-43.6],let:[2.85,3.6],col:0x1b1b1d,marca:0xd8d4ca,mx:0.3,afi:[0xc83a2a,0xd8a83a,0xc83a2a]});
   // ventanal del segundo piso: el piso del juego está 1,5 m más arriba que el real, así que el muro cortina baja por delante de la losa con vidrio opaco
   // (antepecho) hasta la faja de los letreros; los montantes y los portales blancos corren de una pieza y se ve del alto real
   const ventanal=(s,c,a0,a1,por)=>{const G=pySal(s,c),op=C3(0x5c6a72);G(a0,a1,5.2,7.2,-0.06,-0.045,"glass",C.vidrio,true);G(a0,a1,4.05,5.2,0,0.03,"lac",op);

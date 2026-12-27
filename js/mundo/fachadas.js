@@ -63,7 +63,7 @@ const FACH_TONO={estanque:[[.16,.17,.18],[.34,.5,.66],[.95,.93,.86],[.2,.22,.22]
 function fachadasArma(){
   if(SIN_DIBUJO)return;const T=FACH_MUROS+FACH_TECHOS,num=(i,n)=>parseInt(T.substr(i,n),36),R=aRand(6121),formas={};let nv=0,ni=0;
   for(const k in FACH_G)formas[k]=FACH_G[k].map(f=>{const G=fachPieza();f(G);nv+=G.k;ni+=G.i.length;return G;});
-  const N=T.length/16,m=FACH.m=new THREE.BatchedMesh(N,nv,ni,MATB.PZ_MET),id={};
+  const N=T.length/16,m=FACH.m=new THREE.BatchedMesh(N,nv,ni,loteMaterial(MATB.PZ_MET)),id={};
   for(const k in formas)id[k]=formas[k].map(G=>{const q=new THREE.BufferGeometry();for(const [n,a,s] of [["position",G.p,3],["normal",G.n,3],["uv",G.u,2],["color",G.c,3]])q.setAttribute(n,new THREE.Float32BufferAttribute(a,s));q.setIndex(G.i);return m.addGeometry(q);});
   const M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(0,0,0,"YXZ"),p=new THREE.Vector3(),s=new THREE.Vector3(),col=new THREE.Color();
   for(let i=0;i<T.length;i+=16){const c=T[i],k=FACH_K[c],x=num(i+1,4)/100-500,z=num(i+5,4)/100-600,y=num(i+9,3)/100-5,g=num(i+12,2)/1295*6.28319,l=num(i+14,2)/10,te=FACH_TECHO.includes(c);
@@ -77,4 +77,20 @@ function fachadasArma(){
 function fachadasPaso(dt){
   if(!FACH.m||(FACH.t-=dt)>0)return;FACH.t=0.35;const V=CONFIG.mundo.fachadas.ve,cx=camera.position.x,cz=camera.position.z;
   for(const a of FACH.L){const r=V[a[3]]*(a[4]?1.06:1),x=a[1]-cx,z=a[2]-cz,v=x*x+z*z<r*r;if(v!==a[4]){a[4]=v;FACH.m.setVisibleAt(a[0],v);}}
+}
+/* cosas repetidas por toda la ciudad (muebles de las escenas, montones de basura): una sola malla por material, en vez de una por cuadro de mapa y por cosa.
+   P: [[geometría, [[x,y,z,giro,tamaño,color]…]]…]. Se dibuja lo que está a menos de ve metros y a la vista. El material va aparte del que usan las mallas sueltas:
+   si lo comparten, Three vuelve a buscar el programa cada vez que pasa de una clase de malla a la otra */
+const REPET={L:[],t:0};
+function loteMaterial(b,g){const c=b.clone(),pasa=()=>{for(const k of ["map","normalMap","roughnessMap","metalnessMap","roughness","metalness","vertexColors"])c[k]=b[k];c.needsUpdate=true;};
+  c.onBeforeCompile=b.onBeforeCompile;c.customProgramCacheKey=b.customProgramCacheKey;c.alphaToCoverage=b.alphaToCoverage;if(g&&g.userData.lista)g.userData.lista.then(pasa);return c;}
+function repetidosArma(nombre,mat,P,ve,sombra){
+  let N=0,nv=0,ni=0;for(const [g,L] of P){N+=L.length;nv+=g.attributes.position.count;ni+=g.index.count;}
+  const m=new THREE.BatchedMesh(N,nv,ni,mat),M=new THREE.Matrix4(),q=new THREE.Quaternion(),EJ=new THREE.Vector3(0,1,0),p=new THREE.Vector3(),e=new THREE.Vector3(),I=[];
+  for(const [g,L] of P){const id=m.addGeometry(g);for(const [x,y,z,a,s,c] of L){const j=m.addInstance(id);m.setMatrixAt(j,M.compose(p.set(x,y,z),q.setFromAxisAngle(EJ,a),e.set(s,s,s)));if(c)m.setColorAt(j,c);m.setVisibleAt(j,false);I.push([j,x,z,false]);}}
+  m.sortObjects=false;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=!!sombra;m.matrixAutoUpdate=false;m.name=nombre;m.computeBoundingSphere();m.geometry.boundingSphere=m.boundingSphere.clone();
+  scene.add(m);BATM.push(m);REPET.L.push({m,I,ve});REPET.t=0;return m;}
+function repetidosPaso(dt){
+  if((REPET.t-=dt)>0)return;REPET.t=0.3;const cx=camera.position.x,cz=camera.position.z;
+  for(const {m,I,ve} of REPET.L)for(const a of I){const r=a[3]?ve*1.05:ve,x=a[1]-cx,z=a[2]-cz,v=x*x+z*z<r*r;if(v!==a[3]){a[3]=v;m.setVisibleAt(a[0],v);}}
 }

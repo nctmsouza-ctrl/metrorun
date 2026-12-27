@@ -72,14 +72,13 @@ function escenasCalle(){
   // avenidas y plaza, que no están en esa lista: se tantea por cuadros
   for(const q of C.zonas)for(let x=q[0];x<q[1];x+=C.cuadro)for(let z=q[2];z<q[3];z+=C.cuadro)for(let k=0;k<C.tantea;k++){const g=R()*4|0;if(prueba(x+R()*C.cuadro,z+R()*C.cuadro,[1,0,-1,0][g],[0,1,0,-1][g],k>C.tantea*.7))break;}
 }
-function escMete(p,x,y,z,g,s){const C=CONFIG.mundo.escenas.celda,k=Math.floor(x/C)+"."+Math.floor(z/C)+"|"+p;let l=ECALLE.L.get(k);if(!l)ECALLE.L.set(k,l=[]);l.push([x,y,z,g,s]);}
-// cada mueble repetido va en una malla por cuadro de mapa, como la basura. Lo llama bucle.js, cuando ya existe el material de los muebles. mugre: años a la intemperie
+function escMete(p,x,y,z,g,s){let l=ECALLE.L.get(p);if(!l)ECALLE.L.set(p,l=[]);l.push([x,y,z,g,s]);}
+// una malla por mueble, porque cada uno trae sus texturas, y una para todos los montones (repetidosArma, fachadas.js). Lo llama bucle.js, cuando ya existe el material de los muebles. Color: años a la intemperie
 function escDibuja(){
-  mndMaterial();const C=CONFIG.mundo.escenas,m4=new THREE.Matrix4(),mugre=new THREE.Color(),q4=new THREE.Quaternion(),EJ=new THREE.Vector3(0,1,0),p=new THREE.Vector3(),e=new THREE.Vector3();
-  for(const [q,L] of ECALLE.L){const n=q.split("|")[1],mnd=n[0]==="-";if(!mnd&&!hasModel("prop_"+n))continue;
-    const [G,M]=mnd?[mndGeo(n.slice(1)),MATB.PZ_BAS]:muebleGLB("prop_"+n),g=new THREE.BufferGeometry();for(const a in G.attributes)g.setAttribute(a,G.attributes[a]);g.setIndex(G.index);for(const h of G.groups)g.addGroup(h.start,h.count,h.materialIndex);
-    const o=new THREE.InstancedMesh(g,M,L.length),X=new THREE.Box3();
-    L.forEach(([x,y,z,a,s],i)=>{o.setMatrixAt(i,m4.compose(p.set(x,y,z),q4.setFromAxisAngle(EJ,a),e.set(s,s,s)));if(!mnd)o.setColorAt(i,mugre.setRGB(.7,.67,.61).multiplyScalar(.85+Math.abs(Math.sin(x*3+z))*.25));X.expandByPoint(p);});
-    const S=X.getBoundingSphere(new THREE.Sphere());S.radius+=3;g.boundingSphere=S;o.boundingSphere=S;o.receiveShadow=true;o.castShadow=!mnd;o.name="escena";o.userData.cerca=mnd?CONFIG.mundo.calle.ve:C.ve;o.matrixAutoUpdate=false;scene.add(o);BATM.push(o);}
+  mndMaterial();const C=CONFIG.mundo.escenas,B=[];
+  for(const [n,L] of ECALLE.L){if(n[0]==="-"){B.push([mndGeo(n.slice(1)),L]);continue;}if(!hasModel("prop_"+n))continue;
+    const [G,M]=muebleGLB("prop_"+n);for(const l of L)l.push(new THREE.Color(.7,.67,.61).multiplyScalar(.85+Math.abs(Math.sin(l[0]*3+l[2]))*.25));
+    repetidosArma("escena",loteMaterial(M,G),[[G,L]],C.ve,true);}
+  if(B.length)repetidosArma("escena",loteMaterial(MATB.PZ_BAS),B,CONFIG.mundo.calle.ve);
   ECALLE.L.clear();
 }

@@ -17,6 +17,9 @@ function acabadoSombrea(s,mundo){if(s.vertexShader.includes("vAcab"))return; // 
 #ifdef USE_INSTANCING
 acM=acM*instanceMatrix;
 #endif
+#ifdef USE_BATCHING
+acM=acM*batchingMatrix;
+#endif
 vAcab=${mundo?"(acM*vec4(position,1.)).xyz":"position*vec3(length(acM[0].xyz),length(acM[1].xyz),length(acM[2].xyz))+7."};}`);
   s.fragmentShader="varying vec3 vAcab;\n"+ACAB_RUIDO+s.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+ACAB_COLOR).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\n"+ACAB_RUGO);}
 const acabadoVa=m=>!m.isMeshBasicMaterial&&!m.map&&!m.normalMap&&!m.transparent&&!m.userData.liso&&!(m.emissive&&m.emissiveIntensity>0&&m.emissive.r+m.emissive.g+m.emissive.b>0.9);

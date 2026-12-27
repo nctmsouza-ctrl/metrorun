@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 152 KB, 1473 líneas
+## js/config.js — 151 KB, 1473 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -84,9 +84,9 @@ _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 _la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD encima y nada que hacer. Se recar_
 `ajustarRes:48` `elegirRes:54` `setRes:55` `LUZ_DIR:78` `SOM_A:80` `updShadow:81` `ENV_CITY:90`
 
-## js/core/acabado.js — 6 KB, 49 líneas
+## js/core/acabado.js — 6 KB, 52 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
-`ACAB_RUIDO:5` `ACAB_COLOR:10` `acabadoSombrea:14` `acabadoBordes:26` `ACAB_CAPA:30` `acabadoCapas:31` `acabadoPasos:33` `acabadoCapa:34` `cajaBisel:36` `rocaGeo:46`
+`ACAB_RUIDO:5` `ACAB_COLOR:10` `acabadoSombrea:14` `acabadoBordes:29` `ACAB_CAPA:33` `acabadoCapas:34` `acabadoPasos:36` `acabadoCapa:37` `cajaBisel:39` `rocaGeo:49`
 
 ## js/core/sombras.js — 4 KB, 51 líneas
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
@@ -163,9 +163,9 @@ _fuerza de la ráfaga en un punto, de 0 a 1: en promedio 0,4_
 _celdas de la lámina; la hoja de palma ocupa dos_
 `FOL_C:6` `FOL_UV:7` `FOL:8` `follajeImagen:9` `FOL_VERT:16` `FOL_CORTE:34` `FOL_MADERA:37` `FOL_MAPA:44` `follajeMaterial:47` `follajeSombra:67` `follajeBajo:74`
 
-## js/mundo/arbol-formas.js — 17 KB, 134 líneas
+## js/mundo/arbol-formas.js — 17 KB, 136 líneas
 _puntos del eje, suavizados y más juntos abajo_
-`arbPunto:8` `arbTubo:10` `arbSuave:19` `arbTronco:25` `arbMatas:48` `arbHoja:53` `arbCopa:61` `arbCedro:95` `arbPalma:110` `ARB_CAT:123`
+`arbPunto:8` `arbTubo:10` `arbSuave:19` `arbTronco:25` `arbMatas:50` `arbHoja:55` `arbCopa:63` `arbCedro:97` `arbPalma:112` `ARB_CAT:125`
 
 ## js/mundo/arboles.js — 3 KB, 27 líneas
 _qué forma le toca a cada uno: solo se modelan las que se usan_
@@ -183,9 +183,9 @@ _«E · Abrir»: la tecla va en su estación. El texto queda entero, con su punt
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:239` `aStore:291` `ALISO:293` `alisoDe:294` `alisar:296` `ALI:301` `abat:302` `aq:312` `abx:332` `FRM:341` `setFr:342` `WP:352` `lq:353` `alb:356` `fq:362` `hq:365` `lrb:370` `aseg:376` `acylL:383` `ivMinus:389` `rectMinus:399` `wallF:422` `floorF:423` `acolW:428` `acol:435` `alit:441` `gridDel:442` `ALODM:452` `aflush:453` `juntarChicos:480`
 
-## js/mundo/edificios-fotos.js — 11 KB, 92 líneas
+## js/mundo/edificios-fotos.js — 12 KB, 95 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
-`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `OXI:16` `oxidoTex:17` `OXI_GL:20` `CASC:26` `edificioFoto:32` `EDF_GL:38` `metalViejo:75` `edificioDesgaste:76` `edificioGrano:90`
+`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `OXI:16` `oxidoTex:17` `OXI_GL:20` `CASC:26` `edificioFoto:32` `EDF_GL:38` `metalViejo:78` `edificioDesgaste:79` `edificioGrano:93`
 
 ## js/mundo/arquitectura-unidades.js — 14 KB, 225 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -298,9 +298,9 @@ _planta del piso (en L) sin el núcleo_
 _caja apoyada en y, de w × h × f, con su centro en (t, d) y volcada "rol" radianes a lo largo de la puerta_
 `mcCaja:7` `mcChoque:12` `mcEscritorio:15` `mcSilla:16` `pjTrancados:17` `mcTextura:31` `pjMarcas:49`
 
-## js/mundo/maipu-pajaritos.js — 26 KB, 220 líneas
+## js/mundo/maipu-pajaritos.js — 27 KB, 223 líneas
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
-`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:84` `pjOvalo:121` `pjEsquina:125` `pjCuerpoVidrio:150` `pjTorre:156` `pjClima:173` `pjLosa:175` `pjPoligono:178` `pjPisoOchavo:179` `pjTechos:180` `PJ_SIN_ARBOL:207` `pjVereda:208` `pjLejos:213`
+`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:84` `pjAviso:121` `pjOvalo:123` `pjEsquina:128` `pjCuerpoVidrio:153` `pjTorre:159` `pjClima:176` `pjLosa:178` `pjPoligono:181` `pjPisoOchavo:182` `pjTechos:183` `PJ_SIN_ARBOL:210` `pjVereda:211` `pjLejos:216`
 
 ## js/mundo/maipu-oriente-base.js — 12 KB, 101 líneas
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
@@ -534,9 +534,13 @@ _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un 
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _
 `MDC:6` `mdLocal:9` `mdSectores:20` `mdTab:28` `mdVano:30` `mdPuerta:32` `mdTirado:38` `mdPiso:41` `mdZocalo:42` `mdEscritorio:45` `mdGiro:48` `mdCamilla:50` `mdLavabo:53` `mdBiombo:55` `mdCarro:56` `mdAtril:57` `mdCaido:58` `mdPantalla:59` `mdMonton:128`
 
-## js/mundo/maipu-citypoint.js — 23 KB, 187 líneas
+## js/mundo/letreros.js — 5 KB, 40 líneas
+_las que van juntas cuando no se sabe el rubro del local_
+`LET_RUBRO:5` `LET_FAMILIA:12` `LET_PUESTAS:13` `letLista:15` `avisoPone:23`
+
+## js/mundo/maipu-citypoint.js — 23 KB, 188 líneas
 _qué niveles se dibujan: el propio; entre la calle y las comidas, ambos; desde el patio, también el súper; en l_
-`CP_W:8` `CP_F:9` `CP_TW:10` `CP_FOSO:11` `CP_SUB:12` `CP_MEC:13` `CPC:14` `CITYPOINT:17` `cpRec:19` `mrCityPoint:21` `cpVer:33` `cpSuelo:38` `cpLosa:44` `cpSuelos:45` `cpPlacas:58` `cpVentanal:60` `cpAcceso:63` `CP_ABC:67` `cpLetra:70` `letrasPone:75` `cpDisco:83` `cpPlaca:85` `cpPatio:124` `cpBajada:140` `cpTorre:151` `cpTechos:167` `cpLejos:180`
+`CP_W:8` `CP_F:9` `CP_TW:10` `CP_FOSO:11` `CP_SUB:12` `CP_MEC:13` `CPC:14` `CITYPOINT:17` `cpRec:19` `mrCityPoint:21` `cpVer:33` `cpSuelo:38` `cpLosa:44` `cpSuelos:45` `cpPlacas:58` `cpVentanal:60` `cpAcceso:63` `CP_ABC:67` `cpLetra:70` `letrasPone:75` `cpDisco:84` `cpPlaca:86` `cpPatio:125` `cpBajada:141` `cpTorre:152` `cpTechos:168` `cpLejos:181`
 
 ## js/mundo/maipu-citypoint-locales.js — 26 KB, 119 líneas
 _góndola doble alta: casi pelada, con alguna repisa descolgada y cabecera de color_
@@ -554,9 +558,9 @@ _solo se dibuja el nivel en que se está; en la escala, también los vecinos; de
 _recepción del instituto, espera junto a la escala y restos en los pasillos_
 `ME_LADOS:19` `meMarco:20` `mePizarra:36` `ME_LOCALES:51`
 
-## js/mundo/maipu-sur-base.js — 12 KB, 92 líneas
+## js/mundo/maipu-sur-base.js — 13 KB, 97 líneas
 _desde la calle se dibuja el primer piso; adentro, el piso propio; en la escala, también los vecinos_
-`SUR_HECHOS:7` `SUC:8` `SU_TORRES:10` `suTorre:11` `suVer:22` `suMarco:24` `suFalso:36` `suVentana:37` `suLetrero:40` `suJuntas:43` `suCortina:45` `suDiagonal:47` `suChaflan:50` `suClima:52` `suReja:54` `suB:60` `suFalsaB:80` `suCenefa:82` `suRejaB:86` `suReserva:89` `mrSur:91`
+`SUR_HECHOS:7` `SUC:8` `SU_TORRES:10` `suTorre:11` `suVer:22` `suMarco:24` `suFalso:36` `suVentana:37` `suLetrero:40` `suJuntas:43` `suCortina:45` `suDiagonal:47` `suChaflan:50` `suClima:52` `suReja:54` `suB:60` `suFalsaB:80` `SUC_LOCAL:82` `suCenefa:83` `suRejaB:91` `suReserva:94` `mrSur:96`
 
 ## js/mundo/maipu-sur-rubros.js — 10 KB, 48 líneas
 _minimercado de esquina: murales de frío al fondo, góndolas bajas, mesón de caja y máquina de café_
@@ -657,9 +661,9 @@ _saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco dis
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 22 KB, 164 líneas
+## js/mundo/veredas-acabado.js — 23 KB, 171 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
-`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:36` `VR_GL_TIE:39` `VR_GL_SOL:43` `VR_GL_ASF:45` `VR_GL_PLA:58` `vrMateriales:65` `vrCorta:98` `vrBorde:101` `vrAdentro:104` `vrPerfil:106` `VR_Y:108` `vrSolera:109` `vrBandejones:113` `vrBarrios:121` `BAL:127` `vrSector:139` `vrDesgaste:148` `veredasAcabado:163`
+`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:43` `VR_GL_TIE:46` `VR_GL_SOL:50` `VR_GL_ASF:52` `VR_GL_PLA:65` `vrMateriales:72` `vrCorta:105` `vrBorde:108` `vrAdentro:111` `vrPerfil:113` `VR_Y:115` `vrSolera:116` `vrBandejones:120` `vrBarrios:128` `BAL:134` `vrSector:146` `vrDesgaste:155` `veredasAcabado:170`
 
 ## js/mundo/maipu-pajaritos-mision.js — 6 KB, 61 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
@@ -722,9 +726,9 @@ _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 _marco local: u a lo largo, v a lo ancho_
 `COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpBlando:13` `clpSuero:23` `clpZapatos:24` `clpSuelo:26` `CLP:34` `clpCabe:58` `colapsoConstruir:64`
 
-## js/mundo/menudencias.js — 15 KB, 108 líneas
+## js/mundo/menudencias.js — 16 KB, 113 líneas
 _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se_
-`MND:5` `mndMaterial:6` `mndMalla:36` `MNDP:45` `MND_MONTON:75` `mndMonton:100` `mndGeo:107`
+`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:80` `mndMonton:105` `mndGeo:112`
 
 ## js/mundo/fachadas-muros-datos.js — 48 KB, 36 líneas
 `FACH_MUROS:3`
@@ -732,18 +736,18 @@ _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; lo
 ## js/mundo/fachadas-techos-datos.js — 16 KB, 15 líneas
 `FACH_TECHOS:3`
 
-## js/mundo/fachadas.js — 14 KB, 81 líneas
+## js/mundo/fachadas.js — 16 KB, 97 líneas
 _caja; sin: caras que no se ven ("zyx" en minúscula la de atrás, en mayúscula la de adelante). Los cantos de ab_
-`FACH:5` `fachPieza:7` `fachAspas:21` `FACH_G:24` `FACH_K:60` `FACH_TONO:62` `fachadasArma:63` `fachadasPaso:77`
+`FACH:5` `fachPieza:7` `fachAspas:21` `FACH_G:24` `FACH_K:60` `FACH_TONO:62` `fachadasArma:63` `fachadasPaso:77` `REPET:84` `loteMaterial:85` `repetidosArma:87` `repetidosPaso:93`
 
 ## js/mundo/escenas-calle-libres.js — 18 KB, 94 líneas
 `ECA_LIBRES:3`
 
-## js/mundo/escenas-calle.js — 10 KB, 86 líneas
+## js/mundo/escenas-calle.js — 9 KB, 85 líneas
 _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin adornos)_
 `ECALLE:5` `ECA_M:7` `ECA_T:11` `ECA_ORDEN:33` `ecaLibres:35` `escenasCalle:39` `escMete:75` `escDibuja:77`
 
-## js/mundo/calle-detalle.js — 5 KB, 37 líneas
+## js/mundo/calle-detalle.js — 5 KB, 35 líneas
 _agua empozada: cuatro siluetas de borde irregular, espejo oscuro con el relieve del asfalto apenas_
 `CDET:5` `cdetAgua:7` `calleDetalle:12` `CUN:19`
 
