@@ -62,7 +62,7 @@ function retroTiro(id,a,fuerza=1){
   RT.faltaY+=golpe*RCFG.lado*(va+0.35*azar());
   RT.flor=Math.min(RCFG.abre.tope,RT.flor+d.flor*mano);
   // el arma: golpe seco contra el hombro, la boca sube y todo vuelve con el resorte de su peso
-  const M=RCFG.modelo,k=mano*(1-0.35*AR.ap)*(st.sigilo?1-RCFG.agachado:1);
+  const M=RCFG.modelo,k=mano*lerp(RCFG.vista[id]||1,1,0.7*AR.ap)*(1-0.35*AR.ap)*(st.sigilo?1-RCFG.agachado:1);
   for(const q of [RT.z,RT.rx,RT.tp])q.w=d.w;RT.ry.w=d.w*0.9;RT.rz.w=d.w*0.8;
   if(d.cuerda){ // sin pólvora: el arma se va un poco hacia adelante y la cuerda la deja vibrando
     muelleGolpe(RT.z,-0.016*fuerza*M);muelleGolpe(RT.rx,-0.03*fuerza*M);muelleGolpe(RT.zumba,0.005*fuerza*M);muelleGolpe(RT.tp,0.22*fuerza*M);muelleGolpe(RT.cx,0.0022*fuerza*RCFG.camara);return;
@@ -73,7 +73,7 @@ function retroTiro(id,a,fuerza=1){
   muelleGolpe(RT.tp,Math.min(2.3,d.atras*34)*mano*M);muelleGolpe(RT.cuerpo,d.cuerpo*mano*M);
   // la cabeza acusa el golpe: cabeceo, ladeo y un paso atrás de la vista, todo suave
   const C=RCFG.camara*mano*firme;
-  muelleGolpe(RT.cx,d.mira*0.3*C);muelleGolpe(RT.cr,d.mira*0.42*C*(azar()>0?1:-1));muelleGolpe(RT.cz,Math.min(0.05,d.atras*0.4)*C);
+  muelleGolpe(RT.cx,d.mira*0.3*C*(RCFG.vista[id]||1));muelleGolpe(RT.cr,d.mira*0.42*C*(azar()>0?1:-1));muelleGolpe(RT.cz,Math.min(0.05,d.atras*0.4)*C);
 }
 // cuerpo a cuerpo: el brazo arrastra la vista al cruzar, y al pegar el golpe rebota en la mano según lo que pesa el arma
 function retroGolpe(a){

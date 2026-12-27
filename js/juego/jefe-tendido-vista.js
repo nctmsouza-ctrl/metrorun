@@ -174,11 +174,12 @@ function tendidoAnima(e,dt){
   const g=TEN_ANDA[a.acc]&&v>0.6?1:0;m.mar=(m.mar||0)+(g-(m.mar||0))*(1-Math.exp(-5*dt));const fa=(m.fase||0)*6.2832,cul=m.mar*lerp(1,1.9,pared);
   const peso=ariResorte(R.peso,0,2.2,0.4,dt),cueR=ariResorte(R.cue,0,2.6,0.3,dt),cabR=ariResorte(R.cab,0,3,0.25,dt);
   let car=0,ele=0;if(m.ap)for(let k=1;k<4;k+=2)if(m.ap[k].alza){car-=k<2?1:-1;ele++;}m.car=(m.car||0)+(car-(m.car||0))*(1-Math.exp(-7*dt));
+  const ve=pared>0.3?0:GOLPE.vence(e,dt),VE=CONFIG.golpes.jefeCede.vence.tendido,vl=ve?ve*m.ven.l:0; // el tiro fuerte le vence un brazo
   const C=h.cuerpo,c0=TEN_ORI.cuerpo,trx=m.trem?(Math.random()-0.5)*m.trem:0;
-  C.position.set(c0[0]+Math.sin(fa+0.6)*0.06*m.mar+m.car*0.07+trx,c0[1]-m.baja-Math.max(0,Math.cos(fa*2-0.9))*0.045*m.mar-peso*0.09+Math.sin(t*1.3)*0.015*vivo,c0[2]+ade);const ro=sua("rol",rol,8);sua("yace",yace,9);
-  C.rotation.set(cue+cueR*0.2+Math.sin(fa*2)*0.03*m.mar+trx,Math.sin(fa)*0.05*cul,Math.sin(fa+0.6)*0.05*m.mar-m.car*0.08+trx*0.5+ro);
+  C.position.set(c0[0]+Math.sin(fa+0.6)*0.06*m.mar+m.car*0.07+trx+vl*VE.corre,c0[1]-m.baja-ve*VE.baja-Math.max(0,Math.cos(fa*2-0.9))*0.045*m.mar-peso*0.09+Math.sin(t*1.3)*0.015*vivo,c0[2]+ade);const ro=sua("rol",rol,8);sua("yace",yace,9);
+  m.venA=vl;C.rotation.set(cue-ve*VE.clava+cueR*0.2+Math.sin(fa*2)*0.03*m.mar+trx,Math.sin(fa)*0.05*cul,Math.sin(fa+0.6)*0.05*m.mar-m.car*0.08+trx*0.5+ro-vl*VE.ladea);
   const enc=sua("enc",a.acc==="agacha"?ariSuave(a.t/TEN.salto.agacha):a.acc==="vuela"?-Math.sin(Math.PI*Math.min(1,u*1.6))*0.8:0,14); // el lomo se encoge antes del salto y se estira en el aire
-  const pe=sua("pec",pec,a.acc==="latigo"?22:9);h.de.rotation.set(pe*0.55-0.16*enc-0.04*Math.sin(fa*2+1)*m.mar+cueR*0.1,-Math.sin(fa+0.5)*0.11*cul+(m.mY||0)*0.14,Math.sin(fa)*0.05*cul);h.tra.rotation.set(0.24*enc+0.05*Math.sin(fa*2)*m.mar,Math.sin(fa-0.5)*0.13*cul,-Math.sin(fa)*0.05*cul);
+  const pe=sua("pec",pec,a.acc==="latigo"?22:9);h.de.rotation.set(pe*0.55-0.16*enc-0.04*Math.sin(fa*2+1)*m.mar+cueR*0.1,-Math.sin(fa+0.5)*0.11*cul+(m.mY||0)*0.14-vl*VE.gira,Math.sin(fa)*0.05*cul-vl*VE.hombro);h.tra.rotation.set(0.24*enc+0.05*Math.sin(fa*2)*m.mar,Math.sin(fa-0.5)*0.13*cul,-Math.sin(fa)*0.05*cul);
   tenPies(e,dt,v,K);
   tenMiembros(e,dt,K,pared);
   // torso y cabeza: se echan con el ataque y miran al jugador de este PC
@@ -186,7 +187,7 @@ function tendidoAnima(e,dt){
     const yaw=Math.atan2(-_tR.x,-_tR.z);if(Math.abs(yaw)<2){mY=clamp(yaw,-1.1,1.1);mX=clamp(Math.atan2(_tR.y,Math.hypot(_tR.x,_tR.z)),-0.8,0.5);}}
   sua("mY",mY,4);sua("mX",mX,4);
   const ca2=sua("cab",cab,a.acc==="latigo"?22:10),cg=sua("cg",vivo?tenCarga(a):0,7);
-  h.cuello.rotation.set(m.mX*0.35+ca2*0.4+0.12,m.mY*0.35,Math.sin(t*0.7)*0.06*vivo);h.cabeza.rotation.set(m.mX*0.4+ca2*0.6-cabR*0.3,m.mY*0.35,Math.sin(t*0.45)*0.12*vivo+cabR*0.1);
+  h.cuello.rotation.set(m.mX*0.35+ca2*0.4+0.12,m.mY*0.35,Math.sin(t*0.7)*0.06*vivo);h.cabeza.rotation.set(m.mX*0.4+ca2*0.6-cabR*0.3-ve*VE.cabeza*0.5,m.mY*0.35-vl*VE.cabeza*0.5,Math.sin(t*0.45)*0.12*vivo+cabR*0.1-vl*VE.cabeza);
   // lo que cuelga: el aire lo lleva hacia atrás y la caída lo levanta
   _tL.copy(m.vel).applyQuaternion(_tQ.copy(e.g.quaternion).invert());
   const atras=sua("atras",clamp(-_tL.z*0.05,-0.5,0.9),4),lad=sua("lad",clamp(_tL.x*0.05,-0.6,0.6),4),sue=sua("sue",clamp(-m.vel.y*0.07,-0.3,1.7),6);
