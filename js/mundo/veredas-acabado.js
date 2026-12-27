@@ -51,7 +51,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.98,.6),smoothste
 vrMoja=smoothstep(.42,.2,a)*.35;vrInc=vec2(vrN(vrM*1.1)-.5,vrN(vrM*1.1+31.)-.5)*.28;`;
 // solera: cada bloque con su tono y los cantos comidos. En la cuneta (v bajo .14) se junta barro que tapa la zarpa a tramos, y trepa por la cara con musgo
 const VR_GL_SOL=`float a=vrH(vec2(floor(vrM.x),3.)),v=vUv.y,vm=v<.14?v*3.:.42+(v-.14)*.45;vec2 sm=vec2(vrM.x,vm);
-float oz=.01+.075*(vrN(sm*1.3)*.5+vrN(sm*4.1+3.)*.33+vrN(sm*12.)*.17);if(v<oz)discard; // la zarpa se pierde en el asfalto con la orilla comida, en curvas de todos los portes: con un ruido fino a lo largo salía un serrucho
+float oz=.006+.095*(vrN(vec2(vrM.x*.6,3.))*.45+vrN(sm*2.3+3.)*.25+vrN(sm*6.+8.)*.3*smoothstep(.35,.65,vrN(vec2(vrM.x*.9,9.))));if(v<oz)discard; // la zarpa se pierde en el asfalto con la orilla comida, en curvas de todos los portes: con un ruido fino a lo largo salía un serrucho
 float cu=1.-step(.14,v);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,sm*.5+vec2(.13,.21)).rgb*diffuse,cu); // la foto también
 float ob=(1.-smoothstep(oz,oz+.012+.045*vrN(sm*2.3+9.),v))*cu; // tierra y brea pegadas en el encuentro
 diffuseColor.rgb*=.74+.4*a;diffuseColor.rgb*=.8+.36*vrN(vrM*.6);
@@ -62,7 +62,7 @@ float su=vrN(vec2(vrM.x*.8,7.))*.6+vrN(sm*3.1)*.4,ba=max(1.-smoothstep(.04,.2+.3
 vec3 lo=mix(vec3(.2,.178,.145),vec3(.15,.165,.09),smoothstep(.5,.72,vrN(sm*vec2(.7,1.4)+40.)))*(.6+.35*vrN(sm*29.)+.45*vrN(sm*83.));
 diffuseColor.rgb=mix(diffuseColor.rgb,lo,ba*smoothstep(.2,.55,su)*.8);// hormigón de la zarpa: arena, piedrecillas y juntas cada metro
 float ca=vrN(sm*52.)*.5+vrN(sm*131.)*.5;diffuseColor.rgb*=mix(1.,.62+.62*ca+.35*step(.83,vrN(sm*38.+5.))-.5*(1.-smoothstep(.006,.02,abs(fract(vrM.x+.02*vrN(sm*5.))-.5))),cu);
-diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.041,.036),ob*.8);vrLiso=max(ba*.5,cu);vrInc=cu*(vec2(vrN(sm*19.),vrN(sm*19.+31.))-.5)*.2;vrMoja=ba*.15;`;
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.05,.044),ob*.35+ob*.4*smoothstep(.4,.7,vrN(sm*1.7+60.)));vrLiso=max(ba*.5,cu);vrInc=cu*(vec2(vrN(sm*19.),vrN(sm*19.+31.))-.5)*.2;vrMoja=ba*.15;`;
 // calzada: paños de distinta edad, trizaduras en malla, aceite y charcos anchos
 const VR_GL_ASF=`float l0=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv*.37+.21).rgb*diffuse,.35);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv,4.).rgb*diffuse,.6);
 vec2 vrC=floor(vrM/vec2(9.,5.5));float a=vrH(vrC),n=vrN(vrM*.11)*.6+vrN(vrM*.5+8.)*.4;
@@ -196,5 +196,8 @@ function vrDesgaste(){const R=aRand(8832),r=(a,b)=>a+(b-a)*R(),calle=(x,z)=>losa
 // cada sumidero se arrima a la solera más cercana y toma su dirección; sin solera a mano queda donde estaba
 function vrSumideros(){for(const [x,z,yaw] of AV_SUMI){let m=2.6,g=null;for(const s of VR.soleras){const [p,q]=s;if(Math.abs(p[0]-x)>5||Math.abs(p[1]-z)>5)continue;
     const u=q[0]-p[0],v=q[1]-p[1],t=clamp(((x-p[0])*u+(z-p[1])*v)/(u*u+v*v),0,1),a=p[0]+u*t,b=p[1]+v*t,d=Math.hypot(a-x,b-z);if(d<m){m=d;g=[a,b,s[2]];}}
-  if(g)avSumideroPone(g[0]-g[2][0]*0.33,g[1]-g[2][1]*0.33,Math.atan2(-g[2][0],-g[2][1]),0.012);else avSumideroPone(x,z,yaw,0);}AV_SUMI.length=0;}
+  if(!g){avSumideroPone(x,z,yaw,0);continue;}
+  // la dirección sale de los tramos vecinos en conjunto: cada uno por su cuenta viene quebrado por la cuadrícula
+  let c=0,e=0;for(const [p,q,n] of VR.soleras){const k=1-Math.hypot((p[0]+q[0])/2-g[0],(p[1]+q[1])/2-g[1])/3.5;if(k<=0||n[0]*g[2][0]+n[1]*g[2][1]<0.6)continue;let u=q[0]-p[0],v=q[1]-p[1];if(v*g[2][0]-u*g[2][1]<0){u=-u;v=-v;}c+=u*k;e+=v*k;}
+  const l=Math.hypot(c,e)||1,nx=e/l,nz=-c/l;avSumideroPone(g[0]-nx*0.33,g[1]-nz*0.33,Math.atan2(-nx,-nz),0.012);}AV_SUMI.length=0;}
 function veredasAcabado(){if(SIN_DIBUJO)return;vrBarrios();vrSector();vrDesgaste();vrSumideros();VR.losas.length=0;}
