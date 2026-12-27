@@ -20,7 +20,7 @@ function oxidoTex(U=OXI,n="oxido"){if(U.value)return U;const c=mkCanvas(2,2),x=c
 const OXI_GL=`vec4 oxido(vec2 p,float n,float v){const mat2 K=mat2(.94,.34,-.34,.94);vec3 a=texture2D(uTriz,p).rgb,b=texture2D(uTriz,vec2(-p.x,p.y)*.61+vec2(.37,.13)).rgb;float s=smoothstep(.42,.58,vrN(p*1.3+4.)),h=mix(a.r,b.r,s),w=.05+min(.45,length(fwidth(p))*3.),t=1.-n;
 float o=smoothstep(t-w,t+w,h),k=smoothstep(t*.4+.6-w,t*.4+.62+w,mix(b.g,a.g,s))*smoothstep(.0,.25,n)*.8,ch=texture2D(uTriz,vec2(p.x*1.7,p.y*.11)+.5).r;
 return vec4(max(o,k),clamp(smoothstep(t-.3,t,h)*.75+smoothstep(.72-.35*n,1.,ch)*v*smoothstep(.05,.4,n)*.8,0.,1.),a.b*.6+b.b*.4,0.);}
-vec3 oxiColor(float b){return mix(vec3(.105,.05,.032),vec3(.33,.165,.082),smoothstep(.2,.85,b));}
+vec3 oxiColor(float b){return mix(vec3(.14,.066,.036),vec3(.4,.205,.095),smoothstep(.15,.8,b));}
 `;
 // estuco caído (img/tex/edificios/cascaron.jpg, tools/texturas/cascaron.py). devuelve: hueco · qué tan al fondo (ladrillo) · grano · trizaduras; edfB: sombra del canto (+) o canto con luz (-)
 const CASC={value:null},CASC_GL=`float edfB=0.;
@@ -42,7 +42,7 @@ diffuseColor.rgb*=mix(1.12,.7,smoothstep(.36,.78,g));diffuseColor.rgb*=1.-.34*ED
 float y=e.y-300.,pie=EDF_V*step(-.3,y)*(1.-smoothstep(.1,1.5,y+(vrN(e*1.4+17.)-.5)*1.1)),z=vrN(e*.13+60.)*.6+vrN(e*.55+11.)*.4;
 float n=.5*smoothstep(.56,.8,z+pie*.17+(vrN(e*2.6+5.)-.5)*.14);n*=step(.07,n);
 vec4 k=cascaron(e,n);float K=k.x*EDF_V*min(1.,EDF_C*1.4);
-vec3 mor=mix(diffuseColor.rgb*.42+vec3(.10,.088,.075),vec3(.27,.13,.085),k.y*step(.7,EDF_C))*(.35+1.3*k.z);
+vec3 mor=mix(diffuseColor.rgb*.42+vec3(.10,.088,.075),vec3(.35,.19,.13),k.y*step(.7,EDF_C))*(.35+1.3*k.z);
 diffuseColor.rgb*=1.-(.55*k.w*(1.-k.x))*EDF_V*smoothstep(.02,.2,n);diffuseColor.rgb=mix(diffuseColor.rgb,mor,K);
 diffuseColor.rgb*=1.-(.6*clamp(edfB,0.,1.)-.16*clamp(-edfB,0.,1.))*EDF_V*EDF_C;edfR=.1*K;
 // al pie: barro que salpica la lluvia, con la marca de hasta dónde sube la humedad, y verdín en lo que no se seca
@@ -53,7 +53,7 @@ diffuseColor.rgb*=mix(1.15,.76,smoothstep(.34,.8,g));diffuseColor.rgb*=1.-.15*ED
 float s=smoothstep(.62,.82,vrN(e*.4+80.)*.65+vrN(e*3.1+2.)*.35);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.36,.31),s*.4);`,
   // zinc: óxido en manchas de todos los tamaños, que chorrea hacia abajo
   zinc:`float g=vrN(e*.3)*.6+vrN(e*1.3+7.)*.4,c=smoothstep(.38,.8,vrN(e*.3+20.)*.7+vrN(e*1.1+9.)*.3);diffuseColor.rgb*=mix(1.15,.74,smoothstep(.35,.75,g));
-float l=dot(diffuseColor.rgb,vec3(.33));vec4 o=oxido(e*.45,c*.6,EDF_V);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.02,.72,.5),o.y*.8);
+float l=dot(diffuseColor.rgb,vec3(.33));vec4 o=oxido(e*.45,c*(.2+.4*c),EDF_V);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.02,.72,.5),o.y*.8);
 diffuseColor.rgb=mix(diffuseColor.rgb,oxiColor(o.z)*(.75+l),o.x*.92);edfR=.3*max(o.x,o.y*.4);`,
   // pandereta: placas de 50 cm de distinto tono, la junta hundida, chorreos y humedad con musgo al pie
   pandereta:`float g=vrN(e*.3)*.6+vrN(e*1.2+7.)*.4,h=vrN(vec2(e.x*3.,e.y*.3)+31.),p=fract(e.y*2.),t=vrH(floor(vec2(e.x*.45,e.y*2.))),y=e.y-300.;
@@ -73,7 +73,7 @@ diffuseColor.rgb*=mix(1.06,.78,smoothstep(.35,.78,g));diffuseColor.rgb=mix(diffu
   // barandas, postes, rejas y paraderos de la calle: años a la intemperie. Pintura descolorida, óxido con borde en costra y más cerca del suelo, que chorrea
   baranda:`float g=vrN(e*.7)*.6+vrN(e*3.1+7.)*.4,l=dot(diffuseColor.rgb,vec3(.33));vec4 o=oxido(e*.75,.03+.4*smoothstep(.42,.82,vrN(e*.55+20.)*.7+vrN(e*2.3+9.)*.3),EDF_V);diffuseColor.rgb*=mix(1.12,.76,smoothstep(.32,.76,g));
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.02,.7,.48),o.y*.85);diffuseColor.rgb=mix(diffuseColor.rgb,oxiColor(o.z)*(.85+l*.6),o.x*.95);edfM=1.-.85*max(o.x,o.y*.4);edfR=.08*g+.38*max(o.x,o.y*.5);`},
-  EDF_TIPO={stuc:["muro",1],pint:["muro",.8],conc:["muro",.35],brick:["ladrillo",0],zinc:["zinc",0],pand:["pandereta",0],fierro:["fierro",0],teja:["teja",0],met:["metal",0]};
+  EDF_TIPO={stuc:["muro",1],pint:["muro",.5],conc:["muro",.35],brick:["ladrillo",0],zinc:["zinc",0],pand:["pandereta",0],fierro:["fierro",0],teja:["teja",0],met:["metal",0]};
 // metal de calle: foto de fierro pintado más el óxido de arriba. veces: cuántos metros vale una unidad de su textura. La foto oscurece un 35 %: el color lo compensa
 function metalViejo(m,veces=1){if(EDF_NO)return m;m.color.multiplyScalar(1.5);for(const [s,p] of [["","map"],["-relieve","normalMap"],["-rugosidad","roughnessMap"]])edfTextura("fierro"+s,"calle"+veces,t=>{t.repeat.set(veces,veces);m[p]=t;if(p==="normalMap")m.normalScale.set(0.8,0.8);if(p==="roughnessMap")m.roughness=0.9;m.needsUpdate=true;});m.txsv=1;edificioDesgaste(m,"",["baranda",0]);return m;}
 function edificioDesgaste(m,k,T=EDF_TIPO[k]){if(!T)return;const q=m.onBeforeCompile;
