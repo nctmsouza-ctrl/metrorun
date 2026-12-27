@@ -42,8 +42,8 @@ let fallas = 0; const prueba = (n, ok, det) => { if (!ok) fallas++; console.log(
     prueba('alSubirVienenLosDos', dos.quien === 'mecanico,medica' && dos.hablan === 1 && dos.lejos > 0.7 && dos.uno === 1, dos);
     // el cartón de la compuerta: se escribe con el dato que hay y se rehace cuando cambia
     await en(() => { updHoja(); }); await p.waitForFunction(() => HOJ.g.visible, null, { timeout: 15000 });
-    const hoja = await en(() => { const c = HOJ.cv.getContext('2d').getImageData(0, 0, HOJ.cv.width, 480).data, col = new Set(); for (let i = 0; i < c.length; i += 4004) col.add((c[i] >> 4) + ',' + (c[i + 1] >> 4)); const k = HOJ.clave, v = HOJ.tex.version; ciclo.alijo.dat.n++; updHoja(); const cambia = HOJ.clave !== k; ciclo.alijo.dat.n--; updHoja(); return { farol: HOJ.f.visible, colores: col.size, cambia, v }; });
-    prueba('cartonEnLaCompuerta', hoja.farol && hoja.colores > 12 && hoja.cambia, hoja);
+    const hoja = await en(() => { const c = HOJ.cv.getContext('2d').getImageData(0, 0, HOJ.cv.width, HOJ.cv.height).data; let n = 0; for (let i = 0; i < c.length; i += 4) if (c[i] < 60) n++; const k = HOJ.clave; ciclo.alijo.dat.n++; updHoja(); const cambia = HOJ.clave !== k; ciclo.alijo.dat.n--; updHoja(); return { farol: HOJ.f.visible, tinta: n / c.length * 4, cambia }; });
+    prueba('cartonEnLaCompuerta', hoja.farol && hoja.tinta > 0.02 && hoja.cambia, hoja);
     prueba('teEsperan', recibe.quien === 'medica' && /circuitos/.test(recibe.frase) && /4/.test(recibe.racha) && !/%|undefined/.test(recibe.frase + recibe.racha) && recibe.sitio && recibe.mira && recibe.salto < 0.1 && !recibe.muro && recibe.llego < 0.05 && recibe.dijo && recibe.alSalir === null, recibe);
     const seVa = await en(() => { paused = false; updSalida(VOL_.cierre.dura + 1); paused = true; return SALIDA.hidden; });
     // una salida de un minuto sin nada no suma ni corta
