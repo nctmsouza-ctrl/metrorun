@@ -120,9 +120,10 @@ const CONFIG = {
     cadera: { p: [0.02, 0.03], giro: 0.12 },   // la corta, en la cadera derecha: alto y atrás de la empuñadura (m), y cuánto va echada atrás (rad)
     fierro: { p: [0.05, -0.04], giro: 0.75 },  // el fierro, en la cadera izquierda
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
-    // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad); peso a la derecha (m) y giro de la cadera (rad) · tiron: al soltar y al recibir el arma [baja, dobla, baja, dobla] · espera: hombro y codo de la izquierda mientras espera el arma (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho)
+    // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad); peso a la derecha (m) y giro de la cadera (rad) · tiron: al soltar y al recibir el arma [baja, dobla, baja, dobla] · espera: hombro y codo de la izquierda mientras espera el arma (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho) · apunta: hacia dónde mira el cañón a medio camino · codo: lo más rápido que gira (rad/s)
     // calma: con qué rapidez la saca al pararse o al bajar de una escala (1: como al cambiar)
-    cambio: { rodea: { principal: [0.4, 0.62, -0.22], secundaria: [0.42, -0.12, -0.05], cuerpo: [0.05, -0.05, -0.5], entre: [0.5, -0.05, -0.1] }, calma: 0.7, guarda: 0.19, pasa: 0.11, saca: 0.36, espera: [0.3, 0.95], cuerpo: { principal: [0.075, 0.04, -0.52, 0.2, -0.16, 0.26, -0.085, -0.36], secundaria: [0.04, -0.12, -0.16, 0.08, -0.28, -0.14, -0.03, -0.1], cuerpo: [0.045, -0.12, 0.34, -0.06, -0.24, 0.1, 0.04, 0.16] }, tiron: [0.025, 0.07, 0.05, 0.1] },
+    cambio: { rodea: { principal: [0.56, 0.5, -0.06], secundaria: [0.42, -0.12, -0.05], cuerpo: [0.05, -0.05, -0.5], entre: [0.5, -0.05, -0.1] }, apunta: { principal: [0.3, -0.9, -0.2] }, codo: 14, calma: 0.7, guarda: 0.19, pasa: 0.11, saca: 0.36, espera: [0.3, 0.95], cuerpo: { principal: [0.075, 0.04, -0.52, 0.2, -0.16, 0.26, -0.085, -0.36], secundaria: [0.04, -0.12, -0.16, 0.08, -0.28, -0.14, -0.03, -0.1], cuerpo: [0.045, -0.12, 0.34, -0.06, -0.24, 0.1, 0.04, 0.16] }, tiron: [0.025, 0.07, 0.05, 0.1] },
+    apunta: [[0.02, 0.05, 0.05], [0.014, 0.03, -0.035]], // al subir el arma a la mira y al bajarla, de pie: ceden las rodillas (m), dobla el tronco (rad) y el arma pasa de largo (m)
     // recargando: remata: s que sigue arriba al terminar · busca: rad que sube el cañón mientras la mano trae lo nuevo · muestra: rad que la ladea para ver por dónde carga · arma: cuánto acusa cada tirón · cuánto baja, se inclina y mira el arma; ladea y gira hacia la mano que busca. hunde, dobla, tuerce: tirón de cada paso [saca, mete, cierra]
     recarga: { remata: 0.36, busca: 0.16, muestra: 0.3, arma: 0.9, baja: 0.03, inclina: 0.14, mira: 0.34, ladea: 0.1, gira: 0.16, hunde: [0.008, 0.028, 0.012], dobla: [0.02, 0.05, 0.02], tuerce: [0.05, -0.05, -0.1] },
     // curándose: baja (m); se inclina, baja la cara, la ladea, gira y ladea el tronco (rad). pierna: se clava el inyector en el muslo izquierdo · tiron: lo que acusa el pinchazo [baja, dobla]
@@ -210,7 +211,7 @@ const CONFIG = {
     tiro: 0.85,            // m: altura desde donde sale el disparo (de pie, 1,38)
     ojos: 0.95,            // m: altura de la vista en primera persona (de pie, 1,48)
     camara: 0.34,          // m que baja la cámara en tercera persona
-    cuerpo: { dobla: [0.12, 0.2], llega: 0.16, hunde: [0.05, -0.03], arma: 0.04 } // al agacharse y al pararse: rad que el tronco se echa adelante al partir · a los cuántos s llega el peso y m que se hunde (o se estira) · m que baja el arma
+    cuerpo: { dobla: [0.12, 0.2], llega: [0.16, 0.27], hunde: [0.05, 0.04], arma: 0.04 } // al agacharse y al pararse: rad que el tronco se echa adelante al partir · a los cuántos s llega el peso y m que se hunden las rodillas · m que baja el arma
   },
 
   /* ---- Jugador y progreso ---- */
@@ -254,12 +255,12 @@ const CONFIG = {
     arma: { atleta: "subfusil", ingeniero: "clavadora", medica: "pistol", veterinario: "carabina", grafitera: "revolver", cantante: "revolver" },
     viento: 3.2,                   // m/s: viento de la calle en una ráfaga fuerte (bajo techo casi no hay)
     /* Telas que flotan, por el comienzo del nombre de su cadena de huesos (ESTANDAR.md, sección 3). aire: cuánto la arrastra el aire (1/s; liviana = alto) ·
-       roce: cuánto frena sola (0 a 1 por paso; bajo = gelatina) · forma: cuánto vuelve a como fue modelada · tope: doblez máximo (rad) · onda: ondulación del ruedo (m) */
+       sube: parte del aire que la levanta (sin esto, 1) · peso: cuántas veces pesa · roce: cuánto frena sola (0 a 1 por paso; bajo = gelatina) · forma: cuánto vuelve a como fue modelada · tope: doblez máximo (rad) · onda: ondulación del ruedo (m) */
     telas: {
       capa:     { aire: 1.5, roce: 0.035, forma: 0.010, tope: 1.5, onda: 0.012 },
       abrigo:   { aire: 1.0, roce: 0.055, forma: 0.022, tope: 1.1, onda: 0.006 },
       poncho:   { aire: 1.1, roce: 0.050, forma: 0.020, tope: 1.0, onda: 0.008 },
-      cinta:    { aire: 3.2, roce: 0.020, forma: 0.008, tope: 2.2, onda: 0.006 },
+      cinta:    { aire: 3.2, sube: 0.2, peso: 1.8, roce: 0.020, forma: 0.008, tope: 2.2, onda: 0.006 },
       panuelo:  { aire: 2.4, roce: 0.035, forma: 0.015, tope: 1.7, onda: 0.006 },
       delantal: { aire: 0.6, roce: 0.070, forma: 0.030, tope: 1.2, onda: 0.003 }
     },
@@ -1296,7 +1297,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       lado: 0.4,       // rad: cuánto pone la cadera de lado
       baja: 0.045,     // m que baja la cadera
       inclina: 0.1,    // rad: tronco hacia adelante
-      mira: [0.16, 0.12], // rad: cuánto baja y ladea la cara hacia la mira de un arma larga
+      mira: [0.42, 0.26], // rad: cuánto baja y ladea la cara hacia la mira de un arma larga
       paso: 0.15,      // s que demora un pie en acomodarse
       pies: [[-0.13, -0.2, 0.05], [0.15, 0.17, -0.6]] // izquierdo y derecho: [al lado, atrás (- adelante), giro]
     },

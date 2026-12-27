@@ -35,7 +35,7 @@ CONFIG.encargos={
     mecanico:[
       {id:"bencina",modo:"derrama",txt:"El bidón del tío",trae:"el bidón",da:{herram:1,circuit:8},extra:{bencina:1},xp:200,
         pide:"Mi tío dejó un bidón de bencina en el taller del sur. Está lleno y no tiene tapa. O sea, con calma, compadre.",
-        regla:"No tiene tapa: caminando no se derrama. Corriendo o saltando, sí.",
+        regla:"Levántenlo y llévenselo a Nacho caminando. No tiene tapa: si corren o saltan, se derrama.",
         halla:"¡Ese es! Tiene su nombre puesto. Camínenlo despacito, que no queda más.",
         fin:"Mira, todavía huele a micro. Con esto echo a andar el compresor.",poca:"¿Y el resto? Con ese conchito no parte ni un encendedor. En el taller queda para rellenarlo.",
         peso:{nombre:"EL BIDÓN",la:"el bidón de bencina",kg:19,vel:0.82,asa:[0.165,0.13],baja:0},
@@ -46,7 +46,7 @@ CONFIG.encargos={
         halla:"¿Los cuatro? ¿Y tienen todos los dedos? Buena.",
         fin:"Están impecables. Yo a esto le tenía más miedo que a las de afuera.",
         deja:{nombre:"TABLEROS",lugar:"el galpón del sur"},
-        tableros:[{id:"0",x:79.55,y:0.2,z:131.6,giro:1.57},{id:"1",x:79.55,y:0.2,z:135.6,giro:1.57},{id:"2",x:84.6,y:0.2,z:129.7,giro:0},{id:"3",x:86.6,y:0.2,z:137.3,giro:3.14}]},
+        tableros:[{id:"0",x:76.45,y:0.2,z:136.6,giro:1.5708},{id:"1",x:76.45,y:0.2,z:142.4,giro:1.5708},{id:"2",x:87.54,y:0.2,z:128.25,giro:-1.5708},{id:"3",x:87.54,y:0.2,z:144.4,giro:-1.5708}]},
       {id:"armas",modo:"clavadas",txt:"Tres armas clavadas",trae:"las tres armas",da:{polvora:8,b9:30},xp:150,
         pide:"A unos runners se les acabaron las balas al sur de la plaza y las usaron de lanza. Las armas quedaron clavadas en ellas. Andan con eso puesto.",
         regla:"Tres de ellas llevan un arma clavada. Bótenlas y recojan lo que suelten.",
