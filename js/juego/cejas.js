@@ -34,9 +34,41 @@ function cejasNacen(g,id){
     fila.forEach((r,j)=>{const h=j/PA;for(const z of [-1,1]){const X=r.x+l.x*an/2*z,Y=r.y+l.y*an/2*z,Z=alto(X,Y);pos.push(X,Y,Z===null?r.z:Math.min(r.z,Z-B.alza*0.3*j));nor.push(N.x,N.y,N.z);uv.push(re+(z>0?B.hilos:0),0.12+h*0.86);col.push(cR*va*0.86+cl,cG*va*0.86+cl*0.7,cB*va*0.86+cl*0.55);ski.push(hu,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});
     hechas++;
   }
-  const V=g.userData.pelo;
-  if(V){ // se suman a las hebras que ya había
-    const n=pos.length/3,A=V.attributes,mas=(x,y)=>Array.from(x.array).concat(y);
-    const J={pos:mas(A.position,pos),nor:mas(A.normal,nor),uv:mas(A.uv,uv),col:mas(A.color,col),ski:mas(A.skinIndex,ski),ix:Array.from(V.index.array).concat(ix.map(i=>i+A.position.count))};V.dispose();peloArma(g,J);
-  }else peloArma(g,{pos,nor,uv,col,ski,ix});
+  peloSuma(g,{pos,nor,uv,col,ski,ix});
+}
+// suma hebras a la malla de pelo de la persona, o la crea
+function peloSuma(g,N){
+  const V=g.userData.pelo;if(!V)return peloArma(g,N);
+  const A=V.attributes,mas=(x,y)=>Array.from(x.array).concat(y),n=A.position.count;
+  const J={pos:mas(A.position,N.pos),nor:mas(A.normal,N.nor),uv:mas(A.uv,N.uv),col:mas(A.color,N.col),ski:mas(A.skinIndex,N.ski),ix:Array.from(V.index.array).concat(N.ix.map(i=>i+n))};V.dispose();peloArma(g,J);
+}
+/* el nacimiento del pelo en la frente y las sienes: pelitos que salen de la piel delante del corte y se meten bajo él. Sin ellos el borde parece cortado a tijera.
+   cvFoto.z dice a cuántos metros está el pelo de cada punto de la piel: nacen donde es poco y van hacia donde baja */
+function nacimientoPelos(g,id){
+  const u=g.userData.cabeza,F=g.attributes.cvFoto;if(!u||!F||!corteDe(id))return;
+  const D=CABEZA.d,B=CONFIG.caras.nace,P=g.attributes.position.array,C=g.attributes.cvCara.array,I=g.index.array,v=()=>new THREE.Vector3(),T=[],ar=[];let S=0;
+  let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,9)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
+  for(let t=0;t<I.length;t+=3){
+    const L=[I[t],I[t+1],I[t+2]];if(L.some(i=>i<u.desde||i>=u.desde+D.nv||D.tipo[i-u.desde]))continue;
+    const r=L.map(i=>F.getZ(i)),x=Math.abs(C[L[0]*4]),y=C[L[0]*4+1];if(Math.min(...r)>B.hasta||Math.max(...r)>0.05||C[L[0]*4+2]<0.0||y<1.49||x>0.066&&y<1.515)continue;
+    const [a,b,c]=L.map(i=>v().fromArray(P,i*3)),e=b.clone().sub(a),f=c.clone().sub(a),n=e.clone().cross(f),dos=n.length();if(dos<1e-9)continue;n.divideScalar(dos);
+    const d=f.clone().cross(n).multiplyScalar(r[1]-r[0]).add(n.clone().cross(e).multiplyScalar(r[2]-r[0])).divideScalar(-dos);if(d.length()<0.35)continue; // hacia el pelo
+    T.push({a,e,f,n,d:d.normalize(),r});S+=dos/2;ar.push(S);
+  }
+  if(!T.length)return;
+  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),h=cabezaDe(id,g).cabH.value,lleno=peloLleno();let hechas=0;
+  for(let m=0;m<B.hebras*30&&hechas<B.hebras;m++){
+    const q=az()*S;let i=0,hi=ar.length-1;while(i<hi){const e=i+hi>>1;ar[e]<q?i=e+1:hi=e;}
+    const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const r=t.r[0]*(1-e-f)+t.r[1]*e+t.r[2]*f;if(az()>Math.pow(Math.max(0,1-r/B.hasta),1.3))continue;
+    const p=t.a.clone().addScaledVector(t.e,e).addScaledVector(t.f,f),d=t.d.clone().applyAxisAngle(t.n,(az()-0.5)*0.9),l=t.n.clone().cross(d),lar=r+B.largo[0]+az()*(B.largo[1]-B.largo[0]),an=B.ancho*(0.7+0.6*az())/2,i0=pos.length/3,va=0.8+az()*0.5;
+    for(let j=0;j<2;j++){const an2=an*(j?1:0.25),o=p.clone().addScaledVector(d,j*lar).addScaledVector(t.n,j?-0.0011:0.0003);for(const z of [-1,1]){pos.push(o.x+l.x*an2*z,o.y+l.y*an2*z,o.z+l.z*an2*z);nor.push(t.n.x,t.n.y,t.n.z);uv.push(lleno[0],lleno[1]);col.push(h.x*va,h.y*va,h.z*va);ski.push(hu,0,0,0);}}
+    ix.push(i0,i0+1,i0+2,i0+1,i0+3,i0+2);hechas++;
+  }
+  peloSuma(g,{pos,nor,uv,col,ski,ix});
+}
+// un punto macizo del dibujo de las hebras: las que son más finas que un pixel van enteras, y el suavizado de bordes las aclara solo
+function peloLleno(){
+  if(peloLleno.p)return peloLleno.p;const {data,width:w,height:h}=peloHebras().image;
+  for(let y=40;y<h-40;y++)for(let x=8;x<w-8;x++){let ok=data[(y*w+x)*4]>150;for(let j=-1;j<2&&ok;j++)for(let i=-1;i<2&&ok;i++)ok=data[((y+j)*w+x+i)*4+3]>235;if(ok)return peloLleno.p=[(x+0.5)/w,(y+0.5)/h];}
+  return peloLleno.p=[0.1,0.2];
 }
