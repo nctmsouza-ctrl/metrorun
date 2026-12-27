@@ -94,9 +94,9 @@ _la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD e
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
 `ACAB_RUIDO:5` `ACAB_COLOR:10` `acabadoSombrea:14` `acabadoBordes:26` `ACAB_CAPA:30` `acabadoCapas:31` `acabadoPasos:33` `acabadoCapa:34` `cajaBisel:36` `rocaGeo:46`
 
-## js/core/escena-lista.js — 3 KB, 36 líneas
+## js/core/escena-lista.js — 3 KB, 37 líneas
 _quieta: malla sola, con el lugar fijo y armada donde se ve, así que su esfera ya es la del mundo_
-`ESL:5` `eslQuieta:7` `eslOrdena:12` `eslCon:35`
+`ESL:5` `eslQuieta:7` `eslOrdena:12` `eslCon:36`
 
 ## js/core/sombras.js — 5 KB, 62 líneas
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
