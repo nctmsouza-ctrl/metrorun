@@ -5,7 +5,7 @@ const { evaluar } = cargarMundo();
 const prueba = (nombre, f) => { let r; try { r = evaluar(`(() => {${f}})()`); } catch (e) { r = { ok: false, error: e.message, en: (e.stack || '').split('\n').slice(1, 3).join(' ') }; } if (!r.ok) fallas++; console.log(`${r.ok ? '✔' : '✗'} ${nombre} ${JSON.stringify(r)}`); };
 evaluar('tacPaso = () => {};'); // aquí el jugador está quieto y se mide cada criatura sola; el reparto de la pelea se prueba en tests/tactica.js
 evaluar(`
-  var J = players[0], E, X = -162, Z = 218;
+  var J = players[0], E, X = -468, Z = 460; // explanada vacía y plana; si el mapa la ocupa, falla sitioDespejado
   var va = (x, z) => Object.assign(J.st, { x, y: 0, z, vx: 0, vy: 0, vz: 0, onGround: true, hp: 1e6, invuln: 0, inmovil: false, pm: false, dashT: 0, agT: 0 });
   var limpia = () => { ZA.clear(); for (const e of enemies.slice()) removeEnemy(e); for (const c of CAMPS) { c.active = false; c.slots = []; } simSemilla(7); NOISES.length = 0; J.prog.lvl = 1; };
   var nace = (k, x, z) => { E = spawnZombieAt(k, x, z, { lvl: 1, forzar: true }); E.leash = 500; E.pes.pausa = 99; return E; };
@@ -13,6 +13,7 @@ evaluar(`
   var muros = [], muro = (x, z, w, d) => muros.push(addBox(x, 0, z, w, 3, d, 'p')), sinMuros = () => { for (const b of muros) { boxes.splice(boxes.indexOf(b), 1); for (const a of GRID.values()) { const i = a.indexOf(b); if (i >= 0) a.splice(i, 1); } } muros = []; RUT.cel.clear(); };
   // camina s segundos cazando; devuelve cuánto tardó en llegar y cuánto tiempo estuvo empujando una pared
   var llega = s => { RUT.cel.clear(); let t = 0, pega = 0; for (; t < s; t += 1 / 30) { caza(); E.pes.pausa = 99; const x = E.x, z = E.z; pensarEnemigos(1 / 30); J.st.hp = 1e6; if (E.pes.v > 0.8 && Math.hypot(E.x - x, E.z - z) < E.pes.v / 30 * 0.3) pega += 1 / 30; if (pesD(J.st, E) < (E.jx === 'jauria' ? 7 : 3)) break; } return { t: +t.toFixed(1), pega: +pega.toFixed(2), d: +pesD(J.st, E).toFixed(1) }; };`);
+prueba('sitioDespejado', `const tapan = boxes.filter(b => b.y1 > 0.001 && b.x1 > X - 16 && b.x0 < X + 16 && b.z1 > Z - 20 && b.z0 < Z + 14).length, y = groundYAt(X, Z, 3); return { ok: !tapan && Math.abs(y) < 0.01, tapan, y };`);
 const TIPOS = ['apretados', 'atrasado', 'balon', 'manoteo', 'jauria'];
 evaluar(`var busca0 = {}; for (const k of ['apretados', 'atrasado', 'manoteo']) { busca0[k] = PES_ES[k].busca; PES_ES[k].busca = null; }`); // aquí solo se mide cómo llegan, sin rondar
 prueba('muroLargo', `const R = {}; let ok = true; for (const k of ${JSON.stringify(TIPOS)}) { limpia(); muro(X, Z - 5, 14, 0.3); va(X, Z); nace(k, X, Z - 9); R[k] = llega(22); sinMuros(); ok = ok && R[k].d < (k === 'jauria' ? 7.1 : 3.1) && R[k].pega < 0.6; } return { ok, R };`);
