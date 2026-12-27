@@ -44,10 +44,11 @@ function tabZona(A,m,z){
     },
     paga:()=>M?"+"+ZON_.xp+" XP y "+TAB_ZONA[z]+" de nivel "+(n+2)+": "+nombreDe(M.da):""};
 }
+// los encargos: cada uno en su lugar y a su manera (encargos.js)
 function tabEncargo(A,m,o){
-  const N=OFI_[o].nombre,hay=hayOficio(A,o),q=hay?encargoDe(A,o):OFI_[o].encargos[0],f=q?tabFaltan(q.pide,A):{},listo=!Object.keys(f).length;
-  return{id:"e:"+o,de:N,nombre:q?q.txt:"Encargos de "+N,pide:"",donde:q&&listo?tabPm():null,estado:!hay?"falta":!q?"hecha":listo?"va":"hay",antes:"Primero, rescatar a "+N+".",
-    ahora:()=>listo?"Ya está todo en el alijo. Hablen con "+N+" para entregarlo.":"Falta juntar en el alijo: "+nombreDe(f)+".",paga:()=>q?"+"+q.xp+" XP y "+nombreDe(q.da):""};
+  const N=OFI_[o].nombre,hay=hayOficio(A,o),q=hay?encDe(A,o):ENC_.lista[o][0],p=m.enca[o],va=!!(hay&&q&&p.k&&p.n===(A.enc[o]||0)),M=va?encMetas(p,q,o)[0]:hay&&q&&q.deja,listo=va&&(p.f===1||p.k.e===1);
+  return{id:"e:"+o,de:N,nombre:q?q.txt:"Encargos de "+N,pide:hay&&q?q.pide:"",donde:M&&M.x!==undefined?{x:M.x,z:M.z}:null,estado:!hay?"falta":!q?"hecha":va&&encVa(p)?"va":"hay",antes:"Primero, rescatar a "+N+".",
+    ahora:()=>!q?"":listo?"Llévenle "+q.trae+" a "+N+", en PM-01."+(q.modo==="derrama"?" "+q.regla:""):q.regla,paga:()=>q?"+"+q.xp+" XP y "+nombreDe(q.da):""};
 }
 function tabEstanque(A,m){
   const e=m.estanque;
