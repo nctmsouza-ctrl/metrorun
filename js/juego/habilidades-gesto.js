@@ -118,7 +118,7 @@ function habCuelgaPose(s,K,TJ){
   TJ.spRX=t[0]+m*0.5;TJ.chRX=t[1];TJ.hdRX=t[2];TJ.hipsRX=Q.cadera||0;TJ.chRZ=-0.12+n*0.6;TJ.hipsRZ=n;TJ.chRY=-0.2;TJ.shRX=0.3;TJ.elR=1.1;TJ.shRZ=0.3;TJ.shLX=2.8;TJ.elL=0.2;TJ.shLZ=-0.1;TJ.hair=0.5;
 }
 // cuánto cuelga el dibujo bajo donde lo lleva la física, para que el cable quede a la altura de la mano
-function habBaja(s,K,dt){const Q=habVuela(s);K.hagBaja=(K.hagBaja||0)+((Q?Q.baja:0)-(K.hagBaja||0))*(1-Math.exp(-14*dt));return K.hagBaja<0.002?0:K.hagBaja;}
+function habBaja(s,K,dt){const Q=habVuela(s);K.hagBaja=(K.hagBaja||0)+((Q?Q.baja+(s.tiZ>0?K.hagAj||0:0):0)-(K.hagBaja||0))*(1-Math.exp(-14*dt));return K.hagBaja<0.002?0:K.hagBaja;}
 // a qué altura pasa la cuerda por donde va K
 function habCuerdaY(s,K){
   const z=habZonas().find(q=>q.id===s.tiZ),p=K.player.position;if(!z)return p.y+1.75;
@@ -126,16 +126,33 @@ function habCuerdaY(s,K){
 }
 // la izquierda va al cable. Devuelve true si está colgado
 function habCuelga(s,K,dt){
-  const Q=habVuela(s);K.hagC=clamp((K.hagC||0)+(Q?dt/0.12:-dt/0.18),0,1);if(!Q){if(!(K.hagC>0))return false;}
+  const Q=habVuela(s);K.hagC=clamp((K.hagC||0)+(Q?dt/0.12:-dt/0.18),0,1);if(!(s.tiZ>0)&&K.hagPol)habPolea(K,false);if(!Q&&!(K.hagC>0))return false;
   const w=suave(K.hagC),L=22*V*0.985+0.09,sh=K.armL.sh; // L: del hombro a la palma, con el brazo casi estirado
   if(Q){
     const a=K.hagA||(K.hagA=new THREE.Vector3());
     if(s.gaF>0){K.chest.updateWorldMatrix(true,false);K.chest.localToWorld(_haS.copy(K.armL.sh0||sh.position));a.set(s.gaX,s.gaY+0.05,s.gaZ).sub(_haS);const d=a.length()||1;a.multiplyScalar(Math.min(d,L)/d).add(_haS);}
-    else{const p=K.player.position;a.set(p.x,habCuerdaY(s,K)-0.03,p.z);}
+    else{const p=K.player.position;a.set(p.x,habCuerdaY(s,K)-Q.polea.alto,p.z);}
   }
   K.chest.updateWorldMatrix(true,false);_haP.copy(K.hagA);K.chest.worldToLocal(_haP);
-  _haD.copy(_haP).sub(K.armL.sh0||sh.position);const d=_haD.length()||1;if(d>L)_haP.copy(_haD).multiplyScalar(L/d).add(K.armL.sh0||sh.position);
-  (K.hagP||(K.hagP=new THREE.Vector3())).copy(_haP);habArma(K,w,undefined,true,Q&&Q.cadera?-Q.cadera*1.2:0);_haP.copy(K.hagP);_haN.set(-1,0,0.3);habIzquierda(K,w,"cerrado");return true;
+  _haD.copy(_haP).sub(K.armL.sh0||sh.position);const d=_haD.length()||1;K.hagAj=s.tiZ>0?clamp((K.hagAj||0)+(L*0.97-d)*Math.min(1,dt*10),-0.12,0.16):0;/* cuelga de ese brazo: queda casi estirado */if(d>L)_haP.copy(_haD).multiplyScalar(L/d).add(K.armL.sh0||sh.position);
+  (K.hagP||(K.hagP=new THREE.Vector3())).copy(_haP);habArma(K,w,undefined,true,Q&&Q.cadera?-Q.cadera*1.2:0);_haP.copy(K.hagP);if(s.tiZ>0)_haN.set(-0.15,0.2,1);else _haN.set(-1,0,0.3);habIzquierda(K,w,"cerrado");if(s.tiZ>0)habPolea(K,w>0.3,s,dt);return true;
+}
+/* la polea de la tirolesa: rueda sobre el cable y la mano va en la manilla de abajo. Origen en el puño, x a lo ancho, y arriba y z a lo largo del cable. B: el cuerpo o los brazos de la vista */
+const _POL={};
+function _poleaPiezas(){
+  if(_POL.g)return _POL;const P=HAG_.tirolesa.polea,m=(color,roughness,metalness)=>new THREE.MeshStandardMaterial({color,roughness,metalness}),y=P.alto+P.rueda,b=P.manilla/2;
+  const barra=(r,x,y0,x2,y2)=>{const q=new THREE.CylinderGeometry(r,r,Math.hypot(x2-x,y2-y0),12);return q.rotateZ(-Math.atan2(x2-x,y2-y0)).translate((x+x2)/2,(y0+y2)/2,0);};
+  const fierro=m(0x9aa09d,0.36,0.85),goma=m(0x1b1c1e,0.85,0),pintura=m(0xc98a2b,0.5,0.35),ap=0.026,L=[[barra(0.015,-b,0,b,0),goma]];
+  for(const k of [-1,1])L.push([barra(0.0055,k*b,0,k*ap,P.alto*0.62),fierro],[new THREE.SphereGeometry(0.0085,10,8).translate(k*b,0,0),fierro],[cajaBisel(0.006,P.rueda*2+P.alto*0.45,P.rueda*1.5).translate(k*ap,y-P.alto*0.2,0),pintura],[new THREE.CylinderGeometry(0.008,0.008,0.008,6).rotateZ(Math.PI/2).translate(k*(ap+0.006),y,0),fierro]);
+  _POL.g=L;_POL.r=[new THREE.LatheGeometry([[0.004,-0.018],[P.rueda+0.01,-0.018],[P.rueda+0.008,-0.013],[P.rueda,0],[P.rueda+0.008,0.013],[P.rueda+0.01,0.018],[0.004,0.018]].map(([a,c])=>new THREE.Vector2(a,c)),24).rotateZ(Math.PI/2),fierro];return _POL;
+}
+function habPolea(B,ver,s,dt){
+  let g=B.hagPol;if(!ver){if(g)g.visible=false;return;}
+  if(!g){const P=_poleaPiezas();g=B.hagPol=new THREE.Group();for(const [q,m] of P.g){const o=new THREE.Mesh(q,m);o.castShadow=true;g.add(o);}const r=g.userData.rueda=new THREE.Mesh(...P.r);r.position.y=HAG_.tirolesa.polea.alto+HAG_.tirolesa.polea.rueda;r.add(new THREE.Mesh(new THREE.BoxGeometry(0.0375,HAG_.tirolesa.polea.rueda*1.3,0.008),P.g[0][1]));g.add(r);B.armL.wr.add(g);}
+  const z=habZonas().find(q=>q.id===s.tiZ);if(!z)return;g.visible=true;g.position.copy(B.agI);
+  _haX.set(z.p2[0]-z.x,z.p2[1]-z.y,z.p2[2]-z.z).multiplyScalar(-s.tiD).normalize();_haY.set(0,1,0);_gesOrto(_haY,_haX);_haMt.makeBasis(_haZ.crossVectors(_haY,_haX),_haY,_haX);_haA.setFromRotationMatrix(_haMt); // -z hacia donde va
+  B.armL.wr.updateWorldMatrix(true,false);g.quaternion.setFromRotationMatrix(B.armL.wr.matrixWorld).invert().multiply(_haA);
+  g.userData.rueda.rotation.x-=dt*HAB.atleta.comodidad.vel/HAG_.tirolesa.polea.rueda*0.13; // más lento que lo real: si no, en pantalla parece quieta
 }
 // de dónde sale el cable del gancho: de la mano que lo sostiene
 function habCable(K,o){K.armL.wr.updateWorldMatrix(true,false);return K.armL.wr.localToWorld(o.copy(K.agI));}
@@ -155,7 +172,7 @@ function habOjo(dt){const G=CUERPO.hag,a=G&&!G.fuera&&HAG_.vista.agacha[G.id],u=
 let K_OJO=0,K_PEN=0;
 // las manos de la vista, B: los brazos colgados de la cámara
 function habManoFP(B,dt){
-  const K=CUERPO,G=K.hag,Q=habVuela(st);if(!B||!B.ag||!B.agI)return;
+  const K=CUERPO,G=K.hag,Q=habVuela(st);if(!B||!B.ag||!B.agI)return;if(!(st.tiZ>0)&&B.hagPol)habPolea(B,false);
   let w=0,pose="cerrado";
   if(Q){
     camera.updateWorldMatrix(true,false);camera.getWorldPosition(_haS);const f=Q.vista;
@@ -163,7 +180,7 @@ function habManoFP(B,dt){
     else{const y=habCuerdaY(st,K);_haP.set(_haS.x-Math.sin(st.face)*f[2]-Math.cos(st.face)*f[0],y+f[1],_haS.z-Math.cos(st.face)*f[2]+Math.sin(st.face)*f[0]);}
     camera.worldToLocal(_haP);(K.hagV||(K.hagV=new THREE.Vector3())).copy(_haP);
   }
-  if(K.hagC>0&&K.hagV){w=suave(K.hagC);_haP.copy(K.hagV);if(Q)K.hagCu=Q;if(K.hagCu===HAG_.tirolesa)_haD.set(0.35,0.75,-0.5);else _haD.copy(_haP).normalize();_haN.set(-1,0,0.2);}
+  if(K.hagC>0&&K.hagV){w=suave(K.hagC);_haP.copy(K.hagV);if(Q)K.hagCu=Q;if(K.hagCu===HAG_.tirolesa){_haD.set(0.3,0.8,-0.45);_haN.set(-0.25,0.2,1);}else{_haD.copy(_haP).normalize();_haN.set(-1,0,0.2);}}
   else if(G&&G.v){
     K.hagCu=null;const V=HAG_.vista.filas[G.id],u=Math.min(1,G.t/G.q.dura);if(!V)return;w=suave(Math.min(G.w,G.t/HAG_.vista.entra));const e=c=>_aireEn(V,u,c);
     _haP.set(e(1),e(2),e(3));_haD.set(e(4),e(5),e(6));_haN.set(e(7),e(8),e(9));const suelta=G.q.trae&&u>G.q.hasta;pose=suelta?"abierta":G.q.mano;
@@ -177,4 +194,5 @@ function habManoFP(B,dt){
   _haS.copy(_haW).addScaledVector(_haY,1.93*L);
   const S=I.sh.position.lerp(_haS,w);_aq.gr=1.6;const r=_brazoIK(null,S,_haW,_haQ,AGARRE.POLO.fpL,B.hagFi);B.hagFi=r[0];_brazoPone(I,w);
   if(B.mano){B.mano.L.w*=1-w;MANOS.pide(B,-1,pose==="cerrado"?HAG_.cerrado:pose,w);}
+  if(st.tiZ>0)habPolea(B,w>0.3,st,dt);
 }
