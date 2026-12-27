@@ -63,30 +63,11 @@ function cpVentanal(s,c,a0,a1,y0,y1,paso,tr){const F=pySal(s,c),C=CPC;F(a0,a1,y0
 function cpAcceso(s,c,a0,a1,y0,y1,d0,d1){const F=pySal(s,c),C=CPC,h=y0+2.35;if(d0-a0>0.3)cpVentanal(s,c,a0,d0,y0,y1,1.25,[h]);if(a1-d1>0.3)cpVentanal(s,c,d1,a1,y0,y1,1.25,[h]);
   for(const a of [d0-0.04,d1-0.04])F(a,a+0.08,y0,y1,-0.22,-0.06,"met",C.oscuro);F(d0,d1,h,h+0.08,-0.22,-0.06,"met",C.oscuro);F(d0,d1,h+0.08,y1,-0.16,-0.145,"glass",C.vidrio,true);
   for(const a of [d0+0.06,d1-0.1])F(a,a+0.04,y0+0.02,h,-1.05,-0.2,"glass",C.vidrio);}
-/* letras de volumen, sin marca: solo el rubro (PAN, ROPA, OPTICA). Trazos por letra en una caja de 1 × 1, "x y" en décimos (a es 10). Con los años, alguna se cayó y otra cuelga */
-const CP_ABC={A:"00 5a a0|24 84",B:"00 0a 7a 98 95 05|75 a3 a1 80 00",C:"a8 7a 2a 07 03 20 70 a2",D:"00 0a 6a a7 a3 60 00",E:"a0 00 0a aa|05 85",F:"00 0a aa|05 85",H:"00 0a|a0 aa|05 a5",G:"a8 7a 2a 07 03 20 70 a2 a5 65",I:"50 5a",J:"0a aa|7a 72 50 20 02",L:"0a 00 a0",M:"00 0a 54 aa a0",N:"00 0a a0 aa",
-  O:"30 70 a3 a7 7a 3a 07 03 30",P:"00 0a 7a a8 a6 74 04",Q:"30 70 a3 a7 7a 3a 07 03 30|63 a0",R:"00 0a 7a a8 a6 74 04|64 a0",S:"a8 7a 3a 08 06 a4 a2 70 30 02",T:"0a aa|5a 50",U:"0a 03 30 70 a3 aa",V:"0a 50 aa",Y:"0a 55 aa|55 50",Z:"0a aa 00 a0"},
-  CP_RUBROS=["PAN","GAS","ROPA","CAFE","BAZAR","LANAS","HOGAR","TELAS","LIBROS","FRUTAS","TORTAS","MUEBLES","CALZADO","ZAPATOS","LIBRERIA","JUGUETES","REPUESTOS","PANADERIA","ABARROTES","PASTELERIA","FERRETERIA","PELUQUERIA","LAVANDERIA"],CP_SALUD=["LAB","VIDA","SALUD","OPTICA","DENTAL","MEDICOS","CLINICA","CONSULTA","FARMACIA","URGENCIA","LABORATORIO"];
+/* letras de volumen, sin marca: solo el rubro (PAN, ROPA, OPTICA). Las formas y el armado están en letreros.js */
+const CP_RUBROS=["PAN","GAS","ROPA","CAFE","BAZAR","LANAS","HOGAR","TELAS","LIBROS","FRUTAS","TORTAS","MUEBLES","CALZADO","ZAPATOS","LIBRERIA","JUGUETES","REPUESTOS","PANADERIA","ABARROTES","PASTELERIA","FERRETERIA","PELUQUERIA","LAVANDERIA"],CP_SALUD=["LAB","VIDA","SALUD","OPTICA","DENTAL","MEDICOS","CLINICA","CONSULTA","FARMACIA","URGENCIA","LABORATORIO"];
 function cpLetra(s,c,a,y,w,h,col,col2,L=CP_RUBROS,rubro){
   // visto desde afuera, la derecha crece con a en las caras sur y oriente, y al revés en las otras
   const rev=s==="n"||s==="w",o=s==="n"||s==="e"?1:-1;if(SIN_DIBUJO)return;const m=a+w/2,[X,Z]=s==="e"||s==="w"?[c+25,12-m]:[m+25,12-c];letAnota(X,Z,letrasPone(Math.round(a*37+c*91+y*13),w,h,col,col2,letLista(X,Z,L,rubro),(x,v,d)=>{const q=rev?a+w-x:a+x;return s==="e"||s==="w"?pyP3(c+o*d,y+v,q):pyP3(q,y+v,c+o*d);}),L);
-}
-// cada local mandó a hacer el suyo: [grueso del trazo, ancho de la letra, inclinación, cuánto se redondea, cuánto sobresale]
-const LET_TIPO=[[0.098,0.8,0,0.24,0.12],[0.112,0.7,0,0.26,0.07],[0.135,0.92,0,0.12,0.14],[0.085,0.74,0.2,0.26,0.07],[0.115,0.56,0,0.16,0.1],[0.11,1,0,0.28,0.08],[0.12,0.78,0.13,0.22,0.12]];
-// redondea los codos de más de 100° (O, C, S, B…); los filos de A, M, N o V quedan
-function letCurva(K,r){if(!r)return K;const n=K.length,cierra=n>3&&K[0][0]===K[n-1][0]&&K[0][1]===K[n-1][1],o=[],L=cierra?K.slice(0,-1):K,m=L.length;
-  for(let i=0;i<m;i++){const b=L[i];if(!cierra&&(i===0||i===m-1)){o.push(b);continue;}const a=L[(i+m-1)%m],c=L[(i+1)%m],l1=Math.hypot(a[0]-b[0],a[1]-b[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]),co=((a[0]-b[0])*(c[0]-b[0])+(a[1]-b[1])*(c[1]-b[1]))/(l1*l2);
-    if(co>-0.2){o.push(b);continue;}const t=Math.min(r,l1*0.48,l2*0.48),p=[b[0]+(a[0]-b[0])*t/l1,b[1]+(a[1]-b[1])*t/l1],q=[b[0]+(c[0]-b[0])*t/l2,b[1]+(c[1]-b[1])*t/l2];
-    for(const s of [0,0.33,0.67,1]){const u=1-s;o.push([0,1].map(e=>u*u*p[e]+2*u*s*b[e]+s*s*q[e]));}}
-  if(cierra)o.push(o[0]);return o;}
-// sem: semilla · P(x, alto, cuánto sale) → punto para lq, con x de izquierda a derecha como se lee
-function letrasPone(sem,w,h,col,col2,L,P){
-  const az=aRand(sem),cabe=Math.max(3,Math.round(w/(h*0.88))),mejor=Math.max(...L.map(q=>q.length<=cabe?q.length:0)),T=!mejor?[L.reduce((a,b)=>b.length<a.length?b:a)]:L.filter(q=>q.length<=mejor&&q.length>=mejor-(mejor>7?2:mejor>4?1:0)),pal=T[az()*T.length|0],n=pal.length,[gr,anc,inc,cur,alto]=LET_TIPO[(sem%LET_TIPO.length+LET_TIPO.length)%LET_TIPO.length],p=Math.min(w/n,h*1.32*anc),x0=(w-p*n)/2,A=Math.min(p*0.78,h*anc),g=Math.min(h*gr,A*0.2);
-  for(let i=0;i<n;i++){const suerte=az(),X=x0+p*i+(p-A)/2,cc=col2&&i>=n*0.38?col2:col;if(n>3&&suerte<0.075)continue;const gi=suerte>0.9?(az()-0.5)*0.55:0,co=Math.cos(gi),si=Math.sin(gi),Q=(u,v)=>[X+u*co-(v-h)*si+(v-h/2)*inc,h+u*si+(v-h)*co];
-    for(const tr of CP_ABC[pal[i]].split("|")){const K=letCurva(tr.split(" ").map(q=>[parseInt(q[0],16)/10*A,parseInt(q[1],16)/10*h]),cur*Math.min(A,h));
-      for(let k=0;k+1<K.length;k++){const [u0,v0]=K[k],[u1,v1]=K[k+1],l=Math.hypot(u1-u0,v1-v0),ex=(u1-u0)/l*g,ey=(v1-v0)/l*g,R=[[u0-ex+ey,v0-ey-ex],[u1+ex+ey,v1+ey-ex],[u1+ex-ey,v1+ey+ex],[u0-ex-ey,v0-ey+ex]].map(q=>Q(...q)),z=alto+k%2*0.002;
-        lq("lac",...R.map(q=>P(q[0],q[1],z)),cc);for(let e=0;e<4;e++){const f=R[e],b=R[(e+1)%4];lq("lac",P(f[0],f[1],0.02),P(b[0],b[1],0.02),P(b[0],b[1],z),P(f[0],f[1],z),cmul(cc,0.55));}}}}
-  return pal;
 }
 const cpLetraSalud=(s,c,a,y,w,h,col,col2)=>cpLetra(s,c,a,y,w,h,col,col2,CP_SALUD);
 function cpDisco(s,c,a,y,r,col,d){const o=s==="n"||s==="e"?d:-d,P=t=>s==="e"||s==="w"?pyP3(c+o,y+Math.sin(t)*r,a+Math.cos(t)*r):pyP3(a+Math.cos(t)*r,y+Math.sin(t)*r,c+o),q=s==="e"||s==="w"?pyP3(c+o,y,a):pyP3(a,y,c+o),t=Math.PI/10;

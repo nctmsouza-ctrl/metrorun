@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 159 KB, 1506 líneas
+## js/config.js — 159 KB, 1507 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -545,13 +545,16 @@ _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un 
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _
 `MDC:6` `mdLocal:9` `mdSectores:20` `mdTab:28` `mdVano:30` `mdPuerta:32` `mdTirado:38` `mdPiso:41` `mdZocalo:42` `mdEscritorio:45` `mdGiro:48` `mdCamilla:50` `mdLavabo:53` `mdBiombo:55` `mdCarro:56` `mdAtril:57` `mdCaido:58` `mdPantalla:59` `mdMonton:128`
 
-## js/mundo/letreros.js — 5 KB, 40 líneas
-_las que van juntas cuando no se sabe el rubro del local_
-`LET_RUBRO:5` `LET_FAMILIA:12` `LET_PUESTAS:13` `letLista:15` `avisoPone:23`
+## js/mundo/letras-formas.js — 28 KB, 35 líneas
+`LETF:4`
 
-## js/mundo/maipu-citypoint.js — 24 KB, 196 líneas
+## js/mundo/letreros.js — 8 KB, 63 líneas
+_las que van juntas cuando no se sabe el rubro del local_
+`LET_RUBRO:5` `LET_FAMILIA:12` `LET_PUESTAS:13` `letLista:15` `avisoPone:23` `LET_ESTILO:41` `letForma:43` `letrasPone:51`
+
+## js/mundo/maipu-citypoint.js — 21 KB, 177 líneas
 _qué niveles se dibujan: el propio; entre la calle y las comidas, ambos; desde el patio, también el súper; en l_
-`CP_W:8` `CP_F:9` `CP_TW:10` `CP_FOSO:11` `CP_SUB:12` `CP_MEC:13` `CPC:14` `CITYPOINT:17` `cpRec:19` `mrCityPoint:21` `cpVer:33` `cpSuelo:38` `cpLosa:44` `cpSuelos:45` `cpPlacas:58` `cpVentanal:60` `cpAcceso:63` `CP_ABC:67` `cpLetra:70` `LET_TIPO:75` `letCurva:77` `letrasPone:83` `cpDisco:92` `cpPlaca:94` `cpPatio:133` `cpBajada:149` `cpTorre:160` `cpTechos:176` `cpLejos:189`
+`CP_W:8` `CP_F:9` `CP_TW:10` `CP_FOSO:11` `CP_SUB:12` `CP_MEC:13` `CPC:14` `CITYPOINT:17` `cpRec:19` `mrCityPoint:21` `cpVer:33` `cpSuelo:38` `cpLosa:44` `cpSuelos:45` `cpPlacas:58` `cpVentanal:60` `cpAcceso:63` `CP_RUBROS:67` `cpLetra:68` `cpDisco:73` `cpPlaca:75` `cpPatio:114` `cpBajada:130` `cpTorre:141` `cpTechos:157` `cpLejos:170`
 
 ## js/mundo/maipu-citypoint-locales.js — 26 KB, 119 líneas
 _góndola doble alta: casi pelada, con alguna repisa descolgada y cabecera de color_
@@ -750,6 +753,13 @@ _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; lo
 ## js/mundo/fachadas.js — 16 KB, 97 líneas
 _caja; sin: caras que no se ven ("zyx" en minúscula la de atrás, en mayúscula la de adelante). Los cantos de ab_
 `FACH:5` `fachPieza:7` `fachAspas:21` `FACH_G:24` `FACH_K:60` `FACH_TONO:62` `fachadasArma:63` `fachadasPaso:77` `REPET:84` `loteMaterial:85` `repetidosArma:87` `repetidosPaso:93`
+
+## js/mundo/remates-datos.js — 47 KB, 32 líneas
+`REMATES:3`
+
+## js/mundo/remates.js — 2 KB, 21 líneas
+_el tono es del edificio: cambia cada 16 m de mapa_
+`rematesArma:4`
 
 ## js/mundo/escenas-calle-libres.js — 18 KB, 94 líneas
 `ECA_LIBRES:3`
