@@ -11,7 +11,7 @@ const golpeCad=a=>a.cad*(esAfin(a)&&a.cadAfin||1);
 function golpear(a,carga=0){
   if(AR.cd>0)return false;
   const S=a.serie||["derecha"],q=carga?PEG.remate:PEG[S[AR.serie%S.length]];
-  AR.tipo=q;AR.fuerte=carga;AR.serie=carga?0:AR.serie+1;AR.sinG=0;
+  AR.tipo=q;AR.fuerte=carga;AR.dio=false;AR.serie=carga?0:AR.serie+1;AR.sinG=0;
   AR.cd=AR.golpeT=AR.golpeD=golpeCad(a)*q.cad;AR.golpe=carga?PEGC.cae:a.golpe*q.cad;AR.golpeP=AR.golpe/AR.golpeD;AR.atras=0;AR.derriba=AR.sprint<0.45;
   camera.getWorldDirection(_d);
   if(Math.hypot(_d.x,_d.z)>0.05)encarar(Math.atan2(-_d.x,-_d.z),0);
@@ -54,12 +54,13 @@ function tubazo(j,id,a,dir,op){
     if(st.y>e.y+(e.air||0)+e.h||st.y+1.7<e.y+(e.air||0))continue;
     if(E===e&&tapado(st.x,oy,st.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
     const ve=M&&M.e===e,zona=ve?M.zona:E===e?0:JEFX[e.jx].zonaMano,cab=ve&&M.cabeza,dm=dano*(cab?CMB.cabeza:1);
-    n++;if(!SIN_DIBUJO){const s=Math.max(0,d-E.r-0.5),y=Math.min(oy,e.y+(e.air||0)+e.h*0.65),p=GOLPE.da(e,st.x+dx/d*s,y,st.z+dz/d*s,dx,0,dz,dm,cab||zona>0,CONFIG.golpes.filo.includes(id))||{x:st.x+dx/d*Math.min(d,1.3),y:oy,z:st.z+dz/d*Math.min(d,1.3)};SANGRE.tiro(e,p.x,p.y,p.z,dx,0,dz,cab||zona>0,zona,clamp(0.7+dm/70,0.8,1.7));}
-    ZR.punto=[E.x,Math.min(oy,e.y+(e.air||0)+e.h*0.7),E.z];hitEnemy(e,dm,dx,dz,empuje,aturde,j,zona);ZR.punto=null;
+    n++;const lado=(q.lado||0)*(k?0:1)*d*0.9,gx=dx-dz/d*lado,gz=dz+dx/d*lado; // hacia dónde se va lo golpeado: el fierro cruza de un lado al otro
+    if(!SIN_DIBUJO){const s=Math.max(0,d-E.r-0.5),y=Math.min(oy,e.y+(e.air||0)+e.h*0.65),p=GOLPE.da(e,st.x+dx/d*s,y,st.z+dz/d*s,dx,0,dz,dm,cab||zona>0,CONFIG.golpes.filo.includes(id),gx,gz)||{x:st.x+dx/d*Math.min(d,1.3),y:oy,z:st.z+dz/d*Math.min(d,1.3)};SANGRE.tiro(e,p.x,p.y,p.z,gx,0,gz,cab||zona>0,zona,clamp(0.7+dm/70,0.8,1.7));}
+    ZR.punto=[E.x,Math.min(oy,e.y+(e.air||0)+e.h*0.7),E.z];GOLPE.lado=[gx,gz];hitEnemy(e,dm,dx,dz,empuje,aturde,j,zona);ZR.punto=GOLPE.lado=null;
     if(op.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
   }
   const pu=!n&&puertaGolpe(st,id,a,fx,fz); // sin nadie al frente, el golpe va a la puerta
-  if(n||pu){MUE.duro=!n;sfxArma(id,"pega",1,Math.min(1.5,0.7+0.3*pesa));if(j.local&&!SIN_DIBUJO){retroPega(a);if(pesa>1.3)retroPega(a,true);AR.clava=CONFIG.pelea.pega.clava*pesa;}}
+  if(n||pu){MUE.duro=!n;sfxArma(id,"pega",1,Math.min(1.5,0.7+0.3*pesa));if(j.local&&!SIN_DIBUJO){AR.dio=true;retroPega(a);if(pesa>1.3)retroPega(a,true);AR.clava=CONFIG.pelea.pega.clava*pesa;}}
   emitNoise(st.x,st.z,a.ruido,"golpe");
   return n;
 }
@@ -74,11 +75,20 @@ function avanceGolpe(){
   return AR.prep?0.27:AR.carga>0?0.27*suave(Math.min(1,AR.carga*3)):0;
 }
 /* ---- el arma en primera persona ---- de reposo a "alza", de ahí a "pega" y de vuelta. Un muelle corto une un golpe con el que sigue */
-const PEGV=[0,0,0,0,0,0];
+const PEGV=[0,0,0,0,0,0],PEGI={n:0,v:[0,0,0,0,0,0]}; // PEGI: dónde estaba el arma al empezar a caer
 function golpeFP(g,dt){
   const u=avanceGolpe();if(armaInfo().lanza){const s=u>0?Math.sin(Math.min(1,u*1.7)*Math.PI):0;g.rotation.set(0.95-1.5*s,0.25+0.9*s,0.1);g.position.x-=0.2*s;g.position.z-=0.12*s;return;} // lanzables
-  const q=AR.carga>0?PEG.remate:AR.tipo||PEG.derecha,F=q.fp,t=u<=0?0:AR.carga>0||u<0.21?1:u<0.6?2:0,k=1-Math.exp(-(t===2?34:t===1?20:9)*dt),lleno=AR.carga>=1?0.012:0;
-  for(let i=0;i<6;i++){const w=t===1?F.alza[i]:t===2?F.pega[i]:0;PEGV[i]+=(w-PEGV[i])*k;}
+  const q=AR.carga>0?PEG.remate:AR.tipo||PEG.derecha,F=q.fp,parte=AR.fuerte?0.27:0.2,lleno=AR.carga>=1?0.012:0;
+  if(AR.carga>0||u<=parte||u>=0.62){const alza=u>0&&u<0.62,k=1-Math.exp(-(alza?22:9)*dt);for(let i=0;i<6;i++)PEGV[i]+=((alza?F.alza[i]:0)-PEGV[i])*k;PEGI.n=0;}
+  else{ // el fierro está sobre el cuerpo (q.da del recorrido) justo en 0,3, cuando el golpe cuenta. De ahí: el filo entra y sale por el otro lado, el tubo rebota, y si no había nadie sigue de largo
+    if(!PEGI.n){PEGI.n=1;for(let i=0;i<6;i++)PEGI.v[i]=PEGV[i];}
+    const C=q.da,v=u-0.3;let s;
+    if(v<0)s=C*Math.pow((u-parte)/(0.3-parte),1.7);
+    else if(!AR.dio)s=lerp(C,1.06,1-Math.pow(1-Math.min(1,v/0.08),2));
+    else{const hunde=C+0.1*Math.min(1,v/0.03);s=lerp(hunde,CONFIG.golpes.filo.includes(AR.id)?1:C-0.3,suave(clamp((v-0.06)/0.2,0,1)));}
+    const mete=AR.dio&&v>=0?0.07*(1-suave(clamp((v-0.06)/0.14,0,1))):0; // y entra hacia adelante
+    for(let i=0;i<6;i++)PEGV[i]=lerp(PEGI.v[i],F.pega[i],s)-(i===5?mete:0);
+  }
   g.rotation.set(0.95+PEGV[0]+(Math.random()-0.5)*lleno,0.25+PEGV[1]+(Math.random()-0.5)*lleno,0.1+PEGV[2]);g.position.x+=PEGV[3];g.position.y+=PEGV[4];g.position.z+=PEGV[5];
 }
 /* ---- el cuerpo en tercera persona ---- levanta, pega en 0,3 y vuelve. El giro del pecho y la cabeza se suma al del paso */
