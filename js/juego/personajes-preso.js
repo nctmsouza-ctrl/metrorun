@@ -21,7 +21,33 @@ function presoArma(K){
 // ángulo, visto desde el cuerpo, de la criatura más cercana; 0 si no hay
 function presoHacia(s,K){
   let d=PRE_.busca,m=null;for(const e of enemies){const q=Math.hypot(e.x-s.x,e.z-s.z);if(q<d&&q>0.05){d=q;m=e;}}
-  return m?giroCorto(Math.atan2(-(m.x-s.x),-(m.z-s.z))-K.player.rotation.y):0;
+  K.presoDe=m;return m?giroCorto(Math.atan2(-(m.x-s.x),-(m.z-s.z))-K.player.rotation.y):0;
+}
+// los brazos de esa criatura, de a dos huesos: [desde, hasta, desde, hasta…]
+function presoBrazos(e){
+  const K=e.zm&&e.zm.K;if(!K)return null;if(K.presoB)return K.presoB;const h=K.h||{},B=[],L=e.pes&&typeof PESP!=="undefined"&&PESP[e.pes.k]?.L;
+  if(L)for(const c of L){if(h[c[0]]&&h[c[1]])B.push(h[c[0]],h[c[1]]);if(h[c[1]]&&h[c[2]])B.push(h[c[1]],h[c[2]]);}
+  else for(const l of ["L","R"]){const el=h["el"+l]||K["arm"+l]?.el,wr=h["wr"+l]||K["arm"+l]?.wr;if(el&&wr)B.push(el,wr);}
+  return K.presoB=B;
+}
+/* la izquierda se aferra al brazo que lo aprieta, si le alcanza; si no, sigue empujando y golpeando el aire. Va con el brazo derecho y las piernas ya puestos.
+   P.ma: {i: qué hueso, k: en qué parte, w: cuánto agarra} */
+const _prsA=new THREE.Vector3(),_prsB=new THREE.Vector3(),_prsO=new THREE.Vector3(),_prsC=new THREE.Vector3(),_prsF=new THREE.Vector3(),_prsG=new THREE.Quaternion();
+function presoToca(s,K,dt){
+  const P=K.preso;if(!P)return;const M=P.ma||(P.ma={i:-1,k:0,w:0}),e=K.presoDe,T=PRE_.toca,puede=P.bt<0&&P.w>0.3&&!!s.agT&&!s.inmovil&&e&&enemies.includes(e)&&!(K===CUERPO&&FPC.on),B=puede?presoBrazos(e):null;
+  if(!B||!B.length){M.w=0;M.i=-1;return;}
+  K.player.updateMatrixWorld(true);const O=K.armL.sh.getWorldPosition(_prsO);
+  const cerca=i=>{B[i].getWorldPosition(_prsA);B[i+1].getWorldPosition(_prsB);_prsB.sub(_prsA);const k=clamp(_prsC.copy(O).sub(_prsA).dot(_prsB)/(_prsB.lengthSq()||1),0.1,0.92);return [k,_prsC.copy(_prsA).addScaledVector(_prsB,k).distanceTo(O)];};
+  let mi=-1,md=1e9,mk=0;for(let i=0;i<B.length;i+=2){const [k,d]=cerca(i);if(d<md){md=d;mi=i;mk=k;}}
+  if(M.w<=0){M.i=md<T.alcanza?mi:-1;M.k=mk;}
+  if(M.i<0)return;
+  const [k,d]=cerca(M.i),va=d<T.alcanza+0.08&&(M.i===mi||d<md+0.12);M.k+=clamp(k-M.k,-dt,dt);M.w=clamp(M.w+(va?dt/T.entra:-dt/T.suelta),0,1);
+  const w=suave(M.w)*P.w;if(w<=0)return;
+  // la palma contra ese brazo y los dedos cruzados por encima; el codo tironea con el cuerpo
+  const D=_prsB.normalize(),C=_prsA.addScaledVector(D,M.k*B[M.i+1].getWorldPosition(_prsC).distanceTo(_prsA)),pa=_prsC.copy(C).sub(O);pa.addScaledVector(D,-pa.dot(D)).normalize();
+  const f=_prsF.crossVectors(D,pa);if(f.y<0)f.negate();f.addScaledVector(pa,0.7).normalize();
+  const q=ragMarco(_prsG,_prsB.copy(f).negate(),pa);C.addScaledVector(pa,-(PESP[e.pes?.k]?.grosor?.a||T.grueso)).addScaledVector(f,-T.palma);
+  tirAlcanza(K,-1,C,q,[0.7,-0.5,0.3],w);MANOS.pide(K,-1,"rollo",w);
 }
 function presoAnda(s,dt,K,pos){
   const P=presoDe(K),ag=s.agT||0,va=ag>0&&!s.inmovil&&s.trepa==null&&dt>0;
@@ -43,7 +69,7 @@ function presoAnda(s,dt,K,pos){
   const q=1-Math.exp(-12*dt),vx=clamp((pos.x-P.x)/dt,-20,20),vz=clamp((pos.z-P.z)/dt,-20,20),ax=P.vx,az=P.vz,a=K.player.rotation.y,c=Math.cos(a),n=Math.sin(a);P.x=pos.x;P.z=pos.z;
   P.vx+=(vx-P.vx)*q;P.vz+=(vz-P.vz)*q;const dx=P.vx-ax,dz=P.vz-az;
   P.mx.v-=(dx*n+dz*c)*PRE_.cuelga;P.mz.v+=(dx*c-dz*n)*PRE_.cuelga;muelleAnda(P.mx,dt);muelleAnda(P.mz,dt); // las piernas y la cadera llegan tarde
-  P.aire+=((P.h>PRE_.alto?1:0)-P.aire)*q;P.lleva+=(suave(clamp((Math.hypot(P.vx,P.vz)-1)/2,0,1))*(1-P.aire)-P.lleva)*q;
+  P.aire+=((P.h>PRE_.alto?1:0)-P.aire)*q;P.lleva+=(suave(clamp((Math.hypot(P.vx,P.vz)-PRE_.rastra)/1.2,0,1))*(1-P.aire)-P.lleva)*q;
   // el arma va a los tumbos en la derecha: un sacudón con cada tirón
   const ti=Math.sin(P.t*PRE_.fuerza.tira)>0.3,A=K.acc;if(ti&&!P.ti&&A){const S=PRE_.sacude;muelleGolpe(A.flota,-S[0]);muelleGolpe(A.g,(P.la=-(P.la||1))*S[1]);}P.ti=ti;
   P.mira+=giroCorto(presoHacia(s,K)-P.mira)*(1-Math.exp(-6*dt));
