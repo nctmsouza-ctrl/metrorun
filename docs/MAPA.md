@@ -39,7 +39,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 28 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 12 KB, 117 líneas
+## js/config-caras.js — 12 KB, 118 líneas
 _la cabeza de cada quien (js/juego/cabeza.js): origen (asi y afr, de 0 a 1; lo que falta es europeo) y rasgos c_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -83,9 +83,9 @@ _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pe
 _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 `NIEBLA_GLSL:5` `nieblaBorde:18`
 
-## js/core/render.js — 8 KB, 122 líneas
-_las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de cortarse en una línea_
-`ajustarRes:32` `elegirRes:38` `setRes:39` `LUZ_DIR:62` `SOM_A:64` `updShadow:65` `ENV_CITY:74`
+## js/core/render.js — 9 KB, 129 líneas
+_la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD encima y nada que hacer. Se recar_
+`ajustarRes:39` `elegirRes:45` `setRes:46` `LUZ_DIR:69` `SOM_A:71` `updShadow:72` `ENV_CITY:81`
 
 ## js/core/acabado.js — 6 KB, 49 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
@@ -1697,9 +1697,9 @@ _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 _una cara dibujada: f(c, ancho, alto) en un lienzo_
 `pcCara:8` `pcPapel:17` `PC_IMP:23` `PEND_COSA:25` `pcFajo:106` `pcMesita:111` `pcRonda:113` `pcEspejo:120` `pcFotoEspejo:132` `pcCuna:134`
 
-## js/juego/pendientes-vista.js — 11 KB, 137 líneas
+## js/juego/pendientes-vista.js — 12 KB, 138 líneas
 _un mueble de los del juego, o los hechos aquí_
-`PENV:5` `pendHace:7` `pendInstalar:12` `pendMueble:28` `pendEncima:36` `pendMonta:44` `pendEspejos:56` `PEN_VE:60` `pendDibuja:61` `pendSuceso:77` `pendMapa:90` `updPend:101` `pendPizarra:112` `pendPinta:121`
+`PENV:5` `pendHace:7` `pendInstalar:12` `pendMueble:29` `pendEncima:37` `pendMonta:45` `pendEspejos:57` `PEN_VE:61` `pendDibuja:62` `pendSuceso:78` `pendMapa:91` `updPend:102` `pendPizarra:113` `pendPinta:122`
 
 ## js/juego/pendientes-modos-vista.js — 7 KB, 62 líneas
 _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
