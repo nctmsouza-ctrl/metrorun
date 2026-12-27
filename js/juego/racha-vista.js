@@ -133,7 +133,7 @@ function rachaInstalar(){ // una vez, al crear las escenas
   const b=RAV.brillo=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.7),muro.material.clone());b.position.set(-0.05,1.12,-T.muro);b.visible=false;g.add(b); // pegada al muro, por detrás de los palotes
   rachaCartel(g,T);
   g.position.set(T.x,T.y,T.z);g.rotation.y=T.giro;scene.add(g);
-  USE.push({x:T.x,y:T.y+0.4,z:T.z,r:T.lejos,height:2.2,propia:true,mision:true,get txt(){const r=prog.sal.r;return"TOMAR · "+nombreDe(rachaHay()||{}).toUpperCase()+(r>1?" · POR "+r+" SEGUIDAS":" · POR VOLVER");},si:()=>!st.pm&&!!rachaHay()&&rachaMira(T),fn:rachaToma});
+  USE.push({x:T.x,y:T.y+0.4,z:T.z,r:T.lejos,height:2.2,propia:true,mision:true,get txt(){const r=prog.sal.r;return"TOMAR · "+nombreDe(rachaHay()||{}).toUpperCase()+" · MARCA TU RAYA "+r;},si:()=>!st.pm&&!!rachaHay()&&rachaMira(T),fn:rachaToma});
 }
 // a mano, o mirándolo desde la compuerta: si no se mira, manda la compuerta, para poder volver a entrar
 const rachaMira=T=>Math.hypot(T.x-st.x,T.z-st.z)<T.r||rachaVe(T,T.cono);
