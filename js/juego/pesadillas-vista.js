@@ -170,7 +170,8 @@ function pesBase(q,P,i,a,b){ // giro del hueso i según hacia dónde quedaron su
   _pvB.set(P[b*3]-P[a*3],P[b*3+1]-P[a*3+1],P[b*3+2]-P[a*3+2]);_pvB.addScaledVector(_pvA,-_pvB.dot(_pvA)).normalize();
   return q.setFromRotationMatrix(_pcM.makeBasis(_pvB,_pvA,_pvC.crossVectors(_pvB,_pvA)));
 }
-function pesCae(e,fuerza=1){
+// solo: el nombre del hueso de la única parte que cae (pesSeParte); la criatura sigue viva con lo demás
+function pesCae(e,fuerza=1,solo){
   if(e.pes.k==="polillas")return polCae(e);
   const K=e.zm.K;if(!K||e.g.visible===false)return;const V=K.V,C=V.cae,n=V.n,N=C.pts.length;
   e.g.updateMatrixWorld(true);
@@ -187,8 +188,14 @@ function pesCae(e,fuerza=1){
     c.Q[i*3]=c.P[i*3]-(wx+hx*(pie+a)+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(0.6+a*(1.2+alza)*fuerza+r())/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*(pie+a)+r())/60;}
   c.L=C.L.map(([a,b])=>Math.hypot(c.P[a*3]-c.P[b*3],c.P[a*3+1]-c.P[b*3+1],c.P[a*3+2]-c.P[b*3+2]));
   for(let i=0;i<n;i++){const [a,b]=C.eje[i];c.b0.push(a>=0&&b>=0?pesBase(new THREE.Quaternion(),c.P,i,a,b).invert():null);c.d0.push(a>=0&&b<0?new THREE.Vector3(c.P[a*3]-c.P[i*3],c.P[a*3+1]-c.P[i*3+1],c.P[a*3+2]-c.P[i*3+2]).normalize():null);}
-  PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();GOLPE.muere(e,c);pesHuesosCaidos(c);pegaMuere(e,c);
+  PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();
+  if(solo){const de=new Set();K.h[solo].traverse(o=>de.add(o));const r=V.idx[PESP[e.pes.k].raiz];c.her=m.her&&m.her.slice();c.sin=new Map();for(let i=0;i<n;i++)if(!de.has(K.B[i])&&i!==r)c.sin.set(i,r);pesHuesosCaidos(c);}
+  else{GOLPE.muere(e,c);pesHuesosCaidos(c);pegaMuere(e,c);}
   SANGRE.salpica(e.x,e.y+(e.air||0)+e.h*0.55,e.z,hx,0.4,hz,1.3,CONFIG.sangre.oscura);
+}
+// los Apretados se parten: el del medio cae muerto donde estaba (las mitades ya se corrieron a los lados). Lo llama pesAnima antes de esconderlo
+function pesSeParte(e,m){
+  const p=e.g.position,x=p.x,z=p.z;p.x=m.ax;p.z=m.az;pesCae(e,1,"toC");p.x=x;p.z=z;e.g.updateMatrixWorld(true);pesOye(e,"cruje",1.6);
 }
 function pesPasoCaido(c){
   const {P,Q}=c,C=c.V.cae,N=P.length/3,dt=1/60;let mov=0;
