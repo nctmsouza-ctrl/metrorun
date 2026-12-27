@@ -68,7 +68,7 @@ def pinta(quien):
     if ala: # el azul se mide contra el rojo: lo gastado es más gris que la tela
         tinte = nd.gaussian_filter(A[..., 2], 2) / np.maximum(nd.gaussian_filter(A[..., 0], 2), 1); suave = nd.gaussian_filter(luz * M, 3) / np.maximum(nd.gaussian_filter(M.astype(float), 3), .05)
         t = np.median(tinte[M]); l = np.median(suave[M])
-        mal |= M & ((suave > l * 1.18) | (luz > l * 1.35) | (tinte < 1 + (t - 1) * .7))
+        mal |= M & ((suave > l * 1.18) | (luz > l * 1.35) | ((tinte < 1 + (t - 1) * .7) if t > 1.05 else False))
     if not (pano or todo or marco or capu): tipica = np.median(luz[M & (Y > bajo)]); mal = M & G & (Y < bajo) & (luz < tipica * (.7 if atras else OSCURO))
     bien = M & (luz > tipica * (.7 if pano else .85 if todo or marco or capu else .8))
     if ala: bien &= ~nd.binary_dilation(mal, iterations=2)

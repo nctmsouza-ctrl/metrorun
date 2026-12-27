@@ -146,8 +146,8 @@ function cuerpoDesde(K,S,m,mi=m){
 // 0 a 1: cuánto lleva parándose. Partió tendido; mientras dura, K.caeW baja de 1 a 0
 function alzaAnda(s,hv,dt,K){
   const A=K.para;if(A||K.esc)ragLimpia(K);if(!A)return;
-  if(s.inmovil||K.boca||s.flipT>0||s.sliding||!s.onGround&&A.u>0.3){K.para=null;return;}
-  A.u+=dt/ALZ_.dura*(1+clamp(hv/4,0,1)+(s.aimT>0?1:0)); // si ya corre o apunta, se para más rápido
+  if(s.inmovil||K.boca||s.flipT>0||s.sliding||!s.onGround&&(!K.tumba||s.vy<-3)&&A.u>0.3){K.para=null;return;}
+  A.u+=dt/ALZ_.dura*(A.v||1)*(1+clamp(hv/4,0,1)+(s.aimT>0?1:0)); // si ya corre o apunta, se para más rápido
   if(A.u>=1){K.para=null;K.caeU=K.caeW=0;return;}
   K.caeU=1-A.u;K.caeW=1-suave(A.u);
 }

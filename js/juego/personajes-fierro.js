@@ -32,4 +32,13 @@ function fierroCuelga(s,hv,K,dt){
   const pide=Math.max(fierroAbre(K,u.p,_fiD,largo),0);F.a+=(pide-F.a)*(1-Math.exp(-(pide>F.a?FIE_.sale:FIE_.vuelve)*dt)); // la pierna lo empuja de una; vuelve de a poco
   const a=F.a+la;_fiE.set(-1,0,0);_fiO.crossVectors(_fiD,_fiE).normalize();
   q.g.quaternion.setFromAxisAngle(_fiO,a).multiply(_fiQ2);q.g.position.copy(u.p);q.g.position.x-=0.05*Math.max(0,a);
+  if(s.onGround||K.preso&&K.preso.bt>=0||K.tumba||K.preso&&K.preso.w>0&&K.preso.aire<0.5)fierroPiso(K,q.g,largo);
+}
+// de rodillas, sentado o tendido, la punta topa con el suelo y el fierro se acuesta en vez de enterrarse
+function fierroPiso(K,g,largo){
+  const H=K.hips;H.updateWorldMatrix(true,false);const e=K.alto||1,L=largo*e,p=_fiE.copy(g.position).applyMatrix4(H.matrixWorld),q=H.getWorldQuaternion(_fiQ),d=_fiD.set(0,0,-1).applyQuaternion(g.quaternion).applyQuaternion(q);
+  const y=clamp((K.player.position.y+FIE_.piso-p.y)/L,-1,0.5);if(d.y>=y)return;
+  const h=Math.hypot(d.x,d.z);if(h<0.05){d.set(0,0,1).applyQuaternion(q).setY(0);if(d.lengthSq()<0.01)d.set(Math.sin(K.player.rotation.y),0,Math.cos(K.player.rotation.y));}
+  const n=_fiO.set(d.x,0,d.z).normalize().multiplyScalar(Math.sqrt(1-y*y)).setY(y);d.set(0,0,-1).applyQuaternion(g.quaternion).applyQuaternion(q);
+  _fiQ2.setFromUnitVectors(d,n);g.quaternion.premultiply(q).premultiply(_fiQ2).premultiply(q.invert());
 }
