@@ -1299,9 +1299,9 @@ _¿dejan tranquilos a los jugadores? null: no es asunto de esta pelea_
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
 `CON_FASE:14` `nuevoConductor:18` `aliados:38` `aliadoDuele:45` `conCajas:47` `TREN_AN:50` `trenAnden:56` `trenCajas:57` `trenEmpuja:59` `conLugar:76` `conUsar:90` `conEscolta:101` `conManos:103` `conLimpia:115` `conTopos:118` `conOla:128` `conPaso:139` `conDonPaso:160` `conTareas:179` `CON_ENTRA:200` `CON_PRUEBA:201` `conPrueba:209` `conPruebaPozo:212`
 
-## js/juego/calle.js — 22 KB, 365 líneas
+## js/juego/calle.js — 23 KB, 367 líneas
 _f: s que llevan en la calle · prox: a los cuántos sale el que viene · bolsa: los tipos que faltan de esta vuel_
-`CAL:13` `CAL_SOLO:16` `calAvisa:24` `calXP:30` `calLugar:38` `calPared:46` `calSaca:59` `calLlama:73` `calQuien:76` `calCae:89` `calSuelo:94` `calSeVa:98` `calHuye:100` `calCorre:113` `calAnda:128` `CAL_EV:137` `CAL_TIPOS:286` `calLibre:287` `calTranquila:294` `calTocan:301` `calEmpieza:306` `calCierra:316` `callePaso:317` `calUsar:337` `calFoto:357`
+`CAL:13` `CAL_SOLO:16` `calAvisa:24` `calXP:30` `calLugar:38` `calPared:46` `calSaca:59` `calLlama:73` `calQuien:76` `calCae:89` `calSuelo:94` `calSeVa:98` `calHuye:100` `calCorre:113` `calAnda:128` `CAL_EV:137` `CAL_TIPOS:288` `calLibre:289` `calTranquila:296` `calTocan:303` `calEmpieza:308` `calCierra:318` `callePaso:319` `calUsar:339` `calFoto:359`
 
 ## js/juego/pendientes.js — 5 KB, 73 líneas
 _el que toca ahora; null si faltan condiciones o ya no queda ninguno_
@@ -1677,9 +1677,9 @@ _el farol con que atiende: en el suelo, a los pies de él, le da en la cara y en
 _la mascarilla: una copa blanda sobre nariz y boca, su borde, la boquilla y el elástico_
 `HERV:5` `HER_NOMBRE:6` `HERV_:7` `herDial:16` `herCilindro:24` `herViste:35` `herArropa:52` `herArma:57` `herManguera:63` `herEnBrazos:73` `herSujeta:93` `herTendido:108` `herQuien:126` `updHernan:127` `herEsconde:155` `herReloj:161` `herHace:168` `herSuelta:173` `herInstalar:174` `herSuceso:183` `herGrita:196`
 
-## js/juego/calle-vista.js — 8 KB, 131 líneas
+## js/juego/calle-vista.js — 8 KB, 130 líneas
 _f: la foto · q: la persona {x, y, z, g, va} · K, s: su cuerpo y su estado · caja: de qué evento es el bulto pu_
-`CALV:6` `calleInstalar:13` `calAccion:20` `calPideRegla:27` `calToca:28` `calCuerpoFuera:37` `calRed:44` `calCuerpo:58` `CAL_GENTE:77` `calSuceso:79` `calHabla:92` `calFierro:103` `updCalle:111` `calMapa:117`
+`CALV:6` `calleInstalar:13` `calAccion:20` `calPideRegla:27` `calToca:28` `calCuerpoFuera:37` `calRed:44` `calCuerpo:58` `CAL_GENTE:77` `calSuceso:79` `calHabla:92` `calFierro:103` `updCalle:110` `calMapa:116`
 
 ## js/juego/rescates-rastro-vista.js — 7 KB, 77 líneas
 _lo último que saben, dicho de otra manera. n: cuántas veces lo ha repetido_

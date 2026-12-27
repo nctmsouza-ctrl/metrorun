@@ -13,10 +13,10 @@ const archivos = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => f.
     // 1. todos existen: ninguno llega al final de sfx() sin nada que tocar
     const g = await oGraba(6, (t, i) => { if (i === 2) { for (const k of K) sfx(k, { v: 0.01 }); d.faltan = [...AUD_FALTA].filter(k => k !== "ataca"); } if (i > 2 && i % 10 === 0) oLimpia(); }); void g;
     // 2. cada suceso suena desde su lugar. Se anota de dónde salió cada nota; sin lugar: AUD_A vacío
-    const t0 = tone, n0 = _noiseBurst, m0 = mueToca, anota = k => L.push([k, AUD_A ? AUD_LADO.L.find(b => b.g === AUD_A)?.o : null]);
+    const t0 = tone, n0 = _noiseBurst, m0 = mueToca, anota = k => { const o = AUD_A && AUD_LADO.L.find(b => b.g === AUD_A)?.o; L.push([k, o ? { x: o.x, z: o.z } : null, AUD_A ? '' : ' ' + new Error().stack.split('\n').slice(3, 6).map(q => q.trim().split(' ')[1]).join(' < '), AUD_A && !o]); }; // el último: un resto de la escena anterior, con un canal que ya no está
     tone = (...a) => { anota("tono"); t0(...a); }; _noiseBurst = (...a) => { anota("ruido"); n0(...a); }; mueToca = (k, ...a) => { anota(k); return m0(k, ...a); };
     const prueba = async (n, q, dist, f, s = 1.4) => { const v = {}; await oGraba(s, (t, i) => { if (i === 0) { st.x = q.x + dist; st.z = q.z; if (q.y !== undefined) st.y = q.y; } st.invuln = 9; st.vx = st.vz = st.vy = 0; if (i % 4 === 0) oLimpia(); if (i === 4) { L = []; f(); } });
-      const S = L.filter(x => !/^(respira|agitado|pisa_|filtroAgotado|voz_|caza_|corazon)/.test(x[0])), ahi = S.filter(x => x[1] && Math.hypot(x[1].x - q.x, x[1].z - q.z) < 9); v.ahi = ahi.length; v.sinLugar = [...new Set(S.filter(x => !x[1]).map(x => x[0]))]; d[n] = v; };
+      const S = L.filter(x => !x[3] && !/^(respira|agitado|pisa_|filtroAgotado|voz_|caza_|corazon)/.test(x[0])), ahi = S.filter(x => x[1] && Math.hypot(x[1].x - q.x, x[1].z - q.z) < 9); v.ahi = ahi.length; v.sinLugar = [...new Set(S.filter(x => !x[1]).map(x => x[0] + (x[2] || '')))]; d[n] = v; };
     radio = radioAbrir = () => {}; // el clic de la radio es de uno: no cuenta
     const C = AVZ_.torre, T = AVZ.C.tablero, acc = AVZ.a.accesos[0].q, j = players[0];
     await prueba("cierre", acc, 14, () => { const k = AVZ.a.vencido; AVZ.a.vencido = true; avzContar([{ t: "cerrado", j, q: acc }]); AVZ.a.vencido = k; });
@@ -30,6 +30,9 @@ const archivos = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => f.
     await prueba("derrumbe", { x: conX(0), y: 0.1, z: conZ(CN_.derrumbes[0]) }, 6, () => conSuceso({ t: "libre", n: 1 }));
     await prueba("carro", { x: conX(PEA_CA.lado), y: 0.1, z: conZ(PEA_CA.d) }, 6, () => andenSuceso({ t: "asalto" }));
     await prueba("timbre", BTU.timbre, 12, () => btvSuceso({ t: "timbre", mio: true }));
+    // la emboscada: los fierros los golpea una que está ahí; sin nadie, no suena
+    { const o = { x: 30, y: 0.2, z: 40 }, da = con => { let e = null; return async () => { await prueba(con ? "emboscada" : "emboscadaSola", { ...o, x: o.x + 30 }, -30, () => { if (con) { e = spawnZombieAt("atrasado", st.x + 30, st.z, { lvl: 1, forzar: true }); if (e.zm) e.zm.vioT = e.zm.ronT = 1e9; } CALV.fierro = { a: 0, n: 0, t: 0 }; calFierro(0.1); CALV.fierro = null; }, 0.4); }; }; await da(true)(); await da(false)(); }
+    { FIL.e = { x: st.x + 6, y: st.y, z: st.z, h: 1.7 }; const q = { x: FIL.e.x, z: FIL.e.z }; await prueba("elisa", q, -6, () => filRespira(1)); FIL.e = null; }
     // 3. el ascensor trancado: golpean unas pocas veces y se rinden
     { const a = AVZ.a, antes = a.asc, on = AVZ.on; let n = 0; const real = ascGolpe, E = AVZ_.ascensor.golpes, cuando = []; AVZ.on = true; a.asc = "tranca"; let t = 0; ASC.golpes = null; await oGraba(0.3, (s, i) => { if (!i) { st.x = A.x; st.z = A.z + 6; st.y = 0.17; } });
       const tn = tone; tone = (...q) => { if (q[0] === 92) { n++; cuando.push(+t.toFixed(1)); } tn(...q); };
@@ -46,7 +49,8 @@ const archivos = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => f.
     tone = t0; _noiseBurst = n0; mueToca = m0; console.warn = avisa; return d;
   }, Object.keys(pide));
   ve("todosExisten", !r.faltan.length, r.faltan.map(k => k + ": " + [...(pide[k] || [])].join(" ")));
-  for (const n of ["cierre", "entran", "ariete", "corriente", "campanilla", "ascensorAbre", "alarma", "derrumbe", "carro", "timbre"]) ve("lugar." + n, r[n].ahi > 0 && !r[n].sinLugar.length, r[n]);
+  for (const n of ["cierre", "entran", "ariete", "corriente", "campanilla", "ascensorAbre", "alarma", "derrumbe", "carro", "timbre", "emboscada", "elisa"]) ve("lugar." + n, r[n].ahi > 0 && !r[n].sinLugar.length, r[n]);
+  ve("emboscada.sinNadieCalla", r.emboscadaSola.ahi === 0 && !r.emboscadaSola.sinLugar.length, r.emboscadaSola);
   ve("ascensor.seRinden", r.guardado === 0 && r.golpes.n === r.golpes.de, [r.guardado, r.golpes]);
   ve("ascensor.alVolverCalla", r.seFue.dejo > 0 && r.seFue.alVolver === 0, r.seFue);
   ve("trueno.bajoTierraNo", r.trueno.bajoTierra === 0, r.trueno.bajoTierra);

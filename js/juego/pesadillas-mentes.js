@@ -256,7 +256,7 @@ ZA.robo=(e,o)=>{
   if(SIN_DIBUJO||enRed&&o.j!==red.id)return null;const b=enMano();if(!b)return null;
   const L=[...new Set([...PES_QUIERE,...Object.keys(CONFIG.municion)])].filter(id=>b.items[id]&&b.quantity(id)>0);if(!L.length)return null;
   const id=L[o.s%Math.min(3,L.length)],n=Math.min(b.quantity(id),CONFIG.municion[id]?12:1);b.soltar(id,n);
-  const p=PES_ROBO.get(e.id);PES_ROBO.set(e.id,p&&p[0]===id?[id,p[1]+n]:[id,n]);toast("TE ROBÓ: "+b.items[id].name.toUpperCase()+(n>1?" ×"+n:""),"#ffad95");sfx("monedas",{v:1});return null;
+  const p=PES_ROBO.get(e.id);PES_ROBO.set(e.id,p&&p[0]===id?[id,p[1]+n]:[id,n]);toast("TE ROBÓ: "+b.items[id].name.toUpperCase()+(n>1?" ×"+n:""),"#ffad95");sfx("monedas",{v:1,en:e});return null;
 };
 // al morir devuelve lo robado y deja algo más
 function pesDevuelve(e){const q=PES_ROBO.get(e.id),b=enMano();if(!q||!b)return;PES_ROBO.delete(e.id);recogido([...darBotin(b,{[q[0]]:q[1]}),...darBotin(b,{scrap:3})]);sfx("recoge");}
