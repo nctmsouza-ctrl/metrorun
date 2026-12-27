@@ -21,11 +21,14 @@ function veredasRotas(){
   // raíces: suben hacia el tronco y se ladean hacia afuera
   for(const a of ARB.L){if(R()>C.arboles||a.esp==="palma")continue;const Rr=r(1.9,3),n=Math.ceil(Rr/VROT_L),ci=Math.floor(a.x/VROT_L),cj=Math.floor(a.z/VROT_L),g0=R()*6.283;RA.push([a,g0,Rr]);
     for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const x=(ci+i+0.5)*VROT_L-a.x,z=(cj+j+0.5)*VROT_L-a.z,d=Math.hypot(x,z),g=Math.atan2(z,x),raiz=0.5+0.5*Math.cos(g*3+g0),u=1-d/(Rr*(0.65+0.45*raiz));if(u<0.05||R()<0.12||Math.max(Math.abs(x),Math.abs(z))<C.taza)continue; // la taza del árbol queda despejada
-      pone(ci+i,cj+j,q=>{tierra(q,0.95);const t=Math.min(0.17,0.04+u*0.16)*(0.6+0.7*R()),alza=u*C.alto*(0.35+0.65*raiz);vrotLosa(q,alza,z/d*t+r(-0.03,0.03),-x/d*t+r(-0.03,0.03),r(-0.05,0.05),r(0.78,1.05));if(R()<0.16)pzMata(q.x+r(-0.25,0.25),q.y+0.01,q.z+r(-0.25,0.25),r(0.16,0.3),r(0.1,0.26),R()<0.5?0x9aa06a:0xb8ad78);});}}
+      pone(ci+i,cj+j,q=>{tierra(q,0.95);const t=Math.min(0.17,0.04+u*0.16)*(0.6+0.7*R()),alza=u*C.alto*(0.35+0.65*raiz);vrotLosa(q,alza,z/d*t+r(-0.03,0.03),-x/d*t+r(-0.03,0.03),r(-0.05,0.05),r(0.78,1.05));if(R()<0.16){const l=R()<0.5?-0.25:0.25,m=r(-0.2,0.2),e=R()<0.5;pzMata(q.x+(e?l:m),q.y-0.01,q.z+(e?m:l),r(0.16,0.3),r(0.1,0.26),R()<0.5?0x9aa06a:0xb8ad78);}});}} // el pasto nace en la junta
   // las raíces que hicieron eso: salen del tronco, cruzan la taza y se meten bajo los pastelones
   // (van aparte para no cambiar qué pieza se levanta)
+  const hilo=(x,y,z,X,Y,Z,w,v,W)=>pzBarra("PZ_LON",[x,y,z],[X,Y,Z],w,dimc(0x6b5a48,0.7+W()*0.35),7,v);
   for(const [a,g0,Rr] of RA){const q=vrotEn(a.x+C.taza+0.3,a.z)||vrotEn(a.x-C.taza-0.3,a.z)||vrotEn(a.x,a.z+C.taza+0.3);if(!q)continue;const W=aRand(Math.round(Math.abs(a.x*19+a.z*23))+1);
-    for(let k=0;k<3;k++){let g=(k*6.283-g0)/3+(W()-0.5)*0.3,x=a.x+Math.cos(g)*0.14,z=a.z+Math.sin(g)*0.14,y=q.y+0.13,w=0.085+W()*0.035;const n=7,l=Rr*0.98/n;for(let i=1;i<=n;i++){g+=(W()-0.5)*0.55;const t=i/n,X=x+Math.cos(g)*l,Z=z+Math.sin(g)*l,Y=q.y+0.1*(1-t)*(1-t)+0.035*(1-t)+(W()-0.5)*0.02,v=0.085*(1-t*0.8);pzBarra("PZ_LON",[x,y,z],[X,Y,Z],w,dimc(0x6b5a48,0.7+W()*0.35),7,v);x=X;y=Y;z=Z;w=v;}}}
+    for(let k=0;k<3;k++){let g=(k*6.283-g0)/3+(W()-0.5)*0.3,x=a.x+Math.cos(g)*0.14,z=a.z+Math.sin(g)*0.14,y=q.y+0.13,w=0.085+W()*0.035;const n=7,l=Rr*0.98/n;for(let i=1;i<=n;i++){g+=(W()-0.5)*0.55;const t=i/n,X=x+Math.cos(g)*l,Z=z+Math.sin(g)*l,Y=q.y+0.1*(1-t)*(1-t)+0.035*(1-t)+(W()-0.5)*0.02,v=0.085*(1-t*0.8)*(0.8+W()*0.45);hilo(x,y,z,X,Y,Z,w,v,W);
+        if(i===3||i===5){let G=g+(k%2?1:-1)*(i===3?0.7:-0.8),a0=X,b0=Y,c0=Z,o=v*0.62;for(let m=0;m<3;m++){G+=(W()-0.5)*0.7;const a1=a0+Math.cos(G)*l*0.8,b1=q.y+0.022-m*0.018,c1=c0+Math.sin(G)*l*0.8,o1=o*0.62;hilo(a0,b0,c0,a1,b1,c1,o,o1,W);a0=a1;b0=b1;c0=c1;o=o1;}} // se abre en raicillas que se entierran
+        x=X;y=Y;z=Z;w=v;}}}
   // grupos que cedieron, por toda la ciudad: se tantea en los pisos de vereda, más seguido donde hay más vereda
   const V=new Set();for(const l of VROT.G.values())for(const q of l)V.add(q);
   for(const q of V){let A=0;for(let i=0,j=q.P.length-1;i<q.P.length;j=i++)A+=q.P[j][0]*q.P[i][1]-q.P[i][0]*q.P[j][1];A=Math.abs(A)/2;let m=A/C.cada;m=(m|0)+(R()<m%1?1:0);
