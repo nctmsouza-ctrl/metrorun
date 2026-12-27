@@ -49,7 +49,8 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     const caja = await pone('taller:1', 1); await usa(A, 'CORTAR LA CAJA DE EVIDENCIAS'); await hasta('prendida', () => z.on && z.q); await tecla(A, true); await usa(A, 'MANTENER · CORTAR'); await hasta('corta', () => z.t > 2); limpia();
     await hasta('B lo ve', () => B.evaluate(() => !ZMV.el.hidden && ZONV.p.q.u && ZONV.p.t > 1)); await tecla(A, false); await hasta('suelta', () => !z.manos.size && !z.q.u); const t0 = z.t; await wait(600); const quieto = z.t === t0; limpia();
     const luz = await pone('enfermeria:1', 1); await usa(B, 'PRENDER EL REFRIGERADOR'); await hasta('enfría', () => z.on && z.q); z.t = luz.dura * 0.3; await hasta('se corta para los dos', async () => await A.evaluate(() => ZONV.p.q?.f) && await B.evaluate(() => ZONV.p.q?.f && zonaFaltan().length === 2)); va(jb, luz.tablero); limpia(); await usa(B, 'SUBIR EL AUTOMÁTICO'); await hasta('vuelve', () => !z.q.f); await hasta('A se entera', () => A.evaluate(() => ZONV.p.q && !ZONV.p.q.f)); limpia();
-    prueba('defensasDeADos', quieto && caja.calla && !(await dijo(A, 'VOLVIÓ LA LUZ')) && await dijo(B, 'VOLVIÓ LA LUZ'), { t0, quieto });
+    await hasta('B recibe el aviso', () => dijo(B, 'VOLVIÓ LA LUZ'));
+    prueba('defensasDeADos', quieto && caja.calla && !(await dijo(A, 'VOLVIÓ LA LUZ')), { t0, quieto });
     prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
   } catch (e) { fallas++; if (b) for (const p of b.contexts().flatMap(c => c.pages())) console.log(JSON.stringify(await p.evaluate(() => ({ toasts: window._toasts?.slice(-5), pos: [st.x, st.y, st.z], pm: st.pm, usa: useCur && useCur.txt, zona: zonaFoto(ZONV.p) }))), p.errs.slice(0, 4)); console.log('✗ redmodos en "' + paso + '":', e.stack); }
   if (b) await b.close();
