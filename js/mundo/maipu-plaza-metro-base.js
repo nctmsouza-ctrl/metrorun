@@ -77,7 +77,7 @@ function pzMateriales(){
       }x.restore();}
     const t=new THREE.CanvasTexture(c);t.anisotropy=ANISO;
     MATB.PZ_VID=new THREE.MeshStandardMaterial({vertexColors:true,map:t,transparent:true,alphaTest:0.08,side:THREE.DoubleSide,roughness:0.2,metalness:0.1,envMapIntensity:1.5});}
-  follajeBajo(); // maleza y enredaderas (follaje.js)
+  vrPlaza();follajeBajo(); // suelo gastado y con agua (veredas-acabado.js) · maleza y enredaderas (follaje.js)
   // calcomanías: grieta · mugre · verdín que chorrea · hojarasca
   {const S=1024,c=mkCanvas(S,S),x=c.getContext("2d"),H=512;
     const grieta=(px,py,a,L,w)=>{x.lineWidth=w;x.beginPath();x.moveTo(px,py);const n=L/14|0;for(let i=0;i<n;i++){a+=r(-0.55,0.55);px+=Math.cos(a)*14;py+=Math.sin(a)*14;if(px<14||py<14||px>498||py>498)break;x.lineTo(px,py);if(w>1.6&&R()<0.2)LL.push([px,py,a+(R()<0.5?1:-1)*r(0.6,1.3),L*0.42,w*0.55]);}x.stroke();};

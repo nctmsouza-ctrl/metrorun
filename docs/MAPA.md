@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 146 KB, 1442 líneas
+## js/config.js — 147 KB, 1444 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -131,13 +131,17 @@ _base: centro del cuerpo a ras de suelo y fuerza · esf: esferas, todo relativo 
 _la linterna es el foco con cvCanal 1 (minijuegos-vista.js): a 2 m de un muro no lo quema y a 20 m alumbra casi_
 `REB:8` `RBU:10` `REBO:42` `reboteFoto:48` `reboteMat:52` `reboteFijas:59` `reboteMallas:62` `REB_LOTE:64` `reboteNace:87` `rebotePone:97` `reboteLuces:104` `reboteCanales:118` `reboteLugar:123` `rebotePuertas:134` `rebotePareja:136` `rebotePrepara:142` `reboteFin:157`
 
+## js/core/reflejo.js — 3 KB, 24 líneas
+_rt: donde queda; de: la escena recién dibujada, con su profundidad_
+`reflejoPasa:22`
+
 ## js/core/haces.js — 10 KB, 86 líneas
 _¿llega el sol a este punto? La sombra fina manda en su recuadro y, al borde, la toma la de la ciudad; más allá_
 `AIRE:9` `SUBE_GLSL:48` `AIRE_L:55` `airePuntos:56` `AIRE_V:57` `airePrepara:61`
 
-## js/core/postproceso.js — 21 KB, 240 líneas
+## js/core/postproceso.js — 22 KB, 243 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
-`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:17` `n8Prepara:20` `QUAL:122` `qCfg:128` `activeRainCount:129` `setQuality:130` `elegirCalidad:140` `mkRT:142` `resizePost:152` `pass:179` `renderPost:181`
+`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:17` `n8Prepara:20` `QUAL:123` `qCfg:129` `activeRainCount:130` `setQuality:131` `elegirCalidad:141` `mkRT:143` `resizePost:153` `pass:181` `renderPost:183`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 56 líneas
 _límite poniente del campus, al sur de 5 de Abril_
@@ -167,9 +171,9 @@ _tronco, con un quiebre suave_
 _qué forma le toca a cada uno: solo se modelan las que se usan_
 `ARB:5` `arbolesPlanta:7` `arbolesPaso:23`
 
-## js/mundo/agua.js — 4 KB, 38 líneas
+## js/mundo/agua.js — 4 KB, 43 líneas
 _anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
-`AGUA:4` `aguaPon:6` `aguaEn:11` `aguaCharco:18` `aguaOnda:22` `aguaPaso:23` `AGUA_GL:25` `aguaSombrea:32`
+`AGUA:4` `aguaPon:6` `aguaEn:11` `aguaCharco:18` `aguaOnda:22` `aguaPaso:23` `AGUA_GOTA:25` `aguaSombrea:35`
 
 ## js/mundo/ciudad-torres.js — 2 KB, 55 líneas
 _«E · Abrir»: la tecla va en su estación. El texto queda entero, con su punto, para quien lo lea_
@@ -179,9 +183,9 @@ _«E · Abrir»: la tecla va en su estación. El texto queda entero, con su punt
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:239` `aStore:291` `ALISO:293` `alisoDe:294` `alisar:296` `ALI:301` `abat:302` `aq:312` `abx:332` `FRM:341` `setFr:342` `WP:352` `lq:353` `alb:356` `fq:362` `hq:365` `lrb:370` `aseg:376` `acylL:383` `ivMinus:389` `rectMinus:399` `wallF:422` `floorF:423` `acolW:428` `acol:435` `alit:441` `gridDel:442` `ALODM:452` `aflush:453` `juntarChicos:480`
 
-## js/mundo/edificios-fotos.js — 9 KB, 73 líneas
+## js/mundo/edificios-fotos.js — 10 KB, 79 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
-`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `edificioFoto:14` `EDF_GL:20` `metalViejo:61` `edificioDesgaste:62` `edificioGrano:71`
+`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `OXI:16` `oxidoTex:17` `OXI_GL:20` `edificioFoto:25` `EDF_GL:31` `metalViejo:67` `edificioDesgaste:68` `edificioGrano:77`
 
 ## js/mundo/arquitectura-unidades.js — 14 KB, 225 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -294,9 +298,9 @@ _planta del piso (en L) sin el núcleo_
 _caja apoyada en y, de w × h × f, con su centro en (t, d) y volcada "rol" radianes a lo largo de la puerta_
 `mcCaja:7` `mcChoque:12` `mcEscritorio:15` `mcSilla:16` `pjTrancados:17` `mcTextura:31` `pjMarcas:49`
 
-## js/mundo/maipu-pajaritos.js — 27 KB, 223 líneas
+## js/mundo/maipu-pajaritos.js — 26 KB, 220 líneas
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
-`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:84` `pjOvalo:121` `pjEsquina:125` `pjCuerpoVidrio:150` `pjTorre:156` `pjClima:173` `pjLosa:175` `pjPoligono:178` `pjPisoOchavo:179` `pjTechos:180` `PJ_SIN_ARBOL:207` `pjVereda:208` `pjLejos:216`
+`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:84` `pjOvalo:121` `pjEsquina:125` `pjCuerpoVidrio:150` `pjTorre:156` `pjClima:173` `pjLosa:175` `pjPoligono:178` `pjPisoOchavo:179` `pjTechos:180` `PJ_SIN_ARBOL:207` `pjVereda:208` `pjLejos:213`
 
 ## js/mundo/maipu-oriente-base.js — 12 KB, 101 líneas
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
@@ -653,9 +657,9 @@ _saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco dis
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 19 KB, 148 líneas
+## js/mundo/veredas-acabado.js — 21 KB, 162 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
-`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:23` `VR_GL_PAS:33` `VR_GL_TIE:36` `VR_GL_SOL:40` `VR_GL_ASF:42` `vrMateriales:51` `vrCorta:82` `vrBorde:85` `vrAdentro:88` `vrPerfil:90` `VR_Y:92` `vrSolera:93` `vrBandejones:97` `vrBarrios:105` `BAL:111` `vrSector:123` `vrDesgaste:132` `veredasAcabado:147`
+`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:36` `VR_GL_TIE:39` `VR_GL_SOL:43` `VR_GL_ASF:45` `VR_GL_PLA:58` `vrMateriales:65` `vrCorta:96` `vrBorde:99` `vrAdentro:102` `vrPerfil:104` `VR_Y:106` `vrSolera:107` `vrBandejones:111` `vrBarrios:119` `BAL:125` `vrSector:137` `vrDesgaste:146` `veredasAcabado:161`
 
 ## js/mundo/maipu-pajaritos-mision.js — 6 KB, 61 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
@@ -729,6 +733,10 @@ _agua empozada: cuatro siluetas de borde irregular, espejo oscuro con el relieve
 ## js/mundo/hojarasca.js — 4 KB, 35 líneas
 _alto del suelo justo en el punto (comSuelo toma todo el cuadro de la grilla, y junto a una solera ya da el alt_
 `HJR:5` `HJR_ARB:6` `hojarascaMaterial:7` `hjSuelo:12` `hojarascaPone:14` `hojarasca:20`
+
+## js/mundo/pasto.js — 8 KB, 59 líneas
+_alto del triángulo t en (x,z), o null si cae fuera; o: si viene, recibe el color del suelo ahí_
+`PASTO:6` `pastoPrepara:8` `pastoEn:20` `pastoGeo:23` `pastoMaterial:26` `PASTO_MAX:36` `pastoMalla:37` `pastoPlanta:40` `pastoAire:51` `pastoPaso:52`
 
 ## js/mundo/lotes-juntos.js — 2 KB, 26 líneas
 _lo transparente se ordena de atrás hacia adelante entre materiales: queda como está_
@@ -1409,9 +1417,9 @@ _cubierto: con techo encima, o parado en algo más alto que una terraza. alto: c
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:100` `redVer:112` `ZR_PASO:132` `redGolpe:134` `redRuido:142` `redTiro:144` `redAdjuntar:151` `redVida:164` `redEnemigosEstado:174` `redQuitar:229` `redAtaque:231` `updZombisRed:245`
 
-## js/core/camara.js — 25 KB, 341 líneas
+## js/core/camara.js — 25 KB, 339 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`miraMuro:6` `animarCuerpo:8` `animate:43` `updFpArma:57` `setFP:77` `bajoTecho:89` `inInterior:94` `CARR:102` `carreraCamara:103` `orbita:123` `updCamera:128` `updUse:200` `SMK:223` `mkSmoke:224` `SPL:234` `mkSplash:235` `MST:249` `mkMist:250` `updFX:264` `updAmbient:277`
+`miraMuro:6` `animarCuerpo:8` `animate:43` `updFpArma:57` `setFP:77` `bajoTecho:89` `inInterior:94` `CARR:102` `carreraCamara:103` `orbita:123` `updCamera:128` `updUse:200` `SMK:223` `mkSmoke:224` `SPL:234` `mkSplash:235` `MST:249` `mkMist:250` `updFX:264` `updAmbient:275`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_

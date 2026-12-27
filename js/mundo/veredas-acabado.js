@@ -54,6 +54,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.1,.075),smoothstep(.55,.85,vrN(v
 float vL=dot(texture2D(map,vUv).rgb,vec3(.333)),pz=vrN(vrM*.17+140.)*.55+vrN(vrM*.61+33.)*.3+vrN(vrM*2.3+9.)*.15-(vL-.5)*.09+gr*.03,pl=smoothstep(.994,.9992,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
 vrAg=smoothstep(VR_AGUA,VR_AGUA+.035,pz)*pl;float hum=smoothstep(VR_AGUA-.13,VR_AGUA,pz)*pl;diffuseColor.rgb*=1.-.4*hum-.25*vrAg;
 vrMoja=hum*.42-.2*(1.-hum)-gr*.2*(1.-hum);vrInc=vec2(vrN(vrM*.8)-.5,vrN(vrM*.8+31.)-.5)*.05;`;
+// pisos de la plaza (agregado y pastelón pardo): polvo y barro a manchones, regueros, grietas de foto y agua en lo plano. Sin esto, al sol se veían blancos y parejos
+const VR_GL_PLA=`float vL=dot(texture2D(map,vUv).rgb,vec3(.333)),g=vrN(vrM*.13+5.)*.55+vrN(vrM*.55+9.)*.3+vrN(vrM*2.1)*.15,l=dot(diffuseColor.rgb,vec3(.33));
+diffuseColor.rgb*=mix(.96,.5,smoothstep(.36,.68,g));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.25,.18)*(.5+l),smoothstep(.55,.75,vrN(vrM*.21+70.)*.7+vrN(vrM*1.7+3.)*.3)*.6);
+diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.66,.78,.5),smoothstep(.58,.76,vrN(vrM*.29+40.)*.75+vrN(vrM*4.)*.25)*.6);
+vec3 t1=texture2D(uTriz,vrM*.17).rgb,t2=texture2D(uTriz,vec2(vrM.y,-vrM.x)*.11+.37).rgb;float gr=clamp(t1.r*smoothstep(.5,.62,vrN(vrM*.15+90.))+smoothstep(.25,.8,t2.g)*smoothstep(.4,.6,vrN(vrM*.1+50.)),0.,1.);diffuseColor.rgb*=1.-.6*gr;
+float pz=vrN(vrM*.19+140.)*.55+vrN(vrM*.7+33.)*.3+vrN(vrM*2.6+9.)*.15+gr*.03-(vL-.5)*.05,pl=smoothstep(.994,.9992,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
+vrAg=smoothstep(VR_AGUA,VR_AGUA+.03,pz)*pl;float hum=smoothstep(VR_AGUA-.13,VR_AGUA,pz)*pl;diffuseColor.rgb*=1.-.38*hum-.2*vrAg;vrMoja=hum*.4-.12*(1.-hum);`;
+const vrPlaza=()=>{for(const [k,a] of [["PZ_AGR",0.03],["PZ_PAR",0.03],["PZ_HOR",0.08],["PZ_BAL",0.05]])vrSombrea(MATB[k],{VR_M:PZ_ESC[k].toFixed(2),VR_AGUA:(CONFIG.mundo.reflejo.charcos+a).toFixed(3)},VR_GL_PLA);}; // la llama pzMateriales
 function vrMateriales(){
   if(SIN_DIBUJO||MATB.VR_BAL)return;const R=aRand(8831),r=(a,b)=>a+(b-a)*R();avMateriales();
   const grano=(x,S,n,a,b,o)=>{for(let i=0;i<n;i++){x.fillStyle=pzGris(R()<0.5?a:b,r(o*0.3,o));x.fillRect(R()*S,R()*S,r(1,2.8),r(1,2.8));}};
