@@ -53,7 +53,8 @@ const rachaPierde=()=>rachaPone(0); // al morir: queda en la mochila perdida (so
 function rachaVuelve(b){rachaPone(Math.max(prog.sal.r,Math.min(b.racha,rachaTope(ciclo.alijo))));b.racha=0;}
 
 // lo que espera en la compuerta con r salidas seguidas; se toma ahí mismo, una vez por cada salida que contó (racha-vista.js)
-const rachaDa=r=>VOL_.racha.compuerta[Math.min(r,VOL_.racha.compuerta.length)-1]||null;
+// n: las salidas que lleva el personaje; con la racha en el máximo, dicen cuál toca
+const rachaDa=(r,n=prog.sal.n)=>{const R=VOL_.racha;return r<R.topeMax?R.compuerta[r-1]||null:R.siempre[n%R.siempre.length];};
 
 /* ---- el cierre ---- s: con qué se salió (nuevaSalida) */
 function salidaCierra(s){
@@ -120,7 +121,7 @@ function salidaMuestra(d){
 }
 // lo que se acaba de tomar del baúl o de la mochila perdida: sus fotos y para qué sirvió. Arriba al centro, sin tapar la mira
 function salToma(titulo,L,pie,r=0){ // r: la racha, si viene del baúl
-  const e=salEl("section","","queda");e.id="trae";e.classList.toggle("solo",r>0);e.style.animationDuration=VOL_.trae+"s";e.append(salEl("small",titulo),salCosas(L),...(pie?[salEl("strong",pie)]:[]));
+  const e=salEl("section","","queda");e.id="trae";e.classList.toggle("solo",r>0);e.classList.toggle("llena",r>=VOL_.racha.topeMax);e.style.animationDuration=VOL_.trae+"s";e.append(salEl("small",titulo),salCosas(L),...(pie?[salEl("strong",pie)]:[]),...(r?[salEl("small","Si mueres, tu racha queda en la mochila: tendrás que ir a buscarla","riesgo")]:[]));
   $("trae")?.remove();e.addEventListener("animationend",q=>{if(q.target===e)e.remove();});stage.append(e);
 }
 // un cuadro (lo llama el bucle)

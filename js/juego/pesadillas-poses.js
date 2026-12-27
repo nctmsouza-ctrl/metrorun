@@ -194,8 +194,8 @@ function pesAnima(e,dt){
     if(fa===null){ // brazo libre: cuelga del cuerpo y se balancea
       const p=ori[pa];_paT.set(J[0]-p[0],J[1]-p[1],J[2]-p[2]).applyQuaternion(_paQ).add(_paP);_paT.z+=Math.sin(m.fase*6.283+(i%2)*Math.PI)*0.22*k;
     }else{
-      const co=GOLPE.coja(m,i);pesPie(e,m,P,f,J,fa,fr,dt,alguno,co);if(f.s>=0)alguno=true;
-      _paT.copy(f.w).applyMatrix4(_paI);const al=f.s>=0?Math.sin(f.s*Math.PI):0;_paT.y+=J[1]+al*P.sube*(0.5+0.5*k)*(1-co*CONFIG.golpes.cojea.arrastra);pit=f.s>=0?-0.5*Math.sin(f.s*6.283)*k:0;
+      const co=GOLPE.coja(m,i);pesPie(e,m,P,f,J,fa,fr,dt,alguno,co,GOLPE.traspie(m,i,dt));if(f.s>=0)alguno=true;
+      _paT.copy(f.w).applyMatrix4(_paI);const al=f.s>=0?Math.sin(Math.min(1,f.s)*Math.PI):0;_paT.y+=J[1]+al*P.sube*(0.5+0.5*k)*(1-co*CONFIG.golpes.cojea.arrastra);pit=f.s>=0&&f.s<1?-0.5*Math.sin(f.s*6.283)*k:0;
       if(m.libc>0.01){const w=m.trepc>0.4||a.acc==="sube"?Math.sin(m.fase*6.283+t*9+i*2.4)*0.16:0;_paT.lerp(_paN.set(J[0]+m.oc[0],J[1]+m.oc[1]+w,J[2]+m.oc[2]),m.libc);}
     }
     for(let j=0;j<4;j++){const w=mt?mt[j]:j?mc[j]:0;mc[j]=mc[0]<0.02&&j&&mt?mt[j]:mc[j]+(w-mc[j])*c;}
@@ -212,10 +212,16 @@ function pesPosaSube(k,m,P,ori,t){
 // matriz de un hueso respecto del cuerpo: queda en _paM
 function pesDesdeRaiz(b,raiz){_paM.identity();while(b&&b!==raiz){b.updateMatrix();_paM.premultiply(b.matrix);b=b.parent;}}
 // un pie: clavado donde pisó hasta que le toca el paso; entonces viaja a donde va a hacer falta
-function pesPie(e,m,P,f,J,fa,fr,dt,alguno,co=0){ // co: cuánto cojea de esta (golpes-vista.js): la apoya menos rato y la adelanta menos
+function pesPie(e,m,P,f,J,fa,fr,dt,alguno,co=0,tr=null){ // co: cuánto cojea de esta (golpes-vista.js): la apoya menos rato y la adelanta menos
   _paN.set(J[0],0,J[2]).applyMatrix4(_paR);const an=fr>0,C=CONFIG.golpes.cojea,ap=P.apoya*(1-co*C.apoyo),du=an?(1-ap)/fr:0.2,ad=an?P.apoya/fr*0.5*(1-co*C.apoyo):0;
   _paW.set(_paN.x+m.vx*ad,_paN.y,_paN.z+m.vz*ad); // donde conviene pisar
   if(!f.ya||m.libc>0.6){f.ya=true;f.s=-1;f.w.copy(_paN);f.de.copy(_paN);return;}
+  if(tr){f.s=0;f.de.copy(f.w);f.tr=tr;} // el traspié: un paso corto hacia donde lo mandó el tiro, y se queda un momento apoyada ahí
+  if(f.tr){
+    const D=CONFIG.golpes.acusa;f.s+=dt/D.paso;if(f.s<1){const q=f.s*f.s*(3-2*f.s);f.w.lerpVectors(f.de,_paW.set(_paN.x+f.tr.x,_paN.y,_paN.z+f.tr.z),q);return;}
+    if(!f.tr.ya){f.tr.ya=1;charcoPie(f.w.x,f.w.y,f.w.z,m.vx,m.vz,0.4+P.peso*0.5);}
+    f.w.y=_paN.y;if(f.s<1+D.aguanta/D.paso&&Math.hypot(f.w.x-_paN.x,f.w.z-_paN.z)<P.zanc*0.9)return;f.tr=null;f.s=-1;
+  }
   if(f.s<0){
     const er=Math.hypot(f.w.x-_paN.x,f.w.z-_paN.z),u=((m.fase+fa)%1+1)%1;f.w.y=_paN.y;
     if(er>1.6*P.zanc){f.w.copy(_paW);return;}
