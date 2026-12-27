@@ -95,10 +95,16 @@ function fVase(R,x,y,z,s){
   LT("porc",x,y,z,[[0,0],[0.04*s,0],[0.04*s,0],[0.06*s,0.06*s],[0.035*s,0.16*s],[0.03*s,0.2*s],
   [0.038*s,0.22*s],[0.028*s,0.22*s],[0.022*s,0.05*s]],c,{seg:14});
 }
+// las tapas: tela y cuero viejos, desteñidos. En los lomos va el color; los filetes y el título los pone el dibujo "lomo"
+const LIBRO_C=[0x4c1f1a,0x1c2a3a,0x22332a,0x92876a,0x3c291b,0x19191b,0x62472a,0xa39a82,0x39404a].map(C3);
+// un libro parado de z a z + d, con el lomo hacia +z. c: color de LIBRO_C · v: cuál de los ocho lomos (0 a 7)
+function libroParado(x,y,z,w,h,d,c,v){
+  alb("cuero",x,y,z,x+w,y+h,z+d-0.002,cmul(c,0.75),56);
+  lq("papel",[x+0.0025,y+h+0.0008,z+d-0.006],[x+w-0.0025,y+h+0.0008,z+d-0.006],[x+w-0.0025,y+h+0.0008,z],[x+0.0025,y+h+0.0008,z],C3(0x9d9072));
+  lq("lomo",[x,y,z+d],[x+w,y,z+d],[x+w,y+h,z+d],[x,y+h,z+d],c,null,[v/8+0.004,0,(v+1)/8-0.004,1]);}
 function fBooks(x,y,z,n,R,lie,mw){mw=mw||0.6;
 let cx=x,cy=y;
-for(let i=0;i<n;i++){const c=C3(pk2(R,[0x8a2a22,0x2a4a6a,0x3a5a3a,0xc8b890,0x6a4a2a,0x1a1a1a,
-0xa86a2a,0xe0dcd0,0x4a3a6a])),v=(R()*8)|0;
+for(let i=0;i<n;i++){const c=pk2(R,LIBRO_C),v=(R()*8)|0;
   if(lie){
     const t=0.025+R()*0.02,w=0.15+R()*0.05,d=0.2+R()*0.04,o=R()*0.02;
     RB("lac",x+o,cy,z+o,x+o+w,cy+t,z+o+d,0.003,c,{n:1});
