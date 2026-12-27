@@ -17,18 +17,19 @@ CONFIG.volver={
   cierre:{ dura:24, dato:4.6, marcas:3, cerca:5 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva
   // quién espera en la compuerta al volver (js/juego/recibe-vista.js): se turnan los que ya viven en la base
   recibe:{
-    sitio:[58.1,-75.6], sitio2:[57.05,-75.35], farol:[58.4,-6.85,-75.05], // [x, z] donde se para, a la vista del que llega, y el segundo si se subió de nivel · el farol a su lado, siempre prendido
+    sitio:[57.95,-75.75], sitio2:[58.45,-74.75], farol:[58.62,-6.85,-75.55], // [x, z] donde se para, a la vista del que llega, y el segundo si se subió de nivel · el farol a su lado, siempre prendido
     espera:13, habla:0.5, saluda:2.4, lejos:5, vel:1.25, // s que se queda · a los cuántos habla · s que dura la mano en alto · si te alejas estos m, vuelve antes a lo suyo · m/s
     // [color, ancho, alto, fuerza, [x, y, z], giro]: frío en la hoja y en el piso de goma; tibio en el muro de las reservas
     luces:[[0x6fa8d6,3.4,4.6,0.6,[61.72,-5.4,-77.2],[0,-1.571,0]],[0x5f97c8,8,7,0.9,[61,-6.82,-77.2],[-1.571,0,0]],[0xff9a3c,8,3.4,1.1,[53.7,-5.9,-69.86],[0,3.1416,0]]],
+    hoja:{sitio:[61.68,-5.12,-78.36],giro:-1.5708,ancho:1.24,farol:[61.35,-6.84,-78.95]}, // el cartón del dato, pegado en la compuerta, y su farol
     racha:3,                    // desde cuántas salidas seguidas las cuenta en voz alta
     // camino: [x, z] desde la compuerta hasta su puesto. %: lo mejor que traes, o cuántas salidas van
-    quienes:{
-      medica:{camino:[[58,-76.6],[49.2,-71.6],[49.2,-66],[51.2,-64],[55.2,-63.2]],
+    quienes:{ // gesto: cómo te recibe (personajes-reposo.js)
+      medica:{gesto:"saluda",camino:[[58,-76.6],[49.2,-71.6],[49.2,-66],[51.2,-64],[55.2,-63.2]],
         vuelve:["Te conté al salir y te cuento al volver. Cuadra.","Ya estaba guardando tu cama para otro. Pasa."],
         trae:["Traes %. Bien. Y vienes caminando, que es mejor.","Así que %. Sirve. Al alijo, y después me muestras las manos."],
         racha:["Van % seguidas. No te acostumbres, que ahí es cuando no vuelven.","% veces has vuelto. Yo las anoto todas."]},
-      mecanico:{camino:[[58,-76.6],[49.2,-71.6],[49.2,-66],[52,-56],[53.6,-51.6],[53.6,-48.4],[55.2,-41.2]],
+      mecanico:{gesto:"celebra",camino:[[58,-76.6],[49.2,-71.6],[49.2,-66],[52,-56],[53.6,-51.6],[53.6,-48.4],[55.2,-41.2]],
         vuelve:["¡Volviste! O sea, obvio que volvíai.","Escuché la compuerta y vine corriendo. Bueno, caminando."],
         trae:["¿Traís %? No botís nada, compadre. Yo sé en qué sirve.","Uh, %. Déjame soñar con eso un rato."],
         racha:["% al hilo. Esa mochila trae suerte, no la lavís.","¡% seguidas! Ya, la próxima me traís un motor."]}
