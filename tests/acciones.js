@@ -61,6 +61,14 @@ const path = require("path"), { chromium } = require("playwright");
       for (const voc of VOC) { const K = cuerpo(voc, "pistol"), s = nuevo(), n = []; for (const ar of ["pistol", "fusil"]) { K.lleva = { principal: "fusil", secundaria: "pistol", cuerpo: null }; if (K.arma !== ar) armaCambia(K, ar); for (let i = 0; i < 90; i++) { paso(K, s, 0); accCuelga(K, K.lleva); } const m = K.correa && K.correa.m; n.push(!!m && m.visible, m ? K.correa.v : -1); }
         const p = K.correa ? K.correa.m.geometry.attributes.position.array : [NaN]; D[voc] = n; if (!(n[0] && n[1] === 1 && n[2] && n[3] === 0 && p.every(Number.isFinite))) mal++; S.remove(K.player); }
       ok("correa.siemprePuesta", !mal, D); }
+    { const D = {}; let mal = 0; // la correa pasa sobre el hombro, cerca del cuello: en el plano del arma se metía en el brazo
+      for (const voc of VOC) { const K = cuerpo(voc, "pistol"); K.lleva = { principal: "fusil", secundaria: "pistol", cuerpo: null }; accCuelga(K, K.lleva); const O = PR.ORI.chest, G = K.correa.G.P0; let alto = -9, x = 0; for (let i = 0; i < G.length; i += 3) if (G[i + 1] > alto) { alto = G[i + 1]; x = G[i] - O[0]; }
+        D[voc] = [r2(x), r2(alto - O[1])]; if (!(x > 0.04 && x < 0.2 && alto - O[1] > 0.12)) mal++; S.remove(K.player); }
+      ok("correa.sobreElHombro", !mal, D); }
+    { const D = {}; let mal = 0; // el golpe no depende de qué arma tuvo antes en la mano: codo y muñeca no arrastran giros
+      for (const voc of VOC) { const da = antes => { const K = cuerpo(voc, antes), s = nuevo(); for (let i = 0; i < 60; i++) paso(K, s, 0); K.golpeK = 0; if (antes !== "tubo") vestirArma(K, "tubo"); K.golpeQ = PEG.derecha; for (let i = 1; i < 40; i++) { K.golpeK = i / 66; paso(K, s, 0, {}); } const r = [K.armR.el.rotation.y, K.armR.el.rotation.z, K.armR.wr.rotation.y, K.armR.wr.rotation.z]; S.remove(K.player); return r; };
+        const [t, f, q] = ["tubo", "fusil", "pistol"].map(da); D[voc] = r2(Math.max(...t.map((v, i) => Math.max(Math.abs(v - f[i]), Math.abs(v - q[i]))))); if (D[voc] > 0.02) mal++; }
+      ok("golpe.sinGiroViejo", !mal, D); }
     { const D = {}; let mal = 0; // escala: la mano y la bota apoyadas están en su peldaño y no se mueven de ahí, subiendo y bajando; siempre hay al menos dos apoyos
       const T = TREPAS[0], M = trepaDe(T.q), P = CONFIG.acciones.escala.peldanos[0], px = T.q.x + M.fx * P.lejos, pz = T.q.z + M.fz * P.lejos;
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); s.x = T.q.x + M.fx * 0.22; s.z = T.q.z + M.fz * 0.22; s.face = s.pface = M.g; s.trF = 2; s.y = 3; s.onGround = false; let lejos = 0, corre = 0, pocos = 9; const de = {};
