@@ -408,7 +408,7 @@ window.createSceneManager = function createSceneManager({
         c.strokeStyle = r[4] === metroBase.zone ? MAPA.borde : MAPA.polvo;
         c.strokeRect(sx(r[0]), sz(r[1]), (r[2] - r[0]) * S, (r[3] - r[1]) * S);
       }
-      c.fillStyle = MAPA.ocre;
+      c.fillStyle = MAPA.polvo; // el ocre es solo de lo que toca ahora
       for (const pt of metroPoints) {
         if (Math.abs(pt.y - playerState.y) > 3) continue;
         c.fillRect(sx(pt.x) - 1.5, sz(pt.z) - 1.5, 3, 3);

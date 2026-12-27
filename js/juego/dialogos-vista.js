@@ -119,7 +119,7 @@ function dlgTijeraArma(){
 // dónde está, en el mapa grande, mientras la buscan
 function dlgMapa(c,X,Z){
   if(!COMUNIDADES.length||comDeId("bomberos")<0||!comLid(comDeId("bomberos")).pedido||comMemoria().tij)return;
-  const T=DLG.tijera,t="TIJERA DE RESCATE";c.fillStyle=MAPA.ocre;c.strokeText(t,X(T.x),Z(T.z)-10);c.fillText(t,X(T.x),Z(T.z)-10);c.fillStyle=MAPA.papel;
+  const T=DLG.tijera,t="TIJERA DE RESCATE";c.fillStyle=MAPA.papel;c.strokeText(t,X(T.x),Z(T.z)-10);c.fillText(t,X(T.x),Z(T.z)-10);c.fillStyle=MAPA.papel;
 }
 
 /* ---- un cuadro (lo llama el bucle) ---- */

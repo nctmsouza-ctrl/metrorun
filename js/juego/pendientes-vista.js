@@ -92,9 +92,9 @@ function pendMapa(c,X,Z,grande){
   const q=ciclo.on&&!red.duelo&&pendCual(ciclo.alijo);if(!q||introActiva(INT.p))return;
   const L=pendMetas(PENV.p,q);
   L.forEach((s,i)=>{
-    const x=X(s.x),z=Z(s.z),r=grande?8:4.5,va=PENV.p.f&&PENV.p.id===q.id;
-    if(s.r){const R=Math.abs(X(s.x+s.r)-x);c.save();c.beginPath();c.arc(x,z,R,0,6.3);c.fillStyle="rgba(214,168,60,.2)";c.fill();c.strokeStyle=MAPA.papel;c.lineWidth=grande?3:1.5;c.stroke();c.restore();}
-    else for(const [k,d] of [["#000",r+2],[MAPA.papel,r]]){c.fillStyle=k;c.beginPath();c.moveTo(x,z-d);c.lineTo(x+d,z);c.lineTo(x,z+d);c.lineTo(x-d,z);c.fill();}
+    const x=X(s.x),z=Z(s.z),va=PENV.p.f&&PENV.p.id===q.id,toca=mapaToca("pend");
+    if(s.r){const R=Math.abs(X(s.x+s.r)-x);c.save();c.beginPath();c.arc(x,z,R,0,6.3);c.fillStyle=toca?"rgba(214,168,60,.2)":"rgba(236,230,214,.1)";c.fill();c.strokeStyle=toca?MAPA.ocre:MAPA.papel;c.lineWidth=grande?3:1.5;c.stroke();c.restore();}
+    else(toca?mapaMeta:mapaOtra)(c,x,z,grande?1.7:1);
     if(grande&&!i){const t=va?q.nombre.toUpperCase()+" · "+s.nombre:"LO PENDIENTE DE "+q.nombre.toUpperCase();c.fillStyle=MAPA.papel;c.strokeText(t,x,z-14);c.fillText(t,x,z-14);}
   });
 }

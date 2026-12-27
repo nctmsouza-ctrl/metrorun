@@ -70,7 +70,7 @@ function comMapa(c,X,Z){
   for(let ci=0;ci<COMUNIDADES.length;ci++){
     if(!comGente(ci)||!comFama(ci))continue;const ali=comAliado(ci);
     const C=COMUNIDADES[ci].cfg,n=comNivel(ci),t=comGente(ci).nombre.toUpperCase()+" · "+(ali?"ALIADOS":["LOS BUSCAN","DESCONFÍAN","LOS RECONOCEN","LOS AYUDAN"][n+1]);
-    c.fillStyle=n<0?MAPA.oxido:n>0?MAPA.ocre:MAPA.polvo;c.strokeText(t,X(C.x),Z(C.z)+16);c.fillText(t,X(C.x),Z(C.z)+16);
+    c.fillStyle=n<0?MAPA.oxido:n>0?MAPA.papel:MAPA.polvo;c.strokeText(t,X(C.x),Z(C.z)+16);c.fillText(t,X(C.x),Z(C.z)+16);
   }
   c.fillStyle=MAPA.papel;dlgMapa(c,X,Z);
 }
