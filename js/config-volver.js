@@ -10,9 +10,10 @@ CONFIG.volver={
     tope:3, tramo:3, topeMax:7, // hasta cuánto sube · cada cuántos pendientes cerrados sube uno más · y el máximo
     paga:0.08,                  // XP de más al volver por cada salida seguida, sobre lo ganado en esa salida
     // lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó
-    compuerta:[{venda:1},{cartucho:1},{medkit:1},{molotov:2},{cartucho:1,energy:1},{antidoto:1,bengalaMano:2},{cartucho:2,medkit:1,molotov:2}],
-    sitio:{x:66.13,y:-6.85,z:-74.43,giro:-2.017,muro:0.385,r:1.6,lejos:3.4,cono:0.88,cartel:{x:-1.03,y:1.1,ancho:0.86}}, // el baúl donde lo deja, al pie de la escalera · m del centro al muro de los palotes · a cuántos m se toma sin mirarlo, y mirándolo (cono: coseno) · cartel: el cartón de lo que sigue, en m desde el baúl
-    sale:8, cierra:0.7, tapa:0.75, // s recién afuera en que, de espaldas a la compuerta, no se ofrece entrar · s que la tapa espera a la mano, y lo que tarda en caer
+    compuerta:[{venda:1},{cartucho:1},{medkit:1},{molotov:2},{cartucho:1,energy:1},{antidoto:1,bengalaMano:2}],
+    siempre:[{cartucho:2,medkit:1,molotov:2},{pieza:1,herram:1},{antidoto:1,energy:2,bengalaMano:2}], // con la racha en el máximo: se turnan, para que nunca toque lo mismo dos veces seguidas
+    sitio:{x:66.13,y:-6.85,z:-74.43,giro:-2.017,muro:0.385,r:1.6,lejos:3.4,cono:0.88,cartel:{x:-1.1,y:1.1,ancho:0.98,farol:[-1.1,1.5]}}, // el baúl donde lo deja, al pie de la escalera · m del centro al muro de los palotes · a cuántos m se toma sin mirarlo, y mirándolo (cono: coseno) · cartel: el cartón de lo que sigue y el farol colgado encima, en m desde el baúl
+    sale:8, cierra:0.7, tapa:0.75, raya:[0.35,0.55,1.6], // s recién afuera en que, de espaldas a la compuerta, no se ofrece entrar · s que la tapa espera a la mano, y lo que tarda en caer · raya: s hasta que se dibuja la nueva en el muro, lo que tarda y lo que dura su luz
     suerte:0.09                 // por cada salida seguida, probabilidad de que un mueble traiga además algo de valor
   },
   trae:5.5, // s que se ve lo que se tomó del baúl o de la mochila perdida (salToma)

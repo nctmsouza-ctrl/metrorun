@@ -46,7 +46,7 @@
 :is(#avanzada,.votoSala,#estanque,#salida) b{width:4.6em;flex:none;color:var(--polvo);font-weight:500}
 :is(#avanzada,#salida,#zonaModo,#pendModo,#encModo) div{height:.36em;margin:.6em 0 .3em;border-radius:1em;background:var(--falta)}
 :is(#avanzada,#salida,#zonaModo,#pendModo,#encModo) i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ocre)}
-:is(#avanzada,.votoSala,#estanque) small{display:block;min-height:1.3em;font-size:1.14em;line-height:1.3;color:var(--papel)}
+:is(#avanzada,.votoSala,#estanque) small{display:block;min-height:1.3em;font-size:1.14em;line-height:1.3;color:var(--papel);text-wrap:balance}
 .votoSala b{width:6.4em!important}
 #estanque:not([hidden]){--trazo:var(--agua)}
 /* lo que toca ahora (js/juego/ahora-vista.js): entra desde el lado y se va solo */
@@ -81,8 +81,8 @@
 #recogido small{display:block;font-size:.75em;line-height:1.1;color:var(--ocre)}
 /* lo que se acaba de tomar del baúl o de la mochila perdida */
 #trae{position:absolute;left:50%;top:9%;display:flex;flex-direction:column;align-items:center;padding:.8em 2em 1em;background:rgb(10 11 10/.66);border-top:.22em solid var(--ocre);color:var(--papel);pointer-events:none;animation:trae 5.5s both}
-#trae.solo{left:auto;right:26.5%;translate:50%;top:27%;max-width:11em;text-align:center;padding:.8em 1em 1em;margin-right:7em} /* al lado de la mira: al medio taparía los palotes del muro */
-#trae small{font:600 1.25em/1.1 var(--letrero)}#trae p{display:flex;gap:.6em;margin:.6em 0 .65em}#trae em:only-child{width:7em;height:7em;background:radial-gradient(rgb(224 176 70/.42),transparent 70%)}#trae strong{font:700 1.5em/1.1 var(--letrero);color:var(--ocre)}#trae em{animation:salidaCae .35s .12s both}#trae em:nth-child(2){animation-delay:.24s}#trae em:nth-child(3){animation-delay:.36s}#trae em:nth-child(4){animation-delay:.48s}#trae em:nth-child(5){animation-delay:.6s}
+#trae.solo{left:auto;right:1.6em;top:42%;translate:50% 0;width:18em;box-sizing:border-box;text-align:center;padding:.8em 1em 1em} /* a la derecha, bajo la misión: no tapa el baúl, la mano ni los palotes */
+#trae small{font:600 1.25em/1.1 var(--letrero)}#trae .riesgo{margin-top:.7em;font-size:1.25em}#trae p{display:flex;gap:.6em;margin:.6em 0 .65em}#trae em:only-child{width:7em;height:7em;background:radial-gradient(rgb(224 176 70/.42),transparent 70%)}#trae em:only-child u{display:none} /* la cantidad ya va en el nombre */#trae strong{font:700 1.5em/1.1 var(--letrero);color:var(--ocre)}#trae em{animation:salidaCae .35s .12s both}#trae em:nth-child(2){animation-delay:.24s}#trae em:nth-child(3){animation-delay:.36s}#trae em:nth-child(4){animation-delay:.48s}#trae em:nth-child(5){animation-delay:.6s}
 @keyframes trae{0%{opacity:0;transform:translate(-50%,-1em)}6%,90%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-.6em)}}
 /* cuánto aire le queda a Hernán (js/juego/hernan-vista.js) */
 #aireHernan:not([hidden]){width:13.5em}

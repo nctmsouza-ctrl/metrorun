@@ -156,7 +156,7 @@ function redAdjuntar(m){
   cicloAdjuntar(m);if(!LINT.on)m.l=0; // sin linterna las polillas no me ven
   if(ZR.ruido){m.r=ZR.ruido;ZR.ruido=0;}
   if(ZR.tiros.length)m.s=ZR.tiros.splice(0,12);
-  if(ZR.cura){m.b=ZR.cura;ZR.cura=0;}
+  if(ZR.cura&&performance.now()-(ZR.curo||-1e9)>CONFIG.red.curaMs+200){m.b=ZR.cura;ZR.cura=0;ZR.curo=performance.now();}
   if(AR.id!==ZR.arma)m.a=ZR.arma=AR.id;
   gestosAdjunta(m); // golpes, recargas y curas, para que los demás los vean (js/juego/red-gestos.js)
   if(trajeMio()!==ZR.traje)m.w=ZR.traje=trajeMio(); // el traje que llevo: los demás me ven con él

@@ -32,7 +32,7 @@ const AGARRE=(()=>{
   const PORTE={
     largo:{rep:{p:[0.06,-0.16,-0.24],r:[-0.25,0.95,0]},cor:{p:[0.05,-0.09,-0.2],r:[0.55,0.95,0]},sig:{p:[0.07,-0.08,-0.25],r:[0.45,0.5,0]},rec:{p:[0.09,-0.02,-0.27],r:[0.42,0.45,-0.3]},ap:"culata"},
     corto:{rep:{p:[0.06,-0.16,-0.245],r:[-0.25,0.85,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},sig:{p:[0.07,-0.08,-0.255],r:[0.45,0.45,0]},rec:{p:[0.08,0.01,-0.28],r:[0.5,0.4,-0.3]},ap:{piv:[0.1,0.13,0],off:[0,-0.06,-0.3]}},
-    una:{rec:{p:[0.035,0.02,-0.265],r:[0.55,0.35,-0.2]},ap:{piv:[0.005,0.36,-0.02],off:[0,-0.02,-0.42]}},
+    una:{rec:{p:[0.035,0.02,-0.265],r:[0.55,0.35,-0.2]},ap:{piv:[0.005,0.46,-0.02],off:[0,-0.02,-0.45]}},
     suelta:{}, // en una mano, sin porte: sigue al brazo (herramientas cortas, lanzables)
     golpe:{rep:{p:[-0.015,-0.14,-0.215],r:[0.9,0.6,0]}}};
   const v3=a=>new THREE.Vector3(a[0],a[1],a[2]),nor=a=>v3(a).normalize();
@@ -269,7 +269,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
     const ap=P.ap;
     if(ap==="culata"){const b=AGARRE.bolsillo,c=A.cul||[0.01,0.3];W.v.set(0,-c[0],-c[1]).applyQuaternion(W.qa);W.v.x+=(AR.sh0?AR.sh0.x:8.2*V)+b[0];W.v.y+=8.5*V+b[1];W.v.z+=b[2];}
     else W.v.set(ap.off[0],ap.off[1],ap.off[2]).applyQuaternion(W.qa).add(Q.v.set(ap.piv[0],ap.piv[1],ap.piv[2]));
-    Q.v.set(0,0,0.02*(K.patada||0)).applyQuaternion(W.qa);W.v.add(Q.v);
+    Q.v.set(0,-(K.pisaAp||0),0.02*(K.patada||0)).applyQuaternion(W.qa);W.v.add(Q.v);
     if(P0){W.q.slerp(W.qa,w);W.G.lerp(W.v,w);}else{W.q.copy(W.qa);W.G.copy(W.v);}
   }
   if(K.acc){ // saltando y cayendo, el arma llega tarde; al recibir el golpe el cañón sube, para no clavarlo en el suelo
