@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 184 KB, 1636 líneas
+## js/config.js — 184 KB, 1637 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -905,9 +905,9 @@ _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
 `CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:132` `peloPartes:140` `peloAlisa:150` `peloHebras:162` `peloMat:169` `bigoteNace:178` `bigotePega:200` `peloArma:205` `peloPone:211` `peloViste:252`
 
-## js/juego/cabeza.js — 35 KB, 260 líneas
+## js/juego/cabeza.js — 35 KB, 263 líneas
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
-`CABEZA:8` `CABEZA_BAJA:9` `CABEZA_TIPO:10` `cabezaAbre:12` `CABEZA_PIEL:18` `cabezaPide:19` `cabezaPiel:26` `cabezaRasgos:29` `cabezaForma:34` `cabezaJunta:48` `cabezaAros:60` `cabezaPanuelo:68` `cabezaPone:106` `cabezaRef:142` `cabezaCierra:144` `cabezaRaices:152` `cabezaDe:159` `CAB_V:160` `cabezaParte:229` `cabezaMat:235` `cabezaViste:257`
+`CABEZA:8` `CABEZA_ARCO:9` `CABEZA_BAJA:10` `CABEZA_TIPO:11` `cabezaAbre:13` `CABEZA_PIEL:19` `cabezaPide:20` `cabezaPiel:27` `cabezaRasgos:30` `cabezaForma:35` `cabezaJunta:49` `cabezaAros:61` `cabezaPanuelo:69` `cabezaPone:107` `cabezaRef:145` `cabezaCierra:147` `cabezaRaices:155` `cabezaDe:162` `CAB_V:163` `cabezaParte:232` `cabezaMat:238` `cabezaViste:260`
 
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
@@ -1642,9 +1642,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 38 KB, 334 líneas
+## js/juego/golpes-vista.js — 39 KB, 339 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `da:67` `mana:94` `jefeHiere:98` `dobla:101` `latigo:118` `frente:123` `acusa:133` `secuela:138` `miembro:147` `duele:152` `encoge:157` `tres:167` `pose:178` `cara:187` `rebota:196` `renguea:198` `jefeDobla:206` `cede:223` `repone:232` `cediendo:233` `empuja:239` `flaquea:244` `vence:246` `endereza:251` `corteDe:255` `vivo:256` `suelta:262` `arranca:277` `mocho:283` `trozoHuesos:284` `muere:290` `mochoCaido:297` `pedazos:304` `trozoPaso:312` `upd:320`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `da:67` `mana:99` `jefeHiere:103` `dobla:106` `latigo:123` `frente:128` `acusa:138` `secuela:143` `miembro:152` `duele:157` `encoge:162` `tres:172` `pose:183` `cara:192` `rebota:201` `renguea:203` `jefeDobla:211` `cede:228` `repone:237` `cediendo:238` `empuja:244` `flaquea:249` `vence:251` `endereza:256` `corteDe:260` `vivo:261` `suelta:267` `arranca:282` `mocho:288` `trozoHuesos:289` `muere:295` `mochoCaido:302` `pedazos:309` `trozoPaso:317` `upd:325`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
