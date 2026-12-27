@@ -14,7 +14,7 @@ evaluar(`redServidor();var w,js,sala=(n=1)=>{w=redMundoNuevo();js=Array.from({le
 const A = evaluar(`(()=>{const mal=[],I=CONFIG.inventario.piezas,hay=(d,c)=>{for(const [id,n] of Object.entries(c))if(cicloKilos(id)<0||!I[id]||!(n>0))mal.push(d+":"+id);};
   TAL_.cuesta.forEach((c,i)=>c&&hay("nivel"+i,c));for(const m in TAL_.mods){hay(m,TAL_.mods[m].cuesta);for(const id of TAL_.mods[m].en)if(!ARMAS[id]||!!ARMAS[id].mun===!!TAL_.mods[m].cambia?.empuje||!TAL_.dura[id])mal.push(m+":"+id);}
   for(const r of TAL_.hace){hay("hace",{[r.id]:r.n});hay("hace "+r.id,r.cuesta);if(r.cuesta[r.id])mal.push(r.id);}for(const id in TAL_.dura)if(!ARMAS[id])mal.push(id);
-  const n={};for(const o in OFI_){const q=OFI_[o];n[o]=q.cambia.length;for(const c of q.cambia){hay(o,c.da);hay(o,c.por);}for(const e of q.encargos){hay(o,e.pide);hay(o,e.da);}}
+  const n={};for(const o in OFI_){const q=OFI_[o];n[o]=q.cambia.length;for(const c of q.cambia){hay(o,c.da);hay(o,c.por);}for(const e of q.encargos){hay(o,e.da);}}
   for(const t of ["scrap","polvora","rota"])if(!Object.values(LOOT_TABLES).some(L=>L.some(x=>x.id===t)))mal.push("sin botín "+t);return{mal,n};})()`);
 prueba('tablas', !A.mal.length && Object.keys(A.n).length >= 2 && Object.values(A.n).every(n => n >= 2 && n <= 10), A);
 
@@ -52,13 +52,12 @@ const D = evaluar(`(()=>{sala();const k=NOC.k,oye=(r,d,noche)=>{NOC.k=noche;NOIS
   const R=ARMAS.pistol.ruido,S=armaCon("pistol",{g:{},m:{pistol:["silenciador"]}}).ruido,r={dia:[oye(R,R-5,0),oye(S,R-5,0),oye(S,S-2,0),oye(R,R*1.2,0)],noche:[oye(R,R*1.2,1),oye(S,R*0.8,1)]};NOC.k=k;NOISES.length=0;return r;})()`);
 prueba('ruido', D.dia.join() === 'true,false,true,false' && D.noche.join() === 'true,false', D);
 
-// (e) trueque: solo con quien está en el refugio y al lado; el encargo, una vez y con XP para todos; el rescate abre la tienda
+// (e) trueque: solo con quien está en el refugio y al lado (los encargos, en encargos.js); el rescate abre la tienda
 const E = evaluar(`(()=>{const [a,b]=sala(2),A=w.alijo,r={gente:A.gente.join()},ar=OFI_.mecanico,xp=j=>j.prog.lvl*1e6+j.prog.xp;A.gente.push("mecanico");A.stock={...ar.cambia[0].por};r.lejos=0;a.st.x=20;r.lejos=da(usa(a,"cambia","mecanico:0"));
   en(a,ar);r.trato=da(usa(a,"cambia","mecanico:0"));r.pago=Object.keys(A.stock).length;r.sin=da(usa(a,"cambia","mecanico:0"));
-  const x=[xp(a),xp(b)];A.stock={...ar.encargos[0].pide};r.encargo=da(usa(a,"encargo","mecanico"));usa(a,"nada","");r.xp=[xp(a)>x[0],xp(b)>x[1]];A.stock={...ar.encargos[0].pide};r.otra=da(usa(a,"encargo","mecanico"));
   const m=OFI_.medica;en(a,m);A.stock={...m.cambia[0].por};r.noEsta=da(usa(a,"cambia","medica:0"));r.rescata=[sobrevivienteRescata(w,"medica"),sobrevivienteRescata(w,"medica"),sobrevivienteRescata(w,"__proto__")];w.mis.ev.length=0;r.esta=da(usa(a,"cambia","medica:0"));return r;})()`);
 const daDe = q => Object.entries(evaluar(q)).map(([i, n]) => i + n).join();
-prueba('trueque', E.gente === '' && E.lejos === '' && E.trato === daDe('OFI_.mecanico.cambia[0].da') && E.pago === 0 && E.sin === '' && E.encargo === daDe('OFI_.mecanico.encargos[0].da') && E.xp.join() === 'true,true' && E.otra === '' && E.noEsta === '' && E.rescata.join() === 'true,false,false' && E.esta === daDe('OFI_.medica.cambia[0].da'), E);
+prueba('trueque', E.gente === '' && E.lejos === '' && E.trato === daDe('OFI_.mecanico.cambia[0].da') && E.pago === 0 && E.sin === '' && E.noEsta === '' && E.rescata.join() === 'true,false,false' && E.esta === daDe('OFI_.medica.cambia[0].da'), E);
 
 // (e2) Catalina limpia el cartucho más gastado del alijo por una venda; uno con más aire no, y sin venda tampoco
 const H = evaluar(`(()=>{const [a]=sala(),A=w.alijo,m=OFI_.medica,r={},va=()=>usa(a,"limpia","medica").filter(e=>e.t==="saca").map(e=>[e.id,e.n,e.cart].join()).join("|");en(a,m);A.stock={cartucho:3,venda:2};A.cart=[200,0,90];r.sinElla=va();A.gente.push("medica");

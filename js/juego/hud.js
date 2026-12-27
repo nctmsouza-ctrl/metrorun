@@ -278,7 +278,7 @@ function startGame(resume=false){
   $("start").style.display="none";started=true;lockPtr();
   setTimeout(prepararRefugio,4000);
   cicloEmpezar(resume);
-  avanzadasEmpezar();conductorEmpezar();ZONV.p=MISR.zona=nuevaZona();PENV.p=MISR.pend=nuevoPend();salidaNueva();ZONV.d=nuevoDescanso();rubenRadioNueva();
+  avanzadasEmpezar();conductorEmpezar();ZONV.p=MISR.zona=nuevaZona();PENV.p=MISR.pend=nuevoPend();ENCV.p=MISR.enca=nuevosEncargos();salidaNueva();ZONV.d=nuevoDescanso();rubenRadioNueva();
   if(typeof backpack!=="undefined"&&backpack){
     const sv=resume&&typeof GS!=="undefined"?GS.load():null;
     const bolsa=PJ.en?PJ.en.bag:sv?.bag; // la mochila es del personaje: entra con ella a cualquier partida

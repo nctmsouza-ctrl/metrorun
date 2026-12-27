@@ -38,8 +38,8 @@
 :is(#avanzada,.votoSala,#estanque,#salida) h3{margin:0 0 .4em;font:700 1.35em/1.1 var(--letrero);color:var(--papel)}
 :is(#avanzada,.votoSala,#estanque,#salida) p{display:flex;gap:.8em;margin:.25em 0}
 :is(#avanzada,.votoSala,#estanque,#salida) b{width:4.6em;flex:none;color:var(--polvo);font-weight:500}
-:is(#avanzada,#salida,#zonaModo,#pendModo) div{height:.36em;margin:.6em 0 .3em;border-radius:1em;background:var(--falta)}
-:is(#avanzada,#salida,#zonaModo,#pendModo) i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ocre)}
+:is(#avanzada,#salida,#zonaModo,#pendModo,#encModo) div{height:.36em;margin:.6em 0 .3em;border-radius:1em;background:var(--falta)}
+:is(#avanzada,#salida,#zonaModo,#pendModo,#encModo) i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ocre)}
 :is(#avanzada,.votoSala,#estanque) small{display:block;min-height:1.3em;font-size:.95em;color:var(--ocre)}
 .votoSala b{width:6.4em!important;color:var(--ocre)!important}
 #estanque:not([hidden]){--trazo:var(--agua)}
@@ -60,11 +60,11 @@
 #triunfo:not([hidden]){position:absolute;left:71.5%;top:4.6em;width:46em;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;color:var(--papel);font:500 1em/1.2 var(--letrero);text-shadow:var(--halo);animation:triunfo 4.6s linear both}
 #triunfo::before{content:"";position:absolute;z-index:-1;inset:-5em -10em -4em;background:radial-gradient(closest-side,rgb(10 11 10/.8),rgb(10 11 10/.55) 55%,transparent)}
 @keyframes triunfo{0%{opacity:0}6%,91%{opacity:1}100%{opacity:0}}
-#triunfo small{font-size:1.5em;color:var(--polvo)}#triunfo h2{margin:.02em 0 .12em;font:700 7.6em/1 var(--letrero);color:var(--ocre);animation:salidaCae .4s .15s cubic-bezier(.2,1.6,.4,1) both}#triunfo>span{margin-top:1.15em;font-size:1.6em;font-weight:600}
+#triunfo small{font-size:1.5em;color:var(--polvo)}#triunfo h2{margin:.02em 0 .12em;font:700 7.6em/1 var(--letrero);color:var(--ocre);animation:salidaCae .4s .15s cubic-bezier(.2,1.6,.4,1) both}#triunfo>span{margin-top:.75em;font-size:1.6em;font-weight:600}
 #triunfo .via{position:relative;width:34em;height:.62em;margin:1em 0 0;border-radius:1em;background:var(--falta)}#triunfo .via i{display:block;height:100%;border-radius:inherit;background:var(--ocre)}
 #triunfo .via b{position:absolute;top:50%;left:0;width:1.5em;margin:-.95em;font:700 1.45em/1.5 var(--letrero);text-align:center;border-radius:50%;background:var(--tunel);box-shadow:0 0 0 .18em var(--ocre)}#triunfo .via b+b{left:100%;color:var(--polvo);box-shadow:0 0 0 .18em var(--polvo)}
 #triunfo p{display:flex;gap:.9em;margin:1.1em 0 0}#triunfo em u{font-size:1.7em}#triunfo em{width:6.4em;height:6.4em;background:rgb(10 11 10/.72);animation:salidaCae .3s 1.5s both}#triunfo figure:nth-child(2) em{animation-delay:1.8s}#triunfo figure:nth-child(3) em{animation-delay:2.1s}
-#triunfo em.si{box-shadow:0 0 0 .2em var(--ocre)}#triunfo figure{margin:0;width:11em;display:flex;flex-direction:column;align-items:center}#triunfo figcaption{margin-top:.35em;font-size:1.35em;font-weight:600;line-height:1.1;text-align:center}#triunfo figcaption small{display:block;font-size:.95em;font-weight:500}#triunfo figcaption .si{font-weight:700;color:var(--ocre)}#triunfo>small~small{margin-top:.3em}
+#triunfo em.si{box-shadow:0 0 0 .2em var(--ocre)}#triunfo figure{margin:0;width:11em;display:flex;flex-direction:column;align-items:center}#triunfo figcaption{margin-top:.35em;font-size:1.35em;font-weight:600;line-height:1.1;text-align:center}#triunfo figcaption small{display:block;font-size:.95em;font-weight:500;color:var(--papel)}#triunfo figcaption .si{font-weight:700;color:var(--ocre)}#triunfo>small~small{margin-top:.3em}
 #stage:has(>#triunfo:not([hidden]))>:is(#mmLugar,#cross,#skills){opacity:0}#stage:has(>#salida:not([hidden]))>:is(#mmLugar,#skills,#arma),#stage:has(>#triunfo:not([hidden]))>#arma{opacity:0}body:has(#triunfo:not([hidden])) #pista{opacity:0}body:has(#salida:not([hidden])) #pista{left:84.5%;bottom:26%}#stage:has(>#triunfo:not([hidden]))>#toast{top:62%}
 #stage:has(>:is(#avanzada,.votoSala,#estanque):not([hidden]))>#salida{display:none}
 #recogido small{display:block;font-size:.75em;line-height:1.1;color:var(--ocre)}
