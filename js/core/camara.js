@@ -75,14 +75,14 @@ function updFpArma(dt,hv){
   g.rotation.set(r*0.3+RV.sale*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)-r*0.5*E.ladeo-RV.sale); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
   if(I.tipo==="golpe")golpeFP(g,dt); // el fierro en alto, y cada golpe cruza la pantalla a su manera (cuerpo-cuerpo.js)
   {const u=(1-a)*suave((cam.pitch-0.7)/0.6);g.position.y+=CONFIG.primera.cuerpo.alzaArma*u;g.rotation.x+=CONFIG.primera.cuerpo.ladeaArma*(1-a)*suave((cam.pitch-0.95)/0.4);} // mirando a los pies, el arma se levanta para no meterse en la guata
-  gestoArma(g);tocaArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
+  gestoArma(g);habArmaFP(g);tocaArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
   { // en el refugio las armas van guardadas: baja y con el cañón al suelo, salvo si la está recargando o usa las manos
     const B=CONFIG.primera.refugio,k=fpArma.baja=(fpArma.baja??0)+((zonaCombate()||a>0.1?0:1)-(fpArma.baja??0))*(1-Math.exp(-B.pasa*dt)),w=k*(1-clamp(r,0,1));
     g.position.x+=B.arma[0]*w;g.position.y+=B.arma[1]*w;g.position.z+=B.arma[2]*w;g.rotation.x+=B.arma[3]*w;g.rotation.y+=B.arma[4]*w;}
   retroVista(g,a,hv,I.tipo==="dos"); // retroceso, respiración, pasos y giros (js/juego/retroceso.js)
   ARMAS3D.tensar(g,armaCargada()>0);
   // los brazos del personaje con las manos puestas en el arma (personajes-agarre.js); sin modelo de agarre quedan las manos sueltas de antes
-  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,Math.max(AR.golpeT,AR.carga),a));recBala(fpBrazos.K,g,RV);manoCerrojo(g);gestoManos(fpBrazos.K,true);tocaManos(fpBrazos.K,true);
+  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,Math.max(AR.golpeT,AR.carga),a));recBala(fpBrazos.K,g,RV);manoCerrojo(g);gestoManos(fpBrazos.K,true);habManoFP(fpBrazos.K,dt);tocaManos(fpBrazos.K,true);
 }
 scene.add(camera);
 function setFP(v){
@@ -181,7 +181,7 @@ function updCamera(dt,inp){
     if(s.onGround&&!fpG&&fpVy<-4)fpDip=Math.min(0.28,-fpVy*0.014);fpG=s.onGround;fpVy=s.vy;fpDip*=Math.exp(-9*dt);
     fpEye+=((s.inmovil?0.4:s.sliding?0.82:s.sigilo?CONFIG.sigilo.ojos:1.48)-fpEye)*Math.min(1,(s.sliding?14:10)*dt);
     const ox=Math.cos(cam.yaw)*CARR.x,oz=-Math.sin(cam.yaw)*CARR.x;
-    camera.position.set(IP.x+ox,IP.y+fpEye+CARR.y-fpDip+tiembla(1)*sh,IP.z+oz);
+    camera.position.set(IP.x+ox,IP.y+fpEye+CARR.y-fpDip-habOjo(dt)+tiembla(1)*sh,IP.z+oz);
     camera.lookAt(IP.x+ox-dx,camera.position.y-dy,IP.z+oz-dz);
     {
       const fl=Math.hypot(dx,dz)||1,fx=-dx/fl,fz=-dz/fl,str=(s.vx*(-fz)+s.vz*fx)/P.sprintSpeed;
@@ -231,8 +231,8 @@ useCur=best;
   rain.visible=hasWeather&&!inInt&&!(typeof TORMENTA!=="undefined"&&TORMENTA.k>0.6); // en la tormenta de arena del Templo no llueve
   }
 // humo de los incendios: un solo THREE.Points (antes: 1 Sprite + 1 SpriteMaterial por bocanada, hasta 150)
-let SMK=null;
-function mkSmoke(){const n=SMOKE.length*5,g=new THREE.BufferGeometry();
+let SMK=null;const HUMO_N=16; // bocanadas por fuego: con cinco se veían como bolas sueltas
+function mkSmoke(){const n=SMOKE.length*HUMO_N,g=new THREE.BufferGeometry();
   g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute("aSize",new THREE.BufferAttribute(new Float32Array(n),1).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute("aAlpha",new THREE.BufferAttribute(new Float32Array(n),1).setUsage(THREE.DynamicDrawUsage));
@@ -278,10 +278,8 @@ function updFX(dt){const t=tAmb;updFuego(t);
   const P=SMK.geometry.attributes.position.array,Z=SMK.geometry.attributes.aSize.array,A=SMK.geometry.attributes.aAlpha.array;
   let j=0;
     for(const f of SMOKE){const near=Math.abs(f.x-st.x)<420&&Math.abs(f.z-st.z)<420;
-    for(const p of f.sp){if(!near){A[j++]=0;
-    continue;
-    }const u=(t*0.05+p.ph)%1;
-      P[j*3]=f.x+p.dx*u*6+u*u*14;P[j*3+1]=f.y+u*46*f.s;P[j*3+2]=f.z+p.dx*u*3;Z[j]=(3+u*17)*f.s;A[j]=0.55*(1-u)*Math.min(1,u*5);j++;}}
+    for(let i=0;i<HUMO_N;i++){if(!near){A[j++]=0;continue;}const p=f.sp[i%f.sp.length],u=(t*0.05+(i+p.ph*0.9)/HUMO_N)%1,a=i*2.4+f.x,q=u*u;
+      P[j*3]=f.x+Math.cos(a)*u*3.2+q*17+Math.sin(t*0.3+a+u*7)*u*1.6;P[j*3+1]=f.y+u*46*f.s;P[j*3+2]=f.z+Math.sin(a)*u*3.2+q*8;Z[j]=(2.2+u*21)*f.s;A[j]=0.34*(1-u)*(1-u)*Math.min(1,u*9);j++;}}
     SMK.material.uniforms.uScale.value=RH*0.5*camera.projectionMatrix.elements[5];
     for(const k of ["position","aSize","aAlpha"])SMK.geometry.attributes[k].needsUpdate=true;}
   }

@@ -23,7 +23,7 @@ const SS_E={id:35,r:[68,-158,122,-120],F:[0.2,4.1],T:7.9,P:[[SS_A,SS_B,SS_C],[SS
   fuera(){const C=SUC,y=0.2,B=C3(0xd9d8d2),Q=C3(0x2f9fb0),[w,s,e,n]=SS_A,TA=4.9,TB=8.8;
     // frente: ventanas con cortina a los lados y acceso al centro
     const A=[-145.6,-137.4],vE=[[-156.6,-153],[-151.6,-147.4],[-135.4,-131.6],[-130,-126.4],[-125,-121.4]].map(v=>[...v,1,2.9]);pyMuro("stuc","e",e,s,n,y,TA,[[...A,y,3.1],...vE],B,0.3);vE.forEach((v,i)=>i%2?suCortina("e",e,...v,C3(0xa4a8a8)):suVentana("e",e,...v,350+i));
-    cpAcceso("e",e,...A,y,3.1,-143.2,-139.8);const F=pySal("e",e);F(s,A[0]-1.7,3.2,4,0,0.12,"lac",Q);F(A[1]+1.7,n,3.2,4,0,0.12,"lac",Q);for(const [a,b] of [[A[0]-1.9,A[0]],[A[1],A[1]+1.9]])F(a,b,0.15,4.6,0,0.7,"stuc",Q,true);F(A[0]-1.9,A[1]+1.9,3.3,4.9,0,0.55,"stuc",B);cpLetra("e",e+0.53,-144.4,3.75,5.4,0.75,Q);F(A[0],A[1],3.1,3.3,0,1.5,"met",C.alum);
+    cpAcceso("e",e,...A,y,3.1,-143.2,-139.8);const F=pySal("e",e);F(s,A[0]-1.7,3.2,4,0,0.12,"lac",Q);F(A[1]+1.7,n,3.2,4,0,0.12,"lac",Q);for(const [a,b] of [[A[0]-1.9,A[0]],[A[1],A[1]+1.9]])F(a,b,0.15,4.6,0,0.7,"stuc",Q,true);F(A[0]-1.9,A[1]+1.9,3.3,4.9,0,0.55,"stuc",B);cpLetraSalud("e",e+0.53,-144.4,3.75,5.4,0.75,Q);F(A[0],A[1],3.1,3.3,0,1.5,"met",C.alum);
     pyBC("conc",e,-145.6,e+1.6,-137.4,0,0.18,C.horm);suReja(e+2.4,-157.6,e+2.4,-147.6,0.15,1.1,C.alum,0.5);suReja(e+2.4,-135.4,e+2.4,-120.4,0.15,1.1,C.alum,0.5);
     // cuerpo vidriado sobre el techo de adelante
     const vB=[[-152,-131,5.4,7.8]];pyMuro("stuc","e",SS_B[2],SS_B[1],SS_B[3],TA-0.6,TB,vB,B,0.3);suVentana("e",SS_B[2],...vB[0],380,C.alum);pyMuro("stuc","e",SS_B[2],SS_B[1],SS_B[3],4.1,TA-0.6,[],B,0.3);

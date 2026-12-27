@@ -11,11 +11,16 @@ const ACAB_COLOR=`float acL=1.-smoothstep(6.,22.,length(vViewPosition));float ac
 float acS=smoothstep(.5,.84,acN(vAcab*3.4+20.)*.42+acN(vAcab*19.+4.)*.34+acF*.24);
 diffuseColor.rgb*=mix(1.08,.76,smoothstep(.22,.82,acG))*(1.+(acF-.5)*.16);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(.05,.036,.024),acS*.5);`,
   ACAB_RUGO=`roughnessFactor=clamp(roughnessFactor+(acG-.45)*.34+acS*.22+(acF-.5)*.1,.08,1.);`;
+// nada queda blanco ni parejo después de años al sol: lo claro se pone crema y los colores se apagan un poco (paredes, letreros y todo lo pintado del mapa)
+const CLARO_VIEJO="diffuseColor.rgb*=mix(vec3(1.),vec3(.68,.65,.575),smoothstep(.5,.92,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b))));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.99,.96,.88)*dot(diffuseColor.rgb,vec3(.3,.59,.11)),.13);";
 function acabadoSombrea(s,mundo){if(s.vertexShader.includes("vAcab"))return; // ya lo lleva
   s.vertexShader="varying vec3 vAcab;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
 {mat4 acM=modelMatrix;
 #ifdef USE_INSTANCING
 acM=acM*instanceMatrix;
+#endif
+#ifdef USE_BATCHING
+acM=acM*batchingMatrix;
 #endif
 vAcab=${mundo?"(acM*vec4(position,1.)).xyz":"position*vec3(length(acM[0].xyz),length(acM[1].xyz),length(acM[2].xyz))+7."};}`);
   s.fragmentShader="varying vec3 vAcab;\n"+ACAB_RUIDO+s.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+ACAB_COLOR).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\n"+ACAB_RUGO);}

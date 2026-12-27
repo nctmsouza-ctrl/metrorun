@@ -2,7 +2,7 @@
    palmeras fénix, uno por uno donde los muestra la foto aérea; cerca de un tercio están secos. Azar propio por árbol. Script clásico. */
 "use strict";
 function pzAlcorque(x,z,y,r){ // taza con solera y rejilla a medio robar
-  pzPiso("G",[[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]],y+0.012,0x3c3226);for(const [a,b,w,d] of [[0,-r,r*2+0.12,0.1],[0,r,r*2+0.12,0.1],[-r,0,0.1,r*2],[r,0,0.1,r*2]])pzCaja("PZ_HOR",x+a,y,z+b,w,0.05,d,0,0x8c887e,{sinBase:true});
+  pzPiso("G",[[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]],y+0.012,0x9c8569);for(const [a,b,w,d] of [[0,-r,r*2+0.12,0.1],[0,r,r*2+0.12,0.1],[-r,0,0.1,r*2],[r,0,0.1,r*2]])pzCaja("PZ_HOR",x+a,y,z+b,w,0.05,d,0,0x8c887e,{sinBase:true});
 }
 const pzTrozo=(a,b,r0,r1,n,seco)=>{if(!SIN_DIBUJO){const q=QFINO;QFINO=r0<0.13?1:0;woodSeg(a[0],a[1],a[2],b[0],b[1],b[2],r0,r1,n,seco?"B|1":"B|0");QFINO=q;}};
 // árbol de copa (el dibujo, en arboles.js). tipo: 0 plátano (ancho), 1 quillay (cerrado y oscuro), 2 seco

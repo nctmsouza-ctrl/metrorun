@@ -236,7 +236,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
   const corre=clamp((hv-7.5)/2,0,1),golpea=I.tipo==="golpe"&&K.golpeK>0;
   const rv=K.rv,remata=rv&&rv.id===K.arma&&rv.fin<ACC_.recarga.remata; // al terminar no la baja de inmediato: la bombeo se bombea arriba
   K.recW=(K.recW||0)+(((r>0||remata)&&P.rec?1:0)-(K.recW||0))*k*(r>0?1:0.6);K.golpeW=(K.golpeW||0)+((golpea?1:0)-(K.golpeW||0))*(golpea?Math.min(1,k*2):k*0.6);
-  K.corW=(K.corW||0)+(corre-(K.corW||0))*k;
+  K.corW=(K.corW||0)+(corre-(K.corW||0))*k*(corre>(K.corW||0)?CONFIG.carrera.nivel.sube:1);
   // cuánto manda el agarre: las armas que se llevan a dos manos, siempre; la pistola, al apuntar o recargar; el tubo suelta la izquierda al golpear y al correr
   const base=!P.rep&&!P.ap?0:P.rep?K.llevaW:K.llevaW*Math.max(w,K.recW),pesoR=clamp(base*(1-K.golpeW)*(P.cor||!P.rep?1:1-K.corW),0,1);
   // giro del arma cuando va suelta en la mano: la pistola sigue al antebrazo; el tubo cruza el puño
@@ -249,6 +249,9 @@ function poseArmaIK(s,hv,dt,K,I,k){
   if(P0){_porte(P0,W.q,W.G);const f=P.rep&&K.clave&&(AGARRE.afuera[K.clave.replace("@100","@")]||AGARRE.afuera[K.clave.split("@")[0]]);if(f){W.G.x+=f[0];W.G.y+=f[1];W.G.z+=f[2];}}
   if(P.sig&&K.agaW>0.01){_porte(P.sig,W.qa,W.v);W.q.slerp(W.qa,K.agaW);W.G.lerp(W.v,K.agaW);} // agachado: el arma lista al frente
   if(P.cor&&K.corW>0.01){_porte(P.cor,W.qa,W.v);W.G.y+=0.012*Math.sin(2*(s.phase||0));W.q.slerp(W.qa,K.corW);W.G.lerp(W.v,K.corW);}
+  if(P.cor){ // el tronco se echa adelante al correr y atrás al frenar: el arma lo compensa en parte, si no apunta al suelo o pasa sobre la cabeza
+    const N=CONFIG.carrera.nivel,q=N.cuanto*(1-w)*(1-(K.agaW||0))*(1-K.recW)*(1-(K.ruedaW||0))*(K.acc&&K.acc.aire?0:1);K.nivW=(K.nivW||0)+(q-(K.nivW||0))*k;
+    if(K.nivW>0.01)W.q.premultiply(W.qa.setFromAxisAngle(Q.X,clamp((N.corre*K.corW-Math.asin(clamp(W.v.set(0,0,-1).applyQuaternion(Q.c).y,-1,1)))*K.nivW,-N.tope,N.tope)));}
   if(K.ruedaW>0.01&&I.tipo==="dos"){_porte(AGARRE.PORTE_RUEDA,W.qa,W.v);W.q.slerp(W.qa,K.ruedaW);W.G.lerp(W.v,K.ruedaW);} // rodando: atravesada contra la guata
   if(P.rec&&K.recW>0.01){if(P.rec!==P0){_porte(P.rec,W.qa,W.v);W.q.slerp(W.qa,K.recW);W.G.lerp(W.v,K.recW);}
     if(K.acc&&rv){const R=ACC_.recarga,b=(rv.baja||0)*K.recW,y=K.acc.y.x*R.arma;W.q.premultiply(W.qa.setFromAxisAngle(Q.X,R.busca*b-y*4)).multiply(W.qa.setFromAxisAngle(_ejeZ,-R.muestra*rv.mano*K.recW));W.G.y-=0.02*b+y;}} // mientras busca lo nuevo, el cañón sube; con cada tirón el arma acusa el golpe
