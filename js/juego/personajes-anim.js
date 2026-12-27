@@ -346,7 +346,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   armL.el.rotation.x=C.elL;
   armR.el.rotation.x=C.elR;
   armL.wr.rotation.x=C.wrL;
-  armR.wr.rotation.x=C.wrR;
+  armR.wr.rotation.x=C.wrR;reposoPalma(K);
   hips.rotation.set(C.hipsRX,C.hipsRY,C.hipsRZ);
   hips.position.x=C.hipsX;
   spine.rotation.set(C.spRX,0,C.spRZ);
