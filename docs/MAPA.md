@@ -28,6 +28,9 @@ _números de cada modo_
 
 ## js/config-encargos.js — 6 KB, 61 líneas
 
+## js/config-gestos.js — 10 KB, 133 líneas
+_por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodilla contraria_
+
 ## js/config-gente.js — 4 KB, 63 líneas
 _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que no salen aquí, con la de siempre_
 
@@ -872,9 +875,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 37 KB, 557 líneas
+## js/juego/personajes-anim.js — 37 KB, 559 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:355` `actitud:375` `SOSTEN:398` `correBrazos:400` `brazosArma:401` `poseArma:434` `_ikFK:476` `manoIzqIK:481` `piernaIK:523` `footIK:531`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:357` `actitud:377` `SOSTEN:400` `correBrazos:402` `brazosArma:403` `poseArma:436` `_ikFK:478` `manoIzqIK:483` `piernaIK:525` `footIK:533`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -1498,6 +1501,10 @@ _pintura sobre el piso o un muro: un plano con dibujo propio_
 _textura de fierro oxidado y rayado, con restos de pintura ocre_
 `HCU:12` `placaMat:17` `placaGeo:31` `placaGeos:45` `placaPone:50` `placaBota:56` `placaPaso:65` `placaCae:78` `CAMU_GLSL:87` `camuMat:99` `camuPone:111` `camuSaca:112` `camuPrepara:114` `camuPaso:120` `camuBorde:130` `ANIMO:140` `animoPaso:144` `GANV:162` `ganchoArma:163` `ganchoVe:170` `GAN_UP:185` `HCU_EL:187` `habCuerpos:188`
 
+## js/juego/habilidades-gesto.js — 8 KB, 109 líneas
+_parte el gesto id en el cuerpo K. "pincha": el de curarse, que ya existe (gestos.js)_
+`HAG_:6` `habGestoParte:8` `habGesto:14` `habGestoAnda:19` `habGestoPone:30` `habTrae:38` `habArma:49` `habIzquierda:54` `habGestoMano:61` `habHombro:75` `habCarga:81` `habCuelgaPose:87` `habBaja:93` `habCuelga:95` `habCable:108`
+
 ## js/juego/perro-vista.js — 6 KB, 87 líneas
 _una orden nueva: ladra, y si volvía de morder, suena la mordida_
 `PERV:5` `perroCrea:7` `perroQuita:11` `perrosRecibe:15` `perroSuena:25` `perroPone:33` `perrosDibuja:41` `perroPose:59`
@@ -1903,9 +1910,9 @@ _usos: lo que hice y no sé si llegó, [número del comando con que viajó, acci
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:48` `otroMuestra:63` `updOtros:85`
 
-## js/juego/red-gestos.js — 8 KB, 108 líneas
+## js/juego/red-gestos.js — 8 KB, 110 líneas
 _el punto que toca la mano, en cm desde sus pies, y en un solo número con qué mano y hacia dónde mira la superf_
-`GR_GOLPES:9` `GRY:10` `GR_MANO:11` `manoCod:13` `manoDecod:17` `gestosAdjunta:24` `gestosRecibe:44` `gestoEmpieza:46` `gestosOtro:59` `recOtro:85` `gestoPiezas:99`
+`GR_GOLPES:9` `GRY:10` `GR_MANO:11` `manoCod:13` `manoDecod:17` `gestosAdjunta:24` `gestosRecibe:45` `gestoEmpieza:47` `gestosOtro:61` `recOtro:87` `gestoPiezas:101`
 
 ## js/juego/inicio-escena.js — 12 KB, 148 líneas
 _lugar de cada vocación en el andén: x, z y cuánto se gira (0 = de frente a la cámara, que mira hacia -z)_
