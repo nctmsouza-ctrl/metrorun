@@ -1273,6 +1273,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     color: 0x6d0d10, oscura: 0x3a0a0c, // personas · infectados y jefes
     gotas: 9, cabeza: 2.2, // gotas por balazo, y cuánto más en la cabeza
     rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
+    rompe: 0.55, trozos: 12, // a qué parte de su vida (0 a 1) el chorro se corta en gotas que caen, y cuántas por cada uno
     fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
     jefe: 2.2,        // cuánto más grande sale en los jefes y las grandes
     gota: [0.07, 0.3], piso: 0.7, // m de cada gota que cae al suelo, y cuánto más oscura se ve ahí
