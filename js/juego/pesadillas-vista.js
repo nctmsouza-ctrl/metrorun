@@ -3,7 +3,7 @@
    mueve la piel. Así 40 cuestan casi las mismas llamadas que una. El esqueleto viene dentro del modelo (tools/blender/pesadillas): extras.hu y extras.pu.
    Las posturas y el paso están en pesadillas-poses.js; las polillas, en pesadillas-polillas.js; las reglas, en pesadillas.js. Solo navegador. Script clásico. */
 "use strict";
-const PESV={L:{},caidos:[],max:72,dir:new THREE.Vector3()};
+const PESV={L:{},caidos:[],pegados:[],max:72,dir:new THREE.Vector3()};
 
 /* ---- modelo de cada tipo: se pide la primera vez que aparece uno ---- */
 const PESV_GLSL=`attribute vec4 skinIndex;attribute vec4 skinWeight;attribute float pesFila;varying float pesTono,golF;varying vec4 pesTinte;varying vec3 golP;uniform highp sampler2D pesTex;
@@ -65,6 +65,15 @@ function pesFila(V,d,tono,escribe,her){
 // matriz del hueso en el mundo, quitándole su lugar de reposo
 function pesHuesoEn(D,o,M,p){for(let c=0;c<12;c++)if((c&3)<3)D[o+c]=M[c];for(let r=0;r<3;r++)D[o+12+r]=M[12+r]-M[r]*p[0]-M[4+r]*p[1]-M[8+r]*p[2];}
 const pesSeVe=(x,z,r,L=PES.lejos)=>{const dx=x-camera.position.x,dz=z-camera.position.z,d=Math.hypot(dx,dz);return d<L&&(d<r||dx*PESV.dir.x+dz*PESV.dir.z>d*0.3)?d:-1;};
+// cosas sueltas en la escena que siguen a un hueso {e, g, b}: van con él, sin su escala, y se van con su dueña
+const _pgM=new THREE.Matrix4();
+function pesPegados(){
+  const L=PESV.pegados;if(!L.length)return;let n=0;
+  for(const q of L){if(!enemies.includes(q.e)){scene.remove(q.g);q.g.traverse(o=>{if(o.isSprite)o.material.dispose();});continue;}L[n++]=q;
+    const v=q.g.visible=q.e.g.visible&&pesSeVe(q.e.x,q.e.z,18,PES_T[q.e.pes.k].seVe)>=0;if(!v)continue;
+    q.g.matrix.multiplyMatrices(q.b.parent.matrixWorld,_pgM.makeRotationFromEuler(q.b.rotation).setPosition(q.b.position));q.g.matrixWorldNeedsUpdate=true;}
+  L.length=n;
+}
 function pesDibuja(){
   camera.getWorldDirection(PESV.dir);const l=Math.hypot(PESV.dir.x,PESV.dir.z)||1;PESV.dir.x/=l;PESV.dir.z/=l;pesPrecarga();
   for(const k in PESV.L){const V=PESV.L[k];if(V.listo){V.usa=0;for(const m of V.mallas)m.geometry.instanceCount=0;}}
@@ -74,7 +83,7 @@ function pesDibuja(){
   }
   for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,12);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o),c.her);}
   for(const c of GOLPE.trozos){const d=pesSeVe(c.A.x,c.A.z,5);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o),c.her);}
-  if(PESV.extra)PESV.extra();
+  if(PESV.extra)PESV.extra();pesPegados();
   for(const k in PESV.L){const V=PESV.L[k];if(!V.listo)continue;if(V.usa)V.tex.needsUpdate=true;
     for(const m of V.mallas)if(m.visible=m.geometry.instanceCount>0){m.userData.fila.needsUpdate=true;}}
   pesSombras();

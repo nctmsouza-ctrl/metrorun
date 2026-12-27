@@ -1718,9 +1718,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 26 KB, 256 líneas
+## js/juego/pesadillas-vista.js — 26 KB, 265 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `pesTrae:29` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `pesVoz:112` `pesVoces:119` `PES_SON:127` `pesSuena:137` `pesTic:142` `pesGas:146` `pesImpacto:151` `pesEstalla:157` `PES_EXT:164` `pesUniones:165` `pesBase:176` `pesCae:182` `pesSeParte:208` `pesPasoCaido:211` `pesHuesosCaidos:227` `pesCaidos:240` `pesProbar:251`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `pesTrae:29` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesPegados:70` `pesDibuja:77` `pesSombras:94` `pesApunta:106` `pesOye:117` `pesVoz:121` `pesVoces:128` `PES_SON:136` `pesSuena:146` `pesTic:151` `pesGas:155` `pesImpacto:160` `pesEstalla:166` `PES_EXT:173` `pesUniones:174` `pesBase:185` `pesCae:191` `pesSeParte:217` `pesPasoCaido:220` `pesHuesosCaidos:236` `pesCaidos:249` `pesProbar:260`
 
 ## js/juego/pesadillas-tactica-vista.js — 3 KB, 39 líneas
 _la: cuáles extremidades son los brazos · an: qué tan separadas van las manos con la carga · al: m de la carga _
@@ -1756,16 +1756,16 @@ _postura · manos: [derecha, izquierda] y cada una [afuera, arriba, atrás] desd
 _la muñeca, desde el pecho; el hombro acompaña_
 `CRUZA:18` `QUIETAS:61` `abrPide:62` `abrAvisos:92` `LATE:103`
 
-## js/juego/pesadillas-horapunta-gente.js — 2 KB, 21 líneas
+## js/juego/pesadillas-horapunta-gente.js — 27 KB, 309 líneas
 `HORA_GENTE:3`
 
 ## js/juego/pesadillas-gente.js — 5 KB, 53 líneas
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
 `GENTE:5` `genteTrae:10` `genteUna:25` `genteSusto:36` `genteEnOla:41`
 
-## js/juego/pesadillas-horapunta-vista.js — 17 KB, 136 líneas
-_en reposo: marea lenta, la gente que se asoma y braceos sueltos_
-`horaRompe:50` `HMA:53` `HMA_FS:54` `horaMarcasArma:56` `horaMarcas:60` `HOLA:76` `horaOlaArma:77` `horaOla:82` `horaCuadro:94` `HVI:109` `horaViento:110` `horaHojas:111` `horaApunta:133`
+## js/juego/pesadillas-horapunta-vista.js — 20 KB, 156 líneas
+_los brazos eran blancos y a rayas: van apagados y amoratados, y se aclaran hacia la mano_
+`HORA_BRAZO:11` `horaTinte:12` `horaPega:61` `horaRompe:70` `HMA:73` `HMA_FS:74` `horaMarcasArma:76` `horaMarcas:80` `HOLA:96` `horaOlaArma:97` `horaOla:102` `horaCuadro:114` `HVI:129` `horaViento:130` `horaHojas:131` `horaApunta:153`
 
 ## js/juego/humanos-vista.js — 8 KB, 108 líneas
 _trazadoras y llamaradas: pocas a la vez, de una reserva_
