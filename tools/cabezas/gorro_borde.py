@@ -2,6 +2,8 @@
 # lo repinta con la lana de al lado. Uso, una vez por persona: python tools/cabezas/gorro_borde.py boris tito …; después npm run trajes p_boris, y así de a uno.
 # Con jockey: gladys:atras, que repinta solo la mitad de atrás (manchas del pelo viejo) y no toca la visera.
 # Con pañuelo: rosalba:panuelo, que repinta con su tela lo que quedó negro (el revés y el canto, que al subirlo a la nariz asoman).
+# Con claro: nelson:claro, para lana casi blanca que se quema a la luz: la baja a un blanco sucio y aplasta los filos blancos del doblez.
+# Con todo: yulimar:todo, manchas oscuras en cualquier parte de la copa. Con marco: daniela:marco, las del marco claro de las antiparras.
 # Necesita numpy, scipy y pillow. (El de Nacho se arregló con una versión anterior, que buscaba el amarillo.)
 import io, json, os, struct, sys
 import numpy as np
@@ -13,6 +15,7 @@ from scipy.sparse.csgraph import connected_components
 TIPO = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 LARGO = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 OSCURO = 0.62   # parte del brillo típico del gorro bajo la que un punto se repinta
+CLARO = 128     # brillo típico (0 a 255) al que baja la lana clara
 BAJO = 0.955    # solo de esta altura para abajo (0 a 1 en la persona): los pliegues de arriba quedan
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modelos', 'trajes')
 
@@ -25,7 +28,7 @@ def lee(j, b, i):
 
 
 def pinta(quien):
-    quien, atras = (quien.split(':') + [''])[:2]; pano = atras == 'panuelo'; atras = atras and not pano; bajo = 0.972 if atras else BAJO
+    quien, atras = (quien.split(':') + [''])[:2]; pano = atras == 'panuelo'; claro = atras == 'claro'; todo = atras == 'todo'; marco = atras == 'marco'; atras = atras == 'atras'; bajo = 0.972 if atras else BAJO
     f = os.path.join(DIR, 'p_%s.glb' % quien); d = open(f, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]
     j = json.loads(d[20:20 + n]); b = bytearray(d[28 + n:]); p = j['meshes'][0]['primitives'][0]
     P = lee(j, b, p['attributes']['POSITION']); U = lee(j, b, p['attributes']['TEXCOORD_0']); I = lee(j, b, p['indices']).reshape(-1, 3).astype(int)
@@ -33,13 +36,15 @@ def pinta(quien):
     # piezas sueltas de la malla: la copa es la de más arriba (sin contar el botón ni el pelo, que baja más); el doblez, las que la rodean a la altura de su borde
     llave = {}; r = np.array([llave.setdefault(tuple(q), i) for i, q in enumerate(np.round(P * 2e4).astype(int))]); T = r[I]; e = np.concatenate([T[:, :2], T[:, 1:]])
     c = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(P), len(P))), directed=False)[1]; ct = c[T[:, 0]]
-    if pano: # la pieza ancha que rodea el cuello y llega a la nariz
+    if marco: # el aro de las antiparras: rodea los ojos por delante
+        n = [k for k in np.unique(ct) if (ct == k).sum() == 440]; gorro = np.isin(ct, n); assert gorro.any(), quien; Q = P[I[gorro]].reshape(-1, 3); a, z = Q.min(0), Q.max(0); copa = None
+    elif pano: # la pieza ancha que rodea el cuello y llega a la nariz
         gorro = np.isin(ct, [k for k in np.unique(ct) if (ct == k).sum() == 896 and np.ptp(P[I[ct == k], 0]) > .3 and .86 < P[I[ct == k], 1].max() < .92]); assert gorro.any(), quien; Q = P[I[gorro]].reshape(-1, 3); a, z = Q.min(0), Q.max(0); copa = None
     else: copa = max((k for k in np.unique(ct) if (ct == k).sum() > 300 and P[I[ct == k], 1].max() > .985), key=lambda k: P[I[ct == k], 1].min())
-    if not pano: Q = P[I[ct == copa]].reshape(-1, 3); a, z = Q.min(0), Q.max(0); gorro = ct == copa
+    if copa is not None: Q = P[I[ct == copa]].reshape(-1, 3); a, z = Q.min(0), Q.max(0); gorro = ct == copa
     for k in np.unique(ct):
         h = ct == k; q = P[I[h]].reshape(-1, 3); m, x = q.min(0), q.max(0)
-        if not pano and k != copa and h.sum() > 300 and abs(m[1] - a[1]) < 0.01 and x[1] < a[1] + 0.05 and x[0] - m[0] > (z[0] - a[0]) * 0.95: gorro |= h
+        if copa is not None and k != copa and h.sum() > 300 and abs(m[1] - a[1]) < 0.01 and x[1] < a[1] + 0.05 and x[0] - m[0] > (z[0] - a[0]) * 0.95: gorro |= h
     v = j['bufferViews'][j['images'][0]['bufferView']]; o = v.get('byteOffset', 0)
     A = np.asarray(Image.open(io.BytesIO(bytes(b[o:o + v['byteLength']]))).convert('RGB')).astype(float); H, W = A.shape[:2]
     M = np.zeros((H, W), bool); Y = np.ones((H, W)); G = np.ones((H, W), bool)
@@ -55,8 +60,9 @@ def pinta(quien):
         if atras: G[gy[m], gx[m]] = P[t, 2].mean() > medio
     luz = A.mean(2)
     if pano: tipica = np.percentile(luz[M], 88); mal = M & (luz < tipica * .5)
+    elif todo or marco: tipica = np.percentile(luz[M], 60); mal = M & (luz < tipica * .72)
     else: tipica = np.median(luz[M & (Y > bajo)]); mal = M & G & (Y < bajo) & (luz < tipica * (.7 if atras else OSCURO))
-    bien = M & (luz > tipica * (.7 if pano else .8))
+    bien = M & (luz > tipica * (.7 if pano else .85 if todo or marco else .8))
     R = np.zeros_like(A); hay = np.zeros((H, W))
     for s in (3, 8, 24): # primero la lana más cercana
         w = nd.gaussian_filter(bien.astype(float), s); g = np.clip(w * 20, 0, 1) * (1 - hay); hay += g
@@ -64,6 +70,9 @@ def pinta(quien):
     R += (1 - hay)[..., None] * A[bien].mean(0)
     grano = np.random.default_rng(7).normal(0, 1, (H, W)); R *= 1 + 0.10 * nd.gaussian_filter(grano, 0.7)[..., None] / 0.4
     k = nd.gaussian_filter(nd.binary_dilation(mal, iterations=1).astype(float), 0.8); S = A * (1 - k[..., None]) + R * k[..., None]
+    if claro:
+        med = np.median(luz[M]); l = np.maximum(luz, 1); tope = med * 1.12 # sobre el tope el brillo sube solo un cuarto
+        S = A * np.where(l > tope, (tope + (l - tope) * .25) / l, 1)[..., None] * min(1, CLARO / med)
     S = np.where(nd.binary_dilation(M, iterations=3)[..., None], S, A)
     w = io.BytesIO(); Image.fromarray(np.clip(S, 0, 255).astype(np.uint8)).save(w, 'WEBP', quality=94, method=6); w = w.getvalue()
     print(quien, 'triángulos', gorro.sum(), 'puntos', M.sum(), 'repintados', mal.sum(), 'imagen', v['byteLength'], len(w))
