@@ -109,6 +109,7 @@ function accSostiene(K,p,q,m){
 }
 // con el arma ya puesta: la mano derecha la lleva a su lugar, o la trae
 function accionManos(K){
+  recPega(K);
   const C=K.cambio;if(!C||!K.gunM||!K.ag)return;
   const [w,u]=_accCambio(C),Q=_aq,R=K.armR,I=K.armL,L=11*V,g=K.gunM,B=ACC_.cambio.rodea;if(w<0.002)return;
   let r=_accEnPecho(K,C.de,_acT,_acP);
@@ -137,15 +138,15 @@ function accionAnda(s,hv,dt,K,propio){
   if(K.armaG){const v=!_accVacia(K);if(K.armaG.visible!==v){K.armaG.visible=v;if(K.lleva)accCuelga(K,K.lleva);}}
   // saltar y caer
   const vuela=!s.onGround&&!s.inmovil&&s.trepa==null;
-  if(vuela){if(!A.aire){A.t=0;A.salto=s.vy>2;if(A.salto)muelleGolpe(A.flota,-ACC_.salto.arma);}A.t+=dt;A.vy=s.vy;}
+  if(vuela){if(!A.aire){A.t=0;A.salto=s.vy>2;if(A.salto)muelleGolpe(A.flota,-ACC_.salto.arma[0]);}A.t+=dt;A.vy=s.vy;}
   else if(A.aire&&s.onGround){A.k=clamp((-A.vy-ACC_.cae.desde)/ACC_.cae.hasta,0,1);A.tl=A.vy<-3&&!s.sliding&&!(s.flipT>0)?0:9;if(A.tl===0){muelleGolpe(A.flota,-lerp(ACC_.cae.arma[0],ACC_.cae.arma[1],A.k));muelleGolpe(A.x,-lerp(0.05,0.16,A.k));}}
   A.aire=vuela;A.tl+=dt;
   const F=ACC_.cae,q=A.tl,baja=F.baja,queda=baja+F.queda*A.k,sube=lerp(F.sube[0],F.sube[1],A.k);
   A.cae=q<9?lerp(F.hondo[0],F.hondo[1],A.k)*suave(q/baja)*(1-suave((q-queda)/sube)):0;
-  const meta=vuela?clamp(-s.vy*0.009,-0.05,0.08):0;A.flota.x-=meta;muelleAnda(A.flota,dt);A.flota.x+=meta;
+  const meta=vuela?clamp(-s.vy*ACC_.salto.arma[1],-ACC_.salto.arma[2],ACC_.salto.arma[3]):0;A.flota.x-=meta;muelleAnda(A.flota,dt);A.flota.x+=meta;
   // recargar y curarse
-  va("rec",K.recargando>0&&!s.sliding&&!vuela?1:0,K.recargando>0?10:6);va("cura",propio&&GES.mano>0.05&&!vuela?1:0,7);
-  {const v=propio?RV:K.rv;if(v)va("lado",K.recargando>0?v.mano*(0.35+0.65*v.baja):0,12);}
+  va("rec",K.recargando>0&&!s.sliding&&!vuela?1:0,K.recargando>0?10:6);va("cura",K.ges&&K.ges.mano>0.05&&!vuela?1:0,7);
+  if(K.rv)va("lado",K.recargando>0?K.rv.mano*(0.35+0.65*K.rv.baja):0,12);
   for(const n of ["y","x","g"])muelleAnda(A[n],dt);
 }
 // tirón de cada paso de la recarga (recGolpe, armas-recarga.js) · k: 0 saca · 1 mete · 2 cierra
@@ -158,9 +159,10 @@ function accionPone(s,hv,K){
   let y=0,sx=0,cx=0,cy=0,cz=0,hx=0,hy=0;
   const r=A.rec*(1-(K.agaW||0)*0.5);
   if(r>0.004){const R=ACC_.recarga,b=A.lado*r;y+=R.baja*r;sx-=R.inclina*0.5*r;cx-=R.inclina*0.5*r;hx-=R.mira*r;hy+=0.14*r;cz+=R.ladea*b;cy+=R.gira*b;hy-=R.gira*0.5*b;hx-=0.1*b;}
-  if(A.cura>0.004){const c=A.cura,R=GES.pierna?ACC_.cura.pierna:ACC_.cura.brazo,p=GES.pierna?GES.alza:1;y+=R[0]*c*p;sx-=R[1]*0.4*c*p;cx-=(R[1]*0.6-0.1*(1-p))*c;hx-=R[2]*c;hy+=R[3]*c;cy+=R[4]*c*p;cz+=R[5]*c*p;}
+  if(A.cura>0.004&&K.ges){const GES=K.ges,c=A.cura,R=GES.pierna?ACC_.cura.pierna:ACC_.cura.brazo,p=GES.pierna?GES.alza:1;y+=R[0]*c*p;sx-=R[1]*0.4*c*p;cx-=(R[1]*0.6-0.1*(1-p))*c;hx-=R[2]*c;hy+=R[3]*c;cy+=R[4]*c*p;cz+=R[5]*c*p;}
   if(K.cambio){const C=K.cambio,[w,u]=_accCambio(C),de=ARMAS[C.de]?.ranura,a=ARMAS[C.a]?.ranura,P=ACC_.cambio.cuerpo,m=i=>w*lerp((P[de]||P.secundaria)[i],(P[a]||P.secundaria)[i],u);
     y+=m(0);cx+=m(1);cy+=m(2);cz+=m(3);hx+=m(4);hy+=m(5);}
+  if(A.cae>0.004){const d=ACC_.cae.dobla*A.cae*(1-(K.pk?K.pk.corre:0));sx-=0.5*d;cx-=0.5*d;hx+=0.25*d;} // al caer parado el tronco también recibe
   y+=A.y.x;cx+=A.x.x;cy+=A.g.x;
   if(!(Math.abs(y)+Math.abs(cx)+Math.abs(cy)+Math.abs(cz)>1e-4))return;
   hips.position.y-=Math.max(-0.01,y)*q;spine.rotation.x+=sx*q+cx*0.3;chest.rotation.x+=cx*0.7;chest.rotation.y+=cy;spine.rotation.z+=cz*0.5;chest.rotation.z+=cz*0.5;hips.rotation.y+=cy*0.25*q;
@@ -168,21 +170,21 @@ function accionPone(s,hv,K){
 }
 
 /* ---- en el aire ---- */
-// postura del salto normal y de la caída: empuja con las dos piernas (corriendo, con una), se recoge, y estira los pies a buscar el suelo
+// valor de la columna c de una tabla [[momento, ...]] en u, con curva pareja: pasa por cada fila sin detenerse
+function _aireEn(T,u,c){
+  const n=T.length-1;let i=0;while(i<n-1&&u>T[i+1][0])i++;
+  const a=T[i],b=T[i+1],d=b[0]-a[0],k=clamp((u-a[0])/d,0,1),A=T[i-1]||a,B=T[i+2]||b,ma=i?(b[c]-A[c])/(b[0]-A[0])*d:b[c]-a[c],mb=i<n-1?(B[c]-a[c])/(B[0]-a[0])*d:b[c]-a[c],q=k*k,r=q*k;
+  return (2*r-3*q+1)*a[c]+(r-2*q+k)*ma+(3*q-2*r)*b[c]+(r-q)*mb;
+}
+// postura del salto normal y de la caída, según cuánto va del vuelo (sale de la rapidez con que sube o baja): empuja, se recoge, se abre arriba y estira los pies a buscar el suelo
 function airePose(s,hv,K,TJ,guia){
-  const A=accDe(K),C=ACC_.salto,c=suave(clamp((hv-1.5)/3.5,0,1)),e=A.salto?1-suave(A.t/C.empuja):0,up=clamp((s.vy+1)/6,0,1)*(1-e),fa=1-clamp((s.vy+1)/6,0,1),l=clamp((-s.vy-11)/7,0,1),t=K.animT;
-  const pon=(L,th,kn,an,z)=>{if(L){TJ.thLX=th;TJ.knL=kn;TJ.anL=an;TJ.thLZ=-z;}else{TJ.thRX=th;TJ.knR=kn;TJ.anR=an;TJ.thRZ=z;}};
-  for(const g of [1,-1]){ // la que guía sube la rodilla; la otra empuja y queda atrás
-    const m=g>0,pat=l*0.35*Math.sin(t*8+(m?0:Math.PI));
-    pon(m===guia,
-      e*lerp(-0.1,m?0.95:-0.6,c)+up*lerp(m?1.25:0.95,m?1.35:-0.4,c)+fa*lerp(m?0.5:0.3,m?0.6:-0.05,c)+pat,
-      e*lerp(0.1,m?1.35:0.12,c)+up*lerp(m?1.8:1.55,m?1.7:1.0,c)+fa*lerp(m?0.62:0.5,m?0.45:0.55,c)+Math.abs(pat),
-      e*lerp(-0.75,m?-0.2:-0.8,c)+up*-0.35+fa*lerp(0.08,0.15,c),0.03+0.06*fa+0.05*l);
+  const C=ACC_.salto,c=suave(clamp((hv-1.5)/3.5,0,1)),u=clamp((C.v-s.vy)/(2*C.v),0,1.5),l=suave((u-1)/0.35),v=n=>lerp(_aireEn(C.parado,u,n),_aireEn(C.corre,u,n),c);
+  for(const m of [true,false]){ // la que guía sube la rodilla y es la que recibe; la otra empuja, queda atrás y vuelve
+    const n=m?1:4,pat=l*C.patalea*Math.sin(K.animT*8+(m?0:Math.PI)),th=v(n)+pat,kn=v(n+1)+Math.abs(pat),an=v(n+2),z=0.03+0.06*suave((u-0.4)/0.4)+0.05*l;
+    if(m===guia){TJ.thLX=th;TJ.knL=kn;TJ.anL=an;TJ.thLZ=-z;}else{TJ.thRX=th;TJ.knR=kn;TJ.anR=an;TJ.thRZ=z;}
   }
-  TJ.shLX=(guia?-0.8:1.2)*up*c+0.9*(1-c)*(e*1.6+up)+0.35*fa;TJ.shRX=(guia?1.2:-0.8)*up*c+0.9*(1-c)*(e*1.6+up)+0.35*fa;
-  TJ.elL=TJ.elR=0.35*e+up+0.45*fa;TJ.shLZ=-fa*(1+0.35*l)-0.15*up;TJ.shRZ=fa*(1+0.35*l)+0.15*up;
-  // el tronco: se estira al empujar, se dobla y se tuerce contra la rodilla que sube, se abre arriba y mira dónde va a caer
-  const ab=clamp(1-Math.abs(s.vy)/3,0,1)*(1-e),tu=(guia?-1:1)*C.tuerce*(up-0.7*fa)*c,F=C.tronco;
-  TJ.spRX=0.4*(F[0]*e+F[1]*up+F[2]*ab+F[3]*fa);TJ.chRX=1.5*TJ.spRX;TJ.chRY+=tu;TJ.hdRY-=tu*0.8;TJ.hipsRZ=(TJ.hipsRZ||0)+0.35*tu;
-  TJ.hdRX=-0.45*F[1]*up-0.5*F[0]*e-lerp(0.12,C.mira,clamp((-s.vy-2)/4,0,1))*fa;TJ.hair=-0.2+clamp(-s.vy*0.06,0,1.1);
+  const br=c*(1-suave((u-0.2)/0.4)),tu=(guia?-1:1)*v(12),t=v(10),ab=v(9); // corriendo, los brazos siguen el braceo contrario a las piernas hasta lo más alto
+  TJ.shLX=v(7)+(guia?-0.8:1.2)*br;TJ.shRX=v(7)+(guia?1.2:-0.8)*br;TJ.elL=TJ.elR=v(8);TJ.shLZ=-ab;TJ.shRZ=ab;
+  TJ.spRX=0.4*t;TJ.chRX=0.6*t;TJ.chRY+=tu;TJ.hdRY-=tu*0.8;TJ.hipsRZ=(TJ.hipsRZ||0)+0.35*tu;TJ.hipsRX=(TJ.hipsRX||0)+0.25*t;
+  TJ.hdRX=v(11)-0.45*t;TJ.hair=-0.2+clamp(-s.vy*0.06,0,1.1);
 }

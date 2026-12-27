@@ -23,7 +23,8 @@ const hasta = async (n, f, t = 40000) => { paso = n; const fin = Date.now() + t;
     w.alijo.gente.push('medica'); w.alijo.rev = (w.alijo.rev || 0) + 1;
     va(ja, q.deja); await usa(A, 'TOMAR · ' + q.deja.nombre); await hasta('recogido', () => w.mis.pend.f === 1);
     for (const p of [A, B]) await hasta('los dos lo leen', () => lee(p, q.halla));
-    for (const p of [A, B]) await hasta('se ve dónde dejarlo', () => p.evaluate(id => PENV.p.f === 1 && PENV.g[id + ':cierra'].g.visible && !PENV.g[id + ':toma'].g.visible, q.id));
+    for (const p of [A, B]) await hasta('se ve dónde dejarlo', () => p.evaluate(id => PENV.p.f === 1 && PENV.p.k?.n === 0 && (st.pm || !PMV.el.hidden || !PMV.nuevo), q.id));
+    for (const i of [0, 1, 2, 1]) { const [p, j] = i % 2 ? [B, jb] : [A, ja], n = w.mis.pend.k.n; va(j, q.puntos[i]); await usa(p, 'MARCAR EL PUNTO ' + (i + 1)); await hasta('marcado ' + i, () => w.mis.pend.k.n === n + 1); }
     va(jb, q.iba); await hasta('salen', () => w.mis.pend.L.length > 2); const n = w.mis.pend.L.length; await usa(B, q.iba.nombre);
     await hasta('cerrado', () => (w.alijo.pend || []).includes(q.id)); for (const p of [A, B]) await hasta('los dos leen el final', () => lee(p, q.fin));
     for (const p of [A, B]) await hasta('la lista llega a los dos', () => p.evaluate(id => ciclo.alijo.pend?.includes(id), q.id));

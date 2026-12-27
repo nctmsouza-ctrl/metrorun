@@ -22,7 +22,7 @@ evaluar(`
 prueba('misionCompleta', `limpia(); arma(); const lista = avzLista(A), L = []; sinHorda(); L.push(...cierra(C.accesos[0])); sinHorda(); L.push(...cierra(C.accesos[1])); const antes = L.includes('jefe'); sinHorda(); L.push(...cierra(C.accesos[2]));
   const e = A.jefe, jefe = L.includes('jefe') && !!e && !ariTopa(e, e.x, e.z), donde = e && [e.x - 25, 12 - e.z]; e.hp = 0; const D = pasa(0.1);
   va(C.tablero.x, C.tablero.z); avanzadaUsar(A, J, 'tablero'); const tira = juega().includes('arranca'); const F = []; for (let k = 0; k < 60 && A.fase < 2; k++) { F.push(...pasa(1)); sinHorda(); }
-  return { ok: lista && !antes && jefe && D.includes('derrota') && tira && A.fase === 2 && F.includes('puerta') && !F.includes('vencido') && !inSafe(C.tablero.x, C.tablero.z), lista, antes, jefe, donde, D, tira, F: [...new Set(F)] };`);
+  return { ok: lista && !antes && jefe && D.includes('derrota') && tira && A.fase === 2 && F.includes('vencido') && inSafe(C.tablero.x, C.tablero.z), lista, antes, jefe, donde, D, tira, F: [...new Set(F)] };`);
 
 prueba('escalaDeServicio', `limpia(); const q = C.trepa; va(q.x + 0.5, q.z, 0.17); const ini = trepaEmpezar(J.st, 1); let t = 0; for (; t < 40 && J.st.trF; t += 1 / 60) torreMover(J.st, 1 / 60, { ix: 0, iz: 1 }, 'medica');
   for (let f = 0; f < 60; f++) physics(1 / 60, { ix: 0, iz: 0 }); const arriba = Math.abs(J.st.y - C.techo) < 0.1, s = [J.st.x, J.st.y, J.st.z].map(v => +v.toFixed(2));
@@ -32,7 +32,7 @@ prueba('ascensor', `limpia(); const mal = []; for (let k = 0; k <= MT.NF; k++) {
   irPiso(0); huecoEmpezar(J.st, 1, false); for (let t = 0; t < 5; t += 1 / 60) torreMover(J.st, 1 / 60, { ix: 0, iz: 0 }); return { ok: !mal.length && Math.abs(J.st.y - MT.y(1)) < 0.1, mal };`);
 
 // con la corriente volviendo, el ascensor baja solo un piso cada tanto: si nadie lo tranca se abre lleno y la puerta deja pasar; trancado, sigue cerrado, no sale nadie y se trepa por el hueco. Se guarda
-prueba('ascensorBajaSolo', `const E = CONFIG.avanzadas.ascensor, r = {}, parte = () => { limpia(); arma(); for (const c of A.accesos) { c.vida = C.accesoVida; avzCaja(A, c); } sinHorda(); A.fase = 1; A.arranque = 0.01; A.ola = 999; avzAscCaja(A); const q = C.ascensor; va(q.x, q.z + 2.2); }, cierra1 = () => A.ascCaja.y1 > 1;
+prueba('ascensorBajaSolo', `const E = CONFIG.avanzadas.ascensor, r = {}, parte = () => { limpia(); arma(); for (const c of A.accesos) { c.vida = C.accesoVida; avzCaja(c); } sinHorda(); A.fase = 1; A.arranque = 0.01; A.ola = 999; avzAscCaja(A); const q = C.ascensor; va(q.x, q.z + 2.2); }, cierra1 = () => A.ascCaja.y1 > 1;
   parte(); r.antes = avzAscPiso(A); r.cerrada = cierra1(); const L = []; r.pisos = []; for (let t = 0; t < 36 && !A.asc; t += 0.5) { L.push(...pasa(0.5)); const k = avzAscPiso(A); if (k !== null && k !== r.pisos[r.pisos.length - 1]) r.pisos.push(k); }
   r.abre = A.asc; r.t = Math.round(A.arranque); r.salen = enemies.filter(e => e.ola === 'torre' && e.acceso && e.acceso.q.ruta === C.ascensor.ruta).length; r.puerta = cierra1(); r.guarda = nuevaAvanzada('torre', JSON.parse(JSON.stringify(avanzadaGuardada(Object.assign(A, { fase: 2 }))))).asc;
   A.fase = 1; J.st.hp = 1e6; for (let t = 0; t < 40 && !(r.sale = enemies.some(e => e.acceso && Math.hypot(e.x - C.ascensor.x, e.z - C.ascensor.z) > 6)); t += 0.05) { J.st.hp = 1e6; J.st.invuln = 1; va(C.tablero.x, C.tablero.z); pensarEnemigos(0.05); avanzadaPaso(A, 0.05); }
@@ -54,7 +54,7 @@ prueba('caminoDeLaHorda', `const R = {}; for (const c of C.accesos) { limpia(); 
   return { ok: Object.values(R).every(r => r.s < 95), R };`);
 
 // en el final, la horda que quedó detrás de una esquina del mall (persiguió a alguien) igual llega al tablero; y con el Ariete vivo sigue entrando
-prueba('nadieQuedaPegado', `{ const [x, z] = avzAscVano(); for (const b of qBoxes(x - 0.1, x + 0.1, z - 0.1, z + 0.1)) if (b.y0 === 0) { b.y0 = -60; b.y1 = -59; } } limpia(); sinHorda(); for (const c of A.accesos) { c.vida = 0; avzCaja(A, c); } A.asc = 'abre'; avzAscCaja(A); A.fase = 2; A.jefe = true; va(C.tablero.x, C.tablero.z - 1);
+prueba('nadieQuedaPegado', `{ const [x, z] = avzAscVano(); for (const b of qBoxes(x - 0.1, x + 0.1, z - 0.1, z + 0.1)) if (b.y0 === 0) { b.y0 = -60; b.y1 = -59; } } limpia(); sinHorda(); for (const c of A.accesos) { c.vida = 0; avzCaja(c); } A.asc = 'abre'; avzAscCaja(A); A.fase = 2; A.jefe = true; va(C.tablero.x, C.tablero.z - 1);
   const asc = { q: { x: C.ascensor.x, z: C.ascensor.z - 0.2, ruta: C.ascensor.ruta }, vida: 0 }, E = [[-41.6, 43.2, 0], [-27, 44.2, 0], [-18.6, 44.2, 1], [-40.1, 64.7, 1], [-26.2, 58.8, 9], [-17.1, 59.3, 9]].map(([x, z, k]) => Object.assign(spawnZombieAt('atrasado', x, z, { lvl: 3, y: 0.17, forzar: true }), { ola: 'torre', acceso: k === 9 ? asc : A.accesos[k], home: { x, z }, leash: 70 }));
   const T = E.map(() => null); for (let t = 0; t < 90 && T.includes(null); t += 0.05) { J.st.hp = 1e6; J.st.invuln = 1; pensarEnemigos(0.05); avanzadaPaso(A, 0.05); E.forEach((e, i) => { if (T[i] === null && Math.hypot(e.x - J.st.x, e.z - J.st.z) < 6) T[i] = Math.round(t); }); }
   A.jefe = null; return { ok: !T.includes(null), T };`);
@@ -64,7 +64,7 @@ prueba('jefeSoloYBalas', `limpia(); A = nuevaAvanzada('torre', { fase: 2 }); va(
   e.hp = max * 0.4; removeEnemy(e); const R = pasa(0.05), h = A.herido; A.jefe = null; avzLlama(A, [], true); const r = { L: L.map(q => q.t), max, entera, B, R, h: +h.toFixed(2), vuelve: +(A.jefe.hp / A.jefe.max).toFixed(2) }; removeEnemy(A.jefe); A.jefe = null;
   return { ok: Math.abs(max / entera - C.jefeSolo) < 0.01 && B.join() === '0,1,0,1,0' && R.includes('retira') && r.vuelve === 0.4, r };`);
 
-prueba('barricadaCierra', `const R = {}; for (const q of C.accesos) { limpia(); cierra(q); sinHorda(); A.ola = 999; const s = q.ruta[q.id === 'oeste' ? 1 : 0], dx = s[0] - q.x, dz = s[1] - q.z, l = Math.hypot(dx, dz), e = spawnZombieAt('apretados', q.x - dx / l * 2.6, q.z - dz / l * 2.6, { lvl: 1, forzar: true });
+prueba('cortinaCierra', `const R = {}; for (const q of C.accesos) { limpia(); cierra(q); sinHorda(); A.ola = 999; const s = q.ruta[q.id === 'oeste' ? 1 : 0], dx = s[0] - q.x, dz = s[1] - q.z, l = Math.hypot(dx, dz), e = spawnZombieAt('apretados', q.x - dx / l * 2.6, q.z - dz / l * 2.6, { lvl: 1, forzar: true });
     for (let f = 0; f < 240; f++) { e.vx = dx / l * 2; e.vz = dz / l * 2; moveEnemy(e, 1 / 60); } R[q.nombre] = +((e.x - q.x) * dx / l + (e.z - q.z) * dz / l).toFixed(2); } return { ok: Object.values(R).every(v => v < 0), R };`);
 
 prueba('arenaDelAriete', `limpia(); A = nuevaAvanzada('torre', { fase: 2 }); const p = CONFIG.jefeAriete.pruebaEn; va(p.x, p.z, p.y); avzLlama(A, []); const e = A.jefe, v = new Set(); let choca = 0, anda = 0, x = e.x, z = e.z;

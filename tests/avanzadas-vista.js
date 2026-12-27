@@ -59,7 +59,7 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
     for (const q of C.accesos) {
       const id = q.id; await ir(q.x - 1.8, 0.17, q.z + (id === 'sur' ? 1.8 : 0));
       await p.evaluate(() => { for (const e of enemies.slice()) if (Math.hypot(e.x - st.x, e.z - st.z) < 6) removeEnemy(e); });
-      await usar('CERRAR'); await jugar(); await hasta('cerrado ' + id, id => AVZ.a.accesos.find(c => c.q.id === id).vida > 0 && AVZ.p.c[id].visible, id);
+      await usar('BAJAR LA CORTINA'); await jugar(); await hasta('cerrado ' + id, id => AVZ.a.accesos.find(c => c.q.id === id).vida > 0 && CTN.P[id].ver === 1 && !CTN.cuerpos.size && !CUERPO.gesto, id);
     }
     await ir(C.tablero.x, 0.17, C.tablero.z - 1); await usar('PALANCA'); await jugar();
     await hasta('panel', () => !avzEl.hidden && /VUELVE/.test(avzTit.textContent), null, 8000);
@@ -75,7 +75,7 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
     await ir(asc.x, 0.17, asc.z); await hasta('ascensorListo', () => { for (const e of enemies.slice()) if (Math.hypot(e.x - st.x, e.z - st.z) < 6) removeEnemy(e); /* con criaturas en la puerta no se usa */ if (useCur && useCur.txt === 'REVISAR LA CABINA') doUse(); /* primero, lo que quedó adentro */ return useCur && /ASCENSOR/.test(useCur.txt) && !/TRANCAR/.test(useCur.txt); }); await p.evaluate(() => doUse()); // puede haber quedado trancado: ahí se trepa por el hueco await hasta('ascensorSube', () => st.y > 5);
     await ir(C.premio.x, C.techo, C.premio.z + 1); await usar('ABRIR'); await hasta('premio', () => AVZ.a.premio);
     await entrar(); await p.evaluate(() => startGame(true));
-    await hasta('sigueEncendida', () => AVZ.on && AVZ.a.fase === 2 && AVZ.a.premio && !torreSinLuz() && ptaVa(AVZ.a) && !inSafe(AVZ.C.x, AVZ.C.z)); // no es segura hasta cerrar la puerta de la esquina (red-puerta.js)
+    await hasta('sigueEncendida', () => AVZ.on && AVZ.a.fase === 2 && AVZ.a.premio && !torreSinLuz() && inSafe(AVZ.C.x, AVZ.C.z));
     paso = 'fin';
   } catch (e) { errs.push(paso + ': ' + e.message.split('\n')[0]); if (paso === 'pelea') errs.push(await p.evaluate(() => { const E = AVZ.a.jefe; return JSON.stringify({ vio: [...(window._vio || [])], E: E && [E.ari.acc, E.ari.fase, E.hp / E.max, E.x, E.z, E.ari.olvido], st: [st.x, st.z, st.hp, st.inmovil], nube: !!E?.zm.nube, paused, enemigos: enemies.length }); })); }
   await b.close();

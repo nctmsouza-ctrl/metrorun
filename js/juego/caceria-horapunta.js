@@ -103,7 +103,7 @@ CFIN.horapunta={ // k: 0 se hunde y sale en la entrada del metro · 1 pelea · 2
       if(ci.at.size)ci.av=Math.min(1,ci.av+dt*ci.at.size**0.6/C.toca);
       if(ci.av>=1){const n=++ci.n,fin=n>=C.veces;pone(fin?4:3,fin?"sola":"resaca");if(fin)cazHorSuelta(e,true);else horBaja(e,H);cfinDice(p,"corta",{n});}
       else if(ci.t>=C.canta+0.2){cfinDice(p,"termina");pone(1,"anda");}
-    }else if(ci.k===3){if(ci.t>=H.resaca)pone(1,"anda");}
+    }else if(ci.k===3){if(ci.t>=horResaca(e))pone(1,"anda");}
     else if(cfinQuieto(ci,p,dt,C)){ci.n=C.veces-1;cfinDice(p,"otra");pone(1,"anda");}
     return pesQuieta(e,dt);
   },
