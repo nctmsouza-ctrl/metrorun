@@ -22,7 +22,7 @@ CONFIG.volver={
   animita:{sitio:[65.225,-2.95,-62.45,1.772],talla:1.22,lejos:14},
   // la hilera de ampolletas (js/juego/guirnalda-vista.js): nudos [x, z, alto del poste] o, si cuelga de algo, [x, z, , y] · cuánto cae el cable · ampolletas por tramo · tamaño del halo · suelo: [x, z, radio, fuerza, desde qué parte de la hilera prendida se alumbra]
   guirnalda:{nudos:[[66.7,-57.05,0,0.05],[66.724,-49.907,2.35],[66.75,-43.7,2.35],[66.660,-37.371,2.45],[64.505,-32.599,2.55],[62.407,-27.725,2.65]],cae:0.28,por:5,halo:1.15,
-    suelo:[[68.6,-53.6,3.6,1.3,0.08],[68.6,-47,3.6,0.8,0.28],[68.6,-40.6,3.6,0.9,0.48],[68.4,-35,3.8,1.7,0.68],[66.4,-30.4,3.8,1.7,0.88]]},
+    suelo:[[68.6,-53.6,3.6,1.3,0.08],[68.6,-47,3.6,1.1,0.28],[68.6,-40.6,3.6,1.3,0.48],[68.4,-35,3.8,2.1,0.68],[66.4,-30.4,3.8,2.1,0.88]]},
   // el letrero sobre el portón (js/juego/letrero-vista.js): centro [x, y, z] · plancha [ancho, alto] · alto de las letras · m entre ampolletas · cuáles están quemadas · brillo · resplandor · cuánto entibia el portón · ladeo · dónde van las patas · suelo: [x, z, radio, fuerza]
   letrero:{sitio:[67.9,1.3,-58.1],mide:[3,1.06],alto:0.71,paso:0.1,quemadas:[9,31,47],fuerza:1.9,halo:0.42,entibia:1.5,ladeo:-0.014,pata:1.05,suelo:[68.1,-54.6,4.2,0.9]},
   // señas de vida en la escalera (js/juego/patio-vista.js): cordeles con ropa [dónde del cordel, forma, ancho, alto, color, franja] · cuánto se mece · la lona que la tapa: m sobre el cordel, fondo, cuánto se vence · luz al fondo [x, z, radio, fuerza] · la estufa: pie del cañón, alto, y su humo
@@ -30,6 +30,9 @@ CONFIG.volver={
       {de:[65.32,0.02,-62.3],a:[68.72,0.1,-61.6],cae:0.12,ropa:[[0.2,"polera",0.62,0.62,"#7c4a3a"],[0.44,"pano",0.5,0.78,"#a89a78","#6b4438"],[0.63,"pantalon",0.4,0.86,"#3e4a5a"],[0.8,"polera",0.46,0.46,"#b08a42"]]},
       {de:[64.75,-0.1,-66.3],a:[67.75,0,-65.7],cae:0.14,ropa:[[0.26,"pano",0.86,0.95,"#5f6b52","#a5956c"],[0.6,"polera",0.6,0.64,"#8d8f8a"],[0.82,"pantalon",0.38,0.8,"#5a4636"]]}],
     estufa:{sitio:[63.7,1.5,-75.4],alto:2.7,nubes:16,dura:11,sube:7,abre:2.7,viento:2.2,fuerza:0.75}},
+  // donde se junta agua (js/juego/acopio-vista.js y cierreAcopio): palos [x, z, alto], el tercero es por donde corre · muebles [cuál, x, z, giro] · boca del tambor [x, z, alto] y su radio · farol [x, alto, z] y de qué parte de la lona cuelga · luz en el suelo [x, z, radio, fuerza]
+  acopio:{palos:[[72.8,-59.3,3.05],[77,-59.3,2.8],[77,-56.3,1.6],[72.8,-56.3,2]],muebles:[["pallets",73.7,-58.7,0.03],["pallets",75.05,-58.75,-0.05],["bidones",76.3,-58.5,0.2],["tambor",77.22,-56,0],["tambor",77.85,-56.45,1.1],["bidones",76.35,-55.75,1.5],["bidones",75.6,-57.3,0.8],["carretilla",72,-55.4,0.45],["carrete",74.2,-56.9,0.3]],
+    boca:[77.22,-56,0.57],radio:0.21,farol:[74.2,0.62,-56.9],cuelga:[0.33,0.8],suelo:[[74.7,-56.6,2.6,2.6],[74.6,-53.9,3.8,1.2]]},
   // el último tramo (js/juego/llegada-vista.js): el muro de las manos, su centro, giro y medidas · alto de las letras · tope de manos · m entre una y otra · farol [x, y, z] · rendijas de la compuerta [x, y, z, ancho, alto] · luz en el piso [x, z, radio, fuerza] · el reflector [x, y, z], de ahí nace el haz de PM-01: tamaño, pie del mástil y m de luz que lo unen al haz
   llegada:{muro:{sitio:[64.95,-5.2,-82.07],giro:-0.468,ancho:3.3,alto:2.8,letra:0.42,tope:24,junto:0.34,farol:[66.85,-4.75,-81.08]},
     rendijas:[[63.1,-5.6,-77.2,0.045,2.35],[63.07,-6.825,-77.35,2.7,0.05],[63.135,-5.28,-76.58,0.3,0.05]],piso:[64.1,-77.2,2.2,2.2],reflector:{sitio:[70.3,3.4,-63.5],talla:0.72,pie:-2.4,une:26}},
