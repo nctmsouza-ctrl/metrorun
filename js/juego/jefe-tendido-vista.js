@@ -174,7 +174,7 @@ function tendidoAnima(e,dt){
   const g=TEN_ANDA[a.acc]&&v>0.6?1:0;m.mar=(m.mar||0)+(g-(m.mar||0))*(1-Math.exp(-5*dt));const fa=(m.fase||0)*6.2832,cul=m.mar*lerp(1,1.9,pared);
   const peso=ariResorte(R.peso,0,2.2,0.4,dt),cueR=ariResorte(R.cue,0,2.6,0.3,dt),cabR=ariResorte(R.cab,0,3,0.25,dt);
   let car=0,ele=0;if(m.ap)for(let k=1;k<4;k+=2)if(m.ap[k].alza){car-=k<2?1:-1;ele++;}m.car=(m.car||0)+(car-(m.car||0))*(1-Math.exp(-7*dt));
-  const ve=pared>0.3?0:GOLPE.vence(e,dt),VE=CONFIG.golpes.jefeCede.vence.tendido,vl=ve?ve*m.ven.l:0; // el tiro fuerte le vence un brazo
+  const ve=pared>0.3?0:GOLPE.vence(e,dt),VE=CONFIG.golpes.jefeCede.vence.tendido,vl=ve&&m.venL; // el tiro fuerte le vence un brazo
   const C=h.cuerpo,c0=TEN_ORI.cuerpo,trx=m.trem?(Math.random()-0.5)*m.trem:0;
   C.position.set(c0[0]+Math.sin(fa+0.6)*0.06*m.mar+m.car*0.07+trx+vl*VE.corre,c0[1]-m.baja-ve*VE.baja-Math.max(0,Math.cos(fa*2-0.9))*0.045*m.mar-peso*0.09+Math.sin(t*1.3)*0.015*vivo,c0[2]+ade);const ro=sua("rol",rol,8);sua("yace",yace,9);
   m.venA=vl;C.rotation.set(cue-ve*VE.clava+cueR*0.2+Math.sin(fa*2)*0.03*m.mar+trx,Math.sin(fa)*0.05*cul,Math.sin(fa+0.6)*0.05*m.mar-m.car*0.08+trx*0.5+ro-vl*VE.ladea);

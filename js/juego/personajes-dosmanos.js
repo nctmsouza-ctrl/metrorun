@@ -25,5 +25,5 @@ function dosManosPone(K,dt){
     const L=11*V;_doN.copy(K.agI).applyQuaternion(_aq.bw);_doN.y-=L;_doN.applyQuaternion(_aq.be);_doN.y-=L;_doN.applyQuaternion(_aq.bs).add(S).sub(_doP);if(_doN.length()<0.008)break;
     _doW.sub(_doN);r=_brazoIK(K.torso,S,_doW,_doQ,AGARRE.POLO.L,r[0]);}
   K.dosFi=r[0];_brazoPone(A,w);
-  if(K.mano){K.mano.L.w*=1-w;MANOS.pide(K,-1,"puno",w);}
+  if(K.mano){K.mano.L.w*=1-w;MANOS.pide(K,-1,"puno",F?1:w);} // en guardia ya venía cerrada: al pasar de un agarre al otro no se abre
 }

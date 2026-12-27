@@ -3,7 +3,7 @@
 # Con jockey: gladys:atras, que repinta solo la mitad de atrás (manchas del pelo viejo) y no toca la visera.
 # Con pañuelo: rosalba:panuelo, que repinta con su tela lo que quedó negro (el revés y el canto, que al subirlo a la nariz asoman).
 # Con claro: nelson:claro, para lana casi blanca que se quema a la luz: la baja a un blanco sucio y aplasta los filos blancos del doblez.
-# Con todo: yulimar:todo, manchas oscuras en cualquier parte de la copa. Con marco: daniela:marco, las del marco claro de las antiparras.
+# Con todo: manchas oscuras en cualquier parte de la copa. Con ala: yulimar:ala, además las blancas y las descoloridas (el roce horneado del canto). Con marco: daniela:marco, las del marco claro de las antiparras.
 # Necesita numpy, scipy y pillow. (El de Nacho se arregló con una versión anterior, que buscaba el amarillo.)
 import io, json, os, struct, sys
 import numpy as np
@@ -28,7 +28,7 @@ def lee(j, b, i):
 
 
 def pinta(quien):
-    quien, atras = (quien.split(':') + [''])[:2]; pano = atras == 'panuelo'; claro = atras == 'claro'; todo = atras == 'todo'; marco = atras == 'marco'; atras = atras == 'atras'; bajo = 0.972 if atras else BAJO
+    quien, atras = (quien.split(':') + [''])[:2]; pano = atras == 'panuelo'; claro = atras == 'claro'; ala = atras == 'ala'; todo = atras == 'todo' or ala; marco = atras == 'marco'; atras = atras == 'atras'; bajo = 0.972 if atras else BAJO
     f = os.path.join(DIR, 'p_%s.glb' % quien); d = open(f, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]
     j = json.loads(d[20:20 + n]); b = bytearray(d[28 + n:]); p = j['meshes'][0]['primitives'][0]
     P = lee(j, b, p['attributes']['POSITION']); U = lee(j, b, p['attributes']['TEXCOORD_0']); I = lee(j, b, p['indices']).reshape(-1, 3).astype(int)
@@ -61,8 +61,13 @@ def pinta(quien):
     luz = A.mean(2)
     if pano: tipica = np.percentile(luz[M], 88); mal = M & (luz < tipica * .5)
     elif todo or marco: tipica = np.percentile(luz[M], 60); mal = M & (luz < tipica * .72)
-    else: tipica = np.median(luz[M & (Y > bajo)]); mal = M & G & (Y < bajo) & (luz < tipica * (.7 if atras else OSCURO))
+    if ala: # el azul se mide contra el rojo: lo gastado es más gris que la tela
+        tinte = nd.gaussian_filter(A[..., 2], 2) / np.maximum(nd.gaussian_filter(A[..., 0], 2), 1); suave = nd.gaussian_filter(luz * M, 3) / np.maximum(nd.gaussian_filter(M.astype(float), 3), .05)
+        t = np.median(tinte[M]); l = np.median(suave[M])
+        mal |= M & ((suave > l * 1.18) | (luz > l * 1.35) | (tinte < 1 + (t - 1) * .7))
+    if not (pano or todo or marco): tipica = np.median(luz[M & (Y > bajo)]); mal = M & G & (Y < bajo) & (luz < tipica * (.7 if atras else OSCURO))
     bien = M & (luz > tipica * (.7 if pano else .85 if todo or marco else .8))
+    if ala: bien &= ~nd.binary_dilation(mal, iterations=2)
     R = np.zeros_like(A); hay = np.zeros((H, W))
     for s in (3, 8, 24): # primero la lana más cercana
         w = nd.gaussian_filter(bien.astype(float), s); g = np.clip(w * 20, 0, 1) * (1 - hay); hay += g
