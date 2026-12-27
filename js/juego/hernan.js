@@ -58,6 +58,7 @@ function herPaso(p,dt,js,ev){
     else if(s.onGround&&s.trepa==null)Object.assign(h,{x:s.x,y:s.y,z:s.z,pm:enMetro(j)}); // el último suelo firme: ahí queda si lo deja
   }
   if(h.pm||!(q.f===RESC_FASE.adios&&!q.trato||q.f===RESC_FASE.sigue&&herVa(q)))return;
+  if(h.espera){if(!js.some(j=>rescVale(j)&&Math.hypot(j.st.x-h.x,j.st.z-h.z)<RSC_.quienes.medica.adios.r&&Math.abs(j.st.y-h.y)<3))return;h.espera=false;} // partida continuada: su aire no corre hasta que lleguen a buscarlo
   h.aire=Math.max(0,h.aire-dt);
   if(q.f!==RESC_FASE.sigue)return; // sin decidir y sin aire, lo resuelve rescDecide
   if(h.n<HER_.avisa.length&&h.aire<=HER_.aire*HER_.avisa[h.n])ev.push({t:"aguja",o,n:h.n++});

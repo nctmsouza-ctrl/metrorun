@@ -1277,13 +1277,13 @@ _las entradas que sirven ahora; si las están mirando todas, la que queda más l
 _en: la que suena, o "" · t: s que le quedan · enf: s para poder prender cada una de nuevo · cerro: la cámara y_
 `RMQ_:8` `maqPresas:13` `maqLugar:18` `maqUsar:23` `maqSuelta:37` `maqApaga:38` `maqPaso:42` `maqCaja:58` `maqLee:61`
 
-## js/juego/rescates.js — 10 KB, 148 líneas
+## js/juego/rescates.js — 11 KB, 150 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
-`RSC_:10` `rescLugar:21` `rescGuia:31` `rescUsar:33` `rescLanza:51` `rescLlama:56` `rescOla:57` `rescLibre:78` `rescDecide:84` `rescTrae:94` `rescSigue:99` `rescFalta:121` `rescAnda:123` `rescPaso:132`
+`RSC_:10` `rescLugar:23` `rescGuia:33` `rescUsar:35` `rescLanza:53` `rescLlama:58` `rescOla:59` `rescLibre:80` `rescDecide:86` `rescTrae:96` `rescSigue:101` `rescFalta:123` `rescAnda:125` `rescPaso:134`
 
-## js/juego/hernan.js — 6 KB, 80 líneas
+## js/juego/hernan.js — 6 KB, 81 líneas
 _¿todavía hay que llevarlo? Mientras tanto Catalina no se separa de él_
-`HER_:9` `herLugar:17` `herTiende:24` `herBaja:29` `herUsar:31` `herAntes:44` `herPaso:52` `herEscolta:69`
+`HER_:9` `herLugar:17` `herTiende:24` `herBaja:29` `herUsar:31` `herAntes:44` `herPaso:52` `herEscolta:70`
 
 ## js/juego/zonas.js — 7 KB, 93 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
@@ -1385,9 +1385,9 @@ _pelea: s que pelea entre un hueco y otro · mira y quieto: como en el Ariete ·
 _pelea: s entre una canción y otra · canta: s que dura · toca: s de guitarra para cortarla, uno solo · tira: m _
 `cazHorCerca:54`
 
-## js/juego/rescates-rastro.js — 6 KB, 74 líneas
+## js/juego/rescates-rastro.js — 6 KB, 84 líneas
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
-`nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:68`
+`nuevoRastro:11` `rescRetoma:18` `rescPista:29` `rescLee:33` `rescVe:38` `rescRastro:43` `conPruebaResc:78`
 
 ## js/juego/torre-mover.js — 5 KB, 79 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
@@ -1683,9 +1683,9 @@ _la boca: un tubo grande con su collar apernado y, adentro, negro_
 _lo que ha oído, de 0 a 1: cuánto gira la cabeza (jefe-ahogado-vista.js)_
 `AGU_:13` `AGU_NOMBRES:20` `aguaCinta:21` `aguaFila:26` `TONO:30` `aguaDibujos:43` `aguaArma:54` `aguaLlave:68` `aguaCasa:80` `aguaSuceso:102` `updAgua:113`
 
-## js/juego/rescates-vista.js — 7 KB, 106 líneas
+## js/juego/rescates-vista.js — 7 KB, 107 líneas
 _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, _
-`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:59` `updRescates:67` `rescMapa:94`
+`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:59` `updRescates:68` `rescMapa:95`
 
 ## js/juego/rescates-maquinas-vista.js — 8 KB, 89 líneas
 _la hoja de la cámara: panel blanco con su manilla, colgada del riel por fuera_

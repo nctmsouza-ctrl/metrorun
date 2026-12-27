@@ -13,7 +13,17 @@ function nuevoRastro(o,g){
   return{pistas:P.map(q=>q.id).filter(id=>L.includes(id)),vista:!!(g&&g.vista),trato:RESC_GUARDA.includes(g?.trato)?g.trato:"",t:0,n:0,tic:0,reloj:0,guardia:rescCamino(RSC_.quienes[o]).map(()=>({e:null,cae:-1e9,lejos:0}))};
 }
 const nuevosRastros=g=>Object.fromEntries(Object.keys(RSC_.quienes).filter(o=>RSC_.quienes[o].pistas).map(o=>[o,nuevoRastro(o,g&&typeof g==="object"&&Object.hasOwn(g,o)?g[o]:null)]));
-const rescGuardado=p=>Object.fromEntries(Object.entries(p.r).map(([o,r])=>[o,{pistas:r.pistas,vista:r.vista,...(r.trato?{trato:r.trato}:{})}]));
+// va: 1, la oleada ya cayó y falta decidir; 2, ya está libre y falta llevarlo a casa. Al continuar espera en su lugar: se repite la caminata, no la pelea ni la despedida
+const rescGuardado=p=>Object.fromEntries(Object.entries(p.q).map(([o,q])=>{const r=p.r[o],va=q.f===RESC_FASE.adios?q.trato?2:1:q.f===RESC_FASE.sigue?2:0;return[o,{...(r?{pistas:r.pistas,vista:r.vista,...(r.trato?{trato:r.trato}:{})}:{}),...(va?{va}:{})}];}).filter(([,g])=>Object.keys(g).length));
+function rescRetoma(p,g){
+  for(const o in p.q){
+    const q=p.q[o],r=p.r[o],va=g&&typeof g==="object"&&Object.hasOwn(g,o)&&g[o]?g[o].va:0,A=RSC_.quienes[o].adios;
+    if(va!==1&&va!==2||va===1&&!A)continue;
+    if(q.h){q.h.antes=HER_.grita;q.h.espera=true;}
+    if(va===2&&(!A||r?.trato)){q.f=RESC_FASE.sigue;if(A)q.trato=r.trato;if(r?.trato==="tarde")q.h.e=HER_E.muerto;}else{q.f=RESC_FASE.adios;if(r)r.trato="";}
+  }
+  return p;
+}
 // hasta dónde llega lo que saben: 0, solo lo que dijo Rubén; después, la pista más avanzada
 const rescEtapa=(p,o)=>RSC_.quienes[o].pistas.reduce((m,q,i)=>p.r[o].pistas.includes(q.id)?i+1:m,0);
 function rescPista(p,id){
@@ -46,7 +56,7 @@ function rescRastro(p,o,dt,js,ev){
       else if((v.lejos=cerca?0:v.lejos+0.5)>RSC_.guardia.lejos){removeEnemy(v.e);v.e=null;}
       return;
     }
-    if(!cerca||js.length<min||(vuelve?q.f!==F.sigue||v.cae>0:q.f!==F.espera&&q.f!==F.ola||r.reloj-v.cae<RSC_.guardia.vuelven))return;
+    if(!cerca||js.length<min||(vuelve?q.f!==F.sigue||rescSola(q)||v.cae>0:q.f!==F.espera&&q.f!==F.ola||r.reloj-v.cae<RSC_.guardia.vuelven))return;
     if(V.some(j=>Math.hypot(j.st.x-x,j.st.z-z)<26&&Math.abs(j.st.y-y)<3&&!tapado(j.st.x,j.st.y+1.6,j.st.z,x,y+1.2,z)))return; // que nadie la vea aparecer
     const e=spawnZombieAt(tipo,x,z,{lvl:Math.max(1,...js.map(j=>j.prog.lvl)),y});if(!e)return;
     e.leash=RSC_.oyen;v.e=e;v.lejos=0;for(const h of enemies)if(h.owner===e)h.leash=RSC_.oyen;
