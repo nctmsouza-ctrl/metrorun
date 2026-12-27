@@ -398,9 +398,18 @@ function actitud(s,hv,K){
    K.alza: ángulo vertical de la mira · K.golpeK: avance del golpe 0 a 1 · K.recargando 0 a 1 · K.patada: retroceso.
    Los demás jugadores en red solo muestran el arma en reposo. */
 // cómo se sostiene el arma larga (solo dibujo): ángulos del brazo derecho y giro del arma en reposo (rx abajo, ry hacia la izquierda)
-const SOSTEN={shRX:-0.2,elR:1.75,shRZ:-0.1,rx:-0.28,ry:1.2,aShRX:0.95,aElR:1.9,aShRZ:-0.35,aChRY:-0.5,aHdRY:0.45,atras:0.17};
+const SOSTEN={shRX:-0.2,elR:1.75,shRZ:-0.1,rx:-0.28,ry:1.2,aShRX:0.95,aElR:1.9,aShRZ:-0.35,aChRY:-0.5,atras:0.17};
 // 0: las dos manos en el arma · 1: el arma cruzada al pecho en la derecha y la izquierda braceando
 function correBrazos(hv,s,K){if(s&&s.sliding)return 1;const b=CONFIG.carrera.brazos,p=s&&s.sprinting&&K.pk;return Math.max(suave((hv-b[0])/Math.max(0.1,b[1]-b[0])),p?suave(p.arr*1.6)*p.w:0);} // partiendo a sprint, el arma sube al pecho desde el primer paso: si no, se cruzaba con el muslo
+// avanzar apuntando: el tronco se dobla poco, con tope suave, y la cabeza descuenta lo que quede: los ojos van al frente y no al piso
+function apuntaAnda(s,TJ,K){
+  const M=PLA_.pisada,R=K.paso;let p=0; // cada pisada llega al tronco: se hunde un poco y el arma baja con él
+  if(R&&R.on&&s.onGround&&!s.sigilo){const q=(R.fL%Math.PI)/0.4;p=q*Math.exp(1-q)*R.g*clamp(Math.hypot(s.vx,s.vz)/5,0,1.2);}
+  K.pisaAp=p*M[1];
+  const L=-(TJ.hipsRX+TJ.spRX+TJ.chRX),t=PLA_.avanza;
+  if(s.onGround&&!s.sigilo&&L>0){const d=L-t*Math.tanh(L/t);TJ.spRX+=d*0.5-M[0]*p*0.6;TJ.chRX+=d*0.5-M[0]*p*0.4;TJ.chRZ+=TJ.hipsRZ*M[2];}
+  TJ.hdRX-=(TJ.hipsRX+TJ.spRX+TJ.chRX)/0.7; // 0.7: el cuello devuelve tres décimas de lo que gira la cabeza
+}
 function brazosArma(s,hv,K){
   const TJ=K.TJ,I=K.arma&&ARMAS3D.INFO[K.arma];
   if(K.bulto){K.apuntaT=K.llevaT=0;TJ.chRY*=0.3;TJ.hipsRX*=0.35;TJ.spRX*=0.35;TJ.chRX=TJ.chRX*0.35+0.06;return;} // con un bulto en las manos: el tronco firme y algo hacia atrás (personajes-carga.js)
@@ -411,12 +420,13 @@ function brazosArma(s,hv,K){
   K.llevaT=1;
   if(K.golpeK>0&&I.tipo==="golpe"){golpeTP(TJ,K);return;} // cada golpe con su gesto (cuerpo-cuerpo.js)
   if(K.apuntaT){
-    if(!s.sliding){const m=clamp((K.alza||0)-0.3,0,1.2);TJ.hdRX=alza*0.5+m*0.25;TJ.spRX+=m*0.1;TJ.chRX+=m*0.16;} // mirando muy arriba, el tronco se echa atrás y la cabeza acompaña
+    if(!s.sliding){const m=clamp((K.alza||0)-0.3,0,1.2);TJ.hdRX=alza*0.5+m*0.25;apuntaAnda(s,TJ,K);TJ.spRX+=m*0.1;TJ.chRX+=m*0.16;} // mirando muy arriba, el tronco se echa atrás y la cabeza acompaña
     if(I.tipo==="una"){
       TJ.shRX=1.38+alza;TJ.elR=0.14;TJ.shRZ=-0.22;TJ.shLX=1.3+alza;TJ.elL=0.42;TJ.shLZ=0.52;TJ.chRY+=-0.05;
     }else{
-      TJ.shRX=SOSTEN.aShRX+alza;TJ.elR=SOSTEN.aElR;TJ.shRZ=SOSTEN.aShRZ;TJ.shLX=1.32+alza;TJ.elL=0.3;TJ.shLZ=0.5;TJ.chRY+=SOSTEN.aChRY;TJ.hdRY=SOSTEN.aHdRY;
+      TJ.shRX=SOSTEN.aShRX+alza;TJ.elR=SOSTEN.aElR;TJ.shRZ=SOSTEN.aShRZ;TJ.shLX=1.32+alza;TJ.elL=0.3;TJ.shLZ=0.5;TJ.chRY+=SOSTEN.aChRY;
     }
+    if(!s.sliding)TJ.hdRY=-0.9*(TJ.hipsRY+TJ.chRY); // la cara va con la mira, gire lo que gire el pecho
     return;
   }
   if(s.sliding)return;
