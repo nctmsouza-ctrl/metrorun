@@ -48,7 +48,7 @@ function zonaSuceso(e){
     if(!enRed){inventario.refrescar();cicloGuardar();}
     return;
   }
-  const M=zonaMis(e.m),s=M.pasos;if(pzSuceso(e,M))return;
+  const M=zonaMis(e.m),s=M.pasos;if(pzSuceso(e,M)||zmSuceso(e))return;
   if(e.t==="acepta"){sfx("radio");enMetro(players[0])?radioContesta(M.pide,"#d8cfae",OFI_[M.de].nombre.toUpperCase()):zonaDice(M,M.pide);toast("MISIÓN · "+M.nombre.toUpperCase(),"#83ffd7",true);}
   else if(e.t==="toma"){
     const P=s.find(q=>q.t==="junta"&&q.que.some(k=>k.id===e.id));sfx("recoge");
@@ -81,7 +81,7 @@ function zonaLineas(o){
 // los puntos que faltan
 function zonaFaltan(){
   const s=zonaPasoDe(ZONV.p);if(!s)return[];
-  return s.t==="trae"?pzMarcas():s.t==="junta"?s.que.filter(q=>!ZONV.p.h[q.id]):[s];
+  return s.modo==="fusible"&&ZONV.p.q?.f?[s,s.tablero]:s.t==="trae"?pzMarcas():s.t==="junta"?s.que.filter(q=>!ZONV.p.h[q.id]):[s];
 }
 function zonaMapa(c,X,Z,grande){
   if(red.duelo)return;
@@ -99,7 +99,7 @@ function updZonasPM(dt){
     const o=ZONV.g[k],ve=o.m===p.m&&(o.paso===p.paso||o.fin&&(p.paso<o.paso||o.queda&&p.paso===o.paso+1))&&!(o.id&&p.h[o.id]);o.g.visible=ve;
     if(ve)o.luz.visible=o.paso===p.paso&&(p.on?t%0.4<0.2:t%1.2<0.7);
   }
-  updTraidas(t);
+  updTraidas(t);updModos(dt,t);
   const s=zonaPasoDe(p);
   if(s&&p.on&&!st.pm&&(ZONV.pita-=dt)<0){ZONV.pita=1.6;const v=clamp(1-Math.hypot(st.x-s.x,st.z-s.z)/45,0,1);if(v>0.05)tone(70,58,1.2,"sawtooth",0.035*v);}
   const G=window.ZONAS_NIVEL;if(!G)return;

@@ -3,6 +3,7 @@
    Las cuatro zonas suben así. Con materiales se pagan solo el almacén y la mochila (config.js), y lo que se fabrica.
    lista: kg (van al peso de quien la lleva) · vel: a cuánto se camina con ella, sin correr ni deslizarse · asa: [medio ancho, alto] de sus agarraderas, en m · baja: m que cuelga más abajo que un bulto normal ·
      puesta: dónde queda en PM-01 [x,y,z,giro] · mesa: m de alto de la mesita que trae debajo · cuelga: m de fierro hasta el techo · lugares: dónde puede estar; se sortea uno por partida. pista: lo que dice el papel que se encuentra en cualquiera de los otros
+   fria: {seg, da} s que aguanta fuera del frío desde que se levanta, y lo que se suma al alijo si llega antes · aire: m a la redonda donde no se gasta filtro mientras ande fuera de PM-01 · ruido: a cuántos m suena, aunque nadie camine · oye: a cuántos m se le meten las Pesadillas en el parlante
    Los lugares cumplen lo mismo que los puntos de config-zonas.js (tests/zonas.js). Script clásico: va justo después de config-zonas.js. */
 "use strict";
 CONFIG.piezas={
@@ -31,7 +32,7 @@ CONFIG.piezas={
       {nombre:"URGENCIAS DEL SUR",en:"las urgencias del sur",x:121,y:0.2,z:140.5,giro:1.57,ola:4,sale:[[136.7,146.1],[128.7,154.1],[113.9,152.9]]}]},
     autoclave:{nombre:"ESTERILIZADOR",la:"el esterilizador",prop:"autoclave",kg:34,vel:0.65,asa:[0.31,0.24],baja:0.15,mesa:0.78,puesta:[56.55,-6.07,-64.25,-Math.PI/2],lugares:[
       {nombre:"PROCEDIMIENTOS",en:"la sala de Procedimientos",x:97.85,y:0.2,z:38.45,giro:-1.57,ola:0}]},
-    sueros:{nombre:"CAJA DE SUEROS",la:"la caja de sueros",prop:"hielera",kg:16,vel:0.8,asa:[0.29,0.2],baja:0.1,puesta:[56.1,-6.25,-61.9,Math.PI],lugares:[
+    sueros:{nombre:"CAJA DE SUEROS",la:"la caja de sueros",prop:"hielera",kg:16,vel:0.8,fria:{seg:110,da:{antidoto:1,antibiot:2}},asa:[0.29,0.2],baja:0.1,puesta:[56.1,-6.25,-61.9,Math.PI],lugares:[
       {nombre:"FARMACIA DE CHACABUCO",en:"la farmacia de Chacabuco",x:-14.2,y:0.15,z:-163.6,giro:0,ola:4,sale:[[5.4,-168.6],[-7,-135.8],[-20.6,-176.2]]},
       {nombre:"BODEGA DE REMEDIOS",en:"la bodega de remedios, al poniente de Chacabuco",x:-70.7,y:0.2,z:-155,giro:-1.57,ola:5,sale:[[-64,-142.2],[-62.8,-166.6],[-83.2,-162.2]]},
       {nombre:"CLÍNICA DE 5 DE ABRIL",en:"la clínica de 5 de Abril",x:96.4,y:0.2,z:30.3,giro:0,ola:4,sale:[[115.4,27.4],[72.6,11.4],[97.8,47.4]]}]},
@@ -44,7 +45,7 @@ CONFIG.piezas={
       {nombre:"FERRETERÍA DEL PONIENTE",en:"la ferretería del poniente",x:-118.5,y:0.15,z:-82.3,giro:0,ola:5,tipos:["atrasado","apretados","atrasado"],sale:[[-136.5,-80.6],[-127.3,-71.4],[-130.1,-90.2]]}]},
     tambor:{nombre:"TAMBOR DE BENCINA",la:"el tambor de bencina",prop:"tambor",kg:34,vel:0.65,asa:[0.24,0.24],baja:0.2,puesta:[2.2,-21.3,-97.7,Math.PI/2],lugares:[
       {nombre:"BOMBA DE BENCINA",en:"el estanque de bencina, cerca de la Plaza",x:190.19,y:0.2,z:-111.66,giro:-1.57,ola:0}]},
-    radiobase:{nombre:"RADIO DE LARGO ALCANCE",la:"la radio de largo alcance",prop:"radiobase",kg:20,vel:0.76,asa:[0.32,0.2],baja:0.1,puesta:[2.12,-20.8,-102.9,Math.PI/2],lugares:[
+    radiobase:{nombre:"RADIO DE LARGO ALCANCE",la:"la radio de largo alcance",prop:"radiobase",kg:20,vel:0.76,oye:32,asa:[0.32,0.2],baja:0.1,puesta:[2.12,-20.8,-102.9,Math.PI/2],lugares:[
       {nombre:"JUZGADO",en:"la custodia del juzgado",x:386.64,y:0.2,z:-182.15,giro:0,ola:4,sale:[[398.2,-165.4],[371,-168.2],[399.4,-173.8]]},
       {nombre:"PUESTO DE MANDO",en:"el puesto de mando de los militares",x:305.3,y:0.15,z:-137.3,giro:3.14,ola:5,sale:[[324.9,-139],[312.9,-125.4],[312.9,-151]]},
       {nombre:"CENTRO DE ACOPIO",en:"el centro de acopio",x:336.7,y:0.15,z:-163.5,giro:1.57,ola:4,sale:[[352.8,-158.3],[336,-149.5],[351.2,-173.5]]}]},
@@ -55,13 +56,14 @@ CONFIG.piezas={
       {nombre:"JARDÍN INFANTIL",en:"el jardín infantil",x:232.2,y:0.15,z:-88.4,giro:1.57,ola:4,sale:[[251.1,-86],[243.1,-78],[224.3,-76.8]]},
       {nombre:"PENSIÓN",en:"la pensión del sur",x:189.9,y:0.15,z:121.8,giro:3.14,ola:4,sale:[[207.1,120.1],[200.3,131.3],[201.5,110.5]]},
       {nombre:"SEDE VECINAL",en:"la sede vecinal",x:-46.3,y:0.15,z:104,giro:1.57,ola:4,sale:[[-35.4,114.4],[-49.8,117.6],[-60.2,114]]}]},
-    purificador:{nombre:"PURIFICADOR DE AIRE",la:"el purificador de aire",prop:"purificador",kg:28,vel:0.69,asa:[0.27,0.3],baja:0.2,puesta:[57.2,-6.85,-95.8,-Math.PI/2],lugares:[
+    purificador:{nombre:"PURIFICADOR DE AIRE",la:"el purificador de aire",prop:"purificador",kg:28,vel:0.69,aire:7,ruido:24,asa:[0.27,0.3],baja:0.2,puesta:[57.2,-6.85,-95.8,-Math.PI/2],lugares:[
       {nombre:"LABORATORIO",en:"el laboratorio, cerca de las urgencias del sur",x:96.3,y:0.2,z:141.9,giro:0,ola:5,sale:[[111.5,148],[103.5,156],[109.9,136.4]]},
       {nombre:"OFICINAS MUNICIPALES",en:"las oficinas municipales",x:257.5,y:0.2,z:-93.5,giro:1.57,ola:5,sale:[[251.4,-112.2],[251,-71],[236.2,-99.4]]},
       {nombre:"BODEGA DE REMEDIOS",en:"la bodega de remedios, al poniente de Chacabuco",x:-71,y:0.2,z:-144.2,giro:3.14,ola:5,sale:[[-64.2,-158.7],[-75,-161.9],[-86.2,-161.9]]}]}
   }
 };
 /* pasos nuevos de una misión:  trae: encontrar la pieza, cargarla hasta PM-01 e instalarla en su zona (donde). Con la última, la zona sube sola (sube): no se paga nada más
+   modo: lo que hay que hacer mientras se defiende (CONFIG.zonas.modos): mano, presion, fusible (tablero: dónde se sube) o gira · baja: con mano, si nadie sigue se pierde lo hecho · calla: con mano, solo llegan mientras se hace ruido
    dice: al levantarla · nada: al llegar donde no está (se le agrega dónde) · puesta: al instalarla */
 Object.assign(CONFIG.zonas.misiones,{
 taller:[
@@ -77,8 +79,8 @@ taller:[
     pide:"Para miras y silenciadores hay que medir fino. Necesito un torno chico: o está embargado en el banco, o en una de las ferreterías del poniente. Y en el juzgado guardan una caja con miras. Yo no dije nada.",
     pasos:[
       {t:"trae",pieza:"torno",dice:"¡Un torno! Mi tío vendió el suyo para operarse. No me lo golpeen.",nada:"Ahí no era. Lean el papel: el torno quedó en ",puesta:"Quedó nivelado. Falta la caja del juzgado: hay que cortarla, y el corte se escucha en todo Maipú."},
-      {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",prop:"cajafuerte",queda:true,x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:60,n:6,sale:[[391.4,-170.6],[391,-163],[405,-181.8]],
-        dice:"Despacio con el disco. ¡Despacio! Ya, dale no más.",listo:"¡Se abrió! Saquen la caja de las miras y vuelvan calladitos."},
+      {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",prop:"cajafuerte",queda:true,x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:38,modo:"mano",calla:true,hace:"CORTAR LA CAJA",n:6,sale:[[391.4,-170.6],[391,-163],[405,-181.8]],
+        dice:"Corten de a poco. Mientras suena el disco vienen; si lo sueltan y se esconden, se les olvida.",listo:"¡Se abrió! Saquen la caja de las miras y vuelvan calladitos."},
       {t:"trae",pieza:"miras",dice:"Eso es vidrio del bueno. Si suena a roto, no quiero saber."}],
     fin:"Mi tío lloraría si viera esto. Pásenme sus fierros y les pongo mira.",da:{polvora:8,vest:1}}
 ],
@@ -87,16 +89,16 @@ enfermeria:[
     pide:"Con una camilla y una linterna no hago milagros. Necesito una lámpara de pabellón: puede quedar una en la clínica de 5 de Abril, en mi centro médico o en las urgencias del sur. Y el esterilizador de la clínica. Pesan. Que uno cargue y los demás cuiden.",
     pasos:[
       {t:"trae",pieza:"lampara",dice:"Esa misma. Con las dos manos, y no corran. Si se les vienen encima, déjenla en el suelo.",nada:"Ahí no quedó ninguna. El papel dice que se la llevaron a ",puesta:"Mira. Ahora sí veo lo que estoy cosiendo. Falta el esterilizador, en Procedimientos, en la clínica de 5 de Abril."},
-      {t:"aguanta",nombre:"PROBAR EL ESTERILIZADOR",prop:"autoclave",x:97.85,y:0.2,z:38.45,giro:-1.57,r:14,dura:45,n:4,sale:[[99.4,18.2],[85.4,27.4],[109.8,28.2]],
-        dice:"Está subiendo la presión. No lo dejen solo.",listo:"Funciona. Tráiganmelo así, tibio, y vuelvan enteros."},
+      {t:"aguanta",nombre:"PROBAR EL ESTERILIZADOR",prop:"autoclave",x:97.85,y:0.2,z:38.45,giro:-1.57,r:14,dura:45,modo:"presion",hace:"BOTAR PRESIÓN",n:4,sale:[[99.4,18.2],[85.4,27.4],[109.8,28.2]],
+        dice:"Miren la aguja. Cuando llegue al rojo, boten presión. Si revienta, hay que empezar de nuevo.",listo:"Funciona. Tráiganmelo así, tibio, y vuelvan enteros."},
       {t:"trae",pieza:"autoclave",dice:"Derecho, por favor. Si pierde el sello no sirve de nada."}],
     fin:"Mira qué brillo. Con esto coso sin pedir perdón.",da:{antibiot:2,venda:3}},
   {de:"medica",nombre:"Cadena de frío",sube:true,
     pide:"La infección se cura con suero, y el suero vive en frío. Debe quedar una caja: en la farmacia de Chacabuco, en la bodega de remedios o en la clínica de 5 de Abril. Y para guardarla, el refrigerador de la urgencia de City Point.",
     pasos:[
-      {t:"trae",pieza:"sueros",dice:"No la agiten. Y no la abran para mirar, que se entibia.",nada:"Vacío. Según el papel, la caja quedó en ",puesta:"Están buenos. Me aguantan unas horas así. Falta el refrigerador, en la urgencia de City Point."},
-      {t:"aguanta",nombre:"PRENDER EL REFRIGERADOR",prop:"friosuero",x:-58,y:0.15,z:-90,giro:0,r:14,dura:60,n:5,sale:[[-88.2,-93],[-87.8,-100.6],[-98.2,-95]],tipos:["apretados","atrasado","balon"],
-        dice:"Tiene que llegar a cuatro grados. Aguanten.",listo:"Cuatro grados. Tráiganlo cerrado, por lo que más quieran."},
+      {t:"trae",pieza:"sueros",dice:"Fuera del frío dura menos de dos minutos. Si llega fría, salva a más gente. Si llega tibia, algo sirve.",nada:"Vacío. Según el papel, la caja quedó en ",puesta:"Están buenos. Me aguantan unas horas así. Falta el refrigerador, en la urgencia de City Point."},
+      {t:"aguanta",nombre:"PRENDER EL REFRIGERADOR",prop:"friosuero",x:-58,y:0.15,z:-90,giro:0,r:14,dura:50,modo:"fusible",tablero:{prop:"fusibles",nombre:"TABLERO DE LUZ",x:-49.5,y:0.15,z:-89.75,giro:3.14},hace:"SUBIR EL AUTOMÁTICO",n:5,sale:[[-88.2,-93],[-87.8,-100.6],[-98.2,-95]],tipos:["apretados","atrasado","balon"],
+        dice:"Tiene que llegar a cuatro grados. La instalación está mala: si se corta, suban el automático en el tablero de luz.",listo:"Cuatro grados. Tráiganlo cerrado, por lo que más quieran."},
       {t:"trae",pieza:"refrigerador",dice:"Es lo más pesado que les voy a pedir. Descansen si hace falta."}],
     fin:"Perdí a mucha gente por no tener esto. Hoy no.",da:{antibiot:4,antidoto:2}}
 ],
@@ -105,16 +107,16 @@ anden:[
     pide:"El tren anda, jóvenes, pero no puede cambiar de vía. Necesito una palanca de cambio: la municipalidad guardaba una en su bodega, y a veces llegaban a las ferreterías del sur y del poniente. Y un tambor de bencina: cerca de la Plaza hay un estanque con bomba.",
     pasos:[
       {t:"trae",pieza:"cambio",dice:"Fierro del bueno. Con calma, que la vía no se va a ninguna parte.",nada:"Ahí no estaba. Lean el papel: la mandaron a ",puesta:"Calza justo. Ahora la bencina. La bomba es ruidosa, así que uno llena y los demás miran."},
-      {t:"aguanta",nombre:"LLENAR EL TAMBOR",prop:"tambor",x:190.19,y:0.2,z:-111.66,giro:-1.57,r:14,dura:50,n:5,sale:[[171.8,-119],[180.2,-97.4],[203,-117.8]],
-        dice:"Va subiendo. Treinta años esperando pasajeros, puedo esperar esto.",listo:"Lleno. Tráiganlo lejos del fuego, por favor."},
+      {t:"aguanta",nombre:"LLENAR EL TAMBOR",prop:"tambor",x:190.19,y:0.2,z:-111.66,giro:-1.57,r:14,dura:36,modo:"mano",baja:true,hace:"DARLE A LA BOMBA",n:5,sale:[[171.8,-119],[180.2,-97.4],[203,-117.8]],
+        dice:"Denle a la manivela sin parar, que si la sueltan se devuelve. Uno bombea y los demás miran.",listo:"Lleno. Tráiganlo lejos del fuego, por favor."},
       {t:"trae",pieza:"tambor",dice:"Despacio en la escalera, que eso arde."}],
     fin:"Con esto llego hasta la otra estación. Engancho el carro y salgo cuando me digan.",da:{bencina:2}},
   {de:"maquinista",nombre:"Voz en el túnel",sube:true,
     pide:"Más allá de Del Sol hay gente que comercia, pero no abren si uno no avisa. Necesito una radio de largo alcance: en el juzgado, en el puesto de mando de los militares o en el centro de acopio. Y la repetidora de los altos del Mercado.",
     pasos:[
-      {t:"trae",pieza:"radiobase",dice:"Una de esas tenía mi cabina. Cuídenle el dial.",nada:"Se la llevaron. El papel dice que está en ",puesta:"Prende. Pero la tierra se come la señal. Falta la repetidora, en los altos del Mercado. Pruébenla allá, donde está limpio."},
-      {t:"aguanta",nombre:"LLAMAR A LA OTRA ESTACIÓN",prop:"repetidor",x:331.27,y:0.2,z:-272.71,giro:1.57,r:14,dura:60,n:6,sale:[[350.6,-287],[309.4,-267.4],[337,-286.6]],
-        dice:"Aquí Plaza de Maipú. Aquí Plaza de Maipú. Sigan llamando.",listo:"Contestaron. Contestaron, jóvenes. Bájenla con cuidado."},
+      {t:"trae",pieza:"radiobase",dice:"Déjenla prendida. Cuando anda una de esas cosas cerca, el parlante se ensucia.",nada:"Se la llevaron. El papel dice que está en ",puesta:"Prende. Pero la tierra se come la señal. Falta la repetidora, en los altos del Mercado. Pruébenla allá, donde está limpio."},
+      {t:"aguanta",nombre:"LLAMAR A LA OTRA ESTACIÓN",prop:"repetidor",x:331.27,y:0.2,z:-272.71,giro:1.57,r:14,dura:45,modo:"gira",hace:"GIRAR LA ANTENA",n:6,sale:[[350.6,-287],[309.4,-267.4],[337,-286.6]],
+        dice:"Aquí Plaza de Maipú. Giren la antena de a poco, hasta que se oiga limpio. Si se pierde, búsquenla de nuevo.",listo:"Contestaron. Contestaron, jóvenes. Bájenla con cuidado."},
       {t:"trae",pieza:"repetidora",dice:"Las baterías pesan más que uno. Túrnense."}],
     fin:"Creí que éramos los únicos. Ahora salgo con el carro grande.",da:{bencina:2,circuit:6}}
 ],
@@ -126,6 +128,6 @@ habitaciones:[
     fin:"Esta noche se duerme. Eso también es medicina.",da:{abrigo:1,conservas:2}},
   {de:"medica",nombre:"Aire limpio",sube:true,
     pide:"De día gastan el filtro, y de noche respiran lo mismo que trajeron en la ropa. Necesito un purificador de aire: tenían en el laboratorio del sur, en las oficinas municipales y en la bodega de remedios.",
-    pasos:[{t:"trae",pieza:"purificador",dice:"No le toquen el filtro con la mano. Lo negro es lo que no van a respirar ustedes.",nada:"Ahí queda solo la marca en el piso. Se lo llevaron a "}],
+    pasos:[{t:"trae",pieza:"purificador",dice:"Déjenlo andando: al lado de él no gastan filtro. Pero suena, y lo van a oír de lejos.",nada:"Ahí queda solo la marca en el piso. Se lo llevaron a "}],
     fin:"Escuchen. Ese ruido es gente respirando bien.",da:{antidoto:1,venda:3}}
 ]});

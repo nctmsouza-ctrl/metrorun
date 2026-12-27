@@ -6,7 +6,8 @@ const HERV={K:null,e:null,cil:null,aguja:null,tubo:null,g:0,t:0,dobla:1,grito:9,
 const HER_NOMBRE=HER_.peso.nombre;
 const HERV_={ // en brazos, desde el piso de quien lo lleva: m adelante y arriba, y hacia dónde van tronco, muslos y canillas [a su derecha, arriba, adelante]
   lejos:0.33,alto:1.0,tronco:[-0.8,0.6,0.02],frente:[0.42,0.85,-0.32],muslo:[0.8,0.58,0.16],canilla:[0.42,-0.9,0.12],
-  espalda:[-0.34,0.13,0.1],rodillas:[0.36,0.13,0.06], // dónde lo toman las manos, desde su cadera
+  hombro:[0.2,-0.95,-0.2],  // en primera persona, de dónde sale el brazo, desde el ojo
+  espalda:[0,-0.02,0.15],corva:[0,-0.32,0.1], // dónde lo toman las manos: en la espalda, desde su pecho, y detrás de las rodillas, desde cada muslo
   dial:[-2.35,2.35]};       // rad de la aguja: lleno y vacío
 const _hv=Array.from({length:12},()=>new THREE.Vector3()),_hq=Array.from({length:6},()=>new THREE.Quaternion()),_hm=new THREE.Matrix4(),HERV_0=new THREE.Quaternion();
 const herMat=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.9,...o});
@@ -47,9 +48,15 @@ function herViste(K){
   const sa=HERV.mancha=pon(t,new THREE.SphereGeometry(0.02,10,8),herMat(0x5c1a14,{roughness:0.9}),0.01,-0.18,-0.085);sa.scale.set(1.2,1.4,0.35);
   K.legR.kn.add(t);
 }
+// en la camilla de PM-01 hay dos frazadas dobladas a los pies: la que lo tapa pasa por encima de ellas y cae por los lados
+function herArropa(o){
+  const p=o.geometry.attributes.position;
+  for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i))<0.46)p.setY(i,Math.max(p.getY(i),lerp(0.205,0.34,suave(clamp((p.getZ(i)-0.2)/0.12,0,1))))); // nunca bajo el colchón ni bajo las dobladas; solo el borde cae
+  p.needsUpdate=true;o.geometry.computeVertexNormals();
+}
 function herArma(){
   const K=HERV.K=iniciarPose(crearCuerpo(HER_.cuerpo));HERV.e=Object.assign(nuevoEstado(),{onGround:true,face:0,pface:0});K.gunM.scale.setScalar(1e-4);trajePone(K,1);herViste(K);
-  HERV.frazada=reseFrazada();reseSabana(HERV.frazada,0.3);HERV.frazada.scale.set(0.82,1.1,1);HERV.frazada.rotation.y=Math.PI/2;HERV.frazada.position.set(HER_.cama.x,HER_.cama.y+HER_.cama.alto-0.16,HER_.cama.z);
+  HERV.frazada=reseFrazada();reseSabana(HERV.frazada,0.3);herArropa(HERV.frazada);HERV.frazada.scale.set(1.08,1.1,1);HERV.frazada.rotation.y=Math.PI/2;HERV.frazada.position.set(HER_.cama.x,HER_.cama.y+HER_.cama.alto-0.16,HER_.cama.z);
   HERV.cil=herCilindro();HERV.tubo=new THREE.Mesh(new THREE.BufferGeometry(),herMat(0xa9c4b8,{roughness:0.35,transparent:true,opacity:0.8}));HERV.tubo.frustumCulled=false;
 }
 // la manguera: de la mascarilla a la válvula, pasando por P (puntos del mundo)
@@ -82,13 +89,19 @@ function herEnBrazos(C,t){
   tirMiembro(K.armR.sh,K.armR.el,0.2,-0.95,-0.24,-0.62,-0.16,-0.77,1,1);tirMiembro(K.armL.sh,K.armL.el,-0.3,-0.92,-0.25,0.7,-0.3,-0.65,1,1);
   for(const A of [K.armR,K.armL])herPon(A.wr,-0.25,0,0);MANOS.pide(K,0,"floja",1);
 }
-// las manos de quien lo carga: una bajo la espalda, la otra bajo las rodillas. La llaman poseBulto y poseBultoFP
-function herSujeta(K){
-  if(!HERV.K||!HERV.pelvis)return;const w=K.bultoW=Math.min(1,(K.bultoW||0)+0.08),F=(K.herDe||K).player.rotation.y,cx=Math.cos(F),sx=-Math.sin(F),W=(q,v)=>v.set(HERV.pelvis.x+cx*q[0]+sx*q[2],HERV.pelvis.y+q[1]-0.17,HERV.pelvis.z+sx*q[0]-cx*q[2]);
+// las manos de quien lo carga: una bajo la espalda, la otra bajo las rodillas. La llama updHernan cuando él ya está en su lugar de este cuadro. C: el cuerpo de quien lo lleva; K: el mismo, o los brazos de la vista
+function herSujeta(K,C=K){
+  const H=HERV.K,w=K.bultoW=Math.min(1,(K.bultoW||0)+0.08),F=C.player.rotation.y,cx=Math.cos(F),sx=-Math.sin(F);
   K.player.updateWorldMatrix(true,false);K.chest.updateWorldMatrix(true,true);
-  for(const s of [-1,1]){const p=W(s<0?HERV_.espalda:HERV_.rodillas,_hv[0]),d=_hv[1].set(sx*0.9-cx*s*0.35,0.12,-cx*0.9-sx*s*0.35).normalize();tirAlcanza(K,s,p,tirPlana(_hq[2],d,s,-1),[0.75,-0.7,0.1],w);MANOS.pide(K,s,"abierta",0.8*w);}
+  for(const s of [-1,1]){
+    const p=_hv[0],n=_hv[2],d=_hv[1].set(sx*0.9-cx*s*0.35,0.12,-cx*0.9-sx*s*0.35); // d: hacia dónde van los dedos · n: hacia dónde mira la palma, contra él
+    if(s<0){H.chest.localToWorld(p.set(...HERV_.espalda));n.set(0,0,-1).transformDirection(H.chest.matrixWorld);}
+    else{H.legL.th.localToWorld(p.set(...HERV_.corva)).add(H.legR.th.localToWorld(_hv[3].set(...HERV_.corva))).multiplyScalar(0.5);n.set(0,0,-1).transformDirection(H.legR.th.matrixWorld);}
+    d.addScaledVector(n,-d.dot(n)).normalize();ragMarco(_hq[2],_hv[3].copy(d).negate(),n.multiplyScalar(-s));
+    p.addScaledVector(d,-0.085);if(C!==K){const S=(s>0?K.armR:K.armL).sh.position,q=K.chest.worldToLocal(_hv[3].copy(p)),P=AGARRE.FP.pecho,h=HERV_.hombro;S.set(s*h[0]-P[0],h[1]-P[1],h[2]-P[2]).sub(q).setLength(21*V).add(q);} // en la vista, el brazo sale casi estirado de abajo del ojo: el corte de la manga queda fuera de cuadro
+    tirAlcanza(K,s,p,_hq[2],[0.75,-0.7,0.1],w);MANOS.pide(K,s,"abierta",0.8*w);}
 }
-const herMano=de=>HERV.manos[de]||(HERV.manos[de]={malla:new THREE.Group(),asa:[0,0,0],pose:herSujeta});
+const herMano=de=>HERV.manos[de]||(HERV.manos[de]={malla:new THREE.Group(),asa:[0,0,0],pose(){}});
 // lo que piden piezas-vista.js y misiones-red.js para quien lo lleva
 const herFP=()=>herMano("fp"),herBulto=o=>herMano(o?"o"+o.id:"yo");
 // tendido: x, y, z del centro del cuerpo; g: hacia dónde tiene los pies (0: hacia +z)
@@ -101,6 +114,7 @@ function herTendido(x,y,z,g,dt){
   K.gesto={para:true,w:1,P:{spRX:0.03*C+0.2*d+T,chRX:0.05*C+0.24*d,nkRX:0.1*d,hdRX:0.04+0.34*d-(K.duerme?0:0.05*C),hdRY:K.duerme?0.45:0.12+0.22*Math.sin(t*0.5)*(1-d),hdRZ:0.06,shRX:0,
         thLX:0.3*HERV.dobla+0.35*d,knL:0.62*HERV.dobla+0.5*d,thLZ:-0.1,anL:-0.25,thRX:0.03,knR:0.05+0.05*d,thRZ:0.12,anR:-0.3,hipsRX:0}};
   if(d>0.3)MANOS.pide(K,0,"puno",d);
+  for(const o of [K.player,K.legL.kn,K.legR.kn,K.neck])o.quaternion.copy(HERV_0); // animarCuerpo no les pone todos los giros: lo que quedó del cuadro anterior o de ir en brazos se borra aquí
   animarCuerpo(e,K,Math.min(dt,0.1),{ix:0,iz:0},e,false);
   if(HERV.chueca>0){K.legR.kn.rotateZ(0.38*HERV.chueca);K.legR.kn.rotateY(0.5*HERV.chueca);} // la canilla quebrada, vencida hacia afuera
   // una mano en la guata, la otra a un lado; con el grito, las dos se van hacia la pierna
@@ -125,7 +139,7 @@ function updHernan(dt){
   HERV.tablas.visible=venda>=0&&(firme||RESE.tira>2.2);HERV.vendas.forEach((o,i)=>o.visible=venda>(i+0.5)/9);HERV.mancha.visible=venda>0.6;HERV.chueca=firme||venda>=0?1-(firme?1:suave(clamp((RESE.tira-0.2)/1.1,0,1))):1;HERV.frazada.visible=cama;HERV.mascara.visible=HERV.cil.visible=HERV.tubo.visible=!cama;K.duerme=h.e===E.muerto||tr==="deja"&&(q.f!==F.adios||q.t2>8);
   HERV.aguja.rotation.z=lerp(HERV_.dial[1]*0.985,HERV_.dial[1]*0.7,clamp(h.aire/HER_.aire,0,1))+(K.duerme?0:0.02*Math.sin(HERV.t*2.4));
   if(L){
-    K.tiende=false;K.gesto=null;herEnBrazos(L.K,HERV.t);HERV.g=L.K.player.rotation.y-Math.PI/2;
+    K.tiende=false;K.gesto=null;herEnBrazos(L.K,HERV.t);K.player.updateMatrixWorld(true);if(L.K.bulto)herSujeta(L.K);if(L.yo&&FP&&fpBrazos.K&&fpBrazos.K.bulto)herSujeta(fpBrazos.K,L.K);HERV.g=L.K.player.rotation.y-Math.PI/2;
     K.spine.updateWorldMatrix(true,false);HERV.cil.position.copy(K.spine.localToWorld(_hv[0].set(0.05,-0.12,-0.2)));K.spine.getWorldQuaternion(HERV.cil.quaternion).multiply(_hq[3].setFromEuler(_herE.set(-0.1,Math.PI,-0.12)));
   }else{
     if(h.e===E.queda)HERV.g=0;
