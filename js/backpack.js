@@ -215,7 +215,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
 
   function use(id) {
     if (!quantity(id)) {
-      toast("NO TIENES " + items[id].name.toUpperCase(), "#ffad95");
+      toast("NO TIENES " + items[id].name.toUpperCase(), "#ffad95", true);
       return false;
     }
     const item = items[id];
@@ -228,12 +228,12 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
       spend(id, 1);
     } else if (id === "medkit" || id === "venda") {
       const cura = id === "venda" ? CONFIG.enfermeria.venda : role.healing || 40;
-      if (st.hp >= hpMax()) { toast("YA TIENES LA VIDA LLENA"); return false; }
+      if (st.hp >= hpMax()) { toast("YA TIENES LA VIDA LLENA", "#e8dcc0", true); return false; }
       if (enRed) ZR.cura += cura; // la vida la lleva el servidor
       else st.hp = Math.min(hpMax(), st.hp + cura);
       spend(id, 1);
     } else if (id === "energy") {
-      if (st.sta >= 99 && st.en >= enMax() - 1) { toast("YA TIENES ENERGÍA SUFICIENTE"); return false; }
+      if (st.sta >= 99 && st.en >= enMax() - 1) { toast("YA TIENES ENERGÍA SUFICIENTE", "#e8dcc0", true); return false; }
       st.sta = 100;
       st.en = Math.min(enMax(), st.en + 40);
       st.exh = false;
@@ -242,7 +242,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
       calibration += 4;
       spend(id, 1);
     } else if (id === "cartucho") {
-      toast("CIERRA LA MOCHILA Y MANTÉN " + CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/, "") + ", SIN MOVERTE",true);
+      toast("CIERRA LA MOCHILA Y MANTÉN " + CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/, "") + ", SIN MOVERTE", "#e8dcc0", true);
       return false;
     } else return false;
     if (item.kind === "supply") toast("USADO · " + item.name);

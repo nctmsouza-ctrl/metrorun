@@ -59,7 +59,7 @@ function camTapon(e,dt,V,ev){
     if(manda&&e.cal>=T.pide){e.azT=T.azota.cada*0.5;e.k+=dt/T.baja;}
     else if((manda||e.k>0.5)&&e.cal<T.pide&&(e.azT-=dt)<=0){ // abajo y con la corriente entera, la estrella contra el muro
       e.azT=T.azota.cada;if(e.k>0.12){e.k=Math.max(0,e.k-T.azota.pierde);const x=esqX(EQ_.desague.u),z=esqZ(22.5);
-        ev.push({t:"azota"});for(const j of V)if(Math.hypot(j.st.x-x,j.st.z-z)<T.azota.r&&Math.abs(j.st.y-CAM_BOCA)<3)ev.push({t:"ahogo",j,dano:T.azota.dano,hoyo:1});}
+        ev.push({t:"azota"});for(const j of V)if(Math.hypot(j.st.x-x,j.st.z-z)<T.azota.r&&Math.abs(j.st.y-CAM_BOCA)<3)ev.push({t:"ahogo",j,dano:T.azota.dano,hoyo:2});}
       else ev.push({t:"fuerte"});
     }
     e.gr[2]=lerp(G.alza,CAM_BOCA+1.15,clamp(e.k,0,1));
