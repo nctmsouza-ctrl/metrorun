@@ -24,10 +24,10 @@ const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
 // pide el traje y avisa cuando está entero, con sus texturas ya abiertas (así el cambio no muestra un personaje a medio pintar)
 function trajeCarga(voc,n){
   const c=trajeClave(voc,n);
-  if(cuerpoEntero(voc))return TRAJE.pedido[c]||(TRAJE.pedido[c]=Promise.all([_trajeArchivo("p_"+voc),CONFIG.caras.nueva&&CONFIG.caras.de[voc]&&cabezaPide(voc).catch(e=>console.warn("cabeza "+voc+": "+e.message))]).then(()=>{ // su ropa viene entera en el cuerpo: solo se ensancha igual que con los trajes
+  if(cuerpoEntero(voc))return TRAJE.pedido[c]||(TRAJE.pedido[c]=Promise.all([_trajeArchivo("p_"+voc),CONFIG.caras.nueva&&CONFIG.caras.de[voc]&&Promise.all([cabezaPide(voc),cortePide(voc)]).catch(e=>console.warn("cabeza "+voc+": "+e.message))]).then(()=>{ // su ropa viene entera en el cuerpo: solo se ensancha igual que con los trajes
     const g=TRAJE.geo[c]=geoPiel(voc);cabezaPone(g,voc);const M=g.userData.extras.cuerpo,P=_trajeEnsancha(g,M),C=CONFIG.contextura[voc];
-    if(C)g.userData.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));g.userData.cuerpo=M;}caraPone(g,voc);cabezaCierra(g);peloPone(g,voc);g.computeBoundingSphere();matPiel(g);
-    return Promise.all([g.userData.lista,tramaPone(g,undefined,!esGente(voc),voc)]).then(()=>trajePrepara(g)).then(()=>{g.userData.ok=true;});
+    if(C)g.userData.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));g.userData.cuerpo=M;}caraPone(g,voc);cabezaCierra(g);peloPone(g,voc);g.computeBoundingSphere();cabezaParte(g,voc);matPiel(g);
+    return Promise.all([g.userData.lista,tramaPone(g,undefined,!esGente(voc),voc)]).then(()=>trajePrepara(g,...g.userData.cabeza?.partes||[])).then(()=>{g.userData.ok=true;});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("cuerpo entero "+voc+": "+e.message);throw e;}));
   if(trajeOtro(n))return TRAJE.pedido[c]||(TRAJE.pedido[c]=trajeCarga(voc,trajeNivel(n)).then(()=>figuraArma(voc,trajeNivel(n))).catch(e=>{delete TRAJE.pedido[c];throw e;}));
   return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{

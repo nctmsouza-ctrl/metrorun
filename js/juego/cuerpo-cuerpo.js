@@ -82,7 +82,20 @@ function golpeFP(g,dt){
   g.rotation.set(0.95+PEGV[0]+(Math.random()-0.5)*lleno,0.25+PEGV[1]+(Math.random()-0.5)*lleno,0.1+PEGV[2]);g.position.x+=PEGV[3];g.position.y+=PEGV[4];g.position.z+=PEGV[5];
 }
 /* ---- el cuerpo en tercera persona ---- levanta, pega en 0,3 y vuelve. El giro del pecho y la cabeza se suma al del paso */
+// lanzar por sobre el hombro: el codo arriba y atrás, la izquierda apunta al blanco; pasa la cadera, después el pecho y al final el brazo, que suelta en alto y sigue de largo
+const LANZA_=CONFIG.acciones.lanza;
+function lanzaEn(L,u,o){ // valores de una tabla [momento, ...] en u
+  let i=1;while(i<L.length-1&&u>L[i][0])i++;const a=L[i-1],b=L[i],k=suave(clamp((u-a[0])/(b[0]-a[0]),0,1));for(let j=1;j<a.length;j++)o[j-1]=lerp(a[j],b[j],k);return o;
+}
+const _lzB=[],_lzC=[];
+function lanzaTP(TJ,K){
+  const [sx,ex,sz,lx,le,lz,gy,cx,hd]=lanzaEn(LANZA_.brazos,K.golpeK,_lzB),w=1-suave(clamp((K.golpeK-LANZA_.vuelve)/(1-LANZA_.vuelve),0,1));
+  TJ.shRX=lerp(TJ.shRX,sx,w);TJ.elR=lerp(TJ.elR,ex,w);TJ.shRZ=lerp(TJ.shRZ,sz,w);TJ.shLX=lerp(TJ.shLX,lx,w);TJ.elL=lerp(TJ.elL,le,w);TJ.shLZ=lerp(TJ.shLZ,lz,w);
+  TJ.chRY+=gy*w;TJ.hdRY-=gy*0.8*w;TJ.chRX+=cx*w;TJ.hdRX+=(hd-cx*0.6)*w;
+}
+const lanzaCadera=u=>lanzaEn(LANZA_.cadera,u,_lzC);
 function golpeTP(TJ,K){
+  if(ARMAS3D.INFO[K.arma]?.lanzable){lanzaTP(TJ,K);return;}
   const u=K.golpeK,Q=(K.golpeQ||PEG.derecha).tp,mano=!!K.golpeQ,up=Math.min(1,u/(mano?0.15:0.24)),ba=mano?AR.carga>0?0:clamp((u-0.19)/0.13,0,1):clamp((u-0.27)/0.22,0,1),va=1-suave(clamp((u-0.55)/0.45,0,1)),m=(i,b)=>lerp(b,lerp(lerp(b,Q.alza[i],up),Q.pega[i],ba),va); // va: al final el brazo vuelve a la guardia, no se queda abajo
   TJ.shRX=m(0,0.55);TJ.elR=m(1,1.15);TJ.shRZ=m(2,0);if(K.fir)TJ.shRX+=0.65*(1-K.fir.q)*ba*va; // corriendo el tronco va echado adelante: el golpe cruza más arriba, no entre las piernas
   // la izquierda va al frente mientras carga y se recoge al pegar: equilibra y suma giro

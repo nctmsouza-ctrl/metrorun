@@ -1,0 +1,81 @@
+/* Metrorunners · js/juego/racha-vista.js — lo que Rubén deja a la vista: el baúl al pie de la escalera de PM-01 con el regalo de la racha y los palotes a tiza en el muro,
+   y el farol con su cartón que marca el mueble del dato (dato-vista.js). Las reglas de la racha, en salida.js; el lugar, en CONFIG.volver.racha.sitio.
+   Cada jugador ve el suyo: la racha es de cada personaje. Solo navegador. Script clásico: va antes de dato-vista.js. */
+"use strict";
+const RAV={g:null,cosas:[],clave:"",cv:null,tex:null};
+
+/* ---- el farol ---- */
+// a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una mancha tibia en el suelo, sin sumar luces a la escena
+function rubenFarol(){
+  const g=new THREE.Group(),m=(c,r,k)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:k}),plomo=m(0x2f3a38,0.55,0.5),cromo=m(0x8b8f8a,0.35,0.8);
+  const pon=(geo,mat,y,o={})=>{const q=new THREE.Mesh(geo,mat);q.position.set(o.x||0,y,0);q.castShadow=!o.sin;g.add(q);return q;};
+  pon(new THREE.CylinderGeometry(0.066,0.074,0.055,20),plomo,0.0275);pon(new THREE.CylinderGeometry(0.069,0.069,0.008,20),cromo,0.058);
+  const vela=pon(new THREE.CylinderGeometry(0.03,0.034,0.105,14),new THREE.MeshBasicMaterial({color:new THREE.Color(0xffd08a).multiplyScalar(2.2)}),0.115,{sin:true});
+  pon(new THREE.CylinderGeometry(0.056,0.06,0.115,20,1,true),new THREE.MeshStandardMaterial({color:0xffe2b0,roughness:0.12,transparent:true,opacity:0.28,depthWrite:false,side:THREE.DoubleSide}),0.12,{sin:true});
+  for(let i=0;i<4;i++){const a=i*Math.PI/2+0.4,q=pon(new THREE.CylinderGeometry(0.0035,0.0035,0.118,6),cromo,0.12);q.position.x=Math.cos(a)*0.063;q.position.z=Math.sin(a)*0.063;}
+  pon(new THREE.CylinderGeometry(0.042,0.068,0.03,20),plomo,0.193);pon(new THREE.CylinderGeometry(0.016,0.022,0.016,12),plomo,0.216);
+  const asa=pon(new THREE.TorusGeometry(0.062,0.0035,6,20,Math.PI),cromo,0.19);asa.rotation.set(0.5,0,0);
+  const halo=glow(0xffb45c,1.15,1.15,0.6);halo.position.y=0.12;g.add(halo);
+  const mancha=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({map:glowTex,color:0xff9a3c,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));
+  mancha.rotation.x=-Math.PI/2;mancha.position.y=0.012;g.add(mancha);
+  g.scale.setScalar(1.25);
+  g.userData.prende=si=>{halo.visible=mancha.visible=si;vela.material.color.setHex(si?0xffd08a:0x4a4640).multiplyScalar(si?2.2:1);};
+  return g;
+}
+// un cartón doblado que se para solo, escrito a plumón: el mismo punto del mapa y para quién es
+function rubenCarton(){
+  const cv=document.createElement("canvas"),c=cv.getContext("2d");cv.width=256;cv.height=176;
+  c.fillStyle="#a98a5e";c.fillRect(0,0,256,176);for(let i=0;i<70;i++){c.fillStyle=i%2?"rgba(70,48,22,.07)":"rgba(255,236,200,.06)";c.fillRect(0,(i*37)%176,256,1+i%3);}
+  c.strokeStyle="#1d1812";c.lineWidth=9;c.lineCap="round";c.beginPath();c.arc(47,58,22,0.2,6.1);c.stroke();c.fillStyle="#1d1812";c.beginPath();c.arc(47,58,7,0,6.3);c.fill();
+  c.font="600 38px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive";c.fillText("Para el que",88,58,158);c.fillText("vuelve",88,104,150);c.font="600 28px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive";c.fillText("— Rubén",112,150,130);
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+  const g=new THREE.Group(),liso=new THREE.MeshStandardMaterial({color:0x92754c,roughness:0.95}),geo=new THREE.BoxGeometry(0.2,0.138,0.0035).translate(0,-0.069,0);
+  for(const s of [1,-1]){const o=new THREE.Mesh(geo,s>0?[liso,liso,liso,liso,new THREE.MeshStandardMaterial({map:tex,roughness:0.95}),liso]:liso);o.position.y=0.132;o.rotation.x=-0.3*s;o.castShadow=o.receiveShadow=true;g.add(o);}
+  return g;
+}
+
+/* ---- el regalo ---- */
+const rachaHay=()=>ciclo.on&&!red.duelo&&prog.sal.g!==prog.sal.n?rachaDa(prog.sal.r):null;
+// lo toma entero o nada: lo que no cabe se queda ahí. No cuenta como traído de afuera
+function rachaToma(){
+  const S=prog.sal,da=rachaHay();if(!da)return false;
+  if(Object.entries(da).some(([id,n])=>backpack.room(id)<n)){toast("NO TE CABE · SUELTA ALGO DE LA MOCHILA","#ffb347",true);return false;}
+  const p=backpack.weight(),L=darBotin(backpack,da),s=ciclo.salida;
+  if(s){s.peso+=backpack.weight()-p;const M=new Map(s.stock||[]);for(const id in da)M.set(id,(M.get(id)||0)+da[id]);s.stock=[...M];}
+  prog.sal={...S,g:S.n};saveProg();
+  for(const o of RAV.cosas)sueloSale({id:o.userData.id,m:o.matrixWorld});
+  recogido(L);sfx("recoge");toast(S.r>1?S.r+" SALIDAS SEGUIDAS":"VOLVISTE ENTERO","#83ffd7",true);inventario.refrescar();return true;
+}
+// la altura de una malla en (x, z), mirándola desde arriba
+function rachaAlto(geo,x,z){const r=new THREE.Raycaster(new THREE.Vector3(x,5,z),new THREE.Vector3(0,-1,0)),q=r.intersectObject(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})))[0];return q?q.point.y:0;}
+function rachaInstalar(){ // una vez, al crear las escenas
+  if(!hasModel("prop_baul"))return; // la escena chica de las pruebas no trae modelos
+  const T=VOL_.racha.sitio,g=RAV.g=new THREE.Group(),[geo,mat]=muebleGLB("prop_baul"),b=new THREE.Mesh(geo,mat);b.castShadow=b.receiveShadow=true;g.add(b);RAV.geo=geo;
+  const f=rubenFarol();f.position.set(-0.29,rachaAlto(geo,-0.29,-0.06),-0.06);g.add(f);RAV.farol=f;
+  const c=rubenCarton();c.position.set(-0.62,0,0.12);c.rotation.y=0.35;g.add(c);RAV.carton=c;
+  const cv=RAV.cv=document.createElement("canvas");cv.width=768;cv.height=384;RAV.tex=new THREE.CanvasTexture(cv);RAV.tex.anisotropy=8;RAV.tex.colorSpace=THREE.SRGBColorSpace;
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.75),new THREE.MeshStandardMaterial({map:RAV.tex,transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6}));p.position.set(0,1.42,-T.muro);p.receiveShadow=true;g.add(p);
+  g.position.set(T.x,T.y,T.z);g.rotation.y=T.giro;scene.add(g);
+  USE.push({x:T.x,y:T.y+0.4,z:T.z,r:T.r,height:2.2,propia:true,mision:true,get txt(){return"TOMAR · "+nombreDe(rachaHay()||{}).toUpperCase();},si:()=>!st.pm&&!!rachaHay(),fn:rachaToma});
+}
+// un trazo de tiza: varias pasadas finas y corridas, con el grano del muro comiéndole pedazos
+function rachaTiza(c,a,b,azar){
+  for(let k=0;k<11;k++){const j=()=>(azar()-0.5)*19;c.strokeStyle="rgba(222,219,206,"+(0.22+azar()*0.24)+")";c.lineWidth=4+azar()*7;c.beginPath();c.moveTo(a[0]+j(),a[1]+j());c.quadraticCurveTo((a[0]+b[0])/2+j()*1.4,(a[1]+b[1])/2+j(),b[0]+j(),b[1]+j());c.stroke();}
+}
+function rachaPinta(n){
+  const c=RAV.cv.getContext("2d"),azar=azarDe(4021);c.clearRect(0,0,768,384);c.lineCap="round";const x0=384-(Math.min(n,5)-1)*29-(n>5?165:0);
+  for(let i=0;i<n;i++){const G=i/5|0,x=x0+G*330,k=i%5,y=70+(azar()-0.5)*16;if(k<4)rachaTiza(c,[x+k*58,y],[x+k*58-10+azar()*18,y+225+azar()*18],azar);else rachaTiza(c,[x-46,y+190],[x+226,y+44],azar);}
+  if(!n){c.fillStyle="rgba(226,222,206,.07)";for(let i=0;i<26;i++)c.fillRect(70+azar()*300,80+azar()*190,90+azar()*120,14);} // borrados con la mano
+  c.globalCompositeOperation="destination-out";for(let i=0;i<7000;i++){c.fillStyle="rgba(0,0,0,"+(0.3+azar()*0.7)+")";c.fillRect(azar()*768,azar()*384,1+azar()*4,1+azar()*3);}c.globalCompositeOperation="source-over";RAV.tex.needsUpdate=true;
+}
+// un cuadro (lo llama updPend, por updDato)
+function updRacha(){
+  const g=RAV.g;if(!g)return;g.visible=ciclo.on&&!red.duelo&&Math.hypot(g.position.x-st.x,g.position.z-st.z)<60;if(!g.visible)return;
+  const da=rachaHay(),k=prog.sal.r+":"+JSON.stringify(da);if(k===RAV.clave)return;
+  const ids=Object.entries(da||{}).flatMap(([id,n])=>Array(Math.min(n,2)).fill(id));sueloArchivo();
+  if(!ids.every(id=>sueloForma(sueloModelo(id))&&sueloMalla(sueloModelo(id))))return; // los modelos se abren de a uno por cuadro
+  RAV.clave=k;for(const o of RAV.cosas)g.remove(o);RAV.cosas=[];
+  const S=ids.map(id=>SUV.geo[sueloModelo(id)].boundingBox.getSize(new THREE.Vector3())),ancho=S.reduce((t,s)=>t+s.x+0.05,-0.05);let x=0.1-Math.min(ancho,0.56)/2;
+  ids.forEach((id,i)=>{const o=new THREE.Mesh(SUV.geo[sueloModelo(id)],sueloMalla(sueloModelo(id)).material),z=0.02+(i%2)*0.06;x+=S[i].x/2;o.position.set(x,rachaAlto(RAV.geo,x,z),z);o.rotation.y=(i%2?-0.25:0.18);x+=S[i].x/2+0.05;o.castShadow=o.receiveShadow=true;o.userData.id=id;g.add(o);RAV.cosas.push(o);});
+  RAV.farol.userData.prende(!!da);RAV.carton.visible=!!da;rachaPinta(prog.sal.r);g.updateMatrixWorld(true);
+}

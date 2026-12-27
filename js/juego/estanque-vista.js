@@ -180,18 +180,18 @@ function estanqueEmpezar(){
 function evContar(L){
   for(const ev of L){
     if(camSuceso(ev))continue;const mio=aguaSuceso(ev);if(mio&&ev.t!=="revienta"&&ev.t!=="compuerta")continue;
-    if(ev.t==="compuerta"){toast("LA COMPUERTA CRUJE · EL AGUA CAMBIA DE PISCINA","#83ffd7");sfx("clava");sfx("boom");}
+    if(ev.t==="compuerta"){toast("LA COMPUERTA CRUJE · EL AGUA CAMBIA DE PISCINA","#83ffd7");sfxEn("cruje",EV_P[ev.cual]||EV_P.compuertaA,50,1.2);sfxEn("chapoteo",EV_P[ev.cual]||EV_P.compuertaA,50,1.2);}
     else if(ev.t==="sello"){toast("SELLO DE LA BOMBA","#9dffc9");sfx("recoge");estanqueGuardar();}
     else if(ev.t==="carga"){toast("RODETE · LLÉVALO A LA BOMBA DE LA PISCINA A","#e8dcc0");sfx("recoge");}
     else if(ev.t==="armada"){radio("BOMBA ARMADA · LA PARTIDA ESTÁ EN EL PILAR DE LA B","Bomba armada. La palanca está en el pilar de la B, a unos metros de él. No vayan a...","#83ffd7");sfx("interact");estanqueGuardar();}
     else if(ev.t==="falla"){toast("SE TE ZAFÓ · EL GOLPE SE OYÓ ARRIBA","#ff8a5a");sfx("plaf");}
     else if(ev.t==="corta")toast("LO DEJASTE A MEDIAS","#ffb347");
-    else if(ev.t==="revienta"){toast((ev.mal?"DESPERTÓ Y SE SOLTÓ":"LA PRESIÓN LO ARRANCÓ: ÉL ERA EL TAPÓN")+" · QUÉDATE ARRIBA DEL AGUA","#ff7a5a",true);sfx("boom");}
+    else if(ev.t==="revienta"){toast((ev.mal?"DESPERTÓ Y SE SOLTÓ":"LA PRESIÓN LO ARRANCÓ: ÉL ERA EL TAPÓN")+" · QUÉDATE ARRIBA DEL AGUA","#ff7a5a",true);for(const k of ["boom","chapoteo"])sfxEn(k,evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo),80,1.4);}
     else if(ev.t==="apagada")toast("LA BOMBA SE CORTÓ · PUEDES PARTIRLA DE NUEVO","#e8dcc0");
     else if(ev.t==="andando"){
-      sfx("clava");sfx("tapa",{v:0.6});toast("LA PRESIÓN PEGÓ LA TAPA · PM-01 TIENE AGUA","#83ffd7",true);
+      sfxEn("tapa",evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo),80,1.2);toast("LA PRESIÓN PEGÓ LA TAPA · PM-01 TIENE AGUA","#83ffd7",true);
       rubenDice("bo_fin",true);if(CON.p.fase===CON_FASE.hecha)viaPasable();
-      addXP(enRed?ev.xp[red.id]||0:EQ_.xp);sfx("boom");estanqueGuardar();
+      addXP(enRed?ev.xp[red.id]||0:EQ_.xp);sfxEn("boom",EV_P.bomba,80);estanqueGuardar();
     }
   }
 }

@@ -206,7 +206,7 @@ const avzTit=avzEl.querySelector("h3"),avzBar=avzEl.querySelector("i"),avzNota=a
 function avzZumbido(){
   if(!AVZ.on||AVZ.a.fase===2||AVZ.a.cargas.has(0))return 0;
   let m=0;
-  for(const q of AVZ.C.baterias){const p=avzBateria(AVZ.a,q);if(p&&Math.abs(p.y-st.y)<3)m=Math.max(m,1-Math.hypot(p.x-st.x,p.z-st.z)/AVZ.C.zumbido);}
+  for(const q of AVZ.C.baterias){const p=avzBateria(AVZ.a,q);if(p&&Math.abs(p.y-st.y)<3){const k=1-Math.hypot(p.x-st.x,p.z-st.z)/AVZ.C.zumbido;if(k>m){m=k;AVZ.oidoQ=p;}}}
   return m;
 }
 function avzPanel(){
@@ -233,6 +233,13 @@ function avanzadasMinimapa(c,X,Z){
 }
 
 /* ---- contar lo que pasó ---- */
+const avzBajo=(k,q,r,v)=>sfxEn(k,{x:q.x,y:1.4,z:q.z},r,v); // tablero y accesos: a ras de calle, aunque uno esté pisos arriba
+// la entrada más cercana a donde aparece el Ariete
+const avzPorDonde=C=>{const J=ARI.aparece,d=q=>Math.hypot(q.x-J.x,q.z-J.z);return C.accesos.reduce((a,b)=>d(b)<d(a)?b:a);};
+// el Ariete en la entrada: cada golpe se ve, con polvo que salta del marco
+function avzGolpe(q){sfxEn("martillazo",{x:q.x,y:1.4,z:q.z},130);if(!paused)puff(q.x,1.8,q.z,26,0x8d867a,5,3);const d=Math.hypot(st.x-q.x,st.z-q.z);if(d<40)st.shake=Math.max(st.shake||0,0.35*(1-d/40));}
+// lo que hace un jugador suena donde está ese jugador
+const avzEn=(k,j,v=1)=>sfxEn(k,j===undefined?st:typeof j==="object"?j.st:misMio(j)===0?st:otros.get(j)?.pos||st,45,v);
 function avzContar(L){
   const C=AVZ.C;let guarda=false;
   for(const e of L){
@@ -240,19 +247,19 @@ function avzContar(L){
     {const g=ptaSuceso(e);if(g!==undefined){guarda=guarda||g;continue;}}
     if(e.t==="despierta"){radio("LA TORRE DESPERTÓ · VIENEN","Los despertaste. Cierra los accesos.","#ffb347");}
     else if(e.t==="carga"){toast("BATERÍA AL TABLERO "+(C.donde||"DEL VESTÍBULO"),"#e8dcc0",true);sfx("recoge");}
-    else if(e.t==="fusible"){toast("FUSIBLE "+e.n+" DE "+C.fusibles.length,"#9dffc9",true);sfx("interact");guarda=true;}
-    else if(e.t==="bateria"){toast("BATERÍA "+e.n+" DE "+C.baterias.length,"#9dffc9",true);sfx("interact");guarda=true;}
+    else if(e.t==="fusible"){toast("FUSIBLE "+e.n+" DE "+C.fusibles.length,"#9dffc9",true);avzEn("interact",e.j);guarda=true;}
+    else if(e.t==="bateria"){toast("BATERÍA "+e.n+" DE "+C.baterias.length,"#9dffc9",true);avzBajo("tapa",C.tablero,30,0.6);guarda=true;}
     else if(e.t==="lista")radio("TODO CONECTADO · TIRA LA PALANCA "+(C.donde||"DEL VESTÍBULO"),"Todo conectado. Baja y tira la palanca.","#83ffd7");
-    else if(e.t==="cerrado"){toast("ACCESO "+e.q.nombre+" CERRADO","#9dffc9",true);sfx("clava");if(!AVZ.a.vencido)arieteTrae();}
-    else if(e.t==="falla"){const Q=e.tipo==="fusible"||e.tipo==="tablero";toast(Q?"CHISPAZO · SE OYÓ EN TODA LA TORRE":"FALLÓ · TE OYERON","#ff8a5a",true);sfx(Q?"plaf":"clava");}
+    else if(e.t==="cerrado"){toast("ACCESO "+e.q.nombre+" CERRADO","#9dffc9",true);avzBajo("clang",e.q,50);if(!AVZ.a.vencido)arieteTrae();}
+    else if(e.t==="falla"){const Q=e.tipo==="fusible"||e.tipo==="tablero";toast(Q?"CHISPAZO · SE OYÓ EN TODA LA TORRE":"FALLÓ · TE OYERON","#ff8a5a",true);avzEn(Q?"chispa":"clava",e.j,1.2);}
     else if(e.t==="vano")toast(AVZ_NO.vano,"#ffb347",true);
     else if(e.t==="cede")radio("CEDE EL ACCESO "+e.q.nombre,"Cede el acceso "+e.q.nombre.toLowerCase()+".","#ffb347");
-    else if(e.t==="cae"){radio("ENTRARON POR EL "+e.q.nombre,"Entraron por el "+e.q.nombre.toLowerCase()+".","#ff5060");sfx("boom");}
+    else if(e.t==="cae"){radio("ENTRARON POR EL "+e.q.nombre,"Entraron por el "+e.q.nombre.toLowerCase()+".","#ff5060");avzBajo("escombro",e.q,110,1.4);avzBajo("boom",e.q,110);}
     else if(e.t==="ola"&&AVZ.a.nOla>1)toast("VIENEN MÁS","#ffb347",true);
-    else if(e.t==="arranca"){radio("VUELVE LA CORRIENTE · AGUANTA "+C.arranque+" SEGUNDOS","La corriente está volviendo. Aguanta.","#ffb347");arieteTrae();sfx("boom");}
+    else if(e.t==="arranca"){radio("VUELVE LA CORRIENTE · AGUANTA "+C.arranque+" SEGUNDOS","La corriente está volviendo. Aguanta.","#ffb347");arieteTrae();avzBajo("clang",C.tablero,90);avzBajo("zumbido",C.tablero,90,1.6);}
     else if(e.t==="calma")toast("LA TORRE SE CALMÓ · LO INSTALADO SIGUE AHÍ","#e8dcc0",true);
-    else if(e.t==="encendida"){sfx("boom");AVZ.luz=0;guarda=true;}
-    else if(e.t==="jefe"){[0,520,1040].forEach(q=>setTimeout(()=>sfx("martillazo",{v:0.9}),q)); /* golpea tres veces antes de entrar */radio("ALGO ENORME VIENE "+(C.jefeViene||"POR EL SUR"),(AVZ.a.fase===2?"Volvió la luz. Y":"Todo ese ruido lo despertó:")+" algo enorme viene "+(C.jefeViene||"por el sur").toLowerCase()+". No le disparen al escudo.","#ff5060");}
+    else if(e.t==="encendida"){avzBajo("zumbido",C.tablero,90,2);avzBajo("clang",C.tablero,90);AVZ.luz=0;guarda=true;}
+    else if(e.t==="jefe"){[0,520,1040].forEach(q=>audLuego(()=>avzGolpe(avzPorDonde(C)),q)); /* golpea tres veces antes de entrar (lo cuenta Rubén) */radio("ALGO ENORME VIENE "+(C.jefeViene||"POR EL SUR"),(AVZ.a.fase===2?"Volvió la luz. Y":"Todo ese ruido lo despertó:")+" algo enorme viene "+(C.jefeViene||"por el sur").toLowerCase()+". No le disparen al escudo.","#ff5060");}
     else if(e.t==="voto"||e.t==="luz"||e.t==="enfermeria"){if(luzSuceso(e))guarda=true;}
     else if(e.t==="retira")toast("SE FUE · VUELVE, IGUAL DE HERIDO, CUANDO SE ACERQUEN","#e8dcc0",true);
     else if(e.t==="vuelve")radio("VOLVIÓ EL ARIETE","Volvió. Viene igual de herido que cuando lo dejaron.","#ff5060");
@@ -283,7 +290,7 @@ function updAvanzadas(dt){
     if(!enRed){const L=avanzadaPaso(AVZ.a,dt);avzRuido(L);avzContar(L);
       if(MJ.g&&MJ.dueno==="torre"&&!AVZ.a.trabajos.has(0))minijuegoCerrar();}
     AVZ.oido=avzZumbido();
-    if(AVZ.oido>0&&(AVZ.zumba-=dt)<=0){AVZ.zumba=0.9;const v=0.012+0.07*AVZ.oido*AVZ.oido;tone(98,94,0.8,"sawtooth",v);tone(196,200,0.6,"triangle",v*0.8);}
+    if(AVZ.oido>0&&(AVZ.zumba-=dt)<=0){AVZ.zumba=0.9;const v=0.012+0.07*AVZ.oido*AVZ.oido;audDesde(AVZ.oidoQ,()=>{tone(98,94,0.8,"sawtooth",v);tone(196,200,0.6,"triangle",v*0.8);});}
   }else if(!enRed&&escenas.current!=="superficie"&&AVZ.a.fase===1)avzContar(avanzadaPaso(AVZ.a,dt,[])); // bajó al refugio
   else if(!enRed&&!paused&&escenas.current==="metro-pm01"){const L=[];avzCasa(AVZ.a,players,L);avzContar(L);} // con la torre ganada: se enciende la enfermería
   if(AVZ.a.fase===2&&AVZ.luz<9999){AVZ.luz+=dt*9;if(AVZ.luz>60)AVZ.luz=9999;avzLuzHasta(AVZ.luz);} // las luces suben piso por piso
