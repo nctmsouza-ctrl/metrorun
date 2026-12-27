@@ -6,6 +6,7 @@
    cvCara.w dice qué es cada punto: 3 piel · 4 dentro de la boca · 5 pestaña · 6 dientes · 7 lengua · 8 y 9 globo izquierdo y derecho · 10 base del cuello. Datos: tools/cabezas/arma.py y pieles.py. Script clásico; va después de caras.js. */
 "use strict";
 const CABEZA={d:null,pide:null,pieles:{},espera:{},foto:[0.64,0.146,0.356,0.676],globo:[22,13]};
+const CABEZA_ARCO=0.05; // centro del arco de los dientes, hacia adelante (m)
 const CABEZA_BAJA={3:0.0055,4:0.002,5:0.011}; // cuánto bajan (m) los dientes de arriba, los de abajo y la lengua, para que se vean al hablar
 const CABEZA_TIPO=[3,4,5,6,6,7,10,5];
 const _cabScript=n=>new Promise((ok,mal)=>{const s=document.createElement("script");s.src="modelos/trajes/"+n+".js";s.onload=()=>{s.remove();ok();};s.onerror=()=>{s.remove();mal(new Error("falta modelos/trajes/"+n+".js"));};document.head.appendChild(s);});
@@ -131,7 +132,9 @@ function cabezaPone(g,id){
     const p=(a,b)=>{const x=Math.sin(a)*Math.cos(b),h=Math.sin(a)*Math.sin(b),d=Math.cos(a);pon(o++,c[0]+x*r[0],c[2]+h*r[2],c[1]+d*r[1],x/r[0],h/r[2],d/r[1],t,x,h,d);},o0=o;
     p(0,0);for(let y=1;y<=gv;y++)for(let x=0;x<=gu;x++)p(y/gv*Math.PI/2,x/gu*Math.PI*2);
     for(let y=0;y<gv;y++)for(let x=0;x<gu;x++){const a=o0+1+y*(gu+1)+x,b=a-(gu+1);if(!y)I.push(o0,a+1,a);else I.push(b,a+1,a,b,b+1,a+1);}}
-  for(let t=0;t<D.I.length;t+=3)I.push(n0+D.I[t],n0+D.I[t+1],n0+D.I[t+2]);
+  // el revés de los dientes no va: de costado, la fila del otro lado se veía como una chapa gris en vez del fondo de la boca
+  const reves=t=>{const i=D.I[t],k=D.tipo[i];if(k!==3&&k!==4)return false;const [a,b,c]=[0,1,2].map(e=>D.vp[D.I[t+e]]),[x,y,z,l,m,n]=[...[0,1,2].map(k=>v(b,k)-v(a,k)),...[0,1,2].map(k=>v(c,k)-v(a,k))],X=y*n-z*m,Y=z*l-x*n,h=v(a,0),d=v(a,1)-CABEZA_ARCO;return X*h+Y*d<-0.25*Math.hypot(X,Y,x*m-y*l)*Math.hypot(h,d);};
+  for(let t=0;t<D.I.length;t+=3)if(!reves(t))I.push(n0+D.I[t],n0+D.I[t+1],n0+D.I[t+2]);
   /* los triángulos de la cabeza vieja quedan solo en las versiones livianas */
   const J=g.index.array,ex=g.userData.extras;let cr=ex.cristal;const nue=I.slice();for(let t=0;t<J.length;t+=3){if(J[t]<viejo){if(cr!=null&&t<cr)cr-=3;}else nue.push(J[t],J[t+1],J[t+2]);}if(cr!=null)g.userData.extras={...ex,cristal:cr+I.length};
   for(const k in q)g.setAttribute(k,new THREE.BufferAttribute(q[k],A[k].itemSize,A[k].normalized));

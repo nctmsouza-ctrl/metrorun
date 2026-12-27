@@ -3,7 +3,7 @@
    auditorio derrumbado. Saqueada: estantes casi vacíos y libros por el suelo. Muebles propios de este edificio. Script clásico. */
 "use strict";
 // un libro parado o acostado
-function bbLibro(x,y,z,w,h,d,R){orB("papel",x+0.002,z+0.004,x+w-0.002,z+d-0.004,y,y+h-0.004,C3(0xd9d3c0),24);const c=BBC.libros[Math.floor(R()*10)%10];orB("lac",x,z+d-0.004,x+w,z+d,y,y+h,c,8);orB("lac",x,z,x+0.003,z+d,y,y+h,c,9);orB("lac",x+w-0.003,z,x+w,z+d,y,y+h,c,10);}
+function bbLibro(x,y,z,w,h,d,R){orB("papel",x+0.002,z+0.004,x+w-0.002,z+d-0.004,y,y+h-0.004,C3(0xd9d3c0),24);const c=BBC.libros[Math.floor(R()*10)%10];h>0.1?lq("lomo",[x,y,z+d],[x+w,y,z+d],[x+w,y+h,z+d],[x,y+h,z+d],c,null,[(w*9973|0)%8/8+0.004,0,(w*9973|0)%8/8+0.121,1]):orB("lac",x,z+d-0.004,x+w,z+d,y,y+h,c,8);orB("lac",x,z,x+0.003,z+d,y,y+h,c,9);orB("lac",x+w-0.003,z,x+w,z+d,y,y+h,c,10);}
 // estante gris de n cuerpos de 0,9 m y cinco repisas, contra la pared (frente hacia +z); lleno = parte de los libros que queda
 function bbEstante(a,b,g,n,y,R,lleno){orEn(a,b,g,y,()=>{const c=BBC.estante,o=BBC.estanteO,H=1.95;orB("lac",0,0,n*0.9,0.015,y,y+H,o);
   for(let i=0;i<=n;i++)orB("lac",Math.max(0,i*0.9-0.0125),0.015,Math.min(n*0.9,i*0.9+0.0125),0.3,y,y+H,c);
