@@ -28,7 +28,7 @@ function redOtrosLista(lista){
       if(o.vocacion!==j.vocacion||o.otro!==otro){ // se cambió de traje: otro cuerpo y otro letrero
         const avisa=o.vocacion!==j.vocacion;o.vocacion=j.vocacion;o.otro=otro;vestirCuerpo(K,j.vocacion);K.player.remove(o.letrero);o.letrero.material.map.dispose();o.letrero.material.dispose();K.player.add(o.letrero=otroLetrero(j));
         if(avisa)toast(jugadorNombre(j).toUpperCase()+" · "+vocNombre(j.vocacion,otro).toUpperCase(),vocInfo(j.vocacion).color);}
-      if(j.arma)vestirArma(K,j.arma);if((j.traje||1)!==K.trajeQ)trajePone(K,j.traje);}
+      if(j.arma)armaCambia(K,j.arma);accEquipo(K,false);if((j.traje||1)!==K.trajeQ)trajePone(K,j.traje);}
     if(j.id===red.id||otros.has(j.id))continue;
     const K=iniciarPose(crearCuerpo(j.vocacion)),letrero=otroLetrero(j),s=nuevoEstado();
     if(j.arma)vestirArma(K,j.arma);
