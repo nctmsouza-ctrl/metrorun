@@ -16,6 +16,7 @@ Lee **este índice y el doc de tu tarea**. Las reglas de trabajo están en `ESTA
 | Encontrar una función | `MAPA.md` (buscar con grep, no leer entero) |
 | Contratos entre archivos | `INTERFACES.md` |
 | Invitar amigos a jugar | `JUGAR-CON-AMIGOS.md` |
+| El servidor de internet (Santiago): crearlo, clave, actualizarlo | `servidor.md` |
 
 No leer: `archivo/`, `vendor/`, `modelos/`, `node_modules/`, `tests/out/`, imágenes, `package-lock.json`.
 
