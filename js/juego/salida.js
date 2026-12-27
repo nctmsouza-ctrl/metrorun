@@ -74,7 +74,7 @@ function salTrae(antes){
 // para qué sirve lo traído: la meta más cercana que lo pide y cuánto se lleva de eso; si ninguna, lo que Nacho le hace al arma
 function salSirve(id){
   const m=SAL.metas.find(m=>m.pide[id])||hayOficio(ciclo.alijo,"mecanico")&&Object.values(TAL_.mods).filter(q=>q.cuesta[id]).map(q=>({nombre:q.nombre.split(":")[0]+" para tu arma",pide:q.cuesta}))[0];
-  return m?[m.nombre.replace(/ de \d.*/," más grande"),salLlevo(id)>=m.pide[id]?"Completo":salLlevo(id)+" de "+m.pide[id]]:[backpack.items[id].name,"Al alijo"];
+  return m?[m.nombre.replace(/ de \d.*/," más grande"),Object.keys(m.pide).every(k=>salLlevo(k)>=m.pide[k])?"Ya alcanza":Math.min(salLlevo(id),m.pide[id])+" de "+m.pide[id]]:[backpack.items[id].name,"Al alijo"];
 }
 // lo próximo del traje; la ropa, solo si queda cerca: una meta a veinte niveles desanima
 const salTraje=()=>{const k=habProxima(prog.voc,nivelTraje());if(k&&prog.trajes[prog.voc])return HAB[prog.voc][k].nombre+" con el traje en nivel "+HAB.nivel[k];const n=CONFIG.trajes.niveles.find(n=>n>nivelTraje());return n&&n-nivelTraje()<=VOL_.cierre.cerca?"Ropa nueva con el traje en nivel "+n:"";};
@@ -84,7 +84,7 @@ const salNivel=xp=>{let l=1;while(xp>=need(l))xp-=need(l++);return l;};
 function salidaMuestra(d){
   const n=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e;};
   // pie(id): dos líneas debajo del dibujo, [qué, cuánto]
-  const cosas=(L,c,pie)=>{const p=n("p","",c);for(const [id,q] of L){const o=n("em"),k=n("i");k.style.backgroundImage="url(img/objetos/"+id+".webp)";k.title=backpack.items[id].name;o.append(k);if(q>1)o.append(n("u","×"+q));if(pie){const [a,b]=pie(id),f=n("figure"),t=n("figcaption",a);t.append(n("small",b,b==="Completo"?"si":""));f.append(o,t);p.append(f);}else p.append(o);}return p;};
+  const cosas=(L,c,pie)=>{const p=n("p","",c);for(const [id,q] of L){const o=n("em"),k=n("i");k.style.backgroundImage="url(img/objetos/"+id+".webp)";k.title=backpack.items[id].name;o.append(k);if(q>1)o.append(n("u","×"+q));if(pie){const [a,b]=pie(id),f=n("figure"),t=n("figcaption",a);t.append(n("small",b,b==="Ya alcanza"?"si":""));f.append(o,t);p.append(f);}else p.append(o);}return p;};
   const min=Math.max(1,Math.round(d.seg/60)),falta=need(prog.lvl)-prog.xp,subio=prog.lvl>d.lvl,gana="+"+(d.xp+d.bono)+" XP";
   // la línea va de un nivel al otro, como el recorrido del letrero del lugar, y se llena con lo de esta salida
   const via=n("div","","via"),i=n("i"),pc=x=>clamp(x*100,0,100)+"%",va=pc(prog.xp/need(prog.lvl));i.style.width=va;via.append(i,n("b",prog.lvl),n("b",prog.lvl+1));
