@@ -265,6 +265,8 @@ function poseArmaIK(s,hv,dt,K,I,k){
     const N=CONFIG.carrera.nivel,q=N.cuanto*(1-w)*(1-(K.agaW||0))*(1-K.recW)*(1-(K.ruedaW||0))*(K.acc&&K.acc.aire?0:1);K.nivW=(K.nivW||0)+(q-(K.nivW||0))*k;
     if(K.nivW>0.01)W.q.premultiply(W.qa.setFromAxisAngle(Q.X,clamp((N.corre*K.corW-Math.asin(clamp(W.v.set(0,0,-1).applyQuaternion(Q.c).y,-1,1)))*K.nivW,-N.tope,N.tope)));}
   if(K.ruedaW>0.01&&I.tipo==="dos"){_porte(AGARRE.PORTE_RUEDA,W.qa,W.v);W.q.slerp(W.qa,K.ruedaW);W.G.lerp(W.v,K.ruedaW);} // rodando: atravesada contra la guata
+  {const q=presoCruza(K);K.tumW=(K.tumW||0)+(q-(K.tumW||0))*k*0.8;if(K.tumW>0.01&&I.tipo==="dos"){_porte(AGARRE.PORTE_RUEDA,W.qa,W.v);W.q.slerp(W.qa,K.tumW);W.G.lerp(W.v,K.tumW);}} // de boca y al pararse también: si no, el cañón entraba al suelo
+  {const q=presoArma(K);if(q&&I.tipo==="dos")W.q.premultiply(W.qa.setFromAxisAngle(Q.X,q[0])).premultiply(W.qa.setFromAxisAngle(Q.Y,q[1]));}
   if(P.rec&&K.recW>0.01){if(P.rec!==P0){_porte(P.rec,W.qa,W.v);W.q.slerp(W.qa,K.recW);W.G.lerp(W.v,K.recW);}
     if(K.acc&&rv){const R=ACC_.recarga,b=(rv.baja||0)*K.recW,y=K.acc.y.x*R.arma;W.q.premultiply(W.qa.setFromAxisAngle(Q.X,R.busca*b-y*4)).multiply(W.qa.setFromAxisAngle(_ejeZ,-R.muestra*rv.mano*K.recW));W.G.y-=0.02*b+y;}} // mientras busca lo nuevo, el cañón sube; con cada tirón el arma acusa el golpe
   if((w>0.001&&P.ap)||!P0){ // un porte sin postura de apuntar (tubo) no la mezcla, aunque quede resto de apuntado del arma anterior

@@ -128,6 +128,7 @@ const CONFIG = {
     fusil: { cae: -0.12, atrasa: 5, resorte: [9, 0.5], tope: [0.4, 0.1], separa: 0.08, baja: 0.17 },
     fierro: { p: [0.05, -0.04], giro: 1.05,    // el fierro, en la cadera izquierda; se mece y la pierna lo empuja (personajes-fierro.js)
       radio: [0.1, 0.1, 0.11, 0.11], abre: 0.5, sale: 40, vuelve: 7, // m que ocupan rodilla, canilla, tobillo y pie · rad que se abre como mucho · qué tan rápido lo empuja la pierna y qué tan rápido vuelve
+      piso: 0.04, // m que deja entre la punta y el suelo
       mece: [1.2, 8, 0.3] }, // cuánto acusa cada paso · rad/s del vaivén · rad de tope
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
     // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad); peso a la derecha (m) y giro de la cadera (rad) · tiron: al soltar y al recibir el arma [baja, dobla, baja, dobla] · espera: hombro y codo de la izquierda mientras espera el arma (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho) · apunta: hacia dónde mira el cañón a medio camino · codo: lo más rápido que gira (rad/s)
@@ -1376,6 +1377,26 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       cae: 0.17,       // m que se hunde al caer después de que lo botaron
       tiron: 5         // m/s: cambio brusco de velocidad con que se nota que le pegaron a otro jugador
     },
+    preso: {           // agarrado por una criatura o botado al suelo (personajes-preso.js); solo se ve
+      busca: 5,        // m: hasta dónde busca a quien lo tiene, para volverse hacia él
+      entra: 0.14, sale: 0.22, // s en que empieza y deja de forcejear
+      alto: 0.35,      // m sobre el suelo desde los que patalea en el aire
+      cuelga: 0.35, tope: 0.6, // cuánto se queda atrás el cuerpo cuando lo mueven, y hasta dónde (rad)
+      canon: [0.3, 0.22, 0.25], // rad que se le cae el cañón, cuánto cabecea y cuánto gira
+      sacude: [0.09, 0.3], // m que baja el arma y rad que se tuerce con cada tirón
+      fuerza: { base: 0.6, cada: 2.1, patea: 8.2, tira: 7.4, pisa: 5.2, mece: 5.3, pega: 11 }, // cuánto forcejea cuando está cansado (0 a 1) · rapidez con que junta fuerzas, patalea, tironea, cambia de pie, se mece y golpea con la mano libre (rad/s)
+      bota: {
+        desde: 0.3,    // s que lo dejan en el suelo desde los que cae
+        alza: 0.44, rapido: 1.3, // s antes de poder moverse en que empieza a pararse · cuánto más rápido que cuando lo levantan
+        cruza: 0.6,    // hasta qué parte de pararse lleva el arma atravesada
+        corre: [0.28, -0.22], // m que se corre la cadera al caer de espaldas y de boca
+        /* por momento (s): cadera, cintura, pecho y cabeza (+ atrás), pierna izq (muslo, rodilla, tobillo), der, brazo izq (hombro, abierto, codo), der (hombro, codo), giro del pecho */
+        espalda: [[0, 0.05, 0.05, 0.05, -0.1, 0.2, 0.3, 0, 0.2, 0.3, 0, 0.4, -0.4, 0.6, 0.5, 0.8, 0], [0.12, 0.3, 0.1, 0.12, -0.3, 0.8, 1.25, 0.1, 0.4, 1, 0, 0.9, -1, 0.5, 0.7, 0.8, 0.2], [0.27, 0.7, 0.05, 0, -0.3, 0.8, 0.95, 0.1, 0.65, 1.15, 0, -0.8, -0.5, 0.25, 0.7, 0.9, 0.25],
+          [0.42, 1.32, 0, -0.06, -0.38, 0.75, 0.8, -0.2, 0.4, 0.75, -0.2, -0.3, -0.9, 0.3, 0.6, 0.9, 0.05], [0.6, 1.42, 0, 0, -0.12, 0.3, 0.95, 0, 0.02, 0.2, -0.3, 0.1, -0.9, 0.5, 0.45, 1, 0], [0.95, 1.36, -0.06, -0.12, -0.4, 0.45, 1.15, 0, 0.1, 0.4, -0.2, -0.2, -0.7, 0.6, 0.5, 1, 0.1]],
+        boca: [[0, -0.05, -0.05, -0.05, 0.1, 0.2, 0.3, 0, 0.2, 0.3, 0, 0.5, -0.4, 0.6, 0.5, 0.8, 0], [0.12, -0.35, -0.15, -0.15, 0.3, 0.95, 1.2, 0.2, 0.35, 1.2, -0.2, 1.3, -0.4, 0.4, 0.7, 0.8, -0.15], [0.27, -0.65, -0.15, -0.15, 0.4, 0.6, 1.6, -0.6, 0.4, 1.5, -0.6, 1.6, -0.3, 0.4, 0.9, 0.9, -0.1],
+          [0.42, -1.25, -0.02, 0.05, 0.45, 0, 0.5, -0.7, 0.05, 0.75, -0.7, 1.7, -0.5, 1.1, 0.9, 1, 0], [0.6, -1.42, 0.02, 0.06, 0.15, 0, 0.12, -0.8, 0.12, 0.5, -0.7, 1.6, -0.6, 1.4, 0.9, 1, 0], [0.95, -1.38, 0.12, 0.16, 0.4, 0.02, 0.15, -0.8, 0.3, 0.8, -0.6, 1.4, -0.5, 1.7, 0.9, 1, 0.05]]
+      }
+    },
     pega: {
       fuerte: 0.3, danoFuerte: 55, // golpe fuerte: parte de su vida, o daño
       queja: 0.4,      // probabilidad de que se queje con un golpe chico
@@ -1406,6 +1427,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     frente: { fierro: 1.2, pesado: { balon: 0.45 }, gira: 0.26, ladea: 0.2, sigue: 5.5, cabeza: 2.4, cuerpo: 1.4, cede: 1, recto: 0.5, empuja: 0.8, muslo: 0.75, abre: 2.4, alza: 2.6, tope: 1.5, enAtaque: 0.25 }, // lo que se ve desde donde uno dispara: cuánto más con un fierro que con una bala, y qué parte de eso en los pesados · rad que el tronco gira y se ladea · con cuánto impulso sigue · latigazo de la cabeza · del cuerpo entero · m/s con que ceden las rodillas · parte del quiebre hacia atrás que le queda al del trío, y cuánto empuja al de al lado · parte que llega al tronco si le dan en el muslo · m/s con que se le abren y se le levantan los brazos · fuerza máxima · parte que queda si ataca
     gente: { radio: 4.5, llega: 0.05, dura: 1.1, fuerza: 1 }, // los que La Hora Punta lleva pegados y el golpe que ella recibe: m hasta donde se siente, s de demora por metro, s que dura y cuánto se encogen
     lento: { balon: 8 }, // qué tan rápido sigue el cuerpo al golpe en los muy pesados (menos es más lento; los que no están, al tiro)
+    cara: { boca: 0.72, tope: 0.8, dedos: 0.6, abre: 0.16, cierra: 0.5, tirita: 75, enAtaque: 0.35 }, // la cara de las chicas al recibir: rad que se abre la boca y lo más que llega (con más se le rompe la mejilla) · rad que se le estiran los dedos · s abierta y s en cerrarse · rapidez con que tirita · parte que queda si ataca
+    panzon: { balon: { atras: 0.3, vuelve: 0.35, lado: 1.35, hunde: 1.1, gas: 0.6 } }, // el que es pura panza: parte que se echa para atrás y parte del vaivén hacia adelante, cuánto más se va de lado, con cuánta fuerza se le hunde la panza y rebota, y s que bota gas si le dan en la válvula
     plantada: 0.2, // cuánto se inclina desde el suelo una criatura grande (La Hora Punta): poco, para que la base no se le levante
     acusa: { atras: 0.16, lado: 0.26, espera: 0.04, paso: 0.16, aguanta: 0.2, dura: 1.5, baja: 0.05, dobla: 0.22, ladea: 0.16, cabeza: 0.24, tumbo: 0.08, enAtaque: 0.1, panza: { balon: 0 } }, // el tiro llega a los pies y deja huella: m que da para atrás y para el lado · s hasta el paso, s que demora, s apoyada ahí · s que camina doblada · m que baja, rad del tronco, de lado y de la cabeza · cuánto se tambalea al andar · parte que queda si ataca · panza: el que por su panza no se puede doblar hacia adelante sin que se le despegue lo que lleva en el pecho
     cojea: { dura: 5, tope: 11, sana: 1.5, baja: 0.15, ladea: 0.2, dobla: 0.2, enAtaque: 0.3, apoyo: 0.45, arrastra: 0.75, cuatro: 1.7 }, // herida en la pierna: s que cojea por golpe y lo más que junta · s en que se le pasa · parte del largo de la pierna que se hunde al pisar · rad que se ladea y que se agacha · parte que queda si ataca · cuánto menos la apoya y cuánto menos la levanta · cuánto más se nota en las que corren en cuatro patas
