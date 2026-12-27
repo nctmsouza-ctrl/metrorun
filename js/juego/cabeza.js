@@ -71,7 +71,7 @@ function cabezaPanuelo(g,id){
   const cas=i=>{const x=P[i*3],z=P[i*3+2],b=(P[i*3+1]-y0)/0.005|0;return b<0||b>=NB?null:[(Math.atan2(x,z)/6.2832+0.5)*NA%NA|0,b,Math.hypot(x,z)];};
   // lo más afuera de cada casilla (dirección y altura)
   const llena=(L,e0)=>{const T=new Float32Array(NA*NB);for(const i of L){const c=cas(i);if(!c)continue;for(let e=-e0;e<=e0;e++)for(let f=-e0;f<=e0;f++){const y=c[1]+f;if(y>=0&&y<NB){const k=(c[0]+e+NA)%NA+y*NA;T[k]=Math.max(T[k],c[2]);}}}return T;};
-  let piel=null;
+  let piel=null,cara=null;
   // cuellos y pañuelos que rodean el cuello: gorroFino los redondea
   for(const k of new Set([...Z.keys(),...Y.keys()])){const V=[...Z.get(k)||[],...Y.get(k)||[]],m=(e,f)=>V.reduce((t,i)=>f(t,P[i*3+e]),f===Math.min?9:-9),mi=Math.min,ma=Math.max;if(V.length>60&&V.length<4000&&m(1,ma)<y0+0.19&&m(1,ma)>y0+0.03&&m(1,mi)>y0-0.115&&m(0,ma)-m(0,mi)>0.15&&m(0,ma)-m(0,mi)<0.3&&m(2,mi)<-0.05&&m(2,ma)>0.04)(u.telas||(u.telas=[])).push(...V);}
   for(const V of Z.values()){const a=[9,9,9],b=[-9,-9,-9];for(const i of V)for(let e=0;e<3;e++){a[e]=Math.min(a[e],P[i*3+e]);b[e]=Math.max(b[e],P[i*3+e]);}
@@ -79,6 +79,26 @@ function cabezaPanuelo(g,id){
     piel=piel||llena(L,2);const tela=llena(V,1),F=new Float32Array(NA*NB);for(let k=0;k<F.length;k++)if(tela[k]&&piel[k])F[k]=clamp(piel[k]+0.006-tela[k],0,0.05);
     for(const i of V){const c=cas(i);if(!c||P[i*3+2]<0.02)continue;let m=0,n=0;for(let e=-2;e<3;e++)for(let f=-2;f<3;f++){const y=c[1]+f,k=(c[0]+e+NA)%NA+y*NA;if(y<0||y>=NB||!tela[k])continue;const w=Math.exp(-(e*e+f*f)/3);m+=F[k]*w;n+=w;}
       const d=Math.max(m/(n||1),F[c[0]+c[1]*NA])*_ctxS(0.02,0.04,P[i*3+2]);if(d<=0)continue;const f=(c[2]+d)/c[2];P[i*3]*=f;P[i*3+2]*=f;}
+    // por delante el paño inflaba un globo bajo la nariz, que asomaba por encima: el borde sube al puente y la tela se apoya en la cara
+    if(!cara){const D=[],n=[0,0,9];for(const i of new Set(g.index.array)){const w=C[i*4+3],y=P[i*3+1]-y0;if(i<u.desde||w!==3&&w!==10||P[i*3+2]>0.03)continue;D.push(i);if(P[i*3+2]<n[2]&&y>0.09&&y<0.155)n.splice(0,3,P[i*3],P[i*3+1],P[i*3+2]);}cara={T:llena(D,1),n};}
+    u.nariz=cara.n;const PA=CONFIG.caras.pano,sube=clamp(cara.n[1]+PA.sube-b[1],0,0.022);
+    // cada punto de la tela (juntando las costuras de la textura): 1 el derecho, 0 el revés o el lomo del rollo; orilla: del derecho y pegado al lomo
+    const NO=g.attributes.normal,ang=i=>Math.atan2(P[i*3],-P[i*3+2]),pu=new Map(),de=new Map(),J=g.index.array;
+    for(const i of V){const k=[0,1,2].map(e=>Math.round(P[i*3+e]*2e4)).join(),r=Math.hypot(P[i*3],P[i*3+2])||1;let q=pu.get(k);if(!q)pu.set(k,q={m:0,n:0});q.m+=(NO.getX(i)*P[i*3]+NO.getZ(i)*P[i*3+2])/r;q.n++;de.set(i,q);}
+    for(const q of pu.values())q.d=q.m/q.n>0.4?1:0;
+    for(let t=0;t<J.length;t+=3){const T=[de.get(J[t]),de.get(J[t+1]),de.get(J[t+2])];if(T[0]&&T[1]&&T[2]&&T.some(q=>q.d)&&T.some(q=>!q.d))for(const q of T)if(q.d)q.o=1;}
+    const NC=48,alto=(f,v)=>{let T=new Float32Array(NC).fill(-9);for(const i of V)if(f(i)){const k=(ang(i)/6.2832+0.5)*NC|0;for(let e=-3;e<4;e++){const q=(k+e+NC)%NC;T[q]=Math.max(T[q],P[i*3+1]);}}for(;v--;)T=T.map((x,k)=>(T[(k+NC-1)%NC]+2*x+T[(k+1)%NC])/4);return a=>{const x=(a/6.2832+0.5)*NC-0.5+NC,k=Math.floor(x);return lerp(T[k%NC],T[(k+1)%NC],x-k);};};
+    {const lomo=alto(i=>de.get(i).d,2),tope=alto(()=>true,10);
+      // el derecho llega hasta el borde y el lomo del rollo, que era oscuro, se dobla hacia adentro
+      for(const i of V){const q=ang(i),u=_ctxS(1.9,1.4,Math.abs(q)),o=de.get(i);if(!u)continue;const y=P[i*3+1],l=lomo(q),t=tope(q)-0.003+sube*Math.exp(-q*q/(2*PA.ancho*PA.ancho))-PA.baja*Math.exp(-(((Math.abs(q)-0.8)/0.34)**2)),n=!o.d?Math.min(y,t-0.007):o.o&&y>l-0.03?t:Math.min(t-0.003,y+(t-l)*_ctxS(l-0.055,l,y));P[i*3+1]=lerp(y,n,u);}}
+    {const G=new Float32Array(NA*NB),B=new Float32Array(NA*NB),bor=alto(()=>true,1),W=(k,y,Q,r)=>{let m=0,n=0;for(let e=-r;e<=r;e++)for(let f=-r;f<=r;f++){if(y+f<0||y+f>=NB)continue;const v=Q[(k+e+NA)%NA+(y+f)*NA];if(!v)continue;const w=Math.exp(-(e*e+f*f)/(r*r*0.5));m+=v*w;n+=w;}return n?m/n:0;};
+      for(let y=0;y<NB;y++)for(let k=0;k<NA;k++){G[k+y*NA]=Math.max(W(k,y,cara.T,3),cara.T[k+y*NA]);B[k+y*NA]=W(k,y,cara.T,1);}
+      // G entre casillas, para que la tela no quede a escalones
+      const en=(i,G)=>{const a=(Math.atan2(P[i*3],P[i*3+2])/6.2832+0.5)*NA-0.5+NA,h=clamp((P[i*3+1]-y0)/0.005-0.5,0,NB-1.001),k=Math.floor(a),v=h|0,p=a-k,q=h-v;let m=0,n=0;for(const [e,f,w] of [[0,0,(1-p)*(1-q)],[1,0,p*(1-q)],[0,1,(1-p)*q],[1,1,p*q]]){const x=G[(k+e)%NA+(v+f)*NA];if(x){m+=x*w;n+=w;}}return n?m/n:0;};
+      for(const i of V){const c=cas(i),z=P[i*3+2];if(!c||z>0.02)continue;const o=_ctxS(0.016,0.003,bor(ang(i))-P[i*3+1]),r0=en(i,G),r=lerp(r0,en(i,B)||r0,o);if(!r)continue; // el borde se recoge contra la cara: seguía derecho y quedaba como un tubo delante de la nariz
+        /*fo: 1 el revés de la tela, que va más pegado a la piel*/const fo=1-de.get(i).d,d=r+lerp(PA.aire,0.0025,o)*(1-0.7*fo)-c[2],h=_ctxS(b[1]-PA.cae,b[1]-PA.cae+0.04,P[i*3+1]),e=(d>0?d:d*h)*_ctxS(0.02,-0.03,z),f=(c[2]+e)/c[2];P[i*3]*=f;P[i*3+2]*=f;}}
+    (u.panos||(u.panos=[])).push(V);
+    {let m=-9;for(const i of V)if(Math.abs(P[i*3])<0.025&&P[i*3+2]>0.08)m=Math.max(m,P[i*3+1]);if(m>-9)(u.nudos||(u.nudos=[])).push([0,m-0.02,b[2]-0.022]);} // la pelota de la nuca: gorroFino le da forma de nudo
     // bajo el nudo quedaba un hueco: el borde de la vuelta de abajo sube hasta taparlo
     const ey=y0+0.158;for(const i of V){const y=P[i*3+1]-ey,z=P[i*3+2];if(z<0.02||y>-0.084)continue;const t=clamp((y+ey-a[1])/(ey-0.095-a[1]),0,1);P[i*3+1]+=0.034*t*t*_ctxS(1.0,0.55,Math.abs(Math.atan2(P[i*3],z)));}
   }

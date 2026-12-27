@@ -24,12 +24,34 @@ function ancho(b) {
   if (b.toString('latin1', 0, 4) === 'RIFF') { const t = b.toString('latin1', 12, 16); return t === 'VP8 ' ? b.readUInt16LE(26) & 0x3fff : t === 'VP8L' ? (b.readUInt16LE(21) & 0x3fff) + 1 : b.readUIntLE(24, 3) + 1; }
   for (let i = 2; i < b.length;) { const m = b[i + 1]; if (m >= 0xc0 && m <= 0xc3) return b.readUInt16BE(i + 7); i += 2 + b.readUInt16BE(i + 2); }
 }
-function avif(im, k, crf = CRF[k]) {
-  const h = crypto.createHash('sha1').update(im.bytes).update('v1-' + crf).digest('hex'), f = path.join(cache, h + '.avif');
+// clase: el azul de esta imagen dice qué material es cada punto (js/juego/gente-trama.js). Comprimida como las demás, 7 de cada 100 puntos cambiaban de material: parches lisos en la lana, pelo en los anteojos.
+// Antes se limpia, porque ya venía movido (es JPEG): entre las dos clases más cercanas gana la que más abunda alrededor. Y va con el color entero
+// Después manda la malla: en cada isla de la textura con un material claro, todo es ese material (el del lado se colaba por el borde). El metal chico, como un botón, queda
+function clases(jpg, G) {
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-i', jpg, '-f', 'image2pipe', '-c:v', 'ppm', '-'], { maxBuffer: 1 << 28 }); if (r.status !== 0) throw new Error('ffmpeg no pudo abrir la textura de materiales');
+  const b = r.stdout, [W, H] = b.toString('latin1', 3, 24).split(/\s+/).map(Number), o = b.length - W * H * 3, R = 16, P = 20.4, N = 8, w = W + 1, S = new Uint32Array(w * (H + 1) * N); // S: cuántos puntos seguros de cada clase, sumados
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = b[o + (y * W + x) * 3 + 2] / P, k = Math.round(v), c = (y + 1) * w + x + 1; for (let e = 0; e < N; e++) S[c * N + e] = S[(c - 1) * N + e] + S[(c - w) * N + e] - S[(c - w - 1) * N + e] + (e === k && Math.abs(v - k) < 0.25 ? 1 : 0); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = o + (y * W + x) * 3 + 2, v = b[p] / P; if (v >= 7) continue; const a = Math.max(0, x - R), z = Math.min(W, x + R + 1), c = Math.max(0, y - R) * w, d = Math.min(H, y + R + 1) * w, k = Math.floor(v), n = e => e > 6 ? 0 : S[(d + z) * N + e] - S[(d + a) * N + e] - S[(c + z) * N + e] + S[(c + a) * N + e]; b[p] = Math.round((v - k < 0.15 ? k : v - k > 0.85 ? k + 1 : n(k) >= n(k + 1) ? k : k + 1) * P); }
+  const u = G.uv, m = u instanceof Uint16Array ? 65535 : u instanceof Uint8Array ? 255 : 1, I = G.ix, pa = Int32Array.from({ length: u.length / 2 }, (_, i) => i), raiz = i => { while (pa[i] !== i) i = pa[i] = pa[pa[i]]; return i; }, de = new Int32Array(W * H).fill(-1), voto = new Map();
+  for (let t = 0; t < I.length; t += 3) { pa[raiz(I[t])] = raiz(I[t + 1]); pa[raiz(I[t + 1])] = raiz(I[t + 2]); }
+  for (let t = 0; t < I.length; t += 3) { const [ax, ay, bx, by, cx, cy] = [0, 1, 2].flatMap(e => [u[I[t + e] * 2] / m * W, u[I[t + e] * 2 + 1] / m * H]), D = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay), r = raiz(I[t]); if (Math.abs(D) < 1e-9) continue;
+    for (let y = Math.max(0, Math.floor(Math.min(ay, by, cy))); y <= Math.min(H - 1, Math.max(ay, by, cy)); y++) for (let x = Math.max(0, Math.floor(Math.min(ax, bx, cx))); x <= Math.min(W - 1, Math.max(ax, bx, cx)); x++) { const p = ((x + .5 - ax) * (cy - ay) - (cx - ax) * (y + .5 - ay)) / D, q = ((bx - ax) * (y + .5 - ay) - (x + .5 - ax) * (by - ay)) / D; if (p >= -.05 && q >= -.05 && p + q <= 1.05) de[y * W + x] = r; } }
+  for (let i = 0; i < W * H; i++) if (de[i] >= 0) { let v = voto.get(de[i]); if (!v) voto.set(de[i], v = new Uint32Array(14)); v[Math.round(b[o + i * 3 + 2] / P)]++; }
+  // lo mismo por pieza entera, juntando sus costuras: las islas chicas (el aro de unos anteojos) no alcanzan a votar bien solas
+  const lug = new Map(), pz = pa.slice(), cab = i => { while (pz[i] !== i) i = pz[i] = pz[pz[i]]; return i; }, vp = new Map(), elige = v => { const n = v.reduce((a, c) => a + c, 0), k = v.indexOf(Math.max(...v)); return k < 7 && v[k] > n * 0.75 ? k : -1; };
+  for (let i = 0; i < pz.length; i++) { const c = G.pos[i * 3] + '_' + G.pos[i * 3 + 1] + '_' + G.pos[i * 3 + 2], q = lug.get(c); if (q === undefined) lug.set(c, i); else pz[cab(i)] = cab(q); }
+  for (const [r, v] of voto) { const c = cab(r), t = vp.get(c); if (t) v.forEach((x, e) => t[e] += x); else vp.set(c, v.slice()); }
+  for (const [r, v] of voto) { const k = elige(vp.get(cab(r))); voto.set(r, k >= 0 ? k : elige(v)); }
+  for (let v = 0; v < 3; v++) { const s = de.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (s[i] < 0) for (const j of [i - 1, i + 1, i - W, i + W]) if (s[j] >= 0) { de[i] = s[j]; break; } } } // un borde de 3 puntos: ahí mezcla la tarjeta
+  for (let i = 0; i < W * H; i++) { const k = de[i] < 0 ? -1 : voto.get(de[i]), p = o + i * 3 + 2; if (k >= 0 && b[p] < 7 * P) b[p] = Math.round(k * P); }
+  fs.writeFileSync(jpg, b);
+}
+function avif(im, k, crf = CRF[k], clase = false) {
+  const h = crypto.createHash('sha1').update(im.bytes).update('v1-' + crf + (clase ? '-clase4' : '')).update(clase ? clase.uv : '').digest('hex'), f = path.join(cache, h + '.avif');
   if (!fs.existsSync(f)) {
     fs.mkdirSync(cache, { recursive: true });
-    const t = path.join(os.tmpdir(), h + (({ 'image/webp': '.webp', 'image/png': '.png' })[im.mime] || '.jpg')); fs.writeFileSync(t, im.bytes);
-    const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', t, '-vf', 'scale=out_color_matrix=bt601:out_range=pc:flags=accurate_rnd+full_chroma_int+lanczos,format=yuv420p', '-c:v', 'libaom-av1', '-still-picture', '1', '-cpu-used', '3', '-crf', String(crf), '-b:v', '0',
+    const t = path.join(os.tmpdir(), h + (({ 'image/webp': '.webp', 'image/png': '.png' })[im.mime] || '.jpg')); fs.writeFileSync(t, im.bytes); if (clase) clases(t, clase);
+    const r = spawnSync('ffmpeg', ['-v', 'error', '-y', ...(clase ? ['-f', 'image2pipe', '-c:v', 'ppm'] : []), '-i', t, '-vf', 'scale=out_color_matrix=bt601:out_range=pc:flags=accurate_rnd+full_chroma_int+lanczos,format=' + (clase ? 'yuv444p' : 'yuv420p'), '-c:v', 'libaom-av1', '-still-picture', '1', '-cpu-used', '3', '-crf', String(crf), '-b:v', '0',
       '-color_range', 'pc', '-colorspace', 'smpte170m', '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', f]);
     fs.unlinkSync(t); if (r.status !== 0) { fs.rmSync(f, { force: true }); throw new Error('ffmpeg no pudo pasar una textura a AVIF: ' + (r.error ? r.error.message : r.stderr)); }
   }
@@ -59,7 +81,7 @@ function limpia(im, G, listas) {
 function empaca(nombre, carpeta = dir, liviano = /^(p_|prop_|mano_)/.test(nombre), afina = {}) {
   let G = leeGlb(path.join(carpeta, nombre + '.glb')), imgs = G.img; const G0 = G; if (afina.tri) G = menos(G, afina.tri, afina.error, afina.giro);
   if (afina.crf) imgs = imgs.map(im => limpia(im, G0, [G0.ix, ...(afina.tri ? [G.junta] : [])]));
-  const n = G.pos.length / 3, img = imgs.map((im, k) => avif(im, k, afina.crf?.[k])), mP = (1 << BITS.pos) - 1, q = [0, 1, 2].map(k => (G.max[k] - G.min[k]) / mP);
+  const n = G.pos.length / 3, img = imgs.map((im, k) => avif(im, k, afina.crf?.[k], k === 2 && afina.clase && G)), mP = (1 << BITS.pos) - 1, q = [0, 1, 2].map(k => (G.max[k] - G.min[k]) / mP);
   const bu = G.img.length ? Math.ceil(Math.log2(Math.max(...G.img.map(i => ancho(i.bytes))))) + 2 : 12, bk = G.img.length >= 3 ? BITS.color : 8, mU = (1 << bu) - 1, mK = (1 << bk) - 1;
   const M = { wp: new Int32Array(n), U: Array.from(G.uv, x => Math.round(x * mU / 65535)), N: new Int32Array(n * 2), K: Array.from(G.col, x => Math.round(x * mK / 255)), Si: G.si, Sw: G.sw, q, bn: BITS.normal, bj: G.huesos?.length > 128 ? 8 : G.huesos?.length > 64 ? 7 : 6, lods: [] }, ids = new Map(), P = [], o = [0, 0];
   for (let i = 0; i < n; i++) { const p = [0, 1, 2].map(k => Math.round(G.pos[i * 3 + k] * mP / 65535)), c = p.join(); if (!ids.has(c)) { ids.set(c, ids.size); P.push(...p); } M.wp[i] = ids.get(c);

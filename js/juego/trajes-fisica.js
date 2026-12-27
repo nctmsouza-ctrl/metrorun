@@ -78,7 +78,7 @@ function _trajeAire(c,C,h,u){
     // aire que pasa por la tela: el viento menos lo que ella se mueve. Mientras más rápido pasa, más flamea
     const s=c.v?1:0,ax=_W[0]*s-x/h,ay=-y/h,az=_W[2]*s-z/h,V=Math.hypot(ax,ay,az),t=C.t*(5+Math.min(9,V))+c.fase-i*1.1,fl=c.v?Math.min(V,9)*0.3*Math.sin(t)*i/n:0,fv=c.v?Math.min(V,9)*0.16*Math.sin(t*0.73+1.7)*i/n:0,e=k.aire*h*h,il=1/(Math.hypot(ax,az)||1);
     x+=(ax-az*il*fl)*e;y+=(ay*(k.sube??1)+fv)*e-9.8*c.g*(k.peso||1)*h*h;z+=(az+ax*il*fl)*e;
-    if(k.sube)y=Math.min(y,Math.max(vy,0)+0.6*h); // al bajar la cabeza de golpe la cinta queda atrás, pero no se para como antena
+    if(k.sube)y=Math.min(y,vy+0.6*h); // al bajar la cabeza de golpe la cinta queda atrás, pero baja con ella: no se para como antena
     // roce propio, respecto de cómo se mueve el cuerpo del que cuelga: quita la gelatina sin frenar la carrera
     P[q]+=x+(vx-x)*k.roce;P[q+1]+=y+(vy-y)*k.roce;P[q+2]+=z+(vz-z)*k.roce;
     const f=k.forma*(1.2-i/n);P[q]+=(R[q]-P[q])*f;P[q+1]+=(R[q+1]-P[q+1])*f;P[q+2]+=(R[q+2]-P[q+2])*f;}
@@ -90,9 +90,9 @@ function _trajeUne({a,b,D}){
 }
 // afuera del cuerpo y del piso, cada tramo con su largo y sin doblarse más que su tope
 function _trajeAta(c,C,piso){
-  const {P,R,n,q,k}=c;
+  const {P,A,R,n,q,k}=c;
   if(c.f){const m=(n-1)*3;P[m]=c.fin[0];P[m+1]=c.fin[1];P[m+2]=c.fin[2];for(let i=n-2;i>0;i--)_trajeLargo(P,i*3,(i+1)*3,c.l[i]);}
-  for(let i=1;i<n;i++){const m=i*3,rad=c.rad[i];
+  for(let i=1;i<n;i++){const m=i*3,rad=c.rad[i],x0=P[m],y0=P[m+1],z0=P[m+2];
     if(q.c)for(let b=0;b<C.caps.length;b++){const r=rad[b];if(!r)continue;const l=_capDist(P[m],P[m+1],P[m+2],C.caps[b]);
       if(l<r&&l>1e-5){const e=(r-l)/l;P[m]+=_tv.x*e;P[m+1]+=_tv.y*e;P[m+2]+=_tv.z*e;}}
     // una tela modelada por fuera del cuerpo (y de la mochila) no se mete hacia adentro: arriba casi nada, en el ruedo algo más para que caiga a plomo (suelta: no aplica, para cuerpos que se doblan entero y la tela tiene que colgar)
@@ -100,9 +100,18 @@ function _trajeAta(c,C,piso){
       // la parte alta de una capa va apoyada en el bolso: casi no corre de lado (si no, lo que hay debajo asoma); el ruedo sí
       if(capa){const T=_tv.set(1,0,0).applyQuaternion(c.pq),e=(P[m]-R[m])*T.x+(P[m+1]-R[m+1])*T.y+(P[m+2]-R[m+2])*T.z,q=e-clamp(e,-0.01-0.5*t*t,0.01+0.5*t*t);if(q){P[m]-=T.x*q;P[m+1]-=T.y*q;P[m+2]-=T.z*q;}}}
     if(P[m+1]<piso)P[m+1]=piso;
-    _trajeLargo(P,m,m-3,c.l[i-1]);
+    if(k.calma){A[m]+=(P[m]-x0)*k.calma;A[m+1]+=(P[m+1]-y0)*k.calma;A[m+2]+=(P[m+2]-z0)*k.calma;} // el cuerpo la aparta, no la lanza
+    _trajeLargo(P,m,m-3,c.l[i-1]);if(k.dobla&&i>1)_trajeDobla(c,i,k.dobla);
     _tu.set(R[m]-R[m-3],R[m+1]-R[m-2],R[m+2]-R[m-1]);const L=_tu.length();_tu.divideScalar(L||1);_tv.set(P[m]-P[m-3],P[m+1]-P[m-2],P[m+2]-P[m-1]).normalize();
     const a=Math.acos(clamp(_tu.dot(_tv),-1,1));if(a>k.tope){_tw.crossVectors(_tu,_tv);if(_tw.lengthSq()>1e-9){_tu.applyAxisAngle(_tw.normalize(),k.tope).multiplyScalar(c.l[i-1]);P[m]=P[m-3]+_tu.x;P[m+1]=P[m-2]+_tu.y;P[m+2]=P[m-1]+_tu.z;}}}
+}
+// una cinta se curva, no se quiebra: el tramo i no se aparta del anterior más que "tope" respecto de cómo iban en reposo
+function _trajeDobla(c,i,tope){
+  const {P,R,l}=c,m=i*3,a=m-3,b=m-6;
+  _tq.setFromUnitVectors(_tu.set(R[a]-R[b],R[a+1]-R[b+1],R[a+2]-R[b+2]).normalize(),_tv.set(P[a]-P[b],P[a+1]-P[b+1],P[a+2]-P[b+2]).normalize());
+  _tu.set(R[m]-R[a],R[m+1]-R[a+1],R[m+2]-R[a+2]).normalize().applyQuaternion(_tq);_tv.set(P[m]-P[a],P[m+1]-P[a+1],P[m+2]-P[a+2]).normalize();
+  if(Math.acos(clamp(_tu.dot(_tv),-1,1))<=tope)return;_tw.crossVectors(_tu,_tv);if(_tw.lengthSq()<1e-9)return;
+  _tu.applyAxisAngle(_tw.normalize(),tope).multiplyScalar(l[i-1]);P[m]=P[a]+_tu.x;P[m+1]=P[a+1]+_tu.y;P[m+2]=P[a+2]+_tu.z;
 }
 // deja el punto k a la distancia L del punto o
 function _trajeLargo(P,k,o,L){const x=P[k]-P[o],y=P[k+1]-P[o+1],z=P[k+2]-P[o+2],l=Math.hypot(x,y,z)||1e-6,e=L/l;P[k]=P[o]+x*e;P[k+1]=P[o+1]+y*e;P[k+2]=P[o+2]+z*e;}

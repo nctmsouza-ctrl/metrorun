@@ -147,7 +147,7 @@ const PR=(()=>{
     const g={hips:K.hips,spine:K.spine,chest:K.chest,neck:K.neck,head:K.head,hair:K.hairG,pack:K.packG,ant:K.antG,coat:K.coatG,
       kit:K.kitM,arcoE:K.arcoG};
     for(const [n,leg,arm] of [["L",K.legL,K.armL],["R",K.legR,K.armR]]){
-      g["th"+n]=leg.th;g["kn"+n]=leg.kn;g["an"+n]=leg.an;g["to"+n]=leg.to;g["sh"+n]=arm.sh;g["el"+n]=arm.el;g["wr"+n]=arm.wr;
+      g["th"+n]=leg.th;g["kn"+n]=leg.kn;g["an"+n]=leg.an;g["to"+n]=leg.to;g["sh"+n]=arm.sh;g["sh"+n+"2"]=arm.sh2;g["el"+n]=arm.el;g["wr"+n]=arm.wr;
     }
     return g;
   }
@@ -224,12 +224,13 @@ function pielGLB(K,voc,traje){
   const n="p_"+voc;
   if(PGLB.falla[voc]||!hasModel(n)||/[?&]procedural/.test(location.search))return null;
   try{
-    const g=traje?TRAJE.geo[trajeClave(voc,traje)]:geoPiel(voc),gr=PR.grupos(K),H=g.userData.huesos,DO=g.userData.dedos||{},M=K.M=g.userData.cuerpo||null,ori=trajeOri(M,DO);
+    const g=traje?deltoidesViste(K,voc,TRAJE.geo[trajeClave(voc,traje)]):geoPiel(voc),gr=PR.grupos(K),H=g.userData.huesos,DO=g.userData.dedos||{},M=K.M=g.userData.cuerpo||null;let ori=trajeOri(M,DO);
     if(MANOS.estilo(voc))MANOS.quita(g); // sus manos son las de manos.js
     trajeHuesos(K,M);
     if(g.userData.dedos){ // huesos de los dedos (personajes-agarre.js): cuelgan de la muñeca
       if(!K.ded){K.ded={};for(const [h,pad] of [["dL1","wrL"],["dL2","dL1"],["dR1","wrR"],["dR2","dR1"],["dRi","wrR"]]){const q=new THREE.Group(),o=DO[h],po=ori(pad);q.position.set(o[0]-po[0],o[1]-po[1],o[2]-po[2]);(K.ded[pad]||gr[pad]).add(q);K.ded[h]=q;}}
       Object.assign(gr,K.ded);}
+    ori=coletaViste(K,g,gr,ori);
     if(!H||H.some(h=>!gr[h]||!ori(h)))throw new Error("huesos que el juego no tiene");
     const iv=g.userData.extras&&g.userData.extras.cristal;let mt=matPiel(g);
     if(iv!=null&&iv<g.index.count){if(!g.groups.length){g.addGroup(0,iv,0);g.addGroup(iv,g.index.count-iv,1);}mt=[mt,matCristal(g)];}

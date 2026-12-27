@@ -31,7 +31,7 @@ const AGARRE=(()=>{
      rep: reposo · cor: corriendo fuerte · rec: recargando · ap: apuntando (piv: punto fijo, off: de ahí a la empuñadura a lo largo del arma; "culata": la culata al hombro) */
   const PORTE={
     largo:{rep:{p:[0.06,-0.16,-0.24],r:[-0.25,0.95,0]},cor:{p:[0.05,-0.09,-0.2],r:[0.55,0.95,0]},sig:{p:[0.07,-0.08,-0.25],r:[0.45,0.5,0]},rec:{p:[0.09,-0.02,-0.27],r:[0.42,0.45,-0.3]},ap:"culata"},
-    corto:{rep:{p:[0.06,-0.16,-0.245],r:[-0.25,0.85,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},sig:{p:[0.07,-0.08,-0.255],r:[0.45,0.45,0]},rec:{p:[0.08,0.01,-0.28],r:[0.5,0.4,-0.3]},ap:{piv:[0.1,0.13,0],off:[0,-0.06,-0.3]}},
+    corto:{rep:{p:[0.06,-0.16,-0.245],r:[-0.25,0.85,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},sig:{p:[0.07,-0.08,-0.255],r:[0.45,0.45,0]},rec:{p:[0.08,0.01,-0.28],r:[0.5,0.4,-0.3]},ap:{piv:[0.11,0.13,0],off:[0,-0.06,-0.3]}},
     una:{rec:{p:[0.035,0.02,-0.265],r:[0.55,0.35,-0.2]},ap:{piv:[0.005,0.46,-0.02],off:[0,-0.02,-0.45]}},
     suelta:{}, // en una mano, sin porte: sigue al brazo (herramientas cortas, lanzables)
     golpe:{rep:{p:[-0.015,-0.14,-0.215],r:[0.9,0.6,0]}}};
@@ -301,7 +301,7 @@ function _brazosRetazos(g,sal){
 function _brazosGeo(voc,g,solo){ // solo los triángulos de mangas y manos (solo: de esos huesos, para las piezas de los trajes)
   if(_FPG[voc])return _FPG[voc];
   const H=g.userData.huesos,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,ix=g.index.array,n=g.attributes.position.count,es=new Uint8Array(n);
-  const br=new Set((solo||["shL","elL","wrL","shR","elR","wrR","dL1","dL2","dR1","dR2","dRi"]).map(h=>H.indexOf(h)).filter(i=>i>=0));
+  const br=new Set((solo||["shL","shL2","elL","wrL","shR","shR2","elR","wrR","dL1","dL2","dR1","dR2","dRi"]).map(h=>H.indexOf(h)).filter(i=>i>=0));
   for(let i=0;i<n;i++){let w=0,tot=1e-9;for(let k=0;k<4;k++){const p=sw.array[i*4+k];tot+=p;if(br.has(si.array[i*4+k]))w+=p;}es[i]=w/tot>0.75?1:0;}
   const sal=[];for(let i=0;i<ix.length;i+=3)if(es[ix[i]]&&es[ix[i+1]]&&es[ix[i+2]])sal.push(ix[i],ix[i+1],ix[i+2]);
   if(g.userData.tapados){const T=g.userData.tapados,P=g.attributes.position,y=PR.ORI.elL[1]-0.03;for(let i=0;i<T.length;i+=3)if([0,1,2].every(k=>es[T[i+k]]&&P.getY(T[i+k])>y))sal.push(T[i],T[i+1],T[i+2]);} // del codo para arriba, el brazo entero
@@ -343,7 +343,7 @@ function agarreFP(g,id,voc,ver,dt,r,golpe,ap){
   if(F.voc!==lleva){
     if(F.K)camera.remove(F.K.player);
     F.voc=lleva;F.K=null;
-    const K=crearCuerpo(voc);_trajeViste(K,trajeCodigo(tr,CUERPO.tono));const [m,pz]=K.piel;
+    const K=crearCuerpo(voc);deltoidesEntero(K);_trajeViste(K,trajeCodigo(tr,CUERPO.tono));const [m,pz]=K.piel;
     if(K.ag&&m&&m.isSkinnedMesh){m.geometry=_brazosGeo(clave,m.geometry);if(pz){pz.geometry=_brazosGeo(clave+"t",pz.geometry,["elL","wrL","elR","wrR"]);pz.castShadow=pz.receiveShadow=false;for(const q of K.sueltos)q.visible=false;} /* del traje, solo lo que va en el antebrazo */ if(K.mano)_brazosAngosta(pz?[m,pz]:[m],voc); if(Array.isArray(m.material))m.material=m.material[0]; /* sin el vidrio de las gafas: con lista de materiales y sin grupos no se dibujaba nada */ m.castShadow=m.receiveShadow=false;iniciarPose(K);K.gunM.remove(K.armaG);K.bulto=null;K.torso=null; /* el arma de la vista es otra (fpArma): la de este cuerpo se saca, no basta con esconderla, porque otras funciones vuelven a mostrar gunM */
       for(const c of K.player.children)if(c.isLight)c.visible=false;
       const p=AGARRE.FP.pecho;K.player.position.set(p[0],p[1]-PR.ORI.chest[1],p[2]);camera.add(K.player);F.K=K;}

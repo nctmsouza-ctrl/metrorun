@@ -53,6 +53,12 @@ const CONFIG = {
     sens: 1            // sensibilidad del mouse
   },
 
+  deltoides: { // el hombro de la manga (personajes-deltoides.js). Solo dibujo
+    gira: { atleta: 0.6 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. La que no está queda con la manga de siempre (en las anchas la inflaba)
+    alto: [-0.12, 0.02],  // m respecto de la articulación: desde dónde empieza a ser hombro y desde dónde lo es entero
+    tope: [2.3, 3]       // rad del brazo: entre estos, el hombro pasa a girar con él
+  },
+
   /* ---- Cómo se siente correr (solo dibujo, cámara y sonido; la velocidad y el impulso están en "movimiento") ---- */
   carrera: {
     cadenciaTrote: 3.9,    // pasos por segundo al trotar
@@ -118,12 +124,15 @@ const CONFIG = {
     espalda: { alto: 0.07, giros: [0.3, 0.45, 0.6, 0.75], x: [-0.05, 0, 0.06, 0.12], apega: [-0.25, -0.12, 0, 0.12, 0.25], nuca: [0.27, 0.5] }, // nuca: a cuánto del centro (m) tiene que quedar la culata para no tocar la cabeza, y cuánto pesa eso · el arma larga: alto del centro (m, desde el pecho); inclinaciones (rad), corrimientos (m) y ángulos contra la espalda que prueba: queda la más pegada
     correa: { ancho: 0.036, alto: 0.004, color: "#4a4636", culata: 0.8, guarda: 0.55, sube: 0.27, baja: -0.27, tensa: 0.12 }, // ancho y separación de la ropa (m) · en qué parte del arma se engancha (de la empuñadura a cada punta) · entre qué alturas va (m, desde el pecho) · cuánto se tensa por cuadro
     cadera: { p: [0.02, 0.03], giro: 0.12 },   // la corta, en la cadera derecha: alto y atrás de la empuñadura (m), y cuánto va echada atrás (rad)
-    fierro: { p: [0.05, -0.04], giro: 0.75 },  // el fierro, en la cadera izquierda
+    fierro: { p: [0.05, -0.04], giro: 1.05,    // el fierro, en la cadera izquierda; se mece y la pierna lo empuja (personajes-fierro.js)
+      radio: [0.1, 0.1, 0.11, 0.11], abre: 0.5, sale: 40, vuelve: 7, // m que ocupan rodilla, canilla, tobillo y pie · rad que se abre como mucho · qué tan rápido lo empuja la pierna y qué tan rápido vuelve
+      mece: [1.2, 8, 0.3] }, // cuánto acusa cada paso · rad/s del vaivén · rad de tope
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
     // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad); peso a la derecha (m) y giro de la cadera (rad) · tiron: al soltar y al recibir el arma [baja, dobla, baja, dobla] · espera: hombro y codo de la izquierda mientras espera el arma (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho) · apunta: hacia dónde mira el cañón a medio camino · codo: lo más rápido que gira (rad/s)
     // calma: con qué rapidez la saca al pararse o al bajar de una escala (1: como al cambiar)
     cambio: { rodea: { principal: [0.56, 0.5, -0.06], secundaria: [0.42, -0.12, -0.05], cuerpo: [0.05, -0.05, -0.5], entre: [0.5, -0.05, -0.1] }, apunta: { principal: [0.3, -0.9, -0.2] }, codo: 14, calma: 0.7, guarda: 0.19, pasa: 0.11, saca: 0.42, espera: [0.3, 0.95], cuerpo: { principal: [0.075, 0.04, -0.52, 0.2, -0.16, 0.26, -0.085, -0.36], secundaria: [0.04, -0.12, -0.16, 0.08, -0.28, -0.14, -0.03, -0.1], cuerpo: [0.045, -0.12, 0.34, -0.06, -0.24, 0.1, 0.04, 0.16] }, tiron: [0.025, 0.07, 0.05, 0.1] },
-    apunta: [[0.02, 0.05, 0.05], [0.014, 0.03, -0.035]], // al subir el arma a la mira y al bajarla, de pie: ceden las rodillas (m), dobla el tronco (rad) y el arma pasa de largo (m)
+    subeArma: { sube: 30, dispara: 50, baja: 13 }, // qué tan rápido llega el arma a la mira, si ya está disparando y al bajarla (más alto: más rápido). Solo se ve: el tiro sale igual
+    apunta: [[0.032, 0.08, 0.06], [0.014, 0.03, -0.035]], // al subir el arma a la mira y al bajarla, de pie: ceden las rodillas (m), dobla el tronco (rad) y el arma pasa de largo (m)
     // recargando: remata: s que sigue arriba al terminar · busca: rad que sube el cañón mientras la mano trae lo nuevo · muestra: rad que la ladea para ver por dónde carga · arma: cuánto acusa cada tirón · cuánto baja, se inclina y mira el arma; ladea y gira hacia la mano que busca. hunde, dobla, tuerce: tirón de cada paso [saca, mete, cierra]
     recarga: { remata: 0.36, busca: 0.16, muestra: 0.3, arma: 0.9, baja: 0.03, inclina: 0.14, mira: 0.34, ladea: 0.1, gira: 0.16, hunde: [0.008, 0.028, 0.012], dobla: [0.02, 0.05, 0.02], tuerce: [0.05, -0.05, -0.1] },
     // curándose: baja (m); se inclina, baja la cara, la ladea, gira y ladea el tronco (rad). pierna: se clava el inyector en el muslo izquierdo · tiron: lo que acusa el pinchazo [baja, dobla]
@@ -260,8 +269,9 @@ const CONFIG = {
       capa:     { aire: 1.5, roce: 0.035, forma: 0.010, tope: 1.5, onda: 0.012 },
       abrigo:   { aire: 1.0, roce: 0.055, forma: 0.022, tope: 1.1, onda: 0.006 },
       poncho:   { aire: 1.1, roce: 0.050, forma: 0.020, tope: 1.0, onda: 0.008 },
-      cinta:    { aire: 3.2, sube: 0.2, peso: 1.8, roce: 0.020, forma: 0.008, tope: 2.2, onda: 0.006 },
+      cinta:    { aire: 3.2, sube: 0.2, peso: 1.8, roce: 0.020, forma: 0.008, tope: 2.2, dobla: 0.45, calma: 0.85, onda: 0.006 }, // dobla: rad entre un tramo y el siguiente · calma: al empujarla fuera del cuerpo, qué parte de ese empujón no se vuelve velocidad
       panuelo:  { aire: 2.4, roce: 0.035, forma: 0.015, tope: 1.7, onda: 0.006 },
+      coleta:   { aire: 1.3, sube: 0.6, peso: 1.2, roce: 0.045, forma: 0.022, tope: 0.9, onda: 0 },
       delantal: { aire: 0.6, roce: 0.070, forma: 0.030, tope: 1.2, onda: 0.003 }
     },
     camProbador: 3.6,              // m: cámara al entrar al probador
@@ -754,6 +764,13 @@ const CONFIG = {
      PERILLAS: camara, modelo, dispersion y balanceo valen 1; 0 lo apaga, 1.5 es una vez y media. Se pueden cambiar jugando, en la consola (F12): CONFIG.retroceso.camara = 1.3
      Cómo se calcula: impulso = bala x velocidad + pólvora x velocidad de los gases; energía = impulso² / (2 x peso del arma). De esa energía sale todo lo demás,
      así que cambiar el peso de un arma o su cartucho cambia su retroceso, y el orden entre armas se mantiene solo. */
+  // el fogonazo de cada arma, para que se distingan de un vistazo y no tapen a la criatura. tam: m de la bola · largo: m de la lengua hacia adelante · dura: s, apagándose · ancho: cuánto se abre hacia los lados (la escopeta) · brillo: menos de 1 y no se quema el centro · lados: si además salen gases por los costados · humo: cuánto se ve el humo del arma propia
+  fogonazo: {
+    pistol: { tam: 0.42, largo: 0.45, dura: 0.042, humo: 0.3 }, revolver: { tam: 0.66, largo: 0.8, dura: 0.065, lados: true, brillo: 0.88, humo: 0.7 },
+    bombeo: { tam: 1, largo: 1.2, dura: 0.08, ancho: 1.45, brillo: 0.85, humo: 1 }, cerrojo: { tam: 0.66, largo: 2, dura: 0.07, lados: true, brillo: 0.9, humo: 0.8 },
+    subfusil: { tam: 0.42, largo: 0.5, dura: 0.036, humo: 0.2 }, carabina: { tam: 0.28, largo: 0.32, dura: 0.034, humo: 0.2 }, fusil: { tam: 0.5, largo: 0.8, dura: 0.042, lados: true, humo: 0.3 },
+    otra: { tam: 0.5, largo: 0.6, dura: 0.045, humo: 0.4 }
+  },
   retroceso: {
     camara: 1,       // cuánto sube la mira y se mueve la vista
     golpe: { ladea: 0.013, cabecea: 0.013, tercera: 0.45 }, // cuerpo a cuerpo: rad que la vista acompaña al brazo (por raíz de los kilos del arma), y qué parte en tercera persona
@@ -1293,6 +1310,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       remate:  { dano: 1.6, lado: 0, da: 0.72, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-1.12, 0.5, 0.1, -0.1, 0.06, -0.2] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
     },
     carga: { tarda: 0.7, minimo: 0.3, cae: 0.09, dano: [1.3, 2.8] }, // golpe cargado: s hasta el tope con el tubo (las pesadas, más) · lo mínimo que se levanta · s en caer · daño del mínimo al tope
+    // golpes a dos manos (personajes-dosmanos.js) · z: m del mango donde toma la izquierda, detrás de la derecha · remate: solo en el golpe fuerte · tp: en el brazo derecho, al alzar y al pegar: cuánto cierra hacia el centro, cuánto lleva las manos adelante (para que el otro brazo no tape la cara ni se quiebre) y cuánto estira el codo (rad) · rebota: rad que devuelve el golpe
+    dosManos: { armas: { hacha: { z: 0.17, tp: [[0.4, -0.45, -0.45], [0, 0.42, 0.1]] }, tubo: { z: 0.11, remate: true, tp: [[0.3, -0.35, -0.3], [0.05, 0.25, 0.05]] } }, rebota: 0.3, entra: 0.07, sale: 0.14, estira: 0.05 }, // s en tomarla y en soltarla · m que se perdona antes de soltar
     planta: {          // de pie, apuntando o pegando (personajes-pelea.js). Solo dibujo
       queda: 1.4,      // s que sigue plantado después de apuntar o pegar
       entra: 13, sale: 4, // qué tan rápido se planta y se relaja
@@ -1302,6 +1321,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       avanza: 0.34,    // rad: lo más que se dobla el tronco al avanzar apuntando (sin apuntar llega a 0,7)
       pisada: [0.1, 0.022, -0.8], // avanzando apuntando, en cada pisada: rad que cede el tronco · m que baja el arma · parte del vaivén de la cadera que los hombros llevan al revés
       mira: [0.5, 0.26, 0.45], // rad: cuánto baja y ladea la cara hacia la mira de un arma larga · parte de eso que baja, sin ladear, con la pistola
+      // la cadera y las piernas siguen al arma: resorte [rapidez, cuánto se pasa: menos es más] · con el arma abajo, qué parte queda de lado, baja e inclina · m que el peso va adelante en la mira · m que descansa en la pierna derecha con el arma abajo · qué parte de la separación de los pies queda
+      respira: { ritmo: 2.1, pecho: 0.035, sube: 0.007, mece: 0.013, gira: 0.03, cansa: 1.3, baja: 2.5 }, // plantado sigue vivo: rad/s · rad que se llena el pecho · m que suben los hombros con la cadera · m y rad que el peso va de un pie al otro · cuánto más respira recién peleado o corrido, y s en calmarse
+      acompana: { resorte: [11, 0.45], abajo: [0.35, 0.1, 0.1], adelante: 0.04, descansa: 0.035, pies: 0.5 },
       paso: 0.14,      // s que demora un pie en acomodarse
       sigue: 0.55,     // en qué parte del paso del primer pie parte el segundo: así los dos terminan junto con el arma
       pies: [[-0.13, -0.2, 0.05], [0.15, 0.17, -0.6]] // izquierdo y derecho: [al lado, atrás (- adelante), giro]
@@ -1402,9 +1424,6 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     modelosPiloto: true,
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
-    franjaPuntos: 2097152, // puntos de una imagen que suben a la tarjeta de una vez (8 MB); las más grandes entran por franjas (texturaFranjas)
-    entradaMs: 8000, // tope del fundido negro al entrar antes de que la calle esté preparada (puertaEntrada)
-    entradaPaso: 40, // ms por cuadro para estrenar piezas detrás de ese fundido: ahí nada se mueve
     estrenoMs: 8, // ms por cuadro para estrenar piezas en la tarjeta mientras el menú o el negro tapan la calle (js/core/puerta.js)
     programas: { enFila: 6, topeMs: 3000, genteMs: 60000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera, y cuánto se espera a que esté entera la gente (js/core/preparar.js)
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos

@@ -87,7 +87,7 @@ function recibeLlega(d){
   const L=Object.keys(RCB_.quienes).filter(recibePuede);for(const o in RECV)delete RECV[o];
   const n=prog.sal.n%(L.length||1),sube=prog.lvl>d.lvl;
   [...L.slice(n),...L.slice(0,n)].slice(0,sube?2:1).forEach((o,k)=>{const [x,z]=k?RCB_.sitio2:RCB_.sitio; // si se subió de nivel, vienen los dos; habla uno solo
-    RECV[o]={va:RCB_.espera+k,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7,g:d.cae?"saluda":RCB_.quienes[o].gesto,sonrie:d.cae?0:RCB_.sonrie};OFIV.dicho.add(o);}); // ya se saludaron
+    RECV[o]={va:RCB_.espera+k,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7,g:d.cae?"saluda":RCB_.quienes[o].gesto,sonrie:d.cae?0:RCB_.sonrie};OFIV.dicho.add(o);if(!k)recibeCarga(o,d.trae);}); // ya se saludaron
 }
 // un paso del que recibe; r: dónde estaría por su ronda, que es donde termina
 function recibePaso(o,t,r){
@@ -96,7 +96,7 @@ function recibePaso(o,t,r){
   if(ciclo.fuera){delete RECV[o];return r;}
   const dt=clamp(t-(R.t||t),0,0.1);R.t=t;
   if(R.va>0){
-    const V=K?.vivo;if(V){V.ve=true;V.tM=1;if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:R.g,u:0,d:RCB_.saluda,l:1});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
+    const V=K?.vivo;if(V){V.ve=true;V.tM=1;if(RCJ.o===o&&RCJ.puesto)recibeMiraCaja(V,R.va);if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:R.g,u:0,d:RCB_.saluda,l:1});}else if(R.saluda==null&&!R.asiente&&!V.g){R.asiente=true;Object.assign(V,{g:"asiente",u:0,d:1.5});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
     if(R.dice&&R.va<RCB_.espera-RCB_.habla){oficioDice(o,R.dice,true);R.dice="";}
     R.va=!R.dice&&Math.hypot(st.x-R.x,st.z-R.z)>RCB_.lejos?0:R.va-dt;
     return{x:R.x,z:R.z,face:Math.atan2(R.x-st.x,R.z-st.z),vel:0};

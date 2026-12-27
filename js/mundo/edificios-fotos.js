@@ -25,9 +25,9 @@ vec3 oxiColor(float b){return mix(vec3(.14,.066,.036),vec3(.4,.205,.095),smooths
 // estuco caído (img/tex/edificios/cascaron.jpg, tools/texturas/cascaron.py). devuelve: hueco · qué tan al fondo (ladrillo) · grano · trizaduras; edfB: sombra del canto (+) o canto con luz (-)
 const CASC={value:null},CASC_GL=`float edfB=0.,edfH=0.;
 float cascR(vec2 p,float s){return mix(texture2D(uTriz,p).r,texture2D(uTriz,vec2(-p.x,p.y)*.73+vec2(.31,.17)).r,s);}
-vec4 cascaron(vec2 e,float n){vec2 p=e*.58;float s=smoothstep(.4,.6,vrN(e*.33+4.)),w=.012+min(.4,length(fwidth(p))*2.5),t=1.-n,h=cascR(p,s),o=smoothstep(t-w,t+w,h);edfH=smoothstep(t-.16,t-.01,h)*(1.-o)*step(.02,n);
-edfB=(o-smoothstep(t-w,t+w,cascR(p+vec2(.004,.009),s)))*(1.-smoothstep(.004,.03,length(fwidth(p))));vec3 a=texture2D(uTriz,p).rgb,b=texture2D(uTriz,vec2(-p.x,p.y)*.73+vec2(.31,.17)).rgb;
-return vec4(o,smoothstep(t+.05,t+.16,h),mix(a.b,b.b,s),texture2D(uTriz,e*.55+.4).g);}
+vec4 cascaron(vec2 e,float n){vec2 p=e*.29;float s=smoothstep(.4,.6,vrN(e*.2+4.)),w=.012+min(.4,length(fwidth(p))*2.5),t=1.-n,h=cascR(p,s),o=smoothstep(t-w,t+w,h);edfH=smoothstep(t-.16,t-.01,h)*(1.-o)*step(.02,n);
+edfB=(o-smoothstep(t-w-.035,t+w+.035,cascR(p+vec2(.0024,.0052),s)))*(1.-smoothstep(.004,.03,length(fwidth(p))));
+return vec4(o,smoothstep(t+.05,t+.16,h),texture2D(uTriz,e*.58).b,texture2D(uTriz,e*.55+.4).g);}
 `;
 function edificioFoto(m,k){const e=EDF[k];if(!e||EDF_NO)return;const [n,metros,ns]=e,r=ATS[k]/metros;
   edfTextura(n,k,t=>{t.repeat.set(r,r);m.map=t;});
@@ -50,7 +50,7 @@ diffuseColor.rgb*=.93+.14*vrH(floor(jq)+floor(vEdP.xz*.02));
 vec4 k=cascaron(e,n);float K=k.x*EDF_V*min(1.,EDF_C*1.4);diffuseColor.rgb*=1.-.3*edfH*EDF_V*(.5+.8*vrN(e*7.));
 vec3 mor=mix(diffuseColor.rgb*.42+vec3(.10,.088,.075),vec3(.35,.19,.13),k.y*step(.7,EDF_C))*(.35+1.3*k.z);
 diffuseColor.rgb*=1.-(.55*k.w*(1.-k.x))*EDF_V*smoothstep(.02,.2,n);diffuseColor.rgb=mix(diffuseColor.rgb,mor,K);
-diffuseColor.rgb*=1.-(.6*clamp(edfB,0.,1.)-.16*clamp(-edfB,0.,1.))*EDF_V*EDF_C;edfR=.1*K;
+diffuseColor.rgb*=1.-(.62*clamp(edfB,0.,1.)-.2*clamp(-edfB,0.,1.))*EDF_V*EDF_C;edfR=.1*K;
 // al pie: barro que salpica la lluvia, con la marca de hasta dónde sube la humedad, y verdín en lo que no se seca
 float su=pie*(.45+.55*vrN(e*5.+2.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.092,.07),su*.62);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.09,.045),pie*smoothstep(.55,.8,vrN(e*1.1+44.))*.5);`,
   // ladrillo: paños de distinto tono, hollín y algo de salitre
