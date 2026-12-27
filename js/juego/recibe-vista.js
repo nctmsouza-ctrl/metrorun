@@ -3,7 +3,7 @@
    Solo navegador. Script clásico: va después de racha-vista.js. */
 "use strict";
 const RCB_=CONFIG.volver.recibe;
-const RECV={}; // quién espera -> {va, i, t, x, z, dice, saluda} · va: s que le quedan ahí · i: tramo del camino · t: última hora vista, en s · dice: lo que falta decir · saluda: s hasta levantar la mano
+const RECV={}; // quién espera -> {va, i, t, x, z, dice, saluda} · va: s que le quedan ahí · i: tramo del camino · t: última hora vista, en s · dice: lo que falta decir · saluda: s hasta levantar la mano · g, sonrie: con qué gesto y cuánto sonríe (si vienes de morir, nadie celebra)
 const RES_=CONFIG.volver.reservas,RESV={}; // lo guardado que se ve en la tarima, por mueble
 const datoPremio=()=>backpack.items[Object.keys(datoDe(ciclo.alijo).da)[0]].name; // la primera cosa del dato es la que se nombra
 const datoMetros=q=>Math.round(Math.hypot(q.x-RESC_PM.x,q.z-RESC_PM.z)/10)*10; // desde PM-01
@@ -17,7 +17,7 @@ function recibeInstalar(){const [x,y,z]=RCB_.farol,f=rubenFarol();f.position.set
   // de afuera entra frío por la junta de la compuerta; las reservas y la gente, en luz tibia. Resplandores pintados, sin sumar luces
   for(const [c,w,h,k,p,r] of RCB_.luces){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:glowTex,color:c,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:!r[1],polygonOffsetFactor:-4}));m.position.set(...p);m.rotation.set(...r);m.material.color.multiplyScalar(2*k);m.name="luz_entrada";escenas.metroScene.add(m);}
   for(const [id,rx] of RES_.hay)if(hasModel("prop_"+id)){const m=RESV[id]=new THREE.Mesh(...muebleGLB("prop_"+id));m.position.set(rx,RES_.y,RES_.z);m.rotation.y=Math.PI;m.name="reserva_"+id;m.castShadow=m.receiveShadow=true;m.visible=false;escenas.metroScene.add(conLOD(m));}
-  const ia=escenas.get("metro-pm01").interactables.find(q=>q.id==="salir"),txt=ia?.txt;if(ia)Object.defineProperty(ia,"txt",{get:()=>datoHay()>=0?"COMPUERTA · Salir por: "+datoPremio():txt}); // la puerta nombra el premio
+  const ia=escenas.get("metro-pm01").interactables.find(q=>q.id==="salir"),txt=ia?.txt;if(ia)Object.defineProperty(ia,"txt",{get:()=>perdidaHay()?"COMPUERTA · Salir por: tu mochila":datoHay()>=0?"COMPUERTA · Salir por: "+datoPremio():txt}); // la puerta nombra el premio
   hazInstalar();hojaInstalar();
 } // una vez, al crear las escenas
 // la franja en el piso, que se abre y se apaga al alejarse, y tres hojas de aire iluminado que salen de la junta
@@ -45,18 +45,27 @@ function hojaInstalar(){
 const hojaMira=()=>{const [x,,z]=RCB_.hoja.sitio;return HOJ.g?.visible&&Math.hypot(x-st.x,z-st.z)<5&&-Math.sin(cam.yaw)>0.5;}; // está frente a la compuerta
 // se escribe de nuevo cuando cambia el dato; las dos imágenes son las mismas del cierre
 function updHoja(){
-  const g=HOJ.g,i=datoHay();if(!g)return;const k=i<0?"":datoClave()+i;if(k===HOJ.clave)return;HOJ.clave=k;
+  const g=HOJ.g,b=perdidaHay(),i=datoHay();if(!g)return;const k=b?"b"+b.x+":"+b.stock.length:i<0?"":datoClave()+i;if(k===HOJ.clave)return;HOJ.clave=k;
   if(!k){g.visible=HOJ.f.visible=false;return;}
-  const D=datoDe(ciclo.alijo),q=CAJAS[i],id=Object.keys(D.da)[0],abre=u=>new Promise(r=>{if(!_isHttp)return r(null);const o=new Image();o.onload=()=>r(o);o.onerror=()=>r(null);o.src=u;}); // abierto como archivo, el navegador no deja usar fotos en un lienzo: queda solo lo escrito
-  Promise.all([abre("img/datos/"+D.id+".webp"),abre("img/objetos/"+id+".webp")]).then(([foto,cosa])=>{
-    if(HOJ.clave!==k)return;hojaPinta(foto,cosa,datoPremio(),q.rotulo[0]+q.rotulo.slice(1).toLowerCase(),datoMetros(q)+" m");g.visible=HOJ.f.visible=true;
+  const D=b?null:datoDe(ciclo.alijo),q=b||CAJAS[i],id=b?perdidaCosas(b)[0]?.[0]:Object.keys(D.da)[0],lugar=b?perdidaLugar(b)||"Donde caíste":q.rotulo[0]+q.rotulo.slice(1).toLowerCase(),abre=u=>new Promise(r=>{if(!_isHttp)return r(null);const o=new Image();o.onload=()=>r(o);o.onerror=()=>r(null);o.src=u;}); // abierto como archivo, el navegador no deja usar fotos en un lienzo: queda solo lo escrito
+  Promise.all([b?hojaPlano(b):abre("img/datos/"+D.id+".webp"),abre("img/objetos/"+id+".webp")]).then(([foto,cosa])=>{
+    if(HOJ.clave!==k)return;hojaPinta(foto,cosa,b?"Tu mochila":datoPremio(),lugar,datoMetros(q)+" m",!b);g.visible=HOJ.f.visible=true;
   });
 }
-function hojaPinta(foto,cosa,premio,lugar,lejos){
+// el camino a la mochila, a mano: la compuerta abajo, las cuadras y una cruz roja donde quedó. Norte arriba
+function hojaPlano(b){
+  const o=mkCanvas(536,306),c=o.getContext("2d"),dx=b.x-RESC_PM.x,dz=b.z-RESC_PM.z,e=Math.min(200/Math.max(Math.abs(dx),1),104/Math.max(Math.abs(dz),1)),m=[268-dx*e/2,153-dz*e/2],f=[268+dx*e/2,153+dz*e/2],azar=azarDe(31);
+  c.fillStyle="#e4dcc6";c.fillRect(0,0,536,306);c.strokeStyle="rgba(60,48,34,.28)";c.lineWidth=7;for(let i=1;i<7;i++){const x=i*80+azar()*14;c.beginPath();c.moveTo(x,0);c.lineTo(x+azar()*16-8,306);c.stroke();}for(let i=1;i<4;i++){const y=i*78+azar()*12;c.beginPath();c.moveTo(0,y);c.lineTo(536,y+azar()*14-7);c.stroke();}
+  c.strokeStyle="#1d1812";c.lineWidth=7;c.lineCap="round";c.setLineDash([16,15]);c.beginPath();c.moveTo(...m);c.lineTo(f[0],m[1]);c.lineTo(...f);c.stroke();c.setLineDash([]);
+  c.fillStyle="#1d1812";c.beginPath();c.arc(...m,13,0,6.3);c.fill();c.font="700 34px "+RAV.letra;c.fillText("PM-01",clamp(m[0]-50,8,400),m[1]+(dz>0?-24:48));
+  c.strokeStyle="#b3271a";c.lineWidth=13;for(const s of [-1,1]){c.beginPath();c.moveTo(f[0]-24,f[1]-24*s);c.lineTo(f[0]+24,f[1]+24*s);c.stroke();}
+  return o;
+}
+function hojaPinta(foto,cosa,premio,lugar,lejos,oscura=true){
   const c=HOJ.cv.getContext("2d"),W=1024,H=717,tinta="#1d1812",azar=azarDe(77);c.setTransform(1,0,0,1,0,0);
   c.fillStyle="#cdb48c";c.fillRect(0,0,W,H);for(let i=0;i<230;i++){c.fillStyle=i%2?"rgba(70,48,22,.07)":"rgba(255,236,200,.07)";c.fillRect(0,azar()*H,W,1+azar()*4);}
   const papel=(o,x,y,w,h,r,llena)=>{if(!o)return;c.save();c.translate(x+w/2,y+h/2);c.rotate(r);c.fillStyle="rgba(30,18,8,.4)";c.fillRect(-w/2+7,-h/2+9,w,h);c.fillStyle="#e8e2d2";c.fillRect(-w/2,-h/2,w,h);
-    const a=w-24,b=h-24,k=(llena?Math.max:Math.min)(a/o.width,b/o.height);c.beginPath();c.rect(-a/2,-b/2,a,b);c.clip();c.filter=llena?"brightness(1.7)":"none";c.drawImage(o,-o.width*k/2,-o.height*k/2,o.width*k,o.height*k);c.restore();
+    const a=w-24,b=h-24,k=(llena?Math.max:Math.min)(a/o.width,b/o.height);c.beginPath();c.rect(-a/2,-b/2,a,b);c.clip();c.filter=llena&&oscura?"brightness(1.7)":"none";c.drawImage(o,-o.width*k/2,-o.height*k/2,o.width*k,o.height*k);c.restore();
     c.fillStyle="rgba(214,204,170,.82)";c.save();c.translate(x+w/2,y+4);c.rotate(r-0.06);c.fillRect(-58,-19,116,38);c.restore();}; // con cinta
   papel(foto,44,40,560,330,-0.02,true);papel(cosa,640,52,336,300,0.035,false);
   c.fillStyle=tinta;c.font="700 142px "+RAV.letra;c.textBaseline="alphabetic";c.fillText(premio,48,512,W-96);
@@ -66,6 +75,7 @@ function hojaPinta(foto,cosa,premio,lugar,lejos){
 // lo que dice: primero lo que se te nota (herido, infectado), después lo que lograste y lo que traes
 function recibeFrase(o,d){
   const q=OFI_[o],F=RCB_.quienes[o],de=L=>L[prog.sal.n%L.length];
+  if(d.cae)return de(F[d.cae]);
   if(q.infectado&&st.inf>0)return q.infectado;
   if(q.herido&&st.hp<hpMax()*0.5)return q.herido;
   if(d.sube&&d.r>=RCB_.racha)return de(F.racha).replace("%",d.r);
@@ -77,16 +87,16 @@ function recibeLlega(d){
   const L=Object.keys(RCB_.quienes).filter(recibePuede);for(const o in RECV)delete RECV[o];
   const n=prog.sal.n%(L.length||1),sube=prog.lvl>d.lvl;
   [...L.slice(n),...L.slice(0,n)].slice(0,sube?2:1).forEach((o,k)=>{const [x,z]=k?RCB_.sitio2:RCB_.sitio; // si se subió de nivel, vienen los dos; habla uno solo
-    RECV[o]={va:RCB_.espera+k,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7};OFIV.dicho.add(o);}); // ya se saludaron
+    RECV[o]={va:RCB_.espera+k,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7,g:d.cae?"saluda":RCB_.quienes[o].gesto,sonrie:d.cae?0:RCB_.sonrie};OFIV.dicho.add(o);}); // ya se saludaron
 }
 // un paso del que recibe; r: dónde estaría por su ronda, que es donde termina
 function recibePaso(o,t,r){
   const R=RECV[o];if(!R)return r;
-  const K=OFIV[o]?.K;if(K)K.sonrie=!ciclo.fuera&&R.va>0&&R.saluda==null?RCB_.sonrie:0; // la sonrisa, desde que saluda hasta que se va (caras.js)
+  const K=OFIV[o]?.K;if(K)K.sonrie=!ciclo.fuera&&R.va>0&&R.saluda==null?R.sonrie:0; // la sonrisa, desde que saluda hasta que se va (caras.js)
   if(ciclo.fuera){delete RECV[o];return r;}
   const dt=clamp(t-(R.t||t),0,0.1);R.t=t;
   if(R.va>0){
-    const V=K?.vivo;if(V){V.ve=true;V.tM=1;if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:RCB_.quienes[o].gesto,u:0,d:RCB_.saluda,l:1});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
+    const V=K?.vivo;if(V){V.ve=true;V.tM=1;if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:R.g,u:0,d:RCB_.saluda,l:1});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
     if(R.dice&&R.va<RCB_.espera-RCB_.habla){oficioDice(o,R.dice,true);R.dice="";}
     R.va=!R.dice&&Math.hypot(st.x-R.x,st.z-R.z)>RCB_.lejos?0:R.va-dt;
     return{x:R.x,z:R.z,face:Math.atan2(R.x-st.x,R.z-st.z),vel:0};

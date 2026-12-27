@@ -10,11 +10,12 @@ const tabFaltan=(c,A)=>Object.fromEntries(Object.entries(c).map(([id,n])=>[id,n-
 const tabJunto=(j,q,r)=>Math.hypot(j.x-q.x,j.z-q.z)<r;
 const tabPm=()=>({x:RESC_PM.x,z:RESC_PM.z}); // lo que se hace en el refugio se marca en su entrada
 function tabTorre(A,m){
-  const a=m.torre,C=AVZ_.torre,f=C.fusibles.length-avzHechos(a,C.fusibles),b=C.baterias.length-avzHechos(a,C.baterias),n=f+b;
-  return{id:"torre",de:"Rubén",nombre:"La torre médica",donde:{x:C.x,z:C.z},
+  const a=m.torre,C=AVZ_.torre,f=C.fusibles.length-avzHechos(a,C.fusibles),b=C.baterias.length-avzHechos(a,C.baterias),n=f+b,
+    lejos=Object.values(a.sueltas||{}).find(q=>Math.hypot(q.x-C.x,q.z-C.z)>C.ancho/2+C.fondo/2); // una batería que se soltó o se cayó camino a otra parte
+  return{id:"torre",de:"Rubén",nombre:"La torre médica",donde:a.fase<2&&lejos?{x:lejos.x,z:lejos.z}:{x:C.x,z:C.z},
     pide:"La torre médica del mall grande está sin corriente. Con luz, esa torre es nuestra.",
     estado:avzGanada(a)?"hecha":a.fase||n<C.fusibles.length+C.baterias.length?"va":"hay",
-    ahora:()=>a.fase===2?"Volvió la luz, pero queda el Ariete. Vénzanlo.":n?"Busquen "+[f&&f+(f>1?" fusibles":" fusible"),b&&b+(b>1?" baterías":" batería")].filter(Boolean).join(" y ")+" dentro de la torre.":"Está todo puesto. Tiren la palanca del estacionamiento y aguanten.",
+    ahora:()=>a.fase===2?"Volvió la luz, pero queda el Ariete. Vénzanlo.":a.arranque>0?"La corriente viene volviendo. Vuelvan a la torre y aguanten con los accesos cerrados.":lejos?"Una batería de la torre quedó en la calle, en el lugar marcado. Llévenla al tablero de la torre.":n?"Busquen "+[f&&f+(f>1?" fusibles":" fusible"),b&&b+(b>1?" baterías":" batería")].filter(Boolean).join(" y ")+" dentro de la torre.":"Está todo puesto. Tiren la palanca del estacionamiento y aguanten.",
     paga:()=>"+"+C.xp+" XP y una zona segura"};
 }
 function tabConductor(A,m){
@@ -29,10 +30,10 @@ function tabConductor(A,m){
     paga:()=>"+"+CN_.xp+" XP, y don Washington se queda en el refugio"};
 }
 function tabRescate(A,m,o){
-  const q=m.resc.q[o],N=OFI_[o].nombre,F=RESC_FASE;
-  return{id:"r:"+o,de:"Rubén",nombre:"Rescatar a "+N,donde:q.f===F.sigue&&!rescSola(q)?tabPm():m.resc.r[o]&&!m.resc.r[o].vista?null:{x:q.x,z:q.z},pide:RSC_.quienes[o].pide,
+  const q=m.resc.q[o],N=OFI_[o].nombre,F=RESC_FASE,caido=q.f===F.sigue&&herVa(q)&&q.h.e===HER_E.suelo&&!q.h.pm?q.h:null; // caido: Hernán quedó tirado en la calle, hay que volver por él
+  return{id:"r:"+o,de:"Rubén",nombre:"Rescatar a "+N,donde:caido?{x:caido.x,z:caido.z}:q.f===F.sigue&&!rescSola(q)?tabPm():m.resc.r[o]&&!m.resc.r[o].vista?null:{x:q.x,z:q.z},pide:RSC_.quienes[o].pide,
     estado:hayOficio(A,o)?"hecha":q.f===F.ola||q.f===F.sigue||q.f===F.adios?"va":"hay",
-    ahora:()=>q.f===F.ola?(o==="mecanico"?"Defiendan el generador. Las Pesadillas van donde hay ruido: prendan las bombas para alejarlas, y enciérrenlas en la cámara de frío.":"Boten a las Pesadillas que llegaron por el ruido."):q.f===F.adios?RSC_.quienes[o].adios.ahora:q.f===F.sigue&&herVa(q)?"Lleven a Hernán a la enfermería de PM-01. Uno lo carga y los demás lo cubren.":q.f===F.sigue?(rescSola(q)?N+" espera en su lugar. Háblenle y caminen hasta PM-01: sigue a quien le hable.":"Caminen con "+N+" hasta PM-01: sigue a quien le hable."):m.resc.r[o]&&!m.resc.r[o].vista?RSC_.quienes[o].busca[rescEtapa(m.resc,o)]:o==="mecanico"?"Nacho está debajo del Mercado, en la sala de máquinas. Se baja por las dos rampas de autos o por la escalera de la nave.":"Vayan a buscar a "+N+". Está en el mapa.",
+    ahora:()=>q.f===F.ola?(o==="mecanico"?"Defiendan el generador. Las Pesadillas van donde hay ruido: prendan las bombas para alejarlas, y enciérrenlas en la cámara de frío.":"Boten a las Pesadillas que llegaron por el ruido."):q.f===F.adios?RSC_.quienes[o].adios.ahora:caido?"Hernán quedó en el suelo y le corre el aire. Vuelvan a levantarlo y llévenlo a la enfermería de PM-01.":q.f===F.sigue&&herVa(q)?"Lleven a Hernán a la enfermería de PM-01. Uno lo carga y los demás lo cubren.":q.f===F.sigue?(rescSola(q)?N+" espera en su lugar. Háblenle y caminen hasta PM-01: sigue a quien le hable.":"Caminen con "+N+" hasta PM-01: sigue a quien le hable."):m.resc.r[o]&&!m.resc.r[o].vista?RSC_.quienes[o].busca[rescEtapa(m.resc,o)]:o==="mecanico"?"Nacho está debajo del Mercado, en la sala de máquinas. Se baja por las dos rampas de autos o por la escalera de la nave.":"Vayan a buscar a "+N+". Está en el mapa.",
     aca:j=>o==="mecanico"&&q.f===F.espera&&tabJunto(j,q,120)?"Bajen por la rampa. Nacho está abajo, en la sala de máquinas.":"",
     paga:()=>"+"+RSC_.xp+" XP, y "+N+" atiende en el refugio"};
 }

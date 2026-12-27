@@ -1,6 +1,6 @@
 /* Metrorunners · js/mundo/cielo.js — cúpula de cielo procedural de Santiago / Maipú, de día y de noche.
    Radio ajustado dentro de camera.far (720 < 900 m) con renderOrder -1000 y depthWrite false,
-   acople exacto al color de niebla en el horizonte, nubes en dos capas, sol turbio y luna con detalle,
+   acople exacto al color de niebla en el horizonte, nubes de foto (img/tex/nubes.jpg, tools/texturas/nubes.py), sol turbio y luna con detalle,
    estrellas, velos de contaminación, columnas de humo lejanas y la Cordillera al oriente (+X).
    La hora y los colores de la luz los pone ciclo-dia.js. */
 "use strict";
@@ -11,6 +11,17 @@ const skyDome = (function () {
     ? scene.fog.color.clone()
     : new THREE.Color(typeof FOG !== "undefined" ? FOG : 0x0b1622);
 
+  // la cúpula de nubes vista desde abajo; mientras la foto no llega, un gris parejo
+  const nubes = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
+  nubes.minFilter = nubes.magFilter = THREE.LinearFilter;
+  nubes.needsUpdate = true;
+  const uNubes = { value: nubes };
+  if (typeof SIN_DIBUJO === "undefined" || !SIN_DIBUJO) new THREE.TextureLoader().load("img/tex/nubes.jpg", t => {
+    t.anisotropy = ANISO;
+    uNubes.value = t;
+    nubes.dispose();
+  });
+
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -18,6 +29,7 @@ const skyDome = (function () {
     fog: false,
     uniforms: {
       uTime: { value: 0 },
+      uNubes,
       uMoon: { value: new THREE.Vector3(0.58, 0.36, 0.44).normalize() },
       uSol: { value: new THREE.Vector3(-1, 0, 0) },
       uDia: { value: 0 },
@@ -39,6 +51,7 @@ const skyDome = (function () {
     fragmentShader: THREE.LUZ_GLSL + NIEBLA_GLSL + `
       varying vec3 vDir;
       uniform float uTime;
+      uniform sampler2D uNubes;
       uniform vec3 uMoon;
       uniform vec3 uFogColor;
       uniform vec3 uSol;
@@ -128,11 +141,11 @@ const skyDome = (function () {
         vec3 zenith = mix(vec3(0.014, 0.028, 0.068), vec3(0.30, 0.35, 0.405), uDia); // día de smog: gris azulado apagado
         vec3 midSky = mix(vec3(0.036, 0.072, 0.135), vec3(0.49, 0.50, 0.485), uDia);
         vec3 lowSky = mix(mix(uFogColor, vec3(0.062, 0.115, 0.185), 0.55), vec3(0.64, 0.60, 0.52), uDia);
-        // hacia el sol arde naranjo; al otro lado queda violeta
+        // hacia el sol arde naranjo; al otro lado, ceniza
         float haciaSol = 0.5 + 0.5 * dot(normalize(d.xz + 1e-4), normalize(uSol.xz + 1e-4));
-        zenith = mix(zenith, vec3(0.075, 0.075, 0.17), uTarde * 0.8);
-        midSky = mix(midSky, mix(vec3(0.17, 0.12, 0.24), vec3(0.50, 0.21, 0.17), haciaSol), uTarde * 0.85);
-        lowSky = mix(lowSky, mix(vec3(0.30, 0.17, 0.25), vec3(0.95, 0.45, 0.13), haciaSol * haciaSol), uTarde * 0.9);
+        zenith = mix(zenith, vec3(0.070, 0.088, 0.108), uTarde * 0.8);
+        midSky = mix(midSky, mix(vec3(0.140, 0.146, 0.152), vec3(0.45, 0.28, 0.16), haciaSol), uTarde * 0.85);
+        lowSky = mix(lowSky, mix(vec3(0.25, 0.20, 0.175), vec3(0.95, 0.45, 0.13), haciaSol * haciaSol), uTarde * 0.9);
 
         vec3 col = mix(lowSky, midSky, smoothstep(0.02, 0.28, h));
         col = mix(col, zenith, smoothstep(0.24, 0.86, h));
@@ -188,24 +201,18 @@ const skyDome = (function () {
         // 4. Estrellas en claros + nubes nocturnas en dos capas
         float cloudCover = 0.0;
         if (d.y > 0.005) {
-          // Proyección en plano celeste suave sin pellizco
-          vec2 pBase = d.xz / (d.y + 0.26);
-
-          // Capa alta (cirros finos con deriva lenta)
-          vec2 uvHigh = pBase * 0.95 + vec2(uTime * 0.0045, uTime * 0.0022);
-          float cHigh = fbm(uvHigh + vec2(fbm(uvHigh * 1.4) * 0.35));
-          float maskHigh = smoothstep(0.46, 0.82, cHigh) * smoothstep(0.04, 0.24, d.y);
-
-          // Capa baja (estratos húmedos de noche lluviosa)
-          vec2 uvLow = pBase * 1.45 + vec2(uTime * 0.011, -uTime * 0.005);
-          float warp = fbm(uvLow * 0.85 + vec2(4.2, -2.7));
-          float cLow = fbm(uvLow + vec2(warp * 0.45, -warp * 0.25));
-          float maskLow = smoothstep(mix(0.36, 0.26, uDia), mix(0.70, 0.60, uDia), cLow) * smoothstep(0.02, 0.18, d.y); // cielo cubierto, como un invierno de Santiago
+          // La foto gira muy lento con el viento. Claro: nube delgada que deja pasar luz; oscuro: vientre grueso
+          float giro = uTime * 0.0011;
+          vec2 pN = mat2(cos(giro), sin(giro), -sin(giro), cos(giro)) * d.xz / (1.0 + d.y) * 0.5;
+          float foto = textureLod(uNubes, pN + 0.5, 0.0).r;
+          float grueso = 0.86 - 0.62 * foto;
+          float maskLow = smoothstep(mix(0.36, 0.20, uDia), mix(0.70, 0.52, uDia), grueso) * smoothstep(0.02, 0.18, d.y); // cielo cubierto, como un invierno de Santiago
+          float maskHigh = smoothstep(0.25, 0.85, foto) * smoothstep(0.04, 0.24, d.y);
 
           // volumen: se compara con la nube un poco más hacia el sol o la luna; lo que tiene menos por delante queda alumbrado
           vec3 haciaLuz = mix(uMoon, uSol, step(0.5, uDia + uTarde));
-          float cLuz = fbm(uvLow + vec2(warp * 0.45, -warp * 0.25) + normalize(haciaLuz.xz + 1e-4) * 0.22);
-          float relieve = clamp(0.5 + (cLow - cLuz) * 2.6, 0.0, 1.0);
+          float delante = textureLod(uNubes, pN + 0.5 + mat2(cos(giro), sin(giro), -sin(giro), cos(giro)) * normalize(haciaLuz.xz + 1e-4) * 0.010, 0.0).r;
+          float relieve = clamp(foto + (delante - foto) * 0.9, 0.0, 1.0);
 
           cloudCover = clamp(maskLow * 0.85 + maskHigh * 0.45, 0.0, 1.0);
 
@@ -227,18 +234,18 @@ const skyDome = (function () {
 
           // de día: estratos sucios, más claros donde les da el sol · al atardecer: vientre encendido
           highCol = mix(highCol, vec3(0.67, 0.655, 0.61), uDia);
-          lowCol = mix(lowCol, mix(vec3(0.36, 0.37, 0.38), vec3(0.64, 0.62, 0.57), relieve) + solCol * pow(ms, 6.0) * 0.25, uDia);
-          highCol = mix(highCol, mix(vec3(0.30, 0.17, 0.26), vec3(1.0, 0.56, 0.26), pow(ms, 2.0)), uTarde);
-          lowCol = mix(lowCol, mix(vec3(0.14, 0.09, 0.16), vec3(0.80, 0.30, 0.10), pow(ms, 3.0)), uTarde * 0.85);
+          lowCol = mix(lowCol, mix(vec3(0.29, 0.31, 0.34), vec3(0.72, 0.71, 0.68), relieve) + solCol * pow(ms, 6.0) * 0.25, uDia);
+          highCol = mix(highCol, mix(vec3(0.24, 0.20, 0.19), vec3(1.0, 0.56, 0.26), pow(ms, 2.0)), uTarde);
+          lowCol = mix(lowCol, mix(vec3(0.105, 0.098, 0.105), vec3(0.80, 0.30, 0.10), pow(ms, 3.0)), uTarde * 0.85);
 
           col = mix(col, highCol, maskHigh * 0.42);
           // vientre de las nubes bajas: más oscuro donde son gruesas (volumen), borde iluminado donde se adelgazan
-          lowCol *= mix(1.08, 0.62, smoothstep(0.55, 0.95, cLow)) * mix(0.84, 1.16, relieve);
+          lowCol *= mix(1.08, 0.62, smoothstep(0.55, 0.95, grueso)) * mix(0.84, 1.16, relieve);
           col = mix(col, lowCol, maskLow * 0.86);
           // relámpago lejano: prende las nubes por dentro, de un solo lado del cielo
           if (uRayo.z > 0.0) {
             float rl = max(dot(normalize(d.xz + 1e-4), uRayo.xy), 0.0);
-            col += vec3(0.62, 0.70, 0.86) * uRayo.z * pow(rl, 14.0) * exp(-abs(h - 0.20) * 6.0) * (0.25 + 0.75 * cLow);
+            col += vec3(0.62, 0.70, 0.86) * uRayo.z * pow(rl, 14.0) * exp(-abs(h - 0.20) * 6.0) * smoothstep(0.24, 0.80, grueso);
           }
         }
 

@@ -117,7 +117,7 @@ Object.assign(PEN_M,{
     paso(p,q,dt,js,ev){
       const k=p.k;if(k.e!==1)return;
       const j=js.find(a=>misId(a)===k.j),s=j&&j.st;
-      if(!j||s.hp<=0||s.inmovil||enMetro(j)){k.e=2;k.j=null;ev.push({t:"deja",j,id:q.id});return;}
+      if(!j||j.ausente||s.hp<=0||s.inmovil||enMetro(j)){k.e=2;k.j=null;ev.push({t:"deja",j,id:q.id});return;}
       if(s.onGround&&s.trepa==null&&!enPozo(s.x,s.z,2))Object.assign(k,{x:s.x,y:s.y,z:s.z});
       pendCamino(p,q,[j],PMO_.carga.ola,PMO_.carga.n,ev);
     }

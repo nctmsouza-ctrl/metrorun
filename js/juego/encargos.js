@@ -104,7 +104,7 @@ Object.assign(ENC_M,{
     paso(p,q,dt,js,ev){
       const k=p.k,C=EMO_.derrama;if(k.e!==1)return;
       const j=js.find(a=>misId(a)===k.j),s=j&&j.st;
-      if(!j||s.hp<=0||s.inmovil){k.e=2;k.j=null;ev.push({t:"deja",j});return;}
+      if(!j||j.ausente||s.hp<=0||s.inmovil){k.e=2;k.j=null;ev.push({t:"deja",j});return;}
       if(s.onGround&&s.trepa==null&&!enPozo(s.x,s.z,2))Object.assign(k,{x:s.x,y:s.y,z:s.z,pm:enMetro(j)});
       const v=pendVa(j),antes=k.l;let bota=Math.max(0,v-C.desde)*C.bota*dt;
       if(!s.onGround&&!k._aire&&s.vy>1)bota+=C.salto;k._aire=!s.onGround;

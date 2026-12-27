@@ -93,7 +93,7 @@ function updRescates(dt){
 }
 // marca en el minimapa y en el mapa grande (ahí, con su nombre)
 function rescMapa(c,X,Z,grande){
-  zonaMapa(c,X,Z,grande);pendMapa(c,X,Z,grande);encMapa(c,X,Z,grande);datoMapa(c,X,Z,grande);if(grande)metaMapa(c,X,Z);
+  zonaMapa(c,X,Z,grande);pendMapa(c,X,Z,grande);encMapa(c,X,Z,grande);datoMapa(c,X,Z,grande);perdidaMapa(c,X,Z,grande);if(grande)metaMapa(c,X,Z);
   if(!RESCV.p.on||red.duelo)return;
   for(const o in RESCV.p.q){
     const q=RESCV.p.q[o];if(q.f===RESC_FASE.casa)continue;

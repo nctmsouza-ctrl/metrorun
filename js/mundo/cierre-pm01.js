@@ -40,8 +40,10 @@ function cierreTramo(a,b,ya,yb,h,R){
     }else{for(let y=0.1;y<h;y+=0.2)pzBarra("PZ_MET",en(i/n,y),en((i+1)/n,y),0.009,CIE.ALA);for(let u=0;u<=1;u+=0.125)pzBarra("PZ_MET",en((i+u)/n,0),en((i+u)/n,h),0.009,CIE.ALA);}
   }
   for(const y of [0.25,h-0.08])pzBarra("PZ_MET",en(0,y),en(1,y),0.03,CIE.FIE);
-  // concertina: vueltas de alambre sobre el borde
-  const v=Math.round(L*1.7),r=0.24;let q=null;for(let i=0;i<=v*7;i++){const g=i/7*6.2832,c=en(i/(v*7),h+0.24+Math.sin(g)*r),s=Math.cos(g)*r,p=[c[0]+Math.sin(yaw)*s,c[1],c[2]+Math.cos(yaw)*s];if(q)pzBarra("PZ_MET",q,p,0.007,CIE.ALA,3);q=p;}
+  // concertina: vueltas de alambre sobre el borde, algo vencidas y ninguna igual, con sus púas atravesadas
+  const v=Math.round(L*2.3),r=0.24,V=26,W=x=>Math.sin(x*1.7)*0.5+Math.sin(x*4.3+2)*0.3;let q=null;if(!SIN_DIBUJO)for(let i=0;i<=v*V;i++){
+    const g=i/V*6.2832,k=i/V,R1=r*(1+0.14*W(k)),c=en(clamp(i/(v*V)+0.012*Math.sin(g+W(k)),0,1),h+0.23-0.05*Math.abs(W(k*0.4))+Math.sin(g)*R1),s=Math.cos(g)*R1,p=[c[0]+Math.sin(yaw)*s,c[1],c[2]+Math.cos(yaw)*s];if(q)pzBarra("PZ_MET",q,p,0.0045,CIE.ALA,3);q=p;
+    if(i%3===0){const e=0.026,a=g+0.8,x=Math.sin(yaw),z=Math.cos(yaw);for(const o of [a,a+1.57]){const d=[x*Math.cos(o)*e+z*e*0.5,Math.sin(o)*e,z*Math.cos(o)*e-x*e*0.5];pzBarra("PZ_MET",[p[0]-d[0],p[1]-d[1],p[2]-d[2]],[p[0]+d[0],p[1]+d[1],p[2]+d[2]],0.0032,0x9a9c98,3);}}}
   // choque, en trozos cortos porque va en diagonal
   const m=Math.ceil(L/0.45);for(let i=0;i<m;i++){const p=en((i+0.5)/m,0),d=L/m;addBox(p[0],p[1]-0.5,p[2],Math.max(0.2,Math.abs(b[0]-a[0])/m+0.05),h+0.6,Math.max(0.2,Math.min(d,Math.abs(b[1]-a[1])/m+0.05)),"b");}
 }

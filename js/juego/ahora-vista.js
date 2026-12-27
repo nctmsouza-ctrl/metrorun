@@ -5,12 +5,12 @@
 const AHV={el:document.createElement("div"),dijo:"",id:"",t:0,calma:0,falta:false,quieto:0,otros:null};
 AHV.el.id="ahoraVa";AHV.el.className="votoSala";AHV.el.hidden=true;AHV.el.innerHTML="<h3></h3><small></small>";stage.append(AHV.el);
 const [ahTit,ahDice]=AHV.el.children;
-// una misión grande que está aquí mismo manda sobre la que se sigue, si esa queda en otra parte
+// una misión grande que está aquí mismo manda sobre la que se sigue, si esa queda en otra parte. Una a medias (Hernán en el suelo, la batería en la calle) solo cede ante otra a medias
 const ahoraLejos=q=>q?.donde?Math.hypot(q.donde.x-st.x,q.donde.z-st.z):1e9;
 function ahoraAqui(L,sigue){
   if(AHORA_ATAJO&&!enRed){const q=AHORA_ATAJO(ciclo.alijo,tabMis());if(tabSePuede(q))return q;}
   if(ahoraLejos(sigue)<CONFIG.ahora.aqui)return sigue;
-  const P=tabPm();return L.filter(q=>(q.estado==="va"||q.estado==="hay")&&!/^(z:|e:|pend)/.test(q.id)&&q.donde&&Math.hypot(q.donde.x-P.x,q.donde.z-P.z)>5&&ahoraLejos(q)<CONFIG.ahora.aqui).sort((a,b)=>ahoraLejos(a)-ahoraLejos(b))[0]||sigue;
+  const P=tabPm();return L.filter(q=>(q.estado==="va"||q.estado==="hay"&&sigue?.estado!=="va")&&!/^(z:|e:|pend)/.test(q.id)&&q.donde&&Math.hypot(q.donde.x-P.x,q.donde.z-P.z)>5&&ahoraLejos(q)<CONFIG.ahora.aqui).sort((a,b)=>ahoraLejos(a)-ahoraLejos(b))[0]||sigue;
 }
 // lo que toca, o null: abajo en la base lo dice el tablero
 function ahoraCual(){const q=TABV.aqui||TABV.sigue;return started&&ciclo.on&&!red.duelo&&!introActiva(INT.p)&&q&&q.estado!=="falta"?q:null;}

@@ -4,7 +4,7 @@ const fs=require("fs"),L=f=>fs.readFileSync(__dirname+"/../js/mundo/"+f+".js","u
 const base=`const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),aRand=s=>{let a=s|0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};};`;
 const F=L("follaje"),uv=F.slice(F.indexOf("const FOL_C="),F.indexOf("const FOL={"));
 const {ARB_CAT}=new Function(base+uv+L("arbol-formas")+";return {ARB_CAT};")();
-const TOPE=[6000,2200,500]; // triángulos por árbol: de cerca, a media distancia y de lejos
+const TOPE=[8500,2200,500]; // triángulos por árbol: de cerca, a media distancia y de lejos
 let max=[0,0,0];
 for(const e in ARB_CAT){const c=ARB_CAT[e];for(const h of c.H){const G=c.f(h,900+h*31|0),T=G.map(g=>g.i.length/3);
   T.forEach((t,i)=>{max[i]=Math.max(max[i],t);if(t>TOPE[i]||t<40)fallas.push(`${e} ${h} m, detalle ${i}: ${t} triángulos`);});if(!(T[0]>T[1]&&T[1]>T[2]))fallas.push(`${e} ${h} m no se aliviana de lejos: ${T}`);

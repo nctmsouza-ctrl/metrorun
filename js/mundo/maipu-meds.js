@@ -47,9 +47,9 @@ function meAltos(){const C=CPC,M=MEC,y0=ME_F[1]-ME_LOSA,T=16,E=meVanosE(),N=meVa
   // gran letrero azul de la esquina, con una figura que corre (sin nombre)
   for(const [s,c,a0,a1] of [["e",ME_E,161.2,ME_N+0.14],["n",ME_N,ME_RE,ME_E+0.14]]){const F=pySal(s,c),g=s==="e"?1:-1,q=g>0?a0+2.4:a1-1.6,X=(u,v,...z)=>F(Math.min(q+g*u,q+g*v),Math.max(q+g*u,q+g*v),...z);F(a0,a1,4.47,7.45,0.02,0.14,"lac",M.azul);cpDisco(s,c,q+g*0.35,6.75,0.17,C.blanco,0.15);
     for(const [a,b,h0,h1] of [[0,0.45,5.9,6.5],[-0.45,0,6.2,6.34],[0.45,0.85,6.02,6.16],[-0.2,0.14,5.45,5.9],[-0.7,-0.2,5.45,5.58],[0.36,0.8,5.6,5.9],[0.68,0.82,5.15,5.6]])X(a,b,h0,h1,0.14,0.15,"lac",C.blanco);
-    const w=g>0?6.5:4.4;cpLetra(s,c+0.1,g>0?q+1.5:q-1.4-w,5.75,w,0.85,C.blanco);X(1.5,1.3+w,5.3,5.42,0.14,0.15,"lac",C.blanco);}
+    const w=g>0?6.5:4.4;cpLetraSalud(s,c+0.1,g>0?q+1.5:q-1.4-w,5.75,w,0.85,C.blanco);X(1.5,1.3+w,5.3,5.42,0.14,0.15,"lac",C.blanco);}
   // letrero volado del instituto en el antepecho: letras oscuras y tres barras rojas
-  for(const [s,c,a] of [["n",ME_N,-40.6],["e",ME_E,143.4]]){cpLetra(s,c+0.12,a,14.75,3.4,1.15,C.oscuro);const F=pySal(s,c);for(let i=0;i<3;i++)F(a+1.7+i*0.5,a+2.05+i*0.5,16.05,16.5+i*0.2,0.12,0.3,"lac",M.rojo);}
+  for(const [s,c,a] of [["n",ME_N,-40.6],["e",ME_E,143.4]]){cpLetraSalud(s,c+0.12,a,14.75,3.4,1.15,C.oscuro);const F=pySal(s,c);for(let i=0;i<3;i++)F(a+1.7+i*0.5,a+2.05+i*0.5,16.05,16.5+i*0.2,0.12,0.3,"lac",M.rojo);}
   // restos del revestimiento al pie de la esquina sur
   const R=aRand(22);for(let i=0;i<22;i++){const e=ME_E+0.35+R()*1.1,n=ME_S+0.4+R()*4,q=0.05+R()*0.12;pyB("conc",e,n,e+q*1.4,n+q,0.15,0.15+q*0.7,cmul(C.horm,0.7+R()*0.3));}}
 /* ---- primer piso: ropa, telefonía y farmacia a Pajaritos; locales, instituto y portón a Chacabuco ---- */
@@ -61,8 +61,8 @@ function mePrimero(){const C=CPC,M=MEC,y=0.15,h=3.05,t=ME_F[1]-ME_LOSA,E=ME_E,N=
   // cenefas de color, en el orden real
   const fr=(s,c,a0,a1,col)=>{const F=pySal(s,c);F(a0,a1,3.1,4.4,0.02,0.32,"lac",col);F(a0,a1,3.04,3.1,0,0.34,"met",C.oscuro);F(a0,a1,4.4,4.46,0,0.34,"met",C.alum);};
   fr("e",E,ME_S,156,M.rojo);fr("e",E,156,163,M.ent);fr("e",E,163,N+0.32,M.verde);fr("n",N,-44,E+0.32,M.verde);fr("n",N,-51.2,-44,M.ent);fr("n",N,-58.4,-51.2,C3(0xe6e2d6));fr("n",N,-73,-58.4,M.marino);
-  cpLetra("e",E+0.28,145.2,3.4,7.6,0.7,C.blanco);cpDisco("e",E,157.6,3.75,0.42,C.blanco,0.34);cpLetra("e",E+0.28,158.8,3.45,3,0.55,C.blanco);cpLetra("e",E+0.28,165.5,3.55,7.5,0.6,C.blanco);
-  cpLetra("n",N+0.28,-43,3.5,5.6,0.55,C.blanco);cpLetra("n",N+0.28,-50,3.5,4,0.5,C.blanco);cpLetra("n",N+0.28,-71.5,3.4,9,0.75,C.blanco);
+  cpLetraSalud("e",E+0.28,145.2,3.4,7.6,0.7,C.blanco);cpDisco("e",E,157.6,3.75,0.42,C.blanco,0.34);cpLetraSalud("e",E+0.28,158.8,3.45,3,0.55,C.blanco);cpLetraSalud("e",E+0.28,165.5,3.55,7.5,0.6,C.blanco);
+  cpLetraSalud("n",N+0.28,-43,3.5,5.6,0.55,C.blanco);cpLetraSalud("n",N+0.28,-50,3.5,4,0.5,C.blanco);cpLetraSalud("n",N+0.28,-71.5,3.4,9,0.75,C.blanco);
   {const F=pySal("n",N);F(-57.6,-55.4,3.1,4.4,0.32,0.33,"lac",M.azul);F(-54,-51.6,3.1,4.4,0.32,0.33,"lac",M.amar);F(-61.6,-59,3.3,4.2,0.32,0.34,"lac",M.azul);
     // vitrinas forradas con gráfica: azul y naranja
     for(const [a,b,c] of [[-50.7,-48.6,M.azul],[-46.4,-44.5,M.azul],[-57.9,-56,M.naranjo],[-53.8,-51.7,C3(0xd8dcd6)]])F(a,b,0.3,2.45,-0.14,-0.1,"lac",c);
@@ -81,7 +81,7 @@ function meUltimo(){const C=CPC,M=MEC,a=ME_F[4],y0=a+0.85,y1=a+2.45,T=19.4;
   f("e",ME_UE,ME_US,ME_UN,ME_VU.e.map(q=>[...q,y0,y1]).concat([[161.5,162.9,a,a+2.2]]));f("n",ME_UN,ME_UW,ME_UE,ME_VU.n.map(q=>[...q,y0,y1]));f("s",ME_US,ME_UW,ME_UE,ME_VU.s.map(q=>[...q,y0,y1]));f("w",ME_UW,ME_US,ME_UN,[]);
   for(const s in ME_VU)for(const q of ME_VU[s])meCinta(s,s==="e"?ME_UE:s==="n"?ME_UN:ME_US,...q,y0,y1);
   {const F=pySal("e",ME_UE);for(const n of [161.45,162.9])F(n,n+0.06,a,a+2.25,-0.32,0.03,"met",C.alum);F(161.45,162.96,a+2.2,a+2.26,-0.32,0.03,"met",C.alum);F(161.52,161.56,a+0.02,a+2.18,0.05,1.3,"met",C3(0x6a6e73));}
-  for(const [s,c,q] of [["e",ME_UE,150.6],["n",ME_UN,-50.4]]){cpLetra(s,c,q,18.1,3.2,0.75,C3(0x3f9a3a));cpLetra(s,c,q+3.4,18.1,3.6,0.75,M.naranjo);cpDisco(s,c,q+7.7,18.5,0.36,C.blanco,0.06);}}
+  for(const [s,c,q] of [["e",ME_UE,150.6],["n",ME_UN,-50.4]]){cpLetraSalud(s,c,q,18.1,3.2,0.75,C3(0x3f9a3a));cpLetraSalud(s,c,q+3.4,18.1,3.6,0.75,M.naranjo);cpDisco(s,c,q+7.7,18.5,0.36,C.blanco,0.06);}}
 function meTechos(){const C=CPC,M=MEC,a=ME_F[4],d=0.3,T=ME_T;
   // terraza alrededor del último piso y baranda sobre el antepecho
   for(const r of [[ME_W+d,ME_S+d,ME_E-d,ME_US],[ME_W+d,ME_UN,ME_E-d,ME_N-d],[ME_W+d,ME_US,ME_UW,ME_UN],[ME_UE,ME_US,ME_E-d,ME_UN]])pyBC("conc",...r,a-ME_LOSA,a,C3(0x8f9692));
