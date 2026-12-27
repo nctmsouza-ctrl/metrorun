@@ -116,7 +116,7 @@ function golpeTP(TJ,K){
   TJ.shRX=m(0,0.55);TJ.elR=m(1,1.15);TJ.shRZ=m(2,0);if(K.fir)TJ.shRX+=0.65*(1-K.fir.q)*ba*va; // corriendo el tronco va echado adelante: el golpe cruza más arriba, no entre las piernas
   {const c=peleaCae(u,pk)*va,A=PLA_.arrastra,l=(K.golpeQ||PEG.derecha).lado*pk;TJ.shRX-=A.brazo[l?0:1]*c;TJ.chRY-=A.cruza*l*c;TJ.hdRY+=A.cruza*0.6*l*c;TJ.chRX-=A.tronco*0.6*c;TJ.spRX-=A.tronco*0.4*c;TJ.hdRX+=A.tronco*0.7*c;} // el arma pesada sigue cayendo y se lleva el tronco
   const dos=dosManosDe(K);if(dos){const [a,p]=dos.tp,e=i=>lerp(a[i]*up,p[i],ba)*va,t=Math.max(0,u-0.32)*8,re=ba>=1?(dos.rebota??DOS_.rebota)*Math.sin(Math.min(Math.PI,t*2.2))*Math.exp(-t*0.6)*va:0;TJ.shRZ-=e(0);TJ.shRX+=e(1)+re;TJ.elR+=e(2);TJ.chRX+=re*0.3;TJ.spRX+=re*0.15;TJ.hdRX-=re*0.2;} // al chocar, el arma pesada rebota y los hombros la frenan
-  // la izquierda va al frente mientras carga y se recoge al pegar: equilibra y suma giro
-  const iz=up*(1-ba)*va,re=ba*va;TJ.shLX=lerp(TJ.shLX,0.95,iz)-0.65*re;TJ.elL=lerp(lerp(TJ.elL,1.25,iz),1.5,re);TJ.shLZ=lerp(lerp(TJ.shLZ,0.12,iz),-0.35,re);
+  // la izquierda va al frente mientras carga y al pegar tira hacia atrás, en puño: equilibra y suma giro
+  const iz=up*(1-ba)*va,re=ba*va,L=PLA_.libre;TJ.shLX=lerp(lerp(TJ.shLX,0.95,iz),L[0],re);TJ.elL=lerp(lerp(TJ.elL,1.25,iz),L[1],re);TJ.shLZ=lerp(lerp(TJ.shLZ,0.12,iz),L[2],re);if(re>0.2&&!dos)MANOS.pide(K,-1,"corre"); // y la mano libre, en puño
   const giro=lerp(Q.alza[3]*up,Q.pega[3],ba)*va;TJ.chRY+=giro;TJ.hdRY-=giro*0.75;TJ.chRX+=lerp(Q.alza[4]*up,Q.pega[4],ba)*va;
 }

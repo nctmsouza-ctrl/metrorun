@@ -107,6 +107,7 @@ function reposoPlanta(K,i,p,ab,dt,s){
   const dx=(F.x-P.x)/e,dz=(F.z-P.z)/e;p.x=dx*c-dz*n;p.z=dx*n+dz*c;return giroCorto(F.y-ny);
 }
 // DE PIE: una pierna carga el peso y la otra queda suelta, algo adelante y abierta. K.rep: cuánto manda esta postura, 0 a 1
+const _rT=[0,0]; // rad que levanta cada talón al pegar
 function pieReposo(dt,s,K){
   const {hips,legL,legR}=K,L=31*V,fp=K===CUERPO&&FPC.on;
   K.rep=clamp((K.rep||0)+(K.repOk?dt/0.14:-dt/0.1),0,1);
@@ -121,6 +122,7 @@ function pieReposo(dt,s,K){
     const fi=fp?0:peleaPie(K,i,_rP[i]); // apuntando o pegando, plantado (personajes-pelea.js)
     if(ag){_rP[i].y+=V*(cp-1-5*sp)*(1-q);_rP[i].z-=V*(5-5*cp-sp)*(1-q);}
     const ab=lerp(-g*lerp(0.12,0.26,q),PLA_.pies[i][2],fi);_rG[i]=ab+(fp?fpPlanta(K,i,_rP[i],dt):reposoPlanta(K,i,_rP[i],ab,dt,s)); // el pie queda donde pisó aunque el cuerpo gire
+    {const o=peleaPivota(K,i,_rP[i],_rG[i],fi);_rG[i]+=o[0];_rT[i]=o[1];}
     _rJ.copy(l.th.position).applyQuaternion(hips.quaternion); // cadera de esa pierna, medida desde el centro
     const dx=_rP[i].x-hips.position.x-_rJ.x,dz=_rP[i].z-hips.position.z-_rJ.z;
     y=Math.min(y,_rP[i].y+Math.sqrt(Math.max(0.01,alc*alc-dx*dx-dz*dz))-_rJ.y);});
@@ -129,8 +131,8 @@ function pieReposo(dt,s,K){
     _rJ.copy(_rP[i]).sub(hips.position).applyQuaternion(_rQ).sub(l.th.position);
     const {X,Z,kn}=piernaIK(_rJ.x,_rJ.y,_rJ.z,Math.min(_rJ.length(),L*0.9995),l.th.rotation.x);
     l.th.rotation.set(lerp(l.th.rotation.x,X,up),0,lerp(l.th.rotation.z,Z,up));l.kn.rotation.x=lerp(l.kn.rotation.x,-kn,up); // up: los pies ya parten donde venían, así que mandan de inmediato
-    _rQ2.copy(hips.quaternion).multiply(l.th.quaternion).multiply(l.kn.quaternion).invert().multiply(_qB.setFromEuler(_rE.set(talon*(1-q),_rG[i],0))); // planta en el suelo, punta algo afuera
-    if(ag)l.to.rotation.x=lerp(l.to.rotation.x,-talon*(1-q),u);
+    _rQ2.copy(hips.quaternion).multiply(l.th.quaternion).multiply(l.kn.quaternion).invert().multiply(_qB.setFromEuler(_rE.set(talon*(1-q)-_rT[i],_rG[i],0))); // planta en el suelo, punta algo afuera
+    if(ag||_rT[i])l.to.rotation.x=lerp(l.to.rotation.x,-talon*(1-q)+_rT[i],u);
     l.an.quaternion.slerp(_rQ2,u);
     if(u<1){l.th.updateWorldMatrix(true,true);const f=K.player.position.y+3*V-l.to.getWorldPosition(_rJ).y;if(f>0)l.an.rotation.x+=Math.asin(Math.min(0.8,f/(5*V)));}}); // mientras el pie se aplana, la punta no atraviesa el suelo
 }
