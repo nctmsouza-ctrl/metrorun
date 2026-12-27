@@ -162,7 +162,7 @@ const CONFIG = {
     // caída: desde qué rapidez (m/s) cuenta y cuánto más es la más fuerte · dobla: rad que se va adelante el tronco por cada unidad de hondo · hondo, sube y arma: de la suave a la fuerte
     /* reanima: anda, corre: m/s hasta el caído, y lejos: m desde donde corre · mira: m desde donde va mirando el camino · parte, frena: m/s² · gira: qué tan rápido se da vuelta */
     reanima: { mira: 0.9, anda: 2.2, corre: 3.6, lejos: 1.2, parte: 14, frena: 7, gira: 9 },
-    cae: { canon: 0.9, desde: 5, hasta: 11, hondo: [0.6, 1.3], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
+    cae: { canon: 1.1, desde: 5, hasta: 11, hondo: [0.6, 1.3], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
       corriendo: { caida: 1.5, hondo: 0.24, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
   },
 
