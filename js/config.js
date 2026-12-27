@@ -1341,6 +1341,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       apuntando: 0.6,  // cuánto menos se mueve la vista al apuntar
       sordo: 0.56,     // desde qué fuerza (0 a 1) se tapan los oídos un momento
       encima: 0.8,     // m: más cerca que esto, el golpe no vino de un lado
+      seOye: 25,       // m hasta donde se oye el golpe que recibe un compañero
       recuerda: 2.5,   // s que vale lo último que hizo, para lo que llega cuando ya terminó
       // cómo se mueve la vista con cada clase de golpe: partes de [cabeceo, giro, ladeo, alto, tiembla]. cabeceo + la echa atrás, - la agacha · alto + la levanta
       gestos: { empuja: [1, 1, 1, 0, 1], corta: [0.3, 1, 1.1, 0, 1], tira: [-1, -1, 0.7, -0.5, 0.7], aplasta: [-1.1, 0.4, 0.6, -1.4, 1.1], levanta: [1.4, 0.3, 0.4, 1.7, 1.1], grito: [0.6, 0.3, 0.5, 0, 1.5] },

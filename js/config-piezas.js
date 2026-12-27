@@ -31,7 +31,7 @@ CONFIG.piezas={
       {nombre:"CENTRO MÉDICO DE CHACABUCO",en:"el centro médico de Chacabuco, donde trabajaba Catalina",x:-47.6,y:0.15,z:-131.65,giro:1.57,ola:4,sale:[[-51.4,-165.8],[-59.4,-166.2],[-60.6,-141]]},
       {nombre:"URGENCIAS DEL SUR",en:"las urgencias del sur",x:121,y:0.2,z:140.5,giro:1.57,ola:4,sale:[[136.7,146.1],[128.7,154.1],[113.9,152.9]]}]},
     autoclave:{nombre:"ESTERILIZADOR",la:"el esterilizador",prop:"autoclave",kg:34,vel:0.65,asa:[0.31,0.24],baja:0.15,mesa:0.78,puesta:[56.55,-6.07,-64.25,-Math.PI/2],lugares:[
-      {nombre:"PROCEDIMIENTOS",en:"la sala de Procedimientos, en la clínica de 5 de Abril",x:97.85,y:0.2,z:38.45,giro:-1.57,ola:0}]},
+      {nombre:"PROCEDIMIENTOS",en:"la sala de Procedimientos, en la clínica de 5 de Abril",x:97.47,y:0.2,z:38.45,giro:-1.57,sobre:0.78,ola:0}]},
     sueros:{nombre:"CAJA DE SUEROS",la:"la caja de sueros",prop:"hielera",kg:16,vel:0.8,fria:{seg:110,da:{antidoto:1,antibiot:2}},asa:[0.29,0.2],baja:0.1,puesta:[56.1,-6.25,-61.9,Math.PI],lugares:[
       {nombre:"FARMACIA DE CHACABUCO",en:"la farmacia de Chacabuco",x:-14.2,y:0.15,z:-163.6,giro:0,ola:4,sale:[[5.4,-168.6],[-7,-135.8],[-20.6,-176.2]]},
       {nombre:"BODEGA DE REMEDIOS",en:"la bodega de remedios, al poniente de Chacabuco",x:-70.7,y:0.2,z:-155,giro:-1.57,ola:5,sale:[[-64,-142.2],[-62.8,-166.6],[-83.2,-162.2]]},
@@ -90,7 +90,7 @@ enfermeria:[
     pide:"Con una camilla y una linterna no hago milagros. Necesito una lámpara de pabellón: puede quedar una en la clínica de 5 de Abril, en mi centro médico o en las urgencias del sur. Y el esterilizador de la clínica. Pesan. Que uno cargue y los demás cuiden.",
     pasos:[
       {t:"trae",pieza:"lampara",dice:"Esa misma. Con las dos manos, y no corran. Si se les vienen encima, déjenla en el suelo.",nada:"Ahí no quedó ninguna. El papel dice que se la llevaron a ",puesta:"Mira. Ahora sí veo lo que estoy cosiendo. Falta el esterilizador, en Procedimientos, en la clínica de 5 de Abril."},
-      {t:"aguanta",nombre:"PROBAR EL ESTERILIZADOR",puerta:[96,28,"Es la puerta bajo el letrero rojo que dice SALUD."],como:"Prendan el esterilizador con E y miren la aguja: al llegar al rojo, boten la presión.",prop:"autoclave",x:97.85,y:0.2,z:38.45,giro:-1.57,r:14,dura:45,modo:"presion",hace:"BOTAR PRESIÓN",n:4,sale:[[99.4,18.2],[85.4,27.4],[109.8,28.2]],
+      {t:"aguanta",nombre:"PROBAR EL ESTERILIZADOR",puerta:[96,28,"Es la puerta bajo el letrero rojo que dice SALUD."],como:"Prendan el esterilizador con E y miren la aguja: al llegar al rojo, boten la presión.",prop:"autoclave",x:97.47,y:0.2,z:38.45,giro:-1.57,sobre:0.78,junto:{que:"mesa",a:0,b:0,caja:[0.8,0.78,0.6]},r:14,dura:45,modo:"presion",hace:"BOTAR PRESIÓN",n:4,sale:[[99.4,18.2],[85.4,27.4],[109.8,28.2]],
         dice:"Miren la aguja. Cuando llegue al rojo, boten presión. Si revienta, hay que empezar de nuevo.",listo:"Funciona. Tráiganmelo así, tibio, y vuelvan enteros."},
       {t:"trae",pieza:"autoclave",dice:"Derecho, por favor. Si pierde el sello no sirve de nada."}],
     fin:"Mira qué brillo. Con esto coso sin pedir perdón.",da:{antibiot:2,venda:3}},
@@ -108,7 +108,7 @@ anden:[
     pide:"El tren anda, jóvenes, pero no puede cambiar de vía. Necesito una palanca de cambio: la municipalidad guardaba una en su bodega, y a veces llegaban a las ferreterías del sur y del poniente. Y un tambor de bencina: cerca de la Plaza hay un estanque con bomba.",
     pasos:[
       {t:"trae",pieza:"cambio",dice:"Fierro del bueno. Con calma, que la vía no se va a ninguna parte.",nada:"Ahí no estaba. Lean el papel: la mandaron a ",puesta:"Calza justo. Ahora la bencina. La bomba es ruidosa, así que uno llena y los demás miran."},
-      {t:"aguanta",nombre:"LLENAR EL TAMBOR",puerta:[181.7,-110.7,"Es la casa larga con rejas negras en las ventanas."],como:"Mantengan E en la bomba para llenar el tambor: si la sueltan, se devuelve.",prop:"tambor",x:190.19,y:0.2,z:-111.66,giro:-1.57,r:14,dura:36,modo:"mano",baja:true,hace:"DARLE A LA BOMBA",n:5,sale:[[171.8,-119],[180.2,-97.4],[203,-117.8]],
+      {t:"aguanta",nombre:"LLENAR EL TAMBOR",puerta:[181.7,-110.7,"Es la casa larga con rejas negras en las ventanas."],como:"Mantengan E en la bomba para llenar el tambor: si la sueltan, se devuelve.",prop:"tambor",x:190.19,y:0.2,z:-111.66,giro:-1.57,junto:{que:"bomba",a:0.66,b:0,caja:[0.56,1.1,0.56]},r:14,dura:36,modo:"mano",baja:true,hace:"DARLE A LA BOMBA",n:5,sale:[[171.8,-119],[180.2,-97.4],[203,-117.8]],
         dice:"Denle a la manivela sin parar, que si la sueltan se devuelve. Uno bombea y los demás miran.",listo:"Lleno. Tráiganlo lejos del fuego, por favor."},
       {t:"trae",pieza:"tambor",dice:"Despacio en la escalera, que eso arde."}],
     fin:"Con esto llego hasta la otra estación. Engancho el carro y salgo cuando me digan.",da:{bencina:2}},
@@ -116,7 +116,7 @@ anden:[
     pide:"Más allá de Del Sol hay gente que comercia, pero no abren si uno no avisa. Necesito una radio de largo alcance: en el juzgado, en el puesto de mando de los militares o en el centro de acopio. Y la repetidora de los altos del Mercado.",
     pasos:[
       {t:"trae",pieza:"radiobase",dice:"Déjenla prendida. Cuando anda una de esas cosas cerca, el parlante se ensucia.",nada:"Se la llevaron. El papel dice que está en ",puesta:"Prende. Pero la tierra se come la señal. Falta la repetidora, en los altos del Mercado. Pruébenla allá, donde está limpio."},
-      {t:"aguanta",nombre:"LLAMAR A LA OTRA ESTACIÓN",puerta:[344,-279,"Es el edificio de tablas color ladrillo."],como:"Giren la antena con E, de a poco, hasta que se oiga limpio. Después, cuídenla.",prop:"repetidor",x:331.27,y:0.2,z:-272.71,giro:1.57,r:14,dura:45,modo:"gira",hace:"GIRAR LA ANTENA",n:6,sale:[[350.6,-287],[309.4,-267.4],[337,-286.6]],
+      {t:"aguanta",nombre:"LLAMAR A LA OTRA ESTACIÓN",puerta:[344,-279,"Es el edificio de tablas color ladrillo."],como:"Giren la antena con E, de a poco, hasta que se oiga limpio. Después, cuídenla.",prop:"repetidor",x:331.27,y:0.2,z:-272.71,giro:1.57,junto:{que:"antena",a:0.72,b:0.05,caja:[0.4,1.2,0.4]},r:14,dura:45,modo:"gira",hace:"GIRAR LA ANTENA",n:6,sale:[[350.6,-287],[309.4,-267.4],[337,-286.6]],
         dice:"Aquí Plaza de Maipú. Giren la antena de a poco, hasta que se oiga limpio. Si se pierde, búsquenla de nuevo.",listo:"Contestaron. Contestaron, jóvenes. Bájenla con cuidado."},
       {t:"trae",pieza:"repetidora",dice:"Las baterías pesan más que uno. Túrnense."}],
     fin:"Creí que éramos los únicos. Ahora salgo con el carro grande.",da:{bencina:2,circuit:6}}
