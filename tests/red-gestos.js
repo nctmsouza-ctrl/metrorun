@@ -33,6 +33,7 @@ async function abrir(b, url, boton, vocacion) {
     await vio('recarga', () => { AR.cd = 0; return [recargar(), AR.id, zonaCombate()]; }, () => MAX.rec > 0.8 && MAX.mano > 0.6);
     await wait(2500);
     prueba('lleva', await B.evaluate(() => O.K.lleva?.principal === 'fusil' && O.K.lleva?.cuerpo === 'tubo'), await B.evaluate(() => O.K.lleva));
+    await vio('habilidad', () => { habGesto('atleta', 3); return GRY.hab; }, () => O.K.hag && O.K.hag.id === 'ruge' && O.K.hag.w > 0.5); await wait(1500);
     await vio('cura', () => { gestoPide('medkit'); return GES.pide; }, () => MAX.cura > 0.9 && MAX.muslo);
     await wait(2000); await A.evaluate(() => empunar('tubo')); await wait(1200);
     await vio('golpe', () => { AR.cd = 0; const g = armasEntrada; window.quita = () => { armasEntrada = g; }; let n = 0; armasEntrada = i => g({ ...i, s1: n++ < 3 }); return AR.id; }, () => MAX.golpe > 0.6);
