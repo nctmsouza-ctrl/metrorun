@@ -75,7 +75,7 @@ function ahogadoAnima(e,dt){
     case"yace":{const k=ariSuave(u/1.6),q=Math.max(0,Math.sin((u-0.3)*1.36));baja=0.86*k;pec=0.08*k+0.02*ga;cue=lerp(0,-0.18+0.1*q,k);cab=(-0.12-0.2*q)*k;tapa=0.2*k+0.25*q*k;boca=0.35*q*k;suelta=[k,k];real=true;man=[[-1.45,0.17,-1.25],[1.3,0.17,-1.55]];break;} // rendido, al lado del plato (caceria-final.js)
     case"muere":{const k=ariSuave(u/1.4),d=ariSuave((u-0.25)/1.5);baja=0.98*k;pec=0.12*k;cue=-0.55*k;cab=-0.35*k;tapa=0.95*d;suelta=[k>0.3?1:0,k>0.45?1:0];real=true;man=[[lerp(-1,-1.35,k),lerp(0.7,0.2,k),lerp(-1.1,-1.75,k)],[lerp(1,1.6,k),lerp(0.7,0.2,k),lerp(-1,-0.95,k)]];break;}
   }
-  const ve=GOLPE.vence(e,dt),VE=CONFIG.golpes.jefeCede.vence.ahogado,vl=ve?ve*m.ven.l:0; // el tiro fuerte le vence un brazo: cae sobre ese lado, con la mano donde estaba
+  const ve=GOLPE.vence(e,dt),VE=CONFIG.golpes.jefeCede.vence.ahogado,vl=ve&&m.venL; // el tiro fuerte le vence un brazo: cae sobre ese lado, con la mano donde estaba
   if(man&&!real)man=man.map(q=>q&&[q[0]*1.45,q[1]*1.28,q[2]*1.42]); // las poses están en la medida de su primer cuerpo
   if(a.preso&&a.acc==="arrastra"){const q=a.preso===players[0]?st:a.preso.pos||a.preso.st;real=true;if(q){_aA.set(q.x,q.y+0.8,q.z);raiz.worldToLocal(_aA);man=[null,[_aA.x,_aA.y,_aA.z]];}}
   m.tapa+=(tapa-m.tapa)*(1-Math.exp(-10*dt));m.boca=(m.boca||0)+(boca-(m.boca||0))*(1-Math.exp(-9*dt));m.gira=(m.gira||0)+(gira-(m.gira||0))*(1-Math.exp(-14*dt));m.rear=(m.rear||0)+(rear-(m.rear||0))*(1-Math.exp(-7*dt));m.baja=(m.baja||0)+(baja-(m.baja||0))*(1-Math.exp(-8*dt));
