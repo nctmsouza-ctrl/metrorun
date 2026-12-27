@@ -28,11 +28,16 @@ float cuerpos(vec3 p,vec3 n){float luz=1.;
     luz*=1.-b.w*suelo*min(tapa*1.15,.88);
     luz*=1.-b.w*suelo*lam[c].w*(1.-som)*(1.-smoothstep(1.6,2.8,length(q.xz)));}
   return luz;}
+float zp(vec2 o){vec2 m=vec2(textureSize(tD,0));return texelFetch(tD,ivec2(clamp(floor((vUv+o)*m),vec2(0.),m-1.)),0).x;}
 void main(){float z0=textureLod(tD,vUv,0.).x;if(z0>=0.99999){gl_FragColor=vec4(1.);return;}
   vec3 P=vpos(vUv);float dist=-P.z,lejos=1.-smoothstep(${CTO.lejos[0].toFixed(1)},${CTO.lejos[1].toFixed(1)},dist);
   if(lejos<=0.){gl_FragColor=vec4(1.);return;}
   vec3 pr=vpos(vUv+vec2(px.x,0.)),pl=vpos(vUv-vec2(px.x,0.)),pu=vpos(vUv+vec2(0.,px.y)),pd=vpos(vUv-vec2(0.,px.y));
-  vec2 bo=1.-px;vec3 dx=vUv.x<px.x||vUv.x<bo.x&&abs(pr.z-P.z)<abs(P.z-pl.z)?pr-P:P-pl,dy=vUv.y<px.y||vUv.y<bo.y&&abs(pu.z-P.z)<abs(P.z-pd.z)?pu-P:P-pd; // en la orilla de la pantalla solo hay un lado: con el otro la cara salía nula y quedaba un marco negro
+  // la inclinación se toma del lado cuya recta, seguida dos puntos, llega justo a este (la profundidad es recta en pantalla sobre una cara plana). Con el lado
+  // de menor diferencia, un parche de 1 cm sobre la calle daba una cara volcada y una raya negra en escalera. En la orilla de la pantalla solo hay un lado
+  float zr=zp(vec2(px.x,0.)),zl=zp(vec2(-px.x,0.)),zu=zp(vec2(0.,px.y)),zd=zp(vec2(0.,-px.y)),zc=zp(vec2(0.));vec2 bo=1.-px*2.,bi=px*2.;
+  bool der=vUv.x<bi.x||vUv.x<bo.x&&abs(2.*zr-zp(vec2(2.*px.x,0.))-zc)<abs(2.*zl-zp(vec2(-2.*px.x,0.))-zc),arr=vUv.y<bi.y||vUv.y<bo.y&&abs(2.*zu-zp(vec2(0.,2.*px.y))-zc)<abs(2.*zd-zp(vec2(0.,-2.*px.y))-zc);
+  vec3 dx=der?pr-P:P-pl,dy=arr?pu-P:P-pd;
   // el lado más parejo: sin halos en los bordes
   vec3 n=normalize(cross(dx,dy)),V=normalize(-P);
   float sr=min(rad*py*.5/dist,.22),vis=1.,todo; // radio en alto de pantalla, con tope para que de cerca no se dispare

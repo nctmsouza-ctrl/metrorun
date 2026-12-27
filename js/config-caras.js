@@ -9,6 +9,7 @@ CONFIG.caras={
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
   junta:0.92, // cuánto se cierran los labios en reposo
   gorro:0.023, // a cuánto del cráneo queda la copa de gorros y jockeys (m): menos es más ajustado
+  charla:{luz:1.1,alcance:1.9,color:0xffe0c2,donde:[0.5,0.42,0.75],cerca:1.7,lejos:3}, // luz suave sobre la cara que se tiene al frente, en primera persona: fuerza · hasta dónde llega (m; corto, para que no aclare la pared) · de dónde viene (al lado, arriba, adelante, m) · desde qué distancia
   asimetria:0.45,globo:1,iris:0.47,abren:[0.74,0.90], // cuánto difiere un lado de la cara del otro · tamaño del globo del ojo y del iris (en radios) · entre cuánto y cuánto abren los párpados (en radios)
   piel:{relieve:1,brillo:0.62,base:0.58,foto:0.0008},   // cuánto se marcan arrugas y pliegues · aspereza de la cara (menos = más grasa) · base: la del cuello y las orejas
   // cabezas de cabeza.js: con ?sincabezas en la dirección se ven las de antes. Si se toca su material, pasar la cinemática en Windows antes de subirlo: Direct3D es mucho más delicado

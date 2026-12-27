@@ -101,7 +101,7 @@ function aguaCasa(dt){
 /* ---- lo que pasa abajo y arriba (lo llama evContar) ---- */
 function aguaSuceso(ev){
   if(ev.t==="compuerta"){const e=enemies.find(q=>q.aho&&q.aho.acc==="grieta");if(e){AGV.oye=1+AGU_.oye/2;AGV.lado=Math.random()<0.5?-1:1;audLuego(()=>ahoOye(e,"cruje",0.8),700);}}
-  else if(ev.t==="revienta")st.shake=Math.max(st.shake,0.5);
+  else if(ev.t==="revienta"){if(evAqui())st.shake=Math.max(st.shake,0.5);}
   else if(ev.t==="radio"){
     if(ev.antes){sfx("radio");radio("","Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ GASTADA");return true;}
     sfx("radio");radio("","...cuchái, Mario? ...Ya sé que se quieren devolver. Ella tiene que estar ahí. Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ GASTADA");estanqueGuardar();

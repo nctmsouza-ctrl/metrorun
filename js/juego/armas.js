@@ -48,7 +48,7 @@ function recargar(){
   if(!b||!a.mun||AR.rec)return false;
   const hay=b.cargador(AR.id),tope=a.cap+(a.mas1&&hay>0?1:0);
   if(hay>=tope)return false;
-  if(!b.quantity(a.mun)){toast("SIN "+MUNI[a.mun].nombre.toUpperCase()+" · X CAMBIA DE ARMA","#ffad95");return false;}
+  if(!b.quantity(a.mun)){toast("SIN "+MUNI[a.mun].nombre.toUpperCase()+" · X CAMBIA DE ARMA","#ffad95",true);return false;}
   AR.rec={t:0,dur:a.recarga,tope,conBala:!!a.mas1&&hay>0};
   sfxArma(AR.id,"recarga");recPaso(-1,0);
   return true;

@@ -39,7 +39,7 @@ function ecaLibres(o,L=[],d=0){
 function escenasCalle(){
   const C=CONFIG.mundo.escenas,R=aRand(7301),RD=aRand(7302),r=(a,b)=>a+(b-a)*R(),B=C.lejosDe.slice();
   // nada estorba: ni los lugares con nombre de CONFIG (piezas, puertas, compresores), ni los puntos sueltos [x,z] (bengalas, por donde salen las Pesadillas), ni las huellas y guaridas de las cacerías, que se cargan después (ECA_LIBRES), ni la ruta de la huida o de las bengalas
-  for(const [x,z,g] of ecaLibres(CONFIG))B.push([x,z,g?C.guarida:C.libre]);for(let i=0;i<ECA_LIBRES.length;i+=3)B.push([ECA_LIBRES[i],ECA_LIBRES[i+1],ECA_LIBRES[i+2]?C.guarida:C.libre]);for(const [,x,z] of ZCAMPS)B.push([x,z,C.libre+1.5]);
+  for(const [x,z,g] of ecaLibres(CONFIG))B.push([x,z,g?C.guarida:C.libre]);for(let i=0;i<ECA_LIBRES.length;i+=3)B.push([ECA_LIBRES[i],ECA_LIBRES[i+1],ECA_LIBRES[i+2]?C.guarida:C.libre]);for(const [,x,z] of ZCAMPS)B.push([x,z,C.libre+1.5]);for(const [x,z] of CALLE_LUGARES)B.push([x,z,C.libre+.5]); // y donde aparece la gente de los eventos de la calle
   for(const [P,d] of [[CONFIG.intro.ruta,C.paso],[CONFIG.filtro.calle,3]])for(let i=0;i+1<P.length;i++){const [a,b]=P[i],[c,e]=P[i+1],n=Math.ceil(Math.hypot(c-a,e-b)/3)||1;for(let k=0;k<=n;k++)B.push([a+(c-a)*k/n,b+(e-b)*k/n,d]);}
   const G=new Map(),kc=(x,z)=>Math.floor(x/16)*4096+Math.floor(z/16),mete=(x,z,d)=>{for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){const k=kc(x+i*16,z+j*16);let l=G.get(k);if(!l)G.set(k,l=[]);l.push([x,z,d]);}};
   for(const [x,z,d] of B)mete(x,z,d);const lejos=(x,z,d)=>{const l=G.get(kc(x,z));return !l||!l.some(p=>Math.hypot(p[0]-x,p[1]-z)<p[2]+d);};
