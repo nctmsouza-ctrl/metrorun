@@ -69,7 +69,10 @@ const MNDP={
     mndMalla(M,"carton",1,1,(u,v)=>P((u-0.5)*w,0.02,(v-0.5)*l),dimc(col,0.6));},
   hojas(M,x,z,g,R,y=0){const T=mndGira(x,z,g),w=0.5+R()*0.3;mndMalla(M,"hojas",2,2,(u,v)=>T((u-0.5)*w,y+0.008+0.012*R(),(v-0.5)*w*0.8),[0x7a5a30,0x8a7340,0x5f5a34,0x6d4426][R()*4|0]);},
   vidrio(M,x,z,g,R,y=0){const T=mndGira(x,z,g),w=0.35+R()*0.35;mndMalla(M,"vidrio",1,1,(u,v)=>T((u-0.5)*w,y+0.009,(v-0.5)*w),0xa9bcb6);},
-  trapo(M,x,z,g,R,y=0){const T=mndGira(x,z,g),q=R()*8,w=0.45+R()*0.25;mndMalla(M,"tela",9,7,(u,v)=>{const a=u-0.5,b=v-0.5,o=1+0.12*Math.sin(a*9+q)+0.1*Math.cos(b*8+q);return T(a*w*o,y+0.012+0.03*Math.abs(Math.sin(a*8+b*5+q)*Math.cos(b*7-a*3+q))*(1-Math.max(Math.abs(a),Math.abs(b))*1.6),b*w*0.8*o);},[0x5d6a72,0x7a5a48,0x54624e,0x6d3c3a,0x3d4452][R()*5|0]);},
+  // ropa botada: tela arrugada en pliegues que se levantan hasta 9 cm, con las orillas caídas al suelo
+  trapo(M,x,z,g,R,y=0){const T=mndGira(x,z,g),q=R()*8,w=0.42+R()*0.22,H=0.05+R()*0.045,col=[0x5d6a72,0x7a5a48,0x54624e,0x6d3c3a,0x3d4452][R()*5|0];mndMalla(M,"tela",15,12,(u,v)=>{
+    const a=u*2-1,b=v*2-1,k=Math.sqrt(1-0.42*a*a*b*b-0.14*(a*a+b*b)),o=1+0.1*Math.sin(b*5+q)+0.06*Math.sin(a*9-b*4+q*2),p=1+0.1*Math.cos(a*4.4+q),d=Math.max(Math.abs(a),Math.abs(b)),c=a*3.1+b*2.2+0.9*Math.sin(b*3.3+q)+q,e=b*4.6-a*1.7+0.8*Math.sin(a*4.1+q*1.7);
+    const f=0.62*Math.pow(1-Math.abs(Math.sin(c)),1.6)+0.5*Math.pow(1-Math.abs(Math.sin(e)),2)+0.22;return T(a*k*o*w*0.5+0.02*Math.sin(e),y+0.006+H*f*Math.pow(1-d*d*d,0.7),b*k*p*w*0.42+0.02*Math.cos(c));},col);},
   // libro cerrado, a veces abierto boca abajo
   libro(M,x,z,g,R,y=0){const T=mndGira(x,z,g),col=[0x7a3a30,0x39546a,0x5a6a44,0x8a7446,0x3e3a48][R()*5|0],w=0.15,l=0.21,h=0.018+R()*0.025;if(R()<0.3){mndMalla(M,"libro",4,1,(u,v)=>T((u-0.5)*w*1.9,y+0.006+0.055*(1-Math.abs(u-0.5)*2),(v-0.5)*l),col);return;}
     const N=[[-w/2,-l/2],[w/2,-l/2],[w/2,l/2],[-w/2,l/2]];for(let i=0;i<4;i++){const A=N[i],B=N[(i+1)%4];mndMalla(M,"hoja",1,1,(u,v)=>T(lerp(A[0],B[0],u),y+0.002+v*h,lerp(A[1],B[1],u)),i===3?col:0xb8ae94);}mndMalla(M,"libro",1,1,(u,v)=>T((u-0.5)*w*1.04,y+h+0.003,(v-0.5)*l*1.03),col);},

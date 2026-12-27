@@ -60,7 +60,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.1,.075),smoothstep(.55,.85,vrN(v
 // agua empozada: llena lo hundido y deja afuera las piedras; alrededor, un ruedo mojado y oscuro. En pendiente no se junta
 float vL=dot(texture2D(map,vUv).rgb,vec3(.333)),pz=vrN(vrM*.17+140.)*.55+vrN(vrM*.61+33.)*.3+vrN(vrM*2.3+9.)*.15-(vL-.5)*.05+gr*.03,pl=smoothstep(.994,.9992,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
 vrAg=smoothstep(VR_AGUA,VR_AGUA+.045,pz)*pl;float hum=smoothstep(VR_AGUA-.17,VR_AGUA+.01,pz)*pl;diffuseColor.rgb*=1.-.42*hum-.23*vrAg;
-vrMoja=hum*hum*.46-.2*(1.-hum)-gr*.2*(1.-hum);vrInc=vec2(vrN(vrM*.8)-.5,vrN(vrM*.8+31.)-.5)*.05;`;
+// lo húmedo tiene los poros llenos: se alisa y brilla parejo. Con el relieve entero, cada piedra daba un destello y de lejos se veía grano blanco y negro
+vrLiso=max(hum*.8,smoothstep(4.,24.,length(vViewPosition))*.55);
+vrMoja=hum*hum*.4-.2*(1.-hum)-gr*.2*(1.-hum);vrInc=vec2(vrN(vrM*.8)-.5,vrN(vrM*.8+31.)-.5)*.05;`;
 // pisos de la plaza (agregado y pastelón pardo): polvo y barro a manchones, regueros, grietas de foto y agua en lo plano. Sin esto, al sol se veían blancos y parejos
 const VR_GL_PLA=`float vL=dot(texture2D(map,vUv).rgb,vec3(.333)),g=vrN(vrM*.13+5.)*.55+vrN(vrM*.55+9.)*.3+vrN(vrM*2.1)*.15,l=dot(diffuseColor.rgb,vec3(.33));
 diffuseColor.rgb*=mix(.96,.5,smoothstep(.36,.68,g));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.25,.18)*(.5+l),smoothstep(.55,.75,vrN(vrM*.21+70.)*.7+vrN(vrM*1.7+3.)*.3)*.6);
