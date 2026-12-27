@@ -4,7 +4,8 @@
 "use strict";
 const SAL={t:0,metas:[],pide:0,lugares:[],lugT:0};
 const SALIDA=(()=>{const el=document.createElement("section");el.id="salida";el.hidden=true;el.setAttribute("aria-live","polite");stage.append(el);return el;})();
-function salidaNueva(){SAL.t=0;SALIDA.hidden=true;SAL.metas=[];SAL.pide=0;}
+const TRIUNFO=(()=>{const el=document.createElement("section");el.id="triunfo";el.hidden=true;stage.append(el);return el;})();
+function salidaNueva(){SAL.t=0;SALIDA.hidden=TRIUNFO.hidden=true;SAL.metas=[];SAL.pide=0;}
 
 /* ---- lo que falta poco ---- */
 const salLlevo=id=>(ciclo.alijo.stock[id]||0)+backpack.quantity(id);
@@ -40,11 +41,11 @@ function metaMapa(c,X,Z){
   if(!ciclo.on||red.duelo||introActiva(INT.p)||!hayOficio(ciclo.alijo,"medica"))return; // antes de Catalina, una sola cosa a la vez
   const now=performance.now();
   if(now>SAL.lugT){
-    SAL.lugT=now+1500;metaRevisa();const id=metaBusca(),k=id&&metaClase(id),o=st.pm?RESC_PM:st;
-    SAL.busca=id;SAL.lugares=k?CAJAS.filter(q=>q.lugar===k&&!abreEn(q)&&(q.y||0)<2.5).map(q=>[q,Math.hypot(q.x-o.x,q.z-o.z)]).sort((a,b)=>a[1]-b[1]).reduce((L,[q])=>L.length<VOL_.cierre.marcas&&L.every(p=>Math.hypot(p.x-q.x,p.z-q.z)>25)?[...L,q]:L,[]):[];
+    SAL.lugT=now+1500;metaRevisa();const id=metaBusca(),k=id&&metaClase(id),o=st.pm?RESC_PM:st,D=CAJAS[datoCual(ciclo.alijo)];
+    SAL.busca=id;SAL.lugares=k?CAJAS.filter(q=>q.lugar===k&&!abreEn(q)&&(q.y||0)<2.5&&!(D&&Math.hypot(q.x-D.x,q.z-D.z)<30)).map(q=>[q,Math.hypot(q.x-o.x,q.z-o.z)]).sort((a,b)=>a[1]-b[1]).reduce((L,[q])=>L.length<VOL_.cierre.marcas&&L.every(p=>Math.hypot(p.x-q.x,p.z-q.z)>25)?[...L,q]:L,[]):[];
   }
   if(!SAL.busca)return;const t="¿"+backpack.items[SAL.busca].name.toUpperCase()+"?";
-  for(const q of SAL.lugares){const x=X(q.x),z=Z(q.z);c.save();c.lineWidth=5;c.strokeStyle="#000";c.strokeRect(x-5,z-5,10,10);c.lineWidth=2.5;c.strokeStyle=MAPA.papel;c.strokeRect(x-5,z-5,10,10);c.restore();c.strokeText(t,x,z+20);c.fillText(t,x,z+20);}
+  SAL.lugares.forEach((q,i)=>{const x=X(q.x),z=Z(q.z);c.save();c.lineWidth=5;c.strokeStyle="#000";c.strokeRect(x-5,z-5,10,10);c.lineWidth=2.5;c.strokeStyle=MAPA.papel;c.strokeRect(x-5,z-5,10,10);c.restore();if(!i){c.strokeText(t,x,z+20);c.fillText(t,x,z+20);}}); // el nombre, solo en el más cercano
 }
 
 /* ---- la racha ---- */
@@ -52,14 +53,8 @@ function rachaPone(r,mas=0){const S=prog.sal;prog.sal={r,m:Math.max(S.m,r),n:S.n
 const rachaPierde=()=>rachaPone(0); // al morir: queda en la mochila perdida (soltarBolsa)
 function rachaVuelve(b){rachaPone(Math.max(prog.sal.r,Math.min(b.racha,rachaTope(ciclo.alijo))));b.racha=0;}
 
-// lo que espera en la compuerta con r salidas seguidas
+// lo que espera en la compuerta con r salidas seguidas; se toma ahí mismo, una vez por cada salida que contó (racha-vista.js)
 const rachaDa=r=>VOL_.racha.compuerta[Math.min(r,VOL_.racha.compuerta.length)-1]||null;
-// al salir (cicloSalir): una vez por cada salida que contó. Si no cabe nada, espera a la próxima
-function salidaCompuerta(){
-  const S=prog.sal,da=rachaDa(S.r);if(red.duelo||!da||S.g===S.n)return;
-  const L=darBotin(backpack,da);if(!L.length)return;
-  prog.sal={...S,g:S.n};saveProg();recogido(L);sfx("recoge");toast("RACHA DE "+S.r+" · RUBÉN TE DEJÓ "+nombreDe(da).toUpperCase()+" EN LA COMPUERTA","#83ffd7",true);
-}
 
 /* ---- el cierre ---- s: con qué se salió (nuevaSalida) */
 function salidaCierra(s){
@@ -69,32 +64,47 @@ function salidaCierra(s){
   if(bono){if(enRed)misionPide("ciclo","bono",bono);else addXP(bono);} // en red lo suma el servidor y contesta "guarda": si lo sumara solo este navegador, el nivel de acá y el de allá se separan y al subir la vida se llena de mentira
   metaRevisa();
   if(!cuenta){toast("DE VUELTA EN PM-01","#83ffd7");return;}
-  salidaMuestra({seg:s.t,xp,bono,kg,r:prog.sal.r,sube:prog.sal.r>r,bajas:prog.kills-(s.k??prog.kills),pend:(A.pend||[]).length-(s.p??0),trae:salTrae(s.stock)});
+  salidaMuestra({lvl:salNivel(s.xp),seg:s.t,xp,bono,kg,r:prog.sal.r,sube:prog.sal.r>r,bajas:prog.kills-(s.k??prog.kills),pend:(A.pend||[]).length-(s.p??0),trae:salTrae(s.stock)});
 }
 // lo mejor de lo que se trae y no se llevaba al salir
 function salTrae(antes){
   if(!antes)return[];const M=new Map(antes),V=CONFIG.inventario.valor,R=CONFIG.inventario.rareza;
   return backpack.exportState().stock.map(([id,q])=>[id,q-(M.get(id)||0)]).filter(([id,q])=>q>0&&!CONFIG.municion[id]).sort((a,b)=>(V[b[0]]?.vale||(R[b[0]]||0)*20)-(V[a[0]]?.vale||(R[a[0]]||0)*20)).slice(0,3);
 }
-const salTraje=()=>{const k=habProxima(prog.voc,nivelTraje());if(k&&prog.trajes[prog.voc])return HAB[prog.voc][k].nombre+" con el traje en nivel "+HAB.nivel[k];const n=CONFIG.trajes.niveles.find(n=>n>nivelTraje());return n?"Ropa nueva con el traje en nivel "+n:"";};
+// lo próximo del traje; la ropa, solo si queda cerca: una meta a veinte niveles desanima
+const salTraje=()=>{const k=habProxima(prog.voc,nivelTraje());if(k&&prog.trajes[prog.voc])return HAB[prog.voc][k].nombre+" con el traje en nivel "+HAB.nivel[k];const n=CONFIG.trajes.niveles.find(n=>n>nivelTraje());return n&&n-nivelTraje()<=VOL_.cierre.cerca?"Ropa nueva con el traje en nivel "+n:"";};
+// el nivel que daba esa XP juntada, para saber si en la salida se subió
+const salNivel=xp=>{let l=1;while(xp>=need(l))xp-=need(l++);return l;};
+// en dos tiempos: primero lo ganado, grande y al centro (TRIUNFO); después, a la derecha, por qué salir de nuevo (SALIDA)
 function salidaMuestra(d){
-  const n=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e;},fila=(a,b)=>{const p=n("p");p.append(n("b",a),n("span",b));return p;};
-  const min=Math.max(1,Math.round(d.seg/60)),bar=n("div"),i=n("i"),falta=need(prog.lvl)-prog.xp;i.style.width=clamp(prog.xp/need(prog.lvl)*100,0,100)+"%";bar.append(i);
-  const L=[n("h3","De vuelta · "+min+" min"),fila("Ganaste",(d.xp+d.bono)+" XP"+(d.bono?" (+"+d.bono+" por volver)":"")),bar,n("small","Nivel "+prog.lvl+" · faltan "+falta+" XP"+(salTraje()?" · "+salTraje():""))];
-  if(d.trae.length)L.push(fila("Traes",d.trae.map(([id,q])=>backpack.items[id].name+(q>1?" ×"+q:"")).join(", ")));
-  const tope=rachaTope(ciclo.alijo),dt=datoCual(ciclo.alijo),M=SAL.metas,ya=M.find(m=>!m.k),m=M.find(m=>m.k>0),q=pendCual(ciclo.alijo);
-  L.push(fila("Racha",d.r+" de "+tope+" · +"+Math.round(VOL_.racha.paga*d.r*100)+" % XP y mejor botín"));
-  // lo que hace querer salir de nuevo: una línea por cosa, que el panel no llegue hasta el arma
-  L.push(fila("Te espera",nombreDe(rachaDa(d.r))+" en la compuerta"+(d.r<tope?". Con una más, "+nombreDe(rachaDa(d.r+1)).toLowerCase():"")));
-  if(dt>=0)L.push(fila("El dato",CAJAS[dt].rotulo.toLowerCase()+", a "+Math.round(Math.hypot(CAJAS[dt].x-RESC_PM.x,CAJAS[dt].z-RESC_PM.z)/10)*10+" m: "+nombreDe(datoDa(ciclo.alijo,d.r)).toLowerCase()));
-  if(ya)L.push(fila("Ya alcanza",ya.nombre+(ya.nombre.startsWith("Encargo")?": déjalo en el alijo":": se paga en el alijo")));
-  else if(m){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(fila("Falta poco",m.nombre+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")+(metaDonde(id[0])?", "+metaDonde(id[0]):"")));}
-  if(q)L.push(fila("Pendiente",q.nombre+" dejó algo en "+q.deja.lugar));
-  SALIDA.replaceChildren(...L);SALIDA.hidden=false;SAL.t=VOL_.cierre.dura;
+  const n=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e;};
+  const cosas=(L,c)=>{const p=n("p","",c);for(const [id,q] of L){const o=n("em"),k=n("i");k.style.backgroundImage="url(img/objetos/"+id+".webp)";k.title=backpack.items[id].name;o.append(k);if(q>1)o.append(n("u","×"+q));p.append(o);}return p;};
+  const min=Math.max(1,Math.round(d.seg/60)),falta=need(prog.lvl)-prog.xp,subio=prog.lvl>d.lvl,gana="+"+(d.xp+d.bono)+" XP";
+  // la línea va de un nivel al otro, como el recorrido del letrero del lugar, y se llena con lo de esta salida
+  const via=n("div","","via"),i=n("i"),pc=x=>clamp(x*100,0,100)+"%",va=pc(prog.xp/need(prog.lvl));i.style.width=va;via.append(i,n("b",prog.lvl),n("b",prog.lvl+1));
+  i.animate([{width:subio?"0%":pc((prog.xp-d.xp-d.bono)/need(prog.lvl))},{width:va}],{duration:1300,delay:500,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"});
+  if(subio&&/^NIVEL/.test(toastEl.textContent))toastT=Math.min(toastT,0.1); // ya lo dice el cierre, en grande
+  TRIUNFO.replaceChildren(n("small","De vuelta en PM-01 · "+min+" min"),n("h2",subio?"Nivel "+prog.lvl:gana),via,n("span",(subio?gana+" · f":"F")+"altan "+falta+" para el nivel "+(prog.lvl+1)+(salTraje()?" · "+salTraje():"")));
+  if(d.trae.length)TRIUNFO.append(cosas(d.trae));
+  if(subio)[392,494,588,784].forEach((f,k)=>audLuego(()=>tone(f,f,0.5+k*0.15,"triangle",0.045),k*130));
+  // un solo gancho grande, con su imagen: el dato de Rubén
+  const L=[],dt=datoCual(ciclo.alijo),tope=rachaTope(ciclo.alijo),M=SAL.metas,ya=M.find(m=>!m.k),m=M.find(m=>m.k>0);
+  if(dt>=0){
+    const g=n("article"),da=datoDa(ciclo.alijo,d.r);
+    g.append(n("h4","Rubén te dejó un dato"),cosas(Object.entries(da)),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+Math.round(Math.hypot(CAJAS[dt].x-RESC_PM.x,CAJAS[dt].z-RESC_PM.z)/10)*10+" m"));L.push(g);
+  }
+  // la racha, a palotes como en el muro del baúl: cuántas van y qué dan
+  const pal=n("p","","palotes"),q=n("span",d.r>1?d.r+" salidas seguidas":"Volviste entero");
+  for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));q.append(n("small","+"+Math.round(VOL_.racha.paga*d.r*100)+" % de XP · tu regalo espera en el baúl"));pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));
+  if(ya)L.push(n("p","Ya alcanza: "+ya.nombre));
+  else if(m){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre.replace(/^Encargo/,"el encargo")+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
+  L.push(pal);
+  SALIDA.replaceChildren(...L);SALIDA.hidden=true;TRIUNFO.hidden=false;SAL.t=VOL_.cierre.dura;
 }
 // un cuadro (lo llama el bucle)
 function updSalida(dt){
   if(!started||!ciclo.on)return;
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
-  if(SAL.t>0&&!paused&&((SAL.t-=dt)<=0||ciclo.fuera)){SAL.t=0;SALIDA.hidden=true;}
+  if(!TRIUNFO.hidden&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){TRIUNFO.hidden=true;SALIDA.hidden=false;datoDice();} // Rubén habla del dato justo cuando aparece
+  if(SAL.t>0&&!paused&&((SAL.t-=dt)<=0||ciclo.fuera)){SAL.t=0;SALIDA.hidden=TRIUNFO.hidden=true;}
 }

@@ -1,7 +1,7 @@
 /* Metrorunners · js/juego/anden-vista.js — la pelea por el andén en pantalla: el carro de Los Topos con su foco, el cambio de vía, la luz por el hueco del derrumbe y lo que se dice y se oye
    (reglas en anden.js, el lugar en tunel-l5.js). Probar directo: ?mision=conductor-refugio (desde el derrumbe) o conductor-anden (recién sacado). Solo navegador. Script clásico: va antes de conductor-vista.js. */
 "use strict";
-const ANV={g:null,mot:0,luz:0};
+const ANV={g:null,son:{},mot:0,luz:0};
 
 // un letrero de estación de la Línea 5
 function anvLetrero(t,w,h){
@@ -64,11 +64,11 @@ function andenInstalar(uso){ // la llama conductorInstalar
 /* ---- lo que pasó ---- (lo llama conSuceso). Devuelve true si era de aquí */
 function andenSuceso(e){
   switch(e.t){
-    case"hueco":sfx("rompe",{v:0.9});ANV.luz=1;donDice("Oigan. Esos golpes no son míos. Al otro lado hay gente picando.");topoDice("¡Se ve luz! ¡Cabros, se ve el andén!");break;
-    case"asalto":sfx("tren",{v:0.8});topoDice("Venimos desde San Pablo por esta estación. Suban la escalera y nadie sale herido.",true);toast("LOS TOPOS ENTRAN · DEFIENDAN EL ANDÉN","#ffcf8a",true);break;
-    case"cambia":sfx("clang");toast("CAMBIO DE VÍA LISTO","#83ffd7",true);break;
-    case"vuelca":{const [d,l]=[PEA.cambio.cae,-PEA_CA.lado],x=conX(l),z=conZ(d);arieteOye("boom",x,z,1.3);arieteOye("escombro",x,z,1.4);sfx("clang");st.shake=Math.max(st.shake||0,0.6*clamp(1.3-Math.hypot(st.x-x,st.z-z)/30,0,1));for(let i=0;i<10;i++)puff(x+simRR(-1.6,1.6),0.3+Math.random()*1.4,z+simRR(-1.6,1.6),8,i%3?0x8d867a:0xffb45a,5,2.4,8,1);toast("EL CARRO SE VOLCÓ","#83ffd7",true);break;}
-    case"llegaCarro":sfx("clang");topoDice("¡Abajo! ¡Abajo todos!",true);toast("EL CARRO LLEGÓ AL ANDÉN · SE BAJAN MÁS","#ff8a6a",true);break;
+    case"hueco":sfxEn("rompe",{x:conX(0),y:1,z:conZ(CN_.derrumbes[0])},90,0.8);ANV.luz=1;donDice("Oigan. Esos golpes no son míos. Al otro lado hay gente picando.");topoDice("¡Se ve luz! ¡Cabros, se ve el andén!");break;
+    case"asalto":sfxEn("tren",{x:conX(PEA_CA.lado),y:0.8,z:conZ(PEA_CA.d)},140,0.9);topoDice("Venimos desde San Pablo por esta estación. Suban la escalera y nadie sale herido.",true);toast("LOS TOPOS ENTRAN · DEFIENDAN EL ANDÉN","#ffcf8a",true);break;
+    case"cambia":sfxEn("clang",ANV.g?.cam.g.position,60);toast("CAMBIO DE VÍA LISTO","#83ffd7",true);break;
+    case"vuelca":{const [d,l]=[PEA.cambio.cae,-PEA_CA.lado],x=conX(l),z=conZ(d);arieteOye("boom",x,z,1.3);arieteOye("escombro",x,z,1.4);sfxEn("clang",{x,y:0.6,z},80);st.shake=Math.max(st.shake||0,0.6*clamp(1.3-Math.hypot(st.x-x,st.z-z)/30,0,1));for(let i=0;i<10;i++)puff(x+simRR(-1.6,1.6),0.3+Math.random()*1.4,z+simRR(-1.6,1.6),8,i%3?0x8d867a:0xffb45a,5,2.4,8,1);toast("EL CARRO SE VOLCÓ","#83ffd7",true);break;}
+    case"llegaCarro":sfxEn("clang",ANV.g?.ca.g.position,80);topoDice("¡Abajo! ¡Abajo todos!",true);toast("EL CARRO LLEGÓ AL ANDÉN · SE BAJAN MÁS","#ff8a6a",true);break;
     case"rinden":topoDice("¡Ya, ya! ¡No disparen! Nos vamos. Hay cabros chicos esperándonos allá atrás.");toast("SE RINDEN · PUEDEN DEJARLOS IR","#ffe2a8",true);break;
     case"sana":topoDice("¡Si ya nos íbamos!",true);break;
     case"anden":sfx("recoge");toast(e.deja?"EL ANDÉN ES DE USTEDES · LOS DEJARON IR":"EL ANDÉN ES DE USTEDES","#83ffd7",true);donDice(CON.p.puesta?"La vía quedó libre. Ya podemos probar el tren.":"La vía quedó libre. Falta la zapata, y la única que conozco está en la subestación del fondo, donde viven ellos.");conductorGuardar();break;
@@ -88,5 +88,5 @@ function updAnden(p,aca,dt){
   V.cae=k===2?Math.min(1,V.cae+dt*2.6):0;const u=V.cae*V.cae;
   g.position.set(x,0,z);g.rotation.y=cuesta;G.ca.k.rotation.z=-u*1.62;G.ca.k.position.set(u*0.95,u*1.02+(v?Math.abs(Math.sin(V.d*4.2))*0.012:0),0);
   const pren=k<2||k===3;for(const o of G.ca.luces)o.visible=pren;ANV.vid.material.emissiveIntensity=pren?2.6+Math.sin(t*31)*0.35:0.05;
-  if(v&&(ANV.mot-=dt)<=0){ANV.mot=0.16;const w=clamp(1.15-Math.hypot(st.x-x,st.z-z)/60,0,1);if(w>0){_noiseBurst(0.09,170,"lowpass",1.2,0.22*w,90);tone(46,40,0.1,"sawtooth",0.05*w);}if(Math.random()<0.3)puff(x-0.7,1.9,z-1.1,1,0x3c3a36,0.6,1.6,6,1.4);}
+  if(v&&(ANV.mot-=dt)<=0){ANV.mot=0.16;audEn(Object.assign(ANV.son,{x,y:0.6,z}),60,w=>{_noiseBurst(0.09,170,"lowpass",1.2,0.22*w,90);tone(46,40,0.1,"sawtooth",0.05*w);});if(Math.random()<0.3)puff(x-0.7,1.9,z-1.1,1,0x3c3a36,0.6,1.6,6,1.4);}
 }

@@ -4,8 +4,10 @@
 "use strict";
 const PZV={bulto:null,manos:{},L:[],suelo:null,puestas:{}};
 const pzKilos=()=>pzLleva(players[0])?.kg||0;
-const pzId=D=>D&&Object.keys(PZA_.lista).find(id=>PZA_.lista[id]===D);
+const pzId=D=>D&&(Object.keys(PZA_.lista).find(id=>PZA_.lista[id]===D)||PEN_.lista.find(q=>q.peso===D)?.id); // el cajón de un pendiente se llama como su dueño
+const pzFicha=id=>PZA_.lista[id]||pendDe(id).peso;
 function piezaMalla(id){
+  if(!PZA_.lista[id])return pendMalla(pendDe(id).cosa);
   const D=PZA_.lista[id],n="prop_"+D.prop,o=new THREE.Mesh(...(hasModel(n)?muebleGLB(n):[new THREE.BoxGeometry(0.6,0.4,0.4).translate(0,0.2,0),matPiel()]));
   o.castShadow=o.receiveShadow=true;return o;
 }
@@ -18,13 +20,13 @@ function pzPuesta(id,D){
   return g;
 }
 // lo que va en las manos: la malla cuelga "baja" m más abajo para que no tape la cara
-function pzMano(id){const D=PZA_.lista[id],m=new THREE.Group(),o=piezaMalla(id);o.position.y=-D.baja;m.add(o);return{malla:m,asa:[D.asa[0],D.asa[1]-D.baja,0]};}
+function pzMano(id){const D=pzFicha(id),m=new THREE.Group(),o=piezaMalla(id);o.position.y=-D.baja;m.add(o);return{malla:m,asa:[D.asa[0],D.asa[1]-D.baja,0]};}
 const pzMio=id=>PZV.manos[id]||(PZV.manos[id]={tp:pzMano(id),fp:pzMano(id)});
 const pzFP=()=>{const D=pzLleva(players[0]);return D===HER_.peso?herFP():D?pzMio(pzId(D)).fp:null;};
 // la que lleva un compañero (misiones-red.js)
 function pzBulto(o){const D=pzLleva(o);if(!D)return null;if(D===HER_.peso)return herBulto(o);const id=pzId(D),M=o.piezas||(o.piezas={});return M[id]||(M[id]=pzMano(id));}
 // E sin nada cerca: la deja en el suelo (doUse)
-function pzSoltar(){if(herSuelta())return true;if(!pzLleva(players[0]))return false;zonaHace("deja");return true;}
+function pzSoltar(){if(herSuelta())return true;if(!pzLleva(players[0]))return false;if(pendCarga(players[0]))pendHace("deja");else zonaHace("deja");return true;}
 function pzToma(id){if(pzOcupado(players[0])){toast("TIENES LAS MANOS OCUPADAS","#ffb347",true);return;}zonaHace("toma",id);}
 function piezasInstalar(){ // una vez, después de zonasInstalar
   const p=()=>ZONV.p,A=()=>ciclo.alijo,D0=escenas.get("metro-pm01").interactables,en=(que,id)=>!!pzLugar(p(),que,id);

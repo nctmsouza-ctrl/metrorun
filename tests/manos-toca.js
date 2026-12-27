@@ -1,4 +1,4 @@
-// La mano llega a lo que se usa (js/juego/manos-toca.js) y al cargador de los compañeros (recOtro, armas-recarga.js).
+// La mano llega a lo que se usa (js/juego/manos-toca.js) y al cargador de los compañeros (recOtro, red-gestos.js).
 // Uso: node tests/manos-toca.js   Abre el juego como archivo, sin servidor ni fotos.
 const { chromium } = require('playwright'), path = require('path'), RAIZ = path.join(__dirname, '..');
 const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?prueba';
@@ -22,13 +22,24 @@ const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?p
       { const D = {}; let peor = 0; for (const m of ['casa', 'interior', 'doble']) { const [W, H] = PUW[m], r = { id: 1, tipo: m, k: 0, hojas: [{ x: -W / 2, y: 0, z: -0.6, g0: 0, dg: 1.7, w: W, h: H }] }, T = tocaPuerta(K, r, PA_.abrir); let c = 9;
         paso(q, Math.ceil((TOC_.va + TOC_.manilla) * 60), () => { if (T && T.w > 0.9) c = Math.min(c, tocaPalma(K, w).distanceTo(T.p)); }); r.k = 1; paso(q, 30); D[m] = cm(c); peor = Math.max(peor, c); }
         ok('puertas', peor < 0.06 && !K.toca, D); }
+      // máquinas, tableros y cosas de misión: la palma queda sobre lo que se ve, no en el aire; sin nada al alcance no hay gesto
+      { const D = {}; let peor = 0, malla = null; const G = new THREE.Group(); q.K.player.parent.add(G);
+        for (const [n, y, w2, h, z, txt] of [['tablero', 1.1, 0.5, 0.8, 0.8, 'SUBIR EL AUTOMÁTICO'], ['mesa', 0.4, 1, 0.8, 0.9, 'PRENDER'], ['cosa', 0.9, 0.2, 0.2, 0.7, 'TOMAR · CAJA']]) {
+          malla = new THREE.Mesh(new THREE.BoxGeometry(w2, h, 0.3), new THREE.MeshStandardMaterial()); malla.position.set(0, y, -z); G.add(malla); G.updateMatrixWorld(true);
+          const T = tocaAparato(K, { x: 0, y: 0.3, z: -z, txt }); let m = 9; if (T) paso(q, 60, () => { if (T.w > 0.9 && T.u === 0) m = Math.min(m, tocaPalma(K, w).distanceTo(T.p)); }); D[n] = [T && T.tipo, cm(m), T && T.p.toArray().map(v => +v.toFixed(2)).join(), T && cm(T.falta), T && T.mun]; peor = Math.max(peor, m); malla.removeFromParent(); }
+        const z0 = K.hips.position.z; ok('aparatos', peor < 0.07 && !K.toca && Math.abs(z0) < 1e-6, D);
+        malla.position.z = -0.7; G.add(malla); G.updateMatrixWorld(true); const habla = tocaAparato(K, { x: 0, y: 0, z: -0.7, txt: 'HABLAR CON NACHO' }); G.removeFromParent(); ok('nadaQueTocar', !habla && !tocaBusca(K, { x: 0, y: 0, z: -0.7 }, new THREE.Group()), 0); }
       // muy lejos o con las manos ocupadas no estira el brazo al aire
       K.recargando = 0.5; const ocupada = tocaCosa(K, 0, 1, -0.6); K.recargando = 0; ok('nada', !ocupada && !tocaCosa(K, 0, 1, -3), 0);
       // un compañero recarga: la mano va con el cargador y todo queda en su lugar al terminar
       { const D = {}; let peor = 0; for (const id of ['fusil', 'pistol', 'subfusil', 'bombeo', 'cerrojo', 'revolver', 'carabina', 'ballesta', 'clavadora']) { const a = ARMAS[id], A = ARMAS3D.agarre(id); vestirArma(K, id); paso(q, 40); q.rec = 0.001; let m = 0;
-        paso(q, Math.round(a.recarga * 60) - 1, () => { if (K.rv.mano > 0.95 && K.rv.baja < 0.05 && K.rv.pal < 0.05) { const c = conRV(K, () => _apoyoIzq(A, RV.mano)); if (c) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.gunM.localToWorld(c.clone()))); } });
-        q.rec = 0; paso(q, 60); D[id] = cm(m); peor = Math.max(peor, m); if (K.rv || K.recargando) { D[id] += ' no termina'; peor = 9; } }
+        paso(q, Math.round(a.recarga * 60) - 1, () => { if (K.rv.mano > 0.95 && K.rv.baja < 0.05 && K.rv.pal < 0.05) { const c = _apoyoIzq(A, K.rv.mano, K.rv); if (c) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.gunM.localToWorld(c.clone()))); } });
+        q.rec = 0; paso(q, 60); D[id] = cm(m); peor = Math.max(peor, m); if (K.rv.mano > 0.02 || K.recargando) { D[id] += ' no termina'; peor = 9; } }
         ok('recarga', peor < 0.09, D); }
+      // lo que trae la mano va en la mano: abajo, el cargador nunca queda suelto en el aire
+      { const D = {}; let peor = 0; for (const voc of ['medica', 'ingeniero', 'atleta']) { const q = await nuevo(voc), K = q.K; for (const id of ['fusil', 'subfusil', 'carabina']) { vestirArma(K, id); const A = ARMAS3D.agarre(id); paso(q, 40); q.rec = 0.001; let m = 0;
+        paso(q, Math.round(ARMAS[id].recarga * 60) - 1, () => { const o = K.armaG.userData.piezas.cargador; if (K.rv.trae && K.rv.mano > 0.97 && K.rv.baja > 0.3) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.armaG.localToWorld(new THREE.Vector3(...A.car).add(o.position)))); }); q.rec = 0; paso(q, 60); D[voc + ' ' + id] = cm(m); peor = Math.max(peor, m); } }
+        ok('cargadorEnLaMano', peor > 0 && peor < 0.03, D); }
       return R;
     });
     if (errs.length) r.errores = [false, errs.slice(0, 3)];

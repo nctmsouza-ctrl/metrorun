@@ -32,7 +32,7 @@ function luzSuceso(e){
     else if(enRed)toast("VOTASTE · LUZ A LA "+LUZ_DA[e.id][0],"#9dffc9",true);
     return false;
   }
-  if(e.t==="luz"){sfx("boom");toast("LUZ A LA "+LUZ_DA[e.id][0]+(e.id==="torre"?" · ADENTRO EL AIRE ES LIMPIO":" · DE NOCHE VAN A VENIR MENOS"),"#83ffd7",true);}
+  if(e.t==="luz"){avzBajo("clang",AVZ.C.tablero,90);avzBajo("zumbido",AVZ.C.tablero,90,1.6);toast("LUZ A LA "+LUZ_DA[e.id][0]+(e.id==="torre"?" · ADENTRO EL AIRE ES LIMPIO":" · DE NOCHE VAN A VENIR MENOS"),"#83ffd7",true);rubenAsigna();}
   else LUZV.prende=ENF_PRENDE; // enfermeria: quien esté en la calle la ve encenderse cuando baje
   return true;
 }
@@ -67,9 +67,9 @@ function enfLuz(dt){
   const E=LUZV.enf||(LUZV.enf={p:l.position.clone(),d:l.distance,col:l.color.clone(),lin:enfLinterna(l)});
   let con=pmLuz();
   if(LUZV.prende>0){
-    if(LUZV.prende===ENF_PRENDE)sfx("clang");
+    if(LUZV.prende===ENF_PRENDE)sfxEn("clang",E.p,40);
     LUZV.prende-=dt;const t=LUZV.prende;con=t<0.5||Math.sin(t*41)+Math.sin(t*17)>0.7;
-    if(con!==LUZV.va&&t>0.5)sfx("chispa",{v:0.35});
+    if(con!==LUZV.va&&t>0.5)sfxEn("chispa",E.p,40,0.5);
     if(t<=0){
       if(oficioEsta("medica"))oficioDice("medica",OFI_.medica.conLuz);
       if(rubenCampana())rubenDice("luz_vuelta");rubenAsigna();
@@ -80,14 +80,17 @@ function enfLuz(dt){
   l.intensity=G.base*(con?1+0.3*Math.max(0,G.va||0):0.5);
 }
 
-/* ---- probarlo sin hacer la torre: ?mision=voto, jugando solo. Parte al lado del tablero con la torre recién ganada y no toca la partida guardada ---- */
-const luzPrueba=()=>new URLSearchParams(location.search).get("mision"),LUZ_PRUEBAS=["voto","puerta"];
-const luzPide=()=>LUZ_PRUEBAS.includes(luzPrueba());
+/* ---- probarlo sin hacer la torre: ?mision=voto, jugando solo. Parte al lado del tablero con la torre recién ganada y no toca la partida guardada
+   ?mision=cortina: adentro, frente a la esquina, con todo repuesto: faltan las tres cortinas, y al cerrarlas llega El Ariete ---- */
+const luzPrueba=()=>new URLSearchParams(location.search).get("mision");
+const luzPide=()=>["voto","cortina"].includes(luzPrueba());
 function luzProbar(){
   if(enRed||!started)return;
-  const a=AVZ.a,C=AVZ.C;avanzadaCalmar(a);Object.assign(a,{fase:2,vencido:true,luz:"",enf:false});avanzadaSegura(a);
+  const a=AVZ.a,C=AVZ.C;avanzadaCalmar(a);
+  if(luzPrueba()==="cortina"){for(const q of [...C.fusibles,...C.baterias])a.hechos[q.id]=true;const Q=CTN_Q.sur,p=ctnPunto(Q,Q.agarra[0],-3);respawnAt(p.x,0.17,p.z,Q.giro+Math.PI);return;}
+  Object.assign(a,{fase:2,vencido:true,luz:"",enf:false});avanzadaSegura(a);
   for(const e of enemies.slice())if(e.ari)removeEnemy(e);
-  AVZ.luz=9999;avzLuzHasta(9999);if(luzPrueba()==="puerta"){ptaProbar();return;}respawnAt(C.tablero.x,0.17,C.tablero.z,st.face);
+  AVZ.luz=9999;avzLuzHasta(9999);respawnAt(C.tablero.x,0.17,C.tablero.z,st.face);
 }
 
 /* ---- un cuadro (lo llama updAvanzadas) ---- */

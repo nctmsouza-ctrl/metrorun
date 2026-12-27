@@ -245,7 +245,7 @@ function vestirCuerpo(K,voc,traje=0){
   if(!PR.VOC[voc]&&!cuerpoEntero(voc))voc="veterinario";
   if(K.voc===voc)return K;
   for(const m of [...K.piel||[],...K.sueltos||[]])m.parent.remove(m);
-  MANOS.saca(K);
+  MANOS.saca(K);K.flipG.visible=true; // lo que esperaba a su ropa (trajePone) ya no aplica: es otro cuerpo
   K.piel=[];K.sueltos=[];K.cuelga=K.espalda=K.M=null;K.voc=voc;K.traje=K.trajeQ=traje;K.clave=trajeClave(voc,traje);
   const sk=pielGLB(K,voc,traje);
   K.ag=false;

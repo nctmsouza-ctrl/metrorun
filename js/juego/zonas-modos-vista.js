@@ -18,9 +18,9 @@ function zmInstalar(){ // una vez, después de piezasInstalar
 // lo que pasó; true si era de aquí (la llama zonaSuceso)
 const ZM_DICE={purga:["fuga","BOTASTE PRESIÓN"],luz:["clang","VOLVIÓ LA LUZ"],revienta:["boom","REVENTÓ LA VÁLVULA · SE PERDIÓ PRESIÓN","#ff5060"],corte:["clava","SE CORTÓ LA LUZ · SUBE EL AUTOMÁTICO EN EL TABLERO","#ffb347"],pierde:["radio","SE PERDIÓ LA SEÑAL · GIRA LA ANTENA","#ffb347"]};
 function zmSuceso(e){
-  if(e.t==="gira"){sfx("clava",{v:0.5});tone(260+e.s*110,280+e.s*120,0.22,"sine",0.03+0.012*e.s);return true;}
+  if(e.t==="gira"){audEn(zonaPasoDe(ZONV.p)||st,45,v=>{sfx("clava",{v:0.5*v});tone(260+e.s*110,280+e.s*120,0.22,"sine",(0.03+0.012*e.s)*v);});return true;}
   const q=ZM_DICE[e.t];if(!q)return false;
-  if(q[0]==="fuga")_noiseBurst(0.9,2600,"highpass",0.8,0.12,900);else sfx(q[0]);
+  const s=zonaPasoDe(ZONV.p),D=e.t==="corte"&&s?.tablero||s||st;if(q[0]==="fuga")audEn(D,45,v=>_noiseBurst(0.9,2600,"highpass",0.8,0.12*v,900));else if(q[0]==="radio")sfx("radio");else sfxEn(q[0],D,45);
   if(q[2]||e.mio)toast(q[1],q[2]||"#83ffd7",true);return true;
 }
 // qué dice el panel: [qué se mide, cómo va, qué hacer]
@@ -41,12 +41,12 @@ function updModos(dt,t){
   if(ZMV.el.hidden===(cerca||frio))ZMV.el.hidden=!(cerca||frio);
   if(cerca){
     const [a,b,c]=zmTexto(p,s);wT(zmTit,s.nombre);wS(zmBarra,"width",pct(clamp(p.t/s.dura*100,0,100)));wT(zmQue,a);wT(zmVa,b);wT(zmNota,c);
-    if((ZMV.t-=dt)<0){
+    if((ZMV.t-=dt)<0)audDesde(s,()=>{
       ZMV.t=s.modo==="presion"?Math.max(0.16,0.9-0.75*p.q.v):0.5;
       if(s.modo==="mano"&&p.q.u)s.calla?_noiseBurst(0.5,3400,"bandpass",2.2,0.07,2900):sfx("clava",{v:0.35});
       else if(s.modo==="presion"&&p.q.v>0.4)tone(520+300*p.q.v,520+300*p.q.v,0.05,"square",0.012+0.02*p.q.v);
       else if(s.modo==="gira")p.q.s===ZMO_.gira.rumbos/2?tone(740,740,0.12,"sine",0.03):_noiseBurst(0.35,1800,"bandpass",0.8,0.045,1500);
-    }
+    });
   }else if(frio){
     wT(zmTit,D.nombre);wS(zmBarra,"width",pct(z.fr/D.fria.seg*100));wT(zmQue,"Frío");wT(zmVa,z.fr>0?"Quedan "+Math.ceil(z.fr)+" s":"Se entibió");wT(zmNota,z.fr>0?"Llega antes a la enfermería y rinde más":"Sirve igual, pero rinde menos");
   }

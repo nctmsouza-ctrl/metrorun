@@ -115,7 +115,7 @@ function tendidoRayo(e,p){
   for(let r=0;r<3;r++){const P=[],n=16;for(let i=0;i<n;i++){const u=i/(n-1),j=i&&i<n-1?Math.sin(u*Math.PI)*(r?1.5:0.7):0;P.push(new THREE.Vector3(lerp(o.x,p.x,u)+simRR(-1,1)*j,lerp(o.y,p.y+0.2,u)+Math.sin(u*Math.PI)*1.5+simRR(-1,1)*j*0.6,lerp(o.z,p.z,u)+simRR(-1,1)*j));}
     const L=tenHilo(n,r?0x3a78c8:0xb8e0ff,true);L.pon(P,r?0.03:0.08);scene.add(L);TENV.fx.push({L,t:0,T:0.2+r*0.09});}
   puff(p.x,p.y+0.4,p.z,22,0xffe0b0,7,4,12,0.3,CHISPA);puff(p.x,p.y+0.2,p.z,10,0x404040,3,2,6,1);
-  const v=clamp(1.2-Math.hypot(st.x-p.x,st.z-p.z)/70,0,1);if(v>0.03){sfx("chispa",{v:v*2});sfx("thunder",{v});}
+  const v=clamp(1.2-Math.hypot(st.x-p.x,st.z-p.z)/70,0,1);if(v>0.03){sfx("chispa",{v:v*2,en:p});sfx("rayo",{v,en:p});}
   const d=Math.hypot(st.x-p.x,st.z-p.z);if(d<14)st.shake=Math.max(st.shake||0,0.35*(1-d/14));
 }
 
@@ -214,7 +214,7 @@ function tendidoAnima(e,dt){
   if((a.acc==="chispazo"||a.acc==="derribado"&&Math.random()<0.3)&&Math.random()<0.4){h.cuerpo.getWorldPosition(_tW);puff(_tW.x+simRR(-2,2),_tW.y+simRR(0,3),_tW.z+simRR(-2,2),3,0xcfeaff,4,3,12,0.15);}
   tenLatigo(e,K,t);
   // zumbido de fondo: más fuerte cerca
-  if((m.hum=(m.hum??0)-dt)<0&&vivo){m.hum=1.1;const d=Math.hypot(st.x-B.x,st.z-B.z,st.y-B.y);if(d<55){const v=clamp(1-d/55,0,1);sfx("zumbido",{v:v*0.8,d:1.2});if((m.arr=(m.arr||0)+1)%7===3&&a.acc==="anda")sfx("arrullo",{v});}}
+  if((m.hum=(m.hum??0)-dt)<0&&vivo){m.hum=1.1;const d=Math.hypot(st.x-B.x,st.z-B.z,st.y-B.y);if(d<55){const v=clamp(1-d/55,0,1);sfx("zumbido",{v:v*0.8,d:1.2,en:e});if((m.arr=(m.arr||0)+1)%7===3&&a.acc==="anda")sfx("arrullo",{v,en:e});}}
 }
 // los hilos de corriente que saltan de la descarga a las costillas; más seguido mientras más cargado
 const _chP=Array.from({length:8},()=>new THREE.Vector3());

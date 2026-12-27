@@ -119,23 +119,29 @@ function conRed(r){
 }
 
 /* ---- lo que pasó ---- */
+const conVaron=()=>({x:conX(CN_.tren.lado),y:1.2,z:conZ(CN_.tren.d)});
+// la horda del túnel: rugen las que vienen, cada una desde donde está (en red, las que ya se ven)
+function conRugen(){
+  const L=()=>enemies.filter(e=>e.hp>0&&e.pes&&conDentro(e)).sort((a,b)=>Math.hypot(a.x-st.x,a.z-st.z)-Math.hypot(b.x-st.x,b.z-st.z));
+  for(let i=0;i<3;i++)audLuego(()=>{const e=L()[i];if(e&&!paused)sfxEn("grunido",e,90,1.6);},250+i*430);
+}
 function conSuceso(e){
   if(andenSuceso(e)||topoSuceso(e)||btvSuceso(e))return;const p=CON.p;
   switch(e.t){
     case"entra":rubenDice("co_entra");break;
     case"sitio":rubenDice("co_sitio",true);break;
-    case"ola":sfx("clamor",{v:0.9});rubenDice("co_ola",true);break;
+    case"ola":conRugen();rubenDice("co_ola",true);break;
     case"limpio":rubenDice("co_limpio",true);donDice("¿Se fueron? Golpeen dos veces si son gente.");break;
-    case"abre":sfx("clang");donDice("Washington Cáceres, conductor de la Línea 5. Me tienen aquí para que les mueva el tren. Disculpen la facha.");donDice("Uno de ustedes, Giuliano, me oyó golpear y dijo que volvía con más gente. ¿Viene atrás?");rubenDice("co_escolta",true);break;
-    case"cae":sfx("plaf");toast("DON WASHINGTON CAYÓ · LEVÁNTALO","#ff8a6a",true);donDice("¡Me dieron! ¡No me dejen aquí!",true);break;
+    case"abre":sfxEn("clang",conVaron(),60);donDice("Washington Cáceres, conductor de la Línea 5. Me tienen aquí para que les mueva el tren. Disculpen la facha.");donDice("Uno de ustedes, Giuliano, me oyó golpear y dijo que volvía con más gente. ¿Viene atrás?");rubenDice("co_escolta",true);break;
+    case"cae":sfxEn("plaf",CON.p.don.st,60);toast("DON WASHINGTON CAYÓ · LEVÁNTALO","#ff8a6a",true);donDice("¡Me dieron! ¡No me dejen aquí!",true);break;
     case"dePie":sfx("recoge");donDice("Ya, ya. He tenido peores lunes.");break;
     case"muere":rubenDice("co_muere",true);break;
     case"llega":sfx("recoge");donDice("Luz, gente y olor a sopa. Ya se me había olvidado.");rubenDice("co_pide",true);break;
     case"campo":rubenDice("co_campo",true);break;
-    case"toma":sfx("recoge");if(e.apaga){sfx("chispa",{v:0.9});rubenDice("co_quita",true);conductorGuardar();}else if(e.mio)rubenDice("co_zapata",true);if(!e.mio)toast(misNombre(e.j)+" LLEVA LA ZAPATA · CÚBRELO","#ffcf8a");break;
+    case"toma":sfx("recoge");if(e.apaga){avzEn("chispa",e.j,0.9);rubenDice("co_quita",true);conductorGuardar();}else if(e.mio)rubenDice("co_zapata",true);if(!e.mio)toast(misNombre(e.j)+" LLEVA LA ZAPATA · CÚBRELO","#ffcf8a");break;
     case"suelta":toast("LA ZAPATA QUEDÓ BOTADA","#ff8a5a",true);break;
-    case"entrega":sfx("clang");donDice(p.trato==="cambio"?"¿Se la cambiaron? Mire usted. A mí me llevaron sin preguntar.":"Esta es. Está tibia todavía. ¿Y ellos con qué se quedaron? No, no me digan.");if(e.listo)rubenDice("co_listo",true);break;
-    case"libre":sfx("rompe",{v:1.2});toast("CEDIÓ EL DERRUMBE","#83ffd7",true);if(e.listo)rubenDice("co_listo",true);break;
+    case"entrega":sfxEn("clang",conVaron(),60);donDice(p.trato==="cambio"?"¿Se la cambiaron? Mire usted. A mí me llevaron sin preguntar.":"Esta es. Está tibia todavía. ¿Y ellos con qué se quedaron? No, no me digan.");if(e.listo)rubenDice("co_listo",true);break;
+    case"libre":sfxEn("rompe",{x:conX(0),y:1,z:conZ(CN_.derrumbes[0])},90,0.9);toast("CEDIÓ EL DERRUMBE","#83ffd7",true);if(e.listo)rubenDice("co_listo",true);break;
     case"prueba":CON.tr=0.01;sfx("radio");donDice("Atención, pasajeros: este tren va a partir. No se apoyen en las puertas.");break;
     case"lista":if(enRed?e.xp:true)conPaga(e.xp||CN_.xp);break;
   }
@@ -200,7 +206,7 @@ function updConductor(dt){
   conBoca(p,dt,metro);
   // mantener la tecla: al soltarla, o al alejarse, se avisa
   const M=CON.mano;if(M&&(paused||useCur!==M.u||!(keys.KeyE||gpPrev[12]))){CON.mano=null;conHace("suelta");}
-  if(M&&(CON.puso-=dt)<=0){CON.puso=0.7;if(M.id!=="don")sfx("clava",{v:0.6});}
+  if(M&&(CON.puso-=dt)<=0){CON.puso=0.7;if(M.id!=="don")sfx("clava",{v:0.8});}
   G.derr.forEach((o,i)=>{o.count=Math.ceil(110*(1-p.derr[i]));o.visible=aca&&o.count>0;});
   conGente(p,dt,metro);
   // la zapata: en el mesón o botada; si la llevan, a la espalda
@@ -213,7 +219,7 @@ function updConductor(dt){
     else{z.position.set(w.x+Math.sin(s.face)*0.27,w.y+(s.sliding?0.6:1.12),w.z+Math.cos(s.face)*0.27);z.rotation.set(0,s.face,0.5);}
   });
   // mientras está encerrado, golpea los rieles: dos y dos
-  if(aca&&(p.fase===F.tunel||p.fase===F.sitio)&&(CON.golpe-=dt)<0){CON.golpe=7;const v=clamp(1.1-Math.abs(conD(st)-CN_.tren.d)/170,0.1,1);btvGolpes(v);}
+  if(aca&&(p.fase===F.tunel||p.fase===F.sitio)&&(CON.golpe-=dt)<0){CON.golpe=7;const v=clamp(1.1-Math.abs(conD(st)-CN_.tren.d)/170,0.1,1);audDesde(conVaron(),()=>btvGolpes(v));}
   // varado: baliza que parpadea y la última batería en ventanas y focos. Desde la prueba ya no está en el túnel, sino en el andén
   const poca=Math.sin(t*23)*Math.sin(t*3.1)<-0.55?0.1:0.32;
   G.varado.g.visible=aca&&p.fase<F.prueba;if(G.varado.g.visible)conTrenLuz(G.varado,poca,poca*1.6,t%1.3<0.35?3:0.15);
@@ -224,7 +230,7 @@ function conTren(dt,metro){
   const g=CON.g.tren,p=CON.p,z1=TREN_AN.z1,queda=p.fase===CON_FASE.hecha&&!(ciclo.alijo.viaje>0);
   if(CON.tr>0){
     const a=CON.tr,b=CON.tr+=dt,pasa=k=>a<k&&b>=k;
-    if(metro){if(pasa(3))sfx("tren",{v:1.2});if(pasa(11.5))sfx("clang");if(b>3&&b<11)st.shake=Math.max(st.shake||0,0.08);}
+    if(metro){const q={x:TREN_AN.x,y:TREN_AN.y+1,z:trenZ(b)};if([3,4.8,6.5,8].some(pasa))sfxEn("tren",q,110);if(pasa(9.2))sfxEn("fierros",q,70,1.6);if(pasa(11.5))sfxEn("clang",q,50);if(b>3&&b<11)st.shake=Math.max(st.shake||0,0.08);}
     g.visible=b>3;g.position.set(TREN_AN.x,TREN_AN.y,trenZ(b));
     const n=b<6&&Math.sin(b*41)<-0.2?0.15:1.3;conTrenLuz(CON.g.anden,n,n,0);
     if(b>12&&p.fase!==CON_FASE.prueba)CON.tr=0;return;
