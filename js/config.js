@@ -158,7 +158,8 @@ const CONFIG = {
     /* trepar por una escala (personajes-escala.js). peldanos, por escala (la de City Point y la del mall chico): y0 y paso, altura del primero y separación · sobra: m de escala sobre el techo · lejos: m del punto de la
        escala a los peldaños · mano, pie: altura media sobre los pies (m) · agarra: parte del camino que se queda tomado (0 a 0,5) · separa: m que se aleja el cuerpo · ancho: manos y pies al centro (m)
        suela, punta: tobillo sobre y detrás del peldaño · palma, muneca: lo mismo en la mano · toma: s en agarrarse · borde: al pasar arriba, por momento: muslo y rodilla izq y der, tronco (2), brazos, cara */
-    escala: { peldanos: [{ y0: 0.325, paso: 0.4, lejos: 0.45, sobra: 1.2 }, { y0: 0.367, paso: 0.36, lejos: 0.42, sobra: 1 }], mano: 1.4, pie: 0.3, agarra: 0.3, separa: 0.16, ancho: [0.17, 0.12],
+    escala: { fp: { ojo: 0.24, hombro: [0.19, -0.27, 0.02], sube: 0.5, guarda: 0.18 }, // en primera persona: cuánto se aleja el ojo · hombro respecto del ojo (al lado, alto, atrás) · desde cuánto más abajo llegan las manos (m) · s en guardar el arma
+      peldanos: [{ y0: 0.325, paso: 0.4, lejos: 0.45, sobra: 1.2 }, { y0: 0.367, paso: 0.36, lejos: 0.42, sobra: 1 }], mano: 1.4, pie: 0.3, agarra: 0.3, separa: 0.16, ancho: [0.17, 0.12],
       suela: 0.09, punta: 0.11, palma: 0.045, muneca: 0.05, toma: 0.18,
       borde: [[0, 0.6, 1.2, 1.1, 1.7, -0.1, -0.1, 1.9, 0.9, 1.9, 0.9, 0.2], [0.25, 0.5, 0.9, 1.6, 2, -0.45, -0.35, 0.5, 0.3, 0.5, 0.3, 0.45], [0.5, 1.5, 1.9, 1.4, 1.1, -0.5, -0.35, 0.2, 0.3, 0.6, 0.5, 0.4],
         [0.8, 0.7, 0.8, 0.3, 0.3, -0.25, -0.15, 0.5, 0.6, 0.6, 0.7, 0.1], [1, 0.75, 1.1, 0.5, 0.95, -0.35, -0.2, 0.3, 0.7, 0.4, 0.8, 0.2]] },
