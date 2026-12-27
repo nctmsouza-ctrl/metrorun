@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 18 KB, 134 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 7 KB, 64 líneas
+## js/config-volver.js — 7 KB, 65 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 14 KB, 125 líneas
@@ -1751,17 +1751,17 @@ _sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso_
 _lo que llega del servidor_
 `ENCV:5` `encHace:8` `encRed:13` `encEntregaA:16` `encLineas:18` `encInstalar:22` `encMalla:40` `encMonta:41` `encClava:56` `encDibuja:61` `ENC_DICE:82` `ENC_AVISO:89` `encSuceso:101` `encMapa:117` `updEnc:132`
 
-## js/juego/salida.js — 11 KB, 124 líneas
+## js/juego/salida.js — 12 KB, 127 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
-`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:59` `salTrae:69` `salMod:75` `salSirve:79` `salidaMuestra:89` `updSalida:118`
+`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:59` `salTrae:69` `salMod:75` `salSirve:79` `salidaMuestra:89` `updSalida:119`
 
 ## js/juego/racha-vista.js — 11 KB, 108 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
 `RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaToma:40` `rachaAlto:50` `BAUL:52` `baulParte:53` `rachaInstalar:68` `rachaMira:83` `rachaTiza:85` `rachaPinta:88` `updRacha:97`
 
-## js/juego/recibe-vista.js — 8 KB, 84 líneas
+## js/juego/recibe-vista.js — 10 KB, 99 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe_
-`RCB_:5` `RECV:6` `RES_:7` `updReservas:11` `recibeInstalar:16` `HOJ:24` `hojaInstalar:25` `updHoja:33` `hojaPinta:41` `recibeFrase:53` `recibeLlega:62` `recibePaso:69`
+`RCB_:5` `RECV:6` `RES_:7` `updReservas:11` `recibeInstalar:16` `hazInstalar:24` `HOJ:37` `hojaInstalar:38` `updHoja:47` `hojaPinta:55` `recibeFrase:67` `recibeLlega:76` `recibePaso:83`
 
 ## js/juego/dato-vista.js — 4 KB, 45 líneas
 _el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_
