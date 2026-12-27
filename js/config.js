@@ -122,7 +122,7 @@ const CONFIG = {
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
     // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho)
     // calma: con qué rapidez la saca al pararse o al bajar de una escala (1: como al cambiar)
-    cambio: { rodea: { principal: [0.5, 0.25, -0.05], secundaria: [0.42, -0.12, -0.05], cuerpo: [0.05, -0.05, -0.5], entre: [0.5, -0.05, -0.1] }, calma: 0.7, guarda: 0.19, pasa: 0.11, saca: 0.26, cuerpo: { principal: [0.03, -0.06, -0.3, 0.1, -0.1, 0.12], secundaria: [0.035, -0.12, -0.16, 0.08, -0.28, -0.14], cuerpo: [0.035, -0.12, 0.34, -0.06, -0.24, 0.1] } },
+    cambio: { rodea: { principal: [0.4, 0.62, -0.22], secundaria: [0.42, -0.12, -0.05], cuerpo: [0.05, -0.05, -0.5], entre: [0.5, -0.05, -0.1] }, calma: 0.7, guarda: 0.19, pasa: 0.11, saca: 0.36, espera: [0.3, 0.95], cuerpo: { principal: [0.035, 0.04, -0.42, 0.16, -0.16, 0.2], secundaria: [0.035, -0.12, -0.16, 0.08, -0.28, -0.14], cuerpo: [0.035, -0.12, 0.34, -0.06, -0.24, 0.1] } },
     // recargando: remata: s que sigue arriba al terminar · busca: rad que sube el cañón mientras la mano trae lo nuevo · muestra: rad que la ladea para ver por dónde carga · arma: cuánto acusa cada tirón · cuánto baja, se inclina y mira el arma; ladea y gira hacia la mano que busca. hunde, dobla, tuerce: tirón de cada paso [saca, mete, cierra]
     recarga: { remata: 0.36, busca: 0.16, muestra: 0.3, arma: 0.9, baja: 0.03, inclina: 0.14, mira: 0.34, ladea: 0.1, gira: 0.16, hunde: [0.008, 0.028, 0.012], dobla: [0.02, 0.05, 0.02], tuerce: [0.05, -0.05, -0.1] },
     // curándose: baja (m); se inclina, baja la cara, la ladea, gira y ladea el tronco (rad). pierna: se clava el inyector en el muslo izquierdo · tiron: lo que acusa el pinchazo [baja, dobla]
@@ -545,6 +545,9 @@ const CONFIG = {
           ["Arriba del todo, donde guardan los insumos. Por las comidas se llega a la otra parte de la escala.", "Si la escala se corta antes del final, busquen en ese piso por dónde se cayó el techo. Por ahí se sube."]],
         yaVista: ["Ya saben dónde está la doctora: en lo alto de City Point. Vuelvan por ella."],
         busca: ["Pregunten por ella en la farmacia de Chacabuco, al norponiente.", "Se fue a ver a unos heridos al Teatro, a los camarines.", "Buscaba vendas en City Point, en las consultas de encima de las tiendas.", "Está en el último piso de City Point con un herido, donde guardan los insumos."],
+        // por dónde se entra a cada lugar de los de arriba: [x, y, z], ahí lo marca el mapa · cerca: lo que se dice estando a menos de 32 m
+        hacia: [[-9.6, 0.15, -161.6], [66, 0.2, -175.8], [-13.2, 0.15, -107.5], [-20, 0.15, -111.5]],
+        cerca: ["Entren a la farmacia y miren el mesón. La doctora dejó algo escrito.", "Entren al Teatro por el costado, hasta los camarines.", "Busquen la escala que sube a las consultas. Tiene un papel pegado.", "Suban por el patio de comidas hasta el último piso."],
         // las que viven en el camino: [criatura, x, y, z, desde cuántos jugadores]
         guardia: [["atrasado", -9, 0.15, -156.5], ["apretados", -2, 0.15, -166], ["atrasado", 52, 0.2, -188], ["apretados", 66, 0.2, -188.4], ["atrasado", 62, 0.2, -194.4, 2],
           // City Point: su propio escuadrón (js/juego/pesadillas-citypoint.js), de a poco y cada vez más junto mientras se sube
@@ -750,6 +753,7 @@ const CONFIG = {
      así que cambiar el peso de un arma o su cartucho cambia su retroceso, y el orden entre armas se mantiene solo. */
   retroceso: {
     camara: 1,       // cuánto sube la mira y se mueve la vista
+    golpe: { ladea: 0.013, cabecea: 0.013, tercera: 0.45 }, // cuerpo a cuerpo: rad que la vista acompaña al brazo (por raíz de los kilos del arma), y qué parte en tercera persona
     modelo: 1,       // cuánto se mueven el arma, los brazos y el hombro
     dispersion: 1,   // cuánto se abre el tiro al disparar seguido
     balanceo: 1,     // vaivén del arma al caminar, girar y caer

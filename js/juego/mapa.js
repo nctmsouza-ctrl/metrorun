@@ -72,7 +72,7 @@ function drawMM(){const c=mmc,cx=70,cz=70;
   c.save();
   c.translate(cx,cz);
   c.rotate(-st.face+Math.PI);
-  c.fillStyle=MAPA.ocre;
+  c.fillStyle=MAPA.papel; // el ocre queda para lo que toca hacer
   c.beginPath();
   c.moveTo(0,5);
   c.lineTo(-3.5,-3);
@@ -101,14 +101,15 @@ bmCv.height=h;
   c.fillStyle=MAPA.fondo;
   c.fillRect(0,0,w,h);
   mapaPlanta(c,S,bmX(0),bmZ(0));
+  c.globalAlpha=0.55; // de fondo: que no le ganen a lo que toca
   for(const k of CAMPS){
     c.strokeStyle=k.temple?MAPA.oxido:lvColor(k.lvl);
-    c.lineWidth=k.temple?2.5:2;
+    c.lineWidth=k.temple?2:1.5;
     c.beginPath();
     c.arc(bmX(k.x),bmZ(k.z),Math.max(5,k.radius*S),0,6.283);
     c.stroke();
   }
-  c.lineWidth=1;
+  c.globalAlpha=1;c.lineWidth=1;
   c.fillStyle=MAPA.oxido;for(const f of FIRES)c.fillRect(bmX(f.x)-1.5,bmZ(f.z)-1.5,3,3);
   const letra=(px,peso)=>`${peso} ${Math.round(px*dpr)}px 'Barlow Condensed',Bahnschrift,sans-serif`;
   c.textAlign="center";c.strokeStyle="#000";c.lineJoin="round";
@@ -120,9 +121,12 @@ bmCv.height=h;
   // los de las misiones van siempre: una pasada en falso anota dónde caen y los lugares se acomodan alrededor
   // si dos avisos se montan, el segundo se corre a un lado o un renglón (corre: cuánto, por rótulo)
   const corre=new Map(),dichos=[],falso=F=>avisos(new Proxy({},{get:(o,k)=>k in F?F[k]:k==="measureText"?t=>c.measureText(t):k in o?o[k]:()=>{},set:(o,k,v)=>{o[k]=v;return true;}}));
-  const marca=(x,z,r)=>{if(r<16*dpr)puestos.push([x-r*0.7,z-r*0.7,x+r*0.7,z+r*0.7]);}; // ningún rótulo tapa una marca
+  const marca=(x,z,r)=>{if(r<16*dpr)puestos.push([x-r*0.85,z-r*0.85,x+r*0.85,z+r*0.85]);}; // ningún rótulo tapa una marca
   falso({arc:marca,strokeRect:(x,z,w,h)=>marca(x+w/2,z+h/2,w/2),fillText:t=>dichos.push(t)});
-  falso({fillText:(t,x,z)=>{const w=c.measureText(t).width+8*dpr,[a,b]=[[0,0],[-w/2,0],[w/2,0],[0,-17],[0,17],[-w/2,-17],[w/2,-17],[-w/2,17],[w/2,17],[0,-34],[0,34]].find(([a,b])=>cabe(x+a,z+(b-5)*dpr,w,16*dpr))||[0,0];corre.set(t+x+"|"+z,[a,b*dpr]);}});
+  // la que toca se acomoda primero, y si otro aviso marca el mismo punto no se repite el nombre
+  const lista=[];falso({fillText:(t,x,z)=>lista.push([t,x,z])});const toca=lista.find(q=>q[0].startsWith("AHORA"));
+  if(toca){lista.splice(lista.indexOf(toca),1);lista.unshift(toca);}
+  lista.forEach(([t,x,z])=>{if(toca&&t!==toca[0]&&Math.hypot(x-toca[1],z+44-toca[2])<14){corre.set(t+x+"|"+z,null);return;}const w=c.measureText(t).width+8*dpr,[a,b]=[[0,0],[-w/2,0],[w/2,0],[0,-17],[0,17],[-w/2,-17],[w/2,-17],[-w/2,17],[w/2,17],[0,-34],[0,34]].find(([a,b])=>cabe(x+a,z+(b-5)*dpr,w,16*dpr))||[0,0];corre.set(t+x+"|"+z,[a,b*dpr]);});
   for(const l of MAIPU_MAP.landmarks){
     if(dichos.some(t=>t.includes(l.name)))continue; // ya lo nombra una misión
     const [x,z]=punto(l),w=c.measureText(l.name).width+8*dpr,dz=[-14,16].find(d=>cabe(x,z+d*dpr,w,15*dpr));
@@ -134,15 +138,15 @@ bmCv.height=h;
     c.save();c.translate(bmX(x),bmZ(z));if(sur)c.rotate(-Math.PI/2);c.strokeText(t,0,4*dpr);c.fillText(t,0,4*dpr);c.restore();
   }
   c.font=letra(15,600);c.lineWidth=3*dpr;
-  for(const l of MAIPU_MAP.landmarks){const [x,z]=punto(l);c.fillStyle=MAPA.ocre;c.beginPath();c.arc(x,z,(l.id==="metro-pm01"?6:3.5)*dpr,0,6.283);c.fill();}
+  for(const l of MAIPU_MAP.landmarks){const [x,z]=punto(l);c.fillStyle=l.id==="metro-pm01"?MAPA.papel:MAPA.polvo;c.beginPath();c.arc(x,z,(l.id==="metro-pm01"?5.5:3)*dpr,0,6.283);c.fill();}
   c.fillStyle=MAPA.papel;for(const [t,x,z] of rotulos){c.strokeText(t,x,z);c.fillText(t,x,z);}
   c.lineWidth=3;
-  const pon=k=>(t,x,z)=>{const [a,b]=corre.get(t+x+"|"+z)||[0,0];c[k](t,x+a,z+b);};
+  const pon=k=>(t,x,z)=>{const q=corre.get(t+x+"|"+z);if(q===null)return;const [a,b]=q||[0,0];c[k](t,x+a,z+b);};
   avisos(new Proxy(c,{get:(o,k)=>k==="fillText"||k==="strokeText"?pon(k):typeof o[k]==="function"?o[k].bind(o):o[k],set:(o,k,v)=>{o[k]=v;return true;}}));c.lineWidth=1;
   c.save();
   c.translate(bmX(st.x),bmZ(st.z));
   c.rotate(-st.face+Math.PI);
-  c.fillStyle=MAPA.ocre;
+  c.fillStyle=MAPA.papel; // el ocre queda para lo que toca hacer
   c.strokeStyle="#000";
   c.beginPath();
   c.moveTo(0,10);
