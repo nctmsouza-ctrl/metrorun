@@ -46,8 +46,13 @@ diffuseColor.rgb*=.82+.4*vrN(vrM*2.7);vrInc=vec2(vrN(vrM*1.3)-.5,vrN(vrM*1.3+31.
 const VR_GL_TIE=`float a=vrN(vrM*.13)*.55+vrN(vrM*.9+5.)*.45;diffuseColor.rgb*=mix(.7,1.22,smoothstep(.25,.75,a));
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.98,.6),smoothstep(.58,.74,vrN(vrM*.3+70.))*.7);
 vrMoja=smoothstep(.42,.2,a)*.35;vrInc=vec2(vrN(vrM*1.1)-.5,vrN(vrM*1.1+31.)-.5)*.28;`;
-// solera: cada bloque con su tono; abajo, la línea de barro
-const VR_GL_SOL=`float a=vrH(vec2(floor(vrM.x),3.));diffuseColor.rgb*=.78+.4*a;diffuseColor.rgb*=mix(.6,1.,smoothstep(.0,.35,vUv.y+(vrN(vrM*3.)-.5)*.2));diffuseColor.rgb*=.85+.3*vrN(vrM*.6);`;
+// solera: cada bloque con su tono y los cantos comidos. En la cuneta (v bajo .14) se junta barro que tapa la zarpa a tramos, y trepa por la cara con musgo
+const VR_GL_SOL=`float a=vrH(vec2(floor(vrM.x),3.)),v=vUv.y;diffuseColor.rgb*=.74+.4*a;diffuseColor.rgb*=.8+.36*vrN(vrM*.6);
+float sa=smoothstep(.62,.7,vrN(vec2(vrM.x*7.,v*9.))*.6+vrN(vec2(vrM.x*23.,v*31.))*.4+.14*(1.-smoothstep(.0,.1,abs(v-.57)))-.08*step(.3,a))*step(.2,v);
+diffuseColor.rgb*=1.-sa*(.2+.3*vrN(vec2(vrM.x*46.,v*40.)));
+float su=vrN(vec2(vrM.x*.8,7.))*.6+vrN(vec2(vrM.x*3.1,v*3.))*.4,ba=1.-smoothstep(.04,.2+.34*su,v+(vrN(vec2(vrM.x*13.,v*21.))-.5)*.16);
+vec3 lo=mix(vec3(.21,.175,.125),vec3(.15,.165,.08),smoothstep(.5,.72,vrN(vec2(vrM.x*.7+40.,v*3.))))*(.65+.7*vrN(vec2(vrM.x*31.,v*27.)));
+diffuseColor.rgb=mix(diffuseColor.rgb,lo,ba*smoothstep(.2,.55,su)*.8);vrLiso=ba*.5;vrMoja=ba*.15;`;
 // calzada: paños de distinta edad, trizaduras en malla, aceite y charcos anchos
 const VR_GL_ASF=`float l0=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv*.37+.21).rgb*diffuse,.35);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv,4.).rgb*diffuse,.6);
 vec2 vrC=floor(vrM/vec2(9.,5.5));float a=vrH(vrC),n=vrN(vrM*.11)*.6+vrN(vrM*.5+8.)*.4;
@@ -149,7 +154,9 @@ function vrSector(){const [X0,X1,Z0,Z1]=[-300,260,-250,290],nx=X1-X0,nz=Z1-Z0,W=
   for(const [x0,x1,z0,z1,t] of VR.losas){for(let j=Math.max(0,Math.round(z0)-Z0);j<Math.min(nz,Math.round(z1)-Z0);j++)for(let i=Math.max(0,Math.round(x0)-X0);i<Math.min(nx,Math.round(x1)-X0);i++)if(!M[j*nx+i])M[j*nx+i]=t;}
   const v=(i,j)=>(E(i-1,j-1)+E(i,j-1)+E(i-1,j)+E(i,j))/4-0.5,D=(x,z)=>{const u=x-X0,w=z-Z0,i=Math.floor(u),j=Math.floor(w),a=u-i,b=w-j;return (v(i,j)*(1-a)+v(i+1,j)*a)*(1-b)+(v(i,j+1)*(1-a)+v(i+1,j+1)*a)*b;};
   const K=[null,VR_SUELO[1],["PZ_PAR",VR.COL.plaza]],corta=new Uint8Array(nx*nz);
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const t=M[j*nx+i];if(!t)continue;const x=X0+i,z=Z0+j,N=[[x,z+1,v(i,j+1)],[x+1,z+1,v(i+1,j+1)],[x+1,z,v(i+1,j)],[x,z,v(i,j)]];if(N.every(n=>n[2]>0))continue;corta[j*nx+i]=1;
+  // en los escalones de una diagonal el borde pasa también por la celda de afuera: si no se dibuja, la solera queda con hoyos
+  const vec=(i,j)=>{if(E(i,j)||!i||!j||i===nx-1||j===nz-1)return 0;const k=j*nx+i;return M[k-1]||M[k+1]||M[k-nx]||M[k+nx]||0;};
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const t=M[j*nx+i]||vec(i,j);if(!t)continue;const x=X0+i,z=Z0+j,N=[[x,z+1,v(i,j+1)],[x+1,z+1,v(i+1,j+1)],[x+1,z,v(i+1,j)],[x,z,v(i,j)]];if(N.every(n=>n[2]>0))continue;corta[j*nx+i]=1;
     const P=vrCorta(N,0,9);if(P.length)vrPiso(K[t],P,VR_Y);const b=vrBorde(N,0);if(b)vrSolera(b[0],b[1],D,!enHoyo(CONFIG.cityPoint.hoyo,b[0][0],b[0][1])&&!vrPozo(b[0]));}
   ljRects(nx,nz,(i,j)=>corta[j*nx+i]?0:M[j*nx+i],(a,b,c,e,t)=>vrPiso(K[t],[[X0+a,Z0+e],[X0+b,Z0+e],[X0+b,Z0+c],[X0+a,Z0+c]],VR_Y));
 }
