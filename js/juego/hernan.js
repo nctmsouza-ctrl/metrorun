@@ -54,7 +54,7 @@ function herPaso(p,dt,js,ev){
   if(p.r.medica.trato==="carga"&&q.f===RESC_FASE.casa&&h.e===HER_E.queda)h.e=HER_E.cama; // partida guardada: ya estaba en la camilla
   if(h.e===HER_E.brazos){
     const j=js.find(k=>misId(k)===h.j),s=j&&j.st;
-    if(!j||s.hp<=0||s.inmovil||h.pm&&!enMetro(j))ev.push(herBaja(h,j,true)); // cayó, se fue, o iba a sacarlo de nuevo a la calle
+    if(!j||j.ausente||s.hp<=0||s.inmovil||h.pm&&!enMetro(j))ev.push(herBaja(h,j,true)); // cayó, se fue, se le cortó la conexión o iba a sacarlo de nuevo a la calle
     else if(s.onGround&&s.trepa==null)Object.assign(h,{x:s.x,y:s.y,z:s.z,pm:enMetro(j)}); // el último suelo firme: ahí queda si lo deja
   }
   if(h.pm||!(q.f===RESC_FASE.adios&&!q.trato||q.f===RESC_FASE.sigue&&herVa(q)))return;

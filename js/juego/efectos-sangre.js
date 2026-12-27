@@ -51,11 +51,15 @@ const SANGRE=(function(){
     mG.instanceColor.needsUpdate=true;vivas=1;
     // el reventón: una nube sale hacia quien disparó, donde se ve, y las demás siguen la bala
     const mx=camera.matrixWorld.elements,de=d[0]*mx[0]+d[2]*mx[2],cruza=Math.abs(de)>0.45,giro=cruza?Math.atan2(0.25,de):Math.random()*6.283,cx=camera.position.x-x,cz=camera.position.z-z,cl=Math.hypot(cx,cz)||1; // hacia dónde va el golpe visto en la pantalla · cruza: pasó de lado (un fierro), y la sangre se va con él
-    const roc=col===S.color?S.rocio[0]:col===S.oscura?S.rocio[1]:col,nr=k>1.3?4:2;
-    for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%2?1:-1,q=h<0?0.16:-0.1*i;r.s.material.color.setHex(roc);if(h<0)r.s.material.color.multiplyScalar(1.7);r.tx=h<0?TXR[Math.random()*3|0]:null;r.s.material.map=r.tx?r.tx[0]:TX_HUMO;r.o=h<0?1:cruza?0.12:0.2;r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-0.5,0.5):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-0.03,0.03)*k,y+al(-0.03,0.05)*k,z+cz/cl*q+al(-0.03,0.03)*k);
-      r.t=r.d=h<0?al(0.26,0.38):al(0.1,0.16);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?cruza?2:1.35:0.8)*esc;{const s=cruza&&h<0?1:h;const f=h<0&&!cruza?0.4:1;r.v=[d[0]*al(0.5,1.6)*s*f,al(0.1,0.6),d[2]*al(0.5,1.6)*s*f];};r.s.visible=true;}
+    const roc=col===S.color?S.rocio[0]:col===S.oscura?S.rocio[1]:col,nr=k>1.3?6:4;
+    for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%3===1?1:-1,ab=h<0?al(0.55,1.15):1,q=h<0?0.16:-0.1*i;r.s.material.color.setHex(roc);if(h<0)r.s.material.color.multiplyScalar(1.7);r.tx=h<0?TXR[Math.random()*3|0]:null;r.s.material.map=r.tx?r.tx[0]:TX_HUMO;r.o=h<0?1:cruza?0.12:0.2;r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-0.5,0.5):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-0.03,0.03)*k,y+al(-0.03,0.05)*k,z+cz/cl*q+al(-0.03,0.03)*k);
+      r.t=r.d=h<0?al(0.26,0.38):al(0.1,0.16);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?cruza?2:1.35:0.8)*esc*ab;{const s=cruza&&h<0?1:h;const f=h<0&&!cruza?0.4:1;const la=h<0?al(-0.9,0.9):0;r.v=[d[0]*al(0.5,1.6)*s*f-d[2]*la,al(-0.2,0.9),d[2]*al(0.5,1.6)*s*f+d[0]*la];};r.s.visible=true;}
     muro(x+d[0]*0.3,y,z+d[2]*0.3,d,col,Math.min(1.5,k));
   }
+  // hilo que sale de una herida abierta: gotas pesadas, sin nube
+  function chorrea(x,y,z,vx,vz,esc){if(efectosMudos||!S.activa||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos*0.5)return;const p0=piso(x+vx*0.4,z+vz*0.4,y);
+    for(let i=0;i<4;i++){const g=G[ig++%NG];g.t=1.6;g.r=(0.0035+0.008*Math.random()**3)*esc;g.col=S.oscura;g.deja=i===0;g.piso=p0;g.p[0]=x+al(-0.05,0.05)*esc;g.p[1]=y;g.p[2]=z+al(-0.05,0.05)*esc;g.v[0]=vx+al(-0.25,0.25);g.v[1]=al(-0.2,0.6);g.v[2]=vz+al(-0.25,0.25);mG.setColorAt((ig-1)%NG,_c.setHex(S.oscura));}
+    mG.instanceColor.needsUpdate=true;vivas=1;}
   // una gota sola en el suelo que hay bajo (x,y,z)
   function gotea(x,y,z,tam,col){const p=piso(x,z,y);if(p>-50&&y-p<1.5)mancha(x,p,z,0,1,0,tam,col);}
   // el que quedó tirado se desangra: un charco que crece de a poco bajo el pecho
@@ -76,5 +80,5 @@ const SANGRE=(function(){
       mG.instanceMatrix.needsUpdate=true;}
     for(const d of D){let c=false;for(let i=0;i<ND;i++){const m=d.L[i];if(!(m.t>0))continue;m.t-=dt;const e=m.t<=0?0:m.e*(m.c?1-0.8*Math.max(0,1-(m.d-m.t)/m.c)**2:Math.min(1,0.55+(m.d-m.t)*5))*Math.min(1,m.t/1.5);if(Math.abs(e-m.T)<1e-4&&m.t>0)continue;m.T=e;c=true;d.M.setMatrixAt(i,e?_m.compose(m.p,m.q,_s.set(e,e,1)):_0);}if(c)d.M.instanceMatrix.needsUpdate=true;}
   }
-  return {tiro,salpica,charco,gotea,marca,upd,_:{G,D,mk}};
+  return {tiro,salpica,chorrea,charco,gotea,marca,upd,_:{G,D,mk}};
 })();

@@ -59,7 +59,7 @@ function misionSuceso(m,e){
   if(e.t==="no"){if(mio)m==="torre"?avzNo(e.por):toast(EV_NO[e.por],"#ffb347");return;}
   if(e.t==="corta"&&mio&&MJ.g&&MJ.dueno===m)minijuegoCerrar();
   if(!mio&&["carga","falla","vano","corta","ahogo","deja"].includes(e.t))return; // esto solo le importa a quien le pasó
-  if(e.t==="deja"){toast("BATERÍA EN EL SUELO","#e8dcc0",true);sfx("clava");return;}
+  if(e.t==="deja"){avzDejo();return;}
   (m==="torre"?avzContar:evContar)([{...e,q}]);
 }
 // el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
