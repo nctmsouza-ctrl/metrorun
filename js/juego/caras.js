@@ -78,7 +78,7 @@ float caPelos(vec2 p,vec2 g,float fino){vec2 u=vec2(dot(p,vec2(-g.y,g.x)),dot(p,
 float caRaiz(vec2 p,vec2 g,float f){vec2 u=vec2(dot(p,vec2(-g.y,g.x)),dot(p,g)*.42)*f,i=floor(u);float s=0.;for(int k=0;k<2;k++){vec2 j=i+vec2(float(k),0.);vec2 q=u-j-vec2(caR(j),.25+.5*caR(j+5.));q.x+=q.y*(caR(j+9.)-.5)*.6;s=max(s,smoothstep(.20,.08,abs(q.x))*smoothstep(.45,.25,abs(q.y))*step(.25,caR(j+3.)));}return s;}
 void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 M){
 #ifdef CABEZA
- bool nu=caP.w>2.5&&caP.w<3.5;
+ const bool nu=true;if(caP.w>3.5)return;
 #else
  const bool nu=false;
 #endif
@@ -207,7 +207,7 @@ function peloPone(g,id){
 }
 // cuelga los mechones del cuerpo K, con los mismos huesos de su malla m; se van cuando m pasa a su versión liviana
 function peloViste(K,m){
-  const {pelo,corte}=m.geometry.userData,L=m.geometry.userData.lodG,ver=m.onBeforeRender,hs=[];if(!pelo&&!corte)return;
+  const {pelo,corte}=m.geometry.userData,L=m.geometry.userData.lodG,ver=m.onBeforeRender,hs=cabezaViste(K,m);if(!pelo&&!corte&&!hs.length)return;
   const cuelga=(G,mat,som)=>{const h=new THREE.SkinnedMesh(G,mat);h.bind(m.skeleton,m.bindMatrix);h.frustumCulled=false;h.castShadow=som;h.receiveShadow=true;h.userData.pelo=true;m.add(h);hs.push(h);};
   if(corte)cuelga(corte.g,corteMat(corte.n),true);if(pelo)cuelga(pelo,peloMat(),false);
   if(L)m.onBeforeRender=(...a)=>{ver.apply(m,a);const v=L.indexOf(m.geometry)<1;for(const h of hs)h.visible=v;};

@@ -110,7 +110,11 @@ CAB_V2=`
 CAB_F=`varying vec2 caF;varying float caCi,caPl,caRz;uniform sampler2D cabT;uniform vec3 cabM,cabH;uniform vec4 cabP;
 // derivadas y foto se leen una vez, fuera de toda rama: dentro de un «if», Direct3D (Windows) desarma todas las ramas y el programa se vuelve enorme de compilar y de dibujar
 vec2 cabDx,cabDy;vec3 cabSx,cabSy,cabTx;float cabE;
-void cabLee(vec3 vp){cabDx=dFdx(caF);cabDy=dFdy(caF);cabSx=dFdx(vp);cabSy=dFdy(vp);cabTx=texture2D(cabT,caF).rgb;vec3 a=abs(dFdx(caP.xyz))+abs(dFdy(caP.xyz));cabE=a.x+a.y;}
+void cabLee(vec3 vp){cabDx=dFdx(caF);cabDy=dFdy(caF);cabSx=dFdx(vp);cabSy=dFdy(vp);
+#ifdef CAB_PIEL
+ cabTx=texture2D(cabT,caF).rgb;
+#endif
+ vec3 a=abs(dFdx(caP.xyz))+abs(dFdy(caP.xyz));cabE=a.x+a.y;}
 // una pestaña por casilla, más fina hacia la punta. De lejos queda la sombra de la raíz
 float cabPestana(vec2 p){float k=p.x*900.+p.y*1.6*sin(p.x*300.),i=floor(k),e=900.*(abs(cabDx.x)+abs(cabDy.x))+1.6*(abs(cabDx.y)+abs(cabDy.y));if(e>.9)return step(p.y,.30);float la=.5+.5*caR(vec2(i,3.));return step(abs(k-i-.5+.3*(caR(vec2(i,9.))-.5)),.40*(1.-p.y/la))*step(p.y,la);}
 float cabL(vec2 u){return dot(textureLod(cabT,u,1.).rgb,vec3(.35,.5,.15));}
@@ -152,3 +156,38 @@ bool cabResto(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
  else cabOjo(c,ru,n,M,ve);
  return true;}
 `.replace("_RF_",CONFIG.caras.piel.foto.toFixed(4)).replace("_AT_",CONFIG.ojos.mira.ati.toFixed(3)).replace("_IR_",CONFIG.caras.iris.toFixed(3));
+
+/* ---- las dos partes ---- */
+// La cabeza va aparte del cuerpo, en dos mallas con los mismos puntos y huesos: piel (con el cuello) y resto (ojos, dientes, boca, pestañas).
+// Cada una lleva su programa, corto. En uno solo con la ropa, Direct3D (Windows) no alcanzaba a armarlo y la tarjeta se caía: pantalla en blanco
+function cabezaParte(g,id){
+  const u=g.userData,c=u.cabeza;if(!c)return;const J=g.index.array,C=g.attributes.cvCara.array,L={cuerpo:[],piel:[],resto:[]},e=u.extras;let cr=e.cristal;
+  for(let t=0;t<J.length;t+=3){const w=J[t]<c.desde?0:C[J[t]*4+3],q=!w?L.cuerpo:w<3.5||w>9.5?L.piel:L.resto;if(w&&cr!=null&&t<e.cristal)cr-=3;q.push(J[t],J[t+1],J[t+2]);}
+  if(cr!=null)u.extras={...e,cristal:cr};const ix=a=>new THREE.BufferAttribute(new J.constructor(a),1);g.setIndex(ix(L.cuerpo));
+  c.partes=["piel","resto"].map(k=>{const p=new THREE.BufferGeometry();for(const n in g.attributes)if(n!=="uv")p.setAttribute(n,g.attributes[n]);p.setIndex(ix(L[k]));p.boundingSphere=g.boundingSphere;p.userData={parte:k,huesos:u.huesos,img:u.img,mat:cabezaMat(g,id,k)};return p;});
+}
+function cabezaMat(g,id,k){
+  const m=new THREE.MeshStandardMaterial({roughness:CONFIG.caras.piel.base,metalness:0,envMapIntensity:0.6}),piel=k==="piel",P=CONFIG.ojos.piel,E=TRAMA.espe[2].toFixed(3),po=TRAMA.poro;
+  m.onBeforeCompile=sh=>{
+    Object.assign(sh.uniforms,{trT:TRAMA.tex,cvBrillo:{value:0},cvBorde:{value:TRAMA.borde},cvRopa:{value:ROPA.neutra},cvTope:ROPA.tope,cvSat:ROPA.sat,cvCinta:ROPA.cinta},ojosDe(id),caraDe(id),cabezaDe(id,g));
+    sh.vertexShader=OJOG_V+CARA_V+CAB_V+OJO_GLSL.replace("float ojB=0.;","")+TRAMA_V+sh.vertexShader.replace("#include <skinnormal_vertex>",`#include <skinnormal_vertex>
+ trP=position;trN=normal;caP=cvCara;
+ #ifdef USE_SKINNING
+  trM=mat3(normalMatrix)*mat3(skinMatrix);
+ #else
+  trM=mat3(normalMatrix);
+ #endif`+OJOG_V2).replace("#include <begin_vertex>",CARA_V2+CAB_V2);
+    pielLuz(sh);
+    const [a,b]=CARA_F.split("void caPiel("),ojos=OJOG_F.slice(0,OJOG_F.indexOf("// ¿está"));
+    sh.fragmentShader="#define CABEZA\n"+(piel?"#define CAB_PIEL\n":"")+"varying vec3 trP,trN;varying mat3 trM;float trE=1.;\n"+PIEL_TONO+TRAMA_TEX+a+ojos+CAB_F+(piel?"void caPiel("+b:"")+carneLuz(sh.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\ncabLee(-vViewPosition);\n"+(piel?`caPx=fwidth(caP.x)+fwidth(caP.y);
+ {vec3 w=pow(abs(normalize(trN)),vec3(4.));w/=w.x+w.y+w.z;vec4 f=trama(trP/${po.toFixed(3)},w,4.),h=trama(trP/${(po*4.3).toFixed(3)}+.37,w,4.);roughnessFactor=clamp(roughnessFactor-f.w*.2-h.w*.12,.3,1.);
+  normal=normalize(normal+trM*(f.xyz*.22+h.xyz*.12));trE=${E};cvCarne=${P.fuerza.toFixed(3)};cvGrasa=${P.grasa.toFixed(3)}*(.75+h.w);
+  cabPiel(diffuseColor.rgb,normal,-vViewPosition);caPiel(diffuseColor.rgb,roughnessFactor,normal,cvGrasa,ojP,trM);diffuseColor.rgb=pielTono(diffuseColor.rgb);}`:`trE=${E};if(cabResto(diffuseColor.rgb,roughnessFactor,normal,trM,vViewPosition)){if(caP.w<7.5)totalEmissiveRadiance=vec3(0.);cvCarne=ojB>0.||caP.w>4.5&&caP.w<6.5?0.:.2*(1.-ojB);}
+ trE=mix(trE,1.,ojB);if(ojB<=0.)diffuseColor.rgb=pielTono(diffuseColor.rgb);`))
+      .replace("vec3 totalDiffuse =","reflectedLight.directSpecular*=trE;reflectedLight.indirectSpecular*=trE;\nvec3 totalDiffuse =")).replace("vec3 totalDiffuse =",(piel?"":OJO_SUMA)+"vec3 totalDiffuse =");};
+  m.customProgramCacheKey=()=>"cabeza "+k;return m;
+}
+// cuelga las dos partes del cuerpo K en su malla m; devuelve las mallas (peloViste, caras.js, las esconde de lejos)
+function cabezaViste(K,m){
+  return (m.geometry.userData.cabeza?.partes||[]).map(p=>{const h=new THREE.SkinnedMesh(p,p.userData.mat);h.bind(m.skeleton,m.bindMatrix);h.frustumCulled=false;h.castShadow=h.receiveShadow=true;h.userData.parte=p.userData.parte;ojosMalla(h,K);m.add(h);return h;});
+}
