@@ -118,12 +118,12 @@ function encMapa(c,X,Z,grande){
   if(!ciclo.on||red.duelo||introActiva(INT.p))return;
   for(const o in ENC_.lista){
     const q=encDe(ciclo.alijo,o),p=ENCV.p[o];if(!q||!p.k||p.n!==(ciclo.alijo.enc[o]||0))continue;
-    const sigue=ciclo.alijo.sigue==="e:"+o;
+    const sigue=mapaToca("e:"+o);
     encMetas(p,q,o).forEach((s,i)=>{
-      if(s.x===undefined||!grande&&!sigue&&Math.hypot(s.x-st.x,s.z-st.z)>60)return;
-      const x=X(s.x),z=Z(s.z),r=grande?7:4;
-      if(s.r){const R=Math.abs(X(s.x+s.r)-x);c.save();c.beginPath();c.arc(x,z,R,0,6.3);c.fillStyle="rgba(214,168,60,.16)";c.fill();c.strokeStyle=MAPA.papel;c.lineWidth=grande?2.5:1.5;c.stroke();c.restore();}
-      else for(const [k,d] of [["#000",r+2],[MAPA.ocre,r]]){c.fillStyle=k;c.beginPath();c.arc(x,z,d,0,6.3);c.fill();}
+      if(s.x===undefined||!grande&&!sigue&&Math.hypot(s.x-st.x,s.z-st.z)>(s.r||60))return; // la zona de otro encargo, solo si uno está adentro
+      const x=X(s.x),z=Z(s.z);
+      if(s.r){const R=Math.abs(X(s.x+s.r)-x);c.save();c.beginPath();c.arc(x,z,R,0,6.3);c.fillStyle=sigue?"rgba(214,168,60,.16)":"rgba(236,230,214,.1)";c.fill();c.strokeStyle=sigue?MAPA.ocre:MAPA.papel;c.lineWidth=grande?2.5:1.5;c.stroke();c.restore();}
+      else(sigue?mapaMeta:mapaOtra)(c,x,z,grande?1.7:1);
       if(grande&&!i){const t=OFI_[o].nombre.toUpperCase()+" · "+s.nombre;c.fillStyle=MAPA.papel;c.strokeText(t,x,z-13);c.fillText(t,x,z-13);}
     });
   }

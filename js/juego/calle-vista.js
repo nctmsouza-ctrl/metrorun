@@ -118,11 +118,10 @@ function calMapa(c,X,Z,grande){
   c.save();
   if(f.zona){
     const [zx,zz,zr]=f.zona,x=X(zx),z=Z(zz),r=Math.abs(X(zx+zr)-x);
-    c.fillStyle=MAPA.ocre;c.globalAlpha=0.1;c.beginPath();c.arc(x,z,r,0,6.283);c.fill();
-    c.globalAlpha=0.75;c.strokeStyle=MAPA.ocre;c.lineWidth=grande?2:1.2;c.setLineDash(grande?[9,7]:[4,4]);c.stroke();
+    c.fillStyle=MAPA.papel;c.globalAlpha=0.08;c.beginPath();c.arc(x,z,r,0,6.283);c.fill();
+    c.globalAlpha=0.75;c.strokeStyle=MAPA.papel;c.lineWidth=grande?2:1.2;c.setLineDash(grande?[9,7]:[4,4]);c.stroke();
   }else{
-    const [wx,wz]=f.p?[CALV.q.x,CALV.q.z]:[f.caja[0],f.caja[2]],x=X(wx),z=Z(wz),r=grande?6:3.5;
-    c.fillStyle="#000";c.beginPath();c.arc(x,z,r+1.5,0,6.283);c.fill();c.fillStyle=MAPA.ocre;c.beginPath();c.arc(x,z,r,0,6.283);c.fill();
+    const [wx,wz]=f.p?[CALV.q.x,CALV.q.z]:[f.caja[0],f.caja[2]],x=X(wx),z=Z(wz);mapaOtra(c,x,z,grande?1.7:1);
     if(grande){const t=f.p?calNombre(f).toUpperCase():"SEÑAL SIN NOMBRE";c.strokeText(t,x,z-12);c.fillText(t,x,z-12);}
   }
   c.restore();

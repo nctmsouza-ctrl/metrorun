@@ -98,9 +98,7 @@ function rescMapa(c,X,Z,grande){
   for(const o in RESCV.p.q){
     const q=RESCV.p.q[o];if(q.f===RESC_FASE.casa)continue;
     if(RESCV.p.r[o]&&!RESCV.p.r[o].vista){if((TABV.aqui||TABV.sigue)?.id!=="r:"+o)rastroMapa(c,X,Z,grande,o);continue;}
-    const x=X(q.x),z=Z(q.z),r=grande?6:3.5;
-    c.fillStyle="#000";c.beginPath();c.arc(x,z,r+1.5,0,6.283);c.fill();
-    c.fillStyle=MAPA.papel;c.beginPath();c.arc(x,z,r,0,6.283);c.fill();
+    const x=X(q.x),z=Z(q.z);mapaOtra(c,x,z,grande?1.7:1);
     if(grande){const t=OFI_[o].nombre.toUpperCase()+", "+OFI_[o].oficio.toUpperCase();c.strokeText(t,x,z-12);c.fillText(t,x,z-12);}
   }
 }
