@@ -71,8 +71,10 @@ function conJugador(S,f){
 }
 const PREP_MAPAS=["map","normalMap","roughnessMap","metalnessMap","emissiveMap","alphaMap"];
 // arma los programas de o y se cumple cuando están todos. compileAsync de Three espera solo el último de cada material, y uno que sirve para mallas sueltas y repetidas tiene dos: el otro trababa el primer cuadro
-function compila(o,S=null){
-  renderer.compile(o,camera,S);let L=renderer.info.programs.filter(p=>!p.visto);
+// aparte: los pesados (caras nuevas) se esperan solos; así nadie más queda esperándolos
+function compila(o,S=null,aparte=false){
+  const de=aparte&&new Set(renderer.info.programs);renderer.compile(o,camera,S);if(aparte)for(const p of renderer.info.programs)if(!de.has(p))p.aparte=true;
+  let L=renderer.info.programs.filter(p=>!p.visto&&(aparte||!p.aparte));
   return new Promise(ok=>{const f=()=>{const t=performance.now();
     L=L.filter(p=>{if(!p.program)return false;if(performance.now()-t>6||!p.isReady())return true;p.getUniforms();p.getAttributes();p.visto=true;return false;}); // preguntar por sus datos también detiene: aquí, de a pocos
     if(L.length)setTimeout(f,10);else{puertaAbre(o,S||o);ok();}};f();});
@@ -89,15 +91,15 @@ async function compilaTramos(S,en){
   await en(()=>compila(nada,S));for(const [m,s] of v)for(const k of s)puertaPone(PUERTA.ya,m,k); // solo lo pedido aquí: lo que llegó a la escena mientras tanto tiene su propia espera
 }
 // los programas de o para dibujarlo en S
-const programas=(o,S=scene,tope=15000)=>SIN_DIBUJO?Promise.resolve():Promise.race([conJugador(S,()=>compila(o,S)),espera_(tope)]); // si la tarjeta no avisa, sigue igual
+const programas=(o,S=scene,tope=15000,aparte=false)=>SIN_DIBUJO?Promise.resolve():Promise.race([conJugador(S,()=>compila(o,S,aparte)),espera_(tope)]); // si la tarjeta no avisa, sigue igual
 // malla suelta con esa geometría, solo para prepararla: el programa de una malla con huesos es otro
 function prepMalla(g,m){const o=new THREE.SkinnedMesh(g,m);o.receiveShadow=true;o.bind(new THREE.Skeleton((g.userData.huesos||[0]).map(()=>new THREE.Bone())),new THREE.Matrix4());return o;}
 // deja en la tarjeta las imágenes y los programas de o (grupo o malla, con o sin escena) para dibujarlo en S. Se cumple cuando ya no trabaría nada
-async function prepara(o,S=scene,ya=false,tope=undefined){
+async function prepara(o,S=scene,ya=false,tope=undefined,aparte=false){
   if(SIN_DIBUJO)return;
   const T=new Set();o.traverse(m=>{for(const q of [].concat(m.material||[]))for(const k of PREP_MAPAS)if(q[k]?.image)T.add(q[k]);});
   await Promise.all([...T].map(t=>texturaSube(t,ya)));
-  await programas(o,S,tope);
+  await programas(o,S,tope,aparte);
 }
 // los del postproceso: sin esto los armaba el primer cuadro del menú
 function postProgramas(){

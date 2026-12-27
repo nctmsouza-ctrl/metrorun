@@ -5,11 +5,14 @@
    Persona nueva: una línea aquí. Script clásico; va después de config-ojos.js. */
 "use strict";
 CONFIG.caras={
+  bigote:{hebras:1500,medio:0.034,largo:[0.010,0.018],ancho:0.0028,alza:0.0032}, // hebras, hasta dónde llega a cada lado y medidas (m), cuánto se levanta de la piel
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
+  junta:0.92, // cuánto se cierran los labios en reposo
+  gorro:0.023, // a cuánto del cráneo queda la copa de gorros y jockeys (m): menos es más ajustado
   asimetria:0.45,globo:1,iris:0.47,abren:[0.74,0.90], // cuánto difiere un lado de la cara del otro · tamaño del globo del ojo y del iris (en radios) · entre cuánto y cuánto abren los párpados (en radios)
-  piel:{relieve:1,brillo:0.62,base:0.58,foto:0.0012},   // cuánto se marcan arrugas y pliegues · aspereza de la cara (menos = más grasa) · base: la del cuello y las orejas
-  // cabezas de cabeza.js, apagadas: se prenden con ?cabezas en la dirección. En un solo programa con la ropa botaban la tarjeta en Windows (todo blanco); en dos (piel y resto) la cinemática pasó 4 de 4 a 1280×720. Antes de prenderlas para todos: Catalina de cerca, PM-01 y 2560×1440 en el PC
-  nueva:typeof location!=="undefined"&&/[?&]cabezas\b/.test(location.search),
+  piel:{relieve:1,brillo:0.62,base:0.58,foto:0.0008},   // cuánto se marcan arrugas y pliegues · aspereza de la cara (menos = más grasa) · base: la del cuello y las orejas
+  // cabezas de cabeza.js: con ?sincabezas en la dirección se ven las de antes. Si se toca su material, pasar la cinemática en Windows antes de subirlo: Direct3D es mucho más delicado
+  nueva:!(typeof location!=="undefined"&&/[?&]sincabezas\b/.test(location.search)),
   // la cabeza de cada quien (js/juego/cabeza.js): origen (asi y afr, de 0 a 1; lo que falta es europeo) y rasgos con su fuerza, casi siempre de -1 a 1. Los nombres están en tools/cabezas/arma.py
   cabeza:{
     catalina:"asi:.35 afr:.25 cab-oval:.5 pomulo-bones:.4 nariz-flaring:.3 boca-lowerlip-volume:.3 ojo-bag:.3 cab-grasa:.15",
@@ -62,7 +65,7 @@ CONFIG.caras={
     ruth:"cab-round:.4 cab-oval:.3 pomulo-volume:.4 ojo-bag:.5 nariz-punta:.2 boca-puntas:-.2 ojo-pliegue:-.3"},
   // el corte de pelo de cada quien (js/juego/cortes.js): short01…04, bob02, ponytail01 o afro01 (otros de MakeHuman: tools/cabezas/pelos.py). pega:0 deja el flequillo suelto; canas: 0 a 1, en las sienes; espejo:1 lo peina para el otro lado. Sin línea queda como lo trae su modelo
   corte:{
-    catalina:"ponytail01 canas:.2",nacho:"short04",washington:"short02",herido:"short01",vecina:"ponytail01",trabajador:"short01",
+    catalina:"ponytail01 canas:.2",nacho:"short04",washington:"short04",herido:"short01",vecina:"ponytail01",trabajador:"short01",
     elisa:"ponytail01",manuel:"short02",marin:"short01",ariel:"short02",giuliano:"short04",segundo:"short02",
     jacqueline:"bob02 espejo:1",nahuel:"short01",ivonne:"ponytail01",boris:"short04",abelina:"short02",rene:"short02",osvaldo:"short02",yasna:"ponytail01",benjamin:"short01",gladys:"ponytail01",tito:"short02",
     soledad:"ponytail01",rodrigo:"short01",mireya:"short02",kevin:"short01",marcela:"short03",cristobal:"short04",antonia:"short04",bastian:"short02",daniela:"ponytail01",patricio:"short04",
