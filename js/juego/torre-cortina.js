@@ -35,9 +35,15 @@ function ctnCajas(id){
   return C;
 }
 const ctnCajasPon=(L,hay)=>{for(const b of L){b.y0=hay?b.cor[0]:-60;b.y1=hay?b.cor[1]:-59;}};
+// su perra entra con quien la cierra: la espera adentro, a un costado, y no queda del otro lado
+function ctnPerro(j,w){
+  const c=j.can;if(!c||c.pm||c.que!==PQ.sigue||c.guiaT>0.5)return;
+  const s=j.st,q=CTN_Q[w.cor],e={...c,x:s.x,y:s.y,z:s.z};
+  for(const [l,d] of [[1.1,1.9],[-1.1,1.9],[0.3,2.4]]){const p=ctnPunto(q,w.t+l,CTN_D+(w.fuera?d:-d));if(pesRecta(e,s.x,s.z,p.x,p.z)){perroGuiaA(c,p.x,s.y,p.z);return;}}
+}
 /* un paso de quien la está bajando o levantando. c: el acceso · w: su trabajo. Devuelve "gana" cuando toca el suelo, "abre" cuando quedó arriba, "falla", o "" si sigue */
 function ctnTrabaja(c,j,w,dt){
-  ctnFrente(w,c.baja);const s=j.st,dx=w.x-s.x,dz=w.z-s.z,m=Math.hypot(dx,dz),g=w.juego;w.va+=dt;
+  ctnPerro(j,w);ctnFrente(w,c.baja);const s=j.st,dx=w.x-s.x,dz=w.z-s.z,m=Math.hypot(dx,dz),g=w.juego;w.va+=dt;
   if(m>0.02){
     if(w.va<1.4){const v=Math.min(CTN_.anda,m*8);s.vx=dx/m*v;s.vz=dz/m*v;} // llega caminando
     else{const k=Math.min(1,7*dt);s.x+=dx*k;s.z+=dz*k;} // algo lo tenía trabado: se acomoda igual
