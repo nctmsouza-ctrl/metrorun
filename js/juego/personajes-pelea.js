@@ -5,8 +5,8 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const PLA_=CONFIG.pelea.planta;
-// K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [giro de la cadera, adelante, baja] de este golpe, alisado
-const firDe=K=>K.fir||(K.fir={w:0,q:1,ap:0,t:9,c:[0,0,0],puso:false});
+// K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · al: resorte que sigue al arma (1 en la mira, 0 abajo) · c: [giro de la cadera, adelante, baja] de este golpe, alisado
+const firDe=K=>K.fir||(K.fir={w:0,q:1,ap:0,t:9,c:[0,0,0],al:muelle(...PLA_.acompana.resorte),puso:false});
 // dónde va la cadera en este punto del golpe (u de 0 a 1; pega en 0,3): se adelanta al brazo
 function peleaGolpe(Q,u){
   const C=Q.cp,up=suave(Math.min(1,u/0.13)),ba=suave(clamp((u-0.15)/0.13,0,1)),va=1-0.75*suave(clamp((u-0.55)/0.45,0,1));
@@ -18,6 +18,7 @@ function peleaAnda(s,hv,dt,K){
   F.t=pega||apunta?0:F.t+dt;lanzaCarga(K,dt);
   const on=libre&&F.t<PLA_.queda?1:0,va=(n,a,v)=>{F[n]+=(a-F[n])*(1-Math.exp(-v*dt));};
   va("w",on,on?PLA_.entra:libre?PLA_.sale:16);va("q",1-suave(clamp((hv-0.3)/1.7,0,1)),16);if(F.t<PLA_.queda)va("ap",I&&I.tipo!=="golpe"?1:0,14);
+  const meta=apunta?1:0;if(!(F.w>0.02))F.al.x=meta*0.3,F.al.v=0;F.al.x-=meta;muelleAnda(F.al,dt);F.al.x+=meta;
   const c=pega&&libre?I.lanzable?lanzaCadera(K):peleaGolpe(K.golpeQ||PEG.derecha,K.golpeK):[0,0,0],k=1-Math.exp(-(pega?42:9)*dt);
   for(let i=0;i<3;i++)F.c[i]+=(c[i]-F.c[i])*k;
 }
@@ -28,15 +29,18 @@ function peleaPone(s,K){
   if(!(K.golpe&&K.golpe.z0))hips.position.z=0; // golpePone ya la dejó en su lugar
   F.puso=true;
   // plantado: la cadera de lado y más abajo; el pecho y la cabeza siguen al frente
-  const lado=PLA_.lado*q*lerp(0.6,1,F.ap),giro=G[0]*w,cad=giro*lerp(0.25,1,F.q);
+  // con el arma en la mira el peso va adelante, sobre las rodillas; al bajarla se endereza y descansa en la pierna derecha. Llega un poco después que el arma y se asienta
+  const N=PLA_.acompana,e=F.ap,al=F.al.x,va=i=>lerp(1,lerp(N.abajo[i],1,al),e);
+  const lado=PLA_.lado*q*lerp(0.6,va(0),e),giro=G[0]*w,cad=giro*lerp(0.25,1,F.q);
   hips.rotation.y+=cad-lado;chest.rotation.y+=lado+(giro-cad)*0.8;head.rotation.y-=giro*0.8;
-  hips.position.y-=(PLA_.baja+G[2])*q;hips.position.z-=G[1]*q;
-  const inc=(PLA_.inclina+0.7*G[1])*w;spine.rotation.x-=inc*0.5;chest.rotation.x-=inc*0.5;neck.rotation.x+=inc*0.4;head.rotation.x+=inc*0.5;
+  hips.position.y-=(PLA_.baja*va(1)+G[2])*q;hips.position.z-=(G[1]+N.adelante*al*e)*q;
+  const ca=N.descansa*(1-al)*e*q;hips.position.x+=ca;hips.rotation.z-=ca*1.6;spine.rotation.z+=ca*1.6;
+  const inc=(PLA_.inclina*va(2)+0.7*G[1])*w;spine.rotation.x-=inc*0.5;chest.rotation.x-=inc*0.5;neck.rotation.x+=inc*0.4;head.rotation.x+=inc*0.5;
   // la cara baja a la mira: con arma larga se apoya en la culata; con pistola, el cuello solo se adelanta
   if(F.ap>0.01&&K.apuntaW>0.01&&K.arma&&ARMAS3D.INFO[K.arma].tipo!=="golpe"){const M=PLA_.mira,dos=ARMAS3D.INFO[K.arma].tipo==="dos",a=K.apuntaW*w*(dos?1:M[2]);neck.rotation.x-=M[0]*a;head.rotation.x+=M[0]*0.8*a;if(dos)head.rotation.z-=M[1]*a;}
 }
 // lugar de un pie plantado (i: 0 izquierdo, 1 derecho; respecto del cuerpo). Devuelve cuánto manda
 function peleaPie(K,i,p){
-  const F=K.fir;if(!F||F.w<0.01)return 0;const w=F.w*(1-(K.agaW||0)),P=PLA_.pies[i];
+  const F=K.fir;if(!F||F.w<0.01)return 0;const w=F.w*(1-(K.agaW||0))*lerp(1,lerp(PLA_.acompana.pies,1,clamp(F.al.x,0,1)),F.ap),P=PLA_.pies[i];
   p.x=lerp(p.x,P[0],w);p.z=lerp(p.z,P[1]-(i?0.15:1.1)*Math.max(0,F.c[1]),w);return w;
 }

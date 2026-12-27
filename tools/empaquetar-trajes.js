@@ -11,7 +11,7 @@ const dir = path.join(__dirname, '..', 'modelos', 'trajes'), solo = process.argv
 const LIMPIA = { crf: [20, 22, 24] }, FINO = { error: 0.0005, giro: 4 }, AFINA = { t_p_abrazo: LIMPIA, t_p_cortina: LIMPIA, t_p_tabique: { tri: 50000, ...FINO, crf: [25, 29, 28] }, t_p_pliegue: { crf: [26, 30, 30] }, t_p_ovillo: { tri: 50000, ...FINO, crf: [26, 30, 30] } };
 for (const f of fs.readdirSync(dir).filter(f => /\.(glb|webp)$/.test(f) && f.includes(solo)).sort()) {
   const n = f.replace(/\.\w+$/, ''); let s, nota = '';
-  if (f.endsWith('.glb')) { const r = empaca(n, dir, true, AFINA[n]); s = r.sale.toString('base64'); nota = r.nt + ' triángulos (' + r.lods.join('/') + ' de lejos)'; }
+  if (f.endsWith('.glb')) { const r = empaca(n, dir, true, { clase: n.startsWith('p_'), ...AFINA[n] }); s = r.sale.toString('base64'); nota = r.nt + ' triángulos (' + r.lods.join('/') + ' de lejos)'; }
   else { const a = avif({ mime: 'image/webp', bytes: fs.readFileSync(path.join(dir, f)) }, 0); const t = path.join(dir, n + '.tapa'); s = a.mime + ',' + a.bytes.toString('base64') + (fs.existsSync(t) ? ',' + fs.readFileSync(t).toString('base64') : ''); }
   const out = '/* generado por tools/empaquetar-trajes.js: no editar ni leer */\nwindow.MODELOS_GLB[' + JSON.stringify(n) + ']="' + s + '";\n';
   fs.writeFileSync(path.join(dir, n + '.js'), out); total += out.length; peso[n] = out.length; console.log(n.padEnd(18), (out.length / 1024).toFixed(0).padStart(5) + ' KB', nota);
