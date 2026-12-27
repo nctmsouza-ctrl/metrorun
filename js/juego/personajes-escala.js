@@ -152,7 +152,7 @@ function alzaAnda(s,hv,dt,K){
   K.caeU=1-A.u;K.caeW=1-suave(A.u);
 }
 function alzaPose(s,hv,K){
-  const T=ALZ_.pose,u=K.para.u,TJ=K.TJ;let i=0;while(i<T.length-2&&u>T[i+1][0])i++;const A=T[i],B=T[i+1],k=suave((u-A[0])/(B[0]-A[0])),w=(1-suave((u-0.72)/0.28))*(1-0.7*suave((hv-1.5)/3));
+  const T=ALZ_.pose,u=K.para.u,TJ=K.TJ;let i=0;while(i<T.length-2&&u>T[i+1][0])i++;const A=T[i],B=T[i+1],k=suave((u-A[0])/(B[0]-A[0])),w=(1-suave((u-0.76)/0.24))*(1-0.7*suave((hv-1.5)/3));
   K.paso.on=false;if(K.sigPaso)K.sigPaso.on=false;
   _alC.forEach((n,j)=>{const v=lerp(A[j+1],B[j+1],k);if(n==="tr"){TJ.hipsRX=lerp(TJ.hipsRX,0.3*v,w);TJ.spRX=lerp(TJ.spRX,0.35*v,w);TJ.chRX=lerp(TJ.chRX,0.35*v,w);}else TJ[n]=lerp(TJ[n],v,w);});
 }
@@ -199,7 +199,7 @@ function alzaPone(s,K,dt){
   {const L=K.legR,w=suave((u-0.08)/0.2)*sale;L.an.quaternion.slerp(L.kn.getWorldQuaternion(_esQ[1]).invert().multiply(_esQ[2].setFromAxisAngle(TIR_Y,yaw)),w);L.an.updateMatrixWorld(true);}
   {const f=(K.player.position.y-cuerpoBajo(K))/(K.alto||1);K.hips.position.y+=f*(f>0?suave(u/0.05):suave(u/0.1))*sale;} // enterrado no queda ni un momento; de lo que flota baja de a poco
   // la mano izquierda al suelo: atrás si estaba de espaldas, adelante si estaba boca abajo
-  const fin=atras?ALZ_.espalda.suelta:0.5,m=suave(u/0.12)*(1-suave((u-fin)/0.16));const arma=suave(u/0.2)*sale;if(m<=0){alzaArma(K,arma);alzaToma(K,suave((u-fin-0.14)/ALZ_.toma));tirFrena(K,dt);alzaSaca(K,suave(u/0.1)*sale);return;}
+  const fin=atras?ALZ_.espalda.suelta:0.5,m=suave(u/0.12)*(1-suave((u-fin)/0.16));const arma=suave(u/0.2)*sale;if(m<=0){alzaArma(K,arma);alzaToma(K,suave((u-fin-0.14)/ALZ_.toma)*sale);tirFrena(K,dt);alzaSaca(K,suave(u/0.1)*sale);return;}
   if(A.de===undefined)A.de=atras?ALZ_.mano[1]:ALZ_.mano[2];
   K.player.updateMatrixWorld(true);const h=K.hips.getWorldPosition(_esV[5]),fx=-Math.sin(yaw),fz=-Math.cos(yaw),W=_esV[6].set(h.x+fx*A.de+fz*ALZ_.mano[0],K.player.position.y+TIR_.muneca,h.z+fz*A.de-fx*ALZ_.mano[0]);
   for(let i=0;i<2;i++)alzaCarga(K,W,m);

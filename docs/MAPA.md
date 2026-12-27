@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 187 KB, 1647 líneas
+## js/config.js — 188 KB, 1648 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -990,7 +990,7 @@ _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · c
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `PKC_:6` `parkourAnda:8` `parkourRitmo:28` `parkourPose:30` `parkourSuelo:42`
 
-## js/juego/personajes-sigilo.js — 5 KB, 57 líneas
+## js/juego/personajes-sigilo.js — 6 KB, 58 líneas
 _fase por segundo. K.sigK elige la medida de cada paso_
 `SIG_:6` `pieSigilo:12` `piernaSigilo:20` `rodillaCarga:26` `altoCamina:27` `poseSigilo:33`
 
@@ -1139,9 +1139,9 @@ _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
 _cómo pegó (corta, tira, aplasta, levanta, grito o empuja), por lo que estaba haciendo. Si ya volvió a la calma_
 `DANO:6` `DAN_MODO:7` `danoBusca:9` `danoModo:22` `danoLee:24` `DAN_CLASES:34` `danoNota:35` `danoRecibe:37` `danoSiente:47` `danoAnda:67` `danoCamara:71`
 
-## js/juego/personajes-pelea.js — 6 KB, 63 líneas
+## js/juego/personajes-pelea.js — 7 KB, 65 líneas
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · al: _
-`PLA_:7` `peleaGolpe:14` `peleaAnda:18` `peleaPone:30` `peleaPie:52` `peleaPivota:59`
+`PLA_:7` `peleaGolpe:14` `peleaAnda:18` `peleaPone:31` `peleaPie:54` `peleaPivota:61`
 
 ## js/juego/personajes-acciones.js — 21 KB, 226 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
