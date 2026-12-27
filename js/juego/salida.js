@@ -75,7 +75,7 @@ function salTrae(antes){
 function salMod(id){
   for(const a of Object.keys(TAL_.dura))if(backpack.quantity(a))for(const k in TAL_.mods)if(TAL_.mods[k].cuesta[id]&&modSirve(ciclo.alijo,ARMI,a,k))return{nombre:TAL_.mods[k].nombre.split(":")[0]+" para tu "+ARMAS[a].nombre.split(/ de | \d| cal| \./)[0].toLowerCase(),pide:TAL_.mods[k].cuesta};
 }
-const salDonde=t=>/^Encargo de/.test(t)?": habla con "+t.slice(11):/ para tu /.test(t)?": taller":": alijo";
+const salDonde=t=>/ para tu /.test(t)?": taller":": alijo";
 function salSirve(id){
   const m=SAL.metas.find(m=>m.pide[id])||hayOficio(ciclo.alijo,"mecanico")&&salMod(id);
   return m?[m.nombre.replace(/ de \d.*/," más grande"),Object.keys(m.pide).every(k=>salLlevo(k)>=m.pide[k])?"Ya alcanza"+salDonde(m.nombre):Math.min(salLlevo(id),m.pide[id])+" de "+m.pide[id]]:[backpack.items[id].name,"Al alijo"];
