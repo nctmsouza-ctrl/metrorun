@@ -1477,9 +1477,9 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _colores de los dos mapas: los mismos de css/estilo.css_
 `MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `drawMM:38` `MAPA_CALLES:89` `bmScale:92` `bmX:93` `drawBigMap:94` `toggleBigMap:163`
 
-## js/juego/hud.js — 17 KB, 306 líneas
+## js/juego/hud.js — 17 KB, 308 líneas
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
-`elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:132` `panelTramos:151` `ajustesVer:153` `syncAudioUI:162` `DIST:212` `ponerDist:213` `elegirDist:214` `POST_INP:219` `ajusteFabrica:228` `AJUSTE_FABRICA:237` `lockPtr:274` `startGame:275` `continuaTexto:299`
+`elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:132` `panelTramos:151` `ajustesVer:153` `syncAudioUI:162` `DIST:212` `ponerDist:213` `elegirDist:214` `POST_INP:219` `ajusteFabrica:228` `AJUSTE_FABRICA:237` `lockPtr:276` `startGame:277` `continuaTexto:301`
 
 ## js/juego/ciclo-aire.js — 19 KB, 276 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -1898,9 +1898,9 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:51` `applyAtmosphere:77` `attachActorsTo:102` `normalizeId:115` `register:120` `unregister:152` `resolveList:162` `getColliders:166` `queryBoxes:170` `getInteractables:185` `persistState:189` `runWithFade:204` `switchImmediate:228` `go:251` `respawn:259` `update:269` `addMetroCollider:332` `block:343` `buildMetroOnce:369`
 
-## js/core/red.js — 14 KB, 208 líneas
+## js/core/red.js — 15 KB, 220 líneas
 _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra e_
-`RED_LIBRES:13` `redMensaje:15` `RED_CLAVE:23` `redDireccion:26` `redInvitacion:34` `redConectar:43` `redOye:68` `redGuardado:74` `redComenzar:78` `redInfo:102` `redCuadro:111` `redXP:152` `redEstado:161` `redPuertas:191` `redUsarTecla:198`
+`RED_LIBRES:13` `redMensaje:15` `RED_CLAVE:23` `redDireccion:26` `redInvitacion:34` `redConectar:43` `redOye:68` `redGuardado:74` `redComenzar:78` `redInfo:102` `redPausa:111` `redFuera:117` `redCuadro:126` `redXP:164` `redEstado:173` `redPuertas:203` `redUsarTecla:210`
 
 ## js/core/red-vuelve.js — 4 KB, 73 líneas
 _usos: lo que hice y no sé si llegó, [número del comando con que viajó, acciones]_

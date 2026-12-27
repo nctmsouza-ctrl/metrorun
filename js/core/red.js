@@ -4,7 +4,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const red={
-  ws:null,id:0,codigo:"",vocacion:"",jugadores:[],max:0,ips:[],puerto:0,caida:false,
+  ws:null,id:0,codigo:"",vocacion:"",jugadores:[],max:0,ips:[],puerto:0,caida:false,fuera:false, // fuera: la ventana del juego no está a la vista
   mia:false,duelo:false,pausa:false,seq:0,pend:[],base:null,usar:0,reinicio:false,Pmia:null,
   jr:{id:-1,local:false,st,cam:{yaw:0},fp:false}, // el jugador local tal como lo simula el servidor: mismo estado (st), cámara aparte
   err:{x:0,y:0,z:0},                            // corrección que falta mostrar: se reparte en unos cuadros para que no se note el salto
@@ -107,14 +107,26 @@ function redInfo(){
 }
 
 /* ---- predicción ---- */
+// jugando solo, la pausa detiene la partida (saqueando o en el alijo no: el mundo sigue). Se le avisa al servidor apenas cambia
+function redPausa(){
+  const pausa=red.jugadores.length===1&&(red.fuera||paused&&!inventario.sigue);
+  if(pausa!==red.pausa&&red.ws&&red.ws.readyState===1){red.pausa=pausa;red.ws.send(JSON.stringify({t:"c",c:[],z:pausa?1:0}));ZR.reloj=null;}
+  return red.pausa;
+}
+// cambió de pestaña, minimizó o pasó a otra ventana: solo, la partida se detiene y queda en Ajustes. Va aquí y no en el bucle porque con la página escondida el navegador no corre cuadros
+function redFuera(si){
+  if(red.fuera===si)return;red.fuera=si;if(!enRed||red.caida)return;
+  if(si&&started&&red.jugadores.length===1&&!paused&&!st.inmovil&&!introCine())togglePanel();
+  redPausa();
+}
+document.addEventListener("visibilitychange",()=>redFuera(document.hidden));
+addEventListener("blur",()=>{if(window===top&&!document.hasFocus())redFuera(true);}); // en pantalla dividida cada mitad pierde el foco cuando la otra lo toma
+addEventListener("focus",()=>redFuera(document.hidden));
 // reemplaza en el bucle a la física de un jugador: arma un comando por paso, lo aplica al tiro y lo manda
 function redCuadro(dt,inp){
   const jugando=started&&!paused,nuevos=[];
   if(red.caida)return;
-  // jugando solo, la pausa detiene la partida (saqueando o en el alijo no: el mundo sigue)
-  const pausa=paused&&red.jugadores.length===1&&!inventario.sigue;
-  if(pausa!==red.pausa&&red.ws&&red.ws.readyState===1){red.pausa=pausa;red.ws.send(JSON.stringify({t:"c",c:[],z:pausa?1:0}));ZR.reloj=null;}
-  if(red.pausa){acc=0;pendSalto=pendDesliza=false;return;}
+  if(redPausa()){acc=0;pendSalto=pendDesliza=false;return;}
   acc+=dt;
   if(jugando){pendSalto=pendSalto||inp.jumpPressed;pendDesliza=pendDesliza||inp.slidePressed;}else pendSalto=pendDesliza=false;
   let n=0;
