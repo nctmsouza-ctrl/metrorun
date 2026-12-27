@@ -78,7 +78,7 @@ function updFpArma(dt,hv){
   gestoArma(g);habArmaFP(g);tocaArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
   { // en el refugio, y frente al baúl de la racha, las armas van guardadas: baja y con el cañón al suelo, salvo si la está recargando o usa las manos
     const B=CONFIG.primera.refugio,k=fpArma.baja=(fpArma.baja??0)+((a>0.1||zonaCombate()&&!rachaBajaArma()?0:1)-(fpArma.baja??0))*(1-Math.exp(-B.pasa*dt)),w=k*(1-clamp(r,0,1));
-    g.position.x+=B.arma[0]*w;g.position.y+=B.arma[1]*w;g.position.z+=B.arma[2]*w;g.rotation.x+=B.arma[3]*w;g.rotation.y+=B.arma[4]*w;}
+    g.position.x+=B.arma[0]*w;fpArma.cierre=(fpArma.cierre||0)+((SAL.t>0&&!ciclo.fuera?1:0)-(fpArma.cierre||0))*(1-Math.exp(-B.pasa*dt));g.position.y+=B.arma[1]*w-B.cierre*fpArma.cierre*w;g.position.z+=B.arma[2]*w;g.rotation.x+=B.arma[3]*w;g.rotation.y+=B.arma[4]*w;}
   retroVista(g,a,hv,I.tipo==="dos"); // retroceso, respiración, pasos y giros (js/juego/retroceso.js)
   ARMAS3D.tensar(g,armaCargada()>0);
   // los brazos del personaje con las manos puestas en el arma (personajes-agarre.js); sin modelo de agarre quedan las manos sueltas de antes

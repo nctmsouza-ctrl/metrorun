@@ -2,8 +2,8 @@
    mano toma su asa (tercera y primera persona). Mientras se carga no hay arma. Solo dibujo: quién lleva qué lo deciden las reglas (avanzadas.js).
    Usa el mismo brazo de dos huesos que las armas (personajes-agarre.js). Script clásico: el orden de carga de index.html importa. */
 "use strict";
-/* palma: cuánto se arrima la barra a la palma (m) · sesgo: cuánto siguen los dedos la barra atravesada · p: dónde va la base del bulto respecto del pecho (x derecha, y arriba, z atrás) · fp: lo mismo respecto de la cámara · hombro: en primera persona, de la muñeca al hombro (el brazo entra casi estirado por el costado: el codo no se ve) */
-const CARGA={sesgo:0.35,palma:r=>Math.max(0,TOC_.hueco-r-0.004),p:[0,-0.33,-0.4],fp:[0,-0.5,-0.62],hombro:[0.14,0.02,0.52],ded:{dedI:[0.3,0.55],dedD:[0.3,0.5],dedG:1.3}};
+/* cede: de lo que se inclina el bulto, cuánto lo sigue la mano (el resto gira en el asa: si no, el codo se levanta) · palma: cuánto se arrima la barra a la palma (m) · sesgo: cuánto siguen los dedos la barra atravesada · p: dónde va la base del bulto respecto del pecho (x derecha, y arriba, z atrás) · fp: lo mismo respecto de la cámara · hombro: en primera persona, de la muñeca al hombro (el brazo entra casi estirado por el costado: el codo no se ve) */
+const CARGA={sesgo:0.35,cede:0.1,palma:r=>Math.max(0,TOC_.hueco-r-0.004),p:[0,-0.33,-0.4],fp:[0,-0.5,-0.62],hombro:[0.14,0.02,0.52],ded:{dedI:[0.3,0.55],dedD:[0.3,0.5],dedG:1.3}};
 const _cg={X:new THREE.Vector3(1,0,0),Y:new THREE.Vector3(0,1,0),W:new THREE.Vector3(),q:new THREE.Quaternion(),g:new THREE.Vector3(),asa:new THREE.Vector3(),S:new THREE.Vector3(),Z:new THREE.Vector3(0,0,1)};
 /* tomas de la mano izquierda, la palma hacia el bulto. En un asa que corre hacia el frente los dedos caen por fuera y vuelven por debajo, como quien lleva una maleta (r: cuánto entra
    la palma por encima · t: cuánto se adelantan los dedos, en rad); en una barra parada (m.parada) van hacia el frente y la rodean, como un volante */
@@ -23,7 +23,7 @@ function _cargaDedos(K){
   return B.dedos;
 }
 const _espejo=q=>q.set(q.x,-q.y,-q.z,q.w); // la misma mano del otro lado del cuerpo
-/* pone o saca el bulto. m: {malla (base en el origen), asa:[x,y,z] del asa derecha, largas hacia el frente o, con parada:true, hacia arriba; radio de la barra, en m; pose: f(K), si pone las manos por su cuenta (hernan-vista.js)} o null */
+/* pone o saca el bulto. m: {malla (base en el origen), asa:[x,y,z] del asa derecha, largas hacia el frente o, con parada:true, hacia arriba; radio de la barra, en m; sube: Vector3 que lo aparta de su lugar y vuelca: rad que se inclina, para mostrar lo de adentro (recibe-caja.js); pose: f(K), si pone las manos por su cuenta (hernan-vista.js)} o null */
 function cargarBulto(K,m){
   if(K.bulto===m)return;
   if(K.bulto)K.bulto.malla.parent?.remove(K.bulto.malla);
@@ -35,15 +35,16 @@ function cargarBulto(K,m){
 function _cargaPlomo(K){
   const B=K.bulto,q=B.inc||(B.inc=new THREE.Quaternion());let t=0;
   for(let o=K.chest;o&&o!==K.player;o=o.parent)t+=o.rotation.x;
-  q.setFromAxisAngle(_cg.X,-t);B.malla.quaternion.setFromAxisAngle(_cg.Y,Math.PI).premultiply(q);
-  B.malla.position.set(...CARGA.p).applyQuaternion(q);
+  B.malla.position.set(...CARGA.p);if(B.sube)B.malla.position.add(B.sube);B.malla.position.applyQuaternion(q.setFromAxisAngle(_cg.X,-t));
+  B.malla.quaternion.setFromAxisAngle(_cg.Y,Math.PI).premultiply(q.setFromAxisAngle(_cg.X,(B.vuelca||0)-t));
+  (B.muneca||(B.muneca=new THREE.Quaternion())).setFromAxisAngle(_cg.X,(B.vuelca||0)*CARGA.cede-t);
 }
 // resuelve una mano: lado 1 derecha, -1 izquierda. base: posición del bulto en el marco del pecho
 function _cargaMano(K,lado,base,t,peso,fp){
   const Q=_aq,C=_cg,A=lado>0?K.armR:K.armL,a=K.bulto.asa,h=C.q.copy(_cargaTomas(K.bulto)[t]);
   C.g.copy(K.agI||C.g.set(0.01,-0.085,0));C.g.x-=CARGA.palma(K.bulto.radio||0.012);
   if(lado>0){_espejo(h);C.g.x*=-1;}
-  C.asa.set(lado*a[0],a[1],a[2]);if(!fp){C.asa.applyQuaternion(K.bulto.inc);h.premultiply(K.bulto.inc);}C.asa.add(base);
+  C.asa.set(lado*a[0],a[1],a[2]);if(!fp){C.asa.applyQuaternion(K.bulto.inc);h.premultiply(K.bulto.muneca);}C.asa.add(base);
   const W=C.W.copy(C.g).applyQuaternion(h).multiplyScalar(-1).add(C.asa);
   let S;
   if(fp){S=C.S.set(W.x+lado*CARGA.hombro[0],W.y+CARGA.hombro[1],W.z+CARGA.hombro[2]);A.sh.position.copy(S);}
