@@ -139,7 +139,7 @@ function _tocaMallas(raiz,o,r){
 function tocaBusca(K,u,raiz,toma){
   if(!_tocaR)return null;
   const c=K.player.position,O=new THREE.Vector3(c.x,c.y+1.3,c.z),D=new THREE.Vector3(),dx=u.x-c.x,dz=u.z-c.z,l=Math.hypot(dx,dz);if(l<0.08)return null;
-  const L=_tocaMallas(raiz,O,TOC_.lejos),A=Math.atan2(dx,dz);let b=null,mb=1e9;_tocaR.far=TOC_.aparato+0.25;
+  const L=_tocaMallas(raiz,O,TOC_.lejos),A=Math.atan2(dx,dz);let b=null,mb=1e9;_tocaR.near=0.2;_tocaR.far=TOC_.aparato+0.25; // lo pegado al pecho (un destello, algo que lleva puesto) no es lo que va a tocar
   if(L.length)for(const y of TOC_.alturas)for(const g of TOC_.abanico){
     D.set(Math.sin(A+g),0,Math.cos(A+g)).multiplyScalar(Math.max(0.55,Math.min(l,TOC_.aparato)));D.y=y-1.3;D.normalize();_tocaR.set(O,D);
     const h=_tocaR.intersectObjects(L,false).find(h=>h.face);if(!h)continue;
