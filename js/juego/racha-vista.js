@@ -101,7 +101,7 @@ function baulParte(geo){
   for(let i=0;i<P.count;i+=3){
     const lim=(q,a,b)=>[0,1,2].every(k=>P["get"+q](i+k)>=a&&P["get"+q](i+k)<=b);
     const manta=lim("Y",y+0.0515,1)&&lim("Z",-0.236,0.196),zuncho=(lim("X",0.174,0.226)||lim("X",-0.226,-0.174))&&!(lim("Z",0.2575,1)&&lim("Y",0,0.33));
-    if(manta)C[2].push([i]);else if(zuncho){C[0].push([i,-1,y]);C[1].push([i,y,1]);}
+    if(manta)C[2].push([i]);else if(zuncho){C[0].push([i,-1,y]);C[1].push([i,y-0.02,1]);} // en la tapa, algo salidos del forro: a ras parpadeaban
     else C[lim("Y",y-0.016,1)||lim("X",-0.05,0.05)&&lim("Z",0.25,1)&&lim("Y",0.3,1)?1:0].push([i]);
   }
   return C.map((L,n)=>{
@@ -114,7 +114,8 @@ function baulParte(geo){
 function rachaInstalar(){ // una vez, al crear las escenas
   if(!hasModel("prop_baul"))return; // la escena chica de las pruebas no trae modelos
   const T=VOL_.racha.sitio,g=RAV.g=new THREE.Group(),[geo,mat]=muebleGLB("prop_baul"),[caja,tapa,manta]=baulParte(geo).map(q=>{const o=new THREE.Mesh(q,mat);o.castShadow=o.receiveShadow=true;g.add(o);return o;});
-  caja.name="caja";manta.material=mat.clone();Object.assign(manta.material,{map:null,color:new THREE.Color(0x66754c)}); // de lana verde, no rosada
+  caja.name="caja";manta.material=mat.clone();Object.assign(manta.material,{map:null,color:new THREE.Color(0x8a9a68),emissive:new THREE.Color(0x6c7048)}); // de lana verde, no rosada
+  caja.material=mat.clone();Object.assign(caja.material,{emissive:new THREE.Color(0xffb878),emissiveMap:mat.map,emissiveIntensity:0.42}); // el farol del muro le da por delante: sin esto la caja se pierde en lo oscuro y el regalo parece flotar
   tapa.position.set(0,BAUL.y,BAUL.z);Object.assign(RAV,{tapa,manta});
   const fondo=new THREE.Mesh(new THREE.PlaneGeometry(0.72,0.47),new THREE.MeshStandardMaterial({color:0x17100a,roughness:1}));fondo.rotation.x=-Math.PI/2;fondo.position.y=BAUL.y+0.002;g.add(fondo);
   // el calor que sale de adentro, en la tapa y en el muro
@@ -191,6 +192,7 @@ function updRacha(){
       const id=ids[i],mat=sueloMalla(sueloModelo(id)).material.clone(),o=new THREE.Mesh(SUV.geo[sueloModelo(id)],mat),z=z0+(dos?0:(i%2)*0.06);x+=S[i].x*k/2;
       o.position.set(x,rachaAlto(RAV.manta.geometry,x,z)-0.05,z);o.rotation.y=(i%2?-0.25:0.18);o.scale.setScalar(k0*k);x+=(S[i].x/2+junta)*k;o.castShadow=o.receiveShadow=true;o.userData.id=id;
       mat.color.multiplyScalar(0.72);mat.emissive?.setHex(0xffb060);mat.emissiveMap=mat.map;mat.emissiveIntensity=0.1;g.add(o);RAV.cosas.push(o);
+      const p=new THREE.Mesh(new THREE.PlaneGeometry(S[i].x*k*2.1,S[i].z*k*2.1),new THREE.MeshBasicMaterial({map:glowTex,color:0x000000,transparent:true,opacity:0.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6}));p.renderOrder=2;p.rotation.x=-Math.PI/2;p.position.y=0.016/(k0*k);o.add(p); // su sombra en la manta
     }
   }
   RAV.manta.position.y=-0.05;RAV.cae=null;

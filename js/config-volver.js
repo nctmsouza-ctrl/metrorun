@@ -27,7 +27,7 @@ CONFIG.volver={
     luces:[[0x6fa8d6,3.4,4.6,0.7,[61.955,-5.4,-77.2],[0,-1.571,0]],[0x5f97c8,8,7,0.8,[61,-6.82,-77.2],[-1.571,0,0]],[0xff9a3c,8,3.4,1.1,[53.7,-5.9,-69.86],[0,3.1416,0]]],
     haz:{sitio:[61.95,-6.81,-77.2],alto:2.62,sale:3.1,abre:0.62,color:0x9cc8ec,piso:1.6,aire:0.3}, // la luz que se cuela por la junta: m que entra y que se abre, y fuerza en el piso y en el aire
     hoja:{sitio:[61.93,-5.12,-78.36],giro:-1.5708,ancho:1.24,farol:[61.35,-6.84,-78.95]}, // el cartón del dato, pegado en la compuerta, y su farol
-    caja:{mide:[0.4,0.17,0.28],cosas:5,iguales:2,mira:[2.2,3.9],lejos:7}, // el cajón con lo mejor que trajiste, en manos del que habla (recibe-caja.js): m · cuántas cosas y cuántas de cada una · entre qué s la mira · a cuántos m de ti la guarda
+    caja:{mide:[0.4,0.17,0.28],cosas:5,iguales:2,mira:[1.1,1.9],muestra:[1.9,4.3],alza:[0.11,0.03,-0.42],lejos:7}, // el cajón con lo mejor que trajiste, en manos del que habla (recibe-caja.js): m · cuántas cosas y cuántas de cada una · entre qué s la mira, y después la levanta para que la veas: m arriba, m hacia el cuerpo y rad que la inclina · a cuántos m de ti la guarda
     racha:3,                    // desde cuántas salidas seguidas las cuenta en voz alta
     // camino: [x, z] desde la compuerta hasta su puesto. %: lo mejor que traes, o cuántas salidas van
     quienes:{ // gesto: cómo te recibe (personajes-reposo.js)

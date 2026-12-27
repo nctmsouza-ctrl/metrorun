@@ -131,6 +131,31 @@ const path = require("path"), { chromium } = require("playwright");
         for (let i = 0; i < 150; i++) { paso(K, s, -5.2, null, { ix: 0, iz: 1 }); mas = Math.max(mas, g.quaternion.angleTo(q0)); salto = Math.max(salto, g.quaternion.angleTo(q1) / dt); q1.copy(g.quaternion); }
         for (let i = 0; i < 200; i++) paso(K, s, 0); D[voc] = [r2(mas), r2(salto), r2(g.quaternion.angleTo(q0))]; if (!(mas > 0.04 && mas < 0.75 && salto < 14 && D[voc][2] < 0.06)) mal++; S.remove(K.player); }
       ok("fierro.seMece", !mal, D); }
+
+    // la cadera y las piernas siguen al arma: al subirla el cuerpo se carga, al bajarla se endereza y vuelve a mirar al frente, sin tirones
+    { const D = {}; let mal = 0;
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), va = (t, ap) => { let sal = 0, y0 = K.hips.position.y; for (let i = 0; i < t / dt; i++) { s.aimT = ap ? 0.3 : 0; paso(K, s, 0, {}); sal = Math.max(sal, Math.abs(K.hips.position.y - y0)); y0 = K.hips.position.y; } return sal; };
+        va(1.5, false); va(1.2, true); const y = K.hips.position.y, g = K.hips.rotation.y, sal = va(0.7, false), sube = K.hips.position.y - y, gira = K.hips.rotation.y - g;
+        if (!(sube > 0.012 && gira > 0.12 && sal < 0.008)) mal++; D[voc] = [r2(sube * 100), r2(gira), r2(sal * 1000)]; S.remove(K.player); }
+      ok("apunta.cuerpoSigue", !mal, D); }
+
+    // el hacha y el golpe fuerte del tubo van a dos manos: la izquierda no se despega del mango mientras pega, ni salta; el tubo normal sigue siendo de una
+    { const D = {}; let mal = 0;
+      for (const voc of VOC) for (const [id, q] of [["hacha", "derecha"], ["hacha", "remate"], ["tubo", "remate"]]) { const K = cuerpo(voc, id), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0, {}); let lejos = 0, salto = 0, n = 0, en = 0, a = null; K.golpeQ = PEG[q];
+        for (let i = 1; i < 100; i++) { K.golpeK = i / 100; paso(K, s, 0, {}); const F = DOS_.armas[id], m = K.armL.wr.localToWorld(v1.copy(K.agI)), g = K.gunM.localToWorld(v2.set(0, 0, F.z)), d = m.distanceTo(g); K.chest.worldToLocal(K.armL.el.getWorldPosition(m)); if (a && i > 12) salto = Math.max(salto, m.distanceTo(a)); a = m.clone(); if (i > 14 && i < 95) { if (d > lejos) { lejos = d; en = i; } n++; } }
+        K.golpeK = 0; for (let i = 0; i < 60; i++) paso(K, s, 0, {}); if (!(lejos < 0.015 && salto < 0.09 && n > 70 && !K.dosW)) mal++; (D[voc] = D[voc] || []).push([r2(lejos * 100), r2(salto * 100), en]); S.remove(K.player); }
+      const K = cuerpo("atleta", "tubo"); K.golpeK = 0.3; K.golpeQ = PEG.derecha; ok("golpe.dosManos", !mal && !dosManosDe(K), D); S.remove(K.player); }
+
+    // plantado respira y pasa el peso, pero el cañón no se mueve de donde apunta
+    { const D = {}; let mal = 0;
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), Y = [], C = []; for (let i = 0; i < 600; i++) { s.aimT = 0.3; paso(K, s, 0, {}); if (i > 200) { Y.push(K.chest.getWorldPosition(w).y); C.push(v1.set(0, 0, -1).applyQuaternion(K.gunM.getWorldQuaternion(q1)).clone()); } }
+        const sube = Math.max(...Y) - Math.min(...Y), can = Math.max(...C.map(c => c.angleTo(C[0]))); if (!(sube > 0.006 && sube < 0.04 && can < 0.01)) mal++; D[voc] = [r2(sube * 100), +can.toFixed(4)]; S.remove(K.player); }
+      ok("apunta.respira", !mal, D); }
+
+    // una cinta no se quiebra entre un tramo y el siguiente, ni sale disparada al apartarla del cuerpo
+    { const t = CONFIG.trajes.telas.cinta, c = { P: new Float64Array([0, 0, 0, 0, -1, 0, 1, -1, 0]), R: new Float64Array([0, 0, 0, 0, -1, 0, 0, -2, 0]), l: [1, 1] }; _trajeDobla(c, 2, t.dobla);
+      const a = Math.atan2(c.P[6] - c.P[3], -(c.P[7] - c.P[4])), l = Math.hypot(c.P[6] - c.P[3], c.P[7] - c.P[4]);
+      ok("cinta.noSeQuiebra", Math.abs(a - t.dobla) < 0.01 && Math.abs(l - 1) < 1e-6 && t.calma > 0.5, [r2(a), r2(l)]); }
     { const D = {}; let mal = 0; // agacharse: el tronco se inclina junto con la cadera y sin saltos (antes quedaba tieso 0,3 s y caía de golpe), y al pararse termina como estaba
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), ang = () => K.CJ.spRX + K.CJ.chRX; for (let i = 0; i < 90; i++) paso(K, s, 0); const a0 = ang(), h0 = K.hips.getWorldPosition(v1).y; let salto = 0, a = a0, medio = 0; s.sigilo = true; for (let i = 0; i < 90; i++) { paso(K, s, 0); salto = Math.max(salto, Math.abs(ang() - a) / dt); a = ang(); if (i === Math.round(0.24 / dt)) medio = a; } const fin = a, h1 = K.hips.getWorldPosition(v1).y; s.sigilo = false; for (let i = 0; i < 120; i++) paso(K, s, 0);
         D[voc] = [r2((medio - a0) / (fin - a0)), r2(salto), r2(h0 - h1), r2(K.hips.getWorldPosition(v1).y - h0)]; if (!(D[voc][0] > 0.6 && salto < 6 && h0 - h1 > 0.2 && Math.abs(D[voc][3]) < 0.03)) mal++; S.remove(K.player); }
