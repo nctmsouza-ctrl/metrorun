@@ -16,7 +16,7 @@ const SA=[
      {s:"n",t0:0.3,t1:3.1,d:6,tipo:"abierta",rubro:"soda",toldo:0x2a5a3e,caja:[1.9,2.6,"commercial"]},{s:"n",t0:3.4,t1:6.6,tipo:"abierta",baja:0.08},{s:"n",t0:6.9,t1:9.9,d:6,tipo:"vitrina",rubro:"peluqueria",marco:0x1c1d20,letrero:[0x1e2124]}],
    fuera(E){const N=C3(0x1e2124),V=C3(0x2f7a56);suCenefa("n",0,0.1,3.2,3.5,4.75,N);orEn(1.65,0,0,0,()=>acylL("lac",0,4.1,-0.2,0.34,0.02,14,C3(0xb8b49c),true));suCenefa("n",0,3.3,6.7,3.3,5.6,C3(0xdfe2dc),V,0.2);suCenefa("n",0,6.8,10,3.5,4.75,N,C3(0x3f9a78));
      for(const a of [3.25,6.75])orBC("met",a-0.08,-0.12,a+0.08,0,0.2,3.5,N);for(let i=0;i<12;i++){const t=Math.PI*i/12,u=Math.PI*(i+1)/12,P=(q,b)=>[5-Math.cos(q)*2.6,5.2+Math.sin(q)*1.5,b];lq("brick",P(t,1),P(u,1),P(u,6),P(t,6),C3(0x8a6444));lq("brick",[P(t,1)[0],5.2,1],[P(u,1)[0],5.2,1],P(u,1),P(t,1),C3(0x7a5638));}},
-   *dentro(E,R){orPlano("cer",3.3,0.25,6.7,6.6,E.Y+0.004,true,C3(0x9d978a));orPapeles(3.5,0.6,6.3,6.3,E.Y,12,R);yield;}},
+   *dentro(E,R){orPlano("cer",3.3,0.25,6.7,6.6,E.Y+0.004,true,C3(0x9d978a));orPapeles(3.5,0.6,6.3,6.3,E.Y,12,R);orEn(3.36,0.25,0,E.Y,()=>fondoGaleria(3.3,6.3,E.Y));yield;}},
   // local de arcos y portal rojo, con techo de tejas caído
   {id:47,x:72,z:28.9,ang:0.03,W:10.6,L:10.8,ye:3.1,yc:5.3,techo:"a",vuelo:0.3,v:2.25,col:0xb08a62,colT:0x93462f,huecos:[[2,3,3.6,5],[7.6,6.6,9,8.4]],frentes:[
      {s:"n",t0:0.3,t1:3.4,d:10.1,tipo:"abierta",baja:0.18,rubro:"soda",cortina:0x6b4526,muro:0xb07a52,caja:[2.2,7.6,"commercial"]},{s:"n",t0:7.2,t1:10.3,tipo:"tapiada"}],
