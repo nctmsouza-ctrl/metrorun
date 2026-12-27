@@ -20,7 +20,7 @@ function pzPuesta(id,D){
   return g;
 }
 // lo que va en las manos: la malla cuelga "baja" m más abajo para que no tape la cara
-function pzMano(id){const D=pzFicha(id),m=new THREE.Group(),o=piezaMalla(id);o.position.y=-D.baja;m.add(o);return{malla:m,asa:[D.asa[0],D.asa[1]-D.baja,0]};}
+function pzMano(id){const D=pzFicha(id),m=new THREE.Group(),o=piezaMalla(id);o.position.y=-D.baja;m.add(o);return{malla:m,asa:[D.asa[0],D.asa[1]-D.baja,-(D.asa[2]||0)],radio:D.asa[3]};}
 const pzMio=id=>PZV.manos[id]||(PZV.manos[id]={tp:pzMano(id),fp:pzMano(id)});
 const pzFP=()=>{const D=pzLleva(players[0]);return D===HER_.peso?herFP():D?pzMio(pzId(D)).fp:null;};
 // la que lleva un compañero (misiones-red.js)

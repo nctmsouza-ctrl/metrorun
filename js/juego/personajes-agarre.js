@@ -422,7 +422,7 @@ function dedosPrepara(g){
 }
 // cierra o abre los dedos de las dos manos según el arma (peso 0: la mano como viene modelada)
 function _dedos(K,A,wR,wL,gat){
-  if(K.mano){if(A===CARGA.ded)MANOS.pide(K,0,"puno",wR);else MANOS.arma(K,wL,gat||0);return;}
+  if(K.mano){MANOS.arma(K,wL,gat||0);return;}
   const D=K.ded;if(!D)return;
   const i=A&&A.dedI||[0,0],d=A&&A.dedD||[0,0];
   D.dL1.rotation.z=i[0]*wL;D.dL2.rotation.z=i[1]*wL;D.dR1.rotation.z=-d[0]*wR;D.dR2.rotation.z=-d[1]*wR;
