@@ -7,6 +7,9 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
+## js/core/fallas.js — 3 KB, 27 líneas
+`FALLAS:6` `fallaAvisa:7` `cuida:17`
+
 ## js/config.js — 150 KB, 1468 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
@@ -92,9 +95,9 @@ _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
 `CAPA_SOMBRA:5` `SOMBRAS:6` `sombrasFijas:8` `LEJOS:15` `sombraLejosCalidad:16` `sombraLejosToca:17`
 
-## js/core/preparar.js — 9 KB, 107 líneas
+## js/core/preparar.js — 10 KB, 108 líneas
 _abre el modelo n fuera del juego. Si no se puede, no pasa nada: glbGeometry lo abre como siempre_
-`PREP:7` `GLB_LISTO:12` `prepHilos:13` `glbAdelanta:26` `fotoAbre:33` `texturaSube:39` `prepReloj:41` `prepPaso:44` `programasQuedan:53` `conJugador:55` `PREP_MAPAS:60` `compila:62` `compilaTramos:69` `prepMalla:82` `prepara:84` `postProgramas:91` `mundoListo:97`
+`PREP:7` `GLB_LISTO:12` `prepHilos:13` `glbAdelanta:26` `fotoAbre:33` `texturaSube:40` `prepReloj:42` `prepPaso:45` `programasQuedan:54` `conJugador:56` `PREP_MAPAS:61` `compila:63` `compilaTramos:70` `prepMalla:83` `prepara:85` `postProgramas:92` `mundoListo:98`
 
 ## js/core/puerta.js — 5 KB, 51 líneas
 _ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de c_
@@ -981,9 +984,9 @@ _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: 
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioContesta:20` `radioAbrir:26` `radioLetras:36` `updRadio:40`
 
-## js/juego/ruben-radio.js — 23 KB, 252 líneas
+## js/juego/ruben-radio.js — 23 KB, 253 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:159` `rubenDice:163` `rubenRadioArmar:169` `rubenHolo:176` `rubenVoz:191` `rubenRadioNueva:195` `rubenSalida:211` `rubenAsigna:213` `rubenTorreLista:225` `rubenPiso:227` `rubenJefes:234` `rubenPaso:242`
+`RUBEN_GUION:8` `RUBEN_RADIO:159` `rubenDice:163` `rubenRadioArmar:169` `rubenHolo:176` `rubenVoz:191` `rubenRadioNueva:195` `rubenSalida:211` `rubenAsigna:213` `rubenTorreLista:226` `rubenPiso:228` `rubenJefes:235` `rubenPaso:243`
 
 ## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -1442,9 +1445,9 @@ _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:261` `puSuena:273` `puertaCerca:330`
 
-## js/juego/mapa.js — 10 KB, 195 líneas
+## js/juego/mapa.js — 11 KB, 205 líneas
 _colores de los dos mapas: los mismos de css/estilo.css_
-`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `drawMM:38` `MAPA_CALLES:89` `bmScale:92` `bmX:93` `drawBigMap:94` `toggleBigMap:153`
+`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `drawMM:38` `MAPA_CALLES:89` `bmScale:92` `bmX:93` `drawBigMap:94` `toggleBigMap:163`
 
 ## js/juego/hud.js — 17 KB, 306 líneas
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
@@ -1703,16 +1706,16 @@ _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 _un rombo; en el mapa grande, con el nombre_
 `PENV:5` `pendHace:6` `pendInstalar:10` `pendSuceso:19` `pendMapa:30` `updPend:37` `pendPizarra:47` `pendPinta:56`
 
-## js/juego/salida.js — 8 KB, 95 líneas
+## js/juego/salida.js — 9 KB, 102 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
-`SAL:5` `SALIDA:6` `salidaNueva:7` `metasLista:14` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:59` `salTrae:69` `salidaMuestra:75` `updSalida:90`
+`SAL:5` `SALIDA:6` `salidaNueva:7` `metasLista:14` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:59` `salTrae:69` `salidaMuestra:77` `updSalida:97`
 
-## js/juego/racha-vista.js — 8 KB, 82 líneas
+## js/juego/racha-vista.js — 8 KB, 83 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
-`RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaToma:40` `rachaAlto:50` `rachaInstalar:51` `rachaTiza:62` `rachaPinta:65` `updRacha:72`
+`RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaToma:40` `rachaAlto:50` `rachaInstalar:51` `rachaTiza:61` `rachaPinta:64` `updRacha:73`
 
 ## js/juego/dato-vista.js — 3 KB, 39 líneas
-_una etiqueta de cartón con agujero; en el mapa grande, con el nombre_
+_el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_
 `DATV:4` `datoSuceso:6` `datoMapa:12` `datoMarca:20` `updDato:32`
 
 ## js/juego/intro-vista.js — 17 KB, 216 líneas
@@ -1886,9 +1889,9 @@ _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el
 _las filas que faltan se ven apagadas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:24` `caja:33` `pieza:34` `piezaOtra:44` `dibujarBandeja:54` `ranura:67` `dibujar:78` `marcar:110` `DATOS:126` `DATOS_CH:127` `comparar:128` `fichar:146` `ayuda:173` `avisar:184` `pasar:188` `tomarTodo:201` `usar:208` `dejar:215` `ordenar:222` `tomar:223` `suelta:224` `girar:225` `poner:233` `arrastrar:266` `fabricar:314` `cursorEn:317` `mover:325` `aceptar:357` `FLECHAS:370` `mando:389`
 
-## js/core/bucle.js — 7 KB, 141 líneas
+## js/core/bucle.js — 9 KB, 142 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
-`saveSession:8` `openBackpack:21` `closeBackpack:31` `prepararRefugio:71` `frame:87`
+`saveSession:8` `openBackpack:21` `closeBackpack:31` `prepararRefugio:71` `CUADRO_MUNDO:88` `CUADRO_VISTA:89` `frame:90`
 
 ## js/juego/probador.js — 3 KB, 41 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

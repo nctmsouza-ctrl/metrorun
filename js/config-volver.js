@@ -12,7 +12,7 @@ CONFIG.volver={
     paga:0.08,                  // XP de más al volver por cada salida seguida, sobre lo ganado en esa salida
     // lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó
     compuerta:[{venda:1},{cartucho:1},{medkit:1},{molotov:2},{cartucho:1,energy:1},{antidoto:1},{cartucho:2,medkit:1}],
-    sitio:{x:66.7,y:-6.85,z:-75.44,giro:-2.017,muro:0.31,r:2.1}, // el baúl donde lo deja, al pie de la escalera · m del centro al muro de los palotes · a cuántos m se toma
+    sitio:{x:66.2,y:-6.85,z:-74.4,giro:-2.017,muro:0.31,r:2.1}, // el baúl donde lo deja, al pie de la escalera · m del centro al muro de los palotes · a cuántos m se toma
     suerte:0.09                 // por cada salida seguida, probabilidad de que un mueble traiga además algo de valor
   },
   cierre:{ dura:20, marcas:3, cerca:5 }, // s que queda a la vista al volver · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva

@@ -30,13 +30,14 @@ AIN=null;
   }
 const AQ_IN=CONFIG.mundo.radioArmar,AQ_OUT=AQ_IN+25;let aqT=0,aqPX=1e9,aqPZ=1e9,AQCUR=null;const AQQ=[];
 function duDist(u,x,z){return Math.hypot(Math.max(u.x0-x,0,x-u.x1),Math.max(u.z0-z,0,z-u.z1));}
-function* duGen(u){for(const b of u.blds){yield* (b.gen||detB)(b);yield;}yield* interiorPasillos(u);yield* interiorDetalle(u);}
+function* duGen(u){for(const b of u.blds){yield* (b.gen||detB)(b);yield;}yield* interiorPasillos(u);yield* interiorDetalle(u);
+  if(u.rel)relUnidad(u); // el terreno está hundido (maipu-relieve.js)
+  u.arma=[];yield* aMallas(u.S,false,u.arma);}
 function stepDU(u,t0,budget){if(!u.gen){u.S=aStore();u.cols=[];u.lights=[];u.puertas=[];u.gen=duGen(u);}
   AS=u.S;ACOL=u.cols;ALIT=u.lights;PUACUM=u.puertas;ACELL=-1;ACH="";let done=false;
   while(performance.now()-t0<budget){if(u.gen.next().done){done=true;break;}}
   AS=null;ACOL=null;ALIT=null;PUACUM=null;if(!done)return false;
-  if(u.rel)relUnidad(u); // el terreno está hundido (maipu-relieve.js)
-  u.meshes=aflush(u.S,false);u.cer=null;duVer(u,duDist(u,st.x,st.z),duGrande());
+  u.meshes=u.arma;u.arma=null;for(const m of u.meshes)scene.add(m);u.cer=null;duVer(u,duDist(u,st.x,st.z),duGrande());
   u.S=null;
   u.gen=null;
   for(const c of u.cols)gridAdd(c);
@@ -82,7 +83,7 @@ aqT-=dt;
   if(aqPX===1e9){aqPX=x;aqPZ=z;aqT=0;}const jump=Math.hypot(x-aqPX,z-aqPZ)>28;
   if(aqT<=0||jump||force){aqT=0.25;aqPX=x;aqPZ=z;let nb=0;const GR=duGrande();
     for(const u of DUS){const d=duDist(u,x,z);if(u.st===2){if(d>AQ_OUT)freeDU(u);else{nb++;duVer(u,d,GR);}}
-      else if(u.st===1&&d>AQ_OUT){u.st=0;u.gen=null;u.S=null;const i=AQQ.indexOf(u);if(i>=0)AQQ.splice(i,1);if(AQCUR===u)AQCUR=null;}
+      else if(u.st===1&&d>AQ_OUT){u.st=0;u.gen=u.S=u.arma=null;const i=AQQ.indexOf(u);if(i>=0)AQQ.splice(i,1);if(AQCUR===u)AQCUR=null;}
       else if(u.st===0&&d<AQ_IN){u.st=1;AQQ.push(u);}}
     if(nb>=HID_N-2){
       const B=DUS.filter(u=>u.st===2).sort((a,b)=>duDist(b,x,z)-duDist(a,x,z));

@@ -21,6 +21,8 @@ const path = require("path"), { chromium } = require("playwright");
     const o = new THREE.Group(), h = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()); o.add(h); const u = h.userData = { foto: 1 }, c = introCopia(o); ok("copiaLiviana", c.children[0].geometry === h.geometry && !("foto" in c.children[0].userData) && h.userData === u);
     // una Pesadilla que dice estar lista se dibuja sin armar nada
     await pesTrae("apretados"); const V = PESV.L.apretados, antes = claves(); await programas(V.mallas[0]); const nuevas = [...claves()].filter(k => !antes.has(k)); ok("listaDeVerdad", V.listo && !nuevas.length && renderer.info.programs.every(q => !q.program || q.isReady()), { nuevas: nuevas.length });
+    // la gente pasa delante de las imágenes del mundo que esperan: sin cuerpo, el arma y las manos quedaban solas
+    { const cola = PREP.tx.splice(0), t = i => Object.assign(new THREE.Texture(), { name: i }); texturaSube(t("pared")); texturaSube(t("cuerpo"), true); texturaSube(t("ropa"), true); texturaSube(t("piso")); ok("laGentePrimero", PREP.tx.map(q => q[0].name).join() === "cuerpo,ropa,pared,piso", PREP.tx.map(q => q[0].name)); PREP.tx.splice(0, 4, ...cola); }
     // un ataque avisado en el piso usa los programas ya hechos
     let normales = 0; AVPS.cal.traverse(m => { if (m.geometry?.attributes.normal) normales++; }); ok("avisosComoLosDeVerdad", !normales, { normales });
     // lo que nadie previó espera afuera, se arma aparte y después se dibuja sin armar nada más
