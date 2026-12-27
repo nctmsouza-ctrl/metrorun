@@ -677,9 +677,9 @@ _saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco dis
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 23 KB, 171 líneas
+## js/mundo/veredas-acabado.js — 23 KB, 173 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
-`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:43` `VR_GL_TIE:46` `VR_GL_SOL:50` `VR_GL_ASF:52` `VR_GL_PLA:65` `vrMateriales:72` `vrCorta:105` `vrBorde:108` `vrAdentro:111` `vrPerfil:113` `VR_Y:115` `vrSolera:116` `vrBandejones:120` `vrBarrios:128` `BAL:134` `vrSector:146` `vrDesgaste:155` `veredasAcabado:170`
+`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:43` `VR_GL_TIE:46` `VR_GL_SOL:50` `VR_GL_ASF:52` `VR_GL_PLA:67` `vrMateriales:74` `vrCorta:107` `vrBorde:110` `vrAdentro:113` `vrPerfil:115` `VR_Y:117` `vrSolera:118` `vrBandejones:122` `vrBarrios:130` `BAL:136` `vrSector:148` `vrDesgaste:157` `veredasAcabado:172`
 
 ## js/mundo/maipu-pajaritos-mision.js — 6 KB, 61 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
@@ -742,9 +742,9 @@ _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 _marco local: u a lo largo, v a lo ancho_
 `COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpBlando:13` `clpSuero:23` `clpZapatos:24` `clpSuelo:26` `CLP:34` `clpCabe:58` `colapsoConstruir:64`
 
-## js/mundo/menudencias.js — 16 KB, 113 líneas
+## js/mundo/menudencias.js — 16 KB, 116 líneas
 _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se_
-`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:80` `mndMonton:105` `mndGeo:112`
+`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:83` `mndMonton:108` `mndGeo:115`
 
 ## js/mundo/fachadas-muros-datos.js — 48 KB, 36 líneas
 `FACH_MUROS:3`
