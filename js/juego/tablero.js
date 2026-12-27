@@ -94,10 +94,10 @@ function tabCaceria(m,q){
 }
 // «Lo pendiente»: uno a la vez (pendientes.js). Su marca en el mapa es propia (pendMapa): se puede hacer sin elegirlo
 function tabPend(A,m){
-  const q=pendCual(A),n=A.pend?.length||0,va=!!q&&m.pend.id===q.id&&m.pend.f===1,L=q&&(va?q.iba:q.deja);
+  const q=pendCual(A),n=A.pend?.length||0,va=!!q&&m.pend.id===q.id&&m.pend.f===1,L=q&&pendMetas(m.pend,q)[0];
   return{id:"pend",de:"Rubén",nombre:q?"Lo pendiente de "+q.nombre:"Lo pendiente",donde:L&&{x:L.x,z:L.z},pide:q?q.pide:"",
     estado:q?va?"va":"hay":n>=PEN_.lista.length?"hecha":"falta",antes:"Primero, rescatar a "+OFI_.medica.nombre+".",
-    ahora:()=>q?va?q.halla:"Busquen lo que dejó en "+q.deja.lugar+".":"",paga:()=>q?"+"+PEN_.xp+" XP y "+nombreDe(q.da):""};
+    ahora:()=>q?va?q.regla:"Busquen lo que dejó en "+q.deja.lugar+".":"",paga:()=>q?"+"+PEN_.xp+" XP y "+nombreDe(q.da):""};
 }
 // en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Con la torre ganada siguen «Agua», «La línea», «El filtro prestado», «Último turno» y «Señal», y cada una aparece al cumplir la anterior: del tren no se sabe nada antes
 const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o)),L=[T];if(T.estado!=="hecha")return[R[0],T,...R.slice(1)];
