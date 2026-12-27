@@ -82,10 +82,11 @@ function recibeLlega(d){
 // un paso del que recibe; r: dónde estaría por su ronda, que es donde termina
 function recibePaso(o,t,r){
   const R=RECV[o];if(!R)return r;
+  const K=OFIV[o]?.K;if(K)K.sonrie=!ciclo.fuera&&R.va>0&&R.saluda==null?RCB_.sonrie:0; // la sonrisa, desde que saluda hasta que se va (caras.js)
   if(ciclo.fuera){delete RECV[o];return r;}
   const dt=clamp(t-(R.t||t),0,0.1);R.t=t;
   if(R.va>0){
-    const V=OFIV[o]?.K.vivo;if(V){V.ve=true;V.tM=1;if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:RCB_.quienes[o].gesto,u:0,d:RCB_.saluda,l:1});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
+    const V=K?.vivo;if(V){V.ve=true;V.tM=1;if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:RCB_.quienes[o].gesto,u:0,d:RCB_.saluda,l:1});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
     if(R.dice&&R.va<RCB_.espera-RCB_.habla){oficioDice(o,R.dice,true);R.dice="";}
     R.va=!R.dice&&Math.hypot(st.x-R.x,st.z-R.z)>RCB_.lejos?0:R.va-dt;
     return{x:R.x,z:R.z,face:Math.atan2(R.x-st.x,R.z-st.z),vel:0};
