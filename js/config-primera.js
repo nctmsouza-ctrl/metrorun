@@ -3,7 +3,7 @@
 "use strict";
 CONFIG.primera = {
   refugio: { pasa: 5, arma: [-0.01, -0.1, 0.03, -0.42, 0.24], cierre: 0.17 }, // donde no se pelea, el arma baja: qué tan rápido · m [x, y, z] y rad [cañón al suelo, hacia adentro] · m más abajo mientras se muestra lo ganado al volver, y frente al regalo del baúl
-  reanima: { ojo: [0.36, 0.88], sobre: 0.05, codo: 0.15, hombro: [0.17, -0.2, 0], vuelve: 9, baja: 0.75 }, // levantando a otro: el ojo a cuánto de su pecho y a qué altura del suelo (m) · sobre: la muñeca sobre su pecho (m) · vuelve, baja: qué tan rápido mira hacia el pecho, y cuánto agacha la vista (rad) · hombro respecto del ojo
+  reanima: { ojo: [0.36, 0.88], sobre: 0.06, codo: -0.6, hombro: [0.17, -0.2, 0], hunde: 1.15, cruza: 0.45, cuello: 0.16, vuelve: 9, baja: 0.75 }, // levantando a otro (hunde: cuánto más hondo se ve el empuje · cruza: cuánto se cruzan las dos manos · cuello: cuánto baja la que le busca el pulso, por m que se corre): el ojo a cuánto de su pecho y a qué altura del suelo (m) · sobre: la muñeca sobre su pecho (m) · vuelve, baja: qué tan rápido mira hacia el pecho, y cuánto agacha la vista (rad) · hombro respecto del ojo
   abatido: { lejos: 0.44, dispar: 0.07, brazada: 0.13, ancho: 0.2, alza: 0.06, palma: 0.05, codo: 0.15, dedos: -0.25, hombro: [0.18, -0.12, 0.02] }, // en el suelo: a cuánto se apoyan las manos por delante del ojo, cuánto va más lejos la derecha si está quieto, cuánto avanza cada brazada, al lado, cuánto se levanta, y la muñeca sobre el suelo (m) · codo: cuánto baja (negativo) · dedos: hacia adentro (positivo) o afuera · hombro respecto del ojo
   cuerpo: {
     corte: 1.23,          // m: desde aquí hacia arriba el cuerpo no se ve (el cuello quedaría pegado al ojo)

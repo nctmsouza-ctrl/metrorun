@@ -104,10 +104,10 @@ const GOLPE=(function(){
       const r=g.s[h]||(g.s[h]=[0,0,0,0,0,0]);r[3]+=lz*F*4.6*k;r[5]-=lx*F*4.6*k;r[4]+=(Math.random()-0.5)*F*3*k;if(bala&&!seco)latigo(e,r,h,lz*F,-lx*F,F,n,lado);k*=0.5;n++;}
     const junto=lim<0&&e.pes.k==="apretados"?tres(g,V.nom[i],lx,lz,F,seco):1; // de los tres, se dobla el que recibió y a los otros los arrastra
     g.c[3]+=lz*F*0.55*junto;g.c[4]-=lx*F*0.55*junto;
-    if(bala&&(lim<0||/^th/.test(V.nom[i])))frente(e,m,g,K,P,V.nom[i],lado,lim<0?F:F*S.frente.muslo,lim>=0);
+    if(lim<0||/^th/.test(V.nom[i])){const f=bala?F:F/S.fierro*S.frente.fierro*(S.frente.pesado[e.pes.k]??1);frente(e,m,g,K,P,V.nom[i],bala||Math.abs(lx)<0.25?lado:Math.sign(lx),lim<0?f:f*S.frente.muslo,lim>=0);} // con un fierro se va para donde cruzó el golpe
     if(seco){g.bl=0.5;for(const b in g.s)for(let j=0;j<3;j++)g.s[b][j]=clamp(g.s[b][j]+g.s[b][j+3]*(bala?S.duele.quiebra:0.018),-S.fuerte,S.fuerte);} // con un fierro o un tiro fuerte cede en el mismo cuadro del golpe, y se demora más en volver
     g.ac=Math.max(0,g.ac-(t-g.t)*S.tropieza.baja)+w;g.t=t;
-    if(g.ac>=S.tropieza.vida&&t>g.sig&&!e.grande){g.ac=0;g.sig=t+S.tropieza.cada;const k=e.pes.acc==="anda"?1:0.45;g.c[3]+=lz*4.2*k;g.c[4]-=lx*4.2*k;g.c[5]-=1.5*k;pesOye(e,"grunido",1);if(bala)duele(g,K,P,V.nom[i],F);} // trastabilla; si ya está atacando, menos, para que el aviso se siga leyendo
+    if(g.ac>=S.tropieza.vida&&t>g.sig&&!e.grande){g.ac=0;g.sig=t+S.tropieza.cada;const k=e.pes.acc==="anda"?1:0.45;g.c[3]+=lz*4.2*k;g.c[4]-=lx*4.2*k;g.c[5]-=1.5*k;pesOye(e,"grunido",1);duele(g,K,P,V.nom[i],F);} // trastabilla; si ya está atacando, menos, para que el aviso se siga leyendo
     if(seco)for(let j=0;j<2;j++)g.c[j]+=g.c[j+3]*(bala?S.duele.parte:0.015); // el pecho parte en el mismo cuadro del golpe; si no, la criatura se deslizaba parada
   }
   // una bala chica no la bota, pero la parte que toca salta en el mismo cuadro y vuelve al tiro: la cabeza se le va para atrás, y por el hombro el tronco gira. Atacando, menos: el aviso se tiene que leer
