@@ -64,7 +64,7 @@ function bocUsar(p,j,que){
     const T=BTU.timbre,s=j.st,B=CON_B,e=p.jefa;if(!p.abierta||s.pm||Math.hypot(s.x-T.x,s.z-T.z)>T.r+MIS_.cerca)return null;
     if(p.bo===B.pelea&&e&&p.timT<=0&&e.pes.acc!=="sale"){
       p.timT=T.cada;for(const q of [...e.pes.sube.keys()])horSuelta(e,e.pes,q,6);
-      pesPoner(e,"resaca");e.pes.t=PES_T.horapunta.resaca-T.abre;e.pes.seg=0;e.lastX=s.x;e.lastZ=s.z;return{t:"timbre",j}; // se le abre el pecho, y ya sabe quién lo tocó
+      pesPoner(e,"resaca");e.pes.t=horResaca(e)-T.abre;e.pes.seg=0;e.lastX=s.x;e.lastZ=s.z;return{t:"timbre",j}; // se le abre el pecho, y ya sabe quién lo tocó
     }
     if(p.bo===B.porton&&bocJefaLista(p)){p.bo=B.silencio;p.boT=0;pesPoner(e,"suelta");p.jefa=null;return{t:"cierre",j};}
     return null;

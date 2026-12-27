@@ -664,6 +664,7 @@ const CONFIG = {
      vel: proyectil que vuela, en m/s (sin vel: bala instantánea) | caida: gravedad del proyectil | alcance: m
      ruido: m hasta donde la oyen los enemigos | peso: kg | voc: vocaciones afines, parten con ella | afin: afines, pero no parten con ella
      danoDuelo: el que hace contra otro jugador, si es distinto (tools/tester/armas.js dice cuántos tiros y segundos pide cada una por criatura)
+     contraJefe: cuánto de su daño hace contra los cinco jefes, si no es entero: la bala liviana se queda en el cuero, el virote entra hasta el fondo (tools/tester/jefes.js dice cuánto dura cada pelea)
      pasos: s de la recarga en que saca lo vacío, mete lo nuevo y cierra: ahí suena y se mueve el arma. Si cambias "recarga", córrelos igual
      LÓGICA: el daño sale del cartucho (.22 14 · 9 mm 14 a 16 · 5,56 21 · .38 38, de a un clic · .308 120 · cal. 12: 9 perdigones de 13, para matar de un tiro de cerca) y lo equilibran la cadencia, la recarga y el ruido.
      Con recarga incluida, las de fuego rinden 35 a 130 de daño por segundo; las silenciosas menos, porque no llaman a nadie. La prueba armasPulidas (tests/regresion.js) revisa que ninguna se salga */
@@ -673,14 +674,14 @@ const CONFIG = {
     subfusil:  { nombre: "Subfusil 9 mm", corto: "SUBFUSIL", ranura: "principal", mun: "b9", cap: 30, modo: "cargador", recarga: 1.7, pasos: [0.22, 0.92, 1.32], dano: 14, danoDuelo: 13, cad: 0.09, auto: true, disp: 0.032, apunta: 0.012, mov: 0.01, alcance: 42, empuje: 2.5, ruido: 60, peso: 2.9, voc: ["atleta"] },
     bombeo:    { nombre: "Escopeta de bombeo cal. 12", corto: "BOMBEO", ranura: "principal", mun: "c12", cap: 5, mas1: true, modo: "uno", recarga: 0.55, pasos: [0, 0.25], perdigones: 9, dano: 13, danoDuelo: 9, cad: 0.75, disp: 0.05, apunta: 0.03, mov: 0.006, alcance: 30, empuje: 14, aturde: 0.7, ruido: 90, peso: 3.4, voc: ["ingeniero", "grafitera", "cantante"] },
     clavadora: { nombre: "Clavadora a gas", corto: "CLAVADORA", ranura: "principal", mun: "clavos", cap: 40, modo: "cargador", recarga: 2, pasos: [0.3, 1, 1.55], dano: 15, danoDuelo: 13, cad: 0.14, auto: true, disp: 0.022, apunta: 0.01, mov: 0.008, vel: 52, caida: 4, alcance: 32, empuje: 2, aturde: 0.3, ruido: 20, peso: 3.4, voc: ["ingeniero"] },
-    fusil:     { nombre: "Fusil de asalto 5,56 mm", corto: "FUSIL", ranura: "principal", mun: "b556", cap: 30, mas1: true, modo: "cargador", recarga: 2.1, pasos: [0.28, 1.1, 1.64], dano: 21, cad: 0.1, auto: true, disp: 0.026, apunta: 0.005, mov: 0.05, alcance: 75, empuje: 4, ruido: 120, peso: 3.6, voc: ["medica"] },
+    fusil:     { nombre: "Fusil de asalto 5,56 mm", corto: "FUSIL", ranura: "principal", mun: "b556", cap: 30, mas1: true, modo: "cargador", recarga: 2.1, pasos: [0.28, 1.1, 1.64], dano: 21, cad: 0.1, auto: true, disp: 0.026, apunta: 0.005, mov: 0.05, alcance: 75, empuje: 4, ruido: 120, peso: 3.6, contraJefe: 0.8, voc: ["medica"] },
     cerrojo:   { nombre: "Rifle de cerrojo .308 con mira", corto: "CERROJO", ranura: "principal", mun: "b308", cap: 5, modo: "uno", recarga: 0.6, pasos: [0, 0.28], dano: 120, danoDuelo: 95, cad: 1.25, disp: 0.05, apunta: 0.0008, mov: 0.1, alcance: 120, empuje: 10, aturde: 0.5, mira: 20, ruido: 130, peso: 4.5, cadAfin: 0.7, marcaAfin: 6, voc: ["veterinario"] },
     // cuerpo a cuerpo: golpe = s hasta que el golpe llega
     machete:   { nombre: "Machete", corto: "MACHETE", ranura: "cuerpo", serie: ["derecha", "reves", "derecha", "reves", "remate"], dano: 24, cad: 0.36, alcance: 2, golpe: 0.1, empuje: 3, aturde: 0.2, ruido: 5, peso: 0.6 },
     hacha:     { nombre: "Hacha de bombero", corto: "HACHA", ranura: "cuerpo", serie: ["derecha", "remate"], dano: 58, danoDuelo: 52, cad: 0.95, alcance: 2.2, golpe: 0.33, empuje: 8, aturde: 0.45, ruido: 10, peso: 2.7 },
     revolver:  { nombre: "Revólver .38", corto: "REVÓLVER", ranura: "secundaria", mun: "b38", cap: 6, modo: "uno", recarga: 0.42, pasos: [0, 0.16], dano: 38, danoDuelo: 30, cad: 0.3, disp: 0.016, apunta: 0.003, mov: 0.008, alcance: 45, empuje: 6, aturde: 0.2, ruido: 55, peso: 0.9 },
     carabina:  { nombre: "Carabina semiautomática .22", corto: "CARABINA .22", ranura: "principal", mun: "b22", cap: 10, modo: "cargador", recarga: 1.5, pasos: [0.2, 0.86, 1.2], dano: 14, danoDuelo: 11, cad: 0.13, disp: 0.02, apunta: 0.002, mov: 0.02, alcance: 65, empuje: 2, ruido: 15, peso: 2.3 },
-    ballesta:  { nombre: "Ballesta de caza", corto: "BALLESTA", ranura: "principal", mun: "virotes", cap: 1, modo: "solo", recarga: 2.6, pasos: [0.2, 1.9, 2.3], dano: 125, danoDuelo: 92, cad: 0.3, disp: 0.03, apunta: 0.001, mov: 0.08, vel: 72, caida: 6, alcance: 85, empuje: 9, aturde: 0.4, ruido: 4, peso: 3.3, recupera: 0.7, voc: ["atleta"] },
+    ballesta:  { nombre: "Ballesta de caza", corto: "BALLESTA", ranura: "principal", mun: "virotes", cap: 1, modo: "solo", recarga: 2.6, pasos: [0.2, 1.9, 2.3], dano: 125, danoDuelo: 92, cad: 0.3, disp: 0.03, apunta: 0.001, mov: 0.08, vel: 72, caida: 6, alcance: 85, empuje: 9, aturde: 0.4, ruido: 4, peso: 3.3, recupera: 0.7, contraJefe: 1.7, voc: ["atleta"] },
     // lanzables: lleva = cuántos caben en la mochila | vel y caida: el vuelo | zona: lo que dejan donde caen (ver "efectos")
     molotov:   { nombre: "Molotov", corto: "MOLOTOV", ranura: "lanzable", lanza: true, lleva: 4, dano: 8, cad: 0.75, golpe: 0.24, vel: 17, caida: 13, alcance: 26, empuje: 2, ruido: 30, peso: 0.5, zona: "fuego", afin: ["grafitera", "cantante"], duraAfin: 1.5 },
     bengalaMano: { nombre: "Bengala de mano", corto: "BENGALA", ranura: "lanzable", lanza: true, lleva: 5, dano: 4, cad: 0.6, golpe: 0.2, vel: 18, caida: 13, alcance: 30, empuje: 1, ruido: 10, peso: 0.2, zona: "bengala" }
@@ -720,7 +721,7 @@ const CONFIG = {
       fusil: [0, 0.1, 0.3, 0.6, 0.9, 1, 0.7, 0.1, -0.5, -1, -1.1, -0.7, 0, 0.6, 0.9, 0.4, -0.4, -0.8], bombeo: [0.4, -0.3], cerrojo: [0.35]
     },
     sinCulata: 2.1,  // las de una mano levantan más la boca
-    arma: { atras: 0.0125, alza: 0.016, cuerpo: 0.018 }, // m, rad y rad por cada raíz de J
+    arma: { atras: 0.017, alza: 0.026, cuerpo: 0.022, seco: 0.4 }, // m, rad y rad por cada raíz de J · seco: parte del golpe que llega en el mismo cuadro del tiro, el resto lo pone el resorte
     abre: { tiro: 0.0021, tope: 0.035, cierra: 3.2, apuntando: 0.55, deslizar: 0.006 }, // dispersión por tiro, máximo, 1/s en que se cierra, cuánto menos apuntando, castigo al deslizarse
     respira: { fuerza: 1, sinMira: 0.001, conMira: 0.0021, cansado: 1.3, andando: 1.5 }, // radianes; cansado: recién esprintado
     vaiven: { giro: 0.011, caer: 0.0062, cansa: 6, descansa: 4.5 }
@@ -1174,6 +1175,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     activa: true,
     color: 0x6d0d10, oscura: 0x3a0a0c, // personas · infectados y jefes
     gotas: 9, cabeza: 2.2, // gotas por balazo, y cuánto más en la cabeza
+    rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
+    fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
     muro: 3.2,        // m detrás del herido a los que todavía mancha un muro
     dura: 30,         // s que queda una mancha
     lejos: 90,        // m: más lejos no se dibuja
@@ -1255,6 +1258,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     activo: true,
     lejos: 80,        // m: más lejos no se dibuja
     tropieza: { vida: 0.3, baja: 0.25, para: 0.5, cada: 2.5 }, // parte de su vida que hay que quitarle de una vez · cuánto se olvida por s · s detenida · s hasta que pueda volver a tropezar
+    vuela: 0.75,      // cuánto del empuje del último tiro se lleva el cuerpo al caer (la escopeta de cerca lo bota de espaldas)
     jefe: 0.04,       // parte de la vida del jefe, seguida, para que se le vaya el cuerpo y suelte pedazos
     corta: 45,        // daño del golpe mortal desde el que se suelta la parte que lo recibió
     cabeza: 40,       // lo mismo, en la cabeza
