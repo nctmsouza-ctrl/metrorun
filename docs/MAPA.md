@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 160 KB, 1509 líneas
+## js/config.js — 160 KB, 1510 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1092,9 +1092,9 @@ _llamarada: dos planos cruzados a lo largo del cañón_
 _borde picado y claro, hoyo oscuro_
 `IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:40`
 
-## js/juego/efectos-sangre.js — 11 KB, 81 líneas
+## js/juego/efectos-sangre.js — 12 KB, 85 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
-`SANGRE:7` `TXR:16` `piso:37` `mancha:38` `muro:42` `salpica:46` `gotea:60` `charco:62` `tiro:65` `marca:68` `upd:69`
+`SANGRE:7` `TXR:16` `piso:37` `mancha:38` `muro:42` `salpica:46` `chorrea:60` `gotea:64` `charco:66` `tiro:69` `marca:72` `upd:73`
 
 ## js/juego/charcos.js — 3 KB, 40 líneas
 _gotas que saltan de (x,y,z) empujadas por (vx,vz). k: 0,3 paso lento, 1 carrera, 2 caída o jefe_
@@ -1557,9 +1557,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 22 KB, 223 líneas
+## js/juego/golpes-vista.js — 23 KB, 228 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un _
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:13` `CORTE:16` `porHueso:28` `RES:34` `busca:35` `mallaJefe:46` `hiere:50` `da:56` `jefeHiere:77` `dobla:80` `tres:93` `pose:102` `jefeDobla:111` `cede:122` `repone:129` `cediendo:130` `empuja:136` `endereza:140` `corteDe:144` `vivo:145` `suelta:151` `arranca:166` `mocho:172` `trozoHuesos:173` `muere:179` `mochoCaido:186` `pedazos:193` `trozoPaso:201` `upd:209`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:13` `CORTE:16` `porHueso:28` `RES:34` `busca:35` `mallaJefe:46` `hiere:50` `da:56` `mana:78` `jefeHiere:82` `dobla:85` `tres:98` `pose:107` `jefeDobla:116` `cede:127` `repone:134` `cediendo:135` `empuja:141` `endereza:145` `corteDe:149` `vivo:150` `suelta:156` `arranca:171` `mocho:177` `trozoHuesos:178` `muere:184` `mochoCaido:191` `pedazos:198` `trozoPaso:206` `upd:214`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
