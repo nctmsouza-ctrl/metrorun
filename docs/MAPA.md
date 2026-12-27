@@ -1823,9 +1823,9 @@ _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_
 `pcUso:9` `pcCara:21` `pcUsoCaja:27` `pcPapel:36` `PC_IMP:42` `PEND_COSA:49` `pcFajo:138` `pcMesita:143` `pcRonda:145` `pcEspejo:152` `pcFotoEspejo:164` `pcCuna:166`
 
-## js/juego/pendientes-lugares.js — 33 KB, 186 líneas
+## js/juego/pendientes-lugares.js — 34 KB, 189 líneas
 _plato de loza visto desde arriba: el filo azul gastado, dos saltaduras y el polvo de meses en el fondo_
-`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `PL_MURO:71` `PEND_LUGAR:72` `pendLugarDe:182`
+`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `PL_MURO:71` `PEND_LUGAR:72` `pendLugarDe:185`
 
 ## js/juego/pendientes-oficios.js — 22 KB, 122 líneas
 _un palo entre dos puntos_
