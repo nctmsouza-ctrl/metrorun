@@ -1331,10 +1331,20 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     },
     olvida: 0.5,     // s sin pegar para que la serie parta de nuevo
     recibe: {
-      golpazo: 0.22,   // parte de la vida que quita un golpe para sentirse al máximo
-      tiembla: 0.55, cabeceo: 0.07, giro: 0.06, ladeo: 0.09, // sacudida y giros de la vista en el máximo (rad)
+      golpazo: 0.4,    // parte de la vida que quita un golpe para sentirse al máximo: más abajo, un maletinazo se sentía igual que el martillo del Ariete
+      tiembla: 0.8, cabeceo: 0.115, giro: 0.1, ladeo: 0.12, alto: 0.16, // en el máximo: sacudida, giros de la vista (rad) y m que sube o baja
+      lento: 0.4,      // cuánto más demora en volver la vista con el golpe más grande
       apuntando: 0.6,  // cuánto menos se mueve la vista al apuntar
-      sordo: 0.7       // desde qué fuerza (0 a 1) se tapan los oídos un momento
+      sordo: 0.56,     // desde qué fuerza (0 a 1) se tapan los oídos un momento
+      encima: 0.8,     // m: más cerca que esto, el golpe no vino de un lado
+      recuerda: 2.5,   // s que vale lo último que hizo, para lo que llega cuando ya terminó
+      // cómo se mueve la vista con cada clase de golpe: partes de [cabeceo, giro, ladeo, alto, tiembla]. cabeceo + la echa atrás, - la agacha · alto + la levanta
+      gestos: { empuja: [1, 1, 1, 0, 1], corta: [0.3, 1, 1.1, 0, 1], tira: [-1, -1, 0.7, -0.5, 0.7], aplasta: [-1.1, 0.4, 0.6, -1.4, 1.1], levanta: [1.4, 0.3, 0.4, 1.7, 1.1], grito: [0.6, 0.3, 0.5, 0, 1.5] },
+      // con qué acción de la criatura va cada una; las que no están, empujan · «criatura.acción» si otra usa el mismo nombre
+      modos: {
+        corta: ["zarpa", "zarpazo", "manotea", "azote", "barre", "maletin", "jauria.salta"], tira: ["jalon", "arrastra", "iza", "vomita", "abraza"],
+        aplasta: ["martinete", "remata", "aplasta", "golpe", "brinca", "salta"], levanta: ["geiser", "brota", "descarga"], grito: ["grita", "llora", "arco"]
+      }
     },
     cuerpo: {          // cómo lo acusa el cuerpo en tercera persona (personajes-golpe.js)
       dobla: 0.55,     // rad: cuánto cede el tronco con el golpe más fuerte
