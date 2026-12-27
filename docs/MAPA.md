@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 175 KB, 1586 líneas
+## js/config.js — 175 KB, 1587 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 10 KB, 76 líneas
+## js/config-volver.js — 11 KB, 81 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 15 KB, 127 líneas
@@ -656,7 +656,7 @@ _prado poniente: del borde de la terraza (0,15) al murete que baja hacia las gra
 _pabellón: nave de 9 x 14,8 m. reja: lado abierto, "n" o "s"_
 `PZN:4` `pzPabellon:7` `pzQuiebre:52` `pzBajada:57` `plazaAccesos:82`
 
-## js/mundo/cierre-pm01.js — 12 KB, 124 líneas
+## js/mundo/cierre-pm01.js — 12 KB, 125 líneas
 _lo que choca a una Pesadilla: lo de todos, más el recinto entero_
 `CIERRE:6` `qMob:16` `cierreEcha:22` `CIE:30` `cierreTramo:32` `cierreOfrece:51` `cierreSacos:55` `cierreInstalar:59` `cierreCompuerta:64` `cierreTecho:83` `cierreHoja:90` `cierreMueve:99` `cierrePM01:105`
 
@@ -1839,6 +1839,10 @@ _los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no e
 ## js/juego/recibe-vista.js — 12 KB, 112 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe_
 `RCB_:5` `RECV:6` `RES_:7` `updReservas:11` `recibeInstalar:16` `hazInstalar:24` `HOJ:37` `hojaInstalar:38` `updHoja:47` `hojaPlano:56` `hojaPinta:64` `recibeFrase:76` `recibeLlega:86` `recibeCamino:93` `recibePaso:95`
+
+## js/juego/porton-vista.js — 6 KB, 55 líneas
+_resplandor pintado sobre una superficie_
+`PTN:5` `PTN_:6` `portonLava:8` `portonFarol:10` `portonPlaca:17` `portonFlecha:33` `portonInstalar:39` `updPorton:50`
 
 ## js/juego/recibe-caja.js — 5 KB, 56 líneas
 _cajón de tablas con dos asas de cuerda, la base en el origen_

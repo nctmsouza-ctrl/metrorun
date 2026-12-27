@@ -114,6 +114,7 @@ function cierrePM01(){
   cierreTramo([65.9,-58.3],[66.85,-58.3],YE,YE,2.45,R);cierreTramo([68.95,-58.3],[69.6,-58.3],YE,YE,2.45,R);
   for(const x of [66.85,68.95])pzCaja("PZ_MET",x,YE,-58.2,0.14,2.9,0.14,0,CIE.FIE);pzCaja("PZ_MET",69,YE+2.52,-58.1,4.4,0.1,0.1,0,CIE.FIE);pzCaja("PZ_MET",69,YE+0.03,-58,4.4,0.03,0.09,0,0x33383a);
   pzCaja("PZ_MET",71.15,YE,-58.1,0.1,2.6,0.1,0,CIE.FIE);addBox(71.15,YE,-58.1,0.12,2.6,0.12,"b");
+  for(const x of [67.79,68.01])pzCaja("PZ_MET",x,YE+2.6,-58.13,0.03,0.17,0.05,0,0x33383a,{sinBase:true}); // las patas de la lámpara, sobre el riel
   pzCaja("PZ_MET",67.9,YE+2.75,-58.1,0.34,0.14,0.26,0,0x33383a);pzCaja("E",67.9,YE+2.66,-58.02,0.22,0.09,0.16,0,0xffd9a0);lightAt(0xffc98a,67.9,YE+2.3,-57.2,0.7);
   cierreSacos(65.2+1.05,-57.2,YE,0.2,2,4);cierreSacos(70.4,-56.6,YE,-0.25,3,4);
   // para bajar del prado a la explanada sin saltar: cuatro tarimas de pallet
