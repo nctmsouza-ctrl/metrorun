@@ -128,6 +128,7 @@ function redCuadro(dt,inp){
       b|=(pendSalto?B.salto:0)|(inp.jumpHeld?B.saltoSost:0)|(pendDesliza?B.desliza:0)|(inp.slideHeld?B.deslizaSost:0)|(inp.sprintHeld?B.sprint:0)|(inp.sigilo?B.sigilo:0)|(inp.camina?B.camina:0);
     }
     if(red.reinicio)b|=B.reinicio;
+    if(AR.rec)b|=B.recarga;
     if(ZR.mira>0){b|=B.apunta;ZR.mira-=FIX;}
     const c=[++red.seq,ix,iz,b,Math.round(cam.yaw*1e4)/1e4,red.usar];
     pendSalto=pendDesliza=false;

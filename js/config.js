@@ -940,7 +940,8 @@ const CONFIG = {
     luz: { seg: 90, vuelve: 12, avenida: { x: -6, z: 62, r: 100, calma: 40, quedan: 0.4, faroles: [43.65, 51.5, 65.45, 79.4, 91.2] } },
     // el ascensor de la torre médica: al volver la corriente baja solo, lleno. parte: s de corriente hasta que se mueve · cada: s por piso · trae: cuántas, y cuántas más por compañero
     // calma: s sin oleada nueva cuando se abre · da: lo que queda en la cabina, para cada uno, si no lo trancaron. despierta: las que se levantan en ese piso al desenchufar la primera y la segunda batería
-    ascensor: { parte: 8, cada: 3, trae: 3, porJugador: 1, tipos: ["apretados"], calma: 14, da: { cartucho: 1, medkit: 1 },
+    ascensor: { parte: 8, cada: 3, trae: 3, porJugador: 1, tipos: ["apretados"], calma: 14, golpes: [1.3, 0.9, 1.6, 2.4, 3.6], // golpes: s entre los que dan al quedar trancados
+      da: { cartucho: 1, medkit: 1 },
       altavoz: "Números del cuarenta y uno al sesenta: bajen a la planta baja. El doctor los va a recibir.", // la grabación de la torre, que nunca se apagó
       baja: "El ascensor viene bajando y nadie lo llamó. Se quedaron esperando su número ahí adentro. Tráncale la puerta antes de que llegue, o recíbelos.",
       abre: "Llegaron. Todavía creen que los van a atender.", tranca: "Trancado. Los que venían ahí se quedan ahí. Para subir vai a tener que trepar por el hueco." },
@@ -1173,6 +1174,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     diaMinutos: 30,     // minutos reales que dura un día completo (30 = una hora del juego cada 75 s)
     amanece: 6.5,
     atardece: 19.75,
+    rayo: { dura: 1, luz: 1.1, demora: [1.6, 4.5] }, // relámpago lejano: s que parpadea · cuánto alumbra las nubes · s hasta que se oye su trueno
     toxico: 1,          // cuánto se ve la contaminación verde-amarilla del cielo (0 = nada)
     luz: {
       ambienteDia: 1.25, cieloDia: 0.85, solDia: 1.05, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)

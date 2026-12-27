@@ -39,7 +39,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
   if(ragCuerpo(s,hv,dt,K,pos)){trajeFisica(K,dt);return;}
-  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);pasoRumbo(K);pieReposo(dt,s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);}footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);trajeFisica(K,dt);
+  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);tocaAnda(s,hv,dt,K,propio);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{conRV(K,()=>poseArma(s,hv,dt,K));accionManos(K);}tocaManos(K,false);footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
@@ -56,7 +56,7 @@ let FP=false,fpG=true,fpVy=0,fpDip=0,fpEye=1.48,fpRoll=0;const PMIN=()=>-1.45,PM
 // arma en primera persona: el mismo modelo que lleva el cuerpo (personajes-armas.js), pegado a la cámara
 const fpArma={g:null,id:""};
 function updFpArma(dt,hv){
-  const cine=introCine(),ver=FP&&!AR.mira&&!CUERPO.bulto&&!CUERPO.libre&&!cine; // en la cinemática se ve el cuerpo entero: los brazos de la vista sobran
+  const cine=introCine(),ver=FP&&!AR.mira&&!CUERPO.bulto&&!CUERPO.libre&&!cine&&!!(CUERPO.traje||!CUERPO.trajeQ); // sin los brazos, que vienen con el traje, el arma tampoco: flotaba. En la cinemática se ve el cuerpo entero: los brazos de la vista sobran
   if(fpArma.id!==AR.id+prog.voc){
     if(fpArma.g)camera.remove(fpArma.g);
     fpArma.id=AR.id+prog.voc;fpArma.g=ARMAS3D.malla(AR.id);fpArma.manos=ARMAS3D.manos(AR.id,prog.voc);fpArma.g.add(fpArma.manos);fpArma.g.children.forEach(m=>{m.castShadow=false;});camera.add(fpArma.g);
@@ -68,11 +68,11 @@ function updFpArma(dt,hv){
   g.rotation.set(r*0.3+RV.sale*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)-r*0.5*E.ladeo-RV.sale); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
   if(I.tipo==="golpe")golpeFP(g,dt); // el fierro en alto, y cada golpe cruza la pantalla a su manera (cuerpo-cuerpo.js)
   {const u=(1-a)*suave((cam.pitch-0.7)/0.6);g.position.y+=CONFIG.primera.cuerpo.alzaArma*u;g.rotation.x+=CONFIG.primera.cuerpo.ladeaArma*(1-a)*suave((cam.pitch-0.95)/0.4);} // mirando a los pies, el arma se levanta para no meterse en la guata
-  gestoArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
+  gestoArma(g);tocaArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
   retroVista(g,a,hv,I.tipo==="dos"); // retroceso, respiración, pasos y giros (js/juego/retroceso.js)
   ARMAS3D.tensar(g,armaCargada()>0);
   // los brazos del personaje con las manos puestas en el arma (personajes-agarre.js); sin modelo de agarre quedan las manos sueltas de antes
-  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,Math.max(AR.golpeT,AR.carga),a));manoCerrojo(g);gestoManos(fpBrazos.K,true);
+  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,Math.max(AR.golpeT,AR.carga),a));manoCerrojo(g);gestoManos(fpBrazos.K,true);tocaManos(fpBrazos.K,true);
 }
 scene.add(camera);
 function setFP(v){
