@@ -148,25 +148,56 @@ function filtroRejilla(g,f,id,X,T,mas,n0){
   f.negro=uv.slice(0,2);f.claro=uv.slice(2);
   const {a,c,r,x,y}=f,o=f.V[0],fin=i=>i<n0?X[f.de.get(i)]:X[mas[i-n0].q],tapa=new Set();
   T.forEach((t,i)=>{if(filtroDe(f,t)&&[0,1,2].every(k=>{const [h,d]=filtroEje(f,fin(t[k]));return h>-0.0013&&d<r+0.0012;}))tapa.add(i);});
-  const pun=(u,v,h,col)=>{X.push([0,1,2].map(k=>c[k]+x[k]*u+y[k]*v+a[k]*h));mas.push({a:f.V[0],b:f.V[0],c:5,q:X.length-1,uv:col});return n0+mas.length-1;},cara=(p,q,s,t)=>T.push([p,q,s,0,o],[p,s,t,0,o]),pol=(q,w)=>[Math.cos(w)*q,Math.sin(w)*q];
+  const pun=(u,v,h,col)=>{X.push([0,1,2].map(k=>c[k]+x[k]*u+y[k]*v+a[k]*h));mas.push({a:f.V[0],b:f.V[0],c:5,q:X.length-1,uv:col});return n0+mas.length-1;},cara=(p,q,s,t)=>T.push([p,q,s,f.z,o],[p,s,t,f.z,o]),pol=(q,w)=>[Math.cos(w)*q,Math.sin(w)*q];
   const fo=-C.hondo,al=fo+C.alto,m=C.barra/2,ri=r*0.88,N=36,ray=C.rayos.split(" ").includes(id),W=6.28319;
-  const me=pun(0,0,fo,f.negro),bo=Array.from({length:N},(_,i)=>pun(...pol(ri+0.0005,i/N*W),fo,f.negro));for(let i=0;i<N;i++)T.push([me,bo[i],bo[(i+1)%N],0,o]);
+  const me=pun(0,0,fo,f.negro),bo=Array.from({length:N},(_,i)=>pun(...pol(ri+0.0005,i/N*W),fo,f.negro));for(let i=0;i<N;i++)T.push([me,bo[i],bo[(i+1)%N],f.z,o]);
   const aro=(q,an,N)=>{const L=[[q-an*1.25,fo],[q-an,al],[q+an,al],[q+an*1.25,fo]],A=Array.from({length:N},(_,i)=>L.map(([d,h])=>pun(...pol(d,i/N*W),h,f.claro)));for(let i=0;i<N;i++)for(let k=0;k<3;k++)cara(A[i][k],A[i][k+1],A[(i+1)%N][k+1],A[(i+1)%N][k]);};
   const bor=[[r+0.0012,-0.0011],[r-0.0004,0.0003],[ri+0.0006,0.0003],[ri,-0.0005],[ri,fo]],B=Array.from({length:N},(_,i)=>bor.map(([d,h])=>pun(...pol(d,i/N*W),h,f.claro)));for(let i=0;i<N;i++)for(let k=0;k<4;k++)cara(B[i][k+1],B[i][k],B[(i+1)%N][k],B[(i+1)%N][k+1]);
   if(!ray){aro(ri*0.7,m,30);aro(ri*0.4,m,20);}
   const n=ray?16:8,r0=r*(ray?0.16:0.1);for(let i=0;i<n;i++){const w=(i+0.5)/n*W,co=Math.cos(w),si=Math.sin(w),L=[[-m*1.25,fo],[-m,al-0.0002],[m,al-0.0002],[m*1.25,fo]],A=[r0,ri].map(d=>L.map(([t,h])=>pun(co*d-si*t,si*d+co*t,h,f.claro)));for(let k=0;k<3;k++)cara(A[0][k],A[1][k],A[1][k+1],A[0][k+1]);}
-  const ce=pun(0,0,al+0.0005,f.claro),H=Array.from({length:16},(_,i)=>[pun(...pol(r0*1.15,i/16*W),al,f.claro),pun(...pol(r0*1.3,i/16*W),fo,f.claro)]);for(let i=0;i<16;i++){const j=(i+1)%16;T.push([ce,H[i][0],H[j][0],0,o]);cara(H[i][0],H[i][1],H[j][1],H[j][0]);}
+  const ce=pun(0,0,al+0.0005,f.claro),H=Array.from({length:16},(_,i)=>[pun(...pol(r0*1.15,i/16*W),al,f.claro),pun(...pol(r0*1.3,i/16*W),fo,f.claro)]);for(let i=0;i<16;i++){const j=(i+1)%16;T.push([ce,H[i][0],H[j][0],f.z,o]);cara(H[i][0],H[i][1],H[j][1],H[j][0]);}
   const Z=T.filter((_,i)=>!tapa.has(i));T.length=0;for(const t of Z)T.push(t);
 }
 const filtroDe=(f,t)=>(f.en||(f.en=new Set(f.V))).has(t[4]??t[0]);
+/* anteojos: eran un tubo de 4 mm de 12 lados, hundidos en la máscara y con el gancho de la patilla suelto junto al lóbulo. Se arman de nuevo: aro fino, puente curvo y patilla que rodea la oreja,
+   y se adelantan lo justo para apoyarse en la máscara o el pañuelo (CONFIG.caras.lentes) */
+function lentesBusca(g,u){
+  const P=g.attributes.position.array,R=_trajePartes(g),M=new Map(),l=(V,e)=>V.reduce((m,i)=>[Math.min(m[0],P[i*3+e]),Math.max(m[1],P[i*3+e])],[9,-9]);
+  for(const i of new Set(g.index.array)){if(i>=u.desde||P[i*3+1]<1.3||P[i*3+1]>1.53)continue;const k=R(i);(M.get(k)||M.set(k,[]).get(k)).push(i);}
+  const aro=[...M.values()].filter(V=>{if(V.length<70||V.length>100)return false;const [x,y,z]=[0,1,2].map(e=>l(V,e));return z[1]-z[0]<0.012&&z[1]<-0.09&&y[0]>1.415&&x[1]-x[0]>0.036&&x[1]-x[0]<0.06&&Math.abs(y[1]-y[0]-x[1]+x[0])<0.01;});if(aro.length!==2)return null;
+  aro.sort((a,b)=>P[a[0]*3]-P[b[0]*3]);const c=aro.map(V=>[0,1,2].map(e=>(l(V,e)[0]+l(V,e)[1])/2)),pat=[...M.values()].filter(V=>V.length===48||V.length===150||V.length===300),L=pat.filter(V=>V.length===48&&l(V,2)[1]-l(V,2)[0]>0.05);if(L.length!==2)return null;L.sort((a,b)=>P[a[0]*3]-P[b[0]*3]);
+  // el codo de cada patilla y dónde llega a la oreja
+  const pun=L.map(V=>{const [a,b]=l(V,2),m=f=>{const Q=V.filter(i=>f(P[i*3+2]));return [0,1,2].map(e=>Q.reduce((s,i)=>s+P[i*3+e],0)/Q.length);};return [m(z=>z<a+0.004),m(z=>z>b-0.004)];});
+  return {V:[...aro,...pat].flat(),aro,c,r:(l(aro[0],0)[1]-l(aro[0],0)[0])/2-0.002,pun};
+}
+function lentesArma(g,f,u,X,T,mas,n0){
+  const C=CONFIG.caras.lentes,P=g.attributes.position.array,I=g.index.array,su=new Set(f.V),z=new Map(),o=f.V[0],W=6.28319,t=C.grosor/2,r=f.r+C.ancho,K=(x,y)=>Math.round(x*1000)*1000+Math.round(y*1000);
+  // hasta dónde llega por delante lo que hay detrás de los aros, milímetro a milímetro
+  const y0=f.c[0][1]-r-0.01,y1=f.c[0][1]+r+0.012;for(let k=0;k<I.length;k+=3){if(su.has(I[k]))continue;const p=[0,1,2].map(e=>[0,1,2].map(q=>P[I[k+e]*3+q]));if(p.some(q=>q[2]>-0.04)||p.every(q=>q[1]<y0)||p.every(q=>q[1]>y1)||p.every(q=>Math.abs(q[0])>0.075))continue;
+    const n=Math.ceil(Math.max(Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]),Math.hypot(p[2][0]-p[0][0],p[2][1]-p[0][1]),Math.hypot(p[2][0]-p[1][0],p[2][1]-p[1][1]))/0.0008)||1;for(let i=0;i<=n;i++)for(let j=0;i+j<=n;j++){const q=p[0].map((v,e)=>v+(p[1][e]-v)*i/n+(p[2][e]-v)*j/n),c=K(q[0],q[1]);if(!(z.get(c)<q[2]))z.set(c,q[2]);}}
+  const aro=(s,w,dy)=>{const c=f.c[s];return [c[0]+Math.cos(w)*r,c[1]+dy+Math.sin(w)*r,c[2]];};let me=9,dy=0,dz=0;
+  for(let a=0;a<=C.sube;a+=0.001){let d=0;for(const s of [0,1])for(let i=0;i<48;i++){const [x,y,q]=aro(s,i/48*W,a),h=z.get(K(x,y));if(h!==undefined)d=Math.max(d,q+t+0.0004-h);}if(d+a*0.8<me){me=d+a*0.8;dy=a;dz=Math.min(d,C.sale);}}
+  // un tubo por los puntos L: 5 lados, tapado en las puntas; ce: cerrado
+  const uv=[g.attributes.uv.getX(o),g.attributes.uv.getY(o)],tubo=(L,rr,ce)=>{const n=L.length,A=L.map((p,i)=>{const a=L[ce?(i+n-1)%n:Math.max(0,i-1)],b=L[ce?(i+1)%n:Math.min(n-1,i+1)],d=b.map((v,k)=>v-a[k]),l=Math.hypot(...d);for(let k=0;k<3;k++)d[k]/=l;const e=Math.abs(d[2])<0.8?[0,0,1]:[0,1,0],x=[e[1]*d[2]-e[2]*d[1],e[2]*d[0]-e[0]*d[2],e[0]*d[1]-e[1]*d[0]],lx=Math.hypot(...x);for(let k=0;k<3;k++)x[k]/=lx;
+      const y=[d[1]*x[2]-d[2]*x[1],d[2]*x[0]-d[0]*x[2],d[0]*x[1]-d[1]*x[0]],R=typeof rr==="function"?rr(i/(n-1)):rr;return Array.from({length:5},(_,k)=>{const w=k/5*W;X.push(p.map((v,q)=>v+(x[q]*Math.cos(w)+y[q]*Math.sin(w))*R));mas.push({a:o,b:o,c:3,q:X.length-1,uv});return n0+mas.length-1;});});
+    for(let i=0;i<(ce?n:n-1);i++)for(let k=0;k<5;k++){const a=A[i],b=A[(i+1)%n],j=(k+1)%5;T.push([a[k],b[j],b[k],f.z,o],[a[k],a[j],b[j],f.z,o]);}
+    if(!ce)for(const [a,v] of [[A[0],1],[A[n-1],0]])for(let k=1;k<4;k++)T.push(v?[a[0],a[k+1],a[k],f.z,o]:[a[0],a[k],a[k+1],f.z,o]);};
+  const Z=p=>[p[0],p[1],p[2]-dz],cur=(L,n)=>{const k=new THREE.CatmullRomCurve3(L.map(p=>new THREE.Vector3(...p)));return k.getPoints(n).map(p=>p.toArray());};
+  for(const s of [0,1]){const v=s?1:-1;tubo(Array.from({length:32},(_,i)=>Z(aro(s,i/32*W,dy))),t,true);
+    const h=Z(aro(s,s?0.32:3.1416-0.32,dy)),[co,or]=f.pun[s];h[0]+=v*t*0.6;
+    tubo([h,[h[0]+v*0.004,h[1]+0.0005,h[2]+0.0005]],t*1.25); // la bisagra
+    tubo(cur([[h[0]+v*0.003,h[1],h[2]+0.001],[lerp(h[0],co[0],0.75),lerp(h[1],co[1],0.4),lerp(h[2],co[2],0.45)],[co[0]+v*0.001,lerp(h[1],or[1],0.45),co[2]+0.006],[lerp(co[0],or[0],0.6),lerp(h[1],or[1],0.75),lerp(co[2],or[2],0.55)],[or[0],or[1],or[2]],[or[0]-v*0.002,or[1]-0.007,or[2]+0.011],[or[0]-v*0.005,or[1]-0.021,or[2]+0.016]],18),q=>t*(0.8+0.25*q));}
+  const a=Z(aro(0,0.42,dy)),b=Z(aro(1,3.1416-0.42,dy)),m=[(a[0]+b[0])/2,(a[1]+b[1])/2+0.0045,(a[2]+b[2])/2-0.0035];tubo(cur([a,[lerp(a[0],m[0],0.55),m[1]-0.0008,m[2]+0.0012],m,[lerp(b[0],m[0],0.55),m[1]-0.0008,m[2]+0.0012],b],10),t*0.95);
+}
 /* gorros, jockeys, cascos y pañuelos venían con pocos triángulos: el contorno se veía a pedazos y las abolladuras quedaban en punta. Se alisa la copa y cada triángulo se parte siguiendo
    la curva de sus normales (PN). Los puntos nuevos van al final de la malla: las versiones livianas siguen usando los de antes */
 function gorroFino(g,quien){
-  const u=g.userData.cabeza,ca=u?capuchaBusca(g,u):null,Q=!ca&&u?.gorro||{gor:[],mas:[],correa:[],O:new THREE.Vector3()};const fi=u?filtrosBusca(g,u):[];if(!u||!Q.gor.length&&!u.telas&&!ca&&!fi.length)return;const C=CONFIG.caras.gorroFino,A=g.attributes,O=Q.O,es=new Map();for(const i of Q.mas)es.set(i,1);for(const i of Q.gor)es.set(i,2);for(const i of ca||[])es.set(i,4);for(const f of fi)for(const i of f.V)es.set(i,5);for(const i of u.telas||[])if(!es.has(i))es.set(i,3);
+  const u=g.userData.cabeza,ca=u?capuchaBusca(g,u):null,Q=!ca&&u?.gorro||{gor:[],mas:[],correa:[],O:new THREE.Vector3()};const fi=u?filtrosBusca(g,u):[],len=u?lentesBusca(g,u):null;if(!u||!Q.gor.length&&!u.telas&&!ca&&!fi.length&&!len)return;const C=CONFIG.caras.gorroFino,A=g.attributes,O=Q.O,es=new Map();for(const i of Q.mas)es.set(i,1);for(const i of Q.gor)es.set(i,2);for(const i of ca||[])es.set(i,4);for(const f of fi)for(const i of f.V)es.set(i,5);for(const i of u.telas||[])if(!es.has(i))es.set(i,3);if(len)for(const i of len.V)es.set(i,3);
   const P=A.position.array,pt=[],id=new Map(),de=new Map(); // pt: puntos juntando los repetidos (costuras de la textura)
   for(const [i,c] of es){const k=c+","+Math.round(P[i*3]*2e4)+","+Math.round(P[i*3+1]*2e4)+","+Math.round(P[i*3+2]*2e4);let q=id.get(k);if(q===undefined){id.set(k,q=pt.length);pt.push({p:[P[i*3],P[i*3+1],P[i*3+2]],c,ve:new Set()});}de.set(i,q);}
   const J=g.index.array,e=g.userData.extras,cr0=e.cristal;let T=[];const pone=[];
   for(let t=0;t<J.length;t+=3){const c=es.get(J[t]);if(!c||J[t]>=u.desde||!es.has(J[t+1])||!es.has(J[t+2])){pone.push(t);continue;}T.push([J[t],J[t+1],J[t+2],cr0!=null&&t<cr0?1:0]);const v=[0,1,2].map(k=>de.get(J[t+k]));for(let k=0;k<3;k++)pt[v[k]].ve.add(v[(k+1)%3]).add(v[(k+2)%3]);}
+  if(len){const su=new Set(len.V);T=T.filter(t=>!su.has(t[0]));}
   // abolladuras: ida y vuelta (Taubin), para no achicar la copa. El ala y el borde no se tocan
   const copa=pt.filter(q=>q.c===2&&q.ve.size>2);for(const q of copa){const [x,y,z]=[0,1,2].map(k=>q.p[k]-O.toArray()[k]),r=Math.hypot(x,y,z);q.w=_ctxS(0.045,0.085,y)*_ctxS(0.19,0.165,r);}
   for(let v=0;v<C.alisa*2;v++){const f=v%2?-0.53:0.5;for(const q of copa){const m=[0,0,0];for(const j of q.ve)for(let k=0;k<3;k++)m[k]+=pt[j].p[k]/q.ve.size;q.n=m;}for(const q of copa)for(let k=0;k<3;k++)q.p[k]+=(q.n[k]-q.p[k])*f*q.w;}
@@ -214,7 +245,7 @@ function gorroFino(g,quien){
     const H=g.userData.corte?.g.attributes.position;if(H)for(let i=0;i<H.count;i++){const p=[H.getX(i),H.getY(i),H.getZ(i)],[a,b,r]=v(p),t=re.get(a%NA+b*NA);if(t&&r>t-0.006){const f=(t-0.006)/r;H.setXYZ(i,...p.map((x,k)=>o[k]+(x-o[k])*f));}}
     for(const i of Q.correa||[]){const [a,b,r]=v([P[i*3],P[i*3+1],P[i*3+2]]),tope=(...F)=>Math.max(0,...[-2,-1,0,1,2].flatMap(e=>F.map(f=>re.get((a+e+NA)%NA+(b+f)*NA)||0)))||9,t=Math.min(tope(-2,-1,0,1,2)-0.008,tope(3,4,5)-0.001);if(r>t)for(let k=0;k<3;k++)P[i*3+k]=o[k]+(P[i*3+k]-o[k])*t/r;}}
   if(ca){const q=new Set();for(const [i,k] of de)if(es.get(i)===4)q.add(k);for(const m of mas)if(m.c===4)q.add(m.q);for(const k of q)capuchaCose(X[k]);}
-  for(const f of fi)f.de=de;for(const f of fi)filtroRejilla(g,f,quien,X,T,mas,n0);
+  const cu=cr0!=null?1:0;for(const f of fi){f.de=de;f.z=cu;}if(len){len.z=cu;lentesArma(g,len,u,X,T,mas,n0);}for(const f of fi)filtroRejilla(g,f,quien,X,T,mas,n0);
   // el nudo del pañuelo era una pelota lisa del porte de un puño: queda chico, apoyado en la nuca y con la vuelta que lo aprieta al medio
   for(const [a,b,c] of u.nudos||[])for(const p of X){const x=(p[0]-a)/0.03,y=(p[1]-b)/0.02,z=(p[2]-c)/0.022,r=Math.hypot(x,y,z),w=_ctxS(1.5,1.12,r)*_ctxS(-1.1,-0.6,z);if(!w)continue;
     const s=Math.abs(x),q=1-0.34*Math.exp(-(((s-0.42)/0.16)**2)),h=[a+x*0.025,b-0.002+y*0.0135*q,c-0.007+z*0.014*q];for(let k=0;k<3;k++)p[k]=lerp(p[k],h[k],w);}
@@ -226,7 +257,7 @@ function gorroFino(g,quien){
     const co=H.map((h,i)=>{let m=9,s=der[0]?.[2]||0;for(const [a,y,v] of der){const e=Math.abs(a-i-0.5),q=Math.abs(y-h[0]+0.018)+Math.min(e,NC-e)*0.002;if(q<m){m=q;s=v;}}return s;}).map((s,i,L)=>L[NC>>1]); // de dónde saca su color: de la tela del derecho, un poco más abajo del borde y en un solo punto, el del medio: con uno por tramo quedaba a cuadros
     const PF=[[0.2,-3.2],[1.1,-2.3],[1.1,-0.2],[0.1,0.6],[-1.3,-1.2]],i0=NC*0.2|0,i1=NC*0.8|0;
     for(let i=i0;i<=i1;i++){const a=((i+0.5)/NC-0.5)*6.2832,m=Math.min(1,(i-i0)/8,(i1-i)/8),b=B[i];if(b[0]<-8)break;const pu=PF.map(([r,y])=>{X.push([Math.sin(a)*(H[i][1]+r*R*m),H[i][0]+y*R*m-0.002*(1-m),-Math.cos(a)*(H[i][1]+r*R*m)]);return X.length-1;});L.push(v=>pu.map(q=>{mas.push({a:v,b:v,c:3,q});return n0+mas.length-1;}));}
-    for(let i=1,de=-1,A;i<L.length;i++){const o=co[i0+i];if(o!==de)A=L[i-1](de=o);const Z=L[i](o);for(let k=1;k<PF.length;k++)T.push([A[k-1],Z[k],Z[k-1],0,o],[A[k-1],A[k],Z[k],0,o]);A=Z;}}
+    for(let i=1,de=-1,A;i<L.length;i++){const o=co[i0+i];if(o!==de)A=L[i-1](de=o);const Z=L[i](o);for(let k=1;k<PF.length;k++)T.push([A[k-1],Z[k],Z[k-1],cu,o],[A[k-1],A[k],Z[k],cu,o]);A=Z;}}
   let n1=n0+mas.length;const [N]=normales(),q={};for(const k in A){const a=A[k],z=a.itemSize,o=q[k]=new a.array.constructor(n1*z);o.set(a.array);const sk=k==="skinIndex"||k==="skinWeight"||a.array instanceof Uint8Array&&!a.normalized;mas.forEach((m,i)=>{for(let e=0;e<z;e++)o[(n0+i)*z+e]=sk?o[m.a*z+e]:(o[m.a*z+e]+o[m.b*z+e])/2;});}
   {const o=q.uv,e=A.uv.itemSize,f=!A.uv.normalized?1:o instanceof Uint16Array?65535:o instanceof Uint8Array?255:32767;mas.forEach((m,i)=>{if(m.uv)for(let k=0;k<2;k++)o[(n0+i)*e+k]=m.uv[k]*f;});}
   for(const [i,j] of de)q.position.set(X[j],i*3);for(let i=0;i<mas.length;i++)q.position.set(X[mas[i].q],(n0+i)*3);
