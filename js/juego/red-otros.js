@@ -42,7 +42,7 @@ function redOtrosLista(lista){
     o.K.player.parent?.remove(o.K.player);
     o.letrero.material.map.dispose();o.letrero.material.dispose();
     otros.delete(id);
-    toast("SE FUE "+(o.nombre?o.nombre.toUpperCase():"EL JUGADOR "+id),"#ffb347");
+    toast("SE FUE "+(o.nombre?o.nombre.toUpperCase():"EL JUGADOR "+id)+(id===1&&PJ.en?" · LA PARTIDA ERA SUYA: SOLO SE GUARDA TU PERSONAJE":""),"#ffb347",true); // 1: quien la creó, y el mundo se guarda en su PC. En los duelos y las pruebas no se guarda nada
   }
 }
 function redOtrosEstado(m){

@@ -14,7 +14,7 @@ function toast(t,col,imprescindible){
   toastEl.textContent=conTeclas(t);
   toastEl.dataset.tono=tonoAviso(col);
   toastEl.style.opacity=1;
-  toastT=2.2;
+  toastT=Math.max(2.2,t.length*CONFIG.pantalla.avisoLetra); // los largos alcanzan a leerse
 }
 // lo que se recoge: líneas chicas a la derecha, sobre el arma, que se van solas. L: nombres como los da darBotin ("Balas 9 mm ×36").
 // Si el mismo objeto todavía está a la vista, suma en su línea en vez de agregar otra
