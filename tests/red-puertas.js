@@ -29,7 +29,7 @@ const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
     const ver = p => p.evaluate(i => ({ abierta: puertaPasa(PUE.act.get(i)), k: PUE.act.get(i).k, aviso: hintEl.textContent, dentro: puertaAdentro(PUE.act.get(i), st) }), id[0]);
     await poner(ja, A, 1.3); await poner(jb, B, 3); await wait(700);
     await A.keyboard.down('KeyW'); await wait(900); await A.keyboard.up('KeyW'); const choca = await ver(A); // cerrada: ni en mi pantalla ni en el servidor
-    await poner(ja, A, 1.3); await wait(500); await A.keyboard.press('KeyE'); await wait(1400); const a1 = await ver(A), b1 = await ver(B);
+    await poner(ja, A, 1.3); await wait(500); await A.keyboard.press('KeyE'); for (const p of [A, B]) await p.waitForFunction(i => PUE.act.get(i).k > 0.97, id[0], { timeout: 20000 }).catch(() => {}); const a1 = await ver(A), b1 = await ver(B);
     prueba('abreParaLosDos', !choca.dentro && a1.abierta && b1.abierta && b1.k > 0.97, { chocaCerrada: !choca.dentro, A: a1, B: b1 });
     await B.screenshot({ path: path.join(OUT, 'red-puertas.png') });
     await A.evaluate(() => { red.med.maxima = red.med.correcciones = 0; }); await A.keyboard.down('KeyW'); await wait(900); await A.keyboard.up('KeyW'); await wait(400);

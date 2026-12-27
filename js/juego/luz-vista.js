@@ -32,7 +32,7 @@ function luzSuceso(e){
     else if(enRed)toast("VOTASTE · LUZ A LA "+LUZ_DA[e.id][0],"#9dffc9",true);
     return false;
   }
-  if(e.t==="luz"){avzBajo("clang",AVZ.C.tablero,90);avzBajo("zumbido",AVZ.C.tablero,90,1.6);toast("LUZ A LA "+LUZ_DA[e.id][0]+(e.id==="torre"?" · ADENTRO EL AIRE ES LIMPIO":" · DE NOCHE VAN A VENIR MENOS"),"#83ffd7",true);}
+  if(e.t==="luz"){avzBajo("clang",AVZ.C.tablero,90);avzBajo("zumbido",AVZ.C.tablero,90,1.6);toast("LUZ A LA "+LUZ_DA[e.id][0]+(e.id==="torre"?" · ADENTRO EL AIRE ES LIMPIO":" · DE NOCHE VAN A VENIR MENOS"),"#83ffd7",true);rubenAsigna();}
   else LUZV.prende=ENF_PRENDE; // enfermeria: quien esté en la calle la ve encenderse cuando baje
   return true;
 }

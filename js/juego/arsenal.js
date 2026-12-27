@@ -35,7 +35,7 @@ for(const q of ARS.cajas){
   const piso=q.y||0;
   addBox(q.x,piso,q.z,gira?0.55:1.1,1.9,gira?1.1:0.55,"b");
   ARMARIOS.push(c);
-  USE.push({x:q.x+sn*0.7,y:piso,z:q.z+cs*0.7,r:2.2,txt:"ARMARIO · "+q.rotulo,propia:true,fn:()=>abrirArmario(c)});
+  USE.push({x:q.x+sn*0.7,y:piso,z:q.z+cs*0.7,r:2.2,txt:"ARMARIO · "+q.rotulo,propia:true,mano:{x:q.x+cs*0.4+sn*0.3,y:piso+1,z:q.z-sn*0.4+cs*0.3,tipo:"manilla"},fn:()=>abrirArmario(c)});
   if(SIN_DIBUJO)continue;
   // mueble de metal con puerta, rejilla y rótulo: giro 0 mira hacia +z
   const g=new THREE.Group(),met=metalViejo(new THREE.MeshStandardMaterial({color:0x4a5a56,roughness:0.6,metalness:0.45})),osc=new THREE.MeshStandardMaterial({color:0x23282a,roughness:0.8,metalness:0.2}),lat=new THREE.MeshStandardMaterial({color:0xc9a24a,roughness:0.45,metalness:0.6});

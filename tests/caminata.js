@@ -1,6 +1,7 @@
 // Tirones al jugar: la misma caminata por Pajaritos, ida y vuelta, y después entrar y salir del metro. Solo sirve en un PC con tarjeta; no juega, solo camina.
 // Uso: node tests/caminata.js [--dir carpeta] [--modesto] [--chica]
-//   --dir: otra copia del juego, para comparar antes y ahora · --modesto: procesador 2,5 veces más lento y 1920×1080 · --chica: 640×360, para revisar que la prueba corra
+//   Si la tarjeta corta el dibujo o la imagen sale lisa, la corrida no vale y lo dice: en blanco corre rapidísimo.
+//   --perfil: además, qué funciones ocupan el procesador en la vuelta · --dir: otra copia del juego, para comparar antes y ahora · --modesto: procesador 2,5 veces más lento y 1920×1080 · --chica: 640×360, para revisar que la prueba corra
 "use strict";
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs');
 const args = process.argv.slice(2), va = k => args.includes('--' + k), dir = va('dir') ? path.resolve(args[args.indexOf('--dir') + 1]) : path.resolve(__dirname, '..'), PLAZO = +process.env.PLAZO || 90000;
@@ -27,8 +28,14 @@ const IDA = [[92, -20], [20, 8], [-80, 8], [-232, 7], [-312, 7], [-391, 9]];
     // a 10,5 m por segundo y mirando adelante: el lugar depende del reloj, así cada corrida pasa por lo mismo
     const anda = R => p.evaluate(R => new Promise(fin => { const s = __cv.st, L = [0]; for (let i = 1; i < R.length; i++) L.push(L[i - 1] + Math.hypot(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1])); const t0 = performance.now(); let y = 3;
       const g = () => { const u = (performance.now() - t0) / 1e3 * 10.5; if (u >= L[L.length - 1]) return fin(); let i = 1; while (u > L[i]) i++; const k = (u - L[i - 1]) / (L[i] - L[i - 1]), a = R[i - 1], c = R[i]; s.x = a[0] + (c[0] - a[0]) * k; s.z = a[1] + (c[1] - a[1]) * k; y = groundYAt(s.x, s.z, y); s.y = y + 0.05; y += 1; s.hp = 1e6; s.vx = s.vy = s.vz = 0; __cv.cam.yaw = Math.atan2(a[0] - c[0], a[1] - c[1]); requestAnimationFrame(g); }; g(); }), R);
-    await mide('primera vez por la calle', anda, IDA); await mide('de vuelta', anda, [...IDA].reverse());
-    await mide('entrar al metro', async () => { await p.evaluate(() => { escenas.enterMetro('base', true); }); await p.waitForTimeout(15000); });
+    // ¿se está dibujando de verdad? El contexto sigue vivo y la imagen tiene de todo, no un solo color
+    const seVe = async k => { const q = await p.evaluate(() => new Promise(f => requestAnimationFrame(() => { const gl = renderer.getContext(), c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); renderPost(0); x.drawImage(renderer.domElement, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data, s = new Set(); for (let i = 0; i < d.length; i += 4) s.add((d[i] >> 3) + ',' + (d[i + 1] >> 3) + ',' + (d[i + 2] >> 3)); f([gl.isContextLost(), s.size]); }))); if (q[0] || q[1] < 12) errs.push(`NO VALE (${k}): ${q[0] ? 'la tarjeta cortó el dibujo' : 'imagen lisa, ' + q[1] + ' colores'}`); };
+    const perfil = async f => { const c = await p.context().newCDPSession(p); await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 500 }); await c.send('Profiler.start'); await f(); const { profile: P } = await c.send('Profiler.stop');
+      const N = new Map(P.nodes.map(n => [n.id, n])), pad = new Map(), so = {}, tot = {}; for (const n of P.nodes) for (const h of n.children || []) pad.set(h, n.id); let suma = 0; const nom = n => (n.callFrame.functionName || '·') + ':' + n.callFrame.url.split('/').pop().split('?')[0] + ':' + (n.callFrame.lineNumber + 1);
+      P.samples.forEach((id, i) => { const d = P.timeDeltas[i] / 1e3; suma += d; const v = new Set(); so[nom(N.get(id))] = (so[nom(N.get(id))] || 0) + d; for (let n = id; n; n = pad.get(n)) { const k = nom(N.get(n)); if (!v.has(k)) { v.add(k); tot[k] = (tot[k] || 0) + d; } } });
+      const top = (M, n) => Object.entries(M).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, d]) => k + ' ' + (d / suma * 100).toFixed(1)).join(' · '); console.log('  % solas: ' + top(so, 35) + '\n  % con lo que llaman: ' + top(tot, 60)); };
+    await seVe('al partir'); await mide('primera vez por la calle', anda, IDA); await seVe('en la calle'); const vuelve = () => mide('de vuelta', anda, [...IDA].reverse()); await (va('perfil') ? perfil(vuelve) : vuelve()); await seVe('al volver');
+    await mide('entrar al metro', async () => { await p.evaluate(() => { escenas.enterMetro('base', true); }); await p.waitForTimeout(15000); }); await seVe('en el metro');
     await mide('salir del metro', async () => { await p.evaluate(() => { escenas.exitMetro(true); }); await p.waitForTimeout(8000); });
   } catch (e) { errs.push(e.message); }
   console.log([...new Set(errs)].join('\n') || 'sin errores'); await b.close(); s.close(); process.exit(errs.length ? 1 : 0);
