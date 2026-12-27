@@ -154,9 +154,10 @@ function pesEstalla(o){
 }
 
 /* ---- sin fuerzas: al morir, cada hueso es un punto que cae, unido a sus vecinos por distancias fijas ---- */
+const PES_EXT=/^(th|kn|an|sh|el|wr|sb|eb|wb|[tfm]\d)/; // brazos y piernas: se doblan enteros. El tronco no: con la espalda de trapo el muerto quedaba hecho un ovillo
 function pesUniones(HU,PU,ori,nom){
   const ix=Object.fromEntries(nom.map((n,i)=>[n,i])),pts=nom.map(n=>ori[n]),hijos=nom.map(()=>[]),tip=nom.map(()=>-1),L=[],x=nom.map(n=>n[0]==="x"); // x...: detalle que sigue a su padre
-  nom.forEach((n,i)=>{const p=HU[n][0];if(p&&!x[i]){hijos[ix[p]].push(i);L.push([ix[p],i,1]);const a=HU[p][0];if(a)L.push([ix[a],i,0.35]);}});
+  nom.forEach((n,i)=>{const p=HU[n][0];if(p&&!x[i]){hijos[ix[p]].push(i);L.push([ix[p],i,1]);const a=HU[p][0];if(a)L.push(PES_EXT.test(n)?[ix[a],i,0.35]:[ix[a],i,0.7,0.93]);}});
   for(const n in PU)if(n in ix){tip[ix[n]]=pts.length;L.push([ix[n],pts.length,1]);const p=HU[n][0];if(p)L.push([ix[p],pts.length,0.3]);pts.push(PU[n]);}
   const d=(a,b)=>Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1],pts[a][2]-pts[b][2]);
   for(const H of hijos)for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++)L.push([H[i],H[j],1]);
@@ -178,14 +179,14 @@ function pesCae(e,fuerza=1,solo){
   const c={V,sig:[],tono:K.tinte?0.1648:pesTonoDe(e.id||0),t:0,x:e.x,z:e.z,e:e.y,P:new Float64Array(N*3),Q:new Float64Array(N*3),D:new Float32Array(n*16),q0:[],s0:[],b0:[],d0:[],quieto:0,acum:0,hunde:0};
   let hx=e.kx||0,hz=e.kz||0;if(Math.hypot(hx,hz)<0.5){const d=Math.hypot(e.x-st.x,e.z-st.z)||1;hx=(e.x-st.x)/d*3;hz=(e.z-st.z)/d*3;}
   const tiro=performance.now()-(e.tiroT||-1e9)<400?Math.min(10,e.tiroK*CONFIG.golpes.vuela):0;if(tiro){hx=e.tiroX;hz=e.tiroZ;}
-  const l=Math.hypot(hx,hz)||1,f=Math.max(tiro,Math.min(l,7))/l*fuerza;hx*=f;hz*=f;const m=e.zm,wx=m.vx||0,wz=m.vz||0,pie=tiro?0.15:0.4,alza=tiro*0.13; // el golpe entra arriba: el tronco sale antes que los pies y se va de espaldas
+  const l=Math.hypot(hx,hz)||1,f=Math.max(tiro,Math.min(l,7))/l*fuerza,ox=hx,oz=hz;hx*=f;hz*=f;const m=e.zm,wx=m.vx||0,wz=m.vz||0,pie=tiro?0.15:0.4,alza=tiro*0.05; // el golpe entra arriba: el tronco sale antes que los pies y se va de espaldas
   for(let i=0;i<n;i++){const M=K.B[i].matrixWorld,q=new THREE.Quaternion(),s=new THREE.Vector3();M.decompose(_pvA,q,s);c.P.set([_pvA.x,_pvA.y,_pvA.z],i*3);c.q0.push(q);c.s0.push(s);}
   pesTinte(c.D,0,n,K.tinte);
   for(let i=0;i<n;i++)if(C.x[i]){let p=K.B[i].parent;while(K.B.indexOf(p)<0||C.x[K.B.indexOf(p)])p=p.parent;c.sig.push([i,K.B.indexOf(p),new THREE.Matrix4().copy(p.matrixWorld).invert().multiply(K.B[i].matrixWorld)]);} // cabeza, dedos y telas: van pegados a su hueso
   for(const h in V.PU){const i=V.idx[h];if(i===undefined)continue;const t=C.eje[i][0]>=n?C.eje[i][0]:C.L.find(L=>L[0]===i&&L[1]>=n)?.[1];if(t===undefined)continue;
     const o=V.ori[h],p=V.PU[h];_pvA.set(p[0]-o[0],p[1]-o[1],p[2]-o[2]).applyMatrix4(K.B[i].matrixWorld);c.P.set([_pvA.x,_pvA.y,_pvA.z],t*3);}
-  for(let i=0;i<N;i++){const y=c.P[i*3+1]-e.y-(e.air||0),a=clamp(y/e.h,0,1.2),r=()=>(Math.random()-0.5)*1.4;
-    c.Q[i*3]=c.P[i*3]-(wx+hx*(pie+a)+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(0.6+a*(1.2+alza)*fuerza+r())/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*(pie+a)+r())/60;}
+  for(let i=0;i<N;i++){const y=c.P[i*3+1]-e.y-(e.air||0),a=clamp(y/e.h,0,1.2),r=()=>(Math.random()-0.5)*1.4,ro=i<n&&V.nom[i].startsWith("kn")?-2.6/l*(0.6+0.8*Math.random()):0; // ro: las rodillas ceden hacia quien pegó; sin eso caía tieso como una tabla
+    c.Q[i*3]=c.P[i*3]-(wx+hx*(pie+a)+ox*ro+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(a*a*(0.7+alza)*fuerza+r()*0.6)/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*(pie+a)+oz*ro+r())/60;}
   c.L=C.L.map(([a,b])=>Math.hypot(c.P[a*3]-c.P[b*3],c.P[a*3+1]-c.P[b*3+1],c.P[a*3+2]-c.P[b*3+2]));
   for(let i=0;i<n;i++){const [a,b]=C.eje[i];c.b0.push(a>=0&&b>=0?pesBase(new THREE.Quaternion(),c.P,i,a,b).invert():null);c.d0.push(a>=0&&b<0?new THREE.Vector3(c.P[a*3]-c.P[i*3],c.P[a*3+1]-c.P[i*3+1],c.P[a*3+2]-c.P[i*3+2]).normalize():null);}
   PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();
@@ -206,7 +207,7 @@ function pesPasoCaido(c){
   }
   if(c.V.k==="camilla"&&c.t<2.4&&Math.random()<0.5)for(let i=0;i<c.V.n;i++)if(/^[tm]\d/.test(c.V.nom[i])&&Math.random()<0.3){const f=(1-c.t/2.4)*0.05;P[i*3]+=(Math.random()-0.5)*f;P[i*3+1]+=Math.random()*f;P[i*3+2]+=(Math.random()-0.5)*f;} // las patas siguen pataleando un momento
   for(let k=0;k<5;k++){
-    for(let i=0;i<C.L.length;i++){const [a,b,w]=C.L[i],p=a*3,q=b*3,dx=P[q]-P[p],dy=P[q+1]-P[p+1],dz=P[q+2]-P[p+2],d=Math.hypot(dx,dy,dz)||1e-6,L=c.L[i];if(w<1&&d>L*0.75&&d<L*1.05)continue;const f=(d-L)/d*0.5*w;P[p]+=dx*f;P[p+1]+=dy*f;P[p+2]+=dz*f;P[q]-=dx*f;P[q+1]-=dy*f;P[q+2]-=dz*f;}
+    for(let i=0;i<C.L.length;i++){const [a,b,w,mn=0.75]=C.L[i],p=a*3,q=b*3,dx=P[q]-P[p],dy=P[q+1]-P[p+1],dz=P[q+2]-P[p+2],d=Math.hypot(dx,dy,dz)||1e-6,L=c.L[i];if(w<1&&d>L*mn&&d<L*1.05)continue;const f=(d-L)/d*0.5*w;P[p]+=dx*f;P[p+1]+=dy*f;P[p+2]+=dz*f;P[q]-=dx*f;P[q+1]-=dy*f;P[q+2]-=dz*f;}
     for(let i=0;i<N;i++){if(C.x[i])continue;const o=i*3,s=c.piso[i]+(c.V.gr[i]||0.07);if(P[o+1]<s){P[o+1]=s;Q[o+1]=s;Q[o]+=(P[o]-Q[o])*0.35;Q[o+2]+=(P[o+2]-Q[o+2])*0.35;}}
   }
   for(let i=0;i<N*3;i++)mov=Math.max(mov,Math.abs(P[i]-Q[i]));

@@ -12,9 +12,11 @@ function zAnimate(e,dt,speed){
   else if(e.ari)arieteAnima(e,dt,speed);
   else if(e.sud)sudarioAnima(e,dt);
   else if(e.jx)JEFX[e.jx].anima(e,dt,speed);
+  if(!SIN_DIBUJO)GOLPE.empuja(e,dt);
 }
 function zCorpse(e){
   if(!e.zm||SIN_DIBUJO)return;
+  GOLPE.endereza(e);
   if(e.ari)arieteCae(e);else if(e.sud)sudarioCae(e);else if(e.jx)JEFX[e.jx].cae(e);
 }
 function updCorpses(dt){if(SIN_DIBUJO)return;arieteCaidos(dt);sudarioCaidos(dt);for(const n in JEFX)JEFX[n].caidos(dt);}
