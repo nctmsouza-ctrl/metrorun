@@ -13,7 +13,7 @@ function zonaHace(que,id){
 // lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta que toque. El farol que lo señala, en farol-mision-vista.js
 function zonaPunto(q){
   let alto=1.45;const g=new THREE.Group(),[geo,mat]=hasModel("prop_"+q.prop)?muebleGLB("prop_"+q.prop):[];
-  if(geo){const o=new THREE.Mesh(geo,mat);o.castShadow=o.receiveShadow=true;o.scale.setScalar(q.esc||1);g.add(o);geo.computeBoundingBox();alto=Math.max(alto,geo.boundingBox.max.y*(q.esc||1)+0.12);}
+  if(geo){const o=new THREE.Mesh(geo,mat);o.castShadow=o.receiveShadow=true;o.scale.setScalar(q.esc||1);o.position.y=q.sobre||0;g.add(o);if(q.prop==="autoclave")g.userData.aguja=zcManometro(o);geo.computeBoundingBox();alto=Math.max(alto,geo.boundingBox.max.y*(q.esc||1)+(q.sobre||0)+0.12);}
   const luz=new THREE.Group();luz.position.set(0,alto,0);g.add(luz);
   // el mismo resplandor de los muebles de saqueo, pero ámbar: se nota desde la puerta, también de noche
   const halo=new THREE.Sprite(ZONV.halo||(ZONV.halo=new THREE.SpriteMaterial({map:glowTex,color:0xffb040,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0.3,fog:false})));halo.scale.setScalar(1.1);luz.add(halo);
