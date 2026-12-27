@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 12 KB, 87 líneas
+## js/config-volver.js — 12 KB, 90 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -1862,6 +1862,10 @@ _las ventanas que miran a la plaza (norte y oriente), en coordenadas del juego: 
 ## js/juego/animita-vista.js — 9 KB, 58 líneas
 _dónde va cada vela en la repisa: [x, z, alto]. Las doce primeras caben sin tocarse; siempre las mismas, para q_
 `ANI:5` `ANI_SITIOS:8` `aniVela:9` `aniCasa:16` `aniPapeles:34` `animitaInstalar:39` `updAnimita:51`
+
+## js/juego/guirnalda-vista.js — 5 KB, 42 líneas
+_de 0 a 1: cuántas de las mejoras que se pueden hacer en la base ya están_
+`GUI:5` `guirnaldaVa:7` `guirnaldaTraza:9` `guirnaldaPalo:17` `guirnaldaInstalar:23` `guirnaldaPrende:34` `updGuirnalda:38`
 
 ## js/juego/recibe-caja.js — 5 KB, 56 líneas
 _cajón de tablas con dos asas de cuerda, la base en el origen_
