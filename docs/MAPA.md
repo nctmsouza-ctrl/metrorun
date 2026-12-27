@@ -912,13 +912,13 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 70 KB, 447 líneas
+## js/juego/cortes.js — 72 KB, 456 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `vidrioHunde:97` `viseraSube:102` `CAP:113` `capuchaBusca:114` `capuchaCraneo:121` `capuchaAlisa:127` `capuchaPelo:138` `capuchaRuedo:145` `capuchaCinta:165` `capuchaCose:172` `filtrosBusca:180` `filtroRejilla:198` `gomaBusca:216` `valvulaBusca:222` `valvulaArma:230` `lentesBusca:240` `lentesArma:249` `gorroFino:270` `corteGorro:360` `COLETA:391` `coletaViste:392` `CORTE_FLECO:397` `cortePone:398`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `alaRuedo:76` `cascoMete:85` `vidrioHunde:106` `viseraSube:111` `CAP:122` `capuchaBusca:123` `capuchaCraneo:130` `capuchaAlisa:136` `capuchaPelo:147` `capuchaRuedo:154` `capuchaCinta:174` `capuchaCose:181` `filtrosBusca:189` `filtroRejilla:207` `gomaBusca:225` `valvulaBusca:231` `valvulaArma:239` `lentesBusca:249` `lentesArma:258` `gorroFino:279` `corteGorro:369` `COLETA:400` `coletaViste:401` `CORTE_FLECO:406` `cortePone:407`
 
-## js/juego/correas-mascara.js — 7 KB, 55 líneas
+## js/juego/correas-mascara.js — 12 KB, 82 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
-`MCOR:5` `mcorBusca:7` `mcorArma:18` `mcorEtiqueta:46`
+`MCOR:5` `mcorBusca:7` `mcorArma:19` `mcorLuz:52` `mcorEtiqueta:73`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
