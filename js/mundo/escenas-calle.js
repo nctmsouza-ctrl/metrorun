@@ -33,8 +33,8 @@ const ECA_T={
 const ECA_ORDEN=["mudanza","agua","espera","barrera","living","saqueo","acopio","olla","dormir","camilla"];
 function escenasCalle(){
   const C=CONFIG.mundo.escenas,R=aRand(7301),RD=aRand(7302),r=(a,b)=>a+(b-a)*R(),B=C.lejosDe.slice();
-  // nada estorba: ni los lugares con nombre de CONFIG (piezas, puertas, compresores), ni por donde salen las Pesadillas, ni la ruta de la huida o de las bengalas
-  const anda=(o,d)=>{if(!o||typeof o!=="object"||d>9)return;if(typeof o.x==="number"&&typeof o.z==="number")B.push([o.x,o.z,C.libre]);if(Array.isArray(o.sale))for(const q of o.sale)B.push([q[0],q[1],C.libre]);for(const k in o)anda(o[k],d+1);};
+  // nada estorba: ni los lugares con nombre de CONFIG (piezas, puertas, compresores), ni los puntos sueltos [x,z] (bengalas, por donde salen las Pesadillas), ni la ruta de la huida o de las bengalas
+  const anda=(o,d)=>{if(!o||typeof o!=="object"||d>9)return;if(typeof o.x==="number"&&typeof o.z==="number")B.push([o.x,o.z,C.libre]);if(Array.isArray(o)&&o.length>1&&o.length<5&&o.every(v=>typeof v==="number")&&Math.abs(o[0])+Math.abs(o[1])>25)B.push([o[0],o[1],C.libre]);for(const k in o)anda(o[k],d+1);};
   anda(CONFIG,0);for(const [,x,z] of ZCAMPS)B.push([x,z,C.libre+1.5]);
   for(const [P,d] of [[CONFIG.intro.ruta,C.paso],[CONFIG.filtro.calle,3]])for(let i=0;i+1<P.length;i++){const [a,b]=P[i],[c,e]=P[i+1],n=Math.ceil(Math.hypot(c-a,e-b)/3)||1;for(let k=0;k<=n;k++)B.push([a+(c-a)*k/n,b+(e-b)*k/n,d]);}
   const G=new Map(),kc=(x,z)=>Math.floor(x/16)*4096+Math.floor(z/16),mete=(x,z,d)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const k=kc(x+i*16,z+j*16);let l=G.get(k);if(!l)G.set(k,l=[]);l.push([x,z,d]);}};
