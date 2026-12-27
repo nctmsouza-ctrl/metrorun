@@ -92,3 +92,32 @@ function flequilloPelos(g,id){
   }
   peloSuma(g,{pos,nor,uv,col,ski,ix});
 }
+/* las sienes y patillas de esos mismos cortes: la lámina termina en un filo levantado de la piel. Hebras que nacen encima de ella, más atrás, y se posan en la piel cada una a su largo.
+   Dos mapas de costado (alto y fondo, cada 2 mm) dicen cuánto sale la piel y cuánto el pelo */
+function sienesPelos(g,id){
+  const u=g.userData.cabeza,K=g.userData.corte,B=CONFIG.caras.sienes,F=g.attributes.cvFoto;if(!u||!K||!F||!B.de.includes(K.n))return;
+  const D=CABEZA.d,P=g.attributes.position.array,C=g.attributes.cvCara.array,I=g.index.array,A=0.002,NY=80,NZ=80,L=caraLugar(id),y0=L.vuelve(1.42),{position:HP,color:HC,normal:HN}=K.g.attributes,J=K.g.index.array,mapa=()=>[new Float32Array(NY*NZ),new Float32Array(NY*NZ)],piel=mapa(),pelo=mapa(),de=[new Int32Array(NY*NZ).fill(-1),new Int32Array(NY*NZ).fill(-1)];
+  const pinta=(M,q,i)=>{if(q[2][2]>0.03||Math.abs(q[0][0])<0.03)return;const s=q[0][0]>0?1:0,n=Math.ceil(Math.max(Math.hypot(q[1][1]-q[0][1],q[1][2]-q[0][2]),Math.hypot(q[2][1]-q[0][1],q[2][2]-q[0][2]),Math.hypot(q[2][1]-q[1][1],q[2][2]-q[1][2]))/A*1.5)||1;
+    for(let a=0;a<=n;a++)for(let b=0;a+b<=n;b++){const p=[0,1,2].map(k=>(q[0][k]*(n-a-b)+q[1][k]*a+q[2][k]*b)/n),y=Math.floor((p[1]-y0)/A),z=Math.floor((p[2]+0.12)/A);if(y<0||y>=NY||z<0||z>=NZ)continue;const c=y*NZ+z,x=Math.abs(p[0]);if(x>M[s][c]){M[s][c]=x;if(i!==undefined)de[s][c]=i;}}};
+  const T=[],ar=[];let S=0;const v=(M,i)=>[M[i*3],M[i*3+1],M[i*3+2]];
+  for(let t=0;t<I.length;t+=3){const W=[I[t],I[t+1],I[t+2]];if(W.some(i=>i<u.desde||i>=u.desde+D.nv||D.tipo[i-u.desde]))continue;const q=W.map(i=>v(P,i));pinta(piel,q);
+    const r=W.map(i=>F.getZ(i)),x=Math.abs(C[W[0]*4]),y=C[W[0]*4+1],z=C[W[0]*4+2];if(Math.min(...r)>B.hasta||x<0.062||y<1.455||y>1.512||z<0.012)continue; // más arriba, sobre la lámina clara, eran rayones
+    const [a,b,c]=q.map(p=>new THREE.Vector3(...p)),e=b.clone().sub(a),f=c.clone().sub(a),n=e.clone().cross(f),dos=n.length();if(dos<1e-9)continue;n.divideScalar(dos);
+    const d=f.clone().cross(n).multiplyScalar(r[1]-r[0]).add(n.clone().cross(e).multiplyScalar(r[2]-r[0])).divideScalar(-dos);if(d.length()<0.2)continue;T.push({a,e,f,n,r,d:d.normalize()});S+=dos/2;ar.push(S);}
+  if(!T.length)return;for(let t=0;t<J.length;t+=3)pinta(pelo,[0,1,2].map(k=>v(HP.array,J[t+k])),J[t]);
+  let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
+  const lee=(M,s,y,z)=>{const c=Math.floor((y-y0)/A)*NZ+Math.floor((z+0.12)/A);return M[s][c]||0;},pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),lleno=peloLleno(),PA=4;let hechas=0;
+  for(let m=0;m<B.hebras*30&&hechas<B.hebras;m++){
+    const w=az()*S;let k=0,hi=ar.length-1;while(k<hi){const e=k+hi>>1;ar[e]<w?k=e+1:hi=e;}
+    const t=T[k];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const r=t.r[0]*(1-e-f)+t.r[1]*e+t.r[2]*f;if(r>B.hasta||az()>Math.pow(1-r/B.hasta,1.5))continue;
+    const p=t.a.clone().addScaledVector(t.e,e).addScaledVector(t.f,f),l=p.x>0?1:0,d=t.d.clone();d.x=0;d.y+=B.cae;d.normalize();const gi=(az()-0.5)*0.35,dy=d.y*Math.cos(gi)-d.z*Math.sin(gi);d.z=d.y*Math.sin(gi)+d.z*Math.cos(gi);d.y=dy;
+    const lar=r+B.largo[0]+az()*(B.largo[1]-B.largo[0]),an=B.ancho*(0.7+0.6*az())/2,fila=[];let c=-1;
+    for(let j=0;j<=PA;j++){const h=j/PA,y=p.y+d.y*lar*h,z=p.z+d.z*lar*h+0.0015*Math.sin(h*3.14),a=lee(piel,l,y,z),b=lee(pelo,l,y,z);if(b)c=de[l][Math.floor((y-y0)/A)*NZ+Math.floor((z+0.12)/A)];fila.push([y,z,a,b]);}
+    if(c<0||fila.some(q=>!q[2]&&!q[3])||!fila[PA][3])continue;
+    // la altura: posada en la piel en la punta y sobre la lámina atrás, sin escalón
+    let X=fila.map(([, ,a,b],j)=>Math.max(a+0.0004,b?b+0.0008*(1-j/PA):0));X=X.map((x,j)=>j&&j<PA?Math.max(x,(X[j-1]+X[j+1])/2):x);if(X.some((x,j)=>j&&Math.abs(x-X[j-1])>0.009))continue;X[PA]-=0.0012;
+    const i0=pos.length/3,va=0.75+az()*0.5;fila.forEach(([y,z],j)=>{const a2=an*(1-0.85*(1-j/PA)**2);for(const k of [-1,1]){pos.push((l?1:-1)*X[j],y-d.z*a2*k,z+d.y*a2*k);nor.push(HN.getX(c),HN.getY(c),HN.getZ(c));uv.push(lleno[0],lleno[1]);col.push(HC.getX(c)*va,HC.getY(c)*va,HC.getZ(c)*va);ski.push(hu,0,0,0);}
+      if(j){const q=i0+j*2;ix.push(...(l?[q-2,q,q-1,q-1,q,q+1]:[q-2,q-1,q,q-1,q+1,q]));}});hechas++;
+  }
+  if(hechas)peloSuma(g,{pos,nor,uv,col,ski,ix});
+}

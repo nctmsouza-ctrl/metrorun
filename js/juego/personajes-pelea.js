@@ -12,7 +12,7 @@ const firDe=K=>K.fir||(K.fir={w:0,q:1,ap:0,t:9,c:[0,0,0],al:muelle(...PLA_.acomp
 const peleaPesa=K=>clamp((ARMAS[K.arma]?.peso||0)/2.7,0,1);
 const peleaCae=(u,k)=>k*suave(clamp((u-0.3)/PLA_.arrastra.dura,0,1)); // cuánto se ha ido el cuerpo tras el arma
 function peleaGolpe(Q,u,k=0){
-  const C=Q.cp,up=suave(Math.min(1,u/0.13)),t=PLA_.arrastra,ba=suave(clamp((u-0.15)/0.13,0,1)),d=0.55+t.tarda*k,va=1-0.75*suave(clamp((u-d)/(1-d),0,1)),x=peleaCae(u,k);
+  const C=Q.cp,up=suave(Math.min(1,u/0.13)),t=PLA_.arrastra,ba=suave(clamp((u-0.15)/0.13,0,1)),d=0.55+t.tarda*k,va=1-0.75*suave(clamp((u-d)/(1-d),0,1)),x=peleaCae(u,Q===PEG.reves?Math.max(k,PLA_.remata.cadera):k);
   return [0,1,2].map(i=>lerp(C.alza[i]*up*(1+t.carga*k),C.pega[i]*(1+x*t.cadera[i]),ba)*va);
 }
 function peleaAnda(s,hv,dt,K){
@@ -25,6 +25,7 @@ function peleaAnda(s,hv,dt,K){
   {const R=PLA_.respira;F.can=clamp((F.can||0)+(pega||hv>6?dt*1.5:-dt/R.baja),0,1);F.re=((F.re||0)+R.ritmo*(1+0.5*F.can)*dt)%(Math.PI*40);} // recién peleado o corrido respira más hondo y más rápido
   const c=pega&&libre?I.lanzable?lanzaCadera(K):peleaGolpe(K.golpeQ||PEG.derecha,K.golpeK,peleaPesa(K)):[0,0,0],k=1-Math.exp(-(pega?42:9)*dt);
   for(let i=0;i<3;i++)F.c[i]+=(c[i]-F.c[i])*k;
+  {const u=K.golpeK,a=pega&&libre&&K.golpeQ===PEG.reves?suave(clamp((u-0.16)/0.34,0,1))*(1-suave(clamp((u-0.62)/0.38,0,1)))-0.35*suave(clamp(u/0.12,0,1))*(1-suave(clamp((u-0.14)/0.12,0,1))):0;F.lat=(F.lat||0)+(a*PLA_.remata.pasa-(F.lat||0))*(1-Math.exp(-(pega?30:9)*dt));} // en el revés el peso carga a la izquierda y se va a la derecha con el fierro
   F.piv=I?.lanzable||dosManosDe(K)?0:clamp(F.c[1]/PLA_.pivota.lleno,0,1); // el peso se fue adelante: el talón de atrás se levanta y gira, como empujando. A dos manos no: se planta entero
 }
 function peleaPone(s,K){
@@ -39,6 +40,7 @@ function peleaPone(s,K){
   const lado=PLA_.lado*q*lerp(0.6,va(0),e),giro=G[0]*w,cad=giro*lerp(0.25,1,F.q);
   hips.rotation.y+=cad-lado;chest.rotation.y+=lado+(giro-cad)*0.8;head.rotation.y-=giro*0.8;
   hips.position.y-=(PLA_.baja*va(1)+G[2])*q;hips.position.z-=(G[1]+N.adelante*al*e)*q;
+  if(F.lat){const l=F.lat*q;hips.position.x+=l;hips.rotation.z-=l*1.3;spine.rotation.z+=l*0.8;}
   const ca=N.descansa*(1-al)*e*q;hips.position.x+=ca;hips.rotation.z-=ca*1.6;spine.rotation.z+=ca*1.6;
   { // nadie aguanta una guardia como estatua: el pecho se llena, el peso pasa de un pie al otro. El arma apunta igual (poseArma la lleva a la mira)
     const R=PLA_.respira,k=q*(1-Math.min(1,(K.golpeK||0)*8))*(1+R.cansa*F.can),b=Math.sin(F.re),l=Math.sin(F.re*0.45+1)+0.4*Math.sin(F.re*0.8);
