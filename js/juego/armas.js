@@ -102,8 +102,9 @@ function rayoEnemigos(ox,oy,oz,dx,dy,dz,max,margen){
   return RAYO;
 }
 const rayoMuro=(ox,oy,oz,dx,dy,dz,max)=>{
-  const ex=ox+dx*max,ez=oz+dz*max;
-  return rayHit(qBoxes(Math.min(ox,ex)-0.3,Math.max(ox,ex)+0.3,Math.min(oz,ez)-0.3,Math.max(oz,ez)+0.3),ox,oy,oz,dx,dy,dz,0,max);
+  const ex=ox+dx*max,ez=oz+dz*max;let L=qBoxes(Math.min(ox,ex)-0.3,Math.max(ox,ex)+0.3,Math.min(oz,ez)-0.3,Math.max(oz,ez)+0.3);
+  if(L.some(b=>b.reja))L=L.filter(b=>!b.reja); // la parte calada de una cortina (torre-cortina.js) deja pasar las balas
+  return rayHit(L,ox,oy,oz,dx,dy,dz,0,max);
 };
 // ¿hay un muro entre dos puntos?
 function tapado(ox,oy,oz,x,y,z){

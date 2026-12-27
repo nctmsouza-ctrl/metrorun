@@ -19,10 +19,6 @@ const RUBEN_GUION={
   entra_torre:{voz:1,txt:"El primer piso es la última defensa. Si ahora está calmado, aprovechen, porque arriba, la verdad, no lo va a estar tanto. Los estoy viendo en el radar. Vayan informándome cómo van."},
   piso6:{voz:1,txt:"Aunque no lo creái, esas cosas son como polillas: van a estar sí o sí persiguiendo la luz. Así que apaga la linterna si no querí fiesta."},
   torre_lista:{txt:"Se ve la luz desde acá. Esa torre ya es de ustedes. Oigan... esos tres golpes, antes de que entrara. No, nada. Después."},
-  // la puerta que afirmaba El Ariete (torre-puerta-vista.js)
-  pt_aguanta1:{txt:"Aguanta un poco más."},
-  pt_aguanta2:{txt:"Aguanta un poco más."},
-  pt_aguanta3:{txt:"Aguanta un poco más."},
   voto_luz:{txt:"Alcanza para un solo lado. Decidan ustedes, que yo después reclamo igual."},
   luz_vuelve:{txt:"Y algo de esa corriente llega hasta la casa. Vuelvan, que esto hay que verlo."},
   luz_vuelta:{txt:"Mira cómo quedó. Ahora se ve toda la mugre que teníamos."},

@@ -80,14 +80,17 @@ function enfLuz(dt){
   l.intensity=G.base*(con?1+0.3*Math.max(0,G.va||0):0.5);
 }
 
-/* ---- probarlo sin hacer la torre: ?mision=voto, jugando solo. Parte al lado del tablero con la torre recién ganada y no toca la partida guardada ---- */
-const luzPrueba=()=>new URLSearchParams(location.search).get("mision"),LUZ_PRUEBAS=["voto","puerta"];
-const luzPide=()=>LUZ_PRUEBAS.includes(luzPrueba());
+/* ---- probarlo sin hacer la torre: ?mision=voto, jugando solo. Parte al lado del tablero con la torre recién ganada y no toca la partida guardada
+   ?mision=cortina: adentro, frente a la esquina, con todo repuesto: faltan las tres cortinas, y al cerrarlas llega El Ariete ---- */
+const luzPrueba=()=>new URLSearchParams(location.search).get("mision");
+const luzPide=()=>["voto","cortina"].includes(luzPrueba());
 function luzProbar(){
   if(enRed||!started)return;
-  const a=AVZ.a,C=AVZ.C;avanzadaCalmar(a);Object.assign(a,{fase:2,vencido:true,luz:"",enf:false});avanzadaSegura(a);
+  const a=AVZ.a,C=AVZ.C;avanzadaCalmar(a);
+  if(luzPrueba()==="cortina"){for(const q of [...C.fusibles,...C.baterias])a.hechos[q.id]=true;const Q=COR_Q.sur,p=corPunto(Q,Q.agarra[0],-3);respawnAt(p.x,0.17,p.z,Q.giro+Math.PI);return;}
+  Object.assign(a,{fase:2,vencido:true,luz:"",enf:false});avanzadaSegura(a);
   for(const e of enemies.slice())if(e.ari)removeEnemy(e);
-  AVZ.luz=9999;avzLuzHasta(9999);if(luzPrueba()==="puerta"){ptaProbar();return;}respawnAt(C.tablero.x,0.17,C.tablero.z,st.face);
+  AVZ.luz=9999;avzLuzHasta(9999);respawnAt(C.tablero.x,0.17,C.tablero.z,st.face);
 }
 
 /* ---- un cuadro (lo llama updAvanzadas) ---- */

@@ -9,10 +9,10 @@ const tabFaltan=(c,A)=>Object.fromEntries(Object.entries(c).map(([id,n])=>[id,n-
 const tabPm=()=>({x:RESC_PM.x,z:RESC_PM.z}); // lo que se hace en el refugio se marca en su entrada
 function tabTorre(A,m){
   const a=m.torre,C=AVZ_.torre,f=C.fusibles.length-avzHechos(a,C.fusibles),b=C.baterias.length-avzHechos(a,C.baterias),n=f+b;
-  return{id:"torre",de:"Rubén",nombre:"La torre médica",donde:ptaVa(a)?ptaP(PTA_MEDIO,-1):{x:C.x,z:C.z},
+  return{id:"torre",de:"Rubén",nombre:"La torre médica",donde:{x:C.x,z:C.z},
     pide:"La torre médica del mall grande está sin corriente. Con luz, esa torre es nuestra.",
     estado:avzGanada(a)?"hecha":a.fase||n<C.fusibles.length+C.baterias.length?"va":"hay",
-    ahora:()=>ptaVa(a)?a.pta.f===PTA_F.radio?"La puerta se sostiene sola. En el suelo quedó algo de él.":"La puerta de la esquina la sostenía él. Bájenle la cortina y trábenla con la tranca y la máquina de bebidas.":a.fase===2?"Volvió la luz, pero queda el Ariete. Vénzanlo.":n?"Busquen "+[f&&f+(f>1?" fusibles":" fusible"),b&&b+(b>1?" baterías":" batería")].filter(Boolean).join(" y ")+" dentro de la torre.":"Está todo puesto. Tiren la palanca del estacionamiento y aguanten.",
+    ahora:()=>a.fase===2?"Volvió la luz, pero queda el Ariete. Vénzanlo.":n?"Busquen "+[f&&f+(f>1?" fusibles":" fusible"),b&&b+(b>1?" baterías":" batería")].filter(Boolean).join(" y ")+" dentro de la torre.":"Está todo puesto. Tiren la palanca del estacionamiento y aguanten.",
     paga:()=>"+"+C.xp+" XP y una zona segura"};
 }
 function tabConductor(A,m){

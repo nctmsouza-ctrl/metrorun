@@ -36,9 +36,10 @@ addEventListener("keydown",e=>{
   const k=MJ_TECLAS[MJ.g.tipo].indexOf(e.code);
   if(k>=0)mjToca(k);
 },true);
+const minijuegoQuieto=inp=>{inp.ix=inp.iz=0;for(const k of ["jumpPressed","jumpHeld","slidePressed","slideHeld","sprintHeld","s1","s2","s3","s4","s5","usePressed","backpackPressed","mapPressed","ap","recarga","cambia","lanzable"])inp[k]=false;};
 // lo llama el bucle apenas lee la entrada: con un minijuego abierto, nada de eso llega al personaje
 function minijuegoEntrada(inp){
-  if(!MJ.g)return;
+  if(!MJ.g){if(corOcupa())minijuegoQuieto(inp);return;} // sigue tirando de la cortina
   let suelta=inp.ap&&!MJ.conMando;
   try{
     const gp=gpId!==null&&[...navigator.getGamepads()].find(p=>p&&p.index===gpId);
@@ -51,8 +52,7 @@ function minijuegoEntrada(inp){
       MJ.prev=b;
     }
   }catch(e){}
-  inp.ix=inp.iz=0;
-  for(const k of ["jumpPressed","jumpHeld","slidePressed","slideHeld","sprintHeld","s1","s2","s3","s4","s5","usePressed","backpackPressed","mapPressed","ap","recarga","cambia","lanzable"])inp[k]=false;
+  minijuegoQuieto(inp);
   if(suelta){mouseR=false;MJ.alSoltar();minijuegoCerrar();}
 }
 function mjDibuja(){

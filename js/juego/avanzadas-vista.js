@@ -22,9 +22,9 @@ for(const u of USE)if(u.txt.startsWith("ASCENSOR")){const t=u.txt,o=t.replace("A
 function avanzadasEmpezar(){
   avanzadaCalmar(AVZ.a);
   AVZ.on=true;AVZ.prueba=false;torreSuelta(st);avzNegro.hidden=true;minijuegoCerrar();
-  const cajas=AVZ.a.accesos.map(c=>c.caja),puerta=AVZ.a.ascCaja;
+  const cajas=AVZ.a.accesos.map(c=>c.cajas),puerta=AVZ.a.ascCaja;
   AVZ.a=nuevaAvanzada("torre",!redAjena()&&!jefePide()&&!/[?&]reiniciaTorre/.test(location.search)?GS.load()?.avanzadas?.[AVZ.C.guarda||"torre"]:null);
-  AVZ.a.accesos.forEach((c,i)=>c.caja=cajas[i]);
+  AVZ.a.accesos.forEach((c,i)=>c.cajas=cajas[i]);
   AVZ.a.ascCaja=puerta;avzAscCaja(AVZ.a);avanzadaSegura(AVZ.a);
   if(AVZ.on&&AVZ.a.fase===2&&!AVZ.a.vencido)arieteTrae();
   AVZ.luz=torreSinLuz()?-1:9999;avzLuzHasta(AVZ.luz);LUZV.osc=false;LUZV.prende=0;
@@ -36,8 +36,8 @@ function avanzadasGuardar(){if(AVZ.on&&!AVZ.prueba&&!redAjena()){saveSession();c
 
 /* ---- usar ---- */
 const AVZ_NO={ya:"YA ESTÁ LISTO",ocupado:"TERMINA LO QUE ESTÁS HACIENDO",manos:"TIENES LAS MANOS OCUPADAS · E LEJOS DE AQUÍ PARA SOLTAR",andando:"LA CORRIENTE YA VIENE · CUIDA LOS ACCESOS",
-  vano:"HAY ALGUIEN EN LA ENTRADA"};
-const avzTitulo=(tipo,id)=>({fusible:"EMPALMAR EL FUSIBLE",tablero:"CONECTAR LA BATERÍA",palanca:"ARRANCAR LA TORRE",ascensor:"TRANCAR EL ASCENSOR"})[tipo]||"ASEGURAR EL ACCESO "+AVZ.C.accesos.find(c=>c.id===id).nombre;
+  vano:"HAY ALGUIEN DEBAJO DE LA CORTINA",alguien:"YA LA TIENE UN COMPAÑERO"};
+const avzTitulo=(tipo,id)=>({fusible:"EMPALMAR EL FUSIBLE",tablero:"CONECTAR LA BATERÍA",palanca:"ARRANCAR LA TORRE",ascensor:"TRANCAR EL ASCENSOR"})[tipo]||"BAJAR LA CORTINA · "+AVZ.C.accesos.find(c=>c.id===id).nombre;
 function avzUsar(tipo,id){
   if(enRed){misionPide("torre",tipo,id);return;}
   const a=AVZ.a,j=players[0],r=avanzadaUsar(a,j,tipo,id);
@@ -58,7 +58,7 @@ function avanzadaSoltar(){
   if(!AVZ.on)return false;
   if(enRed){if(!AVZ.a.cargas.has(0))return false;misionPide("torre","deja");return true;}
   if(!avanzadaSuelta(AVZ.a,players[0]))return false;
-  toast((AVZ.a.fase===2?"TRANCA":"BATERÍA")+" EN EL SUELO","#e8dcc0",true);sfx("clava");return true;
+  toast("BATERÍA EN EL SUELO","#e8dcc0",true);sfx("clava");return true;
 }
 const avanzadaKilos=()=>AVZ.on&&AVZ.a.cargas.has(0)?AVZ.C.bateriaPeso:0;
 function avzPisosFaltan(){return AVZ.C.baterias.filter(q=>!AVZ.a.hechos[q.id]).map(q=>AVZ.a.escondites[q.id].piso);}
@@ -91,7 +91,9 @@ function avzPremio(){
   uso(C.botiquin,avzBotiquin,()=>!a().botiquin,"EMERGENCIA · CARTUCHO Y BOTIQUÍN");
   for(const q of C.accesos){
     const c=()=>a().accesos.find(k=>k.q.id===q.id);
-    uso({x:q.x,z:q.z,r:q.r},()=>avzUsar("acceso",q.id),()=>viva()&&!lleva()&&c().vida<C.accesoVida*0.95,()=>(c().vida>0?"REFORZAR ACCESO ":"CERRAR ACCESO ")+q.nombre);
+    const mal=()=>c().vida<C.accesoVida*0.95,levanta=()=>avzUsar("levanta",q.id); // recién cerrada no se ofrece levantarla: la última letra puede ser la misma tecla
+    const u=uso({x:q.x,z:q.z,r:q.r},()=>mal()?avzUsar("acceso",q.id):levanta(),()=>viva()&&!lleva()&&!corOcupa()&&(mal()||COR.t-(COR.cerro[q.id]??-9)>1.5),()=>(c().vida<=0?"BAJAR LA CORTINA · ":mal()?"TRABARLA DE NUEVO · Q LEVANTARLA · ":"LEVANTAR LA CORTINA · ")+q.nombre);
+    Object.defineProperty(u,"alt",{get:()=>c().vida>0&&mal()?levanta:undefined}); // abierta, la Q sigue siendo la habilidad
   }
   uso({x:C.premio.x,y:T,z:C.premio.z},avzPremio,()=>!viva()&&a().vencido&&!a().premio,"ABRIR · CAJA DE LA AZOTEA");
   uso({x:C.trepa.x,z:C.trepa.z,r:2.2},()=>avzTrepa(1),()=>!lleva()&&!st.trF,"SUBIR POR LA FACHADA");
@@ -135,7 +137,7 @@ function avzMalla(){
     if(!hasModel("prop_"+id))return pieza(p,...caja,fierro,0,caja[1]/2,0);
     const G=GEO[id]||(GEO[id]=glbGeometry("prop_"+id)),r=new THREE.Mesh(G,matPiel(G,false));r.castShadow=r.receiveShadow=true;p.add(conLOD(r));return r;
   };
-  AVZ.p={f:{},b:{},c:{}};
+  AVZ.p={f:{},b:{}};
   for(const q of C.fusibles){ // caja de fusibles: luz roja mientras falta
     const p=grupo(q.x,T,q.z);modelo(p,"fusibles",[0.86,1.5,0.26]);
     p.lookAt(C.x,T,C.z);AVZ.p.f[q.id]={no:foco(p,0xff5a3a,1),si:foco(p,0x8fe0a0,1)};
@@ -154,12 +156,6 @@ function avzMalla(){
   if(C.tubos){ // tubos del cielo: se encienden piso por piso, de abajo hacia arriba (vienen ordenados por altura)
    const M=AVZ.p.tubos=new THREE.InstancedMesh(new THREE.BoxGeometry(0.22,0.04,1.3),new THREE.MeshBasicMaterial({color:0xdde6e6}),C.tubos.length),m4=new THREE.Matrix4();
    C.tubos.forEach((p,i)=>M.setMatrixAt(i,m4.makeTranslation(...p)));M.count=0;M.frustumCulled=false;g.add(M);}
-  for(const q of C.accesos){ // barricada: módulos de puertas, tablas y sacos hacia afuera, del alto que choca
-    const p=grupo(q.x,0,q.z),largo=q.largo||Math.max(q.w,q.d),n=Math.max(1,Math.round(largo/1.5)),A=C.accesoAlto;
-    if(q.giro!==undefined)p.rotation.y=q.giro;else if(q.d>q.w)p.rotation.y=Math.sign(q.x-C.x)*Math.PI/2;
-    for(let i=0;i<n;i++){const m=modelo(p,"barricada",[1.5,A,0.4]);m.position.x=-largo/2+(i+0.5)*largo/n;m.scale.set(largo/n/1.5*(i%2?-1:1),A/1.15,1);}
-    p.visible=false;AVZ.p.c[q.id]=p;
-  }
   {const p=grupo(C.premio.x,T,C.premio.z);modelo(p,"cajon",[1.3,0.6,0.75]);foco(p,0x8fe0a0,1,1.6);AVZ.p.premio=p;}
   {// escala de mantenimiento por la fachada de atrás
     const e=grupo(C.trepa.x,0,C.trepa.z),z=0.45,alto=T+1.3,n=Math.floor(alto/0.4),M=new THREE.InstancedMesh(new THREE.BoxGeometry(0.62,0.05,0.05),fierro,n),m4=new THREE.Matrix4();
@@ -186,7 +182,6 @@ function avzPintar(){
     luz.off=a.fase===2||!s;if(s){luz.x=s.x;luz.y=s.y+1;luz.z=s.z;}
     if(s)p.position.set(s.x,s.y,s.z);else if(puesta)p.position.set(C.tablero.x+(q.id===C.baterias[0].id?-0.5:0.5),0.45,C.tablero.z-0.98);
   }
-  for(const c of a.accesos){const p=P.c[c.q.id];p.visible=c.vida>0;if(p.visible){const k=1-c.vida/C.accesoVida;p.rotation.z=k*0.05*Math.sin(performance.now()/90);p.position.y=-k*0.18;}}
   P.palanca.rotation.x=a.arranque>0||a.fase===2?2.5:0.35;
   if(P.tubos)P.tubos.count=torreSinLuz()||a.luz==="avenida"?0:AVZ.luz>60||a.fase!==2?C.tubos.length:C.tubos.filter(p=>p[1]<AVZ.luz).length;
   P.bit.visible=!a.leida&&a.fase<2;P.emer.visible=a.fase<2||a.luz==="avenida";
@@ -222,7 +217,6 @@ function avzPanel(){
   wT(avzNota,quieta?"SE DETUVO · CIERRA UN ACCESO":a.arranque>0?"AGUANTA "+Math.ceil(C.arranque-a.arranque)+" S":a.cargas.has(0)?"LLEVAS UNA BATERÍA AL TABLERO · E PARA SOLTARLA":z>0.72?"ZUMBIDO MUY FUERTE · ESTÁ AQUÍ":z>0.4?"ZUMBIDO FUERTE":z>0?"ZUMBIDO LEJANO EN ESTE PISO":"");
 }
 function avanzadasMinimapa(c,X,Z){
-  if(AVZ.on&&ptaVa(AVZ.a)){const q=AVZ.a.pta.f===PTA_F.cae?PTA_Q.baja:AVZ.a.pta.f===PTA_F.radio?PTA_Q.radio:PTA_Q.afirma;c.fillStyle=MAPA.oxido;c.fillRect(X(q.x)-3,Z(q.z)-3,6,6);return;}
   if(!AVZ.on||AVZ.a.fase===2)return;
   const a=AVZ.a,C=AVZ.C,punto=(q,col)=>{c.fillStyle=col;c.fillRect(X(q.x)-2.5,Z(q.z)-2.5,5,5);};
   if(Math.hypot(st.x-C.x,st.z-C.z)>90)return;
@@ -237,16 +231,16 @@ function avzContar(L){
   const C=AVZ.C;let guarda=false;
   for(const e of L){
     if(ascSuceso(e)){guarda=guarda||e.t==="tranca";continue;}
-    {const g=ptaSuceso(e);if(g!==undefined){guarda=guarda||g;continue;}}
+    if(corSuceso(e)){guarda=guarda||e.t==="radio";continue;}
     if(e.t==="despierta"){radio("LA TORRE DESPERTÓ · VIENEN","Los despertaste. Cierra los accesos.","#ffb347");}
     else if(e.t==="carga"){toast("BATERÍA AL TABLERO "+(C.donde||"DEL VESTÍBULO"),"#e8dcc0",true);sfx("recoge");}
     else if(e.t==="fusible"){toast("FUSIBLE "+e.n+" DE "+C.fusibles.length,"#9dffc9",true);sfx("interact");guarda=true;}
     else if(e.t==="bateria"){toast("BATERÍA "+e.n+" DE "+C.baterias.length,"#9dffc9",true);sfx("interact");guarda=true;}
     else if(e.t==="lista")radio("TODO CONECTADO · TIRA LA PALANCA "+(C.donde||"DEL VESTÍBULO"),"Todo conectado. Baja y tira la palanca.","#83ffd7");
-    else if(e.t==="cerrado"){toast("ACCESO "+e.q.nombre+" CERRADO","#9dffc9",true);sfx("clava");if(!AVZ.a.vencido)arieteTrae();}
+    else if(e.t==="cerrado"){toast("ACCESO "+e.q.nombre+" CERRADO","#9dffc9",true);corGolpe(e.q.id);if(!AVZ.a.vencido)arieteTrae();}
     else if(e.t==="falla"){const Q=e.tipo==="fusible"||e.tipo==="tablero";toast(Q?"CHISPAZO · SE OYÓ EN TODA LA TORRE":"FALLÓ · TE OYERON","#ff8a5a",true);sfx(Q?"plaf":"clava");}
     else if(e.t==="vano")toast(AVZ_NO.vano,"#ffb347",true);
-    else if(e.t==="cede")radio("CEDE EL ACCESO "+e.q.nombre,"Cede el acceso "+e.q.nombre.toLowerCase()+".","#ffb347");
+    else if(e.t==="cede")radio("CEDE LA CORTINA · "+e.q.nombre,"Cede la cortina del acceso "+e.q.nombre.toLowerCase()+".","#ffb347");
     else if(e.t==="cae"){radio("ENTRARON POR EL "+e.q.nombre,"Entraron por el "+e.q.nombre.toLowerCase()+".","#ff5060");sfx("boom");}
     else if(e.t==="ola"&&AVZ.a.nOla>1)toast("VIENEN MÁS","#ffb347",true);
     else if(e.t==="arranca"){radio("VUELVE LA CORRIENTE · AGUANTA "+C.arranque+" SEGUNDOS","La corriente está volviendo. Aguanta.","#ffb347");arieteTrae();sfx("boom");}
@@ -281,11 +275,11 @@ function updAvanzadas(dt){
   if(!paused&&escenas.current==="superficie"){
     rubenPaso(dt);
     if(!enRed){const L=avanzadaPaso(AVZ.a,dt);avzRuido(L);avzContar(L);
-      if(MJ.g&&MJ.dueno==="torre"&&!AVZ.a.trabajos.has(0))minijuegoCerrar();}
+      if(MJ.g&&MJ.dueno==="torre"&&(!AVZ.a.trabajos.has(0)||AVZ.a.trabajos.get(0).juego?.fin))minijuegoCerrar();}
     AVZ.oido=avzZumbido();
     if(AVZ.oido>0&&(AVZ.zumba-=dt)<=0){AVZ.zumba=0.9;const v=0.012+0.07*AVZ.oido*AVZ.oido;tone(98,94,0.8,"sawtooth",v);tone(196,200,0.6,"triangle",v*0.8);}
   }else if(!enRed&&escenas.current!=="superficie"&&AVZ.a.fase===1)avzContar(avanzadaPaso(AVZ.a,dt,[])); // bajó al refugio
   else if(!enRed&&!paused&&escenas.current==="metro-pm01"){const L=[];avzCasa(AVZ.a,players,L);avzContar(L);} // con la torre ganada: se enciende la enfermería
   if(AVZ.a.fase===2&&AVZ.luz<9999){AVZ.luz+=dt*9;if(AVZ.luz>60)AVZ.luz=9999;avzLuzHasta(AVZ.luz);} // las luces suben piso por piso
-  updLuz(dt);updAscensor(dt);updPuerta(dt);avzPintar();avzPanel();
+  updLuz(dt);updAscensor(dt);updCortina(dt);avzPintar();avzPanel();
 }

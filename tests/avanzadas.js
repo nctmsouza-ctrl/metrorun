@@ -36,14 +36,21 @@ prueba('recorridoCompleto', `limpia(); arma(); const lista = avzLista(A), fase =
 
 prueba('arieteAlCerrarLosTres', `const cierraYMira = n => { limpia(); const L = []; A.ola = 999; for (const q of C.accesos.slice(0, n)) { for (const e of enemies.slice()) if (!e.ari) removeEnemy(e); va(q.x + (q.id === 'oeste' ? 1.2 : q.id === 'este' ? -1.2 : 0), q.z - (q.id === 'sur' ? 1.2 : 0)); cierra(q); } return !!A.jefe; };
   const dos = cierraYMira(2), tres = cierraYMira(3), fase = A.fase, z = A.jefe; z.hp = 0; const L = pasa(0.1), v = A.vencido, segura = inSafe(C.x, C.z); arma(); A.arranque = C.arranque - 0.02; va(C.x, C.z); const M = pasa(0.2);
-  return { ok: !dos && tres && fase === 1 && L.includes('derrota') && v && !segura && A.fase === 2 && M.includes('puerta') && !M.includes('vencido') && !M.includes('jefe') && !A.jefe && !inSafe(C.x, C.z), dos, tres, fase, L, M };`);
+  return { ok: !dos && tres && fase === 1 && L.includes('derrota') && v && !segura && A.fase === 2 && M.includes('vencido') && !M.includes('jefe') && !A.jefe && inSafe(C.x, C.z), dos, tres, fase, L, M };`);
 
 prueba('alejarseCorta', `limpia(); const q = C.fusibles[0]; va(q.x, q.z, C.techo); avanzadaUsar(A, J, 'fusible', q.id); pasa(1); va(q.x + 5, q.z, C.techo); const L = pasa(5); return { ok: L.includes('corta') && !A.hechos[q.id] && A.fase === 0, L };`);
 
-prueba('barricadaFrenaZombiNoJugador', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); cierra(q);
-  const e = spawnZombieAt('apretados', q.x, q.z + 3, { lvl: 1, forzar: true }); for (let f = 0; f < 240; f++) { e.vx = 0; e.vz = -2; moveEnemy(e, 1 / 60); } const zombi = e.z > q.z; removeEnemy(e);
-  va(q.x, q.z - 3, 0.17); J.st.onGround = true; J.cam.yaw = Math.PI; for (let f = 0; f < 120; f++) physics(1 / 60, { ix: 0, iz: 1, jumpPressed: f === 12, jumpHeld: f > 11 });
-  return { ok: zombi && Math.abs(J.st.z - (q.z - 3)) > 4 && J.st.z > q.z, zombi, jugador: +J.st.z.toFixed(1) };`);
+// cada cortina baja recién cuando se hacen las letras, choca para todos, por arriba se ve y se dispara, y se levanta desde los dos lados
+prueba('cortinaFrenaATodos', `const R = {}; for (const q of C.accesos) { limpia(); const Q = COR_Q[q.id], c = A.accesos.find(c => c.q.id === q.id), t = Q.agarra[0], en = (d, y) => corPunto(Q, t, COR_D + d, y), pasa1 = () => { const p = en(-2); va(p.x, p.z, 0.17); J.st.onGround = true; J.cam.yaw = Math.atan2(-Q.n[0], -Q.n[1]); for (let f = 0; f < 90; f++) physics(1 / 60, { ix: 0, iz: 1, jumpPressed: f === 12, jumpHeld: f > 11 }); return corDonde(Q, J.st.x, J.st.z).d; };
+    const libre = pasa1(); let p = en(-1); va(p.x, p.z); avanzadaUsar(A, J, 'acceso', q.id); A.ola = 999; pasa(1.6); const quieta = c.baja; cierra(q); const frena = pasa1(), choca = c.cajas.every(b => b.y1 > b.y0), reja = c.cajas.some(b => b.reja), abre = [];
+    for (const d of [-0.8, 0.8]) { c.vida = C.accesoVida; c.baja = 1; avzCaja(c); p = en(d); va(p.x, p.z); pasa(1.6); avanzadaUsar(A, J, 'levanta', q.id); pasa(4); abre.push(c.vida === 0 && c.baja === 0); }
+    R[q.id] = { libre, quieta, frena, choca, reja, abre }; }
+  return { ok: Object.values(R).every(r => r.libre > 1 && r.quieta < 0.05 && r.frena < COR_D && r.choca && r.reja && r.abre.every(Boolean)), R };`);
+
+// a medio bajar, soltarla la devuelve arriba; y quien la baja termina parado frente a ella, no encima
+prueba('cortinaSuelta', `limpia(); const q = C.accesos[0], c = A.accesos[0], Q = COR_Q[q.id], p = corPunto(Q, Q.agarra[0], -0.8); va(p.x, p.z); A.ola = 999; avanzadaUsar(A, J, 'acceso', q.id); pasa(1.6); const w = A.trabajos.get(J.id); for (let k = 0; k < 2; k++) avanzadaTecla(A, J, w.juego.sec[w.juego.n]); pasa(1); const media = c.baja, tira = corTiran(A).length;
+  va(p.x, p.z - 6); pasa(0.2); const nadie = corTiran(A).length; pasa(3); const sube = c.baja; va(p.x, p.z); cierra(q); const d = corDonde(Q, J.st.x, J.st.z).d - COR_D;
+  return { ok: media > 0.1 && media < 0.9 && tira === 1 && nadie === 0 && sube === 0 && c.vida === C.accesoVida && c.baja === 1 && Math.abs(d + COR_.lejos) < 0.1, media, tira, nadie, sube, d };`);
 
 prueba('hordaRompeYEntra', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); cierra(q); va(C.tablero.x, C.tablero.z + 1);
   const c = A.accesos[0]; for (let i = 0; i < 6; i++) { const e = spawnZombieAt('apretados', q.sale.x + i % 3 * 1.6 - 1.6, q.sale.z + (i > 2 ? 1.5 : 0), { lvl: 3, forzar: true }); if (e) { e.ola = 'torre'; e.acceso = c; e.home = { x: q.x, z: q.z }; e.leash = 70; } }
