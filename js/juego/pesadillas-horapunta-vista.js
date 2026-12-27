@@ -26,7 +26,7 @@ PES_POSE.horapunta=(e,a,m,g0,t,u,k,f)=>{
     case"trueno":{const q=_ps(u/(C.trueno*0.6)),w=_ps((u-C.trueno*0.8)/(C.trueno*0.2));dobla(0.11*q-0.05*w,0.2*q);cab(0.5*q);bo(0.5*q);m.o[2]+=0.9*q;m.o[1]+=0.5*q;tiemble(0.05*q);L=[q,-5.4,7.5+1.5*q,0.6];R=[q,5.4,7.5+1.5*q,0.6];for(let i=0;i<10;i++)g("g"+i,0.4*q);m.rap=8;break;}
     case"trueno2":{const q=_ps(u/(C.trueno2*0.6));dobla(0.1*q,0.18*q);cab(0.4*q);bo(0.5*q);m.o[2]+=0.7*q;tiemble(0.05*q);L=[q,-5,6.5+1.5*q,0.4];R=[q,5,6.5+1.5*q,0.4];m.rap=12;break;}
     case"ola":{const q=_ps(u/0.28);dobla(-0.15*q,-0.2*q);cab(-0.2*q);bo(0.55);m.o[2]-=1.5*q;m.o[1]-=1.1*q;L=[1,-3.9,1.5,-5.2];R=[1,3.9,1.5,-5.2];m.rap=13;break;}
-    case"resaca":{const q=1-_ps((u-C.resaca+1)/1),r=Math.sin(t*2.3);dobla((-0.13+0.015*r)*q,-0.1*q);cab(-0.3*q,0,0.2*q);bo(0.12*q);m.o[2]-=1.4*q;m.o[1]-=(1.2+0.12*r)*q;L=[q,-3.7,1.4,-4.6];R=[q,3.7,1.4,-4.6];m.rap=7;break;}
+    case"resaca":{const q=1-_ps((u-horResaca(e)+1)/1),r=Math.sin(t*2.3);dobla((-0.13+0.015*r)*q,-0.1*q);cab(-0.3*q,0,0.2*q);bo(0.12*q);m.o[2]-=1.4*q;m.o[1]-=(1.2+0.12*r)*q;L=[q,-3.7,1.4,-4.6];R=[q,3.7,1.4,-4.6];m.rap=7;break;}
     case"alza":case"manotazo":{const [l,p,q,h]=horLugar(a.x[0]),s=l?1:-1,w=a.acc==="alza"?_ps(u/(C.alza*0.7)):1,pega=a.acc==="manotazo";
       const M=pega?[1,q,h+1.9,-p+0.9]:[w,lerp(s*4,q,0.35),11.5,1.6];if(l)R=M;else L=M;
       g("tr1",pega?-0.17:0.07*w,-s*(pega?0.12:-0.16)*w);g("tr2",pega?-0.2:0.08*w,-s*(pega?0.1:-0.14)*w);g("tr3",pega?-0.1:0);m.o[2]-=pega?1.3:-0.4*w;m.o[1]-=pega?0.5:0;cab(pega?-0.2:0.2*w,-s*0.2);bo(pega?0.35:0.1);g("de"+(l?"R":"L"),pega?-0.35:0.55*w);m.rap=pega?30:8;if(!pega)tiemble(0.02*w);break;}

@@ -14,7 +14,7 @@
 "use strict";
 CONFIG.jefeAhogado={ nombre: "EL AHOGADO", centro: { x: -78, z: 175 }, despierta: 105, suelta: 150, zona: { x0: -180, x1: 20, z0: 85, z1: 275 },
     tapas: [[-114, 171], [-6, 155], [-58, 247], [-70, 103], [-98, 247], [-34, 131], [-30, 183], [-142, 171]], // alcantarillas: lugares abiertos alrededor del pozo
-    vida: 4800, vidaPorJugador: 0.75, nivelMin: 3, xpMul: 2.5, esc: 3, radio: 1.8, blanco: 2.4, alto: 5.8,
+    vida: 6300, vidaPorJugador: 0.75, nivelMin: 3, xpMul: 2.5, esc: 3, radio: 1.8, blanco: 2.4, alto: 5.8,
     vel: { galope: 6.6, furia: 1.25 }, giro: 2.8, arranque: 7,
     dano: { tapa: 0.3, boca: 3.5, bomba: 2.5, cuerpo: 0.8, fuego: 1 }, bombaVida: 0.08, sueltaVida: 0.012, furia: 0.66,
     asoma: { aviso: 1.4, radio: 3.6, dano: 18, sale: 1.1 }, hunde: 1.1, abajo: 2.2, cambia: [18, 28], pausa: [0.6, 1.3], recupera: 0.9, revienta: 2.2, seva: 1.4,
@@ -24,7 +24,7 @@ CONFIG.jefeAhogado={ nombre: "EL AHOGADO", centro: { x: -78, z: 175 }, despierta
     vomito: { largo: 13, abre: 0.9, aviso: 0.45, dura: 1.1, charco: 9, radio: 3.2, aire: 2.5, dano: 4 },
     arrastre: { alcance: 4.2, aviso: 0.67, lleva: 1.1, tapaLejos: 40, ahoga: 4, dano: 6, aire: 6 },
     marea: { min: 6, max: 24, aviso: 1, largo: 22, ancho: 4, vel: 13, alto: 1.3, dano: 22 },
-    geiser: { max: 26, junta: 0.5, n: 4, masFuria: 2, cada: 0.45, aviso: 0.72, adelanta: 0.25, radio: 1.75, alto: 6, sube: 9, dano: 16 },
+    geiser: { max: 26, junta: 0.5, n: 4, masFuria: 2, cada: 0.45, aviso: 0.72, adelanta: [0.25, 0.5, 0.7], radio: 1.75, alto: 6, sube: 9, dano: 16 },
     reves: { alcance: 6.6, aviso: 0.45, abre: 1.6, dano: 18, empuje: 9 }, palma: { aviso: 0.75, llega: 3, max: 13, vel: 9, alto: 0.7, dano: 18 },
     bucea: { vel: 11, dura: 2.5, aviso: 0.85 }, chorro: { aviso: 0.55, dura: 1.3, largo: 16, barre: 2, dano: 20 },
     pruebaEn: { x: -160, y: 0.05, z: 224 } }; // ?jefe=ahogado

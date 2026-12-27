@@ -176,14 +176,15 @@ function pesCae(e,fuerza=1){
   e.g.updateMatrixWorld(true);
   const c={V,sig:[],tono:K.tinte?0.1648:pesTonoDe(e.id||0),t:0,x:e.x,z:e.z,e:e.y,P:new Float64Array(N*3),Q:new Float64Array(N*3),D:new Float32Array(n*16),q0:[],s0:[],b0:[],d0:[],quieto:0,acum:0,hunde:0};
   let hx=e.kx||0,hz=e.kz||0;if(Math.hypot(hx,hz)<0.5){const d=Math.hypot(e.x-st.x,e.z-st.z)||1;hx=(e.x-st.x)/d*3;hz=(e.z-st.z)/d*3;}
-  const l=Math.hypot(hx,hz),f=Math.min(l,7)/l*fuerza;hx*=f;hz*=f;const m=e.zm,wx=m.vx||0,wz=m.vz||0;
+  const tiro=performance.now()-(e.tiroT||-1e9)<400?Math.min(10,e.tiroK*CONFIG.golpes.vuela):0;if(tiro){hx=e.tiroX;hz=e.tiroZ;}
+  const l=Math.hypot(hx,hz)||1,f=Math.max(tiro,Math.min(l,7))/l*fuerza;hx*=f;hz*=f;const m=e.zm,wx=m.vx||0,wz=m.vz||0,pie=tiro?0.15:0.4,alza=tiro*0.13; // el golpe entra arriba: el tronco sale antes que los pies y se va de espaldas
   for(let i=0;i<n;i++){const M=K.B[i].matrixWorld,q=new THREE.Quaternion(),s=new THREE.Vector3();M.decompose(_pvA,q,s);c.P.set([_pvA.x,_pvA.y,_pvA.z],i*3);c.q0.push(q);c.s0.push(s);}
   pesTinte(c.D,0,n,K.tinte);
   for(let i=0;i<n;i++)if(C.x[i]){let p=K.B[i].parent;while(K.B.indexOf(p)<0||C.x[K.B.indexOf(p)])p=p.parent;c.sig.push([i,K.B.indexOf(p),new THREE.Matrix4().copy(p.matrixWorld).invert().multiply(K.B[i].matrixWorld)]);} // cabeza, dedos y telas: van pegados a su hueso
   for(const h in V.PU){const i=V.idx[h];if(i===undefined)continue;const t=C.eje[i][0]>=n?C.eje[i][0]:C.L.find(L=>L[0]===i&&L[1]>=n)?.[1];if(t===undefined)continue;
     const o=V.ori[h],p=V.PU[h];_pvA.set(p[0]-o[0],p[1]-o[1],p[2]-o[2]).applyMatrix4(K.B[i].matrixWorld);c.P.set([_pvA.x,_pvA.y,_pvA.z],t*3);}
   for(let i=0;i<N;i++){const y=c.P[i*3+1]-e.y-(e.air||0),a=clamp(y/e.h,0,1.2),r=()=>(Math.random()-0.5)*1.4;
-    c.Q[i*3]=c.P[i*3]-(wx+hx*(0.4+a)+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(0.6+a*1.2*fuerza+r())/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*(0.4+a)+r())/60;}
+    c.Q[i*3]=c.P[i*3]-(wx+hx*(pie+a)+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(0.6+a*(1.2+alza)*fuerza+r())/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*(pie+a)+r())/60;}
   c.L=C.L.map(([a,b])=>Math.hypot(c.P[a*3]-c.P[b*3],c.P[a*3+1]-c.P[b*3+1],c.P[a*3+2]-c.P[b*3+2]));
   for(let i=0;i<n;i++){const [a,b]=C.eje[i];c.b0.push(a>=0&&b>=0?pesBase(new THREE.Quaternion(),c.P,i,a,b).invert():null);c.d0.push(a>=0&&b<0?new THREE.Vector3(c.P[a*3]-c.P[i*3],c.P[a*3+1]-c.P[i*3+1],c.P[a*3+2]-c.P[i*3+2]).normalize():null);}
   PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();GOLPE.muere(e,c);pesHuesosCaidos(c);pegaMuere(e,c);

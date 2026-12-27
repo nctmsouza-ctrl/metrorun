@@ -5,12 +5,12 @@ const path = require('path'), fs = require('fs');
 const [dir = 'tests/out/retroceso', armas = 'pistol,revolver,fusil,bombeo,cerrojo,ballesta', vista = 'fp', cuadros = '0,2,4,8,14,24,40', voc = 'medica'] = process.argv.slice(2);
 const out = path.resolve(dir); fs.mkdirSync(out, { recursive: true });
 (async () => {
-  const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/'));
+  await p.goto('file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/') + '?solo&prueba=modelos&intro=no&hora=12');
   await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); await p.waitForTimeout(1500);
-  await p.click('#irSolo'); await p.click('#elige .' + voc); await p.click('#eligeEntrar'); await p.waitForTimeout(1500);
+  await p.evaluate(() => startGame(false)); await p.waitForTimeout(1500);
   const d = await p.evaluate(async ({ armas, vista, cuadros, rafaga, zoom }) => {
     for (const id of armas) ARMAS3D.malla(id); await new Promise(r => setTimeout(r, 1500));
     window.requestAnimationFrame = () => 0; await new Promise(r => setTimeout(r, 200));
