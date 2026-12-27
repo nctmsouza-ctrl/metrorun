@@ -137,7 +137,10 @@ function frame(now){
   // y mientras se preparan los programas de la calle no se dibuja: esperarlos detendría la página
   const listo=mundoListo();
   const tapa=started&&puertaEntrada();
-  if(started?tapa?PREP.post:listo||!introEspera():listo&&(!vistaPrevia.cubre||++vistaPrevia.salto%(PUERTA.falta?2:8)===0)){if(started?tapa||introEspera():vistaPrevia.cubre)cuida("dibujo",puertaDeAPocos,()=>started?introEnsaya(()=>renderPost(dt)):renderPost(dt),tapa?CONFIG.mundo.entradaPaso:undefined);else cuida("dibujo",renderPost,dt);}
+  if(started?tapa?PREP.post:listo||!introEspera():listo&&(!vistaPrevia.cubre||++vistaPrevia.salto%(PUERTA.falta?2:8)===0)){
+    const ensaya=introEspera(); // si el tope del fundido o de la espera se cumplió con piezas sin estrenar, siguen entrando de a pocas
+    if(started?tapa||ensaya||PUERTA.falta:vistaPrevia.cubre)cuida("dibujo",puertaDeAPocos,()=>ensaya?introEnsaya(()=>renderPost(dt)):renderPost(dt),tapa?CONFIG.mundo.entradaPaso:undefined);else cuida("dibujo",renderPost,dt);
+  }
   vistaPrevia.cuadro(dt); // encima, el andén del menú
 }
 requestAnimationFrame(frame);

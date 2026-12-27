@@ -49,8 +49,11 @@ function puertaDeAPocos(f,ms=CONFIG.mundo.estrenoMs){
 function puertaEntrada(){
   let E=PUERTA.entra;if(E===false)return false;
   const tapa=v=>{const f=$("sceneFade");f.style.transition=v?"none":"";f.style.opacity=v||"";};
-  if(introEspera()||!E&&PREP.mundo===2){PUERTA.entra=false;if(E)tapa(0);return false;}
+  if(introEspera()){if(E){PUERTA.entra=null;tapa(0);}return false;} // la espera de la intro ya es negra. Al amigo que se une ahí la cinemática le puede partir antes de tener la calle: vuelve a tapar
+  if(!E&&PREP.mundo===2){PUERTA.entra=false;return false;}
+  if(!enRed)st.invuln=Math.max(st.invuln||0,0.5); // nadie pega a quien todavía no ve
   if(!E){E=PUERTA.entra={de:performance.now(),ok:0};tapa(1);return true;}
+  if(!PREP.post&&PREP.mundo!==2)E.de=performance.now(); // sin el postproceso no se dibuja nada: el tope corre desde que está
   E.ok=PREP.post&&puertaVacia()&&!PUERTA.falta?E.ok+1:0;
   if(E.ok<4&&performance.now()-E.de<CONFIG.mundo.entradaMs)return true;
   PUERTA.entra=false;tapa(0);return false;

@@ -26,6 +26,8 @@ const PUERTO = "4797", TARDA = 3000, TOPE = 3; // TOPE: esperas que se aceptan e
     await p.waitForFunction(() => started); const espera = f => p.waitForFunction(f, null, { timeout: 40000 }).then(() => true, () => false);
     const tapado = await espera(() => PUERTA.entra && $("sceneFade").style.opacity === "1"), abre = tapado && await espera(() => PUERTA.entra === false && +getComputedStyle($("sceneFade")).opacity < 0.05 && !$("sceneFade").style.opacity); ok("fundidoAlEntrar", tapado && abre, { tapado, abre });
     await p.evaluate(() => new Promise(fin => { const t0 = performance.now(), g = () => { const u = (performance.now() - t0) / 1e3 * 10.5; if (u > 420) return fin(); st.x = 30 - u; st.z = 8; requestAnimationFrame(g); }; g(); }));
+    // un amigo que se une mientras el anfitrión espera la intro: al partir la cinemática con la calle a medias, vuelve el fundido
+    const amigo = await p.evaluate(() => { const f = INT.p.fase, m = PREP.mundo; PREP.mundo = 1; PUERTA.entra = null; puertaEntrada(); INT.p.fase = INT_F.espera; const a = puertaEntrada(); INT.p.fase = f; const b = puertaEntrada(); PREP.mundo = m; return [a, b]; }); ok("fundidoDelAmigo", !amigo[0] && amigo[1], amigo);
     const L = await p.evaluate(() => __antes); ok("nadaSinPrograma", L.length <= TOPE, L);
   } catch (e) { ok("corre", false, e.message); }
   await b.close(); s.kill(); console.log(mal ? mal + " fallas" : "estreno: todo bien"); process.exit(mal ? 1 : 0);
