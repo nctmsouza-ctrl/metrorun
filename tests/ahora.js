@@ -19,13 +19,13 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
       paused = false; RADIO.va = { texto: 'x' }; A.sigue = 'r:mecanico'; elige(); for (let i = 0; i < 40; i++) updAhora(0.1); o.radio = ve(); paused = true;
       // la misión grande que está aquí mismo manda sobre la que se sigue en otra parte
       A.gente = []; const L0 = tabVer().find(q => q.id === 'r:mecanico'); Object.assign(st, { x: L0.donde.x + 8, z: L0.donde.z }); A.sigue = 'torre'; elige(); o.aqui = TABV.aqui.id; A.gente = ['mecanico']; A.sigue = 'e:mecanico'; Object.assign(st, { x: 36, z: 95 }); elige(); o.sigue = TABV.aqui.id;
-      const q0 = tabRescate({ gente: [] }, tabMis(), 'mecanico'), q1 = tabRescate({ gente: [] }, tabMis(), 'medica'); o.aca = [q0.aca({ x: q0.donde.x + 30, z: q0.donde.z }), q0.aca({ x: 0, z: 0 }), q1.aca({ x: 0, z: 0 })];
+      const q0 = tabRescate({ gente: [] }, tabMis(), 'mecanico'), q1 = tabRescate({ gente: [] }, tabMis(), 'medica'); o.aca = [q0.aca({ x: q0.donde.x + 30, z: q0.donde.z }), q0.aca({ x: 0, z: 0 }), q1.aca({ x: 60, z: 0 }), q1.aca({ x: q1.donde.x + 20, z: q1.donde.z })];
       const m = []; const c = new Proxy({}, { get: (q, k) => k === 'translate' ? (x, z) => m.push([x, z]) : () => {}, set: () => true }); Object.assign(st, { x: -300, z: 0 }); elige(); tableroMapa(c, x => 70 + (x - st.x) * 0.85, z => 70 + (z - st.z) * 0.85); o.punta = m[0];
       return o; });
     prueba('sale', !r.base && !r.pronto && /Rescatar a Nacho .*Mercado/.test(r.sale) && r.t > 5 && r.t < 14, r);
     prueba('noMolesta', !r.seVa && !r.callada && !r.panel && !r.cede && !r.radio && /Nacho/.test(r.repite) && /antibióticos .*farmacia/.test(r.cambia), { repite: r.repite, cambia: r.cambia });
     prueba('laQueEstaAqui', r.aqui === 'r:mecanico' && r.sigue === 'e:mecanico', { aqui: r.aqui, sigue: r.sigue });
-    prueba('siYaLlegaste', /^Bajen por la rampa/.test(r.aca[0]) && !r.aca[1] && !r.aca[2], r.aca);
+    prueba('siYaLlegaste', /^Bajen por la rampa/.test(r.aca[0]) && !r.aca[1] && !r.aca[2] && /mesón/.test(r.aca[3]), r.aca);
     prueba('puntaEnElBorde', !!r.punta && Math.abs(Math.hypot(r.punta[0] - 70, r.punta[1] - 70) - 62) < 0.1 && r.punta[0] > 100, { punta: r.punta });
     prueba('sinErrores', !errs.length, errs.slice(0, 4));
   } catch (e) { fallas++; console.log('✗ ahora ' + (e.stack || e.message).slice(0, 600)); } finally { await b.close(); }

@@ -97,7 +97,7 @@ function rescMapa(c,X,Z,grande){
   if(!RESCV.p.on||red.duelo)return;
   for(const o in RESCV.p.q){
     const q=RESCV.p.q[o];if(q.f===RESC_FASE.casa)continue;
-    if(RESCV.p.r[o]&&!RESCV.p.r[o].vista){rastroMapa(c,X,Z,grande,o);continue;}
+    if(RESCV.p.r[o]&&!RESCV.p.r[o].vista){if((TABV.aqui||TABV.sigue)?.id!=="r:"+o)rastroMapa(c,X,Z,grande,o);continue;}
     const x=X(q.x),z=Z(q.z),r=grande?6:3.5;
     c.fillStyle="#000";c.beginPath();c.arc(x,z,r+1.5,0,6.283);c.fill();
     c.fillStyle=MAPA.papel;c.beginPath();c.arc(x,z,r,0,6.283);c.fill();

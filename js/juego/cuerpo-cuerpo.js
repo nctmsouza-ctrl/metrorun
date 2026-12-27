@@ -85,7 +85,7 @@ function golpeFP(g,dt){
     if(!PEGI.n){PEGI.n=1;for(let i=0;i<6;i++)PEGI.v[i]=PEGV[i];}
     const C=q.da,v=u-0.3;let s;
     if(v<0)s=C*Math.pow((u-parte)/(0.3-parte),1.7);
-    else if(!AR.dio)s=lerp(C,1.06,1-Math.pow(1-Math.min(1,v/0.08),2));
+    else if(!AR.dio)s=lerp(C,1.06,1-Math.pow(1-Math.min(1,v/0.08),2))+0.3*suave(clamp((v-0.05)/0.27,0,1)); // el peso lo sigue arrastrando: no se queda clavado en el aire
     else{const hunde=C+0.1*Math.min(1,v/0.03);s=CONFIG.golpes.filo.includes(AR.id)?lerp(hunde,1,suave(clamp((v-0.06)/0.2,0,1))):lerp(hunde,C-0.38,suave(clamp((v-CONFIG.golpes.apoya)/0.2,0,1)));} // el tubo queda apoyado en lo que golpeó y recién ahí rebota; si salía al cuadro siguiente no se alcanzaba a ver el golpe
     const mete=AR.dio&&v>=0?0.07*(1-suave(clamp((v-0.06)/0.14,0,1))):0; // y entra hacia adelante
     for(let i=0;i<6;i++)PEGV[i]=lerp(PEGI.v[i],F.pega[i],s)-(i===5?mete:0);

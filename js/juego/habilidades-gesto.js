@@ -145,10 +145,14 @@ function habCable(K,o){K.armL.wr.updateWorldMatrix(true,false);return K.armL.wr.
 function habArmaFP(g){
   const K=CUERPO,w=Math.max(K.hag?suave(K.hag.w):0,suave(K.hagC||0));if(!w)return;const A=HAG_.vista.arma;
   g.position.x+=A.p[0]*w;g.position.y+=A.p[1]*w;g.position.z+=A.p[2]*w;g.rotation.x+=A.r[0]*w;g.rotation.y+=A.r[1]*w;g.rotation.z+=A.r[2]*w;
+  // la derecha la sostiene sola: el tronco se mueve con la otra mano y el arma lo acusa con atraso
+  const m=K.hagVa;if(m){const q=A.sigue[0],r=A.sigue[1];g.position.x+=m.x*q*w;g.position.y+=(m.y*q+Math.sin(performance.now()*0.0021)*A.respira)*w;g.position.z+=m.z*q*w;g.rotation.z-=m.x*r*8*w;g.rotation.x+=m.y*r*6*w;}
 }
 // cuánto baja el ojo colgado de la tirolesa: si no, la cuerda pasaba bajo la cara
-function habOjo(dt){const v=st.tiZ>0?HAG_.tirolesa.ojo:0;K_OJO+=(v-K_OJO)*(1-Math.exp(-12*dt));return K_OJO<0.002?0:K_OJO;}
-let K_OJO=0;
+function habOjo(dt){const G=CUERPO.hag,a=G&&!G.fuera&&HAG_.vista.agacha[G.id],u=a?G.t/G.q.dura:0,v=st.tiZ>0?HAG_.tirolesa.ojo:a?a*suave(clamp((u-0.12)/0.3,0,1))*(1-suave(clamp((u-0.6)/0.3,0,1))):0;K_OJO+=(v-K_OJO)*(1-Math.exp(-12*dt));
+  if(st.tiZ>0){const T=HAG_.tirolesa.pendula;K_PEN+=dt;RT.cr.x=T.ladea*Math.sin(K_PEN*Math.PI/T.cada)*Math.min(1,K_PEN*4);RT.cr.v=0;return K_OJO+T.tirita*Math.sin(K_PEN*31)+T.baja*Math.abs(Math.sin(K_PEN*Math.PI/T.cada/2));}K_PEN=0; // el cuerpo cuelga de un brazo: se balancea, y la polea tirita
+  return K_OJO<0.002?0:K_OJO;}
+let K_OJO=0,K_PEN=0;
 // las manos de la vista, B: los brazos colgados de la cámara
 function habManoFP(B,dt){
   const K=CUERPO,G=K.hag,Q=habVuela(st);if(!B||!B.ag||!B.agI)return;
@@ -165,6 +169,7 @@ function habManoFP(B,dt){
     _haP.set(e(1),e(2),e(3));_haD.set(e(4),e(5),e(6));_haN.set(e(7),e(8),e(9));const suelta=G.q.trae&&u>G.q.hasta;pose=suelta?"abierta":G.q.mano;
     habTrae(B,!!G.q.trae&&!suelta&&!G.fuera&&w>0.2,K.voc);habPinta(G,B,u,dt);habUntada(B,!!G.q.unta&&w>0.3);
   }else{habUntada(B,false);B.hagFi=undefined;K.hagCu=null;return;}
+  {const a=K.hagVa||(K.hagVa=new THREE.Vector3()),b=K.hagVb||(K.hagVb=new THREE.Vector3());_haZ.set(_haP.x+0.15,_haP.y+0.2,_haP.z+0.45);b.lerp(_haZ,1-Math.exp(-16*dt));a.lerp(b,1-Math.exp(-12*dt));}
   const p=AGARRE.FP.pecho,L=11*V,I=B.armL;_haP.x-=p[0];_haP.y-=p[1];_haP.z-=p[2];
   _haD.normalize();_gesOrto(_haN,_haD);_gesMano(_haQ,_haD,_haN,true);_haW.copy(B.agI).applyQuaternion(_haQ).multiplyScalar(-1).add(_haP);
   // el hombro no se ve: el brazo entra por abajo a la izquierda, casi estirado

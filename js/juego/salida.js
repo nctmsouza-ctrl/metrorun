@@ -118,6 +118,11 @@ function salidaMuestra(d){
   L.push(pal);
   SALIDA.replaceChildren(...L);SALIDA.hidden=true;TRIUNFO.hidden=false;SAL.t=VOL_.cierre.dura;
 }
+// lo que se acaba de tomar del baúl o de la mochila perdida: sus fotos y para qué sirvió. Arriba al centro, sin tapar la mira
+function salToma(titulo,L,pie){
+  const e=salEl("section","","queda");e.id="trae";e.style.animationDuration=VOL_.trae+"s";e.append(salEl("small",titulo),salCosas(L),...(pie?[salEl("strong",pie)]:[]));
+  $("trae")?.remove();e.addEventListener("animationend",q=>{if(q.target===e)e.remove();});stage.append(e);
+}
 // un cuadro (lo llama el bucle)
 function updSalida(dt){
   if(!started||!ciclo.on)return;updReservas();updHoja();
