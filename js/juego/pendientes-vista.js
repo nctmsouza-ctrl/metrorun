@@ -14,7 +14,7 @@ function pendInstalar(){ // una vez, al crear las escenas: solo dónde se usa ca
     const usa=(que,s,txt,id,si)=>{const u={x:s.x,y:s.y+0.3,z:s.z,r:2,height:2.2,propia:true,mision:true,txt,si:()=>pendVa_(q)&&(!si||si())&&!!pendLugar(PENV.p,ciclo.alijo,que,id,players[0]),fn:()=>{pendHace(que,id);if(que==="mano")PENV.mano=u;}};USE.push(u);return u;};
     usa("toma",q.deja,"TOMAR · "+q.deja.nombre);usa("cierra",q.iba,q.iba.nombre);
     if(q.modo==="ronda")q.puntos.forEach((s,i)=>usa("marca",s,"MARCAR EL PUNTO "+(i+1),undefined,()=>PENV.p.k?.n!==undefined&&PEN_M.ronda.cual(PENV.p.k,q)===i));
-    if(q.modo==="ronda")q.puntos.forEach((s,i)=>USE.push({x:s.x,y:s.y+0.3,z:s.z,r:2,height:2.2,propia:true,mision:true,aviso:true,get txt(){return"ESTE NO TOCA · FALTA EL PUNTO "+(PEN_M.ronda.cual(PENV.p.k,q)+1);},si:()=>pendVa_(q)&&PENV.p.f===1&&PENV.p.id===q.id&&PENV.p.k?.n<=q.puntos.length&&PEN_M.ronda.cual(PENV.p.k,q)!==i,fn(){}}));
+    if(q.modo==="ronda")q.puntos.forEach((s,i)=>USE.push({x:s.x,y:s.y+0.3,z:s.z,r:2,height:2.2,propia:true,mision:true,aviso:true,get txt(){return"ESTE NO TOCA · FALTA EL PUNTO "+(PENV.p.k?.n>=0?PEN_M.ronda.cual(PENV.p.k,q)+1:1);},si:()=>pendVa_(q)&&PENV.p.f===1&&PENV.p.id===q.id&&PENV.p.k?.n<=q.puntos.length&&PEN_M.ronda.cual(PENV.p.k,q)!==i,fn(){}}));
     if(q.modo==="junta")for(const s of q.puntos)usa("fajo",s,"RECOGER EL FAJO",s.id);
     if(q.modo==="cual")q.espejos.forEach((s,i)=>usa("cuelga",s,"COLGAR LA FOTO EN ESTE ESPEJO",String(i)));
     if(q.modo==="arma")usa("mano",q.iba,"MANTENER · "+q.iba.nombre);
