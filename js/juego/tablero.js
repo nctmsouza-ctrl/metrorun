@@ -56,7 +56,7 @@ function tabZona(A,m,z){
 // los encargos: cada uno en su lugar y a su manera (encargos.js)
 function tabEncargo(A,m,o){
   const N=OFI_[o].nombre,hay=hayOficio(A,o),q=hay?encDe(A,o):ENC_.lista[o][0],p=m.enca[o],va=!!(hay&&q&&p.k&&p.n===(A.enc[o]||0)),M=va?encMetas(p,q,o)[0]:hay&&q&&q.deja,listo=va&&(p.f===1||p.k.e===1);
-  return{id:"e:"+o,de:N,nombre:q?q.txt:"Encargos de "+N,pide:hay&&q?q.pide:"",donde:M&&M.x!==undefined?{x:M.x,z:M.z}:null,estado:!hay?"falta":!q?"hecha":va&&encVa(p)?"va":"hay",antes:"Primero, rescatar a "+N+".",
+  return{id:"e:"+o,de:N,nombre:q?q.txt:"Encargos de "+N,pide:hay&&q?q.pide:"",donde:M&&M.x!==undefined?{x:M.x,z:M.z,r:M.r}:null,estado:!hay?"falta":!q?"hecha":va&&encVa(p)?"va":"hay",antes:"Primero, rescatar a "+N+".",
     ahora:()=>!q?"":listo?"Llévenle "+q.trae+" a "+N+", en PM-01."+(q.cuida?" "+q.cuida:""):"Vayan "+tabA(q.deja.lugar)+". "+q.regla,aca:j=>va&&!listo&&(p.k.v||M&&M.x!==undefined&&tabJunto(j,M,TAB_.llego))?q.regla:"",paga:()=>q?"+"+q.xp+" XP y "+nombreDe(q.da):""};
 }
 function tabEstanque(A,m){
@@ -107,7 +107,7 @@ function tabCaceria(m,q){
 // «Lo pendiente»: uno a la vez (pendientes.js). Su marca en el mapa es propia (pendMapa): se puede hacer sin elegirlo
 function tabPend(A,m){
   const q=pendCual(A),n=A.pend?.length||0,va=!!q&&m.pend.id===q.id&&m.pend.f===1,L=q&&pendMetas(m.pend,q)[0];
-  return{id:"pend",de:"Rubén",nombre:q?"Lo pendiente de "+q.nombre:"Lo pendiente",donde:L&&{x:L.x,z:L.z},pide:q?q.pide:"",
+  return{id:"pend",de:"Rubén",nombre:q?"Lo pendiente de "+q.nombre:"Lo pendiente",donde:L&&{x:L.x,z:L.z,r:L.r},pide:q?q.pide:"",
     estado:q?va?"va":"hay":n>=PEN_.lista.length?"hecha":"falta",antes:"Primero, rescatar a "+OFI_.medica.nombre+".",
     ahora:()=>!q?"":!va?"Busquen "+q.la+" en "+q.deja.lugar+".":q.sinLugar?q.regla:"Lleven "+q.la+" "+tabA(q.iba.lugar)+". "+q.regla,aca:j=>va&&!q.sinLugar&&tabJunto(j,q.iba,TAB_.llego)?"Es por aquí. "+q.regla:"",paga:()=>q?"+"+PEN_.xp+" XP y "+nombreDe(q.da):""};
 }

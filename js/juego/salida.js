@@ -121,7 +121,7 @@ function salidaMuestra(d){
 }
 // lo que se acaba de tomar del baúl o de la mochila perdida: sus fotos y para qué sirvió. Arriba al centro, sin tapar la mira
 function salToma(titulo,L,pie,r=0){ // r: la racha, si viene del baúl
-  const e=salEl("section","","queda");e.id="trae";e.classList.toggle("solo",r>0);e.style.animationDuration=VOL_.trae+"s";e.append(salEl("small",titulo),salCosas(L),...(pie?[salEl("strong",pie)]:[]),...(r?[salEl("small","Si mueres, tu racha queda en la mochila: tendrás que ir a buscarla","riesgo")]:[]));
+  const e=salEl("section","","queda");e.id="trae";e.classList.toggle("solo",r>0);e.classList.toggle("llena",r>=VOL_.racha.topeMax);e.style.animationDuration=VOL_.trae+"s";e.append(salEl("small",titulo),salCosas(L),...(pie?[salEl("strong",pie)]:[]),...(r?[salEl("small","Si mueres, tu racha queda en la mochila: tendrás que ir a buscarla","riesgo")]:[]));
   $("trae")?.remove();e.addEventListener("animationend",q=>{if(q.target===e)e.remove();});stage.append(e);
 }
 // un cuadro (lo llama el bucle)
