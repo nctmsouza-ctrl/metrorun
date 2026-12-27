@@ -76,7 +76,7 @@ function mlProductos(x0,x1,y,z0,z1,tipo,R,huecos){let x=x0;const dz=z1-z0,hh=1-(
     else if(tipo==="juguete2"){const w=Math.min(0.07+R()*0.08,x1-x);pb("plas",x,y,z0+0.04,x+w,y+0.07+R()*0.07,z1,mlRGB(mlPick(R,[0xe83a3a,0x3a8ae8,0xf0c020,0x4ab84a,0xe86ab0,0x6a3a2a])),8);x+=w+0.01;} // golosinas
     else if(tipo==="libro"){ // tramo de libros: bloque oscuro y los lomos como caras de altura y color propios
       const zf=z0+Math.min(dz,0.22),n=6+Math.floor(R()*8);let xx=x,hm=0;
-      for(let i=0;i<n&&xx<x1-0.04;i++){const w=0.025+R()*0.035,h=0.18+R()*0.1;hm=Math.max(hm,h);mlCara("plas",xx+0.002,y,xx+w-0.002,y+h,zf+0.002,mlRGB(mlPick(R,[0x8a2a2a,0x2a4a7a,0x3a6a3a,0xd8c8a0,0x1a1a1a,0xc87a2a,0xe8e4dc])));xx+=w;}
+      for(let i=0;i<n&&xx<x1-0.04;i++){const w=0.025+R()*0.035,h=0.18+R()*0.1;hm=Math.max(hm,h);const c=mlPick(R,LIBRO_C),v=(h*997|0)%8,a=pmap(xx+0.001,zf+0.002),b=pmap(xx+w-0.001,zf+0.002);lq("lomo",[a[0],PY+y,a[1]],[b[0],PY+y,b[1]],[b[0],PY+y+h,b[1]],[a[0],PY+y+h,a[1]],c,null,[v/8+0.004,0,(v+1)/8-0.004,1]);xx+=w;}
       pb("plas",x,y,z0,xx,y+hm*0.85,zf,mlRGB(0xd8d2c4),8);x=xx+0.03;}
     else if(tipo==="juguete"){const w=Math.min(0.18+R()*0.22,x1-x),h=0.15+R()*0.25,c=mlRGB(mlPick(R,[0xe83a3a,0x3a8ae8,0xf0c020,0x4ab84a,0xe86ab0,0xf08a20])),zf=z0+Math.min(dz,0.3);
       pb("plas",x,y,z0,x+w,y+h,zf,c,8);mlCara("glass",x+w*0.15,y+h*0.3,x+w*0.85,y+h*0.85,zf+0.003,MLB);x+=w+0.03;}
