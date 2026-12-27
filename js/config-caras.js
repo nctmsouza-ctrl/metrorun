@@ -9,6 +9,7 @@ CONFIG.caras={
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
   junta:0.92, // cuánto se cierran los labios en reposo
   pano:{sube:0.012,ancho:0.45,aire:0.007,cae:0.085,baja:0.007,ruedo:0.0024}, // pañuelo sobre la nariz: cuánto pasa de la punta (m), ancho de esa subida (rad), separación de la piel y hasta qué distancia del borde va pegado (más abajo cuelga suelto) · baja: cuánto cae el borde en los pómulos · ruedo: grueso del doblez del borde
+  rejilla:{rayos:"benjamin ivonne marcela marin soledad daniela nelson ruth",barra:0.0019,alto:0.0022,hondo:0.0034}, // filtros de las máscaras: quiénes la llevan solo de rayos, ancho y relieve de cada barra y hondo del fondo (m). Los colores: tools/cabezas/rejilla.py
   gorroFino:{parte:2,largo:0.0114,alisa:6}, // gorros, cascos y pañuelos: cuántas veces se parte cada triángulo (contorno redondo), desde qué largo de lado (m) y cuánto se planchan las abolladuras
   gorro:0.023, // a cuánto del cráneo queda la copa de gorros y jockeys (m): menos es más ajustado
   charla:{ojos:0.5,luz:1.1,alcance:1.9,color:0xffe0c2,donde:[0.5,0.42,0.75],cerca:1.7,lejos:3}, // luz suave sobre la cara que se tiene al frente, en primera persona. ojos: cuánto más la mira a uno (0 a 0,6) · luz: fuerza · hasta dónde llega (m; corto, para que no aclare la pared) · de dónde viene (al lado, arriba, adelante, m) · desde qué distancia
