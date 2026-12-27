@@ -17,8 +17,14 @@ function genteTrae(){
         const m=new THREE.Mesh(q,V.mt);m.frustumCulled=false;m.castShadow=m0.castShadow;m.receiveShadow=true;m.customDepthMaterial=m0.customDepthMaterial;m.visible=false;m.userData.fila=f;scene.add(m);M.push(m);}
       scene.remove(m0);
     }
-    V.mallas=M;V.per=Array.from({length:GENTE.n},(_,p)=>["c","h","l","i","r","d"].map((b,j)=>{const o=V.ori[b+p],pa=j?V.ori[["c","c","c","l","c","r"][j]+p]:o;return{i:V.idx[b+p],o,v:new THREE.Vector3(o[0]-pa[0],o[1]-pa[1],o[2]-pa[2])};}));GENTE.V=V;
+    horaHombro();V.mallas=M;V.per=Array.from({length:GENTE.n},(_,p)=>["c","h","l","i","r","d"].map((b,j)=>{const o=V.ori[b+p],pa=j?V.ori[["c","c","c","l","c","r"][j]+p]:o;return{i:V.idx[b+p],o,v:new THREE.Vector3(o[0]-pa[0],o[1]-pa[1],o[2]-pa[2])};}));GENTE.V=V;
   });
+}
+// la punta interior de los hombros de La Hora Punta asomaba como dos bolas pálidas dentro de la caja de las luces: se la mete detrás del marco
+function horaHombro(){
+  const V=PESV.L.horapunta;if(!V?.listo||V.hombro)return;V.hombro=1;const P=V.geo.attributes.position,S=V.geo.attributes.skinIndex,b=V.idx.tr2;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(S.getX(i)===b&&Math.abs(x)<1.55&&y>6.8&&y<8.6&&z>-0.9&&z<0.85)P.setXYZ(i,Math.sign(x)*Math.max(Math.abs(x),1.32),y,Math.max(z,0.15));}
+  P.needsUpdate=true;
 }
 const [_geM,_geA,_geB,_geC,_geD]=Array.from({length:5},()=>new THREE.Matrix4()),_geE=new THREE.Euler(),_geV=new THREE.Vector3();
 // una persona: M es dónde va su cintura; f, su desfase; q, cuánta fuerza pone

@@ -1774,9 +1774,9 @@ _la muñeca, desde el pecho; el hombro acompaña_
 ## js/juego/pesadillas-horapunta-gente.js — 27 KB, 309 líneas
 `HORA_GENTE:3`
 
-## js/juego/pesadillas-gente.js — 5 KB, 53 líneas
+## js/juego/pesadillas-gente.js — 6 KB, 59 líneas
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
-`GENTE:5` `genteTrae:10` `genteUna:25` `genteSusto:36` `genteEnOla:41`
+`GENTE:5` `genteTrae:10` `horaHombro:24` `genteUna:31` `genteSusto:42` `genteEnOla:47`
 
 ## js/juego/pesadillas-horapunta-vista.js — 20 KB, 156 líneas
 _los brazos eran blancos y a rayas: van apagados y amoratados, y se aclaran hacia la mano_
