@@ -37,6 +37,9 @@ function aguaSombrea(m){
   Object.assign(m,{blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
   m.onBeforeCompile=s=>{aguaUniformes(s);s.uniforms.uOnda=AGUA.ondas;
     s.vertexShader="varying vec2 vAgua;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvAgua=(modelMatrix*vec4(position,1.)).xz;");
-    s.fragmentShader=AGUA_GL+s.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n{vec2 agS=agOndas(length(vViewPosition));normal=normalize(normal+(viewMatrix*vec4(agS.x,0.,agS.y,0.)).xyz);}");};
+    // la silueta trae dos cosas: hasta la mitad, el ruedo mojado, que solo oscurece; de ahí para adentro, agua. Mirada desde arriba deja ver el fondo, de lado es espejo
+    s.fragmentShader=AGUA_GL+s.fragmentShader.replace("#include <alphamap_fragment>",`#include <alphamap_fragment>
+float cq=diffuseColor.a,ci=smoothstep(.52,.66,cq),cf=pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),2.5);
+diffuseColor=vec4(vec3(.02,.019,.016),mix(smoothstep(0.,.5,cq)*.4,mix(.5,.94,cf),ci));`).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(.62,roughnessFactor,ci);").replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n{vec2 agS=agOndas(length(vViewPosition));normal=normalize(normal+(viewMatrix*vec4(agS.x,0.,agS.y,0.)).xyz);}");};
   return m;
 }

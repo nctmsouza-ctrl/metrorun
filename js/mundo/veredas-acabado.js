@@ -59,7 +59,9 @@ diffuseColor.rgb*=1.-sa*(.2+.3*vrN(vec2(vrM.x*46.,v*40.)));
 // medido en metros: con la v de la textura el barro de la cuneta salía estirado, como tablas
 float su=vrN(vec2(vrM.x*.8,7.))*.6+vrN(sm*3.1)*.4,ba=max(1.-smoothstep(.04,.2+.34*su,v+(vrN(sm*13.)-.5)*.16),cu*smoothstep(.3,.6,vrN(sm*2.3+9.)*.6+vrN(sm*8.)*.4));
 vec3 lo=mix(vec3(.2,.178,.145),vec3(.15,.165,.09),smoothstep(.5,.72,vrN(sm*vec2(.7,1.4)+40.)))*(.6+.35*vrN(sm*29.)+.45*vrN(sm*83.));
-diffuseColor.rgb=mix(diffuseColor.rgb,lo,ba*smoothstep(.2,.55,su)*.8);vrLiso=max(ba*.5,cu);vrInc=cu*(vec2(vrN(sm*19.),vrN(sm*19.+31.))-.5)*.2;vrMoja=ba*.15;`;
+diffuseColor.rgb=mix(diffuseColor.rgb,lo,ba*smoothstep(.2,.55,su)*.8);// hormigón de la zarpa: arena, piedrecillas y juntas cada metro
+float ca=vrN(sm*52.)*.5+vrN(sm*131.)*.5;diffuseColor.rgb*=mix(1.,.62+.62*ca+.35*step(.83,vrN(sm*38.+5.))-.5*(1.-smoothstep(.006,.02,abs(fract(vrM.x+.02*vrN(sm*5.))-.5))),cu);
+vrLiso=max(ba*.5,cu);vrInc=cu*(vec2(vrN(sm*19.),vrN(sm*19.+31.))-.5)*.2;vrMoja=ba*.15;`;
 // calzada: paños de distinta edad, trizaduras en malla, aceite y charcos anchos
 const VR_GL_ASF=`float l0=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv*.37+.21).rgb*diffuse,.35);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv,4.).rgb*diffuse,.6);
 vec2 vrC=floor(vrM/vec2(9.,5.5));float a=vrH(vrC),n=vrN(vrM*.11)*.6+vrN(vrM*.5+8.)*.4;
