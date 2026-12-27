@@ -98,6 +98,7 @@ function pzP(mat,P,col,uv,cols){
   if(SIN_DIBUJO||P.length<3)return;
   let nx=0,ny=0,nz=0;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);}
   const l=Math.hypot(nx,ny,nz);if(l<1e-7)return;const n=[nx/l,ny/l,nz/l],B=bat(mat+(/^VR_/.test(mat)?"@v"+Math.floor((P[0][0]+1200)/250)+"."+Math.floor((P[0][2]+800)/250):/^PZ_(MET|HOR|HOJ|HJR|DEC|ASF|AGU|CAB)$/.test(mat)?"@f"+Math.floor((P[0][0]+1200)/125)+"."+Math.floor((P[0][2]+800)/125):"@2.1")),b0=B.n,c=typeof col==="number"?pzCol(col):col,s=PZ_ESC[mat]||1;
+  if(mat==="VR_BAL"&&n[1]>0.99&&P.length<40&&VROT.anota)vrotAnota(P,col);
   const piso=Math.abs(n[1])>0.75,hl=Math.hypot(n[0],n[2])||1,tx=-n[2]/hl,tz=n[0]/hl;
   for(let i=0;i<P.length;i++){const p=P[i];let u,v;
     if(uv){u=uv[i][0];v=uv[i][1];}else if(piso){u=p[0]/s;v=-p[2]/s;}else{u=(p[0]*tx+p[2]*tz)/s;v=p[1]/(s*Math.max(0.5,hl));}

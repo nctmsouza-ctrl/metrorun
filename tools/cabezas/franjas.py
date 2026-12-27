@@ -30,6 +30,10 @@ def perfil(A, M, V, paso): # el color más común a cada valor de V, y ese perfi
     return np.stack([np.interp(f, ix, T[:, c]) for c in range(3)], 2), T, lo
 
 
+def ruido(X, sem): # ruido suave en tres dimensiones, de media 0 y desviación 1; X en casillas
+    G = np.random.default_rng(sem).normal(0, 1, (48, 48, 48)); return nd.map_coordinates(G, (X % 48).reshape(-1, 3).T, order=2, mode='grid-wrap').reshape(X.shape[:-1]) * 1.6
+
+
 def pinta(quien):
     f = os.path.join(DIR, 'p_%s.glb' % quien); d = open(f, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + n]); b = bytearray(d[28 + n:]); p = j['meshes'][0]['primitives'][0]
     P = lee(j, b, p['attributes']['POSITION']).astype(float); U = lee(j, b, p['attributes']['TEXCOORD_0']).astype(float); I = lee(j, b, p['indices']).reshape(-1, 3).astype(int); ac = j['accessors'][p['attributes']['POSITION']]; mi, ma = np.array(ac['min']), np.array(ac['max']); P = mi + P * (ma - mi) # en metros: el archivo las trae de 0 a 1 en cada eje
@@ -49,21 +53,18 @@ def pinta(quien):
             mal = M & (su(L, 1, M) < su(L, 9, M) * .93); mal = nd.binary_dilation(mal, iterations=2) & M; bi = M & ~mal; w = np.clip(nd.gaussian_filter(bi.astype(float), 3) * 8, 0, 1)[..., None]
             R = np.stack([su(A[..., c], 3, bi) for c in range(3)], 2) * w + np.stack([su(A[..., c], 12, bi) for c in range(3)], 2) * (1 - w); m = nd.gaussian_filter(mal.astype(float), 1)[..., None]; S = np.where(M[..., None], A * (1 - m) + R * m, S); hizo.append('goma %d%%' % (100 * mal.sum() / M.sum()))
         elif nv > 300 and z[1] > 1.5 and z[0] - a[0] > .2 and .1 < z[1] - a[1] < .2 and quien in CASCOS: # un casco
-            y0, y1 = CASCOS[quien]; ce = P[I[h]].mean(1) - [(a[0] + z[0]) / 2, a[1], (a[2] + z[2]) / 2]; h = h[(N[h] * ce).sum(1) > 0] # solo la cara de afuera: el revés es oscuro
-            # cada trozo de la textura por separado: los vecinos son otra parte del casco
-            nu = np.unique(I[h]); lu = {}; ru = np.array([lu.setdefault(tuple(q), x) for x, q in enumerate(np.round(U * 1e5).astype(int))]); Tu = ru[I[h]]; eu = np.concatenate([Tu[:, :2], Tu[:, 1:]]); cu = connected_components(coo_matrix((np.ones(len(eu)), (eu[:, 0], eu[:, 1])), shape=(len(P), len(P))), directed=False)[1][Tu[:, 0]]
-            for c0 in np.unique(cu):
-                M, V = raster(U, I[h[cu == c0]], P[I[h[cu == c0]], 1], H, W); yy, xx = np.nonzero(M)
-                if len(yy) < 30: continue
-                c1 = np.s_[max(0, yy.min() - 40):yy.max() + 40, max(0, xx.min() - 40):xx.max() + 40]; m0, V0, A0, S0, gr = M[c1], V[c1], A[c1], S[c1], grano[c1]; ix = nd.distance_transform_edt(~m0, return_distances=False, return_indices=True); Vl = V0[tuple(ix)] # afuera del trozo sigue el valor del borde, para que la pendiente no salte
-                su = lambda X, s, m: nd.gaussian_filter(X * m, s) / np.maximum(nd.gaussian_filter(m.astype(float), s), 1e-4); g = A0.mean(2); cerca = m0 & (V0 > y0 - .009) & (V0 < y1 + .009)
-                gl = nd.gaussian_filter(g[tuple(ix)] if (~m0).any() else g, .8); mal = m0 & (gl - nd.grey_opening(gl, 11) > np.median(g[m0]) * .1); mal = nd.binary_dilation(mal, iterations=2) & m0; bi = m0 & ~mal & ~cerca # las rayas claras sueltas
-                if bi.sum() < 20: continue
-                F = np.zeros_like(A0); falta = np.ones(m0.shape)
-                for s1 in (5, 14, 40): w = np.clip(nd.gaussian_filter(bi.astype(float), s1) * 12, 0, 1) * falta; F += np.stack([su(A0[..., c], s1, bi) for c in range(3)], 2) * w[..., None]; falta -= w
-                F += falta[..., None] * np.median(A0[bi], 0); m = nd.gaussian_filter((mal | cerca).astype(float), 1)[..., None]; R = A0 * (1 - m) + F * gr * m
-                d = np.maximum(np.hypot(*np.gradient(nd.gaussian_filter(Vl, 1))) * 1.1, .0008); bl = np.clip((Vl - y0) / d + .5, 0, 1) * np.clip((y1 - Vl) / d + .5, 0, 1); R = R * (1 - bl[..., None]) + BLANCO * gr * bl[..., None]
-                S[c1] = np.where(m0[..., None], R, S0)
+            ce = P[I[h]].mean(1) - [(a[0] + z[0]) / 2, a[1], (a[2] + z[2]) / 2]; h = h[(N[h] * ce).sum(1) > 0] # solo la cara de afuera: el revés es oscuro
+            # el casco se pinta por su lugar en el espacio y no por su textura: así una mancha sigue de un trozo al otro y no se ven las costuras
+            X3 = [raster(U, I[h], P[I[h], k3], H, W) for k3 in range(3)]; M = X3[0][0]; ix = nd.distance_transform_edt(~M, return_distances=False, return_indices=True); X3 = np.stack([v3[tuple(ix)] for _, v3 in X3], 2)
+            otros = raster(U, np.delete(I, h, 0), np.zeros((len(I) - len(h), 3)), H, W)[0]; Mm = nd.binary_dilation(M, iterations=4) & ~(otros & ~M)
+            c = A[M]; l = c.mean(1); base, osc = np.median(c, 0), np.median(c[l < np.percentile(l, 14)], 0); osc = np.maximum(osc, base * .62)
+            ru = lambda paso, sem: ruido(X3 / paso, sem); al = (X3[..., 1] - a[1]) / (z[1] - a[1])
+            man = np.clip((ru(.030, 1) + .35 * ru(.010, 2) - 1.15) / .35, 0, 1); roce = np.clip((ru(.012, 3) + .8 * ru(.004, 4) - 2.1) / .4, 0, 1); sucio = np.clip(1 - al / .35, 0, 1) * np.clip(.5 + .5 * ru(.016, 5), 0, 1)
+            R = base * (1 + .05 * ru(.022, 6) + .035 * ru(.0035, 7))[..., None]; R = R * (1 - .75 * man[..., None]) + osc * .75 * man[..., None]; R *= (1 - .16 * sucio + .16 * roce)[..., None]
+            if CASCOS[quien]:
+                y0, y1 = CASCOS[quien]; Y = X3[..., 1]; d = np.maximum(np.hypot(*np.gradient(np.where(M, Y, nd.gaussian_filter(Y, 1)))) * 1.1, .0006); d = np.minimum(nd.median_filter(d, 5), .004)
+                bl = (np.clip((Y - y0) / d + .5, 0, 1) * np.clip((y1 - Y) / d + .5, 0, 1))[..., None]; R = R * (1 - bl) + BLANCO * (1 + .05 * ru(.005, 8) - .25 * np.clip(ru(.011, 9) - .9, 0, 1))[..., None] * bl
+            S = np.where(Mm[..., None], R, S)
             hizo.append('casco')
     w = io.BytesIO(); Image.fromarray(np.clip(S, 0, 255).astype(np.uint8)).save(w, 'WEBP', quality=94, method=6); w = w.getvalue(); print(quien, H, hizo, 'imagen', v['byteLength'], len(w))
     if not hizo: return
@@ -74,6 +75,6 @@ def pinta(quien):
 
 
 BLANCO = np.array([196, 198, 200.]) # la cinta reflectante, algo sucia
-CASCOS = {'osvaldo': (1.5025, 1.5145), 'wilner': (1.5025, 1.5145), 'segundo': (1.5005, 1.5135)} # con franja: entre qué alturas va, en metros
+CASCOS = {'osvaldo': (1.5025, 1.5145), 'wilner': (1.5025, 1.5145), 'segundo': (1.5005, 1.5135), 'manuel': None, 'rodrigo': None} # con franja: entre qué alturas va, en metros
 if __name__ == '__main__':
     for quien in sys.argv[1:]: pinta(quien)
