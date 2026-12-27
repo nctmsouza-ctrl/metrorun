@@ -110,6 +110,7 @@ function redPasoMisiones(w,js,dt){
       return;
     }
     if(!w.duelo)sueloPaso(w.suelo||(w.suelo=sueloNuevo()),dt,js);
+    if(!w.duelo&&!w.prueba)for(const e of datoPaso(w.suelo,w.alijo,js)){for(const j of js)if(sumarXP(j.prog,DAT_.xp))j.st.hp=hpMax(j.prog);m.ev.push(["ciclo",e]);} // a todos, estén donde estén
     ev.torre.push(...avanzadaPaso(m.torre,dt,js));
     ev.estanque.push(...estanquePaso(m.estanque,dt,js,false));
     conAbre(m.conductor,m.filtro);

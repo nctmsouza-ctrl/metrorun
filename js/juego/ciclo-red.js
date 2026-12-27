@@ -101,6 +101,7 @@ function cicloSuceso(e){
   if(e.t==="noche"){nocheVe(e);return;}
   if(e.t==="com"){comSuceso(e);return;}
   if(e.t==="sigue"){tableroSuceso(e);return;}
+  if(e.t==="dato"){datoSuceso({...e,mio});return;} // a todos, lo haya tomado quien sea
   if(e.t==="cura"){
     const p=e.q===red.id?st:otros.get(e.q)?.pos;
     if(p)popup("+"+e.n,p.x,p.y+2,p.z,"#7fdca8");

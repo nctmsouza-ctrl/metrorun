@@ -148,7 +148,7 @@ function sueloPide(q){
   if(!n){toast("NO TE CABE · SUELTA ALGO DE LA MOCHILA","#ffb347",true);return false;}
   const dato=[q.i,q.g,q.k,n].join(":");
   if(enRed){if(red.duelo)return false;misionPide("botin","toma",dato);if(n===q.n)SUV.espera.set(q.i+":"+q.g+":"+q.k,performance.now()+900);}
-  else{const e=sueloToma(SUE_SOLO,st,dato);if(!e)return false;sueloLlega(e.id,e.n);}
+  else{const e=sueloToma(SUE_SOLO,players[0],dato);if(!e)return false;sueloLlega(e.id,e.n);}
   sueloSale(q);SUV.t=0;return true;
 }
 // llegó a la mochila; lo que ya no cupo (se llenó mientras el servidor contestaba) queda en el suelo

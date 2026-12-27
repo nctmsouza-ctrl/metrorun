@@ -18,7 +18,7 @@ const pzOcupado=j=>!!MISR.torre?.cargas.has(misId(j))||!!MISR.estanque?.lleva.ha
 function pzNace(p,A){
   const id=pzPaso(p).pieza,D=PZA_.lista[id],L=A.pzl||(A.pzl={});
   if(!D.lugares[L[id]])L[id]=Math.floor(simRnd()*D.lugares.length);
-  p.z={id,l:L[id],v:D.lugares.length<2,no:[],e:0,j:null,x:0,y:0,z:0,pm:false};
+  p.z={id,l:L[id],v:D.lugares.length<2,no:[],e:0,j:null,x:0,y:0,z:0,pm:false,fr:PZA_.lista[id].fria?.seg||0}; // fr: s de frío que le quedan
 }
 // dónde hay que estar para tomarla, revisar un lugar o instalarla
 function pzLugar(p,que,id){
@@ -42,24 +42,26 @@ function pzUsar(p,A,j,que,id){
     return{t:"levanta",j,m,id:z.id,primera};
   }
   if(que!=="instala"||z.j!==yo)return null;
-  const de=z.id;(A.pz||(A.pz={}))[de]=1;zonaSigue(p);
-  return zonaVuelve(p)?{...zonaCumplida(p,A,j),pieza:de}:{t:"instala",j,m,id:de};
+  const de=z.id,F=PZA_.lista[de].fria,fria=F?z.fr>0:undefined;(A.pz||(A.pz={}))[de]=1;zonaSigue(p);
+  if(fria)for(const k in F.da){A.stock[k]=(A.stock[k]||0)+F.da[k];A.sacado+=alijoXP(k,F.da[k]);} // va directo al alijo
+  return zonaVuelve(p)?{...zonaCumplida(p,A,j),pieza:de}:{t:"instala",j,m,id:de,fria};
 }
 // un paso de la que se está buscando o cargando. Devuelve: suelta
 function pzAnda(p,dt,js,A){
   let s;while((s=pzPaso(p))&&A.pz?.[s.pieza])zonaSigue(p); // ya instalada en otro intento
   if(!s)return[];
   if(p.z?.id!==s.pieza)pzNace(p,A);
-  const z=p.z;if(z.e!==1)return[];
+  const z=p.z;if(z.e&&z.fr>0)z.fr=Math.max(0,z.fr-dt);
+  if(z.e!==1)return[];
   const j=js.find(k=>misId(k)===z.j);
   if(!j||j.st.hp<=0||j.st.inmovil)return[{...pzCae(p),j}];
   const t=j.st;
   if(t.onGround&&t.trepa==null&&!enPozo(t.x,t.z,2))Object.assign(z,{x:t.x,y:t.y,z:t.z,pm:enMetro(j)}); // el último suelo firme: ahí queda si la suelta
-  if(!z.pm&&Math.hypot(t.vx,t.vz)>1.5&&(p.pza=(p.pza||0)+dt)>=PZA_.cadaRuido){p.pza=0;emitNoise(t.x,t.z,PZA_.ruido,"world");}
+  const D=PZA_.lista[z.id];if(!z.pm&&(D.ruido||Math.hypot(t.vx,t.vz)>1.5)&&(p.pza=(p.pza||0)+dt)>=PZA_.cadaRuido){p.pza=0;emitNoise(t.x,t.z,D.ruido||PZA_.ruido,"world");}
   return[];
 }
 // lo que viaja: mientras va en las manos, dónde está ya se sabe por quien la lleva
-const pzFoto=z=>z&&(z.e===1?{...z,x:0,y:0,z:0}:{...z,x:red2(z.x),y:red2(z.y),z:red2(z.z)});
+const pzFoto=z=>z&&(z.e===1?{...z,fr:Math.ceil(z.fr),x:0,y:0,z:0}:{...z,fr:Math.ceil(z.fr),x:red2(z.x),y:red2(z.y),z:red2(z.z)});
 // lo que va con el alijo, sin nada que no valga. Un nivel que ya se tenía trae sus piezas puestas; una misión cumplida cuando la mejora se pagaba aparte vale por el nivel
 function pzGuardado(A,g){
   const {pz,pzl}=g||{};A.pz={};A.pzl={};
