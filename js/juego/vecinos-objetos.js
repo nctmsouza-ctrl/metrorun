@@ -105,3 +105,9 @@ function vobLejos(){
 function vobVentilador(dt,fuerza){
   if(!VOB.listo)return;VOB.vel+=(fuerza-VOB.vel)*(1-Math.exp(-dt*(fuerza>VOB.vel?0.9:0.5)));VOB.aspas.rotation.z-=dt*VOB.vel*14;
 }
+// el elástico del alfiletero de Sonia: el cojín ya viene en su malla; sin esto parecía pegado a la muñeca
+function vobElastico(K){
+  let m=null;K.player.traverse(q=>{if(!m&&q.isSkinnedMesh)m=q;});const E=VEV_.elastico,i=m?m.geometry.userData.huesos.indexOf("elL"):-1;if(i<0)return;
+  const [a,l,r]=E.mide,g=new THREE.LatheGeometry([[r,-l/2],[r+0.0016,-l/2+0.001],[r+0.0021,0],[r+0.0016,l/2-0.001],[r,l/2]].map(([x,y])=>new THREE.Vector2(x,y)),28),G=new THREE.Group();
+  g.scale(a,1,1);G.applyMatrix4(m.skeleton.boneInverses[i]);const b=_vobPon(new THREE.Group(),g,_vobM(E.color,{roughness:0.9}),...E.en);G.add(b);m.skeleton.bones[i].add(G);
+}
