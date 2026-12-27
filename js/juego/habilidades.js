@@ -21,8 +21,8 @@ for(const v in HAB)for(const k of HRAN)if(k&&HAB[v][k]?.zona){HAB[v][k].hab=true
 const habZonas=()=>MISR.zonas||ZONAS; // redPaso corre fuera de redEnMundo: en el servidor, las de la sala
 const habVoc=j=>j.vocacion||j.prog.voc||"veterinario";
 const habDano=(j,n)=>n*(1+CJ_.danoPorNivel*(j.prog.lvl-1));
-const habEn=(tipo,x,y,z,r)=>ZONAS.some(q=>q.tipo===tipo&&q.t>=0&&Math.hypot(q.x-x,q.z-z)<(r||q.c.radio)&&Math.abs(q.y-y)<4);
-const habRefugio=s=>habEn("mural",s.x,s.y,s.z,HABZ.mural.refugio); // al lado de un mural no te persiguen
+const habEn=(tipo,x,y,z,r,hasta=Infinity)=>ZONAS.some(q=>q.tipo===tipo&&q.t>=0&&q.t<hasta&&Math.hypot(q.x-x,q.z-z)<(r||q.c.radio)&&Math.abs(q.y-y)<4);
+const habRefugio=s=>habEn("mural",s.x,s.y,s.z,HABZ.mural.refugio,HABZ.mural.cobija); // al lado de un mural recién pintado no te persiguen
 const habLimpio=(x,y,z)=>habEn("purificador",x,y,z)||habEn("cancion",x,y,z); // no se gasta filtro
 // agrega una zona; si ese jugador ya tenía el máximo de ese tipo, se va la más vieja. Igual en el servidor y en el navegador
 function zonaPone(z){
@@ -49,7 +49,7 @@ function habZona(z,dt){
   if(c.atrae&&(!c.activo||z.t<c.activo)&&(z.ruido=(z.ruido||0)-z.tic)<=0){z.ruido=1;NOISES.push({x:z.x,z:z.z,r:c.atrae,life:1.1,type:"world"});if(NOISES.length>28)NOISES.shift();}
   if(c.cura){for(const q of players)if(q.st.hp>0&&!q.st.inmovil&&Math.hypot(q.st.x-z.x,q.st.z-z.z)<c.radio&&Math.abs(q.st.y-z.y)<3)q.st.hp=Math.min(hpMax(q.prog),q.st.hp+c.cura*z.tic);}
   else if(z.tipo==="pintura")for(const e of habCerca(z.x,z.y,z.z,c.radio)){e.frena=0.6;if(!e.isBoss)e.ciega=c.ciega;}
-  else if(z.tipo==="jauria")pega(habCerca(z.x,z.y,z.z,c.radio).slice(0,c.perros),c.dano,c.aturde);
+  else if(z.tipo==="jauria")pega(habCerca(z.x,z.y,z.z,c.radio).filter(e=>!tapado(z.x,z.y+1.2,z.z,e.x,pechoDe(e),e.z)).slice(0,c.perros),c.dano,c.aturde); // los perros no cruzan muros
   else if(z.tipo==="torreta"){
     const e=habCerca(z.x,z.y,z.z,c.radio).find(q=>!tapado(z.x,z.y+0.9,z.z,q.x,pechoDe(q),q.z));
     if(e)pega([e],c.dano,0.1);

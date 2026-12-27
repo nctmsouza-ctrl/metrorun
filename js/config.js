@@ -643,7 +643,7 @@ const CONFIG = {
       recurso: { nombre: "Pintura", regen: 5, golpe: 0.4, muerte: 3 },
       tactica:    { nombre: "Bomba de pintura", costo: 35, recarga: 4, zona: "pintura", espera: 0.45, dura: 6, alcance: 22, radio: 4, dano: 4, frena: 0.35, ciega: 3 }, // frena: a qué parte de su velocidad
       comodidad:  { nombre: "Balas de pintura", recarga: 30, dura: 6, pausa: 1.5, marca: 2 }, // pausa: s que no vuelve a atacar la criatura a la que le da (a los jefes solo los marca) · marca: s que queda pintada
-      definitiva: { nombre: "Mural", recarga: 10, zona: "mural", dura: 0, max: 1, alcance: 8, activo: 10, radio: 9, aturde: 4, atrae: 45, distrae: 3, refugio: 5 }, // activo: s que distrae · refugio: m donde después no te persiguen
+      definitiva: { nombre: "Mural", recarga: 10, zona: "mural", dura: 0, max: 1, alcance: 8, activo: 10, radio: 9, aturde: 4, atrae: 45, distrae: 3, refugio: 5, cobija: 25 }, // activo: s que distrae · refugio: m donde no te persiguen · cobija: s que dura eso; después queda solo la pintura
       extra:      { nombre: "Camuflaje", recarga: 32, dura: 6 } // se corta al atacar. No engaña a los jefes
     },
     cantante: {

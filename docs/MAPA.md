@@ -1200,9 +1200,9 @@ _¿tiene los brazos abiertos, con la luz a la vista?_
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
 `HOR_ABRE:34` `HOR_SUBE:39` `horDonde:40` `horSuelta:41` `horTrepa:45` `horTermina:83` `horElige:92` `horBaja:98` `horAvisa:103` `HOR_PALMA:104` `HOR_SOLO:173` `horaPuntaPaso:174`
 
-## js/juego/pesadillas-tactica.js — 17 KB, 218 líneas
+## js/juego/pesadillas-tactica.js — 17 KB, 219 líneas
 _cuántas más pueden atacarlo a la vez_
-`TAC_:11` `TAC:14` `tacPaso:24` `tacDetras:41` `tacManda:49` `tacFlanco:54` `tacAnda:64` `tacCruza:74` `tacJunta:81` `tacEntra:93` `tacEsquina:99` `tacTapa:105` `tacAguanta:113` `tacAvanza:119` `tacArco:127` `tacBlanco:138` `tacTira:148` `tacSaca:152` `tacPuesto:158` `tacVaPuesto:162` `TAC_GEO:174` `tacCosa:175` `tacSueltas:204` `tacLlama:205` `tacGolpe:217`
+`TAC_:11` `TAC:14` `tacPaso:25` `tacDetras:42` `tacManda:50` `tacFlanco:55` `tacAnda:65` `tacCruza:75` `tacJunta:82` `tacEntra:94` `tacEsquina:100` `tacTapa:106` `tacAguanta:114` `tacAvanza:120` `tacArco:128` `tacBlanco:139` `tacTira:149` `tacSaca:153` `tacPuesto:159` `tacVaPuesto:163` `TAC_GEO:175` `tacCosa:176` `tacSueltas:205` `tacLlama:206` `tacGolpe:218`
 
 ## js/juego/torre-vecinos.js — 2 KB, 22 líneas
 _[piso, criatura, e, n, 1 si sale solo de noche] en ejes reales (e = este, n = norte). El piso 1 queda en calma_
@@ -1437,9 +1437,9 @@ _un cuadro, en la superficie (lo llama updCiclo)_
 _h: lo que manda el servidor sobre mí: [vida, caídas, etapa, avance, freno]; sin infección vienen solo los dos _
 `INFV:5` `infeccionRecibe:10` `updInfeccion:18` `antidotoUsar:23` `enfermeriaFabrica:30` `enfermeriaInstalar:35` `enfermeriaSuceso:48`
 
-## js/juego/habilidades-vista.js — 16 KB, 239 líneas
+## js/juego/habilidades-vista.js — 16 KB, 240 líneas
 _pintura sobre el piso o un muro: un plano con dibujo propio_
-`HCOL:5` `dibujo:19` `rastroCamino:153` `perroOlfato:178` `perroGuia:189` `ONDAS:197` `habOnda:200` `updHab:202` `HIC:219` `hudHab:224`
+`HCOL:5` `dibujo:19` `rastroCamino:154` `perroOlfato:179` `perroGuia:190` `ONDAS:198` `habOnda:201` `updHab:203` `HIC:220` `hudHab:225`
 
 ## js/juego/habilidades-cuerpo.js — 16 KB, 200 líneas
 _textura de fierro oxidado y rayado, con restos de pintura ocre_
