@@ -349,11 +349,15 @@ _toro de fierro negro sobre su pedestal, de 2,3 m de largo_
 _al patio: ventanas de fierro, tres puertas de tabla (la del medio, abierta) y un arco tapiado_
 `BBC:10` `bibliotecaConstruir:11` `bbFuera:15` `bbVentanaRecta:38` `bbLejos:42`
 
-## js/mundo/maipu-biblioteca-interior.js — 12 KB, 78 líneas
+## js/mundo/maipu-biblioteca-mural.js — 5 KB, 33 líneas
+_una pincelada: polígono de borde irregular. lados por vuelta, y cada una un pelo delante de la anterior_
+`bbMural:5`
+
+## js/mundo/maipu-biblioteca-interior.js — 11 KB, 76 líneas
 _un libro parado o acostado_
 `bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
 
-## js/mundo/maipu-b-piezas.js — 11 KB, 70 líneas
+## js/mundo/maipu-b-piezas.js — 12 KB, 70 líneas
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
 `B_G:7` `bCortina:10` `bFrente:16` `bVano:35` `bEdificio:38` `muTri:45` `bFuera:46` `bLimas:59` `bLocal:64`
 
@@ -556,17 +560,24 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 ## js/mundo/letras-formas.js — 28 KB, 35 líneas
 `LETF:4`
 
-## js/mundo/letreros.js — 10 KB, 72 líneas
-_las que van juntas cuando no se sabe el rubro del local_
-`LET_RUBRO:5` `LET_FAMILIA:12` `LET_FIJAS:14` `LET_PUESTAS:15` `letLista:17` `avisoPone:26` `LET_ESTILO:50` `letForma:52` `letrasPone:60`
+## js/mundo/letreros-datos.js — 7 KB, 68 líneas
+`LET_REAL:4`
 
-## js/mundo/interior-fondo.js — 6 KB, 52 líneas
+## js/mundo/letreros.js — 13 KB, 91 líneas
+_los que salen de lo que hay de verdad en ese punto (letreros-datos.js); sin K, W, X ni Ñ, que no están en letr_
+`LET_RUBRO:5` `LET_FAMILIA:19` `LET_FIJAS:21` `LET_PUESTAS:22` `LET_CERCA:25` `letReal:27` `letLista:33` `avisoPone:45` `LET_ESTILO:69` `letForma:71` `letrasPone:79`
+
+## js/mundo/rubros-reales.js — 18 KB, 89 líneas
+_[x, z del letrero, rubro que tenía, rubro real]_
+`RUB_REAL:5` `RUB_PUESTOS:9` `rubroReal:10` `RR_IZQ:12` `rrBotella:13` `rrBotellero:15` `rrRueda:17` `rrCamilla:19` `rrBiombo:20` `rrTambor:21` `RR_SILLAS:22` `rrIslas:24` `rrPool:26`
+
+## js/mundo/interior-fondo.js — 6 KB, 53 líneas
 _antes de armar: hasta dónde llegaba cada lote. Después se le pasa a fondoPinta_
-`fondoMarca:7` `FONDO_NO:8` `fondoPinta:9` `FONDO_MERCA:16` `fondoAnota:18` `fondoLuz:20` `fondoMerca:26` `fondoSaqueado:33` `fondoGaleria:45`
+`fondoMarca:7` `FONDO_NO:8` `fondoPinta:9` `FONDO_MERCA:16` `fondoAnota:19` `fondoLuz:21` `fondoMerca:27` `fondoSaqueado:34` `fondoGaleria:46`
 
-## js/mundo/piezas-gastadas.js — 9 KB, 72 líneas
+## js/mundo/piezas-gastadas.js — 12 KB, 99 líneas
 _casi rectangular por un lado y mordida por otro; el canto cae a plomo, con dientes, sin bisel parejo_
-`gasMalla:7` `gasCascote:17` `gasCascajo:26` `gasToldo:31` `gasLona:43` `gasQuiosco:55`
+`gasMalla:7` `gasCascote:17` `gasCascajo:26` `gasToldo:31` `gasLona:43` `gasQuiosco:55` `gasMoho:75` `GAS_POSTE:79` `gasPoste:80`
 
 ## js/mundo/pie-muros.js — 4 KB, 37 líneas
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
@@ -604,9 +615,9 @@ _solo se dibuja el nivel en que se está; en la escala, también los vecinos; de
 _recepción del instituto, espera junto a la escala y restos en los pasillos_
 `ME_LADOS:19` `meMarco:20` `mePizarra:36` `ME_LOCALES:51`
 
-## js/mundo/maipu-sur-base.js — 13 KB, 98 líneas
+## js/mundo/maipu-sur-base.js — 14 KB, 100 líneas
 _desde la calle se dibuja el primer piso; adentro, el piso propio; en la escala, también los vecinos_
-`SUR_HECHOS:7` `SUC:8` `SU_TORRES:10` `suTorre:11` `suVer:22` `suMarco:24` `suFalso:36` `suVentana:37` `suLetrero:40` `suJuntas:43` `suCortina:45` `suDiagonal:47` `suChaflan:50` `suClima:52` `suReja:54` `suB:60` `suFalsaB:80` `SUC_LOCAL:82` `suCenefa:83` `suRejaB:92` `suReserva:95` `mrSur:97`
+`SUR_HECHOS:7` `SUC:8` `SU_TORRES:10` `suTorre:11` `suVer:22` `suMarco:24` `suFalso:36` `suVentana:37` `suLetrero:40` `suJuntas:43` `suCortina:45` `suDiagonal:47` `suChaflan:50` `suClima:52` `suReja:54` `suB:60` `suFalsaB:80` `SUC_LOCAL:82` `suCenefa:83` `suRejaB:94` `suReserva:97` `mrSur:99`
 
 ## js/mundo/maipu-sur-rubros.js — 10 KB, 48 líneas
 _minimercado de esquina: murales de frío al fondo, góndolas bajas, mesón de caja y máquina de café_
@@ -1774,9 +1785,9 @@ _la muñeca, desde el pecho; el hombro acompaña_
 ## js/juego/pesadillas-horapunta-gente.js — 27 KB, 309 líneas
 `HORA_GENTE:3`
 
-## js/juego/pesadillas-gente.js — 5 KB, 53 líneas
+## js/juego/pesadillas-gente.js — 6 KB, 59 líneas
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
-`GENTE:5` `genteTrae:10` `genteUna:25` `genteSusto:36` `genteEnOla:41`
+`GENTE:5` `genteTrae:10` `horaHombro:24` `genteUna:31` `genteSusto:42` `genteEnOla:47`
 
 ## js/juego/pesadillas-horapunta-vista.js — 20 KB, 156 líneas
 _los brazos eran blancos y a rayas: van apagados y amoratados, y se aclaran hacia la mano_
@@ -1861,6 +1872,10 @@ _un palo entre dos puntos_
 ## js/juego/pendientes-muebles.js — 12 KB, 88 líneas
 _varias geometrías ya puestas en su lugar, en una sola. uv(x, y, z): de qué parte del dibujo sale cada punto; s_
 `pmJunta:6` `PM_BUZ:17` `PM_GENTE:18` `pmBuzones:19` `pmSaca:54` `pmPoste:72`
+
+## js/juego/pendientes-mesas.js — 18 KB, 91 líneas
+_cubierta de esquinas redondas, con su dibujo entero arriba_
+`pnCubierta:6` `pnParvulo:14` `pnCarro:42` `pnTecnico:60`
 
 ## js/juego/pendientes-vista.js — 12 KB, 138 líneas
 _un mueble de los del juego, o los hechos aquí_
