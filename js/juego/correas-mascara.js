@@ -2,7 +2,7 @@
    Se tejen de nuevo tirantes: una cinta que sale de cada hebilla y rodea cabeza y pelo por el camino más corto, como un elástico. La llama gorroFino (cortes.js).
    Script clásico: comparte el ámbito global con los demás js/ (va después de cortes.js). */
 "use strict";
-const MCOR={tramos:32,sale:0.0028,grueso:0.0036,capucha:0.031,nuca:0.012}; // tramos por correa · cuánto se separa de lo que toca · grosor (m) · cuánto más adelante parte el elástico de las antiparras cuando pasa sobre la capucha, para que su borde no lo corte · cuánto se mete la de la nuca en la máscara
+const MCOR={tramos:32,sale:0.0028,grueso:0.0036,capucha:0.031,nuca:0.012,negra:"cristobal"}; // tramos por correa · cuánto se separa de lo que toca · grosor (m) · cuánto más adelante parte el elástico de las antiparras cuando pasa sobre la capucha, para que su borde no lo corte · cuánto se mete la de la nuca en la máscara · a quién se le tiñe el elástico como la máscara, porque el suyo salía blanco
 // las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca
 function mcorBusca(g,u){
   const P=g.attributes.position.array,R=_trajePartes(g),M=new Map(),L=[];
@@ -25,7 +25,7 @@ function mcorArma(g,u,id,L,z,X,T,mas,n0,fin,gorro,capucha){
   const de=(i,v)=>Math.abs(P[i*3])<0.03?P[i*3+1]*v+P[i*3+2]:-9,tono=(V,v=0)=>V.reduce((m,i)=>de(i,v)>de(m,v)?i:m,V[0]),tinta=(V,v)=>{const i=tono(V,v);return [U.getX(i),U.getY(i)];},ma=L.find(l=>l.alta)||L.find(l=>!l.lente),uvM=ma&&tinta(ma.V,ma.alta?1:0); // las dos vueltas de la máscara, de la misma cinta
   const go=[];for(const t of T)if(gorro(t))go.push([0,1,2].map(k=>X[fin(t[k])]));
   for(const {V,lente,alta} of L){
-    const uv=lente?tinta(V):uvM,SS=lente?S.concat(go):S; // las antiparras van por encima del gorro o del casco; la máscara, por debajo
+    const uv=lente&&!(uvM&&MCOR.negra.split(" ").includes(id))?tinta(V):uvM,SS=lente?S.concat(go):S; // las antiparras van por encima del gorro o del casco; la máscara, por debajo
     const Q=V.map(i=>pun(P,i)),med=F=>[0,1,2].map(k=>F.reduce((s,p)=>s+p[k],0)/F.length),pta=s=>{const F=Q.filter(p=>p[0]*s>0.03),m=Math.min(...F.map(p=>p[2]));return med(F.filter(p=>p[2]<m+0.008));};
     const D=pta(1),E=pta(-1);if(capucha)for(const p of [D,E]){p[2]-=MCOR.capucha;p[0]=Math.sign(p[0])*0.113;}if(!lente&&!alta)for(const p of [D,E]){p[2]-=MCOR.nuca;p[0]*=0.97;}const c=[0,(D[1]+E[1])/2,(D[2]+E[2])/2],F=Q.filter(p=>Math.abs(p[0])<0.03);if(!F.length)continue;
     const f=med(F),l=Math.hypot(f[1]-c[1],f[2]-c[2]),ey=(f[1]-c[1])/l,ez=(f[2]-c[2])/l,alto=p=>-ez*(p[1]-c[1])+ey*(p[2]-c[2]),lejos=p=>ey*(p[1]-c[1])+ez*(p[2]-c[2]),hs=F.map(alto),an=clamp((Math.max(...hs)-Math.min(...hs))/2,0.004,lente?0.011:0.007);
@@ -38,6 +38,10 @@ function mcorArma(g,u,id,L,z,X,T,mas,n0,fin,gorro,capucha){
       for(let v=0;v<2;v++)K=K.map((p,i)=>i&&i<K.length-1?[0,1].map(k=>(K[i-1][k]+2*p[k]+K[i+1][k])/4):p);
       return K.map((p,i)=>{const a=K[Math.max(0,i-1)],b=K[Math.min(K.length-1,i+1)],x=b[1]-a[1],y=a[0]-b[0],r=Math.hypot(x,y)||1,n=[x/r,y/r],q=e=>[p[0]+n[0]*e,c[1]+ey*(p[1]+n[1]*e)-ez*h,c[2]+ez*(p[1]+n[1]*e)+ey*h];const s=MCOR.sale+(capucha?0.0015:0);return [q(s),q(s-MCOR.grueso)];});};
     const A=canto(-an),B=canto(an),o=tono(V);
+    // el elástico de las antiparras aplasta la punta de la oreja: antes salía a través de la cinta como un cuerno
+    if(lente&&!capucha){const M=canto(0).map(q=>[q[1][0],lejos(q[1])]);for(let i=u.desde;i<u.desde+CABEZA.d.nv;i++){const x=P[i*3],p=pun(P,i),h=alto(p),l=lejos(p);if(Math.abs(x)<0.07||h<-an-0.014||h>an+0.04)continue;
+      let t=0;for(let k=1;k<M.length;k++){const [a,b]=[M[k-1],M[k]];if(a[0]*x>0&&b[0]*x>0&&(a[1]-l)*(b[1]-l)<=0)t=Math.max(t,Math.abs(lerp(a[0],b[0],(l-a[1])/(b[1]-a[1]||1))));}
+      if(t&&Math.abs(x)>t-0.001)P[i*3]=Math.sign(x)*lerp(Math.abs(x),t-0.001,_ctxS(-an-0.014,-an,h));}}
     const fila=(R,k,e)=>R.map((p,i)=>{let m=9,a=o;for(let j=0;j<V.length;j++){const d=(Q[j][0]-p[k][0])**2+(Q[j][1]-p[k][1])**2+(Q[j][2]-p[k][2])**2;if(d<m){m=d;a=V[j];}}X.push(p[k]);mas.push({a,b:a,c:3,q:X.length-1,uv:[uv[0]+i*1.5e-4,uv[1]+e*3e-4]});return n0+mas.length-1;});
     for(const [r,s] of [[fila(A,1,0),fila(A,0,1)],[fila(A,0,1),fila(B,0,3)],[fila(B,0,3),fila(B,1,4)],...(capucha?[[fila(B,1,5),fila(A,1,6)]]:[])])for(let i=1;i<r.length;i++)T.push([r[i-1],r[i],s[i],z,o],[r[i-1],s[i],s[i-1],z,o]); // el canto lleva sus propios puntos: así el derecho queda plano. Sobre la capucha se alcanza a ver el revés
   }
