@@ -76,7 +76,10 @@ function retroTiro(id,a,fuerza=1){
   muelleGolpe(RT.cx,d.mira*0.3*C);muelleGolpe(RT.cr,d.mira*0.42*C*(azar()>0?1:-1));muelleGolpe(RT.cz,Math.min(0.05,d.atras*0.4)*C);
 }
 // cuerpo a cuerpo: el brazo arrastra la vista al cruzar, y al pegar el golpe rebota en la mano según lo que pesa el arma
-function retroGolpe(a){const k=Math.sqrt(a.peso)*RCFG.camara;muelleGolpe(RT.cr,0.006*k);muelleGolpe(RT.cx,-0.004*k);}
+function retroGolpe(a){
+  const q=AR.tipo,G=RCFG.golpe,k=Math.sqrt(a.peso)*RCFG.camara*(q?.pesa||1)*(FP?1:G.tercera),l=q?q.lado:-1; // se ladea hacia donde va el brazo; el remate y la punta cabecean
+  muelleGolpe(RT.cr,-l*G.ladea*k);muelleGolpe(RT.cx,-(l?G.cabecea*0.4:G.cabecea)*k);
+}
 function retroPega(a,seco){
   const k=Math.sqrt(a.peso)*(seco?0.6:1);
   muelleGolpe(RT.z,0.022*k*RCFG.modelo);muelleGolpe(RT.rx,0.07*k*RCFG.modelo);muelleGolpe(RT.cx,0.0075*k*RCFG.camara);muelleGolpe(RT.cr,-0.005*k*RCFG.camara);muelleGolpe(RT.cuerpo,0.018*k*RCFG.modelo);
