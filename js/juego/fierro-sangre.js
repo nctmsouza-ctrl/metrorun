@@ -18,7 +18,7 @@ const FIERRO=(function(){
     const tx=new THREE.CanvasTexture(c);for(const k of ["wrapS","wrapT","colorSpace","flipY","anisotropy","channel","magFilter","minFilter"])tx[k]=T[k];
     const mat=M.clone();mat.map=tx;mat.onBeforeCompile=M.onBeforeCompile;mat.customProgramCacheKey=M.customProgramCacheKey;const ya=PUERTA.ya.get(M);if(ya)PUERTA.ya.set(mat,ya); // misma receta: no espera en la puerta
     g.computeBoundingBox();const z0=g.boundingBox.min.z,ix=g.index;
-    return S[id]={g,c,x,tx,mat,M,I,k:0,z0,fin:z0+C.punta[id],val:new Uint8Array(I.width*I.height),i:0,y:0,n:ix?ix.count:g.attributes.position.count,capas:[]};
+    return S[id]={g,c,x,tx,mat,M,T,k:0,z0,fin:z0+C.punta[id],val:new Uint8Array(I.width*I.height),i:0,y:0,n:ix?ix.count:g.attributes.position.count,capas:[]};
   }
   // un triángulo de la punta: cuánto se mancha cada punto de su foto
   const _p=[[],[],[]];
@@ -43,7 +43,8 @@ const FIERRO=(function(){
     q.cx.putImageData(D,0,q.y);q.y+=n;if(q.y>=HH){q.capas.push(q.capa);q.capa=null;q.y=0;}
   }
   function pinta(q){
-    if(!q.listo)return;const x=q.x;x.globalAlpha=1;x.drawImage(q.I,0,0);
+    if(!q.listo)return;const x=q.x; // la foto se pide cada vez: al subirla a la tarjeta, preparar.js cierra la primera y deja otra
+    x.globalAlpha=1;x.drawImage(q.T.image,0,0);
     q.capas.forEach((c,i)=>{const a=clamp(q.k*NIV-i,0,1);if(a>0){x.globalAlpha=a;x.drawImage(c,0,0);}});x.globalAlpha=1;q.tx.needsUpdate=true;
   }
   // un golpe que sangró; k: 1 = uno normal
