@@ -1034,6 +1034,13 @@ const CONFIG = {
   linterna: { alcance: 34, abertura: 0.62, fuerza: 5.4, cerca: 16 }, // m, radianes, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
 
   /* ---- Lo que se dibuja encima del juego (true = vuelve a verse) ---- */
+  ahora: {                 // qué toca hacer, dicho en la calle (js/juego/ahora-vista.js)
+    espera: 1.5,           // s de calma (sin radio, panel ni pelea) antes de salir
+    dura: 4, lee: 16,      // s en pantalla, más uno por cada tantas letras
+    repite: 150,           // s sin que cambie el paso para decirlo de nuevo
+    pelea: 25,             // m: con una criatura encima no sale
+    aqui: 60               // m: una misión grande así de cerca se dice aunque se siga otra
+  },
   radio: {                 // ventanita de avisos por radio (js/juego/radio.js)
     letras: 40,            // letras por segundo al escribirse
     lectura: 22,           // letras por segundo que se dan para leer, ya escrito
@@ -1207,7 +1214,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     rayo: { dura: 1, luz: 1.1, demora: [1.6, 4.5] }, // relámpago lejano: s que parpadea · cuánto alumbra las nubes · s hasta que se oye su trueno
     toxico: 1,          // cuánto se ve la contaminación verde-amarilla del cielo (0 = nada)
     luz: {
-      ambienteDia: 1.25, cieloDia: 0.85, solDia: 1.05, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
+      ambienteDia: 1.12, cieloDia: 1.0, solDia: 1.25, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
       lunaExtra: 0.15,         // cuánto más fuerte alumbra la luna en plena noche
       nocheAdentro: 0.8,       // de noche, lo que entra por ventanales y lucarnas: sin esto un piso quemado se ve negro entero
       ambienteNoche: 0.08,     // luz pareja de más en plena noche: que lo oscuro se alcance a leer
@@ -1217,10 +1224,10 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       brumaAmanecer: 0.001     // niebla de más al amanecer
     },
     color: { // rojo, verde, azul (0 a 1)
-      nieblaDia: [0.41, 0.385, 0.335], nieblaTarde: [0.33, 0.20, 0.14], nieblaNoche: [0.062, 0.094, 0.146],
-      ambienteDia: [0.645, 0.625, 0.57], ambienteTarde: [0.52, 0.38, 0.40], ambienteNoche: [0.36, 0.45, 0.57],
-      hemiCieloDia: [0.74, 0.75, 0.73], hemiSueloDia: [0.26, 0.23, 0.18],
-      solDia: [1.0, 0.91, 0.72], solTarde: [1.0, 0.52, 0.22], luna: [0.60, 0.75, 1.0]
+      nieblaDia: [0.42, 0.42, 0.405], nieblaTarde: [0.33, 0.20, 0.14], nieblaNoche: [0.062, 0.094, 0.146],
+      ambienteDia: [0.575, 0.60, 0.625], ambienteTarde: [0.52, 0.38, 0.40], ambienteNoche: [0.36, 0.45, 0.57],
+      hemiCieloDia: [0.68, 0.76, 0.85], hemiSueloDia: [0.24, 0.22, 0.185],
+      solDia: [1.0, 0.91, 0.76], solTarde: [1.0, 0.52, 0.22], luna: [0.60, 0.75, 1.0]
     }
   },
 
@@ -1377,6 +1384,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     estrenoMs: 8, // ms por cuadro para estrenar piezas en la tarjeta mientras el menú o el negro tapan la calle (js/core/puerta.js)
     programas: { enFila: 6, topeMs: 3000, genteMs: 60000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera, y cuánto se espera a que esté entera la gente (js/core/preparar.js)
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
+    destelloSol: 1.6, // cuánto se frena el destello del sol y la luna en lo mojado (0 = nada)
     luzLineal: { aire: 1.5, luces: { relleno: 0.75, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8 },
     colorNiebla: 0x0b1622,
     densidadNiebla: 0.0025,  // bruma azul de noche adentro del mapa: da profundidad (a 100 m vela un 6 %; a 300 m, un 43 %)
@@ -1399,8 +1407,15 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     gotasLluvia: 700,
     letreroNivel: 9,         // m: hasta dónde se lee el "Nv" sobre un enemigo común (más lejos, una horda es un borrón de letras)
     veredas: { ancho: 3.4, franja: 1.1, bandejon: 8, maleza: 5, matas: 0.35 }, // m de vereda, de pasto junto a la solera y medio ancho de un bandejón; cada cuántos m hay maleza; matas por celda (veredas-acabado.js)
+    reflejo: { fuerza: 1, largo: 70, charcos: 0.6, vereda: 0.68 }, // agua de la calle: cuánto refleja · hasta qué distancia (m) · umbral del agua en calzada y en vereda: más alto, menos charcos (reflejo.js, veredas-acabado.js)
+    // escenas de calle (escenas-calle.js): una cada tantos m por lado de calle · intentos por cada una · m mínimos entre dos · m libres junto a cada lugar con nombre, en cada guarida de jefe y a cada lado de la ruta de la huida
+    // zonas: donde se tantea por cuadros [x0,x1,z0,z1] · lejosDe: [x, z, m] · quita: igual, pero solo saca lo que caiga ahí, sin mover las demás escenas (el paso oriente a una guarida de La Hora Punta) · ve: m hasta donde se dibujan
+    escenas: { cada: 26, intentos: 12, separa: 8.5, libre: 3.5, guarida: 19, paso: 7.5, ve: 130, cuadro: 10, tantea: 30, zonas: [[-12, 24, -164, -9], [-34, 164, -10, 26], [-12, 24, 24, 58], [-10, 26, 58, 150], [24, 160, -160, -20]], lejosDe: [[0.5, 5, 12], [67, -57, 9], [145, -15, 9], [-2, 60, 15]], quita: [[32, -38, 9]] },
     calle: { basura: 13, charco: 24, ve: 110, celda: 60 }, // cada cuántos m de calle hay un montón de basura y un charco · m hasta donde se dibuja la basura · m del cuadro en que se junta (calle-detalle.js)
-    arboles: { detalle: [32, 85], trasluz: 0.9 }, // m hasta donde un árbol va con todo el detalle y con la mitad · cuánta luz deja pasar la hoja a contraluz (arboles.js, follaje.js)
+    arboles: { detalle: [26, 85], trasluz: 0.9 }, // m hasta donde un árbol va con todo el detalle y con la mitad · cuánta luz deja pasar la hoja a contraluz (arboles.js, follaje.js)
+    pasto: { cada: 0.2, lejos: 30, cuadro: 12, claro: 1.15 }, // m² por mata (0: sin pasto con altura) · m hasta donde se ve · m del cuadro en que se planta · claridad (pasto.js)
+    remates:{falta:0.06}, // tapas de muro y zócalos: parte de las piezas que se perdió
+    fachadas:{ ve: [75, 190] }, // m a los que se dejan de ver las cosas de los muros y las de los techos (fachadas.js)
     hojarasca: { cada: 2.6, minimo: 0.3, lejos: 14, llena: 12 }, // cada cuántos m de solera puede haber hojas · probabilidad sin árboles cerca · m del cuadro en que se buscan árboles · láminas de árbol que llenan la cuneta (hojarasca.js)
     pasillo: { cada: 3.2, faltan: 1.35, luz: 0.95, hall: 1.3 }, // m entre las cosas colgadas en los muros · más bajo: faltan más placas del cielo · fuerza de cada luz de emergencia, en pasillos y en el hall del mall (pasillo-acabado.js)
     cruce: { centro: [0.5, 5], fuegos: [[-1.1, 3.6], [3.4, -2.4]], luz: 1.15 }, // el puesto de control abandonado del cruce (cruce-control.js): dónde va · tambores con fuego · fuerza de su luz
@@ -1452,9 +1467,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       ms: 1.2, msInicio: 5    // ms por cuadro para leer el lugar: jugando y al aparecer
     },
     calidades: { // muestras: suavizado de bordes por hardware · ao: sombra de contacto · aire: aire con volumen (2 fino, 1 liviano, 0 nada) · rebote: luz que rebota
-      alto:  { sombras: true,  mapaSombras: 2048, sombraLejos: 4096, muestras: 4, suavizado: true,  bloom: true,  lluvia: 700, ao: 2, aire: 2, rebote: 1 },
-      medio: { sombras: true,  mapaSombras: 1024, sombraLejos: 2048, muestras: 2, suavizado: true,  bloom: true,  lluvia: 520, ao: 1, aire: 1, rebote: 1 },
-      bajo:  { sombras: false, mapaSombras: 512,  sombraLejos: 1024, muestras: 0, suavizado: false, bloom: false, lluvia: 260, ao: 0, aire: 0, rebote: 0 }
+      alto:  { sombras: true,  mapaSombras: 2048, sombraLejos: 4096, muestras: 4, suavizado: true,  bloom: true,  lluvia: 700, ao: 2, aire: 2, reflejo: 1, rebote: 1 },
+      medio: { sombras: true,  mapaSombras: 1024, sombraLejos: 2048, muestras: 2, suavizado: true,  bloom: true,  lluvia: 520, ao: 1, aire: 1, reflejo: 1, rebote: 1 },
+      bajo:  { sombras: false, mapaSombras: 512,  sombraLejos: 1024, muestras: 0, suavizado: false, bloom: false, lluvia: 260, ao: 0, aire: 0, reflejo: 0, rebote: 0 }
     }
   },
 

@@ -28,9 +28,7 @@ function calleDetalle(){
         const k=R()*4|0,g=r(-0.12,0.12),cg=Math.cos(g),sg=Math.sin(g);pzMancha(1,x,y,z,a*2.7,b*2.9,yaw,0x15161a);
         aguaCharco(x,z,y,a,b,u*cg-v*sg,v*cg+u*sg,k);}
       c-=L;}}
-  // cada montón repetido va en una malla por cuadro de mapa: se dibuja solo de cerca
-  const m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),EJ=new THREE.Vector3(0,1,0),p=new THREE.Vector3(),e=new THREE.Vector3();
-  for(const [q,L] of H){const G=mndGeo(q.split("|")[1]),g=new THREE.BufferGeometry();for(const n in G.attributes)g.setAttribute(n,G.attributes[n]);g.setIndex(G.index);const o=new THREE.InstancedMesh(g,MATB.PZ_BAS,L.length),X=new THREE.Box3();
-    L.forEach(([x,y,z,a,s],i)=>{o.setMatrixAt(i,m4.compose(p.set(x,y,z),q4.setFromAxisAngle(EJ,a),e.set(s,s,s)));X.expandByPoint(p);});
-    const S=X.getBoundingSphere(new THREE.Sphere());S.radius+=2;g.boundingSphere=S;o.boundingSphere=S;o.receiveShadow=true;o.castShadow=false;o.name="menudencia";o.userData.cerca=C.ve;o.matrixAutoUpdate=false;scene.add(o);BATM.push(o);}
+  // los montones van todos en una malla y se dibujan solo de cerca (repetidosArma, fachadas.js)
+  const Q=new Map();for(const [q,L] of H){const k=q.split("|")[1];Q.set(k,(Q.get(k)||[]).concat(L));}
+  repetidosArma("menudencia",loteMaterial(MATB.PZ_BAS),[...Q].map(([k,L])=>[mndGeo(k),L]),C.ve);
 }

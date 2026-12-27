@@ -8,7 +8,7 @@
   // relieve y aspereza: f=fuerza, ns=escala del relieve, a/b=aspereza minima y maxima, ch=charcos
   const O={granito:{f:1.4,ns:.5,a:.32,b:.75},lamas:{f:2.2,ns:.8,a:.28,b:.55},moteado:{f:2,ns:.6,a:.25,b:.6},negro:{f:1.2,ns:.35,a:.12,b:.4},
     hormigon:{f:2,ns:.7,a:.6,b:.95},metal:{f:1,ns:.35,a:.35,b:.7},mosaico:{f:1.6,ns:.5,a:.18,b:.5},
-    PZ_PAR:{f:1.8,ns:.6,a:.4,b:.9,ch:.3},PZ_AGR:{f:1.8,ns:.6,a:.4,b:.88,ch:.34},PZ_HOR:{f:2,ns:.7,a:.45,b:.94},PZ_BAL:{f:2.6,ns:.9,a:.34,b:.9,ch:.3},PZ_MET:{f:1,ns:.3,a:.35,b:.65}};
+    PZ_PAR:{f:1.8,ns:.6,a:.4,b:.9,ch:.3},PZ_AGR:{f:1.8,ns:.55,a:.55,b:.94},PZ_HOR:{f:2,ns:.7,a:.45,b:.94},PZ_BAL:{f:1.9,ns:.55,a:.55,b:.96},PZ_MET:{f:1,ns:.3,a:.35,b:.65}};
   const T={};
   function juego(k){ // {map, normalMap, roughnessMap}; se llenan cuando la imagen termina de abrir
     if(T[k])return T[k];

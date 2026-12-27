@@ -222,7 +222,7 @@ function pyVidriera(s,c,a0,a1,o){const F=pySal(s,c),C=PYC,al=o.marco||C3(0x9a9ea
   for(const x of [d0,d1-0.07])F(x,x+0.07,0.15,yl,-0.1,0.02,"met",al);F(d0,d1,yd,yd+0.07,-0.1,0.02,"met",al);F(d0,d1,yd+0.07,yl,-0.06,-0.045,"glass",C.vidrio);F(d0+0.08,d0+0.11,0.17,yd,-0.95,-0.1,"glass",C.vidrio);
   if(o.cort){F(a0,a1,o.cort,yl,0.03,0.07,"pycor",C3(0xa8abad),true);F(a0,a1,o.cort-0.08,o.cort,0.02,0.1,"met",al);}
   if(o.let){const [y0,y1]=o.let,cl=C3(o.col||0xe8e6e0);F(a0,a1,y0,y1,0,0.22,"met",C3(0x2a2b2e),true);F(a0+0.06,a1-0.06,y0+0.06,y1-0.06,0.22,0.235,"lac",cl);
-    if(o.marca){const m=C3(o.marca),h=y1-y0,x=a0+(a1-a0)*(o.mx||0.14);F(x,x+h*0.7,y0+h*0.15,y0+h*0.85,0.235,0.25,"lac",m);if(a1-a0>4)F(x+h,Math.min(a1-0.5,x+h+(a1-a0)*0.4),y0+h*0.4,y0+h*0.6,0.235,0.25,"lac",m);}}}
+    if(o.marca){const h=y1-y0,w=Math.min((a1-a0)*0.72,h*5.5);cpLetra(s,c+(s==="n"||s==="e"?0.2:-0.2),(a0+a1-w)/2,y0+h*0.22,w,h*0.56,C3(o.marca),null,CP_RUBROS,o.rub);}}}
 // revestimiento café de tableros verticales con diferencias de tono, como el real
 function pyCafe(s,c,a0,a1,y0,y1,sd){const R=aRand(sd),F=pySal(s,c),n=Math.round((a1-a0)/1.22),m=(y0+y1)/2+(R()-0.5);F(a0,a1,y0,y1,0,0.1,"stuc",C3(0x2c1f18));
   const o=s==="s"||s==="w"?-1:1;for(let i=0;i<n;i++){const x0=a0+(a1-a0)*i/n+0.012,x1=a0+(a1-a0)*(i+1)/n-0.012;for(const [u,v] of [[y0+0.02,m-0.012],[m+0.012,y1-0.02]])pyCara("stuc",s,c+o*0.112,x0,x1,u,v,cmul(C3(0x4a3428),0.8+R()*0.45));}
@@ -264,7 +264,7 @@ function pumayTorre(){const C=PYC,S=PY_S,cr=PYC.crema,ne=C3(0x17181a),bl=C3(0xdc
 function pumayPajaritos(){const C=PYC,S=PY_S,E=PY_E,cr=PYC.crema,ne=C3(0x17181a),bl=C3(0xe4e3de),Y1=12.2,F=pySal("e",E),al=C3(0x8a8e92);
   // bahía de la terraza
   pyMuro("stuc","e",-51,S,42.4,PY_F1-0.15,11,[[35.5,41.5,0.15,3.6]],cr,0.3);pyVidriera("e",-51,35.5,41.5,{p:[37.6,39.4],let:[2.85,3.55],col:0x1b1b1d,marco:C3(0x232427)});
-  pyMuro("conc","s",42.4,-51,E,PY_F1-0.15,Y1,[[-50.7,-39,0.15,3.6],[-50.5,-39.5,5.2,7.2]],bl,0.3);pyVidriera("s",42.4,-50.7,-39,{p:[-46,-43.6],let:[2.85,3.6],col:0x1b1b1d,marca:0xd8d4ca,mx:0.3,afi:[0xc83a2a,0xd8a83a,0xc83a2a]});
+  pyMuro("conc","s",42.4,-51,E,PY_F1-0.15,Y1,[[-50.7,-39,0.15,3.6],[-50.5,-39.5,5.2,7.2]],bl,0.3);pyVidriera("s",42.4,-50.7,-39,{rub:"soda",p:[-46,-43.6],let:[2.85,3.6],col:0x1b1b1d,marca:0xd8d4ca,mx:0.3,afi:[0xc83a2a,0xd8a83a,0xc83a2a]});
   // ventanal del segundo piso: el piso del juego está 1,5 m más arriba que el real, así que el muro cortina baja por delante de la losa con vidrio opaco
   // (antepecho) hasta la faja de los letreros; los montantes y los portales blancos corren de una pieza y se ve del alto real
   const ventanal=(s,c,a0,a1,por)=>{const G=pySal(s,c),op=C3(0x5c6a72);G(a0,a1,5.2,7.2,-0.06,-0.045,"glass",C.vidrio,true);G(a0,a1,4.05,5.2,0,0.03,"lac",op);
@@ -302,8 +302,18 @@ function pumayPajaritos(){const C=PYC,S=PY_S,E=PY_E,cr=PYC.crema,ne=C3(0x17181a)
   pyBC("stuc",-61.5,71.4,-59.1,73.8,PY_PAR-1,26,cr);pyB("met",-61.6,71.3,-59,73.9,26,26.15,al);aseg("met",pyP3(-60.3,26,72.6),pyP3(-60.3,32,72.6),0.07,al);for(const [x,n] of [[-59.07,72.2],[-59.07,73]])for(const [dy,col] of [[0,0x3a5a9a],[0.9,0x5a8a4a]])pyB("lac",x,n-0.32,x+0.05,n+0.32,23+dy-0.32,23+dy+0.32,C3(col));
   for(const [e,n] of [[-48,38.5],[-44.5,38.5],[-41,38.5],[-48,36],[-44.5,36]])pumayMesaTerraza(e,n);
 }
-function pumayMesaTerraza(e,n){const C=PYC;pyB("met",e-0.05,n-0.05,e+0.05,n+0.05,0.15,0.88,C.oscuro);pyB("lac",e-0.45,n-0.45,e+0.45,n+0.45,0.88,0.92,C.blanco);
-  for(const [de,dn] of [[-0.75,0],[0.75,0]]){pyB("plas",e+de-0.22,n+dn-0.22,e+de+0.22,n+dn+0.22,0.58,0.62,C.rojo);pyB("plas",e+de-0.22,n+dn+(de<0?-0.22:0.18),e+de+0.22,n+dn+(de<0?-0.18:0.22),0.62,1.0,C.rojo);}pyCol(e-0.45,n-0.45,e+0.45,n+0.45,0.15,0.92);}
+// mesa de fierro apernada: pata con base en cruz, viga que lleva los dos asientos en voladizo y respaldo curvo hacia afuera. A alguna le falta un asiento
+function pumayMesaTerraza(e,n){
+  const C=PYC,z=0.15,h=Math.abs(Math.sin(e*7.3+n*3.1)),fe=C.oscuro,cl=C.blanco,ro=cmul(C.rojo,0.72+h*0.2),bo=cmul(ro,0.6);
+  pyB("met",e-0.05,n-0.05,e+0.05,n+0.05,z,0.86,fe);pyB("met",e-0.3,n-0.045,e+0.3,n+0.045,z,z+0.03,fe);pyB("met",e-0.045,n-0.3,e+0.045,n+0.3,z,z+0.032,fe);
+  pyB("met",e-0.8,n-0.035,e+0.8,n+0.035,0.47,0.54,fe);pyB("met",e-0.34,n-0.03,e+0.34,n+0.03,0.82,0.862,fe);
+  pyB("lac",e-0.45,n-0.45,e+0.45,n+0.45,0.868,0.905,cmul(cl,0.9));for(const k of [-1,1]){pyB("met",e-0.46,n+k*0.455-0.007,e+0.46,n+k*0.455+0.007,0.862,0.91,fe);pyB("met",e+k*0.455-0.007,n-0.46,e+k*0.455+0.007,n+0.46,0.862,0.91,fe);}
+  for(const k of [-1,1]){const c=e+k*0.72;pyB("met",c-0.09,n-0.09,c+0.09,n+0.09,0.54,0.555,fe);if(h>0.8&&k>0)continue;
+    // perfil de la concha: del borde de adelante al alto del respaldo [hacia afuera, alto]; dos caras y canto
+    const P=[[-0.21,0.572],[-0.17,0.598],[0.06,0.572],[0.15,0.59],[0.2,0.66],[0.235,0.8],[0.27,0.98]],W=[0.18,0.21,0.21,0.21,0.21,0.205,0.17],p=(i,s,d)=>pyP3(c+k*(P[i][0]+(i>3?d:0)),P[i][1]-(i<=3?d:0),n+s*k*W[i]);
+    for(let i=0;i+1<P.length;i++){lq("plas",p(i,1,0),p(i,-1,0),p(i+1,-1,0),p(i+1,1,0),ro);lq("plas",p(i,-1,0.022),p(i,1,0.022),p(i+1,1,0.022),p(i+1,-1,0.022),bo);for(const s of [-1,1]){const q=[p(i,s,0),p(i,s,0.022),p(i+1,s,0.022),p(i+1,s,0)];lq("plas",...(s>0?q:q.reverse()),ro);}}
+    const u=P.length-1;lq("plas",p(u,1,0),p(u,-1,0),p(u,-1,0.022),p(u,1,0.022),ro);lq("plas",p(0,-1,0),p(0,1,0),p(0,1,0.022),p(0,-1,0.022),ro);}
+  pyCol(e-0.45,n-0.45,e+0.45,n+0.45,0.15,0.92);}
 /* ---- techos: galería a dos aguas, lucarna del pasillo norte, dientes de sierra sobre la multitienda, sala de máquinas ---- */
 const PY_CL=[-70.2,36,-61.7,77.5]; // claraboya del hall sur-oriente y del pasillo norte-sur: [e0,n0,e1,n1]
 function pumayTechos(){const C=PYC,T=PY_TECHO;pumayClaraboya();
@@ -379,6 +389,7 @@ function* pumayDetalle(b){
   // pisos: terrazo en pasillos (con cenefas de granito), cerámica en locales; colisión de losa
   pyCol(PY_W,PY_S,PY_E,PY_N,0,PY_F1);
   pyPlano("pybal",PY_W+0.3,PY_S+0.3,PY_E-0.3,PY_N-0.3,PY_F1+0.002,true,PYC.terrazo);
+  pyPlano("pybal",-51,PY_S+0.3,PY_E-0.3,42.4,PY_F1+0.008,true,C3(0x77716a)); // la terraza a cielo abierto: el mismo piso, con la lluvia y el barro de años
   for(const [id,e0,n0,e1,n1] of PY_L1)pyPlano("pybal",e0+0.05,n0+0.05,e1-0.05,n1-0.05,PY_F1+0.006,true,C3(0xd8d4cc));
   for(const [e0,n0,e1,n1] of [[-125.3,34.3,-118.7,80.4],[-131.7,81,-37.3,85.7],[-67.1,46,-62,80.4],[-61.7,52.3,-37.3,62.3]])pumayCenefa(e0,n0,e1,n1,PY_F1+0.004);
   yield;pyFr();
