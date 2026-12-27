@@ -178,8 +178,8 @@ function tocaPuerta(K,r,acc){
   return tocaPide(K,T=>{const g=giro(H),cs=Math.cos(g),sn=Math.sin(g),x=lx*H.w/W,z=lado*lz;
     T.p.set(H.x+x*cs+z*sn,H.y+ly*H.h/A,H.z-x*sn+z*cs);{const X=T.p.x-c.x,Z=T.p.z-c.z,l=Math.hypot(X,Z)||1;T.d.set(-lado*sn*0.45+X/l*0.7,0.1,-lado*cs*0.45+Z/l*0.7).normalize();} // entre la hoja y el brazo: si no, la muñeca se quiebra
     if(mod==="doble")T.n.set(lado*-cs,0,lado*sn);else T.n.set(0,1,0);
-    // la barra contra la palma, no en medio del hueco de la mano
-    const b=T.p.clone();T.p.addScaledVector(T.n,-(TOC_.hueco-0.013));T.forma=mod==="doble"?{c:b.sub(T.p),eje:new THREE.Vector3(0,1,0),r:0.014}:{c:b.sub(T.p),eje:new THREE.Vector3(cs,0,-sn),r:0.0095,l:0.07};});
+    // el tirador va contra la palma, no en medio del hueco de la mano; en la palanca el puño de siempre queda mejor
+    if(mod==="doble"){const b=T.p.clone();T.p.addScaledVector(T.n,-(TOC_.hueco-0.013));T.forma={c:b.sub(T.p),eje:new THREE.Vector3(0,1,0),r:0.014};}});
 }
 // al apretar E: la mano va a la puerta (el botín pide la suya al tomarlo)
 const TOCA={id:-1,t:-9,aviso:null};
