@@ -22,7 +22,8 @@ let fallas = 0; const prueba = (n, ok, det) => { if (!ok) fallas++; console.log(
     prueba('rubenDiceElDato', a.dato, a.dato);
     // cada dato tiene la foto de su lugar, y el arma va baja donde no se pelea
     const sinFoto = await en(() => VOL_.dato.lista.map(q => q.id)).then(L => L.filter(id => !require('fs').existsSync(path.resolve(__dirname, '..', 'img/datos/' + id + '.webp'))));
-    const arma = await en(() => { const f = FP, e = escenas.active; FP = true; const y = () => { for (let i = 0; i < 90; i++) updFpArma(0.05, 0); return +fpArma.g.rotation.x.toFixed(2); }, r = {}; const z = Object.getOwnPropertyDescriptor(e, 'combat'); e.combat = true; r.afuera = y(); e.combat = false; r.base = y(); if (z) Object.defineProperty(e, 'combat', z); FP = f; return r; });
+    await p.waitForFunction(() => CUERPO.traje || !CUERPO.trajeQ, null, { timeout: 60000 }); // sin los brazos el arma no se dibuja
+    const arma = await en(() => { const f = FP, e = escenas.active; FP = true; const y = () => { for (let i = 0; i < 90; i++) updFpArma(0.05, 0); return +fpArma.g.rotation.x.toFixed(2); }, r = {}; const z = Object.getOwnPropertyDescriptor(e, 'combat'); e.combat = true; r.afuera = y(); e.combat = false; r.base = y(); r.ve = fpArma.g.visible; if (z) Object.defineProperty(e, 'combat', z); FP = f; return r; });
     const mod = await en(() => { const A = ciclo.alijo, g = A.gente, L = Object.keys(TAL_.dura).filter(a => backpack.quantity(a)), r = salMod("circuit"), bien = !r || L.some(a => Object.keys(TAL_.mods).some(k => TAL_.mods[k].cuesta === r.pide && modSirve(A, ARMI, a, k))); return { r, L, bien }; });
     prueba("loQueSirveATuArma", mod.bien, mod);
     prueba('fotosYArma', !sinFoto.length && arma.base < arma.afuera - 0.25, { sinFoto, arma });
