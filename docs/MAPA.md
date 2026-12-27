@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 147 KB, 1444 líneas
+## js/config.js — 147 KB, 1448 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -80,9 +80,9 @@ _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pe
 _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 `NIEBLA_GLSL:5` `nieblaBorde:18`
 
-## js/core/render.js — 8 KB, 122 líneas
+## js/core/render.js — 9 KB, 126 líneas
 _las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de cortarse en una línea_
-`ajustarRes:32` `elegirRes:38` `setRes:39` `LUZ_DIR:62` `SOM_A:64` `updShadow:65` `ENV_CITY:74`
+`ajustarRes:36` `elegirRes:42` `setRes:43` `LUZ_DIR:66` `SOM_A:68` `updShadow:69` `ENV_CITY:78`
 
 ## js/core/acabado.js — 6 KB, 49 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
@@ -116,8 +116,8 @@ _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1
 _colores de pantalla de la franja a la altura y (1 arriba, -1 abajo): los mismos tramos que pinta cielo.js_
 `ENTORNO:4` `entornoColor:6` `updEntorno:10`
 
-## js/mundo/cielo.js — 16 KB, 309 líneas
-_columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ensancha y se deshace al subir_
+## js/mundo/cielo.js — 16 KB, 316 líneas
+_la cúpula de nubes vista desde abajo; mientras la foto no llega, un gris parejo_
 
 ## js/mundo/tormenta.js — 4 KB, 64 líneas
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
@@ -139,7 +139,7 @@ _rt: donde queda; de: la escena recién dibujada, con su profundidad_
 _¿llega el sol a este punto? La sombra fina manda en su recuadro y, al borde, la toma la de la ciudad; más allá_
 `AIRE:9` `SUBE_GLSL:48` `AIRE_L:55` `airePuntos:56` `AIRE_V:57` `airePrepara:61`
 
-## js/core/postproceso.js — 22 KB, 243 líneas
+## js/core/postproceso.js — 22 KB, 244 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
 `POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:17` `n8Prepara:20` `QUAL:123` `qCfg:129` `activeRainCount:130` `setQuality:131` `elegirCalidad:141` `mkRT:143` `resizePost:153` `pass:181` `renderPost:183`
 
@@ -183,9 +183,9 @@ _«E · Abrir»: la tecla va en su estación. El texto queda entero, con su punt
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:239` `aStore:291` `ALISO:293` `alisoDe:294` `alisar:296` `ALI:301` `abat:302` `aq:312` `abx:332` `FRM:341` `setFr:342` `WP:352` `lq:353` `alb:356` `fq:362` `hq:365` `lrb:370` `aseg:376` `acylL:383` `ivMinus:389` `rectMinus:399` `wallF:422` `floorF:423` `acolW:428` `acol:435` `alit:441` `gridDel:442` `ALODM:452` `aflush:453` `juntarChicos:480`
 
-## js/mundo/edificios-fotos.js — 10 KB, 79 líneas
+## js/mundo/edificios-fotos.js — 11 KB, 87 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
-`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `OXI:16` `oxidoTex:17` `OXI_GL:20` `edificioFoto:25` `EDF_GL:31` `metalViejo:67` `edificioDesgaste:68` `edificioGrano:77`
+`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `OXI:16` `oxidoTex:17` `OXI_GL:20` `CASC:26` `edificioFoto:32` `EDF_GL:38` `metalViejo:75` `edificioDesgaste:76` `edificioGrano:85`
 
 ## js/mundo/arquitectura-unidades.js — 14 KB, 225 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -725,6 +725,10 @@ _marco local: u a lo largo, v a lo ancho_
 ## js/mundo/menudencias.js — 15 KB, 108 líneas
 _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se_
 `MND:5` `mndMaterial:6` `mndMalla:36` `MNDP:45` `MND_MONTON:75` `mndMonton:100` `mndGeo:107`
+
+## js/mundo/escenas-calle.js — 9 KB, 82 líneas
+_medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin adornos)_
+`ECALLE:5` `ECA_M:7` `ECA_T:11` `ECA_ORDEN:33` `escenasCalle:34` `escMete:71` `escDibuja:73`
 
 ## js/mundo/calle-detalle.js — 5 KB, 37 líneas
 _agua empozada: cuatro siluetas de borde irregular, espejo oscuro con el relieve del asfalto apenas_
@@ -1873,9 +1877,9 @@ _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el
 _las filas que faltan se ven apagadas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:24` `caja:33` `pieza:34` `piezaOtra:44` `dibujarBandeja:54` `ranura:67` `dibujar:78` `marcar:110` `DATOS:126` `DATOS_CH:127` `comparar:128` `fichar:146` `ayuda:173` `avisar:184` `pasar:188` `tomarTodo:201` `usar:208` `dejar:215` `ordenar:222` `tomar:223` `suelta:224` `girar:225` `poner:233` `arrastrar:266` `fabricar:314` `cursorEn:317` `mover:325` `aceptar:357` `FLECHAS:370` `mando:389`
 
-## js/core/bucle.js — 7 KB, 141 líneas
+## js/core/bucle.js — 7 KB, 142 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
-`saveSession:8` `openBackpack:21` `closeBackpack:31` `prepararRefugio:71` `frame:87`
+`saveSession:8` `openBackpack:21` `closeBackpack:31` `prepararRefugio:71` `frame:88`
 
 ## js/juego/probador.js — 3 KB, 41 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`
