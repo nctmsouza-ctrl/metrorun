@@ -30,6 +30,7 @@ function redOtrosLista(lista){
         if(avisa)toast(jugadorNombre(j).toUpperCase()+" · "+vocNombre(j.vocacion,otro).toUpperCase(),vocInfo(j.vocacion).color);}
       if(j.arma)armaCambia(K,j.arma);accEquipo(K,false);if((j.traje||1)!==K.trajeQ)trajePone(K,j.traje);}
     if(j.id===red.id||otros.has(j.id))continue;
+    if(j.id===1&&red.sinDuena){red.sinDuena=false;toast("VOLVIÓ "+jugadorNombre(j).toUpperCase()+(PJ.en?" · LA PARTIDA SE GUARDA DE NUEVO":""),"#83ffd7",true);}
     const K=iniciarPose(crearCuerpo(j.vocacion)),letrero=otroLetrero(j),s=nuevoEstado();
     if(j.arma)vestirArma(K,j.arma);
     trajePone(K,j.traje);
@@ -41,7 +42,7 @@ function redOtrosLista(lista){
   for(const [id,o] of otros)if(!lista.some(j=>j.id===id)){
     o.K.player.parent?.remove(o.K.player);
     o.letrero.material.map.dispose();o.letrero.material.dispose();
-    otros.delete(id);
+    otros.delete(id);if(id===1)red.sinDuena=true;
     toast("SE FUE "+(o.nombre?o.nombre.toUpperCase():"EL JUGADOR "+id)+(id===1&&PJ.en?" · LA PARTIDA ERA SUYA: SOLO SE GUARDA TU PERSONAJE":""),"#ffb347",true); // 1: quien la creó, y el mundo se guarda en su PC. En los duelos y las pruebas no se guarda nada
   }
 }
