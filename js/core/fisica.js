@@ -156,7 +156,7 @@ function physics(dt,inp,j=players[0]){
     if(!FP&&wm>0.3&&sp>P.skidMin&&Math.abs(dA)>2.1&&s.skidT<=-0.15){
       s.skidT=0.3;
       s.skidDir=hd;
-      puff(s.x,s.y+0.05,s.z,12,0xffb347,4,1.5);
+      puff(s.x,s.y+0.05,s.z,12,0xa39b8c,4,1.5);
       sfx("skid");
       s.shake=Math.max(s.shake,0.05);
     }
@@ -165,7 +165,7 @@ function physics(dt,inp,j=players[0]){
       s.vx=s.vx/n*nv;
       s.vz=s.vz/n*nv;
       s.mom=0;
-      if(Math.random()<0.6)puff(s.x,s.y+0.05,s.z,1,0xffb347,1.5,0.8);
+      if(Math.random()<0.6)puff(s.x,s.y+0.05,s.z,1,0xa39b8c,1.5,0.8);
       if(nv<1.5)s.skidT=0;
     }
     else if(FP&&!(s.sprinting&&sp>trote&&Math.abs(dA)<1.9)||sp<2.2||wm<0.05){
