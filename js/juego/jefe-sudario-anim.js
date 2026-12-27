@@ -166,6 +166,7 @@ function sudMueve(e,dt){
   m.mira+=(mira-m.mira)*(1-Math.exp(-(grito?14:3)*dt));const mk=grito?[0.3,0.35,0.35]:[0,0.15,0.6];P[I.co+1]+=m.mira*mk[0];P[I.pe+1]+=m.mira*mk[1];P[I.cb+1]+=m.mira*mk[2];
   const ti=a.acc==="inhala"&&a.t>0.6?0.6:a.acc==="grita"?1:a.acc==="traga"?0.5:0;if(ti){P[I.pe+1]+=Math.sin(t*43)*0.02*ti;P[I.cb+2]+=Math.sin(t*51)*0.06*ti;P[I.cb]+=Math.sin(t*37)*0.04*ti;}
 
+  GOLPE.flaquea(e,dt,P,I,"sudario");
   // al esqueleto
   const hu=P[I.hu]*2.15;raiz.position.y=-hu;
   for(const [k,n] of [["cr","hips"],["co","spine"],["pe","chest"],["cu","neck"],["cb","head"]])h[n].rotation.set(P[I[k]],P[I[k]+1],P[I[k]+2]);

@@ -1619,9 +1619,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 34 KB, 315 líneas
+## js/juego/golpes-vista.js — 35 KB, 318 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `da:67` `mana:91` `jefeHiere:95` `dobla:98` `latigo:114` `frente:119` `acusa:129` `secuela:134` `miembro:143` `duele:148` `encoge:153` `tres:163` `pose:172` `renguea:181` `jefeDobla:189` `cede:206` `repone:215` `cediendo:216` `empuja:222` `vence:227` `endereza:232` `corteDe:236` `vivo:237` `suelta:243` `arranca:258` `mocho:264` `trozoHuesos:265` `muere:271` `mochoCaido:278` `pedazos:285` `trozoPaso:293` `upd:301`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `da:67` `mana:92` `jefeHiere:96` `dobla:99` `latigo:115` `frente:120` `acusa:130` `secuela:135` `miembro:144` `duele:149` `encoge:154` `tres:164` `pose:173` `renguea:182` `jefeDobla:190` `cede:207` `repone:216` `cediendo:217` `empuja:223` `flaquea:228` `vence:230` `endereza:235` `corteDe:239` `vivo:240` `suelta:246` `arranca:261` `mocho:267` `trozoHuesos:268` `muere:274` `mochoCaido:281` `pedazos:288` `trozoPaso:296` `upd:304`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
@@ -1647,7 +1647,7 @@ _embestida_
 _acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se hincha al inhalar_
 `SUD_PIEL:11` `SUD_MALLAS:12` `SUD_HUESOS:14` `sudarioTrae:22` `sudReparte:33` `sudarioViste:44` `sudarioSuena:62` `sudarioImpacto:82` `sudarioPierde:92` `sudarioAnima:100` `sudNube:111` `SUD_COLOR:122` `sudarioNiebla:123` `sudarioBorra:129` `sudarioCae:132` `sudarioCaidos:138` `sudarioProbar:150`
 
-## js/juego/jefe-sudario-anim.js — 18 KB, 192 líneas
+## js/juego/jefe-sudario-anim.js — 18 KB, 193 líneas
 _m: las dos manos por igual_
 `SUD_N:10` `SUD_T:11` `SUD_POSE:12` `SUD_TRAS:53` `sudGuion:59` `sudMuestra:82` `SUD_PASO:90` `sudApoyos:91` `sudPisa:119` `sudLlega:127` `sudMueve:140`
 
