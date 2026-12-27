@@ -1,7 +1,7 @@
 // Tirones al jugar: la misma caminata por Pajaritos, ida y vuelta, y después entrar y salir del metro. Solo sirve en un PC con tarjeta; no juega, solo camina.
-// Uso: node tests/caminata.js [--dir carpeta] [--modesto] [--chica] [--menu segundos] [--entrada]
+// Uso: node tests/caminata.js [--dir carpeta] [--modesto] [--chica] [--menu segundos] [--entrada] [--base]
 //   Si la tarjeta corta el dibujo o la imagen sale lisa, la corrida no vale y lo dice: en blanco corre rapidísimo.
-//   --perfil: además, qué funciones ocupan el procesador y qué había detrás de los cinco peores tirones, de ida y de vuelta · --menu: espera eso en el menú antes de entrar · --entrada: solo los primeros 12 segundos después de entrar · --dir: otra copia del juego, para comparar antes y ahora · --modesto: procesador 2,5 veces más lento y 1920×1080 · --chica: 640×360, para revisar que la prueba corra
+//   --perfil: además, qué funciones ocupan el procesador y qué había detrás de los cinco peores tirones, de ida y de vuelta · --menu: espera eso en el menú antes de entrar · --entrada: solo los primeros 12 segundos después de entrar · --base: entra directo a PM-01, como al continuar una partida · --dir: otra copia del juego, para comparar antes y ahora · --modesto: procesador 2,5 veces más lento y 1920×1080 · --chica: 640×360, para revisar que la prueba corra
 "use strict";
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs');
 const args = process.argv.slice(2), va = k => args.includes('--' + k), dir = va('dir') ? path.resolve(args[args.indexOf('--dir') + 1]) : path.resolve(__dirname, '..'), PLAZO = +process.env.PLAZO || 90000;
@@ -21,7 +21,7 @@ const IDA = [[92, -20], [20, 8], [-80, 8], [-232, 7], [-312, 7], [-391, 9]];
     const mide = async (nom, f, x) => {
       await p.evaluate(() => { const F = window.__F = []; let u = performance.now(), j = __js, vivo = true; window.__fin = () => { vivo = false; }; const g = () => { const a = performance.now(); F.push([a - u, __js - j]); u = a; j = __js; if (vivo) requestAnimationFrame(g); }; requestAnimationFrame(g); });
       await f(x); const F = await p.evaluate(() => { __fin(); return __F.slice(2); }), D = F.map(q => q[0]).sort((m, n) => m - n), J = F.map(q => q[1]).sort((m, n) => m - n), v = (L, k) => L[Math.floor(L.length * k)].toFixed(1), n = t => D.filter(q => q > t).length, s = D.reduce((m, q) => m + q, 0) / 1e3;
-      console.log(`${nom}: ${(D.length / s).toFixed(0)} fps · cuadro ${v(D, 0.5)} ms, p99 ${v(D, 0.99)}, peor ${D[D.length - 1].toFixed(0)} · más de 33 ms: ${n(33)}, de 50: ${n(50)}, de 100: ${n(100)} · detenido ${(D.reduce((m, q) => m + Math.max(0, q - 33), 0) / 1e3).toFixed(2)} s de ${s.toFixed(0)} · procesador ${v(J, 0.5)} ms`);
+      console.log(`${nom}: ${(D.length / s).toFixed(0)} fps · cuadro ${v(D, 0.5)} ms, p99 ${v(D, 0.99)}, peor ${D[D.length - 1].toFixed(0)} · más de 33 ms: ${n(33)}, de 50: ${n(50)}, de 100: ${n(100)} · detenido ${(D.reduce((m, q) => m + Math.max(0, q - 33), 0) / 1e3).toFixed(2)} s de ${s.toFixed(0)} · procesador ${v(J, 0.5)} ms · los peores: ${D.slice(-6).reverse().map(q => q.toFixed(0)).join(' ')}`);
     };
     // a 10,5 m por segundo y mirando adelante: el lugar depende del reloj, así cada corrida pasa por lo mismo
     const anda = R => p.evaluate(R => new Promise(fin => { const s = __cv.st, L = [0]; for (let i = 1; i < R.length; i++) L.push(L[i - 1] + Math.hypot(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1])); const t0 = performance.now(); let y = 3;
@@ -38,7 +38,7 @@ const IDA = [[92, -20], [20, 8], [-80, 8], [-232, 7], [-312, 7], [-391, 9]];
     if (va('menu')) await p.waitForTimeout(args[args.indexOf('--menu') + 1] * 1e3);
     const calle = () => p.evaluate(() => `${['sin empezar', 'a medio preparar', 'preparada'][PREP.mundo]}, ${renderer.info.programs.length} programas (${renderer.info.programs.filter(q => !q.visto).length} por armar), ${PREP.tx.length} imágenes en fila, ${(performance.now() / 1e3).toFixed(0)} s desde que abrió`);
     console.log('al entrar, la calle está ' + await calle());
-    await con(() => mide('recién entrado', async () => { await p.evaluate(() => { setQuality('alto'); $('irSolo').click(); $('eligeEntrar').click(); }); await p.waitForFunction(() => started, null, { timeout: PLAZO, polling: 250 }); await p.waitForTimeout(12000); }));
+    await con(() => mide('recién entrado', async () => { await p.evaluate(() => { setQuality('alto'); $('irSolo').click(); $('eligeEntrar').click(); }); await p.waitForFunction(() => started, null, { timeout: PLAZO, polling: 250 }); if (va('base')) await p.evaluate(() => { escenas.go('metro-pm01', { zone: 'base', instant: true }); }); await p.waitForTimeout(12000); }));
     console.log('después, ' + await calle()); await seVe('al partir'); if (va('entrada')) throw 0; const ida = () => mide('primera vez por la calle', anda, IDA); await con(ida); await seVe('en la calle'); const vuelve = () => mide('de vuelta', anda, [...IDA].reverse()); await con(vuelve); await seVe('al volver');
     await mide('entrar al metro', async () => { await p.evaluate(() => { escenas.enterMetro('base', true); }); await p.waitForTimeout(15000); }); await seVe('en el metro');
     await mide('salir del metro', async () => { await p.evaluate(() => { escenas.exitMetro(true); }); await p.waitForTimeout(8000); });

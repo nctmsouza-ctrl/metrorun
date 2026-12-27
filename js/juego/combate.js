@@ -129,7 +129,7 @@ const dmg=Math.max(1,n-armaduraDe(j));
 st.hp-=dmg;
 if(st.noT>0&&st.hp<1)st.hp=1; // no me botan
 st.invuln=0.55;
-if(j.local)danoSiente(dmg);else st.shake=Math.max(st.shake,0.25);
+if(j.local)danoSiente(dmg);else{st.shake=Math.max(st.shake,0.25);danoNota(j,dmg);}
 sfx("hurt",{dano:dmg});
 popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
   if(st.hp<=0){
