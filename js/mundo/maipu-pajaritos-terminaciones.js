@@ -49,11 +49,15 @@ function pjTerminaciones(){const C=PJC,[F1,F2,F3]=PJ_F,[v0,w0,v1,w1]=PJ_VACIO,R=
 /* ---- exhibidores hacia 5 de Abril: tarima, fondo de color y mercadería de cara a la calle ---- */
 function pjExhibidores(){PJ_VN.forEach(([a,b,ru,color],i)=>pjExhibidor(a,b,ru,C3(color),aRand(1190+i)));}
 function pjExhibidor(a,b,ru,c,R){const C=PJC,y=PJ_F[0],n0=PJ_FONDO+0.08,n1=-17.5,f=n0+0.06,cl=C3(0xb4b0a6),m=(a+b)/2,pal=[0xeceae4,0xd8d2c4,0x2a6ab0,0xd86a3a,0x3a9a6a,0xe0b840,0xc84a6a].map(h=>C3(h)),color=()=>R()<0.25?c:pal[Math.floor(R()*pal.length)];
-  pyB("wood",a-0.25,n0,b+0.25,n1,y,y+0.3,C3(0xb89468));pyB("lac",a-0.25,n1-0.03,b+0.25,n1,y,y+0.3,cl);pyB("pint",a-0.25,n0,b+0.25,n1,3.72,3.95,cl);for(const e of [a-0.25,b+0.15])pyB("pint",e,n0,e+0.1,n1,y+0.3,3.72,cl);
+  pyB("wood",a-0.25,n0,b+0.25,n1,y,y+0.3,C3(0xb89468));pyB("lac",a-0.25,n1-0.03,b+0.25,n1,y,y+0.3,C3(0x6a6355));pyB("pint",a-0.25,n0,b+0.25,n1,3.72,3.95,cl);for(const e of [a-0.25,b+0.15])pyB("pint",e,n0,e+0.1,n1,y+0.3,3.72,cl);
   pyB("lac",a-0.15,n0,b+0.15,f,y+0.3,3.72,cl);pyB("lac",a-0.15,f,b+0.15,f+0.015,2.95,3.55,c);
-  const fila=(x0,x1,h,d,alto)=>{let x=x0+0.06;while(x<x1-0.2){const w=0.14+R()*0.16;if(R()<0.82)pyB("lac",x,d,x+w,d+0.16,h,h+alto*(0.55+R()*0.45),color());x+=w+0.04;}};
-  const repisa=(x0,x1)=>{pyB("lac",x0,f,x1,f+0.02,y+0.75,2.85,cmul(c,0.9));for(const e of [x0,x1-0.04])pyB("met",e,f,e+0.04,f+0.36,y+0.3,2.85,C.alum);for(const h of [0.95,1.4,1.85,2.3]){pyB("lac",x0,f,x1,f+0.36,h,h+0.03,cl);fila(x0,x1,h+0.03,f+0.12,0.34);}};
-  const pedestal=(e,h)=>{pyB("lac",e-0.28,n1-0.75,e+0.28,n1-0.2,y+0.3,y+0.3+h,cl);pyB("lac",e-0.18,n1-0.62,e+0.18,n1-0.34,y+0.3+h,y+0.62+h,color());};
+  // de a tandas del mismo envase, saqueadas: faltan varios, otros quedaron corridos o tumbados
+  const fila=(x0,x1,h,d,alto)=>{let x=x0+0.06;while(x<x1-0.16){const n=2+(R()*4|0),w=0.09+R()*0.09,al=Math.min(alto*0.92,w*(1.25+R()*0.5)),k=(ru==="farmacia"?0:8)+(R()*8|0);
+    for(let i=0;i<n&&x+w<x1-0.05;i++){const q=R(),t=0.75+R()*0.25,o=q>0.93&&x+al<x1-0.05,W=o?al:w,H=o?w:al,z=d+R()*0.09+0.13;if(q<0.42){x+=w+0.015;continue;}
+      pyB("lac",x,z-0.13,x+W,z,h,h+H,envColor(k));envCara(pyP3(x+W,h,z+0.003),pyP3(x,h,z+0.003),pyP3(x,h+H,z+0.003),pyP3(x+W,h+H,z+0.003),k,t,o);x+=W+0.008+R()*0.02;}
+    x+=R()*0.3;}};
+  const repisa=(x0,x1)=>{pyB("lac",x0,f,x1,f+0.02,y+0.75,2.85,c.map((v,i)=>v*0.34+[0.2,0.19,0.17][i]));for(const e of [x0,x1-0.04])pyB("met",e,f,e+0.04,f+0.36,y+0.3,2.85,C.alum);for(const h of [0.95,1.4,1.85,2.3]){pyB("lac",x0,f,x1,f+0.36,h,h+0.03,cl);fila(x0,x1,h+0.03,f+0.12,0.34);}};
+  const pedestal=(e,h)=>{pyB("lac",e-0.28,n1-0.75,e+0.28,n1-0.2,y+0.3,y+0.3+h,C3(0x857d6c));const k=(ru==="farmacia"?0:8)+(R()*8|0),h0=y+0.3+h,z=n1-0.337;pyB("lac",e-0.15,n1-0.6,e+0.15,n1-0.34,h0,h0+0.39,envColor(k));envCara(pyP3(e+0.15,h0,z),pyP3(e-0.15,h0,z),pyP3(e-0.15,h0+0.39,z),pyP3(e+0.15,h0+0.39,z),k,0.9);};
   if(ru==="farmacia"){repisa(a+0.1,m-0.85);repisa(m+0.85,b-0.1);pyB("lac",m-0.6,f,m+0.6,f+0.04,1.35,2.55,c);pyB("lac",m-0.42,f+0.04,m+0.42,f+0.06,1.82,2.08,cl);pyB("lac",m-0.13,f+0.04,m+0.13,f+0.06,1.53,2.37,cl);
     for(const [d,h] of [[-1.9,0.35],[-0.4,0.55],[0.4,0.3],[1.9,0.45]])pedestal(m+d,h);}
   else if(ru==="conveniencia"){repisa(a+0.1,a+2.2);repisa(b-2.2,b-0.1);for(let k=0;k<3;k++)for(let i=0;i<3-k;i++){const e=m-0.72+i*0.48+k*0.24,h=y+0.3+k*0.34;pyB("plas",e,n1-0.8,e+0.46,n1-0.4,h,h+0.32,k%2?c:C3(0x2a5aa0));for(let j=0;j<3;j++)CY("porc",pyX(e+0.09+j*0.14),h+0.32,pyZ(n1-0.6),0.04,0.2,color(),8);}

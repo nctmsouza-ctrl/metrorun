@@ -256,6 +256,7 @@ function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
     side:THREE.DoubleSide
   }),vidrioViejo(m);
   else if(k==="afic")m=aficMaterial();
+  else if(k==="env")m=envMaterial();
   else if(k==="bas")return mndMaterial();
   else if(k==="mugre")m=matMuro();
   else if(k==="prop")m=new THREE.MeshStandardMaterial({map:TX_PROPS,alphaTest:0.4,roughness:0.65,
