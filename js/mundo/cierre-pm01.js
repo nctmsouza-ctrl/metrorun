@@ -123,7 +123,6 @@ function cierrePM01(){
     addBox(66.52,YE,-57.8,0.44,0.5,0.46,"b");}
   // para bajar del prado a la explanada sin saltar: cuatro tarimas de pallet
   for(let i=0;i<4;i++){const x=66.55+i*0.62,y=-1.52-i*0.2;addBox(x,YE,-51.2,0.64,y-YE,1.7,"f");for(let k=0;k<5;k++)pzCaja("PZ_HOR",x,y-0.05,-51.9+k*0.35,0.62,0.05,0.28,0,dimc(CIE.MAD,0.8+R()*0.35));for(const k of [-0.75,0,0.75])pzCaja("PZ_HOR",x,YE,-51.2+k,0.6,y-YE-0.05,0.09,0,dimc(CIE.MAD,0.65));}
-  lightAt(0xffb060,66.95,-0.75,-50.1,0.6); // el farol del poste, junto a las tarimas (js/juego/porton-vista.js)
   cierreCompuerta(R);cierreTecho(R);if(!SIN_DIBUJO)cierreHoja();
   USE.push({...C.boca,txt:"COMPUERTA · ENTRAR A PM-01",pm:0,si:cierreOfrece,fn:()=>typeof escenas!=="undefined"&&escenas?escenas.go("metro-pm01",{zone:"base"}):toast("REFUGIO PM-01","#d8b474")});
 }
