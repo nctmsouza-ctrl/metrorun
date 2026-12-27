@@ -83,7 +83,7 @@ function ragCuerpo(s,hv,dt,K,pos){
   if(R&&(!va||lejos)){K.tirado=!lejos;K.ragSal=lejos?null:Object.assign(cuerpoFoto(K),{y:K.hips.position.y,u:1});K.rag=null;ragLimpia(K);K.caeU=lejos&&!s.inmovil?0:1;if(!lejos)K.hipY=K.ragSal.y;}
   if(!va){if(K.ragSal)ragLimpia(K);return false;}
   if(!K.rag)ragEmpieza(s,K,pos);
-  const r=K.rag;r.pos.x=pos.x;r.pos.y=pos.y;r.pos.z=pos.z;K.caeU=K.caeW=1;if(K.gunM)K.gunM.visible=false;K.sinArma=true;
+  const r=K.rag;r.pos.x=pos.x;r.pos.y=pos.y;r.pos.z=pos.z;K.caeU=K.caeW=1;if(!K.sinArma)armaDeja(K);
   if(!r.fin){r.t+=dt;r.acc=Math.min(r.acc+dt,0.06);const p=r.p,cx=p[42],cz=p[44],h=RAG_.paso;
     const B=s.pm?[]:[...qBoxes(cx-1.6,cx+1.6,cz-1.6,cz+1.6)],base=s.pm?pos.y:enHondo(cx,cz)?-60:0;r.piso=Math.min(p[19],p[22],p[31],p[34],p[43])-0.05;
     while(r.acc>=h){r.acc-=h;ragPaso(r,h,B,base);let m=0;for(let k=0;k<45;k++)m=Math.max(m,Math.abs(p[k]-r.q[k]));r.calma=m<RAG_.quieto*h?r.calma+h:0;}
