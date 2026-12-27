@@ -72,9 +72,14 @@ function salTrae(antes){
   return backpack.exportState().stock.map(([id,q])=>[id,q-(M.get(id)||0)]).filter(([id,q])=>q>0&&!CONFIG.municion[id]).sort((a,b)=>(V[b[0]]?.vale||(R[b[0]]||0)*20)-(V[a[0]]?.vale||(R[a[0]]||0)*20)).slice(0,3);
 }
 // para qué sirve lo traído: la meta más cercana que lo pide y cuánto se lleva de eso; si ninguna, lo que Nacho le hace al arma
+// la primera modificación que pide eso y que le sirve a un arma que llevas
+function salMod(id){
+  for(const a of Object.keys(TAL_.dura))if(backpack.quantity(a))for(const k in TAL_.mods)if(TAL_.mods[k].cuesta[id]&&modSirve(ciclo.alijo,ARMI,a,k))return{nombre:TAL_.mods[k].nombre.split(":")[0]+" para tu "+ARMAS[a].nombre.split(/ de | \d| cal| \./)[0].toLowerCase(),pide:TAL_.mods[k].cuesta};
+}
+const salDonde=t=>/^Encargo de/.test(t)?": habla con "+t.slice(11):/ para tu /.test(t)?": taller":": alijo";
 function salSirve(id){
-  const m=SAL.metas.find(m=>m.pide[id])||hayOficio(ciclo.alijo,"mecanico")&&Object.values(TAL_.mods).filter(q=>q.cuesta[id]).map(q=>({nombre:q.nombre.split(":")[0]+" para tu arma",pide:q.cuesta}))[0];
-  return m?[m.nombre.replace(/ de \d.*/," más grande"),Object.keys(m.pide).every(k=>salLlevo(k)>=m.pide[k])?"Ya alcanza":Math.min(salLlevo(id),m.pide[id])+" de "+m.pide[id]]:[backpack.items[id].name,"Al alijo"];
+  const m=SAL.metas.find(m=>m.pide[id])||hayOficio(ciclo.alijo,"mecanico")&&salMod(id);
+  return m?[m.nombre.replace(/ de \d.*/," más grande"),Object.keys(m.pide).every(k=>salLlevo(k)>=m.pide[k])?"Ya alcanza"+salDonde(m.nombre):Math.min(salLlevo(id),m.pide[id])+" de "+m.pide[id]]:[backpack.items[id].name,"Al alijo"];
 }
 // lo próximo del traje; la ropa, solo si queda cerca: una meta a veinte niveles desanima
 const salTraje=()=>{const k=habProxima(prog.voc,nivelTraje());if(k&&prog.trajes[prog.voc])return HAB[prog.voc][k].nombre+" con el traje en nivel "+HAB.nivel[k];const n=CONFIG.trajes.niveles.find(n=>n>nivelTraje());return n&&n-nivelTraje()<=VOL_.cierre.cerca?"Ropa nueva con el traje en nivel "+n:"";};
@@ -84,7 +89,7 @@ const salNivel=xp=>{let l=1;while(xp>=need(l))xp-=need(l++);return l;};
 function salidaMuestra(d){
   const n=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e;};
   // pie(id): dos líneas debajo del dibujo, [qué, cuánto]
-  const cosas=(L,c,pie)=>{const p=n("p","",c);for(const [id,q] of L){const o=n("em"),k=n("i");k.style.backgroundImage="url(img/objetos/"+id+".webp)";k.title=backpack.items[id].name;o.append(k);if(q>1)o.append(n("u","×"+q));if(pie){const [a,b]=pie(id),f=n("figure"),t=n("figcaption",a);t.append(n("small",b,b==="Ya alcanza"?"si":""));f.append(o,t);p.append(f);}else p.append(o);}return p;};
+  const cosas=(L,c,pie)=>{const p=n("p","",c);for(const [id,q] of L){const o=n("em"),k=n("i");k.style.backgroundImage="url(img/objetos/"+id+".webp)";k.title=backpack.items[id].name;o.append(k);if(q>1)o.append(n("u","×"+q));if(pie){const [a,b]=pie(id),f=n("figure"),t=n("figcaption",a);t.append(n("small",b,/^Ya/.test(b)?"si":""));if(/^Ya/.test(b))o.className="si";f.append(o,t);p.append(f);}else p.append(o);}return p;};
   const min=Math.max(1,Math.round(d.seg/60)),falta=need(prog.lvl)-prog.xp,subio=prog.lvl>d.lvl,gana="+"+(d.xp+d.bono)+" XP";
   // la línea va de un nivel al otro, como el recorrido del letrero del lugar, y se llena con lo de esta salida
   const via=n("div","","via"),i=n("i"),pc=x=>clamp(x*100,0,100)+"%",va=pc(prog.xp/need(prog.lvl));i.style.width=va;via.append(i,n("b",prog.lvl),n("b",prog.lvl+1));
@@ -98,11 +103,12 @@ function salidaMuestra(d){
   const L=[],dt=datoCual(ciclo.alijo),tope=rachaTope(ciclo.alijo),M=SAL.metas,ya=M.find(m=>!m.k),m=M.find(m=>m.k>0);
   if(dt>=0){
     const g=n("article"),da=datoDa(ciclo.alijo,d.r);
-    g.append(n("small","El dato de Rubén"),n("h4",backpack.items[Object.keys(da)[0]].name),cosas(Object.entries(da)),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+Math.round(Math.hypot(CAJAS[dt].x-RESC_PM.x,CAJAS[dt].z-RESC_PM.z)/10)*10+" m"));L.push(g);
+    const D=datoDe(ciclo.alijo),[p,...L2]=Object.entries(da),f=n("div","","foto");f.style.backgroundImage="url(img/datos/"+D.id+".webp)";f.append(n("small","El dato de Rubén"),n("h4",datoPremio()),cosas([p])); // el lugar y, encima, el premio
+    g.append(f,cosas(L2),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+Math.round(Math.hypot(CAJAS[dt].x-RESC_PM.x,CAJAS[dt].z-RESC_PM.z)/10)*10+" m"),n("small",D.cuida?"Lo cuidan "+D.cuida+" Pesadillas":"Nadie sabe qué lo cuida"));L.push(g);
   }
   // la racha, a palotes como en el muro del baúl: cuántas van y qué dan
   const pal=n("p","","palotes"),q=n("span",d.r>1?d.r+" salidas seguidas":"Volviste entero");
-  for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));q.append(n("small","Tu regalo espera en el baúl"));pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));
+  for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));{const g=n("small","Al salir, en el baúl: ");g.append(n("strong",nombreDe(rachaDa(d.r)||{})));q.append(g);};pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));
   if(ya)L.push(n("p","Ya alcanza: "+ya.nombre));
   else if(m&&!d.trae.some(([id])=>M.some(m=>m.pide[id]))){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre.replace(/^Encargo/,"el encargo")+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
   L.push(pal);

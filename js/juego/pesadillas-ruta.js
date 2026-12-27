@@ -3,7 +3,7 @@
    Cada paso se calculan pocas rutas (RUT.porPaso) y una búsqueda larga sigue en el paso siguiente, para no cargar al servidor. También la usan los jefes (ariCamina). Corre igual solo y en el servidor. En altura (un techo, una losa) la ruta sabe qué se pisa en cada celda: no se sale del borde si la caída es mucha, salta huecos hasta otro techo y, si la presa quedó
    abajo, la que sabe se descuelga por la fachada (CONFIG.cuerpos). Script clásico: va después de pesadillas.js. */
 "use strict";
-const RUT={c:0.4,R:110,max:30000,porPaso:2,ms:4,tope:4,fichas:2,gasto:0,viejo:0,cel:new Map(),en:null,pide:null,turno:null,reloj:0,quieta:6,fin:0}; // en: la búsqueda larga que sigue en el próximo paso · R: celdas a cada lado · max: celdas que revisa una ruta · viejo: cada 8 s olvida las celdas (las puertas cambian)
+const RUT={c:0.4,R:110,max:30000,pasea:3000,vuelta:20,porPaso:2,ms:4,tope:4,fichas:2,gasto:0,viejo:0,cel:new Map(),en:null,pide:null,turno:null,reloj:0,quieta:6,fin:0}; // en: la búsqueda larga que sigue en el próximo paso · R: celdas a cada lado · max: celdas que revisa una ruta · pasea: las que revisa quien solo da una vuelta por su nido (rutCorta: meta a menos de "vuelta" m; si está encerrada, miraba las 30.000 para nada y le quitaba el turno a la que caza) · viejo: cada 8 s olvida las celdas (las puertas cambian)
 RUT.N=RUT.R*2+1;RUT.g=new Float32Array(RUT.N*RUT.N);RUT.f=new Int32Array(RUT.N*RUT.N);RUT.s=new Uint32Array(RUT.N*RUT.N);RUT.k=0;RUT.hf=new Float32Array(RUT.max*8+9);RUT.hk=new Int32Array(RUT.max*8+9);
 const RUT_V=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 function pesRutaPaso(dt){RUT.tope=RUT.ms*clamp(dt*30,0.25,1); // con más cuadros por segundo, menos tiempo en cada uno
@@ -14,6 +14,8 @@ function pesRutaPaso(dt){RUT.tope=RUT.ms*clamp(dt*30,0.25,1); // con más cuadro
 // la búsqueda está ocupada: queda anotada la que lleva más rato esperando, y la que caza pasa antes que la que pasea.
 // Sin turno la tomaba cualquiera, y con el computador cargado la mitad de una oleada se quedaba parada donde nació
 const rutPasea=e=>!!e.pes&&!(e.prov>0)&&!(e.alert>0)&&!e.ret;
+// va a un punto cualquiera cerca de su nido (wander); los que van lejos (una manada, una ronda) o tras un ruido, un perro o una misión buscan entero
+const rutCorta=(e,x,z)=>rutPasea(e)&&e.state==="wander"&&x===e.tx&&z===e.tz&&!(e.perT>0)&&Math.hypot(x-e.x,z-e.z)<RUT.vuelta;
 function rutTurno(e,R,x,z){
   if(R.pidio===undefined)R.pidio=RUT.reloj;const va=rutPasea(e)?1:0,t=RUT.turno;
   if(!t||t.e===e||va<t.va||va===t.va&&R.pidio<t.R.pidio)RUT.turno={e,R,x,z,va,w:redMundo,n:0};
@@ -23,11 +25,11 @@ function rutSigueA(e,R,x,z){
   if(!(e.prov>0)||!e.pes||e.evita||rutArriba(e))return false;
   for(const o of enemies){
     const q=o!==e&&o.jx===e.jx&&o.prov>0&&o.r>=e.r&&o.pes&&o.pes.R;if(!q||!q.L||!q.L.length||q.tope||Math.hypot(q.x-x,q.z-z)>1||Math.hypot(o.x-e.x,o.z-e.z)>14||rutArriba(o))continue;
-    for(let i=Math.min(q.L.length,4)-1;i>=0;i--)if(pesRecta(e,e.x,e.z,q.L[i][0],q.L[i][1])){R.L=q.L.slice(i);R.tope=false;R.vence=2.5;R.x=q.x;R.z=q.z;R.pidio=undefined;if(RUT.turno&&RUT.turno.e===e)RUT.turno=null;return true;}
+    for(let i=Math.min(q.L.length,4)-1;i>=0;i--)if(pesRecta(e,e.x,e.z,q.L[i][0],q.L[i][1])){R.L=q.L.slice(i);R.tope=false;R.vence=2.5;R.x=q.x;R.z=q.z;R.corta=false;R.pidio=undefined;if(RUT.turno&&RUT.turno.e===e)RUT.turno=null;return true;}
   }
   return false;
 }
-function rutParte(e,R,x,z){RUT.fichas--;R.pidio=undefined;R.x=x;R.z=z;rutSigue({e,R,w:redMundo,n:0,it:rutBusca(e,x,z)});}
+function rutParte(e,R,x,z){RUT.fichas--;R.pidio=undefined;R.x=x;R.z=z;R.corta=rutCorta(e,x,z);rutSigue({e,R,w:redMundo,n:0,it:rutBusca(e,x,z)});}
 // el que huye pide la suya aparte y va primero: si no, con muchas criaturas cerca ellas se gastan todas las rutas del paso y nunca le toca. R: {L,busca}
 function rutPide(e,x,z,R){R.busca=true;RUT.pide={e,R,w:redMundo,n:0,it:(function*(){const v=yield*rutTraza(e,x,z);R.busca=false;return v;})()};}
 // avanza una búsqueda sin pasarse del tiempo del paso; si no alcanza, queda para el siguiente
@@ -60,7 +62,7 @@ function rutCajas(e,M,ix,iz){
 }
 // ¿anda arriba de algo? (los pisos de la torre médica no: tienen su propia regla)
 const rutArriba=e=>!!e.pes&&e.y>1.2&&!(e.y>9&&MAIPU_REAL_ON&&ptSuelo(e.x,e.z,e.y)!==null);
-const rutTipo=e=>(e.jx||e.variant)+e.r+(e.y>1.2?"@"+Math.round(e.y):"");
+const rutTipo=e=>(e.jx||e.variant)+e.r+(e.y>1.2?"@"+Math.round(e.y):e.y<-1.5?"s"+Math.round(e.y/2):""); // bajo tierra, otras celdas: si no, valían las que miró una igual en la calle, justo encima
 // 0 libre · 1 puerta cerrada (la echa abajo si está cazando) · 2 tapado · 3 hueco: en altura, una caída más larga de lo que se tira
 function pesCelda(e,M,ix,iz){
   const k=(ix+8192)*16384+iz+8192;let v=M.get(k);if(v!==undefined)return v;
@@ -129,8 +131,8 @@ function* rutTraza(e,x,z){
   const pone=(f,k)=>{let i=hn++;while(i){const p=(i-1)>>1;if(A[p]<=f)break;A[i]=A[p];K[i]=K[p];i=p;}A[i]=f;K[i]=k;},
     saca=()=>{const r=K[0],f=A[--hn],k=K[hn];let i=0;for(;;){let a=2*i+1;if(a>=hn)break;if(a+1<hn&&A[a+1]<A[a])a++;if(A[a]>=f)break;A[i]=A[a];K[i]=K[a];i=a;}A[i]=f;K[i]=k;return r;};
   const sube=(i,j)=>alt.get((ox+i+8192)*16384+oz+j+8192),SAL=alt?new Set():null; // SAL: celdas a las que se llega de un salto
-  const a0=sj*N+si;G[a0]=0;F[a0]=-1;S[a0]=st;pone(heur(si,sj),a0);let fin=-1,mej=a0,mh=heur(si,sj),n=0;
-  while(hn&&n++<RUT.max){
+  const a0=sj*N+si;G[a0]=0;F[a0]=-1;S[a0]=st;pone(heur(si,sj),a0);let fin=-1,mej=a0,mh=heur(si,sj),n=0;const max=rutCorta(e,x,z)?Math.min(RUT.pasea,RUT.max):RUT.max;
+  while(hn&&n++<max){
     if(!(n&127)&&performance.now()>RUT.fin)yield;
     const k=saca();if(S[k]===st+1)continue;S[k]=st+1;const i=k%N,j=k/N|0,h=heur(i,j);
     if(llega(i,j)){fin=k;break;}if(h<mh){mh=h;mej=k;}
@@ -178,7 +180,7 @@ function pesRumbo(e,x,z,dt){
     if(!tacCruza(e,e.x,e.z,x,z)&&pesDerecho(e,x,z)){R.L=null;R.tope=false;}
     else{
       const movio=Math.hypot(R.x-x,R.z-z);
-      const quiere=!R.L||R.vence<=0&&(movio>1||R.vence<-RUT.quieta)||!R.tope&&movio>1.2+Math.hypot(x-e.x,z-e.z)*0.1; // si la presa no se movió, la ruta que tiene sigue sirviendo
+      const quiere=!R.L||R.corta&&!rutCorta(e,x,z)||R.vence<=0&&(movio>1||R.vence<-RUT.quieta)||!R.tope&&movio>1.2+Math.hypot(x-e.x,z-e.z)*0.1; // si la presa no se movió, la ruta que tiene sigue sirviendo. La de un paseo no sirve apenas algo le llama la atención
       if(quiere&&!RUT.en&&RUT.fichas>0&&RUT.gasto<RUT.tope&&!(RUT.turno&&RUT.turno.w===redMundo))rutParte(e,R,x,z);
       else{
         if(quiere&&!rutSigueA(e,R,x,z))rutTurno(e,R,x,z);
