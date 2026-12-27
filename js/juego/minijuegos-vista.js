@@ -70,6 +70,7 @@ function mjDibuja(){
 function updMinijuego(dt){
   if(MJ.fin>0)MJ.fin-=dt;
   const g=MJ.g;if(!g)return;
+  if(red.pausa)return;
   if(MJ.red){mjPaso(g,dt);if(g.fin){MJ.red(g.fin==="gana");minijuegoCerrar();return;}} // en red el juego corre aquí y el servidor solo recibe el resultado
   wS(mjTiempo,"width",pct((1-g.t/g.seg)*100));
   if(g.tipo==="diales"){const a=mjCancha.querySelector(".dial i");if(a)a.style.transform=`rotate(${(g.ang*360).toFixed(1)}deg)`;}

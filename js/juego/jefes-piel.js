@@ -43,15 +43,16 @@ function jefePiel(m,o){
  cvCarne=jPie*${(CONFIG.ojos.piel.pesadilla*O.carne).toFixed(3)};cvGrasa=jPie*${CONFIG.ojos.piel.grasa.toFixed(3)}*jG.r;cvFibra=jTel*${CONFIG.ojos.tela.pesadilla.toFixed(3)};
  float jHu=smoothstep(.45,.7,jG.r+.25*(jG.b-.5))*(jPie+.5*jMet);
  roughnessFactor=clamp(roughnessFactor*(1.12-.3*jF.r*jPie)-jA.z*jHu+jDur*.3*(jG.b-.5),.12+.08*(1.-jDur),1.);
- float jHe=0.;
+ float jHe=0.;vec4 jGo=vec4(0.);
  if(jB.x>0.){float q=jG.g*.55+jG.b*.45+.18*(jF.r-.5),u=mix(.95,.5,jB.x);jHe=smoothstep(u,u+.07,q)*(jPie+.7*jTel+.5*jPla+.45*jDur);float b=smoothstep(u-.09,u,q)*(jPie+.5*jPla);
   diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(1.),vec3(.62,.42,.42),b),jSangre*(.7+.9*jF.r),jHe);roughnessFactor=mix(roughnessFactor,.26,jHe);}
- ${O.comun?"":`{vec2 h=vec2(0.);for(int i=0;i<${GOLPE_NJ};i++)h=max(h,golUna(vJP,jGol[i]));${golpeMancha("h")}roughnessFactor=mix(roughnessFactor,.24,h.x);metalnessFactor*=1.-h.x;}`}`)
-      .replace("#include <clearcoat_normal_fragment_begin>",`{vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition);vec3 r1=cross(b,normal),r2=cross(normal,a);float d=dot(a,r1);vec2 g=(jD-1.4*vec2(dFdx(jHe),dFdy(jHe)))*jA.y*jB.w*jCe;
+ ${O.comun?"":`for(int i=0;i<${GOLPE_NJ};i++)jGo=golJunta(jGo,golUna(vJP,jGol[i]));
+ {jGo*=vec4(1.-.7*jMet,vec3(1.-jMet));vec4 h=jGo;diffuseColor.rgb=golCarne(diffuseColor.rgb,vJP,h,45.);roughnessFactor=mix(mix(roughnessFactor,.3,h.x),.8,h.y);metalnessFactor*=1.-h.x;}`}`)
+      .replace("#include <clearcoat_normal_fragment_begin>",`{vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition);vec3 r1=cross(b,normal),r2=cross(normal,a);float d=dot(a,r1);vec2 g=(jD-1.4*vec2(dFdx(jHe),dFdy(jHe)))*jA.y*jB.w*jCe+vec2(dFdx(jGo.w),dFdy(jGo.w))*jB.w;
  vec3 n=abs(d)*normal+sign(d)*(g.x*r1+g.y*r2);float l=length(n);if(l>1e-9)normal=normalize(mix(normal,n/l,.9));
  vec3 v=fwidth(normal);roughnessFactor=sqrt(min(1.,roughnessFactor*roughnessFactor+min(.45,dot(v,v)*.9)));}
 #include <clearcoat_normal_fragment_begin>`)
-      .replace("vec3 totalDiffuse =",`
+      .replace("vec3 totalDiffuse =",(O.comun?"":golOscuro("jGo"))+`
 #if NUM_DIR_LIGHTS > 0
  if(jA.w>0.&&jPla>.01){float q=0.;for(int i=0;i<NUM_DIR_LIGHTS;i++){q+=max(0.,dot(-normal,directionalLights[i].direction))*dot(directionalLights[i].color,vec3(.33));}
   totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.98,.86)*min(q,1.6)*jA.w*jPla*(.5+.8*jG.g);}

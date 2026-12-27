@@ -5,11 +5,21 @@
    Números en CONFIG.golpes. Se carga antes de jefes-piel.js y pesadillas-vista.js, que usan GOLPE_GLSL. Solo navegador. Script clásico. */
 "use strict";
 const GOLPE_N=4,GOLPE_NJ=8; // heridas que recuerda cada criatura y cada jefe
-// herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un hoyo oscuro
-const GOLPE_GLSL=`vec2 golUna(vec3 p,vec4 w){if(w.w<=0.)return vec2(0.);vec3 q=(p-w.xyz)/w.w;if(q.y<0.)q.y*=.45;float d=length(q);if(d>1.4)return vec2(0.);
- float n=sin(q.x*7.+q.y*3.)*sin(q.y*6.-q.z*4.)*sin(q.z*7.+q.x*2.);d+=n*.3;return vec2(1.-smoothstep(.55,.95,d),1.-smoothstep(.12,.3,d));}
+// herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: piel abierta · z: orilla rota (+) o hueco (-) · w: relieve en unidades del modelo
+const GOLPE_GLSL=`vec4 golUna(vec3 p,vec4 w){if(w.w<=0.)return vec4(0.);vec3 q=(p-w.xyz)/w.w,s=q;if(s.y<0.)s.y*=.45;float e=length(q),d=length(s);if(d>1.4)return vec4(0.);
+ float n=sin(q.x*7.+q.y*3.)*sin(q.y*6.-q.z*4.)*sin(q.z*7.+q.x*2.),m=sin(q.x*17.-q.y*11.)*sin(q.y*19.+q.z*13.)*sin(q.z*15.-q.x*9.);d+=n*.3+m*.1;float t=e+n*.2;e=t+m*.1;
+ float h=(e-.44)/.075,k=(t-.46)/.14,b=1.-smoothstep(.16,.38,e);return vec4(1.-smoothstep(.55,.95,d),1.-smoothstep(.42,.5,e),exp(-h*h)-b,w.w*.05*(exp(-k*k)-1.5*(1.-smoothstep(.0,.46,t))));}
+vec4 golJunta(vec4 a,vec4 b){return vec4(max(a.xy,b.xy),b.z<-.1||a.z<-.1?min(a.z,b.z):max(a.z,b.z),abs(b.w)>abs(a.w)?b.w:a.w);} // dos heridas que se tocan: manda el hueco
+vec3 golCarne(vec3 c,vec3 p,vec4 h,float r){float f=.5+.5*sin(p.x*r+3.*sin(p.y*r*.31)+p.z*r*.7),g=clamp(-h.z,0.,1.),o=clamp(h.z,0.,1.);
+ c=mix(c,c*vec3(.26,.04,.04)+vec3(.035,.002,.002),h.x*.9);c=mix(c,mix(mix(vec3(.15,.014,.013),vec3(.27,.06,.045),f*f),mix(vec3(.004,.0005,.0005),vec3(.05,.009,.008),f*f*f),g),h.y);return mix(c,vec3(.3,.13,.11)*(.7+.6*f),o*.6);}
+vec3 golRelieve(vec3 n,float z,vec3 p){vec3 a=dFdx(p),b=dFdy(p),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 v=abs(d)*n+sign(d)*(dFdx(z)*r1+dFdy(z)*r2);float l=length(v);return l>1e-9?normalize(mix(n,v/l,.9)):n;}
 `;
-const golpeMancha=t=>`diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.2,.016,.014),vec3(.03,.004,.004),${t}.y),${t}.x*.94);`;
+// el hueco no refleja: con brillo se veía gris en vez de hondo. h: cómo se llama la herida en ese shader
+const golOscuro=h=>`{float k=1.-.95*clamp(-${h}.z,0.,1.);reflectedLight.directSpecular*=k;reflectedLight.indirectSpecular*=k;
+#ifdef USE_CLEARCOAT
+material.clearcoat*=k;
+#endif
+}`;
 const GOLPE=(function(){
   const S=CONFIG.golpes,[_p,_q,_r,_o,_d,_c]=Array.from({length:6},()=>new THREE.Vector3()),[_M,_I,_T]=Array.from({length:3},()=>new THREE.Matrix4()),_Q=new THREE.Quaternion(),_Z=new THREE.Vector3();
   // por dónde se corta cada una (hueso del corte) · viva: brazos que puede perder sin morir, porque no los usa para pegar
@@ -60,9 +70,9 @@ const GOLPE=(function(){
       const K=m.K;if(!K||!K.V||!m.ini)return null;const V=K.V;e.g.updateMatrixWorld(true);
       if(!busca(V.geo,matPes(K),_q,_c,0.14))return null;if(gx!==undefined)_c.set(gx,0,gz).normalize();
       if(V.piel)jefeHiere(m,V.piel,RES,(0.12+0.08*F)/RES.k);
-      else hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.045+0.035*F)/RES.k,0.2);
+      else hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.035+0.075*F)/RES.k,0.26);
       if(filo&&!V.piel){_I.copy(K.B[RES.i].matrixWorld).invert();_d.copy(_c).addScaledVector(_q.copy(RES.w).sub(camera.position).normalize(),-_c.dot(_q)).normalize().transformDirection(_I);const L=0.05+0.035*F; // el filo deja un tajo, no un hoyo: la herida se alarga por donde pasó
-        for(const k of [-1,1])hiere(m.her,GOLPE_N,_p.copy(RES.r).addScaledVector(_d,k*L/RES.k),(0.026+0.02*F)/RES.k,0.12);}
+        for(const k of [-1,1])hiere(m.her,GOLPE_N,_p.copy(RES.r).addScaledVector(_d,k*L/RES.k),(0.04+0.028*F)/RES.k,0.15);}
       dobla(e,m,K,RES.i,F*(e.grande?0.3:1)*(gx!==undefined?S.fierro:1),w,t,gx!==undefined||F>1.4);
       m.ult={t,i:RES.i,dmg,cab,filo,d:_c.clone()};vivo(e,m,K,RES.i,w,dmg,filo);
     }else{
@@ -88,18 +98,18 @@ const GOLPE=(function(){
     if(lim>=0){const L=g.L[lim]||(g.L[lim]=[0,0,0,0,0,0,0]);L[3]+=lx*F*3.4;L[4]+=F*1.1;L[5]+=lz*F*3.4;L[6]+=w;if(P.L[lim][3]!==null)g.c[5]-=F*0.9;} // brazo: la mano se le va · pierna: se le hunde ese lado
     else for(let k=1;b&&b!==K.raiz&&n<4;b=b.parent){const h=V.nom[K.B.indexOf(b)];if(!h||h[0]==="x")continue;
       const r=g.s[h]||(g.s[h]=[0,0,0,0,0,0]);r[3]+=lz*F*4.6*k;r[5]-=lx*F*4.6*k;r[4]+=(Math.random()-0.5)*F*3*k;k*=0.5;n++;}
-    const junto=lim<0&&e.pes.k==="apretados"?tres(g,V.nom[i],lx,lz,F):1; // de los tres, se dobla el que recibió y a los otros los arrastra
+    const junto=lim<0&&e.pes.k==="apretados"?tres(g,V.nom[i],lx,lz,F,seco):1; // de los tres, se dobla el que recibió y a los otros los arrastra
     g.c[3]+=lz*F*0.55*junto;g.c[4]-=lx*F*0.55*junto;
     if(seco){g.bl=0.5;for(const b in g.s)for(let j=0;j<3;j++)g.s[b][j]=clamp(g.s[b][j]+g.s[b][j+3]*0.018,-0.34,0.34);for(let j=0;j<2;j++)g.c[j]+=g.c[j+3]*0.015;} // con un fierro o un tiro fuerte cede en el mismo cuadro del golpe, y se demora más en volver
     g.ac=Math.max(0,g.ac-(t-g.t)*S.tropieza.baja)+w;g.t=t;
     if(g.ac>=S.tropieza.vida&&t>g.sig&&!e.grande){g.ac=0;g.sig=t+S.tropieza.cada;const k=e.pes.acc==="anda"?1:0.45;g.c[3]+=lz*4.2*k;g.c[4]-=lx*4.2*k;g.c[5]-=1.5*k;pesOye(e,"grunido",1);} // trastabilla; si ya está atacando, menos, para que el aviso se siga leyendo
   }
   // los Apretados son tres personas: la golpeada se quiebra por la cintura y la cabeza le llega tarde; las otras dos aguantan el tirón un instante después, para el otro lado
-  function tres(g,h,lx,lz,F){
-    const de=/[LCR]$/.exec(h);if(!de)return 1;const em=(b,x,y,z)=>{const r=g.s[b]||(g.s[b]=[0,0,0,0,0,0]);r[3]+=x;r[4]+=y;r[5]+=z;},f=Math.min(F,1.6),T=S.tres;
+  function tres(g,h,lx,lz,F,seco){
+    const de=/[LCR]$/.exec(h);if(!de)return 1;const em=(b,x,y,z)=>{const r=g.s[b]||(g.s[b]=[0,0,0,0,0,0]);r[3]+=x;r[4]+=y;r[5]+=z;},f=Math.min(F,1.6),T=S.tres,O=T.otros*(seco?1:T.leve);
     for(const l of "LCR"){const q=l===de[0];
       if(q){em("ab"+l,lz*f*T.quiebra,0,-lx*f*T.quiebra);g.tarde.push({t:0.05,b:"ca"+l,v:[-lz*f*T.cabeza,(Math.random()-0.5)*f*T.cabeza,lx*f*T.cabeza]});}
-      else{const a="LCR".indexOf(l)<"LCR".indexOf(de[0])?1:-1,r=0.7+0.6*Math.random();g.tarde.push({t:0.05+0.06*Math.random(),b:"ab"+l,v:[lz*f*T.otros*r,a*f*T.otros*0.7,-a*f*T.otros*r]},{t:0.11+0.06*Math.random(),b:"ca"+l,v:[-lz*f*T.otros*r,a*f*T.otros*1.5,a*f*T.otros*0.8]});}}
+      else{const a="LCR".indexOf(l)<"LCR".indexOf(de[0])?1:-1,r=0.7+0.6*Math.random();g.tarde.push({t:0.02+0.05*Math.random(),b:"ab"+l,v:[lz*f*O*r,a*f*O*0.7,-a*f*O*r]},{t:0.07+0.06*Math.random(),b:"ca"+l,v:[-lz*f*O*r,a*f*O*1.5,a*f*O*0.8]});}}
     return T.junto;
   }
   const paso=(r,j,k,c,dt,tope)=>{r[j+3]+=(-k*r[j]-c*r[j+3])*dt;r[j]=clamp(r[j]+r[j+3]*dt,-tope,tope);};

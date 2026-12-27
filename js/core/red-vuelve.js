@@ -4,7 +4,7 @@
 "use strict";
 const VUELVE={llave:"",dir:"",hasta:0,callado:0,veces:0,reloj:null,k:0,usos:[],avisos:[]}; // llave: secreto que da el servidor al entrar · callado: segundos sin noticias · veces: las que volvió · k: último paso que me llegó
 // usos: lo que hice y no sé si llegó, [número del comando con que viajó, acciones]
-const redSolo=()=>red.jugadores.every(j=>j.id===red.id||j.aus); // los que se cortaron no cuentan: nadie más puede levantarme
+const redSolo=()=>red.jugadores.every(j=>j.id===red.id||j.aus); // los que se cortaron no cuentan
 function redAnota(m){const n=m.c&&m.c.length?m.c[m.c.length-1][0]:0;VUELVE.usos.push([n,m.u]);if(VUELVE.usos.length>200)VUELVE.usos.shift();}
 
 // recién adentro. Un wifi que se va no avisa: sin noticias por un rato, se da por cortada. Se cuenta de a un segundo: si lo que se pegó fue esta página, no suma
@@ -63,6 +63,7 @@ function redVuelve(ws,m){
   if(m.hora)CICLO.sincroniza(...m.hora);
   if(m.noc)nocheVe(m.noc,true);
   $("redCaida").hidden=true;
+  redPausa(); // volvió con la ventana escondida: que el mundo siga esperando
 }
 function redSeFue(){
   clearInterval(VUELVE.reloj);
