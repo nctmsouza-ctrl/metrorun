@@ -81,7 +81,7 @@ const salDonde=t=>/ para tu /.test(t)?": taller":": alijo";
 function salSirve(id){
   const m=SAL.metas.find(m=>m.pide[id])||hayOficio(ciclo.alijo,"mecanico")&&salMod(id);
   const para=m&&m.nombre.replace(/^(\S+) de \d.*/,(t,a)=>(a==="Alijo"?"un ":"una ")+a.toLowerCase()+" más grande"),y=m&&salLlevo(id)>=m.pide[id];
-  return[backpack.items[id].name,!m?"Al alijo":Object.keys(m.pide).every(k=>salLlevo(k)>=m.pide[k])?"Ya alcanza"+salDonde(m.nombre):(y?"Completo":salLlevo(id)+" de "+m.pide[id])+" para "+para.replace(/^Encargo/,"el encargo")];
+  return[backpack.items[id].name,!m?"Con esto tienes "+salLlevo(id):Object.keys(m.pide).every(k=>salLlevo(k)>=m.pide[k])?"Ya alcanza"+salDonde(m.nombre):(y?"Completo":salLlevo(id)+" de "+m.pide[id])+" para "+para.replace(/^Encargo/,"el encargo")];
 }
 // lo próximo del traje; la ropa, solo si queda cerca: una meta a veinte niveles desanima
 const salTraje=()=>{const k=habProxima(prog.voc,nivelTraje());if(k&&prog.trajes[prog.voc])return HAB[prog.voc][k].nombre+" con el traje en nivel "+HAB.nivel[k];const n=CONFIG.trajes.niveles.find(n=>n>nivelTraje());return n&&n-nivelTraje()<=VOL_.cierre.cerca?"Ropa nueva con el traje en nivel "+n:"";};
@@ -126,7 +126,7 @@ function salToma(titulo,L,pie,r=0){ // r: la racha, si viene del baúl
 }
 // un cuadro (lo llama el bucle)
 function updSalida(dt){
-  if(!started||!ciclo.on)return;updReservas();updHoja();
+  if(!started||!ciclo.on)return;updReservas();updHoja();updCaja();
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
   if(!TRIUNFO.hidden&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){TRIUNFO.hidden=true;SALIDA.hidden=false;datoDice();} // Rubén habla del dato justo cuando aparece
   // una cosa a la vez: de espaldas a la compuerta manda el panel; de frente, el cartón que ya dice lo mismo
