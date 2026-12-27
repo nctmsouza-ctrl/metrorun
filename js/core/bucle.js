@@ -136,7 +136,8 @@ function frame(now){
   // mientras el menú se abre, el mundo se dibuja 1 de cada 8 cuadros para dejar cargados sus materiales; después descansa (inicio-escena.js)
   // y mientras se preparan los programas de la calle no se dibuja: esperarlos detendría la página
   const listo=mundoListo();
-  if(started?listo||!introEspera():listo&&(!vistaPrevia.cubre||++vistaPrevia.salto%(PUERTA.falta?2:8)===0)){if(started?introEspera():vistaPrevia.cubre)cuida("dibujo",puertaDeAPocos,()=>started?introEnsaya(()=>renderPost(dt)):renderPost(dt));else cuida("dibujo",renderPost,dt);}
+  const tapa=started&&puertaEntrada();
+  if(started?tapa?PREP.post:listo||!introEspera():listo&&(!vistaPrevia.cubre||++vistaPrevia.salto%(PUERTA.falta?2:8)===0)){if(started?tapa||introEspera():vistaPrevia.cubre)cuida("dibujo",puertaDeAPocos,()=>started?introEnsaya(()=>renderPost(dt)):renderPost(dt),tapa?CONFIG.mundo.entradaPaso:undefined);else cuida("dibujo",renderPost,dt);}
   vistaPrevia.cuadro(dt); // encima, el andén del menú
 }
 requestAnimationFrame(frame);
