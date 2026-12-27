@@ -150,7 +150,7 @@ vec2 cabG(vec2 u){vec2 e=1./cabS;float x=cabL(u+e*vec2(1.,.333))-cabL(u-e*vec2(1
 void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){
  vec3 t=cabTx/cabM;float l=dot(t,vec3(.35,.5,.15));t=mix(t,vec3(.92,.85,.84)*(.94+.12*caN(caP.xy*900.)),smoothstep(.15,.6,caPl)*smoothstep(1.02,.8,l));vec3 p=caP.xyz; // párpado cerrado: la foto trae ahí el ojo abierto
  float cu=smoothstep(1.352,1.325,p.y);t=mix(t,vec3(1.),cu*.85);
- float pe=smoothstep(1.525,1.555,p.y+.55*max(0.,.055-p.z)*step(1.475,p.y))*smoothstep(1.,.72,l);c=ojP*t;c=mix(c,cabH*(.55+.6*l),pe*.8); // raíces del color de su pelo
+ float pe=smoothstep(1.525,1.555,p.y+.55*max(0.,.055-p.z)*smoothstep(1.42,1.57,p.y))*smoothstep(1.,.72,l);c=ojP*t;c=mix(c,cabH*(.55+.6*l),pe*.8); // raíces del color de su pelo
  if(caRz<.026){vec2 q=vec2(atan(p.x,max(p.z,.001))*.085,p.y);float oj=step(0.,p.z)*smoothstep(.064,.034,abs(p.x))*smoothstep(1.538,1.505,p.y)+smoothstep(.070,.077,abs(p.x))*smoothstep(1.505,1.485,p.y),ra=caRz+.004*(caN(q*300.)-.5)+.026*oj;
   float la=smoothstep(.052,.062,abs(q.x))*smoothstep(1.54,1.52,p.y),co=0.,s=0.,e=caPx*2100.,rr=max(caRz,0.)+.026*oj;
   for(int j=0;j<3;j++){float n=float(j),cu=(n-1.)*.45*rr+.00035*sin(rr*700.+n*2.+q.x*90.);vec2 h=caHebra(mix(q.x,p.y,la)+cu,2100.,n+20.);float L=mix(.003,.017,h.y*h.y),w=.44*(1.-rr/L);co=max(co,smoothstep(w+e*.5+.02,w-e*.5-.02,h.x)*step(.0,w));s=max(s,h.y);}

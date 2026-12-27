@@ -211,6 +211,7 @@ function peloArma(g,{pos,nor,uv,col,ski,ix}){
 function peloPone(g,id){
   const Q=peloPartes(g,id),bi=V=>{let y=0,z=0;for(const i of V){y+=g.attributes.position.array[i*3+1];z+=g.attributes.position.array[i*3+2];}return z/V.length<-0.06&&V.length<400&&caraLugar(id).y(y/V.length)<1.45;};
   if(corteDe(id)){const c=new Set();const nb=Q&&g.userData.cabeza?Q.partes.findIndex(bi):-1;for(const V of Q?Q.partes:[])if(nb>=0||!bi(V))for(const i of V){c.add(i);g.attributes.cvCara.setW(i,2);}if(cortePone(g,id,Q||peloPartes(g,id,true),c)&&Q){if(nb>=0){peloArma(g,bigoteNace(g,id,CARAS_TABLA[id][2][nb]));return;}Q.partes=Q.partes.filter(bi);}}
+  else if(g.userData.cabeza){const q=Q||peloPartes(g,id,true);if(q)corteGorro(g,q.encima,corteCentro(id),g.userData.cabeza);} // sin corte (pelados): igual hay que calzar el gorro
   if(!Q||!Q.partes.length)return;const F=CONFIG.caras.pelo,L=caraLugar(id),A=g.attributes.position.array,si=g.attributes.skinIndex.array;
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
   const centro=new THREE.Vector3(0,L.vuelve(1.485),0.012),cor=new THREE.Vector3(0.006,L.vuelve(1.6),0.04),v=(x,y,z)=>new THREE.Vector3(x,y,z);
