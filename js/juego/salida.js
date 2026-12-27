@@ -65,10 +65,11 @@ function salidaCierra(s){
   if(!cuenta){toast("DE VUELTA EN PM-01","#83ffd7");return;}
   const d={lvl:salNivel(s.xp),seg:s.t,xp,bono,kg,r:prog.sal.r,sube:prog.sal.r>r,bajas:prog.kills-(s.k??prog.kills),pend:(A.pend||[]).length-(s.p??0),trae:salTrae(s.stock)};salidaMuestra(d);recibeLlega(d);
 }
+const salVale=id=>CONFIG.inventario.valor[id]?.vale||(CONFIG.inventario.rareza[id]||0)*20,salOrden=(a,b)=>salVale(b[0])-salVale(a[0]); // [id, cuántos], lo mejor primero
 // lo mejor de lo que se trae y no se llevaba al salir
 function salTrae(antes){
-  if(!antes)return[];const M=new Map(antes),V=CONFIG.inventario.valor,R=CONFIG.inventario.rareza;
-  return backpack.exportState().stock.map(([id,q])=>[id,q-(M.get(id)||0)]).filter(([id,q])=>q>0&&!CONFIG.municion[id]).sort((a,b)=>(V[b[0]]?.vale||(R[b[0]]||0)*20)-(V[a[0]]?.vale||(R[a[0]]||0)*20)).slice(0,3);
+  if(!antes)return[];const M=new Map(antes);
+  return backpack.exportState().stock.map(([id,q])=>[id,q-(M.get(id)||0)]).filter(([id,q])=>q>0&&!CONFIG.municion[id]).sort(salOrden).slice(0,3);
 }
 // para qué sirve lo traído: la meta más cercana que lo pide y cuánto se lleva de eso; si ninguna, lo que Nacho le hace al arma
 // la primera modificación que pide eso y que le sirve a un arma que llevas
@@ -85,11 +86,13 @@ function salSirve(id){
 const salTraje=()=>{const k=habProxima(prog.voc,nivelTraje());if(k&&prog.trajes[prog.voc])return HAB[prog.voc][k].nombre+" con el traje en nivel "+HAB.nivel[k];const n=CONFIG.trajes.niveles.find(n=>n>nivelTraje());return n&&n-nivelTraje()<=VOL_.cierre.cerca?"Ropa nueva con el traje en nivel "+n:"";};
 // el nivel que daba esa XP juntada, para saber si en la salida se subió
 const salNivel=xp=>{let l=1;while(xp>=need(l))xp-=need(l++);return l;};
+/* piezas del panel, también para la mochila perdida (perdida-vista.js) */
+const salEl=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e;};
+// pie(id): dos líneas debajo del dibujo, [qué, cuánto]
+const salCosas=(L,c,pie)=>{const p=salEl("p","",c);for(const [id,q] of L){const o=salEl("em"),k=salEl("i");k.style.backgroundImage="url(img/objetos/"+id+".webp)";k.title=backpack.items[id].name;o.append(k);if(q>1)o.append(salEl("u","×"+q));if(pie){const [a,b]=pie(id),f=salEl("figure"),t=salEl("figcaption",a);t.append(salEl("small",b,/^Ya/.test(b)?"si":""));if(/^Ya/.test(b))o.className="si";f.append(o,t);p.append(f);}else p.append(o);}return p;};
 // en dos tiempos: primero lo ganado, grande y al centro (TRIUNFO); después, a la derecha, por qué salir de nuevo (SALIDA)
 function salidaMuestra(d){
-  const n=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e;};
-  // pie(id): dos líneas debajo del dibujo, [qué, cuánto]
-  const cosas=(L,c,pie)=>{const p=n("p","",c);for(const [id,q] of L){const o=n("em"),k=n("i");k.style.backgroundImage="url(img/objetos/"+id+".webp)";k.title=backpack.items[id].name;o.append(k);if(q>1)o.append(n("u","×"+q));if(pie){const [a,b]=pie(id),f=n("figure"),t=n("figcaption",a);t.append(n("small",b,/^Ya/.test(b)?"si":""));if(/^Ya/.test(b))o.className="si";f.append(o,t);p.append(f);}else p.append(o);}return p;};
+  const n=salEl,cosas=salCosas;
   const min=Math.max(1,Math.round(d.seg/60)),falta=need(prog.lvl)-prog.xp,subio=prog.lvl>d.lvl,gana="+"+(d.xp+d.bono)+" XP";
   // la línea va de un nivel al otro, como el recorrido del letrero del lugar, y se llena con lo de esta salida
   const via=n("div","","via"),i=n("i"),pc=x=>clamp(x*100,0,100)+"%",va=pc(prog.xp/need(prog.lvl));i.style.width=va;via.append(i,n("b",prog.lvl),n("b",prog.lvl+1));

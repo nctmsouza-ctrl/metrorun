@@ -12,23 +12,33 @@ const VR_SUELO={1:["VR_BAL",VR.COL.vereda],2:["VR_PAS",VR.COL.pasto],3:["VR_TIE"
 const VR_TRIZ={value:null};
 const VR_RUIDO="uniform sampler2D uTriz;\nfloat vrH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}\nfloat vrN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vrH(i),vrH(i+vec2(1,0)),f.x),mix(vrH(i+vec2(0,1)),vrH(i+vec2(1,1)),f.x),f.y);}\n";
 function vrSombrea(m,defs,color,fin){
-  m.defines=Object.assign(m.defines||{},defs);
-  m.onBeforeCompile=s=>{s.uniforms.uTriz=VR_TRIZ;s.fragmentShader=VR_RUIDO+s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\nvec2 vrM=vUv*VR_M;float vrMoja=0.;vec2 vrInc=vec2(0.);\n"+color)
-    .replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor-vrMoja,.12,1.);")
-    .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(vrInc.x,0.,vrInc.y,0.)).xyz);")+(fin||"");};
+  m.defines=Object.assign(m.defines||{},{VR_OFF:"0."},defs);
+  m.onBeforeCompile=s=>{s.uniforms.uTriz=VR_TRIZ;const ag=/vrAg=/.test(color);if(ag)aguaUniformes(s);s.fragmentShader=VR_RUIDO+(ag?AGUA_GOTA:"")+s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\nvec2 vrM=vUv*VR_M+VR_OFF;float vrMoja=0.,vrAg=0.;vec2 vrInc=vec2(0.);float vrLiso=0.;\n"+color)
+    .replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor-vrMoja,.12,1.);roughnessFactor=mix(roughnessFactor,.04,vrAg);")
+    .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\nnormal=normalize(mix(normal,normalize(vNormal),vrLiso)+(viewMatrix*vec4(vrInc.x,0.,vrInc.y,0.)).xyz);"+(ag?"if(vrAg>.0){vec2 o=agLluvia(vrM,length(vViewPosition));normal=normalize(mix(normal,(viewMatrix*vec4(o.x,1.,o.y,0.)).xyz,vrAg));}":""))+(fin||"");
+    if(ag)s.fragmentShader=s.fragmentShader.replace("#include <fog_fragment>","#include <fog_fragment>\ngl_FragColor.a=1.-vrAg;");}; // el alfa lo lee reflejo.js
   if(!VR_TRIZ.value){const t=VR_TRIZ.value=new THREE.Texture(mkCanvas(2,2));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;const im=new Image();im.onload=()=>{t.dispose();t.image=im;t.needsUpdate=true;};im.src="img/tex/suelos/trizaduras.jpg";}
   m.customProgramCacheKey=()=>color;return m;
 }
 // pastelones: tono e inclinación por pieza; uno de cada doce trizado, alguno oscuro y húmedo; mugre ancha encima
 const VR_GL_BAL=`vec2 vrC=floor(vrM/VR_P),vrF=fract(vrM/VR_P)-.5;float a=vrH(vrC),b=vrH(vrC+17.3);
 float vL=dot(texture2D(map,vUv).rgb,vec3(.333)),jn=1.-smoothstep(.06,.26,vL);diffuseColor.rgb*=.9+.18*a;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,1.,.93),step(.6,b));
+// a tramos la junta quedó rellena de polvo y se borra: así la cuadrícula no se lee pareja en toda la cuadra
+float ll=smoothstep(.36,.62,vrN(vrM*.31+21.)*.7+vrN(vrM*1.4+2.)*.3);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv,6.).rgb*diffuse*(.86+.16*a),jn*ll*.8);jn*=1.-.85*ll;
 // en las juntas hay tierra, y a manchones musgo; donde se junta el barro el pastelón casi no se distingue
 vec3 vT=vec3(.34,.28,.2)*(.7+.6*vrN(vrM*6.));vT=mix(vT,vec3(.17,.2,.08),smoothstep(.5,.7,vrN(vrM*.45+60.)));diffuseColor.rgb=mix(diffuseColor.rgb,vT,jn*.85);
 float bar=smoothstep(.56,.76,vrN(vrM*.21+11.)*.65+vrN(vrM*1.3+3.)*.25+vrN(vrM*5.)*.1);diffuseColor.rgb=mix(diffuseColor.rgb,vT*1.15,bar*.75);
 if(b>.91){vec2 d=vec2(cos(a*6.28),sin(a*6.28));float q=abs(dot(vrF,d)+(vrN(vrM*9.)-.5)*.22);diffuseColor.rgb*=.3+.7*smoothstep(.008,.03,q);}
+// parches de cemento de los arreglos, cada uno tapa varios pastelones; y pastelones que se sacaron: queda el hoyo de tierra, con sombra en dos bordes
+vec2 pC=floor(vrC/vec2(6.,5.)),pF=vrC-pC*vec2(6.,5.)+vrF+.5,p0=floor(vec2(vrH(pC+5.1),vrH(pC+8.7))*2.),p1=p0+2.+floor(vec2(vrH(pC+2.3),vrH(pC+3.9))*2.99),pD=min(pF-p0,p1-pF);
+float pa=step(.8,vrH(pC+31.7))*smoothstep(-.02,.05,min(pD.x,pD.y)+(vrN(vrM*7.)-.5)*.16);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.73,.69)*(.7+.36*vrN(vrM*1.1+4.)+.2*vrN(vrM*17.)),pa*.95);
+float su=step(.9,vrH(vrC+51.9)-.14*step(vrN(vrC*.23+7.),.56))*(1.-pa),bo=min(.5-abs(vrF.x),.5-abs(vrF.y)),so=smoothstep(.0,.16,min(vrF.x+.5,vrF.y+.5));
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.42,.33)*(.55+.4*vrN(vrM*3.1+6.)+.4*vrN(vrM*23.))*(.35+.65*so),su*smoothstep(.02,.05,bo+(vrN(vrM*13.)-.5)*.05));vrLiso=max(pa*.95,ll*.6);
 float g=vrN(vrM*.16)*.6+vrN(vrM*.7+9.)*.4;diffuseColor.rgb*=mix(1.12,.62,smoothstep(.42,.8,g));
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.86,.58),smoothstep(.62,.85,vrN(vrM*.33+40.))*.35);
-vrMoja=smoothstep(.55,.8,g)*.28;vrInc=(vec2(a,b)-.5)*.075;`;
+float pz=vrN(vrM*.23+140.)*.55+vrN(vrM*.8+33.)*.3+vrN(vrM*2.9+9.)*.15+jn*.05-(vL-.5)*.06,pl=smoothstep(.994,.9992,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
+vrAg=smoothstep(VR_AGUA,VR_AGUA+.03,pz)*pl;float hum=smoothstep(VR_AGUA-.12,VR_AGUA,pz)*pl;diffuseColor.rgb*=1.-.35*hum-.2*vrAg;
+vrMoja=max(smoothstep(.55,.8,g)*.2,hum*.4);vrInc=(vec2(a,b)-.5)*.075;`;
 // pasto: manchones secos y peladuras de tierra
 const VR_GL_PAS=`float a=vrN(vrM*.22)*.6+vrN(vrM*1.1+5.)*.4;float l=dot(diffuseColor.rgb,vec3(.33));
 diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(1.34,1.1,.66),smoothstep(.4,.62,a)*.8);diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(1.12,.94,.74)*.86,smoothstep(.6,.72,a));
@@ -47,7 +57,20 @@ vec3 t1=texture2D(uTriz,vrM*.21).rgb,t2=texture2D(uTriz,vec2(vrM.y,-vrM.x)*.13+.
 float gr=clamp(t1.r*smoothstep(.45,.57,vrN(vrM*.17+90.))*1.3+t2.r*smoothstep(.53,.63,vrN(vrM*.09+30.))+smoothstep(.25,.8,t2.g)*smoothstep(.42,.6,vrN(vrM*.12+50.)),0.,1.);diffuseColor.rgb*=1.-.72*gr;
 // donde está partida se junta tierra
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.1,.075),smoothstep(.55,.85,vrN(vrM*.17+90.)*.7+vrN(vrM*1.9)*.3)*.4);
-vrMoja=smoothstep(.56,.8,n)*.3-gr*.2;vrInc=vec2(vrN(vrM*.8)-.5,vrN(vrM*.8+31.)-.5)*.05;`;
+// agua empozada: llena lo hundido y deja afuera las piedras; alrededor, un ruedo mojado y oscuro. En pendiente no se junta
+float vL=dot(texture2D(map,vUv).rgb,vec3(.333)),pz=vrN(vrM*.17+140.)*.55+vrN(vrM*.61+33.)*.3+vrN(vrM*2.3+9.)*.15-(vL-.5)*.05+gr*.03,pl=smoothstep(.994,.9992,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
+vrAg=smoothstep(VR_AGUA,VR_AGUA+.045,pz)*pl;float hum=smoothstep(VR_AGUA-.17,VR_AGUA+.01,pz)*pl;diffuseColor.rgb*=1.-.42*hum-.23*vrAg;
+// lo húmedo tiene los poros llenos: se alisa y brilla parejo. Con el relieve entero, cada piedra daba un destello y de lejos se veía grano blanco y negro
+vrLiso=max(hum*.8,smoothstep(4.,24.,length(vViewPosition))*.55);
+vrMoja=hum*hum*.4-.2*(1.-hum)-gr*.2*(1.-hum);vrInc=vec2(vrN(vrM*.8)-.5,vrN(vrM*.8+31.)-.5)*.05;`;
+// pisos de la plaza (agregado y pastelón pardo): polvo y barro a manchones, regueros, grietas de foto y agua en lo plano. Sin esto, al sol se veían blancos y parejos
+const VR_GL_PLA=`float vL=dot(texture2D(map,vUv).rgb,vec3(.333)),g=vrN(vrM*.13+5.)*.55+vrN(vrM*.55+9.)*.3+vrN(vrM*2.1)*.15,l=dot(diffuseColor.rgb,vec3(.33));
+diffuseColor.rgb*=mix(.96,.5,smoothstep(.36,.68,g));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.25,.18)*(.5+l),smoothstep(.55,.75,vrN(vrM*.21+70.)*.7+vrN(vrM*1.7+3.)*.3)*.6);
+diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.66,.78,.5),smoothstep(.58,.76,vrN(vrM*.29+40.)*.75+vrN(vrM*4.)*.25)*.6);
+vec3 t1=texture2D(uTriz,vrM*.17).rgb,t2=texture2D(uTriz,vec2(vrM.y,-vrM.x)*.11+.37).rgb;float gr=clamp(t1.r*smoothstep(.5,.62,vrN(vrM*.15+90.))+smoothstep(.25,.8,t2.g)*smoothstep(.4,.6,vrN(vrM*.1+50.)),0.,1.);diffuseColor.rgb*=1.-.6*gr;
+float pz=vrN(vrM*.19+140.)*.55+vrN(vrM*.7+33.)*.3+vrN(vrM*2.6+9.)*.15+gr*.03-(vL-.5)*.05,pl=smoothstep(.994,.9992,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
+vrAg=smoothstep(VR_AGUA,VR_AGUA+.03,pz)*pl;float hum=smoothstep(VR_AGUA-.13,VR_AGUA,pz)*pl;diffuseColor.rgb*=1.-.38*hum-.2*vrAg;vrMoja=hum*.4-.12*(1.-hum);`;
+const vrPlaza=()=>{for(const [k,a] of [["PZ_AGR",0.03],["PZ_PAR",0.03],["PZ_HOR",0.08],["PZ_BAL",0.05]])vrSombrea(MATB[k],{VR_M:PZ_ESC[k].toFixed(2),VR_AGUA:(CONFIG.mundo.reflejo.charcos+a).toFixed(3)},VR_GL_PLA);}; // la llama pzMateriales
 function vrMateriales(){
   if(SIN_DIBUJO||MATB.VR_BAL)return;const R=aRand(8831),r=(a,b)=>a+(b-a)*R();avMateriales();
   const grano=(x,S,n,a,b,o)=>{for(let i=0;i<n;i++){x.fillStyle=pzGris(R()<0.5?a:b,r(o*0.3,o));x.fillRect(R()*S,R()*S,r(1,2.8),r(1,2.8));}};
@@ -58,7 +81,7 @@ function vrMateriales(){
         x.strokeStyle=pzGris(112,0.5);x.lineWidth=7;x.strokeRect(i*t+4,j*t+4,t-8,t-8);x.restore();
         for(let q=0;q<3;q++)if(R()<0.4){const a=i*t+(R()<0.5?6:t-6),b=j*t+r(8,t-8);x.fillStyle=pzGris(78);x.beginPath();for(let e=0;e<7;e++)x.lineTo(a+Math.cos(e*0.9)*r(3,13),b+Math.sin(e*0.9)*r(4,17));x.fill();}}
     grano(x,S,15000,50,240,0.22);for(let i=0;i<190;i++){x.fillStyle=pzGris(70,r(0.3,0.8));x.beginPath();x.arc(R()*S,R()*S,r(1,3.2),0,6.3);x.fill();}
-  },{strength:4.4,ns:1.15,roMin:0.38,roMax:0.92,puddles:0.26,env:1.15}),{VR_M:"2.",VR_P:"vec2(.5)"},VR_GL_BAL);PZ_ESC.VR_BAL=2;
+  },{strength:4.4,ns:1.15,roMin:0.38,roMax:0.92,puddles:0.26,env:1.15}),{VR_M:"2.",VR_P:"vec2(.5)",VR_AGUA:CONFIG.mundo.reflejo.vereda.toFixed(3)},VR_GL_BAL);PZ_ESC.VR_BAL=2;
   // pasto corto y ralo: briznas en manojos (1,8 m por lado)
   MATB.VR_PAS=vrSombrea(pzTex(512,(x,S)=>{x.fillStyle=pzGris(96);x.fillRect(0,0,S,S);grano(x,S,5000,50,150,0.4);x.lineCap="round";
     for(let i=0;i<900;i++){const a=R()*S,b=R()*S,g=R()*6.3;for(let k=0;k<7;k++){const h=g+r(-0.9,0.9),L=r(8,24);x.strokeStyle=pzGris(r(110,236)|0,0.85);x.lineWidth=r(1.2,2.8);x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+Math.cos(h)*L*0.6,b+Math.sin(h)*L*0.6,a+Math.cos(h+0.4)*L,b+Math.sin(h+0.4)*L);x.stroke();}}
@@ -74,7 +97,9 @@ function vrMateriales(){
     for(const u of [0,S/2,S]){x.fillStyle=pzGris(40);x.fillRect(u-3,0,6,S);x.fillStyle=pzGris(120,0.5);x.fillRect(u-9,0,18,S);}
   },{strength:3.4,ns:1,roMin:0.45,roMax:0.92,env:1}),{VR_M:"2."},VR_GL_SOL);PZ_ESC.VR_SOL=2;
   // la calzada es el suelo del nivel: mismo material, con su desgaste encima
-  const m=floor.material;vrSombrea(m,{VR_M:"7."},VR_GL_ASF);m.needsUpdate=true;
+  // los parches de asfalto llevan el mismo desgaste en el mismo punto: así también se mojan. VR_OFF corre su cuenta a la del suelo
+  vrSombrea(MATB.PZ_ASF,{VR_M:PZ_ESC.PZ_ASF.toFixed(5),VR_AGUA:CONFIG.mundo.reflejo.charcos.toFixed(3),VR_OFF:`vec2(${((WW+400)/2-WCX).toFixed(3)},${((WD+400)/2+WCZ).toFixed(3)})`},VR_GL_ASF);
+  const m=floor.material;vrSombrea(m,{VR_M:"7.",VR_AGUA:CONFIG.mundo.reflejo.charcos.toFixed(3)},VR_GL_ASF);m.needsUpdate=true;
   if(typeof suelosFotos==="function")suelosFotos(); // js/mundo/suelos-fotos.js
 }
 /* ---------------- piezas ---------------- */

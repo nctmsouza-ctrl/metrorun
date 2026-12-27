@@ -94,7 +94,7 @@ function pjFachadas(){const C=PJC,E=PJ_E,N=PJ_N,M=PJ_M;
   // boca del estacionamiento: gálibo amarillo y negro, letrero en blanco y paño del nombre, apagado
   for(let n=-60.3;n<-53.7;n+=0.6)pyB("lac",E-0.1,n,E+0.02,Math.min(-53.6,n+0.6),3.55,3.8,Math.round((n+60.3)/0.6)%2?C.negro:C.amarillo);
   for(const n of [-60.3,-53.75])pyB("lac",E-0.2,n,E+0.03,n+0.15,0.15,3.8,C.amarillo);
-  pyB("lac",E,-60.2,E+0.16,-53.9,4.15,5.35,C.blanco);pyB("lac",E+0.16,-60.2,E+0.17,-53.9,4.15,4.5,C.naranjo);pyB("met",E,-59.6,E+0.25,-54.6,6.6,9.3,C.oscuro);
+  pyB("lac",E,-60.2,E+0.16,-53.9,4.15,5.35,C.blanco);pyB("lac",E+0.16,-60.2,E+0.17,-53.9,4.15,4.5,C.naranjo);pyB("met",E,-59.6,E+0.25,-54.6,6.6,9.3,C.oscuro);pjAviso("e",E+0.25,-59.6,-54.6,6.6,9.3,0x9a4a2c,617);
   pjVitrina("e",E,-45.3,-40.1,0.15,3.9,[[0.02,0.3],[0.72,0.98]],[-43.7,-41.9]);pjVitrina("e",E,-38.9,-31.9,0.15,3.9,[],[-36.4,-34.6]);pjPerfiles("e",E,-38.6,-32.2,6.3,9.9,null);
   pyCara("lac","e",E-0.03,-38.4,-32.4,6.7,9.7,C.vinilo);pyB("lac",E,-45.2,E+0.12,-40.2,4.0,4.5,C.azul);pyB("lac",E,-37.6,E+0.12,-33.2,4.05,4.5,C3(0x24406a));pyBC("met",E,-45.4,E+1.1,-40,4.6,4.72,C.oscuro);
   // ===== 5 de Abril (norte) =====
@@ -102,7 +102,7 @@ function pjFachadas(){const C=PJC,E=PJ_E,N=PJ_N,M=PJ_M;
   pyMuro("stuc","n",N,-104.6,-57.9,0,PJ_COR,VN.map(v=>[v[0],v[1],0.15,3.9]),C.panel,0.3);pjPlacas("n",N,-89.4,-58.4,5.7,PJ_COR);
   VN.forEach(([a,b],i)=>pjVitrina("n",N,a,b,0.15,3.9,i%3===2?[[0.05,0.95]]:[[0.02,0.46],[0.54,0.98]],null));
   pyB("stuc",-104.6,N,-57.9,N+0.14,4.4,5.5,C.pilar);for(const e of [-104.15,-97,-89.5,-82,-74.5,-67,-58.4])pjPilar("n",N,e,e<-89?PJ_NO-0.6:PJ_COR);
-  pyBC("met",-89.1,N-0.5,-57.9,N+0.35,PJ_COR,PJ_PAR,C.oscuro);pyB("met",-89.1,N-0.5,-57.9,N+0.45,PJ_PAR,PJ_PAR+0.12,C.negro);pyB("met",-80.6,N,-75.6,N+0.25,6.7,9.4,C.oscuro);
+  pyBC("met",-89.1,N-0.5,-57.9,N+0.35,PJ_COR,PJ_PAR,C.oscuro);pyB("met",-89.1,N-0.5,-57.9,N+0.45,PJ_PAR,PJ_PAR+0.12,C.negro);pyB("met",-80.6,N,-75.6,N+0.25,6.7,9.4,C.oscuro);pjAviso("n",N+0.25,-80.6,-75.6,6.7,9.4,0x2f6a8c,611);
   // cuerpo norponiente, más alto, con sus ventanas y el óvalo celeste desteñido (sin nombre)
   pyMuro("stuc","n",N,-104.6,-90,PJ_COR,PJ_NO,[[-96.4,-94.4,12.6,15]],C.panel,0.3);pyMuro("stuc","e",-90,-37.5,N,PJ_COR,PJ_NO,[[-37.2,-23,PJ_COR,14]],C.panel,0.3);
   pyMuro("stuc","w",-104.6,-37.5,N,0,PJ_NO,[],C.horm,0.3);pyMuro("stuc","s",-37.5,-104.6,-90,PJ_COR,PJ_NO,[],C.horm,0.3);pyMuro("stuc","s",-37.5,-104.6,PJ_W,0,PJ_COR,[],C.horm,0.3);
@@ -117,10 +117,13 @@ function pjFachadas(){const C=PJC,E=PJ_E,N=PJ_N,M=PJ_M;
   pyMuro("stuc","n",-23,-90,-66.5,PJ_F[2],PJ_T+0.7,[[-89.6,-66.9,PJ_F[2],14.2]],C.panel,0.3);pjPerfiles("n",-23,-89.6,-80.2,PJ_F[2],14.2,null);pjPerfiles("n",-23,-76.4,-66.9,PJ_F[2],14.2,null);
   for(const [a,b] of [[-89.6,-80.2],[-76.4,-66.9]]){pyB("glass",a,-23.1,b,-23.07,PJ_F[2],14.2,C.vidrio);pyCol(a,-23.15,b,-23,PJ_F[2],14.2);}
 }
-// letrero ovalado de dos caras, en blanco: P→Q da el ancho y el lado (exterior a la izquierda)
+// aviso grande de tela, rajado por el viento
+function pjAviso(s,c,a0,a1,y0,y1,col,sem){const n=s==="n",w=a1-a0-0.2;avisoPone(sem,w,y1-y0-0.2,(x,v,o)=>n?pyP3(a1-0.1-x,y0+0.1+v,c+o):pyP3(c+o,y0+0.1+v,a0+0.1+x),{papel:C3(0xbdb6a2),franja:C3(col),tinta:cmul(C3(col),0.8),sano:0.5,L:CP_SALUD});}
+// letrero ovalado de dos caras: P→Q da el ancho y el lado (exterior a la izquierda)
 function pjOvalo(P,Q,r,y,h){const l=pjLin(P,Q),m=l.L/2,N=20,pt=(a,k,d)=>l.p(m+Math.cos(a)*r*k,y+Math.sin(a)*h*k,d);
   for(let i=0;i<N;i++){const a=i/N*6.2832,b=(i+1)/N*6.2832;lq("lac",pt(b,1,0),pt(a,1,0),pt(a,0.86,0),pt(b,0.86,0),PJC.blanco);lq("lac",pt(b,0.86,0.01),pt(a,0.86,0.01),l.p(m,y,0.01),l.p(m,y,0.01),PJC.azul);
-    lq("met",pt(a,1,0),pt(b,1,0),pt(b,1,-0.35),pt(a,1,-0.35),PJC.zinc);lq("met",pt(a,1,-0.35),pt(b,1,-0.35),l.p(m,y,-0.35),l.p(m,y,-0.35),PJC.zinc);}}
+    lq("met",pt(a,1,0),pt(b,1,0),pt(b,1,-0.35),pt(a,1,-0.35),PJC.zinc);lq("met",pt(a,1,-0.35),pt(b,1,-0.35),l.p(m,y,-0.35),l.p(m,y,-0.35),PJC.zinc);}
+  if(!SIN_DIBUJO){const w=r*1.35,t=h*0.42;letrasPone(Math.round(P[0]*37+P[1]*91),w,t,PJC.blanco,null,["VIDA","SALUD"],(x,v,o)=>l.p(m+w/2-x,y-t/2+v,0.01+o*0.5));}}
 /* ---- esquina negra ochavada: arcos altos, vinilos, entrada principal y entrada por Pajaritos ---- */
 function pjEsquina(){const C=PJC,K=C.negro,top=11.2,alto=12.9,lado=(P,Q)=>pjLin(P,Q).L;
   // paño claro entre la fachada norte y el pabellón: cortina lateral de servicio
@@ -205,12 +208,9 @@ function pjTechos(){const C=PJC,T=PJ_T,c=[-75,-48],r=6.5;
 }
 /* ---- vereda de Pajaritos: tres palmeras en sus jardineras, a unos 7 m de los árboles de la calle (que pone maipu-real.js) ---- */
 const PJ_SIN_ARBOL=[]; // sitios donde el modelo del sector trae un árbol pegado a la vitrina (los anota mrPajaritos)
-function pjVereda(){const C=PJC,R=aRand(1161),tr=C3(0x6a5844),ho=C3(0x4a5a34);
+function pjVereda(){const C=PJC;
   for(const [e,n,h] of [[-35.6,-47.6,9.5],[-35.8,-29,8],[-35.4,-22,9]]){pyBC("conc",e-1.5,n-1.5,e+1.5,n+1.5,0.15,0.75,C.hormO);pyPlano("dark",e-1.3,n-1.3,e+1.3,n+1.3,0.76,true,C3(0x3a3026));
-    for(let i=0;i<5;i++)acylL("wood",pyX(e),0.75+h*i/5,pyZ(n),0.42-i*0.03,h/5+0.02,8,cmul(tr,0.85+R()*0.3),false);pyCol(e-0.4,n-0.4,e+0.4,n+0.4,0.75,h+0.75);
-    for(let i=0;i<26;i++){const a=i*2.4,cae=0.2+(i%4)*0.55,L=2.5+R()*0.6,seca=i%4===3,q=t=>[Math.cos(a)*L*t,h+0.8+Math.sin(t*2.6)*(1.5-cae*0.6)-t*t*cae*2.2,Math.sin(a)*L*t],w=0.32,sx=-Math.sin(a)*w,sz=Math.cos(a)*w;
-      for(let j=0;j<3;j++){const A=q(j/3),B=q((j+1)/3),f=j===2?0.25:1,g=j===0?0.4:1,P=(v,s,k)=>pyP3(e+v[0]+sx*s*k,v[1]-0.12*k,n+v[2]+sz*s*k),col=seca?C3(0x7a6238):cmul(ho,0.8+R()*0.4);
-        lq("plas",P(A,1,g),P(B,1,f),pyP3(e+B[0],B[1],n+B[2]),pyP3(e+A[0],A[1],n+A[2]),col);lq("plas",pyP3(e+A[0],A[1],n+A[2]),pyP3(e+B[0],B[1],n+B[2]),P(B,-1,f),P(A,-1,g),col);}}}
+    pyCol(e-0.4,n-0.4,e+0.4,n+0.4,0.75,h+0.75);arbolPone("palma",pyX(e),0.75,pyZ(n),h,1161+Math.round(n));}
 }
 /* ---- de lejos: vidrios con interior simulado y fondos oscuros tras las bocas abiertas (se ocultan al cargar el detalle) ---- */
 function pjLejos(){const E=PJ_E,N=PJ_N,F=C3(0x0c0d10);let sd=600;

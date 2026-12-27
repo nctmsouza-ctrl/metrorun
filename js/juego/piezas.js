@@ -54,7 +54,7 @@ function pzAnda(p,dt,js,A){
   const z=p.z;if(z.e&&z.fr>0)z.fr=Math.max(0,z.fr-dt);
   if(z.e!==1)return[];
   const j=js.find(k=>misId(k)===z.j);
-  if(!j||j.st.hp<=0||j.st.inmovil)return[{...pzCae(p),j}];
+  if(!j||j.ausente||j.st.hp<=0||j.st.inmovil)return[{...pzCae(p),j}];
   const t=j.st;
   if(t.onGround&&t.trepa==null&&!enPozo(t.x,t.z,2))Object.assign(z,{x:t.x,y:t.y,z:t.z,pm:enMetro(j)}); // el último suelo firme: ahí queda si la suelta
   const D=PZA_.lista[z.id];if(!z.pm&&(D.ruido||Math.hypot(t.vx,t.vz)>1.5)&&(p.pza=(p.pza||0)+dt)>=PZA_.cadaRuido){p.pza=0;emitNoise(t.x,t.z,D.ruido||PZA_.ruido,"world");}

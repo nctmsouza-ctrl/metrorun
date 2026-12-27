@@ -210,7 +210,7 @@ function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver l
   if(!rubenCampana())return;
   if(!rubenTorreGanada()){
     if(RESCV.p.on&&!oficioEsta("medica")&&!rubenEmpezo()){if(RESCV.p.q.medica.f===RESC_FASE.espera||rescArriba(RESCV.p)){if(RESCV.p.r.medica.vista||rescEtapa(RESCV.p,"medica"))rescRepite("medica");else rubenDice("asigna_catalina");RESCV.dicho=true;}return;}
-    if(!AVZ.a.fase)rubenDice("asigna_torre"); // con el generador andando o El Ariete encima ya no hay fusibles que buscar
+    if(!AVZ.a.fase&&!avzLista(AVZ.a))rubenDice("asigna_torre"); // con todo puesto, o con el generador andando o El Ariete encima ya no hay fusibles que buscar
   }else if(avzVota(AVZ.a))rubenDice("voto_luz"); // primero eligen: los mandaba a volver mientras decidían
   else if(!pmLuz())rubenDice("luz_vuelve");
   else if(EV.on&&EV.e.fase!==3)rubenDice("asigna_bombeo");

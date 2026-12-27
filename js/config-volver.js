@@ -15,6 +15,7 @@ CONFIG.volver={
     suerte:0.09                 // por cada salida seguida, probabilidad de que un mueble traiga además algo de valor
   },
   cierre:{ dura:24, dato:4.6, marcas:3, cerca:5 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva
+  perdida:{ cosas:5, cerca:45, color:"#d9583c" }, // la mochila que quedó arriba al morir (perdida-vista.js): cuántas cosas se muestran · a cuántos m se nombra el lugar · su color en el mapa
   // quién espera en la compuerta al volver (js/juego/recibe-vista.js): se turnan los que ya viven en la base
   recibe:{
     sitio:[57.95,-75.75], sitio2:[58.45,-74.75], farol:[58.62,-6.85,-75.55], // [x, z] donde se para, a la vista del que llega, y el segundo si se subió de nivel · el farol a su lado, siempre prendido
@@ -29,10 +30,14 @@ CONFIG.volver={
       medica:{gesto:"saluda",camino:[[58,-76.6],[49.2,-71.6],[49.2,-66],[51.2,-64],[55.2,-63.2]],
         vuelve:["Te conté al salir y te cuento al volver. Cuadra.","Ya estaba guardando tu cama para otro. Pasa."],
         trae:["Traes %. Bien. Y vienes caminando, que es mejor.","Así que %. Sirve. Al alijo, y después me muestras las manos."],
+        cae:["Llegaste sin la mochila. Las cosas se recuperan. Anda por ella.","Perdimos tu señal y ya estaba anotando la hora. Tu mochila sigue arriba."],
+        caeSin:["Te perdimos un rato. Siéntate, respira, y después sales."],
         racha:["Van % seguidas. No te acostumbres, que ahí es cuando no vuelven.","% veces has vuelto. Yo las anoto todas."]},
       mecanico:{gesto:"celebra",camino:[[58,-76.6],[49.2,-71.6],[49.2,-66],[52,-56],[53.6,-51.6],[53.6,-48.4],[55.2,-41.2]],
         vuelve:["¡Volviste! O sea, obvio que volvíai.","Escuché la compuerta y vine corriendo. Bueno, caminando."],
         trae:["¿Traís %? No botís nada, compadre. Yo sé en qué sirve.","Uh, %. Déjame soñar con eso un rato."],
+        cae:["¡Pucha, la mochila! Quedó arriba. Yo que tú voy al tiro.","Se te quedó todo allá arriba. Tranqui, nadie la ha tocado."],
+        caeSin:["Oye, no me asustís así. Ya, de pie."],
         racha:["% al hilo. Esa mochila trae suerte, no la lavís.","¡% seguidas! Ya, la próxima me traís un motor."]}
     }
   },

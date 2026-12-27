@@ -158,7 +158,7 @@ function estanquePaso(e,dt,js=players,flota=true){
     if(w.que==="bomba"){e.fase=1;e.lleva.clear();ev.push({t:"armada",j});}
     else estanqueRompe(e,ev,{j});
   }
-  for(const id of [...e.lleva]){const j=js.find(k=>k.id===id);if(!j||!eqVivo(j)||!enPozo(j.st.x,j.st.z,3))e.lleva.delete(id);} // vuelve al fondo
+  for(const id of [...e.lleva]){const j=js.find(k=>k.id===id);if(!j||j.ausente||!eqVivo(j)||!enPozo(j.st.x,j.st.z,3))e.lleva.delete(id);} // vuelve al fondo
   for(const j of js){ // la corriente golpea: contra los muros y, cerca del desagüe abierto, contra la boca
     const s=j.st,C=EQ_.corriente,h=eqVivo(j)?estanqueAguaEn(e,s.x,s.y,s.z):null;
     if(h===null||h-s.y<=C.hondo-0.1){e.hundido.delete(j.id);continue;}
