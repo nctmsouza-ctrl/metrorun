@@ -28,7 +28,8 @@ CONFIG.primera = {
   },
   // la mano que va a la manilla o al botín (js/juego/manos-toca.js)
   toca: {
-    va: 0.17, sigue: 0.13, queda: 0.3, toma: 0.05, lleva: 0.2, vuelve: 0.22, // s: en llegar (y de una cosa a otra), con la mano en la manilla, en cerrar los dedos, hasta el cinto y de vuelta al arma
+    va: 0.17, sigue: 0.13, queda: 0.3, toma: 0.05, lleva: 0.26, vuelve: 0.28, // s: en llegar (y de una cosa a otra), con la mano en la manilla, en cerrar los dedos, hasta el cinto y de vuelta al arma
+    palma: 0.035,         // m que la palma queda detrás de lo que toma, para que lo rodeen los dedos
     lejos: 2.35, vista: 0.72, // m: desde dónde se estira la mano, y lo más lejos del ojo que llega en primera persona
     brazo: 0.45, inclina: 0.62, bajo: 0.95, agacha: 0.46, // más lejos que esto (m) se inclina, hasta esto (rad); más abajo que esto (m) se agacha, hasta esto (m)
     hombro: 0.4, gira: 14, escapa: 0.2, manilla: 0.07, arma: [0.03, -0.035, 0.02, -0.1] // rad que adelanta el hombro · con cuánta prisa se da vuelta · m que se aleja la manilla y la suelta · s que la baja antes de que parta la hoja · cuánto se corre el arma de la vista
