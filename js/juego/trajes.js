@@ -20,7 +20,15 @@ function _trajeArchivo(n){ // como <script>: sirve igual abriendo index.html con
 }
 // en el menú se le ve en el andén y después en la calle: queda listo para los dos
 // L: mallas con su material propio, o [malla, material]
-const trajePrepara=(...L)=>Promise.all((started?[escenas.current==="superficie"?scene:escenas.metroScene]:[escenas.metroScene,scene]).flatMap(S=>L.map(g=>prepara(Array.isArray(g)?prepMalla(...g):prepMalla(g,matPiel(g)),S,true,CONFIG.mundo.programas.genteMs)))); // la gente, antes que las paredes. genteMs: con el tope de siempre se vestía sin terminar, y la puerta dejaba en la imagen su sombra sola
+const trajeEscenas=()=>started?[escenas.current==="superficie"?scene:escenas.metroScene]:[escenas.metroScene,scene],
+  _trajeArma=(L,S,aparte)=>Promise.all(L.map(g=>prepara(Array.isArray(g)?prepMalla(...g):prepMalla(g,matPiel(g)),S,true,CONFIG.mundo.programas.genteMs,aparte))), // la gente, antes que las paredes. genteMs: con el tope de siempre se vestía sin terminar, y la puerta dejaba en la imagen su sombra sola
+  trajePrepara=(...L)=>Promise.all(trajeEscenas().map(S=>_trajeArma(L,S)));
+// la cara nueva tarda en armarse (40 s en su PC la primera vez): mientras, se ve con la de antes (conLOD pregunta espera). Cada escena tiene otras luces y pide su propio programa
+function trajeCara(U,L,voc){
+  const pide=new Map(),arma=S=>{if(!pide.has(S)){pide.set(S,false);U.cara=_trajeArma(L,S,true).catch(e=>console.warn("cara "+voc+": "+e.message)).then(()=>pide.set(S,true));}return !pide.get(S);};
+  U.espera=S=>!PRUEBA&&PREP.mundo===2&&(S===scene||S===escenas.metroScene)&&arma(S);
+  trajeEscenas().forEach(arma);
+}
 const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
 // pide el traje y avisa cuando está entero, con sus texturas ya abiertas (así el cambio no muestra un personaje a medio pintar)
 function trajeCarga(voc,n){
@@ -28,7 +36,9 @@ function trajeCarga(voc,n){
   if(cuerpoEntero(voc))return TRAJE.pedido[c]||(TRAJE.pedido[c]=Promise.all([_trajeArchivo("p_"+voc),CONFIG.caras.nueva&&CONFIG.caras.de[voc]&&Promise.all([cabezaPide(voc),cortePide(voc)]).catch(e=>console.warn("cabeza "+voc+": "+e.message))]).then(()=>{ // su ropa viene entera en el cuerpo: solo se ensancha igual que con los trajes
     const g=TRAJE.geo[c]=geoPiel(voc);cabezaPone(g,voc);const M=g.userData.extras.cuerpo,P=_trajeEnsancha(g,M),C=CONFIG.contextura[voc];
     if(C)g.userData.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));g.userData.cuerpo=M;}caraPone(g,voc);cabezaCierra(g);cabezaAros(g,voc);peloPone(g,voc);g.computeBoundingSphere();cabezaParte(g,voc);matPiel(g);
-    return Promise.all([g.userData.lista,tramaPone(g,undefined,!esGente(voc),voc),MANOS.lista(voc)]).then(q=>{const {cabeza,corte,pelo}=g.userData;return trajePrepara(g,...cabeza?.partes||[],...[corte&&[corte.g,corteMat(corte.n)],pelo&&[pelo,peloMat()],q[2]].filter(Boolean));}).then(()=>{g.userData.ok=true;});
+    return Promise.all([g.userData.lista,tramaPone(g,undefined,!esGente(voc),voc),MANOS.lista(voc)]).then(q=>{const {cabeza,corte,pelo,lods}=g.userData,U=g.userData,cara=[...cabeza?.partes||[],...[corte&&[corte.g,corteMat(corte.n)],pelo&&[pelo,peloMat()]].filter(Boolean)],cuerpo=[g,q[2]].filter(Boolean);
+      if(!cara.length||!lods?.length)return trajePrepara(...cuerpo,...cara);
+      return trajePrepara(...cuerpo).then(()=>trajeCara(U,cara,voc));}).then(()=>{g.userData.ok=true;});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("cuerpo entero "+voc+": "+e.message);throw e;}));
   if(trajeOtro(n))return TRAJE.pedido[c]||(TRAJE.pedido[c]=trajeCarga(voc,trajeNivel(n)).then(()=>figuraArma(voc,trajeNivel(n))).catch(e=>{delete TRAJE.pedido[c];throw e;}));
   return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{

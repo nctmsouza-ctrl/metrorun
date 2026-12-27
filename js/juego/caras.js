@@ -226,6 +226,6 @@ function peloPone(g,id){
 function peloViste(K,m){
   const {pelo,corte}=m.geometry.userData,L=m.geometry.userData.lodG,ver=m.onBeforeRender,hs=cabezaViste(K,m);if(!pelo&&!corte&&!hs.length)return;
   const cuelga=(G,mat,som)=>{const h=new THREE.SkinnedMesh(G,mat);h.bind(m.skeleton,m.bindMatrix);h.frustumCulled=false;h.castShadow=som;h.receiveShadow=true;h.userData.pelo=true;m.add(h);hs.push(h);};
-  if(corte)cuelga(corte.g,corteMat(corte.n),true);if(pelo)cuelga(pelo,peloMat(),false);
+  if(corte)cuelga(corte.g,corteMat(corte.n),true);if(pelo)cuelga(pelo,peloMat(),false);if(L&&L.indexOf(m.geometry)>0)for(const h of hs)h.visible=false;
   if(L)m.onBeforeRender=(...a)=>{ver.apply(m,a);const v=L.indexOf(m.geometry)<1;for(const h of hs)h.visible=v;};
 }

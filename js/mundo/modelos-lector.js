@@ -109,6 +109,7 @@ function conLOD(m){
   const G=u.lodG||(u.lodG=[g,...u.lods.map(l=>{const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(l.ix);q.userData=u;
     q.boundingSphere=g.boundingSphere;if(l.cristal!=null&&g.groups.length){q.addGroup(0,l.cristal,0);q.addGroup(l.cristal,l.ix.count-l.cristal,1);}return q;})]);
   const p=new THREE.Vector3(),c=new THREE.Vector3(),M=new THREE.Matrix4();
+  if(u.espera?.(escenas.current==="superficie"?scene:escenas.metroScene)&&G[1])m.geometry=G[1]; // espera(escena): a la completa le falta algo por armar ahí (la cara nueva). Mientras, la liviana
   m.onBeforeRender=(r,s,cam)=>{
     const n=G.indexOf(m.geometry);if(n<0){m.onBeforeRender=()=>{};return;} // le cambiaron la malla (brazos de la primera persona)
     c.setFromMatrixPosition(cam.matrixWorld);let d=1e9;
@@ -116,5 +117,5 @@ function conLOD(m){
     else d=p.setFromMatrixPosition(m.matrixWorld).distanceTo(c)/m.matrixWorld.getMaxScaleOnAxis();
     const t=g.boundingSphere.radius*cam.projectionMatrix.elements[5]/Math.max(d,0.01),L=CONFIG.mundo.lodPantalla;
     let k=0;while(k<G.length-1&&t<L[k]*(n>k?1.12:1))k++; // 12 % de holgura para volver a la completa: no parpadea en el límite
-    if(k!==n)m.geometry=G[k];};
+    if(!k&&G[1]&&u.espera?.(s))k=1;if(k!==n)m.geometry=G[k];};
   return m;}
