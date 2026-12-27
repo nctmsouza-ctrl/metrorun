@@ -30,6 +30,15 @@ function mapaPlanta(c,S,ox,oz){
   c.fillStyle=MAPA.casa;c.fill(MAPA_P.casas);c.strokeStyle=MAPA.borde;c.lineWidth=0.9/S;c.stroke(MAPA_P.casas);
   c.restore();
 }
+/* ---- los signos ---- uno por cosa, iguales en el minimapa (u: 1) y en el mapa grande (u: 1.7). El ocre es solo de lo que toca ahora */
+const mapaToca=id=>typeof TABV!=="undefined"&&(TABV.aqui||TABV.sigue)?.id===id;
+const _disco=(c,x,z,r,k)=>{c.fillStyle=k;c.beginPath();c.arc(x,z,r,0,6.283);c.fill();};
+function mapaMeta(c,x,z,u=1){if(u===1&&Math.hypot(x-70,z-70)>62)return;_disco(c,x,z,7.6*u,"#000");_disco(c,x,z,6.2*u,MAPA.ocre);_disco(c,x,z,4.2*u,"#000");_disco(c,x,z,2.6*u,MAPA.ocre);} // lo que toca; fuera del minimapa va la punta (tableroMapa)
+function mapaOtra(c,x,z,u=1){_disco(c,x,z,4.4*u,"#000");_disco(c,x,z,3*u,MAPA.papel);} // otra misión, que puede esperar
+function mapaPm(c,x,z,u=1){ // PM-01: la M del metro
+  _disco(c,x,z,6.8*u,"#000");_disco(c,x,z,5.6*u,MAPA.papel);
+  c.save();c.strokeStyle="#000";c.lineWidth=1.5*u;c.lineJoin="miter";c.beginPath();for(const [i,[a,b]] of [[-2.7,2.7],[-2.7,-2.4],[0,1],[2.7,-2.4],[2.7,2.7]].entries())c[i?"lineTo":"moveTo"](x+a*u,z+b*u);c.stroke();c.restore();
+}
 /* ---- minimapa ---- */
 const mmc=$("mm").getContext("2d"),MM_S=0.85,MM_K=2; // unidades por metro (el dibujo mide 140) · píxeles por unidad, para que se vea nítido en 2K
 $("mm").width=$("mm").height=140*MM_K;mmc.scale(MM_K,MM_K);
@@ -47,14 +56,13 @@ function drawMM(){const c=mmc,cx=70,cz=70;
   for(const k of CAMPS){
     if(Math.abs(k.x-st.x)>75||Math.abs(k.z-st.z)>75)continue;
     c.strokeStyle=k.temple?MAPA.oxido:lvColor(k.lvl);
-    c.lineWidth=k.temple?1.5:1;
+    c.lineWidth=k.temple?1.5:1;c.globalAlpha=0.55; // de fondo, como en el mapa grande
     c.beginPath();
     c.arc(X(k.x),Z(k.z),k.radius*S,0,6.283);
     c.stroke();
   }
-  c.lineWidth=1;
-  const me=MAIPU_MAP.metroEntrance();
-  c.fillStyle=MAPA.ocre;c.fillRect(X(me.x)-3.5,Z(me.z)-3.5,7,7);
+  c.lineWidth=1;c.globalAlpha=1;
+  const me=MAIPU_MAP.metroEntrance();mapaPm(c,X(me.x),Z(me.z));
   for(const e of enemies){
     if(Math.abs(e.x-st.x)>64||Math.abs(e.z-st.z)>64)continue;
     if(e.isBoss){
@@ -129,7 +137,7 @@ bmCv.height=h;
   lista.forEach(([t,x,z])=>{if(toca&&t!==toca[0]&&Math.hypot(x-toca[1],z+44-toca[2])<14){corre.set(t+x+"|"+z,null);return;}const w=c.measureText(t).width+8*dpr,[a,b]=[[0,0],[-w/2,0],[w/2,0],[0,-17],[0,17],[-w/2,-17],[w/2,-17],[-w/2,17],[w/2,17],[0,-34],[0,34]].find(([a,b])=>cabe(x+a,z+(b-5)*dpr,w,16*dpr))||[0,0];corre.set(t+x+"|"+z,[a,b*dpr]);});
   for(const l of MAIPU_MAP.landmarks){
     if(dichos.some(t=>t.includes(l.name)))continue; // ya lo nombra una misión
-    const [x,z]=punto(l),w=c.measureText(l.name).width+8*dpr,dz=[-14,16].find(d=>cabe(x,z+d*dpr,w,15*dpr));
+    const [x,z]=punto(l),w=c.measureText(l.name).width+8*dpr,dz=(l.id==="metro-pm01"?[-19,22]:[-14,16]).find(d=>cabe(x,z+d*dpr,w,15*dpr));
     if(dz)rotulos.push([l.name,x,z+(dz+4.5)*dpr]);
   }
   c.font=letra(13,500);c.fillStyle=MAPA.polvo;c.lineWidth=2.5*dpr;
@@ -138,7 +146,7 @@ bmCv.height=h;
     c.save();c.translate(bmX(x),bmZ(z));if(sur)c.rotate(-Math.PI/2);c.strokeText(t,0,4*dpr);c.fillText(t,0,4*dpr);c.restore();
   }
   c.font=letra(15,600);c.lineWidth=3*dpr;
-  for(const l of MAIPU_MAP.landmarks){const [x,z]=punto(l);c.fillStyle=l.id==="metro-pm01"?MAPA.papel:MAPA.polvo;c.beginPath();c.arc(x,z,(l.id==="metro-pm01"?5.5:3)*dpr,0,6.283);c.fill();}
+  for(const l of MAIPU_MAP.landmarks){const [x,z]=punto(l);if(l.id==="metro-pm01"){mapaPm(c,x,z,1.7*dpr);continue;}_disco(c,x,z,3*dpr,MAPA.polvo);}
   c.fillStyle=MAPA.papel;for(const [t,x,z] of rotulos){c.strokeText(t,x,z);c.fillText(t,x,z);}
   c.lineWidth=3;
   const pon=k=>(t,x,z)=>{const q=corre.get(t+x+"|"+z);if(q===null)return;const [a,b]=q||[0,0];c[k](t,x+a,z+b);};
@@ -158,6 +166,7 @@ bmCv.height=h;
   c.restore();
   // qué es cada marca, arriba a la izquierda
   c.font=letra(15,500);c.textAlign="left";let lx=24*dpr;const lz=48*dpr;
+  for(const [t,f] of [["LO QUE TOCA AHORA",mapaMeta],["PM-01",mapaPm],["OTRA MISIÓN",mapaOtra],...(datoHay()<0?[]:[["EL DATO DE RUBÉN",datoSigno]])]){f(c,lx,lz-5*dpr,1.15*dpr);c.fillStyle=MAPA.papel;c.fillText(t,lx+14*dpr,lz);lx+=c.measureText(t).width+40*dpr;}
   for(const [t,col,cuadro] of [["CRIATURAS DE TU NIVEL",lvColor(prog.lvl)],["MÁS DIFÍCILES",lvColor(prog.lvl+3)],["TE SUPERAN",lvColor(prog.lvl+9)],["LO QUE TE FALTA",MAPA.papel,1]]){
     if(cuadro&&!SAL.lugares.length)continue;
     c.strokeStyle=col;c.lineWidth=2.5*dpr;c.beginPath();if(cuadro)c.rect(lx-5*dpr,lz-10*dpr,10*dpr,10*dpr);else c.arc(lx,lz-5*dpr,6*dpr,0,6.283);c.stroke();
