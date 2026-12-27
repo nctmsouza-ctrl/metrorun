@@ -58,7 +58,7 @@ function cierreSacos(x,z,y,yaw,n,alto){ // un parapeto: dos corridas del mismo m
 }
 function cierreInstalar(){ // los sacos, cuando los modelos ya se pueden abrir (al crear las escenas)
   if(!hasModel("prop_sacos"))return;const [g,limpio]=muebleGLB("prop_sacos"),m=limpio.clone();m.color.setHex(0xb0a284); // afuera juntan tierra
-  for(const [x,z,y,yaw,k,h] of CIERRE.sacos)for(const v of [0,1]){const o=new THREE.Mesh(g,m),q=yaw+(v?Math.PI-0.06:0.03);o.scale.set(k*(1-v*0.08),h/0.6,k);o.rotation.y=q;o.position.set(x-Math.sin(q)*0.196*k,y+v*h*0.96,z-Math.cos(q)*0.196*k);o.castShadow=o.receiveShadow=true;scene.add(o);}
+  for(const [x,z,y,yaw,k,h] of CIERRE.sacos)for(const v of [0,1]){const o=new THREE.Mesh(g,m),q=yaw+(v?-0.06:Math.PI+0.03);o.scale.set(k*(1-v*0.08),h/0.6,k);o.rotation.y=q;o.position.set(x-Math.sin(q)*0.196*k,y+v*h*0.96,z-Math.cos(q)*0.196*k);o.castShadow=o.receiveShadow=true;scene.add(o);}
 }
 // la compuerta: dos hojas de plancha soldada en la boca del foso, que mira al oriente
 function cierreCompuerta(R){
@@ -123,6 +123,7 @@ function cierrePM01(){
     addBox(66.52,YE,-57.8,0.44,0.5,0.46,"b");}
   // para bajar del prado a la explanada sin saltar: cuatro tarimas de pallet
   for(let i=0;i<4;i++){const x=66.55+i*0.62,y=-1.52-i*0.2;addBox(x,YE,-51.2,0.64,y-YE,1.7,"f");for(let k=0;k<5;k++)pzCaja("PZ_HOR",x,y-0.05,-51.9+k*0.35,0.62,0.05,0.28,0,dimc(CIE.MAD,0.8+R()*0.35));for(const k of [-0.75,0,0.75])pzCaja("PZ_HOR",x,YE,-51.2+k,0.6,y-YE-0.05,0.09,0,dimc(CIE.MAD,0.65));}
+  lightAt(0xffb060,66.95,-0.75,-50.1,0.6); // el farol del poste, junto a las tarimas (js/juego/porton-vista.js)
   cierreCompuerta(R);cierreTecho(R);if(!SIN_DIBUJO)cierreHoja();
   USE.push({...C.boca,txt:"COMPUERTA · ENTRAR A PM-01",pm:0,si:cierreOfrece,fn:()=>typeof escenas!=="undefined"&&escenas?escenas.go("metro-pm01",{zone:"base"}):toast("REFUGIO PM-01","#d8b474")});
 }
