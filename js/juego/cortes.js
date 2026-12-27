@@ -109,6 +109,7 @@ function gorroFino(g){
     for(const t of T){const [a,b,c,z]=t,o=t[4]??a;if(v&&es.get(o)<2){S.push(t);continue;}const x=medio(a,b),y=medio(b,c),w=medio(c,a);let L=[a];if(x>=0)L.push(x);L.push(b);if(y>=0)L.push(y);L.push(c);if(w>=0)L.push(w);
       if(L.length===6)S.push([a,x,w,z,o],[x,b,y,z,o],[w,y,c,z,o],[x,y,w,z,o]);else if(L.length===3)S.push(t);else{const h=L.findIndex(i=>i===x||i===y||i===w);L=[...L.slice(h),...L.slice(0,h)];for(let k=1;k<L.length-1;k++)S.push([L[0],L[k],L[k+1],z,o]);}}T=S;
   }
+  const aros=new Set(); // puntos de lo que da la vuelta entera: el doblez y la correa
   // la correa de la linterna y lo demás que va encima: la copa redondeada se lo tragaba a tramos. La correa de la máscara es al revés: pasa entera por debajo del gorro
   {const NA=120,NB=60,o=O.toArray(),re=new Map(),v=p=>{const x=p[0]-o[0],y=p[1]-o[1],z=p[2]-o[2],r=Math.hypot(x,y,z)||1e-6;return [(Math.atan2(x,z)/6.2832+0.5)*NA|0,(Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,r];},cl=new Map();
     for(const [i,q] of de)cl.set(q,es.get(i));for(const m of mas)cl.set(m.q,m.c);
@@ -117,8 +118,8 @@ function gorroFino(g){
     // pieza por pieza y en orden: el doblez de lana va sobre la copa y la correa de la linterna sobre el doblez. A la misma altura se peleaban y la lana se comía la correa
     const pz=new Map(),Z=[];pt.forEach((p,i)=>{if(p.c!==1||pz.has(i))return;const L=[i];pz.set(i,Z.length);for(let k=0;k<L.length;k++)for(const w of pt[L[k]].ve)if(!pz.has(w)){pz.set(w,Z.length);L.push(w);}Z.push(L);});
     for(const m of mas)if(m.c===1&&!pz.has(m.q)){const z=pz.get(fin(m.a));pz.set(m.q,z);Z[z].push(m.q);}
-    for(const L of Z){for(const q of L){const [a,b,r]=v(X[q]),t=re.get(a%NA+b*NA);if(!t||r>t+0.002||r<t-0.012)continue;const f=(t+0.002)/r;for(let k=0;k<3;k++)X[q][k]=o[k]+(X[q][k]-o[k])*f;}
-      const x=L.map(q=>X[q][0]);if(Math.max(...x)-Math.min(...x)>0.12)L.forEach(sube);} // solo lo que da la vuelta entera sostiene algo encima
+    for(const L of Z){for(const q of L){const [a,b,r]=v(X[q]),t=re.get(a%NA+b*NA);if(!t||r>t+0.0035||r<t-0.012)continue;const f=(t+0.0035)/r;for(let k=0;k<3;k++)X[q][k]=o[k]+(X[q][k]-o[k])*f;}
+      const x=L.map(q=>X[q][0]);if(Math.max(...x)-Math.min(...x)>0.12)for(const q of L){sube(q);aros.add(q);}} // solo lo que da la vuelta entera sostiene algo encima
     // la copa se alisó después de apretar el pelo: los mechones que asomaban por arriba vuelven adentro
     const H=g.userData.corte?.g.attributes.position;if(H)for(let i=0;i<H.count;i++){const p=[H.getX(i),H.getY(i),H.getZ(i)],[a,b,r]=v(p),t=re.get(a%NA+b*NA);if(t&&r>t-0.006){const f=(t-0.006)/r;H.setXYZ(i,...p.map((x,k)=>o[k]+(x-o[k])*f));}}
     for(const i of Q.correa||[]){const [a,b,r]=v([P[i*3],P[i*3+1],P[i*3+2]]),tope=(...F)=>Math.max(0,...[-2,-1,0,1,2].flatMap(e=>F.map(f=>re.get((a+e+NA)%NA+(b+f)*NA)||0)))||9,t=Math.min(tope(-2,-1,0,1,2)-0.008,tope(3,4,5)-0.001);if(r>t)for(let k=0;k<3;k++)P[i*3+k]=o[k]+(P[i*3+k]-o[k])*t/r;}}
@@ -140,6 +141,10 @@ function gorroFino(g){
   // en el canto del borde cada cara lleva su propia luz: con una sola para las dos, la trama se estiraba como pelo. Los puntos del canto se repiten
   {const [N,F]=normales(),ve=N.map(()=>[]),co=new Map(),ex=[];T.forEach((t,i)=>{if(es.get(t[4]??t[0])>2)return;for(let k=0;k<3;k++)ve[fin(t[k])].push(i);});const L=F.map(f=>Math.hypot(...f)||1),pun=(a,b)=>(F[a][0]*F[b][0]+F[a][1]*F[b][1]+F[a][2]*F[b][2])/(L[a]*L[b]);
     T=T.map((t,i)=>{if(es.get(t[4]??t[0])>2)return t;const s=t.slice();for(let k=0;k<3;k++){const p=fin(t[k]),V=ve[p];if(V.every(f=>pun(i,f)>0.94))continue;const n=[0,0,0];for(const f of V)if(pun(i,f)>0.94)for(let e=0;e<3;e++)n[e]+=F[f][e];const l=Math.hypot(...n)||1,c=t[k]+"_"+n.map(x=>Math.round(x/l*20));let j=co.get(c);if(j===undefined){co.set(c,j=n1+ex.length);ex.push([t[k],n.map(x=>x/l)]);}s[k]=j;}return s;});
+    // doblez y correa: el canto de arriba tomaba la luz del cielo en cada punta y se veía un festón blanco. Se alumbran como un cilindro, menos el revés
+    if(aros.size){const z=A.normal.itemSize,no=q.normal,f=no instanceof Int8Array?127:no instanceof Int16Array?32767:1,cil=(j,n)=>{const p=X[j],x=p[0]-O.x,y=p[2]-O.z,r=Math.hypot(x,y)||1;if(!aros.has(j)||(n[0]*x+n[2]*y)/r<-0.4)return n;const l=Math.hypot(1,0.12);return [x/r/l,0.12/l,y/r/l];};
+      for(let i=0;i<n1;i++){if(i<n0&&!de.has(i))continue;const n=[0,1,2].map(k=>no[i*z+k]/f),m=cil(fin(i),n);if(m!==n)m.forEach((v,k)=>{no[i*z+k]=v*f;});}
+      for(const e of ex)e[1]=cil(fin(e[0]),e[1]);}
     if(ex.length){const f=q.normal instanceof Int8Array?127:q.normal instanceof Int16Array?32767:1;for(const k in q){const z=A[k].itemSize,o=new q[k].constructor((n1+ex.length)*z);o.set(q[k]);ex.forEach(([i,n],j)=>{for(let e=0;e<z;e++)o[(n1+j)*z+e]=k==="normal"&&e<3?n[e]*f:q[k][i*z+e];});q[k]=o;}n1+=ex.length;}}
   for(const k in q)g.setAttribute(k,new THREE.BufferAttribute(q[k],A[k].itemSize,A[k].normalized));
   const I=[];let cr=0;for(const z of [1,0]){for(const t of pone)if((cr0!=null&&t<cr0?1:0)===z)I.push(J[t],J[t+1],J[t+2]);for(const t of T)if(t[3]===z)I.push(t[0],t[1],t[2]);if(z)cr=I.length;}
