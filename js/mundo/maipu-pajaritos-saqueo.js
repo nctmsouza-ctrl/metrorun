@@ -36,11 +36,15 @@ function pjLosaCaida(e0,n0,e1,n1,y,h,col){const g=0.22,p=(e,n,t)=>pyP3(e,y+t,n),
   const q=(k,u)=>{if(!o)u.reverse();lq(k,u[0],u[1],u[2],u[3],col);};q("conc",[A,B,C,D]);q("conc",[b,a,d,c]);q("conc",[a,b,B,A]);q("conc",[c,d,D,C]);q("conc",[b,c,C,B]);q("conc",[d,a,A,D]);
   for(let i=0;i<5;i++){const t0=i/5,t1=(i+1)/5,u=n0+(n1-n0)*t0,v=n0+(n1-n0)*t1;pyCol(e0,Math.min(u,v),e1,Math.max(u,v),y,y+g+(h-g)*t1);}}
 // vitrina a la calle: casi todos los paños reventados (queda el borde de abajo y lo de arriba), con los trozos en la vereda
-function pjVidrioCalle(hz,a0,a1,c,y,y1){const R=aRand(Math.round(119300+a0*10+c)),n=Math.max(1,Math.round((a1-a0)/1.5)),q=(a1-a0)/n,vi=PJC.vidrio,B=(k,b0,b1,d0,d1,h0,h1,col)=>hz?pyB(k,b0,c+d0,b1,c+d1,h0,h1,col):pyB(k,c+d0,b0,c+d1,b1,h0,h1,col);
+function pjVidrioCalle(hz,a0,a1,c,y,y1){const R=aRand(Math.round(119300+a0*10+c)),n=Math.max(1,Math.round((a1-a0)/1.5)),q=(a1-a0)/n,vi=PJC.vidrio,B=(k,b0,b1,d0,d1,h0,h1,col)=>hz?pyB(k,b0,c+d0,b1,c+d1,h0,h1,col):pyB(k,c+d0,b0,c+d1,b1,h0,h1,col),
+    X=(u,h,d)=>hz?pyP3(u,h,c+d):pyP3(c+d,h,u),D=(u,w,h0,h1,h2,h3)=>{const L=[[u,h0],[w,h1],[w,h3],[u,h2]],f=(d,o)=>{const v=(o?L.slice().reverse():L).map(k=>X(k[0],k[1],d));lq("glass",...v,vi);};f(0.018,!hz);f(0.012,hz);};
   for(let i=0;i<n;i++){const b=a0+i*q;if(R()<0.25){B("glass",b,b+q,0,0.03,y,y1,vi);if(hz)pyCol(b,c,b+q,c+0.03,y,y1);else pyCol(c,b,c+0.03,b+q,y,y1);continue;}
-    let m=0;for(let j=0;j<8;j++){const h=0.35+R()*0.55;m=Math.max(m,h);B("glass",b+j*q/8,b+(j+1)*q/8,0,0.03,y,y+h,vi);if(R()<0.6)B("glass",b+j*q/8,b+(j+1)*q/8,0,0.03,y1-0.15-R()*0.6,y1,vi);}
+    // lo que queda en el marco son dientes: cada uno comparte su borde con el siguiente, así no se leen como tiras
+    const V=[];let m=0,t=0;while(t<1){V.push([t,0.12+Math.pow(R(),1.6)*0.8,R()<0.45?0.005:0.05+Math.pow(R(),2)*0.62]);t+=0.05+R()*0.13;}V.push([1,0.3+R()*0.5,0.2+R()*0.4]);
+    for(let j=0;j+1<V.length;j++){const [u,h,g]=V[j],[w,k,l]=V[j+1];m=Math.max(m,h,k);D(b+u*q,b+w*q,y,y,y+h,y+k);if(g+l>0.02)D(b+u*q,b+w*q,y1-g,y1-l,y1,y1);}
     if(hz)pyCol(b,c,b+q,c+0.03,y,y+m);else pyCol(c,b,c+0.03,b+q,y,y+m);
-    for(let j=0;j<7;j++){const u=b+R()*(q-0.12),d=0.45+R()*0.8,g=0.04+R()*0.07;B("porc",u,u+g,d,d+g,y+0.012,y+0.02,C3(0x9db4ac));}}}
+    // astillas en la vereda: triángulos de todos los portes, más juntas cerca del vano
+    for(let j=0;j<16;j++){const u=b+0.1+R()*(q-0.2),d=0.3+Math.pow(R(),1.7)*1.3,g=0.015+Math.pow(R(),2.5)*0.085,z=R()*6.3,h=y+0.012+R()*0.006,P=n=>{const f=z+n*(1.7+0.5*(j%3)),r=g*(1+0.5*n*(j%2));return hz?pyP3(u+Math.cos(f)*r,h,c+d+Math.sin(f)*r):pyP3(c+d+Math.cos(f)*r,h,u+Math.sin(f)*r);},A=P(0),E=P(1),F=P(2);lq("porc",A,E,F,F,cmul(C3(0x8fa79f),0.38+R()*0.4));}}}
 // papeles y cartones aplastados en los pasillos de los tres niveles
 function pjPasillosSucios(){const R=aRand(1191),[F1,F2,F3]=PJ_F;let i=0;for(const [e0,n0,e1,n1,y,N] of [[-98,-30.6,-52,-26.6,F1,60],[-81.5,-66,-80.6,-32,F1,16],[-69.4,-66,-66.8,-32,F1,34],[-50,-30,-42.5,-22,F1,26],[-83.4,-30.6,-52,-26.6,F2,44],[-83.3,-66,-80.6,-32,F2,30],[-69.4,-66,-64.6,-32,F2,40],[-92.6,-60,-91.9,-25,F3,10],[-81,-60,-68,-54,F3,16]])
     for(let k=0;k<N;k++){const e=e0+R()*(e1-e0-0.6),n=n0+R()*(n1-n0-0.5),q=y+0.011+(i++%40)*0.0002;if(R()<0.2)pyPlano("caj",e,n,e+0.4+R()*0.2,n+0.3+R()*0.2,q,true,cmul(C3(0xa8865a),0.7+R()*0.3));else pyPlano("lac",e,n,e+0.15+R()*0.06,n+0.21,q,true,cmul(C3(0xd4d0c4),0.75+R()*0.25));}}

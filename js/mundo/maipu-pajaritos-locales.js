@@ -23,7 +23,7 @@ function pjCara(k,x0,y0,x1,y1,z,col){const a=pmap(x0,z),b=pmap(x1,z);lq(k,[a[0],
 function pjMercaderia(x0,x1,y,z0,z1,alto,env,R,falta){const P=PJ_ENV[env]||PJ_ENV.neutro;let x=x0;falta=1-(1-falta)*PJ_QUEDA;
   while(x<x1-0.25){const w=Math.min(x1-x,0.45+R()*0.6);if(R()<falta){x+=w;continue;}
     const c=pjC(R,P),n=Math.max(2,Math.round(w/(0.11+R()*0.09))),h=alto*(0.55+R()*0.4),q=w/n,zf=z1-R()*(z1-z0)*0.35;pb("plas",x,y,z0,x+w-0.02,y+h,zf,cmul(c,0.75),8);
-    for(let i=0;i<n;i++)pjCara("plas",x+i*q+0.006,y+h*0.22,x+(i+1)*q-0.014,y+h*0.72,zf+0.003,i%3===2?PJB:cmul(c,1.15));x+=w;}}
+    const v=(env==="remedio"||env==="belleza"?0:8)+(Math.abs(Math.sin(x*91+y*37+zf*53))*8|0);for(let i=0;i<n;i++){const a=pmap(x+i*q+0.003,zf+0.003),b=pmap(x+(i+1)*q-0.006,zf+0.003);envCara([a[0],PY+y,a[1]],[b[0],PY+y,b[1]],[b[0],PY+y+h,b[1]],[a[0],PY+y+h,a[1]],v,0.8+0.2*((i*7+v)%4)/3);}x+=w;}}
 // estante de una cara: respaldo, base, bandejas con su riel de precios
 function pjEstante(w,h,d,R,env,falta,col){const c=col||PJB,n=Math.max(2,Math.round((h-0.15)/0.38)),p=(h-0.15)/n;pb("lac",0,0,0,w,h,0.03,c);pb("met",0,0,0.03,w,0.14,d,PJO);
   for(const x of [0,w-0.03])pb("lac",x,0.14,0.03,x+0.03,h,d*0.9,c);

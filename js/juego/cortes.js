@@ -71,6 +71,17 @@ function gorroFino(g){
   const copa=pt.filter(q=>q.c===2&&q.ve.size>2);for(const q of copa){const [x,y,z]=[0,1,2].map(k=>q.p[k]-O.toArray()[k]),r=Math.hypot(x,y,z);q.w=_ctxS(0.045,0.085,y)*_ctxS(0.19,0.165,r);}
   for(let v=0;v<C.alisa*2;v++){const f=v%2?-0.53:0.5;for(const q of copa){const m=[0,0,0];for(const j of q.ve)for(let k=0;k<3;k++)m[k]+=pt[j].p[k]/q.ve.size;q.n=m;}for(const q of copa)for(let k=0;k<3;k++)q.p[k]+=(q.n[k]-q.p[k])*f*q.w;}
   for(const [i,q] of de)P.set(pt[q].p,i*3);
+  // el forro del borde: sus puntas asomaban bajo la vuelta, como dientes. Queda apenas más arriba que el canto de afuera
+  {const NG=72,bo=new Float32Array(NG).fill(9),ba=bo.slice(),ra=new Float32Array(NG),fu=new Set(),o=O.toArray(),dir=p=>(Math.atan2(p[0]-o[0],p[2]-o[2])/6.2832+1)*NG%NG|0,rad=p=>Math.hypot(p[0]-o[0],p[2]-o[2]);
+    // lo que mira hacia afuera, y de eso solo la capa de más afuera: el forro también tiene caras que miran para allá
+    const mira=[];for(const t of T){const v=[0,1,2].map(k=>de.get(t[k]));if(pt[v[0]].c>2)continue;const [a,b,c]=v.map(q=>pt[q].p),n=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).cross(new THREE.Vector3(c[0]-a[0],c[1]-a[1],c[2]-a[2])).normalize(),r=rad(a);if((n.x*(a[0]-o[0])+n.z*(a[2]-o[2]))/(r||1)<0.7||Math.min(a[1],b[1],c[1])>o[1]+0.06)continue;
+      const M=[];for(let k=0;k<3;k++){const p=pt[v[k]].p,q=pt[v[(k+1)%3]].p;for(let e=0;e<8;e++){const m=p.map((x,j)=>x+(q[j]-x)*e/8);M.push([dir(m),m[1],rad(m)]);}}mira.push([v,M]);for(const [d,y] of M)ba[d]=Math.min(ba[d],y);}
+    for(const [,M] of mira)for(const [d,y,r] of M)if(y<ba[d]+0.012)ra[d]=Math.max(ra[d],r); // a la altura del canto: la correa de la linterna, más arriba, sobresale más
+    for(const [v,M] of mira){if(M.some(([d,,r])=>r<ra[d]-0.007))continue;for(const q of v)fu.add(q);for(const [d,y] of M)bo[d]=Math.min(bo[d],y);}
+    // el canto de afuera también venía en zigzag, medio centímetro: se empareja con el promedio de su vecindad. Donde hay visera no se toca
+    const me=[...ra].sort((a,b)=>a-b)[NG>>1],li=bo.map((_,d)=>{let s=0,n=0;for(let e=-5;e<6;e++){const k=(d+e+NG)%NG;if(bo[k]>8||ra[k]>me+0.022)return 9;const w=6-Math.abs(e);s+=bo[k]*w;n+=w;}return s/n;});
+    const cu=p=>{const a=(Math.atan2(p[0]-o[0],p[2]-o[2])/6.2832+1)*NG-0.5,k=Math.floor(a),u=li[(k+NG)%NG],v=li[(k+1)%NG];return Math.max(u,v)>8?9:lerp(u,v,a-k);};
+    pt.forEach((q,i)=>{if(q.c>2)return;const y=cu(q.p),d=dir(q.p),b=bo[d];if(fu.has(i)){if(y<8&&(q.p[1]<y||q.p[1]<b+0.007&&q.p[1]<y+0.007))q.p[1]=y;}else{const h=(y<8?y:b)+0.0025;if(b<9&&q.p[1]<h&&q.p[1]>h-0.03&&rad(q.p)<ra[d]-0.002)q.p[1]=h;}});for(const [i,q] of de)P.set(pt[q].p,i*3);}
   const X=pt.map(q=>q.p),mas=[],fin=i=>i<n0?de.get(i):mas[i-n0].q,n0=A.position.count; // mas: puntos nuevos {a,b: de qué par salen, q: su lugar en X}
   const normales=()=>{const N=X.map(()=>[0,0,0]),F=T.map(t=>{const [a,b,c]=[0,1,2].map(k=>X[fin(t[k])]),x=[0,1,2].map(k=>b[k]-a[k]),y=[0,1,2].map(k=>c[k]-a[k]);return [x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];});T.forEach((t,i)=>{for(let k=0;k<3;k++){const n=N[fin(t[k])];for(let e=0;e<3;e++)n[e]+=F[i][e];}});for(const n of N){const l=Math.hypot(...n)||1;for(let k=0;k<3;k++)n[k]/=l;}return [N,F];};
   for(let v=0;v<C.parte;v++){
@@ -90,9 +101,13 @@ function gorroFino(g){
   // el nudo del pañuelo era una pelota lisa del porte de un puño: queda chico, apoyado en la nuca y con la vuelta que lo aprieta al medio
   for(const [a,b,c] of u.nudos||[])for(const p of X){const x=(p[0]-a)/0.03,y=(p[1]-b)/0.02,z=(p[2]-c)/0.022,r=Math.hypot(x,y,z),w=_ctxS(1.5,1.12,r)*_ctxS(-1.1,-0.6,z);if(!w)continue;
     const s=Math.abs(x),q=1-0.34*Math.exp(-(((s-0.42)/0.16)**2)),h=[a+x*0.025,b-0.002+y*0.0135*q,c-0.007+z*0.014*q];for(let k=0;k<3;k++)p[k]=lerp(p[k],h[k],w);}
-  const n1=n0+mas.length,[N]=normales(),q={};for(const k in A){const a=A[k],z=a.itemSize,o=q[k]=new a.array.constructor(n1*z);o.set(a.array);const sk=k==="skinIndex"||k==="skinWeight"||a.array instanceof Uint8Array&&!a.normalized;mas.forEach((m,i)=>{for(let e=0;e<z;e++)o[(n0+i)*z+e]=sk?o[m.a*z+e]:(o[m.a*z+e]+o[m.b*z+e])/2;});}
+  let n1=n0+mas.length;const [N]=normales(),q={};for(const k in A){const a=A[k],z=a.itemSize,o=q[k]=new a.array.constructor(n1*z);o.set(a.array);const sk=k==="skinIndex"||k==="skinWeight"||a.array instanceof Uint8Array&&!a.normalized;mas.forEach((m,i)=>{for(let e=0;e<z;e++)o[(n0+i)*z+e]=sk?o[m.a*z+e]:(o[m.a*z+e]+o[m.b*z+e])/2;});}
   for(const [i,j] of de)q.position.set(X[j],i*3);for(let i=0;i<mas.length;i++)q.position.set(X[mas[i].q],(n0+i)*3);
   {const no=q.normal,f=no instanceof Int8Array?127:no instanceof Int16Array?32767:1;for(const [i,c] of [...es].concat(mas.map((m,i)=>[n0+i,m.c])))if(c>1){const v=N[fin(i)];for(let k=0;k<3;k++)no[i*A.normal.itemSize+k]=v[k]*f;}}
+  // en el canto del borde cada cara lleva su propia luz: con una sola para las dos, la trama se estiraba como pelo. Los puntos del canto se repiten
+  {const [N,F]=normales(),ve=N.map(()=>[]),co=new Map(),ex=[];T.forEach((t,i)=>{if(es.get(t[4]??t[0])>2)return;for(let k=0;k<3;k++)ve[fin(t[k])].push(i);});const L=F.map(f=>Math.hypot(...f)||1),pun=(a,b)=>(F[a][0]*F[b][0]+F[a][1]*F[b][1]+F[a][2]*F[b][2])/(L[a]*L[b]);
+    T=T.map((t,i)=>{if(es.get(t[4]??t[0])>2)return t;const s=t.slice();for(let k=0;k<3;k++){const p=fin(t[k]),V=ve[p];if(V.every(f=>pun(i,f)>0.94))continue;const n=[0,0,0];for(const f of V)if(pun(i,f)>0.94)for(let e=0;e<3;e++)n[e]+=F[f][e];const l=Math.hypot(...n)||1,c=t[k]+"_"+n.map(x=>Math.round(x/l*20));let j=co.get(c);if(j===undefined){co.set(c,j=n1+ex.length);ex.push([t[k],n.map(x=>x/l)]);}s[k]=j;}return s;});
+    if(ex.length){const f=q.normal instanceof Int8Array?127:q.normal instanceof Int16Array?32767:1;for(const k in q){const z=A[k].itemSize,o=new q[k].constructor((n1+ex.length)*z);o.set(q[k]);ex.forEach(([i,n],j)=>{for(let e=0;e<z;e++)o[(n1+j)*z+e]=k==="normal"&&e<3?n[e]*f:q[k][i*z+e];});q[k]=o;}n1+=ex.length;}}
   for(const k in q)g.setAttribute(k,new THREE.BufferAttribute(q[k],A[k].itemSize,A[k].normalized));
   const I=[];let cr=0;for(const z of [1,0]){for(const t of pone)if((cr0!=null&&t<cr0?1:0)===z)I.push(J[t],J[t+1],J[t+2]);for(const t of T)if(t[3]===z)I.push(t[0],t[1],t[2]);if(z)cr=I.length;}
   if(cr0!=null)g.userData.extras={...e,cristal:cr};g.setIndex(new THREE.BufferAttribute(n1>65535?new Uint32Array(I):new Uint16Array(I),1));
@@ -120,7 +135,7 @@ function corteGorro(g,encima,O,u){
      (linterna, antiparras subidas, la correa de la máscara). El vuelo del ala no se acorta: entra entero */
   const T=CONFIG.caras.gorro,SA=0.014,S=new Map(),alto=[],cima=V=>V.reduce((t,i)=>Math.max(t,A[i*3+1]),-9),arr=Math.max(...gor.map(cima)),copa=new Set(gor.filter(V=>cima(V)>arr-0.02)); // la correa de la linterna también rodea la cabeza, pero no es la copa
   for(const V of m.values()){let y=0;for(const i of V)y+=(A[i*3+1]-O.y)/V.length;const es=gor.includes(V),todo=es||y>0.03;for(const i of V){if(!todo&&A[i*3+1]<O.y)continue;const q=sobre(i);if(q){q.push(todo?1:_ctxS(0,0.035,q[1]),copa.has(V)?0:0.002,copa.has(V));S.set(i,q);if(q[1]>0.07&&es)alto.push(q[3]);}}}
-  if(gor.length)u.gorro={gor:[...copa].flat(),mas:[...m.values()].filter(V=>!copa.has(V)&&V.reduce((t,i)=>t+A[i*3+1]-O.y,0)/V.length>0.03).flat(),O};
+  if(gor.length)u.gorro={gor:[...copa].flat(),mas:[...m.values()].filter(V=>!copa.has(V)&&(V.reduce((t,i)=>t+A[i*3+1]-O.y,0)/V.length>0.03||gor.includes(V)&&cima(V)>O.y+0.04)).flat(),O};
   if(!gor.length||alto.length<20)return;alto.sort((a,b)=>a-b);const B=0.013,k=clamp((T-B)/(alto[alto.length>>1]-B),0.3,1);if(k>0.97)return;
   for(const [i,[x,y,z,d,w,e,es]] of S){if(d<=B)continue;const r=Math.hypot(x,y,z);let s=Math.max(0,(Math.min(d,0.06)-B)*(1-k)-e)*w;if(es){const q=d-s-B;s+=(q-SA*Math.tanh(q/SA))*_ctxS(0.03,0.06,y);} // las bolsas de tela que cuelgan se aplastan contra la cabeza
    const f=(r-s)/r;A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}

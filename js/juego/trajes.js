@@ -27,7 +27,8 @@ const trajeEscenas=()=>started?[escenas.current==="superficie"?scene:escenas.met
 // Sin tope de espera: mostrarla a medio armar detuvo el juego 23 s en su PC
 function trajeCara(U,L,voc){
   const pide=new Map(),arma=S=>{if(!pide.has(S)){pide.set(S,false);U.cara=_trajeArma(L,S,true).catch(e=>console.warn("cara "+voc+": "+e.message)).then(()=>pide.set(S,true));}return !pide.get(S);};
-  U.espera=S=>!PRUEBA&&PREP.mundo===2&&(S===scene||S===escenas.metroScene)&&arma(S);
+  // started: al entrar antes de que el menú termine, la puerta ya deja fuera lo que falta, y el cuerpo salía vestido y sin cabeza
+  U.espera=S=>!PRUEBA&&(PREP.mundo===2||started)&&(S===scene||S===escenas.metroScene)&&(arma(S)||puertaFalta(U));
   trajeEscenas().forEach(arma);
 }
 const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
