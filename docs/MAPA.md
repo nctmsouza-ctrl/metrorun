@@ -10,23 +10,23 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 172 KB, 1567 líneas
+## js/config.js — 172 KB, 1568 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
 ## js/config-zonas.js — 5 KB, 50 líneas
 _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m entre ganchos · alto: el riel · r: _
 
-## js/config-piezas.js — 18 KB, 135 líneas
+## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 9 KB, 74 líneas
+## js/config-volver.js — 10 KB, 74 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
-## js/config-pendientes.js — 14 KB, 126 líneas
+## js/config-pendientes.js — 15 KB, 127 líneas
 _números de cada modo_
 
-## js/config-encargos.js — 6 KB, 61 líneas
+## js/config-encargos.js — 7 KB, 61 líneas
 
 ## js/config-gestos.js — 15 KB, 157 líneas
 _por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodilla contraria_
@@ -294,13 +294,13 @@ _cara plana hacia el frente de la pieza (2 triángulos)_
 _luz de día que llega a un punto (0 a 1): entra por la lucarna, los ventanales de la esquina y la terraza; la l_
 `PJ_FONDO:6` `PJ_VN:7` `pjLuzDia:10` `pjCenefa:13` `pjJardinera:15` `pjMuroVestido:19` `pjTerminaciones:27` `pjExhibidores:50` `pjExhibidor:51`
 
-## js/mundo/maipu-pajaritos-saqueo.js — 12 KB, 82 líneas
+## js/mundo/maipu-pajaritos-saqueo.js — 14 KB, 90 líneas
 _dens: piezas por m² de piso_
-`PJ_QUEDA:6` `PJ_CON_CAJA:8` `pjRincon:9` `pjCajaAbierta:12` `PJ_TIRADO:14` `pjRegados:17` `pjGondolaCaida:26` `pjMonton:28` `pjLosaCaida:35` `pjVidrioCalle:39` `pjPasillosSucios:49` `pjEstacCaido:52` `PT_ABRE:55` `PT_HOLLIN:56` `PT_BOTIN:58` `ptCajaEn:59` `ptQuemado:61` `ptClausura:78`
+`PJ_QUEDA:6` `PJ_CON_CAJA:8` `pjRincon:9` `pjCajaAbierta:12` `PJ_TIRADO:14` `pjRegados:17` `pjGondolaCaida:26` `pjMonton:28` `pjLosaCaida:35` `PJ_VIDRIOS:39` `pjQuiebres:41` `pjVidrioAlto:44` `pjVidrioCalle:46` `pjPasillosSucios:57` `pjEstacCaido:60` `PT_ABRE:63` `PT_HOLLIN:64` `PT_BOTIN:66` `ptCajaEn:67` `ptQuemado:69` `ptClausura:86`
 
-## js/mundo/maipu-pajaritos-interior.js — 25 KB, 190 líneas
+## js/mundo/maipu-pajaritos-interior.js — 25 KB, 189 líneas
 _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
-`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:76` `pjTramo:80` `pjAscensor:90` `pjNucleo:97` `pjEstacionamiento:105` `pjTabiques:125` `pjFrente:133` `pjColumnas:160` `pjMacetero:164` `pjBasurero:166` `pjBanca:167` `pjDecoracion:168` `pjPatioComidas:182`
+`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:75` `pjTramo:79` `pjAscensor:89` `pjNucleo:96` `pjEstacionamiento:104` `pjTabiques:124` `pjFrente:132` `pjColumnas:159` `pjMacetero:163` `pjBasurero:165` `pjBanca:166` `pjDecoracion:167` `pjPatioComidas:181`
 
 ## js/mundo/maipu-pajaritos-escenas.js — 8 KB, 60 líneas
 _recuadros que ptQuemado deja sin escombro para la escena: [e0, n0, e1, n1]_
@@ -314,9 +314,9 @@ _planta del piso (en L) sin el núcleo_
 _caja apoyada en y, de w × h × f, con su centro en (t, d) y volcada "rol" radianes a lo largo de la puerta_
 `mcCaja:7` `mcChoque:12` `mcEscritorio:15` `mcSilla:16` `pjTrancados:17` `mcTextura:31` `pjMarcas:49`
 
-## js/mundo/maipu-pajaritos.js — 28 KB, 226 líneas
+## js/mundo/maipu-pajaritos.js — 28 KB, 228 líneas
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
-`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:87` `pjAviso:124` `pjOvalo:126` `pjEsquina:131` `pjCuerpoVidrio:156` `pjTorre:162` `pjClima:179` `pjLosa:181` `pjPoligono:184` `pjPisoOchavo:185` `pjTechos:186` `PJ_SIN_ARBOL:213` `pjVereda:214` `pjLejos:219`
+`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:89` `pjAviso:126` `pjOvalo:128` `pjEsquina:133` `pjCuerpoVidrio:158` `pjTorre:164` `pjClima:181` `pjLosa:183` `pjPoligono:186` `pjPisoOchavo:187` `pjTechos:188` `PJ_SIN_ARBOL:215` `pjVereda:216` `pjLejos:221`
 
 ## js/mundo/maipu-oriente-base.js — 12 KB, 101 líneas
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
@@ -553,9 +553,9 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 ## js/mundo/letras-formas.js — 28 KB, 35 líneas
 `LETF:4`
 
-## js/mundo/letreros.js — 9 KB, 69 líneas
+## js/mundo/letreros.js — 10 KB, 72 líneas
 _las que van juntas cuando no se sabe el rubro del local_
-`LET_RUBRO:5` `LET_FAMILIA:12` `LET_PUESTAS:13` `letLista:15` `avisoPone:23` `LET_ESTILO:47` `letForma:49` `letrasPone:57`
+`LET_RUBRO:5` `LET_FAMILIA:12` `LET_FIJAS:14` `LET_PUESTAS:15` `letLista:17` `avisoPone:26` `LET_ESTILO:50` `letForma:52` `letrasPone:60`
 
 ## js/mundo/vitrinas.js — 10 KB, 71 líneas
 _[palabras por renglón, letra, fondo, tinta, dibujo]_
@@ -688,9 +688,9 @@ _saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco dis
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 28 KB, 205 líneas
+## js/mundo/veredas-acabado.js — 28 KB, 208 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
-`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:46` `VR_GL_TIE:49` `VR_GL_SOL:53` `VR_GL_ASF:67` `VR_GL_PLA:86` `vrMateriales:93` `vrCorta:126` `vrBorde:129` `vrAdentro:132` `vrPerfil:134` `VR_Y:136` `vrSolera:137` `vrBandejones:141` `vrBarrios:149` `BAL:155` `vrSector:167` `vrParche:179` `vrDesgaste:182` `vrSumideros:198` `veredasAcabado:204`
+`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:46` `VR_GL_TIE:49` `VR_GL_SOL:53` `VR_GL_ASF:68` `VR_GL_PLA:87` `vrMateriales:94` `vrCorta:127` `vrBorde:130` `vrAdentro:133` `vrPerfil:135` `VR_Y:137` `vrSolera:138` `vrBandejones:142` `vrBarrios:150` `BAL:156` `vrSector:168` `vrParche:180` `vrDesgaste:185` `vrSumideros:201` `veredasAcabado:207`
 
 ## js/mundo/maipu-pajaritos-mision.js — 6 KB, 61 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
@@ -785,7 +785,7 @@ _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin
 _agua empozada: cuatro siluetas de borde irregular y espejo oscuro. Sin relieve propio: three (empaquetar-three_
 `CDET:5` `cdetAgua:7` `calleDetalle:12` `CUN:19`
 
-## js/mundo/hojarasca.js — 4 KB, 35 líneas
+## js/mundo/hojarasca.js — 5 KB, 37 líneas
 _alto del suelo justo en el punto (comSuelo toma todo el cuadro de la grilla, y junto a una solera ya da el alt_
 `HJR:5` `HJR_ARB:6` `hojarascaMaterial:7` `hjSuelo:12` `hojarascaPone:14` `hojarasca:20`
 
@@ -823,12 +823,11 @@ _desde aquí, coordenadas respecto del centro_
 _muros, techo y cierres_
 `CN_:6` `tunelArma:10` `TELA:52` `tunelAnden:79` `tunelVia:89`
 
-## js/mundo/metro-niveles.js — 5 KB, 59 líneas
-_guirnalda de ampolletas entre dos puntos, con su comba_
+## js/mundo/metro-niveles.js — 5 KB, 57 líneas
 
-## js/mundo/metro-zonas.js — 10 KB, 114 líneas
+## js/mundo/metro-zonas.js — 14 KB, 141 líneas
 _piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado_
-`piso:9` `letrero:16` `cortina:28` `esclusa:35` `mando:57` `enfermeria:65` `taller:78` `habitaciones:87` `vestidor:100`
+`piso:9` `letrero:16` `cortina:28` `esclusa:35` `comedor:57` `guirnalda:82` `mando:84` `enfermeria:92` `taller:105` `habitaciones:114` `vestidor:127`
 
 ## js/mundo/metro-real.js — 59 KB, 670 líneas
 _---- cotas (y = cara superior del piso) ----_
@@ -1395,9 +1394,9 @@ _el que pide o ahora; null si no está en PM-01 o ya no le falta nada_
 _el número en CAJAS del n-ésimo; prev: el anterior, para que no quede al lado_
 `DAT_:7` `datoLugares:11` `datoElige:18` `datoCual:24` `datoPaso:32`
 
-## js/juego/tablero.js — 18 KB, 134 líneas
+## js/juego/tablero.js — 18 KB, 136 líneas
 _aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista_
-`TAB_:7` `tabTorre:13` `tabConductor:24` `tabRescate:35` `TAB_ZONA:43` `tabZona:44` `tabEncargo:57` `tabEstanque:62` `tabLinea:69` `tabFiltro:79` `tabSenal:90` `tabCaceria:100` `tabPend:108` `tableroUsar:127`
+`TAB_:7` `tabTorre:15` `tabConductor:26` `tabRescate:37` `TAB_ZONA:45` `tabZona:46` `tabEncargo:59` `tabEstanque:64` `tabLinea:71` `tabFiltro:81` `tabSenal:92` `tabCaceria:102` `tabPend:110` `tableroUsar:129`
 
 ## js/juego/intro.js — 10 KB, 114 líneas
 _g: lo guardado_
@@ -1676,9 +1675,9 @@ _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae der
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
 `PES_PESO:6` `pesMiraA:16` `pesPeso:18`
 
-## js/juego/pesadillas-poses.js — 28 KB, 244 líneas
+## js/juego/pesadillas-poses.js — 30 KB, 258 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_
-`PESP:7` `PES_BOCA:25` `PES_POSE:26` `pesNuevo:161` `pesAnima:165` `pesPosaSube:211` `pesDesdeRaiz:216` `pesPie:218` `pesFormas:236`
+`PESP:7` `PES_BOCA:25` `PES_POSE:26` `PES_CARGA:163` `pesTensa:164` `pesNuevo:174` `pesAnima:178` `pesPosaSube:224` `pesDesdeRaiz:229` `pesPie:231` `pesFormas:250`
 
 ## js/juego/pesadillas-polillas.js — 13 KB, 96 líneas
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
@@ -1786,10 +1785,10 @@ _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del p
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conRugen:124` `conSuceso:128` `conPaga:151` `conCuerpo:159` `conPon:163` `conGente:169` `conBoca:189` `updConductor:201` `conTren:229`
 
 ## js/juego/zonas-vista.js — 8 KB, 111 líneas
-_lo que hay en un punto de una misión, con su luz ámbar; oculto hasta que toque. Lo usan también los pendientes_
+_lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta que toque. El farol que lo señala,_
 `ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:22` `zonaDuerme:38` `zonaSuceso:43` `zonaEntrega:65` `zonaLinea:67` `zonaLineas:72` `zonaFaltan:82` `zonaMapa:86` `updZonasPM:94`
 
-## js/juego/piezas-vista.js — 7 KB, 80 líneas
+## js/juego/piezas-vista.js — 6 KB, 80 líneas
 _instalada: sola, sobre su mesita o colgada del techo_
 `PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:23` `pzBulto:27` `pzSoltar:29` `pzToma:30` `piezasInstalar:31` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
 
@@ -1824,6 +1823,10 @@ _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 ## js/juego/racha-vista.js — 22 KB, 201 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
 `RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaSigue:39` `rachaCartel:44` `updCartel:50` `rachaEscribe:56` `rachaBajaArma:83` `rachaToma:86` `rachaAlto:96` `BAUL:98` `baulParte:99` `rachaInstalar:114` `rachaVe:140` `rachaTiza:142` `MURO:146` `rachaMuro:147` `rachaRaya:158` `rachaTapa:174` `updRacha:180`
+
+## js/juego/farol-mision-vista.js — 4 KB, 43 líneas
+_los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no es el del mueble}_
+`FMV:5` `farolPuntos:7` `farolSitio:22` `farolPrende:29` `updFarolMision:31`
 
 ## js/juego/recibe-vista.js — 11 KB, 109 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe_
