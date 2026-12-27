@@ -123,9 +123,9 @@ _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ens
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
-## js/core/contacto.js — 9 KB, 87 líneas
+## js/core/contacto.js — 9 KB, 88 líneas
 _base: centro del cuerpo a ras de suelo y fuerza · esf: esferas, todo relativo a la cámara · lam: dónde está la_
-`AO_GLSL:8` `CTO:11` `CUERPOS:65` `contactoAnota:66` `contactoVisible:68` `contactoLampara:70` `CTO_LAM:74` `contactoCuerpos:75`
+`AO_GLSL:8` `CTO:11` `CUERPOS:66` `contactoAnota:67` `contactoVisible:69` `contactoLampara:71` `CTO_LAM:75` `contactoCuerpos:76`
 
 ## js/core/rebote.js — 21 KB, 158 líneas
 _la linterna es el foco con cvCanal 1 (minijuegos-vista.js): a 2 m de un muro no lo quema y a 20 m alumbra casi_
@@ -657,9 +657,9 @@ _saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco dis
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 21 KB, 162 líneas
+## js/mundo/veredas-acabado.js — 22 KB, 164 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
-`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:36` `VR_GL_TIE:39` `VR_GL_SOL:43` `VR_GL_ASF:45` `VR_GL_PLA:58` `vrMateriales:65` `vrCorta:96` `vrBorde:99` `vrAdentro:102` `vrPerfil:104` `VR_Y:106` `vrSolera:107` `vrBandejones:111` `vrBarrios:119` `BAL:125` `vrSector:137` `vrDesgaste:146` `veredasAcabado:161`
+`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:36` `VR_GL_TIE:39` `VR_GL_SOL:43` `VR_GL_ASF:45` `VR_GL_PLA:58` `vrMateriales:65` `vrCorta:98` `vrBorde:101` `vrAdentro:104` `vrPerfil:106` `VR_Y:108` `vrSolera:109` `vrBandejones:113` `vrBarrios:121` `BAL:127` `vrSector:139` `vrDesgaste:148` `veredasAcabado:163`
 
 ## js/mundo/maipu-pajaritos-mision.js — 6 KB, 61 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
