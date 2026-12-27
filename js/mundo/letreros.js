@@ -39,12 +39,12 @@ function avisoPone(sem,w,h,P,o){
 }
 // cada local mandó a hacer el suyo: [letra, cuánto sobresale (0: pintada), separación, inclinación, ancho]
 const LET_ESTILO=[["anton",0.12,0.05,0,1.12],["archivo-black",0.1,0.03,0,0.94],["lobster",0.07,0,0,1],["bebas-neue",0.09,0.1,0,1.1],["alfa-slab-one",0.12,0.03,0,0.92],["permanent-marker",0,0.02,0,1],["righteous",0.1,0.05,0,1],["fjalla-one",0,0.05,0.16,1.05]],LET_FORMA={};
-// letra lista para dibujar: {a: ancho, K: contornos, Q: cuadros [a,b,c,d] sobre P (los triángulos van de a dos)}, con la mayúscula de alto 1
+// letra lista para dibujar (dos triángulos se juntan solo si la esquina a es convexa: de ahí saca la normal el cuadro): {a: ancho, K: contornos, Q: cuadros [a,b,c,d] sobre P (los triángulos van de a dos)}, con la mayúscula de alto 1
 function letForma(f,c){
   const k=f+c;if(LET_FORMA[k])return LET_FORMA[k];const T=LETF[f].find(q=>q[0]===c);if(!T)return null;const num=i=>(parseInt(T.substr(i,2),36)-200)/400,o={a:num(1),K:[],P:[],Q:[]},G=[];
   for(const m of T.slice(3).matchAll(/([+-])([0-9a-z]+)/g)){const L=[];for(let i=0;i<m[2].length;i+=4)L.push(new THREE.Vector2((parseInt(m[2].substr(i,2),36)-200)/400,(parseInt(m[2].substr(i+2,2),36)-200)/400));o.K.push(L);if(m[1]==="+")G.push([L,[]]);else G[G.length-1][1].push(L);}
   for(const [L,H] of G){const n=o.P.length;o.P.push(...L,...H.flat());const t=THREE.ShapeUtils.triangulateShape(L,H).map(q=>q.map(i=>i+n)),us=new Set();
-    for(let i=0;i<t.length;i++){if(us.has(i))continue;let r=null;for(let j=i+1;j<t.length&&!r;j++)if(!us.has(j))for(let e=0;e<3&&!r;e++){const a=t[i][e],c=t[i][(e+2)%3],b=t[i][(e+1)%3];for(let g=0;g<3;g++)if(t[j][g]===a&&t[j][(g+1)%3]===c){r=[a,b,c,t[j][(g+2)%3]];us.add(j);}}
+    for(let i=0;i<t.length;i++){if(us.has(i))continue;let r=null;for(let j=i+1;j<t.length&&!r;j++)if(!us.has(j))for(let e=0;e<3&&!r;e++){const a=t[i][e],c=t[i][(e+2)%3],b=t[i][(e+1)%3];for(let g=0;g<3;g++)if(t[j][g]===a&&t[j][(g+1)%3]===c){const d=t[j][(g+2)%3],[A,U,V]=[a,b,d].map(i=>o.P[i]);if((U.x-A.x)*(V.y-A.y)-(U.y-A.y)*(V.x-A.x)>1e-4){r=[a,b,c,d];us.add(j);}break;}}
       o.Q.push(r||[t[i][0],t[i][1],t[i][2],t[i][2]]);}}
   return LET_FORMA[k]=o;}
 // sem: semilla · P(x, alto, cuánto sale) → punto para lq, con x de izquierda a derecha como se lee. Con los años, alguna letra se cayó y otra cuelga
@@ -53,9 +53,9 @@ function letrasPone(sem,w,h,col,col2,L,P){
     [f,alto,sep,inc,anc]=LET_ESTILO[LET_ULT=LET_EST==null?(sem%LET_ESTILO.length+LET_ESTILO.length)%LET_ESTILO.length:LET_EST],tx=f==="lobster"?pal[0]+pal.slice(1).toLowerCase():pal,F=[...tx].map(c=>letForma(f,c)),S=F.reduce((a,q)=>a+q.a*anc+sep,-sep);
   LET_EST=null;
   // si no cabe, se angosta un poco y después se achica
-  const fx=Math.max(0.8,Math.min(1,w/(S*h))),H=Math.min(h,w/(S*fx)),sx=H*fx*anc,y0=(h-H)/2;let x=(w-S*H*fx)/2;
+  const fx=Math.max(0.8,Math.min(1,w/(S*h))),H=Math.min(f==="lobster"?h*1.25:h,w/(S*fx)),sx=H*fx*anc,y0=(h-H)/2;let x=(w-S*H*fx)/2;
   for(let i=0;i<n;i++){const q=F[i],suerte=az(),A=q.a*sx,X=x,cc=col2&&i>=n*0.38?col2:col;x+=A+sep*H*fx;if(n>3&&suerte<0.075)continue;
-    const gi=suerte>0.9&&alto?(az()-0.5)*0.55:0,co=Math.cos(gi),si=Math.sin(gi),z=alto?alto*Math.min(1,0.5+H*0.6):0.034,M=(p,d)=>{const u=p.x*sx,v=p.y*H;return P(X+u*co-(v-H)*si+(v-H/2)*inc,y0+H+u*si+(v-H)*co,d);},B=cmul(cc,0.5);
+    const gi=suerte>0.9&&alto?(az()-0.5)*0.55:0,co=Math.cos(gi),si=Math.sin(gi),z=alto?alto*Math.min(1,0.5+H*0.6):0.034,M=(p,d)=>{const u=p.x*sx,v=p.y*H;return P(X+u*co-(v-H)*si+(v-H/2)*inc,y0+H+u*si+(v-H)*co,d);},B=cmul(cc,0.6);
     for(const [a,b,c,d] of q.Q)lq("lac",M(q.P[a],z),M(q.P[b],z),M(q.P[c],z),M(q.P[d],z),cc);
     if(alto)for(const K of q.K)for(let e=0;e<K.length;e++){const a=K[e],b=K[(e+1)%K.length];lq("lac",M(a,0.02),M(b,0.02),M(b,z),M(a,z),B);}}
   return pal;

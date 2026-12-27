@@ -754,10 +754,10 @@ _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; lo
 _caja; sin: caras que no se ven ("zyx" en minúscula la de atrás, en mayúscula la de adelante). Los cantos de ab_
 `FACH:5` `fachPieza:7` `fachAspas:21` `FACH_G:24` `FACH_K:60` `FACH_TONO:62` `fachadasArma:63` `fachadasPaso:77` `REPET:84` `loteMaterial:85` `repetidosArma:87` `repetidosPaso:93`
 
-## js/mundo/remates-datos.js — 47 KB, 32 líneas
+## js/mundo/remates-datos.js — 71 KB, 46 líneas
 `REMATES:3`
 
-## js/mundo/remates.js — 2 KB, 21 líneas
+## js/mundo/remates.js — 2 KB, 25 líneas
 _el tono es del edificio: cambia cada 16 m de mapa_
 `rematesArma:4`
 
