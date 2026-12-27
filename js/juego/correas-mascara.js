@@ -7,6 +7,10 @@ const MCOR={tramos:32,sale:0.0028,grueso:0.0036,capucha:0.031,nuca:0.012,negra:"
 function mcorBusca(g,u){
   const P=g.attributes.position.array,R=_trajePartes(g),M=new Map(),L=[];
   for(const i of new Set(g.index.array)){if(i>=u.desde||P[i*3+1]<1.3)continue;const k=R(i);(M.get(k)||M.set(k,[]).get(k)).push(i);}
+  // el barbijo de los cascos: dos varillas por lado y su nudo, que terminaban en el aire bajo la mandíbula
+  {const lar=[],nu=[],ba=[];for(const V of M.values()){if(V.length!==48&&V.length!==300&&V.length!==150)continue;let a=9,b=-9,x=9,X=0;for(const i of V){a=Math.min(a,P[i*3+1]);b=Math.max(b,P[i*3+1]);x=Math.min(x,Math.abs(P[i*3]));X=Math.max(X,Math.abs(P[i*3]));}
+      if(a>1.3&&b<1.375&&x>0.01&&X<0.09&&P[V[0]*3+2]<0){ba.push(V);continue;}if(a<1.35||b>1.49||x<0.068||X>0.13)continue;if(V.length===48&&b-a>0.045)lar.push(V);else if(V.length===300&&b-a<0.012&&a>1.41&&b<1.435)nu.push(V);}
+    if(lar.length===4)L.push({V:[...lar,...nu,...ba].flat(),barba:true});}
   for(const V of M.values()){
     if(V.length<70||V.length>400)continue;const a=[9,9,9],b=[-9,-9,-9];for(const i of V)for(let k=0;k<3;k++){a[k]=Math.min(a[k],P[i*3+k]);b[k]=Math.max(b[k],P[i*3+k]);}
     const an=b[0]-a[0],al=b[1]-a[1],la=b[2]-a[2];if(V.length===364&&a[1]>1.47&&al<0.032&&a[2]<-0.09&&b[2]>0.1){L.push({V,luz:true});continue;} // la cinta de la linterna de frente
@@ -23,17 +27,18 @@ function mcorArma(g,u,id,L,z,X,T,mas,n0,fin,gorro,capucha,pt){
   const H=g.userData.corte?.g;if(H){const A=H.attributes.position.array,J=H.index.array,W=H.attributes.skinWeight,B=H.attributes.skinIndex,co=(g.userData.huesos||[]).indexOf("coleta0"),cola=i=>{if(co<0)return false;let w=0;for(let k=0;k<4;k++){const h=B.getComponent(i,k);if(h===co||h===co+1)w+=W.getComponent(i,k);}return w>0.15;};
     for(let t=0;t<J.length;t+=3)if(!cola(J[t])&&!cola(J[t+1])&&!cola(J[t+2]))S.push([0,1,2].map(k=>pun(A,J[t+k])));}
   // de dónde sale el color: de la cara de afuera, en el medio; el revés viene oscuro
-  const de=(i,v)=>Math.abs(P[i*3])<0.03?P[i*3+1]*v+P[i*3+2]:-9,tono=(V,v=0)=>V.reduce((m,i)=>de(i,v)>de(m,v)?i:m,V[0]),tinta=(V,v)=>{const i=tono(V,v);return [U.getX(i),U.getY(i)];},ma=L.find(l=>l.alta)||L.find(l=>!l.lente&&!l.luz),uvM=ma&&tinta(ma.V,ma.alta?1:0); // las dos vueltas de la máscara, de la misma cinta
+  const de=(i,v)=>Math.abs(P[i*3])<0.03?P[i*3+1]*v+P[i*3+2]:-9,tono=(V,v=0)=>V.reduce((m,i)=>de(i,v)>de(m,v)?i:m,V[0]),tinta=(V,v)=>{const i=tono(V,v);return [U.getX(i),U.getY(i)];},ma=L.find(l=>l.alta)||L.find(l=>!l.lente&&!l.luz&&!l.barba),uvM=ma&&tinta(ma.V,ma.alta?1:0); // las dos vueltas de la máscara, de la misma cinta
+  const papada=()=>{let m=null;for(let i=u.desde;i<u.desde+CABEZA.d.nv;i++){const p=pun(P,i);if(Math.abs(p[0])<0.006&&p[2]<-0.038&&p[2]>-0.06&&p[1]>1.3&&p[1]<1.38&&(!m||p[1]<m[1]))m=p;}return m?[[0,m[1],m[2]]]:[];}; // debajo del mentón
   const go=[];for(const t of T)if(gorro(t))go.push([0,1,2].map(k=>X[fin(t[k])]));
   for(const {V,luz} of L)if(luz)mcorLuz(g,u,V,z,S,pt,T.filter(t=>gorro(t,1)).map(t=>[0,1,2].map(k=>X[fin(t[k])])),X,T,mas,n0,tono(V)); // el gorro sin la linterna misma
-  for(const {V,lente,alta,luz} of L){if(luz)continue;
+  for(const {V,lente,alta,luz,barba} of L){if(luz)continue;
     const uv=lente&&!(uvM&&MCOR.negra.split(" ").includes(id))?tinta(V):uvM,SS=lente?S.concat(go):S; // las antiparras van por encima del gorro o del casco; la máscara, por debajo
     const Q=V.map(i=>pun(P,i)),med=F=>[0,1,2].map(k=>F.reduce((s,p)=>s+p[k],0)/F.length),pta=s=>{const F=Q.filter(p=>p[0]*s>0.03),m=Math.min(...F.map(p=>p[2]));return med(F.filter(p=>p[2]<m+0.008));};
-    const D=pta(1),E=pta(-1);if(capucha)for(const p of [D,E]){p[2]-=MCOR.capucha;p[0]=Math.sign(p[0])*0.113;}if(!lente&&!alta)for(const p of [D,E]){p[2]-=MCOR.nuca;p[0]*=0.97;}const c=[0,(D[1]+E[1])/2,(D[2]+E[2])/2],F=Q.filter(p=>Math.abs(p[0])<0.03);if(!F.length)continue;
-    const f=med(F),l=Math.hypot(f[1]-c[1],f[2]-c[2]),ey=(f[1]-c[1])/l,ez=(f[2]-c[2])/l,alto=p=>-ez*(p[1]-c[1])+ey*(p[2]-c[2]),lejos=p=>ey*(p[1]-c[1])+ez*(p[2]-c[2]),hs=F.map(alto),an=clamp((Math.max(...hs)-Math.min(...hs))/2,0.004,lente?0.011:0.007);
+    const cima=s=>{const F=Q.filter(p=>p[0]*s>0),m=Math.max(...F.map(p=>p[1]));return med(F.filter(p=>p[1]>m-0.006));},D=barba?cima(1):pta(1),E=barba?cima(-1):pta(-1);if(capucha)for(const p of [D,E]){p[2]-=MCOR.capucha;p[0]=Math.sign(p[0])*0.113;}if(!lente&&!alta&&!barba)for(const p of [D,E]){p[2]-=MCOR.nuca;p[0]*=0.97;}const c=[0,(D[1]+E[1])/2,(D[2]+E[2])/2],F=barba?papada():Q.filter(p=>Math.abs(p[0])<0.03);if(!F.length)continue;
+    const f=med(F),l=Math.hypot(f[1]-c[1],f[2]-c[2]),ey=(f[1]-c[1])/l,ez=(f[2]-c[2])/l,alto=p=>-ez*(p[1]-c[1])+ey*(p[2]-c[2]),lejos=p=>ey*(p[1]-c[1])+ez*(p[2]-c[2]),hs=F.map(alto),an=barba?0.0055:clamp((Math.max(...hs)-Math.min(...hs))/2,0.004,lente?0.011:0.007);
     // el corte de la cabeza en el plano de la correa, y su envoltura (con lo que queda entre ese canto y el medio de la cinta): el elástico no entra en los huecos
     const canto=h=>{
-      const C=[[D[0],0],[E[0],0]];for(const e of capucha?[1,0.75,0.5,0.25,0]:[1,0.5,0])for(const p of SS){const a=p.map(q=>alto(q)-h*e);for(let k=0;k<3;k++){const j=(k+1)%3;if(a[k]*a[j]>=0)continue;const w=a[k]/(a[k]-a[j]),y=lerp(lejos(p[k]),lejos(p[j]),w);if(y>(capucha?0.003:0.012))C.push([lerp(p[k][0],p[j][0],w),y]);}}
+      const C=[[D[0],0],[E[0],0]];for(const e of capucha?[1,0.75,0.5,0.25,0]:[1,0.5,0])for(const p of SS){const a=p.map(q=>alto(q)-h*e);for(let k=0;k<3;k++){const j=(k+1)%3;if(a[k]*a[j]>=0)continue;const w=a[k]/(a[k]-a[j]),y=lerp(lejos(p[k]),lejos(p[j]),w);if(y>(capucha?0.003:0.012)&&!(barba&&y>l))C.push([lerp(p[k][0],p[j][0],w),y]);}}
       C.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const lado=L=>{const B=[];for(const p of L){while(B.length>1){const [a,b]=B.slice(-2);if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0)break;B.pop();}B.push(p);}return B;},B=[...lado(C),...lado(C.slice().reverse())];
       let G=[...new Set(B.filter(p=>p[1]>0.001))].sort((a,b)=>Math.atan2(a[1],a[0])-Math.atan2(b[1],b[0]));G=[[D[0],0],...G,[E[0],0]];
       const d=[0];for(let i=1;i<G.length;i++)d.push(d[i-1]+Math.hypot(G[i][0]-G[i-1][0],G[i][1]-G[i-1][1]));let K=Array.from({length:MCOR.tramos+1},(_,i)=>{const s=d[d.length-1]*i/MCOR.tramos;let j=1;while(j<d.length-1&&d[j]<s)j++;const w=(s-d[j-1])/(d[j]-d[j-1]||1);return [lerp(G[j-1][0],G[j][0],w),lerp(G[j-1][1],G[j][1],w)];});
