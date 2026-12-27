@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 186 KB, 1642 líneas
+## js/config.js — 186 KB, 1643 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -557,6 +557,14 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 _las que van juntas cuando no se sabe el rubro del local_
 `LET_RUBRO:5` `LET_FAMILIA:12` `LET_FIJAS:14` `LET_PUESTAS:15` `letLista:17` `avisoPone:26` `LET_ESTILO:50` `letForma:52` `letrasPone:60`
 
+## js/mundo/interior-fondo.js — 6 KB, 52 líneas
+_antes de armar: hasta dónde llegaba cada lote. Después se le pasa a fondoPinta_
+`fondoMarca:7` `FONDO_NO:8` `fondoPinta:9` `FONDO_MERCA:16` `fondoAnota:18` `fondoLuz:20` `fondoMerca:26` `fondoSaqueado:33` `fondoGaleria:45`
+
+## js/mundo/piezas-gastadas.js — 9 KB, 72 líneas
+_casi rectangular por un lado y mordida por otro; el canto cae a plomo, con dientes, sin bisel parejo_
+`gasMalla:7` `gasCascote:17` `gasCascajo:26` `gasToldo:31` `gasLona:43` `gasQuiosco:55`
+
 ## js/mundo/pie-muros.js — 4 KB, 37 líneas
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
 `PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
@@ -761,9 +769,9 @@ _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 _marco local: u a lo largo, v a lo ancho_
 `COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpBlando:13` `clpSuero:23` `clpZapatos:24` `clpSuelo:26` `CLP:34` `clpCabe:58` `colapsoConstruir:64`
 
-## js/mundo/menudencias.js — 16 KB, 116 líneas
+## js/mundo/menudencias.js — 18 KB, 130 líneas
 _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se_
-`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:83` `mndMonton:108` `mndGeo:115`
+`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:90` `mndMonton:122` `mndGeo:129`
 
 ## js/mundo/fachadas-muros-datos.js — 48 KB, 36 líneas
 `FACH_MUROS:3`
@@ -813,7 +821,7 @@ _las piezas de un grupo armado de a una que no se mueven pasan a una sola malla 
 _rectángulo en metros del mundo; o.tipo: "placas" (cielo de placas) o "tubos" (cañerías a la vista) · o.franja:_
 `PASA:6` `pasilloAnota:10` `pasilloViste:14` `LUZ:26` `cuelga:67` `escalaViste:70` `pilarLuz:74`
 
-## js/mundo/interior-detalle.js — 6 KB, 41 líneas
+## js/mundo/interior-detalle.js — 6 KB, 45 líneas
 _1. caras que miran hacia arriba, en una grilla de 25 cm: por celda, sus alturas y en qué trozo del edificio es_
 `IDET:5` `IDET_CASA:6`
 
@@ -912,9 +920,9 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 73 KB, 464 líneas
+## js/juego/cortes.js — 77 KB, 484 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `alaRuedo:76` `cascoMete:85` `vidrioHunde:106` `viseraSube:111` `CAP:122` `capuchaBusca:123` `capuchaCraneo:130` `capuchaAlisa:136` `capuchaPelo:147` `capuchaRuedo:154` `capuchaCinta:174` `capuchaCose:181` `filtrosBusca:189` `filtroRejilla:207` `gomaBusca:225` `gomaParche:231` `valvulaBusca:237` `valvulaArma:245` `lentesBusca:255` `lentesArma:264` `gorroFino:285` `corteGorro:375` `COLETA:406` `coletaViste:407` `CORTE_FLECO:412` `cortePone:413`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `cascoMete:105` `vidrioHunde:126` `viseraSube:131` `CAP:142` `capuchaBusca:143` `capuchaCraneo:150` `capuchaAlisa:156` `capuchaPelo:167` `capuchaRuedo:174` `capuchaCinta:194` `capuchaCose:201` `filtrosBusca:209` `filtroRejilla:227` `gomaBusca:245` `gomaParche:251` `valvulaBusca:257` `valvulaArma:265` `lentesBusca:275` `lentesArma:284` `gorroFino:305` `corteGorro:395` `COLETA:426` `coletaViste:427` `CORTE_FLECO:432` `cortePone:433`
 
 ## js/juego/correas-mascara.js — 13 KB, 88 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
@@ -1181,9 +1189,9 @@ _borde picado y claro, hoyo oscuro_
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
 `SANGRE:7` `TXR:16` `piso:46` `mancha:47` `muro:51` `salpica:56` `rompe:71` `chorrea:79` `gotea:83` `charco:85` `tiro:88` `marca:91` `upd:92`
 
-## js/juego/charcos.js — 3 KB, 40 líneas
+## js/juego/charcos.js — 4 KB, 43 líneas
 _gotas que saltan de (x,y,z) empujadas por (vx,vz). k: 0,3 paso lento, 1 carrera, 2 caída o jefe_
-`CHARCO:4` `charcoSalta:6` `charcoPie:14` `charcoPisa:22` `charcoCuerpo:27` `updCharcos:35`
+`CHARCO:4` `charcoSalta:6` `charcoPie:17` `charcoPisa:25` `charcoCuerpo:30` `updCharcos:38`
 
 ## js/juego/ceniza-papeles.js — 12 KB, 114 líneas
 _en el aire la hoja se comba y aletea (aVu: 0 posada, 1 volando)_

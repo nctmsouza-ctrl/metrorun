@@ -10,7 +10,7 @@ function suMural(s,c,t0,t1,y0,y1,fondo,cols,sd){suCenefa(s,c,t0,t1,y0,y1,C3(fond
 const suAlto=(s,c,t0,n,w,y0,y1,sd)=>{for(let i=0;i<n;i++)suFalsaB(s,c,[t0+w*i+0.3,t0+w*(i+1)-0.3,y0,y1],Math.max(2,Math.round(w/1.4)),sd+i);};
 const suFila=(s,c,t0,w,y0,y1,cols)=>cols.forEach((k,i)=>suCenefa(s,c,t0+w*i+0.1,t0+w*(i+1)-0.1,y0,y1,C3(k),C3([0xe6e2d6,0x2a2c30,0xd8c060][i%3])));
 // alero inclinado de dos caras: P = cuatro esquinas
-const suAlero=(k,P,col)=>{lq(k,...P,col);lq(k,...P.slice().reverse().map(p=>[p[0],p[1]+0.03,p[2]]),col);};
+const suAlero=(k,P,col)=>{if(k==="fab")return gasToldo(P,col);lq(k,...P,col);lq(k,...P.slice().reverse().map(p=>[p[0],p[1]+0.03,p[2]]),col);};
 const SN=[
   /* ---- manzana 89: galería de la placa blanca, su pasaje y la nave de atrás ---- */
   {id:8910,x:-204.4,z:33.4,ang:0,W:24,L:27.4,ye:5.4,techo:"plano",v:2.9,col:0xcfccc2,gal:[0.3,8,23.7,27.1],pasillo:4,puestos:{1:"civilian",4:"commercial",7:"civilian",10:"lab"},
@@ -69,7 +69,7 @@ const SN=[
 ];
 // quioscos de fierro de la vereda: cerrados, algunos con el toldo caído · [n°, x, z, cuántos]
 const SN_K=[[1,-139.6,-156,9],[2,-139.6,-104,8],[3,-139.6,-70,4],[4,-128.8,-152,10],[5,-128.8,-100,5],[6,-128.8,-62,5]];
-function suQuioscos([k,x,z,n]){const p=5.2;orEdificio({id:8970+k,x,z,ang:0,W:2.2,L:n*p,alto:2.7,kind:"tienda",dia:()=>1,botin:[],fuera(){const R=aRand(8970+k),e=x<-130?1:0;for(let i=0;i<n;i++){if(R()<0.25)continue;const b=i*p,G=C3([0x8a8f92,0x6f7478,0x9a9890,0x7a6a5c][Math.floor(R()*4)]),c=e?2:0.2;orBC("zinc",0.2,b,2,b+2.8,0.15,2.35,G);orB("met",0,b-0.15,2.2,b+2.95,2.35,2.45,BC.grisO);
+function suQuioscos([k,x,z,n]){const p=5.2;orEdificio({id:8970+k,x,z,ang:0,W:2.2,L:n*p,alto:2.7,kind:"tienda",dia:()=>1,botin:[],fuera(){const R=aRand(8970+k),e=x<-130?1:0;for(let i=0;i<n;i++){if(R()<0.25)continue;const b=i*p,G=C3([0x8a8f92,0x6f7478,0x9a9890,0x7a6a5c][Math.floor(R()*4)]),c=e?2:0.2;orBC("zinc",0.2,b,2,b+2.8,0.15,2.35,G);gasQuiosco(0.2,b,2,b+2.8,0.15,2.35,G,e);
     for(const t of [0.08,1.46])orCara("pytab",e?"e":"w",c+(e?0.006:-0.006),b+t,b+t+1.26,0.5,2.1,cmul(G,0.8));if(R()<0.4){const a=e?2.2:0,o=e?1.1:-1.1;suAlero("fab",[[a,2.35,b],[a,2.35,b+2.8],[a+o,1.9,b+2.8],[a+o,1.5+R()*0.4,b]],BC.cosas[Math.floor(R()*7)%7]);}
     if(R()<0.3)orEscombro(1.1,b+3.8,0.7,0.6,0.15,0.5,8,R);}},lejos(){},dentro:function*(){yield;}});pyFr();}
 function suMonumento(){for(const E of SN)E.abierto?suToldo(E):suB(E);for(const q of SN_K)suQuioscos(q);}
