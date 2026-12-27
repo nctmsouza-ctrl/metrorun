@@ -77,9 +77,8 @@ function _armSalida(){
   const en=AC.createGain(),sat=AC.createWaveShaper(),C=new Float32Array(1024);
   for(let i=0;i<1024;i++){const x=i/511.5-1;C[i]=Math.tanh(1.7*x)/Math.tanh(1.7);}
   sat.curve=C;en.connect(sat);sat.connect(AUD_MASTER);
-  AUD_ARM={en,eco:{},conv:{}};
-  for(const k in ECOS){const v=AC.createConvolver(),g=AC.createGain();g.connect(v);v.connect(AUD_MASTER);AUD_ARM.eco[k]=g;AUD_ARM.conv[k]=v;}
-  const van=Object.keys(ECOS),A=AUD_ARM,ac=AC,pone=()=>{const k=van.shift();if(k&&AUD_ARM===A&&AC===ac){A.conv[k].buffer=_ecoBuffer(ECOS[k]);if(!(ac instanceof OfflineAudioContext))setTimeout(pone,60);else pone();}};pone(); // de a uno: los seis juntos detenían el juego en el primer sonido. En una mezcla que se calcula aparte, todos al tiro
+  AUD_ARM={en,eco:{}};
+  for(const k in ECOS){const v=AC.createConvolver(),g=AC.createGain();v.buffer=_ecoBuffer(ECOS[k]);g.connect(v);v.connect(AUD_MASTER);AUD_ARM.eco[k]=g;}
   return AUD_ARM;
 }
 // dónde está quien escucha

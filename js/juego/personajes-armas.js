@@ -135,7 +135,7 @@ const ARMAS3D=(()=>{
     }
     return new THREE.Mesh(MANOS[k],PR.mat);
   }
-  return {INFO,AG,AG_DEF,agarre,IZQ,M,puno,geo,lista:id=>!!GEO[id],malla,manos,get ids(){return Object.keys(M);}}; // M: las que faltan las agrega personajes-armas2.js
+  return {INFO,AG,AG_DEF,agarre,IZQ,M,puno,malla,manos,get ids(){return Object.keys(M);}}; // M: las que faltan las agrega personajes-armas2.js
 })();
 // armas con las que parte una vocación, la primera es la que lleva en la mano
 const armasDe=voc=>Object.keys(CONFIG.armas).filter(id=>(CONFIG.armas[id].voc||[]).includes(voc));

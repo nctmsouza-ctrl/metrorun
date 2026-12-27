@@ -23,7 +23,6 @@ const vistaPrevia={
     this.faltan=[];const T=[...Object.keys(this.LUGAR),...Object.keys(this.APARTE)];let n=T.length; // cada cuerpo se crea cuando otro hilo ya abrió su malla, y de a uno por cuadro
     for(const id of T)(PGLB.geo[id]?Promise.resolve():glbAdelanta("p_"+id)).then(()=>{this.faltan.push(id);n--;});
     this.vienen=()=>n>0;
-    (async()=>{while(n>0)await espera_(200);for(const id in ARMAS)if(hasModel("a_"+id)&&!ARMAS3D.lista(id)){await glbAdelanta("a_"+id);await espera_(120);if(!started)ARMAS3D.abre(id);}})().catch(e=>console.warn("armas: "+e.message)); // las armas de todos, también de a una: abrirlas cuando alguien las sacaba en plena calle eran 0,2 s. Si ya se está jugando, solo la parte que va en otro hilo
   },
   // la estación se compila sin congelar la página, ya con todos los cuerpos adentro: mientras, el menú responde sobre negro
   compilar(){

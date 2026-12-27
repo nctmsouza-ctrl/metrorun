@@ -4,12 +4,12 @@
    altura final. La altura va en una grilla de líneas desiguales, partida en triángulos: así las capas del suelo no se cruzan entre sí y se agregan pocos.
    Corre igual en el servidor (solo choques). Script clásico. */
 "use strict";
-const REL={},RELS=[];
+const REL={};
 // X, Z: líneas donde el terreno puede quebrarse (incluyen los bordes de la zona); alto(x,z): cuánto baja en cada cruce
 function relZona(id,X,Z,alto){const q=CONFIG.relieve[id],nx=X.length,nz=Z.length,g=new Float32Array(nx*nz);
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)g[j*nx+i]=Math.min(0,alto(X[i],Z[j]));
-  RELS.push(REL[id]={x0:q.x0,x1:q.x1,z0:q.z0,z1:q.z1,calle:!!q.calle,X,Z,nx,nz,g});return REL[id];}
-const relDe=(x,z)=>{for(const q of RELS)if(x>=q.x0&&x<=q.x1&&z>=q.z0&&z<=q.z1)return q;return null;}; // va por lista: buscar el suelo la llama miles de veces por cuadro
+  return REL[id]={x0:q.x0,x1:q.x1,z0:q.z0,z1:q.z1,calle:!!q.calle,X,Z,nx,nz,g};}
+const relDe=(x,z)=>{for(const k in REL){const q=REL[k];if(x>=q.x0&&x<=q.x1&&z>=q.z0&&z<=q.z1)return q;}return null;};
 const relLinea=(L,v)=>{let a=0,b=L.length-2;while(a<b){const m=(a+b+1)>>1;if(L[m]<=v)a=m;else b=m-1;}return a;};
 function relEnZona(q,x,z){if(x<q.x0||x>q.x1||z<q.z0||z>q.z1)return 0;
   const i=relLinea(q.X,x),j=relLinea(q.Z,z),s=(x-q.X[i])/(q.X[i+1]-q.X[i]),t=(z-q.Z[j])/(q.Z[j+1]-q.Z[j]),k=j*q.nx+i,g=q.g,b=g[k+1],c=g[k+q.nx];

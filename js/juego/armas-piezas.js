@@ -32,11 +32,10 @@ if(!SIN_DIBUJO)(()=>{
   // lo que queda a la vista cuando la pieza se corre: cañón de la pistola, cuerpo del cerrojo
   const mFierro=new THREE.MeshStandardMaterial({color:0x74797f,roughness:0.34,metalness:0.75,envMapIntensity:0.9});
   const DENTRO={pistol:()=>new THREE.CylinderGeometry(0.0078,0.0078,0.15,14).rotateX(Math.PI/2).translate(0,0.054,-0.078),cerrojo:()=>new THREE.CylinderGeometry(0.0095,0.0095,0.13,14).rotateX(Math.PI/2).translate(0,0.052,0.005)};
-  const malla=ARMAS3D.malla,conPiezas=(id,g)=>(PIEZAS[id]||g.userData.extras?.piezas)&&g.userData.glb,parte=(id,g)=>PZ.geo[id]||(PZ.geo[id]=separa(id,g));
-  ARMAS3D.abre=id=>{const g=ARMAS3D.geo(id);if(conPiezas(id,g))parte(id,g);};
+  const malla=ARMAS3D.malla;
   ARMAS3D.malla=id=>{
-    const g=malla(id),m=g.children[0];if(!conPiezas(id,m.geometry))return g; // las armas de respaldo, por código, no traen piezas sueltas
-    const G=parte(id,m.geometry);if(!G.piezas.length)return g;
+    const g=malla(id),m=g.children[0];if(!(PIEZAS[id]||m.geometry.userData.extras?.piezas)||!m.geometry.userData.glb)return g; // las armas de respaldo, por código, no traen piezas sueltas
+    const G=PZ.geo[id]||(PZ.geo[id]=separa(id,m.geometry));if(!G.piezas.length)return g;
     m.geometry=G.base;g.userData.piezas={};
     for(const [k,q] of G.piezas){const p=new THREE.Mesh(q,m.material);p.castShadow=true;g.add(p);g.userData.piezas[k]=p;}
     if(DENTRO[id]){const c=new THREE.Mesh(G.dentro||(G.dentro=DENTRO[id]()),mFierro);g.add(c);if(id==="cerrojo"){g.userData.piezas.cuerpo=c;c.visible=false;}}

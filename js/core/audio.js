@@ -127,7 +127,7 @@ function initAudio(){
       }
       AUD_FONDO=AC.createGain();AUD_FONDO.connect(AUD_MASTER);
       if(typeof AC.createBuffer==="function")AUD_NOISE=_mkNoiseBuffer(AC);
-      _startAmbient(AC);mueCarga();setTimeout(()=>{try{_armSalida();}catch(e){}},400); // los ecos, listos antes del primer golpe
+      _startAmbient(AC);mueCarga();
     }
     if(AC.state==="suspended"&&typeof AC.resume==="function")AC.resume();
   }catch(e){}
