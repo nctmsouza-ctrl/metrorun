@@ -20,21 +20,23 @@ async function servidor() {
     return c;
   };
   const crea = async c => c.pide({ t: 'crear', clave: 'secreta' }, 'dentro'), une = async c => c.pide({ t: 'unirse', codigo: 'AMGS' }, 'dentro');
-  const vuelve = async (d, llave = d.llave) => { const c = await cliente(); return [c, await c.pide({ t: 'volver', codigo: d.codigo, id: d.id, llave }, 'volvio')]; };
+  const vuelve = async (d, llave = d.llave, k = 0) => { const c = await cliente(); return [c, await c.pide({ t: 'volver', codigo: d.codigo, id: d.id, llave, k }, 'volvio')]; };
 
   const a = await cliente(), da = await crea(a), b = await cliente(), db = await une(b), sala = R.salas.get('AMGS'), jb = sala.jugadores[1];
   await hasta(() => b.e.length > 5);
   // de a dos: a "b" se le corta. Los demás siguen, su lugar espera, y lo que pasó mientras tanto se le cuenta al volver
   b.ws.send(JSON.stringify({ t: 'c', c: [[1, 0, 1, 0, 0, 0], [2, 0, 1, 0, 0, 0]] })); await hasta(() => jb.recibido === 2);
+  // antes de notarse el corte ya se le estaban mandando cosas a una conexión muerta: también se le cuentan
+  const oyo = sala.paso; sala.mundo.mis.ev.push({ t: 'antes-de-notarlo' }); await hasta(() => sala.hist.some(h => h[1].t === 'antes-de-notarlo'));
   b.ws.terminate(); await hasta(() => jb.ausente);
   await hasta(() => a.m.some(m => m.t === 'lista' && m.jugadores[1]?.aus)); const paso = sala.paso;
   prueba('guarda', sala.jugadores.length === 2 && R.conectados() === 2 && a.m.some(m => m.t === 'lista' && m.jugadores[1]?.aus), { conectados: R.conectados() });
-  sala.mundo.mis.ev.push({ t: 'suceso-de-prueba' }); await hasta(() => jb.perdidos.length && sala.paso > paso + 10);
+  sala.mundo.mis.ev.push({ t: 'suceso-de-prueba' }); await hasta(() => sala.hist.length > 1 && sala.paso > paso + 10);
   const [falso, no] = await vuelve(db, 'otra'); falso.ws.close();
   prueba('sinSecretoNo', no.t === 'error' && !!jb.ausente, { dice: no.texto });
-  const [b2, si] = await vuelve(db); await hasta(() => b2.e.length > 40);
-  prueba('vuelve', si.t === 'volvio' && !jb.ausente && jb.id === db.id && sala.jugadores.length === 2 && b2.e[0].a === 2, { ack: b2.e[0]?.a });
-  prueba('cuentaLoPerdido', b2.e.filter(e => (e.me || []).some(s => s.t === 'suceso-de-prueba')).length === 1, {});
+  const [b2, si] = await vuelve(db, undefined, oyo); await hasta(() => b2.e.length > 40);
+  prueba('vuelve', si.t === 'volvio' && !jb.ausente && jb.id === db.id && sala.jugadores.length === 2 && b2.e[0].a === 2 && si.r === 2, { ack: b2.e[0]?.a });
+  prueba('cuentaLoPerdido', b2.e.flatMap(e => e.me || []).filter(s => /prueba|notarlo/.test(s.t)).map(s => s.t).join() === 'antes-de-notarlo,suceso-de-prueba', b2.e.flatMap(e => e.me || []).map(s => s.t));
   prueba('todoDeNuevo', b2.e.some(e => e.mi) && b2.e.some(e => e.n !== undefined) && b2.e.some(e => e.ar), { llega: [...new Set(b2.e.flatMap(e => Object.keys(e)))].join() });
   // la conexión vieja quedó colgada y entra la nueva: la vieja se cierra, y no se lleva al jugador
   const [b3, otra] = await vuelve(db); await hasta(() => b2.ws.readyState === 3);
@@ -42,6 +44,9 @@ async function servidor() {
   // el que cierra la página se va altiro
   b3.ws.close(1001); await hasta(() => sala.jugadores.length === 1);
   prueba('quienSeVaSeVa', sala.jugadores.length === 1, {});
+  // solo y sin noticias, aunque la conexión no se haya cerrado: el mundo espera, los zombis no le pegan a quien no está
+  const ja = sala.jugadores[0]; ja.callado = 200; ja.ws.callo = 1; const mudo = sala.paso; await new Promise(r => setTimeout(r, 200)); const espera = sala.paso <= mudo + 1; ja.ws.callo = 0;
+  prueba('mudoEspera', espera && await hasta(() => sala.paso > mudo + 5), {});
   // solo: el mundo espera entero
   a.ws.terminate(); await hasta(() => sala.jugadores[0].ausente); const k = sala.paso; await new Promise(r => setTimeout(r, 200));
   const quieta = sala.paso === k && R.salas.has('AMGS'), [a2, sigue] = await vuelve(da); await hasta(() => sala.paso > k);
@@ -76,10 +81,12 @@ async function pagina() {
     const ve = () => p.evaluate(() => ({ x: st.x, y: st.y, z: st.z, veces: VUELVE.veces, caida: red.caida, aviso: !$('redCaida').hidden, txt: $('redCaidaTxt').textContent, enemigos: enemies.length, id: red.id }));
     const antes = await ve(); corte(true); await p.waitForFunction(() => !$('redCaida').hidden, null, { timeout: 20000 }); const durante = await ve();
     if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO });
+    await p.evaluate(() => VUELVE.usos.push([1e9, [['torre', 'nada']]])); // algo que hice y no alcanzó a llegar
     corte(false); await p.waitForFunction(() => VUELVE.veces === 1, null, { timeout: 30000 }).catch(() => {});
     const n = await p.evaluate(() => red.med.mensajes); await p.waitForFunction(n => red.med.mensajes > n + 20, n, { timeout: 30000 }).catch(() => {}); const luego = await ve();
     prueba('pagina.avisa', durante.caida && durante.txt === 'Reconectando…', durante);
     prueba('pagina.vuelve', luego.veces === 1 && !luego.caida && !luego.aviso && luego.id === antes.id && luego.enemigos > 5 && Math.hypot(luego.x - antes.x, luego.y - antes.y, luego.z - antes.z) < 0.5, { antes, luego });
+    prueba('pagina.repiteLoMio', await p.evaluate(() => VUELVE.usos.some(q => q[0] < 1e9 && q[1].some(u => u[1] === 'nada'))), {});
     srv.kill(); await p.waitForFunction(() => $('redCaida').hidden === false, null, { timeout: 20000 });
     prueba('pagina.servidorMuerto', (await ve()).txt === 'Reconectando…', {});
     await p.evaluate(() => { VUELVE.hasta = 0; }); await p.waitForFunction(() => $('redCaidaTxt').textContent === 'Se perdió la conexión' && !$('redRecargar').hidden, null, { timeout: 30000 }).catch(() => {});

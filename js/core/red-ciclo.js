@@ -184,7 +184,7 @@ function redPasoCiclo(w,js,dt){
       c.t=Math.max(0,c.t-dt);
       if(c.k!=="muerto"){
         // lo levanta el compañero que mantenga la tecla al lado; solo en la sala, se levanta él mismo
-        const q=js.length===1?(j.ciclo[2]?j:null):js.find(k=>k!==j&&!k.st.inmovil&&k.st.hp>0&&k.ciclo[2]&&!!k.st.pm===!!s.pm&&Math.abs(k.st.y-s.y)<2&&caidoDist(s,k.st.x,k.st.z)<CAIDA_.alcanza+CIR.margen);
+        const q=js.every(k=>k===j||k.ausente)?(j.ciclo[2]?j:null):js.find(k=>k!==j&&!k.st.inmovil&&k.st.hp>0&&k.ciclo[2]&&!!k.st.pm===!!s.pm&&Math.abs(k.st.y-s.y)<2&&caidoDist(s,k.st.x,k.st.z)<CAIDA_.alcanza+CIR.margen);
         const pe=!q&&perroLevanta(j),ur=habUrgencia(j,js),com=comLevanta(c,dt),alza=q||ur||pe||com>0; // com: lo está levantando gente de una comunidad (comunidades.js)
         c.de=q?q.id:pe?-2:com?-1:0; // -2: el perro
         c.falta=pe?HAB.veterinario.extra.levanta:!q&&com?com:q===j?CAIDA_.segundoAliento:q&&q.vocacion==="medica"?CAIDA_.revivirMedico:CAIDA_.revivir;

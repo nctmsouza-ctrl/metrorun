@@ -152,7 +152,7 @@ function redAdjuntar(m){
   if(ZR.golpes.length)m.g=ZR.golpes.splice(0,64);
   const mu=ZR.tiros.length>12?null:municionAdjunta();if(mu)m.n=mu;
   if(ZR.zonas.length)m.q=ZR.zonas.splice(0,4);
-  if(ZR.usos.length)m.u=ZR.usos.splice(0,24);
+  if(ZR.usos.length){m.u=ZR.usos.splice(0,24);redAnota(m);}
   cicloAdjuntar(m);if(!LINT.on)m.l=0; // sin linterna las polillas no me ven
   if(ZR.ruido){m.r=ZR.ruido;ZR.ruido=0;}
   if(ZR.tiros.length)m.s=ZR.tiros.splice(0,12);

@@ -67,7 +67,7 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
 // lo que llega ya adentro de la partida
 function redOye(m){
   VUELVE.callado=0;
-  if(m.t==="e"){if(enRed)redEstado(m);}
+  if(m.t==="e"){VUELVE.k=m.k;if(enRed)redEstado(m);}
   else if(m.t==="ips"){red.ips=m.ips;if(!$("invita").hidden)listarInvita();}
   else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);const yo=m.jugadores.find(j=>j.id===red.id);if(yo&&enRed&&yo.vocacion!==prog.voc)OFICIO.pone(yo.vocacion);}
 }
