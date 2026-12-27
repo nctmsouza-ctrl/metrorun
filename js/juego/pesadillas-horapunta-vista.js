@@ -46,8 +46,8 @@ PES_FORMA.horapunta=(a,m,h,c,e)=>{
   for(let i=0;i<3;i++){const v=!!(a.x[1]&1<<i),o=h["lu"+i];if(!v&&o.scale.x>0.5&&m.yaL)horaRompe(e,o);o.scale.setScalar(v?1:0.001);m.bri[i].material.opacity=m.bk*(0.85+0.15*Math.sin(t*23+i*5)*Math.sin(t*3.1+i));m.bri[i].scale.setScalar(1.2+2*m.bk);m.bri[i].material.color.setHex(roja?0xff8a5a:0xffd394);}m.yaL=1;
 };
 let _hoH=null;const horaHalo=()=>{if(_hoH)return _hoH;const c=mkCanvas(64,64),x=c.getContext("2d"),d=x.createRadialGradient(32,32,1,32,32,31);d.addColorStop(0,"rgba(255,255,255,1)");d.addColorStop(0.25,"rgba(255,255,255,.4)");d.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=d;x.fillRect(0,0,64,64);return _hoH=new THREE.CanvasTexture(c);};
-const _hoV=new THREE.Vector3();
-function horaRompe(e,o){o.updateWorldMatrix(true,false);_hoV.setFromMatrixPosition(o.matrixWorld);puff(_hoV.x,_hoV.y,_hoV.z,40,0xffd9a0,7,3,9,0.7);puff(_hoV.x,_hoV.y,_hoV.z,20,0x9fb0b4,5,3,11,1);pesOye(e,"luzrota",1.6);st.shake=Math.max(st.shake||0,0.35);}
+const _hoV=new THREE.Vector3(),_hoD=new THREE.Vector3();
+function horaRompe(e,o){o.updateWorldMatrix(true,false);_hoV.setFromMatrixPosition(o.matrixWorld);puff(_hoV.x,_hoV.y,_hoV.z,40,0xffd9a0,7,3,9,0.7);puff(_hoV.x,_hoV.y,_hoV.z,20,0x9fb0b4,5,3,11,1);_hoD.set(camera.position.x-_hoV.x,0,camera.position.z-_hoV.z).normalize();FXT.relampago(_hoV.x+_hoD.x,_hoV.y,_hoV.z+_hoD.z,0xffdca8,4,0.32);GOLPE.pedazos(_hoV,_hoD,26,0.17,2);pesOye(e,"luzrota",1.6);st.shake=Math.max(st.shake||0,0.35);}
 
 /* ---- lo que hace el suelo ---- la luz de su frente que se cuela por el hueco cuando la ola se abre, la cresta de las palmas y lo que tiembla donde va a caer la mano (avisos-piso.js) ---- */
 const HMA={luz:null};
