@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 18 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 9 KB, 74 líneas
+## js/config-volver.js — 10 KB, 74 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 14 KB, 126 líneas
@@ -823,12 +823,11 @@ _desde aquí, coordenadas respecto del centro_
 _muros, techo y cierres_
 `CN_:6` `tunelArma:10` `TELA:52` `tunelAnden:79` `tunelVia:89`
 
-## js/mundo/metro-niveles.js — 5 KB, 59 líneas
-_guirnalda de ampolletas entre dos puntos, con su comba_
+## js/mundo/metro-niveles.js — 5 KB, 57 líneas
 
-## js/mundo/metro-zonas.js — 10 KB, 114 líneas
+## js/mundo/metro-zonas.js — 14 KB, 141 líneas
 _piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado_
-`piso:9` `letrero:16` `cortina:28` `esclusa:35` `mando:57` `enfermeria:65` `taller:78` `habitaciones:87` `vestidor:100`
+`piso:9` `letrero:16` `cortina:28` `esclusa:35` `comedor:57` `guirnalda:82` `mando:84` `enfermeria:92` `taller:105` `habitaciones:114` `vestidor:127`
 
 ## js/mundo/metro-real.js — 59 KB, 670 líneas
 _---- cotas (y = cara superior del piso) ----_
@@ -1676,9 +1675,9 @@ _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae der
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
 `PES_PESO:6` `pesMiraA:16` `pesPeso:18`
 
-## js/juego/pesadillas-poses.js — 28 KB, 244 líneas
+## js/juego/pesadillas-poses.js — 30 KB, 258 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_
-`PESP:7` `PES_BOCA:25` `PES_POSE:26` `pesNuevo:161` `pesAnima:165` `pesPosaSube:211` `pesDesdeRaiz:216` `pesPie:218` `pesFormas:236`
+`PESP:7` `PES_BOCA:25` `PES_POSE:26` `PES_CARGA:163` `pesTensa:164` `pesNuevo:174` `pesAnima:178` `pesPosaSube:224` `pesDesdeRaiz:229` `pesPie:231` `pesFormas:250`
 
 ## js/juego/pesadillas-polillas.js — 13 KB, 96 líneas
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
