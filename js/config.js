@@ -1301,6 +1301,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     cabeza: 40,       // lo mismo, en la cabeza
     suerte: 0.85,     // probabilidad de que se suelte (0 = nunca se despedazan)
     brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
+    fierro: 1.7,      // cuánto más se dobla la criatura con un fierro que con una bala de la misma fuerza
     filo: ["machete", "hacha"], // cortan aunque peguen menos
     trozos: 10,       // cuántos quedan a la vez
     dura: 14          // s que quedan en el suelo

@@ -61,7 +61,7 @@ const GOLPE=(function(){
       if(!busca(V.geo,matPes(K),_q,_c,0.14))return null;if(gx!==undefined)_c.set(gx,0,gz).normalize();
       if(V.piel)jefeHiere(m,V.piel,RES,(0.12+0.08*F)/RES.k);
       else hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.045+0.035*F)/RES.k,0.2);
-      dobla(e,m,K,RES.i,F*(e.grande?0.3:1),w,t);
+      dobla(e,m,K,RES.i,F*(e.grande?0.3:1)*(gx!==undefined?S.fierro:1),w,t);
       m.ult={t,i:RES.i,dmg,cab,filo,d:_c.clone()};vivo(e,m,K,RES.i,w,dmg,filo);
     }else{
       const M=mallaJefe(m);if(!M||!m.res)return null;e.g.updateMatrixWorld(true);if(!busca(M.geometry,matJefe(M),_q,_c,0.3))return null;if(gx!==undefined)_c.set(gx,0,gz).normalize();
@@ -150,7 +150,7 @@ const GOLPE=(function(){
   const _col=new THREE.Color();
   function pedazos(p,d,n,tam,tipo){
     for(let i=0;i<n;i++){const k=ip++%NP,b=PZ[k],r=()=>Math.random()-0.5,f=tipo?1.6:1;b.t=S.dura*(0.7+0.3*Math.random());b.p.copy(p);b.y=pesSueloDe(p.x+d.x*0.8,p.y,p.z+d.z*0.8);
-      b.v.set(d.x*(1+Math.random()*2.5)*(i%3?1:-0.3)+r()*2.4*f,1+Math.random()*2.4*f,d.z*(1+Math.random()*2.5)*(i%3?1:-0.3)+r()*2.4*f);b.w.set(r()*18,r()*18,r()*18);b.q.setFromAxisAngle(_Z.set(0,1,0),Math.random()*6);
+      b.v.set(d.x*(1+Math.random()*2.5)*(i%3<2?1:-0.3)+r()*2.4*f,1+Math.random()*2.4*f,d.z*(1+Math.random()*2.5)*(i%3<2?1:-0.3)+r()*2.4*f);b.w.set(r()*18,r()*18,r()*18);b.q.setFromAxisAngle(_Z.set(0,1,0),Math.random()*6);
       const s=tam*(0.6+Math.random()*0.9);b.s.set(s,s*(0.4+Math.random()*0.4),s*(0.6+Math.random()*0.7));mP.setColorAt(k,_col.setHex(tipo&&i%3===0?0x6e6a5c:Math.random()<0.25?0x6b2a20:0x3c0d0c));}
     if(n){mP.instanceColor.needsUpdate=true;hay=1;}
   }
