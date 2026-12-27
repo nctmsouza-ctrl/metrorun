@@ -95,7 +95,7 @@ function caerEnCombate(){
   radio("CAÍDO EN COMBATE","Caíste. Resiste.","#ff5060");
   return true;
 }
-const puedeLevantarse=()=>(enRed?red.jugadores.length<2:players.length===1)&&!ciclo.aire.aliento&&(ciclo.aire.repuestos.some(c=>c.seg>0)||backpack.quantity("medkit")>0);
+const puedeLevantarse=()=>(enRed?redSolo():players.length===1)&&!ciclo.aire.aliento&&(ciclo.aire.repuestos.some(c=>c.seg>0)||backpack.quantity("medkit")>0);
 function segundoAliento(){
   const a=ciclo.aire,sinAire=a.cartucho.seg<=0,botiquin=backpack.quantity("medkit");
   a.repuestos.sort((x,y)=>y.seg-x.seg);
@@ -245,7 +245,7 @@ function updCiclo(dt){
     updBaliza();updCompresores();
     BOLSA.visible=ciclo.on&&!!ciclo.bolsa&&Math.hypot(BOLSA.position.x-st.x,BOLSA.position.z-st.z)<CAIDA_.bolsaVisible;
   }
-  if(!started||paused&&(enRed?red.pausa:!inventario.sigue)||!ciclo.on)return; // con compañeros la partida no se detiene
+  if(!started||red.caida||paused&&(enRed?red.pausa:!inventario.sigue)||!ciclo.on)return; // con compañeros la partida no se detiene
   updInfeccion(dt);
   const enBase=escenas.current!=="superficie";
   if(ciclo.fuera===null){ciclo.fuera=!enBase;if(!ciclo.salida)ciclo.salida=nuevaSalida();}

@@ -46,6 +46,9 @@ Wants=network-online.target
 User=metrorun
 WorkingDirectory=$DIR
 EnvironmentFile=/etc/metrorun.env
+# con ProtectSystem no puede escribir en su carpeta: el registro de fallas va aquí
+Environment=FALLAS_LOG=/var/lib/metrorun/fallas.log
+StateDirectory=metrorun
 ExecStart=/usr/local/bin/node server.js
 Restart=always
 RestartSec=2

@@ -112,6 +112,8 @@ function oficioCharla(o){
   const L=q.sinLuz&&!pmLuz()?q.sinLuz:q.dichos;if(!L?.length)return;
   const n=OFIV.n[o]=((OFIV.n[o]??Math.floor(Math.random()*L.length))+1)%L.length;oficioDice(o,L[n],true);
 }
+// con partida guardada, desde el menú: su cara tarda en armarse, y así ya están vestidos al llegar a la base
+function oficiosPrecarga(){for(const o in OFI_)if(oficioEsta(o)&&!OFI_[o].propio)trajeCarga(OFI_[o].cuerpo,trajeNivel(OFI_[o].traje)).catch(()=>{});}
 function oficiosMueve(dt){
   const t=Date.now()/1000,ahora=performance.now()/1000;
   if(!inventario.abierto)OFIV.habla=null;

@@ -75,6 +75,7 @@ async function abrir(b, url, boton, vocacion) {
       for (let i = 0; i < 100; i++) {
         const L = enemies.filter(e => e.g.visible && e.hp > 0 && Math.hypot(e.x - st.x, e.z - st.z) < 20 && !tapado(st.x, st.y + 1.38, st.z, e.x, e.y + e.h * 0.5, e.z)).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z));
         if (L[0]) { cam.yaw = Math.atan2(-(L[0].x - st.x), -(L[0].z - st.z)); cam.pitch = 0.2; await new Promise(r => setTimeout(r, 120)); if (disparar()) return; }
+        else if (i > 40) { cam.pitch = 0.2; if (disparar()) return; } // ninguno a la vista: se lanza igual, aquí se mira el fuego y no la puntería
         await new Promise(r => setTimeout(r, 60));
       }
     });

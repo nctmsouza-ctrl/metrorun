@@ -78,15 +78,15 @@ async function compilaTramos(S,en){
   await en(()=>compila(nada,S));puertaAbre(S,S);
 }
 // los programas de o para dibujarlo en S
-const programas=(o,S=scene)=>SIN_DIBUJO?Promise.resolve():Promise.race([conJugador(S,()=>compila(o,S)),espera_(15000)]); // si la tarjeta no avisa, sigue igual
+const programas=(o,S=scene,tope=15000)=>SIN_DIBUJO?Promise.resolve():Promise.race([conJugador(S,()=>compila(o,S)),espera_(tope)]); // si la tarjeta no avisa, sigue igual
 // malla suelta con esa geometría, solo para prepararla: el programa de una malla con huesos es otro
 function prepMalla(g,m){const o=new THREE.SkinnedMesh(g,m);o.receiveShadow=true;o.bind(new THREE.Skeleton((g.userData.huesos||[0]).map(()=>new THREE.Bone())),new THREE.Matrix4());return o;}
 // deja en la tarjeta las imágenes y los programas de o (grupo o malla, con o sin escena) para dibujarlo en S. Se cumple cuando ya no trabaría nada
-async function prepara(o,S=scene,ya=false){
+async function prepara(o,S=scene,ya=false,tope=undefined){
   if(SIN_DIBUJO)return;
   const T=new Set();o.traverse(m=>{for(const q of [].concat(m.material||[]))for(const k of PREP_MAPAS)if(q[k]?.image)T.add(q[k]);});
   await Promise.all([...T].map(t=>texturaSube(t,ya)));
-  await programas(o,S);
+  await programas(o,S,tope);
 }
 // los del postproceso: sin esto los armaba el primer cuadro del menú
 function postProgramas(){
@@ -102,6 +102,6 @@ function mundoListo(){
   if(PRUEBA){PREP.mundo=2;return true;} // la escena de prueba es chica
   PREP.mundo=1;
   const P=conJugador(scene,postProgramas),T=new Set();scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k of PREP_MAPAS)if(m[k]?.image)T.add(m[k]);});
-  Promise.race([Promise.all([...P,...[...T].map(t=>texturaSube(t))]).then(()=>compilaTramos(scene,f=>conJugador(scene,f))),espera_(30000)]).catch(e=>console.warn("mundo: "+e.message)).then(()=>{PREP.mundo=2;if($("continueBtn").hidden)introPrecarga();}); // sin partida guardada, lo que viene es la intro
+  Promise.race([Promise.all([...P,...[...T].map(t=>texturaSube(t))]).then(()=>compilaTramos(scene,f=>conJugador(scene,f))),espera_(30000)]).catch(e=>console.warn("mundo: "+e.message)).then(()=>{PREP.mundo=2;if($("continueBtn").hidden)introPrecarga();else oficiosPrecarga();}); // sin partida guardada, lo que viene es la intro; con ella, la base
   return false;
 }

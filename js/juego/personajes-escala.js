@@ -1,0 +1,99 @@
+/* Metrorunners · js/juego/personajes-escala.js — trepar por una escala y pararse del suelo, con las manos y los pies apoyados en algo. Solo dibujo.
+   Escala: cada mano y cada bota toma un peldaño de verdad y se queda ahí mientras el cuerpo sube; todo sale de la altura (s.y), así sirve igual para
+   los compañeros y para bajar. El movimiento está en torre-mover.js y dónde van los peldaños en CONFIG.acciones.escala.
+   Pararse: el cuerpo parte de como quedó tendido (sea cual sea la postura), apoya una mano, pone una rodilla y se levanta.
+   Script clásico: comparte el ámbito global; va después de personajes-tirado.js (usa tirMiembro y tirAlcanza). */
+"use strict";
+const ESC_=CONFIG.acciones.escala,ALZ_=CONFIG.acciones.alza,_esV=Array.from({length:7},()=>new THREE.Vector3()),_esQ=Array.from({length:5},()=>new THREE.Quaternion()),_esM=new THREE.Matrix4(),_esU=new THREE.Vector3(1,1,1);
+// la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuerpo queda
+function escalaDe(s){
+  let m=null,d0=2.5;TREPAS.forEach((T,n)=>{const q=T.q,D=trepaDe(q),d=Math.hypot(s.x-q.x,s.z-q.z);if(d<d0){d0=d;const P=ESC_.peldanos[n]||ESC_.peldanos[0];m={n:Math.floor((T.techo+P.sobra-P.y0)/P.paso),g:D.g,fx:D.fx,fz:D.fz,x:q.x+D.fx*P.lejos,z:q.z+D.fz*P.lejos,P};}});return m;
+}
+/* un miembro. alto: altura media de su peldaño sobre los pies del cuerpo · o: 0 o 1, qué peldaños le tocan (uno por medio).
+   Devuelve la altura (mundo) y cuánto está en el aire (0 a 1). Al subir el cuerpo dos peldaños, el miembro se queda en el suyo la mitad del camino */
+function escalaPaso(y,alto,o,P,N){
+  const c=(y+alto-P.y0)/P.paso/2-o/2,k=Math.round(c),e=c-k,a=ESC_.agarra,t=e>a?(e-a)/(1-2*a):e<-a?(e+1-a)/(1-2*a):0,n=e<-a?k-1:k,u=P.y0+P.paso*(N-(N+o&1)); // t: del peldaño n al que sigue · u: el último que hay
+  return {y:Math.min(u,P.y0+P.paso*(2*(n+suave(t))+o)),t,aire:t>0?Math.sin(Math.PI*t):0};
+}
+// postura del tronco: la llama poseCharacter. Los brazos y las piernas quedan cerca y los termina escalaPone
+function escalaPose(s,K,TJ){
+  const E=K.esc||(K.esc={w:0,u:0}),M=escalaDe(s),c=M?Math.cos(2*Math.PI*((s.y+ESC_.mano-M.P.y0)/M.P.paso/2)):0; // c: 1, la izquierda toma; -1, la derecha
+  const f=s.trF|0,borde=f===3||f===4,sube=borde?ESC_.borde:null;
+  Object.assign(TJ,{shLX:2.2+0.4*c,shRX:2.2-0.4*c,elL:0.7,elR:0.7,shLZ:-0.15,shRZ:0.15,thLX:0.75-0.35*c,knL:1.3-0.4*c,thRX:0.75+0.35*c,knR:1.3+0.4*c,
+    hipsRZ:0.07*c,hipsRY:0.08*c,chRY:-0.16*c,chRZ:-0.06*c,spRX:-0.06,chRX:-0.05,hdRX:0.28,hdRY:0.1*c,hair:-0.1});
+  if(sube){ // pasa el borde: empuja con los dos brazos, sube una pierna, después la otra, y estira para pisar
+    const t=E.t=f===3?Math.min(1,s.trU||E.t+0.03):1-(s.trU||0),n=["thLX","knL","thRX","knR","spRX","chRX","shLX","elL","shRX","elR","hdRX"];
+    let i=0;while(i<sube.length-2&&t>sube[i+1][0])i++;const A=sube[i],B=sube[i+1],k=suave(clamp((t-A[0])/(B[0]-A[0]),0,1)),w=suave(Math.min(t/0.12,1));
+    n.forEach((q,j)=>{TJ[q]=lerp(TJ[q],lerp(A[j+1],B[j+1],k)*(f===4&&j<4?0.7:1),w);});TJ.hipsRY=TJ.hipsRZ=TJ.chRY=TJ.chRZ=0;
+  }else E.t=0;
+  TJ.anL=TJ.knL-TJ.thLX;TJ.anR=TJ.knR-TJ.thRX;
+}
+// una pierna hasta que el tobillo quede en W, con la rodilla hacia adelante y afuera; el pie queda plano y mirando al frente
+function escalaPierna(K,L,l,W,yaw,w){
+  K.hips.updateWorldMatrix(true,false);const qi=K.hips.getWorldQuaternion(_esQ[0]).invert(),C=L.th.getWorldPosition(_esV[0]),e=K.alto||1,a=16*V*e,b=15*V*e,d=_esV[1].copy(W).sub(C),n=Math.min(d.length(),(a+b)*0.995);d.normalize();
+  const x=(a*a-b*b+n*n)/(2*n),h=Math.sqrt(Math.max(0,a*a-x*x)),p=_esV[2].set(-Math.sin(yaw)+l*0.45*Math.cos(yaw),0.35,-Math.cos(yaw)-l*0.45*Math.sin(yaw));p.addScaledVector(d,-p.dot(d)).normalize();
+  const u=_esV[3].copy(d).multiplyScalar(x).addScaledVector(p,h),v=_esV[4].copy(d).multiplyScalar(n).sub(u);u.applyQuaternion(qi);v.applyQuaternion(qi);
+  tirMiembro(L.th,L.kn,u.x,u.y,u.z,v.x,v.y,v.z,-1,w);
+  L.kn.updateWorldMatrix(true,false);L.an.quaternion.slerp(L.kn.getWorldQuaternion(_esQ[1]).invert().multiply(_esQ[2].setFromAxisAngle(TIR_Y,yaw)),w);L.to.quaternion.slerp(RAG_NADA,w);
+}
+// con el cuerpo ya puesto: lo aleja lo que miden sus piernas y lleva cada mano y cada bota a su peldaño
+function escalaPone(s,K,dt){
+  const E=K.esc;if(!E)return;const M=s.trepa!=null?escalaDe(s):null,mio=K===CUERPO&&FPC.on;
+  const cerca=M?Math.abs((s.x-M.x)*M.fx+(s.z-M.z)*M.fz):9,f=s.trF|0,pies=M&&cerca<0.5&&(f===2||f===1||f===4&&E.t<0.4||f===3&&E.t<0.3),ok=M&&cerca<0.8&&(f===2||f===1||f===4&&E.t<0.7||f===3&&E.t<0.5); // las manos toman antes y sueltan después que los pies
+  E.w=clamp(E.w+(ok?dt:-dt)/ESC_.toma,0,1);E.wp=clamp((E.wp||0)+(pies?dt:-dt)/ESC_.toma,0,1);
+  if(s.trepa==null){K.esc=null;return;}
+  const w=suave(E.w);if(!w||!M||mio)return;
+  // quieto a medio paso no se queda con la mano en el aire: termina de tomar
+  const quieto=Math.abs(s.y-(E.y??s.y))<0.002;E.y=s.y;E.q=clamp((E.q||0)+(quieto?dt:-dt)/0.2,0,1);
+  const P=M.P,p=K.player.position,k=ESC_.separa*suave(E.wp);p.x-=M.fx*k;p.z-=M.fz*k;K.player.updateMatrixWorld(true);
+  const rx=Math.cos(M.g),rz=-Math.sin(M.g),q=suave(E.q);
+  for(const l of [-1,1]){
+    const o=l<0?0:1,L=l<0?K.legL:K.legR,F=escalaPaso(s.y,ESC_.pie,o,P,M.n),A=escalaPaso(s.y,ESC_.mano,o,P,M.n),fin=(X)=>{if(X.t>0&&q>0){const r=P.y0+P.paso*(2*Math.round((X.y-P.y0)/P.paso/2-o/2)+o);X.y=lerp(X.y,r,q);X.aire*=1-q;}};fin(F);fin(A);
+    const by=Math.max(F.y+ESC_.suela,p.y+0.09),bd=-ESC_.punta-0.13*F.aire;escalaPierna(K,L,l,_esV[5].set(M.x+M.fx*bd+rx*l*ESC_.ancho[1],by+0.05*F.aire,M.z+M.fz*bd+rz*l*ESC_.ancho[1]),M.g,suave(E.wp));
+    const fd=_esV[1].set(M.fx*0.5,0.87,M.fz*0.5),qm=ragMarco(_esQ[3],_esV[2].copy(fd).negate(),_esV[3].set(-l*M.fx,0,-l*M.fz)),hd=-ESC_.palma-0.09*A.aire; // dedos arriba, palma al peldaño
+    tirAlcanza(K,l,_esV[6].set(M.x+M.fx*hd+rx*l*ESC_.ancho[0],A.y-ESC_.muneca,M.z+M.fz*hd+rz*l*ESC_.ancho[0]),qm,[0.75,-0.6,0.25],w);
+    MANOS.pide(K,l,A.aire>0.25?"abierta":"rollo",w);
+  }
+}
+
+/* ---- pararse del suelo ---- */
+const _alC=["thLX","knL","anL","toL","thRX","knR","anR","tr","chRY","shLX","elL","shLZ","shRX","elR","hdRX"];
+// guarda cómo está el cuerpo ahora, en el mundo: de ahí parte la postura que venga. S.p va respecto de donde está el jugador
+function cuerpoFoto(K,q,sube=0){ // sube: m que el cuerpo tendido iba sobre su lugar (personajes-caido.js)
+  K.hips.updateWorldMatrix(true,false);const S={q:q||ragFoto(K),p:new THREE.Vector3(),h:new THREE.Quaternion()};K.hips.matrixWorld.decompose(S.p,S.h,_esV[0]);S.p.sub(K.player.position);S.p.y+=sube;return S;
+}
+// lleva el cuerpo de la foto S a la postura que ya tiene. m: 0, como en la foto; 1, la de ahora · mi: lo mismo para los miembros, si van más rápido que la cadera
+function cuerpoDesde(K,S,m,mi=m){
+  const L=ragGrupos(K);for(let i=1;i<L.length;i++){const t=_esQ[0].copy(L[i].quaternion);L[i].quaternion.copy(S.q[i]).slerp(t,mi);}
+  const H=K.hips;H.updateWorldMatrix(true,false);H.matrixWorld.decompose(_esV[0],_esQ[1],_esV[1]);
+  _esV[2].copy(S.p).add(K.player.position).lerp(_esV[0],m);_esQ[2].copy(S.h).slerp(_esQ[1],m);
+  const I=_esM.copy(H.parent.matrixWorld).invert();H.position.copy(_esV[2].applyMatrix4(I));H.quaternion.copy(H.parent.getWorldQuaternion(_esQ[3]).invert().multiply(_esQ[2]));
+}
+// 0 a 1: cuánto lleva parándose. Partió tendido; mientras dura, K.caeW baja de 1 a 0
+function alzaAnda(s,hv,dt,K){
+  const A=K.para;if(A||K.esc)ragLimpia(K);if(!A)return;
+  if(s.inmovil||K.boca||s.flipT>0||s.sliding||!s.onGround&&A.u>0.3){K.para=null;return;}
+  A.u+=dt/ALZ_.dura*(1+clamp(hv/4,0,1)+(s.aimT>0?1:0)); // si ya corre o apunta, se para más rápido
+  if(A.u>=1){K.para=null;K.caeU=K.caeW=0;return;}
+  K.caeU=1-A.u;K.caeW=1-suave(A.u);
+}
+function alzaPose(s,hv,K){
+  const T=ALZ_.pose,u=K.para.u,TJ=K.TJ;let i=0;while(i<T.length-2&&u>T[i+1][0])i++;const A=T[i],B=T[i+1],k=suave((u-A[0])/(B[0]-A[0])),w=(1-suave((u-0.72)/0.28))*(1-0.7*suave((hv-1.5)/3));
+  K.paso.on=false;if(K.sigPaso)K.sigPaso.on=false;
+  _alC.forEach((n,j)=>{const v=lerp(A[j+1],B[j+1],k);if(n==="tr"){TJ.hipsRX=lerp(TJ.hipsRX,0.3*v,w);TJ.spRX=lerp(TJ.spRX,0.35*v,w);TJ.chRX=lerp(TJ.chRX,0.35*v,w);}else TJ[n]=lerp(TJ[n],v,w);});
+}
+// con el cuerpo puesto: parte de la foto y lo más bajo queda tocando el suelo
+function alzaPone(s,K,dt){
+  const A=K.para;if(!A||K===CUERPO&&FPC.on)return;
+  const u=A.u,sale=1-suave((u-0.8)/0.2),yaw=K.player.rotation.y;cuerpoDesde(K,A.S,suave(u/ALZ_.vuelve),suave(u/ALZ_.junta));K.player.updateMatrixWorld(true);
+  // el pie de adelante queda plano: si no, se para en la punta de los pies mientras la cadera sigue echada
+  {const L=K.legR,w=suave((u-0.08)/0.2)*sale;L.an.quaternion.slerp(L.kn.getWorldQuaternion(_esQ[1]).invert().multiply(_esQ[2].setFromAxisAngle(TIR_Y,yaw)),w);L.an.updateMatrixWorld(true);}
+  {const f=(K.player.position.y-cuerpoBajo(K))/(K.alto||1);K.hips.position.y+=f*(f>0?suave(u/0.05):suave(u/0.1))*sale;} // enterrado no queda ni un momento; de lo que flota baja de a poco
+  // la mano izquierda al suelo: atrás si estaba de espaldas, adelante si estaba boca abajo
+  const m=suave(u/0.12)*(1-suave((u-0.5)/0.16));if(m<=0){tirFrena(K,dt);return;}
+  if(A.de===undefined)A.de=_esV[1].set(0,0,-1).applyQuaternion(A.S.h).y>0?ALZ_.mano[1]:ALZ_.mano[2];
+  K.player.updateMatrixWorld(true);const h=K.hips.getWorldPosition(_esV[5]),fx=-Math.sin(yaw),fz=-Math.cos(yaw),W=_esV[6].set(h.x+fx*A.de+fz*ALZ_.mano[0],K.player.position.y+TIR_.muneca,h.z+fz*A.de-fx*ALZ_.mano[0]);
+  const lejos=W.distanceTo(K.armL.sh.getWorldPosition(_esV[4])),k=m*(1-suave((lejos-0.46)/0.12));
+  if(k>0){tirAlcanza(K,-1,W,tirPlana(_esQ[4],_esV[3].set(fx+fz*0.4,0,fz-fx*0.4),-1),[0.8,-0.3,0.3],k);MANOS.pide(K,-1,"palma",k);}
+  tirFrena(K,dt); // ningún brazo da un latigazo al buscar o dejar el suelo
+}

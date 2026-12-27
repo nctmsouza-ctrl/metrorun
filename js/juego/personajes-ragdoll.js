@@ -80,7 +80,7 @@ function ragCuerpo(s,hv,dt,K,pos){
   else if(s.arrastra&&hv>0.2)K.ragArr=true; // empezó a arrastrarse: ya no está suelto hasta que muera o lo levanten
   else if(!s.arrastra&&K.ragArr){K.ragArr=false;K.ragV=null;}
   const R=K.rag,va=!!s.inmovil&&!K.ragArr&&RAG_.activo,lejos=R&&Math.hypot(pos.x-R.pos.x,pos.y-R.pos.y,pos.z-R.pos.z)>3;
-  if(R&&(!va||lejos)){K.ragSal=lejos?null:{q:ragFoto(K),y:K.hips.position.y,u:1};K.rag=null;ragLimpia(K);K.caeU=lejos&&!s.inmovil?0:1;if(!lejos)K.hipY=K.ragSal.y;}
+  if(R&&(!va||lejos)){K.tirado=!lejos;K.ragSal=lejos?null:Object.assign(cuerpoFoto(K),{y:K.hips.position.y,u:1});K.rag=null;ragLimpia(K);K.caeU=lejos&&!s.inmovil?0:1;if(!lejos)K.hipY=K.ragSal.y;}
   if(!va){if(K.ragSal)ragLimpia(K);return false;}
   if(!K.rag)ragEmpieza(s,K,pos);
   const r=K.rag;r.pos.x=pos.x;r.pos.y=pos.y;r.pos.z=pos.z;K.caeU=K.caeW=1;if(K.gunM)K.gunM.visible=false;K.sinArma=true;
@@ -92,4 +92,4 @@ function ragCuerpo(s,hv,dt,K,pos){
   ragHuesos(K,s,pos);return true;
 }
 // al volver a la postura normal, de a poco desde como quedó tirado
-function ragVuelve(K,dt){const S=K.ragSal;if(!S)return;S.u=Math.max(0,S.u-dt/RAG_.volver);const m=1-suave(S.u);ragGrupos(K).forEach((g,i)=>{const t=_rp.copy(g.quaternion);g.quaternion.copy(S.q[i]).slerp(t,m);});tirFrena(K,dt);if(!S.u)K.ragSal=null;}
+function ragVuelve(K,dt){const S=K.ragSal;if(!S)return;S.u=Math.max(0,S.u-dt/RAG_.volver);cuerpoDesde(K,S,1-suave(S.u));tirFrena(K,dt);if(!S.u)K.ragSal=null;}

@@ -121,20 +121,41 @@ const CONFIG = {
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
     // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho)
     cambio: { rodea: { principal: [0.5, 0.25, -0.05], secundaria: [0.42, -0.12, -0.05], cuerpo: [0.05, -0.05, -0.5], entre: [0.5, -0.05, -0.1] }, guarda: 0.19, pasa: 0.11, saca: 0.26, cuerpo: { principal: [0.03, -0.06, -0.3, 0.1, -0.1, 0.12], secundaria: [0.035, -0.12, -0.16, 0.08, -0.28, -0.14], cuerpo: [0.035, -0.12, 0.34, -0.06, -0.24, 0.1] } },
-    // recargando: cuánto baja, se inclina y mira el arma; ladea y gira hacia la mano que busca. hunde, dobla, tuerce: tirón de cada paso [saca, mete, cierra]
-    recarga: { baja: 0.03, inclina: 0.16, mira: 0.42, ladea: 0.1, gira: 0.16, hunde: [0.008, 0.028, 0.012], dobla: [0.02, 0.05, 0.02], tuerce: [0.05, -0.05, -0.1] },
+    // recargando: remata: s que sigue arriba al terminar · busca: rad que sube el cañón mientras la mano trae lo nuevo · muestra: rad que la ladea para ver por dónde carga · arma: cuánto acusa cada tirón · cuánto baja, se inclina y mira el arma; ladea y gira hacia la mano que busca. hunde, dobla, tuerce: tirón de cada paso [saca, mete, cierra]
+    recarga: { remata: 0.36, busca: 0.16, muestra: 0.3, arma: 0.9, baja: 0.03, inclina: 0.14, mira: 0.34, ladea: 0.1, gira: 0.16, hunde: [0.008, 0.028, 0.012], dobla: [0.02, 0.05, 0.02], tuerce: [0.05, -0.05, -0.1] },
     // curándose: baja (m); se inclina, baja la cara, la ladea, gira y ladea el tronco (rad). pierna: se clava el inyector en el muslo izquierdo · tiron: lo que acusa el pinchazo [baja, dobla]
     cura: { brazo: [0.03, 0.12, 0.45, -0.16, -0.12, 0], pierna: [0.07, 0.34, 0.55, 0.3, 0.1, 0.12], tiron: [0.045, 0.09] },
     // lanzar, por momento (0 a 1: queda en 0,27 mientras apunta y la mano se abre en 0,59). vuelve: desde cuándo se relaja
     // brazos: [momento, derecho: alza, codo, abre · izquierdo: alza, codo, abre · pecho: giro, dobla · cara] · cadera: [momento, giro, adelante (m), baja (m)]
-    lanza: { vuelve: 0.76,
-      brazos: [[0, 1.2, 1.4, 0.6, 0.8, 0.8, -0.1, -0.2, 0, 0], [0.24, 2.0, 1.75, 1.25, 1.45, 0.2, 0.1, -0.6, 0.14, 0], [0.4, 2.15, 1.95, 1.3, 1.6, 0.12, 0.15, -0.75, 0.2, 0], [0.52, 2.5, 1.5, 0.9, 0.9, 0.9, 0, -0.05, 0, 0], [0.6, 2.05, 0.3, 0.2, 0.2, 1.5, -0.25, 0.4, -0.2, 0], [0.74, 0.75, 0.35, -0.5, -0.3, 1.4, -0.35, 0.65, -0.38, 0.1], [1, 0.5, 0.6, -0.3, 0, 0.9, -0.15, 0.3, -0.15, 0]],
+    lanza: { vuelve: 0.76, carga: [0.34, 0.5, 3.6], mece: [0.13, 0.05, 0.025, 0.07], // apuntando: hasta qué momento sigue cargando, en cuántos s y qué tan seguido se mece · mece: cadera (giro en rad, adelante y abajo en m) y tronco (rad)
+      brazos: [[0, 1.2, 1.4, 0.6, 0.8, 0.8, -0.1, -0.2, 0, 0], [0.24, 2.0, 1.75, 1.25, 1.12, 0.3, -0.25, -0.6, 0.14, 0], [0.4, 2.15, 1.95, 1.3, 1.18, 0.2, -0.3, -0.75, 0.2, 0], [0.52, 2.5, 1.5, 0.9, 0.9, 0.9, 0, -0.05, 0, 0], [0.6, 2.05, 0.3, 0.2, 0.2, 1.5, -0.25, 0.4, -0.2, 0], [0.74, 0.75, 0.35, -0.5, -0.3, 1.4, -0.35, 0.65, -0.38, 0.1], [1, 0.5, 0.6, -0.3, 0, 0.9, -0.15, 0.3, -0.15, 0]],
       cadera: [[0, 0, 0, 0], [0.24, -0.3, -0.07, 0.03], [0.4, -0.4, -0.1, 0.05], [0.52, 0.25, 0.13, 0.05], [0.6, 0.4, 0.2, 0.05], [0.74, 0.45, 0.22, 0.07], [1, 0.1, 0.05, 0.01]] },
     // arma: m que se queda atrás el arma al despegar; m por cada m/s, y topes subiendo y cayendo · ladea: rad que levanta el cañón por cada m · v: rapidez con que se despega (m/s). El vuelo va de 0 (despega) a 1 (vuelve a la misma altura); 0,5 es lo más alto y pasado 1 es una caída larga
     // por momento: pierna que guía (muslo, rodilla, tobillo) · la otra (lo mismo) · brazos: adelante, codo, abiertos · tronco (+ atrás) · cara (+ arriba) · cuánto se tuerce hacia la rodilla que guía. Nunca queda quieto: cada parte cambia todo el vuelo
     salto: { arma: [0.07, 0.016, 0.1, 0.17], ladea: 1.7, v: 11.5, patalea: 0.35,
       parado: [[0, 0.6, 1.1, -0.2, 0.55, 1.05, -0.2, 0.2, 0.35, 0.08, -0.5, 0.1, 0], [0.14, 0.0, 0.12, -0.78, -0.05, 0.1, -0.78, 1.35, 0.6, 0.12, 0.24, 0.16, 0.06], [0.32, 1.15, 1.6, -0.4, 0.75, 1.2, -0.5, 0.85, 1.0, 0.3, -0.5, 0.1, 0.14], [0.5, 1.65, 2.15, -0.1, 1.35, 2.0, -0.2, 0.5, 0.85, 0.65, -1.0, 0.1, 0.08], [0.7, 0.95, 1.3, 0.1, 0.85, 1.4, 0, 0.45, 0.6, 1.0, -0.45, -0.12, -0.06], [0.88, 0.45, 0.6, 0.16, 0.35, 0.65, 0.1, 0.4, 0.5, 0.85, -0.02, -0.28, -0.04], [1, 0.36, 0.45, 0.1, 0.24, 0.4, 0.06, 0.3, 0.6, 0.6, -0.22, -0.3, 0], [1.5, 0.5, 0.65, 0.12, 0.2, 0.5, 0.08, 0.5, 0.5, 1.3, -0.1, -0.36, 0.05]],
-      corre: [[0, 0.95, 1.35, -0.2, -0.6, 0.12, -0.8, 0, 0.7, 0.08, 0.1, 0, 0.3], [0.14, 1.3, 1.75, -0.3, -0.75, 0.4, -0.75, 0, 0.9, 0.12, -0.15, 0.05, 0.32], [0.32, 1.45, 1.6, -0.3, -0.5, 1.0, -0.5, 0, 1.0, 0.25, -0.48, 0.1, 0.2], [0.5, 1.3, 1.15, -0.1, -0.1, 1.4, -0.3, 0.15, 0.8, 0.5, -0.42, 0.05, 0], [0.7, 1.0, 0.65, 0.16, 0.15, 1.35, -0.1, 0.35, 0.55, 0.8, -0.02, -0.14, -0.18], [0.88, 0.68, 0.35, 0.2, 0.05, 1.0, 0, 0.35, 0.5, 0.75, -0.14, -0.26, -0.2], [1, 0.52, 0.36, 0.12, -0.12, 0.7, 0, 0.3, 0.6, 0.55, -0.4, -0.28, -0.1], [1.5, 0.6, 0.6, 0.12, 0.1, 0.6, 0.05, 0.5, 0.5, 1.2, -0.1, -0.36, 0.05]] },
+      corre: [[0, 0.95, 1.35, -0.2, -0.6, 0.12, -0.8, 0, 0.7, 0.08, 0.1, 0, 0.3], [0.14, 1.3, 1.75, -0.3, -0.75, 0.4, -0.75, 0, 0.9, 0.12, -0.15, 0.05, 0.32], [0.32, 1.45, 1.6, -0.3, -0.5, 1.0, -0.5, 0, 1.0, 0.25, -0.48, 0.1, 0.2], [0.5, 1.3, 1.15, -0.1, -0.1, 1.4, -0.3, 0.15, 0.8, 0.5, -0.42, 0.05, 0], [0.7, 1.0, 0.65, 0.16, 0.15, 1.35, -0.1, 0.35, 0.55, 0.8, -0.02, -0.14, -0.18], [0.88, 0.68, 0.35, 0.2, 0.05, 1.0, 0, 0.35, 0.5, 0.75, -0.14, -0.26, -0.2], [1, 0.52, 0.36, 0.12, -0.12, 0.7, 0, 0.3, 0.6, 0.55, -0.4, -0.28, -0.1], [1.5, 0.6, 0.6, 0.12, 0.1, 0.6, 0.05, 0.5, 0.5, 1.2, -0.1, -0.36, 0.05]],
+      largo: [[0, 0.95, 1.35, -0.2, -0.6, 0.1, -0.8, 0.2, 0.7, 0.1, 0.16, 0.05, 0.3], [0.14, 1.5, 1.55, -0.2, -0.85, 0.2, -0.85, 0.9, 0.8, 0.2, 0.1, 0.08, 0.42], [0.32, 1.6, 0.8, 0.1, -1.0, 0.55, -0.7, 1.1, 0.7, 0.45, -0.3, 0.1, 0.34], [0.52, 1.4, 0.4, 0.25, -0.7, 1.0, -0.5, 0.8, 0.6, 0.7, -0.42, 0.05, 0.05], [0.72, 1.1, 0.25, 0.25, -0.1, 1.35, -0.3, 0.5, 0.5, 0.85, -0.2, -0.1, -0.25], [0.88, 0.8, 0.35, 0.2, 0.15, 1.1, 0, 0.4, 0.5, 0.75, -0.25, -0.25, -0.25], [1, 0.6, 0.5, 0.1, 0.2, 0.9, 0, 0.5, 0.7, 0.5, -0.5, -0.3, -0.1], [1.5, 0.6, 0.6, 0.12, 0.1, 0.6, 0.05, 0.5, 0.5, 1.2, -0.1, -0.36, 0.05]] },
+    /* deslizarse. entra, sale: s que demora en tirarse y en pararse · apoya: s hasta buscar el suelo con la palma · alto, sube: cadera sobre el suelo (m) y cuánto sube al frenarse · endereza: rad que se levanta el tronco al
+       frenarse · remece, vaiven: rad que lo sacude el suelo y que se mece buscando el equilibrio · baja, agacha: cuánto sale agachado corriendo (m) y parado · empuja: el tronco se va adelante al pararse · palma: dónde apoya (m, desde los pies: + derecha, alto, + atrás)
+       pose, por momento (s): pierna de adelante (muslo, rodilla, tobillo) · la doblada (muslo, rodilla, tobillo, abierta) · tronco (+ atrás) · cadera: atrás, ladeo, giro · cara · brazo izquierdo: adelante, codo, abierto */
+    /* trepar por una escala (personajes-escala.js). peldanos, por escala (la de City Point y la del mall chico): y0 y paso, altura del primero y separación · sobra: m de escala sobre el techo · lejos: m del punto de la
+       escala a los peldaños · mano, pie: altura media sobre los pies (m) · agarra: parte del camino que se queda tomado (0 a 0,5) · separa: m que se aleja el cuerpo · ancho: manos y pies al centro (m)
+       suela, punta: tobillo sobre y detrás del peldaño · palma, muneca: lo mismo en la mano · toma: s en agarrarse · borde: al pasar arriba, por momento: muslo y rodilla izq y der, tronco (2), brazos, cara */
+    escala: { peldanos: [{ y0: 0.325, paso: 0.4, lejos: 0.45, sobra: 1.2 }, { y0: 0.367, paso: 0.36, lejos: 0.42, sobra: 1 }], mano: 1.4, pie: 0.3, agarra: 0.3, separa: 0.16, ancho: [0.17, 0.12],
+      suela: 0.09, punta: 0.11, palma: 0.045, muneca: 0.05, toma: 0.18,
+      borde: [[0, 0.6, 1.2, 1.1, 1.7, -0.1, -0.1, 1.9, 0.9, 1.9, 0.9, 0.2], [0.25, 0.5, 0.9, 1.6, 2, -0.45, -0.35, 0.5, 0.3, 0.5, 0.3, 0.45], [0.5, 1.5, 1.9, 1.4, 1.1, -0.5, -0.35, 0.2, 0.3, 0.6, 0.5, 0.4],
+        [0.8, 0.7, 0.8, 0.3, 0.3, -0.25, -0.15, 0.5, 0.6, 0.6, 0.7, 0.1], [1, 0.75, 1.1, 0.5, 0.95, -0.35, -0.2, 0.3, 0.7, 0.4, 0.8, 0.2]] },
+    /* pararse del suelo. dura: s · vuelve, junta: parte de eso en que la cadera y los miembros dejan la postura de tendido · mano: dónde apoya la izquierda (al lado, y adelante según si estaba de espaldas o boca abajo) · pose, por momento: pierna izq (muslo, rodilla, tobillo, punta), der (muslo, rodilla, tobillo), tronco,
+       giro del pecho, brazo izq (hombro, codo, abierto), der (hombro, codo), cara */
+    alza: { dura: 1.2, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34],
+      pose: [[0, 1.6, 2.45, 0.3, 0.3, 1.9, 2.45, 0.35, -0.75, 0.45, 1.15, 0.3, -0.45, 0.9, 0.9, 0.35], [0.22, 1.45, 2.4, 0.2, 0.4, 1.85, 2.35, 0.35, -0.85, 0.4, 1.3, 0.15, -0.4, 0.95, 0.8, 0.5],
+        [0.42, 0.1, 1.62, -0.4, 0.6, 1.5, 1.6, 0.1, -0.95, 0.2, 1.15, 0.15, -0.25, 1.0, 0.7, 0.6], [0.7, 0.45, 1.35, -0.3, 0.7, 1.4, 1.42, 0, -0.85, 0, 0.75, 0.5, -0.2, 0.85, 0.75, 0.55],
+        [0.86, 0.35, 0.8, 0.1, 0.4, 0.75, 0.85, 0.1, -0.45, -0.1, 0.35, 0.5, -0.15, 0.5, 0.7, 0.35], [1, 0, 0.05, 0, 0, 0.05, 0.1, 0, 0, 0, 0.1, 0.3, -0.1, 0.1, 0.3, 0]] },
+    desliza: { entra: 0.16, sale: 0.34, apoya: 0.07, alto: 0.25, sube: 0.07, endereza: 0.4, remece: 0.03, vaiven: 0.09, baja: 0.3, agacha: 0.9, empuja: 0.2, palma: [-0.36, 0.035, 0.24],
+      pose: [[0, 0.7, 0.9, 0, 0.1, 1.2, -0.3, 0.05, -0.35, 0, 0, 0, 0, -0.4, 0.5, 0.2], [0.1, 1.35, 0.35, 0.2, 0.7, 2.6, -1.1, 0.345, 0.25, 0.1, 0.1, 0.15, 0.05, -0.9, 0.3, 0.45], [0.24, 1.42, 0.06, 0.35, 0.92, 2.6, -1.1, 0.632, 0.85, 0.16, 0.2, 0.3, 0.1, -1.0, 0.2, 0.5], [0.45, 1.36, 0.14, 0.4, 0.92, 2.6, -1.1, 0.575, 0.66, 0.12, 0.16, 0.26, 0.05, -1.0, 0.25, 0.5], [0.75, 1.32, 0.24, 0.3, 0.9, 2.6, -1.1, 0.517, 0.6, 0.1, 0.13, 0.2, 0.02, -0.9, 0.3, 0.45], [1, 1.2, 0.6, 0.1, 0.7, 2.6, -1.1, 0.345, 0.3, 0.05, 0.06, 0.1, 0, -0.6, 0.5, 0.35]],
+    // voltereta estirada (rad: muslo izquierdo y derecho, rodilla izquierda y derecha): al partir y justo antes de caer. Al medio va hecho un ovillo
+      voltea: { parte: [0.1, -0.15, 0.25, 0.35], cae: [0.55, 0.35, 0.7, 0.75] } },
     // caída: desde qué rapidez (m/s) cuenta y cuánto más es la más fuerte · dobla: rad que se va adelante el tronco por cada unidad de hondo · hondo, sube y arma: de la suave a la fuerte
     cae: { desde: 5, hasta: 11, hondo: [0.45, 1.25], dobla: 0.42, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
       corriendo: { caida: 1.5, hondo: 0.24, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
@@ -598,6 +619,8 @@ const CONFIG = {
     golpesPorSegundo: 90, // impactos que acepta por jugador (una escopeta suma sus perdigones en uno)
     xpCompartida: 70,  // m: todos los que estén a esta distancia de un enemigo que muere reciben XP
     silencio: 1,       // s sin noticias de un jugador antes de soltarle las teclas en el servidor
+    vuelve: 60,        // s que se le guarda el lugar a quien se le cortó la conexión, y que su juego pasa intentando volver
+    sinNoticias: 8,    // s sin noticias del servidor antes de dar la conexión por cortada
     separacion: 1.4,   // m entre jugadores al aparecer
     maxPartidas: 8     // partidas a la vez en un mismo servidor
   },
@@ -1240,12 +1263,12 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
   /* ---- Cómo se siente pegar y que te peguen (js/juego/pegada-vista.js y dano-vista.js). Solo dibujo y sonido ---- */
   pelea: {
     /* cuerpo a cuerpo (js/juego/cuerpo-cuerpo.js). Cada arma encadena los suyos en "serie". dano, cad, empuje, aturde: por los del arma · abre: coseno del ángulo que barre (0.35 ancho, 0.8 angosto)
-       largo: m extra de alcance · pesa: cuánto se queda clavado y suena · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] · cp: la cadera [giro, m adelante, m que baja] */
+       largo: m extra de alcance · pesa: cuánto se queda clavado y suena · lado: hacia dónde cruza (-1 izquierda) · da: parte del recorrido en que toca el cuerpo · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] · cp: la cadera [giro, m adelante, m que baja] */
     golpes: {
-      derecha: { dano: 1, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.9, 0.85, 0.35, -0.2, 0, -0.14] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] }, cp: { alza: [-0.5, -0.07, 0.03], pega: [0.45, 0.15, 0.07] } },
-      reves:   { dano: 1, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.72, -0.95, -0.45, 0.04, 0, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] }, cp: { alza: [0.4, -0.05, 0.03], pega: [-0.45, 0.13, 0.06] } },
-      punta:   { dano: 1.25, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] }, cp: { alza: [-0.4, -0.09, 0.05], pega: [0.3, 0.22, 0.08] } },
-      remate:  { dano: 1.6, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-0.78, 0.05, 0, -0.17, -0.05, -0.24] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
+      derecha: { dano: 1, lado: -1, da: 0.52, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.9, 0.85, 0.35, -0.2, 0, -0.14] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] }, cp: { alza: [-0.5, -0.07, 0.03], pega: [0.45, 0.15, 0.07] } },
+      reves:   { dano: 1, lado: 1, da: 0.52, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.72, -0.95, -0.45, 0.04, 0, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] }, cp: { alza: [0.4, -0.05, 0.03], pega: [-0.45, 0.13, 0.06] } },
+      punta:   { dano: 1.25, lado: 0, da: 0.95, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] }, cp: { alza: [-0.4, -0.09, 0.05], pega: [0.3, 0.22, 0.08] } },
+      remate:  { dano: 1.6, lado: 0, da: 0.72, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-0.78, 0.05, 0, -0.17, -0.05, -0.24] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
     },
     carga: { tarda: 0.7, minimo: 0.3, cae: 0.09, dano: [1.3, 2.8] }, // golpe cargado: s hasta el tope con el tubo (las pesadas, más) · lo mínimo que se levanta · s en caer · daño del mínimo al tope
     planta: {          // de pie, apuntando o pegando (personajes-pelea.js). Solo dibujo
@@ -1277,7 +1300,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     pega: {
       fuerte: 0.3, danoFuerte: 55, // golpe fuerte: parte de su vida, o daño
       queja: 0.4,      // probabilidad de que se queje con un golpe chico
-      frena: 0.06, frenaMata: 0.05, clava: 0.05, // s que se quedan clavados la criatura herida, la que muere y el fierro en la mano
+      frena: 0.06, frenaMata: 0.05, clava: 0.075, // s que se quedan clavados la criatura herida, la que muere y el fierro en la mano
       voz: { apretados: 0.92, atrasado: 1.05, balon: 0.72, sirena: 0.98, dearriba: 1.1, jauria: 1.18, manoteo: 1.18, camilla: 0.85, horapunta: 0.5 } // tono de cada una: más bajo, más grave
     }
   },
@@ -1293,6 +1316,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     cabeza: 40,       // lo mismo, en la cabeza
     suerte: 0.85,     // probabilidad de que se suelte (0 = nunca se despedazan)
     brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
+    fierro: 1.7,      // cuánto más se dobla la criatura con un fierro que con una bala de la misma fuerza
     filo: ["machete", "hacha"], // cortan aunque peguen menos
     trozos: 10,       // cuántos quedan a la vez
     dura: 14          // s que quedan en el suelo
@@ -1340,7 +1364,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
     estrenoMs: 8, // ms por cuadro para estrenar piezas en la tarjeta mientras el menú o el negro tapan la calle (js/core/puerta.js)
-    programas: { enFila: 6, topeMs: 3000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera (js/core/preparar.js)
+    programas: { enFila: 6, topeMs: 3000, genteMs: 60000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera, y cuánto se espera a que esté entera la gente (js/core/preparar.js)
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
     luzLineal: { aire: 1.5, luces: { relleno: 0.75, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8 },
     colorNiebla: 0x0b1622,
