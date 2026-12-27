@@ -1528,9 +1528,9 @@ _lo que pasó con la luz (lo llama avzContar). Devuelve true si hay que guardar_
 _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mientras no hay corriente_
 `ASC:4` `ascArma:6` `ascNumero:19` `ASC_Q:23` `ascSuceso:26` `updAscensor:48`
 
-## js/juego/torre-cortina-vista.js — 22 KB, 234 líneas
+## js/juego/torre-cortina-vista.js — 22 KB, 235 líneas
 _el cajón donde se enrolla y las dos guías_
-`CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:217`
+`CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
 ## js/juego/golpes-vista.js — 17 KB, 181 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un _
