@@ -451,7 +451,9 @@ function poseArma(s,hv,dt,K){
   if(K.libre){if(K.gunM)K.gunM.visible=false;K.sinArma=true;return;} // las manos sueltas, sin arma: escenas
   if(K.sinArma){K.sinArma=false;if(K.gunM)K.gunM.visible=!K.bulto;armaSaca(K);}
   if(poseBulto(K,k)||!I)return;
-  K.apuntaW=(K.apuntaW||0)+((K.apuntaT||0)-(K.apuntaW||0))*k;
+  { // el arma parte y llega con suavidad: antes hacía medio camino en el primer instante. Disparando, sube ya; al bajarla, pesa
+    const T=K.apuntaT||0,S=ACC_.subeArma,w=K.patada>0.02||K.carga?S.dispara:T?S.sube:S.baja,e=(K.apuntaW||0)-T,v=K.apuntaV||0,E=Math.exp(-w*dt),a=(v+w*e)*dt;
+    K.apuntaW=clamp(T+(e+a)*E,0,1);K.apuntaV=(v-a*w)*E;if(Math.abs(K.apuntaW-T)<1e-3&&Math.abs(K.apuntaV)<0.02){K.apuntaW=T;K.apuntaV=0;}}
   K.llevaW=(K.llevaW||0)+((K.llevaT||0)-(K.llevaW||0))*k;
   // giro que traen los huesos desde la cadera hasta la mano (sin la voltereta)
   _qA.copy(K.hips.quaternion).multiply(K.spine.quaternion).multiply(K.chest.quaternion).multiply(K.armR.sh.quaternion)

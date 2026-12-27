@@ -147,7 +147,7 @@ const PR=(()=>{
     const g={hips:K.hips,spine:K.spine,chest:K.chest,neck:K.neck,head:K.head,hair:K.hairG,pack:K.packG,ant:K.antG,coat:K.coatG,
       kit:K.kitM,arcoE:K.arcoG};
     for(const [n,leg,arm] of [["L",K.legL,K.armL],["R",K.legR,K.armR]]){
-      g["th"+n]=leg.th;g["kn"+n]=leg.kn;g["an"+n]=leg.an;g["to"+n]=leg.to;g["sh"+n]=arm.sh;g["el"+n]=arm.el;g["wr"+n]=arm.wr;
+      g["th"+n]=leg.th;g["kn"+n]=leg.kn;g["an"+n]=leg.an;g["to"+n]=leg.to;g["sh"+n]=arm.sh;g["sh"+n+"2"]=arm.sh2;g["el"+n]=arm.el;g["wr"+n]=arm.wr;
     }
     return g;
   }
@@ -224,7 +224,7 @@ function pielGLB(K,voc,traje){
   const n="p_"+voc;
   if(PGLB.falla[voc]||!hasModel(n)||/[?&]procedural/.test(location.search))return null;
   try{
-    const g=traje?TRAJE.geo[trajeClave(voc,traje)]:geoPiel(voc),gr=PR.grupos(K),H=g.userData.huesos,DO=g.userData.dedos||{},M=K.M=g.userData.cuerpo||null,ori=trajeOri(M,DO);
+    const g=traje?deltoidesViste(K,voc,TRAJE.geo[trajeClave(voc,traje)]):geoPiel(voc),gr=PR.grupos(K),H=g.userData.huesos,DO=g.userData.dedos||{},M=K.M=g.userData.cuerpo||null,ori=trajeOri(M,DO);
     if(MANOS.estilo(voc))MANOS.quita(g); // sus manos son las de manos.js
     trajeHuesos(K,M);
     if(g.userData.dedos){ // huesos de los dedos (personajes-agarre.js): cuelgan de la muñeca
