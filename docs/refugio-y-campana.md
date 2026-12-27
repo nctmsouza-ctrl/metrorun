@@ -174,7 +174,7 @@ Reglas en `filtro.js`, lo que se ve en `filtro-vista.js`, números en `CONFIG.fi
 Se abre al terminar «Último turno». Fases en `SEN_F` (`senal.js`):
 
 1. **La Prometida** sale a buscarlos a la explanada; al 50 % se le nota el anillo. Al caer descansa y deja en el suelo el anillo de Millaray, siempre al alcance.
-2. **Subir** por el cable naranjo de Ariel. El Portón duerme en el techo, afirmado detrás del mirador (`BES_ALTO`, `bestia-techo.js`); dormido no recibe daño y se le puede mirar.
+2. **Subir** por el cable naranjo de Ariel. El Portón duerme en el techo, abrazado a la torre por detrás del mirador (`BES_ALTO`, `bestia-techo.js`); dormido no recibe daño y se le puede mirar.
 3. **El Portón** despierta 5 s después de que alguien llega arriba. No camina: ataca las terrazas (zarpazo, asoma, abrazo, soplido, rezo). La sala es refugio de casi todo. Si todos bajan 25 s, se vuelve a echar con la vida que tenía.
 4. **La antena:** se mantiene E 18 s y después Rubén pide aguantar más. **Nadie avisa que se puede soltar.** Termina en `fin`: `suelta` o `agota` (58 s, se quema); cambia lo que se dice, no el premio.
 5. **Kim por la radio** (`senKim`), con la de Rubén apagada: se reporta, dice su nombre y se corta antes del lugar. **La estación no está decidida y no se nombra.** Antes de esta escena nada dice que está viva.

@@ -85,7 +85,7 @@ class BestiaPelea{
   *esp(s){const f=this.t+s-1e-6;while(this.t<f)yield;}
   *hasta(c,max=8){const f=this.t+max;while(!c()&&this.t<f)yield;}
   post(o,br){Object.assign(this.b.post,o);if(br)this.b.brio=br;}
-  limpia(){const p=this.b.post;for(const k in p)if(k==="boca"||k==="reza")delete p[k];else p[k]=0;this.b.brio=1.4;this.b.clava=false;this.apaga=0;this.carga=0;this.mira=null;}
+  limpia(){const p=this.b.post;for(const k in p)if(k==="boca"||k==="reza")delete p[k];else p[k]=0;this.b.brio=1.4;this.b.clava=false;this.apaga=0;this.carga=0;this.mira=null;if(!this.duerme)this.cabY=null;}
   // --- vida, partes y caídas. zona: nombre de la luz, o "cuerpo"
   dano(zona,d,j){if(this.fin||this.duerme||this.vida<=0)return 0;const b=this.b,cd=this.codos[zona],m=this.vale(zona);
     let r=d*m;this.vida=Math.max(0,this.vida-r);

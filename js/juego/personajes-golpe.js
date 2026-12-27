@@ -32,10 +32,17 @@ function golpeAnda(s,dt,K,propio){
   G.t+=dt;const libre=!s.inmovil&&!(s.dashT>0)&&!(s.flipT>0)&&!s.sliding&&!(s.jt>0)&&s.trepa==null&&!s.wallTouch;
   if(!s.onGround&&G.t<0.15&&s.vy>GOLC.levanta)G.vuela=true;
   if(!libre)G.vuela=false;
-  else if(G.vuela&&s.onGround&&G.t>0.1){G.vuela=false;G.t=GOLC.tambalea.entra;muelleGolpe(G.y,GOLC.cae);muelleGolpe(G.x,(G.fx<0?0.5:-0.8)*GOLC.dobla);} // tocó el suelo: se hunde y el tronco sigue de largo
+  else if(G.vuela&&s.onGround&&G.t>0.1){G.vuela=false;G.cae=0;G.t=GOLC.tambalea.entra;muelleGolpe(G.y,GOLC.cae);muelleGolpe(G.x,(G.fx<0?0.5:-0.8)*GOLC.dobla);} // tocó el suelo: se hunde y el tronco sigue de largo
+  if(G.cae!==undefined&&(G.cae+=dt)>1||!libre)G.cae=undefined;
   G.va+=((G.vuela?1:0)-G.va)*(1-Math.exp(-(G.vuela?13:9)*dt));
   for(const k of ["x","z","g","cx","cz","y"])muelleAnda(G[k],dt);
   if(G.t>2.5&&!G.vuela&&G.va<0.005)G.hay=false;
+}
+// al caer después de volar no queda clavado: da un paso largo hacia donde se iba y después junta los pies. Mueve el lugar que le toca al pie i (pieReposo) y devuelve cuánto manda
+const golpeFrena=K=>{const G=K.golpe,F=GOLC.paso;return G&&G.hay&&G.cae!==undefined?suave(clamp(G.cae/F.entra,0,1))*(1-suave(clamp((G.cae-F.queda)/F.sale,0,1))):0;};
+function golpePie(K,i,p){
+  const w=golpeFrena(K);if(w<=0)return 0;const G=K.golpe,F=GOLC.paso,g=i?1:-1,l=Math.abs(G.fz)>0.5?(g*G.fz>0?1:0):i; // i: 1, la derecha; de lado pisa la de ese lado
+  p.z-=G.fx*(l?F.largo:-F.queda2)*w;p.x+=G.fz*(l?F.largo*0.8:0)*w+g*F.abre*w;return w;
 }
 // después de la postura y antes de plantar los pies y poner el arma
 function golpePone(s,K){
@@ -44,7 +51,8 @@ function golpePone(s,K){
   const k=s.aimT>0?GOLC.apuntando:1,x=G.x.x*k*(G.fx<0?GOLC.atras:1),z=G.z.x*k*GOLC.lado,g=G.g.x*k;
   spine.rotation.x+=x*0.45;chest.rotation.x+=x*0.55;spine.rotation.z+=z*0.45;chest.rotation.z+=z*0.55;chest.rotation.y+=g;
   neck.rotation.x+=G.cx.x*0.5;head.rotation.x+=G.cx.x*0.5;head.rotation.z+=G.cz.x*0.7;head.rotation.y-=g*0.6;
-  hips.position.x-=z*GOLC.corre;hips.position.z=x*GOLC.corre;G.z0=true;hips.position.y-=Math.max(-0.02,G.y.x);
+  hips.position.x-=z*GOLC.corre;hips.position.z=x*GOLC.corre;G.z0=true;hips.position.y-=Math.max(-0.02,G.y.x)*(1-GOLC.paso.firme*golpeFrena(K));
+  {const w=golpeFrena(K);if(w>0){hips.position.z-=G.fx*GOLC.paso.cadera*w;hips.position.x+=G.fz*GOLC.paso.cadera*w;spine.rotation.x+=G.fx*GOLC.paso.tronco*w;}} // el peso sobre la pierna que frena y el tronco contra el envión
   const tb=golpeTambalea(K)*(1-G.va);
   if(tb>0.01){ // bracea hacia donde se va, con las rodillas abiertas
     const B=GOLC.tambalea,q=(o,e,a,m=tb)=>{o.rotation[e]=lerp(o.rotation[e],a,m);},va=Math.sin(G.t*B.mece),p=[Math.max(0,G.fx),Math.max(0,-G.fx),Math.max(0,G.fz),Math.max(0,-G.fz)],n=p[0]+p[1]+p[2]+p[3]||1;
