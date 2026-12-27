@@ -1,0 +1,66 @@
+# El borde de abajo de los gorros de lana quedó horneado en negro (sombra y pelo de la cabeza vieja) y se veía como una línea dentada en la frente:
+# lo repinta con la lana de al lado. Uso, una vez por persona: python tools/cabezas/gorro_borde.py boris tito …; después: npm run trajes p_boris p_tito …
+# Necesita numpy, scipy y pillow. (El de Nacho se arregló con una versión anterior, que buscaba el amarillo.)
+import io, json, os, struct, sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+
+TIPO = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+LARGO = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
+OSCURO = 0.62   # parte del brillo típico del gorro bajo la que un punto se repinta
+BAJO = 0.955    # solo de esta altura para abajo (0 a 1 en la persona): los pliegues de arriba quedan
+DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modelos', 'trajes')
+
+
+def lee(j, b, i):
+    a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; t = TIPO[a['componentType']]; k = LARGO[a['type']]
+    o = v.get('byteOffset', 0) + a.get('byteOffset', 0); s = v.get('byteStride') or np.dtype(t).itemsize * k
+    q = np.stack([np.frombuffer(b, t, k, o + s * n) for n in range(a['count'])]) if k > 1 else np.frombuffer(b, t, a['count'], o)
+    return q / float(np.iinfo(t).max) if a.get('normalized') else q
+
+
+def pinta(quien):
+    f = os.path.join(DIR, 'p_%s.glb' % quien); d = open(f, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]
+    j = json.loads(d[20:20 + n]); b = bytearray(d[28 + n:]); p = j['meshes'][0]['primitives'][0]
+    P = lee(j, b, p['attributes']['POSITION']); U = lee(j, b, p['attributes']['TEXCOORD_0']); I = lee(j, b, p['indices']).reshape(-1, 3).astype(int)
+    P = (P - P.min(0)) / (P.max(0) - P.min(0))
+    # piezas sueltas de la malla: la copa es la de más arriba; el doblez, las que la rodean a la altura de su borde
+    llave = {}; r = np.array([llave.setdefault(tuple(q), i) for i, q in enumerate(np.round(P * 2e4).astype(int))]); T = r[I]; e = np.concatenate([T[:, :2], T[:, 1:]])
+    c = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(P), len(P))), directed=False)[1]; ct = c[T[:, 0]]
+    copa = c[r[np.argmax(P[:, 1])]]; Q = P[I[ct == copa]].reshape(-1, 3); a, z = Q.min(0), Q.max(0); gorro = ct == copa
+    for k in np.unique(ct):
+        h = ct == k; q = P[I[h]].reshape(-1, 3); m, x = q.min(0), q.max(0)
+        if k != copa and h.sum() > 300 and abs(m[1] - a[1]) < 0.01 and x[1] < a[1] + 0.05 and x[0] - m[0] > (z[0] - a[0]) * 0.95: gorro |= h
+    v = j['bufferViews'][j['images'][0]['bufferView']]; o = v.get('byteOffset', 0)
+    A = np.asarray(Image.open(io.BytesIO(bytes(b[o:o + v['byteLength']]))).convert('RGB')).astype(float); H, W = A.shape[:2]
+    M = np.zeros((H, W), bool); Y = np.ones((H, W))
+    for t in I[gorro]:
+        q = U[t] * [W, H]; x0, y0 = np.floor(q.min(0)).astype(int); x1, y1 = np.ceil(q.max(0)).astype(int)
+        gx, gy = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1)); D = (q[1, 0] - q[0, 0]) * (q[2, 1] - q[0, 1]) - (q[2, 0] - q[0, 0]) * (q[1, 1] - q[0, 1])
+        if abs(D) < 1e-9: continue
+        w1 = ((gx + .5 - q[0, 0]) * (q[2, 1] - q[0, 1]) - (q[2, 0] - q[0, 0]) * (gy + .5 - q[0, 1])) / D
+        w2 = ((q[1, 0] - q[0, 0]) * (gy + .5 - q[0, 1]) - (gx + .5 - q[0, 0]) * (q[1, 1] - q[0, 1])) / D
+        m = (w1 >= -.02) & (w2 >= -.02) & (w1 + w2 <= 1.02) & (gx >= 0) & (gy >= 0) & (gx < W) & (gy < H)
+        M[gy[m], gx[m]] = True; Y[gy[m], gx[m]] = (P[t[0], 1] * (1 - w1 - w2) + P[t[1], 1] * w1 + P[t[2], 1] * w2)[m]
+    luz = A.mean(2); tipica = np.median(luz[M & (Y > BAJO)]); mal = M & (Y < BAJO) & (luz < tipica * OSCURO); bien = M & (luz > tipica * 0.8)
+    R = np.zeros_like(A); hay = np.zeros((H, W))
+    for s in (3, 8, 24): # primero la lana más cercana
+        w = nd.gaussian_filter(bien.astype(float), s); g = np.clip(w * 20, 0, 1) * (1 - hay); hay += g
+        R += np.stack([nd.gaussian_filter(A[..., k] * bien, s) for k in range(3)], 2) / np.maximum(w, 1e-6)[..., None] * g[..., None]
+    R += (1 - hay)[..., None] * A[bien].mean(0)
+    grano = np.random.default_rng(7).normal(0, 1, (H, W)); R *= 1 + 0.10 * nd.gaussian_filter(grano, 0.7)[..., None] / 0.4
+    k = nd.gaussian_filter(nd.binary_dilation(mal, iterations=1).astype(float), 0.8); S = A * (1 - k[..., None]) + R * k[..., None]
+    S = np.where(nd.binary_dilation(M, iterations=3)[..., None], S, A)
+    w = io.BytesIO(); Image.fromarray(np.clip(S, 0, 255).astype(np.uint8)).save(w, 'WEBP', quality=94, method=6); w = w.getvalue()
+    print(quien, 'triángulos', gorro.sum(), 'puntos', M.sum(), 'repintados', mal.sum(), 'imagen', v['byteLength'], len(w))
+    while len(b) % 4: b.append(0) # la imagen va al final del búfer: nada más cambia de lugar
+    v['byteOffset'] = len(b); v['byteLength'] = len(w); b += w
+    while len(b) % 4: b.append(0)
+    j['buffers'][0]['byteLength'] = len(b); J = json.dumps(j, separators=(',', ':')).encode(); J += b' ' * (-len(J) % 4)
+    open(f, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(J) + len(b)) + struct.pack('<I4s', len(J), b'JSON') + J + struct.pack('<I4s', len(b), b'BIN\0') + bytes(b))
+
+
+for quien in sys.argv[1:]: pinta(quien)
