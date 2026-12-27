@@ -48,9 +48,9 @@ function linSuceso(e){
       radio("","¿Me escuchái, Flaco? Ya sé que se quieren devolver. Busquen adentro del Templo, una vuelta más. Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ EN LA RADIO");
       linNacho("Esa voz es la de Rubén. ¿A quién le está hablando?");rubenDice("li_radio",true);conductorGuardar();break;
     case"destino":linNacho(e.id==="linea"?"¿Otra vez?... Ya. Dale tú, que a mí no me da la mano.":"Espera... Ya está en el suelo. Ahora sí.");linOye("tapa",I,1);conductorGuardar();break;
-    case"luz":LIN.luzT=0;linOye("clang",I,2);linOye("chispa",I,1.5);sfx("zumbido",{v:1.4,d:LIN_.luz});linCancion();conductorGuardar();break;
+    case"luz":LIN.luzT=0;linOye("clang",I,2);linOye("chispa",I,1.5);linOye("zumbido",I,1.4,{d:LIN_.luz});linCancion();conductorGuardar();break;
     case"hecha":
-      LIN.luzT=-1;sfx("tapa");_noiseBurst(1.6,300,"lowpass",0.7,0.12,60);
+      LIN.luzT=-1;linOye("tapa",I,1.2);audEn(I,70,v=>_noiseBurst(1.6,300,"lowpass",0.7,0.12*v,60));
       addXP(enRed?e.xp||0:LIN_.xp);rubenDice("li_fin",true);
       toast(e.id==="linea"?"LA BOMBA ANDA · EN EL TALLER, UN ARMA ROTA RINDE MÁS":"LA BOMBA ANDA · SU COBRE QUEDÓ EN EL ALIJO","#9dffc9");conductorGuardar();break;
   }

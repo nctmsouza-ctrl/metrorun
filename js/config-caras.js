@@ -7,8 +7,9 @@
 CONFIG.caras={
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
   asimetria:0.45,globo:1,iris:0.47,abren:[0.74,0.90], // cuánto difiere un lado de la cara del otro · tamaño del globo del ojo y del iris (en radios) · entre cuánto y cuánto abren los párpados (en radios)
-  piel:{relieve:1,brillo:0.62,foto:0.0012},   // cuánto se marcan arrugas y pliegues · aspereza de la cara (menos = más grasa)
-  nueva:false, // cabezas de cabeza.js. Apagadas el 2026-12-27: en Windows (Direct3D) botaban la tarjeta al empezar la cinemática y quedaba todo blanco. Con false se ve la cabeza de antes. No prender sin pasar la cinemática en un PC con Windows
+  piel:{relieve:1,brillo:0.62,base:0.58,foto:0.0012},   // cuánto se marcan arrugas y pliegues · aspereza de la cara (menos = más grasa) · base: la del cuello y las orejas
+  // cabezas de cabeza.js, apagadas: se prenden con ?cabezas en la dirección. En un solo programa con la ropa botaban la tarjeta en Windows (todo blanco); en dos (piel y resto) la cinemática pasó 4 de 4 a 1280×720. Antes de prenderlas para todos: Catalina de cerca, PM-01 y 2560×1440 en el PC
+  nueva:typeof location!=="undefined"&&/[?&]cabezas\b/.test(location.search),
   // la cabeza de cada quien (js/juego/cabeza.js): origen (asi y afr, de 0 a 1; lo que falta es europeo) y rasgos con su fuerza, casi siempre de -1 a 1. Los nombres están en tools/cabezas/arma.py
   cabeza:{
     catalina:"asi:.35 afr:.25 cab-oval:.5 pomulo-bones:.4 nariz-flaring:.3 boca-lowerlip-volume:.3 ojo-bag:.3 cab-grasa:.15",
@@ -59,6 +60,14 @@ CONFIG.caras={
     deyanira:"afr:1 cab-oval:.5 pomulo-volume:.4",
     franco:"cab-square:.4 menton-cleft:.4 nariz-greek:.4 cab-grasa:-.2",
     ruth:"cab-round:.4 cab-oval:.3 pomulo-volume:.4 ojo-bag:.5 nariz-punta:.2 boca-puntas:-.2 ojo-pliegue:-.3"},
+  // el corte de pelo de cada quien (js/juego/cortes.js): short01…04, bob02, ponytail01 o afro01 (otros de MakeHuman: tools/cabezas/pelos.py). pega:0 deja el flequillo suelto; canas: 0 a 1, en las sienes; espejo:1 lo peina para el otro lado. Sin línea queda como lo trae su modelo
+  corte:{
+    catalina:"ponytail01 canas:.2",nacho:"short04",washington:"short02",herido:"short01",vecina:"ponytail01",trabajador:"short01",
+    elisa:"ponytail01",manuel:"short02",marin:"short01",ariel:"short02",giuliano:"short04",segundo:"short02",
+    jacqueline:"bob02 espejo:1",nahuel:"short01",ivonne:"ponytail01",boris:"short04",abelina:"short02",rene:"short02",osvaldo:"short02",yasna:"ponytail01",benjamin:"short01",gladys:"ponytail01",tito:"short02",
+    soledad:"ponytail01",rodrigo:"short01",mireya:"short02",kevin:"short01",marcela:"short03",cristobal:"short04",antonia:"short04",bastian:"short02",daniela:"ponytail01",patricio:"short04",
+    rosalba:"ponytail01",yulimar:"afro01",oscar:"short02",ximena:"ponytail01",lucho:"short02",yerko:"short04",camila:"ponytail01",quispe:"short01",nelson:"short02",deyanira:"ponytail01",franco:"short01",ruth:"short01",
+  },
   de:Object.fromEntries(Object.entries({
     // PM-01 y los que se rescatan
     catalina:   ["f",46, 1.22, 0.5,-1.0, 1.0, 0.5, 2.5, 0.0, 2.2, 0.8,1.04,-0.4, 1.00, 0.8,0,0.15,"17100d"],

@@ -24,3 +24,5 @@ Cabeza de cerca, pieles y mano (descargados el 2026-12-27, solo datos, misma lic
     -> modelos/trajes/cabeza.js (tools/cabezas/arma.py)
   https://github.com/nimooj/makehuman  ·  makehuman/data/skins/textures/*_diffuse.png (las pieles oficiales de MakeHuman; llevan impreso "PUBLIC DOMAIN MAKEHUMAN.ORG")
     -> modelos/trajes/piel_*.js (tools/cabezas/pieles.py) y mano_foto.npz (mano_foto.py)
+  https://github.com/vidya-hub/makehuman-core  ·  data/hair (los pelos oficiales de MakeHuman; la cabecera de cada .mhclo y .obj los declara CC0)
+    -> modelos/trajes/corte_*.js (tools/cabezas/pelos.py)

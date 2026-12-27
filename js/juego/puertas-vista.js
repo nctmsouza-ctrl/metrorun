@@ -232,8 +232,10 @@ function updPuertas(dt){
   }
   for(const r of PUE.act.values()){
     const t=puertaPasa(r)?1:0;
-    if(r.k!==t||r.v){ // resorte: sale rápido, frena y al abrir se pasa apenas
-      const w=t?8.5:10.5;
+    if(r.iba!==t){if(r.iba!==undefined)tocaOtroPuerta(r);r.iba=t;}
+    if(r.espera>0)r.espera-=dt; // la hoja parte cuando la mano llega a la manilla
+    else if(r.k!==t||r.v){ // resorte: sale rápido, frena y al abrir se pasa apenas
+      const w=t?7:10.5;
       r.v+=((t-r.k)*w*w-2*(t?0.78:0.62)*w*r.v)*Math.min(dt,0.03);r.k+=r.v*Math.min(dt,0.03);
       if(!t&&r.k<=0){if(r.v<-1.2)puSonido("cierra",r);r.k=0;r.v=0;r.sac=Math.max(r.sac,0.35);}
       else if(Math.abs(t-r.k)<0.002&&Math.abs(r.v)<0.02){r.k=t;r.v=0;}

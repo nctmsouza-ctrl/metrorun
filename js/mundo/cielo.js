@@ -26,6 +26,7 @@ const skyDome = (function () {
       uToxico: { value: CONFIG.cielo.toxico },
       uFogColor: { value: fogCol },
       uArena: { value: 0 },
+      uRayo: { value: new THREE.Vector3(1, 0, 0) },
       uDens: { value: CONFIG.mundo.densidadNiebla }
     },
     vertexShader: `
@@ -46,6 +47,7 @@ const skyDome = (function () {
       uniform float uNoche;
       uniform float uToxico;
       uniform float uArena;
+      uniform vec3 uRayo; // hacia dónde (x, z) y cuánto alumbra
       uniform float uDens;
 
       float hash21(vec2 p) {
@@ -233,6 +235,11 @@ const skyDome = (function () {
           // vientre de las nubes bajas: más oscuro donde son gruesas (volumen), borde iluminado donde se adelgazan
           lowCol *= mix(1.08, 0.62, smoothstep(0.55, 0.95, cLow)) * mix(0.84, 1.16, relieve);
           col = mix(col, lowCol, maskLow * 0.86);
+          // relámpago lejano: prende las nubes por dentro, de un solo lado del cielo
+          if (uRayo.z > 0.0) {
+            float rl = max(dot(normalize(d.xz + 1e-4), uRayo.xy), 0.0);
+            col += vec3(0.62, 0.70, 0.86) * uRayo.z * pow(rl, 14.0) * exp(-abs(h - 0.20) * 6.0) * (0.25 + 0.75 * cLow);
+          }
         }
 
         // 5. Silueta distante y atmosférica de la Cordillera de los Andes hacia el oriente (+X, continua en 360°)
@@ -296,6 +303,10 @@ const skyDome = (function () {
       U.uDia.value = E.dia;
       U.uTarde.value = E.tarde;
       U.uNoche.value = E.noche;
+      if (this.rayo > 0) {
+        const t = CIELO_RAYO.dura - (this.rayo -= dt), g = s => t > s ? Math.exp(-(t - s) * 9) : 0; // tres parpadeos
+        U.uRayo.value.z = this.rayo > 0 ? CIELO_RAYO.luz * (0.6 * g(0) + g(0.16) + 0.45 * g(0.42)) * (1 - 0.45 * E.dia) : 0;
+      }
       if (scene.fog && scene.fog.color) {
         mat.uniforms.uFogColor.value.copy(scene.fog.color);
         mat.uniforms.uDens.value = scene.fog.density;
@@ -306,3 +317,10 @@ const skyDome = (function () {
     }
   };
 })();
+/* relámpago lejano y su trueno: se prende un lado del cielo y el trueno llega de ese mismo lado, después (lo llama updAudio cuando llueve) */
+const CIELO_RAYO = CONFIG.cielo.rayo;
+function cieloRayo(a = Math.random() * 6.283) {
+  const x = Math.cos(a), z = Math.sin(a), [de, hasta] = CIELO_RAYO.demora, k = Math.random();
+  skyDome.material.uniforms.uRayo.value.set(x, z, 0); skyDome.rayo = CIELO_RAYO.dura;
+  audLuego(() => { if (!paused && rain.visible && escenas.current === "superficie") audDesde({ x: st.x + x * 30, y: st.y + 25, z: st.z + z * 30 }, () => sfx("trueno", { v: 1.1 - 0.5 * k }), 6); }, (de + (hasta - de) * k) * 1000); // el más lejano tarda más y suena menos
+}

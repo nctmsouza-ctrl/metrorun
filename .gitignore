@@ -9,6 +9,8 @@ index-final-interiores.html
 prototipos/fotos/cuadros/
 prototipos/fotos/*.gif
 debug.log
+# lo que se cayó jugando (sim/registro.js)
+fallas.log*
 __pycache__/
 modelos/.cache/
 
