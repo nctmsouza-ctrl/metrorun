@@ -912,13 +912,13 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 70 KB, 447 líneas
+## js/juego/cortes.js — 72 KB, 456 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `vidrioHunde:97` `viseraSube:102` `CAP:113` `capuchaBusca:114` `capuchaCraneo:121` `capuchaAlisa:127` `capuchaPelo:138` `capuchaRuedo:145` `capuchaCinta:165` `capuchaCose:172` `filtrosBusca:180` `filtroRejilla:198` `gomaBusca:216` `valvulaBusca:222` `valvulaArma:230` `lentesBusca:240` `lentesArma:249` `gorroFino:270` `corteGorro:360` `COLETA:391` `coletaViste:392` `CORTE_FLECO:397` `cortePone:398`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `alaRuedo:76` `cascoMete:85` `vidrioHunde:106` `viseraSube:111` `CAP:122` `capuchaBusca:123` `capuchaCraneo:130` `capuchaAlisa:136` `capuchaPelo:147` `capuchaRuedo:154` `capuchaCinta:174` `capuchaCose:181` `filtrosBusca:189` `filtroRejilla:207` `gomaBusca:225` `valvulaBusca:231` `valvulaArma:239` `lentesBusca:249` `lentesArma:258` `gorroFino:279` `corteGorro:369` `COLETA:400` `coletaViste:401` `CORTE_FLECO:406` `cortePone:407`
 
-## js/juego/correas-mascara.js — 7 KB, 55 líneas
+## js/juego/correas-mascara.js — 12 KB, 82 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
-`MCOR:5` `mcorBusca:7` `mcorArma:18` `mcorEtiqueta:46`
+`MCOR:5` `mcorBusca:7` `mcorArma:19` `mcorLuz:52` `mcorEtiqueta:73`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -1523,7 +1523,7 @@ _radio de la piel de la pieza c hacia (dx,dz) a la altura y, con el hueso en rep
 _f: en qué momento del ciclo pisa cada una (atrás derecha, adelante derecha, atrás izquierda, adelante izquierd_
 `BES_CUERPO:7`
 
-## js/juego/bestia-marcha.js — 38 KB, 256 líneas
+## js/juego/bestia-marcha.js — 39 KB, 258 líneas
 _exacto para cualquier dt: no explota con cuadros largos_
 `PELO:16`
 
@@ -1538,9 +1538,9 @@ _la vieron o le dispararon: se da vuelta, se levanta y ruge. Recién después at
 _avanza el cálculo unos ms; devuelve true cuando ya está_
 `BES_T:9` `BES_S:15` `besSueloPaso:18` `besSuelo:59` `BES_RONDA:74` `BES_VUELTA:80` `besCerca:82` `BES_CAMPO:85`
 
-## js/juego/bestia-techo.js — 6 KB, 56 líneas
-_0: en la sala o afuera del mirador · -1: terraza norte · 1: terraza sur_
-`BES_ALTO:9` `besTerraza:16` `besTecha:18` `besSube:25` `BES_CAMPO_ALTO:30`
+## js/juego/bestia-techo.js — 11 KB, 79 líneas
+_su sueño: s de descanso entre una cosa y otra · qué hace y cuán seguido · al asomarse: hasta dónde se estira y_
+`BES_ALTO:10` `besTerraza:20` `besTecha:22` `besSube:29` `BES_CAMPO_ALTO:34`
 
 ## js/juego/bestias.js — 16 KB, 171 líneas
 _cubierto: con techo encima, o parado en algo más alto que una terraza. alto: contra El Portón del techo, ahí e_
@@ -1995,9 +1995,9 @@ _varias gargantas a la vez, que se quiebran_
 _la geometría viene por columnas: diferencias, bytes bajos y después altos. Se rehace cediendo el cuadro cada t_
 `BEV:10` `BESM:20` `BES_DET:21` `besBaja:27` `besDetalle:28` `besAbre:36` `BES_COME:64` `BES_RUIDO:65` `besComun:68` `besConDetalle:77` `besMece:95` `besMaterial:97` `besTrae:114` `besAnillo:134` `besRecibe:170` `BES_YO:175` `besLocal:176` `besAnima:178` `besImpacto:182` `besCae:188` `besMuriendo:191` `besQuitaTodo:200` `besBorra:201` `besCuadro:205` `besProbar:217`
 
-## js/juego/bestia-lejos.js — 3 KB, 24 líneas
-_un cuadro (lo llama besCuadro)_
-`BLE:6` `besLejosTrae:8` `besLejosPaso:20`
+## js/juego/bestia-lejos.js — 4 KB, 31 líneas
+_espera: s en la calle antes de bajarla · sube: m que se le hincha el lomo · cada: s por respiro · asoma: cada _
+`BLE:8` `besLejosTrae:10` `besLejosPaso:24`
 
 ## js/juego/caceria-vista.js — 12 KB, 150 líneas
 _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrastre con manos · 3: gotas_

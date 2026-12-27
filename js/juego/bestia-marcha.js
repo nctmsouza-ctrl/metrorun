@@ -25,7 +25,7 @@ class Bestia{
     this.C=new V(...D.centro);this.R={};for(const k in D.res)this.R[k]=new Resorte(...D.res[k]);this.imp=[];
     const q=this.q=[];for(let i=0;i<14;i++)q.push(new Q());const v=this.u=[];for(let i=0;i<22;i++)v.push(new V());this.m=new T.Matrix4();this.e=new T.Euler();
     this.pat=D.patas.map((p,i)=>this._pata(p,i));this.cad=(o.ciega?[]:D.cadenas||[]).map(c=>this._cadena(c));this.cue=(D.cuello||[]).map(n=>this.N[n]);
-    this.post={};this.brio=1;this.br=1;this.lleva={lado:0,lar:0,tuerce:0,rol:0,baja:0};this.gestoA=null;this.gT=0;this.resto=0;this.primero=true;this.pose={};this._cuadro(0.0001,{});if(!this.ciega){this._cadenas(0,true);this._escribe();}
+    this.post={};this.base=null;this.sueno=false;this.hon=0;this.brio=1;this.br=1;this.lleva={lado:0,lar:0,tuerce:0,rol:0,baja:0};this.gestoA=null;this.gT=0;this.resto=0;this.primero=true;this.pose={};this._cuadro(0.0001,{});if(!this.ciega){this._cadenas(0,true);this._escribe();}
   }
   _r(n){return this.H[this.N[n]];}
   _pata(p,i){
@@ -39,7 +39,7 @@ class Bestia{
   }
   // dónde queda el lugar de descanso de una pata si el cuerpo sigue igual "ta" segundos
   _meta(P,ta,o){const r=this.rumbo+this.w*ta,rm=this.rumbo+this.w*ta*.5,d=this.v*ta,c=Math.cos(r),s=Math.sin(r),ab=P.abre||0,ve=sat(Math.abs(this.v)/this.D.paso.v),nx=P.an.x+P.s*ab*ve,nz=P.an.z+P.co*ve;P.nz=nz;
-    o.set(this.x-Math.sin(rm)*d+nx*c+nz*s,0,this.z-Math.cos(rm)*d-nx*s+nz*c);o.y=this.suelo(o.x,o.z);return r;}
+    o.set(this.x-Math.sin(rm)*d+nx*c+nz*s,0,this.z-Math.cos(rm)*d-nx*s+nz*c);o.y=this.suelo(o.x,o.z);return r+(P.gira||0);}
   // plano del suelo bajo la mano, de cuatro puntos: devuelve la altura y deja la inclinación en n
   _plano(x,z,n){const e=this.D.mano*.5,g=this.suelo,a=g(x+e,z),b=g(x-e,z),c=g(x,z+e),d=g(x,z-e);n.set(-(a-b)/(2*e),1,-(c-d)/(2*e));const l=Math.hypot(n.x,n.z),t=.45;if(l>t){n.x*=t/l;n.z*=t/l;}n.normalize();return Math.max(g(x,z),(a+b+c+d)/4);}
   _asienta(P){P.pos.y=this._plano(P.pos.x,P.pos.z,P.nb);P.nor.copy(P.nb);}
@@ -92,7 +92,7 @@ class Bestia{
     const D=this.D,S=D.paso,R=this.R,q=this.q,u=this.u,V=this.T.Vector3;this.t+=dt;const t=this.t;for(let i=this.imp.length-1;i>=0;i--){const p=this.imp[i],h=Math.min(dt,p.q);p.r.v+=p.v*h;p.q-=h;if(p.q<=1e-6)this.imp.splice(i,1);}
     // gesto en curso: mueve los blancos de los resortes
     let g={};if(this.gestoA){const G=D.gestos[this.gestoA];if(!(this.gM&&this.gT+dt>=this.gM.sube&&!this.libre(this.gM.k)))this.gT+=dt;if(this.gT>G.dura){this.gestoA=null;}else for(const k in G.c){const c=G.c[k];let i=0;while(i<c.length-1&&c[i+1][0]<=this.gT)i++;const a=c[i],b=c[Math.min(i+1,c.length-1)];g[k]=b[0]>a[0]?lerp(a[1],b[1],sua((this.gT-a[0])/(b[0]-a[0]))):a[1];}if(G.quieta)m={...m,avance:0,giro:0};}
-    const po=this.post,Lv=this.lleva;this._acompana(dt);const gg=(k,d=0)=>(k==="boca"||k==="reza")?(k in g?g[k]:k in po?po[k]:d):(k in g?g[k]:d)+(po[k]||0)+(Lv[k]||0);this.g=g;
+    const po=this.post,Lv=this.lleva;this._acompana(dt);const gg=(k,d=0)=>(k==="boca"||k==="reza")?(k in g?g[k]:k in po?po[k]:d):(k in g?g[k]:d)+(po[k]||0)+(Lv[k]||0)+(this.base&&this.base[k]||0);this.g=g;
     this.br+=(this.brio-this.br)*(1-Math.exp(-dt*5));for(const k in D.res)if(k!=="cabX"&&k!=="suelo")R[k].w=D.res[k][0]*(k==="boca"?1+(this.br-1)*.5:this.br);
     // --- marcha: el cuerpo acelera con su peso
     if(this.sigue)this._sigue(dt);else{const va=(m.avance||0)*S.v,wa=(m.giro||0)*S.w,ac=(Math.abs(va)>Math.abs(this.v)?S.ac:S.fr)*dt*(m.prisa||1);this.v+=Math.max(-ac,Math.min(ac,va-this.v));const aw=S.aw*dt*(m.prisa||1);this.w+=Math.max(-aw,Math.min(aw,wa-this.w));if(!va&&Math.abs(this.v)<.02)this.v=0;if(!wa&&Math.abs(this.w)<.0005)this.w=0;}
@@ -135,13 +135,13 @@ class Bestia{
     const lado=R.lado.a(sx/sc*S.sigue+cx*S.carga+ru(.23,1)*Q.lado*vi+gg("lado"),dt),lar=R.lar.a(sz/sc*S.sigue*.6+cz*S.carga*.6+gg("lar"),dt);
     const gy=R.suelo.a(sy/nq,dt),dD=L.DR&&L.DL?(L.DR.Z-L.DL.Z)-(L.DR.an.z-L.DL.an.z):0,dT=(L.TR.Z-L.TL.Z)-(L.TR.an.z-L.TL.an.z),aD=2*L.DR.an.x,aT=2*L.TR.an.x;
     const yaD=R.yaD.a(-Math.atan2(dD,aD)*S.gira,dt),yaT=R.yaT.a(-Math.atan2(dT,aT)*S.gira,dt),roD=R.roD.a((L.DL.car-L.DR.car)*S.rola*GR,dt),roT=R.roT.a((L.TL.car-L.TR.car)*S.rola*GR,dt); // lado sin apoyo: cae
-    const pi=R.pit.a(Math.atan2(yD/nD-yT/nT,D.largo)*.85+gg("pit")*GR+ru(.19,3)*.4*GR*vi,dt),ro=R.rol.a(-this.w*S.inclina+gg("rol")*GR,dt),res=Math.sin(t*2*PI/Q.aire+Math.sin(t*.31)*.6);this.res=res;
+    const pi=R.pit.a(Math.atan2(yD/nD-yT/nT,D.largo)*.85+gg("pit")*GR+ru(.19,3)*.4*GR*vi,dt),ro=R.rol.a(-this.w*S.inclina+gg("rol")*GR,dt),res=Math.sin(t*2*PI/Q.aire+Math.sin(t*.31)*.6);this.res=res;const ho=this.hon+=((this.sueno?1:0)-this.hon)*(1-Math.exp(-dt*.7)); // ho: dormida respira mucho más hondo
     let hi=-1e9,lo=1e9;for(const P of this.pat){const Y=P.aire?P.a_.y:P.pos.y;hi=Math.max(hi,Y);lo=Math.min(lo,Y);}const des=(hi-lo)*S.terreno; // suelo disparejo: se agacha para alcanzar
-    const bob=-S.bote*Math.cos(this.fase*4*PI+S.boteF)*k*(this.anda?1:0),y=R.y.a(-S.agacha*k-des-(gg("agacha"))+bob+res*Q.sube,dt);
+    const bob=-S.bote*Math.cos(this.fase*4*PI+S.boteF)*k*(this.anda?1:0),y=R.y.a(-S.agacha*k-des-(gg("agacha"))+bob+res*Q.sube*(1+ho*1.5),dt);
     const F=this.H,ra=F[0];ra.P.set(this.x,gy,this.z);ra.Q.setFromAxisAngle(u[0].set(0,1,0),this.rumbo);
     const qb=q[0].setFromEuler(this.e.set(pi,0,ro,"YXZ")).premultiply(ra.Q);u[2].set(lado,y-this.baja_()-Lv.baja,lar).applyQuaternion(ra.Q);this.cen=this.cen||new V();this.cen.set(this.x+u[2].x,gy+this.C.y+u[2].y,this.z+u[2].z);
     // cadera y pecho giran al revés, el lomo reparte
-    const ca=F[this.N.cadera],qa=q[1].setFromEuler(this.e.set(0,yaT*.8,roT,"YXZ")),qp=q[2].setFromEuler(this.e.set(gg("pecho")*GR+res*Q.pecho*GR,yaD*.7+gg("tuerce")*GR,roD,"YXZ"));
+    const ca=F[this.N.cadera],qa=q[1].setFromEuler(this.e.set(0,yaT*.8,roT,"YXZ")),qp=q[2].setFromEuler(this.e.set(gg("pecho")*GR+res*Q.pecho*(1+ho*1.6)*GR,yaD*.7+gg("tuerce")*GR,roD,"YXZ"));
     const ql=q[3].copy(qa).slerp(qp,.5);qa.premultiply(qb);qp.premultiply(qb);ql.premultiply(qb);
     ca.Q.copy(qa);ca.P.copy(ca.r).sub(this.C);ca.P.applyQuaternion(qb).add(this.cen);this._pon("lomo",ql);this._pon("pecho",qp);
     for(const e of D.omo||[]){const P=this.pat.find(p=>p.k===e.pata),fz=(P.Z-P.nz)/P.L;this._pon(e.h,q[4].setFromEuler(this.e.set(-fz*e.k,0,P.s*(1-P.car)*e.sube*GR,"YXZ")).premultiply(qp));}
@@ -170,7 +170,9 @@ class Bestia{
       if(P.hh){P.hh.P.copy(P.h0.P);P.hh.Q.copy(this.H[P.h0.pa].Q).slerp(P.h0.Q,.5);P.hc.P.copy(P.h1.P);P.hc.Q.copy(P.h0.Q).slerp(P.h1.Q,.5);} // la carne de la cadera y de la rodilla gira la mitad
       if(!this.ciega)for(const D of P.dedos){ // cada dedo busca su propio suelo; en el aire cuelga y se abre
         let ob=0;if(!P.aire){u[9].copy(D.ti).applyQuaternion(P.qm).add(P.pos);ob=Math.max(-.5,Math.min(.5,-(this.suelo(u[9].x,u[9].z)-u[9].y)/D.l));if(this.tam&&this.tam.P===P){const f=(this.t-this.tam.t)*3.2-(5-D.q)*.55;if(f>0&&f<PI)ob-=Math.sin(f)*.30;}}
-        D.x+=(ob-D.x)*(1-Math.exp(-dt*9));const cu=P.cu*(D.q===1?.5:1),pla=P.th*(D.q===1?.6:1); // -θ: el dedo sigue apoyado mientras la palma se levanta
+        D.x+=(ob-D.x)*(1-Math.exp(-dt*9));if(this.fija){const y=P.aire?0:u[9].copy(D.ti).applyQuaternion(P.qm).add(P.pos).y-this.suelo(u[9].x,u[9].z),g=D.ga||0,e=u[10].copy(D.un).applyQuaternion(D.F[2].Q).add(D.F[2].P),h=P.aire?0:this.suelo(e.x,e.z)-e.y,m=sat((y-1.2)/3)*(D.q===1?.5:.62);
+          D.ga=h>.45?Math.max(0,g-dt*.5):h>0&&m>g?g:g+(m-g)*(1-Math.exp(-dt*4));} // afirmada en una cornisa, el dedo que queda en el aire se cierra hasta tocarla y la agarra
+        const cu=P.cu*(D.q===1?.5:1)+(D.ga||0),pla=P.th*(D.q===1?.6:1); // -θ: el dedo sigue apoyado mientras la palma se levanta
         const c0=P.aire?lerp(pla,pla*.25,sua(P.s_/.3))*(P.s_<.5?1:1):pla,c1=P.aire&&P.s_>.6?lerp(pla*.25,pla,sua((P.s_-.6)/.3)):c0;
         // si la uña quedara bajo el suelo, el dedo entero sube lo que falta
         for(let v=0,su=0;v<4;v++){const q1=q[7].setFromAxisAngle(D.eje,D.x+cu-su),qa=q[8].setFromAxisAngle(u[10].set(1,0,0),c1),ab=q[9].setFromAxisAngle(up,-P.s*D.ab*Math.max(0,-P.cu)*.55);
@@ -195,7 +197,7 @@ class Bestia{
     // la nuca tiene tope: la cabeza no gira más de lo que el cuello aguanta
     if(C.nuca){const an=2*Math.acos(Math.min(1,Math.abs(p.dot(q[12])))),t0=C.nuca*.55;this.nu=an;if(an>t0){const w=(t0+(C.nuca-t0)*Math.tanh((an-t0)/(C.nuca-t0)))/an;q[12].copy(q[5].copy(p).slerp(q[12],w));}}
     this._pon("cabeza",q[12]);
-    const bo=R.boca.a(gg("boca",C.boca+(this.res||0)*C.bocaR+k*C.bocaR),dt);if(D.boca)D.boca(this,bo,cab);
+    const bo=R.boca.a(gg("boca",C.boca+(this.res||0)*C.bocaR+k*C.bocaR)+this.hon*.11*(this.res||0),dt);if(D.boca)D.boca(this,bo,cab);
   }
   // --- seguir a la que manda
   // lo que cambia todo el rato: dónde va el cuerpo, hacia dónde mira y a dónde lleva las manos que tiene en el aire

@@ -61,7 +61,7 @@ function besNace(k,u,arriba=false){
 function besVida(e,n=jefGente()){const k=e.hp/e.max||1;e.max=Math.round(BES[e.jx].vida*(1+BEC.vidaPorJugador*(n-1))*(1+CJ_.danoPorNivel*(e.lvl-1)));e.hp=e.max*k;const P=e.bes.P;P.max=e.max;P.vida=e.hp;for(const c in P.codos)P.codos[c].v=P.codos[c].roto?0:e.max*P.C.codo;e.bes.balas=e.hp;}
 function besPone(e){const b=e.bes.b;e.x=b.x;e.z=b.z;e.y=besSuelo(b.x,b.z);e.g.position.set(e.x,e.y,e.z);e.g.rotation.y=b.rumbo;}
 // El Portón, arriba: se echa a dormir y ahí se queda
-function besEcha(e){const P=e.bes.P;P.aquieta();e.prov=0;P.obj=null;P.calmo=()=>({});P.acuesta();}
+function besEcha(e){const P=e.bes.P;P.aquieta();e.prov=0;P.obj=null;P.calmo=()=>({});P.acuesta();P.cabY=0;}
 // vuelve a la ronda (o empieza en ella)
 function besSigue(e){const P=e.bes.P;e.prov=0;e.bes.sinNadie=e.bes.techo=0;P.obj=null;P.calmo=dt=>besRonda(e,dt);}
 function besRonda(e,dt){
