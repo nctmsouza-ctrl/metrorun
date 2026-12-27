@@ -201,17 +201,17 @@ def _rots(a, t):
     K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]]); return np.eye(3) + np.sin(t)[:, None, None] * K + (1 - np.cos(t))[:, None, None] * (K @ K)
 
 
-def _pulgares(q):
-    """de muchas posturas del pulgar a la vez: los puntos de sus falanges (n, 9, 3), sus radios y la yema"""
-    P = [O["f11"], O["f12"], O["f13"], T[1]]; M = _rots(np.array([1.0, 0, 0]), q[:, 0]); s = [np.repeat(P[0][None], len(q), 0)]
-    for f in range(3): M = M @ _rots(E["f1%d" % (f + 1)], q[:, f + 1]); s.append(s[-1] + M @ (P[f + 1] - P[f]))
+def _posturas(q, d=1):
+    """de muchas posturas de un dedo a la vez: los puntos de sus falanges (n, 9, 3), sus radios y la yema"""
+    P = [O["f%d1" % d], O["f%d2" % d], O["f%d3" % d], T[d]]; M = _rots(np.array([1.0, 0, 0]), q[:, 0]); s = [np.repeat(P[0][None], len(q), 0)]
+    for f in range(3): M = M @ _rots(E["f%d%d" % (d, f + 1)], q[:, f + 1]); s.append(s[-1] + M @ (P[f + 1] - P[f]))
     X = []; r = []
     for f in range(3):
-        for u in ((0.5, 0.75, 1.0) if f == 0 else (0.25, 0.5, 0.75) if f == 1 else (0.0, 0.45, 0.88)): X.append(s[f] + (s[f + 1] - s[f]) * u); r.append(R[1][f])
+        for u in ((0.5, 0.75, 1.0) if f == 0 else (0.25, 0.5, 0.75) if f == 1 else (0.0, 0.45, 0.88)): X.append(s[f] + (s[f + 1] - s[f]) * u); r.append(R[d][f])
     return np.stack(X, 1), np.array(r), s[2] + (s[3] - s[2]) * 0.6
 
 
-PMUE, RMUE, YMUE = _pulgares(MUESTRA)
+PMUE, RMUE, YMUE = _posturas(MUESTRA)
 
 
 def cruza(dist, meta, otros=(), fino=True, previa=(0, 0, 0, 0)):
@@ -225,8 +225,27 @@ def cruza(dist, meta, otros=(), fino=True, previa=(0, 0, 0, 0)):
         return v
     v = costo(PMUE, YMUE, MUESTRA); L = np.argsort(v)[:4 if fino else 1]
     if not fino: return float(v[L[0]]), MUESTRA[L[0]]
-    def uno(q): q = np.asarray(q)[None]; X, _, Y = _pulgares(q); return float(costo(X, Y, q)[0])
+    def uno(q): q = np.asarray(q)[None]; X, _, Y = _posturas(q); return float(costo(X, Y, q)[0])
     m = min((minimize(uno, MUESTRA[i], method="Nelder-Mead", options=dict(maxiter=300)) for i in L), key=lambda r: r.fun); return float(m.fun), m.x
+
+
+DOBLA = [(-8, 8), (4, 85), (20, 100), (10, 65)]; PUNO = (0, 34, 62, 36)   # un dedo que empuña no se abre hacia atrás
+_mz = np.radians(np.random.default_rng(4).uniform([a for a, b in DOBLA], [b for a, b in DOBLA], (1500, 4))); DEDOS = {}
+for _d in (3, 4, 5): _q = _mz + [JUNTA[_d], 0, 0, 0]; DEDOS[_d] = (_q, *_posturas(_q, _d)[:2])
+
+
+def rodea(dist, d, previa=PUNO, fino=True, blando=1.0):
+    """un dedo alrededor de la empuñadura, parecido al de al lado: [costo, postura]. previa sin el lado"""
+    pr = np.radians(previa)
+    def costo(X, q, r):
+        g = dist(X.reshape(-1, 3)).reshape(X.shape[:2]) - r * blando; v = 5e4 * (np.maximum(0, -g - 0.0015) ** 2).sum(1) + 6e3 * (np.maximum(0, g[:, 4]) ** 2 + np.maximum(0, g[:, 7]) ** 2 + 0.5 * np.maximum(0, g[:, 8]) ** 2)
+        z = q - [JUNTA[d], 0, 0, 0]; v = v + 0.25 * ((z - pr) ** 2 * [4, 1, 1, 1]).sum(1)
+        for f, (lo, hi) in enumerate(DOBLA): v = v + 40 * (np.maximum(0, G(lo) - z[:, f]) ** 2 + np.maximum(0, z[:, f] - G(hi)) ** 2)
+        return v
+    q, X, r = DEDOS[d]; v = costo(X, q, r); L = np.argsort(v)[:3]
+    if not fino: return float(v[L[0]]), q[L[0]]
+    def uno(x): x = np.asarray(x)[None]; Y, r2, _ = _posturas(x, d); return float(costo(Y, x, r2)[0])
+    m = min((minimize(uno, q[i], method="Nelder-Mead", options=dict(maxiter=260)) for i in L), key=lambda s: s.fun); return float(m.fun), list(m.x)
 
 
 def al_arma(giro, o): return lambda p: np.stack([p[..., 0] - o[0], o[2] - p[..., 2], p[..., 1] - o[1]], -1) @ giro
@@ -240,13 +259,14 @@ def asienta(C, a, AG):
     gx, gy = a.get("giro") or 0, a.get("guina") or 0; R = rot(np.array([1.0, 0, 0]), gx) @ rot(np.array([0, 1.0, 0]), -gy); H = lambda w: (R @ np.array(w))[[0, 2, 1]] * [1, 1, -1]; gat = H((0.002, *(a.get("gat") or (0.008, -0.057))))
     def v(o):
         d = C.en(al_arma(R, o)(PIEL)); p = np.maximum(0, -d - 0.0025); k = float(np.linalg.norm(gat + o - O["f21"]))
-        return 60 * p.max() + 400 * p.mean() - 6 * np.mean(np.abs(d[CARA]) < 0.004) + 130 * max(0, k - 0.062) + 60 * max(0, 0.05 - k) + 120 * max(0, (gat + o - O["f21"])[0] + 0.012) + 120 * max(0, abs(gat[2] + o[2] + 0.043) - 0.004)
-    L = sorted((v(o), *o) for o in (np.array([x, y, z]) for x in np.arange(0.158, 0.174, 0.005) for y in np.arange(0.585, 0.631, 0.0075) for z in np.arange(-0.056, -0.012, 0.0075)))[:150]
-    m = min((c + PESO * cruza(lambda p: C.en(al_arma(R, np.array(o))(p)), H(w) + o, fino=False)[0], *o) for c, *o in L for w in METAS)
+        return 60 * p.max() + 400 * p.mean() - 6 * np.mean(np.abs(d[CARA]) < 0.004) + 300 * max(0, k - 0.062) + 60 * max(0, 0.05 - k) + 120 * max(0, (gat + o - O["f21"])[0] + 0.012) + 120 * max(0, abs(gat[2] + o[2] + 0.043) - 0.004)
+    L = sorted((v(o), *o) for o in (np.array([x, y, z]) for x in np.arange(0.164, 0.177, 0.004) for y in np.arange(0.585, 0.631, 0.0075) for z in np.arange(-0.056, -0.012, 0.0075)))[:150]
+    def todo(c, o): f = lambda p: C.en(al_arma(R, np.array(o))(p)); return c + PESO * min(cruza(f, H(w) + o, fino=False)[0] for w in METAS) + sum(PESOD * rodea(f, d, fino=False)[0] for d in (3, 4, 5))
+    m = min((todo(c, o), *o) for c, *o in L)
     return np.array(m[1:]) - AG
 
 
-PESO = 2.5
+PESO = 2.5; PESOD = 2   # cuánto pesan el pulgar y los dedos frente a la palma
 
 
 def derecha(P, I, a, AG):
@@ -255,13 +275,11 @@ def derecha(P, I, a, AG):
     dx = mv[0] if gat else apoya(H, I); AG2 = AG + np.array([dx, 0, 0]); A = Arma(C, lambda p: np.array([p[0] - AG2[0], AG2[2] - p[2], p[1] - AG2[1]]) @ giro); Q = {}; pt = lambda w: (giro @ np.array(w))[[0, 2, 1]] * [1, 1, -1] + AG + np.array([dx, 0, 0])
     prev = []
     if gat: BLANDO[3] = 0.72   # el dedo medio va apretado bajo el guardamonte
-    for d in ((3, 4, 5) if gat else (2, 3, 4, 5)):
-        Q[d] = cierra(A, d, JUNTA[d], otros=()); prev.append((d, Q[d]))
-    if gat and Q[3][2] < G(20) and Q[4][2] > G(35): Q[3] = [Q[3][0]] + Q[4][1:]; prev[0] = (3, Q[3])   # el guardamonte lo dejó estirado: se cierra igual que el anular, aunque lo roce
-    if gat:
-        if Q[3][2] > G(75): Q[3] = [Q[3][0], Q[3][1], G(58), min(Q[3][3], G(38))]; prev[0] = (3, Q[3])
-        for n in (1, 2):   # el que no encontró empuñadura que lo pare sigue al de al lado, sin hacerse un puño
-            q, v = Q[3 + n], Q[2 + n]; Q[3 + n] = [q[0]] + [min(q[f], v[f] + G(8)) for f in (1, 2, 3)]; prev[n] = (3 + n, Q[3 + n])
+    if gat:   # del medio al meñique, cada uno parecido al anterior
+        pr = PUNO
+        for d in (3, 4, 5): Q[d] = rodea(lambda p: C.en(al_arma(giro, AG2)(p)), d, pr, blando=BLANDO.get(d, 1.0))[1]; prev.append((d, Q[d])); pr = (0, *np.degrees(Q[d][1:]))
+    else:
+        for d in (2, 3, 4, 5): Q[d] = cierra(A, d, JUNTA[d], otros=()); prev.append((d, Q[d]))
     tr = None; falta = 0
     if gat:
         Q[2] = busca(A, 2, [G(2), G(8), G(12), G(6)], pt((0.021, 0.034, -0.085)), otros_de(prev[:1]), toca=0.5, lims=[(-20, 20), (-34, 60), (0, 80), (0, 50)], desde=[(2, 8, 12, 6), (0, -30, 5, 5), (10, -32, 10, 5), (-10, -30, 20, 10)])
