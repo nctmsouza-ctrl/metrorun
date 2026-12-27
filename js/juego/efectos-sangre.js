@@ -25,24 +25,25 @@ const SANGRE=(function(){
     x.globalAlpha=1;return new THREE.CanvasTexture(c);}));
   // rocío: nube corta en el punto del impacto
   const R=[];for(let i=0;i<24;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TX_HUMO,color:S.color,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);R.push({s,t:0,d:1,v:[0,0,0],k:1});}let ir=0;
-  // manchas: tres dibujos de salpicadura, con sus chorreones y gotas sueltas
-  const ND=40,D=[0,1,2].map(k=>{const r=aRand(7301+k),n=256,c=mkCanvas(n,n),x=c.getContext("2d");x.fillStyle="#fff";
+  // manchas: tres dibujos de salpicadura, con sus chorreones y gotas sueltas, y un cuarto de charco: borde redondeado y casi sin gotas
+  const ND=40,D=[0,1,2,3].map(k=>{const r=aRand(7301+k),n=256,c=mkCanvas(n,n),x=c.getContext("2d");x.fillStyle="#fff";
     const gota=(a,d,q)=>{x.beginPath();x.ellipse(n/2+Math.cos(a)*d,n/2+Math.sin(a)*d,q*(1+d/90),q,a,0,7);x.fill();};
-    x.beginPath();const B=26;for(let i=0;i<=B;i++){const a=i/B*6.2832,q=n*(0.13+0.07*r())*(1+(i%3?0:0.35*r()));x.lineTo(n/2+Math.cos(a)*q,n/2+Math.sin(a)*q);}x.fill();
-    for(let i=0;i<46;i++){const a=r()*6.2832,d=n*(0.14+0.32*Math.sqrt(r()));gota(a,d,(1-d/(n*0.5))*(2+r()*7)+0.8);}
+    if(k===3){for(let i=0;i<13;i++){const a=r()*6.283,d=n*(i?0.05+0.17*r():0);gota(a,d,n*(i?0.09+0.08*r():0.22));}for(let i=0;i<5;i++)gota(r()*6.283,n*(0.36+0.08*r()),2+r()*4);
+      const h=x.createRadialGradient(n/2,n/2,n*0.08,n/2,n/2,n*0.4);h.addColorStop(0,"#777");h.addColorStop(0.7,"#999");h.addColorStop(1,"#fff");x.globalCompositeOperation="source-atop";x.fillStyle=h;x.fillRect(0,0,n,n);} // más hondo al centro, y por eso más oscuro
+    else{x.beginPath();const B=26;for(let i=0;i<=B;i++){const a=i/B*6.2832,q=n*(0.13+0.07*r())*(1+(i%3?0:0.35*r()));x.lineTo(n/2+Math.cos(a)*q,n/2+Math.sin(a)*q);}x.fill();
+    for(let i=0;i<46;i++){const a=r()*6.2832,d=n*(0.14+0.32*Math.sqrt(r()));gota(a,d,(1-d/(n*0.5))*(2+r()*7)+0.8);}}
     const t=new THREE.CanvasTexture(c);return {M:malla(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:0.06,depthWrite:false,roughness:0.34,metalness:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),ND),L:Array.from({length:ND},()=>({t:0,e:0,T:0,p:new THREE.Vector3(),q:new THREE.Quaternion(),d:0})),i:0};});
   // techo de lo que hay bajo (x,z), sin pasar de y
   function piso(x,z,y){let m=enHondo(x,z)?(y>-2&&y<1.5?pisoHondo(x,z,y+0.1):-99):0;for(const b of qBoxes(x-0.02,x+0.02,z-0.02,z+0.02))if(b.x0<=x&&b.x1>=x&&b.z0<=z&&b.z1>=z&&b.y1<=y+0.1&&b.y1>m)m=b.y1;return m;}
-  function mancha(x,y,z,nx,ny,nz,tam,col){const d=D[Math.random()*3|0],i=d.i++%ND,m=d.L[i];
+  function mancha(x,y,z,nx,ny,nz,tam,col,crece=0){const d=D[crece?3:Math.random()*3|0],i=d.i++%ND,m=d.L[i];
     const h=ny===1&&enHondo(x,z)?0.05:0.012; // en la explanada, las baldosas y la arena sobresalen del piso que se pisa
-    m.p.set(x+nx*h,y+ny*h,z+nz*h);m.q.setFromUnitVectors(_Z,_n.set(nx,ny,nz)).multiply(_g.setFromAxisAngle(_Z,Math.random()*6.283));m.t=m.d=S.dura;m.e=tam;m.T=0;d.M.setColorAt(i,_c.setHex(col));d.M.instanceColor.needsUpdate=true;}
+    m.p.set(x+nx*h,y+ny*h,z+nz*h);m.q.setFromUnitVectors(_Z,_n.set(nx,ny,nz)).multiply(_g.setFromAxisAngle(_Z,Math.random()*6.283));m.t=m.d=S.dura;m.e=tam;m.T=0;m.c=crece;d.M.setColorAt(i,_c.setHex(col));d.M.instanceColor.needsUpdate=true;}
   // detrás del herido, si hay un muro cerca, queda la salpicadura
   function muro(x,y,z,d,col,k){const L=rayoMuro(x,y,z,d[0],d[1],d[2],S.muro);if(L>=S.muro)return;const X=x+d[0]*L,Y=y+d[1]*L,Z=z+d[2]*L;let mejor=0.06,n=null;
     for(const b of qBoxes(X-0.1,X+0.1,Z-0.1,Z+0.1)){if(X<b.x0-0.05||X>b.x1+0.05||Z<b.z0-0.05||Z>b.z1+0.05||Y<b.y0||Y>b.y1+0.05)continue;for(const [q,a] of [[Math.abs(X-b.x0),[-1,0,0]],[Math.abs(X-b.x1),[1,0,0]],[Math.abs(Z-b.z0),[0,0,-1]],[Math.abs(Z-b.z1),[0,0,1]],[Math.abs(Y-b.y1),[0,1,0]]])if(q<mejor&&a[0]*d[0]+a[1]*d[1]+a[2]*d[2]<0){mejor=q;n=a;}}
     if(n)mancha(X,Y,Z,n[0],n[1],n[2],al(0.5,0.9)*k*(1-0.45*L/S.muro),col);}
   // x,y,z: dónde entró la bala · dx,dy,dz: hacia dónde iba · k: cuánta (1 = cuerpo, más en la cabeza)
   function salpica(x,y,z,dx,dy,dz,k,col=S.color,esc=1){ // esc: tamaño, para que en un cuerpo de seis metros no se vea chica
-   
     if(efectosMudos||!S.activa||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos)return;
     const l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l],n=Math.round(S.gotas*k*1.6),p0=piso(x+d[0]*0.6,z+d[2]*0.6,y);
     for(let i=0;i<n;i++){const g=G[ig++%NG],atras=i%4===0?-0.45:1,f=al(0.8,4.2)*atras;g.t=al(0.6,1.5);g.r=al(0.003,0.0065)*(i%5?1:1.5)*esc;g.col=col;g.deja=i%4===1;g.piso=p0;
@@ -52,11 +53,13 @@ const SANGRE=(function(){
     const mx=camera.matrixWorld.elements,de=d[0]*mx[0]+d[2]*mx[2],cruza=Math.abs(de)>0.45,giro=cruza?Math.atan2(0.25,de):Math.random()*6.283,cx=camera.position.x-x,cz=camera.position.z-z,cl=Math.hypot(cx,cz)||1; // hacia dónde va el golpe visto en la pantalla · cruza: pasó de lado (un fierro), y la sangre se va con él
     const roc=col===S.color?S.rocio[0]:col===S.oscura?S.rocio[1]:col,nr=k>1.3?4:2;
     for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%2?1:-1,q=h<0?0.16:-0.1*i;r.s.material.color.setHex(roc);if(h<0)r.s.material.color.multiplyScalar(1.7);r.tx=h<0?TXR[Math.random()*3|0]:null;r.s.material.map=r.tx?r.tx[0]:TX_HUMO;r.o=h<0?1:cruza?0.12:0.2;r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-0.5,0.5):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-0.03,0.03)*k,y+al(-0.03,0.05)*k,z+cz/cl*q+al(-0.03,0.03)*k);
-      r.t=r.d=h<0?al(0.26,0.38):al(0.1,0.16);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?cruza?2:1.35:0.8)*esc;{const s=cruza&&h<0?1:h;r.v=[d[0]*al(0.5,1.6)*s,al(0.1,0.6),d[2]*al(0.5,1.6)*s];};r.s.visible=true;}
+      r.t=r.d=h<0?al(0.26,0.38):al(0.1,0.16);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?cruza?2:1.35:0.8)*esc;{const s=cruza&&h<0?1:h;const f=h<0&&!cruza?0.4:1;r.v=[d[0]*al(0.5,1.6)*s*f,al(0.1,0.6),d[2]*al(0.5,1.6)*s*f];};r.s.visible=true;}
     muro(x+d[0]*0.3,y,z+d[2]*0.3,d,col,Math.min(1.5,k));
   }
   // una gota sola en el suelo que hay bajo (x,y,z)
   function gotea(x,y,z,tam,col){const p=piso(x,z,y);if(p>-50&&y-p<1.5)mancha(x,p,z,0,1,0,tam,col);}
+  // el que quedó tirado se desangra: un charco que crece de a poco bajo el pecho
+  function charco(x,y,z,k){const p=piso(x,z,y),C=S.charco;if(efectosMudos||!S.activa||p<-50||y-p>0.8)return;mancha(x,p,z,0,1,0,C.tam*k*al(0.8,1.15),C.color,C.tarda);}
   // k: más sangre según la fuerza del arma
   // un tiro que dio en el enemigo e. La plancha no sangra; lo del Sudario y las abominaciones es casi negro
   function tiro(e,x,y,z,dx,dy,dz,cab,zona,k=1){if(e.ari&&!cab||e.jx==="polillas"||e.jx==="balon"&&zona)return;salpica(x,y,z,dx,dy,dz,Math.min(4,(cab?S.cabeza:1)*k),e.hu||e.jx==="humano"?S.color:S.oscura,e.h>4?S.jefe:1);}
@@ -71,7 +74,7 @@ const SANGRE=(function(){
         if(g.t<=0){mG.setMatrixAt(i,_0);continue;}
         vivas=1;const v=Math.hypot(...g.v);const c=g.r*clamp((Math.hypot(g.p[0]-camera.position.x,g.p[1]-camera.position.y,g.p[2]-camera.position.z)-0.25)/1.1,0,1);_q.setFromUnitVectors(_Z,_n.set(g.v[0]/v,g.v[1]/v,g.v[2]/v));mG.setMatrixAt(i,_m.compose(_p.set(g.p[0],g.p[1],g.p[2]),_q,_s.set(c,c,c*(1+Math.min(5,v*1.3)))));}
       mG.instanceMatrix.needsUpdate=true;}
-    for(const d of D){let c=false;for(let i=0;i<ND;i++){const m=d.L[i];if(!(m.t>0))continue;m.t-=dt;const e=m.t<=0?0:m.e*Math.min(1,0.55+(m.d-m.t)*5)*Math.min(1,m.t/1.5);if(Math.abs(e-m.T)<1e-4&&m.t>0)continue;m.T=e;c=true;d.M.setMatrixAt(i,e?_m.compose(m.p,m.q,_s.set(e,e,1)):_0);}if(c)d.M.instanceMatrix.needsUpdate=true;}
+    for(const d of D){let c=false;for(let i=0;i<ND;i++){const m=d.L[i];if(!(m.t>0))continue;m.t-=dt;const e=m.t<=0?0:m.e*(m.c?1-0.8*Math.max(0,1-(m.d-m.t)/m.c)**2:Math.min(1,0.55+(m.d-m.t)*5))*Math.min(1,m.t/1.5);if(Math.abs(e-m.T)<1e-4&&m.t>0)continue;m.T=e;c=true;d.M.setMatrixAt(i,e?_m.compose(m.p,m.q,_s.set(e,e,1)):_0);}if(c)d.M.instanceMatrix.needsUpdate=true;}
   }
-  return {tiro,salpica,gotea,marca,upd,_:{G,D,mk}};
+  return {tiro,salpica,charco,gotea,marca,upd,_:{G,D,mk}};
 })();
