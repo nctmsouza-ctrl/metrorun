@@ -159,13 +159,13 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _fuerza de la ráfaga en un punto, de 0 a 1: en promedio 0,4_
 `VIENTO:5` `vientoEn:7` `VIENTO_GL:8` `vientoPone:11` `cableMaterial:15` `cableVivo:23`
 
-## js/mundo/follaje.js — 6 KB, 76 líneas
+## js/mundo/follaje.js — 8 KB, 84 líneas
 _celdas de la lámina; la hoja de palma ocupa dos_
-`FOL_C:6` `FOL_UV:7` `FOL:8` `follajeImagen:9` `FOL_VERT:16` `FOL_CORTE:34` `FOL_MAPA:36` `follajeMaterial:39` `follajeSombra:59` `follajeBajo:66`
+`FOL_C:6` `FOL_UV:7` `FOL:8` `follajeImagen:9` `FOL_VERT:16` `FOL_CORTE:34` `FOL_MADERA:37` `FOL_MAPA:44` `follajeMaterial:47` `follajeSombra:67` `follajeBajo:74`
 
-## js/mundo/arbol-formas.js — 12 KB, 99 líneas
-_tronco, con un quiebre suave_
-`arbPunto:8` `arbTubo:10` `arbHoja:19` `arbCopa:27` `arbCedro:60` `arbPalma:75` `ARB_CAT:88`
+## js/mundo/arbol-formas.js — 17 KB, 134 líneas
+_puntos del eje, suavizados y más juntos abajo_
+`arbPunto:8` `arbTubo:10` `arbSuave:19` `arbTronco:25` `arbMatas:48` `arbHoja:53` `arbCopa:61` `arbCedro:95` `arbPalma:110` `ARB_CAT:123`
 
 ## js/mundo/arboles.js — 3 KB, 27 líneas
 _qué forma le toca a cada uno: solo se modelan las que se usan_

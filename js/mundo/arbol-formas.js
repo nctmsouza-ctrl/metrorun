@@ -6,14 +6,48 @@ const V3={mas:(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],res:(a,b)=>[a[0]-
   uni:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];},dis:(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])};
 const arbMalla=()=>({p:[],n:[],u:[],c:[],f:[],i:[],k:0});
 function arbPunto(G,p,n,u,v,c,f){G.p.push(p[0],p[1],p[2]);G.n.push(n[0],n[1],n[2]);G.u.push(u,v);G.c.push(c[0],c[1],c[2]);G.f.push(f[0],f[1],f[2]);return G.k++;}
-/* rama o tronco: P [[punto, radio]…], K lados, col columna de corteza, raiz: el pie se abre en contrafuertes */
-function arbTubo(G,P,K,col,tono,raiz,sem=0){
-  if(P.length<2)return;let t=V3.uni(V3.res(P[1][0],P[0][0])),u=V3.uni(V3.cruz(t,Math.abs(t[1])<0.9?[0,1,0]:[1,0,0])),largo=0,ant=null;const R0=P[0][1],vueltas=Math.max(1,Math.round(6.283*R0/0.9));
+/* rama: P [[punto, radio]…], K lados, col columna de corteza, raiz: el pie se abre en contrafuertes (palma), sigue: lo que devolvió arbTronco, para empalmar sin que se note */
+function arbTubo(G,P,K,col,tono,raiz,sem=0,sigue=null){
+  if(P.length<2)return;let t=V3.uni(V3.res(P[1][0],P[0][0])),u=sigue?sigue.u:V3.uni(V3.cruz(t,Math.abs(t[1])<0.9?[0,1,0]:[1,0,0])),largo=sigue?sigue.largo:0,ant=null;const R0=P[0][1],vueltas=sigue?sigue.vueltas:Math.max(1,Math.round(6.283*R0/0.9));
   for(let i=0;i<P.length;i++){const [p,r]=P[i];if(i){largo+=V3.dis(p,P[i-1][0]);t=V3.uni(V3.res(P[Math.min(i+1,P.length-1)][0],P[i-1][0]));}
     let w=V3.cruz(t,u);w=V3.uni(w);u=V3.cruz(w,t);const fila=[];
     for(let k=0;k<=K;k++){const a=k/K*6.2832,ca=Math.cos(a),sa=Math.sin(a),n=[u[0]*ca+w[0]*sa,u[1]*ca+w[1]*sa,u[2]*ca+w[2]*sa],y=Math.max(0,p[1]),q=raiz?r*(1+(0.55+0.42*Math.sin(a*5+sem))*Math.exp(-y/(R0*1.5))+0.05*Math.sin(a*3+y*2.3+sem)):r,s=raiz?0.62+0.38*Math.min(1,y/0.7):1;
       fila.push(arbPunto(G,V3.mas(p,n,q),n,k/K*vueltas,largo/1.8,[tono[0]*s,tono[1]*s,tono[2]*s],[1,0,col]));}
     if(ant)for(let k=0;k<K;k++)G.i.push(ant[k],fila[k+1],ant[k+1],ant[k],fila[k],fila[k+1]);ant=fila;}
+}
+/* el mismo camino con puntos intermedios: la rama dobla en curva y no en quiebres */
+function arbSuave(P){
+  const S=[],L=P.length-1,h=(p,q,u,v,t)=>q+0.5*t*(u-p+t*(2*p-5*q+4*u-v+t*(3*(q-u)+v-p)));
+  for(let i=0;i<L;i++){const a=P[Math.max(0,i-1)][0],b=P[i],c=P[i+1],d=P[Math.min(L,i+2)][0];S.push(b);if(b[1]>0.035)S.push([[0,1,2].map(k=>h(a[k],b[0][k],c[0][k],d[k],0.5)),(b[1]+c[1])/2]);}
+  S.push(P[L]);return S;
+}
+/* tronco principal: canales, nudos y pie abierto hacia las raíces, con más anillos cerca del suelo; P como en arbTubo. De cerca, además, raíces que asoman y se hunden */
+function arbTronco(G,P,col,tono,sem,det,o={}){ // o: nudos · sig, el punto que viene después del último
+  const R=aRand(sem*7+3),r=(a,b)=>a+(b-a)*R(),R0=P[0][1],T=[],nr=4+(R()*3|0),raiz=Array.from({length:nr},(_,i)=>[(i+r(-0.28,0.28))/nr*6.2832,r(0.6,1.15)]),nud=Array.from({length:o.nudos??5},()=>[r(0,6.283),r(0.5,P[P.length-1][0][1]*0.9),r(0.07,0.17),r(0.05,0.12)]);
+  // puntos del eje, suavizados y más juntos abajo
+  const L=P.length-1,y0=P[0][0][1],y1=P[L][0][1],paso=[[0.07,0.3],[0.2,0.7],[0.6,1.6]][det],en=y=>{let i=0;while(i<L-1&&P[i+1][0][1]<y)i++;const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(L,i+2)],t=clamp((y-b[0][1])/Math.max(1e-4,c[0][1]-b[0][1]),0,1),h=(p,q,u,v)=>q+0.5*t*(u-p+t*(2*p-5*q+4*u-v+t*(3*(q-u)+v-p)));return [[h(a[0][0],b[0][0],c[0][0],d[0][0]),y,h(a[0][2],b[0][2],c[0][2],d[0][2])],lerp(b[1],c[1],t)];};
+  for(let y=y0;y<y1-0.02;y+=lerp(paso[0],paso[1],clamp(y/1.4,0,1)))T.push(en(y));T.push(P[L]);
+  const K=[20,8,5][det],dA=(a,b)=>{const d=Math.abs(a-b)%6.2832;return Math.min(d,6.2832-d);};
+  const radio=(a,y,q)=>{const yy=Math.max(0,y),pie=Math.exp(-yy/(R0*1.25)),lej=Math.exp(-yy/(R0*4));let k=1+0.12*lej;for(const [ra,f] of raiz)k+=f*pie*0.95*Math.exp(-((dA(a,ra)/0.36)**2))+f*lej*0.1*Math.exp(-((dA(a,ra)/0.5)**2));
+    k+=0.045*Math.sin(a*3+y*0.9+sem)+0.03*Math.sin(a*5-y*1.7+sem*2)+0.022*Math.sin(a*2+y*4.1);for(const [na,ny,nt,nf] of nud){const d=(dA(a,na)*q/nt)**2+((y-ny)/nt)**2;if(d<6)k+=nf/q*0.32*(Math.exp(-d)-0.75*Math.exp(-d*7));}return q*k;};
+  const vueltas=Math.max(1,Math.round(6.283*R0/0.9)),ultimo=T.length-1;let largo=0,ant=null,u=[1,0,0];
+  T.forEach(([c,q],i)=>{if(i)largo+=V3.dis(c,T[i-1][0]);const t=V3.uni(i===ultimo&&o.sig?V3.res(o.sig,c):V3.res(T[Math.min(ultimo,i+1)][0],T[Math.max(0,i-1)][0]));let w=V3.uni(V3.cruz(t,u));u=V3.cruz(w,t);
+    const cierra=clamp((ultimo-i)/(det?1:4),0,1),fila=[],hy=0.04;
+    for(let k=0;k<=K;k++){const a=k/K*6.2832,ca=Math.cos(a),sa=Math.sin(a),rr=lerp(q,radio(a,c[1],q),cierra),da=(radio(a+0.09,c[1],q)-radio(a-0.09,c[1],q))/0.18/rr*cierra,dy=(radio(a,c[1]+hy,q)-radio(a,c[1]-hy,q))/(2*hy)*cierra,x=ca+sa*da,z=sa-ca*da,n=V3.uni([0,1,2].map(e=>u[e]*x+w[e]*z-t[e]*dy));
+      // lo hundido entre raíces y junto al suelo recibe menos luz
+      const hun=clamp(0.5+(rr/q-1.05)*1.5,0,1),s=lerp(lerp(0.5,0.95,hun),1,clamp(c[1]/0.5,0,1))*lerp(1,clamp(0.86+(rr/q-1)*1.6,0.72,1.12),cierra);
+      fila.push(arbPunto(G,[0,1,2].map(e=>c[e]+(u[e]*ca+w[e]*sa)*rr),n,k/K*vueltas,largo/1.8,[tono[0]*s,tono[1]*s,tono[2]*s],[1,0,col]));}
+    if(ant)for(let k=0;k<K;k++)G.i.push(ant[k],fila[k+1],ant[k+1],ant[k],fila[k],fila[k+1]);ant=fila;});
+  const fin={u,largo,vueltas};if(det)return fin;
+  for(const [ra,f] of raiz){const D=R0*r(2.4,3.8)*f,g=r(-0.6,0.6),Q=[];for(let i=0;i<=6;i++){const t=i/6,a=ra+g*t*t,d=R0*0.8+D*t,q=R0*0.46*f*Math.pow(1-t*0.93,0.8);Q.push([[P[0][0][0]+Math.cos(a)*d,lerp(R0*0.12,-q*0.95,Math.pow(t,0.8))+(t>0.15&&t<0.9?r(-0.35,0.45)*q*0.5:0),P[0][0][2]+Math.sin(a)*d],q]);}
+    arbTubo(G,Q,7,col,[tono[0]*0.8,tono[1]*0.78,tono[2]*0.76]);
+    if(R()<0.6){const b=Q[2],a=ra+(R()<0.5?-1:1)*r(0.6,0.95),l=D*0.5;arbTubo(G,[0,0.4,1].map(t=>[[b[0][0]+Math.cos(a)*l*t,lerp(b[0][1],-b[1]*0.7,t),b[0][2]+Math.sin(a)*l*t],b[1]*(0.7-0.45*t)]),5,col,[tono[0]*0.76,tono[1]*0.74,tono[2]*0.72]);}}
+  return fin;
+}
+/* matas chicas que crecen pegadas al pie, donde nadie corta */
+function arbMatas(G,rad,sem,n){
+  const R=aRand(sem*3+11),r=(a,b)=>a+(b-a)*R();for(let i=0;i<n;i++){const a=r(0,6.283),d=rad*r(1.05,2.3),L=r(0.16,0.4),uv=FOL_UV((R()<0.5?FOL_C.pasto:FOL_C.pastoSeco)[0]),g=r(0,3.14),v=r(0.42,0.66);
+    for(const e of [0,1.57])arbHoja(G,[Math.cos(a)*d,-0.03,Math.sin(a)*d],[0,1,0],[Math.cos(g+e),0,Math.sin(g+e)],L,L*1.15,uv,()=>[[0,1,0],1],[v,v,v*0.95],0,1,0.35);}
 }
 /* rama de foto: base, hacia dónde crece, cara, largo, ancho, celda · luz(punto) → [normal, claridad] · cae: cuánto se dobla la punta · n tramos */
 function arbHoja(G,b,d,cara,L,A,uv,luz,tono,cae,n,mueve=1){
@@ -43,9 +77,10 @@ function arbCopa(o,sem){
   const base=N[0].r;for(const q of N)q.r=fino+(q.r-fino)*(b*0.68-fino)/(base-fino);for(let i=0;i<8;i++)N[i].r=b*(1-0.32*i/7);
   const luz=(p,m)=>{const x=(p[0]-C[0])/o.W,y=(p[1]-C[1])/RY,z=(p[2]-C[2])/o.W,ro=Math.hypot(x,y,z),n=V3.uni([x*0.9+m[0]*0.22,y*0.8+0.28+m[1]*0.22,z*0.9+m[2]*0.22]),s=clamp((ro-0.3)/0.75,0,1),w=clamp((y+0.75)/1.3,0,1);return [n,lerp(0.5,1.08,s*s*(3-2*s))*lerp(0.72,1.05,w)];};
   return [0,1,2].map(det=>{const G=arbMalla(),Q=aRand(sem+77),q=(a,c)=>a+(c-a)*Q(),corte=[0,0.028+h*0.0007,0.07+h*0.001][det];
-    const sigue=(i,ini)=>{const P=ini;while(true){const v=N[i];P.push([v.p,v.r]);if(!v.h.length)break;const H=[...v.h].sort((x,y)=>N[y].r-N[x].r);for(const k of H.slice(1))if(N[k].r>=corte)sigue(k,[[v.p,Math.min(v.r*0.8,N[k].r*1.15)]]);if(N[H[0]].r<corte)break;i=H[0];}
-      const r0=P[0][1];arbTubo(G,P,det===2?(r0>0.1?5:3):det===1?(r0>0.12?7:r0>0.05?4:3):r0>0.12?11:r0>0.05?7:r0>0.025?5:3,o.col,o.tono,ini.length===0,sem);};sigue(0,[]);
-    const cel=o.celdas,tam=o.hoja*[1,1.36,2.1][det],por=o.por[det];
+    const sigue=(i,ini)=>{let P=ini.slice();while(true){const v=N[i];P.push([v.p,v.r]);if(!v.h.length)break;const H=[...v.h].sort((x,y)=>N[y].r-N[x].r);for(const k of H.slice(1))if(N[k].r>=corte)sigue(k,[[v.p,Math.min(v.r*0.8,N[k].r*1.15)]]);if(N[H[0]].r<corte)break;i=H[0];}
+      let emp=null;if(ini.length===0){let c=P.findIndex(q=>q[0][1]>=f*0.985);if(c<3)c=Math.min(7,P.length-1);emp=arbTronco(G,P.slice(0,c+1),o.col,o.tono,sem,det,{sig:P[c+1]&&P[c+1][0]});P=P.slice(c);if(!det)arbMatas(G,b,sem,o.matas??5);}
+      const r0=P[0][1];arbTubo(G,det||r0<0.035?P:arbSuave(P),det===2?(emp||r0>0.1?5:3):det===1?(emp?8:r0>0.12?7:r0>0.05?4:3):emp?10:r0>0.12?9:r0>0.05?7:r0>0.025?5:3,o.col,o.tono,false,0,emp);};sigue(0,[]);
+    const cel=o.celdas,tam=o.hoja*[1,1.5,2.4][det],por=o.por[det];
     puntas.forEach((k,j)=>{if(det===2&&j%3)return;const p=N[k].p,v=0.9+Q()*0.2,am=0.95+Q()*0.1,tono=[v*am,v,v*(2-am)*0.98],fu=V3.uni([(p[0]-C[0])/o.W,(p[1]-C[1])/RY+0.15,(p[2]-C[2])/o.W]);
       if(o.seco)for(let a=N[k].par,i=0;i<(det?1:3)&&a>7;i++,a=N[a].par){const L=tam*q(0.5,0.85),z=V3.uni([q(-1,1),q(-0.3,1),q(-1,1)]);arbHoja(G,N[a].p,V3.uni(V3.mas(fu,z,1.3)),V3.uni([q(-1,1),q(-1,1),q(-1,1)]),L,L*0.8,FOL_UV(cel[0]),luz,o.tonoRama,0,1,0.4);}
       for(let i=0;i<por;i++){const z=V3.uni([q(-1,1),q(-1,1),q(-1,1)]),L=tam*q(0.8,1.2),uv=FOL_UV(cel[Q()*cel.length|0]);
@@ -59,7 +94,7 @@ function arbCopa(o,sem){
 /* ---- cedro: pisos de ramas planas que caen un poco y levantan la punta ---- */
 function arbCedro(o,sem){
   return [0,1,2].map(det=>{const G=arbMalla(),R=aRand(sem),r=(a,b)=>a+(b-a)*R(),h=o.h,s=o.seco,P=[];for(const t of [-0.01,0.02,0.07,0.18,0.35,0.55,0.75,0.9,1])P.push([[Math.sin(t*4+sem)*0.012*h*t,h*0.97*t,Math.cos(t*3+sem)*0.012*h*t],lerp(clamp(h*0.026,0.14,0.36),0.025,Math.pow(Math.max(0,t),0.85))]);
-    arbTubo(G,det===2?P.filter((_,i)=>i%2===0):P,[11,7,5][det],2,s?[0.95,0.9,0.86]:[0.8,0.78,0.76],true,sem);
+    arbTronco(G,det===2?P.filter((_,i)=>i%2===0):P,2,s?[0.95,0.9,0.86]:[0.8,0.78,0.76],sem,det,{nudos:3});if(!det)arbMatas(G,P[0][1],sem,4);
     const eje=y=>{const t=y/(h*0.97);return [Math.sin(t*4+sem)*0.012*h*t,y,Math.cos(t*3+sem)*0.012*h*t];},pisos=Math.round(h*1.75),cel=s?FOL_C.cedroSeco:FOL_C.cedro;
     for(let i=0;i<pisos;i++){const t=i/(pisos-1),y=h*lerp(0.13,0.955,Math.pow(t,0.93)),L0=h*(o.ancho||0.29)*Math.pow(1-t,0.82)*(t<0.12?0.8:1)+0.4,m=t>0.85?4:6,a0=r(0,6.3);
       for(let k=0;k<m;k++){const az=a0+k/m*6.283+r(-0.28,0.28),L=L0*r(0.7,1.16),falta=R()<(s?0.4:0.05),yy=y+r(-0.16,0.16),v=r(0.86,1.12),z=R(),w=R();if(falta||det===2&&(i+k)%2)continue;
@@ -86,9 +121,9 @@ function arbPalma(o,sem){
 }
 /* ---- catálogo: por especie, los portes que se modelan; cada árbol toma el más parecido y se escala ---- */
 const ARB_CAT={
-  platano:{H:[5.5,8,12,16],v:2,f:(h,s)=>arbCopa({h,W:h*0.43,f:0.34,pie:0.4,techo:1.02,n:h>10?88:64,hoja:0.95+h*0.05,por:[5,3,2],celdas:FOL_C.platano,col:1,tono:[0.78,0.76,0.72]},s)},
-  otono:{H:[6.5,12],v:2,f:(h,s)=>arbCopa({h,W:h*0.41,f:0.34,pie:0.4,techo:1,n:h>10?80:58,hoja:0.95+h*0.05,por:[4,2,2],celdas:FOL_C.otono,col:1,tono:[0.78,0.76,0.72]},s)},
-  quillay:{H:[5.5,8,12],v:2,f:(h,s)=>arbCopa({h,W:h*0.36,f:0.27,pie:0.3,techo:1.02,n:h>10?92:70,hoja:0.85+h*0.05,por:[5,3,2],celdas:FOL_C.quillay,col:0,tono:[0.98,0.94,0.9],guia:true},s)},
+  platano:{H:[5.5,8,12,16],v:2,f:(h,s)=>arbCopa({h,W:h*0.43,f:0.34,pie:0.4,techo:1.02,n:h>10?112:86,hoja:0.72+h*0.03,por:[7,3,2],celdas:FOL_C.platano,col:1,tono:[0.78,0.76,0.72]},s)},
+  otono:{H:[6.5,12],v:2,f:(h,s)=>arbCopa({h,W:h*0.41,f:0.34,pie:0.4,techo:1,n:h>10?100:78,hoja:0.72+h*0.03,por:[6,3,2],celdas:FOL_C.otono,col:1,tono:[0.78,0.76,0.72]},s)},
+  quillay:{H:[5.5,8,12],v:2,f:(h,s)=>arbCopa({h,W:h*0.36,f:0.27,pie:0.3,techo:1.02,n:h>10?112:90,hoja:0.68+h*0.034,por:[6,3,2],celdas:FOL_C.quillay,col:0,tono:[0.98,0.94,0.9],guia:true},s)},
   pimiento:{H:[7,11],v:2,f:(h,s)=>arbCopa({h,W:h*0.46,f:0.3,pie:0.46,techo:0.98,n:78,hoja:1.3+h*0.06,por:[4,2,2],celdas:FOL_C.pimiento,col:0,tono:[0.95,0.88,0.82],cuelga:true},s)},
   seco:{H:[6,9,14],v:2,f:(h,s)=>arbCopa({h,W:h*0.4,f:0.34,pie:0.42,techo:0.98,n:78,hoja:0.6+h*0.04,por:[2,1,1],celdas:FOL_C.ramitas,col:0,tono:[1.12,1.06,1.02],tonoRama:[0.62,0.6,0.58],seco:true},s)},
   cedro:{H:[8,12,17],v:2,f:(h,s)=>arbCedro({h},s)},
