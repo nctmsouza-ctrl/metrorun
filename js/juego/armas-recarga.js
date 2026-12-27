@@ -67,11 +67,11 @@ function recToma(id,g,K){
   const eje=corte(Math.min(y1-0.003,y+e)).getCenter(new V3()).sub(corte(Math.max(y0+0.003,y-e)).getCenter(new V3())).normalize();if(!(eje.y>0.5))eje.set(0,1,0);
   const [D,N]=REC_DEDOS[id]||REC_DEDOS.otra,d=new V3(...D).normalize(),n=_gesOrto(new V3(...N).negate(),d),hueco=TOC_.hueco,al=Math.abs(n.x)*h.x+Math.abs(n.z)*h.z;
   const p=C.clone().addScaledVector(n,al+0.003-hueco).addScaledVector(d,-Math.max(0,0.034-h.z)),abajo=new V3(0,-1,0),db=new V3(0.6,0,-1).normalize();
-  // la palanca: la mano por encima del arma, que la toma entre el pulgar y el índice
+  // la palanca, al costado izquierdo: la mano la toma entre el pulgar y el índice
   let tira=null;const L=REC_PAL[id]&&g.userData.piezas.palanca;
-  if(L){const b=new THREE.Box3();L.traverse(m=>{if(!m.isMesh)return;const P=m.geometry.attributes.position,I=m.geometry.index;for(let i=0,n=I?I.count:P.count;i<n;i++)b.expandByPoint(v.fromBufferAttribute(P,I?I.getX(i):i));});
-    const boca=[(b.min.x+b.max.x)/2+0.006,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2]; // la toma con las yemas, por encima del arma; en primera persona el brazo entra por abajo a la izquierda
-    tira=_recPinza(K,{boca,d:[1,-0.3,-0.2],n:[0,1,0]});tira.fp=_recPinza(K,{boca,d:[0.8,0.25,-0.4],n:[-0.4,1,0]});}
+  if(L){const b=new THREE.Box3();L.updateMatrix();const z0=L.position.z;L.traverse(m=>{if(!m.isMesh)return;const P=m.geometry.attributes.position,I=m.geometry.index;for(let i=0,n=I?I.count:P.count;i<n;i++)b.expandByPoint(v.fromBufferAttribute(P,I?I.getX(i):i).applyMatrix4(L.matrix));});
+    const boca=[b.min.x+0.004,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2-z0]; // la toma con las yemas desde la izquierda, con el dorso hacia afuera
+    tira=_recPinza(K,{boca,d:[0.45,0.2,-1],n:[-1,0.5,0]});tira.fp=_recPinza(K,{boca,d:[0.5,0.35,-1],n:[-1,0.45,-0.2]});}
   return _recTomas[id]={tira,p,q:_gesMano(new THREE.Quaternion(),d,n,true),b:new V3(C.x,y0-0.003+hueco,C.z),qb:_gesMano(new THREE.Quaternion(),db,abajo,true),
     forma:{c:C.sub(p),q:new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),eje),h:new V3(h.x,0.12,Math.max(0.014,h.z*eje.y)),junta:true}};
 }
@@ -94,14 +94,14 @@ function recEstado(RV,dt,id,a,r,voc,desde,K){
     alza=uno||t<D-0.2?1:0;
     // cargador puesto, le da una palmada por debajo; si el arma quedó sin bala, la misma mano va a la palanca y la tira
     const carg=!!REC_Q[id]&&!uno,tira=carg&&REC_PAL[id]&&P[2]&&!r.conBala,pega=carg&&E.palmada>0&&(P[2]||D-0.1)-M>0.22;
-    mano=uno||t<M+(tira?C-M+0.1:pega?0.24:0.06)?1:0;if(tira){const a=M+(pega?0.18:0.05);pal=_tram(t,a,Math.min(0.24,C-a-0.02))*(t<C+0.12?1:0);}
+    mano=uno||t<M+(tira?C-M+0.1:pega?0.24:0.06)?1:0;if(tira){const a=M+(pega?0.18:0.05);pal=_tram(t,a,Math.min(0.24,C-a-0.02))*(t<C+Math.max(0.12,Math.min(0.2,D-C-0.08))?1:0);}
     RV.sola=carg&&!r.conBala&&t>S+0.07&&t<(S+M)/2;
     if(RV.sola&&r.cae!==true){r.cae=true;recCae(E,K,RV);}
     if(pega){const u=t-M-0.05;gol=_tram(t,M,0.1);if(u>0&&u<0.16)RV.palma=Math.sin(Math.PI*u/0.16)*E.palmada;else RV.palma=0;if(u>=0.13&&!r.pega){r.pega=true;if(mio){muelleGolpe(RT.y,0.006*E.palmada*RCFG.modelo);muelleGolpe(RT.rx,0.025*E.palmada*RCFG.modelo);sfx("recoge",{v:0.22*E.palmada});}}}else RV.palma=0;
     RV.baja=uno?1-_tram(t,M-0.17,0.17)+_tram(t,M+0.03,D-M-0.03):_tram(t,S,0.2)*(1-_tram(t,M-0.2,0.2));
     RV.trae=t<M&&t>(uno?0.02:(S+M)/2); // sube con la munición nueva en la mano
     if(id==="ballesta"){RV.cuerda=_tram(t,0.2,0.95);RV.virote=t>=M;RV.z=t<S+0.1?lerp(-0.145,0.025,RV.cuerda)*(1-_tram(t,S-0.1,0.2)):0;RV.z-=VIR_TOMA*_tram(t,S,0.2);} // tira de la cuerda, y vuelve con el virote tomado por el medio
-    if(P[2]&&!r.conBala&&t>=C)RV.cierra=_vaiven(t-C,0.17);
+    if(P[2]&&!r.conBala&&t>=C)RV.cierra=_vaiven(t-C,clamp(D-C-0.06,0.17,0.28)); // más lento se alcanza a leer
   }else{RV.cuerda=0;RV.virote=false;RV.palma=0;}
   RV.gol=mano?gol:Math.max(0,RV.gol-dt*8);
   RV.pal=Math.max(pal,RV.pal-RV.pal*k(14));if(RV.pal<0.004)RV.pal=0;

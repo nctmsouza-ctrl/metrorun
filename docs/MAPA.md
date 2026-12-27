@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 183 KB, 1628 líneas
+## js/config.js — 184 KB, 1631 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -91,9 +91,9 @@ _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pe
 _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 `NIEBLA_GLSL:5` `nieblaBorde:18`
 
-## js/core/render.js — 10 KB, 135 líneas
+## js/core/render.js — 11 KB, 149 líneas
 _la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD encima y nada que hacer. Se recar_
-`ajustarRes:45` `elegirRes:51` `setRes:52` `LUZ_DIR:75` `SOM_A:77` `updShadow:78` `ENV_CITY:87`
+`NUBES:42` `ajustarRes:59` `elegirRes:65` `setRes:66` `LUZ_DIR:89` `SOM_A:91` `updShadow:92` `ENV_CITY:101`
 
 ## js/core/acabado.js — 7 KB, 54 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
@@ -123,7 +123,7 @@ _nube de humo o polvo: bordes deshilachados y densidad dispareja (blanca; el col
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
 `WX0:5` `HOYOS:9` `HONDO:11` `RELIEVE:14` `HONDOS:16` `enHondo:17` `pisoHondo:19` `sinHoyos:20` `addBox:30` `gridAdd:37` `buildGrid:48` `qBoxesSurface:49` `qBoxes:64` `solid:70` `sueloGeo:88`
 
-## js/mundo/ciclo-dia.js — 7 KB, 94 líneas
+## js/mundo/ciclo-dia.js — 7 KB, 95 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
 `CICLO:5` `en:12` `sincroniza:37` `suelta:40` `NIEBLA_NOCHE:44` `luzDeDia:52` `parejaDe:58` `aplicar:65`
 
@@ -282,9 +282,9 @@ _[id, categoría, alto en m, pisos, [x,z, x,z, ...], [[x0,x1,z0,z1], ...] rectá
 _marco del local: x a lo largo del muro del fondo, z desde el fondo hacia el frente (la vitrina queda en z=D)_
 `mlMarco:11` `mlAt:22` `mlLibre:24` `mlToma:26` `mlMuro:28` `mlTramo:34` `mlSuelta:37` `MLB:42` `mlCaja:44` `mlMeson:48` `mlGondolaBaja:51` `mlCara:58` `mlProductos:60` `mlColgadas:89` `mlMuroRopa:93` `mlRackRedondo:96` `mlMesaDoblada:103` `mlManiqui:106` `mlProbador:113` `mlLuminoso:117` `mlBancada:119` `mlVitrina:122` `mlJoyas:127` `mlSilla:133` `mlMesaRedonda:136` `ML_PAL:138` `mlPiso:145` `mlCorre:147` `mlDisco:149` `mlMostrador:151` `mlRepisas:153` `mlListones:157` `mlMesaCuad:158` `mlMesaDos:160` `mlRopa:162` `mlLenceria:169` `mlFarmacia:179` `mlPisoTramo:213` `mlJoyeria:214` `mlOptica:220` `mlCalzado:233` `mlDeportes:246` `mlSucursal:258` `mlTelefonia:267` `mlVitrinaFundas:277` `mlElectronica:279` `mlBelleza:286` `mlPeluqueria:293` `mlLibreria:302` `mlPasteleria:309` `mlDonas:322` `mlCafeteria:335` `mlComidaRapida:346` `mlJugueteria:362` `mlCambio:367` `mlSalud:373` `mlDental:380` `mlCajaCompensacion:388` `mlBanos:396` `mlBodega:438` `mlMuroPerfume:446` `mlIslaCosmetica:449` `mlBarraDoble:454` `mlTarima:457` `mlMuroSeccion:459` `mlMuroZapatos:460` `ML_DIB:462` `mlCartel:464` `mlSeccion:467` `mlPasillo:470` `mlMultiEntrada:472` `mlMultiPiso1:479` `mlMultitienda:499` `mlLavadora:519` `mlSofa:521` `mlAmbiente:523` `mlCama:529` `mlComedor:532` `mlModulo:536` `mlVacio:548` `mlLocal:551` `ML_BOTIN:568`
 
-## js/mundo/maipu-pumay.js — 65 KB, 556 líneas
+## js/mundo/maipu-pumay.js — 65 KB, 557 líneas
 _tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "pycor" (cortina metálica enrollab_
-`PY_W:11` `PYC:12` `pyFr:29` `pyB:30` `pyCol:31` `pyBC:32` `pyCara:34` `pyPlano:40` `pyVidrioFalso:42` `pyMuro:49` `PY_L1:54` `PY_L2:77` `PY_PISO2:94` `PY_MEC:102` `PY_ASC:109` `PY_PTA:110` `PY_ESC:113` `PUMAY:116` `PY_MODULOS:117` `mrPumay:119` `SEC:128` `PY_ROT:143` `mlPuntoCaja:149` `pumayFachadas:151` `pumayMultiFachada:182` `pyCajon:205` `pySal:214` `pyAfic:216` `pyVidriera:219` `pyCafe:229` `pumayFrentesSur:233` `pumayTorre:247` `pumayPajaritos:266` `pumayMesaTerraza:308` `PY_CL:320` `pumayTechos:321` `pumayClaraboya:367` `pumayClima:377` `pumayLejos:379` `pumayMampara:430` `pumayMultiMuros:436` `pumayCenefa:446` `pumayBaranda:448` `PY_LUZ:454` `pumayTabiques:456` `PY_LETRA:466` `pumayFrente:468` `pumayMecanica:494` `pumayEscala:509` `pyLampara:516` `pyReja:521` `pyMacetero:527` `pumayCostado:529` `pumayAtrio:534`
+`PY_W:11` `PYC:12` `pyFr:29` `pyB:30` `pyCol:31` `pyBC:32` `pyCara:34` `pyPlano:40` `pyVidrioFalso:42` `pyMuro:49` `PY_L1:54` `PY_L2:77` `PY_PISO2:94` `PY_MEC:102` `PY_ASC:109` `PY_PTA:110` `PY_ESC:113` `PUMAY:116` `PY_MODULOS:117` `mrPumay:119` `SEC:128` `PY_ROT:143` `mlPuntoCaja:149` `pumayFachadas:151` `pumayMultiFachada:182` `pyCajon:205` `pySal:214` `pyAfic:216` `pyVidriera:219` `pyCafe:230` `pumayFrentesSur:234` `pumayTorre:248` `pumayPajaritos:267` `pumayMesaTerraza:309` `PY_CL:321` `pumayTechos:322` `pumayClaraboya:368` `pumayClima:378` `pumayLejos:380` `pumayMampara:431` `pumayMultiMuros:437` `pumayCenefa:447` `pumayBaranda:449` `PY_LUZ:455` `pumayTabiques:457` `PY_LETRA:467` `pumayFrente:469` `pumayMecanica:495` `pumayEscala:510` `pyLampara:517` `pyReja:522` `pyMacetero:528` `pumayCostado:530` `pumayAtrio:535`
 
 ## js/mundo/maipu-pajaritos-locales.js — 35 KB, 213 líneas
 _cara plana hacia el frente de la pieza (2 triángulos)_
@@ -350,9 +350,9 @@ _al patio: ventanas de fierro, tres puertas de tabla (la del medio, abierta) y u
 _un libro parado o acostado_
 `bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
 
-## js/mundo/maipu-b-piezas.js — 11 KB, 68 líneas
+## js/mundo/maipu-b-piezas.js — 11 KB, 70 líneas
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
-`B_G:7` `bCortina:10` `bFrente:16` `bEdificio:36` `muTri:43` `bFuera:44` `bLimas:57` `bLocal:62`
+`B_G:7` `bCortina:10` `bFrente:16` `bVano:35` `bEdificio:38` `muTri:45` `bFuera:46` `bLimas:59` `bLocal:64`
 
 ## js/mundo/maipu-b-rubros.js — 13 KB, 55 líneas
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
@@ -557,6 +557,14 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 _las que van juntas cuando no se sabe el rubro del local_
 `LET_RUBRO:5` `LET_FAMILIA:12` `LET_FIJAS:14` `LET_PUESTAS:15` `letLista:17` `avisoPone:26` `LET_ESTILO:50` `letForma:52` `letrasPone:60`
 
+## js/mundo/pie-muros.js — 4 KB, 37 líneas
+_frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
+`PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
+
+## js/mundo/veredas-rotas.js — 7 KB, 42 líneas
+_un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_
+`VROT:5` `VROT_L:6` `vrotAnota:8` `vrotLibre:12` `vrotLosa:14` `veredasRotas:17`
+
 ## js/mundo/vitrinas.js — 10 KB, 71 líneas
 _[palabras por renglón, letra, fondo, tinta, dibujo]_
 `AFIC:5` `aficTextura:9` `aficPone:41` `VIDRIO_GL:48` `VIDRIO_REFLEJO:53` `vidrioViejo:55` `VINILO_GL:60` `viniloMaterial:65` `LACA_POLVO:70`
@@ -585,9 +593,9 @@ _solo se dibuja el nivel en que se está; en la escala, también los vecinos; de
 _recepción del instituto, espera junto a la escala y restos en los pasillos_
 `ME_LADOS:19` `meMarco:20` `mePizarra:36` `ME_LOCALES:51`
 
-## js/mundo/maipu-sur-base.js — 13 KB, 97 líneas
+## js/mundo/maipu-sur-base.js — 13 KB, 98 líneas
 _desde la calle se dibuja el primer piso; adentro, el piso propio; en la escala, también los vecinos_
-`SUR_HECHOS:7` `SUC:8` `SU_TORRES:10` `suTorre:11` `suVer:22` `suMarco:24` `suFalso:36` `suVentana:37` `suLetrero:40` `suJuntas:43` `suCortina:45` `suDiagonal:47` `suChaflan:50` `suClima:52` `suReja:54` `suB:60` `suFalsaB:80` `SUC_LOCAL:82` `suCenefa:83` `suRejaB:91` `suReserva:94` `mrSur:96`
+`SUR_HECHOS:7` `SUC:8` `SU_TORRES:10` `suTorre:11` `suVer:22` `suMarco:24` `suFalso:36` `suVentana:37` `suLetrero:40` `suJuntas:43` `suCortina:45` `suDiagonal:47` `suChaflan:50` `suClima:52` `suReja:54` `suB:60` `suFalsaB:80` `SUC_LOCAL:82` `suCenefa:83` `suRejaB:92` `suReserva:95` `mrSur:97`
 
 ## js/mundo/maipu-sur-rubros.js — 10 KB, 48 líneas
 _minimercado de esquina: murales de frío al fondo, góndolas bajas, mesón de caja y máquina de café_
@@ -640,9 +648,9 @@ _frontón de otro color: triángulo pegado al hastial, por tramos_
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
 `MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128` `maipuArboles:197`
 
-## js/mundo/maipu-plaza-metro-base.js — 17 KB, 181 líneas
+## js/mundo/maipu-plaza-metro-base.js — 17 KB, 182 líneas
 _textura repetible pintada a mano, con su relieve y rugosidad_
-`PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:93` `pzV:95` `pzP:97` `pzPiso:110` `pzCorta:119` `pzDentro:122` `pzCaja:124` `pzBarra:134` `PZ_UV:143` `pzMancha:144` `pzHoja:149` `pzMata:151` `pzBaranda:156`
+`PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:93` `pzV:95` `pzP:97` `pzPiso:111` `pzCorta:120` `pzDentro:123` `pzCaja:125` `pzBarra:135` `PZ_UV:144` `pzMancha:145` `pzHoja:150` `pzMata:152` `pzBaranda:157`
 
 ## js/mundo/metro-fotos.js — 3 KB, 29 líneas
 _relieve y aspereza: f=fuerza, ns=escala del relieve, a/b=aspereza minima y maxima, ch=charcos_
@@ -688,9 +696,9 @@ _saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco dis
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 28 KB, 208 líneas
+## js/mundo/veredas-acabado.js — 29 KB, 209 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
-`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:46` `VR_GL_TIE:49` `VR_GL_SOL:53` `VR_GL_ASF:68` `VR_GL_PLA:87` `vrMateriales:94` `vrCorta:127` `vrBorde:130` `vrAdentro:133` `vrPerfil:135` `VR_Y:137` `vrSolera:138` `vrBandejones:142` `vrBarrios:150` `BAL:156` `vrSector:168` `vrParche:180` `vrDesgaste:185` `vrSumideros:201` `veredasAcabado:207`
+`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:47` `VR_GL_TIE:50` `VR_GL_SOL:54` `VR_GL_ASF:69` `VR_GL_PLA:88` `vrMateriales:95` `vrCorta:128` `vrBorde:131` `vrAdentro:134` `vrPerfil:136` `VR_Y:138` `vrSolera:139` `vrBandejones:143` `vrBarrios:151` `BAL:157` `vrSector:169` `vrParche:181` `vrDesgaste:186` `vrSumideros:202` `veredasAcabado:208`
 
 ## js/mundo/maipu-pajaritos-mision.js — 6 KB, 61 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
@@ -700,9 +708,9 @@ _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta
 _rectángulos [x0,x1,z0,z1] del recinto, sin las calles que lo rodean_
 `TEMPLO_DATOS:4`
 
-## js/mundo/maipu-templo-base.js — 27 KB, 258 líneas
-_hormigón exterior: juntas rectangulares desiguales, como sillares (7,2 m por lado)_
-`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:79` `TVAIRE:80` `tvAire:81` `tvBuf:82` `tvCara:84` `tvCaraW:85` `tvTapa:101` `tvChoque:103` `tvPrisma:108` `tvCaja:124` `tvCil:127` `tvSup:138` `tvBarra:151` `tvBarraW:152` `tvMuro:163` `tvCaracol:202` `TV_DENTRO:213` `tvMallas:214` `tvRejasLejos:228` `tvVer:238` `tvGradas:240` `tvChoqueF:253`
+## js/mundo/maipu-templo-base.js — 27 KB, 259 líneas
+_de día se oscurece con la distancia: su cara en sombra quedaba del gris justo de la bruma y se borraba_
+`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:27` `tvMateriales:29` `TVB:80` `TVAIRE:81` `tvAire:82` `tvBuf:83` `tvCara:85` `tvCaraW:86` `tvTapa:102` `tvChoque:104` `tvPrisma:109` `tvCaja:125` `tvCil:128` `tvSup:139` `tvBarra:152` `tvBarraW:153` `tvMuro:164` `tvCaracol:203` `TV_DENTRO:214` `tvMallas:215` `tvRejasLejos:229` `tvVer:239` `tvGradas:241` `tvChoqueF:254`
 
 ## js/mundo/maipu-templo-exterior.js — 18 KB, 188 líneas
 _ángulo en que el radio R corta la línea v=f(u)_
@@ -777,9 +785,13 @@ _el tono es del edificio: cambia cada 16 m de mapa_
 ## js/mundo/escenas-calle-libres.js — 18 KB, 97 líneas
 `ECA_LIBRES:3`
 
-## js/mundo/escenas-calle.js — 10 KB, 87 líneas
+## js/mundo/calle-caidos.js — 8 KB, 63 líneas
+_marco de una escena: a, a lo largo; b, desde el respaldo hacia el frente; h, alto_
+`caidoMarco:6` `CAIDO_GRIS:10` `caidoTrozos:12` `CAIDO_T:15` `caidoTronco:45` `caidosReparte:51`
+
+## js/mundo/escenas-calle.js — 10 KB, 89 líneas
 _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin adornos)_
-`ECALLE:5` `ECA_M:7` `ECA_T:11` `ECA_ORDEN:33` `ecaLibres:35` `escenasCalle:39` `escMete:77` `escDibuja:79`
+`ECALLE:5` `ECA_M:7` `ECA_T:11` `ECA_ORDEN:33` `ecaLibres:35` `escenasCalle:39` `escMete:79` `escDibuja:81`
 
 ## js/mundo/calle-detalle.js — 5 KB, 35 líneas
 _agua empozada: cuatro siluetas de borde irregular y espejo oscuro. Sin relieve propio: three (empaquetar-three_
@@ -900,9 +912,9 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 70 KB, 442 líneas
+## js/juego/cortes.js — 70 KB, 447 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `viseraSube:97` `CAP:108` `capuchaBusca:109` `capuchaCraneo:116` `capuchaAlisa:122` `capuchaPelo:133` `capuchaRuedo:140` `capuchaCinta:160` `capuchaCose:167` `filtrosBusca:175` `filtroRejilla:193` `gomaBusca:211` `valvulaBusca:217` `valvulaArma:225` `lentesBusca:235` `lentesArma:244` `gorroFino:265` `corteGorro:355` `COLETA:386` `coletaViste:387` `CORTE_FLECO:392` `cortePone:393`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `vidrioHunde:97` `viseraSube:102` `CAP:113` `capuchaBusca:114` `capuchaCraneo:121` `capuchaAlisa:127` `capuchaPelo:138` `capuchaRuedo:145` `capuchaCinta:165` `capuchaCose:172` `filtrosBusca:180` `filtroRejilla:198` `gomaBusca:216` `valvulaBusca:222` `valvulaArma:230` `lentesBusca:240` `lentesArma:249` `gorroFino:270` `corteGorro:360` `COLETA:391` `coletaViste:392` `CORTE_FLECO:397` `cortePone:398`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -1811,9 +1823,9 @@ _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_
 `pcUso:9` `pcCara:21` `pcUsoCaja:27` `pcPapel:36` `PC_IMP:42` `PEND_COSA:49` `pcFajo:138` `pcMesita:143` `pcRonda:145` `pcEspejo:152` `pcFotoEspejo:164` `pcCuna:166`
 
-## js/juego/pendientes-lugares.js — 22 KB, 136 líneas
+## js/juego/pendientes-lugares.js — 34 KB, 189 líneas
 _plato de loza visto desde arriba: el filo azul gastado, dos saltaduras y el polvo de meses en el fondo_
-`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `PEND_LUGAR:71` `pendLugarDe:132`
+`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `PL_MURO:71` `PEND_LUGAR:72` `pendLugarDe:185`
 
 ## js/juego/pendientes-oficios.js — 22 KB, 122 líneas
 _un palo entre dos puntos_

@@ -93,6 +93,11 @@ function cascoMete(g,u,pt,T,de,es,O){
   for(const i of new Set(g.index.array)){if(i>=u.desde||es.has(i))continue;const x=P[i*3]-o[0],z=P[i*3+2]-o[2],y=ky(P[i*3+1]),r=Math.hypot(x,z);if(y<-1||y>=NY||z<-0.04||r<0.06)continue;
     let m=9;const d=dir(x,z);for(let e=-2;e<3;e++)for(let v=-1;v<3;v++){const w=red[(d+e+NG)%NG+clamp(y+v,0,NY-1)*NG];if(w<m)m=w;}if(m>8||r<m-0.012)continue;const s=lerp(1,(m-0.012+0.009*(1-Math.exp((m-0.012-r)/0.009)))/r,_ctxS(-0.04,-0.01,z));P[i*3]=o[0]+x*s;P[i*3+2]=o[2]+z*s;}
 }
+// el vidrio de las antiparras atravesaba el marco y le dejaba muescas: va unos milímetros más adentro
+function vidrioHunde(g,u){
+  const c=g.userData.extras.cristal;if(c==null)return;const J=g.index.array,P=g.attributes.position.array,V=new Set();for(let t=c;t<J.length;t++)if(J[t]<u.desde&&P[J[t]*3+2]<-0.055&&P[J[t]*3+1]>1.41)V.add(J[t]);
+  const d=CONFIG.caras.gorroFino.vidrio;if(V.size>60)for(const i of V){const x=P[i*3],r=Math.hypot(x,P[i*3+2])||1;P[i*3]-=x/r*d;P[i*3+2]-=P[i*3+2]/r*d;}
+}
 // casco de obra con antiparras: el ala era un aro aparte que las cortaba por la mitad. Por delante sube y les pasa por encima
 function viseraSube(g,u,O){
   const P=g.attributes.position.array,R=_trajePartes(g),M=new Map();for(const i of new Set(g.index.array)){if(i>=u.desde||P[i*3+1]<O.y-0.07)continue;const k=R(i);(M.get(k)||M.set(k,[]).get(k)).push(i);}
@@ -263,7 +268,7 @@ function lentesArma(g,f,u,X,T,mas,n0){
 /* gorros, jockeys, cascos y pañuelos venían con pocos triángulos: el contorno se veía a pedazos y las abolladuras quedaban en punta. Se alisa la copa y cada triángulo se parte siguiendo
    la curva de sus normales (PN). Los puntos nuevos van al final de la malla: las versiones livianas siguen usando los de antes */
 function gorroFino(g,quien){
-  const u=g.userData.cabeza;if(u?.gorro)viseraSube(g,u,u.gorro.O);const ca=u?capuchaBusca(g,u):null,Q=!ca&&u?.gorro||{gor:[],mas:[],correa:[],O:new THREE.Vector3()};const fi=u?filtrosBusca(g,u):[],len=u?lentesBusca(g,u):null,va=u?valvulaBusca(g,u,quien):null;if(!u||!Q.gor.length&&!u.telas&&!ca&&!fi.length&&!len&&!va)return;const C=CONFIG.caras.gorroFino,A=g.attributes,O=Q.O,es=new Map();for(const i of Q.mas)es.set(i,1);for(const i of Q.gor)es.set(i,2);for(const i of ca||[])es.set(i,4);for(const f of fi)for(const i of f.V)es.set(i,5);for(const i of u.telas||[])if(!es.has(i))es.set(i,3);if(len)for(const i of len.V)es.set(i,3);if(va)for(const i of va.V)es.set(i,5);const go=new Set(fi.length&&gomaBusca(g,u)||[]);for(const i of go)es.set(i,3);
+  const u=g.userData.cabeza;if(u)vidrioHunde(g,u);if(u?.gorro)viseraSube(g,u,u.gorro.O);const ca=u?capuchaBusca(g,u):null,Q=!ca&&u?.gorro||{gor:[],mas:[],correa:[],O:new THREE.Vector3()};const fi=u?filtrosBusca(g,u):[],len=u?lentesBusca(g,u):null,va=u?valvulaBusca(g,u,quien):null;if(!u||!Q.gor.length&&!u.telas&&!ca&&!fi.length&&!len&&!va)return;const C=CONFIG.caras.gorroFino,A=g.attributes,O=Q.O,es=new Map();for(const i of Q.mas)es.set(i,1);for(const i of Q.gor)es.set(i,2);for(const i of ca||[])es.set(i,4);for(const f of fi)for(const i of f.V)es.set(i,5);for(const i of u.telas||[])if(!es.has(i))es.set(i,3);if(len)for(const i of len.V)es.set(i,3);if(va)for(const i of va.V)es.set(i,5);const go=new Set(fi.length&&gomaBusca(g,u)||[]);for(const i of go)es.set(i,3);
   const P=A.position.array,pt=[],id=new Map(),de=new Map(); // pt: puntos juntando los repetidos (costuras de la textura)
   for(const [i,c] of es){const k=c+","+Math.round(P[i*3]*2e4)+","+Math.round(P[i*3+1]*2e4)+","+Math.round(P[i*3+2]*2e4);let q=id.get(k);if(q===undefined){id.set(k,q=pt.length);pt.push({p:[P[i*3],P[i*3+1],P[i*3+2]],c,ve:new Set()});}de.set(i,q);}
   const J=g.index.array,e=g.userData.extras,cr0=e.cristal;let T=[];const pone=[];

@@ -54,7 +54,7 @@ function escenasCalle(){
   const malo=(x,z)=>enHoyo(CONFIG.cityPoint.hoyo,x,z)||enHoyo(PZM.hoyo,x,z)||enHoyo(CONFIG.piscinaReal.hoyo,x,z)||!ljEn(MAIPU_LEJOS.R,x,z);
   let n=R()*ECA_ORDEN.length|0;
   // (x,z) en el respaldo; (u,v) a lo largo; hacia -v,u queda el frente
-  const pon=(x,z,u,v,y)=>{const k=ECA_ORDEN[n++%ECA_ORDEN.length],[L,F,Q]=ECA_T[k],sin=C.quita.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]);if(!sin)ECALLE.puestas.push({x,z,y,k});mete(x,z,C.separa);const yaw=Math.atan2(-v,u),es=R()<.5?-1:1;
+  const pon=(x,z,u,v,y,otro)=>{const k=otro||ECA_ORDEN[n++%ECA_ORDEN.length],[L,F,Q]=ECA_T[k]||CAIDO_T[k],sin=C.quita.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]);if(!sin)ECALLE.puestas.push({x,z,y,k,u,v});mete(x,z,C.separa);const yaw=Math.atan2(-v,u),es=R()<.5?-1:1;if(otro){if(!sin)Q(caidoMarco(x,y,z,u,v,es),aRand(Math.round(Math.abs(x*53+z*29))+3));return L;}
     for(const [p,a0,b0,g] of Q){const falta=R()<.12,a=a0*es+r(-.12,.12),b=b0+r(-.04,.08),X=x+u*a-v*b,Z=z+v*a+u*b,gi=yaw+g*es+r(-.09,.09);if(falta||sin)continue;
       if(p[0]==="-"){if(!SIN_DIBUJO)escMete(p,X,y+.004,Z,gi,1);continue;}
       const [w,h,d]=ECA_M[p],c=Math.cos(gi),s=Math.sin(gi),recto=Math.min(Math.abs(c),Math.abs(s))<.2;
@@ -64,7 +64,7 @@ function escenasCalle(){
         // apoyo: lo negro pegado a la base y, más ancha, la mugre que se juntó alrededor
         pzMancha(1,X,y+.004,Z,w*2.5+.12,d*2.5+.12,gi,0x080807);pzMancha(1,X+(RD()-.5)*.3,y+.002,Z+(RD()-.5)*.3,w*3.6+.6,d*3.9+.6,gi+(RD()-.5)*.5,0x2a241b);}}
     return L;};
-  const prueba=(x,z,u,v,sola)=>{const [L,F]=ECA_T[ECA_ORDEN[n%ECA_ORDEN.length]];if(malo(x,z)||!lejos(x,z,L))return false;const y=cabe(x,z,u,v,L,F,sola);if(y===null)return false;pon(x,z,u,v,y);return true;};
+  const prueba=(x,z,u,v,sola,otro)=>{const [L,F]=otro?CAIDO_T[otro]:ECA_T[ECA_ORDEN[n%ECA_ORDEN.length]];if(malo(x,z)||!lejos(x,z,L))return false;const y=cabe(x,z,u,v,L,F,sola);if(y===null)return false;pon(x,z,u,v,y,otro);return true;};
   // calles del mapa: cada tanto, a un lado de la calzada o contra el muro de la vereda
   for(const [w,,P] of MAIPU_LEJOS.calles){const m=w/20;let t=r(4,C.cada);
     for(let i=0;i+3<P.length;i+=2){const ax=P[i]/10,az=P[i+1]/10,l=Math.hypot(P[i+2]/10-ax,P[i+3]/10-az);if(l<.5)continue;const u=(P[i+2]/10-ax)/l,v=(P[i+3]/10-az)/l;
@@ -73,6 +73,8 @@ function escenasCalle(){
       t-=l;}}
   // avenidas y plaza, que no están en esa lista: se tantea por cuadros
   for(const q of C.zonas)for(let x=q[0];x<q[1];x+=C.cuadro)for(let z=q[2];z<q[3];z+=C.cuadro)for(let k=0;k<C.tantea;k++){const g=R()*4|0;if(prueba(x+R()*C.cuadro,z+R()*C.cuadro,[1,0,-1,0][g],[0,1,0,-1][g],k>C.tantea*.7))break;}
+  // después, en lo que quedó vacío, lo que se vino abajo: muros, postes y ramas (calle-caidos.js)
+  if(C.caidos)caidosReparte(C.caidos,R,prueba);
 }
 function escMete(p,x,y,z,g,s){let l=ECALLE.L.get(p);if(!l)ECALLE.L.set(p,l=[]);l.push([x,y,z,g,s]);}
 // una malla por mueble, porque cada uno trae sus texturas, y una para todos los montones (repetidosArma, fachadas.js). Lo llama bucle.js, cuando ya existe el material de los muebles. Color: años a la intemperie
