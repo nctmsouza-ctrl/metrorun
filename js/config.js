@@ -812,7 +812,7 @@ const CONFIG = {
     },
     sinCulata: 2.1,  // las de una mano levantan más la boca
     arma: { atras: 0.017, alza: 0.026, cuerpo: 0.022, seco: 0.4 }, // m, rad y rad por cada raíz de J · seco: parte del golpe que llega en el mismo cuadro del tiro, el resto lo pone el resorte
-    vista: { clavadora: 2.4 }, // cuánto más se mueve el arma en las manos de lo que da su energía: no cambia la mira ni el abanico
+    vista: { clavadora: 2.4, subfusil: 1.9 }, // cuánto más se mueve el arma en las manos de lo que da su energía: no cambia la mira ni el abanico
     abre: { tiro: 0.0021, tope: 0.035, cierra: 3.2, apuntando: 0.55, deslizar: 0.006 }, // dispersión por tiro, máximo, 1/s en que se cierra, cuánto menos apuntando, castigo al deslizarse
     respira: { fuerza: 1, sinMira: 0.001, conMira: 0.0021, cansado: 1.3, andando: 1.5 }, // radianes; cansado: recién esprintado
     vaiven: { giro: 0.011, caer: 0.0062, cansa: 6, descansa: 4.5 }
@@ -821,7 +821,7 @@ const CONFIG = {
   pasar: { alcance: 3, veces: 2 },
   // inicio: con cuánta partes si tienes un arma que la usa · suelta: cuánta deja un enemigo · limite: cuánta cabe · peso: kg por unidad
   municion: {
-    b9:      { nombre: "Balas 9 mm", inicio: 120, suelta: 16, limite: 450, peso: 0.008 },
+    b9:      { nombre: "Balas 9 mm", inicio: 120, suelta: 16, limite: 480, peso: 0.008 },
     c12:     { nombre: "Cartuchos cal. 12", inicio: 32, suelta: 5, limite: 120, peso: 0.03 },
     b556:    { nombre: "Balas 5,56 mm", inicio: 120, suelta: 14, limite: 360, peso: 0.008 },
     b308:    { nombre: "Balas .308", inicio: 28, suelta: 4, limite: 80, peso: 0.018 },
@@ -1439,6 +1439,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     lento: { balon: 8 }, // qué tan rápido sigue el cuerpo al golpe en los muy pesados (menos es más lento; los que no están, al tiro)
     cara: { boca: 0.72, tope: 0.8, dedos: 0.6, abre: 0.16, cierra: 0.5, tirita: 75, enAtaque: 0.35 }, // la cara de las chicas al recibir: rad que se abre la boca y lo más que llega (con más se le rompe la mejilla) · rad que se le estiran los dedos · s abierta y s en cerrarse · rapidez con que tirita · parte que queda si ataca
     alcanzaFierro: 5, // m: más lejos que esto un fierro no hiere a un jefe
+    // lo que queda clavado en el cuerpo. sale: m que asoman · chueco: cuánto se tuerce al entrar · grosor y largo: agrandado, para que se vea a diez metros · quiebra: largo del virote que no se recupera · tirita: rad · sujeta: s antes de soltarse de una viva
+    clavado: { ballesta: { sale: 0.36, grosor: 1.8, largo: 1.35, quiebra: 0.75, tirita: 0.16, chueco: 0.3 }, clavadora: { sale: 0.065, grosor: 0.95, largo: 2.1, tirita: 0.1, chueco: 0.5 }, porCuerpo: 18, total: 90, sujeta: 8 },
     alLado: 3, // cuánto pesa que un pedazo quede al costado de la punta del fierro: más alto, la herida cae más justo donde pega, aunque ese pedazo esté más atrás
     panzon: { balon: { atras: 0.3, vuelve: 0.35, lado: 1.35, hunde: 1.1, gas: 0.6 } }, // el que es pura panza: parte que se echa para atrás y parte del vaivén hacia adelante, cuánto más se va de lado, con cuánta fuerza se le hunde la panza y rebota, y s que bota gas si le dan en la válvula
     plantada: 0.2, // cuánto se inclina desde el suelo una criatura grande (La Hora Punta): poco, para que la base no se le levante

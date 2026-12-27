@@ -218,6 +218,7 @@ function updClavadas(){
 }
 // duerme, marca y daña a un enemigo con un proyectil o bala
 // cab: los perdigones ya traen sumado lo de la cabeza; solo avisa que dio ahí
+let _clavaR=false; // el último impacto encontró cuerpo donde clavarse
 function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,zona,cab,ky=0,parte=1){
   if(a.marcaAfin&&afinDe(j,a)){e.pint=a.marcaAfin;e.pintCol=0x3fd0c0;}
   if(j.st.baT>0&&!a.duerme)balaPinta(e,x,y,z);
@@ -226,7 +227,7 @@ function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,zona,cab,ky=0,parte=1){
   const suenio=a.duerme||0;
   if(suenio&&e.stun<=0)popup(e.isBoss?"ATURDIDO":"DORMIDO",e.x,e.y+e.h+1.1,e.z,"#bfe3d0");
   if(cabeza&&!a.duerme)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
-  if(!SIN_DIBUJO&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);const p=GOLPE.da(e,x,y,z,kx,ky,kz,dmg,c)||{x,y,z};SANGRE.tiro(e,p.x,p.y,p.z,kx,0,kz,c,zona,clamp(0.7+dmg/(a.mun?52:70),0.8,CONFIG.sangre.fuerte));if(c&&j.local&&!ZR.ajeno)SANGRE.marca();if(!e.ari&&!(e.jx==="balon"&&zona))sfxPegaBala("carne",x,y,z);}
+  if(!SIN_DIBUJO&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);const da=GOLPE.da(e,x,y,z,kx,ky,kz,dmg,c),p=da||{x,y,z};_clavaR=!!da;SANGRE.tiro(e,p.x,p.y,p.z,kx,0,kz,c,zona,clamp(0.7+dmg/(a.mun?52:70),0.8,CONFIG.sangre.fuerte));if(c&&j.local&&!ZR.ajeno)SANGRE.marca();if(!e.ari&&!(e.jx==="balon"&&zona))sfxPegaBala("carne",x,y,z);}
   if(e.ari&&!SIN_DIBUJO)FXT.chispa(x,y,z,zona>0);
   ZR.punto=[x,y,z];hitEnemy(e,dmg,kx,kz,a.empuje*parte,suenio||(a.aturde||0.12)*parte,j,zona);ZR.punto=null;
 }
@@ -253,9 +254,10 @@ function updVuelo(dt){
     if(h.e&&h.e.rival){s.a=false;s.m.visible=false;continue;} // duelo: el daño lo pone el servidor
     if(h.e){
       const x=p[0]+d[0]*h.t,y=p[1]+d[1]*h.t,z=p[2]+d[2]*h.t,e=h.e;
-      ZR.con=s.id;impacto(s.j,e,a,s.dmg,h.cabeza,s.v[0],s.v[2],x,y,z,h.zona,false,s.v[1]);
+      ZR.con=s.id;_clavaR=false;impacto(s.j,e,a,s.dmg,h.cabeza,s.v[0],s.v[2],x,y,z,h.zona,false,s.v[1]);
       if(a.zona)zonaCae(s,a,x,y,z,d,e);
-      if(a.recupera&&simRnd()<a.recupera&&!ZR.ajeno)clavar(e.x,e.y+0.12,e.z,[d[0],-1.4,d[2]],a.mun);
+      const vuelve=a.recupera&&simRnd()<a.recupera&&!ZR.ajeno,queda=!SIN_DIBUJO&&_clavaR&&(a.recupera||a.mun==="clavos")&&CLAVO.pone(e,s.id,s.v,vuelve?a.mun:"",s.m.geometry,s.m.material); // clavado en el cuerpo (clavado-vista.js)
+      if(vuelve&&!queda)clavar(e.x,e.y+0.12,e.z,[d[0],-1.4,d[2]],a.mun);
       s.a=false;s.m.visible=false;continue;
     }
     if(tope<L){
