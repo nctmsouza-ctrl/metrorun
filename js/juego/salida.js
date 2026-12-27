@@ -4,7 +4,8 @@
 "use strict";
 const SAL={t:0,metas:[],pide:0,lugares:[],lugT:0};
 const SALIDA=(()=>{const el=document.createElement("section");el.id="salida";el.hidden=true;el.setAttribute("aria-live","polite");stage.append(el);return el;})();
-function salidaNueva(){SAL.t=0;SALIDA.hidden=true;SAL.metas=[];SAL.pide=0;}
+const TRIUNFO=(()=>{const el=document.createElement("section");el.id="triunfo";el.hidden=true;stage.append(el);return el;})();
+function salidaNueva(){SAL.t=0;SALIDA.hidden=TRIUNFO.hidden=true;SAL.metas=[];SAL.pide=0;}
 
 /* ---- lo que falta poco ---- */
 const salLlevo=id=>(ciclo.alijo.stock[id]||0)+backpack.quantity(id);
@@ -74,31 +75,36 @@ function salTrae(antes){
 const salTraje=()=>{const k=habProxima(prog.voc,nivelTraje());if(k&&prog.trajes[prog.voc])return HAB[prog.voc][k].nombre+" con el traje en nivel "+HAB.nivel[k];const n=CONFIG.trajes.niveles.find(n=>n>nivelTraje());return n&&n-nivelTraje()<=VOL_.cierre.cerca?"Ropa nueva con el traje en nivel "+n:"";};
 // el nivel que daba esa XP juntada, para saber si en la salida se subió
 const salNivel=xp=>{let l=1;while(xp>=need(l))xp-=need(l++);return l;};
+// en dos tiempos: primero lo ganado, grande y al centro (TRIUNFO); después, a la derecha, por qué salir de nuevo (SALIDA)
 function salidaMuestra(d){
   const n=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e;};
   const cosas=(L,c)=>{const p=n("p","",c);for(const [id,q] of L){const o=n("em"),k=n("i");k.style.backgroundImage="url(img/objetos/"+id+".webp)";k.title=backpack.items[id].name;o.append(k);if(q>1)o.append(n("u","×"+q));p.append(o);}return p;};
-  const min=Math.max(1,Math.round(d.seg/60)),bar=n("div"),i=n("i"),falta=need(prog.lvl)-prog.xp,subio=prog.lvl>d.lvl;bar.append(i);
-  const pc=x=>clamp(x*100,0,100)+"%",va=pc(prog.xp/need(prog.lvl));i.style.width=va;i.animate([{width:subio?"0%":pc((prog.xp-d.xp-d.bono)/need(prog.lvl))},{width:va}],{duration:1300,delay:350,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"});
+  const min=Math.max(1,Math.round(d.seg/60)),falta=need(prog.lvl)-prog.xp,subio=prog.lvl>d.lvl,gana="+"+(d.xp+d.bono)+" XP";
+  // la línea va de un nivel al otro, como el recorrido del letrero del lugar, y se llena con lo de esta salida
+  const via=n("div","","via"),i=n("i"),pc=x=>clamp(x*100,0,100)+"%",va=pc(prog.xp/need(prog.lvl));i.style.width=va;via.append(i,n("b",prog.lvl),n("b",prog.lvl+1));
+  i.animate([{width:subio?"0%":pc((prog.xp-d.xp-d.bono)/need(prog.lvl))},{width:va}],{duration:1300,delay:500,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"});
   if(subio&&/^NIVEL/.test(toastEl.textContent))toastT=Math.min(toastT,0.1); // ya lo dice el cierre, en grande
-  const h=n("h3",subio?"Subiste a nivel "+prog.lvl:"De vuelta · "+min+" min",subio?"sube":"");h.append(n("strong","+"+(d.xp+d.bono)+" XP"));const L=[h,bar,n("small","Faltan "+falta+" para el nivel "+(prog.lvl+1)+(salTraje()?" · "+salTraje():""))];
-  if(d.trae.length)L.push(cosas(d.trae,"trae"));
+  TRIUNFO.replaceChildren(n("small","De vuelta en PM-01 · "+min+" min"),n("h2",subio?"Nivel "+prog.lvl:gana),via,n("span",(subio?gana+" · f":"F")+"altan "+falta+" para el nivel "+(prog.lvl+1)+(salTraje()?" · "+salTraje():"")));
+  if(d.trae.length)TRIUNFO.append(cosas(d.trae));
+  if(subio)[392,494,588,784].forEach((f,k)=>audLuego(()=>tone(f,f,0.5+k*0.15,"triangle",0.045),k*130));
   // un solo gancho grande, con su imagen: el dato de Rubén
-  const dt=datoCual(ciclo.alijo),tope=rachaTope(ciclo.alijo),M=SAL.metas,ya=M.find(m=>!m.k),m=M.find(m=>m.k>0);
+  const L=[],dt=datoCual(ciclo.alijo),tope=rachaTope(ciclo.alijo),M=SAL.metas,ya=M.find(m=>!m.k),m=M.find(m=>m.k>0);
   if(dt>=0){
     const g=n("article"),da=datoDa(ciclo.alijo,d.r);
     g.append(n("h4","Rubén te dejó un dato"),cosas(Object.entries(da)),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+Math.round(Math.hypot(CAJAS[dt].x-RESC_PM.x,CAJAS[dt].z-RESC_PM.z)/10)*10+" m"));L.push(g);
   }
   // la racha, a palotes como en el muro del baúl: cuántas van y qué dan
   const pal=n("p","","palotes"),q=n("span",d.r>1?d.r+" salidas seguidas":"Volviste entero");
-  for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));q.append(n("small","+"+Math.round(VOL_.racha.paga*d.r*100)+" % de XP, mejor botín y esto en el baúl"));pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));L.push(pal);
+  for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));q.append(n("small","+"+Math.round(VOL_.racha.paga*d.r*100)+" % de XP · tu regalo espera en el baúl"));pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));
   if(ya)L.push(n("p","Ya alcanza: "+ya.nombre));
   else if(m){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre.replace(/^Encargo/,"el encargo")+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
-  SALIDA.replaceChildren(...L);SALIDA.hidden=false;SAL.t=VOL_.cierre.dura;SAL.dice=dt>=0;
+  L.push(pal);
+  SALIDA.replaceChildren(...L);SALIDA.hidden=true;TRIUNFO.hidden=false;SAL.t=VOL_.cierre.dura;
 }
 // un cuadro (lo llama el bucle)
 function updSalida(dt){
   if(!started||!ciclo.on)return;
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
-  if(SAL.dice&&SAL.t>0&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){SAL.dice=false;datoDice();} // Rubén habla del dato justo cuando aparece
-  if(SAL.t>0&&!paused&&((SAL.t-=dt)<=0||ciclo.fuera)){SAL.t=0;SALIDA.hidden=true;}
+  if(!TRIUNFO.hidden&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){TRIUNFO.hidden=true;SALIDA.hidden=false;datoDice();} // Rubén habla del dato justo cuando aparece
+  if(SAL.t>0&&!paused&&((SAL.t-=dt)<=0||ciclo.fuera)){SAL.t=0;SALIDA.hidden=TRIUNFO.hidden=true;}
 }

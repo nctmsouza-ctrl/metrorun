@@ -7,32 +7,35 @@
 const GES_=CONFIG.primera.gestos;
 /* id: lo que se usa ("" nada) · t: s que lleva · pide, esp: lo que espera a que las manos se desocupen, y cuánto más · v: el arma se aparta, 0 a 1 · mano: cuánto manda el gesto en la izquierda
    lleva: del cinto (0) al antebrazo (1) · hunde: el inyector apretado · gira: vueltas de venda · venda: s que le quedan puesta */
-const GES={id:"",t:0,pide:"",esp:0,arma:"",v:0,mano:0,lleva:0,hunde:0,gira:0,venda:0,puesta:0,hizo:0,pierna:false,alza:0,boto:0};
-const GES_TIPO={medkit:"inyector",antidoto:"inyector",venda:"venda"};
+const gesNuevo=()=>({id:"",t:0,pide:"",esp:0,arma:"",v:0,mano:0,lleva:0,hunde:0,gira:0,venda:0,puesta:0,hizo:0,pierna:false,alza:0,boto:0}),GES=CUERPO.ges=gesNuevo(); // cada amigo lleva el suyo en K.ges (red-gestos.js)
+const gesParte=(G,id,arma,pierna)=>Object.assign(G,{id,pide:"",t:0,arma,lleva:0,hunde:0,gira:0,hizo:0,boto:0,alza:0,pierna:pierna&&GES_TIPO[id]==="inyector"});
+const RGES=GES,GES_TIPO={medkit:"inyector",antidoto:"inyector",venda:"venda"};
 // la llama la mochila al gastar algo (backpack.js, view.usado)
 function gestoPide(id){if(!SIN_DIBUJO&&GES_TIPO[id]&&!GES.id){GES.pide=id;GES.esp=GES_.espera;}}
 const _gesCorta=()=>st.inmovil||st.trepa!=null||!!CUERPO.bulto||!!AR.rec||AR.apunta||AR.apretado||AR.prep||AR.golpe>0||AR.golpeT>0||RT.desde<0.1||GES.id&&GES.arma!==AR.id||introCine();
 const _gesTramo=(t,a,b)=>suave(clamp((t-a)/(b-a),0,1));
 function updGesto(dt){ // cada cuadro, desde updArmas
   if(SIN_DIBUJO)return;
-  if(GES.venda>0)GES.venda-=dt;
   if(GES.pide&&!inventario?.abierto){
-    if(!_gesCorta()&&RT.desde>0.8&&!st.sliding&&st.flipT<=0){Object.assign(GES,{id:GES.pide,pide:"",t:0,arma:AR.id,lleva:0,hunde:0,gira:0,hizo:0,boto:0,alza:0,pierna:!FPC.on&&GES_TIPO[GES.pide]==="inyector"});sfx("mochila",{v:0.7});}
+    if(!_gesCorta()&&RT.desde>0.8&&!st.sliding&&st.flipT<=0){gesParte(GES,GES.pide,AR.id,!FPC.on);sfx("mochila",{v:0.7});}
     else if((GES.esp-=dt)<=0)GES.pide="";
   }
-  let v=0,corta=false;
+  gesAvanza(GES,dt,!!GES.id&&_gesCorta(),CUERPO,AR.apretado||AR.apunta||AR.rec);
+}
+function gesAvanza(GES,dt,corta,K,apura){
+  let v=0;if(GES.venda>0)GES.venda-=dt;
   if(GES.id){
-    corta=_gesCorta();GES.t+=dt;
+    GES.t+=dt;
     const T=GES_[GES_TIPO[GES.id]],t=GES.t,venda=GES_TIPO[GES.id]==="venda";
     v=t<T.fin-0.3?1:0;
     GES.lleva=_gesTramo(t,T.saca,T.llega)*(1-_gesTramo(t,T.suelta,T.fin));
     if(venda){GES.gira=T.vueltas*_gesTramo(t,T.llega-0.05,T.suelta);if(t>T.llega&&!corta){GES.venda=GES_.dura;GES.puesta=clamp(GES.gira/0.9,0.02,1);}}
     else GES.hunde=_gesTramo(t,T.llega,T.llega+0.09)*(1-_gesTramo(t,T.suelta-0.05,T.suelta+0.1));
-    if(!GES.hizo&&t>=T.llega+0.05&&!corta){GES.hizo=1;sfx("botiquin",{v:0.8});if(GES.pierna&&CUERPO.acc){const Q=ACC_.cura.tiron;muelleGolpe(CUERPO.acc.y,Q[0]);muelleGolpe(CUERPO.acc.x,-Q[1]);}
-      if(!venda){const M=RCFG.modelo;muelleGolpe(RT.y,-0.006*M);muelleGolpe(RT.rx,-0.02*M);}}
+    if(!GES.hizo&&t>=T.llega+0.05&&!corta){GES.hizo=1;if(K===CUERPO)sfx("botiquin",{v:0.8});if(GES.pierna&&K.acc){const Q=ACC_.cura.tiron;muelleGolpe(K.acc.y,Q[0]);muelleGolpe(K.acc.x,-Q[1]);}
+      if(!venda&&K===CUERPO){const M=RCFG.modelo;muelleGolpe(RT.y,-0.006*M);muelleGolpe(RT.rx,-0.02*M);}}
     if(corta||t>=T.fin)GES.id="";
   }
-  const k=1-Math.exp(-(v?11:AR.apretado||AR.apunta||AR.rec?30:13)*dt);
+  const k=1-Math.exp(-(v?11:apura?30:13)*dt);
   for(const q of ["v","mano"]){GES[q]+=(v-GES[q])*k;if(GES[q]<0.003)GES[q]=0;}
 }
 // el arma de la vista se baja y se cruza para dejar a la vista el antebrazo. La llama updFpArma antes del retroceso
@@ -52,12 +55,13 @@ function _gesMalla(que){ // inyector: a lo largo de z, con la punta hacia el me�
   const g=new THREE.Group();for(const [q,m] of G)g.add(new THREE.Mesh(q,m));g.userData.gesto=que;return g;
 }
 function _gesObjeto(K,ver,fp){
-  const L=K.gesObj||(K.gesObj={}),que=GES.id||K.gesQue;K.gesQue=que;
+  const GES=fp?RGES:K.ges;  const L=K.gesObj||(K.gesObj={}),que=GES.id||K.gesQue;K.gesQue=que;
   if(que&&!L[que]){const m=L[que]=_gesMalla(que);m.position.copy(K.agI);m.traverse(o=>{o.castShadow=!fp;});K.armL.wr.add(m);}
   for(const k in L){L[k].visible=ver&&k===que;L[k].scale.setScalar(fp?1:1.35);} // desde lejos, algo más grande: si no, no se ve
 }
 /* venda puesta: una faja que copia el contorno de la manga (o del protector) a esa altura del antebrazo, en el marco del codo */
 function _gesFaja(K,fp){
+  const GES=fp?RGES:K.ges;
   const clave=K.piel.map(m=>m?.geometry.uuid).join();
   if(K.fajaDe!==clave){
     K.fajaDe=clave;if(K.faja)K.faja.parent?.remove(K.faja),K.faja.geometry.dispose();
@@ -85,7 +89,7 @@ const _gesOrto=(v,n)=>v.addScaledVector(n,-v.dot(n)).normalize();
 function _gesMano(q,d,n,palma){const G=_ge;G.y.copy(d).negate();if(palma){G.x.copy(n).negate();G.z.crossVectors(G.x,G.y);}else{G.z.copy(n).negate();G.x.crossVectors(G.y,G.z);}return q.setFromRotationMatrix(G.M.makeBasis(G.x,G.y,G.z));}
 /* después de poner el arma: K son los brazos de la vista (fp) o el cuerpo. Todo en el marco del pecho */
 function gestoManos(K,fp){
-  if(!K||!K.ag||!K.agI)return;
+  const GES=fp?RGES:K?.ges;if(!K||!GES||!K.ag||!K.agI)return;
   if(GES.venda>0||K.faja)_gesFaja(K,fp);
   const w=GES.mano;if(!(w>0)){if(K.gesObj)_gesObjeto(K,false,fp);K.gesFi=K.gesFiR=undefined;return;}
   const G=_ge,Q=_aq,R=K.armR,I=K.armL,L=11*V,F=GES_[fp?"fp":"cuerpo"],venda=GES_TIPO[K.gesQue||GES.id]==="venda",T=fp?null:K.torso;
@@ -131,7 +135,7 @@ function _gesMuslo(K){ // cuánto sobresale la ropa del muslo izquierdo hacia do
   return _GES_MUSLO[c]={y:y0-O[1],r};
 }
 function _gesPierna(K,w){
-  const G=_ge,F=GES_.cuerpo,Z=F.pierna,T=GES_.inyector,t=GES.id?K.gesT=GES.t:K.gesT??T.fin,I=K.armL,U=_gesMuslo(K),th=K.legL.th;
+  const GES=K.ges,G=_ge,F=GES_.cuerpo,Z=F.pierna,T=GES_.inyector,t=GES.id?K.gesT=GES.t:K.gesT??T.fin,I=K.armL,U=_gesMuslo(K),th=K.legL.th;
   const a=_gesTramo(t,T.saca*0.7,Z.sube),b=Math.pow(clamp((t-Z.espera)/(T.llega-Z.espera),0,1),2.2),c=_gesTramo(t,T.suelta,T.suelta+Z.sale);
   GES.alza=b*(1-c);
   // el muslo, en el marco del pecho
@@ -146,6 +150,6 @@ function _gesPierna(K,w){
   const W=G.W.copy(K.agI).applyQuaternion(G.qc).multiplyScalar(-1).add(G.C),S=_hombro(K,I,-1,W,{},G.S),r=_brazoIK(K.torso,S,W,G.qc,AGARRE.POLO.L,K.gesFi);K.gesFi=r[0];_brazoPone(I,w);
   if(K.mano){K.mano.L.w*=1-w;MANOS.pide(K,-1,a<0.1||GES.boto?"abierta":"puno",w);}
   const ve=w>0.3&&a>0.03&&!GES.boto;_gesObjeto(K,ve,false);
-  if(ve&&GES.id&&t>=T.suelta+Z.bota){GES.boto=1;recSuelta(K.gesObj[GES.id],0.014,1.1);_gesObjeto(K,false,false);}
+  if(ve&&GES.id&&t>=T.suelta+Z.bota){GES.boto=1;recSuelta(K,K.gesObj[GES.id],0.014,1.1);_gesObjeto(K,false,false);}
   G.m.K=K;G.m.falta=Math.max(0,W.distanceTo(S)-2*11*V*0.999);G.m.pen=r[3];G.m.mun=r[1];
 }

@@ -99,12 +99,11 @@ function calHabla(e){
   const q=e.cu?t.replace("{n}",calNombre(e)).replace("{g}",calDe(e.ci)):t; // un llamado: la voz y después Rubén, que dice de dónde sale
   radio(q,q,CAL_GENTE,CAL_VOZ[e.k]||calNombre(e).toUpperCase());calRuben(CAL.dice["r_"+e.k],e);
 }
-// golpes de fierro contra fierro, por turnos a cada lado de la calle
+// golpes de fierro contra fierro, por turnos a cada lado de la calle: los da la más cercana de ese lado. Sin nadie ahí, no suena
 function calFierro(dt){
   const F=CALV.fierro,E=CAL.cerco;if(!F||(F.t-=dt)>0)return;
-  const a=F.a+(F.n%2?Math.PI:0),x=st.x+Math.cos(a)*24,z=st.z+Math.sin(a)*24,v=0.09;
-  for(const [f,g,s,q] of [[1340,1180,0.5,1],[2110,1990,0.32,0.5],[420,300,0.12,1.2]])tone(f*(F.n%2?0.86:1),g*(F.n%2?0.86:1),s,"triangle",v*q);
-  sfxPegaBala("muro",x,st.y+1,z,1);
+  const a=F.a+(F.n%2?Math.PI:0),q=enemies.filter(e=>e.hp>0&&e.pes&&(e.x-st.x)*Math.cos(a)+(e.z-st.z)*Math.sin(a)>0).sort((a,b)=>Math.hypot(a.x-st.x,a.z-st.z)-Math.hypot(b.x-st.x,b.z-st.z))[0];
+  if(q)audEn(q,110,v=>{for(const [f,g,s,k] of [[1340,1180,0.5,1],[2110,1990,0.32,0.5],[420,300,0.12,1.2]])tone(f*(F.n%2?0.86:1),g*(F.n%2?0.86:1),s,"triangle",0.12*v*k);sfx("clang",{v:0.8*v});});
   F.t=(E.aviso-0.8)/E.golpes*(0.8+Math.random()*0.4);if(++F.n>=E.golpes)CALV.fierro=null;
 }
 // un cuadro (lo llama el bucle)

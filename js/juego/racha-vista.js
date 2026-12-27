@@ -77,8 +77,10 @@ function rachaInstalar(){ // una vez, al crear las escenas
   const cv=RAV.cv=document.createElement("canvas");cv.width=1024;cv.height=640;RAV.tex=new THREE.CanvasTexture(cv);RAV.tex.anisotropy=8;RAV.tex.colorSpace=THREE.SRGBColorSpace;
   const p=new THREE.Mesh(new THREE.PlaneGeometry(2,1.25),new THREE.MeshStandardMaterial({map:RAV.tex,transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6}));p.position.set(0,1.42,-T.muro);p.receiveShadow=true;g.add(p);
   g.position.set(T.x,T.y,T.z);g.rotation.y=T.giro;scene.add(g);
-  USE.push({x:T.x,y:T.y+0.4,z:T.z,r:T.r,height:2.2,propia:true,mision:true,get txt(){return"TOMAR · "+nombreDe(rachaHay()||{}).toUpperCase();},si:()=>!st.pm&&!!rachaHay(),fn:rachaToma});
+  USE.push({x:T.x,y:T.y+0.4,z:T.z,r:T.lejos,height:2.2,propia:true,mision:true,get txt(){return"TOMAR · "+nombreDe(rachaHay()||{}).toUpperCase();},si:()=>!st.pm&&!!rachaHay()&&rachaMira(T),fn:rachaToma});
 }
+// a mano, o mirándolo desde la compuerta: si no se mira, manda la compuerta, para poder volver a entrar
+function rachaMira(T){const x=T.x-st.x,z=T.z-st.z,d=Math.hypot(x,z);return d<T.r||-(x*Math.sin(cam.yaw)+z*Math.cos(cam.yaw))>d*T.cono;}
 // un trazo de tiza: varias pasadas finas y corridas, con el grano del muro comiéndole pedazos
 function rachaTiza(c,a,b,azar){
   for(let k=0;k<11;k++){const j=()=>(azar()-0.5)*19;c.strokeStyle="rgba(228,225,212,"+(0.26+azar()*0.26)+")";c.lineWidth=9+azar()*13;c.beginPath();c.moveTo(a[0]+j(),a[1]+j());c.quadraticCurveTo((a[0]+b[0])/2+j()*1.4,(a[1]+b[1])/2+j(),b[0]+j(),b[1]+j());c.stroke();}
