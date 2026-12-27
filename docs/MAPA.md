@@ -36,7 +36,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 28 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 12 KB, 117 líneas
+## js/config-caras.js — 12 KB, 118 líneas
 _la cabeza de cada quien (js/juego/cabeza.js): origen (asi y afr, de 0 a 1; lo que falta es europeo) y rasgos c_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -80,9 +80,9 @@ _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pe
 _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 `NIEBLA_GLSL:5` `nieblaBorde:18`
 
-## js/core/render.js — 9 KB, 127 líneas
-_las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de cortarse en una línea_
-`ajustarRes:37` `elegirRes:43` `setRes:44` `LUZ_DIR:67` `SOM_A:69` `updShadow:70` `ENV_CITY:79`
+## js/core/render.js — 10 KB, 134 líneas
+_la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD encima y nada que hacer. Se recar_
+`ajustarRes:44` `elegirRes:50` `setRes:51` `LUZ_DIR:74` `SOM_A:76` `updShadow:77` `ENV_CITY:86`
 
 ## js/core/acabado.js — 6 KB, 49 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
@@ -1822,17 +1822,17 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:51` `applyAtmosphere:77` `attachActorsTo:102` `normalizeId:115` `register:120` `unregister:152` `resolveList:162` `getColliders:166` `queryBoxes:170` `getInteractables:185` `persistState:189` `runWithFade:204` `switchImmediate:228` `go:251` `respawn:259` `update:269` `addMetroCollider:332` `block:343` `buildMetroOnce:369`
 
-## js/core/red.js — 13 KB, 204 líneas
+## js/core/red.js — 14 KB, 206 líneas
 _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra e_
-`RED_LIBRES:13` `redMensaje:15` `redDireccion:24` `redInvitacion:32` `redConectar:41` `redGuardado:71` `redComenzar:75` `redInfo:99` `redCuadro:108` `redXP:148` `redEstado:157` `redPuertas:187` `redUsarTecla:194`
+`RED_LIBRES:13` `redMensaje:15` `RED_CLAVE:23` `redDireccion:26` `redInvitacion:34` `redConectar:43` `redGuardado:73` `redComenzar:77` `redInfo:101` `redCuadro:110` `redXP:150` `redEstado:159` `redPuertas:189` `redUsarTecla:196`
 
 ## js/juego/red-otros.js — 6 KB, 106 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:48` `otroMuestra:63` `updOtros:85`
 
-## js/juego/inicio-escena.js — 12 KB, 145 líneas
+## js/juego/inicio-escena.js — 12 KB, 148 líneas
 _lugar de cada vocación en el andén: x, z y cuánto se gira (0 = de frente a la cámara, que mira hacia -z)_
-`INI_X:143`
+`INI_X:146`
 
 ## js/juego/habilidades-libro.js — 10 KB, 103 líneas
 _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
