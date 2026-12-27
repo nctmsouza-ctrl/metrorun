@@ -9,7 +9,7 @@ const golpeDe=K=>K.golpe||(K.golpe={x:muelle(13,0.5),z:muelle(13,0.5),g:muelle(1
 const GOL_W={x:13,z:13,g:11,cx:9,cz:9,y:10};
 // cuánto tambalea, 0 a 1: con un golpe fuerte la mano izquierda se le va del arma y bracea para no caerse, y después la vuelve a tomar
 function golpeTambalea(K){
-  const G=K.golpe;if(!G||!G.hay||K.apuntaW>0.5)return 0;const T=GOLC.tambalea,k=clamp((G.k-T.desde)/(1-T.desde),0,1);
+  const G=K.golpe;if(!G||!G.hay||K.apuntaW>0.5||presoVa(K))return 0;const T=GOLC.tambalea,k=clamp((G.k-T.desde)/(1-T.desde),0,1);
   return Math.max(G.va,Math.min(1,k*1.6)*suave(clamp(G.t/T.entra,0,1))*(1-suave(clamp((G.t-T.queda)/T.sale,0,1))));
 }
 // lo empujaron hacia (dx,dz), en el mundo, con fuerza k de 0 a 1
