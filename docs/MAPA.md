@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 181 KB, 1620 líneas
+## js/config.js — 182 KB, 1625 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 12 KB, 87 líneas
+## js/config-volver.js — 12 KB, 90 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -897,12 +897,12 @@ _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza 
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 `CABEZA:8` `CABEZA_BAJA:9` `CABEZA_TIPO:10` `cabezaAbre:12` `CABEZA_PIEL:18` `cabezaPide:19` `cabezaPiel:26` `cabezaRasgos:29` `cabezaForma:34` `cabezaJunta:48` `cabezaAros:60` `cabezaPanuelo:68` `cabezaPone:106` `cabezaRef:142` `cabezaCierra:144` `cabezaRaices:152` `cabezaDe:159` `CAB_V:160` `cabezaParte:229` `cabezaMat:235` `cabezaViste:257`
 
-## js/juego/rejilla.js — 1 KB, 4 líneas
+## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 56 KB, 363 líneas
+## js/juego/cortes.js — 60 KB, 388 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `CAP:98` `capuchaBusca:99` `capuchaAlisa:105` `capuchaCinta:113` `capuchaCose:120` `filtrosBusca:128` `filtroRejilla:146` `lentesBusca:164` `lentesArma:173` `gorroFino:194` `corteGorro:278` `COLETA:309` `coletaViste:310` `CORTE_FLECO:315` `cortePone:316`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `CAP:98` `capuchaBusca:99` `capuchaAlisa:105` `capuchaCinta:113` `capuchaCose:120` `filtrosBusca:128` `filtroRejilla:146` `gomaBusca:164` `valvulaBusca:170` `valvulaArma:178` `lentesBusca:188` `lentesArma:197` `gorroFino:218` `corteGorro:303` `COLETA:334` `coletaViste:335` `CORTE_FLECO:340` `cortePone:341`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -1161,9 +1161,9 @@ _llamarada: dos planos cruzados a lo largo del cañón_
 _borde picado y claro, hoyo oscuro_
 `IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:40`
 
-## js/juego/efectos-sangre.js — 12 KB, 85 líneas
+## js/juego/efectos-sangre.js — 14 KB, 96 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
-`SANGRE:7` `TXR:16` `piso:37` `mancha:38` `muro:42` `salpica:46` `chorrea:60` `gotea:64` `charco:66` `tiro:69` `marca:72` `upd:73`
+`SANGRE:7` `TXR:16` `piso:46` `mancha:47` `muro:51` `salpica:56` `chorrea:71` `gotea:75` `charco:77` `tiro:80` `marca:83` `upd:84`
 
 ## js/juego/charcos.js — 3 KB, 40 líneas
 _gotas que saltan de (x,y,z) empujadas por (vx,vz). k: 0,3 paso lento, 1 carrera, 2 caída o jefe_
@@ -1469,9 +1469,9 @@ _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
 `jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:240`
 
-## js/core/red-comun.js — 9 KB, 113 líneas
+## js/core/red-comun.js — 9 KB, 114 líneas
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
-`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:95` `redAparicion:99` `redHuella:108`
+`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:96` `redAparicion:100` `redHuella:109`
 
 ## js/core/red-misiones.js — 13 KB, 170 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
@@ -1626,9 +1626,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 35 KB, 318 líneas
+## js/juego/golpes-vista.js — 36 KB, 321 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `da:67` `mana:92` `jefeHiere:96` `dobla:99` `latigo:115` `frente:120` `acusa:130` `secuela:135` `miembro:144` `duele:149` `encoge:154` `tres:164` `pose:173` `renguea:182` `jefeDobla:190` `cede:207` `repone:216` `cediendo:217` `empuja:223` `flaquea:228` `vence:230` `endereza:235` `corteDe:239` `vivo:240` `suelta:246` `arranca:261` `mocho:267` `trozoHuesos:268` `muere:274` `mochoCaido:281` `pedazos:288` `trozoPaso:296` `upd:304`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `da:67` `mana:93` `jefeHiere:97` `dobla:100` `latigo:116` `frente:121` `acusa:131` `secuela:136` `miembro:145` `duele:150` `encoge:155` `tres:165` `pose:176` `renguea:185` `jefeDobla:193` `cede:210` `repone:219` `cediendo:220` `empuja:226` `flaquea:231` `vence:233` `endereza:238` `corteDe:242` `vivo:243` `suelta:249` `arranca:264` `mocho:270` `trozoHuesos:271` `muere:277` `mochoCaido:284` `pedazos:291` `trozoPaso:299` `upd:307`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
@@ -1694,9 +1694,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 25 KB, 250 líneas
+## js/juego/pesadillas-vista.js — 25 KB, 251 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `pesTrae:29` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `pesVoz:112` `pesVoces:119` `PES_SON:127` `pesSuena:137` `pesTic:142` `pesImpacto:145` `pesEstalla:151` `PES_EXT:158` `pesUniones:159` `pesBase:170` `pesCae:176` `pesSeParte:202` `pesPasoCaido:205` `pesHuesosCaidos:221` `pesCaidos:234` `pesProbar:245`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `pesTrae:29` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `pesVoz:112` `pesVoces:119` `PES_SON:127` `pesSuena:137` `pesTic:142` `pesImpacto:145` `pesEstalla:152` `PES_EXT:159` `pesUniones:160` `pesBase:171` `pesCae:177` `pesSeParte:203` `pesPasoCaido:206` `pesHuesosCaidos:222` `pesCaidos:235` `pesProbar:246`
 
 ## js/juego/pesadillas-tactica-vista.js — 3 KB, 39 líneas
 _la: cuáles extremidades son los brazos · an: qué tan separadas van las manos con la carga · al: m de la carga _
@@ -1735,9 +1735,9 @@ _la muñeca, desde el pecho; el hombro acompaña_
 ## js/juego/pesadillas-horapunta-gente.js — 2 KB, 21 líneas
 `HORA_GENTE:3`
 
-## js/juego/pesadillas-gente.js — 5 KB, 48 líneas
+## js/juego/pesadillas-gente.js — 5 KB, 53 líneas
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
-`GENTE:5` `genteTrae:10` `genteUna:25` `genteEnOla:36`
+`GENTE:5` `genteTrae:10` `genteUna:25` `genteSusto:36` `genteEnOla:41`
 
 ## js/juego/pesadillas-horapunta-vista.js — 17 KB, 136 líneas
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
@@ -1807,13 +1807,17 @@ _instalada: sola, sobre su mesita o colgada del techo_
 _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 `ZMV:5` `zmInstalar:10` `ZM_DICE:20` `zmSuceso:21` `zmTexto:28` `updModos:36`
 
-## js/juego/pendientes-cosas.js — 22 KB, 161 líneas
+## js/juego/pendientes-cosas.js — 25 KB, 174 líneas
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_
-`pcUso:9` `pcCara:21` `pcUsoCaja:27` `pcPapel:36` `PC_IMP:42` `PEND_COSA:44` `pcFajo:125` `pcMesita:130` `pcRonda:132` `pcEspejo:139` `pcFotoEspejo:151` `pcCuna:153`
+`pcUso:9` `pcCara:21` `pcUsoCaja:27` `pcPapel:36` `PC_IMP:42` `PEND_COSA:49` `pcFajo:138` `pcMesita:143` `pcRonda:145` `pcEspejo:152` `pcFotoEspejo:164` `pcCuna:166`
 
 ## js/juego/pendientes-lugares.js — 22 KB, 136 líneas
 _plato de loza visto desde arriba: el filo azul gastado, dos saltaduras y el polvo de meses en el fondo_
 `plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `PEND_LUGAR:71` `pendLugarDe:132`
+
+## js/juego/pendientes-oficios.js — 22 KB, 122 líneas
+_un palo entre dos puntos_
+`poPalo:10` `poRueda:12` `poPlanchar:23` `poMostrador:33` `poBanco:43` `PEND_DEJA:52` `PO_MUEBLE:121`
 
 ## js/juego/pendientes-vista.js — 12 KB, 138 líneas
 _un mueble de los del juego, o los hechos aquí_
@@ -1862,6 +1866,10 @@ _las ventanas que miran a la plaza (norte y oriente), en coordenadas del juego: 
 ## js/juego/animita-vista.js — 9 KB, 58 líneas
 _dónde va cada vela en la repisa: [x, z, alto]. Las doce primeras caben sin tocarse; siempre las mismas, para q_
 `ANI:5` `ANI_SITIOS:8` `aniVela:9` `aniCasa:16` `aniPapeles:34` `animitaInstalar:39` `updAnimita:51`
+
+## js/juego/guirnalda-vista.js — 5 KB, 42 líneas
+_de 0 a 1: cuántas de las mejoras que se pueden hacer en la base ya están_
+`GUI:5` `guirnaldaVa:7` `guirnaldaTraza:9` `guirnaldaPalo:17` `guirnaldaInstalar:23` `guirnaldaPrende:34` `updGuirnalda:38`
 
 ## js/juego/recibe-caja.js — 5 KB, 56 líneas
 _cajón de tablas con dos asas de cuerda, la base en el origen_
@@ -2003,9 +2011,9 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:51` `applyAtmosphere:77` `attachActorsTo:102` `normalizeId:115` `register:120` `unregister:152` `resolveList:162` `getColliders:166` `queryBoxes:170` `getInteractables:185` `persistState:189` `runWithFade:204` `switchImmediate:228` `go:251` `respawn:259` `update:269` `addMetroCollider:332` `block:343` `buildMetroOnce:369`
 
-## js/core/red.js — 14 KB, 207 líneas
+## js/core/red.js — 14 KB, 208 líneas
 _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra e_
-`RED_LIBRES:13` `redMensaje:15` `RED_CLAVE:23` `redDireccion:26` `redInvitacion:34` `redSuya:43` `redConectar:45` `redOye:70` `redGuardado:76` `redComenzar:80` `redInfo:104` `redCuadro:113` `redXP:151` `redEstado:160` `redPuertas:190` `redUsarTecla:197`
+`RED_LIBRES:13` `redMensaje:15` `RED_CLAVE:23` `redDireccion:26` `redInvitacion:34` `redSuya:43` `redConectar:45` `redOye:70` `redGuardado:76` `redComenzar:80` `redInfo:104` `redCuadro:113` `redXP:152` `redEstado:161` `redPuertas:191` `redUsarTecla:198`
 
 ## js/core/red-vuelve.js — 4 KB, 74 líneas
 _usos: lo que hice y no sé si llegó, [número del comando con que viajó, acciones]_
@@ -2066,7 +2074,7 @@ _una misión grande que está aquí mismo manda sobre la que se sigue, si esa qu
 _las filas que faltan se ven apagadas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:24` `caja:33` `pieza:34` `piezaOtra:44` `dibujarBandeja:54` `ranura:67` `dibujar:78` `marcar:110` `DATOS:126` `DATOS_CH:127` `comparar:128` `fichar:146` `ayuda:173` `avisar:184` `pasar:188` `tomarTodo:201` `usar:208` `dejar:215` `ordenar:222` `tomar:223` `suelta:224` `girar:225` `poner:233` `arrastrar:266` `fabricar:314` `cursorEn:317` `mover:325` `aceptar:357` `FLECHAS:370` `mando:389`
 
-## js/core/bucle.js — 9 KB, 147 líneas
+## js/core/bucle.js — 9 KB, 148 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
 `saveSession:8` `openBackpack:21` `closeBackpack:31` `prepararRefugio:71` `CUADRO_MUNDO:89` `CUADRO_VISTA:90` `frame:91`
 

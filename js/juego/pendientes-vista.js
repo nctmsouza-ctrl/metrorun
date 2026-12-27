@@ -28,7 +28,7 @@ const pendMalla=c=>{const g=new THREE.Group();PEND_COSA[c](g);return g;};
 // un mueble de los del juego, o los hechos aquí
 function pendMueble(prop){
   const g=new THREE.Group();
-  if(prop==="mesita")pcMesita(g);else if(prop==="escritorio")plEscritorio(g);else if(prop==="cuna")g.palos=pcCuna(g);
+  if(prop==="mesita")pcMesita(g);else if(prop==="escritorio")plEscritorio(g);else if(PO_MUEBLE[prop])PO_MUEBLE[prop](g);else if(prop==="cuna")g.palos=pcCuna(g);
   else if(prop&&hasModel("prop_"+prop)){const o=new THREE.Mesh(...muebleGLB("prop_"+prop));o.castShadow=o.receiveShadow=true;g.add(o);}
   return g;
 }
@@ -47,7 +47,7 @@ function pendMonta(q){
     const g=pendMueble(s.prop),c=cosa&&pendMalla(cosa);if(c){const e=s.en;if(e){c.position.set(e[0],e[1]??pendEncima(g,e[0],e[2]),e[2]);c.rotation.x=e[3];if(e[4])c.scale.setScalar(e[4]);}else c.position.y=pendEncima(g);g.add(c);}
     if(s.al){const m=pendMueble(s.al.prop);m.position.x=s.al.x;g.add(m);}
     pendPon(g,s);o.todo.push(g);return{g,c,alto:c?c.position.y+0.12:1};};
-  o.deja=en(q.deja,q.cosa);o.iba=en(q.iba,q.modo==="arma"||q.modo==="cual"?null:q.cosa);o.luz=pendLugarDe(q,o.iba.g); // lo de alrededor, después de medir dónde queda la cosa
+  o.deja=en(q.deja,q.cosa);PEND_DEJA[q.id]?.(o.deja.g,o.deja.c);o.iba=en(q.iba,q.modo==="arma"||q.modo==="cual"?null:q.cosa);o.luz=pendLugarDe(q,o.iba.g); // lo de alrededor, después de medir dónde queda la cosa
   if(q.modo==="ronda")o.luces=q.puntos.map((s,i)=>{const g=new THREE.Group(),l=pcRonda(g,i+1);o.todo.push(pendPon(g,s));return l;});
   if(q.modo==="junta")o.fajos=q.puntos.map((s,i)=>{const g=new THREE.Group();pcFajo(g);o.todo.push(pendPon(g,{...s,giro:i*1.7}));return g;});
   if(q.modo==="carga")o.suelo=pendPon(pendMalla(q.cosa),{x:0,y:0,z:0});

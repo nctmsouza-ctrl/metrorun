@@ -13,6 +13,12 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #flash{position:absolute;inset:0;--x:50%;--y:50%;--de:0;background:radial-gradient(ellipse 75% 75% at var(--x) var(--y),rgba(96,6,8,calc(.9*var(--de))),transparent),radial-gradient(transparent 45%,rgba(110,10,14,.5));opacity:0;pointer-events:none}
 #sceneFade{position:absolute;inset:0;z-index:50;background:#050605;opacity:0;pointer-events:none;transition:opacity .18s ease}
 #sceneFade.on{opacity:1}
+/* al entrar con la calle a medio preparar (puertaEntrada, puerta.js). La línea se mueve con transform: sigue andando aunque la página se detenga un momento */
+#sceneFade p{display:none;position:absolute;left:0;right:0;bottom:18%;margin:0;text-align:center;font:500 1.9em/1.2 var(--letrero);color:var(--papel)}
+#sceneFade i{display:block;width:11em;height:.12em;margin:.8em auto 0;overflow:hidden;background:var(--linea)}
+#sceneFade i::before{content:"";display:block;width:30%;height:100%;background:var(--ocre);animation:entraAnda 1.5s ease-in-out infinite alternate}
+#sceneFade.entra{z-index:28;opacity:1;transition:none}#sceneFade.entra p{display:block}
+@keyframes entraAnda{to{transform:translateX(234%)}}
 .dn{position:absolute;left:0;top:0;z-index:6;will-change:transform;font-weight:700;font-size:1.5em;pointer-events:none;text-shadow:1px 1px 0 #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-50%)}
 #stage:has(>#start:not([style*=none]))>:is(#cross,#pega,#mm,#mmLugar,#uf,#skills,#help,#keys,#toast,#radio){visibility:hidden!important}
 /* con una ventana abierta (hud.js): fuera la mira y lo que quedaría asomado por los bordes */

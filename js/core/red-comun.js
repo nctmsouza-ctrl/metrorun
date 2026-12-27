@@ -24,7 +24,7 @@ function vocInfo(id){
 const jugadorNombre=j=>j.nombre||"Jugador "+j.id;
 /* ---- comandos: lo que el jugador aprieta en un paso de 1/60 s ----
    [número, ix, iz, botones, giro de cámara, usar]   usar: 0 nada · n botón E del punto USE[n-1] · -n botón Q del mismo · PU_BASE o más: puerta (puertas.js) */
-const RED_BOT={salto:1,saltoSost:2,desliza:4,deslizaSost:8,sprint:16,fp:32,reinicio:64,apunta:128,sigilo:256,camina:512,recarga:1024};
+const RED_BOT={salto:1,saltoSost:2,desliza:4,deslizaSost:8,sprint:16,fp:32,reinicio:64,apunta:128,sigilo:256,camina:512,recarga:1024,tapado:2048};
 const _rinp={};
 // valores que deciden el movimiento: el servidor se los manda a su dueño y el navegador los compara con lo que predijo
 const RED_FIS=["x","y","z","vx","vy","vz","face","coyote","buffer","airJumps","dashes","dashT","dashCd","slideT","wallT","wallNx","wallNz",
@@ -41,7 +41,7 @@ function redLeer(s,num,log){let b=0;log.forEach((k,i)=>{if(s[k])b|=1<<i;});const
 function redPoner(s,num,log,a){num.forEach((k,i)=>{s[k]=a[i];});const b=a[num.length];log.forEach((k,i)=>{s[k]=!!(b&1<<i);});s.trepa=s.trF>0?s.trA:null;}
 function redComandoValido(c){
   return Array.isArray(c)&&c.length===6&&c.every(Number.isFinite)&&Number.isInteger(c[0])&&Math.abs(c[1])<=1&&Math.abs(c[2])<=1&&
-    Number.isInteger(c[3])&&c[3]>=0&&c[3]<2048&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&(Math.abs(c[5])<=USE.length||trepaComando(c[5])||c[5]===EMBESTIDA||c[5]===CUERDA||c[5]===QUIEBRE||ganchoComando(c[5])||c[5]>=PM_USO&&c[5]<PM_USO+PMR.pasos.length||puertaComandoValido(c[5]));
+    Number.isInteger(c[3])&&c[3]>=0&&c[3]<4096&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&(Math.abs(c[5])<=USE.length||trepaComando(c[5])||c[5]===EMBESTIDA||c[5]===CUERDA||c[5]===QUIEBRE||ganchoComando(c[5])||c[5]>=PM_USO&&c[5]<PM_USO+PMR.pasos.length||puertaComandoValido(c[5]));
 }
 // a dónde lleva un punto de uso (ascensor, puerta): null si no mueve a nadie (por ejemplo, si solo da un aviso).
 // Sin corriente en la Torre, ["hueco", piso]: se trepa (torre-mover.js).
@@ -77,6 +77,7 @@ function redPasoYa(j,c,dt){
   _rinp.slidePressed=!!(b&RED_BOT.desliza);_rinp.slideHeld=!!(b&RED_BOT.deslizaSost);
   _rinp.sprintHeld=!!(b&RED_BOT.sprint);_rinp.sigilo=!!(b&RED_BOT.sigilo);_rinp.camina=!!(b&RED_BOT.camina);_rinp.reset=!!(b&RED_BOT.reinicio)&&!s.inmovil&&!(j.sala?j.sala.mundo.duelo:enRed&&red.duelo);
   if(b&RED_BOT.apunta)s.aimT=0.15;else if(s.aimT>0)s.aimT=Math.max(0,s.aimT-dt); // disparando o apuntando, el cuerpo mira hacia la cámara
+  if(b&RED_BOT.tapado&&!j.sala?.mundo.duelo&&(j.tapado=(j.tapado||0)+dt)<CONFIG.red.tapado)s.invuln=Math.max(s.invuln||0,1); // recién entró y todavía ve negro (puertaEntrada): nadie lo golpea
   s.recT=b&RED_BOT.recarga&&!s.inmovil?(s.recT||0)+dt:0;
   if(torreMover(s,dt,_rinp,j.vocacion||prog.voc))return;
   physics(dt,_rinp,j);
