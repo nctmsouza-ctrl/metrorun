@@ -210,7 +210,7 @@ function pesCae(e,fuerza=1,solo){
   for(let i=0;i<n;i++){const [a,b]=C.eje[i];c.b0.push(a>=0&&b>=0?pesBase(new THREE.Quaternion(),c.P,i,a,b).invert():null);c.d0.push(a>=0&&b<0?new THREE.Vector3(c.P[a*3]-c.P[i*3],c.P[a*3+1]-c.P[i*3+1],c.P[a*3+2]-c.P[i*3+2]).normalize():null);}
   PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();
   if(solo){const de=new Set();K.h[solo].traverse(o=>de.add(o));const r=V.idx[PESP[e.pes.k].raiz];c.her=m.her&&m.her.slice();c.sin=new Map();for(let i=0;i<n;i++)if(!de.has(K.B[i])&&i!==r)c.sin.set(i,r);GOLPE.arranca(c,K,solo);pesHuesosCaidos(c);}
-  else{GOLPE.muere(e,c);pesHuesosCaidos(c);pegaMuere(e,c);}
+  else{GOLPE.muere(e,c);pesHuesosCaidos(c);pegaMuere(e,c);CLAVO.muere(e,c);}
   SANGRE.salpica(e.x,e.y+(e.air||0)+e.h*0.55,e.z,hx,0.4,hz,1.3,CONFIG.sangre.oscura);
 }
 // los Apretados se parten: el del medio cae muerto donde estaba (las mitades ya se corrieron a los lados). Lo llama pesAnima antes de esconderlo
