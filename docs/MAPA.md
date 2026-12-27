@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 172 KB, 1569 líneas
+## js/config.js — 174 KB, 1579 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1090,9 +1090,9 @@ _parte un golpe. carga: 0 (normal) a 1 (a tope)_
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
 `RCFG:9` `RDATO:12` `muelleAnda:22` `RT_MUELLES:43` `retroLimpia:44` `retroTiro:53` `retroGolpe:79` `retroPega:83` `retroAnda:94` `retroVaiven:121` `retroRespira:142` `retroCamara:148` `retroVista:154` `retroCuerpo:167`
 
-## js/juego/dano-vista.js — 3 KB, 37 líneas
-_d: vida que quitó_
-`DANO:6` `danoBusca:8` `danoSiente:19` `danoAnda:34` `danoCamara:36`
+## js/juego/dano-vista.js — 5 KB, 52 líneas
+_cómo pegó (corta, tira, aplasta, levanta, grito o empuja), por lo que estaba haciendo. Si ya volvió a la calma_
+`DANO:6` `DAN_MODO:7` `danoBusca:9` `danoModo:22` `danoSiente:24` `danoAnda:47` `danoCamara:51`
 
 ## js/juego/personajes-pelea.js — 5 KB, 55 líneas
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · al: _
