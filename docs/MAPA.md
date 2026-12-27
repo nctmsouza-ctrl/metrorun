@@ -23,7 +23,7 @@ _dónde se instalan las de cada zona, y cómo se dice_
 ## js/config-volver.js — 10 KB, 76 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
-## js/config-pendientes.js — 15 KB, 127 líneas
+## js/config-pendientes.js — 16 KB, 127 líneas
 _números de cada modo_
 
 ## js/config-encargos.js — 7 KB, 61 líneas
@@ -1803,6 +1803,10 @@ _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 ## js/juego/pendientes-cosas.js — 22 KB, 161 líneas
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_
 `pcUso:9` `pcCara:21` `pcUsoCaja:27` `pcPapel:36` `PC_IMP:42` `PEND_COSA:44` `pcFajo:125` `pcMesita:130` `pcRonda:132` `pcEspejo:139` `pcFotoEspejo:151` `pcCuna:153`
+
+## js/juego/pendientes-lugares.js — 22 KB, 136 líneas
+_plato de loza visto desde arriba: el filo azul gastado, dos saltaduras y el polvo de meses en el fondo_
+`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `PEND_LUGAR:71` `pendLugarDe:132`
 
 ## js/juego/pendientes-vista.js — 12 KB, 138 líneas
 _un mueble de los del juego, o los hechos aquí_
