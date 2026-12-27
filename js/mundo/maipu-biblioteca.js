@@ -7,7 +7,7 @@
 const BB={X:184.92,Z:-176.99,ANG:0.08,W:40.6,L:14.2,Y:0.2,techo:{L:14.2,ye:4.4,yc:6.8,vuelo:0.45},
   VENT:[3.6,12.4,22.8].map(a=>[a,1.8,1.1,3.35]),OSC:[36,1.8,1.1,3.35],PUERTAS:[8,18.4,31.6].map(a=>[a,1.9,0.2,3.2]),PON:[[3,2,1.1,3.4],[6.6,2.3,0.25,3.6],[10.9,3,1.05,3.75]],
   HUECO:[29.5,3,37.5,12.2],LECT:16,HALL:27.2};
-const BBC={estante:C3(0xb4b2ac),estanteO:C3(0x84827c),alfombra:C3(0x585060),lima:C3(0x9aa528),azul:C3(0x1d3a5e),silla:C3(0x1e2a44),amarillo:C3(0xd8a416),libros:[0xa33a2c,0x2d4f78,0xd2cdbd,0x2c5a44,0xc79a34,0x4a3550,0x22252a,0xb9b3a2,0x7c2f35,0x3a7a86].map(C3)};
+const BBC={estante:C3(0xb4b2ac),estanteO:C3(0x84827c),alfombra:C3(0x585060),lima:C3(0x9aa528),azul:C3(0x1d3a5e),silla:C3(0x1e2a44),amarillo:C3(0xd8a416),libros:[0x4c1f1a,0x1c2a3a,0xa39a82,0x22332a,0x62472a,0x2c2632,0x19191b,0x92876a,0x451a1e,0x39404a].map(C3)};
 function bibliotecaConstruir(){
   orEdificio({id:0,x:BB.X,z:BB.Z,ang:BB.ANG,W:BB.W,L:BB.L,alto:BB.techo.yc,kind:"ofi",fuera:bbFuera,lejos:bbLejos,dentro:bbDentro,dia:x=>x>213?0.8:0.5,
     botin:[{id:"bb-meson",rotulo:"MESÓN",a:9.6,b:1.5,y:BB.Y,tabla:"civic"},{id:"bb-ninos",rotulo:"SALA INFANTIL",a:26.1,b:1.3,y:BB.Y,tabla:"civilian"}]});
