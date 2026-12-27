@@ -208,7 +208,7 @@ function cabezaMat(g,id,k){
   normal=normalize(normal+trM*(f.xyz*.13+h.xyz*.09));trE=${E};cvCarne=${P.fuerza.toFixed(3)};cvGrasa=${P.grasa.toFixed(3)}*(.75+h.w);
   cabPiel(diffuseColor.rgb,normal,-vViewPosition);cvGrasa*=cabPe;caPiel(diffuseColor.rgb,roughnessFactor,normal,cvGrasa,ojP,trM);cvCarne*=.25+.75*cabPe;diffuseColor.rgb=pielTono(diffuseColor.rgb);}`:`trE=${E};if(cabResto(diffuseColor.rgb,roughnessFactor,normal,trM,vViewPosition)){if(caP.w<7.5)totalEmissiveRadiance=vec3(0.);cvCarne=ojB>0.||caP.w>4.5&&caP.w<6.5?0.:.2*(1.-ojB);}
  trE=mix(trE,1.,ojB);if(ojB<=0.)diffuseColor.rgb=pielTono(diffuseColor.rgb);`))
-      .replace("vec3 totalDiffuse =","reflectedLight.directSpecular*=trE;reflectedLight.indirectSpecular*=trE;\nvec3 totalDiffuse =")).replace("vec3 totalDiffuse =",(piel?"":OJO_SUMA)+"vec3 totalDiffuse =");};
+      .replace("vec3 totalDiffuse =","reflectedLight.directSpecular*=trE;reflectedLight.indirectSpecular*=trE;\nvec3 totalDiffuse =")).replace("vec3 totalDiffuse =",(piel?"reflectedLight.directSpecular*=.1+.9*smoothstep(-.8,-.15,normalize(trN).y);reflectedLight.directSpecular/=1.+1.4*max(reflectedLight.directSpecular.r,max(reflectedLight.directSpecular.g,reflectedLight.directSpecular.b)); // lo que mira al suelo no brilla (una luz de atrás dejaba blanco bajo el mentón) y la frente no destella como plástico\n":OJO_SUMA)+"vec3 totalDiffuse =");};
   m.customProgramCacheKey=()=>"cabeza "+k;return m;
 }
 // cuelga las dos partes del cuerpo K en su malla m; devuelve las mallas (peloViste, caras.js, las esconde de lejos)
