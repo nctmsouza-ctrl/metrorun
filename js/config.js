@@ -167,8 +167,8 @@ const CONFIG = {
         [0.8, 0.7, 0.8, 0.3, 0.3, -0.25, -0.15, 0.5, 0.6, 0.6, 0.7, 0.1], [1, 0.75, 1.1, 0.5, 0.95, -0.35, -0.2, 0.3, 0.7, 0.4, 0.8, 0.2]] },
     /* pararse del suelo. dura: s · vuelve, junta: parte de eso en que la cadera y los miembros dejan la postura de tendido · mano: dónde apoya la izquierda (al lado, y adelante según si estaba de espaldas o boca abajo) · pose, por momento: pierna izq (muslo, rodilla, tobillo, punta), der (muslo, rodilla, tobillo), tronco,
        giro del pecho, brazo izq (hombro, codo, abierto), der (hombro, codo), cara */
-    alza: { dura: 1.2, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34],
-      espalda: { vuelve: 0.72, suelta: 0.52, brazo: 0.42, ladea: 0.42 }, punta: 0.24, quiebra: 1, // desde de espaldas: hasta qué parte endereza la cadera y se apoya en la mano · m a los que el brazo ya carga · rad que se ladea la cintura para cargarlo · punta, quiebra: m sobre el suelo a los que queda la punta del arma, y rad que dobla la muñeca para eso
+    alza: { dura: 1.2, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, // pierna: rad/s que gira como mucho
+      espalda: { vuelve: 0.72, suelta: 0.52, brazo: 0.42, ladea: 0.42 }, punta: 0.24, cae: 0.64, frente: 0.45, quiebra: 1.15, // cae: lo más que apunta al suelo (1: vertical) · frente: cuánto se endereza hacia adelante · desde de espaldas: hasta qué parte endereza la cadera y se apoya en la mano · m a los que el brazo ya carga · rad que se ladea la cintura para cargarlo · punta, quiebra: m sobre el suelo a los que queda la punta del arma, y rad que dobla la muñeca para eso
       pose: [[0, 1.6, 2.45, 0.3, 0.3, 1.9, 2.45, 0.35, -0.75, 0.45, 1.15, 0.3, -0.45, 0.9, 0.9, 0.35], [0.22, 1.45, 2.4, 0.2, 0.4, 1.85, 2.35, 0.35, -0.85, 0.4, 1.3, 0.15, -0.4, 0.95, 0.8, 0.5],
         [0.42, 0.1, 1.62, -0.4, 0.6, 1.5, 1.6, 0.1, -0.95, 0.2, 1.15, 0.15, -0.25, 1.0, 0.7, 0.6], [0.7, 0.45, 1.35, -0.3, 0.7, 1.4, 1.42, 0, -0.85, 0, 0.75, 0.5, -0.2, 0.85, 0.75, 0.55],
         [0.86, 0.35, 0.8, 0.1, 0.4, 0.75, 0.85, 0.1, -0.45, -0.1, 0.35, 0.5, -0.15, 0.5, 0.7, 0.35], [1, 0, 0.05, 0, 0, 0.05, 0.1, 0, 0, 0, 0.1, 0.3, -0.1, 0.1, 0.3, 0]] },
@@ -180,7 +180,7 @@ const CONFIG = {
     /* reanima: anda, corre: m/s hasta el caído, y lejos: m desde donde corre · mira: m desde donde va mirando el camino · parte, frena: m/s² · gira: qué tan rápido se da vuelta */
     reanima: { mira: 0.9, anda: 2.2, corre: 3.6, lejos: 1.2, parte: 14, frena: 7, gira: 9, tronco: [0.33, 0.2], baja: 1.4,
       escucha: { cada: 2.9, dura: 0.95, pasa: 0.26, cuello: 0.27, apoya: 0.42, alza: 0.3, dobla: 0.2, gira: 0.4, ladea: 0.3, cara: 0.75 } }, // tronco: rad doblado y cuánto más en cada empujón · baja: lo que baja la cadera (en 1/22 de pierna) · escucha: cada cuántos s deja de empujar para buscarle el pulso y ver si respira, cuánto dura, m de la mano al cuello y cuánto baja por cada uno, y rad del tronco y la cara (alza: la levanta, para que el pelo no le caiga encima)
-    cae: { canon: 1, desde: 5, hasta: 11, hondo: [0.6, 1.3], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
+    cae: { canon: 1, desde: 5, hasta: 11, hondo: [0.75, 1.35], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
       corriendo: { caida: 1.5, hondo: 0.085, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
   },
 
@@ -197,6 +197,9 @@ const CONFIG = {
     respira: 0.028,        // rad: cuánto se mueve el pecho al respirar
     hondo: 0.085,            // m que baja como mucho la cadera al frenar de una carrera (después, lo que ceden las rodillas al plantarse)
     frena: 5,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
+    // al frenar corriendo: m/s desde los que clava un pie adelante (nada y del todo) · m que lo adelanta y que deja atrás el otro · m que baja la cadera · s que aguanta ya detenido y que tarda en soltar · m de más que levanta el pie al juntarlos
+    clava: { desde: [2.5, 4.5], largo: 0.3, atras: 0.13, baja: 0.02, queda: 0.12, sale: 0.14, alza: 0.05,
+      cae: { k: [0.55, 0.85], abre: 0.09, mas: 0.12 } }, // al caer de un salto parado: cuánto de lo anterior, de la caída suave a la fuerte · m que abre cada pie · s que aguanta de más
     asienta: 0.09,         // cuánto se mece el cuerpo al terminar de frenar (0: queda tieso)
     // un paso para acomodarse: con cuánto giro (rad) o distancia (m) lo da, cuánto espera quieto para acomodarse por menos (acomoda), cuánto dura (s; frena: mientras frena fuerte) y cuánto se levanta (m)
     paso: { giro: 0.6, lejos: 0.16, acomoda: 0.35, espera: 0.25, dura: 0.24, frena: 0.13, alza: 0.06, maxGiro: 0.95, max: 0.5 }
