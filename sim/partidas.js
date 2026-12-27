@@ -240,7 +240,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
   // cada parte del paso va cuidada: si una misión se cae, queda en fallas.log y la partida sigue. Antes se cerraba el servidor entero, con todas las salas
   function pasoSala(M, sala) {
     const cuida = (que, f) => registro.cuida('servidor, ' + que, f);
-    if (sala.jugadores.length === 1 && sala.jugadores[0].pausa) return; // solo y en pausa: el mundo espera
+    if (sala.jugadores.every(j => j.pausa || j.ausente)) return; // solo y en pausa: el mundo espera (un compañero al que se le cortó no cuenta)
     if (sala.jugadores.every(j => j.ausente || mudo(j))) return;
     sala.paso++;
     cuida('poner misiones', () => M.misionesPoner(sala.mundo, FIX));
