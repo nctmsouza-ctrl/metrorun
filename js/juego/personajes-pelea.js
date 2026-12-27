@@ -13,12 +13,12 @@ function peleaGolpe(Q,u){
   return [0,1,2].map(i=>lerp(C.alza[i]*up,C.pega[i],ba)*va);
 }
 function peleaAnda(s,hv,dt,K){
-  const F=firDe(K),I=K.arma&&ARMAS3D.INFO[K.arma],pega=!!I&&I.tipo==="golpe"&&!I.lanzable&&K.golpeK>0,apunta=(s.aimT>0||K.carga)&&!!I&&I.tipo!=="golpe"||K.recargando>0&&hv<2;
+  const F=firDe(K),I=K.arma&&ARMAS3D.INFO[K.arma],pega=!!I&&I.tipo==="golpe"&&K.golpeK>0,apunta=(s.aimT>0||K.carga)&&!!I&&I.tipo!=="golpe"||K.recargando>0&&hv<2;
   const libre=s.onGround&&!s.sliding&&!s.inmovil&&!K.libre&&!K.bulto&&!K.gesto&&s.trepa==null&&!(s.flipT>0)&&!(s.dashT>0)&&!(s.skidT>0)&&!(K.caeW>0||K.reW>0);
   F.t=pega||apunta?0:F.t+dt;
   const on=libre&&F.t<PLA_.queda?1:0,va=(n,a,v)=>{F[n]+=(a-F[n])*(1-Math.exp(-v*dt));};
   va("w",on,on?PLA_.entra:libre?PLA_.sale:16);va("q",1-suave(clamp((hv-0.3)/1.7,0,1)),16);if(F.t<PLA_.queda)va("ap",I&&I.tipo!=="golpe"?1:0,14);
-  const c=pega&&libre?peleaGolpe(K.golpeQ||PEG.derecha,K.golpeK):[0,0,0],k=1-Math.exp(-(pega?42:9)*dt);
+  const c=pega&&libre?I.lanzable?lanzaCadera(K.golpeK):peleaGolpe(K.golpeQ||PEG.derecha,K.golpeK):[0,0,0],k=1-Math.exp(-(pega?42:9)*dt);
   for(let i=0;i<3;i++)F.c[i]+=(c[i]-F.c[i])*k;
 }
 function peleaPone(s,K){

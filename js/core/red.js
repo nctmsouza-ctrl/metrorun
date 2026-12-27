@@ -19,6 +19,8 @@ function redMensaje(t,mal=false){
 }
 
 /* ---- conexión ---- */
+// clave del anfitrión en el servidor de internet: se abre una vez con #clave=... y queda guardada en este navegador. Va tras # para que no viaje en la dirección, y se borra de ahí para que no salga al copiarla
+const RED_CLAVE=(()=>{try{const c=/^#clave=(.+)$/.exec(location.hash)?.[1];if(c){localStorage.setItem("cv_clave",decodeURIComponent(c));history.replaceState(null,"",location.pathname+location.search);}return localStorage.getItem("cv_clave")||"";}catch(e){return"";}})();
 // de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve.
 // Con https (túnel de Cloudflare) va cifrado (wss) y sin puerto; con una IP a secas se supone el 3000 de npm start.
 function redDireccion(texto){
@@ -46,7 +48,7 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
   red.ws=ws;red.vocacion=vocacion;red.intro=modo==="crear"&&!duelo&&introVa(continuar);
   // 15 s contados de a uno: al pulsar Entrar la página se pega mientras prepara los dibujos, y ese rato no es culpa del servidor
   let espera=0;const sinRespuesta=setInterval(()=>{if(ws.readyState!==0)clearInterval(sinRespuesta);else if(++espera>=15){clearInterval(sinRespuesta);if(!enRed&&red.ws===ws)ws.close();}},1000);
-  ws.onopen=()=>{clearInterval(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,nombre:prog.nombre,traje:trajeMio(),trajes:prog.trajes,base:prog.base,codigo,huella:redHuella(),...(red.intro?{intro:1}:{}),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(modo==="crear"&&!duelo&&calPide()?{calle:calPide()}:{}),...(PJ.en?{inf:PJ.en.inf,arm:PJ.en.arm}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
+  ws.onopen=()=>{clearInterval(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,...(modo==="crear"&&RED_CLAVE?{clave:RED_CLAVE}:{}),lvl:prog.lvl,xp:prog.xp,vocacion,nombre:prog.nombre,traje:trajeMio(),trajes:prog.trajes,base:prog.base,codigo,huella:redHuella(),...(red.intro?{intro:1}:{}),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(modo==="crear"&&!duelo&&calPide()?{calle:calPide()}:{}),...(PJ.en?{inf:PJ.en.inf,arm:PJ.en.arm}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="e"){if(enRed)redEstado(m);}
@@ -126,6 +128,7 @@ function redCuadro(dt,inp){
       b|=(pendSalto?B.salto:0)|(inp.jumpHeld?B.saltoSost:0)|(pendDesliza?B.desliza:0)|(inp.slideHeld?B.deslizaSost:0)|(inp.sprintHeld?B.sprint:0)|(inp.sigilo?B.sigilo:0)|(inp.camina?B.camina:0);
     }
     if(red.reinicio)b|=B.reinicio;
+    if(AR.rec)b|=B.recarga;
     if(ZR.mira>0){b|=B.apunta;ZR.mira-=FIX;}
     const c=[++red.seq,ix,iz,b,Math.round(cam.yaw*1e4)/1e4,red.usar];
     pendSalto=pendDesliza=false;

@@ -41,10 +41,11 @@ class Mapa:
         xo = np.abs(cab[cab[:, 2] > oj[2] + 0.025][:, 0]).max(); yc = pf[((zm + 0.012 < zz) & (zz < zn - 0.022)) | ((oj[2] + 0.012 < zz) & (zz < oj[2] + 0.022))].mean()
         s.zs = [zm - 1, zm, zn, oj[2], zc, zc + 1]; s.zd = [MENTON_Z - 1, MENTON_Z, NARIZ[1], OJO_Z, CORONILLA_Z, CORONILLA_Z + 1]; s.yc = yc
         s.ky = (CARA_Y - NUCA_Y) / (yc - ynu); s.kx = CRANEO_X / xo; s.kn = (NARIZ[0] - CARA_Y) / ((yn - yc) * s.ky); print("mapa ky %.3f kx %.3f kn %.3f nariz %.1f mm" % (s.ky, s.kx, s.kn, (yn - yc) * 1000))
-    def __call__(s, p, kn=0.82):
+    def __call__(s, p, kn=0.82, cuello=True):
         y = (p[:, 1] - s.yc) * s.ky; e = 0.004; y = np.where(y > 0, y * kn + (1 - kn) * e * (1 - np.exp(-np.maximum(y, 0) / e)), y) + CARA_Y     # sin quiebre donde empieza la nariz
         x = p[:, 0] * s.kx; a = np.abs(x); x = np.where(a > CRANEO_X - 0.002, np.sign(x) * (CRANEO_X - 0.002 + (a - CRANEO_X + 0.002) * 0.8), x)
         z = np.mean([np.interp(p[:, 2] + d, s.zs, s.zd) for d in np.linspace(-0.004, 0.004, 9)], 0); q = np.stack([x, y, z], 1)
+        if not cuello: return q                                     # el pelo cuelga por fuera del cuello
         # cuello: bajo la mandíbula se ciñe al cilindro que cabe en los cuellos de la ropa
         r = 0.055; w = ss(1.395, 1.34, z); cy = -0.016 + 0.01 * (z - 1.25) / 0.155; e = np.hypot(x / (r * 1.1), (y - cy) / (r * 1.12)); k = np.where((e > 1) & (y < 0.03 + 0.3 * (z - 1.3)), 1 + (1 / np.maximum(e, 1) - 1) * w, 1)
         q[:, 0] = x * k; q[:, 1] = cy + (y - cy) * k; return q
