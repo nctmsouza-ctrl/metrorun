@@ -99,7 +99,8 @@ function recOtro(K,recT,dt,info,voc){
   gestoPiezas(K,r);return r;
 }
 function gestoPiezas(K,rec){
-  const g=K.armaG,p=g?.userData.piezas,R=K.rv;if(!p||g.userData.id!==R.id)return;
+  const g=K.armaG,p=g?.userData.piezas,R=K.rv;if(g&&R.id==="ballesta"){ARMAS3D.tensar(g,!rec,R);recPiezas(g,R,rec);return;} // sin piezas: la cuerda y el virote
+  if(!p||g.userData.id!==R.id)return;
   if(p.palanca)p.palanca.position.z=0;
   if(p.tambor){p.tambor.rotation.z=0;p.tambor.position.set(0,0,0);}
   if(p.guardamano)p.guardamano.position.z=PZ.BOMBEO*R.bomba;

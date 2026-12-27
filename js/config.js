@@ -122,7 +122,7 @@ const CONFIG = {
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
     // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho)
     // calma: con qué rapidez la saca al pararse o al bajar de una escala (1: como al cambiar)
-    cambio: { rodea: { principal: [0.5, 0.25, -0.05], secundaria: [0.42, -0.12, -0.05], cuerpo: [0.05, -0.05, -0.5], entre: [0.5, -0.05, -0.1] }, calma: 0.7, guarda: 0.19, pasa: 0.11, saca: 0.26, cuerpo: { principal: [0.03, -0.06, -0.3, 0.1, -0.1, 0.12], secundaria: [0.035, -0.12, -0.16, 0.08, -0.28, -0.14], cuerpo: [0.035, -0.12, 0.34, -0.06, -0.24, 0.1] } },
+    cambio: { rodea: { principal: [0.4, 0.62, -0.22], secundaria: [0.42, -0.12, -0.05], cuerpo: [0.05, -0.05, -0.5], entre: [0.5, -0.05, -0.1] }, calma: 0.7, guarda: 0.19, pasa: 0.11, saca: 0.36, espera: [0.3, 0.95], cuerpo: { principal: [0.035, 0.04, -0.42, 0.16, -0.16, 0.2], secundaria: [0.035, -0.12, -0.16, 0.08, -0.28, -0.14], cuerpo: [0.035, -0.12, 0.34, -0.06, -0.24, 0.1] } },
     // recargando: remata: s que sigue arriba al terminar · busca: rad que sube el cañón mientras la mano trae lo nuevo · muestra: rad que la ladea para ver por dónde carga · arma: cuánto acusa cada tirón · cuánto baja, se inclina y mira el arma; ladea y gira hacia la mano que busca. hunde, dobla, tuerce: tirón de cada paso [saca, mete, cierra]
     recarga: { remata: 0.36, busca: 0.16, muestra: 0.3, arma: 0.9, baja: 0.03, inclina: 0.14, mira: 0.34, ladea: 0.1, gira: 0.16, hunde: [0.008, 0.028, 0.012], dobla: [0.02, 0.05, 0.02], tuerce: [0.05, -0.05, -0.1] },
     // curándose: baja (m); se inclina, baja la cara, la ladea, gira y ladea el tronco (rad). pierna: se clava el inyector en el muslo izquierdo · tiron: lo que acusa el pinchazo [baja, dobla]
@@ -545,6 +545,9 @@ const CONFIG = {
           ["Arriba del todo, donde guardan los insumos. Por las comidas se llega a la otra parte de la escala.", "Si la escala se corta antes del final, busquen en ese piso por dónde se cayó el techo. Por ahí se sube."]],
         yaVista: ["Ya saben dónde está la doctora: en lo alto de City Point. Vuelvan por ella."],
         busca: ["Pregunten por ella en la farmacia de Chacabuco, al norponiente.", "Se fue a ver a unos heridos al Teatro, a los camarines.", "Buscaba vendas en City Point, en las consultas de encima de las tiendas.", "Está en el último piso de City Point con un herido, donde guardan los insumos."],
+        // por dónde se entra a cada lugar de los de arriba: [x, y, z], ahí lo marca el mapa · cerca: lo que se dice estando a menos de 32 m
+        hacia: [[-9.6, 0.15, -161.6], [66, 0.2, -175.8], [-13.2, 0.15, -107.5], [-20, 0.15, -111.5]],
+        cerca: ["Entren a la farmacia y miren el mesón. La doctora dejó algo escrito.", "Entren al Teatro por el costado, hasta los camarines.", "Busquen la escala que sube a las consultas. Tiene un papel pegado.", "Suban por el patio de comidas hasta el último piso."],
         // las que viven en el camino: [criatura, x, y, z, desde cuántos jugadores]
         guardia: [["atrasado", -9, 0.15, -156.5], ["apretados", -2, 0.15, -166], ["atrasado", 52, 0.2, -188], ["apretados", 66, 0.2, -188.4], ["atrasado", 62, 0.2, -194.4, 2],
           // City Point: su propio escuadrón (js/juego/pesadillas-citypoint.js), de a poco y cada vez más junto mientras se sube
@@ -750,6 +753,7 @@ const CONFIG = {
      así que cambiar el peso de un arma o su cartucho cambia su retroceso, y el orden entre armas se mantiene solo. */
   retroceso: {
     camara: 1,       // cuánto sube la mira y se mueve la vista
+    golpe: { ladea: 0.013, cabecea: 0.013, tercera: 0.45 }, // cuerpo a cuerpo: rad que la vista acompaña al brazo (por raíz de los kilos del arma), y qué parte en tercera persona
     modelo: 1,       // cuánto se mueven el arma, los brazos y el hombro
     dispersion: 1,   // cuánto se abre el tiro al disparar seguido
     balanceo: 1,     // vaivén del arma al caminar, girar y caer
@@ -1278,10 +1282,10 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     /* cuerpo a cuerpo (js/juego/cuerpo-cuerpo.js). Cada arma encadena los suyos en "serie". dano, cad, empuje, aturde: por los del arma · abre: coseno del ángulo que barre (0.35 ancho, 0.8 angosto)
        largo: m extra de alcance · pesa: cuánto se queda clavado y suena · lado: hacia dónde cruza (-1 izquierda) · da: parte del recorrido en que toca el cuerpo · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] · cp: la cadera [giro, m adelante, m que baja] */
     golpes: {
-      derecha: { dano: 1, lado: -1, da: 0.52, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-1, 0.85, 0.35, -0.2, -0.26, -0.14] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] }, cp: { alza: [-0.5, -0.07, 0.03], pega: [0.45, 0.15, 0.07] } },
-      reves:   { dano: 1, lado: 1, da: 0.52, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.85, -0.95, -0.45, 0.04, -0.26, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] }, cp: { alza: [0.4, -0.05, 0.03], pega: [-0.45, 0.13, 0.06] } },
+      derecha: { dano: 1, lado: -1, da: 0.52, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.92, 1.05, 0.35, -0.2, -0.07, -0.26] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] }, cp: { alza: [-0.5, -0.07, 0.03], pega: [0.45, 0.15, 0.07] } },
+      reves:   { dano: 1, lado: 1, da: 0.52, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.85, -1.05, -0.45, 0, -0.07, -0.24] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] }, cp: { alza: [0.4, -0.05, 0.03], pega: [-0.45, 0.13, 0.06] } },
       punta:   { dano: 1.25, lado: 0, da: 0.95, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] }, cp: { alza: [-0.4, -0.09, 0.05], pega: [0.3, 0.22, 0.08] } },
-      remate:  { dano: 1.6, lado: 0, da: 0.72, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-0.78, 0.05, 0, -0.17, -0.05, -0.24] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
+      remate:  { dano: 1.6, lado: 0, da: 0.72, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-1.12, 0.5, 0.1, -0.1, 0.06, -0.2] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
     },
     carga: { tarda: 0.7, minimo: 0.3, cae: 0.09, dano: [1.3, 2.8] }, // golpe cargado: s hasta el tope con el tubo (las pesadas, más) · lo mínimo que se levanta · s en caer · daño del mínimo al tope
     planta: {          // de pie, apuntando o pegando (personajes-pelea.js). Solo dibujo
@@ -1334,6 +1338,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
     fierro: 1.7,      // cuánto más se dobla la criatura con un fierro que con una bala de la misma fuerza
     apoya: 0.1,       // parte del golpe que el tubo queda apoyado en el cuerpo antes de rebotar (0,1 son unos 3 cuadros)
+    duele: { quiebra: 0.034, parte: 0.016, encoge: 0.4, baja: 0.09, dura: 0.6, vuelve: 0.7, enAtaque: 0.2, alcanza: 0.75 }, // tras un tiro que la hace tropezar: cuánto se quiebra por la herida y cuánto se le va el cuerpo entero en el primer cuadro · rad que se encoge · m que baja · s encogida · s en enderezarse · parte que queda si ataca · m hasta donde la mano llega a la herida
     tres: { junto: 0.45, quiebra: 3, cabeza: 6, otros: 9, leve: 0.45 }, // Apretados: cuánto se mueve el grupo entero (1 = como un bloque) · cuánto se quiebra el golpeado · latigazo de su cabeza · tirón de los otros dos con un fierro o un tiro fuerte · parte de ese tirón con un tiro chico
     // el fierro manchado (fierro-sangre.js). punta: m desde la punta que se manchan · golpe: cuánto sube con uno normal (1 = del todo) · nivel: desde qué valor se mancha cada una de las tres capas (menos = más tapado) · cada: s entre lavadas · lluvia, seco: cuánto se va en cada una
     mancha: { activa: true, punta: { hacha: 0.22, machete: 0.42, tubo: 0.3 }, golpe: 0.2, nivel: [0.9, 0.78, 0.67], cada: 3, lluvia: 0.03, seco: 0.006 },
