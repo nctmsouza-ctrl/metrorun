@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 150 KB, 1468 líneas
+## js/config.js — 152 KB, 1472 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1033,9 +1033,9 @@ _d: vida que quitó_
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [_
 `PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:24` `peleaPie:39`
 
-## js/juego/personajes-acciones.js — 16 KB, 189 líneas
+## js/juego/personajes-acciones.js — 16 KB, 190 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
-`ACC_:7` `_accPuntos:15` `accLugar:24` `accCuelga:52` `accEquipo:63` `armaCambia:71` `accTermina:78` `_accEnPecho:82` `_accCambio:88` `_accBrazoA:96` `accSostiene:103` `accionManos:111` `accionAnda:129` `accRecarga:152` `accionPone:155` `airePose:172`
+`ACC_:7` `_accPuntos:15` `accLugar:24` `accCuelga:52` `accEquipo:63` `armaCambia:71` `accTermina:78` `_accEnPecho:82` `_accCambio:88` `_accBrazoA:96` `accSostiene:103` `accionManos:111` `accionAnda:129` `accRecarga:152` `accionPone:155` `_aireEn:173` `airePose:179`
 
 ## js/juego/personajes-correa.js — 8 KB, 77 líneas
 _contorno de afuera de unos puntos [a, b, ...], en orden_

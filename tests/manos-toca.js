@@ -29,6 +29,10 @@ const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?p
         paso(q, Math.round(a.recarga * 60) - 1, () => { if (K.rv.mano > 0.95 && K.rv.baja < 0.05 && K.rv.pal < 0.05) { const c = _apoyoIzq(A, K.rv.mano, K.rv); if (c) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.gunM.localToWorld(c.clone()))); } });
         q.rec = 0; paso(q, 60); D[id] = cm(m); peor = Math.max(peor, m); if (K.rv.mano > 0.02 || K.recargando) { D[id] += ' no termina'; peor = 9; } }
         ok('recarga', peor < 0.09, D); }
+      // lo que trae la mano va en la mano: abajo, el cargador nunca queda suelto en el aire
+      { const D = {}; let peor = 0; for (const voc of ['medica', 'ingeniero', 'atleta']) { const q = await nuevo(voc), K = q.K; for (const id of ['fusil', 'subfusil', 'carabina']) { vestirArma(K, id); const A = ARMAS3D.agarre(id); paso(q, 40); q.rec = 0.001; let m = 0;
+        paso(q, Math.round(ARMAS[id].recarga * 60) - 1, () => { const o = K.armaG.userData.piezas.cargador; if (K.rv.trae && K.rv.mano > 0.97 && K.rv.baja > 0.3) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.armaG.localToWorld(new THREE.Vector3(...A.car).add(o.position)))); }); q.rec = 0; paso(q, 60); D[voc + ' ' + id] = cm(m); peor = Math.max(peor, m); } }
+        ok('cargadorEnLaMano', peor > 0 && peor < 0.03, D); }
       return R;
     });
     if (errs.length) r.errores = [false, errs.slice(0, 3)];
