@@ -59,8 +59,7 @@ function* pajaritosDetalle(){const C=PJC,[F1,F2,F3]=PJ_F;pyFr();PY=0;
   // remates que no pertenecen a un local: costado oriente del pasillo norte hacia el hall y muro de la torre en el patio de comidas
   pyMuro("pint","w",-66.8,-66.7,-23,F3,PJ_T-0.3,[],C3(0xb8b4aa),0.28);
   // vidrio real de las vitrinas a la calle (los marcos son de la fachada)
-  for(const [a,b] of [[-103.5,-97.7],[-96.3,-90.2],[-88.8,-82.7],[-81.3,-75.2],[-73.8,-67.7],[-66.3,-58.9]])pjVidrioCalle(true,a,b,-17.45,F1,3.9);
-  for(const [a,b] of [[-45.3,-43.7],[-41.9,-40.1],[-38.9,-36.4],[-34.6,-31.9]])pjVidrioCalle(false,a,b,-39.95,F1,3.9);
+  for(const [hz,a,b,c] of PJ_VIDRIOS)pjVidrioCalle(hz,a,b,c,F1,3.9);
   pyBC("glass",-39.95,-43.7,-39.92,-41.9,2.8,3.9,C.vidrio);pyBC("glass",-39.95,-36.4,-39.92,-34.6,2.8,3.9,C.vidrio);pyBC("glass",-39.95,-38.6,-39.92,-32.2,6.3,9.9,C.vidrio);
   for(const [P,Q] of [[PJ_D,PJ_EE],[PJ_FF,PJ_G],[PJ_H,PJ_I]])pjChoque(P,Q,0.7,pjLin(P,Q).L-0.7,5.9,10.2,0.25);
   yield;pyFr();

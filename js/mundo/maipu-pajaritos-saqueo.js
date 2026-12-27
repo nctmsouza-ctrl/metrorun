@@ -35,15 +35,21 @@ function pjMonton(e,n,r,h,y,R,col){const N=9,c=col||C3(0x6a665e),P=(k,t,q)=>{con
 function pjLosaCaida(e0,n0,e1,n1,y,h,col){const g=0.22,p=(e,n,t)=>pyP3(e,y+t,n),a=p(e0,n0,0),b=p(e1,n0,0),c=p(e1,n1,h-g),d=p(e0,n1,h-g),A=p(e0,n0,g),B=p(e1,n0,g),C=p(e1,n1,h),D=p(e0,n1,h),o=n1>n0;
   const q=(k,u)=>{if(!o)u.reverse();lq(k,u[0],u[1],u[2],u[3],col);};q("conc",[A,B,C,D]);q("conc",[b,a,d,c]);q("conc",[a,b,B,A]);q("conc",[c,d,D,C]);q("conc",[b,c,C,B]);q("conc",[d,a,A,D]);
   for(let i=0;i<5;i++){const t0=i/5,t1=(i+1)/5,u=n0+(n1-n0)*t0,v=n0+(n1-n0)*t1;pyCol(e0,Math.min(u,v),e1,Math.max(u,v),y,y+g+(h-g)*t1);}}
+// vidrios de las vitrinas a la calle: [mira al norte, desde, hasta, plano]
+const PJ_VIDRIOS=[...[[-103.5,-97.7],[-96.3,-90.2],[-88.8,-82.7],[-81.3,-75.2],[-73.8,-67.7],[-66.3,-58.9]].map(q=>[true,...q,-17.45]),...[[-45.3,-43.7],[-41.9,-40.1],[-38.9,-36.4],[-34.6,-31.9]].map(q=>[false,...q,-39.95])];
+// cómo quedó cada paño: V null si está entero; si no, los dientes [dónde, alto abajo, alto arriba]. Con azar propio, porque el vinilo pregunta lo mismo
+function pjQuiebres(a0,a1,c){const R=aRand(Math.round(119300+a0*10+c)+7),n=Math.max(1,Math.round((a1-a0)/1.5)),q=(a1-a0)/n,L=[];
+  for(let i=0;i<n;i++){if(R()<0.25){L.push({b:a0+i*q,q,V:null});continue;}const V=[];let t=0;while(t<1){V.push([t,0.12+Math.pow(R(),1.6)*0.8,R()<0.45?0.005:0.05+Math.pow(R(),2)*0.62]);t+=0.025+Math.pow(R(),1.8)*0.24;}V.push([1,0.3+R()*0.5,0.2+R()*0.4]);L.push({b:a0+i*q,q,V});}return L;}
+// hasta qué alto queda vidrio en ese punto, para que lo pegado al vidrio no flote donde ya no está
+function pjVidrioAlto(hz,a,c){for(const [h,a0,a1,k] of PJ_VIDRIOS)if(h===hz&&Math.abs(k-c)<0.8&&a>=a0-0.02&&a<=a1+0.02)for(const {b,q,V} of pjQuiebres(a0,a1,k)){const t=(a-b)/q;if(t<-0.02||t>1.02)continue;if(!V)return 9;for(let j=0;j+1<V.length;j++)if(t<=V[j+1][0]||j+2===V.length){const f=clamp((t-V[j][0])/(V[j+1][0]-V[j][0]||1),0,1);return V[j][1]+(V[j+1][1]-V[j][1])*f;}}return 9;}
 // vitrina a la calle: casi todos los paños reventados (queda el borde de abajo y lo de arriba), con los trozos en la vereda
-function pjVidrioCalle(hz,a0,a1,c,y,y1){const R=aRand(Math.round(119300+a0*10+c)),n=Math.max(1,Math.round((a1-a0)/1.5)),q=(a1-a0)/n,vi=PJC.vidrio,B=(k,b0,b1,d0,d1,h0,h1,col)=>hz?pyB(k,b0,c+d0,b1,c+d1,h0,h1,col):pyB(k,c+d0,b0,c+d1,b1,h0,h1,col),
+function pjVidrioCalle(hz,a0,a1,c,y,y1){const R=aRand(Math.round(119300+a0*10+c)),vi=PJC.vidrio,B=(k,b0,b1,d0,d1,h0,h1,col)=>hz?pyB(k,b0,c+d0,b1,c+d1,h0,h1,col):pyB(k,c+d0,b0,c+d1,b1,h0,h1,col),
     X=(u,h,d)=>hz?pyP3(u,h,c+d):pyP3(c+d,h,u),D=(u,w,h0,h1,h2,h3)=>{const L=[[u,h0],[w,h1],[w,h3],[u,h2]],f=(d,o)=>{const v=(o?L.slice().reverse():L).map(k=>X(k[0],k[1],d));lq("glass",...v,vi);};f(0.018,!hz);f(0.012,hz);},
     // canto del quiebre: el grosor del vidrio se ve verdoso y claro
     F=(u,w,h0,h1,g)=>{const l=Math.hypot(w-u,h1-h0)||1,du=-(h1-h0)/l*g,dh=(w-u)/l*g,c=cmul(C3(0xb4d6c8),0.62+R()*0.38),a=[X(u,h0,0.019),X(w,h1,0.019),X(w+du,h1+dh,0.019),X(u+du,h0+dh,0.019)];lq("porc",...a,c);lq("porc",a[1],a[0],a[3],a[2],c);};
-  for(let i=0;i<n;i++){const b=a0+i*q;if(R()<0.25){B("glass",b,b+q,0,0.03,y,y1,vi);if(hz)pyCol(b,c,b+q,c+0.03,y,y1);else pyCol(c,b,c+0.03,b+q,y,y1);continue;}
+  for(const {b,q,V} of pjQuiebres(a0,a1,c)){if(!V){B("glass",b,b+q,0,0.03,y,y1,vi);if(hz)pyCol(b,c,b+q,c+0.03,y,y1);else pyCol(c,b,c+0.03,b+q,y,y1);continue;}
     // lo que queda en el marco son dientes: cada uno comparte su borde con el siguiente, así no se leen como tiras
-    const V=[];let m=0,t=0;while(t<1){V.push([t,0.12+Math.pow(R(),1.6)*0.8,R()<0.45?0.005:0.05+Math.pow(R(),2)*0.62]);t+=0.025+Math.pow(R(),1.8)*0.24;}V.push([1,0.3+R()*0.5,0.2+R()*0.4]);
-    for(let j=0;j+1<V.length;j++){const [u,h,g]=V[j],[w,k,l]=V[j+1];m=Math.max(m,h,k);D(b+u*q,b+w*q,y,y,y+h,y+k);F(b+u*q,b+w*q,y+h,y+k,-0.009);if(g+l>0.02){D(b+u*q,b+w*q,y1-g,y1-l,y1,y1);F(b+u*q,b+w*q,y1-g,y1-l,0.008);}}
+    let m=0;for(let j=0;j+1<V.length;j++){const [u,h,g]=V[j],[w,k,l]=V[j+1];m=Math.max(m,h,k);D(b+u*q,b+w*q,y,y,y+h,y+k);F(b+u*q,b+w*q,y+h,y+k,-0.009);if(g+l>0.02){D(b+u*q,b+w*q,y1-g,y1-l,y1,y1);F(b+u*q,b+w*q,y1-g,y1-l,0.008);}}
     if(hz)pyCol(b,c,b+q,c+0.03,y,y+m);else pyCol(c,b,c+0.03,b+q,y,y+m);
     // astillas en la vereda: pedazos de tres y cuatro puntas de todos los portes, más juntas cerca del vano
     for(let j=0;j<16;j++){const u=b+0.1+R()*(q-0.2),d=0.3+Math.pow(R(),1.7)*1.3,g=0.015+Math.pow(R(),2.5)*0.085,z=R()*6.3,h=y+0.012+R()*0.006,G=[0,1.1+R()*0.9,2.4+R()*0.9,4+R()*1.6],K=[1,0.45+R()*1.1,0.7+R()*0.9,0.3+R()*0.8],P=n=>{const f=z+G[n],r=g*K[n];return hz?pyP3(u+Math.cos(f)*r,h,c+d+Math.sin(f)*r):pyP3(c+d+Math.cos(f)*r,h,u+Math.sin(f)*r);},A=P(0),E=P(1),F=P(2),H=P(3);lq("porc",A,E,F,H,cmul(C3(0x8fa79f),0.38+R()*0.4));}}}

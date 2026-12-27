@@ -197,11 +197,6 @@ function vrDesgaste(){const R=aRand(8832),r=(a,b)=>a+(b-a)*R(),calle=(x,z)=>losa
   // maleza alta en los bandejones
   const G=LJ.G;for(let j=0;j<G.nz;j++)for(let i=0;i<G.nx;i++)if(G.B[j*G.nx+i]===2&&R()<VR.C.matas){const x=G.X0+(i+R())*LJ.C,z=G.Z0+(j+R())*LJ.C;if(ljD(x,z)>0.7&&!ljOcupa(x,z,0.3))pzMata(x,LJ.Y,z,r(0.5,1.2),r(0.25,0.75),R()<0.5?0xb0ac7c:0x8c9c6c);}
 }
-// huellas de neumático: dos franjas oscuras y gastadas por pista, a tramos, y una que otra frenada. Azar propio
-function vrHuellas(){const R=aRand(5521),r=(a,b)=>a+(b-a)*R(),ok=(x,z)=>losaEn(x,z)<0.05&&!avFuera(x,z)&&!enHoyo(CONFIG.cityPoint.hoyo,x,z)&&!enHoyo(PZM.hoyo,x,z);
-  for(const [w,cl,P] of MAIPU_LEJOS.calles){const m=w/20;if(m<2.2)continue;for(let i=0;i+3<P.length;i+=2){const ax=P[i]/10,az=P[i+1]/10,L=Math.hypot(P[i+2]/10-ax,P[i+3]/10-az);if(L<6)continue;const u=(P[i+2]/10-ax)/L,v=(P[i+3]/10-az)/L,yaw=Math.atan2(-v,u),en=(t,o)=>[ax+u*t-v*o,az+v*t+u*o];
-      for(let t=r(2,9);t<L-3;t+=r(5,15)){const l=Math.min(r(5,13),(L-t)*0.95),pista=(R()<0.5?-1:1)*m*r(0.4,0.55),fr=R()<0.16,g=(R()-0.5)*0.05,c=fr?0x030303:0x070707;
-        for(const s of [-0.74,0.74]){const M=[0.1,0.5,0.9].map(k=>en(t+l*k,pista+s));if(!M.every(p=>ok(p[0],p[1])))continue;const n=fr?2:1;for(let k=0;k<n;k++)pzMancha(1,M[1][0],0.004,M[1][1],l*(fr?0.6:1),fr?0.22:r(0.26,0.36),yaw+g,c);}}}}}
 // cada sumidero se arrima a la solera más cercana y toma su dirección; sin solera a mano queda donde estaba
 function vrSumideros(){for(const [x,z,yaw] of AV_SUMI){let m=2.6,g=null;for(const s of VR.soleras){const [p,q]=s;if(Math.abs(p[0]-x)>5||Math.abs(p[1]-z)>5)continue;
     const u=q[0]-p[0],v=q[1]-p[1],t=clamp(((x-p[0])*u+(z-p[1])*v)/(u*u+v*v),0,1),a=p[0]+u*t,b=p[1]+v*t,d=Math.hypot(a-x,b-z);if(d<m){m=d;g=[a,b,s[2]];}}
@@ -209,4 +204,4 @@ function vrSumideros(){for(const [x,z,yaw] of AV_SUMI){let m=2.6,g=null;for(cons
   // la dirección sale de los tramos vecinos en conjunto: cada uno por su cuenta viene quebrado por la cuadrícula
   let c=0,e=0;for(const [p,q,n] of VR.soleras){const k=1-Math.hypot((p[0]+q[0])/2-g[0],(p[1]+q[1])/2-g[1])/3.5;if(k<=0||n[0]*g[2][0]+n[1]*g[2][1]<0.6)continue;let u=q[0]-p[0],v=q[1]-p[1];if(v*g[2][0]-u*g[2][1]<0){u=-u;v=-v;}c+=u*k;e+=v*k;}
   const l=Math.hypot(c,e)||1,nx=e/l,nz=-c/l;avSumideroPone(g[0]-nx*0.33,g[1]-nz*0.33,Math.atan2(-nx,-nz),0.012);}AV_SUMI.length=0;}
-function veredasAcabado(){if(SIN_DIBUJO)return;vrBarrios();vrSector();vrDesgaste();vrHuellas();vrSumideros();VR.losas.length=0;}
+function veredasAcabado(){if(SIN_DIBUJO)return;vrBarrios();vrSector();vrDesgaste();vrSumideros();VR.losas.length=0;}
