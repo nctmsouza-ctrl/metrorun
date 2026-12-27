@@ -91,13 +91,13 @@ window.metroZonas=function(K){
     caja2(49.2,F+.012,-82.2,54.1,F+.022,-79,"liso",0x5f3a30,{rough:1});caja2(49.4,F+.022,-82,53.9,F+.027,-79.2,"liso",0x7a4a38,{rough:1});
     for(const u of[-1.12,1.12])pieza("mesa",x+u,F,z,0,[2.2,m,1.24]);
     caja2(x-1.7,F+m,z-.24,x+1.75,F+m+.006,z+.26,"liso",0x8c9a86,{rough:1}); // un paño a lo largo
-    for(const [u,v,g] of[[-1.6,-1.08,.15],[-.5,-1.13,-.1],[.7,-1.08,.2],[-1.2,1.13,Math.PI+.2],[.1,1.08,Math.PI-.15],[1.4,1.26,Math.PI-.35],[2.75,-.1,-Q-.2]])pieza("silla",x+u,F,z+v,g,[.42,.8,.5]);
+    for(const [u,v,g] of[[-1.6,-1.08,.15],[-2.62,0,Q+.08],[.7,-1.08,.2],[-1.2,1.13,Math.PI+.2],[.1,1.08,Math.PI-.15],[1.4,1.26,Math.PI-.35],[2.75,-.1,-Q-.2]])pieza("silla",x+u,F,z+v,g,[.42,.8,.5]);
     // pantalla de lata sobre la mesa, con su ampolleta
     bar([x,F+2.12,z],[x,F+5.2,z],.01,"liso",0x1b1d1e);{const g=new THREE.CylinderGeometry(.05,.34,.24,24,1,true),h=g.clone(),b=new THREE.SphereGeometry(.06,12,10);h.scale(.97,1,.97);h.index.array.reverse();for(const q of[g,h])q.translate(x,F+2,z);b.translate(x,F+1.93,z);add(g,"liso",0x2f5548,{metal:.3,rough:.5});add(h,"liso",0xffd9a0,{em:.55});add(b,"liso",0xffc878,{em:1});}
     pieza("estufa",49.4,F,-83.1,0,[1.9,1.6,.9]);pieza("viveres",52.2,F,-83.2,0,[1.3,1.1,.6]);pieza("hielera",53.6,F,-83.1,.2,[.65,.45,.4]);
     // la mesa puesta: platos, tazones y cucharas, uno por persona, la olla al medio y el pan
     const loza=[0xd8d2c0,0xb9c4bb,0x8fa3ad,0xc9a25e];
-    [[-1.6,-.42],[-.5,-.42],[.7,-.42],[-1.2,.42],[.1,.42],[1.4,.42]].forEach(([u,v],i)=>{const X=x+u,Z=z+v,s=Math.sign(v),t=(y,a,b,c,h)=>bar([X+a,F+y,Z+b],[X+a,F+y+h,Z+b],c,"liso",loza[i%4],{rough:.45});
+    [[-1.6,-.42],[-2.02,0],[.7,-.42],[-1.2,.42],[.1,.42],[1.4,.42]].forEach(([u,v],i)=>{const X=x+u,Z=z+v,s=Math.sign(v),t=(y,a,b,c,h)=>bar([X+a,F+y,Z+b],[X+a,F+y+h,Z+b],c,"liso",loza[i%4],{rough:.45});
       t(m+.004,0,0,.115,.014);t(m+.004,.2,-s*.1,.04,.085);}); // los tazones y las cucharas se mueven: vecinos-objetos.js
     bar([x+.95,F+m+.006,z],[x+.95,F+m+.2,z],.15,"acero",0x7c848a,{metal:.5,rough:.45});bar([x+.95,F+m+.2,z],[x+.95,F+m+.212,z],.158,"acero",0x9aa1a6,{metal:.5,rough:.4});bar([x+.95,F+m+.21,z],[x+.95,F+m+.245,z],.022,"liso",0x23282c);
     box(x-.75,F+m+.006,z+.02,.42,.03,.24,"liso",0x7a5a3a,{rotY:.15,rough:.9});box(x-.8,F+m+.036,z+.02,.24,.09,.12,"liso",0xb07a3e,{rotY:.3,rough:1});

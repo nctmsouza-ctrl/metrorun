@@ -17,7 +17,7 @@ function vecObjetos(){
   const lana=reseFrazada(),mapa=lana.material.map,tela=_vobM(0x6f6a5c,{roughness:0.96}),funda=_vobM(0xb7b09d,{roughness:0.95}),[ca,cl,ch]=VEV_.colchon;
   const redonda=(a,h,l,r)=>{const s=new THREE.Shape(),x=a/2-r,z=l/2-r;s.absarc(x,z,r,0,Math.PI/2);s.absarc(-x,z,r,Math.PI/2,Math.PI);s.absarc(-x,-z,r,Math.PI,Math.PI*1.5);s.absarc(x,-z,r,Math.PI*1.5,Math.PI*2);
     const g=new THREE.ExtrudeGeometry(s,{depth:h-0.05,bevelThickness:0.025,bevelSize:0.022,bevelSegments:3,curveSegments:6});g.rotateX(-Math.PI/2);g.translate(0,0.025,0);return g;};
-  const gc=redonda(ca-0.044,ch,cl-0.044,0.06),ga=redonda(0.46,0.1,0.28,0.09),tono=[0xffffff,0xd8b49a,0xa9b7c4,0xc7c29a,0xb9a7a0,0x9fb3a2,0xd9c7b2,0xaeb6c9,0xc9a58c,0xb4b4a4];
+  const gc=redonda(ca-0.044,ch,cl-0.044,0.06),ga=vobAlmohada(),tono=[0xffffff,0xd8b49a,0xa9b7c4,0xc7c29a,0xb9a7a0,0x9fb3a2,0xd9c7b2,0xaeb6c9,0xc9a58c,0xb4b4a4];
   VEC_.sitios.cama.forEach((q,i)=>{
     if(q[4]<0.3){_vobPon(G,gc,tela,q[0],F,q[1]);_vobPon(G,ga,funda,q[0],F+ch-0.012,q[1]+q[5]*0.7,0,0.06*(i%3-1),0);}
     const g=new THREE.PlaneGeometry(1,1,16,34),m=new THREE.MeshStandardMaterial({map:mapa,color:tono[i],roughness:0.95,side:THREE.DoubleSide}),o=_vobPon(G,g,m,q[0],F+q[4],q[1]);
@@ -57,14 +57,22 @@ function vecObjetos(){
     _vobPon(r,new THREE.BoxGeometry(0.26,0.035,0.02),B,0.12,0,0.06);const m=cil(r,0.017,0.17,_vobM(0x6b4a2c,{roughness:0.8}),0.15,14);m.position.x=0.24;
     const [rx,ry]=VEV_.rueda,co=_vobM(0x1b1a18,{roughness:0.9});for(const s of[-1,1]){const a=[rx,ry+s*0.31],b=[x,y+s*0.077],l=Math.hypot(b[0]-a[0],b[1]-a[1]);_vobPon(G,new THREE.BoxGeometry(l,0.006,0.034),co,(a[0]+b[0])/2,(a[1]+b[1])/2,VEV_.rueda[2],0,0,Math.atan2(b[1]-a[1],b[0]-a[0]));}}
 }
+// la almohada: blanda, más baja en las puntas y hundida donde va la cabeza
+function vobAlmohada(){
+  const g=new THREE.SphereGeometry(1,44,28),p=g.attributes.position,e=(v,k)=>Math.sign(v)*Math.abs(v)**k;
+  for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getZ(i)),y=p.getY(i),c=r?p.getX(i)/r:0,s=r?p.getZ(i)/r:0,x=0.24*e(c,0.45)*r**0.55,z=0.155*e(s,0.45)*r**0.55;
+    p.setXYZ(i,x,0.05+0.052*e(y,0.8)-(y>0?0.05*Math.exp(-((x/0.11)**2)-(z/0.1)**2)*Math.min(1,y*2):0)+(y>0?0.004*Math.sin(x*31+z*17):0),z);}
+  g.computeVertexNormals();return g;
+}
 /* la frazada de la cama i. sube: 0 doblada a los pies, 1 hasta el pecho · cuerpo: cuánto hay alguien debajo · al: su alto. En su marco la cabeza queda hacia -z */
-const VOB_BULTO=[[-0.6,0.24,0.24],[-0.2,0.23,0.25],[0,0.24,0.27],[0.35,0.22,0.27],[0.6,0.18,0.25],[0.7,0.17,0.33],[0.82,0.15,0.3],[0.9,0.08,0.03],[1.2,0.05,0]];
+const VOB_BULTO=[[-0.6,0.24,0.25],[-0.32,0.36,0.29],[-0.12,0.37,0.33],[0.05,0.37,0.33],[0.2,0.35,0.32],[0.38,0.29,0.33],[0.52,0.27,0.31],[0.62,0.24,0.31],[0.72,0.24,0.4],[0.85,0.24,0.41],[0.93,0.14,0.06],[1.2,0.05,0]];
+const vobSube=al=>Math.max(0,1-al)*0.68; // m que se corre hacia la almohada el que es más bajo, para que la cabeza le quede encima
 function vobFrazada(i,sube,cuerpo,al){
   const o=VOB.frazada[i],k=sube+cuerpo*10+al*100;if(!o||Math.abs((o.k??-1)-k)<0.002)return;o.k=k;
-  const p=o.geometry.attributes.position,q=VEC_.sitios.cama[i],piso=q[4]<0.3,mitad=(piso?VEV_.colchon[0]:0.98)/2,an=(piso?0.96:0.94),fin=Math.max(0.84,0.93*al)*(piso?1:1.03),z0=lerp(fin-0.36,-0.28*al,sube),N=16,M=34;
+  const p=o.geometry.attributes.position,q=VEC_.sitios.cama[i],piso=q[4]<0.3,mitad=(piso?VEV_.colchon[0]:0.98)/2,an=(piso?0.96:0.94),e=vobSube(al),fin=Math.max(0.84,0.95*al-e)*(piso?1:1.03),z0=lerp(fin-0.36,-0.28*al-e,sube),N=16,M=34;
   for(let j=0;j<=M;j++)for(let c=0;c<=N;c++){
-    const f=j/M,z=z0+(fin-z0)*f,x=(c/N-0.5)*an,Z=z/al;let n=1;while(n<VOB_BULTO.length-1&&Z>VOB_BULTO[n][0])n++;
-    const a=VOB_BULTO[n-1],b=VOB_BULTO[n],t=suave(clamp((Z-a[0])/(b[0]-a[0]),0,1)),w=lerp(a[1],b[1],t)*al,h=lerp(a[2],b[2],t)*al*cuerpo,d=Math.max(0,Math.abs(x)-w);
+    const f=j/M,z=z0+(fin-z0)*f,x=(c/N-0.5)*an,Z=(z+e)/al;let n=1;while(n<VOB_BULTO.length-1&&Z>VOB_BULTO[n][0])n++;
+    const a=VOB_BULTO[n-1],b=VOB_BULTO[n],t=suave(clamp((Z-a[0])/(b[0]-a[0]),0,1)),w=lerp(a[1],b[1],t)*al,h=lerp(a[2],b[2],t)*al*cuerpo*(1-0.22*Math.min(1,Math.abs(x)/w)**2),d=Math.max(0,Math.abs(x)-w);
     const pliegue=(1-sube)*(0.035+0.03*Math.sin(f*Math.PI*5+0.4*Math.sin(x*9)))*Math.sin(Math.PI*clamp(f*1.02,0,1))**0.4;
     let y=0.02+h*Math.exp(-d*d*70)+pliegue+0.005*Math.sin(x*29+z*15+i)+0.006*Math.sin(z*23-x*11+i*2)+(j<2?0.012:0);
     if(Math.abs(x)>mitad)y=Math.max(y-(Math.abs(x)-mitad)*(piso?1.6:1),-q[4]+0.008); // por el lado cae

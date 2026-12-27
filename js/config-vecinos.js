@@ -50,8 +50,8 @@ CONFIG.vecinos.sitios=(()=>{
   const P=Math.PI,Q=P/2,pieza=i=>46.9+i*2.6;
   return{
     cama:[...[0,1,2,3].map(i=>[pieza(i)+0.62,-101.12,-Q,"cama",0.49,1]),...[0,1,2,3].map(i=>[pieza(i)+2.12,-100.55,Q,"cama",0.13,-1]),[61.32,-97.7,Q,"cama",0.13,-1],[61.32,-95.4,Q,"cama",0.13,-1]],
-    mesa:[[50,-81.62,P+0.15,"come",0.46],[52.3,-81.62,P+0.2,"come",0.46],[50.4,-79.53,0.2,"come",0.46],[51.7,-79.58,-0.15,"come",0.46],[53,-79.4,-0.35,"come",0.46],[51.1,-81.67,P-0.1,"come",0.46]],
-    cocina:[[53.3,-81.44,Math.PI-0.05,"revuelve"],[52.05,-82.6,0.05,"cuenta"]],
+    mesa:[[50,-81.62,P+0.15,"come",0.46],[52.3,-81.62,P+0.2,"come",0.46],[50.4,-79.53,0.2,"come",0.46],[51.7,-79.58,-0.15,"come",0.46],[53,-79.4,-0.35,"come",0.46],[48.98,-80.6,-Q+0.08,"come",0.46]],
+    cocina:[[53.3,-81.44,Math.PI-0.05,"revuelve"],[52.05,-82.7,0.05,"cuenta"]],
     costura:[[52.7,-94.7,-0.3,"cose",0.46],[53.6,-95.9,Q,"cose",0.46]],
     cartas:[[47.25,-77.85,1.27,"naipes",0.46],[46.5,-76.15,0.2,"naipes",0.46],[45.2,-77.3,-Q,"naipes",0.48],[45.2,-76.55,-Q-0.35,"naipes",0.48]],
     luche:[[55.05,-74.05,Q,"luche"],[53.75,-73.3,0.1,"luche"],[52.35,-73.35,-0.15,"luche"],[54.2,-75.5,P-0.1,"luche"]],
@@ -70,11 +70,12 @@ CONFIG.vecinosVista={
   cede:0.75,          // m: si te paras en su camino, espera; después busca por dónde pasar
   mira:2.6,           // m: a esta distancia te mira
   lejos:13,           // m: más allá se mueven a menos cuadros por segundo
+  almohada:-0.36,   // rad que le levanta la cabeza al acostado
   colchon:[0.72,1.86,0.13],ventilador:[57.2,-86.2], // [ancho, largo, alto] · [x, z]
   cuello:{renata:0.6,isidora:1.1,amaro:1.3,julieta:1.5}, // cuánto se les acorta (en unidades del cuerpo): con el de un adulto parecían muñecos
   luche:{inicio:[54.6,-74.23],cuadros:[[54.06,-74.23,1],[53.65,-74.28,1],[53.23,-74.33,1],[52.81,-74.38,2],[52.4,-74.43,1],[51.98,-74.48,2],[51.55,-74.53,2]],salto:0.52,alto:0.15,pausa:1.4}, // los cuadros dibujados en el piso (metro-zonas.js) y con cuántos pies se pisan · s por salto · m · s entre turnos
   olla:[53.32,-6.024,-80.97],lata:[52.1,-6.24,-83.1],rueda:[56.15,-5.97,-85.76], // la olla abierta sobre la mesa, la conserva que revisan y el centro de la rueda del ventilador
-  platos:[[50,-81.02],[52.3,-81.02],[50.4,-80.18],[51.7,-80.18],[53,-80.18],[51.1,-81.02]], // dónde está el tazón de cada puesto de la mesa
+  platos:[[50,-81.02],[52.3,-81.02],[50.4,-80.18],[51.7,-80.18],[53,-80.18],[49.58,-80.6]], // dónde está el tazón de cada puesto de la mesa
   costura:[[52.55,-95.42],[52.87,-95.95]],         // y la prenda de cada silla en que se cose
   niega:0.13          // m que se separan de un colchón en el piso, para no pisarlo
 };

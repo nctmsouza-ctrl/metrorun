@@ -58,7 +58,8 @@ function vpoAcuesta(o){
   const est=_vpS(0.55,1,o.a),dob=_vpS(0,0.4,o.a),v=0.1*Math.sin(o.sem*3);
   for(const [L,s] of[[K.legL,-1],[K.legR,1]]){const x0=L.th.rotation.x,k0=L.kn.rotation.x;
     L.th.rotation.set(lerp(lerp(x0,1.75,dob),0.03+(s>0?0.1+v*0.5:0),est),0,lerp(L.th.rotation.z,s*0.09,est));L.kn.rotation.set(lerp(lerp(k0,-1.75,dob),-(s>0?0.22+v:0.05),est),0,0);L.an.rotation.set(lerp(L.an.rotation.x,-0.35,a),0,0);}
-  const P=_vpv[0].set(lerp(A.x,q[0],ga),VEV_.piso+lerp(A.hip,q[4]+0.115*al,ga)+0.05*Math.sin(Math.PI*a),lerp(A.z,q[1],ga));vpoCadera(o,P,1);
+  const P=_vpv[0].set(lerp(A.x,q[0],ga),VEV_.piso+lerp(A.hip,q[4]+0.115*al,ga)+0.05*Math.sin(Math.PI*a),lerp(A.z,q[1]+(q[5]||-1)*vobSube(al),ga));vpoCadera(o,P,1);
+  K.neck.rotation.x=lerp(K.neck.rotation.x,VEV_.almohada,_vpS(0.6,1,o.a)); // la almohada le levanta la cabeza
   // una mano en la guata y la otra al lado
   const w=_vpS(0.45,0.95,o.a);if(w>0){tirMiembro(K.armR.sh,K.armR.el,0.45,-0.9,0.12,-0.88,-0.3,-0.36,1,w);tirMiembro(K.armL.sh,K.armL.el,-0.3,-0.94,0.1,-0.12,-0.98,-0.05,1,w);MANOS.pide(K,0,"floja",w);}
 }
