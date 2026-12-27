@@ -10,20 +10,20 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 166 KB, 1542 líneas
+## js/config.js — 167 KB, 1546 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
 ## js/config-zonas.js — 5 KB, 50 líneas
 _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m entre ganchos · alto: el riel · r: _
 
-## js/config-piezas.js — 18 KB, 134 líneas
+## js/config-piezas.js — 18 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 9 KB, 72 líneas
+## js/config-volver.js — 9 KB, 73 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
-## js/config-pendientes.js — 14 KB, 125 líneas
+## js/config-pendientes.js — 14 KB, 126 líneas
 _números de cada modo_
 
 ## js/config-encargos.js — 6 KB, 61 líneas
@@ -922,9 +922,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 37 KB, 560 líneas
+## js/juego/personajes-anim.js — 38 KB, 570 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:358` `actitud:378` `SOSTEN:401` `correBrazos:403` `brazosArma:404` `poseArma:437` `_ikFK:479` `manoIzqIK:484` `piernaIK:526` `footIK:534`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:358` `actitud:378` `SOSTEN:401` `correBrazos:403` `apuntaAnda:405` `brazosArma:413` `poseArma:447` `_ikFK:489` `manoIzqIK:494` `piernaIK:536` `footIK:544`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -1091,7 +1091,7 @@ _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
 _d: vida que quitó_
 `DANO:6` `danoBusca:8` `danoSiente:19` `danoAnda:34` `danoCamara:36`
 
-## js/juego/personajes-pelea.js — 3 KB, 43 líneas
+## js/juego/personajes-pelea.js — 4 KB, 43 líneas
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [_
 `PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:24` `peleaPie:39`
 
@@ -1383,9 +1383,9 @@ _el que pide o ahora; null si no está en PM-01 o ya no le falta nada_
 _el número en CAJAS del n-ésimo; prev: el anterior, para que no quede al lado_
 `DAT_:7` `datoLugares:11` `datoElige:18` `datoCual:24` `datoPaso:32`
 
-## js/juego/tablero.js — 17 KB, 132 líneas
+## js/juego/tablero.js — 18 KB, 134 líneas
 _aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista_
-`TAB_:7` `tabTorre:12` `tabConductor:23` `tabRescate:34` `TAB_ZONA:42` `tabZona:43` `tabEncargo:55` `tabEstanque:60` `tabLinea:67` `tabFiltro:77` `tabSenal:88` `tabCaceria:98` `tabPend:106` `tableroUsar:125`
+`TAB_:7` `tabTorre:13` `tabConductor:24` `tabRescate:35` `TAB_ZONA:43` `tabZona:44` `tabEncargo:57` `tabEstanque:62` `tabLinea:69` `tabFiltro:79` `tabSenal:90` `tabCaceria:100` `tabPend:108` `tableroUsar:127`
 
 ## js/juego/intro.js — 10 KB, 114 líneas
 _g: lo guardado_
@@ -1604,9 +1604,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 28 KB, 273 líneas
+## js/juego/golpes-vista.js — 30 KB, 282 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `mallaJefe:56` `hiere:60` `da:66` `mana:88` `jefeHiere:92` `dobla:95` `latigo:110` `miembro:115` `duele:120` `encoge:125` `tres:135` `pose:144` `renguea:153` `jefeDobla:161` `cede:172` `repone:179` `cediendo:180` `empuja:186` `endereza:190` `corteDe:194` `vivo:195` `suelta:201` `arranca:216` `mocho:222` `trozoHuesos:223` `muere:229` `mochoCaido:236` `pedazos:243` `trozoPaso:251` `upd:259`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `mallaJefe:56` `hiere:60` `da:66` `mana:88` `jefeHiere:92` `dobla:95` `latigo:111` `frente:116` `miembro:124` `duele:129` `encoge:134` `tres:144` `pose:153` `renguea:162` `jefeDobla:170` `cede:181` `repone:188` `cediendo:189` `empuja:195` `endereza:199` `corteDe:203` `vivo:204` `suelta:210` `arranca:225` `mocho:231` `trozoHuesos:232` `muere:238` `mochoCaido:245` `pedazos:252` `trozoPaso:260` `upd:268`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
@@ -1781,9 +1781,9 @@ _lo que hay en un punto de una misión, con su luz ámbar; oculto hasta que toqu
 _instalada: sola, sobre su mesita o colgada del techo_
 `PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:23` `pzBulto:27` `pzSoltar:29` `pzToma:30` `piezasInstalar:31` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
 
-## js/juego/zonas-modos-vista.js — 5 KB, 59 líneas
+## js/juego/zonas-modos-vista.js — 5 KB, 60 líneas
 _lo que pasó; true si era de aquí (la llama zonaSuceso)_
-`ZMV:5` `zmInstalar:9` `ZM_DICE:19` `zmSuceso:20` `zmTexto:27` `updModos:35`
+`ZMV:5` `zmInstalar:10` `ZM_DICE:20` `zmSuceso:21` `zmTexto:28` `updModos:36`
 
 ## js/juego/pendientes-cosas.js — 22 KB, 161 líneas
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_
@@ -1805,13 +1805,13 @@ _sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso_
 _lo que llega del servidor_
 `ENCV:5` `encHace:8` `encRed:13` `encEntregaA:16` `encLineas:18` `encInstalar:22` `encMalla:40` `encMonta:41` `encClava:56` `encDibuja:61` `ENC_DICE:82` `ENC_AVISO:89` `encSuceso:101` `encMapa:117` `updEnc:132`
 
-## js/juego/salida.js — 12 KB, 135 líneas
+## js/juego/salida.js — 13 KB, 136 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
-`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:59` `salTrae:70` `salMod:76` `salSirve:80` `salidaMuestra:94` `salToma:122` `updSalida:127`
+`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:60` `salTrae:71` `salMod:77` `salSirve:81` `salidaMuestra:95` `salToma:123` `updSalida:128`
 
-## js/juego/racha-vista.js — 17 KB, 168 líneas
+## js/juego/racha-vista.js — 19 KB, 175 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
-`RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaSigue:39` `rachaCartel:44` `updCartel:50` `rachaEscribe:56` `rachaToma:80` `rachaAlto:90` `BAUL:92` `baulParte:93` `rachaInstalar:108` `rachaMira:126` `rachaTiza:128` `rachaMuro:132` `rachaRaya:141` `rachaTapa:151` `updRacha:157`
+`RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaSigue:39` `rachaCartel:44` `updCartel:50` `rachaEscribe:56` `rachaToma:84` `rachaAlto:94` `BAUL:96` `baulParte:97` `rachaInstalar:112` `rachaMira:133` `rachaTiza:135` `rachaMuro:139` `rachaRaya:148` `rachaTapa:158` `updRacha:164`
 
 ## js/juego/recibe-vista.js — 11 KB, 109 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe_
@@ -2000,9 +2000,9 @@ _qué ropa de ese traje se ganó y cuál tiene elegida_
 _copia de la malla sin los triángulos que cuelgan de esos huesos_
 `VESTIDOR:5` `vacia:10` `percha:17` `limpia:23` `cuelga:24` `pinta:30` `instala:38` `upd:44` `vestidorInstalar:47`
 
-## js/juego/tablero-vista.js — 13 KB, 137 líneas
+## js/juego/tablero-vista.js — 13 KB, 138 líneas
 _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el renglón que cuenta las demás_
-`TABV:5` `TAB_DICE:8` `TABLERO:13` `ficha:19` `dibuja:28` `abrir:38` `cerrar:44` `tabPlano:58` `tableroElige:79` `tableroSuceso:83` `tableroInstalar:89` `tabRenglones:99` `tableroPinta:100` `tableroMapa:114` `updTablero:128`
+`TABV:5` `TAB_DICE:8` `TABLERO:13` `ficha:19` `dibuja:28` `abrir:38` `cerrar:44` `tabPlano:58` `tableroElige:79` `tableroSuceso:83` `tableroInstalar:89` `tabRenglones:99` `tableroPinta:100` `tableroMapa:114` `updTablero:129`
 
 ## js/juego/ahora-vista.js — 4 KB, 44 líneas
 _una misión grande que está aquí mismo manda sobre la que se sigue, si esa queda en otra parte. Una a medias (H_

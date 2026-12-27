@@ -32,8 +32,8 @@ function peleaPone(s,K){
   hips.rotation.y+=cad-lado;chest.rotation.y+=lado+(giro-cad)*0.8;head.rotation.y-=giro*0.8;
   hips.position.y-=(PLA_.baja+G[2])*q;hips.position.z-=G[1]*q;
   const inc=(PLA_.inclina+0.7*G[1])*w;spine.rotation.x-=inc*0.5;chest.rotation.x-=inc*0.5;neck.rotation.x+=inc*0.4;head.rotation.x+=inc*0.5;
-  // con arma larga, la cara baja a la mira
-  if(F.ap>0.01&&K.apuntaW>0.01&&K.arma&&ARMAS3D.INFO[K.arma].tipo==="dos"){const a=K.apuntaW*w,M=PLA_.mira;neck.rotation.x-=M[0]*a;head.rotation.x+=M[0]*0.8*a;head.rotation.z-=M[1]*a;}
+  // la cara baja a la mira: con arma larga se apoya en la culata; con pistola, el cuello solo se adelanta
+  if(F.ap>0.01&&K.apuntaW>0.01&&K.arma&&ARMAS3D.INFO[K.arma].tipo!=="golpe"){const M=PLA_.mira,dos=ARMAS3D.INFO[K.arma].tipo==="dos",a=K.apuntaW*w*(dos?1:M[2]);neck.rotation.x-=M[0]*a;head.rotation.x+=M[0]*0.8*a;if(dos)head.rotation.z-=M[1]*a;}
 }
 // lugar de un pie plantado (i: 0 izquierdo, 1 derecho; respecto del cuerpo). Devuelve cuánto manda
 function peleaPie(K,i,p){
