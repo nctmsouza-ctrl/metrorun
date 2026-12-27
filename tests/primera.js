@@ -89,7 +89,7 @@ const prueba = (n, r) => { if (!r.ok) fallas++; console.log(`${r.ok ? 'âœ”' : 'â
       const r = { mal: [] }; setFP(true); pone(); cam.pitch = 0.1;
       for (const id of ['fusil', 'subfusil', 'pistol', 'carabina', 'clavadora']) for (const conBala of [false, true]) {
         empunar(id, true); corre(30); const D = ARMAS[id].recarga, n0 = CAEN.length, K = fpBrazos.K; let prev = null, salto = 0, dp = 9, t = 0; AR.rec = { t: 0, dur: D, tope: 5, conBala };
-        corre(Math.ceil(D * 60) + 25, () => { if (AR.rec) t++; K.player.updateMatrixWorld(true); fpArma.g.updateWorldMatrix(true, true); const h = fpArma.g.worldToLocal(K.armL.wr.localToWorld(K.agI.clone())); if (prev) salto = Math.max(salto, h.distanceTo(prev)); prev = h; const P = REC_PAL[id]; if (P && RV.pal > 0.95) dp = Math.min(dp, h.distanceTo(new THREE.Vector3(P[0], P[1], P[2]))); });
+        corre(Math.ceil(D * 60) + 25, () => { if (AR.rec) t++; K.player.updateMatrixWorld(true); fpArma.g.updateWorldMatrix(true, true); const h = fpArma.g.worldToLocal(K.armL.wr.localToWorld(K.agI.clone())); if (prev) salto = Math.max(salto, h.distanceTo(prev)); prev = h; const P = RV.toma?.tira?.fp; if (P && RV.pal > 0.95) dp = Math.min(dp, h.distanceTo(P.p)); });
         AR.rec = null; const c = fpArma.g.userData.piezas.cargador;
         if (CAEN.length - n0 !== (conBala ? 0 : 1) || salto > 0.09 || (!!REC_PAL[id] && !conBala) !== dp < 0.08 || !c.visible || RV.mano > 0.01 || Math.abs(t / 60 - D) > 0.05) r.mal.push([id, conBala, CAEN.length - n0, +salto.toFixed(3), +dp.toFixed(3), c.visible, t]); }
       // lo vacÃ­o queda apoyado en el suelo, no flotando ni enterrado, y se limpia solo
@@ -97,6 +97,12 @@ const prueba = (n, r) => { if (!r.ok) fallas++; console.log(`${r.ok ? 'âœ”' : 'â
       const n = CAEN.length; for (const c of CAEN) c.t = 999; corre(2); r.limpia = n === 5 && CAEN.length === 0;
       return { ok: !r.mal.length && r.limpia && r.suelo.every(y => Math.abs(y) < 0.012), ...r };
     }));
+    prueba('habilidades', await p.evaluate(() => { // la izquierda hace el gesto a la vista, sin saltos, suelta lo que lleva y vuelve al arma
+      const r = { mal: [] }, G = CONFIG.habGestos; setFP(true); pone(); cam.pitch = 0; empunar('fusil', true); corre(60);
+      for (const id in G.gestos) { const B = fpBrazos.K, m = () => { camera.updateMatrixWorld(true); return camera.worldToLocal(B.armL.wr.getWorldPosition(new THREE.Vector3())); }, a = m(); let q = a, lejos = 0, salto = 0, lleva = 0, ve = 0;
+        habGestoParte(CUERPO, id); corre(Math.ceil((G.gestos[id].dura + 0.6) * 60), () => { const n = m(); lejos = Math.max(lejos, n.distanceTo(a)); salto = Math.max(salto, n.distanceTo(q)); q = n; const v = n.clone().applyMatrix4(camera.projectionMatrix); if (n.distanceTo(a) > 0.1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) ve++; if (B.hagTrae && B.hagTrae.visible) lleva++; });
+        if (!(lejos > 0.12 && salto < 0.2 && ve > 8 && q.distanceTo(a) < 0.03 && !(B.hagTrae && B.hagTrae.visible)) || CUERPO.hag || !!lleva !== !!(G.gestos[id].trae && G.trae[CUERPO.voc])) r.mal.push([id, +lejos.toFixed(2), +salto.toFixed(3), ve, +q.distanceTo(a).toFixed(3), lleva]); }
+      return { ok: !r.mal.length, ...r }; }));
     prueba('sin errores', { ok: !errs.length, errs: errs.slice(0, 3) });
   } finally { await b.close(); }
   console.log(fallas ? `primera: ${fallas} falla(s)` : 'primera OK'); process.exit(fallas ? 1 : 0);

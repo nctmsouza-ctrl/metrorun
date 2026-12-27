@@ -157,7 +157,7 @@ function reaparecer(){
   st.hp=hpMax();st.en=enMax();
   if(AVZ.prueba){ciclo.fuera=true;(AVZ.prueba==="sudario"?sudarioProbar:JEFX[AVZ.prueba]?JEFX[AVZ.prueba].probar:arieteProbar)();return;} // probando al jefe: de vuelta frente a él
   escenas.go("metro-pm01",{zone:"base",instant:true});
-  toast(ciclo.bolsa?"TU MOCHILA QUEDÓ ARRIBA · BUSCA LA LUZ ROJA":"DE VUELTA EN PM-01","#ffb347",!!ciclo.bolsa);
+  perdidaVuelve();
 }
 
 /* ---- lo que se ve en el mundo: baliza de PM-01 y bolsa perdida ---- */
@@ -189,16 +189,15 @@ function updBaliza(){
 }
 const BOLSA=new THREE.Group(),bolsaUso={x:0,y:0,z:0,r:2.4,txt:"RECOGER TU MOCHILA",propia:true,fn:recogerBolsa};
 {
-  const tela=new THREE.MeshStandardMaterial({color:0x4a3a2c,roughness:0.95}),m=new THREE.Mesh(new THREE.SphereGeometry(0.34,14,10),tela);
-  m.scale.set(1,0.75,0.72);m.position.y=0.24;
-  const nudo=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.16,0.16,10),tela);nudo.position.y=0.52;
-  const luz=glow(0xff2a1a,2.2,2.2,0.9);luz.position.y=0.75;
-  BOLSA.add(m,nudo,luz,columnaLuz(0xff2a1a,0.12,14,0.5));
+  const luz=glow(0xff2a1a,1.7,1.7,0.55);luz.position.set(0,0.5,-0.2);
+  if(hasModel("prop_bolso")){const m=new THREE.Mesh(...muebleGLB("prop_bolso"));m.geometry.computeBoundingBox();const caja=m.geometry.boundingBox;m.castShadow=m.receiveShadow=true;m.rotation.y=1.1;m.position.y=-caja.min.y;BOLSA.add(m);}
+  const rayo=BOLSA.userData.rayo=columnaLuz(0xff5a48,0.12,CAIDA_.bolsaLuz,0.6);const piso=new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.6),new THREE.MeshBasicMaterial({map:glowTex,color:0xff3a22,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));
+  piso.material.color.multiplyScalar(2);piso.rotation.x=-Math.PI/2;piso.position.y=0.03;BOLSA.add(luz,rayo,piso); // clara al medio: un rojo puro se pierde contra el cielo naranja
   BOLSA.visible=false;scene.add(BOLSA);
 }
 function ponerBolsa(){
   const b=ciclo.on&&ciclo.bolsa,i=USE.indexOf(bolsaUso);
-  if(b){BOLSA.position.set(b.x,b.y,b.z);Object.assign(bolsaUso,{x:b.x,y:b.y,z:b.z});if(i<0)USE.push(bolsaUso);}
+  if(b){BOLSA.position.set(b.x,b.y,b.z);Object.assign(bolsaUso,{x:b.x,y:b.y,z:b.z,txt:"RECOGER TU MOCHILA"+(b.racha>1?" · RACHA DE "+b.racha:"")});if(i<0)USE.push(bolsaUso);}
   else if(i>=0)USE.splice(i,1);
 }
 
@@ -229,10 +228,10 @@ function hudAire(total,costo,enBase){
   wS(ahogoEl,"opacity",tirado?1:a.ahogo>0?(1-0.6*a.ahogo/AIRE_.ahogo.duracion).toFixed(2):0);
   wS(ahogoEl,"display",tirado||a.ahogo>0?"block":"none"); // oculto no cuesta nada
   caidoEl.hidden=!tirado;
-  if(!tirado)return;
+  perdidaCae(a.muerto>0);if(!tirado)return;
   wT(caidoTit,a.muerto>0?"MORISTE":a.desmayo>0?"DESMAYADO SIN AIRE":"CAÍDO EN COMBATE");
   wT(caidoSeg,Math.ceil(a.muerto||a.desmayo||a.caido));
-  wT(caidoTx,a.muerto>0?red.duelo?"Ya viene la próxima ronda.":"Reapareces en PM-01"+(ciclo.bolsa?" solo con lo del bolsillo seguro. El resto quedó donde caíste.":"."):
+  wT(caidoTx,a.muerto>0?red.duelo?"Ya viene la próxima ronda.":"Vuelves a PM-01"+(ciclo.bolsa?" con lo del bolsillo seguro":""):
     enRed&&CIC.perro||players[0].can?.que===3&&players[0].can.a===players[0]?"El perro te está levantando…":
     a.levantar>0&&!enRed?"Levantándote… "+Math.ceil(CAIDA_.segundoAliento-a.levantar)+" s":
     enRed&&red.jugadores.length>1?(a.levantar>0?"Te están levantando…":"Un compañero te levanta si se acerca y mantiene E. Puedes arrastrarte."):
@@ -243,7 +242,7 @@ function hudAire(total,costo,enBase){
 function updCiclo(dt){
   if(escenas.current==="superficie"){
     updBaliza();updCompresores();
-    BOLSA.visible=ciclo.on&&!!ciclo.bolsa&&Math.hypot(BOLSA.position.x-st.x,BOLSA.position.z-st.z)<CAIDA_.bolsaVisible;
+    const d=Math.hypot(BOLSA.position.x-st.x,BOLSA.position.z-st.z);BOLSA.visible=ciclo.on&&!!ciclo.bolsa&&d<CAIDA_.bolsaVisible;if(BOLSA.visible){const q=BOLSA.userData.rayo;q.scale.x=q.scale.z=1+d/14;q.material.color.setScalar(lerp(0.5,3.4,clamp(d/25,0,1)));} // de lejos, igual de gruesa y encendida; de cerca, deja ver la mochila
   }
   if(!started||red.caida||paused&&(enRed?red.pausa:!inventario.sigue)||!ciclo.on)return; // con compañeros la partida no se detiene
   updInfeccion(dt);

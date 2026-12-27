@@ -1,0 +1,33 @@
+// Qué toca hacer, dicho en la calle (js/juego/ahora-vista.js): cuándo sale, cuándo se calla, qué misión dice y la punta del minimapa.
+// Uso: node tests/ahora.js   (SIN_GPU=1 en un equipo sin tarjeta de video). No saca fotos.
+const path = require('path'), { chromium } = require('playwright');
+let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} ahora.${n} ${JSON.stringify(d)}`); };
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: process.env.SIN_GPU ? ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--mute-audio'] : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  try {
+    const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
+    if (process.env.SIN_GPU) await p.addInitScript(() => { const f = () => { try { vistaPrevia.compila = true; renderPost = () => {}; } catch (e) { return setTimeout(f, 20); } }; f(); });
+    await p.goto('file://' + path.resolve(__dirname, '..', 'index.html') + '?prueba=real&solo&intro=no', { waitUntil: 'commit' }); await p.waitForFunction(() => window.__cv && !$('start').classList.contains('cargando'), null, { timeout: 240000 });
+    await p.evaluate(() => $('irSolo').click()); await p.waitForTimeout(500); await p.evaluate(() => $('eligeEntrar').click()); await p.waitForFunction(() => started, null, { timeout: 240000 });
+    // el bucle queda en pausa y los cuadros van a mano
+    const r = await p.evaluate(() => {
+      paused = true; const o = {}, A = ciclo.alijo, corre = s => { paused = false; RADIO.va = null; RADIO.cola.length = 0; for (let t = 0; t < s; t += 0.1) updAhora(0.1); paused = true; }, ve = () => AHV.el.hidden ? '' : AHV.el.innerText.replace(/\s+/g, ' ');
+      const calle = () => { for (const e of enemies.slice()) removeEnemy(e); Object.assign(st, { x: 58, y: 0.2, z: -40, pm: false, hp: 100, inmovil: false }); }, elige = () => { const L = tabVer(); TABV.sigue = tableroSigue(A, L); TABV.aqui = ahoraAqui(L, TABV.sigue); };
+      A.gente = ['medica']; A.sigue = 'r:mecanico'; calle(); elige(); st.pm = true; corre(4); o.base = ve(); st.pm = false; corre(1); o.pronto = ve(); corre(1.2); o.sale = ve(); o.t = AHV.t; corre(AHV.t + 0.3); o.seVa = ve(); corre(20); o.callada = ve();
+      for (let i = 0; i < 400 && !ve(); i++) corre(0.5); o.repite = ve(); corre(AHV.t + 0.3);
+      A.sigue = 'e:medica'; elige(); AVZ && (SALIDA.hidden = false); corre(3); o.panel = ve(); SALIDA.hidden = true; corre(2); o.cambia = ve(); SALIDA.hidden = false; corre(0.2); o.cede = ve(); SALIDA.hidden = true;
+      paused = false; RADIO.va = { texto: 'x' }; A.sigue = 'r:mecanico'; elige(); for (let i = 0; i < 40; i++) updAhora(0.1); o.radio = ve(); paused = true;
+      // la misión grande que está aquí mismo manda sobre la que se sigue en otra parte
+      A.gente = []; const L0 = tabVer().find(q => q.id === 'r:mecanico'); Object.assign(st, { x: L0.donde.x + 8, z: L0.donde.z }); A.sigue = 'torre'; elige(); o.aqui = TABV.aqui.id; A.gente = ['mecanico']; A.sigue = 'e:mecanico'; Object.assign(st, { x: 36, z: 95 }); elige(); o.sigue = TABV.aqui.id;
+      const q0 = tabRescate({ gente: [] }, tabMis(), 'mecanico'), q1 = tabRescate({ gente: [] }, tabMis(), 'medica'); o.aca = [q0.aca({ x: q0.donde.x + 30, z: q0.donde.z }), q0.aca({ x: 0, z: 0 }), q1.aca({ x: 0, z: 0 })];
+      const m = []; const c = new Proxy({}, { get: (q, k) => k === 'translate' ? (x, z) => m.push([x, z]) : () => {}, set: () => true }); Object.assign(st, { x: -300, z: 0 }); elige(); tableroMapa(c, x => 70 + (x - st.x) * 0.85, z => 70 + (z - st.z) * 0.85); o.punta = m[0];
+      return o; });
+    prueba('sale', !r.base && !r.pronto && /Rescatar a Nacho .*Mercado/.test(r.sale) && r.t > 5 && r.t < 14, r);
+    prueba('noMolesta', !r.seVa && !r.callada && !r.panel && !r.cede && !r.radio && /Nacho/.test(r.repite) && /antibióticos .*farmacia/.test(r.cambia), { repite: r.repite, cambia: r.cambia });
+    prueba('laQueEstaAqui', r.aqui === 'r:mecanico' && r.sigue === 'e:mecanico', { aqui: r.aqui, sigue: r.sigue });
+    prueba('siYaLlegaste', /^Bajen por la rampa/.test(r.aca[0]) && !r.aca[1] && !r.aca[2], r.aca);
+    prueba('puntaEnElBorde', !!r.punta && Math.abs(Math.hypot(r.punta[0] - 70, r.punta[1] - 70) - 62) < 0.1 && r.punta[0] > 100, { punta: r.punta });
+    prueba('sinErrores', !errs.length, errs.slice(0, 4));
+  } catch (e) { fallas++; console.log('✗ ahora ' + (e.stack || e.message).slice(0, 600)); } finally { await b.close(); }
+  console.log(fallas ? `${fallas} prueba(s) de ahora fallaron` : 'ahora OK'); process.exit(fallas ? 1 : 0);
+})();

@@ -28,6 +28,10 @@ if(!SIN_DIBUJO&&THREE.ShaderChunk){const C=THREE.ShaderChunk,k="lights_fragment_
 {vec3 cvQ=vDirectionalShadowCoord[ 0 ].xyz/vDirectionalShadowCoord[ 0 ].w;vec2 cvB=abs(cvQ.xy-.5)*2.;float cvK=smoothstep(.84,1.,max(cvB.x,cvB.y));
 if(receiveShadow&&cvK>0.)directLight.color*=mix(1.,getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowIntensity, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ),cvK);}
 #endif`+C[k].slice(fin);
+  // el sol detrás de las nubes brilla ancho y suave: el destello en lo mojado no quema la calle
+  const R="RE_Direct( directLight",j=C[k].indexOf(R,C[k].indexOf(v)),z=C[k].indexOf(";",j)+1;
+  if(i<0||j<0)console.warn("render: cambió el shader de las luces");else{C[k]=C[k].slice(0,j)+"brAntes=reflectedLight.directSpecular;"+C[k].slice(j,z)+"brAntes=reflectedLight.directSpecular-brAntes;reflectedLight.directSpecular-=brAntes*(1.-1./(1.+dot(brAntes,vec3("+CONFIG.mundo.destelloSol.toFixed(2)+"))));"+C[k].slice(z);
+    C[k]=C[k].replace("IncidentLight directLight;","IncidentLight directLight;\nvec3 brAntes;");}
   const e="envmap_physical_pars_fragment",a="return PI * cvLin( envMapColor.rgb * envMapIntensity );";if(!C[e].includes(a))console.warn("render: cambió el shader del reflejo");C[e]=C[e].replace(a,a.replace("PI *","PI * "+CONFIG.mundo.reflejoDifuso.toFixed(3)+" *"));}
 const scene=new THREE.Scene();const FOG=CONFIG.mundo.colorNiebla;
 scene.background=new THREE.Color(FOG);scene.fog=new THREE.FogExp2(FOG,CONFIG.mundo.densidadNiebla);
