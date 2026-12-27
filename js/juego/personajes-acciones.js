@@ -141,13 +141,15 @@ function accionManos(K){
 /* ---- cada cuadro, antes de la postura ---- */
 function accionAnda(s,hv,dt,K,propio){
   if(SIN_DIBUJO)return;
+  if(s.trepa!=null&&!K.trepaba)escalaGuarda(K);K.trepaba=s.trepa!=null;
+  if(K.guardo){K.guardo.t+=dt;if(K.cambio||s.trepa==null||K.guardo.t>ACC_.cambio.guarda+ACC_.cambio.pasa+ACC_.cambio.saca)K.guardo=null;} // en la escala: el tronco vuelve de a poco después de guardar el arma
   const A=accDe(K),C=K.cambio,va=(n,a,v)=>{A[n]+=(a-A[n])*(1-Math.exp(-v*dt));};
   if(C){
     C.dt=dt;C.t+=dt*(s.aimT>0||K.golpeK>0?1.8:C.v||1); // si ya está disparando, se apura
-    if(C.mete){if(K.sinArma)K.cambio=null;else if(!K.rea){C.mete=false;C.t=ACC_.cambio.guarda+ACC_.cambio.pasa;}else C.t=Math.min(C.t,ACC_.cambio.guarda);}
+    if(C.mete){if(K.sinArma){if(C.escala)K.guardo={de:C.de,a:C.a,t:ACC_.cambio.guarda+ACC_.cambio.pasa};K.cambio=null;}else if(C.escala){if(s.trepa==null){C.mete=C.escala=false;C.t=ACC_.cambio.guarda+ACC_.cambio.pasa;}}else if(!K.rea){C.mete=false;C.t=ACC_.cambio.guarda+ACC_.cambio.pasa;}else C.t=Math.min(C.t,ACC_.cambio.guarda);}
     if(K.arma!==C.a&&C.t>=ACC_.cambio.guarda){const T=ACC_.cambio.tiron;muelleGolpe(A.y,T[0]);muelleGolpe(A.x,-T[1]);vestirArma(K,C.a);K.recW=0;}
     if(!C.llega&&C.t>ACC_.cambio.guarda+ACC_.cambio.pasa+ACC_.cambio.saca*0.7){const T=ACC_.cambio.tiron;C.llega=true;muelleGolpe(A.y,T[2]);muelleGolpe(A.x,-T[3]);}
-    if(C.t>ACC_.cambio.guarda+ACC_.cambio.pasa+ACC_.cambio.saca||s.trepa!=null||K.libre||K.bulto)accTermina(K);
+    if(C.t>ACC_.cambio.guarda+ACC_.cambio.pasa+ACC_.cambio.saca||s.trepa!=null&&!C.escala||K.libre||K.bulto)accTermina(K);
   }
   if(K.armaG){const v=!_accVacia(K);if(K.armaG.visible!==v){K.armaG.visible=v;if(K.lleva)accCuelga(K,K.lleva);}}
   // saltar y caer
@@ -179,7 +181,7 @@ function accionPone(s,hv,K){
   const r=A.rec*(1-(K.agaW||0)*0.5);
   if(r>0.004){const R=ACC_.recarga,b=A.lado*r;y+=R.baja*r;sx-=R.inclina*0.5*r;cx-=R.inclina*0.5*r;hx-=R.mira*r;hy+=0.14*r;cz+=R.ladea*b;cy+=R.gira*b;hy-=R.gira*0.5*b;hx-=0.1*b;}
   if(A.cura>0.004&&K.ges){const GES=K.ges,c=A.cura,R=GES.pierna?ACC_.cura.pierna:ACC_.cura.brazo,p=GES.pierna?GES.alza:1;y+=R[0]*c*p;sx-=R[1]*0.4*c*p;cx-=(R[1]*0.6-0.1*(1-p))*c;hx-=R[2]*c;hy+=R[3]*c;cy+=R[4]*c*p;cz+=R[5]*c*p;}
-  if(K.cambio){const C=K.cambio,[w,u]=_accCambio(C),de=ARMAS[C.de]?.ranura,a=ARMAS[C.a]?.ranura,P=ACC_.cambio.cuerpo,m=i=>w*lerp((P[de]||P.secundaria)[i],(P[a]||P.secundaria)[i],u);
+  if(K.cambio||K.guardo){const C=K.cambio||K.guardo,[w,u]=_accCambio(C),de=ARMAS[C.de]?.ranura,a=ARMAS[C.a]?.ranura,P=ACC_.cambio.cuerpo,m=i=>w*lerp((P[de]||P.secundaria)[i],(P[a]||P.secundaria)[i],u);
     y+=m(0);cx+=m(1);cy+=m(2);cz+=m(3);hx+=m(4);hy+=m(5);const l=(m(6)+0)*q,e=m(7)*q;hips.position.x+=l;hips.rotation.y+=e;chest.rotation.y-=e*0.6;hips.rotation.z-=l*0.9;spine.rotation.z+=l*0.7;}
   if(A.cae>0.004){const d=ACC_.cae.dobla*A.cae*(1-(K.pk?K.pk.corre:0));sx-=0.5*d;cx-=0.5*d;hx+=0.25*d;} // al caer parado el tronco también recibe
   y+=A.y.x;cx+=A.x.x;cy+=A.g.x;

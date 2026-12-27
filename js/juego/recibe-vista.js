@@ -68,6 +68,7 @@ function hojaPinta(foto,cosa,premio,lugar,lejos,oscura=true){
     const a=w-24,b=h-24,k=(llena?Math.max:Math.min)(a/o.width,b/o.height);c.beginPath();c.rect(-a/2,-b/2,a,b);c.clip();c.filter=llena&&oscura?"brightness(1.7)":"none";c.drawImage(o,-o.width*k/2,-o.height*k/2,o.width*k,o.height*k);c.restore();
     c.fillStyle="rgba(214,204,170,.82)";c.save();c.translate(x+w/2,y+4);c.rotate(r-0.06);c.fillRect(-58,-19,116,38);c.restore();}; // con cinta
   papel(foto,44,40,560,330,-0.02,true);papel(cosa,640,52,336,300,0.035,false);
+  if(oscura){c.save();c.translate(150,352);c.rotate(-0.05);c.fillStyle="#e8e2d2";c.fillRect(-122,-38,244,76);c.fillStyle="#8c2a1c";c.font="700 58px "+RAV.letra;c.textAlign="center";c.textBaseline="middle";c.fillText("De paso",0,2,216);c.restore();} // la misión sigue siendo lo primero
   c.fillStyle=tinta;c.font="700 142px "+RAV.letra;c.textBaseline="alphabetic";c.fillText(premio,48,512,W-96);
   c.font="700 80px "+RAV.letra;c.fillText(lugar+", a "+lejos,50,632,W-300);c.font="600 50px "+RAV.letra;c.fillText("— Rubén",W-270,672,230);
   c.strokeStyle=tinta;c.lineWidth=9;c.lineCap="round";c.beginPath();c.moveTo(50,544);c.quadraticCurveTo(W*0.4,532,W-90,548);c.stroke();HOJ.tex.needsUpdate=true;

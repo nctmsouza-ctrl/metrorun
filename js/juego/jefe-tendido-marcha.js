@@ -99,8 +99,8 @@ function tenPies(e,dt,v,K){
       if(ph<duty){if(!f.on){f.on=true;f.p.copy(obj);f.n.copy(_tN);tenPisa(e,f,k);}ta=0.5*ariSuave((ph/duty-0.72)/0.28);ci+=0.25*ta;}
       else{
         if(f.on){f.on=false;f.de.copy(f.p);f.dn.copy(f.n);}
-        const u=(ph-duty)/(1-duty),k2=ariSuave(u);f.p.lerpVectors(f.de,obj,k2);f.n.copy(f.dn).lerp(_tN,k2).normalize();f.p.addScaledVector(f.n,Math.pow(Math.sin(Math.PI*Math.pow(u,0.8)),1.15)*(del?0.46:0.32)*s);
-        f.p.addScaledVector(_tC.set(lado,0,0).transformDirection(raiz.matrixWorld),Math.sin(Math.PI*u)*(muro?0.22:0.1)*s); // el codo pasa por afuera
+        const u=(ph-duty)/(1-duty),k2=ariSuave(u),vn=Math.max(0,(m.venA||0)*lado);f.p.lerpVectors(f.de,obj,k2);f.n.copy(f.dn).lerp(_tN,k2).normalize();f.p.addScaledVector(f.n,Math.pow(Math.sin(Math.PI*Math.pow(u,0.8)),1.15)*(del?0.46:0.32)*(1-0.85*vn)*s); // vn: cuánto se le venció ese lado; la mano que iba en el aire baja a sostenerlo
+        f.p.addScaledVector(_tC.set(lado,0,0).transformDirection(raiz.matrixWorld),Math.sin(Math.PI*u)*((muro?0.22:0.1)+(del?vn*CONFIG.golpes.jefeCede.vence.tendido.abre:0))*s); // el codo pasa por afuera
         ta=tenCurva(u,[0,0.3,0.8,1],[0.5,1,-0.28,0]);ci=tenCurva(u,[0,0.35,0.78,1],[0.15,0.85,-0.45,0.05]);
       }
     }else if(!f.on){
