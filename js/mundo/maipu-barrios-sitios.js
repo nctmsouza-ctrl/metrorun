@@ -22,7 +22,7 @@ function lbEriazo(){const R=aRand(5971),Y=0.15,M=C3(0xa09a8c),K=[0x4a7a4a,0x7a4a
   // El Carmen: zócalo bajo y reja; al norte y al oriente, muros de los vecinos
   lbTramo([-527.6,180],[-530.5,273.4],L=>{const n=Math.floor(L/3);for(let i=0;i<n;i++){if(i===5||i>10&&i<15)continue;orBC("conc",i*L/n,0,(i+1)*L/n-0.01,0.18,0.1,0.5,cmul(M,0.9+R()*0.2));if(i%9!==4)suRejaB(i*L/n+0.05,0.09,(i+1)*L/n-0.1,0.09,0.5,1.5,C3(0x2a2e2c),0.3);}});
   for(const [a,b] of [[[-520.4,179],[-412,179]],[[-411.8,172],[-384.2,172]],[[-384,172.2],[-384,252.4]]])lbTramo(a,b,L=>{const n=Math.round(L/3);for(let i=0;i<n;i++)if(R()>0.05)orBC(R()<0.3?"brick":"conc",i*L/n,0,(i+1)*L/n-0.01,0.14,0.1,2.1+(i%3)*0.04,cmul(M,0.84+R()*0.22));});
-  const lv=PZ_LEVE;PZ_LEVE=true;let s=5972;for(const [x,z,h,t] of [[-522,196,9,0],[-523,222,8,2],[-524,250,9,1],[-498,204,7,1],[-484,256,6,2],[-462,212,7,0],[-446,246,6,2],[-428,206,7,1],[-404,190,8,0],[-400,232,6,2],[-506,240,6,0]])pzArbol(x,z,h,t,Y+0.004,s++);PZ_LEVE=lv;
+  let s=5972;for(const [x,z,h,t] of [[-522,196,9,0],[-523,222,8,2],[-524,250,9,1],[-498,204,7,1],[-484,256,6,2],[-462,212,7,0],[-446,246,6,2],[-428,206,7,1],[-404,190,8,0],[-400,232,6,2],[-506,240,6,0]])pzArbol(x,z,h,t,Y+0.004,s++);
   for(let i=0;i<90;i++){const x=-522+R()*134,z=184+R()*(70-(x+522)*0.1);pzMata(x,Y,z,0.7+R()*0.8,0.35+R()*0.7,R()<0.8?0xa89658:0x7a7a48);}
   orEscombro(-456,232,3.4,2.8,Y,1.2,22,R);orEscombro(-500,214,2.6,2.4,Y,0.8,16,R);orEscombro(-398,206,3,2.4,Y,1,18,R);orPapeles(-520,190,-390,250,Y+0.04,50,R);
   // carpa de lona con lo que dejó alguien

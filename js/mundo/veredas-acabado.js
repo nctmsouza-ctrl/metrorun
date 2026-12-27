@@ -3,26 +3,31 @@
    tapas, sumideros, maleza). Solo dibuja: los choques los ponen maipu-real.js y maipu-lejos.js, y su azar (aRand) es propio.
    Lo llama maipuLejos() con la grilla de calles lista, antes de desnivelesConstruir(), que lo baja con el terreno. Script clásico. */
 "use strict";
-const VR={losas:[],COL:{vereda:0x77746c,plaza:0x7d776c,solera:0x8d8a80,zarpa:0x55534e,pasto:0x66713f,tierra:0x7a6750},C:CONFIG.mundo.veredas};
+const VR={losas:[],soleras:[],COL:{vereda:0x77746c,plaza:0x7d776c,solera:0x8d8a80,zarpa:0x55534e,pasto:0x66713f,tierra:0x7a6750},C:CONFIG.mundo.veredas};
 // qué acabado lleva cada tipo de suelo de la grilla: [material, color]
 const VR_SUELO={1:["VR_BAL",VR.COL.vereda],2:["VR_PAS",VR.COL.pasto],3:["VR_TIE",0x9a6b48],4:["PZ_ASF",0x55575b],5:["PZ_HOR",0x4d7a78],6:["VR_BAL",0x85817a],7:["PZ_HOR",0x8d5040],8:["VR_TIE",VR.COL.tierra],9:["VR_PAS",0x707a48]};
 /* ---------------- materiales ----------------
    Todo va por posición en el mundo (1 unidad de textura = PZ_ESC metros): así las juntas calzan entre piezas vecinas, y el sombreado sabe en qué
    pastelón está cada punto y le da su tono, su inclinación y, a algunos, una trizadura. Con eso la textura no se nota repetida. */
-const VR_RUIDO="float vrH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}\nfloat vrN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vrH(i),vrH(i+vec2(1,0)),f.x),mix(vrH(i+vec2(0,1)),vrH(i+vec2(1,1)),f.x),f.y);}\n";
+const VR_TRIZ={value:null};
+const VR_RUIDO="uniform sampler2D uTriz;\nfloat vrH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}\nfloat vrN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vrH(i),vrH(i+vec2(1,0)),f.x),mix(vrH(i+vec2(0,1)),vrH(i+vec2(1,1)),f.x),f.y);}\n";
 function vrSombrea(m,defs,color,fin){
   m.defines=Object.assign(m.defines||{},defs);
-  m.onBeforeCompile=s=>{s.fragmentShader=VR_RUIDO+s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\nvec2 vrM=vUv*VR_M;float vrMoja=0.;vec2 vrInc=vec2(0.);\n"+color)
+  m.onBeforeCompile=s=>{s.uniforms.uTriz=VR_TRIZ;s.fragmentShader=VR_RUIDO+s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\nvec2 vrM=vUv*VR_M;float vrMoja=0.;vec2 vrInc=vec2(0.);\n"+color)
     .replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor-vrMoja,.12,1.);")
     .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(vrInc.x,0.,vrInc.y,0.)).xyz);")+(fin||"");};
+  if(!VR_TRIZ.value){const t=VR_TRIZ.value=new THREE.Texture(mkCanvas(2,2));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;const im=new Image();im.onload=()=>{t.dispose();t.image=im;t.needsUpdate=true;};im.src="img/tex/suelos/trizaduras.jpg";}
   m.customProgramCacheKey=()=>color;return m;
 }
 // pastelones: tono e inclinación por pieza; uno de cada doce trizado, alguno oscuro y húmedo; mugre ancha encima
 const VR_GL_BAL=`vec2 vrC=floor(vrM/VR_P),vrF=fract(vrM/VR_P)-.5;float a=vrH(vrC),b=vrH(vrC+17.3);
-diffuseColor.rgb*=.8+.36*a;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.07,1.,.9),step(.6,b));
+float vL=dot(texture2D(map,vUv).rgb,vec3(.333)),jn=1.-smoothstep(.06,.26,vL);diffuseColor.rgb*=.9+.18*a;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,1.,.93),step(.6,b));
+// en las juntas hay tierra, y a manchones musgo; donde se junta el barro el pastelón casi no se distingue
+vec3 vT=vec3(.34,.28,.2)*(.7+.6*vrN(vrM*6.));vT=mix(vT,vec3(.17,.2,.08),smoothstep(.5,.7,vrN(vrM*.45+60.)));diffuseColor.rgb=mix(diffuseColor.rgb,vT,jn*.85);
+float bar=smoothstep(.56,.76,vrN(vrM*.21+11.)*.65+vrN(vrM*1.3+3.)*.25+vrN(vrM*5.)*.1);diffuseColor.rgb=mix(diffuseColor.rgb,vT*1.15,bar*.75);
 if(b>.91){vec2 d=vec2(cos(a*6.28),sin(a*6.28));float q=abs(dot(vrF,d)+(vrN(vrM*9.)-.5)*.22);diffuseColor.rgb*=.3+.7*smoothstep(.008,.03,q);}
 float g=vrN(vrM*.16)*.6+vrN(vrM*.7+9.)*.4;diffuseColor.rgb*=mix(1.12,.62,smoothstep(.42,.8,g));
-diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.86,.58),smoothstep(.62,.85,vrN(vrM*.33+40.))*.6);
+diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.86,.58),smoothstep(.62,.85,vrN(vrM*.33+40.))*.35);
 vrMoja=smoothstep(.55,.8,g)*.28;vrInc=(vec2(a,b)-.5)*.075;`;
 // pasto: manchones secos y peladuras de tierra
 const VR_GL_PAS=`float a=vrN(vrM*.22)*.6+vrN(vrM*1.1+5.)*.4;float l=dot(diffuseColor.rgb,vec3(.33));
@@ -34,12 +39,14 @@ vrMoja=smoothstep(.42,.2,a)*.35;vrInc=vec2(vrN(vrM*1.1)-.5,vrN(vrM*1.1+31.)-.5)*
 // solera: cada bloque con su tono; abajo, la línea de barro
 const VR_GL_SOL=`float a=vrH(vec2(floor(vrM.x),3.));diffuseColor.rgb*=.78+.4*a;diffuseColor.rgb*=mix(.6,1.,smoothstep(.0,.35,vUv.y+(vrN(vrM*3.)-.5)*.2));diffuseColor.rgb*=.85+.3*vrN(vrM*.6);`;
 // calzada: paños de distinta edad, trizaduras en malla, aceite y charcos anchos
-const VR_GL_ASF=`float l0=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv*.37+.21).rgb*diffuse,.4);
+const VR_GL_ASF=`float l0=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv*.37+.21).rgb*diffuse,.35);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv,3.5).rgb*diffuse,.4);
 vec2 vrC=floor(vrM/vec2(9.,5.5));float a=vrH(vrC),n=vrN(vrM*.11)*.6+vrN(vrM*.5+8.)*.4;
 diffuseColor.rgb*=.84+.3*a;diffuseColor.rgb*=mix(1.2,.72,smoothstep(.3,.75,n));
-vec2 w=vrM*.55+vec2(vrN(vrM*1.7),vrN(vrM*1.7+20.))*1.1,wi=floor(w),wf=fract(w);float d1=9.,d2=9.;
-for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),p=o+vec2(vrH(wi+o),vrH(wi+o+61.))-wf;float d=dot(p,p);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}
-float gr=(1.-smoothstep(.012,.05,sqrt(d2)-sqrt(d1)))*smoothstep(.5,.64,vrN(vrM*.17+90.));diffuseColor.rgb*=1.-.62*gr;
+// trizaduras de foto (img/tex/suelos/trizaduras.jpg): malla de trozos en los paños malos, grietas largas en los demás; dos giros para que no se repitan
+vec3 t1=texture2D(uTriz,vrM*.21).rgb,t2=texture2D(uTriz,vec2(vrM.y,-vrM.x)*.13+.37).rgb;
+float gr=clamp(t1.r*smoothstep(.5,.62,vrN(vrM*.17+90.))*1.3+t2.r*smoothstep(.6,.7,vrN(vrM*.09+30.))+smoothstep(.25,.8,t2.g)*smoothstep(.42,.6,vrN(vrM*.12+50.)),0.,1.);diffuseColor.rgb*=1.-.72*gr;
+// donde está partida se junta tierra
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.1,.075),smoothstep(.55,.85,vrN(vrM*.17+90.)*.7+vrN(vrM*1.9)*.3)*.4);
 vrMoja=smoothstep(.56,.8,n)*.3-gr*.2;vrInc=vec2(vrN(vrM*.8)-.5,vrN(vrM*.8+31.)-.5)*.05;`;
 function vrMateriales(){
   if(SIN_DIBUJO||MATB.VR_BAL)return;const R=aRand(8831),r=(a,b)=>a+(b-a)*R();avMateriales();
@@ -84,7 +91,7 @@ function vrPerfil(p,q,a,b,F,mat,col){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),tx=
   for(let i=0;i+1<F.length;i++){const f=F[i],g=F[i+1];pzQ(mat,e(p,a,f),e(q,b,f),e(q,b,g),e(p,a,g),col,[[u0,f[2]],[u1,f[2]],[u1,g[2]],[u0,g[2]]]);}}
 const VR_Y=0.15,VR_ZARPA=[[-0.36,0.02,0],[0,0.008,0.14]],VR_SOLERA=[[0,0,0.1],[0.016,0.112,0.5],[0.05,VR_Y+0.022,0.62],[0.17,VR_Y+0.022,0.97]],VR_SOLERILLA=[[-0.035,VR_Y-0.02,0.3],[-0.03,VR_Y+0.028,0.6],[0.035,VR_Y+0.028,0.9],[0.04,VR_Y-0.004,1]];
 function vrSolera(p,q,D,zarpa){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=[(q[1]-p[1])/L,-(q[0]-p[0])/L],a=vrAdentro(D,p)||n,b=vrAdentro(D,q)||n;
-  if(zarpa)vrPerfil(p,q,a,b,VR_ZARPA,"VR_SOL",VR.COL.zarpa);vrPerfil(p,q,a,b,VR_SOLERA,"VR_SOL",VR.COL.solera);VR.n=(VR.n||0)+1;}
+  if(zarpa)vrPerfil(p,q,a,b,VR_ZARPA,"VR_SOL",VR.COL.zarpa);vrPerfil(p,q,a,b,VR_SOLERA,"VR_SOL",VR.COL.solera);VR.n=(VR.n||0)+1;VR.soleras.push([p,q,a]);} // soleras: las usa hojarasca.js
 /* ---------------- barrios: la grilla de maipu-lejos.js ---------------- */
 // islas de tierra entre calzadas (bandejones y triángulos): terreno suelto y angosto, sin tocar el sector de la plaza
 function vrBandejones(G){const {nx,nz,W,d,T}=G,B=new Uint8Array(nx*nz),V=new Uint8Array(nx*nz),Q=[];

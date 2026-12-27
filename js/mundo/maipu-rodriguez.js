@@ -49,7 +49,7 @@ function rodriguezConstruir(){const N=C3(0x2a2c30),B=BC.blanco;
 function suHilera(s,c,t0,t1,n,y0,y1,sd){const p=(t1-t0)/n;for(let i=0;i<n;i++)suFalsaB(s,c,[t0+i*p+0.15,t0+(i+1)*p-0.15,y0,y1],2,sd+i,BC.grisO);}
 B_RUBROS.dulces2={rotulo:"CHOCOLATERÍA",muro:0xc4b8cc,piso:["parq",0x7a5a44],arma(w,d,y,R){rbMeson(0.3,d-3,0,w*0.55,y,0x5a3c80,R,true);rbCaja(w*0.4,d-2.9,0,y);rbRepisa(0.4,d-0.5,0,w*0.5,y,R,0.35,0x6a4a34);for(let i=0;i<3;i++){rbMesa(1.6+i*1.9,2.4,0.2*i,y,0x6a4a34,i===1);rbSilla(1.6+i*1.9,3.3,3.1,y,0x5a3c80,R()<0.4);}for(let i=0;i<26;i++)orEn(0.6+R()*(w-1.4),1+R()*(d-4.4),R()*3,0,()=>orB("lac",0,0,0.16,0.12,y+0.004,y+0.05,C3([0x6a4a96,0xb09a4c,0x4a2f20][i%3])));}};
 /* ---- lo que hay entre fachadas y calzada: marco desde (-226,-160), b = al sur ---- */
-function rzCalle(){const R=aRand(6601),Y=0.15,N=C3(0x24262a),B=BC.blanco,lv=PZ_LEVE,k=C3(0x9c9a90);
+function rzCalle(){const R=aRand(6601),Y=0.15,N=C3(0x24262a),B=BC.blanco,k=C3(0x9c9a90);
   // veredas de baldosa
   for(let i=0;i<42;i++){const b=0.2+i*3.44;orPlano("conc",-4.6,b,-0.06,b+3.4,Y+0.013,true,cmul(k,0.82+R()*0.2));if(b<39.8||b>46.4)orPlano("conc",i<14?-19.6:-19.8,b,-15.6+(b<44?-1:0),b+3.4,Y+0.013,true,cmul(k,0.82+R()*0.2));}
   // rejas: farmacia baja, casa con jardín, oficinas
@@ -65,4 +65,4 @@ function rzCalle(){const R=aRand(6601),Y=0.15,N=C3(0x24262a),B=BC.blanco,lv=PZ_L
   aseg("wood",[-20.6,0.2,86.6],[-20.2,4.6,86.2],0.06,C3(0xb08a34));aseg("wood",[-20.6,0.2,87],[-20.2,4.6,86.6],0.06,C3(0xb08a34));for(let i=1;i<11;i++)aseg("wood",[-20.6+i*0.036,0.2+i*0.4,86.6-i*0.036],[-20.6+i*0.036,0.2+i*0.4,87-i*0.036],0.035,C3(0xb08a34));
   // barreras de plástico, atriles y árboles con su taza
   for(const [a,b,g] of [[-6,46,0.1],[-5.6,48.6,-0.3]])orEn(a+2.6,b,g+1.57,0,()=>orBC("plas",0,0,1.6,0.45,Y,Y+0.8,B));for(const [a,b] of [[-2,80],[-2.2,102],[-1.8,24]])orEn(a,b,R(),0,()=>{orB("wood",0,0,0.6,0.03,Y,Y+1,C3(0x8a9aa0));aseg("wood",[0.05,Y,0.4],[0.05,Y+1,0.03],0.03,BC.madera);aseg("wood",[0.55,Y,0.4],[0.55,Y+1,0.03],0.03,BC.madera);orCol(0,0,0.6,0.4,Y,Y+1);});
-  PZ_LEVE=true;let s=6610;for(const [a,b,h,t] of [[-3.8,78,4.4,0],[-3.8,86.6,4.6,0],[-3.8,107,5,0],[-3.8,121,6,1],[-3.8,12,5.5,0],[-3.8,34,5,1],[-18.2,52,7,0],[-18.2,62,6,0],[-18.4,30,5.5,0],[-17.4,108,7,0],[-17.4,118,6,0],[-17.4,130,5.4,1]]){orB("dark",a-0.5,b-0.5,a+0.5,b+0.5,Y+0.012,Y+0.022,C3(0x3a2f26));pzArbol(-226+a,-160+b,h,t,Y+0.004,s++);}PZ_LEVE=lv;orPapeles(-4.4,1,-0.6,142,Y+0.02,50,R);orPapeles(-19.6,48,-16.8,142,Y+0.02,40,R);}
+  let s=6610;for(const [a,b,h,t] of [[-3.8,78,4.4,0],[-3.8,86.6,4.6,0],[-3.8,107,5,0],[-3.8,121,6,1],[-3.8,12,5.5,0],[-3.8,34,5,1],[-18.2,52,7,0],[-18.2,62,6,0],[-18.4,30,5.5,0],[-17.4,108,7,0],[-17.4,118,6,0],[-17.4,130,5.4,1]]){orB("dark",a-0.5,b-0.5,a+0.5,b+0.5,Y+0.012,Y+0.022,C3(0x3a2f26));pzArbol(-226+a,-160+b,h,t,Y+0.004,s++);}orPapeles(-4.4,1,-0.6,142,Y+0.02,50,R);orPapeles(-19.6,48,-16.8,142,Y+0.02,40,R);}

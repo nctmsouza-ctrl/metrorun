@@ -23,7 +23,7 @@ function inRecinto(){const R=aRand(6101),Y=IN.Y,C=INC,K=C3(0x2c3032),rec=(a0,b0,
   orEn(27,-7.2,0.05,0,()=>{const k=C3(0x55603f),H=Y+2.3;for(const a of [0,3.2])for(const b of [0,3.2]){aseg("met",[a,Y,b],[a,H,b],0.05,BC.grisO);orCol(a-0.04,b-0.04,a+0.04,b+0.04,Y,H);}for(const [p,q] of [[[0,0],[3.2,0]],[[3.2,0],[3.2,3.2]],[[3.2,3.2],[0,3.2]],[[0,3.2],[0,0]]])lq("fab",[p[0],H,p[1]],[q[0],H,q[1]],[1.6,H+0.9,1.6],[1.6,H+0.9,1.6],k);rbEscritorio(0.9,1.4,0,Y,R,0x6a6a58);});
   for(let i=0;i<9;i++)for(let j=0;j<(i<5?3:2);j++)RB("fab",32.2+i*0.62+(j%2)*0.2,Y+j*0.2,-7.9,32.8+i*0.62+(j%2)*0.2,Y+j*0.2+0.21,-7.5,0.08,cmul(C3(0x9a8c68),0.85+R()*0.25));orCol(32.2,-7.9,37.9,-7.5,Y,Y+0.55);
   // árboles de la reja
-  let s=6110;const ar=(a,b,h,t)=>{const p=inW(a,b);pzArbol(p[0],p[1],h,t,Y+0.004,s++);};const lv=PZ_LEVE;PZ_LEVE=true;for(const [a,b,h,t] of [[-6,4,5.5,0],[-6,12,5,1],[-6,40,5.5,0],[-6,48,5,0],[4,-5,6,0],[52,-5,5.5,0],[62,-5,6,1],[74,-5,5.5,0],[86,-5,6,0],[100,-5,5.5,1],[112,-5,6,0],[123,10,6,0],[123,40,6,1]])ar(a,b,h,t);PZ_LEVE=lv;
+  let s=6110;const ar=(a,b,h,t)=>{const p=inW(a,b);pzArbol(p[0],p[1],h,t,Y+0.004,s++);};for(const [a,b,h,t] of [[-6,4,5.5,0],[-6,12,5,1],[-6,40,5.5,0],[-6,48,5,0],[4,-5,6,0],[52,-5,5.5,0],[62,-5,6,1],[74,-5,5.5,0],[86,-5,6,0],[100,-5,5.5,1],[112,-5,6,0],[123,10,6,0],[123,40,6,1]])ar(a,b,h,t);
   for(let i=0;i<30;i++){const a=i<18?50+R()*70:-9+R()*6,b=i<18?-3-R()*1.2:R()<0.5?R()*14:39+R()*18,p=inW(a,b);pzMata(p[0],Y,p[1],1+R()*0.7,0.6+R()*0.6,R()<0.4?0x8a8252:0x64743e);}}
 /* ---- al sur: estacionamiento de tierra con su caseta, terraza de mesas y canchas ---- */
 function inSur(){const R=aRand(6102),Y=IN.Y,C=INC;

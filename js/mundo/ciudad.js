@@ -14,7 +14,6 @@ class GA{constructor(T,c){this.a=new T(c||1024);this.n=0;}
   f32(){return this.a.slice(0,this.n);}
   idx(nv){const v=this.a.subarray(0,this.n);return new THREE.BufferAttribute(nv>65000?new Uint32Array(v):new Uint16Array(v),1);}}
 const WIND_U={uTime:{value:0},uStrength:{value:1.0}};
-let LEAF_DEPTH_MAT=null;
 function mkMat(key){const [t,a,b]=key.split("|");
   if(t==="R")return new THREE.MeshStandardMaterial({
     vertexColors:true,map:TX_CONC,normalMap:PBR_CONC.normalMap,normalScale:new THREE.Vector2(0.85,0.85),
@@ -33,27 +32,6 @@ function mkMat(key){const [t,a,b]=key.split("|");
     color:a==="1"?0x5c524a:0xc2b6a8,map:TX_BARK,normalMap:PBR_BARK.normalMap,normalScale:new THREE.Vector2(1.15,1.15),
     roughnessMap:PBR_BARK.roughnessMap,roughness:1,metalness:0,envMapIntensity:0.42
   });
-  if(t==="F"){
-    const m=new THREE.MeshStandardMaterial({
-      map:TX_LEAF,vertexColors:true,alphaTest:0.38,side:THREE.DoubleSide,
-      roughness:0.88,metalness:0,envMapIntensity:0.38
-    });
-    m.onBeforeCompile=sh=>{
-      sh.uniforms.uWindTime=WIND_U.uTime;
-      sh.uniforms.uWindStr=WIND_U.uStrength;
-      sh.vertexShader="uniform float uWindTime;uniform float uWindStr;\n"+sh.vertexShader.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\n"+
-        "float wH=clamp((position.y-1.1)*0.15,0.0,1.35);\n"+
-        "float wP=position.x*0.21+position.z*0.17;\n"+
-        "float wG=0.72+0.28*sin(uWindTime*0.42+wP*0.35);\n"+
-        "transformed.x+=(sin(uWindTime*1.65+wP)*0.11+sin(uWindTime*3.35+wP*2.2)*0.032)*wH*wG*uWindStr;\n"+
-        "transformed.z+=(cos(uWindTime*1.35+wP*1.2)*0.085)*wH*wG*uWindStr;\n"+
-        "transformed.y+=sin(uWindTime*2.55+wP*1.7)*0.022*wH*uWindStr;"
-      );
-    };
-    return m;
-  }
   if(t==="D")return new THREE.MeshLambertMaterial({ // calcomanías de mugre (escombros.js)
     vertexColors:true,alphaMap:TX_GRIME,transparent:true,depthWrite:false,
     polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3
@@ -152,18 +130,6 @@ function quad(key,p0,p1,p2,p3,nx,ny,nz,u,v,uvr){if(SIN_DIBUJO)return;
   B.idx.p3(b,b+2,b+3);
   B.n+=4;
   }
-// tarjeta de follaje con color por vértice (gradiente botánico oscuro abajo -> luz arriba en lote F)
-function leafQuad(p0,p1,p2,p3,nx,ny,nz,cBot,cTop){
-  if(SIN_DIBUJO)return;
-  const B=bat("F@"+Math.floor((p0[0]+1200)/500)+"."+Math.floor((p0[2]+800)/500)),b=B.n;
-  const r0=((cBot>>16)&255)/255,g0=((cBot>>8)&255)/255,b0=(cBot&255)/255;
-  const r1=((cTop>>16)&255)/255,g1=((cTop>>8)&255)/255,b1=(cTop&255)/255;
-  B.pos.p3(p0[0],p0[1],p0[2]);B.nor.p3(nx,ny,nz);B.col.p3(r0,g0,b0);B.uv.p2(0,0);
-  B.pos.p3(p1[0],p1[1],p1[2]);B.nor.p3(nx,ny,nz);B.col.p3(r0,g0,b0);B.uv.p2(1,0);
-  B.pos.p3(p2[0],p2[1],p2[2]);B.nor.p3(nx,ny,nz);B.col.p3(r1,g1,b1);B.uv.p2(1,1);
-  B.pos.p3(p3[0],p3[1],p3[2]);B.nor.p3(nx,ny,nz);B.col.p3(r1,g1,b1);B.uv.p2(0,1);
-  B.idx.p3(b,b+1,b+2);B.idx.p3(b,b+2,b+3);B.n+=4;
-}
 // caja: lados con textura de ventanas (u,v por celda), techo con otro material
 function box(x,y,z,w,h,d,side,roof,collide,cell){
   const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,y0=y,y1=y+h,cw=cell?cell[0]:6,ch=cell?cell[1]:12;
@@ -205,13 +171,7 @@ for(const k in BATCH){const B=BATCH[k];if(!B.n)continue;const g=new THREE.Buffer
   const m=new THREE.Mesh(g,MATB[base]||(MATB[base]=mkMat(base)));
   if(!/^(E|X|e\||x\||s\||t\||PROPEM|PROP2EM)/.test(base)){
     m.receiveShadow=true;
-    m.castShadow=!/^(VR_|PZ_AGU|(P|G|D|PROP|PROP2)(\||$))/.test(base);
-  }
-  if(base==="F"||base.startsWith("F|")){
-    if(!LEAF_DEPTH_MAT)LEAF_DEPTH_MAT=new THREE.MeshDepthMaterial({
-      depthPacking:THREE.RGBADepthPacking,map:TX_LEAF,alphaTest:0.38,side:THREE.DoubleSide
-    });
-    m.customDepthMaterial=LEAF_DEPTH_MAT;
+    m.castShadow=!/^(VR_|PZ_AGU|PZ_HJR|(P|G|D|PROP|PROP2)(\||$))/.test(base);
   }
   g.computeBoundingSphere();if(k.includes("@c")||k.includes("@f"))m.userData.cerca=CONFIG.mundo.radioMenudo; // detalle chico: solo de cerca
   if(k.startsWith("X"))m.renderOrder=3;
