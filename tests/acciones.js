@@ -33,6 +33,12 @@ const path = require("path"), { chromium } = require("playwright");
           o.push(r2(hondo)); S.remove(K.player); }
         D[voc] = [...o, r2(piso)]; if (!(o[0] > 0.04 && o[1] > o[0] + 0.08 && piso > 0.05)) mal++; }
       ok("caer.conPeso", !mal, D); }
+    { const D = {}; let mal = 0; // en el aire nada queda tieso: de despegar a caer, el cuerpo cambia en cada décima de segundo, parado y corriendo
+      for (const voc of VOC) { D[voc] = []; for (const v of [0, -7]) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 120; i++) paso(K, s, v); s.onGround = false; s.vy = P.jumpVel; s.y = 0.001; let quieto = 9, a = null;
+          const J = () => [K.legL.th, K.legL.kn, K.legR.th, K.legR.kn, K.spine, K.chest, K.head, K.armR.sh].map(o => o.rotation.x);
+          for (let i = 0; !s.onGround && i < 200; i++) { s.vy -= P.gravity * dt; s.y += s.vy * dt; if (s.y <= 0) break; if (i % 12 === 0) { const j = J(); if (a) quieto = Math.min(quieto, j.reduce((t, x, k) => t + Math.abs(x - a[k]), 0)); a = j; } paso(K, s, v); }
+          D[voc].push(r2(quieto)); if (!(quieto > 0.25)) mal++; S.remove(K.player); } }
+      ok("salto.nuncaTieso", !mal, D); }
     { const D = {}; let mal = 0; // lanzar: la mano parte atrás y sobre el hombro, suelta adelante y en alto, y la cadera va con ella
       for (const voc of VOC) { const K = cuerpo(voc, "molotov"), s = nuevo(), m = u => { K.golpeK = u; for (let i = 0; i < 24; i++) paso(K, s, 0); K.player.updateMatrixWorld(true); const h = K.head.getWorldPosition(v1).clone(), w = K.armR.wr.getWorldPosition(v2); return [r2(w.y - h.y), r2(h.z - w.z), r2(K.hips.position.z)]; };
         for (let i = 0; i < 60; i++) paso(K, s, 0); const a = m(0.27), b = m(0.57), c = m(0.74); K.golpeK = 0; D[voc] = [a, b, c]; if (!(a[0] > -0.22 && a[1] < 0.05 && b[0] > -0.12 && b[1] > 0.2 && c[0] < b[0] - 0.25 && b[2] < a[2] - 0.12)) mal++; S.remove(K.player); }

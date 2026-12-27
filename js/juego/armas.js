@@ -390,7 +390,7 @@ function updArmas(dt){
   if(typeof FXT!=="undefined"){FXT.upd(dt);SANGRE.upd(dt);if(!SIN_DIBUJO)GOLPE.upd(dt);IMPACTO.upd(dt);} // llamarada, vainas, humo, chispas, sangre y marcas
   for(const e of enemies)if(e.pint>0){e.pint-=dt;if(Math.random()<dt*5)puff(e.x,e.y+e.h*0.7,e.z,1,e.pintCol,0.5,0.4);}
   const C=CUERPO;
-  C.alza=K_ALZA;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();C.golpeQ=a.lanza?null:AR.carga>0?PEG.remate:AR.tipo;recVista(dt);updGesto(dt);updPiezas();
+  C.alza=K_ALZA;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();C.golpeArriba=AR.carga>0;C.golpeQ=a.lanza?null:AR.carga>0?PEG.remate:AR.tipo;recVista(dt);updGesto(dt);updPiezas();
 }
 // [munición, cuánta] que suelta el Ariete: para el arma principal, y nunca menos de unos cargadores enteros (con la cuenta de las criaturas, un subfusil recibía un tercio de lo que una escopeta).
 // Con la principal ya surtida, de la que más falte
