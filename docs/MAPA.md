@@ -195,9 +195,9 @@ _anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
 _«E · Abrir»: la tecla va en su estación. El texto queda entero, con su punto, para quien lo lea_
 `roofKey:6` `mmAdd:7` `topq:8` `INTR:9` `pistaPone:14` `ponerEn:25` `tpVista:38` `tpTo:50`
 
-## js/mundo/arquitectura.js — 32 KB, 503 líneas
+## js/mundo/arquitectura.js — 32 KB, 504 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:250` `aStore:304` `ALISO:306` `alisoDe:307` `alisar:309` `ALI:314` `abat:315` `aq:325` `abx:345` `FRM:354` `setFr:355` `WP:365` `lq:366` `alb:369` `fq:375` `hq:378` `lrb:383` `aseg:389` `acylL:396` `ivMinus:402` `rectMinus:412` `wallF:435` `floorF:436` `acolW:441` `acol:448` `alit:454` `gridDel:455` `ALODM:465` `aflush:493` `juntarChicos:495`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:250` `aStore:305` `ALISO:307` `alisoDe:308` `alisar:310` `ALI:315` `abat:316` `aq:326` `abx:346` `FRM:355` `setFr:356` `WP:366` `lq:367` `alb:370` `fq:376` `hq:379` `lrb:384` `aseg:390` `acylL:397` `ivMinus:403` `rectMinus:413` `wallF:436` `floorF:437` `acolW:442` `acol:449` `alit:455` `gridDel:456` `ALODM:466` `aflush:494` `juntarChicos:496`
 
 ## js/mundo/edificios-fotos.js — 13 KB, 101 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
@@ -557,9 +557,9 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 _las que van juntas cuando no se sabe el rubro del local_
 `LET_RUBRO:5` `LET_FAMILIA:12` `LET_PUESTAS:13` `letLista:15` `avisoPone:23` `LET_ESTILO:47` `letForma:49` `letrasPone:57`
 
-## js/mundo/vitrinas.js — 8 KB, 58 líneas
+## js/mundo/vitrinas.js — 10 KB, 71 líneas
 _[palabras por renglón, letra, fondo, tinta, dibujo]_
-`AFIC:5` `aficTextura:9` `aficPone:41` `VIDRIO_GL:48` `vidrioViejo:52` `LACA_POLVO:57`
+`AFIC:5` `aficTextura:9` `aficPone:41` `VIDRIO_GL:48` `VIDRIO_REFLEJO:53` `vidrioViejo:55` `VINILO_GL:60` `viniloMaterial:65` `LACA_POLVO:70`
 
 ## js/mundo/envases.js — 5 KB, 41 líneas
 _[palabra, letra, fondo, franja, tinta, dibujo]_

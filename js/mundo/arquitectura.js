@@ -194,8 +194,8 @@ const ATX={},ATS={};
 /* ---- materiales ---- */
 const HID_N=48,HIDU={value:new Float32Array(HID_N).fill(-9)};   // unidades de detalle construidas → su LOD se oculta
 const AQM={},AROUGH={porc:0.12,dark:0.45};
-function hideify(m){m.defines=Object.assign({},m.defines||{},{AQLOD:""});
-  m.onBeforeCompile=s=>{
+function hideify(m){m.defines=Object.assign({},m.defines||{},{AQLOD:""});const q=Object.hasOwn(m,"onBeforeCompile")&&m.onBeforeCompile; // lo que el material ya traía (vidrio viejo, vinilo) se conserva
+  m.onBeforeCompile=(s,r)=>{if(q)q(s,r);
     s.uniforms.uHid=HIDU;
     s.vertexShader="attribute float aCell;\nuniform float uHid["+HID_N+"];\n"+s.vertexShader.replace("#include <project_vertex>",
     "#include <project_vertex>\n for(int i=0;i<"+HID_N+";i++){if(abs(uHid[i]-aCell)<0.5)gl_Position=vec4(0.,0.,2.,1.);}");
@@ -257,6 +257,7 @@ function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
   }),vidrioViejo(m);
   else if(k==="afic")m=aficMaterial();
   else if(k==="env")m=envMaterial();
+  else if(k==="vin")m=viniloMaterial();
   else if(k==="bas")return mndMaterial();
   else if(k==="mugre")m=matMuro();
   else if(k==="prop")m=new THREE.MeshStandardMaterial({map:TX_PROPS,alphaTest:0.4,roughness:0.65,
@@ -483,8 +484,8 @@ function* aMallas(S,lod,out){for(const key in S.B){const B=S.B[key];if(!B.nv)con
       g.setAttribute("aW",new THREE.BufferAttribute(w,2));
       }
     g.setIndex(B.i.idx(B.nv));g.computeBoundingSphere();
-    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;m.userData.fino=A_FINO.has(B.k);if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioMenudo;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
-    if(B.k!=="gfake"&&B.k!=="lamp"&&B.k!=="glass"&&B.k!=="propem"&&B.k!=="prop2em"){
+    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;m.userData.fino=A_FINO.has(B.k);if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioMenudo;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre"||B.k==="vin")m.renderOrder=1;
+    if(B.k!=="gfake"&&B.k!=="lamp"&&B.k!=="glass"&&B.k!=="vin"&&B.k!=="propem"&&B.k!=="prop2em"){
       m.receiveShadow=true;
       m.castShadow=!!lod&&B.k!=="prop"&&B.k!=="prop2"&&B.k!=="prop2s"&&B.k!=="mugre"&&B.k!=="hoja";
     }

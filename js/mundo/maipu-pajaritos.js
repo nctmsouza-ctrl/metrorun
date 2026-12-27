@@ -83,7 +83,7 @@ function pjVitrina(s,c,a0,a1,y0,y1,vin,puerta){pjPerfiles(s,c,a0,a1,y0,y1,puerta
   // franja baja: deja ver el local. El vinilo se encogió y se fue pelando: borde rasgado, tiras que faltan y polvo de años
   for(const [p,q] of vin||[]){const b0=a0+(a1-a0)*p,b1=a0+(a1-a0)*q,n=Math.max(4,Math.round((b1-b0)/0.09)),R=aRand(Math.round(Math.abs(b0*41+c*13))+5),fa=R()*6.3,H=[],rev=s==="n"||s==="w",P=(a,h)=>s==="n"||s==="s"?pyP3(a,h,c+o):pyP3(c+o,h,a);
     for(let i=0,hoyo=0;i<=n;i++){if(R()<0.05)hoyo=1+(R()*4|0);const t=0.5+0.5*Math.sin(i*0.31+fa)*Math.sin(i*0.13+fa*2);H.push(hoyo-->0?0.05+R()*0.12:0.34+0.38*Math.sqrt(t)+(R()-0.5)*0.07);}
-    for(let i=0;i<n;i++){const u=b0+(b1-b0)*i/n,v=b0+(b1-b0)*(i+1)/n,y=y0+0.3,k=cmul(PJC.vinilo,0.62+0.05*Math.sin(i*0.5+fa)),q=[P(u,y),P(v,y),P(v,y+H[i+1]),P(u,y+H[i])];if(rev)lq("lac",q[1],q[0],q[3],q[2],k);else lq("lac",...q,k);}}}
+    for(let i=0;i<n;i++){const u=b0+(b1-b0)*i/n,v=b0+(b1-b0)*(i+1)/n,y=y0+0.3,k=cmul(PJC.vinilo,0.8+0.05*Math.sin(i*0.5+fa)),q=[P(u,y),P(v,y),P(v,y+H[i+1]),P(u,y+H[i])];if(rev)lq("vin",q[1],q[0],q[3],q[2],k,null,[y,y,y,y]);else lq("vin",...q,k,null,[y,y,y,y]);}}}
 function pjFachadas(){const C=PJC,E=PJ_E,N=PJ_N,M=PJ_M;
   // ===== Pajaritos (oriente) =====
   const V=[[-77,-69.2,0.15,4.4],[-66.4,-61.4,0.15,4.2],[-60.3,-53.6,0.15,4.0],[-45.3,-40.1,0.15,3.9],[-38.9,-31.9,0.15,3.9],[-38.6,-32.2,6.3,9.9],[-53,-46,0,PJ_PAR]];
