@@ -84,10 +84,10 @@ function zonaFaltan(){
   return s.modo==="fusible"&&ZONV.p.q?.f?[s,s.tablero]:s.t==="trae"?pzMarcas():s.t==="junta"?s.que.filter(q=>!ZONV.p.h[q.id]):[s];
 }
 function zonaMapa(c,X,Z,grande){
-  if(red.duelo)return;
+  if(red.duelo)return;const toca=mapaToca("z:"+(ZONV.p.m||"").split(":")[0]);
   for(const q of zonaFaltan()){
-    const x=X(q.x),z=Z(q.z),r=grande?6:3.5;c.fillStyle="#000";c.fillRect(x-r-1.5,z-r-1.5,2*r+3,2*r+3);c.fillStyle=MAPA.ocre;c.fillRect(x-r,z-r,2*r,2*r);
-    if(grande){c.fillStyle=MAPA.papel;c.strokeText(q.nombre,x,z-12);c.fillText(q.nombre,x,z-12);}
+    const x=X(q.x),z=Z(q.z);(toca?mapaMeta:mapaOtra)(c,x,z,grande?1.7:1);
+    if(grande){c.fillStyle=toca?MAPA.ocre:MAPA.papel;const t=(toca?"AHORA · ":"")+q.nombre;c.strokeText(t,x,z-14);c.fillText(t,x,z-14);c.fillStyle=MAPA.papel;}
   }
 }
 // un cuadro (lo llama el bucle)
