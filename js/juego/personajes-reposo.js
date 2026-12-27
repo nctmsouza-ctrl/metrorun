@@ -46,7 +46,7 @@ function reposoVive(s,hv,K,A){
     L.tM=repEntre(REP_.mira);L.tx=(A.mira||0)*0.5+(Math.random()*2-1)*REP_.gira;L.ty=(Math.random()-0.6)*0.16;L.ve=K!==CUERPO&&Math.random()<REP_.atiende;
     if(cine){L.tx=(A.mira||0)+0.35*Math.sin(K.animT*0.45);L.ty=0;L.ve=false;L.tM=0.1;}
   }
-  let tx=L.tx,ty=L.ty;
+  let tx=L.tx,ty=L.ty;if(s.aimT>0&&!cine){tx=ty=0;L.ve=false;} // apuntando no pasea la vista
   if(L.ve&&K.player.parent===CUERPO.player.parent){const p=K.player.position,dx=st.x-p.x,dz=st.z-p.z,d=Math.hypot(dx,dz);
     if(d<REP_.cerca&&d>0.4&&Math.abs(st.y-p.y)<1.5){const g=giroCorto(Math.atan2(-dx,-dz)-s.face);if(Math.abs(g)<1.5){tx=clamp(g,-1.05,1.05);ty=0.02;}}}
   const k=1-Math.exp(-REP_.cabeza*dt);L.mx+=(tx-L.mx)*k;L.my+=(ty-L.my)*k;L.cx+=(L.mx-L.cx)*(1-Math.exp(-3*dt)); // el pecho sigue a la cabeza, más lento
@@ -95,7 +95,7 @@ function reposoPlanta(K,i,p,ab,dt,s){
   if(F.t<1){F.t=Math.min(1,F.t+dt/(pr?PLA_.paso:F.dur||G.dura));const u=suave(F.t);F.x=lerp(F.x0,nx,u);F.z=lerp(F.z0,nz,u);F.y=F.y0+giroCorto(ny-F.y0)*u;p.y+=F.h*(1-u)+G.alza*Math.sin(Math.PI*F.t)*clamp(F.err0??1,0.4,1);}
   else{
     F.err=Math.max(Math.abs(giroCorto(F.y-ny))/G.giro,Math.hypot(F.x-nx,F.z-nz)/G.lejos);F.q=Math.abs(giroCorto(y-(F.ya??y)))<0.4*dt&&fr<0.3?(F.q||0)+dt:0;F.ya=y;
-    if(F.err>(pr||F.q>G.espera?G.acomoda:1)&&(!(O.t<1)&&F.err>=(O.err||0)||fr>2&&Math.hypot(F.x-P.x,F.z-P.z)>0.42)){F.err0=F.err;Object.assign(F,{t:0,dur:fr>1.5?G.frena:G.dura,x0:F.x,z0:F.z,y0:F.y,h:0,err:0});}
+    if(F.err>(pr||F.q>G.espera?G.acomoda:1)&&(!(O.t<(pr?PLA_.sigue:1))&&F.err>=(O.err||0)||fr>2&&Math.hypot(F.x-P.x,F.z-P.z)>0.42)){F.err0=F.err;Object.assign(F,{t:0,dur:fr>1.5?G.frena:G.dura,x0:F.x,z0:F.z,y0:F.y,h:0,err:0});}
   }
   if(F.cae>0.0005){p.y+=F.cae;F.cae*=Math.exp(-14*dt);} // si al clavarse estaba unos centímetros sobre el suelo, baja; no salta
   F.y=ny+clamp(giroCorto(F.y-ny),-G.maxGiro,G.maxGiro); // giro de golpe: el pie no se queda atrás más de lo que da la pierna

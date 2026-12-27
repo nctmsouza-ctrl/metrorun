@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 166 KB, 1541 líneas
+## js/config.js — 167 KB, 1544 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -849,7 +849,7 @@ _cinta reflectante en brazos (y) o tobillos_
 _empuñadura inclinada y guardamonte, comunes a casi todas_
 `ARMAS3D:6` `delTaller:36` `INFO:46` `AG_DEF:67` `AG_TIPO:74` `agarre:76` `GEO:83` `MATG:85` `geo:86` `malla:94` `PIEL:101` `IZQ:102` `MFP:105` `manosGLB:106` `manos:114` `vestirArma:143`
 
-## js/juego/personajes-armas2.js — 6 KB, 69 líneas
+## js/juego/personajes-armas2.js — 6 KB, 71 líneas
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
@@ -918,9 +918,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 37 KB, 560 líneas
+## js/juego/personajes-anim.js — 38 KB, 570 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:358` `actitud:378` `SOSTEN:401` `correBrazos:403` `brazosArma:404` `poseArma:437` `_ikFK:479` `manoIzqIK:484` `piernaIK:526` `footIK:534`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:358` `actitud:378` `SOSTEN:401` `correBrazos:403` `apuntaAnda:405` `brazosArma:413` `poseArma:447` `_ikFK:489` `manoIzqIK:494` `piernaIK:536` `footIK:544`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -1087,7 +1087,7 @@ _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
 _d: vida que quitó_
 `DANO:6` `danoBusca:8` `danoSiente:19` `danoAnda:34` `danoCamara:36`
 
-## js/juego/personajes-pelea.js — 3 KB, 43 líneas
+## js/juego/personajes-pelea.js — 4 KB, 43 líneas
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [_
 `PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:24` `peleaPie:39`
 
