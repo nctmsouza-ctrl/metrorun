@@ -20,6 +20,16 @@ CONFIG.caras={
   nueva:!(typeof location!=="undefined"&&/[?&]sincabezas\b/.test(location.search)),
   // la cabeza de cada quien (js/juego/cabeza.js): origen (asi y afr, de 0 a 1; lo que falta es europeo) y rasgos con su fuerza, casi siempre de -1 a 1. Los nombres están en tools/cabezas/arma.py
   cabeza:{
+    eladio:"asi:.3 cab-rectangular:.5 cab-grasa:-.6 nariz-hump:.7 nariz-punta:-.5 ojo-bag:.8 ojo-hondo:.5 ojo-puntas:-.4 oreja-scale:.6 oreja-lobe:.7 boca-puntas:-.2",
+    norma:"asi:.35 cab-round:.6 cab-grasa:.5 pomulo-volume:.5 ojo-bag:.6 nariz-volume:.3 boca-puntas:-.2 boca-surco:.3",
+    sonia:"asi:.7 cab-diamond:.5 pomulo-bones:.6 cab-grasa:.1 ojo-epicanto:.2 nariz-flaring:.3",
+    moises:"asi:.35 cab-square:.6 cab-round:.3 cab-grasa:.3 ojo-bag:.6 ojo-hondo:.4 nariz-volume:.5 ceja-hueso:.3",
+    herminia:"asi:.75 cab-round:.7 cab-grasa:.1 pomulo-bones:.6 ojo-bag:.8 nariz-volume:.4 nariz-punta:-.4 boca-surco:.6 oreja-lobe:.6 ojo-puntas:-.3",
+    cristian:"asi:.3 cab-diamond:.4 cab-grasa:-.4 ojo-bag:.4 ojo-hondo:.4 nariz-hump:.5 menton-prominent:.2 boca-puntas:-.3",
+    renata:"nino-f:.62 asi:.3 cab-oval:.3 pomulo-bones:.2 oreja-wing:.2",
+    isidora:"nino-f:1 asi:.35 cab-round:.2 pomulo-volume:.2 nariz-punta:.2",
+    amaro:"nino-m:1 asi:.4 cab-round:.3 oreja-wing:.5 pomulo-volume:.2",
+    julieta:"nino-f:.8 bebe-f:.3 asi:.25 cab-round:.3 pomulo-volume:.4",
     catalina:"asi:.35 afr:.25 cab-oval:.5 pomulo-bones:.4 nariz-flaring:.3 boca-lowerlip-volume:.3 ojo-bag:.3 cab-grasa:.15",
     nacho:"asi:.4 cab-rectangular:.4 nariz-hump:.4 ceja-hueso:.3 menton-width:-.2 oreja-wing:.4 cab-grasa:-.3",
     washington:"asi:.3 cab-rectangular:.5 cab-grasa:-.5 nariz-hump:.6 nariz-punta:-.5 ojo-bag:.7 ojo-puntas:-.4 boca-puntas:-.4 oreja-lobe:.5",
@@ -70,6 +80,8 @@ CONFIG.caras={
     ruth:"cab-round:.4 cab-oval:.3 pomulo-volume:.4 ojo-bag:.5 nariz-punta:.2 boca-puntas:-.2 ojo-pliegue:-.3"},
   // el corte de pelo de cada quien (js/juego/cortes.js): short01…04, bob02, long01, ponytail01 o afro01 (otros de MakeHuman: tools/cabezas/pelos.py). pega:0 deja el flequillo suelto; canas: 0 a 1, en las sienes; largo: hasta qué altura llega la melena (m); espejo:1 lo peina para el otro lado. Sin línea queda como lo trae su modelo
   corte:{
+    eladio:"short02",norma:"long01 largo:1.39 canas:.5",sonia:"ponytail01 canas:.35",moises:"short01",herminia:"ponytail01 canas:1",cristian:"short04",
+    renata:"ponytail01",isidora:"long01 largo:1.33",amaro:"short02",julieta:"long01 largo:1.37",
     catalina:"ponytail01 canas:.2",nacho:"short04",washington:"short04",herido:"short01",vecina:"ponytail01",trabajador:"short01",
     elisa:"ponytail01",manuel:"short02",marin:"short01",ariel:"short02",giuliano:"short04",segundo:"short02",
     jacqueline:"long01 largo:1.39",nahuel:"short01",ivonne:"ponytail01",boris:"short04",abelina:"short02",rene:"short02",osvaldo:"short02",yasna:"ponytail01",benjamin:"short01",gladys:"ponytail01",tito:"short02",
@@ -78,6 +90,16 @@ CONFIG.caras={
   },
   de:Object.fromEntries(Object.entries({
     // PM-01 y los que se rescatan
+    eladio:     ["m",76, 1.16, 4.0, 2.0,-1.0,-0.5,-1.0, 3.0,-1.6,-0.2,0.86, 1.8, 1.50,-0.6,0.30,0.9,"b9b4aa"],
+    norma:      ["f",63, 1.10, 1.0, 0.4, 2.5,-0.5, 2.5,-1.0,-0.6, 0.0,0.93, 1.2, 0.60, 1.2,0,0.4,"5a4034"],
+    sonia:      ["f",52, 1.12, 0.5, 0.0, 1.0, 0.0, 3.0, 0.0, 0.4, 0.4,0.96, 0.0, 0.85, 0.8,0,0.3,"1b1512"],
+    moises:     ["m",41, 1.18, 1.5, 0.6, 3.0, 0.5, 1.5, 1.0, 0.4, 0.0,0.94, 0.6, 1.30,-0.2,0.60,0.1,"1c1512"],
+    herminia:   ["f",81, 1.18, 1.5, 0.0, 1.0,-1.5, 2.5,-1.0,-1.6, 0.2,0.88, 1.6, 0.50, 0.6,0,0.9,"c4beb4"],
+    cristian:   ["m",35, 1.04, 2.0, 1.2,-0.5, 0.5, 0.5, 2.0, 0.2,-0.2,0.98, 0.2, 1.15, 0.0,0.55,0,"1d1512"],
+    renata:     ["f",12, 0.95, 0.0, 0.0,-1.5,-0.5, 0.0, 0.0, 0.4, 0.2,1.06,-0.3, 0.85, 0.4,0,0.1,"1f1511"],
+    isidora:    ["f",10, 0.95, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.06, 0.0, 0.70, 0.4,0,0.3,"2a1b14"],
+    amaro:      ["m",10, 1.00, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.06, 0.0, 0.75, 0.2,0,0.2,"1a1310"],
+    julieta:    ["f",10, 0.95, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.08, 0.0, 0.60, 0.4,0,0,"3a271b"],
     catalina:   ["f",46, 1.22, 0.5,-1.0, 1.0, 0.5, 2.5, 0.0, 2.2, 0.8,1.04,-0.4, 1.00, 0.8,0,0.15,"17100d"],
     nacho:      ["m",29, 1.10, 1.0, 1.5,-1.0,-0.5, 0.5, 2.0, 0.4, 0.0,1.03, 0.3, 1.45, 0.0,0.45,0.1,"15110f"],
     washington: ["m",63, 1.24, 4.0, 2.5, 1.5, 0.5,-1.5, 4.0,-0.8,-0.6,0.90, 1.4, 1.30,-0.6,0.4,0.5,"77736e"],
