@@ -115,9 +115,9 @@ function ctnCuerpo(K,m,dt){
     const a=_coV[0].set(T.o.position.x+rx*s*CTNV.ancho,T.o.position.y,T.o.position.z+rz*s*CTNV.ancho);C.en(t0+dt0*1.1,0,0.004,_coV[1]);a.lerp(_coV[1],u);a.y+=0.05*Math.sin(Math.PI*u);if(u>0&&u<1)a.addScaledVector(_coV[2].set(fx,0,fz),-0.09*Math.sin(Math.PI*u));
     // arriba: puño cerrado con la palma hacia la cortina · abajo: la palma encima de la barra
     const baja=suave(clamp((m.b-0.3)/0.4,0,1)),F=_coV[2].set(fx*lerp(0.25,0.95,baja)-rx*s*0.1,lerp(0.97,-0.12,baja),fz*lerp(0.25,0.95,baja)-rz*s*0.1).normalize(),N=_coV[3].set(fx*(1-baja),-0.25-baja,fz*(1-baja)).normalize();
-    N.addScaledVector(F,-N.dot(F)).normalize();const Q=ctnMano(_coH[2],F,N,s),W=a.addScaledVector(F,-0.078*e).addScaledVector(N,-0.03*e);
+    N.addScaledVector(F,-N.dot(F)).normalize();const Q=ctnMano(_coH[2],F,N,s),W=a.sub(_coB.set(-s*K.agI.x,K.agI.y,K.agI.z).multiplyScalar(e).applyQuaternion(Q)); // el fierro, en el hueco de la palma de cada personaje
     m.falta=Math.max(s<0?0:m.falta,_coA.copy(W).distanceTo((s>0?K.armR:K.armL).sh.getWorldPosition(_coB))-20.6*V*e);
-    tirAlcanza(K,s,W,Q,[0.75,lerp(-0.2,-0.6,baja),lerp(0.5,0.25,baja)],w,K.torso);MANOS.pide(K,s,u>0.05&&u<0.95?"abierta":"puno",0.85*w);
+    tirAlcanza(K,s,W,Q,[0.75,lerp(-0.2,-0.6,baja),lerp(0.5,0.25,baja)],w,K.torso);MANOS.pide(K,s,m.w<0.7||u>0.05&&u<0.95?"abierta":"puno",w);
   }
 }
 // después de animar los cuerpos (bucle.js)

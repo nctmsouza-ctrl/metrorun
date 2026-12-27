@@ -4,9 +4,20 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa (va después de red-otros.js). */
 "use strict";
 /* avisos: [1, golpe, fuerte, duración, momento en que pega] · [2, qué tiene en alto: 0 nada, 1 un lanzable, 2 un golpe cargado] · [3, duración] lanzó ·
-   [4, duración, quedaba bala] recarga (cuándo parte y cuándo se corta lo dice s.recT, de red-comun.js) · [6, qué] se cura · [7] dejó de curarse · [8, principal, secundaria, cuerpo] lo que lleva. Tiempos en centésimas de s */
+   [4, duración, quedaba bala] recarga (cuándo parte y cuándo se corta lo dice s.recT, de red-comun.js) · [6, qué] se cura · [7] dejó de curarse · [8, principal, secundaria, cuerpo] lo que lleva ·
+   [9, x, y, z, cómo] apoyó la mano en algo que se usa (manoCod) · [10] la sacó. Tiempos en centésimas de s */
 const GR_GOLPES=Object.keys(PEG),GR_ARMAS=Object.keys(ARMAS),GR_CURA=["medkit","antidoto","venda"],GR_LLEVA=10; // s entre avisos de lo que lleva, para quien entró después
-const GRY={golpeT:0,rec:null,recT:0,arriba:0,ges:"",gesT:0,lleva:"",cuando:0}; // lo último que avisé
+const GRY={golpeT:0,rec:null,recT:0,arriba:0,ges:"",gesT:0,lleva:"",cuando:0,mano:null}; // lo último que avisé
+const GR_MANO=["palma","manilla","boton","cosa"];
+// el punto que toca la mano, en cm desde sus pies, y en un solo número con qué mano y hacia dónde mira la superficie (48 rumbos, 5 alturas)
+function manoCod(tipo,p,n,c){
+  const cm=v=>clamp(Math.round(v*100),0,999),az=n?Math.round(Math.atan2(n.x,n.z)/6.28319*48+48)%48:0,el=n?clamp(Math.round(Math.asin(clamp(n.y,0,1))/1.5708*4),0,4):0;
+  return[9,cm(p.x-c.x+4),cm(p.y-c.y+4),cm(p.z-c.z+4),Math.max(0,GR_MANO.indexOf(tipo))*240+el*48+az];
+}
+function manoDecod([,x,y,z,w],c){
+  const k=w%240,az=k%48/48*6.28319,el=Math.floor(k/48)/4*1.5708;
+  return{tipo:GR_MANO[Math.floor(w/240)]||"palma",p:new THREE.Vector3(c.x+x/100-4,c.y+y/100-4,c.z+z/100-4),n:new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el))};
+}
 const _cs=t=>clamp(Math.round(t*100),0,999);
 
 /* ---- lo que aviso ---- */
@@ -20,6 +31,9 @@ function gestosAdjunta(m){
   if(GES.id&&(GES.id!==Y.ges||GES.t<Y.gesT))L.push([6,Math.max(0,GR_CURA.indexOf(GES.id))]);
   else if(!GES.id&&Y.ges&&Y.gesT<GES_[GES_TIPO[Y.ges]].fin-0.1)L.push([7]);
   Y.ges=GES.id;Y.gesT=GES.t;
+  {const A=TOCA.aviso;TOCA.aviso=null;
+    if(A){Y.mano=A.T;L.push(manoCod(A.T.tipo,A.p,A.n,st));}
+    else if(Y.mano&&(Y.mano.suelta||CUERPO.toca!==Y.mano)){Y.mano=null;L.push([10]);}}
   const b=enMano(),l=ACC_R.map(r=>GR_ARMAS.indexOf(b?.ranura(r))+1),c=l.join();
   if(c!==Y.lleva||ahora-Y.cuando>GR_LLEVA){Y.lleva=c;Y.cuando=ahora;L.push([8,...l]);}
   if(L.length)m.k=L;
@@ -28,7 +42,7 @@ function gestosAdjunta(m){
 /* ---- lo que hacen los demás ---- */
 // L: [[quién, su último comando, ...aviso]...]
 function gestosRecibe(L){for(const [id,ack,...a] of L||[]){const o=otros.get(id);if(o){(o.avisos||(o.avisos=[])).push([ack*FIX,a]);if(o.avisos.length>40)o.avisos.shift();}}}
-const gestoOtro=()=>({golpe:null,arriba:0,sube:0,carga:null,bota:0});
+const gestoOtro=()=>({golpe:null,arriba:0,sube:0,carga:null,bota:0,mano:false});
 function gestoEmpieza(o,H,a){
   const K=o.K,[que,x=0,y=0,z=0,w=0]=a;
   if(que===1){H.golpe={t:0,d:Math.max(0.1,z/100),p:clamp(w/100,0.05,0.9),q:PEG[GR_GOLPES[x]]||PEG.derecha,fuerte:!!y};H.arriba=0;}
@@ -37,6 +51,8 @@ function gestoEmpieza(o,H,a){
   else if(que===4)H.carga={arma:K.arma,dur:Math.max(0.1,x/100),conBala:!!y};
   else if(que===6)gesParte(K.ges,GR_CURA[x]||GR_CURA[0],K.arma,true);
   else if(que===7)K.ges.id="";
+  else if(que===9&&w>=0){const q=manoDecod(a,o.s);H.mano=true;if(q.tipo==="cosa")tocaCosa(K,q.p.x,q.p.y,q.p.z);else tocaApoya(K,q.p,q.n,q.tipo,()=>H.mano);}
+  else if(que===10)H.mano=false;
   else if(que===8){const L=K.lleva||(K.lleva={});ACC_R.forEach((r,i)=>{const id=GR_ARMAS[a[i+1]-1];L[r]=id&&ARMAS[id].ranura===r?id:null;});}
 }
 // cada cuadro, antes de animar su cuerpo. t: el momento de él que se está dibujando

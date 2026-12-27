@@ -52,19 +52,19 @@ const GOLPE=(function(){
     let k=0;for(let i=0;i<n;i++){if(!(H[i*4+3]>0)){k=i;break;}if(H[i*4+3]<H[k*4+3])k=i;}H[k*4]=p.x;H[k*4+1]=p.y;H[k*4+2]=p.z;H[k*4+3]=r;
   }
 
-  /* ---- el golpe ---- x,y,z: donde el tiro tocó su contorno · dx,dy,dz: hacia dónde iba · filo: machete o hacha. Devuelve el punto donde entró, o null ---- */
-  function da(e,x,y,z,dx,dy,dz,dmg,cab,filo){
+  /* ---- el golpe ---- x,y,z: donde el tiro tocó su contorno · dx,dy,dz: hacia dónde iba · filo: machete o hacha · gx,gz: hacia dónde se va el cuerpo si no es lo mismo (los golpes cruzan de lado). Devuelve el punto donde entró, o null ---- */
+  function da(e,x,y,z,dx,dy,dz,dmg,cab,filo,gx,gz){
     const m=e.zm;if(!S.activo||efectosMudos||!m||e.hu||e.eli||e.hp<=0||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos)return null;
     const l=Math.hypot(dx,dy,dz)||1,F=clamp(0.35+dmg/45,0.4,2.2),w=dmg/(e.max||1),t=performance.now()/1000;_q.set(x,y,z);_c.set(dx/l,dy/l,dz/l);
     if(e.pes){
       const K=m.K;if(!K||!K.V||!m.ini)return null;const V=K.V;e.g.updateMatrixWorld(true);
-      if(!busca(V.geo,matPes(K),_q,_c,0.14))return null;
+      if(!busca(V.geo,matPes(K),_q,_c,0.14))return null;if(gx!==undefined)_c.set(gx,0,gz).normalize();
       if(V.piel)jefeHiere(m,V.piel,RES,(0.12+0.08*F)/RES.k);
       else hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.045+0.035*F)/RES.k,0.2);
-      dobla(e,m,K,RES.i,F*(e.grande?0.3:1),w,t);
+      dobla(e,m,K,RES.i,F*(e.grande?0.3:1)*(gx!==undefined?S.fierro:1),w,t);
       m.ult={t,i:RES.i,dmg,cab,filo,d:_c.clone()};vivo(e,m,K,RES.i,w,dmg,filo);
     }else{
-      const M=mallaJefe(m);if(!M||!m.res)return null;e.g.updateMatrixWorld(true);if(!busca(M.geometry,matJefe(M),_q,_c,0.3))return null;
+      const M=mallaJefe(m);if(!M||!m.res)return null;e.g.updateMatrixWorld(true);if(!busca(M.geometry,matJefe(M),_q,_c,0.3))return null;if(gx!==undefined)_c.set(gx,0,gz).normalize();
       const sangra=!e.ari||cab||arieteParte(e,0,0,{st:{x:e.x-_c.x*5,z:e.z-_c.z*5}})[0]!=="frente";
       if(sangra&&m.piel)jefeHiere(m,m.piel,RES,(0.1+0.07*F)/RES.k);
       jefeDobla(e,m,F,w);
@@ -145,12 +145,12 @@ const GOLPE=(function(){
 
   /* ---- pedazos sueltos ---- carne (tipo 0) o, en los jefes, también costra y plástico (1) */
   const NP=40,PZ=Array.from({length:NP},()=>({t:0,p:new THREE.Vector3(),v:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Vector3(),s:new THREE.Vector3(),y:0}));let ip=0,hay=0,_0=new THREE.Matrix4().makeScale(0,0,0),mP=null;
-  if(!SIN_DIBUJO){const g=new THREE.IcosahedronGeometry(1,1),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),k=1+0.3*Math.sin(x*5+y*3)*Math.cos(z*4-y*2);a.setXYZ(i,x*k,y*k,z*k);}g.computeVertexNormals();
+  if(!SIN_DIBUJO){const g=new THREE.IcosahedronGeometry(1,2),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),k=1+0.3*Math.sin(x*5+y*3)*Math.cos(z*4-y*2);a.setXYZ(i,x*k,y*k,z*k);}g.setAttribute("normal",a.clone());g.normalizeNormals(); // redondeada: con las caras planas parecía una piedra tallada
     mP=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.42,metalness:0}),NP);mP.frustumCulled=false;mP.castShadow=true;mP.instanceMatrix.setUsage(THREE.DynamicDrawUsage);const c=new THREE.Color(0x4a1210);for(let i=0;i<NP;i++){mP.setMatrixAt(i,_0);mP.setColorAt(i,c);}scene.add(mP);}
   const _col=new THREE.Color();
   function pedazos(p,d,n,tam,tipo){
     for(let i=0;i<n;i++){const k=ip++%NP,b=PZ[k],r=()=>Math.random()-0.5,f=tipo?1.6:1;b.t=S.dura*(0.7+0.3*Math.random());b.p.copy(p);b.y=pesSueloDe(p.x+d.x*0.8,p.y,p.z+d.z*0.8);
-      b.v.set(d.x*(1+Math.random()*2.5)*(i%3?1:-1)+r()*2.4*f,1+Math.random()*2.4*f,d.z*(1+Math.random()*2.5)*(i%3?1:-1)+r()*2.4*f);b.w.set(r()*18,r()*18,r()*18);b.q.setFromAxisAngle(_Z.set(0,1,0),Math.random()*6);
+      b.v.set(d.x*(1+Math.random()*2.5)*(i%3<2?1:-0.3)+r()*2.4*f,1+Math.random()*2.4*f,d.z*(1+Math.random()*2.5)*(i%3<2?1:-0.3)+r()*2.4*f);b.w.set(r()*18,r()*18,r()*18);b.q.setFromAxisAngle(_Z.set(0,1,0),Math.random()*6);
       const s=tam*(0.6+Math.random()*0.9);b.s.set(s,s*(0.4+Math.random()*0.4),s*(0.6+Math.random()*0.7));mP.setColorAt(k,_col.setHex(tipo&&i%3===0?0x6e6a5c:Math.random()<0.25?0x6b2a20:0x3c0d0c));}
     if(n){mP.instanceColor.needsUpdate=true;hay=1;}
   }
@@ -173,7 +173,7 @@ const GOLPE=(function(){
     if((gotea-=dt)<=0){gotea=0.35;const L=enemies.filter(e=>e.pes&&e.zm.her&&!e.grande&&e.hp>0&&e.hp<e.max*0.55&&e.g.visible&&e.zm.va>0.3&&Math.hypot(e.x-camera.position.x,e.z-camera.position.z)<28);if(L.length){const e=L[Math.random()*L.length|0];SANGRE.gotea(e.x+(Math.random()-0.5)*0.4,e.y+(e.air||0)+0.3,e.z+(Math.random()-0.5)*0.4,0.1+Math.random()*0.16,CONFIG.sangre.oscura);}}
     if(hay){hay=0;for(let i=0;i<NP;i++){const b=PZ[i];if(!(b.t>0))continue;b.t-=dt;hay=1;
         if(b.p.y>b.y+b.s.y*0.6||b.v.y>0){b.v.y-=9.8*dt;b.p.addScaledVector(b.v,dt);const a=b.w.length();if(a>0.01)b.q.premultiply(_Q.setFromAxisAngle(_Z.copy(b.w).divideScalar(a),a*dt));if(b.p.y<=b.y+b.s.y*0.6){b.p.y=b.y+b.s.y*0.6;if(b.v.y<-1.6){b.v.y*=-0.28;b.v.x*=0.5;b.v.z*=0.5;b.w.multiplyScalar(0.5);}else b.v.y=0;}}
-        const k=clamp(b.t/0.8,0,1);mP.setMatrixAt(i,k>0?_M.compose(b.p,b.q,_p.copy(b.s).multiplyScalar(k)):_0);}
+        const k=clamp(b.t/0.8,0,1)*clamp((b.p.distanceTo(camera.position)-0.5)/1.2,0,1);mP.setMatrixAt(i,k>0?_M.compose(b.p,b.q,_p.copy(b.s).multiplyScalar(k)):_0);}
       mP.instanceMatrix.needsUpdate=true;}
   }
   return {da,pose,mano,muere,mocho,mochoCaido,upd,trozos,_:{PZ,CORTE,RES,suelta,corteDe}};

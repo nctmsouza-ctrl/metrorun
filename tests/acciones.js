@@ -39,6 +39,20 @@ const path = require("path"), { chromium } = require("playwright");
           for (let i = 0; !s.onGround && i < 200; i++) { s.vy -= P.gravity * dt; s.y += s.vy * dt; if (s.y <= 0) break; if (i % 12 === 0) { const j = J(); if (a) quieto = Math.min(quieto, j.reduce((t, x, k) => t + Math.abs(x - a[k]), 0)); a = j; } paso(K, s, v); }
           D[voc].push(r2(quieto)); if (!(quieto > 0.25)) mal++; S.remove(K.player); } }
       ok("salto.nuncaTieso", !mal, D); }
+    { const D = {}; let mal = 0; // deslizarse: baja, apoya la palma, no queda tieso, y sale sin saltos hasta correr. La voltereta parte y termina estirada
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 180; i++) paso(K, s, -9); const J = () => [K.legL.th, K.legL.kn, K.legR.th, K.legR.kn, K.spine, K.chest, K.head].map(o => o.rotation.x), alto = K.hips.position.y;
+        let bajo = 9, palma = 9, quieto = 9, tiron = 0, a = null, h = null, v = 9; s.sliding = true;
+        for (let i = 0; i < 180; i++) { if (i === 110) s.sliding = false; v = s.sliding ? 11 - i * dt * 5 : 9; paso(K, s, -v); const y = K.head.getWorldPosition(v1).y; if (h !== null && i > 1) tiron = Math.max(tiron, Math.abs(y - h) / dt); h = y;
+          if (i > 25 && i < 108) { bajo = Math.min(bajo, K.hips.position.y); palma = Math.min(palma, Math.abs(K.armL.wr.localToWorld(v2.copy(K.agI)).y - 0.035)); if (i % 12 === 0) { const j = J(); if (a) quieto = Math.min(quieto, j.reduce((t, x, k) => t + Math.abs(x - a[k]), 0)); a = j; } } }
+        const vuelve = Math.abs(K.hips.position.y - alto); s.onGround = false; s.vy = 6; s.jt = 4; s.flipDir = -1; s.flipDur = s.flipT = 0.6; let o = 0; const R = []; for (let i = 0; i < 70; i++) { s.vy -= P.gravity * dt; s.y += s.vy * dt; paso(K, s, 4); R.push(K.legL.kn.rotation.x); }
+        const V = [-R[8], -Math.min(...R), -R[69]]; D[voc] = [r2(bajo), r2(palma), r2(quieto), r2(tiron), r2(vuelve), ...V.map(r2), !!K.des];
+        if (!(bajo < 0.4 && palma < 0.06 && quieto > 0.12 && tiron < 9 && vuelve < 0.12 && V[1] > V[0] + 0.6 && V[1] > V[2] + 0.6 && !K.des)) mal++; S.remove(K.player); }
+      ok("desliza.cuerpoEntero", !mal, D); }
+    { const D = {}; let mal = 0; // contra el suelo: deslizándose ninguna bota queda enterrada, y al rodar algo del cuerpo siempre lo toca y nada flota
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 120; i++) paso(K, s, -9); s.sliding = true; let bota = 9, flota = 0, hunde = 9; const bajo = () => Math.min(...[K.head, K.chest, K.hips, K.legL.kn, K.legR.kn, K.legL.an, K.legR.an, K.legL.to, K.legR.to].map(o => o.getWorldPosition(v1).y));
+        for (let i = 0; i < 115; i++) { paso(K, s, -(11 - i * dt * 6)); if (i > 20) bota = Math.min(bota, K.legL.to.getWorldPosition(v1).y, K.legL.an.getWorldPosition(v2).y - 0.04); } s.sliding = false; for (let i = 0; i < 90; i++) paso(K, s, -9);
+        s.flipDir = 1; s.flipDur = s.flipT = 0.5; for (let i = 0; i < 60; i++) { paso(K, s, -9); if (i > 8 && i < 56) { const y = bajo(); flota = Math.max(flota, y); hunde = Math.min(hunde, y); } } D[voc] = [r2(bota), r2(flota), r2(hunde)]; if (!(bota > 0.02 && flota < 0.32 && hunde > 0.0)) mal++; S.remove(K.player); }
+      ok("suelo.niFlotaNiSeEntierra", !mal, D); }
     { const D = {}; let mal = 0; // lanzar: la mano parte atrás y sobre el hombro, suelta adelante y en alto, y la cadera va con ella
       for (const voc of VOC) { const K = cuerpo(voc, "molotov"), s = nuevo(), m = u => { K.golpeK = u; for (let i = 0; i < 24; i++) paso(K, s, 0); K.player.updateMatrixWorld(true); const h = K.head.getWorldPosition(v1).clone(), w = K.armR.wr.getWorldPosition(v2); return [r2(w.y - h.y), r2(h.z - w.z), r2(K.hips.position.z)]; };
         for (let i = 0; i < 60; i++) paso(K, s, 0); const a = m(0.27), b = m(0.57), c = m(0.74); K.golpeK = 0; D[voc] = [a, b, c]; if (!(a[0] > -0.22 && a[1] < 0.05 && b[0] > -0.12 && b[1] > 0.2 && c[0] < b[0] - 0.25 && b[2] < a[2] - 0.12)) mal++; S.remove(K.player); }
@@ -47,6 +61,19 @@ const path = require("path"), { chromium } = require("playwright");
       for (const voc of VOC) { const K = cuerpo(voc, "pistol"), s = nuevo(), n = []; for (const ar of ["pistol", "fusil"]) { K.lleva = { principal: "fusil", secundaria: "pistol", cuerpo: null }; if (K.arma !== ar) armaCambia(K, ar); for (let i = 0; i < 90; i++) { paso(K, s, 0); accCuelga(K, K.lleva); } const m = K.correa && K.correa.m; n.push(!!m && m.visible, m ? K.correa.v : -1); }
         const p = K.correa ? K.correa.m.geometry.attributes.position.array : [NaN]; D[voc] = n; if (!(n[0] && n[1] === 1 && n[2] && n[3] === 0 && p.every(Number.isFinite))) mal++; S.remove(K.player); }
       ok("correa.siemprePuesta", !mal, D); }
+    { const D = {}; let mal = 0; // escala: la mano y la bota apoyadas están en su peldaño y no se mueven de ahí, subiendo y bajando; siempre hay al menos dos apoyos
+      const T = TREPAS[0], M = trepaDe(T.q), P = CONFIG.acciones.escala.peldanos[0], px = T.q.x + M.fx * P.lejos, pz = T.q.z + M.fz * P.lejos;
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); s.x = T.q.x + M.fx * 0.22; s.z = T.q.z + M.fz * 0.22; s.face = s.pface = M.g; s.trF = 2; s.y = 3; s.onGround = false; let lejos = 0, corre = 0, pocos = 9; const de = {};
+        for (let i = 0; i < 360; i++) { s.y += (i < 180 ? 1.8 : -1.8) * dt; s.trepa = i * dt; paso(K, s, 0); if (i < 40) continue; let n = 0;
+          for (const l of [-1, 1]) for (const que of ["mano", "pie"]) { const E = CONFIG.acciones.escala, Q = escalaPaso(s.y, E[que], l < 0 ? 0 : 1, P, 99), k = que + l; if (Q.t > 0) { de[k] = null; continue; } n++; const o = que === "pie" ? (l < 0 ? K.legL : K.legR).an : (l < 0 ? K.armL : K.armR).wr, c = o.getWorldPosition(v1);
+            lejos = Math.max(lejos, Math.abs(c.y - Q.y - (que === "pie" ? E.suela : -E.muneca)), Math.hypot(c.x - px, c.z - pz) - 0.26); if (de[k]) corre = Math.max(corre, c.distanceTo(de[k])); de[k] = de[k] || c.clone(); } pocos = Math.min(pocos, n); }
+        s.trF = 0; s.trepa = null; s.y = 0; s.onGround = true; for (let i = 0; i < 240; i++) paso(K, s, 0); const h = K.head.getWorldPosition(v1).y; D[voc] = [r2(lejos), r2(corre), pocos, r2(h)]; if (!(lejos < 0.06 && corre < 0.06 && pocos >= 2 && h > 1.3 && !K.esc)) mal++; S.remove(K.player); }
+      ok("escala.agarraPeldanos", !mal, D); }
+    { const D = {}; let mal = 0; // pararse: de espaldas o boca abajo, la cabeza sube sin saltos, nada queda enterrado y termina de pie con el arma en la mano
+      for (const voc of VOC) { D[voc] = []; for (const gatea of [0, 1]) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0); const alto = K.head.getWorldPosition(v1).y; s.inmovil = true; s.arrastra = !!gatea; for (let i = 0; i < 300; i++) paso(K, s, gatea ? -0.6 : 0); s.inmovil = s.arrastra = false;
+          let salto = 0, hunde = 9, a = K.head.getWorldPosition(new THREE.Vector3()).clone(); for (let i = 0; i < 240; i++) { paso(K, s, 0); const c = K.head.getWorldPosition(v1); salto = Math.max(salto, c.distanceTo(a) / dt); a.copy(c); if (i > 8) hunde = Math.min(hunde, cuerpoBajo(K)); }
+          const q = [r2(salto), r2(hunde), r2(alto - a.y), K.armaG.visible]; D[voc].push(q); if (!(salto < 9 && hunde > -0.06 && Math.abs(q[2]) < 0.06 && q[3] && !K.para)) mal++; S.remove(K.player); } }
+      ok("pararse.sinSaltos", !mal, D); }
     return R;
   });
   let mal = errs.length; for (const k in r) { console.log(r[k][0] ? "✔" : "✗", "acciones." + k, JSON.stringify(r[k][1])); if (!r[k][0]) mal++; } if (errs.length) console.log([...new Set(errs)].join("\n"));

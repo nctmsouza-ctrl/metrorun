@@ -21,8 +21,8 @@ const FXT = (function () {
     s.visible = false; scene.add(s); humos.push({ s, t: 0, d: 1, v: [0, 0, 0], k: 1 });
   }
   let ih = 0;
-  function humo(x, y, z, d, k) {
-    const h = humos[ih++ % humos.length]; h.s.position.set(x, y, z); h.t = h.d = 0.55 + Math.random() * 0.35; h.k = k;
+  function humo(x, y, z, d, k, o = 1) { // o: opacidad; el del cañón propio pasa por delante de lo que se le dispara
+    const h = humos[ih++ % humos.length]; h.s.position.set(x, y, z); h.t = h.d = 0.55 + Math.random() * 0.35; h.k = k; h.o = o;
     h.v[0] = d[0] * 0.7 + (Math.random() - 0.5) * 0.3; h.v[1] = 0.35 + Math.random() * 0.25; h.v[2] = d[2] * 0.7 + (Math.random() - 0.5) * 0.3; h.s.visible = true; h.s.material.rotation = Math.random() * 6.283;
   }
   const CAL = { b9: [0.75, 0xc9a24a], b556: [1.1, 0xc9a24a], b308: [1.5, 0xc9a24a], c12: [2.2, 0x9a2a22], b22: [0.5, 0xc9a24a], b38: [0, 0] }; // 0: la vaina queda dentro del arma
@@ -34,7 +34,7 @@ const FXT = (function () {
     const k = (a.perdigones ? 1.5 : a.retro > 0.03 ? 1.25 : 0.75) * (a.sordo ? 0.3 : 1);
     llama.position.set(bx, by, bz); llama.lookAt(bx + d[0], by + d[1], bz + d[2]); llama.rotateZ(Math.random() * 3.1416);
     llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), k * (0.75 + Math.random() * 0.6)); llama.visible = true; llamaT = 0.05; fuerzaL = k; pDirty = true;
-    humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k); if (a.perdigones || a.retro > 0.03) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8);
+    humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k, mio ? 0.4 : 1); if (a.perdigones || a.retro > 0.03) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8, mio ? 0.4 : 1);
     if (!c[0]) return;
     const tarda = VAINA_TARDA[id]; if (tarda) { if (mio) espera = { a, id, t: tarda() }; return; } // bombeo y cerrojo: sale cuando se abre el arma
     vaina(c, bx, by, bz, d, id);
@@ -60,7 +60,7 @@ const FXT = (function () {
     if (presta) { const { l, a } = presta; l.position.copy(a.p); l.color.copy(a.c); l.distance = a.d; l.decay = a.y; presta = null; }
     if (llamaT <= 0) return;
     const l = LP.slice(0, -1).reduce((a, b) => b.l.intensity < a.l.intensity ? b : a).l; presta = { l, a: { p: l.position.clone(), c: l.color.clone(), d: l.distance, y: l.decay } };
-    l.position.copy(llama.position); l.position.y += 0.1; l.color.setHex(0xffb867); l.distance = 11; l.decay = 1.6; l.intensity = 1.7 * fuerzaL * llamaT / 0.05;
+    l.position.copy(llama.position); l.position.y += 0.1; l.color.setHex(0xffb867); l.distance = 11; l.decay = 1.6; l.intensity = 1.35 * fuerzaL * llamaT / 0.05;
   }
   let fuerzaL = 1;
   function upd(dt) {
@@ -71,7 +71,7 @@ const FXT = (function () {
       h.t -= dt; const f = 1 - h.t / h.d, s = h.s;
       if (h.t <= 0) { s.visible = false; continue; }
       s.position.x += h.v[0] * dt; s.position.y += h.v[1] * dt; s.position.z += h.v[2] * dt; h.v[0] *= 1 - 2.5 * dt; h.v[2] *= 1 - 2.5 * dt;
-      s.scale.setScalar((0.24 + f * 0.85) * h.k); s.material.opacity = 0.5 * (1 - f) * Math.min(1, f * 10);
+      s.scale.setScalar((0.2 + f * 0.7) * h.k); s.material.opacity = 0.26 * h.o * (1 - f) * Math.min(1, f * 10);
     }
     if (!vivas) return; vivas = false;
     for (let i = 0; i < NV; i++) {

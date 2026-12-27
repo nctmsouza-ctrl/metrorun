@@ -20,4 +20,5 @@ Elegido por Matías (2026-12-27): un servidor pagado en Santiago (Vultr, 2 GB, U
 - Caddy pone el https con un certificado para la IP (6 días, se renueva solo). Con un dominio: `export DOMINIO='…'` antes de instalar.
 - Cada 10 minutos, si `main` cambió y no hay nadie conectado, se actualiza solo (`tools/servidor/actualizar.sh`).
 - **Voces y sonidos:** no están en GitHub, así que el servidor sale sin ellos hasta copiarlos a `/opt/metrorun/modelos/` (`voces`, `sonidos`, `sonidos-eleven`, `radio`). Pide el sí de Matías.
+- Las fallas del juego quedan en `/var/lib/metrorun/fallas.log`. Un corte breve no saca a nadie: probado con Caddy, cortándolo y volviendo.
 - Si algo falla: `journalctl -u metrorun -u caddy` y `/var/log/cloud-init-output.log`, desde la consola de Vultr.

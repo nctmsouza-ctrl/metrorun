@@ -35,13 +35,6 @@ if(receiveShadow&&cvK>0.)directLight.color*=mix(1.,getShadow( directionalShadowM
   const e="envmap_physical_pars_fragment",a="return PI * cvLin( envMapColor.rgb * envMapIntensity );";if(!C[e].includes(a))console.warn("render: cambió el shader del reflejo");C[e]=C[e].replace(a,a.replace("PI *","PI * "+CONFIG.mundo.reflejoDifuso.toFixed(3)+" *"));}
 const scene=new THREE.Scene();const FOG=CONFIG.mundo.colorNiebla;
 scene.background=new THREE.Color(FOG);scene.fog=new THREE.FogExp2(FOG,CONFIG.mundo.densidadNiebla);
-// brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en cada cuadro (son cientos); al mostrarse se calculan ese mismo cuadro
-// y los lotes quietos de la ciudad (miles, sin hijos y con el lugar fijo) no se visitan
-scene.updateMatrixWorld=function(force){for(const o of this.children)if(force||o.children.length||o.matrixWorldNeedsUpdate||!o.isMesh&&!o.isSprite||o.visible&&o.matrixAutoUpdate)o.updateMatrixWorld(force);};
-// ¿entra en la imagen? Un lote de ciudad está armado en su lugar: su esfera ya es la del mundo y se compara tal cual
-if(!SIN_DIBUJO){const ve=THREE.Frustum.prototype.intersectsObject,entra=THREE.Frustum.prototype.intersectsSphere;THREE.Frustum.prototype.intersectsObject=function(o){
-  if(!o.matrixAutoUpdate&&o.boundingSphere===undefined&&o.parent===scene){const E=o.matrixWorld.elements,s=o.geometry.boundingSphere;if(s&&E[0]===1&&E[5]===1&&E[10]===1&&E[12]===0&&E[13]===0&&E[14]===0&&E[1]===0&&E[2]===0&&E[4]===0&&E[6]===0&&E[8]===0&&E[9]===0)return entra.call(this,s);}
-  return ve.call(this,o);};}
 // la esfera de un cuerpo con huesos se saca de uno de cada 16 puntos y se agranda un poco: con todos, cada criatura nueva detenía el cuadro 20 ms
 if(!SIN_DIBUJO){const v=new THREE.Vector3(),B=new THREE.Box3();THREE.SkinnedMesh.prototype.computeBoundingSphere=function(){const n=this.geometry.attributes.position.count,L=[];B.makeEmpty();
   for(let i=0;i<n;i+=n>800?16:1){this.getVertexPosition(i,v);B.expandByPoint(v);L.push(v.x,v.y,v.z);}
