@@ -93,6 +93,7 @@ function frame(now){
   // el navegador puede marcar el primer cuadro con una hora anterior a "last": sin el máximo, dt sale negativo y la animación explota
   let dt=Math.max(0,(now-last)/1000);last=now;if(dt>0.1)dt=0.1;
   const inp=readInput();
+  if(PUERTA.entra)for(const k in inp)if(k!=="panelPressed")inp[k]=typeof inp[k]==="number"?0:false; // todavía en negro: nadie camina ni dispara a ciegas
   if(!started&&!enRed&&vistaPrevia.mundoDescansa()){vistaPrevia.cuadro(dt);return;} // el menú tapa el juego: nada de simular ni dibujar lo que no se ve
   cuida("minijuegoEntrada",minijuegoEntrada,inp);cuida("dlgEntrada",dlgEntrada,inp,dt);cuida("introEntrada",introEntrada,inp,dt);
   if(started&&inp.panelPressed){togglePanel();}
@@ -136,7 +137,11 @@ function frame(now){
   // mientras el menú se abre, el mundo se dibuja 1 de cada 8 cuadros para dejar cargados sus materiales; después descansa (inicio-escena.js)
   // y mientras se preparan los programas de la calle no se dibuja: esperarlos detendría la página
   const listo=mundoListo();
-  if(started?listo||!introEspera():listo&&(!vistaPrevia.cubre||++vistaPrevia.salto%(PUERTA.falta?2:8)===0)){if(started?introEspera():vistaPrevia.cubre)cuida("dibujo",puertaDeAPocos,()=>started?introEnsaya(()=>renderPost(dt)):renderPost(dt));else cuida("dibujo",renderPost,dt);}
+  const tapa=started&&puertaEntrada();
+  if(started?tapa?PREP.post:listo||!introEspera():listo&&(!vistaPrevia.cubre||++vistaPrevia.salto%(PUERTA.falta?2:8)===0)){
+    const ensaya=introEspera(); // si el tope del fundido o de la espera se cumplió con piezas sin estrenar, siguen entrando de a pocas
+    if(started?tapa||ensaya||PUERTA.falta:vistaPrevia.cubre)cuida("dibujo",puertaDeAPocos,()=>ensaya?introEnsaya(()=>renderPost(dt)):renderPost(dt),tapa?CONFIG.mundo.entradaPaso:undefined);else cuida("dibujo",renderPost,dt);
+  }
   vistaPrevia.cuadro(dt); // encima, el andén del menú
 }
 requestAnimationFrame(frame);

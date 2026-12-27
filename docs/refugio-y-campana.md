@@ -42,6 +42,7 @@ El refugio, los rescates, la intro, las cinco misiones y las cacerías están **
 - **Caja de sueros:** afuera del frío dura 110 s; si llega fría, trae remedios de más. **Radio:** suena mientras se carga y las llama. **Purificador:** quien va a 7 m respira sin gastar filtro.
 - **Lo que se nombra está ahí** (2026-12-27, por jugar; `js/juego/zonas-cosas.js`, campo `junto` del paso en `config-piezas.js`): la antena gira un rumbo con cada E, la manivela de la bomba da vueltas mientras se mantiene E y la aguja del esterilizador, sobre su mesa (`sobre`), sube al rojo y bota vapor. Están siempre en su lugar y chocan; `caja` es lo que ocupan.
 - **Cada lugar cuenta de quién era** (2026-12-27, por jugar; `js/juego/pendientes-lugares.js`): donde se deja lo de siete pendientes hay algo suyo: el velorio con retrato y velas, la mesa puesta para cuarenta, el maniquí, el escritorio con la carta de despido y los de Iván, Rosa y Luis. El medio del mueble queda libre para la cosa (lo revisa `ahora.elLugarCuentaDeQuien`).
+- **Y donde se recoge, también** (2026-12-27, por jugar; `js/juego/pendientes-oficios.js`): la mesa de la relojera, la tabla de planchar con el vestido extendido, el rincón del fotógrafo, el mostrador de la joyería y el banco del carpintero con la cabecera de la cuna a medio armar (lo revisa `ahora.elOrigenCuentaDeQuien`).
 
 Atajos, no guardan: `taller-generador`, `taller-caja`, `enfermeria-presion`, `enfermeria-luz`, `tren-bomba`, `tren-antena`. De a dos: `tests/red-modos.js`.
 
