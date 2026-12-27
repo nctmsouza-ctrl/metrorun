@@ -139,9 +139,9 @@ _la cúpula de nubes vista desde abajo; mientras la foto no llega, un gris parej
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
-## js/core/contacto.js — 9 KB, 88 líneas
+## js/core/contacto.js — 10 KB, 93 líneas
 _base: centro del cuerpo a ras de suelo y fuerza · esf: esferas, todo relativo a la cámara · lam: dónde está la_
-`AO_GLSL:8` `CTO:11` `CUERPOS:66` `contactoAnota:67` `contactoVisible:69` `contactoLampara:71` `CTO_LAM:75` `contactoCuerpos:76`
+`AO_GLSL:8` `CTO:11` `CUERPOS:71` `contactoAnota:72` `contactoVisible:74` `contactoLampara:76` `CTO_LAM:80` `contactoCuerpos:81`
 
 ## js/core/rebote.js — 22 KB, 166 líneas
 _la linterna es el foco con cvCanal 1 (minijuegos-vista.js): a 2 m de un muro no lo quema y a 20 m alumbra casi_
@@ -553,9 +553,9 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 ## js/mundo/letras-formas.js — 28 KB, 35 líneas
 `LETF:4`
 
-## js/mundo/letreros.js — 8 KB, 63 líneas
+## js/mundo/letreros.js — 9 KB, 69 líneas
 _las que van juntas cuando no se sabe el rubro del local_
-`LET_RUBRO:5` `LET_FAMILIA:12` `LET_PUESTAS:13` `letLista:15` `avisoPone:23` `LET_ESTILO:41` `letForma:43` `letrasPone:51`
+`LET_RUBRO:5` `LET_FAMILIA:12` `LET_PUESTAS:13` `letLista:15` `avisoPone:23` `LET_ESTILO:47` `letForma:49` `letrasPone:57`
 
 ## js/mundo/maipu-citypoint.js — 21 KB, 177 líneas
 _qué niveles se dibujan: el propio; entre la calle y las comidas, ambos; desde el patio, también el súper; en l_
@@ -680,9 +680,9 @@ _saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco dis
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 23 KB, 173 líneas
+## js/mundo/veredas-acabado.js — 24 KB, 180 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
-`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:43` `VR_GL_TIE:46` `VR_GL_SOL:50` `VR_GL_ASF:52` `VR_GL_PLA:67` `vrMateriales:74` `vrCorta:107` `vrBorde:110` `vrAdentro:113` `vrPerfil:115` `VR_Y:117` `vrSolera:118` `vrBandejones:122` `vrBarrios:130` `BAL:136` `vrSector:148` `vrDesgaste:157` `veredasAcabado:172`
+`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:43` `VR_GL_TIE:46` `VR_GL_SOL:50` `VR_GL_ASF:57` `VR_GL_PLA:72` `vrMateriales:79` `vrCorta:112` `vrBorde:115` `vrAdentro:118` `vrPerfil:120` `VR_Y:122` `vrSolera:123` `vrBandejones:127` `vrBarrios:135` `BAL:141` `vrSector:153` `vrDesgaste:164` `veredasAcabado:179`
 
 ## js/mundo/maipu-pajaritos-mision.js — 6 KB, 61 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
