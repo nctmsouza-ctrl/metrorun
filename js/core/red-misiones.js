@@ -96,10 +96,10 @@ function misionUsar(m,j,[mis,que,dato],js,ev){
   }else if(typeof r==="string")ev.push({t:"no",j,por:r});
   else ev.push(...r);
 }
-// experiencia para todos los que estaban cerca: {id: cuánta}
+// experiencia para todos los que estaban cerca de c: {id: cuánta}. Sin c, a toda la sala: quien murió ayudando no se queda sin nada
 function misionXP(c,n,js){
   const xp={};
-  for(const j of js)if(Math.hypot(j.st.x-c.x,j.st.z-c.z)<MIS_.premio){xp[j.id]=n;if(sumarXP(j.prog,n))j.st.hp=hpMax(j.prog);}
+  for(const j of js)if(!c||Math.hypot(j.st.x-c.x,j.st.z-c.z)<MIS_.premio){xp[j.id]=n;if(sumarXP(j.prog,n))j.st.hp=hpMax(j.prog);}
   return xp;
 }
 // un paso de las misiones de una sala, dentro de su mundo: aquí aparecen y piensan los zombis de las oleadas
@@ -135,10 +135,9 @@ function redPasoMisiones(w,js,dt){
     ev.resc.push(...rescPaso(m.resc,dt,js,w.alijo.gente));
     for(const e of ev.resc)if(e.t==="maqcierra")e.xp=misionXP(e.j.st,RSC_.xpPresa*e.n,js);else if(e.t==="llega"){sobrevivienteRescata(w,e.o);e.da=rescTrae(m.resc,w.alijo,e.o)||undefined;e.xp=misionXP(RESC_PM,RSC_.xp,js);}else if(e.t==="acuesta")e.xp=misionXP(HER_.cama,RSC_.xp,js);
     avzRuido(ev.torre);estanqueRuido(ev.estanque);
-    const h=EQ_.hoyo;
-    for(const e of ev.torre)if(e.t==="vencido")e.xp=misionXP(AVZ_.torre,AVZ_.torre.xp,js);
+    for(const e of ev.torre)if(e.t==="vencido")e.xp=misionXP(null,AVZ_.torre.xp,js);
     for(const e of ev.estanque){
-      if(e.t==="andando")e.xp=misionXP({x:(h.x0+h.x1)/2,z:(h.z0+h.z1)/2},EQ_.xp,js);
+      if(e.t==="andando")e.xp=misionXP(null,EQ_.xp,js);
       else if(e.t==="ahogo")hurt(e.dano,e.j);
     }
     for(const k in ev)for(const e of ev[k])m.ev.push([k,{...e,j:e.j?e.j.id:undefined,q:e.q?e.q.id:undefined}]);

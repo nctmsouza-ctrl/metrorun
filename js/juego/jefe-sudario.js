@@ -5,7 +5,7 @@
    mano     recoge el brazo 1 s, agarra a 12 m y arrastra bajo el sudario. Lo suelta un compañero pegándole a los bracitos del pecho, o el atleta saltando
    coro     las máscaras inhalan (el pecho se abre: ahí el daño es ×3) y gritan en abanico: alto, se pasa deslizándose; bajo, saltando
    dedos    los dos brazos barren todo a su alrededor: se salta
-   lágrimas desde la fase 2, el coro llora sobre cada jugador (racimo): separarse. En la fase 3 el coro grita dos veces, una alta y una baja
+   lágrimas desde la fase 2, el coro llora sobre cada jugador (racimo): separarse. En la fase 3 el coro a veces grita dos veces, una alta y una baja
    Al volver a salir, desde la fase 2, su niebla quema el suelo (jefe-fases.js).
    Todo se anuncia antes. Las marcas son funciones de ZA: en red cada navegador las repite.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
@@ -76,7 +76,7 @@ function sudarioNace(q){
 function sudarioModelo(){const g=new THREE.Group();g.rotation.order="YXZ";const zm={g,v:"sudario",sud:true,atk:0,J:{},legs:[],arms:[]};if(!SIN_DIBUJO)sudarioViste(zm);return zm;}
 function sudarioPrepara(e){ // la llama spawnZombieAt, también en el navegador que lo recibe por la red
   Object.assign(e,{r:SUD.radio,blanco:SUD.blanco,h:SUD.alto,pisa:SUD.pisa,giro:SUD.giro,arranque:SUD.arranque,kbRes:1e-6,xpMul:SUD.xpMul,announced:true});
-  e.sud={acc:"nace",antes:"",t:0,n:1,masc:(1<<SUD_MASC)-1,mv:new Array(SUD_MASC).fill(1),pausa:1.5,salta:SUD.salta.cada*0.6,ult:"",v:0,lado:0,terco:0,preso:null,presoId:0,brazo:0,duele:0,alto:false,parte:"plastico",meta:null,fase:1,llora:false,dos:0,rep:0};
+  e.sud={acc:"nace",antes:"",t:0,n:1,masc:(1<<SUD_MASC)-1,mv:new Array(SUD_MASC).fill(1),pausa:1.5,salta:SUD.salta.cada*0.6,ult:"",v:0,lado:0,terco:0,preso:null,presoId:0,brazo:0,duele:0,alto:false,parte:"plastico",meta:null,fase:1,llora:false,dos:0,rep:0,eco:1};
 }
 function sudPoner(e,acc){const a=e.sud;a.antes=a.acc;a.acc=acc;a.t=a.v=0;a.n++;if(acc!=="arrastra"&&acc!=="traga")a.preso=null;a.presoId=a.preso?a.preso.id??1:0;if(!SIN_DIBUJO)sudarioSuena(e);}
 
@@ -147,7 +147,7 @@ const sudSirve=j=>j.st.hp>0&&!j.st.inmovil&&!j.st.pm;
 // el que está más lejos de sus compañeros (solo: él mismo)
 function sudAislado(L){let m=null,md=-1;for(const j of L){let d=1e3;for(const q of players)if(q!==j&&sudSirve(q))d=Math.min(d,Math.hypot(q.st.x-j.st.x,q.st.z-j.st.z));if(d>md){md=d;m=j;}}return m;}
 function sudElige(e,j,d){
-  const a=e.sud,st=j.st,L=[],ve=!tapado(e.x,3,e.z,st.x,st.y+1,st.z),mete=(k,n)=>{if(n>0)L.push([k,k===a.ult?n*0.25:n]);};
+  const a=e.sud,st=j.st,L=[],ve=!tapado(e.x,3,e.z,st.x,st.y+1,st.z),grito=k=>k==="coro"||k==="llora",mete=(k,n)=>{if(n>0)L.push([k,k===a.ult?n*0.15:grito(k)&&grito(a.ult)?n*0.3:n]);}; // el coro y las lágrimas parten con la misma seña: contaban como distintos y en la última fase gritaba hasta seis veces seguidas
   mete("dedos",st.y<2&&d<SUD.dedos.radio?(d<5?5:2):0);
   mete("mano",ve&&st.y<2.4&&d>SUD.mano.minimo&&d<SUD.mano.llega-0.5?3:0);
   mete("coro",d<SUD.coro.alcance-3?(ve?2.5:0.5):0);
@@ -160,7 +160,7 @@ function sudEmpieza(e,k,j){
   const a=e.sud,st=j.st,ang=ariAdelanta(e,st,k==="mano"?SUD.mano.aviso*0.7:0);
   a.ult=k;e.obj=j;a.dir=ang;a.pausa=simRR(...SUD.pausa);
   if(k==="mano"){const C=SUD.mano;a.desde={x:e.x+Math.cos(ang)*1.2,z:e.z+Math.sin(ang)*1.2};ZA.garfio(e,{x:e.x,z:e.z,a:ang,len:C.llega,w:C.ancho,wind:C.aviso});sudPoner(e,"recoge");}
-  else if(k==="coro"){a.rep=0;sudCoro(e,simRnd()<0.5);}
+  else if(k==="coro"){a.rep=a.eco=a.eco?0:1;sudCoro(e,simRnd()<0.5);}
   else if(k==="llora"){a.llora=true;a.dos=0;sudPoner(e,"inhala");}
   else{const C=SUD.dedos;ZA.dedos(e,{x:e.x,z:e.z,a0:ang+Math.PI/2,r:C.radio,wind:C.aviso,dura:C.dura,salta:C.salta,push:C.empuje,dmg:ariDano(e,C.dano)});sudPoner(e,"barre");}
 }
@@ -237,7 +237,7 @@ function sudarioPiensa(e,dt){
     case"grita":{
       if(a.llora&&a.dos<a.fase&&a.t>=a.dos*JEF.racimo.cada*0.8){a.dos++;jefRacimo(e,ariDano(e,JEF.racimo.dano),"chapoteo");}
       if(a.t<SUD.coro.dura)break;
-      if(!a.llora&&a.fase>2&&!a.rep&&j){a.rep=1;a.dir=Math.atan2(st.z-e.z,st.x-e.x);sudCoro(e,!a.alto);break;} // el segundo grito va a la otra altura
+      if(!a.llora&&a.fase>2&&!a.rep&&j){a.rep=1;a.dir=Math.atan2(st.z-e.z,st.x-e.x);sudCoro(e,!a.alto);break;} // el segundo grito va a la otra altura. Un coro sí y uno no (eco): siempre doble se volvía cantinela
       sudPoner(e,"recupera");break;
     }
     case"barre":if(a.t>=SUD.dedos.aviso)sudPoner(e,"gira");break;

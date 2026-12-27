@@ -12,8 +12,10 @@ CONFIG.volver={
     // lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó
     compuerta:[{venda:1},{cartucho:1},{medkit:1},{molotov:2},{cartucho:1,energy:1},{antidoto:1},{cartucho:2,medkit:1}],
     sitio:{x:66.13,y:-6.85,z:-74.43,giro:-2.017,muro:0.385,r:1.6,lejos:3.4,cono:0.88,cartel:{x:-1.02,y:1.14,ancho:0.72}}, // el baúl donde lo deja, al pie de la escalera · m del centro al muro de los palotes · a cuántos m se toma sin mirarlo, y mirándolo (cono: coseno) · cartel: el cartón de lo que sigue, en m desde el baúl
+    sale:8, cierra:0.7, tapa:0.75, // s recién afuera en que, de espaldas a la compuerta, no se ofrece entrar · s que la tapa espera a la mano, y lo que tarda en caer
     suerte:0.09                 // por cada salida seguida, probabilidad de que un mueble traiga además algo de valor
   },
+  trae:5.5, // s que se ve lo que se tomó del baúl o de la mochila perdida (salToma)
   cierre:{ dura:24, dato:4.6, marcas:3, cerca:5 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva
   perdida:{ cosas:5, cerca:45, color:"#d9583c", foco:0.35 }, // la mochila que quedó arriba al morir (perdida-vista.js): cuántas cosas se muestran · a cuántos m se nombra el lugar · su color en el mapa · cuánto queda del foco de PM-01 mientras se busca
   // quién espera en la compuerta al volver (js/juego/recibe-vista.js): se turnan los que ya viven en la base

@@ -38,6 +38,6 @@ function updAhora(dt){
 function ahoraMapa(c,x,y,k,letra){
   const q=ahoraCual(),dice=q&&ahoraDice(q);if(!dice)return;
   const W=400*k;c.textAlign="left";c.font=letra(17,500);const L=tabRenglones(c,dice,W),alto=(L.length*22+44)*k;
-  c.fillStyle="rgba(12,13,12,.82)";c.fillRect(x-14*k,y,W+34*k,alto);c.fillStyle=MAPA.ocre;c.fillRect(x-14*k,y,3*k,alto);
+  c.fillStyle="rgba(12,13,12,.95)";c.fillRect(x-14*k,y,W+34*k,alto);c.fillStyle=MAPA.ocre;c.fillRect(x-14*k,y,3*k,alto);
   c.font=letra(19,700);c.fillStyle=MAPA.ocre;c.fillText(q.nombre.toUpperCase(),x,y+26*k);c.font=letra(17,500);c.fillStyle=MAPA.papel;L.forEach((r,i)=>c.fillText(r,x,y+(50+i*22)*k));
 }

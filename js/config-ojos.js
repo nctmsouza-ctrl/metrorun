@@ -3,7 +3,7 @@
 "use strict";
 CONFIG.ojos={
   // piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscuras, luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da la vuelta), brillo de grasa, velo (cuánto del reflejo ancho de la luz queda sobre la piel) y rubor de la cara · tela: pelusa que brilla a contraluz por clase (tela, mezclilla, punto) y en las Pesadillas
-  piel:{viveza:0.64,claro:1,vuelta:[0.22,0.12,0.08],fuerza:0.12,grasa:0.22,velo:0.45,rubor:0.1,pesadilla:0.6},tela:{pelusa:[0.45,0.25,0.8],pesadilla:0.45,hilo:0.16},
+  piel:{viveza:0.71,claro:1,vuelta:[0.22,0.12,0.08],fuerza:0.12,grasa:0.22,velo:0.45,rubor:0.1,pesadilla:0.6},tela:{pelusa:[0.45,0.25,0.8],pesadilla:0.45,hilo:0.16},
   // medidas de la cabeza sin contextura (m): separación al centro, media abertura a lo ancho, hacia arriba y hacia abajo, radio del iris; alto = altura del ojo según quién hizo el cuerpo
   forma:{x:0.0357,ancho:0.0165,arriba:0.0048,abajo:0.0066,iris:0.0066,bola:0.0135,cuello:1.335,alto:{gente:1.4568,sobreviviente:1.4628,pm:1.4488}},
   // parpadeo: segundos entre uno y otro, y cuánto dura · mira: cada cuántos segundos cambia de punto, y qué parte del tiempo es a quien lo ve
