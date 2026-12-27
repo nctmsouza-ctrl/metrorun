@@ -2,7 +2,7 @@
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const RED_VERSION=115; // subirlo si cambia el formato de los mensajes
+const RED_VERSION=121; // subirlo si cambia el formato de los mensajes
 // vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
   {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/retratos/athlete.jpg",rol:"Velocidad",desc:"Corre más que nadie, embiste y tiende cables para el equipo."},
@@ -93,6 +93,8 @@ function redPasoYa(j,c,dt){
 }
 // aplastamiento al saltar y caer (mismo resorte que animate): en el servidor, para que los demás lo vean
 function redResorte(s,dt){s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;}
+// avisos de lo que un jugador hace con las manos (js/juego/red-gestos.js): el servidor solo los reparte
+const redGestosValidos=k=>Array.isArray(k)&&k.length<=8&&k.every(a=>Array.isArray(a)&&a.length>=1&&a.length<=5&&a.every(v=>Number.isInteger(v)&&v>=0&&v<1000)&&a[0]>=1&&a[0]<=10);
 // punto de aparición número n, al lado del inicio y sin caer dentro de algo
 function redAparicion(n,p=CJ_.inicio){
   const d=CONFIG.red.separacion;

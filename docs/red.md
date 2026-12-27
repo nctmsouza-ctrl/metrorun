@@ -20,6 +20,8 @@ Movimiento, enemigos, jefes, misiones, PM-01, alijo de la sala, aire, desmayo, h
 
 **Tiros y munición (`js/core/red-tiros.js`):** un golpe a un enemigo vale si salió de un tiro aceptado, si el enemigo pasó por ese punto hace poco y si no hay muro en medio. Un tiro vale si hay balas, cargador y cadencia. Cada PC avisa cuánta munición lleva cuando cambia sin disparar; el servidor descuenta los tiros y limita cuánta puede aparecer por minuto. Lo que se recoge lo sigue diciendo el PC. Los golpes de habilidad (perro, pulso, embestida) van con tope y cupo propios. En el duelo manda `red-duelo.js`. Perillas en `TIR`.
 
+**Gestos (`js/juego/red-gestos.js`):** golpes, lanzamientos, curas, recargas, armas colgadas y la mano apoyada en lo que se usa, de los demás. Cada PC avisa solo cuando algo empieza o se corta (`m.k`), el servidor lo reparte (`e.k2`) y se dibuja con las mismas funciones del cuerpo propio. Es solo vista: no toca daño ni munición. Prueba: `tests/red-gestos.js`.
+
 **Bultos (`js/core/red-bultos.js`):** lo que se deja en la calle es de la sala: todos lo ven y cualquiera saca. Hasta 24 por sala; no se guardan al cerrar la partida.
 
 - **Nombre y vocación:** cada jugador manda su nombre (16 letras, el servidor lo limpia) y entra como sobreviviente; el servidor acepta cambiar de traje (`m.o`) solo dentro del refugio y fuera de un duelo (`trajeCambia`), lleva el nivel de cada uno y avisa a todos con la lista de jugadores.

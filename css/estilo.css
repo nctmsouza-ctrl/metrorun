@@ -17,7 +17,7 @@
   --tira:linear-gradient(90deg,rgb(0 0 0/.16),transparent 6% 94%,rgb(0 0 0/.16)),repeating-linear-gradient(90deg,rgb(0 0 0/.05) 0 1px,transparent 1px 5px)}
 /* la hoja: título grande, botones que son una estación con su tecla y nada de cajas. El resto del HUD se va mientras está abierta */
 .hoja:not([hidden]){position:absolute;inset:0;z-index:36;margin:0;background:linear-gradient(90deg,rgb(9 10 9/.93),rgb(9 10 9/.86));backdrop-filter:blur(.3em);font:500 1em/1.3 var(--letrero);color:var(--papel);cursor:default;pointer-events:auto}
-#stage:has(>:is(.hoja:not([hidden],#panel),#panel.on))>:is(#uf,#aire,#infec,#skills,#arma,#mm,#mmLugar,#redInfo,#radio,#rubenHolo,#recogido,#avanzada,.votoSala,#estanque,#salida,#placa){visibility:hidden}
+#stage:has(>:is(.hoja:not([hidden],#panel),#panel.on))>:is(#uf,#aire,#infec,#skills,#arma,#mm,#mmLugar,#redInfo,#radio,#rubenHolo,#recogido,#avanzada,.votoSala,#estanque,#salida,#triunfo,#placa){visibility:hidden}
 .hoja>section{position:absolute;inset:2.1em 3.2em 1.8em 2.3em}
 .hoja [hidden]{display:none!important}
 .hoja :is(p,h2,h3,h4){margin:0}
