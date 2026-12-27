@@ -94,7 +94,7 @@ function redPasoYa(j,c,dt){
 // aplastamiento al saltar y caer (mismo resorte que animate): en el servidor, para que los demás lo vean
 function redResorte(s,dt){s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;}
 // avisos de lo que un jugador hace con las manos (js/juego/red-gestos.js): el servidor solo los reparte
-const redGestosValidos=k=>Array.isArray(k)&&k.length<=8&&k.every(a=>Array.isArray(a)&&a.length>=1&&a.length<=5&&a.every(v=>Number.isInteger(v)&&v>=0&&v<1000)&&a[0]>=1&&a[0]<=8);
+const redGestosValidos=k=>Array.isArray(k)&&k.length<=8&&k.every(a=>Array.isArray(a)&&a.length>=1&&a.length<=5&&a.every(v=>Number.isInteger(v)&&v>=0&&v<1000)&&a[0]>=1&&a[0]<=10);
 // punto de aparición número n, al lado del inicio y sin caer dentro de algo
 function redAparicion(n,p=CJ_.inicio){
   const d=CONFIG.red.separacion;
