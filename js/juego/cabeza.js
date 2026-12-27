@@ -122,9 +122,13 @@ const CAB_V="attribute vec3 cvFoto;attribute vec3 cvPar,cvBoca;varying vec2 caF;
 CAB_V2=`
  caF=cvFoto.xy;caRz=cvFoto.z;caCi=0.;caPl=0.;
  #ifdef USE_SKINNING
- if(cvCara.w>2.5){float ci=max(ojU.x,ojParpado(ojT,ojU.y));caCi=ci;caPl=ci*min(1.,length(cvPar)*400.);
+ if(cvCara.w>2.5){float so=floor(bindMatrixInverse[2].w*.5+.01)/20.,ci=max(max(ojU.x,ojParpado(ojT,ojU.y)),.16*so);caCi=ci;caPl=ci*min(1.,length(cvPar)*400.);
   if(cvCara.w<5.5||cvCara.w>9.5){transformed+=cvPar*ci*1.04;vec3 c=position.x>0.?cabCd:cabCi,e=(transformed-c)/cabR;float l=length(e),q=min(1.,dot(cvPar,cvPar)*3e5);if(l<1.045&&ci>.02)transformed=mix(transformed,c+e/l*1.045*cabR,q);
    vNormal=normalize(mix(vNormal,trM*normalize(e/cabR),caPl*smoothstep(.0006,.0025,length(cvPar))));transformedNormal=vNormal;} // el párpado abierto está doblado hacia adentro: cerrado, mira hacia afuera
+  // sonrisa leve (K.sonrie): las comisuras suben y se abren pegadas a los dientes, la mejilla se levanta y el párpado de abajo la sigue
+  if(so>0.&&cvCara.w<4.5){vec3 p=cvCara.xyz;float a=abs(p.x),s=sign(p.x),f=smoothstep(.03,.055,p.z),k=(a-.026)/.0125,y=(p.y-caB.y)/.0125,m=exp(-k*k-y*y)*f,l=(a-.040)/.017,h=(p.y-1.443)/.015,g=exp(-l*l-h*h)*f,b=smoothstep(.0,.026,a)*exp(-y*y)*smoothstep(.060,.030,a)*f;
+   transformed+=so*vec3(s*(.0042*m+.0016*b+.0010*g),.0052*m+.0026*g,.0026*m-.0030*g);
+   vec3 dn=vec3(s*(-.55*k*m*.5+.42*l*g),-.42*h*g*-1.,0.)*so;vNormal=normalize(vNormal+trM*dn);transformedNormal=vNormal;}
   float v=bindMatrixInverse[3].w-1.;if(v>0.&&cvCara.w<9.5){float J=floor(v+.001)/63.,R=fract(v+.001)*2.-1.;transformed+=cvBoca*J*${(CONFIG.habla.abre/0.030).toFixed(3)};
    if(cvCara.w<4.5){vec3 p=cvCara.xyz;float s=1.-.27*max(R,0.)+.09*max(-R,0.),q=exp(-pow((p.y-caB.y)/.012,2.))*smoothstep(.0,.05,p.z);transformed.x+=p.x*(s-1.)*q*smoothstep(.055,.026,abs(p.x));transformed.z-=.004*max(R,0.)*q*exp(-pow(p.x/.017,2.));}}}
  #endif`,

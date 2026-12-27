@@ -68,8 +68,8 @@ float ojB=0.;
 `;
 
 /* ---- gente ---- */
-// ojU (por persona, en la última fila de bindMatrixInverse, que Three no usa): cuánto tiene cerrados los ojos, semilla y cuánto mira a la cámara
-const OJOG_V="flat varying vec3 ojU;\n",OJOG_V2="\n#ifdef USE_SKINNING\n ojU=vec3(bindMatrixInverse[0].w,bindMatrixInverse[1].w,bindMatrixInverse[2].w);\n#else\n ojU=vec3(0.,0.,1.);\n#endif\n";
+// ojU (por persona, en la última fila de bindMatrixInverse, que Three no usa): cuánto tiene cerrados los ojos, semilla y cuánto mira a la cámara (más 2 por cada 1/20 de sonrisa, K.sonrie de 0 a 1: la usa cabeza.js)
+const OJOG_V="flat varying vec3 ojU;\n",OJOG_V2="\n#ifdef USE_SKINNING\n ojU=vec3(bindMatrixInverse[0].w,bindMatrixInverse[1].w,mod(bindMatrixInverse[2].w,2.));\n#else\n ojU=vec3(0.,0.,1.);\n#endif\n";
 const OJOG_F=(()=>{const F=CONFIG.ojos.forma,R=CONFIG.ojos.piel.rubor;return OJO_GLSL+`flat varying vec3 ojU;uniform float ojT;uniform vec3 ojI,ojP;
 // ¿está en la zona del ojo pintado? En los cuerpos que no traen el material, ese punto oscuro no se reconoce como piel
 bool ojAqui(vec3 p,vec3 n){vec2 q=vec2((abs(caP.x)-.034)*1.05,caP.y-1.4735);return p.z<0.&&n.z<-.05&&abs(q.x)<.019&&abs(q.y)<.0125;}
@@ -99,9 +99,9 @@ void ojGente(inout vec3 c,inout float ru,inout vec3 n,vec3 p,vec3 pn,mat3 M,vec3
 function ojosDe(id){const C=CONFIG.ojos.gente[id];if(!C)return null;const c=ojosRgb(C),p=ojosRgb(OJOS_TABLA.piel[id]);return {ojT:OJOS.reloj,ojI:{value:c},ojP:{value:p}};}
 // antes de dibujar la malla m del cuerpo K le dice a la tarjeta si tiene los ojos cerrados. Después lo borra: Three usa esa matriz para saber dónde cae un disparo
 function ojosMalla(m,K){
-  const antes=m.onBeforeRender,luego=m.onAfterRender,s=K.ojS??(K.ojS=Math.random());let c=0,t0=0;
-  m.onBeforeRender=function(...a){antes.apply(this,a);const t=performance.now(),q=K.duerme||K.rag&&!K.ragArr?1:0,e=m.bindMatrixInverse.elements;c+=(q-c)*Math.min(1,(t-t0)/180);t0=t;if(Math.abs(q-c)<0.01)c=q;
-    e[3]=c;e[7]=s;e[11]=introCine()?0:1;const h=K.habla;if(h&&h.a>0.004)e[15]=1+Math.round(clamp(h.a,0,1)*63)+0.01+0.49*(1+clamp(h.r,-1,1));};
+  const antes=m.onBeforeRender,luego=m.onAfterRender,s=K.ojS??(K.ojS=Math.random());let c=0,t0=0,sr=0;
+  m.onBeforeRender=function(...a){antes.apply(this,a);const t=performance.now(),q=K.duerme||K.rag&&!K.ragArr?1:0,e=m.bindMatrixInverse.elements;c+=(q-c)*Math.min(1,(t-t0)/180);sr+=((K.sonrie||0)*(1-q)-sr)*Math.min(1,(t-t0)/280);t0=t;if(Math.abs(q-c)<0.01)c=q;
+    e[3]=c;e[7]=s;e[11]=(introCine()?0:1)+2*Math.round(clamp(sr,0,1)*20);const h=K.habla;if(h&&h.a>0.004)e[15]=1+Math.round(clamp(h.a,0,1)*63)+0.01+0.49*(1+clamp(h.r,-1,1));};
   m.onAfterRender=function(...a){luego.apply(this,a);const e=m.bindMatrixInverse.elements;e[3]=e[7]=e[11]=0;e[15]=1;};
 }
 
