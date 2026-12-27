@@ -1,6 +1,6 @@
 // Diagnóstico pasajero (no va a main): ¿qué hace caer la tarjeta al empezar la cinemática? Uso: node tests/diag-blanco.js http://localhost:3055 [variante…]
 process.env.DEBUG = 'pw:browser';
-const lineas = []; const w0 = process.stderr.write.bind(process.stderr); process.stderr.write = (t, ...r) => { const s = String(t); for (const l of s.split('\n')) if (/gpu|exit_code|watchdog|d3d|angle|device|context/i.test(l) && !/--use-angle|<launching>/.test(l)) lineas.push(l.replace(/\x1b\[[0-9;]*m/g, '').slice(0, 260)); return true; };
+const lineas = []; const w0 = process.stderr.write.bind(process.stderr); process.stderr.write = (t, ...r) => { const s = String(t); for (const l of s.split('\n')) if (/gpu|exit_code|watchdog|d3d|angle|device|context/i.test(l) && !/--use-angle|<launching>/.test(l)) lineas.push(l.replace(/\x1b\[[0-9;]*m/g, '').slice(0, 1500)); return true; };
 const { chromium } = require('playwright');
 const PIEL = 'void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){', RESTO = 'bool cabResto(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){', OJO = 'void cabOjo(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){';
 const V = { base: [], sinCabezas: [['function cabezaPone(g,id){', 'return;']], sinArboles: [['function arbolesPlanta(){', 'return;']], sinVigilante: [],
@@ -29,7 +29,7 @@ const V = { base: [], sinCabezas: [['function cabezaPone(g,id){', 'return;']], s
       await p.waitForFunction(() => __p.length || INT.p.fase === 2 && INT.t > 4, null, { timeout: 60000 }).catch(() => { r.plazo = true; });
       Object.assign(r, await p.evaluate(() => ({ culpable: window.__cul, errores: (window.__er || []).slice(0, 5), perdido: __p, fase: INT.p.fase, t: +INT.t.toFixed(1), peorCuadroMs: Math.round(__peor), cabezas: Object.values(TRAJE.geo).filter(g => g.userData?.cabeza).length, arboles: !!(typeof ARB !== 'undefined' && ARB.m) })), { seg: (Date.now() - t0) / 1000 });
     } catch (e) { r.error = e.message.slice(0, 300); }
-    r.navegador = lineas.filter(l => !/GL_CONTEXT_LOST_KHR/.test(l)).slice(-6); console.log(JSON.stringify(r, null, 1)); await b.close().catch(() => {});
+    r.navegador = lineas.filter(l => !/GL_CONTEXT_LOST_KHR/.test(l)).slice(-10); console.log(JSON.stringify(r, null, 1)); await b.close().catch(() => {});
   }
   process.exit(0);
 })();
