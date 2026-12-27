@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 18 KB, 134 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 7 KB, 61 líneas
+## js/config-volver.js — 7 KB, 63 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 14 KB, 125 líneas
@@ -774,9 +774,9 @@ _muros, techo y cierres_
 ## js/mundo/metro-niveles.js — 5 KB, 59 líneas
 _guirnalda de ampolletas entre dos puntos, con su comba_
 
-## js/mundo/metro-zonas.js — 10 KB, 113 líneas
+## js/mundo/metro-zonas.js — 10 KB, 114 líneas
 _piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado_
-`piso:9` `letrero:16` `cortina:28` `esclusa:35` `mando:56` `enfermeria:64` `taller:77` `habitaciones:86` `vestidor:99`
+`piso:9` `letrero:16` `cortina:28` `esclusa:35` `mando:57` `enfermeria:65` `taller:78` `habitaciones:87` `vestidor:100`
 
 ## js/mundo/metro-real.js — 59 KB, 670 líneas
 _---- cotas (y = cara superior del piso) ----_
@@ -1733,7 +1733,7 @@ _un mueble de los del juego, o los hechos aquí_
 _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
 `PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
 
-## js/juego/salida.js — 11 KB, 124 líneas
+## js/juego/salida.js — 12 KB, 124 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 `SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:23` `metaClase:32` `metaMapa:40` `rachaPone:52` `rachaVuelve:54` `salidaCierra:60` `salTrae:70` `salMod:76` `salSirve:80` `salidaMuestra:89` `updSalida:118`
 
@@ -1741,9 +1741,9 @@ _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
 `RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaToma:40` `rachaAlto:50` `BAUL:52` `baulParte:53` `rachaInstalar:68` `rachaMira:83` `rachaTiza:85` `rachaPinta:88` `updRacha:97`
 
-## js/juego/recibe-vista.js — 4 KB, 50 líneas
+## js/juego/recibe-vista.js — 5 KB, 53 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe_
-`RCB_:5` `RECV:6` `RES_:7` `updReservas:10` `recibeInstalar:15` `recibeFrase:20` `recibeLlega:29` `recibePaso:35`
+`RCB_:5` `RECV:6` `RES_:7` `updReservas:10` `recibeInstalar:15` `recibeFrase:22` `recibeLlega:31` `recibePaso:38`
 
 ## js/juego/dato-vista.js — 4 KB, 45 líneas
 _el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_
