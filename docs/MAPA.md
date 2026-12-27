@@ -1996,9 +1996,9 @@ _qué ropa de ese traje se ganó y cuál tiene elegida_
 _copia de la malla sin los triángulos que cuelgan de esos huesos_
 `VESTIDOR:5` `vacia:10` `percha:17` `limpia:23` `cuelga:24` `pinta:30` `instala:38` `upd:44` `vestidorInstalar:47`
 
-## js/juego/tablero-vista.js — 13 KB, 138 líneas
+## js/juego/tablero-vista.js — 14 KB, 145 líneas
 _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el renglón que cuenta las demás_
-`TABV:5` `TAB_DICE:8` `TABLERO:13` `ficha:19` `dibuja:28` `abrir:38` `cerrar:44` `tabPlano:58` `tableroElige:79` `tableroSuceso:83` `tableroInstalar:89` `tabRenglones:99` `tableroPinta:100` `tableroMapa:114` `updTablero:129`
+`TABV:5` `TAB_DICE:8` `TABLERO:13` `ficha:19` `dibuja:28` `abrir:38` `cerrar:44` `tabPlano:58` `tableroElige:79` `tableroSuceso:83` `tableroInstalar:89` `tabRenglones:99` `tableroPinta:100` `tabPunta:115` `tableroMapa:121` `updTablero:136`
 
 ## js/juego/ahora-vista.js — 4 KB, 44 líneas
 _una misión grande que está aquí mismo manda sobre la que se sigue, si esa queda en otra parte. Una a medias (H_
