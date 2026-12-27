@@ -4,6 +4,7 @@
 # Con pañuelo: rosalba:panuelo, que repinta con su tela lo que quedó negro (el revés y el canto, que al subirlo a la nariz asoman).
 # Con claro: nelson:claro, para lana casi blanca que se quema a la luz: la baja a un blanco sucio y aplasta los filos blancos del doblez.
 # Con todo: manchas oscuras en cualquier parte de la copa. Con ala: yulimar:ala, además las blancas y las descoloridas (el roce horneado del canto). Con marco: daniela:marco, las del marco claro de las antiparras.
+# Con capucha: vecina:capucha, las manchas negras de los pliegues viejos (la capucha se alisa en cortes.js y quedaban pintadas donde ya no hay pliegue).
 # Necesita numpy, scipy y pillow. (El de Nacho se arregló con una versión anterior, que buscaba el amarillo.)
 import io, json, os, struct, sys
 import numpy as np
@@ -28,7 +29,7 @@ def lee(j, b, i):
 
 
 def pinta(quien):
-    quien, atras = (quien.split(':') + [''])[:2]; pano = atras == 'panuelo'; claro = atras == 'claro'; ala = atras == 'ala'; todo = atras == 'todo' or ala; marco = atras == 'marco'; atras = atras == 'atras'; bajo = 0.972 if atras else BAJO
+    quien, atras = (quien.split(':') + [''])[:2]; pano = atras == 'panuelo'; claro = atras == 'claro'; ala = atras == 'ala'; capu = atras == 'capucha'; todo = atras == 'todo' or ala; marco = atras == 'marco'; atras = atras == 'atras'; bajo = 0.972 if atras else BAJO
     f = os.path.join(DIR, 'p_%s.glb' % quien); d = open(f, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]
     j = json.loads(d[20:20 + n]); b = bytearray(d[28 + n:]); p = j['meshes'][0]['primitives'][0]
     P = lee(j, b, p['attributes']['POSITION']); U = lee(j, b, p['attributes']['TEXCOORD_0']); I = lee(j, b, p['indices']).reshape(-1, 3).astype(int)
@@ -40,6 +41,8 @@ def pinta(quien):
         n = [k for k in np.unique(ct) if (ct == k).sum() == 440]; gorro = np.isin(ct, n); assert gorro.any(), quien; Q = P[I[gorro]].reshape(-1, 3); a, z = Q.min(0), Q.max(0); copa = None
     elif pano: # la pieza ancha que rodea el cuello y llega a la nariz
         gorro = np.isin(ct, [k for k in np.unique(ct) if (ct == k).sum() == 896 and np.ptp(P[I[ct == k], 0]) > .3 and .86 < P[I[ct == k], 1].max() < .92]); assert gorro.any(), quien; Q = P[I[gorro]].reshape(-1, 3); a, z = Q.min(0), Q.max(0); copa = None
+    elif capu: # la pieza grande que envuelve la cabeza y baja al cuello
+        q = [k for k in np.unique(ct) if 900 < (ct == k).sum() < 1800 and P[I[ct == k], 1].max() > .97 and P[I[ct == k], 1].min() < .85]; assert len(q) == 1, (quien, q); gorro = ct == q[0]; Q = P[I[gorro]].reshape(-1, 3); a, z = Q.min(0), Q.max(0); copa = None
     else: copa = max((k for k in np.unique(ct) if (ct == k).sum() > 300 and P[I[ct == k], 1].max() > .985), key=lambda k: P[I[ct == k], 1].min())
     if copa is not None: Q = P[I[ct == copa]].reshape(-1, 3); a, z = Q.min(0), Q.max(0); gorro = ct == copa
     for k in np.unique(ct):
@@ -61,12 +64,13 @@ def pinta(quien):
     luz = A.mean(2)
     if pano: tipica = np.percentile(luz[M], 88); mal = M & (luz < tipica * .5)
     elif todo or marco: tipica = np.percentile(luz[M], 60); mal = M & (luz < tipica * .72)
+    if capu: tipica = np.percentile(luz[M], 60); mal = M & (nd.gaussian_filter(luz * M, 2) / np.maximum(nd.gaussian_filter(M.astype(float), 2), .05) < tipica * .8)
     if ala: # el azul se mide contra el rojo: lo gastado es más gris que la tela
         tinte = nd.gaussian_filter(A[..., 2], 2) / np.maximum(nd.gaussian_filter(A[..., 0], 2), 1); suave = nd.gaussian_filter(luz * M, 3) / np.maximum(nd.gaussian_filter(M.astype(float), 3), .05)
         t = np.median(tinte[M]); l = np.median(suave[M])
         mal |= M & ((suave > l * 1.18) | (luz > l * 1.35) | (tinte < 1 + (t - 1) * .7))
-    if not (pano or todo or marco): tipica = np.median(luz[M & (Y > bajo)]); mal = M & G & (Y < bajo) & (luz < tipica * (.7 if atras else OSCURO))
-    bien = M & (luz > tipica * (.7 if pano else .85 if todo or marco else .8))
+    if not (pano or todo or marco or capu): tipica = np.median(luz[M & (Y > bajo)]); mal = M & G & (Y < bajo) & (luz < tipica * (.7 if atras else OSCURO))
+    bien = M & (luz > tipica * (.7 if pano else .85 if todo or marco or capu else .8))
     if ala: bien &= ~nd.binary_dilation(mal, iterations=2)
     R = np.zeros_like(A); hay = np.zeros((H, W))
     for s in (3, 8, 24): # primero la lana más cercana
