@@ -1177,9 +1177,9 @@ _la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: pelda
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
 `PRE_:6` `presoArma:17` `presoHacia:22` `presoBrazos:27` `presoToca:36` `presoAnda:52` `presoPose:79` `presoBrazo:101` `presoPone:106`
 
-## js/juego/efectos-tiro.js — 8 KB, 92 líneas
+## js/juego/efectos-tiro.js — 9 KB, 101 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
-`FXT:5` `humo:26` `CAL:30` `tiro:33` `vaina:45` `chispa:54` `alumbra:61` `upd:68`
+`FXT:5` `humo:26` `CAL:30` `tiro:33` `vaina:45` `chispa:54` `toma:61` `alumbra:65` `relampago:72` `upd:76`
 
 ## js/juego/efectos-impacto.js — 3 KB, 47 líneas
 _borde picado y claro, hoyo oscuro_
@@ -1694,9 +1694,9 @@ _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z].
 _raíces en el codo y el antebrazo derechos, y adónde llega cada una en el lomo (el otro lado es el espejo)_
 `TENC:8` `TEN_RAIZ:10` `TEN_LOZA:12` `TEN_CABLES:13` `tenCablesHaz:25` `tenCables:36` `tenCorriente:62` `tenArco:71`
 
-## js/juego/jefe-tendido-vista.js — 26 KB, 288 líneas
+## js/juego/jefe-tendido-vista.js — 28 KB, 303 líneas
 _dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carne) y lo duro: crucetas, loza, p_
-`TEN_PIEL:9` `TEN_LUZ:10` `TENV:11` `TEN_MALLAS:13` `tendidoTrae:14` `tendidoViste:24` `jefxEsqueleto:38` `tenLuces:43` `tenHilo:53` `tenOye:64` `tendidoSuena:65` `tendidoImpacto:96` `tendidoRevienta:106` `tendidoRayo:113` `tendidoAnima:124` `tenChispas:222` `tenCuelga:233` `tenLatigo:236` `tendidoBorra:251` `tendidoCae:254` `tenDespena:260` `tendidoCaidos:264` `tendidoProbar:277` `tendidoPrecarga:286`
+`TEN_PIEL:9` `TEN_LUZ:10` `TENV:11` `TEN_MALLAS:13` `tendidoTrae:14` `tendidoViste:24` `jefxEsqueleto:38` `tenLuces:43` `tenHilo:53` `tenOye:64` `tendidoSuena:65` `tendidoImpacto:96` `tendidoRevienta:106` `tendidoRayo:113` `tendidoAnima:124` `tenChispas:222` `tenCuelga:233` `tenLatigo:236` `tendidoBorra:251` `tendidoCae:254` `tenDespena:260` `tendidoQuema:272` `tendidoQuemaFuera:276` `tendidoCaidos:277` `tendidoProbar:292` `tendidoPrecarga:301`
 
 ## js/juego/jefe-ahogado-vista.js — 11 KB, 134 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los escribe el taller en tools_

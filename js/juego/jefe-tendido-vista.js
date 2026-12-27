@@ -8,7 +8,7 @@
 "use strict";
 const TEN_PIEL={grano:4,hondo:0.0028,mojado:0.3,carne:0.35,sangre:0x2c0c06,pecho:[0,1.62,-0.42,0.24,0.012]}; // acabado (jefes-piel.js)
 const TEN_LUZ=[0,1.292,0.012]; // la descarga
-const TENV={pide:null,geo:null,caidos:[],fx:[]};
+const TENV={pide:null,geo:null,caidos:[],fx:[],quema:[]};
 // dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carne) y lo duro: crucetas, loza, peldaños y envueltos (tools/blender/jefes/tendido.py)
 const TEN_MALLAS=["t_tendido_carne","t_tendido"];
 function tendidoTrae(){
@@ -113,8 +113,8 @@ function tendidoRevienta(e,i){
 function tendidoRayo(e,p){
   const K=e.zm.K,o=new THREE.Vector3();if(K)K.halo.getWorldPosition(o);else o.set(e.x,(e.air||0)+11,e.z);
   for(let r=0;r<3;r++){const P=[],n=16;for(let i=0;i<n;i++){const u=i/(n-1),j=i&&i<n-1?Math.sin(u*Math.PI)*(r?1.5:0.7):0;P.push(new THREE.Vector3(lerp(o.x,p.x,u)+simRR(-1,1)*j,lerp(o.y,p.y+0.2,u)+Math.sin(u*Math.PI)*1.5+simRR(-1,1)*j*0.6,lerp(o.z,p.z,u)+simRR(-1,1)*j));}
-    const L=tenHilo(n,r?0x3a78c8:0xb8e0ff,true);L.pon(P,r?0.03:0.08);scene.add(L);TENV.fx.push({L,t:0,T:0.2+r*0.09});}
-  puff(p.x,p.y+0.4,p.z,22,0xffe0b0,7,4,12,0.3,CHISPA);puff(p.x,p.y+0.2,p.z,10,0x6a6258,5,2,6,1);
+    const L=tenHilo(n,r?0x7f9fc4:0xd4e6f6,true);L.pon(P,r?0.035:0.09);scene.add(L);TENV.fx.push({L,t:0,T:r?0.2+r*0.05:0.3});}
+  puff(p.x,p.y+0.4,p.z,22,0xffe0b0,7,4,12,0.3,CHISPA);puff(p.x,p.y+0.2,p.z,10,0x6a6258,5,2,6,1);FXT.relampago(p.x,p.y+0.7,p.z,0xcfe4ff,3.4,0.3);tendidoQuema(p);
   const v=clamp(1.2-Math.hypot(st.x-p.x,st.z-p.z)/70,0,1);if(v>0.03){sfx("chispa",{v:v*2,en:p});sfx("rayo",{v,en:p});}
   const d=Math.hypot(st.x-p.x,st.z-p.z);if(d<14)st.shake=Math.max(st.shake||0,0.35*(1-d/14));
 }
@@ -261,7 +261,22 @@ function tenDespena(e){
   const a=e.ten,B=a.B={...tenBase(e)},T=tenTechos(),muro=a.sup===2,n=muro?TEN_N[a.lado]:[0,0],x=B.x+n[0]*(TEN.radio+1),z=B.z+n[1]*(TEN.radio+1),t=T.find(t=>x>t.x0&&x<t.x1&&z>t.z0&&z<t.z1&&t.y<B.y+1),y=t?t.y:0;
   tenTramo(e,"derriba",{a:{x,y,z},T:0.35+Math.sqrt(Math.max(0,B.y-y)/9.8),sup:t?1:0,alto:0.6,k:t?t.i:a.k});a.acc="derriba";a.antes=muro?"sube":"vuela";return true;
 }
+// lo que deja el rayo (sin luz propia ni del cielo: mirado a ras, el reflejo lo aclaraba): el suelo negro con las ramas de la corriente, que humea un rato y se borra solo
+const tenChamusca=()=>cjCalco("chamusca",(k,R)=>{ // borde roto, ceniza clara al centro y las ramas de la corriente
+  const bl=(n,r0,r1,c,t0,t1)=>{for(let i=0;i<n;i++){const a=R()*6.283,d=r0+(r1-r0)*R(),s=t0+(t1-t0)*R(),x=256+Math.cos(a)*d,y=256+Math.sin(a)*d;k.fillStyle=c;k.beginPath();for(let q=0;q<7;q++){const g=q/7*6.283,l=s*(0.55+0.7*R());k.lineTo(x+Math.cos(g)*l,y+Math.sin(g)*l);}k.fill();}};
+  bl(90,60,165,"rgba(44,34,27,.34)",14,44);bl(48,10,115,"rgba(15,12,11,.42)",12,34);bl(170,110,215,"rgba(20,16,14,.6)",2,9);
+  k.strokeStyle="rgba(9,7,7,.9)";k.lineCap="round";const rama=(x,y,a,l,w)=>{for(let q=0;q<l;q++){a+=(R()-0.5)*0.9;k.lineWidth=w*=0.88;k.beginPath();k.moveTo(x,y);x+=Math.cos(a)*18;y+=Math.sin(a)*18;k.lineTo(x,y);k.stroke();if(R()<0.38&&l>3)rama(x,y,a+(R()<0.5?-0.8:0.8),l-q-2,w*0.75);}};
+  for(let i=0;i<10;i++){const a=i/10*6.283+R()*0.5;rama(256+Math.cos(a)*50,256+Math.sin(a)*50,a,9,13);}
+  bl(60,0,70,"rgba(150,140,128,.3)",3,13);bl(40,0,55,"rgba(6,5,5,.75)",4,15);
+});
+function tendidoQuema(p){
+  if(TENV.quema.length>=12)tendidoQuemaFuera(TENV.quema[0]);
+  const m=new THREE.MeshBasicMaterial({map:tenChamusca().map,color:0x8a8178,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),r=clamp((p.r||2.4)*0.85,1.2,2.8),o=cjPiso(m,p.x,p.z,r,Math.random()*6.283);o.position.y=p.y+0.03;o.renderOrder=1;o.name="quema";scene.add(o);TENV.quema.push({o,m,r,t:0,h:0});
+}
+function tendidoQuemaFuera(q){scene.remove(q.o);q.m.dispose();TENV.quema.splice(TENV.quema.indexOf(q),1);}
 function tendidoCaidos(dt){
+  for(const q of TENV.quema.slice()){q.t+=dt;if(q.t>28){tendidoQuemaFuera(q);continue;}q.m.opacity=0.9*clamp((28-q.t)/6,0,1);
+    if(q.t<3.5&&(q.h-=dt)<=0){q.h=0.14+q.t*0.08;const a=Math.random()*6.283,d=q.r*0.45*Math.random(),P=q.o.position;puff(P.x+Math.cos(a)*d,P.y+0.05,P.z+Math.sin(a)*d,1,0x55504a,0.5,0.9,-1.1,0.7,POLVO);}}
   for(const q of TENV.fx.slice()){q.t+=dt;q.L.material.opacity=Math.max(0,1-q.t/q.T)*(Math.random()<0.3?0.4:1);if(q.t>q.T){scene.remove(q.L);q.L.geometry.dispose();q.L.material.dispose();TENV.fx.splice(TENV.fx.indexOf(q),1);}}
   for(const c of TENV.caidos.slice()){
     const e=c.e,ta=c.t;c.t+=dt;
