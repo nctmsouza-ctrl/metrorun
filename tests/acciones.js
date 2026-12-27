@@ -61,6 +61,19 @@ const path = require("path"), { chromium } = require("playwright");
       for (const voc of VOC) { const K = cuerpo(voc, "pistol"), s = nuevo(), n = []; for (const ar of ["pistol", "fusil"]) { K.lleva = { principal: "fusil", secundaria: "pistol", cuerpo: null }; if (K.arma !== ar) armaCambia(K, ar); for (let i = 0; i < 90; i++) { paso(K, s, 0); accCuelga(K, K.lleva); } const m = K.correa && K.correa.m; n.push(!!m && m.visible, m ? K.correa.v : -1); }
         const p = K.correa ? K.correa.m.geometry.attributes.position.array : [NaN]; D[voc] = n; if (!(n[0] && n[1] === 1 && n[2] && n[3] === 0 && p.every(Number.isFinite))) mal++; S.remove(K.player); }
       ok("correa.siemprePuesta", !mal, D); }
+    { const D = {}; let mal = 0; // escala: la mano y la bota apoyadas están en su peldaño y no se mueven de ahí, subiendo y bajando; siempre hay al menos dos apoyos
+      const T = TREPAS[0], M = trepaDe(T.q), P = CONFIG.acciones.escala.peldanos[0], px = T.q.x + M.fx * P.lejos, pz = T.q.z + M.fz * P.lejos;
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); s.x = T.q.x + M.fx * 0.22; s.z = T.q.z + M.fz * 0.22; s.face = s.pface = M.g; s.trF = 2; s.y = 3; s.onGround = false; let lejos = 0, corre = 0, pocos = 9; const de = {};
+        for (let i = 0; i < 360; i++) { s.y += (i < 180 ? 1.8 : -1.8) * dt; s.trepa = i * dt; paso(K, s, 0); if (i < 40) continue; let n = 0;
+          for (const l of [-1, 1]) for (const que of ["mano", "pie"]) { const E = CONFIG.acciones.escala, Q = escalaPaso(s.y, E[que], l < 0 ? 0 : 1, P, 99), k = que + l; if (Q.t > 0) { de[k] = null; continue; } n++; const o = que === "pie" ? (l < 0 ? K.legL : K.legR).an : (l < 0 ? K.armL : K.armR).wr, c = o.getWorldPosition(v1);
+            lejos = Math.max(lejos, Math.abs(c.y - Q.y - (que === "pie" ? E.suela : -E.muneca)), Math.hypot(c.x - px, c.z - pz) - 0.26); if (de[k]) corre = Math.max(corre, c.distanceTo(de[k])); de[k] = de[k] || c.clone(); } pocos = Math.min(pocos, n); }
+        s.trF = 0; s.trepa = null; s.y = 0; s.onGround = true; for (let i = 0; i < 240; i++) paso(K, s, 0); const h = K.head.getWorldPosition(v1).y; D[voc] = [r2(lejos), r2(corre), pocos, r2(h)]; if (!(lejos < 0.06 && corre < 0.06 && pocos >= 2 && h > 1.3 && !K.esc)) mal++; S.remove(K.player); }
+      ok("escala.agarraPeldanos", !mal, D); }
+    { const D = {}; let mal = 0; // pararse: de espaldas o boca abajo, la cabeza sube sin saltos, nada queda enterrado y termina de pie con el arma en la mano
+      for (const voc of VOC) { D[voc] = []; for (const gatea of [0, 1]) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0); const alto = K.head.getWorldPosition(v1).y; s.inmovil = true; s.arrastra = !!gatea; for (let i = 0; i < 300; i++) paso(K, s, gatea ? -0.6 : 0); s.inmovil = s.arrastra = false;
+          let salto = 0, hunde = 9, a = K.head.getWorldPosition(new THREE.Vector3()).clone(); for (let i = 0; i < 240; i++) { paso(K, s, 0); const c = K.head.getWorldPosition(v1); salto = Math.max(salto, c.distanceTo(a) / dt); a.copy(c); if (i > 8) hunde = Math.min(hunde, cuerpoBajo(K)); }
+          const q = [r2(salto), r2(hunde), r2(alto - a.y), K.armaG.visible]; D[voc].push(q); if (!(salto < 9 && hunde > -0.06 && Math.abs(q[2]) < 0.06 && q[3] && !K.para)) mal++; S.remove(K.player); } }
+      ok("pararse.sinSaltos", !mal, D); }
     return R;
   });
   let mal = errs.length; for (const k in r) { console.log(r[k][0] ? "✔" : "✗", "acciones." + k, JSON.stringify(r[k][1])); if (!r[k][0]) mal++; } if (errs.length) console.log([...new Set(errs)].join("\n"));
