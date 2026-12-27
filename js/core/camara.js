@@ -39,7 +39,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
   if(ragCuerpo(s,hv,dt,K,pos)){trajeFisica(K,dt);return;}
-  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);pasoRumbo(K);pieReposo(dt,s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);}footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);trajeFisica(K,dt);
+  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);pasoRumbo(K);pieReposo(dt,s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);

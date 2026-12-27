@@ -144,8 +144,8 @@ function accionAnda(s,hv,dt,K,propio){
   A.cae=q<9?lerp(F.hondo[0],F.hondo[1],A.k)*suave(q/baja)*(1-suave((q-queda)/sube)):0;
   const meta=vuela?clamp(-s.vy*0.009,-0.05,0.08):0;A.flota.x-=meta;muelleAnda(A.flota,dt);A.flota.x+=meta;
   // recargar y curarse
-  va("rec",K.recargando>0&&!s.sliding&&!vuela?1:0,K.recargando>0?10:6);va("cura",propio&&GES.mano>0.05&&!vuela?1:0,7);
-  if(propio)va("lado",K.recargando>0?RV.mano*(0.35+0.65*RV.baja):0,12);
+  va("rec",K.recargando>0&&!s.sliding&&!vuela?1:0,K.recargando>0?10:6);va("cura",K.ges&&K.ges.mano>0.05&&!vuela?1:0,7);
+  if(K.rv)va("lado",K.recargando>0?K.rv.mano*(0.35+0.65*K.rv.baja):0,12);
   for(const n of ["y","x","g"])muelleAnda(A[n],dt);
 }
 // tirón de cada paso de la recarga (recGolpe, armas-recarga.js) · k: 0 saca · 1 mete · 2 cierra
@@ -158,7 +158,7 @@ function accionPone(s,hv,K){
   let y=0,sx=0,cx=0,cy=0,cz=0,hx=0,hy=0;
   const r=A.rec*(1-(K.agaW||0)*0.5);
   if(r>0.004){const R=ACC_.recarga,b=A.lado*r;y+=R.baja*r;sx-=R.inclina*0.5*r;cx-=R.inclina*0.5*r;hx-=R.mira*r;hy+=0.14*r;cz+=R.ladea*b;cy+=R.gira*b;hy-=R.gira*0.5*b;hx-=0.1*b;}
-  if(A.cura>0.004){const c=A.cura,R=GES.pierna?ACC_.cura.pierna:ACC_.cura.brazo,p=GES.pierna?GES.alza:1;y+=R[0]*c*p;sx-=R[1]*0.4*c*p;cx-=(R[1]*0.6-0.1*(1-p))*c;hx-=R[2]*c;hy+=R[3]*c;cy+=R[4]*c*p;cz+=R[5]*c*p;}
+  if(A.cura>0.004&&K.ges){const GES=K.ges,c=A.cura,R=GES.pierna?ACC_.cura.pierna:ACC_.cura.brazo,p=GES.pierna?GES.alza:1;y+=R[0]*c*p;sx-=R[1]*0.4*c*p;cx-=(R[1]*0.6-0.1*(1-p))*c;hx-=R[2]*c;hy+=R[3]*c;cy+=R[4]*c*p;cz+=R[5]*c*p;}
   if(K.cambio){const C=K.cambio,[w,u]=_accCambio(C),de=ARMAS[C.de]?.ranura,a=ARMAS[C.a]?.ranura,P=ACC_.cambio.cuerpo,m=i=>w*lerp((P[de]||P.secundaria)[i],(P[a]||P.secundaria)[i],u);
     y+=m(0);cx+=m(1);cy+=m(2);cz+=m(3);hx+=m(4);hy+=m(5);}
   y+=A.y.x;cx+=A.x.x;cy+=A.g.x;
