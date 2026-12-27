@@ -187,7 +187,7 @@ function pzDibuja(){
   // pastelones alargados en diagonal: la mitad eran luces embutidas; queda alguna prendida
   for(let i=-14;i<26;i++)for(let j=-14;j<16;j++){const x=86+i*2.9+(j%2)*1.3,z=-66+j*3.1,r=PZM.R(),r2=PZM.R();if(r<0.22)continue;
     if(!pzDentro(PZ_EXPL,x,z)||!pzDentro(PZ_EXPL,x+0.8,z+0.8)||!pzDentro(PZ_EXPL,x-0.8,z-0.8)||pzDs(x,z)>-5.2)continue;
-    const luz=r2<0.5,viva=r2<0.035;pzCaja(viva?"E":"PZ_HOR",x,YE-0.02,z,1.05,0.028,0.17,-0.785,viva?0xb8a468:luz?0x6e706c:0x8e877b,{sinBase:true});if(viva)lightAt(0xd8c088,x,YE+0.5,z,0.16);}
+    const luz=r2<0.5,viva=r2<0.035;pzCaja("PZ_HOR",x,YE-0.02,z,1.05,0.028,0.17,-0.785,viva?0x3f3d38:luz?0x6e706c:0x8e877b,{sinBase:true});if(viva)pzCaja("E",x,YE+0.006,z,0.94,0.004,0.05,-0.785,0x7d5c2a,{sinBase:true}),lightAt(0xd8c088,x,YE+0.5,z,0.16);}
   /* ---- rampas ---- */
   pzPiso("PZ_AGR",[pzD(3,-3.8),pzD(3,0),pzD(57,0),pzD(57,-4.6)],(x,z)=>pzRampaNO(pzDt(x,z)),C.BEI);pzPiso("PZ_AGR",[pzD(3,-3.8),pzD(57,-4.6),[74.3,-97]],(x,z)=>pzRampaNO(pzDt(x,z)),C.BEI);
   pzPiso("PZ_AGR",PZ_RSE,(x,z)=>pzRampaSE(pzEt(x,z)),C.BEI);pzPiso("PZ_AGR",PZ_RNE,pzRampaNE,C.BEI);pzPiso("PZ_AGR",PZ_CUE,pzCuesta,C.BEI);
