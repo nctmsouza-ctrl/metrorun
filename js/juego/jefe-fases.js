@@ -14,6 +14,11 @@ CONFIG.jefes={
   cadena:[0.2,0.5,0.7],     // por fase: probabilidad de seguir con otro ataque sin descansar
   seguidos:[1,1,2],         // por fase: cuántos encadena como máximo
   entre:0.25,               // s entre un ataque y el que encadena
+  enojo:0.7,                // en equipo: cuánto más le importa el que más daño le viene haciendo (0: va siempre al más cercano)
+  memoria:0.06,             // parte de su vida en daño que tarda en olvidar quién le pegó
+  turno:8, fija:0.45, harta:1.9, // s que se queda con el mismo, cuánto pesa mientras tanto (menos: más se empecina) y cuánto pesa después: se da vuelta hacia otro si lo tiene a mano
+  escapa:[24,2],            // a más de esos m, el turno corre tantas veces más rápido: no se pasea entre dos que lo hacen caminar
+  margen:12,                // m que se suman a la distancia de todos: mientras más, menos importa quién está más cerca
   corta:["combo","suelta","sostiene","aturdido","tambalea","duele","traga","arrastra","ahoga","revienta","iza","muerde","chispazo","derribado"], // después de esto siempre descansa: es la ventana del jugador
   expuesto:1.5,             // después de encadenar, el descanso dura esto
   racimo:{radio:3.4,aviso:1.05,dano:20,junta:0.5,tope:2.5,cada:0.8,alcance:34}, // junta: daño de más por cada círculo de más que lo cubre
@@ -42,6 +47,17 @@ function jefCadena(e,a,fase,j,elige,empieza,x=e.x,z=e.z){
   for(const q of new Set([jefOtro(e,j),j])){if(!q)continue;const k=elige(e,q,Math.hypot(q.st.x-x,q.st.z-z));if(k){empieza(e,k,q);return true;}}
   a.seg--;return false;
 }
+// a quién persigue: antes, siempre al más cercano, y el que disparaba de lejos peleaba gratis. El menor valor manda. d: a cuántos m está
+function jefPeso(e,j,d){
+  const O=e.odio;let s=0,t=0;if(O)for(const q of players){const v=O.get(q)||0;t+=v;if(q===j)s=v;}
+  return(d+JEF.margen)*(t?1-JEF.enojo*s/t:1)*(j===e.obj?(e.mismo||0)<JEF.turno?JEF.fija:JEF.harta:1);
+}
+// le pegaron: se acuerda de quién (hitEnemy)
+function jefOdia(e,dmg,j){if(!j||j.npc)return;const O=e.odio||(e.odio=new Map()),k=Math.max(0,1-dmg/(e.max*JEF.memoria));for(const [q,v] of O)if(players.includes(q))O.set(q,v*k);else O.delete(q);O.set(j,(O.get(j)||0)+dmg);}
+// a La Hora Punta le disparan por la espalda: sabe de dónde, aunque no lo tenga de frente (los otros cuatro ven para todos lados)
+const jefSabe=(e,j)=>e.jx==="horapunta"&&!!e.odio&&e.odio.get(j)>e.max*0.002&&!tapado(e.x,e.y+6,e.z,j.st.x,j.st.y+1.2,j.st.z);
+// cuánto lleva con el mismo; se llama una vez por paso
+function jefTurno(e,dt){if(e.obj===e.mismoJ){const st=e.obj&&e.obj.st;e.mismo+=st&&Math.hypot(st.x-e.x,st.z-e.z)>JEF.escapa[0]?dt*JEF.escapa[1]:dt;}else{e.mismoJ=e.obj;e.mismo=0;}}
 // en equipo, la cadena sigue contra otro: el más cercano que no sea j
 function jefOtro(e,j,r=JEF.cerca){
   const L=jefCerca(e,r).filter(q=>q!==j);if(!L.length)return j;

@@ -38,19 +38,19 @@
 #stage:has(>#caido.muerto:not([hidden]))>:is(#skills,#arma,#cross,#uf,#mm,#mmLugar){opacity:0}
 /* paneles de misión, votos, estanque y cierre de salida: a la derecha, bajo el minimapa; a la izquierda van la sala, Rubén y la vida.
    Mismo trazo que la radio: una línea a la izquierda con el título en su estación */
-:is(#avanzada,.votoSala,#estanque,#salida):not([hidden]){position:absolute;right:1.35em;top:12.9em;width:20.5em;padding:.6em .9em .7em 1.9em;background:linear-gradient(90deg,rgb(12 13 12/.78),rgb(12 13 12/.62));pointer-events:none;font:500 1.18em/1.3 var(--letrero);color:var(--papel);--trazo:var(--ocre)}
+:is(#avanzada,.votoSala,#estanque,#salida):not([hidden]){position:absolute;right:1.35em;top:12.9em;width:20.5em;padding:.6em .9em .7em 1.9em;background:linear-gradient(90deg,rgb(12 13 12/.9),rgb(12 13 12/.82));pointer-events:none;font:500 1.18em/1.3 var(--letrero);color:var(--papel);--trazo:var(--ocre)}
 :is(#avanzada,.votoSala,#estanque,#salida)::before{content:"";position:absolute;left:.68em;top:1.2em;bottom:.7em;width:.24em;border-radius:1em;background:var(--trazo)}
 :is(#avanzada,.votoSala,#estanque,#salida)::after{content:"";position:absolute;left:.35em;top:.86em;width:.9em;height:.9em;border-radius:50%;background:var(--tunel);border:.2em solid var(--papel)}
-:is(#avanzada,.votoSala,#estanque,#salida) h3{margin:0 0 .4em;font:700 1.35em/1.1 var(--letrero);color:var(--papel)}
+:is(#avanzada,.votoSala,#estanque,#salida) h3{margin:0 0 .4em;font:700 1.1em/1.1 var(--letrero);color:var(--ocre)}#salida h3{font-size:1.35em;color:var(--papel)}
 :is(#avanzada,.votoSala,#estanque,#salida) p{display:flex;gap:.8em;margin:.25em 0}
 :is(#avanzada,.votoSala,#estanque,#salida) b{width:4.6em;flex:none;color:var(--polvo);font-weight:500}
 :is(#avanzada,#salida,#zonaModo,#pendModo,#encModo) div{height:.36em;margin:.6em 0 .3em;border-radius:1em;background:var(--falta)}
 :is(#avanzada,#salida,#zonaModo,#pendModo,#encModo) i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ocre)}
-:is(#avanzada,.votoSala,#estanque) small{display:block;min-height:1.3em;font-size:.95em;color:var(--ocre)}
-.votoSala b{width:6.4em!important;color:var(--ocre)!important}
+:is(#avanzada,.votoSala,#estanque) small{display:block;min-height:1.3em;font-size:1.14em;line-height:1.3;color:var(--papel)}
+.votoSala b{width:6.4em!important}
 #estanque:not([hidden]){--trazo:var(--agua)}
 /* lo que toca ahora (js/juego/ahora-vista.js): entra desde el lado y se va solo */
-#ahoraVa:not([hidden]){animation:salidaLado .5s both}#ahoraVa{background:rgb(12 13 12/.88)!important}#ahoraVa h3{font-size:1.05em!important;color:var(--ocre)!important}#ahoraVa small{min-height:0!important;font-size:1.22em!important;line-height:1.3;color:var(--papel)!important}
+#ahoraVa:not([hidden]){animation:salidaLado .5s both}#ahoraVa small{min-height:0}
 /* lo que dejó la salida (js/juego/salida.js): un voto lo tapa */
 #salida:not([hidden]){width:25em;padding-top:.8em;--trazo:var(--ocre);animation:salidaLado .5s both}
 @keyframes salidaLado{0%{opacity:0;transform:translateX(2em)}100%{opacity:1;transform:none}}
@@ -81,7 +81,8 @@
 #recogido small{display:block;font-size:.75em;line-height:1.1;color:var(--ocre)}
 /* lo que se acaba de tomar del baúl o de la mochila perdida */
 #trae{position:absolute;left:50%;top:9%;display:flex;flex-direction:column;align-items:center;padding:.8em 2em 1em;background:rgb(10 11 10/.66);border-top:.22em solid var(--ocre);color:var(--papel);pointer-events:none;animation:trae 5.5s both}
-#trae small{font:600 1.25em/1.1 var(--letrero)}#trae p{display:flex;gap:.6em;margin:.6em 0 .65em}#trae em:only-child{width:7em;height:7em;background:radial-gradient(rgb(224 176 70/.42),transparent 70%)}#trae strong{font:700 1.5em/1.1 var(--letrero);color:var(--ocre)}#trae em{animation:salidaCae .35s .12s both}#trae em:nth-child(2){animation-delay:.24s}#trae em:nth-child(3){animation-delay:.36s}#trae em:nth-child(4){animation-delay:.48s}#trae em:nth-child(5){animation-delay:.6s}
+#trae.solo{left:auto;right:1.6em;top:42%;translate:50% 0;width:18em;box-sizing:border-box;text-align:center;padding:.8em 1em 1em} /* a la derecha, bajo la misión: no tapa el baúl, la mano ni los palotes */
+#trae small{font:600 1.25em/1.1 var(--letrero)}#trae p{display:flex;gap:.6em;margin:.6em 0 .65em}#trae em:only-child{width:7em;height:7em;background:radial-gradient(rgb(224 176 70/.42),transparent 70%)}#trae em:only-child u{display:none} /* la cantidad ya va en el nombre */#trae strong{font:700 1.5em/1.1 var(--letrero);color:var(--ocre)}#trae em{animation:salidaCae .35s .12s both}#trae em:nth-child(2){animation-delay:.24s}#trae em:nth-child(3){animation-delay:.36s}#trae em:nth-child(4){animation-delay:.48s}#trae em:nth-child(5){animation-delay:.6s}
 @keyframes trae{0%{opacity:0;transform:translate(-50%,-1em)}6%,90%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-.6em)}}
 /* cuánto aire le queda a Hernán (js/juego/hernan-vista.js) */
 #aireHernan:not([hidden]){width:13.5em}

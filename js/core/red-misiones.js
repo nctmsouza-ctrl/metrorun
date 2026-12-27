@@ -133,7 +133,7 @@ function redPasoMisiones(w,js,dt){
     if(!w.duelo&&!w.prueba)ev.enca.push(...encPaso(m.enca,w.alijo,dt,js));
     for(const e of ev.enca)if(e.t==="cumple")for(const j of js)if(sumarXP(j.prog,ENC_.lista[e.o][e.n].xp))j.st.hp=hpMax(j.prog); // a todos, estén donde estén
     ev.resc.push(...rescPaso(m.resc,dt,js,w.alijo.gente));
-    for(const e of ev.resc)if(e.t==="maqcierra")e.xp=misionXP(e.j.st,RSC_.xpPresa*e.n,js);else if(e.t==="llega"){sobrevivienteRescata(w,e.o);e.da=rescTrae(m.resc,w.alijo,e.o)||undefined;e.xp=misionXP(RESC_PM,RSC_.xp,js);}else if(e.t==="acuesta")e.xp=misionXP(HER_.cama,RSC_.xp,js);
+    for(const e of ev.resc)if(e.t==="maqcierra")e.xp=misionXP(e.j.st,RSC_.xpPresa*e.n,js);else if(e.t==="llega"){sobrevivienteRescata(w,e.o);e.da=rescTrae(m.resc,w.alijo,e.o)||undefined;e.xp=misionXP(null,RSC_.xp,js);}else if(e.t==="acuesta")e.xp=misionXP(null,RSC_.xp,js);
     avzRuido(ev.torre);estanqueRuido(ev.estanque);
     for(const e of ev.torre)if(e.t==="vencido")e.xp=misionXP(null,AVZ_.torre.xp,js);
     for(const e of ev.estanque){

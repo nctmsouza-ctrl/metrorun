@@ -275,8 +275,8 @@ function arietePiensa(e,dt){
     if(a.acc==="hunde"){const k=a.t/CAZ_.jefes.ariete.corre.hunde;e.y=groundYAt(e.x,e.z)-(ARI.alto+0.6)*k*k;}else cuerpoJefe(e,dt);
     e.g.position.set(e.x,e.y,e.z);zAnimate(e,dt,mv);if(!SIN_DIBUJO)dibujarEnemigo(e);return;
   }
-  // objetivo: el más cercano, sin saltar de uno a otro por poco
-  let j=null,bd=1e9;for(const q of vivos){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1)+(q.st.y>ARI.alcanzaAlto?25:0);if(d<bd){bd=d;j=q;}}
+  jefTurno(e,dt); // objetivo: jefPeso (jefe-fases.js)
+  let j=null,bd=1e9;for(const q of vivos){const d=jefPeso(e,q,Math.hypot(q.st.x-e.x,q.st.z-e.z))+(q.st.y>ARI.alcanzaAlto?25:0);if(d<bd){bd=d;j=q;}}
   const libre=a.acc==="anda"||a.acc==="recupera";
   if(libre&&a.fase<3&&e.hp/e.max<=ARI.fases[a.fase-1]){
     a.fase++;arietePoner(e,"furia");ZA.onda(e.x,e.z,{max:ARI.onda.max,v:ARI.onda.v,dmg:ariDano(e,ARI.onda.dano),h:0.8,y:e.air||undefined});

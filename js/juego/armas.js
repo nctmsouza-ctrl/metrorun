@@ -361,7 +361,7 @@ function armasEntrada(inp){
     if(flanco)AR.pide=0.16;
     if(a.auto||a.ranura==="cuerpo"?gat||AR.pide>0:AR.pide>0)if(disparar()||AR.rec)AR.pide=0;
   }
-  if(flanco&&!zonaCombate()&&!enRed)toast("EN EL REFUGIO LAS ARMAS VAN GUARDADAS","#e8dcc0");
+  if(flanco&&!zonaCombate()&&toastT<=0)toast("EN EL REFUGIO LAS ARMAS VAN GUARDADAS","#e8dcc0",true);
   AR.apretado=gat;
 }
 // cada cuadro, desde updCombat
