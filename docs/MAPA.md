@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 167 KB, 1546 líneas
+## js/config.js — 168 KB, 1547 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -187,7 +187,7 @@ _puntos del eje, suavizados y más juntos abajo_
 _qué forma le toca a cada uno: solo se modelan las que se usan_
 `ARB:5` `arbolesPlanta:7` `arbolesPaso:23`
 
-## js/mundo/agua.js — 4 KB, 46 líneas
+## js/mundo/agua.js — 5 KB, 46 líneas
 _anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
 `AGUA:4` `aguaPon:6` `aguaEn:11` `aguaCharco:18` `aguaOnda:22` `aguaPaso:23` `AGUA_GOTA:25` `aguaSombrea:35`
 
@@ -1604,9 +1604,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 30 KB, 282 líneas
+## js/juego/golpes-vista.js — 32 KB, 298 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `mallaJefe:56` `hiere:60` `da:66` `mana:88` `jefeHiere:92` `dobla:95` `latigo:111` `frente:116` `miembro:124` `duele:129` `encoge:134` `tres:144` `pose:153` `renguea:162` `jefeDobla:170` `cede:181` `repone:188` `cediendo:189` `empuja:195` `endereza:199` `corteDe:203` `vivo:204` `suelta:210` `arranca:225` `mocho:231` `trozoHuesos:232` `muere:238` `mochoCaido:245` `pedazos:252` `trozoPaso:260` `upd:268`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `mallaJefe:56` `hiere:60` `da:66` `mana:88` `jefeHiere:92` `dobla:95` `latigo:111` `frente:116` `acusa:126` `secuela:131` `miembro:140` `duele:145` `encoge:150` `tres:160` `pose:169` `renguea:178` `jefeDobla:186` `cede:197` `repone:204` `cediendo:205` `empuja:211` `endereza:215` `corteDe:219` `vivo:220` `suelta:226` `arranca:241` `mocho:247` `trozoHuesos:248` `muere:254` `mochoCaido:261` `pedazos:268` `trozoPaso:276` `upd:284`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
@@ -1664,9 +1664,9 @@ _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae der
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
 `PES_PESO:6` `pesMiraA:16` `pesPeso:18`
 
-## js/juego/pesadillas-poses.js — 26 KB, 235 líneas
+## js/juego/pesadillas-poses.js — 27 KB, 241 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_
-`PESP:7` `PES_BOCA:25` `PES_POSE:26` `pesNuevo:158` `pesAnima:162` `pesPosaSube:208` `pesDesdeRaiz:213` `pesPie:215` `pesFormas:227`
+`PESP:7` `PES_BOCA:25` `PES_POSE:26` `pesNuevo:158` `pesAnima:162` `pesPosaSube:208` `pesDesdeRaiz:213` `pesPie:215` `pesFormas:233`
 
 ## js/juego/pesadillas-polillas.js — 13 KB, 96 líneas
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
