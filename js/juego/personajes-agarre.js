@@ -209,7 +209,7 @@ function agarreManos(K,G,Qt,o){
   return Q.G;
 }
 // por dónde anda la mano izquierda al recargar (armas-recarga.js): u la lleva del apoyo a la boca de carga; baja con lo vacío (RV.baja) y vuelve con lo nuevo
-function _recargaMano(A,c,u,o){
+function _recargaMano(A,c,u,o,RV){
   const m=A.car,b=RV.baja,q=RV.q;
   o.set(lerp(c[0],m[0]+q[0]*b,u),lerp(c[1],m[1]+q[1]*b-0.06*(RV.palma||0),u),lerp(c[2],m[2]+q[2]*b+RV.z,u));
   const p=RV.pal>0&&REC_PAL[RV.id];if(p)o.set(lerp(o.x,p[0],RV.pal),lerp(o.y,p[1],RV.pal)+0.03*Math.sin(Math.PI*RV.pal),lerp(o.z,p[2]+0.055*RV.cierra,RV.pal)); // la palanca, por encima del arma
@@ -217,10 +217,10 @@ function _recargaMano(A,c,u,o){
 }
 // centro de la barra que toma la mano izquierda, en el arma: apoyo fijo o recorrido de la recarga
 const _cI=new THREE.Vector3();
-function _apoyoIzq(A,u){ // u: 0 en el apoyo · 1 en la recarga
+function _apoyoIzq(A,u,R){ // u: 0 en el apoyo · 1 en la recarga
   if(!A.c)return null;
   const c=A.c;
-  return u>0&&A.car?_recargaMano(A,c,u,_cI):_cI.set(c[0],c[1],c[2]);
+  return u>0&&A.car?_recargaMano(A,c,u,_cI,R):_cI.set(c[0],c[1],c[2]);
 }
 
 /* ---- tercera persona ---- */
@@ -257,12 +257,12 @@ function poseArmaIK(s,hv,dt,K,I,k){
     if(P0){W.q.slerp(W.qa,w);W.G.lerp(W.v,w);}else{W.q.copy(W.qa);W.G.copy(W.v);}
   }
   if(K.acc){ // saltando y cayendo, el arma llega tarde; al recibir el golpe el cañón sube, para no clavarlo en el suelo
-    W.G.y+=K.acc.flota.x*(1-0.6*w);const b=(1-w)*Math.min(0.9,(K.pk?Math.max(0,K.pk.cae.x)*K.pk.w*K.pk.corre*4.5:0));if(b>0.004){W.q.premultiply(W.qa.setFromAxisAngle(Q.X,b));W.G.y+=0.1*b;W.G.z-=0.05*b;}
+    W.G.y+=K.acc.flota.x*(1-0.6*w);if(K.acc.aire||K.acc.tl<1)W.q.premultiply(W.qa.setFromAxisAngle(Q.X,K.acc.flota.x*ACC_.salto.ladea*(1-w)));const b=(1-w)*Math.min(0.9,(K.pk?Math.max(0,K.pk.cae.x)*K.pk.w*K.pk.corre*4.5:0));if(b>0.004){W.q.premultiply(W.qa.setFromAxisAngle(Q.X,b));W.G.y+=0.1*b;W.G.z-=0.05*b;}
   }
   // si la muñeca izquierda queda forzada (cuerpos anchos), el arma se aleja de a poco del pecho hasta que la mano descansa; con histéresis para que no tiemble
   if(K.adel){W.G.z-=K.adel*(1-w);}
   const pesoL=A.c?pesoR*(A.porte==="golpe"?1:1)*(P.rep?1:Math.max(w,K.recW)):0;
-  agarreManos(K,W.G,W.q,{A,wR:pesoR,wL:pesoL,c:_apoyoIzq(A,K===CUERPO||K.rv?RV.mano:0),k,wS:pesoR,gat:A.dedG?0:0.32*w,
+  agarreManos(K,W.G,W.q,{A,wR:pesoR,wL:pesoL,c:_apoyoIzq(A,K.rv?K.rv.mano:0,K.rv),k,wS:pesoR,gat:A.dedG?0:0.32*w,
     poloR:w>0.5?AGARRE.POLO.apR:AGARRE.POLO.R,poloL:w>0.5?AGARRE.POLO.apL:AGARRE.POLO.L});
   if(K.adelA!==K.arma){K.adelA=K.arma;K.adel=0;}
   if(A.c&&pesoL>0.5&&w<0.5)K.adel=clamp((K.adel||0)+(K.munL>1.05?0.004:K.munL<0.86?-0.004:0),0,0.14);
@@ -354,7 +354,7 @@ function agarreFP(g,id,voc,ver,dt,r,golpe,ap){
   K.fpL=(K.fpL===undefined?1:K.fpL)+((usaIzq?1:0)-(K.fpL===undefined?1:K.fpL))*Math.min(1,k*1.5);
   { // mirando abajo se ve el cuerpo: el brazo izquierdo sale del hombro de verdad, no de uno adelantado que caía en medio de la guata
     const Q=_aq,S=K.armL.sh.position,u=marco?baja:0,H=marco&&marco.S;
-    if(H&&A.c&&u>0){const c=_apoyoIzq(A,RV.mano);Q.d.copy(c).applyQuaternion(g.quaternion).add(_pg.G);if(K.qI&&K.qIa===id)Q.d.sub(Q.v.copy(K.agI).applyQuaternion(K.qI));
+    if(H&&A.c&&u>0){const c=_apoyoIzq(A,RV.mano,RV);Q.d.copy(c).applyQuaternion(g.quaternion).add(_pg.G);if(K.qI&&K.qIa===id)Q.d.sub(Q.v.copy(K.agI).applyQuaternion(K.qI));
       const d=Q.d.distanceTo(H),R=22*V*0.96;Q.v.copy(H);if(d>R)Q.v.lerp(Q.d,(d-R)/d);S.lerp(Q.v,u);} // si no alcanza, el hombro se adelanta lo que falte
     if(K.fpL<0.99){const L=K.armL,C=CUERPO.armL; // la mano que suelta cuelga como en el cuerpo
       if(H){S.lerp(H,1-K.fpL);L.sh.quaternion.copy(marco.q).multiply(C.sh.quaternion);L.el.quaternion.copy(C.el.quaternion);L.wr.quaternion.copy(C.wr.quaternion);}
@@ -362,7 +362,7 @@ function agarreFP(g,id,voc,ver,dt,r,golpe,ap){
   }
   const P=K.fpPaso||(K.fpPaso={e:new THREE.Vector3(),va:new THREE.Vector3(),max:0,id:""}); // de cerca un codo que cambia de lado en un cuadro se ve como un corte: gira a lo más `giro` rad/s
   P.max=AGARRE.FP.giro*dt;if(P.id!==id||K.fpL<0.05){P.id=id;P.e.set(0,0,0);}
-  agarreManos(K,_pg.G,g.quaternion,{A,paso:P,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,RV.mano),k,fp:true,T:marco&&cam.pitch>0?marco.T:null,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:_fpPolo(cam.pitch>0?marco:null,A.porte==="golpe"?Math.min(1,baja*12):1),pron:A.porte!=="golpe"||baja>0,muL:A.porte==="golpe"&&!(baja>0)?1:AGARRE.FP.mun});
+  agarreManos(K,_pg.G,g.quaternion,{A,paso:P,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,RV.mano,RV),k,fp:true,T:marco&&cam.pitch>0?marco.T:null,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:_fpPolo(cam.pitch>0?marco:null,A.porte==="golpe"?Math.min(1,baja*12):1),pron:A.porte!=="golpe"||baja>0,muL:A.porte==="golpe"&&!(baja>0)?1:AGARRE.FP.mun});
   return true;
 }
 
