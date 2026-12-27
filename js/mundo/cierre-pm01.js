@@ -117,6 +117,10 @@ function cierrePM01(){
   for(const x of [67.79,68.01])pzCaja("PZ_MET",x,YE+2.6,-58.13,0.03,0.17,0.05,0,0x33383a,{sinBase:true}); // las patas de la lámpara, sobre el riel
   pzCaja("PZ_MET",67.9,YE+2.75,-58.1,0.34,0.14,0.26,0,0x33383a);pzCaja("E",67.9,YE+2.66,-58.02,0.22,0.09,0.16,0,0xffd9a0);lightAt(0xffc98a,67.9,YE+2.3,-57.2,0.7);
   cierreSacos(65.2+1.05,-57.2,YE,0.2,2,4);cierreSacos(70.4,-56.6,YE,-0.25,3,4);
+  // el puesto de guardia, detrás de los sacos: un techito de zinc apoyado en el paño fijo y el sitio de la silla (la silla y lo demás, en js/juego/porton-vista.js)
+  {const x0=65.86,x1=66.8,za=-58.24,zb=-57.02,ya=YE+2.52,yb=YE+2.24;for(let i=0;i<5;i++){const x=lerp(x0,x1,(i+0.5)/5);pzCaja("PZ_MET",x,(ya+yb)/2+(i%2)*0.012,(za+zb)/2,0.2,0.018,1.28,0,dimc(CIE.PLA2,0.78+i%3*0.1),{cab:0.226});}
+    for(const x of [x0+0.06,x1-0.06]){pzBarra("PZ_MET",[x,ya-0.03,za],[x,yb-0.03,zb],0.018,CIE.FIE);pzBarra("PZ_MET",[x,ya-0.75,za],[x,yb+0.06,zb-0.42],0.014,CIE.FIE);}
+    addBox(66.52,YE,-57.8,0.44,0.5,0.46,"b");}
   // para bajar del prado a la explanada sin saltar: cuatro tarimas de pallet
   for(let i=0;i<4;i++){const x=66.55+i*0.62,y=-1.52-i*0.2;addBox(x,YE,-51.2,0.64,y-YE,1.7,"f");for(let k=0;k<5;k++)pzCaja("PZ_HOR",x,y-0.05,-51.9+k*0.35,0.62,0.05,0.28,0,dimc(CIE.MAD,0.8+R()*0.35));for(const k of [-0.75,0,0.75])pzCaja("PZ_HOR",x,YE,-51.2+k,0.6,y-YE-0.05,0.09,0,dimc(CIE.MAD,0.65));}
   cierreCompuerta(R);cierreTecho(R);if(!SIN_DIBUJO)cierreHoja();
