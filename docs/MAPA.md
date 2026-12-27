@@ -7,6 +7,9 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
+## js/core/fallas.js — 3 KB, 27 líneas
+`FALLAS:6` `fallaAvisa:7` `cuida:17`
+
 ## js/config.js — 152 KB, 1472 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
@@ -80,9 +83,9 @@ _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pe
 _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 `NIEBLA_GLSL:5` `nieblaBorde:18`
 
-## js/core/render.js — 10 KB, 134 líneas
+## js/core/render.js — 10 KB, 138 líneas
 _la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD encima y nada que hacer. Se recar_
-`ajustarRes:44` `elegirRes:50` `setRes:51` `LUZ_DIR:74` `SOM_A:76` `updShadow:77` `ENV_CITY:86`
+`ajustarRes:48` `elegirRes:54` `setRes:55` `LUZ_DIR:78` `SOM_A:80` `updShadow:81` `ENV_CITY:90`
 
 ## js/core/acabado.js — 6 KB, 49 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
@@ -92,9 +95,9 @@ _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
 `CAPA_SOMBRA:5` `SOMBRAS:6` `sombrasFijas:8` `LEJOS:15` `sombraLejosCalidad:16` `sombraLejosToca:17`
 
-## js/core/preparar.js — 9 KB, 107 líneas
+## js/core/preparar.js — 10 KB, 108 líneas
 _abre el modelo n fuera del juego. Si no se puede, no pasa nada: glbGeometry lo abre como siempre_
-`PREP:7` `GLB_LISTO:12` `prepHilos:13` `glbAdelanta:26` `fotoAbre:33` `texturaSube:39` `prepReloj:41` `prepPaso:44` `programasQuedan:53` `conJugador:55` `PREP_MAPAS:60` `compila:62` `compilaTramos:69` `prepMalla:82` `prepara:84` `postProgramas:91` `mundoListo:97`
+`PREP:7` `GLB_LISTO:12` `prepHilos:13` `glbAdelanta:26` `fotoAbre:33` `texturaSube:40` `prepReloj:42` `prepPaso:45` `programasQuedan:54` `conJugador:56` `PREP_MAPAS:61` `compila:63` `compilaTramos:70` `prepMalla:83` `prepara:85` `postProgramas:92` `mundoListo:98`
 
 ## js/core/puerta.js — 5 KB, 51 líneas
 _ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de c_
@@ -176,17 +179,17 @@ _anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
 _«E · Abrir»: la tecla va en su estación. El texto queda entero, con su punto, para quien lo lea_
 `roofKey:6` `mmAdd:7` `topq:8` `INTR:9` `pistaPone:14` `ponerEn:25` `tpVista:38` `tpTo:50`
 
-## js/mundo/arquitectura.js — 29 KB, 488 líneas
+## js/mundo/arquitectura.js — 30 KB, 490 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:239` `aStore:291` `ALISO:293` `alisoDe:294` `alisar:296` `ALI:301` `abat:302` `aq:312` `abx:332` `FRM:341` `setFr:342` `WP:352` `lq:353` `alb:356` `fq:362` `hq:365` `lrb:370` `aseg:376` `acylL:383` `ivMinus:389` `rectMinus:399` `wallF:422` `floorF:423` `acolW:428` `acol:435` `alit:441` `gridDel:442` `ALODM:452` `aflush:453` `juntarChicos:480`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:239` `aStore:291` `ALISO:293` `alisoDe:294` `alisar:296` `ALI:301` `abat:302` `aq:312` `abx:332` `FRM:341` `setFr:342` `WP:352` `lq:353` `alb:356` `fq:362` `hq:365` `lrb:370` `aseg:376` `acylL:383` `ivMinus:389` `rectMinus:399` `wallF:422` `floorF:423` `acolW:428` `acol:435` `alit:441` `gridDel:442` `ALODM:452` `aflush:480` `juntarChicos:482`
 
 ## js/mundo/edificios-fotos.js — 9 KB, 73 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
 `EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `edificioFoto:14` `EDF_GL:20` `metalViejo:61` `edificioDesgaste:62` `edificioGrano:71`
 
-## js/mundo/arquitectura-unidades.js — 14 KB, 225 líneas
+## js/mundo/arquitectura-unidades.js — 14 KB, 226 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
-`DUID:4` `duOf:5` `wsz:14` `regB:16` `AQ_IN:31` `duDist:32` `stepDU:34` `freeDU:49` `duGrande:65` `duVer:66` `setHid:71` `GFX:72` `updArq:73` `SDO:102` `sideC:103` `sideL:104` `asp:106` `sbx:107` `sq:112` `opsOf:116` `holesOf:117` `roomOf:121` `AWHT:127` `propUV:128` `sprop:129` `glassFake:134` `lodShell:143` `detShell:169` `winAsm:191` `doorAsm:218`
+`DUID:4` `duOf:5` `wsz:14` `regB:16` `AQ_IN:31` `duDist:32` `stepDU:36` `freeDU:50` `duGrande:66` `duVer:67` `setHid:72` `GFX:73` `updArq:74` `SDO:103` `sideC:104` `sideL:105` `asp:107` `sbx:108` `sq:113` `opsOf:117` `holesOf:118` `roomOf:122` `AWHT:128` `propUV:129` `sprop:130` `glassFake:135` `lodShell:144` `detShell:170` `winAsm:192` `doorAsm:219`
 
 ## js/mundo/arquitectura-partes.js — 13 KB, 231 líneas
 _soportes laterales de fierro bajo el toldo_
@@ -981,9 +984,9 @@ _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: 
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioContesta:20` `radioAbrir:26` `radioLetras:36` `updRadio:40`
 
-## js/juego/ruben-radio.js — 23 KB, 252 líneas
+## js/juego/ruben-radio.js — 23 KB, 253 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:159` `rubenDice:163` `rubenRadioArmar:169` `rubenHolo:176` `rubenVoz:191` `rubenRadioNueva:195` `rubenSalida:211` `rubenAsigna:213` `rubenTorreLista:225` `rubenPiso:227` `rubenJefes:234` `rubenPaso:242`
+`RUBEN_GUION:8` `RUBEN_RADIO:159` `rubenDice:163` `rubenRadioArmar:169` `rubenHolo:176` `rubenVoz:191` `rubenRadioNueva:195` `rubenSalida:211` `rubenAsigna:213` `rubenTorreLista:226` `rubenPiso:228` `rubenJefes:235` `rubenPaso:243`
 
 ## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -1033,9 +1036,9 @@ _d: vida que quitó_
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [_
 `PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:24` `peleaPie:39`
 
-## js/juego/personajes-acciones.js — 16 KB, 190 líneas
+## js/juego/personajes-acciones.js — 16 KB, 191 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
-`ACC_:7` `_accPuntos:15` `accLugar:24` `accCuelga:52` `accEquipo:63` `armaCambia:71` `accTermina:78` `_accEnPecho:82` `_accCambio:88` `_accBrazoA:96` `accSostiene:103` `accionManos:111` `accionAnda:129` `accRecarga:152` `accionPone:155` `_aireEn:173` `airePose:179`
+`ACC_:7` `_accPuntos:15` `accLugar:24` `accCuelga:52` `accEquipo:63` `armaCambia:71` `accTermina:78` `_accEnPecho:82` `_accCambio:88` `_accBrazoA:96` `accSostiene:103` `accionManos:111` `accionAnda:130` `accRecarga:153` `accionPone:156` `_aireEn:174` `airePose:180`
 
 ## js/juego/personajes-correa.js — 8 KB, 77 líneas
 _contorno de afuera de unos puntos [a, b, ...], en orden_
@@ -1049,9 +1052,9 @@ _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: 
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `VAINA_TARDA:56` `piezasMueve:60` `updPiezas:81` `conBombeo:90` `cargaVista:92` `manoCerrojo:98`
 
-## js/juego/armas-recarga.js — 10 KB, 135 líneas
+## js/juego/armas-recarga.js — 11 KB, 145 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
-`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `recEstado:36` `REC_:67` `recCae:69` `_caeEcha:81` `recSuelta:87` `recCaen:90` `REC_CART:103` `_cartucho:105` `_cargadorPistola:113` `recPiezas:120`
+`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `recEstado:36` `REC_:67` `recCae:69` `_caeEcha:81` `recSuelta:87` `recCaen:90` `REC_CART:103` `_cartucho:105` `_cargadorPistola:113` `recPiezas:120` `recPega:138`
 
 ## js/juego/gestos.js — 14 KB, 156 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
@@ -1418,9 +1421,9 @@ _cómo cae: [s desde lo anterior, postura, brío]. Lo repite el que la dibuja, p
 ## js/juego/bestia-ataques.js — 15 KB, 66 líneas
 _la vieron o le dispararon: se da vuelta, se levanta y ruge. Recién después ataca_
 
-## js/juego/bestias-suelo.js — 8 KB, 94 líneas
+## js/juego/bestias-suelo.js — 8 KB, 98 líneas
 _avanza el cálculo unos ms; devuelve true cuando ya está_
-`BES_T:9` `BES_S:15` `besSueloPaso:18` `besDistancia:46` `besSuelo:55` `BES_RONDA:70` `BES_VUELTA:76` `besCerca:78` `BES_CAMPO:81`
+`BES_T:9` `BES_S:15` `besSueloPaso:18` `besSuelo:59` `BES_RONDA:74` `BES_VUELTA:80` `besCerca:82` `BES_CAMPO:85`
 
 ## js/juego/bestia-techo.js — 6 KB, 56 líneas
 _0: en la sala o afuera del mirador · -1: terraza norte · 1: terraza sur_
@@ -1442,9 +1445,9 @@ _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:261` `puSuena:273` `puertaCerca:330`
 
-## js/juego/mapa.js — 10 KB, 195 líneas
+## js/juego/mapa.js — 11 KB, 205 líneas
 _colores de los dos mapas: los mismos de css/estilo.css_
-`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `drawMM:38` `MAPA_CALLES:89` `bmScale:92` `bmX:93` `drawBigMap:94` `toggleBigMap:153`
+`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `drawMM:38` `MAPA_CALLES:89` `bmScale:92` `bmX:93` `drawBigMap:94` `toggleBigMap:163`
 
 ## js/juego/hud.js — 17 KB, 306 líneas
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
@@ -1703,16 +1706,16 @@ _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 _un rombo; en el mapa grande, con el nombre_
 `PENV:5` `pendHace:6` `pendInstalar:10` `pendSuceso:19` `pendMapa:30` `updPend:37` `pendPizarra:47` `pendPinta:56`
 
-## js/juego/salida.js — 8 KB, 95 líneas
+## js/juego/salida.js — 9 KB, 102 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
-`SAL:5` `SALIDA:6` `salidaNueva:7` `metasLista:14` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:59` `salTrae:69` `salidaMuestra:75` `updSalida:90`
+`SAL:5` `SALIDA:6` `salidaNueva:7` `metasLista:14` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:59` `salTrae:69` `salidaMuestra:77` `updSalida:97`
 
-## js/juego/racha-vista.js — 8 KB, 82 líneas
+## js/juego/racha-vista.js — 8 KB, 83 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
-`RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaToma:40` `rachaAlto:50` `rachaInstalar:51` `rachaTiza:62` `rachaPinta:65` `updRacha:72`
+`RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaToma:40` `rachaAlto:50` `rachaInstalar:51` `rachaTiza:61` `rachaPinta:64` `updRacha:73`
 
 ## js/juego/dato-vista.js — 3 KB, 39 líneas
-_una etiqueta de cartón con agujero; en el mapa grande, con el nombre_
+_el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_
 `DATV:4` `datoSuceso:6` `datoMapa:12` `datoMarca:20` `updDato:32`
 
 ## js/juego/intro-vista.js — 17 KB, 216 líneas
@@ -1890,9 +1893,9 @@ _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el
 _las filas que faltan se ven apagadas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:24` `caja:33` `pieza:34` `piezaOtra:44` `dibujarBandeja:54` `ranura:67` `dibujar:78` `marcar:110` `DATOS:126` `DATOS_CH:127` `comparar:128` `fichar:146` `ayuda:173` `avisar:184` `pasar:188` `tomarTodo:201` `usar:208` `dejar:215` `ordenar:222` `tomar:223` `suelta:224` `girar:225` `poner:233` `arrastrar:266` `fabricar:314` `cursorEn:317` `mover:325` `aceptar:357` `FLECHAS:370` `mando:389`
 
-## js/core/bucle.js — 7 KB, 141 líneas
+## js/core/bucle.js — 9 KB, 142 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
-`saveSession:8` `openBackpack:21` `closeBackpack:31` `prepararRefugio:71` `frame:87`
+`saveSession:8` `openBackpack:21` `closeBackpack:31` `prepararRefugio:71` `CUADRO_MUNDO:88` `CUADRO_VISTA:89` `frame:90`
 
 ## js/juego/probador.js — 3 KB, 41 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

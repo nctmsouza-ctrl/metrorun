@@ -450,7 +450,8 @@ function gridDel(b){const ix0=Math.floor(b.x0/GC),ix1=Math.floor(b.x1/GC),iz0=Ma
   }
 /* ---- volcado a mallas ---- */
 const ALODM=[],A_FINO=new Set(["bas","met","fierro","lisof","fab","azu","caj"]); // detalle fino de los edificios: no se dibuja pasado CONFIG.mundo.radioMenudo
-function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B.nv)continue;const g=new THREE.BufferGeometry();
+// las mallas de S, de a una: con yield puede seguir en otro cuadro. No entran a la escena
+function* aMallas(S,lod,out){for(const key in S.B){const B=S.B[key];if(!B.nv)continue;const g=new THREE.BufferGeometry();
     g.setAttribute("position",new THREE.BufferAttribute(B.p.f32(),3));
     g.setAttribute("normal",new THREE.BufferAttribute(B.n.f32(),3));
     g.setAttribute("uv",new THREE.BufferAttribute(B.uv.f32(),2));
@@ -474,8 +475,9 @@ function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B
       m.receiveShadow=true;
       m.castShadow=!!lod&&B.k!=="prop"&&B.k!=="prop2"&&B.k!=="prop2s"&&B.k!=="mugre"&&B.k!=="hoja";
     }
-    m.matrixAutoUpdate=false;m.updateMatrix();scene.add(m);out.push(m);}
-  S.B={};return out;}
+    m.matrixAutoUpdate=false;m.updateMatrix();out.push(m);yield;}
+  S.B={};}
+function aflush(S,lod){const out=[];for(const _ of aMallas(S,lod,out));for(const m of out)scene.add(m);return out;}
 // junta los lotes chicos de edificios (menos los de la torre de Pajaritos, @tv, que se apagan por piso) que comparten material: cada lote cuesta una llamada de dibujo por pocos triángulos
 function juntarChicos(L,max,lado){const G=new Map(),out=[];L=L.flatMap(m=>{const c=m.userData.ch||"",fi=m.userData.fino&&/^@(or|su)/.test(c);if(!fi&&(/^@tv/.test(c)||m.geometry.index.count<CONFIG.mundo.edificioPesado*3||!m.geometry.attributes.position))return [m];const q=fi?partirLote(m,2500,90):partirLote(m,CONFIG.mundo.edificioPesado,200);if(q.length>1){scene.remove(m);for(const h of q){h.matrixAutoUpdate=false;h.updateMatrix();scene.add(h);}}return q;});
   for(const m of L){const c=m.geometry.boundingSphere.center,t=m.geometry.index.count/3;

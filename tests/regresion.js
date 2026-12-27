@@ -1163,7 +1163,7 @@ const PRUEBAS = {
       vacia(); R.dichas.clear(); rubenDice('entra_torre'); updRadio(0.5); const escribe = RADIO.dicho.textContent.length === 20 && R.vids.entra_torre.muted && (videos ? R.vids.entra_torre : R.foto).style.display === '';
       vacia(); for (const v of Object.values(R.vids)) v.falla = true; R.dichas.delete('piso6'); rubenDice('piso6'); const sinVideo = R.foto.style.display === '' && R.va === 'piso6'; vacia();
       R.dichas.delete('piso6'); R.dichas.delete('entra_torre'); piso = 0; rubenPaso(0.1); piso = 6; rubenPaso(0.1); const torre = voces() === 'entra_torre,piso6'; vacia();
-      a.fase = 2; a.vencido = true; rubenTorreLista(); const dichoTorre = voces(), sigue = dichoTorre === 'torre_lista,voto_luz,luz_vuelve'; vacia();
+      a.fase = 2; a.vencido = true; rubenTorreLista(); const dichoTorre = voces(), sigue = dichoTorre === 'torre_lista,voto_luz' && (a.luz = 'torre', rubenAsigna(), voces() === 'torre_lista,voto_luz,luz_vuelve'); a.luz = ''; vacia();
       const textos = Object.values(RUBEN_GUION).every(g => g.txt);
       return { videos, tapa, dichoTorre, medidas: [q.bottom, w.top, q.width, S.width, holo.style.bottom].map(x => +x || x), pruebas: { muda, escribe, antes, torre, parte, lugar, unaVez, corta, sinVideo, sigue, textos } };
     });

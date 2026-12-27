@@ -214,15 +214,16 @@ function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver l
   if(!rubenCampana())return;
   if(!rubenTorreGanada()){
     if(RESCV.p.on&&!oficioEsta("medica")&&!rubenEmpezo()){if(RESCV.p.q.medica.f===RESC_FASE.espera){if(RESCV.p.r.medica.vista||rescEtapa(RESCV.p,"medica"))rescRepite("medica");else rubenDice("asigna_catalina");RESCV.dicho=true;}return;}
-    rubenDice("asigna_torre");
-  }else if(!pmLuz())rubenDice("luz_vuelve");
+    if(!AVZ.a.fase)rubenDice("asigna_torre"); // con el generador andando o El Ariete encima ya no hay fusibles que buscar
+  }else if(avzVota(AVZ.a))rubenDice("voto_luz"); // primero eligen: los mandaba a volver mientras decidían
+  else if(!pmLuz())rubenDice("luz_vuelve");
   else if(EV.on&&EV.e.fase!==3)rubenDice("asigna_bombeo");
   else if(LIN_ON&&LIN.p.fase<LIN_F.hecha&&!FIL.p.fase&&!FIL.p.vista){if(!LIN.p.fase)rubenDice(oficioEsta("mecanico")?"asigna_linea":"asigna_nacho");}
   else if(FIL.p.fase<FIL_F.hecha){if(FIL.p.fase===FIL_F.rastro&&!FIL.p.vista)rubenDice("asigna_filtro");}
   else if(CON.p.fase<CON_FASE.refugio)rubenDice(CON.p.bo===CON_B.pasa?"asigna_conductor":"asigna_aire");
   else if(SEN.p.abierta&&SEN.p.fase===SEN_F.novia&&!SEN.p.vista)rubenDice("asigna_senal");
 }
-function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");if(avzVota(AVZ.a))rubenDice("voto_luz");rubenAsigna();}}
+function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");rubenAsigna();}}
 // en qué piso de la torre médica está: 0 es la entrada y la escala; null, afuera o en la azotea
 function rubenPiso(s){
   const y=ptSuelo(s.x,s.z,s.y),e=s.x-25,n=12-s.z,[e0,n0,e1,n1]=PJ_NUCLEO;
