@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 168 KB, 1547 líneas
+## js/config.js — 168 KB, 1548 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -42,7 +42,7 @@ _runners_
 ## js/config-figura.js — 1 KB, 15 líneas
 _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 
-## js/config-manos.js — 2 KB, 20 líneas
+## js/config-manos.js — 2 KB, 21 líneas
 
 ## js/config-ojos.js — 3 KB, 28 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
@@ -853,9 +853,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 41 KB, 436 líneas
-_reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:57` `_dentro:78` `_saca:86` `_brazoIK:98` `_cruza:144` `_brazoPone:147` `_hombro:149` `agarreManos:161` `_recargaMano:214` `_apoyoIzq:222` `_porte:230` `poseArmaIK:231` `_brazosRetazos:285` `_brazosGeo:291` `_brazosAngosta:305` `_fpMarco:319` `agarreFP:330` `agarreMide:381` `dedosPrepara:405` `_dedos:429`
+## js/juego/personajes-agarre.js — 43 KB, 446 líneas
+_giro de la mano derecha respecto del cañón, en las armas con gatillo_
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:62` `_dentro:83` `_saca:91` `_brazoIK:103` `_cruza:152` `_brazoPone:155` `_hombro:157` `agarreManos:169` `_recargaMano:222` `_apoyoIzq:230` `_porte:238` `poseArmaIK:239` `_brazosRetazos:295` `_brazosGeo:301` `_brazosAngosta:315` `_fpMarco:329` `agarreFP:340` `agarreMide:391` `dedosPrepara:415` `_dedos:439`
 
 ## js/juego/manos-tabla.js — 15 KB, 225 líneas
 `MANOS_TABLA:5`
@@ -1600,9 +1600,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 32 KB, 298 líneas
+## js/juego/golpes-vista.js — 32 KB, 300 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `mallaJefe:56` `hiere:60` `da:66` `mana:88` `jefeHiere:92` `dobla:95` `latigo:111` `frente:116` `acusa:126` `secuela:131` `miembro:140` `duele:145` `encoge:150` `tres:160` `pose:169` `renguea:178` `jefeDobla:186` `cede:197` `repone:204` `cediendo:205` `empuja:211` `endereza:215` `corteDe:219` `vivo:220` `suelta:226` `arranca:241` `mocho:247` `trozoHuesos:248` `muere:254` `mochoCaido:261` `pedazos:268` `trozoPaso:276` `upd:284`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `mallaJefe:56` `hiere:60` `da:66` `mana:88` `jefeHiere:92` `dobla:95` `latigo:111` `frente:116` `acusa:126` `secuela:131` `miembro:140` `duele:145` `encoge:150` `tres:160` `pose:169` `renguea:178` `jefeDobla:186` `cede:198` `repone:206` `cediendo:207` `empuja:213` `endereza:217` `corteDe:221` `vivo:222` `suelta:228` `arranca:243` `mocho:249` `trozoHuesos:250` `muere:256` `mochoCaido:263` `pedazos:270` `trozoPaso:278` `upd:286`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
