@@ -42,12 +42,12 @@ const GOLPE=(function(){
   }
   // mat(i) deja en _M la matriz que lleva del reposo al mundo, o devuelve false. Deja en RES hueso, punto de reposo, escala y punto en el mundo
   const RES={i:-1,r:new THREE.Vector3(),w:new THREE.Vector3(),k:1};
-  function busca(g,mat,o,d,ancho){
+  function busca(g,mat,o,d,ancho,lado=1,max=1e9){ // max: m del rayo que alcanza · lado: cuánto pesa quedar al costado del rayo; con un fierro, harto: la herida va donde pega la punta
     const V=porHueso(g),P=g.attributes.position;let mejor=1e9;RES.i=-1;
     for(let i=0;i<V.length;i++){
       const L=V[i];if(!L||!mat(i))continue;const k=Math.hypot(_M.elements[0],_M.elements[1],_M.elements[2]);if(k<0.05)continue;
       _I.copy(_M).invert();_o.copy(o).applyMatrix4(_I);_d.copy(d).transformDirection(_I);const ox=_o.x,oy=_o.y,oz=_o.z,dx=_d.x,dy=_d.y,dz=_d.z;
-      for(const v of L){const x=P.getX(v)-ox,y=P.getY(v)-oy,z=P.getZ(v)-oz,t=x*dx+y*dy+z*dz,f=Math.sqrt(Math.max(0,x*x+y*y+z*z-t*t))*k,n=f<ancho?t*k+f:50+f*20;if(n<mejor){mejor=n;RES.i=i;RES.k=k;RES.r.set(P.getX(v),P.getY(v),P.getZ(v));}}
+      for(const v of L){const x=P.getX(v)-ox,y=P.getY(v)-oy,z=P.getZ(v)-oz,t=x*dx+y*dy+z*dz,f=Math.sqrt(Math.max(0,x*x+y*y+z*z-t*t))*k,n=t*k>max?99:f<ancho&&(ancho<2||t>0)?t*k+f*lado:50+f*20;if(n<mejor){mejor=n;RES.i=i;RES.k=k;RES.r.set(P.getX(v),P.getY(v),P.getZ(v));}}
     }
     if(RES.i<0||mejor>68)return false;mat(RES.i);RES.w.copy(RES.r).applyMatrix4(_M);return true; // 68: pasó a más de 0,9 m de toda la malla (hundido o fuera de cuadro)
   }
@@ -64,7 +64,7 @@ const GOLPE=(function(){
   }
 
   /* ---- el golpe ---- x,y,z: donde el tiro tocó su contorno · dx,dy,dz: hacia dónde iba · filo: machete o hacha · gx,gz: hacia dónde se va el cuerpo si no es lo mismo (los golpes cruzan de lado). Devuelve el punto donde entró, o null ---- */
-  function da(e,x,y,z,dx,dy,dz,dmg,cab,filo,gx,gz){
+  function da(e,x,y,z,dx,dy,dz,dmg,cab,filo,gx,gz,ancho=0){ // ancho: m a los lados en que un fierro igual encuentra un brazo o una pierna; si no, entre los brazos del Tendido no tocaba nada
     const m=e.zm;if(!S.activo||efectosMudos||!m||e.hu||e.eli||e.hp<=0||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos)return null;
     const l=Math.hypot(dx,dy,dz)||1,F=clamp(0.35+dmg/45,0.4,2.2),w=dmg/(e.max||1),t=performance.now()/1000;_q.set(x,y,z);_c.set(dx/l,dy/l,dz/l);
     if(e.pes){
@@ -78,14 +78,20 @@ const GOLPE=(function(){
       if(e.jx==="horapunta"&&typeof GENTE!=="undefined")GENTE.susto={x:RES.w.x,y:RES.w.y,z:RES.w.z,t,k:Math.min(1,F/1.6)}; // los que lleva pegados lo sienten (pesadillas-gente.js)
       m.golAn={b:K.B[RES.i],r:K.B[RES.i].worldToLocal(RES.w.clone())};m.ult={t,i:RES.i,dmg,cab,filo,d:_c.clone()};if(!V.piel){const q=/([LCR])$/.exec(V.nom[RES.i]);m.cara={t:0,k:Math.min(1,0.45+0.4*F)*(e.pes.acc==="anda"?1:S.cara.enAtaque),l:e.pes.k==="apretados"&&q?q[1]:""};}vivo(e,m,K,RES.i,w,dmg,filo);
     }else{
-      const M=mallaJefe(m);if(!M||!m.res)return null;e.g.updateMatrixWorld(true);const P=pelo(m);let sale=null;if(P.size&&busca(M.geometry,matJefe(M),_q,_c,0.3))sale=RES.w.clone(); // la sangre sale por delante del pelo, que si no la tapa
-      if(!busca(M.geometry,matJefe(M,P),_q,_c,P.size?0.75:0.3))return null;if(gx!==undefined)_c.set(gx,0,gz).normalize();
+      const M=mallaJefe(m);if(!M||!m.res)return null;e.g.updateMatrixWorld(true);const P=pelo(m),cuelga=!!(e.ten||e.aho),pesa=gx!==undefined&&cuelga?S.alLado:1; // cuelga: el Tendido y el Ahogado, con el cuerpo colgando atrás de brazos y pelo. En el Ariete y el Sudario se probó y se veía peor: la pierna golpeada sale volando y se llevaba el chorro
+      let sale=null;
+      if(!busca(M.geometry,matJefe(M,P),_q,_c,ancho||(P.size?0.75:0.3),pesa,gx!==undefined?S.alcanzaFierro:1e9)||gx!==undefined&&RES.w.distanceTo(_q)>S.alcanzaFierro)return null; // por debajo de la panza el rayo seguía de largo y sangraba un pie a siete metros
+      if(P.size){const i=RES.i,k=RES.k,r=RES.r.clone(),w=RES.w.clone(),L=w.distanceTo(_q);_p.copy(w).sub(_q).normalize(); // la sangre sale por delante del pelo que tapa esa herida, en la misma línea; un mechón de al lado la dejaba separada del golpe
+        if(busca(M.geometry,matJefe(M),_q,_p,0.3,4)){const t=RES.w.sub(_q).dot(_p);if(t>0&&t<L-0.2)sale=_q.clone().addScaledVector(_p,t);}RES.i=i;RES.k=k;RES.r.copy(r);RES.w.copy(w);}
+      if(gx!==undefined&&cuelga&&!sale){const L=RES.w.distanceTo(_q);sale=RES.w.clone().lerp(_q,Math.min(0.45,(L>2.2?1.3:0.4)/L));} // la sangre salta hacia uno, en la misma línea: en un pecho a cuatro metros no se veía
+      if(gx!==undefined)_c.set(gx,0,gz).normalize();
+      const b=M.skeleton.bones[RES.i];m.golAn=cuelga?{b,r:b.worldToLocal((sale||RES.w).clone()),q:P.size?0.32:0.16}:null; // el chorro se va con la herida: si no, el jefe se movía y la sangre quedaba sola en el aire
       const sangra=!e.ari||cab||arieteParte(e,0,0,{st:{x:e.x-_c.x*5,z:e.z-_c.z*5}})[0]!=="frente"||gx!==undefined&&RES.w.y<e.y+(e.air||0)+e.h*0.4; // de frente lo cubre la plancha, pero las piernas no: ahí el fierro siempre saca sangre
       if(sangra&&m.piel){const tela=e.sud&&Object.keys(m.K.h).some(k=>k.startsWith("lona")&&m.K.h[k]===M.skeleton.bones[RES.i]);jefeHiere(m,m.piel,RES,(0.14+0.08*F)*clamp(e.h/5.5,0.8,1.6)*(tela?0.55:1)/RES.k);mana(e,m,M,F); // en el plástico, menos: el hueco alcanzaba el tobillo y el pie quedaba suelto
      }
       jefeDobla(e,m,F,w,M.skeleton.bones[RES.i],gx!==undefined);
       if(e.ari&&sangra&&!cab)SANGRE.salpica(RES.w.x,RES.w.y,RES.w.z,_c.x,0.1,_c.z,0.8+0.4*F,CONFIG.sangre.oscura,gx!==undefined?CONFIG.sangre.jefe:1);
-      if(sale&&sale.sub(RES.w).dot(_c)<-0.2)return sale.add(RES.w);
+      if(sale)return sale;
     }
     return RES.w;
   }
@@ -210,7 +216,7 @@ const GOLPE=(function(){
     if(m.golA>S.jefe){m.golA=0;k=Math.max(k*1.3,J.fuerza*2.6);SANGRE.salpica(RES.w.x,RES.w.y,RES.w.z,-_c.x,0.5,-_c.z,2,CONFIG.sangre.oscura,2);pedazos(RES.w,_c,5,0.12,1);} // le entró harto: se le va el cuerpo y se le desprenden pedazos
     const Fv=fierro?F*J.vence.fierro:F;if((J.vence[e.jx]||fierro&&(e.ari||e.sud))&&A&&A.acc==="anda"&&Fv>=J.vence.leve){ // el tiro corriente lo vence un poco; el fuerte, o harto daño seguido, entero. A los que andan parados solo los vence el fierro, que les llega a la pierna
       const V=J.vence,x=(RES.w.x-e.x)*c-(RES.w.z-e.z)*s,q=m.ven,g=Fv>=V.fuerte||!m.golA,ya=q?q.t:99;m.venG=g&&(!q||!q.g||ya>V.espera);
-      if(m.venG||ya>V.cae+V.dura+V.vuelve)m.ven={t:0,g:m.venG,k:m.venG?1:V.poco*Math.min(1,Fv/V.fuerte),l:Math.abs(x)>e.h*0.03?Math.sign(x):Math.random()<0.5?-1:1};
+      if(m.venG||ya>V.cae+V.dura+V.vuelve)m.ven={t:0,g:m.venG,k:m.venG?1:(fierro?V.pocoFierro:V.poco)*Math.min(1,Fv/V.fuerte),l:Math.abs(x)>e.h*0.03?Math.sign(x):Math.random()<0.5?-1:1};
     }
     em("pec",lz*k);em("cue",lz*k);em("cab",-lz*k*0.8+(Math.random()-0.5)*k*1.2);em("lad",-lx*k*0.8);em("gir",-lx*k*0.6);em("peso",-k*J.hunde);
     const E=m.emp||(m.emp={x:{x:0,v:0},z:{x:0,v:0}}),q=k*J.cuerpo;for(const [r,v] of [[E.x,lz*q],[E.z,-lx*q]]){r.v+=v;r.x+=v*0.02;}

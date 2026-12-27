@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 184 KB, 1631 líneas
+## js/config.js — 185 KB, 1638 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 13 KB, 92 líneas
+## js/config-volver.js — 14 KB, 97 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -350,9 +350,9 @@ _al patio: ventanas de fierro, tres puertas de tabla (la del medio, abierta) y u
 _un libro parado o acostado_
 `bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
 
-## js/mundo/maipu-b-piezas.js — 11 KB, 68 líneas
+## js/mundo/maipu-b-piezas.js — 11 KB, 70 líneas
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
-`B_G:7` `bCortina:10` `bFrente:16` `bEdificio:36` `muTri:43` `bFuera:44` `bLimas:57` `bLocal:62`
+`B_G:7` `bCortina:10` `bFrente:16` `bVano:35` `bEdificio:38` `muTri:45` `bFuera:46` `bLimas:59` `bLocal:64`
 
 ## js/mundo/maipu-b-rubros.js — 13 KB, 55 líneas
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
@@ -909,9 +909,9 @@ _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
 `CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:132` `peloPartes:140` `peloAlisa:150` `peloHebras:162` `peloMat:169` `bigoteNace:178` `bigotePega:200` `peloArma:205` `peloPone:211` `peloViste:252`
 
-## js/juego/cabeza.js — 35 KB, 260 líneas
+## js/juego/cabeza.js — 35 KB, 263 líneas
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
-`CABEZA:8` `CABEZA_BAJA:9` `CABEZA_TIPO:10` `cabezaAbre:12` `CABEZA_PIEL:18` `cabezaPide:19` `cabezaPiel:26` `cabezaRasgos:29` `cabezaForma:34` `cabezaJunta:48` `cabezaAros:60` `cabezaPanuelo:68` `cabezaPone:106` `cabezaRef:142` `cabezaCierra:144` `cabezaRaices:152` `cabezaDe:159` `CAB_V:160` `cabezaParte:229` `cabezaMat:235` `cabezaViste:257`
+`CABEZA:8` `CABEZA_ARCO:9` `CABEZA_BAJA:10` `CABEZA_TIPO:11` `cabezaAbre:13` `CABEZA_PIEL:19` `cabezaPide:20` `cabezaPiel:27` `cabezaRasgos:30` `cabezaForma:35` `cabezaJunta:49` `cabezaAros:61` `cabezaPanuelo:69` `cabezaPone:107` `cabezaRef:145` `cabezaCierra:147` `cabezaRaices:155` `cabezaDe:162` `CAB_V:163` `cabezaParte:232` `cabezaMat:238` `cabezaViste:260`
 
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
@@ -919,6 +919,10 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/cortes.js — 70 KB, 447 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
 `CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `vidrioHunde:97` `viseraSube:102` `CAP:113` `capuchaBusca:114` `capuchaCraneo:121` `capuchaAlisa:127` `capuchaPelo:138` `capuchaRuedo:145` `capuchaCinta:165` `capuchaCose:172` `filtrosBusca:180` `filtroRejilla:198` `gomaBusca:216` `valvulaBusca:222` `valvulaArma:230` `lentesBusca:240` `lentesArma:249` `gorroFino:270` `corteGorro:360` `COLETA:391` `coletaViste:392` `CORTE_FLECO:397` `cortePone:398`
+
+## js/juego/correas-mascara.js — 6 KB, 45 líneas
+_las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
+`MCOR:5` `mcorBusca:7` `mcorArma:18`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -972,9 +976,9 @@ _fase por segundo. K.sigK elige la medida de cada paso_
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
 `CAI_:8` `caidoCuerpo:11` `reaVa:28` `poseCaido:50`
 
-## js/juego/personajes-ragdoll.js — 10 KB, 96 líneas
+## js/juego/personajes-ragdoll.js — 14 KB, 140 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
-`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `ragLimpia:18` `ragEmpieza:19` `ragChoca:31` `ragUne:39` `ragPaso:40` `ragMarco:55` `ragHuesos:57` `ragCuerpo:77` `ragVuelve:95`
+`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragChoca:32` `ragUne:40` `ragPaso:41` `ragMarco:57` `ragHuesos:59` `ragCuerpo:79` `ragVuelve:97` `ragGira:103` `RAG_TRONCO:109` `ragRueda:110` `ragPosa:126` `ragArma:130` `ragArmaDe:136`
 
 ## js/juego/personajes-tirado.js — 9 KB, 101 líneas
 _cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a ver si respira: 0 empuja, 1 escu_
@@ -1101,7 +1105,7 @@ _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
 `DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `impacto:221` `updVuelo:233` `encarar:280` `dispararArma:291` `disparar:325` `K_ALZA:350` `armasEntrada:352` `updArmas:370` `jefeSuelta:399` `sueltaMunicion:404`
 
-## js/juego/cuerpo-cuerpo.js — 11 KB, 123 líneas
+## js/juego/cuerpo-cuerpo.js — 12 KB, 123 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
 `PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:69` `PEGV:79` `golpeFP:80` `LANZA_:97` `lanzaEn:98` `lanzaCarga:103` `lanzaU:104` `lanzaTP:106` `lanzaCadera:112` `golpeTP:113`
 
@@ -1145,9 +1149,9 @@ _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: 
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `VAINA_TARDA:56` `piezasMueve:60` `updPiezas:81` `conBombeo:90` `cargaVista:92` `manoCerrojo:98`
 
-## js/juego/armas-recarga.js — 17 KB, 205 líneas
+## js/juego/armas-recarga.js — 18 KB, 212 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
-`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:42` `_recPinza:50` `recToma:54` `_recDedos:80` `recEstado:86` `REC_:119` `recCae:121` `_caeEcha:133` `recSuelta:139` `recCaen:142` `REC_CART:155` `VIR_TOMA:156` `_cartucho:157` `_cargadorPistola:167` `recPiezas:174` `recBala:192` `recPega:197`
+`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:42` `_recPinza:50` `recToma:54` `_recDedos:80` `recEstado:86` `REC_:121` `recCae:123` `_caeEcha:135` `recSuelta:141` `recCaen:144` `REC_CART:157` `REC_EMPUJA:158` `VIR_TOMA:159` `_cartucho:160` `_cargadorPistola:174` `recPiezas:181` `recBala:199` `recPega:204`
 
 ## js/juego/gestos.js — 16 KB, 167 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
@@ -1165,9 +1169,9 @@ _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 _la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuer_
 `ESC_:7` `escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `manosOjo:73` `escalaFP:82` `_manoFP:97` `caidoFP:105` `reanimaFP:119` `cuerpoFoto:136` `cuerpoDesde:140` `alzaAnda:147` `alzaPose:154` `alzaPone:160`
 
-## js/juego/personajes-preso.js — 8 KB, 88 líneas
+## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
-`PRE_:6` `presoArma:17` `presoHacia:22` `presoAnda:26` `presoPose:53` `presoBrazo:75` `presoPone:80`
+`PRE_:6` `presoArma:17` `presoHacia:22` `presoBrazos:27` `presoToca:36` `presoAnda:52` `presoPose:79` `presoBrazo:101` `presoPone:106`
 
 ## js/juego/efectos-tiro.js — 8 KB, 92 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
@@ -1642,9 +1646,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 37 KB, 333 líneas
+## js/juego/golpes-vista.js — 39 KB, 339 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `da:67` `mana:93` `jefeHiere:97` `dobla:100` `latigo:117` `frente:122` `acusa:132` `secuela:137` `miembro:146` `duele:151` `encoge:156` `tres:166` `pose:177` `cara:186` `rebota:195` `renguea:197` `jefeDobla:205` `cede:222` `repone:231` `cediendo:232` `empuja:238` `flaquea:243` `vence:245` `endereza:250` `corteDe:254` `vivo:255` `suelta:261` `arranca:276` `mocho:282` `trozoHuesos:283` `muere:289` `mochoCaido:296` `pedazos:303` `trozoPaso:311` `upd:319`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `da:67` `mana:99` `jefeHiere:103` `dobla:106` `latigo:123` `frente:128` `acusa:138` `secuela:143` `miembro:152` `duele:157` `encoge:162` `tres:172` `pose:183` `cara:192` `rebota:201` `renguea:203` `jefeDobla:211` `cede:228` `repone:237` `cediendo:238` `empuja:244` `flaquea:249` `vence:251` `endereza:256` `corteDe:260` `vivo:261` `suelta:267` `arranca:282` `mocho:288` `trozoHuesos:289` `muere:295` `mochoCaido:302` `pedazos:309` `trozoPaso:317` `upd:325`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
@@ -1827,9 +1831,9 @@ _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_
 `pcUso:9` `pcCara:21` `pcUsoCaja:27` `pcPapel:36` `PC_IMP:42` `PEND_COSA:49` `pcFajo:138` `pcMesita:143` `pcRonda:145` `pcEspejo:152` `pcFotoEspejo:164` `pcCuna:166`
 
-## js/juego/pendientes-lugares.js — 22 KB, 136 líneas
+## js/juego/pendientes-lugares.js — 34 KB, 189 líneas
 _plato de loza visto desde arriba: el filo azul gastado, dos saltaduras y el polvo de meses en el fondo_
-`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `PEND_LUGAR:71` `pendLugarDe:132`
+`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `PL_MURO:71` `PEND_LUGAR:72` `pendLugarDe:185`
 
 ## js/juego/pendientes-oficios.js — 22 KB, 122 líneas
 _un palo entre dos puntos_
@@ -1890,6 +1894,10 @@ _de 0 a 1: cuántas de las mejoras que se pueden hacer en la base ya están_
 ## js/juego/letrero-vista.js — 7 KB, 54 líneas
 _trazos de cada letra: alto 1, desde abajo a la izquierda_
 `LTR:5` `LTR_TRAZO:7` `letreroTrazos:10` `letreroPuntos:15` `letreroPinta:19` `letreroInstalar:31` `updLetrero:49`
+
+## js/juego/patio-vista.js — 10 KB, 79 líneas
+_---- la hoja del portón: óxido, pintura vieja y brochazos. Sin esto es lata pelada y la linterna la quema_
+`PAT:4` `patioHoja:6` `patioPintaHoja:15` `PAT_ROPA:21` `patioTela:26` `patioPrenda:33` `patioLonaTex:40` `patioLona:50` `patioInstalar:57` `patioHumo:70` `updPatio:74`
 
 ## js/juego/recibe-caja.js — 5 KB, 56 líneas
 _cajón de tablas con dos asas de cuerda, la base en el origen_
