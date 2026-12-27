@@ -66,13 +66,13 @@ function pzMarcas(){
   return z.v?[D.lugares[z.l]]:D.lugares.map(q=>({...q,nombre:q.nombre+" ?"}));
 }
 // un cuadro (la llama updZonasPM)
-function updTraidas(t){
+function updTraidas(){
   const p=ZONV.p,z=pzPaso(p)?p.z:null,D=pzLleva(players[0]),pz=ciclo.alijo.pz||{};
   PZV.bulto=!D||st.inmovil?null:D===HER_.peso?herBulto():pzMio(pzId(D)).tp;
   if(PZV.bulto&&CUERPO.bulto!==PZV.bulto||!PZV.bulto&&(CUERPO.bulto===HERV.manos.yo||Object.values(PZV.manos).some(q=>q.tp===CUERPO.bulto)))cargarBulto(CUERPO,null);
   for(const q of PZV.L){
-    const mia=!!z&&z.id===q.id&&z.e===0,luz=t%1.2<0.7;
-    q.v.g.visible=mia&&z.l===q.i;q.v.luz.visible=luz;if(q.n){q.n.g.visible=mia&&z.l!==q.i&&!z.v;q.n.luz.visible=luz;}
+    const mia=!!z&&z.id===q.id&&z.e===0;
+    q.v.g.visible=mia&&z.l===q.i;if(q.n){q.n.g.visible=mia&&z.l!==q.i&&!z.v;}
   }
   for(const id in PZV.suelo)PZV.suelo[id].forEach((o,k)=>{o.visible=!!z&&z.id===id&&z.e===2&&!!z.pm===!!k;if(o.visible)o.position.set(z.x,z.y,z.z);});
   for(const id in PZV.puestas)PZV.puestas[id].visible=!!pz[id];

@@ -10,11 +10,14 @@ const LET_RUBRO={
   hogar:["HOGAR","MUEBLES","COLCHONES"],hogar2:["HOGAR","MUEBLES","COLCHONES"],apuestas:["JUEGOS","APUESTAS"],bombas:["RIEGO","BOMBAS","REPUESTOS"],bodegam:["BODEGA","MATERIALES"]};
 // las que van juntas cuando no se sabe el rubro del local
 const LET_FAMILIA=[["PAN","TORTAS","PANADERIA","PASTELERIA"],["CAFE","PAN","COLACIONES"],["LIBROS","LIBRERIA"],["ROPA","LANAS","TELAS"],["CALZADO","ZAPATOS"],["HOGAR","MUEBLES"],["GAS","REPUESTOS","FERRETERIA"],["FRUTAS","ABARROTES"],["BAZAR","JUGUETES"],["PELUQUERIA"],["LAVANDERIA"]];
-const LET_PUESTAS=[];let LET_EST=null,LET_ULT=0; // estilo de letra que ya usa ese local, y el último que se usó
+// los locales donde se hace una misión dicen lo mismo que la orden: [x, z del letrero, palabra]
+const LET_FIJAS=[[58.3,26.2,"ATENCION"],[147.5,153.7,"URGENCIAS"],[-11.8,-76.6,"FARMACIA"],[-24.8,-111.1,"ROPA"],[-24.8,-118.6,"FOTOS"],[-12.2,-125,"ROPA"],[95.8,28,"SALUD"],[96.2,28,"SALUD"]];
+const LET_PUESTAS=[];let LET_EST=null,LET_ULT=0,LET_SANA=false; // estilo de letra que ya usa ese local, el último que se usó, y si a esta palabra no se le cae ninguna letra
 // lista de palabras para el letrero que va en (x,z): la del rubro si se conoce; si no, la familia de lo que ya dice ese local; y nunca lo mismo que el vecino, si hay otra
 function letLista(x,z,L,rubro){
+  const fija=LET_FIJAS.find(q=>Math.hypot(q[0]-x,q[1]-z)<0.3);LET_SANA=!!fija;
   const ya=LET_PUESTAS.find(q=>Math.abs(q.x-x)+Math.abs(q.z-z)<0.02&&q.L===L);LET_EST=ya?ya.e:null;if(ya)return [ya.p]; // se volvió a armar al acercarse: dice lo mismo
-  const mio=LET_PUESTAS.find(q=>Math.hypot(q.x-x,q.z-z)<2.4);if(mio)LET_EST=mio.e;const R=rubro&&LET_RUBRO[rubro];let o=R||L;
+  const mio=LET_PUESTAS.find(q=>Math.hypot(q.x-x,q.z-z)<2.4);if(mio)LET_EST=mio.e;if(fija)return [fija[2]];const R=rubro&&LET_RUBRO[rubro];let o=R||L;
   if(!R&&mio){const F=LET_FAMILIA.find(f=>f.includes(mio.p));if(F)o=F;}
   if(!mio){const V=new Set(LET_PUESTAS.filter(q=>Math.hypot(q.x-x,q.z-z)<26).map(q=>q.p)),n=o.filter(p=>!V.has(p));if(n.length)o=n;}
   return o;}
@@ -57,11 +60,11 @@ function letForma(f,c){
 function letrasPone(sem,w,h,col,col2,L,P){
   const az=aRand(sem),cabe=Math.max(3,Math.round(w/(h*0.88))),mejor=Math.max(...L.map(q=>q.length<=cabe?q.length:0)),T=!mejor?[L.reduce((a,b)=>b.length<a.length?b:a)]:L.filter(q=>q.length<=mejor&&q.length>=mejor-(mejor>7?2:mejor>4?1:0)),pal=T[az()*T.length|0],n=pal.length,
     [f,alto,sep,inc,anc]=LET_ESTILO[LET_ULT=LET_EST==null?(sem%LET_ESTILO.length+LET_ESTILO.length)%LET_ESTILO.length:LET_EST],tx=f==="lobster"?pal[0]+pal.slice(1).toLowerCase():pal,F=[...tx].map(c=>letForma(f,c)),S=F.reduce((a,q)=>a+q.a*anc+sep,-sep);
-  LET_EST=null;
+  const sana=LET_SANA;LET_EST=null;LET_SANA=false;
   // si no cabe, se angosta un poco y después se achica
   const fx=Math.max(0.8,Math.min(1,w/(S*h))),H=Math.min(f==="lobster"?h*1.25:h,w/(S*fx)),sx=H*fx*anc,y0=(h-H)/2;let x=(w-S*H*fx)/2;
-  for(let i=0;i<n;i++){const q=F[i],suerte=az(),A=q.a*sx,X=x,cc=col2&&i>=n*0.38?col2:col;x+=A+sep*H*fx;if(n>3&&suerte<0.075)continue;
-    const gi=suerte>0.9&&alto?(az()-0.5)*0.55:0,co=Math.cos(gi),si=Math.sin(gi),z=alto?alto*Math.min(1,0.5+H*0.6):0.034,M=(p,d)=>{const u=p.x*sx,v=p.y*H;return P(X+u*co-(v-H)*si+(v-H/2)*inc,y0+H+u*si+(v-H)*co,d);},B=cmul(cc,0.6);
+  for(let i=0;i<n;i++){const q=F[i],suerte=az(),A=q.a*sx,X=x,cc=col2&&i>=n*0.38?col2:col;x+=A+sep*H*fx;if(n>3&&suerte<0.075&&!sana)continue;
+    const gi=suerte>0.9&&alto&&!sana?(az()-0.5)*0.55:0,co=Math.cos(gi),si=Math.sin(gi),z=alto?alto*Math.min(1,0.5+H*0.6):0.034,M=(p,d)=>{const u=p.x*sx,v=p.y*H;return P(X+u*co-(v-H)*si+(v-H/2)*inc,y0+H+u*si+(v-H)*co,d);},B=cmul(cc,0.6);
     for(const [a,b,c,d] of q.Q)lq("lac",M(q.P[a],z),M(q.P[b],z),M(q.P[c],z),M(q.P[d],z),cc);
     if(alto)for(const K of q.K)for(let e=0;e<K.length;e++){const a=K[e],b=K[(e+1)%K.length];lq("lac",M(a,0.02),M(b,0.02),M(b,z),M(a,z),B);}}
   return pal;

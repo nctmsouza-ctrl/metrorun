@@ -10,23 +10,23 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 168 KB, 1547 líneas
+## js/config.js — 169 KB, 1549 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
 ## js/config-zonas.js — 5 KB, 50 líneas
 _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m entre ganchos · alto: el riel · r: _
 
-## js/config-piezas.js — 18 KB, 135 líneas
+## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
 ## js/config-volver.js — 9 KB, 73 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
-## js/config-pendientes.js — 14 KB, 126 líneas
+## js/config-pendientes.js — 15 KB, 127 líneas
 _números de cada modo_
 
-## js/config-encargos.js — 6 KB, 61 líneas
+## js/config-encargos.js — 7 KB, 61 líneas
 
 ## js/config-gestos.js — 15 KB, 155 líneas
 _por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodilla contraria_
@@ -42,7 +42,7 @@ _runners_
 ## js/config-figura.js — 1 KB, 15 líneas
 _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 
-## js/config-manos.js — 2 KB, 20 líneas
+## js/config-manos.js — 2 KB, 21 líneas
 
 ## js/config-ojos.js — 3 KB, 28 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
@@ -553,9 +553,9 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 ## js/mundo/letras-formas.js — 28 KB, 35 líneas
 `LETF:4`
 
-## js/mundo/letreros.js — 9 KB, 69 líneas
+## js/mundo/letreros.js — 10 KB, 72 líneas
 _las que van juntas cuando no se sabe el rubro del local_
-`LET_RUBRO:5` `LET_FAMILIA:12` `LET_PUESTAS:13` `letLista:15` `avisoPone:23` `LET_ESTILO:47` `letForma:49` `letrasPone:57`
+`LET_RUBRO:5` `LET_FAMILIA:12` `LET_FIJAS:14` `LET_PUESTAS:15` `letLista:17` `avisoPone:26` `LET_ESTILO:50` `letForma:52` `letrasPone:60`
 
 ## js/mundo/vitrinas.js — 8 KB, 58 líneas
 _[palabras por renglón, letra, fondo, tinta, dibujo]_
@@ -853,9 +853,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 41 KB, 436 líneas
-_reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:57` `_dentro:78` `_saca:86` `_brazoIK:98` `_cruza:144` `_brazoPone:147` `_hombro:149` `agarreManos:161` `_recargaMano:214` `_apoyoIzq:222` `_porte:230` `poseArmaIK:231` `_brazosRetazos:285` `_brazosGeo:291` `_brazosAngosta:305` `_fpMarco:319` `agarreFP:330` `agarreMide:381` `dedosPrepara:405` `_dedos:429`
+## js/juego/personajes-agarre.js — 43 KB, 446 líneas
+_giro de la mano derecha respecto del cañón, en las armas con gatillo_
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:62` `_dentro:83` `_saca:91` `_brazoIK:103` `_cruza:152` `_brazoPone:155` `_hombro:157` `agarreManos:169` `_recargaMano:222` `_apoyoIzq:230` `_porte:238` `poseArmaIK:239` `_brazosRetazos:295` `_brazosGeo:301` `_brazosAngosta:315` `_fpMarco:329` `agarreFP:340` `agarreMide:391` `dedosPrepara:415` `_dedos:439`
 
 ## js/juego/manos-tabla.js — 15 KB, 225 líneas
 `MANOS_TABLA:5`
@@ -1379,9 +1379,9 @@ _el que pide o ahora; null si no está en PM-01 o ya no le falta nada_
 _el número en CAJAS del n-ésimo; prev: el anterior, para que no quede al lado_
 `DAT_:7` `datoLugares:11` `datoElige:18` `datoCual:24` `datoPaso:32`
 
-## js/juego/tablero.js — 18 KB, 134 líneas
+## js/juego/tablero.js — 18 KB, 136 líneas
 _aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista_
-`TAB_:7` `tabTorre:13` `tabConductor:24` `tabRescate:35` `TAB_ZONA:43` `tabZona:44` `tabEncargo:57` `tabEstanque:62` `tabLinea:69` `tabFiltro:79` `tabSenal:90` `tabCaceria:100` `tabPend:108` `tableroUsar:127`
+`TAB_:7` `tabTorre:15` `tabConductor:26` `tabRescate:37` `TAB_ZONA:45` `tabZona:46` `tabEncargo:59` `tabEstanque:64` `tabLinea:71` `tabFiltro:81` `tabSenal:92` `tabCaceria:102` `tabPend:110` `tableroUsar:129`
 
 ## js/juego/intro.js — 10 KB, 114 líneas
 _g: lo guardado_
@@ -1600,9 +1600,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 32 KB, 298 líneas
+## js/juego/golpes-vista.js — 32 KB, 300 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `mallaJefe:56` `hiere:60` `da:66` `mana:88` `jefeHiere:92` `dobla:95` `latigo:111` `frente:116` `acusa:126` `secuela:131` `miembro:140` `duele:145` `encoge:150` `tres:160` `pose:169` `renguea:178` `jefeDobla:186` `cede:197` `repone:204` `cediendo:205` `empuja:211` `endereza:215` `corteDe:219` `vivo:220` `suelta:226` `arranca:241` `mocho:247` `trozoHuesos:248` `muere:254` `mochoCaido:261` `pedazos:268` `trozoPaso:276` `upd:284`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `mallaJefe:56` `hiere:60` `da:66` `mana:88` `jefeHiere:92` `dobla:95` `latigo:111` `frente:116` `acusa:126` `secuela:131` `miembro:140` `duele:145` `encoge:150` `tres:160` `pose:169` `renguea:178` `jefeDobla:186` `cede:198` `repone:206` `cediendo:207` `empuja:213` `endereza:217` `corteDe:221` `vivo:222` `suelta:228` `arranca:243` `mocho:249` `trozoHuesos:250` `muere:256` `mochoCaido:263` `pedazos:270` `trozoPaso:278` `upd:286`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
@@ -1770,10 +1770,10 @@ _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del p
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conRugen:124` `conSuceso:128` `conPaga:151` `conCuerpo:159` `conPon:163` `conGente:169` `conBoca:189` `updConductor:201` `conTren:229`
 
 ## js/juego/zonas-vista.js — 8 KB, 111 líneas
-_lo que hay en un punto de una misión, con su luz ámbar; oculto hasta que toque. Lo usan también los pendientes_
+_lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta que toque. El farol que lo señala,_
 `ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:22` `zonaDuerme:38` `zonaSuceso:43` `zonaEntrega:65` `zonaLinea:67` `zonaLineas:72` `zonaFaltan:82` `zonaMapa:86` `updZonasPM:94`
 
-## js/juego/piezas-vista.js — 7 KB, 80 líneas
+## js/juego/piezas-vista.js — 6 KB, 80 líneas
 _instalada: sola, sobre su mesita o colgada del techo_
 `PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:23` `pzBulto:27` `pzSoltar:29` `pzToma:30` `piezasInstalar:31` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
 
@@ -1808,6 +1808,10 @@ _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 ## js/juego/racha-vista.js — 20 KB, 186 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
 `RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaSigue:39` `rachaCartel:44` `updCartel:50` `rachaEscribe:56` `rachaToma:84` `rachaAlto:94` `BAUL:96` `baulParte:97` `rachaInstalar:112` `rachaMira:135` `rachaTiza:137` `MURO:141` `rachaMuro:142` `rachaRaya:153` `rachaTapa:169` `updRacha:175`
+
+## js/juego/farol-mision-vista.js — 4 KB, 42 líneas
+_los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no es el del mueble}_
+`FMV:5` `farolPuntos:7` `farolSitio:22` `farolPrende:29` `updFarolMision:31`
 
 ## js/juego/recibe-vista.js — 11 KB, 109 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe_

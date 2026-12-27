@@ -72,7 +72,7 @@ taller:[
     pide:"¿Querí balas? Necesito una prensa. Vi una en tres partes, pero queda una sola: el taller donde me encontraron, o una de las dos ferreterías. Y luz propia: hay un generador en el teatro. Pesan, así que uno carga y los demás cuidan.",
     pasos:[
       {t:"trae",pieza:"prensa",dice:"¡Esa misma! Con las dos manos y sin correr. Si se pone fea la cosa, déjenla en el suelo y disparen.",nada:"Ahí no era. Lean el papel: se la llevaron a ",puesta:"¡Mira qué preciosura! Ya, falta el generador. Está en la boletería del teatro. Pruébenlo allá mismo, no me traigan un cacho."},
-      {t:"aguanta",nombre:"PRENDER EL GENERADOR",como:"Prendan el generador con E y no se alejen: si queda solo, se apaga.",prop:"genchico",x:47.4,y:0.2,z:-186.15,giro:0,r:14,dura:50,olas:[["apretados","atrasado","atrasado","apretados","atrasado"],["atrasado","apretados","manoteo","atrasado","apretados","atrasado"],["apretados","atrasado","atrasado","apretados","manoteo","atrasado","apretados","atrasado"]],sale:[[31.8,-191.4],[55.8,-198.6],[31.8,-202.2]],
+      {t:"aguanta",nombre:"PRENDER EL GENERADOR",puerta:[33.4,-200.4,"Es el teatro. La puerta está entre los paneles de madera."],como:"Prendan el generador con E y no se alejen: si queda solo, se apaga.",prop:"genchico",x:47.4,y:0.2,z:-186.15,giro:0,r:14,dura:50,olas:[["apretados","atrasado","atrasado","apretados","atrasado"],["atrasado","apretados","manoteo","atrasado","apretados","atrasado"],["apretados","atrasado","atrasado","apretados","manoteo","atrasado","apretados","atrasado"]],sale:[[31.8,-191.4],[55.8,-198.6],[31.8,-202.2]],
         dice:"¡Escúchalo, escúchalo! Ya, pero que no se lo coman.",listo:"¡Parejito! Apáguenlo y tráiganlo, que yo despejo el banco."},
       {t:"trae",pieza:"generador",dice:"Despacio con la escalera del metro. Si se cae, lloro."}],
     fin:"Prensa y corriente propia. Ahora sí: tráiganme pólvora y salen balas todo el día.",da:{polvora:6,scrap:10}},
@@ -80,7 +80,7 @@ taller:[
     pide:"Para miras y silenciadores hay que medir fino. Necesito un torno chico: o está embargado en el banco, o en una de las ferreterías del poniente. Y en el juzgado guardan una caja con miras. Yo no dije nada.",
     pasos:[
       {t:"trae",pieza:"torno",dice:"¡Un torno! Mi tío vendió el suyo para operarse. No me lo golpeen.",nada:"Ahí no era. Lean el papel: el torno quedó en ",puesta:"Quedó nivelado. Falta la caja del juzgado: hay que cortarla, y el corte se escucha en todo Maipú."},
-      {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",como:"Mantengan E para cortar la caja de evidencias. Si vienen Pesadillas, suelten y escóndanse.",prop:"cajafuerte",queda:true,x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:38,modo:"mano",calla:true,hace:"CORTAR LA CAJA",n:6,sale:[[391.4,-170.6],[391,-163],[405,-181.8]],
+      {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",puerta:[390,-172.3,"Es la casona de techo rojo, con reja al frente."],como:"Mantengan E para cortar la caja de evidencias. Si vienen Pesadillas, suelten y escóndanse.",prop:"cajafuerte",queda:true,x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:38,modo:"mano",calla:true,hace:"CORTAR LA CAJA",n:6,sale:[[391.4,-170.6],[391,-163],[405,-181.8]],
         dice:"Corten de a poco. Mientras suena el disco vienen; si lo sueltan y se esconden, se les olvida.",listo:"¡Se abrió! Saquen la caja de las miras y vuelvan calladitos."},
       {t:"trae",pieza:"miras",dice:"Eso es vidrio del bueno. Si suena a roto, no quiero saber."}],
     fin:"Mi tío lloraría si viera esto. Pásenme sus fierros y les pongo mira.",da:{polvora:8,vest:1}}
@@ -90,7 +90,7 @@ enfermeria:[
     pide:"Con una camilla y una linterna no hago milagros. Necesito una lámpara de pabellón: puede quedar una en la clínica de 5 de Abril, en mi centro médico o en las urgencias del sur. Y el esterilizador de la clínica. Pesan. Que uno cargue y los demás cuiden.",
     pasos:[
       {t:"trae",pieza:"lampara",dice:"Esa misma. Con las dos manos, y no corran. Si se les vienen encima, déjenla en el suelo.",nada:"Ahí no quedó ninguna. El papel dice que se la llevaron a ",puesta:"Mira. Ahora sí veo lo que estoy cosiendo. Falta el esterilizador, en Procedimientos, en la clínica de 5 de Abril."},
-      {t:"aguanta",nombre:"PROBAR EL ESTERILIZADOR",como:"Prendan el esterilizador con E y miren la aguja: al llegar al rojo, boten la presión.",prop:"autoclave",x:97.85,y:0.2,z:38.45,giro:-1.57,r:14,dura:45,modo:"presion",hace:"BOTAR PRESIÓN",n:4,sale:[[99.4,18.2],[85.4,27.4],[109.8,28.2]],
+      {t:"aguanta",nombre:"PROBAR EL ESTERILIZADOR",puerta:[96,28,"Es la puerta bajo el letrero rojo que dice SALUD."],como:"Prendan el esterilizador con E y miren la aguja: al llegar al rojo, boten la presión.",prop:"autoclave",x:97.85,y:0.2,z:38.45,giro:-1.57,r:14,dura:45,modo:"presion",hace:"BOTAR PRESIÓN",n:4,sale:[[99.4,18.2],[85.4,27.4],[109.8,28.2]],
         dice:"Miren la aguja. Cuando llegue al rojo, boten presión. Si revienta, hay que empezar de nuevo.",listo:"Funciona. Tráiganmelo así, tibio, y vuelvan enteros."},
       {t:"trae",pieza:"autoclave",dice:"Derecho, por favor. Si pierde el sello no sirve de nada."}],
     fin:"Mira qué brillo. Con esto coso sin pedir perdón.",da:{antibiot:2,venda:3}},
@@ -108,7 +108,7 @@ anden:[
     pide:"El tren anda, jóvenes, pero no puede cambiar de vía. Necesito una palanca de cambio: la municipalidad guardaba una en su bodega, y a veces llegaban a las ferreterías del sur y del poniente. Y un tambor de bencina: cerca de la Plaza hay un estanque con bomba.",
     pasos:[
       {t:"trae",pieza:"cambio",dice:"Fierro del bueno. Con calma, que la vía no se va a ninguna parte.",nada:"Ahí no estaba. Lean el papel: la mandaron a ",puesta:"Calza justo. Ahora la bencina. La bomba es ruidosa, así que uno llena y los demás miran."},
-      {t:"aguanta",nombre:"LLENAR EL TAMBOR",como:"Mantengan E en la bomba para llenar el tambor: si la sueltan, se devuelve.",prop:"tambor",x:190.19,y:0.2,z:-111.66,giro:-1.57,r:14,dura:36,modo:"mano",baja:true,hace:"DARLE A LA BOMBA",n:5,sale:[[171.8,-119],[180.2,-97.4],[203,-117.8]],
+      {t:"aguanta",nombre:"LLENAR EL TAMBOR",puerta:[181.7,-110.7,"Es la casa larga con rejas negras en las ventanas."],como:"Mantengan E en la bomba para llenar el tambor: si la sueltan, se devuelve.",prop:"tambor",x:190.19,y:0.2,z:-111.66,giro:-1.57,r:14,dura:36,modo:"mano",baja:true,hace:"DARLE A LA BOMBA",n:5,sale:[[171.8,-119],[180.2,-97.4],[203,-117.8]],
         dice:"Denle a la manivela sin parar, que si la sueltan se devuelve. Uno bombea y los demás miran.",listo:"Lleno. Tráiganlo lejos del fuego, por favor."},
       {t:"trae",pieza:"tambor",dice:"Despacio en la escalera, que eso arde."}],
     fin:"Con esto llego hasta la otra estación. Engancho el carro y salgo cuando me digan.",da:{bencina:2}},
@@ -116,7 +116,7 @@ anden:[
     pide:"Más allá de Del Sol hay gente que comercia, pero no abren si uno no avisa. Necesito una radio de largo alcance: en el juzgado, en el puesto de mando de los militares o en el centro de acopio. Y la repetidora de los altos del Mercado.",
     pasos:[
       {t:"trae",pieza:"radiobase",dice:"Déjenla prendida. Cuando anda una de esas cosas cerca, el parlante se ensucia.",nada:"Se la llevaron. El papel dice que está en ",puesta:"Prende. Pero la tierra se come la señal. Falta la repetidora, en los altos del Mercado. Pruébenla allá, donde está limpio."},
-      {t:"aguanta",nombre:"LLAMAR A LA OTRA ESTACIÓN",como:"Giren la antena con E, de a poco, hasta que se oiga limpio. Después, cuídenla.",prop:"repetidor",x:331.27,y:0.2,z:-272.71,giro:1.57,r:14,dura:45,modo:"gira",hace:"GIRAR LA ANTENA",n:6,sale:[[350.6,-287],[309.4,-267.4],[337,-286.6]],
+      {t:"aguanta",nombre:"LLAMAR A LA OTRA ESTACIÓN",puerta:[344,-279,"Es el edificio de tablas color ladrillo."],como:"Giren la antena con E, de a poco, hasta que se oiga limpio. Después, cuídenla.",prop:"repetidor",x:331.27,y:0.2,z:-272.71,giro:1.57,r:14,dura:45,modo:"gira",hace:"GIRAR LA ANTENA",n:6,sale:[[350.6,-287],[309.4,-267.4],[337,-286.6]],
         dice:"Aquí Plaza de Maipú. Giren la antena de a poco, hasta que se oiga limpio. Si se pierde, búsquenla de nuevo.",listo:"Contestaron. Contestaron, jóvenes. Bájenla con cuidado."},
       {t:"trae",pieza:"repetidora",dice:"Las baterías pesan más que uno. Túrnense."}],
     fin:"Creí que éramos los únicos. Ahora salgo con el carro grande.",da:{bencina:2,circuit:6}}

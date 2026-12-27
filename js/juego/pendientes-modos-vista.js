@@ -12,7 +12,7 @@ const PM_DICE={
   ronda:(k,q)=>[k.n/4,"Ronda",zmCero(k.n,4),k.n>3?"Firma la salida en la caseta":k.n===3?"Vuelve a revisar el punto 2, como hacía él":"Ve al punto de ronda "+(k.n+1)+" y márcalo con E",true],
   suena:k=>k.r?[k.u,"Teléfono","Está sonando","Quédate quieto para cortarlo",true]:[0,"Teléfono","Callado","Cuando suene, quédate quieto",false],
   cuenta:k=>k.v===1?[Math.min(1,k.n/5),"Rosa","Contando: "+Math.max(1,k.n),"Avanza ahora, está de espaldas",true]:k.v===2?[1,"Rosa","Te está mirando","No te muevas",true]:[0,"Rosa",k.v===3?"Se dio cuenta":"Cuenta en el jardín",k.v===3?"Déjale la lista en la mesita":"Avanza solo mientras cuenta",k.v===3],
-  silencio:(k,q)=>k.v===2?[1,"Velorio","Despertaron","Ponle el reloj igual",pmCerca(q.iba,25)]:[k.r,"Velorio",k.r>0.05?"Te están oyendo":"Nadie te oye",st.sigilo?"Llega a la banca y deja el reloj":"Agáchate y llega a la banca",!!k.v&&pmCerca(q.iba,25)],
+  silencio:(k,q)=>k.v===2?[1,"Velorio","Despertaron","Ponle el reloj igual",pmCerca(q.iba,25)]:[k.r,"Velorio",k.r>0.05?"Te están oyendo":"Nadie te oye",st.sigilo?"Llega a la banca y deja el reloj":"Agáchate y llega a la banca, al fondo",!!k.v&&pmCerca(q.iba,25)],
   carga:(k,q,p)=>[0,"El cajón",k.e===2?"Está en el suelo":k.j===0?"Lo llevas tú":"Lo lleva "+misNombre(k.j),k.e===2?"Levántalo y sigue":k.j===0?"No puedes disparar. E para soltarlo":"Cuídalo en el camino",true],
   limpio:(k,q,p)=>[1-k.m/3,"Vestido",k.m?k.m+(k.m>1?" manchas de 3":" mancha de 3"):"Limpio",p.j===0?"Que no te peguen":"Que no le peguen a quien lo lleva",true],
   cual:(k,q)=>[0,"Espejos",k.no?.length?"Descartados: "+k.no.length:"Uno es el suyo","Busca la marca que dejó la foto",pmCerca(q.iba,22)],

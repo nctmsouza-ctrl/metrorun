@@ -9,6 +9,8 @@ const tabFaltan=(c,A)=>Object.fromEntries(Object.entries(c).map(([id,n])=>[id,n-
 // aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista.js). Vacía si no cambia nada
 const tabJunto=(j,q,r)=>Math.hypot(j.x-q.x,j.z-q.z)<r;
 const tabA=l=>("a "+l).replace(/^a el /,"al "); // «al taller», «a la farmacia»
+// afuera y cerca de la entrada (puerta: [x, z, cómo se ve]), cuál es; ya adentro, nada: ahí toca decir qué hacer
+const tabPuerta=(j,q)=>q&&q.puerta&&!tabJunto(j,q,7)&&(tabJunto(j,{x:q.puerta[0],z:q.puerta[1]},TAB_.llego)||tabJunto(j,q,TAB_.llego))&&!MAIPU_MAP.interiorAt(j.x,(j.y||0)+0.5,j.z)?q.puerta[2]:"";
 const tabPm=()=>({x:RESC_PM.x,z:RESC_PM.z}); // lo que se hace en el refugio se marca en su entrada
 function tabTorre(A,m){
   const a=m.torre,C=AVZ_.torre,f=C.fusibles.length-avzHechos(a,C.fusibles),b=C.baterias.length-avzHechos(a,C.baterias),n=f+b,llevan=a.cargas?a.cargas.size:0,
@@ -50,14 +52,14 @@ function tabZona(A,m,z){
       if(!va)return"Acéptenla en el tablero de PM-01, o hablando con "+N+".";
       return!s?"Vuelvan donde "+N+", en PM-01.":s.t==="trae"?pzAhora(p):s.t==="junta"?"Junten lo que falta: "+s.que.filter(q=>!p.h[q.id]).map(q=>q.nombre.toLowerCase()).join(", ")+".":p.on?s.como:"Vayan "+tabA(en)+". "+s.como;
     },
-    aca:j=>s&&s.t==="aguanta"&&tabJunto(j,s,TAB_.llego)?s.como:"",
+    aca:j=>s&&s.t==="aguanta"?!p.on&&tabPuerta(j,s)||(tabJunto(j,s,TAB_.llego)?s.como:""):"",
     paga:()=>M?"+"+ZON_.xp+" XP y "+TAB_ZONA[z]+" de nivel "+(n+2)+": "+nombreDe(M.da):""};
 }
 // los encargos: cada uno en su lugar y a su manera (encargos.js)
 function tabEncargo(A,m,o){
   const N=OFI_[o].nombre,hay=hayOficio(A,o),q=hay?encDe(A,o):ENC_.lista[o][0],p=m.enca[o],va=!!(hay&&q&&p.k&&p.n===(A.enc[o]||0)),M=va?encMetas(p,q,o)[0]:hay&&q&&q.deja,listo=va&&(p.f===1||p.k.e===1);
   return{id:"e:"+o,de:N,nombre:q?q.txt:"Encargos de "+N,pide:hay&&q?q.pide:"",donde:M&&M.x!==undefined?{x:M.x,z:M.z,r:M.r}:null,estado:!hay?"falta":!q?"hecha":va&&encVa(p)?"va":"hay",antes:"Primero, rescatar a "+N+".",
-    ahora:()=>!q?"":listo?"Llévenle "+q.trae+" a "+N+", en PM-01."+(q.cuida?" "+q.cuida:""):"Vayan "+tabA(q.deja.lugar)+". "+q.regla,aca:j=>va&&!listo&&(p.k.v||M&&M.x!==undefined&&tabJunto(j,M,TAB_.llego))?q.regla:"",paga:()=>q?"+"+q.xp+" XP y "+nombreDe(q.da):""};
+    ahora:()=>!q?"":listo?"Llévenle "+q.trae+" a "+N+", en PM-01."+(q.cuida?" "+q.cuida:""):"Vayan "+tabA(q.deja.lugar)+". "+q.regla,aca:j=>va&&!listo?!p.k.v&&!Object.keys(p.k.h||{}).length&&tabPuerta(j,q.deja)||(p.k.v||M&&M.x!==undefined&&tabJunto(j,M,TAB_.llego)?q.regla:""):"",paga:()=>q?"+"+q.xp+" XP y "+nombreDe(q.da):""};
 }
 function tabEstanque(A,m){
   const e=m.estanque;
@@ -109,7 +111,7 @@ function tabPend(A,m){
   const q=pendCual(A),n=A.pend?.length||0,va=!!q&&m.pend.id===q.id&&m.pend.f===1,L=q&&pendMetas(m.pend,q)[0];
   return{id:"pend",de:"Rubén",nombre:q?"Lo pendiente de "+q.nombre:"Lo pendiente",donde:L&&{x:L.x,z:L.z,r:L.r},pide:q?q.pide:"",
     estado:q?va?"va":"hay":n>=PEN_.lista.length?"hecha":"falta",antes:"Primero, rescatar a "+OFI_.medica.nombre+".",
-    ahora:()=>!q?"":!va?"Busquen "+q.la+" en "+q.deja.lugar+".":q.sinLugar?q.regla:"Lleven "+q.la+" "+tabA(q.iba.lugar)+". "+q.regla,aca:j=>va&&!q.sinLugar&&tabJunto(j,q.iba,TAB_.llego)?"Es por aquí. "+q.regla:"",paga:()=>q?"+"+PEN_.xp+" XP y "+nombreDe(q.da):""};
+    ahora:()=>!q?"":!va?"Busquen "+q.la+" en "+q.deja.lugar+".":q.sinLugar?q.regla:"Lleven "+q.la+" "+tabA(q.iba.lugar)+". "+q.regla,aca:j=>!q||va&&q.sinLugar?"":va?tabPuerta(j,q.iba)||(tabJunto(j,q.iba,TAB_.llego)?"Es por aquí. "+q.regla:""):tabPuerta(j,q.deja),paga:()=>q?"+"+PEN_.xp+" XP y "+nombreDe(q.da):""};
 }
 // en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Con la torre ganada siguen «Agua», «La línea», «El filtro prestado», «Último turno» y «Señal», y cada una aparece al cumplir la anterior: del tren no se sabe nada antes
 const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o)),L=[T];if(T.estado!=="hecha")return[R[0],T,...R.slice(1)];
