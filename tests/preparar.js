@@ -36,6 +36,9 @@ const path = require("path"), { chromium } = require("playwright");
     // en la espera de la intro se dibuja una vez lo escondido y lo que queda a la espalda, y después todo vuelve a como estaba
     { const D = CONFIG.intro.despierta, pon = (x, g) => { const q = new THREE.Mesh(new THREE.BoxGeometry(), M), p = new THREE.Group(); p.add(q); p.visible = g; p.position.set(x, 0, D.z); p.updateMatrixWorld(true); scene.add(p); return { p, q }; }, A = pon(D.x, false), B = pon(D.x + 9e3, false), antes = INT.listo; let vio = null; INT.listo = { prog: 2 };
     introEnsaya(() => { vio = [A.p.visible, A.q.frustumCulled, B.p.visible]; }); ok("ensayaIntro", vio[0] && !vio[1] && !vio[2] && !A.p.visible && A.q.frustumCulled && !B.p.visible, { vio }); INT.listo = antes; scene.remove(A.p, B.p); }
+    // un lote quieto no se visita en cada cuadro, pero si alguien lo mueve y avisa se recalcula, y entra o no en la imagen igual que cualquier malla
+    { const q = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2).translate(5, 0, -20), M); q.matrixAutoUpdate = false; scene.add(q); scene.updateMatrixWorld(); const F = new THREE.Frustum(), cam = new THREE.PerspectiveCamera(60, 1, 0.1, 100), P = new THREE.Matrix4(), mira = y => { cam.rotation.y = y; cam.updateMatrixWorld(true); return F.setFromProjectionMatrix(P.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).intersectsObject(q); };
+    const a = [mira(0), mira(Math.PI)]; q.position.z = 40; q.updateMatrix(); scene.updateMatrixWorld(); const b = [mira(0), mira(Math.PI)]; ok("lotesQuietos", a[0] && !a[1] && !b[0] && b[1] && q.matrixWorld.elements[14] === 40, { a, b }); scene.remove(q); }
     return R;
   });
   let mal = 0; for (const k in r) { if (!r[k][0]) mal++; console.log(`${r[k][0] ? "✔" : "✗"} preparar.${k}`, JSON.stringify(r[k][1] || {})); }
