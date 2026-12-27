@@ -17,13 +17,13 @@ _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 ## js/config-zonas.js — 5 KB, 50 líneas
 _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m entre ganchos · alto: el riel · r: _
 
-## js/config-piezas.js — 18 KB, 134 líneas
+## js/config-piezas.js — 18 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
 ## js/config-volver.js — 9 KB, 72 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
-## js/config-pendientes.js — 14 KB, 125 líneas
+## js/config-pendientes.js — 14 KB, 126 líneas
 _números de cada modo_
 
 ## js/config-encargos.js — 6 KB, 61 líneas
@@ -1379,9 +1379,9 @@ _el que pide o ahora; null si no está en PM-01 o ya no le falta nada_
 _el número en CAJAS del n-ésimo; prev: el anterior, para que no quede al lado_
 `DAT_:7` `datoLugares:11` `datoElige:18` `datoCual:24` `datoPaso:32`
 
-## js/juego/tablero.js — 17 KB, 132 líneas
+## js/juego/tablero.js — 18 KB, 134 líneas
 _aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista_
-`TAB_:7` `tabTorre:12` `tabConductor:23` `tabRescate:34` `TAB_ZONA:42` `tabZona:43` `tabEncargo:55` `tabEstanque:60` `tabLinea:67` `tabFiltro:77` `tabSenal:88` `tabCaceria:98` `tabPend:106` `tableroUsar:125`
+`TAB_:7` `tabTorre:13` `tabConductor:24` `tabRescate:35` `TAB_ZONA:43` `tabZona:44` `tabEncargo:57` `tabEstanque:62` `tabLinea:69` `tabFiltro:79` `tabSenal:90` `tabCaceria:100` `tabPend:108` `tableroUsar:127`
 
 ## js/juego/intro.js — 10 KB, 114 líneas
 _g: lo guardado_
@@ -1777,9 +1777,9 @@ _lo que hay en un punto de una misión, con su luz ámbar; oculto hasta que toqu
 _instalada: sola, sobre su mesita o colgada del techo_
 `PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:23` `pzBulto:27` `pzSoltar:29` `pzToma:30` `piezasInstalar:31` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
 
-## js/juego/zonas-modos-vista.js — 5 KB, 59 líneas
+## js/juego/zonas-modos-vista.js — 5 KB, 60 líneas
 _lo que pasó; true si era de aquí (la llama zonaSuceso)_
-`ZMV:5` `zmInstalar:9` `ZM_DICE:19` `zmSuceso:20` `zmTexto:27` `updModos:35`
+`ZMV:5` `zmInstalar:10` `ZM_DICE:20` `zmSuceso:21` `zmTexto:28` `updModos:36`
 
 ## js/juego/pendientes-cosas.js — 22 KB, 161 líneas
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_
@@ -1996,9 +1996,9 @@ _qué ropa de ese traje se ganó y cuál tiene elegida_
 _copia de la malla sin los triángulos que cuelgan de esos huesos_
 `VESTIDOR:5` `vacia:10` `percha:17` `limpia:23` `cuelga:24` `pinta:30` `instala:38` `upd:44` `vestidorInstalar:47`
 
-## js/juego/tablero-vista.js — 13 KB, 137 líneas
+## js/juego/tablero-vista.js — 13 KB, 138 líneas
 _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el renglón que cuenta las demás_
-`TABV:5` `TAB_DICE:8` `TABLERO:13` `ficha:19` `dibuja:28` `abrir:38` `cerrar:44` `tabPlano:58` `tableroElige:79` `tableroSuceso:83` `tableroInstalar:89` `tabRenglones:99` `tableroPinta:100` `tableroMapa:114` `updTablero:128`
+`TABV:5` `TAB_DICE:8` `TABLERO:13` `ficha:19` `dibuja:28` `abrir:38` `cerrar:44` `tabPlano:58` `tableroElige:79` `tableroSuceso:83` `tableroInstalar:89` `tabRenglones:99` `tableroPinta:100` `tableroMapa:114` `updTablero:129`
 
 ## js/juego/ahora-vista.js — 4 KB, 44 líneas
 _una misión grande que está aquí mismo manda sobre la que se sigue, si esa queda en otra parte. Una a medias (H_

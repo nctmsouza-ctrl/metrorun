@@ -5,6 +5,7 @@
 const ZMV={mano:null,g:{},t:0,radio:0,frio:false,el:document.createElement("div")};
 ZMV.el.id="zonaModo";ZMV.el.className="votoSala";ZMV.el.hidden=true;ZMV.el.innerHTML="<h3></h3><div><i></i></div><p><b></b><span></span></p><small></small>";stage.append(ZMV.el);
 const [zmTit,zmBarra,zmQue,zmVa,zmNota]=["h3","i","b","span","small"].map(q=>ZMV.el.querySelector(q));
+const zmFrase=t=>t[0]+t.slice(1).toLowerCase(); // los nombres van en mayúsculas en el mapa; en el cuadro, como los demás títulos
 const zmCero=(k,n)=>"●".repeat(k)+"○".repeat(Math.max(0,n-k));
 function zmInstalar(){ // una vez, después de piezasInstalar
   for(const z in ZON_.misiones)ZON_.misiones[z].forEach((M,i)=>M.pasos.forEach((s,n)=>{
@@ -26,10 +27,10 @@ function zmSuceso(e){
 // qué dice el panel: [qué se mide, cómo va, qué hacer]
 function zmTexto(p,s){
   const q=p.q;
-  if(s.modo==="mano")return[s.calla?"Ruido":"Bomba",q.u?s.calla?"Se oye en toda la cuadra":"Subiendo":s.calla?"En silencio":"Se está devolviendo",q.u?"":"Mantén E para seguir"];
-  if(s.modo==="presion"){const n=Math.min(10,Math.floor(q.v*10));return["Presión",zmCero(n,10),q.v>=ZMO_.presion.bota?q.v>0.82?"¡Bota presión ya!":"Ya se puede botar":""];}
-  if(s.modo==="fusible")return["Luz",q.f?"Cortada: se está entibiando":"Enfriando",q.f?"Sube el automático en el tablero de luz":""];
-  const n=ZMO_.gira.rumbos/2;return["Señal",zmCero(q.s,n),q.s===n?"Se oye limpio: no la toques":"Gira la antena de a poco"];
+  if(s.modo==="mano")return[s.calla?"Ruido":"Bomba",q.u?s.calla?"Se oye en toda la cuadra":"Subiendo":s.calla?"En silencio":"Se está devolviendo",q.u?s.calla?"El ruido las llama. Suelta E para parar":"No sueltes E":"Mantén E para seguir"];
+  if(s.modo==="presion"){const n=Math.min(10,Math.floor(q.v*10));return["Presión",zmCero(n,10),q.v>=ZMO_.presion.bota?q.v>0.82?"¡Bota presión ya!":"Ya se puede botar":"Deja que suba. Todavía no la botes"];}
+  if(s.modo==="fusible")return["Luz",q.f?"Cortada: se está entibiando":"Enfriando",q.f?"Sube el automático en el tablero de luz":"No te alejes hasta que enfríe"];
+  const n=ZMO_.gira.rumbos/2;return["Señal",zmCero(q.s,n),q.s===n?"Se oye limpio. No la toques y cuídala":"Gira la antena con E, de a poco"];
 }
 // un cuadro (lo llama updZonasPM)
 function updModos(dt,t){
@@ -40,7 +41,7 @@ function updModos(dt,t){
   const cerca=va&&!st.pm&&!red.duelo&&Math.hypot(st.x-s.x,st.z-s.z)<s.r+6,z=p.z,D=z&&PZA_.lista[z.id],frio=!!(D&&D.fria&&z.e)&&!st.pm;
   if(ZMV.el.hidden===(cerca||frio))ZMV.el.hidden=!(cerca||frio);
   if(cerca){
-    const [a,b,c]=zmTexto(p,s);wT(zmTit,s.nombre);wS(zmBarra,"width",pct(clamp(p.t/s.dura*100,0,100)));wT(zmQue,a);wT(zmVa,b);wT(zmNota,c);
+    const [a,b,c]=zmTexto(p,s);wT(zmTit,zmFrase(s.nombre));wS(zmBarra,"width",pct(clamp(p.t/s.dura*100,0,100)));wT(zmQue,a);wT(zmVa,b);wT(zmNota,c);
     if((ZMV.t-=dt)<0)audDesde(s,()=>{
       ZMV.t=s.modo==="presion"?Math.max(0.16,0.9-0.75*p.q.v):0.5;
       if(s.modo==="mano"&&p.q.u)s.calla?_noiseBurst(0.5,3400,"bandpass",2.2,0.07,2900):sfx("clava",{v:0.35});
@@ -48,7 +49,7 @@ function updModos(dt,t){
       else if(s.modo==="gira")p.q.s===ZMO_.gira.rumbos/2?tone(740,740,0.12,"sine",0.03):_noiseBurst(0.35,1800,"bandpass",0.8,0.045,1500);
     });
   }else if(frio){
-    wT(zmTit,D.nombre);wS(zmBarra,"width",pct(z.fr/D.fria.seg*100));wT(zmQue,"Frío");wT(zmVa,z.fr>0?"Quedan "+Math.ceil(z.fr)+" s":"Se entibió");wT(zmNota,z.fr>0?"Llega antes a la enfermería y rinde más":"Sirve igual, pero rinde menos");
+    wT(zmTit,zmFrase(D.nombre));wS(zmBarra,"width",pct(z.fr/D.fria.seg*100));wT(zmQue,"Frío");wT(zmVa,z.fr>0?"Quedan "+Math.ceil(z.fr)+" s":"Se entibió");wT(zmNota,z.fr>0?"Llega antes a la enfermería y rinde más":"Sirve igual, pero rinde menos");
   }
   // la radio de largo alcance: el parlante se ensucia más rápido mientras más cerca anda una
   if(D&&D.oye&&z.e===1&&z.j===misId(players[0])&&!st.pm&&(ZMV.radio-=dt)<0){

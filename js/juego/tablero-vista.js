@@ -114,11 +114,12 @@ function tableroPinta(){
 function tableroMapa(c,X,Z,grande){
   if(!ciclo.on||red.duelo||introActiva(INT.p))return;
   cazMapa(c,X,Z,grande);
-  const q=TABV.aqui||TABV.sigue;if(!q?.donde)return;
-  const w=c.lineWidth;let x=X(q.donde.x),z=Z(q.donde.z);
+  const q=TABV.aqui||TABV.sigue,zona=!grande&&q&&!q.donde&&/^z:/.test(q.id),D=zona?zonaFaltan().sort((a,b)=>Math.hypot(a.x-st.x,a.z-st.z)-Math.hypot(b.x-st.x,b.z-st.z))[0]:q?.donde;if(!D)return;
+  const w=c.lineWidth;let x=X(D.x),z=Z(D.z);
   if(!grande){ // fuera del minimapa: una punta en el borde, hacia allá
     const d=Math.hypot(x-70,z-70);if(d>1500||conDentro(st))return; // en los túneles las distancias no son las de la calle
     if(d>62){[x,z]=mmBorde(x,z);c.save();c.translate(x,z);c.rotate(Math.atan2(z-70,x-70));c.beginPath();c.moveTo(7,0);c.lineTo(-6,-6.5);c.lineTo(-3,0);c.lineTo(-6,6.5);c.closePath();c.strokeStyle="#000";c.lineWidth=3;c.stroke();c.fillStyle=MAPA.ocre;c.fill();c.restore();return;}
+    if(zona)return; // de cerca ya se ve su punto
   }
   for(const [k,a] of [["#000",grande?6:4],[MAPA.ocre,grande?3:2]]){c.strokeStyle=k;c.lineWidth=a;c.beginPath();c.arc(x,z,grande?13:7,0,6.283);c.stroke();}
   c.strokeStyle="#000";c.lineWidth=w;

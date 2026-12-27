@@ -1,6 +1,6 @@
 /* Metrorunners · js/config-encargos.js — los encargos de Catalina y Nacho: uno a la vez cada uno, en este orden, y una vez por partida.
    Regla: no se pagan con materiales del alijo. Cada uno es una cosa concreta que está en un lugar real, y se consigue de una forma que ningún otro repite (modo; reglas en js/juego/encargos.js).
-     txt: el nombre · pide: lo que dice quien lo encarga · regla: qué hay que hacer, en una frase · halla: lo que dice por radio al tenerlo · trae: lo que hay que llevarle · fin: al recibirlo · da y xp: el pago, al alijo y para toda la sala
+     txt: el nombre · pide: lo que dice quien lo encarga · regla: qué hay que hacer, en una frase, ya en el lugar · cuida: lo que hay que cuidar al traerlo · halla: lo que dice por radio al tenerlo · trae: lo que hay que llevarle · fin: al recibirlo · da y xp: el pago, al alijo y para toda la sala
    Los puntos salen del mapa real y cumplen lo mismo que los de config-zonas.js (tests/zonas.js). Script clásico: va después de config-pendientes.js. */
 "use strict";
 CONFIG.encargos={
@@ -16,7 +16,7 @@ CONFIG.encargos={
     medica:[
       {id:"antibioticos",modo:"rastro",txt:"Los antibióticos de la farmacia",trae:"la caja de antibióticos",da:{antidoto:1,medkit:2},xp:180,
         pide:"Quedaba una caja de antibióticos en la farmacia del mall chico, la que da a la calle. Alguien llegó antes. Vean si dejó alguno.",
-        regla:"Revisen la farmacia y sigan las cajas que se le fueron cayendo.",
+        regla:"Revisen la caja de remedios. Si está vacía, sigan por el suelo las que se cayeron.",
         halla:"¿Tres menos? Entonces alcanzó a darle tres. Tráiganme el resto.",
         fin:"Siete. Con esto salvo a dos. Él quiso salvar a uno, y no está mal.",
         deja:{nombre:"REVISAR LA CAJA",lugar:"la farmacia del mall chico",x:-13.08,y:0.15,z:-79,giro:-1.35},
@@ -35,7 +35,7 @@ CONFIG.encargos={
     mecanico:[
       {id:"bencina",modo:"derrama",txt:"El bidón del tío",trae:"el bidón",da:{herram:1,circuit:8},extra:{bencina:1},xp:200,
         pide:"Mi tío dejó un bidón de bencina en el taller del sur. Está lleno y no tiene tapa. O sea, con calma, compadre.",
-        regla:"Levántenlo y llévenselo a Nacho caminando. No tiene tapa: si corren o saltan, se derrama.",
+        regla:"Levanten el bidón y llévenlo caminando: no tiene tapa.",cuida:"Caminando: si corren o saltan, se derrama.",
         halla:"¡Ese es! Tiene su nombre puesto. Camínenlo despacito, que no queda más.",
         fin:"Mira, todavía huele a micro. Con esto echo a andar el compresor.",poca:"¿Y el resto? Con ese conchito no parte ni un encendedor. En el taller queda para rellenarlo.",
         peso:{nombre:"EL BIDÓN",la:"el bidón de bencina",kg:19,vel:0.82,asa:[0.165,0.13],baja:0},
@@ -49,7 +49,7 @@ CONFIG.encargos={
         tableros:[{id:"0",x:76.45,y:0.2,z:136.6,giro:1.5708},{id:"1",x:76.45,y:0.2,z:142.4,giro:1.5708},{id:"2",x:87.54,y:0.2,z:128.25,giro:-1.5708},{id:"3",x:87.54,y:0.2,z:144.4,giro:-1.5708}]},
       {id:"armas",modo:"clavadas",txt:"Tres armas clavadas",trae:"las tres armas",da:{polvora:8,b9:30},xp:150,
         pide:"A unos runners se les acabaron las balas al sur de la plaza y las usaron de lanza. Las armas quedaron clavadas en ellas. Andan con eso puesto.",
-        regla:"Tres de ellas llevan un arma clavada. Bótenlas y recojan lo que suelten.",
+        regla:"Tres Pesadillas llevan un arma clavada. Bótenlas y recojan lo que suelten.",
         halla:"¿Las tres? Tráiganlas como estén. Dobladas también me sirven.",
         fin:"Esta tiene una marca en la culata. Alguien la cuidaba. Yo la voy a cuidar también.",
         deja:{nombre:"ARMAS CLAVADAS",lugar:"la calle de los puestos, al sur de la plaza",x:92,y:0.15,z:57},
