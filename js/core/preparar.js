@@ -4,7 +4,7 @@
      armar los programas  en paralelo y solo los de lo que llega (prepara), no los de toda la ciudad
    Lo que se prepara no se dibuja hasta que esté: quien llama espera la promesa. Script clásico: va después de render.js. */
 "use strict";
-const PREP={tx:[],n:0,reloj:0,W:null,pide:{},id:0,mundo:0}; // tx: texturas por subir · W: los hilos · mundo: 0 sin empezar, 1 preparando, 2 listo
+const PREP={tx:[],n:0,reloj:0,W:null,pide:{},id:0,mundo:0,post:false}; // tx: texturas por subir · W: los hilos · mundo: 0 sin empezar, 1 preparando, 2 listo · post: ya están los programas del postproceso
 let paused=false,started=false; // en pausa · ya se entró a jugar. Van aquí, y no con el menú: hay mallas que terminan de cargar antes que el resto de los archivos, y preguntan por esto
 const espera_=ms=>new Promise(f=>setTimeout(f,ms));
 
@@ -16,12 +16,17 @@ function prepHilos(){
   try{ // el mismo lector del juego, copiado al hilo: un solo código para los dos
     const cvm="{"+Object.entries(CVM).map(([k,v])=>typeof v==="function"?v.toString():k+":"+JSON.stringify(v)).join(",")+"}";
     const u=URL.createObjectURL(new Blob([`"use strict";const CVM=${cvm},cvmCtx=${cvmCtx};${cvmLector}\n${cvmTriangulos}\n${cvmAbre}\n${cvmBytes}
-onmessage=e=>{const [id,t]=e.data;try{const M=cvmAbre(cvmBytes(t)),L=[M.pos,M.nor,M.uv,M.col,M.si,M.sw,M.ix,...M.lods.map(l=>l.ix),...M.img.map(i=>i.bytes)].filter(Boolean).map(a=>a.buffer);postMessage([id,M],[...new Set(L)]);}catch(q){postMessage([id,null]);}};`],{type:"text/javascript"}));
+const chica=${fotoChicaHilo};
+onmessage=e=>{const [id,t,lado]=e.data;if(lado){chica(t,lado).then(b=>postMessage([id,b]),()=>postMessage([id,null]));return;}try{const M=cvmAbre(cvmBytes(t)),L=[M.pos,M.nor,M.uv,M.col,M.si,M.sw,M.ix,...M.lods.map(l=>l.ix),...M.img.map(i=>i.bytes)].filter(Boolean).map(a=>a.buffer);postMessage([id,M],[...new Set(L)]);}catch(q){postMessage([id,null]);}};`],{type:"text/javascript"}));
     for(let i=0;i<2;i++){const w=new Worker(u);w.onmessage=e=>{const f=PREP.pide[e.data[0]];delete PREP.pide[e.data[0]];if(f)f(e.data[1]);};
       w.onerror=()=>{for(const k in PREP.pide){PREP.pide[k](null);delete PREP.pide[k];}PREP.W=[];};PREP.W.push(w);}
   }catch(e){PREP.W=[];}
   return PREP.W;
 }
+// en el hilo: los colores de una imagen achicada a lado × lado. Leerlos de vuelta espera a la tarjeta; en el juego eran 0,4 s detenidos al entrar
+const fotoChicaHilo=async(url,lado)=>{const b=await createImageBitmap(await(await fetch(url)).blob(),{resizeWidth:lado,resizeHeight:lado,resizeQuality:"high"}),x=new OffscreenCanvas(lado,lado).getContext("2d",{willReadFrequently:true});x.drawImage(b,0,0);b.close();return new Uint8Array(x.getImageData(0,0,lado,lado).data);};
+// null: no se pudo
+function fotoChica(url,lado){const W=prepHilos();if(!W.length||typeof OffscreenCanvas==="undefined")return Promise.resolve(null);return new Promise(f=>{const id=++PREP.id;PREP.pide[id]=f;W[id%W.length].postMessage([id,new URL(url,location.href).href,lado]);});}
 // abre el modelo n fuera del juego. Si no se puede, no pasa nada: glbGeometry lo abre como siempre
 function glbAdelanta(n){
   const W=prepHilos();if(!W.length||GLB_LISTO[n]||!hasModel(n)||/^c_/.test(n))return Promise.resolve(); // c_: es una imagen, no una malla
@@ -77,7 +82,7 @@ async function compilaTramos(S,en){
     do{const q=L.splice(0,3);en(()=>renderer.compile({...nada,traverse:f=>q.forEach(f)},camera,S));}while(L.length&&performance.now()-t<CONFIG.mundo.estrenoMs&&fila()<Q.enFila);
     do await espera_(12);while(fila()>=Q.enFila&&performance.now()-t<Q.topeMs); // topeMs: si la tarjeta no avisa, sigue igual
   }
-  await en(()=>compila(nada,S));puertaAbre(S,S);
+  await en(()=>compila(nada,S));for(const [m,s] of v)for(const k of s)puertaPone(PUERTA.ya,m,k); // solo lo pedido aquí: lo que llegó a la escena mientras tanto tiene su propia espera
 }
 // los programas de o para dibujarlo en S
 const programas=(o,S=scene,tope=15000,aparte=false)=>SIN_DIBUJO?Promise.resolve():Promise.race([conJugador(S,()=>compila(o,S,aparte)),espera_(tope)]); // si la tarjeta no avisa, sigue igual
@@ -104,6 +109,7 @@ function mundoListo(){
   if(PRUEBA){PREP.mundo=2;return true;} // la escena de prueba es chica
   PREP.mundo=1;
   const P=conJugador(scene,postProgramas),T=new Set();scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k of PREP_MAPAS)if(m[k]?.image)T.add(m[k]);});
+  Promise.all(P).then(()=>{PREP.post=true;});
   Promise.race([Promise.all([...P,...[...T].map(t=>texturaSube(t))]).then(()=>compilaTramos(scene,f=>conJugador(scene,f))),espera_(30000)]).catch(e=>console.warn("mundo: "+e.message)).then(()=>{PREP.mundo=2;if($("continueBtn").hidden)introPrecarga();else oficiosPrecarga();}); // sin partida guardada, lo que viene es la intro; con ella, la base
   return false;
 }

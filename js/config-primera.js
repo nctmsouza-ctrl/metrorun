@@ -3,7 +3,7 @@
 "use strict";
 CONFIG.primera = {
   refugio: { pasa: 5, arma: [-0.01, -0.1, 0.03, -0.42, 0.24], cierre: 0.17 }, // donde no se pelea, el arma baja: qué tan rápido · m [x, y, z] y rad [cañón al suelo, hacia adentro] · m más abajo mientras se muestra lo ganado al volver, y frente al regalo del baúl
-  reanima: { ojo: [0.36, 0.88], sobre: 0.06, codo: -0.6, hombro: [0.17, -0.2, 0], hunde: 1.15, cruza: 0.45, vuelve: 9, baja: 0.75 }, // levantando a otro (hunde: cuánto más hondo se ve el empuje · cruza: cuánto se cruzan las dos manos): el ojo a cuánto de su pecho y a qué altura del suelo (m) · sobre: la muñeca sobre su pecho (m) · vuelve, baja: qué tan rápido mira hacia el pecho, y cuánto agacha la vista (rad) · hombro respecto del ojo
+  reanima: { ojo: [0.36, 0.88], sobre: 0.06, codo: -0.6, hombro: [0.17, -0.2, 0], hunde: 1.15, cruza: 0.45, cuello: 0.16, vuelve: 9, baja: 0.75 }, // levantando a otro (hunde: cuánto más hondo se ve el empuje · cruza: cuánto se cruzan las dos manos · cuello: cuánto baja la que le busca el pulso, por m que se corre): el ojo a cuánto de su pecho y a qué altura del suelo (m) · sobre: la muñeca sobre su pecho (m) · vuelve, baja: qué tan rápido mira hacia el pecho, y cuánto agacha la vista (rad) · hombro respecto del ojo
   abatido: { lejos: 0.44, dispar: 0.07, brazada: 0.13, ancho: 0.2, alza: 0.06, palma: 0.05, codo: 0.15, dedos: -0.25, hombro: [0.18, -0.12, 0.02] }, // en el suelo: a cuánto se apoyan las manos por delante del ojo, cuánto va más lejos la derecha si está quieto, cuánto avanza cada brazada, al lado, cuánto se levanta, y la muñeca sobre el suelo (m) · codo: cuánto baja (negativo) · dedos: hacia adentro (positivo) o afuera · hombro respecto del ojo
   cuerpo: {
     corte: 1.23,          // m: desde aquí hacia arriba el cuerpo no se ve (el cuello quedaría pegado al ojo)
@@ -27,9 +27,9 @@ CONFIG.primera = {
     venda: { saca: 0.22, llega: 0.6, suelta: 1.75, fin: 2.2, vueltas: 2 },
     // en el marco del pecho (m; x derecha, y arriba, z atrás). lado: por dónde llega la mano al antebrazo · dedos: hacia dónde apuntan · arma: cuánto se aparta la de la vista
     fp: { cinto: [-0.2, -0.2, -0.12], cintoDedos: [0.25, -0.95, -0.15], lado: [-0.45, 0.85, 0.2], dedos: [0.9, -0.1, -0.4], ancho: 1, sigue: 0.4, arma: { p: [0.02, 0.05, -0.12], r: [0.15, 0.6, -1.15] } },
-    cuerpo: { cinto: [-0.2, -0.27, -0.1], cintoDedos: [0.2, -0.95, -0.2], lado: [-0.35, 0.75, -0.5], dedos: [0.9, -0.2, -0.3], ancho: 0.7, sigue: 0.4, der: [0.06, -0.13, -0.3], derDedos: [-0.55, 0.1, -0.8],
+    cuerpo: { cinto: [-0.2, -0.27, -0.1], cintoDedos: [0.2, -0.95, -0.2], lado: [-0.35, 0.75, -0.5], dedos: [0.9, -0.2, -0.3], ancho: 1, tira: 0.07, sigue: 0.4, der: [0.06, -0.13, -0.3], derDedos: [-0.55, 0.1, -0.8],
       // la venda con un arma larga: la derecha la sostiene derecha, con el cañón arriba (hacia dónde apunta y dónde queda la empuñadura)
-      larga: { p: [0.06, 0.0, -0.37], mira: [-0.28, 0.85, -0.45] },
+      larga: { p: [0.26, 0.12, -0.23], mira: [0.4, 0.92, 0.05] },
       // el inyector va al muslo izquierdo. larga: la derecha aparta el arma hacia su lado · alza: hasta dónde lo levanta · sube, baja: s en que está arriba y en que clava · sale, bota: s después de "suelta" en que lo retira y lo deja caer
       pierna: { larga: { p: [0.2, -0.13, -0.3], mira: [0.12, -0.2, -1] }, alza: [-0.36, 0.2, -0.24], sube: 0.44, espera: 0.5, alto: 0.42, lado: [-0.75, 0, -0.66], dedos: [0.35, -0.15, -0.9], fuera: [-0.46, -0.2, -0.22], sale: 0.16, bota: 0.2 } }
   },
