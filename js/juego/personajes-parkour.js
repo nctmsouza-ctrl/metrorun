@@ -14,7 +14,7 @@ function parkourAnda(s,hv,dt,K){
   va("entra",hv>0.8?1:0,hv>0.8?16:30); // de quieto a inclinado en una décima, no de un cuadro a otro
   va("dobla",piso?clamp(s.turnV*hv*0.03,-0.5,0.5)*2:0,10);
   if(p.aire&&s.onGround&&libre){ // cae corriendo: recibe la pierna que venía adelante y el paso sigue desde ahí
-    const g=clamp(-p.vy/11,0,1);muelleGolpe(p.cae,E.caida*g);
+    const g=clamp(-p.vy/11,0,1);muelleGolpe(p.cae,E.caida*g*1.35);
     if(hv>3){const f=PASO0+(s.lead>0?0:Math.PI);s.phase+=vuelta(f-s.phase);s.pasoN=Math.floor((s.phase+1e-6-PASO0)/Math.PI);p.corre=1;}
   }
   p.aire=!s.onGround;if(!s.onGround)p.vy=s.vy;
