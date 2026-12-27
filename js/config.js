@@ -606,6 +606,8 @@ const CONFIG = {
     golpesPorSegundo: 90, // impactos que acepta por jugador (una escopeta suma sus perdigones en uno)
     xpCompartida: 70,  // m: todos los que estén a esta distancia de un enemigo que muere reciben XP
     silencio: 1,       // s sin noticias de un jugador antes de soltarle las teclas en el servidor
+    vuelve: 60,        // s que se le guarda el lugar a quien se le cortó la conexión, y que su juego pasa intentando volver
+    sinNoticias: 8,    // s sin noticias del servidor antes de dar la conexión por cortada
     separacion: 1.4,   // m entre jugadores al aparecer
     maxPartidas: 8     // partidas a la vez en un mismo servidor
   },
@@ -1248,12 +1250,12 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
   /* ---- Cómo se siente pegar y que te peguen (js/juego/pegada-vista.js y dano-vista.js). Solo dibujo y sonido ---- */
   pelea: {
     /* cuerpo a cuerpo (js/juego/cuerpo-cuerpo.js). Cada arma encadena los suyos en "serie". dano, cad, empuje, aturde: por los del arma · abre: coseno del ángulo que barre (0.35 ancho, 0.8 angosto)
-       largo: m extra de alcance · pesa: cuánto se queda clavado y suena · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] · cp: la cadera [giro, m adelante, m que baja] */
+       largo: m extra de alcance · pesa: cuánto se queda clavado y suena · lado: hacia dónde cruza (-1 izquierda) · da: parte del recorrido en que toca el cuerpo · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] · cp: la cadera [giro, m adelante, m que baja] */
     golpes: {
-      derecha: { dano: 1, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.9, 0.85, 0.35, -0.2, 0, -0.14] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] }, cp: { alza: [-0.5, -0.07, 0.03], pega: [0.45, 0.15, 0.07] } },
-      reves:   { dano: 1, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.72, -0.95, -0.45, 0.04, 0, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] }, cp: { alza: [0.4, -0.05, 0.03], pega: [-0.45, 0.13, 0.06] } },
-      punta:   { dano: 1.25, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] }, cp: { alza: [-0.4, -0.09, 0.05], pega: [0.3, 0.22, 0.08] } },
-      remate:  { dano: 1.6, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-0.78, 0.05, 0, -0.17, -0.05, -0.24] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
+      derecha: { dano: 1, lado: -1, da: 0.52, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.9, 0.85, 0.35, -0.2, 0, -0.14] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] }, cp: { alza: [-0.5, -0.07, 0.03], pega: [0.45, 0.15, 0.07] } },
+      reves:   { dano: 1, lado: 1, da: 0.52, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.72, -0.95, -0.45, 0.04, 0, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] }, cp: { alza: [0.4, -0.05, 0.03], pega: [-0.45, 0.13, 0.06] } },
+      punta:   { dano: 1.25, lado: 0, da: 0.95, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] }, cp: { alza: [-0.4, -0.09, 0.05], pega: [0.3, 0.22, 0.08] } },
+      remate:  { dano: 1.6, lado: 0, da: 0.72, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-0.78, 0.05, 0, -0.17, -0.05, -0.24] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
     },
     carga: { tarda: 0.7, minimo: 0.3, cae: 0.09, dano: [1.3, 2.8] }, // golpe cargado: s hasta el tope con el tubo (las pesadas, más) · lo mínimo que se levanta · s en caer · daño del mínimo al tope
     planta: {          // de pie, apuntando o pegando (personajes-pelea.js). Solo dibujo
@@ -1285,7 +1287,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     pega: {
       fuerte: 0.3, danoFuerte: 55, // golpe fuerte: parte de su vida, o daño
       queja: 0.4,      // probabilidad de que se queje con un golpe chico
-      frena: 0.06, frenaMata: 0.05, clava: 0.05, // s que se quedan clavados la criatura herida, la que muere y el fierro en la mano
+      frena: 0.06, frenaMata: 0.05, clava: 0.075, // s que se quedan clavados la criatura herida, la que muere y el fierro en la mano
       voz: { apretados: 0.92, atrasado: 1.05, balon: 0.72, sirena: 0.98, dearriba: 1.1, jauria: 1.18, manoteo: 1.18, camilla: 0.85, horapunta: 0.5 } // tono de cada una: más bajo, más grave
     }
   },
@@ -1301,6 +1303,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     cabeza: 40,       // lo mismo, en la cabeza
     suerte: 0.85,     // probabilidad de que se suelte (0 = nunca se despedazan)
     brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
+    fierro: 1.7,      // cuánto más se dobla la criatura con un fierro que con una bala de la misma fuerza
     filo: ["machete", "hacha"], // cortan aunque peguen menos
     trozos: 10,       // cuántos quedan a la vez
     dura: 14          // s que quedan en el suelo
@@ -1348,7 +1351,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
     estrenoMs: 8, // ms por cuadro para estrenar piezas en la tarjeta mientras el menú o el negro tapan la calle (js/core/puerta.js)
-    programas: { enFila: 6, topeMs: 3000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera (js/core/preparar.js)
+    programas: { enFila: 6, topeMs: 3000, genteMs: 60000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera, y cuánto se espera a que esté entera la gente (js/core/preparar.js)
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
     luzLineal: { aire: 1.5, luces: { relleno: 0.75, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8 },
     colorNiebla: 0x0b1622,

@@ -314,7 +314,7 @@ function dispararArma(j,id,dir,op={}){
       if(s.cab*2>s.n)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
     }
   }
-  if(a.mun&&!a.vel){fogon.position.set(bx,by,bz);fogon.scale.setScalar((a.perdigones?1.3:a.retro>0.03?1.2:0.7)*(a.sordo?0.35:1));fogon.material.rotation=Math.random()*6.283;fogon.visible=true;fogonT=0.045;if(typeof FXT!=="undefined")FXT.tiro(a,bx,by,bz,dir,id,!!j.local);}
+  if(a.mun&&!a.vel){fogon.position.set(bx,by,bz);fogon.scale.setScalar((a.perdigones?0.95:a.retro>0.03?0.9:0.6)*(a.sordo?0.35:1));fogon.material.rotation=Math.random()*6.283;fogon.visible=true;fogonT=0.045;if(typeof FXT!=="undefined")FXT.tiro(a,bx,by,bz,dir,id,!!j.local);}
   else if(!a.recupera&&!a.lanza)puff(bx,by,bz,2,0xd5d9d6,0.8,0.5,2,0.2);
   emitNoise(ox,oz,a.ruido,"shot");
   return true;
