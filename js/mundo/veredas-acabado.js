@@ -31,9 +31,12 @@ float bar=smoothstep(.56,.76,vrN(vrM*.21+11.)*.65+vrN(vrM*1.3+3.)*.25+vrN(vrM*5.
 if(b>.91){vec2 d=vec2(cos(a*6.28),sin(a*6.28));float q=abs(dot(vrF,d)+(vrN(vrM*9.)-.5)*.22);diffuseColor.rgb*=1.-.7*(1.-smoothstep(.008,.03+fw*1.5,q))*.02/(.02+fw);}
 // parches de cemento de los arreglos, cada uno tapa varios pastelones; y pastelones que se sacaron: queda el hoyo de tierra, con sombra en dos bordes
 vec2 pC=floor(vrC/vec2(6.,5.)),pF=vrC-pC*vec2(6.,5.)+vrF+.5,p0=floor(vec2(vrH(pC+5.1),vrH(pC+8.7))*2.),p1=p0+2.+floor(vec2(vrH(pC+2.3),vrH(pC+3.9))*2.99),pD=min(pF-p0,p1-pF);
-float pa=step(.8,vrH(pC+31.7))*smoothstep(-.02,.05,min(pD.x,pD.y)+(vrN(vrM*7.)-.5)*.16);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.73,.69)*(.7+.36*vrN(vrM*1.1+4.)+.2*vrN(vrM*17.)),pa*.95);
+float pa=step(.8,vrH(pC+31.7))*smoothstep(-.02,.05,min(pD.x,pD.y)+(vrN(vrM*7.)-.5)*.16);// cemento platachado a mano: grano fino, pasadas de llana, fisuras y un canto oscuro donde se separó del pastelón
+float cg=(vrN(vrM*vec2(150.,170.))-.5)*(1.-smoothstep(.002,.008,fw))*.5+(vrN(vrM*48.)-.5)*(1.-smoothstep(.006,.025,fw))*.34,cl=vrN(vec2(dot(vrM,vec2(.8,.6))*3.,dot(vrM,vec2(-.6,.8))*34.)+vrN(vrM*1.7)*6.)-.5;
+vec3 ct=texture2D(uTriz,vrM*.31+pC*.37).rgb;float cb=smoothstep(.0,.05,min(pD.x,pD.y)+(vrN(vrM*7.)-.5)*.16)-smoothstep(.05,.13+fw,min(pD.x,pD.y)+(vrN(vrM*7.)-.5)*.16);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.605,.565)*(.72+.42*vrN(vrM*.8+4.)+cg+cl*.13*(1.-smoothstep(.01,.04,fw)))*(1.-.65*clamp(ct.r*.7+smoothstep(.25,.8,ct.g),0.,1.))*(1.-.45*max(cb,0.)),pa);
 float su=step(.9,vrH(vrC+51.9)-.14*step(vrN(vrC*.23+7.),.56))*(1.-pa),bo=min(.5-abs(vrF.x),.5-abs(vrF.y)),so=smoothstep(.0,.16,min(vrF.x+.5,vrF.y+.5));
-diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.42,.33)*(.55+.4*vrN(vrM*3.1+6.)+.4*vrN(vrM*23.))*(.35+.65*so),su*smoothstep(.02,.05,bo+(vrN(vrM*13.)-.5)*.05));vrLiso=max(pa*.95,ll*.6);
+diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.33,.29,.235),vec3(.5,.47,.42),step(.8,vrN(vrM*31.)))*(.5+.25*vrN(vrM*3.1+6.)+.35*vrN(vrM*27.)+.5*(vrN(vrM*90.)-.2))*(.35+.65*so),su*smoothstep(.02,.05,bo+(vrN(vrM*13.)-.5)*.05));vrLiso=max(pa,ll*.6);
 float g=vrN(vrM*.16)*.6+vrN(vrM*.7+9.)*.4;diffuseColor.rgb*=mix(1.12,.62,smoothstep(.42,.8,g));
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.86,.58),smoothstep(.62,.85,vrN(vrM*.33+40.))*.35);
 float pz=vrN(vrM*.23+140.)*.55+vrN(vrM*.8+33.)*.3+vrN(vrM*2.9+9.)*.15+jn*.05-(vL-.5)*.06,pl=smoothstep(.994,.9992,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
@@ -47,11 +50,14 @@ const VR_GL_TIE=`float a=vrN(vrM*.13)*.55+vrN(vrM*.9+5.)*.45;diffuseColor.rgb*=m
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.98,.6),smoothstep(.58,.74,vrN(vrM*.3+70.))*.7);
 vrMoja=smoothstep(.42,.2,a)*.35;vrInc=vec2(vrN(vrM*1.1)-.5,vrN(vrM*1.1+31.)-.5)*.28;`;
 // solera: cada bloque con su tono y los cantos comidos. En la cuneta (v bajo .14) se junta barro que tapa la zarpa a tramos, y trepa por la cara con musgo
-const VR_GL_SOL=`float a=vrH(vec2(floor(vrM.x),3.)),v=vUv.y;diffuseColor.rgb*=.74+.4*a;diffuseColor.rgb*=.8+.36*vrN(vrM*.6);
+const VR_GL_SOL=`float a=vrH(vec2(floor(vrM.x),3.)),v=vUv.y,vm=v<.14?v*3.:.42+(v-.14)*.45;vec2 sm=vec2(vrM.x,vm);
+if(v<.012+.06*(vrN(sm*3.7)*.6+vrN(sm*vec2(17.,3.))*.4))discard; // la zarpa se pierde en el asfalto con la orilla comida, no en una raya recta
+diffuseColor.rgb*=.74+.4*a;diffuseColor.rgb*=.8+.36*vrN(vrM*.6);
 float sa=smoothstep(.62,.7,vrN(vec2(vrM.x*7.,v*9.))*.6+vrN(vec2(vrM.x*23.,v*31.))*.4+.14*(1.-smoothstep(.0,.1,abs(v-.57)))-.08*step(.3,a))*step(.2,v);
 diffuseColor.rgb*=1.-sa*(.2+.3*vrN(vec2(vrM.x*46.,v*40.)));
-float su=vrN(vec2(vrM.x*.8,7.))*.6+vrN(vec2(vrM.x*3.1,v*3.))*.4,ba=1.-smoothstep(.04,.2+.34*su,v+(vrN(vec2(vrM.x*13.,v*21.))-.5)*.16);
-vec3 lo=mix(vec3(.21,.175,.125),vec3(.15,.165,.08),smoothstep(.5,.72,vrN(vec2(vrM.x*.7+40.,v*3.))))*(.65+.7*vrN(vec2(vrM.x*31.,v*27.)));
+// medido en metros: con la v de la textura el barro de la cuneta salía estirado, como tablas
+float cu=1.-step(.14,v),su=vrN(vec2(vrM.x*.8,7.))*.6+vrN(sm*3.1)*.4,ba=max(1.-smoothstep(.04,.2+.34*su,v+(vrN(sm*13.)-.5)*.16),cu*smoothstep(.3,.6,vrN(sm*2.3+9.)*.6+vrN(sm*8.)*.4));
+vec3 lo=mix(vec3(.2,.178,.145),vec3(.15,.165,.09),smoothstep(.5,.72,vrN(sm*vec2(.7,1.4)+40.)))*(.6+.35*vrN(sm*29.)+.45*vrN(sm*83.));
 diffuseColor.rgb=mix(diffuseColor.rgb,lo,ba*smoothstep(.2,.55,su)*.8);vrLiso=ba*.5;vrMoja=ba*.15;`;
 // calzada: paños de distinta edad, trizaduras en malla, aceite y charcos anchos
 const VR_GL_ASF=`float l0=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv*.37+.21).rgb*diffuse,.35);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv,4.).rgb*diffuse,.6);
@@ -60,14 +66,17 @@ diffuseColor.rgb*=.84+.3*a;diffuseColor.rgb*=mix(1.2,.72,smoothstep(.3,.75,n));
 // trizaduras de foto (img/tex/suelos/trizaduras.jpg): malla de trozos en los paños malos, grietas largas en los demás; dos giros para que no se repitan
 vec3 t1=texture2D(uTriz,vrM*.21).rgb,t2=texture2D(uTriz,vec2(vrM.y,-vrM.x)*.13+.37).rgb;
 float gr=clamp(t1.r*smoothstep(.45,.57,vrN(vrM*.17+90.))*1.3+t2.r*smoothstep(.53,.63,vrN(vrM*.09+30.))+smoothstep(.25,.8,t2.g)*smoothstep(.42,.6,vrN(vrM*.12+50.)),0.,1.);diffuseColor.rgb*=1.-.72*gr;
+// grietas selladas con brea: cordones negros, lisos, de unos 5 cm, que serpentean por los paños más viejos
+float bq=vrN(vrM*.19+63.)*.72+vrN(vrM*.9+12.)*.2+vrN(vrM*4.3)*.08-.5,bw=length(fwidth(vrM)),bd=abs(bq)*bw/max(length(vec2(dFdx(bq),dFdy(bq))),1e-5),br=(1.-smoothstep(.022,.034+bw,bd+(vrN(vrM*9.)-.5)*.02))*smoothstep(.4,.47,vrN(vrM*.045+17.)*.7+vrN(vrM*.2+3.)*.3)*(.05/(.05+bw));
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.018,.02),br*.85);
 // donde está partida se junta tierra
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.1,.075),smoothstep(.55,.85,vrN(vrM*.17+90.)*.7+vrN(vrM*1.9)*.3)*.4);
 // agua empozada: llena lo hundido y deja afuera las piedras; alrededor, un ruedo mojado y oscuro. En pendiente no se junta
 float vL=dot(texture2D(map,vUv).rgb,vec3(.333)),pz=vrN(vrM*.17+140.)*.55+vrN(vrM*.61+33.)*.3+vrN(vrM*2.3+9.)*.15-(vL-.5)*.05+gr*.03,pl=smoothstep(.994,.9992,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
 vrAg=smoothstep(VR_AGUA,VR_AGUA+.045,pz)*pl;float hum=smoothstep(VR_AGUA-.17,VR_AGUA+.01,pz)*pl;diffuseColor.rgb*=1.-.42*hum-.23*vrAg;
 // lo húmedo tiene los poros llenos: se alisa y brilla parejo. Con el relieve entero, cada piedra daba un destello y de lejos se veía grano blanco y negro
-vrLiso=max(hum*.8,smoothstep(4.,24.,length(vViewPosition))*.55);
-vrMoja=hum*hum*.4-.2*(1.-hum)-gr*.2*(1.-hum);vrInc=vec2(vrN(vrM*.8)-.5,vrN(vrM*.8+31.)-.5)*.05;`;
+vrLiso=max(max(hum*.8,br*.85),smoothstep(4.,24.,length(vViewPosition))*.55);
+vrMoja=br*.3+hum*hum*.4-.2*(1.-hum)-gr*.2*(1.-hum);vrInc=vec2(vrN(vrM*.8)-.5,vrN(vrM*.8+31.)-.5)*.05;`;
 // pisos de la plaza (agregado y pastelón pardo): polvo y barro a manchones, regueros, grietas de foto y agua en lo plano. Sin esto, al sol se veían blancos y parejos
 const VR_GL_PLA=`float vL=dot(texture2D(map,vUv).rgb,vec3(.333)),g=vrN(vrM*.13+5.)*.55+vrN(vrM*.55+9.)*.3+vrN(vrM*2.1)*.15,l=dot(diffuseColor.rgb,vec3(.33));
 diffuseColor.rgb*=mix(.96,.5,smoothstep(.36,.68,g));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.25,.18)*(.5+l),smoothstep(.55,.75,vrN(vrM*.21+70.)*.7+vrN(vrM*1.7+3.)*.3)*.6);
