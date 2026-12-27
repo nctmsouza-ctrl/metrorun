@@ -66,12 +66,14 @@ function cabezaAros(g,id){
 }
 // pañuelos: venían para un cuello más angosto y por la nuca se hundían en la piel, con el nudo en el aire. Donde quedan adentro salen, con su grosor
 function cabezaPanuelo(g,id){
-  const u=g.userData.cabeza;if(!u)return;const viejo=CARAS_TABLA[id][0],P=g.attributes.position.array,C=g.attributes.cvCara.array,R=_trajePartes(g),H=g.userData.huesos,si=g.attributes.skinIndex.array,y0=corteCentro(id).y-0.18,Z=new Map(),NA=60,NB=40,L=[];
-  for(const i of new Set(g.index.array)){if(i>=u.desde){const w=C[i*4+3];if((w===3||w===10)&&P[i*3+2]>-0.02)L.push(i);continue;}const h=H[si[i*4]];if(i<viejo||h!=="head"&&h!=="neck")continue;const k=R(i);(Z.get(k)||Z.set(k,[]).get(k)).push(i);}
+  const u=g.userData.cabeza;if(!u)return;const viejo=CARAS_TABLA[id][0],P=g.attributes.position.array,C=g.attributes.cvCara.array,R=_trajePartes(g),H=g.userData.huesos,si=g.attributes.skinIndex.array,y0=corteCentro(id).y-0.18,Z=new Map(),Y=new Map(),NA=60,NB=40,L=[];
+  for(const i of new Set(g.index.array)){if(i>=u.desde){const w=C[i*4+3];if((w===3||w===10)&&P[i*3+2]>-0.02)L.push(i);continue;}const h=H[si[i*4]];if(i<viejo||P[i*3+1]<y0-0.12)continue;const k=R(i);if(h!=="head"&&h!=="neck"){(Y.get(k)||Y.set(k,[]).get(k)).push(i);continue;}(Z.get(k)||Z.set(k,[]).get(k)).push(i);}
   const cas=i=>{const x=P[i*3],z=P[i*3+2],b=(P[i*3+1]-y0)/0.005|0;return b<0||b>=NB?null:[(Math.atan2(x,z)/6.2832+0.5)*NA%NA|0,b,Math.hypot(x,z)];};
   // lo más afuera de cada casilla (dirección y altura)
   const llena=(L,e0)=>{const T=new Float32Array(NA*NB);for(const i of L){const c=cas(i);if(!c)continue;for(let e=-e0;e<=e0;e++)for(let f=-e0;f<=e0;f++){const y=c[1]+f;if(y>=0&&y<NB){const k=(c[0]+e+NA)%NA+y*NA;T[k]=Math.max(T[k],c[2]);}}}return T;};
   let piel=null;
+  // cuellos y pañuelos que rodean el cuello: gorroFino los redondea
+  for(const k of new Set([...Z.keys(),...Y.keys()])){const V=[...Z.get(k)||[],...Y.get(k)||[]],m=(e,f)=>V.reduce((t,i)=>f(t,P[i*3+e]),f===Math.min?9:-9),mi=Math.min,ma=Math.max;if(V.length>60&&V.length<4000&&m(1,ma)<y0+0.19&&m(1,ma)>y0+0.03&&m(1,mi)>y0-0.115&&m(0,ma)-m(0,mi)>0.15&&m(0,ma)-m(0,mi)<0.3&&m(2,mi)<-0.05&&m(2,ma)>0.04)(u.telas||(u.telas=[])).push(...V);}
   for(const V of Z.values()){const a=[9,9,9],b=[-9,-9,-9];for(const i of V)for(let e=0;e<3;e++){a[e]=Math.min(a[e],P[i*3+e]);b[e]=Math.max(b[e],P[i*3+e]);}
     if(b[0]-a[0]<0.17||a[2]>-0.1||b[2]<0.08||a[1]>y0+0.04||b[1]<y0+0.12||b[1]>y0+0.19)continue; // solo lo que tapa la boca y da la vuelta
     piel=piel||llena(L,2);const tela=llena(V,1),F=new Float32Array(NA*NB);for(let k=0;k<F.length;k++)if(tela[k]&&piel[k])F[k]=clamp(piel[k]+0.006-tela[k],0,0.05);

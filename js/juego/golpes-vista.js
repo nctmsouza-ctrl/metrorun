@@ -96,7 +96,7 @@ const GOLPE=(function(){
     const V=K.V,P=PESP[e.pes.k],g=m.gol||(m.gol={s:{},L:{},c:[0,0,0,0,0,0],tarde:[],ac:0,t,sig:0}),c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),q=m.tec>0.5?-1:1,lx=(_c.x*c-_c.z*s)*q,lz=_c.x*s+_c.z*c;
     const lado=clamp(((RES.w.x-e.x)*c-(RES.w.z-e.z)*s)*q*5,-1,1); // de qué lado del cuerpo entró: 1 y -1, los hombros
     let b=K.h[V.nom[i]],n=0,lim=-1;for(let a=b;a&&a!==K.raiz&&lim<0;a=a.parent){const h=V.nom[K.B.indexOf(a)];lim=P.L.findIndex(L=>L.includes(h));}
-    if(lim>=0){const L=g.L[lim]||(g.L[lim]=[0,0,0,0,0,0,0]);L[3]+=lx*F*3.4;L[4]+=F*1.1;L[5]+=lz*F*3.4;L[6]+=w;const pata=P.L[lim][3]!==null;if(pata)g.c[5]-=F*0.9;if(bala)miembro(e,g,L,P.pecho,pata,lado,F);} // brazo: la mano se le va · pierna: se le hunde ese lado
+    if(lim>=0){const L=g.L[lim]||(g.L[lim]=[0,0,0,0,0,0,0]);L[3]+=lx*F*3.4;L[4]+=F*1.1;L[5]+=lz*F*3.4;L[6]+=w;const pata=P.L[lim][3]!==null;if(pata){g.c[5]-=F*0.9;const C=S.cojea,d=C.dura*Math.min(1.5,F);if(g.coj&&g.coj.i===lim)g.coj.t=Math.min(C.tope,g.coj.t+d);else g.coj={i:lim,t:d,w:0,k:0};}if(bala)miembro(e,g,L,P.pecho,pata,lado,F);} // brazo: la mano se le va · pierna: se le hunde ese lado
     else for(let k=1;b&&b!==K.raiz&&n<4;b=b.parent){const h=V.nom[K.B.indexOf(b)];if(!h||h[0]==="x")continue;
       const r=g.s[h]||(g.s[h]=[0,0,0,0,0,0]);r[3]+=lz*F*4.6*k;r[5]-=lx*F*4.6*k;r[4]+=(Math.random()-0.5)*F*3*k;if(bala&&!seco)latigo(e,r,h,lz*F,-lx*F,F,n,lado);k*=0.5;n++;}
     const junto=lim<0&&e.pes.k==="apretados"?tres(g,V.nom[i],lx,lz,F,seco):1; // de los tres, se dobla el que recibió y a los otros los arrastra
@@ -144,11 +144,19 @@ const GOLPE=(function(){
   function pose(e,m,h,P,dt){
     const g=m.gol;if(!g)return;dt=Math.min(dt,1/30);
     for(let i=g.tarde.length-1;i>=0;i--){const d=g.tarde[i];if((d.t-=dt)>0)continue;const r=g.s[d.b]||(g.s[d.b]=[0,0,0,0,0,0]);for(let j=0;j<3;j++)r[j+3]+=d.v[j];g.tarde.splice(i,1);}
-    if(g.bl>0)g.bl-=dt;if(g.du)encoge(e,m,g,h,P,dt);
+    if(g.bl>0)g.bl-=dt;if(g.du)encoge(e,m,g,h,P,dt);if(g.coj)renguea(e,m,g,h,P,dt);
     for(const b in g.s){const r=g.s[b];for(let j=0;j<3;j++)paso(r,j,g.bl>0?95:190,g.bl>0?12:15,dt,g.bl>0?S.fuerte:0.6);const o=h[b].rotation;o.x+=r[0];o.y+=r[1];o.z+=r[2];}
     for(const i in g.L)for(let j=0;j<3;j++)paso(g.L[i],j,150,14,dt,0.5);
     const c=g.c,R=h[P.raiz];paso(c,0,48,8,dt,0.55);paso(c,1,48,8,dt,0.55);paso(c,2,70,11,dt,0.3);R.rotation.x+=c[0];R.rotation.z+=c[1];R.position.y+=c[2]-0.1*Math.min(1,Math.hypot(c[0],c[1])*2);R.position.z+=c[0]*0.45;R.position.x-=c[1]*0.45;
   }
+  // pierna herida: cada vez que la apoya se hunde sobre ella y el tronco se le va para ese lado; la carga poco rato y la arrastra (pesPie)
+  function renguea(e,m,g,h,P,dt){
+    const o=g.coj,C=S.cojea;o.t-=dt;if(o.t<=0){g.coj=null;return;}
+    const an=Math.min(1,m.va/0.6),f=m.pies[o.i],q=1-Math.exp(-14*dt),r=1-Math.exp(-(14+4*m.va)*dt);o.k+=(Math.min(1,o.t/C.sana)*(e.pes.acc==="anda"?1:C.enAtaque)*(m.trepc>0.4||m.tec>0.5?0:1)-o.k)*q;o.w+=((f.s<0?0.35+0.65*an:0)-o.w)*r;
+    const R=h[P.raiz],[x,y]=m.K.V.ori[P.L[o.i][0]],a=o.k*o.w*(P.L.filter(l=>l[3]!==null).length===4?C.cuatro:1);R.position.y-=C.baja*y*a;R.rotation.z-=Math.sign(x)*C.ladea*a;h[P.pecho].rotation.x-=C.dobla*a;
+  }
+  // cuánto cojea de la pata i: 0 a 1
+  const coja=(m,i)=>{const o=m.gol&&m.gol.coj;return o&&o.i===i?o.k:0;};
   const mano=(m,i,v)=>{const L=m.gol&&m.gol.L[i];if(L){v.x+=L[0];v.y+=L[1];v.z+=L[2];}const d=m.gol&&m.gol.du;if(d&&d.br===i&&d.q)v.lerp(d.v,0.85*d.q);};
   function jefeDobla(e,m,F,w,hueso){
     const c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),lx=_c.x*c-_c.z*s,lz=_c.x*s+_c.z*c,R=m.res,em=(k,v)=>{if(R[k])R[k].v+=v;};
@@ -260,5 +268,5 @@ const GOLPE=(function(){
         const k=clamp(b.t/0.8,0,1)*clamp((b.p.distanceTo(camera.position)-0.5)/1.2,0,1);mP.setMatrixAt(i,k>0?_M.compose(b.p,b.q,_p.copy(b.s).multiplyScalar(k)):_0);}
       mP.instanceMatrix.needsUpdate=true;}
   }
-  return {da,empuja,repone,endereza,pose,mano,muere,arranca,mocho,mochoCaido,upd,trozos,_:{PZ,CORTE,RES,suelta,corteDe}};
+  return {da,empuja,repone,endereza,pose,mano,coja,muere,arranca,mocho,mochoCaido,upd,trozos,_:{PZ,CORTE,RES,suelta,corteDe}};
 })();
