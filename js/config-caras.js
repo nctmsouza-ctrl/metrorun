@@ -6,6 +6,7 @@
 "use strict";
 CONFIG.caras={
   bigote:{hebras:1500,medio:0.034,largo:[0.010,0.018],ancho:0.0028,alza:0.0032}, // hebras, hasta dónde llega a cada lado y medidas (m), cuánto se levanta de la piel
+  cejas:{hebras:340,largo:[0.0055,0.0095],ancho:0.0008,hilos:0.016,alza:0.0008}, // hebras de las dos cejas, largo y ancho (m), qué trozo del dibujo de pelos toma cada una y cuánto se despegan de la piel
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
   junta:0.92, // cuánto se cierran los labios en reposo
   pano:{sube:0.012,ancho:0.45,aire:0.007,cae:0.085,baja:0.007,ruedo:0.0024}, // pañuelo sobre la nariz: cuánto pasa de la punta (m), ancho de esa subida (rad), separación de la piel y hasta qué distancia del borde va pegado (más abajo cuelga suelto) · baja: cuánto cae el borde en los pómulos · ruedo: grueso del doblez del borde
