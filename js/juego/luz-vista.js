@@ -32,7 +32,7 @@ function luzSuceso(e){
     else if(enRed)toast("VOTASTE · LUZ A LA "+LUZ_DA[e.id][0],"#9dffc9",true);
     return false;
   }
-  if(e.t==="luz"){sfx("boom");toast("LUZ A LA "+LUZ_DA[e.id][0]+(e.id==="torre"?" · ADENTRO EL AIRE ES LIMPIO":" · DE NOCHE VAN A VENIR MENOS"),"#83ffd7",true);}
+  if(e.t==="luz"){avzBajo("clang",AVZ.C.tablero,90);avzBajo("zumbido",AVZ.C.tablero,90,1.6);toast("LUZ A LA "+LUZ_DA[e.id][0]+(e.id==="torre"?" · ADENTRO EL AIRE ES LIMPIO":" · DE NOCHE VAN A VENIR MENOS"),"#83ffd7",true);rubenAsigna();}
   else LUZV.prende=ENF_PRENDE; // enfermeria: quien esté en la calle la ve encenderse cuando baje
   return true;
 }
@@ -67,9 +67,9 @@ function enfLuz(dt){
   const E=LUZV.enf||(LUZV.enf={p:l.position.clone(),d:l.distance,col:l.color.clone(),lin:enfLinterna(l)});
   let con=pmLuz();
   if(LUZV.prende>0){
-    if(LUZV.prende===ENF_PRENDE)sfx("clang");
+    if(LUZV.prende===ENF_PRENDE)sfxEn("clang",E.p,40);
     LUZV.prende-=dt;const t=LUZV.prende;con=t<0.5||Math.sin(t*41)+Math.sin(t*17)>0.7;
-    if(con!==LUZV.va&&t>0.5)sfx("chispa",{v:0.35});
+    if(con!==LUZV.va&&t>0.5)sfxEn("chispa",E.p,40,0.5);
     if(t<=0){
       if(oficioEsta("medica"))oficioDice("medica",OFI_.medica.conLuz);
       if(rubenCampana())rubenDice("luz_vuelta");rubenAsigna();

@@ -87,8 +87,8 @@ function senTermina(fin){
   // lo que alcanzó a pedir y no se ha oído, ya no se oye: en cuanto la sueltan se queda callado
   RADIO.cola=RADIO.cola.filter(q=>q.quien!=="RUBÉN"&&q.quien!=="SEÑAL");if(RADIO.va&&(RADIO.va.quien==="RUBÉN"||RADIO.va.quien==="SEÑAL"))radioAbrir(null);
   if(enMetro(players[0]))return;
-  if(fin==="agota"){const A=SEN_.antena;sfx("chispa",{v:1.4});_noiseBurst(0.7,700,"lowpass",0.9,0.16,90);puff(A.x-0.55,A.y+0.4,A.z-0.35,26,0xffc070,4,4,9,0.5,CHISPA);puff(A.x-0.55,A.y+0.5,A.z-0.35,14,0x3a3632,0.8,1.6,-0.4,2.4);}
-  else sfx("cruje",{v:0.5});
+  if(fin==="agota"){const A=SEN_.antena;sfxEn("chispa",A,90,1.4);audEn(A,90,v=>_noiseBurst(0.7,700,"lowpass",0.9,0.16*v,90));puff(A.x-0.55,A.y+0.4,A.z-0.35,26,0xffc070,4,4,9,0.5,CHISPA);puff(A.x-0.55,A.y+0.5,A.z-0.35,14,0x3a3632,0.8,1.6,-0.4,2.4);}
+  else sfxEn("cruje",SEN_.antena,60,0.7);
   setTimeout(()=>{if(senCorre())rubenDice("se_"+(fin||"suelta"),true);},2200);
 }
 
@@ -281,7 +281,7 @@ function updSenal(dt){
       const b=on||p.hay&&t%0.5<0.3;G.led.color.setHex(on?0x5dffa0:b?0xffb347:0x3a1008);G.halo.visible=on||p.hay;G.halo.material.opacity=on?0.6+0.3*Math.sin(t*3):0.35+0.5*p.carga;G.cart.visible=!SEN.cart;
       if(cerca&&st.y>50&&!paused&&(SEN.viento-=dt)<=0){SEN.viento=2.2+Math.random()*1.6;_noiseBurst(2.6,260+Math.random()*160,"bandpass",0.8,0.05,140);}
       if(p.hay&&!paused&&p.agu>0&&(st.shake||0)<0.05)st.shake=0.02+0.05*p.agu/SEN_.aguanta.dura;
-      if(p.hay&&!paused&&(SEN.pita-=dt)<=0){SEN.pita=lerp(1.1,0.3,p.carga);tone(560+500*p.carga,560+520*p.carga,0.07,"sine",0.035);if(Math.random()<0.4)_noiseBurst(0.2,1900,"bandpass",2,0.035,1200);}
+      if(p.hay&&!paused&&(SEN.pita-=dt)<=0){SEN.pita=lerp(1.1,0.3,p.carga);audEn(SEN_.antena,40,v=>{tone(560+500*p.carga,560+520*p.carga,0.07,"sine",0.035*v);if(Math.random()<0.4)_noiseBurst(0.2,1900,"bandpass",2,0.035*v,1200);});}
     }
   }
   if(metro){if(G.calle)senCalleVe({...p,fase:-1},t);senElisa(p,dt);return;}

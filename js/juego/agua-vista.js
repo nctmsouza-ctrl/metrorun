@@ -88,14 +88,14 @@ function aguaCasa(dt){
   if(con&&cerca&&!AGV.casa&&!aguaVio("casa")&&oficioEsta("medica")){AGV.casa=0.01;AGV.dicho=0;aguaMarca("casa");}
   if(AGV.casa>0){ // ella se lava las manos y no dice nada
     const a=AGV.casa+=dt;
-    if(AGV.dicho<1&&a>7){AGV.dicho=1;tone(41,47,5,"sawtooth",0.05);tone(62,70,5,"sine",0.05);_noiseBurst(4.5,140,"lowpass",0.8,0.09,90);} // un motor, muy lejos, por las cañerías
+    if(AGV.dicho<1&&a>7){AGV.dicho=1;audDesde(L,()=>{tone(41,47,5,"sawtooth",0.05);tone(62,70,5,"sine",0.05);_noiseBurst(4.5,140,"lowpass",0.8,0.09,90);},5.5);} // un motor, muy lejos, por las cañerías
     if(AGV.dicho<2&&a>12.5){AGV.dicho=2;if(!don)oficioDice("medica","Alcanzó para llenar los bidones. Después se cortó.");rubenDice("ag_motor",true);}
     if(AGV.dicho<3&&a>17){AGV.dicho=3;sfx("radio");sfx("radio");} // sube la radio
     if(a>26)AGV.casa=-1;
   }
   const seca=LIN_ON&&LIN.p.abierta&&LIN.p.fase<LIN_F.hecha&&AGV.casa<=0; // sin luz la bomba se para, hasta «La línea»
   m.chorro.visible=!seca&&don&&(AGV.casa>0||cerca)||!don&&AGV.casa>0&&AGV.casa<9;
-  if(m.chorro.visible&&(AGV.gota-=dt)<0){AGV.gota=0.32;const d=Math.hypot(st.x-L.x,st.z-L.z);_noiseBurst(0.42,1900,"bandpass",0.7,0.028*clamp(1-d/14,0,1),1500);}
+  if(m.chorro.visible&&(AGV.gota-=dt)<0){AGV.gota=0.32;const d=Math.hypot(st.x-L.x,st.z-L.z);if(d<14)audDesde(L,()=>_noiseBurst(0.42,1900,"bandpass",0.7,0.028*(1-d/14),1500));}
 }
 
 /* ---- lo que pasa abajo y arriba (lo llama evContar) ---- */
