@@ -48,7 +48,7 @@ const AGARRE=(()=>{
     bolsillo:[-0.06,0.11,-0.07], // dónde apoya la culata respecto del hombro derecho
     POLO:{R:nor([0.8,-0.55,0.2]),L:nor([-0.8,-0.55,0.2]),apR:nor([0.85,-0.5,0.1]),apL:nor([0.3,-0.95,0.1]),fpL:nor([-0.9,-0.45,0.1])},
     /* primera persona: dónde quedan el pecho y los hombros respecto de la cámara (los hombros se adelantan: es el truco de siempre para que los brazos alcancen) */
-    FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2],dL:[-0.24,-0.34,0.16],uR:nor([0.3,0.9,-0.1]).toArray(),uL:nor([-0.3,0.9,-0.1]).toArray(),sigue:0.4,codo:[0.34,-0.62,0.05],
+    FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2],dL:[-0.24,-0.34,0.16],uR:nor([0.3,0.9,-0.1]).toArray(),uL:nor([-0.3,0.9,-0.1]).toArray(),sigue:0.9,codo:[0.34,-0.62,0.05],
       // manga: radio (m) de la manga a medio brazo, vista de cerca, y el de quien es más corpulento · puno: el del puño · baja: entre qué cabeceos (rad) el brazo izquierdo pasa del hombro adelantado al de verdad (bajaG: con un fierro) · saleHombro: cuánto se abre y se adelanta ese hombro al cruzar el brazo (m) · giro: lo más rápido que da vuelta el codo (rad/s)
       manga:0.056,mangas:{ingeniero:0.064,atleta:0.06,veterinario:0.06,trabajador:0.06},puno:0.053,baja:[0.4,0.95],bajaG:[0.3,0.8],saleHombro:[-0.03,-0.1],giro:8,codoI:[-1.1,-1.7,0.35],mun:0.8}};
 })();
@@ -170,6 +170,7 @@ function agarreManos(K,G,Qt,o){
   const Q=_aq,A=o.A,AR=K.armR,AL=K.armL,L=11*V,T=o.fp?null:K.torso,TI=T||o.T||null; // TI: el tronco que esquiva el brazo izquierdo
   K.munR=K.munL=0;K.ikErr=0;K.ikFalta=0;K.pen=0;MANOS.calza(K);Q.gr=o.fp?1.6:K.M&&K.M.m&&K.M.m.el?1+(K.M.m.el-1)*2:1; // la manga del traje es más gruesa: el codo se separa más
   AGARRE.mano(Q.h.copy(Qt),A); // mano derecha
+  if(o.fp&&K.pegF)Q.h.premultiply(Q.t2.setFromAxisAngle(Q.v.set(0,0,-1).applyQuaternion(Qt),K.pegF));
   Q.G.copy(G);
   // nada dentro del tronco: si la mano derecha o el apoyo de la izquierda quedan metidos, el arma se adelanta
   if(T){let dz=0;Q.wr.copy(K.gunB).applyQuaternion(Q.h).multiplyScalar(-1).add(Q.G);
@@ -181,7 +182,9 @@ function agarreManos(K,G,Qt,o){
   for(let paso=0;paso<2;paso++){
     // mano derecha
     Q.gp.copy(Q.G);Q.wr.copy(K.gunB).applyQuaternion(Q.h).multiplyScalar(-1).add(Q.G);
-    Q.sua=o.fp?1:Math.min(1,o.k||1);const SR=_hombro(K,AR,1,Q.wr,o,Q.S),a=_brazoIK(T,SR,Q.wr,Q.h,o.poloR||AGARRE.POLO.R,K.fiR);Q.sua=1;
+    Q.sua=o.fp?1:Math.min(1,o.k||1);const SR=_hombro(K,AR,1,Q.wr,o,Q.S);let a=_brazoIK(T,SR,Q.wr,Q.h,o.poloR||AGARRE.POLO.R,K.fiR);
+    if(o.fp&&K.pegF)for(let q=0;q<4&&a[1]>AGARRE.munMax;q++){Q.h.copy(Q.bs).multiply(Q.be).multiply(Q.bw);Q.wr.copy(K.gunB).applyQuaternion(Q.h).multiplyScalar(-1).add(Q.G);a=_brazoIK(T,SR,Q.wr,Q.h,o.poloR||AGARRE.POLO.R,a[0]);} // como la izquierda, más abajo
+    Q.sua=1;
     Q.rs.copy(Q.bs);Q.re.copy(Q.be);Q.rw.copy(Q.bw);
     if(paso||!o.c||!(o.wL>0.01)){_brazoPone(AR,o.wR,1);K.fiR=a[0];K.munR=a[1];K.pen=Math.max(K.pen,a[3]);}
     // dónde quedó de verdad el origen del arma (si el brazo no alcanzó, no es donde se pidió)
@@ -203,7 +206,7 @@ function agarreManos(K,G,Qt,o){
     pone(0,Q.hl);let SL=_hombro(K,AL,-1,Q.wl,o,Q.sl),d=Q.wl.distanceTo(SL),t=0;
     if(d>R&&atras>0){let t0=0,d0=d;for(let q=1;q<=4;q++){const tq=q/4;pone(tq,Q.hl,atras);const dq=Q.wl.distanceTo(SL);if(dq<=R){t=t0+(tq-t0)*(d0-R)/Math.max(1e-6,d0-dq);pone(t,Q.hl,atras);d=Q.wl.distanceTo(SL);break;}t0=t=tq;d0=d=dq;}}
     K.ikFalta=t*atras;falta=Math.max(0,d-R);
-    if(falta>0.0002&&!paso&&o.wR>0.99){ // ni corriendo la mano alcanza: el arma se acerca al hombro izquierdo lo que falte, desde donde se pidió, y se resuelve de nuevo
+    if(falta>0.0002&&!paso&&o.wR>0.99&&!(o.fp&&K.pegF)){ // ni corriendo la mano alcanza: el arma se acerca al hombro izquierdo lo que falte, desde donde se pidió, y se resuelve de nuevo
       const f=Math.min(falta,0.12)/d;Q.G.copy(Q.gp);Q.G.x+=(SL.x-Q.wl.x)*f;Q.G.y+=(SL.y-Q.wl.y)*f;Q.G.z+=(SL.z-Q.wl.z)*f;continue;}
     if(!paso){_brazoPone(AR,o.wR,1);K.fiR=a[0];K.munR=a[1];K.pen=Math.max(K.pen,a[3]);}
     Q.sua=o.fp?1:Math.min(1,o.k||1);let b=_brazoIK(TI,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,K.fiL,o.muL,o.paso,o.pron||wt>0.3);Q.sua=1;
@@ -357,10 +360,12 @@ function agarreFP(g,id,voc,ver,dt,r,golpe,ap){
   // los hombros no se ven: se ponen donde el antebrazo sigue a la mano sin torcer la muñeca: codo detrás de la mano y brazo en el plano en que dobla el codo (uR, uL en el marco de la mano)
   {const F=AGARRE.FP,L=11*V,Q=_aq,v=Q.v,e=Q.e;
     AGARRE.mano(Q.h.copy(g.quaternion),A);
-    v.copy(K.gunB).applyQuaternion(Q.h).multiplyScalar(-1).add(_pg.G);e.set(0,L,0).applyQuaternion(Q.h);Q.d.set(F.uR[0],F.uR[1],F.uR[2]).applyQuaternion(Q.h).multiplyScalar(L);
-    // al pegar gira la muñeca: el antebrazo sigue saliendo de abajo a la derecha (si acompañara a la mano, el brazo se vería colgando desde arriba)
+    // al pegar, el antebrazo sigue saliendo de abajo a la derecha (si acompañara a la mano, el brazo se vería colgando desde arriba): la mano gira alrededor del mango, que es redondo, y la muñeca pone lo que falta
     K.pegW=(K.pegW||0)+((ARMAS[id].ranura==="cuerpo"&&golpe>0?1:0)-(K.pegW||0))*(1-Math.exp(-(golpe>0?30:7)*dt));
-    if(K.pegW>0.01){Q.X0.set(F.codo[0]-p[0],F.codo[1]-p[1],F.codo[2]-p[2]).sub(v).setLength(L);e.lerp(Q.X0,K.pegW).setLength(L);Q.d.lerp(Q.X0,K.pegW).setLength(L);}
+    K.pegF=0;if(K.pegW>0.01){v.copy(K.gunB).applyQuaternion(Q.h).multiplyScalar(-1).add(_pg.G);e.set(0,1,0).applyQuaternion(Q.h);Q.d.set(F.codo[0]-p[0],F.codo[1]-p[1],F.codo[2]-p[2]).sub(v);
+      const a=Q.X0.set(0,0,-1).applyQuaternion(g.quaternion);e.addScaledVector(a,-e.dot(a));Q.d.addScaledVector(a,-Q.d.dot(a));K.pegF=Math.atan2(v.crossVectors(e,Q.d).dot(a),e.dot(Q.d))*K.pegW;Q.h.premultiply(Q.t2.setFromAxisAngle(a,K.pegF));}
+    v.copy(K.gunB).applyQuaternion(Q.h).multiplyScalar(-1).add(_pg.G);e.set(0,L,0).applyQuaternion(Q.h);Q.d.set(F.uR[0],F.uR[1],F.uR[2]).applyQuaternion(Q.h).multiplyScalar(L);
+    if(K.pegW>0.01){Q.X0.set(F.codo[0]-p[0],F.codo[1]-p[1],F.codo[2]-p[2]).sub(v).setLength(L);const w=K.pegW*Math.min(1,AGARRE.munMax*0.8/Math.max(0.01,e.angleTo(Q.X0)));e.lerp(Q.X0,w).setLength(L);Q.d.lerp(Q.X0,w).setLength(L);} // hasta donde da la muñeca: más allá la mano se salía del mango
     e.add(v);Q.d.add(e);K.armR.sh.position.copy(Q.d);
     if(A.c){v.copy(_apoyoIzq(A,RV.mano,RV,true)).applyQuaternion(g.quaternion).add(_pg.G);const S=K.armL.sh.position;S.set(v.x+F.dL[0],v.y+F.dL[1],v.z+F.dL[2]);
       if(K.qI&&K.qIa===id){Q.wl.copy(K.agI).applyQuaternion(K.qI).multiplyScalar(-1).add(v);e.set(0,L,0).applyQuaternion(K.qI).add(Q.wl);
