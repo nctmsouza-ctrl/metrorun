@@ -209,7 +209,7 @@ const rubenEmpezo=()=>AVZ.a.fase>0||Object.keys(AVZ.a.hechos).length>0; // ya fu
 function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver la enfermería con luz, la Cámara de Bombeo, Elisa, «Último turno» y la señal
   if(!rubenCampana())return;
   if(!rubenTorreGanada()){
-    if(RESCV.p.on&&!oficioEsta("medica")&&!rubenEmpezo()){if(RESCV.p.q.medica.f===RESC_FASE.espera){if(RESCV.p.r.medica.vista||rescEtapa(RESCV.p,"medica"))rescRepite("medica");else rubenDice("asigna_catalina");RESCV.dicho=true;}return;}
+    if(RESCV.p.on&&!oficioEsta("medica")&&!rubenEmpezo()){if(RESCV.p.q.medica.f===RESC_FASE.espera||rescArriba(RESCV.p)){if(RESCV.p.r.medica.vista||rescEtapa(RESCV.p,"medica"))rescRepite("medica");else rubenDice("asigna_catalina");RESCV.dicho=true;}return;}
     if(!AVZ.a.fase)rubenDice("asigna_torre"); // con el generador andando o El Ariete encima ya no hay fusibles que buscar
   }else if(avzVota(AVZ.a))rubenDice("voto_luz"); // primero eligen: los mandaba a volver mientras decidían
   else if(!pmLuz())rubenDice("luz_vuelve");
