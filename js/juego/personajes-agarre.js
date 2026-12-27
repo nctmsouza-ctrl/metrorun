@@ -182,24 +182,25 @@ function agarreManos(K,G,Qt,o){
     if(o.wR>0.99)Q.G.copy(Q.p);
     if(!o.c||!(o.wL>0.01)){K.fiL=undefined;K.qI=null;break;}
     // mano izquierda: la toma que deja el codo afuera y la muñeca más cómoda (la actual lleva ventaja para que no salte)
-    const TM=AGARRE.TOMAS[A.tomas||"guardamano"],R=2*L*0.985,atras=A.atras||0;
-    const pone=(t,qh)=>{Q.B.copy(o.c);Q.B.z+=atras*t;Q.B.applyQuaternion(Qt).add(Q.G);return Q.wl.copy(K.agI).applyQuaternion(qh).multiplyScalar(-1).add(Q.B);};
+    const TM=AGARRE.TOMAS[A.tomas||"guardamano"],R=2*L*0.985;
+    const pone=(t,qh,at)=>{Q.B.copy(o.c);Q.B.z+=(at||0)*t;Q.B.applyQuaternion(Qt).add(Q.G);return Q.wl.copy(K.agI).applyQuaternion(qh).multiplyScalar(-1).add(Q.B);};
     if(!paso){let mc=1e9;if(tI>=TM.length)tI=0;
       for(let i=0;i<TM.length;i++){Q.hl.copy(Qt).multiply(TM[i]);pone(0,Q.hl);const SL=_hombro(K,AL,-1,Q.wl,o,Q.sl),c=_brazoIK(TI,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,K.fiL,o.muL,null,o.pron)[2]-(i===K.tomaI?0.15:0)+(T&&!A.tomas?_cruza(SL,Q.wl,Qt):0);if(c<mc){mc=c;tI=i;}}
       K.tomaI=tI;}
     MANOS.calzaI(K,tI);
-    Q.hl.copy(Qt).multiply(TM[tI]);
+    const RT=o.fp?RV:K.rv,wt=RT&&RT.id===K.arma?recTomaW(RT):0,atras=(A.atras||0)*(1-wt); // recargando, la mano toma el cargador por el costado (armas-recarga.js)
+    Q.hl.copy(TM[tI]);if(wt>0){K.agI.x+=(MANOS.palmaX()-K.agI.x)*wt;Q.hl.slerp(recTomaQ(RT,Q.t2,o.fp),wt);}Q.hl.premultiply(Qt);
     if(!K.qI||K.qIa!==K.arma){K.qI=Q.hl.clone();K.qIa=K.arma;}else if(!paso)K.qI.slerp(Q.hl,Math.min(1,(o.k||1)*0.6)); // el cambio de toma se hace girando la mano, no de golpe
     Q.hl.copy(K.qI);
     pone(0,Q.hl);let SL=_hombro(K,AL,-1,Q.wl,o,Q.sl),d=Q.wl.distanceTo(SL),t=0;
-    if(d>R&&atras>0){let t0=0,d0=d;for(let q=1;q<=4;q++){const tq=q/4;pone(tq,Q.hl);const dq=Q.wl.distanceTo(SL);if(dq<=R){t=t0+(tq-t0)*(d0-R)/Math.max(1e-6,d0-dq);pone(t,Q.hl);d=Q.wl.distanceTo(SL);break;}t0=t=tq;d0=d=dq;}}
+    if(d>R&&atras>0){let t0=0,d0=d;for(let q=1;q<=4;q++){const tq=q/4;pone(tq,Q.hl,atras);const dq=Q.wl.distanceTo(SL);if(dq<=R){t=t0+(tq-t0)*(d0-R)/Math.max(1e-6,d0-dq);pone(t,Q.hl,atras);d=Q.wl.distanceTo(SL);break;}t0=t=tq;d0=d=dq;}}
     K.ikFalta=t*atras;falta=Math.max(0,d-R);
     if(falta>0.002&&!paso&&o.wR>0.99){ // ni corriendo la mano alcanza: el arma se acerca al hombro izquierdo lo que falte y se resuelve de nuevo
       const f=Math.min(falta,0.12)/d;Q.G.x+=(SL.x-Q.wl.x)*f;Q.G.y+=(SL.y-Q.wl.y)*f;Q.G.z+=(SL.z-Q.wl.z)*f;continue;}
     if(!paso){_brazoPone(AR,o.wR,1);K.fiR=a[0];K.munR=a[1];K.pen=Math.max(K.pen,a[3]);}
-    let b=_brazoIK(TI,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,K.fiL,o.muL,o.paso,o.pron);
+    let b=_brazoIK(TI,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,K.fiL,o.muL,o.paso,o.pron||wt>0.3);
     // la muñeca llegó a su tope y la mano quedó menos girada que lo pedido: se corre para que la palma siga en el arma (de cerca, un par de centímetros se notan)
-    if(o.fp)for(let q=0;q<3&&b[1]>AGARRE.munMax;q++){Q.hl.copy(Q.bs).multiply(Q.be).multiply(Q.bw);pone(t,Q.hl);b=_brazoIK(TI,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,b[0],o.muL,o.paso,o.pron);}
+    if(o.fp)for(let q=0;q<3&&b[1]>AGARRE.munMax;q++){Q.hl.copy(Q.bs).multiply(Q.be).multiply(Q.bw);pone(t,Q.hl,atras);b=_brazoIK(TI,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,b[0],o.muL,o.paso,o.pron);}
     if(o.paso)o.paso.e.copy(o.paso.va);
     _brazoPone(AL,o.wL);K.fiL=b[0];K.munL=b[1];K.pen=Math.max(K.pen,b[3]);
     K.ikErr=Math.max(0,Q.wl.distanceTo(SL)-2*L*0.999);
@@ -209,18 +210,19 @@ function agarreManos(K,G,Qt,o){
   return Q.G;
 }
 // por dónde anda la mano izquierda al recargar (armas-recarga.js): u la lleva del apoyo a la boca de carga; baja con lo vacío (RV.baja) y vuelve con lo nuevo
-function _recargaMano(A,c,u,o,RV){
-  const m=A.car,b=RV.baja,q=RV.q;
+const _cT=new THREE.Vector3(),_cM=[0,0,0];
+function _recargaMano(A,c,u,o,RV,fp){
+  const T=RV.toma,M=T&&fp&&T.fp||T,m=T?_cT.copy(M.p).lerp(M.b,RV.gol).toArray(_cM):A.car,b=RV.baja,q=RV.q;
   o.set(lerp(c[0],m[0]+q[0]*b,u),lerp(c[1],m[1]+q[1]*b-0.06*(RV.palma||0),u),lerp(c[2],m[2]+q[2]*b+RV.z,u));
-  const p=RV.pal>0&&REC_PAL[RV.id];if(p)o.set(lerp(o.x,p[0],RV.pal),lerp(o.y,p[1],RV.pal)+0.03*Math.sin(Math.PI*RV.pal),lerp(o.z,p[2]+0.055*RV.cierra,RV.pal)); // la palanca, por encima del arma
+  const P=RV.pal>0&&T&&T.tira&&(fp?T.tira.fp:T.tira);if(P){const w=RV.pal,s=Math.sin(Math.PI*w);o.lerp(P.p,w);o.x-=0.11*s;o.y+=0.055*s;o.z+=0.055*RV.cierra*w;} // la palanca: rodea el arma por la izquierda y le cae por encima
   return o;
 }
 // centro de la barra que toma la mano izquierda, en el arma: apoyo fijo o recorrido de la recarga
 const _cI=new THREE.Vector3();
-function _apoyoIzq(A,u,R){ // u: 0 en el apoyo · 1 en la recarga
+function _apoyoIzq(A,u,R,fp){ // u: 0 en el apoyo · 1 en la recarga
   if(!A.c)return null;
   const c=A.c;
-  return u>0&&A.car?_recargaMano(A,c,u,_cI,R):_cI.set(c[0],c[1],c[2]);
+  return u>0&&A.car?_recargaMano(A,c,u,_cI,R,fp):_cI.set(c[0],c[1],c[2]);
 }
 
 /* ---- tercera persona ---- */
@@ -350,14 +352,14 @@ function agarreFP(g,id,voc,ver,dt,r,golpe,ap){
     if(A.c){v.set(A.c[0],A.c[1],A.c[2]).applyQuaternion(g.quaternion).add(_pg.G);const S=K.armL.sh.position;S.set(v.x+F.dL[0],v.y+F.dL[1],v.z+F.dL[2]);
       if(K.qI&&K.qIa===id){Q.wl.copy(K.agI).applyQuaternion(K.qI).multiplyScalar(-1).add(v);e.set(0,L,0).applyQuaternion(K.qI).add(Q.wl);
         // el brazo sigue de largo detrás del antebrazo y sale de cuadro casi estirado: doblado, la manga de arriba quedaba a la vista como un trozo suelto
-        v.set(F.dL[0],F.dL[1],F.dL[2]).normalize();e.sub(Q.wl).normalize().lerp(v,F.sigue).normalize();S.copy(Q.wl).addScaledVector(e,1.93*L);}}
+        v.set(F.dL[0],F.dL[1],F.dL[2]).normalize();e.sub(Q.wl).normalize().lerp(v,lerp(F.sigue,0.9,RV.toma?suave(RV.toma.fp?RV.mano:RV.pal*1.5):0)).normalize();S.copy(Q.wl).addScaledVector(e,1.93*L);}}
     else K.armL.sh.position.set(hL[0]-p[0],hL[1]-p[1],hL[2]-p[2]);}
   const marco=_fpMarco(K),B=AGARRE.FP[A.porte==="golpe"?"bajaG":"baja"],baja=suave((cam.pitch-B[0])/(B[1]-B[0]));
   const usaIzq=A.c&&!(A.porte==="golpe"&&golpe>0);
   K.fpL=(K.fpL===undefined?1:K.fpL)+((usaIzq?1:0)-(K.fpL===undefined?1:K.fpL))*Math.min(1,k*1.5);
   { // mirando abajo se ve el cuerpo: el brazo izquierdo sale del hombro de verdad, no de uno adelantado que caía en medio de la guata
     const Q=_aq,S=K.armL.sh.position,u=marco?baja:0,H=marco&&marco.S;
-    if(H&&A.c&&u>0){const c=_apoyoIzq(A,RV.mano,RV);Q.d.copy(c).applyQuaternion(g.quaternion).add(_pg.G);if(K.qI&&K.qIa===id)Q.d.sub(Q.v.copy(K.agI).applyQuaternion(K.qI));
+    if(H&&A.c&&u>0){const c=_apoyoIzq(A,RV.mano,RV,true);Q.d.copy(c).applyQuaternion(g.quaternion).add(_pg.G);if(K.qI&&K.qIa===id)Q.d.sub(Q.v.copy(K.agI).applyQuaternion(K.qI));
       const d=Q.d.distanceTo(H),R=22*V*0.96;Q.v.copy(H);if(d>R)Q.v.lerp(Q.d,(d-R)/d);S.lerp(Q.v,u);} // si no alcanza, el hombro se adelanta lo que falte
     if(K.fpL<0.99){const L=K.armL,C=CUERPO.armL; // la mano que suelta cuelga como en el cuerpo
       if(H){S.lerp(H,1-K.fpL);L.sh.quaternion.copy(marco.q).multiply(C.sh.quaternion);L.el.quaternion.copy(C.el.quaternion);L.wr.quaternion.copy(C.wr.quaternion);}
@@ -365,7 +367,7 @@ function agarreFP(g,id,voc,ver,dt,r,golpe,ap){
   }
   const P=K.fpPaso||(K.fpPaso={e:new THREE.Vector3(),va:new THREE.Vector3(),max:0,id:""}); // de cerca un codo que cambia de lado en un cuadro se ve como un corte: gira a lo más `giro` rad/s
   P.max=AGARRE.FP.giro*dt;if(P.id!==id||K.fpL<0.05){P.id=id;P.e.set(0,0,0);}
-  agarreManos(K,_pg.G,g.quaternion,{A,paso:P,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,RV.mano,RV),k,fp:true,T:marco&&cam.pitch>0?marco.T:null,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:_fpPolo(cam.pitch>0?marco:null,A.porte==="golpe"?Math.min(1,baja*12):1),pron:A.porte!=="golpe"||baja>0,muL:A.porte==="golpe"&&!(baja>0)?1:AGARRE.FP.mun});
+  agarreManos(K,_pg.G,g.quaternion,{A,paso:P,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,RV.mano,RV,true),k,fp:true,T:marco&&cam.pitch>0?marco.T:null,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:_fpPolo(cam.pitch>0?marco:null,A.porte==="golpe"?Math.min(1,baja*12):1),pron:A.porte!=="golpe"||baja>0,muL:A.porte==="golpe"&&!(baja>0)?1:AGARRE.FP.mun});
   return true;
 }
 
