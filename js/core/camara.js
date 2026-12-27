@@ -61,16 +61,16 @@ function animate(dt,inp){
 }
 let FP=false,fpG=true,fpVy=0,fpDip=0,fpEye=1.48,fpRoll=0;const PMIN=()=>-1.45,PMAX=()=>FP?1.45:1.25;
 // arma en primera persona: el mismo modelo que lleva el cuerpo (personajes-armas.js), pegado a la cámara
-const fpArma={g:null,id:""},_escOjo={x:0,z:0};
+const fpArma={g:null,id:""},_manOjo={x:0,y:0,z:0};
 function updFpArma(dt,hv){
-  const cine=introCine(),sube=FP&&st.trepa!=null&&!cine,guarda=fpArma.guarda=clamp((fpArma.guarda||0)+(sube?dt:-dt)/CONFIG.acciones.escala.fp.guarda,0,1), // trepando, el arma se guarda y las manos van a los peldaños
-    ver=FP&&!(sube&&guarda>=1)&&!AR.mira&&!CUERPO.bulto&&!CUERPO.libre&&!cine&&!!(CUERPO.traje||!CUERPO.trajeQ); // sin los brazos, que vienen con el traje, el arma tampoco: flotaba. En la cinemática se ve el cuerpo entero: los brazos de la vista sobran
+  const cine=introCine(),sube=FP&&st.trepa!=null&&!cine,cae=FP&&!!st.inmovil&&!cine,ayuda=FP&&!cine&&!cae&&(!!CUERPO.reG?.on||CUERPO.reW>0),sin=sube||cae||ayuda,guarda=fpArma.guarda=clamp((fpArma.guarda||0)+(sin?dt:-dt)/CONFIG.acciones.escala.fp.guarda,0,1), // trepando, abatido o levantando a otro, el arma se guarda y las manos trabajan (personajes-escala.js)
+    ver=FP&&!(sin&&guarda>=1)&&!AR.mira&&!CUERPO.bulto&&!CUERPO.libre&&!cine&&!!(CUERPO.traje||!CUERPO.trajeQ); // sin los brazos, que vienen con el traje, el arma tampoco: flotaba. En la cinemática se ve el cuerpo entero: los brazos de la vista sobran
   if(fpArma.id!==AR.id+prog.voc){
     if(fpArma.g)camera.remove(fpArma.g);
     fpArma.id=AR.id+prog.voc;fpArma.g=ARMAS3D.malla(AR.id);fpArma.manos=ARMAS3D.manos(AR.id,prog.voc);fpArma.g.add(fpArma.manos);fpArma.g.children.forEach(m=>{m.castShadow=false;});camera.add(fpArma.g);
   }
   const g=fpArma.g,I=ARMAS3D.INFO[AR.id],F=ARMAS3D.agarre(AR.id).fp;
-  g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0);poseBultoFP(pzFP()||AVZ.enManos?.fp,FP&&!!CUERPO.bulto&&!cine,hv,dt);escalaFP(sube);return;}
+  g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0);poseBultoFP(pzFP()||AVZ.enManos?.fp,FP&&!!CUERPO.bulto&&!cine,hv,dt);escalaFP(sube);caidoFP(cae,hv);reanimaFP(ayuda,dt);return;}
   const a=AR.ap,r=RV.v,mi=I.mira||F,E=RV.est||REC_.voc.otra; // E: cada vocación recarga a su manera
   g.position.set(lerp(F[0],mi[0],a),lerp(F[1],mi[1],a)-r*(0.015-E.alza),lerp(F[2],mi===F||mi[2]==null?F[2]-0.04:mi[2],a));
   g.rotation.set(r*0.3+RV.sale*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)-r*0.5*E.ladeo-RV.sale); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
@@ -182,8 +182,8 @@ function updCamera(dt,inp){
   if(FP||AR.mira){
     if(s.onGround&&!fpG&&fpVy<-4)fpDip=Math.min(0.28,-fpVy*0.014);fpG=s.onGround;fpVy=s.vy;fpDip*=Math.exp(-9*dt);
     fpEye+=((s.inmovil?0.4:s.sliding?0.82:s.sigilo?CONFIG.sigilo.ojos:1.48)-fpEye)*Math.min(1,(s.sliding?14:10)*dt);
-    const eo=escalaOjo(_escOjo),ox=Math.cos(cam.yaw)*CARR.x+eo.x,oz=-Math.sin(cam.yaw)*CARR.x+eo.z;
-    camera.position.set(IP.x+ox,IP.y+fpEye+CARR.y-fpDip-habOjo(dt)+tiembla(1)*sh,IP.z+oz);
+    const eo=manosOjo(_manOjo),ox=Math.cos(cam.yaw)*CARR.x+eo.x,oz=-Math.sin(cam.yaw)*CARR.x+eo.z;
+    camera.position.set(IP.x+ox,IP.y+fpEye+eo.y+CARR.y-fpDip-habOjo(dt)+tiembla(1)*sh,IP.z+oz);
     camera.lookAt(IP.x+ox-dx,camera.position.y-dy,IP.z+oz-dz);
     {
       const fl=Math.hypot(dx,dz)||1,fx=-dx/fl,fz=-dz/fl,str=(s.vx*(-fz)+s.vz*fx)/P.sprintSpeed;
