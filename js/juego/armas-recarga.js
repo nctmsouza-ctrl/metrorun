@@ -18,7 +18,7 @@ _agrega("clavadora","cargador",(x,y,z)=>y<-0.03&&z<-0.045);
 const _tram=(t,a,d)=>_suave((t-a)/d);
 // golpe de cada paso en las manos: 0 saca · 1 mete · 2 cierra
 function recGolpe(k){
-  const M=RCFG.modelo;
+  const M=RCFG.modelo;accRecarga(CUERPO,k);
   if(k===1){muelleGolpe(RT.y,0.011*M);muelleGolpe(RT.rx,0.045*M);muelleGolpe(RT.rz,0.02*M);}
   else if(k===2){muelleGolpe(RT.z,0.012*M);muelleGolpe(RT.rx,0.03*M);muelleGolpe(RT.rz,-0.035*M);}
   else{muelleGolpe(RT.rx,-0.018*M);muelleGolpe(RT.rz,0.03*M);}
@@ -116,5 +116,5 @@ function recPiezas(g){
     p.tambor.rotation.z=s;p.tambor.position.x=cx+Math.sin(s)*0.047;p.tambor.position.y=cy-Math.cos(s)*0.047;
   }else if(p.tambor)p.tambor.position.z=0;
   const c=_cartucho(g,id),A=ARMAS3D.agarre(id);
-  if(c){c.visible=!!AR.rec&&RV.trae;if(c.visible)c.position.copy(_recargaMano(A,A.c||[0,0,0],1,_recV));}
+  if(c){c.visible=!!AR.rec&&RV.trae&&RV.mano>0.6;if(c.visible)c.position.copy(_recargaMano(A,A.c||[0,0,0],1,_recV));}
 }

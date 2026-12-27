@@ -10,6 +10,13 @@ catch(e){
   throw new Error("WebGL no disponible");
 }
 renderer.setPixelRatio(1);
+// la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD encima y nada que hacer. Se recarga, porque lo que ya estaba en la tarjeta (sombras, luz que rebota) no vuelve solo
+if(!SIN_DIBUJO)canvas.addEventListener("webglcontextlost",()=>{
+  if(!enRed)paused=true;if(document.pointerLockElement)document.exitPointerLock();
+  const e=$("err");e.style.display="flex";e.style.zIndex=90;e.querySelector("h2").textContent="La tarjeta de video cortó el dibujo";
+  $("errmsg").textContent="Vuelve a cargar para seguir desde lo último guardado. Si se repite, cierra el navegador entero y ábrelo de nuevo.";
+  const b=$("errOtra");b.hidden=false;b.onclick=()=>location.reload();b.focus();
+});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 // las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de cortarse en una línea
 if(!SIN_DIBUJO&&THREE.ShaderChunk){const C=THREE.ShaderChunk,v="return mix( 1.0, shadow, shadowIntensity );",k="shadowmap_pars_fragment",i=C[k].indexOf(v);

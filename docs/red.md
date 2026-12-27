@@ -37,7 +37,8 @@ Movimiento, enemigos, jefes, misiones, PM-01, alijo de la sala, aire, desmayo, h
 - Pruebas: `node tests/red-<tema>.js`, solo la de lo tocado. `npm run red` corre todas.
 
 ## Cómo baja el juego un amigo (`sim/entrega.js`)
-- La primera vez son unos 18 MB (comprimidos) y el menú no aparece hasta que responde: antes de eso, barra de carga (`#carga`, index.html).
+- La primera vez son unos 36 MB hasta el menú (modelos 19, texturas 16) y unos 74 ya jugando, sin contar voces (medido el 2026-12-27). El menú no aparece hasta que responde: antes de eso, barra de carga (`#carga`, index.html).
+- Los jefes de la intro (28 MB) se piden cuando el personaje elegido ya se ve (`vistaPrevia.alVer`): antes bajaban a la vez y con 20 Mbps su último archivo llegaba 17 s más tarde.
 - `modelos.js` va en pedazos con `?v=`, y el juego en unas 30 partes (`js/parte-N.js`, las arma `server.js`): el navegador los guarda y un F5 no los baja de nuevo. Entre una parte y otra la página respira, así que lo que demora al cargar va en su propio archivo (`js/mundo/ensambla-*.js`).
 - No volver a poner `no-store` en los archivos del juego: por Hamachi cada recarga bajaba todo otra vez.
 
