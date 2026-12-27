@@ -1067,9 +1067,9 @@ _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
 `GES_:7` `RGES:12` `gestoPide:14` `updGesto:17` `gesAvanza:25` `gestoArma:42` `_gesMalla:49` `_gesObjeto:57` `GES:58` `_gesFaja:63` `GES:64` `_gesMano:89` `gestoManos:91` `GES:92` `_gesMuslo:129` `_gesPierna:137` `GES:138`
 
-## js/juego/manos-toca.js — 15 KB, 154 líneas
+## js/juego/manos-toca.js — 15 KB, 161 líneas
 _cada cuadro, antes de la postura_
-`TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `tocaManos:55` `tocaPalma:76` `tocaCosa:80` `_tocaMallas:87` `tocaBusca:100` `tocaAparato:115` `tocaPuerta:133` `TOCA:146` `tocaUso:147` `tocaOtroPuerta:149` `_tocaQuien:153`
+`TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `tocaManos:55` `tocaPalma:76` `tocaCosa:80` `_tocaMallas:87` `tocaBusca:100` `tocaAparato:115` `tocaApoya:129` `tocaPuerta:140` `TOCA:153` `tocaUso:154` `tocaOtroPuerta:156` `_tocaQuien:160`
 
 ## js/juego/efectos-tiro.js — 7 KB, 90 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
@@ -1873,9 +1873,9 @@ _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien ent
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:48` `otroMuestra:63` `updOtros:85`
 
-## js/juego/red-gestos.js — 6 KB, 92 líneas
-_L: [[quién, su último comando, ...aviso]...]_
-`GR_GOLPES:8` `GRY:9` `gestosAdjunta:13` `gestosRecibe:30` `gestoEmpieza:32` `gestosOtro:43` `recOtro:69` `gestoPiezas:83`
+## js/juego/red-gestos.js — 8 KB, 108 líneas
+_el punto que toca la mano, en cm desde sus pies, y en un solo número con qué mano y hacia dónde mira la superf_
+`GR_GOLPES:9` `GRY:10` `GR_MANO:11` `manoCod:13` `manoDecod:17` `gestosAdjunta:24` `gestosRecibe:44` `gestoEmpieza:46` `gestosOtro:59` `recOtro:85` `gestoPiezas:99`
 
 ## js/juego/inicio-escena.js — 12 KB, 148 líneas
 _lugar de cada vocación en el andén: x, z y cuánto se gira (0 = de frente a la cámara, que mira hacia -z)_
