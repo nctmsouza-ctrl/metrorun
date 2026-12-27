@@ -164,29 +164,34 @@ def red(dx, Q): return [round(dx * 1000, 1)] + [int(round(math.degrees(a))) for 
 def sube(a):
     """cuánto se corre la mano a lo ancho (m en z) para que el gatillo de esa arma le quede al índice"""
     if a.get("dedG") or not (a.get("giro") or a.get("gat")): return 0.0
-    y, z = a.get("gat") or (0.008, -0.057); g = a.get("giro") or 0; return y * math.cos(g) - z * math.sin(g) - 0.008
+    y, z = a.get("gat") or (0.008, -0.057); g = a.get("giro") or 0; z *= math.cos(a.get("guina") or 0); return y * math.cos(g) - z * math.sin(g) - 0.008
 
 
 def derecha(P, I, a, AG):
     """a: agarre del arma. Devuelve [postura, índice en el gatillo o None, medidas]"""
-    g = a.get("giro") or 0; AG = AG + np.array([0, 0, sube(a)]); W = P @ rot(np.array([1.0, 0, 0]), g).T; H = np.stack([W[:, 0], W[:, 2], -W[:, 1]], 1) + AG   # del arma a la mano (AGARRE.D)
-    dx = apoya(H, I); H = H + np.array([dx, 0, 0]); A = Arma(H, I); Q = {}; giro = rot(np.array([1.0, 0, 0]), g); pt = lambda w: (giro @ np.array(w))[[0, 2, 1]] * [1, 1, -1] + AG + np.array([dx, 0, 0])
+    g = a.get("giro") or 0; AG = AG + np.array([0, 0, sube(a)]); giro = rot(np.array([1.0, 0, 0]), g) @ rot(np.array([0, 1.0, 0]), -(a.get("guina") or 0)); W = P @ giro.T; H = np.stack([W[:, 0], W[:, 2], -W[:, 1]], 1) + AG   # del arma a la mano (AGARRE.D)
+    dx = apoya(H, I); H = H + np.array([dx, 0, 0]); A = Arma(H, I); Q = {}; pt = lambda w: (giro @ np.array(w))[[0, 2, 1]] * [1, 1, -1] + AG + np.array([dx, 0, 0])
     gat = not a.get("dedG"); prev = []
     if gat: BLANDO[3] = 0.72   # el dedo medio va apretado bajo el guardamonte
     for d in ((3, 4, 5) if gat else (2, 3, 4, 5)):
         Q[d] = cierra(A, d, JUNTA[d], otros=()); prev.append((d, Q[d]))
     if gat and Q[3][2] < G(20) and Q[4][2] > G(35): Q[3] = [Q[3][0]] + Q[4][1:]; prev[0] = (3, Q[3])   # el guardamonte lo dejó estirado: se cierra igual que el anular, aunque lo roce
+    if gat:
+        if Q[3][2] > G(75): Q[3] = [Q[3][0], Q[3][1], G(58), min(Q[3][3], G(38))]; prev[0] = (3, Q[3])
+        for n in (1, 2):   # el que no encontró empuñadura que lo pare sigue al de al lado, sin hacerse un puño
+            q, v = Q[3 + n], Q[2 + n]; Q[3 + n] = [q[0]] + [min(q[f], v[f] + G(8)) for f in (1, 2, 3)]; prev[n] = (3 + n, Q[3 + n])
     tr = None; falta = 0
     if gat:
-        Q[2] = busca(A, 2, [G(2), G(8), G(12), G(6)], pt((0.021, 0.034, -0.085)), otros_de(prev[:1]), toca=0.5, lims=[(-20, 20), (-20, 60), (0, 80), (0, 50)])
+        Q[2] = busca(A, 2, [G(2), G(8), G(12), G(6)], pt((0.021, 0.034, -0.085)), otros_de(prev[:1]), toca=0.5, lims=[(-20, 20), (-34, 60), (0, 80), (0, 50)], desde=[(2, 8, 12, 6), (0, -30, 5, 5), (10, -32, 10, 5), (-10, -30, 20, 10)])
         BLANDO[2] = 0.7; m = None; gy, gz = a.get("gat") or (0.008, -0.057)
         for w in ((0.002, gy, gz), (0.002, gy - 0.004, gz + 0.008), (0.002, gy - 0.008, gz), (0.002, gy + 0.004, gz - 0.008), (0.024, gy, gz)):   # si el gatillo no se alcanza, un poco más allá; al final, el costado
             q = busca(A, 2, [G(0), G(30), G(45), G(22)], pt(w), (), toca=0, desde=[(0, -8, 12, 8), (0, -20, 30, 25), (0, 0, 25, 15), (8, -10, 30, 15), (-8, -10, 30, 15)], lims=[(-20, 20), (-28, 60), (0, 95), (0, 60)])
-            c = cadena(2, q); e = float(np.linalg.norm(c[2] + (c[3] - c[2]) * 0.6 - pt(w)))
-            if m is None or e < m - 0.001: m, tr, falta = e, q, e
+            c = cadena(2, q); e = float(np.linalg.norm(c[2] + (c[3] - c[2]) * 0.6 - pt(w))) + max(0.0, G(-32) - q[1])   # un dedo doblado hacia atrás no sirve
+            if m is None or e < m - (0.012 if w[0] > 0.01 else 0.001): m, tr, falta = e, q, e   # de lado, solo si de verdad no llega
             if m < 0.0015: break
         Q[1] = busca(A, 1, [G(0), G(25), G(5), G(5)], pt((-0.022, 0.03, -0.035)), otros_de(prev[:1]), toca=0.8, lims=PULGAR)
-        if min(choca(A, 1, Q[1])[1:]) < -0.003: Q[1] = pulgar_libre(A, otros_de(prev[:1]))
+        if min(choca(A, 1, Q[1])[1:]) < -0.003:   # cuello ancho: la raíz del pulgar se aprieta contra la empuñadura y la yema cruza al otro costado
+            BLANDO[1] = 0.45; Q[1] = busca(A, 1, [G(-10), G(20), G(25), G(25)], pt((-0.026, 0.012, -0.022)), otros_de(prev[:1]), toca=0.5, lims=PULGAR, desde=[(-10, 20, 25, 25), (-30, 40, 30, 30), (-30, 10, 45, 40), (10, 50, 20, 20), (-20, 60, 10, 40)])
         BLANDO.clear()
     else: Q[1] = busca(A, 1, [G(-8), G(45), G(22), G(32)], None, otros_de(prev[:2]), toca=1.2, wp=0.05, lims=PULGAR)
     return red(dx, Q), tr and [int(round(math.degrees(x))) for x in tr], medir(A, Q), 1000 * falta

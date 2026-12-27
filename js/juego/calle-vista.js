@@ -78,7 +78,7 @@ const CAL_GENTE="#d8cfae",CAL_VOZ={trampa:"SEÑAL SIN NOMBRE",grabacion:"GRABACI
 const calRuben=(L,e)=>{const q=rubenLugar(e.x,e.z,15);rubenComenta(rubenElige(L),false,{d:(q?q.en+", ":"")+rubenDonde(e.x,e.z)});};
 function calSuceso(e){
   if(e.q==="dice"){calHabla(e);return;}
-  if(e.q==="cerco"){if(calSale()&&Math.hypot(e.x-st.x,e.z-st.z)<60)CALV.fierro={a:e.a,n:0,t:0.4};return;}
+  if(e.q==="cerco"){if(calSale()&&Math.hypot(e.x-st.x,e.z-st.z)<60)CALV.fierro={a:e.a,L:e.L||[],n:0,t:0.4};return;}
   if(e.q==="queda"){if(Math.hypot(e.x-st.x,e.z-st.z)<60)toast(calCorto(e)+" SE QUEDÓ ATRÁS","#ffb347");return;}
   if(e.q==="xp"){if(e.xp)addXP(e.xp);return;}
   if(!e.mio)return;
@@ -99,11 +99,12 @@ function calHabla(e){
   const q=e.cu?t.replace("{n}",calNombre(e)).replace("{g}",calDe(e.ci)):t; // un llamado: la voz y después Rubén, que dice de dónde sale
   radio(q,q,CAL_GENTE,CAL_VOZ[e.k]||calNombre(e).toUpperCase());calRuben(CAL.dice["r_"+e.k],e);
 }
-// golpes de fierro contra fierro, por turnos a cada lado de la calle: los da la más cercana de ese lado. Sin nadie ahí, no suena
+// golpes de fierro contra fierro, por turnos a cada lado de la calle: los da la más cercana de ese lado, de las que vienen (L: sus números). Sin nadie ahí, no suena
 function calFierro(dt){
   const F=CALV.fierro,E=CAL.cerco;if(!F||(F.t-=dt)>0)return;
-  const a=F.a+(F.n%2?Math.PI:0),q=enemies.filter(e=>e.hp>0&&e.pes&&(e.x-st.x)*Math.cos(a)+(e.z-st.z)*Math.sin(a)>0).sort((a,b)=>Math.hypot(a.x-st.x,a.z-st.z)-Math.hypot(b.x-st.x,b.z-st.z))[0];
-  if(q)audEn(q,110,v=>{for(const [f,g,s,k] of [[1340,1180,0.5,1],[2110,1990,0.32,0.5],[420,300,0.12,1.2]])tone(f*(F.n%2?0.86:1),g*(F.n%2?0.86:1),s,"triangle",0.12*v*k);sfx("clang",{v:0.8*v});});
+  const V=enemies.filter(e=>e.hp>0&&F.L.includes(e.id));if(!V.length){F.t=0.1;if((F.esp=(F.esp||0)+1)>15)CALV.fierro=null;return;} // en red pueden tardar un momento en llegar
+  const a=F.a+(F.n%2?Math.PI:0),q=V.filter(e=>(e.x-st.x)*Math.cos(a)+(e.z-st.z)*Math.sin(a)>0).sort((a,b)=>Math.hypot(a.x-st.x,a.z-st.z)-Math.hypot(b.x-st.x,b.z-st.z))[0];
+  if(q)audEn(q,110,v=>{for(const [f,g,s,k] of [[1340,1180,0.5,1],[2110,1990,0.32,0.5],[420,300,0.16,2],[210,150,0.2,1.6]])tone(f*(F.n%2?0.86:1),g*(F.n%2?0.86:1),s,"triangle",0.12*v*k);sfx("clang",{v:0.8*v});});
   F.t=(E.aviso-0.8)/E.golpes*(0.8+Math.random()*0.4);if(++F.n>=E.golpes)CALV.fierro=null;
 }
 // un cuadro (lo llama el bucle)
@@ -118,11 +119,10 @@ function calMapa(c,X,Z,grande){
   c.save();
   if(f.zona){
     const [zx,zz,zr]=f.zona,x=X(zx),z=Z(zz),r=Math.abs(X(zx+zr)-x);
-    c.fillStyle=MAPA.ocre;c.globalAlpha=0.1;c.beginPath();c.arc(x,z,r,0,6.283);c.fill();
-    c.globalAlpha=0.75;c.strokeStyle=MAPA.ocre;c.lineWidth=grande?2:1.2;c.setLineDash(grande?[9,7]:[4,4]);c.stroke();
+    c.fillStyle=MAPA.papel;c.globalAlpha=0.08;c.beginPath();c.arc(x,z,r,0,6.283);c.fill();
+    c.globalAlpha=0.75;c.strokeStyle=MAPA.papel;c.lineWidth=grande?2:1.2;c.setLineDash(grande?[9,7]:[4,4]);c.stroke();
   }else{
-    const [wx,wz]=f.p?[CALV.q.x,CALV.q.z]:[f.caja[0],f.caja[2]],x=X(wx),z=Z(wz),r=grande?6:3.5;
-    c.fillStyle="#000";c.beginPath();c.arc(x,z,r+1.5,0,6.283);c.fill();c.fillStyle=MAPA.ocre;c.beginPath();c.arc(x,z,r,0,6.283);c.fill();
+    const [wx,wz]=f.p?[CALV.q.x,CALV.q.z]:[f.caja[0],f.caja[2]],x=X(wx),z=Z(wz);mapaOtra(c,x,z,grande?1.7:1);
     if(grande){const t=f.p?calNombre(f).toUpperCase():"SEÑAL SIN NOMBRE";c.strokeText(t,x,z-12);c.fillText(t,x,z-12);}
   }
   c.restore();

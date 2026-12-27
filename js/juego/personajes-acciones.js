@@ -102,7 +102,7 @@ const _accCurva=(o,a,b,c,t)=>o.set(0,0,0).addScaledVector(a,(1-t)*(1-t)).addScal
 // el brazo derecho a donde haga falta para que el arma quede en _acP con el giro _acT (marco del pecho). Devuelve por dónde quedó el codo
 function _accBrazoA(K,polo,m,fi,C){
   const Q=_aq,A=ARMAS3D.agarre(K.arma),R=K.armR;
-  Q.gr=1;_acH.copy(_acT);if(A.giro)_acH.multiply(Q.t2.setFromAxisAngle(Q.X,-A.giro));_acH.multiply(AGARRE.Di);
+  Q.gr=1;AGARRE.mano(_acH.copy(_acT),A);
   _acW.copy(K.gunB).applyQuaternion(_acH).multiplyScalar(-1).add(_acP);
   const S=_hombro(K,R,1,_acW,{wS:m},_acS),c=C&&(C.codo||(C.codo={e:new THREE.Vector3(),va:new THREE.Vector3(),max:0}));if(c){c.e.copy(c.va);c.max=ACC_.cambio.codo*(C.dt||1/60);} // cambiando de arma el codo gira de a poco: se daba vuelta de un cuadro a otro
   const b=_brazoIK(K.torso,S,_acW,_acH,polo,fi,1,c||null);_brazoPone(R,m);return b[0];
@@ -113,7 +113,7 @@ function accSostiene(K,p,q,m){
   _acR.copy(R.sh.quaternion).multiply(R.el.quaternion);_acE.set(0,-L,0).applyQuaternion(R.sh.quaternion).add(R.sh.position).add(_avx.set(0,-L,0).applyQuaternion(_acR));_acR.multiply(R.wr.quaternion);
   _acP.copy(g.position).applyQuaternion(_acR).add(_acE).lerp(p,m);_acT.copy(_acR).multiply(g.quaternion).slerp(q,m);
   K.sosFi=_accBrazoA(K,AGARRE.POLO.R,Math.min(1,m*4),K.sosFi);
-  _acQ.copy(AGARRE.Di).invert();if(A.giro)_acQ.multiply(_acR.setFromAxisAngle(_aq.X,A.giro));g.position.lerp(K.gunB,m);g.quaternion.slerp(_acQ,m);
+  AGARRE.mano(_acQ.identity(),A).invert();g.position.lerp(K.gunB,m);g.quaternion.slerp(_acQ,m);
 }
 // con el arma ya puesta: la mano derecha la lleva a su lugar, o la trae
 function accionManos(K){

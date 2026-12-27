@@ -9,11 +9,12 @@ function datoSuceso(e){
   if(!enRed)cicloGuardar();
 }
 // el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre
-function datoMapa(c,X,Z,grande){
-  const i=datoHay();if(i<0)return;
-  const q=CAJAS[i],x=X(q.x),z=Z(q.z),u=grande?1.5:0.85,caja=(a,b,w,h)=>c.fillRect(x+a*u,z+b*u,w*u,h*u);
+function datoSigno(c,x,z,u=1){u*=0.85;const caja=(a,b,w,h)=>c.fillRect(x+a*u,z+b*u,w*u,h*u);
   c.fillStyle="#000";c.beginPath();c.arc(x,z,9*u,0,6.2832);c.fill();
-  c.fillStyle=MAPA.ocre;caja(-4,4,8,2.5);caja(-3,-5,6,2);caja(-1,-7,2,1.5);c.fillStyle="#ffe9b8";caja(-2.6,-2.4,5.2,5.8);
+  c.fillStyle=MAPA.papel;caja(-4,4,8,2.5);caja(-3,-5,6,2);caja(-1,-7,2,1.5);c.fillStyle=MAPA.polvo;caja(-2.6,-2.4,5.2,5.8);
+}
+function datoMapa(c,X,Z,grande){
+  const i=datoHay();if(i<0)return;const q=CAJAS[i],x=X(q.x),z=Z(q.z);datoSigno(c,x,z,grande?1.7:1);
   if(grande){c.fillStyle=MAPA.papel;const t="EL DATO DE RUBÉN";c.strokeText(t,x,z-18);c.fillText(t,x,z-18);}
 }
 // el farol y el cartón, en el suelo delante del mueble, a la izquierda: a la derecha lo taparía el arma. El que ya se encontró queda ahí, apagado, hasta que uno se aleja
