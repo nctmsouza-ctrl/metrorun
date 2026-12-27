@@ -21,12 +21,16 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
       A.gente = []; const L0 = tabVer().find(q => q.id === 'r:mecanico'); Object.assign(st, { x: L0.donde.x + 8, z: L0.donde.z }); A.sigue = 'torre'; elige(); o.aqui = TABV.aqui.id; A.gente = ['mecanico']; A.sigue = 'e:mecanico'; Object.assign(st, { x: 36, z: 95 }); elige(); o.sigue = TABV.aqui.id;
       const q0 = tabRescate({ gente: [] }, tabMis(), 'mecanico'), q1 = tabRescate({ gente: [] }, tabMis(), 'medica'); o.aca = [q0.aca({ x: q0.donde.x + 30, z: q0.donde.z }), q0.aca({ x: 0, z: 0 }), q1.aca({ x: 60, z: 0 }), q1.aca({ x: q1.donde.x + 20, z: q1.donde.z })];
       const m = []; const c = new Proxy({}, { get: (q, k) => k === 'translate' ? (x, z) => m.push([x, z]) : () => {}, set: () => true }); Object.assign(st, { x: -300, z: 0 }); elige(); tableroMapa(c, x => 70 + (x - st.x) * 0.85, z => 70 + (z - st.z) * 0.85); o.punta = m[0];
+      // buscar una pieza en tres lugares lejanos: una punta por lugar y los metros solo en la más cercana. El dorado es solo de lo que toca
+      A.gente = ['medica', 'mecanico']; A.sigue = 'z:taller'; A.pz = {}; Object.assign(ZONV.p, nuevaZona(), { m: 'taller:0', paso: 0 }); pzNace(ZONV.p, A); m.length = 0; const metros = [], dora = []; const d = new Proxy({}, { get: (q, k) => k === 'translate' ? (x, z) => m.push([x, z]) : k === 'fillText' ? t => metros.push(t) : k === 'fill' ? () => dora.push(q.fillStyle) : () => {}, set: (q, k, v) => { q[k] = v; return true; } });
+      Object.assign(st, { x: 60, z: 8 }); elige(); const X = x => 70 + (x - st.x) * 0.85, Z = z => 70 + (z - st.z) * 0.85; tableroMapa(d, X, Z); o.tres = [zonaFaltan().length, m.length, metros]; dora.length = 0; mapaPm(d, 70, 70); mapaOtra(d, 70, 70); datoSigno(d, 70, 70); o.otros = dora.includes(MAPA.ocre); mapaMeta(d, 70, 70); o.meta = dora.includes(MAPA.ocre);
       return o; });
     prueba('sale', !r.base && !r.pronto && /Rescatar a Nacho .*Mercado/.test(r.sale) && r.t > 5 && r.t < 14, r);
     prueba('noMolesta', !r.seVa && !r.callada && !r.panel && !r.cede && !r.radio && /Nacho/.test(r.repite) && /antibióticos .*farmacia/.test(r.cambia), { repite: r.repite, cambia: r.cambia });
     prueba('laQueEstaAqui', r.aqui === 'r:mecanico' && r.sigue === 'e:mecanico', { aqui: r.aqui, sigue: r.sigue });
     prueba('siYaLlegaste', /^Bajen por la rampa/.test(r.aca[0]) && !r.aca[1] && !r.aca[2] && /mesón/.test(r.aca[3]), r.aca);
     prueba('puntaEnElBorde', !!r.punta && Math.abs(Math.hypot(r.punta[0] - 70, r.punta[1] - 70) - 62) < 0.1 && r.punta[0] > 100, { punta: r.punta });
+    prueba('unaPuntaPorLugar', r.tres[0] === 3 && r.tres[1] === 3 && r.tres[2].length === 1 && / m$/.test(r.tres[2][0]) && !r.otros && r.meta, { tres: r.tres, otros: r.otros, meta: r.meta });
     prueba('sinErrores', !errs.length, errs.slice(0, 4));
   } catch (e) { fallas++; console.log('✗ ahora ' + (e.stack || e.message).slice(0, 600)); } finally { await b.close(); }
   console.log(fallas ? `${fallas} prueba(s) de ahora fallaron` : 'ahora OK'); process.exit(fallas ? 1 : 0);
