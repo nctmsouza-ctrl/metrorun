@@ -38,6 +38,17 @@ async function fotoAbre(t,bytes,mime){
 }
 // ya: pasa delante de las que esperan. Al entrar hay quinientas del mundo en la fila, a una por cuadro, y el cuerpo del jugador llegaba último
 function texturaSube(t,ya=false){return SIN_DIBUJO?Promise.resolve():new Promise(ok=>{const q=[t,ok,ya],i=ya?PREP.tx.findIndex(x=>!x[2]):-1;if(i<0)PREP.tx.push(q);else PREP.tx.splice(i,0,q);prepReloj();});}
+// una imagen muy grande (ImageBitmap, flipY apagado) sube por franjas, una por cuadro: entera, una de 4096 son 64 MB y detenía el juego. Nadie debe usar t hasta que se cumpla la promesa
+async function texturaFranjas(t){
+  const b=t.image,W=b.width,H=b.height,alto=CONFIG.mundo.franjaPuntos/W|0,gl=renderer.getContext(),mips=t.generateMipmaps;
+  if(alto>=H){renderer.initTexture(t);return;}
+  t.source.dataReady=false;renderer.initTexture(t);t.source.dataReady=true; // solo reserva su lugar en la tarjeta
+  const g=renderer.properties.get(t).__webglTexture,ata=()=>{renderer.state.activeTexture(gl.TEXTURE0);renderer.state.bindTexture(gl.TEXTURE_2D,g);};
+  for(let y=0;y<H;y+=alto){
+    const f=await createImageBitmap(b,0,y,W,Math.min(alto,H-y),{premultiplyAlpha:"none",colorSpaceConversion:"none"});await new Promise(ok=>requestAnimationFrame(ok));
+    ata();gl.texSubImage2D(gl.TEXTURE_2D,0,0,y,gl.RGBA,gl.UNSIGNED_BYTE,f);f.close();}
+  if(mips){await new Promise(ok=>requestAnimationFrame(ok));ata();gl.generateMipmap(gl.TEXTURE_2D);}
+}
 // con la pestaña escondida no hay cuadros: la cola sigue con un reloj
 function prepReloj(){if(PREP.reloj)return;const n=PREP.n;PREP.reloj=setTimeout(()=>{PREP.reloj=0;if(PREP.n===n)prepPaso();if(PREP.tx.length)prepReloj();},200);}
 // una vez por cuadro (bucle.js). Siempre entra al menos una; mientras nada se mueve en pantalla, más

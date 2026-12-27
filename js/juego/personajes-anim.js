@@ -86,6 +86,8 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   const crouch=(K.acc?K.acc.cae:0)*(1-(K.pk?0.85*K.pk.corre:0)); // corriendo, la caída la recibe parkourAnda
   if(s.trepa!=null){
     escalaPose(s,K,TJ); // personajes-escala.js
+  }else if(habVuela(s)){
+    habCuelgaPose(s,K,TJ); // habilidades-gesto.js
   }else if(s.flipT>0){
     voltereta(s,TJ); // personajes-desliza.js
   }else if(s.sliding){
@@ -100,7 +102,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.spRX=-0.5;
     TJ.chRX=-0.5;
     TJ.hipsRX=-0.15;
-    TJ.hdRX=0.75;
+    TJ.hdRX=0.75;if(s.viT>0.3)habHombro(s,K,TJ); // habilidades-gesto.js
     TJ.thLX=1.15;
     TJ.knL=1.0;
     TJ.anL=-0.2;
@@ -332,7 +334,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   if(K.reW>0)target=lerp(target,20.1*V,K.reW);
   target=deslizaAlto(K,target);
   K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):K.imp?.w>0?90:lerp(30,90,sg))*dt));hips.position.y=K.hipY;
-  const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv-impulsoBaja(s,K);
+  const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv-impulsoBaja(s,K)-habBaja(s,K,dt);
   if(s.flipT>0){
     if(!enRed)s.flipT-=dt; // en red lo descuenta redPaso
     const pr=vueltaVa(s);

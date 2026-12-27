@@ -13,8 +13,8 @@ const HUV=(function(){
   const mT=new THREE.LineBasicMaterial({color:0xffd59a,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
   for(let i=0;i<20;i++){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(6),3));const l=new THREE.Line(g,mT);l.frustumCulled=false;l.visible=false;scene.add(l);TR.push({l,t:0,T:0,a:[0,0,0],b:[0,0,0]});}
   for(let i=0;i<10;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb060,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));s.visible=false;scene.add(s);FL.push({s,t:0});}
-  let it=0,iF=0;
-  function upd(dt){
+  let it=0,iF=0,cupo=1; // cupo: cuerpos que quedan por armar en este cuadro
+  function upd(dt){cupo=1;
     for(const q of TR){if(!q.l.visible)continue;q.t+=dt;const u=q.t/q.T;if(u>=1){q.l.visible=false;continue;}
       const P=q.l.geometry.attributes.position.array,u0=Math.max(0,u-0.35),u1=Math.min(1,u+0.05);
       for(let k=0;k<3;k++){P[k]=q.a[k]+(q.b[k]-q.a[k])*u0;P[3+k]=q.a[k]+(q.b[k]-q.a[k])*u1;}
@@ -68,7 +68,8 @@ const HUV=(function(){
   // cuerpo: se arma la primera vez que se dibuja, cuando ya se sabe quién es
   function anima(e,dt,speed){
     const m=e.zm,h=e.hu;if(!h)return;
-    if(!m.K){
+    if(!m.K){ // un cuerpo por cuadro: cuando despierta una comunidad se armaban quince de una vez y el juego se detenía. El que está cerca no espera
+      if(--cupo<0&&Math.hypot(e.x-camera.position.x,e.z-camera.position.z)>CONFIG.humanos.armaYa)return;
       const K=m.K=iniciarPose(crearCuerpo(h.cuerpo));
       vestirArma(K,HUM_ARMA3D[h.arma]||h.arma);trajePone(K,1);K.llevaT=1;
       K.player.cvCuerpo=e;scene.add(K.player);m.s=nuevoEstado();m.pos={x:e.x,y:e.y+(e.air||0),z:e.z};m.px=e.x;m.pz=e.z;m.n=0;

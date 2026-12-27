@@ -43,7 +43,7 @@ window.metroZonas=function(K){
     bar([x-.3,F+1.12,z-.75],[x-.3,F+1.12,z+.75],.04,"acero",0x8a9296,{metal:.6,rough:.4});                                     // la tranca
     {const g=new THREE.TorusGeometry(.21,.02,12,44);g.rotateY(Q);g.translate(x-.33,F+1.42,z+.42);group.add(new THREE.Mesh(g,material("acero",0x7a2a1c,{metal:.45,rough:.55})));}
     caja2(x-.3,F+2.72,z-.2,x-.1,F+2.86,z+.2,"liso",0xffe2b0,{em:.9});
-    caja2(x-.1,F+.05,z-.018,x-.05,F+2.66,z+.018,"liso",0xa9d2f0,{em:1});                                                    // por la junta de las hojas se ve la luz de afuera
+    for(const [y0,y1,g] of [[.03,.86,.013],[.86,1.06,.004],[1.2,1.72,.009],[1.72,1.86,.004],[1.86,2.66,.007]])caja2(x-.1,F+y0,z-g,x-.05,F+y1,z+g,"liso",0xa9d2f0,{em:1});                                                    // por la junta de las hojas se ve la luz de afuera
     // piso de rejilla donde se sacude uno la ceniza, sacos en ángulo, casilleros y banca para ponerse la máscara
     piso(58.9,-79.6,62.1,-74.8,0x3b3f3e,0x8a7328,"goma");
     pieza("sacos",56.6,F,-80.2,.35,[1.9,.6,.7]);pieza("sacos",56.8,F,-74.4,-.3,[1.9,.6,.7]);

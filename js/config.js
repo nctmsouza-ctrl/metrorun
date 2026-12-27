@@ -1231,8 +1231,10 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     gotas: 9, cabeza: 2.2, // gotas por balazo, y cuánto más en la cabeza
     rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
     fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
+    jefe: 2.2,        // cuánto más grande sale en los jefes y las grandes
     muro: 3.2,        // m detrás del herido a los que todavía mancha un muro
     dura: 30,         // s que queda una mancha
+    charco: { tam: 1.5, tarda: 5, color: 0x220506 }, // m del charco bajo un muerto y s que demora en crecer
     lejos: 90,        // m: más lejos no se dibuja
     marca: 0.28       // s que se ve la señal en la mira
   },
@@ -1313,6 +1315,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     lejos: 80,        // m: más lejos no se dibuja
     tropieza: { vida: 0.3, baja: 0.25, para: 0.5, cada: 2.5 }, // parte de su vida que hay que quitarle de una vez · cuánto se olvida por s · s detenida · s hasta que pueda volver a tropezar
     vuela: 0.75,      // cuánto del empuje del último tiro se lleva el cuerpo al caer (la escopeta de cerca lo bota de espaldas)
+    cae: { todo: 0.12, punto: 0.75, ancho: 0.26, sube: -0.5 }, // el muerto: cuánto del golpe se lleva el cuerpo entero, cuánto más el lugar donde le pegaron y qué parte del alto abarca · m/s hacia arriba (negativo: se desploma, que si no quedaba flotando)
+    jefeCede: { fuerza: 1.3, cansa: 0.6, olvida: 1.6, enAtaque: 0.45, hunde: 0.25, cuerpo: 0.5, tope: 0.12, parte: 1.3, giro: 0.24, pesa: { ahogado: 0.55 } }, // cómo acusan los jefes: fuerza del remezón · cuánto menos se mueven con cada golpe seguido, y cuánto se les olvida por s · qué parte queda mientras atacan · cuánto se hunden · cuánto se va el cuerpo entero y hasta dónde (rad) · parte y giro: lo mismo para el hueso golpeado · pesa: el que por su cuerpo ancho se tiene que mover menos
+    mana: { dura: 0.9, tope: 4 }, // s que sigue botando sangre la herida de un jefe por cada golpe, y lo más que junta
     jefe: 0.04,       // parte de la vida del jefe, seguida, para que se le vaya el cuerpo y suelte pedazos
     corta: 45,        // daño del golpe mortal desde el que se suelta la parte que lo recibió
     cabeza: 40,       // lo mismo, en la cabeza
@@ -1368,6 +1373,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     modelosPiloto: true,
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
+    franjaPuntos: 2097152, // puntos de una imagen que suben a la tarjeta de una vez (8 MB); las más grandes entran por franjas (texturaFranjas)
     estrenoMs: 8, // ms por cuadro para estrenar piezas en la tarjeta mientras el menú o el negro tapan la calle (js/core/puerta.js)
     programas: { enFila: 6, topeMs: 3000, genteMs: 60000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera, y cuánto se espera a que esté entera la gente (js/core/preparar.js)
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
