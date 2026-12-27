@@ -78,7 +78,8 @@ function salMod(id){
 const salDonde=t=>/ para tu /.test(t)?": taller":": alijo";
 function salSirve(id){
   const m=SAL.metas.find(m=>m.pide[id])||hayOficio(ciclo.alijo,"mecanico")&&salMod(id);
-  return m?[m.nombre.replace(/ de \d.*/," más grande"),Object.keys(m.pide).every(k=>salLlevo(k)>=m.pide[k])?"Ya alcanza"+salDonde(m.nombre):Math.min(salLlevo(id),m.pide[id])+" de "+m.pide[id]]:[backpack.items[id].name,"Al alijo"];
+  const para=m&&m.nombre.replace(/^(\S+) de \d.*/,(t,a)=>(a==="Alijo"?"un ":"una ")+a.toLowerCase()+" más grande"),y=m&&salLlevo(id)>=m.pide[id];
+  return[backpack.items[id].name,!m?"Al alijo":Object.keys(m.pide).every(k=>salLlevo(k)>=m.pide[k])?"Ya alcanza"+salDonde(m.nombre):(y?"Completo":salLlevo(id)+" de "+m.pide[id])+" para "+para.replace(/^Encargo/,"el encargo")];
 }
 // lo próximo del traje; la ropa, solo si queda cerca: una meta a veinte niveles desanima
 const salTraje=()=>{const k=habProxima(prog.voc,nivelTraje());if(k&&prog.trajes[prog.voc])return HAB[prog.voc][k].nombre+" con el traje en nivel "+HAB.nivel[k];const n=CONFIG.trajes.niveles.find(n=>n>nivelTraje());return n&&n-nivelTraje()<=VOL_.cierre.cerca?"Ropa nueva con el traje en nivel "+n:"";};
@@ -94,7 +95,7 @@ function salidaMuestra(d){
   const via=n("div","","via"),i=n("i"),pc=x=>clamp(x*100,0,100)+"%",va=pc(prog.xp/need(prog.lvl));i.style.width=va;via.append(i,n("b",prog.lvl),n("b",prog.lvl+1));
   i.animate([{width:subio?"0%":pc((prog.xp-d.xp-d.bono)/need(prog.lvl))},{width:va}],{duration:1300,delay:500,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"});
   if(subio&&/^NIVEL/.test(toastEl.textContent))toastT=Math.min(toastT,0.1); // ya lo dice el cierre, en grande
-  TRIUNFO.replaceChildren(n("small","De vuelta en PM-01 · "+min+" min"),n("h2",subio?"Nivel "+prog.lvl:gana),via,n("span",subio?gana+" · +"+CJ_.vidaPorNivel*(prog.lvl-d.lvl)+" de vida · faltan "+falta+" para el nivel "+(prog.lvl+1):"Faltan "+falta+" para el nivel "+(prog.lvl+1)+": +"+CJ_.vidaPorNivel+" de vida"));
+  TRIUNFO.replaceChildren(n("small","De vuelta en PM-01 · "+min+" min"),n("h2",subio?"Nivel "+prog.lvl:gana),via,...(subio?[n("span",gana+" · +"+CJ_.vidaPorNivel*(prog.lvl-d.lvl)+" de vida")]:[]),n("span","A "+falta+" XP, nivel "+(prog.lvl+1)+": +"+CJ_.vidaPorNivel+" de vida y golpeas más fuerte"));
   if(salTraje())TRIUNFO.append(n("small",salTraje()));
   if(d.trae.length)TRIUNFO.append(cosas(d.trae,"",salSirve));
   if(subio)[392,494,588,784].forEach((f,k)=>audLuego(()=>tone(f,f,0.5+k*0.15,"triangle",0.045),k*130));
@@ -103,7 +104,7 @@ function salidaMuestra(d){
   if(dt>=0){
     const g=n("article"),da=datoDa(ciclo.alijo,d.r);
     const D=datoDe(ciclo.alijo),[p,...L2]=Object.entries(da),f=n("div","","foto");f.style.backgroundImage="url(img/datos/"+D.id+".webp)";f.append(n("small","El dato de Rubén"),n("h4",datoPremio()),cosas([p])); // el lugar y, encima, el premio
-    g.append(f,cosas(L2),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+Math.round(Math.hypot(CAJAS[dt].x-RESC_PM.x,CAJAS[dt].z-RESC_PM.z)/10)*10+" m"),n("small",D.cuida?"Lo cuidan "+D.cuida+" Pesadillas":"Nadie sabe qué lo cuida"));L.push(g);
+    g.append(f,cosas(L2),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+datoMetros(CAJAS[dt])+" m"),n("small",D.cuida?"Lo cuidan "+D.cuida+" Pesadillas":"Nadie sabe qué lo cuida"));L.push(g);
   }
   // la racha, a palotes como en el muro del baúl: cuántas van y qué dan
   const pal=n("p","","palotes"),q=n("span",d.r>1?d.r+" salidas seguidas":"Volviste entero");
@@ -115,7 +116,7 @@ function salidaMuestra(d){
 }
 // un cuadro (lo llama el bucle)
 function updSalida(dt){
-  if(!started||!ciclo.on)return;updReservas();
+  if(!started||!ciclo.on)return;updReservas();updHoja();
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
   if(!TRIUNFO.hidden&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){TRIUNFO.hidden=true;SALIDA.hidden=false;datoDice();} // Rubén habla del dato justo cuando aparece
   if(SAL.t>0&&!paused&&((SAL.t-=dt)<=0||ciclo.fuera)){SAL.t=0;SALIDA.hidden=TRIUNFO.hidden=true;}
