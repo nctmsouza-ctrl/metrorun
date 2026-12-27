@@ -64,4 +64,5 @@
 #placa{position:absolute;left:12.6em;bottom:3.75em;display:flex;gap:.35em}#placa[hidden]{display:none}
 #placa i{width:1.7em;height:1.15em;border-radius:.16em;background:linear-gradient(#d6a83c .3em,#aeb4b0 0);box-shadow:0 0 0 .16em var(--funda)}
 #placa[data-n="2"] i:nth-child(3),#placa[data-n="1"] i:nth-child(n+2){background:#2f3230}
+#aguante{position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(150,52,18,.62) 100%)} /* no me botan */
 #camufla{position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;transition:opacity .25s;background-size:100% 100%}

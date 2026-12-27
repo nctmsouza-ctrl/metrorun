@@ -217,6 +217,7 @@ function updClavadas(){
 // cab: los perdigones ya traen sumado lo de la cabeza; solo avisa que dio ahí
 function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,zona,cab,ky=0,parte=1){
   if(a.marcaAfin&&afinDe(j,a)){e.pint=a.marcaAfin;e.pintCol=0x3fd0c0;}
+  if(j.st.baT>0&&!a.duerme)balaPinta(e,x,y,z);
   if(cabeza&&!a.duerme)dmg*=CMB.cabeza;
   const suenio=a.duerme||0;
   if(suenio&&e.stun<=0)popup(e.isBoss?"ATURDIDO":"DORMIDO",e.x,e.y+e.h+1.1,e.z,"#bfe3d0");

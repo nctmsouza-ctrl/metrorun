@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/habilidades-vista.js — lo que se ve y se oye de las habilidades: lo que queda en el mundo (HV, lo llama updZonas),
-   el rastro del perro, el brillo del personaje cuando la definitiva está lista y los íconos del HUD (img/habilidades).
+   el camino por donde guía el perro, el brillo del personaje cuando la definitiva está lista y los íconos del HUD (img/habilidades).
    Reglas y teclas en habilidades.js. Solo en el navegador. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const HCOL={atleta:0xd9682a,ingeniero:0xd6a83c,medica:0x4fae80,veterinario:0x3fa5b1,grafitera:0xc2358f,cantante:0xa77bd0}; // color de cada vocación
@@ -26,11 +26,6 @@ const HV=(()=>{
     for(let i=0;i<n;i++){const a=i*2.399,d=r*Math.sqrt(i/n),k=r*(0.1+0.34*(1-i/n)*(0.6+0.4*Math.sin(i*5.1)));g.beginPath();g.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,k,0,6.283);g.fill();}
   };
   const mancha=(g,w)=>{g.fillStyle="#c2358f";salpica(g,w/2,w/2,w*0.42,60);g.fillStyle="#3aa6a0";salpica(g,w*0.42,w*0.56,w*0.16,16);};
-  const flecha=(g,w)=>{
-    g.strokeStyle=g.fillStyle="#e0b23a";g.lineCap=g.lineJoin="round";g.lineWidth=w*0.13;
-    g.beginPath();g.moveTo(w/2,w*0.88);g.lineTo(w/2,w*0.2);g.moveTo(w*0.24,w*0.44);g.lineTo(w/2,w*0.16);g.lineTo(w*0.76,w*0.44);g.stroke();
-    g.lineWidth=w*0.025;for(const x of [0.47,0.54]){g.beginPath();g.moveTo(w*x,w*0.88);g.lineTo(w*x,w*0.98);g.stroke();} // chorreado
-  };
   // mural: el cerro, el sol y un perro mirando. Sin letras
   const mural=(g,w,h)=>{
     g.fillStyle="#2b3f55";g.fillRect(w*0.03,h*0.05,w*0.94,h*0.9);
@@ -59,11 +54,6 @@ const HV=(()=>{
       caja(c,0.26,0.22,0.36,0x7a6a3c,0,0,0);caja(c,0.12,0.2,0.16,0x3a3d3b,0.18,0.06,0.04);
       const t=tubo(c,0.03,0.03,0.4,0x2c2f31,0,0.02,-0.34);t.rotation.x=Math.PI/2;caja(c,0.04,0.04,0.02,0xd9682a,0,0.13,-0.17,true);
     },
-    sobrecarga(z){
-      const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(14*6*2*3),3));
-      z.v.rayo=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xbfdfe6,transparent:true,opacity:0.85}));z.v.rayo.frustumCulled=false;z.v.g.add(z.v.rayo);
-      luz(z,0xaed4e0,1.2,1);
-    },
     purificador(z){
       const g=z.v.g;
       tubo(g,0.2,0.24,0.7,0xb9bdb6,0,0.35,0);tubo(g,0.21,0.21,0.1,0x3a3d3b,0,0.5,0);tubo(g,0.12,0.18,0.12,0x5c6266,0,0.76,0);
@@ -71,18 +61,12 @@ const HV=(()=>{
       z.v.aro=new THREE.Mesh(new THREE.RingGeometry(z.c.radio-0.12,z.c.radio,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x7fbf9c,transparent:true,opacity:0.3,depthWrite:false}));
       z.v.aro.position.y=0.06;g.add(z.v.aro);luz(z,0xbfe0cc,0.7,1.2);
     },
-    rastro(z){
-      const L=rastroRutas(z),m=new THREE.InstancedMesh(new THREE.PlaneGeometry(0.34,0.34).rotateX(-Math.PI/2),dibujo("pata",64,64,g=>{g.fillStyle="#cfe3dc";for(const [x,y,r] of [[32,41,12],[15,28,6],[26,16,6.5],[40,16,6.5],[50,28,6]]){g.beginPath();g.arc(x,y,r,0,6.283);g.fill();}}),Math.max(1,L.length));
-      const M=new THREE.Matrix4();L.forEach(([x,q,a],i)=>{M.makeRotationY(a);M.setPosition(x-z.x+(i%2?0.12:-0.12)*Math.cos(a),0.05,q-z.z-(i%2?0.12:-0.12)*Math.sin(a));m.setMatrixAt(i,M);});
-      m.material.emissiveIntensity=0.6;m.frustumCulled=false;m.count=0;z.v.g.add(m);z.v.patas=m;z.v.total=L.length;z.v.g.position.y=0;
-    },
     jauria(z){
       z.v.perros=[];z.v.g.position.set(0,0,0);
       for(let i=0;i<z.c.perros;i++){const g=new THREE.Group(),c=perroCuerpo(g),a=i*2.094;g.position.set(z.x+Math.cos(a)*6,z.y,z.z+Math.sin(a)*6);g.scale.setScalar(0.9+i*0.08);z.v.g.add(g);z.v.perros.push({g,c,f:i*2,a});}
       sfx("dog");
     },
     pintura(z){z.v.bola=tubo(z.v.g,0.13,0.1,0.26,0xc2358f,0,0,0);},
-    flecha(z){const m=plano(z.v.g,0.8,0.8,dibujo("flecha",128,128,flecha));m.rotation.set(-Math.PI/2,0,z.p2?z.p2[0]:0);m.position.y=0.04;},
     mural(z){
       const [nx,nz,a]=z.p2||[0,0,0],piso=!nx&&!nz,m=plano(z.v.g,piso?4.6:4.2,piso?3.2:2.9,dibujo("mural",512,352,mural));
       if(piso){m.rotation.set(-Math.PI/2,0,a);m.position.y=0.04;}else{m.rotation.y=Math.atan2(nx,nz);m.position.y=1.65;}
@@ -105,22 +89,11 @@ const HV=(()=>{
       z.v.son=z.c.cada;estela(z.x,z.y+0.87,z.z,[x/L,y/L,q/L],L);puff(e.x,pechoDe(e),e.z,2,0xb8bec4,1.6,1.2);
       tone(760,210,0.05,"square",0.035*habOye(z,40));
     },
-    sobrecarga(z,dt){
-      z.v.luz.k=0.5+Math.random()*1.2;
-      if((z.v.son-=dt)>0)return;
-      z.v.son=0.07;const P=z.v.rayo.geometry.attributes.position,r=z.c.radio;let n=0;
-      for(let i=0;i<14;i++){
-        let a=Math.random()*6.283,d=Math.random()*r*0.5,x=Math.cos(a)*d,y=0.1,q=Math.sin(a)*d;
-        for(let k=0;k<6;k++){P.setXYZ(n++,x,y,q);a+=(Math.random()-0.5)*1.4;x+=Math.cos(a)*r*0.09;q+=Math.sin(a)*r*0.09;y=0.06+Math.random()*0.5;P.setXYZ(n++,x,y,q);}
-      }
-      P.needsUpdate=true;if(Math.random()<0.5)tone(140+Math.random()*900,90,0.06,"sawtooth",0.03*habOye(z,40));
-    },
     purificador(z,dt){
       z.v.aro.material.opacity=0.2+0.1*Math.sin(z.t*2);
       if(Math.random()<dt*9){const a=Math.random()*6.283,d=Math.random()*z.c.radio;puff(z.x+Math.cos(a)*d,z.y+0.2,z.z+Math.sin(a)*d,1,0xbfe0cc,0.1,0.9,-0.6,1.6);}
       if((z.v.son-=dt)<=0){z.v.son=0.5;const v=habOye(z,12);if(v)tone(230,215,0.5,"sine",0.014*v);}
     },
-    rastro(z){z.v.patas.count=Math.min(z.v.total,Math.floor(z.t*38));z.v.patas.material.opacity=0.85*clamp((z.dura-z.t)/4,0,1);},
     jauria(z,dt){
       const L=habCerca(z.x,z.y,z.z,z.c.radio);
       z.v.perros.forEach((p,i)=>{
@@ -160,7 +133,7 @@ const HV=(()=>{
         if(z.t<1&&habOye(z,40)&&z.c.dura!==undefined&&!z.c.espera)tone(180,320,0.12,"triangle",0.05*habOye(z,40));
       }
       const v=z.v;
-      if(z.t<0)v.g.position.set(...vuela(z));else if(z.tipo!=="jauria"&&z.tipo!=="rastro")v.g.position.set(z.x,z.y,z.z);
+      if(z.t<0)v.g.position.set(...vuela(z));else if(z.tipo!=="jauria")v.g.position.set(z.x,z.y,z.z);
       if(v.luz&&z.c.sigue){v.luz.x=z.x;v.luz.y=z.y+1.6;v.luz.z=z.z;}
       if(A[z.tipo])A[z.tipo](z,dt);
     },
@@ -175,7 +148,7 @@ const HV=(()=>{
   };
 })();
 
-/* ================= Rastro: por dónde lleva el perro ================= */
+/* ================= Por dónde lleva el perro ================= */
 // camino a pie por la calle, en celdas de 1 m, dando un rodeo a los enemigos. Si no llega, hasta donde más se acercó. Devuelve [[x,z],…]
 function rastroCamino(x0,z0,x1,z1,tope=9000){
   const libre=(x,z)=>{for(const b of qBoxes(x-0.45,x+0.45,z-0.45,z+0.45))if(b.x1>x-0.45&&b.x0<x+0.45&&b.z1>z-0.45&&b.z0<z+0.45&&b.y1>0.55&&b.y0<1.7)return false;return true;};
@@ -200,15 +173,17 @@ function rastroCamino(x0,z0,x1,z1,tope=9000){
   const L=[];for(let q=mejor;q;q=q.p)L.unshift([x0+q.i,z0+q.j]);
   return L;
 }
-// huellas a los dos botines sin abrir más cercanos y hacia la entrada del metro: [x, z, giro]. El perro va adelante por la primera
-function rastroRutas(z){
-  const c=z.c,m=MAIPU_MAP.metroEntrance(),H=[];
-  const metas=CAJAS.filter(q=>!abreEn(q)&&!(q.y>2)).map(q=>[q.x,q.z,Math.hypot(q.x-z.x,q.z-z.z)]).filter(q=>q[2]<c.busca&&q[2]>3).sort((a,b)=>a[2]-b[2]).slice(0,c.botines);
-  const caza=cazMeta(CAZ.p);if(caza)metas.unshift(caza); // en una cacería, lo primero que huele es él
-  const R=[...metas,[m.x,m.z]].map(q=>rastroCamino(z.x,z.z,q[0],q[1])).filter(L=>L.length>3);
-  for(const L of R)for(let i=1;i<L.length;i++)H.push([L[i][0],L[i][1],Math.atan2(L[i-1][0]-L[i][0],L[i-1][1]-L[i][1])]);
-  if(R.length&&z.jid===(enRed?red.id:players[0].id))HB.guia={L:R[0],i:0,t:c.guia};
-  return H;
+// en una cacería, el perro del veterinario huele solo la huella que sigue o la guarida, y lo lleva un rato. Con criaturas encima se queda a cuidarlo
+const perroApuro=()=>enemies.some(e=>e.hp>0&&e.prov>0&&!comEnPaz(e)&&Math.hypot(e.x-st.x,e.z-st.z)<16);
+function perroOlfato(dt){
+  const O=CONFIG.perro.olfato,m=prog.voc==="veterinario"&&started&&!st.pm&&escenas.current==="superficie"&&cazLibre()&&cazMeta(CAZ.p);
+  if(!m){if(HB.guia)HB.guia=null;HB.olfT=0;return;}
+  if(HB.guia&&(HB.guia.m[0]!==m[0]||HB.guia.m[1]!==m[1])){HB.guia=null;HB.olfT=0;} // ya la encontraron: a la que sigue
+  if((HB.olfT=(HB.olfT||0)-dt)>0||HB.guia)return;
+  HB.olfT=1.5;if(st.hp<=0||st.inmovil||Math.hypot(m[0]-st.x,m[1]-st.z)<O.lejos||perroApuro())return;
+  const L=rastroCamino(st.x,st.z,m[0],m[1],O.busca);if(L.length<4)return;
+  HB.olfT=O.cada;HB.guia={L,m,i:0,t:O.dura};sfx("dog");
+  if(HB.olfDe!==m.join()){HB.olfDe=m.join();toast("TU PERRO OLFATEÓ EL RASTRO · SÍGUELO","#9fd3da",true);}
 }
 // adónde va el perro mientras guía: unos metros adelante de mí por el camino
 function perroGuia(){
@@ -227,14 +202,15 @@ const habHalo=glow(0xffffff,1.6,2.2,0);habHalo.visible=false;scene.add(habHalo);
 function updHab(dt){
   HB.no-=dt;
   for(const o of ONDAS)if(o.t>0){o.t-=dt;const u=1-Math.max(0,o.t)/0.6;o.m.scale.setScalar(0.5+o.r*u);o.m.material.opacity=0.5*(1-u);if(o.t<=0)o.m.visible=false;}
+  perroOlfato(dt);
   if(HB.guia&&(HB.guia.t-=dt)<=0)HB.guia=null;
-  if(HB.guia&&prog.voc==="veterinario"&&(HB.guia.pide=(HB.guia.pide||0)-dt)<=0){const G=perroGuia();HB.guia.pide=0.4;if(enRed)misionPide("hab","guia",[G[0],st.y,G[1]].map(red2).join(":"));else if(players[0].can)perroGuiaA(players[0].can,G[0],st.y,G[1]);}
+  if(HB.guia&&(HB.guia.pide=(HB.guia.pide||0)-dt)<=0){const G=perroGuia();HB.guia.pide=0.4;if(perroApuro()){HB.guia=null;HB.olfT=3;}else if(enRed)misionPide("hab","guia",[G[0],st.y,G[1]].map(red2).join(":"));else if(players[0].can)perroGuiaA(players[0].can,G[0],st.y,G[1]);}
   habEmbiste(dt);
   habCuerpos(dt);
   HB.ult=Math.min(100,HB.ult+HAB.carga.porSegundo*dt);
   // brillo: un destello al usar una, y uno tenue que respira mientras la definitiva está lista
   HB.destello=Math.max(0,(HB.destello||0)-dt*2.5);
-  const ver=started&&!FP&&st.hp>0,k=ver?0.45*HB.destello+(habLista(3)?0.1+0.04*Math.sin(performance.now()/400):0):0;
+  const ver=started&&!FP&&st.hp>0,k=ver?0.45*HB.destello+(habLista(3)&&!habSinCarga(3)?0.1+0.04*Math.sin(performance.now()/400):0):0;
   habHalo.visible=k>0.01;
   if(habHalo.visible){habHalo.material.color.setHex(HCOL[prog.voc]);habHalo.material.opacity=k;habHalo.position.set(st.x,st.y+1,st.z);}
 }
@@ -256,7 +232,7 @@ function hudHab(){
     if(k!==h.k){h.k=k;h.d.style.setProperty("--k",k);}
     if(l===h.lista)return;
     // volvió a estar lista: una nota corta (la definitiva, dos)
-    if(l&&h.lista===false&&started){tone(430+i*90,570+i*90,0.12,"sine",0.03);if(i===3)tone(780,1040,0.35,"sine",0.035);}
+    if(l&&h.lista===false&&started){tone(430+i*90,570+i*90,0.12,"sine",0.03);if(i===3&&!habSinCarga(3))tone(780,1040,0.35,"sine",0.035);}
     h.lista=l;h.d.classList.toggle("lista",l);
   });
 }

@@ -81,7 +81,7 @@ function redPasoTiros(w,js,paso,recuerda){
     q.sitios.push([s.x,s.y+alturaTiro(s),s.z,s.y+1.1]);if(q.sitios.length>8)q.sitios.shift();
     const llego=v=>j.ack>=v.ack||paso-v.paso>30; // ya se aplicó el comando que venía con él
     for(const v of q.salvas)if(!v.de&&llego(v))v.de=[7,5,2,0].map(i=>q.sitios[Math.min(i,q.sitios.length-1)]);
-    while(q.cola.length&&llego(q.cola[0])){const g=q.cola.shift().g;if(golpeVale(w,j,g))j.golpes.push(g.slice(0,7));}
+    while(q.cola.length&&llego(q.cola[0])){const g=q.cola.shift().g;if(golpeVale(w,j,g)){const a=ARMAS[g[10]];j.golpes.push([...g.slice(0,7),!!a&&a.ranura!=="cuerpo"&&!a.duerme]);}}
     if(q.salvas.length&&paso>q.salvas[0].fin)q.salvas=q.salvas.filter(v=>paso<=v.fin);
   }
 }

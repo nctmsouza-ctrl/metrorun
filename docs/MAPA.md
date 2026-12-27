@@ -980,9 +980,9 @@ _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su aud
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
 `RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:40` `rubenAtentoNuevo:41` `rubenElige:45` `rubenComenta:50` `RUBEN_RUMBOS:53` `rubenDonde:54` `rubenViene:63` `rubenReta:72` `rubenCaido:82` `rubenAmbiente:94` `rubenAtento:104`
 
-## js/juego/combate.js — 28 KB, 580 líneas
+## js/juego/combate.js — 28 KB, 581 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:54` `elegirObjetivo:55` `pointInBox:81` `rayHit:88` `hurt:122` `sumarXP:145` `xpTotal:146` `addXP:147` `CC_:162` `DG_:163` `THREAT:164` `threatDanger:165` `campAlert:168` `patrolEnemy:173` `updateCampGroups:186` `campTarget:193` `directorBudget:202` `spawnEnemy:215` `groundYAt:216` `eOverlap:226` `moveEnemy:233` `hitEnemy:248` `killEnemy:280` `seVaEnemigo:300` `premioEnemigo:305` `wander:318` `separateEnemies:330` `dibujarEnemigo:349` `updLights:367` `ss:402` `updZone:406` `lvSprite:419` `lvColor:439` `HBMAT:440` `spawnZombieAt:443` `spawnMob:479` `removeEnemy:491` `repartirHorda:493` `updCamps:506` `pensarEnemigos:536` `updCombat:550`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:54` `elegirObjetivo:55` `pointInBox:81` `rayHit:88` `hurt:122` `sumarXP:146` `xpTotal:147` `addXP:148` `CC_:163` `DG_:164` `THREAT:165` `threatDanger:166` `campAlert:169` `patrolEnemy:174` `updateCampGroups:187` `campTarget:194` `directorBudget:203` `spawnEnemy:216` `groundYAt:217` `eOverlap:227` `moveEnemy:234` `hitEnemy:249` `killEnemy:281` `seVaEnemigo:301` `premioEnemigo:306` `wander:319` `separateEnemies:331` `dibujarEnemigo:350` `updLights:368` `ss:403` `updZone:407` `lvSprite:420` `lvColor:440` `HBMAT:441` `spawnZombieAt:444` `spawnMob:480` `removeEnemy:492` `repartirHorda:494` `updCamps:507` `pensarEnemigos:537` `updCombat:551`
 
 ## js/juego/cuerpos.js — 8 KB, 121 líneas
 _tamaño de la criatura y sus medidas; se saca una vez_
@@ -1004,9 +1004,9 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:10` `ARMI:19` `TRAJES_:21` `armUsa:26` `armaCon:34` `armGuarda:46` `armSaca:51` `armGuardado:60` `tallerGuardado:67` `armVer:79` `armTiro:81` `armTope:87` `reparaDesarma:99` `cartGastado:109` `tallerUsar:112` `sobrevivienteRescata:144`
 
-## js/juego/armas.js — 24 KB, 407 líneas
+## js/juego/armas.js — 24 KB, 408 líneas
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
-`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:109` `MIRA:113` `apuntar:115` `dispersion:140` `desviar:147` `ESTELAS:155` `estela:161` `bocaArma:170` `VUELO:177` `lanzar:183` `CLAVADAS:199` `clavar:200` `updClavadas:207` `impacto:218` `updVuelo:228` `encarar:275` `dispararArma:286` `disparar:320` `K_ALZA:345` `armasEntrada:347` `updArmas:365` `jefeSuelta:394` `sueltaMunicion:399`
+`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:109` `MIRA:113` `apuntar:115` `dispersion:140` `desviar:147` `ESTELAS:155` `estela:161` `bocaArma:170` `VUELO:177` `lanzar:183` `CLAVADAS:199` `clavar:200` `updClavadas:207` `impacto:218` `updVuelo:229` `encarar:276` `dispararArma:287` `disparar:321` `K_ALZA:346` `armasEntrada:348` `updArmas:366` `jefeSuelta:395` `sueltaMunicion:400`
 
 ## js/juego/cuerpo-cuerpo.js — 7 KB, 92 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
@@ -1064,9 +1064,13 @@ _en el aire la hoja se comba y aletea (aVu: 0 posada, 1 volando)_
 _t: s que lleva (negativo: todavía no empieza) · j: quién la puso (el daño del fuego cuenta como suyo)_
 `ZONAS:7` `zonaNueva:9` `zonaDeArma:14` `zonaBorra:20` `pisoBajo:22` `zonaCae:28` `zonaCiega:38` `updZonas:47` `empunarLanzable:78` `lanzableEntrada:85` `arrojar:92` `soltarLanzable:103` `updLanzable:113` `nube:162` `piso:170` `luz:174`
 
-## js/juego/habilidades.js — 22 KB, 373 líneas
+## js/juego/gancho.js — 5 KB, 71 líneas
+_gaF: 0 nada · 1 hacia el muro · 2 pasa el borde del techo. gaX, gaY, gaZ: a dónde va ahora · gaA, gaB, gaC: dó_
+`GAN_ST:7` `ganchoCodigo:10` `ganchoLee:14` `ganchoPasa:20` `ganchoDonde:26` `ganchoTira:40` `ganchoPaso:49` `ganchoUsa:63`
+
+## js/juego/habilidades.js — 23 KB, 380 líneas
 _¿ya se ganó? Lo decide el nivel del traje puesto. Sin traje anotado (duelo, partidas de prueba) se tienen toda_
-`HAB:7` `HORDEN:9` `HABZ:17` `zonaPone:28` `habZona:37` `habHace:62` `habExtra:85` `habVel:96` `placaAguanta:101` `habTiempos:108` `habLimpia:122` `habServidor:129` `cargaSalta:144` `quiebreSalta:151` `cuerdaEmpezar:160` `cuerdaPaso:171` `habGolpe:193` `habMuerte:194` `habRegen:195` `habNo:198` `trySkill:200` `habGasta:210` `habEntrada:216` `habCaida:218` `habPide:223` `habDelante:231` `habMira:236` `habCae:241` `habPared:243` `habAmarra:252` `habCompa:264` `habEnemigo:275` `habTirado:286` `HACE:298` `habEmbiste:352` `habSuceso:365`
+`HAB:7` `HORDEN:9` `HABZ:17` `zonaPone:28` `habZona:37` `habHace:61` `habExtra:81` `habVel:92` `placaAguanta:97` `balaPinta:104` `habTiempos:110` `habLimpia:130` `habServidor:137` `cargaSalta:152` `quiebreSalta:159` `cuerdaEmpezar:168` `cuerdaPaso:179` `habGolpe:202` `habMuerte:203` `habRegen:204` `habNo:207` `trySkill:209` `habGasta:219` `habEntrada:225` `habCaida:227` `habPide:232` `habDelante:240` `habMira:245` `habCae:250` `habPared:252` `habAmarra:261` `habCompa:273` `habEnemigo:284` `habTirado:295` `HACE:307` `habEmbiste:361` `habSuceso:374`
 
 ## js/juego/perro.js — 12 KB, 190 líneas
 _aparece junto a su dueño: no había cómo llegar, o cambió de lugar por un ascensor o la compuerta_
@@ -1328,17 +1332,17 @@ _pelea: s entre una canción y otra · canta: s que dura · toca: s de guitarra 
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
 `nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:68`
 
-## js/juego/torre-mover.js — 5 KB, 76 líneas
+## js/juego/torre-mover.js — 5 KB, 77 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
-`TREPA_FASE:6` `TREPA_SUBE:7` `TREPAS:8` `torreSuelta:13` `torrePiso:15` `trepaEmpezar:19` `huecoEmpezar:27` `torreMover:34` `huecoPaso:68`
+`TREPA_FASE:6` `TREPA_SUBE:7` `TREPAS:8` `torreSuelta:13` `torrePiso:15` `trepaEmpezar:19` `huecoEmpezar:27` `torreMover:34` `huecoPaso:69`
 
 ## js/core/fisica.js — 15 KB, 334 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
 `jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:237`
 
-## js/core/red-comun.js — 8 KB, 109 líneas
+## js/core/red-comun.js — 9 KB, 110 líneas
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
-`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
+`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:94` `redAparicion:96` `redHuella:105`
 
 ## js/core/red-misiones.js — 13 KB, 166 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
@@ -1397,9 +1401,9 @@ _0: en la sala o afuera del mirador · -1: terraza norte · 1: terraza sur_
 _cubierto: con techo encima, o parado en algo más alto que una terraza. alto: contra El Portón del techo, ahí e_
 `BEC:23` `BES_ZONAS:24` `BES_CEN:25` `besMueve:43` `besNace:52` `besVida:61` `besPone:62` `besEcha:64` `besSigue:66` `besRonda:67` `besVa:81` `besAtaca:87` `besPiensa:96` `besNoche:115` `BES_CUERPO_V:124` `besGolpe:127` `besMuere:133` `besEscribe:137` `besEscribeE:145` `besEstado:152` `besVer:154` `besPrepara:160` `besRayo:162` `besMano:166`
 
-## js/core/red-enemigos.js — 15 KB, 265 líneas
+## js/core/red-enemigos.js — 15 KB, 266 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
-`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:228` `redAtaque:230` `updZombisRed:244`
+`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:100` `redVer:112` `ZR_PASO:132` `redGolpe:134` `redRuido:142` `redTiro:144` `redAdjuntar:151` `redVida:164` `redEnemigosEstado:174` `redQuitar:229` `redAtaque:231` `updZombisRed:245`
 
 ## js/core/camara.js — 25 KB, 341 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
@@ -1429,13 +1433,13 @@ _un cuadro, en la superficie (lo llama updCiclo)_
 _h: lo que manda el servidor sobre mí: [vida, caídas, etapa, avance, freno]; sin infección vienen solo los dos _
 `INFV:5` `infeccionRecibe:10` `updInfeccion:18` `antidotoUsar:23` `enfermeriaFabrica:30` `enfermeriaInstalar:35` `enfermeriaSuceso:48`
 
-## js/juego/habilidades-vista.js — 18 KB, 263 líneas
+## js/juego/habilidades-vista.js — 16 KB, 239 líneas
 _pintura sobre el piso o un muro: un plano con dibujo propio_
-`HCOL:5` `dibujo:19` `rastroCamino:180` `rastroRutas:204` `perroGuia:214` `ONDAS:222` `habOnda:225` `updHab:227` `HIC:243` `hudHab:248`
+`HCOL:5` `dibujo:19` `rastroCamino:153` `perroOlfato:178` `perroGuia:189` `ONDAS:197` `habOnda:200` `updHab:202` `HIC:219` `hudHab:224`
 
-## js/juego/habilidades-cuerpo.js — 12 KB, 163 líneas
+## js/juego/habilidades-cuerpo.js — 16 KB, 200 líneas
 _textura de fierro oxidado y rayado, con restos de pintura ocre_
-`HCU:9` `placaMat:14` `placaGeo:28` `placaGeos:42` `placaPone:47` `placaBota:53` `placaPaso:62` `placaCae:75` `CAMU_GLSL:84` `camuMat:96` `camuPone:108` `camuSaca:109` `camuPrepara:111` `camuPaso:117` `camuBorde:127` `ANIMO:137` `animoPaso:139` `HCU_EL:152` `habCuerpos:153`
+`HCU:12` `placaMat:17` `placaGeo:31` `placaGeos:45` `placaPone:50` `placaBota:56` `placaPaso:65` `placaCae:78` `CAMU_GLSL:87` `camuMat:99` `camuPone:111` `camuSaca:112` `camuPrepara:114` `camuPaso:120` `camuBorde:130` `ANIMO:140` `animoPaso:144` `GANV:162` `ganchoArma:163` `ganchoVe:170` `GAN_UP:185` `HCU_EL:187` `habCuerpos:188`
 
 ## js/juego/perro-vista.js — 6 KB, 87 líneas
 _una orden nueva: ladra, y si volvía de morder, suena la mordida_

@@ -594,7 +594,7 @@ const CONFIG = {
   },
 
   /* ---- Habilidades: tres por vocación (js/juego/habilidades.js; lo que se ve, en habilidades-vista.js) ----
-     tactica: gasta el recurso propio (costo, de 100) y espera "recarga" s · comodidad: solo espera · definitiva: se carga peleando
+     tactica: gasta el recurso propio (costo, de 100) y espera "recarga" s · comodidad: solo espera · definitiva: se carga peleando (con "sinCarga" también solo espera)
      zona: lo que deja en el mundo. dura: s (0: queda puesto) · max: cuántas por jugador; al poner otra se va la más vieja · radio y alcance: m
      aturde: s · dano: a nivel 1, sube con el nivel · atrae y distrae: como en "efectos" · espera: s de vuelo antes de empezar
      Para probarlas sin gastar ni esperar: ?habilidades en la dirección */
@@ -604,6 +604,7 @@ const CONFIG = {
     vel: 15, trote: 9, // m/s yendo a una orden y, a lo menos, siguiendo
     lejos: 45,         // m: más lejos que eso, o sin camino, aparece junto a su dueño
     ruta: 6000,        // celdas que revisa al buscar un camino
+    olfato: { cada: 34, dura: 14, lejos: 12, busca: 3500 }, // en una cacería guía solo hacia la huella o la guarida. cada: s entre una vez y otra · dura: s que va adelante · lejos: más cerca que esto ya no guía · busca: cuadros de calle que revisa
     guardia: { cada: 12, cerca: 3.4, dano: 10, aturde: 1.3 } // frena solo a la que entra por la espalda. cada: s entre una y otra
   },
   habilidades: {
@@ -614,14 +615,14 @@ const CONFIG = {
       recurso: { nombre: "Impulso", regen: 4, sprint: 8, muerte: 5 }, // por segundo · de más corriendo a fondo · por cada enemigo
       tactica:    { nombre: "Carga de hombro", costo: 30, recarga: 2.5, vel: 24, dura: 0.32, ancho: 1.5, dano: 26, empuje: 13, aturde: 1.7 },
       comodidad:  { nombre: "Tirolesa", recarga: 12, zona: "cuerda", dura: 0, max: 2, alcance: 42, alto: 2.1, vel: 15 }, // alto: m de la cuerda sobre el piso
-      definitiva: { nombre: "Segundo aire", recarga: 10, radio: 14, dura: 12, filtro: 60 }, // filtro: s de aire para cada uno
+      definitiva: { nombre: "No me botan", recarga: 10, dura: 8, vuelve: 0.35 }, // mientras dura, los golpes no lo dejan bajo 1 de vida · vuelve: parte de la vida que recupera al terminar
       extra:      { nombre: "Quiebre", recarga: 3.2, vel: 15, dura: 0.3, sale: 5.5 } // sale: velocidad con que termina. La cuarta, a prueba: esquive corto hacia donde se camina; quieto, hacia atrás
     },
     ingeniero: {
       recurso: { nombre: "Chatarra", regen: 3, muerte: 10 },
       tactica:    { nombre: "Torreta de clavos", costo: 45, recarga: 6, zona: "torreta", dura: 16, max: 1, alcance: 1.6, radio: 16, cada: 0.22, dano: 7 },
       comodidad:  { nombre: "Arma a punto", recarga: 45, dura: 8, radio: 10, solo: 1.6 }, // a él y a los que estén a menos de radio m: el cargador se llena solo desde la mochila · solo: la ballesta carga de a uno, así que recarga tantas veces más rápido
-      definitiva: { nombre: "Sobrecarga", recarga: 10, zona: "sobrecarga", dura: 6, alcance: 1, radio: 9, cada: 0.5, dano: 9, aturde: 0.9 },
+      definitiva: { nombre: "Gancho", recarga: 9, sinCarga: true, alcance: 28, minimo: 4, vel: 21, borde: 3.5, suelta: 0.45 }, // borde: m bajo el borde de un techo desde donde todavía sube a él · suelta: parte de la velocidad con que sale al soltarse o llegar a un muro
       extra:      { nombre: "Placa", recarga: 40, golpes: 3, dura: 25, alcance: 10, punteria: 0.2, minimo: 4 } // golpes: cuántos anula · minimo: un daño menor que eso (picadas) no la gasta ni lo frena
     },
     medica: {
@@ -635,14 +636,13 @@ const CONFIG = {
     veterinario: {
       recurso: { nombre: "Confianza", regen: 6, muerte: 5 },
       tactica:    { nombre: "Marcar y atacar", costo: 30, recarga: 3.5, alcance: 28, punteria: 0.22, dano: 45, marca: 6 },
-      comodidad:  { nombre: "Rastro", recarga: 25, zona: "rastro", dura: 40, max: 1, alcance: 1, busca: 90, botines: 2, guia: 14 }, // busca: m hasta el botín · guia: s que el perro va adelante
       definitiva: { nombre: "Jauría", recarga: 10, zona: "jauria", sigue: true, dura: 10, alcance: 1, radio: 15, cada: 0.6, perros: 3, dano: 24, aturde: 0.6 },
       extra:      { nombre: "A la orden", recarga: 75, alcance: 40, levanta: 3, distrae: 7, espera: 20, punteria: 0.22 } // levanta: s que el perro tarda en levantar a un caído · distrae: s que se lleva a una criatura, y espera: la recarga en ese caso
     },
     grafitera: {
       recurso: { nombre: "Pintura", regen: 5, golpe: 0.4, muerte: 3 },
       tactica:    { nombre: "Bomba de pintura", costo: 35, recarga: 4, zona: "pintura", espera: 0.45, dura: 6, alcance: 22, radio: 4, dano: 4, frena: 0.35, ciega: 3 }, // frena: a qué parte de su velocidad
-      comodidad:  { nombre: "Flecha pintada", recarga: 1, zona: "flecha", dura: 0, max: 12, alcance: 2 },
+      comodidad:  { nombre: "Balas de pintura", recarga: 30, dura: 6, pausa: 1.5, marca: 2 }, // pausa: s que no vuelve a atacar la criatura a la que le da (a los jefes solo los marca) · marca: s que queda pintada
       definitiva: { nombre: "Mural", recarga: 10, zona: "mural", dura: 0, max: 1, alcance: 8, activo: 10, radio: 9, aturde: 4, atrae: 45, distrae: 3, refugio: 5 }, // activo: s que distrae · refugio: m donde después no te persiguen
       extra:      { nombre: "Camuflaje", recarga: 32, dura: 6 } // se corta al atacar. No engaña a los jefes
     },

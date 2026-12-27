@@ -15,7 +15,8 @@ const acabar = CARGA.evaluar(`(p, JS) => acabaCaceria((max, paso) => paso(), () 
   const abrir = async (q, boton, voc) => {
     const p = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage();
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !(m.location().url || '').endsWith('sonidos/lista.json')) errs.push(m.text() + ' ' + (m.location().url || '')); });
-    await p.goto(`http://127.0.0.1:${PORT}/?vocacion${q}`, { timeout: 120000 }); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+    if (process.env.SIN_GPU) await p.addInitScript(() => { const f = () => { try { vistaPrevia.compila = true; renderPost = () => {}; } catch (e) { return setTimeout(f, 20); } }; f(); }); // sin tarjeta de video, sin dibujar
+    await p.goto(`http://127.0.0.1:${PORT}/?vocacion${q}`, { timeout: 120000 }); await p.waitForFunction(() => window.__cv && !$('start').classList.contains('cargando'), null, { timeout: 90000 });
     await p.evaluate(() => { localStorage.setItem('cv_gs_v1', '{"v":1,"marca":1}'); setQuality('bajo'); setRes(480, 270); window._t = []; const g = radio; radio = (t, ...a) => { _t.push(a[0] || t); return g(t, ...a); }; });
     await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', `127.0.0.1:${PORT}`);
     await p.click('#elige .' + voc); await p.click('#eligeEntrar'); await p.waitForFunction(() => enRed, null, { timeout: 60000 }); if (boton === '#redCrear') await p.click('#invitaCerrar');
@@ -23,7 +24,7 @@ const acabar = CARGA.evaluar(`(p, JS) => acabaCaceria((max, paso) => paso(), () 
   };
   try {
     await wait(300);
-    b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
+    b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: [...(process.env.SIN_GPU ? ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']), '--mute-audio', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
     A = await abrir('&mision=caceria', '#redCrear', 'medica'); B = await abrir('', '#redUnirse', 'veterinario');
     const sala = [...partidas.salas.values()][0], w = sala.mundo, f = () => w.mis.caceria, J = i => sala.jugadores[i], jefe = () => w.enemigos.find(e => e.aho && e.hp > 0);
     const hasta = async (n, q, t = 25000) => { paso = n; const fin = Date.now() + t; while (!await q()) { if (Date.now() > fin) throw new Error('no llegó: ' + n); await wait(40); } };
@@ -34,7 +35,7 @@ const acabar = CARGA.evaluar(`(p, JS) => acabaCaceria((max, paso) => paso(), () 
     const circulo = await B.evaluate(() => cazZona(CAZ.p)); let guia = null;
     for (let i = 0; i < 3; i++) {
       const [x, z] = f().ch[i]; await juntos(x, z); const p = i % 2 ? B : A;
-      if (i === 1) guia = await B.evaluate(() => { rastroRutas({ x: st.x + 8, z: st.z, c: HAB.veterinario?.comodidad || { busca: 60, botines: 2, guia: 20 }, jid: red.id }); const L = HB.guia?.L, m = cazMeta(CAZ.p); return L ? Math.round(Math.hypot(L.at(-1)[0] - m[0], L.at(-1)[1] - m[1])) : null; });
+      if (i === 1) guia = await B.evaluate(() => { HB.guia = null; HB.olfT = 0; const x = st.x, e = enemies.splice(0); st.x += 14; perroOlfato(0.01); st.x = x; enemies.push(...e); const L = HB.guia?.L, m = cazMeta(CAZ.p); return L ? Math.round(Math.hypot(L.at(-1)[0] - m[0], L.at(-1)[1] - m[1])) : null; });
       await pag(p, 'E en la huella ' + i, () => useCur && useCur.txt === 'EXAMINAR'); await p.evaluate(() => useCur.fn()); await hasta('huella ' + i, () => f().n === i + 1);
     }
     await pag(A, 'A lo cuenta', () => CAZ.p.n === 3); prueba('huellas', circulo[2] === 80 && guia !== null && guia < 4, { circulo, guia });
