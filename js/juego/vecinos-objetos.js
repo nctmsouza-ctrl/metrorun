@@ -1,0 +1,99 @@
+/* Metrorunners · js/juego/vecinos-objetos.js — las cosas que usa la gente de PM-01 y que se mueven: colchones y frazadas, tazones y cucharas, naipes, costura, la olla, las conservas,
+   y las aspas y la rueda del ventilador. Siempre están en su lugar: cuando alguien las usa (vecinos-poses.js) pasan a su mano y después vuelven. Solo navegador.
+   Script clásico: va después de recibe-mesa.js (usa su tazón) y de rescates-escena.js (la lana de la frazada). */
+"use strict";
+const VOB={listo:false,frazada:[],tazon:[],cuchara:[],naipes:[],ropa:[],aguja:[],aspas:null,rueda:null,palo:null,lata:null,vel:0,giro:0};
+const _vobM=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.7,...o});
+function _vobPon(p,g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o;}
+// una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l
+function vobCuchara(l,m,r=0.016){
+  const g=new THREE.Group();_vobPon(g,new THREE.CylinderGeometry(0.0035,0.0045,l,8),m,0,-l/2,0).scale.z=0.55;
+  const c=_vobPon(g,new THREE.SphereGeometry(r,14,8,0,Math.PI*2,Math.PI/2,Math.PI/2),m,0,-l,0);c.scale.set(0.8,0.5,1.25);c.rotation.x=Math.PI/2;g.userData.l=l;return g;
+}
+function vecObjetos(){
+  if(VOB.listo)return;VOB.listo=true;
+  const S=escenas.metroScene,F=VEV_.piso,G=new THREE.Group();G.name="vecinos_cosas";S.add(G);
+  // colchones en el piso y una frazada por cama
+  const lana=reseFrazada(),mapa=lana.material.map,tela=_vobM(0x6f6a5c,{roughness:0.96}),funda=_vobM(0xb7b09d,{roughness:0.95}),[ca,cl,ch]=VEV_.colchon;
+  const redonda=(a,h,l,r)=>{const s=new THREE.Shape(),x=a/2-r,z=l/2-r;s.absarc(x,z,r,0,Math.PI/2);s.absarc(-x,z,r,Math.PI/2,Math.PI);s.absarc(-x,-z,r,Math.PI,Math.PI*1.5);s.absarc(x,-z,r,Math.PI*1.5,Math.PI*2);
+    const g=new THREE.ExtrudeGeometry(s,{depth:h-0.05,bevelThickness:0.025,bevelSize:0.022,bevelSegments:3,curveSegments:6});g.rotateX(-Math.PI/2);g.translate(0,0.025,0);return g;};
+  const gc=redonda(ca-0.044,ch,cl-0.044,0.06),ga=redonda(0.46,0.1,0.28,0.09),tono=[0xffffff,0xd8b49a,0xa9b7c4,0xc7c29a,0xb9a7a0,0x9fb3a2,0xd9c7b2,0xaeb6c9,0xc9a58c,0xb4b4a4];
+  VEC_.sitios.cama.forEach((q,i)=>{
+    if(q[4]<0.3){_vobPon(G,gc,tela,q[0],F,q[1]);_vobPon(G,ga,funda,q[0],F+ch-0.012,q[1]+q[5]*0.7,0,0.06*(i%3-1),0);}
+    const g=new THREE.PlaneGeometry(1,1,16,34),m=new THREE.MeshStandardMaterial({map:mapa,color:tono[i],roughness:0.95,side:THREE.DoubleSide}),o=_vobPon(G,g,m,q[0],F+q[4],q[1]);
+    o.rotation.y=q[5]>0?Math.PI:0;VOB.frazada[i]=o;vobFrazada(i,0,0,1);
+  });
+  // el tazón y la cuchara de cada puesto
+  const lata=_vobM(0xa9b0b4,{metalness:0.6,roughness:0.4}),caldo=_vobM(0x6b4422,{roughness:0.25}),loza=[0xd8d2c0,0xb9c4bb,0x8fa3ad,0xc9a25e].map(c=>_vobM(c,{roughness:0.42,side:THREE.DoubleSide}));
+  const perfil=new THREE.LatheGeometry([[0,0.004],[0.032,0],[0.036,0.006],[0.06,0.03],[0.07,0.058],[0.066,0.058],[0.056,0.03],[0.03,0.01],[0,0.009]].map(([x,y])=>new THREE.Vector2(x,y)),32),sopa=new THREE.CircleGeometry(0.06,28);sopa.rotateX(-Math.PI/2);
+  VEV_.platos.forEach(([x,z],i)=>{
+    const t=new THREE.Group();_vobPon(t,perfil,loza[i%4]);_vobPon(t,sopa,caldo,0,0.04,0).castShadow=false;t.position.set(x,F+0.84,z);t.userData.de=t.position.clone();G.add(t);VOB.tazon[i]=t;
+    VOB.cuchara[i]=vobCuchara(0.17,lata);G.add(VOB.cuchara[i]);vobCucharaEn(i);
+  });
+  // una mano de naipes por puesto, boca abajo sobre el carrete, a la orilla
+  const dorso=_vobM(0x7d352b,{roughness:0.6}),cara=_vobM(0xe8e0ca,{roughness:0.6}),gn=new THREE.BoxGeometry(0.058,0.0007,0.086);gn.translate(0,0,-0.05);
+  VEC_.sitios.cartas.forEach((q,i)=>{
+    const g=new THREE.Group(),a=Math.atan2(46.35-q[0],-77.3-q[1]);for(let k=0;k<4;k++){const c=_vobPon(g,gn,[cara,cara,cara,dorso,cara,cara],0,k*0.0009,0);c.castShadow=false;}
+    g.position.set(46.35-Math.sin(a)*0.36,F+0.607,-77.3-Math.cos(a)*0.36);g.rotation.y=q[2];g.userData={de:g.position.clone(),ry:q[2]};G.add(g);VOB.naipes[i]=g;
+  });
+  // la prenda que se está zurciendo, y su aguja
+  [0x4f6470,0x7a3f35].forEach((c,i)=>{
+    const o=_vobPon(G,new THREE.PlaneGeometry(1,1,18,18),new THREE.MeshStandardMaterial({color:c,roughness:0.97,side:THREE.DoubleSide,map:mapa}));o.material.map=null;VOB.ropa[i]=o;
+    const n=_vobPon(G,new THREE.CylinderGeometry(0.0009,0.0003,0.05,6),lata),h=new THREE.Line(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(18,3)),new THREE.LineBasicMaterial({color:0xe6dfca}));
+    h.frustumCulled=false;G.add(h);VOB.aguja[i]={n,h};n.visible=h.visible=false;vobRopa(i,0);
+  });
+  // la olla en la mesa, con su cucharón de palo; y la conserva que revisan
+  {const [x,y,z]=VEV_.olla,h=_vobM(0x30383b,{metalness:0.35,roughness:0.5,side:THREE.DoubleSide});
+    _vobPon(G,new THREE.LatheGeometry([[0,0.004],[0.11,0],[0.125,0.012],[0.13,0.13],[0.137,0.134],[0.126,0.13],[0.12,0.015],[0,0.012]].map(([a,b])=>new THREE.Vector2(a,b)),36),h,x,y,z);
+    for(const s of[-1,1])_vobPon(G,new THREE.TorusGeometry(0.03,0.006,8,16,Math.PI),h,x+s*0.13,y+0.095,z,0,0,-s*Math.PI/2);
+    const c=new THREE.CircleGeometry(0.124,30);c.rotateX(-Math.PI/2);_vobPon(G,c,caldo,x,y+0.088,z);VOB.palo=vobCuchara(0.27,_vobM(0x8a6238,{roughness:0.85}),0.026);G.add(VOB.palo);vobPalo();}
+  {const o=VOB.lata=new THREE.Group(),m=_vobM(0x9a4a32,{roughness:0.55});_vobPon(o,new THREE.CylinderGeometry(0.037,0.037,0.082,24),m,0,0.05,0);for(const y of[0.007,0.093])_vobPon(o,new THREE.CylinderGeometry(0.039,0.039,0.012,24),lata,0,y,0);
+    o.position.set(...VEV_.lata);o.userData.de=o.position.clone();G.add(o);}
+  // lo que gira del ventilador
+  {const [x,z]=VEV_.ventilador,A=_vobM(0x4c5450,{metalness:0.4}),B=_vobM(0x8a9296,{metalness:0.6,roughness:0.4}),y=F+1.02,p=VOB.aspas=new THREE.Group(),r=VOB.rueda=new THREE.Group();p.position.set(x,y,z);r.position.set(...VEV_.rueda);G.add(p,r);
+    for(let i=0;i<6;i++){const o=_vobPon(p,new THREE.BoxGeometry(0.2,0.42,0.012),B);o.rotation.z=i*Math.PI/3;o.translateY(0.31);o.rotateY(0.55);}
+    const cil=(q,a,l,m,cz,n=24)=>_vobPon(q,new THREE.CylinderGeometry(a,a,l,n),m,0,0,cz,Math.PI/2);cil(p,0.09,0.3,A,0.03);cil(p,0.016,0.5,B,0.3);cil(p,0.075,0.04,A,0.44);
+    const O=_vobM(0x7a2a1c,{metalness:0.35,roughness:0.6});_vobPon(r,new THREE.TorusGeometry(0.3,0.022,10,40),O);for(let i=0;i<4;i++)_vobPon(r,new THREE.BoxGeometry(0.58,0.03,0.02),O,0,0,0,0,0,i*Math.PI/4);
+    _vobPon(r,new THREE.BoxGeometry(0.26,0.035,0.02),B,0.12,0,0.06);const m=cil(r,0.017,0.17,_vobM(0x6b4a2c,{roughness:0.8}),0.15,14);m.position.x=0.24;
+    const [rx,ry]=VEV_.rueda,co=_vobM(0x1b1a18,{roughness:0.9});for(const s of[-1,1]){const a=[rx,ry+s*0.31],b=[x,y+s*0.077],l=Math.hypot(b[0]-a[0],b[1]-a[1]);_vobPon(G,new THREE.BoxGeometry(l,0.006,0.034),co,(a[0]+b[0])/2,(a[1]+b[1])/2,VEV_.rueda[2],0,0,Math.atan2(b[1]-a[1],b[0]-a[0]));}}
+}
+/* la frazada de la cama i. sube: 0 doblada a los pies, 1 hasta el pecho · cuerpo: cuánto hay alguien debajo · al: su alto. En su marco la cabeza queda hacia -z */
+const VOB_BULTO=[[-0.6,0.24,0.24],[-0.2,0.23,0.25],[0,0.24,0.27],[0.35,0.22,0.27],[0.6,0.18,0.25],[0.7,0.17,0.33],[0.82,0.15,0.3],[0.9,0.08,0.03],[1.2,0.05,0]];
+function vobFrazada(i,sube,cuerpo,al){
+  const o=VOB.frazada[i],k=sube+cuerpo*10+al*100;if(!o||Math.abs((o.k??-1)-k)<0.002)return;o.k=k;
+  const p=o.geometry.attributes.position,q=VEC_.sitios.cama[i],piso=q[4]<0.3,mitad=(piso?VEV_.colchon[0]:0.98)/2,an=(piso?0.96:0.94),fin=Math.max(0.84,0.93*al)*(piso?1:1.03),z0=lerp(fin-0.36,-0.28*al,sube),N=16,M=34;
+  for(let j=0;j<=M;j++)for(let c=0;c<=N;c++){
+    const f=j/M,z=z0+(fin-z0)*f,x=(c/N-0.5)*an,Z=z/al;let n=1;while(n<VOB_BULTO.length-1&&Z>VOB_BULTO[n][0])n++;
+    const a=VOB_BULTO[n-1],b=VOB_BULTO[n],t=suave(clamp((Z-a[0])/(b[0]-a[0]),0,1)),w=lerp(a[1],b[1],t)*al,h=lerp(a[2],b[2],t)*al*cuerpo,d=Math.max(0,Math.abs(x)-w);
+    const pliegue=(1-sube)*(0.035+0.03*Math.sin(f*Math.PI*5+0.4*Math.sin(x*9)))*Math.sin(Math.PI*clamp(f*1.02,0,1))**0.4;
+    let y=0.02+h*Math.exp(-d*d*70)+pliegue+0.005*Math.sin(x*29+z*15+i)+0.006*Math.sin(z*23-x*11+i*2)+(j<2?0.012:0);
+    if(Math.abs(x)>mitad)y=Math.max(y-(Math.abs(x)-mitad)*(piso?1.6:1),-q[4]+0.008); // por el lado cae
+    p.setXYZ(j*(N+1)+c,x,y,z);
+  }
+  p.needsUpdate=true;o.geometry.computeVertexNormals();o.geometry.computeBoundingSphere();
+}
+// la prenda i: k 0, doblada sobre la mesa; 1, abierta en la falda de quien la cose. p: [x, y, z, giro] de la falda
+function vobRopa(i,k,p){
+  const o=VOB.ropa[i],[mx,mz]=VEV_.costura[i],g=VEC_.sitios.costura[i][2],e=suave(k),A=o.geometry.attributes.position;
+  if(o.k!==k){o.k=k;const an=lerp(0.24,0.42,e),la=lerp(0.19,0.5,e);
+    for(let j=0;j<=18;j++)for(let c=0;c<=18;c++){
+      const u=c/18-0.5,v=j/18-0.5,x=u*an,z=v*la,doblez=(1-e)*(0.03+0.012*Math.sin(v*9)*Math.cos(u*4))*Math.min(1,(0.5-Math.abs(u))*9,(0.5-Math.abs(v))*9),muslo=0.045*Math.cos(Math.min(1.57,Math.abs(Math.abs(x)-0.09)*14))-0.55*Math.max(0,Math.abs(x)-0.15)-0.9*Math.max(0,-z-0.17);
+      A.setXYZ(j*19+c,x,0.006+doblez+e*(muslo+0.007*Math.sin(x*41+z*19)+0.006*Math.sin(z*37-x*23)),z);}
+    A.needsUpdate=true;o.geometry.computeVertexNormals();o.geometry.computeBoundingSphere();}
+  const y0=VEV_.piso+0.825;if(p&&k>0){o.position.set(lerp(mx,p[0],e),lerp(y0,p[1],e)+0.09*Math.sin(Math.PI*e),lerp(mz,p[2],e));o.rotation.y=p[3];}else{o.position.set(mx,y0,mz);o.rotation.y=g;}
+}
+// la cuchara, apoyada en su tazón
+function vobCucharaEn(i){const c=VOB.cuchara[i],t=VOB.tazon[i];if(c.parent!==t){t.add(c);}c.position.set(0.075,0.115,0.02);c.rotation.set(0.1,0.3,-0.85);}
+function vobPalo(){const [x,y,z]=VEV_.olla;VOB.palo.position.set(x+0.16,y+0.225,z+0.09);VOB.palo.rotation.set(0.35,0,-0.6);}
+// lo que está sin nadie vuelve solo a su lugar (por si quien lo usaba se fue de golpe: al cargar otra partida)
+function vobSuelta(o){o.position.copy(o.userData.de);o.rotation.set(0,o.userData.ry||0,0);}
+// de lejos, lo que cabe en una mano no se ve y sí cuesta: se apaga
+function vobLejos(){
+  if(!VOB.listo||(VOB.cu=(VOB.cu||0)+1)%12)return;
+  const c=camera.position,L=[...VOB.tazon,...VOB.naipes,VOB.palo,VOB.lata];for(const o of L)o.visible=Math.hypot(o.position.x-c.x,o.position.z-c.z)<11;
+  VOB.cuchara.forEach((o,i)=>{o.visible=VOB.tazon[i].visible;});
+}
+// aspas: giran con quien da vueltas a la rueda, o solas cuando la base tiene corriente
+function vobVentilador(dt,fuerza){
+  if(!VOB.listo)return;VOB.vel+=(fuerza-VOB.vel)*(1-Math.exp(-dt*(fuerza>VOB.vel?0.9:0.5)));VOB.aspas.rotation.z-=dt*VOB.vel*14;
+}

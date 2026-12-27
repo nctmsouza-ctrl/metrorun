@@ -20,6 +20,7 @@ function cicloEmpezar(continuar){
   if(d.bolsa){d.bolsa.stock=cosasDeHoy(d.bolsa.stock);for(const [r,id] of Object.entries(d.bolsa.puesto||{}))d.bolsa.puesto[r]=cosaDeHoy(id);}
   const q=PJ.en,yo=q||(continuar?d:{}),sigue=continuar&&(!q||q.mia&&d.pj===q.id); // yo: lo que lleva el personaje · sigue: dejó esta misma partida, no viene de otra
   Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:tallerGuardado(d.alijo||ciclo.alijo,d.alijo||ciclo.alijo),inf:yo.inf||null,aire:nuevoAire(),comp:new Set(),salida:null,aviso:0,nivel:0});
+  VECV.v=enRed?null:vecGuardado(d.vec);
   delete ARMI.t;Object.assign(ARMI,armGuardado(yo.arm));
   if(yo.aire)ciclo.aire=Object.assign(nuevoAire(),sigue?yo.aire:{repuestos:yo.aire.repuestos}); // de otra partida llega con el filtro lleno
   if(sigue&&d.aire){ciclo.salida=d.salida||null;if(!enRed)ciclo.comp=new Set(d.comp);}
@@ -31,7 +32,7 @@ function cicloGuardar(){
   saveSession();
   if(redAjena())return;
   const {aire,bolsa,alijo,salida,inf}=ciclo;
-  GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida,inf,arm:ARMI,comp:[...ciclo.comp],pj:PJ.en?.id}});
+  GS.save({...(GS.load()||{}),ciclo:{vec:vecParaGuardar(),aire,bolsa,alijo,salida,inf,arm:ARMI,comp:[...ciclo.comp],pj:PJ.en?.id}});
   ciclo.tGuardar=10;
 }
 // al cerrar o recargar la página se guarda todo en el momento: si no, se perdía lo hecho desde el último guardado (hasta 10 s)

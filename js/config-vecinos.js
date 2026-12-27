@@ -3,23 +3,23 @@
    Script clásico: va después de config-gente.js. Se carga también en Node. */
 "use strict";
 CONFIG.vecinos={
-  // edad: nino, adulto, mayor · fragil: cuánto más rápido le hace mal [hambre, sed, aire] · de: a quién quiere (lo llora y lo busca) · gusta: lo que más hace · enfermo: con cuánto daño en los pulmones empieza
+  // cama: cuál es la suya (sitios.cama) · edad: nino, adulto, mayor · fragil: cuánto más rápido le hace mal [hambre, sed, aire] · de: a quién quiere (lo llora y lo busca) · gusta: lo que más hace · enfermo: con cuánto daño en los pulmones empieza
   gente:{
-    eladio:  {nombre:"Eladio Fuenzalida",edad:"mayor", fragil:[1.1,1.2,1.2],de:["amaro","herminia"],gusta:{compuerta:2,cartas:1.5}},
-    norma:   {nombre:"Norma Huerta",     edad:"adulto",fragil:[1,1,1],      de:["sonia"],gusta:{cocina:2.2}},
-    sonia:   {nombre:"Sonia Llanquileo", edad:"adulto",fragil:[1,1,1],      de:["norma","isidora"],gusta:{costura:2.2}},
-    moises:  {nombre:"Moisés Aravena",   edad:"adulto",fragil:[1,1,1.6],    de:["isidora"],gusta:{cocina:1.6},enfermo:0.5},
-    isidora: {nombre:"Isidora Aravena",  edad:"nino",  fragil:[1.15,1.2,1.2],de:["moises","amaro"],gusta:{luche:1.3}},
-    amaro:   {nombre:"Amaro Fuenzalida", edad:"nino",  fragil:[1.15,1.2,1.2],de:["eladio","isidora"],gusta:{luche:2}},
-    renata:  {nombre:"Renata Ibarra",    edad:"nino",  fragil:[1.05,1.1,1.1],de:["julieta"],gusta:{tablero:2.2}},
-    julieta: {nombre:"Julieta Ibarra",   edad:"nino",  fragil:[1.2,1.3,1.3],de:["renata"],gusta:{luche:1.2}},
-    herminia:{nombre:"Herminia Catril",  edad:"mayor", fragil:[1.15,1.2,1.3],de:["eladio"],gusta:{cartas:1.6,costura:1.2}},
-    cristian:{nombre:"Cristián Sandoval",edad:"adulto",fragil:[1,1,1],      de:[],gusta:{tablero:1.2,manivela:1.5}}
+    eladio:  {cama:0,nombre:"Eladio Fuenzalida",edad:"mayor", fragil:[1.1,1.2,1.2],de:["amaro","herminia"],gusta:{compuerta:2,cartas:1.5}},
+    norma:   {cama:3,nombre:"Norma Huerta",     edad:"adulto",fragil:[1,1,1],      de:["sonia"],gusta:{cocina:2.2}},
+    sonia:   {cama:8,nombre:"Sonia Llanquileo", edad:"adulto",fragil:[1,1,1],      de:["norma","isidora"],gusta:{costura:2.2}},
+    moises:  {cama:1,nombre:"Moisés Aravena",   edad:"adulto",fragil:[1,1,1.6],    de:["isidora"],gusta:{cocina:1.6},enfermo:0.5},
+    isidora: {cama:5,nombre:"Isidora Aravena",  edad:"nino",  fragil:[1.15,1.2,1.2],de:["moises","amaro"],gusta:{luche:1.3}},
+    amaro:   {cama:4,nombre:"Amaro Fuenzalida", edad:"nino",  fragil:[1.15,1.2,1.2],de:["eladio","isidora"],gusta:{luche:2}},
+    renata:  {cama:7,nombre:"Renata Ibarra",    edad:"nino",  fragil:[1.05,1.1,1.1],de:["julieta"],gusta:{tablero:2.2}},
+    julieta: {cama:6,nombre:"Julieta Ibarra",   edad:"nino",  fragil:[1.2,1.3,1.3],de:["renata"],gusta:{luche:1.2}},
+    herminia:{cama:2,nombre:"Herminia Catril",  edad:"mayor", fragil:[1.15,1.2,1.3],de:["eladio"],gusta:{cartas:1.6,costura:1.2}},
+    cristian:{cama:9,nombre:"Cristián Sandoval",edad:"adulto",fragil:[1,1,1],      de:[],gusta:{tablero:1.2,manivela:1.5}}
   },
-  // lugares: cupo · da: qué necesidad calma y cuánto por hora · quien: edades que lo usan (todas si falta) · hora: [desde, hasta] · dura: [mín, máx] en horas del juego
+  // lugares: cupo (tantos como sitios tenga, más abajo) · da: qué necesidad calma y cuánto por hora · quien: edades que lo usan (todas si falta) · hora: [desde, hasta] · dura: [mín, máx] en horas del juego
   lugares:{
     cama:     {cupo:10,da:{sueno:0.13},dura:[3,6]},
-    mesa:     {cupo:7, da:{hambre:0.9,gente:0.05},hora:[6.5,22.5],dura:[0.4,0.8]},
+    mesa:     {cupo:6, da:{hambre:0.9,gente:0.05},hora:[6.5,22.5],dura:[0.4,0.8]},
     cocina:   {cupo:2, da:{oficio:0.5,gente:0.1},quien:["adulto","mayor"],hora:[7,21],dura:[1,2]},
     costura:  {cupo:2, da:{oficio:0.5},quien:["adulto","mayor"],hora:[8,22],dura:[1,2.5]},
     cartas:   {cupo:4, da:{gente:0.6,oficio:0.15},hora:[9,23],dura:[0.8,1.8]},
@@ -43,4 +43,38 @@ CONFIG.vecinos={
   etapas:[0.3,0.6,0.85,1], // decaído, enfermo, grave, muere
   entre:0.7,      // días, por lo menos, entre una muerte y la siguiente: siempre queda tiempo de hacer algo
   duelo:2         // días que dura la pena
+};
+/* Dónde se pone cada uno en cada lugar: [x, z, giro, postura, alto del asiento]. El piso es CONFIG.vecinosVista.piso. El giro es hacia dónde mira: 0 es -z y pi/2 es -x.
+   Los muebles son de js/mundo/metro-zonas.js: si uno se mueve, se mueve aquí. En las camas, x y z son el centro del colchón y el giro es hacia dónde queda uno sentado en el borde; el sexto número, hacia qué lado de z va la cabeza. */
+CONFIG.vecinos.sitios=(()=>{
+  const P=Math.PI,Q=P/2,pieza=i=>46.9+i*2.6;
+  return{
+    cama:[...[0,1,2,3].map(i=>[pieza(i)+0.62,-101.12,-Q,"cama",0.49,1]),...[0,1,2,3].map(i=>[pieza(i)+2.12,-100.55,Q,"cama",0.13,-1]),[61.32,-97.7,Q,"cama",0.13,-1],[61.32,-95.4,Q,"cama",0.13,-1]],
+    mesa:[[50,-81.62,P+0.15,"come",0.46],[52.3,-81.62,P+0.2,"come",0.46],[50.4,-79.53,0.2,"come",0.46],[51.7,-79.58,-0.15,"come",0.46],[53,-79.4,-0.35,"come",0.46],[51.1,-81.67,P-0.1,"come",0.46]],
+    cocina:[[53.3,-81.44,Math.PI-0.05,"revuelve"],[52.05,-82.6,0.05,"cuenta"]],
+    costura:[[52.7,-94.7,-0.3,"cose",0.46],[53.6,-95.9,Q,"cose",0.46]],
+    cartas:[[47.25,-77.85,1.27,"naipes",0.46],[46.5,-76.15,0.2,"naipes",0.46],[45.2,-77.3,-Q,"naipes",0.48],[45.2,-76.55,-Q-0.35,"naipes",0.48]],
+    luche:[[55.05,-74.05,Q,"luche"],[53.75,-73.3,0.1,"luche"],[52.35,-73.35,-0.15,"luche"],[54.2,-75.5,P-0.1,"luche"]],
+    compuerta:[[60.95,-75.3,Q+0.35,"vigila"]],
+    tablero:[[52.95,-54.35,P-0.55,"mira"],[50.4,-54.5,P+0.2,"mira"],[49.35,-54.3,P,"mira"]],
+    rincon:[[47.85,-95.95,-Q,"sentado",0.48],[47.85,-94.45,-Q,"sentado",0.48],[54.35,-80.7,1.37,"sentado",0.46],[48.72,-64.75,-Q,"sentado",0.45],[48.72,-63.65,-Q,"sentado",0.45],[51.4,-96.9,P+0.2,"sentado",0.46],[45.2,-78.05,-Q,"sentado",0.48],[47.85,-95.2,-Q,"sentado",0.48],[50.2,-85.1,0.7,"mira"],[56.2,-79.3,1.2,"mira"]],
+    manivela:[[56.05,-85.18,0.05,"gira"]]
+  };
+})();
+// lo que se ve (js/juego/vecinos-vista.js y vecinos-poses.js)
+CONFIG.vecinosVista={
+  piso:-6.85,
+  region:[45.9,-102.6,61.9,-52.6],celda:0.2,radio:0.25, // por dónde caminan: [x0, z0, x1, z1], m por casilla y m que se separan de las cosas
+  anda:{nino:1.2,adulto:1.05,mayor:0.8},gira:3.4,        // m/s · rad/s
+  sienta:{nino:0.9,adulto:1.15,mayor:1.7},acuesta:2.6,   // s en sentarse o pararse, y en acostarse o levantarse
+  cede:0.75,          // m: si te paras en su camino, espera; después busca por dónde pasar
+  mira:2.6,           // m: a esta distancia te mira
+  lejos:13,           // m: más allá se mueven a menos cuadros por segundo
+  colchon:[0.72,1.86,0.13],ventilador:[57.2,-86.2], // [ancho, largo, alto] · [x, z]
+  cuello:{renata:0.6,isidora:1.1,amaro:1.3,julieta:1.5}, // cuánto se les acorta (en unidades del cuerpo): con el de un adulto parecían muñecos
+  luche:{inicio:[54.6,-74.23],cuadros:[[54.06,-74.23,1],[53.65,-74.28,1],[53.23,-74.33,1],[52.81,-74.38,2],[52.4,-74.43,1],[51.98,-74.48,2],[51.55,-74.53,2]],salto:0.52,alto:0.15,pausa:1.4}, // los cuadros dibujados en el piso (metro-zonas.js) y con cuántos pies se pisan · s por salto · m · s entre turnos
+  olla:[53.32,-6.024,-80.97],lata:[52.1,-6.24,-83.1],rueda:[56.15,-5.97,-85.76], // la olla abierta sobre la mesa, la conserva que revisan y el centro de la rueda del ventilador
+  platos:[[50,-81.02],[52.3,-81.02],[50.4,-80.18],[51.7,-80.18],[53,-80.18],[51.1,-81.02]], // dónde está el tazón de cada puesto de la mesa
+  costura:[[52.55,-95.42],[52.87,-95.95]],         // y la prenda de cada silla en que se cose
+  niega:0.13          // m que se separan de un colchón en el piso, para no pisarlo
 };

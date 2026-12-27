@@ -1,12 +1,12 @@
 /* Metrorunners · js/juego/vecinos.js — la vida de la gente de PM-01 (reglas). Dos capas:
      vida         cada persona tiene necesidades que crecen solas; los lugares ofrecen calmarlas y ella elige (vecElige). Nadie la maneja: es lo que se ve al entrar
      condiciones  comida, agua y aire de todos. Lo que falta hace daño de a poco, en etapas que se ven, y al final mata. Lo que hacen los jugadores lo cambia (vecTrae, y los hechos de vecPaso)
-   A.vec = {dia, comida, agua, aire, fan, ult: día de la última muerte, g: {id: {d: [hambre, sed, aire], n: {necesidades}, en: lugar, sale: día en que termina, pena, muere: {dia, causa}}}}
-   Corre igual jugando solo y en el servidor; azar con simRnd. Script clásico: va después de zonas-uso.js. */
+   A.vec = {dia, comida, agua, aire, fan, ult: día de la última muerte, g: {id: {d: [hambre, sed, aire], n: {necesidades}, en: lugar, k: casilla (CONFIG.vecinos.sitios), sale: día en que termina, pena, muere: {dia, causa}}}}
+   Corre igual jugando solo y en el servidor. Su azar es aparte (Math.random): con simRnd movería también la suerte de los enemigos. Script clásico: va después de zonas-uso.js. */
 "use strict";
 const VEC_=CONFIG.vecinos,VEC_NEC=Object.keys(VEC_.sube),VEC_CAUSA=["hambre","sed","aire"];
 function vecNuevo(){
-  const g={};for(const id in VEC_.gente)g[id]={d:[0,0,VEC_.gente[id].enfermo||0],n:Object.fromEntries(VEC_NEC.map((k,i)=>[k,0.2+0.1*((i+id.length)%4)])),en:"",sale:0,pena:0,muere:null};
+  const g={};for(const id in VEC_.gente)g[id]={d:[0,0,VEC_.gente[id].enfermo||0],n:Object.fromEntries(VEC_NEC.map((k,i)=>[k,0.2+0.1*((i+id.length)%4)])),en:"",k:0,sale:0,min:0,pena:0,muere:null};
   return{dia:0,...VEC_.empieza,fan:1,ult:-9,g};
 }
 const vecVivos=v=>Object.keys(v.g).filter(id=>!v.g[id].muere);
@@ -31,21 +31,37 @@ function vecElige(v,id,h,luz){
     L.push([k,s]);
   }
   L.sort((a,b)=>b[1]-a[1]);const T=L.slice(0,VEC_.elige).filter(q=>q[1]>L[0][1]*0.45),t=T.reduce((a,q)=>a+q[1]**2,0);
-  let x=simRnd()*t;for(const [k,s] of T)if((x-=s*s)<=0)return k;
+  let x=Math.random()*t;for(const [k,s] of T)if((x-=s*s)<=0)return k;
   return T[0]?T[0][0]:"rincon";
 }
+// en qué casilla se pone: la cama es la suya; en lo demás, una libre al azar
+function vecSitio(v,id,en){
+  if(en==="cama")return VEC_.gente[id].cama;
+  const L=VEC_.sitios[en].map((q,k)=>k).filter(k=>!vecVivos(v).some(o=>o!==id&&v.g[o].en===en&&v.g[o].k===k));
+  return L.length?L[Math.floor(Math.random()*L.length)]:0;
+}
+// devuelve true si alguien cambió de lugar
 function vecVive(v,dias,h,luz){
-  const hs=dias*24;
+  const hs=dias*24;let cambia=false;
   for(const id of vecVivos(v)){
     const p=v.g[id],q=VEC_.lugares[p.en];
     for(const n of VEC_NEC)p.n[n]=clamp(p.n[n]+hs*((n==="sueno"&&p.en==="cama"?0:VEC_.sube[n])-(q?.da[n]||0)),0,1);
     p.pena=Math.max(0,p.pena-dias);
     const lleno=q&&p.en==="cama"&&!vecNoche(h)&&p.n.sueno<0.2&&vecEtapa(p)<2||q&&Object.keys(q.da).every(n=>p.n[n]<0.04)&&!(p.en==="cama"&&vecNoche(h)); // no se queda haciendo algo que ya no le hace falta
-    if(!q||v.dia>=p.sale||lleno||p.en==="manivela"&&luz){
-      p.en=vecElige(v,id,h,luz);const [a,b]=VEC_.lugares[p.en].dura;p.sale=v.dia+(a+(b-a)*simRnd())/24;
+    if(!q||v.dia>=p.sale||lleno&&v.dia>=p.min||p.en==="manivela"&&luz){
+      const de=p.en;p.en=vecElige(v,id,h,luz);if(p.en!==de){p.k=vecSitio(v,id,p.en);cambia=true;}const [a,b]=VEC_.lugares[p.en].dura;p.sale=v.dia+(a+(b-a)*Math.random())/24;p.min=v.dia+a*0.7/24; // aunque ya no lo necesite, no se para apenas se sentó
     }
   }
+  return cambia;
 }
+// lo que corre hoy en el juego: solo la vida diaria. Nadie pasa hambre ni muere hasta que vecPaso lo reemplace
+function vecDia(v,dt,h,luz){
+  const dias=dt/(CONFIG.cielo.diaMinutos*60);v.dia+=dias;
+  if(vecVive(v,dias,h,luz)||!v.foto)v.foto=JSON.stringify(vecFoto(v));
+}
+// lo que viaja y se guarda: solo cambia cuando alguien se mueve de lugar. En el servidor, v.foto es ese texto
+const vecFoto=v=>({dia:_vecR(v.dia),g:Object.fromEntries(vecVivos(v).map(id=>{const p=v.g[id];return[id,{en:p.en,k:p.k,sale:_vecR(p.sale),n:Object.fromEntries(VEC_NEC.map(n=>[n,_vecR(p.n[n])]))}];}))});
+const _vecR=x=>Math.round(x*100)/100;
 
 /* ---- condiciones ---- */
 // parte de lo que cada uno necesita que alcanza a recibir; primero los niños y los enfermos: así reparte Norma. Sin ella se pierde un quinto
@@ -72,7 +88,7 @@ function vecPaso(v,dt,h,hechos){
     if(Q.enfermo&&hechos.medica&&p.d[2]<0.1)p.sano=true;
     if(vecDano(p)>=1){
       if(v.dia-v.ult<VEC_.entre){for(let i=0;i<3;i++)p.d[i]=Math.min(p.d[i],0.995);continue;}
-      p.muere={dia:v.dia,causa:vecCausa(p)};p.en="";v.ult=v.dia;
+      p.muere={dia:v.dia,causa:vecCausa(p)};p.en="";p.k=0;v.ult=v.dia;
       for(const o of vecVivos(v))v.g[o].pena=Math.max(v.g[o].pena,VEC_.duelo*(VEC_.gente[o].de.includes(id)?2:1));
       ev.push({t:"muere",id,causa:p.muere.causa});
     }else{const e=vecEtapa(p);if(e!==antes)ev.push({t:"etapa",id,e,antes,causa:vecCausa(p)});}
@@ -91,7 +107,7 @@ function vecGuardado(g){
   for(const id in v.g){
     const p=v.g[id],o=g.g?.[id];if(!o)continue;
     p.d=p.d.map((x,i)=>num(o.d?.[i],0,1,x));for(const n of VEC_NEC)p.n[n]=num(o.n?.[n],0,1,p.n[n]);
-    p.pena=num(o.pena,0,99,0);p.sale=num(o.sale,0,1e5,0);if(o.sano)p.sano=true;if(Object.hasOwn(VEC_.lugares,o.en||""))p.en=o.en;
+    p.pena=num(o.pena,0,99,0);p.sale=num(o.sale,0,1e5,0);p.min=num(o.min,0,1e5,0);if(o.sano)p.sano=true;if(Object.hasOwn(VEC_.lugares,o.en||"")){p.en=o.en;p.k=Number.isInteger(o.k)?clamp(o.k,0,VEC_.sitios[o.en].length-1):0;}
     if(o.muere)p.muere={dia:num(o.muere.dia,0,1e5,0),causa:VEC_CAUSA.includes(o.muere.causa)?o.muere.causa:"aire"},p.en="";
   }
   return v;
