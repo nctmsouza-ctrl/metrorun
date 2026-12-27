@@ -76,8 +76,8 @@ function updFpArma(dt,hv){
   if(I.tipo==="golpe")golpeFP(g,dt); // el fierro en alto, y cada golpe cruza la pantalla a su manera (cuerpo-cuerpo.js)
   {const u=(1-a)*suave((cam.pitch-0.7)/0.6);g.position.y+=CONFIG.primera.cuerpo.alzaArma*u;g.rotation.x+=CONFIG.primera.cuerpo.ladeaArma*(1-a)*suave((cam.pitch-0.95)/0.4);} // mirando a los pies, el arma se levanta para no meterse en la guata
   gestoArma(g);habArmaFP(g);tocaArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
-  { // en el refugio las armas van guardadas: baja y con el cañón al suelo, salvo si la está recargando o usa las manos
-    const B=CONFIG.primera.refugio,k=fpArma.baja=(fpArma.baja??0)+((zonaCombate()||a>0.1?0:1)-(fpArma.baja??0))*(1-Math.exp(-B.pasa*dt)),w=k*(1-clamp(r,0,1));
+  { // en el refugio, y frente al baúl de la racha, las armas van guardadas: baja y con el cañón al suelo, salvo si la está recargando o usa las manos
+    const B=CONFIG.primera.refugio,k=fpArma.baja=(fpArma.baja??0)+((a>0.1||zonaCombate()&&!rachaBajaArma()?0:1)-(fpArma.baja??0))*(1-Math.exp(-B.pasa*dt)),w=k*(1-clamp(r,0,1));
     g.position.x+=B.arma[0]*w;g.position.y+=B.arma[1]*w;g.position.z+=B.arma[2]*w;g.rotation.x+=B.arma[3]*w;g.rotation.y+=B.arma[4]*w;}
   retroVista(g,a,hv,I.tipo==="dos"); // retroceso, respiración, pasos y giros (js/juego/retroceso.js)
   ARMAS3D.tensar(g,armaCargada()>0);
