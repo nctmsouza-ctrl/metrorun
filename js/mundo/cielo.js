@@ -275,10 +275,12 @@ const skyDome = (function () {
 
         // humo de incendios lejanos; de noche se ve el fuego en su base
         float h1 = humo(d, vec2(-0.906, -0.423), 0.24, 3.1), h2 = humo(d, vec2(0.174, 0.985), 0.17, 11.7),
-              h3 = humo(d, vec2(-0.342, 0.940), 0.31, 27.3);
+              h3 = humo(d, vec2(-0.087, 0.996), 0.52, 27.3);
         float hm = max(h1, max(h2, h3));
         col = mix(col, mix(uFogColor * 0.45, vec3(0.07, 0.06, 0.06), 0.5), hm * 0.8);
         col += vec3(0.60, 0.20, 0.04) * hm * (1.0 - smoothstep(0.0, 0.055, d.y)) * (0.25 + 0.75 * uNoche) * (0.8 + 0.2 * sin(uTime * 3.0));
+        // el mayor queda de frente al que sale de PM-01: su resplandor pasa por sobre la bruma
+        col += vec3(5.0, 1.7, 0.36) * exp(-pow(length(vec2((d.x * 0.996 + d.z * 0.087) / 0.15, max(d.y, 0.0) / 0.17)), 2.0)) * step(0.0, d.z) * (0.04 + 0.3 * uTarde + 0.5 * uNoche) * (0.85 + 0.15 * sin(uTime * 2.3) * sin(uTime * 5.1));
 
         // tormenta de arena del Templo: el polvo tapa el cielo casi entero, con un sol pálido detrás
         col = mix(col, uFogColor * (1.0 + 0.25 * h), uArena * (0.80 + 0.15 * (1.0 - h)));
