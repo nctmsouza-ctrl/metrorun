@@ -2,8 +2,8 @@
    mano toma su asa (tercera y primera persona). Mientras se carga no hay arma. Solo dibujo: quién lleva qué lo deciden las reglas (avanzadas.js).
    Usa el mismo brazo de dos huesos que las armas (personajes-agarre.js). Script clásico: el orden de carga de index.html importa. */
 "use strict";
-/* cede: de lo que se inclina el bulto, cuánto lo sigue la mano (el resto gira en el asa: si no, el codo se levanta) · palma: cuánto se arrima la barra a la palma (m) · sesgo: cuánto siguen los dedos la barra atravesada · p: dónde va la base del bulto respecto del pecho (x derecha, y arriba, z atrás) · fp: lo mismo respecto de la cámara · hombro: en primera persona, de la muñeca al hombro (el brazo entra casi estirado por el costado: el codo no se ve) */
-const CARGA={sesgo:0.35,cede:0.1,palma:r=>Math.max(0,TOC_.hueco-r-0.004),p:[0,-0.33,-0.4],fp:[0,-0.5,-0.62],hombro:[0.14,0.02,0.52],ded:{dedI:[0.3,0.55],dedD:[0.3,0.5],dedG:1.3}};
+/* cede: de lo que se inclina el bulto, cuánto lo sigue la mano (el resto gira en el asa: si no, el codo se levanta) · palma: cuánto se arrima la barra a la palma (m) · sesgo: cuánto siguen los dedos la barra atravesada · p: dónde va la base del bulto respecto del pecho (x derecha, y arriba, z atrás) · fp: lo mismo respecto de la cámara · hombro: en primera persona, de la muñeca al hombro (el brazo sube desde abajo, con el codo pegado al cuerpo; más abierto o más alto entra por los costados, como alas) */
+const CARGA={sesgo:0.35,cede:0.1,palma:r=>Math.max(0,TOC_.hueco-r-0.004),p:[0,-0.33,-0.4],fp:[0,-0.5,-0.62],hombro:[0.04,-0.16,0.5],ded:{dedI:[0.3,0.55],dedD:[0.3,0.5],dedG:1.3}};
 const _cg={X:new THREE.Vector3(1,0,0),Y:new THREE.Vector3(0,1,0),W:new THREE.Vector3(),q:new THREE.Quaternion(),g:new THREE.Vector3(),asa:new THREE.Vector3(),S:new THREE.Vector3(),Z:new THREE.Vector3(0,0,1)};
 /* tomas de la mano izquierda, la palma hacia el bulto. En un asa que corre hacia el frente los dedos caen por fuera y vuelven por debajo, como quien lleva una maleta (r: cuánto entra
    la palma por encima · t: cuánto se adelantan los dedos, en rad); en una barra parada (m.parada) van hacia el frente y la rodean, como un volante */
