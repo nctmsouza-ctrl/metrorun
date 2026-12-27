@@ -23,8 +23,10 @@ function puertaCierra(S,g,m,o){
   const k=puertaFirma(g,m,o,som,S);if(PUERTA.ya.get(m)?.has(k))return false;
   if(PREP.mundo!==2&&!started||PRUEBA){puertaPone(PUERTA.ya,m,k);return false;}
   if(!PUERTA.va.get(m)?.has(k)){puertaPone(PUERTA.va,m,k);PUERTA.cola.push({S:som?escenas?.renderScene||scene:S,som,m,k,o:Object.create(o,{material:{value:som&&m!==o.customDepthMaterial?m.clone():m}})});}
+  const u=!som&&o.parent?.geometry?.userData;if(u?.espera)(u.falta||(u.falta=[])).push([m,k]); // la cara o el pelo de alguien: mientras, el cuerpo entero se ve con la de antes (trajeCara)
   return true;
 }
+const puertaFalta=u=>{if(u.falta){u.falta=u.falta.filter(([m,k])=>PUERTA.va.get(m)?.has(k));if(!u.falta.length)u.falta=null;}return !!u.falta;};
 // la sombra se dibuja sin niebla ni reflejo del cielo
 const puertaSin=S=>{let q=PUERTA.sin.get(S);if(!q)PUERTA.sin.set(S,q=Object.create(S,{fog:{value:null},environment:{value:null}}));return q;};
 // una vez por cuadro (prepPaso): manda a armar lo que llegó. Pedirlo también cuesta, así que va de a pocos
