@@ -94,16 +94,27 @@ const GOLPE=(function(){
   /* ---- se dobla ---- resortes por hueso: el golpeado cede entero y los de más abajo, cada vez menos; todo el cuerpo se va con el tiro ---- */
   function dobla(e,m,K,i,F,w,t,seco,bala){
     const V=K.V,P=PESP[e.pes.k],g=m.gol||(m.gol={s:{},L:{},c:[0,0,0,0,0,0],tarde:[],ac:0,t,sig:0}),c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),q=m.tec>0.5?-1:1,lx=(_c.x*c-_c.z*s)*q,lz=_c.x*s+_c.z*c;
+    const lado=clamp(((RES.w.x-e.x)*c-(RES.w.z-e.z)*s)*q*5,-1,1); // de qué lado del cuerpo entró: 1 y -1, los hombros
     let b=K.h[V.nom[i]],n=0,lim=-1;for(let a=b;a&&a!==K.raiz&&lim<0;a=a.parent){const h=V.nom[K.B.indexOf(a)];lim=P.L.findIndex(L=>L.includes(h));}
-    if(lim>=0){const L=g.L[lim]||(g.L[lim]=[0,0,0,0,0,0,0]);L[3]+=lx*F*3.4;L[4]+=F*1.1;L[5]+=lz*F*3.4;L[6]+=w;if(P.L[lim][3]!==null)g.c[5]-=F*0.9;} // brazo: la mano se le va · pierna: se le hunde ese lado
+    if(lim>=0){const L=g.L[lim]||(g.L[lim]=[0,0,0,0,0,0,0]);L[3]+=lx*F*3.4;L[4]+=F*1.1;L[5]+=lz*F*3.4;L[6]+=w;const pata=P.L[lim][3]!==null;if(pata)g.c[5]-=F*0.9;if(bala)miembro(e,g,L,P.pecho,pata,lado,F);} // brazo: la mano se le va · pierna: se le hunde ese lado
     else for(let k=1;b&&b!==K.raiz&&n<4;b=b.parent){const h=V.nom[K.B.indexOf(b)];if(!h||h[0]==="x")continue;
-      const r=g.s[h]||(g.s[h]=[0,0,0,0,0,0]);r[3]+=lz*F*4.6*k;r[5]-=lx*F*4.6*k;r[4]+=(Math.random()-0.5)*F*3*k;k*=0.5;n++;}
+      const r=g.s[h]||(g.s[h]=[0,0,0,0,0,0]);r[3]+=lz*F*4.6*k;r[5]-=lx*F*4.6*k;r[4]+=(Math.random()-0.5)*F*3*k;if(bala&&!seco)latigo(e,r,h,lz*F,-lx*F,F,n,lado);k*=0.5;n++;}
     const junto=lim<0&&e.pes.k==="apretados"?tres(g,V.nom[i],lx,lz,F,seco):1; // de los tres, se dobla el que recibió y a los otros los arrastra
     g.c[3]+=lz*F*0.55*junto;g.c[4]-=lx*F*0.55*junto;
-    if(seco){g.bl=0.5;for(const b in g.s)for(let j=0;j<3;j++)g.s[b][j]=clamp(g.s[b][j]+g.s[b][j+3]*(bala?S.duele.quiebra:0.018),-0.34,0.34);} // con un fierro o un tiro fuerte cede en el mismo cuadro del golpe, y se demora más en volver
+    if(seco){g.bl=0.5;for(const b in g.s)for(let j=0;j<3;j++)g.s[b][j]=clamp(g.s[b][j]+g.s[b][j+3]*(bala?S.duele.quiebra:0.018),-S.fuerte,S.fuerte);} // con un fierro o un tiro fuerte cede en el mismo cuadro del golpe, y se demora más en volver
     g.ac=Math.max(0,g.ac-(t-g.t)*S.tropieza.baja)+w;g.t=t;
     if(g.ac>=S.tropieza.vida&&t>g.sig&&!e.grande){g.ac=0;g.sig=t+S.tropieza.cada;const k=e.pes.acc==="anda"?1:0.45;g.c[3]+=lz*4.2*k;g.c[4]-=lx*4.2*k;g.c[5]-=1.5*k;pesOye(e,"grunido",1);if(bala)duele(g,K,P,V.nom[i],F);} // trastabilla; si ya está atacando, menos, para que el aviso se siga leyendo
     if(seco)for(let j=0;j<2;j++)g.c[j]+=g.c[j+3]*(bala?S.duele.parte:0.015); // el pecho parte en el mismo cuadro del golpe; si no, la criatura se deslizaba parada
+  }
+  // una bala chica no la bota, pero la parte que toca salta en el mismo cuadro y vuelve al tiro: la cabeza se le va para atrás, y por el hombro el tronco gira. Atacando, menos: el aviso se tiene que leer
+  function latigo(e,r,h,x,z,F,n,lado){
+    const C=S.chica,k=(n?C.sigue:/^ca/.test(h)?C.cabeza:C.cuerpo)*(e.pes.acc==="anda"?1:C.enAtaque),t=(!n&&/^ca/.test(h)?C.topeCabeza:C.tope)*Math.min(1,F),mas=(j,v)=>{r[j]=Math.abs(r[j]+v)>t?Math.sign(r[j]+v)*Math.max(t,Math.abs(r[j])):r[j]+v;};
+    mas(0,x*k);mas(2,z*k);mas(1,lado*Math.abs(x)*k*C.gira);
+  }
+  // en un brazo o una pierna, esa parte también parte en el mismo cuadro y el tronco la acusa: la pierna se le dobla y se va encima de ella, por el brazo gira
+  function miembro(e,g,L,b,pata,lado,F){
+    const C=S.chica,f=Math.min(1.4,F)*(e.pes.acc==="anda"?1:C.enAtaque);for(let j=0;j<3;j++)L[j]=clamp(L[j]+L[j+3]*C.parte*(e.pes.acc==="anda"?1:C.enAtaque),-0.3,0.3);
+    const r=g.s[b]||(g.s[b]=[0,0,0,0,0,0]);if(pata){r[0]=Math.max(-C.tope,r[0]-C.pierna*f);r[3]-=C.pierna*f*8;g.c[2]=Math.max(-0.2,g.c[2]-C.hunde*f);g.c[1]=clamp(g.c[1]-lado*C.ladea*f,-0.3,0.3);}else{r[1]=clamp(r[1]+lado*C.brazo*f,-C.tope,C.tope);r[4]+=lado*C.brazo*f*8;}
   }
   // el que tropieza queda un momento encogido sobre la herida, con la mano más cercana encima, y recién después se endereza. Si ataca, casi nada: el aviso se tiene que leer
   function duele(g,K,P,b,F){
@@ -134,7 +145,7 @@ const GOLPE=(function(){
     const g=m.gol;if(!g)return;dt=Math.min(dt,1/30);
     for(let i=g.tarde.length-1;i>=0;i--){const d=g.tarde[i];if((d.t-=dt)>0)continue;const r=g.s[d.b]||(g.s[d.b]=[0,0,0,0,0,0]);for(let j=0;j<3;j++)r[j+3]+=d.v[j];g.tarde.splice(i,1);}
     if(g.bl>0)g.bl-=dt;if(g.du)encoge(e,m,g,h,P,dt);
-    for(const b in g.s){const r=g.s[b];for(let j=0;j<3;j++)paso(r,j,g.bl>0?95:190,g.bl>0?12:15,dt,g.bl>0?0.34:0.6);const o=h[b].rotation;o.x+=r[0];o.y+=r[1];o.z+=r[2];}
+    for(const b in g.s){const r=g.s[b];for(let j=0;j<3;j++)paso(r,j,g.bl>0?95:190,g.bl>0?12:15,dt,g.bl>0?S.fuerte:0.6);const o=h[b].rotation;o.x+=r[0];o.y+=r[1];o.z+=r[2];}
     for(const i in g.L)for(let j=0;j<3;j++)paso(g.L[i],j,150,14,dt,0.5);
     const c=g.c,R=h[P.raiz];paso(c,0,48,8,dt,0.55);paso(c,1,48,8,dt,0.55);paso(c,2,70,11,dt,0.3);R.rotation.x+=c[0];R.rotation.z+=c[1];R.position.y+=c[2]-0.1*Math.min(1,Math.hypot(c[0],c[1])*2);R.position.z+=c[0]*0.45;R.position.x-=c[1]*0.45;
   }
