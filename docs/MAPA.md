@@ -887,9 +887,9 @@ _el hueso de ayuda de un brazo (K.armL o K.armR)_
 ## js/juego/manos-tabla.js — 15 KB, 225 líneas
 `MANOS_TABLA:5`
 
-## js/juego/manos.js — 12 KB, 122 líneas
-_las dos manos en una malla: los 16 huesos de la derecha y los 16 de la izquierda, en espejo_
-`MANOS:11` `geo:29` `mat:45` `quita:53` `saca:63` `viste:65` `calza:82` `calzaI:83` `arma:86` `pide:88` `mueve:92` `pone:118`
+## js/juego/manos.js — 14 KB, 140 líneas
+_el guante terminaba justo en la manga: con las de boca ancha (atleta) quedaba un hueco y se veía a través del _
+`MANOS:11` `alarga:29` `geo:43` `mat:63` `quita:71` `saca:81` `viste:83` `calza:100` `calzaI:101` `arma:104` `pide:106` `mueve:110` `pone:136`
 
 ## js/juego/personajes-carga.js — 8 KB, 99 líneas
 _los dedos cerrados hasta tocar la barra del asa: una vez por bulto y toma. Con la mano de sesgo el índice qued_
@@ -1153,9 +1153,9 @@ _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: 
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `VAINA_TARDA:56` `piezasMueve:60` `updPiezas:81` `conBombeo:90` `cargaVista:92` `manoCerrojo:98`
 
-## js/juego/armas-recarga.js — 18 KB, 212 líneas
+## js/juego/armas-recarga.js — 18 KB, 216 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
-`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:42` `_recPinza:50` `recToma:54` `_recDedos:80` `recEstado:86` `REC_:121` `recCae:123` `_caeEcha:135` `recSuelta:141` `recCaen:144` `REC_CART:157` `REC_EMPUJA:158` `VIR_TOMA:159` `_cartucho:160` `_cargadorPistola:174` `recPiezas:181` `recBala:199` `recPega:204`
+`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:42` `_recPinza:50` `recToma:54` `_recDedos:80` `recEstado:86` `REC_:121` `recCae:123` `_caeEcha:135` `recSuelta:141` `recCaen:144` `REC_CART:157` `REC_EMPUJA:158` `VIR_TOMA:159` `_cartucho:160` `_cargadorPistola:178` `recPiezas:185` `recBala:203` `recPega:208`
 
 ## js/juego/gestos.js — 16 KB, 167 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
