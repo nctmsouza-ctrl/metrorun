@@ -27,13 +27,13 @@ const PES_POSE={
   apretados(e,a,m,g,t,u,k,f){
     // tres personas, no un bloque: cada una respira, se tuerce y tironea por su cuenta; el peso pasa de un par de piernas al otro
     const s=Math.sin(f),C=PES_T.apretados,caza=e.prov>0,mi=a.x[0],re=Math.sin(t*1.9),cab=m.K.cab;
-    let to=-0.05-0.07*k,ca=0.02,br=caza?0.65:0,lej=-0.72,alt=1.3,ja=caza?0.1:-0.12,tir=caza?1:0.5,de=caza?0.1:0.35,jala=0,ab=0.5,bar=0; // bar: los dos brazos corridos a un lado
+    let to=-0.05-0.07*k,ca=0.02,br=caza?0.65:0,lej=-0.72,alt=1.3,ja=caza?0.1:-0.12,tir=caza?1:0.5,de=caza?0.1:0.35,jala=0,ab=0.5,baj=0; // baj: brazos en diagonal, uno arriba y el otro abajo
     g("hips",0,s*0.07*k,s*0.07*k);m.o[0]=s*0.05*k;m.o[1]=-0.035*k-0.03*Math.abs(Math.cos(f))*k+re*0.004;
     if(a.acc==="frenada"){const q=_ps(u/0.16),v=_ps((u-C.frenada+0.25)/0.25);to=0.26*q-0.24*v;ca=0.75*q-0.55*v;br=1;lej=lerp(-0.2,-0.5,v);alt=1.8;m.o[2]=0.14*q-0.04*v;m.o[1]-=0.09*q;ja=0.5*q;tir=2.4;de=-0.35;jala=q;m.rap=22;}
     else if(a.acc==="empujon"){to=-0.48;ca=0.42;br=1;lej=-1.08;alt=1.4;m.o[2]=-0.18;m.o[1]-=0.1;ja=0.55;tir=1.6;de=0.75*_ps(u/0.2)-0.3;m.rap=28;}
     else if(a.acc==="jalon"){const q=_ps(u/0.3),v=_ps((u-C.jala+0.04)/0.12),w=_ps((u-C.jala-0.2)/0.2); // abren los brazos de par en par, echados atrás, y los cierran de golpe adelante
       to=0.3*q-0.95*v+0.7*w;ca=-0.1*q+0.35*v;br=1;ab=lerp(lerp(0.5,1.2,q),0.22,v);lej=-0.35+0.2*q-1.35*v+0.9*w;alt=1.4+0.2*q-0.25*v;ja=0.6*q;tir=1.8;de=-0.45*q+1.1*w;m.o[2]=0.12*q-0.42*v+0.2*w;m.o[1]-=0.06*q+0.06*v;m.o[0]+=Math.sin(t*34)*0.012*q*(1-v);m.rap=v>0?34:16;}
-    else if(a.acc==="azote"){const q=_ps(u/0.4),v=_ps((u-C.azota*0.9)/0.15);to=0.1*q-0.2*v;ca=-0.2*q+0.4*v;br=1;lej=-0.35-0.15*v;alt=1.25+0.2*v;ab=0.35+0.65*v;bar=0.85*q*(1-v);ja=0.4*q;tir=2;de=0.4;m.o[1]-=0.18*q*(1-v);g("hips",0,0.8*q*(1-v),0.12*q*(1-v));m.rap=v>0?30:14;} // se enroscan con los dos brazos a un lado y giran
+    else if(a.acc==="azote"){const q=_ps(u/0.4),v=_ps((u-C.azota*0.9)/0.15);to=0.1*q-0.2*v;ca=-0.2*q+0.4*v;br=1;lej=-0.35-0.15*v;alt=1.25+0.2*v;ab=0.35+0.65*v;baj=q*(1-v);m.gira=v;ja=0.4*q;tir=2;de=0.4;m.o[1]-=0.18*q*(1-v);g("hips",0,0.8*q*(1-v),0.12*q*(1-v));m.rap=v>0?30:14;} // se enroscan como quien lanza el disco: un brazo arriba a un lado, el otro abajo y atrás; y giran
     else if(a.acc==="recupera"){const q=1-_ps(u/C.recupera);to=-0.34*q;ca=-0.3*q;br=0.2;ja=0.2*q;m.o[1]-=0.08*q;}
     for(const [l,q,i] of [["L",-1,0],["C",0,1],["R",1,2]]){
       const viva=a.x[1]&1<<i,w=t*(1.5+i*0.23)+i*2.1,r=Math.sin(w),on=Math.sin(f-0.5-i*0.5)*k;
@@ -47,7 +47,7 @@ const PES_POSE={
     }
     for(const [l,q] of [["L",1],["R",-1]]){const w=Math.sin(t*2.3+q)*0.12,v=de+w;g("xd"+l,0,0,q*v);g("xe"+l,0,0,q*(v*1.3+0.1));g("xp"+l,-v*0.5,0,q*v*0.3);}
     if(mi){const l=mi===1?-1:1;m.o[0]=-l*0.32;g("hips",-0.12,0,l*(0.1+0.16*s));m.o[1]-=0.07*Math.abs(s);} // la mitad cojea
-    m.man[4]=[br,-ab+bar,alt+re*0.05,lej+Math.sin(t*3.1)*0.04];m.man[5]=[br,ab+bar*0.6,alt-re*0.05,lej-bar*0.35+Math.cos(t*2.7)*0.04];
+    m.man[4]=[br,-ab-baj*0.65,alt+re*0.05-baj*0.35,lej+baj*0.7+Math.sin(t*3.1)*0.04];m.man[5]=[br,ab+baj*0.55,alt-re*0.05+baj*0.45,lej-baj*0.1+Math.cos(t*2.7)*0.04];
   },
   atrasado(e,a,m,g,t,u,k,f){
     // apurado y a tirones: el paso sale de golpe, la cabeza salta de un lado a otro y jadea hasta quieto. ja: cuánto abre la boca (0 cerrada, 1 desencajada)
@@ -81,11 +81,13 @@ const PES_POSE={
     const s2=Math.sin(f-0.9);g("pan",s2*0.03*k,0,s2*0.05*k);g("bal",Math.cos(f*2)*0.03*k,0,-s2*0.05*k);let ja=0.1+0.08*Math.sin(t*1.4)+0.1*k,de=0.25+0.12*Math.sin(t*1.1);
     let L=[caza?0.6:0,-0.95,1.3,-0.65],R=[caza?0.6:0,0.95,1.3,-0.65];const tir=(q,h=55)=>{m.o[0]=Math.sin(t*h)*0.022*q;g("pe",Math.sin(t*h*0.8)*0.025*q,0,Math.sin(t*h*1.1)*0.03*q);g("val",Math.sin(t*70)*0.2*q);};
     switch(a.acc){
-      case"silba":{const q=_ps(u/0.3);tir(q);L=[q,-1.2,1.65,-0.55];R=[q,1.2,1.65,-0.55];g("pan",0.14*q);g("ca",0.3*q);m.infla=1+0.05*q*u/C.silba;ja=0.02;de=-0.15*q;break;}
+      case"silba":{const q=_ps(u/0.3);tir(q);L=[q,-1.2,1.65,-0.55];R=[q,1.2,1.65,-0.55];g("pan",0.14*q);g("cu",0.12*q);g("ca",0.18*q);m.infla=1+0.05*q*u/C.silba;ja=0.02;de=-0.15*q;break;}
       case"abraza":L=[1,0.12,1.35,-1.12];R=[1,-0.12,1.2,-1.12];g("pan",-0.16);g("ca",-0.35);m.o[0]=Math.sin(t*9)*0.05;m.rap=24;ja=0.35+0.2*Math.sin(t*9);de=0.8;break;
       case"revienta":{const q=_ps(u/C.revienta);ja=0.2+0.6*q;de=-0.3*q;tir(1+q*2,70);m.infla=1+0.22*q;g("pan",0.22*q);g("ca",0.7*q);L=[1,-0.75,1.75,-0.6];R=[1,0.75,1.75,-0.6];m.rap=26;break;}
       case"cohete":m.lib=1;tir(1.5,60);g("hips",Math.sin(t*7)*0.5,0,Math.sin(t*9)*0.5);L=[1,-1.1,1.9+Math.sin(t*14)*0.3,-0.2];R=[1,1.1,1.9+Math.cos(t*13)*0.3,-0.2];m.rap=18;ja=0.7;de=-0.3;break;
-      case"panza":{const q=_ps(u/0.5),v=_ps((u-C.panza)/0.12);g("hips",0.16*q-0.1*v);g("pan",0.3*q-0.5*v);g("ca",0.25*q-0.4*v);m.o[2]=0.2*q-0.4*v;m.infla=1+0.1*q;L=[1,-1.1,1.2+0.3*q,0.1*q-0.2];R=[1,1.1,1.2+0.3*q,0.1*q-0.2];m.rap=v>0?32:12;ja=0.5*v;break;}
+      case"panza":{const q=_ps(u/0.35),v=_ps((u-C.panza+0.03)/0.12); // levanta los brazos, se echa atrás y tira la panza adelante (el abrazo, en cambio, los abre a los lados)
+        g("hips",0.12*q-0.08*v);g("pan",0.2*q-0.46*v);g("ca",-0.12*q-0.08*v);m.o[2]=0.24*q-0.5*v;m.o[1]=-0.08*q;m.infla=1+0.07*q+0.13*Math.min(1,u/C.panza)*(1-v);const w=Math.sin(u*9)*0.05*q*(1-v);
+        L=[1,lerp(-0.5,-1.15,v),lerp(2.7,1.5,v)+w,-0.1];R=[1,lerp(0.5,1.15,v),lerp(2.7,1.5,v)+w,-0.1];m.rap=v>0?32:14;ja=0.05+0.5*v;de=0.1;break;}
       case"rebota":{const q=_ps(u/0.6);tir(q*0.6,38);m.o[1]=-0.34*q;g("pan",-0.12*q);g("ca",0.35*q);m.infla=1-0.06*q;L=[q,-0.9,0.6,0.35];R=[q,0.9,0.6,0.35];m.rap=14;ja=0.05;break;}
       case"bote":m.lib=1;m.infla=1.08;g("pan",0.15);g("ca",-0.3);L=[1,-1.2,1.9,-0.2];R=[1,1.2,1.9,-0.2];m.rap=24;ja=0.6;de=0.8;break;
       case"aplasta":{const q=1-_ps(u/0.6);m.o[1]=-0.36*q;m.infla=1+0.12*q*Math.cos(u*22);g("pan",-0.1*q);ja=0.4*q;m.rap=30;if(u<0.05)puff(e.x,e.y+0.2,e.z,26,0x6b6459,7,1.5,2,0.9);break;}
@@ -175,7 +177,7 @@ function pesAnima(e,dt){
   const k=Math.min(1,m.va/(PES_T[a.k].vel*0.8)),zan=P.zanc*sc*(0.7+0.3*k)*(1+Math.max(0,m.va-7)*0.05),fr=m.va>0.15?Math.max(0.7,m.va/zan):0;m.fase+=fr*dt;
   // postura: se pide de nuevo cada cuadro y llega suave
   for(const b in m.T){const r=m.T[b];r[0]=r[1]=r[2]=0;}
-  m.o[0]=m.o[1]=m.o[2]=0;m.man=[];m.lib=0;m.rap=11;m.rapTec=7;
+  m.o[0]=m.o[1]=m.o[2]=0;m.man=[];m.lib=m.gira=0;m.rap=11;m.rapTec=7;
   PES_POSE[a.k](e,a,m,(b,x=0,y=0,z=0)=>{const r=m.T[b];r[0]+=x;r[1]+=y;r[2]+=z;},t,a.t,k,m.fase*6.283);
   pesPeso(e,m,P,dt);if(a.acc==="sube")pesPosaSube(a.k,m,P,ori,t);else if(a.k!=="manoteo")m.trep=0;
   if(e.stun>0.2&&a.acc==="anda"){m.T[P.pecho][0]-=0.12;m.o[1]-=0.05;}
@@ -219,6 +221,7 @@ function pesPie(e,m,P,f,J,fa,fr,dt,alguno,co=0,tr=null){ // co: cuánto cojea de
   _paN.set(J[0],0,J[2]).applyMatrix4(_paR);const an=fr>0,C=CONFIG.golpes.cojea,ap=P.apoya*(1-co*C.apoyo),du=an?(1-ap)/fr:0.2,ad=an?P.apoya/fr*0.5*(1-co*C.apoyo):0;
   _paW.set(_paN.x+m.vx*ad,_paN.y,_paN.z+m.vz*ad); // donde conviene pisar
   if(!f.ya||m.libc>0.6){f.ya=true;f.s=-1;f.w.copy(_paN);f.de.copy(_paN);return;}
+  if(m.gira>0.1){f.w.lerp(_paN,1-Math.exp(-32*dt));f.de.copy(f.w);f.tr=null;f.s=(performance.now()/160+fa)%1;return;} // gira muy rápido: los pies van con el cuerpo, a pasitos, en vez de quedarse atrás y cruzarse
   if(tr){f.s=0;f.de.copy(f.w);f.tr=tr;} // el traspié: un paso corto hacia donde lo mandó el tiro, y se queda un momento apoyada ahí
   if(f.tr){
     const D=CONFIG.golpes.acusa;f.s+=dt/D.paso;if(f.s<1){const q=f.s*f.s*(3-2*f.s);f.w.lerpVectors(f.de,_paW.set(_paN.x+f.tr.x,_paN.y,_paN.z+f.tr.z),q);return;}
@@ -238,6 +241,6 @@ function pesFormas(a,m,h,c,e){
   const ve=(b,s)=>h[b].scale.setScalar(s?1:0.001);
   if(a.k==="apretados"){const x=a.x[0];ve("toL",x!==2);ve("toC",!x);ve("toR",x!==1);ve("barra",x!==2);}
   else if(a.k==="jauria")ve("cad",a.x[0]);
-  else if(a.k==="balon"){m.inflac+=(m.infla-m.inflac)*c;h.pan.scale.setScalar(m.inflac);}
+  else if(a.k==="balon"){m.inflac+=(m.infla-m.inflac)*c;h.pan.scale.setScalar(m.inflac);const i=h.ca.rotation.x;h.ca.position.copy(h.ca.userData.p);h.ca.position.y-=0.045+0.16*Math.max(0,i);h.ca.position.z+=0.12*Math.max(0,i);} // cuello cortísimo: si echa la cabeza atrás, se hunde entre los hombros en vez de despegarse
   else if(a.k==="sirena"){m.estc+=(m.est-m.estc)*c;for(const b of ["pe","cu","cu2","em"]){h[b].position.copy(h[b].userData.p);h[b].position.y+=0.25*m.estc;}}
 }
