@@ -160,7 +160,9 @@ const CONFIG = {
     // voltereta estirada (rad: muslo izquierdo y derecho, rodilla izquierda y derecha): al partir y justo antes de caer. Al medio va hecho un ovillo
       voltea: { parte: [0.1, -0.15, 0.25, 0.35], cae: [0.55, 0.35, 0.7, 0.75], hombro: [0.9, 0.6, 0, 0.4] } },
     // caída: desde qué rapidez (m/s) cuenta y cuánto más es la más fuerte · dobla: rad que se va adelante el tronco por cada unidad de hondo · hondo, sube y arma: de la suave a la fuerte
-    cae: { desde: 5, hasta: 11, hondo: [0.45, 1.25], dobla: 0.42, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
+    /* reanima: anda, corre: m/s hasta el caído, y lejos: m desde donde corre · mira: m desde donde va mirando el camino · parte, frena: m/s² · gira: qué tan rápido se da vuelta */
+    reanima: { mira: 0.9, anda: 2.2, corre: 3.6, lejos: 1.2, parte: 14, frena: 7, gira: 9 },
+    cae: { canon: 1, desde: 5, hasta: 11, hondo: [0.6, 1.3], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
       corriendo: { caida: 1.5, hondo: 0.24, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
   },
 
@@ -1229,6 +1231,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     gotas: 9, cabeza: 2.2, // gotas por balazo, y cuánto más en la cabeza
     rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
     fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
+    jefe: 2.2,        // cuánto más grande sale en los jefes y las grandes
     muro: 3.2,        // m detrás del herido a los que todavía mancha un muro
     dura: 30,         // s que queda una mancha
     lejos: 90,        // m: más lejos no se dibuja
@@ -1311,6 +1314,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     lejos: 80,        // m: más lejos no se dibuja
     tropieza: { vida: 0.3, baja: 0.25, para: 0.5, cada: 2.5 }, // parte de su vida que hay que quitarle de una vez · cuánto se olvida por s · s detenida · s hasta que pueda volver a tropezar
     vuela: 0.75,      // cuánto del empuje del último tiro se lleva el cuerpo al caer (la escopeta de cerca lo bota de espaldas)
+    jefeCede: { fuerza: 1.3, cansa: 0.6, olvida: 1.6, enAtaque: 0.45, hunde: 0.25, cuerpo: 0.75, tope: 0.12 }, // cómo acusan los jefes: fuerza del remezón · cuánto menos se mueven con cada golpe seguido, y cuánto se les olvida por s · qué parte queda mientras atacan · cuánto se hunden · cuánto se va el cuerpo entero y hasta dónde (rad)
     jefe: 0.04,       // parte de la vida del jefe, seguida, para que se le vaya el cuerpo y suelte pedazos
     corta: 45,        // daño del golpe mortal desde el que se suelta la parte que lo recibió
     cabeza: 40,       // lo mismo, en la cabeza
