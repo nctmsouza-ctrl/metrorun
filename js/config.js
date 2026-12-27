@@ -53,6 +53,12 @@ const CONFIG = {
     sens: 1            // sensibilidad del mouse
   },
 
+  deltoides: { // el hombro de la manga (personajes-deltoides.js). Solo dibujo
+    gira: { atleta: 0.6 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. La que no está queda con la manga de siempre (en las anchas la inflaba)
+    alto: [-0.12, 0.02],  // m respecto de la articulación: desde dónde empieza a ser hombro y desde dónde lo es entero
+    tope: [2.3, 3]       // rad del brazo: entre estos, el hombro pasa a girar con él
+  },
+
   /* ---- Cómo se siente correr (solo dibujo, cámara y sonido; la velocidad y el impulso están en "movimiento") ---- */
   carrera: {
     cadenciaTrote: 3.9,    // pasos por segundo al trotar
@@ -118,12 +124,15 @@ const CONFIG = {
     espalda: { alto: 0.07, giros: [0.3, 0.45, 0.6, 0.75], x: [-0.05, 0, 0.06, 0.12], apega: [-0.25, -0.12, 0, 0.12, 0.25], nuca: [0.27, 0.5] }, // nuca: a cuánto del centro (m) tiene que quedar la culata para no tocar la cabeza, y cuánto pesa eso · el arma larga: alto del centro (m, desde el pecho); inclinaciones (rad), corrimientos (m) y ángulos contra la espalda que prueba: queda la más pegada
     correa: { ancho: 0.036, alto: 0.004, color: "#4a4636", culata: 0.8, guarda: 0.55, sube: 0.27, baja: -0.27, tensa: 0.12 }, // ancho y separación de la ropa (m) · en qué parte del arma se engancha (de la empuñadura a cada punta) · entre qué alturas va (m, desde el pecho) · cuánto se tensa por cuadro
     cadera: { p: [0.02, 0.03], giro: 0.12 },   // la corta, en la cadera derecha: alto y atrás de la empuñadura (m), y cuánto va echada atrás (rad)
-    fierro: { p: [0.05, -0.04], giro: 0.75 },  // el fierro, en la cadera izquierda
+    fierro: { p: [0.05, -0.04], giro: 1.05,    // el fierro, en la cadera izquierda; se mece y la pierna lo empuja (personajes-fierro.js)
+      radio: [0.1, 0.1, 0.11, 0.11], abre: 0.5, sale: 40, vuelve: 7, // m que ocupan rodilla, canilla, tobillo y pie · rad que se abre como mucho · qué tan rápido lo empuja la pierna y qué tan rápido vuelve
+      mece: [1.2, 8, 0.3] }, // cuánto acusa cada paso · rad/s del vaivén · rad de tope
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
     // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad); peso a la derecha (m) y giro de la cadera (rad) · tiron: al soltar y al recibir el arma [baja, dobla, baja, dobla] · espera: hombro y codo de la izquierda mientras espera el arma (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho) · apunta: hacia dónde mira el cañón a medio camino · codo: lo más rápido que gira (rad/s)
     // calma: con qué rapidez la saca al pararse o al bajar de una escala (1: como al cambiar)
     cambio: { rodea: { principal: [0.56, 0.5, -0.06], secundaria: [0.42, -0.12, -0.05], cuerpo: [0.05, -0.05, -0.5], entre: [0.5, -0.05, -0.1] }, apunta: { principal: [0.3, -0.9, -0.2] }, codo: 14, calma: 0.7, guarda: 0.19, pasa: 0.11, saca: 0.42, espera: [0.3, 0.95], cuerpo: { principal: [0.075, 0.04, -0.52, 0.2, -0.16, 0.26, -0.085, -0.36], secundaria: [0.04, -0.12, -0.16, 0.08, -0.28, -0.14, -0.03, -0.1], cuerpo: [0.045, -0.12, 0.34, -0.06, -0.24, 0.1, 0.04, 0.16] }, tiron: [0.025, 0.07, 0.05, 0.1] },
-    apunta: [[0.02, 0.05, 0.05], [0.014, 0.03, -0.035]], // al subir el arma a la mira y al bajarla, de pie: ceden las rodillas (m), dobla el tronco (rad) y el arma pasa de largo (m)
+    subeArma: { sube: 30, dispara: 50, baja: 13 }, // qué tan rápido llega el arma a la mira, si ya está disparando y al bajarla (más alto: más rápido). Solo se ve: el tiro sale igual
+    apunta: [[0.032, 0.08, 0.06], [0.014, 0.03, -0.035]], // al subir el arma a la mira y al bajarla, de pie: ceden las rodillas (m), dobla el tronco (rad) y el arma pasa de largo (m)
     // recargando: remata: s que sigue arriba al terminar · busca: rad que sube el cañón mientras la mano trae lo nuevo · muestra: rad que la ladea para ver por dónde carga · arma: cuánto acusa cada tirón · cuánto baja, se inclina y mira el arma; ladea y gira hacia la mano que busca. hunde, dobla, tuerce: tirón de cada paso [saca, mete, cierra]
     recarga: { remata: 0.36, busca: 0.16, muestra: 0.3, arma: 0.9, baja: 0.03, inclina: 0.14, mira: 0.34, ladea: 0.1, gira: 0.16, hunde: [0.008, 0.028, 0.012], dobla: [0.02, 0.05, 0.02], tuerce: [0.05, -0.05, -0.1] },
     // curándose: baja (m); se inclina, baja la cara, la ladea, gira y ladea el tronco (rad). pierna: se clava el inyector en el muslo izquierdo · tiron: lo que acusa el pinchazo [baja, dobla]
