@@ -1181,9 +1181,9 @@ _borde picado y claro, hoyo oscuro_
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
 `SANGRE:7` `TXR:16` `piso:46` `mancha:47` `muro:51` `salpica:56` `rompe:71` `chorrea:79` `gotea:83` `charco:85` `tiro:88` `marca:91` `upd:92`
 
-## js/juego/charcos.js — 3 KB, 40 líneas
+## js/juego/charcos.js — 4 KB, 43 líneas
 _gotas que saltan de (x,y,z) empujadas por (vx,vz). k: 0,3 paso lento, 1 carrera, 2 caída o jefe_
-`CHARCO:4` `charcoSalta:6` `charcoPie:14` `charcoPisa:22` `charcoCuerpo:27` `updCharcos:35`
+`CHARCO:4` `charcoSalta:6` `charcoPie:17` `charcoPisa:25` `charcoCuerpo:30` `updCharcos:38`
 
 ## js/juego/ceniza-papeles.js — 12 KB, 114 líneas
 _en el aire la hoja se comba y aletea (aVu: 0 posada, 1 volando)_
