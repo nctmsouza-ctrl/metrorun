@@ -81,9 +81,9 @@ function orBaranda(a0,b0,a1,b1,y,col){const L=Math.hypot(a1-a0,b1-b0),n=Math.max
 function orEscombro(a,b,ra,rb,y,h,n,R,cols){const pal=cols||[0x9a948a,0x86807a,0xaaa49a];
   for(let i=0;i<n;i++){const q=R()*6.283,r=Math.sqrt(R()),s=0.2+R()*0.5*(1.2-r),x=a+Math.cos(q)*r*ra*0.8,z=b+Math.sin(q)*r*rb*0.8,al=y+Math.max(0.04,h*(1-r)*(0.5+R()*0.5));
     orEn(x,z,R()*3.14,y,()=>{const w=s*(0.7+R()*0.6),d=s*(0.5+R()*0.5),e=R()*0.35,c=C3(pal[Math.floor(R()*pal.length)%pal.length]),t=0.1+R()*0.16,P=(u,v,k)=>[u*w,al+(u+1)*e*w+k*t,v*d];
-      lq("conc",P(-1,1,1),P(1,1,1),P(1,-1,1),P(-1,-1,1),c);lq("conc",P(-1,1,0),P(1,1,0),P(1,1,1),P(-1,1,1),c);lq("conc",P(1,-1,0),P(-1,-1,0),P(-1,-1,1),P(1,-1,1),c);
-      lq("conc",P(1,1,0),P(1,-1,0),P(1,-1,1),P(1,1,1),c);lq("conc",P(-1,-1,0),P(-1,1,0),P(-1,1,1),P(-1,-1,1),c);
+      gasCascote(P,c,aRand((w*9e5+d*7e5|0)*2+1));
       if(i%4===0)for(let j=0;j<3;j++)aseg("met",P(0.9,-0.6+j*0.6,0.5),[w*(1.2+R()*0.3),al+e*w*2+R()*0.4,(-0.6+j*0.6)*d+R()*0.2],0.022,C3(0x6a4632));});}
+  gasCascajo(a,b,ra,rb,y,Math.round(n*2.5),pal,gasAzar(a,b,3));
   for(const f of [1,0.62,0.32])orCol(a-ra*f,b-rb*f,a+ra*f,b+rb*f,y,y+h*(1.02-f)*0.9+0.08);}
 // papeles y basura chica en el suelo
 function orPapeles(a0,b0,a1,b1,y,n,R){for(let i=0;i<n;i++){const a=a0+R()*(a1-a0),b=b0+R()*(b1-b0),g=R()*3.14,yy=y+0.016+i%7*0.0015;orEn(a,b,g,0,()=>lq("lac",[0,yy,0.297],[0.21,yy,0.297],[0.21,yy,0],[0,yy,0],C3([0xe6e3da,0xd6d1c2,0xc9d4da,0xb8b09c][i%4])));}}
