@@ -5,7 +5,7 @@
    K.rea: a quién está levantando {p: dónde está, face}; lo pone quien llama a animarCuerpo.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const CAI_={espalda:0.2,boca:0.13,tender:0.45,pararse:0.8,gira:0.65,rodilla:0.3,paso:0.37,lado:0.6,corre:2.2}; // m, m: alto del cuerpo tendido · s, s, s, s · m por brazada · m entre el cuerpo y quien lo levanta · m que se puede acomodar el dibujo
+const CAI_={espalda:0.2,boca:0.13,tender:0.45,pararse:0.8,gira:0.65,rodilla:0.42,paso:0.37,lado:0.6,corre:2.2}; // m, m: alto del cuerpo tendido · s, s, s, s · m por brazada · m entre el cuerpo y quien lo levanta · m que se puede acomodar el dibujo
 const _caiQ=new THREE.Quaternion(),_caiY=new THREE.Vector3(0,1,0);
 // tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 a 1)
 function caidoCuerpo(s,hv,dt,K){
@@ -13,7 +13,7 @@ function caidoCuerpo(s,hv,dt,K){
   if(K.tirado&&!s.inmovil&&!K.boca&&K.caeU>0.5&&!K.para)K.para={u:0,S:K.ragSal?.u===1?K.ragSal:cuerpoFoto(K,null,K.caeSube)}; // se para: personajes-escala.js
   if(K.para)K.ragSal=null;K.tirado=!!s.inmovil;
   K.caeU=clamp((K.caeU||0)+(s.inmovil||K.tiende?dt/CAI_.tender:-dt/CAI_.pararse),0,1);K.caeW=suave(K.caeU);alzaAnda(s,hv,dt,K);
-  K.reU=clamp((K.reU||0)+(K.rea&&!s.inmovil&&hv<1.2?dt:-dt)/CAI_.rodilla,0,1);K.reW=suave(K.reU);
+  K.reU=clamp((K.reU||0)+(K.rea&&!s.inmovil&&K.reG?.ok?dt:-dt)/CAI_.rodilla,0,1);K.reW=suave(K.reU);
   K.caeF=(K.caeF||0)+hv*dt*Math.PI/CAI_.paso;K.reT=K.reW>0?(K.reT||0)+(K.gesto&&K.gesto.para?0:dt):0;K.reP=clamp((K.reP??1)+(K.gesto&&K.gesto.para?-dt:dt)*3,0,1);
   const p=K.player;K.caeY=p.position.y;
   K.giraU=K.caeU>0?clamp((K.giraU||0)+(K.ayuda&&s.inmovil?dt:-dt)/CAI_.gira,0,1):0;K.giraW=suave(K.giraU);
@@ -22,15 +22,29 @@ function caidoCuerpo(s,hv,dt,K){
   else{p.rotation.x=-1.5*K.caeW;p.rotation.z=0;p.position.y+=lerp(CAI_.boca,CAI_.espalda,K.giraW)*K.caeW+0.1*Math.sin(Math.PI*K.giraW);
     if(K.giraW>0)p.quaternion.multiply(_caiQ.setFromAxisAngle(_caiY,Math.PI*K.giraW));} // rueda sobre su costado
   K.caeSube=p.position.y-K.caeY;
-  if(K.rea){ // al costado de su pecho y mirándolo, aunque haya apretado la tecla desde más lejos
-    const {p:q,face}=K.rea,cx=q.x-Math.sin(face)*1.05,cz=q.z-Math.cos(face)*1.05,dx=p.position.x-cx,dz=p.position.z-cz;
-    const lx=Math.cos(face),lz=-Math.sin(face),g=dx*lx+dz*lz<0?-1:1,mx=cx+lx*g*CAI_.lado-p.position.x,mz=cz+lz*g*CAI_.lado-p.position.z,m=Math.hypot(mx,mz),f=m>CAI_.corre?CAI_.corre/m:1;
-    const R=K.reL||(K.reL={});R.x=mx*f;R.z=mz*f;R.ry=Math.atan2(p.position.x+R.x-cx,p.position.z+R.z-cz);
-  }
-  if(K.reW>0&&K.reL){
-    p.position.x+=K.reL.x*K.reW;p.position.z+=K.reL.z*K.reW;
-    let d=K.reL.ry-p.rotation.y;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;p.rotation.y+=d*K.reW;
-  }
+}
+/* levantar a otro: camina hasta el costado de su pecho aunque haya apretado la tecla de más lejos, guarda el arma en el camino, y recién ahí se arrodilla; al terminar se para y vuelve a donde está de verdad.
+   Solo se corre el dibujo. K.reG: {x, z: cuánto va corrido · v: rapidez · face: hacia dónde mira · ok: ya llegó}. Devuelve null si no hay nada que correr */
+function reaVa(s,K,dt,pos){
+  const R=CONFIG.acciones.reanima,G=K.reG||(K.reG={x:0,z:0,v:0,face:0,on:false,ok:false}),hv=Math.hypot(s.vx,s.vz),va=!!K.rea&&!s.inmovil&&hv<1.2;
+  if(!va&&!G.on)return null;
+  if(!G.on){G.on=true;G.x=G.z=G.v=0;G.face=s.face;}
+  let tx=0,tz=0,ry=s.face;
+  if(va){
+    const {p:q,face}=K.rea,cx=q.x-Math.sin(face)*1.05,cz=q.z-Math.cos(face)*1.05,dx=pos.x-cx,dz=pos.z-cz,lx=Math.cos(face),lz=-Math.sin(face),g=dx*lx+dz*lz<0?-1:1;
+    tx=lx*g*CAI_.lado-dx;tz=lz*g*CAI_.lado-dz;const m=Math.hypot(tx,tz);if(m>CAI_.corre){tx*=CAI_.corre/m;tz*=CAI_.corre/m;}
+    ry=Math.atan2(dx+tx,dz+tz);
+  }else if(K.reW>0.35&&hv<1.2){tx=G.x;tz=G.z;ry=G.face;} // primero se para
+  const dx=tx-G.x,dz=tz-G.z,d=Math.hypot(dx,dz),v=Math.min(Math.max(d>R.lejos||G.v>R.anda+0.1?R.corre:R.anda,hv*0.7),Math.sqrt(2*R.frena*d));
+  G.v+=clamp(v-G.v,-R.frena*2*dt,R.parte*dt);const p=d>0.004?Math.min(d,G.v*dt):d,vx=d>0.004?dx/d*p/dt:0,vz=d>0.004?dz/d*p/dt:0;if(d<=0.004)G.v=0;
+  G.x+=d>0.004?dx/d*p:dx;G.z+=d>0.004?dz/d*p:dz;
+  if(va!==G.iba){G.iba=va;G.mira=d>R.mira;} // de lejos va mirando por dónde camina; de cerca, ya vuelto hacia él
+  if(!va&&K.reW>0.35)G.mira=Math.hypot(G.x,G.z)>R.mira;
+  G.face+=giroCorto((G.mira&&d>0.45?Math.atan2(-dx,-dz):ry)-G.face)*(1-Math.exp(-R.gira*dt));
+  const giro=Math.abs(giroCorto(ry-G.face));if(va&&d<R.lejos)armaGuarda(K);
+  G.ok=va&&d<(G.ok?0.4:0.3)&&giro<0.6&&!(K.cambio&&K.cambio.mete&&K.cambio.t<ACC_.cambio.guarda-0.08); // se agacha mientras termina de frenar
+  if(!va&&!(K.reW>0)&&d<0.004&&giro<0.02){G.on=false;return null;}
+  G.vx=s.vx+vx;G.vz=s.vz+vz;return G;
 }
 // la llama poseCharacter al final, cuando ya decidió la postura de siempre: la reemplaza en la medida de caeW y reW
 function poseCaido(s,hv,dt,K){

@@ -164,7 +164,8 @@ function pesAnima(e,dt){
   if(a.k==="polillas"){polAnima(e,dt);return;}
   if(!m.K){if(!pesMonta(m))return;pesPinta(e);}
   if(pesSeVe(e.x,e.z,18,PES_T[a.k].seVe)<0){m.ini=0;return;}
-  const K=m.K,h=K.h,V=K.V,ori=V.ori,P=PESP[a.k],t=performance.now()/1000+e.id*1.7,sc=e.sc||1;if(!m.ini)pesNuevo(m,K,P,e);
+  const K=m.K,h=K.h,V=K.V,ori=V.ori,P=PESP[a.k],t=performance.now()/1000+e.id*1.7,sc=e.sc||1;if(!m.ini){pesNuevo(m,K,P,e);if(a.k==="apretados")m.mitad=a.x[0];} // si se partieron sin que nadie los viera, el cuerpo no aparece de golpe
+  if(m.mitad===0&&a.x[0]){m.mitad=a.x[0];pesSeParte(e,m);}
   // velocidad de verdad
   const dx=e.x-m.ax,dz=e.z-m.az,q=1-Math.exp(-12*dt);m.ax=e.x;m.az=e.z;if(Math.hypot(dx,dz)>3){m.ini=0;return;}
   if(dt>0){m.vx+=(dx/dt-m.vx)*q;m.vz+=(dz/dt-m.vz)*q;}m.va=Math.hypot(m.vx,m.vz);

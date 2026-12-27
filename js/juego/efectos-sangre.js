@@ -12,12 +12,15 @@ const SANGRE=(function(){
   const NG=340,G=[],mG=malla(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.28,metalness:0}),NG);let ig=0,vivas=0;
   for(let i=0;i<NG;i++)G.push({t:0,p:[0,0,0],v:[0,0,0],r:0,col:0,piso:0,deja:false});
   // reventón: un abanico disparejo que nace del corte y va hacia donde cruza el golpe: hilos torcidos que se cortan en gotas; parejo para todos lados parecía una estrella
-  const TXR=[0,1,2].map(k=>{const n=256,c=mkCanvas(n,n),x=c.getContext("2d"),r=aRand(5113+k*77),X0=n*0.22,Y0=n/2;x.fillStyle="#fff";
-    const gota=(px,py,q,a)=>{x.beginPath();x.ellipse(px,py,q*(1.2+r()*1.4),q,a,0,7);x.fill();};
+  const TXR=[0,1,2].map(k=>{const n=256,c=mkCanvas(n,n),x=c.getContext("2d"),r=aRand(5113+k*77),X0=n*0.22,Y0=n/2,br=[];
+    // cada gota: orilla oscura, cuerpo y un brillo arriba; de un solo color parecía una calcomanía
+    const gota=(px,py,q,a)=>{const w=q*(1.2+r()*1.4),v=95+r()*50|0;x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.ellipse(px,py,w,q,a,0,7);x.fill();if(q>1.6)br.push([px,py-q*0.35,w*0.5,q*0.24,a,q]);};
     for(let i=0;i<9;i++){const a=(r()+r()+r()-1.5)*1.15,L=n*(0.16+0.5*r()*r()),dobla=(r()-0.5)*0.9,w=2+r()*5;let q=0;x.globalAlpha=0.75+0.25*r();
       for(let u=0;u<1;u+=0.012){const A=a+dobla*u*u,px=X0+Math.cos(A)*L*u,py=Y0+Math.sin(A)*L*u+n*0.05*u*u;q=w*(1-u)*(0.6+0.8*r());if(u>0.45&&r()<(u-0.45)*1.5)continue;gota(px,py,Math.max(0.7,q),A);}
       for(let j=0;j<5;j++){const u=0.8+r()*0.6,A=a+dobla*u+(r()-0.5)*0.25;gota(X0+Math.cos(A)*L*u,Y0+Math.sin(A)*L*u+n*0.05*u,0.8+r()*r()*4,A);}}
-    x.globalAlpha=1;for(let i=0;i<7;i++)gota(X0+r()*n*0.06,Y0+(r()-0.5)*n*0.1,3+r()*6,r()*6);return new THREE.CanvasTexture(c);});
+    x.globalAlpha=1;for(let i=0;i<7;i++)gota(X0+r()*n*0.06,Y0+(r()-0.5)*n*0.1,3+r()*6,r()*6);
+    for(const [px,py,w,q,a] of br)if(r()<0.6){x.globalAlpha=0.35+0.65*r();x.fillStyle="#fff";x.beginPath();x.ellipse(px,py,w,Math.max(0.6,q),a,0,7);x.fill();}
+    x.globalAlpha=1;return new THREE.CanvasTexture(c);});
   // rocío: nube corta en el punto del impacto
   const R=[];for(let i=0;i<24;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TX_HUMO,color:S.color,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);R.push({s,t:0,d:1,v:[0,0,0],k:1});}let ir=0;
   // manchas: tres dibujos de salpicadura, con sus chorreones y gotas sueltas
@@ -45,7 +48,7 @@ const SANGRE=(function(){
     // el reventón: una nube sale hacia quien disparó, donde se ve, y las demás siguen la bala
     const mx=camera.matrixWorld.elements,de=d[0]*mx[0]+d[2]*mx[2],cruza=Math.abs(de)>0.45,giro=cruza?Math.atan2(0.25,de):Math.random()*6.283,cx=camera.position.x-x,cz=camera.position.z-z,cl=Math.hypot(cx,cz)||1; // hacia dónde va el golpe visto en la pantalla · cruza: pasó de lado (un fierro), y la sangre se va con él
     const roc=col===S.color?S.rocio[0]:col===S.oscura?S.rocio[1]:col,nr=k>1.3?4:2;
-    for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%2?1:-1,q=h<0?0.16:-0.1*i;r.s.material.color.setHex(roc);r.s.material.map=h<0?TXR[Math.random()*3|0]:TX_HUMO;r.o=h<0?1:cruza?0.15:0.4;r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-0.5,0.5):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-0.03,0.03)*k,y+al(-0.03,0.05)*k,z+cz/cl*q+al(-0.03,0.03)*k);
+    for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%2?1:-1,q=h<0?0.16:-0.1*i;r.s.material.color.setHex(roc);if(h<0)r.s.material.color.multiplyScalar(1.7);r.s.material.map=h<0?TXR[Math.random()*3|0]:TX_HUMO;r.o=h<0?1:cruza?0.15:0.4;r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-0.5,0.5):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-0.03,0.03)*k,y+al(-0.03,0.05)*k,z+cz/cl*q+al(-0.03,0.03)*k);
       r.t=r.d=al(0.12,0.2)*(k>1.3?1.2:1);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?cruza?2:1.35:0.8);{const s=cruza&&h<0?1:h;r.v=[d[0]*al(0.5,1.6)*s,al(0.1,0.6),d[2]*al(0.5,1.6)*s];};r.s.visible=true;}
     muro(x+d[0]*0.3,y,z+d[2]*0.3,d,col,Math.min(1.5,k));
   }
