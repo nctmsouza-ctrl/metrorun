@@ -77,11 +77,11 @@ function ecSangre(arma){
 }
 // tablero eléctrico abierto, a la altura del pecho. Devuelve {luz: el piloto, circ: la tarjeta que se saca, bar: las barras que se ponen al rojo}
 function ecTablero(g){
-  const f=pcMat(0x6d7674,0.55,0.5),n=pcMat(0x232727,0.8),Y=1.34;
+  const f=pcMat(0x98a29e,0.6,0.3),n=pcMat(0x232727,0.8),Y=1.34;
   pcCaja(g,0.66,0.88,0.02,0,Y,0.012,f);for(const s of [-1,1]){pcCaja(g,0.02,0.88,0.15,s*0.33,Y,0.085,f);pcCaja(g,0.68,0.02,0.15,0,Y+s*0.44,0.085,f);}
   pcCaja(g,0.62,0.84,0.012,0,Y,0.028,n);pcTubo(g,0.022,2.5,0.2,Y+1.69,0.05,f);for(const y of [0.62,1.5,2.4])pcCaja(g,0.075,0.03,0.05,0.2,Y+y,0.035,f);pcTubo(g,0.022,Y-0.46,-0.18,(Y-0.44)/2,0.05,f);
   const pu=new THREE.Group();pu.position.set(-0.33,Y,0.16);pu.rotation.y=-1.95;g.add(pu);pcCaja(pu,0.66,0.88,0.016,0.33,0,0,f);
-  pcPlano(pu,0.24,0.22,0.33,0.12,-0.0095,ecMat("ojo",()=>pcCara(256,234,(c,w,h)=>{c.fillStyle="#6d7674";c.fillRect(0,0,w,h);c.fillStyle="#d8a62c";c.beginPath();c.moveTo(w/2,14);c.lineTo(w-12,h-16);c.lineTo(12,h-16);c.fill();c.fillStyle="#1c1a14";c.beginPath();for(const [i,[x,y]] of [[140,64],[98,140],[126,140],[108,204],[160,122],[132,122],[154,64]].entries())i?c.lineTo(x,y):c.moveTo(x,y);c.fill();})),0,Math.PI);
+  pcPlano(pu,0.24,0.22,0.33,0.12,-0.0095,ecMat("ojo",()=>pcCara(256,234,(c,w,h)=>{c.fillStyle="#7d8784";c.fillRect(0,0,w,h);c.fillStyle="#d8a62c";c.beginPath();c.moveTo(w/2,14);c.lineTo(w-12,h-16);c.lineTo(12,h-16);c.fill();c.fillStyle="#1c1a14";c.beginPath();for(const [i,[x,y]] of [[140,64],[98,140],[126,140],[108,204],[160,122],[132,122],[154,64]].entries())i?c.lineTo(x,y):c.moveTo(x,y);c.fill();})),0,Math.PI);
   const cobre=new THREE.MeshStandardMaterial({color:0xb06a3a,roughness:0.35,metalness:0.8,emissive:0x59b8ff,emissiveIntensity:0});
   for(const x of [-0.2,-0.13,-0.06])pcCaja(g,0.022,0.7,0.014,x,Y,0.05,cobre);
   for(let i=0;i<4;i++)pcCaja(g,0.055,0.11,0.06,0.06+i*0.066,Y+0.3,0.06,pcMat(i===2?0x7a2c22:0x15181a,0.5));

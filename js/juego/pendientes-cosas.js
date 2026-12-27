@@ -11,9 +11,9 @@ function pcUso(){
   const n=512,cv=document.createElement("canvas");cv.width=cv.height=n;const c=cv.getContext("2d"),r=i=>{const v=Math.sin(i*127.1+11.7)*43758.5453;return v-Math.floor(v);};
   c.fillStyle="#f1eee6";c.fillRect(0,0,n,n);
   for(let i=0;i<46;i++){const x=r(i)*n,y=r(i+90)*n,R=24+r(i+180)*92,q=c.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,`rgba(${74+r(i+7)*34|0},${58+r(i+8)*24|0},38,${0.1+r(i+270)*0.16})`);q.addColorStop(1,"rgba(80,62,40,0)");c.fillStyle=q;c.fillRect(x-R,y-R,2*R,2*R);}
-  for(let i=0;i<20;i++){const x=r(i+400)*n,y=r(i+430)*n*0.6,l=60+r(i+460)*230,q=c.createLinearGradient(0,y,0,y+l);q.addColorStop(0,"rgba(58,42,26,.3)");q.addColorStop(1,"rgba(58,42,26,0)");c.fillStyle=q;c.fillRect(x,y,2+r(i+490)*7,l);}
+  for(let i=0;i<11;i++){const x=r(i+400)*n,y=r(i+430)*n*0.5,l=150+r(i+460)*230,q=c.createLinearGradient(0,y,0,y+l);q.addColorStop(0,"rgba(58,42,26,0)");q.addColorStop(0.3,"rgba(58,42,26,.13)");q.addColorStop(1,"rgba(58,42,26,0)");c.fillStyle=q;c.fillRect(x,y,5+r(i+490)*16,l);}
   for(const [x0,y0,x1,y1,a,d] of [[0,n,0,n*0.62,0.4,1],[0,0,0,n*0.12,0.22,1],[0,0,n*0.09,0,0.27,1],[n,0,n*0.91,0,0.27,1]]){const q=c.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,`rgba(46,34,22,${a})`);q.addColorStop(1,"rgba(46,34,22,0)");c.fillStyle=q;c.fillRect(0,0,n,n);}
-  c.lineCap="round";for(let i=0;i<52;i++){const x=r(i+600)*n,y=r(i+660)*n,a=r(i+720)*3.1,l=8+r(i+780)*58;c.strokeStyle=i%3?"rgba(255,252,240,.34)":"rgba(40,30,20,.34)";c.lineWidth=0.8+r(i+840)*1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke();}
+  c.lineCap="round";for(let i=0;i<52;i++){const x=r(i+600)*n,y=r(i+660)*n,a=r(i+720)*3.1,l=8+r(i+780)*58;c.strokeStyle=i%3?"rgba(255,252,240,.3)":"rgba(40,30,20,.2)";c.lineWidth=0.8+r(i+840)*1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke();}
   for(let i=0;i<900;i++){c.fillStyle=i%2?"rgba(40,30,20,.16)":"rgba(255,252,244,.2)";c.fillRect(r(i+1000)*n,r(i+2000)*n,1.5+r(i+3000)*2,1.5);}
   _pcUso=new THREE.CanvasTexture(cv);_pcUso.colorSpace=THREE.SRGBColorSpace;_pcUso.wrapS=_pcUso.wrapT=THREE.RepeatWrapping;_pcUso.anisotropy=8;return _pcUso;
 }
@@ -23,7 +23,13 @@ function pcCara(w,h,f,op={}){
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.MeshStandardMaterial({map:t,roughness:0.9,...op});
 }
 const pcPone=(g,geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;g.add(o);return o;};
-const pcCaja=(g,w,h,d,x,y,z,mat,rx,ry,rz)=>pcPone(g,cajaBisel(w,h,d),mat,x,y,z,rx,ry,rz);
+// cajaBisel reparte el dibujo según el alto, y en una tabla delgada el uso se repetiría como rayas: aquí cada cara lo toma por su tamaño. Las de medio metro o más, entero, con sus cantos; las chicas, un pedazo distinto cada una
+function pcUsoCaja(G,w,h,d,k){
+  const P=G.attributes.position,U=G.attributes.uv,S=[w,h,d],r=n=>{const v=Math.sin((w*31+h*57+d*83+k*7.3+n)*127.1)*43758.5453;return v-Math.floor(v);};
+  for(let i=0;i<P.count;i++){const e=i>>3,Q=[P.getX(i),P.getY(i),P.getZ(i)],f=(j,n)=>{const t=Math.min(1,S[j]/0.5);return(1-t)*(0.15+r(n+e)*0.7)+(Q[j]/S[j]+0.5)*t;};U.setXY(i,f(e===0?2:0,1),f(e===1?2:1,5));}
+  return G;
+}
+const pcCaja=(g,w,h,d,x,y,z,mat,rx,ry,rz)=>{const G=cajaBisel(w,h,d);return pcPone(g,_pcUso&&mat.map===_pcUso?pcUsoCaja(G,w,h,d,x+y*3+z*5):G,mat,x,y,z,rx,ry,rz);};
 const pcTubo=(g,r,l,x,y,z,mat,rx,ry,rz,n=14)=>pcPone(g,new THREE.CylinderGeometry(r,r,l,n),mat,x,y,z,rx,ry,rz);
 const pcPlano=(g,w,h,x,y,z,mat,rx=-Math.PI/2,ry=0,rz=0)=>pcPone(g,new THREE.PlaneGeometry(w,h),mat,x,y,z,rx,ry,rz);
 // papel viejo: manchas y bordes

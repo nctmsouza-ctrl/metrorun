@@ -9,7 +9,7 @@ const pmCerca=(s,r)=>Math.hypot(st.x-s.x,st.z-s.z)<r&&Math.abs(st.y-s.y)<5;
 const pmMin=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
 // lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]
 const PM_DICE={
-  ronda:(k,q)=>[k.n/4,"Ronda",zmCero(k.n,4),k.n>3?"Firma la salida en la caseta":k.n===3?"Vuelve a revisar el punto 2":"Marca el punto "+(k.n+1),true],
+  ronda:(k,q)=>[k.n/4,"Ronda",zmCero(k.n,4),k.n>3?"Firma la salida en la caseta":k.n===3?"Vuelve a revisar el punto 2, como hacía él":"Ve al punto de ronda "+(k.n+1)+" y márcalo con E",true],
   suena:k=>k.r?[k.u,"Teléfono","Está sonando","Quédate quieto para cortarlo",true]:[0,"Teléfono","Callado","Cuando suene, quédate quieto",false],
   cuenta:k=>k.v===1?[Math.min(1,k.n/5),"Rosa","Contando: "+Math.max(1,k.n),"Avanza ahora, está de espaldas",true]:k.v===2?[1,"Rosa","Te está mirando","No te muevas",true]:[0,"Rosa",k.v===3?"Se dio cuenta":"Cuenta en el jardín",k.v===3?"Déjale la lista en la mesita":"Avanza solo mientras cuenta",k.v===3],
   silencio:(k,q)=>k.v===2?[1,"Velorio","Despertaron","Ponle el reloj igual",pmCerca(q.iba,25)]:[k.r,"Velorio",k.r>0.05?"Te están oyendo":"Nadie te oye",st.sigilo?"Llega a la banca y deja el reloj":"Agáchate y llega a la banca",!!k.v&&pmCerca(q.iba,25)],

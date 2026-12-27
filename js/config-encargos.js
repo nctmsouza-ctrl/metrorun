@@ -35,7 +35,7 @@ CONFIG.encargos={
     mecanico:[
       {id:"bencina",modo:"derrama",txt:"El bidón del tío",trae:"el bidón",da:{herram:1,circuit:8},extra:{bencina:1},xp:200,
         pide:"Mi tío dejó un bidón de bencina en el taller del sur. Está lleno y no tiene tapa. O sea, con calma, compadre.",
-        regla:"No tiene tapa: caminando no se derrama. Corriendo o saltando, sí.",
+        regla:"Levántenlo y llévenselo a Nacho caminando. No tiene tapa: si corren o saltan, se derrama.",
         halla:"¡Ese es! Tiene su nombre puesto. Camínenlo despacito, que no queda más.",
         fin:"Mira, todavía huele a micro. Con esto echo a andar el compresor.",poca:"¿Y el resto? Con ese conchito no parte ni un encendedor. En el taller queda para rellenarlo.",
         peso:{nombre:"EL BIDÓN",la:"el bidón de bencina",kg:19,vel:0.82,asa:[0.165,0.13],baja:0},
