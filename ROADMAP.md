@@ -20,7 +20,7 @@ Hasta llegar a 8 no se suman mapa, jefes ni sistemas nuevos (propuesto, falta el
 Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo aprueba.
 - **Mapa:** Maipú real del Templo al Estadio, con interiores, comunidades y eventos en la calle.
 - **Campaña nueva, en curso:** seis misiones, una por jefe, de a una (`refugio-y-campana.md`). Las seis están hechas y por jugar enteras; falta grabar las voces nuevas.
-- **Historia:** la intro «El filtro», la huida, las cinco misiones y las doce historias de «Lo pendiente», cada una con su propia forma de jugarse (por jugar). El tren queda listo y no parte: falta la estación final.
+- **Historia:** la intro «El filtro», la huida, las cinco misiones y las doce historias de «Lo pendiente», cada una con su propia forma de jugarse, igual que los cinco encargos de Catalina y Nacho (por jugar). El tren queda listo y no parte: falta la estación final.
 - **Gente:** Rubén, Catalina, Nacho y don Washington en PM-01, 42 personas con cuerpo propio y conversación con Osvaldo, de Bomberos.
 - **Enemigos:** nueve Pesadillas, el escuadrón propio de City Point (cinco más, por jugar), cinco jefes con tres fases, cinco cacerías, cada una con su final y las dos bestias del Templo, La Zancuda y El Portón.
 - **Personajes:** seis trajes que se cambian en el vestidor de la base, para mujer y hombre, cada uno con su nivel y habilidades; 10 colores y guardado propio que entra a cualquier partida.

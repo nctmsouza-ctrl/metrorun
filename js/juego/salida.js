@@ -10,10 +10,9 @@ function salidaNueva(){SAL.t=0;SALIDA.hidden=true;SAL.metas=[];SAL.pide=0;}
 const salLlevo=id=>(ciclo.alijo.stock[id]||0)+backpack.quantity(id);
 // cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco
 const salCuesta=id=>1/(CONFIG.inventario.piezas[id]?.[2]||1);
-// las mejoras que ya se podrían pagar y los encargos, de lo más cercano a lo más lejano: {nombre, pide, falta:{id: n}, k}
+// las mejoras que ya se podrían pagar, de lo más cercano a lo más lejano: {nombre, pide, falta:{id: n}, k}
 function metasLista(){
   const A=ciclo.alijo,L=alijoMejoras().filter(m=>!m.nota).map(m=>({nombre:m.nombre.split(" · ")[0],pide:m.cost}));
-  for(const o of A.gente||[]){const q=encargoDe(A,o);if(q)L.push({nombre:"Encargo de "+OFI_[o].nombre,pide:q.pide});}
   for(const m of L){m.falta=Object.fromEntries(Object.entries(m.pide).map(([id,n])=>[id,n-salLlevo(id)]).filter(q=>q[1]>0));m.k=Object.entries(m.falta).reduce((t,[id,n])=>t+n*salCuesta(id),0);}
   return L.sort((a,b)=>a.k-b.k);
 }
@@ -90,7 +89,7 @@ function salidaMuestra(d){
   const pal=n("p","","palotes"),q=n("span",d.r>1?d.r+" salidas seguidas":"Volviste entero");
   for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));q.append(n("small","+"+Math.round(VOL_.racha.paga*d.r*100)+" % de XP, mejor botín y esto en el baúl"));pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));L.push(pal);
   if(ya)L.push(n("p","Ya alcanza: "+ya.nombre));
-  else if(m){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre.replace(/^Encargo/,"el encargo")+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
+  else if(m){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
   SALIDA.replaceChildren(...L);SALIDA.hidden=false;SAL.t=VOL_.cierre.dura;
 }
 // un cuadro (lo llama el bucle)

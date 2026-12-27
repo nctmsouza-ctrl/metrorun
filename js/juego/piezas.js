@@ -13,8 +13,8 @@ const pzPaso=p=>{const s=zonaPasoDe(p);return s&&s.t==="trae"?s:null;};
 // la pieza del paso en curso, con su estado; null si el paso no es de traer
 const pzDe=p=>pzPaso(p)&&p.z?{...PZA_.lista[p.z.id],s:p.z}:null;
 // lo que lleva j con las dos manos: una pieza, a Hernán (hernan.js) o null (la física y las demás misiones lo preguntan)
-const pzLleva=j=>{const z=MISR.zona?.z;return z&&z.e===1&&z.j===misId(j)?PZA_.lista[z.id]:herLleva(j)||pendCarga(j);};
-const pzOcupado=j=>!!MISR.torre?.cargas.has(misId(j))||!!MISR.estanque?.lleva.has(misId(j))||!!herLleva(j)||!!pendCarga(j); // con la batería, el rodete, Hernán o el cajón de un pendiente en las manos
+const pzLleva=j=>{const z=MISR.zona?.z;return z&&z.e===1&&z.j===misId(j)?PZA_.lista[z.id]:herLleva(j)||pendCarga(j)||encCarga(j);};
+const pzOcupado=j=>!!MISR.torre?.cargas.has(misId(j))||!!MISR.estanque?.lleva.has(misId(j))||!!herLleva(j)||!!pendCarga(j)||!!encCarga(j); // con la batería, el rodete, Hernán, el cajón de un pendiente o el bidón de un encargo en las manos
 function pzNace(p,A){
   const id=pzPaso(p).pieza,D=PZA_.lista[id],L=A.pzl||(A.pzl={});
   if(!D.lugares[L[id]])L[id]=Math.floor(simRnd()*D.lugares.length);

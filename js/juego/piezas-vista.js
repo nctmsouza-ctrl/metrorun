@@ -4,10 +4,10 @@
 "use strict";
 const PZV={bulto:null,manos:{},L:[],suelo:null,puestas:{}};
 const pzKilos=()=>pzLleva(players[0])?.kg||0;
-const pzId=D=>D&&(Object.keys(PZA_.lista).find(id=>PZA_.lista[id]===D)||PEN_.lista.find(q=>q.peso===D)?.id); // el cajón de un pendiente se llama como su dueño
-const pzFicha=id=>PZA_.lista[id]||pendDe(id).peso;
+const pzId=D=>D&&(Object.keys(PZA_.lista).find(id=>PZA_.lista[id]===D)||[...PEN_.lista,...Object.values(ENC_.lista).flat()].find(q=>q.peso===D)?.id); // el cajón de un pendiente se llama como su dueño, y el bidón, como su encargo
+const pzFicha=id=>PZA_.lista[id]||(pendDe(id)||encPorId(id)).peso;
 function piezaMalla(id){
-  if(!PZA_.lista[id])return pendMalla(pendDe(id).cosa);
+  if(!PZA_.lista[id])return pendDe(id)?pendMalla(pendDe(id).cosa):encMalla(id);
   const D=PZA_.lista[id],n="prop_"+D.prop,o=new THREE.Mesh(...(hasModel(n)?muebleGLB(n):[new THREE.BoxGeometry(0.6,0.4,0.4).translate(0,0.2,0),matPiel()]));
   o.castShadow=o.receiveShadow=true;return o;
 }
@@ -26,7 +26,7 @@ const pzFP=()=>{const D=pzLleva(players[0]);return D===HER_.peso?herFP():D?pzMio
 // la que lleva un compañero (misiones-red.js)
 function pzBulto(o){const D=pzLleva(o);if(!D)return null;if(D===HER_.peso)return herBulto(o);const id=pzId(D),M=o.piezas||(o.piezas={});return M[id]||(M[id]=pzMano(id));}
 // E sin nada cerca: la deja en el suelo (doUse)
-function pzSoltar(){if(herSuelta())return true;if(!pzLleva(players[0]))return false;if(pendCarga(players[0]))pendHace("deja");else zonaHace("deja");return true;}
+function pzSoltar(){if(herSuelta())return true;if(!pzLleva(players[0]))return false;if(pendCarga(players[0]))pendHace("deja");else if(encCarga(players[0]))encHace("deja","mecanico");else zonaHace("deja");return true;}
 function pzToma(id){if(pzOcupado(players[0])){toast("TIENES LAS MANOS OCUPADAS","#ffb347",true);return;}zonaHace("toma",id);}
 function piezasInstalar(){ // una vez, después de zonasInstalar
   const p=()=>ZONV.p,A=()=>ciclo.alijo,D0=escenas.get("metro-pm01").interactables,en=(que,id)=>!!pzLugar(p(),que,id);

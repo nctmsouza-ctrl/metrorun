@@ -1,4 +1,4 @@
-// Taller y trueque en red, en la escena chica: dos navegadores y el servidor real. Panel del banco, fabricar, reparar, silenciador, arma rota, tienda de Nacho, encargo y rescate.
+// Taller y trueque en red, en la escena chica: dos navegadores y el servidor real. Panel del banco, fabricar, reparar, silenciador, arma rota, tienda de Nacho y rescate.
 // Uso: node tests/red-taller.js   (parte de npm run red). No saca fotos.
 const { chromium } = require('playwright');
 const { puertosLibres, escenaChica } = require('./puertos');
@@ -63,12 +63,10 @@ async function abrir(b, url, boton) {
     pone({ pistol: 1 }); await usa('TALLER'); await A.evaluate(() => doUse()); await hasta('repara', () => aprieta('Reparar · Pistola 9 mm')); await hasta('reparada', () => A.evaluate(() => !armRota(ARMI, 'pistol') && armGasto(ARMI, 'pistol') === 0));
     prueba('rota', rota[0] === false && rota[1] && /ROTA/.test(rota[2]) && sinRuido === 0 && !ja.arm.g.pistol, { rota, sinRuido });
 
-    // ---- Nacho: trueque y encargo con XP para los dos; la médica aparece al rescatarla
+    // ---- Nacho: trueque; la médica aparece al rescatarla
     await A.evaluate(() => closeBackpack()); w.alijo.gente.push('mecanico'); va(ja, armero); await usa('HABLAR CON NACHO'); await A.evaluate(() => doUse()); const t1 = await lista(A);
-    pone({ scrap: 8, bencina: 1, libros: 1 }); const p0 = await A.evaluate(() => backpack.quantity('polvora')), x0 = [ja.prog.xp + ja.prog.lvl * 1e6, jb.prog.xp + jb.prog.lvl * 1e6];
+    pone({ scrap: 8 }); const p0 = await A.evaluate(() => backpack.quantity('polvora'));
     await hasta('trueque', () => aprieta('Pólvora ×4', 'Chatarra')); await hasta('pólvora', () => A.evaluate(n => backpack.quantity('polvora') === n + 4, p0));
-    await hasta('encargo', () => aprieta('Encargo')); await hasta('cumplido', async () => await B.evaluate(() => _toasts.some(t => /ENCARGO CUMPLIDO/.test(t))) && ja.prog.xp + ja.prog.lvl * 1e6 > x0[0] && jb.prog.xp + jb.prog.lvl * 1e6 > x0[1]);
-    await hasta('el encargo siguiente', async () => (await lista(A)).L.some(t => /Encargo.*Maestranza/.test(t)));
     const cuerpo = await A.evaluate(() => !!OFIV.mecanico && OFIV.mecanico.K.player.visible && !OFIV.medica);
     prueba('trueque', t1.titulo === 'Nacho, mecánico' && t1.h3 === 'Trueque' && /Encargo/.test(t1.L[0]) && cuerpo, { t1, cuerpo });
     await A.evaluate(() => closeBackpack()); va(ja, medica); await wait(400); const antes = await A.evaluate(() => !!useCur && /CATALINA/.test(useCur.txt));

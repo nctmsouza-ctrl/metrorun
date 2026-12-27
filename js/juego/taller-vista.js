@@ -36,18 +36,17 @@ function oficioLista(o){
     const A=ciclo.alijo,{por}=q.limpia,da=limpiaDa(A,q),n=A.cart.filter(c=>cartSeg(c)<da).length,h=hechura({cartucho:1,...por},"limpia",o,{id:"cartucho",nombre:"Limpiar un cartucho gastado · vuelve con "+da/60+" min de aire"});
     L.unshift({...h,hay:id=>id==="cartucho"?n:A.stock[id]||0,puede:h.puede&&n>0,nota:n?"":"Guarda en el alijo uno con menos de "+da/60+" min"});
   }
-  const e=encargoDe(ciclo.alijo,o);if(e)L.unshift(hechura(e.pide,"encargo",o,{id:Object.keys(e.pide)[0],nombre:"Encargo · "+e.txt+" · da "+nombreDe(e.da)+" y "+e.xp+" XP"}));
+  L.unshift(...encLineas(o));
   L.unshift(...zonaLineas(o));
   return L;
 }
 const bandejaDe=(nombre,rotulo,mejoras)=>Object.assign(Object.create(alijoBandeja),{nombre,rotulo,mejoras});
 function bandejaAbre(b){alijoBandeja.ajusta();alijoCuad.ordenar();openBackpack(false,b);}
 function tallerAbrir(){bandejaAbre(bandejaDe("Taller · nivel "+tallerNivel(ciclo.alijo),"Reparar y fabricar",tallerLista));}
-function oficioAbrir(o){if(zonaEntrega(o))return;const q=OFI_[o];OFIV.habla=o;if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);oficioDice(o,q.sinLuz&&!pmLuz()?q.sinLuz[0]:q.saluda,true);}else oficioCharla(o);bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
+function oficioAbrir(o){if(zonaEntrega(o)||encEntregaA(o))return;const q=OFI_[o];OFIV.habla=o;if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);oficioDice(o,q.sinLuz&&!pmLuz()?q.sinLuz[0]:q.saluda,true);}else oficioCharla(o);bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
 // true si el suceso era de aquí (lo llama cicloSuceso)
 function tallerSuceso(e,mio){
   if(e.t==="repara"){if(mio)sfx("clava");}
-  else if(e.t==="encargo"){sfx("recoge");toast("ENCARGO CUMPLIDO · "+OFI_[e.o].nombre.toUpperCase()+" · +"+OFI_[e.o].encargos[e.n].xp+" XP","#83ffd7",true);}
   else if(e.t==="rescate")toast(OFI_[e.o].nombre.toUpperCase()+", "+OFI_[e.o].oficio.toUpperCase()+", YA ESTÁ EN PM-01","#83ffd7",true);
   else return false;
   return true;
