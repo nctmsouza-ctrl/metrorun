@@ -69,6 +69,11 @@ function calSaca(tipos,n,x,z,[r0,r1],lejos,{eje=null,abre=0,lvl}={}){
   }
   return L;
 }
+// saca del mundo las de L que no persiguen a nadie y que nadie puede ver; devuelve cuántas
+function calGuarda(ev,L){
+  const S=L.filter(e=>calViva(e)&&!(e.prov>0)&&distJugadores(e.x,e.z)>20&&calOculto(e.x,e.y,e.z));
+  S.forEach(removeEnemy);ev.L=ev.L.filter(e=>!S.includes(e));return S.length;
+}
 // todas saben dónde está lo que buscan
 function calLlama(L,x,z,t=4){for(const e of L)if(calViva(e)){e.prov=Math.max(e.prov,t);e.alert=Math.max(e.alert,t);e.ret=false;if(!e.obj||!e.obj.npc&&jugadorOculto(e.obj)||Math.hypot(e.obj.st.x-e.x,e.obj.st.z-e.z)>e.vision){e.lastX=x;e.lastZ=z;}}}
 
@@ -225,19 +230,23 @@ const CAL_EV={
   cerco:{
     nace(C,j){
       const s=j.st;if(s.y>1.5||MAIPU_MAP.interiorAt(s.x,s.y+0.5,s.z)||!calVale(s.x,s.z))return null;
-      const v=Math.hypot(s.vx,s.vz);return{x:s.x,y:s.y,z:s.z,a:v>1?Math.atan2(s.vz,s.vx):Math.atan2(-Math.cos(s.face),-Math.sin(s.face)),L:[],quien:j.id};
+      const E=CAL.cerco,v=Math.hypot(s.vx,s.vz),a=v>1?Math.atan2(s.vz,s.vx):Math.atan2(-Math.cos(s.face),-Math.sin(s.face)),n=E.n+(players.length-1),L=[];
+      // ya están ahí cuando suenan los golpes: los dan ellas (calle-vista.js)
+      for(const g of [0,Math.PI])L.push(...calSaca(E.tipos,n,s.x,s.z,E.sale,24,{eje:a+g,abre:E.abre}));
+      if(L.length<3){L.forEach(removeEnemy);return null;}
+      return{x:s.x,y:s.y,z:s.z,a,L,quien:j.id};
     },
     paso(ev,dt){
       const E=CAL.cerco,F=CAL_F;
       if(ev.f===F.llama){
-        const j=players.find(k=>k.id===ev.quien);if(!j||jugadorFuera(j))return true; // se metió al refugio: no alcanzaron
-        if(!ev.puso){ // ya están ahí cuando suenan los golpes: los dan ellas (calle-vista.js)
-          ev.puso=true;ev.x=j.st.x;ev.z=j.st.z;const n=E.n+(players.length-1);
-          for(const g of [0,Math.PI])ev.L.push(...calSaca(E.tipos,n,ev.x,ev.z,E.sale,24,{eje:ev.a+g,abre:E.abre}));
-          if(ev.L.length<3){ev.L.forEach(removeEnemy);ev.L=[];return true;}
-        }
+        const j=players.find(k=>k.id===ev.quien);if(!j||jugadorFuera(j)){calGuarda(ev,ev.L);return true;} // se metió al refugio: las que nadie vio se van
         if(ev.t<E.aviso)return false;
-        ev.x=j.st.x;ev.z=j.st.z;calLlama(ev.L,ev.x,ev.z,10);ev.f=F.pelea;ev.t=0;return false;
+        ev.x=j.st.x;ev.z=j.st.z;
+        for(const g of [0,Math.PI]){ // corrió y las dejó a todas atrás: la mitad de las que nadie ha visto le sale por el lado que quedó vacío
+          const c=Math.cos(ev.a+g),s=Math.sin(ev.a+g),hay=ev.L.filter(calViva);if(!hay.length||hay.some(e=>(e.x-ev.x)*c+(e.z-ev.z)*s>0))continue;
+          const n=calGuarda(ev,hay.slice(0,Math.ceil(hay.length/2)));ev.L.push(...calSaca(E.tipos,n,ev.x,ev.z,E.sale,24,{eje:ev.a+g,abre:E.abre}));
+        }
+        calLlama(ev.L,ev.x,ev.z,10);ev.f=F.pelea;ev.t=0;return false;
       }
       ev.L=ev.L.filter(calViva);
       if(!ev.L.length){if(calCerca(ev.x,ev.z,E.lejos).length){calDice(ev,"f_cerco");calXP(ev,E.xp);}return true;}
@@ -310,7 +319,7 @@ function calEmpieza(C,j,tipo){
     const ev=CAL_EV[t].nace(C,j);if(!ev)continue;
     Object.assign(ev,{id:++C.ids,tipo:t,f:CAL_F.llama,t:0});C.ev=ev;C.ultimo=t;C.n[t]=(C.n[t]||0)+1;
     const i=C.bolsa.indexOf(t);if(i>=0)C.bolsa.splice(i,1);
-    if(CAL_EV[t].llama)calDice(ev,t);else calAvisa(ev,t,{a:red2(ev.a)});
+    if(CAL_EV[t].llama)calDice(ev,t);else calAvisa(ev,t,{a:red2(ev.a),L:ev.L.map(e=>e.id)});
     return true;
   }
   return false;
