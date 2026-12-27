@@ -6,6 +6,8 @@
 "use strict";
 const TAB_=CONFIG.tablero,TAB_EV={x:(EQ_.hoyo.x0+EQ_.hoyo.x1)/2,z:(EQ_.hoyo.z0+EQ_.hoyo.z1)/2};
 const tabFaltan=(c,A)=>Object.fromEntries(Object.entries(c).map(([id,n])=>[id,n-(A.stock[id]||0)]).filter(([,n])=>n>0));
+// aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista.js). Vacía si no cambia nada
+const tabJunto=(j,q,r)=>Math.hypot(j.x-q.x,j.z-q.z)<r;
 const tabPm=()=>({x:RESC_PM.x,z:RESC_PM.z}); // lo que se hace en el refugio se marca en su entrada
 function tabTorre(A,m){
   const a=m.torre,C=AVZ_.torre,f=C.fusibles.length-avzHechos(a,C.fusibles),b=C.baterias.length-avzHechos(a,C.baterias),n=f+b;
@@ -23,6 +25,7 @@ function tabConductor(A,m){
     ahora:()=>p.bo<CON_B.porton?"Vayan a la boca del metro, en la plaza, y destápenla. El timbre de la entrada le abre el pecho.":p.bo<CON_B.pasa?"Está sujetando la entrada. Tóquenle el timbre de cierre de puertas.":p.fase<=F.tunel?"En PM-01, entren al túnel poniente por la vía o por el final del andén. El tren está 150 m adentro; el derrumbe se pasa por la derecha.":p.fase===F.sitio?"Saquen a Los Topos que tienen cercada la cabina."
       :p.fase===F.cabina?"Abran la cabina del tren.":p.fase===F.escolta?"Traigan a don Washington a PM-01 sin dejarlo solo.":p.fase===F.prueba?"Don Washington está probando el tren."
       :conListo(p)&&!p.ver?"Rubén pidió que vayan a verlo antes de prender el tren.":conListo(p)?"Hablen con don Washington en el andén: quiere probar el tren.":p.an===AND.pelea||p.an===AND.van?"Los Topos quieren tomarse el andén. Desvíen su carro con el cambio de vía, y a los que se rindan pueden dejarlos ir.":D<1||p.an!==AND.listo?"Despejen el derrumbe que tapa la vía, al final del andén de PM-01. La zapata viene después.":"En el túnel: "+[!p.puesta&&(p.trato==="cambio"?"saquen la zapata del mesón de Los Topos, que ya es de ustedes":"traigan la zapata colectora")].filter(Boolean).join(" y ")+".",
+    aca:j=>p.bo>=CON_B.pasa&&p.fase<=F.tunel&&conDentro(j)?"El tren está 150 m adentro. El derrumbe se pasa por la derecha.":"",
     paga:()=>"+"+CN_.xp+" XP, y don Washington se queda en el refugio"};
 }
 function tabRescate(A,m,o){
@@ -30,6 +33,7 @@ function tabRescate(A,m,o){
   return{id:"r:"+o,de:"Rubén",nombre:"Rescatar a "+N,donde:q.f===F.sigue?tabPm():m.resc.r[o]&&!m.resc.r[o].vista?null:{x:q.x,z:q.z},pide:RSC_.quienes[o].pide,
     estado:hayOficio(A,o)?"hecha":q.f===F.ola||q.f===F.sigue||q.f===F.adios?"va":"hay",
     ahora:()=>q.f===F.ola?(o==="mecanico"?"Defiendan el generador. Las Pesadillas van donde hay ruido: prendan las bombas para alejarlas, y enciérrenlas en la cámara de frío.":"Boten a las Pesadillas que llegaron por el ruido."):q.f===F.adios?RSC_.quienes[o].adios.ahora:q.f===F.sigue&&herVa(q)?"Lleven a Hernán a la enfermería de PM-01. Uno lo carga y los demás lo cubren.":q.f===F.sigue?"Caminen con "+N+" hasta PM-01: sigue a quien le hable.":m.resc.r[o]&&!m.resc.r[o].vista?RSC_.quienes[o].busca[rescEtapa(m.resc,o)]:o==="mecanico"?"Nacho está debajo del Mercado, en la sala de máquinas. Se baja por las dos rampas de autos o por la escalera de la nave.":"Vayan a buscar a "+N+". Está en el mapa.",
+    aca:j=>o==="mecanico"&&q.f===F.espera&&tabJunto(j,q,120)?"Bajen por la rampa. Nacho está abajo, en la sala de máquinas.":"",
     paga:()=>"+"+RSC_.xp+" XP, y "+N+" atiende en el refugio"};
 }
 const TAB_ZONA={enfermeria:"la enfermería",taller:"el taller",anden:"el tren",habitaciones:"las habitaciones"};
@@ -64,6 +68,7 @@ function tabLinea(A,m){
     estado:p.fase===F.hecha?"hecha":p.fase?"va":p.abierta?"hay":"falta",antes:hayOficio(A,"mecanico")?"Primero, «Agua».":"Primero, rescatar a Nacho: sabe por dónde va el cable.",
     ahora:()=>p.fase===F.une?"Suban por la escala del mall chico y unan el cable, solo cuando la línea esté cortada. Van "+p.n+" de 3.":p.fase===F.pelea?"Con la línea viva casi no le duele. Péguenle cuando esté cortada."
       :p.fase===F.cuelga?"Volvió al tramo roto y sostiene las dos puntas. Amárrenlas a los postes y empálmenlas.":p.fase===F.decide?p.oida?"Vuelvan al interruptor de la calle y decidan.":"Se soltó. Al lado de él quedó algo.":"Nacho espera en el interruptor de Pajaritos, frente al mall chico.",
+    aca:j=>p.fase===F.espera&&tabJunto(j,I,20)?"Háblenle a Nacho, al lado del interruptor.":"",
     paga:()=>"+"+LIN_.xp+" XP y la bomba andando"};
 }
 function tabFiltro(m){
@@ -74,6 +79,7 @@ function tabFiltro(m){
     estado:p.fase===F.hecha?"hecha":p.fase||p.vista||p.pl?"va":"hay",
     ahora:()=>p.fase===F.vuelve?"Vuelvan donde Rubén, en PM-01.":p.fase===F.decide?"Decidan qué hacer, al lado de ella.":p.fase===F.abajo?"Sigan las bengalas, sin hacer ruido.":p.pl===S.porton?"Pisen las tres bengalas del portón.":p.pl===S.rastro?"Sigan las bengalas hasta la plaza."
       :p.pl===S.pelea?"Péguense a las bengalas: ahí no llega su niebla, y a él se le ve el cuerpo.":p.pl===S.lista?"Se quedó quieto, con un papel en la mano.":"Sigan las bengalas hasta el estacionamiento del Mercado.",
+    aca:j=>p.fase===F.rastro&&p.pl>=S.pasa&&tabJunto(j,filBoca(),40)?"Bajen por la rampa. Las bengalas siguen abajo.":"",
     paga:()=>"+"+FIL_.xp+" XP y el portón tranquilo de noche"};
 }
 function tabSenal(m){

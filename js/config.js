@@ -1032,6 +1032,13 @@ const CONFIG = {
   linterna: { alcance: 34, abertura: 0.62, fuerza: 5.4, cerca: 16 }, // m, radianes, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
 
   /* ---- Lo que se dibuja encima del juego (true = vuelve a verse) ---- */
+  ahora: {                 // qué toca hacer, dicho en la calle (js/juego/ahora-vista.js)
+    espera: 1.5,           // s de calma (sin radio, panel ni pelea) antes de salir
+    dura: 4, lee: 16,      // s en pantalla, más uno por cada tantas letras
+    repite: 150,           // s sin que cambie el paso para decirlo de nuevo
+    pelea: 25,             // m: con una criatura encima no sale
+    aqui: 60               // m: una misión grande así de cerca se dice aunque se siga otra
+  },
   radio: {                 // ventanita de avisos por radio (js/juego/radio.js)
     letras: 40,            // letras por segundo al escribirse
     lectura: 22,           // letras por segundo que se dan para leer, ya escrito
