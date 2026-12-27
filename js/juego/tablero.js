@@ -79,7 +79,7 @@ function tabFiltro(m){
     estado:p.fase===F.hecha?"hecha":p.fase||p.vista||p.pl?"va":"hay",
     ahora:()=>p.fase===F.vuelve?"Vuelvan donde Rubén, en PM-01.":p.fase===F.decide?"Decidan qué hacer, al lado de ella.":p.fase===F.abajo?"Sigan las bengalas, sin hacer ruido.":p.pl===S.porton?"Pisen las tres bengalas del portón.":p.pl===S.rastro?"Sigan las bengalas hasta la plaza."
       :p.pl===S.pelea?"Péguense a las bengalas: ahí no llega su niebla, y a él se le ve el cuerpo.":p.pl===S.lista?"Se quedó quieto, con un papel en la mano.":"Sigan las bengalas hasta el estacionamiento del Mercado.",
-    aca:j=>p.fase===F.rastro&&p.pl>=S.pasa&&tabJunto(j,filBoca(),40)?"Bajen por la rampa. Las bengalas siguen abajo.":"",
+    aca:j=>p.fase===F.rastro&&p.pl>=S.pasa&&tabJunto(j,filBoca(),40)?"Bajen por la rampa: ahí sigue el rastro de bengalas.":"",
     paga:()=>"+"+FIL_.xp+" XP y el portón tranquilo de noche"};
 }
 function tabSenal(m){
@@ -88,7 +88,7 @@ function tabSenal(m){
     pide:"El tren tiene corriente, vía y la reja abierta, y nadie sabe a dónde ir. Ariel estaba terminando una antena en lo alto del Templo. Hay que terminarla.",
     estado:p.fase===F.hecha?"hecha":p.fase||p.vista?"va":p.abierta?"hay":"falta",antes:"Primero, «Último turno».",
     ahora:()=>p.fase===F.cuenta?"Rubén quiere saber qué pasó arriba. Decidan si se lo cuentan.":p.fase===F.cuelga?"Cuelguen su credencial en el tablero de los runners.":p.fase===F.carga?"El tren tiene poco espacio. Decidan en el andén qué se sube.":p.fase===F.corre?"Vuelvan a PM-01. Las flechas de Ariel marcan el camino.":p.fase===F.conecta?"Sostengan la conexión de la antena, en el mirador."
-      :p.fase===F.porton?"Peleen en el mirador. Las terrazas se le ponen a tiro; la sala, no tanto.":p.fase===F.sube?Array.isArray(p.ani)?"Quedó algo en el suelo, donde cayó.":"Suban al mirador del Templo. Sigan el cable de Ariel.":"Ella no deja pasar a nadie. Hay que enfrentarla en la explanada.",
+      :p.fase===F.porton?"Peleen en el mirador. Las terrazas se le ponen a tiro; la sala, no tanto.":p.fase===F.sube?Array.isArray(p.ani)?"Quedó algo en el suelo, donde cayó.":"Suban al mirador del Templo. Sigan el cable de Ariel.":"Una criatura cuida la entrada del Templo. Enfréntenla en la explanada, frente a la puerta.",
     paga:()=>"+"+SEN_.xp+" XP y el tren cargado"};
 }
 // repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, y ahí empieza (cazEmpieza, caceria.js)
