@@ -10,7 +10,7 @@ CONFIG.caras={
   junta:0.92, // cuánto se cierran los labios en reposo
   gorroFino:{parte:2,largo:0.011,alisa:6}, // gorros, cascos y pañuelos: cuántas veces se parte cada triángulo (contorno redondo), desde qué largo de lado (m) y cuánto se planchan las abolladuras
   gorro:0.023, // a cuánto del cráneo queda la copa de gorros y jockeys (m): menos es más ajustado
-  charla:{luz:1.1,alcance:1.9,color:0xffe0c2,donde:[0.5,0.42,0.75],cerca:1.7,lejos:3}, // luz suave sobre la cara que se tiene al frente, en primera persona: fuerza · hasta dónde llega (m; corto, para que no aclare la pared) · de dónde viene (al lado, arriba, adelante, m) · desde qué distancia
+  charla:{ojos:0.5,luz:1.1,alcance:1.9,color:0xffe0c2,donde:[0.5,0.42,0.75],cerca:1.7,lejos:3}, // luz suave sobre la cara que se tiene al frente, en primera persona. ojos: cuánto más la mira a uno (0 a 0,6) · luz: fuerza · hasta dónde llega (m; corto, para que no aclare la pared) · de dónde viene (al lado, arriba, adelante, m) · desde qué distancia
   asimetria:0.45,globo:1,iris:0.47,abren:[0.74,0.90], // cuánto difiere un lado de la cara del otro · tamaño del globo del ojo y del iris (en radios) · entre cuánto y cuánto abren los párpados (en radios)
   piel:{relieve:1,brillo:0.62,base:0.58,foto:0.0008},   // cuánto se marcan arrugas y pliegues · aspereza de la cara (menos = más grasa) · base: la del cuello y las orejas
   // cabezas de cabeza.js: con ?sincabezas en la dirección se ven las de antes. Si se toca su material, pasar la cinemática en Windows antes de subirlo: Direct3D es mucho más delicado

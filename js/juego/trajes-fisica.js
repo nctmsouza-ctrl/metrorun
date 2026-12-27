@@ -77,7 +77,8 @@ function _trajeAire(c,C,h,u){
     A[q]=P[q];A[q+1]=P[q+1];A[q+2]=P[q+2];
     // aire que pasa por la tela: el viento menos lo que ella se mueve. Mientras más rápido pasa, más flamea
     const s=c.v?1:0,ax=_W[0]*s-x/h,ay=-y/h,az=_W[2]*s-z/h,V=Math.hypot(ax,ay,az),t=C.t*(5+Math.min(9,V))+c.fase-i*1.1,fl=c.v?Math.min(V,9)*0.3*Math.sin(t)*i/n:0,fv=c.v?Math.min(V,9)*0.16*Math.sin(t*0.73+1.7)*i/n:0,e=k.aire*h*h,il=1/(Math.hypot(ax,az)||1);
-    x+=(ax-az*il*fl)*e;y+=(ay+fv)*e-9.8*c.g*h*h;z+=(az+ax*il*fl)*e;
+    x+=(ax-az*il*fl)*e;y+=(ay*(k.sube??1)+fv)*e-9.8*c.g*(k.peso||1)*h*h;z+=(az+ax*il*fl)*e;
+    if(k.sube)y=Math.min(y,Math.max(vy,0)+0.6*h); // al bajar la cabeza de golpe la cinta queda atrás, pero no se para como antena
     // roce propio, respecto de cómo se mueve el cuerpo del que cuelga: quita la gelatina sin frenar la carrera
     P[q]+=x+(vx-x)*k.roce;P[q+1]+=y+(vy-y)*k.roce;P[q+2]+=z+(vz-z)*k.roce;
     const f=k.forma*(1.2-i/n);P[q]+=(R[q]-P[q])*f;P[q+1]+=(R[q+1]-P[q+1])*f;P[q+2]+=(R[q+2]-P[q+2])*f;}

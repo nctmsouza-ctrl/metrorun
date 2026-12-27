@@ -54,9 +54,23 @@ async function servidor() {
   // el anfitrión empieza otra en vez de volver: le toca el mismo código, que es el de la invitación
   a2.ws.terminate(); await hasta(() => sala.jugadores[0].ausente); const n = await cliente(), dn = await crea(n);
   prueba('mismoCodigo', dn.codigo === 'AMGS' && R.salas.size === 1 && R.salas.get('AMGS') !== sala, { codigo: dn.codigo });
+  // recarga con un amigo adentro: al continuar vuelve a la misma sala, con el mundo como va. Sin el secreto, o si el dueño sigue ahí, no
+  const sale = c => { c.ws.send('{"t":"chao"}'); c.ws.close(); }, am = await cliente(), dam = await une(am), sd = R.salas.get('AMGS'), pide = (c, llave, mas) => c.pide({ t: 'crear', clave: 'secreta', suya: { codigo: 'AMGS', llave }, ...mas }, 'dentro');
+  sd.mundo.alijo.stock.venda = 7; const o1 = await cliente(), adentro = await pide(o1, dn.llave), o1c = adentro.codigo; sale(o1);
+  sale(n); await hasta(() => sd.jugadores.length === 1); const o2 = await cliente(), falsa = await pide(o2, 'otra'); sale(o2);
+  // sin cupo abre otra; y si el corte todavía no se nota (su conexión vieja quedó muda), la reemplaza
+  const relleno = []; while (sd.jugadores.length < 6) { const q = await cliente(); await une(q); relleno.push(q); }
+  const o5 = await cliente(), llena = await pide(o5, dn.llave); sale(o5); relleno.forEach(sale); await hasta(() => sd.jugadores.length === 1);
+  const o4 = await cliente(), nueva = await pide(o4, dn.llave, { intro: 1 }); sale(o4);
+  const o3 = await cliente(), re = await pide(o3, dn.llave, { guardado: { alijo: { stock: { venda: 3 } }, pm: true } }); await hasta(() => o3.e.some(e => e.mi && e.mi.alijo));
+  prueba('elDuenoVuelve', o1c !== 'AMGS' && falsa.codigo !== 'AMGS' && nueva.codigo !== 'AMGS' && re.codigo === 'AMGS' && re.id === 1 && sd.jugadores.map(j => j.id).sort().join() === '1,' + dam.id && o3.e.find(e => e.mi && e.mi.alijo).mi.alijo.stock.venda === 7 && sd.duena === re.llave, { o1c, falsa: falsa.codigo, nueva: nueva.codigo, re: re.codigo || re.texto, id: re.id });
+  await hasta(() => sd.jugadores.find(j => j.id === 1).callado > 130); const o6 = await cliente(), muda = await pide(o6, re.llave); await hasta(() => o3.ws.readyState === 3);
+  const o7 = await cliente(), rara = await pide(o7, muda.llave, { suya: { codigo: { toString: 1 }, llave: 'x' } }); sale(o7);
+  prueba('elDuenoSinCupoYMudo', llena.t === 'dentro' && llena.codigo !== 'AMGS' && muda.codigo === 'AMGS' && muda.id === 1 && sd.jugadores.length === 2 && o3.ws.readyState === 3 && rara.t === 'dentro', { llena: llena.codigo || llena.texto, muda: muda.codigo || muda.texto, rara: rara.codigo || rara.texto });
+  sale(am); sale(o6); await hasta(() => !R.salas.size);
   const [, tarde] = await vuelve(da); prueba('laVieja', tarde.t === 'error', { dice: tarde.texto });
   // pasó el minuto: se suelta
-  n.ws.terminate(); const s2 = R.salas.get('AMGS'); await hasta(() => s2.jugadores[0].ausente); s2.jugadores[0].ausente -= 61000;
+  const n2 = await cliente(); await crea(n2); n2.ws.terminate(); const s2 = R.salas.get('AMGS'); await hasta(() => s2.jugadores[0].ausente); s2.jugadores[0].ausente -= 61000;
   prueba('pasaElMinuto', await hasta(() => !R.salas.size) && R.conectados() <= 1, { conectados: R.conectados() });
   R.cerrar(); s.close();
 }
