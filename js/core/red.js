@@ -4,7 +4,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const red={
-  ws:null,id:0,codigo:"",vocacion:"",jugadores:[],max:0,ips:[],puerto:0,caida:false,
+  ws:null,id:0,codigo:"",vocacion:"",jugadores:[],max:0,ips:[],puerto:0,caida:false,fuera:false,debe:"", // fuera y debe: ver red-pausa.js
   mia:false,duelo:false,pausa:false,seq:0,pend:[],base:null,usar:0,reinicio:false,Pmia:null,
   jr:{id:-1,local:false,st,cam:{yaw:0},fp:false}, // el jugador local tal como lo simula el servidor: mismo estado (st), cámara aparte
   err:{x:0,y:0,z:0},                            // corrección que falta mostrar: se reparte en unos cuadros para que no se note el salto
@@ -69,7 +69,7 @@ function redOye(m){
   VUELVE.callado=0;
   if(m.t==="e"){VUELVE.k=m.k;if(enRed)redEstado(m);}
   else if(m.t==="ips"){red.ips=m.ips;if(!$("invita").hidden)listarInvita();}
-  else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);const yo=m.jugadores.find(j=>j.id===red.id);if(yo&&enRed&&yo.vocacion!==prog.voc)OFICIO.pone(yo.vocacion);}
+  else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);if(enRed)redPausa();const yo=m.jugadores.find(j=>j.id===red.id);if(yo&&enRed&&yo.vocacion!==prog.voc)OFICIO.pone(yo.vocacion);}
 }
 function redGuardado(){
   const g=GS.load()||{},c=g.ciclo?.alijo;
@@ -97,7 +97,7 @@ function redComenzar(m,continuar=false){
   estanqueEmpezar();
   MISR.resc=RESCV.p;MISR.zona=ZONV.p;MISR.pend=PENV.p;MISR.enca=ENCV.p;MISR.torre=AVZ.a;MISR.estanque=EV.e;MISR.conductor=CON.p;MISR.filtro=FIL.p;MISR.linea=LIN.p;MISR.senal=SEN.p;MISR.caceria=CAZ.p;
   if(m.noc)nocheVe(m.noc,true);
-  redInfo();
+  redInfo();redPausa();
 }
 function redInfo(){
   if(!enRed)return;
@@ -111,10 +111,7 @@ function redInfo(){
 function redCuadro(dt,inp){
   const jugando=started&&!paused,nuevos=[];
   if(red.caida)return;
-  // jugando solo, la pausa detiene la partida (saqueando o en el alijo no: el mundo sigue)
-  const pausa=paused&&red.jugadores.length===1&&!inventario.sigue;
-  if(pausa!==red.pausa&&red.ws&&red.ws.readyState===1){red.pausa=pausa;red.ws.send(JSON.stringify({t:"c",c:[],z:pausa?1:0}));ZR.reloj=null;}
-  if(red.pausa){acc=0;pendSalto=pendDesliza=false;return;}
+  redDebe();if(redPausa()){acc=0;pendSalto=pendDesliza=false;return;}
   acc+=dt;
   if(jugando){pendSalto=pendSalto||inp.jumpPressed;pendDesliza=pendDesliza||inp.slidePressed;}else pendSalto=pendDesliza=false;
   let n=0;
