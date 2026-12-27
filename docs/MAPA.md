@@ -47,7 +47,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 28 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 13 KB, 129 líneas
+## js/config-caras.js — 13 KB, 127 líneas
 _cabezas de cabeza.js, apagadas: se prenden con ?cabezas en la dirección. En un solo programa con la ropa botab_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -107,9 +107,9 @@ _quieta: malla sola, con el lugar fijo y armada donde se ve, así que su esfera 
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
 `CAPA_SOMBRA:5` `SOMBRAS:6` `sombrasFijas:8` `LEJOS:15` `sombraLejosCalidad:16` `sombraLejosToca:17` `sombraNoLlega:21` `sombraFuera:26` `sombra:35`
 
-## js/core/preparar.js — 11 KB, 121 líneas
+## js/core/preparar.js — 11 KB, 119 líneas
 _abre el modelo n fuera del juego. Si no se puede, no pasa nada: glbGeometry lo abre como siempre_
-`PREP:7` `GLB_LISTO:12` `prepHilos:13` `glbAdelanta:26` `fotoAbre:33` `texturaSube:40` `texturaFranjas:42` `prepReloj:53` `prepPaso:56` `programasQuedan:65` `conJugador:67` `PREP_MAPAS:72` `compila:75` `compilaTramos:83` `prepMalla:96` `prepara:98` `postProgramas:105` `mundoListo:111`
+`PREP:7` `GLB_LISTO:12` `prepHilos:13` `glbAdelanta:26` `fotoAbre:33` `texturaSube:40` `texturaFranjas:42` `prepReloj:53` `prepPaso:56` `programasQuedan:65` `conJugador:67` `PREP_MAPAS:72` `compila:74` `compilaTramos:81` `prepMalla:94` `prepara:96` `postProgramas:103` `mundoListo:109`
 
 ## js/core/puerta.js — 5 KB, 51 líneas
 _ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de c_
@@ -247,7 +247,7 @@ _coloca una pieza contra el muro s; h = altura (evita ventanas si es más alta q
 _antejardín (pasto) y camino_
 `lotParts:4` `casa:39` `edificio:60`
 
-## js/mundo/modelos-lector.js — 11 KB, 122 líneas
+## js/mundo/modelos-lector.js — 10 KB, 121 líneas
 _normal ↔ octaedro de 2 enteros (0..m)_
 `hasModel:5` `CVM:8` `cvmLector:25` `cvmTriangulos:45` `cvmAbre:64` `cvmBytes:89` `glbGeometry:91` `MUEBLES:101` `muebleGLB:102` `conLOD:107`
 
@@ -833,9 +833,9 @@ _---- cotas (y = cara superior del piso) ----_
 _la gente que vive en PM-01 (CONFIG.oficios): cuerpo propio y sin arma (tools/blender/npc/refugio.py). No se el_
 `SOBREV:5` `CUERPOS_PM:8` `CUERPOS_GENTE:10` `NOMBRE_MAX:13`
 
-## js/juego/personajes-redondos.js — 21 KB, 271 líneas
+## js/juego/personajes-redondos.js — 21 KB, 268 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `pielLuz:177` `matPiel:188` `matCristal:212` `pielGLB:223` `vestirCuerpo:245`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `pielLuz:174` `matPiel:185` `matCristal:209` `pielGLB:220` `vestirCuerpo:242`
 
 ## js/juego/personajes-vocaciones.js — 16 KB, 207 líneas
 _cinta reflectante en brazos (y) o tobillos_
@@ -871,32 +871,32 @@ _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y
 ## js/juego/ojos-tabla.js — 3 KB, 12 líneas
 `OJOS_TABLA:3`
 
-## js/juego/piel-ojos.js — 17 KB, 146 líneas
+## js/juego/piel-ojos.js — 16 KB, 145 líneas
 _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la cabeza desde el cuello_
-`OJOS:9` `CARNE_GLSL:17` `pielPoros:40` `OJO_GLSL:52` `OJOG_V:72` `OJOG_F:73` `ojosDe:99` `ojosMalla:102` `OJOP_V:110` `OJOP_V2:112` `OJOP_F:118` `OJOP_BASE:129` `ojosPes:135`
+`OJOS:9` `CARNE_GLSL:17` `pielPoros:40` `OJO_GLSL:52` `OJOG_V:72` `OJOG_F:73` `ojosDe:99` `ojosMalla:101` `OJOP_V:109` `OJOP_V2:111` `OJOP_F:117` `OJOP_BASE:128` `ojosPes:134`
 
 ## js/juego/caras-tabla.js — 2 KB, 4 líneas
 `CARAS_TABLA:3`
 
-## js/juego/caras.js — 30 KB, 257 líneas
+## js/juego/caras.js — 25 KB, 221 líneas
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
-`CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:132` `peloPartes:140` `peloAlisa:150` `peloHebras:162` `peloMat:169` `bigoteNace:178` `bigotePega:200` `peloArma:205` `peloPone:211` `peloViste:251`
+`CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:121` `peloPartes:129` `peloAlisa:139` `peloHebras:151` `peloMat:158` `bigotePega:167` `peloPone:173` `peloViste:215`
 
-## js/juego/cabeza.js — 29 KB, 223 líneas
+## js/juego/cabeza.js — 24 KB, 194 líneas
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
-`CABEZA:8` `CABEZA_BAJA:9` `CABEZA_TIPO:10` `cabezaAbre:12` `CABEZA_PIEL:18` `cabezaPide:19` `cabezaPiel:26` `cabezaRasgos:29` `cabezaForma:34` `cabezaJunta:48` `cabezaAros:60` `cabezaPone:67` `cabezaRef:103` `cabezaCierra:105` `cabezaRaices:113` `cabezaDe:120` `CAB_V:121` `cabezaParte:192` `cabezaMat:198` `cabezaViste:220`
+`CABEZA:8` `CABEZA_BAJA:9` `CABEZA_TIPO:10` `cabezaAbre:12` `CABEZA_PIEL:18` `cabezaPide:19` `cabezaPiel:26` `cabezaRasgos:29` `cabezaForma:34` `cabezaPone:47` `cabezaRef:83` `cabezaCierra:85` `cabezaRaices:93` `cabezaDe:99` `CAB_V:100` `cabezaParte:163` `cabezaMat:169` `cabezaViste:191`
 
-## js/juego/cortes.js — 16 KB, 111 líneas
-_bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteGorro:61` `cortePone:78`
+## js/juego/cortes.js — 12 KB, 84 líneas
+_brillo a lo largo de la hebra (una banda que rodea la cabeza, no un punto como en el plástico), y de lejos las_
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:37` `corteCorreas:42` `cortePone:52`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
 `TRAMA:10` `tramaPide:11` `PIEL_TONO:18` `TRAMA_V:20` `TRAMA_CLASE:75` `TRAMA_MANO:80` `tramaPone:82`
 
-## js/juego/trajes.js — 18 KB, 182 líneas
+## js/juego/trajes.js — 17 KB, 171 líneas
 _ropa que corresponde a un nivel del traje (trajes-progreso.js): 1 (el inicial) a 4. El cuerpo sin traje (0) ya_
-`TRAJE:8` `_trajeArchivo:17` `trajeCara:28` `trajeCarga:35` `_trajeEnsancha:53` `_trajePartes:68` `_trajeSobra:74` `TRAJE_REPARTE:87` `_trajePeso:89` `_trajeReparte:94` `_trajeConHueso:111` `_trajeTapado:117` `_trajeCuerpo:125` `trajeOri:142` `trajeHuesos:147` `trajePiezas:152` `trajeEspalda:166` `trajePone:168` `_trajeViste:176`
+`TRAJE:8` `_trajeArchivo:17` `trajeCarga:26` `_trajeEnsancha:42` `_trajePartes:57` `_trajeSobra:63` `TRAJE_REPARTE:76` `_trajePeso:78` `_trajeReparte:83` `_trajeConHueso:100` `_trajeTapado:106` `_trajeCuerpo:114` `trajeOri:131` `trajeHuesos:136` `trajePiezas:141` `trajeEspalda:155` `trajePone:157` `_trajeViste:165`
 
 ## js/juego/trajes-figura.js — 4 KB, 40 líneas
 _las piezas que cuelgan se corren con el hueso del que nacen: a cada hueso nuevo le toca el tipo de su padre_
