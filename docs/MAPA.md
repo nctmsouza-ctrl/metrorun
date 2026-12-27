@@ -36,7 +36,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 28 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 12 KB, 117 líneas
+## js/config-caras.js — 12 KB, 118 líneas
 _la cabeza de cada quien (js/juego/cabeza.js): origen (asi y afr, de 0 a 1; lo que falta es europeo) y rasgos c_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -80,9 +80,9 @@ _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pe
 _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 `NIEBLA_GLSL:5` `nieblaBorde:18`
 
-## js/core/render.js — 8 KB, 122 líneas
-_las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de cortarse en una línea_
-`ajustarRes:32` `elegirRes:38` `setRes:39` `LUZ_DIR:62` `SOM_A:64` `updShadow:65` `ENV_CITY:74`
+## js/core/render.js — 10 KB, 134 líneas
+_la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD encima y nada que hacer. Se recar_
+`ajustarRes:44` `elegirRes:50` `setRes:51` `LUZ_DIR:74` `SOM_A:76` `updShadow:77` `ENV_CITY:86`
 
 ## js/core/acabado.js — 6 KB, 49 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
@@ -104,9 +104,9 @@ _ya: por material, las combinaciones que ya se pueden dibujar · va: las que se 
 _nube de humo o polvo: bordes deshilachados y densidad dispareja (blanca; el color lo pone quien la usa)_
 `mkCanvas:5` `TX_HUMO:17` `TX_FOGON:22` `TX_PUDDLE:26` `glow:41` `ANISO:50` `smoothT:51` `blobs:59` `speck:71` `crack:78` `TX_CONC:86` `TX_PAVE:103` `TX_TILE:113` `TX_GRND:127` `TX_ASPH:140` `_pbrHash:149` `_pbrNoise:153` `derivePBR:159` `mkPBRPair:211` `loadImgTex:218` `texFoto:231` `PBR_ASPH:235` `PBR_CONC:236` `PBR_PAVE:237` `PBR_GRND:238` `PBR_TILE:239` `TX_BARK:240` `PBR_BARK:241` `TX_SPLASH:251` `TX_PROPS:262` `TX_PROPS2:271` `TX_WIN_HD:280`
 
-## js/mundo/nivel.js — 6 KB, 116 líneas
+## js/mundo/nivel.js — 6 KB, 118 líneas
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
-`WX0:5` `HOYOS:9` `HONDO:11` `RELIEVE:14` `pisoHondo:17` `sinHoyos:18` `addBox:28` `gridAdd:35` `buildGrid:46` `qBoxesSurface:47` `qBoxes:62` `solid:68` `sueloGeo:86`
+`WX0:5` `HOYOS:9` `HONDO:11` `RELIEVE:14` `HONDOS:16` `enHondo:17` `pisoHondo:19` `sinHoyos:20` `addBox:30` `gridAdd:37` `buildGrid:48` `qBoxesSurface:49` `qBoxes:64` `solid:70` `sueloGeo:88`
 
 ## js/mundo/ciclo-dia.js — 7 KB, 94 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
@@ -918,9 +918,9 @@ _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 _quien oye: el jugador, mirando hacia donde mira la cámara; en la cinemática, la cámara_
 `AUD_A:9` `AUD_LADO:11` `_oidoPon:13` `_oidoPara:23` `audDesde:34` `audLuego:38` `audLugares:40` `AUD_BAJA_T:42` `audBaja:43` `AUD_OIDO:47` `audAturde:49`
 
-## js/core/audio-armas.js — 13 KB, 153 líneas
+## js/core/audio-armas.js — 14 KB, 154 líneas
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
-`SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:58` `AUD_ARM:63` `ECOS:65` `_ecoBuffer:66` `_armSalida:75` `ECO_VOL:86` `_armCapas:88` `armTiroCapas:107` `sfxArma:115` `sfxPaso:134` `SFX_PEGA:139` `sfxPegaBala:146`
+`SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:58` `AUD_ARM:63` `ECOS:65` `_ecoBuffer:66` `_armSalida:75` `ECO_VOL:87` `_armCapas:89` `armTiroCapas:108` `sfxArma:116` `sfxPaso:135` `SFX_PEGA:140` `sfxPegaBala:147`
 
 ## js/core/audio-eco.js — 3 KB, 35 líneas
 _un sonido manda parte de lo suyo aquí: solo suena el eco del lugar, y al cambiar de lugar uno se funde con otr_
@@ -1036,9 +1036,9 @@ _puntos de la ropa que no son de los brazos, en reposo_
 _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: la cabeza, más lenta · y: cuánto se_
 `GOLC:6` `golpeCuerpo:10` `golpeAnda:16` `golpePone:34`
 
-## js/juego/armas-piezas.js — 9 KB, 105 líneas
+## js/juego/armas-piezas.js — 9 KB, 106 líneas
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
-`PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:47` `_giraX:48` `cerrojoEn:51` `VAINA_TARDA:55` `piezasMueve:59` `updPiezas:80` `conBombeo:89` `cargaVista:91` `manoCerrojo:97`
+`PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `VAINA_TARDA:56` `piezasMueve:60` `updPiezas:81` `conBombeo:90` `cargaVista:92` `manoCerrojo:98`
 
 ## js/juego/armas-recarga.js — 9 KB, 121 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
@@ -1822,17 +1822,17 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:51` `applyAtmosphere:77` `attachActorsTo:102` `normalizeId:115` `register:120` `unregister:152` `resolveList:162` `getColliders:166` `queryBoxes:170` `getInteractables:185` `persistState:189` `runWithFade:204` `switchImmediate:228` `go:251` `respawn:259` `update:269` `addMetroCollider:332` `block:343` `buildMetroOnce:369`
 
-## js/core/red.js — 13 KB, 204 líneas
+## js/core/red.js — 14 KB, 206 líneas
 _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra e_
-`RED_LIBRES:13` `redMensaje:15` `redDireccion:24` `redInvitacion:32` `redConectar:41` `redGuardado:71` `redComenzar:75` `redInfo:99` `redCuadro:108` `redXP:148` `redEstado:157` `redPuertas:187` `redUsarTecla:194`
+`RED_LIBRES:13` `redMensaje:15` `RED_CLAVE:23` `redDireccion:26` `redInvitacion:34` `redConectar:43` `redGuardado:73` `redComenzar:77` `redInfo:101` `redCuadro:110` `redXP:150` `redEstado:159` `redPuertas:189` `redUsarTecla:196`
 
 ## js/juego/red-otros.js — 6 KB, 106 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:48` `otroMuestra:63` `updOtros:85`
 
-## js/juego/inicio-escena.js — 11 KB, 144 líneas
+## js/juego/inicio-escena.js — 12 KB, 148 líneas
 _lugar de cada vocación en el andén: x, z y cuánto se gira (0 = de frente a la cámara, que mira hacia -z)_
-`INI_X:142`
+`INI_X:146`
 
 ## js/juego/habilidades-libro.js — 10 KB, 103 líneas
 _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
