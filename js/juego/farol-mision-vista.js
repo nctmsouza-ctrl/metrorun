@@ -34,8 +34,9 @@ function updFarolMision(dt){
   for(const o of FMV.L){const va=P.some(s=>s.k===o.k);if(o.va&&!va)farolPrende(o,false);if(fuera||!va&&d(o)>C.ve){o.k="";o.g.visible=false;}}
   for(const s of P){
     let o=FMV.L.find(o=>o.k===s.k);
-    if(!o){o=FMV.L.find(o=>!o.k);if(!o){if(FMV.L.length>=C.n)continue;o={g:rubenFarol(),va:false};o.g.userData.mancha.material.opacity=0.28;scene.add(o.g);FMV.L.push(o);}
-      const q=farolSitio(s);if(!q)continue;Object.assign(o,{k:s.k,x:s.x,z:s.z});o.g.visible=true;o.g.position.set(q[0],s.y,q[1]);o.g.rotation.y=s.giro;if(o.luz)LS.splice(LS.indexOf(o.luz),1);LS.push(o.luz={x:q[0],y:s.y+C.alto,z:q[1],col:0xff9a45,k:C.k,in:true,off:true});} // luz nueva: la prestada solo toma el lugar al pedirla (updLights)
+    if(!o){const q=farolSitio(s);if(!q)continue; // todavía no carga el lugar: se vuelve a mirar
+      o=FMV.L.find(o=>!o.k);if(!o){if(FMV.L.length>=C.n)continue;o={g:rubenFarol(),va:false};o.g.userData.mancha.material.opacity=0.28;scene.add(o.g);FMV.L.push(o);}
+      Object.assign(o,{k:s.k,x:s.x,z:s.z});o.g.visible=true;o.g.position.set(q[0],s.y,q[1]);o.g.rotation.y=s.giro;if(o.luz)LS.splice(LS.indexOf(o.luz),1);LS.push(o.luz={x:q[0],y:s.y+C.alto,z:q[1],col:0xff9a45,k:C.k,in:true,off:true});} // luz nueva: la prestada solo toma el lugar al pedirla (updLights)
     if(!o.va)farolPrende(o,true);
   }
 }
