@@ -8,13 +8,16 @@ CONFIG.caras={
   bigote:{hebras:1500,medio:0.034,largo:[0.010,0.018],ancho:0.0028,alza:0.0032}, // hebras, hasta dónde llega a cada lado y medidas (m), cuánto se levanta de la piel
   nace:{hebras:900,hasta:0.011,largo:[0.004,0.009],ancho:0.00028}, // pelitos del nacimiento del pelo: cuántos, a cuánto del corte nacen los últimos, cuánto se meten bajo él y ancho (m)
   fleco:{de:["short02"],hebras:700,junta:7,mechon:0.005,alto:[1.533,1.572],largo:[0.012,0.028],ancho:0.0005}, // hebras sueltas del flequillo: en qué cortes, cuántas, de a cuántas se juntan y en qué ancho, a qué altura nacen y medidas (m)
+  sienes:{hebras:1500,hasta:0.0085,cae:0.85,largo:[0.007,0.015],ancho:0.00034}, // las mismas en sienes y patillas: hasta dónde pasan del filo, cuánto caen y medidas (m)
   cejas:{hebras:520,largo:[0.0055,0.0100],ancho:0.00036,alza:0.0007}, // hebras de las dos cejas, largo y ancho (m) y cuánto se despegan de la piel
+  pestanas:{hebras:30,largo:1,ancho:0.0004,raiz:0.07,tramos:10}, // hebras por ojo, largo (1: toda la lámina, unos 6 mm), ancho en la raíz (m) y alto de la línea oscura
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
   junta:0.92, // cuánto se cierran los labios en reposo
   pano:{sube:0.012,ancho:0.45,aire:0.007,cae:0.085,baja:0.007,ruedo:0.0024}, // pañuelo sobre la nariz: cuánto pasa de la punta (m), ancho de esa subida (rad), separación de la piel y hasta qué distancia del borde va pegado (más abajo cuelga suelto) · baja: cuánto cae el borde en los pómulos · ruedo: grueso del doblez del borde
   lentes:{grosor:0.0024,ancho:0.0012,sube:0.005,sale:0.016}, // anteojos: grosor del alambre, cuánto más grande el aro, y cuánto pueden subir y adelantarse para apoyarse en la máscara (m)
   rejilla:{rayos:"benjamin ivonne marcela marin soledad daniela nelson ruth",barra:0.0019,alto:0.0022,hondo:0.0034}, // filtros de las máscaras: quiénes la llevan solo de rayos, ancho y relieve de cada barra y hondo del fondo (m). Los colores: tools/cabezas/rejilla.py
-  gorroFino:{parte:2,largo:0.0114,alisa:6,goma:[0.0125,0.022],capucha:0.0128,boca:10,vidrio:0.005,guarda:0.003,ruedo:{vuelta:2.15,filas:[[-0.003,-0.002],[-0.0025,0.003],[0.001,0.0055],[0.006,0.0055],[0.0105,0.0035],[0.0125,-0.002]]}}, // boca: cuánto se plancha el borde de las capuchas. vidrio: cuánto se mete el de las antiparras en su marco (m). guarda: a cuánto de la capucha queda el pelo. ruedo: el dobladillo, hasta qué ángulo baja y, de adentro hacia afuera, a qué distancia del borde va cada fila y cuánto se levanta. gorros, cascos y pañuelos: cuántas veces se parte cada triángulo (contorno redondo), desde qué largo de lado (m) y cuánto se planchan las abolladuras. capucha: su largo. goma: el de la máscara, sin y con capucha (ahí ya no queda margen de triángulos)
+  // vuelta: a quién le falta el doblez del gorro de lana, con su alto, cuánto sale y cuánto se sube (m)
+  gorroFino:{vuelta:{nacho:[0.034,0.0042,0.004]},parte:2,largo:0.0114,alisa:6,goma:[0.0125,0.022],capucha:0.0128,boca:10,vidrio:0.005,guarda:0.003,ruedo:{vuelta:2.15,filas:[[-0.003,-0.002],[-0.0025,0.003],[0.001,0.0055],[0.006,0.0055],[0.0105,0.0035],[0.0125,-0.002]]}}, // boca: cuánto se plancha el borde de las capuchas. vidrio: cuánto se mete el de las antiparras en su marco (m). guarda: a cuánto de la capucha queda el pelo. ruedo: el dobladillo, hasta qué ángulo baja y, de adentro hacia afuera, a qué distancia del borde va cada fila y cuánto se levanta. gorros, cascos y pañuelos: cuántas veces se parte cada triángulo (contorno redondo), desde qué largo de lado (m) y cuánto se planchan las abolladuras. capucha: su largo. goma: el de la máscara, sin y con capucha (ahí ya no queda margen de triángulos)
   gorro:0.023, // a cuánto del cráneo queda la copa de gorros y jockeys (m): menos es más ajustado
   charla:{ojos:0.5,luz:1.1,alcance:1.9,color:0xffe0c2,donde:[0.5,0.42,0.75],cerca:1.7,lejos:3}, // luz suave sobre la cara que se tiene al frente, en primera persona. ojos: cuánto más la mira a uno (0 a 0,6) · luz: fuerza · hasta dónde llega (m; corto, para que no aclare la pared) · de dónde viene (al lado, arriba, adelante, m) · desde qué distancia
   asimetria:0.45,globo:1,iris:0.47,abren:[0.74,0.90], // cuánto difiere un lado de la cara del otro · tamaño del globo del ojo y del iris (en radios) · entre cuánto y cuánto abren los párpados (en radios)
@@ -94,15 +97,15 @@ CONFIG.caras={
   de:Object.fromEntries(Object.entries({
     // PM-01 y los que se rescatan
     eladio:     ["m",76, 1.16, 4.0, 2.0,-1.0,-0.5,-1.0, 3.0,-1.6,-0.2,0.86, 1.8, 1.50,-0.6,0.30,0.9,"b9b4aa"],
-    norma:      ["f",63, 1.10, 1.0, 0.4, 2.5,-0.5, 2.5,-1.0,-0.6, 0.0,0.93, 1.2, 0.60, 1.2,0,0.4,"5a4034"],
-    sonia:      ["f",52, 1.12, 0.5, 0.0, 1.0, 0.0, 3.0, 0.0, 0.4, 0.4,0.96, 0.0, 0.85, 0.8,0,0.3,"1b1512"],
-    moises:     ["m",41, 1.18, 1.5, 0.6, 3.0, 0.5, 1.5, 1.0, 0.4, 0.0,0.94, 0.6, 1.30,-0.2,0.60,0.1,"1c1512"],
-    herminia:   ["f",81, 1.18, 1.5, 0.0, 1.0,-1.5, 2.5,-1.0,-1.6, 0.2,0.88, 1.6, 0.50, 0.6,0,0.9,"c4beb4"],
-    cristian:   ["m",35, 1.04, 2.0, 1.2,-0.5, 0.5, 0.5, 2.0, 0.2,-0.2,0.98, 0.2, 1.15, 0.0,0.55,0,"1d1512"],
-    renata:     ["f",12, 0.95, 0.0, 0.0,-1.5,-0.5, 0.0, 0.0, 0.4, 0.2,1.06,-0.3, 0.85, 0.4,0,0.1,"1f1511"],
-    isidora:    ["f",10, 0.95, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.06, 0.0, 0.70, 0.4,0,0.3,"2a1b14"],
-    amaro:      ["m",10, 1.00, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.06, 0.0, 0.75, 0.2,0,0.2,"1a1310"],
-    julieta:    ["f",10, 0.95, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.08, 0.0, 0.60, 0.4,0,0,"3a271b"],
+    norma:      ["f",63, 1.10, 1.0, 0.4, 2.5,-0.5, 2.5,-1.0,-0.6, 0.0,0.93, 1.2, 0.42, 1.7,0,0.4,"5a4034"],
+    sonia:      ["f",52, 1.12, 0.5, 0.0, 1.0, 0.0, 3.0, 0.0, 0.4, 0.4,0.96, 0.0, 0.70, -0.2,0,0.3,"1b1512"],
+    moises:     ["m",41, 1.18, 1.5, 0.6, 3.0, 0.5, 1.5, 1.0, 0.4, 0.0,0.94, 0.6, 1.45, -0.7,0.60,0.1,"1c1512"],
+    herminia:   ["f",81, 1.18, 1.5, 0.0, 1.0,-1.5, 2.5,-1.0,-1.6, 0.2,0.88, 1.6, 0.34, 0.3,0,0.9,"c4beb4"],
+    cristian:   ["m",35, 1.04, 2.0, 1.2,-0.5, 0.5, 0.5, 2.0, 0.2,-0.2,0.98, 0.2, 1.00, -1.0,0.55,0,"1d1512"],
+    renata:     ["f",12, 0.95, 0.0, 0.0,-1.5,-0.5, 0.0, 0.0, 0.4, 0.2,1.06,-0.3, 0.60, -0.3,0,0.1,"4a3427"],
+    isidora:    ["f",10, 0.95, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.06, 0.0, 0.42, 0.9,0,0.3,"57402f"],
+    amaro:      ["m",10, 1.00, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.06, 0.0, 0.50, -0.2,0,0.2,"483326"],
+    julieta:    ["f",10, 0.95, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.08, 0.0, 0.34, 1.0,0,0,"664a36"],
     catalina:   ["f",46, 1.22, 0.5,-1.0, 1.0, 0.5, 2.5, 0.0, 2.2, 0.8,1.04,-0.4, 1.00, 0.8,0,0.15,"17100d"],
     nacho:      ["m",29, 1.10, 1.0, 1.5,-1.0,-0.5, 0.5, 2.0, 0.4, 0.0,1.03, 0.3, 1.45, 0.0,0.45,0.1,"15110f"],
     washington: ["m",63, 1.24, 4.0, 2.5, 1.5, 0.5,-1.5, 4.0,-0.8,-0.6,0.90, 1.4, 1.30,-0.6,0.4,0.5,"77736e"],

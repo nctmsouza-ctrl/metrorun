@@ -95,6 +95,10 @@ window.metroZonas=function(K){
     // pantalla de lata sobre la mesa, con su ampolleta
     bar([x,F+2.12,z],[x,F+5.2,z],.01,"liso",0x1b1d1e);{const g=new THREE.CylinderGeometry(.05,.34,.24,24,1,true),h=g.clone(),b=new THREE.SphereGeometry(.06,12,10);h.scale(.97,1,.97);h.index.array.reverse();for(const q of[g,h])q.translate(x,F+2,z);b.translate(x,F+1.93,z);add(g,"liso",0x2f5548,{metal:.3,rough:.5});add(h,"liso",0xffd9a0,{em:.55});add(b,"liso",0xffc878,{em:1});}
     pieza("estufa",49.4,F,-83.1,0,[1.9,1.6,.9]);pieza("viveres",52.2,F,-83.2,0,[1.3,1.1,.6]);pieza("hielera",53.6,F,-83.1,.2,[.65,.45,.4]);
+    // el cajón de las conservas y la tarima de los bidones; lo que tienen encima sube y baja (vecinos-falta.js)
+    for(const [dy,h] of[[.02,.085],[.125,.085],[.23,.085]])for(const s of[-1,1]){caja2(50.78,F+dy,-83.24+s*.16-.01,51.28,F+dy+h,-83.24+s*.16+.01,"liso",0x7d6040,{rough:.95});caja2(51.03+s*.25-.01,F+dy,-83.4,51.03+s*.25+.01,F+dy+h,-83.08,"liso",0x6f5438,{rough:.95});}
+    caja2(50.77,F+.32,-83.41,51.29,F+.34,-83.07,"liso",0x86684a,{rough:.95});choque(50.77,F,-83.41,51.29,F+.62,-83.07);
+    for(const d of[-.1,0,.1])caja2(54.38+d-.04,F+.105,-83.58,54.38+d+.04,F+.128,-82.7,"liso",0x7a6248,{rough:.95});for(const d of[-.4,0,.4])caja2(54.24,F+.012,-83.14+d-.03,54.52,F+.105,-83.14+d+.03,"liso",0x64503a,{rough:.95});choque(54.24,F,-83.58,54.52,F+.55,-82.7);
     // la mesa puesta: platos, tazones y cucharas, uno por persona, la olla al medio y el pan
     const loza=[0xd8d2c0,0xb9c4bb,0x8fa3ad,0xc9a25e];
     [[-1.6,-.42],[-2.02,0],[.7,-.42],[-1.2,.42],[.1,.42],[1.4,.42]].forEach(([u,v],i)=>{const X=x+u,Z=z+v,s=Math.sign(v),t=(y,a,b,c,h)=>bar([X+a,F+y,Z+b],[X+a,F+y+h,Z+b],c,"liso",loza[i%4],{rough:.45});
