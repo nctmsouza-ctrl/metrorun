@@ -1,0 +1,98 @@
+/* Metrorunners · js/juego/manos-toca.js — la mano que va a lo que se usa: toma la manilla y acompaña la hoja, o agarra una cosa del mueble y se la lleva al cinto.
+   Es la izquierda (la derecha sigue con el arma), en los brazos de la vista y en el cuerpo, y también en los demás jugadores. Solo dibujo: no cambia cuándo se abre ni qué
+   se recoge. Si lo que se usa queda más lejos que el brazo, el cuerpo se inclina y se agacha. Lo que pida las manos (disparar, recargar, caer) la corta. CONFIG.primera.toca.
+   Script clásico: va después de gestos.js. */
+"use strict";
+const TOC_=CONFIG.primera.toca;
+const _to={P:new THREE.Vector3(),W:new THREE.Vector3(),C:new THREE.Vector3(),S:new THREE.Vector3(),d:new THREE.Vector3(),n:new THREE.Vector3(),y:new THREE.Vector3(),z:new THREE.Vector3(),q:new THREE.Quaternion(),qc:new THREE.Quaternion(),qi:new THREE.Quaternion()};
+const _tocaDe=K=>K===fpBrazos.K?CUERPO.toca:K.toca;
+/* K: quién · en(T): deja en T.p el punto que toma, en T.d hacia dónde van los dedos y en T.n lo contrario de la palma (todo en el mundo)
+   o: {tipo: "manilla" | "cosa", queda: s con la mano puesta}. Devuelve el gesto, o null si no se puede */
+function tocaPide(K,en,o={}){
+  if(SIN_DIBUJO||!K.ag||!K.agI||_tocaCorta(K,K===CUERPO))return null;
+  const A=K.toca,T={en,tipo:o.tipo||"manilla",queda:o.queda??TOC_.queda,t:0,w:A?A.w:0,w0:A?A.w:0,u:0,p:new THREE.Vector3(),d:new THREE.Vector3(),n:new THREE.Vector3(),de:null,dq:null,falta:0,va:A&&A.w>0.5?TOC_.sigue:TOC_.va};
+  if(A&&A.w>0.05&&A.fin){T.de=A.fin;T.dq=A.finQ;} // de una cosa a la otra, sin volver al arma
+  en(T);T.lejos=Math.hypot(T.p.x-K.player.position.x,T.p.z-K.player.position.z);if(T.lejos>TOC_.lejos)return null;
+  return K.toca=T;
+}
+function _tocaCorta(K,propio){
+  if(K.bulto||K.libre||K.cambio||K.recargando>0||K.golpeK>0||K.caeW>0.02)return true;
+  return propio&&(st.inmovil||st.trepa!=null||st.sliding||st.flipT>0||!!GES.id||!!AR.rec||AR.apretado||AR.apunta||AR.golpeT>0||introCine());
+}
+// cada cuadro, antes de la postura
+function tocaAnda(s,hv,dt,K,propio){
+  const T=K.toca;if(!T)return;
+  T.t+=dt;if(!T.suelta)T.en(T);
+  const lleva=T.tipo==="cosa"?TOC_.lleva:0,fin=T.va+T.queda+lleva,x=T.p.x-K.player.position.x,z=T.p.z-K.player.position.z;
+  let a=Math.atan2(-x,-z)-s.face;a-=Math.round(a/6.28319)*6.28319;
+  // parado, el cuerpo se da vuelta hacia lo que toma; corriendo de largo, la suelta
+  if(propio&&!FPC.on&&hv<0.8&&T.t<T.va+T.queda){const g=a*(1-Math.exp(-TOC_.gira*dt));s.face+=g;a-=g;}
+  T.a=T.a===undefined?a:T.a+(a-T.a)*(1-Math.exp(-18*dt));
+  if(!T.suelta&&(T.t>=fin||_tocaCorta(K,propio)||s.inmovil||Math.hypot(x,z)>TOC_.lejos+0.15||T.toco&&T.tipo!=="cosa"&&T.falta>T.falta0+TOC_.escapa||Math.abs(a)>2.1&&!(propio&&FPC.on)))T.suelta=T.t;
+  if(T.suelta)T.w=Math.max(0,T.w-dt/(T.t<fin?0.1:TOC_.vuelve));
+  else T.w=T.w0+(1-T.w0)*suave(clamp(T.t/T.va,0,1));
+  if(!T.toco&&T.t>=T.va&&!T.suelta){T.toco=true;T.falta0=T.falta;}T.u=lleva?suave(clamp((T.t-T.va-T.queda)/lleva,0,1)):0;
+  const alto=T.p.y-s.y,l=Math.hypot(x,z),k=T.w*(1-T.u);
+  T.inclina=clamp((l-TOC_.brazo)*1.7,0,TOC_.inclina)*k;T.baja=clamp((TOC_.bajo-alto)*0.85,0,TOC_.agacha)*k;
+  if(T.suelta&&T.w<=0)K.toca=null;
+}
+// después de la postura y antes de plantar los pies: el cuerpo acompaña a la mano
+function tocaPone(s,K){
+  const T=K.toca;if(!T||K===CUERPO&&FPC.on||s.inmovil)return;
+  const g=clamp(T.a||0,-0.8,0.8)*T.w*(1-T.u),h=T.inclina+T.baja*1.25,{hips,spine,chest,neck,head}=K;
+  hips.position.y-=T.baja;spine.rotation.x-=h*0.45;chest.rotation.x-=h*0.55;
+  chest.rotation.y+=g*0.7-TOC_.hombro*T.w*(1-T.u);head.rotation.y+=g*0.3+TOC_.hombro*0.8*T.w*(1-T.u);neck.rotation.x+=h*0.25;head.rotation.x+=h*0.3;
+}
+// el arma de la vista le hace un poco de espacio a la mano
+function tocaArma(g){const T=CUERPO.toca;if(!T)return;const w=T.w,A=TOC_.arma;g.position.x+=A[0]*w;g.position.y+=A[1]*w;g.position.z+=A[2]*w;g.rotation.y+=A[3]*w;}
+// con el arma ya puesta: K son los brazos de la vista (fp) o el cuerpo. Todo en el marco del pecho
+function tocaManos(K,fp){
+  if(!K)return;const T=_tocaDe(K);if(!T||!(T.w>0)||!K.ag)return;
+  const G=_to,I=K.armL,L=11*V,F=GES_[fp?"fp":"cuerpo"],w=T.w;
+  K.chest.updateWorldMatrix(true,false);G.P.copy(T.p);
+  // de muy cerca la vista no distingue 10 cm más allá: si no alcanza, la mano queda sobre la línea entre el ojo y la cosa
+  if(fp){G.d.copy(T.p).sub(camera.position);const l=G.d.length();T.falta=Math.max(0,l-TOC_.vista);if(T.falta)G.P.copy(camera.position).addScaledVector(G.d,TOC_.vista/l);}
+  K.chest.worldToLocal(G.P);K.chest.getWorldQuaternion(G.qi).invert();G.d.copy(T.d).applyQuaternion(G.qi);G.n.copy(T.n).applyQuaternion(G.qi);
+  _gesMano(G.q,G.d,_gesOrto(G.n,G.d),true);
+  if(T.de){const k=suave(clamp(T.t/T.va,0,1));G.P.lerpVectors(T.de,G.P,k);G.P.y+=0.04*Math.sin(Math.PI*k);G.qc.copy(T.dq).slerp(G.q,k);G.q.copy(G.qc);}
+  if(T.u>0){G.C.set(...F.cinto);G.y.set(...F.cintoDedos).normalize();G.d.copy(G.y);_gesMano(G.qc,G.d,_gesOrto(G.z.set(-1,0,0),G.d),true);G.P.lerp(G.C,T.u);G.P.y+=0.05*Math.sin(Math.PI*T.u);G.q.slerp(G.qc,T.u);}
+  if(fp===!!(FPC.on||FP)||K!==CUERPO){T.fin=(T.fin||new THREE.Vector3()).copy(G.P);T.finQ=(T.finQ||new THREE.Quaternion()).copy(G.q);}
+  const W=G.W.copy(K.agI).applyQuaternion(G.q).multiplyScalar(-1).add(G.P);let S,H=fp?null:K.torso;
+  if(fp){ // el hombro no se ve: el brazo entra por abajo a la izquierda, casi estirado
+    G.y.set(0,1,0).applyQuaternion(G.q);G.z.set(...AGARRE.FP.dL).normalize();G.y.lerp(G.z,0.6).normalize();S=G.S.copy(W).addScaledVector(G.y,1.93*L);
+    const m=_fpMarco(K);if(m&&cam.pitch>0){H=m.T;const B=AGARRE.FP.baja,v=suave((cam.pitch-B[0])/(B[1]-B[0]));if(v>0){const d=W.distanceTo(m.S),R=2*L*0.97;G.y.copy(m.S);if(d>R)G.y.lerp(W,(d-R)/d);S.lerp(G.y,v);}}
+    S=I.sh.position.lerp(S,w);_aq.gr=1.6;}
+  else{_aq.gr=1;S=_hombro(K,I,-1,W,{wS:w},G.S);T.falta=Math.max(0,W.distanceTo(S)-2*L*0.999);}
+  const r=_brazoIK(H,S,W,G.q,fp?AGARRE.POLO.fpL:AGARRE.POLO.L,K.tocaFi);K.tocaFi=r[0];T.mun=r[1];_brazoPone(I,w);
+  if(K.mano){K.mano.L.w*=1-w;MANOS.pide(K,-1,T.t<T.va*0.85||T.suelta?"abierta":T.tipo==="cosa"?"garra":"puno",w);}
+}
+// dónde está la palma de quien toma una cosa, en el mundo
+function tocaPalma(K,o){const B=K===CUERPO&&FP&&fpBrazos.K&&fpBrazos.K.chest.visible?fpBrazos.K:K;return B.armL.wr.localToWorld(o.copy(B.agI));}
+
+/* ---- qué se toca ---- */
+// una cosa del mueble: los dedos hacia ella, la palma un poco hacia abajo. alto: el de la cosa (m)
+function tocaCosa(K,x,y,z){
+  return tocaPide(K,T=>{if(T.t)return;const c=K.player.position;T.p.set(x,y,z);T.d.set(x-c.x,Math.min(0.1,y-c.y-1.25)*0.8,z-c.z).normalize();T.n.set(0,1,0).addScaledVector(T.d,0.2);},{tipo:"cosa",queda:TOC_.toma});
+}
+// la manilla más cercana de una puerta, por la cara en que está la persona; se mueve con la hoja
+function tocaPuerta(K,r,acc){
+  const c=K.player.position;let H=null,md=9;const mod=r.tipo==="doble"?"doble":r.tipo==="interior"?"interior":"casa",[W,A]=PUW[mod];
+  if(acc===PA_.buzon&&r.buzon)return tocaPide(K,T=>{T.p.set(r.buzon.x,r.buzon.y,r.buzon.z);T.d.set(T.p.x-c.x,0,T.p.z-c.z).normalize();T.n.set(0,1,0);});
+  const lx=mod==="doble"?W-0.11:W-(mod==="casa"?0.117:0.115),ly=mod==="doble"?1.16:0.998,lz=mod==="doble"?0.078:mod==="casa"?0.073:0.07;
+  const giro=h=>h.g0+h.dg*clamp(r.k,0,1.04);
+  for(const h of r.hojas){const g=giro(h),x=lx*h.w/W,d=Math.hypot(h.x+x*Math.cos(g)-c.x,h.z-x*Math.sin(g)-c.z);if(d<md){md=d;H=h;}}
+  if(!H)return null;
+  const g0=giro(H),lado=(c.x-H.x)*Math.sin(g0)+(c.z-H.z)*Math.cos(g0)>=0?1:-1;
+  return tocaPide(K,T=>{const g=giro(H),cs=Math.cos(g),sn=Math.sin(g),x=lx*H.w/W,z=lado*lz;
+    T.p.set(H.x+x*cs+z*sn,H.y+ly*H.h/A,H.z-x*sn+z*cs);T.d.set(-lado*sn,0.12,-lado*cs).normalize();
+    if(mod==="doble")T.n.set(lado*-cs,0,lado*sn).multiplyScalar(-1);else T.n.set(0,1,0);});
+}
+// al apretar E: la mano va a la puerta (el botín pide la suya al tomarlo)
+const TOCA={id:-1,t:-9};
+function tocaUso(u){if(!u||!u.puerta)return;const id=(u.cod-PU_BASE)>>2,r=PUE.act.get(id);if(!r)return;TOCA.id=id;TOCA.t=performance.now();if(tocaPuerta(CUERPO,r,(u.cod-PU_BASE)&3))r.espera=TOC_.va+TOC_.manilla;}
+// una puerta cambió sin que fuera uno: la movió el compañero que está al lado y la mira
+function tocaOtroPuerta(r){
+  if(r.id===TOCA.id&&performance.now()-TOCA.t<900||!enRed)return;
+  const o=_tocaQuien(r.x,r.z,PU.alcance+0.3);if(o&&tocaPuerta(o.K,r,PA_.abrir))r.espera=TOC_.va+TOC_.manilla;
+}
+function _tocaQuien(x,z,max){let b=null,m=max;for(const o of otros.values()){if(!o.K.player.visible||o.s.inmovil)continue;const dx=x-o.pos.x,dz=z-o.pos.z,d=Math.hypot(dx,dz);if(d<m&&(d<0.5||(-Math.sin(o.s.face)*dx-Math.cos(o.s.face)*dz)/d>-0.4)){m=d;b=o;}}return b;}

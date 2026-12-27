@@ -26,6 +26,13 @@ CONFIG.primera = {
     fp: { cinto: [-0.2, -0.2, -0.12], cintoDedos: [0.25, -0.95, -0.15], lado: [-0.45, 0.85, 0.2], dedos: [0.9, -0.1, -0.4], ancho: 1, sigue: 0.4, arma: { p: [0.02, 0.05, -0.12], r: [0.15, 0.6, -1.15] } },
     cuerpo: { cinto: [-0.2, -0.27, -0.1], cintoDedos: [0.2, -0.95, -0.2], lado: [-0.35, 0.75, -0.5], dedos: [0.9, -0.2, -0.3], ancho: 0.7, sigue: 0.4, der: [0.06, -0.13, -0.3], derDedos: [-0.55, 0.1, -0.8] }
   },
+  // la mano que va a la manilla o al botín (js/juego/manos-toca.js)
+  toca: {
+    va: 0.17, sigue: 0.13, queda: 0.3, toma: 0.05, lleva: 0.2, vuelve: 0.22, // s: en llegar (y de una cosa a otra), con la mano en la manilla, en cerrar los dedos, hasta el cinto y de vuelta al arma
+    lejos: 2.35, vista: 0.72, // m: desde dónde se estira la mano, y lo más lejos del ojo que llega en primera persona
+    brazo: 0.45, inclina: 0.62, bajo: 0.95, agacha: 0.46, // más lejos que esto (m) se inclina, hasta esto (rad); más abajo que esto (m) se agacha, hasta esto (m)
+    hombro: 0.4, gira: 14, escapa: 0.2, manilla: 0.07, arma: [0.03, -0.035, 0.02, -0.1] // rad que adelanta el hombro · con cuánta prisa se da vuelta · m que se aleja la manilla y la suelta · s que la baja antes de que parta la hoja · cuánto se corre el arma de la vista
+  },
   // recargar no dura ni más ni menos (eso está en CONFIG.armas): cambia cómo se ve
   recarga: {
     quedan: 6, dura: 40,  // cargadores vacíos en el suelo: cuántos a la vez y s que se quedan

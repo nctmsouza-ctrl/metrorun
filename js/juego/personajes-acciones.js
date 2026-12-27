@@ -131,7 +131,7 @@ function accionAnda(s,hv,dt,K,propio){
   const meta=vuela?clamp(-s.vy*0.006,-0.02,0.07):0;A.flota.x-=meta;muelleAnda(A.flota,dt);A.flota.x+=meta;
   // recargar y curarse
   va("rec",K.recargando>0&&!s.sliding&&!vuela?1:0,K.recargando>0?10:6);va("cura",propio&&GES.mano>0.05&&!vuela?1:0,7);
-  if(propio)va("lado",K.recargando>0?RV.mano*(0.35+0.65*RV.baja):0,12);
+  {const v=propio?RV:K.rv;if(v)va("lado",K.recargando>0?v.mano*(0.35+0.65*v.baja):0,12);}
   for(const n of ["y","x","g"])muelleAnda(A[n],dt);
 }
 // tirón de cada paso de la recarga (recGolpe, armas-recarga.js) · k: 0 saca · 1 mete · 2 cierra
