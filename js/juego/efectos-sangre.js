@@ -39,14 +39,14 @@ const SANGRE=(function(){
   function salpica(x,y,z,dx,dy,dz,k,col=S.color){
     if(efectosMudos||!S.activa||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos)return;
     const l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l],n=Math.round(S.gotas*k*1.6),p0=piso(x+d[0]*0.6,z+d[2]*0.6,y);
-    for(let i=0;i<n;i++){const g=G[ig++%NG],atras=i%4===0?-0.45:1,f=al(0.8,4.2)*atras;g.t=al(0.6,1.5);g.r=al(0.004,0.011)*(i%5?1:1.6);g.col=col;g.deja=i%4===1;g.piso=p0;
+    for(let i=0;i<n;i++){const g=G[ig++%NG],atras=i%4===0?-0.45:1,f=al(0.8,4.2)*atras;g.t=al(0.6,1.5);g.r=al(0.003,0.0065)*(i%5?1:1.5);g.col=col;g.deja=i%4===1;g.piso=p0;
       g.p[0]=x+d[0]*0.1*atras;g.p[1]=y;g.p[2]=z+d[2]*0.1*atras;g.v[0]=d[0]*f+al(-1,1);g.v[1]=d[1]*f+al(0,2.1)*(0.7+k*0.3);g.v[2]=d[2]*f+al(-1,1);mG.setColorAt((ig-1)%NG,_c.setHex(col));}
     mG.instanceColor.needsUpdate=true;vivas=1;
     // el reventón: una nube sale hacia quien disparó, donde se ve, y las demás siguen la bala
-    const mx=camera.matrixWorld.elements,giro=Math.atan2(0.35,d[0]*mx[0]+d[2]*mx[2]); // hacia dónde va el golpe, visto en la pantalla
+    const mx=camera.matrixWorld.elements,de=d[0]*mx[0]+d[2]*mx[2],cruza=Math.abs(de)>0.45,giro=cruza?Math.atan2(0.25,de):Math.random()*6.283,cx=camera.position.x-x,cz=camera.position.z-z,cl=Math.hypot(cx,cz)||1; // hacia dónde va el golpe visto en la pantalla · cruza: pasó de lado (un fierro), y la sangre se va con él
     const roc=col===S.color?S.rocio[0]:col===S.oscura?S.rocio[1]:col,nr=k>1.3?4:2;
-    for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%2?1:-1,q=h<0?-0.16:0.1*i;r.s.material.color.setHex(roc);r.s.material.map=h<0?TXR[Math.random()*3|0]:TX_HUMO;r.o=h<0?0.95:0.4;r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-0.5,0.5):Math.random()*6.283;r.s.position.set(x+d[0]*q+al(-0.05,0.05)*k,y+al(-0.05,0.08)*k,z+d[2]*q+al(-0.05,0.05)*k);
-      r.t=r.d=al(0.12,0.2)*(k>1.3?1.2:1);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?1.35:1);r.v=[d[0]*al(0.5,1.6)*h,al(0.1,0.6),d[2]*al(0.5,1.6)*h];r.s.visible=true;}
+    for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%2?1:-1,q=h<0?0.16:-0.1*i;r.s.material.color.setHex(roc);r.s.material.map=h<0?TXR[Math.random()*3|0]:TX_HUMO;r.o=h<0?1:cruza?0.15:0.4;r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-0.5,0.5):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-0.03,0.03)*k,y+al(-0.03,0.05)*k,z+cz/cl*q+al(-0.03,0.03)*k);
+      r.t=r.d=al(0.12,0.2)*(k>1.3?1.2:1);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?cruza?2:1.35:0.8);{const s=cruza&&h<0?1:h;r.v=[d[0]*al(0.5,1.6)*s,al(0.1,0.6),d[2]*al(0.5,1.6)*s];};r.s.visible=true;}
     muro(x+d[0]*0.3,y,z+d[2]*0.3,d,col,Math.min(1.5,k));
   }
   // una gota sola en el suelo que hay bajo (x,y,z)
@@ -59,7 +59,7 @@ const SANGRE=(function(){
   function marca(){mT=S.marca;mk.style.opacity=1;if(typeof _noiseBurst==="function"){_noiseBurst(0.05,2600,"bandpass",2.4,0.07,900);tone(1480,620,0.07,"triangle",0.05);}}
   function upd(dt){
     if(mT>0){mT-=dt;mk.style.opacity=clamp(mT/(S.marca*0.6),0,1);mk.style.setProperty("--a",(0.45+0.55*clamp(1-(S.marca-mT)/0.07,0,1)).toFixed(2)+"em");}
-    for(const r of R)if(r.t>0){r.t-=dt;const f=1-r.t/r.d;if(r.t<=0){r.s.visible=false;continue;}for(let a=0;a<3;a++)r.s.position.setComponent(a,r.s.position.getComponent(a)+r.v[a]*dt);r.s.scale.setScalar(r.k*(0.5+1.1*(1-(1-f)*(1-f))));r.s.material.opacity=r.o*(1-f*f);}
+    for(const r of R)if(r.t>0){r.t-=dt;const f=1-r.t/r.d;if(r.t<=0){r.s.visible=false;continue;}for(let a=0;a<3;a++)r.s.position.setComponent(a,r.s.position.getComponent(a)+r.v[a]*dt);r.s.scale.setScalar(r.k*(0.5+1.1*(1-(1-f)*(1-f))));r.s.material.opacity=r.o*(1-(r.o>0.9?f**6:f*f));}
     if(vivas){vivas=0;for(let i=0;i<NG;i++){const g=G[i];if(!(g.t>0))continue;g.t-=dt;g.v[1]-=9.8*dt;for(let a=0;a<3;a++)g.p[a]+=g.v[a]*dt;
         if(g.p[1]<=g.piso+0.01){if(g.deja){const y=piso(g.p[0],g.p[2],g.piso+0.3);if(y>-50)mancha(g.p[0],y,g.p[2],0,1,0,al(0.14,0.5),g.col);}g.t=0;}
         if(g.t<=0){mG.setMatrixAt(i,_0);continue;}

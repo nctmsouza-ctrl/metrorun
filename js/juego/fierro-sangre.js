@@ -4,7 +4,7 @@
    Números en CONFIG.golpes.mancha. Solo navegador. Script clásico: va después de golpes-vista.js. */
 "use strict";
 const FIERRO=(function(){
-  if(SIN_DIBUJO)return {pega(){},upd(){}};
+  if(SIN_DIBUJO)return {pega(){},upd(){},toca:()=>null};
   const C=CONFIG.golpes.mancha,S={},NIV=3;let t=0;
   // ruido suave de 0 a 1
   const H=new Float32Array(4096),_r=aRand(9127);for(let i=0;i<4096;i++)H[i]=_r();
@@ -54,5 +54,16 @@ const FIERRO=(function(){
     for(const a of [fpArma.g,CUERPO.armaG]){const o=a&&a.userData.id===AR.id&&a.children[0];if(o&&o.material===q.M)o.material=q.mat;}
     if((t-=dt)>0)return;t=C.cada;if(q.k>0){q.k=Math.max(0,q.k-(rain.visible?C.lluvia:C.seco));pinta(q);} // solo la que se lleva en la mano
   }
-  return {pega,upd,_:S};
+  // hacia dónde se ve la punta del fierro que uno mismo lleva en primera persona: la herida queda bajo la hoja, no al centro del cuerpo. null en tercera persona
+  const _a=new THREE.Vector3(),_b=new THREE.Vector3();
+  function toca(id){
+    const g=fpArma.g,m=g&&g.visible&&g.userData.id===id&&g.children[0];if(!FP||!m||!m.geometry)return null;
+    if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const B=m.geometry.boundingBox;
+    const q=AR.tipo&&!AR.fuerte&&PEGI.n?AR.tipo:null,p=g.position.clone(),r=g.rotation.clone(); // el arma todavía está dibujada en el cuadro anterior: se mide en la postura en que toca
+    if(q){const v=PEGI.v.map((o,i)=>lerp(o,q.fp.pega[i],q.da));g.rotation.set(0.95+v[0],0.25+v[1],0.1+v[2]);g.position.x+=v[3]-PEGV[3];g.position.y+=v[4]-PEGV[4];g.position.z+=v[5]-PEGV[5];}
+    camera.updateMatrixWorld(true);m.updateWorldMatrix(true,false);m.localToWorld(_a.set((B.min.x+B.max.x)/2,(B.min.y+B.max.y)/2,B.min.z+0.08));
+    g.position.copy(p);g.rotation.copy(r);
+    return {o:camera.getWorldPosition(_b),d:_a.sub(_b).normalize()};
+  }
+  return {pega,upd,toca,_:S};
 })();
