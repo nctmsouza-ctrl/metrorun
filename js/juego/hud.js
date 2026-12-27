@@ -271,9 +271,9 @@ $("wipe").addEventListener("click",()=>{
   saveProg();
   toast("PROGRESO BORRADO","#ff8a1f");
 });
-// Esc jugando: el navegador se queda con la tecla y solo suelta el mouse. Sin esto no se abría nada y la partida seguía con el mouse suelto
-document.addEventListener("pointerlockchange",()=>{if(!document.pointerLockElement&&started&&!paused&&!red.caida&&!st.inmovil&&!introCine()&&!MJ.g&&$("err").style.display!=="flex"){togglePanel();if(enRed)redPausa();}});
-function lockPtr(){try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+// pide: se pidió el mouse y el navegador todavía no contesta
+const LOCK={pide:false};
+function lockPtr(){const ya=()=>{LOCK.pide=false;};try{const r=canvas.requestPointerLock();if(r&&r.then){LOCK.pide=true;r.then(ya,ya);}}catch(e){}}
 function startGame(resume=false){
   initAudio();
   vistaPrevia.apagar();
