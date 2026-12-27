@@ -10,6 +10,7 @@ const misNombre=id=>(red.jugadores.find(j=>j.id===id)?.nombre||"JUGADOR "+id).to
 function redMisiones(mi,me){
   const a=AVZ.a,e=EV.e;
   if(mi.alijo)alijoRed(mi.alijo);
+  if(mi.vec)vecRed(mi.vec);
   if(mi.bultos)bultosRed(mi.bultos);
   if(mi.suelo)sueloRed(mi.suelo);
   if(mi.com)COM_RED.ira=mi.com;

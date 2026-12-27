@@ -479,5 +479,7 @@ function cortePone(g,id,Q,cascos){
   {const f=g.attributes.cvFoto,c=g.attributes.cvCara.array;for(let i=0;i<D.nv;i++){const j=(u.desde+i)*4;if(!D.tipo[i]&&(c[j+1]>1.565||c[j+2]<0&&c[j+1]>1.45&&Math.abs(c[j])<0.066))f.setZ(u.desde+i,0);}} // el cuero cabelludo va del color del pelo, por si asoma entre las láminas
   /* el casco macizo queda solo en las versiones livianas */
   if(cascos.size){const J=g.index.array,e=g.userData.extras,nue=[];let cr=e.cristal;for(let t=0;t<J.length;t+=3){if(cascos.has(J[t])){if(cr!=null&&t<e.cristal)cr-=3;}else nue.push(J[t],J[t+1],J[t+2]);}if(cr!=null)g.userData.extras={...e,cristal:cr};g.setIndex(new THREE.BufferAttribute(new J.constructor(nue),1));}
+  // con el pelo tomado atrás el casco es delgado y se asomaba el cráneo al lado de la cola: ahí se mete un poco
+  if(/^ponytail/.test(q[0]))for(let i=u.desde,Y=g.attributes.cvCara;i<u.desde+D.nv;i++){if(D.tipo[i-u.desde])continue;const z=A[i*3+2],w=suave((z-0.03)/0.03)*suave((Y.getY(i)-1.432)/0.022);if(w>0){A[i*3]*=1-0.05*w;A[i*3+2]=z-0.0055*w;}}
   return true;
 }
