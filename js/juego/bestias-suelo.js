@@ -17,7 +17,7 @@ const besI=(x,z)=>{const T=BES_T,i=Math.max(0,Math.min(T.w-1,Math.floor(x-T.x0))
 // avanza el cálculo unos ms; devuelve true cuando ya está
 function besSueloPaso(ms=4){
   const S=BES_S;if(S.listo)return true;const t0=performance.now();S.paso=S.paso||besSueloCalcula();
-  while(performance.now()-t0<ms)if(S.paso.next().done){S.paso=null;S.listo=true;return true;}
+  try{while(performance.now()-t0<ms)if(S.paso.next().done){S.paso=null;S.listo=true;return true;}}catch(e){S.paso=null;throw e;} // a medias no vale: parte de nuevo
   return false;
 }
 function* besSueloCalcula(){ // cada yield es un lugar donde puede quedar para el cuadro siguiente

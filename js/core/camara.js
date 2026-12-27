@@ -134,7 +134,7 @@ function updCamera(dt,inp){
   const kx=1-Math.exp(-14*dt),ky=1-Math.exp(-(7+7*clamp(CARR.golpe.x*CONFIG.carrera.camaraGolpe,0,1))*dt);cam.fx+=(s.x-cam.fx)*kx;cam.fz+=(s.z-cam.fz)*kx;
   cam.fy+=((s.y+lerp(1.18,1.08,camInt)-(s.sigilo?CONFIG.sigilo.camara:0))-cam.fy)*ky;
   const intDist=Math.min(P.camDist,CONFIG.mundo.camDistInterior||3.1);
-  const targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt)+CARR.tira*(1-camInt);
+  let targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt)+CARR.tira*(1-camInt);if(cam.tope)targetDist=Math.min(targetDist,cam.tope); // tope: más cerca, mientras alguien lo pida (torre-cortina-vista.js)
   cam.dist+=(lerp(targetDist,Math.min(targetDist,2.3),AR.ap)-cam.dist)*Math.min(1,(AR.ap>0?12:5.5)*dt);
   if(typeof pglow!=="undefined"){pglow.intensity=player.visible&&!FPC.on?lerp(0.12,0.26,luzInt):0;pglow.distance=lerp(8,8.5,luzInt);}
   if(typeof pfill!=="undefined"){pfill.intensity=player.visible&&!FPC.on?lerp(0.16,CONFIG.mundo.rellenoCuerpo,luzInt):0;}

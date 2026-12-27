@@ -231,11 +231,13 @@ const CAL_EV={
       const E=CAL.cerco,F=CAL_F;
       if(ev.f===F.llama){
         const j=players.find(k=>k.id===ev.quien);if(!j||jugadorFuera(j))return true; // se metió al refugio: no alcanzaron
+        if(!ev.puso){ // ya están ahí cuando suenan los golpes: los dan ellas (calle-vista.js)
+          ev.puso=true;ev.x=j.st.x;ev.z=j.st.z;const n=E.n+(players.length-1);
+          for(const g of [0,Math.PI])ev.L.push(...calSaca(E.tipos,n,ev.x,ev.z,E.sale,24,{eje:ev.a+g,abre:E.abre}));
+          if(ev.L.length<3){ev.L.forEach(removeEnemy);ev.L=[];return true;}
+        }
         if(ev.t<E.aviso)return false;
-        ev.x=j.st.x;ev.z=j.st.z;const n=E.n+(players.length-1);
-        for(const g of [0,Math.PI])ev.L.push(...calSaca(E.tipos,n,ev.x,ev.z,E.sale,24,{eje:ev.a+g,abre:E.abre}));
-        if(ev.L.length<3){ev.L.forEach(removeEnemy);ev.L=[];return true;}
-        calLlama(ev.L,ev.x,ev.z,10);ev.f=F.pelea;ev.t=0;return false;
+        ev.x=j.st.x;ev.z=j.st.z;calLlama(ev.L,ev.x,ev.z,10);ev.f=F.pelea;ev.t=0;return false;
       }
       ev.L=ev.L.filter(calViva);
       if(!ev.L.length){if(calCerca(ev.x,ev.z,E.lejos).length){calDice(ev,"f_cerco");calXP(ev,E.xp);}return true;}

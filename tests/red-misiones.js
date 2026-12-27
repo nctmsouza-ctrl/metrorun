@@ -54,9 +54,9 @@ async function abrir(b, url, boton, vocacion) {
     }
     await wait(500); const ve = p => p.evaluate(() => [Object.keys(AVZ.a.hechos).length, AVZ.a.fase, avzFila.arriba.textContent].join()), va = await ve(A), vb = await ve(B);
     prueba('avanceComun', va === vb && va.startsWith('5,1') && cargaVista && await avisos(B, 'FUSIBLE 2 DE 3') && await avisos(A, 'BATERÍA 1 DE 2'), { va, vb, cargaVista });
-    // ---- cerrar los tres accesos (chocan para los dos): llega el Ariete, lo ven los dos; vencido y con la corriente queda la puerta de la esquina, y ahí paga (red-puerta.js)
-    for (const [p, j, i] of [[A, ja, 1], [B, jb, 2], [A, ja, 0]]) { const q = C.accesos[i]; await poner(p, j, q.x - 1.8, 0.2, q.z + (i ? 0 : 1.8)); await usar(p, 'CERRAR'); await jugar(p); await hasta('acceso ' + q.id, () => m.torre.accesos[i].vida > 0); }
-    await wait(400); const cajas = await A.evaluate(() => AVZ.a.accesos.map(c => c.vida > 0 && c.caja.y1 > 1));
+    // ---- cerrar los tres accesos (chocan para los dos): llega el Ariete, lo ven los dos; vencido y con la corriente, paga
+    for (const [p, j, i] of [[A, ja, 1], [B, jb, 2], [A, ja, 0]]) { const q = C.accesos[i]; await poner(p, j, q.x - 1.8, 0.2, q.z + (i ? 0 : 1.8)); await usar(p, 'BAJAR LA CORTINA'); if (i === 2) await A.waitForFunction(id => CTN.cuerpos.has(otros.get(id).K), jb.id, { timeout: 15000 }); /* el otro lo ve hacer fuerza */ await jugar(p); await hasta('acceso ' + q.id, () => m.torre.accesos[i].vida > 0); }
+    await wait(400); const cajas = await A.evaluate(() => AVZ.a.accesos.map(c => c.vida > 0 && c.baja === 1 && c.cajas.every(b => b.y1 > b.y0)));
     await wait(1200); const z = m.torre.jefe, llega = await Promise.all([A, B].map(p => p.evaluate(() => !!arieteVivo() && AVZ.a.jefe === true && AVZ.a.fase === 1 && !AVZ.a.vencido)));
     z.hp = 0; await hasta('derrota', () => m.torre.vencido && m.torre.fase === 1); await wait(400); const derrota = await B.evaluate(() => AVZ.a.vencido && !AVZ.p.premio.visible);
     await poner(A, ja, C.tablero.x, 0.2, C.tablero.z - 1); await poner(B, jb, C.tablero.x + 3, 0.2, C.tablero.z - 3);
