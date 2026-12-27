@@ -309,10 +309,11 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   legL.an.rotation.x=C.anL;legR.an.rotation.x=C.anR;legL.to.rotation.x=C.toL;legR.to.rotation.x=C.toR;
   armL.sh.rotation.set(C.shLX,0,C.shLZ);
   armR.sh.rotation.set(C.shRX,0,C.shRZ);
-  armL.el.rotation.x=C.elL;
-  armR.el.rotation.x=C.elR;
-  armL.wr.rotation.x=C.wrL;
-  armR.wr.rotation.x=C.wrR;reposoPalma(K);
+  armL.el.rotation.set(C.elL,0,0); // los tres ejes: si no, codo y muñeca arrastran el giro de la última arma que sostuvieron y cada golpe sale distinto
+  armR.el.rotation.set(C.elR,0,0);
+  armL.wr.rotation.set(C.wrL,0,0);
+  K.munW=(K.munW||0)+((K.golpeK>0?K.munT||0:0)-(K.munW||0))*(1-Math.exp(-PLA_.quiebra[2]*dt)); // al pegar, la muñeca se quiebra hacia donde cae el arma
+  armR.wr.rotation.set(C.wrR,PLA_.quiebra[0]*K.munW,PLA_.quiebra[1]*K.munW);reposoPalma(K);
   hips.rotation.set(C.hipsRX,C.hipsRY,C.hipsRZ);
   hips.position.x=C.hipsX;
   spine.rotation.set(C.spRX,0,C.spRZ);

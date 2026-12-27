@@ -2,7 +2,7 @@
    Regla: ninguno se juega como otro. Cada uno trae su "modo", que sale de lo que esa persona dejó a medias (reglas en js/juego/pendientes-modos.js), y quien lo entiende puede cerrarlo sin pelear o peleando mucho menos.
      la: la cosa, con su artículo · sinLugar: la regla ya dice adónde ir
      puerta: [x, z, cómo se ve la entrada desde afuera], a pie y mirada en capturas; se dice al llegar (tabPuerta, tablero.js). Lo usan también los encargos y las misiones de la base
-     regla: qué hay que hacer, en una frase (el aviso al recogerlo y el tablero) · cosa: lo que se ve y se lleva (pendientes-cosas.js) · prop: el mueble donde está o donde queda · al: otro mueble al lado, corrido x m · en: [x, alto (null: encima), z, inclinación, tamaño] de la cosa en el mueble
+     regla: qué hay que hacer, en una frase (el aviso al recogerlo y el tablero) · cosa: lo que se ve y se lleva (pendientes-cosas.js) · prop: el mueble donde está o donde queda · al: otro mueble al lado, corrido x m · junto: lo que hay al lado y choca, como en config-piezas.js (el maniquí de Marta) · en: [x, alto (null: encima), z, inclinación, tamaño] de la cosa en el mueble
    Los puntos salen del mapa real: que se llegue a pie, se vean y no estén metidos en un muro lo revisa tests/zonas.js. Script clásico: va después de config-volver.js. */
 "use strict";
 CONFIG.volver.pendiente={
@@ -72,7 +72,7 @@ CONFIG.volver.pendiente={
         pide:"Marta Ibáñez cosía por encargo. Le quedaba un vestido por entregar, y nunca entregó tarde.",
         deja:{nombre:"VESTIDO TERMINADO",lugar:"la lavandería",puerta:[85.9,102.2,"Es la casita de muro descascarado, con la puerta café."],prop:"maletas",x:86.69,y:0.15,z:102.49,giro:0},
         halla:"Está planchado y con el nombre prendido. Era para un sábado. Lo esperaban en la tienda de ropa, al poniente de la plaza.",
-        iba:{nombre:"ENTREGAR EL VESTIDO",lugar:"la tienda de ropa",puerta:[-24.6,-110.8,"Es el local donde dice ROPA, frente a la baranda."],prop:"silla",x:-25.14,y:0.15,z:-115.04,giro:-1.57},
+        iba:{nombre:"ENTREGAR EL VESTIDO",lugar:"la tienda de ropa",puerta:[-24.6,-110.8,"Es el local donde dice ROPA, frente a la baranda."],prop:"silla",junto:{a:-0.62,b:0.1,caja:[0.38,1.5,0.38]},x:-25.14,y:0.15,z:-115.04,giro:-1.57},
         fin:"Entregado. En el papel decía: pagado, no cobrar de nuevo."},
       {id:"camilo",nombre:"Camilo Rojas",oficio:"fotógrafo",da:{disco:2,circuit:6},
         modo:"cual",la:"la foto del elenco",cosa:"foto",espejos:[{x:60.76,y:0.2,z:-187.04,giro:3.14},{x:57.96,y:0.2,z:-187.04,giro:3.14},{x:55.16,y:0.2,z:-187.04,giro:3.14}],
@@ -96,7 +96,7 @@ CONFIG.volver.pendiente={
         pide:"A Gladys Araya la culparon de una caja que no cuadraba. Volvió de noche a contarla de nuevo.",
         deja:{nombre:"CAJA DE VENTAS",lugar:"la joyería",puerta:[-11.9,-68,"Se entra al mall chico desde la calle, entre las carpas azules."],prop:"cajon",x:-29.1,y:0.15,z:-78,giro:1.57},
         halla:"La cuenta está bien hecha. Falta juntar la plata que se cayó. El que la acusó trabajaba en el banco, en la bóveda.",
-        iba:{nombre:"DEJAR LA CUENTA",lugar:"la bóveda del banco",prop:"mesita",x:213.49,y:0.15,z:-130.47,giro:0},
+        iba:{nombre:"DEJAR LA CUENTA",lugar:"la bóveda del banco",prop:"escritorio",x:213.44,y:0.15,z:-130.36,giro:0},
         fin:"La cuenta quedó arriba del escritorio, a la vista. No faltaba un peso."},
       {id:"patricio",nombre:"Patricio Leiva",oficio:"carpintero",da:{herram:1,scrap:14},
         modo:"arma",la:"los barrotes de la cuna",cosa:"barrotes",
