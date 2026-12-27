@@ -89,7 +89,7 @@ const prueba = (n, r) => { if (!r.ok) fallas++; console.log(`${r.ok ? '✔' : '�
       const r = { mal: [] }; setFP(true); pone(); cam.pitch = 0.1;
       for (const id of ['fusil', 'subfusil', 'pistol', 'carabina', 'clavadora']) for (const conBala of [false, true]) {
         empunar(id, true); corre(30); const D = ARMAS[id].recarga, n0 = CAEN.length, K = fpBrazos.K; let prev = null, salto = 0, dp = 9, t = 0; AR.rec = { t: 0, dur: D, tope: 5, conBala };
-        corre(Math.ceil(D * 60) + 25, () => { if (AR.rec) t++; K.player.updateMatrixWorld(true); fpArma.g.updateWorldMatrix(true, true); const h = fpArma.g.worldToLocal(K.armL.wr.localToWorld(K.agI.clone())); if (prev) salto = Math.max(salto, h.distanceTo(prev)); prev = h; const P = REC_PAL[id]; if (P && RV.pal > 0.95) dp = Math.min(dp, h.distanceTo(new THREE.Vector3(P[0], P[1], P[2]))); });
+        corre(Math.ceil(D * 60) + 25, () => { if (AR.rec) t++; K.player.updateMatrixWorld(true); fpArma.g.updateWorldMatrix(true, true); const h = fpArma.g.worldToLocal(K.armL.wr.localToWorld(K.agI.clone())); if (prev) salto = Math.max(salto, h.distanceTo(prev)); prev = h; const P = RV.toma?.tira?.fp; if (P && RV.pal > 0.95) dp = Math.min(dp, h.distanceTo(P.p)); });
         AR.rec = null; const c = fpArma.g.userData.piezas.cargador;
         if (CAEN.length - n0 !== (conBala ? 0 : 1) || salto > 0.09 || (!!REC_PAL[id] && !conBala) !== dp < 0.08 || !c.visible || RV.mano > 0.01 || Math.abs(t / 60 - D) > 0.05) r.mal.push([id, conBala, CAEN.length - n0, +salto.toFixed(3), +dp.toFixed(3), c.visible, t]); }
       // lo vacío queda apoyado en el suelo, no flotando ni enterrado, y se limpia solo

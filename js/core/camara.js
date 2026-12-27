@@ -82,7 +82,7 @@ function updFpArma(dt,hv){
   retroVista(g,a,hv,I.tipo==="dos"); // retroceso, respiración, pasos y giros (js/juego/retroceso.js)
   ARMAS3D.tensar(g,armaCargada()>0);
   // los brazos del personaje con las manos puestas en el arma (personajes-agarre.js); sin modelo de agarre quedan las manos sueltas de antes
-  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,Math.max(AR.golpeT,AR.carga),a));manoCerrojo(g);gestoManos(fpBrazos.K,true);habManoFP(fpBrazos.K,dt);tocaManos(fpBrazos.K,true);
+  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,Math.max(AR.golpeT,AR.carga),a));recBala(fpBrazos.K,g,RV);manoCerrojo(g);gestoManos(fpBrazos.K,true);habManoFP(fpBrazos.K,dt);tocaManos(fpBrazos.K,true);
 }
 scene.add(camera);
 function setFP(v){
