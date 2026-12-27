@@ -55,6 +55,7 @@ function linArma(){
   const r=LINP.radio=new THREE.Group(),neg=conMat(0x23282a);pon(caja(0.1,0.24,0.06),neg,0,0.12,0,0,0,0,r);pon(new THREE.CylinderGeometry(0.008,0.012,0.22,8),neg,0.035,0.34,0,0,0,0,r);pon(caja(0.075,0.07,0.004),conMat(0x4a4f48),0,0.16,-0.031,0,0,0,r);
   LINP.led=pon(new THREE.SphereGeometry(0.009,8,8),new THREE.MeshBasicMaterial({color:0xff5030}),-0.03,0.225,-0.03,0,0,0,r);const l=glow(0xff7040,0.5,0.5,0.5);l.position.set(-0.03,0.24,-0.05);r.add(l);
   r.position.set(LIN_.radio.x,LIN_.radio.y,LIN_.radio.z);r.rotation.set(0,0.6,0.1);g.add(r);
+  juntarGrupo(g,[LINP.pal,LINP.nudo,...LINP.atado,r,...LINP.foco.map(f=>f.b),...LINP.caja.flatMap(c=>[c.L,c.R,c.nudo]),LINP.hilo.a,LINP.hilo.b]);
   scene.add(g);return g;
 }
 // junta geometrías con índice en una sola

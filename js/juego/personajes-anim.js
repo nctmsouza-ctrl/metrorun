@@ -278,7 +278,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   actitud(s,hv,K);parkourPose(s,hv,K);
   brazosArma(s,hv,K);
   TJ.spRZ+=-s.bank*0.8-TJ.hipsRZ*0.6;TJ.chRZ+=-s.bank*0.4-TJ.hipsRZ*0.3;TJ.hdRZ=s.bank*0.5;
-  TJ.wrL=-0.2*TJ.elL;TJ.wrR=TJ.wrR||-0.2*TJ.elR;TJ.nkRX=-TJ.hdRX*0.3;
+  TJ.wrL=-0.2*TJ.elL;TJ.wrR=TJ.wrR||-0.2*TJ.elR;TJ.nkRX=-TJ.hdRX*0.3-cuelloRueda(s);
   // balanceo secundario (mochila, botiquín de cadera, abrigo/falda y antena con inercia de zancada, giro y salto)
   {const spW=clamp(hv/8.5,0,1.35),ph2=s.phase*2,vyLag=air?clamp(-s.vy*0.032,-0.28,0.34):0;
    const accLag=clamp((s.acc||0)*0.008,-0.16,0.22),turnLag=clamp((s.turnV||0)*0.055,-0.28,0.28);
@@ -299,7 +299,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   K.seco=R.on?Math.min(1,(K.seco||0)+dt/0.18):0;
   const sg=K.sigW||0,kl=R.on||!sg?1-Math.exp(-lerp(48,400,K.seco*K.seco*(R.g||0))*dt):1-Math.exp(-160*sg*dt-24*dt),kb=1-Math.exp(-lerp(48,90,K.seco)*dt);
   for(const n of JN){
-    const kk=(R.on||sg>0.5)&&PIERNA.has(n)?kl:R.on&&BRAZO.has(n)?kb:(n==="packX"||n==="packZ"||n==="kitX"||n==="kitZ"||n==="coatX"||n==="coatZ"||n==="antX"||n==="antZ")?ks:k;
+    const kk=K.imp?.w>0.02&&(PIERNA.has(n)||n==="spRX"||n==="chRX"||n==="hdRX")?Math.max(k,1-Math.exp(-90*K.imp.w*dt)):(R.on||sg>0.5)&&PIERNA.has(n)?kl:R.on&&BRAZO.has(n)?kb:(n==="packX"||n==="packZ"||n==="kitX"||n==="kitZ"||n==="coatX"||n==="coatZ"||n==="antX"||n==="antZ")?ks:k;
     CJ[n]+=(TJ[n]-CJ[n])*kk;
   }
   const C=CJ;
@@ -322,6 +322,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   antG.rotation.set(C.antX,0,C.antZ);
   const lh=(th,kn)=>16*V*Math.cos(th)+15*V*Math.cos(th-kn)+4*V;
   let target=(!air)?Math.max(lh(C.thLX+C.hipsRX,C.knL),lh(C.thRX+C.hipsRX,C.knR))+C.bob-(1-Math.cos(C.hipsRZ))*35*V*1.1:H0;
+  if(air&&K.imp?.piso>0)target=lerp(H0,Math.max(lh(C.thLX,C.knL),lh(C.thRX,C.knR)),K.imp.piso); // el despegue parte agachado
   if(R.on){ // corriendo: la altura del paso, menos lo que bajen a la pierna de apoyo las demás posturas (agacharse, cortar, frenar)
     const q=R.fL<R.dur?lh(C.thLX+C.hipsRX,C.knL)-lh(R.L.th,R.L.kn):R.fR<R.dur?lh(C.thRX+C.hipsRX,C.knR)-lh(R.R.th,R.R.kn):K.baja||0;
     K.baja=(K.baja||0)+(clamp(q,-0.2,0)-(K.baja||0))*(1-Math.exp(-25*dt));
@@ -330,8 +331,8 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   if(sg>0)target=lerp(target,K.sigPaso.y-0.15*crouch,sg);
   if(K.reW>0)target=lerp(target,20.1*V,K.reW);
   target=deslizaAlto(K,target);
-  K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):lerp(30,90,sg))*dt));hips.position.y=K.hipY;
-  const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv;
+  K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):K.imp?.w>0?90:lerp(30,90,sg))*dt));hips.position.y=K.hipY;
+  const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv-impulsoBaja(s,K);
   if(s.flipT>0){
     if(!enRed)s.flipT-=dt; // en red lo descuenta redPaso
     const pr=vueltaVa(s);
@@ -340,9 +341,9 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
       flipG.rotation.z=-s.jside*pr*Math.PI*2;
     }else{
       flipG.rotation.z=0;
-      flipG.rotation.x=-s.flipDir*pr*Math.PI*2;
+      flipG.rotation.x=-s.flipDir*pr*Math.PI*2;hombroRueda(s,K);
     }
-  }else{flipG.rotation.x=0;
+  }else{flipG.rotation.x=flipG.rotation.y=0;
   flipG.rotation.z=0;
   }
 }
@@ -400,6 +401,7 @@ function correBrazos(hv,s,K){if(s&&s.sliding)return 1;const b=CONFIG.carrera.bra
 function brazosArma(s,hv,K){
   const TJ=K.TJ,I=K.arma&&ARMAS3D.INFO[K.arma];
   if(K.bulto){K.apuntaT=K.llevaT=0;TJ.chRY*=0.3;TJ.hipsRX*=0.35;TJ.spRX*=0.35;TJ.chRX=TJ.chRX*0.35+0.06;return;} // con un bulto en las manos: el tronco firme y algo hacia atrás (personajes-carga.js)
+  K.ruedaT=I&&I.tipo==="dos"&&!K.libre&&s.flipT>0&&s.onGround?1:0;if(K.ruedaT){K.apuntaT=0;K.llevaT=1;return;} // rodando no suelta el arma larga: la abraza
   if(!I||K.libre||s.trepa!=null||s.flipT>0||s.dashT>0||(s.wallTouch&&!s.onGround)){K.apuntaT=0;K.llevaT=0;return;}
   const alza=clamp(K.alza||0,-0.9,0.9),r=K.recargando||0;
   K.apuntaT=(s.aimT>0||K.carga)&&I.tipo!=="golpe"&&!r?1:0;
@@ -434,7 +436,7 @@ function poseArma(s,hv,dt,K){
   const k=1-Math.exp(-18*dt);
   if(s.trepa!=null||!K.bulto&&(K.caeW>0.2||K.reW>0.2)){if(K.gunM)K.gunM.visible=false;K.sinArma=true;if(s.trepa!=null)MANOS.pide(K,0,"puno",0.8);else if(!K.para)tirMiembros(s,hv,dt,K);return;} // trepando, las manos van en la escala
   if(K.libre){if(K.gunM)K.gunM.visible=false;K.sinArma=true;return;} // las manos sueltas, sin arma: escenas
-  if(K.sinArma){K.sinArma=false;if(K.gunM)K.gunM.visible=!K.bulto;}
+  if(K.sinArma){K.sinArma=false;if(K.gunM)K.gunM.visible=!K.bulto;armaSaca(K);}
   if(poseBulto(K,k)||!I)return;
   K.apuntaW=(K.apuntaW||0)+((K.apuntaT||0)-(K.apuntaW||0))*k;
   K.llevaW=(K.llevaW||0)+((K.llevaT||0)-(K.llevaW||0))*k;
@@ -442,7 +444,7 @@ function poseArma(s,hv,dt,K){
   _qA.copy(K.hips.quaternion).multiply(K.spine.quaternion).multiply(K.chest.quaternion).multiply(K.armR.sh.quaternion)
     .multiply(K.armR.el.quaternion).multiply(K.armR.wr.quaternion).conjugate();
   if(K.ag){ // poseArmaIK cruza el arma al pecho entre 7,5 y 9,5 m/s: se le pasa esa rapidez según correBrazos
-    const c=s.onGround?correBrazos(hv,s,K):0,A=K.armL,q=_izq;q[0].copy(A.sh.quaternion);q[1].copy(A.el.quaternion);q[2].copy(A.wr.quaternion);
+    K.ruedaW=(K.ruedaW||0)+((K.ruedaT||0)-(K.ruedaW||0))*(1-Math.exp(-(K.ruedaT?30:12)*dt));const c=s.onGround?correBrazos(hv,s,K)*(1-K.ruedaW):0,A=K.armL,q=_izq;q[0].copy(A.sh.quaternion);q[1].copy(A.el.quaternion);q[2].copy(A.wr.quaternion);
     poseArmaIK(s,7.5+2*c,dt,K,I,k);
     // arma larga corriendo (menos la ballesta, cuyas palas estorban): la izquierda suelta el guardamano y vuelve a su braceo; al apuntar o recargar, la toma de inmediato
     _izq[0].premultiply(_qB.setFromAxisAngle(_ejeZ,-0.16*c)); // el brazo que bracea, algo más abierto

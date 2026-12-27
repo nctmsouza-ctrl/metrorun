@@ -74,7 +74,7 @@ function contactoLampara(esc,x,y,z,sale){let mejor=0,suma=0;
   return mejor>0?mejor/suma*clamp(mejor/CTO.lamparaPlena,0,1):0;}
 const CTO_LAM=new WeakMap(); // sombra de lámpara de cada cuerpo: pasa de una lámpara a otra de a poco
 function contactoCuerpos(esc,dt){const U=matAO.uniforms,O=camera.getWorldPosition(_ctL).clone(),L=[];
-  const suma=(h,g)=>{if(!contactoVisible(g,esc))return;const e=g.matrixWorld.elements,d=Math.hypot(e[12]-O.x,e[13]-O.y,e[14]-O.z);if(d<CTO.verCuerpos)L.push({h,g,d});};
+  const suma=(h,g)=>{if(g.cvAusente||!contactoVisible(g,esc))return;const e=g.matrixWorld.elements,d=Math.hypot(e[12]-O.x,e[13]-O.y,e[14]-O.z);if(d<CTO.verCuerpos)L.push({h,g,d});};
   for(let i=CUERPOS.length;i--;){const K=CUERPOS[i].deref();if(!K)CUERPOS.splice(i,1);else if(K!==fpBrazos.K)suma(K,K.player);}
   L.sort((a,b)=>a.d-b.d);const tope=L.length>CTO_MAX?L[CTO_MAX].d:CTO.verCuerpos;let n=0;
   for(const {h:K,g,d} of L.slice(0,CTO_MAX)){const p=[K.legL.to,K.legR.to,K.hips,K.chest,K.head],r=CTO.radios;let bajo=1e9,s=g.matrixWorld.getMaxScaleOnAxis();

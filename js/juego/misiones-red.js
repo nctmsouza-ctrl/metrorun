@@ -31,6 +31,7 @@ function redMisiones(mi,me){
   if(mi.resc)rescRed(mi.resc);
   if(mi.zona){if(mi.zona.z?.e===1)mi.zona.z.j=misMio(mi.zona.z.j);Object.assign(ZONV.p,mi.zona);}
   if(mi.pend){const q=mi.pend;q.j=misMio(q.j);if(q.k&&q.k.j!==undefined)q.k.j=misMio(q.k.j);Object.assign(PENV.p,q);}
+  if(mi.enca)encRed(mi.enca);
   if(mi.conductor)conRed(mi.conductor);
   if(mi.intro)introRed(mi.intro);
   if(mi.filtro)filRed(mi.filtro);
@@ -47,6 +48,7 @@ function misionSuceso(m,e){
   if(m==="resc"){rescSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="zona"){zonaSuceso({...e,mio:e.j===red.id});return;}
   if(m==="pend"){pendSuceso({...e,mio:e.j===red.id});return;}
+  if(m==="enca"){encSuceso({...e,mio:e.j===red.id});return;}
   if(m==="conductor"){conSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="senal"){senSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="linea"){linSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}

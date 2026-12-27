@@ -11,10 +11,9 @@ function salidaNueva(){SAL.t=0;SALIDA.hidden=TRIUNFO.hidden=true;SAL.metas=[];SA
 const salLlevo=id=>(ciclo.alijo.stock[id]||0)+backpack.quantity(id);
 // cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco
 const salCuesta=id=>1/(CONFIG.inventario.piezas[id]?.[2]||1);
-// las mejoras que ya se podrían pagar y los encargos, de lo más cercano a lo más lejano: {nombre, pide, falta:{id: n}, k}
+// las mejoras que ya se podrían pagar, de lo más cercano a lo más lejano: {nombre, pide, falta:{id: n}, k}
 function metasLista(){
   const A=ciclo.alijo,L=alijoMejoras().filter(m=>!m.nota).map(m=>({nombre:m.nombre.split(" · ")[0],pide:m.cost}));
-  for(const o of A.gente||[]){const q=encargoDe(A,o);if(q)L.push({nombre:"Encargo de "+OFI_[o].nombre,pide:q.pide});}
   for(const m of L){m.falta=Object.fromEntries(Object.entries(m.pide).map(([id,n])=>[id,n-salLlevo(id)]).filter(q=>q[1]>0));m.k=Object.entries(m.falta).reduce((t,[id,n])=>t+n*salCuesta(id),0);}
   return L.sort((a,b)=>a.k-b.k);
 }
@@ -76,10 +75,11 @@ function salTrae(antes){
 function salMod(id){
   for(const a of Object.keys(TAL_.dura))if(backpack.quantity(a))for(const k in TAL_.mods)if(TAL_.mods[k].cuesta[id]&&modSirve(ciclo.alijo,ARMI,a,k))return{nombre:TAL_.mods[k].nombre.split(":")[0]+" para tu "+ARMAS[a].nombre.split(/ de | \d| cal| \./)[0].toLowerCase(),pide:TAL_.mods[k].cuesta};
 }
-const salDonde=t=>/^Encargo de/.test(t)?": habla con "+t.slice(11):/ para tu /.test(t)?": taller":": alijo";
+const salDonde=t=>/ para tu /.test(t)?": taller":": alijo";
 function salSirve(id){
   const m=SAL.metas.find(m=>m.pide[id])||hayOficio(ciclo.alijo,"mecanico")&&salMod(id);
-  return m?[m.nombre.replace(/ de \d.*/," más grande"),Object.keys(m.pide).every(k=>salLlevo(k)>=m.pide[k])?"Ya alcanza"+salDonde(m.nombre):Math.min(salLlevo(id),m.pide[id])+" de "+m.pide[id]]:[backpack.items[id].name,"Al alijo"];
+  const para=m&&m.nombre.replace(/^(\S+) de \d.*/,(t,a)=>(a==="Alijo"?"un ":"una ")+a.toLowerCase()+" más grande"),y=m&&salLlevo(id)>=m.pide[id];
+  return[backpack.items[id].name,!m?"Al alijo":Object.keys(m.pide).every(k=>salLlevo(k)>=m.pide[k])?"Ya alcanza"+salDonde(m.nombre):(y?"Completo":salLlevo(id)+" de "+m.pide[id])+" para "+para.replace(/^Encargo/,"el encargo")];
 }
 // lo próximo del traje; la ropa, solo si queda cerca: una meta a veinte niveles desanima
 const salTraje=()=>{const k=habProxima(prog.voc,nivelTraje());if(k&&prog.trajes[prog.voc])return HAB[prog.voc][k].nombre+" con el traje en nivel "+HAB.nivel[k];const n=CONFIG.trajes.niveles.find(n=>n>nivelTraje());return n&&n-nivelTraje()<=VOL_.cierre.cerca?"Ropa nueva con el traje en nivel "+n:"";};
@@ -95,7 +95,7 @@ function salidaMuestra(d){
   const via=n("div","","via"),i=n("i"),pc=x=>clamp(x*100,0,100)+"%",va=pc(prog.xp/need(prog.lvl));i.style.width=va;via.append(i,n("b",prog.lvl),n("b",prog.lvl+1));
   i.animate([{width:subio?"0%":pc((prog.xp-d.xp-d.bono)/need(prog.lvl))},{width:va}],{duration:1300,delay:500,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"});
   if(subio&&/^NIVEL/.test(toastEl.textContent))toastT=Math.min(toastT,0.1); // ya lo dice el cierre, en grande
-  TRIUNFO.replaceChildren(n("small","De vuelta en PM-01 · "+min+" min"),n("h2",subio?"Nivel "+prog.lvl:gana),via,n("span",subio?gana+" · +"+CJ_.vidaPorNivel*(prog.lvl-d.lvl)+" de vida · faltan "+falta+" para el nivel "+(prog.lvl+1):"Faltan "+falta+" para el nivel "+(prog.lvl+1)+": +"+CJ_.vidaPorNivel+" de vida"));
+  TRIUNFO.replaceChildren(n("small","De vuelta en PM-01 · "+min+" min"),n("h2",subio?"Nivel "+prog.lvl:gana),via,...(subio?[n("span",gana+" · +"+CJ_.vidaPorNivel*(prog.lvl-d.lvl)+" de vida")]:[]),n("span","A "+falta+" XP, nivel "+(prog.lvl+1)+": +"+CJ_.vidaPorNivel+" de vida y golpeas más fuerte"));
   if(salTraje())TRIUNFO.append(n("small",salTraje()));
   if(d.trae.length)TRIUNFO.append(cosas(d.trae,"",salSirve));
   if(subio)[392,494,588,784].forEach((f,k)=>audLuego(()=>tone(f,f,0.5+k*0.15,"triangle",0.045),k*130));
@@ -104,19 +104,19 @@ function salidaMuestra(d){
   if(dt>=0){
     const g=n("article"),da=datoDa(ciclo.alijo,d.r);
     const D=datoDe(ciclo.alijo),[p,...L2]=Object.entries(da),f=n("div","","foto");f.style.backgroundImage="url(img/datos/"+D.id+".webp)";f.append(n("small","El dato de Rubén"),n("h4",datoPremio()),cosas([p])); // el lugar y, encima, el premio
-    g.append(f,cosas(L2),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+Math.round(Math.hypot(CAJAS[dt].x-RESC_PM.x,CAJAS[dt].z-RESC_PM.z)/10)*10+" m"),n("small",D.cuida?"Lo cuidan "+D.cuida+" Pesadillas":"Nadie sabe qué lo cuida"));L.push(g);
+    g.append(f,cosas(L2),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+datoMetros(CAJAS[dt])+" m"),n("small",D.cuida?"Lo cuidan "+D.cuida+" Pesadillas":"Nadie sabe qué lo cuida"));L.push(g);
   }
   // la racha, a palotes como en el muro del baúl: cuántas van y qué dan
   const pal=n("p","","palotes"),q=n("span",d.r>1?d.r+" salidas seguidas":"Volviste entero");
-  for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));q.append(n("small","Tu regalo espera en el baúl"));pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));
+  for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));{const g=n("small","Al salir, en el baúl: ");g.append(n("strong",nombreDe(rachaDa(d.r)||{})));q.append(g);};pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));
   if(ya)L.push(n("p","Ya alcanza: "+ya.nombre));
-  else if(m&&!d.trae.some(([id])=>M.some(m=>m.pide[id]))){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre.replace(/^Encargo/,"el encargo")+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
+  else if(m&&!d.trae.some(([id])=>M.some(m=>m.pide[id]))){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
   L.push(pal);
   SALIDA.replaceChildren(...L);SALIDA.hidden=true;TRIUNFO.hidden=false;SAL.t=VOL_.cierre.dura;
 }
 // un cuadro (lo llama el bucle)
 function updSalida(dt){
-  if(!started||!ciclo.on)return;updReservas();
+  if(!started||!ciclo.on)return;updReservas();updHoja();
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
   if(!TRIUNFO.hidden&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){TRIUNFO.hidden=true;SALIDA.hidden=false;datoDice();} // Rubén habla del dato justo cuando aparece
   if(SAL.t>0&&!paused&&((SAL.t-=dt)<=0||ciclo.fuera)){SAL.t=0;SALIDA.hidden=TRIUNFO.hidden=true;}
