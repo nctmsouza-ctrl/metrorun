@@ -41,16 +41,16 @@ prueba('arieteAlCerrarLosTres', `const cierraYMira = n => { limpia(); const L = 
 prueba('alejarseCorta', `limpia(); const q = C.fusibles[0]; va(q.x, q.z, C.techo); avanzadaUsar(A, J, 'fusible', q.id); pasa(1); va(q.x + 5, q.z, C.techo); const L = pasa(5); return { ok: L.includes('corta') && !A.hechos[q.id] && A.fase === 0, L };`);
 
 // cada cortina baja recién cuando se hacen las letras, choca para todos, por arriba se ve y se dispara, y se levanta desde los dos lados
-prueba('cortinaFrenaATodos', `const R = {}; for (const q of C.accesos) { limpia(); const Q = COR_Q[q.id], c = A.accesos.find(c => c.q.id === q.id), t = Q.agarra[0], en = (d, y) => corPunto(Q, t, COR_D + d, y), pasa1 = () => { const p = en(-2); va(p.x, p.z, 0.17); J.st.onGround = true; J.cam.yaw = Math.atan2(-Q.n[0], -Q.n[1]); for (let f = 0; f < 90; f++) physics(1 / 60, { ix: 0, iz: 1, jumpPressed: f === 12, jumpHeld: f > 11 }); return corDonde(Q, J.st.x, J.st.z).d; };
+prueba('cortinaFrenaATodos', `const R = {}; for (const q of C.accesos) { limpia(); const Q = CTN_Q[q.id], c = A.accesos.find(c => c.q.id === q.id), t = Q.agarra[0], en = (d, y) => ctnPunto(Q, t, CTN_D + d, y), pasa1 = () => { const p = en(-2); va(p.x, p.z, 0.17); J.st.onGround = true; J.cam.yaw = Math.atan2(-Q.n[0], -Q.n[1]); for (let f = 0; f < 90; f++) physics(1 / 60, { ix: 0, iz: 1, jumpPressed: f === 12, jumpHeld: f > 11 }); return ctnDonde(Q, J.st.x, J.st.z).d; };
     const libre = pasa1(); let p = en(-1); va(p.x, p.z); avanzadaUsar(A, J, 'acceso', q.id); A.ola = 999; pasa(1.6); const quieta = c.baja; cierra(q); const frena = pasa1(), choca = c.cajas.every(b => b.y1 > b.y0), reja = c.cajas.some(b => b.reja), abre = [];
     for (const d of [-0.8, 0.8]) { c.vida = C.accesoVida; c.baja = 1; avzCaja(c); p = en(d); va(p.x, p.z); pasa(1.6); avanzadaUsar(A, J, 'levanta', q.id); pasa(4); abre.push(c.vida === 0 && c.baja === 0); }
     R[q.id] = { libre, quieta, frena, choca, reja, abre }; }
-  return { ok: Object.values(R).every(r => r.libre > 1 && r.quieta < 0.05 && r.frena < COR_D && r.choca && r.reja && r.abre.every(Boolean)), R };`);
+  return { ok: Object.values(R).every(r => r.libre > 1 && r.quieta < 0.05 && r.frena < CTN_D && r.choca && r.reja && r.abre.every(Boolean)), R };`);
 
 // a medio bajar, soltarla la devuelve arriba; y quien la baja termina parado frente a ella, no encima
-prueba('cortinaSuelta', `limpia(); const q = C.accesos[0], c = A.accesos[0], Q = COR_Q[q.id], p = corPunto(Q, Q.agarra[0], -0.8); va(p.x, p.z); A.ola = 999; avanzadaUsar(A, J, 'acceso', q.id); pasa(1.6); const w = A.trabajos.get(J.id); for (let k = 0; k < 2; k++) avanzadaTecla(A, J, w.juego.sec[w.juego.n]); pasa(1); const media = c.baja, tira = corTiran(A).length;
-  va(p.x, p.z - 6); pasa(0.2); const nadie = corTiran(A).length; pasa(3); const sube = c.baja; va(p.x, p.z); cierra(q); const d = corDonde(Q, J.st.x, J.st.z).d - COR_D;
-  return { ok: media > 0.1 && media < 0.9 && tira === 1 && nadie === 0 && sube === 0 && c.vida === C.accesoVida && c.baja === 1 && Math.abs(d + COR_.lejos) < 0.1, media, tira, nadie, sube, d };`);
+prueba('cortinaSuelta', `limpia(); const q = C.accesos[0], c = A.accesos[0], Q = CTN_Q[q.id], p = ctnPunto(Q, Q.agarra[0], -0.8); va(p.x, p.z); A.ola = 999; avanzadaUsar(A, J, 'acceso', q.id); pasa(1.6); const w = A.trabajos.get(J.id); for (let k = 0; k < 2; k++) avanzadaTecla(A, J, w.juego.sec[w.juego.n]); pasa(1); const media = c.baja, tira = ctnTiran(A).length;
+  va(p.x, p.z - 6); pasa(0.2); const nadie = ctnTiran(A).length; pasa(3); const sube = c.baja; va(p.x, p.z); cierra(q); const d = ctnDonde(Q, J.st.x, J.st.z).d - CTN_D;
+  return { ok: media > 0.1 && media < 0.9 && tira === 1 && nadie === 0 && sube === 0 && c.vida === C.accesoVida && c.baja === 1 && Math.abs(d + CTN_.lejos) < 0.1, media, tira, nadie, sube, d };`);
 
 prueba('hordaRompeYEntra', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); cierra(q); va(C.tablero.x, C.tablero.z + 1);
   const c = A.accesos[0]; for (let i = 0; i < 6; i++) { const e = spawnZombieAt('apretados', q.sale.x + i % 3 * 1.6 - 1.6, q.sale.z + (i > 2 ? 1.5 : 0), { lvl: 3, forzar: true }); if (e) { e.ola = 'torre'; e.acceso = c; e.home = { x: q.x, z: q.z }; e.leash = 70; } }

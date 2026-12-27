@@ -18,7 +18,7 @@ _agrega("clavadora","cargador",(x,y,z)=>y<-0.03&&z<-0.045);
 const _tram=(t,a,d)=>_suave((t-a)/d);
 // golpe de cada paso en las manos: 0 saca · 1 mete · 2 cierra
 function recGolpe(k){
-  const M=RCFG.modelo;
+  const M=RCFG.modelo;accRecarga(CUERPO,k);
   if(k===1){muelleGolpe(RT.y,0.011*M);muelleGolpe(RT.rx,0.045*M);muelleGolpe(RT.rz,0.02*M);}
   else if(k===2){muelleGolpe(RT.z,0.012*M);muelleGolpe(RT.rx,0.03*M);muelleGolpe(RT.rz,-0.035*M);}
   else{muelleGolpe(RT.rx,-0.018*M);muelleGolpe(RT.rz,0.03*M);}
@@ -73,6 +73,12 @@ function recCae(E){
   const y=cam.yaw,l=E.lanza;CAEN.push({G,t:0,piso:st.onGround?st.y:groundYAt(st.x,st.z,st.y),alto:t.x/2+0.002,v:[st.vx*0.8-Math.cos(y)*l,-0.3+l*0.5,st.vz*0.8+Math.sin(y)*l],w:3+l*4,quieto:false});
   if(CAEN.length>REC_.quedan)CAEN.shift().G.removeFromParent();
 }
+// deja caer una copia de algo que estaba en la mano. alto: a cuánto del suelo queda su centro · l: con qué fuerza lo bota a la izquierda
+function recSuelta(o,alto,l){
+  o.updateWorldMatrix(true,true);const G=o.clone();o.matrixWorld.decompose(G.position,G.quaternion,G.scale);G.visible=true;(player.parent||scene).add(G);
+  const y=cam.yaw;CAEN.push({G,t:0,piso:st.onGround?st.y:groundYAt(st.x,st.z,st.y),alto,v:[st.vx*0.8-Math.cos(y)*l,0.4,st.vz*0.8+Math.sin(y)*l],w:9,quieto:false});
+  if(CAEN.length>REC_.quedan)CAEN.shift().G.removeFromParent();
+}
 function recCaen(dt){
   for(let i=CAEN.length-1;i>=0;i--){
     const c=CAEN[i],p=c.G.position;c.t+=dt;if(c.t>REC_.dura){c.G.removeFromParent();CAEN.splice(i,1);continue;}
@@ -116,5 +122,5 @@ function recPiezas(g){
     p.tambor.rotation.z=s;p.tambor.position.x=cx+Math.sin(s)*0.047;p.tambor.position.y=cy-Math.cos(s)*0.047;
   }else if(p.tambor)p.tambor.position.z=0;
   const c=_cartucho(g,id),A=ARMAS3D.agarre(id);
-  if(c){c.visible=!!AR.rec&&RV.trae;if(c.visible)c.position.copy(_recargaMano(A,A.c||[0,0,0],1,_recV));}
+  if(c){c.visible=!!AR.rec&&RV.trae&&RV.mano>0.6;if(c.visible)c.position.copy(_recargaMano(A,A.c||[0,0,0],1,_recV));}
 }

@@ -81,7 +81,8 @@ const prueba = (n, r) => { if (!r.ok) fallas++; console.log(`${r.ok ? 'âœ”' : 'â
       gestoPide('medkit'); corre(40); const iba = GES.id; AR.rec = { t: 0, dur: 2.1, tope: 30, conBala: true }; corre(15); r.corta = iba === 'medkit' && !GES.id && GES.v < 0.05; AR.rec = null;
       gestoPide('medkit'); AR.rec = { t: 0, dur: 9, tope: 30, conBala: true }; corre(200); r.caduca = !GES.id && !GES.pide; AR.rec = null; corre(30);
       setFP(false); corre(10); gestoPide('medkit'); corre(51); r.tercera = GES.id === 'medkit' && _ge.m.K === CUERPO && _ge.m.falta < 0.03; corre(90);
-      return { ok: r.alTiro && r.inyector > 0.2 && r.llega < 0.02 && r.termina && r.venda > 0.8 && r.queda && r.seVa && r.corta && r.caduca && r.tercera, ...r };
+      { const n = CAEN.length; gestoPide('medkit'); let sube = -9, baja = 9; for (let i = 0; i < 80; i++) { corre(1); const y = CUERPO.armL.wr.getWorldPosition(new THREE.Vector3()).y - CUERPO.chest.getWorldPosition(new THREE.Vector3()).y; if (i < 34) sube = Math.max(sube, y); else if (i < 55) baja = Math.min(baja, y); } corre(20); r.pierna = [+sube.toFixed(2), +baja.toFixed(2), CAEN.length - n]; CAEN.splice(0).forEach(c => c.G.removeFromParent()); r.enPierna = sube > 0.05 && baja < -0.2 && r.pierna[2] === 1; }
+      return { ok: r.alTiro && r.inyector > 0.2 && r.llega < 0.02 && r.termina && r.venda > 0.8 && r.queda && r.seVa && r.corta && r.caduca && r.tercera && r.enPierna, ...r };
     }));
 
     prueba('recargar', await p.evaluate(() => {

@@ -87,7 +87,7 @@ const luzPide=()=>["voto","cortina"].includes(luzPrueba());
 function luzProbar(){
   if(enRed||!started)return;
   const a=AVZ.a,C=AVZ.C;avanzadaCalmar(a);
-  if(luzPrueba()==="cortina"){for(const q of [...C.fusibles,...C.baterias])a.hechos[q.id]=true;const Q=COR_Q.sur,p=corPunto(Q,Q.agarra[0],-3);respawnAt(p.x,0.17,p.z,Q.giro+Math.PI);return;}
+  if(luzPrueba()==="cortina"){for(const q of [...C.fusibles,...C.baterias])a.hechos[q.id]=true;const Q=CTN_Q.sur,p=ctnPunto(Q,Q.agarra[0],-3);respawnAt(p.x,0.17,p.z,Q.giro+Math.PI);return;}
   Object.assign(a,{fase:2,vencido:true,luz:"",enf:false});avanzadaSegura(a);
   for(const e of enemies.slice())if(e.ari)removeEnemy(e);
   AVZ.luz=9999;avzLuzHasta(9999);respawnAt(C.tablero.x,0.17,C.tablero.z,st.face);

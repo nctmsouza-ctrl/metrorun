@@ -33,6 +33,16 @@ El refugio, los rescates, la intro, las cinco misiones y las cacerías están **
 | Tren (don Washington) | palanca de cambio* y tambor de bencina | radio de largo alcance* y repetidora |
 | Habitaciones (Catalina) | estufa* | purificador de aire* |
 
+**Cada mejora se juega distinto** (2026-12-27, por jugar; `CONFIG.zonas.modos`, reglas en `js/juego/zonas-modos.js`, pantalla en `zonas-modos-vista.js`). Solo el generador sigue siendo aguantar a secas:
+- **Caja de miras:** se corta manteniendo E. Solo llegan mientras suena; al soltar se les olvida.
+- **Esterilizador:** la presión sube sola y hay que botarla antes de que reviente; al botarla se pierde algo de avance.
+- **Refrigerador:** se corta la luz dos veces y hay que ir al tablero del pasillo a subirla.
+- **Tambor de bencina:** se bombea manteniendo E; si nadie bombea, se devuelve.
+- **Repetidora:** se gira la antena hasta que la estática se limpia; el viento la corre.
+- **Caja de sueros:** afuera del frío dura 110 s; si llega fría, trae remedios de más. **Radio:** suena mientras se carga y las llama. **Purificador:** quien va a 7 m respira sin gastar filtro.
+
+Atajos, no guardan: `taller-generador`, `taller-caja`, `enfermeria-presion`, `enfermeria-luz`, `tren-bomba`, `tren-antena`. De a dos: `tests/red-modos.js`.
+
 Las que llevan * están en uno de tres lugares, sorteado por partida; los tres salen en el mapa con «?», y el papel que hay en uno equivocado dice cuál es (dos visitas como mucho). Las otras primero se defienden mientras se prueban. Se cargan con las dos manos: 16 a 38 kg, sin arma, sin correr, sin trepar y sonando al caminar; se sueltan con E o al caer y quedan ahí. Se instalan en su zona (`CONFIG.piezas.donde`), se ven puestas y con la última el nivel sube solo. Una partida que ya tenía el nivel trae sus piezas puestas. Lo instalado se guarda (`alijo.pz`, y el lugar sorteado en `alijo.pzl`). Datos en `js/config-piezas.js` (una pieza nueva es solo datos y un modelo), reglas en `js/juego/piezas.js`, pantalla en `piezas-vista.js`, modelos en `tools/blender/piezas.py`. Atajos, no guardan: `?solo&mision=` con `taller`, `taller-torno`, `enfermeria`, `enfermeria-frio`, `tren`, `tren-radio`, `habitaciones` y `habitaciones-aire`. Pruebas: `tests/zonas.js`, `tests/red-piezas.js` y `tests/red-zonas.js`. El almacén y la mochila siguen con materiales. Las frases van sin voz grabada.
 
 **Taller y trueque, hechos (2026-12-19), por jugar:** el banco de trabajo es el taller; E lo abre al lado de la mochila y lo que se fabrica se paga con el alijo de la sala. Nivel 1: reparar desarmando otra arma del alijo (una igual la deja como nueva; un arma rota arregla la mitad, 75 % con Nacho; si no hay ninguna y la de fuego se rompió o ya avisó, queda a medias gratis: `taller.repara` y `taller.apuro`), chalecos, cuerpo a cuerpo y herramientas; 2: munición con chatarra y pólvora; 3: mira, cargador ampliado y silenciador. El trueque (sin dinero) y los encargos son de los sobrevivientes, y todos llegan al rescatarlos: al principio en PM-01 solo está Rubén. Lalo, el armero, se sacó (Matías, 2026-12-21) y lo suyo lo cambia Nacho. Todo en `CONFIG.taller` y `CONFIG.oficios`.
@@ -74,6 +84,7 @@ Campaña de corrido: `node tests/campana.js [jugadores]` juega las reglas de las
 - **Hernán** (2026-12-26, por jugar; reglas en `js/juego/hernan.js`, pantalla en `hernan-vista.js` y `rescates-escena.js`, números y textos en `CONFIG.rescates.quienes.medica.hernan` y `.adios`): al hablarle, Catalina pide cuidar la entrada, cuenta y le endereza la pierna. Él grita y **el grito trae la oleada**; dura al menos lo que ella tarda en amarrar las tablas (`ata`). Después muestra la aguja del cilindro, casi en cero, y la sala decide al lado de ella con E o Q:
   - **Llevarlo en brazos:** uno lo carga sin arma y sin correr (vale lo mismo que una pieza: `pzLleva`). Con E lo deja en el suelo para pelear, y otro lo puede tomar. Catalina va con él. El aire (`aire`, en segundos) corre desde que se decide, se ve en pantalla y se detiene en PM-01; ahí se acuesta en la segunda camilla y desde entonces se puede hablar con él. Si se acaba en el camino, muere (`tarde`).
   - **Dejarlo:** ella lo duerme, lo tapa y se despide (13 s). Se baja livianos y con sus insumos al alijo, y ella aguanta menos con una Pesadilla encima.
+  - Su cuerpo pasa de ir en brazos (`herEnBrazos`) a estar tendido (`herTendido`): lo que `animarCuerpo` no repone se borra ahí, o la pierna gira y él queda atravesado. Las manos de quien lo carga (`herSujeta`) van a su espalda y a sus corvas, y se ponen cuando él ya está en su lugar. Prueba: `node tests/hernan.js`.
   - Catalina se acuerda: una vez por sesión, en la enfermería, habla de Elisa según lo que se decidió. Se guarda en `resc.medica.trato`; las partidas de antes no saben de Hernán.
   - La cámara se acerca si no hay nadie encima y se suelta apenas te mueves. Mientras dura, la radio ajena espera. Atajos: `?mision=catalina-piso`, `catalina-adios`, `catalina-carga` y `catalina-camilla`. Pruebas: `node tests/rescates.js` y `node tests/red-rescates.js`.
 - **La vuelta con Catalina** (2026-12-24, por jugar): el grito atrajo a otras criaturas, que esperan en la bajada y en la calle (`rescates.quienes.medica.vuelta`; salen una sola vez y solo si ella viene). Catalina se agacha cuando están cerca; si queda lejos, la pantalla lo dice. Al llegar, El Tendido y El Sudario esperan a que todos entren con ella, o `rescates.jefesTras` segundos. Pruebas: `node tests/rescates.js`.
@@ -203,12 +214,13 @@ Los nocturnos solo se empiezan de noche; si amanece a medio camino no se van. Un
 
 ## Ganas de volver (2026-12-24, por jugar)
 Cada salida deja algo y da una razón para la siguiente. Números y textos en `js/config-volver.js` (`CONFIG.volver`).
-- **Cierre de salida** (`js/juego/salida.js`): al volver, un panel a la derecha dice qué ganaste, qué traes, la racha, las dos mejoras o encargos más cercanos y el pendiente que sigue. Dura 20 s y no tapa los votos.
-- **Racha:** salidas seguidas en que se vuelve con algo (1 min y 40 XP o 2 kg). Cada una suma 8 % de XP al volver y mejor botín en los muebles; tope 3, y uno más por cada 3 pendientes cerrados (hasta 7). Al morir queda en la mochila perdida: quien la recupera, la recupera. Es de cada personaje (`prog.sal`).
+- **Cierre de salida** (`js/juego/salida.js`): al volver, un panel a la derecha dice qué ganaste, qué traes, la racha, lo que espera en la compuerta, el dato, la mejora más cercana y el pendiente que sigue. Dura 20 s y no tapa los votos.
+- **Racha:** salidas seguidas en que se vuelve con algo (1 min y 40 XP o 2 kg). Cada una suma 8 % de XP al volver y mejor botín en los muebles; tope 3, y uno más por cada 3 pendientes cerrados (hasta 7). Al morir queda en la mochila perdida: quien la recupera, la recupera. Es de cada personaje (`prog.sal`). Al volver a salir, en la compuerta espera algo según la racha (`racha.compuerta`), una vez por salida que contó.
+- **El dato de Rubén** (reglas `js/juego/dato.js`, pantalla `dato-vista.js`): con Catalina en la base, Rubén marca un mueble de verdad que trae algo bueno; con racha 2 trae más. Uno a la vez para toda la sala; al tomarlo sale otro, más lejos y de otra clase (ocho, `CONFIG.volver.dato`). Algunos los cuidan. Va en `alijo.dat`. Atajo: `?solo&mision=racha`.
 - **Lo que falta:** al recoger algo que sirve para la meta más cercana, la línea dice cuánto falta; el mapa grande marca hasta tres muebles sin revisar donde suele salir.
 - **«Lo pendiente»** (reglas `js/juego/pendientes.js`, pantalla `pendientes-vista.js`): desde que Catalina está en la base, doce historias en orden de gente que murió con algo a medias. Se toma lo que dejó, salen criaturas, se lleva a su lugar y las que salieron por eso descansan. Regalo al alijo en cada una y otro mayor cada tres. Es de la sala (`alijo.pend`). Los nombres quedan con tiza en la pizarra junto al tablero.
 
-Pruebas: `node tests/pendientes.js`, `node tests/salida.js`, `node tests/red-pendientes.js`; los lugares, `node tests/zonas.js`.
+Pruebas: `node tests/pendientes.js`, `node tests/salida.js`, `node tests/red-pendientes.js`, `node tests/red-modos.js`; los lugares, `node tests/zonas.js`.
 
 ## Campaña
 - **5 misiones largas**, modo libre nocturno y una meta larga (nivel 80, trajes, refugio).

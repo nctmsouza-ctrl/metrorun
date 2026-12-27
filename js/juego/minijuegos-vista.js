@@ -39,7 +39,7 @@ addEventListener("keydown",e=>{
 const minijuegoQuieto=inp=>{inp.ix=inp.iz=0;for(const k of ["jumpPressed","jumpHeld","slidePressed","slideHeld","sprintHeld","s1","s2","s3","s4","s5","usePressed","backpackPressed","mapPressed","ap","recarga","cambia","lanzable"])inp[k]=false;};
 // lo llama el bucle apenas lee la entrada: con un minijuego abierto, nada de eso llega al personaje
 function minijuegoEntrada(inp){
-  if(!MJ.g){if(corOcupa())minijuegoQuieto(inp);return;} // sigue tirando de la cortina
+  if(!MJ.g){if(ctnOcupa())minijuegoQuieto(inp);return;} // sigue tirando de la cortina
   let suelta=inp.ap&&!MJ.conMando;
   try{
     const gp=gpId!==null&&[...navigator.getGamepads()].find(p=>p&&p.index===gpId);

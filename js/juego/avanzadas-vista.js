@@ -92,7 +92,7 @@ function avzPremio(){
   for(const q of C.accesos){
     const c=()=>a().accesos.find(k=>k.q.id===q.id);
     const mal=()=>c().vida<C.accesoVida*0.95,levanta=()=>avzUsar("levanta",q.id); // recién cerrada no se ofrece levantarla: la última letra puede ser la misma tecla
-    const u=uso({x:q.x,z:q.z,r:q.r},()=>mal()?avzUsar("acceso",q.id):levanta(),()=>viva()&&!lleva()&&!corOcupa()&&(mal()||COR.t-(COR.cerro[q.id]??-9)>1.5),()=>(c().vida<=0?"BAJAR LA CORTINA · ":mal()?"TRABARLA DE NUEVO · Q LEVANTARLA · ":"LEVANTAR LA CORTINA · ")+q.nombre);
+    const u=uso({x:q.x,z:q.z,r:q.r},()=>mal()?avzUsar("acceso",q.id):levanta(),()=>viva()&&!lleva()&&!ctnOcupa()&&(mal()||CTN.t-(CTN.cerro[q.id]??-9)>1.5),()=>(c().vida<=0?"BAJAR LA CORTINA · ":mal()?"TRABARLA DE NUEVO · Q LEVANTARLA · ":"LEVANTAR LA CORTINA · ")+q.nombre);
     Object.defineProperty(u,"alt",{get:()=>c().vida>0&&mal()?levanta:undefined}); // abierta, la Q sigue siendo la habilidad
   }
   uso({x:C.premio.x,y:T,z:C.premio.z},avzPremio,()=>!viva()&&a().vencido&&!a().premio,"ABRIR · CAJA DE LA AZOTEA");
@@ -231,13 +231,13 @@ function avzContar(L){
   const C=AVZ.C;let guarda=false;
   for(const e of L){
     if(ascSuceso(e)){guarda=guarda||e.t==="tranca";continue;}
-    if(corSuceso(e)){guarda=guarda||e.t==="radio";continue;}
+    if(ctnSuceso(e)){guarda=guarda||e.t==="radio";continue;}
     if(e.t==="despierta"){radio("LA TORRE DESPERTÓ · VIENEN","Los despertaste. Cierra los accesos.","#ffb347");}
     else if(e.t==="carga"){toast("BATERÍA AL TABLERO "+(C.donde||"DEL VESTÍBULO"),"#e8dcc0",true);sfx("recoge");}
     else if(e.t==="fusible"){toast("FUSIBLE "+e.n+" DE "+C.fusibles.length,"#9dffc9",true);sfx("interact");guarda=true;}
     else if(e.t==="bateria"){toast("BATERÍA "+e.n+" DE "+C.baterias.length,"#9dffc9",true);sfx("interact");guarda=true;}
     else if(e.t==="lista")radio("TODO CONECTADO · TIRA LA PALANCA "+(C.donde||"DEL VESTÍBULO"),"Todo conectado. Baja y tira la palanca.","#83ffd7");
-    else if(e.t==="cerrado"){toast("ACCESO "+e.q.nombre+" CERRADO","#9dffc9",true);corGolpe(e.q.id);if(!AVZ.a.vencido)arieteTrae();}
+    else if(e.t==="cerrado"){toast("ACCESO "+e.q.nombre+" CERRADO","#9dffc9",true);ctnGolpe(e.q.id);if(!AVZ.a.vencido)arieteTrae();}
     else if(e.t==="falla"){const Q=e.tipo==="fusible"||e.tipo==="tablero";toast(Q?"CHISPAZO · SE OYÓ EN TODA LA TORRE":"FALLÓ · TE OYERON","#ff8a5a",true);sfx(Q?"plaf":"clava");}
     else if(e.t==="vano")toast(AVZ_NO.vano,"#ffb347",true);
     else if(e.t==="cede")radio("CEDE LA CORTINA · "+e.q.nombre,"Cede la cortina del acceso "+e.q.nombre.toLowerCase()+".","#ffb347");

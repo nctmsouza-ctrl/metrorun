@@ -30,7 +30,7 @@ function empunar(id,callado){
   if(AR.id!==id)AR.cd=Math.max(AR.cd,callado?0:0.3);
   if(!ARMAS[AR.id].lanza)AR.antes=AR.id; // a la que se vuelve cuando se acaban los lanzables
   AR.id=id;AR.rec=null;AR.prep=false;AR.vuelve=0;AR.golpe=AR.golpeT=0;AR.carga=AR.serie=0;AR.pide=0;AR.sinT=0;
-  if(typeof vestirArma==="function")vestirArma(CUERPO,id);
+  if(typeof armaCambia==="function")armaCambia(CUERPO,id);
 }
 function cambiarArma(todo){ // todo: también los lanzables (mando, que no tiene la tecla G)
   const b=enMano();if(!b)return;

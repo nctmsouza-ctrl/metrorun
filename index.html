@@ -129,7 +129,7 @@
       <p id="invAyuda"></p>
     </section>
   </div>
-  <div id="err"><div><h2>No se pudo iniciar el juego</h2><p id="errmsg"></p></div></div>
+  <div id="err"><div><h2>No se pudo iniciar el juego</h2><p id="errmsg"></p><button id="errOtra" type="button" hidden>Volver a cargar</button></div></div>
 </div>
 <script>
 /* barra de carga: el menú no aparece hasta que el juego puede responder (lo quita js/juego/menu.js). Mitad por lo que ya llegó, mitad por los tramos ya armados */
@@ -423,6 +423,8 @@
 <script src="js/juego/retroceso.js"></script>
 <script src="js/juego/dano-vista.js"></script>
 <script src="js/juego/personajes-pelea.js"></script>
+<script src="js/juego/personajes-acciones.js"></script>
+<script src="js/juego/personajes-correa.js"></script>
 <script src="js/juego/personajes-golpe.js"></script>
 <script src="js/juego/armas-piezas.js"></script>
 <script src="js/juego/armas-recarga.js"></script>
@@ -480,12 +482,14 @@
 <script src="js/juego/hernan.js"></script>
 <script src="js/juego/zonas.js"></script>
 <script src="js/juego/piezas.js"></script>
+<script src="js/juego/zonas-modos.js"></script>
 <script src="js/juego/zonas-uso.js"></script>
 <script src="js/juego/topos.js"></script>
 <script src="js/juego/anden.js"></script>
 <script src="js/juego/conductor.js"></script>
 <script src="js/juego/calle.js"></script>
 <script src="js/juego/pendientes.js"></script>
+<script src="js/juego/dato.js"></script>
 <script src="js/juego/tablero.js"></script>
 <script src="js/juego/intro.js"></script>
 <script src="js/juego/intro-jefes.js"></script>
@@ -585,8 +589,10 @@
 <script src="js/juego/conductor-vista.js"></script>
 <script src="js/juego/zonas-vista.js"></script>
 <script src="js/juego/piezas-vista.js"></script>
+<script src="js/juego/zonas-modos-vista.js"></script>
 <script src="js/juego/pendientes-vista.js"></script>
 <script src="js/juego/salida.js"></script>
+<script src="js/juego/dato-vista.js"></script>
 <script src="js/juego/intro-vista.js"></script>
 <script src="js/juego/intro-cuadrilla.js"></script>
 <script src="js/juego/intro-cuerpos.js"></script>

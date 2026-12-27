@@ -23,6 +23,13 @@ CONFIG.zonas={
     pide:{bencina:1}, espera:[360,300,240], // s que se demora
     trae:[{scrap:14,conservas:1,b9:30},{scrap:22,circuit:4,conservas:2,venda:2,c12:12},{scrap:30,circuit:8,conservas:3,antibiot:2,herram:1,polvora:6}],
     cuesta:[null,null,null]},
+  /* lo que hay que hacer mientras se defiende (modo de un paso "aguanta"; reglas en js/juego/zonas-modos.js). Sin modo, solo se aguanta */
+  modos:{
+    mano:{escapa:0.5},                     // hay que mantener E. escapa: s que se pierden por cada s sin nadie, en los pasos que lo piden (baja)
+    presion:{sube:11, bota:0.55, pierde:8, ola:2}, // s en llegar al tope · desde qué presión se puede botar · s que se pierden si revienta · cuántas trae el ruido
+    fusible:{cortes:[0.3,0.65], baja:0.35},  // en qué partes del tiempo se corta la luz · s que se pierden por cada s sin luz
+    gira:{rumbos:8, lado:0.35, cambia:[0.45]}  // rumbos de la antena · cuánto avanza con la señal a medias · en qué parte se pierde y hay que buscarla de nuevo
+  },
   tic:20,                                  // s entre dos cuentas del tren
   // por zona, índice 0: la que abre el nivel 2; 1: la que abre el 3. Todas piden piezas con nombre: van en config-piezas.js
   misiones:{enfermeria:[],taller:[],anden:[],habitaciones:[]}

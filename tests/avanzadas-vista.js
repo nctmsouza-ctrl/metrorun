@@ -59,7 +59,7 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
     for (const q of C.accesos) {
       const id = q.id; await ir(q.x - 1.8, 0.17, q.z + (id === 'sur' ? 1.8 : 0));
       await p.evaluate(() => { for (const e of enemies.slice()) if (Math.hypot(e.x - st.x, e.z - st.z) < 6) removeEnemy(e); });
-      await usar('BAJAR LA CORTINA'); await jugar(); await hasta('cerrado ' + id, id => AVZ.a.accesos.find(c => c.q.id === id).vida > 0 && COR.P[id].ver === 1 && !COR.cuerpos.size && !CUERPO.gesto, id);
+      await usar('BAJAR LA CORTINA'); await jugar(); await hasta('cerrado ' + id, id => AVZ.a.accesos.find(c => c.q.id === id).vida > 0 && CTN.P[id].ver === 1 && !CTN.cuerpos.size && !CUERPO.gesto, id);
     }
     await ir(C.tablero.x, 0.17, C.tablero.z - 1); await usar('PALANCA'); await jugar();
     await hasta('panel', () => !avzEl.hidden && /VUELVE/.test(avzTit.textContent), null, 8000);

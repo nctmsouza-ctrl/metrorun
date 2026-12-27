@@ -31,7 +31,7 @@ function avzBateria(a,q){
   return a.sueltas[q.id]||a.escondites[q.id];
 }
 // los choques de la cortina se guardan bajo tierra mientras el acceso está abierto
-function avzCaja(c){if(!c.cajas){if(!(c.vida>0))return;c.cajas=corCajas(c.q.id);}corCajasPon(c.cajas,c.vida>0);}
+function avzCaja(c){if(!c.cajas){if(!(c.vida>0))return;c.cajas=ctnCajas(c.q.id);}ctnCajasPon(c.cajas,c.vida>0);}
 function avzDespertar(a,ev){if(a.fase)return;a.fase=1;a.ola=AVZ_[a.id].olaPrimera;a.nOla=0;ev.push({t:"despierta"});}
 
 /* ---- empezar un trabajo: {tipo, id}. Devuelve null si empezó (cada trabajo es un minijuego), la lista de lo que pasó, o el motivo por el que no se puede ---- */
@@ -63,7 +63,7 @@ function avanzadaUsar(a,j,tipo,id,js=players){
     const c=a.accesos.find(k=>k.q.id===id);
     if(carga)return"manos";
     if(c.vida>=C.accesoVida)return"ya";
-    if(c.vida<=0&&corOcupado(id,js))return"vano";
+    if(c.vida<=0&&ctnOcupado(id,js))return"vano";
     juego="letras";
   }else if(tipo==="levanta"){
     const c=a.accesos.find(k=>k.q.id===id);
@@ -72,7 +72,7 @@ function avanzadaUsar(a,j,tipo,id,js=players){
   }
   if(tipo==="acceso"||tipo==="levanta"){
     if([...a.trabajos.values()].some(w=>w.cor===id))return"alguien";
-    a.trabajos.set(j.id,{tipo,id,cor:id,juego:juego&&nuevoJuego(juego,j.prog.voc,0),y:j.st.y,...corLugar(id,j.st)});corFrente(a.trabajos.get(j.id),a.accesos.find(k=>k.q.id===id).baja);
+    a.trabajos.set(j.id,{tipo,id,cor:id,juego:juego&&nuevoJuego(juego,j.prog.voc,0),y:j.st.y,...ctnLugar(id,j.st)});ctnFrente(a.trabajos.get(j.id),a.accesos.find(k=>k.q.id===id).baja);
     return juego?null:[{t:"levanta",j}];
   }
   a.trabajos.set(j.id,{tipo,id,juego:nuevoJuego(juego,j.prog.voc,tipo==="palanca"?C.palanca:0),x:j.st.x,y:j.st.y,z:j.st.z});
@@ -92,7 +92,7 @@ function avzTermina(a,j,w,js,ev){
   const C=AVZ_[a.id],quien=j.prog.voc||"";
   if(w.tipo==="acceso"){
     const c=a.accesos.find(k=>k.q.id===w.id);
-    if(c.vida<=0&&corOcupado(w.id,js)){ev.push({t:"vano",j});return;}
+    if(c.vida<=0&&ctnOcupado(w.id,js)){ev.push({t:"vano",j});return;}
     c.vida=C.accesoVida;c.avisado=false;avzCaja(c);a.autores.afuera=quien;
     ev.push({t:"cerrado",j,q:c.q});
   }else if(w.tipo==="ascensor"){
@@ -188,14 +188,14 @@ function avzGuiar(a){
 
 /* ---- un paso. Cambia la zona y devuelve lo que pasó, para que la vista lo cuente ---- */
 function avanzadaPaso(a,dt,js=players){
-  const C=AVZ_[a.id],ev=[];corSuelta(a,dt);
+  const C=AVZ_[a.id],ev=[];ctnSuelta(a,dt);
   if(a.fase===2){avzJefe(a,ev);if(!a.vencido&&(a.acum+=dt)>0.25){a.acum=0;if(js.some(j=>avzVivo(j)&&!j.st.pm&&Math.hypot(j.st.x-C.x,j.st.z-C.z)<C.radio))avzGuiar(a);}avzVotoPaso(a,dt,js,ev);avzCasa(a,js,ev);return ev;}
   for(const [id,w] of a.trabajos){
     const j=js.find(k=>k.id===id);
     if(!j||!avzVivo(j)||Math.abs(j.st.y-w.y)>1.5||Math.hypot(j.st.x-w.x,j.st.z-w.z)>(w.cor?4.5:1.6)){a.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}
     let fin;
     if(w.cor){
-      const c=a.accesos.find(k=>k.q.id===w.id);fin=corTrabaja(c,j,w,dt);
+      const c=a.accesos.find(k=>k.q.id===w.id);fin=ctnTrabaja(c,j,w,dt);
       if(!w.juego&&c.vida>0&&c.baja<0.4){c.vida=0;c.avisado=false;avzCaja(c);} // ya se cabe por debajo
       if(fin==="abre"){a.trabajos.delete(id);continue;}
     }else{mjPaso(w.juego,dt);fin=w.juego.fin;}

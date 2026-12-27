@@ -35,7 +35,7 @@ function misionesGuardadas(g){
 function misionesNuevas(g){
   g=misionesGuardadas(g);
   const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),resc:nuevoRescate(g.resc),zona:nuevaZona(),pend:nuevoPend(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),linea:nuevaLinea(g.linea),senal:nuevaSenal(g.senal),caceria:nuevaCaceria(),calle:calleNueva(),ev:[],texto:{}};
-  m.torre.accesos.forEach((c,i)=>{c.cajas=MIS_CAJAS[i]||(MIS_CAJAS[i]=corCajas(c.q.id));});
+  m.torre.accesos.forEach((c,i)=>{c.cajas=MIS_CAJAS[i]||(MIS_CAJAS[i]=ctnCajas(c.q.id));});
   if(AVZ_.torre.ascensor){const [x,z,w,h]=avzAscVano();m.torre.ascCaja=MIS_CAJAS.asc||(MIS_CAJAS.asc=addBox(x,0,z,w,h,0.12,"b"));}
   return m;
 }
@@ -111,6 +111,7 @@ function redPasoMisiones(w,js,dt){
       return;
     }
     if(!w.duelo)sueloPaso(w.suelo||(w.suelo=sueloNuevo()),dt,js);
+    if(!w.duelo&&!w.prueba)for(const e of datoPaso(w.suelo,w.alijo,js)){for(const j of js)if(sumarXP(j.prog,DAT_.xp))j.st.hp=hpMax(j.prog);m.ev.push(["ciclo",e]);} // a todos, estén donde estén
     ev.torre.push(...avanzadaPaso(m.torre,dt,js));
     ev.estanque.push(...estanquePaso(m.estanque,dt,js,false));
     conAbre(m.conductor,m.filtro);
@@ -145,7 +146,7 @@ function misionesFoto(m,alijo,bultos,hum){
   const t=m.torre,e=m.estanque;
   m.texto={
     alijo:JSON.stringify(alijo),bultos:JSON.stringify(bultosFoto(bultos)),com:JSON.stringify(comFoto(hum)),
-    torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla,baja:t.accesos.map(c=>Math.round(c.baja*100)/100),tiran:corTiran(t),radio:t.radio,luz:t.luz,enf:t.enf,asc:t.asc,votos:[...t.votos],votoT:Math.ceil(t.votoT)}),
+    torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla,baja:t.accesos.map(c=>Math.round(c.baja*100)/100),tiran:ctnTiran(t),radio:t.radio,luz:t.luz,enf:t.enf,asc:t.asc,votos:[...t.votos],votoT:Math.ceil(t.votoT)}),
     estanque:JSON.stringify(eqFoto(e)),
     resc:JSON.stringify(rescFoto(m.resc)),
     zona:JSON.stringify(zonaFoto(m.zona)),

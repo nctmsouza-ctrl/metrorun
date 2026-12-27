@@ -12,7 +12,7 @@
 | 3. Sonido: pasos, eco, criaturas, música, armas y golpes | hecho, por escuchar | `arte-y-sonido.md` |
 | 4. Lugares con el mismo acabado | hecho, por jugar; calles y árboles rehechos el 2026-12-27 | `arte-y-sonido.md` |
 | 5. Voz, boca y gestos de Rubén, Catalina y Nacho | hecho, por escuchar | `personajes.md` |
-| 6. Amigos que la jueguen sin explicación | lo organiza Matías | `JUGAR-CON-AMIGOS.md` |
+| 6. Amigos que la jueguen sin explicación | lo organiza Matías; el servidor de Santiago para entrar con un enlace está listo para crearse | `servidor.md` |
 
 Hasta llegar a 8 no se suman mapa, jefes ni sistemas nuevos (propuesto, falta el sí de Matías).
 
@@ -53,4 +53,4 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.
 - Botín: ¿sale poco, justo o demasiado?
 - El botín a la vista, ya en todo el mapa: ¿los muebles calzan con cada lugar y los fps aguantan en el Pumay y City Point?
-- Piezas con nombre en taller, enfermería, tren y habitaciones (`?solo&mision=taller`, `enfermeria`, `tren`, `habitaciones`): `docs/refugio-y-campana.md`.
+- Piezas con nombre y mejoras que se juegan distinto (`?solo&mision=taller-caja`, `enfermeria-presion`, `enfermeria-luz`, `tren-bomba`, `tren-antena`) y la racha con el dato de Rubén (`?solo&mision=racha`). ¿Dan ganas de una salida más? `docs/refugio-y-campana.md`.
