@@ -5,6 +5,7 @@
    Persona nueva: una línea aquí. Script clásico; va después de config-ojos.js. */
 "use strict";
 CONFIG.caras={
+  bigote:{hebras:900,medio:0.034,largo:[0.010,0.018],ancho:0.0040,alza:0.0032}, // hebras, hasta dónde llega a cada lado y medidas (m), cuánto se levanta de la piel
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
   junta:0.92, // cuánto se cierran los labios en reposo
   asimetria:0.45,globo:1,iris:0.47,abren:[0.74,0.90], // cuánto difiere un lado de la cara del otro · tamaño del globo del ojo y del iris (en radios) · entre cuánto y cuánto abren los párpados (en radios)

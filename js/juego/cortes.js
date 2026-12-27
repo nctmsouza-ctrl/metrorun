@@ -16,6 +16,7 @@ function cortePide(id){
 function corteMat(n){
   const C=CORTES[n];if(C.mat)return C.mat;
   const m=C.mat=new THREE.MeshStandardMaterial({map:C.t,vertexColors:true,alphaTest:0.42,side:THREE.DoubleSide,roughness:0.62,metalness:0,envMapIntensity:0.35});
+  // bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha lisa, como un gorro
   // brillo a lo largo de la hebra (una banda que rodea la cabeza, no un punto como en el plástico), y de lejos las láminas no se adelgazan hasta desaparecer
   m.onBeforeCompile=s=>{
     s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nattribute vec3 cvHebra;varying vec3 coH;").replace("#include <skinnormal_vertex>",`#include <skinnormal_vertex>
@@ -30,7 +31,7 @@ function corteMat(n){
      .replace("#include <lights_physical_pars_fragment>",THREE.ShaderChunk.lights_physical_pars_fragment.replace(/reflectedLight\.directSpecular \+= irradiance \* [^;]*;/,
       "{vec3 cT=normalize(coH+geometryNormal*(coG-.5)*.7),cH=normalize(directLight.direction+geometryViewDir);float cA=dot(cT,cH),cB=dot(normalize(cT+geometryNormal*.22),cH);reflectedLight.directSpecular+=irradiance*(vec3(.0025)*pow(max(0.,1.-cA*cA),45.)+material.diffuseContribution*.22*pow(max(0.,1.-cB*cB),14.));}"));
     s.fragmentShader=s.fragmentShader.replace("varying vec3 coH;","varying vec3 coH;float coG=.5;")
-     .replace("vec3 totalDiffuse =","reflectedLight.indirectSpecular*=.35;\nvec3 totalDiffuse =");};
+     .replace("vec3 totalDiffuse =","reflectedLight.indirectSpecular*=.35;\n{vec3 cT=normalize(coH+normal*(coG-.5)*.7),cH=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz+normalize(vViewPosition));float cA=dot(cT,cH);vec3 am=reflectedLight.indirectDiffuse/max(material.diffuseContribution,vec3(.004));reflectedLight.directSpecular+=am*(vec3(.022)+material.diffuseContribution*.45)*pow(max(0.,1.-cA*cA),9.)*(.25+1.5*coG);}\nvec3 totalDiffuse =");};
   m.customProgramCacheKey=()=>"corte";return m;
 }
 // el punto de la cabeza que hace de espejo de cada uno, para dar vuelta un corte de lado (espejo:1)
@@ -38,15 +39,18 @@ function cortePar(D){
   if(D.par)return D.par;const r=D.par=new Uint16Array(D.np),P=D.m,c=new Map(),k=(x,y,z)=>Math.round(x*2000)+","+Math.round(y*2000)+","+Math.round(z*2000);for(let i=0;i<D.nv;i++)if(!D.tipo[i]){const j=D.vp[i];c.set(k(P[j*3],P[j*3+1],P[j*3+2]),j);}
   for(let j=0;j<D.np;j++){let m=j;b:for(let a=-1;a<2;a++)for(let e=-1;e<2;e++)for(let f=-1;f<2;f++){const q=c.get(k(-P[j*3]+a/2000,P[j*3+1]+e/2000,P[j*3+2]+f/2000));if(q!=null){m=q;break b;}}r[j]=m;}return r;
 }
-// las correas de máscaras y antiparras se hicieron para el casco macizo, más grande: por detrás se ciñen al pelo nuevo (P). Con gorro o capucha no: ahí es el pelo el que se aprieta
+// las correas de máscaras y antiparras se hicieron para el casco macizo, más grande: por detrás se cierran al pelo nuevo (P). Con gorro o capucha no: ahí es el pelo el que se aprieta
 function corteCorreas(g,encima,O,P,u,viejo){
   const A=g.attributes.position.array,NA=36,NB=18,cas=(x,y,z,r)=>[((Math.atan2(x,z)/6.2832+0.5)*NA|0)%NA,clamp((Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,0,NB-1)],pel=new Float32Array(NA*NB),cor=new Float32Array(NA*NB).fill(9),E=[];
   const mete=(B,i)=>{const x=B[i*3]-O.x,y=B[i*3+1]-O.y,z=B[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6;return [cas(x,y,z,r),r,x,y,z];};
   for(let i=0;i<P.length/3;i++){const [[a,b],r]=mete(P,i);pel[a+b*NA]=Math.max(pel[a+b*NA],r);}
   for(let i=0;i<CABEZA.d.nv;i++){if(CABEZA.d.tipo[i])continue;const [[a,b],r]=mete(A,u.desde+i);pel[a+b*NA]=Math.max(pel[a+b*NA],r);}
   for(const i of encima){if(i>=u.desde||i<viejo)continue;const q=mete(A,i),[[a,b],r]=q;cor[a+b*NA]=Math.min(cor[a+b*NA],r);E.push([i,q]);}
+  // un cintillo da la vuelta entera: ese se cierra también por delante, que quedaba como aureola
+  const R=_trajePartes(g),aro=new Map();for(const [i] of E){const k=R(i),q=aro.get(k)||aro.set(k,[9,9,9,-9,-9,-9]).get(k);for(let e=0;e<3;e++){q[e]=Math.min(q[e],A[i*3+e]);q[e+3]=Math.max(q[e+3],A[i*3+e]);}}
+  const cierra=i=>{const q=aro.get(R(i));return q[3]-q[0]>0.13&&q[5]-q[2]>0.18&&q[4]-q[1]<0.058&&q[2]<-0.08;};
   const vec=(T,a,b,f,ini)=>{let m=ini;for(let e=-1;e<2;e++)for(let c=-1;c<2;c++){const y=b+c;if(y>=0&&y<NB)m=f(m,T[(a+e+NA)%NA+y*NA]);}return m;};
-  for(const [i,[[a,b],r,x,y,z]] of E){const p=vec(pel,a,b,Math.max,0),c=vec(cor,a,b,Math.min,9),d=Math.min(0.03,Math.max(0,c-p-0.001))*_ctxS(-0.05,-0.005,z);if(d<=0)continue;const f=(r-d)/r;A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
+  for(const [i,[[a,b],r,x,y,z]] of E){const p=vec(pel,a,b,Math.max,0),c=vec(cor,a,b,Math.min,9),d=Math.min(0.04,Math.max(0,c-p-0.001))*(cierra(i)?1:_ctxS(-0.05,-0.005,z));if(d<=0)continue;const f=(r-d)/r;A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
 }
 // Q: lo que devuelve peloPartes; cascos: puntos del pelo macizo que se reemplaza. Deja la malla en g.userData.corte
 function cortePone(g,id,Q,cascos){
