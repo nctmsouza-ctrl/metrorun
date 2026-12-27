@@ -43,7 +43,7 @@ const SANGRE=(function(){
     for(const b of qBoxes(X-0.1,X+0.1,Z-0.1,Z+0.1)){if(X<b.x0-0.05||X>b.x1+0.05||Z<b.z0-0.05||Z>b.z1+0.05||Y<b.y0||Y>b.y1+0.05)continue;for(const [q,a] of [[Math.abs(X-b.x0),[-1,0,0]],[Math.abs(X-b.x1),[1,0,0]],[Math.abs(Z-b.z0),[0,0,-1]],[Math.abs(Z-b.z1),[0,0,1]],[Math.abs(Y-b.y1),[0,1,0]]])if(q<mejor&&a[0]*d[0]+a[1]*d[1]+a[2]*d[2]<0){mejor=q;n=a;}}
     if(n)mancha(X,Y,Z,n[0],n[1],n[2],al(0.5,0.9)*k*(1-0.45*L/S.muro),col);}
   // x,y,z: dónde entró la bala · dx,dy,dz: hacia dónde iba · k: cuánta (1 = cuerpo, más en la cabeza)
-  function salpica(x,y,z,dx,dy,dz,k,col=S.color,esc=1){ // esc: tamaño, para que en un cuerpo de seis metros no se vea chica
+  function salpica(x,y,z,dx,dy,dz,k,col=S.color,esc=1,an){ // esc: tamaño, para que en un cuerpo de seis metros no se vea chica · an: {b, r}, hueso y lugar de la herida: el chorro se va con ella, que si no quedaba solo en el aire
     if(efectosMudos||!S.activa||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos)return;
     const l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l],n=Math.round(S.gotas*k*1.6),p0=piso(x+d[0]*0.6,z+d[2]*0.6,y);
     for(let i=0;i<n;i++){const g=G[ig++%NG],atras=i%4===0?-0.45:1,f=al(0.8,4.2)*atras;g.t=al(0.6,1.5);g.r=al(0.003,0.0065)*(i%5?1:1.5)*esc;g.col=col;g.deja=i%4===1;g.piso=p0;
@@ -52,8 +52,8 @@ const SANGRE=(function(){
     // el reventón: una nube sale hacia quien disparó, donde se ve, y las demás siguen la bala
     const mx=camera.matrixWorld.elements,de=d[0]*mx[0]+d[2]*mx[2],cruza=Math.abs(de)>0.45,giro=cruza?Math.atan2(0.25,de):Math.random()*6.283,cx=camera.position.x-x,cz=camera.position.z-z,cl=Math.hypot(cx,cz)||1; // hacia dónde va el golpe visto en la pantalla · cruza: pasó de lado (un fierro), y la sangre se va con él
     const roc=col===S.color?S.rocio[0]:col===S.oscura?S.rocio[1]:col,nr=k>1.3?6:4;
-    for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%3===1?1:-1,ab=h<0?al(0.55,1.15):1,q=h<0?0.16:-0.1*i;r.s.material.color.setHex(roc);if(h<0)r.s.material.color.multiplyScalar(1.7);r.tx=h<0?TXR[Math.random()*3|0]:null;r.s.material.map=r.tx?r.tx[0]:TX_HUMO;r.o=h<0?1:cruza?0.12:0.2;r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-0.5,0.5):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-0.03,0.03)*k,y+al(-0.03,0.05)*k,z+cz/cl*q+al(-0.03,0.03)*k);
-      r.t=r.d=h<0?al(0.26,0.38):al(0.1,0.16);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?cruza?2:1.35:0.8)*esc*ab;{const s=cruza&&h<0?1:h;const f=h<0&&!cruza?0.4:1;const la=h<0?al(-0.9,0.9):0;r.v=[d[0]*al(0.5,1.6)*s*f-d[2]*la,al(-0.2,0.9),d[2]*al(0.5,1.6)*s*f+d[0]*la];};r.s.visible=true;}
+    for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%3===1?1:-1,ab=h<0?al(0.55,1.15):1,q=h<0?(an?0.05:0.16):-0.1*i;r.s.material.color.setHex(roc);if(h<0)r.s.material.color.multiplyScalar(1.7);r.tx=h<0?TXR[Math.random()*3|0]:null;r.s.material.map=r.tx?r.tx[0]:TX_HUMO;r.o=h<0?1:cruza?0.12:0.2;r.an=r.tx&&an||null;if(r.an)r.u=(r.u||new THREE.Vector3()).copy(an.r).applyMatrix4(an.b.matrixWorld);r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-0.5,0.5):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-0.03,0.03)*k,y+al(-0.03,0.05)*k,z+cz/cl*q+al(-0.03,0.03)*k);
+      r.t=r.d=h<0?al(0.26,0.38):al(0.1,0.16);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?cruza?2:1.35:0.8)*esc*ab;{const s=cruza&&h<0?1:h;const f=h<0&&!cruza?(an?0.12:0.4):1;const la=h<0?al(-0.9,0.9):0;r.v=[d[0]*al(0.5,1.6)*s*f-d[2]*la,al(-0.2,0.9),d[2]*al(0.5,1.6)*s*f+d[0]*la];};r.s.visible=true;}
     muro(x+d[0]*0.3,y,z+d[2]*0.3,d,col,Math.min(1.5,k));
   }
   // hilo que sale de una herida abierta: gotas pesadas, sin nube
@@ -66,13 +66,13 @@ const SANGRE=(function(){
   function charco(x,y,z,k){const p=piso(x,z,y),C=S.charco;if(efectosMudos||!S.activa||p<-50||y-p>0.8)return;mancha(x,p,z,0,1,0,C.tam*k*al(0.8,1.15),C.color,C.tarda);}
   // k: más sangre según la fuerza del arma
   // un tiro que dio en el enemigo e. La plancha no sangra; lo del Sudario y las abominaciones es casi negro
-  function tiro(e,x,y,z,dx,dy,dz,cab,zona,k=1){if(e.ari&&!cab||e.jx==="polillas"||e.jx==="balon"&&zona)return;salpica(x,y,z,dx,dy,dz,Math.min(4,(cab?S.cabeza:1)*k),e.hu||e.jx==="humano"?S.color:S.oscura,e.h>4?S.jefe:1);}
+  function tiro(e,x,y,z,dx,dy,dz,cab,zona,k=1){if(e.ari&&!cab||e.jx==="polillas"||e.jx==="balon"&&zona)return;salpica(x,y,z,dx,dy,dz,Math.min(4,(cab?S.cabeza:1)*k),e.hu||e.jx==="humano"?S.color:S.oscura,e.h>4?S.jefe:1,e.pes&&e.zm&&e.zm.golAn);}
   // señal de tiro a la cabeza, solo para quien disparó
   const mk=document.createElement("div");mk.id="pega";mk.innerHTML="<i></i><i></i><i></i><i></i>";$("cross").after(mk);let mT=0;
   function marca(){mT=S.marca;mk.style.opacity=1;if(typeof _noiseBurst==="function"){_noiseBurst(0.05,2600,"bandpass",2.4,0.07,900);tone(1480,620,0.07,"triangle",0.05);}}
   function upd(dt){
     if(mT>0){mT-=dt;mk.style.opacity=clamp(mT/(S.marca*0.6),0,1);mk.style.setProperty("--a",(0.45+0.55*clamp(1-(S.marca-mT)/0.07,0,1)).toFixed(2)+"em");}
-    for(const r of R)if(r.t>0){r.t-=dt;const f=1-r.t/r.d;if(r.t<=0){r.s.visible=false;continue;}if(r.tx){r.s.material.map=r.tx[f<0.3?0:f<0.6?1:2];r.v[1]-=7*dt;}for(let a=0;a<3;a++)r.s.position.setComponent(a,r.s.position.getComponent(a)+r.v[a]*dt);r.s.scale.setScalar(r.k*(0.5+1.1*(1-(1-f)*(1-f))));r.s.material.opacity=r.o*(1-(r.tx?f**5:f*f));}
+    for(const r of R)if(r.t>0){r.t-=dt;const f=1-r.t/r.d;if(r.t<=0){r.s.visible=false;continue;}if(r.tx){r.s.material.map=r.tx[f<0.3?0:f<0.6?1:2];r.v[1]-=7*dt;}if(r.an){_n.copy(r.an.r).applyMatrix4(r.an.b.matrixWorld);r.s.position.add(_n).sub(r.u);r.u.copy(_n);}for(let a=0;a<3;a++)r.s.position.setComponent(a,r.s.position.getComponent(a)+r.v[a]*dt);r.s.scale.setScalar(r.k*(0.5+1.1*(1-(1-f)*(1-f))));r.s.material.opacity=r.o*(1-(r.tx?f**5:f*f));}
     if(vivas){vivas=0;for(let i=0;i<NG;i++){const g=G[i];if(!(g.t>0))continue;g.t-=dt;g.v[1]-=9.8*dt;for(let a=0;a<3;a++)g.p[a]+=g.v[a]*dt;
         if(g.p[1]<=g.piso+0.01){if(g.deja){const y=piso(g.p[0],g.p[2],g.piso+0.3);if(y>-50)mancha(g.p[0],y,g.p[2],0,1,0,al(0.14,0.5),g.col);}g.t=0;}
         if(g.t<=0){mG.setMatrixAt(i,_0);continue;}

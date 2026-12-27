@@ -1596,9 +1596,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 25 KB, 238 líneas
+## js/juego/golpes-vista.js — 26 KB, 254 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `mallaJefe:56` `hiere:60` `da:66` `mana:88` `jefeHiere:92` `dobla:95` `tres:108` `pose:117` `jefeDobla:126` `cede:137` `repone:144` `cediendo:145` `empuja:151` `endereza:155` `corteDe:159` `vivo:160` `suelta:166` `arranca:181` `mocho:187` `trozoHuesos:188` `muere:194` `mochoCaido:201` `pedazos:208` `trozoPaso:216` `upd:224`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `mallaJefe:56` `hiere:60` `da:66` `mana:88` `jefeHiere:92` `dobla:95` `duele:109` `encoge:114` `tres:124` `pose:133` `jefeDobla:142` `cede:153` `repone:160` `cediendo:161` `empuja:167` `endereza:171` `corteDe:175` `vivo:176` `suelta:182` `arranca:197` `mocho:203` `trozoHuesos:204` `muere:210` `mochoCaido:217` `pedazos:224` `trozoPaso:232` `upd:240`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_

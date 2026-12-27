@@ -1335,6 +1335,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
     fierro: 1.7,      // cuánto más se dobla la criatura con un fierro que con una bala de la misma fuerza
     apoya: 0.1,       // parte del golpe que el tubo queda apoyado en el cuerpo antes de rebotar (0,1 son unos 3 cuadros)
+    duele: { quiebra: 0.034, parte: 0.016, encoge: 0.4, baja: 0.09, dura: 0.6, vuelve: 0.7, enAtaque: 0.2, alcanza: 0.75 }, // tras un tiro que la hace tropezar: cuánto se quiebra por la herida y cuánto se le va el cuerpo entero en el primer cuadro · rad que se encoge · m que baja · s encogida · s en enderezarse · parte que queda si ataca · m hasta donde la mano llega a la herida
     tres: { junto: 0.45, quiebra: 3, cabeza: 6, otros: 9, leve: 0.45 }, // Apretados: cuánto se mueve el grupo entero (1 = como un bloque) · cuánto se quiebra el golpeado · latigazo de su cabeza · tirón de los otros dos con un fierro o un tiro fuerte · parte de ese tirón con un tiro chico
     // el fierro manchado (fierro-sangre.js). punta: m desde la punta que se manchan · golpe: cuánto sube con uno normal (1 = del todo) · nivel: desde qué valor se mancha cada una de las tres capas (menos = más tapado) · cada: s entre lavadas · lluvia, seco: cuánto se va en cada una
     mancha: { activa: true, punta: { hacha: 0.22, machete: 0.42, tubo: 0.3 }, golpe: 0.2, nivel: [0.9, 0.78, 0.67], cada: 3, lluvia: 0.03, seco: 0.006 },

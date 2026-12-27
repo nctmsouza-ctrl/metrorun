@@ -31,12 +31,13 @@ function recVista(dt){
   if(RV.mano>0.4)for(const K of [CUERPO,fpBrazos.K])if(K)recMano(K,RV);
   recCaen(dt);
 }
-const recMano=(K,RV)=>MANOS.pide(K,-1,RV.pal>0.05?RV.pal>0.7?"pinza":"abierta":RV.gol>0.3?"palma":REC_CART[RV.id]?"pinza":RV.sola||RV.toma&&RV.mano<0.75?"abierta":RV.toma&&_recDedos(K,RV)||"rollo",Math.min(1,RV.mano*1.2));
+const recMano=(K,RV)=>MANOS.pide(K,-1,RV.pal>0.05?RV.pal>0.7?"pinza":"abierta":RV.gol>0.3?"palma":RV.toma?.bala?"pinza":RV.sola||RV.toma&&RV.mano<0.75?"abierta":RV.toma&&_recDedos(K,RV)||"rollo",Math.min(1,RV.mano*1.2));
 /* cómo toma la mano el cargador de cada arma: la palma contra su costado y los dedos por delante, medido en la pieza misma. En el arma: p, q: la barra de la mano y su giro ·
    b, qb: con la palma por debajo, para el golpe que lo asegura · forma: la caja donde se cierran los dedos (tocaDedos). REC_DEDOS: hacia dónde van los dedos y hacia dónde mira la palma */
 const REC_DEDOS={otra:[[0.35,-0.25,-1],[1,0.1,0.35]],pistol:[[0.45,-0.1,-1],[1,0.25,0.45]]},_recTomas={};
 /* balas y cartuchos: van entre las yemas del pulgar y el índice, y son las yemas las que llegan a la boca de carga. boca: dónde entra · d, n: como REC_DEDOS */
-const REC_BOCA={bombeo:{boca:[0,-0.012,-0.1],d:[0.35,0.3,-1],n:[-0.35,-1,0]},revolver:{boca:[-0.052,0.05,0.012],d:[0.25,-0.1,-1],n:[-1,0.35,0]},cerrojo:{boca:[0,0.07,-0.02],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[0,0.07,-0.02],d:[0.7,0.35,-0.6],n:[-0.6,1,0]}}}; // fp: en primera persona, para que el brazo entre por abajo
+const REC_BOCA={bombeo:{boca:[0,-0.012,-0.1],d:[0.35,0.3,-1],n:[-0.35,-1,0]},revolver:{boca:[-0.052,0.05,0.012],d:[0.25,-0.1,-1],n:[-1,0.35,0]},cerrojo:{boca:[0,0.07,-0.02],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[0,0.07,-0.02],d:[0.7,0.35,-0.6],n:[-0.6,1,0]}},
+  ballesta:{boca:[0,0.054,-0.1],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[0,0.054,-0.1],d:[0.7,0.35,-0.6],n:[-0.6,1,0]}}}; // la cuerda, y después el virote en su canal (RV.z los recorre). // fp: en primera persona, para que el brazo entre por abajo
 // punto entre las yemas con la postura P.pinza, en la muñeca izquierda
 function _recYemas(K){
   if(K.yemas)return K.yemas;const L=manoHuesos(K);if(!L)return null;
@@ -99,7 +100,7 @@ function recEstado(RV,dt,id,a,r,voc,desde,K){
     if(pega){const u=t-M-0.05;gol=_tram(t,M,0.1);if(u>0&&u<0.16)RV.palma=Math.sin(Math.PI*u/0.16)*E.palmada;else RV.palma=0;if(u>=0.13&&!r.pega){r.pega=true;if(mio){muelleGolpe(RT.y,0.006*E.palmada*RCFG.modelo);muelleGolpe(RT.rx,0.025*E.palmada*RCFG.modelo);sfx("recoge",{v:0.22*E.palmada});}}}else RV.palma=0;
     RV.baja=uno?1-_tram(t,M-0.17,0.17)+_tram(t,M+0.03,D-M-0.03):_tram(t,S,0.2)*(1-_tram(t,M-0.2,0.2));
     RV.trae=t<M&&t>(uno?0.02:(S+M)/2); // sube con la munición nueva en la mano
-    if(id==="ballesta"){RV.cuerda=_tram(t,0.2,0.95);RV.virote=t>=M;RV.z=t<S+0.1?lerp(-0.145,0.025,RV.cuerda)*(1-_tram(t,S-0.1,0.2)):0;}
+    if(id==="ballesta"){RV.cuerda=_tram(t,0.2,0.95);RV.virote=t>=M;RV.z=t<S+0.1?lerp(-0.145,0.025,RV.cuerda)*(1-_tram(t,S-0.1,0.2)):0;RV.z-=VIR_TOMA*_tram(t,S,0.2);} // tira de la cuerda, y vuelve con el virote tomado por el medio
     if(P[2]&&!r.conBala&&t>=C)RV.cierra=_vaiven(t-C,0.17);
   }else{RV.cuerda=0;RV.virote=false;RV.palma=0;}
   RV.gol=mano?gol:Math.max(0,RV.gol-dt*8);
@@ -152,9 +153,11 @@ function recCaen(dt){
 }
 // cartucho o bala que trae la mano: [radio, largo, color]
 const REC_CART={bombeo:[0.0098,0.062,0x9a2a22],cerrojo:[0.006,0.068,0xc9a24a],revolver:[0.0055,0.036,0xc9a24a]};
-const _cartG={};
+const VIR_TOMA=0.1,_cartG={};
 function _cartucho(g,id){
-  let m=g.userData.cart;if(m||!REC_CART[id])return m;
+  let m=g.userData.cart;if(m)return m;
+  if(id==="ballesta"){m=g.userData.cart=new THREE.Mesh(ARMAS3D.geoVirote(),PR.mat);m.visible=false;g.add(m);return m;}
+  if(!REC_CART[id])return m;
   const [r,l,c]=REC_CART[id],G=_cartG[id]||(_cartG[id]=[new THREE.CylinderGeometry(r,r,l,10).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:c,roughness:0.5,metalness:c===0xc9a24a?0.7:0})]);
   m=g.userData.cart=new THREE.Mesh(G[0],G[1]);
   g.add(m);return m;
@@ -188,7 +191,7 @@ function recPiezas(g,RV,rec){
 // la bala entre las yemas, donde de verdad quedaron
 function recBala(K,g,R){
   const t=g&&g.userData.cart;if(!t||!t.visible||!R.toma?.bala||!K||!K.yemas&&!_recYemas(K))return;
-  g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);g.worldToLocal(K.armL.wr.localToWorld(t.position.copy(K.yemas)));
+  g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);g.worldToLocal(K.armL.wr.localToWorld(t.position.copy(K.yemas)));if(R.id==="ballesta")t.position.z+=VIR_TOMA+0.025;
 }
 const _pegA=new THREE.Vector3(),_pegB=new THREE.Vector3();
 function recPega(K){

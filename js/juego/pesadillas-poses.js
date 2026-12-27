@@ -178,7 +178,7 @@ function pesAnima(e,dt){
   if(e.stun>0.2&&a.acc==="anda"){m.T[P.pecho][0]-=0.12;m.o[1]-=0.05;}
   const c=1-Math.exp(-m.rap*dt);m.gp*=Math.exp(-7*dt);
   for(const b in m.R){const r=m.R[b],w=m.T[b];r[0]+=(w[0]-r[0])*c;r[1]+=(w[1]-r[1])*c;r[2]+=(w[2]-r[2])*c;h[b].rotation.set(r[0]+(b===P.pecho?m.gp*0.22:0),r[1]+(b===P.pecho?m.gp*(m.gl||0)*0.2:0),r[2]);}
-  for(let i=0;i<3;i++)m.oc[i]+=(m.o[i]-m.oc[i])*c;const R=h[P.raiz];R.position.copy(R.userData.p);R.position.x+=m.oc[0];R.position.y+=m.oc[1];R.position.z+=m.oc[2];GOLPE.pose(m,h,P,dt);
+  for(let i=0;i<3;i++)m.oc[i]+=(m.o[i]-m.oc[i])*c;const R=h[P.raiz];R.position.copy(R.userData.p);R.position.x+=m.oc[0];R.position.y+=m.oc[1];R.position.z+=m.oc[2];GOLPE.pose(e,m,h,P,dt);
   pesFormas(a,m,h,c,e);pesTelas(e,m,K,dt);
   // al cielo raso: patas arriba · trepando un muro: de frente a él
   m.tec+=((m.tecT||0)-m.tec)*(1-Math.exp(-m.rapTec*dt));m.trepc+=((m.trep||0)-m.trepc)*(1-Math.exp(-10*dt));
@@ -219,7 +219,7 @@ function pesPie(e,m,P,f,J,fa,fr,dt,alguno){
   if(f.s<0){
     const er=Math.hypot(f.w.x-_paN.x,f.w.z-_paN.z),u=((m.fase+fa)%1+1)%1;f.w.y=_paN.y;
     if(er>1.6*P.zanc){f.w.copy(_paW);return;}
-    if(an?u>P.apoya&&u<P.apoya+0.3||er>P.zanc*0.75:er>0.13*P.zanc&&!alguno){f.s=0;f.de.copy(f.w);}
+    if(an?u>P.apoya&&u<P.apoya+0.3||er>P.zanc*0.75||m.gol&&m.gol.du&&er>P.zanc*0.3&&!alguno:er>0.13*P.zanc&&!alguno){f.s=0;f.de.copy(f.w);}
   }
   if(f.s>=0){f.s+=dt/Math.max(0.05,du);const s=Math.min(1,f.s),q=s*s*(3-2*s);f.w.lerpVectors(f.de,_paW,q);if(f.s>=1){f.s=-1;charcoPie(f.w.x,f.w.y,f.w.z,m.vx,m.vz,0.4+P.peso*0.5);if(P.peso&&pesSeVe(e.x,e.z,18)<22)pesOye(e,"pisada",P.peso*0.5);}}
 }
