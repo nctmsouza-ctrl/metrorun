@@ -30,13 +30,13 @@ const AGARRE=(()=>{
   /* cómo se lleva cada tipo de arma. p: dónde va la empuñadura respecto del pecho (x derecha, y arriba, z atrás) · r: giro del arma [alza, hacia la izquierda, ladeo]
      rep: reposo · cor: corriendo fuerte · rec: recargando · ap: apuntando (piv: punto fijo, off: de ahí a la empuñadura a lo largo del arma; "culata": la culata al hombro) */
   const PORTE={
-    largo:{rep:{p:[0.06,-0.16,-0.24],r:[-0.25,0.95,0]},cor:{p:[0.05,-0.09,-0.2],r:[0.55,0.95,0]},sig:{p:[0.07,-0.08,-0.25],r:[0.45,0.5,0]},rec:{p:[0.09,-0.12,-0.25],r:[0.28,0.5,-0.4]},ap:"culata"},
-    corto:{rep:{p:[0.06,-0.16,-0.245],r:[-0.25,0.85,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},sig:{p:[0.07,-0.08,-0.255],r:[0.45,0.45,0]},rec:{p:[0.08,-0.1,-0.26],r:[0.3,0.45,-0.4]},ap:{piv:[0.1,0.13,0],off:[0,-0.06,-0.3]}},
-    una:{rec:{p:[0.05,-0.02,-0.27],r:[0.5,0.3,-0.3]},ap:{piv:[0.005,0.19,-0.02],off:[0,-0.02,-0.43]}},
+    largo:{rep:{p:[0.06,-0.16,-0.24],r:[-0.25,0.95,0]},cor:{p:[0.05,-0.09,-0.2],r:[0.55,0.95,0]},sig:{p:[0.07,-0.08,-0.25],r:[0.45,0.5,0]},rec:{p:[0.09,-0.02,-0.27],r:[0.42,0.45,-0.3]},ap:"culata"},
+    corto:{rep:{p:[0.06,-0.16,-0.245],r:[-0.25,0.85,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},sig:{p:[0.07,-0.08,-0.255],r:[0.45,0.45,0]},rec:{p:[0.08,0.01,-0.28],r:[0.5,0.4,-0.3]},ap:{piv:[0.1,0.13,0],off:[0,-0.06,-0.3]}},
+    una:{rec:{p:[0.035,0.02,-0.265],r:[0.55,0.35,-0.2]},ap:{piv:[0.005,0.19,-0.02],off:[0,-0.02,-0.43]}},
     suelta:{}, // en una mano, sin porte: sigue al brazo (herramientas cortas, lanzables)
     golpe:{rep:{p:[-0.015,-0.14,-0.215],r:[0.9,0.6,0]}}};
   const v3=a=>new THREE.Vector3(a[0],a[1],a[2]),nor=a=>v3(a).normalize();
-  return {D,Di:D.clone().conjugate(),TOMAS,PORTE,munMax:1.05,pron:1.57,
+  return {D,Di:D.clone().conjugate(),TOMAS,PORTE,PORTE_RUEDA:{p:[0.12,-0.05,-0.24],r:[-0.12,1.35,0]},munMax:1.05,pron:1.57,
     // reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del brazo izquierdo del Veterinario mide 9 cm de grueso; con @ es solo ese nivel de traje
     afuera:{veterinario:[-0.05,0,-0.09],ingeniero:[-0.02,0,-0.04],grafitera:[-0.02,0,-0.04],cantante:[-0.02,0,-0.06],'atleta@3':[0,0,-0.04]},
     hombro:0.045, // cuánto puede adelantarse el hombro para alcanzar
@@ -232,7 +232,8 @@ function poseArmaIK(s,hv,dt,K,I,k){
   MANOS.calza(K);g.position.copy(K.gunB);
   if(AR.sh0){AR.sh.position.copy(AR.sh0);AL.sh.position.copy(AL.sh0);}
   const corre=clamp((hv-7.5)/2,0,1),golpea=I.tipo==="golpe"&&K.golpeK>0;
-  K.recW=(K.recW||0)+((r>0&&P.rec?1:0)-(K.recW||0))*k;K.golpeW=(K.golpeW||0)+((golpea?1:0)-(K.golpeW||0))*(golpea?Math.min(1,k*2):k*0.6);
+  const rv=K.rv,remata=rv&&rv.id===K.arma&&rv.fin<ACC_.recarga.remata; // al terminar no la baja de inmediato: la bombeo se bombea arriba
+  K.recW=(K.recW||0)+(((r>0||remata)&&P.rec?1:0)-(K.recW||0))*k*(r>0?1:0.6);K.golpeW=(K.golpeW||0)+((golpea?1:0)-(K.golpeW||0))*(golpea?Math.min(1,k*2):k*0.6);
   K.corW=(K.corW||0)+(corre-(K.corW||0))*k;
   // cuánto manda el agarre: las armas que se llevan a dos manos, siempre; la pistola, al apuntar o recargar; el tubo suelta la izquierda al golpear y al correr
   const base=!P.rep&&!P.ap?0:P.rep?K.llevaW:K.llevaW*Math.max(w,K.recW),pesoR=clamp(base*(1-K.golpeW)*(P.cor||!P.rep?1:1-K.corW),0,1);
@@ -246,7 +247,9 @@ function poseArmaIK(s,hv,dt,K,I,k){
   if(P0){_porte(P0,W.q,W.G);const f=P.rep&&K.clave&&(AGARRE.afuera[K.clave.replace("@100","@")]||AGARRE.afuera[K.clave.split("@")[0]]);if(f){W.G.x+=f[0];W.G.y+=f[1];W.G.z+=f[2];}}
   if(P.sig&&K.agaW>0.01){_porte(P.sig,W.qa,W.v);W.q.slerp(W.qa,K.agaW);W.G.lerp(W.v,K.agaW);} // agachado: el arma lista al frente
   if(P.cor&&K.corW>0.01){_porte(P.cor,W.qa,W.v);W.G.y+=0.012*Math.sin(2*(s.phase||0));W.q.slerp(W.qa,K.corW);W.G.lerp(W.v,K.corW);}
-  if(P.rec&&K.recW>0.01&&P.rec!==P0){_porte(P.rec,W.qa,W.v);W.q.slerp(W.qa,K.recW);W.G.lerp(W.v,K.recW);}
+  if(K.ruedaW>0.01&&I.tipo==="dos"){_porte(AGARRE.PORTE_RUEDA,W.qa,W.v);W.q.slerp(W.qa,K.ruedaW);W.G.lerp(W.v,K.ruedaW);} // rodando: atravesada contra la guata
+  if(P.rec&&K.recW>0.01){if(P.rec!==P0){_porte(P.rec,W.qa,W.v);W.q.slerp(W.qa,K.recW);W.G.lerp(W.v,K.recW);}
+    if(K.acc&&rv){const R=ACC_.recarga,b=(rv.baja||0)*K.recW,y=K.acc.y.x*R.arma;W.q.premultiply(W.qa.setFromAxisAngle(Q.X,R.busca*b-y*4)).multiply(W.qa.setFromAxisAngle(_ejeZ,-R.muestra*rv.mano*K.recW));W.G.y-=0.02*b+y;}} // mientras busca lo nuevo, el cañón sube; con cada tirón el arma acusa el golpe
   if((w>0.001&&P.ap)||!P0){ // un porte sin postura de apuntar (tubo) no la mezcla, aunque quede resto de apuntado del arma anterior
     Q.eu.set((K.alza||0)+(K.patada||0)*0.12,0,0,"YXZ");Q.g.setFromEuler(Q.eu);
     W.qa.copy(Q.c).conjugate().multiply(Q.g); // apuntando: giro exacto respecto del cuerpo, llevado al marco del pecho
@@ -257,7 +260,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
     if(P0){W.q.slerp(W.qa,w);W.G.lerp(W.v,w);}else{W.q.copy(W.qa);W.G.copy(W.v);}
   }
   if(K.acc){ // saltando y cayendo, el arma llega tarde; al recibir el golpe el cañón sube, para no clavarlo en el suelo
-    W.G.y+=K.acc.flota.x*(1-0.6*w);if(K.acc.aire||K.acc.tl<1)W.q.premultiply(W.qa.setFromAxisAngle(Q.X,K.acc.flota.x*ACC_.salto.ladea*(1-w)));const b=(1-w)*Math.min(0.9,(K.pk?Math.max(0,K.pk.cae.x)*K.pk.w*K.pk.corre*4.5:0));if(b>0.004){W.q.premultiply(W.qa.setFromAxisAngle(Q.X,b));W.G.y+=0.1*b;W.G.z-=0.05*b;}
+    W.G.y+=K.acc.flota.x*(1-0.6*w);if(K.acc.aire||K.acc.tl<1)W.q.premultiply(W.qa.setFromAxisAngle(Q.X,K.acc.flota.x*ACC_.salto.ladea*(1-w)));const b=(1-w)*Math.min(1.1,K.acc.cae*ACC_.cae.canon+(K.pk?Math.max(0,K.pk.cae.x)*K.pk.w*K.pk.corre*4.5:0));if(b>0.004){W.q.premultiply(W.qa.setFromAxisAngle(Q.X,b));W.G.y+=0.1*b;W.G.z-=0.05*b;}
   }
   // si la muñeca izquierda queda forzada (cuerpos anchos), el arma se aleja de a poco del pecho hasta que la mano descansa; con histéresis para que no tiemble
   if(K.adel){W.G.z-=K.adel*(1-w);}

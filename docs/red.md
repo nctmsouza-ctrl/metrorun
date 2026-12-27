@@ -27,6 +27,7 @@ Movimiento, enemigos, jefes, misiones, PM-01, alijo de la sala, aire, desmayo, h
 - **Nombre y vocación:** cada jugador manda su nombre (16 letras, el servidor lo limpia) y entra como sobreviviente; el servidor acepta cambiar de traje (`m.o`) solo dentro del refugio y fuera de un duelo (`trajeCambia`), lleva el nivel de cada uno y avisa a todos con la lista de jugadores.
 - **Pantalla dividida** (`/dividida`, botón en el menú): dos marcos del juego, cada uno un jugador de la misma sala. Izquierda teclado y mouse (crea la partida), derecha mando (entra sola, sin sonido ni guardado). `js/core/dividida.js`, `dividida.html`, prueba `node tests/red-dividida.js`. Cada marco sabe su lado por `window.name`, así que no lo pierde al recargar (volver al menú con `divInicio()`, nunca a `/`), y los menús del lado del mando no toman el foco del teclado.
 - «Lo pendiente» (2026-12-24): `mis.pend` va en la foto de misiones y lo cerrado en `alijo.pend`; el servidor decide y paga a todos. Desde la versión 115 viaja también quién lo lleva (`j`) y el estado del modo (`k`, sin lo que empieza con `_`). La racha (`sal`) viaja con el personaje: la lleva cada PC y no afecta a los demás (`tests/red-pendientes.js`).
+- Encargos (versión 125): `mis.enca` lleva uno por quien pide, `{n,f,k}`, igual que lo pendiente; los cumplidos van en `alijo.enc`. Lo pide y lo entrega cualquiera, y el servidor paga a todos (`tests/red-encargos.js`).
 
 ## Dónde
 - Servidor: `server.js`, `sim/` (`partidas.js`, `cargar-mundo.js`, `tunel.js`).

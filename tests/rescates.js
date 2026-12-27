@@ -54,6 +54,12 @@ prueba('jefesNoLeCortanLaPalabra', `const r=[],J=()=>{const m=redMundo;redMundo=
 // (a5) se guarda y vuelve igual; lo que no existe se descarta; las partidas de antes parten sin pistas
 prueba('rastroGuardado', `const g=x=>rescGuardado(misionesNuevas(x).resc);const r=[g({resc:{medica:{pistas:["escala","no","farmacia"],vista:true}}}),g({}),g({resc:7}),g({resc:{medica:{pistas:"x"}}}),g({resc:{__proto__:{},medica:null}})].map(q=>JSON.stringify(q)),v='{"medica":{"pistas":[],"vista":false}}';
   return{ok:r[0]==='{"medica":{"pistas":["farmacia","escala"],"vista":true}}'&&r.slice(1).every(q=>q===v),r};`);
+// (a6) cerrar a mitad de la vuelta: al continuar espera en su lugar, con lo decidido; no se repite la pelea ni la despedida
+prueba('continuaAMedias', `const r={},ve=g=>{const p=misionesNuevas({resc:g}).resc,q=p.q.medica;return[q.f,q.trato,q.de,q.h.e,p.q.mecanico.f].join();},T=RSC_.quienes.medica.pistas.map(q=>q.id);
+  sala(2);for(const j of js)alLado(j,"medica");const q=w.mis.resc.q.medica;q.f=RESC_FASE.adios;q.h.antes=HER_.grita;const g=()=>JSON.parse(JSON.stringify(rescGuardado(w.mis.resc)));r.falta=ve(g());decide(js[0],"carga");decide(js[1],"carga");r.escena=q.f+ve(g());paso(RSC_.quienes.medica.adios.carga.dura+0.2);r.f=q.f;r.lleva=ve(g());
+  const w2=w,js2=js,g2=g();sala(1,{resc:g2});en(js[0],0,0,0);paso(20);const h=w.mis.resc.q.medica.h;r.aire=h.aire===HER_.aire;alLado(js[0],"medica");paso(5);r.corre=h.aire<HER_.aire-4;const V=RSC_.quienes.medica.vuelta.filter(v=>(v[4]??1)<2),nace=()=>{let n=0;const B=w.mis.resc.r.medica.guardia,k=RSC_.quienes.medica.guardia.length;for(const v of V){en(js[0],v[1]+30,v[2],v[3]);paso(1.2);}for(const v of B.slice(k))if(v.e||v.cae>0)n++;return n;};r.sube=nace();hern(js[0],"toma");w.mis.resc.q.medica.de=js[0].id;h.e=HER_E.brazos;h.j=js[0].id;r.baja=nace();w=w2;js=js2;
+  hern(js[0],"toma");const ido=js.shift();paso(0.3);r.quedo=q.de===null&&q.h.e===HER_E.suelo;w.mis.resc.r.medica.trato="tarde";r.tarde=ve(g());r.nacho=ve({mecanico:{va:2}});r.basura=[ve({medica:{va:9}}),ve({medica:{va:2}}),ve({mecanico:{va:1}}),ve({mecanico:null})].join("|");
+  return{ok:r.falta==="4,,,0,0"&&r.escena==="42,carga,,0,0"&&r.sube===0&&r.baja>0&&r.f===2&&r.lleva==="2,carga,,0,0"&&r.quedo&&r.aire&&r.corre&&r.tarde==="2,tarde,,4,0"&&r.nacho==="0,,,0,2"&&r.basura==="0,,,0,0|4,,,0,0|0,,,0,0|0,,,0,0",r};`);
 // (b) entero: hablarle trae la oleada; al botarla lo sigue, camina hasta la escotilla y abre su tienda para todos, una sola vez
 prueba('enteroYCompartido', `const R={};let ok=true;sala(2);const [a,b]=js;en(b,50,0,-40);for(const o in RSC_.quienes){alLado(a,o);const q=w.mis.resc.q[o],e1=habla(a,o),n=q.ola.length,antes=w.alijo.gente.includes(o),no=habla(a,o).length;mata();const e2=paso();let ad="";if(o==="medica"){ad=[e2.pop(),...decide(a,"deja")].join();e2.push(...paso(RSC_.quienes.medica.adios.deja.dura+0.2));}
     const L=[],V=o==="medica"?VUELTA:[[q.x+1,0,q.z],[RESC_PM.x,0,RESC_PM.z]],T=[];let max=0;for(let k=1;k<V.length;k++){const A=V[k-1],B=V[k],n=Math.max(1,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2])/0.4));for(let i=1;i<=n;i++)T.push(A.map((v,h)=>v+(B[h]-v)*i/n));}
@@ -102,10 +108,9 @@ prueba('bordes', `sala();const [a]=js,q=w.mis.resc.q.mecanico,C=RSC_.quienes.mec
   return{ok:r.vuelve==="resc:vuelve:mecanico"&&r.limpio.join()==="0,0,true"&&r.tope==="resc:libre:mecanico"&&/llega:mecanico/.test(r.entra)&&!r.raro&&!r.deLejos&&!r.duelo,r};`);
 // (e) se guarda con el alijo: al continuar ya están en casa, y lo de la calle viaja en la foto
 prueba('guardado', `sala(1,{alijo:{stock:{},gente:["medica"],enc:{medica:9,mecanico:1}}});paso();misionesFoto(w.mis,w.alijo);const f=JSON.parse(w.mis.texto.resc),A=w.alijo;return{ok:f.medica[0]===3&&f.mecanico[0]===0&&f.mecanico.length===8&&Object.keys(f).join()==="medica,mecanico"&&A.enc.medica===OFI_.medica.encargos.length&&A.enc.mecanico===undefined,f,enc:A.enc};`);
-// (f) lo que mejora cada uno: enfermería un nivel más, un arma rota rinde más al reparar y los encargos, de a uno
+// (f) lo que mejora cada uno: enfermería un nivel más, un arma rota rinde más al reparar
 prueba('mejoras', `sala(2);const [a]=js,A=w.alijo,r={},M={g:{pistol:TAL_.dura.pistol},m:{}},usa=(que,d)=>{a.usos.push(["taller",que,d]);redPasoCiclo(w,js,0.05);return w.mis.ev.splice(0).map(e=>e[1].t).join();};
   r.enf=[enfCura(A),enfInfeccion(A)];A.stock.rota=1;r.rep=reparaCon(M,"pistol",A)[0].queda;const C=OFI_.medica;en(a,C.x,C.y,C.z,true);A.gente.push("medica","mecanico");
   r.enf2=[enfCura(A),enfInfeccion(A)];r.rep2=reparaCon(M,"pistol",A)[0].queda;
-  A.stock={...C.encargos[0].pide};const e1=usa("encargo","medica");A.stock={...C.encargos[1].pide};const e2=usa("encargo","medica");A.stock={antibiot:9,portatil:9,venda:9};const e3=usa("encargo","medica");r.enc=[e1,e2,e3].map(e=>/encargo/.test(e));
-  return{ok:r.enf.join()==="0.7,3"&&r.enf2.join()==="1,2"&&r.rep2*2===r.rep&&r.enc.join()==="true,true,false",r};`);
+  return{ok:r.enf.join()==="0.7,3"&&r.enf2.join()==="1,2"&&r.rep2*2===r.rep,r};`);
 console.log(fallas ? `${fallas} prueba(s) de rescates fallaron` : 'rescates OK'); process.exit(fallas ? 1 : 0);

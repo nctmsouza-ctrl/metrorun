@@ -30,7 +30,7 @@ const hasta = async (n, f, t = 40000) => { paso = n; const fin = Date.now() + t;
     for (const p of [A, B]) await hasta('la lista llega a los dos', () => p.evaluate(id => ciclo.alijo.pend?.includes(id), q.id));
     const g = await A.evaluate(() => { cicloGuardar(); return redGuardado().alijo.pend; });
     prueba('entreDos', xp(ja) > x0[0] && xp(jb) > x0[1] && !w.mis.pend.L.length && g.join() === q.id, { n, g });
-    const r = await Promise.all([A, B].map((p, i) => p.evaluate(i => { prog.sal = { r: i, m: i, n: i }; ciclo.salida = nuevaSalida(); ciclo.salida.t = 300; ciclo.salida.peso = -5; salidaCierra(ciclo.salida); return [prog.sal.r, !SALIDA.hidden, SAL.metas.length > 0]; }, i)));
+    const r = await Promise.all([A, B].map((p, i) => p.evaluate(i => { prog.sal = { r: i, m: i, n: i }; ciclo.salida = nuevaSalida(); ciclo.salida.t = 300; ciclo.salida.peso = -5; salidaCierra(ciclo.salida); return [prog.sal.r, !SALIDA.hidden || !TRIUNFO.hidden, SAL.metas.length > 0]; }, i)));
     prueba('rachaDeCadaUno', JSON.stringify(r) === '[[1,true,true],[2,true,true]]', r);
     prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
   } catch (e) { fallas++; console.log(`✗ redpend en "${paso}": ${(e.stack || e.message).slice(0, 700)}`); }

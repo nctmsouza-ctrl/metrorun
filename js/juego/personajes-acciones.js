@@ -47,7 +47,14 @@ function accLugar(K,id){
   return _ACC_LUGAR[c]={h,p,q,r};
 }
 // guardó una y todavía no toma la otra: la mano va vacía
-const _accVacia=K=>!!K.cambio&&K.arma===K.cambio.a&&K.cambio.t<ACC_.cambio.guarda+ACC_.cambio.pasa;
+const _accVacia=K=>!!K.sinArma&&!K.libre&&!K.bulto&&_accCuelgaEsta(K)||!!K.cambio&&K.arma===K.cambio.a&&(K.cambio.mete?K.cambio.t>=ACC_.cambio.guarda:K.cambio.t<ACC_.cambio.guarda+ACC_.cambio.pasa);
+const _accCuelgaEsta=K=>!!K.lleva&&!!ARMAS[K.arma]&&K.lleva[ARMAS[K.arma].ranura]===K.arma; // trepando o en el suelo va colgada
+// lo botaron: suelta el arma, que le queda colgada
+function armaDeja(K){K.sinArma=true;if(K.gunM)K.gunM.visible=false;if(SIN_DIBUJO||!K.armaG)return;const v=!_accVacia(K);if(K.armaG.visible!==v){K.armaG.visible=v;if(K.lleva)accCuelga(K,K.lleva);}}
+// va a necesitar las dos manos: la guarda, y no la vuelve a sacar hasta quedar libre
+function armaGuarda(K){if(SIN_DIBUJO||K.cambio||K.sinArma||!K.armaG||!K.ag||K===CUERPO&&FPC.on||K.bulto||K.libre||!_accCuelgaEsta(K))return;K.cambio={de:K.arma,a:K.arma,t:0,mete:true};}
+// las manos quedan libres otra vez: la saca de donde colgaba
+function armaSaca(K){if(SIN_DIBUJO||K.cambio||!K.armaG||!K.ag||K===CUERPO&&FPC.on||K.bulto||!_accCuelgaEsta(K))return;K.cambio={de:K.arma,a:K.arma,t:0,v:ACC_.cambio.calma};}
 // deja a la vista las armas que lleva y no tiene en la mano. ids: {ranura: arma}
 function accCuelga(K,ids){
   const L=K.colgadas||(K.colgadas={}),ve=!(K===CUERPO&&FPC.on),va=_accVacia(K);
@@ -131,16 +138,17 @@ function accionAnda(s,hv,dt,K,propio){
   if(SIN_DIBUJO)return;
   const A=accDe(K),C=K.cambio,va=(n,a,v)=>{A[n]+=(a-A[n])*(1-Math.exp(-v*dt));};
   if(C){
-    C.t+=dt*(s.aimT>0||K.golpeK>0?1.8:1); // si ya está disparando, se apura
+    C.t+=dt*(s.aimT>0||K.golpeK>0?1.8:C.v||1); // si ya está disparando, se apura
+    if(C.mete){if(K.sinArma)K.cambio=null;else if(!K.rea){C.mete=false;C.t=ACC_.cambio.guarda+ACC_.cambio.pasa;}else C.t=Math.min(C.t,ACC_.cambio.guarda);}
     if(K.arma!==C.a&&C.t>=ACC_.cambio.guarda){vestirArma(K,C.a);K.recW=0;}
     if(C.t>ACC_.cambio.guarda+ACC_.cambio.pasa+ACC_.cambio.saca||s.trepa!=null||K.libre||K.bulto)accTermina(K);
   }
   if(K.armaG){const v=!_accVacia(K);if(K.armaG.visible!==v){K.armaG.visible=v;if(K.lleva)accCuelga(K,K.lleva);}}
   // saltar y caer
   const vuela=!s.onGround&&!s.inmovil&&s.trepa==null;
-  if(vuela){if(!A.aire){A.t=0;A.salto=s.vy>2;if(A.salto)muelleGolpe(A.flota,-ACC_.salto.arma[0]);}A.t+=dt;A.vy=s.vy;}
+  if(vuela){if(!A.aire){A.t=0;A.y0=A.yPiso??s.y;A.salto=s.vy>2;if(A.salto)muelleGolpe(A.flota,-ACC_.salto.arma[0]*(hv<1.5?ACC_.salto.impulso.arma:1));}A.t+=dt;A.vy=s.vy;}
   else if(A.aire&&s.onGround){A.k=clamp((-A.vy-ACC_.cae.desde)/ACC_.cae.hasta,0,1);A.tl=A.vy<-3&&!s.sliding&&!(s.flipT>0)?0:9;if(A.tl===0){muelleGolpe(A.flota,-lerp(ACC_.cae.arma[0],ACC_.cae.arma[1],A.k));muelleGolpe(A.x,-lerp(0.05,0.16,A.k));}}
-  A.aire=vuela;A.tl+=dt;
+  A.aire=vuela;if(s.onGround)A.yPiso=s.y;if(!vuela&&K.imp)K.imp.w=K.imp.piso=0;A.tl+=dt;
   const F=ACC_.cae,q=A.tl,baja=F.baja,queda=baja+F.queda*A.k,sube=lerp(F.sube[0],F.sube[1],A.k);
   A.cae=q<9?lerp(F.hondo[0],F.hondo[1],A.k)*suave(q/baja)*(1-suave((q-queda)/sube)):0;
   const meta=vuela?clamp(-s.vy*ACC_.salto.arma[1],-ACC_.salto.arma[2],ACC_.salto.arma[3]):0;A.flota.x-=meta;muelleAnda(A.flota,dt);A.flota.x+=meta;
@@ -187,4 +195,17 @@ function airePose(s,hv,K,TJ,guia){
   TJ.shLX=v(7)+(guia?-0.8:1.2)*br;TJ.shRX=v(7)+(guia?1.2:-0.8)*br;TJ.elL=TJ.elR=v(8);TJ.shLZ=-ab;TJ.shRZ=ab;
   TJ.spRX=0.4*t;TJ.chRX=0.6*t;TJ.chRY+=tu;TJ.hdRY-=tu*0.8;TJ.hipsRZ=(TJ.hipsRZ||0)+0.35*tu;TJ.hipsRX=(TJ.hipsRX||0)+0.25*t;
   TJ.hdRX=v(11)-0.45*t;TJ.hair=-0.2+clamp(-s.vy*0.06,0,1.1);
+  impulsoPose(K,TJ,1-c);
+}
+/* despegue parado: la física sube al tiro, el cuerpo se agacha con los pies en el piso, empuja y alcanza a la física. K.imp: {w: cuánto manda, piso: cuánto pisa todavía, baja: m que va detrás} */
+function impulsoPose(K,TJ,c){
+  const A=K.acc,I=ACC_.salto.impulso,t=A.t,o=K.imp||(K.imp={}),w=A.salto?c*(1-suave((t-I.empuja)/(I.alcanza-I.empuja))):0;o.w=w;if(w<=0)return;
+  const e=suave((t-I.junta)/(I.empuja-I.junta)),m=(n,i)=>lerp(TJ[n],lerp(I.hondo[i],I.estira[i],e),w);
+  TJ.thLX=m("thLX",0);TJ.thRX=m("thRX",0)-0.12*e*w;TJ.knL=m("knL",1);TJ.knR=m("knR",1);TJ.anL=m("anL",2);TJ.anR=m("anR",2);TJ.spRX=m("spRX",3);TJ.chRX=m("chRX",4);TJ.hdRX=m("hdRX",5);
+  o.piso=w*(1-e);
+}
+// cuánto va el dibujo detrás de la física en el despegue
+function impulsoBaja(s,K){
+  const A=K.acc,o=K.imp;if(!A||!o||!A.aire||!(o.w>0)||K===CUERPO&&FPC.on)return 0;
+  const I=ACC_.salto.impulso,x=clamp((A.t-I.junta)/(I.alcanza-I.junta),0,1);return clamp(s.y-A.y0,0,I.tope)*(1-x*x*(3-2*x))*Math.min(1,o.w*4);
 }
