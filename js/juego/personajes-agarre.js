@@ -31,7 +31,7 @@ const AGARRE=(()=>{
      rep: reposo · cor: corriendo fuerte · rec: recargando · ap: apuntando (piv: punto fijo, off: de ahí a la empuñadura a lo largo del arma; "culata": la culata al hombro) */
   const PORTE={
     largo:{rep:{p:[0.06,-0.16,-0.24],r:[-0.25,0.95,0]},cor:{p:[0.05,-0.09,-0.2],r:[0.55,0.95,0]},sig:{p:[0.07,-0.08,-0.25],r:[0.45,0.5,0]},rec:{p:[0.09,-0.02,-0.27],r:[0.42,0.45,-0.3]},ap:"culata"},
-    corto:{rep:{p:[0.06,-0.16,-0.245],r:[-0.25,0.85,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},sig:{p:[0.07,-0.08,-0.255],r:[0.45,0.45,0]},rec:{p:[0.08,0.01,-0.28],r:[0.5,0.4,-0.3]},ap:{piv:[0.1,0.13,0],off:[0,-0.06,-0.3]}},
+    corto:{rep:{p:[0.06,-0.16,-0.245],r:[-0.25,0.85,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},sig:{p:[0.07,-0.08,-0.255],r:[0.45,0.45,0]},rec:{p:[0.08,0.01,-0.28],r:[0.5,0.4,-0.3]},ap:{piv:[0.11,0.13,0],off:[0,-0.06,-0.3]}},
     una:{rec:{p:[0.035,0.02,-0.265],r:[0.55,0.35,-0.2]},ap:{piv:[0.005,0.46,-0.02],off:[0,-0.02,-0.45]}},
     suelta:{}, // en una mano, sin porte: sigue al brazo (herramientas cortas, lanzables)
     golpe:{rep:{p:[-0.015,-0.14,-0.215],r:[0.9,0.6,0]}}};
@@ -50,7 +50,7 @@ const AGARRE=(()=>{
     /* primera persona: dónde quedan el pecho y los hombros respecto de la cámara (los hombros se adelantan: es el truco de siempre para que los brazos alcancen) */
     FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2],dL:[-0.24,-0.34,0.16],uR:nor([0.3,0.9,-0.1]).toArray(),uL:nor([-0.3,0.9,-0.1]).toArray(),sigue:0.4,codo:[0.34,-0.62,0.05],
       // manga: radio (m) de la manga a medio brazo, vista de cerca, y el de quien es más corpulento · puno: el del puño · baja: entre qué cabeceos (rad) el brazo izquierdo pasa del hombro adelantado al de verdad (bajaG: con un fierro) · saleHombro: cuánto se abre y se adelanta ese hombro al cruzar el brazo (m) · giro: lo más rápido que da vuelta el codo (rad/s)
-      manga:0.056,mangas:{ingeniero:0.064,atleta:0.06,veterinario:0.06,trabajador:0.06},puno:0.053,baja:[0.4,0.95],bajaG:[0.3,0.65],saleHombro:[-0.03,-0.1],giro:8,codoI:[-1.1,-1.7,0.35],mun:0.8}};
+      manga:0.056,mangas:{ingeniero:0.064,atleta:0.06,veterinario:0.06,trabajador:0.06},puno:0.053,baja:[0.4,0.95],bajaG:[0.3,0.8],saleHombro:[-0.03,-0.1],giro:8,codoI:[-1.1,-1.7,0.35],mun:0.8}};
 })();
 const _aq={gr:1,sua:1,gp:new THREE.Vector3(),c:new THREE.Quaternion(),g:new THREE.Quaternion(),h:new THREE.Quaternion(),hl:new THREE.Quaternion(),t:new THREE.Quaternion(),t2:new THREE.Quaternion(),q0:new THREE.Quaternion(),
   qs:new THREE.Quaternion(),qe:new THREE.Quaternion(),qw:new THREE.Quaternion(),bs:new THREE.Quaternion(),bw:new THREE.Quaternion(),be:new THREE.Quaternion(),ga:new THREE.Quaternion(),rs:new THREE.Quaternion(),re:new THREE.Quaternion(),rw:new THREE.Quaternion(),
@@ -124,7 +124,7 @@ function _brazoIK(T,S,W,Qh,polo,prev,mu=1,paso=null,pron=false){
     if(c>=mejor)return;
     Q.qs.setFromAxisAngle(d,f).multiply(Q.q0);Q.qw.copy(Q.qs).multiply(Q.be).conjugate().multiply(Qh);
     let ang=2*Math.acos(Math.min(1,Math.abs(Q.qw.w)));
-    if(pron){const g=Math.abs(_giroY(Q.qw));ang=2*Math.acos(Math.min(1,Math.hypot(Q.qw.w,Q.qw.y)));c+=0.12*g+5*(Math.max(0,g-AGARRE.pron)+Math.max(0,ang-AGARRE.munMax))+4*cerca*exige*Math.max(0,0.45-(px*polo.x+py*polo.y+pz*polo.z)/pl/fuerza);} // un codo que mira al lado contrario se ve quebrado al revés
+    if(pron){const g=Math.abs(_giroY(Q.qw));ang=2*Math.acos(Math.min(1,Math.hypot(Q.qw.w,Q.qw.y)));c+=0.12*g+5*(Math.max(0,g-AGARRE.pron)+Math.max(0,ang-AGARRE.munMax))+6*cerca*exige*Math.max(0,0.6-(px*polo.x+py*polo.y+pz*polo.z)/pl/fuerza);} // un codo que mira al lado contrario se ve quebrado al revés
     c+=mu*(2.5*Math.max(0,ang-0.8)+0.2*ang);
     if(c>=mejor)return;
     const ex=S.x+qx,ey=S.y+qy,ez=S.z+qz,r=Q.gr,pen=_dentro(T,ex,ey,ez,0.07*r)+_dentro(T,(ex+wx)/2,(ey+wy)/2,(ez+wz)/2,0.042*r)+_dentro(T,ex*0.25+wx*0.75,ey*0.25+wy*0.75,ez*0.25+wz*0.75,0.04*r)+_dentro(T,S.x+qx*0.6,S.y+qy*0.6,S.z+qz*0.6,0.03*r);

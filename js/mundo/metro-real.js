@@ -422,7 +422,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
       torniquetes(s);
     }
     ascensorPuerta(x0+.02,ZC,F);ascensorPuerta(x0+.02,Z(1,27.4),F);                  // el de la calle, al medio del muro poniente, y el que baja al -3
-    boleteria();hallLibre();pagadas();metroZonas({THREE,group,box,caja2,choque,luz,pieza,bar,lienzo,material,papeles,basura,rnd,F,X1:x1});
+    boleteria();hallLibre();pagadas();metroZonas({THREE,group,box,caja2,choque,luz,pieza,bar,lienzo,material,papeles,basura,rnd,add,F,X1:x1});
     luz(39,F+3.6,ZC,0xfff0d0,1,18);
   }
   // puerta de ascensor en un muro x constante que mira al oriente
@@ -486,7 +486,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     for(let i=0;i<14;i++)piedra(x0+rnd(.3,.65),F+.87,rnd(a+.5,b-.5),rnd(.2,.45),rnd(.1,.3),rnd(.3,.6),[0x7d7448,0x6b6a3c,0x8c7a52][i%3]);
     for(const [z,h] of[[a+.3,1.1],[a+.75,.5],[b-.5,.8],[b-.9,.3]])caja2(x0+.96,F+.85,z-.2,x0+.975,F+.85+h,z+.2,"liso",0xa8cfd6,{op:.3,rough:.05,order:3});
     pieza("lampara",53.6,F,-51.4,.4);pieza("carro",54.8,F,-84.5,.9,[1,1,1]);
-    papeles(46.5,-88,57,-71,F,70);basura(47,-87,57,-74,F,9);
+    papeles(46.5,-89,57,-84.6,F,40);basura(47,-89,57,-85.2,F,6); // hasta donde barren: la entrada y el comedor están limpios (metro-zonas.js)
     for(const [x,z] of[[46.5,-72.4],[57.6,-81.5]])box(x,F,z,.55,.9,.55,"acero",0x4f565b,{metal:.4,rough:.6,solido:true,rotY:.1});   // basureros
   }
   function pagadas(){
