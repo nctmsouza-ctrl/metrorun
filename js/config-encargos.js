@@ -39,7 +39,7 @@ CONFIG.encargos={
         halla:"¡Ese es! Tiene su nombre puesto. Camínenlo despacito, que no queda más.",
         fin:"Mira, todavía huele a micro. Con esto echo a andar el compresor.",poca:"¿Y el resto? Con ese conchito no parte ni un encendedor. En el taller queda para rellenarlo.",
         peso:{nombre:"EL BIDÓN",la:"el bidón de bencina",kg:19,vel:0.82,asa:[0.165,0.13],baja:0},
-        deja:{nombre:"BIDÓN DE BENCINA",lugar:"el taller del sur",x:36.35,y:0.2,z:97.6,giro:1.57}},
+        deja:{nombre:"BIDÓN DE BENCINA",lugar:"el taller del sur",puerta:[39,92,"Es el local de marcos verdes, sin vidrios, en el pasaje de locales."],x:36.35,y:0.2,z:97.6,giro:1.57}},
       {id:"tableros",modo:"corriente",txt:"Los tableros del galpón",trae:"los cuatro circuitos",da:{vest:1,polvora:6},xp:240,
         pide:"En el galpón del sur hay cuatro tableros con los circuitos buenos. Ojo, que les llega corriente. Va y viene. Cuando se apagan, metan la mano.",
         regla:"Saquen cada circuito con el tablero apagado. Si chispea, la corriente está por volver.",

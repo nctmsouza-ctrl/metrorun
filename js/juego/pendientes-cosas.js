@@ -167,7 +167,7 @@ function pcCuna(g){
   const m=pcMat(0xb08a58,0.72),o=pcMat(0x9a764a,0.75),L=[],W=1.06,D=0.56;
   for(const x of [-W/2,W/2]){for(const z of [-D/2,D/2])pcCaja(g,0.045,x<0?0.98:0.86,0.045,x,x<0?0.49:0.43,z,o);pcCaja(g,0.03,0.07,D-0.04,x,0.36,0,m);pcCaja(g,0.03,0.07,D-0.04,x,x<0?0.93:0.81,0,m);for(let i=0;i<4;i++)pcTubo(g,0.011,0.5,x,x<0?0.64:0.59,-0.17+i*0.113,m,0,0,0,10);}
   for(const z of [-D/2,D/2]){pcCaja(g,W-0.04,0.05,0.03,0,0.36,z,m);pcCaja(g,W-0.04,0.05,0.03,0,0.8,z,m);}
-  pcCaja(g,W-0.04,0.02,D-0.04,0,0.375,0,o);pcCaja(g,W-0.1,0.07,D-0.08,0,0.42,0,pcMat(0xc4bda8,0.97));
+  for(let i=0;i<9;i++)pcCaja(g,0.075,0.016,D-0.05,-0.44+i*0.11,0.372,0,o);
   for(const z of [-D/2,D/2])for(let i=0;i<9;i++){const o=pcPone(g,pcTorneado(),pcMat(0xb98f5c,0.6),-0.43+i*0.1075,0.58,z);o.scale.y=0.42;L.push(o);}
   return L;
 }
