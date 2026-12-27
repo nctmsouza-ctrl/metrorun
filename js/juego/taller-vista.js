@@ -93,6 +93,7 @@ function oficioDonde(o,t){
   const q=OFI_[o],v=OFIV.pos[o],r=oficioRonda(q,t,Object.keys(OFI_).indexOf(o));
   const cerca=Math.abs(st.y-q.y)<2&&v&&Math.hypot(st.x-v.x,st.z-v.z)<ORON_.mira;
   if(v&&OFIV.habla===o&&inventario.abierto)return Object.assign(v,{vel:0,face:Math.atan2(v.x-st.x,v.z-st.z)});
+  if(RECV.o===o)return OFIV.pos[o]=recibePaso(o,t,r); // fue a esperarte a la compuerta (recibe-vista.js)
   if(cerca&&r.vel===0)r.face=Math.atan2(r.x-st.x,r.z-st.z);
   return OFIV.pos[o]=r;
 }
@@ -111,6 +112,8 @@ function oficioCharla(o){
   const L=q.sinLuz&&!pmLuz()?q.sinLuz:q.dichos;if(!L?.length)return;
   const n=OFIV.n[o]=((OFIV.n[o]??Math.floor(Math.random()*L.length))+1)%L.length;oficioDice(o,L[n],true);
 }
+// con partida guardada, desde el menú: su cara tarda en armarse, y así ya están vestidos al llegar a la base
+function oficiosPrecarga(){for(const o in OFI_)if(oficioEsta(o)&&!OFI_[o].propio)trajeCarga(OFI_[o].cuerpo,trajeNivel(OFI_[o].traje)).catch(()=>{});}
 function oficiosMueve(dt){
   const t=Date.now()/1000,ahora=performance.now()/1000;
   if(!inventario.abierto)OFIV.habla=null;
@@ -120,7 +123,7 @@ function oficiosMueve(dt){
     if(!esta)continue;
     const p=oficioDonde(o,t),ia=OFIV.ia[o];if(ia){ia.x=p.x;ia.z=p.z;}
     // al pasar cerca, de vez en cuando dice algo corto
-    if(q.pasa&&Math.abs(st.y-q.y)<2&&Math.hypot(st.x-p.x,st.z-p.z)<ORON_.pasaR&&ahora>(OFIV.pasa[o]||0)&&ahora>(OFIV.calla[o]||0)&&OFIV.dicho.has(o)){
+    if(q.pasa&&RECV.o!==o&&Math.abs(st.y-q.y)<2&&Math.hypot(st.x-p.x,st.z-p.z)<ORON_.pasaR&&ahora>(OFIV.pasa[o]||0)&&ahora>(OFIV.calla[o]||0)&&OFIV.dicho.has(o)){
       OFIV.pasa[o]=ahora+ORON_.pasaCada;if(Math.random()<0.4)oficioDice(o,q.pasa[Math.floor(Math.random()*q.pasa.length)]);}
     if(q.propio)continue; // su cuerpo lo pone otro archivo (con OFIV.pos)
     if(!v){

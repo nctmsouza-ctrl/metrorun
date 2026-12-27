@@ -81,7 +81,7 @@ function introPaso(p,dt,js){
   p.t+=dt;
   for(const e of p.malos)if(e.intro)e.hp=e.max;
   for(const k of p.votos.keys())if(!js.some(j=>j.id===k))p.votos.delete(k);
-  const F=introFuera(js),pide=p.votos.size>0&&p.votos.size>=(p.fase===INT_F.cine?js:F).length;
+  const F=introFuera(js),pide=p.votos.size>0&&p.votos.size>=(p.fase===INT_F.cine?js:F).filter(j=>!j.ausente).length;
   if(pide&&[...p.votos.values()].every(v=>v==="todo")){introTermina(p);return"todo";}
   if(p.fase===INT_F.cine){
     p.r=lerp(INT_.cerco.de,INT_.cerco.a,clamp(introHora(p.t)/INT_.cine,0,1));

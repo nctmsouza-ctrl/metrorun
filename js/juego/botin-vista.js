@@ -188,7 +188,7 @@ function sueloSale(q,K=CUERPO){
   const g=SUV.geo[sueloModelo(q.id)],m=SUV.malla[sueloModelo(q.id)];if(!g||!m)return;
   let v=SUV.vuelan.find(v=>v.t<=0&&!v.una);
   if(!v){if(SUV.vuelan.length>=8)return;v={o:new THREE.Mesh(g,m.material),t:0,de:new THREE.Vector3()};v.o.name="botin_vuela";scene.add(v.o);SUV.vuelan.push(v);}
-  v.o.geometry=g;v.o.material=m.material;v.o.quaternion.setFromRotationMatrix(q.m);v.de.setFromMatrixPosition(q.m);v.t=SUE.vuela;v.T=tocaCosa(K,v.de.x,v.de.y+0.04,v.de.z);v.K=K;v.r=0;v.o.visible=true;v.o.position.copy(v.de);v.o.scale.setScalar(1);
+  v.o.geometry=g;v.o.material=m.material;v.o.quaternion.setFromRotationMatrix(q.m);v.de.setFromMatrixPosition(q.m);v.t=SUE.vuela;v.T=tocaCosa(K,v.de.x,v.de.y+0.04,v.de.z,tocaForma(g,q.m));v.K=K;v.r=0;v.o.visible=true;v.o.position.copy(v.de);v.o.scale.setScalar(1);
 }
 const _sueM=new THREE.Vector3(),_sueA=new THREE.Vector3(),_sueQ=new THREE.Quaternion();
 // la cosa espera a la mano, se va con ella y desaparece en el cinto. Si la mano se cortó, llega volando como antes

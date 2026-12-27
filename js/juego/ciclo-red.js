@@ -8,7 +8,7 @@ const cicloTecla=()=>started&&!paused&&(!!keys[CONFIG.aire.teclaCartucho]||CIC.c
 // lo que el servidor necesita saber de mí; viaja con los comandos (redAdjuntar) solo cuando cambia
 function cicloAvisa(){CIC.carga=Math.ceil((backpack.weight()+avanzadaKilos()+estanqueKilos()+pzKilos())/backpack.maxWeight()*100)/100;}
 function cicloAdjuntar(m){
-  const solo=red.jugadores.length<2,v=[CIC.carga,ciclo.aire.ahogo>0?1:0,cicloTecla()&&(solo?puedeLevantarse():!st.inmovil)?1:0,CIC.pide?1:0,clamp(backpack.armor,0,12)],k=v.join();
+  const solo=redSolo(),v=[CIC.carga,ciclo.aire.ahogo>0?1:0,cicloTecla()&&(solo?puedeLevantarse():!st.inmovil)?1:0,CIC.pide?1:0,clamp(backpack.armor,0,12)],k=v.join();
   if(k!==CIC.mandado){CIC.mandado=k;m.v=v;}
 }
 // la escena que se dibuja sigue a donde dice la física que estoy

@@ -90,31 +90,9 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.thLX=lerp(0.25,1.25,d);TJ.knL=lerp(0.35,1.8,d);TJ.thRX=lerp(0.25,1.25,i);TJ.knR=lerp(0.35,1.8,i);TJ.anL=TJ.knL-TJ.thLX;TJ.anR=TJ.knR-TJ.thRX;
     TJ.hipsRZ=0.07*(i-d);TJ.chRY=0.12*(i-d);TJ.chRX=-0.05;TJ.hdRX=0.3;TJ.hair=-0.1;
   }else if(s.flipT>0){
-    TJ.thLX=TJ.thRX=1.75;
-    TJ.knL=TJ.knR=2.3;
-    TJ.anL=TJ.anR=0.3;
-    TJ.shLX=TJ.shRX=1.2;
-    TJ.elL=TJ.elR=2.1;
-    TJ.spRX=-0.5;
-    TJ.chRX=-0.55;
-    TJ.hdRX=-0.2;
-    TJ.shLZ=-0.15;
-    TJ.shRZ=0.15;
-    TJ.hair=0.6;
+    voltereta(s,TJ); // personajes-desliza.js
   }else if(s.sliding){
-    TJ.chRX=0.4;
-    TJ.spRX=0.3;
-    TJ.hdRX=-0.45;
-    TJ.hipsRX=0.1;
-    TJ.thLX=1.45;
-    TJ.knL=0.12;
-    TJ.anL=0.5;
-    TJ.toL=0.2;
-    TJ.thRX=0.5;
-    TJ.knR=2.15;
-    TJ.anR=-0.3;
-    TJ.thRZ=0.25;
-    TJ.shLX=-0.9;TJ.elL=0.35;TJ.shLZ=-0.55;TJ.shRX=0.8;TJ.elR=0.5;TJ.shRZ=0.5;TJ.hair=-0.9;
+    deslizaPose(s,K,TJ); // personajes-desliza.js
   }else if(dashing&&s.vx*-Math.sin(s.face)+s.vz*-Math.cos(s.face)<Math.hypot(s.vx,s.vz)*0.6){ // quiebre de lado o hacia atrás: agachado y echado hacia donde va, sin dejar de mirar al frente
     const d=Math.hypot(s.vx,s.vz)||1,la=(s.vx*Math.cos(s.face)-s.vz*Math.sin(s.face))/d,at=-(s.vx*-Math.sin(s.face)+s.vz*-Math.cos(s.face))/d,i=Math.max(0,-la),r=Math.max(0,la),b=Math.max(0,at); // la: a la derecha · at: hacia atrás
     TJ.hipsRZ=-la*0.42;TJ.spRZ=la*0.12;TJ.chRZ=la*0.14;TJ.hdRZ=la*0.12;TJ.spRX=-0.3-0.1*b;TJ.chRX=-0.22;TJ.hdRX=0.42;
@@ -137,21 +115,10 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   }else if(s.wallTouch&&air){
     TJ.chRX=0.1;TJ.hdRX=0.35;TJ.shLX=TJ.shRX=2.55;TJ.elL=TJ.elR=0.35;TJ.shLZ=-0.3;TJ.shRZ=0.3;
     TJ.thLX=0.7;TJ.knL=1.2;TJ.anL=0.6;TJ.thRX=1.0;TJ.knR=1.4;TJ.anR=0.7;TJ.hair=-0.1;
-  }else if(air&&s.jt>=1){
-    const rise=clamp((s.vy+1)/6,0,1),fall=1-rise,sd=s.jside,jt=s.jt;
-    const lead2=jt===3||jt===2?(sd>0?1:-1):(lead?1:-1); // +1: pierna izquierda guía, -1: derecha
+  }else if(air&&s.jt>=2){
+    const rise=1-suave((11.5-s.vy)/23*1.35-0.17),fall=1-rise,sd=s.jside,jt=s.jt;
     const setLeg=(isL,th,kn,an,z)=>{if(isL){TJ.thLX=th;TJ.knL=kn;TJ.anL=an;TJ.thLZ=z;}else{TJ.thRX=th;TJ.knR=kn;TJ.anR=an;TJ.thRZ=z;}};
-    if(jt===1){ // salto largo: zancada estirada, brazos arriba y adelante
-      const l=lead?1:-1;
-      setLeg(lead,1.15*rise+0.95*fall,0.35+0.3*fall,0.2,0);
-      setLeg(!lead,-0.6*rise+0.35*fall,1.1-0.3*fall,-0.4*rise,0);
-      TJ.shLX=(lead?-0.5:2.5)*rise+(lead?0.6:1.7)*fall;
-      TJ.shRX=(lead?2.5:-0.5)*rise+(lead?1.7:0.6)*fall;
-      TJ.elL=TJ.elR=0.4+0.4*fall;
-      TJ.shLZ=-0.25;
-      TJ.shRZ=0.25;
-      TJ.spRX=-0.2;TJ.chRX=-0.3+0.15*fall;TJ.hipsRX=-0.1;TJ.hdRX=0.35;TJ.hair=-0.9;
-    }else if(jt===2||jt===3){ // diagonal / lateral
+    if(jt===2||jt===3){ // diagonal / lateral
       const w3=jt===3?1:0.55,ls=sd>0?false:true; // ls: la pierna guía es la izquierda (se mueve a la izquierda)
       setLeg(ls,(0.5+0.4*w3)*rise+0.35*fall,0.9*rise+0.5*fall,-0.2,sd*0.6*w3);
       setLeg(!ls,(0.1+0.1*w3)*rise,1.5*rise+0.6*fall,-0.3,sd*0.15*w3);
@@ -346,7 +313,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   armL.el.rotation.x=C.elL;
   armR.el.rotation.x=C.elR;
   armL.wr.rotation.x=C.wrL;
-  armR.wr.rotation.x=C.wrR;
+  armR.wr.rotation.x=C.wrR;reposoPalma(K);
   hips.rotation.set(C.hipsRX,C.hipsRY,C.hipsRZ);
   hips.position.x=C.hipsX;
   spine.rotation.set(C.spRX,0,C.spRZ);
@@ -365,11 +332,12 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   }else K.baja=0;
   if(sg>0)target=lerp(target,K.sigPaso.y-0.15*crouch,sg);
   if(K.reW>0)target=lerp(target,20.1*V,K.reW);
+  target=deslizaAlto(K,target);
   K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):lerp(30,90,sg))*dt));hips.position.y=K.hipY;
   const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv;
   if(s.flipT>0){
     if(!enRed)s.flipT-=dt; // en red lo descuenta redPaso
-    const pr=1-Math.max(0,s.flipT)/(s.flipDur||0.55);
+    const pr=vueltaVa(s);
     if(s.flipAxis===1){
       flipG.rotation.x=0;
       flipG.rotation.z=-s.jside*pr*Math.PI*2;
@@ -431,7 +399,7 @@ function actitud(s,hv,K){
 // cómo se sostiene el arma larga (solo dibujo): ángulos del brazo derecho y giro del arma en reposo (rx abajo, ry hacia la izquierda)
 const SOSTEN={shRX:-0.2,elR:1.75,shRZ:-0.1,rx:-0.28,ry:1.2,aShRX:0.95,aElR:1.9,aShRZ:-0.35,aChRY:-0.5,aHdRY:0.45,atras:0.17};
 // 0: las dos manos en el arma · 1: el arma cruzada al pecho en la derecha y la izquierda braceando
-function correBrazos(hv,s,K){const b=CONFIG.carrera.brazos,p=s&&s.sprinting&&K.pk;return Math.max(suave((hv-b[0])/Math.max(0.1,b[1]-b[0])),p?suave(p.arr*1.6)*p.w:0);} // partiendo a sprint, el arma sube al pecho desde el primer paso: si no, se cruzaba con el muslo
+function correBrazos(hv,s,K){if(s&&s.sliding)return 1;const b=CONFIG.carrera.brazos,p=s&&s.sprinting&&K.pk;return Math.max(suave((hv-b[0])/Math.max(0.1,b[1]-b[0])),p?suave(p.arr*1.6)*p.w:0);} // partiendo a sprint, el arma sube al pecho desde el primer paso: si no, se cruzaba con el muslo
 function brazosArma(s,hv,K){
   const TJ=K.TJ,I=K.arma&&ARMAS3D.INFO[K.arma];
   if(K.bulto){K.apuntaT=K.llevaT=0;TJ.chRY*=0.3;TJ.hipsRX*=0.35;TJ.spRX*=0.35;TJ.chRX=TJ.chRX*0.35+0.06;return;} // con un bulto en las manos: el tronco firme y algo hacia atrás (personajes-carga.js)

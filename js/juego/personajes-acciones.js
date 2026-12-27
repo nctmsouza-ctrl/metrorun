@@ -178,7 +178,7 @@ function _aireEn(T,u,c){
 }
 // postura del salto normal y de la caída, según cuánto va del vuelo (sale de la rapidez con que sube o baja): empuja, se recoge, se abre arriba y estira los pies a buscar el suelo
 function airePose(s,hv,K,TJ,guia){
-  const C=ACC_.salto,c=suave(clamp((hv-1.5)/3.5,0,1)),u=clamp((C.v-s.vy)/(2*C.v),0,1.5),l=suave((u-1)/0.35),v=n=>lerp(_aireEn(C.parado,u,n),_aireEn(C.corre,u,n),c);
+  const C=ACC_.salto,R=s.jt===1?C.largo:C.corre,c=suave(clamp((hv-1.5)/3.5,0,1)),u=clamp((C.v-s.vy)/(2*C.v),0,1.5),l=suave((u-1)/0.35),v=n=>lerp(_aireEn(C.parado,u,n),_aireEn(R,u,n),c);
   for(const m of [true,false]){ // la que guía sube la rodilla y es la que recibe; la otra empuja, queda atrás y vuelve
     const n=m?1:4,pat=l*C.patalea*Math.sin(K.animT*8+(m?0:Math.PI)),th=v(n)+pat,kn=v(n+1)+Math.abs(pat),an=v(n+2),z=0.03+0.06*suave((u-0.4)/0.4)+0.05*l;
     if(m===guia){TJ.thLX=th;TJ.knL=kn;TJ.anL=an;TJ.thLZ=-z;}else{TJ.thRX=th;TJ.knR=kn;TJ.anR=an;TJ.thRZ=z;}
