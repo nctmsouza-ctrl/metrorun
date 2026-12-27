@@ -130,7 +130,7 @@ function ahogadoAnima(e,dt){
   if(a.acc==="chorro"&&u>AHO.chorro.aviso&&Math.random()<0.6){K.boca.getWorldPosition(_aW);puff(_aW.x,_aW.y,_aW.z,3,0x9ab8ac,4,1,8,0.4);}
   // goteo y respiración
   if(vivo&&m.hund<0.5&&Math.random()<0.08)puff(e.x+simRR(-1.5,1.5),simRR(1,3.5),e.z+simRR(-1.5,1.5),1,0x2a3420,0.3,-1,4,0.4);
-  if((m.res2=(m.res2??2)-dt)<0&&vivo&&m.hund<0.5){m.res2=2.2+Math.random();const d=Math.hypot(st.x-e.x,st.z-e.z);if(d<40)sfx("burbujas",{v:clamp(1-d/40,0,1)*0.6});}
+  if((m.res2=(m.res2??2)-dt)<0&&vivo&&m.hund<0.5){m.res2=2.2+Math.random();const d=Math.hypot(st.x-e.x,st.z-e.z);if(d<40)sfx("burbujas",{v:clamp(1-d/40,0,1)*0.6,en:e});}
 }
 // dónde se afirma cuando tapa el desagüe: una mano en el muro, la otra en el suelo
 const ahoMuro=g=>{const D=EQ_.desague;return[[esqX(D.u-2.5),EQ_.fondo+2.9+0.03*g,esqZ(23.3)],[esqX(D.u+2.2),EQ_.fondo+0.25,esqZ(20.6)]];};

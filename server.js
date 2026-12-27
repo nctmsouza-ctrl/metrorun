@@ -1,9 +1,10 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const { crearPartidas } = require('./sim/partidas');
+const { crearPartidas, origenPermitido } = require('./sim/partidas');
 const { abrirTunel } = require('./sim/tunel');
 const { crearEntrega } = require('./sim/entrega');
+const { crearRegistro } = require('./sim/registro');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -65,6 +66,11 @@ app.get(/^\/modelos\/pedazo-(\d+)\.js$/, (req, res, next) => {
   entrega.enviar(req, res, 'pedazo-' + p.v, p.codigo, JS, req.query.v === p.v ? entrega.PARA_SIEMPRE : 'no-cache').catch(next);
 });
 
+// lo que se le cayó a un navegador jugando (js/core/fallas.js) queda en fallas.log, junto con lo del servidor
+const registro = crearRegistro();
+process.on('uncaughtExceptionMonitor', e => registro.error('servidor, se cerró', e));
+app.post('/fallas', (req, res, next) => origenPermitido(req.headers.origin, req.headers.host) ? next() : res.status(403).end(), express.json({ limit: '4kb' }), (req, res) => { registro.deNavegador(req.body); res.status(204).end(); },
+  (err, req, res, next) => res.status(400).end()); // un aviso mal hecho no devuelve la traza ni llena la consola
 // solo las carpetas que usa el juego: el resto del proyecto (notas, pruebas, herramientas) no se entrega a quien entre por la red
 for (const dir of ['css', 'img', 'js', 'modelos', 'vendor']) app.use('/' + dir, entrega.texto, express.static(path.join(ROOT, dir), {
   setHeaders(res, filePath) {
@@ -74,9 +80,15 @@ for (const dir of ['css', 'img', 'js', 'modelos', 'vendor']) app.use('/' + dir, 
 // las voces de Rubén no van en el repositorio: si faltan, respuesta vacía y el juego muestra su retrato (js/juego/ruben-radio.js)
 app.get(/^\/modelos\/radio\//, (req, res) => res.status(204).end());
 
-const servidor = app.listen(PORT, '0.0.0.0', err => {
+// servidor de internet (tools/servidor/): ENLACE es su dirección fija CLAVE la de quien puede crear partidas y CODIGO el de su sala, siempre el mismo. Ahí solo escucha a Caddy, que está en el mismo equipo y pone el https
+const { ENLACE, CLAVE, CODIGO } = process.env;
+if (ENLACE && !(CLAVE && CLAVE.length >= 8)) { console.error('Con ENLACE hace falta CLAVE, de 8 letras o más: si no, cualquiera crearía partidas.'); process.exit(1); }
+// cuánta gente hay conectada: lo mira actualizar.sh para no cortar una partida. Solo desde el mismo equipo, no por Caddy
+if (ENLACE) app.get('/estado', (req, res, next) => req.headers['x-forwarded-for'] ? next() : res.json({ conectados: partidas.conectados() }));
+
+const servidor = app.listen(PORT, ENLACE ? '127.0.0.1' : '0.0.0.0', err => {
   if (err) { console.error(err.code === 'EADDRINUSE' ? `El puerto ${PORT} ya está en uso: ¿hay otra ventana con npm start?` : err.message); process.exit(1); }
-  console.log(`Metrorunners listening on http://0.0.0.0:${PORT}`);
+  console.log(`Metrorunners listening on http://${ENLACE ? '127.0.0.1' : '0.0.0.0'}:${PORT}`);
   // npm run tunel: además, un enlace de internet para amigos que no están en la misma red
   if (process.argv.includes('--tunel')) {
     console.log('Abriendo el túnel de Cloudflare…');
@@ -87,5 +99,5 @@ const servidor = app.listen(PORT, '0.0.0.0', err => {
   }
 });
 // partidas en red, en el mismo proceso y puerto (ruta /red). El mapa del servidor se carga recién al crear la primera partida.
-const partidas = crearPartidas({ servidor, puerto: PORT, enemigos: process.env.SIN_ENEMIGOS !== '1' }); // SIN_ENEMIGOS=1: para las pruebas de movimiento
+const partidas = crearPartidas({ servidor, puerto: PORT, registro, enemigos: process.env.SIN_ENEMIGOS !== '1', fijo: ENLACE ? { url: ENLACE, clave: CLAVE, codigo: CODIGO } : null }); // SIN_ENEMIGOS=1: para las pruebas de movimiento
 module.exports = { partidas, servidor };

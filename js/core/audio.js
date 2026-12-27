@@ -127,7 +127,7 @@ function initAudio(){
       }
       AUD_FONDO=AC.createGain();AUD_FONDO.connect(AUD_MASTER);
       if(typeof AC.createBuffer==="function")AUD_NOISE=_mkNoiseBuffer(AC);
-      _startAmbient(AC);mueCarga();
+      _startAmbient(AC);mueCarga();setTimeout(()=>{try{_armSalida();}catch(e){}},400); // los ecos, listos antes del primer golpe
     }
     if(AC.state==="suspended"&&typeof AC.resume==="function")AC.resume();
   }catch(e){}
@@ -165,6 +165,14 @@ function _noiseBurst(dur,fFreq,fType,q,vol,fEnd){
   }catch(e){}
 }
 
+const AUD_FALTA=new Set();
+// trueno de lejos: crece, rueda y se va, sin golpe al empezar
+function _trueno(v){
+  if(!AUD_NOISE)return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime,E=[[0.5,0.55],[0.9,0.35],[1.5,1],[2.1,0.5],[2.7,0.7],[3.6,0.25],[5.6,0]];
+  s.buffer=AUD_NOISE;s.loop=true;f.type="lowpass";f.frequency.setValueAtTime(210,t);f.frequency.linearRampToValueAtTime(85,t+5.6);g.gain.setValueAtTime(0,t);
+  for(const [q,k] of E)g.gain.linearRampToValueAtTime(0.09*v*k*(0.8+Math.random()*0.4),t+q);
+  s.connect(f);f.connect(g);g.connect(audSale());s.start(t,Math.random()*1.5);s.stop(t+5.7);s.onended=()=>g.disconnect();
+}
 function sfx(kind,opts){
   if(!AC||AUD_MUTED||efectosMudos)return;
   const o=opts||{},j=0.9+Math.random()*0.2;
@@ -228,12 +236,12 @@ function sfx(kind,opts){
       tone(660*j,880*j,0.05,"triangle",0.03);
       _noiseBurst(0.04,2600,"bandpass",2,0.03,1800);
       break;
-    case"clava":
-      _noiseBurst(0.05,1500*j,"bandpass",1.6,0.05,500);
-      tone(180*j,80,0.05,"triangle",0.03);
-      break;
+    case"clava":{const v=o.v??1;
+      _noiseBurst(0.05,1500*j,"bandpass",1.6,0.05*v,500);
+      tone(180*j,80,0.05,"triangle",0.03*v);
+      break;}
     case"plaf":
-      _noiseBurst(0.07,900*j,"lowpass",0.9,0.05,260);
+      _noiseBurst(0.07,900*j,"lowpass",0.9,0.05*(o.v??1),260);
       break;
     case"pulse":
       tone(175,38,0.34,"sawtooth",0.055);
@@ -291,22 +299,21 @@ function sfx(kind,opts){
       tone(118,40,0.22,"sawtooth",0.065);
       _noiseBurst(0.14,420,"lowpass",1.0,0.05,120);
       break;
-    case"boom":
-      tone(92,28,0.38,"sawtooth",0.07);
-      _noiseBurst(0.32,680,"lowpass",0.7,0.065,110);
-      break;
+    case"boom":{const v=o.v??1;
+      tone(92,28,0.38,"sawtooth",0.07*v);
+      _noiseBurst(0.32,680,"lowpass",0.7,0.065*v,110);
+      break;}
     case"interact":
-      tone(520,760,0.065,"triangle",0.026);
+      tone(520,760,0.065,"triangle",0.026*(o.v??1));
       break;
     case"drip":
-      tone(920*j,1360*j,0.07,"sine",0.018);
+      tone(920*j,1360*j,0.07,"sine",0.018*(o.v??1));
       break;
-    case"thunder":
-      _noiseBurst(1.6,155,"lowpass",0.6,0.06,55);
-      tone(64,30,1.2,"sine",0.045);
+    case"trueno":_trueno(o.v??1);break;
+    case"rayo": // el que cae al lado: estalla y después rueda
+      _noiseBurst(0.35,2600,"lowpass",0.5,0.16*(o.v??1),180);tone(64,30,1.2,"sine",0.045*(o.v??1));_trueno(o.v??1);
       break;
-    default:
-      tone(340,220,0.08,"triangle",0.03);
+    default:{const f=PES_SFX[kind];if(f)f(o.v??1);else if(!AUD_FALTA.has(kind)){AUD_FALTA.add(kind);console.warn("sonido sin hacer: "+kind);}} // los de las criaturas grandes también sirven aquí. Uno sin hacer se calla y avisa: antes sonaba un pitido
   }
 }
 
@@ -341,10 +348,10 @@ function updAudio(dt){
     AUD_EV_T-=dt;
     if(AUD_EV_T<=0){
       if(underground){
-        if(zone!=="base")sfx("drip");
+        if(zone!=="base"){const a=Math.random()*6.283,r=4+Math.random()*9;sfxEn("drip",{x:st.x+Math.cos(a)*r,z:st.z+Math.sin(a)*r},40,1.4);}
         AUD_EV_T=6+Math.random()*9;
       }else{
-        if(!indoor&&Math.random()<0.65)sfx("thunder");
+        if(rain.visible&&!indoor&&Math.random()<0.65)cieloRayo(); // primero se ve en las nubes y después se oye, de ese lado
         AUD_EV_T=18+Math.random()*22;
       }
     }

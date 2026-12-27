@@ -16,7 +16,8 @@ const _glsl=n=>Array.isArray(n)?`vec${n.length}(${n.map(x=>x.toFixed(4)).join(",
 // cvCarne: cuánta piel · cvFibra: cuánta pelusa · cvGrasa: brillo de la piel · cvRetro: fondo de pupila que devuelve la luz. Lo juntado se suma al final, cuando la ropa ya compensó el color del lugar
 const CARNE_GLSL=`float cvCarne=0.,cvFibra=0.,cvGrasa=0.,cvRetro=0.;vec3 cvSub=vec3(0.),cvPelo=vec3(0.),cvFondo=vec3(0.);
 void RE_Direct_Carne(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){
- RE_Direct_Physical(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
+ vec3 cS=reflectedLight.directSpecular;RE_Direct_Physical(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
+ reflectedLight.directSpecular=mix(reflectedLight.directSpecular,cS+(reflectedLight.directSpecular-cS)*${_glsl(CONFIG.ojos.piel.velo)},cvCarne); // sin esto la luz deja un velo gris sobre la piel, como en el plástico
  if(cvCarne+cvFibra+cvRetro<=0.)return;
  float cL=dot(directLight.color,vec3(.299,.587,.114));if(cL<=0.)return;
  float nl=dot(geometryNormal,directLight.direction),nv=saturate(dot(geometryNormal,geometryViewDir));vec3 h=normalize(directLight.direction+geometryViewDir);float nh=saturate(dot(geometryNormal,h));
@@ -29,7 +30,7 @@ void RE_Direct_Carne(const in IncidentLight directLight,const in vec3 geometryPo
 }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Carne
-`,CARNE_SUMA=`{vec3 s=cvSub*RECIPROCAL_PI;reflectedLight.directDiffuse+=material.diffuseContribution*s/(1.+1.4*dot(s,vec3(.33)));reflectedLight.directSpecular+=min(cvPelo,vec3(.8));
+`,CARNE_SUMA=`{vec3 s=cvSub*RECIPROCAL_PI;reflectedLight.directDiffuse+=material.diffuseContribution*s/(1.+1.4*dot(s,vec3(.33)));reflectedLight.indirectSpecular*=1.-.5*cvCarne;reflectedLight.directSpecular+=min(cvPelo,vec3(.8));
  totalEmissiveRadiance+=min(cvFondo*vec3(.075,.04,.018),vec3(.28,.15,.07));}
 `;
 const carneLuz=f=>f.replace("#include <lights_physical_pars_fragment>","#include <lights_physical_pars_fragment>\n"+CARNE_GLSL).replace("vec3 totalDiffuse =",CARNE_SUMA+"vec3 totalDiffuse =");

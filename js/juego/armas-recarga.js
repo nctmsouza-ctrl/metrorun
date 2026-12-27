@@ -73,6 +73,12 @@ function recCae(E){
   const y=cam.yaw,l=E.lanza;CAEN.push({G,t:0,piso:st.onGround?st.y:groundYAt(st.x,st.z,st.y),alto:t.x/2+0.002,v:[st.vx*0.8-Math.cos(y)*l,-0.3+l*0.5,st.vz*0.8+Math.sin(y)*l],w:3+l*4,quieto:false});
   if(CAEN.length>REC_.quedan)CAEN.shift().G.removeFromParent();
 }
+// deja caer una copia de algo que estaba en la mano. alto: a cuánto del suelo queda su centro · l: con qué fuerza lo bota a la izquierda
+function recSuelta(o,alto,l){
+  o.updateWorldMatrix(true,true);const G=o.clone();o.matrixWorld.decompose(G.position,G.quaternion,G.scale);G.visible=true;(player.parent||scene).add(G);
+  const y=cam.yaw;CAEN.push({G,t:0,piso:st.onGround?st.y:groundYAt(st.x,st.z,st.y),alto,v:[st.vx*0.8-Math.cos(y)*l,0.4,st.vz*0.8+Math.sin(y)*l],w:9,quieto:false});
+  if(CAEN.length>REC_.quedan)CAEN.shift().G.removeFromParent();
+}
 function recCaen(dt){
   for(let i=CAEN.length-1;i>=0;i--){
     const c=CAEN[i],p=c.G.position;c.t+=dt;if(c.t>REC_.dura){c.G.removeFromParent();CAEN.splice(i,1);continue;}
@@ -103,12 +109,12 @@ function _cargadorPistola(p){
 }
 const _recV=new THREE.Vector3();
 // las piezas del arma g (la del cuerpo o la de la vista), después de piezasMueve
-function recPiezas(g){
+function recPiezas(g,rec=AR.rec){
   if(!g||g.userData.id!==RV.id)return;
-  const id=RV.id,p=g.userData.piezas||{},b=RV.baja*(AR.rec?1:0),q=RV.q;
+  const id=RV.id,p=g.userData.piezas||{},b=RV.baja*(rec?1:0),q=RV.q;
   if(p.cargador){
     if(id==="pistol")_cargadorPistola(p.cargador);
-    p.cargador.position.set(q[0]*b,q[1]*b,q[2]*b);p.cargador.visible=!(AR.rec&&RV.sola);
+    p.cargador.position.set(q[0]*b,q[1]*b,q[2]*b);p.cargador.visible=!(rec&&RV.sola);
   }
   if(p.palanca&&RV.cierra)p.palanca.position.z=Math.max(p.palanca.position.z,0.055*RV.cierra);
   if(p.tambor&&RV.abre){ // el tambor gira hacia la izquierda alrededor de la grúa, sin perder su propio giro
@@ -116,5 +122,33 @@ function recPiezas(g){
     p.tambor.rotation.z=s;p.tambor.position.x=cx+Math.sin(s)*0.047;p.tambor.position.y=cy-Math.cos(s)*0.047;
   }else if(p.tambor)p.tambor.position.z=0;
   const c=_cartucho(g,id),A=ARMAS3D.agarre(id);
-  if(c){c.visible=!!AR.rec&&RV.trae&&RV.mano>0.6;if(c.visible)c.position.copy(_recargaMano(A,A.c||[0,0,0],1,_recV));}
+  if(c){c.visible=!!rec&&RV.trae&&RV.mano>0.6;if(c.visible)c.position.copy(_recargaMano(A,A.c||[0,0,0],1,_recV));}
+}
+
+/* ---- la recarga de los demás jugadores ----
+   Llega solo cuánto lleva recargando (recT, red-comun.js); con los tiempos de su arma se rehace lo mismo que se ve en uno. Lo del otro vive en K.rv, y mientras se le pone
+   el arma en las manos ocupa el lugar de RV (conRV) */
+const _rvMio={};
+function conRV(K,fn){if(!K.rv)return fn();Object.assign(_rvMio,RV);Object.assign(RV,K.rv);try{return fn();}finally{Object.assign(RV,_rvMio);}}
+function recOtro(K,recT,dt){
+  if(SIN_DIBUJO)return;
+  const id=K.arma,a=ARMAS[id],P=a&&a.pasos;if(!P||!recT&&!K.rv){K.recargando=0;return;}
+  const D=a.recarga,uno=a.modo==="uno",k=v=>1-Math.exp(-v*dt);
+  let R=K.rv;if(!R||R.id!==id)R=K.rv={id,v:0,mano:0,baja:0,q:REC_Q[id]||REC_Q0,z:0,abre:0,cierra:0,bomba:0,cuerda:0,virote:false,trae:false,pal:0,palma:0,sola:false,t:recT};
+  if(recT>0){R.t=Math.abs(recT-R.t-dt)>0.12?recT:R.t+dt;}else R.t=0;
+  let mano=0,pal=0;R.z=R.cierra=0;R.sola=R.trae=false;
+  if(recT>0){
+    const t=uno?R.t%D:Math.min(R.t,D),S=id==="ballesta"?1.25:P[0],M=P[1],C=P[2]||D,carg=!!REC_Q[id]&&!uno,tira=carg&&REC_PAL[id]&&P[2];
+    K.recargando=clamp(t/D,0.001,1);mano=uno||t<M+(tira?C-M+0.1:0.06)?1:0;
+    if(tira)pal=_tram(t,M+0.05,Math.min(0.24,C-M-0.07))*(t<C+0.12?1:0);
+    R.sola=carg&&t>S+0.07&&t<(S+M)/2;R.trae=t<M&&t>(uno?0.02:(S+M)/2);
+    R.baja=uno?1-_tram(t,M-0.17,0.17)+_tram(t,M+0.03,D-M-0.03):_tram(t,S,0.2)*(1-_tram(t,M-0.2,0.2));
+    if(id==="ballesta"){R.cuerda=_tram(t,0.2,0.95);R.virote=t>=M;R.z=t<S+0.1?lerp(-0.145,0.025,R.cuerda)*(1-_tram(t,S-0.1,0.2)):0;}
+    if(P[2]&&t>=C)R.cierra=_vaiven(t-C,0.17);
+    for(let i=0;i<3;i++)if(P[i]>R.antes&&P[i]<=t)accRecarga(K,i);R.antes=t;
+  }else{K.recargando=0;R.antes=9;R.baja=0;}
+  R.pal=Math.max(pal,R.pal-R.pal*k(14));R.abre+=((recT>0&&uno?1:0)-R.abre)*k(16);R.mano+=(mano-R.mano)*k(mano?22:14);
+  if(R.mano>0.4)MANOS.pide(K,-1,R.pal>0.5?"garra":R.sola?"abierta":REC_CART[id]?"pinza":"rollo",Math.min(1,R.mano*1.2));
+  conRV(K,()=>recPiezas(K.armaG,recT>0));
+  if(!recT&&R.mano<0.01&&R.abre<0.01&&R.pal<0.01)K.rv=null;
 }

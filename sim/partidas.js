@@ -9,9 +9,10 @@
 // {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER, su último comando aplicado]...],
 // c:[[id, cómo, segundos, levantado 0 a 1, quién]...] los caídos, h:[mi vida, veces que caí, y si estoy infectado: etapa, avance, freno], z:{n,m,q} enemigos (redVer), x ataques, d muertes, s tiros de los demás, p puertas que cambiaron [número, estado, ...],
 // mi misiones que cambiaron {torre, estanque...}, me lo que pasó en ellas [[misión, suceso]...], n la XP total que me lleva si cambió, ar desgaste y modificaciones de mis armas si cambiaron {g, m}}. Reglas en js/core/red-misiones.js.
-const os = require('os'), net = require('net');
+const os = require('os'), net = require('net'), { timingSafeEqual, createHash } = require('crypto');
 const { WebSocketServer } = require('ws');
 const { cargarMundo } = require('./cargar-mundo');
+const { crearRegistro } = require('./registro');
 
 const FIX = 1 / 60, MAX_COLA = 90, MAX_CONEXIONES = 64;
 const SIN_SALAS = 'Ese servidor no tiene ninguna sala abierta.';
@@ -42,11 +43,11 @@ function origenPermitido(origen, host) {
     (net.isIPv4(u.hostname) && /^(127\.|10\.|25\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(u.hostname));
 }
 
-function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = true }) {
+function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = true, fijo = null, registro = crearRegistro() }) {
   const salas = new Map();
   let mundo = null, reloj = null, previo = 0, resto = 0, conexiones = 0, pasos = 0, tunel = null;
   // direcciones que ve cada uno: a quien entró por el túnel no se le muestran las de la red del anfitrión
-  const invitaciones = ws => [...(tunel ? [{ url: tunel, tipo: 'Cloudflare (internet)', nota: 'cualquier amigo, sin instalar nada' }] : []), ...(ws.porTunel ? [] : direcciones())];
+  const invitaciones = ws => fijo ? [{ url: fijo.url, tipo: 'Internet', nota: 'cualquier amigo, sin instalar nada' }] : [...(tunel ? [{ url: tunel, tipo: 'Cloudflare (internet)', nota: 'cualquier amigo, sin instalar nada' }] : []), ...(ws.porTunel ? [] : direcciones())];
 
   // el mapa tarda unos segundos y ocupa memoria: se carga una vez, con la primera partida, y lo comparten todas las salas
   function cargar() {
@@ -78,6 +79,11 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     return mundo;
   }
 
+  // en el servidor de internet (fijo: {url, clave, codigo}) solo crea partidas quien tiene la clave, y cada dirección falla pocas veces: ni la clave ni un código se sacan probando
+  const FALLOS = 20, CADA = 600e3, MAX_POR_IP = 12, porIp = new Map(), resumen = t => createHash('sha256').update(String(t)).digest();
+  const cuenta = ip => { let c = porIp.get(ip); if (!c) porIp.set(ip, c = { hay: 0, fallos: 0, desde: Date.now() }); if (Date.now() - c.desde > CADA) { c.fallos = 0; c.desde = Date.now(); } return c; };
+  const claveVale = c => typeof c === 'string' && timingSafeEqual(resumen(c), resumen(fijo.clave));
+
   const enviar = (ws, m) => { if (ws.readyState === 1) ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
   const todos = () => [...salas.values()].flatMap(s => s.jugadores);
   const medir = ws => { ws.medido = performance.now(); ws.ping(); }; // ws.ida: ms de ida y vuelta (lo usa el duelo)
@@ -86,6 +92,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     for (const j of sala.jugadores) enviar(j.ws, m);
   };
   function nuevoCodigo() {
+    if (fijo && fijo.codigo && !salas.has(fijo.codigo)) return fijo.codigo; // así la invitación es siempre la misma
     for (;;) {
       const c = Array.from({ length: 4 }, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join('');
       if (!salas.has(c)) return c;
@@ -99,6 +106,14 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     if (ws.porTunel && m.t === 'crear') return 'Por este enlace solo puedes unirte a una sala.';
     if (ws.porTunel && !codigo) return 'Falta el código de la sala.';
     if (ws.porTunel && !salas.has(codigo)) return `No existe la sala ${codigo.slice(0, 8)}. Revisa el código.`;
+    if (fijo) {
+      const c = cuenta(ws.ip);
+      if (c.fallos >= FALLOS) return 'Demasiados intentos. Espera 10 minutos y prueba de nuevo.';
+      if (m.t === 'crear' && !claveVale(m.clave)) { c.fallos++; return 'En este servidor solo crea partidas el anfitrión. Pídele el enlace de su sala.'; }
+      if (m.t === 'unirse' && !codigo) return 'Falta el código de la sala.';
+      if (m.t === 'unirse' && codigo === fijo.codigo && !salas.has(codigo)) return 'La sala está cerrada: el anfitrión todavía no entra. Prueba de nuevo en un rato.';
+      if (m.t === 'unirse' && !salas.has(codigo)) { c.fallos++; return `No existe la sala ${codigo.slice(0, 8)}. Revisa el código.`; }
+    }
     const M = cargar();
     if (m.v !== M.RED_VERSION || m.huella !== M.huella) return m.t === 'crear' ? 'El servidor tiene otra versión del juego: reinícialo.' : 'Tu versión es distinta: abre el enlace del anfitrión en el navegador.';
     if (!M.vocInfo(m.vocacion)) return 'Elige una vocación.';
@@ -195,50 +210,53 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       j.ack = c[0]; j.credito--;
     }
   }
+  // cada parte del paso va cuidada: si una misión se cae, queda en fallas.log y la partida sigue. Antes se cerraba el servidor entero, con todas las salas
+  function pasoSala(M, sala) {
+    const cuida = (que, f) => registro.cuida('servidor, ' + que, f);
+    if (sala.jugadores.length === 1 && sala.jugadores[0].pausa) return; // solo y en pausa: el mundo espera
+    sala.paso++;
+    cuida('poner misiones', () => M.misionesPoner(sala.mundo, FIX));
+    cuida('puertas', () => M.puertasSala(sala.mundo.puertas, sala.jugadores, sala.mundo.enemigos));
+    for (const j of sala.jugadores) cuida('jugador', () => pasoJugador(M, j));
+    for (const j of sala.jugadores) for (; j.golpeados < j.tiros.length; j.golpeados++) { const t = j.tiros[j.golpeados]; cuida('tiro a puerta', () => M.puertaTiro(j, t[0], t[1], t[3], sala.paso)); }
+    const R = M.CONFIG.red, w = sala.mundo;
+    cuida('tiros', () => w.duelo ? M.redPasoDuelo(w, sala.jugadores, sala.paso) : M.redPasoTiros(w, sala.jugadores, sala.paso, sala.paso % R.cadaEnemigos === 0));
+    if (enemigos && sala.paso % R.cadaEnemigos === 0) cuida('enemigos', () => M.redPasoEnemigos(w, sala.jugadores, FIX * R.cadaEnemigos));
+    if (sala.paso % R.cadaEnemigos === 0) cuida('ciclo', () => M.redPasoCiclo(w, sala.jugadores, FIX * R.cadaEnemigos));
+    if (w.duelo && sala.paso % R.cadaEnemigos === 0) cuida('ronda', () => M.redPasoRonda(w, sala.jugadores, FIX * R.cadaEnemigos));
+    if (sala.paso % R.cadaEnemigos === 0) cuida('misiones', () => M.redPasoMisiones(w, sala.jugadores, FIX * R.cadaEnemigos));
+    if (sala.paso % Math.round(60 / M.CONFIG.red.envios) === 0) {
+      const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B), j.ack]);
+      const tiros = sala.jugadores.flatMap(j => (j.golpeados = 0, j.tiros.splice(0)).map(s => [j.id, ...s])), conZ = sala.paso % Math.round(60 / R.enviosEnemigos) === 0;
+      const sucesos = w.mis.ev.splice(0);
+      if (sucesos.length || sala.paso % 10 === 0) cuida('foto de misiones', () => M.misionesFoto(w.mis, w.alijo, w.bultos, w.hum));
+      const caidos = M.caidasVer(sala.jugadores);
+      for (const j of sala.jugadores) cuida('envío a uno', () => {
+        const e = { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id), h: [Math.round(j.st.hp * 10) / 10, j.caidas, ...M.infeccionVer(j)] };
+        if (w.muertes.length) { // quien lo mató y mi XP
+          e.d = w.muertes.filter(d => j.vistos.has(d[0]) || d[2][j.id]).map(d => [d[0], d[1], d[2][j.id] || 0, ...(d[3] ? [1] : [])]);
+          for (const d of e.d) j.vistos.delete(d[0]);
+        }
+        if (conZ) { e.z = M.redVer(w, j); const pe = M.perrosVer(sala.jugadores, j); if (pe) e.pe = pe; }
+        if (w.ataques.length) e.x = w.ataques;
+        const f = M.redZonasVer(w, j); if (f.length) e.f = f; // fuego, humo y bengalas que todavía no conoce
+        const p = M.puertasVer(w.puertas, j); if (p.length) e.p = p; // puertas que cambiaron
+        const mi = M.misionesVer(w.mis, j, w.suelo); if (mi) e.mi = mi;
+        if (sucesos.length) e.me = sucesos;
+        if (sucesos.length || sala.paso % 30 === 0) { const ar = M.armVer(j); if (ar) { e.ar = ar; if ((ar.t || 0) !== (j.trofeo || 0)) { j.trofeo = ar.t || 0; lista(sala); } } }
+        const n = M.xpTotal(j.prog); if (n !== j.xpDicha) e.n = j.xpDicha = n; // la XP que lleva el servidor, si cambió
+        if (caidos.length) e.c = caidos;
+        if (w.ronda && (sucesos.length || sala.paso % 30 === 0)) e.du = M.dueloVer(w);
+        const s = tiros.filter(t => t[0] !== j.id); if (s.length) e.s = s;
+        enviar(j.ws, e);
+      });
+      w.muertes.length = w.ataques.length = 0;
+    }
+  }
   function paso() {
     const M = mundo;
-    for (const sala of salas.values()) {
-      if (sala.jugadores.length === 1 && sala.jugadores[0].pausa) continue; // solo y en pausa: el mundo espera
-      sala.paso++;
-      M.misionesPoner(sala.mundo, FIX);
-      M.puertasSala(sala.mundo.puertas, sala.jugadores, sala.mundo.enemigos);
-      for (const j of sala.jugadores) pasoJugador(M, j);
-      for (const j of sala.jugadores) for (; j.golpeados < j.tiros.length; j.golpeados++) { const t = j.tiros[j.golpeados]; M.puertaTiro(j, t[0], t[1], t[3], sala.paso); }
-      const R = M.CONFIG.red, w = sala.mundo;
-      if (w.duelo) M.redPasoDuelo(w, sala.jugadores, sala.paso); else M.redPasoTiros(w, sala.jugadores, sala.paso, sala.paso % R.cadaEnemigos === 0);
-      if (enemigos && sala.paso % R.cadaEnemigos === 0) M.redPasoEnemigos(w, sala.jugadores, FIX * R.cadaEnemigos);
-      if (sala.paso % R.cadaEnemigos === 0) M.redPasoCiclo(w, sala.jugadores, FIX * R.cadaEnemigos);
-      if (w.duelo && sala.paso % R.cadaEnemigos === 0) M.redPasoRonda(w, sala.jugadores, FIX * R.cadaEnemigos);
-      if (sala.paso % R.cadaEnemigos === 0) M.redPasoMisiones(w, sala.jugadores, FIX * R.cadaEnemigos);
-      if (sala.paso % Math.round(60 / M.CONFIG.red.envios) === 0) {
-        const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B), j.ack]);
-        const tiros = sala.jugadores.flatMap(j => (j.golpeados = 0, j.tiros.splice(0)).map(s => [j.id, ...s])), conZ = sala.paso % Math.round(60 / R.enviosEnemigos) === 0;
-        const sucesos = w.mis.ev.splice(0);
-        if (sucesos.length || sala.paso % 10 === 0) M.misionesFoto(w.mis, w.alijo, w.bultos, w.hum);
-        const caidos = M.caidasVer(sala.jugadores);
-        for (const j of sala.jugadores) {
-          const e = { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id), h: [Math.round(j.st.hp * 10) / 10, j.caidas, ...M.infeccionVer(j)] };
-          if (w.muertes.length) { // quien lo mató y mi XP
-            e.d = w.muertes.filter(d => j.vistos.has(d[0]) || d[2][j.id]).map(d => [d[0], d[1], d[2][j.id] || 0, ...(d[3] ? [1] : [])]);
-            for (const d of e.d) j.vistos.delete(d[0]);
-          }
-          if (conZ) { e.z = M.redVer(w, j); const pe = M.perrosVer(sala.jugadores, j); if (pe) e.pe = pe; }
-          if (w.ataques.length) e.x = w.ataques;
-          const f = M.redZonasVer(w, j); if (f.length) e.f = f; // fuego, humo y bengalas que todavía no conoce
-          const p = M.puertasVer(w.puertas, j); if (p.length) e.p = p; // puertas que cambiaron
-          const mi = M.misionesVer(w.mis, j, w.suelo); if (mi) e.mi = mi;
-          if (sucesos.length) e.me = sucesos;
-          if (sucesos.length || sala.paso % 30 === 0) { const ar = M.armVer(j); if (ar) { e.ar = ar; if ((ar.t || 0) !== (j.trofeo || 0)) { j.trofeo = ar.t || 0; lista(sala); } } }
-          const n = M.xpTotal(j.prog); if (n !== j.xpDicha) e.n = j.xpDicha = n; // la XP que lleva el servidor, si cambió
-          if (caidos.length) e.c = caidos;
-          if (w.ronda && (sucesos.length || sala.paso % 30 === 0)) e.du = M.dueloVer(w);
-          const s = tiros.filter(t => t[0] !== j.id); if (s.length) e.s = s;
-          enviar(j.ws, e);
-        }
-        w.muertes.length = w.ataques.length = 0;
-      }
-    }
-    M.interiores(todos(), ++pasos % 12 === 0);
+    for (const sala of salas.values()) registro.cuida('servidor, envío', () => pasoSala(M, sala));
+    registro.cuida('servidor, interiores', () => M.interiores(todos(), ++pasos % 12 === 0));
   }
   function latido() {
     const t = performance.now();
@@ -251,21 +269,24 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     while (resto >= FIX) { resto -= FIX; paso(); }
   }
 
+  // Caddy agrega al final la dirección de quien llega; lo que venga antes lo pudo inventar él
+  const ipDe = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',').pop().trim();
   const wss = new WebSocketServer({
     server: servidor, path: '/red', maxPayload: 16 * 1024,
-    verifyClient: ({ origin, req }) => conexiones < MAX_CONEXIONES && origenPermitido(origin, req.headers.host)
+    verifyClient: ({ origin, req }) => conexiones < MAX_CONEXIONES && !(fijo && cuenta(ipDe(req)).hay >= MAX_POR_IP) && origenPermitido(origin, req.headers.host)
   });
   wss.on('error', () => {}); // el puerto ocupado lo avisa server.js
   wss.on('connection', (ws, req) => {
     let j = null, esperando = false;
     conexiones++;
     ws.porTunel = !!req.headers['cf-connecting-ip'] || /\.trycloudflare\.com$/.test(req.headers.host || '');
+    if (fijo) { ws.ip = ipDe(req); cuenta(ws.ip).hay++; }
     ws._socket.setNoDelay(true);
     ws.callo = 0;
     ws.on('pong', () => { ws.callo = 0; if (ws.medido) { const ms = performance.now() - ws.medido; ws.ida = ws.ida ? ws.ida * 0.6 + ms * 0.4 : ms; ws.medido = 0; } });
     ws.on('error', () => {});
-    ws.on('close', () => { conexiones--; if (j) salir(j); j = null; });
-    ws.on('message', dato => {
+    ws.on('close', () => { conexiones--; if (fijo) porIp.get(ws.ip).hay--; if (j) registro.cuida('servidor, salir', () => salir(j)); j = null; });
+    ws.on('message', dato => registro.cuida('servidor, mensaje', () => {
       let m; try { m = JSON.parse(dato); } catch (e) { return; }
       if (!m || typeof m !== 'object') return;
       if (j) {
@@ -301,28 +322,31 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         return;
       }
       if ((m.t !== 'crear' && m.t !== 'unirse') || esperando) return;
-      if (m.t === 'unirse' && !salas.size) return enviar(ws, { t: 'error', texto: SIN_SALAS });
+      if (m.t === 'unirse' && !salas.size && !fijo) return enviar(ws, { t: 'error', texto: SIN_SALAS });
       esperando = true;
       if (!mundo && !ws.porTunel) enviar(ws, { t: 'preparando' });
       setTimeout(() => { // deja salir el aviso antes de ponerse a cargar el mapa
         esperando = false;
         if (ws.readyState !== 1) return;
-        const r = entrar(ws, m);
+        const r = registro.cuida('servidor, entrar', () => entrar(ws, m)) || 'El servidor no pudo abrir la partida. Vuelve a intentarlo; la falla quedó en fallas.log.';
+        if (typeof r === 'string') { const medio = todos().find(q => q.ws === ws); if (medio) registro.cuida('servidor, salir', () => salir(medio)); } // alcanzó a entrar antes de la falla: que no quede un jugador sin nadie detrás
         if (typeof r === 'string' || r.texto) enviar(ws, { t: 'error', ...(r.texto ? r : { texto: r }) }); else { j = r; ws.entro = performance.now(); }
       }, 30);
-    });
+    }));
   });
   // quien se fue sin avisar (cable, suspensión) se saca a los 30 s: antes de eso puede ser un amigo con la conexión llena, todavía bajando modelos
   // mientras entra y en su primer minuto se le aguantan 90 s: un PC lento se pega preparando los dibujos y no contesta
   const aguante = ws => ws.entro && performance.now() - ws.entro > 60000 ? 6 : 18;
   const ronda = setInterval(() => { for (const ws of wss.clients) { if (ws.callo >= aguante(ws)) { ws.terminate(); continue; } ws.callo++; medir(ws); } }, 5000);
   ronda.unref();
+  const olvida = setInterval(() => { for (const [ip, c] of porIp) if (!c.hay && Date.now() - c.desde > CADA) porIp.delete(ip); }, CADA);
+  olvida.unref();
   // el enlace puede aparecer (o caerse) con la partida ya creada: se avisa a los que están dentro
   function ponerTunel(url) {
     tunel = url;
     for (const sala of salas.values()) for (const j of sala.jugadores) enviar(j.ws, { t: 'ips', ips: invitaciones(j.ws) });
   }
-  return { salas, ponerTunel, cerrar() { clearInterval(reloj); clearInterval(ronda); for (const ws of wss.clients) ws.terminate(); wss.close(); } };
+  return { salas, ponerTunel, conectados: () => conexiones, cerrar() { clearInterval(reloj); clearInterval(ronda); clearInterval(olvida); for (const ws of wss.clients) ws.terminate(); wss.close(); } };
 }
 
 module.exports = { crearPartidas, origenPermitido, direcciones };

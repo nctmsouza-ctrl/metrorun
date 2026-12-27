@@ -1,0 +1,83 @@
+/* Metrorunners · js/juego/cortes.js — el corte de pelo de la gente: láminas con foto de hebras de verdad (MakeHuman, CC0), en vez del casco macizo que traían los modelos.
+   - cortePide(id): baja el corte que le toca (CONFIG.caras.corte). cortePone(g,id): lo calza en la cabeza ya deformada de la persona, lo aprieta bajo gorros, capuchas y correas, y saca el casco viejo de la malla completa (de lejos sigue).
+   - Cada corte es modelos/trajes/corte_<nombre>.js, hecho por tools/cabezas/pelos.py. La foto va en gris: el color es el de cada persona. Script clásico; va después de cabeza.js. */
+"use strict";
+const CORTES={};
+function CORTE(n,H,bin,foto){
+  const b=cvmBytes(bin).buffer,p=o=>Float32Array.from(new Int16Array(b,o,H.n*3),(x,i)=>x/5e4+(i%3===2?1.45:0)),t=new THREE.Texture();t.flipY=false;t.anisotropy=8;
+  Object.assign(CORTES[n],{n:H.n,tup:H.tup,f:p(H.f),m:p(H.m),vp:new Uint16Array(b,H.vp,H.nv),uv:new Uint16Array(b,H.uv,H.nv*2),I:new Uint16Array(b,H.I,H.ni),de:new Uint16Array(b,H.de,H.n*4),pe:new Uint8Array(b,H.pe,H.n*4),t,foto});
+}
+const corteDe=id=>{const q=CONFIG.caras.corte[id];return q?q.split(" "):null;}; // "short01 largo:.9" → nombre y arreglos
+const corteArreglos=q=>Object.fromEntries(q.slice(1).map(x=>{const i=x.indexOf(":");return [x.slice(0,i),+x.slice(i+1)];}));
+function cortePide(id){
+  const q=corteDe(id);if(!q)return null;const n=q[0],C=CORTES[n]||(CORTES[n]={});
+  return C.pide||(C.pide=_cabScript("corte_"+n).then(async()=>{await fotoAbre(C.t,cvmBytes(C.foto),"image/webp");C.foto=null;}));
+}
+function corteMat(n){
+  const C=CORTES[n];if(C.mat)return C.mat;
+  const m=C.mat=new THREE.MeshStandardMaterial({map:C.t,vertexColors:true,alphaTest:0.42,side:THREE.DoubleSide,roughness:0.62,metalness:0,envMapIntensity:0.35});
+  // brillo a lo largo de la hebra (una banda que rodea la cabeza, no un punto como en el plástico), y de lejos las láminas no se adelgazan hasta desaparecer
+  m.onBeforeCompile=s=>{
+    s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nattribute vec3 cvHebra;varying vec3 coH;").replace("#include <skinnormal_vertex>",`#include <skinnormal_vertex>
+ {vec3 h=cvHebra;
+ #ifdef USE_SKINNING
+ h=(skinMatrix*vec4(h,0.)).xyz;
+ #endif
+ coH=normalMatrix*h;}`).replace("#include <shadowmap_vertex>","#if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS+NUM_SPOT_LIGHT_SHADOWS+NUM_POINT_LIGHT_SHADOWS>0\n worldPosition.xyz+=inverseTransformDirection(transformedNormal,viewMatrix)*.014;\n#endif\n#include <shadowmap_vertex>"); // la sombra se lee un poco afuera: si no, unas láminas oscurecen a las otras a parches
+    s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 coH;")
+     .replace("#include <normal_fragment_begin>",THREE.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : ?- ?1\.0/,"1.0")+"\ncoG=texture2D(map,vMapUv).r;")
+     .replace("#include <alphatest_fragment>","{vec2 d=fwidth(vMapUv)*vec2(textureSize(map,0));diffuseColor.a*=1.+.25*max(0.,log2(max(d.x,d.y)));}\n#include <alphatest_fragment>")
+     .replace("#include <lights_physical_pars_fragment>",THREE.ShaderChunk.lights_physical_pars_fragment.replace(/reflectedLight\.directSpecular \+= irradiance \* [^;]*;/,
+      "{vec3 cT=normalize(coH+geometryNormal*(coG-.5)*.7),cH=normalize(directLight.direction+geometryViewDir);float cA=dot(cT,cH),cB=dot(normalize(cT+geometryNormal*.22),cH);reflectedLight.directSpecular+=irradiance*(vec3(.0025)*pow(max(0.,1.-cA*cA),45.)+material.diffuseContribution*.22*pow(max(0.,1.-cB*cB),14.));}"));
+    s.fragmentShader=s.fragmentShader.replace("varying vec3 coH;","varying vec3 coH;float coG=.5;")
+     .replace("vec3 totalDiffuse =","reflectedLight.indirectSpecular*=.35;\nvec3 totalDiffuse =");};
+  m.customProgramCacheKey=()=>"corte";return m;
+}
+// el punto de la cabeza que hace de espejo de cada uno, para dar vuelta un corte de lado (espejo:1)
+function cortePar(D){
+  if(D.par)return D.par;const r=D.par=new Uint16Array(D.np),P=D.m,c=new Map(),k=(x,y,z)=>Math.round(x*2000)+","+Math.round(y*2000)+","+Math.round(z*2000);for(let i=0;i<D.nv;i++)if(!D.tipo[i]){const j=D.vp[i];c.set(k(P[j*3],P[j*3+1],P[j*3+2]),j);}
+  for(let j=0;j<D.np;j++){let m=j;b:for(let a=-1;a<2;a++)for(let e=-1;e<2;e++)for(let f=-1;f<2;f++){const q=c.get(k(-P[j*3]+a/2000,P[j*3+1]+e/2000,P[j*3+2]+f/2000));if(q!=null){m=q;break b;}}r[j]=m;}return r;
+}
+// las correas de máscaras y antiparras se hicieron para el casco macizo, más grande: por detrás se ciñen al pelo nuevo (P). Con gorro o capucha no: ahí es el pelo el que se aprieta
+function corteCorreas(g,encima,O,P,u,viejo){
+  const A=g.attributes.position.array,NA=36,NB=18,cas=(x,y,z,r)=>[((Math.atan2(x,z)/6.2832+0.5)*NA|0)%NA,clamp((Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,0,NB-1)],pel=new Float32Array(NA*NB),cor=new Float32Array(NA*NB).fill(9),E=[];
+  const mete=(B,i)=>{const x=B[i*3]-O.x,y=B[i*3+1]-O.y,z=B[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6;return [cas(x,y,z,r),r,x,y,z];};
+  for(let i=0;i<P.length/3;i++){const [[a,b],r]=mete(P,i);pel[a+b*NA]=Math.max(pel[a+b*NA],r);}
+  for(let i=0;i<CABEZA.d.nv;i++){if(CABEZA.d.tipo[i])continue;const [[a,b],r]=mete(A,u.desde+i);pel[a+b*NA]=Math.max(pel[a+b*NA],r);}
+  for(const i of encima){if(i>=u.desde||i<viejo)continue;const q=mete(A,i),[[a,b],r]=q;cor[a+b*NA]=Math.min(cor[a+b*NA],r);E.push([i,q]);}
+  const vec=(T,a,b,f,ini)=>{let m=ini;for(let e=-1;e<2;e++)for(let c=-1;c<2;c++){const y=b+c;if(y>=0&&y<NB)m=f(m,T[(a+e+NA)%NA+y*NA]);}return m;};
+  for(const [i,[[a,b],r,x,y,z]] of E){const p=vec(pel,a,b,Math.max,0),c=vec(cor,a,b,Math.min,9),d=Math.min(0.03,Math.max(0,c-p-0.001))*_ctxS(-0.05,-0.005,z);if(d<=0)continue;const f=(r-d)/r;A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
+}
+// Q: lo que devuelve peloPartes; cascos: puntos del pelo macizo que se reemplaza. Deja la malla en g.userData.corte
+function cortePone(g,id,Q,cascos){
+  const q=corteDe(id),u=g.userData.cabeza;if(!q||!u||!CORTES[q[0]]?.n)return false;
+  const C=CORTES[q[0]],R=corteArreglos(q),D=CABEZA.d,s=CONFIG.caras.de[id].sexo,N0=D[s],S=C[s],F=CONFIG.ojos.forma,baja=CARA_EJE.y-F.alto[esGente(id)?"gente":esSobreviviente(id)?"sobreviviente":"pm"],A=g.attributes.position.array,H=g.userData.huesos,n=C.n;
+  const de=new Int32Array(D.np).fill(-1);for(let i=0;i<D.nv;i++)if(!D.tipo[i]&&de[D.vp[i]]<0)de[D.vp[i]]=u.desde+i;
+  /* cada punto se corre lo mismo que la piel de la que cuelga */
+  const es=R.espejo?-1:1,par=es<0?cortePar(D):null,P=new Float32Array(n*3);
+  for(let i=0;i<n;i++){let x=S[i*3]*es,y=S[i*3+2]-baja,z=-S[i*3+1],t=0,a=0,b=0,c=0;for(let k=0;k<4;k++){const w=C.pe[i*4+k],j=es<0?par[C.de[i*4+k]]:C.de[i*4+k],v=de[j];if(v<0||!w)continue;a+=w*(A[v*3]-N0[j*3]);b+=w*(A[v*3+1]-N0[j*3+2]+baja);c+=w*(A[v*3+2]+N0[j*3+1]);t+=w;}t=t||1;P[i*3]=x+a/t;P[i*3+1]=y+b/t;P[i*3+2]=z+c/t;}
+  const O=new THREE.Vector3(0,CARA_EJE.y+0.022-baja,0.012);
+  /* lo que va encima (gorro, capucha, correas) lo aprieta: distancia al centro por casillas de dirección */
+  const NA=64,NB=32,tapa=new Float32Array(NA*NB),cas=(x,y,z,r)=>clamp((Math.atan2(x,z)/6.2832+0.5)*NA|0,0,NA-1)+clamp((Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,0,NB-1)*NA;
+  if(Q){const enc=new Set(Q.encima),I=g.index.array,pt=(x,y,z)=>{x-=O.x;y-=O.y;z-=O.z;const r=Math.hypot(x,y,z)||1e-6,k=cas(x,y,z,r);if(z<-0.075&&y<0)return;tapa[k]=tapa[k]?Math.min(tapa[k],r):r;};
+    for(let i=0;i<I.length;i+=3){if(!enc.has(I[i])||I[i]>=u.desde)continue;const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,L=Math.max(Math.hypot(A[a]-A[b],A[a+1]-A[b+1],A[a+2]-A[b+2]),Math.hypot(A[a]-A[c],A[a+1]-A[c+1],A[a+2]-A[c+2]),Math.hypot(A[b]-A[c],A[b+1]-A[c+1],A[b+2]-A[c+2])),m=clamp(Math.ceil(L/0.006),1,16);
+      for(let e=0;e<=m;e++)for(let f=0;f<=m-e;f++){const k=e/m,l=f/m,o=1-k-l;pt(A[a]*o+A[b]*k+A[c]*l,A[a+1]*o+A[b+1]*k+A[c+1]*l,A[a+2]*o+A[b+2]*k+A[c+2]*l);}}}
+  const cra=new Float32Array(NA*NB);for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const j=(u.desde+i)*3,x=A[j]-O.x,y=A[j+1]-O.y,z=A[j+2]-O.z,r=Math.hypot(x,y,z);if(y<-0.03)continue;const k=cas(x,y,z,r),a=k%NA,b=k/NA|0;for(let e=-1;e<2;e++)for(let c=-1;c<2;c++)if(b+e>=0&&b+e<NB){const q=(a+c+NA)%NA+(b+e)*NA;cra[q]=Math.max(cra[q],r);}} // nunca más adentro que el cuero cabelludo
+  for(let i=0;i<n;i++){const x=P[i*3]-O.x,y=P[i*3+1]-O.y,z=P[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6,k=cas(x,y,z,r),t=tapa[k]&&Math.max(tapa[k]-0.004,cra[k]+0.0025);if(t&&t<r){const f=t/r;P[i*3]=O.x+x*f;P[i*3+1]=O.y+y*f;P[i*3+2]=O.z+z*f;}}
+  /* el flequillo cae sobre la frente en vez de sobresalir como visera */
+  if(R.pega!==0)for(let i=0;i<n;i++){const x=P[i*3]-O.x,y=P[i*3+1]-O.y,z=P[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6,c=cra[cas(x,y,z,r)],w=_ctxS(-0.045,-0.075,z)*_ctxS(0.085,0.045,y)*(R.pega??0.75);if(!c||w<=0)continue;const t=c+0.0035+(r-c)*0.12;if(t<r){const f=lerp(1,t/r,w);P[i*3]=O.x+x*f;P[i*3+1]=O.y+y*f;P[i*3+2]=O.z+z*f;}}
+  let cub=0;for(let k=NA*20;k<NA*NB;k++)if(tapa[k])cub++;if(Q&&cub<NA*(NB-20)*0.5)corteCorreas(g,Q.encima,O,P,u,CARAS_TABLA[id][0]);
+  /* normales: la de la lámina mezclada con la redonda de la cabeza, para que el conjunto se ilumine como un volumen */
+  const N=new Float32Array(n*3),I=C.I,vp=C.vp;for(let t=0;t<I.length;t+=3){const a=vp[I[t]]*3,b=vp[I[t+1]]*3,c=vp[I[t+2]]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],wx=P[c]-P[a],wy=P[c+1]-P[a+1],wz=P[c+2]-P[a+2];let X=uy*wz-uz*wy,Y=uz*wx-ux*wz,Z=ux*wy-uy*wx;if(X*(P[a]-O.x)+Y*(P[a+1]-O.y)+Z*(P[a+2]-O.z)<0){X=-X;Y=-Y;Z=-Z;}for(const k of [a,b,c]){N[k]+=X;N[k+1]+=Y;N[k+2]+=Z;}}
+  const nv=vp.length,pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),heb=new Float32Array(nv*3),uv=new Float32Array(nv*2),col=new Float32Array(nv*3),si=new Uint16Array(nv*4),sw=new Float32Array(nv*4),hc=H.indexOf("head"),hp=H.indexOf("hair"),v=new THREE.Vector3(),w=new THREE.Vector3(),d=new THREE.Vector3(),T=CARAS_TABLA[id],p=ojosRgb(T[2][0]||CONFIG.caras.de[id].vello),cano=R.canas||0;
+  for(let i=0;i<nv;i++){const k=vp[i]*3;pos.set([P[k],P[k+1],P[k+2]],i*3);v.set(N[k],N[k+1],N[k+2]).normalize();w.set(P[k]-O.x,Math.max(-0.03,P[k+1]-O.y),P[k+2]-O.z).normalize();const y=P[k+1]+baja;v.lerp(w,0.55).normalize();nor.set([v.x,v.y,v.z],i*3);
+    d.set(P[k],P[k+1]-O.y-0.12,P[k+2]-0.03);d.addScaledVector(v,-d.dot(v)).normalize();heb.set([d.x,d.y,d.z],i*3);uv[i*2]=C.uv[i*2]/65535;uv[i*2+1]=1-C.uv[i*2+1]/65535;
+    const so=(1.5-0.75*clamp(p.x*1.6,0,1))*(0.55+0.45*_ctxS(1.40,1.56,y)),g1=cano*_ctxS(0.05,0.085,Math.abs(P[k]))*_ctxS(1.54,1.47,y);col.set([(p.x+(0.5-p.x)*g1)*so,(p.y+(0.48-p.y)*g1)*so,(p.z+(0.45-p.z)*g1)*so],i*3);
+    const c=hp<0?0:_ctxS(0.10,0.15,P[k+2])*_ctxS(1.5,1.44,y);si.set([hc,Math.max(0,hp),0,0],i*4);sw.set([1-c,c,0,0],i*4);}
+  const G=new THREE.BufferGeometry(),B=(a,k)=>new THREE.BufferAttribute(a,k);G.setAttribute("position",B(pos,3));G.setAttribute("normal",B(nor,3));G.setAttribute("cvHebra",B(heb,3));G.setAttribute("uv",B(uv,2));G.setAttribute("color",B(col,3));G.setAttribute("skinIndex",B(si,4));G.setAttribute("skinWeight",B(sw,4));G.setIndex(B(I,1));G.computeBoundingSphere();g.userData.corte={g:G,n:q[0]};
+  const V=[];for(let i=0;i<nv;i++)V.push({p:new THREE.Vector3(pos[i*3],pos[i*3+1],pos[i*3+2])});const tr=[];for(let t=0;t<C.tup*3;t+=3)tr.push([V[I[t]],V[I[t+1]],V[I[t+2]]]);cabezaRaices(g,tr);
+  {const f=g.attributes.cvFoto,c=g.attributes.cvCara.array;for(let i=0;i<D.nv;i++){const j=(u.desde+i)*4;if(!D.tipo[i]&&(c[j+1]>1.565||c[j+2]<0&&c[j+1]>1.45&&Math.abs(c[j])<0.066))f.setZ(u.desde+i,0);}} // el cuero cabelludo va del color del pelo, por si asoma entre las láminas
+  /* el casco macizo queda solo en las versiones livianas */
+  if(cascos.size){const J=g.index.array,e=g.userData.extras,nue=[];let cr=e.cristal;for(let t=0;t<J.length;t+=3){if(cascos.has(J[t])){if(cr!=null&&t<e.cristal)cr-=3;}else nue.push(J[t],J[t+1],J[t+2]);}if(cr!=null)g.userData.extras={...e,cristal:cr};g.setIndex(new THREE.BufferAttribute(new J.constructor(nue),1));}
+  return true;
+}

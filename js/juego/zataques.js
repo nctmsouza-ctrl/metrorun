@@ -40,7 +40,7 @@ const ZA = (function () {
     const max = o.max || 13, V = o.v || 8, S = avpOla({ x, z, y: o.y, alto: o.h || 0.6, piel: o.piel }); // una cresta de pavimento roto, o de agua
     const y0 = o.y || 0; // y: sobre una azotea, solo a los que están ahí
     const done = new Set(); // jugadores ya golpeados por esta onda
-    hint("onda", "¡ONDA EXPANSIVA! · SÁLTALA (ESPACIO)", "#ff8a6a"); tone(90, 40, 0.35, "sawtooth", 0.05);
+    hint("onda", "¡ONDA EXPANSIVA! · SÁLTALA (ESPACIO)", "#ff8a6a"); audEn({ x, y: o.y, z }, 45, v => tone(90, 40, 0.35, "sawtooth", 0.05 * v));
     return add({ step() {
       const r = 0.6 + V * this.t, f = 1 - r / max; S.paso(r, f);
       for (const j of players) {

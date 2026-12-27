@@ -12,7 +12,7 @@
 | 3. Sonido: pasos, eco, criaturas, música, armas y golpes | hecho, por escuchar | `arte-y-sonido.md` |
 | 4. Lugares con el mismo acabado | hecho, por jugar; calles y árboles rehechos el 2026-12-27 | `arte-y-sonido.md` |
 | 5. Voz, boca y gestos de Rubén, Catalina y Nacho | hecho, por escuchar | `personajes.md` |
-| 6. Amigos que la jueguen sin explicación | lo organiza Matías | `JUGAR-CON-AMIGOS.md` |
+| 6. Amigos que la jueguen sin explicación | lo organiza Matías; el servidor de Santiago para entrar con un enlace está listo para crearse | `servidor.md` |
 
 Hasta llegar a 8 no se suman mapa, jefes ni sistemas nuevos (propuesto, falta el sí de Matías).
 

@@ -53,7 +53,7 @@ function zonaSuceso(e){
   else if(e.t==="toma"){
     const P=s.find(q=>q.t==="junta"&&q.que.some(k=>k.id===e.id));sfx("recoge");
     toast(P.que.find(k=>k.id===e.id).nombre+" · "+e.n+" DE "+e.de,"#83ffd7",true);if(e.todo)zonaDice(M,P.dice);
-  }else if(e.t==="prende"){sfx("clang");zonaDice(M,s.find(q=>q.t==="aguanta").dice,true);}
+  }else if(e.t==="prende"){{const a=s.find(q=>q.t==="aguanta");sfxEn("clang",a,45);zonaDice(M,a.dice,true);}}
   else if(e.t==="apaga")toast("SE APAGÓ · PRÉNDELO DE NUEVO","#ffb347",true);
   else if(e.t==="listo"){sfx("recoge");zonaDice(M,s.find(q=>q.t==="aguanta").listo);}
   else if(e.t==="cumple"){
@@ -101,7 +101,7 @@ function updZonasPM(dt){
   }
   updTraidas(t);updModos(dt,t);
   const s=zonaPasoDe(p);
-  if(s&&p.on&&!st.pm&&(ZONV.pita-=dt)<0){ZONV.pita=1.6;const v=clamp(1-Math.hypot(st.x-s.x,st.z-s.z)/45,0,1);if(v>0.05)tone(70,58,1.2,"sawtooth",0.035*v);}
+  if(s&&p.on&&!st.pm&&(ZONV.pita-=dt)<0){ZONV.pita=1.6;audEn(s,45,v=>tone(70,58,1.2,"sawtooth",0.035*v));}
   const G=window.ZONAS_NIVEL;if(!G)return;
   for(const z in G){
     const n=SALAS[z]?zonaNivel(ciclo.alijo,z):0;if(G[z].va===n)continue;G[z].va=n;

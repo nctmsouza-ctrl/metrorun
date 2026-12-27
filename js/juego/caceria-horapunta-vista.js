@@ -117,9 +117,9 @@ CFV_DE.horapunta={
     switch(e.que){
       case"cede":toast("LAS BALAS YA NO LA PARAN · SE HUNDE","#ffe2a8",true);break;
       case"boca":toast("SALIÓ EN LA ENTRADA DEL METRO · AHÍ ESTÁ SU GUITARRA","#ffe2a8",true);break;
-      case"canta":toast(e.n?"CANTA DE NUEVO · A LA GUITARRA":"SU CANCIÓN TE ARRASTRA · TOCA LA GUITARRA PARA CORTARLA","#ffb347",true);PES_SFX.multitud(v);break;
-      case"termina":toast("TERMINÓ DE CANTAR · SIGUE CARGANDO GENTE","#ff5060",true);PES_SFX.multitud(v*1.4);break;
-      case"corta":btvTimbre(v*0.7,3);audLuego(()=>PES_SFX.multitud(v*1.2),300);st.shake=Math.max(st.shake,0.25);toast(["","SE LA CORTASTE · SE LE CAE LA GENTE","OTRA VEZ · YA CASI NO LE QUEDAN","SE BAJARON TODOS"][e.n],"#ffe2a8",true);break;
+      case"canta":toast(e.n?"CANTA DE NUEVO · A LA GUITARRA":"SU CANCIÓN TE ARRASTRA · TOCA LA GUITARRA PARA CORTARLA","#ffb347",true);audDesde(si,()=>PES_SFX.multitud(v));break;
+      case"termina":toast("TERMINÓ DE CANTAR · SIGUE CARGANDO GENTE","#ff5060",true);audDesde(si,()=>PES_SFX.multitud(v*1.4));break;
+      case"corta":audDesde(si,()=>{btvTimbre(v*0.7,3);audLuego(()=>PES_SFX.multitud(v*1.2),300);});st.shake=Math.max(st.shake,0.25);toast(["","SE LA CORTASTE · SE LE CAE LA GENTE","OTRA VEZ · YA CASI NO LE QUEDAN","SE BAJARON TODOS"][e.n],"#ffe2a8",true);break;
       case"vacio":toast("QUEDÓ SOLA · DALE EL ÚLTIMO GOLPE","#ffe2a8",true);break;
       case"otra":toast("VUELVE A CANTAR","#ff5060",true);break;
     }
