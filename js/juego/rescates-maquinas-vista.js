@@ -12,7 +12,7 @@ function maqHace(id){
 function maqInstalar(){ // la llama rescInstalar
   if(!RESCV.p.on&&!MAIPU_REAL_ON)return;
   for(const id of RMQ_IDS){
-    const C=RMQ_.lista[id],P=maqPunto(...C.boton),u={x:P.x,y:MSU.F,z:P.z,r:RMQ_.r,height:2.4,propia:true,mision:true,txt:"",
+    const C=RMQ_.lista[id],P=maqPunto(...C.boton),u={mano:maqPunto(C.boton[0],C.boton[1]+0.17,1.24),x:P.x,y:MSU.F,z:P.z,r:RMQ_.r,height:2.4,propia:true,mision:true,txt:"",
       si:()=>{if(!ciclo.on||red.duelo||st.pm||!maqLugar(maqQ(),id))return false;const M=maqQ().maq;
         u.txt=id==="frio"&&M.en==="frio"?"CERRAR LA PUERTA · "+Math.ceil(M.t)+" S":M.en===id?C.nombre+" SUENAN · "+Math.ceil(M.t)+" S":M.enf[id]>0?C.nombre+" · ESPERA "+Math.ceil(M.enf[id])+" S":"PRENDER "+C.nombre;return true;},
       fn:()=>maqHace(id)};

@@ -184,26 +184,31 @@ function sueloMarca(){
 }
 function sueloSale(q,K=CUERPO){
   const g=SUV.geo[sueloModelo(q.id)],m=SUV.malla[sueloModelo(q.id)];if(!g||!m)return;
-  let v=SUV.vuelan.find(v=>v.t<=0);
+  let v=SUV.vuelan.find(v=>v.t<=0&&!v.una);
   if(!v){if(SUV.vuelan.length>=8)return;v={o:new THREE.Mesh(g,m.material),t:0,de:new THREE.Vector3()};v.o.name="botin_vuela";scene.add(v.o);SUV.vuelan.push(v);}
   v.o.geometry=g;v.o.material=m.material;v.o.quaternion.setFromRotationMatrix(q.m);v.de.setFromMatrixPosition(q.m);v.t=SUE.vuela;v.T=tocaCosa(K,v.de.x,v.de.y+0.04,v.de.z);v.K=K;v.r=0;v.o.visible=true;v.o.position.copy(v.de);v.o.scale.setScalar(1);
 }
 const _sueM=new THREE.Vector3(),_sueA=new THREE.Vector3(),_sueQ=new THREE.Quaternion();
 // la cosa espera a la mano, se va con ella y desaparece en el cinto. Si la mano se cortó, llega volando como antes
+// una cosa suelta de una misión, que desaparece al tomarla: una copia se queda hasta que la mano la agarra. T: el gesto (tocaCosa)
+function sueloCopia(o,K,T){
+  const v={o:new THREE.Mesh(o.geometry,o.material),t:SUE.vuela,de:new THREE.Vector3(),K,r:0,T,una:true};o.matrixWorld.decompose(v.o.position,v.o.quaternion,v.e=new THREE.Vector3());
+  v.o.scale.copy(v.e);v.de.copy(v.o.position);v.o.castShadow=true;scene.add(v.o);SUV.vuelan.push(v);
+}
 function sueloEnMano(v,dt){
   const T=v.T;if(!T.toco){if(T.suelta||v.K.toca!==T)v.T=null;return true;}
   tocaPalma(v.K,_sueM);v.K.armL.wr.getWorldQuaternion(_sueQ);_sueM.add(_sueA.set(0,-TOC_.palma,0).applyQuaternion(_sueQ)).y-=0.04;v.r+=dt;const k=clamp(v.r/0.07,0,1),otra=v.K.toca!==T,s=otra?1-clamp((v.r-T.queda)/0.12,0,1):1-0.75*clamp((T.u-0.6)/0.4,0,1);
-  v.o.position.lerp(_sueM,k);v.o.scale.setScalar(Math.max(0.01,s*lerp(1,0.8,k)));if(T.u>=1||otra&&s<=0||T.suelta){v.t=0;v.T=null;v.o.visible=false;}
+  v.o.position.lerp(_sueM,k);v.o.scale.setScalar(Math.max(0.01,s*lerp(1,0.8,k)));if(v.e)v.o.scale.multiply(v.e);if(T.u>=1||otra&&s<=0||T.suelta){v.t=0;v.T=null;v.o.visible=false;}
   return true;
 }
 function sueloVuela(dt){
-  sueloMarca();
+  sueloMarca();for(let i=SUV.vuelan.length;i--;){const v=SUV.vuelan[i];if(v.una&&v.t<=0){v.o.removeFromParent();SUV.vuelan.splice(i,1);}}
   for(const v of SUV.vuelan){
     if(v.t<=0)continue;
     if(v.T&&sueloEnMano(v,dt))continue;
     if((v.t-=dt)<=0){v.o.visible=false;continue;}
     const k=1-v.t/SUE.vuela,s=k*k*(3-2*k);
     if(v.K!==CUERPO)_sueM.copy(v.K.player.position).setY(v.K.player.position.y+1.1);else if(FP)_sueM.set(0.16,-0.34,-0.42).applyMatrix4(camera.matrixWorld);else _sueM.set(st.x,st.y+1.1,st.z);
-    v.o.position.lerpVectors(v.de,_sueM,s);v.o.position.y+=Math.sin(k*Math.PI)*0.1;v.o.scale.setScalar(1-0.55*s);v.o.rotation.y+=dt*3;
+    v.o.position.lerpVectors(v.de,_sueM,s);v.o.position.y+=Math.sin(k*Math.PI)*0.1;v.o.scale.setScalar(1-0.55*s);if(v.e)v.o.scale.multiply(v.e);v.o.rotation.y+=dt*3;
   }
 }
