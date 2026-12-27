@@ -8,13 +8,16 @@ const zModel=v=>v==="ariete"?arieteModelo():v==="sudario"?sudarioModelo():JEFX[v
 const zAttack=e=>{if(e.zm)e.zm.atk=0.5;};
 function zAnimate(e,dt,speed){
   if(e.zm.frena>0&&e.pes&&!SIN_DIBUJO){const q=pegaTiempo(e,dt);if(enRed)e.pes.t+=dt-q;dt=q;} // un golpe fuerte la deja clavada un instante (pegada-vista.js)
+  if(!SIN_DIBUJO)GOLPE.repone(e);
   if(SIN_DIBUJO)e.zm.atk=Math.max(0,e.zm.atk-dt);
   else if(e.ari)arieteAnima(e,dt,speed);
   else if(e.sud)sudarioAnima(e,dt);
   else if(e.jx)JEFX[e.jx].anima(e,dt,speed);
+  if(!SIN_DIBUJO)GOLPE.empuja(e,dt);
 }
 function zCorpse(e){
   if(!e.zm||SIN_DIBUJO)return;
+  GOLPE.endereza(e);
   if(e.ari)arieteCae(e);else if(e.sud)sudarioCae(e);else if(e.jx)JEFX[e.jx].cae(e);
 }
 function updCorpses(dt){if(SIN_DIBUJO)return;arieteCaidos(dt);sudarioCaidos(dt);for(const n in JEFX)JEFX[n].caidos(dt);}
