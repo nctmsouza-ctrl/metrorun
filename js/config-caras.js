@@ -8,6 +8,7 @@ CONFIG.caras={
   bigote:{hebras:1500,medio:0.034,largo:[0.010,0.018],ancho:0.0028,alza:0.0032}, // hebras, hasta dónde llega a cada lado y medidas (m), cuánto se levanta de la piel
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
   junta:0.92, // cuánto se cierran los labios en reposo
+  gorro:0.023, // a cuánto del cráneo queda la copa de gorros y jockeys (m): menos es más ajustado
   asimetria:0.45,globo:1,iris:0.47,abren:[0.74,0.90], // cuánto difiere un lado de la cara del otro · tamaño del globo del ojo y del iris (en radios) · entre cuánto y cuánto abren los párpados (en radios)
   piel:{relieve:1,brillo:0.62,base:0.58,foto:0.0008},   // cuánto se marcan arrugas y pliegues · aspereza de la cara (menos = más grasa) · base: la del cuello y las orejas
   // cabezas de cabeza.js, apagadas: se prenden con ?cabezas en la dirección. En un solo programa con la ropa botaban la tarjeta en Windows (todo blanco); en dos (piel y resto) la cinemática pasó 4 de 4 a 1280×720. Antes de prenderlas para todos: Catalina de cerca, PM-01 y 2560×1440 en el PC
