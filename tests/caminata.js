@@ -1,7 +1,7 @@
 // Tirones al jugar: la misma caminata por Pajaritos, ida y vuelta, y después entrar y salir del metro. Solo sirve en un PC con tarjeta; no juega, solo camina.
 // Uso: node tests/caminata.js [--dir carpeta] [--modesto] [--chica]
 //   Si la tarjeta corta el dibujo o la imagen sale lisa, la corrida no vale y lo dice: en blanco corre rapidísimo.
-//   --perfil: además, qué funciones ocupan el procesador en la vuelta · --dir: otra copia del juego, para comparar antes y ahora · --modesto: procesador 2,5 veces más lento y 1920×1080 · --chica: 640×360, para revisar que la prueba corra
+//   --perfil: además, qué funciones ocupan el procesador y qué había detrás de los cinco peores tirones, de ida y de vuelta · --dir: otra copia del juego, para comparar antes y ahora · --modesto: procesador 2,5 veces más lento y 1920×1080 · --chica: 640×360, para revisar que la prueba corra
 "use strict";
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs');
 const args = process.argv.slice(2), va = k => args.includes('--' + k), dir = va('dir') ? path.resolve(args[args.indexOf('--dir') + 1]) : path.resolve(__dirname, '..'), PLAZO = +process.env.PLAZO || 90000;
@@ -33,8 +33,9 @@ const IDA = [[92, -20], [20, 8], [-80, 8], [-232, 7], [-312, 7], [-391, 9]];
     const perfil = async f => { const c = await p.context().newCDPSession(p); await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 500 }); await c.send('Profiler.start'); await f(); const { profile: P } = await c.send('Profiler.stop');
       const N = new Map(P.nodes.map(n => [n.id, n])), pad = new Map(), so = {}, tot = {}; for (const n of P.nodes) for (const h of n.children || []) pad.set(h, n.id); let suma = 0; const nom = n => (n.callFrame.functionName || '·') + ':' + n.callFrame.url.split('/').pop().split('?')[0] + ':' + (n.callFrame.lineNumber + 1);
       P.samples.forEach((id, i) => { const d = P.timeDeltas[i] / 1e3; suma += d; const v = new Set(); so[nom(N.get(id))] = (so[nom(N.get(id))] || 0) + d; for (let n = id; n; n = pad.get(n)) { const k = nom(N.get(n)); if (!v.has(k)) { v.add(k); tot[k] = (tot[k] || 0) + d; } } });
-      const top = (M, n) => Object.entries(M).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, d]) => k + ' ' + (d / suma * 100).toFixed(1)).join(' · '); console.log('  % solas: ' + top(so, 35) + '\n  % con lo que llaman: ' + top(tot, 60)); };
-    await seVe('al partir'); await mide('primera vez por la calle', anda, IDA); await seVe('en la calle'); const vuelve = () => mide('de vuelta', anda, [...IDA].reverse()); await (va('perfil') ? perfil(vuelve) : vuelve()); await seVe('al volver');
+      const top = (M, n) => Object.entries(M).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, d]) => k + ' ' + (d / suma * 100).toFixed(1)).join(' · '); const tir = []; let ac = 0, M = {}; P.samples.forEach((id, i) => { const d = P.timeDeltas[i + 1] / 1e3 || 0; if (N.get(id).callFrame.functionName === '(idle)') { if (ac > 100) tir.push([ac, M]); ac = 0; M = {}; return; } ac += d; const v = new Set(); for (let n = id; n; n = pad.get(n)) { const k = nom(N.get(n)); if (!v.has(k)) { v.add(k); M[k] = (M[k] || 0) + d; } } }); tir.sort((a, b) => b[0] - a[0]);
+      for (const [t, m] of tir.slice(0, 5)) console.log(`  tirón de ${t.toFixed(0)} ms: ` + Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 22).map(([k, d]) => k + ' ' + d.toFixed(0)).join(' > ')); console.log('  % solas: ' + top(so, 35) + '\n  % con lo que llaman: ' + top(tot, 60)); };
+    await seVe('al partir'); const ida = () => mide('primera vez por la calle', anda, IDA), con = f => va('perfil') ? perfil(f) : f(); await con(ida); await seVe('en la calle'); const vuelve = () => mide('de vuelta', anda, [...IDA].reverse()); await con(vuelve); await seVe('al volver');
     await mide('entrar al metro', async () => { await p.evaluate(() => { escenas.enterMetro('base', true); }); await p.waitForTimeout(15000); }); await seVe('en el metro');
     await mide('salir del metro', async () => { await p.evaluate(() => { escenas.exitMetro(true); }); await p.waitForTimeout(8000); });
   } catch (e) { errs.push(e.message); }

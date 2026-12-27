@@ -8,6 +8,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 CONFIG.humanos={
+  armaYa:40, // m: a quien está más cerca se le arma el cuerpo apenas aparece; el resto, de a uno por cuadro
   activar: 300, dormir: 380,      // m entre la comunidad y el jugador más cercano: despierta / se guarda
   vida: 150, vidaPorNivel: 0.2,   // vida a nivel 1 y cuánto sube por nivel (fracción)
   vision: 62, fov: 1.35, oido: 1, // m, medio ángulo (rad) y multiplicador del radio de los ruidos
