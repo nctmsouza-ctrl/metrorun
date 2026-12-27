@@ -2,7 +2,7 @@
    y el farol con su cartón que marca el mueble del dato (dato-vista.js). Las reglas de la racha, en salida.js; el lugar, en CONFIG.volver.racha.sitio.
    Cada jugador ve el suyo: la racha es de cada personaje. Solo navegador. Script clásico: va antes de dato-vista.js. */
 "use strict";
-const RAV={/* tapa, manta, luz: las piezas del baúl · toma, cae: cuándo se tomó el regalo y cuánto va cerrado · cartel, texC, claveC: lo que habrá si vuelves */letra:"'Segoe Print','Bradley Hand','Comic Sans MS',cursive",g:null,cosas:[],clave:"",cv:null,tex:null};
+const RAV={/* tapa, manta, luz: las piezas del baúl · r: los palotes pintados · toma, cae: cuándo se tomó el regalo y cuánto va cerrado · cartel, texC, claveC: lo que habrá si vuelves */letra:"'Segoe Print','Bradley Hand','Comic Sans MS',cursive",g:null,cosas:[],clave:"",cv:null,tex:null};
 
 /* ---- el farol ---- */
 // a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una mancha tibia en el suelo, sin sumar luces a la escena
@@ -42,25 +42,35 @@ function rachaSigue(){
 }
 // un cartón pegado al muro, a la izquierda de los palotes. Queda a la vista también con el baúl cerrado
 function rachaCartel(g,T){
-  const {x,y,ancho}=T.cartel,cv=RAV.cvC=document.createElement("canvas"),canto=new THREE.MeshStandardMaterial({color:0x92754c,roughness:0.95});cv.width=768;cv.height=576;
+  const {x,y,ancho}=T.cartel,cv=RAV.cvC=document.createElement("canvas"),canto=new THREE.MeshStandardMaterial({color:0x92754c,roughness:0.95});cv.width=1024;cv.height=640;
   RAV.texC=new THREE.CanvasTexture(cv);RAV.texC.colorSpace=THREE.SRGBColorSpace;RAV.texC.anisotropy=8;
-  const m=RAV.cartel=new THREE.Mesh(new THREE.BoxGeometry(ancho,ancho*0.75,0.006),Array.from({length:6},(_,i)=>i===4?new THREE.MeshStandardMaterial({map:RAV.texC,roughness:0.95}):canto));
+  const m=RAV.cartel=new THREE.Mesh(new THREE.BoxGeometry(ancho,ancho*0.625,0.006),Array.from({length:6},(_,i)=>i===4?new THREE.MeshStandardMaterial({map:RAV.texC,roughness:0.95}):canto));
   m.position.set(x,y,0.012-T.muro);m.rotation.z=0.035;m.castShadow=m.receiveShadow=true;m.visible=false;g.add(m);
 }
 function updCartel(){
-  const {da,dice,van}=rachaSigue(),k=dice+JSON.stringify(da);if(k===RAV.claveC)return;RAV.claveC=k;
-  Promise.all(Object.keys(da).map(id=>new Promise(r=>{if(!_isHttp)return r(null);const o=new Image();o.onload=()=>r(o);o.onerror=()=>r(null);o.src="img/objetos/"+id+".webp";}))).then(L=>{if(RAV.claveC===k)rachaEscribe(dice+":",nombreDe(da),L.filter(Boolean),van);});
+  const q=rachaSigue(),r=prog.sal.r,tope=rachaTope(ciclo.alijo),k=[q.dice,r,tope,q.van].join();if(k===RAV.claveC)return;RAV.claveC=k;
+  const ids=[...new Set(VOL_.racha.compuerta.flatMap(Object.keys))];
+  Promise.all(ids.map(id=>new Promise(l=>{if(!_isHttp)return l([id]);const o=new Image();o.onload=()=>l([id,o]);o.onerror=()=>l([id]);o.src="img/objetos/"+id+".webp";}))).then(L=>{if(RAV.claveC===k)rachaEscribe(q,r,tope,Object.fromEntries(L));});
 }
-function rachaEscribe(dice,premio,fotos,van){
-  const c=RAV.cvC.getContext("2d"),W=768,H=576,tinta="#1d1812",azar=azarDe(53);c.fillStyle="#b3a68c";c.fillRect(0,0,W,H);
-  for(let i=0;i<190;i++){c.fillStyle=i%2?"rgba(60,48,30,.035)":"rgba(255,244,220,.035)";c.fillRect(0,azar()*H,W,1+azar()*4);}
-  c.fillStyle="rgba(222,212,180,.85)";for(const s of [-1,1]){c.save();c.translate(W/2+s*(W/2-46),34);c.rotate(s*0.7);c.fillRect(-82,-22,164,44);c.restore();} // cinta en las dos puntas de arriba
-  c.fillStyle=tinta;c.textAlign="center";c.font="700 96px "+RAV.letra;c.fillText(dice,W/2,118,W-170);
-  fotos.forEach((o,i)=>{const w=(W-120)/fotos.length,k=Math.min((w-20)/o.width,250/o.height),x=60+w*(i+0.5);c.save();c.shadowColor="rgba(30,18,8,.55)";c.shadowBlur=12;c.shadowOffsetY=8;c.drawImage(o,x-o.width*k/2,280-o.height*k/2,o.width*k,o.height*k);c.restore();});
-  c.font="700 104px "+RAV.letra;c.fillText(premio,W/2,488,W-70);c.font="600 46px "+RAV.letra;c.textAlign="right";c.fillText("— Rubén",W-40,552);
-  c.strokeStyle=tinta;c.lineCap="round";for(let i=0;van>=0&&i<VOL_.racha.tramo;i++){const x=54+i*58;c.lineWidth=6;c.strokeRect(x,512,38,38);if(i<van){c.lineWidth=9;c.beginPath();c.moveTo(x+6,530);c.lineTo(x+17,543);c.lineTo(x+42,504);c.stroke();}} // una casilla por pendiente, con su visto
+// arriba, lo que sigue; abajo, la escalera entera: lo ya ganado con su visto, lo que sigue encerrado en rojo y lo demás, más apagado
+function rachaEscribe({da,dice,van},r,tope,F){
+  const c=RAV.cvC.getContext("2d"),W=1024,H=640,tinta="#1d1812",rojo="#a3261a",azar=azarDe(53),R=VOL_.racha;c.globalAlpha=1;c.fillStyle="#b3a68c";c.fillRect(0,0,W,H);
+  for(let i=0;i<210;i++){c.fillStyle=i%2?"rgba(60,48,30,.035)":"rgba(255,244,220,.035)";c.fillRect(0,azar()*H,W,1+azar()*4);}
+  c.fillStyle="rgba(222,212,180,.85)";for(const s of [-1,1]){c.save();c.translate(W/2+s*(W/2-40),30);c.rotate(s*0.7);c.fillRect(-82,-22,164,44);c.restore();} // cinta en las dos puntas de arriba
+  const fotos=(L,x,y,w,h)=>L.map(id=>F[id]).filter(Boolean).forEach((o,i,A)=>{const p=w/A.length,k=Math.min((p-6)/o.width,h/o.height),X=x+p*(i+0.5);c.save();c.shadowColor="rgba(30,18,8,.55)";c.shadowBlur=9;c.shadowOffsetY=6;c.drawImage(o,X-o.width*k/2,y+(h-o.height*k)/2,o.width*k,o.height*k);c.restore();});
+  c.fillStyle=tinta;c.textAlign="left";c.font="700 76px "+RAV.letra;c.fillText(dice+":",74,118,590);{const t=nombreDe(da),j=t.length>15?t.indexOf(" ",t.length*0.4):-1,L=j<0?[t]:[t.slice(0,j),t.slice(j+1)];c.font="700 "+(L[1]?72:112)+"px "+RAV.letra;L.forEach((q,i)=>c.fillText(q,48,(L[1]?192:246)+i*74,610));}
+  fotos(Object.keys(da),668,60,320,250);
+  c.strokeStyle=tinta;c.lineCap=c.lineJoin="round";for(let i=0;van>=0&&i<R.tramo;i++){const x=54+i*62;c.lineWidth=6;c.strokeRect(x,300,38,38);if(i<van)rachaVisto(c,x+4,300,38);} // una casilla por pendiente
+  c.lineWidth=5;c.beginPath();c.moveTo(40,362);c.quadraticCurveTo(W/2,352,W-40,366);c.stroke();
+  const n=R.compuerta.length,u=(W-40)/(n+0.9);
+  R.compuerta.forEach((q,i)=>{
+    const x=20+u*i,w=i===n-1?u*1.9:u,ya=i<r,sigue=i===(r<tope?r:Math.min(tope,n-1)),falta=i>=tope;c.globalAlpha=ya?0.5:falta&&!sigue?0.85:1;c.filter="brightness(1.35)";fotos(Object.keys(q),x+4,i===n-1?392:404,w-8,i===n-1?152:128);c.filter="none";
+    c.globalAlpha=1;c.fillStyle=sigue?rojo:tinta;c.textAlign="center";c.font="700 "+(sigue?70:54)+"px "+RAV.letra;c.fillText(i+1,x+w/2,608);c.strokeStyle=sigue?rojo:tinta;
+    if(sigue){c.lineWidth=9;c.beginPath();c.ellipse(x+w/2,500,w/2-3,122,0.05,0.3,6.75);c.stroke();}else if(ya){c.lineWidth=10;rachaVisto(c,x+w/2-26,440,56);}
+  });
   RAV.texC.needsUpdate=true;RAV.cartel.visible=true;
 }
+const rachaVisto=(c,x,y,l)=>{c.save();c.lineWidth=Math.max(9,l/6);c.beginPath();c.moveTo(x,y+l*0.55);c.lineTo(x+l*0.35,y+l*0.9);c.lineTo(x+l,y);c.stroke();c.restore();};
 
 /* ---- el regalo ---- */
 const rachaHay=()=>ciclo.on&&!red.duelo&&prog.sal.g!==prog.sal.n?rachaDa(prog.sal.r):null;
@@ -131,7 +141,7 @@ function rachaTapa(){
 }
 // un cuadro (lo llama updPend, por updDato)
 function updRacha(){
-  const g=RAV.g;if(!g)return;g.visible=ciclo.on&&!red.duelo&&Math.hypot(g.position.x-st.x,g.position.z-st.z)<60;if(!g.visible)return;updCartel();rachaTapa();
+  const g=RAV.g;if(!g)return;g.visible=ciclo.on&&!red.duelo&&Math.hypot(g.position.x-st.x,g.position.z-st.z)<60;if(!g.visible)return;updCartel();rachaTapa();if(RAV.r!==prog.sal.r)rachaPinta(RAV.r=prog.sal.r); // los palotes no esperan a los modelos del regalo
   const da=rachaHay(),k=prog.sal.r+":"+JSON.stringify(da);if(k===RAV.clave)return;
   const ids=Object.entries(da||{}).flatMap(([id,n])=>Array(Math.min(n,2)).fill(id));sueloArchivo();
   if(!ids.every(id=>sueloForma(sueloModelo(id))&&sueloMalla(sueloModelo(id))))return; // los modelos se abren de a uno por cuadro
@@ -139,5 +149,5 @@ function updRacha(){
   const S=ids.map(id=>SUV.geo[sueloModelo(id)].boundingBox.getSize(new THREE.Vector3()).multiplyScalar(1.35)),ancho=S.reduce((t,s)=>t+s.x+0.05,-0.05);let x=0.1-Math.min(ancho,0.56)/2;
   ids.forEach((id,i)=>{const o=new THREE.Mesh(SUV.geo[sueloModelo(id)],sueloMalla(sueloModelo(id)).material),z=0.02+(i%2)*0.06;x+=S[i].x/2;o.position.set(x,rachaAlto(RAV.manta.geometry,x,z)-0.05,z);o.rotation.y=(i%2?-0.25:0.18);o.scale.setScalar(1.35);x+=S[i].x/2+0.05;o.castShadow=o.receiveShadow=true;o.userData.id=id;g.add(o);RAV.cosas.push(o);});
   RAV.manta.position.y=-0.05;RAV.cae=null;
-  rachaPinta(prog.sal.r);g.updateMatrixWorld(true);
+  g.updateMatrixWorld(true);
 }

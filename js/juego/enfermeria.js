@@ -21,7 +21,9 @@ function enfermeriaUsar(w,j,accion,js){
     s.hp+=sana;if(cura){j.inf=null;s.inf=0;}else if(j.inf&&enfRemedios(A))j.inf.fr=Math.max(j.inf.fr,ENF_.remedios.frena);
     if(caido&&!(w.enfEspera>0)){w.enfEspera=enfRevive(A).espera;enfermeriaTrae(caido,enfRevive(A).vida);avisa({t:"camilla",j:caido.id,q:j.id});}
     avisa({t:"atiende",j:j.id,n:Math.round(sana),cura,espera:caido&&caido.caida?Math.ceil(w.enfEspera):0});
-  }else if(accion==="fabrica"&&n>=ENF_.fabrica.nivel&&alijoGasta(A,ENF_.fabrica.cuesta)){
+  }else if(accion==="fabrica"&&n>=ENF_.fabrica.nivel){
+    if(!alijoGasta(A,ENF_.fabrica.cuesta)){if(A.ultimo!==j)avisa({t:"nohay",j:j.id,por:"falta"});return;}
+    alijoUltimo(A,j);
     // sacado: si lo guarda en el alijo no se le paga de nuevo. Lo que no le quepa vuelve al alijo (ciclo-red.js)
     for(const [id,q] of Object.entries(enfFabrica(A))){A.sacado+=alijoXP(id,q);avisa({t:"saca",j:j.id,id,n:q,cart:[]});}
   }
