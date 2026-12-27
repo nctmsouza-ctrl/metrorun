@@ -15,11 +15,24 @@ function updReservas(){
 const recibePuede=o=>oficioEsta(o)&&!(o==="mecanico"&&linNachoFuera());
 function recibeInstalar(){const [x,y,z]=RCB_.farol,f=rubenFarol();f.position.set(x,y,z);f.name="farol_entrada";escenas.metroScene.add(f);
   // de afuera entra frío por la junta de la compuerta; las reservas y la gente, en luz tibia. Resplandores pintados, sin sumar luces
-  for(const [c,w,h,k,p,r] of RCB_.luces){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:glowTex,color:c,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));m.position.set(...p);m.rotation.set(...r);m.material.color.multiplyScalar(2*k);m.name="luz_entrada";escenas.metroScene.add(m);}
+  for(const [c,w,h,k,p,r] of RCB_.luces){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:glowTex,color:c,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:!r[1],polygonOffsetFactor:-4}));m.position.set(...p);m.rotation.set(...r);m.material.color.multiplyScalar(2*k);m.name="luz_entrada";escenas.metroScene.add(m);}
   for(const [id,rx] of RES_.hay)if(hasModel("prop_"+id)){const m=RESV[id]=new THREE.Mesh(...muebleGLB("prop_"+id));m.position.set(rx,RES_.y,RES_.z);m.rotation.y=Math.PI;m.name="reserva_"+id;m.castShadow=m.receiveShadow=true;m.visible=false;escenas.metroScene.add(conLOD(m));}
   const ia=escenas.get("metro-pm01").interactables.find(q=>q.id==="salir"),txt=ia?.txt;if(ia)Object.defineProperty(ia,"txt",{get:()=>datoHay()>=0?"COMPUERTA · Salir por: "+datoPremio():txt}); // la puerta nombra el premio
-  hojaInstalar();
+  hazInstalar();hojaInstalar();
 } // una vez, al crear las escenas
+// la franja en el piso, que se abre y se apaga al alejarse, y tres hojas de aire iluminado que salen de la junta
+function hazInstalar(){
+  const H=RCB_.haz,g=new THREE.Group(),pon=(P,k)=>{const q=new THREE.BufferGeometry(),n=P.length/2,v=[],c=[],ix=[],C=new THREE.Color(H.color);
+    P.forEach(([x,y,z,w])=>{v.push(x,y,z);c.push(C.r*k*w,C.g*k*w,C.b*k*w);});for(let i=0;i<n-1;i++)ix.push(2*i,2*i+1,2*i+2,2*i+2,2*i+1,2*i+3);
+    q.setAttribute("position",new THREE.Float32BufferAttribute(v,3));q.setAttribute("color",new THREE.Float32BufferAttribute(c,3));q.setIndex(ix);
+    g.add(new THREE.Mesh(q,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide})));};
+  const N=12,cae=u=>Math.pow(1-u,1.7);
+  // el piso: borde, centro, borde
+  for(const s of [-1,1]){const P=[];for(let i=0;i<=N;i++){const u=i/N;P.push([-u*H.sale,0,s*(0.03+u*H.abre),0],[-u*H.sale,0,0,cae(u)]);}pon(P,H.piso);}
+  // el aire: hojas verticales, más tenues hacia arriba; cortas, para no velarle la vista al que está adentro
+  for(const s of [-0.16,-0.05,0.06,0.17])for(const [a,b,wa,wb] of [[0.02,0.75,0.5,1],[0.75,H.alto,1,0.25]]){const P=[];for(let i=0;i<=N;i++){const u=i/N,x=-u*1.3,z=x*-s;P.push([x,a,z,wa*cae(u)],[x,b,z,wb*cae(u)]);}pon(P,H.aire);}
+  g.position.set(...H.sitio);g.name="haz_junta";escenas.metroScene.add(g);
+}
 /* ---- el cartón de la compuerta: la foto del lugar, el premio y a cuántos metros, a plumón ---- */
 const HOJ={g:null,cv:null,tex:null,clave:""};
 function hojaInstalar(){
@@ -29,6 +42,7 @@ function hojaInstalar(){
   const l=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({map:glowTex,color:0xff9a3c,transparent:true,opacity:0.3,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));l.position.set(0,-0.6,-0.01);
   g.add(m,l);g.position.set(...T.sitio);g.rotation.y=T.giro;g.name="hoja_dato";f.position.set(...T.farol);g.visible=f.visible=false;HOJ.f=f;escenas.metroScene.add(g,f);
 }
+const hojaMira=()=>{const [x,,z]=RCB_.hoja.sitio;return HOJ.g?.visible&&Math.hypot(x-st.x,z-st.z)<5&&-Math.sin(cam.yaw)>0.5;}; // está frente a la compuerta
 // se escribe de nuevo cuando cambia el dato; las dos imágenes son las mismas del cierre
 function updHoja(){
   const g=HOJ.g,i=datoHay();if(!g)return;const k=i<0?"":datoClave()+i;if(k===HOJ.clave)return;HOJ.clave=k;
@@ -42,7 +56,7 @@ function hojaPinta(foto,cosa,premio,lugar,lejos){
   const c=HOJ.cv.getContext("2d"),W=1024,H=717,tinta="#1d1812",azar=azarDe(77);c.setTransform(1,0,0,1,0,0);
   c.fillStyle="#cdb48c";c.fillRect(0,0,W,H);for(let i=0;i<230;i++){c.fillStyle=i%2?"rgba(70,48,22,.07)":"rgba(255,236,200,.07)";c.fillRect(0,azar()*H,W,1+azar()*4);}
   const papel=(o,x,y,w,h,r,llena)=>{if(!o)return;c.save();c.translate(x+w/2,y+h/2);c.rotate(r);c.fillStyle="rgba(30,18,8,.4)";c.fillRect(-w/2+7,-h/2+9,w,h);c.fillStyle="#e8e2d2";c.fillRect(-w/2,-h/2,w,h);
-    const a=w-24,b=h-24,k=(llena?Math.max:Math.min)(a/o.width,b/o.height);c.beginPath();c.rect(-a/2,-b/2,a,b);c.clip();c.drawImage(o,-o.width*k/2,-o.height*k/2,o.width*k,o.height*k);c.restore();
+    const a=w-24,b=h-24,k=(llena?Math.max:Math.min)(a/o.width,b/o.height);c.beginPath();c.rect(-a/2,-b/2,a,b);c.clip();c.filter=llena?"brightness(1.7)":"none";c.drawImage(o,-o.width*k/2,-o.height*k/2,o.width*k,o.height*k);c.restore();
     c.fillStyle="rgba(214,204,170,.82)";c.save();c.translate(x+w/2,y+4);c.rotate(r-0.06);c.fillRect(-58,-19,116,38);c.restore();}; // con cinta
   papel(foto,44,40,560,330,-0.02,true);papel(cosa,640,52,336,300,0.035,false);
   c.fillStyle=tinta;c.font="700 142px "+RAV.letra;c.textBaseline="alphabetic";c.fillText(premio,48,512,W-96);
