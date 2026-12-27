@@ -81,6 +81,7 @@ const MANOS=(()=>{
   // lo que se corre cada mano para que la palma descanse en esa arma y el gatillo le quede al índice (personajes-agarre.js, antes de resolver los brazos)
   function calza(K){const N=K.mano,t=N&&MANOS_TABLA[K.arma];if(t){K.gunB.x=C.agD[0]-PR.ORI.wrR[0]+t.d[0]/1000;K.gunB.z=C.agD[2]-PR.ORI.wrR[2]+(t.z||0)/1000;}}
   function calzaI(K,toma){const t=K.mano&&(MANOS_TABLA[K.arma]||{}).i;if(t)K.agI.x=-C.agI[0]-PR.ORI.wrL[0]-t[toma][0]/1000;}
+  const palmaX=()=>-C.agI[0]-PR.ORI.wrL[0]; // la izquierda sin calzar a ninguna arma
   // el agarre del arma en este cuadro (lo llama _dedos): cuánto manda en la izquierda y cuánto entra el índice al gatillo
   function arma(K,wL,gat){const N=K.mano;N.L.w=wL;N.gat=gat;N.ta=hoy();}
   // postura pedida por otro archivo. lado: 1 derecha, -1 izquierda, 0 las dos · ms: dura eso si no se vuelve a pedir
@@ -116,5 +117,5 @@ const MANOS=(()=>{
   const GR=Math.PI/180;
   function pone(l,s){for(let f=0;f<5;f++){const v=l.v,j=1+f*4;
     for(let k=0;k<3;k++){const q=l.b[f*3+k].quaternion.setFromAxisAngle(l.eje[f*3+k],v[j+1+k]*GR);if(!k)q.premultiply(qb.setFromAxisAngle(X,v[j]*GR));}}}
-  return {P,lista,quita,viste,saca,calza,calzaI,arma,pide,mueve,estilo,geo};
+  return {P,lista,quita,viste,saca,calza,calzaI,palmaX,arma,pide,mueve,estilo,geo};
 })();

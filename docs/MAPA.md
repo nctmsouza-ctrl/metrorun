@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 162 KB, 1525 líneas
+## js/config.js — 163 KB, 1527 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -28,7 +28,7 @@ _números de cada modo_
 
 ## js/config-encargos.js — 6 KB, 61 líneas
 
-## js/config-gestos.js — 10 KB, 133 líneas
+## js/config-gestos.js — 14 KB, 153 líneas
 _por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodilla contraria_
 
 ## js/config-gente.js — 4 KB, 63 líneas
@@ -849,20 +849,20 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 41 KB, 431 líneas
+## js/juego/personajes-agarre.js — 41 KB, 436 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:57` `_dentro:78` `_saca:86` `_brazoIK:98` `_cruza:144` `_brazoPone:147` `_hombro:149` `agarreManos:161` `_recargaMano:212` `_apoyoIzq:220` `_porte:228` `poseArmaIK:229` `_brazosRetazos:280` `_brazosGeo:286` `_brazosAngosta:300` `_fpMarco:314` `agarreFP:325` `agarreMide:376` `dedosPrepara:400` `_dedos:424`
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:57` `_dentro:78` `_saca:86` `_brazoIK:98` `_cruza:144` `_brazoPone:147` `_hombro:149` `agarreManos:161` `_recargaMano:214` `_apoyoIzq:222` `_porte:230` `poseArmaIK:231` `_brazosRetazos:285` `_brazosGeo:291` `_brazosAngosta:305` `_fpMarco:319` `agarreFP:330` `agarreMide:381` `dedosPrepara:405` `_dedos:429`
 
 ## js/juego/manos-tabla.js — 15 KB, 225 líneas
 `MANOS_TABLA:5`
 
-## js/juego/manos.js — 12 KB, 121 líneas
+## js/juego/manos.js — 12 KB, 122 líneas
 _las dos manos en una malla: los 16 huesos de la derecha y los 16 de la izquierda, en espejo_
-`MANOS:11` `geo:29` `mat:45` `quita:53` `saca:63` `viste:65` `calza:82` `calzaI:83` `arma:85` `pide:87` `mueve:91` `pone:117`
+`MANOS:11` `geo:29` `mat:45` `quita:53` `saca:63` `viste:65` `calza:82` `calzaI:83` `arma:86` `pide:88` `mueve:92` `pone:118`
 
-## js/juego/personajes-carga.js — 5 KB, 77 líneas
-_el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
-`CARGA:6` `cargarBulto:10` `_cargaPlomo:18` `_cargaMano:25` `_cargaPose:38` `poseBulto:47` `poseBultoFP:56` `cargaMide:69`
+## js/juego/personajes-carga.js — 7 KB, 94 líneas
+_los dedos cerrados hasta tocar la barra del asa: una vez por bulto y toma. Con la mano de sesgo el índice qued_
+`CARGA:6` `_cargaTomas:11` `_cargaDedos:17` `cargarBulto:27` `_cargaPlomo:35` `_cargaMano:42` `_cargaPose:55` `poseBulto:64` `poseBultoFP:73` `cargaMide:86`
 
 ## js/juego/contextura.js — 4 KB, 38 líneas
 _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y otra_
@@ -914,17 +914,17 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 37 KB, 559 líneas
+## js/juego/personajes-anim.js — 37 KB, 560 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:357` `actitud:377` `SOSTEN:400` `correBrazos:402` `brazosArma:403` `poseArma:436` `_ikFK:478` `manoIzqIK:483` `piernaIK:525` `footIK:533`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:358` `actitud:378` `SOSTEN:401` `correBrazos:403` `brazosArma:404` `poseArma:437` `_ikFK:479` `manoIzqIK:484` `piernaIK:526` `footIK:534`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
 `rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
 
-## js/juego/personajes-reposo.js — 13 KB, 132 líneas
+## js/juego/personajes-reposo.js — 13 KB, 133 líneas
 _postura base sin moverse: brazos sueltos, rodillas casi rectas y respiración_
-`REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_PALMA:29` `reposoPalma:30` `REP_CON:35` `reposoVive:37` `reposoMira:58` `reposoAgachado:65` `reposoAntes:81` `reposoPlanta:90` `pieReposo:105`
+`REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_PALMA:29` `reposoPalma:30` `REP_CON:35` `reposoVive:37` `reposoMira:58` `reposoAgachado:65` `reposoAntes:81` `reposoPlanta:90` `pieReposo:106`
 
 ## js/juego/primera-cuerpo.js — 7 KB, 81 líneas
 _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · capa: qué se mandó a la capa de la_
@@ -1103,17 +1103,17 @@ _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: 
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `VAINA_TARDA:56` `piezasMueve:60` `updPiezas:81` `conBombeo:90` `cargaVista:92` `manoCerrojo:98`
 
-## js/juego/armas-recarga.js — 11 KB, 149 líneas
+## js/juego/armas-recarga.js — 17 KB, 200 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
-`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `recEstado:36` `REC_:67` `recCae:69` `_caeEcha:81` `recSuelta:87` `recCaen:90` `REC_CART:103` `_cartucho:105` `_cargadorPistola:113` `recPiezas:120` `recPega:138`
+`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:41` `recToma:48` `_recDedos:77` `recEstado:83` `REC_:116` `recCae:118` `_caeEcha:130` `recSuelta:136` `recCaen:139` `REC_CART:152` `_cartucho:154` `_cargadorPistola:162` `recPiezas:169` `recBala:187` `recPega:192`
 
 ## js/juego/gestos.js — 14 KB, 156 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
 `GES_:7` `RGES:12` `gestoPide:14` `updGesto:17` `gesAvanza:25` `gestoArma:42` `_gesMalla:49` `_gesObjeto:57` `GES:58` `_gesFaja:63` `GES:64` `_gesMano:89` `gestoManos:91` `GES:92` `_gesMuslo:129` `_gesPierna:137` `GES:138`
 
-## js/juego/manos-toca.js — 19 KB, 193 líneas
+## js/juego/manos-toca.js — 19 KB, 199 líneas
 _cada cuadro, antes de la postura_
-`TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `tocaDedos:57` `tocaManos:68` `tocaPalma:90` `tocaCosa:95` `tocaForma:109` `_tocaMallas:117` `tocaBusca:130` `tocaAparato:145` `tocaApoya:159` `tocaPuerta:170` `TOCA:185` `tocaUso:186` `tocaOtroPuerta:188` `_tocaQuien:192`
+`TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `manoHuesos:58` `tocaDedos:63` `tocaManos:74` `tocaPalma:96` `tocaCosa:101` `tocaForma:115` `_tocaMallas:123` `tocaBusca:136` `tocaAparato:151` `tocaApoya:165` `tocaPuerta:176` `TOCA:191` `tocaUso:192` `tocaOtroPuerta:194` `_tocaQuien:198`
 
 ## js/juego/personajes-desliza.js — 8 KB, 93 líneas
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
@@ -1540,9 +1540,9 @@ _pintura sobre el piso o un muro: un plano con dibujo propio_
 _textura de fierro oxidado y rayado, con restos de pintura ocre_
 `HCU:12` `placaMat:17` `placaGeo:31` `placaGeos:45` `placaPone:50` `placaBota:56` `placaPaso:65` `placaCae:78` `CAMU_GLSL:87` `camuMat:99` `camuPone:111` `camuSaca:112` `camuPrepara:114` `camuPaso:120` `camuBorde:130` `ANIMO:140` `animoPaso:144` `GANV:162` `ganchoArma:163` `ganchoVe:170` `GAN_UP:185` `HCU_EL:187` `habCuerpos:188`
 
-## js/juego/habilidades-gesto.js — 8 KB, 109 líneas
+## js/juego/habilidades-gesto.js — 15 KB, 176 líneas
 _parte el gesto id en el cuerpo K. "pincha": el de curarse, que ya existe (gestos.js)_
-`HAG_:6` `habGestoParte:8` `habGesto:14` `habGestoAnda:19` `habGestoPone:30` `habTrae:38` `habArma:49` `habIzquierda:54` `habGestoMano:61` `habHombro:75` `habCarga:81` `habCuelgaPose:87` `habBaja:93` `habCuelga:95` `habCable:108`
+`HAG_:6` `habGestoParte:8` `habGesto:14` `habGestoAnda:19` `habCosa:30` `habGestoPone:48` `habTrae:56` `habArma:67` `habIzquierda:72` `habGestoMano:79` `habUntada:90` `habPinta:97` `habHombro:103` `habCarga:109` `habCuelgaPose:115` `habBaja:121` `habCuerdaY:123` `habCuelga:128` `habCable:141` `habArmaFP:145` `habOjo:150` `K_OJO:151` `habManoFP:153`
 
 ## js/juego/perro-vista.js — 6 KB, 87 líneas
 _una orden nueva: ladra, y si volvía de morder, suena la mordida_

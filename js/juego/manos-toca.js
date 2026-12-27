@@ -54,9 +54,15 @@ function tocaArma(g){const T=CUERPO.toca;if(!T)return;const w=T.w,A=TOC_.arma;
 /* cada dedo se cierra hasta tocar la forma de lo que se toma, en vez de una postura fija. T.forma, desde T.p y en ejes del mundo: {c, eje, r, l} una barra · {c, q, h} una caja de medio lado h · {c, n} un plano.
    q: giro de la mano en el mundo. Se calcula una vez, cuando va llegando */
 const _tocaL={pos:null,eje:null,o:new Float32Array(20)},_TOCA_R=[0.0095,0.009,0.008];
+// los huesos de los dedos de la izquierda, cada uno desde el anterior, y las yemas
+function manoHuesos(K){
+  const l=K.mano&&K.mano.L;if(!l)return null;
+  if(!l.pos){const x=K.mano.m.geometry.userData.extras;if(!x.puntas)return null;l.pos=[];for(let f=0;f<5;f++){for(let k=0;k<3;k++)l.pos.push(l.b[f*3+k].position.clone());const p=x.huesos["f"+(f+1)+"3"],u=x.puntas[f+1];l.pos.push(new THREE.Vector3(p[0]-u[0],u[1]-p[1],u[2]-p[2]));}}
+  return l;
+}
 function tocaDedos(K,T,q){
   const l=K.mano&&K.mano.L,F=T.forma;if(!l||!F||typeof MANOJ==="undefined")return null;
-  if(!l.pos){const x=K.mano.m.geometry.userData.extras;if(!x.puntas)return null;l.pos=[];for(let f=0;f<5;f++){for(let k=0;k<3;k++)l.pos.push(l.b[f*3+k].position.clone());const p=x.huesos["f"+(f+1)+"3"],u=x.puntas[f+1];l.pos.push(new THREE.Vector3(p[0]-u[0],u[1]-p[1],u[2]-p[2]));}}
+  if(!manoHuesos(K))return null;
   const L=_tocaL,i=q.clone().invert(),c=F.c.clone().applyQuaternion(i).add(K.agI),v=new THREE.Vector3();L.pos=l.pos;L.eje=l.eje;let d,barra=false;
   if(F.eje){const e=F.eje.clone().applyQuaternion(i),m=F.l||9;barra=true;d=p=>{v.copy(p).sub(c);return v.addScaledVector(e,-clamp(v.dot(e),-m,m)).length()-F.r;};}
   else if(F.h){const g=i.multiply(F.q).invert(),h=F.h;d=p=>{v.copy(p).sub(c).applyQuaternion(g);const x=Math.abs(v.x)-h.x,y=Math.abs(v.y)-h.y,z=Math.abs(v.z)-h.z;return Math.hypot(Math.max(x,0),Math.max(y,0),Math.max(z,0))+Math.min(0,Math.max(x,y,z));};}

@@ -125,7 +125,7 @@ function evMalla(){
     caja(o,0.44,0.02,0.07,fierro,0.62,0.012,0.12,0.7);cil(o,0.06,0.06,0.03,fierro,0.79,0.015,-0.02);
     cil(o,0.34,0.34,0.02,goma,0.5,0.012,0.72,0,0,24);const a=pon(o,new THREE.TorusGeometry(0.17,0.012,6,20,3.5),tabla,0.5,0.026,0.72,Math.PI/2);a.castShadow=false; // el corte llega hasta la mitad
     caja(o,0.2,0.012,0.03,bronce,0.6,0.04,0.86,0.9);caja(o,0.13,0.03,0.035,tabla,0.71,0.04,0.99,0.9);}
-  {const mano=()=>{const m=new THREE.Group(),o=rodete(m);o.rotation.x=Math.PI/2;return{malla:m,asa:[0.36,0,0]};};EV.mano=mano;EV.manos={tp:mano(),fp:mano()};}
+  {const mano=()=>{const m=new THREE.Group(),o=rodete(m);o.rotation.x=-Math.PI/2;o.position.z=0.05;return{malla:m,asa:[0.34,0,0.13],radio:0.025,parada:true};};EV.mano=mano;EV.manos={tp:mano(),fp:mano()};}
   evFundir(g);camArma(g);scene.add(g);return g;
 }
 
