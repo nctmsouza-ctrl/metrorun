@@ -423,6 +423,8 @@ function cortePone(g,id,Q,cascos){
       for(let e=0;e<=m;e++)for(let f=0;f<=m-e;f++){const k=e/m,l=f/m,o=1-k-l;pt(A[a]*o+A[b]*k+A[c]*l,A[a+1]*o+A[b+1]*k+A[c+1]*l,A[a+2]*o+A[b+2]*k+A[c+2]*l);}}}
   // con capucha la cola y el pelo de atrás van guardados: la atravesaban por la nuca
   let nu=0;for(let b=13;b<21;b++)for(let a=28;a<36;a++)if(tapa[a+b*NA])nu++;
+  // capucha es lo que además tapa bajo la nuca: un gorro con linterna dejaba pelados a Boris, Manuel, René y Yulimar
+  let nb=0;for(let b=9;b<13;b++)for(let a=28;a<36;a++)if(tapa[a+b*NA])nb++;if(nb<16)nu=0;
   const guarda=nu>50?Uint8Array.from({length:n},(_,i)=>P[i*3+2]>(cola?0.105:0.02)&&(!cola||P[i*3+1]+baja<COLETA[0][1]+0.03)):fuera;
   // la capucha tapa sola el pelo que le queda adentro. Apretado casilla por casilla contra su forro arrugado, el pelo salía con escalones y un tajo recto arriba
   if(nu>50){const c=tapa.slice();for(let b=0;b<NB;b++)for(let a=0;a<NA;a++){if(!c[a+b*NA])continue;let s=0,n=0;for(let e=-3;e<4;e++)for(let f=-2;f<3;f++){const v=b+f<0||b+f>=NB?0:c[(a+e+NA)%NA+(b+f)*NA];if(v){s+=v;n++;}}tapa[a+b*NA]=s/n+0.008;}}

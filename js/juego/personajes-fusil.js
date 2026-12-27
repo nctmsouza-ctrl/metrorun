@@ -24,4 +24,29 @@ function fusilCuelga(s,K,dt){
   _fuC.set(0,0,-FUS_.baja*F.b).applyQuaternion(u.q).applyQuaternion(_fuR);_fuP.add(_fuC);
   q.g.quaternion.copy(_fuR).multiply(u.q);q.g.position.copy(u.p).applyQuaternion(_fuR).add(_fuP);
   if(H){H.position.copy(_fuP);H.quaternion.copy(_fuR);}
+  if(K.caeW>0||K.para||K.preso&&K.preso.bt>=0)armasPiso(K,false,dt);else{K.fuPiso=0;K.fuAnt=null;}
+}
+/* en el suelo, las armas colgadas topan con él. De espaldas, la larga no queda aplastada bajo el cuerpo ni enterrada: se corre a su derecha y descansa de lado; al ponerse de boca vuelve a la espalda.
+   La correa va con ella (K.fusilH). Va con el cuerpo ya puesto */
+const _fuW=new THREE.Vector3(),_fuB=new THREE.Vector3(),_fuL=new THREE.Vector3(),_fuV=new THREE.Vector3(),_fuT=new THREE.Quaternion(),_fuG=new THREE.Quaternion(),_fuM=new THREE.Matrix4();
+function armasPiso(K,rag,dt){
+  const y0=K.caeW>0?K.caeY:K.player.position.y,t=K.colgadas?.cuerpo,q=K.colgadas?.principal,ut=t&&t.g.visible&&accLugar(K,t.id),u=q&&q.g.visible&&accLugar(K,q.id);
+  if(ut&&!ut.o){if(rag){t.g.position.copy(ut.p);t.g.quaternion.copy(ut.q);}fierroPiso(K,t.g,fierroLargo(t.id),y0);}
+  if(!u||u.o||u.h!=="chest")return;
+  const b=_fuA[q.id]||(_fuA[q.id]=new THREE.Box3().setFromObject(ARMAS3D.malla(q.id))),C=K.chest,P=C.getWorldPosition(_fuC),Q=C.getWorldQuaternion(_fuQ),e=K.alto||1;
+  const va=suave((-_fuB.set(0,0,1).applyQuaternion(Q).y-FUS_.piso.vuelve)/0.4)*(1-suave((P.y-y0-0.4)/0.25)),k0=K.fuPiso=(K.fuPiso||0)+clamp(va-(K.fuPiso||0),-dt/FUS_.piso.pasa,dt/FUS_.piso.pasa),w=suave(k0),m=(b.min.z+b.max.z)/2*e;
+  const L=_fuG.copy(Q).multiply(q.g.quaternion),c=_fuW.set(0,0,m/e).applyQuaternion(q.g.quaternion).add(q.g.position);C.localToWorld(c); // centro y giro en el mundo
+  if(w>0){ // al lado, a lo largo del cuerpo y con la mira hacia afuera
+    const a=_fuL.set(0,1,0).applyQuaternion(Q).setY(0).normalize(),r=_fuV.set(-a.z,0,a.x);if(_fuB.set(1,0,0).applyQuaternion(Q).dot(r)<0)r.negate();
+    c.lerp(_fuB.copy(P).addScaledVector(r,FUS_.piso.lado*e).addScaledVector(a,FUS_.piso.baja*e).setY(y0+FUS_.piso.alto),w);
+    const z=_fuB.copy(a).addScaledVector(r,-0.12).normalize(),x=_fuP.crossVectors(r,z);L.slerp(_fuT.setFromRotationMatrix(_fuM.makeBasis(x,r,z)),w);
+  }
+  // entre estar en la espalda y al lado las dos posturas pueden quedar opuestas: nunca gira ni se corre más rápido de lo que se vería natural
+  {const qi=_fuT.copy(Q).invert().multiply(L),ci=C.worldToLocal(_fuB.copy(c)),A=K.fuAnt;
+    if(A&&A.id===q.id){const g=A.q.angleTo(qi),t=FUS_.piso.giro*dt,d=A.c.distanceTo(ci),v=FUS_.piso.rapidez*dt;if(g>t)qi.copy(_fuR.copy(A.q).slerp(qi,t/g));if(d>v)ci.lerpVectors(A.c,_fuV.copy(ci),v/d);A.q.copy(qi);A.c.copy(ci);}
+    else K.fuAnt={id:q.id,q:qi.clone(),c:ci.clone()};
+    L.copy(Q).multiply(qi);c.copy(ci);C.localToWorld(c);}
+  let f=0;for(const z of [b.min.z,b.max.z])f=Math.max(f,y0+FUS_.piso.alto-(c.y+_fuB.set(0,0,z*e-m).applyQuaternion(L).y));if(w<=0&&f<=0)return;
+  c.y+=f;C.worldToLocal(c);q.g.quaternion.copy(Q.invert().multiply(L));q.g.position.copy(c).sub(_fuB.set(0,0,m/e).applyQuaternion(q.g.quaternion));
+  const H=K.fusilH;if(H){H.quaternion.copy(q.g.quaternion).multiply(_fuT.copy(u.q).invert());H.position.copy(q.g.position).sub(_fuB.copy(u.p).applyQuaternion(H.quaternion));}
 }
