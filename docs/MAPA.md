@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 182 KB, 1626 líneas
+## js/config.js — 183 KB, 1631 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -956,9 +956,9 @@ _fase por segundo. K.sigK elige la medida de cada paso_
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
 `CAI_:8` `caidoCuerpo:11` `reaVa:28` `poseCaido:50`
 
-## js/juego/personajes-ragdoll.js — 10 KB, 96 líneas
+## js/juego/personajes-ragdoll.js — 14 KB, 140 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
-`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `ragLimpia:18` `ragEmpieza:19` `ragChoca:31` `ragUne:39` `ragPaso:40` `ragMarco:55` `ragHuesos:57` `ragCuerpo:77` `ragVuelve:95`
+`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragChoca:32` `ragUne:40` `ragPaso:41` `ragMarco:57` `ragHuesos:59` `ragCuerpo:79` `ragVuelve:97` `ragGira:103` `RAG_TRONCO:109` `ragRueda:110` `ragPosa:126` `ragArma:130` `ragArmaDe:136`
 
 ## js/juego/personajes-tirado.js — 9 KB, 101 líneas
 _cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a ver si respira: 0 empuja, 1 escu_
@@ -1149,9 +1149,9 @@ _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 _la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuer_
 `ESC_:7` `escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `manosOjo:73` `escalaFP:82` `_manoFP:97` `caidoFP:105` `reanimaFP:119` `cuerpoFoto:136` `cuerpoDesde:140` `alzaAnda:147` `alzaPose:154` `alzaPone:160`
 
-## js/juego/personajes-preso.js — 8 KB, 88 líneas
+## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
-`PRE_:6` `presoArma:17` `presoHacia:22` `presoAnda:26` `presoPose:53` `presoBrazo:75` `presoPone:80`
+`PRE_:6` `presoArma:17` `presoHacia:22` `presoBrazos:27` `presoToca:36` `presoAnda:52` `presoPose:79` `presoBrazo:101` `presoPone:106`
 
 ## js/juego/efectos-tiro.js — 8 KB, 92 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
