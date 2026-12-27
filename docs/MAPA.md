@@ -1089,9 +1089,9 @@ _llamarada: dos planos cruzados a lo largo del cañón_
 _borde picado y claro, hoyo oscuro_
 `IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:40`
 
-## js/juego/efectos-sangre.js — 9 KB, 72 líneas
+## js/juego/efectos-sangre.js — 10 KB, 75 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
-`SANGRE:7` `TXR:15` `piso:30` `mancha:31` `muro:35` `salpica:39` `gotea:53` `tiro:56` `marca:59` `upd:60`
+`SANGRE:7` `TXR:15` `piso:33` `mancha:34` `muro:38` `salpica:42` `gotea:56` `tiro:59` `marca:62` `upd:63`
 
 ## js/juego/charcos.js — 3 KB, 40 líneas
 _gotas que saltan de (x,y,z) empujadas por (vx,vz). k: 0,3 paso lento, 1 carrera, 2 caída o jefe_
@@ -1550,9 +1550,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 19 KB, 194 líneas
+## js/juego/golpes-vista.js — 20 KB, 199 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un _
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:13` `CORTE:16` `porHueso:28` `RES:34` `busca:35` `mallaJefe:46` `hiere:50` `da:56` `jefeHiere:77` `dobla:80` `tres:93` `pose:102` `jefeDobla:111` `corteDe:120` `vivo:121` `suelta:127` `mocho:143` `trozoHuesos:144` `muere:150` `mochoCaido:157` `pedazos:164` `trozoPaso:172` `upd:180`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:13` `CORTE:16` `porHueso:28` `RES:34` `busca:35` `mallaJefe:46` `hiere:50` `da:56` `jefeHiere:77` `dobla:80` `tres:93` `pose:102` `jefeDobla:111` `corteDe:120` `vivo:121` `suelta:127` `arranca:142` `mocho:148` `trozoHuesos:149` `muere:155` `mochoCaido:162` `pedazos:169` `trozoPaso:177` `upd:185`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
@@ -1610,17 +1610,17 @@ _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae der
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
 `PES_PESO:6` `pesMiraA:16` `pesPeso:18`
 
-## js/juego/pesadillas-poses.js — 26 KB, 234 líneas
+## js/juego/pesadillas-poses.js — 26 KB, 235 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_
-`PESP:7` `PES_BOCA:25` `PES_POSE:26` `pesNuevo:158` `pesAnima:162` `pesPosaSube:207` `pesDesdeRaiz:212` `pesPie:214` `pesFormas:226`
+`PESP:7` `PES_BOCA:25` `PES_POSE:26` `pesNuevo:158` `pesAnima:162` `pesPosaSube:208` `pesDesdeRaiz:213` `pesPie:215` `pesFormas:227`
 
 ## js/juego/pesadillas-polillas.js — 13 KB, 96 líneas
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 23 KB, 238 líneas
+## js/juego/pesadillas-vista.js — 23 KB, 245 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:48` `pesPrecarga:50` `pesMonta:51` `pesTinte:59` `pesFila:60` `pesHuesoEn:65` `pesDibuja:67` `pesSombras:84` `pesApunta:96` `pesOye:107` `pesVoz:111` `pesVoces:118` `PES_SON:126` `pesSuena:136` `pesTic:141` `pesImpacto:144` `pesEstalla:150` `pesUniones:157` `pesBase:168` `pesCae:173` `pesPasoCaido:193` `pesHuesosCaidos:209` `pesCaidos:222` `pesProbar:233`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:48` `pesPrecarga:50` `pesMonta:51` `pesTinte:59` `pesFila:60` `pesHuesoEn:65` `pesDibuja:67` `pesSombras:84` `pesApunta:96` `pesOye:107` `pesVoz:111` `pesVoces:118` `PES_SON:126` `pesSuena:136` `pesTic:141` `pesImpacto:144` `pesEstalla:150` `pesUniones:157` `pesBase:168` `pesCae:174` `pesSeParte:197` `pesPasoCaido:200` `pesHuesosCaidos:216` `pesCaidos:229` `pesProbar:240`
 
 ## js/juego/pesadillas-tactica-vista.js — 3 KB, 39 líneas
 _la: cuáles extremidades son los brazos · an: qué tan separadas van las manos con la carga · al: m de la carga _
