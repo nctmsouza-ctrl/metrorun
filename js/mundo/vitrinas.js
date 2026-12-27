@@ -48,11 +48,11 @@ function aficPone(sem,w,h,P,cual){
 const VIDRIO_GL=`{vec3 q=vVidP;float l=length(vViewPosition),c=1.-smoothstep(9.,30.,l);vec2 e=vec2(q.x+q.z,q.y)+300.;float y=fract((q.y+.35)/3.7)*3.7;
 float g=vrN(e*.55)*.6+vrN(e*1.9+7.)*.4,h=mix(.5,vrN(vec2(e.x*9.,e.y*.55)+31.)*.6+vrN(vec2(e.x*23.,e.y*1.3)+3.)*.4,c);
 float p=smoothstep(.42,.85,g)*.4+(1.-smoothstep(.2,1.25,y+(g-.5)*.8))*.38;p*=.55+.9*smoothstep(.35,.7,h);p+=smoothstep(.62,.8,h)*.1*c;
-diffuseColor=vec4(mix(diffuseColor.rgb,vec3(.4,.37,.31),clamp(p*1.6,0.,1.)),clamp(diffuseColor.a+p*.62,0.,.8));vidP=p;}`;
+diffuseColor=vec4(mix(diffuseColor.rgb,vec3(.4,.37,.31),clamp(p*1.6,0.,1.)),clamp(diffuseColor.a+p*.46,0.,.8));vidP=p;}`;
 // el reflejo no se transparenta: multiplicado por la opacidad del vidrio no se veía y el paño parecía vacío. De frente es poco; de lado, casi un espejo
 const VIDRIO_REFLEJO=`{float vf=.05+.8*pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.5),va=diffuseColor.a,vb=va+(1.-va)*vf*(1.-.7*clamp(vidP*2.,0.,1.));
 outgoingLight=(totalDiffuse*va+totalSpecular+totalEmissiveRadiance)/max(vb,.02);diffuseColor.a=vb;}`;
-function vidrioViejo(m){m.color.setHex(0x45443e);m.opacity=0.22;m.envMapIntensity=1.5;m.metalness=0;
+function vidrioViejo(m){m.color.setHex(0x2b2c29);m.opacity=0.42;m.envMapIntensity=1.5;m.metalness=0;
   m.onBeforeCompile=s=>{s.vertexShader="varying vec3 vVidP;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvVidP=(modelMatrix*vec4(position,1.)).xyz;");
     s.fragmentShader="varying vec3 vVidP;\n"+VR_RUIDO+s.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\nfloat vidP=0.;\n"+VIDRIO_GL).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+vidP*1.6,.05,.9);").replace("#include <opaque_fragment>",VIDRIO_REFLEJO+"\n#include <opaque_fragment>");};
   m.customProgramCacheKey=()=>"vidrioViejo";return m;}
