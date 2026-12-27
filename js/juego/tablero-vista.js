@@ -1,8 +1,8 @@
 /* Metrorunners · js/juego/tablero-vista.js — el tablero de misiones de PM-01: el que está parado en el mando, la ventana para elegir y la marca en el mapa.
-   Las reglas están en tablero.js: en red las aplica el servidor (red-ciclo.js); sin servidor, aquí mismo. En pantalla no agrega nada fijo: lo que se sigue se ve en el tablero y en el mapa.
+   Las reglas están en tablero.js: en red las aplica el servidor (red-ciclo.js); sin servidor, aquí mismo. En pantalla no agrega nada fijo: lo que se sigue se ve en el tablero, en el mapa y, un rato, en la calle (ahora-vista.js).
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const TABV={cv:null,tex:null,pinto:"",t:0,llama:0,sigue:null}; // sigue: la que toca, revisada cada medio segundo
+const TABV={cv:null,tex:null,pinto:"",t:0,llama:0,sigue:null,aqui:null}; // sigue: la que toca, revisada cada medio segundo · aqui: la que se dice en la calle (ahora-vista.js)
 const tabMis=()=>({torre:AVZ.a,conductor:CON.p,resc:RESCV.p,zona:ZONV.p,pend:PENV.p,enca:ENCV.p,estanque:EV.e,filtro:FIL.p,linea:LIN.p,senal:SEN.p,caceria:CAZ.p});
 const tabTodas=()=>tableroLista(ciclo.alijo,tabMis()),tabVer=()=>tableroMuestra(ciclo.alijo,tabTodas());
 const TAB_DICE={hay:"Disponible",va:"En curso",falta:"Todavía no",hecha:"Cumplida"};
@@ -114,8 +114,12 @@ function tableroPinta(){
 function tableroMapa(c,X,Z,grande){
   if(!ciclo.on||red.duelo||introActiva(INT.p))return;
   cazMapa(c,X,Z,grande);
-  const q=TABV.sigue;if(!q?.donde)return;
-  const x=X(q.donde.x),z=Z(q.donde.z),w=c.lineWidth;
+  const q=TABV.aqui||TABV.sigue;if(!q?.donde)return;
+  const w=c.lineWidth;let x=X(q.donde.x),z=Z(q.donde.z);
+  if(!grande){ // fuera del minimapa: una punta en el borde, hacia allá
+    const d=Math.hypot(x-70,z-70);if(d>1500||conDentro(st))return; // en los túneles las distancias no son las de la calle
+    if(d>62){[x,z]=mmBorde(x,z);c.save();c.translate(x,z);c.rotate(Math.atan2(z-70,x-70));c.beginPath();c.moveTo(7,0);c.lineTo(-6,-6.5);c.lineTo(-3,0);c.lineTo(-6,6.5);c.closePath();c.strokeStyle="#000";c.lineWidth=3;c.stroke();c.fillStyle=MAPA.ocre;c.fill();c.restore();return;}
+  }
   for(const [k,a] of [["#000",grande?6:4],[MAPA.ocre,grande?3:2]]){c.strokeStyle=k;c.lineWidth=a;c.beginPath();c.arc(x,z,grande?13:7,0,6.283);c.stroke();}
   c.strokeStyle="#000";c.lineWidth=w;
   if(grande){const t="AHORA · "+q.nombre.toUpperCase();c.lineWidth=3;c.fillStyle=MAPA.ocre;c.strokeText(t,x,z+30);c.fillText(t,x,z+30);c.fillStyle=MAPA.papel;}
@@ -124,7 +128,7 @@ function tableroMapa(c,X,Z,grande){
 function updTablero(dt){
   if(!started||!TABV.cv||!ciclo.on)return;
   const calle=escenas.current==="superficie";
-  if((TABV.t-=dt)<0){TABV.t=0.5;TABV.sigue=tableroSigue(ciclo.alijo,tabVer());if(!calle){tableroPinta();introNotas();pendPinta();}if(TABLERO.abierto)TABLERO.dibuja();}
+  if((TABV.t-=dt)<0){TABV.t=0.5;const L=tabVer();TABV.sigue=tableroSigue(ciclo.alijo,L);TABV.aqui=calle?ahoraAqui(L,TABV.sigue):TABV.sigue;if(!calle){tableroPinta();introNotas();pendPinta();}if(TABLERO.abierto)TABLERO.dibuja();}
   if(calle)return;
   // ya con su vocación y sin haber elegido nunca, Rubén lo muestra
   if(paused||red.duelo||ciclo.alijo.sigue||esSobreviviente(prog.voc)||introActiva(INT.p)||INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN||RADIO.va||RUBEN_RADIO.dichas.has("tablero")||!rubenCampana()){TABV.llama=0;return;}

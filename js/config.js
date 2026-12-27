@@ -59,6 +59,7 @@ const CONFIG = {
     cadenciaSprint: 4.7,   // pasos por segundo a velocidad tope (lo que falta lo pone el largo de la zancada)
     inclina: 0.08,         // cuánto más se echa adelante el tronco en sprint (rad)
     cadera: 0.76,          // m: altura de la cadera en sprint (de pie son 0,79). Más baja: corre más agachado
+    nivel: { cuanto: 0.65, corre: -0.6, tope: 0.55, sube: 0.35 }, // el arma larga compensa lo que se inclina el tronco: qué parte · rad que ya trae inclinados corriendo a fondo · rad de tope · qué tan de a poco sube al partir a fondo (1 = de golpe)
     caderaTrote: 0.766,    // m: lo mismo al trotar. Bajo 0,75 trota sentado, con las rodillas siempre dobladas
     talon: 1.22,           // rad: cuánto gira el pie sobre la punta al despegar
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
@@ -163,7 +164,7 @@ const CONFIG = {
     /* reanima: anda, corre: m/s hasta el caído, y lejos: m desde donde corre · mira: m desde donde va mirando el camino · parte, frena: m/s² · gira: qué tan rápido se da vuelta */
     reanima: { mira: 0.9, anda: 2.2, corre: 3.6, lejos: 1.2, parte: 14, frena: 7, gira: 9 },
     cae: { canon: 1, desde: 5, hasta: 11, hondo: [0.6, 1.3], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
-      corriendo: { caida: 1.5, hondo: 0.24, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
+      corriendo: { caida: 1.5, hondo: 0.085, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
   },
 
   reposo: {
@@ -177,6 +178,7 @@ const CONFIG = {
     gesto: [6, 15],        // cada cuánto hace un gesto (mirar atrás, soltar el cuello, suspirar…)
     dura: [1.6, 2.8],      // cuánto dura
     respira: 0.028,        // rad: cuánto se mueve el pecho al respirar
+    hondo: 0.085,            // m que baja como mucho la cadera al frenar de una carrera (después, lo que ceden las rodillas al plantarse)
     frena: 5,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
     asienta: 0.09,         // cuánto se mece el cuerpo al terminar de frenar (0: queda tieso)
     // un paso para acomodarse: con cuánto giro (rad) o distancia (m) lo da, cuánto espera quieto para acomodarse por menos (acomoda), cuánto dura (s; frena: mientras frena fuerte) y cuánto se levanta (m)
@@ -1034,6 +1036,13 @@ const CONFIG = {
   linterna: { alcance: 34, abertura: 0.62, fuerza: 5.4, cerca: 16 }, // m, radianes, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
 
   /* ---- Lo que se dibuja encima del juego (true = vuelve a verse) ---- */
+  ahora: {                 // qué toca hacer, dicho en la calle (js/juego/ahora-vista.js)
+    espera: 1.5,           // s de calma (sin radio, panel ni pelea) antes de salir
+    dura: 4, lee: 16,      // s en pantalla, más uno por cada tantas letras
+    repite: 150,           // s sin que cambie el paso para decirlo de nuevo
+    pelea: 25,             // m: con una criatura encima no sale
+    aqui: 60               // m: una misión grande así de cerca se dice aunque se siga otra
+  },
   radio: {                 // ventanita de avisos por radio (js/juego/radio.js)
     letras: 40,            // letras por segundo al escribirse
     lectura: 22,           // letras por segundo que se dan para leer, ya escrito
@@ -1269,10 +1278,10 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     /* cuerpo a cuerpo (js/juego/cuerpo-cuerpo.js). Cada arma encadena los suyos en "serie". dano, cad, empuje, aturde: por los del arma · abre: coseno del ángulo que barre (0.35 ancho, 0.8 angosto)
        largo: m extra de alcance · pesa: cuánto se queda clavado y suena · lado: hacia dónde cruza (-1 izquierda) · da: parte del recorrido en que toca el cuerpo · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] · cp: la cadera [giro, m adelante, m que baja] */
     golpes: {
-      derecha: { dano: 1, lado: -1, da: 0.52, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-1, 0.85, 0.35, -0.2, -0.26, -0.14] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] }, cp: { alza: [-0.5, -0.07, 0.03], pega: [0.45, 0.15, 0.07] } },
-      reves:   { dano: 1, lado: 1, da: 0.52, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.85, -0.95, -0.45, 0.04, -0.26, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] }, cp: { alza: [0.4, -0.05, 0.03], pega: [-0.45, 0.13, 0.06] } },
+      derecha: { dano: 1, lado: -1, da: 0.52, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.92, 1.05, 0.35, -0.2, -0.07, -0.26] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] }, cp: { alza: [-0.5, -0.07, 0.03], pega: [0.45, 0.15, 0.07] } },
+      reves:   { dano: 1, lado: 1, da: 0.52, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.85, -1.05, -0.45, 0, -0.07, -0.24] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] }, cp: { alza: [0.4, -0.05, 0.03], pega: [-0.45, 0.13, 0.06] } },
       punta:   { dano: 1.25, lado: 0, da: 0.95, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] }, cp: { alza: [-0.4, -0.09, 0.05], pega: [0.3, 0.22, 0.08] } },
-      remate:  { dano: 1.6, lado: 0, da: 0.72, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-0.78, 0.05, 0, -0.17, -0.05, -0.24] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
+      remate:  { dano: 1.6, lado: 0, da: 0.72, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-1.12, 0.5, 0.1, -0.1, 0.06, -0.2] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
     },
     carga: { tarda: 0.7, minimo: 0.3, cae: 0.09, dano: [1.3, 2.8] }, // golpe cargado: s hasta el tope con el tubo (las pesadas, más) · lo mínimo que se levanta · s en caer · daño del mínimo al tope
     planta: {          // de pie, apuntando o pegando (personajes-pelea.js). Solo dibujo
@@ -1324,7 +1333,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     suerte: 0.85,     // probabilidad de que se suelte (0 = nunca se despedazan)
     brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
     fierro: 1.7,      // cuánto más se dobla la criatura con un fierro que con una bala de la misma fuerza
-    tres: { junto: 0.45, quiebra: 3, cabeza: 6, otros: 4 }, // Apretados: cuánto se mueve el grupo entero (1 = como un bloque) · cuánto se quiebra el golpeado · latigazo de su cabeza · tirón de los otros dos
+    apoya: 0.1,       // parte del golpe que el tubo queda apoyado en el cuerpo antes de rebotar (0,1 son unos 3 cuadros)
+    duele: { quiebra: 0.034, parte: 0.016, encoge: 0.4, baja: 0.09, dura: 0.6, vuelve: 0.7, enAtaque: 0.2, alcanza: 0.75 }, // tras un tiro que la hace tropezar: cuánto se quiebra por la herida y cuánto se le va el cuerpo entero en el primer cuadro · rad que se encoge · m que baja · s encogida · s en enderezarse · parte que queda si ataca · m hasta donde la mano llega a la herida
+    tres: { junto: 0.45, quiebra: 3, cabeza: 6, otros: 9, leve: 0.45 }, // Apretados: cuánto se mueve el grupo entero (1 = como un bloque) · cuánto se quiebra el golpeado · latigazo de su cabeza · tirón de los otros dos con un fierro o un tiro fuerte · parte de ese tirón con un tiro chico
     // el fierro manchado (fierro-sangre.js). punta: m desde la punta que se manchan · golpe: cuánto sube con uno normal (1 = del todo) · nivel: desde qué valor se mancha cada una de las tres capas (menos = más tapado) · cada: s entre lavadas · lluvia, seco: cuánto se va en cada una
     mancha: { activa: true, punta: { hacha: 0.22, machete: 0.42, tubo: 0.3 }, golpe: 0.2, nivel: [0.9, 0.78, 0.67], cada: 3, lluvia: 0.03, seco: 0.006 },
     filo: ["machete", "hacha"], // cortan aunque peguen menos
