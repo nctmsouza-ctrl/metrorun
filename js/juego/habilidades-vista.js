@@ -113,6 +113,7 @@ const HV=(()=>{
       }
       if(z.v.ya){z.v.piso.material.opacity=clamp((z.dura-z.t)/1.5,0,1);for(const e of habCerca(z.x,z.y,z.z,z.c.radio)){e.pint=Math.max(e.pint||0,1);e.pintCol=0xc2358f;}}
     },
+    mural(z){z.v.luz.k=0.9*clamp((z.c.cobija-z.t)/2,0,1);}, // se apaga cuando deja de cobijar
     parlante(z,dt){
       if(z.t<0)return;
       const b=z.t*2.2%1,k=1+0.25*Math.max(0,1-b*4);for(const c of z.v.conos)c.scale.set(k,1,k);z.v.cab.scale.y=1+0.05*(k-1)*4;

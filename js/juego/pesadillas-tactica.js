@@ -19,7 +19,8 @@ const TAC={
   turnos:j=>{const T=j&&j.tac;return !T?0:T.fase===2?TAC_.junta.turnos:T.quieto>TAC_.apura.desde?TAC_.apura.turnos:0;}
 };
 // las que lo están cazando, de la más cercana a la más lejana. Las que vienen a romper una puerta de la torre tienen su propia tarea
-const tacCaza=j=>enemies.filter(e=>e.pes&&!e.grande&&!e.isBoss&&e.hp>0&&e.obj===j&&e.prov>0&&!e.ret&&!e.acceso&&pesD(e,j.st)<TAC_.quieto.oye).sort((p,q)=>pesD(p,j.st)-pesD(q,j.st));
+const tacCaza=j=>enemies.filter(e=>e.pes&&!e.grande&&!e.isBoss&&e.hp>0&&e.obj===j&&e.prov>0&&!e.ret&&!e.acceso&&!tacDistrae(e,j.st)&&pesD(e,j.st)<TAC_.quieto.oye).sort((p,q)=>pesD(p,j.st)-pesD(q,j.st));
+const tacDistrae=(e,s)=>ZONAS.length>0&&zonaCiega(e,s,pesD(e,s)); // un parlante o una bengala se la llevan: ni rodea, ni espera, ni tira
 const tacLibre=e=>e.pes.acc==="anda"&&!e.pes.tac&&e.stun<=0&&!e.air&&e.enSuelo!==false&&!e.esc;
 function tacPaso(dt){
   for(const j of players){
@@ -62,7 +63,7 @@ const tacRuta=e=>{const R=e.pes.R;if(R){R.L=null;R.t=0;R.tope=false;}}; // que l
 const tacSuelta=e=>{e.pes.tac=null;e.evita=null;tacRuta(e);};
 // la que se abrió: camina a su lugar sin atacar. null: ya no tiene papel y piensa como siempre
 function tacAnda(e,a,j,dt,C){
-  const Q=a.tac,s=Q.j.st,F=TAC_.flanco;Q.t+=dt;if(Q.espera)return tacAguanta(e,a,j,dt,C);if(Q.tira)return tacVaPuesto(e,a,j,dt,C);if(Q.entra!==undefined)return tacAvanza(e,a,j,dt,C);
+  const Q=a.tac,s=Q.j.st,F=TAC_.flanco;Q.t+=dt;if(tacDistrae(e,s)){tacSuelta(e);return null;}if(Q.espera)return tacAguanta(e,a,j,dt,C);if(Q.tira)return tacVaPuesto(e,a,j,dt,C);if(Q.entra!==undefined)return tacAvanza(e,a,j,dt,C);
   if(Q.t>F.dura||Q.j!==j||jugadorOculto(Q.j)||a.R&&a.R.tope){tacSuelta(e);return null;}
   if(Math.hypot(s.x-Q.sx,s.z-Q.sz)>2.5){const P=tacDetras(e,s,Q.g);if(!P){tacSuelta(e);return null;}Object.assign(Q,{x:P[0],z:P[1],sx:s.x,sz:s.z});}
   e.evita.x=s.x;e.evita.z=s.z;e.evita.r=Math.min(e.evita.r+dt*2,F.evita);const d=Math.hypot(Q.x-e.x,Q.z-e.z);Q.vista=OBJ.seen&&pesD(e,s)<14; // la descubrieron: que entren ya las demás

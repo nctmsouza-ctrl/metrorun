@@ -32,10 +32,10 @@ async function abrir(b, url, boton, vocacion) {
     const ve = (p, tipo) => p.evaluate(t => ZONAS.some(z => z.tipo === t && z.v), tipo);
     // el gancho: con la tecla y un techo en la mira, los dos lados llegan al mismo punto y el otro ve el cable
     const gancho = async () => {
-      poner(ja, 60, 0); poner(jb, 62, 0); await wait(900);
+      ja.st.agT = 0; poner(ja, 60, 0); poner(jb, 62, 0); await hasta('llegan a la calle', () => A.evaluate(() => Math.hypot(st.x - 60, st.z) < 0.3 && st.onGround && !(st.agT > 0) && !red.usar)); await hasta('el otro lo ve', () => B.evaluate(id => Math.hypot(otros.get(id).s.x - 60, otros.get(id).s.z) < 1, ja.id));
       const hay = await A.evaluate(() => { st.cd.fill(0); st.gaR = 0; for (let g = 0; g < 6.28; g += 0.1) for (let p = -0.05; p < 1; p += 0.05) { const r = ganchoDonde(st, ...ganchoLee(ganchoCodigo([-Math.sin(g) * Math.cos(p), Math.sin(p), -Math.cos(g) * Math.cos(p)]))); if (r?.a && r.a[1] > 4) { cam.yaw = g; cam.pitch = -p; return r.a; } } return null; });
       if (!hay) return false;
-      await wait(300); await A.evaluate(() => { red.med.maxima = 0; }); await A.keyboard.press('Digit3', { delay: 60 });
+      await hasta('la mira apunta al techo', () => A.evaluate(() => ganchoDonde(st, ...ganchoLee(ganchoCodigo(habMira(HAB.ingeniero.definitiva.alcance).d)))?.a?.[1] > 4)); await A.evaluate(() => { red.med.maxima = 0; }); await A.keyboard.press('Digit3', { delay: 60 }); await hasta('el gancho parte', () => ja.st.gaF > 0 || ja.st.gaR > 0);
       const cable = await B.waitForFunction(id => otros.get(id).K.gancho, ja.id, { timeout: 4000, polling: 20 }).then(() => true, () => false);
       await hasta('el gancho llega', () => !ja.st.gaF && ja.st.onGround && ja.st.y > 3); await wait(500);
       const alto = ja.st.y, y = await A.evaluate(() => [st.y, red.med.maxima]), bien = cable && Math.abs(y[0] - alto) < 0.1 && y[1] < 0.3; poner(ja, -746, 19); poner(jb, -746, 23); await wait(900);
