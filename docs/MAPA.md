@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 172 KB, 1568 líneas
+## js/config.js — 172 KB, 1569 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -91,9 +91,9 @@ _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pe
 _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 `NIEBLA_GLSL:5` `nieblaBorde:18`
 
-## js/core/render.js — 10 KB, 135 líneas
+## js/core/render.js — 11 KB, 149 líneas
 _la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD encima y nada que hacer. Se recar_
-`ajustarRes:45` `elegirRes:51` `setRes:52` `LUZ_DIR:75` `SOM_A:77` `updShadow:78` `ENV_CITY:87`
+`NUBES:42` `ajustarRes:59` `elegirRes:65` `setRes:66` `LUZ_DIR:89` `SOM_A:91` `updShadow:92` `ENV_CITY:101`
 
 ## js/core/acabado.js — 7 KB, 54 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
@@ -123,7 +123,7 @@ _nube de humo o polvo: bordes deshilachados y densidad dispareja (blanca; el col
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
 `WX0:5` `HOYOS:9` `HONDO:11` `RELIEVE:14` `HONDOS:16` `enHondo:17` `pisoHondo:19` `sinHoyos:20` `addBox:30` `gridAdd:37` `buildGrid:48` `qBoxesSurface:49` `qBoxes:64` `solid:70` `sueloGeo:88`
 
-## js/mundo/ciclo-dia.js — 7 KB, 94 líneas
+## js/mundo/ciclo-dia.js — 7 KB, 95 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
 `CICLO:5` `en:12` `sincroniza:37` `suelta:40` `NIEBLA_NOCHE:44` `luzDeDia:52` `parejaDe:58` `aplicar:65`
 
@@ -700,9 +700,9 @@ _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta
 _rectángulos [x0,x1,z0,z1] del recinto, sin las calles que lo rodean_
 `TEMPLO_DATOS:4`
 
-## js/mundo/maipu-templo-base.js — 27 KB, 258 líneas
-_hormigón exterior: juntas rectangulares desiguales, como sillares (7,2 m por lado)_
-`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:79` `TVAIRE:80` `tvAire:81` `tvBuf:82` `tvCara:84` `tvCaraW:85` `tvTapa:101` `tvChoque:103` `tvPrisma:108` `tvCaja:124` `tvCil:127` `tvSup:138` `tvBarra:151` `tvBarraW:152` `tvMuro:163` `tvCaracol:202` `TV_DENTRO:213` `tvMallas:214` `tvRejasLejos:228` `tvVer:238` `tvGradas:240` `tvChoqueF:253`
+## js/mundo/maipu-templo-base.js — 27 KB, 259 líneas
+_de día se oscurece con la distancia: su cara en sombra quedaba del gris justo de la bruma y se borraba_
+`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:27` `tvMateriales:29` `TVB:80` `TVAIRE:81` `tvAire:82` `tvBuf:83` `tvCara:85` `tvCaraW:86` `tvTapa:102` `tvChoque:104` `tvPrisma:109` `tvCaja:125` `tvCil:128` `tvSup:139` `tvBarra:152` `tvBarraW:153` `tvMuro:164` `tvCaracol:203` `TV_DENTRO:214` `tvMallas:215` `tvRejasLejos:229` `tvVer:239` `tvGradas:241` `tvChoqueF:254`
 
 ## js/mundo/maipu-templo-exterior.js — 18 KB, 188 líneas
 _ángulo en que el radio R corta la línea v=f(u)_
