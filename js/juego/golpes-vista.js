@@ -99,7 +99,7 @@ const GOLPE=(function(){
     const de=/[LCR]$/.exec(h);if(!de)return 1;const em=(b,x,y,z)=>{const r=g.s[b]||(g.s[b]=[0,0,0,0,0,0]);r[3]+=x;r[4]+=y;r[5]+=z;},f=Math.min(F,1.6),T=S.tres;
     for(const l of "LCR"){const q=l===de[0];
       if(q){em("ab"+l,lz*f*T.quiebra,0,-lx*f*T.quiebra);g.tarde.push({t:0.05,b:"ca"+l,v:[-lz*f*T.cabeza,(Math.random()-0.5)*f*T.cabeza,lx*f*T.cabeza]});}
-      else{const a="LCR".indexOf(l)<"LCR".indexOf(de[0])?1:-1,r=0.7+0.6*Math.random();g.tarde.push({t:0.05+0.06*Math.random(),b:"ab"+l,v:[lz*f*T.otros*r,a*f*T.otros*0.7,-a*f*T.otros*r]},{t:0.11+0.06*Math.random(),b:"ca"+l,v:[-lz*f*T.otros*r,a*f*T.otros*1.5,a*f*T.otros*0.8]});}}
+      else{const a="LCR".indexOf(l)<"LCR".indexOf(de[0])?1:-1,r=0.7+0.6*Math.random();g.tarde.push({t:0.02+0.05*Math.random(),b:"ab"+l,v:[lz*f*T.otros*r,a*f*T.otros*0.7,-a*f*T.otros*r]},{t:0.07+0.06*Math.random(),b:"ca"+l,v:[-lz*f*T.otros*r,a*f*T.otros*1.5,a*f*T.otros*0.8]});}}
     return T.junto;
   }
   const paso=(r,j,k,c,dt,tope)=>{r[j+3]+=(-k*r[j]-c*r[j+3])*dt;r[j]=clamp(r[j]+r[j+3]*dt,-tope,tope);};
