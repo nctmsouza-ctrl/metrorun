@@ -6,6 +6,13 @@
 function miraMuro(s,dt){if(s.wallTouch&&!s.onGround&&!enRed)s.face+=giroCorto(Math.atan2(s.wallNx,s.wallNz)-s.face)*Math.min(1,12*dt);}
 // mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (suena y respeta la 1.ª persona)
 function animarCuerpo(s,K,dt,inp,pos,propio){
+  const G=reaVa(s,K,dt,pos);if(!G)return cuerpoAnima(s,K,dt,inp,pos,propio);
+  const f=s.face,vx=s.vx,vz=s.vz; // camino al que va a levantar: se le presta el lugar, la rapidez y el giro (personajes-caido.js)
+  s.pface=K.reF??f;s.face=K.reF=G.face;s.vx=G.vx;s.vz=G.vz;
+  cuerpoAnima(s,K,dt,inp,{x:pos.x+G.x,y:pos.y,z:pos.z+G.z},propio);
+  s.face=s.pface=f;s.vx=vx;s.vz=vz;if(!G.on)K.reF=undefined;
+}
+function cuerpoAnima(s,K,dt,inp,pos,propio){
   const hv=Math.hypot(s.vx,s.vz),player=K.player;K.animT+=dt;
   if(propio){s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;} // el de los demás llega desde el servidor
   if(propio)accEquipo(K,true);if(K.cambio&&s.inmovil)accTermina(K);
@@ -39,7 +46,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
   if(ragCuerpo(s,hv,dt,K,pos)){trajeFisica(K,dt);return;}
-  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);tocaAnda(s,hv,dt,K,propio);deslizaAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}tocaManos(K,false);deslizaSuelo(s,K);deslizaMano(s,K);footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);trajeFisica(K,dt);
+  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);tocaAnda(s,hv,dt,K,propio);deslizaAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}tocaManos(K,false);deslizaSuelo(s,K);deslizaMano(s,K);footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);alzaPone(s,K,dt);escalaPone(s,K,dt);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
@@ -69,6 +76,9 @@ function updFpArma(dt,hv){
   if(I.tipo==="golpe")golpeFP(g,dt); // el fierro en alto, y cada golpe cruza la pantalla a su manera (cuerpo-cuerpo.js)
   {const u=(1-a)*suave((cam.pitch-0.7)/0.6);g.position.y+=CONFIG.primera.cuerpo.alzaArma*u;g.rotation.x+=CONFIG.primera.cuerpo.ladeaArma*(1-a)*suave((cam.pitch-0.95)/0.4);} // mirando a los pies, el arma se levanta para no meterse en la guata
   gestoArma(g);tocaArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
+  { // en el refugio las armas van guardadas: baja y con el cañón al suelo, salvo si la está recargando o usa las manos
+    const B=CONFIG.primera.refugio,k=fpArma.baja=(fpArma.baja??0)+((zonaCombate()||a>0.1?0:1)-(fpArma.baja??0))*(1-Math.exp(-B.pasa*dt)),w=k*(1-clamp(r,0,1));
+    g.position.x+=B.arma[0]*w;g.position.y+=B.arma[1]*w;g.position.z+=B.arma[2]*w;g.rotation.x+=B.arma[3]*w;g.rotation.y+=B.arma[4]*w;}
   retroVista(g,a,hv,I.tipo==="dos"); // retroceso, respiración, pasos y giros (js/juego/retroceso.js)
   ARMAS3D.tensar(g,armaCargada()>0);
   // los brazos del personaje con las manos puestas en el arma (personajes-agarre.js); sin modelo de agarre quedan las manos sueltas de antes

@@ -113,7 +113,8 @@ function cabezaCierra(g){
 function cabezaRaices(g,T){
   const u=g.userData.cabeza;if(!u)return;const D=CABEZA.d,P=g.attributes.position.array,F=g.attributes.cvFoto,C=g.attributes.cvCara.array,t=new THREE.Triangle(),p=new THREE.Vector3(),q=new THREE.Vector3(),cel=new Map(),k=(x,y,z)=>(Math.floor(x*40)+500)*1e6+(Math.floor(y*40)+500)*1e3+Math.floor(z*40)+500;
   for(const s of T){const lo=s[0].p.clone().min(s[1].p).min(s[2].p),hi=s[0].p.clone().max(s[1].p).max(s[2].p);for(let x=lo.x-0.02;x<hi.x+0.045;x+=0.025)for(let y=lo.y-0.02;y<hi.y+0.045;y+=0.025)for(let z=lo.z-0.02;z<hi.z+0.045;z+=0.025){const c=k(x,y,z);(cel.get(c)||cel.set(c,[]).get(c)).push(s);}}
-  for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const j=u.desde+i;if(C[j*4+1]<1.45)continue;p.fromArray(P,j*3);let m=F.getZ(j)**2;for(const s of cel.get(k(p.x,p.y,p.z))||[]){t.set(s[0].p,s[1].p,s[2].p).closestPointToPoint(p,q);m=Math.min(m,q.distanceToSquared(p));}F.setZ(j,Math.sqrt(m));}
+  for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const j=u.desde+i;if(C[j*4+1]<(C[j*4+2]<0?1.40:1.45))continue; // en la nuca, más abajo: junto al moño se veía piel como una calva
+   p.fromArray(P,j*3);let m=F.getZ(j)**2;for(const s of cel.get(k(p.x,p.y,p.z))||[]){t.set(s[0].p,s[1].p,s[2].p).closestPointToPoint(p,q);m=Math.min(m,q.distanceToSquared(p));}F.setZ(j,Math.sqrt(m));}
 }
 // lo que cambia de una persona a otra
 function cabezaDe(id,g){const u=g.userData.cabeza;if(!u)return null;const t=CABEZA.pieles[cabezaPiel(id)],[a,b]=u.ojos;return {cabT:{value:t.t},cabM:{value:new THREE.Vector3(...t.c)},cabH:{value:ojosRgb(CARAS_TABLA[id][2][0]||CONFIG.caras.de[id].vello)},cabCd:{value:a.c},cabCi:{value:b.c},cabR:{value:a.r},cabP:{value:new THREE.Vector4(a.T,a.B,b.T,b.B)}};}
@@ -121,9 +122,13 @@ const CAB_V="attribute vec3 cvFoto;attribute vec3 cvPar,cvBoca;varying vec2 caF;
 CAB_V2=`
  caF=cvFoto.xy;caRz=cvFoto.z;caCi=0.;caPl=0.;
  #ifdef USE_SKINNING
- if(cvCara.w>2.5){float ci=max(ojU.x,ojParpado(ojT,ojU.y));caCi=ci;caPl=ci*min(1.,length(cvPar)*400.);
+ if(cvCara.w>2.5){float so=floor(bindMatrixInverse[2].w*.5+.01)/20.,ci=max(max(ojU.x,ojParpado(ojT,ojU.y)),.16*so);caCi=ci;caPl=ci*min(1.,length(cvPar)*400.);
   if(cvCara.w<5.5||cvCara.w>9.5){transformed+=cvPar*ci*1.04;vec3 c=position.x>0.?cabCd:cabCi,e=(transformed-c)/cabR;float l=length(e),q=min(1.,dot(cvPar,cvPar)*3e5);if(l<1.045&&ci>.02)transformed=mix(transformed,c+e/l*1.045*cabR,q);
    vNormal=normalize(mix(vNormal,trM*normalize(e/cabR),caPl*smoothstep(.0006,.0025,length(cvPar))));transformedNormal=vNormal;} // el párpado abierto está doblado hacia adentro: cerrado, mira hacia afuera
+  // sonrisa leve (K.sonrie): las comisuras suben y se abren pegadas a los dientes, la mejilla se levanta y el párpado de abajo la sigue
+  if(so>0.&&cvCara.w<4.5){vec3 p=cvCara.xyz;float a=abs(p.x),s=sign(p.x),f=smoothstep(.03,.055,p.z),k=(a-.026)/.0125,y=(p.y-caB.y)/.0125,m=exp(-k*k-y*y)*f,l=(a-.040)/.017,h=(p.y-1.443)/.015,g=exp(-l*l-h*h)*f,b=smoothstep(.0,.026,a)*exp(-y*y)*smoothstep(.060,.030,a)*f;
+   transformed+=so*vec3(s*(.0042*m+.0016*b+.0010*g),.0052*m+.0026*g,.0026*m-.0030*g);
+   vec3 dn=vec3(s*(-.55*k*m*.5+.42*l*g),-.42*h*g*-1.,0.)*so;vNormal=normalize(vNormal+trM*dn);transformedNormal=vNormal;}
   float v=bindMatrixInverse[3].w-1.;if(v>0.&&cvCara.w<9.5){float J=floor(v+.001)/63.,R=fract(v+.001)*2.-1.;transformed+=cvBoca*J*${(CONFIG.habla.abre/0.030).toFixed(3)};
    if(cvCara.w<4.5){vec3 p=cvCara.xyz;float s=1.-.27*max(R,0.)+.09*max(-R,0.),q=exp(-pow((p.y-caB.y)/.012,2.))*smoothstep(.0,.05,p.z);transformed.x+=p.x*(s-1.)*q*smoothstep(.055,.026,abs(p.x));transformed.z-=.004*max(R,0.)*q*exp(-pow(p.x/.017,2.));}}}
  #endif`,
@@ -136,7 +141,7 @@ void cabLee(vec3 vp){cabDx=dFdx(caF);cabDy=dFdy(caF);cabSx=dFdx(vp);cabSy=dFdy(v
 #endif
  vec3 a=abs(dFdx(caP.xyz))+abs(dFdy(caP.xyz));cabE=a.x+a.y;}
 // una pestaña por casilla, más fina hacia la punta. De lejos queda la sombra de la raíz
-float cabPestana(vec2 p){float k=p.x*1500.+p.y*2.2*sin(p.x*300.),i=floor(k),e=1500.*(abs(cabDx.x)+abs(cabDy.x))+2.2*(abs(cabDx.y)+abs(cabDy.y));if(e>.9)return step(p.y,.30);float la=.5+.5*caR(vec2(i,3.));return step(abs(k-i-.5+.3*(caR(vec2(i,9.))-.5)),.40*(1.-p.y/la))*step(p.y,la);}
+float cabPestana(vec2 p){float k=p.x*2100.+p.y*3.*sin(p.x*300.),i=floor(k),e=2100.*(abs(cabDx.x)+abs(cabDy.x))+2.2*(abs(cabDx.y)+abs(cabDy.y));if(e>.9)return step(p.y,.24);float la=.34+.42*caR(vec2(i,3.));return step(abs(k-i-.5+.3*(caR(vec2(i,9.))-.5)),.40*(1.-p.y/la))*step(p.y,la);}
 float cabL(vec2 u){return dot(textureLod(cabT,u,1.).rgb,vec3(.35,.5,.15));}
 // pendiente de la foto, con curvas suaves entre puntos: con la lineal se veía su cuadrícula como un tejido
 vec2 cabG(vec2 u){vec2 T=vec2(max(textureSize(cabT,1),ivec2(1))),p=u*T-.5,i=floor(p),f=p-i,g=1.-f;
@@ -148,10 +153,10 @@ void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){
  vec3 t=cabTx/cabM;float l=dot(t,vec3(.35,.5,.15));t=mix(t,vec3(.92,.85,.84)*(.94+.12*caN(caP.xy*900.)),smoothstep(.15,.6,caPl)*smoothstep(1.02,.8,l));vec3 p=caP.xyz; // párpado cerrado: la foto trae ahí el ojo abierto
  float cu=smoothstep(1.352,1.325,p.y);t=mix(t,vec3(1.),cu*.85);
  float pe=smoothstep(1.525,1.555,p.y+.55*max(0.,.055-p.z)*step(1.475,p.y))*smoothstep(1.,.72,l);c=ojP*t;c=mix(c,cabH*(.55+.6*l),pe*.8); // raíces del color de su pelo
- if(caRz<.026){vec2 q=vec2(atan(p.x,max(p.z,.001))*.085,p.y);float oj=smoothstep(.064,.034,abs(p.x))*smoothstep(1.538,1.505,p.y)+smoothstep(.070,.077,abs(p.x))*smoothstep(1.505,1.485,p.y),ra=caRz+.004*(caN(q*300.)-.5)+.026*oj;
+ if(caRz<.026){vec2 q=vec2(atan(p.x,max(p.z,.001))*.085,p.y);float oj=step(0.,p.z)*smoothstep(.064,.034,abs(p.x))*smoothstep(1.538,1.505,p.y)+smoothstep(.070,.077,abs(p.x))*smoothstep(1.505,1.485,p.y),ra=caRz+.004*(caN(q*300.)-.5)+.026*oj;
   float la=smoothstep(.052,.062,abs(q.x))*smoothstep(1.54,1.52,p.y),co=0.,s=0.,e=caPx*2100.,rr=max(caRz,0.)+.026*oj;
-  for(int j=0;j<3;j++){float n=float(j),cu=(n-1.)*.45*rr+.00035*sin(rr*700.+n*2.+q.x*90.);vec2 h=caHebra(mix(q.x,p.y,la)+cu,2100.,n+20.);float L=mix(.0015,.016,h.y*h.y),w=.40*(1.-rr/L);co=max(co,smoothstep(w+e*.5+.02,w-e*.5-.02,h.x)*step(.0,w));s=max(s,h.y);}
-  float k=smoothstep(.013,.0,ra),m=clamp(max(k*k*k*.75,mix(co,k*.6,smoothstep(.7,1.6,e))*.9),0.,.95);c=mix(c,mix(cabH*(1.7+1.3*s),c*.6,.65*smoothstep(.03,.12,dot(cabH,vec3(.3,.6,.1)))),m);trE*=1.-.95*m;cabPe=1.-m;} // nacimiento del pelo: pelitos que se van tupiendo hacia atrás, sin borde ni brillo de piel. Con pelo claro o teñido la raíz va del color de la piel en sombra: si no, parecía pintura. Ni entre las cejas ni en las orejas
+  for(int j=0;j<3;j++){float n=float(j),cu=(n-1.)*.45*rr+.00035*sin(rr*700.+n*2.+q.x*90.);vec2 h=caHebra(mix(q.x,p.y,la)+cu,2100.,n+20.);float L=mix(.003,.017,h.y*h.y),w=.44*(1.-rr/L);co=max(co,smoothstep(w+e*.5+.02,w-e*.5-.02,h.x)*step(.0,w));s=max(s,h.y);}
+  float k=smoothstep(.013,.0,ra),m=clamp(max(max(k*k*k*.7,smoothstep(.0075,.0025,ra+.003*(caN(vec2(mix(q.x,p.y,la)*1500.,rr*120.+7.))-.5))),mix(co,k*.6,smoothstep(.7,1.6,e))*.9),0.,.95);c=mix(c,mix(cabH*(1.3+1.1*s)*mix(.35,1.,step(-.02,p.z)),c*.6,.65*smoothstep(.03,.12,dot(cabH,vec3(.3,.6,.1)))),m);trE*=1.-.95*m;cabPe=1.-m;} // nacimiento del pelo: pelitos que se van tupiendo hacia atrás, sin borde ni brillo de piel. Con pelo claro o teñido la raíz va del color de la piel en sombra: si no, parecía pintura. Ni entre las cejas ni en las orejas
  {float o=clamp(caRz-1.,0.,1.);c*=1.-.62*o;trE*=1.-.9*o;cabPe*=1.-o;} // donde se juntan los labios casi no entra luz
  vec2 dx=cabDx,dy=cabDy;float de=1.-smoothstep(.0008,.004,max(length(dx),length(dy)));
  if(de>0.){vec3 sx=cabSx,sy=cabSy,r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec2 g=cabG(caF);
@@ -202,12 +207,12 @@ function cabezaMat(g,id,k){
  #endif`+OJOG_V2).replace("#include <begin_vertex>",CARA_V2+CAB_V2);
     pielLuz(sh);
     const [a,b]=CARA_F.split("void caPiel("),ojos=OJOG_F.slice(0,OJOG_F.indexOf("// ¿está"));
-    sh.fragmentShader="#define CABEZA\n"+(piel?"#define CAB_PIEL\n":"")+"varying vec3 trP,trN;varying mat3 trM;float trE=1.;\n"+PIEL_TONO+TRAMA_TEX+a+ojos+CAB_F+(piel?"void caPiel("+b:"")+carneLuz(sh.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\ncabLee(-vViewPosition);\n"+(piel?`caPx=fwidth(caP.x)+fwidth(caP.y);
+    sh.fragmentShader="#define CABEZA\n"+(piel?"#define CAB_PIEL\n":"")+"varying vec3 trP,trN;varying mat3 trM;float trE=1.;\n"+PIEL_TONO+TRAMA_TEX+a+ojos+CAB_F+(piel?"void caPiel("+b:"")+carneLuz(sh.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\ncvVivo=1.;cabLee(-vViewPosition);\n"+(piel?`caPx=fwidth(caP.x)+fwidth(caP.y);
  {vec3 w=pow(abs(normalize(trN)),vec3(4.));w/=w.x+w.y+w.z;vec4 f=trama(trP/${po.toFixed(3)},w,4.),h=trama(trP/${(po*4.3).toFixed(3)}+.37,w,4.);roughnessFactor=clamp(roughnessFactor-f.w*.2-h.w*.12,.3,1.);
-  normal=normalize(normal+trM*(f.xyz*.22+h.xyz*.12));trE=${E};cvCarne=${P.fuerza.toFixed(3)};cvGrasa=${P.grasa.toFixed(3)}*(.75+h.w);
+  normal=normalize(normal+trM*(f.xyz*.13+h.xyz*.09));trE=${E};cvCarne=${P.fuerza.toFixed(3)};cvGrasa=${P.grasa.toFixed(3)}*(.75+h.w);
   cabPiel(diffuseColor.rgb,normal,-vViewPosition);cvGrasa*=cabPe;caPiel(diffuseColor.rgb,roughnessFactor,normal,cvGrasa,ojP,trM);cvCarne*=.25+.75*cabPe;diffuseColor.rgb=pielTono(diffuseColor.rgb);}`:`trE=${E};if(cabResto(diffuseColor.rgb,roughnessFactor,normal,trM,vViewPosition)){if(caP.w<7.5)totalEmissiveRadiance=vec3(0.);cvCarne=ojB>0.||caP.w>4.5&&caP.w<6.5?0.:.2*(1.-ojB);}
  trE=mix(trE,1.,ojB);if(ojB<=0.)diffuseColor.rgb=pielTono(diffuseColor.rgb);`))
-      .replace("vec3 totalDiffuse =","reflectedLight.directSpecular*=trE;reflectedLight.indirectSpecular*=trE;\nvec3 totalDiffuse =")).replace("vec3 totalDiffuse =",(piel?"":OJO_SUMA)+"vec3 totalDiffuse =");};
+      .replace("vec3 totalDiffuse =","reflectedLight.directSpecular*=trE;reflectedLight.indirectSpecular*=trE;\nvec3 totalDiffuse =")).replace("vec3 totalDiffuse =",(piel?"reflectedLight.directSpecular*=.1+.9*smoothstep(-.8,-.15,normalize(trN).y);reflectedLight.directSpecular/=1.+1.4*max(reflectedLight.directSpecular.r,max(reflectedLight.directSpecular.g,reflectedLight.directSpecular.b)); // lo que mira al suelo no brilla (una luz de atrás dejaba blanco bajo el mentón) y la frente no destella como plástico\n":OJO_SUMA)+"vec3 totalDiffuse =");};
   m.customProgramCacheKey=()=>"cabeza "+k;return m;
 }
 // cuelga las dos partes del cuerpo K en su malla m; devuelve las mallas (peloViste, caras.js, las esconde de lejos)

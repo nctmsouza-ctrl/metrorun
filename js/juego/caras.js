@@ -104,12 +104,12 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
   if(nu){float so=max(caRaiz(p,g,1500.),caRaiz(p+.0071,normalize(g+vec2(.3,0.)),1900.))*(1.-smoothstep(.0002,.0007,px));c=mix(c,caC*.5+c*.35,k*.55);c=mix(c,caC*.55,so*min(1.,k*1.25));} // sombra de la barba afeitada y cada raíz
   else{float so=caPelos(p,g,2300.);c=mix(c,mix(c,caC,.42),k*.75);c=mix(c,caC*(.7+.6*so),de*k*smoothstep(1.-.62*k,1.12-.62*k,so+.12));}ru=mix(ru,.85,k*.7);gr*=1.-.7*k;}
  // cejas: pelos que nacen parados junto a la nariz y se acuestan hacia la sien
- float v=(a-.0105)/.0455,ce=1.4985+.0115*v-(.0085+.0016*caA.y)*v*v+.0022*caA.y*v,th=.0040*caA.x*(1.-.60*v)*smoothstep(-.12,.02,v)*(nu?.35+.65*smoothstep(1.1,.7,v):smoothstep(1.04,.8,v));
+ float v=(a-.0105)/.0455,ce=1.4985+.0115*v-(.0085+.0016*caA.y)*v*v+.0022*caA.y*v,th=.0040*caA.x*(1.-.60*v)*smoothstep(-.12,.02,v)*(nu?1.28*(.45+.55*smoothstep(1.1,.7,v)):smoothstep(1.04,.8,v));
  if(v>-.06&&v<1.04&&caP.z>.03){float di=(p.y-ce)/max(th,1e-5);vec2 g=normalize(vec2(sign(p.x)*mix(.35,1.,smoothstep(0.,.35,v)),mix(1.,-.12,smoothstep(0.,.55,v))-.35*di));
   float bo=0.;
   if(nu){float dy=p.y-ce,sh=mix(.30,2.1,smoothstep(.02,.75,v)),co=0.,e=px*2300.; // cada pelo sale de abajo y se acuesta hacia la sien; en el borde de arriba bajan un poco
    for(int k=0;k<3;k++){float n=float(k);vec2 h=caHebra(a-dy*sh*(1.+.25*(n-1.)),2300.,n+caB.w*9.);float hi=mix(.35,1.35,h.y),lo=-mix(.45,1.45,fract(h.y*7.7)),t=clamp((di-lo)/(hi-lo),0.,1.),w=.36*(1.-.75*t)*step(lo,di)*step(di,hi);co=max(co,smoothstep(w+e*.5+.02,w-e*.5-.02,h.x)*step(.01,w));}
-   float en=smoothstep(-.06,.10,v+.06*(caN(p*1400.)-.5))*(1.-.7*smoothstep(.70,1.04,v)),bl=(1.-smoothstep(.2,1.25,abs(di)))*en;bo=mix(co*en,bl*.72,smoothstep(.75,1.7,e));c=mix(c,mix(c,caC,.45),bl*.55);c=mix(c,caC*(.55+.35*caN(p*2500.)),bo*.92);bo=max(bo,bl*.5);}
+   float en=smoothstep(-.06,.10,v+.06*(caN(p*1400.)-.5))*(1.-.7*smoothstep(.70,1.04,v)),bl=(1.-smoothstep(.2,1.25,abs(di)))*en;bo=mix(co*en,bl*.58,smoothstep(.75,1.7,e));c=mix(c,mix(c,caC,.45),bl*.55);c=mix(c,caC*(.55+.35*caN(p*2500.)),bo*.84);bo=max(bo,bl*.5);}
   else{  float pl=caPelos(p,g,1250.);bo=(1.-smoothstep(.25,1.4,abs(di)+.35*(caN(p*900.)-.5)))*smoothstep(-.06,.14,v+.10*(caN(p*1100.)-.5));c=mix(c,mix(c,caC,.5),bo*.65);c=mix(c,caC*(.6+.8*pl),bo*.94*mix(.62,smoothstep(.26,.50,pl),de));}
   ru=mix(ru,.85,bo);gr*=1.-bo;
 #ifdef CABEZA
@@ -132,7 +132,7 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
 function caraDe(id){
   const C=CONFIG.caras.de[id];if(!C)return null;const p=ojosRgb(OJOS_TABLA.piel[id]),l=0.3*p.x+0.59*p.y+0.11*p.z,V=(...a)=>({value:new THREE.Vector4(...a)}),e=clamp((C.edad-26)/40,0,1),pelo=ojosRgb(C.vello);
   const f=C.sexo==="f",t=l<0.35?[1.02,0.62,0.66]:[1.0,0.66,0.63];
-  return {caA:V(C.cG,C.cA,e,C.barba),caB:V(C.pecas,f?1.412:1.418,clamp(0.5+C.lab*0.3,0,1.3),(C.edad*0.37+C.nA*3.1)%1),caD:V(...t,f?0.85:0.55),caC:{value:pelo}};
+  return {caA:V(C.cG,C.cA,e,C.barba),caB:V(C.pecas,f?1.412:1.418,clamp(0.5+C.lab*0.3,0,1.3),(C.edad*0.37+C.nA*3.1)%1),caD:V(...t,f?0.8:0.34),caC:{value:pelo}};
 }
 
 /* ---- pelo ---- */
@@ -174,16 +174,43 @@ function peloMat(){
     .replace("#include <alphatest_fragment>","{vec2 d=fwidth(vMapUv*vec2(512.,256.));diffuseColor.a*=1.+.28*max(0.,log2(max(d.x,d.y)));}\n#include <alphatest_fragment>");};
   m.customProgramCacheKey=()=>"pelo";return m;
 }
+// bigote con la cabeza nueva: cada hebra nace en la piel, entre la nariz y el labio, baja abriéndose hacia la comisura y no atraviesa la boca. Reemplaza al bulto del modelo
+function bigoteNace(g,id,color){
+  const u=g.userData.cabeza,D=CABEZA.d,B=CONFIG.caras.bigote,P=g.attributes.position.array,C=g.attributes.cvCara.array,I=g.index.array,v=(x,y,z)=>new THREE.Vector3(x,y,z),lin=x=>1.4207+3.06*x*x;
+  let s=71;const az=()=>(s=s*16807%2147483647)/2147483647,W=0.0015,cara=new Map(),k=(x,y)=>Math.round(x/W)*1000+Math.round(y/W);
+  // lo más salido de la cara en cada casilla: por encima de eso va el pelo
+  const T=[],a=v(),b=v(),c=v();let S=0;const ar=[];
+  for(let t=0;t<I.length;t+=3){const L=[I[t],I[t+1],I[t+2]];if(L.some(i=>i<u.desde||i>=u.desde+D.nv||D.tipo[i-u.desde]))continue;const q=L.map(i=>C[i*4]),h=L.map(i=>C[i*4+1]);if(L.some(i=>C[i*4+2]<0.05)||Math.min(...h)>1.455||Math.max(...h)<1.39||Math.abs(q[0])>0.055)continue;
+    a.fromArray(P,L[0]*3);b.fromArray(P,L[1]*3);c.fromArray(P,L[2]*3);const n=Math.ceil(Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))/W*1.5);
+    for(let i=0;i<=n;i++)for(let j=0;j<=n-i;j++){const e=i/n,f=j/n,o=1-e-f,z=a.z*o+b.z*e+c.z*f,y=(h[0]*o+h[1]*e+h[2]*f);if(y>1.442)continue;const m=k(a.x*o+b.x*e+c.x*f,a.y*o+b.y*e+c.y*f);if(!(cara.get(m)<z))cara.set(m,z);}
+    T.push({p:[a.clone(),b.clone(),c.clone()],q,h});S+=b.clone().sub(a).cross(c.clone().sub(a)).length()/2;ar.push(S);}
+  const alto=(x,y)=>{let z=0,n=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const h=cara.get(k(x+i*W,y+j*W));if(h!==undefined){z+=h;n++;}}return n?z/n:null;};
+  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),{x:cR,y:cG,z:cB}=ojosRgb(color),PA=5;let hechas=0;
+  for(let m=0;m<B.hebras*60&&hechas<B.hebras;m++){
+    const q=az()*S;let i=0,hi=ar.length-1;while(i<hi){const e=i+hi>>1;ar[e]<q?i=e+1:hi=e;}const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const o=1-e-f,x=t.q[0]*o+t.q[1]*e+t.q[2]*f,y=t.h[0]*o+t.h[1]*e+t.h[2]*f,A=Math.abs(x),li=lin(x),up=0.0066*Math.pow(Math.max(0,1-(x/0.0245)**2),0.6);
+    if(A>B.medio||y<li+up-(A>0.0245?(A-0.0245)*0.9:0)||y>1.4405-Math.max(0,A-0.013)*0.42||A<0.0004)continue;
+    const p=t.p[0].clone().multiplyScalar(o).addScaledVector(t.p[1],e).addScaledVector(t.p[2],f),sx=x<0===p.x<0?Math.sign(p.x):-Math.sign(p.x),lar=B.largo[0]+az()*(B.largo[1]-B.largo[0]),an=B.ancho*(0.7+0.6*az()),ab=0.22*Math.min(1,A/0.010)+A*32+(az()-0.5)*0.5,capa=az(),dir=v(sx*ab,-1,0).normalize(),fila=[];
+    for(let j=0;j<=PA;j++){const w=j/PA,z=alto(p.x,p.y),lev=B.alza*(0.25+capa)*Math.sin(Math.min(1,w*1.6)*1.571);const r=p.clone();if(z!==null)r.z=z-lev-(j?0.0003:-0.0004);else if(fila.length)r.z=fila[fila.length-1].z+0.0008;fila.push(r);p.x+=dir.x*lar/PA;p.y+=dir.y*lar/PA;dir.x+=sx*Math.min(0.05,A*6);dir.normalize();}
+    const i0=pos.length/3,re=(az()*4|0)/4,va=(az()<0.22?0.45:0.8)+az()*0.35,l=v(-dir.y,dir.x,0).normalize();
+    fila.forEach((r,j)=>{const w=j/PA,a2=an*(1-0.45*w);for(const z of [-1,1]){pos.push(r.x+l.x*a2/2*z,r.y+l.y*a2/2*z,r.z+Math.abs(l.x)*0);const N=v(r.x*14+l.x*z*0.25,0.32-w*0.35,-1).normalize();nor.push(N.x,N.y,N.z);uv.push(re+(z>0?0.245:0.005),w*0.98+0.01);const so=va*(0.42+0.42*w)*(0.62+0.38*capa);col.push(cR*so,cG*so,cB*so);ski.push(hu,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});hechas++;
+  }
+  return {pos,nor,uv,col,ski,ix};
+}
 // el bigote del modelo era un bulto pegado a la cara: se aplana contra el labio nuevo, para que nazca de la piel
 function bigotePega(g,O){
   const u=g.userData.cabeza;if(!u)return;const P=g.attributes.position.array,S=[];for(let i=0;i<CABEZA.d.nv;i++){const j=(u.desde+i)*3;if(!CABEZA.d.tipo[i]&&P[j+2]<-0.05)S.push(j);}
   for(const o of O){const p=o.p,C=[];let fr=0,z=0,t=0;for(const j of S){const q=(P[j]-p.x)**2+(P[j+1]-p.y)**2;if(q<1.6e-4){C.push([q,P[j+2]]);fr=Math.min(fr,P[j+2]);}}if(!C.length)continue;for(const [q,h] of C)if(h<fr+0.012){const w=1/(q+1e-6)**2;z+=h*w;t+=w;}
     t=(z/=t)-p.z;if(t>0){p.z=z-0.002*Math.min(1,t/0.002)-0.45*t;for(const i of o.v)P[i*3+2]=p.z;}} // lo de atrás queda bajo la piel
 }
+function peloArma(g,{pos,nor,uv,col,ski,ix}){
+  if(!ix.length)return;const G=new THREE.BufferGeometry(),n=pos.length/3,sw=new Float32Array(n*4);for(let i=0;i<n;i++)sw[i*4]=1;
+  G.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));G.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));G.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));G.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+  G.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(ski,4));G.setAttribute("skinWeight",new THREE.BufferAttribute(sw,4));G.setIndex(ix);G.computeBoundingSphere();g.userData.pelo=G;
+}
 // arma los mechones de la persona id sobre su malla g. Deja la malla nueva en g.userData.pelo
 function peloPone(g,id){
   const Q=peloPartes(g,id),bi=V=>{let y=0,z=0;for(const i of V){y+=g.attributes.position.array[i*3+1];z+=g.attributes.position.array[i*3+2];}return z/V.length<-0.06&&V.length<400&&caraLugar(id).y(y/V.length)<1.45;};
-  if(corteDe(id)){const c=new Set();for(const V of Q?Q.partes:[])if(!bi(V))for(const i of V){c.add(i);g.attributes.cvCara.setW(i,2);}if(cortePone(g,id,Q||peloPartes(g,id,true),c)&&Q)Q.partes=Q.partes.filter(bi);}
+  if(corteDe(id)){const c=new Set();const nb=Q&&g.userData.cabeza?Q.partes.findIndex(bi):-1;for(const V of Q?Q.partes:[])if(nb>=0||!bi(V))for(const i of V){c.add(i);g.attributes.cvCara.setW(i,2);}if(cortePone(g,id,Q||peloPartes(g,id,true),c)&&Q){if(nb>=0){peloArma(g,bigoteNace(g,id,CARAS_TABLA[id][2][nb]));return;}Q.partes=Q.partes.filter(bi);}}
   if(!Q||!Q.partes.length)return;const F=CONFIG.caras.pelo,L=caraLugar(id),A=g.attributes.position.array,si=g.attributes.skinIndex.array;
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
   const centro=new THREE.Vector3(0,L.vuelve(1.485),0.012),cor=new THREE.Vector3(0.006,L.vuelve(1.6),0.04),v=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -218,14 +245,12 @@ function peloPone(g,id){
         const so=va*(0.62+0.5*y),pi=0.007*so;col.push(cR*so+pi,cG*so+pi*0.86,cB*so+pi*0.72);ski.push(hues,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});
     }
   }
-  if(!ix.length)return;const G=new THREE.BufferGeometry(),n=pos.length/3,sw=new Float32Array(n*4);for(let i=0;i<n;i++)sw[i*4]=1;
-  G.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));G.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));G.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));G.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
-  G.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(ski,4));G.setAttribute("skinWeight",new THREE.BufferAttribute(sw,4));G.setIndex(ix);G.computeBoundingSphere();g.userData.pelo=G;
+  peloArma(g,{pos,nor,uv,col,ski,ix});
 }
 // cuelga los mechones del cuerpo K, con los mismos huesos de su malla m; se van cuando m pasa a su versión liviana
 function peloViste(K,m){
   const {pelo,corte}=m.geometry.userData,L=m.geometry.userData.lodG,ver=m.onBeforeRender,hs=cabezaViste(K,m);if(!pelo&&!corte&&!hs.length)return;
   const cuelga=(G,mat,som)=>{const h=new THREE.SkinnedMesh(G,mat);h.bind(m.skeleton,m.bindMatrix);h.frustumCulled=false;h.castShadow=som;h.receiveShadow=true;h.userData.pelo=true;m.add(h);hs.push(h);};
-  if(corte)cuelga(corte.g,corteMat(corte.n),true);if(pelo)cuelga(pelo,peloMat(),false);
+  if(corte)cuelga(corte.g,corteMat(corte.n),true);if(pelo)cuelga(pelo,peloMat(),false);if(L&&L.indexOf(m.geometry)>0)for(const h of hs)h.visible=false;
   if(L)m.onBeforeRender=(...a)=>{ver.apply(m,a);const v=L.indexOf(m.geometry)<1;for(const h of hs)h.visible=v;};
 }

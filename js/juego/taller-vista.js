@@ -36,18 +36,17 @@ function oficioLista(o){
     const A=ciclo.alijo,{por}=q.limpia,da=limpiaDa(A,q),n=A.cart.filter(c=>cartSeg(c)<da).length,h=hechura({cartucho:1,...por},"limpia",o,{id:"cartucho",nombre:"Limpiar un cartucho gastado · vuelve con "+da/60+" min de aire"});
     L.unshift({...h,hay:id=>id==="cartucho"?n:A.stock[id]||0,puede:h.puede&&n>0,nota:n?"":"Guarda en el alijo uno con menos de "+da/60+" min"});
   }
-  const e=encargoDe(ciclo.alijo,o);if(e)L.unshift(hechura(e.pide,"encargo",o,{id:Object.keys(e.pide)[0],nombre:"Encargo · "+e.txt+" · da "+nombreDe(e.da)+" y "+e.xp+" XP"}));
+  L.unshift(...encLineas(o));
   L.unshift(...zonaLineas(o));
   return L;
 }
 const bandejaDe=(nombre,rotulo,mejoras)=>Object.assign(Object.create(alijoBandeja),{nombre,rotulo,mejoras});
 function bandejaAbre(b){alijoBandeja.ajusta();alijoCuad.ordenar();openBackpack(false,b);}
 function tallerAbrir(){bandejaAbre(bandejaDe("Taller · nivel "+tallerNivel(ciclo.alijo),"Reparar y fabricar",tallerLista));}
-function oficioAbrir(o){if(zonaEntrega(o))return;const q=OFI_[o];OFIV.habla=o;if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);oficioDice(o,q.sinLuz&&!pmLuz()?q.sinLuz[0]:q.saluda,true);}else oficioCharla(o);bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
+function oficioAbrir(o){if(zonaEntrega(o)||encEntregaA(o))return;const q=OFI_[o];OFIV.habla=o;if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);oficioDice(o,q.sinLuz&&!pmLuz()?q.sinLuz[0]:q.saluda,true);}else oficioCharla(o);bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
 // true si el suceso era de aquí (lo llama cicloSuceso)
 function tallerSuceso(e,mio){
   if(e.t==="repara"){if(mio)sfx("clava");}
-  else if(e.t==="encargo"){sfx("recoge");toast("ENCARGO CUMPLIDO · "+OFI_[e.o].nombre.toUpperCase()+" · +"+OFI_[e.o].encargos[e.n].xp+" XP","#83ffd7",true);}
   else if(e.t==="rescate")toast(OFI_[e.o].nombre.toUpperCase()+", "+OFI_[e.o].oficio.toUpperCase()+", YA ESTÁ EN PM-01","#83ffd7",true);
   else return false;
   return true;
@@ -93,7 +92,7 @@ function oficioDonde(o,t){
   const q=OFI_[o],v=OFIV.pos[o],r=oficioRonda(q,t,Object.keys(OFI_).indexOf(o));
   const cerca=Math.abs(st.y-q.y)<2&&v&&Math.hypot(st.x-v.x,st.z-v.z)<ORON_.mira;
   if(v&&OFIV.habla===o&&inventario.abierto)return Object.assign(v,{vel:0,face:Math.atan2(v.x-st.x,v.z-st.z)});
-  if(RECV.o===o)return OFIV.pos[o]=recibePaso(o,t,r); // fue a esperarte a la compuerta (recibe-vista.js)
+  if(RECV[o])return OFIV.pos[o]=recibePaso(o,t,r); // fue a esperarte a la compuerta (recibe-vista.js)
   if(cerca&&r.vel===0)r.face=Math.atan2(r.x-st.x,r.z-st.z);
   return OFIV.pos[o]=r;
 }
@@ -123,7 +122,7 @@ function oficiosMueve(dt){
     if(!esta)continue;
     const p=oficioDonde(o,t),ia=OFIV.ia[o];if(ia){ia.x=p.x;ia.z=p.z;}
     // al pasar cerca, de vez en cuando dice algo corto
-    if(q.pasa&&RECV.o!==o&&Math.abs(st.y-q.y)<2&&Math.hypot(st.x-p.x,st.z-p.z)<ORON_.pasaR&&ahora>(OFIV.pasa[o]||0)&&ahora>(OFIV.calla[o]||0)&&OFIV.dicho.has(o)){
+    if(q.pasa&&!RECV[o]&&Math.abs(st.y-q.y)<2&&Math.hypot(st.x-p.x,st.z-p.z)<ORON_.pasaR&&ahora>(OFIV.pasa[o]||0)&&ahora>(OFIV.calla[o]||0)&&OFIV.dicho.has(o)){
       OFIV.pasa[o]=ahora+ORON_.pasaCada;if(Math.random()<0.4)oficioDice(o,q.pasa[Math.floor(Math.random()*q.pasa.length)]);}
     if(q.propio)continue; // su cuerpo lo pone otro archivo (con OFIV.pos)
     if(!v){

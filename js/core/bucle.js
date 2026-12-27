@@ -65,7 +65,7 @@ escenas=createSceneManager({
   },
   onSave:saveSession
 });
-alijoInstalar();oficioInstalar(escenas.get("metro-pm01").interactables);vestidorInstalar();conductorInstalar();enfermeriaInstalar();oficiosInstalar();recibeInstalar();rescInstalar();zonasInstalar();piezasInstalar();zmInstalar();rachaInstalar();pendInstalar();tableroInstalar();introInstalar();lineaInstalar();kimInstalar();bocaInstalar();filtroInstalar();senalInstalar();caceriaInstalar();calleInstalar();
+alijoInstalar();oficioInstalar(escenas.get("metro-pm01").interactables);vestidorInstalar();conductorInstalar();enfermeriaInstalar();oficiosInstalar();recibeInstalar();rescInstalar();zonasInstalar();piezasInstalar();zmInstalar();rachaInstalar();pendInstalar();encInstalar();tableroInstalar();introInstalar();lineaInstalar();kimInstalar();bocaInstalar();filtroInstalar();senalInstalar();caceriaInstalar();calleInstalar();
 pmInstalar(escenas);
 // sin esto, la primera bajada congela el juego varios segundos
 function prepararRefugio(){
@@ -85,7 +85,7 @@ window.__cv={
 // y la pulsación se guarda hasta el siguiente (antes se perdía)
 let pendSalto=false,pendDesliza=false;
 // las partes de cada cuadro, en orden: si una se cae queda anotada y las demás siguen (js/core/fallas.js)
-const CUADRO_MUNDO=[["updCiclo",dt=>updCiclo(dt)],["updAvanzadas",dt=>updAvanzadas(dt)],["updEstanque",(dt,inp)=>updEstanque(dt,inp)],["updConductor",dt=>updConductor(dt)],["updLinea",dt=>updLinea(dt)],["updFiltro",dt=>updFiltro(dt)],["updSenal",dt=>updSenal(dt)],["updCaceria",dt=>updCaceria(dt)],["updRescates",dt=>updRescates(dt)],["updZonasPM",dt=>updZonasPM(dt)],["updPend",dt=>updPend(dt)],["updSalida",dt=>updSalida(dt)],["updMinijuego",dt=>updMinijuego(dt)],["updMisionesRed",()=>updMisionesRed()],["updHab",dt=>updHab(dt)],["updComunidades",dt=>updComunidades(dt)],["updDialogos",dt=>updDialogos(dt)],["updCalle",dt=>updCalle(dt)],["inventario.cuadro",dt=>inventario.cuadro(dt)]];
+const CUADRO_MUNDO=[["updCiclo",dt=>updCiclo(dt)],["updAvanzadas",dt=>updAvanzadas(dt)],["updEstanque",(dt,inp)=>updEstanque(dt,inp)],["updConductor",dt=>updConductor(dt)],["updLinea",dt=>updLinea(dt)],["updFiltro",dt=>updFiltro(dt)],["updSenal",dt=>updSenal(dt)],["updCaceria",dt=>updCaceria(dt)],["updRescates",dt=>updRescates(dt)],["updZonasPM",dt=>updZonasPM(dt)],["updPend",dt=>updPend(dt)],["updEnc",dt=>updEnc(dt)],["updSalida",dt=>updSalida(dt)],["updMinijuego",dt=>updMinijuego(dt)],["updMisionesRed",()=>updMisionesRed()],["updHab",dt=>updHab(dt)],["updComunidades",dt=>updComunidades(dt)],["updDialogos",dt=>updDialogos(dt)],["updCalle",dt=>updCalle(dt)],["inventario.cuadro",dt=>inventario.cuadro(dt)]];
 const CUADRO_VISTA=[["animate",(dt,inp)=>animate(dt,inp)],["updOtros",dt=>updOtros(dt)],["senDespues",()=>senDespues()],["ctnDespues",dt=>ctnDespues(dt)],["updCamera",(dt,inp)=>updCamera(dt,inp)],["updRescEscena",(dt,inp)=>updRescEscena(dt,inp)],["updIntro",dt=>updIntro(dt)],["updOficio",dt=>updOficio(dt)],["VESTIDOR.upd",dt=>VESTIDOR.upd(dt)],["updTablero",dt=>updTablero(dt)],["updLinterna",()=>updLinterna()],["updParts",dt=>updParts(dt*(INT.lento||1))],["updAmbient",dt=>updAmbient(dt)],["updAudio",dt=>{if(typeof updAudio==="function")updAudio(dt);}],["escenas.update",dt=>escenas.update(dt)],["updPopups",dt=>updPopups(dt)],["hud",dt=>hud(dt)],["updPuertas",dt=>updPuertas(dt)],["pesDibuja",()=>pesDibuja()],["ctnVuelve",()=>ctnVuelve()],["polDibuja",dt=>polDibuja(dt)]];
 function frame(now){
   requestAnimationFrame(frame);prepPaso();

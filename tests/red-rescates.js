@@ -68,9 +68,9 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     await hasta('camina', () => q.x < z0 - 4 && Math.abs(q.y - 19.9) < 0.3); const ve = p => p.evaluate(() => { const v = RESCV.p.q.medica; return [v.x, v.z, v.de]; });
     for (const [p, id] of [[A, 0], [B, ja.id]]) await hasta('se ve donde está', async () => { const v = await ve(p); return Math.hypot(v[0] - q.x, v[1] - q.z) < 0.6 && (v[2] === ja.id || v[2] === id); });
     // lo deja en el suelo para pelear y lo toma B
-    await A.evaluate(() => pzSoltar()); for (const p of [A, B]) await hasta('en el suelo', () => p.evaluate(() => { const h = RESCV.p.q.medica.h; return h.e === 2 && Math.hypot(HERV.K.player.position.x - h.x, HERV.K.player.position.z - h.z) < 1.2; })); const manos = await A.evaluate(() => !CUERPO.bulto && !pzLleva(players[0]));
+    await A.evaluate(() => pzSoltar()); for (const p of [A, B]) await hasta('en el suelo', () => p.evaluate(() => { const h = RESCV.p.q.medica.h; return h.e === 2 && Math.hypot(HERV.K.player.position.x - h.x, HERV.K.player.position.z - h.z) < 1.2; })); await hasta('A con las manos libres', () => A.evaluate(() => !CUERPO.bulto && !pzLleva(players[0])));
     va(jb, q.h.x - 0.6, q.h.y + 0.1, q.h.z); await hasta('B levanta', () => B.evaluate(() => useCur?.txt === 'LEVANTAR A HERNÁN')); await B.evaluate(() => useCur.fn()); await hasta('A lo ve en brazos de B', () => lleva(A, jb.id)); const otro = await A.evaluate(() => rescMio(RESCV.p.q.medica));
-    prueba('sigue', manos && q.h.j === jb.id && q.h.aire < 480, { x: q.x, de: q.de, otro, h: q.h });
+    prueba('sigue', q.h.j === jb.id && q.h.aire < 480, { x: q.x, de: q.de, otro, h: q.h });
 
     // ---- cerca del portón y con su guía abajo, entra: los dos cobran y los dos la ven en su puesto
     va(ja, 48.6, -6.39, -55.6, true); va(jb, 48.6, -6.39, -55.6, true); Object.assign(q, { x: 50, y: 0, z: -52, de: jb.id });
@@ -81,7 +81,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     await hasta('tienda', () => B.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON CATALINA')); await B.evaluate(() => doUse());
     const L = await B.evaluate(() => [...document.querySelectorAll('#invFabrica li button')].map(q => q.textContent));
     const g = await A.evaluate(() => { cicloGuardar(); return redGuardado().alijo.gente; });
-    prueba('rescatada', xp(ja) > x0[0] && xp(jb) > x0[1] && L.some(l => /Encargo · Antibióticos/.test(l)) && g.includes('medica') && await A.evaluate(() => redGuardado().resc.medica.trato === 'carga'), { L, g });
+    prueba('rescatada', xp(ja) > x0[0] && xp(jb) > x0[1] && L.some(l => /Encargo · Los antibióticos/.test(l)) && g.includes('medica') && await A.evaluate(() => redGuardado().resc.medica.trato === 'carga'), { L, g });
     prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
     await A.close(); await B.close();
 

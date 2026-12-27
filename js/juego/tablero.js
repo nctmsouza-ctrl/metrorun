@@ -27,9 +27,9 @@ function tabConductor(A,m){
 }
 function tabRescate(A,m,o){
   const q=m.resc.q[o],N=OFI_[o].nombre,F=RESC_FASE;
-  return{id:"r:"+o,de:"Rubén",nombre:"Rescatar a "+N,donde:q.f===F.sigue?tabPm():m.resc.r[o]&&!m.resc.r[o].vista?null:{x:q.x,z:q.z},pide:RSC_.quienes[o].pide,
+  return{id:"r:"+o,de:"Rubén",nombre:"Rescatar a "+N,donde:q.f===F.sigue&&!rescSola(q)?tabPm():m.resc.r[o]&&!m.resc.r[o].vista?null:{x:q.x,z:q.z},pide:RSC_.quienes[o].pide,
     estado:hayOficio(A,o)?"hecha":q.f===F.ola||q.f===F.sigue||q.f===F.adios?"va":"hay",
-    ahora:()=>q.f===F.ola?(o==="mecanico"?"Defiendan el generador. Las Pesadillas van donde hay ruido: prendan las bombas para alejarlas, y enciérrenlas en la cámara de frío.":"Boten a las Pesadillas que llegaron por el ruido."):q.f===F.adios?RSC_.quienes[o].adios.ahora:q.f===F.sigue&&herVa(q)?"Lleven a Hernán a la enfermería de PM-01. Uno lo carga y los demás lo cubren.":q.f===F.sigue?"Caminen con "+N+" hasta PM-01: sigue a quien le hable.":m.resc.r[o]&&!m.resc.r[o].vista?RSC_.quienes[o].busca[rescEtapa(m.resc,o)]:o==="mecanico"?"Nacho está debajo del Mercado, en la sala de máquinas. Se baja por las dos rampas de autos o por la escalera de la nave.":"Vayan a buscar a "+N+". Está en el mapa.",
+    ahora:()=>q.f===F.ola?(o==="mecanico"?"Defiendan el generador. Las Pesadillas van donde hay ruido: prendan las bombas para alejarlas, y enciérrenlas en la cámara de frío.":"Boten a las Pesadillas que llegaron por el ruido."):q.f===F.adios?RSC_.quienes[o].adios.ahora:q.f===F.sigue&&herVa(q)?"Lleven a Hernán a la enfermería de PM-01. Uno lo carga y los demás lo cubren.":q.f===F.sigue?(rescSola(q)?N+" espera en su lugar. Háblenle y caminen hasta PM-01: sigue a quien le hable.":"Caminen con "+N+" hasta PM-01: sigue a quien le hable."):m.resc.r[o]&&!m.resc.r[o].vista?RSC_.quienes[o].busca[rescEtapa(m.resc,o)]:o==="mecanico"?"Nacho está debajo del Mercado, en la sala de máquinas. Se baja por las dos rampas de autos o por la escalera de la nave.":"Vayan a buscar a "+N+". Está en el mapa.",
     paga:()=>"+"+RSC_.xp+" XP, y "+N+" atiende en el refugio"};
 }
 const TAB_ZONA={enfermeria:"la enfermería",taller:"el taller",anden:"el tren",habitaciones:"las habitaciones"};
@@ -44,10 +44,11 @@ function tabZona(A,m,z){
     },
     paga:()=>M?"+"+ZON_.xp+" XP y "+TAB_ZONA[z]+" de nivel "+(n+2)+": "+nombreDe(M.da):""};
 }
+// los encargos: cada uno en su lugar y a su manera (encargos.js)
 function tabEncargo(A,m,o){
-  const N=OFI_[o].nombre,hay=hayOficio(A,o),q=hay?encargoDe(A,o):OFI_[o].encargos[0],f=q?tabFaltan(q.pide,A):{},listo=!Object.keys(f).length;
-  return{id:"e:"+o,de:N,nombre:q?q.txt:"Encargos de "+N,pide:"",donde:q&&listo?tabPm():null,estado:!hay?"falta":!q?"hecha":listo?"va":"hay",antes:"Primero, rescatar a "+N+".",
-    ahora:()=>listo?"Ya está todo en el alijo. Hablen con "+N+" para entregarlo.":"Falta juntar en el alijo: "+nombreDe(f)+".",paga:()=>q?"+"+q.xp+" XP y "+nombreDe(q.da):""};
+  const N=OFI_[o].nombre,hay=hayOficio(A,o),q=hay?encDe(A,o):ENC_.lista[o][0],p=m.enca[o],va=!!(hay&&q&&p.k&&p.n===(A.enc[o]||0)),M=va?encMetas(p,q,o)[0]:hay&&q&&q.deja,listo=va&&(p.f===1||p.k.e===1);
+  return{id:"e:"+o,de:N,nombre:q?q.txt:"Encargos de "+N,pide:hay&&q?q.pide:"",donde:M&&M.x!==undefined?{x:M.x,z:M.z}:null,estado:!hay?"falta":!q?"hecha":va&&encVa(p)?"va":"hay",antes:"Primero, rescatar a "+N+".",
+    ahora:()=>!q?"":listo?"Llévenle "+q.trae+" a "+N+", en PM-01."+(q.modo==="derrama"?" "+q.regla:""):q.regla,paga:()=>q?"+"+q.xp+" XP y "+nombreDe(q.da):""};
 }
 function tabEstanque(A,m){
   const e=m.estanque;
