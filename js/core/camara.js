@@ -46,7 +46,7 @@ function cuerpoAnima(s,K,dt,inp,pos,propio){
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
   if(ragCuerpo(s,hv,dt,K,pos)){trajeFisica(K,dt);return;}
-  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);habGestoAnda(s,K,dt);tocaAnda(s,hv,dt,K,propio);deslizaAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);habGestoPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}dosManosPone(K,dt);habGestoMano(s,K,dt);tocaManos(K,false);deslizaSuelo(s,K);deslizaMano(s,K);footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);alzaPone(s,K,dt);escalaPone(s,K,dt);fierroCuelga(s,hv,K,dt);fusilCuelga(s,K,dt);trajeFisica(K,dt);
+  presoAnda(s,dt,K,pos);caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);habGestoAnda(s,K,dt);tocaAnda(s,hv,dt,K,propio);deslizaAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);habGestoPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);presoPone(s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}dosManosPone(K,dt);habGestoMano(s,K,dt);tocaManos(K,false);deslizaSuelo(s,K);deslizaMano(s,K);footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);alzaPone(s,K,dt);escalaPone(s,K,dt);fierroCuelga(s,hv,K,dt);fusilCuelga(s,K,dt);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
@@ -181,7 +181,7 @@ function updCamera(dt,inp){
   const golpe=CARR.golpe.x*CONFIG.carrera.camaraGolpe*(1-0.7*AR.ap);
   if(FP||AR.mira){
     if(s.onGround&&!fpG&&fpVy<-4)fpDip=Math.min(0.28,-fpVy*0.014);fpG=s.onGround;fpVy=s.vy;fpDip*=Math.exp(-9*dt);
-    fpEye+=((s.inmovil?0.4:s.sliding?0.82:s.sigilo?CONFIG.sigilo.ojos:1.48)-fpEye)*Math.min(1,(s.sliding?14:10)*dt);
+    fpEye+=((s.inmovil||presoTumbado(CUERPO)?0.4:s.sliding?0.82:s.sigilo?CONFIG.sigilo.ojos:1.48)-fpEye)*Math.min(1,(s.sliding?14:10)*dt);
     const eo=manosOjo(_manOjo),ox=Math.cos(cam.yaw)*CARR.x+eo.x,oz=-Math.sin(cam.yaw)*CARR.x+eo.z;
     camera.position.set(IP.x+ox,IP.y+fpEye+eo.y+CARR.y-fpDip-habOjo(dt)+tiembla(1)*sh,IP.z+oz);
     camera.lookAt(IP.x+ox-dx,camera.position.y-dy,IP.z+oz-dz);

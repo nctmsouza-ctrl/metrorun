@@ -106,7 +106,7 @@ function reposoPlanta(K,i,p,ab,dt,s){
   if(F.t>=1){const cx=nx-s.vx*av,cz=nz-s.vz*av,d=Math.hypot(F.x-cx,F.z-cz);if(d>G.max){const k=G.max/d;F.x=cx+(F.x-cx)*k;F.z=cz+(F.z-cz)*k;}}
   const dx=(F.x-P.x)/e,dz=(F.z-P.z)/e;p.x=dx*c-dz*n;p.z=dx*n+dz*c;return giroCorto(F.y-ny);
 }
-// DE PIE: una pierna carga el peso y la otra queda suelta, algo adelante y abierta. K.rep: cuánto manda esta postura, 0 a 1
+// DE PIEM: una pierna carga el peso y la otra queda suelta, algo adelante y abierta. K.rep: cuánto manda esta postura, 0 a 1
 const _rT=[0,0]; // rad que levanta cada talón al pegar
 function pieReposo(dt,s,K){
   const {hips,legL,legR}=K,L=31*V,fp=K===CUERPO&&FPC.on;

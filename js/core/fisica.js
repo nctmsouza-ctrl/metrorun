@@ -27,7 +27,9 @@ const INP_NADA={ix:0,iz:0};
 // j: jugador de la lista players[] (por defecto el de este PC). Solo usa su estado, su cámara y su vista.
 function physics(dt,inp,j=players[0]){
   const s=j.st,cam=j.cam,FP=j.fp;s.wallTouch=false;
-  if(s.agT>0){s.agT-=dt;if(inp.jumpPressed||inp.slidePressed)s.zafa=true;s.vx=s.vy=s.vz=s.dashT=s.flipT=0;s.sliding=s.onGround=false;return;} // en el puño del Ariete: lo mueve él (jefe-ariete-ataques.js)
+  if(s.agT>0){s.agT-=dt;if(inp.jumpPressed||inp.slidePressed)s.zafa=true;s.vx=s.vz=s.dashT=s.flipT=0;s.sliding=s.onGround=false;
+    if(s.agT>0.13){const p=Math.min(s.y,groundYAt(s.x,s.z,s.y)),v=Math.min(0,s.vy)-P.gravity*dt;s.y=Math.max(p,s.y+v*dt);s.vy=s.y>p?v:0;}else s.vy=0; // nadie lo sostiene (pesBota): cae al suelo en vez de quedar colgado en el aire
+    return;} // en el puño del Ariete: lo mueve él (jefe-ariete-ataques.js)
   if(inp.reset)respawn(j);
   if(s.besT>0)besMueve(s,dt); // las manos y el aliento de las bestias del Templo (bestias.js)
   if(s.inmovil)inp=s.arrastra&&s.onGround?{ix:inp.ix,iz:inp.iz}:INP_NADA; // caído: solo arrastrarse
@@ -200,7 +202,8 @@ function physics(dt,inp,j=players[0]){
   if(dashing)s.vy=0;else s.vy-=P.gravity*(s.vy<0?P.fallGravity:1)*dt;
   if(s.rising&&!inp.jumpHeld&&s.vy>0){s.vy*=P.jumpCut;s.rising=false;}if(s.vy<=0)s.rising=false;
   const hv=Math.hypot(s.vx,s.vz);if(hv<3)s.mom=0;
-  if(hv>0.8&&!dashing&&s.aimT<=0){
+  const botado=s.invuln>0&&(wm<=0.05||s.vx*wx+s.vz*wz<0.7*hv); // recién le pegaron y va para donde lo tiraron, no para donde quiere: retrocede sin darle la espalda a quien le pegó
+  if(hv>0.8&&!dashing&&s.aimT<=0&&!botado){
     const tf=Math.atan2(-s.vx,-s.vz);
     let d=tf-s.face;
     while(d>Math.PI)d-=6.283;

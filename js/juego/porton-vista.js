@@ -71,7 +71,7 @@ function portonFlecha(){
 function portonInstalar(){ // una vez, al crear las escenas
   if(!CIERRE.on||!HOJ.tex)return;const P=PTN_(),g=PTN.g=new THREE.Group();g.name="porton_vista";
   for(const [sitio,giro,piso] of P.faroles)g.add(portonFarol(sitio,giro,piso));
-  for(const [x,z,giro] of P.postes){const y=groundYAt(x,z,2)+0.9;g.add(portonFarol([x,y,z],giro,undefined,1.7),portonCharco(x+Math.sin(giro)*0.35,y+0.2,z+Math.cos(giro)*0.35,3.1,0.95));} // en el prado, camino a la calle
+  for(const [x,z,giro,pasa] of P.postes){const y=groundYAt(x,z,2)+0.9;g.add(portonFarol([x,y,z],giro,undefined,0.6),portonCharco(x+Math.sin(giro)*pasa,y+0.2,z+Math.cos(giro)*pasa,3.1,0.95));} // en el prado, camino a la calle
   const {sitio:[x,y,z],ancho:w,flecha}=P.carton,h=w*0.7,canto=new THREE.MeshStandardMaterial({color:0x92754c,roughness:0.95}),k=PTN.hoja=new THREE.Group();
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.006),Array.from({length:6},(_,i)=>i===4?new THREE.MeshStandardMaterial({map:HOJ.tex,roughness:0.95,emissive:0xffc27a,emissiveMap:HOJ.tex,emissiveIntensity:0.12}):canto));
   m.rotation.z=-0.02;m.receiveShadow=true;const f=PTN.flecha=portonFlecha();f.scale.setScalar(flecha);f.position.set(0,-h/2-flecha*0.56,0.002);

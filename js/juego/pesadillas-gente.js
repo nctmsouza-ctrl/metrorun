@@ -22,15 +22,20 @@ function genteTrae(){
 }
 const [_geM,_geA,_geB,_geC,_geD]=Array.from({length:5},()=>new THREE.Matrix4()),_geE=new THREE.Euler(),_geV=new THREE.Vector3();
 // una persona: M es dónde va su cintura; f, su desfase; q, cuánta fuerza pone
-function genteUna(p,M,f,t,q,d,T=GENTE.ropa){
+function genteUna(p,M,f,t,q,d,T=GENTE.ropa,su=0){ // su: el susto, 0 a 1: se encoge y tirita
   const V=GENTE.V;if(V.usa>=GENTE.max)return;const L=CONFIG.mundo.lodPantalla,s=V.radio*camera.projectionMatrix.elements[5]/Math.max(d,0.01);let k=0;while(k<2&&s<L[k])k++;
   const D=V.tex.image.data,o=V.usa*(V.n*16+GOLPE_N*4),H=V.per[p],R=T[(f*7.3|0)%T.length],to=0.35+0.65*((f*3.17)%1);
   const pon=(j,N)=>{const a=o+H[j].i*16;pesHuesoEn(D,a,N.elements,H[j].o);D[a+3]=R[0];D[a+7]=R[1];D[a+11]=R[2];D[a+15]=to;},gira=(N,pa,j,x,y,z)=>{N.makeRotationFromEuler(_geE.set(x*q,y*q,z*q)).setPosition(H[j].v);N.premultiply(pa);pon(j,N);};
   const w=t*(1.3+(f*1.7)%1.1)+f*6.3,S=Math.sin;pon(0,M);
-  gira(_geB,M,1,S(w*0.8)*0.2,S(w*0.55+1)*0.45,S(w*0.7+2)*0.18);
-  gira(_geC,M,2,S(w*1.1)*0.42,S(w*0.9+1)*0.3,S(w*1.3+2)*0.28);gira(_geD,_geC,3,0.16+S(w*1.6)*0.36,S(w*1.2)*0.2,0);
-  gira(_geC,M,4,S(w*1.2+3)*0.42,S(w*0.8+2)*0.3,S(w*1.1)*0.28);gira(_geD,_geC,5,0.16+S(w*1.5+2)*0.36,S(w*1.3+1)*0.2,0);
+  const z=su&&S(t*47+f*5)*0.13*su;gira(_geB,M,1,S(w*0.8)*0.2+0.75*su,z+S(w*0.55+1)*0.45,S(w*0.7+2)*0.18);
+  gira(_geC,M,2,S(w*1.1)*0.42+0.7*su,S(w*0.9+1)*0.3,S(w*1.3+2)*0.28);gira(_geD,_geC,3,0.16+S(w*1.6)*0.36+1.1*su,S(w*1.2)*0.2,0);
+  gira(_geC,M,4,S(w*1.2+3)*0.42+0.7*su,S(w*0.8+2)*0.3,S(w*1.1)*0.28);gira(_geD,_geC,5,0.16+S(w*1.5+2)*0.36+1.1*su,S(w*1.3+1)*0.2,0);
   const m=V.mallas[k*GENTE.n+p];m.userData.fila.array[m.geometry.instanceCount++]=V.usa++ +0.1648;
+}
+// un golpe en la ola lo sienten los que están cerca, y les llega un poco después mientras más lejos
+function genteSusto(e,t){
+  const g=GENTE.susto,G=CONFIG.golpes.gente;if(!g)return 0;const d=Math.hypot(e[12]-g.x,e[13]-g.y,e[14]-g.z),u=t-g.t-d*G.llega;if(d>G.radio||u<0||u>G.dura)return 0;
+  return G.fuerza*g.k*(1-0.6*d/G.radio)*Math.min(1,u/0.07)*(1-ariSuave((u-0.25)/(G.dura-0.25)));
 }
 // la ola ya escribió sus huesos en la fila (viva o cayendo): cada persona sigue a los dos que más la llevan
 function genteEnOla(Vo,D,o){
@@ -41,7 +46,7 @@ function genteEnOla(Vo,D,o){
     const a=o+s.a,b=o+s.b,w=s.w,u=1-w;for(let i=0;i<16;i++)E[i]=(i&3)===3?(i===15?1:0):D[a+i]*w+D[b+i]*u;
     _geM.multiplyMatrices(_geA,s.M);const e=_geM.elements,x=c.x-e[12],y=c.y-e[13],z=c.z-e[14],d=Math.hypot(x,y,z),n=s.n;
     if((E[0]*n[0]+E[4]*n[1]+E[8]*n[2])*x+(E[1]*n[0]+E[5]*n[1]+E[9]*n[2])*y+(E[2]*n[0]+E[6]*n[1]+E[10]*n[2])*z<-0.45*d)continue; // del otro lado de la ola no se ve
-    if(d>4&&-x*PESV.dir.x-z*PESV.dir.z<-2)continue;genteUna(s.p,_geM,s.f,t,1,d,s.T);
+    if(d>4&&-x*PESV.dir.x-z*PESV.dir.z<-2)continue;genteUna(s.p,_geM,s.f,t,1,d,s.T,genteSusto(e,t));
   }
 }
 PESV.extra=()=>{if(!GENTE.V)return;const t=performance.now()/1000,c=camera.position;GENTE.ola.forEach((M,i)=>{const e=M.elements;genteUna(i%GENTE.n,M,(i*0.618034%1)*9+0.1,t*2.4,1.5,Math.hypot(e[12]-c.x,e[13]-c.y,e[14]-c.z));});};

@@ -112,7 +112,7 @@ function arieteImpacto(e,parte,j){
   if(parte==="frente"){puff(x,y,z,7,0xffc46a,4.5,2.5,14,0.22);puff(x,y,z,2,0xfff0c8,6,1.5,14,0.12);}
   else if(parte==="tanque"){puff(x,y,z,5,0xb9c98a,2.5,2.5,-2,0.5);puff(x,y,z,3,0xffc46a,4,2,14,0.2);}
   else if(parte==="visor")puff(x,y,z,6,0xffa040,3.5,2,14,0.25);
-  else if(parte!=="fuego")puff(x,y,z,3,0x6b4630,2.5,1.5);
+  else if(parte!=="fuego"&&d>6)puff(x,y,z,3,0x6b4630,2.5,1.5); // de cerca esa nube café tapaba la herida
   if(m.res&&parte!=="fuego"){const f=-(dx*Math.sin(e.g.rotation.y)+dz*Math.cos(e.g.rotation.y))/d,k=parte==="frente"?0.12:parte==="cuerpo"?0.2:0.45;ariEmpuje(m,"pec",f*k);ariEmpuje(m,"cab",f*k*(parte==="visor"?4:1));}
   return ARI_SON[parte];
 }

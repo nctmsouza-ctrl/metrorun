@@ -93,6 +93,7 @@ function frame(now){
   // el navegador puede marcar el primer cuadro con una hora anterior a "last": sin el máximo, dt sale negativo y la animación explota
   let dt=Math.max(0,(now-last)/1000);last=now;if(dt>0.1)dt=0.1;
   const inp=readInput();
+  if(PUERTA.entra)for(const k in inp)if(k!=="panelPressed")inp[k]=typeof inp[k]==="number"?0:false; // todavía en negro: nadie camina ni dispara a ciegas
   if(!started&&!enRed&&vistaPrevia.mundoDescansa()){vistaPrevia.cuadro(dt);return;} // el menú tapa el juego: nada de simular ni dibujar lo que no se ve
   cuida("minijuegoEntrada",minijuegoEntrada,inp);cuida("dlgEntrada",dlgEntrada,inp,dt);cuida("introEntrada",introEntrada,inp,dt);
   if(started&&inp.panelPressed){togglePanel();}
