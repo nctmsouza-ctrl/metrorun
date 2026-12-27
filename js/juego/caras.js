@@ -55,6 +55,7 @@ const CARA_V="attribute vec4 cvCara;varying vec4 caP,caH;uniform vec4 caB;\n",CA
   z=-.32*J*ba*fr*me+.0045*max(R,0.)*q*exp(-pow(a/.017,2.))-.0012*max(-R,0.)*q;
   transformed+=vec3(x,y,-z);caH=vec4(p.x+x,p.y+y,J,s);}}
  #endif`.replace("_ABRE_",CONFIG.habla.abre.toFixed(4)),CARA_F=`varying vec4 caP,caH;uniform vec4 caA,caB,caD;uniform vec3 caC; // A: grosor y arco de cejas, años (0 a 1), barba · B: pecas, altura de la boca, labios, semilla · D: tinte de los labios · C: color del pelo de la cara
+float caPx=0.;
 float caR(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float caN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(caR(i),caR(i+vec2(1.,0.)),f.x),mix(caR(i+vec2(0.,1.)),caR(i+1.),f.x),f.y);}
 float caG(float v,float s){return exp(-v*v/(2.*s*s));}
@@ -81,7 +82,7 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
 #else
  const bool nu=false;
 #endif
- if((caP.w<.9||caP.w>1.5)&&!nu||caP.z<.0||caP.y<1.345||caP.y>1.6)return;vec2 p=caP.xy;float a=abs(p.x),fr=smoothstep(.0,.05,caP.z),px=fwidth(p.y)+fwidth(p.x),de=1.-smoothstep(.0012,.004,px),lj=1.-smoothstep(.004,.010,px);
+ if((caP.w<.9||caP.w>1.5)&&!nu||caP.z<.0||caP.y<1.345||caP.y>1.6)return;vec2 p=caP.xy;float a=abs(p.x),fr=smoothstep(.0,.05,caP.z),px=caPx,de=1.-smoothstep(.0012,.004,px),lj=1.-smoothstep(.004,.010,px);
  if(lj<=0.)return;
  // las rayas pintadas en el modelo (cejas, arrugas de lápiz) se borran: aquí van dibujadas de verdad
  float cl=dot(c,vec3(.3,.59,.11)),bl=dot(b,vec3(.3,.59,.11)),za=smoothstep(.045,.06,caP.z)*(1.-smoothstep(1.545,1.555,p.y));if(!nu)c=mix(c,b*1.12,za*smoothstep(.93,.72,cl/max(bl,.001))*step(1.38,p.y));
@@ -123,8 +124,8 @@ function caraDe(id){
 
 /* ---- pelo ---- */
 // partes de la cabeza de g con pelo: por cada una, sus puntos, y además los de lo que va encima (gorros, capuchas, correas)
-function peloPartes(g,id){
-  const T=CARAS_TABLA[id]?.[1];if(!T||!T.length)return null;
+function peloPartes(g,id,todo){
+  const T=CARAS_TABLA[id]?.[1];if(!T||!T.length&&!todo)return null;
   const P=g.attributes.position.array,n=P.length/3,H=g.userData.huesos,si=g.attributes.skinIndex.array,cab=H.map(h=>h==="head"||h==="hair"),I=g.index.array,r=new Int32Array(n).fill(-1),R=i=>{while(r[i]!==i)i=r[i]=r[r[i]];return i;},ig=new Map();
   for(let i=0;i<n;i++)if(cab[si[i*4]]){const k=Math.round(P[i*3]*1e5)+","+Math.round(P[i*3+1]*1e5)+","+Math.round(P[i*3+2]*1e5),q=ig.get(k);if(q===undefined){ig.set(k,i);r[i]=i;}else r[i]=q;}
   for(let i=0;i<I.length;i+=3){if(r[I[i]]<0)continue;const a=R(I[i]);for(let k=1;k<3;k++)if(r[I[i+k]]>=0)r[R(I[i+k])]=a;}
@@ -162,7 +163,9 @@ function peloMat(){
 }
 // arma los mechones de la persona id sobre su malla g. Deja la malla nueva en g.userData.pelo
 function peloPone(g,id){
-  const Q=peloPartes(g,id);if(!Q)return;const F=CONFIG.caras.pelo,L=caraLugar(id),A=g.attributes.position.array,si=g.attributes.skinIndex.array;
+  const Q=peloPartes(g,id),bi=V=>{let y=0,z=0;for(const i of V){y+=g.attributes.position.array[i*3+1];z+=g.attributes.position.array[i*3+2];}return z/V.length<-0.06&&V.length<400&&caraLugar(id).y(y/V.length)<1.45;};
+  if(corteDe(id)){const c=new Set();for(const V of Q?Q.partes:[])if(!bi(V))for(const i of V){c.add(i);g.attributes.cvCara.setW(i,2);}if(cortePone(g,id,Q||peloPartes(g,id,true),c)&&Q)Q.partes=Q.partes.filter(bi);}
+  if(!Q||!Q.partes.length)return;const F=CONFIG.caras.pelo,L=caraLugar(id),A=g.attributes.position.array,si=g.attributes.skinIndex.array;
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
   const centro=new THREE.Vector3(0,L.vuelve(1.485),0.012),cor=new THREE.Vector3(0.006,L.vuelve(1.6),0.04),v=(x,y,z)=>new THREE.Vector3(x,y,z);
   // lo que tapa: distancia al centro de la cabeza de lo que va encima, por casillas de dirección
@@ -202,6 +205,8 @@ function peloPone(g,id){
 }
 // cuelga los mechones del cuerpo K, con los mismos huesos de su malla m; se van cuando m pasa a su versión liviana
 function peloViste(K,m){
-  const G=m.geometry.userData.pelo;if(!G)return;const h=new THREE.SkinnedMesh(G,peloMat()),L=m.geometry.userData.lodG,ver=m.onBeforeRender;h.bind(m.skeleton,m.bindMatrix);h.frustumCulled=false;h.receiveShadow=true;h.userData.pelo=true;m.add(h);
-  if(L)m.onBeforeRender=(...a)=>{ver.apply(m,a);h.visible=L.indexOf(m.geometry)<1;};
+  const {pelo,corte}=m.geometry.userData,L=m.geometry.userData.lodG,ver=m.onBeforeRender,hs=[];if(!pelo&&!corte)return;
+  const cuelga=(G,mat,som)=>{const h=new THREE.SkinnedMesh(G,mat);h.bind(m.skeleton,m.bindMatrix);h.frustumCulled=false;h.castShadow=som;h.receiveShadow=true;h.userData.pelo=true;m.add(h);hs.push(h);};
+  if(corte)cuelga(corte.g,corteMat(corte.n),true);if(pelo)cuelga(pelo,peloMat(),false);
+  if(L)m.onBeforeRender=(...a)=>{ver.apply(m,a);const v=L.indexOf(m.geometry)<1;for(const h of hs)h.visible=v;};
 }

@@ -93,7 +93,7 @@ function cabezaCierra(g){
 function cabezaRaices(g,T){
   const u=g.userData.cabeza;if(!u)return;const D=CABEZA.d,P=g.attributes.position.array,F=g.attributes.cvFoto,C=g.attributes.cvCara.array,t=new THREE.Triangle(),p=new THREE.Vector3(),q=new THREE.Vector3(),cel=new Map(),k=(x,y,z)=>(Math.floor(x*40)+500)*1e6+(Math.floor(y*40)+500)*1e3+Math.floor(z*40)+500;
   for(const s of T){const lo=s[0].p.clone().min(s[1].p).min(s[2].p),hi=s[0].p.clone().max(s[1].p).max(s[2].p);for(let x=lo.x-0.02;x<hi.x+0.045;x+=0.025)for(let y=lo.y-0.02;y<hi.y+0.045;y+=0.025)for(let z=lo.z-0.02;z<hi.z+0.045;z+=0.025){const c=k(x,y,z);(cel.get(c)||cel.set(c,[]).get(c)).push(s);}}
-  for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const j=u.desde+i;if(C[j*4+1]<1.45||C[j*4+2]<-0.03)continue;p.fromArray(P,j*3);let m=F.getZ(j)**2;for(const s of cel.get(k(p.x,p.y,p.z))||[]){t.set(s[0].p,s[1].p,s[2].p).closestPointToPoint(p,q);m=Math.min(m,q.distanceToSquared(p));}F.setZ(j,Math.sqrt(m));}
+  for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const j=u.desde+i;if(C[j*4+1]<1.45)continue;p.fromArray(P,j*3);let m=F.getZ(j)**2;for(const s of cel.get(k(p.x,p.y,p.z))||[]){t.set(s[0].p,s[1].p,s[2].p).closestPointToPoint(p,q);m=Math.min(m,q.distanceToSquared(p));}F.setZ(j,Math.sqrt(m));}
 }
 // lo que cambia de una persona a otra
 function cabezaDe(id,g){const u=g.userData.cabeza;if(!u)return null;const t=CABEZA.pieles[cabezaPiel(id)],[a,b]=u.ojos;return {cabT:{value:t.t},cabM:{value:new THREE.Vector3(...t.c)},cabCd:{value:a.c},cabCi:{value:b.c},cabR:{value:a.r},cabP:{value:new THREE.Vector4(a.T,a.B,b.T,b.B)}};}
@@ -108,23 +108,26 @@ CAB_V2=`
    if(cvCara.w<4.5){vec3 p=cvCara.xyz;float s=1.-.27*max(R,0.)+.09*max(-R,0.),q=exp(-pow((p.y-caB.y)/.012,2.))*smoothstep(.0,.05,p.z);transformed.x+=p.x*(s-1.)*q*smoothstep(.055,.026,abs(p.x));transformed.z-=.004*max(R,0.)*q*exp(-pow(p.x/.017,2.));}}}
  #endif`,
 CAB_F=`varying vec2 caF;varying float caCi,caPl,caRz;uniform sampler2D cabT;uniform vec3 cabM;uniform vec4 cabP;
+// derivadas y foto se leen una vez, fuera de toda rama: dentro de un «if», Direct3D (Windows) desarma todas las ramas y el programa se vuelve enorme de compilar y de dibujar
+vec2 cabDx,cabDy;vec3 cabSx,cabSy,cabTx;float cabE;
+void cabLee(vec3 vp){cabDx=dFdx(caF);cabDy=dFdy(caF);cabSx=dFdx(vp);cabSy=dFdy(vp);cabTx=texture2D(cabT,caF).rgb;vec3 a=abs(dFdx(caP.xyz))+abs(dFdy(caP.xyz));cabE=a.x+a.y;}
 // una pestaña por casilla, más fina hacia la punta. De lejos queda la sombra de la raíz
-float cabPestana(vec2 p){float k=p.x*900.+p.y*1.6*sin(p.x*300.),i=floor(k),e=fwidth(k);if(e>.9)return step(p.y,.30);float la=.5+.5*caR(vec2(i,3.));return step(abs(k-i-.5+.3*(caR(vec2(i,9.))-.5)),.40*(1.-p.y/la))*step(p.y,la);}
+float cabPestana(vec2 p){float k=p.x*900.+p.y*1.6*sin(p.x*300.),i=floor(k),e=900.*(abs(cabDx.x)+abs(cabDy.x))+1.6*(abs(cabDx.y)+abs(cabDy.y));if(e>.9)return step(p.y,.30);float la=.5+.5*caR(vec2(i,3.));return step(abs(k-i-.5+.3*(caR(vec2(i,9.))-.5)),.40*(1.-p.y/la))*step(p.y,la);}
 float cabL(vec2 u){return dot(textureLod(cabT,u,1.).rgb,vec3(.35,.5,.15));}
 // pendiente de la foto, con curvas suaves entre puntos: con la lineal se veía su cuadrícula como un tejido
-vec2 cabG(vec2 u){vec2 T=vec2(textureSize(cabT,1)),p=u*T-.5,i=floor(p),f=p-i,g=1.-f;
+vec2 cabG(vec2 u){vec2 T=vec2(max(textureSize(cabT,1),ivec2(1))),p=u*T-.5,i=floor(p),f=p-i,g=1.-f;
  vec2 w0=g*g*g/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,w2=1.-w0-w1-w3,a=w0+w1,b=w2+w3,A=(i-.5+w1/a)/T,B=(i+1.5+w3/b)/T;
  vec2 d0=-.5*g*g,d1=.5*f*(3.*f-4.),D=-(d0+d1),d3=.5*f*f,d2=D-d3,C=(i-.5+d1/(d0+d1))/T,E=(i+1.5+d3/D)/T;
  return T*D*vec2(a.y*(cabL(vec2(E.x,A.y))-cabL(vec2(C.x,A.y)))+b.y*(cabL(vec2(E.x,B.y))-cabL(vec2(C.x,B.y))),a.x*(cabL(vec2(A.x,E.y))-cabL(vec2(A.x,C.y)))+b.x*(cabL(vec2(B.x,E.y))-cabL(vec2(B.x,C.y))));}
 // piel de foto pasada al tono de la persona, con el relieve de sus propios poros y arrugas
 void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){
- vec3 t=texture2D(cabT,caF).rgb/cabM;float l=dot(t,vec3(.35,.5,.15));t=mix(t,vec3(.92,.85,.84)*(.94+.12*caN(caP.xy*900.)),smoothstep(.15,.6,caPl)*smoothstep(1.02,.8,l));vec3 p=caP.xyz; // párpado cerrado: la foto trae ahí el ojo abierto
+ vec3 t=cabTx/cabM;float l=dot(t,vec3(.35,.5,.15));t=mix(t,vec3(.92,.85,.84)*(.94+.12*caN(caP.xy*900.)),smoothstep(.15,.6,caPl)*smoothstep(1.02,.8,l));vec3 p=caP.xyz; // párpado cerrado: la foto trae ahí el ojo abierto
  float cu=smoothstep(1.352,1.325,p.y);t=mix(t,vec3(1.),cu*.85);
  float pe=smoothstep(1.525,1.555,p.y+.55*max(0.,.055-p.z)*step(1.475,p.y))*smoothstep(1.,.72,l);c=ojP*t;c=mix(c,caC*(.55+.6*l),pe*.8); // raíces del color de su pelo
  if(caRz<.02){vec2 q=vec2(atan(p.x,max(p.z,.001))*.085,p.y);float ra=caRz+.0035*(caN(q*260.)-.5)+.03*max(smoothstep(.05,.04,abs(p.x))*smoothstep(1.525,1.515,p.y),smoothstep(.074,.077,abs(p.x))*smoothstep(1.50,1.49,p.y)),s=caPelos(q,normalize(vec2(q.x*7.,.55)),1500.);c=mix(c,caC*.8,smoothstep(.0085,.001,ra)*.8);c=mix(c,caC*(.5+.6*s),smoothstep(.3,.6,s+.45-ra*70.));} // nacimiento del pelo: ralo hacia la frente. Ni entre las cejas ni en las orejas
- vec2 dx=dFdx(caF),dy=dFdy(caF);float de=1.-smoothstep(.0008,.004,max(length(dx),length(dy)));
- if(de>0.){vec3 sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec2 g=cabG(caF);
-  vec3 G=sign(d)*(dot(g,dx)*r1+dot(g,dy)*r2)*_RF_*de*(1.-cu);n=normalize(abs(d)*n-G);}
+ vec2 dx=cabDx,dy=cabDy;float de=1.-smoothstep(.0008,.004,max(length(dx),length(dy)));
+ if(de>0.){vec3 sx=cabSx,sy=cabSy,r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec2 g=cabG(caF);
+  vec3 G=sign(d)*(dot(g,dx)*r1+dot(g,dy)*r2)*_RF_*de*(1.-cu);vec3 nu=abs(d)*n-G;float l2=dot(nu,nu);if(l2>1e-30)n=nu*inversesqrt(l2);}
 }
 // globo: caP.xyz es la dirección desde su centro (derecha, arriba, adelante)
 void cabOjo(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
@@ -133,7 +136,7 @@ void cabOjo(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
  vec2 q=vec2(dot(d,x),dot(d,y))/_IR_;float fr=step(0.,dot(d,f)),r=length(q),li=1.-smoothstep(.9,1.08,r);
  q-=vec2(dot(vf,x),dot(vf,y))/max(dot(vf,f),.5)*.16*(1.-r*r)*li; // el iris está detrás de la córnea
  vec2 pb=der?cabP.xy:cabP.zw;float T=mix(pb.x,pb.y,caCi),cur=.20*d.x*d.x,al=T-cur-d.y,ab=d.y-pb.y-cur,so=(.30+.70*smoothstep(-.02,.30,al))*(.72+.28*smoothstep(-.02,.16,ab))*(1.-.45*smoothstep(.45,.95,abs(d.x)));
- float pu=.36+.05*sin(t*.7+se*20.)+.03*sin(t*1.9),e=fwidth(d.x)+fwidth(d.y);
+ float pu=.36+.05*sin(t*.7+se*20.)+.03*sin(t*1.9),e=cabE;
  vec3 bl=vec3(.74,.69,.655);float ve2=caN(d.xy*vec2(9.,34.)+7.*caN(d.xy*11.));bl=mix(bl,vec3(.66,.42,.37),smoothstep(.35,.9,abs(d.x))*(.35+.5*smoothstep(.55,.75,ve2)));
  vec3 ir=ojIris(q,pu,ojI*1.25,se,1.-smoothstep(.02,.09,e));c=mix(bl,ir,li*fr)*so;ru=.09;ojB=so;
  vec3 nn=normalize(vec3(d.x,d.y,-d.z)+(vec3(f.x,f.y,-f.z)*0.+vec3(x.x*q.x+y.x*q.y,x.y*q.x+y.y*q.y,0.))*.16*li*fr);n=normalize(M*nn);

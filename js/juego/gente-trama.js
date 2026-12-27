@@ -93,6 +93,6 @@ function tramaPone(g,m=matPiel(g),tipo=false,dato){const antes=m.onBeforeCompile
  #else
   trM=mat3(normalMatrix);
  #endif`+(O?OJOG_V2:"")).replace("#include <begin_vertex>",O?CARA_V2+(cab?CAB_V2:""):"#include <begin_vertex>");
-    sh.fragmentShader=D+TRAMA_F+(O?(cab?CARA_F.replace("void caPiel(","//CAB\nvoid caPiel(").replace("//CAB",OJOG_F.slice(0,OJOG_F.indexOf("// ¿está"))+CAB_F)+OJOG_F.slice(OJOG_F.indexOf("// ¿está")):CARA_F+OJOG_F):"")+carneLuz(sh.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n"+(cab?"if(caP.w>2.5)normal=nonPerturbedNormal;\n":"")+TRAMA_CLASE[tipo]+TRAMA_N)
+    sh.fragmentShader=D+TRAMA_F+(O?(cab?CARA_F.replace("void caPiel(","//CAB\nvoid caPiel(").replace("//CAB",OJOG_F.slice(0,OJOG_F.indexOf("// ¿está"))+CAB_F)+OJOG_F.slice(OJOG_F.indexOf("// ¿está")):CARA_F+OJOG_F):"")+carneLuz(sh.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n"+(O?"caPx=fwidth(caP.x)+fwidth(caP.y);\n":"")+(cab?"cabLee(-vViewPosition);\n":"")+(cab?"if(caP.w>2.5)normal=nonPerturbedNormal;\n":"")+TRAMA_CLASE[tipo]+TRAMA_N)
       .replace("vec3 totalDiffuse =","reflectedLight.directSpecular*=trE;reflectedLight.indirectSpecular*=trE;\nvec3 totalDiffuse =")).replace("vec3 totalDiffuse =",(O?OJO_SUMA:"")+"vec3 totalDiffuse =");};
   m.customProgramCacheKey=()=>clave()+"trama"+tipo+D+(m.map?1:0);return tramaPide();}
