@@ -3,6 +3,7 @@
    Reglas y teclas en habilidades.js. Solo en el navegador. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const HCOL={atleta:0xd9682a,ingeniero:0xd6a83c,medica:0x4fae80,veterinario:0x3fa5b1,grafitera:0xc2358f,cantante:0xa77bd0}; // color de cada vocación
+const habSuena=(z,f)=>audDesde({x:z.x,y:z.y+0.6,z:z.z},f);
 const habOye=(z,R)=>clamp(1-Math.hypot(z.x-st.x,z.z-st.z)/R,0,1); // qué tan cerca suena, 0 a 1
 const habSt=jid=>!enRed||jid===red.id?st:otros.get(jid)?.pos; // dónde está el jugador de ese número
 
@@ -87,12 +88,12 @@ const HV=(()=>{
       const x=e.x-z.x,y=pechoDe(e)-z.y-0.87,q=e.z-z.z,L=Math.hypot(x,y,q)||1;c.rotation.y=Math.atan2(-x,-q);
       if((z.v.son-=dt)>0)return;
       z.v.son=z.c.cada;estela(z.x,z.y+0.87,z.z,[x/L,y/L,q/L],L);puff(e.x,pechoDe(e),e.z,2,0xb8bec4,1.6,1.2);
-      tone(760,210,0.05,"square",0.035*habOye(z,40));
+      habSuena(z,()=>tone(760,210,0.05,"square",0.035*habOye(z,40)));
     },
     purificador(z,dt){
       z.v.aro.material.opacity=0.2+0.1*Math.sin(z.t*2);
       if(Math.random()<dt*9){const a=Math.random()*6.283,d=Math.random()*z.c.radio;puff(z.x+Math.cos(a)*d,z.y+0.2,z.z+Math.sin(a)*d,1,0xbfe0cc,0.1,0.9,-0.6,1.6);}
-      if((z.v.son-=dt)<=0){z.v.son=0.5;const v=habOye(z,12);if(v)tone(230,215,0.5,"sine",0.014*v);}
+      if((z.v.son-=dt)<=0){z.v.son=0.5;const v=habOye(z,12);if(v)habSuena(z,()=>tone(230,215,0.5,"sine",0.014*v));}
     },
     jauria(z,dt){
       const L=habCerca(z.x,z.y,z.z,z.c.radio);
@@ -103,13 +104,13 @@ const HV=(()=>{
         o.y+=((e?e.y:pisoBajo(o.x,z.y+0.6,o.z))-o.y)*Math.min(1,10*dt);
         p.c.dL.forEach((l,k)=>{const s=Math.sin(p.f+(k%3?Math.PI:0));l.up.rotation.x=s*0.7;l.lo.rotation.x=Math.max(0,-s)*0.8;});p.c.dTailG.rotation.z=Math.sin(z.t*14+i)*0.4;p.c.dB.position.y=Math.abs(Math.sin(p.f))*0.05;
       });
-      if((z.v.son-=dt)<=0){z.v.son=0.7+Math.random()*0.6;const v=habOye(z,45);if(v)tone(330+Math.random()*90,130,0.1,"sawtooth",0.05*v);}
+      if((z.v.son-=dt)<=0){z.v.son=0.7+Math.random()*0.6;const v=habOye(z,45);if(v)habSuena(z.v.perros[Math.random()*z.v.perros.length|0].g.position,()=>tone(330+Math.random()*90,130,0.1,"sawtooth",0.05*v));}
     },
     pintura(z){
       if(z.t>=0&&!z.v.ya){
         z.v.ya=true;z.v.bola.visible=false;z.v.g.position.set(z.x,z.y,z.z);
         z.v.piso=plano(z.v.g,z.c.radio*2,z.c.radio*2,dibujo("mancha",256,256,mancha));z.v.piso.rotation.x=-Math.PI/2;z.v.piso.position.y=0.05;
-        puff(z.x,z.y+0.5,z.z,26,0xc2358f,6,4);puff(z.x,z.y+0.5,z.z,10,0x3aa6a0,5,4);tone(260,60,0.22,"triangle",0.12*habOye(z,50));
+        puff(z.x,z.y+0.5,z.z,26,0xc2358f,6,4);puff(z.x,z.y+0.5,z.z,10,0x3aa6a0,5,4);habSuena(z,()=>tone(260,60,0.22,"triangle",0.12*habOye(z,50)));
       }
       if(z.v.ya){z.v.piso.material.opacity=clamp((z.dura-z.t)/1.5,0,1);for(const e of habCerca(z.x,z.y,z.z,z.c.radio)){e.pint=Math.max(e.pint||0,1);e.pintCol=0xc2358f;}}
     },
@@ -117,12 +118,12 @@ const HV=(()=>{
     parlante(z,dt){
       if(z.t<0)return;
       const b=z.t*2.2%1,k=1+0.25*Math.max(0,1-b*4);for(const c of z.v.conos)c.scale.set(k,1,k);z.v.cab.scale.y=1+0.05*(k-1)*4;
-      if((z.v.son-=dt)<=0){z.v.son=1/2.2;const v=habOye(z,70);if(v)tone([70,70,94,62][z.v.n++%4],48,0.2,"square",0.07*v);puff(z.x,z.y+0.9,z.z,2,0xa77bd0,1.4,1.6,1,0.6);}
+      if((z.v.son-=dt)<=0){z.v.son=1/2.2;const v=habOye(z,70);if(v)habSuena(z,()=>tone([70,70,94,62][z.v.n++%4],48,0.2,"square",0.07*v));puff(z.x,z.y+0.9,z.z,2,0xa77bd0,1.4,1.6,1,0.6);}
     },
     cancion(z,dt){
       if((z.v.son-=dt)>0)return;
       const n=z.v.n++,v=habOye(z,50);z.v.son=0.25;
-      if(v){if(n%2===0)tone(n%8<4?82:98,n%8<4?80:96,0.22,"sawtooth",0.05*v);tone([330,392,440,392,494,440,392,330][n%8],330,0.2,"triangle",0.035*v);}
+      if(v)habSuena(z,()=>{if(n%2===0)tone(n%8<4?82:98,n%8<4?80:96,0.22,"sawtooth",0.05*v);tone([330,392,440,392,494,440,392,330][n%8],330,0.2,"triangle",0.035*v);});
       if(n%4===0)habOnda({x:z.x,y:z.y,z:z.z},0xa77bd0,z.c.radio);
     }
   };
@@ -131,7 +132,7 @@ const HV=(()=>{
       if(z.c.sigue&&enRed){const s=habSt(z.jid);if(s){z.x=s.x;z.y=s.y;z.z=s.z;}} // en red la sigue cada navegador
       if(!z.v){
         z.v={g:new THREE.Group(),usos:[],son:0,n:0};z.v.g.position.set(z.x,z.y,z.z);H[z.tipo](z);scene.add(z.v.g);
-        if(z.t<1&&habOye(z,40)&&z.c.dura!==undefined&&!z.c.espera)tone(180,320,0.12,"triangle",0.05*habOye(z,40));
+        if(z.t<1&&habOye(z,40)&&z.c.dura!==undefined&&!z.c.espera)habSuena(z,()=>tone(180,320,0.12,"triangle",0.05*habOye(z,40)));
       }
       const v=z.v;
       if(z.t<0)v.g.position.set(...vuela(z));else if(z.tipo!=="jauria")v.g.position.set(z.x,z.y,z.z);

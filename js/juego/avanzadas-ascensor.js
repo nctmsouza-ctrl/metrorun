@@ -20,19 +20,20 @@ function ascNumero(n){ // -1: apagado
   if(ASC.n===n)return;ASC.n=n;const k=ASC.c.getContext("2d");k.fillStyle="#0a0705";k.fillRect(0,0,128,96);
   if(n>=0){k.fillStyle="#ffab4a";k.font="700 78px monospace";k.textAlign="center";k.textBaseline="middle";k.fillText(n||"PB",64,52,112);}ASC.tex.needsUpdate=true;
 }
+const ASC_Q=ascQ&&{x:ascQ.x,y:1.5,z:ascQ.z}; // de dónde suena
 const ascGolpe=v=>{if(v<0.02)return;_noiseBurst(0.16,170,"lowpass",1.2,0.35*v,70);tone(92,48,0.17,"sine",0.22*v);};
 // lo que pasó. Devuelve true si era del ascensor
 function ascSuceso(e){
   const E=AVZ_.ascensor;
   if(e.t==="piso"){
-    const v=ascOye(60);if(v)tone(880,874,0.7,"sine",0.05*v); // la campanilla de cada piso
+    audEn(ASC_Q,60,v=>tone(880,874,0.7,"sine",0.05*v)); // la campanilla de cada piso
     if(e.n===MT.NF-1){radio(E.baja,E.baja,"#ff5060","RUBÉN");radio(E.altavoz,E.altavoz,"#ff5060","ALTAVOZ DE LA TORRE");} // rojo: pasan antes que lo que esté en la cola
     return true;
   }
-  if(e.t==="abre"){const v=ascOye(50);tone(880,874,0.4,"sine",0.07*v);setTimeout(()=>tone(698,692,0.9,"sine",0.07*v),260);setTimeout(()=>_noiseBurst(0.9,520,"bandpass",1.4,0.12*v,300),420);
+  if(e.t==="abre"){audEn(ASC_Q,50,v=>{tone(880,874,0.4,"sine",0.07*v);audLuego(()=>tone(698,692,0.9,"sine",0.07*v),260);audLuego(()=>_noiseBurst(0.9,520,"bandpass",1.4,0.12*v,300),420);});
     ASC.espera=0.7;RADIO.cola=RADIO.cola.filter(m=>m.texto!==E.altavoz);radio(E.abre,E.abre,"#ff5060","RUBÉN");return true;}
-  if(e.t==="tranca"){sfx("clava");ASC.tiembla=1;RADIO.cola=RADIO.cola.filter(m=>m.texto!==E.altavoz);radio(E.tranca,E.tranca,"#ff5060","RUBÉN");return true;}
-  if(e.t==="desenchufa"){const q=AVZ.a.escondites[e.id];if(q&&Math.hypot(q.x-st.x,q.z-st.z)<30&&Math.abs(q.y-st.y)<4){tone(1050,120,1.3,"triangle",0.05);const t=AVZ_.despierta.dice;radio(t,t,"#ffcf8a","RUBÉN");}return true;}
+  if(e.t==="tranca"){sfxEn("clang",ASC_Q,40);ASC.tiembla=1;ASC.golpes=[...E.golpes];RADIO.cola=RADIO.cola.filter(m=>m.texto!==E.altavoz);radio(E.tranca,E.tranca,"#ff5060","RUBÉN");return true;}
+  if(e.t==="desenchufa"){const q=AVZ.a.escondites[e.id];if(q&&Math.hypot(q.x-st.x,q.z-st.z)<30&&Math.abs(q.y-st.y)<4){audEn(q,30,v=>tone(1050,120,1.3,"triangle",0.05*v));const t=AVZ_.despierta.dice;radio(t,t,"#ffcf8a","RUBÉN");}return true;}
   return false;
 }
 if(ascQ){
@@ -49,9 +50,11 @@ function updAscensor(dt){
   const a=AVZ.a,on=AVZ.on&&escenas.current==="superficie"&&Math.hypot(ascQ.x-st.x,ascQ.z-st.z)<70&&st.y<9,k=avzAscPiso(a),va=a.asc==="abre";
   ASC.g.visible=on;ASC.luz.off=!on||ASC.abre<0.05;
   if(ASC.espera>0)ASC.espera-=dt;else ASC.abre=clamp(ASC.abre+(va?dt:-dt)/0.9,0,1);
-  if(!on)return;
-  if(k>0&&(ASC.zumba-=dt)<=0){ASC.zumba=0.45;const v=ascOye(26)*(1.1-k/MT.NF);if(v>0.02){tone(58,61,0.5,"sawtooth",0.05*v);if(k<4)ascGolpe(0.35*v);}} // el motor, y los de adentro
-  if(a.asc==="tranca"&&(ASC.golpe-=dt)<=0){ASC.golpe=2.5+Math.random()*7;const v=ascOye(16);ascGolpe(v);if(v)ASC.tiembla=0.6;}
+  if(!on){ASC.golpes=null;return;} // si uno se va, al volver ya se rindieron
+  if(k>0&&(ASC.zumba-=dt)<=0){ASC.zumba=0.45;const u=1.1-k/MT.NF;audEn(ASC_Q,26,v=>{v*=u;tone(58,61,0.5,"sawtooth",0.05*v);if(k<4)ascGolpe(0.35*v);});} // el motor, y los de adentro
+  // recién trancado, los de adentro golpean la puerta: cada vez más espaciado y más débil, hasta que se rinden. Después no suena nada
+  if(a.asc!=="tranca")ASC.golpes=null;
+  else if(ASC.golpes?.length&&!paused&&(ASC.golpes[0]-=dt)<=0){ASC.golpes.shift();const u=0.45+0.55*ASC.golpes.length/AVZ_.ascensor.golpes.length;audEn(ASC_Q,20,v=>ascGolpe(v*u));ASC.tiembla=u;}
   ASC.tiembla=Math.max(0,ASC.tiembla-dt*1.6);const u=suave(ASC.abre),W=ascQ.w,s=ASC.tiembla*0.012*Math.sin(performance.now()/17);
   ASC.h.forEach((h,i)=>{h.scale.x=1-0.94*u;h.position.x=(i?1:-1)*W/2*0.94*u+s;});ASC.tr.visible=a.asc==="tranca";ASC.tr.position.z=s;
   ASC.cab.visible=ASC.abre>0.05;ascNumero(k!==null?k:a.asc?0:-1);
