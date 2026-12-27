@@ -185,7 +185,7 @@ function updBaliza(){
   BALIZA.position.set(c.x+dx*k,c.y+(2.7-c.y)*k,c.z+dz*k);
   BALIZA.scale.set(w,k,w);
   BALIZA.rotation.set(0,Math.atan2(-dx,-dz),C.barre*Math.sin(performance.now()/1000*C.vel));
-  BALIZA.material.opacity=lerp(C.noche,C.dia,CICLO.estado.dia);
+  BALIZA.material.opacity=lerp(C.noche,C.dia,CICLO.estado.dia)*(ciclo.on&&ciclo.bolsa?CONFIG.volver.perdida.foco:1); // con la mochila perdida, manda su luz roja
 }
 const BOLSA=new THREE.Group(),bolsaUso={x:0,y:0,z:0,r:2.4,txt:"RECOGER TU MOCHILA",propia:true,fn:recogerBolsa};
 {
