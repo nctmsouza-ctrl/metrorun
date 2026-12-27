@@ -3,13 +3,13 @@
    Los lugares: los tramos «z» de remates-datos.js (muro que llega al suelo) y el frente de cada local (pieLocal). Solo dibujo, sin choque: no pasa de 15 cm.
    Va antes de los edificios, que avisan sus frentes; se arma al final, después de rematesArma. CONFIG.mundo.pieMuros. Script clásico. */
 "use strict";
-const PIE={F:[],n:0};
+const PIEM={F:[],n:0};
 // frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo
-function pieLocal(a,b,f){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(SIN_DIBUJO||L<1.5)return;const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;PIE.F.push([x,z,Math.atan2(f[0]-x,f[1]-z),L]);}
+function pieLocal(a,b,f){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(SIN_DIBUJO||L<1.5)return;const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;PIEM.F.push([x,z,Math.atan2(f[0]-x,f[1]-z),L]);}
 // ruido suave de una sola dimensión, propio de cada lugar del mapa: los tramos vecinos calzan
 const pieR=t=>{const h=k=>{const s=Math.sin(k*127.1)*43758.5453;return s-Math.floor(s);},i=Math.floor(t),f=t-i,u=f*f*(3-2*f);return h(i)+(h(i+1)-h(i))*u;};
 function pieMuros(){
-  const C=CONFIG.mundo.pieMuros;if(SIN_DIBUJO||!C)return;const num=(i,n)=>parseInt(REMATES.substr(i,n),36),T=PIE.F.map(q=>[...q,1]);
+  const C=CONFIG.mundo.pieMuros;if(SIN_DIBUJO||!C)return;const num=(i,n)=>parseInt(REMATES.substr(i,n),36),T=PIEM.F.map(q=>[...q,1]);
   for(let i=0;i<REMATES.length;i+=18)if(REMATES[i]==="z")T.push([num(i+1,4)/100-500,num(i+5,4)/100-600,num(i+12,3)/46655*6.28319,num(i+15,3)/100,0]);
   for(const [x,z,g,L,local] of T){
     const nx=Math.sin(g),nz=Math.cos(g),P=(e,o)=>[x+nz*e+nx*o,z-nx*e+nz*o],R=aRand(Math.round(Math.abs(x*83+z*47))+3),n=Math.max(2,Math.round(L/C.paso)),y0=hjSuelo(...P(0,0.25));
@@ -23,7 +23,7 @@ function pieMuros(){
     for(let i=0;i<n;i++){const [a,ka,wa,ha]=D[i],[b,kb,wb,hb]=D[i+1];if(ka+kb<0.05)continue;const A=P(a,o0),B=P(b,o0),A1=P(a,o0+wa*0.45),B1=P(b,o0+wb*0.45),A2=P(a,o0+wa),B2=P(b,o0+wb),y=hjSuelo(...P((a+b)/2,o0+0.2)),yo=hjSuelo(...P((a+b)/2,o0+Math.max(wa,wb)));
       if(Math.abs(y-yo)>0.02||Math.abs(y-y0)>0.3)continue;const v=(q,h)=>[q[0],y+h,q[1]],t=0.8+0.3*pieR((s0+a)*0.7),c=k=>[0.62*k*t,0.53*k*t,0.42*k*t];
       pzQ("VR_TIE",v(A1,ha*0.55+0.006),v(B1,hb*0.55+0.006),v(B,hb+0.01),v(A,ha+0.01),0,null,[c(0.86),c(0.86),c(0.5),c(0.5)]);
-      pzQ("VR_TIE",v(A2,0.003),v(B2,0.003),v(B1,hb*0.55+0.006),v(A1,ha*0.55+0.006),0,null,[c(0.95),c(0.95),c(0.86),c(0.86)]);PIE.n++;}
+      pzQ("VR_TIE",v(A2,0.003),v(B2,0.003),v(B1,hb*0.55+0.006),v(A1,ha*0.55+0.006),0,null,[c(0.95),c(0.95),c(0.86),c(0.86)]);PIEM.n++;}
     // polvo más allá del cordón, piedrecillas y trozos de estuco, hojas y maleza: donde hay más tierra
     for(let e=-L/2+R()*1.2;e<L/2;e+=0.9+R()*1.1){const q=D[Math.min(n,Math.round((e/L+0.5)*n))],k=q[1];if(k<0.12)continue;const [X,Z]=P(e,o0+q[2]*0.8),y=hjSuelo(X,Z);if(Math.abs(y-y0)>0.3)continue;
       pzMancha(1,X,y+0.001,Z,1.7+R(),0.55+q[2]*1.5,g,dimc(0x6a5c48,0.7+R()*0.4));

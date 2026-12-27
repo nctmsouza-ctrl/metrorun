@@ -559,7 +559,7 @@ _las que van juntas cuando no se sabe el rubro del local_
 
 ## js/mundo/pie-muros.js — 4 KB, 37 líneas
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
-`PIE:6` `pieLocal:8` `pieMuros:11` `cielo:35`
+`PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
 
 ## js/mundo/veredas-rotas.js — 7 KB, 42 líneas
 _un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_
