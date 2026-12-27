@@ -1168,7 +1168,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     atardece: 19.75,
     toxico: 1,          // cuánto se ve la contaminación verde-amarilla del cielo (0 = nada)
     luz: {
-      ambienteDia: 1.0, cieloDia: 0.95, solDia: 1.45, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
+      ambienteDia: 1.12, cieloDia: 1.0, solDia: 1.25, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
       lunaExtra: 0.15,         // cuánto más fuerte alumbra la luna en plena noche
       nocheAdentro: 0.8,       // de noche, lo que entra por ventanales y lucarnas: sin esto un piso quemado se ve negro entero
       ambienteNoche: 0.08,     // luz pareja de más en plena noche: que lo oscuro se alcance a leer

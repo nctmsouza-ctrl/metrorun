@@ -19,3 +19,6 @@ Hechas a partir de texturas de [Poly Haven](https://polyhaven.com), todas **CC0*
 | `oxido` | [Rusty Metal 04](https://polyhaven.com/a/rusty_metal_04) | Amal Kumar |
 | `oxido` | [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) | Rob Tuytel |
 | `oxido` | [Rust Coarse 01](https://polyhaven.com/a/rust_coarse_01) | Dimitrios Savva, Rico Cilliers |
+| `cascaron` | [Damaged Plaster](https://polyhaven.com/a/damaged_plaster) | Amal Kumar |
+| `cascaron` | [Peeling Painted Wall](https://polyhaven.com/a/peeling_painted_wall) | Dimitrios Savva |
+| `../nubes` | [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky) | Jarod Guest, Sergej Majboroda |

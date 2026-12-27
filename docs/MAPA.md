@@ -625,9 +625,9 @@ _prado poniente: del borde de la terraza (0,15) al murete que baja hacia las gra
 _pabellón: nave de 9 x 14,8 m. reja: lado abierto, "n" o "s"_
 `PZN:4` `pzPabellon:7` `pzQuiebre:52` `pzBajada:57` `plazaAccesos:82`
 
-## js/mundo/cierre-pm01.js — 11 KB, 114 líneas
+## js/mundo/cierre-pm01.js — 11 KB, 116 líneas
 _lo que choca a una Pesadilla: lo de todos, más el recinto entero_
-`CIERRE:6` `qMob:16` `cierreEcha:22` `CIE:30` `cierreTramo:32` `cierreSacos:49` `cierreCompuerta:54` `cierreTecho:73` `cierreHoja:80` `cierreMueve:89` `cierrePM01:95`
+`CIERRE:6` `qMob:16` `cierreEcha:22` `CIE:30` `cierreTramo:32` `cierreSacos:51` `cierreCompuerta:56` `cierreTecho:75` `cierreHoja:82` `cierreMueve:91` `cierrePM01:97`
 
 ## js/mundo/maipu-plaza-metro-mobiliario.js — 15 KB, 125 líneas
 _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hacia +x local_
