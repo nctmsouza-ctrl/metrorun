@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 10 KB, 76 líneas
+## js/config-volver.js — 11 KB, 81 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 15 KB, 127 líneas
@@ -656,7 +656,7 @@ _prado poniente: del borde de la terraza (0,15) al murete que baja hacia las gra
 _pabellón: nave de 9 x 14,8 m. reja: lado abierto, "n" o "s"_
 `PZN:4` `pzPabellon:7` `pzQuiebre:52` `pzBajada:57` `plazaAccesos:82`
 
-## js/mundo/cierre-pm01.js — 12 KB, 124 líneas
+## js/mundo/cierre-pm01.js — 12 KB, 125 líneas
 _lo que choca a una Pesadilla: lo de todos, más el recinto entero_
 `CIERRE:6` `qMob:16` `cierreEcha:22` `CIE:30` `cierreTramo:32` `cierreOfrece:51` `cierreSacos:55` `cierreInstalar:59` `cierreCompuerta:64` `cierreTecho:83` `cierreHoja:90` `cierreMueve:99` `cierrePM01:105`
 
@@ -856,9 +856,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 43 KB, 446 líneas
+## js/juego/personajes-agarre.js — 44 KB, 451 líneas
 _giro de la mano derecha respecto del cañón, en las armas con gatillo_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:62` `_dentro:83` `_saca:91` `_brazoIK:103` `_cruza:152` `_brazoPone:155` `_hombro:157` `agarreManos:169` `_recargaMano:222` `_apoyoIzq:230` `_porte:238` `poseArmaIK:239` `_brazosRetazos:295` `_brazosGeo:301` `_brazosAngosta:315` `_fpMarco:329` `agarreFP:340` `agarreMide:391` `dedosPrepara:415` `_dedos:439`
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:62` `_dentro:83` `_saca:91` `_brazoIK:103` `_cruza:152` `_brazoPone:155` `_hombro:157` `agarreManos:169` `_recargaMano:225` `_apoyoIzq:233` `_porte:241` `poseArmaIK:242` `_brazosRetazos:298` `_brazosGeo:304` `_brazosAngosta:318` `_fpMarco:332` `agarreFP:343` `agarreMide:396` `dedosPrepara:420` `_dedos:444`
 
 ## js/juego/personajes-deltoides.js — 3 KB, 41 líneas
 _el hueso de ayuda de un brazo (K.armL o K.armR)_
@@ -1358,9 +1358,9 @@ _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se ten
 _en qué zona se instala cada una, y dónde_
 `PZA_:8` `PZ_ZONA:10` `pzNace:18` `pzLugar:24` `pzCae:31` `pzUsar:33` `pzAnda:50` `pzGuardado:66` `pzFaltan:76` `pzAhora:78` `PZ_PRUEBA:89`
 
-## js/juego/zonas-modos.js — 5 KB, 81 líneas
-_dónde hay que estar para hacerlo; null si ahora no se puede_
-`ZMO_:9` `zmParte:11` `zmLugar:17` `zmUsar:25` `zmPaso:33` `pzLimpio:58` `_zmFrente:66`
+## js/juego/zonas-modos.js — 6 KB, 84 líneas
+_lo que hay al lado de lo que se defiende y no se mueve (junto: la antena, la bomba, la mesa): choca igual juga_
+`ZMO_:9` `zmParte:14` `zmLugar:20` `zmUsar:28` `zmPaso:36` `pzLimpio:61` `_zmFrente:69`
 
 ## js/juego/zonas-uso.js — 3 KB, 43 líneas
 _lo guardado con el alijo, sin nada que no valga_
@@ -1563,7 +1563,7 @@ _pintura sobre el piso o un muro: un plano con dibujo propio_
 _textura de fierro oxidado y rayado, con restos de pintura ocre_
 `HCU:12` `placaMat:17` `placaGeo:31` `placaGeos:45` `placaPone:50` `placaBota:56` `placaPaso:65` `placaCae:78` `CAMU_GLSL:87` `camuMat:99` `camuPone:111` `camuSaca:112` `camuPrepara:114` `camuPaso:120` `camuBorde:130` `ANIMO:140` `animoPaso:144` `GANV:162` `ganchoArma:163` `ganchoVe:170` `GAN_UP:185` `HCU_EL:187` `habCuerpos:188`
 
-## js/juego/habilidades-gesto.js — 19 KB, 199 líneas
+## js/juego/habilidades-gesto.js — 19 KB, 201 líneas
 _parte el gesto id en el cuerpo K. "pincha": el de curarse, que ya existe (gestos.js)_
 `HAG_:6` `habGestoParte:8` `habGesto:14` `habGestoAnda:19` `habCosa:30` `habGestoPone:48` `habTrae:56` `habArma:67` `habIzquierda:72` `habGestoMano:79` `habUntada:90` `habPinta:97` `habHombro:103` `habCarga:109` `habCuelgaPose:115` `habBaja:121` `habCuerdaY:123` `habCuelga:128` `_poleaPiezas:142` `habPolea:149` `habCable:158` `habArmaFP:162` `habOjo:169` `K_OJO:172` `habManoFP:174`
 
@@ -1792,11 +1792,11 @@ _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del p
 _lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta que toque. El farol que lo señala,_
 `ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:22` `zonaDuerme:38` `zonaSuceso:43` `zonaEntrega:65` `zonaLinea:67` `zonaLineas:72` `zonaFaltan:82` `zonaMapa:86` `updZonasPM:94`
 
-## js/juego/piezas-vista.js — 6 KB, 80 líneas
+## js/juego/piezas-vista.js — 7 KB, 80 líneas
 _instalada: sola, sobre su mesita o colgada del techo_
 `PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:23` `pzBulto:27` `pzSoltar:29` `pzToma:30` `piezasInstalar:31` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
 
-## js/juego/zonas-modos-vista.js — 5 KB, 60 líneas
+## js/juego/zonas-modos-vista.js — 5 KB, 61 líneas
 _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 `ZMV:5` `zmInstalar:10` `ZM_DICE:20` `zmSuceso:21` `zmTexto:28` `updModos:36`
 
@@ -1815,6 +1815,10 @@ _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué 
 ## js/juego/encargos-cosas.js — 12 KB, 95 líneas
 _sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso_
 `ecSombra:10` `ecVacia:15` `ecCajita:23` `ecReguero:30` `ecCaja:36` `ecArchivador:43` `ecBidon:55` `ecSangre:71` `ecTablero:79`
+
+## js/juego/zonas-cosas.js — 11 KB, 99 líneas
+_antena de techo sobre un trípode, con su barra para girarla. Devuelve lo que gira_
+`ZCO:6` `zcAntena:9` `zcCable:27` `zcBomba:29` `zcMesa:51` `ZC_ARCO:58` `zcManometro:60` `ZC_HACE:76` `zcInstalar:77` `updCosasZona:81`
 
 ## js/juego/encargos-vista.js — 15 KB, 152 líneas
 _lo que llega del servidor_
@@ -1835,6 +1839,10 @@ _los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no e
 ## js/juego/recibe-vista.js — 12 KB, 112 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe_
 `RCB_:5` `RECV:6` `RES_:7` `updReservas:11` `recibeInstalar:16` `hazInstalar:24` `HOJ:37` `hojaInstalar:38` `updHoja:47` `hojaPlano:56` `hojaPinta:64` `recibeFrase:76` `recibeLlega:86` `recibeCamino:93` `recibePaso:95`
+
+## js/juego/porton-vista.js — 6 KB, 55 líneas
+_resplandor pintado sobre una superficie_
+`PTN:5` `PTN_:6` `portonLava:8` `portonFarol:10` `portonPlaca:17` `portonFlecha:33` `portonInstalar:39` `updPorton:50`
 
 ## js/juego/recibe-caja.js — 5 KB, 56 líneas
 _cajón de tablas con dos asas de cuerda, la base en el origen_
