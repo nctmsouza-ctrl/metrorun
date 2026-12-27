@@ -180,7 +180,8 @@ function accionPone(s,hv,K){
   let y=0,sx=0,cx=0,cy=0,cz=0,hx=0,hy=0;
   const r=A.rec*(1-(K.agaW||0)*0.5);
   if(r>0.004){const R=ACC_.recarga,b=A.lado*r;y+=R.baja*r;sx-=R.inclina*0.5*r;cx-=R.inclina*0.5*r;hx-=R.mira*r;hy+=0.14*r;cz+=R.ladea*b;cy+=R.gira*b;hy-=R.gira*0.5*b;hx-=0.1*b;}
-  if(A.cura>0.004&&K.ges){const GES=K.ges,c=A.cura,R=GES.pierna?ACC_.cura.pierna:ACC_.cura.brazo,p=GES.pierna?GES.alza:1;y+=R[0]*c*p;sx-=R[1]*0.4*c*p;cx-=(R[1]*0.6-0.1*(1-p))*c;hx-=R[2]*c;hy+=R[3]*c;cy+=R[4]*c*p;cz+=R[5]*c*p;}
+  if(A.cura>0.004&&K.ges){const GES=K.ges,c=A.cura,R=GES.pierna?ACC_.cura.pierna:ACC_.cura.brazo,p=GES.pierna?GES.alza:1;y+=R[0]*c*p;sx-=R[1]*0.4*c*p;cx-=(R[1]*0.6-0.1*(1-p))*c;hx-=R[2]*c;hy+=R[3]*c;cy+=R[4]*c*p;cz+=R[5]*c*p;
+    if(!GES.pierna&&GES.id){const Q=ACC_.cura.vuelta,g=GES.gira*6.28319,n=c*GES.lleva,v=Math.sin(g)*n,u=(1-Math.cos(g))*0.5*n;cy+=Q[0]*v;cz-=Q[1]*v;cx-=Q[2]*u;y+=Q[3]*u;}} // cada vuelta de venda la da con los hombros
   if(K.cambio||K.guardo){const C=K.cambio||K.guardo,[w,u]=_accCambio(C),de=ARMAS[C.de]?.ranura,a=ARMAS[C.a]?.ranura,P=ACC_.cambio.cuerpo,m=i=>w*lerp((P[de]||P.secundaria)[i],(P[a]||P.secundaria)[i],u);
     y+=m(0);cx+=m(1);cy+=m(2);cz+=m(3);hx+=m(4);hy+=m(5);const l=(m(6)+0)*q,e=m(7)*q;hips.position.x+=l;hips.rotation.y+=e;chest.rotation.y-=e*0.6;hips.rotation.z-=l*0.9;spine.rotation.z+=l*0.7;}
   if(A.cae>0.004){const d=ACC_.cae.dobla*A.cae*(1-(K.pk?K.pk.corre:0));sx-=0.5*d;cx-=0.5*d;hx+=0.25*d;} // al caer parado el tronco también recibe
