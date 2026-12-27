@@ -450,13 +450,16 @@ function pumayBaranda(e0,n0,e1,n1){const y=PY_F2,h=1.05,ac=C3(0xb4b2ac),g=C3(0xb
   B(0,L,0.13,y-0.02,y+0.14,"pygra",g);B(0,L,0.012,y+0.14,y+h,"glass",PYC.vidrio);B(0,L,0.045,y+h-0.02,y+h+0.06,"cromo",ac);
   const n=Math.max(1,Math.round(L/1.8));for(let i=0;i<=n;i++){const a=Math.min(L-0.02,L*i/n);B(a,a+0.02,0.02,y+0.14,y+h,"cromo",ac);}
   if(hz)pyCol(e0,n0-0.05,e1,n0+0.05,y,y+h+0.05);else pyCol(e0-0.05,n0,e0+0.05,n1,y,y+h+0.05);}
+// ventanales de la fachada que un tabique tapaba por detrás (se veían como paños crema, ciegos): [lado, línea, desde, hasta, abajo, arriba]
+const PY_LUZ=[["s",42.4,-50.5,-39.5,5.2,7.2]];
 // tabiques y frente de un local; los frentes a la calle ya están en la fachada (allí solo se pone el vidrio real)
 function pumayTabiques(L,piso){const [id,e0,n0,e1,n1,front,rubro]=L;if(rubro.startsWith("multi"))return;const alto=piso>1?(e0>=-61.7&&n0<85?PY_ALA-0.3:PY_TECHO-0.3)-piso:PY_LOSA-piso,y1=piso+alto,t=0.075,col=C3(0xe6e3dd);
   const calle={s:n0<=PY_S+0.01,n:n1>=PY_N-0.01,e:e1>=PY_E-0.01,w:e0<=PY_W+0.01};
   const lados={s:[e0,e1,n0],n:[e0,e1,n1],e:[n0,n1,e1],w:[n0,n1,e0]};
   for(const s of "snew"){if(calle[s])continue;const [a0,a1,c]=lados[s];
     if(s===front){pumayFrente(s,c,a0,a1,piso,y1,rubro,id,L[7]);continue;}
-    if(s==="s"||s==="n")pyBC("pint",a0,c-t,a1,c+t,piso,y1,col);else pyBC("pint",c-t,a0,c+t,a1,piso,y1,col);}
+    const P=(b0,b1,h0,h1)=>s==="s"||s==="n"?pyBC("pint",b0,c-t,b1,c+t,h0,h1,col):pyBC("pint",c-t,b0,c+t,b1,h0,h1,col),h=PY_LUZ.find(q=>q[0]===s&&Math.abs(q[1]-c)<0.01&&piso<q[4]&&q[5]<y1);
+    if(h){P(a0,h[2],piso,y1);P(h[3],a1,piso,y1);P(h[2],h[3],piso,h[4]);P(h[2],h[3],h[5],y1);}else P(a0,a1,piso,y1);}
 }
 // frente hacia el pasillo, como en las fotos: pilastras con zócalo de granito y negro arriba, dintel negro, letrero de caja de luz
 // del color de la tienda (en blanco), vitrina de piso a dintel con perfil de aluminio, tarima con productos, puerta de vidrio y cortina de tablillas
