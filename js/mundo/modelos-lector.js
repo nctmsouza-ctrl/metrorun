@@ -116,6 +116,6 @@ function conLOD(m){
     if(m.isInstancedMesh)for(let i=0;i<m.count;i++){m.getMatrixAt(i,M);d=Math.min(d,p.setFromMatrixPosition(M).applyMatrix4(m.matrixWorld).distanceTo(c));}
     else d=p.setFromMatrixPosition(m.matrixWorld).distanceTo(c)/m.matrixWorld.getMaxScaleOnAxis();
     const t=g.boundingSphere.radius*cam.projectionMatrix.elements[5]/Math.max(d,0.01),L=CONFIG.mundo.lodPantalla;
-    let k=0;while(k<G.length-1&&t<L[k]*(n>k?1.12:1))k++; // 12 % de holgura para volver a la completa: no parpadea en el límite
+    let k=0;while(k<G.length-1&&t<L[k]*(u.lodVeces||1)*(n>k?1.12:1))k++; // 12 % de holgura para volver a la completa: no parpadea en el límite
     if(!k&&G[1]&&u.espera?.(s))k=1;if(k!==n)m.geometry=G[k];};
   return m;}

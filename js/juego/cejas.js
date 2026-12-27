@@ -23,7 +23,7 @@ function cejasNacen(g,id){
     const q=az()*S;let i=0,hi=ar.length-1;while(i<hi){const e=i+hi>>1;ar[e]<q?i=e+1:hi=e;}
     const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const o=1-e-f,x=t.q[0]*o+t.q[1]*e+t.q[2]*f,y=t.h[0]*o+t.h[1]*e+t.h[2]*f;
     // mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)
-    const w=(Math.abs(x)-0.0105)/0.0455;if(w<-0.05||w>0.97)continue;
+    const w=(Math.abs(x)-0.0105)/0.0455;if(w<-0.05||w>(B.corta[id]??0.97))continue;
     const ce=1.4985+0.0115*w-(0.0085+0.0016*arco)*w*w+0.0022*arco*w,th=0.0046*fino*(1-0.6*w)*clamp((w+0.12)/0.16,0.3,1)*(0.45+0.55*clamp((1.1-w)/0.4,0,1)),di=(y-ce)/th;
     if(di<-1.1||di>0.5||az()<0.82*(1-clamp((w+0.05)/0.24,0,1)))continue; // nacen abajo y en medio; ralas junto a la nariz
     const p=t.p[0].clone().multiplyScalar(o).addScaledVector(t.p[1],e).addScaledVector(t.p[2],f),sx=Math.sign(p.x)||1,acu=suave(clamp(w/0.35,0,1)),cae=suave(clamp(w/0.55,0,1));

@@ -8,7 +8,7 @@ CONFIG.caras={
   bigote:{hebras:1500,medio:0.034,largo:[0.010,0.018],ancho:0.0028,alza:0.0032}, // hebras, hasta dónde llega a cada lado y medidas (m), cuánto se levanta de la piel
   nace:{hebras:900,hasta:0.011,largo:[0.004,0.009],ancho:0.00028}, // pelitos del nacimiento del pelo: cuántos, a cuánto del corte nacen los últimos, cuánto se meten bajo él y ancho (m)
   fleco:{de:["short02"],hebras:700,junta:7,mechon:0.005,alto:[1.533,1.572],largo:[0.012,0.028],ancho:0.0005}, // hebras sueltas del flequillo: en qué cortes, cuántas, de a cuántas se juntan y en qué ancho, a qué altura nacen y medidas (m)
-  cejas:{hebras:340,largo:[0.0055,0.0095],ancho:0.0008,hilos:0.016,alza:0.0008}, // hebras de las dos cejas, largo y ancho (m), qué trozo del dibujo de pelos toma cada una y cuánto se despegan de la piel
+  cejas:{corta:{renata:0.86,isidora:0.78,amaro:0.8,julieta:0.72,herminia:0.85},hebras:340,largo:[0.0055,0.0095],ancho:0.0008,hilos:0.016,alza:0.0008}, // corta: hasta qué parte del arco llegan (los niños, menos) · hebras de las dos cejas, largo y ancho (m), qué trozo del dibujo de pelos toma cada una y cuánto se despegan de la piel
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
   junta:0.92, // cuánto se cierran los labios en reposo
   pano:{sube:0.012,ancho:0.45,aire:0.007,cae:0.085,baja:0.007,ruedo:0.0024}, // pañuelo sobre la nariz: cuánto pasa de la punta (m), ancho de esa subida (rad), separación de la piel y hasta qué distancia del borde va pegado (más abajo cuelga suelto) · baja: cuánto cae el borde en los pómulos · ruedo: grueso del doblez del borde
@@ -94,15 +94,15 @@ CONFIG.caras={
   de:Object.fromEntries(Object.entries({
     // PM-01 y los que se rescatan
     eladio:     ["m",76, 1.16, 4.0, 2.0,-1.0,-0.5,-1.0, 3.0,-1.6,-0.2,0.86, 1.8, 1.50,-0.6,0.30,0.9,"b9b4aa"],
-    norma:      ["f",63, 1.10, 1.0, 0.4, 2.5,-0.5, 2.5,-1.0,-0.6, 0.0,0.93, 1.2, 0.60, 1.2,0,0.4,"5a4034"],
-    sonia:      ["f",52, 1.12, 0.5, 0.0, 1.0, 0.0, 3.0, 0.0, 0.4, 0.4,0.96, 0.0, 0.85, 0.8,0,0.3,"1b1512"],
-    moises:     ["m",41, 1.18, 1.5, 0.6, 3.0, 0.5, 1.5, 1.0, 0.4, 0.0,0.94, 0.6, 1.30,-0.2,0.60,0.1,"1c1512"],
-    herminia:   ["f",81, 1.18, 1.5, 0.0, 1.0,-1.5, 2.5,-1.0,-1.6, 0.2,0.88, 1.6, 0.50, 0.6,0,0.9,"c4beb4"],
-    cristian:   ["m",35, 1.04, 2.0, 1.2,-0.5, 0.5, 0.5, 2.0, 0.2,-0.2,0.98, 0.2, 1.15, 0.0,0.55,0,"1d1512"],
-    renata:     ["f",12, 0.95, 0.0, 0.0,-1.5,-0.5, 0.0, 0.0, 0.4, 0.2,1.06,-0.3, 0.85, 0.4,0,0.1,"1f1511"],
-    isidora:    ["f",10, 0.95, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.06, 0.0, 0.70, 0.4,0,0.3,"2a1b14"],
-    amaro:      ["m",10, 1.00, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.06, 0.0, 0.75, 0.2,0,0.2,"1a1310"],
-    julieta:    ["f",10, 0.95, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.08, 0.0, 0.60, 0.4,0,0,"3a271b"],
+    norma:      ["f",63, 1.10, 1.0, 0.4, 2.5,-0.5, 2.5,-1.0,-0.6, 0.0,0.93, 1.2, 0.42, 1.7,0,0.4,"5a4034"],
+    sonia:      ["f",52, 1.12, 0.5, 0.0, 1.0, 0.0, 3.0, 0.0, 0.4, 0.4,0.96, 0.0, 0.70, -0.2,0,0.3,"1b1512"],
+    moises:     ["m",41, 1.18, 1.5, 0.6, 3.0, 0.5, 1.5, 1.0, 0.4, 0.0,0.94, 0.6, 1.45, -0.7,0.60,0.1,"1c1512"],
+    herminia:   ["f",81, 1.18, 1.5, 0.0, 1.0,-1.5, 2.5,-1.0,-1.6, 0.2,0.88, 1.6, 0.34, 0.3,0,0.9,"c4beb4"],
+    cristian:   ["m",35, 1.04, 2.0, 1.2,-0.5, 0.5, 0.5, 2.0, 0.2,-0.2,0.98, 0.2, 1.00, -1.0,0.55,0,"1d1512"],
+    renata:     ["f",12, 0.95, 0.0, 0.0,-1.5,-0.5, 0.0, 0.0, 0.4, 0.2,1.06,-0.3, 0.60, -0.3,0,0.1,"4a3427"],
+    isidora:    ["f",10, 0.95, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.06, 0.0, 0.42, 0.9,0,0.3,"57402f"],
+    amaro:      ["m",10, 1.00, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.06, 0.0, 0.50, -0.2,0,0.2,"483326"],
+    julieta:    ["f",10, 0.95, 0.0, 0.0, 0.0,-0.5, 0.0, 0.0, 0.4, 0.2,1.08, 0.0, 0.34, 1.0,0,0,"664a36"],
     catalina:   ["f",46, 1.22, 0.5,-1.0, 1.0, 0.5, 2.5, 0.0, 2.2, 0.8,1.04,-0.4, 1.00, 0.8,0,0.15,"17100d"],
     nacho:      ["m",29, 1.10, 1.0, 1.5,-1.0,-0.5, 0.5, 2.0, 0.4, 0.0,1.03, 0.3, 1.45, 0.0,0.45,0.1,"15110f"],
     washington: ["m",63, 1.24, 4.0, 2.5, 1.5, 0.5,-1.5, 4.0,-0.8,-0.6,0.90, 1.4, 1.30,-0.6,0.4,0.5,"77736e"],
