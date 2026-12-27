@@ -44,8 +44,8 @@ function correaGeo(K,id){
   // pesos: los de la ropa que tiene debajo, alisados
   let W=suelta.map(p=>{let r=null,v=1e9;for(const q of C){const f=(q[0]-p[0])**2+(q[1]-p[1])**2;if(f<v){v=f;r=q[2];}}return r;});
   for(let v=0;v<4;v++)W=W.map((w,i)=>w.map((x,j)=>(W[(i+n-1)%n][j]+2*x+W[(i+1)%n][j])/4));
-  const pe=puesta.map((p,i)=>i>=N1?1:Math.max(0,1-i/12,1-(N1-1-i)/12)); // las puntas van con el arma, que cuelga del pecho
-  const SI=[],SW=[],UV=[],IX=[];for(let i=0;i<=n;i++){const w=W[i%n],e2=Math.min(1,pe[i%n]*1.3);for(let j=0;j<3;j++){SI.push(0,1,2,0);SW.push(w[0]*(1-e2),w[1]*(1-e2),w[2]*(1-e2)+e2,0);UV.push(j/2,i/3);}}
+  const pe=puesta.map((p,i)=>i>=N1?1:Math.max(0,1-i/12,1-(N1-1-i)/12)); // las puntas van con el arma: el hueso K.fusilH, que cuelga del pecho y mueve fusilCuelga
+  const SI=[],SW=[],UV=[],IX=[];for(let i=0;i<=n;i++){const w=W[i%n],e2=Math.min(1,pe[i%n]*1.3);for(let j=0;j<3;j++){SI.push(0,1,2,3);SW.push(w[0]*(1-e2),w[1]*(1-e2),w[2]*(1-e2),e2);UV.push(j/2,i/3);}}
   for(let i=0;i<n;i++)for(let j=0;j<2;j++){const a=i*3+j,q=a+3;IX.push(a,a+1,q,q,a+1,q+1);}
   return _COR[c]={P0,P1,SI,SW,UV,IX};
 }
@@ -66,7 +66,8 @@ function correaPone(K,id,cuelga,ve){
   if(!R){
     const G=correaGeo(K,id);if(!G)return;
     const g=new THREE.BufferGeometry(),v=cuelga?1:0;g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(v?G.P1:G.P0),3));g.setAttribute("uv",new THREE.Float32BufferAttribute(G.UV,2));g.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(G.SI,4));g.setAttribute("skinWeight",new THREE.Float32BufferAttribute(G.SW,4));g.setIndex(G.IX);g.computeVertexNormals();
-    const m=new THREE.SkinnedMesh(g,correaMat()),gr=PR.grupos(K);m.bind(new THREE.Skeleton(COR_H.map(h=>gr[h]),COR_H.map(h=>new THREE.Matrix4().makeTranslation(-PR.ORI[h][0],-PR.ORI[h][1],-PR.ORI[h][2]))),new THREE.Matrix4());
+    const m=new THREE.SkinnedMesh(g,correaMat()),gr=PR.grupos(K);const H=K.fusilH||(K.fusilH=new THREE.Object3D());K.chest.add(H);
+    m.bind(new THREE.Skeleton([...COR_H.map(h=>gr[h]),H],[...COR_H,"chest"].map(h=>new THREE.Matrix4().makeTranslation(-PR.ORI[h][0],-PR.ORI[h][1],-PR.ORI[h][2]))),new THREE.Matrix4());
     m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(m);R=K.correa={de,m,G,v,va:v};
   }
   R.m.visible=ve;const meta=cuelga?1:0;
