@@ -175,6 +175,16 @@ function alzaArma(K,w){
   _esQ[2].setFromUnitVectors(d,n);const a=2*Math.acos(Math.min(1,_esQ[2].w));_esQ[3].identity().slerp(_esQ[2],w*Math.min(1,ALZ_.quiebra/Math.max(a,1e-3)));
   A.wr.quaternion.premultiply(P).premultiply(_esQ[3]).premultiply(P.invert());A.wr.updateMatrixWorld(true);
 }
+// ya sin apoyarse, la izquierda va al guardamano del arma larga: si no, colgaba hasta quedar de pie
+function alzaToma(K,k){
+  const g=K.gunM,A=K.arma&&ARMAS3D.agarre(K.arma);if(k<=0||!A||!A.c||!g||!g.visible||!K.agI||ARMAS[K.arma]?.ranura!=="principal")return;
+  const T=AGARRE.TOMAS[A.tomas||"guardamano"],i=Math.min(K.tomaI||0,T.length-1);MANOS.calzaI(K,i);K.player.updateMatrixWorld(true);
+  const q=g.getWorldQuaternion(_esQ[4]).multiply(T[i]),h=_esV[5].copy(K.agI).multiplyScalar(K.alto||1).applyQuaternion(q),S=K.armL.sh.getWorldPosition(_esV[4]),W=_esV[6];let d=9;
+  for(let z=0;z<=ALZ_.corre&&d>0.45;z+=0.02)d=W.set(A.c[0],A.c[1],A.c[2]+z).applyMatrix4(g.matrixWorld).sub(h).distanceTo(S); // si el guardamano queda lejos, la toma más atrás
+  tirAlcanza(K,-1,W,q,[0.8,-0.6,0.2],k*(1-suave((d-0.47)/0.1)));
+}
+// lo que haya quedado bajo el suelo después de frenar los giros, sale
+function alzaSaca(K,sale){K.player.updateMatrixWorld(true);const f=(K.player.position.y-cuerpoBajo(K))/(K.alto||1);if(f>0.02)K.hips.position.y+=(f-0.02)*sale;}
 // carga el peso en la mano: la cintura se ladea hasta que el hombro izquierdo le alcanza
 function alzaCarga(K,W,m){
   const S=K.spine.getWorldPosition(_esV[0]),a=K.armL.sh.getWorldPosition(_esV[4]),falta=a.distanceTo(W)-ALZ_.espalda.brazo;if(falta<=0)return;
@@ -189,7 +199,7 @@ function alzaPone(s,K,dt){
   {const L=K.legR,w=suave((u-0.08)/0.2)*sale;L.an.quaternion.slerp(L.kn.getWorldQuaternion(_esQ[1]).invert().multiply(_esQ[2].setFromAxisAngle(TIR_Y,yaw)),w);L.an.updateMatrixWorld(true);}
   {const f=(K.player.position.y-cuerpoBajo(K))/(K.alto||1);K.hips.position.y+=f*(f>0?suave(u/0.05):suave(u/0.1))*sale;} // enterrado no queda ni un momento; de lo que flota baja de a poco
   // la mano izquierda al suelo: atrás si estaba de espaldas, adelante si estaba boca abajo
-  const fin=atras?ALZ_.espalda.suelta:0.5,m=suave(u/0.12)*(1-suave((u-fin)/0.16));const arma=suave(u/0.2)*sale;if(m<=0){alzaArma(K,arma);tirFrena(K,dt);return;}
+  const fin=atras?ALZ_.espalda.suelta:0.5,m=suave(u/0.12)*(1-suave((u-fin)/0.16));const arma=suave(u/0.2)*sale;if(m<=0){alzaArma(K,arma);alzaToma(K,suave((u-fin-0.14)/ALZ_.toma));tirFrena(K,dt);alzaSaca(K,suave(u/0.1)*sale);return;}
   if(A.de===undefined)A.de=atras?ALZ_.mano[1]:ALZ_.mano[2];
   K.player.updateMatrixWorld(true);const h=K.hips.getWorldPosition(_esV[5]),fx=-Math.sin(yaw),fz=-Math.cos(yaw),W=_esV[6].set(h.x+fx*A.de+fz*ALZ_.mano[0],K.player.position.y+TIR_.muneca,h.z+fz*A.de-fx*ALZ_.mano[0]);
   for(let i=0;i<2;i++)alzaCarga(K,W,m);
@@ -197,4 +207,5 @@ function alzaPone(s,K,dt){
   const lejos=W.distanceTo(K.armL.sh.getWorldPosition(_esV[4])),k=m*(1-suave((lejos-0.46)/0.12));
   if(k>0){tirAlcanza(K,-1,W,tirPlana(_esQ[4],_esV[3].set(fx+fz*0.4,0,fz-fx*0.4),-1),[0.8,-0.3,0.3],k);MANOS.pide(K,-1,"palma",k);}
   tirFrena(K,dt); // ningún brazo da un latigazo al buscar o dejar el suelo
+  alzaSaca(K,suave(u/0.1)*sale);
 }

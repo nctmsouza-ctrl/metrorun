@@ -9,6 +9,7 @@ CONFIG.caras={
   nace:{hebras:900,hasta:0.011,largo:[0.004,0.009],ancho:0.00028}, // pelitos del nacimiento del pelo: cuántos, a cuánto del corte nacen los últimos, cuánto se meten bajo él y ancho (m)
   fleco:{de:["short02"],hebras:700,junta:7,mechon:0.005,alto:[1.533,1.572],largo:[0.012,0.028],ancho:0.0005}, // hebras sueltas del flequillo: en qué cortes, cuántas, de a cuántas se juntan y en qué ancho, a qué altura nacen y medidas (m)
   cejas:{hebras:520,largo:[0.0055,0.0100],ancho:0.00036,alza:0.0007}, // hebras de las dos cejas, largo y ancho (m) y cuánto se despegan de la piel
+  pestanas:{hebras:30,largo:1,ancho:0.0004,raiz:0.07,tramos:10}, // hebras por ojo, largo (1: toda la lámina, unos 6 mm), ancho en la raíz (m) y alto de la línea oscura
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
   junta:0.92, // cuánto se cierran los labios en reposo
   pano:{sube:0.012,ancho:0.45,aire:0.007,cae:0.085,baja:0.007,ruedo:0.0024}, // pañuelo sobre la nariz: cuánto pasa de la punta (m), ancho de esa subida (rad), separación de la piel y hasta qué distancia del borde va pegado (más abajo cuelga suelto) · baja: cuánto cae el borde en los pómulos · ruedo: grueso del doblez del borde

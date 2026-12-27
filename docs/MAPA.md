@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 187 KB, 1648 líneas
+## js/config.js — 188 KB, 1649 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -50,7 +50,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 29 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 18 KB, 160 líneas
+## js/config-caras.js — 18 KB, 161 líneas
 _cabezas de cabeza.js: con ?sincabezas en la dirección se ven las de antes. Si se toca su material, pasar la ci_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -349,7 +349,11 @@ _toro de fierro negro sobre su pedestal, de 2,3 m de largo_
 _al patio: ventanas de fierro, tres puertas de tabla (la del medio, abierta) y un arco tapiado_
 `BBC:10` `bibliotecaConstruir:11` `bbFuera:15` `bbVentanaRecta:38` `bbLejos:42`
 
-## js/mundo/maipu-biblioteca-interior.js — 12 KB, 78 líneas
+## js/mundo/maipu-biblioteca-mural.js — 5 KB, 33 líneas
+_una pincelada: polígono de borde irregular. lados por vuelta, y cada una un pelo delante de la anterior_
+`bbMural:5`
+
+## js/mundo/maipu-biblioteca-interior.js — 11 KB, 76 líneas
 _un libro parado o acostado_
 `bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
 
@@ -905,7 +909,7 @@ _el guante terminaba justo en la manga: con las de boca ancha (atleta) quedaba u
 _los dedos cerrados hasta tocar la barra del asa: una vez por bulto y toma. Con la mano de sesgo el índice qued_
 `CARGA:6` `_cargaTomas:11` `_cargaDedos:17` `cargarBulto:27` `cargaSuelta:35` `_cargaPlomo:37` `_cargaMano:46` `_cargaPose:59` `poseBulto:69` `poseBultoFP:78` `cargaMide:91`
 
-## js/juego/contextura.js — 4 KB, 38 líneas
+## js/juego/contextura.js — 4 KB, 39 líneas
 _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y otra_
 `_ctxPerfil:8` `contexturaPone:15`
 
@@ -941,6 +945,10 @@ _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nu
 ## js/juego/cejas.js — 10 KB, 95 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
 `cejasNacen:5` `peloSuma:40` `nacimientoPelos:47` `peloLleno:70` `flequilloPelos:76`
+
+## js/juego/pestanas.js — 5 KB, 39 líneas
+_el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
+`pestanasNacen:5`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -1123,7 +1131,7 @@ _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
 `DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `impacto:222` `updVuelo:234` `encarar:282` `dispararArma:293` `disparar:327` `K_ALZA:352` `armasEntrada:354` `pintaMarcas:373` `updArmas:387` `jefeSuelta:417` `sueltaMunicion:422`
 
-## js/juego/cuerpo-cuerpo.js — 12 KB, 123 líneas
+## js/juego/cuerpo-cuerpo.js — 12 KB, 124 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
 `PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:69` `PEGV:79` `golpeFP:80` `LANZA_:97` `lanzaEn:98` `lanzaCarga:103` `lanzaU:104` `lanzaTP:106` `lanzaCadera:112` `golpeTP:113`
 
@@ -1183,9 +1191,9 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
-## js/juego/personajes-escala.js — 20 KB, 201 líneas
+## js/juego/personajes-escala.js — 21 KB, 212 líneas
 _la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuer_
-`escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `manosOjo:73` `escalaFP:82` `_manoFP:97` `caidoFP:105` `reanimaFP:119` `cuerpoFoto:136` `cuerpoDesde:140` `alzaAnda:147` `alzaPose:154` `alzaPiernas:161` `alzaFrena:166` `alzaArma:171` `alzaCarga:179` `alzaPone:184`
+`escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `manosOjo:73` `escalaFP:82` `_manoFP:97` `caidoFP:105` `reanimaFP:119` `cuerpoFoto:136` `cuerpoDesde:140` `alzaAnda:147` `alzaPose:154` `alzaPiernas:161` `alzaFrena:166` `alzaArma:171` `alzaToma:179` `alzaSaca:187` `alzaCarga:189` `alzaPone:194`
 
 ## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
@@ -1872,6 +1880,10 @@ _un palo entre dos puntos_
 ## js/juego/pendientes-muebles.js — 12 KB, 88 líneas
 _varias geometrías ya puestas en su lugar, en una sola. uv(x, y, z): de qué parte del dibujo sale cada punto; s_
 `pmJunta:6` `PM_BUZ:17` `PM_GENTE:18` `pmBuzones:19` `pmSaca:54` `pmPoste:72`
+
+## js/juego/pendientes-mesas.js — 18 KB, 91 líneas
+_cubierta de esquinas redondas, con su dibujo entero arriba_
+`pnCubierta:6` `pnParvulo:14` `pnCarro:42` `pnTecnico:60`
 
 ## js/juego/pendientes-vista.js — 12 KB, 138 líneas
 _un mueble de los del juego, o los hechos aquí_

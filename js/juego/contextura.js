@@ -32,6 +32,7 @@ function contexturaPone(g,P,M,C,tipos={}){
     o[i*3]=X/T;o[i*3+1]=Y/T;o[i*3+2]=Z/T;
     const nz=N.getZ(i),a=(N.getX(i)+gx*nz)/(ex/T),b=N.getY(i)+gy*nz,c=nz/(ez/T),m=Math.hypot(a,b,c)||1;q[i*3]=a/m;q[i*3+1]=b/m;q[i*3+2]=c/m;
   }
+  if(C.cab!==1)for(const k of ["cvPar","cvBoca"]){const a=g.attributes[k];if(a)for(let i=0;i<a.array.length;i++)a.array[i]*=C.cab;} // el párpado y la mandíbula se mueven a la medida de la cabeza: sin esto los niños no cerraban los ojos
   g.setAttribute("position",new THREE.BufferAttribute(o,3));g.setAttribute("normal",new THREE.BufferAttribute(q,3));
   return {...M,sh:M.sh+C.hom,lg:M.lg+lg,alto:C.alto,panza:C.panza,hom:Math.max(0,C.hom)+C.panza*0.3};
 }
