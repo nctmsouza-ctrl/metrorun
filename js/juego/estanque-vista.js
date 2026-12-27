@@ -137,7 +137,7 @@ function evUsar(que,dato){
   if(r===null){
     const w=e.trabajos.get(j.id);
     minijuegoAbrir(w.juego,evTitulo(que),k=>mjTecla(w.juego,k),()=>e.trabajos.delete(j.id),"estanque");
-  }else if(typeof r==="string")toast(EV_NO[r],"#ffb347");
+  }else if(typeof r==="string")toast(EV_NO[r],"#ffb347",true);
   else{estanqueRuido(r);evContar(r);}
 }
 function evBitacora(){
@@ -150,7 +150,7 @@ function evPremio(){
   const P=EQ_.premio,b=enMano();if(!b)return;
   const id=darUna(b,P.armas),L=[...darBotin(b,P.da),...darBotin(b,EQ_.destino[EV.e.destino]?.da||{}),...darBotin(b,tirarBotin(P.tabla,P.tiradas,simRnd))];
   if(id&&id!=="lleno")L.unshift(ARMAS[id].nombre);
-  if(!L.length){toast("NO TE CABE NADA · DEJA ALGO Y VUELVE","#ffb347");return;}
+  if(!L.length){toast("NO TE CABE NADA · DEJA ALGO Y VUELVE","#ffb347",true);return;}
   EV.e.premio=true;recogido(L);sfx("recoge");estanqueGuardar();
 }
 {
@@ -177,17 +177,18 @@ function estanqueEmpezar(){
 }
 
 /* ---- contar lo que pasó ---- */
+const evAqui=()=>enPozo(st.x,st.z,14)&&escenas.current==="superficie"; // con compañeros, los avisos también le llegan a quien está lejos
 function evContar(L){
   for(const ev of L){
     if(camSuceso(ev))continue;const mio=aguaSuceso(ev);if(mio&&ev.t!=="revienta"&&ev.t!=="compuerta")continue;
     if(ev.t==="compuerta"){toast("LA COMPUERTA CRUJE · EL AGUA CAMBIA DE PISCINA","#83ffd7");sfxEn("cruje",EV_P[ev.cual]||EV_P.compuertaA,50,1.2);sfxEn("chapoteo",EV_P[ev.cual]||EV_P.compuertaA,50,1.2);}
     else if(ev.t==="sello"){toast("SELLO DE LA BOMBA","#9dffc9");sfx("recoge");estanqueGuardar();}
-    else if(ev.t==="carga"){toast("RODETE · LLÉVALO A LA BOMBA DE LA PISCINA A","#e8dcc0");sfx("recoge");}
+    else if(ev.t==="carga"){toast("RODETE · LLÉVALO A LA BOMBA DE LA PISCINA A","#e8dcc0",true);sfx("recoge");}
     else if(ev.t==="armada"){radio("BOMBA ARMADA · LA PARTIDA ESTÁ EN EL PILAR DE LA B","Bomba armada. La palanca está en el pilar de la B, a unos metros de él. No vayan a...","#83ffd7");sfx("interact");estanqueGuardar();}
-    else if(ev.t==="falla"){toast("SE TE ZAFÓ · EL GOLPE SE OYÓ ARRIBA","#ff8a5a");sfx("plaf");}
-    else if(ev.t==="corta")toast("LO DEJASTE A MEDIAS","#ffb347");
-    else if(ev.t==="revienta"){toast((ev.mal?"DESPERTÓ Y SE SOLTÓ":"LA PRESIÓN LO ARRANCÓ: ÉL ERA EL TAPÓN")+" · QUÉDATE ARRIBA DEL AGUA","#ff7a5a",true);for(const k of ["boom","chapoteo"])sfxEn(k,evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo),80,1.4);}
-    else if(ev.t==="apagada")toast("LA BOMBA SE CORTÓ · PUEDES PARTIRLA DE NUEVO","#e8dcc0");
+    else if(ev.t==="falla"){toast("SE TE ZAFÓ · EL GOLPE SE OYÓ ARRIBA","#ff8a5a",true);sfx("plaf");}
+    else if(ev.t==="corta")toast(estanqueCorre(EV.e)?"LA BOMBA YA PARTIÓ":"LO DEJASTE A MEDIAS","#ffb347",true);
+    else if(ev.t==="revienta"){toast((ev.mal?"DESPERTÓ Y SE SOLTÓ":"LA PRESIÓN LO ARRANCÓ: ÉL ERA EL TAPÓN")+(evAqui()?" · QUÉDATE ARRIBA DEL AGUA":" · ESTÁ EN LA CÁMARA 3"),"#ff7a5a",true);for(const k of ["boom","chapoteo"])sfxEn(k,evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo),80,1.4);}
+    else if(ev.t==="apagada")toast("LA BOMBA SE CORTÓ · PUEDES PARTIRLA DE NUEVO","#e8dcc0",true);
     else if(ev.t==="andando"){
       sfxEn("tapa",evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo),80,1.2);toast("LA PRESIÓN PEGÓ LA TAPA · PM-01 TIENE AGUA","#83ffd7",true);
       rubenDice("bo_fin",true);if(CON.p.fase===CON_FASE.hecha)viaPasable();

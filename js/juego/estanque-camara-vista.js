@@ -158,12 +158,12 @@ function camSuceso(ev){
     case"llego":toast("EL GANCHO LLEGÓ · HAY QUE ENGANCHAR LA TAPA, EN EL PILAR","#83ffd7",true);camOye("clang",CAMV.gancho.position,0.8);return true;
     case"engancha":toast("ENGANCHADA · A LA BOTONERA, EN LA SALA CENTRAL","#9dffc9",true);camOye("cadena",CAMV.gancho.position,1.4);return true;
     case"sobre":toast("CUELGA FRENTE AL DESAGÜE · CALMEN LA CORRIENTE CON UN VOLANTE Y BÁJENLA","#83ffd7",true);return true;
-    case"fuerte":if(e.at.has(camYo())||e.at.has(0))toast("LA CORRIENTE NO DEJA BAJARLA · GIRA UN VOLANTE PRIMERO","#ffb347");return true;
+    case"fuerte":if(e.at.has(camYo())||e.at.has(0))toast("LA CORRIENTE NO DEJA BAJARLA · GIRA UN VOLANTE PRIMERO","#ffb347",true);return true;
     case"azota":CAMV.golpe=1;camOye("martillazo",D,1.5);camOye("clang",D,1.8);puff(D.x,D.y+0.4,D.z-0.5,24,CAM_AGUA[1],5,4,9,0.6);st.shake=Math.max(st.shake,0.35);toast("LA CORRIENTE LA ESTRELLÓ CONTRA EL MURO · CALMEN EL AGUA","#ff7a5a",true);return true;
     case"calza":camOye("clang",D,2);camOye("tapa",D,1.6);puff(D.x,D.y,D.z-0.4,20,CAM_AGUA[1],4,3,9,0.6);st.shake=Math.max(st.shake,0.3);toast("CALZÓ · NO SUELTEN LA BOTONERA HASTA QUE EL AGUA LA PEGUE","#ffe2a8",true);return true;
     case"frase":rubenDice("ag_aguanta2",true);return true;
     case"ceba":toast(e.paso>=3?"SE VACIÓ Y LA TAPA SE DESPEGÓ · LA BOMBA CEBA DE NUEVO":"SE VACIÓ · LA BOMBA CEBA DE NUEVO","#ffb347",true);return true;
-    case"ahogo":if(!enRed)hurt(ev.dano);if(ev.hoyo){st.shake=Math.max(st.shake,0.4);camOye("plaf",D,1);toast("EL DESAGÜE TE CHUPÓ CONTRA EL MURO · ALÉJATE DEL REMOLINO","#ff5060");}else toast("LA CORRIENTE TE LLEVA A LA ESCALERA","#ffb347");return true;
+    case"ahogo":if(!enRed)hurt(ev.dano);if(ev.hoyo){st.shake=Math.max(st.shake,0.4);camOye("plaf",D,1);toast("EL DESAGÜE TE CHUPÓ CONTRA EL MURO · ALÉJATE DEL REMOLINO","#ff5060",true);}else toast("LA CORRIENTE TE LLEVA A LA ESCALERA","#ffb347");return true;
   }
   return false;
 }
