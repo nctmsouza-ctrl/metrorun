@@ -96,7 +96,7 @@ function cabezaPanuelo(g,id){
       // G entre casillas, para que la tela no quede a escalones
       const en=(i,G)=>{const a=(Math.atan2(P[i*3],P[i*3+2])/6.2832+0.5)*NA-0.5+NA,h=clamp((P[i*3+1]-y0)/0.005-0.5,0,NB-1.001),k=Math.floor(a),v=h|0,p=a-k,q=h-v;let m=0,n=0;for(const [e,f,w] of [[0,0,(1-p)*(1-q)],[1,0,p*(1-q)],[0,1,(1-p)*q],[1,1,p*q]]){const x=G[(k+e)%NA+(v+f)*NA];if(x){m+=x*w;n+=w;}}return n?m/n:0;};
       for(const i of V){const c=cas(i),z=P[i*3+2];if(!c||z>0.02)continue;const o=_ctxS(0.016,0.003,bor(ang(i))-P[i*3+1]),r0=en(i,G),r=lerp(r0,en(i,B)||r0,o);if(!r)continue; // el borde se recoge contra la cara: seguía derecho y quedaba como un tubo delante de la nariz
-        /*fo: 1 el revés de la tela, que va más pegado a la piel*/const fo=1-de.get(i).d,d=r+lerp(PA.aire,0.0025,o)*(1-0.7*fo)-c[2],h=_ctxS(b[1]-PA.cae,b[1]-PA.cae+0.04,P[i*3+1]),e=(d>0?d:d*h)*_ctxS(0.02,-0.03,z),f=(c[2]+e)/c[2];P[i*3]*=f;P[i*3+2]*=f;}}
+        /*fo: 1 el revés de la tela, que va metido en la piel, para que no asome*/const fo=1-de.get(i).d,d=r+lerp(PA.aire,0.0025,o)*(1-fo)-0.003*fo-c[2],h=_ctxS(b[1]-PA.cae,b[1]-PA.cae+0.04,P[i*3+1]),e=(d>0?d:d*h)*_ctxS(0.02,-0.03,z),f=(c[2]+e)/c[2];P[i*3]*=f;P[i*3+2]*=f;}}
     (u.panos||(u.panos=[])).push(V);
     {let m=-9;for(const i of V)if(Math.abs(P[i*3])<0.025&&P[i*3+2]>0.08)m=Math.max(m,P[i*3+1]);if(m>-9)(u.nudos||(u.nudos=[])).push([0,m-0.02,b[2]-0.022]);} // la pelota de la nuca: gorroFino le da forma de nudo
     // bajo el nudo quedaba un hueco: el borde de la vuelta de abajo sube hasta taparlo
