@@ -138,7 +138,7 @@ const CONFIG = {
     // recargando: remata: s que sigue arriba al terminar · busca: rad que sube el cañón mientras la mano trae lo nuevo · muestra: rad que la ladea para ver por dónde carga · arma: cuánto acusa cada tirón · cuánto baja, se inclina y mira el arma; ladea y gira hacia la mano que busca. hunde, dobla, tuerce: tirón de cada paso [saca, mete, cierra]
     recarga: { remata: 0.36, busca: 0.16, muestra: 0.3, arma: 0.9, baja: 0.03, inclina: 0.14, mira: 0.34, ladea: 0.1, gira: 0.16, hunde: [0.008, 0.028, 0.012], dobla: [0.02, 0.05, 0.02], tuerce: [0.05, -0.05, -0.1] },
     // curándose: baja (m); se inclina, baja la cara, la ladea, gira y ladea el tronco (rad). pierna: se clava el inyector en el muslo izquierdo · tiron: lo que acusa el pinchazo [baja, dobla]
-    cura: { brazo: [0.03, 0.12, 0.45, -0.16, -0.12, 0], pierna: [0.07, 0.34, 0.55, 0.3, 0.1, 0.12], tiron: [0.045, 0.09] },
+    cura: { brazo: [0.08, 0.24, 0.42, -0.2, -0.08, 0.03], vuelta: [0.17, 0.07, 0.05, 0.02], aprieta: [0.03, 0.1], pierna: [0.07, 0.34, 0.55, 0.3, 0.1, 0.12], tiron: [0.045, 0.09] },
     // lanzar, por momento (0 a 1: queda en 0,27 mientras apunta y la mano se abre en 0,59). vuelve: desde cuándo se relaja
     // brazos: [momento, derecho: alza, codo, abre · izquierdo: alza, codo, abre · pecho: giro, dobla · cara] · cadera: [momento, giro, adelante (m), baja (m)]
     lanza: { vuelve: 0.76, carga: [0.34, 0.5, 3.6], mece: [0.13, 0.05, 0.025, 0.07], // apuntando: hasta qué momento sigue cargando, en cuántos s y qué tan seguido se mece · mece: cadera (giro en rad, adelante y abajo en m) y tronco (rad)
@@ -175,7 +175,8 @@ const CONFIG = {
       voltea: { parte: [0.1, -0.15, 0.25, 0.35], cae: [0.55, 0.35, 0.7, 0.75], hombro: [0.9, 0.6, 0, 0.4] } },
     // caída: desde qué rapidez (m/s) cuenta y cuánto más es la más fuerte · dobla: rad que se va adelante el tronco por cada unidad de hondo · hondo, sube y arma: de la suave a la fuerte
     /* reanima: anda, corre: m/s hasta el caído, y lejos: m desde donde corre · mira: m desde donde va mirando el camino · parte, frena: m/s² · gira: qué tan rápido se da vuelta */
-    reanima: { mira: 0.9, anda: 2.2, corre: 3.6, lejos: 1.2, parte: 14, frena: 7, gira: 9 },
+    reanima: { mira: 0.9, anda: 2.2, corre: 3.6, lejos: 1.2, parte: 14, frena: 7, gira: 9, tronco: [0.33, 0.2], baja: 1.4,
+      escucha: { cada: 2.9, dura: 0.95, pasa: 0.26, cuello: 0.27, apoya: 0.42, alza: 0.3, dobla: 0.2, gira: 0.4, ladea: 0.3, cara: 0.75 } }, // tronco: rad doblado y cuánto más en cada empujón · baja: lo que baja la cadera (en 1/22 de pierna) · escucha: cada cuántos s deja de empujar para buscarle el pulso y ver si respira, cuánto dura, m de la mano al cuello y cuánto baja por cada uno, y rad del tronco y la cara (alza: la levanta, para que el pelo no le caiga encima)
     cae: { canon: 1, desde: 5, hasta: 11, hondo: [0.6, 1.3], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
       corriendo: { caida: 1.5, hondo: 0.085, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
   },

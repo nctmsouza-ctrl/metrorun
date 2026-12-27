@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 177 KB, 1590 líneas
+## js/config.js — 177 KB, 1591 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 11 KB, 84 líneas
+## js/config-volver.js — 12 KB, 87 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -28,7 +28,7 @@ _números de cada modo_
 
 ## js/config-encargos.js — 7 KB, 61 líneas
 
-## js/config-gestos.js — 15 KB, 157 líneas
+## js/config-gestos.js — 16 KB, 159 líneas
 _por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodilla contraria_
 
 ## js/config-gente.js — 4 KB, 63 líneas
@@ -53,7 +53,7 @@ _cabezas de cabeza.js: con ?sincabezas en la dirección se ven las de antes. Si 
 ## js/config-voces.js — 2 KB, 22 líneas
 _la voz grabada (modelos/voces/, no va en el repositorio). false: solo texto, y la boca y los gestos siguen igu_
 
-## js/config-primera.js — 7 KB, 65 líneas
+## js/config-primera.js — 8 KB, 65 líneas
 _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto s_
 
 ## js/config-ambiente.js — 1 KB, 26 líneas
@@ -897,9 +897,9 @@ _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza 
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 `CABEZA:8` `CABEZA_BAJA:9` `CABEZA_TIPO:10` `cabezaAbre:12` `CABEZA_PIEL:18` `cabezaPide:19` `cabezaPiel:26` `cabezaRasgos:29` `cabezaForma:34` `cabezaJunta:48` `cabezaAros:60` `cabezaPanuelo:68` `cabezaPone:106` `cabezaRef:142` `cabezaCierra:144` `cabezaRaices:152` `cabezaDe:159` `CAB_V:160` `cabezaParte:229` `cabezaMat:235` `cabezaViste:257`
 
-## js/juego/cortes.js — 38 KB, 237 líneas
+## js/juego/cortes.js — 41 KB, 268 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroFino:77` `corteGorro:154` `COLETA:183` `coletaViste:184` `CORTE_FLECO:189` `cortePone:190`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `CAP:77` `capuchaBusca:78` `capuchaAlisa:84` `capuchaCinta:92` `capuchaCose:99` `gorroFino:106` `corteGorro:185` `COLETA:214` `coletaViste:215` `CORTE_FLECO:220` `cortePone:221`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -957,9 +957,9 @@ _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · 
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
 `RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `ragLimpia:18` `ragEmpieza:19` `ragChoca:31` `ragUne:39` `ragPaso:40` `ragMarco:55` `ragHuesos:57` `ragCuerpo:77` `ragVuelve:95`
 
-## js/juego/personajes-tirado.js — 8 KB, 95 líneas
-_dos huesos con las direcciones dadas en el marco del padre. sg: 1 brazo (codo), -1 pierna (rodilla)_
-`TIR_:9` `tirMiembro:17` `tirAlcanza:25` `tirFloja:32` `tirArrastre:41` `tirPie:64` `tirEspalda:66` `tirReanima:74` `tirMiembros:81` `tirFrena:91`
+## js/juego/personajes-tirado.js — 9 KB, 101 líneas
+_cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a ver si respira: 0 empuja, 1 escu_
+`TIR_:9` `tirMiembro:23` `tirAlcanza:31` `tirFloja:38` `tirArrastre:47` `tirPie:70` `tirEspalda:72` `tirReanima:80` `tirMiembros:87` `tirFrena:97`
 
 ## js/juego/enemigos-motor.js — 1 KB, 24 líneas
 `Z_MEDIDA:5` `zAnimate:9` `zCorpse:18` `updCorpses:23`
@@ -1098,9 +1098,9 @@ _cómo pegó (corta, tira, aplasta, levanta, grito o empuja), por lo que estaba 
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · al: _
 `PLA_:7` `peleaGolpe:14` `peleaAnda:18` `peleaPone:30` `peleaPie:52` `peleaPivota:59`
 
-## js/juego/personajes-acciones.js — 20 KB, 225 líneas
+## js/juego/personajes-acciones.js — 21 KB, 226 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
-`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaGuarda:55` `armaSaca:57` `accCuelga:59` `accEquipo:70` `armaCambia:78` `accTermina:85` `_accEnPecho:89` `_accCambio:95` `_accBrazoA:103` `accSostiene:111` `accionManos:119` `accionAnda:142` `accRecarga:174` `accionPone:177` `_aireEn:195` `airePose:201` `impulsoPose:214` `impulsoBaja:221`
+`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaGuarda:55` `armaSaca:57` `accCuelga:59` `accEquipo:70` `armaCambia:78` `accTermina:85` `_accEnPecho:89` `_accCambio:95` `_accBrazoA:103` `accSostiene:111` `accionManos:119` `accionAnda:142` `accRecarga:174` `accionPone:177` `_aireEn:196` `airePose:202` `impulsoPose:215` `impulsoBaja:222`
 
 ## js/juego/personajes-correa.js — 9 KB, 84 líneas
 _contorno de afuera de unos puntos [a, b, ...], en orden_
@@ -1130,9 +1130,9 @@ _separa los bultos de una malla por el centro de su caja; los triángulos que qu
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
 `REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:42` `_recPinza:50` `recToma:54` `_recDedos:80` `recEstado:86` `REC_:119` `recCae:121` `_caeEcha:133` `recSuelta:139` `recCaen:142` `REC_CART:155` `VIR_TOMA:156` `_cartucho:157` `_cargadorPistola:167` `recPiezas:174` `recBala:192` `recPega:197`
 
-## js/juego/gestos.js — 14 KB, 156 líneas
+## js/juego/gestos.js — 16 KB, 167 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
-`GES_:7` `RGES:12` `gestoPide:14` `updGesto:17` `gesAvanza:25` `gestoArma:42` `_gesMalla:49` `_gesObjeto:57` `GES:58` `_gesFaja:63` `GES:64` `_gesMano:89` `gestoManos:91` `GES:92` `_gesMuslo:129` `_gesPierna:137` `GES:138`
+`GES_:7` `RGES:12` `gestoPide:14` `updGesto:17` `gesAvanza:25` `gestoArma:43` `_gesMalla:50` `_gesObjeto:58` `GES:59` `_gesFaja:64` `GES:65` `_gesTira:86` `_gesMano:100` `gestoManos:102` `GES:103` `_gesMuslo:140` `_gesPierna:148` `GES:149`
 
 ## js/juego/manos-toca.js — 19 KB, 202 líneas
 _cada cuadro, antes de la postura_
@@ -1844,13 +1844,17 @@ _los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no e
 _cambia solo cuando no se está mirando: nada aparece de golpe_
 `RCB_:5` `RECV:6` `RES_:7` `updReservas:11` `recibeInstalar:16` `hazInstalar:24` `HOJ:37` `hojaInstalar:38` `updHoja:47` `hojaPlano:56` `hojaPinta:64` `recibeFrase:77` `recibeLlega:87` `recibeCamino:94` `recibePaso:96`
 
-## js/juego/porton-vista.js — 10 KB, 81 líneas
+## js/juego/porton-vista.js — 10 KB, 88 líneas
 _resplandor pintado sobre una superficie_
-`PTN:6` `PTN_:7` `portonLava:9` `portonFarol:11` `portonPlaca:19` `portonManta:34` `portonGuardia:45` `portonAlambre:53` `portonVapor:54` `portonFlecha:59` `portonInstalar:65` `updPorton:76`
+`PTN:6` `PTN_:7` `portonLava:9` `portonCharco:11` `portonFarol:17` `portonPlaca:25` `portonManta:40` `portonGuardia:51` `portonAlambre:59` `portonVapor:60` `portonFlecha:65` `portonInstalar:71` `updPorton:83`
 
 ## js/juego/torre-lejos-vista.js — 4 KB, 33 líneas
 _las ventanas que miran a la plaza (norte y oriente), en coordenadas del juego: [x, y, z, hacia dónde: "n" o "e_
 `TLJ:5` `torreVentanas:7` `torrePinta:14` `torreLejosInstalar:19` `updTorreLejos:26`
+
+## js/juego/animita-vista.js — 9 KB, 58 líneas
+_dónde va cada vela en la repisa: [x, z, alto]. Las doce primeras caben sin tocarse; siempre las mismas, para q_
+`ANI:5` `ANI_SITIOS:8` `aniVela:9` `aniCasa:16` `aniPapeles:34` `animitaInstalar:39` `updAnimita:51`
 
 ## js/juego/recibe-caja.js — 5 KB, 56 líneas
 _cajón de tablas con dos asas de cuerda, la base en el origen_

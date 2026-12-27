@@ -7,6 +7,12 @@ const PTN={g:null,hoja:null,flecha:null,clave:"",vapor:[]};
 const PTN_=()=>CONFIG.volver.porton;
 // resplandor pintado sobre una superficie
 function portonLava(w,h,k){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:glowTex,color:0xff9a3c,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));m.material.color.multiplyScalar(k);return m;}
+// lo que alumbra en el suelo, sea pasto, peldaños o tarimas: una malla que se acuesta sobre el terreno
+function portonCharco(x,y,z,r,k){
+  const m=portonLava(r*2,r*2,k),g=m.geometry=new THREE.PlaneGeometry(r*2,r*2,22,22).rotateX(-Math.PI/2),p=g.attributes.position;
+  for(let i=0;i<p.count;i++)p.setY(i,groundYAt(x+p.getX(i),z+p.getZ(i),y)-y+0.03);
+  m.position.set(x,y,z);return m;
+}
 // un farol colgado de un clavo: el grupo mira hacia afuera del muro (z local)
 function portonFarol([x,y,z],giro,piso,poste){ // poste: no hay muro, el clavo va en un palo enterrado
   const g=new THREE.Group(),f=rubenFarol(),clavo=new THREE.Mesh(new THREE.CylinderGeometry(0.005,0.005,0.13,8),new THREE.MeshStandardMaterial({color:0x5b5a55,roughness:0.5,metalness:0.8})),l=portonLava(2.8,2.6,2.6),m=f.userData.mancha;
@@ -64,7 +70,8 @@ function portonFlecha(){
 }
 function portonInstalar(){ // una vez, al crear las escenas
   if(!CIERRE.on||!HOJ.tex)return;const P=PTN_(),g=PTN.g=new THREE.Group();g.name="porton_vista";
-  for(const [sitio,giro,piso,poste] of P.faroles)g.add(portonFarol(sitio,giro,piso,poste));
+  for(const [sitio,giro,piso] of P.faroles)g.add(portonFarol(sitio,giro,piso));
+  for(const [x,z,giro] of P.postes){const y=groundYAt(x,z,2)+0.9;g.add(portonFarol([x,y,z],giro,undefined,1.7),portonCharco(x+Math.sin(giro)*0.35,y+0.2,z+Math.cos(giro)*0.35,3.1,0.95));} // en el prado, camino a la calle
   const {sitio:[x,y,z],ancho:w,flecha}=P.carton,h=w*0.7,canto=new THREE.MeshStandardMaterial({color:0x92754c,roughness:0.95}),k=PTN.hoja=new THREE.Group();
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.006),Array.from({length:6},(_,i)=>i===4?new THREE.MeshStandardMaterial({map:HOJ.tex,roughness:0.95,emissive:0xffc27a,emissiveMap:HOJ.tex,emissiveIntensity:0.12}):canto));
   m.rotation.z=-0.02;m.receiveShadow=true;const f=PTN.flecha=portonFlecha();f.scale.setScalar(flecha);f.position.set(0,-h/2-flecha*0.56,0.002);
