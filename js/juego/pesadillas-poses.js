@@ -32,7 +32,7 @@ const PES_POSE={
     if(a.acc==="frenada"){const q=_ps(u/0.16),v=_ps((u-C.frenada+0.25)/0.25);to=0.26*q-0.24*v;ca=0.75*q-0.55*v;br=1;lej=lerp(-0.2,-0.5,v);alt=1.8;m.o[2]=0.14*q-0.04*v;m.o[1]-=0.09*q;ja=0.5*q;tir=2.4;de=-0.35;jala=q;m.rap=22;}
     else if(a.acc==="empujon"){to=-0.48;ca=0.42;br=1;lej=-1.08;alt=1.4;m.o[2]=-0.18;m.o[1]-=0.1;ja=0.55;tir=1.6;de=0.75*_ps(u/0.2)-0.3;m.rap=28;}
     else if(a.acc==="jalon"){const q=_ps(u/0.3),v=_ps((u-C.jala+0.04)/0.12),w=_ps((u-C.jala-0.2)/0.2); // abren los brazos de par en par, echados atrás, y los cierran de golpe adelante
-      to=0.3*q-0.95*v+0.7*w;ca=-0.1*q+0.35*v;br=1;ab=lerp(lerp(0.5,1.2,q),0.22,v);lej=-0.35+0.2*q-1.35*v+0.9*w;alt=1.4+0.2*q-0.25*v;ja=0.6*q;tir=1.8;de=-0.45*q+1.1*w;m.o[2]=0.12*q-0.42*v+0.2*w;m.o[1]-=0.06*q+0.06*v;m.o[0]+=Math.sin(t*34)*0.012*q*(1-v);m.rap=v>0?34:16;}
+      to=0.17*q-0.82*v+0.7*w;ca=-0.1*q+0.35*v;br=1;ab=lerp(lerp(0.5,1.2,q),0.22,v);lej=-0.35+0.2*q-1.35*v+0.9*w;alt=1.4+0.2*q-0.25*v;ja=0.6*q;tir=1.8;de=-0.45*q+1.1*w;m.o[2]=0.12*q-0.42*v+0.2*w;m.o[1]-=0.06*q+0.06*v;m.o[0]+=Math.sin(t*34)*0.012*q*(1-v);m.rap=v>0?34:16;}
     else if(a.acc==="azote"){const q=_ps(u/0.4),v=_ps((u-C.azota*0.9)/0.15);to=0.1*q-0.2*v;ca=-0.2*q+0.4*v;br=1;lej=-0.35-0.15*v;alt=1.25+0.2*v;ab=0.35+0.65*v;baj=q*(1-v);m.gira=v;ja=0.4*q;tir=2;de=0.4;m.o[1]-=0.18*q*(1-v);g("hips",0,0.8*q*(1-v),0.12*q*(1-v));m.rap=v>0?30:14;} // se enroscan como quien lanza el disco: un brazo arriba a un lado, el otro abajo y atrás; y giran
     else if(a.acc==="recupera"){const q=1-_ps(u/C.recupera);to=-0.34*q;ca=-0.3*q;br=0.2;ja=0.2*q;m.o[1]-=0.08*q;}
     for(const [l,q,i] of [["L",-1,0],["C",0,1],["R",1,2]]){
@@ -135,7 +135,7 @@ const PES_POSE={
     g("cu",0.1-s2*0.14*k-0.55*oli,Math.sin(t*0.9+v)*0.25*q0);g("ca",s2*0.1*k+Math.sin(t*23)*0.015+0.1*oli*Math.sin(t*14),Math.sin(t*1.1+v)*0.3*q0,Math.sin(t*0.6+v)*0.16*q0);
     const ja=q=>{g("x_m"+i,0.1*q,q);g("x_n"+i,0.1*q,-q);};let bo=0.12+0.07*Math.sin(t*7)+0.1*k*(1+s);g("ta",0.3-0.25*k,Math.sin(t*5)*0.3*(1-k*0.6));g("ta2",0,Math.sin(t*5-0.8)*0.4);if(jefe)g("cad",0,Math.sin(t*3)*0.2*k);
     switch(a.acc){
-      case"agacha":{const q=_ps(u/0.35);m.o[1]=-0.13*q;m.o[2]=0.06*q;g("pe",-0.12*q);g("hips",0.1*q);g("cu",-0.55*q);g("ca",0.5*q);bo=-0.02+0.55*_ps((u-0.6)/0.3)+0.05*Math.sin(t*38)*q;g("ta",-0.5*q);break;}
+      case"agacha":{const q=_ps(u/0.35);m.o[1]=-0.05*q;m.o[2]=0.12*q;g("hips",-0.32*q);g("pe",-0.06*q);g("cu",0.4*q);g("ca",0.35*q);m.man[2]=[q,-0.2,0.03,-0.72];m.man[3]=[q,0.2,0.03,-0.72];bo=-0.02+0.55*_ps((u-0.6)/0.3)+0.05*Math.sin(t*38)*q;g("ta",-0.5*q);break;}
       case"salta":m.lib=1;g("hips",u<C.salta/2?0.3:-0.2);g("sp",u<C.salta/2?0.2:-0.2);g("cu",0.2);bo=0.85*(1-_ps((u-0.25)/0.1));m.man[2]=[1,-0.1,0.35,-0.62];m.man[3]=[1,0.1,0.35,-0.62];m.man[0]=[1,-0.1,0.2,0.75];m.man[1]=[1,0.1,0.2,0.75];m.rap=26;break;
       case"huye":g("ta",-0.9);g("cu",-0.2);bo=0.05;break;
     }
@@ -149,7 +149,7 @@ m.o[1]=Math.abs(s)*0.05*k;g("cu",0.12);g("ca",0,Math.sin(t*2.3)*0.45*(1-k),Math.
     m.man[4]=[0.5,-0.26,0.62+Math.sin(t*6)*0.03,-0.42];m.man[5]=[0.5,0.26,0.62+Math.cos(t*6)*0.03,-0.42];
     switch(a.acc){
       case"tintinea":{const q=_ps(u/0.25);m.o[1]+=0.12*q;g("pe",0.25*q);g("ca",0.1,0,0.3*Math.sin(t*12));m.man[5]=[q,0.3,1.12,-0.38+Math.sin(t*26)*0.05];m.man[4]=[q,-0.34,0.8,-0.5];m.rap=20;ja=0.2+0.15*Math.sin(t*24);break;}
-      case"encoge":{const q=_ps(u/0.35);m.o[1]=-0.16*q;g("pe",-0.3*q);g("ca",0.3*q,0,0.25*Math.sin(t*16));m.man[4]=[q,-0.35,0.25,-0.3];m.man[5]=[q,0.35,0.25,-0.3];m.rap=18;ja=0.3*q;break;}
+      case"encoge":{const q=_ps(u/0.35);m.o[1]=-0.16*q;g("pe",-0.3*q);g("ca",0.3*q,0,0.25*Math.sin(t*16));const z=Math.min(1,u/C.encoge);m.man[4]=[q,-0.8+0.2*z,0.95+0.45*z,-0.3];m.man[5]=[q,0.8-0.2*z,0.95+0.45*z,-0.3];m.rap=18;ja=0.5*q;de=-0.2;break;} // se aplasta y abre los brazos arriba, como mantis: con ellos te pasa por encima
       case"brinca":m.lib=1;g("pe",0.5);m.man[4]=[1,-0.5,1.0,-0.3];m.man[5]=[1,0.5,1.0,-0.3];m.rap=26;ja=0.6;de=-0.4;break;
       case"manotea":{const q=_ps(u/0.16);g("pe",-0.35);m.man[4]=[1,-0.08,0.85,lerp(-0.3,-1.25,q)];m.man[5]=[1,0.14,0.75,lerp(-0.2,-1.15,q)];m.rap=34;ja=0.7;de=q<0.9?-0.4:0.9;break;}
       case"huye":if(a.x[1]){m.trep=1;}if(a.x[0])m.man[5]=[1,0.14,0.72,-0.4];m.rap=18;ja=0.25;break;
@@ -157,6 +157,17 @@ m.o[1]=Math.abs(s)*0.05*k;g("cu",0.12);g("ca",0,Math.sin(t*2.3)*0.45*(1-k),Math.
     g("x_m"+ca,-ja);["L","R"].forEach((l,i)=>{const q=de+0.3*Math.sin(t*7+i*2)*(1-k);g("xd"+l,-q);g("xe"+l,-q*1.2);g("xp"+l,-0.2-0.25*Math.sin(t*9+i));const r=0.15+0.2*Math.max(0,Math.sin(f+i*3.1))*k;g("xf"+l,-r);g("xg"+l,-r);});
   }
 };
+
+/* ---- tensión: ningún aviso se queda quieto ----
+   La pose llega temprano para que se entienda qué viene; desde ahí el cuerpo sigue cargando, cada vez más hondo y temblando, y lo suelta justo antes del golpe */
+const PES_CARGA={frenada:[0.3],jalon:[0.5,"jala",0.1],azote:[0.35,"azota"],patea:[0.55],silba:[0.2],panza:[0.3],rebota:[0.3],toma:[0.35],encoge:[0.45],agacha:[0.35]}; // cuánto más carga · su duración, si se llama distinto · cuánto carga el tronco, si no es lo mismo
+function pesTensa(e,a,m,ori,P,t){
+  const q=PES_CARGA[a.acc];if(!q)return;const T=(a.dura||PES_T[a.k][q[1]||a.acc]||0)+(a.acc==="agacha"&&a.esp||0);if(!T)return;
+  const u=a.t/T,k=clamp((u-0.3)/0.6,0,1)*(1-_ps((u-0.93)/0.07));if(k<=0)return;
+  const f=q[0]*k,c=(q[2]??q[0])*k,w=k*k*0.016;for(const b in m.T){const r=m.T[b];r[0]*=1+c;r[1]*=1+c*0.4;r[2]*=1+c*0.4;}
+  m.o[0]+=Math.sin(t*41)*w;m.o[1]*=1+f;m.o[2]*=1+f;m.T[P.pecho][0]+=Math.sin(t*37)*w*1.5;
+  m.man.forEach((M,i)=>{const o=ori[P.L[i][2]];for(let j=0;j<3;j++)M[j+1]+=(M[j+1]-o[j])*f*0.5+Math.sin(t*39+i*2+j)*w;});
+}
 
 /* ---- cada cuadro ---- */
 const [_paT,_paN,_paP,_paV,_paW,_paO]=Array.from({length:6},()=>new THREE.Vector3()),[_paQ,_paG,_paE]=Array.from({length:3},()=>new THREE.Quaternion()),[_paR,_paI,_paM,_paL]=Array.from({length:4},()=>new THREE.Matrix4()),_paX=new THREE.Vector3(1,0,0),_paS=new THREE.Vector3(),_paU=new THREE.Euler();
@@ -179,7 +190,7 @@ function pesAnima(e,dt){
   for(const b in m.T){const r=m.T[b];r[0]=r[1]=r[2]=0;}
   m.o[0]=m.o[1]=m.o[2]=0;m.man=[];m.lib=m.gira=0;m.rap=11;m.rapTec=7;
   PES_POSE[a.k](e,a,m,(b,x=0,y=0,z=0)=>{const r=m.T[b];r[0]+=x;r[1]+=y;r[2]+=z;},t,a.t,k,m.fase*6.283);
-  pesPeso(e,m,P,dt);if(a.acc==="sube")pesPosaSube(a.k,m,P,ori,t);else if(a.k!=="manoteo")m.trep=0;
+  pesTensa(e,a,m,ori,P,t);pesPeso(e,m,P,dt);if(a.acc==="sube")pesPosaSube(a.k,m,P,ori,t);else if(a.k!=="manoteo")m.trep=0;
   if(e.stun>0.2&&a.acc==="anda"){m.T[P.pecho][0]-=0.12;m.o[1]-=0.05;}
   const c=1-Math.exp(-m.rap*dt);m.gp*=Math.exp(-7*dt);
   for(const b in m.R){const r=m.R[b],w=m.T[b];r[0]+=(w[0]-r[0])*c;r[1]+=(w[1]-r[1])*c;r[2]+=(w[2]-r[2])*c;h[b].rotation.set(r[0]+(b===P.pecho?m.gp*0.22:0),r[1]+(b===P.pecho?m.gp*(m.gl||0)*0.2:0),r[2]);}

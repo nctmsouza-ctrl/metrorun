@@ -139,6 +139,19 @@ const path = require("path"), { chromium } = require("playwright");
         if (!(sube > 0.012 && gira > 0.12 && sal < 0.008)) mal++; D[voc] = [r2(sube * 100), r2(gira), r2(sal * 1000)]; S.remove(K.player); }
       ok("apunta.cuerpoSigue", !mal, D); }
 
+    // el hacha y el golpe fuerte del tubo van a dos manos: la izquierda no se despega del mango mientras pega, ni salta; el tubo normal sigue siendo de una
+    { const D = {}; let mal = 0;
+      for (const voc of VOC) for (const [id, q] of [["hacha", "derecha"], ["hacha", "remate"], ["tubo", "remate"]]) { const K = cuerpo(voc, id), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0, {}); let lejos = 0, salto = 0, n = 0, en = 0, a = null; K.golpeQ = PEG[q];
+        for (let i = 1; i < 100; i++) { K.golpeK = i / 100; paso(K, s, 0, {}); const F = DOS_.armas[id], m = K.armL.wr.localToWorld(v1.copy(K.agI)), g = K.gunM.localToWorld(v2.set(0, 0, F.z)), d = m.distanceTo(g); K.chest.worldToLocal(K.armL.el.getWorldPosition(m)); if (a && i > 12) salto = Math.max(salto, m.distanceTo(a)); a = m.clone(); if (i > 14 && i < 95) { if (d > lejos) { lejos = d; en = i; } n++; } }
+        K.golpeK = 0; for (let i = 0; i < 60; i++) paso(K, s, 0, {}); if (!(lejos < 0.015 && salto < 0.09 && n > 70 && !K.dosW)) mal++; (D[voc] = D[voc] || []).push([r2(lejos * 100), r2(salto * 100), en]); S.remove(K.player); }
+      const K = cuerpo("atleta", "tubo"); K.golpeK = 0.3; K.golpeQ = PEG.derecha; ok("golpe.dosManos", !mal && !dosManosDe(K), D); S.remove(K.player); }
+
+    // plantado respira y pasa el peso, pero el cañón no se mueve de donde apunta
+    { const D = {}; let mal = 0;
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), Y = [], C = []; for (let i = 0; i < 600; i++) { s.aimT = 0.3; paso(K, s, 0, {}); if (i > 200) { Y.push(K.chest.getWorldPosition(w).y); C.push(v1.set(0, 0, -1).applyQuaternion(K.gunM.getWorldQuaternion(q1)).clone()); } }
+        const sube = Math.max(...Y) - Math.min(...Y), can = Math.max(...C.map(c => c.angleTo(C[0]))); if (!(sube > 0.006 && sube < 0.04 && can < 0.01)) mal++; D[voc] = [r2(sube * 100), +can.toFixed(4)]; S.remove(K.player); }
+      ok("apunta.respira", !mal, D); }
+
     // una cinta no se quiebra entre un tramo y el siguiente, ni sale disparada al apartarla del cuerpo
     { const t = CONFIG.trajes.telas.cinta, c = { P: new Float64Array([0, 0, 0, 0, -1, 0, 1, -1, 0]), R: new Float64Array([0, 0, 0, 0, -1, 0, 0, -2, 0]), l: [1, 1] }; _trajeDobla(c, 2, t.dobla);
       const a = Math.atan2(c.P[6] - c.P[3], -(c.P[7] - c.P[4])), l = Math.hypot(c.P[6] - c.P[3], c.P[7] - c.P[4]);
