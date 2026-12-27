@@ -64,6 +64,23 @@ function cabezaAros(g,id){
     const s=Math.sign(c[0]);let j=-1,b=9;for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const e=D.vp[i]*3,q=Math.hypot(N[e]*s-0.0778,N[e+2]-0.0025-1.4335,N[e+1]);if(q<b){b=q;j=u.desde+i;}}
     for(let k=0;k<3;k++){const t=P[j*3+k]+Q[j*3+k]*m*0.55-c[k];for(const i of V)P[i*3+k]+=t;}}
 }
+// pañuelos: venían para un cuello más angosto y por la nuca se hundían en la piel, con el nudo en el aire. Donde quedan adentro salen, con su grosor
+function cabezaPanuelo(g,id){
+  const u=g.userData.cabeza;if(!u)return;const viejo=CARAS_TABLA[id][0],P=g.attributes.position.array,C=g.attributes.cvCara.array,R=_trajePartes(g),H=g.userData.huesos,si=g.attributes.skinIndex.array,y0=corteCentro(id).y-0.18,Z=new Map(),NA=60,NB=40,L=[];
+  for(const i of new Set(g.index.array)){if(i>=u.desde){const w=C[i*4+3];if((w===3||w===10)&&P[i*3+2]>-0.02)L.push(i);continue;}const h=H[si[i*4]];if(i<viejo||h!=="head"&&h!=="neck")continue;const k=R(i);(Z.get(k)||Z.set(k,[]).get(k)).push(i);}
+  const cas=i=>{const x=P[i*3],z=P[i*3+2],b=(P[i*3+1]-y0)/0.005|0;return b<0||b>=NB?null:[(Math.atan2(x,z)/6.2832+0.5)*NA%NA|0,b,Math.hypot(x,z)];};
+  // lo más afuera de cada casilla (dirección y altura)
+  const llena=(L,e0)=>{const T=new Float32Array(NA*NB);for(const i of L){const c=cas(i);if(!c)continue;for(let e=-e0;e<=e0;e++)for(let f=-e0;f<=e0;f++){const y=c[1]+f;if(y>=0&&y<NB){const k=(c[0]+e+NA)%NA+y*NA;T[k]=Math.max(T[k],c[2]);}}}return T;};
+  let piel=null;
+  for(const V of Z.values()){const a=[9,9,9],b=[-9,-9,-9];for(const i of V)for(let e=0;e<3;e++){a[e]=Math.min(a[e],P[i*3+e]);b[e]=Math.max(b[e],P[i*3+e]);}
+    if(b[0]-a[0]<0.17||a[2]>-0.1||b[2]<0.08||a[1]>y0+0.04||b[1]<y0+0.12||b[1]>y0+0.19)continue; // solo lo que tapa la boca y da la vuelta
+    piel=piel||llena(L,2);const tela=llena(V,1),F=new Float32Array(NA*NB);for(let k=0;k<F.length;k++)if(tela[k]&&piel[k])F[k]=clamp(piel[k]+0.006-tela[k],0,0.05);
+    for(const i of V){const c=cas(i);if(!c||P[i*3+2]<0.02)continue;let m=0,n=0;for(let e=-2;e<3;e++)for(let f=-2;f<3;f++){const y=c[1]+f,k=(c[0]+e+NA)%NA+y*NA;if(y<0||y>=NB||!tela[k])continue;const w=Math.exp(-(e*e+f*f)/3);m+=F[k]*w;n+=w;}
+      const d=Math.max(m/(n||1),F[c[0]+c[1]*NA])*_ctxS(0.02,0.04,P[i*3+2]);if(d<=0)continue;const f=(c[2]+d)/c[2];P[i*3]*=f;P[i*3+2]*=f;}
+    // bajo el nudo quedaba un hueco: el borde de la vuelta de abajo sube hasta taparlo
+    const ey=y0+0.158;for(const i of V){const y=P[i*3+1]-ey,z=P[i*3+2];if(z<0.02||y>-0.084)continue;const t=clamp((y+ey-a[1])/(ey-0.095-a[1]),0,1);P[i*3+1]+=0.034*t*t*_ctxS(1.0,0.55,Math.abs(Math.atan2(P[i*3],z)));}
+  }
+}
 function cabezaPone(g,id){
   if(!CABEZA.d||!CONFIG.caras.de[id]||!CARAS_TABLA[id])return;
   const D=CABEZA.d,N0=D[CONFIG.caras.de[id].sexo],P=cabezaForma(id),A=g.attributes,n0=A.position.count,viejo=CARAS_TABLA[id][0],H=g.userData.huesos,pos=A.position.array,F=CONFIG.ojos.forma,baja=CARA_EJE.y-F.alto[esGente(id)?"gente":esSobreviviente(id)?"sobreviviente":"pm"];
