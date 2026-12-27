@@ -37,11 +37,11 @@ function patioPrenda([forma,ancho,alto,color,franja],semilla){
   const perro=new THREE.MeshStandardMaterial({color:0x9a7a4e,roughness:0.9});for(const s of [-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.06,0.02),perro);b.position.set(s*ancho*(forma==="polera"?0.17:0.36),-0.008,0);o.add(b);}return o;
 }
 // lona azul de feria: trama, dobleces marcados, borde cosido con ojetillos y un parche
-function patioLonaTex(){
-  const cv=mkCanvas(768,256),c=cv.getContext("2d"),a=azarDe(640);c.fillStyle="#2f5470";c.fillRect(0,0,768,256);
+function patioLonaTex(color="#2f5470",mugre=1){
+  const cv=mkCanvas(768,256),c=cv.getContext("2d"),a=azarDe(640);c.fillStyle=color;c.fillRect(0,0,768,256);
   for(let i=0;i<768;i+=3){c.fillStyle="rgba(255,255,255,"+a()*0.05+")";c.fillRect(i,0,1,256);}for(let i=0;i<256;i+=3){c.fillStyle="rgba(0,0,0,"+a()*0.12+")";c.fillRect(0,i,768,1);}
   for(const x of [128,256,384,512,640]){c.fillStyle="rgba(190,214,226,.3)";c.fillRect(x,0,2,256);c.fillStyle="rgba(0,0,0,.25)";c.fillRect(x+2,0,4,256);}c.fillStyle="rgba(190,214,226,.25)";c.fillRect(0,127,768,2);
-  for(let i=0;i<60;i++){c.fillStyle=i%2?"rgba(24,28,26,"+(0.08+a()*0.16)+")":"rgba(120,104,76,"+(0.06+a()*0.14)+")";c.beginPath();c.ellipse(a()*768,a()*256,8+a()*50,5+a()*24,a()*3,0,6.3);c.fill();}
+  for(let i=0;i<60;i++){c.fillStyle=i%2?"rgba(24,28,26,"+(0.08+a()*0.16)*mugre+")":"rgba(120,104,76,"+(0.06+a()*0.14)+")";c.beginPath();c.ellipse(a()*768,a()*256,8+a()*50,5+a()*24,a()*3,0,6.3);c.fill();}
   c.fillStyle="#6d6a58";c.fillRect(470,60,76,58);c.strokeStyle="#c9c2a4";c.setLineDash([7,5]);c.lineWidth=2;c.strokeRect(474,64,68,50);c.setLineDash([]);
   c.strokeStyle="#223d52";c.lineWidth=16;c.strokeRect(8,8,752,240);for(let x=20;x<768;x+=91)for(const y of [9,247]){c.fillStyle="#b9b6a6";c.beginPath();c.arc(x,y,5,0,6.3);c.fill();c.fillStyle="#111";c.beginPath();c.arc(x,y,2.4,0,6.3);c.fill();}
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;

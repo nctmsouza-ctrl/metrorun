@@ -13,26 +13,36 @@ function llegadaManos(n){
 function llegadaMano(c,S,[x,y,giro,t,zurda,color],a){
   const cv=mkCanvas(220,260),k=cv.getContext("2d");k.translate(110,150);if(zurda)k.scale(-1,1);k.fillStyle=color;const g=(X,Y,rx,ry,r)=>{k.beginPath();k.ellipse(X,Y,rx,ry,r,0,6.3);k.fill();};
   g(2,28,38,30,-0.1);g(-22,40,17,28,0.35);g(26,36,13,26,-0.2);
-  for(const [X,Y,r,l] of [[-27,-20,-0.16,34],[-7,-30,-0.04,39],[14,-27,0.07,36],[33,-12,0.22,28]]){const s=Math.sin(r),q=Math.cos(r);g(X,Y,8,l*0.36,r);g(X+s*l*0.72,Y-q*l*0.72,8,l*0.27,r);g(X+s*l*1.25,Y-q*l*1.25,8.5,l*0.24,r);}
+  const abre=0.6+a()*0.9,gordo=0.85+a()*0.35,arr=a()<0.28?8+a()*26:0,L=[[-27,-20,-0.16,34],[-7,-30,-0.04,39],[14,-27,0.07,36],[33,-12,0.22,28]].map(([X,Y,r,l])=>[X,Y,r*abre+(a()-0.5)*0.09,l*(0.86+a()*0.26)]);for(const [X,Y,r,l] of L){const s=Math.sin(r),q=Math.cos(r);k.globalAlpha=0.6;g(X+s*l*0.6,Y-q*l*0.6,6.5*gordo,l*0.95,r);k.globalAlpha=1;g(X,Y,8*gordo,l*0.36,r);if(a()<0.85)g(X+s*l*0.72,Y-q*l*0.72,8*gordo,l*0.27,r);g(X+s*l*1.25,Y-q*l*1.25,8.5*gordo,l*0.24,r);if(arr){k.globalAlpha=0.35;g(X+s*l*1.25,Y-q*l*1.25+arr,7,arr,0);k.globalAlpha=1;}}
   g(-52,14,9,16,-0.75);g(-68,-6,9,14,-0.7);
   k.globalCompositeOperation="destination-out";for(let i=0;i<240;i++){k.fillStyle="rgba(0,0,0,"+a()*0.55+")";k.fillRect((a()-0.5)*190,(a()-0.6)*220,1+a()*6,1+a()*4);}g(3,24,13,8,0.3); // el hueco de la palma no toca el muro
   k.globalCompositeOperation="source-over";k.globalAlpha=0.75;for(let i=0;i<3;i++)if(a()<0.7){k.fillRect(-30+a()*60,40+a()*14,2+a()*2,14+a()*44);}
   c.save();c.translate(c.canvas.width/2+x*S,c.canvas.height/2-y*S);c.rotate(giro);const e=0.31*t*S/170;c.scale(e,e);c.globalAlpha=0.9;c.drawImage(cv,-110,-150);c.restore();
 }
 // «VOLVIMOS» a brocha, trazo por trazo: dónde se carga la pintura y por dónde se seca
-const LLG_LETRA={V:[0.6,[[0,1],[0.3,0],[0.6,1]]],O:[0.62,[[0.31,1],[0.08,0.85],[0,0.5],[0.08,0.14],[0.31,0],[0.54,0.14],[0.62,0.5],[0.54,0.85],[0.33,1]]],L:[0.46,[[0.02,1],[0,0.02],[0.46,0]]],I:[0.05,[[0.02,1],[0.03,0]]],M:LTR_TRAZO.M,S:[0.5,[[0.48,0.86],[0.28,1],[0.05,0.88],[0.06,0.66],[0.42,0.42],[0.48,0.18],[0.25,0],[0,0.13]]]};
+const LLG_LETRA={V:[0.6,[[0,1],[0.3,0],[0.6,1]]],O:[0.62,[[0.31,1],[0.08,0.85],[0,0.5],[0.08,0.14],[0.31,0],[0.54,0.14],[0.62,0.5],[0.54,0.85],[0.33,1]]],L:[0.3,[[0.02,1],[0,0.02],[0.46,0]]],I:[0.05,[[0.02,1],[0.03,0]]],M:LTR_TRAZO.M,S:[0.5,[[0.48,0.86],[0.28,1],[0.05,0.88],[0.06,0.66],[0.42,0.42],[0.48,0.18],[0.25,0],[0,0.13]]]};
 function llegadaLetras(c,S,txt,alto,y,a){
   const L=[...txt].map(q=>LLG_LETRA[q]),W=L.reduce((s,q)=>s+q[0]+0.24,-0.24);let x=-W/2;c.strokeStyle="#c4b697";c.lineCap=c.lineJoin="round";
   for(const [w,P] of L){const b=(a()-0.5)*0.09,Q=P.map(([X,Y])=>[c.canvas.width/2+(x+X+(a()-0.5)*0.04)*alto*S,y*S+(1-Y+b+(a()-0.5)*0.05)*alto*S]);
-    for(let v=0;v<3;v++){c.globalAlpha=v?0.45:0.9;c.lineWidth=S*alto*(v?0.07:0.125);const o=v*0.022*alto*S;c.beginPath();Q.forEach(([X,Y],i)=>c[i?"lineTo":"moveTo"](X+o,Y-o*0.6));c.stroke();}
+    // el cuerpo del trazo y encima los pelos de la brocha: cada uno se levanta y se seca por su cuenta
+    const ancho=S*alto*0.13,curva=P.length>5,va=(ox,oy)=>{c.beginPath();c.moveTo(Q[0][0]+ox,Q[0][1]+oy);for(let i=1;i<Q.length;i++){const [X,Y]=Q[i],n=Q[i+1];curva&&n?c.quadraticCurveTo(X+ox,Y+oy,(X+n[0])/2+ox,(Y+n[1])/2+oy):c.lineTo(X+ox,Y+oy);}c.stroke();};
+    c.lineCap="butt";c.globalAlpha=0.55;c.lineWidth=ancho*0.8;va(0,0);const largo=S*alto;for(let v=0;v<26;v++){const o=(v/25-0.5)*ancho*(1+a()*0.25);c.globalAlpha=0.25+a()*0.6;c.lineWidth=1+a()*ancho*0.09;c.setLineDash([largo*(0.3+a()*1.6),largo*(0.01+a()*0.14)]);c.lineDashOffset=-a()*largo;va(o*0.8,o*0.6);}c.setLineDash([]);c.lineCap="round";
     if(a()<0.6){const [X,Y]=Q.reduce((m,q)=>q[1]>m[1]?q:m);c.globalAlpha=0.7;c.lineWidth=S*0.012;c.beginPath();c.moveTo(X,Y);c.lineTo(X+1,Y+S*(0.08+a()*0.18));c.stroke();}x+=w+0.24;}
   c.globalAlpha=1;
+}
+// la pintura se saltó con el muro: placas donde se levantó el estuco, grano de hormigón y agua que la fue lavando
+function llegadaGasta(c,S){
+  const a=azarDe(404),W=c.canvas.width,H=c.canvas.height;c.save();c.globalCompositeOperation="destination-out";
+  for(let i=0;i<210;i++){const x=a()*W,y=a()*H,r=S*(0.008+a()*a()*a()*0.075);c.fillStyle="rgba(0,0,0,"+(0.55+a()*0.45)+")";c.beginPath();for(let k=0;k<11;k++){const t=k/11*6.283,q=r*(0.4+a()*0.8);c[k?"lineTo":"moveTo"](x+Math.cos(t)*q*1.3,y+Math.sin(t)*q);}c.fill();}
+  for(let i=0;i<9000;i++){c.fillStyle="rgba(0,0,0,"+a()*0.55+")";c.fillRect(a()*W,a()*H,1+a()*4,1+a()*3);}
+  for(let i=0;i<26;i++){const x=a()*W,w=S*(0.01+a()*0.05),y=a()*H*0.5,h=H*(0.2+a()*0.5),q=c.createLinearGradient(0,y,0,y+h);q.addColorStop(0,"rgba(0,0,0,0)");q.addColorStop(0.3,"rgba(0,0,0,.4)");q.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=q;c.fillRect(x,y,w,h);}
+  c.restore();
 }
 function llegadaPinta(n){
   const M=CONFIG.volver.llegada.muro,S=LLG.cv.width/M.ancho,c=LLG.cv.getContext("2d"),a=azarDe(77);LLG.n=n;c.clearRect(0,0,LLG.cv.width,LLG.cv.height);
   if(n>0){llegadaLetras(c,S,"VOLVIMOS",M.letra,0.1,azarDe(51));
-    c.save();c.globalCompositeOperation="destination-out";for(let i=0;i<900;i++){c.fillStyle="rgba(0,0,0,"+a()*0.5+")";c.fillRect(a()*LLG.cv.width,a()*0.6*S,1+a()*9,1+a()*3);}c.restore();}
-  for(const m of llegadaManos(Math.min(n,M.tope)))llegadaMano(c,S,m,a);LLG.tex.needsUpdate=true;
+  }
+  for(const m of llegadaManos(Math.min(n,M.tope)))llegadaMano(c,S,m,a);llegadaGasta(c,S);LLG.tex.needsUpdate=true;
 }
 // una rendija entre latas dobladas: se angosta, se corta donde las hojas se tocan y se pierde hacia los bordes
 function llegadaRendija(w,h,semilla){

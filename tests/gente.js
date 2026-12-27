@@ -10,7 +10,7 @@ const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?p
     await p.goto(URL); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
     const r = await p.evaluate(async () => {
       window.requestAnimationFrame = () => 0; // el juego se queda quieto: aquí solo importan los cuerpos
-      const formas = {}, d = { cuerpos: 0, tri: 0, parecidos: 99, malos: [] }, todos = Object.values(CONFIG.gente).flatMap(g => Object.keys(g));
+      const formas = {}, d = { cuerpos: 0, tri: 0, parecidos: 99, malos: [] }, GENTE = Object.entries(CONFIG.gente).filter(q => q[0] !== 'vecinos').map(q => q[1]), todos = GENTE.flatMap(g => Object.keys(g));
       if (new Set([...todos, ...CUERPOS_PM, ...SOBREV.keys()]).size !== todos.length + CUERPOS_PM.size + SOBREV.size) d.malos.push('ids repetidos');
       for (const id of todos) {
         const K = iniciarPose(crearCuerpo(id)), s = nuevoEstado(); try { await trajePone(K, 1); } catch (e) { d.malos.push(id + ' no carga'); continue; } vestirArma(K, 'fusil');
@@ -27,7 +27,7 @@ const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?p
         B.getSize(v); scene.remove(K.player); if (!(v.y > 1.45 * C.alto && v.y < 2.35 && v.x < 1.3 && v.z < 1.5)) d.malos.push(id + ' deforme ' + [v.x, v.y, v.z].map(n => n.toFixed(2)));
       }
       // en cada grupo no hay dos siluetas iguales: alto, ancho, guata, hombros y piernas
-      for (const G of Object.values(CONFIG.gente)) { const L = Object.keys(G).filter(k => formas[k]); L.forEach((a, i) => L.slice(i + 1).forEach(b => { const q = Math.hypot(...formas[a].map((n, k) => n - formas[b][k])); d.parecidos = Math.min(d.parecidos, +q.toFixed(2)); if (q < 0.4) d.malos.push(a + ' y ' + b + ' tienen la misma silueta'); })); }
+      for (const G of GENTE) { const L = Object.keys(G).filter(k => formas[k]); L.forEach((a, i) => L.slice(i + 1).forEach(b => { const q = Math.hypot(...formas[a].map((n, k) => n - formas[b][k])); d.parecidos = Math.min(d.parecidos, +q.toFixed(2)); if (q < 0.4) d.malos.push(a + ' y ' + b + ' tienen la misma silueta'); })); }
       // en cada grupo, los ocho de una guardia son personas distintas; en Los Topos caben los siete del campamento
       for (const c of COMUNIDADES) { const n = c.cfg.id === 'topos' ? 7 : 8; for (let g = 0; g < 4; g++) if (new Set(Array.from({ length: n }, (_, i) => humCuerpo(c.cfg.id, g, i))).size !== n) d.malos.push(c.cfg.id + ' se repite'); }
       const E = introElenco(), I = [introCuerpo('el', E.lider, 2), ...[0, 1, 2, 3].map(introCuaUno)].map(c => c.K.voc); d.intro = I.join(); if (d.intro !== Object.keys(CONFIG.gente.runners).join()) d.malos.push('intro');

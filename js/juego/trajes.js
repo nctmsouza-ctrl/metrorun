@@ -37,7 +37,7 @@ function trajeCarga(voc,n){
   const c=trajeClave(voc,n);
   if(cuerpoEntero(voc))return TRAJE.pedido[c]||(TRAJE.pedido[c]=Promise.all([_trajeArchivo("p_"+voc),CONFIG.caras.nueva&&CONFIG.caras.de[voc]&&Promise.all([cabezaPide(voc),cortePide(voc)]).catch(e=>console.warn("cabeza "+voc+": "+e.message))]).then(()=>{ // su ropa viene entera en el cuerpo: solo se ensancha igual que con los trajes
     const g=TRAJE.geo[c]=geoPiel(voc);cabezaPone(g,voc);const M=g.userData.extras.cuerpo,P=_trajeEnsancha(g,M),C=CONFIG.contextura[voc];
-    if(C)g.userData.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));g.userData.cuerpo=M;}caraPone(g,voc);cabezaCierra(g);cabezaAros(g,voc);cabezaPanuelo(g,voc);peloPone(g,voc);gorroFino(g,voc);cejasNacen(g,voc);g.computeBoundingSphere();cabezaParte(g,voc);matPiel(g);
+    if(C)g.userData.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));g.userData.cuerpo=M;}caraPone(g,voc);cabezaCierra(g);cabezaAros(g,voc);cabezaPanuelo(g,voc);peloPone(g,voc);gorroFino(g,voc);cejasNacen(g,voc);nacimientoPelos(g,voc);flequilloPelos(g,voc);g.computeBoundingSphere();cabezaParte(g,voc);matPiel(g);
     return Promise.all([g.userData.lista,tramaPone(g,undefined,!esGente(voc),voc),MANOS.lista(voc)]).then(q=>{const {cabeza,corte,pelo,lods}=g.userData,U=g.userData,cara=[...cabeza?.partes||[],...[corte&&[corte.g,corteMat(corte.n)],pelo&&[pelo,peloMat()]].filter(Boolean)],cuerpo=[g,q[2]].filter(Boolean);
       if(!cara.length||!lods?.length)return trajePrepara(...cuerpo,...cara);
       return trajePrepara(...cuerpo).then(()=>trajeCara(U,cara,voc));}).then(()=>{g.userData.ok=true;});
