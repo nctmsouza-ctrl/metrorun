@@ -36,7 +36,11 @@ CONFIG.primera = {
     palma: 0.035,         // m que la palma queda detrás de lo que toma, para que lo rodeen los dedos
     lejos: 2.35, vista: 0.72, // m: desde dónde se estira la mano, y lo más lejos del ojo que llega en primera persona
     brazo: 0.45, inclina: 0.62, bajo: 0.95, agacha: 0.46, // más lejos que esto (m) se inclina, hasta esto (rad); más abajo que esto (m) se agacha, hasta esto (m)
-    hombro: 0.4, gira: 14, escapa: 0.2, manilla: 0.07, arma: [0.03, -0.035, 0.02, -0.1] // rad que adelanta el hombro · con cuánta prisa se da vuelta · m que se aleja la manilla y la suelta · s que la baja antes de que parta la hoja · cuánto se corre el arma de la vista
+    hombro: 0.4, gira: 14, escapa: 0.2, manilla: 0.07, arma: [0.03, -0.035, 0.02, -0.1], // rad que adelanta el hombro · con cuánta prisa se da vuelta · m que se aleja la manilla y la suelta · s que la baja antes de que parta la hoja · cuánto se corre el arma de la vista
+    adelanta: [0.55, 0.2], // desde cuántos m la cadera se va hacia adelante, y cuánto (m)
+    aparato: 1.05, junto: 1, apoya: 0.26, mira: 1, // máquinas y tableros: m a los que llega la mano, m entre lo que toca y lo que se usa, s apoyada (más si se mantiene la tecla), rad hacia el lado que se ve
+    piel: 0.012, dedo: 0.1, // m de la palma a la superficie, y de la palma al botón que aprieta el índice
+    chica: 0.42, alturas: [1.12, 0.95, 1.3, 0.75, 0.5, 0.3], abanico: [0, 0.22, -0.22, 0.45, -0.45], puntos: 240000 // m y rad de los rayos que buscan dónde apoyarse; más vértices que esto no se revisa · chica: radio (m) de lo que se puede llevar en una mano
   },
   // recargar no dura ni más ni menos (eso está en CONFIG.armas): cambia cómo se ve
   recarga: {
