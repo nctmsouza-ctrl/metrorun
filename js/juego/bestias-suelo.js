@@ -12,47 +12,43 @@ const BES_T={x0:-985,z0:-160,w:470,h:370,                  // el rectángulo que
   cuerpo:{zancuda:34,porton:45},cabeza:{zancuda:43,porton:46}, // m a los que se mantiene del Templo · dónde lleva la cabeza
   zona:{x0:-938,x1:-572,z0:-112,z1:152},                   // de aquí no sale el cuerpo
   ronda:{x0:-914,x1:-668,z0:-84,z1:131,r:62}};             // el anillo: rectángulo de esquinas redondas
-const BES_S={paso:null,listo:false,G:null,A:null,B:null,L:null,C:{}};
+const BES_S={fila:0,listo:false,G:null,A:null,B:null,L:null,C:{}};
 const besI=(x,z)=>{const T=BES_T,i=Math.max(0,Math.min(T.w-1,Math.floor(x-T.x0))),j=Math.max(0,Math.min(T.h-1,Math.floor(z-T.z0)));return j*T.w+i;};
 // avanza el cálculo unos ms; devuelve true cuando ya está
 function besSueloPaso(ms=4){
-  const S=BES_S;if(S.listo)return true;const t0=performance.now();S.paso=S.paso||besSueloCalcula();
-  while(performance.now()-t0<ms)if(S.paso.next().done){S.paso=null;S.listo=true;return true;}
-  return false;
-}
-function* besSueloCalcula(){ // cada yield es un lugar donde puede quedar para el cuadro siguiente
-  const S=BES_S,T=BES_T,n=T.w*T.h;S.G=new Float32Array(n);S.A=new Float32Array(n).fill(-99);
-  for(let j=0;j<T.h;j++){ // el relieve, fila por fila
-    const z=T.z0+j+0.5;for(let i=0;i<T.w;i++){const x=T.x0+i+0.5;S.G[j*T.w+i]=enHondo(x,z)?pisoHondo(x,z,1.1):0;}
-    yield;
+  const S=BES_S,T=BES_T;if(S.listo)return true;const t0=performance.now(),n=T.w*T.h;
+  if(!S.G){S.G=new Float32Array(n);S.A=new Float32Array(n).fill(-99);}
+  while(S.fila<T.h){ // el relieve, fila por fila
+    const z=T.z0+S.fila+0.5;for(let i=0;i<T.w;i++){const x=T.x0+i+0.5;S.G[S.fila*T.w+i]=enHondo(x,z)?pisoHondo(x,z,1.1):0;}
+    S.fila++;if(performance.now()-t0>ms)return false;
   }
-  {
-    let c=0;for(const b of qBoxesSurface(T.x0,T.x0+T.w,T.z0,T.z0+T.h,[])){if((++c&255)===0)yield;
+  if(!S.cajas){
+    S.cajas=true;for(const b of qBoxesSurface(T.x0,T.x0+T.w,T.z0,T.z0+T.h,[])){
       const i0=Math.max(0,Math.floor(b.x0-T.x0+0.15)),i1=Math.min(T.w-1,Math.floor(b.x1-T.x0-0.15)),j0=Math.max(0,Math.floor(b.z0-T.z0+0.15)),j1=Math.min(T.h-1,Math.floor(b.z1-T.z0-0.15)),piso=b.tag==="f"&&b.y1<=1.8;
       for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*T.w+i;if(piso){if(b.y1>S.G[k]&&b.y1-S.G[k]<2.2&&b.x1-b.x0>1.5&&b.z1-b.z0>1.5)S.G[k]=b.y1;}else if(b.y1>S.A[k])S.A[k]=b.y1;}
     }
-    yield;
+    return false;
   }
-  {
+  if(!S.B){
     const {G,A}=S,w=T.w,h=T.h,F=new Float32Array(n);S.B=new Uint8Array(n);
     for(let k=0;k<n;k++){const a=A[k]-G[k];F[k]=a>T.muro&&a<=T.terraza?A[k]:G[k];if(A[k]<G[k])A[k]=G[k];if(a>T.terraza)S.B[k]=1;}
-    yield;
     // lo angosto y los cantos no sirven para apoyar una mano
-    const O=S.B.slice();for(let j=0;j<h;j++){if((j&7)===0)yield;for(let i=0;i<w;i++){const k=j*w+i;if(O[k])continue;let mn=99,mx=-99;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const q=Math.min(h-1,Math.max(0,j+b))*w+Math.min(w-1,Math.max(0,i+a));if(O[q])continue;mn=Math.min(mn,F[q]);mx=Math.max(mx,F[q]);}if(mx-mn>T.canto)S.B[k]=1;}}
-    S.G=F;yield;
+    const O=S.B.slice();for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=j*w+i;if(O[k])continue;let mn=99,mx=-99;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const q=Math.min(h-1,Math.max(0,j+b))*w+Math.min(w-1,Math.max(0,i+a));if(O[q])continue;mn=Math.min(mn,F[q]);mx=Math.max(mx,F[q]);}if(mx-mn>T.canto)S.B[k]=1;}
+    S.G=F;return false;
   }
-  S.L=(yield* besDistancia(k=>S.A[k]-S.G[k]>T.alto||S.A[k]>T.alto)).D;
-  S.muro=(yield* besDistancia(i=>S.B[i]===1)).D;
-  for(const k in T.mano){const r=T.mano[k],q=yield* besDistancia(i=>S.muro[i]>r);S.C[k]={dx:q.X,dz:q.Z};}
+  if(!S.L){S.L=besDistancia(k=>S.A[k]-S.G[k]>T.alto||S.A[k]>T.alto).D;return false;}
+  for(const k in T.mano)if(!S.C[k]){
+    S.muro=S.muro||besDistancia(i=>S.B[i]===1).D;const r=T.mano[k],q=besDistancia(i=>S.muro[i]>r);S.C[k]={dx:q.X,dz:q.Z};return false;
+  }
+  S.listo=true;return true;
 }
 // distancia de cada celda a la más cercana que cumple, y cuál es (transformada de dos pasadas)
-function* besDistancia(es){
+function besDistancia(es){
   const {w,h}=BES_T,n=w*h,X=new Int16Array(n),Z=new Int16Array(n),D=new Float32Array(n),LE=9999;
   for(let k=0;k<n;k++)if(!es(k)){X[k]=LE;Z[k]=LE;}
-  yield;
   const ve=(k,q,a,b)=>{const x=X[q]+a,z=Z[q]+b;if(X[q]!==LE&&(X[k]===LE||x*x+z*z<X[k]*X[k]+Z[k]*Z[k])){X[k]=x;Z[k]=z;}};
-  for(let j=0;j<h;j++){if((j&7)===7)yield;for(let i=0;i<w;i++){const k=j*w+i;if(j){ve(k,k-w,0,-1);if(i)ve(k,k-w-1,-1,-1);if(i<w-1)ve(k,k-w+1,1,-1);}if(i)ve(k,k-1,-1,0);}for(let i=w-2;i>=0;i--)ve(j*w+i,j*w+i+1,1,0);}
-  for(let j=h-1;j>=0;j--){if((j&7)===0)yield;for(let i=w-1;i>=0;i--){const k=j*w+i;if(j<h-1){ve(k,k+w,0,1);if(i)ve(k,k+w-1,-1,1);if(i<w-1)ve(k,k+w+1,1,1);}if(i<w-1)ve(k,k+1,1,0);}for(let i=1;i<w;i++)ve(j*w+i,j*w+i-1,-1,0);}
+  for(let j=0;j<h;j++){for(let i=0;i<w;i++){const k=j*w+i;if(j){ve(k,k-w,0,-1);if(i)ve(k,k-w-1,-1,-1);if(i<w-1)ve(k,k-w+1,1,-1);}if(i)ve(k,k-1,-1,0);}for(let i=w-2;i>=0;i--)ve(j*w+i,j*w+i+1,1,0);}
+  for(let j=h-1;j>=0;j--){for(let i=w-1;i>=0;i--){const k=j*w+i;if(j<h-1){ve(k,k+w,0,1);if(i)ve(k,k+w-1,-1,1);if(i<w-1)ve(k,k+w+1,1,1);}if(i<w-1)ve(k,k+1,1,0);}for(let i=1;i<w;i++)ve(j*w+i,j*w+i-1,-1,0);}
   for(let k=0;k<n;k++)D[k]=X[k]===LE?999:Math.hypot(X[k],Z[k]);return{D,X,Z};
 }
 // alto del suelo, parejo entre celda y celda: los dedos no tiritan

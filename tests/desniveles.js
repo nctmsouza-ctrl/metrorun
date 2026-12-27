@@ -4,7 +4,7 @@
 process.env.MAPA_PRUEBA = "real"; const m = require("../sim/cargar-mundo.js").cargarMundo(), J = s => JSON.parse(m.evaluar("JSON.stringify(" + s + ")")); let malo = 0;
 const di = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) malo++; };
 // los muros y muebles de adentro se arman al acercarse: aquí se arman de una vez
-m.evaluar(`(()=>{for(const u of DUS){if(!u.blds.some(b=>[320,325,215,216,217].includes(b.seed)))continue;u.S=aStore();u.cols=[];u.lights=[];u.puertas=[];AS=u.S;ACOL=u.cols;ALIT=u.lights;PUACUM=u.puertas;ACELL=-1;ACH="";for(const _ of duGen(u));AS=null;ACOL=null;ALIT=null;PUACUM=null;boxes.push(...u.cols);}})()`);
+m.evaluar(`(()=>{for(const u of DUS){if(!u.blds.some(b=>[320,325,215,216,217].includes(b.seed)))continue;u.S=aStore();u.cols=[];u.lights=[];u.puertas=[];AS=u.S;ACOL=u.cols;ALIT=u.lights;PUACUM=u.puertas;ACELL=-1;ACH="";for(const _ of duGen(u));AS=null;ACOL=null;ALIT=null;PUACUM=null;if(u.rel)relUnidad(u);boxes.push(...u.cols);}})()`);
 const B = J("boxes.map(b=>[b.x0,b.x1,b.z0,b.z1,b.y0,b.y1])"), C = J("CONFIG.botin.cajas.map(c=>[c.id,c.x,c.y==null?0.15:c.y,c.z])");
 di(!B.some(b => !(b[1] > b[0] && b[3] > b[2] && b[5] > b[4])), "sin cajas al revés");
 // recorrido en celdas de 0,4 m: peldaño de 0,45, caída de hasta 1 m, 1,75 m libres de alto, cuerpo de 0,5 m
