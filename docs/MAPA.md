@@ -726,7 +726,7 @@ _marco local: u a lo largo, v a lo ancho_
 _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se_
 `MND:5` `mndMaterial:6` `mndMalla:36` `MNDP:45` `MND_MONTON:75` `mndMonton:100` `mndGeo:107`
 
-## js/mundo/escenas-calle-libres.js — 14 KB, 94 líneas
+## js/mundo/escenas-calle-libres.js — 18 KB, 94 líneas
 `ECA_LIBRES:3`
 
 ## js/mundo/escenas-calle.js — 10 KB, 86 líneas

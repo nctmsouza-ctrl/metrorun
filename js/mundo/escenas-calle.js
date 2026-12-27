@@ -31,17 +31,17 @@ const ECA_T={
   dormir:[2.3,1.3,[["litera",-1.0,.5,.02],["camaperro",1.2,.55,.1],["bolso",.6,1.05,-.6],["-suelto3",-.5,1.1,.9]]]
 };
 const ECA_ORDEN=["mudanza","agua","espera","barrera","living","saqueo","acopio","olla","dormir","camilla"];
-// todo lugar del mapa que nombra un objeto de ajustes: {x,z} y los puntos sueltos [x,z]
+// todo lugar del mapa que nombra un objeto de ajustes: {x,z} y los puntos sueltos [x,z]. Tercer dato: 1 si es una guarida, donde pelea un jefe grande
 function ecaLibres(o,L=[],d=0){
-  if(!o||typeof o!=="object"||d>12)return L;if(typeof o.x==="number"&&typeof o.z==="number")L.push([o.x,o.z]);
-  if(Array.isArray(o)&&o.length>1&&o.length<5&&o.every(v=>typeof v==="number")&&Math.abs(o[0])+Math.abs(o[1])>25)L.push([o[0],o[1]]);
+  if(!o||typeof o!=="object"||d>12)return L;if(typeof o.x==="number"&&typeof o.z==="number")L.push([o.x,o.z,o.camino||o.tapas?1:0]);
+  if(Array.isArray(o)&&o.length>1&&o.length<5&&o.every(v=>typeof v==="number")&&Math.abs(o[0])+Math.abs(o[1])>25)L.push([o[0],o[1],0]);
   for(const k in o)ecaLibres(o[k],L,d+1);return L;}
 function escenasCalle(){
   const C=CONFIG.mundo.escenas,R=aRand(7301),RD=aRand(7302),r=(a,b)=>a+(b-a)*R(),B=C.lejosDe.slice();
   // nada estorba: ni los lugares con nombre de CONFIG (piezas, puertas, compresores), ni los puntos sueltos [x,z] (bengalas, por donde salen las Pesadillas), ni las huellas y guaridas de las cacerías, que se cargan después (ECA_LIBRES), ni la ruta de la huida o de las bengalas
-  for(const [x,z] of ecaLibres(CONFIG))B.push([x,z,C.libre]);for(let i=0;i<ECA_LIBRES.length;i+=2)B.push([ECA_LIBRES[i],ECA_LIBRES[i+1],C.libre]);for(const [,x,z] of ZCAMPS)B.push([x,z,C.libre+1.5]);
+  for(const [x,z,g] of ecaLibres(CONFIG))B.push([x,z,g?C.guarida:C.libre]);for(let i=0;i<ECA_LIBRES.length;i+=3)B.push([ECA_LIBRES[i],ECA_LIBRES[i+1],ECA_LIBRES[i+2]?C.guarida:C.libre]);for(const [,x,z] of ZCAMPS)B.push([x,z,C.libre+1.5]);
   for(const [P,d] of [[CONFIG.intro.ruta,C.paso],[CONFIG.filtro.calle,3]])for(let i=0;i+1<P.length;i++){const [a,b]=P[i],[c,e]=P[i+1],n=Math.ceil(Math.hypot(c-a,e-b)/3)||1;for(let k=0;k<=n;k++)B.push([a+(c-a)*k/n,b+(e-b)*k/n,d]);}
-  const G=new Map(),kc=(x,z)=>Math.floor(x/16)*4096+Math.floor(z/16),mete=(x,z,d)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const k=kc(x+i*16,z+j*16);let l=G.get(k);if(!l)G.set(k,l=[]);l.push([x,z,d]);}};
+  const G=new Map(),kc=(x,z)=>Math.floor(x/16)*4096+Math.floor(z/16),mete=(x,z,d)=>{for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){const k=kc(x+i*16,z+j*16);let l=G.get(k);if(!l)G.set(k,l=[]);l.push([x,z,d]);}};
   for(const [x,z,d] of B)mete(x,z,d);const lejos=(x,z,d)=>{const l=G.get(kc(x,z));return !l||!l.some(p=>Math.hypot(p[0]-x,p[1]-z)<p[2]+d);};
   const techado=(x,z,y)=>{for(const b of qBoxes(x-.1,x+.1,z-.1,z+.1))if(b.y0>y+1.5&&b.x0<x&&b.x1>x&&b.z0<z&&b.z1>z)return true;return false;};
   // y del suelo si la escena cabe parada en plano, con c·paso libre por delante; el respaldo tiene que ser una solera, un muro o algo que no se camina;
