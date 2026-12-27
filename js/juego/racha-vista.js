@@ -42,25 +42,35 @@ function rachaSigue(){
 }
 // un cartón pegado al muro, a la izquierda de los palotes. Queda a la vista también con el baúl cerrado
 function rachaCartel(g,T){
-  const {x,y,ancho}=T.cartel,cv=RAV.cvC=document.createElement("canvas"),canto=new THREE.MeshStandardMaterial({color:0x92754c,roughness:0.95});cv.width=768;cv.height=576;
+  const {x,y,ancho}=T.cartel,cv=RAV.cvC=document.createElement("canvas"),canto=new THREE.MeshStandardMaterial({color:0x92754c,roughness:0.95});cv.width=1024;cv.height=640;
   RAV.texC=new THREE.CanvasTexture(cv);RAV.texC.colorSpace=THREE.SRGBColorSpace;RAV.texC.anisotropy=8;
-  const m=RAV.cartel=new THREE.Mesh(new THREE.BoxGeometry(ancho,ancho*0.75,0.006),Array.from({length:6},(_,i)=>i===4?new THREE.MeshStandardMaterial({map:RAV.texC,roughness:0.95}):canto));
+  const m=RAV.cartel=new THREE.Mesh(new THREE.BoxGeometry(ancho,ancho*0.625,0.006),Array.from({length:6},(_,i)=>i===4?new THREE.MeshStandardMaterial({map:RAV.texC,roughness:0.95}):canto));
   m.position.set(x,y,0.012-T.muro);m.rotation.z=0.035;m.castShadow=m.receiveShadow=true;m.visible=false;g.add(m);
 }
 function updCartel(){
-  const {da,dice,van}=rachaSigue(),k=dice+JSON.stringify(da);if(k===RAV.claveC)return;RAV.claveC=k;
-  Promise.all(Object.keys(da).map(id=>new Promise(r=>{if(!_isHttp)return r(null);const o=new Image();o.onload=()=>r(o);o.onerror=()=>r(null);o.src="img/objetos/"+id+".webp";}))).then(L=>{if(RAV.claveC===k)rachaEscribe(dice+":",nombreDe(da),L.filter(Boolean),van);});
+  const q=rachaSigue(),r=prog.sal.r,tope=rachaTope(ciclo.alijo),k=[q.dice,r,tope,q.van].join();if(k===RAV.claveC)return;RAV.claveC=k;
+  const ids=[...new Set(VOL_.racha.compuerta.flatMap(Object.keys))];
+  Promise.all(ids.map(id=>new Promise(l=>{if(!_isHttp)return l([id]);const o=new Image();o.onload=()=>l([id,o]);o.onerror=()=>l([id]);o.src="img/objetos/"+id+".webp";}))).then(L=>{if(RAV.claveC===k)rachaEscribe(q,r,tope,Object.fromEntries(L));});
 }
-function rachaEscribe(dice,premio,fotos,van){
-  const c=RAV.cvC.getContext("2d"),W=768,H=576,tinta="#1d1812",azar=azarDe(53);c.fillStyle="#b3a68c";c.fillRect(0,0,W,H);
-  for(let i=0;i<190;i++){c.fillStyle=i%2?"rgba(60,48,30,.035)":"rgba(255,244,220,.035)";c.fillRect(0,azar()*H,W,1+azar()*4);}
-  c.fillStyle="rgba(222,212,180,.85)";for(const s of [-1,1]){c.save();c.translate(W/2+s*(W/2-46),34);c.rotate(s*0.7);c.fillRect(-82,-22,164,44);c.restore();} // cinta en las dos puntas de arriba
-  c.fillStyle=tinta;c.textAlign="center";c.font="700 96px "+RAV.letra;c.fillText(dice,W/2,118,W-170);
-  fotos.forEach((o,i)=>{const w=(W-120)/fotos.length,k=Math.min((w-20)/o.width,250/o.height),x=60+w*(i+0.5);c.save();c.shadowColor="rgba(30,18,8,.55)";c.shadowBlur=12;c.shadowOffsetY=8;c.drawImage(o,x-o.width*k/2,280-o.height*k/2,o.width*k,o.height*k);c.restore();});
-  c.font="700 104px "+RAV.letra;c.fillText(premio,W/2,488,W-70);c.font="600 46px "+RAV.letra;c.textAlign="right";c.fillText("— Rubén",W-40,552);
-  c.strokeStyle=tinta;c.lineCap="round";for(let i=0;van>=0&&i<VOL_.racha.tramo;i++){const x=54+i*58;c.lineWidth=6;c.strokeRect(x,512,38,38);if(i<van){c.lineWidth=9;c.beginPath();c.moveTo(x+6,530);c.lineTo(x+17,543);c.lineTo(x+42,504);c.stroke();}} // una casilla por pendiente, con su visto
+// arriba, lo que sigue; abajo, la escalera entera: lo ya ganado con su visto, lo que sigue encerrado en rojo y lo demás, más apagado
+function rachaEscribe({da,dice,van},r,tope,F){
+  const c=RAV.cvC.getContext("2d"),W=1024,H=640,tinta="#1d1812",rojo="#a3261a",azar=azarDe(53),R=VOL_.racha;c.globalAlpha=1;c.fillStyle="#b3a68c";c.fillRect(0,0,W,H);
+  for(let i=0;i<210;i++){c.fillStyle=i%2?"rgba(60,48,30,.035)":"rgba(255,244,220,.035)";c.fillRect(0,azar()*H,W,1+azar()*4);}
+  c.fillStyle="rgba(222,212,180,.85)";for(const s of [-1,1]){c.save();c.translate(W/2+s*(W/2-40),30);c.rotate(s*0.7);c.fillRect(-82,-22,164,44);c.restore();} // cinta en las dos puntas de arriba
+  const fotos=(L,x,y,w,h)=>L.map(id=>F[id]).filter(Boolean).forEach((o,i,A)=>{const p=w/A.length,k=Math.min((p-6)/o.width,h/o.height),X=x+p*(i+0.5);c.save();c.shadowColor="rgba(30,18,8,.55)";c.shadowBlur=9;c.shadowOffsetY=6;c.drawImage(o,X-o.width*k/2,y+(h-o.height*k)/2,o.width*k,o.height*k);c.restore();});
+  c.fillStyle=tinta;c.textAlign="left";c.font="700 76px "+RAV.letra;c.fillText(dice+":",74,118,590);{const t=nombreDe(da),j=t.length>15?t.indexOf(" ",t.length*0.4):-1,L=j<0?[t]:[t.slice(0,j),t.slice(j+1)];c.font="700 "+(L[1]?72:112)+"px "+RAV.letra;L.forEach((q,i)=>c.fillText(q,48,(L[1]?192:246)+i*74,610));}
+  fotos(Object.keys(da),668,60,320,250);
+  c.strokeStyle=tinta;c.lineCap=c.lineJoin="round";for(let i=0;van>=0&&i<R.tramo;i++){const x=54+i*62;c.lineWidth=6;c.strokeRect(x,300,38,38);if(i<van)rachaVisto(c,x+4,300,38);} // una casilla por pendiente
+  c.lineWidth=5;c.beginPath();c.moveTo(40,362);c.quadraticCurveTo(W/2,352,W-40,366);c.stroke();
+  const n=R.compuerta.length,w=(W-64)/n;
+  R.compuerta.forEach((q,i)=>{
+    const x=32+w*i,ya=i<r,sigue=i===(r<tope?r:Math.min(tope,n-1)),falta=i>=tope;c.globalAlpha=ya?0.5:falta&&!sigue?0.72:1;fotos(Object.keys(q),x+8,410,w-16,120);
+    c.globalAlpha=1;c.fillStyle=sigue?rojo:tinta;c.textAlign="center";c.font="700 "+(sigue?70:54)+"px "+RAV.letra;c.fillText(i+1,x+w/2,604);c.strokeStyle=sigue?rojo:tinta;
+    if(sigue){c.lineWidth=9;c.beginPath();c.ellipse(x+w/2,496,w/2-2,126,0.05,0.3,6.75);c.stroke();}else if(ya){c.lineWidth=10;rachaVisto(c,x+w/2-26,440,56);}
+  });
   RAV.texC.needsUpdate=true;RAV.cartel.visible=true;
 }
+const rachaVisto=(c,x,y,l)=>{c.save();c.lineWidth=Math.max(9,l/6);c.beginPath();c.moveTo(x,y+l*0.55);c.lineTo(x+l*0.35,y+l*0.9);c.lineTo(x+l,y);c.stroke();c.restore();};
 
 /* ---- el regalo ---- */
 const rachaHay=()=>ciclo.on&&!red.duelo&&prog.sal.g!==prog.sal.n?rachaDa(prog.sal.r):null;
