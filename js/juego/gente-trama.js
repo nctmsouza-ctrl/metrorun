@@ -47,7 +47,7 @@ vec2 pelo(float a,float b){a+=.0022*sin(b*47.+a*90.);float d=fwidth(a),q=1.-smoo
   #else
   const float fi=.5;
   #endif
-  normal=normalize(normal+trM*(f.xyz*fi+h.xyz*.12));trE=${e[2]};cvCarne=${P.fuerza.toFixed(3)};cvGrasa=${P.grasa.toFixed(3)}*(.75+h.w);
+  normal=normalize(normal+trM*(f.xyz*fi+h.xyz*.12));trE=${e[2]};cvVivo=1.;cvCarne=${P.fuerza.toFixed(3)};cvGrasa=${P.grasa.toFixed(3)}*(.75+h.w);
   #ifdef OJO_GENTE
   caPiel(diffuseColor.rgb,roughnessFactor,normal,cvGrasa,ojP,trM);
   ojGente(diffuseColor.rgb,roughnessFactor,normal,trP,trN,trM,vViewPosition);cvCarne*=1.-ojB;trE=mix(trE,1.,ojB);
