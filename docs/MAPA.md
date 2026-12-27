@@ -1857,9 +1857,9 @@ _instalada: sola, sobre su mesita o colgada del techo_
 _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 `ZMV:5` `zmInstalar:10` `ZM_DICE:20` `zmSuceso:21` `zmTexto:28` `updModos:36`
 
-## js/juego/pendientes-cosas.js — 25 KB, 174 líneas
+## js/juego/pendientes-cosas.js — 23 KB, 162 líneas
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_
-`pcUso:9` `pcCara:21` `pcUsoCaja:27` `pcPapel:36` `PC_IMP:42` `PEND_COSA:49` `pcFajo:138` `pcMesita:143` `pcRonda:145` `pcEspejo:152` `pcFotoEspejo:164` `pcCuna:166`
+`pcUso:9` `pcCara:21` `pcUsoCaja:27` `pcPapel:36` `PC_IMP:42` `PEND_COSA:49` `pcFajo:138` `pcMesita:143` `pcRonda:145` `pcFotoEspejo:152` `pcCuna:154`
 
 ## js/juego/pendientes-lugares.js — 36 KB, 205 líneas
 _plato de loza visto desde arriba: el filo azul gastado, dos saltaduras y el polvo de meses en el fondo_
@@ -1873,9 +1873,13 @@ _un palo entre dos puntos_
 _varias geometrías ya puestas en su lugar, en una sola. uv(x, y, z): de qué parte del dibujo sale cada punto; s_
 `pmJunta:6` `PM_BUZ:17` `PM_GENTE:18` `pmBuzones:19` `pmSaca:54` `pmPoste:72`
 
-## js/juego/pendientes-mesas.js — 18 KB, 91 líneas
+## js/juego/pendientes-mesas.js — 19 KB, 99 líneas
 _cubierta de esquinas redondas, con su dibujo entero arriba_
-`pnCubierta:6` `pnParvulo:14` `pnCarro:42` `pnTecnico:60`
+`pnCubierta:6` `pnSillita:21` `pnParvulo:31` `pnCarro:50` `pnTecnico:68`
+
+## js/juego/pendientes-muros.js — 17 KB, 81 líneas
+_un gancho de perchero: placa y doblez_
+`PU_CURSO:5` `puGancho:7` `puPerchas:9` `puGuardia:26` `pcEspejo:49` `puCamarin:79`
 
 ## js/juego/pendientes-vista.js — 12 KB, 138 líneas
 _un mueble de los del juego, o los hechos aquí_
