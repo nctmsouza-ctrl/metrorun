@@ -192,7 +192,7 @@ function bigoteNace(g,id,color){
     const p=t.p[0].clone().multiplyScalar(o).addScaledVector(t.p[1],e).addScaledVector(t.p[2],f),sx=x<0===p.x<0?Math.sign(p.x):-Math.sign(p.x),lar=B.largo[0]+az()*(B.largo[1]-B.largo[0]),an=B.ancho*(0.7+0.6*az()),ab=0.22*Math.min(1,A/0.010)+A*32+(az()-0.5)*0.5,capa=az(),dir=v(sx*ab,-1,0).normalize(),fila=[];
     for(let j=0;j<=PA;j++){const w=j/PA,z=alto(p.x,p.y),lev=B.alza*(0.25+capa)*Math.sin(Math.min(1,w*1.6)*1.571);const r=p.clone();if(z!==null)r.z=z-lev-(j?0.0003:-0.0004);else if(fila.length)r.z=fila[fila.length-1].z+0.0008;fila.push(r);p.x+=dir.x*lar/PA;p.y+=dir.y*lar/PA;dir.x+=sx*Math.min(0.05,A*6);dir.normalize();}
     const i0=pos.length/3,re=(az()*4|0)/4,va=0.74+az()*0.34,l=v(-dir.y,dir.x,0).normalize();
-    fila.forEach((r,j)=>{const w=j/PA,a2=an*(1-0.45*w);for(const z of [-1,1]){pos.push(r.x+l.x*a2/2*z,r.y+l.y*a2/2*z,r.z+Math.abs(l.x)*0);const N=v(r.x*14+l.x*z*0.25,0.32-w*0.35,-1).normalize();nor.push(N.x,N.y,N.z);uv.push(re+(z>0?0.245:0.005),w*0.98+0.01);const so=va*(0.42+0.42*w)*(0.62+0.38*capa);col.push(cR*so,cG*so,cB*so);ski.push(hu,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});hechas++;
+    fila.forEach((r,j)=>{const w=j/PA,a2=an*(1-0.45*w);for(const z of [-1,1]){pos.push(r.x+l.x*a2/2*z,r.y+l.y*a2/2*z,r.z+Math.abs(l.x)*0);const N=v(r.x*14+l.x*z*0.25,0.32-w*0.35,-1).normalize();nor.push(N.x,N.y,N.z);uv.push(re+(z>0?0.245:0.005),w*0.98+0.01);const so=va*(0.72+0.18*w)*(0.72+0.28*capa);col.push(cR*so,cG*so,cB*so);ski.push(hu,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});hechas++;
   }
   return {pos,nor,uv,col,ski,ix};
 }

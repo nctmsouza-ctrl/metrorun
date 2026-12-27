@@ -85,7 +85,7 @@ CONFIG.caras={
     catalina:"ponytail01 canas:.2",nacho:"short04",washington:"short04",herido:"short01",vecina:"ponytail01",trabajador:"short01",
     elisa:"ponytail01",manuel:"short02",marin:"short01",ariel:"short02",giuliano:"short04",segundo:"short02",
     jacqueline:"long01 largo:1.39",nahuel:"short01",ivonne:"ponytail01",boris:"short04",abelina:"short02",rene:"short02",osvaldo:"short02",yasna:"ponytail01",benjamin:"short01",gladys:"ponytail01",tito:"short02",
-    soledad:"ponytail01",rodrigo:"short01",mireya:"short02",kevin:"short01",marcela:"short03",cristobal:"short04",antonia:"short04",bastian:"short02",daniela:"ponytail01",patricio:"short04",
+    soledad:"ponytail01",rodrigo:"short01",mireya:"short02",kevin:"short01",marcela:"short02",cristobal:"short04",antonia:"short04",bastian:"short02",daniela:"ponytail01",patricio:"short04",
     rosalba:"ponytail01",yulimar:"afro01",oscar:"short02",ximena:"ponytail01",lucho:"short02",yerko:"short04",camila:"ponytail01",quispe:"short01",nelson:"short02",deyanira:"ponytail01",franco:"short01",ruth:"short01",
   },
   de:Object.fromEntries(Object.entries({

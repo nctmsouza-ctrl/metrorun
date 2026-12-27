@@ -93,7 +93,7 @@ function reposoAntes(dt,hv,s,K,frena){
 // un pie: dónde está, y si le toca dar un paso. p entra con el lugar que le corresponde (respecto del cuerpo) y sale con el lugar donde está. Devuelve cuánto va girado
 function reposoPlanta(K,i,p,ab,dt,s){
   const F=K.pie[i],O=K.pie[1-i],G=REP_.paso,P=K.player.position,y=K.player.rotation.y,e=K.alto||1,c=Math.cos(y),n=Math.sin(y),fr=Math.hypot(s.vx,s.vz),av=fr>0.3?Math.min(0.3,G.max*0.9/fr,fr/(2*Math.max(6,-s.acc))):0; // av: frenando, pisa donde el cuerpo se va a detener
-  const pr=K.fir&&K.fir.w>0.15&&K.fir.t<0.5; // peleando se acomoda ya, y rápido
+  const pr=K.fir&&K.fir.w>0.15&&K.fir.t<0.5||golpeFrena(K)>0; // peleando se acomoda ya, y rápido
   const nx=P.x+(p.x*c+p.z*n)*e+s.vx*av,nz=P.z+(p.z*c-p.x*n)*e+s.vz*av,ny=y+ab;
   if(Math.hypot(F.x-nx,F.z-nz)>1.2+av*fr)Object.assign(F,{x:nx,z:nz,y:ny,h:0,t:1}); // lo cambiaron de lugar
   if(F.t<1){F.t=Math.min(1,F.t+dt/(pr?PLA_.paso:F.dur||G.dura));const u=suave(F.t);F.x=lerp(F.x0,nx,u);F.z=lerp(F.z0,nz,u);F.y=F.y0+giroCorto(ny-F.y0)*u;p.y+=F.h*(1-u)+G.alza*Math.sin(Math.PI*F.t)*clamp(F.err0??1,0.4,1);}
@@ -119,7 +119,7 @@ function pieReposo(dt,s,K){
   let y=hips.position.y;const su=[0.5+0.5*lado,0.5-0.5*lado]; // cuánto está suelta cada pierna
   [legL,legR].forEach((l,i)=>{const g=i?1:-1,q=su[i];
     _rP[i].set(g*((K.lx||3.5*V)+0.02+A.ancho*0.6+0.02*q),4*V,lerp(lerp(0.03,-0.07,q),lerp(0.1,-0.24,q),ag)); // agachado, un pie bien adelante y el de atrás apoyado en la punta
-    const fi=fp?0:peleaPie(K,i,_rP[i]); // apuntando o pegando, plantado (personajes-pelea.js)
+    const fi=fp?0:peleaPie(K,i,_rP[i]);if(!fp)golpePie(K,i,_rP[i]); // apuntando o pegando, plantado (personajes-pelea.js)
     if(ag){_rP[i].y+=V*(cp-1-5*sp)*(1-q);_rP[i].z-=V*(5-5*cp-sp)*(1-q);}
     const ab=lerp(-g*lerp(0.12,0.26,q),PLA_.pies[i][2],fi);_rG[i]=ab+(fp?fpPlanta(K,i,_rP[i],dt):reposoPlanta(K,i,_rP[i],ab,dt,s)); // el pie queda donde pisó aunque el cuerpo gire
     {const o=peleaPivota(K,i,_rP[i],_rG[i],fi);_rG[i]+=o[0];_rT[i]=o[1];}

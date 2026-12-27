@@ -18,12 +18,13 @@ function fierroAbre(K,p,d,largo){
     const falta=(p.x+d.x*t)-(c.x-Math.sqrt(r*r-e*e));if(falta>0)a=Math.max(a,Math.asin(Math.min(0.9,falta/t)));}); // x negativo: afuera
   return Math.min(a,FIE_.abre);
 }
+const fierroLargo=id=>_fiLargo[id]||(_fiLargo[id]=-new THREE.Box3().setFromObject(ARMAS3D.malla(id)).min.z);
 function fierroCuelga(s,hv,K,dt){
   const q=K.colgadas?.cuerpo;if(!q||!q.g.visible||K.lx===undefined&&!K.legL)return;
   const u=accLugar(K,q.id);if(!u||u.o)return;
   const F=K.fierro||(K.fierro={a:0,m:muelle(FIE_.mece[1],0.28),l:muelle(FIE_.mece[1]*1.2,0.3),vy:0,rx:0});
   if(s.sliding||s.flipT>0||s.inmovil){F.a=0;F.m.x=F.m.v=F.l.x=F.l.v=0;return;}
-  const largo=_fiLargo[q.id]||(_fiLargo[q.id]=-new THREE.Box3().setFromObject(ARMAS3D.malla(q.id)).min.z);
+  const largo=fierroLargo(q.id);
   // la cadera sube, baja y gira, y él llega tarde
   const y=K.hips.position.y+(s.y||0),vy=clamp((y-(F.y??y))/Math.max(dt,0.004),-6,6);F.y=y;const g=FIE_.mece[0];
   F.m.v+=clamp((vy-F.vy)*g*1.6-(s.acc||0)*dt*g,-1.5,1.5);F.vy=vy;const rz=K.hips.rotation.y;F.l.v+=clamp((rz-(F.rz??rz))*g*4,-1,1);F.rz=rz;
@@ -35,9 +36,9 @@ function fierroCuelga(s,hv,K,dt){
   if(s.onGround||K.preso&&K.preso.bt>=0||K.tumba||K.preso&&K.preso.w>0&&K.preso.aire<0.5)fierroPiso(K,q.g,largo);
 }
 // de rodillas, sentado o tendido, la punta topa con el suelo y el fierro se acuesta en vez de enterrarse
-function fierroPiso(K,g,largo){
+function fierroPiso(K,g,largo,y0=K.player.position.y){
   const H=K.hips;H.updateWorldMatrix(true,false);const e=K.alto||1,L=largo*e,p=_fiE.copy(g.position).applyMatrix4(H.matrixWorld),q=H.getWorldQuaternion(_fiQ),d=_fiD.set(0,0,-1).applyQuaternion(g.quaternion).applyQuaternion(q);
-  const y=clamp((K.player.position.y+FIE_.piso-p.y)/L,-1,0.5);if(d.y>=y)return;
+  const y=clamp((y0+FIE_.piso-p.y)/L,-1,0.5);if(d.y>=y)return;
   const h=Math.hypot(d.x,d.z);if(h<0.05){d.set(0,0,1).applyQuaternion(q).setY(0);if(d.lengthSq()<0.01)d.set(Math.sin(K.player.rotation.y),0,Math.cos(K.player.rotation.y));}
   const n=_fiO.set(d.x,0,d.z).normalize().multiplyScalar(Math.sqrt(1-y*y)).setY(y);d.set(0,0,-1).applyQuaternion(g.quaternion).applyQuaternion(q);
   _fiQ2.setFromUnitVectors(d,n);g.quaternion.premultiply(q).premultiply(_fiQ2).premultiply(q.invert());
