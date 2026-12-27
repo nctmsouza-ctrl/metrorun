@@ -180,6 +180,7 @@ function sfx(kind,opts){
   if(muestra(kind,o))return; // hay audio grabado (audio-muestras.js)
   kind=MUE_SIN[kind]||kind;
   switch(kind){
+    case"tiza":_noiseBurst(0.04,1300*j,"bandpass",1.2,0.05,600);_noiseBurst(o.dura||0.5,3300*j,"bandpass",1.5,0.032,2200);break; // toca el muro y raspa hacia abajo
     case"step":{
       const z=clamp((o.sprint||0)*CONFIG.carrera.pisada,0,2),v=Math.max(0.25,Math.min(1,o.v||0.6))*(1+0.35*z)*(o.suave??1);
       if(z>0.05)tone(64*j*(1-0.12*z),30,0.085,"sine",0.04*z); // en sprint, un golpe más grave debajo

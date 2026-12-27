@@ -2,7 +2,7 @@
    y el farol con su cartón que marca el mueble del dato (dato-vista.js). Las reglas de la racha, en salida.js; el lugar, en CONFIG.volver.racha.sitio.
    Cada jugador ve el suyo: la racha es de cada personaje. Solo navegador. Script clásico: va antes de dato-vista.js. */
 "use strict";
-const RAV={/* tapa, manta, luz: las piezas del baúl · r: los palotes pintados · toma, cae: cuándo se tomó el regalo y cuánto va cerrado · cartel, texC, claveC: lo que habrá si vuelves */letra:"'Segoe Print','Bradley Hand','Comic Sans MS',cursive",g:null,cosas:[],clave:"",cv:null,tex:null};
+const RAV={/* tapa, manta, luz: las piezas del baúl · brillo, muros, raya, n, k: la raya nueva del muro · toma, cae: cuándo se tomó el regalo y cuánto va cerrado · cartel, texC, claveC: lo que habrá si vuelves */letra:"'Segoe Print','Bradley Hand','Comic Sans MS',cursive",g:null,cosas:[],clave:"",cv:null,tex:null};
 
 /* ---- el farol ---- */
 // a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una mancha tibia en el suelo, sin sumar luces a la escena
@@ -52,21 +52,23 @@ function updCartel(){
   const ids=[...new Set(VOL_.racha.compuerta.flatMap(Object.keys))];
   Promise.all(ids.map(id=>new Promise(l=>{if(!_isHttp)return l([id]);const o=new Image();o.onload=()=>l([id,o]);o.onerror=()=>l([id]);o.src="img/objetos/"+id+".webp";}))).then(L=>{if(RAV.claveC===k)rachaEscribe(q,r,tope,Object.fromEntries(L));});
 }
-// arriba, lo que sigue; abajo, la escalera entera: lo ya ganado con su visto, lo que sigue encerrado en rojo y lo demás, más apagado
+// arriba, lo que sigue; abajo, la escalera entera: lo ya ganado con un visto, lo que sigue encerrado en rojo y el último, más grande
 function rachaEscribe({da,dice,van},r,tope,F){
   const c=RAV.cvC.getContext("2d"),W=1024,H=640,tinta="#1d1812",rojo="#a3261a",azar=azarDe(53),R=VOL_.racha;c.globalAlpha=1;c.fillStyle="#b3a68c";c.fillRect(0,0,W,H);
   for(let i=0;i<210;i++){c.fillStyle=i%2?"rgba(60,48,30,.035)":"rgba(255,244,220,.035)";c.fillRect(0,azar()*H,W,1+azar()*4);}
   c.fillStyle="rgba(222,212,180,.85)";for(const s of [-1,1]){c.save();c.translate(W/2+s*(W/2-40),30);c.rotate(s*0.7);c.fillRect(-82,-22,164,44);c.restore();} // cinta en las dos puntas de arriba
-  const fotos=(L,x,y,w,h)=>L.map(id=>F[id]).filter(Boolean).forEach((o,i,A)=>{const p=w/A.length,k=Math.min((p-6)/o.width,h/o.height),X=x+p*(i+0.5);c.save();c.shadowColor="rgba(30,18,8,.55)";c.shadowBlur=9;c.shadowOffsetY=6;c.drawImage(o,X-o.width*k/2,y+(h-o.height*k)/2,o.width*k,o.height*k);c.restore();});
-  c.fillStyle=tinta;c.textAlign="left";c.font="700 76px "+RAV.letra;c.fillText(dice+":",74,118,590);{const t=nombreDe(da),j=t.length>15?t.indexOf(" ",t.length*0.4):-1,L=j<0?[t]:[t.slice(0,j),t.slice(j+1)];c.font="700 "+(L[1]?72:112)+"px "+RAV.letra;L.forEach((q,i)=>c.fillText(q,48,(L[1]?192:246)+i*74,610));}
-  fotos(Object.keys(da),668,60,320,250);
-  c.strokeStyle=tinta;c.lineCap=c.lineJoin="round";for(let i=0;van>=0&&i<R.tramo;i++){const x=54+i*62;c.lineWidth=6;c.strokeRect(x,300,38,38);if(i<van)rachaVisto(c,x+4,300,38);} // una casilla por pendiente
-  c.lineWidth=5;c.beginPath();c.moveTo(40,362);c.quadraticCurveTo(W/2,352,W-40,366);c.stroke();
-  const n=R.compuerta.length,u=(W-40)/(n+0.9);
+  const fotos=(L,x,y,w,h)=>L.map(id=>F[id]).filter(Boolean).forEach((o,i,A)=>{const p=w/A.length,k=Math.min((A.length>2?p*1.55:p-4)/o.width,h/o.height),X=x+w/2+(i-(A.length-1)/2)*p*0.96,sube=A.length>2?(i%2?0.24:-0.12)*h:0;c.save();c.shadowColor="rgba(30,18,8,.55)";c.shadowBlur=9;c.shadowOffsetY=6;c.drawImage(o,X-o.width*k/2,y+(h-o.height*k)/2+sube,o.width*k,o.height*k);c.restore();});
+  const t=nombreDe(da),j=t.length>15?t.indexOf(" ",t.length*0.4):-1,T=j<0?[t]:[t.slice(0,j),t.slice(j+1)];c.fillStyle=tinta;c.textAlign="left";c.font="700 72px "+RAV.letra;c.fillText(dice+":",74,108,590);
+  c.font="700 "+(T[1]?72:116)+"px "+RAV.letra;T.forEach((q,i)=>c.fillText(q,46,(T[1]?186:236)+i*74,600));fotos(Object.keys(da),656,44,340,262);
+  c.strokeStyle=tinta;c.lineCap=c.lineJoin="round";for(let i=0;van>=0&&i<R.tramo;i++){const x=54+i*62;c.lineWidth=6;c.strokeRect(x,288,38,38);if(i<van)rachaVisto(c,x+4,288,38);} // una casilla por pendiente
+  c.lineWidth=5;c.beginPath();c.moveTo(40,352);c.quadraticCurveTo(W/2,342,W-40,356);c.stroke();
+  // lo ganado, chico; el último, el doble
+  const n=R.compuerta.length,va=r<tope?r:Math.min(tope,n-1),peso=R.compuerta.map((_,i)=>i===n-1?2.1:i===va?1.25:i<r?0.6:1),u=(W-32)/peso.reduce((a,b)=>a+b);let x=16;
   R.compuerta.forEach((q,i)=>{
-    const x=20+u*i,w=i===n-1?u*1.9:u,ya=i<r,sigue=i===(r<tope?r:Math.min(tope,n-1)),falta=i>=tope;c.globalAlpha=ya?0.5:falta&&!sigue?0.85:1;c.filter="brightness(1.35)";fotos(Object.keys(q),x+4,i===n-1?392:404,w-8,i===n-1?152:128);c.filter="none";
-    c.globalAlpha=1;c.fillStyle=sigue?rojo:tinta;c.textAlign="center";c.font="700 "+(sigue?70:54)+"px "+RAV.letra;c.fillText(i+1,x+w/2,608);c.strokeStyle=sigue?rojo:tinta;
-    if(sigue){c.lineWidth=9;c.beginPath();c.ellipse(x+w/2,500,w/2-3,122,0.05,0.3,6.75);c.stroke();}else if(ya){c.lineWidth=10;rachaVisto(c,x+w/2-26,440,56);}
+    const w=u*peso[i],ya=i<r&&i!==va,sigue=i===va,gran=i===n-1;if(!ya){c.filter="brightness(1.4)";fotos(Object.keys(q),x+3,gran?384:404,w-6,gran?160:130);c.filter="none";}
+    c.fillStyle=c.strokeStyle=sigue?rojo:tinta;c.textAlign="center";c.font="700 "+(gran||sigue?74:56)+"px "+RAV.letra;c.fillText(i+1,x+w/2,612);
+    if(sigue){c.lineWidth=10;c.beginPath();c.ellipse(x+w/2,496,w/2-3,128,0.04,0.3,6.75);c.stroke();}else if(ya){c.lineWidth=10;rachaVisto(c,x+w/2-28,440,56);}
+    x+=w;
   });
   RAV.texC.needsUpdate=true;RAV.cartel.visible=true;
 }
@@ -82,7 +84,7 @@ function rachaToma(){
   if(s){s.peso+=backpack.weight()-p;const M=new Map(s.stock||[]);for(const id in da)M.set(id,(M.get(id)||0)+da[id]);s.stock=[...M];}
   prog.sal={...S,g:S.n};saveProg();
   for(const o of RAV.cosas)sueloSale({id:o.userData.id,m:o.matrixWorld});
-  recogido(L);sfx("recoge");salToma(S.r>1?"Por "+S.r+" salidas seguidas":"Por volver con vida",Object.entries(da),nombreDe(da));RAV.toma=performance.now();inventario.refrescar();return true;
+  mueBotin(L);sfx("recoge");salToma(S.r>1?"Por "+S.r+" salidas seguidas":"Por volver con vida",Object.entries(da),nombreDe(da),S.r);RAV.toma=performance.now();inventario.refrescar();return true;
 }
 // la altura de una malla en (x, z), mirándola desde arriba
 function rachaAlto(geo,x,z){const r=new THREE.Raycaster(new THREE.Vector3(x,5,z),new THREE.Vector3(0,-1,0)),q=r.intersectObject(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})))[0];return q?q.point.y:0;}
@@ -115,6 +117,7 @@ function rachaInstalar(){ // una vez, al crear las escenas
   const f=rubenFarol();f.position.set(-0.68,0,0.12);g.add(f); // en el piso, al lado: sigue prendido con el baúl cerrado
   const cv=RAV.cv=document.createElement("canvas");cv.width=1024;cv.height=640;RAV.tex=new THREE.CanvasTexture(cv);RAV.tex.anisotropy=8;RAV.tex.colorSpace=THREE.SRGBColorSpace;
   const p=new THREE.Mesh(new THREE.PlaneGeometry(2,1.25),new THREE.MeshStandardMaterial({map:RAV.tex,transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6}));p.position.set(0,1.42,-T.muro);p.receiveShadow=true;g.add(p);
+  const b=RAV.brillo=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.7),muro.material.clone());b.position.set(-0.05,1.12,-T.muro);b.visible=false;g.add(b); // pegada al muro, por detrás de los palotes
   rachaCartel(g,T);
   g.position.set(T.x,T.y,T.z);g.rotation.y=T.giro;scene.add(g);
   USE.push({x:T.x,y:T.y+0.4,z:T.z,r:T.lejos,height:2.2,propia:true,mision:true,get txt(){const r=prog.sal.r;return"TOMAR · "+nombreDe(rachaHay()||{}).toUpperCase()+(r>1?" · POR "+r+" SEGUIDAS":" · POR VOLVER");},si:()=>!st.pm&&!!rachaHay()&&rachaMira(T),fn:rachaToma});
@@ -125,13 +128,24 @@ function rachaMira(T){const x=T.x-st.x,z=T.z-st.z,d=Math.hypot(x,z);return d<T.r
 function rachaTiza(c,a,b,azar){
   for(let k=0;k<11;k++){const j=()=>(azar()-0.5)*19;c.strokeStyle="rgba(228,225,212,"+(0.26+azar()*0.26)+")";c.lineWidth=9+azar()*13;c.beginPath();c.moveTo(a[0]+j(),a[1]+j());c.quadraticCurveTo((a[0]+b[0])/2+j()*1.4,(a[1]+b[1])/2+j(),b[0]+j(),b[1]+j());c.stroke();}
 }
-function rachaPinta(n){
-  const c=RAV.cv.getContext("2d"),azar=azarDe(4021),W=1024,H=640;c.clearRect(0,0,W,H);c.lineCap="round";c.textAlign="center";
+// el muro con n palotes. Se parte siempre desde el mismo lado: así, al sumar uno, los de antes no se mueven
+function rachaMuro(n){
+  const cv=mkCanvas(1024,640),c=cv.getContext("2d"),azar=azarDe(4021),W=1024,H=640,x0=W/2-(n>5?318:148);c.lineCap="round";c.textAlign="center";
   c.save();c.translate(W/2,150);c.rotate(-0.03);c.font="700 108px "+RAV.letra;for(let k=0;k<4;k++){c.fillStyle="rgba(228,224,210,.38)";c.fillText("los que vuelven",(azar()-0.5)*7,(azar()-0.5)*7,W-90);}c.restore();
-  const x0=W/2-(Math.min(n,5)-1)*37-(n>5?170:0);
   for(let i=0;i<n;i++){const G=i/5|0,x=x0+G*390,k=i%5,y=260+(azar()-0.5)*16;if(k<4)rachaTiza(c,[x+k*74,y],[x+k*74-10+azar()*18,y+270+azar()*18],azar);else rachaTiza(c,[x-55,y+225],[x+285,y+55],azar);}
   if(!n){c.fillStyle="rgba(226,222,206,.07)";for(let i=0;i<26;i++)c.fillRect(300+azar()*300,280+azar()*190,90+azar()*120,14);} // borrados con la mano
-  c.globalCompositeOperation="destination-out";for(let i=0;i<11000;i++){c.fillStyle="rgba(0,0,0,"+(0.3+azar()*0.6)+")";c.fillRect(azar()*W,azar()*H,1+azar()*4,1+azar()*3);}c.globalCompositeOperation="source-over";RAV.tex.needsUpdate=true;
+  const roe=azarDe(977);c.globalCompositeOperation="destination-out";for(let i=0;i<11000;i++){c.fillStyle="rgba(0,0,0,"+(0.3+roe()*0.6)+")";c.fillRect(roe()*W,roe()*H,1+roe()*4,1+roe()*3);}
+  return cv;
+}
+// la raya que ganaste se dibuja sola cuando tomas el regalo; hasta entonces, el muro tiene las anteriores. Con más racha, más luz
+function rachaRaya(){
+  const R=VOL_.racha,n=prog.sal.r,hay=!!rachaHay(),k=hay?0:clamp(((performance.now()-(RAV.toma||-1e9))/1000-R.raya[0])/R.raya[1],0,1),clave=n+":"+k;
+  const L=RAV.brillo,s=k<1?0:clamp(1-((performance.now()-RAV.toma)/1000-R.raya[0]-R.raya[1])/R.raya[2],0,1)||0;L.visible=!hay&&(k>0&&k<1||s>0);L.material.opacity=(k<1?k:s*s)*(0.22+n*0.05);L.scale.setScalar(0.7+n*0.1);
+  if(clave===RAV.raya)return;if(k>0&&!(RAV.k>0)&&k<1)sfx("tiza",{en:RAV.g.position,dura:R.raya[1]});RAV.raya=clave;RAV.k=k;
+  if(RAV.n!==n){RAV.n=n;RAV.muros=[rachaMuro(Math.max(0,n-1)),rachaMuro(n)];}
+  const c=RAV.cv.getContext("2d"),[antes,ya]=RAV.muros,i=(n-1)%5,otra=n===6;c.clearRect(0,0,1024,640);if(k>=1||!n||otra&&k>0){c.drawImage(ya,0,0);RAV.tex.needsUpdate=true;return;}
+  c.drawImage(antes,0,0);if(k>0){const e=k*k*(3-2*k),x=364+i*74-45,q=i<4?[x,0,90,235+e*330]:[290,0,e*400,640];c.save();c.beginPath();c.rect(...q);c.clip();c.clearRect(0,0,1024,640);c.drawImage(ya,0,0);c.restore();}
+  RAV.tex.needsUpdate=true;
 }
 // tomado el regalo, la tapa espera a la mano, cae sola, rebota una vez y se apaga lo de adentro
 function rachaTapa(){
@@ -141,7 +155,7 @@ function rachaTapa(){
 }
 // un cuadro (lo llama updPend, por updDato)
 function updRacha(){
-  const g=RAV.g;if(!g)return;g.visible=ciclo.on&&!red.duelo&&Math.hypot(g.position.x-st.x,g.position.z-st.z)<60;if(!g.visible)return;updCartel();rachaTapa();if(RAV.r!==prog.sal.r)rachaPinta(RAV.r=prog.sal.r); // los palotes no esperan a los modelos del regalo
+  const g=RAV.g;if(!g)return;g.visible=ciclo.on&&!red.duelo&&Math.hypot(g.position.x-st.x,g.position.z-st.z)<60;if(!g.visible)return;updCartel();rachaTapa();rachaRaya();
   const da=rachaHay(),k=prog.sal.r+":"+JSON.stringify(da);if(k===RAV.clave)return;
   const ids=Object.entries(da||{}).flatMap(([id,n])=>Array(Math.min(n,2)).fill(id));sueloArchivo();
   if(!ids.every(id=>sueloForma(sueloModelo(id))&&sueloMalla(sueloModelo(id))))return; // los modelos se abren de a uno por cuadro
