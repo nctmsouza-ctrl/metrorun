@@ -71,7 +71,7 @@ function besComun(s,U,borde=1){
     .replace("#include <opaque_fragment>",`#ifdef USE_FOG
 outgoingLight+=pow(fogColor,vec3(2.2))*pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.5)*${(BEV.borde*borde).toFixed(2)};
 #endif
-#include <opaque_fragment>`).replace("#include <fog_fragment>",THREE.ShaderChunk.fog_fragment.replace("fogDensity*fogDensity",`fogDensity*fogDensity*${(BEV.bruma*BEV.bruma).toFixed(3)}`));
+#include <opaque_fragment>`).replace("#include <fog_fragment>",THREE.ShaderChunk.fog_fragment.replace("fogDensity*fogDensity",`fogDensity*fogDensity*${(BEV.bruma*BEV.bruma).toFixed(3)}`).replace(" gl_FragColor.rgb=nieMundo",(U.techo?` fogFactor=min(fogFactor,${TV_NIEBLA.toFixed(2)});gl_FragColor.rgb*=1.-.55*fogFactor*smoothstep(.15,.35,fogColor.g);\n`:"")+" gl_FragColor.rgb=nieMundo")); // techo: El Portón se pierde en la bruma lo mismo que el Templo que abraza (tvNiebla), ni más ni menos que su figura de lejos
 }
 // el canal azul del mapa de aspereza dice de qué está hecho cada punto: 0 piel, 0,5 carne, 1 hueso
 function besConDetalle(s,o){
@@ -97,7 +97,7 @@ function besMece(s,U){s.uniforms.bT=U.t;s.vertexShader="uniform float bT;\n"+s.v
 function besMaterial(k,n,m,tx,U){
   const T=i=>i>=0?tx[i]:null;let x;
   if(n.startsWith("luz_")){x=new THREE.MeshStandardMaterial({color:new THREE.Color(...m.base),roughness:m.asp,vertexColors:true,emissive:0xffffff,emissiveIntensity:BEV.brillo.luz});
-    x.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb*vColor.rgb*1.35;");besComun(s,U);};x.customProgramCacheKey=()=>"besLuz";return x;}
+    x.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb*vColor.rgb*1.35;");besComun(s,U);};x.customProgramCacheKey=()=>"besLuz"+k;return x;}
   x=new THREE.MeshStandardMaterial({map:T(m.col),normalMap:T(m.rel),roughnessMap:T(m.mat),metalnessMap:T(m.mat),roughness:m.asp,metalness:0,side:m.corte?THREE.DoubleSide:THREE.FrontSide,alphaTest:m.corte||0});
   const D=BEV.detalle[n];
   x.onBeforeCompile=s=>{
@@ -109,12 +109,12 @@ function besMaterial(k,n,m,tx,U){
     if(D)besConDetalle(s,D);
     if(n==="cuerpo"){s.uniforms.res=U.res;s.uniforms.pec=U.pec;s.vertexShader="uniform float res;uniform vec4 pec;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n{vec3 q=(position-pec.xyz)/pec.w;transformed+=q*vec3(1.,.5,.6)*res*exp(-dot(q,q)*1.6);}");}
     besComun(s,U,n==="pelo"?.3:1);};
-  if(n==="pelo"||n==="velo")x.vertexColors=x.alphaToCoverage=true;x.customProgramCacheKey=()=>"bes_"+n+(n==="pelo"?k:"");return x;
+  if(n==="pelo"||n==="velo")x.vertexColors=x.alphaToCoverage=true;x.customProgramCacheKey=()=>"bes_"+n+k;return x;
 }
 function besTrae(k){
   const m=BESM[k]||(BESM[k]={k});if(m.pide)return m.pide;
   return m.pide=(async()=>{
-    const [A]=await Promise.all([besAbre(k),besDetalle()]),{H,mallas,img}=A,E=BES_HUESOS[k],U=m.u={t:{value:0},mue:{value:0},res:{value:0},pec:{value:new THREE.Vector4(...(E.pecho||[0,57,-8,13]))}};
+    const [A]=await Promise.all([besAbre(k),besDetalle()]),{H,mallas,img}=A,E=BES_HUESOS[k],U=m.u={techo:k==="porton",t:{value:0},mue:{value:0},res:{value:0},pec:{value:new THREE.Vector4(...(E.pecho||[0,57,-8,13]))}};
     const usa=new Map();for(const q of H.mats)for(const c of ["col","rel","mat"])if(q[c]>=0)usa.set(q[c],c);
     const tx=[];for(const [i,c] of usa){const t=tx[i]=new THREE.Texture(await besImagen(img[i]));t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=c==="col"?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;t.needsUpdate=true;await besPausa();renderer.initTexture(t);}
     await besPausa();renderer.initTexture(BES_DET.value);
@@ -151,12 +151,12 @@ class BesVista{
   recibe(o,primero){
     const ad=enRed?Math.min(.3,red.med.ida/1000):0,b=this.b;this.tP=o.t;
     if(!primero)b.pon(o.f,ad);else b.pon(o.f,0);
-    const [f,q,r]=o.s;this.fase=f;this.pelea=!!(q&1);this.carga=q&2?1:0;this.apaga=q&4?1:0;this.caida=!!(q&8);this.duerme=!!(q&16);let i=0;for(const n in this.codos)this.codos[n].roto=!!(r&1<<i++);
+    const [f,q,r]=o.s;this.fase=f;this.pelea=!!(q&1);this.carga=q&2?1:0;this.apaga=q&4?1:0;this.caida=!!(q&8);this.duerme=b.sueno=!!(q&16);let i=0;for(const n in this.codos)this.codos[n].roto=!!(r&1<<i++);
     for(const [t,n,...a] of o.e||[]){const edad=Math.max(0,o.t-t)+ad;if(n==="H")besPeligro(this,a,edad);else if(n==="X")besQuita(this,a);else if(n==="E")besSuceso(this,a,edad);else{b.evento(n,a,edad);if(n==="g")this.fl[a[0]]=0;}}
   }
   mueve(dt){
-    const b=this.b,m=this.m;this.t+=dt;b.mueve(dt,{});m.u.t.value=this.t%3600;m.u.res.value=(b.res||0)*.55;
-    if(this.duerme&&(this.ron=(this.ron||0)-dt)<0){this.ron=6.4;besSuena(this,"ronca",{});}
+    const b=this.b,m=this.m;this.t+=dt;b.mueve(dt,{});m.u.t.value=this.t%3600;m.u.res.value=(b.res||0)*(.55+b.hon*.95);
+    {const r=b.res>-.4;if(r&&!this.inspira&&this.duerme)besSuena(this,"ronca",{});this.inspira=r;} // ronca cuando se le hinchan las costillas
     m.bola.center.set(b.x,b.cen.y,b.z);if(m.anillo)m.anillo.visible=m.u.mue.value<.3;const c=camera.position,d=Math.hypot(c.x-b.x,c.z-b.z);this.d=d;m.gr.visible=true;
     for(const o of m.mallas)if(o.userData.som)o.castShadow=d<BEV.sombra&&m.u.mue.value<.35;
     const viva=!this.fin,B=BEV.brillo;

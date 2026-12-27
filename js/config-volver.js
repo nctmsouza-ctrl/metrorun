@@ -29,7 +29,10 @@ CONFIG.volver={
   patio:{mece:0.09,lona:{alto:0.42,fondo:1.5,cae:0.2},fondo:[64.9,-76.6,3.4,1.8],cordeles:[
       {de:[65.32,0.02,-62.3],a:[68.72,0.1,-61.6],cae:0.12,ropa:[[0.2,"polera",0.62,0.62,"#7c4a3a"],[0.44,"pano",0.5,0.78,"#a89a78","#6b4438"],[0.63,"pantalon",0.4,0.86,"#3e4a5a"],[0.8,"polera",0.46,0.46,"#b08a42"]]},
       {de:[64.75,-0.1,-66.3],a:[67.75,0,-65.7],cae:0.14,ropa:[[0.26,"pano",0.86,0.95,"#5f6b52","#a5956c"],[0.6,"polera",0.6,0.64,"#8d8f8a"],[0.82,"pantalon",0.38,0.8,"#5a4636"]]}],
-    estufa:{sitio:[63.7,1.5,-75.4],alto:2,nubes:16,dura:11,sube:7,abre:2.7,viento:2.2,fuerza:0.75}},
+    estufa:{sitio:[63.7,1.5,-75.4],alto:2.7,nubes:16,dura:11,sube:7,abre:2.7,viento:2.2,fuerza:0.75}},
+  // el último tramo (js/juego/llegada-vista.js): el muro de las manos, su centro, giro y medidas · alto de las letras · tope de manos · m entre una y otra · farol [x, y, z] · rendijas de la compuerta [x, y, z, ancho, alto] · luz en el piso [x, z, radio, fuerza] · el reflector [x, y, z], de ahí nace el haz de PM-01: tamaño, pie del mástil y m de luz que lo unen al haz
+  llegada:{muro:{sitio:[64.95,-5.2,-82.07],giro:-0.468,ancho:3.3,alto:2.8,letra:0.42,tope:24,junto:0.34,farol:[66.85,-4.75,-81.08]},
+    rendijas:[[63.1,-5.6,-77.2,0.045,2.35],[63.07,-6.825,-77.35,2.7,0.05],[63.135,-5.28,-76.58,0.3,0.05]],piso:[64.1,-77.2,2.2,2.2],reflector:{sitio:[70.3,3.4,-63.5],talla:0.72,pie:-2.4,une:26}},
   // el portón de la escalera (js/juego/porton-vista.js): faroles [[x, y, z], giro del muro, suelo] · postes en el prado [x, z, giro, m hacia adelante que cae su luz] · el cartón por dentro y lo que mide su flecha · la placa por fuera · la lámpara del dintel · guardia: la silla [x, y, z, giro], el farol bajo el techito, y sobre los sacos la radio y el tazón
   porton:{
     faroles:[[[66.42,-0.5,-58.35],Math.PI],[[68.55,-2.32,-62.5],-1.338,-3.85],[[67.35,-3.75,-67.55],-1.338,-5.35]],

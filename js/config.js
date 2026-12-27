@@ -125,7 +125,8 @@ const CONFIG = {
     correa: { ancho: 0.036, alto: 0.004, color: "#4a4636", culata: 0.8, guarda: 0.3, cae: 0.13, sube: 0.27, baja: -0.27, tensa: 0.12, hombro: { x: 0.12, desde: -0.05, alto: 0.24, sube: 0.36, atras: 0.07 } }, // hombro: por dónde pasa arriba: a cuánto del centro, desde qué altura se va acercando, a cuál llega hasta dónde busca ropa y qué tan atrás puede estar (m, desde el pecho) · ancho y separación de la ropa (m) · cae: cuánto se comba donde va en el aire, en partes del tramo · en qué parte del arma se engancha (de la empuñadura a cada punta) · entre qué alturas va (m, desde el pecho) · cuánto se tensa por cuadro
     cadera: { p: [0.02, 0.03], giro: 0.12 },   // la corta, en la cadera derecha: alto y atrás de la empuñadura (m), y cuánto va echada atrás (rad)
     // el arma larga cuelga de la correa (personajes-fusil.js) · cae: qué parte de lo que se ladea la espalda corrige para seguir hacia el suelo (negativo: se acuesta, y la culata se aleja de la cabeza) · atrasa: cuánto le cuesta seguir un giro · resorte: [rapidez, cuánto se pasa: menos es más] · tope: rad de cada giro · separa: cuánto se despega de la ropa al atrasarse · baja: m que resbala hacia el cañón cuando el tronco se dobla, para que la culata no llegue a la cara
-    fusil: { cae: -0.12, atrasa: 5, resorte: [9, 0.5], tope: [0.4, 0.1], separa: 0.08, baja: 0.17 },
+    fusil: { cae: -0.12, atrasa: 5, resorte: [9, 0.5], tope: [0.4, 0.1], separa: 0.08, baja: 0.17,
+      piso: { vuelve: 0.2, lado: 0.33, baja: 0.08, alto: 0.045, pasa: 0.3, giro: 11, rapidez: 4.5 } }, // tendido de espaldas queda a su lado, y demora «pasa» s en llegar o volver, sin pasar de «giro» rad/s ni «rapidez» m/s: qué tan de costado vuelve a la espalda · m del pecho hacia afuera y hacia la cabeza · m sobre el suelo
     fierro: { p: [0.05, -0.04], giro: 1.05,    // el fierro, en la cadera izquierda; se mece y la pierna lo empuja (personajes-fierro.js)
       radio: [0.1, 0.1, 0.11, 0.11], abre: 0.5, sale: 40, vuelve: 7, // m que ocupan rodilla, canilla, tobillo y pie · rad que se abre como mucho · qué tan rápido lo empuja la pierna y qué tan rápido vuelve
       piso: 0.04, // m que deja entre la punta y el suelo
@@ -167,6 +168,7 @@ const CONFIG = {
     /* pararse del suelo. dura: s · vuelve, junta: parte de eso en que la cadera y los miembros dejan la postura de tendido · mano: dónde apoya la izquierda (al lado, y adelante según si estaba de espaldas o boca abajo) · pose, por momento: pierna izq (muslo, rodilla, tobillo, punta), der (muslo, rodilla, tobillo), tronco,
        giro del pecho, brazo izq (hombro, codo, abierto), der (hombro, codo), cara */
     alza: { dura: 1.2, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34],
+      espalda: { vuelve: 0.72, suelta: 0.52, brazo: 0.42, ladea: 0.42 }, punta: 0.24, quiebra: 1, // desde de espaldas: hasta qué parte endereza la cadera y se apoya en la mano · m a los que el brazo ya carga · rad que se ladea la cintura para cargarlo · punta, quiebra: m sobre el suelo a los que queda la punta del arma, y rad que dobla la muñeca para eso
       pose: [[0, 1.6, 2.45, 0.3, 0.3, 1.9, 2.45, 0.35, -0.75, 0.45, 1.15, 0.3, -0.45, 0.9, 0.9, 0.35], [0.22, 1.45, 2.4, 0.2, 0.4, 1.85, 2.35, 0.35, -0.85, 0.4, 1.3, 0.15, -0.4, 0.95, 0.8, 0.5],
         [0.42, 0.1, 1.62, -0.4, 0.6, 1.5, 1.6, 0.1, -0.95, 0.2, 1.15, 0.15, -0.25, 1.0, 0.7, 0.6], [0.7, 0.45, 1.35, -0.3, 0.7, 1.4, 1.42, 0, -0.85, 0, 0.75, 0.5, -0.2, 0.85, 0.75, 0.55],
         [0.86, 0.35, 0.8, 0.1, 0.4, 0.75, 0.85, 0.1, -0.45, -0.1, 0.35, 0.5, -0.15, 0.5, 0.7, 0.35], [1, 0, 0.05, 0, 0, 0.05, 0.1, 0, 0, 0, 0.1, 0.3, -0.1, 0.1, 0.3, 0]] },
@@ -1273,6 +1275,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     color: 0x6d0d10, oscura: 0x3a0a0c, // personas · infectados y jefes
     gotas: 9, cabeza: 2.2, // gotas por balazo, y cuánto más en la cabeza
     rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
+    rompe: 0.55, trozos: 12, // a qué parte de su vida (0 a 1) el chorro se corta en gotas que caen, y cuántas por cada uno
     fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
     jefe: 2.2,        // cuánto más grande sale en los jefes y las grandes
     gota: [0.07, 0.3], piso: 0.7, // m de cada gota que cae al suelo, y cuánto más oscura se ve ahí
@@ -1373,6 +1376,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       // abre, abreLado: rad de las piernas, y cuánto más si lo tiran de lado · gira: rad del pecho · afirma: m que baja la cadera, muslo y rodilla izquierdos, muslo y rodilla derechos (rad)
       tambalea: { desde: 0.4, entra: 0.07, queda: 0.3, sale: 0.38, atras: [0.35, -1.0, 0.9], adelante: [0.95, -0.35, 0.5], derecha: [0.05, -1.15, 1], izquierda: [0.6, -0.45, 1.3], mece: 11, abre: 0.1, abreLado: 0.24, gira: 0.12,
         afirma: [0.09, 0.62, 0.7, -0.22, 0.45] },
+      // al caer después de volar frena con un paso. entra, queda, sale: s · largo: m que da el pie que frena, y queda2 lo que se adelanta el otro · abre: m de cada pie hacia afuera · cadera: m que va hacia ese pie · firme: cuánto menos se hunde, con las piernas ya separadas · tronco: rad contra el envión
+      paso: { entra: 0.05, queda: 0.3, sale: 0.3, largo: 0.4, queda2: 0.08, abre: 0.05, cadera: 0.03, firme: 0.6, tronco: 0.22 },
       levanta: 3,      // m/s hacia arriba desde los que se considera que lo botaron
       cae: 0.17,       // m que se hunde al caer después de que lo botaron
       tiron: 5         // m/s: cambio brusco de velocidad con que se nota que le pegaron a otro jugador
@@ -1524,6 +1529,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     calle: { basura: 13, charco: 24, ve: 110, celda: 60 }, // cada cuántos m de calle hay un montón de basura y un charco · m hasta donde se dibuja la basura · m del cuadro en que se junta (calle-detalle.js)
     arboles: { detalle: [26, 85], trasluz: 0.9 }, // m hasta donde un árbol va con todo el detalle y con la mitad · cuánta luz deja pasar la hoja a contraluz (arboles.js, follaje.js)
     pasto: { cada: 0.2, lejos: 30, cuadro: 12, claro: 1.15 }, // m² por mata (0: sin pasto con altura) · m hasta donde se ve · m del cuadro en que se planta · claridad (pasto.js)
+    fondo:{queda:0.55,cae:1.1,largo:6.5,cielo:0.25,merca:0.8}, // locales vistos desde la vereda (interior-fondo.js): merca, montones de mercadería botada por metro de frente; cuánta luz queda al fondo, qué tan pronto cae, en cuántos metros, y cuánto más oscuro es el cielo
     veredasRotas:{arboles:0.8,alto:0.07,cada:42,taza:1.12}, // pastelones levantados (veredas-rotas.js): parte de los árboles que los empujan con sus raíces, m que suben junto al tronco, m² de vereda por cada grupo que cedió, y medio lado de la taza del árbol, que queda despejada
     pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza
     remates:{falta:0.06}, // tapas de muro y zócalos: parte de las piezas que se perdió
@@ -1566,7 +1572,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },
     // reflector de PM-01 (ciclo-aire.js): m, opacidad de noche y de día, cuánto se inclina (radianes) y qué tan rápido · engorda: m desde donde se ensancha para no perderse de lejos · nace: en qué parte del alto termina de aparecer (de cerca no se le ve el corte de abajo)
-    foco: { ancho: 26, alto: 200, color: 0xbfd8e6, noche: 0.8, dia: 0.45, barre: 0.16, vel: 0.22, engorda: 110, nace: 0.09 },
+    foco: { ancho: 26, alto: 200, color: 0xe8dcc0, noche: 0.8, dia: 0.45, barre: 0.16, vel: 0.22, engorda: 110, nace: 0.09 },
     // luz que rebota (js/core/rebote.js). curva: qué tan rápido oscurece al alejarse de ventanas y puertas (1 real; menos, más claro) · piso: luz pareja que queda en el rincón más hondo
     // fuerza: cuánto alumbra lo rebotado · abierto: cuánto se apaga el rebote al aire libre, que ya tiene su luz · pareja: lo que queda de la luz pareja del metro
     rebote: {

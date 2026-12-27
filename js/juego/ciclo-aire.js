@@ -172,7 +172,7 @@ function columnaLuz(color,radio,alto,op){
     side:THREE.DoubleSide,depthWrite:false,fog:false}),2.4));
 }
 // el foco de PM-01: un reflector que barre el cielo despacio, para saber desde todo Maipú hacia dónde está la base. Haz de bordes blandos, siempre de cara a la cámara
-const BALIZA_XZ=MAIPU_MAP.metroEntrance(),BALIZA=(()=>{
+const BALIZA_XZ=new THREE.Vector3(...CONFIG.volver.llegada.reflector.sitio),BALIZA=(()=>{
   const C=CONFIG.mundo.foco,W=64,H=128,c=mkCanvas(W,H),x=c.getContext("2d"),d=x.createImageData(W,H);
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=1-(j+0.5)/H,u=((i+0.5)/W*2-1)/(0.08+0.92*v),k=Math.exp(-4.5*u*u)*Math.pow(1-v,1.3)*(1-0.55*v)*Math.max(0,1-Math.abs((i+0.5)/W*2-1)**8)*ss(0,C.nace,v),n=(j*W+i)*4;
     d.data[n]=d.data[n+1]=d.data[n+2]=255*k;d.data[n+3]=255;}
@@ -184,7 +184,7 @@ scene.add(BALIZA);
 // más allá del alcance de la cámara se dibuja más cerca y más chico, en la misma dirección: se ve igual desde todo Maipú
 function updBaliza(){
   const C=CONFIG.mundo.foco,c=camera.position,dx=BALIZA_XZ.x-c.x,dz=BALIZA_XZ.z-c.z,d=Math.hypot(dx,dz),k=Math.min(1,CONFIG.mundo.distanciaMaxCamara*0.8/Math.max(d,1)),w=Math.max(1,d/C.engorda)*k;
-  BALIZA.position.set(c.x+dx*k,c.y+(2.7-c.y)*k,c.z+dz*k);
+  BALIZA.position.set(c.x+dx*k,c.y+(BALIZA_XZ.y-c.y)*k,c.z+dz*k);
   BALIZA.scale.set(w,k,w);
   BALIZA.rotation.set(0,Math.atan2(-dx,-dz),C.barre*Math.sin(performance.now()/1000*C.vel));
   BALIZA.material.opacity=lerp(C.noche,C.dia,CICLO.estado.dia)*(ciclo.on&&ciclo.bolsa?CONFIG.volver.perdida.foco:1); // con la mochila perdida, manda su luz roja

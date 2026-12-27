@@ -68,6 +68,19 @@ function plEscritorio(g){
   const m=pcMat(0x5f4430,0.7),o=pcMat(0x4a3424,0.8),a=pcMat(0xa98a4c,0.4,0.8);ecSombra(g,0.98,0.5);pcCaja(g,0.98,0.036,0.5,0,0.742,0,m);pcCaja(g,0.92,0.07,0.44,0,0.69,0,o);pcCaja(g,0.34,0.63,0.44,0.29,0.345,0,o);pcCaja(g,0.55,0.34,0.016,-0.17,0.5,-0.2,o);
   for(let i=0;i<3;i++){pcCaja(g,0.3,0.185,0.016,0.29,0.565-i*0.2,0.226,m);pcTubo(g,0.0065,0.1,0.29,0.565-i*0.2,0.25,a,0,0,1.5708,10);for(const s of [-1,1])pcTubo(g,0.006,0.02,0.29+s*0.045,0.565-i*0.2,0.24,a,1.5708,0,0,8);}for(const z of [-0.19,0.19])pcCaja(g,0.05,0.66,0.05,-0.43,0.33,z,o);
 }
+// almohada usada: hundida al medio, con las puntas paradas y la funda sucia. (x, y, z): su centro, donde se apoya
+function plAlmohada(g,x,y,z,w,l,h){
+  const n=44,G=new THREE.PlaneGeometry(1,1,n,n*2+1),V=G.attributes.position,Q=G.attributes.uv,N=n+1;
+  for(let i=0;i<V.count;i++){const f=Math.floor(i/N),abajo=f>n,u=(i%N)/n*2-1,v=(abajo?2*n+1-f:f)/n*2-1,p=Math.pow(Math.max(0,(1-u**4)*(1-v**4)),0.5),e=1-0.055*((1-v*v)*Math.abs(u)**6+(1-u*u)*Math.abs(v)**6);
+    const a=Math.atan2(1-Math.abs(v),1-Math.abs(u)),r=Math.hypot(1-Math.abs(u),1-Math.abs(v)),q=Math.sin(a*9+u*2+v)*0.011*Math.exp(-r*1.7)*Math.min(1,r*5)+Math.pow(Math.abs(Math.sin(u*3.2+v*4.6+Math.sin(v*4)*0.9)),0.45)*0.009-0.007; // pliegues que salen de las puntas
+    const y0=0.02-0.014*Math.min(1,Math.abs(u*v)**3)+(abajo?-0.02*Math.min(1,p*3):h*p-0.026*Math.exp(-((u+0.08)**2/0.16+(v-0.12)**2/0.13))+q*Math.min(1,p*2.5));
+    V.setXYZ(i,x+u*w/2*e,y+y0,z+v*l/2*e);Q.setXY(i,(u+1)/2,(v+1)/2);}
+  G.computeVertexNormals();
+  return pcPone(g,G,plMat("funda",()=>pcCara(512,700,(c,w,h)=>{c.fillStyle="#b4b0a4";c.fillRect(0,0,w,h);
+    for(const [x,y,r,k] of [[230,370,170,.1],[285,410,110,.09],[80,620,100,.09]]){const q=c.createRadialGradient(x,y,r*0.2,x,y,r);q.addColorStop(0,`rgba(112,98,66,${k*0.6})`);q.addColorStop(0.82,`rgba(112,98,66,${k})`);q.addColorStop(1,"rgba(112,98,66,0)");c.fillStyle=q;c.fillRect(0,0,w,h);}
+    for(let i=0;i<9000;i++){c.fillStyle=i%2?"rgba(40,36,28,.05)":"rgba(255,252,244,.05)";c.fillRect((i*97.3)%w,(i*61.7)%h,i%4?1:5,i%4?4:1);}
+    c.fillStyle="rgba(66,84,96,.32)";for(const y of [30,38])c.fillRect(0,y,w,3);},{roughness:1,side:THREE.DoubleSide})),0,0,0);
+}
 const PL_MURO={raul:-0.285}; // dónde está la pared, detrás del mueble
 const PEND_LUGAR={
   elena(g){ // el velorio, sobre la misma banca: el retrato con su cinta, las velas y el ramo
@@ -132,8 +145,9 @@ const PEND_LUGAR={
     const t=new THREE.Shape();t.moveTo(-0.2,0.28);t.lineTo(0.2,0.28);t.quadraticCurveTo(0.212,0.2,0.2,0.135);t.quadraticCurveTo(0,0.085,-0.2,0.135);t.quadraticCurveTo(-0.212,0.2,-0.2,0.28);pcPone(B,new THREE.ExtrudeGeometry(t,{depth:0.004,bevelEnabled:true,bevelSize:0.003,bevelThickness:0.003,bevelSegments:2,curveSegments:14}),K,0,0,0.056);
     for(const q of [-0.1,0.1]){pcCaja(B,0.026,0.13,0.005,q,0.15,0.066,k);pcCaja(B,0.036,0.03,0.006,q,0.115,0.069,f);pcCaja(B,0.02,0.015,0.008,q,0.115,0.07,k);}
     for(const e of [-1,1]){const o=pcPone(B,new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[e*0.2,0.2,0],[e*0.19,0.32,0],[e*0.1,0.52,-0.01],[e*0.016,0.665,-0.01],[0,0.674,-0.01]].map(p=>new THREE.Vector3(...p))),20,0.012,6),K,0,0,0);o.scale.z=0.55;pcTubo(B,0.018,0.01,e*0.2,0.2,0.0,f,0,0,1.5708,16);}
-    // la gorra, colgada de la pared
-    const G=new THREE.Group();G.position.set(1.12,1.57,z+0.11);G.rotation.set(0.42,0.25,-0.05);g.add(G);plTorno(G,[[0.092,0],[0.095,0.045],[0.118,0.062],[0.121,0.074],[0.1,0.09],[0,0.096]],n,0,0,0,34);plTorno(G,[[0.0955,0.004],[0.0965,0.038]],plMat("cinta",()=>new THREE.MeshStandardMaterial({color:0x8a2f28,roughness:0.8,side:THREE.DoubleSide})),0,0,0,34);
+    // la repisa del colgador, con sus dos escuadras, y la gorra puesta arriba
+    pcCaja(g,0.86,0.02,0.2,1.42,1.745,PL_MURO.raul+0.1,m);for(const x of [1.06,1.78])pcCaja(g,0.018,0.09,0.13,x,1.69,PL_MURO.raul+0.075,m,0.0);
+    const G=new THREE.Group();G.position.set(1.17,1.756,z+0.075);G.rotation.set(0,0.3,0);g.add(G);plTorno(G,[[0.092,0],[0.095,0.045],[0.118,0.062],[0.121,0.074],[0.1,0.09],[0,0.096]],n,0,0,0,34);plTorno(G,[[0.0955,0.004],[0.0965,0.038]],plMat("cinta",()=>new THREE.MeshStandardMaterial({color:0x8a2f28,roughness:0.8,side:THREE.DoubleSide})),0,0,0,34);
     const V=new THREE.Shape();V.absarc(0,0,0.095,-2.5,-0.64,false);V.quadraticCurveTo(0.075,-0.14,0,-0.152);V.quadraticCurveTo(-0.075,-0.14,Math.cos(-2.5)*0.095,Math.sin(-2.5)*0.095);pcPone(G,new THREE.ExtrudeGeometry(V,{depth:0.004,bevelEnabled:true,bevelSize:0.002,bevelThickness:0.002,bevelSegments:2,curveSegments:18}),pcMat(0x14171a,0.25),0,0.004,0,1.75);pcTubo(G,0.013,0.004,0,0.027,0.097,pcMat(0xb49a58,0.35,0.85),1.5708,0,0,20);
     // los avisos: uno por cada vez que vino
     for(let i=0;i<3;i++){const x=1.7+i*0.045,Y=1.5-i*0.145,q=(i-1)*0.07;pcPlano(g,0.15,0.115,x,Y,PL_MURO.raul+0.002+i*0.002,pcCara(420,322,(c,w,h)=>{pcPapel(c,w,h,["#d9b9ab","#d8c0b0","#d6b4a4"][i]);c.textAlign="center";pcLetra(c,"AVISO DE VISITA",w/2,58,44,"#4a2420",PC_IMP);pcLetra(c,(i+1)+"ª vez",w/2,150,74,"#7a2c22",PC_IMP);pcLetra(c,["No abre nadie","Tampoco hoy","Mañana vuelvo"][i],w/2,240,42);}),0,0,q);pcTubo(g,0.005,0.006,x,Y+0.047,PL_MURO.raul+0.006,f,1.5708,0,0,10);}
@@ -157,8 +171,8 @@ const PEND_LUGAR={
     const cinta=(x,h,z,r,i)=>{const c=new THREE.Group();c.position.set(x,h,z);c.rotation.y=r;M.add(c);pcCaja(c,0.108,0.0155,0.069,0,0.008,0,n);pcPlano(c,0.099,0.061,0,0.0162,0,pcCara(300,186,(q,w,e)=>{pcPapel(q,w,e,"#ded6bf");q.fillStyle=["#8a3a30","#3f6374","#a9842f"][i%3];q.fillRect(0,0,w,26);pcLetra(q,"Capítulo "+(i+1),26,92,50);pcLetra(q,"leído por Adela",26,146,32);}));};
     plSombra(M,0.15,0.12,-0.06,y,-0.06);for(let i=0;i<6;i++)cinta(-0.06+Math.sin(i*2.1)*0.005,y+i*0.0162,-0.06,0.25+Math.sin(i*1.7)*0.07,i);cinta(0.09,y,-0.075,-0.5,6);
     for(const s of [-1,1]){const l=pcTubo(M,0.026,0.0035,0.035+s*0.033,y+0.024,0.1,plMat("oscuro",()=>new THREE.MeshStandardMaterial({color:0x0e0f11,roughness:0.06,metalness:0.4})),1.4,0,0,24);l.scale.x=1.12;pcPone(M,new THREE.TorusGeometry(0.0265,0.0026,8,26),n,0.035+s*0.033,y+0.024,0.1,-0.17).scale.x=1.12;pcPone(M,new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.035+s*0.064,y+0.03,0.1],[0.035+s*0.066,y+0.02,0.04],[0.035+s*0.05,y+0.004,-0.015]].map(p=>new THREE.Vector3(...p))),12,0.0022,6),n,0,0,0);}pcTubo(M,0.0024,0.016,0.035,y+0.029,0.1,n,0,0,1.5708,8);
-    // el bastón blanco
-    const A=new THREE.Vector3(0.95,0.012,0.31),D=new THREE.Vector3(0.69,0.92,0.035),v=D.clone().sub(A),l=v.length(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize()),b=new THREE.Group();b.position.copy(A);b.quaternion.copy(q);g.add(b);pcTubo(b,0.0085,l,0,l/2,0,f,0,0,0,12);pcTubo(b,0.0089,0.16,0,0.12,0,pcMat(0x9a2f26,0.5),0,0,0,12);pcTubo(b,0.009,0.02,0,0.004,0,n,0,0,0,12);pcTubo(b,0.0125,0.17,0,l+0.03,0,n,0,0,0,14);
+    // el bastón blanco, contra las repisas
+    const A=new THREE.Vector3(1.2,0.012,0.36),D=new THREE.Vector3(0.94,0.93,-0.172),v=D.clone().sub(A),l=v.length(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize()),b=new THREE.Group();b.position.copy(A);b.quaternion.copy(q);g.add(b);pcTubo(b,0.0085,l,0,l/2,0,f,0,0,0,12);pcTubo(b,0.0089,0.16,0,0.12,0,pcMat(0x9a2f26,0.5),0,0,0,12);pcTubo(b,0.009,0.02,0,0.004,0,n,0,0,0,12);pcTubo(b,0.0125,0.17,0,l+0.03,0,n,0,0,0,14);
     pcPone(b,new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0,l+0.11,0],[0.02,l+0.09,0.015],[0.03,l+0.0,0.02],[0.012,l-0.03,0.014],[0.006,l+0.06,0.012]].map(p=>new THREE.Vector3(...p))),20,0.0022,5),n,0,0,0);
   },
   teresa(g){ // la camilla como quedó: la nota, la manta corrida y el suero desconectado
@@ -169,6 +183,8 @@ const PEND_LUGAR={
     const b=new THREE.Shape();b.moveTo(-0.055,0.2);b.lineTo(0.055,0.2);b.quadraticCurveTo(0.068,0.1,0.052,0.02);b.quadraticCurveTo(0,-0.012,-0.052,0.02);b.quadraticCurveTo(-0.068,0.1,-0.055,0.2);const B=new THREE.Group();B.position.set(0.115,1.6,0.004);S.add(B);pcPone(B,new THREE.ExtrudeGeometry(b,{depth:0.012,bevelEnabled:true,bevelSize:0.004,bevelThickness:0.007,bevelSegments:3,curveSegments:12}),plMat("suero",()=>new THREE.MeshStandardMaterial({color:0xc6d2cf,roughness:0.12,transparent:true,opacity:0.5})),0,0,-0.006);
     pcPlano(B,0.075,0.085,0,0.12,0.0145,pcCara(225,255,(c,w,h)=>{c.fillStyle="#dcd9ca";c.fillRect(0,0,w,h);pcLetra(c,"SUERO",20,56,46,"#2f5a72",PC_IMP);pcLetra(c,"500 ml",20,104,34,"#3a3a36",PC_IMP);c.fillStyle="#3a3a36";for(let i=0;i<5;i++)c.fillRect(20,136+i*22,i%2?150:120,5);}),0);pcTubo(B,0.0025,0.012,0,0.202,0,f);
     pcPone(S,new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.115,1.6,0.006],[0.114,1.48,0.012],[0.12,1.15,0.03],[0.15,0.7,0.09],[0.13,0.2,0.16],[0.1,0.012,0.24],[0.03,0.008,0.36],[-0.07,0.008,0.32],[-0.02,0.008,0.22]].map(p=>new THREE.Vector3(...p))),70,0.0034,6),plMat("manguera",()=>new THREE.MeshStandardMaterial({color:0xcfd8d4,roughness:0.15,transparent:true,opacity:0.7})),0,0,0);pcTubo(S,0.01,0.05,0.115,1.52,0.01,plMat("gotero",()=>new THREE.MeshStandardMaterial({color:0xd4dcd8,roughness:0.1,transparent:true,opacity:0.6})),0,0,0,14);
+    // la almohada, con la marca de la cabeza
+    plAlmohada(g,-0.785,0.735,0,0.48,0.68,0.095);
     // la nota
     plSombra(g,0.22,0.17,-0.4,0.713,0.1);pcPlano(g,0.21,0.155,-0.4,0.7155,0.1,pcCara(570,420,(c,w,h)=>{pcPapel(c,w,h,"#cdb98a");c.strokeStyle="rgba(70,90,120,.25)";c.lineWidth=2;for(let y=96;y<h-30;y+=62){c.beginPath();c.moveTo(24,y+16);c.lineTo(w-24,y+16);c.stroke();}pcLetra(c,"Me fui",44,128,92,"#1d1a18");pcLetra(c,"caminando.",44,232,92,"#1d1a18",undefined,480);pcLetra(c,"Gracias por ir.",44,344,76,"#1d1a18",undefined,480);}),-1.5708,0,0.16);
     // la manta corrida hacia los pies: cae por el frente

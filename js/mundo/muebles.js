@@ -72,16 +72,17 @@
     }g.putImageData(d,0,0);
   };
   // lomos de libros: 8 variantes en u
-  ATX.lomo=paint(512,256,(g,W,H)=>{for(let k=0;k<8;k++){const x=k*64;g.fillStyle="#e8e4dc";g.fillRect(x,0,64,H);const s=k%4;
-    g.fillStyle=s===0?"#c8a040":s===1?"#2a2420":s===2?"#f4f0e8":"#8a2a2a";
-    const bh=[14,8,22,10][s];
-    g.fillRect(x,18,64,bh);
-    g.fillRect(x,H-18-bh,64,bh);
-    if(k&1){g.fillRect(x,40+bh,64,3);
-    g.fillRect(x,H-44-bh,64,3);
-    }g.fillStyle=s===1?"#f0e6c8":"#3a3430";
-    for(let j=0;j<3+(k%3);j++)g.fillRect(x+22+(j%2)*6,70+j*22,12+((k*7+j*3)%9),5);
-    g.fillStyle="rgba(0,0,0,.18)";g.fillRect(x,0,5,H);g.fillRect(x+59,0,5,H);}grain(g,W,H,16);});
+  ATX.lomo=paint(512,256,(g,W,H)=>{for(let k=0;k<8;k++){const x=k*64;g.fillStyle="#e8e4dc";g.fillRect(x,0,64,H);const s=k%4,oro=s===1?"#5a5146":"#c9ae74";
+    // filetes delgados arriba y abajo; en dos, los nervios del lomo cosido
+    g.fillStyle=oro;for(const y of [16,22,H-24,H-18])g.fillRect(x,y,64,2);
+    if(s===3)for(let j=1;j<5;j++){g.fillStyle="rgba(255,246,224,.35)";g.fillRect(x,30+j*40,64,3);g.fillStyle="rgba(0,0,0,.4)";g.fillRect(x,33+j*40,64,4);}
+    // el título: a lo largo del lomo o en un tejuelo
+    if(s===2){g.fillStyle="#bdb094";g.fillRect(x+7,46,50,62);g.fillStyle="#3a332a";for(let j=0;j<4;j++)g.fillRect(x+14+(j%2)*4,56+j*12,34-((k*5+j*7)%12),4);}
+    else{const L=78+(k*23)%48;g.fillStyle=oro;for(let y=0;y<L;y+=9)g.fillRect(x+25+(k*3+y)%3,60+y,13-((k+y)%4),((k*7+y*3)%4)+3);if(k&1)g.fillRect(x+24,H-58,15,15);}
+    // gastado: bordes oscuros, cabeza y pie pelados, y el lomo aclarado al medio
+    const q=g.createLinearGradient(x,0,x+64,0);q.addColorStop(0,"rgba(0,0,0,.62)");q.addColorStop(0.2,"rgba(0,0,0,.08)");q.addColorStop(0.5,"rgba(255,248,230,.14)");q.addColorStop(0.82,"rgba(0,0,0,.1)");q.addColorStop(1,"rgba(0,0,0,.62)");g.fillStyle=q;g.fillRect(x,0,64,H);
+    for(let j=0;j<26;j++){const a=(j*37+k*53)%60,b=(j*j*13+k*29)%22;g.fillStyle=j%3?"rgba(255,244,218,.3)":"rgba(30,22,14,.3)";g.fillRect(x+a,j&1?b:H-4-b,3+j%5,2);}
+    g.fillStyle="rgba(24,18,10,.28)";g.fillRect(x,H-30-(k*11)%26,64,60);}grain(g,W,H,16);});
   // cuadros: 8 obras en 4×2
   ATX.arte=paint(1024,512,(g,W,H)=>{const cw=256,ch=256,cell=(k,f)=>{
     g.save();

@@ -8,6 +8,9 @@ function charcoSalta(x,y,z,vx,vz,k,abre=0.09){
   for(let i=0;i<N;i++){const p=parts[pIdx++%PARTN],a=R()*6.283,c=Math.cos(a),s=Math.sin(a),f=(0.5+1.5*R())*(0.45+0.75*Math.min(k,2)),up=(0.7+1.7*R())*(0.55+0.6*Math.min(k,2));
     p.on=true;p.tipo=SALPICA;p.col=CHARCO.COL[i%3];p.x=x+c*abre;p.y=y+0.02;p.z=z+s*abre;p.vx=c*f+vx*0.3;p.vz=s*f+vz*0.3;p.vy=up;p.g=11;p.giro=p.vg=0;
     p.life=p.max=2*up/11;p.tam=(0.004+0.009*R()*R())*(1+0.35*Math.min(k,2));} // muere al volver al agua
+  // lo pesado además levanta una corona: hilos gruesos y disparejos que se abren en anillo y caen
+  if(k>1.3){const M=Math.round(26*Math.min(k,2)*CONFIG.ambiente.charcos.gotas),b=Math.max(abre,0.25);for(let i=0;i<M;i++){const p=parts[pIdx++%PARTN],a=(i+R()*1.6)/M*6.283,c=Math.cos(a),s=Math.sin(a),f=(1.5+0.5*R())*Math.min(k,2)*0.75,up=(1.5+2.6*R()*R()+0.6*Math.sin(a*3))*Math.min(k,2)*0.75;
+    p.on=true;p.tipo=SALPICA;p.col=CHARCO.COL[i%3];p.x=x+c*b;p.y=y+0.02;p.z=z+s*b;p.vx=c*f;p.vz=s*f;p.vy=up;p.g=11;p.giro=p.vg=0;p.life=p.max=2*up/11;p.tam=0.018+0.04*R()*R();}}
   pDirty=true;if(k>0.5)puff(x,y+0.05,z,Math.round(1+k),0xa9b3b6,0.5+0.5*k,0.8+0.7*k,8,0.16,POLVO); // rocío
 }
 // algo toca el suelo en (x,y,z): si ahí hay un charco, salpica. r: radio de lo que pisa. Devuelve si había agua
