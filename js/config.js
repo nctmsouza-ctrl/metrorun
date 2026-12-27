@@ -1248,19 +1248,20 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     atardece: 19.75,
     rayo: { dura: 1, luz: 1.1, demora: [1.6, 4.5] }, // relámpago lejano: s que parpadea · cuánto alumbra las nubes · s hasta que se oye su trueno
     toxico: 1,          // cuánto se ve la contaminación verde-amarilla del cielo (0 = nada)
+    nubes: { ancho: 46, borde: [0.42, 0.57], tapa: 0.85, viento: [2.6, 1.1] }, // sombras de nubes en la calle: m de cada mancha · cuán suave es su orilla · cuánto sol quitan (0: nada) · m/s
     luz: {
-      ambienteDia: 1.12, cieloDia: 1.0, solDia: 1.25, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
+      ambienteDia: 0.7, cieloDia: 0.8, solDia: 2.05, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
       lunaExtra: 0.15,         // cuánto más fuerte alumbra la luna en plena noche
       nocheAdentro: 0.8,       // de noche, lo que entra por ventanales y lucarnas: sin esto un piso quemado se ve negro entero
       ambienteNoche: 0.08,     // luz pareja de más en plena noche: que lo oscuro se alcance a leer
       farolNoche: 1.15,        // cuánto más calientan faroles y fuegos en plena noche
-      ambienteAdentro: 0.4, cieloAdentro: 0.25, // de más, bajo techo con lucarna o ventanales
-      nieblaDia: 0.0013,       // de noche se usa mundo.densidadNiebla
+      ambienteAdentro: 0.78, cieloAdentro: 0.45, // de más, bajo techo con lucarna o ventanales
+      nieblaDia: 0.0010,       // de noche se usa mundo.densidadNiebla
       brumaAmanecer: 0.001     // niebla de más al amanecer
     },
     color: { // rojo, verde, azul (0 a 1)
       nieblaDia: [0.42, 0.42, 0.405], nieblaTarde: [0.33, 0.20, 0.14], nieblaNoche: [0.062, 0.094, 0.146],
-      ambienteDia: [0.575, 0.60, 0.625], ambienteTarde: [0.52, 0.38, 0.40], ambienteNoche: [0.36, 0.45, 0.57],
+      ambienteDia: [0.54, 0.60, 0.67], ambienteTarde: [0.52, 0.38, 0.40], ambienteNoche: [0.36, 0.45, 0.57],
       hemiCieloDia: [0.68, 0.76, 0.85], hemiSueloDia: [0.24, 0.22, 0.185],
       solDia: [1.0, 0.91, 0.76], solTarde: [1.0, 0.52, 0.22], luna: [0.60, 0.75, 1.0]
     }
@@ -1512,10 +1513,12 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     reflejo: { fuerza: 1, largo: 70, charcos: 0.6, vereda: 0.68 }, // agua de la calle: cuánto refleja · hasta qué distancia (m) · umbral del agua en calzada y en vereda: más alto, menos charcos (reflejo.js, veredas-acabado.js)
     // escenas de calle (escenas-calle.js): una cada tantos m por lado de calle · intentos por cada una · m mínimos entre dos · m libres junto a cada lugar con nombre, en cada guarida de jefe y a cada lado de la ruta de la huida
     // zonas: donde se tantea por cuadros [x0,x1,z0,z1] · lejosDe: [x, z, m] · quita: igual, pero solo saca lo que caiga ahí, sin mover las demás escenas (el paso oriente a una guarida de La Hora Punta) · ve: m hasta donde se dibujan
-    escenas: { cada: 58, intentos: 12, separa: 10, libre: 3.5, guarida: 27, paso: 7.5, ve: 130, cuadro: 10, tantea: 30, zonas: [[-12, 24, -164, -9], [-34, 164, -10, 26], [-12, 24, 24, 58], [-10, 26, 58, 150], [24, 160, -160, -20]], lejosDe: [[0.5, 5, 12], [67, -57, 9], [145, -15, 9], [-2, 60, 25]], quita: [[24, -30, 9], [32, -38, 9]] },
+    escenas: { caidos: { cada: 22, intentos: 20, cuadro: 14, tantea: 26 }, cada: 58, intentos: 12, separa: 10, libre: 3.5, guarida: 27, paso: 7.5, ve: 130, cuadro: 10, tantea: 30, zonas: [[-12, 24, -164, -9], [-34, 164, -10, 26], [-12, 24, 24, 58], [-10, 26, 58, 150], [24, 160, -160, -20]], lejosDe: [[0.5, 5, 12], [67, -57, 9], [145, -15, 9], [-2, 60, 25]], quita: [[24, -30, 9], [32, -38, 9]] },
     calle: { basura: 13, charco: 24, ve: 110, celda: 60 }, // cada cuántos m de calle hay un montón de basura y un charco · m hasta donde se dibuja la basura · m del cuadro en que se junta (calle-detalle.js)
     arboles: { detalle: [26, 85], trasluz: 0.9 }, // m hasta donde un árbol va con todo el detalle y con la mitad · cuánta luz deja pasar la hoja a contraluz (arboles.js, follaje.js)
     pasto: { cada: 0.2, lejos: 30, cuadro: 12, claro: 1.15 }, // m² por mata (0: sin pasto con altura) · m hasta donde se ve · m del cuadro en que se planta · claridad (pasto.js)
+    veredasRotas:{arboles:0.8,alto:0.07,cada:42,taza:1.12}, // pastelones levantados (veredas-rotas.js): parte de los árboles que los empujan con sus raíces, m que suben junto al tronco, m² de vereda por cada grupo que cedió, y medio lado de la taza del árbol, que queda despejada
+    pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza
     remates:{falta:0.06}, // tapas de muro y zócalos: parte de las piezas que se perdió
     fachadas:{ ve: [75, 190] }, // m a los que se dejan de ver las cosas de los muros y las de los techos (fachadas.js)
     hojarasca: { cada: 2.6, minimo: 0.3, lejos: 14, llena: 12 }, // cada cuántos m de solera puede haber hojas · probabilidad sin árboles cerca · m del cuadro en que se buscan árboles · láminas de árbol que llenan la cuneta (hojarasca.js)
@@ -1551,7 +1554,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     aire: {
       alcance: 80,          // m: hasta dónde se siguen los rayos del sol y la luna
       calle: 1, interior: 0.8, metro: 0.5, // cuánto polvo hay en cada lugar
-      sol: 0.005, luna: 0.0018, ventana: 2,  // sol de día, luna de noche y cuánto del sol de afuera entra por las ventanas
+      sol: 0.0022, luna: 0.0018, ventana: 2,  // sol de día, luna de noche y cuánto del sol de afuera entra por las ventanas
       linterna: 0.008, linternaLargo: 24,   // fuerza y largo del haz (m)
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },
