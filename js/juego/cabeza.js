@@ -44,6 +44,45 @@ function cabezaForma(id){
   mue(0.2);const p=Math.min(-0.2,(mide()-a0)/0.2);mue(-0.2);mue(clamp((a1-a0)/p,-0.6,0.5));P.cierra=clamp(-mide()/p*1.04,0.7,2.2); // y cuánto tiene que bajar el párpado para llegar justo al de abajo
   return P;
 }
+// los labios en reposo se tocan: entre uno y otro quedaba una ranura negra de 1 a 3 mm, más ancha en las comisuras. De arriba es lo que no baja al abrir la boca. Deja en cvFoto.z cuánto se tapa la luz ahí (1 nada, 2 todo)
+function cabezaJunta(g){
+  const u=g.userData.cabeza;if(!u)return;const D=CABEZA.d,f=D.formas["x-abre"]["+"],P=g.attributes.position.array,F=g.attributes.cvFoto,k=CONFIG.caras.junta,n=60,X=0.032;let B=D.labios;
+  if(!B){const t=new Uint8Array(D.np),ba=new Float32Array(D.np),N=D.f,L=[],V=new Map();for(let i=0;i<D.nv;i++)t[D.vp[i]]|=D.tipo[i]===0?1:D.tipo[i]===1?2:4;for(let i=0;i<f.k.length;i++)ba[f.k[i]]=f.d[i*3+2]*1e-5;
+    for(let j=0;j<D.np;j++)if(t[j]===3)L.push(j);
+    for(let j=0;j<D.np;j++){if(t[j]>3)continue;let c=1;for(const q of L)c=Math.min(c,Math.hypot(N[q*3]-N[j*3],N[q*3+1]-N[j*3+1],N[q*3+2]-N[j*3+2]));if(c<0.016)V.set(j,{c,a:ba[j]>(Math.abs(N[j*3])<0.0225?-0.014:-0.0205),v:t[j]&1,i:[]});}
+    for(let i=0;i<D.nv;i++)V.get(D.vp[i])?.i.push(i);B=D.labios=[...V.values()];}
+  const U=new Float32Array(n+1).fill(9),W=new Float32Array(n+1).fill(-9),S=new Float32Array(n+1);
+  for(let i=0;i<=n;i++){const x=(i/n*2-1)*X;for(const q of B){if(!q.v||q.c>0.007)continue;const j=(u.desde+q.i[0])*3;if(Math.abs(P[j]-x)>0.0012)continue;if(q.a)U[i]=Math.min(U[i],P[j+1]);else W[i]=Math.max(W[i],P[j+1]);}}
+  for(let i=0;i<=n;i++){let a=0,t=0;for(let e=0;e<=n;e++){if(U[e]>8||W[e]<-8)continue;const w=Math.exp(-(((i-e)/4.5)**2));a+=(U[e]-W[e])*w;t+=w;}S[i]=t>0.05?a/t:0;}
+  for(const q of B)for(const i of q.i){const j=u.desde+i,x=clamp((P[j*3]/X+1)/2*n,0,n-1e-3),e=x|0,h=lerp(S[e],S[e+1],x-e)*k,w=1-_ctxS(0.004,0.015,q.c);P[j*3+1]+=q.a?-(h*0.5+0.0008)*w:h*0.5*w;if(!D.tipo[i])F.setZ(j,1+Math.exp(-q.c*q.c/3e-6));}
+}
+// los aros se hornearon para la oreja vieja y quedaban flotando a 6 mm: van al lóbulo nuevo. Son las piezas sueltas y chicas que hay junto a cada oreja, una por lado
+function cabezaAros(g,id){
+  const u=g.userData.cabeza;if(!u)return;const D=CABEZA.d,N=D[CONFIG.caras.de[id].sexo],P=g.attributes.position.array,Q=g.attributes.normal.array,R=_trajePartes(g),Z=new Map();
+  for(const i of new Set(g.index.array)){if(i>=u.desde||Math.abs(P[i*3])<0.08||Math.abs(P[i*3])>0.125||P[i*3+1]<1.38||P[i*3+1]>1.48||P[i*3+2]<-0.02||P[i*3+2]>0.004)continue;const k=R(i);(Z.get(k)||Z.set(k,[]).get(k)).push(i);}
+  for(const V of Z.values()){const c=[0,0,0],r=[0,1,2].map(k=>{let a=9,b=-9;for(const i of V){a=Math.min(a,P[i*3+k]);b=Math.max(b,P[i*3+k]);}c[k]=(a+b)/2;return (b-a)/2;}),m=Math.max(...r);if(V.length<100||m>0.0045||c[2]+r[2]<-0.0065)continue;
+    const s=Math.sign(c[0]);let j=-1,b=9;for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const e=D.vp[i]*3,q=Math.hypot(N[e]*s-0.0778,N[e+2]-0.0025-1.4335,N[e+1]);if(q<b){b=q;j=u.desde+i;}}
+    for(let k=0;k<3;k++){const t=P[j*3+k]+Q[j*3+k]*m*0.55-c[k];for(const i of V)P[i*3+k]+=t;}}
+}
+// pañuelos: venían para un cuello más angosto y por la nuca se hundían en la piel, con el nudo en el aire. Donde quedan adentro salen, con su grosor
+function cabezaPanuelo(g,id){
+  const u=g.userData.cabeza;if(!u)return;const viejo=CARAS_TABLA[id][0],P=g.attributes.position.array,C=g.attributes.cvCara.array,R=_trajePartes(g),H=g.userData.huesos,si=g.attributes.skinIndex.array,y0=corteCentro(id).y-0.18,Z=new Map(),Y=new Map(),NA=60,NB=40,L=[];
+  for(const i of new Set(g.index.array)){if(i>=u.desde){const w=C[i*4+3];if((w===3||w===10)&&P[i*3+2]>-0.02)L.push(i);continue;}const h=H[si[i*4]];if(i<viejo||P[i*3+1]<y0-0.12)continue;const k=R(i);if(h!=="head"&&h!=="neck"){(Y.get(k)||Y.set(k,[]).get(k)).push(i);continue;}(Z.get(k)||Z.set(k,[]).get(k)).push(i);}
+  const cas=i=>{const x=P[i*3],z=P[i*3+2],b=(P[i*3+1]-y0)/0.005|0;return b<0||b>=NB?null:[(Math.atan2(x,z)/6.2832+0.5)*NA%NA|0,b,Math.hypot(x,z)];};
+  // lo más afuera de cada casilla (dirección y altura)
+  const llena=(L,e0)=>{const T=new Float32Array(NA*NB);for(const i of L){const c=cas(i);if(!c)continue;for(let e=-e0;e<=e0;e++)for(let f=-e0;f<=e0;f++){const y=c[1]+f;if(y>=0&&y<NB){const k=(c[0]+e+NA)%NA+y*NA;T[k]=Math.max(T[k],c[2]);}}}return T;};
+  let piel=null;
+  // cuellos y pañuelos que rodean el cuello: gorroFino los redondea
+  for(const k of new Set([...Z.keys(),...Y.keys()])){const V=[...Z.get(k)||[],...Y.get(k)||[]],m=(e,f)=>V.reduce((t,i)=>f(t,P[i*3+e]),f===Math.min?9:-9),mi=Math.min,ma=Math.max;if(V.length>60&&V.length<4000&&m(1,ma)<y0+0.19&&m(1,ma)>y0+0.03&&m(1,mi)>y0-0.115&&m(0,ma)-m(0,mi)>0.15&&m(0,ma)-m(0,mi)<0.3&&m(2,mi)<-0.05&&m(2,ma)>0.04)(u.telas||(u.telas=[])).push(...V);}
+  for(const V of Z.values()){const a=[9,9,9],b=[-9,-9,-9];for(const i of V)for(let e=0;e<3;e++){a[e]=Math.min(a[e],P[i*3+e]);b[e]=Math.max(b[e],P[i*3+e]);}
+    if(b[0]-a[0]<0.17||a[2]>-0.1||b[2]<0.08||a[1]>y0+0.04||b[1]<y0+0.12||b[1]>y0+0.19)continue; // solo lo que tapa la boca y da la vuelta
+    piel=piel||llena(L,2);const tela=llena(V,1),F=new Float32Array(NA*NB);for(let k=0;k<F.length;k++)if(tela[k]&&piel[k])F[k]=clamp(piel[k]+0.006-tela[k],0,0.05);
+    for(const i of V){const c=cas(i);if(!c||P[i*3+2]<0.02)continue;let m=0,n=0;for(let e=-2;e<3;e++)for(let f=-2;f<3;f++){const y=c[1]+f,k=(c[0]+e+NA)%NA+y*NA;if(y<0||y>=NB||!tela[k])continue;const w=Math.exp(-(e*e+f*f)/3);m+=F[k]*w;n+=w;}
+      const d=Math.max(m/(n||1),F[c[0]+c[1]*NA])*_ctxS(0.02,0.04,P[i*3+2]);if(d<=0)continue;const f=(c[2]+d)/c[2];P[i*3]*=f;P[i*3+2]*=f;}
+    // bajo el nudo quedaba un hueco: el borde de la vuelta de abajo sube hasta taparlo
+    const ey=y0+0.158;for(const i of V){const y=P[i*3+1]-ey,z=P[i*3+2];if(z<0.02||y>-0.084)continue;const t=clamp((y+ey-a[1])/(ey-0.095-a[1]),0,1);P[i*3+1]+=0.034*t*t*_ctxS(1.0,0.55,Math.abs(Math.atan2(P[i*3],z)));}
+  }
+}
 function cabezaPone(g,id){
   if(!CABEZA.d||!CONFIG.caras.de[id]||!CARAS_TABLA[id])return;
   const D=CABEZA.d,N0=D[CONFIG.caras.de[id].sexo],P=cabezaForma(id),A=g.attributes,n0=A.position.count,viejo=CARAS_TABLA[id][0],H=g.userData.huesos,pos=A.position.array,F=CONFIG.ojos.forma,baja=CARA_EJE.y-F.alto[esGente(id)?"gente":esSobreviviente(id)?"sobreviviente":"pm"];
@@ -83,7 +122,7 @@ function cabezaPone(g,id){
 function cabezaRef(g,n,baja){const P=g.attributes.position.array;let m=9,r=0;for(let i=0;i<n;i++){const d=Math.hypot(Math.abs(P[i*3])-0.03,P[i*3+1]+baja-1.44,(P[i*3+2]+0.075)*0.5);if(d<m){m=d;r=i;}}return r;}
 // con todo en su lugar: centro y radios de cada globo, y dónde quedaron los párpados abiertos (en radios)
 function cabezaCierra(g){
-  const u=g.userData.cabeza;if(!u)return;const D=CABEZA.d,P=g.attributes.position.array,E=u.ojos=[];
+  const u=g.userData.cabeza;if(!u)return;cabezaJunta(g);const D=CABEZA.d,P=g.attributes.position.array,E=u.ojos=[];
   for(let e=0;e<2;e++){const a=u.desde+D.nv+e*u.ng,lo=[9,9,9],hi=[-9,-9,-9];for(let i=a;i<a+u.ng;i++)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],P[i*3+k]);hi[k]=Math.max(hi[k],P[i*3+k]);}
     const c=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,hi[2]],r=[(hi[0]-lo[0])/2,(hi[1]-lo[1])/2,hi[2]-lo[2]];let T=0.9,B=-0.9;
     for(let i=0;i<D.nv;i++){const t=D.tipo[i];if(t!==2&&t!==7)continue;const j=(u.desde+i)*3,x=(P[j]-c[0])/r[0],y=(P[j+1]-c[1])/r[1],z=(P[j+2]-c[2])/r[2];if(Math.abs(x)>0.35||z>0||D.uv[i*2+1]>9000)continue;if(t===2)T=Math.min(T,y);else B=Math.max(B,y);}
@@ -93,43 +132,49 @@ function cabezaCierra(g){
 function cabezaRaices(g,T){
   const u=g.userData.cabeza;if(!u)return;const D=CABEZA.d,P=g.attributes.position.array,F=g.attributes.cvFoto,C=g.attributes.cvCara.array,t=new THREE.Triangle(),p=new THREE.Vector3(),q=new THREE.Vector3(),cel=new Map(),k=(x,y,z)=>(Math.floor(x*40)+500)*1e6+(Math.floor(y*40)+500)*1e3+Math.floor(z*40)+500;
   for(const s of T){const lo=s[0].p.clone().min(s[1].p).min(s[2].p),hi=s[0].p.clone().max(s[1].p).max(s[2].p);for(let x=lo.x-0.02;x<hi.x+0.045;x+=0.025)for(let y=lo.y-0.02;y<hi.y+0.045;y+=0.025)for(let z=lo.z-0.02;z<hi.z+0.045;z+=0.025){const c=k(x,y,z);(cel.get(c)||cel.set(c,[]).get(c)).push(s);}}
-  for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const j=u.desde+i;if(C[j*4+1]<1.45)continue;p.fromArray(P,j*3);let m=F.getZ(j)**2;for(const s of cel.get(k(p.x,p.y,p.z))||[]){t.set(s[0].p,s[1].p,s[2].p).closestPointToPoint(p,q);m=Math.min(m,q.distanceToSquared(p));}F.setZ(j,Math.sqrt(m));}
+  for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const j=u.desde+i;if(C[j*4+1]<(C[j*4+2]<0?1.40:1.45))continue; // en la nuca, más abajo: junto al moño se veía piel como una calva
+   p.fromArray(P,j*3);let m=F.getZ(j)**2;for(const s of cel.get(k(p.x,p.y,p.z))||[]){t.set(s[0].p,s[1].p,s[2].p).closestPointToPoint(p,q);m=Math.min(m,q.distanceToSquared(p));}F.setZ(j,Math.sqrt(m));}
 }
 // lo que cambia de una persona a otra
-function cabezaDe(id,g){const u=g.userData.cabeza;if(!u)return null;const t=CABEZA.pieles[cabezaPiel(id)],[a,b]=u.ojos;return {cabT:{value:t.t},cabM:{value:new THREE.Vector3(...t.c)},cabH:{value:ojosRgb(CARAS_TABLA[id][2][0]||CONFIG.caras.de[id].vello)},cabCd:{value:a.c},cabCi:{value:b.c},cabR:{value:a.r},cabP:{value:new THREE.Vector4(a.T,a.B,b.T,b.B)}};}
+function cabezaDe(id,g){const u=g.userData.cabeza;if(!u)return null;const t=CABEZA.pieles[cabezaPiel(id)],[a,b]=u.ojos;return {cabT:{value:t.t},cabS:{value:new THREE.Vector2(t.t.image?.width||1024,t.t.image?.height||1024).multiplyScalar(.5)},cabM:{value:new THREE.Vector3(...t.c)},cabH:{value:ojosRgb(CARAS_TABLA[id][2][0]||CONFIG.caras.de[id].vello)},cabCd:{value:a.c},cabCi:{value:b.c},cabR:{value:a.r},cabP:{value:new THREE.Vector4(a.T,a.B,b.T,b.B)}};}
 const CAB_V="attribute vec3 cvFoto;attribute vec3 cvPar,cvBoca;varying vec2 caF;varying float caCi,caPl,caRz;uniform float ojT;uniform vec3 cabCd,cabCi,cabR;\n",
 CAB_V2=`
  caF=cvFoto.xy;caRz=cvFoto.z;caCi=0.;caPl=0.;
  #ifdef USE_SKINNING
- if(cvCara.w>2.5){float ci=max(ojU.x,ojParpado(ojT,ojU.y));caCi=ci;caPl=ci*min(1.,length(cvPar)*400.);
+ if(cvCara.w>2.5){float so=floor(bindMatrixInverse[2].w*.5+.01)/20.,ci=max(max(ojU.x,ojParpado(ojT,ojU.y)),.16*so);caCi=ci;caPl=ci*min(1.,length(cvPar)*400.);
   if(cvCara.w<5.5||cvCara.w>9.5){transformed+=cvPar*ci*1.04;vec3 c=position.x>0.?cabCd:cabCi,e=(transformed-c)/cabR;float l=length(e),q=min(1.,dot(cvPar,cvPar)*3e5);if(l<1.045&&ci>.02)transformed=mix(transformed,c+e/l*1.045*cabR,q);
    vNormal=normalize(mix(vNormal,trM*normalize(e/cabR),caPl*smoothstep(.0006,.0025,length(cvPar))));transformedNormal=vNormal;} // el párpado abierto está doblado hacia adentro: cerrado, mira hacia afuera
+  // sonrisa leve (K.sonrie): las comisuras suben y se abren pegadas a los dientes, la mejilla se levanta y el párpado de abajo la sigue
+  if(so>0.&&cvCara.w<4.5){vec3 p=cvCara.xyz;float a=abs(p.x),s=sign(p.x),f=smoothstep(.03,.055,p.z),k=(a-.026)/.0125,y=(p.y-caB.y)/.0125,m=exp(-k*k-y*y)*f,l=(a-.040)/.017,h=(p.y-1.443)/.015,g=exp(-l*l-h*h)*f,b=smoothstep(.0,.026,a)*exp(-y*y)*smoothstep(.060,.030,a)*f;
+   transformed+=so*vec3(s*(.0042*m+.0016*b+.0010*g),.0052*m+.0026*g,.0026*m-.0030*g);
+   vec3 dn=vec3(s*(-.55*k*m*.5+.42*l*g),-.42*h*g*-1.,0.)*so;vNormal=normalize(vNormal+trM*dn);transformedNormal=vNormal;}
   float v=bindMatrixInverse[3].w-1.;if(v>0.&&cvCara.w<9.5){float J=floor(v+.001)/63.,R=fract(v+.001)*2.-1.;transformed+=cvBoca*J*${(CONFIG.habla.abre/0.030).toFixed(3)};
    if(cvCara.w<4.5){vec3 p=cvCara.xyz;float s=1.-.27*max(R,0.)+.09*max(-R,0.),q=exp(-pow((p.y-caB.y)/.012,2.))*smoothstep(.0,.05,p.z);transformed.x+=p.x*(s-1.)*q*smoothstep(.055,.026,abs(p.x));transformed.z-=.004*max(R,0.)*q*exp(-pow(p.x/.017,2.));}}}
  #endif`,
-CAB_F=`varying vec2 caF;varying float caCi,caPl,caRz;uniform sampler2D cabT;uniform vec3 cabM,cabH;uniform vec4 cabP;
+CAB_F=`varying vec2 caF;varying float caCi,caPl,caRz;uniform sampler2D cabT;uniform vec2 cabS;uniform vec3 cabM,cabH;uniform vec4 cabP;
 // derivadas y foto se leen una vez, fuera de toda rama: dentro de un «if», Direct3D (Windows) desarma todas las ramas y el programa se vuelve enorme de compilar y de dibujar
-vec2 cabDx,cabDy;vec3 cabSx,cabSy,cabTx;float cabE;
+vec2 cabDx,cabDy;vec3 cabSx,cabSy,cabTx;float cabE,cabPe=1.;
 void cabLee(vec3 vp){cabDx=dFdx(caF);cabDy=dFdy(caF);cabSx=dFdx(vp);cabSy=dFdy(vp);
 #ifdef CAB_PIEL
  cabTx=texture2D(cabT,caF).rgb;
 #endif
  vec3 a=abs(dFdx(caP.xyz))+abs(dFdy(caP.xyz));cabE=a.x+a.y;}
 // una pestaña por casilla, más fina hacia la punta. De lejos queda la sombra de la raíz
-float cabPestana(vec2 p){float k=p.x*1500.+p.y*2.2*sin(p.x*300.),i=floor(k),e=1500.*(abs(cabDx.x)+abs(cabDy.x))+2.2*(abs(cabDx.y)+abs(cabDy.y));if(e>.9)return step(p.y,.30);float la=.5+.5*caR(vec2(i,3.));return step(abs(k-i-.5+.3*(caR(vec2(i,9.))-.5)),.40*(1.-p.y/la))*step(p.y,la);}
+float cabPestana(vec2 p){float k=p.x*2100.+p.y*3.*sin(p.x*300.),i=floor(k),e=2100.*(abs(cabDx.x)+abs(cabDy.x))+2.2*(abs(cabDx.y)+abs(cabDy.y));if(e>.9)return step(p.y,.24);float la=.34+.42*caR(vec2(i,3.));return step(abs(k-i-.5+.3*(caR(vec2(i,9.))-.5)),.40*(1.-p.y/la))*step(p.y,la);}
 float cabL(vec2 u){return dot(textureLod(cabT,u,1.).rgb,vec3(.35,.5,.15));}
 // pendiente de la foto, con curvas suaves entre puntos: con la lineal se veía su cuadrícula como un tejido
-vec2 cabG(vec2 u){vec2 T=vec2(max(textureSize(cabT,1),ivec2(1))),p=u*T-.5,i=floor(p),f=p-i,g=1.-f;
- vec2 w0=g*g*g/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,w2=1.-w0-w1-w3,a=w0+w1,b=w2+w3,A=(i-.5+w1/a)/T,B=(i+1.5+w3/b)/T;
- vec2 d0=-.5*g*g,d1=.5*f*(3.*f-4.),D=-(d0+d1),d3=.5*f*f,d2=D-d3,C=(i-.5+d1/(d0+d1))/T,E=(i+1.5+d3/D)/T;
- return T*D*vec2(a.y*(cabL(vec2(E.x,A.y))-cabL(vec2(C.x,A.y)))+b.y*(cabL(vec2(E.x,B.y))-cabL(vec2(C.x,B.y))),a.x*(cabL(vec2(A.x,E.y))-cabL(vec2(A.x,C.y)))+b.x*(cabL(vec2(B.x,E.y))-cabL(vec2(B.x,C.y))));}
+// Cuatro muestras en molinete, a un punto de distancia: la versión cúbica de antes se veía igual y Direct3D tardaba 20 segundos en prepararla
+vec2 cabG(vec2 u){vec2 e=1./cabS;float x=cabL(u+e*vec2(1.,.333))-cabL(u-e*vec2(1.,.333)),y=cabL(u+e*vec2(-.333,1.))-cabL(u-e*vec2(-.333,1.));return cabS*.45*vec2(x-.333*y,y+.333*x);}
 // piel de foto pasada al tono de la persona, con el relieve de sus propios poros y arrugas
 void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){
  vec3 t=cabTx/cabM;float l=dot(t,vec3(.35,.5,.15));t=mix(t,vec3(.92,.85,.84)*(.94+.12*caN(caP.xy*900.)),smoothstep(.15,.6,caPl)*smoothstep(1.02,.8,l));vec3 p=caP.xyz; // párpado cerrado: la foto trae ahí el ojo abierto
  float cu=smoothstep(1.352,1.325,p.y);t=mix(t,vec3(1.),cu*.85);
- float pe=smoothstep(1.525,1.555,p.y+.55*max(0.,.055-p.z)*step(1.475,p.y))*smoothstep(1.,.72,l);c=ojP*t;c=mix(c,cabH*(.55+.6*l),pe*.8); // raíces del color de su pelo
- if(caRz<.026){vec2 q=vec2(atan(p.x,max(p.z,.001))*.085,p.y);float oj=smoothstep(.064,.034,abs(p.x))*smoothstep(1.538,1.505,p.y)+smoothstep(.070,.077,abs(p.x))*smoothstep(1.505,1.485,p.y),ra=caRz+.004*(caN(q*300.)-.5)+.026*oj;
-  vec2 g=normalize(vec2(q.x*9.+.8*(caN(q*160.)-.5),.55));float k=smoothstep(.020,.001,ra),s=max(caPelos(q,g,1300.),caPelos(q+.37,normalize(g+vec2(.3,0.)),1700.)),m=clamp(k*k*.55+smoothstep(.95-.75*k,1.25-.75*k,s)*k*.8,0.,.95);c=mix(c,cabH*(1.25+.6*s),m);trE*=1.-.7*m;} // nacimiento del pelo: pelitos que se van tupiendo hacia atrás, sin borde ni brillo de piel. Ni entre las cejas ni en las orejas
+ float pe=smoothstep(1.525,1.555,p.y+.55*max(0.,.055-p.z)*smoothstep(1.42,1.57,p.y))*smoothstep(1.,.72,l);c=ojP*t;c=mix(c,cabH*(.55+.6*l),pe*.8); // raíces del color de su pelo
+ if(caRz<.026){vec2 q=vec2(atan(p.x,max(p.z,.001))*.085,p.y);float oj=step(0.,p.z)*smoothstep(.064,.034,abs(p.x))*smoothstep(1.538,1.505,p.y)+smoothstep(.070,.077,abs(p.x))*smoothstep(1.505,1.485,p.y),ra=caRz+.004*(caN(q*300.)-.5)+.026*oj;
+  float la=smoothstep(.052,.062,abs(q.x))*smoothstep(1.54,1.52,p.y),co=0.,s=0.,e=caPx*2100.,rr=max(caRz,0.)+.026*oj;
+  for(int j=0;j<3;j++){float n=float(j),cu=(n-1.)*.45*rr+.00035*sin(rr*700.+n*2.+q.x*90.);vec2 h=caHebra(mix(q.x,p.y,la)+cu,2100.,n+20.);float L=mix(.003,.017,h.y*h.y),w=.44*(1.-rr/L);co=max(co,smoothstep(w+e*.5+.02,w-e*.5-.02,h.x)*step(.0,w));s=max(s,h.y);}
+  float k=smoothstep(.013,.0,ra),m=clamp(max(max(k*k*k*.7,smoothstep(.0075,.0025,ra+.003*(caN(vec2(mix(q.x,p.y,la)*1500.,rr*120.+7.))-.5))),mix(co,k*.6,smoothstep(.7,1.6,e))*.9),0.,.95);c=mix(c,mix(cabH*(1.3+1.1*s)*mix(.35,1.,step(-.02,p.z)),c*.6,.65*smoothstep(.03,.12,dot(cabH,vec3(.3,.6,.1)))),m);trE*=1.-.95*m;cabPe=1.-m;} // nacimiento del pelo: pelitos que se van tupiendo hacia atrás, sin borde ni brillo de piel. Con pelo claro o teñido la raíz va del color de la piel en sombra: si no, parecía pintura. Ni entre las cejas ni en las orejas
+ {float o=clamp(caRz-1.,0.,1.);c*=1.-.62*o;trE*=1.-.9*o;cabPe*=1.-o;} // donde se juntan los labios casi no entra luz
  vec2 dx=cabDx,dy=cabDy;float de=1.-smoothstep(.0008,.004,max(length(dx),length(dy)));
  if(de>0.){vec3 sx=cabSx,sy=cabSy,r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec2 g=cabG(caF);
   vec3 G=sign(d)*(dot(g,dx)*r1+dot(g,dy)*r2)*_RF_*de*(1.-cu);vec3 nu=abs(d)*n-G;float l2=dot(nu,nu);if(l2>1e-30)n=nu*inversesqrt(l2);}
@@ -137,12 +182,13 @@ void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){
 // globo: caP.xyz es la dirección desde su centro (derecha, arriba, adelante)
 void cabOjo(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
  bool der=caP.w>8.5;vec3 d=normalize(caP.xyz),v=normalize(normalize(ve)*M);vec3 vf=vec3(v.x,v.y,-v.z);float t=ojT,se=ojU.y;vec2 g=ojMira(t,se,vf,_AT_*ojU.z);
+ vec2 ab0=der?cabP.xy:cabP.zw;g.y+=clamp((ab0.x+ab0.y)*.5+.07,-.16,.16)*.85; // en reposo el iris queda al centro de lo que abre el párpado: más arriba se veía blanco debajo, mirada perdida
  g.x+=der?-.035:.035;vec3 f=normalize(vec3(tan(g.x),tan(g.y),1.)),x=normalize(cross(vec3(0.,1.,0.),f)),y=cross(f,x);
  vec2 q=vec2(dot(d,x),dot(d,y))/_IR_;float fr=step(0.,dot(d,f)),r=length(q),li=1.-smoothstep(.9,1.08,r);
  q-=vec2(dot(vf,x),dot(vf,y))/max(dot(vf,f),.5)*.16*(1.-r*r)*li; // el iris está detrás de la córnea
  vec2 pb=der?cabP.xy:cabP.zw;float T=mix(pb.x,pb.y,caCi),cur=.20*d.x*d.x,al=T-cur-d.y,ab=d.y-pb.y-cur,so=(.30+.70*smoothstep(-.02,.30,al))*(.72+.28*smoothstep(-.02,.16,ab))*(1.-.45*smoothstep(.45,.95,abs(d.x)));
- float pu=.36+.05*sin(t*.7+se*20.)+.03*sin(t*1.9),e=cabE;
- vec3 bl=vec3(.74,.69,.655);float ve2=caN(d.xy*vec2(9.,34.)+7.*caN(d.xy*11.));bl=mix(bl,vec3(.66,.42,.37),smoothstep(.35,.9,abs(d.x))*(.35+.5*smoothstep(.55,.75,ve2)));
+ float pu=.31+.05*sin(t*.7+se*20.)+.03*sin(t*1.9),e=cabE;
+ vec3 bl=vec3(.60,.545,.51);float ve2=caN(d.xy*vec2(9.,34.)+7.*caN(d.xy*11.));bl=mix(bl,vec3(.66,.42,.37),smoothstep(.35,.9,abs(d.x))*(.35+.5*smoothstep(.55,.75,ve2)));
  vec3 ir=ojIris(q,pu,ojI*1.25,se,1.-smoothstep(.02,.09,e));c=mix(bl,ir,li*fr)*so;ru=.09;ojB=so;
  vec3 nn=normalize(vec3(d.x,d.y,-d.z)+(vec3(f.x,f.y,-f.z)*0.+vec3(x.x*q.x+y.x*q.y,x.y*q.x+y.y*q.y,0.))*.16*li*fr);n=normalize(M*nn);
 }
@@ -179,12 +225,12 @@ function cabezaMat(g,id,k){
  #endif`+OJOG_V2).replace("#include <begin_vertex>",CARA_V2+CAB_V2);
     pielLuz(sh);
     const [a,b]=CARA_F.split("void caPiel("),ojos=OJOG_F.slice(0,OJOG_F.indexOf("// ¿está"));
-    sh.fragmentShader="#define CABEZA\n"+(piel?"#define CAB_PIEL\n":"")+"varying vec3 trP,trN;varying mat3 trM;float trE=1.;\n"+PIEL_TONO+TRAMA_TEX+a+ojos+CAB_F+(piel?"void caPiel("+b:"")+carneLuz(sh.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\ncabLee(-vViewPosition);\n"+(piel?`caPx=fwidth(caP.x)+fwidth(caP.y);
+    sh.fragmentShader="#define CABEZA\n"+(piel?"#define CAB_PIEL\n":"")+"varying vec3 trP,trN;varying mat3 trM;float trE=1.;\n"+PIEL_TONO+TRAMA_TEX+a+ojos+CAB_F+(piel?"void caPiel("+b:"")+carneLuz(sh.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\ncvVivo=1.;cabLee(-vViewPosition);\n"+(piel?`caPx=fwidth(caP.x)+fwidth(caP.y);
  {vec3 w=pow(abs(normalize(trN)),vec3(4.));w/=w.x+w.y+w.z;vec4 f=trama(trP/${po.toFixed(3)},w,4.),h=trama(trP/${(po*4.3).toFixed(3)}+.37,w,4.);roughnessFactor=clamp(roughnessFactor-f.w*.2-h.w*.12,.3,1.);
-  normal=normalize(normal+trM*(f.xyz*.22+h.xyz*.12));trE=${E};cvCarne=${P.fuerza.toFixed(3)};cvGrasa=${P.grasa.toFixed(3)}*(.75+h.w);
-  cabPiel(diffuseColor.rgb,normal,-vViewPosition);caPiel(diffuseColor.rgb,roughnessFactor,normal,cvGrasa,ojP,trM);diffuseColor.rgb=pielTono(diffuseColor.rgb);}`:`trE=${E};if(cabResto(diffuseColor.rgb,roughnessFactor,normal,trM,vViewPosition)){if(caP.w<7.5)totalEmissiveRadiance=vec3(0.);cvCarne=ojB>0.||caP.w>4.5&&caP.w<6.5?0.:.2*(1.-ojB);}
+  normal=normalize(normal+trM*(f.xyz*.13+h.xyz*.09));trE=${E};cvCarne=${P.fuerza.toFixed(3)};cvGrasa=${P.grasa.toFixed(3)}*(.75+h.w);
+  cabPiel(diffuseColor.rgb,normal,-vViewPosition);cvGrasa*=cabPe;caPiel(diffuseColor.rgb,roughnessFactor,normal,cvGrasa,ojP,trM);cvCarne*=.25+.75*cabPe;diffuseColor.rgb=pielTono(diffuseColor.rgb);}`:`trE=${E};if(cabResto(diffuseColor.rgb,roughnessFactor,normal,trM,vViewPosition)){if(caP.w<7.5)totalEmissiveRadiance=vec3(0.);cvCarne=ojB>0.||caP.w>4.5&&caP.w<6.5?0.:.2*(1.-ojB);}
  trE=mix(trE,1.,ojB);if(ojB<=0.)diffuseColor.rgb=pielTono(diffuseColor.rgb);`))
-      .replace("vec3 totalDiffuse =","reflectedLight.directSpecular*=trE;reflectedLight.indirectSpecular*=trE;\nvec3 totalDiffuse =")).replace("vec3 totalDiffuse =",(piel?"":OJO_SUMA)+"vec3 totalDiffuse =");};
+      .replace("vec3 totalDiffuse =","reflectedLight.directSpecular*=trE;reflectedLight.indirectSpecular*=trE;\nvec3 totalDiffuse =")).replace("vec3 totalDiffuse =",(piel?"reflectedLight.directSpecular*=.1+.9*smoothstep(-.8,-.15,normalize(trN).y);reflectedLight.directSpecular/=1.+1.4*max(reflectedLight.directSpecular.r,max(reflectedLight.directSpecular.g,reflectedLight.directSpecular.b)); // lo que mira al suelo no brilla (una luz de atrás dejaba blanco bajo el mentón) y la frente no destella como plástico\n":OJO_SUMA)+"vec3 totalDiffuse =");};
   m.customProgramCacheKey=()=>"cabeza "+k;return m;
 }
 // cuelga las dos partes del cuerpo K en su malla m; devuelve las mallas (peloViste, caras.js, las esconde de lejos)

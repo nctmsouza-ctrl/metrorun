@@ -10,7 +10,7 @@ vec3 vp(vec2 u){float z=textureLod(tD,u,0.).x;vec4 v=pInv*vec4(u*2.-1.,z*2.-1.,1
 vec2 pan(vec3 p){vec4 q=proy*vec4(p,1.);return q.xy/q.w*.5+.5;}
 void main(){gl_FragColor=vec4(0.);float m=1.-textureLod(t,vUv,0.).a;if(m<.02)return;
   vec3 P=vp(vUv),V=normalize(P);float c=max(-dot(V,arriba),0.),F=.03+.97*pow(1.-c,5.);if(-P.z>largo)return;
-  vec3 R=reflect(V,arriba),a=P,b=P;float s=.12-P.z*.012,r=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));bool da=false;b+=R*s*r;
+  vec3 R=reflect(V,arriba),a=P,b=P;float s=.03-P.z*.005,r=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));bool da=false;b+=R*s*r;
   for(int i=0;i<PASOS;i++){a=b;b+=R*s;if(b.z>-.05)break;vec2 u=pan(b);if(u.x<0.||u.x>1.||u.y>1.||u.y<0.)break;
     float d=vp(u).z-b.z;if(d>.02&&d<s*1.6+.35){da=true;break;}s*=1.2;} // d: cuánto quedó el rayo detrás de lo que se ve ahí
   if(!da)return;

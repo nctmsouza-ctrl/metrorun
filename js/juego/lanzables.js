@@ -78,7 +78,7 @@ function updZonas(dt){
 function empunarLanzable(){
   const b=enMano();if(!b)return;
   const L=["lanzable","lanzable2"].map(r=>b.ranura(r)).filter(Boolean);
-  if(!L.length){toast("NO LLEVAS LANZABLES","#ffad95");return;}
+  if(!L.length){toast("NO LLEVAS LANZABLES","#ffad95",true);return;}
   const id=L[(L.indexOf(AR.id)+1)%L.length];
   if(id!==AR.id)empunar(id);else cambiarArma();
 }

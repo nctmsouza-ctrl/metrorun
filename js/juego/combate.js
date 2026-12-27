@@ -54,15 +54,16 @@ const jugadorOculto=j=>jugadorFuera(j)||j.st.camT>0; // además, camuflado (habi
 const OBJ={j:null,d:0,fuera:false,seen:false};
 function elegirObjetivo(e){
   if(e.perT>0){const j=e.perro;OBJ.d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z));OBJ.fuera=false;OBJ.seen=true;e.obj=OBJ.j=j;return OBJ;} // se quedó con el perro (perro.js)
+  const peso=(j,d)=>e.jx==="horapunta"&&players.length>1?jefPeso(e,j,d):d*(j===e.obj?(CC_.cambioObjetivo||0.7):1); // la jefa mira también quién le hace más daño (jefe-fases.js)
   let best=null,bestK=Infinity;
   for(const j of players){
     const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z)),fuera=jugadorOculto(j),seen=!fuera&&d<=(e.vision||24)*(e.pes&&trajeCon(j,"velo")?TAL_.trajes.velo.ve:1)&&veA(e,d,j.st);
-    const k=d*(j===e.obj?(CC_.cambioObjetivo||0.7):1)+(fuera?2e6:seen?0:1e6);
+    const k=peso(j,d)+(fuera?2e6:seen?0:1e6);
     if(k<bestK){bestK=k;best=j;OBJ.d=d;OBJ.fuera=fuera;OBJ.seen=seen;}
   }
   for(const j of aliados()){ // a quien los jugadores escoltan (conductor.js)
     const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z));if(d>(e.vision||24))continue;
-    const seen=veA(e,d,j.st),k=d*(j===e.obj?(CC_.cambioObjetivo||0.7):1)+(seen?0:1e6);
+    const seen=veA(e,d,j.st),k=peso(j,d)+(seen?0:1e6);
     if(k<bestK){bestK=k;best=j;OBJ.d=d;OBJ.fuera=false;OBJ.seen=seen;}
   }
   // la gente de las comunidades también es presa (humanos.js): solo si la ve y está cerca
@@ -70,7 +71,7 @@ function elegirObjetivo(e){
     if(!h.hu||h.hp<=0||Math.abs(h.x-e.x)>34||Math.abs(h.z-e.z)>34)continue;
     const j=h.px,d=Math.max(0.001,Math.hypot(h.x-e.x,h.z-e.z));if(d>(e.vision||24)*1.1)continue;
     const seen=d<3||veA(e,d,j.st);if(!seen&&j!==e.obj)continue;
-    const k=d*(j===e.obj?(CC_.cambioObjetivo||0.7):1)*1.05+(seen?0:1e6);
+    const k=peso(j,d)*1.05+(seen?0:1e6);
     if(k<bestK){bestK=k;best=j;OBJ.d=d;OBJ.fuera=false;OBJ.seen=seen;}
   }
   e.obj=OBJ.j=best;
@@ -256,7 +257,7 @@ function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0],zona=0){ // zona: punto débi
   if(e.ari)dmg=arieteGolpe(e,dmg,kb,zona,j);
   if(e.sud&&!(dmg=sudarioGolpe(e,dmg,kb,zona,j)))return; // hundido en su niebla no le llega nada
   if(e.jx&&!(dmg=JEFX[e.jx].golpe(e,dmg,kb,zona,j)))return;
-  e.hp-=dmg;e.flash=0.11;
+  e.hp-=dmg;e.flash=0.11;if(e.isBoss)jefOdia(e,dmg,j);
   e.prov=Math.max(e.prov,10);
   // aggro de manada dentro del mismo campamento
   if(e.camp){

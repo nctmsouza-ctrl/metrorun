@@ -48,6 +48,8 @@ function alijoMejora(A,que,n){
   if(SALAS[que])A[SALAS[que][0]]=n+1;
   return true;
 }
+// quién gastó lo último del alijo: si es el mismo que ahora no alcanza, fue un doble clic y no se le dice nada. Oculto: no viaja ni se guarda
+const alijoUltimo=(A,j)=>Object.defineProperty(A,"ultimo",{value:j,configurable:true});
 // g: el guardado en el navegador de quien crea la partida
 function alijoNuevo(g){
   const A={stock:{},cart:[],sacado:0,nivel:0,enf:ENF_.nivel-1};
@@ -105,6 +107,11 @@ function municionPasa(w,j,id,dato,js){
   const M=q.pasado||(q.pasado=new Map()),c=j.id+":"+id;M.set(c,(M.get(c)||0)+n);
   ev.push(["ciclo",{t:"pasa",j:j.id,q:q.id,id,n}]);
 }
+// lo que el alijo no aceptó vuelve a la mochila de j. Su pantalla ya lo mostraba guardado: se le manda el alijo de nuevo, aunque no haya cambiado
+function alijoDevuelve(j,ev,id,n,seg,lejos){
+  ev.push(["ciclo",{t:"sobra",j:j.id,id,n,seg:+seg||0,...(lejos?{lejos}:{})}]);
+  if(j.misVistas)delete j.misVistas.alijo;
+}
 // [cosa, acción, dato] que no son de una misión. true si era de aquí
 function cicloUsar(w,j,[que,accion,dato],js){
   const ev=w.mis.ev,s=j.st;
@@ -136,23 +143,29 @@ function cicloUsar(w,j,[que,accion,dato],js){
   if(que!=="alijo")return false;
   const [id,cuantos,seg]=String(dato).split(":"),A=w.alijo,kg=cicloKilos(id);
   let n=Math.floor(+cuantos);
-  if(accion==="mejora"){ // dato: "almacen", "enfermeria", "taller" o "mochila:nivel que tiene"
-    const sala=Object.hasOwn(SALAS,id),nv=sala?A[SALAS[id][0]]:n;
-    if(s.pm&&!s.inmovil&&(sala||id==="mochila")&&Number.isInteger(nv)&&nv>=0&&alijoMejora(A,id,nv))ev.push(["ciclo",{t:"mejora",j:j.id,que:id,n:nv+1}]);
+  if(accion==="mejora"){ // dato: "almacen", "enfermeria", "taller" o "mochila", y el nivel que veía al pedirla. Si ya subió (la pidieron los dos, o doble clic), no se cobra la que sigue
+    const sala=Object.hasOwn(SALAS,id),nv=sala?A[SALAS[id][0]]:Math.max(n,j.moch||0);
+    if(!s.pm||s.inmovil||!sala&&id!=="mochila"||!Number.isInteger(n)||n<0)return true;
+    if(n!==nv){if(sala&&n<nv&&A.ultimo!==j)ev.push(["ciclo",{t:"nohay",j:j.id,por:"ya"}]);return true;}
+    if(!alijoMejora(A,id,nv)){if(mejoraCuesta(id,nv)&&A.ultimo!==j)ev.push(["ciclo",{t:"nohay",j:j.id,por:"falta"}]);return true;}
+    alijoUltimo(A,j);if(!sala)j.moch=nv+1;
+    ev.push(["ciclo",{t:"mejora",j:j.id,que:id,n:nv+1}]);
     return true;
   }
-  if(!s.pm||s.inmovil||kg<0||!(n>0&&n<=500))return true;
+  if(kg<0||!(n>0&&n<=500))return true;
+  if(!s.pm||s.inmovil){if(accion==="pon")alijoDevuelve(j,ev,id,n,seg,1);return true;} // ya no está ahí: lo que sacó de su mochila vuelve a ella
   if(accion==="pon"){
     const cabe=kg?Math.min(n,Math.floor((alijoTope(A)-alijoKilos(A)+1e-6)/kg)):n;
-    if(cabe<n)ev.push(["ciclo",{t:"sobra",j:j.id,id,n:n-Math.max(0,cabe),seg:+seg||0}]); // vuelve a su mochila
+    if(cabe<n)alijoDevuelve(j,ev,id,n-Math.max(0,cabe),seg);
     if(cabe<=0)return true;
+    if(w.sacaron)delete w.sacaron[id];
     A.stock[id]=(A.stock[id]||0)+cabe;armGuarda(A,j.arm,id);
     if(id==="cartucho")for(let i=0;i<cabe;i++)A.cart.push(clamp(+seg||0,0,AIRE_.cartuchos.militar));
     j.xpAlijo=(j.xpAlijo||0)+alijoPaga(A,alijoXP(id,cabe)); // se paga junto al terminar el paso
   }else if(accion==="saca"){
-    n=Math.min(n,A.stock[id]||0);
-    if(!n)return true;
-    if(n<A.stock[id])A.stock[id]-=n;else delete A.stock[id];
+    n=Math.min(n,A.stock[id]||0);const sacaron=w.sacaron||(w.sacaron={}); // quién se llevó lo último de cada cosa
+    if(!n){const q=sacaron[id];if(q&&q!==j.id)ev.push(["ciclo",{t:"nohay",j:j.id,por:"saco",q}]);return true;}
+    if(n<A.stock[id])A.stock[id]-=n;else{delete A.stock[id];sacaron[id]=j.id;}
     A.sacado+=alijoXP(id,n);armSaca(A,j.arm,id);
     ev.push(["ciclo",{t:"saca",j:j.id,id,n,cart:id==="cartucho"?A.cart.splice(0,n):[]}]);
   }

@@ -16,6 +16,7 @@ function cortePide(id){
 function corteMat(n){
   const C=CORTES[n];if(C.mat)return C.mat;
   const m=C.mat=new THREE.MeshStandardMaterial({map:C.t,vertexColors:true,alphaTest:0.42,side:THREE.DoubleSide,roughness:0.62,metalness:0,envMapIntensity:0.35});
+  // bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha lisa, como un gorro
   // brillo a lo largo de la hebra (una banda que rodea la cabeza, no un punto como en el plástico), y de lejos las láminas no se adelgazan hasta desaparecer
   m.onBeforeCompile=s=>{
     s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nattribute vec3 cvHebra;varying vec3 coH;").replace("#include <skinnormal_vertex>",`#include <skinnormal_vertex>
@@ -26,11 +27,12 @@ function corteMat(n){
  coH=normalMatrix*h;}`).replace("#include <shadowmap_vertex>","#if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS+NUM_SPOT_LIGHT_SHADOWS+NUM_POINT_LIGHT_SHADOWS>0\n worldPosition.xyz+=inverseTransformDirection(transformedNormal,viewMatrix)*.014;\n#endif\n#include <shadowmap_vertex>"); // la sombra se lee un poco afuera: si no, unas láminas oscurecen a las otras a parches
     s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 coH;")
      .replace("#include <normal_fragment_begin>",THREE.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : ?- ?1\.0/,"1.0")+"\ncoG=texture2D(map,vMapUv).r;")
+     .replace("#include <map_fragment>","{vec4 q=texture2D(map,vMapUv);float cl=smoothstep(.02,.12,dot(vColor.rgb,vec3(.3,.6,.1)));diffuseColor*=vec4(q.rgb+cl*.30*(1.-smoothstep(.0,.45,q.r)),q.a);}") // la foto trae huecos negros entre mechones: en pelo claro parecían quemaduras
      .replace("#include <alphatest_fragment>","{vec2 d=fwidth(vMapUv)*vec2(textureSize(map,0));diffuseColor.a*=1.+.25*max(0.,log2(max(d.x,d.y)));}\n#include <alphatest_fragment>")
      .replace("#include <lights_physical_pars_fragment>",THREE.ShaderChunk.lights_physical_pars_fragment.replace(/reflectedLight\.directSpecular \+= irradiance \* [^;]*;/,
       "{vec3 cT=normalize(coH+geometryNormal*(coG-.5)*.7),cH=normalize(directLight.direction+geometryViewDir);float cA=dot(cT,cH),cB=dot(normalize(cT+geometryNormal*.22),cH);reflectedLight.directSpecular+=irradiance*(vec3(.0025)*pow(max(0.,1.-cA*cA),45.)+material.diffuseContribution*.22*pow(max(0.,1.-cB*cB),14.));}"));
     s.fragmentShader=s.fragmentShader.replace("varying vec3 coH;","varying vec3 coH;float coG=.5;")
-     .replace("vec3 totalDiffuse =","reflectedLight.indirectSpecular*=.35;\nvec3 totalDiffuse =");};
+     .replace("vec3 totalDiffuse =","reflectedLight.indirectSpecular*=.35;\n{vec3 cT=normalize(coH+normal*(coG-.5)*.7),cH=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz+normalize(vViewPosition));float cA=dot(cT,cH);vec3 am=reflectedLight.indirectDiffuse/max(material.diffuseContribution,vec3(.004));reflectedLight.directSpecular+=am*(vec3(.022)+material.diffuseContribution*.45)*pow(max(0.,1.-cA*cA),9.)*(.25+1.5*coG);}\nvec3 totalDiffuse =");};
   m.customProgramCacheKey=()=>"corte";return m;
 }
 // el punto de la cabeza que hace de espejo de cada uno, para dar vuelta un corte de lado (espejo:1)
@@ -38,15 +40,87 @@ function cortePar(D){
   if(D.par)return D.par;const r=D.par=new Uint16Array(D.np),P=D.m,c=new Map(),k=(x,y,z)=>Math.round(x*2000)+","+Math.round(y*2000)+","+Math.round(z*2000);for(let i=0;i<D.nv;i++)if(!D.tipo[i]){const j=D.vp[i];c.set(k(P[j*3],P[j*3+1],P[j*3+2]),j);}
   for(let j=0;j<D.np;j++){let m=j;b:for(let a=-1;a<2;a++)for(let e=-1;e<2;e++)for(let f=-1;f<2;f++){const q=c.get(k(-P[j*3]+a/2000,P[j*3+1]+e/2000,P[j*3+2]+f/2000));if(q!=null){m=q;break b;}}r[j]=m;}return r;
 }
-// las correas de máscaras y antiparras se hicieron para el casco macizo, más grande: por detrás se ciñen al pelo nuevo (P). Con gorro o capucha no: ahí es el pelo el que se aprieta
+// las correas de máscaras y antiparras se hicieron para el casco macizo, más grande: por detrás se cierran al pelo nuevo (P). Con gorro o capucha no: ahí es el pelo el que se aprieta
 function corteCorreas(g,encima,O,P,u,viejo){
-  const A=g.attributes.position.array,NA=36,NB=18,cas=(x,y,z,r)=>[((Math.atan2(x,z)/6.2832+0.5)*NA|0)%NA,clamp((Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,0,NB-1)],pel=new Float32Array(NA*NB),cor=new Float32Array(NA*NB).fill(9),E=[];
+  const A=g.attributes.position.array,NA=72,NB=36,cas=(x,y,z,r)=>[((Math.atan2(x,z)/6.2832+0.5)*NA|0)%NA,clamp((Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,0,NB-1)],pel=new Float32Array(NA*NB),cor=new Float32Array(NA*NB).fill(9),E=[];
   const mete=(B,i)=>{const x=B[i*3]-O.x,y=B[i*3+1]-O.y,z=B[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6;return [cas(x,y,z,r),r,x,y,z];};
   for(let i=0;i<P.length/3;i++){const [[a,b],r]=mete(P,i);pel[a+b*NA]=Math.max(pel[a+b*NA],r);}
-  for(let i=0;i<CABEZA.d.nv;i++){if(CABEZA.d.tipo[i])continue;const [[a,b],r]=mete(A,u.desde+i);pel[a+b*NA]=Math.max(pel[a+b*NA],r);}
+  for(let i=0;i<CABEZA.d.nv;i++){if(CABEZA.d.tipo[i])continue;const [[a,b],r,x,y]=mete(A,u.desde+i);if(Math.abs(x)>0.074&&y>-0.02&&y<0.02)continue;pel[a+b*NA]=Math.max(pel[a+b*NA],r);} // sin la punta de las orejas: por ellas la correa quedaba en el aire, como un asa
   for(const i of encima){if(i>=u.desde||i<viejo)continue;const q=mete(A,i),[[a,b],r]=q;cor[a+b*NA]=Math.min(cor[a+b*NA],r);E.push([i,q]);}
+  // un cintillo da la vuelta entera: ese se cierra también por delante, que quedaba como aureola
+  const R=_trajePartes(g),aro=new Map();for(const [i] of E){const k=R(i),q=aro.get(k)||aro.set(k,[9,9,9,-9,-9,-9]).get(k);for(let e=0;e<3;e++){q[e]=Math.min(q[e],A[i*3+e]);q[e+3]=Math.max(q[e+3],A[i*3+e]);}}
+  const cierra=i=>{const q=aro.get(R(i));return q[3]-q[0]>0.13&&q[5]-q[2]>0.18&&q[4]-q[1]<0.058&&q[2]<-0.08;};
   const vec=(T,a,b,f,ini)=>{let m=ini;for(let e=-1;e<2;e++)for(let c=-1;c<2;c++){const y=b+c;if(y>=0&&y<NB)m=f(m,T[(a+e+NA)%NA+y*NA]);}return m;};
-  for(const [i,[[a,b],r,x,y,z]] of E){const p=vec(pel,a,b,Math.max,0),c=vec(cor,a,b,Math.min,9),d=Math.min(0.03,Math.max(0,c-p-0.001))*_ctxS(-0.05,-0.005,z);if(d<=0)continue;const f=(r-d)/r;A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
+  const nuca=i=>{const q=aro.get(R(i));return q[4]-q[1]<0.045&&q[3]-q[0]>0.08;}; // la correa de abajo: angosta y de lado a lado
+  // cuánto entra cada casilla, y la correa sigue el promedio de las vecinas: así no se quiebra. La bufanda y el cuello no se tocan
+  const en=new Float32Array(NA*NB).fill(-1);for(const [,[[a,b]]] of E){const k=a+b*NA;if(en[k]<0){const p=vec(pel,a,b,Math.max,0);en[k]=p?clamp(vec(cor,a,b,Math.min,9)-p-0.001,0,0.04):0;}}
+  for(const [i,[[a,b],r,x,y,z]] of E){let m=0,t=0;for(let e=-3;e<4;e++)for(let c=-3;c<4;c++){const q=b+c;if(q<0||q>=NB)continue;const v=en[(a+e+NA)%NA+q*NA];if(v<0)continue;const w=Math.exp(-(e*e+c*c)/4);m+=v*w;t+=w;}
+    const d=m/(t||1)*(cierra(i)?1:_ctxS(-0.075,-0.03,z)*(nuca(i)?1:_ctxS(-0.085,-0.05,y)));if(d<=0)continue;const f=(r-d)/r;A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
+}
+// centro de la cabeza, desde donde se mide cuánto sobresalen pelo y gorros
+function corteCentro(id){const F=CONFIG.ojos.forma;return new THREE.Vector3(0,F.alto[esGente(id)?"gente":esSobreviviente(id)?"sobreviviente":"pm"]+0.022,0.012);}
+/* gorros, jockeys, cascos y pañuelos venían con pocos triángulos: el contorno se veía a pedazos y las abolladuras quedaban en punta. Se alisa la copa y cada triángulo se parte siguiendo
+   la curva de sus normales (PN). Los puntos nuevos van al final de la malla: las versiones livianas siguen usando los de antes */
+function gorroFino(g){
+  const u=g.userData.cabeza,Q=u?.gorro||{gor:[],mas:[],O:new THREE.Vector3()};if(!u||!Q.gor.length&&!u.telas)return;const C=CONFIG.caras.gorroFino,A=g.attributes,O=Q.O,es=new Map();for(const i of Q.mas)es.set(i,1);for(const i of Q.gor)es.set(i,2);for(const i of u.telas||[])if(!es.has(i))es.set(i,3);
+  const P=A.position.array,pt=[],id=new Map(),de=new Map(); // pt: puntos juntando los repetidos (costuras de la textura)
+  for(const [i,c] of es){const k=c+","+Math.round(P[i*3]*2e4)+","+Math.round(P[i*3+1]*2e4)+","+Math.round(P[i*3+2]*2e4);let q=id.get(k);if(q===undefined){id.set(k,q=pt.length);pt.push({p:[P[i*3],P[i*3+1],P[i*3+2]],c,ve:new Set()});}de.set(i,q);}
+  const J=g.index.array,e=g.userData.extras,cr0=e.cristal;let T=[];const pone=[];
+  for(let t=0;t<J.length;t+=3){const c=es.get(J[t]);if(!c||J[t]>=u.desde||!es.has(J[t+1])||!es.has(J[t+2])){pone.push(t);continue;}T.push([J[t],J[t+1],J[t+2],cr0!=null&&t<cr0?1:0]);const v=[0,1,2].map(k=>de.get(J[t+k]));for(let k=0;k<3;k++)pt[v[k]].ve.add(v[(k+1)%3]).add(v[(k+2)%3]);}
+  // abolladuras: ida y vuelta (Taubin), para no achicar la copa. El ala y el borde no se tocan
+  const copa=pt.filter(q=>q.c===2&&q.ve.size>2);for(const q of copa){const [x,y,z]=[0,1,2].map(k=>q.p[k]-O.toArray()[k]),r=Math.hypot(x,y,z);q.w=_ctxS(0.045,0.085,y)*_ctxS(0.19,0.165,r);}
+  for(let v=0;v<C.alisa*2;v++){const f=v%2?-0.53:0.5;for(const q of copa){const m=[0,0,0];for(const j of q.ve)for(let k=0;k<3;k++)m[k]+=pt[j].p[k]/q.ve.size;q.n=m;}for(const q of copa)for(let k=0;k<3;k++)q.p[k]+=(q.n[k]-q.p[k])*f*q.w;}
+  for(const [i,q] of de)P.set(pt[q].p,i*3);
+  const X=pt.map(q=>q.p),mas=[],fin=i=>i<n0?de.get(i):mas[i-n0].q,n0=A.position.count; // mas: puntos nuevos {a,b: de qué par salen, q: su lugar en X}
+  const normales=()=>{const N=X.map(()=>[0,0,0]),F=T.map(t=>{const [a,b,c]=[0,1,2].map(k=>X[fin(t[k])]),x=[0,1,2].map(k=>b[k]-a[k]),y=[0,1,2].map(k=>c[k]-a[k]);return [x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];});T.forEach((t,i)=>{for(let k=0;k<3;k++){const n=N[fin(t[k])];for(let e=0;e<3;e++)n[e]+=F[i][e];}});for(const n of N){const l=Math.hypot(...n)||1;for(let k=0;k<3;k++)n[k]/=l;}return [N,F];};
+  for(let v=0;v<C.parte;v++){
+    const [N,F]=normales(),ar=new Map(),K=(a,b)=>a<b?a+"_"+b:b+"_"+a,U=(a,b)=>F[a].reduce((s,x,k)=>s+x*F[b][k],0)/((Math.hypot(...F[a])*Math.hypot(...F[b]))||1);
+    T.forEach((t,i)=>{if(v&&es.get(t[4]??t[0])<2)return;for(let k=0;k<3;k++){const c=K(fin(t[k]),fin(t[(k+1)%3])),o=ar.get(c);o?o.f.push(i):ar.set(c,{f:[i]});}});
+    for(const [c,o] of ar){const [a,b]=c.split("_").map(Number),p=X[a],q=X[b],vivo=o.f.length!==2||U(o.f[0],o.f[1])<0.5,m=[0,1,2].map(k=>(p[k]+q[k])/2);if(Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])<C.largo)continue; // ya es corto
+      if(!vivo){const d=[0,1,2].map(k=>q[k]-p[k]),w1=d.reduce((s,x,k)=>s+x*N[a][k],0),w2=-d.reduce((s,x,k)=>s+x*N[b][k],0);for(let k=0;k<3;k++)m[k]-=(w1*N[a][k]+w2*N[b][k])/8;}
+      o.q=X.length;X.push(m);}
+    const nue=new Map(),medio=(a,b)=>{const q=ar.get(K(fin(a),fin(b))).q;if(q===undefined)return -1;const c=K(a,b);let i=nue.get(c);if(i===undefined){nue.set(c,i=n0+mas.length);mas.push({a,b,c:a<n0?es.get(a):mas[a-n0].c,q});}return i;},S=[];
+    for(const t of T){const [a,b,c,z]=t,o=t[4]??a;if(v&&es.get(o)<2){S.push(t);continue;}const x=medio(a,b),y=medio(b,c),w=medio(c,a);let L=[a];if(x>=0)L.push(x);L.push(b);if(y>=0)L.push(y);L.push(c);if(w>=0)L.push(w);
+      if(L.length===6)S.push([a,x,w,z,o],[x,b,y,z,o],[w,y,c,z,o],[x,y,w,z,o]);else if(L.length===3)S.push(t);else{const h=L.findIndex(i=>i===x||i===y||i===w);L=[...L.slice(h),...L.slice(0,h)];for(let k=1;k<L.length-1;k++)S.push([L[0],L[k],L[k+1],z,o]);}}T=S;
+  }
+  // la correa de la linterna y lo demás que va encima: la copa redondeada se lo tragaba a tramos
+  {const NA=120,NB=60,o=O.toArray(),re=new Map(),v=p=>{const x=p[0]-o[0],y=p[1]-o[1],z=p[2]-o[2],r=Math.hypot(x,y,z)||1e-6;return [(Math.atan2(x,z)/6.2832+0.5)*NA|0,(Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,r];},cl=new Map();
+    for(const [i,q] of de)cl.set(q,es.get(i));for(const m of mas)cl.set(m.q,m.c);for(const [q,c] of cl)if(c===2){const [a,b,r]=v(X[q]);for(let e=-1;e<2;e++)for(let f=-1;f<2;f++){const k=(a+e+NA)%NA+(b+f)*NA;re.set(k,Math.max(re.get(k)||0,r));}}
+    for(const [q,c] of cl)if(c===1){const [a,b,r]=v(X[q]),t=re.get(a%NA+b*NA);if(!t||r>t+0.002||r<t-0.012)continue;const f=(t+0.002)/r;for(let k=0;k<3;k++)X[q][k]=o[k]+(X[q][k]-o[k])*f;}}
+  const n1=n0+mas.length,[N]=normales(),q={};for(const k in A){const a=A[k],z=a.itemSize,o=q[k]=new a.array.constructor(n1*z);o.set(a.array);const sk=k==="skinIndex"||k==="skinWeight"||a.array instanceof Uint8Array&&!a.normalized;mas.forEach((m,i)=>{for(let e=0;e<z;e++)o[(n0+i)*z+e]=sk?o[m.a*z+e]:(o[m.a*z+e]+o[m.b*z+e])/2;});}
+  for(const [i,j] of de)q.position.set(X[j],i*3);for(let i=0;i<mas.length;i++)q.position.set(X[mas[i].q],(n0+i)*3);
+  {const no=q.normal,f=no instanceof Int8Array?127:no instanceof Int16Array?32767:1;for(const [i,c] of [...es].concat(mas.map((m,i)=>[n0+i,m.c])))if(c>1){const v=N[fin(i)];for(let k=0;k<3;k++)no[i*A.normal.itemSize+k]=v[k]*f;}}
+  for(const k in q)g.setAttribute(k,new THREE.BufferAttribute(q[k],A[k].itemSize,A[k].normalized));
+  const I=[];let cr=0;for(const z of [1,0]){for(const t of pone)if((cr0!=null&&t<cr0?1:0)===z)I.push(J[t],J[t+1],J[t+2]);for(const t of T)if(t[3]===z)I.push(t[0],t[1],t[2]);if(z)cr=I.length;}
+  if(cr0!=null)g.userData.extras={...e,cristal:cr};g.setIndex(new THREE.BufferAttribute(n1>65535?new Uint32Array(I):new Uint16Array(I),1));
+}
+// gorros, cascos y cintillos: donde el borde se metía en la frente la piel lo recortaba a pedazos. Se saca afuera, y lo que estaba más adentro queda más adentro: así conserva su grosor
+function corteGorro(g,encima,O,u){
+  const D=CABEZA.d,A=g.attributes.position.array,R=_trajePartes(g),m=new Map();for(const i of encima){if(i>=u.desde)continue;const k=R(i);(m.get(k)||m.set(k,[]).get(k)).push(i);}
+  const NA=90,NB=45,red=new Map(),ang=(x,y,z,r)=>[(Math.atan2(x,z)/6.2832+0.5)*NA,(Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB];
+  for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const j=(u.desde+i)*3,x=A[j]-O.x,y=A[j+1]-O.y,z=A[j+2]-O.z,r=Math.hypot(x,y,z);if(y<-0.05||Math.abs(x)>0.072&&y<0.01&&z>-0.03)continue;const [a,b]=ang(x,y,z,r),k=(a|0)+(b|0)*NA;(red.get(k)||red.set(k,[]).get(k)).push([x/r,y/r,z/r,r]);}
+  // cuánto se levanta un punto sobre el cuero cabelludo de esa dirección
+  const gor=[],sobre=i=>{const x=A[i*3]-O.x,y=A[i*3+1]-O.y,z=A[i*3+2]-O.z,r=Math.hypot(x,y,z);if(r<1e-4)return null;const [a,b]=ang(x,y,z,r);let s=0,t=0;
+      const n=Math.min(NA>>1,Math.ceil(2/Math.max(0.04,Math.hypot(x,z)/r)));for(let v=2;v<9&&!t;v+=3)for(let e=-v;e<=v;e++)for(let c=-n*(v>2?3:1);c<=n*(v>2?3:1);c++){const L=red.get(((a|0)+c+NA)%NA+((b|0)+e)*NA);if(L)for(const p of L){const h=(p[0]-x/r)**2+(p[1]-y/r)**2+(p[2]-z/r)**2;if(h>0.015*v)continue;const w=1/(h+2e-4)**2;s+=w*p[3];t+=w;}}
+      return t?[x,y,z,r-s/t]:null;};
+  for(const V of m.values()){const q=[9,9,9,-9,-9,-9];for(const i of V)for(let e=0;e<3;e++){q[e]=Math.min(q[e],A[i*3+e]);q[e+3]=Math.max(q[e+3],A[i*3+e]);}
+    if(q[3]-q[0]<0.15||q[5]-q[2]<0.17||q[4]-O.y<0.03||q[1]<O.y-0.075)continue; // solo lo que rodea la cabeza
+    gor.push(V);
+    const de=new Map();for(const i of V){const q=sobre(i);if(q)de.set(i,q);}
+    // por dónde entraba el borde a la frente, por cada dirección: lo que seguía hacia abajo, escondido adentro, se recoge ahí como un dobladillo
+    const NG=48,bo=new Float32Array(NG).fill(9),I=g.index.array,dir=(x,z)=>(Math.atan2(x,z)/6.2832+1)*NG%NG;
+    for(let t=0;t<I.length;t+=3)for(let k=0;k<3;k++){const p=de.get(I[t+k]),q2=de.get(I[t+(k+1)%3]);if(!p||!q2||p[3]>=0||q2[3]<0)continue;const f=p[3]/(p[3]-q2[3]),k2=dir(p[0]+(q2[0]-p[0])*f,p[2]+(q2[2]-p[2])*f)|0;bo[k2]=Math.min(bo[k2],p[1]+(q2[1]-p[1])*f);}
+    for(let v=0;v<3;v++){const c=bo.slice();for(let k=0;k<NG;k++){let s=0,n=0;for(let e=-1;e<2;e++){const y=c[(k+e+NG)%NG];if(y<9){s+=y;n++;}}if(n)bo[k]=s/n;}}
+    for(const [i,[x,y,z,d]] of de){if(d>=0.013)continue;const r=Math.hypot(x,y,z),k=dir(x,z)|0;let h=y;if(d<0.004&&bo[k]<9&&y<bo[k])h=bo[k]-Math.min(0.006,(bo[k]-y)*0.15);if(h<-0.03)continue;
+      const f=(r-d+(d<-0.012?0.0025:0.0025+(d+0.012)/0.025*0.0105))/r,l=Math.hypot(x,z)||1e-6,R2=r*f,e=h===y?l*f:Math.sqrt(Math.max(1e-6,R2*R2-h*h));A[i*3]=O.x+x/l*e;A[i*3+1]=O.y+(h===y?y*f:h);A[i*3+2]=O.z+z/l*e;}}
+  /* el gorro venía hecho para la cabeza de antes, con el pelo macizo: la copa quedaba a 5 cm del cráneo, como turbante. Se aprieta hasta CONFIG.caras.gorro, y con él lo que lleva encima
+     (linterna, antiparras subidas, la correa de la máscara). El vuelo del ala no se acorta: entra entero */
+  const T=CONFIG.caras.gorro,SA=0.014,S=new Map(),alto=[],cima=V=>V.reduce((t,i)=>Math.max(t,A[i*3+1]),-9),arr=Math.max(...gor.map(cima)),copa=new Set(gor.filter(V=>cima(V)>arr-0.02)); // la correa de la linterna también rodea la cabeza, pero no es la copa
+  for(const V of m.values()){let y=0;for(const i of V)y+=(A[i*3+1]-O.y)/V.length;const es=gor.includes(V),todo=es||y>0.03;for(const i of V){if(!todo&&A[i*3+1]<O.y)continue;const q=sobre(i);if(q){q.push(todo?1:_ctxS(0,0.035,q[1]),copa.has(V)?0:0.002,copa.has(V));S.set(i,q);if(q[1]>0.07&&es)alto.push(q[3]);}}}
+  if(gor.length)u.gorro={gor:[...copa].flat(),mas:[...m.values()].filter(V=>!copa.has(V)&&V.reduce((t,i)=>t+A[i*3+1]-O.y,0)/V.length>0.03).flat(),O};
+  if(!gor.length||alto.length<20)return;alto.sort((a,b)=>a-b);const B=0.013,k=clamp((T-B)/(alto[alto.length>>1]-B),0.3,1);if(k>0.97)return;
+  for(const [i,[x,y,z,d,w,e,es]] of S){if(d<=B)continue;const r=Math.hypot(x,y,z);let s=Math.max(0,(Math.min(d,0.06)-B)*(1-k)-e)*w;if(es){const q=d-s-B;s+=(q-SA*Math.tanh(q/SA))*_ctxS(0.03,0.06,y);} // las bolsas de tela que cuelgan se aplastan contra la cabeza
+   const f=(r-s)/r;A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
 }
 // Q: lo que devuelve peloPartes; cascos: puntos del pelo macizo que se reemplaza. Deja la malla en g.userData.corte
 function cortePone(g,id,Q,cascos){
@@ -56,9 +130,10 @@ function cortePone(g,id,Q,cascos){
   /* cada punto se corre lo mismo que la piel de la que cuelga */
   const es=R.espejo?-1:1,par=es<0?cortePar(D):null,P=new Float32Array(n*3);
   for(let i=0;i<n;i++){let x=S[i*3]*es,y=S[i*3+2]-baja,z=-S[i*3+1],t=0,a=0,b=0,c=0;for(let k=0;k<4;k++){const w=C.pe[i*4+k],j=es<0?par[C.de[i*4+k]]:C.de[i*4+k],v=de[j];if(v<0||!w)continue;a+=w*(A[v*3]-N0[j*3]);b+=w*(A[v*3+1]-N0[j*3+2]+baja);c+=w*(A[v*3+2]+N0[j*3+1]);t+=w;}t=t||1;P[i*3]=x+a/t;P[i*3+1]=y+b/t;P[i*3+2]=z+c/t;}
-  const O=new THREE.Vector3(0,CARA_EJE.y+0.022-baja,0.012);
+  const O=corteCentro(id);
   /* lo que va encima (gorro, capucha, correas) lo aprieta: distancia al centro por casillas de dirección */
   const NA=64,NB=32,tapa=new Float32Array(NA*NB),cas=(x,y,z,r)=>clamp((Math.atan2(x,z)/6.2832+0.5)*NA|0,0,NA-1)+clamp((Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,0,NB-1)*NA;
+  if(Q)corteGorro(g,Q.encima,O,u);
   if(Q){const enc=new Set(Q.encima),I=g.index.array,pt=(x,y,z)=>{x-=O.x;y-=O.y;z-=O.z;const r=Math.hypot(x,y,z)||1e-6,k=cas(x,y,z,r);if(z<-0.075&&y<0)return;tapa[k]=tapa[k]?Math.min(tapa[k],r):r;};
     for(let i=0;i<I.length;i+=3){if(!enc.has(I[i])||I[i]>=u.desde)continue;const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,L=Math.max(Math.hypot(A[a]-A[b],A[a+1]-A[b+1],A[a+2]-A[b+2]),Math.hypot(A[a]-A[c],A[a+1]-A[c+1],A[a+2]-A[c+2]),Math.hypot(A[b]-A[c],A[b+1]-A[c+1],A[b+2]-A[c+2])),m=clamp(Math.ceil(L/0.006),1,16);
       for(let e=0;e<=m;e++)for(let f=0;f<=m-e;f++){const k=e/m,l=f/m,o=1-k-l;pt(A[a]*o+A[b]*k+A[c]*l,A[a+1]*o+A[b+1]*k+A[c+1]*l,A[a+2]*o+A[b+2]*k+A[c+2]*l);}}}
@@ -66,6 +141,9 @@ function cortePone(g,id,Q,cascos){
   for(let i=0;i<n;i++){const x=P[i*3]-O.x,y=P[i*3+1]-O.y,z=P[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6,k=cas(x,y,z,r),t=tapa[k]&&Math.max(tapa[k]-0.004,cra[k]+0.0025);if(t&&t<r){const f=t/r;P[i*3]=O.x+x*f;P[i*3+1]=O.y+y*f;P[i*3+2]=O.z+z*f;}}
   /* el flequillo cae sobre la frente en vez de sobresalir como visera */
   if(R.pega!==0)for(let i=0;i<n;i++){const x=P[i*3]-O.x,y=P[i*3+1]-O.y,z=P[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6,c=cra[cas(x,y,z,r)],w=_ctxS(-0.045,-0.075,z)*_ctxS(0.085,0.045,y)*(R.pega??0.75);if(!c||w<=0)continue;const t=c+0.0035+(r-c)*0.12;if(t<r){const f=lerp(1,t/r,w);P[i*3]=O.x+x*f;P[i*3+1]=O.y+y*f;P[i*3+2]=O.z+z*f;}}
+  /* patillas de pelo corto: la punta de la lámina caía más abajo que el pelo y quedaba en motas sueltas sobre la mejilla. Se recoge hasta la altura del ojo */
+  {const pat=[],lim=O.y-0.024;let baja=9;for(let i=0;i<n;i++){const y=P[i*3+1],z=P[i*3+2];if(Math.abs(P[i*3])<0.05||z<-0.08||z>0.004)continue;baja=Math.min(baja,y);if(y<lim)pat.push(i);}
+    if(baja>O.y-0.075)for(const i of pat)P[i*3+1]=lim-(lim-P[i*3+1])*0.3;}
   let cub=0;for(let k=NA*20;k<NA*NB;k++)if(tapa[k])cub++;if(Q&&cub<NA*(NB-20)*0.5)corteCorreas(g,Q.encima,O,P,u,CARAS_TABLA[id][0]);
   /* normales: la de la lámina mezclada con la redonda de la cabeza, para que el conjunto se ilumine como un volumen */
   const N=new Float32Array(n*3),I=C.I,vp=C.vp;for(let t=0;t<I.length;t+=3){const a=vp[I[t]]*3,b=vp[I[t+1]]*3,c=vp[I[t+2]]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],wx=P[c]-P[a],wy=P[c+1]-P[a+1],wz=P[c+2]-P[a+2];let X=uy*wz-uz*wy,Y=uz*wx-ux*wz,Z=ux*wy-uy*wx;if(X*(P[a]-O.x)+Y*(P[a+1]-O.y)+Z*(P[a+2]-O.z)<0){X=-X;Y=-Y;Z=-Z;}for(const k of [a,b,c]){N[k]+=X;N[k+1]+=Y;N[k+2]+=Z;}}

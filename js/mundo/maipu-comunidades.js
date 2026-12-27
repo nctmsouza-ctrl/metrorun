@@ -45,7 +45,7 @@ function comLibre(x,z,y){
 // metros libres desde (x,z) en la dirección (dx,dz), a la altura de los ojos, hasta "max"
 function comLargo(x,z,y,dx,dz,max){for(let t=1;t<=max;t+=1)if(!comLibre(x+dx*t,z+dz*t,y))return t-1;return max;}
 // alto del suelo, como groundYAt (combate.js todavía no está cargado cuando se arma el mundo)
-function comSuelo(x,z){if(typeof enHondo==="function"&&enHondo(x,z))return pisoHondo(x,z,1.1);let y=0;for(const b of qBoxes(x-0.3,x+0.3,z-0.3,z+0.3))if(b.tag==="f"&&b.y1<=1.8&&b.y1>y)y=b.y1;return y;}
+function comSuelo(x,z){if(typeof enHondo==="function"&&enHondo(x,z))return pisoHondo(x,z,1.1);let y=0;for(const b of qBoxes(x,x,z,z))if(b.tag==="f"&&b.y1<=1.8&&b.y1>y&&b.x0<=x&&b.x1>=x&&b.z0<=z&&b.z1>=z)y=b.y1;return y;} // justo el punto: qBoxes trae todo el cuadro de la grilla, y cerca de una solera la basura y los muebles quedaban flotando 15 cm
 function comunidadesConstruir(){
   for(const C of CONFIG.humanos.comunidades){
     const y0=comSuelo(C.x,C.z),cand=[];

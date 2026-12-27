@@ -133,7 +133,7 @@ function cicloSuceso(e){
   else if(e.t==="sobra"){
     const n=backpack.add(e.id,e.n);
     if(e.id==="cartucho")for(let i=0;i<n;i++)a.repuestos.push(nuevoCartucho("basico",e.seg));
-    toast("EL ALIJO ESTÁ LLENO · NO CUPO TODO","#ffb347",true);
+    toast(e.lejos?"NO ALCANZASTE A GUARDARLO · SIGUE EN TU MOCHILA":"EL ALIJO ESTÁ LLENO · NO CUPO TODO","#ffb347",true);
   }
 }
 // el alijo es de la sala: se pide al servidor. Los cartuchos van de a uno, con el aire que les queda

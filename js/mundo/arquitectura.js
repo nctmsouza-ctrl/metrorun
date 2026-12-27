@@ -252,7 +252,8 @@ function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
     m=new THREE.MeshStandardMaterial({
     color:0xa8c0cc,roughness:0.06,metalness:0.2,transparent:true,opacity:0.2,depthWrite:false,
     side:THREE.DoubleSide
-  });
+  }),vidrioViejo(m);
+  else if(k==="afic")m=aficMaterial();
   else if(k==="bas")return mndMaterial();
   else if(k==="mugre")m=matMuro();
   else if(k==="prop")m=new THREE.MeshStandardMaterial({map:TX_PROPS,alphaTest:0.4,roughness:0.65,
@@ -305,7 +306,7 @@ function alisoDe(k){if(!(k in ALISO)||ATX[k])return null;const fijo=AS===ASTAT;i
 function alisar(m){const q=Object.hasOwn(m,"onBeforeCompile")&&m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{if(q)q(s,r);const R=(a,b)=>{if(!s.fragmentShader.includes(a))console.warn("alisar: falta "+a);s.fragmentShader=s.fragmentShader.replace(a,b);};
     s.vertexShader="varying vec2 vLiso;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n vLiso=uv;");
     s.fragmentShader="varying vec2 vLiso;\n"+s.fragmentShader;R("#include <envmap_common_pars_fragment>","#include <envmap_common_pars_fragment>\n#define envMapIntensity (floor(vLiso.y+.01)*.01)");
-    acabadoSombrea(s,true);R("#include <color_fragment>","#include <color_fragment>\nif(vLiso.y>-1.){"+CLARO_VIEJO+"}");R("#include <roughnessmap_fragment>","float roughnessFactor=vLiso.x;");R("#include <metalnessmap_fragment>","float metalnessFactor=max(0.,fract(vLiso.y+.01)-.01);");
+    acabadoSombrea(s,true);R("#include <color_fragment>","#include <color_fragment>\nif(vLiso.y>-1.){"+CLARO_VIEJO+"}");R("#include <roughnessmap_fragment>","if(vLiso.y>-1.)"+LACA_POLVO+"\nfloat roughnessFactor=vLiso.x;");R("#include <metalnessmap_fragment>","float metalnessFactor=max(0.,fract(vLiso.y+.01)-.01);");
     R("#include <opaque_fragment>","#include <opaque_fragment>\nif(vLiso.y<-1.)gl_FragColor.rgb=diffuseColor.rgb;");};return m;}
 let ALI=null; // aspereza y brillo del material que se está agregando
 function abat(k,ext){const li=alisoDe(k);ALI=li&&li.m;if(li)k=li.k;
