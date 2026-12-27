@@ -131,6 +131,49 @@ const path = require("path"), { chromium } = require("playwright");
         for (let i = 0; i < 150; i++) { paso(K, s, -5.2, null, { ix: 0, iz: 1 }); mas = Math.max(mas, g.quaternion.angleTo(q0)); salto = Math.max(salto, g.quaternion.angleTo(q1) / dt); q1.copy(g.quaternion); }
         for (let i = 0; i < 200; i++) paso(K, s, 0); D[voc] = [r2(mas), r2(salto), r2(g.quaternion.angleTo(q0))]; if (!(mas > 0.04 && mas < 0.75 && salto < 14 && D[voc][2] < 0.06)) mal++; S.remove(K.player); }
       ok("fierro.seMece", !mal, D); }
+
+    // la cadera y las piernas siguen al arma: al subirla el cuerpo se carga, al bajarla se endereza y vuelve a mirar al frente, sin tirones
+    { const D = {}; let mal = 0;
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), va = (t, ap) => { let sal = 0, y0 = K.hips.position.y; for (let i = 0; i < t / dt; i++) { s.aimT = ap ? 0.3 : 0; paso(K, s, 0, {}); sal = Math.max(sal, Math.abs(K.hips.position.y - y0)); y0 = K.hips.position.y; } return sal; };
+        va(1.5, false); va(1.2, true); const y = K.hips.position.y, g = K.hips.rotation.y, sal = va(0.7, false), sube = K.hips.position.y - y, gira = K.hips.rotation.y - g;
+        if (!(sube > 0.012 && gira > 0.12 && sal < 0.008)) mal++; D[voc] = [r2(sube * 100), r2(gira), r2(sal * 1000)]; S.remove(K.player); }
+      ok("apunta.cuerpoSigue", !mal, D); }
+
+    // el hacha y el golpe fuerte del tubo van a dos manos: la izquierda no se despega del mango mientras pega, ni salta; el tubo normal sigue siendo de una
+    { const D = {}; let mal = 0;
+      for (const voc of VOC) for (const [id, q] of [["hacha", "derecha"], ["hacha", "remate"], ["tubo", "remate"]]) { const K = cuerpo(voc, id), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0, {}); let lejos = 0, salto = 0, n = 0, en = 0, a = null; K.golpeQ = PEG[q];
+        for (let i = 1; i < 100; i++) { K.golpeK = i / 100; paso(K, s, 0, {}); const F = DOS_.armas[id], m = K.armL.wr.localToWorld(v1.copy(K.agI)), g = K.gunM.localToWorld(v2.set(0, 0, F.z)), d = m.distanceTo(g); K.chest.worldToLocal(K.armL.el.getWorldPosition(m)); if (a && i > 12) salto = Math.max(salto, m.distanceTo(a)); a = m.clone(); if (i > 14 && i < 95) { if (d > lejos) { lejos = d; en = i; } n++; } }
+        K.golpeK = 0; for (let i = 0; i < 60; i++) paso(K, s, 0, {}); if (!(lejos < 0.015 && salto < 0.09 && n > 70 && !K.dosW)) mal++; (D[voc] = D[voc] || []).push([r2(lejos * 100), r2(salto * 100), en]); S.remove(K.player); }
+      const K = cuerpo("atleta", "tubo"); K.golpeK = 0.3; K.golpeQ = PEG.derecha; ok("golpe.dosManos", !mal && !dosManosDe(K), D); S.remove(K.player); }
+
+    // con algo pesado el cuerpo se va tras el arma: la cadera se sigue hundiendo después de pegar y vuelve sola. Con el machete, casi nada. El hacha no atraviesa el suelo
+    { const D = {}; let mal = 0;
+      const pega = (voc, arma, q) => { const K = cuerpo(voc, arma), s = nuevo(), Y = []; let bajo = 9; K.golpeQ = PEG[q]; const N = q === "remate" ? 72 : 57;
+        const uno = mide => { for (let i = 1; i < N; i++) { K.golpeK = i / N; paso(K, s, 0, {}); if (!mide) continue; Y.push(K.hips.position.y); K.player.updateMatrixWorld(true); K.gunM.traverse(o => { if (!o.isMesh) return; const P = o.geometry.attributes.position; for (let k = 0; k < P.count; k += 5) bajo = Math.min(bajo, v1.fromBufferAttribute(P, k).applyMatrix4(o.matrixWorld).y - K.player.position.y); }); } K.golpeK = 0; for (let i = 0; i < 40; i++) paso(K, s, 0, {}); };
+        for (let i = 0; i < 60; i++) paso(K, s, 0, {}); uno(false); const h0 = K.hips.position.y; uno(true); // el primero lo deja en guardia; se mide el segundo
+        const r = [r2((Y[Math.round(N * 0.33)] - Math.min(...Y)) * 100), r2(Math.abs(K.hips.position.y - h0) * 100), r2(bajo * 100)]; S.remove(K.player); return r; };
+      for (const voc of VOC) { const h = pega(voc, "hacha", "derecha"), f = pega(voc, "hacha", "remate"), m = pega(voc, "machete", "derecha"); if (!(h[0] > 3 && f[0] > 3 && h[0] > m[0] * 1.5 && h[1] < 2 && f[1] < 2 && f[2] > -4 && h[2] > -4)) mal++; D[voc] = [h, f, m]; }
+      ok("golpe.pesaEnElCuerpo", !mal, D); }
+
+    // el arma larga cuelga de la correa: al pegar resbala hacia el cañón y gira un poco, sin saltos, y vuelve a su lugar; la correa va con ella. A una mano, el pie de atrás gira sobre la punta, que no se mueve
+    { const D = {}; let mal = 0;
+      for (const voc of VOC) { const K = cuerpo(voc, "tubo"), s = nuevo(); K.lleva = { principal: "fusil", secundaria: "pistol", cuerpo: "tubo" }; accCuelga(K, K.lleva); for (let i = 0; i < 90; i++) paso(K, s, 0, {});
+        const L = () => K.colgadas.principal.g, u = accLugar(K, "fusil"), q0 = L().quaternion.clone(), pun = () => K.legR.to.getWorldPosition(new THREE.Vector3()); let gira = 0, salto = 0, baja = 0, a = q0.clone(), talon = 0, anda = 0, p0 = null; K.golpeQ = PEG.derecha; for (let i = 1; i < 57; i++) { K.golpeK = i / 57; paso(K, s, 0, {}); } K.golpeK = 0; for (let i = 0; i < 40; i++) paso(K, s, 0, {}); a.copy(L().quaternion); // el primero lo deja en guardia
+        for (let i = 1; i < 57; i++) { K.golpeK = i / 57; paso(K, s, 0, {}); K.player.updateMatrixWorld(true); const q = L().quaternion; gira = Math.max(gira, q.angleTo(u.q)); baja = Math.max(baja, u.p.y - L().position.y); salto = Math.max(salto, q.angleTo(a)); a.copy(q); talon = Math.max(talon, K.legR.an.getWorldPosition(v1).y - s.y); const t = K.golpeK; if (t > 0.35 && t < 0.6) { const p = pun(); if (p0) anda = Math.max(anda, Math.hypot(p.x - p0.x, p.z - p0.z)); p0 = p0 || p; } }
+        K.golpeK = 0; for (let i = 0; i < 200; i++) paso(K, s, 0, {}); const fin = L().quaternion.angleTo(q0), hueso = K.fusilH.quaternion.clone().multiply(u.q).angleTo(L().quaternion);
+        D[voc] = [r2(gira), r2(salto), r2(fin), r2(hueso), r2(baja * 100), r2(talon * 100), r2(anda * 100)]; if (!(gira > 0.04 && gira < 0.5 && salto < 0.08 && fin < 0.06 && hueso < 0.01 && baja > 0.02 && talon > 0.1 && anda < 0.03)) mal++; S.remove(K.player); }
+      ok("fusil.cuelgaYPieEmpuja", !mal, D); }
+
+    // plantado respira y pasa el peso, pero el cañón no se mueve de donde apunta
+    { const D = {}; let mal = 0;
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), Y = [], C = []; for (let i = 0; i < 600; i++) { s.aimT = 0.3; paso(K, s, 0, {}); if (i > 200) { Y.push(K.chest.getWorldPosition(w).y); C.push(v1.set(0, 0, -1).applyQuaternion(K.gunM.getWorldQuaternion(q1)).clone()); } }
+        const sube = Math.max(...Y) - Math.min(...Y), can = Math.max(...C.map(c => c.angleTo(C[0]))); if (!(sube > 0.006 && sube < 0.04 && can < 0.01)) mal++; D[voc] = [r2(sube * 100), +can.toFixed(4)]; S.remove(K.player); }
+      ok("apunta.respira", !mal, D); }
+
+    // una cinta no se quiebra entre un tramo y el siguiente, ni sale disparada al apartarla del cuerpo
+    { const t = CONFIG.trajes.telas.cinta, c = { P: new Float64Array([0, 0, 0, 0, -1, 0, 1, -1, 0]), R: new Float64Array([0, 0, 0, 0, -1, 0, 0, -2, 0]), l: [1, 1] }; _trajeDobla(c, 2, t.dobla);
+      const a = Math.atan2(c.P[6] - c.P[3], -(c.P[7] - c.P[4])), l = Math.hypot(c.P[6] - c.P[3], c.P[7] - c.P[4]);
+      ok("cinta.noSeQuiebra", Math.abs(a - t.dobla) < 0.01 && Math.abs(l - 1) < 1e-6 && t.calma > 0.5, [r2(a), r2(l)]); }
     { const D = {}; let mal = 0; // agacharse: el tronco se inclina junto con la cadera y sin saltos (antes quedaba tieso 0,3 s y caía de golpe), y al pararse termina como estaba
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), ang = () => K.CJ.spRX + K.CJ.chRX; for (let i = 0; i < 90; i++) paso(K, s, 0); const a0 = ang(), h0 = K.hips.getWorldPosition(v1).y; let salto = 0, a = a0, medio = 0; s.sigilo = true; for (let i = 0; i < 90; i++) { paso(K, s, 0); salto = Math.max(salto, Math.abs(ang() - a) / dt); a = ang(); if (i === Math.round(0.24 / dt)) medio = a; } const fin = a, h1 = K.hips.getWorldPosition(v1).y; s.sigilo = false; for (let i = 0; i < 120; i++) paso(K, s, 0);
         D[voc] = [r2((medio - a0) / (fin - a0)), r2(salto), r2(h0 - h1), r2(K.hips.getWorldPosition(v1).y - h0)]; if (!(D[voc][0] > 0.6 && salto < 6 && h0 - h1 > 0.2 && Math.abs(D[voc][3]) < 0.03)) mal++; S.remove(K.player); }

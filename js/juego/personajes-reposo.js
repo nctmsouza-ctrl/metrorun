@@ -23,12 +23,15 @@ const REP_GESTO={
   cara(T,u,e){T.shLX=lerp(T.shLX,1.05,e);T.elL=lerp(T.elL,2.2,e);T.shLZ=lerp(T.shLZ,1.25,e);T.hdRX-=(0.22+0.03*Math.sin(u*40))*e;}, // se pasa la mano por la cara o se acomoda la máscara
   mano(T,u,e){T.shLX=lerp(T.shLX,0.62,e);T.elL=lerp(T.elL,1.5,e);T.shLZ=lerp(T.shLZ,0.55,e);T.hdRX-=0.42*e;T.hdRY+=0.12*e;}, // se mira la mano o el reloj
   saluda(T,u,e){const w=Math.sin(Math.max(0,u-0.24)*22)*(u<0.72?1:0);T.shRX=lerp(T.shRX,0.75,e);T.shRZ=lerp(T.shRZ,0.42+0.1*w,e);T.elR=lerp(T.elR,2.05,e);T.hdRX-=0.16*Math.sin(clamp((u-0.1)/0.35,0,1)*Math.PI)*e;T.chRX+=0.03*e;}, // la mano en alto y un gesto con la cabeza: lo pide quien te recibe (recibe-vista.js), no sale solo
-  celebra(T,u,e){const w=Math.sin(clamp((u-0.2)/0.5,0,1)*Math.PI*4)*0.5+0.5,a=e*(0.75+0.25*w);T.shLX=lerp(T.shLX,2.65,a);T.elL=lerp(T.elL,0.7,a);T.shLZ=lerp(T.shLZ,-0.2,a);T.shRX=lerp(T.shRX,0.22,e);T.elR=lerp(T.elR,0.6,e);T.chRX+=0.07*a;T.hdRX+=0.06*a;T.spRZ+=0.04*e;} // el puño arriba, dos sacudidas: el otro que te recibe cuando subes de nivel
+  celebra(T,u,e){const v=clamp((u-0.16)/0.6,0,1),w=Math.sin(v*Math.PI*6-Math.PI/2)*0.5+0.5,a=e*(0.7+0.3*w),b=e*(1-w)*(v>0&&v<1?1:0.4); // el puño arriba, tres sacudidas con todo el cuerpo: el tronco se recoge y se estira, y el otro brazo acompaña suelto. El otro que te recibe cuando subes de nivel
+    T.shLX=lerp(T.shLX,2.3+0.45*w,a);T.elL=lerp(T.elL,1.35-0.95*w,a);T.shLZ=lerp(T.shLZ,-0.2,a);T.shRX=lerp(T.shRX,0.12+0.1*w,e);T.elR=lerp(T.elR,0.5+0.45*w,e);T.shRZ=lerp(T.shRZ,0.06,e);
+    T.spRX-=0.1*b;T.chRX+=0.1*a-0.12*b;T.hdRX+=0.08*a;T.chRY-=0.2*a;T.hdRY+=0.14*a;T.spRZ+=0.07*a;T.knL+=0.32*b;T.knR+=0.32*b;T.thLX+=0.16*b;T.thRX+=0.16*b;},
+  asiente(T,u,e){const w=Math.sin(clamp(u/0.75,0,1)*Math.PI*4);T.hdRX-=(0.1+0.13*w)*e;T.chRX-=0.03*w*e;T.hdRY*=1-0.2*e;} // dos cabezadas: bien hecho
 };
 // al saludar, el antebrazo gira para mostrar la palma y los dedos se estiran
 const REP_PALMA=[-0.6,-1]; // rad que giran el codo y la muñeca
 function reposoPalma(K){
-  const L=K.vivo;if(L&&L.g==="celebra"&&!K.arma)MANOS.pide(K,-1,"puno",suave(Math.min(1,L.u/0.15))*suave(Math.min(1,(1-L.u)/0.2)));
+  const L=K.vivo;if(L&&L.g==="celebra"&&!K.arma)MANOS.pide(K,0,"puno",suave(Math.min(1,L.u/0.15))*suave(Math.min(1,(1-L.u)/0.2)));
   const w=L&&L.g==="saluda"&&!K.arma?suave(Math.min(1,L.u/0.22))*suave(Math.min(1,(1-L.u)/0.3)):0;if(!w&&!K.palma)return;
   K.palma=w;K.armR.el.rotation.y=REP_PALMA[0]*w;K.armR.wr.rotation.y=REP_PALMA[1]*w;if(w)MANOS.pide(K,1,"palma",w);
 }
@@ -104,6 +107,7 @@ function reposoPlanta(K,i,p,ab,dt,s){
   const dx=(F.x-P.x)/e,dz=(F.z-P.z)/e;p.x=dx*c-dz*n;p.z=dx*n+dz*c;return giroCorto(F.y-ny);
 }
 // DE PIE: una pierna carga el peso y la otra queda suelta, algo adelante y abierta. K.rep: cuánto manda esta postura, 0 a 1
+const _rT=[0,0]; // rad que levanta cada talón al pegar
 function pieReposo(dt,s,K){
   const {hips,legL,legR}=K,L=31*V,fp=K===CUERPO&&FPC.on;
   K.rep=clamp((K.rep||0)+(K.repOk?dt/0.14:-dt/0.1),0,1);
@@ -118,6 +122,7 @@ function pieReposo(dt,s,K){
     const fi=fp?0:peleaPie(K,i,_rP[i]); // apuntando o pegando, plantado (personajes-pelea.js)
     if(ag){_rP[i].y+=V*(cp-1-5*sp)*(1-q);_rP[i].z-=V*(5-5*cp-sp)*(1-q);}
     const ab=lerp(-g*lerp(0.12,0.26,q),PLA_.pies[i][2],fi);_rG[i]=ab+(fp?fpPlanta(K,i,_rP[i],dt):reposoPlanta(K,i,_rP[i],ab,dt,s)); // el pie queda donde pisó aunque el cuerpo gire
+    {const o=peleaPivota(K,i,_rP[i],_rG[i],fi);_rG[i]+=o[0];_rT[i]=o[1];}
     _rJ.copy(l.th.position).applyQuaternion(hips.quaternion); // cadera de esa pierna, medida desde el centro
     const dx=_rP[i].x-hips.position.x-_rJ.x,dz=_rP[i].z-hips.position.z-_rJ.z;
     y=Math.min(y,_rP[i].y+Math.sqrt(Math.max(0.01,alc*alc-dx*dx-dz*dz))-_rJ.y);});
@@ -126,8 +131,8 @@ function pieReposo(dt,s,K){
     _rJ.copy(_rP[i]).sub(hips.position).applyQuaternion(_rQ).sub(l.th.position);
     const {X,Z,kn}=piernaIK(_rJ.x,_rJ.y,_rJ.z,Math.min(_rJ.length(),L*0.9995),l.th.rotation.x);
     l.th.rotation.set(lerp(l.th.rotation.x,X,up),0,lerp(l.th.rotation.z,Z,up));l.kn.rotation.x=lerp(l.kn.rotation.x,-kn,up); // up: los pies ya parten donde venían, así que mandan de inmediato
-    _rQ2.copy(hips.quaternion).multiply(l.th.quaternion).multiply(l.kn.quaternion).invert().multiply(_qB.setFromEuler(_rE.set(talon*(1-q),_rG[i],0))); // planta en el suelo, punta algo afuera
-    if(ag)l.to.rotation.x=lerp(l.to.rotation.x,-talon*(1-q),u);
+    _rQ2.copy(hips.quaternion).multiply(l.th.quaternion).multiply(l.kn.quaternion).invert().multiply(_qB.setFromEuler(_rE.set(talon*(1-q)-_rT[i],_rG[i],0))); // planta en el suelo, punta algo afuera
+    if(ag||_rT[i])l.to.rotation.x=lerp(l.to.rotation.x,-talon*(1-q)+_rT[i],u);
     l.an.quaternion.slerp(_rQ2,u);
     if(u<1){l.th.updateWorldMatrix(true,true);const f=K.player.position.y+3*V-l.to.getWorldPosition(_rJ).y;if(f>0)l.an.rotation.x+=Math.asin(Math.min(0.8,f/(5*V)));}}); // mientras el pie se aplana, la punta no atraviesa el suelo
 }

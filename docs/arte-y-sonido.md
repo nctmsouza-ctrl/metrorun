@@ -60,7 +60,7 @@ Panderetas (`pand`) y rejas de la calle (`fierro`) tienen material propio en `ed
 - **Metal de calle:** `metalViejo(m, veces)` (`edificios-fotos.js`) da foto de fierro y óxido por posición; lo llevan `PZ_MET`, las rejas del Templo y las armerías.
 - **Basura y charcos:** los montones se arman en `js/mundo/menudencias.js` (`MND_MONTON`) y se repiten en la calle (`calle-detalle.js`) y sobre pisos y mesas de todo interior (`interior-detalle.js`, último paso de `duGen`). No chocan ni existen en el servidor. Cantidades en `CONFIG.mundo.calle` y `CONFIG.mundo.interior`. Sin autos abandonados (Matías, 2026-12-22).
 - **Cielo y luz de día (2026-12-27, por jugar):** las nubes son una foto vista desde abajo (`img/tex/nubes.jpg`, `tools/texturas/nubes.py`, `cielo.js`); el color y la hora los pone el juego, y `entorno.js` lleva los mismos colores. Fuerza del sol y de la sombra en `CONFIG.cielo.luz`; `CONFIG.mundo.destelloSol` frena el brillo del sol en lo mojado (`render.js`). De día, afuera, el tono no tiñe de ocre (`dia` en `postproceso.js`).
-- **Estuco caído (2026-12-27, por jugar):** foto en `img/tex/edificios/cascaron.jpg` (`tools/texturas/cascaron.py`); `cascaron()` en `edificios-fotos.js`.
+- **Estuco caído (2026-12-27, por jugar):** cae por placas de unos 30 cm que se quiebran en sus trizaduras: `img/tex/edificios/cascaron.jpg` (`tools/texturas/cascaron.py`); `cascaron()` en `edificios-fotos.js`.
 - **Fachadas y techos (2026-12-27, por jugar):** `js/mundo/fachadas.js` pone bajadas de agua, equipos de aire, tableros, cables, estanques y antenas en una sola malla. Los lugares los busca `tools/fachadas-lugares.js` en el mapa armado: repetirlo si cambia un edificio. Hasta dónde se ven: `CONFIG.mundo.fachadas`.
 - **Letreros (2026-12-27, por jugar):** `letrasPone` (`maipu-citypoint.js`) escribe solo el rubro, nunca una marca. Listas: `CP_RUBROS` y `CP_SALUD`.
 - **Troncos (2026-12-27, por jugar):** `arbTronco` (`arbol-formas.js`) hace raíces y nudos; musgo, vetas y tierra, en `folMadera` (`follaje.js`).
@@ -129,9 +129,11 @@ Mira lo que hiciste con capturas del mapa que se juega. La última palabra la ti
 - **Cosas repetidas** (`repetidosArma`, fachadas.js): una malla por material para muebles y basura de la calle. Su material va aparte del de las mallas sueltas (`loteMaterial`).
 - **Ventanas que no se abren** (`GFAKE`, arquitectura.js): cortinas, persianas, cartón, polvo y piedrazos por hoja. La semilla se redondea antes de usarla: interpolada, llena el vidrio de puntos.
 - **Vereda** (`VR_GL_BAL`): parches de cemento, pastelones que faltan y juntas rellenas.
-- **Vitrinas** (`vitrinas.js`): `vidrioViejo` ensucia el vidrio y `aficPone` pega afiches impresos de una lámina de ocho, sin marcas.
+- **Vitrinas** (`vitrinas.js`): `vidrioViejo` ensucia el vidrio y le suma el reflejo aparte de la transparencia (multiplicado por ella no se veía); `viniloMaterial` es el esmerilado de abajo; `aficPone` pega afiches de una lámina de ocho y `envases.js` pone 16 envases impresos, todo sin marcas. Vidrio roto en dientes y astillas: `pjVidrioCalle`; el dibujo del quiebre sale de `pjQuiebres`, y lo que va pegado al vidrio pregunta `pjVidrioAlto` para no flotar donde ya no hay.
+- **Material con sombreado propio en edificios:** `hideify` (arquitectura.js) encadena el `onBeforeCompile` que ya traía; antes lo borraba y el vidrio viejo no salía.
+- **Calzada:** la cuneta (`VR_GL_SOL`) se come la orilla y junta tierra; los sumideros se arriman a su solera al final (`vrSumideros`). El charco chico (`aguaSombrea`) tiene ruedo mojado y refleja según el ángulo.
 - **Muros** (`edificios-fotos.js`): juntas cada 3,1 x 2,9 m en estuco y 1,22 x 2,44 m en hormigón, y halo alrededor de lo descascarado.
 - **Apoyar cosas en la calle:** `comSuelo` da el alto justo en el punto. `qBoxes` trae el cuadro entero: hay que mirar los bordes de cada caja.
 - **alphaMap con normalMap:** el three empaquetado usa una sola escala de UV por material; mezclarlas rompe la silueta (así salían los charcos rectangulares).
 - Las escenas de calle también esquivan `CALLE_LUGARES`, donde aparece la gente de los eventos.
-- **Remates** (`remates.js`): tapa de muro, zócalo con mugre, pilares y cadenas. Los lugares salen de `tools/remates-lugares.js`; repetir si cambian edificios.
+- **Remates** (`remates.js`): tapa de muro, zócalo con mugre, pilares, cadenas y ventanas con alféizar, dintel y costados. Los lugares salen de `tools/remates-lugares.js`; repetir si cambian edificios.

@@ -10,18 +10,21 @@ const LET_RUBRO={
   hogar:["HOGAR","MUEBLES","COLCHONES"],hogar2:["HOGAR","MUEBLES","COLCHONES"],apuestas:["JUEGOS","APUESTAS"],bombas:["RIEGO","BOMBAS","REPUESTOS"],bodegam:["BODEGA","MATERIALES"]};
 // las que van juntas cuando no se sabe el rubro del local
 const LET_FAMILIA=[["PAN","TORTAS","PANADERIA","PASTELERIA"],["CAFE","PAN","COLACIONES"],["LIBROS","LIBRERIA"],["ROPA","LANAS","TELAS"],["CALZADO","ZAPATOS"],["HOGAR","MUEBLES"],["GAS","REPUESTOS","FERRETERIA"],["FRUTAS","ABARROTES"],["BAZAR","JUGUETES"],["PELUQUERIA"],["LAVANDERIA"]];
-const LET_PUESTAS=[];let LET_EST=null,LET_ULT=0; // estilo de letra que ya usa ese local, y el último que se usó
+// los locales donde se hace una misión dicen lo mismo que la orden: [x, z del letrero, palabra]
+const LET_FIJAS=[[58.3,26.2,"ATENCION"],[147.5,153.7,"URGENCIAS"],[-11.8,-76.6,"FARMACIA"],[-24.8,-111.1,"ROPA"],[-24.8,-118.6,"FOTOS"],[-12.2,-125,"ROPA"],[95.8,28,"SALUD"],[96.2,28,"SALUD"]];
+const LET_PUESTAS=[];let LET_EST=null,LET_ULT=0,LET_SANA=false; // estilo de letra que ya usa ese local, el último que se usó, y si a esta palabra no se le cae ninguna letra
 // lista de palabras para el letrero que va en (x,z): la del rubro si se conoce; si no, la familia de lo que ya dice ese local; y nunca lo mismo que el vecino, si hay otra
 function letLista(x,z,L,rubro){
+  const fija=LET_FIJAS.find(q=>Math.hypot(q[0]-x,q[1]-z)<0.3);LET_SANA=!!fija;
   const ya=LET_PUESTAS.find(q=>Math.abs(q.x-x)+Math.abs(q.z-z)<0.02&&q.L===L);LET_EST=ya?ya.e:null;if(ya)return [ya.p]; // se volvió a armar al acercarse: dice lo mismo
-  const mio=LET_PUESTAS.find(q=>Math.hypot(q.x-x,q.z-z)<2.4);if(mio)LET_EST=mio.e;const R=rubro&&LET_RUBRO[rubro];let o=R||L;
+  const mio=LET_PUESTAS.find(q=>Math.hypot(q.x-x,q.z-z)<2.4);if(mio)LET_EST=mio.e;if(fija)return [fija[2]];const R=rubro&&LET_RUBRO[rubro];let o=R||L;
   if(!R&&mio){const F=LET_FAMILIA.find(f=>f.includes(mio.p));if(F)o=F;}
   if(!mio){const V=new Set(LET_PUESTAS.filter(q=>Math.hypot(q.x-x,q.z-z)<26).map(q=>q.p)),n=o.filter(p=>!V.has(p));if(n.length)o=n;}
   return o;}
 const letAnota=(x,z,p,L)=>{if(!LET_PUESTAS.some(q=>q.x===x&&q.z===z&&q.L===L))LET_PUESTAS.push({x,z,p,L,e:LET_ULT});};
 /* aviso de w × h: P(x, alto, cuánto sale) como en letrasPone. o: papel, franja y tinta (colores), L (palabras), sano (0 a 1: cuánto queda entero), chico: afiche de vitrina con letra menuda */
 function avisoPone(sem,w,h,P,o){
-  if(SIN_DIBUJO)return;const R=aRand(sem),q=(a,b,c,d,z,col)=>lq("lac",P(a,b,z),P(c,b,z),P(c,d,z),P(a,d,z),col),fe=C3(0x57534c),m=o.chico?0.03:0.1,N=Math.max(8,Math.round(w/0.28)),sano=o.sano==null?0.6:o.sano;
+  if(SIN_DIBUJO)return;const R=aRand(sem),q=(a,b,c,d,z,col)=>lq("lac",P(a,b,z),P(c,b,z),P(c,d,z),P(a,d,z),col),fe=C3(0x57534c),m=o.chico?0.03:0.1,N=Math.max(24,Math.round(w/0.09)),K=N/Math.max(8,Math.round(w/0.28)),sano=o.sano==null?0.6:o.sano;
   // marco y fierros que lo sostenían
   for(const [a,b,c,d] of [[0,0,w,m],[0,h-m,w,h],[0,m,m,h-m],[w-m,m,w,h-m]])q(a,b,c,d,0.05,fe);
   if(o.chico)q(m,m,w-m,h-m,0.006,C3(0x6e5c44));
@@ -30,15 +33,15 @@ function avisoPone(sem,w,h,P,o){
   // cada uno se rajó a su manera: en diagonal desde una punta, en tiras, con un mordisco al medio o gastado parejo por abajo
   const l=R()<0.5?1:-1,f=R()*6.3,B=[],F=R()*4|0,c0=0.25+R()*0.5,g=1-sano,tira=[...Array(9)].map(()=>R()**2);
   for(let i=0;i<=N;i++){const t=i/N,u=l>0?t:1-t,k=F===0?Math.pow(u,1.7)*1.05:F===1?tira[Math.min(8,t*9|0)]*1.25:F===2?1.15*Math.exp(-(((t-c0)/0.2)**2)):0.42+0.2*Math.sin(t*5+f);
-    B.push(clamp(g*(k+0.1*Math.sin(t*7+f))+(R()-0.5)*g*0.16,0,0.86));}
+    B.push(clamp(g*(k+0.1*Math.sin(t*7+f))+(R()-0.5)*g*0.07+(i%3?0:(R()-0.5)*g*0.12),0,0.86));}
   const W=w-2*m,H=h-2*m,X=t=>m+W*t,Y=v=>m+H*v,T=[[0,0.2,o.franja],[0.2,0.56,o.papel],[0.56,1,cmul(o.papel,0.97)]],sale=v=>0.03+0.02*Math.sin(v*5+f);
-  for(let i=0;i<N;i++)for(const [a,b,c] of T){const y0=Math.max(a,B[i]),y1=Math.max(a,B[i+1]);if(y0>=b&&y1>=b)continue;const s=cmul(c,0.72+0.16*Math.abs(Math.sin(i*1.9+f))+0.12*Math.sin(i*0.63+f*2));
+  for(let i=0;i<N;i++)for(const [a,b,c] of T){const y0=Math.max(a,B[i]),y1=Math.max(a,B[i+1]);if(y0>=b&&y1>=b)continue;const s=cmul(c,0.72+0.16*Math.abs(Math.sin(i/K*1.9+f))+0.12*Math.sin(i/K*0.63+f*2));
     lq("lac",P(X(i/N),Y(Math.min(b,y0)),sale(i/N)),P(X((i+1)/N),Y(Math.min(b,y1)),sale((i+1)/N)),P(X((i+1)/N),Y(b),sale((i+1)/N)),P(X(i/N),Y(b),sale(i/N)),s);}
   // lo que tapaba: restos de avisos más viejos, pegados al fondo, y el canto blanco del papel rasgado
-  const V=[0x8f8a74,0x5f7f86,0xa0644a,0x6d7a58,0xb5a67e,0x7a4a58];let v0=0;for(let i=0;i<N;){const n=1+(R()*3|0),e=Math.min(N,i+n),to=Math.min(...B.slice(i,e+1))+0.05,d=R()*0.5*to,col=cmul(C3(V[(sem+(v0+=1+(R()*2|0)))%6]),0.55+R()*0.3);if(to>0.12&&R()<0.72)q(X(i/N),Y(d),X(e/N),Y(to),0.022,col);i=e;}
-  for(let i=0;i<N;i++){const a=B[i],b=B[i+1];if(a<0.04&&b<0.04)continue;const g=0.012+0.02*Math.abs(Math.sin(i*2.7+f)),z=sale(i/N)+0.003;lq("lac",P(X(i/N),Y(a)-0.004,z),P(X((i+1)/N),Y(b)-0.004,z),P(X((i+1)/N),Y(b)+g,z),P(X(i/N),Y(a)+g,z),C3(0xc9c4b6));}
+  const V=[0x8f8a74,0x5f7f86,0xa0644a,0x6d7a58,0xb5a67e,0x7a4a58];let v0=0;for(let i=0;i<N;){const n=Math.round((1+R()*2.4)*K),e=Math.min(N,i+n),to=Math.min(...B.slice(i,e+1))+0.05,d=R()*0.5*to,col=cmul(C3(V[(sem+(v0+=1+(R()*2|0)))%6]),0.55+R()*0.3);if(to>0.12&&R()<0.72)q(X(i/N),Y(d),X(e/N),Y(to),0.022,col);i=e;}
+  for(let i=0;i<N;i++){const a=B[i],b=B[i+1];if(a<0.04&&b<0.04)continue;const g=0.012+0.02*Math.abs(Math.sin(i/K*2.7+f)),z=sale(i/N)+0.003;lq("lac",P(X(i/N),Y(a)-0.004,z),P(X((i+1)/N),Y(b)-0.004,z),P(X((i+1)/N),Y(b)+g,z),P(X(i/N),Y(a)+g,z),C3(0xc9c4b6));}
   // jirones doblados hacia afuera, por el reverso claro
-  for(let i=1;i<N-1;i++)if(B[i]>0.12&&R()<0.4){const y=B[i],L2=(0.06+R()*0.16)*Math.min(1,H),x0=X((i-0.35)/N),x1=X((i+0.55)/N),d=0.05+R()*0.09;for(const k of [1,-1]){const a=k>0?x0:x1,b=k>0?x1:x0;lq("lac",P(a,Y(y)+0.02,0.045),P(b,Y(y)+0.02,0.045),P((a*2+b)/3,Y(y)-L2,d),P((a+b*2)/3,Y(y)-L2*0.8,d),cmul(o.papel,k>0?0.8:0.6));}}
+  for(let i=1;i<N-1;i++)if(B[i]>0.12&&R()<0.4/K){const y=B[i],L2=(0.06+R()*0.16)*Math.min(1,H),x0=X((i-0.35*K)/N),x1=X((i+0.55*K)/N),d=0.05+R()*0.09;for(const k of [1,-1]){const a=k>0?x0:x1,b=k>0?x1:x0;lq("lac",P(a,Y(y)+0.02,0.045),P(b,Y(y)+0.02,0.045),P((a*2+b)/3,Y(y)-L2,d),P((a+b*2)/3,Y(y)-L2*0.8,d),cmul(o.papel,k>0?0.8:0.6));}}
   if(o.L){const hh=Math.min(H*(o.chico?0.16:0.27),W*0.24),ww=W*0.8;letrasPone(sem+3,ww,hh,o.tinta,null,o.L,(x,v,z)=>P(m+W*0.1+x,Y(o.chico?0.78:0.64)+v,0.056+z*0.03));}
   // letra menuda: renglones y precios
   if(o.chico)for(let k=0;k<7;k++){const v=0.68-k*0.075;if(v<0.24)break;const a=0.1+R()*0.02,b=a+0.3+R()*0.22,ok=(u)=>B[clamp(Math.round(u*N),0,N)]<v-0.03;const g=cmul(o.tinta,0.9);if(ok(a)&&ok(b))q(X(a),Y(v),X(b),Y(v+0.022),0.058,g);if(ok(0.72)&&ok(0.88))q(X(0.74),Y(v),X(0.8+R()*0.08),Y(v+0.026),0.058,g);}
@@ -57,11 +60,11 @@ function letForma(f,c){
 function letrasPone(sem,w,h,col,col2,L,P){
   const az=aRand(sem),cabe=Math.max(3,Math.round(w/(h*0.88))),mejor=Math.max(...L.map(q=>q.length<=cabe?q.length:0)),T=!mejor?[L.reduce((a,b)=>b.length<a.length?b:a)]:L.filter(q=>q.length<=mejor&&q.length>=mejor-(mejor>7?2:mejor>4?1:0)),pal=T[az()*T.length|0],n=pal.length,
     [f,alto,sep,inc,anc]=LET_ESTILO[LET_ULT=LET_EST==null?(sem%LET_ESTILO.length+LET_ESTILO.length)%LET_ESTILO.length:LET_EST],tx=f==="lobster"?pal[0]+pal.slice(1).toLowerCase():pal,F=[...tx].map(c=>letForma(f,c)),S=F.reduce((a,q)=>a+q.a*anc+sep,-sep);
-  LET_EST=null;
+  const sana=LET_SANA;LET_EST=null;LET_SANA=false;
   // si no cabe, se angosta un poco y después se achica
   const fx=Math.max(0.8,Math.min(1,w/(S*h))),H=Math.min(f==="lobster"?h*1.25:h,w/(S*fx)),sx=H*fx*anc,y0=(h-H)/2;let x=(w-S*H*fx)/2;
-  for(let i=0;i<n;i++){const q=F[i],suerte=az(),A=q.a*sx,X=x,cc=col2&&i>=n*0.38?col2:col;x+=A+sep*H*fx;if(n>3&&suerte<0.075)continue;
-    const gi=suerte>0.9&&alto?(az()-0.5)*0.55:0,co=Math.cos(gi),si=Math.sin(gi),z=alto?alto*Math.min(1,0.5+H*0.6):0.034,M=(p,d)=>{const u=p.x*sx,v=p.y*H;return P(X+u*co-(v-H)*si+(v-H/2)*inc,y0+H+u*si+(v-H)*co,d);},B=cmul(cc,0.6);
+  for(let i=0;i<n;i++){const q=F[i],suerte=az(),A=q.a*sx,X=x,cc=col2&&i>=n*0.38?col2:col;x+=A+sep*H*fx;if(n>3&&suerte<0.075&&!sana)continue;
+    const gi=suerte>0.9&&alto&&!sana?(az()-0.5)*0.55:0,co=Math.cos(gi),si=Math.sin(gi),z=alto?alto*Math.min(1,0.5+H*0.6):0.034,M=(p,d)=>{const u=p.x*sx,v=p.y*H;return P(X+u*co-(v-H)*si+(v-H/2)*inc,y0+H+u*si+(v-H)*co,d);},B=cmul(cc,0.6);
     for(const [a,b,c,d] of q.Q)lq("lac",M(q.P[a],z),M(q.P[b],z),M(q.P[c],z),M(q.P[d],z),cc);
     if(alto)for(const K of q.K)for(let e=0;e<K.length;e++){const a=K[e],b=K[(e+1)%K.length];lq("lac",M(a,0.02),M(b,0.02),M(b,z),M(a,z),B);}}
   return pal;

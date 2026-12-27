@@ -10,13 +10,13 @@ function zonaHace(que,id){
   if(enRed){misionPide("zona",que,id);return;}
   const r=zonaUsar(ZONV.p,ciclo.alijo,players[0],que,id);if(r)zonaSuceso({...r,mio:true});
 }
-// lo que hay en un punto de una misión, con su luz ámbar; oculto hasta que toque. Lo usan también los pendientes
+// lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta que toque. El farol que lo señala, en farol-mision-vista.js
 function zonaPunto(q){
   let alto=1.45;const g=new THREE.Group(),[geo,mat]=hasModel("prop_"+q.prop)?muebleGLB("prop_"+q.prop):[];
   if(geo){const o=new THREE.Mesh(geo,mat);o.castShadow=o.receiveShadow=true;o.scale.setScalar(q.esc||1);g.add(o);geo.computeBoundingBox();alto=Math.max(alto,geo.boundingBox.max.y*(q.esc||1)+0.12);}
-  const luz=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.09,0.09),conMat(0x201408,0xffb040));luz.position.set(0,alto,0);g.add(luz);
+  const luz=new THREE.Group();luz.position.set(0,alto,0);g.add(luz);
   // el mismo resplandor de los muebles de saqueo, pero ámbar: se nota desde la puerta, también de noche
-  const halo=new THREE.Sprite(ZONV.halo||(ZONV.halo=new THREE.SpriteMaterial({map:glowTex,color:0xffb040,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0.55,fog:false})));halo.scale.setScalar(1.5);luz.add(halo);
+  const halo=new THREE.Sprite(ZONV.halo||(ZONV.halo=new THREE.SpriteMaterial({map:glowTex,color:0xffb040,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0.3,fog:false})));halo.scale.setScalar(1.1);luz.add(halo);
   g.position.set(q.x,q.y,q.z);g.rotation.y=q.giro||0;g.visible=false;scene.add(g);return{g,luz};
 }
 function zonasInstalar(){ // una vez, al crear las escenas
@@ -97,9 +97,9 @@ function updZonasPM(dt){
   st.descanso=descansoPaso(ZONV.d,!paused||enRed?dt:0,ciclo.on&&!st.pm);st.filtro=enfFiltro(ciclo.alijo)/(armTraje(ARMI,"tela")?TAL_.tela.filtro:1);
   for(const k in ZONV.g){
     const o=ZONV.g[k],ve=o.m===p.m&&(o.paso===p.paso||o.fin&&(p.paso<o.paso||o.queda&&p.paso===o.paso+1))&&!(o.id&&p.h[o.id]);o.g.visible=ve;
-    if(ve)o.luz.visible=o.paso===p.paso&&(p.on?t%0.4<0.2:t%1.2<0.7);
+    if(ve)o.luz.visible=o.paso===p.paso&&(!p.on||t%0.4<0.2);
   }
-  updTraidas(t);updModos(dt,t);
+  updTraidas();updModos(dt,t);updFarolMision(dt);
   const s=zonaPasoDe(p);
   if(s&&p.on&&!st.pm&&(ZONV.pita-=dt)<0){ZONV.pita=1.6;audEn(s,45,v=>tone(70,58,1.2,"sawtooth",0.035*v));}
   const G=window.ZONAS_NIVEL;if(!G)return;

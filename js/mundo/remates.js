@@ -1,5 +1,5 @@
 /* Metrorunners · js/mundo/remates.js — lo que le faltaba a cada muro que da a la calle: arriba, la tapa que bota el agua; abajo, el zócalo y la mugre que se junta contra el suelo; y entremedio, pilares y cadenas de hormigón.
-   Los lugares salen de mirar el mapa ya armado (tools/remates-lugares.js, remates-datos.js). Solo dibujo, sin choque: sobresale menos de 7 cm. Script clásico: va antes de maipu-ensamblado.js. */
+   Los lugares salen de mirar el mapa ya armado (tools/remates-lugares.js, remates-datos.js). Solo dibujo, sin choque: sobresale menos de 17 cm. Script clásico: va antes de maipu-ensamblado.js. */
 "use strict";
 function rematesArma(){
   const C=CONFIG.mundo.remates;if(SIN_DIBUJO||!C)return;const num=(i,n)=>parseInt(REMATES.substr(i,n),36),R=aRand(8123),TZ=[0x5e594f,0x6b6458,0x4d4944,0x64564a,0x57595a],TR=[0x8b867a,0x77736a,0x6f6256];
@@ -15,6 +15,13 @@ function rematesArma(){
       // pilares y cadenas de hormigón a la vista, como en la albañilería de acá. Donde ya cuelga un tablero o un clima, no va
       const c=dimc(TR[b*TR.length|0],0.82+R()*0.16);if(REMATES[i]==="p"){if(FACH.L.some(q=>!q[3]&&Math.abs(q[1]-x)<0.75&&Math.abs(q[2]-z)<0.75))continue;const [a,q]=P(0,0.03);pzCaja("PZ_HOR",a,y-0.03,q,0.42,l+0.03,0.14,g,c,{sinBase:1});}
       else{const [a,q]=P(0,0.015);pzCaja("PZ_HOR",a,y,q,l,0.26,0.1,g,c);}
+    }else if(REMATES[i]==="v"){
+      // alféizar de hormigón, con vuelo y un poco caído hacia afuera: le da espesor al vano
+      const [a,q]=P(0,0.05);pzCaja("PZ_HOR",a,y-0.05,q,l+0.3,0.07,0.23,g,dimc(TR[b*TR.length|0],0.8+R()*0.2),{});
+    }else if(REMATES[i]==="j"){
+      const [a,q]=P(0,0.015);pzCaja("PZ_HOR",a,y,q,0.13,l,0.17,g,dimc(TR[b*TR.length|0],0.76+R()*0.12),{sinBase:1});
+    }else if(REMATES[i]==="d"){
+      const [a,q]=P(0,0.015);pzCaja("PZ_HOR",a,y,q,l+0.32,0.15,0.21,g,dimc(TR[b*TR.length|0],0.76+R()*0.16),{});
     }else{
       const h=0.24+b*0.18,n=Math.max(1,Math.round(l/2.8)),w=l/n;for(let k=0;k<n;k++){const s=R(),v=0.8+R()*0.25,[a,q]=P(-l/2+w*(k+0.5),0.01);if(l>3&&s<C.falta)continue;
         pzCaja("PZ_HOR",a,y-0.03,q,w,h+0.03,0.05,g,dimc(TZ[b*TZ.length|0],v),{sinBase:1,arriba:dimc(TZ[b*TZ.length|0],v*1.25)});}

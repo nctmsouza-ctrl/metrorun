@@ -8,8 +8,8 @@ CONFIG.caras={
   bigote:{hebras:1500,medio:0.034,largo:[0.010,0.018],ancho:0.0028,alza:0.0032}, // hebras, hasta dónde llega a cada lado y medidas (m), cuánto se levanta de la piel
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
   junta:0.92, // cuánto se cierran los labios en reposo
-  pano:{sube:0.012,ancho:0.45,aire:0.007,cae:0.085}, // pañuelo sobre la nariz: cuánto pasa de la punta (m), ancho de esa subida (rad), separación de la piel y hasta qué distancia del borde va pegado; más abajo cuelga suelto
-  gorroFino:{parte:2,largo:0.011,alisa:6}, // gorros, cascos y pañuelos: cuántas veces se parte cada triángulo (contorno redondo), desde qué largo de lado (m) y cuánto se planchan las abolladuras
+  pano:{sube:0.012,ancho:0.45,aire:0.007,cae:0.085,baja:0.007,ruedo:0.0024}, // pañuelo sobre la nariz: cuánto pasa de la punta (m), ancho de esa subida (rad), separación de la piel y hasta qué distancia del borde va pegado (más abajo cuelga suelto) · baja: cuánto cae el borde en los pómulos · ruedo: grueso del doblez del borde
+  gorroFino:{parte:2,largo:0.0114,alisa:6}, // gorros, cascos y pañuelos: cuántas veces se parte cada triángulo (contorno redondo), desde qué largo de lado (m) y cuánto se planchan las abolladuras
   gorro:0.023, // a cuánto del cráneo queda la copa de gorros y jockeys (m): menos es más ajustado
   charla:{ojos:0.5,luz:1.1,alcance:1.9,color:0xffe0c2,donde:[0.5,0.42,0.75],cerca:1.7,lejos:3}, // luz suave sobre la cara que se tiene al frente, en primera persona. ojos: cuánto más la mira a uno (0 a 0,6) · luz: fuerza · hasta dónde llega (m; corto, para que no aclare la pared) · de dónde viene (al lado, arriba, adelante, m) · desde qué distancia
   asimetria:0.45,globo:1,iris:0.47,abren:[0.74,0.90], // cuánto difiere un lado de la cara del otro · tamaño del globo del ojo y del iris (en radios) · entre cuánto y cuánto abren los párpados (en radios)
@@ -66,11 +66,11 @@ CONFIG.caras={
     deyanira:"afr:1 cab-oval:.5 pomulo-volume:.4",
     franco:"cab-square:.4 menton-cleft:.4 nariz-greek:.4 cab-grasa:-.2",
     ruth:"cab-round:.4 cab-oval:.3 pomulo-volume:.4 ojo-bag:.5 nariz-punta:.2 boca-puntas:-.2 ojo-pliegue:-.3"},
-  // el corte de pelo de cada quien (js/juego/cortes.js): short01…04, bob02, ponytail01 o afro01 (otros de MakeHuman: tools/cabezas/pelos.py). pega:0 deja el flequillo suelto; canas: 0 a 1, en las sienes; espejo:1 lo peina para el otro lado. Sin línea queda como lo trae su modelo
+  // el corte de pelo de cada quien (js/juego/cortes.js): short01…04, bob02, long01, ponytail01 o afro01 (otros de MakeHuman: tools/cabezas/pelos.py). pega:0 deja el flequillo suelto; canas: 0 a 1, en las sienes; largo: hasta qué altura llega la melena (m); espejo:1 lo peina para el otro lado. Sin línea queda como lo trae su modelo
   corte:{
     catalina:"ponytail01 canas:.2",nacho:"short04",washington:"short04",herido:"short01",vecina:"ponytail01",trabajador:"short01",
     elisa:"ponytail01",manuel:"short02",marin:"short01",ariel:"short02",giuliano:"short04",segundo:"short02",
-    jacqueline:"bob02 espejo:1",nahuel:"short01",ivonne:"ponytail01",boris:"short04",abelina:"short02",rene:"short02",osvaldo:"short02",yasna:"ponytail01",benjamin:"short01",gladys:"ponytail01",tito:"short02",
+    jacqueline:"long01 largo:1.375",nahuel:"short01",ivonne:"ponytail01",boris:"short04",abelina:"short02",rene:"short02",osvaldo:"short02",yasna:"ponytail01",benjamin:"short01",gladys:"ponytail01",tito:"short02",
     soledad:"ponytail01",rodrigo:"short01",mireya:"short02",kevin:"short01",marcela:"short03",cristobal:"short04",antonia:"short04",bastian:"short02",daniela:"ponytail01",patricio:"short04",
     rosalba:"ponytail01",yulimar:"afro01",oscar:"short02",ximena:"ponytail01",lucho:"short02",yerko:"short04",camila:"ponytail01",quispe:"short01",nelson:"short02",deyanira:"ponytail01",franco:"short01",ruth:"short01",
   },
