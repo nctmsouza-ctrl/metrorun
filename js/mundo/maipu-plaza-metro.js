@@ -215,6 +215,7 @@ function pzDibuja(){
   const H=C.HOR,H2=C.HO2,vert=(a,b,y0a,y0b,y1a,y1b,ref,col,col2)=>pzMuro("PZ_HOR",[A3(a,y0a),A3(b,y0b)],[A3(a,y1a),A3(b,y1b)],ref,col||H,col2||H2);
   vert([62.7,-83.3],[62.75,-74],YM,YM,Y,Y,[68,-78],H,0x6a665e);                                   // foso, lado poniente
   for(let i=0;i<5;i++){const z0=-74+i*3.1,z1=z0+3.1;vert([i?pzMuretX(z0):62.74,z0],[pzMuretX(z1),z1],YM,YM,pzMuretY(z0)+0.16,pzMuretY(z1)+0.16,[69,-66]);} // corredor, lado poniente
+  vert([66.09,-58.5],[68.49,-42],YE-0.05,YE-0.05,-1.4,YE+0.18,[74,-50]); // bajo el murete del prado: sin esto se ve el cielo entre la tapa y la explanada
   vert([69.5,-58.5],[66,-73.2],YM,YM,-2.02,-2.02,[60,-66]);vert([66,-73.2],[69.2,-80],YM,YM,-2.02,-2.02,[63,-78],H,0x6a665e);
   vert([62,-91.2],[53,-94.7],YE,YE,Y,Y,[58,-100]);vert([55.9,-103.5],[53,-94.7],YE,YE,Y-0.18,Y-0.18,[70,-97]);
   vert([111.3,-87.7],[120.4,-108.6],-1.6,Y-0.05,Y,Y,[125,-95]);vert([107.3,-91.3],[103.8,-92.9],YE,YE,Y-0.02,Y-0.02,[101,-85]);
