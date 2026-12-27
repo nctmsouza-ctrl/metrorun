@@ -21,9 +21,10 @@ function _trajeArchivo(n){ // como <script>: sirve igual abriendo index.html con
 // en el menú se le ve en el andén y después en la calle: queda listo para los dos
 // L: mallas con su material propio, o [malla, material]
 const trajeEscenas=()=>started?[escenas.current==="superficie"?scene:escenas.metroScene]:[escenas.metroScene,scene],
-  _trajeArma=(L,S,aparte)=>Promise.all(L.map(g=>prepara(Array.isArray(g)?prepMalla(...g):prepMalla(g,matPiel(g)),S,true,CONFIG.mundo.programas.genteMs,aparte))), // la gente, antes que las paredes. genteMs: con el tope de siempre se vestía sin terminar, y la puerta dejaba en la imagen su sombra sola
+  _trajeArma=(L,S,aparte)=>Promise.all(L.map(g=>prepara(Array.isArray(g)?prepMalla(...g):prepMalla(g,matPiel(g)),S,true,aparte?2e9:CONFIG.mundo.programas.genteMs,aparte))), // la gente, antes que las paredes. genteMs: con el tope de siempre se vestía sin terminar, y la puerta dejaba en la imagen su sombra sola
   trajePrepara=(...L)=>Promise.all(trajeEscenas().map(S=>_trajeArma(L,S)));
-// la cara nueva tarda en armarse (40 s en su PC la primera vez): mientras, se ve con la de antes (conLOD pregunta espera). Cada escena tiene otras luces y pide su propio programa
+// la cara nueva tarda en armarse (40 s en su PC la primera vez): mientras, se ve con la de antes (conLOD pregunta espera). Cada escena tiene otras luces y pide su propio programa.
+// Sin tope de espera: mostrarla a medio armar detuvo el juego 23 s en su PC
 function trajeCara(U,L,voc){
   const pide=new Map(),arma=S=>{if(!pide.has(S)){pide.set(S,false);U.cara=_trajeArma(L,S,true).catch(e=>console.warn("cara "+voc+": "+e.message)).then(()=>pide.set(S,true));}return !pide.get(S);};
   U.espera=S=>!PRUEBA&&PREP.mundo===2&&(S===scene||S===escenas.metroScene)&&arma(S);
