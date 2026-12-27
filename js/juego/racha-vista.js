@@ -49,6 +49,7 @@ function rachaToma(){
 // la altura de una malla en (x, z), mirándola desde arriba
 function rachaAlto(geo,x,z){const r=new THREE.Raycaster(new THREE.Vector3(x,5,z),new THREE.Vector3(0,-1,0)),q=r.intersectObject(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})))[0];return q?q.point.y:0;}
 function rachaInstalar(){ // una vez, al crear las escenas
+  if(!hasModel("prop_baul"))return; // la escena chica de las pruebas no trae modelos
   const T=VOL_.racha.sitio,g=RAV.g=new THREE.Group(),[geo,mat]=muebleGLB("prop_baul"),b=new THREE.Mesh(geo,mat);b.castShadow=b.receiveShadow=true;g.add(b);RAV.geo=geo;
   const f=rubenFarol();f.position.set(-0.29,rachaAlto(geo,-0.29,-0.06),-0.06);g.add(f);RAV.farol=f;
   const c=rubenCarton();c.position.set(-0.62,0,0.12);c.rotation.y=0.35;g.add(c);RAV.carton=c;
