@@ -67,6 +67,9 @@ function tocaDedos(K,T,q){
   if(F.eje){const e=F.eje.clone().applyQuaternion(i),m=F.l||9;barra=true;d=p=>{v.copy(p).sub(c);return v.addScaledVector(e,-clamp(v.dot(e),-m,m)).length()-F.r;};}
   else if(F.h){const g=i.multiply(F.q).invert(),h=F.h;d=p=>{v.copy(p).sub(c).applyQuaternion(g);const x=Math.abs(v.x)-h.x,y=Math.abs(v.y)-h.y,z=Math.abs(v.z)-h.z;return Math.hypot(Math.max(x,0),Math.max(y,0),Math.max(z,0))+Math.min(0,Math.max(x,y,z));};}
   else{const n=F.n.clone().applyQuaternion(i);d=p=>v.copy(p).sub(c).dot(n);}
+  if(F.junta){ // un cargador: los dedos juntos, y el que no alcanza a tocar se dobla como el de al lado
+    const de=MANOS.P.abierta.slice(1),R=MANOS.P.rollo;for(let f=0;f<5;f++)de[f*4]=R[1+f*4]*0.8;MANOJ.cierra(L,de,d,_TOCA_R,1,false);
+    for(let f=2;f<5;f++)for(let k=1;k<4;k++){const a=L.o[f*4-4+k];L.o[f*4+k]=clamp(L.o[f*4+k],a-9,a+9);}return[0,...L.o];}
   const fina=barra&&F.r<0.02;MANOJ.cierra(L,(fina?MANOS.P.abierta:MANOS.P.estira).slice(1),d,_TOCA_R,fina?1:0.75,!fina);
   return[0,...L.o];
 }

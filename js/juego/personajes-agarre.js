@@ -355,7 +355,7 @@ function agarreFP(g,id,voc,ver,dt,r,golpe,ap){
     if(A.c){v.set(A.c[0],A.c[1],A.c[2]).applyQuaternion(g.quaternion).add(_pg.G);const S=K.armL.sh.position;S.set(v.x+F.dL[0],v.y+F.dL[1],v.z+F.dL[2]);
       if(K.qI&&K.qIa===id){Q.wl.copy(K.agI).applyQuaternion(K.qI).multiplyScalar(-1).add(v);e.set(0,L,0).applyQuaternion(K.qI).add(Q.wl);
         // el brazo sigue de largo detrás del antebrazo y sale de cuadro casi estirado: doblado, la manga de arriba quedaba a la vista como un trozo suelto
-        v.set(F.dL[0],F.dL[1],F.dL[2]).normalize();e.sub(Q.wl).normalize().lerp(v,lerp(F.sigue,0.9,RV.toma?suave(RV.toma.fp?RV.mano:RV.pal*1.5):0)).normalize();S.copy(Q.wl).addScaledVector(e,1.93*L);}}
+        v.set(F.dL[0],F.dL[1],F.dL[2]).normalize();e.sub(Q.wl).normalize().lerp(v,lerp(F.sigue,0.9,RV.toma?suave(Math.min(1,RV.toma.fp?RV.mano:RV.pal*4)):0)).normalize();S.copy(Q.wl).addScaledVector(e,1.93*L);}}
     else K.armL.sh.position.set(hL[0]-p[0],hL[1]-p[1],hL[2]-p[2]);}
   const marco=_fpMarco(K),B=AGARRE.FP[A.porte==="golpe"?"bajaG":"baja"],baja=suave((cam.pitch-B[0])/(B[1]-B[0]));
   const usaIzq=A.c&&!(A.porte==="golpe"&&golpe>0);
