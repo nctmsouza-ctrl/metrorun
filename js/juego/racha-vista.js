@@ -66,12 +66,12 @@ function rachaEscribe({da,dice,van},r,tope,F){
     const w=W/3,x=i*w;fotos(Object.keys(rachaDa(r,prog.sal.n+1+i)),x+34,382,w-68,150);c.fillStyle=c.strokeStyle=i?tinta:rojo;c.textAlign="center";c.font="700 52px "+RAV.letra;c.fillText(s,x+w/2,616,w-50);
     if(!i){c.lineWidth=10;c.beginPath();c.ellipse(x+w/2,462,w/2-14,104,0.03,0.3,6.75);c.stroke();}
   });RAV.texC.needsUpdate=true;RAV.cartel.visible=true;return;}
-  // lo ganado, chico; de lo que sigue, una sola cosa; el último, entero y al triple
-  const D=Array.from({length:R.topeMax},(_,i)=>rachaDa(i+1,prog.sal.n+i+1-r)),n=D.length,va=r<tope?r:Math.min(tope,n-1),peso=D.map((_,i)=>i===n-1?3:i===va?1.2:i<r?0.5:1.1),u=(W-32)/peso.reduce((a,b)=>a+b);let x=16;
+  // lo ganado, chico; de lo que sigue, una sola cosa; el último, entero y al doble
+  const D=Array.from({length:R.topeMax},(_,i)=>rachaDa(i+1,prog.sal.n+i+1-r)),n=D.length,va=r<tope?r:Math.min(tope,n-1),peso=D.map((_,i)=>i===n-1?2.4:i===va?1.3:i<r?0.7:1),u=(W-32)/peso.reduce((a,b)=>a+b);let x=16;
   D.forEach((q,i)=>{
     const w=u*peso[i],ya=i<r&&i!==va,sigue=i===va,gran=i===n-1;if(!ya){c.filter="brightness(1.4)";fotos(gran?Object.keys(q):Object.keys(q).slice(0,1),x+3,gran?372:392,w-6,gran?180:150);c.filter="none";}
     c.fillStyle=c.strokeStyle=sigue?rojo:tinta;c.textAlign="center";c.font="700 "+(gran||sigue?74:56)+"px "+RAV.letra;c.fillText(i+1,x+w/2,612);
-    if(sigue){c.lineWidth=10;c.beginPath();c.ellipse(x+w/2,496,w/2-3,128,0.04,0.3,6.75);c.stroke();}else if(ya){c.lineWidth=10;rachaVisto(c,x+w/2-28,440,56);}
+    if(sigue){c.lineWidth=10;c.beginPath();c.ellipse(x+w/2,496,w/2-3,128,0.04,0.3,6.75);c.stroke();}else if(ya){c.lineWidth=10;rachaVisto(c,x+w/2-24,446,48);}
     x+=w;
   });
   RAV.texC.needsUpdate=true;RAV.cartel.visible=true;
@@ -138,7 +138,7 @@ function rachaTiza(c,a,b,azar){
   for(let k=0;k<11;k++){const j=()=>(azar()-0.5)*19;c.strokeStyle="rgba(228,225,212,"+(0.26+azar()*0.26)+")";c.lineWidth=9+azar()*13;c.beginPath();c.moveTo(a[0]+j(),a[1]+j());c.quadraticCurveTo((a[0]+b[0])/2+j()*1.4,(a[1]+b[1])/2+j(),b[0]+j(),b[1]+j());c.stroke();}
 }
 // el muro con n palotes y, si da, la vuelta que los encierra. Parten siempre del mismo lado: así, al sumar uno, los de antes no se mueven
-const MURO={x:300,paso:70,grupo:350,vuelta:[495,404,276,192]}; // px del lienzo · vuelta: centro y radios
+const MURO={x:360,paso:70,grupo:350,vuelta:[555,404,276,192]}; // px del lienzo · vuelta: centro y radios
 function rachaMuro(n,vuelta){
   const cv=mkCanvas(1024,640),c=cv.getContext("2d"),azar=azarDe(4021),W=1024,H=640,M=MURO;c.lineCap="round";c.textAlign="center";
   c.save();c.translate(W/2,150);c.rotate(-0.03);c.font="700 108px "+RAV.letra;for(let k=0;k<4;k++){c.fillStyle="rgba(228,224,210,.38)";c.fillText("los que vuelven",(azar()-0.5)*7,(azar()-0.5)*7,W-90);}c.restore();
