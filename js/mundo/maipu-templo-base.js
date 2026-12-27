@@ -220,10 +220,22 @@ function tvMallas(){
       q.setIndex(new THREE.BufferAttribute(B.k>65535?new Uint32Array(B.i):new Uint16Array(B.i),1));q.computeBoundingSphere();T[z]+=B.i.length/3;
       const k=new THREE.Mesh(q,TVM[m]);k.receiveShadow=true;k.castShadow=m!=="VID"&&m!=="VIT";k.matrixAutoUpdate=false;if(m==="VID")k.renderOrder=2;g.add(k);}
     tri+=T[z];scene.add(g);delete TVB[z];}
+  tvRejasLejos();
   const o=new THREE.Object3D();o.updateMatrixWorld=tvVer;scene.add(o);
   tvMallas.tri=T;return tri;
 }
-function tvVer(){const c=camera.position,d=Math.hypot(Math.max(0,Math.abs(c.x+815)-48),Math.max(0,Math.abs(c.z-30)-40));for(const z in TVG)TVG[z].visible=!TV_DENTRO.has(z.split("_")[0])||d<CONFIG.mundo.radioTemplo;}
+// de lejos las rejas van de una vez (una malla por material, "rejas"); de cerca, por tramos para no dibujar los que quedan a la espalda. Los tramos y la malla entera usan los mismos búferes
+function tvRejasLejos(){
+  const L=Object.keys(TVG).filter(z=>z.startsWith("reja_")).flatMap(z=>TVG[z].children),g=TVG.rejas=new THREE.Group();g.name="templo-rejas";scene.add(g);
+  for(const mat of new Set(L.map(k=>k.material))){
+    const Q=L.filter(k=>k.material===mat),q=new THREE.BufferGeometry(),A={},J=new Uint32Array(Q.reduce((s,k)=>s+k.geometry.index.count,0)),nv=Q.reduce((s,k)=>s+k.geometry.attributes.position.count,0),idx=new THREE.BufferAttribute(J,1);let v=0,i=0;
+    for(const a in Q[0].geometry.attributes){const t=Q[0].geometry.attributes[a].itemSize;A[a]=new THREE.BufferAttribute(new Float32Array(nv*t),t);}
+    for(const k of Q){const o=k.geometry,h=new THREE.BufferGeometry(),i0=i;for(const a in A){A[a].array.set(o.attributes[a].array,v*A[a].itemSize);h.setAttribute(a,A[a]);}
+      for(const n of o.index.array)J[i++]=n+v;v+=o.attributes.position.count;h.setIndex(idx);h.setDrawRange(i0,i-i0);h.boundingSphere=o.boundingSphere;k.geometry=h;}
+    for(const a in A)q.setAttribute(a,A[a]);q.setIndex(idx);q.computeBoundingSphere();
+    const k=new THREE.Mesh(q,mat);k.receiveShadow=true;k.castShadow=Q[0].castShadow;k.matrixAutoUpdate=false;g.add(k);}
+}
+function tvVer(){const c=camera.position,d=Math.hypot(Math.max(0,Math.abs(c.x+815)-48),Math.max(0,Math.abs(c.z-30)-40));const cerca=d<CONFIG.mundo.radioTemplo;for(const z in TVG){const t=z.split("_")[0];TVG[z].visible=t==="rejas"?!cerca:cerca||t!=="reja"&&!TV_DENTRO.has(t);}}
 // gradas que bajan desde un borde [[u,v],...] hacia su derecha (lado 1) o izquierda (-1): n peldaños de alto dh y huella t
 function tvGradas(m,P,n,dh,t,h0,fondo,col,lado,o){
   o=o||{};const N=P.length,s=lado||1,dir=i=>{const a=P[Math.max(0,i)],b=P[Math.min(N-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [(b[1]-a[1])/l*s,-(b[0]-a[0])/l*s];};

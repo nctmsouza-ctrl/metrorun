@@ -12,6 +12,9 @@ function eslQuieta(o){
 function eslOrdena(){ // cuando algo entra o sale de la escena
   ESL.vale=true;const Q=ESL.quietas,R=ESL.resto;Q.length=R.length=0;for(const o of scene.children)(eslQuieta(o)?Q:R).push(o);
 }
+// el cuerpo de alguien de las comunidades (unas 70 piezas; cvCuerpo: quién es) que no cabe en la imagen ni alcanza a dar sombra en ella: no se recorre ni se calcula dónde va cada hueso. Los primeros 30 cuadros sí, para que puerta.js alcance a preparar lo suyo
+const _eslB=typeof THREE!=="undefined"?new THREE.Sphere():null;
+function eslAusente(o,F){_eslB.center.copy(o.position);_eslB.center.y+=1;_eslB.radius=3;return !F.intersectsSphere(_eslB)&&(o.cvN=(o.cvN||0)+1)>30&&sombraNoLlega(o.cvCuerpo);}
 if(!SIN_DIBUJO){
   for(const k of ["add","remove","clear","attach"]){const f=scene[k];scene[k]=function(...a){ESL.vale=false;if(!ESL.todas)return f.apply(this,a);const c=this.children;this.children=ESL.todas;try{return f.apply(this,a);}finally{this.children=c;}};} // removeFromParent pasa por remove
   const dibuja=renderer.render,F=new THREE.Frustum(),M=new THREE.Matrix4();
@@ -21,9 +24,10 @@ if(!SIN_DIBUJO){
     cam.updateWorldMatrix(true,false);F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),cam.coordinateSystem,cam.reversedDepth);
     const L=ESL.corta,B=ESL.sombra;L.length=B.length=0;
     for(const o of ESL.resto){
+      if(o.cvCuerpo&&(o.cvAusente=eslAusente(o,F)))continue;
       if(o.children.length||o.matrixWorldNeedsUpdate||!o.isMesh&&!o.isSprite||o.visible&&o.matrixAutoUpdate)o.updateMatrixWorld(); // lo escondido no recalcula su lugar: al mostrarse se calcula ese mismo cuadro
     }
-    for(const o of ESL.resto)if(o.visible){L.push(o);B.push(o);} // después: al recalcular su lugar, unas piezas prenden y apagan a otras (tvVer)
+    for(const o of ESL.resto)if(o.visible&&!o.cvAusente){L.push(o);B.push(o);} // después: al recalcular su lugar, unas piezas prenden y apagan a otras (tvVer)
     for(const o of ESL.quietas){
       if(o.matrixWorldNeedsUpdate||o.matrixAutoUpdate||o.children.length){ESL.vale=false;o.updateMatrixWorld();if(o.visible){L.push(o);B.push(o);}continue;} // la movieron o le colgaron algo: deja de ser quieta
       if(!o.visible)continue;if(o.castShadow&&!o.cvFija)B.push(o);

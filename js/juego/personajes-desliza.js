@@ -34,13 +34,21 @@ function deslizaPose(s,K,TJ){
 const deslizaAlto=(K,y)=>{const D=K.des;return D&&D.w>0?lerp(y,DES_.alto+DES_.sube*(1-D.v),suave(D.w)):y;};
 /* el suelo manda, con el cuerpo ya puesto: deslizándose ninguna bota queda enterrada (sube el muslo lo que falte), y rodando el cuerpo baja o sube hasta que lo más bajo (nuca, espalda, cadera, pies) lo toca */
 const _DE_RADIO=[["head",0,3,1,0.17],["chest",0,6,7,0.1],["chest",0,0,7,0.12],["hips",0,0,3,0.12]]; // hueso, punto (en V) y radio (m)
+// altura de lo más bajo del cuerpo, con las matrices al día
+function cuerpoBajo(K){
+  let y=1e9;for(const [h,a,b,c,r] of _DE_RADIO)y=Math.min(y,K[h].localToWorld(_deP.set(a*V,b*V,c*V)).y-r);
+  for(const l of [K.legL,K.legR])y=Math.min(y,l.to.getWorldPosition(_deP).y-0.05,l.an.getWorldPosition(_deP).y-0.08,l.kn.getWorldPosition(_deP).y-0.07);
+  return y;
+}
+// en el piso se rueda por el hombro derecho y la espalda, en diagonal, con la cabeza apartada: nunca sobre la coronilla
+const _ruedaW=s=>{const k=_volK(s);return suave(k/0.2)*(1-suave((k-0.62)/0.32));};
+const cuelloRueda=s=>s.flipT>0&&s.onGround?DES_.voltea.hombro[3]*_ruedaW(s):0; // la pera al pecho
+function hombroRueda(s,K){const w=s.onGround?_ruedaW(s):0,V=DES_.voltea.hombro;K.flipG.rotation.y=V[0]*w;K.flipG.rotation.z=V[1]*w;}
 function deslizaSuelo(s,K){
   const D=K.des,y0=K.player.position.y,rueda=s.flipT>0&&s.onGround,va=rueda||!!D||s.flipT>0;if(!va&&!K.desC||K===CUERPO&&FPC.on)return;K.desC=va;
   K.player.updateMatrixWorld(true);
   if(rueda){
-    let y=9;for(const [h,a,b,c,r] of _DE_RADIO)y=Math.min(y,K[h].localToWorld(_deP.set(a*V,b*V,c*V)).y-r);
-    for(const l of [K.legL,K.legR])y=Math.min(y,l.to.getWorldPosition(_deP).y-0.05,l.an.getWorldPosition(_deP).y-0.08,l.kn.getWorldPosition(_deP).y-0.07);
-    const k=_volK(s);K.flipG.position.y+=(y0-y)*suave(k/0.12)*(1-suave((k-0.94)/0.06));deslizaCuelga(K);return;
+    const y=cuerpoBajo(K),k=_volK(s);K.flipG.position.y+=(y0-y)*suave(k/0.12)*(1-suave((k-0.94)/0.06));deslizaCuelga(K);return;
   }
   deslizaCuelga(K);if(!D||D.w<0.02)return;
   for(let n=0;n<2;n++)for(const l of [K.legL,K.legR]){ // talón y punta
@@ -80,4 +88,5 @@ function voltereta(s,TJ){
   TJ.anL=TJ.anR=m(sale?0.12:-0.7,0.3);TJ.thLZ=-0.05-0.06*e;TJ.thRZ=0.05+0.06*e;
   TJ.shLX=TJ.shRX=m(sale?0.7:1.9,1.25);TJ.elL=TJ.elR=m(0.5,2.05);TJ.shLZ=-0.15-0.6*e;TJ.shRZ=0.15+0.6*e;
   const t=m(sale?-0.25:atras?0.3:-0.15,-1.1);TJ.spRX=0.45*t;TJ.chRX=0.55*t;TJ.hdRX=m(atras?0.3:0,-0.85);TJ.hair=0.6;
+  if(p){const w=_ruedaW(s),h=V.hombro[2]*w;TJ.hdRZ+=h;TJ.hdRY+=0.6*h;TJ.chRY+=0.8*h;TJ.chRZ+=0.4*h;}
 }
