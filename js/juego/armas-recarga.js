@@ -154,21 +154,21 @@ function recCaen(dt){
   }
 }
 // cartucho o bala que trae la mano: [radio, largo, color]
-const REC_CART={bombeo:[0.0098,0.062,0x7a1712],cerrojo:[0.006,0.068,0xc9a24a],revolver:[0.0055,0.036,0xc9a24a]};
+const REC_CART={bombeo:[0.0098,0.062,0x7a1712],cerrojo:[0.006,0.068,0xa9803a],revolver:[0.0055,0.036,0xa9803a]};
 const REC_EMPUJA={bombeo:0.03,cerrojo:0.012}; // m que avanza el cartucho al entrar al tubo
 const VIR_TOMA=0.1,_cartG={};
 function _cartucho(g,id){
   let m=g.userData.cart;if(m)return m;
   if(id==="ballesta"){m=g.userData.cart=new THREE.Mesh(ARMAS3D.geoVirote(),PR.mat);m.visible=false;g.add(m);return m;}
   if(!REC_CART[id])return m;
-  const [r,l,c]=REC_CART[id],G=_cartG[id]||(_cartG[id]=[new THREE.CylinderGeometry(r,r,l,10).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:c,roughness:0.5,metalness:c===0xc9a24a?0.7:0})]);
+  const [r,l,c]=REC_CART[id],G=_cartG[id]||(_cartG[id]=[new THREE.CylinderGeometry(r,r,l,10).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:c,roughness:c===0xa9803a?0.3:0.5,metalness:c===0xa9803a?0.75:0})]);
   m=g.userData.cart=new THREE.Mesh(G[0],G[1]);
   if(id==="bombeo"){ // el culote de bronce, atrás
     const B=_cartG.culote||(_cartG.culote=[new THREE.CylinderGeometry(r*1.03,r*1.03,l*0.28,10).rotateX(Math.PI/2).translate(0,0,l*0.37),new THREE.CylinderGeometry(r*1.16,r*1.16,0.0022,10).rotateX(Math.PI/2).translate(0,0,l/2),new THREE.MeshStandardMaterial({color:0xb08a3a,roughness:0.42,metalness:0.7})]);
     m.add(new THREE.Mesh(B[0],B[2]),new THREE.Mesh(B[1],B[2]));
   }
-  if(c===0xc9a24a){ // vaina de bronce y punta de cobre: era un cilindro parejo, como un trozo de tubo
-    if(!G[2])G.push(new THREE.CylinderGeometry(r,r,l*0.68,12).rotateX(Math.PI/2).translate(0,0,l*0.16),new THREE.LatheGeometry([[0,0.32],[0.3,0.3],[0.62,0.2],[0.82,0.06],[0.84,-0.06],[1,-0.18]].map(([a,b])=>new THREE.Vector2(a*r,b*l+l*0.18)).reverse(),12).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xa5623a,roughness:0.42,metalness:0.7}));
+  if(c===0xa9803a){ // vaina de bronce y punta de cobre: con ranura y culote atrás y cuello adelante
+    if(!G[2])G.push(new THREE.LatheGeometry([[0,-0.5],[0.42,-0.5],[0.45,-0.488],[0.94,-0.5],[1.03,-0.485],[1.03,-0.462],[0.86,-0.452],[0.86,-0.43],[1,-0.415],[1,id==="cerrojo"?0.06:0.18],[id==="cerrojo"?0.86:1,0.11],[0.86,0.19]].map(([a,b])=>new THREE.Vector2(a*r,b*l)),14).rotateX(-Math.PI/2),new THREE.LatheGeometry([[0,0.32],[0.3,0.3],[0.62,0.2],[0.82,0.06],[0.84,-0.06],[1,-0.18]].map(([a,b])=>new THREE.Vector2(a*r,b*l+l*0.18)).reverse(),12).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xa5623a,roughness:0.42,metalness:0.7}));
     m.geometry=G[2];m.add(new THREE.Mesh(G[3],G[4]));
   }
   g.add(m);return m;
