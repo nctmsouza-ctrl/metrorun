@@ -97,6 +97,12 @@ const prueba = (n, r) => { if (!r.ok) fallas++; console.log(`${r.ok ? 'âœ”' : 'â
       const n = CAEN.length; for (const c of CAEN) c.t = 999; corre(2); r.limpia = n === 5 && CAEN.length === 0;
       return { ok: !r.mal.length && r.limpia && r.suelo.every(y => Math.abs(y) < 0.012), ...r };
     }));
+    prueba('habilidades', await p.evaluate(() => { // la izquierda hace el gesto a la vista, sin saltos, suelta lo que lleva y vuelve al arma
+      const r = { mal: [] }, G = CONFIG.habGestos; setFP(true); pone(); cam.pitch = 0; empunar('fusil', true); corre(60);
+      for (const id in G.gestos) { const B = fpBrazos.K, m = () => { camera.updateMatrixWorld(true); return camera.worldToLocal(B.armL.wr.getWorldPosition(new THREE.Vector3())); }, a = m(); let q = a, lejos = 0, salto = 0, lleva = 0, ve = 0;
+        habGestoParte(CUERPO, id); corre(Math.ceil((G.gestos[id].dura + 0.6) * 60), () => { const n = m(); lejos = Math.max(lejos, n.distanceTo(a)); salto = Math.max(salto, n.distanceTo(q)); q = n; const v = n.clone().applyMatrix4(camera.projectionMatrix); if (n.distanceTo(a) > 0.1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) ve++; if (B.hagTrae && B.hagTrae.visible) lleva++; });
+        if (!(lejos > 0.12 && salto < 0.2 && ve > 8 && q.distanceTo(a) < 0.03 && !(B.hagTrae && B.hagTrae.visible)) || CUERPO.hag || !!lleva !== !!(G.gestos[id].trae && G.trae[CUERPO.voc])) r.mal.push([id, +lejos.toFixed(2), +salto.toFixed(3), ve, +q.distanceTo(a).toFixed(3), lleva]); }
+      return { ok: !r.mal.length, ...r }; }));
     prueba('sin errores', { ok: !errs.length, errs: errs.slice(0, 3) });
   } finally { await b.close(); }
   console.log(fallas ? `primera: ${fallas} falla(s)` : 'primera OK'); process.exit(fallas ? 1 : 0);

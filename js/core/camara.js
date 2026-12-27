@@ -75,14 +75,14 @@ function updFpArma(dt,hv){
   g.rotation.set(r*0.3+RV.sale*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)-r*0.5*E.ladeo-RV.sale); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
   if(I.tipo==="golpe")golpeFP(g,dt); // el fierro en alto, y cada golpe cruza la pantalla a su manera (cuerpo-cuerpo.js)
   {const u=(1-a)*suave((cam.pitch-0.7)/0.6);g.position.y+=CONFIG.primera.cuerpo.alzaArma*u;g.rotation.x+=CONFIG.primera.cuerpo.ladeaArma*(1-a)*suave((cam.pitch-0.95)/0.4);} // mirando a los pies, el arma se levanta para no meterse en la guata
-  gestoArma(g);tocaArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
+  gestoArma(g);habArmaFP(g);tocaArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
   { // en el refugio las armas van guardadas: baja y con el cañón al suelo, salvo si la está recargando o usa las manos
     const B=CONFIG.primera.refugio,k=fpArma.baja=(fpArma.baja??0)+((zonaCombate()||a>0.1?0:1)-(fpArma.baja??0))*(1-Math.exp(-B.pasa*dt)),w=k*(1-clamp(r,0,1));
     g.position.x+=B.arma[0]*w;g.position.y+=B.arma[1]*w;g.position.z+=B.arma[2]*w;g.rotation.x+=B.arma[3]*w;g.rotation.y+=B.arma[4]*w;}
   retroVista(g,a,hv,I.tipo==="dos"); // retroceso, respiración, pasos y giros (js/juego/retroceso.js)
   ARMAS3D.tensar(g,armaCargada()>0);
   // los brazos del personaje con las manos puestas en el arma (personajes-agarre.js); sin modelo de agarre quedan las manos sueltas de antes
-  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,Math.max(AR.golpeT,AR.carga),a));manoCerrojo(g);gestoManos(fpBrazos.K,true);tocaManos(fpBrazos.K,true);
+  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,Math.max(AR.golpeT,AR.carga),a));manoCerrojo(g);gestoManos(fpBrazos.K,true);habManoFP(fpBrazos.K,dt);tocaManos(fpBrazos.K,true);
 }
 scene.add(camera);
 function setFP(v){
@@ -181,7 +181,7 @@ function updCamera(dt,inp){
     if(s.onGround&&!fpG&&fpVy<-4)fpDip=Math.min(0.28,-fpVy*0.014);fpG=s.onGround;fpVy=s.vy;fpDip*=Math.exp(-9*dt);
     fpEye+=((s.inmovil?0.4:s.sliding?0.82:s.sigilo?CONFIG.sigilo.ojos:1.48)-fpEye)*Math.min(1,(s.sliding?14:10)*dt);
     const ox=Math.cos(cam.yaw)*CARR.x,oz=-Math.sin(cam.yaw)*CARR.x;
-    camera.position.set(IP.x+ox,IP.y+fpEye+CARR.y-fpDip+tiembla(1)*sh,IP.z+oz);
+    camera.position.set(IP.x+ox,IP.y+fpEye+CARR.y-fpDip-habOjo(dt)+tiembla(1)*sh,IP.z+oz);
     camera.lookAt(IP.x+ox-dx,camera.position.y-dy,IP.z+oz-dz);
     {
       const fl=Math.hypot(dx,dz)||1,fx=-dx/fl,fz=-dz/fl,str=(s.vx*(-fz)+s.vz*fx)/P.sprintSpeed;
