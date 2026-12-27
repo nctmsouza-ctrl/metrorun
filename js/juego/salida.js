@@ -126,7 +126,7 @@ function salToma(titulo,L,pie,r=0){ // r: la racha, si viene del baúl
 }
 // un cuadro (lo llama el bucle)
 function updSalida(dt){
-  if(!started||!ciclo.on)return;updReservas();updHoja();updPorton();updTorreLejos();updCaja();updMesa();
+  if(!started||!ciclo.on)return;updReservas();updHoja();updPorton();updTorreLejos();updAnimita();updCaja();updMesa();
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
   if(!TRIUNFO.hidden&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){TRIUNFO.hidden=true;SALIDA.hidden=false;datoDice();} // Rubén habla del dato justo cuando aparece
   // una cosa a la vez: de espaldas a la compuerta manda el panel; de frente, el cartón que ya dice lo mismo

@@ -85,7 +85,7 @@ function sudarioImpacto(e,parte,zona){
   if(parte==="fauces"){puff(x,y,z,12,0xb8e060,5,3,10,0.4);ariEmpuje(m,"pec",1.4);}
   else if(parte==="mascara"){puff(x,y,z,6,0xd6dccb,4,2.5,12,0.3);ariEmpuje(m,"cab",2.2);return"clang";}
   else if(parte==="plastico"){puff(x,y,z,3,0xaab2a8,2,1,4,0.3);return"plastico";}
-  else if(parte!=="fuego"){puff(x,y,z,5,0x5d6a4a,3,2,10,0.35);ariEmpuje(m,"pec",0.5);}
+  else if(parte!=="fuego"){if(d>6)puff(x,y,z,5,0x5d6a4a,3,2,10,0.35);ariEmpuje(m,"pec",0.5);} // de cerca la nube tapaba la herida
   return"hit";
 }
 // se quedó sin esa máscara: salta, se va su manguera y la niebla se achica (sudRadio)
