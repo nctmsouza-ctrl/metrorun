@@ -373,7 +373,7 @@ const CONFIG = {
     vidaAlRevivir: 0.3,
     aireCompartido: 60,       // s de aire que recibe quien se levanta sin cartucho
     reaparecer: 30,           // s tras morir
-    bolsaVisible: 80,         // m
+    bolsaVisible: 240, bolsaLuz: 26, // m desde donde se ve la mochila perdida · alto de su luz
     segundoAliento: 8,        // s manteniendo la tecla, una vez por salida (jugando solo)
     arrastre: 1.1,            // m/s arrastrándose en el suelo
     revivir: 4, revivirMedico: 2, // s que tarda un compañero en levantarte
