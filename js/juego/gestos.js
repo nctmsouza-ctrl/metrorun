@@ -29,7 +29,8 @@ function gesAvanza(GES,dt,corta,K,apura){
     const T=GES_[GES_TIPO[GES.id]],t=GES.t,venda=GES_TIPO[GES.id]==="venda";
     v=t<T.fin-0.3?1:0;
     GES.lleva=_gesTramo(t,T.saca,T.llega)*(1-_gesTramo(t,T.suelta,T.fin));
-    if(venda){GES.gira=T.vueltas*_gesTramo(t,T.llega-0.05,T.suelta);if(t>T.llega&&!corta){GES.venda=GES_.dura;GES.puesta=clamp(GES.gira/0.9,0.02,1);}}
+    if(venda){if(!GES.boto&&t>T.suelta-0.12&&!corta&&K.acc){GES.boto=1;const Q=ACC_.cura.aprieta;muelleGolpe(K.acc.y,Q[0]);muelleGolpe(K.acc.x,-Q[1]);} // al final la aprieta de un tirón
+      GES.gira=T.vueltas*_gesTramo(t,T.llega-0.05,T.suelta);if(t>T.llega&&!corta){GES.venda=GES_.dura;GES.puesta=clamp(GES.gira/0.9,0.02,1);}}
     else GES.hunde=_gesTramo(t,T.llega,T.llega+0.09)*(1-_gesTramo(t,T.suelta-0.05,T.suelta+0.1));
     if(!GES.hizo&&t>=T.llega+0.05&&!corta){GES.hizo=1;if(K===CUERPO)sfx("botiquin",{v:0.8});if(GES.pierna&&K.acc){const Q=ACC_.cura.tiron;muelleGolpe(K.acc.y,Q[0]);muelleGolpe(K.acc.x,-Q[1]);}
       if(!venda&&K===CUERPO){const M=RCFG.modelo;muelleGolpe(RT.y,-0.006*M);muelleGolpe(RT.rx,-0.02*M);}}
@@ -81,6 +82,16 @@ function _gesFaja(K,fp){
   if(K.faja.visible)K.faja.geometry.setDrawRange(0,Math.ceil(28*GES.puesta)*K.faja.geometry.userData.n);
 }
 
+// la tira tensa entre el brazo y el rollo mientras lo rodea. Usa lo que dejó puesto gestoManos en _ge: E codo, f antebrazo, P el rollo, n y b el corte del brazo
+function _gesTira(K,ver,r){
+  let m=K.gesTi;if(!ver){if(m)m.visible=false;return;}
+  if(!m){m=K.gesTi=new THREE.Mesh(new THREE.BoxGeometry(0.0025,1,GES_.ancho*0.62),_gesG.tela);m.userData.gesto="tira";m.castShadow=true;K.chest.add(m);}
+  const G=_ge;G.x.copy(G.E).addScaledVector(G.f,11*V*GES_.donde);G.y.copy(G.P).sub(G.x);G.y.addScaledVector(G.f,-G.y.dot(G.f)).normalize();G.z.crossVectors(G.f,G.y).multiplyScalar(-1);
+  G.x.addScaledVector(G.y,r*0.35).addScaledVector(G.z,r*0.9); // sale por el costado del brazo, no por el frente
+  G.y.copy(G.P).sub(G.x);const l=G.y.length();m.position.copy(G.x).addScaledVector(G.y,0.5);G.y.normalize();G.z.copy(G.f);_gesOrto(G.z,G.y);G.x.crossVectors(G.y,G.z);
+  m.quaternion.setFromRotationMatrix(G.M.makeBasis(G.x,G.y,G.z));m.scale.y=l;m.visible=true;
+}
+
 /* ---- las manos ---- */
 const _ge={E:new THREE.Vector3(),W:new THREE.Vector3(),f:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3(),d:new THREE.Vector3(),P:new THREE.Vector3(),C:new THREE.Vector3(),S:new THREE.Vector3(),x:new THREE.Vector3(),y:new THREE.Vector3(),z:new THREE.Vector3(),
   q:new THREE.Quaternion(),qa:new THREE.Quaternion(),qc:new THREE.Quaternion(),t:new THREE.Quaternion(),M:new THREE.Matrix4(),m:{dist:0,K:null}};
@@ -91,7 +102,7 @@ function _gesMano(q,d,n,palma){const G=_ge;G.y.copy(d).negate();if(palma){G.x.co
 function gestoManos(K,fp){
   const GES=fp?RGES:K?.ges;if(!K||!GES||!K.ag||!K.agI)return;
   if(GES.venda>0||K.faja)_gesFaja(K,fp);
-  const w=GES.mano;if(!(w>0)){if(K.gesObj)_gesObjeto(K,false,fp);K.gesFi=K.gesFiR=undefined;return;}
+  const w=GES.mano;if(!(w>0)){if(K.gesObj)_gesObjeto(K,false,fp);if(K.gesTi)K.gesTi.visible=false;K.gesFi=K.gesFiR=undefined;return;}
   const G=_ge,Q=_aq,R=K.armR,I=K.armL,L=11*V,F=GES_[fp?"fp":"cuerpo"],venda=GES_TIPO[K.gesQue||GES.id]==="venda",T=fp?null:K.torso;
   Q.gr=K.M&&K.M.m&&K.M.m.el?1+(K.M.m.el-1)*2:1;
   if(!fp&&(K.ikW||0)<0.99){ // arma de una mano: el brazo derecho cuelga, así que se levanta delante de la guata
@@ -105,7 +116,7 @@ function gestoManos(K,fp){
   G.n.set(...F.lado);_gesOrto(G.n,G.f);G.b.crossVectors(G.f,G.n);
   const r=K.fajaR||(fp?AGARRE.FP.manga:0.06);G.P.copy(G.E).addScaledVector(G.f,L*GES_.donde);
   G.d.set(...F.dedos);_gesOrto(G.d,G.n);
-  if(venda){const a=GES.gira*6.28319,e=r+0.03;let c=Math.cos(a),s=Math.sin(a);if(!fp){c=0.5+0.5*c;s=Math.abs(s)*(G.b.z>0?-1:1);} // en el cuerpo va y viene por delante: por detrás está la guata
+  if(venda){const a=GES.gira*6.28319,e=r+(fp?0.03:F.tira*Math.min(1,GES.gira*3)*(1-_gesTramo(GES.gira,GES_.venda.vueltas-0.25,GES_.venda.vueltas))+0.03);let c=Math.cos(a),s=Math.sin(a);if(!fp){c=0.3+0.7*c;s=Math.abs(s)*(G.b.z>0?-1:1);} // en el cuerpo va y viene por delante: por detrás está la guata
     G.P.addScaledVector(G.n,c*e).addScaledVector(G.b,s*e*F.ancho).addScaledVector(G.f,0.012*(GES.gira-1));
     _gesMano(G.q,G.d,G.n,true);G.q.premultiply(G.t.setFromAxisAngle(G.f,(fp?0.55:0.3)*s));}
   else{G.P.addScaledVector(G.n,r+0.068+0.05*(1-GES.hunde));_gesMano(G.q,G.d,G.n,false);}
@@ -121,7 +132,7 @@ function gestoManos(K,fp){
   else S=_hombro(K,I,-1,W,{},G.S);
   const r2=_brazoIK(H,S,W,G.qc,fp?AGARRE.POLO.fpL:AGARRE.POLO.L,K.gesFi);K.gesFi=r2[0];_brazoPone(I,w);
   if(K.mano){K.mano.L.w*=1-w;MANOS.pide(K,-1,u<0.15?"abierta":venda?"rollo":"puno",w);}
-  _gesObjeto(K,w>0.3&&u>0.03,fp);
+  _gesObjeto(K,w>0.3&&u>0.03,fp);if(!fp)_gesTira(K,venda&&w>0.6&&u>0.97&&GES.gira>0.03&&GES.gira<GES_.venda.vueltas-0.02,r);
   G.m.K=K;G.m.falta=Math.max(0,W.distanceTo(S)-2*L*0.999);G.m.pen=r2[3];G.m.mun=r2[1];
 }
 /* ---- el inyector en el muslo: del cinto lo levanta, lo clava, lo aguanta y lo bota ---- */

@@ -9,10 +9,16 @@
 const TIR_={apoyo:0.54,        // parte del ciclo en que la mano está plantada
   alcance:0.34,ancho:0.13,sube:0.08, // m: adelante del hombro, hacia afuera y alto del brazo al buscar el siguiente apoyo
   muneca:0.05,                 // m: alto de la muñeca con la mano plana
-  pecho:0.32,hunde:0.04,       // m: alto del pecho de quien está de espaldas y cuánto baja en cada compresión
+  pecho:0.335,hunde:0.03,       // m: alto del pecho de quien está de espaldas y cuánto baja en cada compresión
   giro:720};                   // grados por segundo: lo más rápido que gira un brazo o una pierna al cambiar de postura; cuello y cabeza, la mitad
 const _tirV=Array.from({length:9},()=>new THREE.Vector3()),_tirQ=Array.from({length:7},()=>new THREE.Quaternion()),TIR_Y=new THREE.Vector3(0,1,0);
-const tirRitmo=()=>{const e=0.5+0.5*Math.sin(performance.now()/1000*10.5);return e*e*(3-2*e);}; // compresiones: el mismo reloj para quien empuja y quien las recibe
+const tirRitmo=()=>{const e=0.5+0.5*Math.sin(performance.now()/1000*10.5);return e*e*(3-2*e)*(1-tirEscucha());}; // compresiones: el mismo reloj para quien empuja y quien las recibe
+// cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a ver si respira: 0 empuja, 1 escucha
+const tirEscucha=()=>{const E=CONFIG.acciones.reanima.escucha,t=performance.now()/1000%E.cada-(E.cada-E.dura);return t<=0?0:suave(clamp(t/E.pasa,0,1))*suave(clamp((E.dura-t)/E.pasa,0,1));};
+// de qué lado le queda la cabeza del caído a quien está arrodillado mirando hacia a: 1, a su derecha
+const tirLado=(a,face)=>-Math.sin(face)*Math.cos(a)+Math.cos(face)*Math.sin(a)<0?-1:1;
+// cuánto se corre hacia el cuello, en m, la mano l que queda del lado de la cabeza
+const tirCuello=(a,face,l)=>l===tirLado(a,face)?tirEscucha()*CONFIG.acciones.reanima.escucha.cuello:0;
 // dos huesos con las direcciones dadas en el marco del padre. sg: 1 brazo (codo), -1 pierna (rodilla)
 function tirMiembro(a,b,ux,uy,uz,lx,ly,lz,sg,w){
   const u=_tirV[0].set(-ux,-uy,-uz).normalize(),l=_tirV[1].set(-lx,-ly,-lz).normalize(),d=_tirV[2].crossVectors(u,l).multiplyScalar(sg);d.x+=0.02;
@@ -73,8 +79,8 @@ function tirEspalda(K,w){
 // las dos manos, una sobre otra, en el pecho de quien está tendido
 function tirReanima(K,w){
   const {p,face}=K.rea||K.reaU||{};if(!p)return;K.reaU={p,face};
-  const a=K.player.rotation.y,e=TIR_.hunde*tirRitmo()*(K.reP??1),x=p.x-Math.sin(face)*1.1,z=p.z-Math.cos(face)*1.1;
-  for(const l of [-1,1]){const g=a+l*0.2,f=_tirV[1].set(-Math.sin(g),-0.12,-Math.cos(g)).normalize(),q=tirPlana(_tirQ[5],f,l),y=K.caeY+TIR_.pecho-e+(l>0?0.03:0);
+  const a=K.player.rotation.y,e=TIR_.hunde*tirRitmo()*(K.reP??1),x0=p.x-Math.sin(face)*1.1,z0=p.z-Math.cos(face)*1.1;
+  for(const l of [-1,1]){const g=a+l*0.2,f=_tirV[1].set(-Math.sin(g),-0.12,-Math.cos(g)).normalize(),q=tirPlana(_tirQ[5],f,l),c=tirCuello(a,face,l)*(K.reP??1),x=x0-Math.sin(face)*c,z=z0-Math.cos(face)*c,y=K.caeY+TIR_.pecho-e+(l>0?0.03:0)-c*CONFIG.acciones.reanima.escucha.apoya;
     tirAlcanza(K,l,_tirV[2].set(x-f.x*0.08,y+0.045,z-f.z*0.08),q,[0.75,-0.5,0.3],w);MANOS.pide(K,l,l>0?"entre":"palma",w);}
 }
 // la llama poseArma cuando el cuerpo está en el suelo o arrodillado, ya con el tronco puesto

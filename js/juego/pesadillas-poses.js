@@ -228,23 +228,25 @@ function pesPosaSube(k,m,P,ori,t){
 // matriz de un hueso respecto del cuerpo: queda en _paM
 function pesDesdeRaiz(b,raiz){_paM.identity();while(b&&b!==raiz){b.updateMatrix();_paM.premultiply(b.matrix);b=b.parent;}}
 // un pie: clavado donde pisó hasta que le toca el paso; entonces viaja a donde va a hacer falta
+const P_ABRE=0.24; // parte de la zancada que una pata puede quedar abierta hacia el lado
 function pesPie(e,m,P,f,J,fa,fr,dt,alguno,co=0,tr=null){ // co: cuánto cojea de esta (golpes-vista.js): la apoya menos rato y la adelanta menos
   _paN.set(J[0],0,J[2]).applyMatrix4(_paR);const an=fr>0,C=CONFIG.golpes.cojea,ap=P.apoya*(1-co*C.apoyo),du=an?(1-ap)/fr:0.2,ad=an?P.apoya/fr*0.5*(1-co*C.apoyo):0;
   _paW.set(_paN.x+m.vx*ad,_paN.y,_paN.z+m.vz*ad); // donde conviene pisar
   if(!f.ya||m.libc>0.6){f.ya=true;f.s=-1;f.w.copy(_paN);f.de.copy(_paN);return;}
   if(m.gira>0.1){f.w.lerp(_paN,1-Math.exp(-32*dt));f.de.copy(f.w);f.tr=null;f.s=(performance.now()/160+fa)%1;return;} // gira muy rápido: los pies van con el cuerpo, a pasitos, en vez de quedarse atrás y cruzarse
-  if(tr){f.s=0;f.de.copy(f.w);f.tr=tr;} // el traspié: un paso corto hacia donde lo mandó el tiro, y se queda un momento apoyada ahí
+  const abre=Math.abs((f.w.x-_paN.x)*Math.cos(e.g.rotation.y)-(f.w.z-_paN.z)*Math.sin(e.g.rotation.y))>Math.max(0.35,P.zanc*P_ABRE); // el cuerpo se fue de lado y la pata quedó abierta: la recoge al tiro, con un paso corto
+  if(tr){f.s=0;f.ab=0;f.de.copy(f.w);f.tr=tr;} // el traspié: un paso corto hacia donde lo mandó el tiro, y se queda un momento apoyada ahí
   if(f.tr){
     const D=CONFIG.golpes.acusa;f.s+=dt/D.paso;if(f.s<1){const q=f.s*f.s*(3-2*f.s);f.w.lerpVectors(f.de,_paW.set(_paN.x+f.tr.x,_paN.y,_paN.z+f.tr.z),q);return;}
     if(!f.tr.ya){f.tr.ya=1;charcoPie(f.w.x,f.w.y,f.w.z,m.vx,m.vz,0.4+P.peso*0.5);}
-    f.w.y=_paN.y;if(f.s<1+D.aguanta/D.paso&&Math.hypot(f.w.x-_paN.x,f.w.z-_paN.z)<P.zanc*0.9)return;f.tr=null;f.s=-1;
+    f.w.y=_paN.y;if(f.s<1+D.aguanta/D.paso&&Math.hypot(f.w.x-_paN.x,f.w.z-_paN.z)<P.zanc*0.9&&!abre)return;f.tr=null;f.s=-1;
   }
   if(f.s<0){
     const er=Math.hypot(f.w.x-_paN.x,f.w.z-_paN.z),u=((m.fase+fa)%1+1)%1;f.w.y=_paN.y;
     if(er>1.6*P.zanc){f.w.copy(_paW);return;}
-    if(an?u>ap&&u<ap+0.3||er>P.zanc*0.75||m.gol&&m.gol.du&&er>P.zanc*0.3&&!alguno:er>0.13*P.zanc&&!alguno){f.s=0;f.de.copy(f.w);}
+    if(abre||(an?u>ap&&u<ap+0.3||er>P.zanc*0.75||m.gol&&m.gol.du&&er>P.zanc*0.3&&!alguno:er>0.13*P.zanc&&!alguno)){f.s=0;f.ab=abre;f.de.copy(f.w);}
   }
-  if(f.s>=0){f.s+=dt/Math.max(0.05,du);const s=Math.min(1,f.s),q=s*s*(3-2*s);f.w.lerpVectors(f.de,_paW,q);if(f.s>=1){f.s=-1;charcoPie(f.w.x,f.w.y,f.w.z,m.vx,m.vz,0.4+P.peso*0.5);if(P.peso&&pesSeVe(e.x,e.z,18)<22)pesOye(e,"pisada",P.peso*0.5);}}
+  if(f.s>=0){f.s+=dt/Math.max(0.05,f.ab?Math.min(du,0.16):du);const s=Math.min(1,f.s),q=s*s*(3-2*s);f.w.lerpVectors(f.de,_paW,q);if(f.s>=1){f.s=-1;charcoPie(f.w.x,f.w.y,f.w.z,m.vx,m.vz,0.4+P.peso*0.5);if(P.peso&&pesSeVe(e.x,e.z,18)<22)pesOye(e,"pisada",P.peso*0.5);}}
 }
 // lo que cambia de tamaño: mitades, globo, cuello que se estira, cadena y maletín
 function pesFormas(a,m,h,c,e){

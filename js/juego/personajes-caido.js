@@ -62,13 +62,13 @@ function poseCaido(s,hv,dt,K){
         shLX:1.5,shRX:1.5,elL:1,elR:1,shLZ:-0.12,shRZ:0.12,thLX:0.06,thRX:0.06,thLZ:-0.14,thRZ:0.14,knL:0.15,knR:0.15,anL:-0.8,anR:-0.8},c);}
     if(g>0){ // de espaldas, sin conocimiento; si lo están reanimando, cada compresión le mueve el pecho y la cabeza
       const e=K.ayuda?tirRitmo():0,b=0.02*br;
-      pon({spRX:b-0.05*e,chRX:b-0.03*e,hdRX:0.03+0.07*e,hdRY:0.42,hdRZ:0.1,shLX:0.02,shRX:-0.05,shLZ:-0.42,shRZ:0.36,elL:0.12,elR:0.25,thLX:0.02,thRX:0.16,thLZ:-0.14,thRZ:0.16,knL:0.04,knR:0.3,anL:-0.35,anR:-0.3},c*g);}
+      pon({spRX:b-0.07*e,chRX:b-0.07*e,hdRX:0.03+0.2*e,hdRY:0.42-0.08*e,hdRZ:0.1,shLX:0.02,shRX:-0.05,shLZ:-0.42-0.06*e,shRZ:0.36+0.06*e,elL:0.12,elR:0.25,thLX:0.02,thRX:0.16,thLZ:-0.14,thRZ:0.16,knL:0.04,knR:0.3,anL:-0.35,anR:-0.3},c*g);}
   }
   if(c>0&&!s.inmovil&&!K.para){const k=Math.sin(Math.PI*c);TJ.thRX+=1.15*k;TJ.knR+=1.7*k;TJ.thLX+=0.35*k;TJ.knL+=1.2*k;TJ.spRX-=0.35*k;TJ.chRX-=0.2*k;} // se para recogiendo las piernas, no como una tabla
   if(r>0){
     // rodilla izquierda en tierra, pie derecho plantado; el tronco cae sobre los brazos estirados en cada compresión y suelta sin despegar las manos
-    const e=tirRitmo()*(K.reP??1),T=0.4+0.07*e,m=Math.sin(K.animT*0.9);
-    pon({spRX:-T,chRX:-T*0.95,chRY:0.05*m,hdRX:0.12+0.1*e,hdRY:0.12*m,hipsRX:-0.05*e,thLX:0,knL:1.45,anL:-0.5,toL:0.6,thRX:1.5,knR:1.5,anR:0,thRZ:0.22,thLZ:-0.04,
+    const R=CONFIG.acciones.reanima,E=R.escucha,e=tirRitmo()*(K.reP??1),q=K.reaU?tirEscucha()*(K.reP??1):0,l=q?tirLado(K.player.rotation.y,K.reaU.face):1,T=R.tronco[0]+R.tronco[1]*e+E.dobla*q,m=Math.sin(K.animT*0.9);
+    pon({spRX:-T,chRX:-T*0.95,chRY:0.05*m-l*E.gira*q,chRZ:-l*E.ladea*q,hdRX:0.12+0.16*e+E.alza*q,hdRY:0.12*m-l*E.cara*q,hdRZ:l*0.2*q,hipsRX:-0.12*e,thLX:0,knL:1.45,anL:-0.5,toL:0.6,thRX:1.5,knR:1.5,anR:0,thRZ:0.22,thLZ:-0.04,
       shLX:1.18,shRX:1.18,elL:0.1,elR:0.1,shLZ:0.16,shRZ:-0.16},r);
   }
   if(G)for(const n in G.P)TJ[n]=lerp(TJ[n],G.P[n],G.w);
