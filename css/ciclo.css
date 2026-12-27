@@ -46,7 +46,9 @@
 /* lo que dejó la salida (js/juego/salida.js): un voto lo tapa */
 #salida:not([hidden]){width:25em;--trazo:var(--musgo);animation:salida 20s linear both}
 @keyframes salida{0%{opacity:0;transform:translateX(1em)}2%,96%{opacity:1;transform:none}100%{opacity:0}}
-#salida b{width:5.6em}#salida small{color:var(--polvo);font-size:.95em}
+#salida b{width:5.6em}#salida h4{margin:.75em 0 .15em;font:700 1.05em/1.1 var(--letrero);color:var(--ocre)}
+#salida .palotes{align-items:center;gap:.42em;margin:.5em 0 0}#salida s{width:.24em;height:1.35em;border-radius:1em;background:var(--falta);transform:rotate(4deg)}#salida s.si{background:var(--papel)}#salida s:nth-of-type(2n){transform:rotate(-3deg)}#salida .palotes span{margin-left:.5em;font-weight:700}
+#salida small{color:var(--polvo);font-size:.95em}
 #stage:has(>:is(#avanzada,.votoSala,#estanque):not([hidden]))>#salida{display:none}
 #recogido small{display:block;font-size:.75em;line-height:1.1;color:var(--ocre)}
 /* cuánto aire le queda a Hernán (js/juego/hernan-vista.js) */

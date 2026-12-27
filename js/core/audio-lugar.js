@@ -2,6 +2,7 @@
    - audDesde(o,f): todo lo que suene dentro de f sale del lugar de o ({x,y,z}; si es una criatura, la sigue). Se oye a la izquierda o a la derecha según hacia dónde se mira; lo que
      está atrás llega más opaco, lo que está lejos pierde los agudos y lo que tapa un muro suena apagado. El volumen por distancia lo pone quien llama, como siempre.
      Con sfx(): sfx("grunido",{v,en:e}). Un sonido en varios tiempos usa audLuego en vez de setTimeout, para no perder el lugar.
+   - audEn(q,r,f) y sfxEn(k,q,r,v): lo mismo para lo que pasa en un punto del mapa: además baja con la distancia y a más de r metros no se oye. Todo lo que no hace uno mismo ni es del menú va con una de estas.
    - audBaja(k,s): el ambiente baja a k por s segundos y vuelve solo: un aviso de ataque o un disparo no compiten con la lluvia.
    - audAturde(k): un golpe fuerte deja todo sordo un momento.
    Números en CONFIG.oido. Script clásico: va después de audio.js, que le da AC y AUD_MASTER. */
@@ -20,24 +21,31 @@ function _oidoPon(b,ya){
   if(ya){b.lp.frequency.setValueAtTime(f,t);b.g.gain.setValueAtTime(g,t);b.pan.pan.setValueAtTime(p,t);}
   else{b.lp.frequency.setTargetAtTime(f,t,0.05);b.g.gain.setTargetAtTime(g,t,0.05);b.pan.pan.setTargetAtTime(p,t,0.04);}
 }
-function _oidoPara(o){
-  const L=AUD_LADO.L,t=AC.currentTime;let b=L.find(q=>q.o===o);
-  if(b){if(t-b.t>CONFIG.oido.sigue)_oidoPon(b,true);b.t=t;return b;}
-  b=L.find(q=>t-q.t>CONFIG.oido.sigue);
+// un punto suelto {x,y,z}: dos a menos de medio metro son el mismo lugar y comparten canal
+const _oidoPunto=o=>Object.getPrototypeOf(o)===Object.prototype&&Object.keys(o).length===3;
+function _oidoPara(o,dura=CONFIG.oido.sigue){
+  const L=AUD_LADO.L,t=AC.currentTime,fijo=_oidoPunto(o);
+  let b=L.find(q=>q.o===o)||fijo&&L.find(q=>t<q.fin&&_oidoPunto(q.o)&&Math.hypot(q.o.x-o.x,q.o.y-o.y,q.o.z-o.z)<0.5);
+  if(b){b.o=o;if(t>=b.fin)_oidoPon(b,true);b.fin=Math.max(b.fin,t+dura);return b;}
+  b=L.find(q=>t>=q.fin);
   if(!b&&L.length<CONFIG.oido.canales){
     b={g:AC.createGain(),lp:AC.createBiquadFilter(),pan:AC.createStereoPanner()};b.lp.type="lowpass";b.lp.Q.value=0.4;b.g.connect(b.lp);b.lp.connect(b.pan);b.pan.connect(AUD_MASTER);
     b.eco=AC.createGain();b.pan.connect(b.eco);b.eco.connect(ecoEntra());ecoPone();L.push(b);
   }
-  if(!b)b=L.reduce((p,q)=>q.t<p.t?q:p); // todos sonando: el que lleva más tiempo cambia de lugar
-  b.o=o;b.t=t;b.muroT=0;_oidoPon(b,true);return b;
+  if(!b)b=L.reduce((p,q)=>q.fin<p.fin?q:p); // todos sonando: cambia de lugar el que está por terminar
+  b.o=o;b.fin=t+dura;b.muroT=0;_oidoPon(b,true);return b;
 }
-function audDesde(o,f){
+// dura: s que ocupa su lugar, para lo que suena más que CONFIG.oido.sigue
+function audDesde(o,f,dura){
   if(!AC||!AUD_MASTER||!o||!AC.createStereoPanner)return f();
-  const a=AUD_A;AUD_A=_oidoPara(o).g;try{return f();}finally{AUD_A=a;}
+  const a=AUD_A;AUD_A=_oidoPara(o,dura).g;try{return f();}finally{AUD_A=a;}
 }
+// f(v): v, de 0 a 1, es lo que se oye desde aquí. Un piso de diferencia pesa como el doble de metros
+function audEn(q,r,f){if(!AC||!q)return;const y=q.y??st.y,v=clamp(1.15-Math.hypot(st.x-q.x,st.z-q.z,(st.y-y)*2)/r,0,1);if(v>0.03)audDesde(q.y===undefined?{x:q.x,y,z:q.z}:q,()=>f(v));}
+const sfxEn=(k,q,r=60,v=1)=>audEn(q,r,n=>sfx(k,{v:v*n}));
 function audLuego(f,ms){const d=AUD_A;return setTimeout(()=>{const a=AUD_A;AUD_A=d;try{f();}finally{AUD_A=a;}},ms);}
 // cada cuadro (updAudio): los que todavía suenan siguen a su criatura y al giro de la vista
-function audLugares(){const t=AC.currentTime;for(const b of AUD_LADO.L)if(t-b.t<CONFIG.oido.sigue)_oidoPon(b);}
+function audLugares(){const t=AC.currentTime;for(const b of AUD_LADO.L)if(t<b.fin)_oidoPon(b);}
 
 let AUD_BAJA_T=0,AUD_BAJA_K=1;
 function audBaja(k,s){

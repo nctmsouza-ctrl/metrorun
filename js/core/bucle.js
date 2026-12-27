@@ -65,7 +65,7 @@ escenas=createSceneManager({
   },
   onSave:saveSession
 });
-alijoInstalar();oficioInstalar(escenas.get("metro-pm01").interactables);vestidorInstalar();conductorInstalar();enfermeriaInstalar();oficiosInstalar();rescInstalar();zonasInstalar();piezasInstalar();zmInstalar();pendInstalar();tableroInstalar();introInstalar();lineaInstalar();kimInstalar();bocaInstalar();filtroInstalar();senalInstalar();caceriaInstalar();calleInstalar();
+alijoInstalar();oficioInstalar(escenas.get("metro-pm01").interactables);vestidorInstalar();conductorInstalar();enfermeriaInstalar();oficiosInstalar();rescInstalar();zonasInstalar();piezasInstalar();zmInstalar();rachaInstalar();pendInstalar();tableroInstalar();introInstalar();lineaInstalar();kimInstalar();bocaInstalar();filtroInstalar();senalInstalar();caceriaInstalar();calleInstalar();
 pmInstalar(escenas);
 // sin esto, la primera bajada congela el juego varios segundos
 function prepararRefugio(){

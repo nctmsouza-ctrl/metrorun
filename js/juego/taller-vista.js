@@ -15,7 +15,7 @@ function tallerPide(accion,dato){
 }
 // una línea de la lista: qué cuesta (del alijo) y qué hace
 const hechura=(cost,accion,dato,o)=>({cost,hay:id=>ciclo.alijo.stock[id]||0,puede:Object.entries(cost).every(([id,q])=>(ciclo.alijo.stock[id]||0)>=q),hacer:()=>tallerPide(accion,dato),...o});
-const nombreDe=c=>Object.entries(c).map(([id,n])=>backpack.items[id].name+(n>1?" ×"+n:"")).join(" y ");
+const nombreDe=c=>Object.entries(c).map(([id,n],i)=>{const t=backpack.items[id].name;return(i?t[0].toLowerCase()+t.slice(1):t)+(n>1?" ×"+n:"");}).join(", ").replace(/, ([^,]*)$/," y $1");
 const yaLaTengo=c=>Object.keys(c).some(id=>ARMAS[id]&&!ARMAS[id].lanza&&backpack.quantity(id));
 // primero lo gastado, después la mejora de la sala, las modificaciones y lo que se fabrica
 function tallerLista(){

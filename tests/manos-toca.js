@@ -1,0 +1,38 @@
+// La mano llega a lo que se usa (js/juego/manos-toca.js) y al cargador de los compañeros (recOtro, red-gestos.js).
+// Uso: node tests/manos-toca.js   Abre el juego como archivo, sin servidor ni fotos.
+const { chromium } = require('playwright'), path = require('path'), RAIZ = path.join(__dirname, '..');
+const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?prueba';
+(async () => {
+  const b = await chromium.launch({ args: process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let fallas = 0;
+  try {
+    const p = await b.newPage({ viewport: { width: 320, height: 180 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto(URL); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+    const r = await p.evaluate(async () => {
+      window.requestAnimationFrame = () => 0; let reloj = 1e6; performance.now = () => reloj;
+      const R = {}, ok = (n, v, d) => R[n] = [!!v, d], w = new THREE.Vector3(), cm = v => +(v * 100).toFixed(1);
+      const nuevo = async voc => { const K = iniciarPose(crearCuerpo(voc)), s = Object.assign(nuevoEstado(), { onGround: true }); await trajePone(K, 1); vestirArma(K, 'fusil'); scene.add(K.player); return { K, s, pos: { x: 0, y: 0, z: 0 }, rec: 0 }; };
+      const paso = (q, n, cada) => { for (let i = 0; i < n; i++) { reloj += 1000 / 60; if (q.rec) q.rec += 1 / 60; recOtro(q.K, q.rec, 1 / 60); animarCuerpo(q.s, q.K, 1 / 60, { ix: 0, iz: 0 }, q.pos, false); MANOS.mueve(q.K, 1 / 60); q.K.player.updateMatrixWorld(true); cada && cada(); } };
+      const q = await nuevo('atleta'), { K } = q; paso(q, 90);
+      const quieto = K.head.getWorldPosition(new THREE.Vector3());
+      // botín a distintas alturas: la palma llega a menos de 6 cm, y al terminar el cuerpo vuelve a donde estaba
+      { const D = {}; let peor = 0; for (const [n, y, z] of [['suelo', 0.12, 0.6], ['repisa', 0.86, 0.75], ['alto', 1.4, 0.7]]) {
+        const T = tocaCosa(K, 0.08, y, -z); let m = 9; if (!T) { peor = 9; continue; } paso(q, 60, () => { if (T.w > 0.9 && T.u === 0) m = Math.min(m, tocaPalma(K, w).distanceTo(T.p)); }); D[n] = cm(m); peor = Math.max(peor, m); }
+        const c = K.head.getWorldPosition(w).distanceTo(quieto); ok('botin', peor < 0.06 && !K.toca, D); ok('vuelve', c < 0.03, cm(c)); }
+      // puertas: toma la manilla antes de que se mueva la hoja, y la suelta si se le va
+      { const D = {}; let peor = 0; for (const m of ['casa', 'interior', 'doble']) { const [W, H] = PUW[m], r = { id: 1, tipo: m, k: 0, hojas: [{ x: -W / 2, y: 0, z: -0.6, g0: 0, dg: 1.7, w: W, h: H }] }, T = tocaPuerta(K, r, PA_.abrir); let c = 9;
+        paso(q, Math.ceil((TOC_.va + TOC_.manilla) * 60), () => { if (T && T.w > 0.9) c = Math.min(c, tocaPalma(K, w).distanceTo(T.p)); }); r.k = 1; paso(q, 30); D[m] = cm(c); peor = Math.max(peor, c); }
+        ok('puertas', peor < 0.06 && !K.toca, D); }
+      // muy lejos o con las manos ocupadas no estira el brazo al aire
+      K.recargando = 0.5; const ocupada = tocaCosa(K, 0, 1, -0.6); K.recargando = 0; ok('nada', !ocupada && !tocaCosa(K, 0, 1, -3), 0);
+      // un compañero recarga: la mano va con el cargador y todo queda en su lugar al terminar
+      { const D = {}; let peor = 0; for (const id of ['fusil', 'pistol', 'subfusil', 'bombeo', 'cerrojo', 'revolver', 'carabina', 'ballesta', 'clavadora']) { const a = ARMAS[id], A = ARMAS3D.agarre(id); vestirArma(K, id); paso(q, 40); q.rec = 0.001; let m = 0;
+        paso(q, Math.round(a.recarga * 60) - 1, () => { if (K.rv.mano > 0.95 && K.rv.baja < 0.05 && K.rv.pal < 0.05) { const c = _apoyoIzq(A, K.rv.mano, K.rv); if (c) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.gunM.localToWorld(c.clone()))); } });
+        q.rec = 0; paso(q, 60); D[id] = cm(m); peor = Math.max(peor, m); if (K.rv.mano > 0.02 || K.recargando) { D[id] += ' no termina'; peor = 9; } }
+        ok('recarga', peor < 0.09, D); }
+      return R;
+    });
+    if (errs.length) r.errores = [false, errs.slice(0, 3)];
+    for (const k in r) { if (!r[k][0]) fallas++; console.log((r[k][0] ? 'OK   ' : 'FALLA') + ' ' + k + ' ' + JSON.stringify(r[k][1])); }
+  } finally { await b.close(); }
+  process.exit(fallas ? 1 : 0);
+})().catch(e => { console.error(e.message); process.exit(1); });

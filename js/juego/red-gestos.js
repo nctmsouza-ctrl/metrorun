@@ -4,7 +4,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa (va después de red-otros.js). */
 "use strict";
 /* avisos: [1, golpe, fuerte, duración, momento en que pega] · [2, qué tiene en alto: 0 nada, 1 un lanzable, 2 un golpe cargado] · [3, duración] lanzó ·
-   [4, duración, quedaba bala] recarga · [5] la cortó · [6, qué] se cura · [7] dejó de curarse · [8, principal, secundaria, cuerpo] lo que lleva. Tiempos en centésimas de s */
+   [4, duración, quedaba bala] recarga (cuándo parte y cuándo se corta lo dice s.recT, de red-comun.js) · [6, qué] se cura · [7] dejó de curarse · [8, principal, secundaria, cuerpo] lo que lleva. Tiempos en centésimas de s */
 const GR_GOLPES=Object.keys(PEG),GR_ARMAS=Object.keys(ARMAS),GR_CURA=["medkit","antidoto","venda"],GR_LLEVA=10; // s entre avisos de lo que lleva, para quien entró después
 const GRY={golpeT:0,rec:null,recT:0,arriba:0,ges:"",gesT:0,lleva:"",cuando:0}; // lo último que avisé
 const _cs=t=>clamp(Math.round(t*100),0,999);
@@ -16,7 +16,6 @@ function gestosAdjunta(m){
   else if(arriba!==Y.arriba)L.push([2,arriba]);
   Y.golpeT=AR.golpeT;Y.arriba=arriba;
   if(AR.rec&&(AR.rec!==Y.rec||AR.rec.t<Y.recT))L.push([4,_cs(AR.rec.dur),AR.rec.conBala?1:0]);
-  else if(!AR.rec&&Y.rec&&Y.recT<Y.rec.dur-0.1)L.push([5]); // terminada no se avisa: allá termina sola
   Y.rec=AR.rec;Y.recT=AR.rec?AR.rec.t:0;
   if(GES.id&&(GES.id!==Y.ges||GES.t<Y.gesT))L.push([6,Math.max(0,GR_CURA.indexOf(GES.id))]);
   else if(!GES.id&&Y.ges&&Y.gesT<GES_[GES_TIPO[Y.ges]].fin-0.1)L.push([7]);
@@ -29,14 +28,13 @@ function gestosAdjunta(m){
 /* ---- lo que hacen los demás ---- */
 // L: [[quién, su último comando, ...aviso]...]
 function gestosRecibe(L){for(const [id,ack,...a] of L||[]){const o=otros.get(id);if(o){(o.avisos||(o.avisos=[])).push([ack*FIX,a]);if(o.avisos.length>40)o.avisos.shift();}}}
-const gestoOtro=()=>({golpe:null,arriba:0,sube:0,rec:null,bota:0});
+const gestoOtro=()=>({golpe:null,arriba:0,sube:0,carga:null,bota:0});
 function gestoEmpieza(o,H,a){
   const K=o.K,[que,x=0,y=0,z=0,w=0]=a;
   if(que===1){H.golpe={t:0,d:Math.max(0.1,z/100),p:clamp(w/100,0.05,0.9),q:PEG[GR_GOLPES[x]]||PEG.derecha,fuerte:!!y};H.arriba=0;}
   else if(que===2){H.arriba=x;H.sube=0;}
   else if(que===3){H.golpe={t:0,d:Math.max(0.1,x/100),lanza:true};H.arriba=0;}
-  else if(que===4){H.rec={t:0,dur:Math.max(0.1,x/100),conBala:!!y};}
-  else if(que===5)H.rec=null;
+  else if(que===4)H.carga={arma:K.arma,dur:Math.max(0.1,x/100),conBala:!!y};
   else if(que===6)gesParte(K.ges,GR_CURA[x]||GR_CURA[0],K.arma,true);
   else if(que===7)K.ges.id="";
   else if(que===8){const L=K.lleva||(K.lleva={});ACC_R.forEach((r,i)=>{const id=GR_ARMAS[a[i+1]-1];L[r]=id&&ARMAS[id].ranura===r?id:null;});}
@@ -47,8 +45,8 @@ function gestosOtro(o,t,dt){
   if(!K.rv){K.rv=recNuevo();K.ges=gesNuevo();}
   while(A&&A.length&&A[0][0]<=t+0.001)gestoEmpieza(o,H,A.shift()[1]);
   accEquipo(K,false);if(!a)return;
-  const botado=s.inmovil||s.trepa!=null||!!K.bulto||K.caeW>0;if(botado){H.golpe=H.rec=null;H.arriba=0;}
-  if(H.arma!==K.arma){H.arma=K.arma;H.rec=null;if(H.golpe&&!H.golpe.lanza)H.golpe=null;H.bota=0;}
+  const botado=s.inmovil||s.trepa!=null||!!K.bulto||K.caeW>0;if(botado){H.golpe=null;H.arriba=0;}
+  if(H.arma!==K.arma){H.arma=K.arma;if(H.golpe&&!H.golpe.lanza)H.golpe=null;H.bota=0;}
   // golpes y lanzamientos: el mismo avance que avanceGolpe
   const G=H.golpe;let u=0;K.golpeArriba=H.arriba===2;K.golpeQ=null;
   if(G){
@@ -62,14 +60,25 @@ function gestosOtro(o,t,dt){
   if(H.bota>0&&(H.bota-=dt)<0.22&&!H.saca&&!K.cambio&&a.lanza){H.saca=true;K.cambio={de:K.arma,a:K.arma,t:0};}
   if(!(H.bota>0))H.saca=false;
   if(K.armaG?.children[0]&&K.manoVacia!==H.bota>0){K.manoVacia=H.bota>0;K.armaG.children[0].visible=!K.manoVacia;}
-  // recarga
-  const r=H.rec;
-  if(r){const t0=r.t,P=a.pasos||[];r.t+=dt;for(let k=0;k<P.length;k++)if((P[k]>t0||!t0&&!P[k])&&P[k]<=r.t&&!(k===2&&r.conBala))accRecarga(K,k);if(r.t>r.dur+0.06)H.rec=null;}
-  K.recargando=H.rec?clamp(H.rec.t/H.rec.dur,0.001,1):0;
-  recEstado(K.rv,dt,K.arma,a,H.rec,o.vocacion,9,K);if(K.rv.mano>0.4)recMano(K,K.rv);
-  gestoPiezas(K,H.rec);
+  const r=recOtro(K,botado?0:s.recT||0,dt,H.carga,o.vocacion);
   // cura: la corta lo mismo que a mí, y también su propio aviso
-  gesAvanza(K.ges,dt,!!K.ges.id&&(botado||!!H.rec||s.aimT>0||K.golpeK>0||K.ges.arma!==K.arma),K,false);
+  gesAvanza(K.ges,dt,!!K.ges.id&&(botado||!!r||s.aimT>0||K.golpeK>0||K.ges.arma!==K.arma),K,false);
+}
+/* la recarga de otro: recT dice cuánto lleva recargando y con eso se mueve lo mismo que en uno (recEstado). info: {arma, dur, conBala} de su aviso;
+   sin él (quien entró después) se usa el tiempo normal del arma */
+function recOtro(K,recT,dt,info,voc){
+  const a=ARMAS[K.arma];if(!K.rv)K.rv=recNuevo();if(!a)return null;
+  const I=info&&info.arma===K.arma?info:null,P=a.pasos;let r=K.recO;
+  if(!(recT>0)||!P)r=null;
+  else{
+    const dur=I?I.dur:a.recarga,v=r&&r.arma===K.arma?(Math.abs(recT-r.va-dt)>0.12?recT:r.va+dt):recT,t=a.modo==="uno"?v%dur:Math.min(v,dur);
+    if(!r||r.arma!==K.arma||t<r.t-0.05)r={arma:K.arma,t:0}; // otra recarga, u otra bala
+    const t0=r.t;r.va=v;r.t=t;r.dur=dur;r.conBala=!!I?.conBala;
+    for(let k=0;k<P.length;k++)if((P[k]>t0||!t0&&!P[k])&&P[k]<=t&&!(k===2&&r.conBala))accRecarga(K,k);
+  }
+  K.recO=r;K.recargando=r?clamp(r.t/r.dur,0.001,1):0;
+  recEstado(K.rv,dt,K.arma,a,r,voc,9,K);if(K.rv.mano>0.4)recMano(K,K.rv);
+  gestoPiezas(K,r);return r;
 }
 function gestoPiezas(K,rec){
   const g=K.armaG,p=g?.userData.piezas,R=K.rv;if(!p||g.userData.id!==R.id)return;
