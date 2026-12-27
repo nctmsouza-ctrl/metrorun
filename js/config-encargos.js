@@ -25,7 +25,7 @@ CONFIG.encargos={
         cuna:{x:-15.35,y:0.15,z:-121.95,giro:3.14}},
       {id:"fichas",modo:"letras",txt:"Tres fichas de Urgencias",trae:"las tres fichas",da:{antidoto:2,medkit:2},xp:220,
         pide:"Tengo tres enfermos y no sé a qué son alérgicos. Sus fichas quedaron en Urgencias, al sur. Están por apellido, como siempre.",
-        regla:"Abran el cajón del apellido que falta. El equivocado se traba y chirría.",
+        regla:"Ahí sale un apellido: abran el cajón que tiene su letra.",
         halla:"¿Están las tres? No las lean. Eso es de ellos.",
         fin:"Uno era alérgico a lo que le iba a poner mañana. Gracias. De verdad.",
         deja:{nombre:"FICHAS",lugar:"Urgencias, al sur"},

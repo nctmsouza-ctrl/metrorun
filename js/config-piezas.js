@@ -72,7 +72,7 @@ taller:[
     pide:"¿Querí balas? Necesito una prensa. Vi una en tres partes, pero queda una sola: el taller donde me encontraron, o una de las dos ferreterías. Y luz propia: hay un generador en el teatro. Pesan, así que uno carga y los demás cuidan.",
     pasos:[
       {t:"trae",pieza:"prensa",dice:"¡Esa misma! Con las dos manos y sin correr. Si se pone fea la cosa, déjenla en el suelo y disparen.",nada:"Ahí no era. Lean el papel: se la llevaron a ",puesta:"¡Mira qué preciosura! Ya, falta el generador. Está en la boletería del teatro. Pruébenlo allá mismo, no me traigan un cacho."},
-      {t:"aguanta",nombre:"PRENDER EL GENERADOR",como:"Prendan el generador y no se alejen: si queda solo, se apaga.",prop:"genchico",x:47.4,y:0.2,z:-186.15,giro:0,r:14,dura:50,olas:[["apretados","atrasado","atrasado","apretados","atrasado"],["atrasado","apretados","manoteo","atrasado","apretados","atrasado"],["apretados","atrasado","atrasado","apretados","manoteo","atrasado","apretados","atrasado"]],sale:[[31.8,-191.4],[55.8,-198.6],[31.8,-202.2]],
+      {t:"aguanta",nombre:"PRENDER EL GENERADOR",como:"Prendan el generador con E y no se alejen: si queda solo, se apaga.",prop:"genchico",x:47.4,y:0.2,z:-186.15,giro:0,r:14,dura:50,olas:[["apretados","atrasado","atrasado","apretados","atrasado"],["atrasado","apretados","manoteo","atrasado","apretados","atrasado"],["apretados","atrasado","atrasado","apretados","manoteo","atrasado","apretados","atrasado"]],sale:[[31.8,-191.4],[55.8,-198.6],[31.8,-202.2]],
         dice:"¡Escúchalo, escúchalo! Ya, pero que no se lo coman.",listo:"¡Parejito! Apáguenlo y tráiganlo, que yo despejo el banco."},
       {t:"trae",pieza:"generador",dice:"Despacio con la escalera del metro. Si se cae, lloro."}],
     fin:"Prensa y corriente propia. Ahora sí: tráiganme pólvora y salen balas todo el día.",da:{polvora:6,scrap:10}},
@@ -80,7 +80,7 @@ taller:[
     pide:"Para miras y silenciadores hay que medir fino. Necesito un torno chico: o está embargado en el banco, o en una de las ferreterías del poniente. Y en el juzgado guardan una caja con miras. Yo no dije nada.",
     pasos:[
       {t:"trae",pieza:"torno",dice:"¡Un torno! Mi tío vendió el suyo para operarse. No me lo golpeen.",nada:"Ahí no era. Lean el papel: el torno quedó en ",puesta:"Quedó nivelado. Falta la caja del juzgado: hay que cortarla, y el corte se escucha en todo Maipú."},
-      {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",como:"Mantengan E para cortar la caja de evidencias. El ruido las llama: si vienen, suelten y escóndanse.",prop:"cajafuerte",queda:true,x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:38,modo:"mano",calla:true,hace:"CORTAR LA CAJA",n:6,sale:[[391.4,-170.6],[391,-163],[405,-181.8]],
+      {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",como:"Mantengan E para cortar la caja de evidencias. Si vienen Pesadillas, suelten y escóndanse.",prop:"cajafuerte",queda:true,x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:38,modo:"mano",calla:true,hace:"CORTAR LA CAJA",n:6,sale:[[391.4,-170.6],[391,-163],[405,-181.8]],
         dice:"Corten de a poco. Mientras suena el disco vienen; si lo sueltan y se esconden, se les olvida.",listo:"¡Se abrió! Saquen la caja de las miras y vuelvan calladitos."},
       {t:"trae",pieza:"miras",dice:"Eso es vidrio del bueno. Si suena a roto, no quiero saber."}],
     fin:"Mi tío lloraría si viera esto. Pásenme sus fierros y les pongo mira.",da:{polvora:8,vest:1}}
@@ -90,7 +90,7 @@ enfermeria:[
     pide:"Con una camilla y una linterna no hago milagros. Necesito una lámpara de pabellón: puede quedar una en la clínica de 5 de Abril, en mi centro médico o en las urgencias del sur. Y el esterilizador de la clínica. Pesan. Que uno cargue y los demás cuiden.",
     pasos:[
       {t:"trae",pieza:"lampara",dice:"Esa misma. Con las dos manos, y no corran. Si se les vienen encima, déjenla en el suelo.",nada:"Ahí no quedó ninguna. El papel dice que se la llevaron a ",puesta:"Mira. Ahora sí veo lo que estoy cosiendo. Falta el esterilizador, en Procedimientos, en la clínica de 5 de Abril."},
-      {t:"aguanta",nombre:"PROBAR EL ESTERILIZADOR",como:"Prendan el esterilizador y miren la aguja: al llegar al rojo, boten presión con E.",prop:"autoclave",x:97.85,y:0.2,z:38.45,giro:-1.57,r:14,dura:45,modo:"presion",hace:"BOTAR PRESIÓN",n:4,sale:[[99.4,18.2],[85.4,27.4],[109.8,28.2]],
+      {t:"aguanta",nombre:"PROBAR EL ESTERILIZADOR",como:"Prendan el esterilizador con E y miren la aguja: al llegar al rojo, boten la presión.",prop:"autoclave",x:97.85,y:0.2,z:38.45,giro:-1.57,r:14,dura:45,modo:"presion",hace:"BOTAR PRESIÓN",n:4,sale:[[99.4,18.2],[85.4,27.4],[109.8,28.2]],
         dice:"Miren la aguja. Cuando llegue al rojo, boten presión. Si revienta, hay que empezar de nuevo.",listo:"Funciona. Tráiganmelo así, tibio, y vuelvan enteros."},
       {t:"trae",pieza:"autoclave",dice:"Derecho, por favor. Si pierde el sello no sirve de nada."}],
     fin:"Mira qué brillo. Con esto coso sin pedir perdón.",da:{antibiot:2,venda:3}},
@@ -98,7 +98,7 @@ enfermeria:[
     pide:"La infección se cura con suero, y el suero vive en frío. Debe quedar una caja: en la farmacia de Chacabuco, en la bodega de remedios o en la clínica de 5 de Abril. Y para guardarla, el refrigerador de la urgencia de City Point.",
     pasos:[
       {t:"trae",pieza:"sueros",dice:"Fuera del frío dura menos de dos minutos. Si llega fría, salva a más gente. Si llega tibia, algo sirve.",nada:"Vacío. Según el papel, la caja quedó en ",puesta:"Están buenos. Me aguantan unas horas así. Falta el refrigerador, en la urgencia de City Point."},
-      {t:"aguanta",nombre:"PRENDER EL REFRIGERADOR",como:"Prendan el refrigerador y no se alejen. Si se corta la luz, suban el automático en el tablero de luz.",prop:"friosuero",x:-58,y:0.15,z:-90,giro:0,r:14,dura:50,modo:"fusible",tablero:{prop:"fusibles",nombre:"TABLERO DE LUZ",x:-49.5,y:0.15,z:-89.75,giro:3.14},hace:"SUBIR EL AUTOMÁTICO",n:5,sale:[[-88.2,-93],[-87.8,-100.6],[-98.2,-95]],tipos:["apretados","atrasado","balon"],
+      {t:"aguanta",nombre:"PRENDER EL REFRIGERADOR",como:"Prendan el refrigerador con E y no se alejen. Si se corta la luz, suban el automático en el tablero de luz.",prop:"friosuero",x:-58,y:0.15,z:-90,giro:0,r:14,dura:50,modo:"fusible",tablero:{prop:"fusibles",nombre:"TABLERO DE LUZ",x:-49.5,y:0.15,z:-89.75,giro:3.14},hace:"SUBIR EL AUTOMÁTICO",n:5,sale:[[-88.2,-93],[-87.8,-100.6],[-98.2,-95]],tipos:["apretados","atrasado","balon"],
         dice:"Tiene que llegar a cuatro grados. La instalación está mala: si se corta, suban el automático en el tablero de luz.",listo:"Cuatro grados. Tráiganlo cerrado, por lo que más quieran."},
       {t:"trae",pieza:"refrigerador",dice:"Es lo más pesado que les voy a pedir. Descansen si hace falta."}],
     fin:"Perdí a mucha gente por no tener esto. Hoy no.",da:{antibiot:4,antidoto:2}}

@@ -46,7 +46,7 @@
 :is(#avanzada,.votoSala,#estanque,#salida) b{width:4.6em;flex:none;color:var(--polvo);font-weight:500}
 :is(#avanzada,#salida,#zonaModo,#pendModo,#encModo) div{height:.36em;margin:.6em 0 .3em;border-radius:1em;background:var(--falta)}
 :is(#avanzada,#salida,#zonaModo,#pendModo,#encModo) i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ocre)}
-:is(#avanzada,.votoSala,#estanque) small{display:block;min-height:1.3em;font-size:1.14em;line-height:1.3;color:var(--papel)}
+:is(#avanzada,.votoSala,#estanque) small{display:block;min-height:1.3em;font-size:1.14em;line-height:1.3;color:var(--papel);text-wrap:balance}
 .votoSala b{width:6.4em!important}
 #estanque:not([hidden]){--trazo:var(--agua)}
 /* lo que toca ahora (js/juego/ahora-vista.js): entra desde el lado y se va solo */

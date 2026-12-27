@@ -28,7 +28,7 @@ function zmSuceso(e){
 function zmTexto(p,s){
   const q=p.q;
   if(s.modo==="mano")return[s.calla?"Ruido":"Bomba",q.u?s.calla?"Se oye en toda la cuadra":"Subiendo":s.calla?"En silencio":"Se está devolviendo",q.u?s.calla?"El ruido las llama. Suelta E para parar":"No sueltes E":"Mantén E para seguir"];
-  if(s.modo==="presion"){const n=Math.min(10,Math.floor(q.v*10));return["Presión",zmCero(n,10),q.v>=ZMO_.presion.bota?q.v>0.82?"¡Bota presión ya!":"Ya se puede botar":"Deja que suba. Todavía no la botes"];}
+  if(s.modo==="presion"){const n=Math.min(10,Math.floor(q.v*10));return["Presión",zmCero(n,10),q.v>=ZMO_.presion.bota?q.v>0.82?"¡Bota la presión ya, con E!":"Bota la presión con E":"Espera a que suba para botarla con E"];}
   if(s.modo==="fusible")return["Luz",q.f?"Cortada: se está entibiando":"Enfriando",q.f?"Sube el automático en el tablero de luz":"No te alejes hasta que enfríe"];
   const n=ZMO_.gira.rumbos/2;return["Señal",zmCero(q.s,n),q.s===n?"Se oye limpio. No la toques y cuídala":"Gira la antena con E, de a poco"];
 }
