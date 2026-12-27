@@ -41,16 +41,20 @@ function cortePar(D){
 }
 // las correas de máscaras y antiparras se hicieron para el casco macizo, más grande: por detrás se cierran al pelo nuevo (P). Con gorro o capucha no: ahí es el pelo el que se aprieta
 function corteCorreas(g,encima,O,P,u,viejo){
-  const A=g.attributes.position.array,NA=36,NB=18,cas=(x,y,z,r)=>[((Math.atan2(x,z)/6.2832+0.5)*NA|0)%NA,clamp((Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,0,NB-1)],pel=new Float32Array(NA*NB),cor=new Float32Array(NA*NB).fill(9),E=[];
+  const A=g.attributes.position.array,NA=72,NB=36,cas=(x,y,z,r)=>[((Math.atan2(x,z)/6.2832+0.5)*NA|0)%NA,clamp((Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,0,NB-1)],pel=new Float32Array(NA*NB),cor=new Float32Array(NA*NB).fill(9),E=[];
   const mete=(B,i)=>{const x=B[i*3]-O.x,y=B[i*3+1]-O.y,z=B[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6;return [cas(x,y,z,r),r,x,y,z];};
   for(let i=0;i<P.length/3;i++){const [[a,b],r]=mete(P,i);pel[a+b*NA]=Math.max(pel[a+b*NA],r);}
-  for(let i=0;i<CABEZA.d.nv;i++){if(CABEZA.d.tipo[i])continue;const [[a,b],r]=mete(A,u.desde+i);pel[a+b*NA]=Math.max(pel[a+b*NA],r);}
+  for(let i=0;i<CABEZA.d.nv;i++){if(CABEZA.d.tipo[i])continue;const [[a,b],r,x,y]=mete(A,u.desde+i);if(Math.abs(x)>0.074&&y>-0.02&&y<0.02)continue;pel[a+b*NA]=Math.max(pel[a+b*NA],r);} // sin la punta de las orejas: por ellas la correa quedaba en el aire, como un asa
   for(const i of encima){if(i>=u.desde||i<viejo)continue;const q=mete(A,i),[[a,b],r]=q;cor[a+b*NA]=Math.min(cor[a+b*NA],r);E.push([i,q]);}
   // un cintillo da la vuelta entera: ese se cierra también por delante, que quedaba como aureola
   const R=_trajePartes(g),aro=new Map();for(const [i] of E){const k=R(i),q=aro.get(k)||aro.set(k,[9,9,9,-9,-9,-9]).get(k);for(let e=0;e<3;e++){q[e]=Math.min(q[e],A[i*3+e]);q[e+3]=Math.max(q[e+3],A[i*3+e]);}}
   const cierra=i=>{const q=aro.get(R(i));return q[3]-q[0]>0.13&&q[5]-q[2]>0.18&&q[4]-q[1]<0.058&&q[2]<-0.08;};
   const vec=(T,a,b,f,ini)=>{let m=ini;for(let e=-1;e<2;e++)for(let c=-1;c<2;c++){const y=b+c;if(y>=0&&y<NB)m=f(m,T[(a+e+NA)%NA+y*NA]);}return m;};
-  for(const [i,[[a,b],r,x,y,z]] of E){const p=vec(pel,a,b,Math.max,0),c=vec(cor,a,b,Math.min,9),d=Math.min(0.04,Math.max(0,c-p-0.001))*(cierra(i)?1:_ctxS(-0.05,-0.005,z));if(d<=0)continue;const f=(r-d)/r;A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
+  const nuca=i=>{const q=aro.get(R(i));return q[4]-q[1]<0.045&&q[3]-q[0]>0.08;}; // la correa de abajo: angosta y de lado a lado
+  // cuánto entra cada casilla, y la correa sigue el promedio de las vecinas: así no se quiebra. La bufanda y el cuello no se tocan
+  const en=new Float32Array(NA*NB).fill(-1);for(const [,[[a,b]]] of E){const k=a+b*NA;if(en[k]<0){const p=vec(pel,a,b,Math.max,0);en[k]=p?clamp(vec(cor,a,b,Math.min,9)-p-0.001,0,0.04):0;}}
+  for(const [i,[[a,b],r,x,y,z]] of E){let m=0,t=0;for(let e=-3;e<4;e++)for(let c=-3;c<4;c++){const q=b+c;if(q<0||q>=NB)continue;const v=en[(a+e+NA)%NA+q*NA];if(v<0)continue;const w=Math.exp(-(e*e+c*c)/4);m+=v*w;t+=w;}
+    const d=m/(t||1)*(cierra(i)?1:_ctxS(-0.075,-0.03,z)*(nuca(i)?1:_ctxS(-0.085,-0.05,y)));if(d<=0)continue;const f=(r-d)/r;A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
 }
 // gorros, cascos y cintillos: donde el borde se metía en la frente la piel lo recortaba a pedazos. Se saca afuera, y lo que estaba más adentro queda más adentro: así conserva su grosor
 function corteGorro(g,encima,O,u){
