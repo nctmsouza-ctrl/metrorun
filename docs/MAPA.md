@@ -557,9 +557,9 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 _las que van juntas cuando no se sabe el rubro del local_
 `LET_RUBRO:5` `LET_FAMILIA:12` `LET_FIJAS:14` `LET_PUESTAS:15` `letLista:17` `avisoPone:26` `LET_ESTILO:50` `letForma:52` `letrasPone:60`
 
-## js/mundo/marquesinas.js — 9 KB, 72 líneas
+## js/mundo/marquesinas.js — 6 KB, 53 líneas
 _un toldo o alero que ya trae el edificio (medidas del edificio): ahí no va otro techo_
-`MARQ:5` `marqToldo:7` `marqLetrero:9` `marquesinas:11` `marqCabe:25` `marqAbierto:32` `marqChoca:33` `MARQ_GRIS:38` `marqViga:40` `marqLosa:41` `marqZinc:60`
+`MARQ:5` `marqToldo:7` `marqLetrero:9` `marquesinas:11` `marqCabe:25` `marqAbierto:32` `marqChoca:33` `MARQ_ZINC:38` `marqViga:40` `marqZinc:41`
 
 ## js/mundo/vitrinas.js — 10 KB, 71 líneas
 _[palabras por renglón, letra, fondo, tinta, dibujo]_
