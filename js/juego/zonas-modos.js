@@ -7,6 +7,9 @@
    Corre igual jugando solo y en el servidor. Lo que se ve, en zonas-modos-vista.js. Script clásico: va después de piezas.js. */
 "use strict";
 const ZMO_=ZON_.modos;
+// lo que hay al lado de lo que se defiende y no se mueve (junto: la antena, la bomba, la mesa): choca igual jugando solo y en el servidor. a, b: metros a la derecha y al frente del mueble
+const zmJunto=s=>{const {a,b}=s.junto,c=Math.cos(s.giro),n=Math.sin(s.giro);return[s.x+a*c+b*n,s.z-a*n+b*c];};
+for(const z in ZON_.misiones)for(const M of ZON_.misiones[z])for(const s of M.pasos)if(s.junto){const [x,w]=zmJunto(s),[an,al,fo]=s.junto.caja,de=Math.abs(Math.sin(s.giro))>0.7;addBox(x,s.y,w,de?fo:an,al,de?an:fo,"b");}
 const zmSenal=q=>{const n=ZMO_.gira.rumbos,d=Math.abs(q.v-q.m);return n/2-Math.min(d,n-d);};
 function zmParte(p,s){
   p.manos.clear();p.q=null;if(!s.modo)return;

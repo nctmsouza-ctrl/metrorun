@@ -38,6 +38,7 @@ function updModos(dt,t){
   // mantener la tecla: al soltarla, o al alejarse, se avisa
   if(M&&(paused||useCur!==M||!(keys.KeyE||gpPrev[12]))){ZMV.mano=null;zonaHace("suelta");}
   for(const k in ZMV.g){const o=ZMV.g[k],mia=!!s&&k===p.m+":"+p.paso;o.g.visible=mia;if(mia)o.luz.visible=va&&p.q.f&&t%0.4<0.2;}
+  updCosasZona(dt,p);
   const cerca=va&&!st.pm&&!red.duelo&&Math.hypot(st.x-s.x,st.z-s.z)<s.r+6,z=p.z,D=z&&PZA_.lista[z.id],frio=!!(D&&D.fria&&z.e)&&!st.pm;
   if(ZMV.el.hidden===(cerca||frio))ZMV.el.hidden=!(cerca||frio);
   if(cerca){

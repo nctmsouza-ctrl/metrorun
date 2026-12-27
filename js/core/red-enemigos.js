@@ -28,7 +28,7 @@ function redServidor(){
 }
 const red2=v=>Math.round((v||0)*100)/100;
 function redMundoNuevo(g){
-  return {sud:{},t0:performance.now(),mis:misionesNuevas(g),alijo:alijoNuevo(g&&g.alijo),puertas:puertasNuevas(),enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],duelo:false,balas:[],
+  return {sud:{},t0:performance.now(),mis:misionesNuevas(g),alijo:alijoNuevo(g&&g.alijo),puertas:puertasNuevas(),enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],duele:[],duelo:false,balas:[],
     camps:CAMPS.map(c=>({...c,active:false,slots:[],alertT:0,patrolIndex:0,patrolWait:0,targetCount:c.baseCount}))};
 }
 // ejecuta fn con los enemigos, focos, ruidos, ataques y jugadores de esa sala puestos en las listas globales
@@ -64,6 +64,7 @@ function redZonasVer(w,j){
 // un paso de dt segundos de los enemigos de una sala
 function redPasoEnemigos(w,js,dt){
   redEnMundo(w,js,()=>{
+    danoRecuerda();
     const porId=new Map(enemies.map(e=>[e.id,e]));
     for(const j of js){
       j.st.invuln-=dt;
@@ -171,8 +172,9 @@ function redVida(hp,caidas){
   ZR.hp=st.hp=hp;
   ZR.caidas=caidas;
 }
-// parte del estado del servidor que habla de enemigos: z posiciones · x ataques · d muertes · s tiros de otros · h mi vida
+// parte del estado del servidor que habla de enemigos: z posiciones · x ataques · d muertes · s tiros de otros · h mi vida · le golpes que alguien recibió
 function redEnemigosEstado(m){
+  danoRecibe(m.le||[]);
   if(m.h){redVida(m.h[0],m.h[1]);infeccionRecibe(m.h);}
   const ahora=performance.now()/1000,t=m.k*FIX;
   if(m.z){

@@ -40,6 +40,7 @@ El refugio, los rescates, la intro, las cinco misiones y las cacerías están **
 - **Tambor de bencina:** se bombea manteniendo E; si nadie bombea, se devuelve.
 - **Repetidora:** se gira la antena hasta que la estática se limpia; el viento la corre.
 - **Caja de sueros:** afuera del frío dura 110 s; si llega fría, trae remedios de más. **Radio:** suena mientras se carga y las llama. **Purificador:** quien va a 7 m respira sin gastar filtro.
+- **Lo que se nombra está ahí** (2026-12-27, por jugar; `js/juego/zonas-cosas.js`, campo `junto` del paso en `config-piezas.js`): la antena gira un rumbo con cada E, la manivela de la bomba da vueltas mientras se mantiene E y la aguja del esterilizador, sobre su mesa (`sobre`), sube al rojo y bota vapor. Están siempre en su lugar y chocan; `caja` es lo que ocupan.
 
 Atajos, no guardan: `taller-generador`, `taller-caja`, `enfermeria-presion`, `enfermeria-luz`, `tren-bomba`, `tren-antena`. De a dos: `tests/red-modos.js`.
 
