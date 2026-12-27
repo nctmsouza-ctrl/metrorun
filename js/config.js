@@ -543,6 +543,9 @@ const CONFIG = {
           ["Arriba del todo, donde guardan los insumos. Por las comidas se llega a la otra parte de la escala.", "Si la escala se corta antes del final, busquen en ese piso por dónde se cayó el techo. Por ahí se sube."]],
         yaVista: ["Ya saben dónde está la doctora: en lo alto de City Point. Vuelvan por ella."],
         busca: ["Pregunten por ella en la farmacia de Chacabuco, al norponiente.", "Se fue a ver a unos heridos al Teatro, a los camarines.", "Buscaba vendas en City Point, en las consultas de encima de las tiendas.", "Está en el último piso de City Point con un herido, donde guardan los insumos."],
+        // por dónde se entra a cada lugar de los de arriba: [x, y, z], ahí lo marca el mapa · cerca: lo que se dice estando a menos de 32 m
+        hacia: [[-9.6, 0.15, -161.6], [66, 0.2, -175.8], [-13.2, 0.15, -107.5], [-20, 0.15, -111.5]],
+        cerca: ["Entren a la farmacia y miren el mesón. La doctora dejó algo escrito.", "Entren al Teatro por el costado, hasta los camarines.", "Busquen la escala que sube a las consultas. Tiene un papel pegado.", "Suban por el patio de comidas hasta el último piso."],
         // las que viven en el camino: [criatura, x, y, z, desde cuántos jugadores]
         guardia: [["atrasado", -9, 0.15, -156.5], ["apretados", -2, 0.15, -166], ["atrasado", 52, 0.2, -188], ["apretados", 66, 0.2, -188.4], ["atrasado", 62, 0.2, -194.4, 2],
           // City Point: su propio escuadrón (js/juego/pesadillas-citypoint.js), de a poco y cada vez más junto mientras se sube
