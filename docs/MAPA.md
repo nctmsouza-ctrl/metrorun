@@ -1554,9 +1554,9 @@ _el cajón donde se enrolla y las dos guías_
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un _
 `GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:13` `CORTE:16` `porHueso:28` `RES:34` `busca:35` `mallaJefe:46` `hiere:50` `da:56` `jefeHiere:77` `dobla:80` `tres:93` `pose:102` `jefeDobla:111` `corteDe:120` `vivo:121` `suelta:127` `mocho:143` `trozoHuesos:144` `muere:150` `mochoCaido:157` `pedazos:164` `trozoPaso:172` `upd:180`
 
-## js/juego/fierro-sangre.js — 6 KB, 70 líneas
+## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
-`FIERRO:6` `ruido:12` `copia:15` `tri:25` `prepara:37` `pinta:45` `pega:50` `upd:51` `toca:59`
+`FIERRO:6` `ruido:12` `copia:15` `tri:25` `prepara:37` `pinta:45` `pega:51` `upd:52` `toca:60`
 
 ## js/juego/pegada-vista.js — 2 KB, 33 líneas
 _la suya si está grabada (audio-eleven.js); si no, una común con el tono de cada criatura_
