@@ -243,6 +243,8 @@ void main(){vec3 fg=pow(max(fogC,vec3(0.)),vec3(.4545));vec3 V=normalize(vWp-cam
  vec3 ci=mix(fg*.55,fg*(1.+1.1*smoothstep(.3,.75,nu)),smoothstep(-.02,.14,rf.y+.05*n2(rf.xz*9.)));float fr=.13+.62*pow(1.-clamp(-dot(V,n),0.,1.),5.);
  float rot=0.;if(h1(sd*5.3+pn*2.9)>.8){vec2 q=vec2(px2*1.12,vR.y)-vec2(.3+.5*h1(pn+sd*2.),.9+.6*h1(pn*3.+sd));float an=atan(q.y,q.x),rr=length(q),bo=.16+.2*h1(sd+pn*5.)+.1*sin(floor(an*2.6)*7.)+.05*sin(an*11.);rot=step(rr,bo);float gk=abs(fract(an*1.9+sd+.06*sin(rr*21.))-.5)*rr;c=mix(c,dl*.9,(1.-rot)*(1.-smoothstep(.0,.012,gk))*smoothstep(1.1,.3,rr)*.75);c=mix(c,dl,smoothstep(.02,.0,abs(rr-bo))*.6);}
  c=mix(c,ci,fr*(1.-rot));c=mix(c,vec3(.55,.5,.41)*dl*.8,su*(1.-rot));
+ // el vidrio va metido en el vano: sombra del dintel arriba y de los costados
+ c*=mix(.3,1.,smoothstep(.02,.34,(1.-vW.y)*H))*mix(.5,1.,smoothstep(0.,.16,min(vW.x,1.-vW.x)*W));
  float dist=length(vWp-camPos);c=nieMundo(cvLin(c),fogC,1.-exp(-fogD*fogD*dist*dist),fogD,vec4(vWp.xz,camPos.xz));gl_FragColor=vec4(c,1.);}`});
 // todos los edificios llevan texturas de fotos y desgaste (edificios-fotos.js)
 function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
