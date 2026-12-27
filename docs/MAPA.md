@@ -7,6 +7,9 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
+## js/core/fallas.js — 3 KB, 27 líneas
+`FALLAS:6` `fallaAvisa:7` `cuida:17`
+
 ## js/config.js — 150 KB, 1468 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
@@ -92,9 +95,9 @@ _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
 `CAPA_SOMBRA:5` `SOMBRAS:6` `sombrasFijas:8` `LEJOS:15` `sombraLejosCalidad:16` `sombraLejosToca:17`
 
-## js/core/preparar.js — 9 KB, 107 líneas
+## js/core/preparar.js — 10 KB, 108 líneas
 _abre el modelo n fuera del juego. Si no se puede, no pasa nada: glbGeometry lo abre como siempre_
-`PREP:7` `GLB_LISTO:12` `prepHilos:13` `glbAdelanta:26` `fotoAbre:33` `texturaSube:39` `prepReloj:41` `prepPaso:44` `programasQuedan:53` `conJugador:55` `PREP_MAPAS:60` `compila:62` `compilaTramos:69` `prepMalla:82` `prepara:84` `postProgramas:91` `mundoListo:97`
+`PREP:7` `GLB_LISTO:12` `prepHilos:13` `glbAdelanta:26` `fotoAbre:33` `texturaSube:40` `prepReloj:42` `prepPaso:45` `programasQuedan:54` `conJugador:56` `PREP_MAPAS:61` `compila:63` `compilaTramos:70` `prepMalla:83` `prepara:85` `postProgramas:92` `mundoListo:98`
 
 ## js/core/puerta.js — 5 KB, 51 líneas
 _ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de c_
@@ -981,9 +984,9 @@ _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: 
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioContesta:20` `radioAbrir:26` `radioLetras:36` `updRadio:40`
 
-## js/juego/ruben-radio.js — 23 KB, 252 líneas
+## js/juego/ruben-radio.js — 23 KB, 253 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:159` `rubenDice:163` `rubenRadioArmar:169` `rubenHolo:176` `rubenVoz:191` `rubenRadioNueva:195` `rubenSalida:211` `rubenAsigna:213` `rubenTorreLista:225` `rubenPiso:227` `rubenJefes:234` `rubenPaso:242`
+`RUBEN_GUION:8` `RUBEN_RADIO:159` `rubenDice:163` `rubenRadioArmar:169` `rubenHolo:176` `rubenVoz:191` `rubenRadioNueva:195` `rubenSalida:211` `rubenAsigna:213` `rubenTorreLista:226` `rubenPiso:228` `rubenJefes:235` `rubenPaso:243`
 
 ## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -1886,9 +1889,9 @@ _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el
 _las filas que faltan se ven apagadas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:24` `caja:33` `pieza:34` `piezaOtra:44` `dibujarBandeja:54` `ranura:67` `dibujar:78` `marcar:110` `DATOS:126` `DATOS_CH:127` `comparar:128` `fichar:146` `ayuda:173` `avisar:184` `pasar:188` `tomarTodo:201` `usar:208` `dejar:215` `ordenar:222` `tomar:223` `suelta:224` `girar:225` `poner:233` `arrastrar:266` `fabricar:314` `cursorEn:317` `mover:325` `aceptar:357` `FLECHAS:370` `mando:389`
 
-## js/core/bucle.js — 7 KB, 141 líneas
+## js/core/bucle.js — 9 KB, 142 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
-`saveSession:8` `openBackpack:21` `closeBackpack:31` `prepararRefugio:71` `frame:87`
+`saveSession:8` `openBackpack:21` `closeBackpack:31` `prepararRefugio:71` `CUADRO_MUNDO:88` `CUADRO_VISTA:89` `frame:90`
 
 ## js/juego/probador.js — 3 KB, 41 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

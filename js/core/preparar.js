@@ -36,7 +36,8 @@ async function fotoAbre(t,bytes,mime){
   const [b]=await Promise.all([createImageBitmap(blob,{premultiplyAlpha:"none",colorSpaceConversion:"none"}),new Promise((ok,mal)=>{im.onload=ok;im.onerror=()=>mal(new Error("imagen ilegible"));})]);
   t.image=b;t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null;t.image=im;b.close();};texturaSube(t);
 }
-function texturaSube(t){return SIN_DIBUJO?Promise.resolve():new Promise(ok=>{PREP.tx.push([t,ok]);prepReloj();});}
+// ya: pasa delante de las que esperan. Al entrar hay quinientas del mundo en la fila, a una por cuadro, y el cuerpo del jugador llegaba último
+function texturaSube(t,ya=false){return SIN_DIBUJO?Promise.resolve():new Promise(ok=>{const q=[t,ok,ya],i=ya?PREP.tx.findIndex(x=>!x[2]):-1;if(i<0)PREP.tx.push(q);else PREP.tx.splice(i,0,q);prepReloj();});}
 // con la pestaña escondida no hay cuadros: la cola sigue con un reloj
 function prepReloj(){if(PREP.reloj)return;const n=PREP.n;PREP.reloj=setTimeout(()=>{PREP.reloj=0;if(PREP.n===n)prepPaso();if(PREP.tx.length)prepReloj();},200);}
 // una vez por cuadro (bucle.js). Siempre entra al menos una; mientras nada se mueve en pantalla, más
@@ -81,10 +82,10 @@ const programas=(o,S=scene)=>SIN_DIBUJO?Promise.resolve():Promise.race([conJugad
 // malla suelta con esa geometría, solo para prepararla: el programa de una malla con huesos es otro
 function prepMalla(g,m){const o=new THREE.SkinnedMesh(g,m);o.receiveShadow=true;o.bind(new THREE.Skeleton((g.userData.huesos||[0]).map(()=>new THREE.Bone())),new THREE.Matrix4());return o;}
 // deja en la tarjeta las imágenes y los programas de o (grupo o malla, con o sin escena) para dibujarlo en S. Se cumple cuando ya no trabaría nada
-async function prepara(o,S=scene){
+async function prepara(o,S=scene,ya=false){
   if(SIN_DIBUJO)return;
   const T=new Set();o.traverse(m=>{for(const q of [].concat(m.material||[]))for(const k of PREP_MAPAS)if(q[k]?.image)T.add(q[k]);});
-  await Promise.all([...T].map(texturaSube));
+  await Promise.all([...T].map(t=>texturaSube(t,ya)));
   await programas(o,S);
 }
 // los del postproceso: sin esto los armaba el primer cuadro del menú
@@ -101,6 +102,6 @@ function mundoListo(){
   if(PRUEBA){PREP.mundo=2;return true;} // la escena de prueba es chica
   PREP.mundo=1;
   const P=conJugador(scene,postProgramas),T=new Set();scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k of PREP_MAPAS)if(m[k]?.image)T.add(m[k]);});
-  Promise.race([Promise.all([...P,...[...T].map(texturaSube)]).then(()=>compilaTramos(scene,f=>conJugador(scene,f))),espera_(30000)]).catch(e=>console.warn("mundo: "+e.message)).then(()=>{PREP.mundo=2;if($("continueBtn").hidden)introPrecarga();}); // sin partida guardada, lo que viene es la intro
+  Promise.race([Promise.all([...P,...[...T].map(t=>texturaSube(t))]).then(()=>compilaTramos(scene,f=>conJugador(scene,f))),espera_(30000)]).catch(e=>console.warn("mundo: "+e.message)).then(()=>{PREP.mundo=2;if($("continueBtn").hidden)introPrecarga();}); // sin partida guardada, lo que viene es la intro
   return false;
 }
