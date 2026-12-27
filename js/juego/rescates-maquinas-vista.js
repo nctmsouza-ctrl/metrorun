@@ -59,8 +59,8 @@ function maqSuena(dt,cerca){
 /* ---- lo que pasó ---- true si el suceso era de las máquinas */
 function maqSuceso(e){
   const C=RMQ_.lista[e.id],M=maqQ().maq,oye=(k,p,v)=>{const q=maqPunto(...p),n=v*clamp(1.2-Math.hypot(st.x-q.x,st.z-q.z)/70,0,1);if(n>0.03)sfx(k,{v:n,en:q});};
-  if(e.t==="maqprende"){oye("interact",C.boton,1);oye("compuerta",C.ruido,0.5);if(e.mio||!enRed)toast(e.id==="frio"?"SUENA LA CÁMARA · CUANDO ENTREN, CIERRA":"SUENAN LAS BOMBAS · VAN PARA ALLÁ","#ffe2a8");return true;}
-  if(e.t==="maqno"){if(e.mio||!enRed||misMio(e.j)===0)toast(e.id==="gente"?"HAY ALGUIEN DE LOS TUYOS ADENTRO":e.id==="vacia"?"TODAVÍA NO ENTRA NINGUNA":"SE RECALENTÓ · ESPERA UN POCO","#ffb347");return true;}
+  if(e.t==="maqprende"){oye("interact",C.boton,1);oye("compuerta",C.ruido,0.5);if(e.mio||!enRed)toast(e.id==="frio"?"SUENA LA CÁMARA · CUANDO ENTREN, CIERRA":"SUENAN LAS BOMBAS · VAN PARA ALLÁ","#ffe2a8",true);return true;}
+  if(e.t==="maqno"){if(e.mio||!enRed||misMio(e.j)===0)toast(e.id==="gente"?maqEsta(maqQ(),st.x,st.y,st.z)?"ESTÁS ADENTRO · SAL PRIMERO":"HAY ALGUIEN DE LOS TUYOS ADENTRO":e.id==="vacia"?"TODAVÍA NO ENTRA NINGUNA":"SE RECALENTÓ · ESPERA UN POCO","#ffb347",true);return true;}
   if(e.t==="maqcierra"){oye("compuerta",[16.2,49],1);toast(e.n===1?"UNA QUEDÓ ENCERRADA":e.n+" QUEDARON ENCERRADAS","#9dffc9",true);if(!enRed||e.xp)addXP(e.xp||RSC_.xpPresa*e.n);st.shake=Math.max(st.shake||0,Math.hypot(st.x-maqPunto(16.2,49).x,st.z-maqPunto(16.2,49).z)<6?0.25:0);return true;}
   return e.t==="maqcalla";
 }

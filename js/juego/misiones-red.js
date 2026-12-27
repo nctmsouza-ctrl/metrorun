@@ -56,7 +56,7 @@ function misionSuceso(m,e){
   if(m==="filtro"){filSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   const mio=e.j===red.id,q=e.q&&AVZ.C.accesos.find(c=>c.id===e.q);
   if(e.t==="juego"){if(mio)misionJuego(m,e);return;}
-  if(e.t==="no"){if(mio)m==="torre"?avzNo(e.por):toast(EV_NO[e.por],"#ffb347");return;}
+  if(e.t==="no"){if(mio)m==="torre"?avzNo(e.por):toast(EV_NO[e.por],"#ffb347",true);return;}
   if(e.t==="corta"&&mio&&MJ.g&&MJ.dueno===m)minijuegoCerrar();
   if(!mio&&["carga","falla","vano","corta","ahogo","deja"].includes(e.t))return; // esto solo le importa a quien le pasó
   if(e.t==="deja"){avzDejo();return;}
