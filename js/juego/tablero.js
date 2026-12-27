@@ -8,6 +8,7 @@ const TAB_=CONFIG.tablero,TAB_EV={x:(EQ_.hoyo.x0+EQ_.hoyo.x1)/2,z:(EQ_.hoyo.z0+E
 const tabFaltan=(c,A)=>Object.fromEntries(Object.entries(c).map(([id,n])=>[id,n-(A.stock[id]||0)]).filter(([,n])=>n>0));
 // aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista.js). Vacía si no cambia nada
 const tabJunto=(j,q,r)=>Math.hypot(j.x-q.x,j.z-q.z)<r;
+const tabA=l=>("a "+l).replace(/^a el /,"al "); // «al taller», «a la farmacia»
 const tabPm=()=>({x:RESC_PM.x,z:RESC_PM.z}); // lo que se hace en el refugio se marca en su entrada
 function tabTorre(A,m){
   const a=m.torre,C=AVZ_.torre,f=C.fusibles.length-avzHechos(a,C.fusibles),b=C.baterias.length-avzHechos(a,C.baterias),n=f+b,llevan=a.cargas?a.cargas.size:0,
@@ -41,21 +42,22 @@ function tabRescate(A,m,o){
 }
 const TAB_ZONA={enfermeria:"la enfermería",taller:"el taller",anden:"el tren",habitaciones:"las habitaciones"};
 function tabZona(A,m,z){
-  const L=ZON_.misiones[z],n=zonaNivel(A,z),M=zonaFalta(A,z,n),o=L[0].de,p=m.zona,va=p.m===z+":"+n,s=va?zonaPasoDe(p):null,N=OFI_[o].nombre;
+  const L=ZON_.misiones[z],n=zonaNivel(A,z),M=zonaFalta(A,z,n),o=L[0].de,p=m.zona,va=p.m===z+":"+n,s=va?zonaPasoDe(p):null,N=OFI_[o].nombre,en=s&&s.t==="aguanta"&&PZA_.lista[zonaMis(p.m).pasos[p.paso+1]?.pieza]?.lugares[0].en; // se prueba donde está la pieza que se trae después
   return{id:"z:"+z,de:N,nombre:M?M.nombre:"Mejorar "+TAB_ZONA[z],pide:M?M.pide:L[Math.min(n,L.length)-1]?.fin||L[0].fin,
     estado:!M?"hecha":!hayOficio(A,o)?"falta":va?"va":"hay",antes:o==="maquinista"?"Primero, «Último turno».":"Primero, rescatar a "+N+".",
     acepta:M&&!va?z+":"+n:"",donde:s?null:tabPm(), // con un paso en curso, sus puntos ya salen en el mapa (zonaMapa)
     ahora:()=>{
-      if(!va)return"Acepten la misión y miren el mapa.";
-      return!s?"Vuelvan donde "+N+", en PM-01.":s.t==="trae"?pzAhora(p):s.t==="junta"?"Junten lo que falta: "+s.que.filter(q=>!p.h[q.id]).map(q=>q.nombre.toLowerCase()).join(", ")+".":(p.on?"No lo dejen solo: ":"Falta ")+s.nombre.toLowerCase()+".";
+      if(!va)return"Acéptenla en el tablero de PM-01, o hablando con "+N+".";
+      return!s?"Vuelvan donde "+N+", en PM-01.":s.t==="trae"?pzAhora(p):s.t==="junta"?"Junten lo que falta: "+s.que.filter(q=>!p.h[q.id]).map(q=>q.nombre.toLowerCase()).join(", ")+".":p.on?s.como:"Vayan "+tabA(en)+". "+s.como;
     },
+    aca:j=>s&&s.t==="aguanta"&&tabJunto(j,s,TAB_.llego)?s.como:"",
     paga:()=>M?"+"+ZON_.xp+" XP y "+TAB_ZONA[z]+" de nivel "+(n+2)+": "+nombreDe(M.da):""};
 }
 // los encargos: cada uno en su lugar y a su manera (encargos.js)
 function tabEncargo(A,m,o){
   const N=OFI_[o].nombre,hay=hayOficio(A,o),q=hay?encDe(A,o):ENC_.lista[o][0],p=m.enca[o],va=!!(hay&&q&&p.k&&p.n===(A.enc[o]||0)),M=va?encMetas(p,q,o)[0]:hay&&q&&q.deja,listo=va&&(p.f===1||p.k.e===1);
   return{id:"e:"+o,de:N,nombre:q?q.txt:"Encargos de "+N,pide:hay&&q?q.pide:"",donde:M&&M.x!==undefined?{x:M.x,z:M.z}:null,estado:!hay?"falta":!q?"hecha":va&&encVa(p)?"va":"hay",antes:"Primero, rescatar a "+N+".",
-    ahora:()=>!q?"":listo?"Llévenle "+q.trae+" a "+N+", en PM-01."+(q.modo==="derrama"?" "+q.regla:""):q.regla,paga:()=>q?"+"+q.xp+" XP y "+nombreDe(q.da):""};
+    ahora:()=>!q?"":listo?"Llévenle "+q.trae+" a "+N+", en PM-01."+(q.cuida?" "+q.cuida:""):"Vayan "+tabA(q.deja.lugar)+". "+q.regla,aca:j=>va&&!listo&&(p.k.v||M&&M.x!==undefined&&tabJunto(j,M,TAB_.llego))?q.regla:"",paga:()=>q?"+"+q.xp+" XP y "+nombreDe(q.da):""};
 }
 function tabEstanque(A,m){
   const e=m.estanque;
@@ -107,7 +109,7 @@ function tabPend(A,m){
   const q=pendCual(A),n=A.pend?.length||0,va=!!q&&m.pend.id===q.id&&m.pend.f===1,L=q&&pendMetas(m.pend,q)[0];
   return{id:"pend",de:"Rubén",nombre:q?"Lo pendiente de "+q.nombre:"Lo pendiente",donde:L&&{x:L.x,z:L.z},pide:q?q.pide:"",
     estado:q?va?"va":"hay":n>=PEN_.lista.length?"hecha":"falta",antes:"Primero, rescatar a "+OFI_.medica.nombre+".",
-    ahora:()=>q?va?q.regla:"Busquen lo que dejó en "+q.deja.lugar+".":"",paga:()=>q?"+"+PEN_.xp+" XP y "+nombreDe(q.da):""};
+    ahora:()=>!q?"":!va?"Busquen "+q.la+" en "+q.deja.lugar+".":q.sinLugar?q.regla:"Lleven "+q.la+" "+tabA(q.iba.lugar)+". "+q.regla,aca:j=>va&&!q.sinLugar&&tabJunto(j,q.iba,TAB_.llego)?"Es por aquí. "+q.regla:"",paga:()=>q?"+"+PEN_.xp+" XP y "+nombreDe(q.da):""};
 }
 // en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Con la torre ganada siguen «Agua», «La línea», «El filtro prestado», «Último turno» y «Señal», y cada una aparece al cumplir la anterior: del tren no se sabe nada antes
 const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o)),L=[T];if(T.estado!=="hecha")return[R[0],T,...R.slice(1)];

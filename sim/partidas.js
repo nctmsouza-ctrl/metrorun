@@ -121,6 +121,12 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     if (!M.vocInfo(m.vocacion)) return 'Elige una vocación.';
     const sinOficio = M.esSobreviviente(m.vocacion), DUELO = { texto: 'Es un duelo: elige tu vocación.', oficio: 1 };
     if (m.duelo === true && sinOficio) return DUELO;
+    // quien creó una partida y se fue (recargó, o se le cortó más de un minuto) vuelve a la misma si adentro queda alguien: abrir otra los separaba, y lo que avanzaran no se guardaba
+    const suya = m.t === 'crear' && m.duelo !== true && !m.intro && !m.mision && !m.jefe && !m.calle && m.suya && typeof m.suya.llave === 'string' && salas.get(m.suya.codigo);
+    // si el corte todavía no se notó, su conexión vieja sigue ahí, muda (2 s): se reemplaza. Si habla, es otra ventana de la misma persona y abre la suya. Sin cupo, también
+    const vieja = suya && suya.jugadores.find(q => q.id === 1), otros = suya ? suya.jugadores.filter(q => q !== vieja).length : 0;
+    const regresa = otros > 0 && otros < M.CONFIG.jugador.maxJugadores && suya.duena === m.suya.llave && (!vieja || !!vieja.ausente || vieja.callado > 120);
+    if (regresa) { if (vieja) { salir(vieja); vieja.ws.terminate(); } m = { ...m, t: 'unirse' }; }
     let sala; const cupo = s => s.mundo.duelo ? M.CONFIG.duelo.jugadores : M.CONFIG.jugador.maxJugadores;
     if (m.t === 'crear') {
       if (fijo && salas.has(fijo.codigo) && salas.get(fijo.codigo).jugadores.every(q => q.ausente)) salas.get(fijo.codigo).jugadores.slice().forEach(salir); // el anfitrión empieza otra: la que quedó sin nadie suelta el código de la invitación
@@ -130,14 +136,14 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       else if (m.duelo !== true && m.hora >= 0 && m.hora < 24) sala.mundo.hora = m.hora; // ?hora= de quien la crea
       else if (m.duelo === true) M.dueloMundo(sala.mundo); // los jugadores se dañan entre ellos: js/core/red-duelo.js
     } else {
-      if (!codigo && salas.size > 1) return 'Hay varias salas abiertas: escribe el código.';
-      sala = codigo ? salas.get(codigo) : [...salas.values()][0];
+      if (!regresa && !codigo && salas.size > 1) return 'Hay varias salas abiertas: escribe el código.';
+      sala = regresa ? suya : codigo ? salas.get(codigo) : [...salas.values()][0];
       if (!sala) return codigo ? `No existe la sala ${codigo.slice(0, 8)}. Revisa el código.` : SIN_SALAS;
       if (sala.jugadores.length >= cupo(sala)) return `La sala ${sala.codigo} está llena (${cupo(sala)} de ${cupo(sala)}).`;
     }
     if (sala.mundo.duelo && sinOficio) return DUELO;
     let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
-    const p = M.redAparicion(lugar, sala.mundo.prueba ? (M.CONFIG[{ sudario: 'jefeSudario', tendido: 'jefeTendido', ahogado: 'jefeAhogado', zancuda: 'bestias', porton: 'bestias', bestias: 'bestias' }[sala.mundo.prueba] || 'jefeAriete']).pruebaEn : undefined), j = M.crearJugador(sala.ids++);
+    const p = M.redAparicion(lugar, sala.mundo.prueba ? (M.CONFIG[{ sudario: 'jefeSudario', tendido: 'jefeTendido', ahogado: 'jefeAhogado', zancuda: 'bestias', porton: 'bestias', bestias: 'bestias' }[sala.mundo.prueba] || 'jefeAriete']).pruebaEn : undefined), j = M.crearJugador(regresa ? 1 : sala.ids++); // 1: quien la creó
     Object.assign(j, { ws, llave: randomUUID(), ausente: 0, perdidos: [], sala, lugar, vocacion: M.vocInfo(m.vocacion).id, nombre: M.nombreLimpio(m.nombre), cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, llegaron: 0, volvio: 0, golpes: [], ruido: 0, tiros: [], golpeados: 0, zonas: [], zonasVistas: new Set(), arma: null, vistos: new Map(), caidas: 0, caida: null, ciclo: [0, 0, 0, 0, 0], arm: M.armGuardado(), curo: 0, usos: [], hace: [], du: M.dueloNuevo() });
     j.prog.voc = j.vocacion; // a cada vocación se le da mejor un minijuego
     // nivel de su personaje: decide su vida máxima y la XP que recibe. En el duelo todos van en nivel 1
@@ -168,6 +174,8 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     if (m.t === 'crear' && m.intro && !process.env.SIN_INTRO && !sala.mundo.duelo && !sala.mundo.prueba && !m.mision) M.introAbre(I);
     if (I.fase === M.INT_F.espera) { const q = M.introLugar(lugar); Object.assign(j.st, { x: q.x, y: q.y, z: q.z, face: q.giro, pm: false }); j.cam.yaw = q.giro; }
     else if (I.fue) M.pmPoner(j.st, M.PMR.pasos[0].a);
+    if (regresa && m.guardado && m.guardado.pm) M.pmPoner(j.st, M.PMR.pasos[0].a);
+    if (j.id === 1 && !sala.mundo.duelo && !sala.mundo.prueba && !sala.ensayo) sala.duena = j.llave;
     sala.jugadores.push(j);
     if (sala.mundo.duelo) medir(ws);
     salas.set(sala.codigo, sala);
@@ -354,7 +362,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         if (typeof m.a === 'string' && m.a !== j.arma && Object.hasOwn(mundo.ARMAS, m.a)) { j.arma = m.a; lista(j.sala); }
         if (Number.isInteger(m.w) && trajeDe(mundo, j, m.w) !== j.traje) { j.traje = trajeDe(mundo, j, m.w); lista(j.sala); }
         if (typeof m.o === 'string' && j.st.pm && !du && mundo.trajeCambia(j.prog, m.o)) { j.vocacion = j.prog.voc; j.traje = 1; mundo.habLimpia(j); lista(j.sala); } // se puso otro traje: solo en el refugio. Su ropa y su color llegan con el próximo m.w
-        if (m.b > 0 && !j.caida && performance.now() - j.curo > 900) { j.curo = performance.now(); j.st.hp = Math.min(mundo.hpMax(j.prog), j.st.hp + Math.min(80, m.b)); }
+        if (m.b > 0 && !j.caida && performance.now() - j.curo > mundo.CONFIG.red.curaMs) { j.curo = performance.now(); j.st.hp = Math.min(mundo.hpMax(j.prog), j.st.hp + Math.min(80, m.b)); }
         while (j.cola.length > MAX_COLA) j.ack = j.cola.shift()[0];
         return;
       }

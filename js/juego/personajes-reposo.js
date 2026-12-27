@@ -46,6 +46,7 @@ function reposoVive(s,hv,K,A){
     L.tM=repEntre(REP_.mira);L.tx=(A.mira||0)*0.5+(Math.random()*2-1)*REP_.gira;L.ty=(Math.random()-0.6)*0.16;L.ve=K!==CUERPO&&Math.random()<REP_.atiende;
     if(cine){L.tx=(A.mira||0)+0.35*Math.sin(K.animT*0.45);L.ty=0;L.ve=false;L.tM=0.1;}
   }
+  const al=CARAL.de===K&&CARAL.k>0.3&&!cine;if(al)L.ve=true; // a quien se le para al frente no le quita la vista (caraLuz, piel-ojos.js)
   let tx=L.tx,ty=L.ty;if(s.aimT>0&&!cine){tx=ty=0;L.ve=false;} // apuntando no pasea la vista
   if(L.ve&&K.player.parent===CUERPO.player.parent){const p=K.player.position,dx=st.x-p.x,dz=st.z-p.z,d=Math.hypot(dx,dz);
     if(d<REP_.cerca&&d>0.4&&Math.abs(st.y-p.y)<1.5){const g=giroCorto(Math.atan2(-dx,-dz)-s.face);if(Math.abs(g)<1.5){tx=clamp(g,-1.05,1.05);ty=0.02;}}}
