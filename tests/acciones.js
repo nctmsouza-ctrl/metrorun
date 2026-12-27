@@ -103,6 +103,13 @@ const path = require("path"), { chromium } = require("playwright");
         for (let i = 0; i < n; i++) { paso(K, s, 0); K.player.updateMatrixWorld(true); const m = K.armL.wr.getWorldPosition(v1); lejos = Math.max(lejos, m.distanceTo(de)); salto = Math.max(salto, m.distanceTo(a) / dt); a.copy(m); mueve = Math.max(mueve, K.head.getWorldPosition(v2).distanceTo(h0)); patina = Math.max(patina, K.legL.an.getWorldPosition(v2).distanceTo(pie)); boca = Math.min(boca, K.armaG.localToWorld(v2.set(0, 0, -ARMAS3D.INFO.fusil.boca)).y); }
         D[voc + "." + id] = [r2(lejos), r2(salto), r2(mueve), r2(patina), r2(boca)]; if (!(lejos > 0.2 && salto < 17 && mueve > 0.04 && patina < 0.12 && boca > 0 && !K.hag && a.distanceTo(de) < 0.08 && !(K.hagTrae && K.hagTrae.visible))) { mal++; D[voc + "." + id].push("MAL"); } S.remove(K.player); }
       ok("habilidades.cuerpoEntero", !mal, D); }
+    { const D = {}; let mal = 0; // fusil: al trotar no apunta al suelo; al partir a fondo sube de a poco; al frenar no queda parado sobre la cabeza ni el cuerpo cae arrodillado
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), sube = () => Math.asin(v1.set(0, 0, -1).applyQuaternion(K.armaG.getWorldQuaternion(q1)).y), alto = () => K.hips.getWorldPosition(v2).y - s.y; let v = 0, trota = 9, gira = 0, frena = -9, baja = 0;
+        for (let i = 0; i < 60; i++) paso(K, s, 0); const h0 = alto(), va = hasta => { const q = v < hasta ? 25 : -24; s.acc = Math.abs(v - hasta) < 0.3 ? 0 : q; v = s.acc ? v + q * dt : hasta; paso(K, s, -v, null, { ix: 0, iz: hasta ? 1 : 0 }); };
+        for (let i = 0; i < 240; i++) { va(5.2); if (i > 120) trota = Math.min(trota, sube()); } let a = sube(); for (let i = 0; i < 180; i++) { va(9); const b = sube(); gira = Math.max(gira, (b - a) / dt); a = b; }
+        for (let i = 0; i < 90; i++) { va(0); frena = Math.max(frena, sube()); baja = Math.max(baja, h0 - alto()); }
+        D[voc] = [r2(trota), r2(gira), r2(frena), r2(baja)]; if (!(trota > -0.55 && gira < 14 && frena < 1.15 && baja < 0.17)) mal++; S.remove(K.player); }
+      ok("carrera.armaYFrenada", !mal, D); }
     return R;
   });
   let mal = errs.length; for (const k in r) { console.log(r[k][0] ? "✔" : "✗", "acciones." + k, JSON.stringify(r[k][1])); if (!r[k][0]) mal++; } if (errs.length) console.log([...new Set(errs)].join("\n"));

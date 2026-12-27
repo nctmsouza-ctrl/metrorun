@@ -63,9 +63,13 @@ function cpVentanal(s,c,a0,a1,y0,y1,paso,tr){const F=pySal(s,c),C=CPC;F(a0,a1,y0
 function cpAcceso(s,c,a0,a1,y0,y1,d0,d1){const F=pySal(s,c),C=CPC,h=y0+2.35;if(d0-a0>0.3)cpVentanal(s,c,a0,d0,y0,y1,1.25,[h]);if(a1-d1>0.3)cpVentanal(s,c,d1,a1,y0,y1,1.25,[h]);
   for(const a of [d0-0.04,d1-0.04])F(a,a+0.08,y0,y1,-0.22,-0.06,"met",C.oscuro);F(d0,d1,h,h+0.08,-0.22,-0.06,"met",C.oscuro);F(d0,d1,h+0.08,y1,-0.16,-0.145,"glass",C.vidrio,true);
   for(const a of [d0+0.06,d1-0.1])F(a,a+0.04,y0+0.02,h,-1.05,-0.2,"glass",C.vidrio);}
-// letrero sin marca: cuerpo de color con su canto, y trazos simples
-function cpLetra(s,c,a,y,w,h,col,col2){const F=pySal(s,c),n=Math.max(3,Math.round(w/(h*1.05))),p=w/n;for(let i=0;i<n;i++){const k=i*7%5,cc=col2&&i>=n*0.38?col2:col;
-  F(a+p*i,a+p*i+p*0.2,y,y+h,0.03,0.12,"lac",cc);if(k!==1)F(a+p*i,a+p*i+p*0.72,y+(k<3?h*0.8:0),y+(k<3?h:h*0.2),0.03,0.12,"lac",cc);if(k>1)F(a+p*i+p*0.52,a+p*i+p*0.72,y,y+h*(k===2?1:0.6),0.03,0.12,"lac",cc);}}
+/* letras de volumen, sin marca: solo el rubro (PAN, ROPA, OPTICA). Las formas y el armado están en letreros.js */
+const CP_RUBROS=["PAN","GAS","ROPA","CAFE","BAZAR","LANAS","HOGAR","TELAS","LIBROS","FRUTAS","TORTAS","MUEBLES","CALZADO","ZAPATOS","LIBRERIA","JUGUETES","REPUESTOS","PANADERIA","ABARROTES","PASTELERIA","FERRETERIA","PELUQUERIA","LAVANDERIA"],CP_SALUD=["LAB","VIDA","SALUD","OPTICA","DENTAL","MEDICOS","CLINICA","CONSULTA","FARMACIA","URGENCIA","LABORATORIO"];
+function cpLetra(s,c,a,y,w,h,col,col2,L=CP_RUBROS,rubro){
+  // visto desde afuera, la derecha crece con a en las caras sur y oriente, y al revés en las otras
+  const rev=s==="n"||s==="w",o=s==="n"||s==="e"?1:-1;if(SIN_DIBUJO)return;const m=a+w/2,[X,Z]=s==="e"||s==="w"?[c+25,12-m]:[m+25,12-c];letAnota(X,Z,letrasPone(Math.round(a*37+c*91+y*13),w,h,col,col2,letLista(X,Z,L,rubro),(x,v,d)=>{const q=rev?a+w-x:a+x;return s==="e"||s==="w"?pyP3(c+o*d,y+v,q):pyP3(q,y+v,c+o*d);}),L);
+}
+const cpLetraSalud=(s,c,a,y,w,h,col,col2)=>cpLetra(s,c,a,y,w,h,col,col2,CP_SALUD);
 function cpDisco(s,c,a,y,r,col,d){const o=s==="n"||s==="e"?d:-d,P=t=>s==="e"||s==="w"?pyP3(c+o,y+Math.sin(t)*r,a+Math.cos(t)*r):pyP3(a+Math.cos(t)*r,y+Math.sin(t)*r,c+o),q=s==="e"||s==="w"?pyP3(c+o,y,a):pyP3(a,y,c+o),t=Math.PI/10;
   for(let i=0;i<20;i+=2)lq("lac",q,P(i*t),P((i+1)*t),P((i+2)*t),col);}
 function cpPlaca(){const C=CPC,E=CP_E,A=CP_A,B=CP_B,P=CP_P,top=CP_PAR,y1=CP_F[1],y2=CP_F[2];
