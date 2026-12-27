@@ -74,7 +74,7 @@ function dotacion(){
 function cicloSalir(){
   const a=ciclo.aire;
   a.aliento=false;a.medio=0;ciclo.comp.clear();
-  dotacion();salidaCompuerta(); // antes de anotar con qué se sale
+  dotacion(); // antes de anotar con qué se sale
   ciclo.salida=nuevaSalida();ciclo.aviso=ciclo.nivel=0;RUBAT.aire=null; // salida nueva: Rubén puede volver a retar
   cicloGuardar();
 }

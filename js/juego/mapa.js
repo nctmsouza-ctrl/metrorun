@@ -118,7 +118,9 @@ bmCv.height=h;
   const avisos=q=>{rescMapa(q,bmX,bmZ,true);calMapa(q,bmX,bmZ,true);tableroMapa(q,bmX,bmZ,true);comMapa(q,bmX,bmZ);};
   c.font=letra(13,600);
   // los de las misiones van siempre: una pasada en falso anota dónde caen y los lugares se acomodan alrededor
-  avisos(new Proxy({},{get:(o,k)=>k==="fillText"?(t,x,z)=>{const w=c.measureText(t).width+8*dpr;puestos.push([x-w/2,z-12*dpr,x+w/2,z+4*dpr]);}:k==="measureText"?t=>c.measureText(t):k in o?o[k]:()=>{},set:(o,k,v)=>{o[k]=v;return true;}}));
+  // si dos avisos se montan, el segundo se corre un renglón (corre: cuánto, por rótulo)
+  const corre=new Map();
+  avisos(new Proxy({},{get:(o,k)=>k==="fillText"?(t,x,z)=>{const w=c.measureText(t).width+8*dpr,d=[0,-17,-34,17,34].find(d=>cabe(x,z+(d-4)*dpr,w,16*dpr))||0;corre.set(t+x+"|"+z,d*dpr);}:k==="measureText"?t=>c.measureText(t):k in o?o[k]:()=>{},set:(o,k,v)=>{o[k]=v;return true;}}));
   for(const l of MAIPU_MAP.landmarks){
     const [x,z]=punto(l),w=c.measureText(l.name).width+8*dpr,dz=[-14,16].find(d=>cabe(x,z+d*dpr,w,15*dpr));
     if(dz)rotulos.push([l.name,x,z+(dz+4.5)*dpr]);
@@ -132,7 +134,8 @@ bmCv.height=h;
   for(const l of MAIPU_MAP.landmarks){const [x,z]=punto(l);c.fillStyle=MAPA.ocre;c.beginPath();c.arc(x,z,(l.id==="metro-pm01"?6:3.5)*dpr,0,6.283);c.fill();}
   c.fillStyle=MAPA.papel;for(const [t,x,z] of rotulos){c.strokeText(t,x,z);c.fillText(t,x,z);}
   c.lineWidth=3;
-  avisos(c);c.lineWidth=1;
+  const pon=k=>(t,x,z)=>c[k](t,x,z+(corre.get(t+x+"|"+z)||0));
+  avisos(new Proxy(c,{get:(o,k)=>k==="fillText"||k==="strokeText"?pon(k):typeof o[k]==="function"?o[k].bind(o):o[k],set:(o,k,v)=>{o[k]=v;return true;}}));c.lineWidth=1;
   c.save();
   c.translate(bmX(st.x),bmZ(st.z));
   c.rotate(-st.face+Math.PI);
