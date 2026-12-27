@@ -82,8 +82,8 @@ function sueloReparte(i,p){
   // al mundo
   const O=c.m,a=O.giro,co=Math.cos(a),se=Math.sin(a),X=(x,z)=>O.x+x*co+z*se,Z=(x,z)=>O.z-x*se+z*co;
   const libre=(x,z)=>{const u=X(x,z),v=Z(x,z);return !qBoxes(u-0.1,u+0.1,v-0.1,v+0.1).some(q=>q.x0<u+0.1&&q.x1>u-0.1&&q.z0<v+0.1&&q.z1>v-0.1&&q.y1>O.y+0.03&&q.y0<O.y+0.5);};
-  const [,ax,bx,,z1]=R[R.length-1];let x=ax,fz=z1+0.24;
-  for(const k of suelo){const s=caja[k];for(let j=0;j<8;j++){if(x>ax&&x+s.x>bx+0.3){x=ax+0.1;fz+=0.24;}if(libre(x+s.x/2,fz+s.z/2))break;x+=0.25;}pone(k,x+s.x/2,0.005,fz+s.z/2+azar()*0.06,(azar()-0.5)*0.7);x+=s.x+0.1;}
+  const [,ax,bx,,z1]=R[R.length-1];const ini=nd?0.5-SUE.muebles[c.m.mueble].mide[0]:ax,fin=bx+(nd?0.9:0.3);let x=ini,fz=z1+0.24; // con el dato, a la derecha del farol y del cartón (datoMarca)
+  for(const k of suelo){const s=caja[k];for(let j=0;j<8;j++){if(x>ini&&x+s.x>fin){x=ini+0.1;fz+=0.24;}if(libre(x+s.x/2,fz+s.z/2))break;x+=0.25;}pone(k,x+s.x/2,0.005,fz+s.z/2+azar()*0.06,(azar()-0.5)*0.7);x+=s.x+0.1;}
   return L.map(q=>{const x=X(q.x,q.z),z=Z(q.x,q.z);return{m:new THREE.Matrix4().makeRotationY(a+q.g).setPosition(x,O.y+q.y,z),x,y:O.y+q.y+q.alto/2,z};});
 }
 const sueloQueda=(i,p,k)=>p.L[k][2]>0&&!((SUV.espera.get(i+":"+p.g+":"+k)||0)>performance.now());

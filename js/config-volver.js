@@ -17,8 +17,10 @@ CONFIG.volver={
   cierre:{ dura:24, dato:4.6, marcas:3, cerca:5 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva
   // quién espera en la compuerta al volver (js/juego/recibe-vista.js): se turnan los que ya viven en la base
   recibe:{
-    sitio:[58.1,-75.6], farol:[58.4,-6.85,-75.05], // [x, z] donde se para, a la vista del que llega · el farol a su lado, siempre prendido
+    sitio:[58.1,-75.6], sitio2:[57.05,-75.35], farol:[58.4,-6.85,-75.05], // [x, z] donde se para, a la vista del que llega, y el segundo si se subió de nivel · el farol a su lado, siempre prendido
     espera:13, habla:0.5, saluda:2.4, lejos:5, vel:1.25, // s que se queda · a los cuántos habla · s que dura la mano en alto · si te alejas estos m, vuelve antes a lo suyo · m/s
+    // [color, ancho, alto, fuerza, [x, y, z], giro]: frío en la hoja y en el piso de goma; tibio en el muro de las reservas
+    luces:[[0x6fa8d6,3.4,4.6,0.6,[61.72,-5.4,-77.2],[0,-1.571,0]],[0x5f97c8,8,7,0.9,[61,-6.82,-77.2],[-1.571,0,0]],[0xff9a3c,8,3.4,1.1,[53.7,-5.9,-69.86],[0,3.1416,0]]],
     racha:3,                    // desde cuántas salidas seguidas las cuenta en voz alta
     // camino: [x, z] desde la compuerta hasta su puesto. %: lo mejor que traes, o cuántas salidas van
     quienes:{

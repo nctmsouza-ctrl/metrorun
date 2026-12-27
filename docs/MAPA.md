@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 18 KB, 134 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 7 KB, 61 líneas
+## js/config-volver.js — 7 KB, 63 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 14 KB, 125 líneas
@@ -48,7 +48,7 @@ _cabezas de cabeza.js, apagadas: se prenden con ?cabezas en la dirección. En un
 ## js/config-voces.js — 2 KB, 22 líneas
 _la voz grabada (modelos/voces/, no va en el repositorio). false: solo texto, y la boca y los gestos siguen igu_
 
-## js/config-primera.js — 6 KB, 62 líneas
+## js/config-primera.js — 6 KB, 63 líneas
 _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto s_
 
 ## js/config-ambiente.js — 1 KB, 26 líneas
@@ -676,9 +676,9 @@ _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta
 _rectángulos [x0,x1,z0,z1] del recinto, sin las calles que lo rodean_
 `TEMPLO_DATOS:4`
 
-## js/mundo/maipu-templo-base.js — 26 KB, 246 líneas
+## js/mundo/maipu-templo-base.js — 27 KB, 258 líneas
 _hormigón exterior: juntas rectangulares desiguales, como sillares (7,2 m por lado)_
-`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:79` `TVAIRE:80` `tvAire:81` `tvBuf:82` `tvCara:84` `tvCaraW:85` `tvTapa:101` `tvChoque:103` `tvPrisma:108` `tvCaja:124` `tvCil:127` `tvSup:138` `tvBarra:151` `tvBarraW:152` `tvMuro:163` `tvCaracol:202` `TV_DENTRO:213` `tvMallas:214` `tvVer:226` `tvGradas:228` `tvChoqueF:241`
+`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:79` `TVAIRE:80` `tvAire:81` `tvBuf:82` `tvCara:84` `tvCaraW:85` `tvTapa:101` `tvChoque:103` `tvPrisma:108` `tvCaja:124` `tvCil:127` `tvSup:138` `tvBarra:151` `tvBarraW:152` `tvMuro:163` `tvCaracol:202` `TV_DENTRO:213` `tvMallas:214` `tvRejasLejos:228` `tvVer:238` `tvGradas:240` `tvChoqueF:253`
 
 ## js/mundo/maipu-templo-exterior.js — 18 KB, 188 líneas
 _ángulo en que el radio R corta la línea v=f(u)_
@@ -741,9 +741,9 @@ _agua empozada: cuatro siluetas de borde irregular, espejo oscuro con el relieve
 _alto del suelo justo en el punto (comSuelo toma todo el cuadro de la grilla, y junto a una solera ya da el alt_
 `HJR:5` `HJR_ARB:6` `hojarascaMaterial:7` `hjSuelo:12` `hojarascaPone:14` `hojarasca:20`
 
-## js/mundo/lotes-juntos.js — 2 KB, 26 líneas
-_lo transparente se ordena de atrás hacia adelante entre materiales: queda como está_
-`juntarBufer:5`
+## js/mundo/lotes-juntos.js — 4 KB, 41 líneas
+_las piezas de un grupo armado de a una que no se mueven pasan a una sola malla por material: se ven igual y cu_
+`juntarGrupo:6` `juntarBufer:20`
 
 ## js/mundo/pasillo-acabado.js — 11 KB, 77 líneas
 _rectángulo en metros del mundo; o.tipo: "placas" (cielo de placas) o "tubos" (cañerías a la vista) · o.franja:_
@@ -774,9 +774,9 @@ _muros, techo y cierres_
 ## js/mundo/metro-niveles.js — 5 KB, 59 líneas
 _guirnalda de ampolletas entre dos puntos, con su comba_
 
-## js/mundo/metro-zonas.js — 10 KB, 113 líneas
+## js/mundo/metro-zonas.js — 10 KB, 114 líneas
 _piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado_
-`piso:9` `letrero:16` `cortina:28` `esclusa:35` `mando:56` `enfermeria:64` `taller:77` `habitaciones:86` `vestidor:99`
+`piso:9` `letrero:16` `cortina:28` `esclusa:35` `mando:57` `enfermeria:65` `taller:78` `habitaciones:87` `vestidor:100`
 
 ## js/mundo/metro-real.js — 59 KB, 670 líneas
 _---- cotas (y = cara superior del piso) ----_
@@ -1187,9 +1187,9 @@ _un golpe. La cara abierta es lo que duele (jefe-ahogado.js pone cuánto)_
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
 `PES:36` `PES_ACC:37` `pesPoner:45` `pesListo:46` `pesBlancos:50` `pesPega:57` `pesAlFrente:66` `pesMueve:73` `pesCamina:78` `pesLibra:92` `pesQuieta:93` `pesCielo:95` `pesAlto:97` `pesPiensa:100` `pesSabe:111` `pesAnda:119` `pesElige:146` `pesPrepara:153` `pesGolpe:161` `pesBota:166` `pesLlama:168` `pesVer:171` `pesRecibe:177` `pesModelo:183` `PES_PR:190` `pesPrueba:191`
 
-## js/juego/pesadillas-ruta.js — 16 KB, 202 líneas
+## js/juego/pesadillas-ruta.js — 17 KB, 204 líneas
 _la búsqueda está ocupada: queda anotada la que lleva más rato esperando, y la que caza pasa antes que la que p_
-`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutTurno:17` `rutSigueA:22` `rutParte:30` `rutPide:32` `rutEnsancha:41` `rutSigue:46` `rutCajas:55` `pesCelda:65` `RUT_LADO:84` `rutCabe:85` `pesRecta:91` `pesDerecho:108` `RUT_YA:114` `pesTraza:115` `rutMapa:158` `rutBorde:160` `pesRumbo:171`
+`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutTurno:19` `rutSigueA:24` `rutParte:32` `rutPide:34` `rutEnsancha:43` `rutSigue:48` `rutCajas:57` `pesCelda:67` `RUT_LADO:86` `rutCabe:87` `pesRecta:93` `pesDerecho:110` `RUT_YA:116` `pesTraza:117` `rutMapa:160` `rutBorde:162` `pesRumbo:173`
 
 ## js/juego/pesadillas-escala.js — 4 KB, 52 líneas
 _en qué nivel de la torre está quien anda a la altura y (-1: en ninguno)_
@@ -1456,9 +1456,9 @@ _cubierto: con techo encima, o parado en algo más alto que una terraza. alto: c
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:100` `redVer:112` `ZR_PASO:132` `redGolpe:134` `redRuido:142` `redTiro:144` `redAdjuntar:151` `redVida:165` `redEnemigosEstado:175` `redQuitar:231` `redAtaque:233` `updZombisRed:247`
 
-## js/core/camara.js — 26 KB, 342 líneas
+## js/core/camara.js — 26 KB, 345 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`miraMuro:6` `animarCuerpo:8` `animate:44` `updFpArma:58` `setFP:78` `bajoTecho:90` `inInterior:95` `CARR:103` `carreraCamara:104` `orbita:124` `updCamera:129` `updUse:201` `SMK:224` `mkSmoke:225` `SPL:235` `mkSplash:236` `MST:250` `mkMist:251` `updFX:265` `updAmbient:278`
+`miraMuro:6` `animarCuerpo:8` `animate:44` `updFpArma:58` `setFP:81` `bajoTecho:93` `inInterior:98` `CARR:106` `carreraCamara:107` `orbita:127` `updCamera:132` `updUse:204` `SMK:227` `mkSmoke:228` `SPL:238` `mkSplash:239` `MST:253` `mkMist:254` `updFX:268` `updAmbient:281`
 
 ## js/juego/puertas-vista.js — 22 KB, 352 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -1733,17 +1733,17 @@ _un mueble de los del juego, o los hechos aquí_
 _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
 `PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
 
-## js/juego/salida.js — 11 KB, 118 líneas
+## js/juego/salida.js — 12 KB, 124 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
-`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:23` `metaClase:32` `metaMapa:40` `rachaPone:52` `rachaVuelve:54` `salidaCierra:60` `salTrae:70` `salSirve:75` `salidaMuestra:84` `updSalida:112`
+`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:23` `metaClase:32` `metaMapa:40` `rachaPone:52` `rachaVuelve:54` `salidaCierra:60` `salTrae:70` `salMod:76` `salSirve:80` `salidaMuestra:89` `updSalida:118`
 
 ## js/juego/racha-vista.js — 11 KB, 108 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
 `RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaToma:40` `rachaAlto:50` `BAUL:52` `baulParte:53` `rachaInstalar:68` `rachaMira:83` `rachaTiza:85` `rachaPinta:88` `updRacha:97`
 
-## js/juego/recibe-vista.js — 4 KB, 50 líneas
+## js/juego/recibe-vista.js — 5 KB, 53 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe_
-`RCB_:5` `RECV:6` `RES_:7` `updReservas:10` `recibeInstalar:15` `recibeFrase:20` `recibeLlega:29` `recibePaso:35`
+`RCB_:5` `RECV:6` `RES_:7` `updReservas:10` `recibeInstalar:15` `recibeFrase:22` `recibeLlega:31` `recibePaso:38`
 
 ## js/juego/dato-vista.js — 4 KB, 45 líneas
 _el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_
@@ -1789,9 +1789,9 @@ _curva suave por puntos [hora, a, b, c...]: pasa por todos sin quiebres_
 _quién habla va con el nombre delante; sin nombre es Elisa. Las voces, en voces.js (vozCine): si se cambia una _
 `INT_PARA:10` `INT_CINE:13` `INT_GRITOS:15` `INT_TOMAS:16` `INT_PLANO:21` `INT_LEJOS:46` `INT_PRENDE:54` `INT_SUELO:56` `introLuces:57` `introCosas:75` `introGesto:104` `INT_CERCA:111` `introLente:112` `introMira:113` `introSuena:175`
 
-## js/juego/linea-piezas.js — 14 KB, 119 líneas
+## js/juego/linea-piezas.js — 14 KB, 120 líneas
 _un cable que cuelga entre dos puntos_
-`LINP:6` `linTira:9` `linArma:15` `evFundirGeo:61` `linDibujo:66` `LIN_LUCES:75` `linPuntos:76` `linMaipu:89` `linAmbiente:99` `linHorario:106`
+`LINP:6` `linTira:9` `linArma:15` `evFundirGeo:62` `linDibujo:67` `LIN_LUCES:76` `linPuntos:77` `linMaipu:90` `linAmbiente:100` `linHorario:107`
 
 ## js/juego/linea-vista.js — 18 KB, 179 líneas
 _en alguna parte de Maipú un tocadiscos quedó con el disco puesto: parte arrastrado, alcanza a tomar vuelo y se_
