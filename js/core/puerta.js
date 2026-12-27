@@ -3,7 +3,7 @@
    Lo que conviene tener listo de antes va igual por prepara() (preparar.js): esto atrapa lo que nadie previó. Script clásico: va después de preparar.js. */
 "use strict";
 // ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de cada juego de atributos
-const PUERTA={ya:new WeakMap(),va:new WeakMap(),geo:new WeakMap(),nom:new Map(),cola:[],n:0,sin:new WeakMap(),visto:[new WeakSet(),new WeakSet()],tope:0,gasto:0,falta:0,entra:null};
+const PUERTA={ya:new WeakMap(),va:new WeakMap(),geo:new WeakMap(),nom:new Map(),cola:[],n:0,sin:new WeakMap(),visto:[new WeakSet(),new WeakSet()],tope:0,gasto:0,falta:0};
 const puertaVacia=()=>!PUERTA.cola.length&&!PUERTA.n;
 // el programa depende del material, de qué atributos trae la malla, de cómo se repite o se mueve y de la escena: la calle y el metro tienen otra cantidad de luces. som: el material de sombra es uno solo para casi todo, y Three le cambia lo demás en cada malla
 function puertaFirma(g,m,o,som,S){
@@ -21,7 +21,7 @@ function puertaCierra(S,g,m,o){
   const som=S===null;
   if(som?!m.isMeshDepthMaterial:S!==scene&&S!==escenas?.metroScene||renderer.getRenderTarget()!==rtS)return false; // mapas, retratos y fotos se dibujan una sola vez: esos no esperan
   const k=puertaFirma(g,m,o,som,S);if(PUERTA.ya.get(m)?.has(k))return false;
-  if(PREP.mundo!==2&&!started||PRUEBA){puertaPone(PUERTA.ya,m,k);return false;}
+  if(PREP.mundo!==2||PRUEBA){puertaPone(PUERTA.ya,m,k);return false;}
   if(!PUERTA.va.get(m)?.has(k)){puertaPone(PUERTA.va,m,k);PUERTA.cola.push({S:som?escenas?.renderScene||scene:S,som,m,k,o:Object.create(o,{material:{value:som&&m!==o.customDepthMaterial?m.clone():m}})});}
   const u=!som&&o.parent?.geometry?.userData;if(u?.espera)(u.falta||(u.falta=[])).push([m,k]); // la cara o el pelo de alguien: mientras, el cuerpo entero se ve con la de antes (trajeCara)
   return true;
@@ -41,19 +41,9 @@ function puertaPaso(ms){
 }
 // La primera vez que se dibuja algo suben a la tarjeta su malla y sus imágenes: toda la calle de una vez eran 1,5 s. Mientras la tapa el menú o el negro de la espera, cada cuadro estrena
 // piezas hasta gastar unos ms (tope) y el resto queda para el siguiente. falta: las que quedaron afuera en el último dibujo
-function puertaDeAPocos(f,ms=CONFIG.mundo.estrenoMs){
-  PUERTA.tope=ms;PUERTA.gasto=PUERTA.falta=0;
+function puertaDeAPocos(f){
+  PUERTA.tope=CONFIG.mundo.estrenoMs;PUERTA.gasto=PUERTA.falta=0;
   try{f();}finally{PUERTA.tope=0;if(PUERTA.falta)SOMBRAS.clave=LEJOS.clave="";} // la sombra guardada se hizo sin ellas
-}
-// Si se entra antes de que el menú termine de preparar la calle (un PC lento, alguien que se une apurado), lo que se ve se arma detrás de un fundido negro. true: todavía tapado
-function puertaEntrada(){
-  let E=PUERTA.entra;if(E===false)return false;
-  const tapa=v=>{const f=$("sceneFade");f.style.transition=v?"none":"";f.style.opacity=v||"";};
-  if(introEspera()||!E&&PREP.mundo===2){PUERTA.entra=false;if(E)tapa(0);return false;}
-  if(!E){E=PUERTA.entra={de:performance.now(),ok:0};tapa(1);return true;}
-  E.ok=PREP.post&&puertaVacia()&&!PUERTA.falta?E.ok+1:0;
-  if(E.ok<4&&performance.now()-E.de<CONFIG.mundo.entradaMs)return true;
-  PUERTA.entra=false;tapa(0);return false;
 }
 if(!SIN_DIBUJO){const dibuja=renderer.renderBufferDirect;renderer.renderBufferDirect=function(c,S,g,m,o,gr){
   if(puertaCierra(S,g,m,o))return;
