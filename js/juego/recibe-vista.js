@@ -17,7 +17,7 @@ function recibeInstalar(){const [x,y,z]=RCB_.farol,f=rubenFarol();f.position.set
   // de afuera entra frío por la junta de la compuerta; las reservas y la gente, en luz tibia. Resplandores pintados, sin sumar luces
   for(const [c,w,h,k,p,r] of RCB_.luces){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:glowTex,color:c,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:!r[1],polygonOffsetFactor:-4}));m.position.set(...p);m.rotation.set(...r);m.material.color.multiplyScalar(2*k);m.name="luz_entrada";escenas.metroScene.add(m);}
   for(const [id,rx] of RES_.hay)if(hasModel("prop_"+id)){const m=RESV[id]=new THREE.Mesh(...muebleGLB("prop_"+id));m.position.set(rx,RES_.y,RES_.z);m.rotation.y=Math.PI;m.name="reserva_"+id;m.castShadow=m.receiveShadow=true;m.visible=false;escenas.metroScene.add(conLOD(m));}
-  const ia=escenas.get("metro-pm01").interactables.find(q=>q.id==="salir"),txt=ia?.txt;if(ia)Object.defineProperty(ia,"txt",{get:()=>perdidaHay()?"COMPUERTA · Salir por: tu mochila":datoHay()>=0?"COMPUERTA · Salir por: "+datoPremio():txt}); // la puerta nombra el premio
+  const ia=escenas.get("metro-pm01").interactables.find(q=>q.id==="salir"),txt=ia?.txt;if(ia)Object.defineProperty(ia,"txt",{get:()=>perdidaHay()?"COMPUERTA · Salir a buscar tu mochila":datoHay()>=0?"COMPUERTA · Salir a buscar: "+datoPremio():txt}); // la puerta nombra el premio
   hazInstalar();hojaInstalar();
 } // una vez, al crear las escenas
 // la franja en el piso, que se abre y se apaga al alejarse, y tres hojas de aire iluminado que salen de la junta
@@ -87,8 +87,10 @@ function recibeLlega(d){
   const L=Object.keys(RCB_.quienes).filter(recibePuede);for(const o in RECV)delete RECV[o];
   const n=prog.sal.n%(L.length||1),sube=prog.lvl>d.lvl;
   [...L.slice(n),...L.slice(0,n)].slice(0,sube?2:1).forEach((o,k)=>{const [x,z]=k?RCB_.sitio2:RCB_.sitio; // si se subió de nivel, vienen los dos; habla uno solo
-    RECV[o]={va:RCB_.espera+k,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7,g:d.cae?"saluda":RCB_.quienes[o].gesto,sonrie:d.cae?0:RCB_.sonrie};OFIV.dicho.add(o);if(!k)recibeCarga(o,d.trae);}); // ya se saludaron
+    RECV[o]={va:RCB_.espera+k,C:recibeCamino(o,k),mesa:null,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7,g:d.cae?"saluda":RCB_.quienes[o].gesto,sonrie:d.cae?0:RCB_.sonrie};OFIV.dicho.add(o);if(!k)recibeCarga(o,d.trae);}); // ya se saludaron
 }
+// de la compuerta a la mesa del comedor y de ahí a su puesto. El tercer número: s que se queda, mirando la mesa
+function recibeCamino(o,k){const M=RCB_.mesa,[x,z]=M.sitios[k];return[...M.camino,[x,M.antes],[x,z,M.queda],[x,M.antes],...M.camino.slice(1).reverse(),...RCB_.quienes[o].camino.slice(1)];}
 // un paso del que recibe; r: dónde estaría por su ronda, que es donde termina
 function recibePaso(o,t,r){
   const R=RECV[o];if(!R)return r;
@@ -101,8 +103,9 @@ function recibePaso(o,t,r){
     R.va=!R.dice&&Math.hypot(st.x-R.x,st.z-R.z)>RCB_.lejos?0:R.va-dt;
     return{x:R.x,z:R.z,face:Math.atan2(R.x-st.x,R.z-st.z),vel:0};
   }
-  const C=RCB_.quienes[o].camino,[x,z]=C[R.i]||[r.x,r.z],dx=x-R.x,dz=z-R.z,d=Math.hypot(dx,dz),p=RCB_.vel*dt;
-  if(d<=Math.max(p,0.02)){R.x=x;R.z=z;if(R.i++>=C.length){delete RECV[o];return r;}}
+  const C=R.C,[x,z,queda]=C[R.i]||[r.x,r.z],dx=x-R.x,dz=z-R.z,d=Math.hypot(dx,dz),p=RCB_.vel*dt;
+  if(d<=0.02&&queda&&(R.mesa=(R.mesa||0)+dt)<queda){const V=K?.vivo;if(V)V.ve=R.mesa>3;return{x,z,face:RCB_.mesa.mira,vel:0};} // en la mesa: primero lo que deja, después te sigue con la vista
+  if(d<=Math.max(p,0.02)){R.x=x;R.z=z;if(queda&&!(R.mesa>=queda))return{x,z,face:RCB_.mesa.mira,vel:0};if(R.i++>=C.length){delete RECV[o];return r;}}
   else{R.x+=dx/d*p;R.z+=dz/d*p;}
   return{x:R.x,z:R.z,face:d>0.02?Math.atan2(-dx,-dz):r.face,vel:RCB_.vel};
 }

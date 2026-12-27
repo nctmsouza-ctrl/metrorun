@@ -66,11 +66,11 @@ CONFIG.caras={
     deyanira:"afr:1 cab-oval:.5 pomulo-volume:.4",
     franco:"cab-square:.4 menton-cleft:.4 nariz-greek:.4 cab-grasa:-.2",
     ruth:"cab-round:.4 cab-oval:.3 pomulo-volume:.4 ojo-bag:.5 nariz-punta:.2 boca-puntas:-.2 ojo-pliegue:-.3"},
-  // el corte de pelo de cada quien (js/juego/cortes.js): short01…04, bob02, ponytail01 o afro01 (otros de MakeHuman: tools/cabezas/pelos.py). pega:0 deja el flequillo suelto; canas: 0 a 1, en las sienes; espejo:1 lo peina para el otro lado. Sin línea queda como lo trae su modelo
+  // el corte de pelo de cada quien (js/juego/cortes.js): short01…04, bob02, long01, ponytail01 o afro01 (otros de MakeHuman: tools/cabezas/pelos.py). pega:0 deja el flequillo suelto; canas: 0 a 1, en las sienes; largo: hasta qué altura llega la melena (m); espejo:1 lo peina para el otro lado. Sin línea queda como lo trae su modelo
   corte:{
     catalina:"ponytail01 canas:.2",nacho:"short04",washington:"short04",herido:"short01",vecina:"ponytail01",trabajador:"short01",
     elisa:"ponytail01",manuel:"short02",marin:"short01",ariel:"short02",giuliano:"short04",segundo:"short02",
-    jacqueline:"bob02 espejo:1",nahuel:"short01",ivonne:"ponytail01",boris:"short04",abelina:"short02",rene:"short02",osvaldo:"short02",yasna:"ponytail01",benjamin:"short01",gladys:"ponytail01",tito:"short02",
+    jacqueline:"long01 largo:1.375",nahuel:"short01",ivonne:"ponytail01",boris:"short04",abelina:"short02",rene:"short02",osvaldo:"short02",yasna:"ponytail01",benjamin:"short01",gladys:"ponytail01",tito:"short02",
     soledad:"ponytail01",rodrigo:"short01",mireya:"short02",kevin:"short01",marcela:"short03",cristobal:"short04",antonia:"short04",bastian:"short02",daniela:"ponytail01",patricio:"short04",
     rosalba:"ponytail01",yulimar:"afro01",oscar:"short02",ximena:"ponytail01",lucho:"short02",yerko:"short04",camila:"ponytail01",quispe:"short01",nelson:"short02",deyanira:"ponytail01",franco:"short01",ruth:"short01",
   },

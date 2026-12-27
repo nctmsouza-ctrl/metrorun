@@ -146,6 +146,15 @@ const path = require("path"), { chromium } = require("playwright");
         K.golpeK = 0; for (let i = 0; i < 60; i++) paso(K, s, 0, {}); if (!(lejos < 0.015 && salto < 0.09 && n > 70 && !K.dosW)) mal++; (D[voc] = D[voc] || []).push([r2(lejos * 100), r2(salto * 100), en]); S.remove(K.player); }
       const K = cuerpo("atleta", "tubo"); K.golpeK = 0.3; K.golpeQ = PEG.derecha; ok("golpe.dosManos", !mal && !dosManosDe(K), D); S.remove(K.player); }
 
+    // con algo pesado el cuerpo se va tras el arma: la cadera se sigue hundiendo después de pegar y vuelve sola. Con el machete, casi nada. El hacha no atraviesa el suelo
+    { const D = {}; let mal = 0;
+      const pega = (voc, arma, q) => { const K = cuerpo(voc, arma), s = nuevo(), Y = []; let bajo = 9; K.golpeQ = PEG[q]; const N = q === "remate" ? 72 : 57;
+        const uno = mide => { for (let i = 1; i < N; i++) { K.golpeK = i / N; paso(K, s, 0, {}); if (!mide) continue; Y.push(K.hips.position.y); K.player.updateMatrixWorld(true); K.gunM.traverse(o => { if (!o.isMesh) return; const P = o.geometry.attributes.position; for (let k = 0; k < P.count; k += 5) bajo = Math.min(bajo, v1.fromBufferAttribute(P, k).applyMatrix4(o.matrixWorld).y - K.player.position.y); }); } K.golpeK = 0; for (let i = 0; i < 40; i++) paso(K, s, 0, {}); };
+        for (let i = 0; i < 60; i++) paso(K, s, 0, {}); uno(false); const h0 = K.hips.position.y; uno(true); // el primero lo deja en guardia; se mide el segundo
+        const r = [r2((Y[Math.round(N * 0.33)] - Math.min(...Y)) * 100), r2(Math.abs(K.hips.position.y - h0) * 100), r2(bajo * 100)]; S.remove(K.player); return r; };
+      for (const voc of VOC) { const h = pega(voc, "hacha", "derecha"), f = pega(voc, "hacha", "remate"), m = pega(voc, "machete", "derecha"); if (!(h[0] > 3 && f[0] > 3 && h[0] > m[0] * 1.5 && h[1] < 2 && f[1] < 2 && f[2] > -4 && h[2] > -4)) mal++; D[voc] = [h, f, m]; }
+      ok("golpe.pesaEnElCuerpo", !mal, D); }
+
     // plantado respira y pasa el peso, pero el cañón no se mueve de donde apunta
     { const D = {}; let mal = 0;
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), Y = [], C = []; for (let i = 0; i < 600; i++) { s.aimT = 0.3; paso(K, s, 0, {}); if (i > 200) { Y.push(K.chest.getWorldPosition(w).y); C.push(v1.set(0, 0, -1).applyQuaternion(K.gunM.getWorldQuaternion(q1)).clone()); } }
