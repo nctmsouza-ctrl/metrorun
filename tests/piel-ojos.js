@@ -26,9 +26,9 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
         if (!TAPADOS.has(id)) { d.ojos++; menos.push(n); if (n < 60) d.malos.push(id + ' no abre los ojos: ' + n); }
         if (id === 'elisa') { // entre 6 y 27 parpadeos por minuto, y ninguno largo
           K.rag = null; salto += 9000; foto(); salto += 9000; let cierres = 0, seg = 0, peor = 0; for (let t = 0; t < 20; t += 0.06) { OJOS.fijo = t; const v = cambia(C, foto()) < n * 0.35; seg = v ? seg + 1 : 0; if (seg === 1) cierres++; peor = Math.max(peor, seg); } d.parpadeos = cierres; if (cierres < 2 || cierres > 9 || peor > 4) d.malos.push('parpadeo raro: ' + cierres + ' en 20 s, el más largo de ' + peor + ' cuadros');
-          // la sombra de la cara, con la luz de lado, es más roja que la parte clara
+          // la sombra de la cara, con la luz de lado, es más roja que la parte clara (menos que antes: con la piel de foto, un 8 % ya se veía colorada)
           sol.position.set(1, 0.1, -0.15); mira(c.clone().setY(c.y - 0.03), new THREE.Vector3(0, 0, -1), 0.9); const L = foto(), S = []; for (let i = 0; i < L.length; i += 4) if (L[i + 1] > 2 && L[i] > L[i + 1] * 1.3) S.push([L[i + 1], L[i] / L[i + 1]]); S.sort((a, c) => a[0] - c[0]);
-          const me = L => L.reduce((a, q) => a + q[1], 0) / L.length, q = S.length; d.rojo = [+me(S.slice(q * 0.15, q * 0.45)).toFixed(2), +me(S.slice(q * 0.8)).toFixed(2)]; if (!(d.rojo[0] > d.rojo[1] * 1.08)) d.malos.push('la piel no se enrojece en la sombra: ' + d.rojo); sol.position.set(1, 1, -2);
+          const me = L => L.reduce((a, q) => a + q[1], 0) / L.length, q = S.length; d.rojo = [+me(S.slice(q * 0.15, q * 0.45)).toFixed(2), +me(S.slice(q * 0.8)).toFixed(2)]; if (!(d.rojo[0] > d.rojo[1] * 1.05)) d.malos.push('la piel no se enrojece en la sombra: ' + d.rojo); sol.position.set(1, 1, -2);
         }
         esc.remove(K.player);
       }

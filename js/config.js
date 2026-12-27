@@ -1338,6 +1338,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
     fierro: 1.7,      // cuánto más se dobla la criatura con un fierro que con una bala de la misma fuerza
     apoya: 0.1,       // parte del golpe que el tubo queda apoyado en el cuerpo antes de rebotar (0,1 son unos 3 cuadros)
+    fuerte: 0.46, // rad que alcanza a doblarse un hueso con un tiro fuerte o un fierro
+    chica: { cabeza: 0.36, cuerpo: 0.27, sigue: 0.12, gira: 0.8, tope: 0.4, topeCabeza: 0.3, enAtaque: 0.35, parte: 0.03, pierna: 0.13, brazo: 0.13, hunde: 0.1, ladea: 0.12 }, // bala que no la hace tropezar: rad que salta la cabeza o el cuerpo en el primer cuadro, y los huesos de más abajo · cuánto gira si entra por un hombro · lo más que se dobla el cuerpo y la cabeza · parte que queda si ataca · cuánto se le va el brazo o la pierna en el primer cuadro · rad que el tronco acusa por la pierna y por el brazo · m que se hunde y rad que se ladea sobre la pierna herida
     duele: { quiebra: 0.034, parte: 0.016, encoge: 0.4, baja: 0.09, dura: 0.6, vuelve: 0.7, enAtaque: 0.2, alcanza: 0.75 }, // tras un tiro que la hace tropezar: cuánto se quiebra por la herida y cuánto se le va el cuerpo entero en el primer cuadro · rad que se encoge · m que baja · s encogida · s en enderezarse · parte que queda si ataca · m hasta donde la mano llega a la herida
     tres: { junto: 0.45, quiebra: 3, cabeza: 6, otros: 9, leve: 0.45 }, // Apretados: cuánto se mueve el grupo entero (1 = como un bloque) · cuánto se quiebra el golpeado · latigazo de su cabeza · tirón de los otros dos con un fierro o un tiro fuerte · parte de ese tirón con un tiro chico
     // el fierro manchado (fierro-sangre.js). punta: m desde la punta que se manchan · golpe: cuánto sube con uno normal (1 = del todo) · nivel: desde qué valor se mancha cada una de las tres capas (menos = más tapado) · cada: s entre lavadas · lluvia, seco: cuánto se va en cada una
@@ -1389,6 +1391,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
     franjaPuntos: 2097152, // puntos de una imagen que suben a la tarjeta de una vez (8 MB); las más grandes entran por franjas (texturaFranjas)
+    entradaMs: 8000, // tope del fundido negro al entrar antes de que la calle esté preparada (puertaEntrada)
+    entradaPaso: 40, // ms por cuadro para estrenar piezas detrás de ese fundido: ahí nada se mueve
     estrenoMs: 8, // ms por cuadro para estrenar piezas en la tarjeta mientras el menú o el negro tapan la calle (js/core/puerta.js)
     programas: { enFila: 6, topeMs: 3000, genteMs: 60000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera, y cuánto se espera a que esté entera la gente (js/core/preparar.js)
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
