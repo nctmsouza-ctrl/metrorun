@@ -84,6 +84,9 @@ window.__cv={
 // salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de física,
 // y la pulsación se guarda hasta el siguiente (antes se perdía)
 let pendSalto=false,pendDesliza=false;
+// las partes de cada cuadro, en orden: si una se cae queda anotada y las demás siguen (js/core/fallas.js)
+const CUADRO_MUNDO=[["updCiclo",dt=>updCiclo(dt)],["updAvanzadas",dt=>updAvanzadas(dt)],["updEstanque",(dt,inp)=>updEstanque(dt,inp)],["updConductor",dt=>updConductor(dt)],["updLinea",dt=>updLinea(dt)],["updFiltro",dt=>updFiltro(dt)],["updSenal",dt=>updSenal(dt)],["updCaceria",dt=>updCaceria(dt)],["updRescates",dt=>updRescates(dt)],["updZonasPM",dt=>updZonasPM(dt)],["updPend",dt=>updPend(dt)],["updSalida",dt=>updSalida(dt)],["updMinijuego",dt=>updMinijuego(dt)],["updMisionesRed",()=>updMisionesRed()],["updHab",dt=>updHab(dt)],["updComunidades",dt=>updComunidades(dt)],["updDialogos",dt=>updDialogos(dt)],["updCalle",dt=>updCalle(dt)],["inventario.cuadro",dt=>inventario.cuadro(dt)]];
+const CUADRO_VISTA=[["animate",(dt,inp)=>animate(dt,inp)],["updOtros",dt=>updOtros(dt)],["senDespues",()=>senDespues()],["updCamera",(dt,inp)=>updCamera(dt,inp)],["updRescEscena",(dt,inp)=>updRescEscena(dt,inp)],["updIntro",dt=>updIntro(dt)],["updOficio",dt=>updOficio(dt)],["VESTIDOR.upd",dt=>VESTIDOR.upd(dt)],["updTablero",dt=>updTablero(dt)],["updLinterna",()=>updLinterna()],["updParts",dt=>updParts(dt*(INT.lento||1))],["updAmbient",dt=>updAmbient(dt)],["updAudio",dt=>{if(typeof updAudio==="function")updAudio(dt);}],["escenas.update",dt=>escenas.update(dt)],["updPopups",dt=>updPopups(dt)],["hud",dt=>hud(dt)],["updPuertas",dt=>updPuertas(dt)],["pesDibuja",()=>pesDibuja()],["polDibuja",dt=>polDibuja(dt)]];
 function frame(now){
   requestAnimationFrame(frame);prepPaso();
   // el navegador puede marcar el primer cuadro con una hora anterior a "last": sin el máximo, dt sale negativo y la animación explota
@@ -96,10 +99,10 @@ function frame(now){
   if(started&&!paused&&inp.usePressed){doUse();}
   if(started&&!paused&&inp.backpackPressed){openBackpack();}
   if(enRed){
-    redCuadro(dt,inp);
+    cuida("red",redCuadro,dt,inp);
     if(st.inmovil||torreOcupado(st)){AR.apunta=AR.apretado=false;AR.pide=0;if((inp.s4||inp.s5)&&!paused)habCaida(inp.s5?4:3);}
     else if(started&&!paused&&!red.caida&&!panel.classList.contains("on")){armasEntrada(inp);habEntrada(inp);}
-    if(!red.pausa)updCombat(dt);
+    if(!red.pausa)cuida("combate",updCombat,dt);
   }
   else if(started&&(!paused||inventario.sigue)){
     if(paused)for(const k in inp)inp[k]=typeof inp[k]==="number"?0:false; // saqueando: quieto, con el mundo andando
@@ -122,15 +125,13 @@ function frame(now){
     if(n===6)acc=0;
     if(st.inmovil||torreOcupado(st)){AR.apunta=AR.apretado=false;AR.pide=0;if((inp.s4||inp.s5)&&!paused)habCaida(inp.s5?4:3);} // en el suelo o trepando se suelta el arma
     else if(!paused&&!panel.classList.contains("on")){armasEntrada(inp);habEntrada(inp);}
-    updCombat(dt);
+    cuida("combate",updCombat,dt);
   }else pendSalto=pendDesliza=false;
-  updCiclo(dt);
-  updAvanzadas(dt);updEstanque(dt,inp);updConductor(dt);updLinea(dt);updFiltro(dt);updSenal(dt);updCaceria(dt);updRescates(dt);updZonasPM(dt);updPend(dt);updSalida(dt);updMinijuego(dt);updMisionesRed();updHab(dt);updComunidades(dt);updDialogos(dt);updCalle(dt);inventario.cuadro(dt);
+  for(const [n,f] of CUADRO_MUNDO)cuida(n,f,dt,inp);
   {const al=(started&&!paused)||enRed?clamp(acc/FIX,0,1):1,jx=st.x-PS.x,jy=st.y-PS.y,jz=st.z-PS.z;
    if(jx*jx+jy*jy+jz*jz>9||PS.x===0&&PS.z===0){IP.x=st.x;IP.y=st.y;IP.z=st.z;}else{IP.x=PS.x+jx*al;IP.y=PS.y+jy*al;IP.z=PS.z+jz*al;}
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}
-  animate(dt,inp);updOtros(dt);senDespues();updCamera(dt,inp);updRescEscena(dt,inp);updIntro(dt);updOficio(dt);VESTIDOR.upd(dt);updTablero(dt);updLinterna();updParts(dt*(INT.lento||1));updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);updPuertas(dt);
-  pesDibuja();polDibuja(dt);
+  for(const [n,f] of CUADRO_VISTA)cuida(n,f,dt,inp);
   // mientras el menú se abre, el mundo se dibuja 1 de cada 8 cuadros para dejar cargados sus materiales; después descansa (inicio-escena.js)
   // y mientras se preparan los programas de la calle no se dibuja: esperarlos detendría la página
   const listo=mundoListo();

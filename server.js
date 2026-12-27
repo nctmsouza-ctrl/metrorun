@@ -1,9 +1,10 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const { crearPartidas } = require('./sim/partidas');
+const { crearPartidas, origenPermitido } = require('./sim/partidas');
 const { abrirTunel } = require('./sim/tunel');
 const { crearEntrega } = require('./sim/entrega');
+const { crearRegistro } = require('./sim/registro');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -65,6 +66,13 @@ app.get(/^\/modelos\/pedazo-(\d+)\.js$/, (req, res, next) => {
   entrega.enviar(req, res, 'pedazo-' + p.v, p.codigo, JS, req.query.v === p.v ? entrega.PARA_SIEMPRE : 'no-cache').catch(next);
 });
 
+// lo que se le cayó a un navegador jugando (js/core/fallas.js) queda en fallas.log, junto con lo del servidor
+const registro = crearRegistro();
+process.on('uncaughtExceptionMonitor', e => registro.error('servidor, se cerró', e));
+app.post('/fallas', express.json({ limit: '4kb' }), (req, res) => {
+  if (origenPermitido(req.headers.origin, req.headers.host)) registro.deNavegador(req.body);
+  res.status(204).end();
+});
 // solo las carpetas que usa el juego: el resto del proyecto (notas, pruebas, herramientas) no se entrega a quien entre por la red
 for (const dir of ['css', 'img', 'js', 'modelos', 'vendor']) app.use('/' + dir, entrega.texto, express.static(path.join(ROOT, dir), {
   setHeaders(res, filePath) {
@@ -87,5 +95,5 @@ const servidor = app.listen(PORT, '0.0.0.0', err => {
   }
 });
 // partidas en red, en el mismo proceso y puerto (ruta /red). El mapa del servidor se carga recién al crear la primera partida.
-const partidas = crearPartidas({ servidor, puerto: PORT, enemigos: process.env.SIN_ENEMIGOS !== '1' }); // SIN_ENEMIGOS=1: para las pruebas de movimiento
+const partidas = crearPartidas({ servidor, puerto: PORT, registro, enemigos: process.env.SIN_ENEMIGOS !== '1' }); // SIN_ENEMIGOS=1: para las pruebas de movimiento
 module.exports = { partidas, servidor };

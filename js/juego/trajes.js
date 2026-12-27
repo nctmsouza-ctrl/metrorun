@@ -158,12 +158,12 @@ function trajePone(K,cod){
   const voc=K.voc,sob=cuerpoEntero(voc);cod|=0;const n=sob?1:clamp(trajeNivel(cod),1,4)+(trajeOtro(cod)&&CONFIG.figura[voc]?TRAJE_OTRO:0),t=!sob&&tonoVale(voc,trajeTono(cod))?trajeTono(cod):0;if(sob&&/[?&]procedural/.test(location.search))return Promise.resolve();const q=K.trajeQ=trajeCodigo(n,t);
   if(trajeListo(voc,n)){_trajeViste(K,q);return Promise.resolve();}
   if(!sob&&!PGLB.geo[voc]||PGLB.falla[voc])return Promise.resolve(); // sin el modelo base (?procedural) no hay traje
-  const ve=v=>{for(const m of K.piel)m.visible=v;};if(!K.traje)ve(false);
+  const ve=v=>{for(const o of K.player.children)if(!o.isSprite)o.visible=v;};if(!K.traje)ve(false); // nadie a medias: ni el arma ni las manos flotando mientras llega el cuerpo. El letrero sí, para saber que ahí viene
   return trajeCarga(voc,n).then(()=>{if(K.trajeQ===q&&K.voc===voc)_trajeViste(K,q);},()=>{if(K.trajeQ===q&&K.voc===voc){K.trajeQ=trajeCodigo(K.traje||0,K.tono);ve(true);}}); // si el archivo falta, queda el cuerpo base: mejor que nadie
 }
 function _trajeViste(K,cod){
   const voc=K.voc,arma=K.arma,t=trajeTono(cod),n=cod-10*t;
   if((K.traje||0)!==n){K.voc=null;vestirCuerpo(K,voc,n);K.tono=null;if(arma)vestirArma(K,arma);}
   if((K.tono??-1)!==t&&!cuerpoEntero(voc))trajePinta(K,t);
-  K.trajeQ=cod;
+  K.trajeQ=cod;K.flipG.visible=true;
 }
