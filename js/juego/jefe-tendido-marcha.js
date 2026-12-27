@@ -123,7 +123,7 @@ function tenPies(e,dt,v,K){
 function tenPisa(e,f,k,v=1){if(f.n.y>0.7)charcoPie(f.p.x,f.p.y,f.p.z,0,0,1.3+0.8*v,0.3);
   ariEmpuje(e.zm,"peso",(k&1?0.55:0.35)*v);
   const d=Math.hypot(st.x-f.p.x,st.z-f.p.z,st.y-f.p.y);if(d>70)return;
-  const q=v*clamp(1.2-d/70,0,1);sfx("pisada",{v:q*(k&1?0.75:0.55),jefe:1});if(k&1)sfx("madera",{v:q*0.45});
+  const q=v*clamp(1.2-d/70,0,1);audDesde({x:f.p.x,y:f.p.y,z:f.p.z},()=>{sfx("pisada",{v:q*(k&1?0.75:0.55),jefe:1});if(k&1)sfx("madera",{v:q*0.45});});
   if(f.n.y>0.7)puff(f.p.x,f.p.y+0.15,f.p.z,5,0x6a6a62,2,0.8);else if(Math.random()<0.6)puff(f.p.x,f.p.y,f.p.z,4,0x8a8578,1.5,0.7);
   if(d<24)ariRetumba(e,0.14*v,22);
 }

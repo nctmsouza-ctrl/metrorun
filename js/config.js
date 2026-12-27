@@ -127,12 +127,24 @@ const CONFIG = {
     cura: { brazo: [0.03, 0.12, 0.45, -0.16, -0.12, 0], pierna: [0.07, 0.34, 0.55, 0.3, 0.1, 0.12], tiron: [0.045, 0.09] },
     // lanzar, por momento (0 a 1: queda en 0,27 mientras apunta y la mano se abre en 0,59). vuelve: desde cuándo se relaja
     // brazos: [momento, derecho: alza, codo, abre · izquierdo: alza, codo, abre · pecho: giro, dobla · cara] · cadera: [momento, giro, adelante (m), baja (m)]
-    lanza: { vuelve: 0.76,
-      brazos: [[0, 1.2, 1.4, 0.6, 0.8, 0.8, -0.1, -0.2, 0, 0], [0.24, 2.0, 1.75, 1.25, 1.45, 0.2, 0.1, -0.6, 0.14, 0], [0.4, 2.15, 1.95, 1.3, 1.6, 0.12, 0.15, -0.75, 0.2, 0], [0.52, 2.5, 1.5, 0.9, 0.9, 0.9, 0, -0.05, 0, 0], [0.6, 2.05, 0.3, 0.2, 0.2, 1.5, -0.25, 0.4, -0.2, 0], [0.74, 0.75, 0.35, -0.5, -0.3, 1.4, -0.35, 0.65, -0.38, 0.1], [1, 0.5, 0.6, -0.3, 0, 0.9, -0.15, 0.3, -0.15, 0]],
+    lanza: { vuelve: 0.76, carga: [0.34, 0.5, 3.6], mece: [0.13, 0.05, 0.025, 0.07], // apuntando: hasta qué momento sigue cargando, en cuántos s y qué tan seguido se mece · mece: cadera (giro en rad, adelante y abajo en m) y tronco (rad)
+      brazos: [[0, 1.2, 1.4, 0.6, 0.8, 0.8, -0.1, -0.2, 0, 0], [0.24, 2.0, 1.75, 1.25, 1.12, 0.3, -0.25, -0.6, 0.14, 0], [0.4, 2.15, 1.95, 1.3, 1.18, 0.2, -0.3, -0.75, 0.2, 0], [0.52, 2.5, 1.5, 0.9, 0.9, 0.9, 0, -0.05, 0, 0], [0.6, 2.05, 0.3, 0.2, 0.2, 1.5, -0.25, 0.4, -0.2, 0], [0.74, 0.75, 0.35, -0.5, -0.3, 1.4, -0.35, 0.65, -0.38, 0.1], [1, 0.5, 0.6, -0.3, 0, 0.9, -0.15, 0.3, -0.15, 0]],
       cadera: [[0, 0, 0, 0], [0.24, -0.3, -0.07, 0.03], [0.4, -0.4, -0.1, 0.05], [0.52, 0.25, 0.13, 0.05], [0.6, 0.4, 0.2, 0.05], [0.74, 0.45, 0.22, 0.07], [1, 0.1, 0.05, 0.01]] },
-    salto: { empuja: 0.13, arma: 0.05, tronco: [0.26, -0.62, 0.22, -0.26], tuerce: 0.3, mira: 0.34 }, // s que dura el empujón de las piernas · m que se queda atrás el arma · tronco (rad): empujando, subiendo, arriba y bajando (+ atrás) · cuánto se tuerce corriendo y cuánto baja la cara a mirar dónde cae
-    // caída: desde qué rapidez (m/s) cuenta y cuánto más es la más fuerte · hondo, sube y arma: de la suave a la fuerte
-    cae: { desde: 5, hasta: 11, hondo: [0.35, 1.05], baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
+    // arma: m que se queda atrás el arma al despegar; m por cada m/s, y topes subiendo y cayendo · ladea: rad que levanta el cañón por cada m · v: rapidez con que se despega (m/s). El vuelo va de 0 (despega) a 1 (vuelve a la misma altura); 0,5 es lo más alto y pasado 1 es una caída larga
+    // por momento: pierna que guía (muslo, rodilla, tobillo) · la otra (lo mismo) · brazos: adelante, codo, abiertos · tronco (+ atrás) · cara (+ arriba) · cuánto se tuerce hacia la rodilla que guía. Nunca queda quieto: cada parte cambia todo el vuelo
+    salto: { arma: [0.07, 0.016, 0.1, 0.17], ladea: 1.7, v: 11.5, patalea: 0.35,
+      parado: [[0, 0.6, 1.1, -0.2, 0.55, 1.05, -0.2, 0.2, 0.35, 0.08, -0.5, 0.1, 0], [0.14, 0.0, 0.12, -0.78, -0.05, 0.1, -0.78, 1.35, 0.6, 0.12, 0.24, 0.16, 0.06], [0.32, 1.15, 1.6, -0.4, 0.75, 1.2, -0.5, 0.85, 1.0, 0.3, -0.5, 0.1, 0.14], [0.5, 1.65, 2.15, -0.1, 1.35, 2.0, -0.2, 0.5, 0.85, 0.65, -1.0, 0.1, 0.08], [0.7, 0.95, 1.3, 0.1, 0.85, 1.4, 0, 0.45, 0.6, 1.0, -0.45, -0.12, -0.06], [0.88, 0.45, 0.6, 0.16, 0.35, 0.65, 0.1, 0.4, 0.5, 0.85, -0.02, -0.28, -0.04], [1, 0.36, 0.45, 0.1, 0.24, 0.4, 0.06, 0.3, 0.6, 0.6, -0.22, -0.3, 0], [1.5, 0.5, 0.65, 0.12, 0.2, 0.5, 0.08, 0.5, 0.5, 1.3, -0.1, -0.36, 0.05]],
+      corre: [[0, 0.95, 1.35, -0.2, -0.6, 0.12, -0.8, 0, 0.7, 0.08, 0.1, 0, 0.3], [0.14, 1.3, 1.75, -0.3, -0.75, 0.4, -0.75, 0, 0.9, 0.12, -0.15, 0.05, 0.32], [0.32, 1.45, 1.6, -0.3, -0.5, 1.0, -0.5, 0, 1.0, 0.25, -0.48, 0.1, 0.2], [0.5, 1.3, 1.15, -0.1, -0.1, 1.4, -0.3, 0.15, 0.8, 0.5, -0.42, 0.05, 0], [0.7, 1.0, 0.65, 0.16, 0.15, 1.35, -0.1, 0.35, 0.55, 0.8, -0.02, -0.14, -0.18], [0.88, 0.68, 0.35, 0.2, 0.05, 1.0, 0, 0.35, 0.5, 0.75, -0.14, -0.26, -0.2], [1, 0.52, 0.36, 0.12, -0.12, 0.7, 0, 0.3, 0.6, 0.55, -0.4, -0.28, -0.1], [1.5, 0.6, 0.6, 0.12, 0.1, 0.6, 0.05, 0.5, 0.5, 1.2, -0.1, -0.36, 0.05]],
+      largo: [[0, 0.95, 1.35, -0.2, -0.6, 0.1, -0.8, 0.2, 0.7, 0.1, 0.16, 0.05, 0.3], [0.14, 1.5, 1.55, -0.2, -0.85, 0.2, -0.85, 0.9, 0.8, 0.2, 0.1, 0.08, 0.42], [0.32, 1.6, 0.8, 0.1, -1.0, 0.55, -0.7, 1.1, 0.7, 0.45, -0.3, 0.1, 0.34], [0.52, 1.4, 0.4, 0.25, -0.7, 1.0, -0.5, 0.8, 0.6, 0.7, -0.42, 0.05, 0.05], [0.72, 1.1, 0.25, 0.25, -0.1, 1.35, -0.3, 0.5, 0.5, 0.85, -0.2, -0.1, -0.25], [0.88, 0.8, 0.35, 0.2, 0.15, 1.1, 0, 0.4, 0.5, 0.75, -0.25, -0.25, -0.25], [1, 0.6, 0.5, 0.1, 0.2, 0.9, 0, 0.5, 0.7, 0.5, -0.5, -0.3, -0.1], [1.5, 0.6, 0.6, 0.12, 0.1, 0.6, 0.05, 0.5, 0.5, 1.2, -0.1, -0.36, 0.05]] },
+    /* deslizarse. entra, sale: s que demora en tirarse y en pararse · apoya: s hasta buscar el suelo con la palma · alto, sube: cadera sobre el suelo (m) y cuánto sube al frenarse · endereza: rad que se levanta el tronco al
+       frenarse · remece, vaiven: rad que lo sacude el suelo y que se mece buscando el equilibrio · baja, agacha: cuánto sale agachado corriendo (m) y parado · empuja: el tronco se va adelante al pararse · palma: dónde apoya (m, desde los pies: + derecha, alto, + atrás)
+       pose, por momento (s): pierna de adelante (muslo, rodilla, tobillo) · la doblada (muslo, rodilla, tobillo, abierta) · tronco (+ atrás) · cadera: atrás, ladeo, giro · cara · brazo izquierdo: adelante, codo, abierto */
+    desliza: { entra: 0.16, sale: 0.34, apoya: 0.07, alto: 0.25, sube: 0.07, endereza: 0.4, remece: 0.03, vaiven: 0.09, baja: 0.3, agacha: 0.9, empuja: 0.2, palma: [-0.36, 0.035, 0.24],
+      pose: [[0, 0.7, 0.9, 0, 0.1, 1.2, -0.3, 0.05, -0.35, 0, 0, 0, 0, -0.4, 0.5, 0.2], [0.1, 1.35, 0.35, 0.2, 0.7, 2.6, -1.1, 0.345, 0.25, 0.1, 0.1, 0.15, 0.05, -0.9, 0.3, 0.45], [0.24, 1.42, 0.06, 0.35, 0.92, 2.6, -1.1, 0.632, 0.85, 0.16, 0.2, 0.3, 0.1, -1.0, 0.2, 0.5], [0.45, 1.36, 0.14, 0.4, 0.92, 2.6, -1.1, 0.575, 0.66, 0.12, 0.16, 0.26, 0.05, -1.0, 0.25, 0.5], [0.75, 1.32, 0.24, 0.3, 0.9, 2.6, -1.1, 0.517, 0.6, 0.1, 0.13, 0.2, 0.02, -0.9, 0.3, 0.45], [1, 1.2, 0.6, 0.1, 0.7, 2.6, -1.1, 0.345, 0.3, 0.05, 0.06, 0.1, 0, -0.6, 0.5, 0.35]],
+    // voltereta estirada (rad: muslo izquierdo y derecho, rodilla izquierda y derecha): al partir y justo antes de caer. Al medio va hecho un ovillo
+      voltea: { parte: [0.1, -0.15, 0.25, 0.35], cae: [0.55, 0.35, 0.7, 0.75] } },
+    // caída: desde qué rapidez (m/s) cuenta y cuánto más es la más fuerte · dobla: rad que se va adelante el tronco por cada unidad de hondo · hondo, sube y arma: de la suave a la fuerte
+    cae: { desde: 5, hasta: 11, hondo: [0.45, 1.25], dobla: 0.42, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
       corriendo: { caida: 1.5, hondo: 0.24, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
   },
 
@@ -685,6 +697,7 @@ const CONFIG = {
      vel: proyectil que vuela, en m/s (sin vel: bala instantánea) | caida: gravedad del proyectil | alcance: m
      ruido: m hasta donde la oyen los enemigos | peso: kg | voc: vocaciones afines, parten con ella | afin: afines, pero no parten con ella
      danoDuelo: el que hace contra otro jugador, si es distinto (tools/tester/armas.js dice cuántos tiros y segundos pide cada una por criatura)
+     contraJefe: cuánto de su daño hace contra los cinco jefes, si no es entero: la bala liviana se queda en el cuero, el virote entra hasta el fondo (tools/tester/jefes.js dice cuánto dura cada pelea)
      pasos: s de la recarga en que saca lo vacío, mete lo nuevo y cierra: ahí suena y se mueve el arma. Si cambias "recarga", córrelos igual
      LÓGICA: el daño sale del cartucho (.22 14 · 9 mm 14 a 16 · 5,56 21 · .38 38, de a un clic · .308 120 · cal. 12: 9 perdigones de 13, para matar de un tiro de cerca) y lo equilibran la cadencia, la recarga y el ruido.
      Con recarga incluida, las de fuego rinden 35 a 130 de daño por segundo; las silenciosas menos, porque no llaman a nadie. La prueba armasPulidas (tests/regresion.js) revisa que ninguna se salga */
@@ -694,14 +707,14 @@ const CONFIG = {
     subfusil:  { nombre: "Subfusil 9 mm", corto: "SUBFUSIL", ranura: "principal", mun: "b9", cap: 30, modo: "cargador", recarga: 1.7, pasos: [0.22, 0.92, 1.32], dano: 14, danoDuelo: 13, cad: 0.09, auto: true, disp: 0.032, apunta: 0.012, mov: 0.01, alcance: 42, empuje: 2.5, ruido: 60, peso: 2.9, voc: ["atleta"] },
     bombeo:    { nombre: "Escopeta de bombeo cal. 12", corto: "BOMBEO", ranura: "principal", mun: "c12", cap: 5, mas1: true, modo: "uno", recarga: 0.55, pasos: [0, 0.25], perdigones: 9, dano: 13, danoDuelo: 9, cad: 0.75, disp: 0.05, apunta: 0.03, mov: 0.006, alcance: 30, empuje: 14, aturde: 0.7, ruido: 90, peso: 3.4, voc: ["ingeniero", "grafitera", "cantante"] },
     clavadora: { nombre: "Clavadora a gas", corto: "CLAVADORA", ranura: "principal", mun: "clavos", cap: 40, modo: "cargador", recarga: 2, pasos: [0.3, 1, 1.55], dano: 15, danoDuelo: 13, cad: 0.14, auto: true, disp: 0.022, apunta: 0.01, mov: 0.008, vel: 52, caida: 4, alcance: 32, empuje: 2, aturde: 0.3, ruido: 20, peso: 3.4, voc: ["ingeniero"] },
-    fusil:     { nombre: "Fusil de asalto 5,56 mm", corto: "FUSIL", ranura: "principal", mun: "b556", cap: 30, mas1: true, modo: "cargador", recarga: 2.1, pasos: [0.28, 1.1, 1.64], dano: 21, cad: 0.1, auto: true, disp: 0.026, apunta: 0.005, mov: 0.05, alcance: 75, empuje: 4, ruido: 120, peso: 3.6, voc: ["medica"] },
+    fusil:     { nombre: "Fusil de asalto 5,56 mm", corto: "FUSIL", ranura: "principal", mun: "b556", cap: 30, mas1: true, modo: "cargador", recarga: 2.1, pasos: [0.28, 1.1, 1.64], dano: 21, cad: 0.1, auto: true, disp: 0.026, apunta: 0.005, mov: 0.05, alcance: 75, empuje: 4, ruido: 120, peso: 3.6, contraJefe: 0.8, voc: ["medica"] },
     cerrojo:   { nombre: "Rifle de cerrojo .308 con mira", corto: "CERROJO", ranura: "principal", mun: "b308", cap: 5, modo: "uno", recarga: 0.6, pasos: [0, 0.28], dano: 120, danoDuelo: 95, cad: 1.25, disp: 0.05, apunta: 0.0008, mov: 0.1, alcance: 120, empuje: 10, aturde: 0.5, mira: 20, ruido: 130, peso: 4.5, cadAfin: 0.7, marcaAfin: 6, voc: ["veterinario"] },
     // cuerpo a cuerpo: golpe = s hasta que el golpe llega
     machete:   { nombre: "Machete", corto: "MACHETE", ranura: "cuerpo", serie: ["derecha", "reves", "derecha", "reves", "remate"], dano: 24, cad: 0.36, alcance: 2, golpe: 0.1, empuje: 3, aturde: 0.2, ruido: 5, peso: 0.6 },
     hacha:     { nombre: "Hacha de bombero", corto: "HACHA", ranura: "cuerpo", serie: ["derecha", "remate"], dano: 58, danoDuelo: 52, cad: 0.95, alcance: 2.2, golpe: 0.33, empuje: 8, aturde: 0.45, ruido: 10, peso: 2.7 },
     revolver:  { nombre: "Revólver .38", corto: "REVÓLVER", ranura: "secundaria", mun: "b38", cap: 6, modo: "uno", recarga: 0.42, pasos: [0, 0.16], dano: 38, danoDuelo: 30, cad: 0.3, disp: 0.016, apunta: 0.003, mov: 0.008, alcance: 45, empuje: 6, aturde: 0.2, ruido: 55, peso: 0.9 },
     carabina:  { nombre: "Carabina semiautomática .22", corto: "CARABINA .22", ranura: "principal", mun: "b22", cap: 10, modo: "cargador", recarga: 1.5, pasos: [0.2, 0.86, 1.2], dano: 14, danoDuelo: 11, cad: 0.13, disp: 0.02, apunta: 0.002, mov: 0.02, alcance: 65, empuje: 2, ruido: 15, peso: 2.3 },
-    ballesta:  { nombre: "Ballesta de caza", corto: "BALLESTA", ranura: "principal", mun: "virotes", cap: 1, modo: "solo", recarga: 2.6, pasos: [0.2, 1.9, 2.3], dano: 125, danoDuelo: 92, cad: 0.3, disp: 0.03, apunta: 0.001, mov: 0.08, vel: 72, caida: 6, alcance: 85, empuje: 9, aturde: 0.4, ruido: 4, peso: 3.3, recupera: 0.7, voc: ["atleta"] },
+    ballesta:  { nombre: "Ballesta de caza", corto: "BALLESTA", ranura: "principal", mun: "virotes", cap: 1, modo: "solo", recarga: 2.6, pasos: [0.2, 1.9, 2.3], dano: 125, danoDuelo: 92, cad: 0.3, disp: 0.03, apunta: 0.001, mov: 0.08, vel: 72, caida: 6, alcance: 85, empuje: 9, aturde: 0.4, ruido: 4, peso: 3.3, recupera: 0.7, contraJefe: 1.7, voc: ["atleta"] },
     // lanzables: lleva = cuántos caben en la mochila | vel y caida: el vuelo | zona: lo que dejan donde caen (ver "efectos")
     molotov:   { nombre: "Molotov", corto: "MOLOTOV", ranura: "lanzable", lanza: true, lleva: 4, dano: 8, cad: 0.75, golpe: 0.24, vel: 17, caida: 13, alcance: 26, empuje: 2, ruido: 30, peso: 0.5, zona: "fuego", afin: ["grafitera", "cantante"], duraAfin: 1.5 },
     bengalaMano: { nombre: "Bengala de mano", corto: "BENGALA", ranura: "lanzable", lanza: true, lleva: 5, dano: 4, cad: 0.6, golpe: 0.2, vel: 18, caida: 13, alcance: 30, empuje: 1, ruido: 10, peso: 0.2, zona: "bengala" }
@@ -741,7 +754,7 @@ const CONFIG = {
       fusil: [0, 0.1, 0.3, 0.6, 0.9, 1, 0.7, 0.1, -0.5, -1, -1.1, -0.7, 0, 0.6, 0.9, 0.4, -0.4, -0.8], bombeo: [0.4, -0.3], cerrojo: [0.35]
     },
     sinCulata: 2.1,  // las de una mano levantan más la boca
-    arma: { atras: 0.0125, alza: 0.016, cuerpo: 0.018 }, // m, rad y rad por cada raíz de J
+    arma: { atras: 0.017, alza: 0.026, cuerpo: 0.022, seco: 0.4 }, // m, rad y rad por cada raíz de J · seco: parte del golpe que llega en el mismo cuadro del tiro, el resto lo pone el resorte
     abre: { tiro: 0.0021, tope: 0.035, cierra: 3.2, apuntando: 0.55, deslizar: 0.006 }, // dispersión por tiro, máximo, 1/s en que se cierra, cuánto menos apuntando, castigo al deslizarse
     respira: { fuerza: 1, sinMira: 0.001, conMira: 0.0021, cansado: 1.3, andando: 1.5 }, // radianes; cansado: recién esprintado
     vaiven: { giro: 0.011, caer: 0.0062, cansa: 6, descansa: 4.5 }
@@ -942,12 +955,11 @@ const CONFIG = {
       altavoz: "Números del cuarenta y uno al sesenta: bajen a la planta baja. El doctor los va a recibir.", // la grabación de la torre, que nunca se apagó
       baja: "El ascensor viene bajando y nadie lo llamó. Se quedaron esperando su número ahí adentro. Tráncale la puerta antes de que llegue, o recíbelos.",
       abre: "Llegaron. Todavía creen que los van a atender.", tranca: "Trancado. Los que venían ahí se quedan ahí. Para subir vai a tener que trepar por el hueco." },
-    // el final de la torre: la puerta que afirmaba El Ariete (torre-puerta.js). Segundos, salvo lo que se diga
-    // baja: colgarse de la cadena · primero: hasta el primer golpe · cada (y cadaMin en grupo): entre tandas · aviso: antes de cada tanda · seguido: entre dos golpes de una tanda · respira: de más cuando entran
-    // cede: parte que se abre por golpe sin nadie afirmando, y conTranca, por cuánto se multiplica · devuelve: lo que baja si alguien afirma · queda: cómo queda después de que entran · entran: cuántas
-    // tranca: dónde está, cruzada en la cortina del local de al lado · maquina: m hasta la puerta al empezar y al terminar, y hasta qué parte llega sin la tranca puesta · frases: en qué golpe habla Rubén
-    puerta: { baja: 4, primero: 7, cada: 6.8, cadaMin: 5.4, aviso: 1.7, seguido: 1.2, respira: 4, tandas: [1, 1, 2, 1, 2, 2], cede: 0.34, conTranca: 0.55, devuelve: 0.12, queda: 0.35, entran: 2,
-      horda: 5, olaCada: 12, pone: 3, lejos: 45, olvido: 12, tranca: { x: -24.55, y: 0.17, z: 35.6 }, maquina: { desde: 6.2, hasta: 0.92, espera: 0.66, seg: 21 }, frases: [1, 5, 9] },
+    // las cortinas metálicas con que se cierran las tres entradas (torre-cortina.js). alto: m del cajón al suelo · arriba, abajo: alto de la barra abierta y cerrada · reja: entre qué alturas es calada (se ve y se dispara al otro lado)
+    // jala: qué parte de lo que falta baja por segundo en cada tirón · golpe: lo mismo en el último, el que la bota al suelo · suelta: lo que sube por segundo cuando nadie la tiene · levanta: al levantarla a mano
+    // anda: m/s al acomodarse frente a ella · cerca, lejos: m de la cortina a sus pies, al tomarla y al terminar · toma: s en alcanzar el tirador
+    cortina: { alto: 2.8, arriba: 2.1, abajo: 0.19, reja: [0.95, 2.05], jala: 5.5, golpe: 2.4, suelta: 1.6, levanta: 1.25, anda: 2, toma: 0.42, cerca: 0.36, lejos: 0.64 },
+    radio: { x: -19.67, y: 0.17, z: 30.95, r: 1.4 }, // la radio rota de El Ariete, en el suelo de la esquina, con la torre ganada
     despierta: { n: [2, 3], tipo: "atrasado", lejos: 8, sube: { n: [0, 1], porJugador: 1, tipo: "manoteo", x: -28.2, z: 63 }, // sube: las que vienen por la escala desde el piso de abajo, y cuántas más por compañero
       dice: "Lo que esa batería tenía andando se apagó. Alguien en ese piso lo notó." },
     trepar: { otros: 12, atleta: 6, bajar: 5, entra: 0.3, borde: 0.7 }, // s en la fachada
@@ -963,9 +975,9 @@ const CONFIG = {
     torre: {
       // lugares, nombre y medidas de la torre médica: los suma js/mundo/maipu-pajaritos-mision.js
       radio: 110,          // m: con alguien más cerca que esto, la zona sigue despierta
-      olvido: 20,          // s sin nadie cerca antes de calmarse (se caen las barricadas; fusibles y baterías quedan)
+      olvido: 20,          // s sin nadie cerca antes de calmarse (se levantan las cortinas; fusibles y baterías quedan)
       zumbido: 24, bateriaPeso: 8,     // m a los que se oye, en su mismo piso; kg mientras se carga
-      accesoVida: 100, accesoAlto: 1.3, // se salta por encima; los zombis no pueden
+      accesoVida: 100,
       golpeZombi: 1.3, golpeTope: 6,   // vida por segundo que quita cada zombi pegado, y cuántos cuentan
       olaPrimera: 14, olaCada: 38, olaBase: 3, olaSuma: 1, olaMax: 6, olaVivos: 8,
       fallaOla: 8, fallaRuido: 35, // fallar un minijuego adelanta la oleada (s) y se oye a esa distancia (m)
@@ -1197,6 +1209,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     activa: true,
     color: 0x6d0d10, oscura: 0x3a0a0c, // personas · infectados y jefes
     gotas: 9, cabeza: 2.2, // gotas por balazo, y cuánto más en la cabeza
+    rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
+    fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
     muro: 3.2,        // m detrás del herido a los que todavía mancha un muro
     dura: 30,         // s que queda una mancha
     lejos: 90,        // m: más lejos no se dibuja
@@ -1278,6 +1292,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     activo: true,
     lejos: 80,        // m: más lejos no se dibuja
     tropieza: { vida: 0.3, baja: 0.25, para: 0.5, cada: 2.5 }, // parte de su vida que hay que quitarle de una vez · cuánto se olvida por s · s detenida · s hasta que pueda volver a tropezar
+    vuela: 0.75,      // cuánto del empuje del último tiro se lleva el cuerpo al caer (la escopeta de cerca lo bota de espaldas)
     jefe: 0.04,       // parte de la vida del jefe, seguida, para que se le vaya el cuerpo y suelte pedazos
     corta: 45,        // daño del golpe mortal desde el que se suelta la parte que lo recibió
     cabeza: 40,       // lo mismo, en la cabeza

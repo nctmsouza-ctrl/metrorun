@@ -88,15 +88,20 @@ function lanzaEn(L,u,o){ // valores de una tabla [momento, ...] en u
   let i=1;while(i<L.length-1&&u>L[i][0])i++;const a=L[i-1],b=L[i],k=suave(clamp((u-a[0])/(b[0]-a[0]),0,1));for(let j=1;j<a.length;j++)o[j-1]=lerp(a[j],b[j],k);return o;
 }
 const _lzB=[],_lzC=[];
+// apuntando el brazo no espera quieto: sigue cargando atrás y el peso se mece sobre la pierna de atrás. K.lzT: s apuntando
+function lanzaCarga(K,dt){const q=K.golpeK||0;K.lzT=q>0.2&&q<0.3?(K.lzT||0)+dt:q>0?K.lzT||0:0;}
+function lanzaU(K){const q=K.golpeK,C=LANZA_.carga,t=K.lzT||0,u=lerp(0.27,C[0],suave(t/C[1]));return t<=0||q>=0.59?q:q<0.27?Math.max(q,u-0.27+q):u+(q-0.27)/0.32*(0.59-u);} // al soltar parte desde donde quedó, sin esperar ni saltar
+const lanzaMece=K=>K.golpeK<0.45&&K.lzT>0?Math.sin(K.lzT*LANZA_.carga[2])*suave(K.lzT/LANZA_.carga[1])*(1-suave((K.golpeK-0.27)/0.15)):0; // el vaivén: atrás carga, adelante tantea
 function lanzaTP(TJ,K){
-  const [sx,ex,sz,lx,le,lz,gy,cx,hd]=lanzaEn(LANZA_.brazos,K.golpeK,_lzB),w=1-suave(clamp((K.golpeK-LANZA_.vuelve)/(1-LANZA_.vuelve),0,1));
+  const [sx,ex,sz,lx,le,lz,gy,cx,hd]=lanzaEn(LANZA_.brazos,lanzaU(K),_lzB),w=1-suave(clamp((K.golpeK-LANZA_.vuelve)/(1-LANZA_.vuelve),0,1));
   TJ.shRX=lerp(TJ.shRX,sx,w);TJ.elR=lerp(TJ.elR,ex,w);TJ.shRZ=lerp(TJ.shRZ,sz,w);TJ.shLX=lerp(TJ.shLX,lx,w);TJ.elL=lerp(TJ.elL,le,w);TJ.shLZ=lerp(TJ.shLZ,lz,w);
   TJ.chRY+=gy*w;TJ.hdRY-=gy*0.8*w;TJ.chRX+=cx*w;TJ.hdRX+=(hd-cx*0.6)*w;
+  const m=lanzaMece(K),M=LANZA_.mece[3];if(m){TJ.spRX-=M*0.6*m;TJ.chRX-=M*0.4*m;TJ.chRZ+=M*0.6*m;TJ.hdRX+=M*0.9*m;TJ.shLX-=M*1.3*m;TJ.shRX-=M*0.8*m;TJ.elR+=M*1.2*m;}
 }
-const lanzaCadera=u=>lanzaEn(LANZA_.cadera,u,_lzC);
+function lanzaCadera(K){const c=lanzaEn(LANZA_.cadera,lanzaU(K),_lzC),m=lanzaMece(K),M=LANZA_.mece;c[0]+=M[0]*m;c[1]+=M[1]*m;c[2]+=M[2]*Math.abs(m);return c;}
 function golpeTP(TJ,K){
   if(ARMAS3D.INFO[K.arma]?.lanzable){lanzaTP(TJ,K);return;}
-  const u=K.golpeK,Q=(K.golpeQ||PEG.derecha).tp,mano=!!K.golpeQ,up=Math.min(1,u/(mano?0.15:0.24)),ba=mano?AR.carga>0?0:clamp((u-0.19)/0.13,0,1):clamp((u-0.27)/0.22,0,1),va=1-suave(clamp((u-0.55)/0.45,0,1)),m=(i,b)=>lerp(b,lerp(lerp(b,Q.alza[i],up),Q.pega[i],ba),va); // va: al final el brazo vuelve a la guardia, no se queda abajo
+  const u=K.golpeK,Q=(K.golpeQ||PEG.derecha).tp,mano=!!K.golpeQ,up=Math.min(1,u/(mano?0.15:0.24)),ba=mano?K.golpeArriba?0:clamp((u-0.19)/0.13,0,1):clamp((u-0.27)/0.22,0,1),va=1-suave(clamp((u-0.55)/0.45,0,1)),m=(i,b)=>lerp(b,lerp(lerp(b,Q.alza[i],up),Q.pega[i],ba),va); // va: al final el brazo vuelve a la guardia, no se queda abajo
   TJ.shRX=m(0,0.55);TJ.elR=m(1,1.15);TJ.shRZ=m(2,0);if(K.fir)TJ.shRX+=0.65*(1-K.fir.q)*ba*va; // corriendo el tronco va echado adelante: el golpe cruza más arriba, no entre las piernas
   // la izquierda va al frente mientras carga y se recoge al pegar: equilibra y suma giro
   const iz=up*(1-ba)*va,re=ba*va;TJ.shLX=lerp(TJ.shLX,0.95,iz)-0.65*re;TJ.elL=lerp(lerp(TJ.elL,1.25,iz),1.5,re);TJ.shLZ=lerp(lerp(TJ.shLZ,0.12,iz),-0.35,re);

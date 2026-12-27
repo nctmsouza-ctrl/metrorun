@@ -11,10 +11,27 @@ CONFIG.volver={
     paga:0.08,                  // XP de más al volver por cada salida seguida, sobre lo ganado en esa salida
     // lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó
     compuerta:[{venda:1},{cartucho:1},{medkit:1},{molotov:2},{cartucho:1,energy:1},{antidoto:1},{cartucho:2,medkit:1}],
-    sitio:{x:66.2,y:-6.85,z:-74.4,giro:-2.017,muro:0.31,r:2.1}, // el baúl donde lo deja, al pie de la escalera · m del centro al muro de los palotes · a cuántos m se toma
+    sitio:{x:66.13,y:-6.85,z:-74.43,giro:-2.017,muro:0.385,r:1.6,lejos:3.4,cono:0.88}, // el baúl donde lo deja, al pie de la escalera · m del centro al muro de los palotes · a cuántos m se toma sin mirarlo, y mirándolo (cono: coseno)
     suerte:0.09                 // por cada salida seguida, probabilidad de que un mueble traiga además algo de valor
   },
-  cierre:{ dura:20, marcas:3, cerca:5 }, // s que queda a la vista al volver · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva
+  cierre:{ dura:24, dato:4.6, marcas:3, cerca:5 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva
+  // quién espera en la compuerta al volver (js/juego/recibe-vista.js): se turnan los que ya viven en la base
+  recibe:{
+    sitio:[58.1,-75.6], farol:[58.4,-6.85,-75.05], // [x, z] donde se para, a la vista del que llega · el farol a su lado, siempre prendido
+    espera:13, habla:0.5, lejos:5, vel:1.25, // s que se queda · a los cuántos habla · si te alejas estos m, vuelve antes a lo suyo · m/s
+    racha:3,                    // desde cuántas salidas seguidas las cuenta en voz alta
+    // camino: [x, z] desde la compuerta hasta su puesto. %: lo mejor que traes, o cuántas salidas van
+    quienes:{
+      medica:{camino:[[58,-76.6],[49.2,-71.6],[49.2,-66],[51.2,-64],[55.2,-63.2]],
+        vuelve:["Te conté al salir y te cuento al volver. Cuadra.","Ya estaba guardando tu cama para otro. Pasa."],
+        trae:["Traes %. Bien. Y vienes caminando, que es mejor.","Así que %. Sirve. Al alijo, y después me muestras las manos."],
+        racha:["Van % seguidas. No te acostumbres, que ahí es cuando no vuelven.","% veces has vuelto. Yo las anoto todas."]},
+      mecanico:{camino:[[58,-76.6],[49.2,-71.6],[49.2,-66],[52,-56],[53.6,-51.6],[53.6,-48.4],[55.2,-41.2]],
+        vuelve:["¡Volviste! O sea, obvio que volvíai.","Escuché la compuerta y vine corriendo. Bueno, caminando."],
+        trae:["¿Traís %? No botís nada, compadre. Yo sé en qué sirve.","Uh, %. Déjame soñar con eso un rato."],
+        racha:["% al hilo. Esa mochila trae suerte, no la lavís.","¡% seguidas! Ya, la próxima me traís un motor."]}
+    }
+  },
   pizarra:{x:49.3,y:-6.85,z:-53.05,giro:Math.PI}, // en PM-01, al lado del tablero de misiones
   dato:{
     xp:60, avisa:50,            // para toda la sala, al encontrarlo · s afuera antes de que Rubén lo diga
@@ -22,15 +39,16 @@ CONFIG.volver={
     desde:2, sale:34,           // con esta racha trae además lo de "mas" · a cuántos m salen las que lo cuidan (cuida)
     comunidad:40,               // m más allá de cada comunidad donde no sale ninguno
     // van en este orden y vuelven a empezar, siempre en otro lugar. lugar: clase (CONFIG.botin.lugares)
+    // la primera cosa de "da" es el premio que se nombra al volver
     lista:[
-      {id:"botica",lugar:"salud",da:{medkit:1,antibiot:1},mas:{antidoto:1},dice:"Un tipo cobraba por decir dónde había remedios. A mí me lo dijo gratis, porque ya se estaba muriendo. Se lo marqué."},
-      {id:"despensa",lugar:"viveres",da:{conservas:2,energy:1},mas:{cartucho:1},cuida:3,tipos:["apretados","atrasado"],dice:"En ese local quedó comida buena. Y clientes. Los clientes no se han ido."},
-      {id:"caleta",lugar:"taller",da:{polvora:4,herram:1},mas:{pieza:1},dice:"El dueño escondía pólvora detrás de los tarros de pintura. Decía que era tierra de color. Vayan a buscar tierra de color."},
-      {id:"tecnico",lugar:"electro",da:{portatil:1,circuit:4},mas:{disco:1},dice:"Ahí daban garantía de por vida. Ya se venció. Llévense lo que prenda."},
-      {id:"deuda",lugar:"casa",da:{joyas:2,cartucho:1},mas:{joyas:1},cuida:3,tipos:["atrasado","apretados"],dice:"En esa casa se ganaron un juicio y nunca vieron la plata. Está adentro. Los abogados también."},
-      {id:"archivo",lugar:"oficina",da:{disco:2,libros:1},mas:{portatil:1},dice:"Oficina con caja de respaldo. Respaldaron todo menos a la gente. Tráiganme los discos."},
-      {id:"vitrina",lugar:"valores",da:{joyas:2},mas:{joyas:2},cuida:4,tipos:["apretados","atrasado","atrasado"],dice:"Tres personas me pidieron que no fuera a esa vitrina. Dos ya no me piden nada."},
-      {id:"ropero",lugar:"ropa",da:{abrigo:2,venda:2},mas:{vest:1},dice:"Liquidación por cierre. Este sí cerró. Dejaron un bulto apartado y nadie pagó la diferencia."}
+      {id:"botica",lugar:"salud",da:{revolver:1,b38:18,medkit:1},mas:{antidoto:1},dice:"Un tipo cobraba por decir dónde había remedios. A mí me lo dijo gratis, porque ya se estaba muriendo. El revólver con que los cuidaba también quedó."},
+      {id:"despensa",lugar:"viveres",da:{bombeo:1,c12:10,conservas:1},mas:{cartucho:1},cuida:3,tipos:["apretados","atrasado"],dice:"El dueño atendía con la escopeta debajo del mesón. Quedó la escopeta. Y quedaron los clientes."},
+      {id:"caleta",lugar:"taller",da:{pieza:1,polvora:4,herram:1},mas:{pieza:1},dice:"El dueño escondía lo bueno detrás de los tarros de pintura. Decía que era tierra de color. Vayan a buscar tierra de color."},
+      {id:"tecnico",lugar:"electro",da:{portatil:1,circuit:8},mas:{disco:1},dice:"Ahí daban garantía de por vida. Ya se venció. Llévense lo que prenda."},
+      {id:"deuda",lugar:"casa",da:{carabina:1,b22:40,joyas:1},mas:{joyas:1},cuida:3,tipos:["atrasado","apretados"],dice:"En esa casa se ganaron un juicio y nunca vieron la plata. Compraron una carabina para cobrarla. Está adentro. Los abogados también."},
+      {id:"archivo",lugar:"oficina",da:{radiomil:1,disco:2},mas:{portatil:1},dice:"Oficina con caja de respaldo. Respaldaron todo menos a la gente. Hay una radio de milico que nadie alcanzó a usar."},
+      {id:"vitrina",lugar:"valores",da:{fusil:1,b556:30,joyas:2},mas:{joyas:2},cuida:4,tipos:["apretados","atrasado","atrasado"],dice:"Tres personas me pidieron que no fuera a esa vitrina. Dos ya no me piden nada. El tercero dejó su fusil."},
+      {id:"ropero",lugar:"ropa",da:{vest:1,abrigo:2,venda:2},mas:{antidoto:1},dice:"Liquidación por cierre. Este sí cerró. Dejaron un chaleco apartado y nadie pagó la diferencia."}
     ]
   },
   // dónde suele salir cada cosa, según la clase de lugar (CONFIG.botin.lugares)

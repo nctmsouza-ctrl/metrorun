@@ -81,7 +81,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     await hasta('tienda', () => B.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON CATALINA')); await B.evaluate(() => doUse());
     const L = await B.evaluate(() => [...document.querySelectorAll('#invFabrica li button')].map(q => q.textContent));
     const g = await A.evaluate(() => { cicloGuardar(); return redGuardado().alijo.gente; });
-    prueba('rescatada', xp(ja) > x0[0] && xp(jb) > x0[1] && L.some(l => /Encargo · Antibióticos/.test(l)) && g.includes('medica') && await A.evaluate(() => redGuardado().resc.medica.trato === 'carga'), { L, g });
+    prueba('rescatada', xp(ja) > x0[0] && xp(jb) > x0[1] && L.some(l => /Encargo · Los antibióticos/.test(l)) && g.includes('medica') && await A.evaluate(() => redGuardado().resc.medica.trato === 'carga'), { L, g });
     prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
     await A.close(); await B.close();
 
