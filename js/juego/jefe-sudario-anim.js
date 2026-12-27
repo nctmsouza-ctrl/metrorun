@@ -30,6 +30,10 @@ const SUD_POSE={};
   D("inhala2",{ca:[0,0,-0.09],pe:[0.48,0,0],cu:[0.3,0,0],cb:[0.28,0,0],m:[0.72,1.2,-0.25]},"inhala");
   D("gAlto",{ca:[0,0.04,0.05],cr:[-0.08,0,0],co:[0,0,0],pe:[0.06,0,0],cu:[-0.2,0,0],cb:[-0.05,0,0],m:[0.75,0.6,-0.4]},"inhala");
   D("gBajo",{ca:[0,0.33,0.06],cr:[-0.5,0,0],co:[-0.35,0,0],pe:[-0.25,0,0],cu:[0.25,0,0],cb:[0.15,0,0],m:[0.7,0.3,0.4],pl:[1,1]},"inhala");
+  // lágrimas: se tapa la cara con las dos manos, sacudiéndose, y al soltarlas echa la cabeza atrás
+  D("llora",{ca:[0,0.12,-0.02],cr:[-0.12,0,0],co:[-0.12,0,0],pe:[-0.1,0,0],cu:[-0.35,0,0],cb:[-0.4,0,0.12],m:[0.26,1.46,0.78],pl:[0,0],fa:1,br:0.9},"base");
+  D("llora2",{ca:[0,0.17,0],pe:[-0.16,0,0],cb:[-0.5,0,-0.14],m:[0.24,1.4,0.8]},"llora");
+  D("lSuelta",{ca:[0,0.02,-0.05],cr:[0.05,0,0],co:[0.12,0,0],pe:[0.35,0,0],cu:[0.35,0,0],cb:[0.45,0,0],m:[0.95,1.3,0.1],pl:[0,0],br:0.5},"llora");
   D("agota",{ca:[0,0.24,0.04],cr:[-0.35,0,0],co:[-0.35,0,0],pe:[-0.4,0,0],cu:[-0.35,0,0],cb:[-0.3,0,0.15],m:[0.5,0.3,0.5],br:0},"base");
   // barrido de dedos: abre los brazos, baja y da la vuelta entera con los dedos a ras de piso
   D("bAbre",{ca:[0,0.1,-0.03],cr:[-0.05,0.25,0],co:[0,0.2,0],pe:[0.1,0.2,0],cu:[-0.1,-0.4,0],m:[0.95,1.05,-0.1],pl:[0,0],pI:[0.22,0.08],pD:[0.22,-0.1]},"base");
@@ -51,8 +55,8 @@ const SUD_TRAS={
   gira:[[0,"bGira"],[0.12,"bBaja","f"],[0.5,"agota"],[1.1,"base"]]
 };
 // [poses con hora, segundos, s en que se funde]
-function sudGuion(a,bajo){
-  const t=a.t,S=SUD.salta,G=bajo?"gBajo":"gAlto";
+function sudGuion(a,bajo,llora){
+  const t=a.t,S=SUD.salta,G=llora?"lSuelta":bajo?"gBajo":"gAlto";
   switch(a.acc){
     case"nace":return[[[0,"hunde"],[0.5,"hunde"],[1.7,"asoma"],[2,"asoma"],[2.7,"yergue","f"],[3,"yergue"],[3.4,"base"]],t,0.02];
     case"disuelve":return[[[0,"base"],[0.3,"agota","f"],[S.disuelve,"hunde","g"]],t,0.15];
@@ -61,7 +65,8 @@ function sudGuion(a,bajo){
     case"recoge":{const T=SUD.mano.aviso;return[[[0,"base"],[T*0.5,"rArma","f"],[T*0.84,"rArma2"],[T*0.99,"rLanza","g"]],t,0.12];}
     case"arrastra":return[[[0,"rLanza"],[0.12,"rLanza"],[SUD.mano.arrastra,"rTira"]],t,0.06];
     case"traga":return[[[0,"rTira"],[0.35,"traga","f"],[1.2,"traga2"],[2.1,"traga"],[3,"traga2"],[3.6,"traga"]],t,0.08];
-    case"inhala":return[[[0,"base"],[0.45,"inhala","f"],[SUD.coro.aviso*0.9,"inhala2"],[SUD.coro.aviso,G,"g"]],t,0.15];
+    case"inhala":if(llora){const T=SUD.coro.aviso;return[[[0,"base"],[0.34,"llora","f"],[T*0.5,"llora2"],[T*0.7,"llora"],[T*0.9,"llora2"],[T,G,"g"]],t,0.15];}
+      return[[[0,"base"],[0.45,"inhala","f"],[SUD.coro.aviso*0.9,"inhala2"],[SUD.coro.aviso,G,"g"]],t,0.15];
     case"grita":return[[[0,G]],t,0.1];
     case"barre":{const T=SUD.dedos.aviso;return[[[0,"base"],[T*0.5,"bAbre","f"],[T*0.97,"bBaja","g"]],t,0.12];}
     case"gira":return[[[0,"bBaja"],[0.12,"bGira"]],t,0.05];
@@ -140,8 +145,9 @@ function sudMueve(e,dt){
   if(!salta&&dd>1e-4)m.al=Math.atan2(dz,dx);
   // guion
   const grito=a.acc==="inhala"||a.acc==="grita"?ZA.lista.find(q=>q.alto!=null&&q.ang!=null):null;if(grito)m.bajo=!grito.alto;
-  const [L,tt,T]=sudGuion(a,m.bajo),S=m.sue,P=m.P;sudMuestra(L,tt,S);
-  if(m.n!==a.n){for(let i=0;i<SUD_T;i++)m.sob[i]=m.n===-99?0:m.pose[i]-S[i];m.n=a.n;m.ts=0;m.T=T;}
+  if(a.acc==="inhala")m.llora=!grito; // las lágrimas parten sin rayo: en red también se sabe así
+  const [L,tt,T]=sudGuion(a,m.bajo,m.llora),S=m.sue,P=m.P;sudMuestra(L,tt,S);
+  if(m.n!==a.n||m.llo!==m.llora){m.llo=m.llora;for(let i=0;i<SUD_T;i++)m.sob[i]=m.n===-99?0:m.pose[i]-S[i];m.n=a.n;m.ts=0;m.T=T;}
   m.ts+=dt;const w=1-ariSuave(m.ts/m.T);for(let i=0;i<SUD_T;i++)P[i]=m.pose[i]=S[i]+m.sob[i]*w;
   // el barrido da una vuelta entera, calzado con las barras de ZA.dedos
   raiz.rotation.y=a.acc==="gira"?-ariSuave(a.t/SUD.dedos.dura)*6.2832:0;const ry=e.g.rotation.y+raiz.rotation.y,cr=Math.cos(ry),sr=Math.sin(ry);
@@ -173,7 +179,7 @@ function sudMueve(e,dt){
     const l=i?"R":"L",k=I[i?"mD":"mI"],lado=i?1:-1,pw=m.pw[i]+=((P[I.pl+i]>0.5?1:0)-m.pw[i])*(1-Math.exp(-11*dt));
     _sP.copy(local(F[2+i],(K.manoAlto||K.mano*0.92)+hu));_sT.set(P[k]*lado,P[k+1],-P[k+2]).lerp(_sP,pw); // la mano apoyada no se hunde: es de donde tira para salir
     if(preso&&(i||a.acc==="traga")){const X=(preso.x-e.x)/s,Z=(preso.z-e.z)/s;_sP.set(X*cr-Z*sr+(a.acc==="traga"?lado*0.1:0),preso.y/s+0.3,X*sr+Z*cr+0.06);_sT.lerp(_sP,a.acc==="traga"?0.75:1);} // va donde va su presa
-    sudLlega(C,qc,h["sh"+l],h["el"+l],h["wr"+l],_sT,_sPo.set(lado*0.9,0.25,0.55),a.acc==="recoge"||a.acc==="arrastra"||a.antes==="mano"?2.4:1.55,K.manoGira?K.manoGira[lado]:_sG.setFromEuler(_sE.set(0.12,lado*-0.2,0)),pw);
+    sudLlega(C,qc,h["sh"+l],h["el"+l],h["wr"+l],_sT,_sPo.set(lado*0.9,a.acc==="inhala"&&m.llora?-0.9:0.25,0.55),a.acc==="recoge"||a.acc==="arrastra"||a.antes==="mano"?2.4:1.55,K.manoGira?K.manoGira[lado]:_sG.setFromEuler(_sE.set(0.12,lado*-0.2,0)),pw);
     // bracitos: tiritan recogidos y se estiran hacia lo que tiene debajo
     const b=P[I.br],tb=Math.sin(t*(3+i)+i)*0.08+(b>0.7?Math.sin(t*23+i*2)*0.07:0);h["bs"+l].rotation.set(b*1.1+tb,lado*-0.25*b,lado*0.3*b);h["be"+l].rotation.set(b*0.35+tb*1.5,0,0);h["bw"+l].rotation.x=tb*2-0.2*b;
   }

@@ -51,8 +51,14 @@ function ahogadoAnima(e,dt){
     case"zarpazo":{const k=ariSuave(u/0.25);rear=0.35*(1-k);pec=0.25*k;suelta=[0,1-ariSuave((u-0.3)/0.25)];man=[null,[lerp(0.95,-0.35,k),lerp(1.6,0.35,k),lerp(0.15,-1.15,k)]];gira=lerp(-0.25,0.3,k);break;}
     case"reves":{const T=AHO.reves.aviso,k=ariSuave(u/(T*0.8)),q=ariSuave((u-T)/0.2);rear=0.35*k*(1-q);pec=0.25*q;suelta=[1-ariSuave((u-T-0.25)/0.15),0];man=[[lerp(lerp(-0.5,-0.95,k),0.35,q),lerp(lerp(0.9,1.6,k),0.35,q),lerp(lerp(-0.6,0.15,k),-1.15,q)],null];gira=lerp(0.25*k,-0.3,q);break;}
     case"palma":{const T=AHO.palma.aviso,k=ariSuave(u/(T*0.75)),q=ariSuave((u-T+0.16)/0.16);rear=0.85*k*(1-q);baja=0.15*q;pec=0.35*q-0.2*k*(1-q);cab=0.2*q-0.2*k*(1-q);tapa=0.35*k;suelta=[k,k];man=[-1,1].map(l=>[l*lerp(0.6,0.42,q),lerp(lerp(0.6,2.05,k),0.14,q),lerp(lerp(-0.8,-0.25,k),-1.15,q)]);break;}
-    case"alza":{const T=AHO.marea.aviso,k=ariSuave(u/(T*0.6)),q=ariSuave((u-T)/0.35);rear=0.95*k;cue=0.1*k;cab=0.1*k;tapa=k;boca=0.5*k;suelta=[k,k];man=[-1,1].map(l=>[l*lerp(0.6+0.65*k,0.75,q),lerp(lerp(0.4,1.75,k),1.1,q),lerp(-0.25,-1.2,q)]);break;}
-    case"geiser":{const k=ariSuave(u/AHO.geiser.junta),g=Math.max(0,Math.sin((u-AHO.geiser.junta)/AHO.geiser.cada*6.283));baja=0.16*k+0.05*g*k;cad=0.18*k;pec=0.12*k;cue=0.45*k;cab=0.3*k+0.12*g*k;tapa=0.25*k;break;}
+    case"alza":if(ZA.lista.some(q=>q.suelo===e)){ // inunda: abre los brazos, se deja caer con las dos palmas y queda aplastado, con la cara arriba y el agua saliéndole de abajo
+        const T=JEF.suelo.aviso,k=ariSuave(u/(T*0.3)),q=ariSuave((u-T*0.36)/0.22),h=q*(0.5+0.5*Math.sin(t*16));
+        rear=0.55*k*(1-q);baja=0.95*q;pec=0.12*q;cue=-0.35*q;cab=-0.5*q+0.03*h;tapa=k;boca=0.35*k+0.55*q;suelta=[k,k];real=true;man=[-1,1].map(l=>[l*lerp(1.5,1.95,q),lerp(1.9,0.16,q),lerp(-0.4,-0.75,q)]);break;
+      }else{ // marea: levanta el agua con los dos brazos juntos, bien arriba, y la suelta hacia adelante
+        const T=AHO.marea.aviso,k=ariSuave(u/(T*0.55)),q=ariSuave((u-T+0.1)/0.25);
+        rear=0.95*k-0.3*q;cue=0.1*k;cab=0.1*k-0.25*k*(1-q);tapa=k;boca=0.5*k;suelta=[k,k];real=true;man=[-1,1].map(l=>[l*lerp(lerp(1,0.8,k),0.75,q),lerp(lerp(0.4,2.85,k),0.9,q),lerp(lerp(-0.6,-0.3,k),-1.7,q)]);break;}
+    case"geiser":{const G=AHO.geiser,j=G.junta,k=ariSuave(u/(j*0.55)),c=u<j?u/j:(u-j)/G.cada%1,sube=u<j?k:ariSuave((c-0.25)/0.4),q=ariSuave((c-0.8)/0.2),al=u<j?sube*(1-q):c<0.25?0:sube*(1-q); // con los dos puños juntos le pega al suelo: un golpe por columna
+      rear=0.35*al;baja=0.5*k*(1-al);pec=0.15*k*(1-al);cue=0.15*k;cab=0.1*k;suelta=[k,k];real=true;man=[-1,1].map(l=>[l*lerp(1,0.34,k),lerp(0.2,2.0,al),lerp(-1.35,-0.95,al)]);break;}
     case"bucea":baja=0.3*ariSuave(u/0.4);cab=0.5;cue=0.3;break;
     case"chorro":{const C=AHO.chorro,k=ariSuave(u/C.aviso);rear=lerp(0.75,0.2,k);cab=0.1*k+Math.sin(t*30)*0.04*k;tapa=1;boca=1;break;}
     case"apunta":{const k=ariSuave(u/AHO.embiste.aviso);baja=0.25*k;cad=0.2*k;cab=0.25*k;cue=0.2*k;break;}
@@ -61,7 +67,8 @@ function ahogadoAnima(e,dt){
     case"abre":{const k=ariSuave(u/AHO.succion.aviso);rear=0.75*k;tapa=k;suelta=[k,k];man=[[-0.95,1.15,-0.25],[0.95,1.15,-0.25]];boca=0.6*k;break;}
     case"succiona":rear=0.75;cab=Math.sin(t*25)*0.04;tapa=1;suelta=[1,1];man=[[-0.95,1.15,-0.25],[0.95,1.15,-0.25]];boca=1;break;
     case"vomita":{const k=ariSuave(u/AHO.vomito.aviso);rear=0.75*(1-k);cue=0.3*k;cab=0.2*k+Math.sin(t*30)*0.06*k;tapa=1;boca=1;pec=0.25*k;break;}
-    case"agarra":{const k=ariSuave(u/AHO.arrastre.aviso);rear=0.3*k;pec=0.2*k;cab=0.2*k;suelta=[k,k];man=[[-0.45,0.55,-1.2],[0.45,0.55,-1.2]];break;}
+    case"agarra":{const T=AHO.arrastre.aviso,k=ariSuave(u/(T*0.6)),q=ariSuave((u-T+0.14)/0.14); // abre los dos brazos como para abrazar, con las manos a la vista, y los cierra
+      rear=0.45*k*(1-q);pec=-0.15*k+0.4*q;cab=0.2*k;suelta=[k,k];real=true;man=[-1,1].map(l=>[l*lerp(1.35,0.3,q),lerp(lerp(0.6,1.75,k),0.75,q),lerp(-0.75,-1.6,q)]);break;}
     case"arrastra":suelta=[0,1];cab=0.2;break;
     case"ahoga":cue=-0.2;cab=0.1+Math.sin(t*6)*0.15;tapa=0.55+Math.sin(t*5)*0.3;suelta=[1,1];break;
     case"revienta":rear=0.4*Math.max(0,1-u);pec=0.4*Math.sin(u*9)*Math.max(0,1-u/2);cab=-0.4*Math.max(0,1-u);tapa=0.5;break;
