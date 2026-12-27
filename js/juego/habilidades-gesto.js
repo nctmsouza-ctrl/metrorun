@@ -192,7 +192,9 @@ function habManoFP(B,dt){
   // el hombro no se ve: el brazo entra por abajo a la izquierda, casi estirado
   _haY.set(0,1,0).applyQuaternion(_haQ);_haZ.set(...AGARRE.FP.dL).normalize();_haY.lerp(_haZ,HAG_.vista.sigue).normalize();if(K.hagCu)_haY.set(...K.hagCu.entra).normalize(); // al cable, por el lado: si no, se veía dónde termina la manga
   _haS.copy(_haW).addScaledVector(_haY,1.93*L);
-  const S=I.sh.position.lerp(_haS,w);_aq.gr=1.6;const r=_brazoIK(null,S,_haW,_haQ,AGARRE.POLO.fpL,B.hagFi);B.hagFi=r[0];_brazoPone(I,w);
+  // del arma al gesto se mezcla la mano (lugar y giro) y el brazo la sigue: mezclando cada articulación por su lado, la muñeca daba un salto de 40 cm en un cuadro
+  if(w<1){const q=_haA.copy(I.sh.quaternion).multiply(I.el.quaternion);_haX.set(0,-L,0).applyQuaternion(I.sh.quaternion).add(I.sh.position).add(_haZ.set(0,-L,0).applyQuaternion(q));_haW.lerp(_haX,1-w);_haQ.slerp(q.multiply(I.wr.quaternion),1-w);}
+  const S=I.sh.position.lerp(_haS,w);_aq.gr=1.6;const r=_brazoIK(null,S,_haW,_haQ,AGARRE.POLO.fpL,B.hagFi);B.hagFi=r[0];_brazoPone(I,Math.min(1,w*4));
   if(B.mano){B.mano.L.w*=1-w;MANOS.pide(B,-1,pose==="cerrado"?HAG_.cerrado:pose,w);}
   if(st.tiZ>0)habPolea(B,w>0.3,st,dt);
 }

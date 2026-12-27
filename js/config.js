@@ -124,6 +124,8 @@ const CONFIG = {
     espalda: { alto: 0.07, giros: [0.3, 0.45, 0.6, 0.75], x: [-0.05, 0, 0.06, 0.12], apega: [-0.25, -0.12, 0, 0.12, 0.25], nuca: [0.27, 0.5] }, // nuca: a cuánto del centro (m) tiene que quedar la culata para no tocar la cabeza, y cuánto pesa eso · el arma larga: alto del centro (m, desde el pecho); inclinaciones (rad), corrimientos (m) y ángulos contra la espalda que prueba: queda la más pegada
     correa: { ancho: 0.036, alto: 0.004, color: "#4a4636", culata: 0.8, guarda: 0.55, sube: 0.27, baja: -0.27, tensa: 0.12 }, // ancho y separación de la ropa (m) · en qué parte del arma se engancha (de la empuñadura a cada punta) · entre qué alturas va (m, desde el pecho) · cuánto se tensa por cuadro
     cadera: { p: [0.02, 0.03], giro: 0.12 },   // la corta, en la cadera derecha: alto y atrás de la empuñadura (m), y cuánto va echada atrás (rad)
+    // el arma larga cuelga de la correa (personajes-fusil.js) · cae: qué parte de lo que se ladea la espalda corrige para seguir hacia el suelo (negativo: se acuesta, y la culata se aleja de la cabeza) · atrasa: cuánto le cuesta seguir un giro · resorte: [rapidez, cuánto se pasa: menos es más] · tope: rad de cada giro · separa: cuánto se despega de la ropa al atrasarse · baja: m que resbala hacia el cañón cuando el tronco se dobla, para que la culata no llegue a la cara
+    fusil: { cae: -0.12, atrasa: 5, resorte: [9, 0.5], tope: [0.4, 0.1], separa: 0.08, baja: 0.17 },
     fierro: { p: [0.05, -0.04], giro: 1.05,    // el fierro, en la cadera izquierda; se mece y la pierna lo empuja (personajes-fierro.js)
       radio: [0.1, 0.1, 0.11, 0.11], abre: 0.5, sale: 40, vuelve: 7, // m que ocupan rodilla, canilla, tobillo y pie · rad que se abre como mucho · qué tan rápido lo empuja la pierna y qué tan rápido vuelve
       mece: [1.2, 8, 0.3] }, // cuánto acusa cada paso · rad/s del vaivén · rad de tope
@@ -1311,7 +1313,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     },
     carga: { tarda: 0.7, minimo: 0.3, cae: 0.09, dano: [1.3, 2.8] }, // golpe cargado: s hasta el tope con el tubo (las pesadas, más) · lo mínimo que se levanta · s en caer · daño del mínimo al tope
     // golpes a dos manos (personajes-dosmanos.js) · z: m del mango donde toma la izquierda, detrás de la derecha · remate: solo en el golpe fuerte · tp: en el brazo derecho, al alzar y al pegar: cuánto cierra hacia el centro, cuánto lleva las manos adelante (para que el otro brazo no tape la cara ni se quiebre) y cuánto estira el codo (rad) · rebota: rad que devuelve el golpe
-    dosManos: { armas: { hacha: { z: 0.17, tp: [[0.4, -0.45, -0.45], [0, 0.42, 0.1]] }, tubo: { z: 0.11, remate: true, tp: [[0.3, -0.35, -0.3], [0.05, 0.25, 0.05]] } }, rebota: 0.3, entra: 0.07, sale: 0.14, estira: 0.05 }, // s en tomarla y en soltarla · m que se perdona antes de soltar
+    dosManos: { armas: { hacha: { z: 0.17, rebota: 0.1, tp: [[0.4, -0.45, -0.45], [0, 0.42, 0.1]] }, tubo: { z: 0.11, remate: true, tp: [[0.3, -0.35, -0.3], [0.05, 0.25, 0.05]] } }, rebota: 0.3, entra: 0.07, sale: 0.14, estira: 0.05 }, // s en tomarla y en soltarla · m que se perdona antes de soltar
     planta: {          // de pie, apuntando o pegando (personajes-pelea.js). Solo dibujo
       queda: 1.4,      // s que sigue plantado después de apuntar o pegar
       entra: 13, sale: 4, // qué tan rápido se planta y se relaja
@@ -1322,6 +1324,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       pisada: [0.1, 0.022, -0.8], // avanzando apuntando, en cada pisada: rad que cede el tronco · m que baja el arma · parte del vaivén de la cadera que los hombros llevan al revés
       mira: [0.5, 0.26, 0.45], // rad: cuánto baja y ladea la cara hacia la mira de un arma larga · parte de eso que baja, sin ladear, con la pistola
       // la cadera y las piernas siguen al arma: resorte [rapidez, cuánto se pasa: menos es más] · con el arma abajo, qué parte queda de lado, baja e inclina · m que el peso va adelante en la mira · m que descansa en la pierna derecha con el arma abajo · qué parte de la separación de los pies queda
+      arrastra: { dura: 0.3, tarda: 0.08, carga: 0.7, cadera: [0.35, 0.3, 0.55], brazo: [0.05, -0.22], cruza: 0.35, tronco: 0.16, brazoTarda: 0.14 }, // un arma pesada se lleva el cuerpo después de pegar: parte del golpe que dura · cuánto más tarde se para la cadera · cuánto más carga atrás · cuánto más gira, avanza y baja · rad que sigue cayendo el brazo en un golpe de lado y en el de arriba · rad que un golpe de lado sigue girando, para pasar junto a la pierna · rad que se dobla el tronco · cuánto más tarde vuelve el brazo
+      libre: [-0.55, 1.3, -0.5], // la mano izquierda al pegar con un arma de una mano: rad del hombro adelante, del codo y hacia afuera
+      pivota: { lleno: 0.16, gira: 0.35, talon: 0.22 }, // el pie de atrás empuja el golpe: con cuántos m de cadera adelante es completo · rad que gira sobre la punta · rad que levanta el talón
       respira: { ritmo: 2.1, pecho: 0.035, sube: 0.007, mece: 0.013, gira: 0.03, cansa: 1.3, baja: 2.5 }, // plantado sigue vivo: rad/s · rad que se llena el pecho · m que suben los hombros con la cadera · m y rad que el peso va de un pie al otro · cuánto más respira recién peleado o corrido, y s en calmarse
       acompana: { resorte: [11, 0.45], abajo: [0.35, 0.1, 0.1], adelante: 0.04, descansa: 0.035, pies: 0.5 },
       paso: 0.14,      // s que demora un pie en acomodarse
@@ -1330,10 +1335,21 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     },
     olvida: 0.5,     // s sin pegar para que la serie parta de nuevo
     recibe: {
-      golpazo: 0.22,   // parte de la vida que quita un golpe para sentirse al máximo
-      tiembla: 0.55, cabeceo: 0.07, giro: 0.06, ladeo: 0.09, // sacudida y giros de la vista en el máximo (rad)
+      golpazo: 0.4,    // parte de la vida que quita un golpe para sentirse al máximo: más abajo, un maletinazo se sentía igual que el martillo del Ariete
+      tiembla: 0.8, cabeceo: 0.115, giro: 0.1, ladeo: 0.12, alto: 0.16, // en el máximo: sacudida, giros de la vista (rad) y m que sube o baja
+      lento: 0.4,      // cuánto más demora en volver la vista con el golpe más grande
       apuntando: 0.6,  // cuánto menos se mueve la vista al apuntar
-      sordo: 0.7       // desde qué fuerza (0 a 1) se tapan los oídos un momento
+      sordo: 0.56,     // desde qué fuerza (0 a 1) se tapan los oídos un momento
+      encima: 0.8,     // m: más cerca que esto, el golpe no vino de un lado
+      seOye: 25,       // m hasta donde se oye el golpe que recibe un compañero
+      recuerda: 2.5,   // s que vale lo último que hizo, para lo que llega cuando ya terminó
+      // cómo se mueve la vista con cada clase de golpe: partes de [cabeceo, giro, ladeo, alto, tiembla]. cabeceo + la echa atrás, - la agacha · alto + la levanta
+      gestos: { empuja: [1, 1, 1, 0, 1], corta: [0.3, 1, 1.1, 0, 1], tira: [-1, -1, 0.7, -0.5, 0.7], aplasta: [-1.1, 0.4, 0.6, -1.4, 1.1], levanta: [1.4, 0.3, 0.4, 1.7, 1.1], grito: [0.6, 0.3, 0.5, 0, 1.5] },
+      // con qué acción de la criatura va cada una; las que no están, empujan · «criatura.acción» si otra usa el mismo nombre
+      modos: {
+        corta: ["zarpa", "zarpazo", "manotea", "azote", "barre", "maletin", "jauria.salta"], tira: ["jalon", "arrastra", "iza", "vomita", "abraza"],
+        aplasta: ["martinete", "remata", "aplasta", "golpe", "brinca", "salta"], levanta: ["geiser", "brota", "descarga"], grito: ["grita", "llora", "arco"]
+      }
     },
     cuerpo: {          // cómo lo acusa el cuerpo en tercera persona (personajes-golpe.js)
       dobla: 0.55,     // rad: cuánto cede el tronco con el golpe más fuerte

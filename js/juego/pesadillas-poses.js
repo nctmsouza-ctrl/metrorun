@@ -136,7 +136,7 @@ const PES_POSE={
     const ja=q=>{g("x_m"+i,0.1*q,q);g("x_n"+i,0.1*q,-q);};let bo=0.12+0.07*Math.sin(t*7)+0.1*k*(1+s);g("ta",0.3-0.25*k,Math.sin(t*5)*0.3*(1-k*0.6));g("ta2",0,Math.sin(t*5-0.8)*0.4);if(jefe)g("cad",0,Math.sin(t*3)*0.2*k);
     switch(a.acc){
       case"agacha":{const q=_ps(u/0.35);m.o[1]=-0.05*q;m.o[2]=0.12*q;g("hips",-0.32*q);g("pe",-0.06*q);g("cu",0.4*q);g("ca",0.35*q);m.man[2]=[q,-0.2,0.03,-0.72];m.man[3]=[q,0.2,0.03,-0.72];bo=-0.02+0.55*_ps((u-0.6)/0.3)+0.05*Math.sin(t*38)*q;g("ta",-0.5*q);break;}
-      case"salta":m.lib=1;g("hips",u<C.salta/2?0.3:-0.2);g("sp",u<C.salta/2?0.2:-0.2);g("cu",0.2);bo=0.85*(1-_ps((u-0.25)/0.1));m.man[2]=[1,-0.1,0.35,-0.62];m.man[3]=[1,0.1,0.35,-0.62];m.man[0]=[1,-0.1,0.2,0.75];m.man[1]=[1,0.1,0.2,0.75];m.rap=26;break;
+      case"salta":{m.lib=1;const z=_ps(u/(C.salta*0.8));g("hips",0.4-0.64*z);g("sp",0.2-0.4*z);g("cu",0.2-0.05*z);bo=0.85*(1-_ps((u-0.25)/0.1));m.man[2]=[1,-0.24,0.72,-0.8];m.man[3]=[1,0.24,0.6,-0.86];m.man[0]=[1,-0.16,0.25,0.9];m.man[1]=[1,0.16,0.18,0.86];m.rap=26;break;}
       case"huye":g("ta",-0.9);g("cu",-0.2);bo=0.05;break;
     }
     ja(bo);

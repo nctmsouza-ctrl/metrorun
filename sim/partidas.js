@@ -280,6 +280,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         }
         if (conZ) { e.z = M.redVer(w, j); const pe = M.perrosVer(sala.jugadores, j); if (pe) e.pe = pe; }
         if (w.ataques.length) e.x = w.ataques;
+        if (w.duele.length) e.le = w.duele; // quién recibió un golpe, de dónde y cómo (danoNota)
         const f = M.redZonasVer(w, j); if (f.length) e.f = f; // fuego, humo y bengalas que todavía no conoce
         const p = M.puertasVer(w.puertas, j); if (p.length) e.p = p; // puertas que cambiaron
         const mi = M.misionesVer(w.mis, j, w.suelo); if (mi) e.mi = mi;
@@ -292,7 +293,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         const h = hacen.filter(a => a[0] !== j.id); if (h.length) e.k2 = h;
         enviar(j.ws, e);
       });
-      w.muertes.length = w.ataques.length = 0;
+      w.muertes.length = w.ataques.length = w.duele.length = 0;
     }
   }
   function paso() {
