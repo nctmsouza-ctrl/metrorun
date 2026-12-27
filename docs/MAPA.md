@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 172 KB, 1568 líneas
+## js/config.js — 172 KB, 1569 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -294,13 +294,13 @@ _cara plana hacia el frente de la pieza (2 triángulos)_
 _luz de día que llega a un punto (0 a 1): entra por la lucarna, los ventanales de la esquina y la terraza; la l_
 `PJ_FONDO:6` `PJ_VN:7` `pjLuzDia:10` `pjCenefa:13` `pjJardinera:15` `pjMuroVestido:19` `pjTerminaciones:27` `pjExhibidores:50` `pjExhibidor:51`
 
-## js/mundo/maipu-pajaritos-saqueo.js — 12 KB, 82 líneas
+## js/mundo/maipu-pajaritos-saqueo.js — 14 KB, 90 líneas
 _dens: piezas por m² de piso_
-`PJ_QUEDA:6` `PJ_CON_CAJA:8` `pjRincon:9` `pjCajaAbierta:12` `PJ_TIRADO:14` `pjRegados:17` `pjGondolaCaida:26` `pjMonton:28` `pjLosaCaida:35` `pjVidrioCalle:39` `pjPasillosSucios:49` `pjEstacCaido:52` `PT_ABRE:55` `PT_HOLLIN:56` `PT_BOTIN:58` `ptCajaEn:59` `ptQuemado:61` `ptClausura:78`
+`PJ_QUEDA:6` `PJ_CON_CAJA:8` `pjRincon:9` `pjCajaAbierta:12` `PJ_TIRADO:14` `pjRegados:17` `pjGondolaCaida:26` `pjMonton:28` `pjLosaCaida:35` `PJ_VIDRIOS:39` `pjQuiebres:41` `pjVidrioAlto:44` `pjVidrioCalle:46` `pjPasillosSucios:57` `pjEstacCaido:60` `PT_ABRE:63` `PT_HOLLIN:64` `PT_BOTIN:66` `ptCajaEn:67` `ptQuemado:69` `ptClausura:86`
 
-## js/mundo/maipu-pajaritos-interior.js — 25 KB, 190 líneas
+## js/mundo/maipu-pajaritos-interior.js — 25 KB, 189 líneas
 _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
-`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:76` `pjTramo:80` `pjAscensor:90` `pjNucleo:97` `pjEstacionamiento:105` `pjTabiques:125` `pjFrente:133` `pjColumnas:160` `pjMacetero:164` `pjBasurero:166` `pjBanca:167` `pjDecoracion:168` `pjPatioComidas:182`
+`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:75` `pjTramo:79` `pjAscensor:89` `pjNucleo:96` `pjEstacionamiento:104` `pjTabiques:124` `pjFrente:132` `pjColumnas:159` `pjMacetero:163` `pjBasurero:165` `pjBanca:166` `pjDecoracion:167` `pjPatioComidas:181`
 
 ## js/mundo/maipu-pajaritos-escenas.js — 8 KB, 60 líneas
 _recuadros que ptQuemado deja sin escombro para la escena: [e0, n0, e1, n1]_
@@ -314,9 +314,9 @@ _planta del piso (en L) sin el núcleo_
 _caja apoyada en y, de w × h × f, con su centro en (t, d) y volcada "rol" radianes a lo largo de la puerta_
 `mcCaja:7` `mcChoque:12` `mcEscritorio:15` `mcSilla:16` `pjTrancados:17` `mcTextura:31` `pjMarcas:49`
 
-## js/mundo/maipu-pajaritos.js — 28 KB, 226 líneas
+## js/mundo/maipu-pajaritos.js — 28 KB, 228 líneas
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
-`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:87` `pjAviso:124` `pjOvalo:126` `pjEsquina:131` `pjCuerpoVidrio:156` `pjTorre:162` `pjClima:179` `pjLosa:181` `pjPoligono:184` `pjPisoOchavo:185` `pjTechos:186` `PJ_SIN_ARBOL:213` `pjVereda:214` `pjLejos:219`
+`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:89` `pjAviso:126` `pjOvalo:128` `pjEsquina:133` `pjCuerpoVidrio:158` `pjTorre:164` `pjClima:181` `pjLosa:183` `pjPoligono:186` `pjPisoOchavo:187` `pjTechos:188` `PJ_SIN_ARBOL:215` `pjVereda:216` `pjLejos:221`
 
 ## js/mundo/maipu-oriente-base.js — 12 KB, 101 líneas
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
@@ -688,9 +688,9 @@ _saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco dis
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 28 KB, 205 líneas
+## js/mundo/veredas-acabado.js — 28 KB, 208 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
-`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:46` `VR_GL_TIE:49` `VR_GL_SOL:53` `VR_GL_ASF:67` `VR_GL_PLA:86` `vrMateriales:93` `vrCorta:126` `vrBorde:129` `vrAdentro:132` `vrPerfil:134` `VR_Y:136` `vrSolera:137` `vrBandejones:141` `vrBarrios:149` `BAL:155` `vrSector:167` `vrParche:179` `vrDesgaste:182` `vrSumideros:198` `veredasAcabado:204`
+`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:46` `VR_GL_TIE:49` `VR_GL_SOL:53` `VR_GL_ASF:68` `VR_GL_PLA:87` `vrMateriales:94` `vrCorta:127` `vrBorde:130` `vrAdentro:133` `vrPerfil:135` `VR_Y:137` `vrSolera:138` `vrBandejones:142` `vrBarrios:150` `BAL:156` `vrSector:168` `vrParche:180` `vrDesgaste:185` `vrSumideros:201` `veredasAcabado:207`
 
 ## js/mundo/maipu-pajaritos-mision.js — 6 KB, 61 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
@@ -785,7 +785,7 @@ _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin
 _agua empozada: cuatro siluetas de borde irregular y espejo oscuro. Sin relieve propio: three (empaquetar-three_
 `CDET:5` `cdetAgua:7` `calleDetalle:12` `CUN:19`
 
-## js/mundo/hojarasca.js — 4 KB, 35 líneas
+## js/mundo/hojarasca.js — 5 KB, 37 líneas
 _alto del suelo justo en el punto (comSuelo toma todo el cuadro de la grilla, y junto a una solera ya da el alt_
 `HJR:5` `HJR_ARB:6` `hojarascaMaterial:7` `hjSuelo:12` `hojarascaPone:14` `hojarasca:20`
 
@@ -1082,7 +1082,7 @@ _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
 `DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `impacto:221` `updVuelo:233` `encarar:280` `dispararArma:291` `disparar:325` `K_ALZA:350` `armasEntrada:352` `updArmas:370` `jefeSuelta:399` `sueltaMunicion:404`
 
-## js/juego/cuerpo-cuerpo.js — 11 KB, 122 líneas
+## js/juego/cuerpo-cuerpo.js — 11 KB, 123 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
 `PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:69` `PEGV:79` `golpeFP:80` `LANZA_:97` `lanzaEn:98` `lanzaCarga:103` `lanzaU:104` `lanzaTP:106` `lanzaCadera:112` `golpeTP:113`
 
@@ -1094,9 +1094,9 @@ _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
 _d: vida que quitó_
 `DANO:6` `danoBusca:8` `danoSiente:19` `danoAnda:34` `danoCamara:36`
 
-## js/juego/personajes-pelea.js — 5 KB, 52 líneas
+## js/juego/personajes-pelea.js — 5 KB, 55 líneas
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · al: _
-`PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:26` `peleaPie:48`
+`PLA_:7` `peleaGolpe:14` `peleaAnda:18` `peleaPone:29` `peleaPie:51`
 
 ## js/juego/personajes-acciones.js — 20 KB, 223 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
@@ -1635,17 +1635,17 @@ _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unida
 _se pide antes de que llegue, para que entre entero_
 `ARI_PIEL:7` `ARI_PIEL_H:8` `ARI_CLAVE:9` `ariCalienta:21` `ariCuerpo:31` `arieteViste:36` `ariMuda:49` `ariPiel:57` `ARI_JIRON:64` `arieteOye:67` `ariRetumba:68` `arieteSuena:70` `arieteImpacto:108` `ARI_MOMENTO:124` `arieteGuia:134` `ARI_ABRE:142` `arieteAnima:145` `ariNube:185` `arieteBorra:193` `arieteCae:196` `arieteCaidos:201` `arieteProbar:213`
 
-## js/juego/jefe-ariete-anim.js — 30 KB, 279 líneas
+## js/juego/jefe-ariete-anim.js — 30 KB, 280 líneas
 _embestida_
-`ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:102` `ARI_TRAS:105` `ariGuion:123` `ariMuestra:155` `ariResorte:163` `ARI_MARCHA:169` `ariPies:170` `ariPosar:209` `ariMueve:233` `ariPisada:276`
+`ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:103` `ARI_TRAS:106` `ariGuion:124` `ariMuestra:156` `ariResorte:164` `ARI_MARCHA:170` `ariPies:171` `ariPosar:210` `ariMueve:234` `ariPisada:277`
 
 ## js/juego/jefe-sudario-vista.js — 13 KB, 158 líneas
 _acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se hincha al inhalar_
 `SUD_PIEL:11` `SUD_MALLAS:12` `SUD_HUESOS:14` `sudarioTrae:22` `sudReparte:33` `sudarioViste:44` `sudarioSuena:62` `sudarioImpacto:82` `sudarioPierde:92` `sudarioAnima:100` `sudNube:111` `SUD_COLOR:122` `sudarioNiebla:123` `sudarioBorra:129` `sudarioCae:132` `sudarioCaidos:138` `sudarioProbar:150`
 
-## js/juego/jefe-sudario-anim.js — 18 KB, 191 líneas
+## js/juego/jefe-sudario-anim.js — 18 KB, 192 líneas
 _m: las dos manos por igual_
-`SUD_N:10` `SUD_T:11` `SUD_POSE:12` `SUD_TRAS:52` `sudGuion:58` `sudMuestra:81` `SUD_PASO:89` `sudApoyos:90` `sudPisa:118` `sudLlega:126` `sudMueve:139`
+`SUD_N:10` `SUD_T:11` `SUD_POSE:12` `SUD_TRAS:53` `sudGuion:59` `sudMuestra:82` `SUD_PASO:90` `sudApoyos:91` `sudPisa:119` `sudLlega:127` `sudMueve:140`
 
 ## js/juego/manos-jefes.js — 15 KB, 156 líneas
 _dir y dorso: hacia dónde caen los dedos y mira el dorso en reposo (los del modelo del cuerpo; s: 1 derecha, -1_

@@ -26,7 +26,9 @@ function hojarasca(){
   // contra una solera: p, borde; o, hacia la calle; u, a lo largo. El alto se toma en la calle, más afuera: junto al borde los choques van en escalera
   const junta=(x,z,ox,oz,m=1)=>{if(R()>lerp(C.minimo,0.95,hay(x,z))*m)return;const w=r(1.5,2.7),d=r(0.6,1.05),ux=oz,uz=-ox,y=[-1,1].map(s=>hjSuelo(x+ox*(d+0.7)+ux*s*w/2,z+oz*(d+0.7)+uz*s*w/2)),alto=hjSuelo(x-ox*0.7,z-oz*0.7);
     if(Math.abs(y[0]-y[1])>0.12||alto-y[0]<0.07||alto-y[0]>0.45)return;const e=0.03,P=(s,q)=>[x+ox*q+ux*s*w/2,y[s<0?0:1]+e,z+oz*q+uz*s*w/2];
-    pzQ("PZ_HJR",P(-1,0),P(-1,d),P(1,d),P(1,0),tono(),[[0,0],[0,0.5],[0.5,0.5],[0.5,0]]);HJR.n++;};
+    // se toma de la lámina solo la franja que cabe: estirarla entera dejaba todas las hojas alargadas hacia el mismo lado. Mojadas contra la solera, más oscuras y pardas
+    const v=0.5*d/w,f=(x*7+z*13|0)&1,u0=f?0.5:0,u1=f?0:0.5,n=0.34+0.4*Math.abs(Math.sin(x*3.1+z*5.3)),t=(n*255|0)<<16|(n*232|0)<<8|(n*196|0);
+    pzQ("PZ_HJR",P(-1,0),P(-1,d),P(1,d),P(1,0),t,[[u0,0.004],[u0,v],[u1,v],[u1,0.004]]);HJR.n++;tono();};
   for(const [p,q,a] of VR.soleras)if(R()<Math.hypot(q[0]-p[0],q[1]-p[1])/C.cada)junta((p[0]+q[0])/2,(p[1]+q[1])/2,-a[0],-a[1]);
   const borde=(a,b,f)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<2)return;const u=(b[0]-a[0])/L,v=(b[1]-a[1])/L;for(let t=r(1,C.cada);t<L-1;t+=C.cada*r(0.6,1.4))f(a[0]+u*t,a[1]+v*t,-v,u);};
   for(const P of [...Object.values(AV_LOSAS),PZ_BORDE])P.forEach((a,i)=>borde(a,P[(i+1)%P.length],(x,z,nx,nz)=>{const s=pzDentro(P,x+nx*0.3,z+nz*0.3)?-1:1;junta(x+nx*s*0.02,z+nz*s*0.02,nx*s,nz*s);}));

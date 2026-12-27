@@ -81,6 +81,7 @@ const ARI_POSE={base:ariArma(ARI_BASE)};
   D("rClava",{ca:[0,0.32,0.06],cr:[-0.44,0,0],co:[-0.4,0,0],pe:[-0.48,0,0],cu:[0.85,0,0],hI:[1.35,0,0.08],cI:0.35,hD:[1.5,0,-0.12],cD:0.15,pI:[0.28,0.16,0.3],pD:[0.28,-0.14,0.3]});
   D("rHunde",{ca:[0,0.37,0.08],pe:[-0.54,0,0],cu:[0.6,0,0],hI:[1.42,0,-0.1],cI:0.2,hD:[1.5,0,0.08]},"rClava");
   D("dAbre",{ca:[0,0.1,-0.06],cr:[0.06,0,0],co:[0.12,0,0],pe:[0.28,0,0],cu:[0.15,0,0],hI:[1.25,0,-1.15],cI:0.35,hD:[1.25,0,1.15],cD:0.35,pI:[0.25,0.1,0.25],pD:[0.25,-0.12,0.25]});
+  D("dAbre2",{ca:[0,0,-0.1],cr:[0.02,0,0],co:[0.08,0,0],pe:[0.24,0,0],cu:[-0.12,0,0],hI:[2.1,0,-1.0],cI:0.1,hD:[2.1,0,1.0],cD:0.1},"dAbre"); // las abre hasta donde no dan más, erguido y mirándote
   D("dCierra",{ca:[0,0.2,0.1],cr:[-0.28,0,0],co:[-0.24,0,0],pe:[-0.26,0,0],cu:[0.45,0,0],hI:[1.45,0,0.32],cI:0.3,hD:[1.45,0,-0.3],cD:0.3,pI:[0.25,0.18,0.2],pD:[0.25,-0.2,0.3]});
   // golpes que recibe
   D("choca",{ca:[0,0.1,0.14],cr:[-0.1,0,0],co:[-0.1,0,0],pe:[0.1,0,0],cu:[-0.5,0,0],hI:[1.3,0,-0.3],cI:1.8,hD:[0.6,0,0.6],cD:1.6,pI:[0.22,0.14,0.2],pD:[0.22,-0.2,0.3]});
@@ -133,7 +134,7 @@ function ariGuion(a){
     case"remata":return[ariCarrera(ARI.remata.aviso/R,[[0,"mClava2"],[0.22,"saca","s"],[0.66,"mAlza2","f"],[0.97,"mClava","g"]]),t,0.06];
     case"cornea":return[ariCarrera(ARI.cornada.aviso/R,[[0,"frena"],[0.55,"kBaja","f"],[0.76,"kBaja"],[0.98,"kSube","g"]]),t,0.12];
     case"rieles":{const T=ARI.rieles.aviso/R,E=ARI.rieles.entre;return[[[0,"base"],[T*0.5,"rAlza","f"],[T*0.78,"rAlza"],[T-0.02,"rClava","g"],[T+E*0.35,"rClava"],[T+E*0.65,"saca","s"],[T+E-0.02,"rHunde","g"]],t,0.15];}
-    case"puertas":{const C=ARI.puertas,T=C.aviso/R;return[[[0,"base"],[T*0.6,"dAbre","f"],[T,"dAbre"],[T+C.cierra*0.9,"dCierra","g"]],t,0.15];}
+    case"puertas":{const C=ARI.puertas,T=C.aviso/R;return[[[0,"base"],[T*0.45,"dAbre","f"],[T*0.96,"dAbre2"],[T,"dAbre2"],[T+C.cierra*0.9,"dCierra","g"]],t,0.15];}
     case"piston":return[ariCarrera(ARI.piston.aviso/R,[[0,"base"],[0.45,"pArma","f"],[0.74,"pArma2","s"],[0.97,"pGolpe","g"]]),t,0.12];
     case"arranca":return[ariCarrera(ARI.escombro.aviso/R,[[0,"base"],[0.28,"eBaja","f"],[0.42,"eTira","s"],[0.66,"eSube","s"],[0.78,"eSube2","f"],[0.97,"eLanza","g"]]),t,0.12];
     case"muro":return[[[0,"cJunta"],[0.14,"cJunta"],[0.3,"muro","f"]],t,0.14];
@@ -262,7 +263,7 @@ function ariMueve(e,dt){
   const mal=clamp(1-e.hp/e.max,0,1),vivo=a.acc==="muere"?0:1,ri=1.5+mal*1.6;m.re=(m.re||0)+dt*ri;const re=Math.sin(m.re)*vivo*(1+mal*0.7)*(a.acc==="aturdido"||a.antes==="combo"&&a.acc==="recupera"?1.8:1);
   P[I.pe]+=re*0.028;P[I.co]+=re*0.012;P[I.hI+2]-=re*0.022;P[I.hD+2]+=re*0.022;P[I.cu]-=re*0.025;P[I.ca+1]-=re*0.004;m.resp=re;
   if(a.acc==="aturdido"&&a.t>0.6){P[I.cu+2]+=Math.sin(a.t*3.1)*0.2;P[I.cu+1]+=Math.sin(a.t*2.1)*0.25;P[I.co+2]+=Math.sin(a.t*2.6)*0.06;}
-  const tiembla=a.acc==="furia"&&a.t>0.5&&a.t<1.3||a.acc==="entra"&&a.t>1.4&&a.t<2.5?1:a.acc==="sostiene"?0.6:a.acc==="planta"?0.35:a.acc==="martinete"&&P[I.hD]>2.5?0.5:0;
+  const tiembla=a.acc==="furia"&&a.t>0.5&&a.t<1.3||a.acc==="entra"&&a.t>1.4&&a.t<2.5?1:a.acc==="sostiene"?0.6:a.acc==="planta"?0.35:a.acc==="puertas"&&a.t>0.3&&a.t<ARI.puertas.aviso/ariRitmo(a)?0.6:a.acc==="martinete"&&P[I.hD]>2.5?0.5:0;
   if(tiembla){P[I.pe+1]+=Math.sin(t*41)*0.03*tiembla;P[I.cu+1]+=Math.sin(t*47)*0.04*tiembla;P[I.hD+2]+=Math.sin(t*53)*0.03*tiembla;}
   // te sigue con la cabeza mientras anda o espera
   if(a.acc==="anda"||a.acc==="muro"||a.acc==="agarre"){const q=ariGiro(ry,Math.atan2(-(st.x-e.x),-(st.z-e.z))),d=Math.hypot(st.x-e.x,st.z-e.z);m.mira=(m.mira||0)+((Math.abs(q)<1.9&&d<45?clamp(q,-0.8,0.8):0)-(m.mira||0))*(1-Math.exp(-4*dt));}
