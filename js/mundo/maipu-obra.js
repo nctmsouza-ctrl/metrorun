@@ -64,7 +64,7 @@ function obFrente(){const R=aRand(7001),Y=0.15,G=C3(0x8e9296),H=C3(0x9a978c),N=C
   // frente a la carnicería y al local turquesa: rejas
   const P=C3(0x8a2f2a),T=C3(0x3a8f90);suRejaB(-13,18.6,-13,25,Y,1.9,P,0.2);orEn(-13,25.4,2.2,0,()=>suRejaB(0,0,3,0,Y,1.9,P,0.2));suRejaB(-13,28.6,-13,32,Y,1.9,P,0.2);orBC("brick",-13.3,17.8,-12.8,18.4,0.1,2.5,C3(0x8a5a48));for(const b of [41.4,57.6])orBC("stuc",-27,b,-13,b+0.16,0.1,2.4,T);for(const b of [46,52.6])orBC("met",-13.1,b,-12.98,b+0.12,0.1,3.2,T);aseg("met",[-13,3.2,41.5],[-13,3.2,57.7],0.08,T);
   for(let i=0;i<19;i++)orPlano("conc",-12.9,16+i*4,-10.8+(i>10?1.2:0),19.96+i*4,Y+0.013,true,cmul(C3(0x9c9a90),0.84+R()*0.18));for(let i=0;i<17;i++)orPlano("conc",-3.6+(i>12?1:0),4+i*4.2,2.3,8.16+i*4.2,Y+0.013,true,cmul(C3(0x9c9a90),0.84+R()*0.18));
-  const lv=PZ_LEVE;PZ_LEVE=true;let s=7010;for(const [x,z,h,t] of [[-237,-196,6,0],[-237.6,-230,5.4,1],[-246.8,-182,5,1],[-251,-250,9,0],[-140,-254,7,2],[-140,-268,7,2],[-170,-172,7,0],[-192,-172,6,0]])pzArbol(x,z,h,t,Y+0.004,s++);PZ_LEVE=lv;
+  let s=7010;for(const [x,z,h,t] of [[-237,-196,6,0],[-237.6,-230,5.4,1],[-246.8,-182,5,1],[-251,-250,9,0],[-140,-254,7,2],[-140,-268,7,2],[-170,-172,7,0],[-192,-172,6,0]])pzArbol(x,z,h,t,Y+0.004,s++);
   for(let i=0;i<60;i++){const a=4+R()*88,b=1+R()*72;if(a>18&&a<62&&b>9&&b<54)continue;pzMata(-235+a,Y,-262+b,0.7+R()*0.6,0.35+R()*0.5,R()<0.6?0x9a8c58:0x6a7444);}orPapeles(4,2,90,72,Y+0.02,50,R);}
 /* ---- la grúa torre, parada con su carga colgando ---- */
 function obGrua(){const K=C3(0xb08a2c),a=67,b=40,w=0.8,H=33,Y=0.15;orBC("conc",a-2.4,b-2.4,a+2.4,b+2.4,0.1,0.9,BC.gris);const P=(u,y,v)=>[a+u*w,y,b+v*w],Q=[[-1,-1],[1,-1],[1,1],[-1,1]];

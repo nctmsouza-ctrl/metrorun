@@ -18,3 +18,9 @@ Qué contiene humano.npz (lo arma construir_base.py):
   - v_f / v_m: los vértices con el target femenino / masculino aplicado, en metros, Z arriba, Y al frente.
   - juntas, j_f / j_m: nombre y centro de cada articulación ('joint-*') de la malla base.
 Lo usa tools/blender/base_humana.py (cabeza real de los personajes y molde del cuerpo).
+
+Cabeza de cerca, pieles y mano (descargados el 2026-12-27, solo datos, misma licencia CC0 1.0):
+  https://github.com/makehumancommunity/makehuman  ·  makehuman/data/3dobjs/base.obj y data/targets (cabeza, ojos, nariz, boca, edades y orígenes)
+    -> modelos/trajes/cabeza.js (tools/cabezas/arma.py)
+  https://github.com/nimooj/makehuman  ·  makehuman/data/skins/textures/*_diffuse.png (las pieles oficiales de MakeHuman; llevan impreso "PUBLIC DOMAIN MAKEHUMAN.ORG")
+    -> modelos/trajes/piel_*.js (tools/cabezas/pieles.py) y mano_foto.npz (mano_foto.py)

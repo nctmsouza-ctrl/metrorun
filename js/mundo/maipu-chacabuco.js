@@ -35,7 +35,7 @@ function chacabucoConstruir(){const N=C3(0x2a2c30),B=BC.blanco;
 // rayados en una fachada que mira al poniente
 function giRayadoO(t0,t1,x,y0,y1,R){const K=[0x3a8a8a,0xb0642c,0x3a3a44,0x8a8c90];for(let i=0;i<9;i++){const t=lerp(t0,t1-0.5,i/9),y=lerp(y0,y1,0.25+R()*0.4),k=C3(K[Math.floor(R()*4)]);aseg("pint",[x-0.004*i%0.012,y,t],[x,y+0.3+R()*0.6,t+0.1+R()*0.5],0.09,k);aseg("pint",[x,y+0.5,t+0.1],[x,y-0.1+R()*0.3,t+0.4],0.07,k);}}
 /* ---- veredas, quitasoles, rejas y puestos: marco desde (-135,-268), b = al sur ---- */
-function cjCalle(){const R=aRand(6901),Y=0.15,N=C3(0x24262a),lv=PZ_LEVE,k=C3(0x9c9a90);
+function cjCalle(){const R=aRand(6901),Y=0.15,N=C3(0x24262a),k=C3(0x9c9a90);
   for(let i=0;i<31;i++){const a=9+i*3.62;if(a>119)break;orPlano("conc",a,a>34?(a>68?86.6:88.1):89.5,a+3.58,a>102?94.8:95.2,Y+0.013,true,cmul(k,0.84+R()*0.18));}
   for(let i=0;i<20;i++)orPlano("conc",4,2+i*4.4,i<6?8.2:6.3,6.36+i*4.4,Y+0.013,true,cmul(k,0.84+R()*0.18));
   // quitasoles del bar con sus mesas
@@ -48,4 +48,4 @@ function cjCalle(){const R=aRand(6901),Y=0.15,N=C3(0x24262a),lv=PZ_LEVE,k=C3(0x9
   for(const [a,b,c,g] of [[12,92.6,0x3a5a9a,0.1],[18,92.8,0xc8c6c0,-0.12],[84,90.6,0x8a3a34,0.08]])orEn(a,b,g,0,()=>{for(const [u,v,h] of [[0,0,2.2],[2.6,0,2.2],[0,1.7,2],[2.6,1.7,0.7]])aseg("met",[u,Y,v],[u,Y+h,v],0.035,BC.metal);const P=[[-0.1,Y+2,1.8],[2.7,Y+0.7,1.8],[2.7,Y+2.22,-0.1],[-0.1,Y+2.22,-0.1]];lq("fab",...P,C3(c));lq("fab",...[...P].reverse(),cmul(C3(c),0.6));orBC("wood",0.3,0.3,2,0.95,Y+0.7,Y+0.76,BC.madera);for(const u of [0.35,1.9])aseg("wood",[u,Y,0.6],[u,Y+0.7,0.6],0.05,BC.madera);for(let i=0;i<3;i++)orB("caj",0.4+i*0.5,0.4,0.8+i*0.5,0.75,Y+0.76,Y+0.95,C3(0x8a6c44));});
   // muros rayados de los sitios del norte
   for(let i=0;i<9;i++)orBC("conc",4.6,-30+i*3.1,4.8,-27+i*3.1,0.1,2.3,cmul(C3(0x8a8880),0.85+R()*0.2));for(const b of [-29,-23,-16,-9])giRayadoO(b,b+4.6,4.59,0.4,2,R);
-  PZ_LEVE=true;let s=6910;for(const [x,z,h,t] of [[-129.4,-206,7,0],[-129.6,-246,7,0],[-129.6,-262,8,1],[-118,-173.4,6,1],[-104,-173.4,5.4,0],[-97,-173.6,5,0],[-62,-173.6,6,0],[-24,-174,6,1]]){orB("dark",x+134.5,z+267.5,x+135.5,z+268.5,Y+0.014,Y+0.022,C3(0x3a2f26));pzArbol(x,z,h,t,Y+0.004,s++);}PZ_LEVE=lv;orPapeles(10,89,120,95,Y+0.02,70,R);}
+  let s=6910;for(const [x,z,h,t] of [[-129.4,-206,7,0],[-129.6,-246,7,0],[-129.6,-262,8,1],[-118,-173.4,6,1],[-104,-173.4,5.4,0],[-97,-173.6,5,0],[-62,-173.6,6,0],[-24,-174,6,1]]){orB("dark",x+134.5,z+267.5,x+135.5,z+268.5,Y+0.014,Y+0.022,C3(0x3a2f26));pzArbol(x,z,h,t,Y+0.004,s++);}orPapeles(10,89,120,95,Y+0.02,70,R);}

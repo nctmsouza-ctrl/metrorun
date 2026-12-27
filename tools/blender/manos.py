@@ -31,13 +31,19 @@ ESTILOS = {
 }
 
 
-def mano_base():
-    """malla y articulaciones de la mano derecha en el marco del personaje"""
-    D = BH._datos(); V = D["v_m"].astype(np.float64); J = lambda k: np.array(BH.junta("m", k))
+def _marco():
+    """pasa puntos de humano.npz al marco del personaje, con la mano derecha colgando"""
+    J = lambda k: np.array(BH.junta("m", k))
     w = J("r-hand"); a = J("r-finger-3-1") * 0.6 + J("r-finger-4-1") * 0.4 - w; a /= np.linalg.norm(a)
     l = J("r-finger-2-1") - J("r-finger-5-1"); l -= a * (l @ a); l /= np.linalg.norm(l)
     M = np.stack([np.cross(a, l), l, -a])                       # filas: hacia el dorso (+X), índice (+Y), codo (+Z)
-    pone = lambda P: (np.asarray(P) - w) @ M.T * ESCALA + np.array(MUN)
+    return lambda P: (np.asarray(P) - w) @ M.T * ESCALA + np.array(MUN)
+
+
+def mano_base():
+    """malla y articulaciones de la mano derecha en el marco del personaje"""
+    D = BH._datos(); V = D["v_m"].astype(np.float64); J = lambda k: np.array(BH.junta("m", k))
+    w = J("r-hand"); pone = _marco()
     P = pone(V); cerca = (np.linalg.norm(V - w, axis=1) < 0.3) & (P[:, 2] < MUN.z + CORTE)
     bm = BH._bm(P, D["caras"], cerca); bm.verts.index_update(); bm = BH._mayor(bm); bm.verts.index_update()
     JN = {(d, f): Vector(pone(J("r-finger-%d-%d" % (d, f)))) for d in range(1, 6) for f in range(1, 5)}
@@ -81,6 +87,20 @@ def pesos(bm, JN):
         q = kd.find_n(p, 3); s = [1 / (x[2] + 1e-5) for x in q]; w = sum(W[x[1]] * k for x, k in zip(q, s)) / sum(s)
         return {L.ORDEN[i]: float(w[i]) for i in np.argsort(-w)[:4] if w[i] > 0.01} or {"wr": 1.0}
     return regla
+
+
+def foto_piel():
+    """la piel de una mano de verdad (base/mano_foto.npz): función punto -> color partido por el del dorso"""
+    from mathutils.bvhtree import BVHTree
+    D = BH._datos(); M = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "base", "mano_foto.npz")); uv, im = M["uv"], M["img"].astype(np.float32) / 255; H, W = im.shape[:2]
+    es = np.flatnonzero(~np.isnan(uv[:, 0, 0])); C = D["caras"][es]; T = np.concatenate([C[:, [0, 1, 2]], C[:, [0, 2, 3]]]); U = np.concatenate([uv[es][:, [0, 1, 2]], uv[es][:, [0, 2, 3]]])
+    bien = T[:, 1] != T[:, 2]; T, U = T[bien], U[bien]; P = _marco()(D["v_m"].astype(np.float64)); arbol = BVHTree.FromPolygons([tuple(p) for p in P], [tuple(map(int, t)) for t in T]); dor = np.array([0.745, 0.500, 0.361])
+    def f(p):
+        q, _, i, _ = arbol.find_nearest(p); a, b, c = (P[k] for k in T[i]); x, y, z = b - a, c - a, np.array(q) - a
+        A, B, G, d, e = x @ x, x @ y, y @ y, z @ x, z @ y; n = A * G - B * B or 1e-12; v, w = (G * d - B * e) / n, (A * e - B * d) / n
+        s = U[i][0] * (1 - v - w) + U[i][1] * v + U[i][2] * w; X, Y = min(max(s[0] * W - 0.5, 0), W - 1.001), min(max(s[1] * H - 0.5, 0), H - 1.001); j, k = int(X), int(Y); X -= j; Y -= k
+        return ((im[k, j] * (1 - X) + im[k, j + 1] * X) * (1 - Y) + (im[k + 1, j] * (1 - X) + im[k + 1, j + 1] * X) * Y) / dor
+    return f
 
 
 class Zonas:
@@ -177,17 +197,17 @@ def hacer(estilo, salida):
         return k + (0.00006 if piel else 0.0001) * noise.noise(p * 620)
     for v in alta.verts: v.co += v.normal * relieve(v.co, v.normal)
     bmesh.ops.triangulate(alta, faces=alta.faces[:]); alta.normal_update()
-    base = hexc(S["base"])
+    base = hexc(S["base"]); foto = foto_piel() if piel else None
     def color(p, n):
         d, f, res, u, lat, e = Z.dedo(p); enD = e < 1.9 and p.z < Z.nud[3].z - 0.004 or d == 1 and e < 1.5 and f > 0.6; c, m = base, S["mat"]
         if piel:
             j = round(f); r = 0.0
             if enD: r = 0.45 * ss(0.016, 0.004, res) + (0.8 * math.exp(-((f - j) / 0.13) ** 2) if 1 <= j <= 2 and u < 0.2 else 0)
             r = max(r, 0.75 * ss(0.0, 0.5, protec(p))); pal = ss(-0.1, 0.5, u) if enD else ss(0.1, -0.5, n.x)
-            c = mezcla(c, "#b9705c", 0.55 * r); c = mezcla(c, "#f6dccd", 0.62 * pal); c = mezcla(c, "#a88270", 0.3 * max(0, noise.noise(p * 38)))
+            c = [min(1.0, x * min(1.45, max(0.3, float(y))) ** 0.85) for x, y in zip(base[:3], foto(p))]; c = mezcla(c, "#b9705c", 0.22 * r); c = mezcla(c, "#f6dccd", 0.30 * pal)
             if enD and 1 <= j <= 2 and u < 0: c = mezcla(c, "#7a4a3c", 0.4 * math.exp(-((f - j) / 0.1) ** 2) * (0.5 + 0.5 * math.sin((f - j) * 62 + 2.5 * noise.noise(p * 150))) ** 2)
             if not enD and n.x > 0.1: c = mezcla(c, "#8a8290", 0.38 * vena(p))                                          # sangre azulada bajo la piel
-            c = mezcla(c, "#5a4a3c", 0.4 * ss(0.15, 0.6, noise.noise(p * 24 + Vector((4, 1, 7)))) + 0.06)                 # mugre
+            c = mezcla(c, "#5a4a3c", 0.28 * ss(0.15, 0.6, noise.noise(p * 24 + Vector((4, 1, 7)))) + 0.03)                 # mugre
             un = una(res, u, lat) if enD else -1
             if un > 0:                                                                                                # uña, con la punta más clara y tierra en el borde
                 c = mezcla("#ffe6da", "#f7ead8", ss(0.0026, 0.0016, res)); c = mezcla(c, "#6b5a4a", 0.7 * ss(0.0011, 0.0003, res)); c = mezcla(c, "#fff4ea", 0.6 * ss(0.0108, 0.0122, res)); m = "silicona"

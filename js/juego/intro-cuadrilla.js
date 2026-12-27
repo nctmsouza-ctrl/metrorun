@@ -66,7 +66,7 @@ function introEnsaya(dibuja){
   const L=INT.listo;if(!L||L.prog!==2||L.ensayado){dibuja();return;}
   if(!L.ensayo){L.ensayo=[];const D=INT_.despierta,p=new THREE.Vector3();
     scene.traverse(o=>{if(!o.geometry||!o.material)return;
-      if(!o.isSkinnedMesh&&!o.isInstancedMesh&&!o.geometry.isInstancedBufferGeometry){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+      if(!o.isSkinnedMesh&&!o.isInstancedMesh&&!o.isBatchedMesh&&!o.geometry.isInstancedBufferGeometry){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
         p.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);if(Math.hypot(p.x-D.x,p.z-D.z)-g.boundingSphere.radius>INT_.ensayo)return;}
       L.ensayo.push(o);});}
   L.ensayo=L.ensayo.filter(o=>!PUERTA.visto[0].has(o)||o.castShadow&&!PUERTA.visto[1].has(o));

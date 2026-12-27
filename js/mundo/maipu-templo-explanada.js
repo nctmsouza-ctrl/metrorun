@@ -116,20 +116,9 @@ function tvBanos(){
   const R=aRand(105);tvMundo(()=>tvEscombro(x+9.6*Math.cos(-1),z+9.6*Math.sin(-1),Y,1,0.8,R,12));
 }
 /* ---- árboles propios (azar fijo): tipo 0 común, 1 palmera, 2 pimiento de ramas colgantes, 3 seco ---- */
-function tvArbol(x,z,h,tipo,y,sem){tvAire(()=>tvArbolito(x,z,h,tipo,y,sem));}
-function tvArbolito(x,z,h,tipo,y,sem){
-  const R=aRand(sem),r=(a,b)=>a+(b-a)*R(),b=clamp(h*0.035,0.14,0.75),seco=tipo===3;
-  addBox(x,y,z,b*1.7,h*(tipo===1?0.95:0.4),b*1.7,"b");if(TVREG)TVREG.push({g:"árbol",P:[[x-b,z-b],[x+b,z-b],[x+b,z+b],[x-b,z+b]],y0:y+0.16,y1:y+h*0.8});if(SIN_DIBUJO)return;
-  const T=(p,q,a,c,n)=>tvBarraW("LIS",p,q,a,seco?0x5a5046:0x5c4c3a,n||6,c);
-  if(tipo===1){T([x,y-0.1,z],[x+0.15,y+h,z],b*1.3,b,9);for(let i=0;i<26;i++){const a=i*2.4,t=i/26,L=r(2.6,3.4),c=Math.cos(a),s=Math.sin(a),k=t>0.7?-1.6:lerp(1.8,0.2,t);let p=[x+0.15,y+h,z];for(let j=1;j<=3;j++){const u=j/3,q=[x+0.15+c*L*u,y+h+k*u-1.5*u*u,z+s*L*u],w=0.42*(1-u*0.5);tvCaraW("PAS",[[p[0]-s*w,p[1],p[2]+c*w],[p[0]+s*w,p[1],p[2]-c*w],[q[0]+s*w*0.7,q[1]-0.1,q[2]-c*w*0.7],[q[0]-s*w*0.7,q[1]-0.1,q[2]+c*w*0.7]],t>0.7?0x8a7448:0x5c6c40,{n:[0,1,0],dos:true});p=q;}}return;}
-  const la=r(0,6.3),li=h*0.04,F=[x+Math.cos(la)*li,y+h*0.36,z+Math.sin(la)*li],W=h*(tipo===2?0.4:0.3),C=tipo===2?[0x4e6448,0x84a070,0xb8cc98]:R()<0.35?[0x6e6242,0xb8a66a,0xe8d286]:[0x5c7260,0xa0ba9e,0xe4f0d8];
-  T([x,y-0.1,z],F,b,b*0.72,8);const n=5+(h>12?3:0);
-  for(let i=0;i<n;i++){const a=i/n*6.283+r(-0.3,0.3),e=[F[0]+Math.cos(a)*W*r(0.6,0.95),y+h*r(0.62,0.82),F[2]+Math.sin(a)*W*r(0.6,0.95)],m=[lerp(F[0],e[0],0.5),lerp(F[1],e[1],0.62),lerp(F[2],e[2],0.5)];T(F,m,b*0.5,b*0.3,5);T(m,e,b*0.3,b*0.1,4);
-    if(seco){for(let j=0;j<3;j++){const g=a+r(-1.2,1.2),l=h*r(0.08,0.16);T(m,[m[0]+Math.cos(g)*l,m[1]+l*r(0.4,1),m[2]+Math.sin(g)*l],b*0.15,0.015,3);}continue;}
-    const c=W*r(0.9,1.15);leafCard3D(e[0],e[1]+c*0.15,e[2],c*1.2,c,a+0.3,r(0.2,0.45),r(-0.2,0.2),C[1],C[2]);leafCard3D(e[0],e[1]+c*0.2,e[2],c*1.1,c,a+1.9,r(0.2,0.5),r(-0.2,0.2),C[1],C[2]);leafCard3D(m[0],m[1]+c*0.5,m[2],c*1.1,c,a+1.1,r(0.5,0.9),0,C[0],C[1]);
-    if(tipo===2)for(let j=0;j<2;j++)leafCard3D(e[0]+Math.cos(a+j-0.5)*c*0.45,e[1]-c*0.4,e[2]+Math.sin(a+j-0.5)*c*0.45,c*0.8,c*1.1,a+j,-0.12,0,C[0],C[1]);}
-  if(!seco)for(let i=0;i<4;i++){const c=W*r(0.95,1.2);leafCard3D(F[0]+r(-0.2,0.2)*W,y+h*0.88,F[2]+r(-0.2,0.2)*W,c*1.2,c*0.9,i*0.8,i===3?1.1:r(0.2,0.4),0,C[1],C[2]);}
-}
+function tvArbol(x,z,h,tipo,y,sem){tvAire(()=>{
+  const b=clamp(h*0.035,0.14,0.75);addBox(x,y,z,b*1.7,h*(tipo===1?0.95:0.4),b*1.7,"b");if(TVREG)TVREG.push({g:"árbol",P:[[x-b,z-b],[x+b,z-b],[x+b,z+b],[x-b,z+b]],y0:y+0.16,y1:y+h*0.8});
+  arbolPone(["quillay","palma","pimiento","seco"][tipo]||"platano",x,y,z,h,sem);});}
 function tvParque(){
   const Y=TV_S,puestos=[],va=(x,z,h,t)=>{puestos.push([x,z]);tvArbol(x,z,h,t,Y+(t===9?0.14:0),(Math.abs(x*31+z*17)|0)+3);};
   for(const [x,z,t,h] of TEMPLO_DATOS.arboles){if(x<-915||x>-548||z<-100||z>240)continue;let px=x,pz=z;

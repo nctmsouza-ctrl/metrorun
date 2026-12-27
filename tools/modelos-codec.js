@@ -1,7 +1,7 @@
 // Compresor de mallas de los modelos: el espejo de js/mundo/modelos-lector.js (mismo orden, mismas predicciones).
 // Recibe una malla {P,N,U,K,Si,Sw (arreglos de enteros por vértice), T (índices), cortes, lods} y devuelve cabecera + bytes.
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const lector = vm.createContext({ TextDecoder });
+const lector = vm.createContext({ TextDecoder, SIN_DIBUJO: true });
 vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'mundo', 'modelos-lector.js'), 'utf8') + '\nthis.X={CVM,cvmCtx,cvmAbre};', lector);
 const { CVM, cvmCtx, cvmAbre } = lector.X;
 

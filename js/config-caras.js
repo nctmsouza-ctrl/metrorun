@@ -5,8 +5,59 @@
    Persona nueva: una línea aquí. Script clásico; va después de config-ojos.js. */
 "use strict";
 CONFIG.caras={
-  pelo:{mechones:760,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
-  piel:{relieve:1,brillo:0.62},   // cuánto se marcan arrugas y pliegues · aspereza de la cara (menos = más grasa)
+  pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
+  asimetria:0.45,globo:1,iris:0.47,abren:[0.74,0.90], // cuánto difiere un lado de la cara del otro · tamaño del globo del ojo y del iris (en radios) · entre cuánto y cuánto abren los párpados (en radios)
+  piel:{relieve:1,brillo:0.62,foto:0.0012},   // cuánto se marcan arrugas y pliegues · aspereza de la cara (menos = más grasa)
+  // la cabeza de cada quien (js/juego/cabeza.js): origen (asi y afr, de 0 a 1; lo que falta es europeo) y rasgos con su fuerza, casi siempre de -1 a 1. Los nombres están en tools/cabezas/arma.py
+  cabeza:{
+    catalina:"asi:.35 afr:.25 cab-oval:.5 pomulo-bones:.4 nariz-flaring:.3 boca-lowerlip-volume:.3 ojo-bag:.3 cab-grasa:.15",
+    nacho:"asi:.4 cab-rectangular:.4 nariz-hump:.4 ceja-hueso:.3 menton-width:-.2 oreja-wing:.4 cab-grasa:-.3",
+    washington:"asi:.3 cab-rectangular:.5 cab-grasa:-.5 nariz-hump:.6 nariz-punta:-.5 ojo-bag:.7 ojo-puntas:-.4 boca-puntas:-.4 oreja-lobe:.5",
+    herido:"asi:.35 cab-square:.4 nariz-hump:.4 ojo-bag:.5 cab-grasa:.2 boca-puntas:-.3",
+    vecina:"asi:.35 cab-oval:.6 pomulo-volume:.3 nariz-punta:.3 boca-upperlip-volume:.2 ojo-height2:.2",
+    trabajador:"asi:.4 cab-square:.7 menton-width:.4 nariz-hump:.3 ceja-hueso:.4 cab-grasa:.2",
+    elisa:"asi:.2 cab-diamond:.5 pomulo-bones:.6 cab-grasa:-.3 nariz-hump:.2 ojo-hondo:.2",
+    manuel:"asi:.35 cab-round:.6 cab-grasa:.7 nariz-volume:.5 menton-width:.4 ojo-bag:.5 boca-surco:.5",
+    marin:"afr:.4 asi:.2 cab-rectangular:.7 cab-grasa:-.4 pomulo-bones:.4 menton-height:.3",
+    ariel:"asi:.2 cab-triangular:.3 cab-invertedtriangular:.4 cab-grasa:-.5 oreja-wing:.6 nariz-punta:.3",
+    giuliano:"cab-square:.5 menton-prominent:.5 menton-cleft:.6 nariz-greek:.5 ceja-hueso:.5",
+    segundo:"asi:.55 cab-square:.5 nariz-hump:.7 nariz-punta:-.4 ojo-bag:.6 pomulo-bones:.4 boca-puntas:-.3",
+    jacqueline:"asi:.35 cab-round:.6 cab-grasa:.4 boca-lowerlip-volume:.4 pomulo-volume:.5",
+    nahuel:"asi:.75 cab-diamond:.4 pomulo-bones:.7 ojo-epicanto:.3 cab-grasa:-.1",
+    ivonne:"cab-oval:.4 cab-rectangular:.3 cab-grasa:-.4 nariz-hump:.4 nariz-scale-vert:.3 ojo-hondo:.4",
+    boris:"cab-square:1 menton-width:.7 cab-grasa:.4 ceja-hueso:.7 nariz-volume:.4 ojo-height2:-.4",
+    abelina:"asi:.5 cab-round:.7 cab-grasa:.4 ojo-bag:.6 pomulo-volume:.4 nariz-flaring:.4 ojo-puntas:-.4",
+    rene:"asi:.2 cab-rectangular:.5 nariz-hump:.9 nariz-scale-vert:.3 ojo-hondo:.4 boca-surco:.4",
+    osvaldo:"asi:.15 cab-square:.7 ceja-hueso:.6 menton-width:.4 ojo-bag:.5 nariz-hump:.4 cab-grasa:.2",
+    yasna:"asi:.6 cab-diamond:.4 pomulo-bones:.6 ojo-epicanto:.2 boca-lowerlip-volume:.3",
+    benjamin:"cab-oval:.4 cab-grasa:-.5 nariz-punta:.4 oreja-wing:.5 menton-width:-.3",
+    gladys:"asi:.5 cab-round:.8 cab-grasa:.6 pomulo-volume:.6 nariz-flaring:.4 ojo-height2:-.2",
+    wilner:"afr:.95 cab-oval:.3 pomulo-bones:.4 frente-nubia:.3",
+    tito:"cab-triangular:.3 cab-rectangular:.4 cab-grasa:-.7 nariz-hump:.7 nariz-punta:-.7 oreja-scale:.6 oreja-lobe:.7 ojo-bag:.8 ojo-hondo:.4",
+    soledad:"asi:.65 cab-diamond:.5 pomulo-bones:.7 cab-grasa:.1 ojo-epicanto:.2 boca-puntas:-.2",
+    rodrigo:"asi:.15 cab-square:.5 menton-prominent:.4 nariz-greek:.4 ceja-hueso:.3",
+    mireya:"asi:.3 cab-square:.5 cab-grasa:.4 menton-width:.3 ojo-bag:.5 boca-puntas:-.4 ojo-pliegue:-.4",
+    kevin:"asi:.25 cab-round:.4 oreja-wing:.5 nariz-punta:.4 cab-grasa:.1",
+    marcela:"cab-oval:.6 cab-grasa:-.5 nariz-hump:.5 pomulo-bones:.5 ojo-pliegue:-.3 menton-height:.2",
+    cristobal:"afr:.2 asi:.35 cab-diamond:.3 pomulo-bones:.4 menton-prominent:.3",
+    hernan:"asi:.45 cab-round:.5 cab-grasa:.3 nariz-volume:.5 ojo-bag:.8 ojo-puntas:-.4 boca-surco:.5",
+    antonia:"cab-invertedtriangular:.5 cab-oval:.3 nariz-punta:.5 ojo-height2:.3 boca-cupidsbow:.4 cab-grasa:-.2",
+    bastian:"cab-oval:.5 cab-grasa:-.3 menton-width:-.3 ojo-height2:.2 nariz-curva:-.3",
+    daniela:"asi:.3 cab-oval:.4 nariz-hump:.4 pomulo-bones:.3 ojo-bag:.2",
+    patricio:"cab-rectangular:.7 cab-grasa:-.4 nariz-hump:.5 nariz-scale-vert:.4 frente-sien:-.4 oreja-scale:.3",
+    rosalba:"asi:.7 cab-round:.7 cab-grasa:.3 pomulo-volume:.5 nariz-flaring:.3",
+    yulimar:"afr:.6 asi:.15 cab-oval:.5 pomulo-bones:.5 nariz-greek:-.3",
+    oscar:"cab-rectangular:.4 cab-grasa:-.4 nariz-punta:-.6 nariz-hump:.5 oreja-scale:.6 oreja-lobe:.6 ojo-bag:.7 ojo-hondo:.5 boca-puntas:-.4",
+    ximena:"asi:.45 cab-square:.4 pomulo-bones:.6 menton-width:.2 ceja-hueso:.3 cab-grasa:-.2",
+    maicol:"asi:.4 cab-triangular:.3 nariz-hump:.4 oreja-wing:.4 ceja-hueso:.3",
+    lucho:"asi:.4 cab-round:.6 cab-grasa:.5 nariz-volume:.7 ojo-bag:.7 boca-surco:.6 oreja-lobe:.4",
+    yerko:"asi:.35 cab-square:.8 menton-width:.6 ceja-hueso:.6 nariz-volume:.3 cab-grasa:.2",
+    camila:"asi:.5 cab-diamond:.6 pomulo-bones:.6 cab-grasa:-.3 menton-prominent:.3",
+    quispe:"asi:.95 cab-diamond:.3 pomulo-bones:.8 nariz-hump:.8 nariz-punta:-.3 ojo-epicanto:.4",
+    nelson:"asi:.3 cab-round:.5 cab-square:.4 cab-grasa:.7 nariz-volume:.6 ojo-bag:.5",
+    deyanira:"afr:1 cab-oval:.5 pomulo-volume:.4",
+    franco:"cab-square:.4 menton-cleft:.4 nariz-greek:.4 cab-grasa:-.2",
+    ruth:"cab-round:.4 cab-oval:.3 pomulo-volume:.4 ojo-bag:.5 nariz-punta:.2 boca-puntas:-.2 ojo-pliegue:-.3"},
   de:Object.fromEntries(Object.entries({
     // PM-01 y los que se rescatan
     catalina:   ["f",46, 1.22, 0.5,-1.0, 1.0, 0.5, 2.5, 0.0, 2.2, 0.8,1.04,-0.4, 1.00, 0.8,0,0.15,"17100d"],

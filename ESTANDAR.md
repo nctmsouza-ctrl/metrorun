@@ -33,7 +33,7 @@ Manda sobre cualquier otro documento del repo. Lo que Matías diga en el chat ma
 
 | Objeto | Triángulos (tope) | Textura (tope) | Peso `.glb` |
 |---|---|---|---|
-| Personaje sin traje | 25.000 | 2048 | 3 MB |
+| Personaje sin traje | 25.000 (32.000 con la cabeza de cerca, `cabeza.js`) | 2048 | 3 MB |
 | Traje (se suma al personaje) | 25.000 | 2048 | 3 MB |
 | Jefe | 40.000 | 2048 | 3 MB |
 | Pesadilla común | 42.000 | 2048 | 3 MB |

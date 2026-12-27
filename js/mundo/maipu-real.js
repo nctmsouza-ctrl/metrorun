@@ -126,7 +126,7 @@ function mrFranjas(P,paso){
 const mrEnPumay=(x,z)=>x>pyX(PY_W)&&x<pyX(PY_E)&&z>pyZ(PY_N)&&z<pyZ(PY_S);
 const mrEnPajaritos=(x,z)=>x>pyX(PJ_W)&&x<pyX(PJ_E)&&z>pyZ(PJ_N)&&z<pyZ(PJ_S);
 function maipuReal(){
-  const M=plazaMetroSin(MAIPU_REAL),SOL=0.15,SEND="q|"+hx(0x9a9286);
+  const M=plazaMetroSin(MAIPU_REAL),SOL=0.15;
   vrMateriales();
   // veredas y plaza: losa "f" (la usan losaEn, los árboles y el mobiliario) con su solera
   const losa=(r0,tipo)=>{for(const r of rectMinus(r0[0],r0[1],r0[2],r0[3],[CONFIG.cityPoint.hoyo,CONFIG.estanque.hoyo].map(h=>({a0:h.x0,a1:h.x1,y0:h.z0,y1:h.z1}))))losa1(r,tipo);}; // sin tapar la bajada de City Point ni el pozo de la Cámara de Bombeo
@@ -137,15 +137,15 @@ function maipuReal(){
   };
   for(const r of M.veredas)losa(r,1);
   for(const r of M.plazas)losa(r,2);
-  // senderos de la plaza: franjas de baldosa apenas sobre la losa
+  // senderos de la plaza: pastelones algo más claros, apenas sobre la losa; donde el sendero cruza la calle no se pinta nada
   if(!SIN_DIBUJO)for(const [w,P] of M.senderos){
     if(!w)continue;
     for(let i=0;i+3<P.length;i+=2){
       const ax=P[i],az=P[i+1],bx=P[i+2],bz=P[i+3],L=Math.hypot(bx-ax,bz-az);if(L<0.1)continue;
       if(mrEnPumay((ax+bx)/2,(az+bz)/2)||mrEnPumay(ax,az)&&mrEnPumay(bx,bz))continue; // los pasillos del mall chico ya tienen su piso
       if(mrEnPajaritos((ax+bx)/2,(az+bz)/2)||mrEnPajaritos(ax,az)&&mrEnPajaritos(bx,bz))continue; // tampoco cruzan el mall grande
-      const nx=-(bz-az)/L*w/2,nz=(bx-ax)/L*w/2,y=losaEn((ax+bx)/2,(az+bz)/2)+0.012;
-      quad(SEND,[ax+nx,y,az+nz],[bx+nx,y,bz+nz],[bx-nx,y,bz-nz],[ax-nx,y,az-nz],0,1,0,L/2,w/2);
+      const nx=-(bz-az)/L*w/2,nz=(bx-ax)/L*w/2,n=Math.ceil(L),en=t=>[lerp(ax,bx,t),lerp(az,bz,t)],alto=t=>{const [x,z]=en(t);return Math.min(losaEn(x+nx,z+nz),losaEn(x,z),losaEn(x-nx,z-nz));};
+      for(let k=0;k<n;k++){const y=alto(k/n);if(y<0.1||Math.abs(alto((k+1)/n)-y)>0.01)continue;const [x0,z0]=en(k/n),[x1,z1]=en((k+1)/n);pzPiso("VR_BAL",[[x0+nx,z0+nz],[x1+nx,z1+nz],[x1-nx,z1-nz],[x0-nx,z0-nz]],y+0.012,VR.COL.sendero);}
     }
   }
   // edificios

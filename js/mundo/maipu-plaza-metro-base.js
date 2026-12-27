@@ -77,28 +77,7 @@ function pzMateriales(){
       }x.restore();}
     const t=new THREE.CanvasTexture(c);t.anisotropy=ANISO;
     MATB.PZ_VID=new THREE.MeshStandardMaterial({vertexColors:true,map:t,transparent:true,alphaTest:0.08,side:THREE.DoubleSide,roughness:0.2,metalness:0.1,envMapIntensity:1.5});}
-  // follaje: conífera · hoja de palma · maleza · enredadera
-  {const S=1024,c=mkCanvas(S,S),x=c.getContext("2d"),H=512;x.lineCap="round";
-    const raya=(x0,y0,x1,y1,w,col)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();};
-    const verde=(a,b)=>{const v=r(a,b);return `rgb(${v*0.62|0},${v|0},${v*0.6|0})`;};
-    raya(20,256,500,256,9,"#3a2c22"); // rama de conífera: crece hacia +x, con ramillas y agujas
-    for(let i=0;i<46;i++){const u=24+i*10.2,L=(1-u/560)*225+18;for(const s of [-1,1]){const ex=u+L*0.55,ey=256+s*L;raya(u,256,ex,ey,3.5,"#3c3024");
-      for(let k=0;k<16;k++){const q=k/16,px=u+(ex-u)*q,py=256+(ey-256)*q;for(const g of [-1,1])raya(px,py,px+r(8,20),py+g*r(6,17),2.6,verde(62,128));}}}
-    for(let i=0;i<56;i++){const u=i/56,px=H+20+u*470,py=256-Math.sin(u*2.6)*26,L=(1-Math.abs(u-0.45)*1.35)*175+24; // hoja de palma
-      for(const s of [-1,1]){x.fillStyle=verde(78,150);x.beginPath();x.moveTo(px-5,py);x.quadraticCurveTo(px+L*0.28,py+s*L*0.62,px+L*0.55,py+s*L);x.quadraticCurveTo(px+L*0.2,py+s*L*0.5,px+6,py);x.fill();}}
-    x.strokeStyle="#6a6238";x.lineWidth=9;x.beginPath();for(let i=0;i<=20;i++)x.lineTo(H+12+i*24,256-Math.sin(i/20*2.6)*26);x.stroke();
-    for(let i=0;i<150;i++){const px=r(60,450),al=r(140,460),cu=r(-70,70),seco=R()<0.42;x.strokeStyle=seco?`rgb(${r(120,176)|0},${r(104,146)|0},${r(58,84)|0})`:verde(80,150);x.lineWidth=r(2,6); // maleza
-      x.beginPath();{const q=(px-255)/195,h=al*(1.12-q*q*0.75);x.moveTo(px,S-2);x.quadraticCurveTo(px+cu*0.2,S-h*0.6,px+cu+q*34,S-h);x.stroke();}if(R()<0.22){x.fillStyle="#a8946a";x.beginPath();x.ellipse(px+cu,S-al,5,15,cu*0.01,0,6.3);x.fill();}}
-    for(let i=0;i<9;i++)raya(H+r(60,450),H+6,H+r(60,450),S-r(10,160),3,"#3b3026"); // enredadera: cuelga desde arriba
-    for(let i=0;i<420;i++){const q=Math.pow(R(),0.8),px=H+256+r(-240,240)*(1-q*0.45),py=H+8+q*r(330,492);x.save();x.translate(px,py);x.rotate(r(-0.8,0.8));x.fillStyle=R()<0.16?"#7c5a34":verde(56,132);
-      x.beginPath();x.moveTo(0,-11);x.lineTo(11,-2);x.lineTo(7,11);x.lineTo(0,7);x.lineTo(-7,11);x.lineTo(-11,-2);x.fill();x.restore();}
-    const t=new THREE.CanvasTexture(c);t.anisotropy=ANISO;
-    const m=MATB.PZ_HOJ=new THREE.MeshStandardMaterial({map:t,vertexColors:true,alphaTest:0.4,side:THREE.DoubleSide,roughness:0.86,metalness:0,envMapIntensity:0.4});
-    m.onBeforeCompile=sh=>{sh.uniforms.uWindTime=WIND_U.uTime;sh.uniforms.uWindStr=WIND_U.uStrength;
-      sh.vertexShader="uniform float uWindTime;uniform float uWindStr;\n"+sh.vertexShader.replace("#include <begin_vertex>",
-        "#include <begin_vertex>\nfloat wH=clamp((position.y+2.0)*0.12,0.0,1.1);float wP=position.x*0.31+position.z*0.23+position.y*0.2;\n"+
-        "transformed.x+=(sin(uWindTime*1.5+wP)*0.08+sin(uWindTime*3.6+wP*2.1)*0.025)*wH*uWindStr;transformed.z+=cos(uWindTime*1.3+wP*1.2)*0.06*wH*uWindStr;");};
-    PZM.txHoja=t;}
+  follajeBajo(); // maleza y enredaderas (follaje.js)
   // calcomanías: grieta · mugre · verdín que chorrea · hojarasca
   {const S=1024,c=mkCanvas(S,S),x=c.getContext("2d"),H=512;
     const grieta=(px,py,a,L,w)=>{x.lineWidth=w;x.beginPath();x.moveTo(px,py);const n=L/14|0;for(let i=0;i<n;i++){a+=r(-0.55,0.55);px+=Math.cos(a)*14;py+=Math.sin(a)*14;if(px<14||py<14||px>498||py>498)break;x.lineTo(px,py);if(w>1.6&&R()<0.2)LL.push([px,py,a+(R()<0.5?1:-1)*r(0.6,1.3),L*0.42,w*0.55]);}x.stroke();};
@@ -118,7 +97,7 @@ function pzV(B,p,n,u,v,c){B.pos.p3(p[0],p[1],p[2]);B.nor.p3(n[0],n[1],n[2]);B.uv
 function pzP(mat,P,col,uv,cols){
   if(SIN_DIBUJO||P.length<3)return;
   let nx=0,ny=0,nz=0;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);}
-  const l=Math.hypot(nx,ny,nz);if(l<1e-7)return;const n=[nx/l,ny/l,nz/l],B=bat(mat+(/^VR_/.test(mat)?"@v"+Math.floor((P[0][0]+1200)/250)+"."+Math.floor((P[0][2]+800)/250):/^PZ_(MET|HOR|HOJ|DEC|ASF|AGU|CAB)$/.test(mat)?"@f"+Math.floor((P[0][0]+1200)/125)+"."+Math.floor((P[0][2]+800)/125):"@2.1")),b0=B.n,c=typeof col==="number"?pzCol(col):col,s=PZ_ESC[mat]||1;
+  const l=Math.hypot(nx,ny,nz);if(l<1e-7)return;const n=[nx/l,ny/l,nz/l],B=bat(mat+(/^VR_/.test(mat)?"@v"+Math.floor((P[0][0]+1200)/250)+"."+Math.floor((P[0][2]+800)/250):/^PZ_(MET|HOR|HOJ|HJR|DEC|ASF|AGU|CAB)$/.test(mat)?"@f"+Math.floor((P[0][0]+1200)/125)+"."+Math.floor((P[0][2]+800)/125):"@2.1")),b0=B.n,c=typeof col==="number"?pzCol(col):col,s=PZ_ESC[mat]||1;
   const piso=Math.abs(n[1])>0.75,hl=Math.hypot(n[0],n[2])||1,tx=-n[2]/hl,tz=n[0]/hl;
   for(let i=0;i<P.length;i++){const p=P[i];let u,v;
     if(uv){u=uv[i][0];v=uv[i][1];}else if(piso){u=p[0]/s;v=-p[2]/s;}else{u=(p[0]*tx+p[2]*tz)/s;v=p[1]/(s*Math.max(0.5,hl));}
@@ -166,10 +145,12 @@ function pzMancha(k,x,y,z,w,d,yaw,col){
   if(SIN_DIBUJO)return;const c=Math.cos(yaw),s=Math.sin(yaw),q=PZ_UV(k),T=(a,b)=>[x+a*c+b*s,y+0.012,z-a*s+b*c];
   pzQ("PZ_DEC",T(-w/2,d/2),T(w/2,d/2),T(w/2,-d/2),T(-w/2,-d/2),col,[[q[0],q[1]],[q[2],q[1]],[q[2],q[3]],[q[0],q[3]]]);
 }
-// tarjeta de follaje (celda 0 conífera, 1 palma, 2 maleza, 3 enredadera): a y b son los extremos de abajo; c y d, los de arriba
-function pzHoja(k,a,b,c,d,col,col2){const q=PZ_UV(k),c1=pzCol(col),c2=pzCol(col2||col);pzP("PZ_HOJ",[a,b,c,d],col,[[q[0],q[1]],[q[2],q[1]],[q[2],q[3]],[q[0],q[3]]],[c1,c1,c2,c2]);}
-// mata de maleza: dos tarjetas cruzadas
-function pzMata(x,y,z,w,h,col){const a=PZM.R()*3.14;for(const g of [a,a+1.5]){const c=Math.cos(g)*w/2,s=Math.sin(g)*w/2;pzHoja(2,[x-c,y-0.03,z-s],[x+c,y-0.03,z+s],[x+c,y+h,z+s],[x-c,y+h,z-s],0x34382c,dimc(col||0xbcc2a4,0.62));}}
+// tarjeta de planta (k: celda de FOL_C): a y b son los extremos de abajo; c y d, los de arriba
+function pzHoja(k,a,b,c,d,col,col2){const q=FOL_UV(k),c1=pzCol(col),c2=pzCol(col2||col);pzP("PZ_HOJ",[a,b,c,d],col,[[q[0],q[1]],[q[2],q[1]],[q[2],q[3]],[q[0],q[3]]],[c1,c1,c2,c2]);}
+// mata: tres tarjetas cruzadas. El color pedido dice si es pasto seco, pasto verde o maleza de hoja ancha
+function pzMata(x,y,z,w,h,col=0xbcc2a4){const a=PZM.R()*3.14;if(SIN_DIBUJO)return;
+  const q=Math.abs(Math.sin(x*12.99+z*78.23)*43758.5)%1,c=pzCol(col),k=c[0]>c[1]*1.02?FOL_C.pastoSeco[0]:q<0.3?FOL_C.maleza[0]:FOL_C.pasto[0],m=Math.max(...c),v=0.8+0.35*q,f=c.map(e=>Math.min(255,lerp(1,e/m,0.45)*v*255)|0),t=f[0]<<16|f[1]<<8|f[2],H=Math.max(h,w*0.45)*1.12;
+  for(let i=0;i<3;i++){const g=a+i*1.047,X=Math.cos(g)*w*0.62,Z=Math.sin(g)*w*0.62,s=(i+q*7|0)%2?1:-1;pzHoja(k,[x-X*s,y-0.04,z-Z*s],[x+X*s,y-0.04,z+Z*s],[x+X*s,y+H,z+Z*s],[x-X*s,y+H,z-Z*s],dimc(t,0.55),t);}}
 /* ---------------- barandas ----------------
    P: [[x,y,z],...] por el pie. o: alto, col, paso (entre postes), pas (doble pasamanos), barr (barrotes), malas: probabilidad de módulo dañado */
 function pzBaranda(P,o){

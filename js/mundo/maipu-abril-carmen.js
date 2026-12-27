@@ -49,7 +49,7 @@ function acColegio(){const R=aRand(6501),Y=0.15,M=C3(0xa4bcae),A=C3(0x2f4f8a),mu
   const L=C3(0xc8c4b0),l=(a0,b0,a1,b1)=>orPlano("pint",Math.min(a0,a1)-0.04,Math.min(b0,b1)-0.04,Math.max(a0,a1)+0.04,Math.max(b0,b1)+0.04,Y+0.022,true,L);l(52,17,82,17);l(52,42,82,42);l(52,17,52,42);l(82,17,82,42);l(67,17,67,42);for(const s of [0,1]){const a=s?81.8:52.2;for(const b of [27.8,31.2])orBC("met",a-0.05,b-0.05,a+0.05,b+0.05,Y,2.35,BC.blanco);orB("met",a-0.05,27.75,a+0.05,31.25,2.35,2.45,BC.blanco);}
   for(const [a,b,g] of [[20,16,0],[24,40,0.2],[49,20,1.5],[49,34,1.6]])orEn(a,b,g,0,()=>{orB("wood",0,0,2,0.4,Y+0.42,Y+0.48,BC.madera);for(const u of [0.1,1.8])orB("conc",u,0.03,u+0.12,0.37,Y,Y+0.42,ACC.loza);orCol(0,0,2,0.4,Y,Y+0.48);});
   for(const [a,b] of [[60,20],[71,36]])orEn(a,b,R(),0,()=>{rbSilla(0,0,0,Y,0x3f6f9c,true);rbSilla(1.2,0.6,2,Y,0x3f6f9c,R()<0.5);});orPapeles(16,14,84,44,Y+0.02,50,R);orPapeles(73,46,86,57,Y+0.02,14,R);
-  const lv=PZ_LEVE;PZ_LEVE=true;for(const [a,b,h,t] of [[25,28,8,0],[22,22,5,1],[4,52,5.5,0],[8,56,5,0],[77,50,4.5,1]])pzArbol(-488+a,-66+b,h,t,Y+0.004,6510+a);PZ_LEVE=lv;
+  for(const [a,b,h,t] of [[25,28,8,0],[22,22,5,1],[4,52,5.5,0],[8,56,5,0],[77,50,4.5,1]])pzArbol(-488+a,-66+b,h,t,Y+0.004,6510+a);
   // reja baja del frente, pasto y la palmera
   caReja([[0.2,59],[40.6,59]],1.2,R,C3(0x6c7c74),Y,0.1);caReja([[46.6,59],[72,59]],1.2,R,C3(0x6c7c74),Y,0.1);orPlano("conc",40.8,58.2,46.4,60.6,Y+0.012,true,ACC.loza);for(const [p,q] of [[16,40],[47,71.6]])for(let i=0;i<(q-p)/1.7;i++)pzMata(-488+p+i*1.7+R(),Y,-66+58.2+R()*0.5,0.7+R()*0.5,0.4+R()*0.5,R()<0.4?0x8a8252:0x5f7040);}
 /* ---- frente sur, marco desde (-488,40): baldosas, pérgolas, lata del sitio y galpón de madera quemado ---- */
@@ -57,7 +57,7 @@ function acSur(){const R=aRand(6502),Y=0.15,V=C3(0x3f7a44),Z=C3(0x9a9c98);
   for(let i=0;i<37;i++)for(const [b,d] of [[-12.8,3.15],[-9.6,3.1],[0.2,3.1]]){const a=-32+i*3.43;orPlano("conc",a,b,a+3.4,b+d,Y+0.013,true,cmul(C3((i+(b|0))%5===0?0x6c6a64:0x9c9a90),0.88+R()*0.16));}
   for(const [a,b] of [[74,-12],[80.4,-10.6]]){for(const q of [0.2,4.6])orBC("met",a+q,b+0.8,a+q+0.12,b+0.92,0.1,2.8,V);orBC("met",a,b,a+5,b+1.8,2.8,3,V);}
   for(const a of [8,22,39,52,63])orEn(a,-11,0,0,()=>{orBC("conc",0,0,3,1.4,0.1,0.55,ACC.loza);orB("dark",0.12,0.12,2.88,1.28,0.55,0.57,C3(0x3a2f26));pzMata(-488+a+2.2,0.56,29.7,0.8,0.5,0x5f7040);});
-  const lv=PZ_LEVE;PZ_LEVE=true;for(const a of [9.5,23.5,40.5,53.5,64.5,-12,-24])pzArbol(-488+a,29.6,5+R()*1.4,0,a<0?Y:0.56,6540+(a|0));PZ_LEVE=lv;
+  for(const a of [9.5,23.5,40.5,53.5,64.5,-12,-24])pzArbol(-488+a,29.6,5+R()*1.4,0,a<0?Y:0.56,6540+(a|0));
   // cerco de planchas del sitio de la esquina, con un hueco
   for(let i=0;i<29;i++){const a=-30.6+i*1.12;if(i===17||i===18)continue;orEn(a,2,i===16?0.5:R()*0.03,0,()=>{orB("zinc",0,0,1.1,0.04,0.12,2.35-R()*0.1,cmul(Z,0.8+R()*0.3));});orCol(a,1.96,a+1.1,2.1,0.1,2.3);}giRayadoEn(-30,-20,1.98,R);
   // portón de fierro entre el edificio de tres pisos y el azul

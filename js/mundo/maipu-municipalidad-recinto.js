@@ -118,7 +118,7 @@ function recintoSuelo(){const Y=0.15,R=aRand(331),T=(k,P,h,c)=>pzPiso(k,P,Y+h,c)
   caja("G",345,391,-123.6,-119.6,0.018,0x5f6a42);caja("G",345.6,370,-136.4,-133.4,0.018,0x5f6a42);caja("G",307,328,-150,-109,0.014,0x565f3c);caja("G",246.2,261.2,-91,-29,0.014,0x6a5c42);caja("PZ_ASF",302,318.6,-86.8,-81,0.02,0x8a8070);caja("PZ_HOR",318.4,334.6,-109.9,-99.5,0.018,0x8f8a80);caja("PZ_HOR",327.2,334.6,-99.5,-87.4,0.018,0x8c7a70);caja("G",318.4,327,-99.3,-88.6,0.016,0x5f6a42);
   caja("G",334.2,339.2,-74,-44,0.02,0x4f4a38); // cauce seco bajo el puente
   for(let i=0;i<36;i++){const x=298+R()*40,z=-186+R()*17;pzMancha(R()<0.6?0:1,Math.min(x,334),Y+0.03,z,1+R()*2.4,1+R()*2.4,R()*6,R()<0.7?0x1d1c1b:0x3a3026);}
-  let s=3310;const lv=PZ_LEVE;PZ_LEVE=true;for(const [x,z,h,t] of MU_ARB)pzArbol(x,z,h,t,Y+0.002,s++);PZ_LEVE=lv;
+  let s=3310;for(const [x,z,h,t] of MU_ARB)pzArbol(x,z,h,t,Y+0.002,s++);
   for(const [x,z,h] of [[298.6,-96,17],[295,-87,18],[292,-80,15],[316.6,-83,16],[337,-97,14]])pzConifera(x,z,h,Y+0.002,s++);
   for(const [x,z,h] of [[303,-43,8],[316,-118,9],[322,-139,10],[374,-156,8],[388,-137,8],[350,-125.6,7],[369,-124.6,7],[281,-82,7]])pzPalma(x,z,h,Y+0.005,s++);
   for(const [x,z] of [[300,-84],[330,-66],[349,-48],[289,-32],[326,-110],[364,-75]])pzFarolito(x,z,x===300);

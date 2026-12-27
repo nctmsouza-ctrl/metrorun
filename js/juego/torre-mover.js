@@ -9,8 +9,8 @@ const TREPAS=[{get q(){return CONFIG.avanzadas.torre.trepa;},get techo(){return 
 if(LIN_ON)TREPAS.push({q:LIN_.escala,techo:LIN_.escala.techo}); // la del mall chico, para «La línea»
 const trepaComando=n=>n>=TREPA_SUBE&&n<TREPA_SUBE+2*TREPAS.length;
 const torreGiro=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)); // por el lado corto
-const torreOcupado=s=>s.trF>0||s.huT>0||s.tiZ>0;
-function torreSuelta(s){s.trF=s.trU=s.huT=s.tiZ=0;s.trepa=null;}
+const torreOcupado=s=>s.trF>0||s.huT>0||s.tiZ>0||s.gaF>0;
+function torreSuelta(s){s.trF=s.trU=s.huT=s.tiZ=s.gaF=0;s.trepa=null;}
 // a dónde deja el ascensor (o el hueco) en el piso k: [x, y, z, giro]
 function torrePiso(k){const antes=tpCaptura;tpCaptura=[];try{irPiso(k);return tpCaptura[0];}finally{tpCaptura=antes;}}
 // escala de la fachada: hacia dónde mira el que trepa (g; sin "giro", al sur) y dónde llega arriba
@@ -34,6 +34,7 @@ function huecoEmpezar(s,k,carga){
 function torreMover(s,dt,inp,voc){
   habTiempos(s,dt); // aquí y no en la física: por esta función se pasa en todos los pasos, con y sin red
   if(s.tiZ>0)return cuerdaPaso(s,dt,inp); // colgado de una tirolesa (habilidades.js)
+  if(s.gaF>0)return ganchoPaso(s,dt,inp); // volando con el gancho (gancho.js)
   if(s.huT>0)return huecoPaso(s,dt);
   if(!(s.trF>0))return false;
   if(s.hp<=0||s.inmovil){torreSuelta(s);return false;} // lo botaron: cae

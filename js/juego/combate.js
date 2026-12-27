@@ -126,6 +126,7 @@ if(placaAguanta(st,n))return;
 if(habEn("cancion",st.x,st.y,st.z))n*=HABZ.cancion.aguanta;
 const dmg=Math.max(1,n-armaduraDe(j));
 st.hp-=dmg;
+if(st.noT>0&&st.hp<1)st.hp=1; // no me botan
 st.invuln=0.55;
 if(j.local)danoSiente(dmg);else st.shake=Math.max(st.shake,0.25);
 sfx("hurt",{dano:dmg});
