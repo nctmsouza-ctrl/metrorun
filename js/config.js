@@ -262,6 +262,7 @@ const CONFIG = {
       poncho:   { aire: 1.1, roce: 0.050, forma: 0.020, tope: 1.0, onda: 0.008 },
       cinta:    { aire: 3.2, sube: 0.2, peso: 1.8, roce: 0.020, forma: 0.008, tope: 2.2, onda: 0.006 },
       panuelo:  { aire: 2.4, roce: 0.035, forma: 0.015, tope: 1.7, onda: 0.006 },
+      coleta:   { aire: 1.3, sube: 0.6, peso: 1.2, roce: 0.045, forma: 0.022, tope: 0.9, onda: 0 },
       delantal: { aire: 0.6, roce: 0.070, forma: 0.030, tope: 1.2, onda: 0.003 }
     },
     camProbador: 3.6,              // m: cámara al entrar al probador
