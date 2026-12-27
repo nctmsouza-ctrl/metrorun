@@ -99,7 +99,7 @@ function tocaCosa(K,x,y,z,forma){
     const alto=largo(_to.z.set(0,1,0)),hondo=largo(_to.z.set(X/l,0,Z/l));
     const ancho=Math.max(hondo,largo(_to.z.set(-Z/l,0,X/l)));
     if(ancho<TOC_.lata&&alto>ancho*1.2){ // algo parado y delgado (un tarro, una botella): de costado, como un vaso
-      T.d.set(X/l,0,Z/l);T.n.set(T.d.z,0,-T.d.x);T.p.copy(forma.c).addScaledVector(T.n,-(TOC_.hueco-ancho-0.003)).addScaledVector(T.d,-0.01);T.p.y+=alto*0.2;
+      T.d.set(X/l,0,Z/l);T.n.set(T.d.z,0,-T.d.x);T.p.copy(forma.c).addScaledVector(T.n,-(TOC_.hueco-ancho-0.003)).addScaledVector(T.d,-0.01);T.p.y-=alto*0.05;
       T.forma={c:forma.c.clone().sub(T.p),eje:new THREE.Vector3(0,1,0),r:ancho,l:alto};return;}
     T.p.copy(forma.c);T.p.x-=X/l*Math.max(0,hondo-TOC_.abarca);T.p.z-=Z/l*Math.max(0,hondo-TOC_.abarca);T.p.y+=alto+0.004-TOC_.hueco; // si es más grande que la mano, la toma por el borde de este lado
     T.forma={c:forma.c.clone().sub(T.p),q,h};},{tipo:"cosa",queda:TOC_.toma});
