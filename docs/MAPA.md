@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 180 KB, 1605 líneas
+## js/config.js — 180 KB, 1606 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1622,9 +1622,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 36 KB, 324 líneas
+## js/juego/golpes-vista.js — 37 KB, 333 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `da:67` `mana:93` `jefeHiere:97` `dobla:100` `latigo:117` `frente:122` `acusa:132` `secuela:137` `miembro:146` `duele:151` `encoge:156` `tres:166` `pose:177` `rebota:186` `renguea:188` `jefeDobla:196` `cede:213` `repone:222` `cediendo:223` `empuja:229` `flaquea:234` `vence:236` `endereza:241` `corteDe:245` `vivo:246` `suelta:252` `arranca:267` `mocho:273` `trozoHuesos:274` `muere:280` `mochoCaido:287` `pedazos:294` `trozoPaso:302` `upd:310`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `da:67` `mana:93` `jefeHiere:97` `dobla:100` `latigo:117` `frente:122` `acusa:132` `secuela:137` `miembro:146` `duele:151` `encoge:156` `tres:166` `pose:177` `cara:186` `rebota:195` `renguea:197` `jefeDobla:205` `cede:222` `repone:231` `cediendo:232` `empuja:238` `flaquea:243` `vence:245` `endereza:250` `corteDe:254` `vivo:255` `suelta:261` `arranca:276` `mocho:282` `trozoHuesos:283` `muere:289` `mochoCaido:296` `pedazos:303` `trozoPaso:311` `upd:319`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_

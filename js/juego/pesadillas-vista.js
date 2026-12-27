@@ -151,7 +151,7 @@ function pesGas(m,h,dt){
 function pesImpacto(e,zona){
   e.zm.gp=Math.min(1.4,(e.zm.gp||0)+(zona?0.5:0.2));e.zm.gl=Math.random()*2-1;
   if(e.pes.k==="polillas"){puff(e.x+Math.random()-0.5,e.y+1.2+Math.random(),e.z+Math.random()-0.5,5,0x8a8478,2,1,-0.4,0.9);return"plaf";}
-  if(e.pes.k==="balon"&&zona){pesOye(e,"valvula",0.5);e.zm.gas=CONFIG.golpes.panzon.balon.gas;e.zm.gasN=4;return"clang";} // fierro contra fierro: se le escapa el gas (pesGas)
+  if(e.pes.k==="balon"&&zona){pesOye(e,"valvula",0.5);e.zm.gas=CONFIG.golpes.panzon.balon.gas;e.zm.gasN=4;if(e.zm.K&&e.zm.K.h)pesGas(e.zm,e.zm.K.h,0);return"clang";} // fierro contra fierro: se le escapa el gas (pesGas)
   return"hit";
 }
 function pesEstalla(o){
