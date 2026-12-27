@@ -219,7 +219,7 @@ _0: chorreos que nacen arriba y se pierden hacia abajo_
 _estado de una puerta, en un solo número que viaja por la red_
 `PC_:9` `PU_BASE:10` `PA_:11` `PUE:12` `puertasNuevas:18` `puertasSala:21` `puertasNumerar:25` `puertaPoner:51` `PUACUM:59` `puertaReg:63` `puertaExterior:76` `puertaInterior:89` `puertasArmar:94` `puertasSoltar:97` `puertaOcupada:102` `puertaUsar:113` `puertaDanar:140` `puertaAlFrente:152` `puertaGolpe:163` `puertaTiro:172` `puertaEmpujar:180` `puertaLlave:188` `puertasVer:200`
 
-## js/mundo/muebles.js — 12 KB, 314 líneas
+## js/mundo/muebles.js — 13 KB, 315 líneas
 _tela tejida (trama y urdimbre visibles, pelusa) — 0,3 m_
 
 ## js/mundo/muebles-malla.js — 7 KB, 152 líneas
@@ -230,9 +230,9 @@ _V,N en coordenadas locales de la pieza; UV opcional (si falta: proyección por 
 _tramos de muro de un borde del recinto (0=v0,1=v1,2=u0,3=u1) y sus vanos_
 `APAL:4` `RFL:8` `inr:12` `edgeSegs:19` `trimP:35` `trimRun:36` `roomWalls:41` `roomDress:67` `railSeg:88` `flight:91` `plate:104` `partitions:105` `levelSlab:142` `roomRuins:171` `roomBuild:209`
 
-## js/mundo/muebles-piezas.js — 18 KB, 335 líneas
+## js/mundo/muebles-piezas.js — 18 KB, 341 líneas
 _coloca una pieza contra el muro s; h = altura (evita ventanas si es más alta que el alféizar)_
-`RMI:5` `pmap:6` `pb:14` `pcol:19` `wallPF:23` `pfoot:27` `rFree:34` `edgeLen:40` `sidesByLen:41` `onWall:43` `freeAt:55` `rmInfo:56` `FACC:81` `fPlant:82` `fVase:92` `fBooks:98` `fSofa:118` `fTable:137` `fChair:156` `fTV:164` `fBed:187` `fLamp:203` `fNight:207` `fWard:212` `fKitchen:226` `fToilet:301` `fBasin:309` `fShower:324` `fTowel:332`
+`RMI:5` `pmap:6` `pb:14` `pcol:19` `wallPF:23` `pfoot:27` `rFree:34` `edgeLen:40` `sidesByLen:41` `onWall:43` `freeAt:55` `rmInfo:56` `FACC:81` `fPlant:82` `fVase:92` `LIBRO_C:99` `libroParado:101` `fBooks:105` `fSofa:124` `fTable:143` `fChair:162` `fTV:170` `fBed:193` `fLamp:209` `fNight:213` `fWard:218` `fKitchen:232` `fToilet:307` `fBasin:315` `fShower:330` `fTowel:338`
 
 ## js/mundo/muebles-locales.js — 12 KB, 243 líneas
 `fShelf:4` `fDesk:24` `fOChair:47` `fRug:59` `fPicture:64` `fHospBed:70` `fStall:97` `fGondola:123` `fSeatRow:155` `fCounter:163` `fBoard:167` `fLocker:170` `fArmchair:179` `fFloorLamp:189` `fBench:193` `fSocket:202` `fDrape:207` `fCurtains:212` `fSchoolDesk:224` `fSchoolChair:231` `fCabinet:238`
@@ -362,9 +362,9 @@ _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
 _marco de un mueble: x a lo largo de la pared, z hacia adentro_
 `CI_PLAN:9` `ciEn:12` `ciHuella:13` `ciPone:18` `ciHoja:23` `ciGradas:26` `ciCieloRaso:43` `ciMarco:48` `ciEscala:50` `ciBaranda:52` `ciLibre:56` `ciVentana:58`
 
-## js/mundo/maipu-interior-muebles.js — 19 KB, 59 líneas
+## js/mundo/maipu-interior-muebles.js — 20 KB, 61 líneas
 _rollizo acostado a lo largo de z_
-`acylZ:52`
+`acylZ:54`
 
 ## js/mundo/maipu-interior-casas.js — 16 KB, 66 líneas
 _casa chica de una persona mayor: estar con cocina y un dormitorio_
@@ -916,9 +916,9 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
 `CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `vidrioHunde:97` `viseraSube:102` `CAP:113` `capuchaBusca:114` `capuchaCraneo:121` `capuchaAlisa:127` `capuchaPelo:138` `capuchaRuedo:145` `capuchaCinta:165` `capuchaCose:172` `filtrosBusca:180` `filtroRejilla:198` `gomaBusca:216` `valvulaBusca:222` `valvulaArma:230` `lentesBusca:240` `lentesArma:249` `gorroFino:270` `corteGorro:360` `COLETA:391` `coletaViste:392` `CORTE_FLECO:397` `cortePone:398`
 
-## js/juego/correas-mascara.js — 6 KB, 45 líneas
+## js/juego/correas-mascara.js — 7 KB, 55 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
-`MCOR:5` `mcorBusca:7` `mcorArma:18`
+`MCOR:5` `mcorBusca:7` `mcorArma:18` `mcorEtiqueta:46`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -1558,9 +1558,9 @@ _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:261` `puSuena:273` `puertaCerca:330`
 
-## js/juego/mapa.js — 13 KB, 219 líneas
+## js/juego/mapa.js — 14 KB, 216 líneas
 _colores de los dos mapas: los mismos de css/estilo.css_
-`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `mapaMeta:36` `mapaOtra:37` `mapaPm:38` `drawMM:47` `MAPA_CALLES:97` `bmScale:100` `bmX:101` `drawBigMap:102` `toggleBigMap:177`
+`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `mapaMeta:36` `mapaOtra:37` `mapaCriaturas:40` `mapaPm:45` `drawMM:54` `MAPA_CALLES:100` `bmScale:103` `bmX:104` `drawBigMap:105` `toggleBigMap:174`
 
 ## js/juego/hud.js — 17 KB, 308 líneas
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
@@ -1827,9 +1827,9 @@ _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_
 `pcUso:9` `pcCara:21` `pcUsoCaja:27` `pcPapel:36` `PC_IMP:42` `PEND_COSA:49` `pcFajo:138` `pcMesita:143` `pcRonda:145` `pcEspejo:152` `pcFotoEspejo:164` `pcCuna:166`
 
-## js/juego/pendientes-lugares.js — 34 KB, 189 líneas
+## js/juego/pendientes-lugares.js — 36 KB, 205 líneas
 _plato de loza visto desde arriba: el filo azul gastado, dos saltaduras y el polvo de meses en el fondo_
-`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `PL_MURO:71` `PEND_LUGAR:72` `pendLugarDe:185`
+`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `plAlmohada:72` `PL_MURO:84` `PEND_LUGAR:85` `pendLugarDe:201`
 
 ## js/juego/pendientes-oficios.js — 22 KB, 122 líneas
 _un palo entre dos puntos_
