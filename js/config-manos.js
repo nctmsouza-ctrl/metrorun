@@ -3,7 +3,7 @@
 "use strict";
 CONFIG.manos={
   agD:[0.175,0.615,-0.035],  // dónde queda la empuñadura del arma en la mano derecha (m, en la postura de reposo del modelo)
-  guina:0.52,                // cuánto entra la mano derecha hacia el cañón (rad): la empuñadura cae entre el pulgar y la palma, no en su costado. Al cambiarla: tools/manos-agarres.js y manos_poses.py
+  guina:-0.35,               // giro de la mano derecha (rad): negativo, la muñeca queda detrás del arma y la palma en el lomo; positivo, la mano se pega al costado. Al cambiarla: tools/manos-agarres.js y manos_poses.py
   agI:[0.161,0.612,-0.012],  // y la barra que toma la izquierda (en espejo)
   cerca:0.6,                 // tamaño (m) con que se decide pasar a la mano liviana: más grande, aguanta detallada desde más lejos
   de:{

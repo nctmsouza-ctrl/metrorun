@@ -79,7 +79,7 @@ const MANOS=(()=>{
     K.gunM.position.set(C.agD[0]-O.wrR[0],C.agD[1]-O.wrR[1],C.agD[2]-O.wrR[2]);K.agI.set(-C.agI[0]-O.wrL[0],C.agI[1]-O.wrL[1],C.agI[2]-O.wrL[2]);
   }
   // lo que se corre cada mano para que la palma descanse en esa arma y el gatillo le quede al índice (personajes-agarre.js, antes de resolver los brazos)
-  function calza(K){const N=K.mano,t=N&&MANOS_TABLA[K.arma];if(t){K.gunB.x=C.agD[0]-PR.ORI.wrR[0]+t.d[0]/1000;K.gunB.z=C.agD[2]-PR.ORI.wrR[2]+(t.z||0)/1000;}}
+  function calza(K){const N=K.mano,t=N&&MANOS_TABLA[K.arma];if(t){K.gunB.x=C.agD[0]-PR.ORI.wrR[0]+t.d[0]/1000;K.gunB.y=C.agD[1]-PR.ORI.wrR[1]+(t.y||0)/1000;K.gunB.z=C.agD[2]-PR.ORI.wrR[2]+(t.z||0)/1000;}}
   function calzaI(K,toma){const t=K.mano&&(MANOS_TABLA[K.arma]||{}).i;if(t)K.agI.x=-C.agI[0]-PR.ORI.wrL[0]-t[toma][0]/1000;}
   const palmaX=()=>-C.agI[0]-PR.ORI.wrL[0]; // la izquierda sin calzar a ninguna arma
   // el agarre del arma en este cuadro (lo llama _dedos): cuánto manda en la izquierda y cuánto entra el índice al gatillo
