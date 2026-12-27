@@ -6,10 +6,10 @@ const PZV={bulto:null,manos:{},L:[],suelo:null,puestas:{}};
 const pzKilos=()=>pzLleva(players[0])?.kg||0;
 const pzId=D=>D&&(Object.keys(PZA_.lista).find(id=>PZA_.lista[id]===D)||[...PEN_.lista,...Object.values(ENC_.lista).flat()].find(q=>q.peso===D)?.id); // el cajón de un pendiente se llama como su dueño, y el bidón, como su encargo
 const pzFicha=id=>PZA_.lista[id]||(pendDe(id)||encPorId(id)).peso;
-function piezaMalla(id){
+function piezaMalla(id,manos){
   if(!PZA_.lista[id])return pendDe(id)?pendMalla(pendDe(id).cosa):encMalla(id);
   const D=PZA_.lista[id],n="prop_"+D.prop,o=new THREE.Mesh(...(hasModel(n)?muebleGLB(n):[new THREE.BoxGeometry(0.6,0.4,0.4).translate(0,0.2,0),matPiel()]));
-  o.castShadow=o.receiveShadow=true;return o;
+  o.castShadow=o.receiveShadow=true;if(D.prop==="autoclave")zcManometro(o,manos);return o;
 }
 // instalada: sola, sobre su mesita o colgada del techo
 function pzPuesta(id,D){
@@ -20,7 +20,7 @@ function pzPuesta(id,D){
   return g;
 }
 // lo que va en las manos: la malla cuelga "baja" m más abajo para que no tape la cara
-function pzMano(id){const D=pzFicha(id),m=new THREE.Group(),o=piezaMalla(id);o.position.y=-D.baja;m.add(o);return{malla:m,asa:[D.asa[0],D.asa[1]-D.baja,-(D.asa[2]||0)],radio:D.asa[3]};}
+function pzMano(id){const D=pzFicha(id),m=new THREE.Group(),o=piezaMalla(id,true);o.position.y=-D.baja;m.add(o);return{malla:m,asa:[D.asa[0],D.asa[1]-D.baja,-(D.asa[2]||0)],radio:D.asa[3]};}
 const pzMio=id=>PZV.manos[id]||(PZV.manos[id]={tp:pzMano(id),fp:pzMano(id)});
 const pzFP=()=>{const D=pzLleva(players[0]);return D===HER_.peso?herFP():D?pzMio(pzId(D)).fp:null;};
 // la que lleva un compañero (misiones-red.js)

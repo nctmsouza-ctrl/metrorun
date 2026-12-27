@@ -12,7 +12,7 @@ const firDe=K=>K.fir||(K.fir={w:0,q:1,ap:0,t:9,c:[0,0,0],al:muelle(...PLA_.acomp
 const peleaPesa=K=>clamp((ARMAS[K.arma]?.peso||0)/2.7,0,1);
 const peleaCae=(u,k)=>k*suave(clamp((u-0.3)/PLA_.arrastra.dura,0,1)); // cuánto se ha ido el cuerpo tras el arma
 function peleaGolpe(Q,u,k=0){
-  const C=Q.cp,up=suave(Math.min(1,u/0.13)),ba=suave(clamp((u-0.15)/0.13,0,1)),t=PLA_.arrastra,d=0.55+t.tarda*k,va=1-0.75*suave(clamp((u-d)/(1-d),0,1)),x=peleaCae(u,k);
+  const C=Q.cp,up=suave(Math.min(1,u/0.13)),t=PLA_.arrastra,ba=suave(clamp((u-0.15)/0.13,0,1)),d=0.55+t.tarda*k,va=1-0.75*suave(clamp((u-d)/(1-d),0,1)),x=peleaCae(u,k);
   return [0,1,2].map(i=>lerp(C.alza[i]*up*(1+t.carga*k),C.pega[i]*(1+x*t.cadera[i]),ba)*va);
 }
 function peleaAnda(s,hv,dt,K){
@@ -25,6 +25,7 @@ function peleaAnda(s,hv,dt,K){
   {const R=PLA_.respira;F.can=clamp((F.can||0)+(pega||hv>6?dt*1.5:-dt/R.baja),0,1);F.re=((F.re||0)+R.ritmo*(1+0.5*F.can)*dt)%(Math.PI*40);} // recién peleado o corrido respira más hondo y más rápido
   const c=pega&&libre?I.lanzable?lanzaCadera(K):peleaGolpe(K.golpeQ||PEG.derecha,K.golpeK,peleaPesa(K)):[0,0,0],k=1-Math.exp(-(pega?42:9)*dt);
   for(let i=0;i<3;i++)F.c[i]+=(c[i]-F.c[i])*k;
+  F.piv=I?.lanzable||dosManosDe(K)?0:clamp(F.c[1]/PLA_.pivota.lleno,0,1); // el peso se fue adelante: el talón de atrás se levanta y gira, como empujando. A dos manos no: se planta entero
 }
 function peleaPone(s,K){
   const F=K.fir;if(!F)return;const {hips,spine,chest,neck,head}=K;
@@ -51,4 +52,11 @@ function peleaPone(s,K){
 function peleaPie(K,i,p){
   const F=K.fir;if(!F||F.w<0.01)return 0;const w=F.w*(1-(K.agaW||0))*lerp(1,lerp(PLA_.acompana.pies,1,clamp(F.al.x,0,1)),F.ap),P=PLA_.pies[i];
   p.x=lerp(p.x,P[0],w);p.z=lerp(p.z,P[1]-(i?0.15:1.1)*Math.max(0,F.c[1]),w);return w;
+}
+
+// el pie de atrás empuja el golpe: gira sobre la punta (yaw: su giro; p: lugar del tobillo, que se corre porque la punta no se mueve). Devuelve [rad que gira, rad que levanta el talón]
+const _pePi=[0,0];
+function peleaPivota(K,i,p,yaw,fi){
+  const F=K.fir,o=_pePi,a=i&&F?suave(F.piv||0)*fi:0,P=PLA_.pivota,d=5*V;o[0]=P.gira*a;o[1]=P.talon*a;if(a<0.001)return o;
+  const y1=yaw+o[0],c=Math.cos(o[1]);p.x+=d*(c*Math.sin(y1)-Math.sin(yaw));p.z+=d*(c*Math.cos(y1)-Math.cos(yaw));p.y+=d*Math.sin(o[1])-V*(1-c);return o;
 }

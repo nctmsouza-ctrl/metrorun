@@ -317,7 +317,7 @@ function dispararArma(j,id,dir,op={}){
     }
   }
   if(a.mun&&!a.vel){fogon.position.set(bx,by,bz);const f=fogonDe(id);const e=f.tam*(0.85+0.3*Math.random())*(a.sordo?0.35:1);fogon.scale.set(e*(f.ancho||1),e,1);fogon.material.rotation=f.ancho?(Math.random()-0.5)*0.5+(Math.random()<0.5?Math.PI:0):Math.random()*6.283;fogon.material.opacity=fogonB=f.brillo||1;fogon.visible=true;fogonT=fogonD=f.dura;if(typeof FXT!=="undefined")FXT.tiro(a,bx,by,bz,dir,id,!!j.local);}
-  else if(!a.recupera&&!a.lanza)puff(bx,by,bz,2,0xd5d9d6,0.8,0.5,2,0.2);
+  else if(id===DARDO)puff(bx,by,bz,2,0xd5d9d6,0.8,0.5,2,0.2); // la clavadora no lleva: tan cerca del ojo la nube era un velo que tapaba a la criatura
   emitNoise(ox,oz,a.ruido,"shot");
   return true;
 }

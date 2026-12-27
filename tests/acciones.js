@@ -69,6 +69,14 @@ const path = require("path"), { chromium } = require("playwright");
             lejos = Math.max(lejos, Math.abs(c.y - Q.y - (que === "pie" ? E.suela : -E.muneca)), Math.hypot(c.x - px, c.z - pz) - 0.26); if (de[k]) corre = Math.max(corre, c.distanceTo(de[k])); de[k] = de[k] || c.clone(); } pocos = Math.min(pocos, n); }
         s.trF = 0; s.trepa = null; s.y = 0; s.onGround = true; for (let i = 0; i < 240; i++) paso(K, s, 0); const h = K.head.getWorldPosition(v1).y; D[voc] = [r2(lejos), r2(corre), pocos, r2(h)]; if (!(lejos < 0.06 && corre < 0.06 && pocos >= 2 && h > 1.3 && !K.esc)) mal++; S.remove(K.player); }
       ok("escala.agarraPeldanos", !mal, D); }
+    { const D = {}; let mal = 0; // al tomar la escala el arma no salta a la espalda: la lleva la mano hasta su lugar, sin pasar sobre la cabeza, y después esa mano toma el peldaño
+      const T = TREPAS[0], M = trepaDe(T.q);
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), G = new THREE.Vector3(), H = new THREE.Vector3(); K.lleva = { principal: "fusil", secundaria: "pistol", cuerpo: null }; accCuelga(K, K.lleva); for (let i = 0; i < 90; i++) paso(K, s, 0);
+        s.x = T.q.x + M.fx * 0.22; s.z = T.q.z + M.fz * 0.22; s.face = s.pface = M.g; for (let i = 0; i < 20; i++) paso(K, s, 0); s.trF = 2; s.trepa = 0; s.onGround = false; let mano = 0, sobre = -9, salto = 0, lugar = 9, a = null, vista = 0;
+        for (let i = 0; i < 72; i++) { s.y += 0.8 * dt; s.trepa = i * dt; paso(K, s, 0); K.player.updateMatrixWorld(true); const c = K.colgadas.principal.g, en = K.armaG.visible && !c.visible; if (en === c.visible) vista++; const g = K.chest.worldToLocal((en ? K.armaG : c).getWorldPosition(G)); if (en) { mano++; sobre = Math.max(sobre, K.armR.wr.getWorldPosition(H).y - K.head.getWorldPosition(v1).y); } else if (a && lugar > 8) lugar = g.distanceTo(a);
+          const h = K.chest.worldToLocal(K.armR.wr.getWorldPosition(H)); if (K._h) salto = Math.max(salto, h.distanceTo(K._h)); K._h = h.clone(); a = g.clone(); }
+        const Q = K.cambio || K.guardo; D[voc] = [mano, r2(sobre), r2(lugar), r2(salto), vista, !!Q]; if (!(mano > 25 && mano < 50 && sobre < 0.25 && lugar < 0.05 && salto < 0.1 && !vista)) mal++; S.remove(K.player); }
+      ok("escala.guardaElArma", !mal, D); }
     { const D = {}; let mal = 0; // pararse: de espaldas o boca abajo, la cabeza sube sin saltos, nada queda enterrado y termina de pie con el arma en la mano
       for (const voc of VOC) { D[voc] = []; for (const gatea of [0, 1]) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0); const alto = K.head.getWorldPosition(v1).y; s.inmovil = true; s.arrastra = !!gatea; for (let i = 0; i < 300; i++) paso(K, s, gatea ? -0.6 : 0); s.inmovil = s.arrastra = false;
           let salto = 0, hunde = 9, a = K.head.getWorldPosition(new THREE.Vector3()).clone(); for (let i = 0; i < 240; i++) { paso(K, s, 0); const c = K.head.getWorldPosition(v1); salto = Math.max(salto, c.distanceTo(a) / dt); a.copy(c); if (i > 8) hunde = Math.min(hunde, cuerpoBajo(K)); }
@@ -154,6 +162,15 @@ const path = require("path"), { chromium } = require("playwright");
         const r = [r2((Y[Math.round(N * 0.33)] - Math.min(...Y)) * 100), r2(Math.abs(K.hips.position.y - h0) * 100), r2(bajo * 100)]; S.remove(K.player); return r; };
       for (const voc of VOC) { const h = pega(voc, "hacha", "derecha"), f = pega(voc, "hacha", "remate"), m = pega(voc, "machete", "derecha"); if (!(h[0] > 3 && f[0] > 3 && h[0] > m[0] * 1.5 && h[1] < 2 && f[1] < 2 && f[2] > -4 && h[2] > -4)) mal++; D[voc] = [h, f, m]; }
       ok("golpe.pesaEnElCuerpo", !mal, D); }
+
+    // el arma larga cuelga de la correa: al pegar resbala hacia el cañón y gira un poco, sin saltos, y vuelve a su lugar; la correa va con ella. A una mano, el pie de atrás gira sobre la punta, que no se mueve
+    { const D = {}; let mal = 0;
+      for (const voc of VOC) { const K = cuerpo(voc, "tubo"), s = nuevo(); K.lleva = { principal: "fusil", secundaria: "pistol", cuerpo: "tubo" }; accCuelga(K, K.lleva); for (let i = 0; i < 90; i++) paso(K, s, 0, {});
+        const L = () => K.colgadas.principal.g, u = accLugar(K, "fusil"), q0 = L().quaternion.clone(), pun = () => K.legR.to.getWorldPosition(new THREE.Vector3()); let gira = 0, salto = 0, baja = 0, a = q0.clone(), talon = 0, anda = 0, p0 = null; K.golpeQ = PEG.derecha; for (let i = 1; i < 57; i++) { K.golpeK = i / 57; paso(K, s, 0, {}); } K.golpeK = 0; for (let i = 0; i < 40; i++) paso(K, s, 0, {}); a.copy(L().quaternion); // el primero lo deja en guardia
+        for (let i = 1; i < 57; i++) { K.golpeK = i / 57; paso(K, s, 0, {}); K.player.updateMatrixWorld(true); const q = L().quaternion; gira = Math.max(gira, q.angleTo(u.q)); baja = Math.max(baja, u.p.y - L().position.y); salto = Math.max(salto, q.angleTo(a)); a.copy(q); talon = Math.max(talon, K.legR.an.getWorldPosition(v1).y - s.y); const t = K.golpeK; if (t > 0.35 && t < 0.6) { const p = pun(); if (p0) anda = Math.max(anda, Math.hypot(p.x - p0.x, p.z - p0.z)); p0 = p0 || p; } }
+        K.golpeK = 0; for (let i = 0; i < 200; i++) paso(K, s, 0, {}); const fin = L().quaternion.angleTo(q0), hueso = K.fusilH.quaternion.clone().multiply(u.q).angleTo(L().quaternion);
+        D[voc] = [r2(gira), r2(salto), r2(fin), r2(hueso), r2(baja * 100), r2(talon * 100), r2(anda * 100)]; if (!(gira > 0.04 && gira < 0.5 && salto < 0.08 && fin < 0.06 && hueso < 0.01 && baja > 0.02 && talon > 0.1 && anda < 0.03)) mal++; S.remove(K.player); }
+      ok("fusil.cuelgaYPieEmpuja", !mal, D); }
 
     // plantado respira y pasa el peso, pero el cañón no se mueve de donde apunta
     { const D = {}; let mal = 0;
