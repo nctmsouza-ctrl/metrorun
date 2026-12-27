@@ -754,6 +754,13 @@ const CONFIG = {
      PERILLAS: camara, modelo, dispersion y balanceo valen 1; 0 lo apaga, 1.5 es una vez y media. Se pueden cambiar jugando, en la consola (F12): CONFIG.retroceso.camara = 1.3
      Cómo se calcula: impulso = bala x velocidad + pólvora x velocidad de los gases; energía = impulso² / (2 x peso del arma). De esa energía sale todo lo demás,
      así que cambiar el peso de un arma o su cartucho cambia su retroceso, y el orden entre armas se mantiene solo. */
+  // el fogonazo de cada arma, para que se distingan de un vistazo y no tapen a la criatura. tam: m de la bola · largo: m de la lengua hacia adelante · dura: s, apagándose · ancho: cuánto se abre hacia los lados (la escopeta) · brillo: menos de 1 y no se quema el centro · lados: si además salen gases por los costados · humo: cuánto se ve el humo del arma propia
+  fogonazo: {
+    pistol: { tam: 0.42, largo: 0.45, dura: 0.042, humo: 0.3 }, revolver: { tam: 0.66, largo: 0.8, dura: 0.065, lados: true, brillo: 0.88, humo: 0.7 },
+    bombeo: { tam: 1, largo: 1.2, dura: 0.08, ancho: 1.45, brillo: 0.85, humo: 1 }, cerrojo: { tam: 0.66, largo: 2, dura: 0.07, lados: true, brillo: 0.9, humo: 0.8 },
+    subfusil: { tam: 0.42, largo: 0.5, dura: 0.036, humo: 0.2 }, carabina: { tam: 0.28, largo: 0.32, dura: 0.034, humo: 0.2 }, fusil: { tam: 0.5, largo: 0.8, dura: 0.042, lados: true, humo: 0.3 },
+    otra: { tam: 0.5, largo: 0.6, dura: 0.045, humo: 0.4 }
+  },
   retroceso: {
     camara: 1,       // cuánto sube la mira y se mueve la vista
     golpe: { ladea: 0.013, cabecea: 0.013, tercera: 0.45 }, // cuerpo a cuerpo: rad que la vista acompaña al brazo (por raíz de los kilos del arma), y qué parte en tercera persona

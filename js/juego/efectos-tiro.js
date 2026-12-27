@@ -7,7 +7,9 @@ const FXT = (function () {
   // llamarada: dos planos cruzados a lo largo del cañón
   const gl = new THREE.PlaneGeometry(0.34, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.42), gl2 = gl.clone().rotateZ(Math.PI / 2);
   const mLl = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffd9a0, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
-  const llama = new THREE.Group(); llama.add(new THREE.Mesh(gl, mLl), new THREE.Mesh(gl2, mLl)); llama.visible = false; scene.add(llama); let llamaT = 0;
+  const llama = new THREE.Group(); llama.add(new THREE.Mesh(gl, mLl), new THREE.Mesh(gl2, mLl));
+  const lados = [-1, 1].map(l => { const m = new THREE.Mesh(gl, mLl); m.rotation.y = l * 1.25; m.scale.set(0.55, 1, 0.42); llama.add(m); return m; }); // los gases que salen por los costados: freno de boca, o el tambor del revólver
+  llama.visible = false; scene.add(llama); let llamaT = 0, llamaD = 1, brillo = 1;
   // vainas: una sola malla repetida
   const NV = 36, vainas = [], vM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.026, 6).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xffffff }), NV);
   const _m = new THREE.Matrix4(), _z = new THREE.Matrix4().makeScale(0, 0, 0), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(1, 1, 1), _p = new THREE.Vector3(), _c = new THREE.Color();
@@ -31,10 +33,10 @@ const FXT = (function () {
   function tiro(a, bx, by, bz, d, id = AR.id, mio = true) {
     if (efectosMudos) return;
     const c = CAL[a.mun]; if (!c) return;
-    const k = (a.perdigones ? 1.5 : a.retro > 0.03 ? 1.25 : 0.75) * (a.sordo ? 0.3 : 1);
+    const f = fogonDe(id), k = f.tam * 1.5 * (a.sordo ? 0.3 : 1);
     llama.position.set(bx, by, bz); llama.lookAt(bx + d[0], by + d[1], bz + d[2]); llama.rotateZ(Math.random() * 3.1416);
-    llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), k * (0.75 + Math.random() * 0.6)); llama.visible = true; llamaT = 0.05; fuerzaL = k; pDirty = true;
-    humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k, mio ? 0.4 : 1); if (a.perdigones || a.retro > 0.03) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8, mio ? 0.4 : 1);
+    llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), 1.5 * f.largo * (a.sordo ? 0.3 : 1) * (0.8 + Math.random() * 0.4)); for (const m of lados) m.visible = !!f.lados; mLl.opacity = brillo = (f.brillo || 1) * 0.8; llama.visible = true; llamaT = llamaD = f.dura; fuerzaL = k; pDirty = true;
+    humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k, mio ? f.humo : 1); if (f.humo > 0.5) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8, mio ? f.humo : 1);
     if (!c[0]) return;
     const tarda = VAINA_TARDA[id]; if (tarda) { if (mio) espera = { a, id, t: tarda() }; return; } // bombeo y cerrojo: sale cuando se abre el arma
     vaina(c, bx, by, bz, d, id);
@@ -60,13 +62,13 @@ const FXT = (function () {
     if (presta) { const { l, a } = presta; l.position.copy(a.p); l.color.copy(a.c); l.distance = a.d; l.decay = a.y; presta = null; }
     if (llamaT <= 0) return;
     const l = LP.slice(0, -1).reduce((a, b) => b.l.intensity < a.l.intensity ? b : a).l; presta = { l, a: { p: l.position.clone(), c: l.color.clone(), d: l.distance, y: l.decay } };
-    l.position.copy(llama.position); l.position.y += 0.1; l.color.setHex(0xffb867); l.distance = 11; l.decay = 1.6; l.intensity = 1.35 * fuerzaL * llamaT / 0.05;
+    l.position.copy(llama.position); l.position.y += 0.1; l.color.setHex(0xffb867); l.distance = 11; l.decay = 1.6; l.intensity = 1.35 * fuerzaL * llamaT / llamaD;
   }
   let fuerzaL = 1;
   function upd(dt) {
     for (const h of humos) if (h.t > 0) h.s.material.color.copy(pLuz.value).multiplyScalar(0.86);
     if (espera && (espera.t -= dt) <= 0) { const e = espera; espera = null; if (AR.id === e.id && !efectosMudos) { const q = bocaArma(); const m = camera.getWorldDirection(_vd); vaina(CAL[e.a.mun], q.x, q.y, q.z, [m.x, m.y, m.z], e.id); } }
-    if (llamaT > 0) { llamaT -= dt; if (llamaT <= 0) llama.visible = false; }
+    if (llamaT > 0) { llamaT -= dt; if (llamaT <= 0) llama.visible = false; else mLl.opacity = brillo * fogonBrilla(llamaT / llamaD); }
     for (const h of humos) if (h.t > 0) {
       h.t -= dt; const f = 1 - h.t / h.d, s = h.s;
       if (h.t <= 0) { s.visible = false; continue; }
