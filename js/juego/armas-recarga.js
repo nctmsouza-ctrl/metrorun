@@ -140,5 +140,9 @@ function recPega(K){
   const A=ARMAS3D.agarre(R.id),c=_apoyoIzq(A,R.mano,R),o=g.userData.piezas?.cargador,t=g.userData.cart,w=clamp(R.baja*4,0,1)*suave((R.mano-0.6)/0.35);if(!c)return;
   g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);
   _pegB.copy(c);g.worldToLocal(K.armL.wr.localToWorld(_pegA.copy(K.agI))).sub(_pegB).multiplyScalar(w);
-  if(o&&!R.sola)o.position.add(_pegA);if(t&&t.visible)t.position.add(_pegA);
+  if(o&&!R.sola)o.position.add(_pegA);if(!t||!t.visible)return;t.position.add(_pegA);
+  if(R.id==="revolver"){ // una bala corta se toma con la punta de los dedos: en la palma no se ve. En el cuerpo, algo más grande que la real
+    _pegB.set(0,0,0);K.armL.wr.localToWorld(_pegB);g.worldToLocal(_pegB);g.worldToLocal(K.armL.wr.localToWorld(_pegA.copy(K.agI)));_pegA.sub(_pegB).normalize();
+    t.position.addScaledVector(_pegA,0.062);t.quaternion.setFromUnitVectors(_pegB.set(0,0,-1),_pegA);t.scale.setScalar(1.35);
+  }
 }
