@@ -34,10 +34,10 @@ _por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodill
 ## js/config-gente.js — 4 KB, 74 líneas
 _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que no salen aquí, con la de siempre_
 
-## js/config-vecinos.js — 11 KB, 110 líneas
+## js/config-vecinos.js — 11 KB, 111 líneas
 _cama: cuál es la suya (sitios.cama) · edad: nino, adulto, mayor · fragil: cuánto más rápido le hace mal [hambr_
 
-## js/config-contextura.js — 4 KB, 64 líneas
+## js/config-contextura.js — 5 KB, 66 líneas
 _runners_
 
 ## js/config-tonos.js — 2 KB, 19 líneas
@@ -909,9 +909,9 @@ _el guante terminaba justo en la manga: con las de boca ancha (atleta) quedaba u
 _los dedos cerrados hasta tocar la barra del asa: una vez por bulto y toma. Con la mano de sesgo el índice qued_
 `CARGA:6` `_cargaTomas:11` `_cargaDedos:17` `cargarBulto:27` `cargaSuelta:35` `_cargaPlomo:37` `_cargaMano:46` `_cargaPose:59` `poseBulto:69` `poseBultoFP:78` `cargaMide:91`
 
-## js/juego/contextura.js — 4 KB, 45 líneas
+## js/juego/contextura.js — 6 KB, 58 líneas
 _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y otra_
-`_ctxPerfil:8` `contexturaPone:15`
+`_ctxPerfil:8` `contexturaPone:15` `contexturaSisa:48`
 
 ## js/juego/ojos-tabla.js — 3 KB, 12 líneas
 `OJOS_TABLA:3`
@@ -1961,9 +1961,9 @@ _cajón de tablas con dos asas de cuerda, la base en el origen_
 _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 `TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `updMesa:29`
 
-## js/juego/vecinos-objetos.js — 11 KB, 108 líneas
+## js/juego/vecinos-objetos.js — 12 KB, 114 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
-`VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `vobAlmohada:61` `VOB_BULTO:68` `vobFrazada:70` `vobRopa:84` `vobCucharaEn:94` `vobPalo:95` `vobSuelta:97` `vobLejos:99` `vobVentilador:105`
+`VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `vobAlmohada:61` `VOB_BULTO:68` `vobFrazada:70` `vobRopa:84` `vobCucharaEn:94` `vobPalo:95` `vobSuelta:97` `vobLejos:99` `vobVentilador:105` `vobElastico:109`
 
 ## js/juego/vecinos-poses.js — 18 KB, 169 líneas
 _un punto respecto de su cadera sentada: fw adelante, r a la derecha, y sobre el piso (m)_
