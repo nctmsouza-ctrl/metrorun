@@ -1103,17 +1103,17 @@ _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: 
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `VAINA_TARDA:56` `piezasMueve:60` `updPiezas:81` `conBombeo:90` `cargaVista:92` `manoCerrojo:98`
 
-## js/juego/armas-recarga.js — 17 KB, 200 líneas
+## js/juego/armas-recarga.js — 17 KB, 202 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
-`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:41` `recToma:48` `_recDedos:77` `recEstado:83` `REC_:116` `recCae:118` `_caeEcha:130` `recSuelta:136` `recCaen:139` `REC_CART:152` `_cartucho:154` `_cargadorPistola:162` `recPiezas:169` `recBala:187` `recPega:192`
+`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:41` `_recPinza:49` `recToma:53` `_recDedos:79` `recEstado:85` `REC_:118` `recCae:120` `_caeEcha:132` `recSuelta:138` `recCaen:141` `REC_CART:154` `_cartucho:156` `_cargadorPistola:164` `recPiezas:171` `recBala:189` `recPega:194`
 
 ## js/juego/gestos.js — 14 KB, 156 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
 `GES_:7` `RGES:12` `gestoPide:14` `updGesto:17` `gesAvanza:25` `gestoArma:42` `_gesMalla:49` `_gesObjeto:57` `GES:58` `_gesFaja:63` `GES:64` `_gesMano:89` `gestoManos:91` `GES:92` `_gesMuslo:129` `_gesPierna:137` `GES:138`
 
-## js/juego/manos-toca.js — 19 KB, 199 líneas
+## js/juego/manos-toca.js — 19 KB, 202 líneas
 _cada cuadro, antes de la postura_
-`TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `manoHuesos:58` `tocaDedos:63` `tocaManos:74` `tocaPalma:96` `tocaCosa:101` `tocaForma:115` `_tocaMallas:123` `tocaBusca:136` `tocaAparato:151` `tocaApoya:165` `tocaPuerta:176` `TOCA:191` `tocaUso:192` `tocaOtroPuerta:194` `_tocaQuien:198`
+`TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `manoHuesos:58` `tocaDedos:63` `tocaManos:77` `tocaPalma:99` `tocaCosa:104` `tocaForma:118` `_tocaMallas:126` `tocaBusca:139` `tocaAparato:154` `tocaApoya:168` `tocaPuerta:179` `TOCA:194` `tocaUso:195` `tocaOtroPuerta:197` `_tocaQuien:201`
 
 ## js/juego/personajes-desliza.js — 8 KB, 93 líneas
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
