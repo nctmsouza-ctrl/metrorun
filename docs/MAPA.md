@@ -1107,9 +1107,9 @@ _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: 
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `VAINA_TARDA:56` `piezasMueve:60` `updPiezas:81` `conBombeo:90` `cargaVista:92` `manoCerrojo:98`
 
-## js/juego/armas-recarga.js — 17 KB, 202 líneas
+## js/juego/armas-recarga.js — 17 KB, 205 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
-`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:41` `_recPinza:49` `recToma:53` `_recDedos:79` `recEstado:85` `REC_:118` `recCae:120` `_caeEcha:132` `recSuelta:138` `recCaen:141` `REC_CART:154` `_cartucho:156` `_cargadorPistola:164` `recPiezas:171` `recBala:189` `recPega:194`
+`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:42` `_recPinza:50` `recToma:54` `_recDedos:80` `recEstado:86` `REC_:119` `recCae:121` `_caeEcha:133` `recSuelta:139` `recCaen:142` `REC_CART:155` `VIR_TOMA:156` `_cartucho:157` `_cargadorPistola:167` `recPiezas:174` `recBala:192` `recPega:197`
 
 ## js/juego/gestos.js — 14 KB, 156 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
@@ -1961,7 +1961,7 @@ _red.fuera: la ventana del juego no está a la vista · red.debe: falta abrir Aj
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:48` `otroMuestra:63` `updOtros:85`
 
-## js/juego/red-gestos.js — 8 KB, 110 líneas
+## js/juego/red-gestos.js — 8 KB, 111 líneas
 _el punto que toca la mano, en cm desde sus pies, y en un solo número con qué mano y hacia dónde mira la superf_
 `GR_GOLPES:9` `GRY:10` `GR_MANO:11` `manoCod:13` `manoDecod:17` `gestosAdjunta:24` `gestosRecibe:45` `gestoEmpieza:47` `gestosOtro:61` `recOtro:87` `gestoPiezas:101`
 
