@@ -13,6 +13,7 @@ const RAG_M=[[2,6,0.2],[3,7,0.2],[8,12,0.3],[9,13,0.3],[10,11,0.14],[12,13,0.12]
 const _rv=Array.from({length:8},()=>new THREE.Vector3()),_rm=new THREE.Matrix4(),_rq=Array.from({length:8},()=>new THREE.Quaternion()),_rp=new THREE.Quaternion();
 const RAG_NADA=new THREE.Quaternion();
 const ragGrupos=K=>K.ragG||(K.ragG=[K.hips,K.spine,K.chest,K.neck,K.head,K.armL.sh,K.armL.el,K.armL.wr,K.armR.sh,K.armR.el,K.armR.wr,K.legL.th,K.legL.kn,K.legL.an,K.legL.to,K.legR.th,K.legR.kn,K.legR.an,K.legR.to]);
+const RAG_PUNTA=new Set([7,10,13,14]); // manos, pie y punta: siguen a su hueso
 const ragFoto=K=>ragGrupos(K).map(g=>g.quaternion.clone());
 // la postura normal solo mueve algunos ejes de cada hueso: hay que dejar los demás en cero
 function ragLimpia(K){for(const g of ragGrupos(K))g.rotation.set(0,0,0);K.hips.position.z=0;}
@@ -38,11 +39,12 @@ function ragChoca(R,i,B,base){
 }
 function ragUne(p,i,j,L,f){const a=i*3,b=j*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],d=Math.hypot(x,y,z)||1e-6,k=(d-L)/d*0.5*f;p[a]+=x*k;p[a+1]+=y*k;p[a+2]+=z*k;p[b]-=x*k;p[b+1]-=y*k;p[b+2]-=z*k;}
 function ragPaso(R,h,B,base){
+  R.abre=RAG_.estira*suave(clamp((R.t-0.22)/0.45,0,1)); // ya en el suelo las piernas se estiran: no queda sentado sobre sus talones
   const p=R.p,q=R.q,fr=1-RAG_.aire*h,g=RAG_.gravedad*h*h;
   for(let k=0;k<45;k++){const v=(p[k]-q[k])*fr,n=p[k]+clamp(v,-0.12,k%3===1?0.03:0.12)-(k%3===1?g:0);q[k]=p[k];p[k]=n;}
   for(let it=0;it<8;it++){
     for(let u=0;u<RAG_U.length;u++)ragUne(p,RAG_U[u][0],RAG_U[u][1],R.L[u],RAG_U[u][2]);
-    for(const [i,j,m] of RAG_M){const d=Math.hypot(p[j*3]-p[i*3],p[j*3+1]-p[i*3+1],p[j*3+2]-p[i*3+2]);if(d<m)ragUne(p,i,j,m,0.7);}
+    for(const [i,j,n] of RAG_M){const m=j===i+4&&i>7?n+R.abre:n,d=Math.hypot(p[j*3]-p[i*3],p[j*3+1]-p[i*3+1],p[j*3+2]-p[i*3+2]);if(d<m)ragUne(p,i,j,m,0.7);}
     // rodillas solo hacia adelante y codos solo hacia atrás: adelante = derecha × arriba del tronco, con signo cambiado
     const rx=p[9]-p[6]+p[27]-p[24],ry=p[10]-p[7]+p[28]-p[25],rz=p[11]-p[8]+p[29]-p[26],ux=p[0]-p[42],uy=p[1]-p[43],uz=p[2]-p[44];
     let fx=uy*rz-uz*ry,fy=uz*rx-ux*rz,fz=ux*ry-uy*rx;const l=Math.hypot(fx,fy,fz)||1;fx/=l;fy/=l;fz/=l;
@@ -80,16 +82,58 @@ function ragCuerpo(s,hv,dt,K,pos){
   else if(s.arrastra&&hv>0.2)K.ragArr=true; // empezó a arrastrarse: ya no está suelto hasta que muera o lo levanten
   else if(!s.arrastra&&K.ragArr){K.ragArr=false;K.ragV=null;}
   const R=K.rag,va=!!s.inmovil&&!K.ragArr&&RAG_.activo,lejos=R&&Math.hypot(pos.x-R.pos.x,pos.y-R.pos.y,pos.z-R.pos.z)>3;
-  if(R&&(!va||lejos)){K.tirado=!lejos;K.ragSal=lejos?null:Object.assign(cuerpoFoto(K),{y:K.hips.position.y,u:1});K.rag=null;ragLimpia(K);K.caeU=lejos&&!s.inmovil?0:1;if(!lejos)K.hipY=K.ragSal.y;}
+  if(R&&(!va||lejos)){K.tirado=!lejos;K.ragSal=lejos?null:Object.assign(cuerpoFoto(K),{y:K.hips.position.y,u:1,w:ragGrupos(K).map(g=>g.getWorldQuaternion(new THREE.Quaternion()))});K.rag=null;ragLimpia(K);K.caeU=lejos&&!s.inmovil?0:1;if(!lejos)K.hipY=K.ragSal.y;}
   if(!va){if(K.ragSal)ragLimpia(K);return false;}
   if(!K.rag)ragEmpieza(s,K,pos);
-  const r=K.rag;r.pos.x=pos.x;r.pos.y=pos.y;r.pos.z=pos.z;K.caeU=K.caeW=1;if(!K.sinArma)armaDeja(K);
+  const r=K.rag;r.pos.x=pos.x;r.pos.y=pos.y;r.pos.z=pos.z;K.caeU=K.caeW=1;if(!K.sinArma){K.armaVa=ragArmaDe(K);armaDeja(K);}
   if(!r.fin){r.t+=dt;r.acc=Math.min(r.acc+dt,0.06);const p=r.p,cx=p[42],cz=p[44],h=RAG_.paso;
     const B=s.pm?[]:[...qBoxes(cx-1.6,cx+1.6,cz-1.6,cz+1.6)],base=s.pm?pos.y:enHondo(cx,cz)?-60:0;r.piso=Math.min(p[19],p[22],p[31],p[34],p[43])-0.05;
     while(r.acc>=h){r.acc-=h;ragPaso(r,h,B,base);let m=0;for(let k=0;k<45;k++)m=Math.max(m,Math.abs(p[k]-r.q[k]));r.calma=m<RAG_.quieto*h?r.calma+h:0;}
     const dx=pos.x-p[42],dz=pos.z-p[44],d=Math.hypot(dx,dz);if(d>RAG_.correa){const k=(d-RAG_.correa)/d*Math.min(1,6*dt);for(let i=0;i<15;i++)for(const Q of [p,r.q]){Q[i*3]+=dx*k;Q[i*3+2]+=dz*k;}} // no se aleja de donde el juego dice que está
     if(r.calma>0.3||r.t>RAG_.maximo)r.fin=true;}
-  ragHuesos(K,s,pos);return true;
+  ragHuesos(K,s,pos);ragArma(K,dt);return true;
 }
 // al volver a la postura normal, de a poco desde como quedó tirado
-function ragVuelve(K,dt){const S=K.ragSal;if(!S)return;S.u=Math.max(0,S.u-dt/RAG_.volver);cuerpoDesde(K,S,1-suave(S.u));tirFrena(K,dt);if(!S.u)K.ragSal=null;}
+function ragVuelve(K,dt){
+  const S=K.ragSal;if(!S)return;const f=ragGira(K,S);S.u=Math.max(0,S.u-dt/(f===null?RAG_.volver:RAG_.vuelta));
+  if(f===null)cuerpoDesde(K,S,1-suave(S.u));else if(S.u>0)ragRueda(K,S,f,1-S.u);
+  tirFrena(K,dt);if(f!==null&&S.u>0)ragPosa(K,S,1-S.u);if(!S.u)K.ragSal=null;
+}
+// ¿tendido y va a quedar tendido, pero mirando al otro lado o de espaldas? rad que gira en el suelo; si no, null
+function ragGira(K,S){
+  if(S.gira!==undefined)return S.gira;const q=K.hips.getWorldQuaternion(_rq[1]),a=_rv[0].set(0,1,0).applyQuaternion(S.h),b=_rv[1].set(0,1,0).applyQuaternion(q);
+  return S.gira=Math.abs(a.y)>0.6||Math.abs(b.y)>0.6||q.angleTo(S.h)<1.2?null:giroCorto(Math.atan2(b.x,b.z)-Math.atan2(a.x,a.z));
+}
+/* se da vuelta como un tronco: cada hueso gira con el cuerpo en el plano del suelo y rueda sobre su propio largo, todos para el mismo lado. Hueso por hueso hacia su postura nueva, el cuerpo pasaba parado y con las piernas enterradas.
+   f: rad que gira · u: 0 a 1, por dónde va */
+const RAG_TRONCO=17,_rgQ=Array.from({length:RAG_TRONCO},()=>new THREE.Quaternion()); // hasta las canillas; manos y pies siguen a su hueso
+function ragRueda(K,S,f,u){
+  const L=ragGrupos(K),gira=suave(clamp(u/0.9,0,1)),rueda=suave(clamp((u-0.06)/0.74,0,1)),P=K.hips.getWorldPosition(_rv[3]);K.player.updateMatrixWorld(true);
+  for(let i=0;i<RAG_TRONCO;i++){
+    if(RAG_PUNTA.has(i))continue;
+    const Q=L[i].getWorldQuaternion(_rgQ[i]),W=S.w[i],q=_rq[0].setFromAxisAngle(TIR_Y,-f).multiply(Q),a=_rv[0].set(0,-1,0).applyQuaternion(W),b=_rv[1].set(0,-1,0).applyQuaternion(q);
+    const s=_rq[1].setFromUnitVectors(a,b),t=_rq[2].copy(s).multiply(W).invert().multiply(q);let g=2*Math.atan2(t.y,t.w);g=giroCorto(g);
+    if(!S.lado)S.lado=g<0?-1:1;if(Math.abs(g)>2&&g*S.lado<0)g+=S.lado*2*Math.PI; // el lado lo elige la cadera y no cambia
+    Q.identity().slerp(s,rueda).multiply(W).multiply(_rq[3].setFromAxisAngle(TIR_Y,g*rueda)).premultiply(_rq[4].setFromAxisAngle(TIR_Y,f*gira));
+  }
+  P.lerp(_rv[2].copy(S.p).add(K.player.position),1-gira);K.hips.position.copy(K.hips.parent.worldToLocal(P));
+  for(let i=0;i<L.length;i++){
+    if(i<RAG_TRONCO&&!RAG_PUNTA.has(i)){L[i].quaternion.copy(L[i].parent.getWorldQuaternion(_rq[0]).invert().multiply(_rgQ[i]));}
+    else{const t=_rq[0].copy(L[i].quaternion);L[i].quaternion.copy(S.q[i]).slerp(t,rueda);}
+  }
+}
+// lo más bajo del cuerpo queda en el suelo; parte tan pegado al suelo como lo dejó la caída y se despega al ponerse de costado. Con el tronco tendido, hacia arriba no es la y de la cadera
+function ragPosa(K,S,u){
+  K.player.updateMatrixWorld(true);const b=cuerpoBajo(K);S.bajo??=Math.min(0,b-K.caeY);const w=K.hips.getWorldPosition(_rv[2]);w.y+=(K.caeY+S.bajo*(1-suave(clamp(u/0.4,0,1)))-b)*(1-suave(clamp((u-0.85)/0.15,0,1)));K.hips.position.copy(K.hips.parent.worldToLocal(w));
+}
+// el arma no aparece en la espalda: se le va de la mano y la correa la lleva hasta ahí
+function ragArma(K,dt){
+  const A=K.armaVa;if(!A)return;const q=K.colgadas?.[A.r],u=q&&accLugar(K,q.id);A.t+=dt;if(!u||u.o||q.id!==A.id){K.armaVa=null;return;}
+  const m=Math.min(1,A.t/RAG_.arma),k=suave(m);q.g.position.copy(A.p).lerp(u.p,k);q.g.position.y-=RAG_.armaCae*Math.sin(Math.PI*k);q.g.position.x+=RAG_.armaLado*Math.sin(Math.PI*k);q.g.quaternion.copy(A.q).slerp(u.q,k);
+  if(m>=1)K.armaVa=null;
+}
+// desde dónde sale: el lugar que tenía en la mano, visto desde el hueso del que va a colgar
+function ragArmaDe(K){
+  const g=K.gunM,r=ARMAS[K.arma]?.ranura;if(!g||!g.visible||K.sinArma||!K.lleva||K===CUERPO&&FPC.on)return null;const u=accLugar(K,K.arma);if(!u||u.o)return null;
+  const h=K[u.h];K.player.updateMatrixWorld(true);_rm.copy(h.matrixWorld).invert().multiply(g.matrixWorld);const A={id:K.arma,r,t:0,p:new THREE.Vector3(),q:new THREE.Quaternion()};_rm.decompose(A.p,A.q,_rv[0]);return A;
+}
