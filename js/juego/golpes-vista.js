@@ -5,11 +5,21 @@
    Números en CONFIG.golpes. Se carga antes de jefes-piel.js y pesadillas-vista.js, que usan GOLPE_GLSL. Solo navegador. Script clásico. */
 "use strict";
 const GOLPE_N=4,GOLPE_NJ=8; // heridas que recuerda cada criatura y cada jefe
-// herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un hoyo oscuro
-const GOLPE_GLSL=`vec2 golUna(vec3 p,vec4 w){if(w.w<=0.)return vec2(0.);vec3 q=(p-w.xyz)/w.w;if(q.y<0.)q.y*=.45;float d=length(q);if(d>1.4)return vec2(0.);
- float n=sin(q.x*7.+q.y*3.)*sin(q.y*6.-q.z*4.)*sin(q.z*7.+q.x*2.);d+=n*.3;return vec2(1.-smoothstep(.55,.95,d),1.-smoothstep(.12,.3,d));}
+// herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: piel abierta · z: orilla rota (+) o hueco (-) · w: relieve en unidades del modelo
+const GOLPE_GLSL=`vec4 golUna(vec3 p,vec4 w){if(w.w<=0.)return vec4(0.);vec3 q=(p-w.xyz)/w.w,s=q;if(s.y<0.)s.y*=.45;float e=length(q),d=length(s);if(d>1.4)return vec4(0.);
+ float n=sin(q.x*7.+q.y*3.)*sin(q.y*6.-q.z*4.)*sin(q.z*7.+q.x*2.),m=sin(q.x*17.-q.y*11.)*sin(q.y*19.+q.z*13.)*sin(q.z*15.-q.x*9.);d+=n*.3+m*.1;float t=e+n*.2;e=t+m*.1;
+ float h=(e-.44)/.075,k=(t-.46)/.14,b=1.-smoothstep(.16,.38,e);return vec4(1.-smoothstep(.55,.95,d),1.-smoothstep(.42,.5,e),exp(-h*h)-b,w.w*.05*(exp(-k*k)-1.5*(1.-smoothstep(.0,.46,t))));}
+vec4 golJunta(vec4 a,vec4 b){return vec4(max(a.xy,b.xy),b.z<-.1||a.z<-.1?min(a.z,b.z):max(a.z,b.z),abs(b.w)>abs(a.w)?b.w:a.w);} // dos heridas que se tocan: manda el hueco
+vec3 golCarne(vec3 c,vec3 p,vec4 h,float r){float f=.5+.5*sin(p.x*r+3.*sin(p.y*r*.31)+p.z*r*.7),g=clamp(-h.z,0.,1.),o=clamp(h.z,0.,1.);
+ c=mix(c,c*vec3(.26,.04,.04)+vec3(.035,.002,.002),h.x*.9);c=mix(c,mix(mix(vec3(.15,.014,.013),vec3(.27,.06,.045),f*f),mix(vec3(.004,.0005,.0005),vec3(.05,.009,.008),f*f*f),g),h.y);return mix(c,vec3(.3,.13,.11)*(.7+.6*f),o*.6);}
+vec3 golRelieve(vec3 n,float z,vec3 p){vec3 a=dFdx(p),b=dFdy(p),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 v=abs(d)*n+sign(d)*(dFdx(z)*r1+dFdy(z)*r2);float l=length(v);return l>1e-9?normalize(mix(n,v/l,.9)):n;}
 `;
-const golpeMancha=t=>`diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.2,.016,.014),vec3(.03,.004,.004),${t}.y),${t}.x*.94);`;
+// el hueco no refleja: con brillo se veía gris en vez de hondo. h: cómo se llama la herida en ese shader
+const golOscuro=h=>`{float k=1.-.95*clamp(-${h}.z,0.,1.);reflectedLight.directSpecular*=k;reflectedLight.indirectSpecular*=k;
+#ifdef USE_CLEARCOAT
+material.clearcoat*=k;
+#endif
+}`;
 const GOLPE=(function(){
   const S=CONFIG.golpes,[_p,_q,_r,_o,_d,_c]=Array.from({length:6},()=>new THREE.Vector3()),[_M,_I,_T]=Array.from({length:3},()=>new THREE.Matrix4()),_Q=new THREE.Quaternion(),_Z=new THREE.Vector3();
   // por dónde se corta cada una (hueso del corte) · viva: brazos que puede perder sin morir, porque no los usa para pegar
@@ -60,9 +70,9 @@ const GOLPE=(function(){
       const K=m.K;if(!K||!K.V||!m.ini)return null;const V=K.V;e.g.updateMatrixWorld(true);
       if(!busca(V.geo,matPes(K),_q,_c,0.14))return null;if(gx!==undefined)_c.set(gx,0,gz).normalize();
       if(V.piel)jefeHiere(m,V.piel,RES,(0.12+0.08*F)/RES.k);
-      else hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.045+0.035*F)/RES.k,0.2);
+      else hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.035+0.075*F)/RES.k,0.26);
       if(filo&&!V.piel){_I.copy(K.B[RES.i].matrixWorld).invert();_d.copy(_c).addScaledVector(_q.copy(RES.w).sub(camera.position).normalize(),-_c.dot(_q)).normalize().transformDirection(_I);const L=0.05+0.035*F; // el filo deja un tajo, no un hoyo: la herida se alarga por donde pasó
-        for(const k of [-1,1])hiere(m.her,GOLPE_N,_p.copy(RES.r).addScaledVector(_d,k*L/RES.k),(0.026+0.02*F)/RES.k,0.12);}
+        for(const k of [-1,1])hiere(m.her,GOLPE_N,_p.copy(RES.r).addScaledVector(_d,k*L/RES.k),(0.04+0.028*F)/RES.k,0.15);}
       dobla(e,m,K,RES.i,F*(e.grande?0.3:1)*(gx!==undefined?S.fierro:1),w,t,gx!==undefined||F>1.4);
       m.ult={t,i:RES.i,dmg,cab,filo,d:_c.clone()};vivo(e,m,K,RES.i,w,dmg,filo);
     }else{
