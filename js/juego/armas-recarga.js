@@ -7,7 +7,7 @@
 /* v: arma levantada y ladeada, 0 a 1 · mano: mano izquierda del apoyo (0) a la boca de carga (1) · baja: cuánto bajó a buscar munición · q: hacia dónde baja (m) ·
    pal: la mano en la palanca · sale: remate de la vocación al terminar · sola: lo vacío ya cayó al suelo · est: estilo de la vocación (CONFIG.primera.recarga)
    z: la mano corrida a lo largo del arma (cuerda de la ballesta) · abre: arma abierta · cierra: cerrojo o palanca al final · bomba: bombeo al final · cuerda, virote: ballesta */
-const recNuevo=()=>({id:"",v:0,mano:0,baja:0,q:[0,0,0],z:0,abre:0,cierra:0,bomba:0,cuerda:0,virote:false,trae:false,iba:false,fin:9,pal:0,palma:0,sale:0,sola:false,est:null}),RV=CUERPO.rv=recNuevo();
+const recNuevo=()=>({id:"",v:0,mano:0,baja:0,q:[0,0,0],z:0,abre:0,cierra:0,bomba:0,cuerda:0,virote:false,trae:false,iba:false,fin:9,pal:0,palma:0,sale:0,sola:false,est:null,toma:null,gol:0}),RV=CUERPO.rv=recNuevo();
 const REC_Q={pistol:[0,-0.22,0.072],subfusil:[-0.02,-0.24,0.04],fusil:[-0.02,-0.25,0.07],carabina:[-0.02,-0.22,0.05],clavadora:[-0.02,-0.24,0.05]},REC_Q0=[-0.05,-0.18,0.1];
 // piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma
 const REC_PIEZA=new Set(["cargador"]),_agrega=(id,n,f)=>(PIEZAS[id]||(PIEZAS[id]=[])).push([n,f]);
@@ -31,12 +31,60 @@ function recVista(dt){
   if(RV.mano>0.4)for(const K of [CUERPO,fpBrazos.K])if(K)recMano(K,RV);
   recCaen(dt);
 }
-const recMano=(K,RV)=>MANOS.pide(K,-1,RV.pal>0.5?"garra":RV.palma>0.05?"palma":RV.sola?"abierta":REC_CART[RV.id]?"pinza":"rollo",Math.min(1,RV.mano*1.2));
+const recMano=(K,RV)=>MANOS.pide(K,-1,RV.pal>0.05?RV.pal>0.8&&RV.toma?.tira&&_recDedos(K,RV,K===fpBrazos.K?RV.toma.tira.fp:RV.toma.tira)||"abierta":RV.gol>0.3?"palma":REC_CART[RV.id]?"pinza":RV.sola||RV.toma&&RV.mano<0.75?"abierta":RV.toma&&_recDedos(K,RV)||"rollo",Math.min(1,RV.mano*1.2));
+/* cómo toma la mano el cargador de cada arma: la palma contra su costado y los dedos por delante, medido en la pieza misma. En el arma: p, q: la barra de la mano y su giro ·
+   b, qb: con la palma por debajo, para el golpe que lo asegura · forma: la caja donde se cierran los dedos (tocaDedos). REC_DEDOS: hacia dónde van los dedos y hacia dónde mira la palma */
+const REC_DEDOS={otra:[[0.35,-0.25,-1],[1,0.1,0.35]],pistol:[[0.45,-0.1,-1],[1,0.25,0.45]]},_recTomas={};
+/* balas y cartuchos: van entre las yemas del pulgar y el índice, y son las yemas las que llegan a la boca de carga. boca: dónde entra · d, n: como REC_DEDOS */
+const REC_BOCA={bombeo:{boca:[0,-0.012,-0.1],d:[0.35,0.3,-1],n:[-0.35,-1,0]},revolver:{boca:[-0.052,0.05,0.012],d:[0.25,-0.1,-1],n:[-1,0.35,0]},cerrojo:{boca:[0,0.07,-0.02],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[0,0.07,-0.02],d:[0.7,0.35,-0.6],n:[-0.6,1,0]}}}; // fp: en primera persona, para que el brazo entre por abajo
+// punto entre las yemas con la postura P.pinza, en la muñeca izquierda
+function _recYemas(K){
+  if(K.yemas)return K.yemas;const L=manoHuesos(K);if(!L)return null;
+  const G=Math.PI/180,o=MANOS.P.pinza,q=new THREE.Quaternion(),r=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0),v=new THREE.Vector3(),S=new THREE.Vector3();
+  for(const f of [0,1]){const p=new THREE.Vector3().copy(L.pos[f*4]),j=1+f*4;q.setFromAxisAngle(X,o[j]*G);
+    for(let k=0;k<3;k++){q.multiply(r.setFromAxisAngle(L.eje[f*3+k],o[j+1+k]*G));p.add(v.copy(L.pos[f*4+k+1]).applyQuaternion(q));}S.add(p);}
+  return K.yemas=S.multiplyScalar(0.5);
+}
+function recToma(id,g,K){
+  if(_recTomas[id])return _recTomas[id];
+  const B=REC_BOCA[id];
+  if(B){const y=K&&K.agI&&_recYemas(K);if(!y)return null;
+    const pone=B=>{const d=new THREE.Vector3(...B.d).normalize(),q=_gesMano(new THREE.Quaternion(),d,_gesOrto(new THREE.Vector3(...B.n),d),true),p=y.clone();
+      p.x-=MANOS.palmaX();p.y-=K.agI.y;p.z-=K.agI.z;p.applyQuaternion(q).negate().add(new THREE.Vector3(...B.boca));return{p,q,b:p,qb:q};};
+    return _recTomas[id]=Object.assign(pone(B),{bala:true,fp:B.fp&&pone(B.fp)});}
+  const o=g&&g.userData.id===id&&g.userData.piezas?.cargador,A=ARMAS3D.agarre(id);if(!o||!A.car)return null;
+  const V3=THREE.Vector3,T=[],v=new V3();
+  o.traverse(m=>{if(!m.isMesh||m.geometry===_cargP?.[0])return;const P=m.geometry.attributes.position,I=m.geometry.index;for(let i=0,n=I?I.count:P.count;i<n;i++)T.push(new V3().fromBufferAttribute(P,I?I.getX(i):i));});
+  if(!T.length)return null;
+  let y0=1e9,y1=-1e9;for(const t of T){y0=Math.min(y0,t.y);y1=Math.max(y1,t.y);}
+  const corte=y=>{const b=new THREE.Box3();for(let i=0;i<T.length;i+=3)for(let k=0;k<3;k++){const a=T[i+k],c=T[i+(k+1)%3];if((a.y-y)*(c.y-y)<0)b.expandByPoint(v.copy(a).lerp(c,(y-a.y)/(c.y-a.y)));}return b;};
+  const y=clamp(A.car[1],y0+0.004,y1-0.004),e=Math.min(0.025,(y1-y0)*0.3),c=corte(y),C=c.getCenter(new V3()),h=c.getSize(new V3()).multiplyScalar(0.5);
+  const eje=corte(Math.min(y1-0.003,y+e)).getCenter(new V3()).sub(corte(Math.max(y0+0.003,y-e)).getCenter(new V3())).normalize();if(!(eje.y>0.5))eje.set(0,1,0);
+  const [D,N]=REC_DEDOS[id]||REC_DEDOS.otra,d=new V3(...D).normalize(),n=_gesOrto(new V3(...N).negate(),d),hueco=TOC_.hueco,al=Math.abs(n.x)*h.x+Math.abs(n.z)*h.z;
+  const p=C.clone().addScaledVector(n,al+0.003-hueco),abajo=new V3(0,-1,0),db=new V3(0.6,0,-1).normalize();
+  // la palanca: la mano por encima del arma, con los dedos cayendo al otro lado, delante de ella
+  let tira=null;const L=REC_PAL[id]&&g.userData.piezas.palanca;
+  if(L){const b=new THREE.Box3();L.traverse(m=>{if(!m.isMesh)return;const P=m.geometry.attributes.position,I=m.geometry.index;for(let i=0,n=I?I.count:P.count;i<n;i++)b.expandByPoint(v.fromBufferAttribute(P,I?I.getX(i):i));});
+    const pone=(p,d,n)=>{d=new V3(...d).normalize();n=_gesOrto(new V3(...n),d);p=new V3(...p).addScaledVector(n,-hueco);
+      return{p,q:_gesMano(new THREE.Quaternion(),d,n,true),forma:{c:new V3(0,b.max.y-0.035,p.z).sub(p),q:new THREE.Quaternion(),h:new V3(0.022,0.04,0.12)}};};
+    tira=pone([b.max.x-0.036,b.max.y+0.012,b.min.z-0.036],[1,-0.12,-0.15],[0,1,0]);
+    tira.fp=pone([-0.024,b.max.y+0.004,b.min.z-0.03],[0.75,0.6,-0.3],[-0.6,1,0]);} // de cerca el brazo entra por abajo a la izquierda: la palma va contra el canto y los dedos pasan por encima
+  return _recTomas[id]={tira,p,q:_gesMano(new THREE.Quaternion(),d,n,true),b:new V3(C.x,y0-0.003+hueco,C.z),qb:_gesMano(new THREE.Quaternion(),db,abajo,true),
+    forma:{c:C.sub(p),q:new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),eje),h:new V3(h.x,0.09,h.z*eje.y)}};
+}
+// cuánto manda esa toma en la mano izquierda, y su giro en el arma
+const recTomaW=RV=>RV.toma?Math.max(RV.mano,RV.toma.tira?RV.pal:0):0,recTomaQ=(RV,q,fp)=>{const T=RV.toma,M=fp&&T.fp||T;q.copy(M.q).slerp(M.qb,RV.gol);return T.tira&&RV.pal>0?q.slerp((fp?T.tira.fp:T.tira).q,RV.pal):q;};
+function _recDedos(K,RV,T=RV.toma){
+  const k=T===RV.toma?"recD":"recP",D=K[k];if(D&&D.id===RV.id)return D.d;
+  if(!K.mano||typeof tocaDedos!=="function")return null;
+  const x=K.agI.x;K.agI.x=MANOS.palmaX();const d=tocaDedos(K,{forma:T.forma},T.q);K.agI.x=x;K[k]={id:RV.id,d};return d;
+}
 // r: {t, dur, conBala}, o nada si no recarga · desde: s desde su último tiro · K: de quién es
 function recEstado(RV,dt,id,a,r,voc,desde,K){
   const mio=K===CUERPO,P=a.pasos,uno=a.modo==="uno",k=v=>1-Math.exp(-v*dt);
   if(RV.id!==id)Object.assign(RV,{id,mano:0,baja:0,abre:0,cierra:0,bomba:0,cuerda:0,virote:false,trae:false,iba:false,fin:9,pal:0,sola:false,q:REC_Q[id]||REC_Q0});
-  const E=RV.est=REC_.voc[voc]||REC_.voc.otra;let pal=0;
+  RV.toma=REC_Q[id]&&!uno||REC_BOCA[id]?recToma(id,K&&K.armaG,K):null;
+  const E=RV.est=REC_.voc[voc]||REC_.voc.otra;let pal=0,gol=0;
   let alza=0,mano=0;RV.z=0;RV.sola=false;RV.cierra=0;RV.trae=false;
   if(r&&P){
     const t=r.t,D=r.dur,S=id==="ballesta"?1.25:P[0],M=P[1],C=P[2]||D;
@@ -46,12 +94,13 @@ function recEstado(RV,dt,id,a,r,voc,desde,K){
     mano=uno||t<M+(tira?C-M+0.1:pega?0.24:0.06)?1:0;if(tira){const a=M+(pega?0.18:0.05);pal=_tram(t,a,Math.min(0.24,C-a-0.02))*(t<C+0.12?1:0);}
     RV.sola=carg&&!r.conBala&&t>S+0.07&&t<(S+M)/2;
     if(RV.sola&&r.cae!==true){r.cae=true;recCae(E,K,RV);}
-    if(pega){const u=t-M-0.05;if(u>0&&u<0.16)RV.palma=Math.sin(Math.PI*u/0.16)*E.palmada;else RV.palma=0;if(u>=0.13&&!r.pega){r.pega=true;if(mio){muelleGolpe(RT.y,0.006*E.palmada*RCFG.modelo);muelleGolpe(RT.rx,0.025*E.palmada*RCFG.modelo);sfx("recoge",{v:0.22*E.palmada});}}}else RV.palma=0;
+    if(pega){const u=t-M-0.05;gol=_tram(t,M,0.1);if(u>0&&u<0.16)RV.palma=Math.sin(Math.PI*u/0.16)*E.palmada;else RV.palma=0;if(u>=0.13&&!r.pega){r.pega=true;if(mio){muelleGolpe(RT.y,0.006*E.palmada*RCFG.modelo);muelleGolpe(RT.rx,0.025*E.palmada*RCFG.modelo);sfx("recoge",{v:0.22*E.palmada});}}}else RV.palma=0;
     RV.baja=uno?1-_tram(t,M-0.17,0.17)+_tram(t,M+0.03,D-M-0.03):_tram(t,S,0.2)*(1-_tram(t,M-0.2,0.2));
     RV.trae=t<M&&t>(uno?0.02:(S+M)/2); // sube con la munición nueva en la mano
     if(id==="ballesta"){RV.cuerda=_tram(t,0.2,0.95);RV.virote=t>=M;RV.z=t<S+0.1?lerp(-0.145,0.025,RV.cuerda)*(1-_tram(t,S-0.1,0.2)):0;}
     if(P[2]&&!r.conBala&&t>=C)RV.cierra=_vaiven(t-C,0.17);
   }else{RV.cuerda=0;RV.virote=false;RV.palma=0;}
+  RV.gol=mano?gol:Math.max(0,RV.gol-dt*8);
   RV.pal=Math.max(pal,RV.pal-RV.pal*k(14));if(RV.pal<0.004)RV.pal=0;
   RV.abre+=((r&&uno?1:0)-RV.abre)*k(16);
   if(RV.abre<0.002)RV.abre=0;
@@ -64,7 +113,7 @@ function recEstado(RV,dt,id,a,r,voc,desde,K){
   RV.bomba=id==="bombeo"&&RV.fin<0.4?_suave(RV.fin/0.11)*(1-_tram(RV.fin,0.14,0.12)):0;
 }
 /* el cargador vacío: se suelta, cae al suelo y queda un rato. Con bala en la recámara no se bota: se guarda */
-const REC_=CONFIG.primera.recarga,REC_PAL={fusil:[0.03,0.082,-0.12],subfusil:[0.03,0.082,-0.1],carabina:[0.022,0.06,-0.085]},CAEN=[];
+const REC_=CONFIG.primera.recarga,REC_PAL={fusil:1,subfusil:1,carabina:1},CAEN=[];
 const _cae={p:new THREE.Vector3(),q:new THREE.Quaternion(),e:new THREE.Vector3(),d:new THREE.Quaternion(),d3:new THREE.Vector3()};
 function recCae(E,K,RV){
   const mio=K===CUERPO,g=mio&&FP&&fpArma.g?.visible?fpArma.g:K.armaG,o=g?.userData.id===RV.id&&g.userData.piezas?.cargador;if(!o)return;
@@ -134,6 +183,11 @@ function recPiezas(g,RV,rec){
 }
 /* si el brazo no alcanza a bajar tanto como el cargador (cuerpos anchos, arma lejos), lo que trae va donde quedó la palma: nunca suelto en el aire.
    Con el arma y las manos ya puestas (accionManos). Junto al arma manda el arma, para que entre en su lugar */
+// la bala entre las yemas, donde de verdad quedaron
+function recBala(K,g,R){
+  const t=g&&g.userData.cart;if(!t||!t.visible||!R.toma?.bala||!K||!K.yemas&&!_recYemas(K))return;
+  g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);g.worldToLocal(K.armL.wr.localToWorld(t.position.copy(K.yemas)));
+}
 const _pegA=new THREE.Vector3(),_pegB=new THREE.Vector3();
 function recPega(K){
   const R=K.rv,g=K.armaG;if(!R||!g||!K.agI||!(K.recargando>0)||g.userData.id!==R.id||!(R.baja>0.01)||R.mano<0.6)return;
@@ -141,8 +195,5 @@ function recPega(K){
   g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);
   _pegB.copy(c);g.worldToLocal(K.armL.wr.localToWorld(_pegA.copy(K.agI))).sub(_pegB).multiplyScalar(w);
   if(o&&!R.sola)o.position.add(_pegA);if(!t||!t.visible)return;t.position.add(_pegA);
-  if(R.id==="revolver"){ // una bala corta se toma con la punta de los dedos: en la palma no se ve. En el cuerpo, algo más grande que la real
-    _pegB.set(0,0,0);K.armL.wr.localToWorld(_pegB);g.worldToLocal(_pegB);g.worldToLocal(K.armL.wr.localToWorld(_pegA.copy(K.agI)));_pegA.sub(_pegB).normalize();
-    t.position.addScaledVector(_pegA,0.062);t.quaternion.setFromUnitVectors(_pegB.set(0,0,-1),_pegA);t.scale.setScalar(1.35);
-  }
+  recBala(K,g,R);if(R.id==="revolver")t.scale.setScalar(1.35); // en el cuerpo, algo más grande que la real
 }

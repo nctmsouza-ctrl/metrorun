@@ -59,6 +59,7 @@ const CONFIG = {
     cadenciaSprint: 4.7,   // pasos por segundo a velocidad tope (lo que falta lo pone el largo de la zancada)
     inclina: 0.08,         // cuánto más se echa adelante el tronco en sprint (rad)
     cadera: 0.76,          // m: altura de la cadera en sprint (de pie son 0,79). Más baja: corre más agachado
+    nivel: { cuanto: 0.65, corre: -0.6, tope: 0.55, sube: 0.35 }, // el arma larga compensa lo que se inclina el tronco: qué parte · rad que ya trae inclinados corriendo a fondo · rad de tope · qué tan de a poco sube al partir a fondo (1 = de golpe)
     caderaTrote: 0.766,    // m: lo mismo al trotar. Bajo 0,75 trota sentado, con las rodillas siempre dobladas
     talon: 1.22,           // rad: cuánto gira el pie sobre la punta al despegar
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
@@ -163,7 +164,7 @@ const CONFIG = {
     /* reanima: anda, corre: m/s hasta el caído, y lejos: m desde donde corre · mira: m desde donde va mirando el camino · parte, frena: m/s² · gira: qué tan rápido se da vuelta */
     reanima: { mira: 0.9, anda: 2.2, corre: 3.6, lejos: 1.2, parte: 14, frena: 7, gira: 9 },
     cae: { canon: 1, desde: 5, hasta: 11, hondo: [0.6, 1.3], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
-      corriendo: { caida: 1.5, hondo: 0.24, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
+      corriendo: { caida: 1.5, hondo: 0.085, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
   },
 
   reposo: {
@@ -177,6 +178,7 @@ const CONFIG = {
     gesto: [6, 15],        // cada cuánto hace un gesto (mirar atrás, soltar el cuello, suspirar…)
     dura: [1.6, 2.8],      // cuánto dura
     respira: 0.028,        // rad: cuánto se mueve el pecho al respirar
+    hondo: 0.085,            // m que baja como mucho la cadera al frenar de una carrera (después, lo que ceden las rodillas al plantarse)
     frena: 5,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
     asienta: 0.09,         // cuánto se mece el cuerpo al terminar de frenar (0: queda tieso)
     // un paso para acomodarse: con cuánto giro (rad) o distancia (m) lo da, cuánto espera quieto para acomodarse por menos (acomoda), cuánto dura (s; frena: mientras frena fuerte) y cuánto se levanta (m)
@@ -1334,7 +1336,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     suerte: 0.85,     // probabilidad de que se suelte (0 = nunca se despedazan)
     brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
     fierro: 1.7,      // cuánto más se dobla la criatura con un fierro que con una bala de la misma fuerza
-    tres: { junto: 0.45, quiebra: 3, cabeza: 6, otros: 4 }, // Apretados: cuánto se mueve el grupo entero (1 = como un bloque) · cuánto se quiebra el golpeado · latigazo de su cabeza · tirón de los otros dos
+    apoya: 0.1,       // parte del golpe que el tubo queda apoyado en el cuerpo antes de rebotar (0,1 son unos 3 cuadros)
+    tres: { junto: 0.45, quiebra: 3, cabeza: 6, otros: 9, leve: 0.45 }, // Apretados: cuánto se mueve el grupo entero (1 = como un bloque) · cuánto se quiebra el golpeado · latigazo de su cabeza · tirón de los otros dos con un fierro o un tiro fuerte · parte de ese tirón con un tiro chico
     // el fierro manchado (fierro-sangre.js). punta: m desde la punta que se manchan · golpe: cuánto sube con uno normal (1 = del todo) · nivel: desde qué valor se mancha cada una de las tres capas (menos = más tapado) · cada: s entre lavadas · lluvia, seco: cuánto se va en cada una
     mancha: { activa: true, punta: { hacha: 0.22, machete: 0.42, tubo: 0.3 }, golpe: 0.2, nivel: [0.9, 0.78, 0.67], cada: 3, lluvia: 0.03, seco: 0.006 },
     filo: ["machete", "hacha"], // cortan aunque peguen menos

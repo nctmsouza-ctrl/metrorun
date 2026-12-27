@@ -147,7 +147,7 @@ function avzMalla(){
     for(const k of ["no","si"])AVZ.p.f[q.id][k].position.set(0.36,1.62,0.1);
   }
   for(const q of C.baterias){const p=grupo(0,0,0);modelo(p,"bateria",[0.58,0.42,0.32]);const l=foco(p,0xffb050,0.45,1.5);AVZ.p.b[q.id]={p,l};}
-  {const mano=()=>{const m=new THREE.Group();modelo(m,"bateria",[0.58,0.42,0.32]).castShadow=false;return{malla:m,asa:[0.35,0.29,0]};};AVZ.mano=mano;AVZ.enManos={tp:mano(),fp:mano()};}
+  {const mano=()=>{const m=new THREE.Group();const o=modelo(m,"bateria",[0.58,0.42,0.32]);o.castShadow=false;o.position.y-=0.15;return{malla:m,asa:[0.35,0.14,0]};};AVZ.mano=mano;AVZ.enManos={tp:mano(),fp:mano()};}
   {const p=AVZ.p.mesa=grupo(C.tablero.x,0.17,C.tablero.z-1.32);modelo(p,"tablero",[2,2.05,0.4]);
    const l=new THREE.Group();l.position.set(0.5,1.5,0.26);p.add(l);modelo(l,"palanca",[0.2,0.34,0.05]);AVZ.p.palanca=l;AVZ.p.tab=foco(p,0xffb050,2.3);}
   {const p=grupo(C.botiquin.x,1.2,C.botiquin.z-1.42);modelo(p,"botiquin",[0.8,0.62,0.2]);AVZ.p.bot=foco(p,0x8fe0a0,0.85,0.8);}

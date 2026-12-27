@@ -2,11 +2,28 @@
    mano toma su asa (tercera y primera persona). Mientras se carga no hay arma. Solo dibujo: quién lleva qué lo deciden las reglas (avanzadas.js).
    Usa el mismo brazo de dos huesos que las armas (personajes-agarre.js). Script clásico: el orden de carga de index.html importa. */
 "use strict";
-/* p: dónde va la base del bulto respecto del pecho (x derecha, y arriba, z atrás) · fp: lo mismo respecto de la cámara · hombro: en primera persona, del asa al hombro */
-const CARGA={p:[0,-0.28,-0.4],fp:[0,-0.6,-0.6],hombro:[-0.06,0.02,0.4],ded:{dedI:[0.3,0.55],dedD:[0.3,0.5],dedG:1.3}};
-const _cg={X:new THREE.Vector3(1,0,0),Y:new THREE.Vector3(0,1,0),W:new THREE.Vector3(),q:new THREE.Quaternion(),g:new THREE.Vector3(),asa:new THREE.Vector3(),S:new THREE.Vector3(),toma:AGARRE.TOMAS.barra.concat(AGARRE.TOMAS.guardamano)};
+/* palma: cuánto se arrima la barra a la palma (m) · sesgo: cuánto siguen los dedos la barra atravesada · p: dónde va la base del bulto respecto del pecho (x derecha, y arriba, z atrás) · fp: lo mismo respecto de la cámara · hombro: en primera persona, de la muñeca al hombro (el brazo entra casi estirado por el costado: el codo no se ve) */
+const CARGA={sesgo:0.35,palma:r=>Math.max(0,TOC_.hueco-r-0.004),p:[0,-0.33,-0.4],fp:[0,-0.5,-0.62],hombro:[0.14,0.02,0.52],ded:{dedI:[0.3,0.55],dedD:[0.3,0.5],dedG:1.3}};
+const _cg={X:new THREE.Vector3(1,0,0),Y:new THREE.Vector3(0,1,0),W:new THREE.Vector3(),q:new THREE.Quaternion(),g:new THREE.Vector3(),asa:new THREE.Vector3(),S:new THREE.Vector3(),Z:new THREE.Vector3(0,0,1)};
+/* tomas de la mano izquierda, la palma hacia el bulto. En un asa que corre hacia el frente los dedos caen por fuera y vuelven por debajo, como quien lleva una maleta (r: cuánto entra
+   la palma por encima · t: cuánto se adelantan los dedos, en rad); en una barra parada (m.parada) van hacia el frente y la rodean, como un volante */
+const _CARGA_TOMAS=[[],[]];
+function _cargaTomas(B){
+  const L=_CARGA_TOMAS[B.parada?1:0],[R,T]=B.parada?[[0,-0.3],[1.3,1.05,0.8]]:[[-0.5,-0.25,0,0.25],[0,0.25,0.5,0.75]],v=(x,y,z)=>new THREE.Vector3(x,y,z);
+  if(!L.length)for(const r of R)for(const t of T){const e=B.parada?_cg.Y:_cg.Z;L.push(_gesMano(new THREE.Quaternion(),v(0,-Math.cos(t),-Math.sin(t)).applyAxisAngle(e,r),v(-1,0,0).applyAxisAngle(e,r),true));}
+  return L;
+}
+// los dedos cerrados hasta tocar la barra del asa: una vez por bulto y toma. Con la mano de sesgo el índice quedaría estirado a lo largo de la barra: se cierra como si fuera casi atravesada
+function _cargaDedos(K){
+  const B=K.bulto,q=_cargaTomas(B)[K.bultoT];if(!K.mano||typeof tocaDedos!=="function")return "puno";
+  if(!B.dedos||B.dedosT!==K.bultoT){
+    const r=B.radio||0.012,e=new THREE.Vector3(0,0,1).applyQuaternion(q),b=B.parada?_cg.Y:_cg.Z;if(e.dot(b)<0)e.negate();
+    B.dedosT=K.bultoT;B.dedos=tocaDedos(K,{forma:{c:new THREE.Vector3(CARGA.palma(r)*-1,0,0).applyQuaternion(q),eje:e.lerp(b,CARGA.sesgo).normalize(),r:Math.min(r,0.019),l:0.09}},q)||"puno";
+  }
+  return B.dedos;
+}
 const _espejo=q=>q.set(q.x,-q.y,-q.z,q.w); // la misma mano del otro lado del cuerpo
-/* pone o saca el bulto. m: {malla (base en el origen), asa:[x,y,z] del asa derecha, largas hacia el frente; pose: f(K), si pone las manos por su cuenta (hernan-vista.js)} o null */
+/* pone o saca el bulto. m: {malla (base en el origen), asa:[x,y,z] del asa derecha, largas hacia el frente o, con parada:true, hacia arriba; radio de la barra, en m; pose: f(K), si pone las manos por su cuenta (hernan-vista.js)} o null */
 function cargarBulto(K,m){
   if(K.bulto===m)return;
   if(K.bulto)K.bulto.malla.parent?.remove(K.bulto.malla);
@@ -23,25 +40,25 @@ function _cargaPlomo(K){
 }
 // resuelve una mano: lado 1 derecha, -1 izquierda. base: posición del bulto en el marco del pecho
 function _cargaMano(K,lado,base,t,peso,fp){
-  const Q=_aq,C=_cg,A=lado>0?K.armR:K.armL,a=K.bulto.asa,h=C.q.copy(C.toma[t]);
-  C.g.copy(K.agI||C.g.set(0.01,-0.085,0));
+  const Q=_aq,C=_cg,A=lado>0?K.armR:K.armL,a=K.bulto.asa,h=C.q.copy(_cargaTomas(K.bulto)[t]);
+  C.g.copy(K.agI||C.g.set(0.01,-0.085,0));C.g.x-=CARGA.palma(K.bulto.radio||0.012);
   if(lado>0){_espejo(h);C.g.x*=-1;}
   C.asa.set(lado*a[0],a[1],a[2]);if(!fp){C.asa.applyQuaternion(K.bulto.inc);h.premultiply(K.bulto.inc);}C.asa.add(base);
   const W=C.W.copy(C.g).applyQuaternion(h).multiplyScalar(-1).add(C.asa);
   let S;
   if(fp){S=C.S.set(W.x+lado*CARGA.hombro[0],W.y+CARGA.hombro[1],W.z+CARGA.hombro[2]);A.sh.position.copy(S);}
   else S=_hombro(K,A,lado,W,{},C.S);
-  const r=_brazoIK(fp?null:K.torso,S,W,h,lado>0?AGARRE.POLO.R:AGARRE.POLO.L,lado>0?K.fiR:K.fiL);
+  const r=_brazoIK(fp?null:K.torso,S,W,h,lado>0?AGARRE.POLO.R:AGARRE.POLO.L,lado>0?K.fiR:K.fiL,1,null,true);
   if(peso>0){if(lado>0)K.fiR=r[0];else K.fiL=r[0];_brazoPone(A,peso,0);}
   return r;
 }
 function _cargaPose(K,base,k,fp){
   if(K.bultoT===undefined){ // la toma más cómoda se elige una vez, al levantar: así las manos no cambian de agarre al caminar
-    let mc=1e9;_cg.toma.forEach((q,i)=>{const c=_cargaMano(K,-1,base,i,0,fp)[2];if(c<mc){mc=c;K.bultoT=i;}});
+    let mc=1e9;_cargaTomas(K.bulto).forEach((q,i)=>{const c=_cargaMano(K,-1,base,i,0,fp)[2];if(c<mc){mc=c;K.bultoT=i;}});
   }
   K.bultoW+=(1-K.bultoW)*Math.min(1,k*0.7);if(K.bultoW>0.995)K.bultoW=1;
   const r=_cargaMano(K,1,base,K.bultoT,K.bultoW,fp),l=_cargaMano(K,-1,base,K.bultoT,K.bultoW,fp);
-  K.munR=r[1];K.munL=l[1];_dedos(K,CARGA.ded,K.bultoW,K.bultoW,0);
+  K.munR=r[1];K.munL=l[1];if(K.mano)MANOS.pide(K,0,_cargaDedos(K),K.bultoW);else _dedos(K,CARGA.ded,K.bultoW,K.bultoW,0);
 }
 // tercera persona: la llama poseArma, ya con el cuerpo puesto. Devuelve true si manda el bulto
 function poseBulto(K,k){
@@ -69,7 +86,7 @@ function poseBultoFP(m,ver,hv,dt){
 function cargaMide(K){
   const p=new THREE.Vector3(),q=new THREE.Vector3(),a=K.bulto.asa,o=[];K.player.updateMatrixWorld(true);
   for(const s of [1,-1]){
-    const g=K.agI?K.agI.clone():new THREE.Vector3(0.01,-0.085,0);if(s>0)g.x*=-1;
+    const g=K.agI?K.agI.clone():new THREE.Vector3(0.01,-0.085,0);g.x-=CARGA.palma(K.bulto.radio||0.012);if(s>0)g.x*=-1;
     (s>0?K.armR:K.armL).wr.localToWorld(p.copy(g));K.chest.localToWorld(q.set(s*a[0],a[1],a[2]).applyQuaternion(K.bulto.inc).add(K.bulto.malla.position));o.push(p.distanceTo(q));
   }
   return {der:o[0],izq:o[1],munR:K.munR,munL:K.munL};
