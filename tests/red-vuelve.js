@@ -42,7 +42,7 @@ async function servidor() {
   const [b3, otra] = await vuelve(db); await hasta(() => b2.ws.readyState === 3);
   prueba('cierraLaVieja', otra.t === 'volvio' && b2.ws.readyState === 3 && !jb.ausente && sala.jugadores.includes(jb), {});
   // el que cierra la página se va altiro
-  b3.ws.close(1001); await hasta(() => sala.jugadores.length === 1);
+  b3.ws.send('{"t":"chao"}'); await hasta(() => sala.jugadores.length === 1); b3.ws.close();
   prueba('quienSeVaSeVa', sala.jugadores.length === 1, {});
   // solo y sin noticias, aunque la conexión no se haya cerrado: el mundo espera, los zombis no le pegan a quien no está
   const ja = sala.jugadores[0]; ja.callado = 200; ja.ws.callo = 1; const mudo = sala.paso; await new Promise(r => setTimeout(r, 200)); const espera = sala.paso <= mudo + 1; ja.ws.callo = 0;

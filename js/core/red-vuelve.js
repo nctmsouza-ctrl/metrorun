@@ -18,6 +18,9 @@ function redVigila(dir,llave){
 }
 const redSuelta=ws=>{ws.onopen=ws.onmessage=ws.onclose=null;if(ws.readyState<2)ws.close(4000);}; // 4000: no es que se vaya, así el servidor le guarda el lugar
 
+// cerró o recargó la página: se va de verdad. Se dice con un mensaje porque el código de cierre no siempre pasa por el túnel
+addEventListener("pagehide",()=>{const ws=red.ws;if(ws&&enRed&&ws.readyState===1){red.ws=null;ws.onclose=null;ws.send('{"t":"chao"}');ws.close(1000);}});
+
 function redPierde(){
   const ws=red.ws;red.ws=null;if(ws)redSuelta(ws);
   if(red.caida)return;

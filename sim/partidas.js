@@ -3,7 +3,7 @@
 // física del juego (redPaso, js/core/red-comun.js) y reparte el estado CONFIG.red.envios veces por segundo.
 // Los enemigos de cada sala también los lleva el servidor (js/core/red-enemigos.js).
 //
-// Mensajes (JSON). Del navegador: {t:'crear'|'unirse', v:versión, vocacion, nombre?, huella, codigo?, duelo?, hora?}, {t:'volver', codigo, id, llave, k:último paso que vio} tras un corte, y luego {t:'c', c:[comandos]}
+// Mensajes (JSON). Del navegador: {t:'crear'|'unirse', v:versión, vocacion, nombre?, huella, codigo?, duelo?, hora?}, {t:'volver', codigo, id, llave, k:último paso que vio} tras un corte, {t:'chao'} al cerrar la página, y luego {t:'c', c:[comandos]}
 // con, si hubo: g golpes a enemigos, r ruido (m), q dónde cayó un lanzable, s tiros, n munición que me queda si cambió sin disparar, a arma en la mano, k lo que hace con las manos, b cura de botiquín, u lo que usó de una misión, del alijo o un dardo que cura, v [carga, ahogo, tecla, desmayo, chaleco], o la vocación elegida con Rubén.
 // Del servidor: {t:'preparando'}, {t:'dentro', id, codigo, P, x, z, ...}, {t:'lista', jugadores}, {t:'ips', ips}, {t:'volvio', r:último comando que me llegó, yo...}, {t:'error', texto} y el estado
 // {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER, su último comando aplicado]...],
@@ -325,6 +325,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       if (!m || typeof m !== 'object') return;
       if (j) {
         if (j.ws !== ws) return; // ya volvió por otra conexión
+        if (m.t === 'chao') { salir(j); j = null; return; } // cerró la página: no se le guarda el lugar
         if (m.t !== 'c' || !Array.isArray(m.c)) return;
         if (m.z !== undefined) j.pausa = !!m.z;
         j.sinLuz = m.l === 0; // linterna apagada: las polillas no lo ven

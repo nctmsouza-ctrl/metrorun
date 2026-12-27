@@ -1861,9 +1861,9 @@ _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra e_
 `RED_LIBRES:13` `redMensaje:15` `RED_CLAVE:23` `redDireccion:26` `redInvitacion:34` `redConectar:43` `redOye:68` `redGuardado:74` `redComenzar:78` `redInfo:102` `redCuadro:111` `redXP:152` `redEstado:161` `redPuertas:191` `redUsarTecla:198`
 
-## js/core/red-vuelve.js — 4 KB, 70 líneas
+## js/core/red-vuelve.js — 4 KB, 73 líneas
 _usos: lo que hice y no sé si llegó, [número del comando con que viajó, acciones]_
-`VUELVE:5` `redAnota:8` `redVigila:11` `redPierde:21` `redIntenta:33` `redVuelve:47` `redSeFue:64`
+`VUELVE:5` `redAnota:8` `redVigila:11` `redPierde:24` `redIntenta:36` `redVuelve:50` `redSeFue:67`
 
 ## js/juego/red-otros.js — 6 KB, 106 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
