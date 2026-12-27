@@ -105,7 +105,8 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
  float v=(a-.0105)/.0455,ce=1.4985+.0115*v-(.0085+.0016*caA.y)*v*v+.0022*caA.y*v,th=.0040*caA.x*(1.-.60*v)*smoothstep(-.12,.02,v)*smoothstep(1.04,.8,v);
  if(v>-.06&&v<1.04&&caP.z>.03){float di=(p.y-ce)/max(th,1e-5);vec2 g=normalize(vec2(sign(p.x)*mix(.35,1.,smoothstep(0.,.35,v)),mix(1.,-.12,smoothstep(0.,.55,v))-.35*di));
   float pl=caPelos(p,g,nu?900.:1250.),bo=(1.-smoothstep(.25,1.4,abs(di)+.35*(caN(p*900.)-.5)))*smoothstep(-.06,.14,v+.10*(caN(p*1100.)-.5));c=mix(c,mix(c,caC,.5),bo*.65);c=mix(c,caC*(.6+.8*pl),bo*.94*mix(.62,smoothstep(.26,.50,pl),de));ru=mix(ru,.85,bo);gr*=1.-bo;if(nu)trE*=1.-.8*bo;}
- // relieve
+ // relieve y boca pintada: solo en la cabeza vieja. La nueva los trae en la malla y en la foto, y de lejos la vieja no los muestra
+#ifndef CABEZA
  if(de>.0){float e=.0003,h=caAlto(pb);vec2 gd=vec2(caAlto(pb+vec2(e,0.))-h,caAlto(pb+vec2(0.,e))-h)/e;float k=fr*de*smoothstep(.028,.05,caP.z)*(nu?.25:1.);n=normalize(n-M*vec3(gd*k,0.));c*=1.-clamp(-h*180.,0.,.30)*k*(nu?.4:1.);}
  // adentro: oscuro al fondo, los dientes de arriba, apenas los de abajo, y la lengua
  if(hu>0.){float x=caH.x,ho=O+U,al=smoothstep(.0,.0016,ym+O)*smoothstep(.0,.0009,U-ym);vec3 d=vec3(.045,.013,.011);
@@ -113,6 +114,7 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
   float di=abs(fract(x/.0078+.5)-.5)*2.,co=mix(1.,smoothstep(1.,.86,di),de),ta=.0068-.0012*smoothstep(.004,.02,abs(x))-.0008*caG(di-1.,.25);vec3 ma=vec3(.60,.53,.43)*(1.-.75*u*u)*mix(.55,1.,co);
   d=mix(d,ma*(.45+.55*smoothstep(0.,.0022,U-ym)),smoothstep(ta,ta-.0007-px*.5,U-ym+.0008)*smoothstep(1.02,.8,abs(u)));d=mix(d,ma*.62,smoothstep(.0021,.0014,ym+O)*smoothstep(.005,.008,ho)*smoothstep(.8,.6,abs(u)));
   c=mix(c,d*(.5+.5*al),hu);ru=mix(ru,.42,hu);gr*=1.-hu;}
+#endif
 }
 `.replace("_REL_",CONFIG.caras.piel.relieve.toFixed(2)).replace("_BRI_",CONFIG.caras.piel.brillo.toFixed(2));
 // lo que cambia de una cara a otra

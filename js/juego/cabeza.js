@@ -144,9 +144,9 @@ void cabOjo(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
 // todo lo que no es piel de foto. Devuelve si ya está listo
 bool cabResto(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
  float w=caP.w;if(w<3.5||w>9.5)return false;
- if(w<4.5){float a=smoothstep(.086,.060,caP.z);c=mix(vec3(.42,.17,.15),vec3(.10,.03,.028),a);ru=.6;trE=.15;}
+ if(w<4.5){float a=smoothstep(.086,.060,caP.z);c=mix(ojP*vec3(.80,.52,.52),vec3(.10,.03,.028),a);ru=.6;trE=.1;}
  else if(w<5.5){if(cabPestana(caF)<.5)discard;c=caC*.35;ru=.7;}
- else if(w<6.5){float x=caP.x,k=abs(fract(x/.0076+.5)-.5)*2.;c=vec3(.66,.60,.50)*mix(.6,1.,smoothstep(1.,.84,k))*(1.-.8*smoothstep(.008,.03,abs(x)))*mix(1.,.12,smoothstep(-.4,.1,trN.z));ru=.3;}
+ else if(w<6.5){float x=caP.x,k=abs(fract(x/.0076+.5)-.5)*2.;c=vec3(1.05,.97,.84)*mix(.72,1.,smoothstep(1.,.88,k))*(1.-.8*smoothstep(.008,.03,abs(x)))*mix(1.,.12,smoothstep(-.4,.1,trN.z));ru=.35;trE=.3*(1.-smoothstep(.008,.022,abs(x)));}
  else if(w<7.5){c=vec3(.33,.13,.12)*smoothstep(.02,.075,caP.z);ru=.95;trE=0.;}
  else cabOjo(c,ru,n,M,ve);
  return true;}
