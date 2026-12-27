@@ -26,7 +26,7 @@ function ragEmpieza(s,K,pos){
   for(let i=0;i<15;i++){const alto=i<8?1:i===14?0.5:0,ro=(i===10||i===11)&&em>0.5?0.9+Math.random()*0.5:0;
     q[i*3]-=(V[0]+bx*alto+fx*ro)*h;q[i*3+1]-=Math.min(2,V[1])*h;q[i*3+2]-=(V[2]+bz*alto+fz*ro)*h;}
   const L=RAG_U.map(([i,j])=>Math.hypot(p[i*3]-p[j*3],p[i*3+1]-p[j*3+1],p[i*3+2]-p[j*3+2]));
-  K.rag={p,q,L,t:0,acc:0,calma:0,fin:false,de:ragFoto(K),pos:{x:pos.x,y:pos.y,z:pos.z},giro:s.face,lado:Math.random()<0.5?1:-1,pie:[0.6+Math.random()*0.8,0.6+Math.random()*0.8]};K.armL.palma=K.armR.palma=0;K.ragSal=null;
+  K.rag={p,q,L,t:0,acc:0,calma:0,fin:false,de:ragFoto(K),pos:{x:pos.x,y:pos.y,z:pos.z},giro:s.face,lado:Math.random()<0.5?1:-1,pie:[0.6+Math.random()*0.8,0.6+Math.random()*0.8]};K.armL.palma=K.armR.palma=0;K.ragSal=null;K.fuPiso=0;K.fuAnt=null;
 }
 // un punto contra el suelo y las cajas: sube lo que es piso, vereda o peldaño; de lo demás sale por el lado más corto
 function ragChoca(R,i,B,base){
@@ -91,13 +91,13 @@ function ragCuerpo(s,hv,dt,K,pos){
     while(r.acc>=h){r.acc-=h;ragPaso(r,h,B,base);let m=0;for(let k=0;k<45;k++)m=Math.max(m,Math.abs(p[k]-r.q[k]));r.calma=m<RAG_.quieto*h?r.calma+h:0;}
     const dx=pos.x-p[42],dz=pos.z-p[44],d=Math.hypot(dx,dz);if(d>RAG_.correa){const k=(d-RAG_.correa)/d*Math.min(1,6*dt);for(let i=0;i<15;i++)for(const Q of [p,r.q]){Q[i*3]+=dx*k;Q[i*3+2]+=dz*k;}} // no se aleja de donde el juego dice que está
     if(r.calma>0.3||r.t>RAG_.maximo)r.fin=true;}
-  ragHuesos(K,s,pos);ragArma(K,dt);return true;
+  ragHuesos(K,s,pos);K.caeY=pos.y;ragArma(K,dt);K.player.updateMatrixWorld(true);armasPiso(K,true,dt);return true;
 }
 // al volver a la postura normal, de a poco desde como quedó tirado
 function ragVuelve(K,dt){
   const S=K.ragSal;if(!S)return;const f=ragGira(K,S);S.u=Math.max(0,S.u-dt/(f===null?RAG_.volver:RAG_.vuelta));
   if(f===null)cuerpoDesde(K,S,1-suave(S.u));else if(S.u>0)ragRueda(K,S,f,1-S.u);
-  tirFrena(K,dt);if(f!==null&&S.u>0)ragPosa(K,S,1-S.u);if(!S.u)K.ragSal=null;
+  tirFrena(K,dt);if(f!==null&&S.u>0){ragPosa(K,S,1-S.u);ragBrazos(K,S,dt);}if(!S.u)K.ragSal=null;
 }
 // ¿tendido y va a quedar tendido, pero mirando al otro lado o de espaldas? rad que gira en el suelo; si no, null
 function ragGira(K,S){
@@ -122,13 +122,22 @@ function ragRueda(K,S,f,u){
     else{const t=_rq[0].copy(L[i].quaternion);L[i].quaternion.copy(S.q[i]).slerp(t,rueda);}
   }
 }
+// buscar el suelo tampoco es un latigazo: los brazos giran a lo más lo que da TIR_.giro, contado después de plantar las manos
+function ragBrazos(K,S,dt){
+  const B=ragGrupos(K).slice(5,11),A=S.br||(S.br=B.map(g=>g.quaternion.clone())),m=TIR_.giro*Math.PI/180*dt;
+  B.forEach((g,i)=>{const d=A[i].angleTo(g.quaternion);if(d>m)g.quaternion.copy(_rq[0].copy(A[i]).slerp(g.quaternion,m/d));A[i].copy(g.quaternion);});K.tirA&&B.forEach((g,i)=>K.tirA[i+5].copy(g.quaternion));
+}
 // lo más bajo del cuerpo queda en el suelo; parte tan pegado al suelo como lo dejó la caída y se despega al ponerse de costado. Con el tronco tendido, hacia arriba no es la y de la cadera
 function ragPosa(K,S,u){
   K.player.updateMatrixWorld(true);const b=cuerpoBajo(K);S.bajo??=Math.min(0,b-K.caeY);const w=K.hips.getWorldPosition(_rv[2]);w.y+=(K.caeY+S.bajo*(1-suave(clamp(u/0.4,0,1)))-b)*(1-suave(clamp((u-0.85)/0.15,0,1)));K.hips.position.copy(K.hips.parent.worldToLocal(w));
+  // al pasar de costado busca el suelo con las manos y se afirma donde después se va a arrastrar
+  const m=suave(clamp((u-0.38)/0.27,0,1));if(m<=0||!K.caeH)return;K.player.updateMatrixWorld(true);const yaw=K.player.rotation.y,F=_rv[3].set(-Math.sin(yaw),0,-Math.cos(yaw));
+  for(const l of [1,-1]){const h=K.caeH[l],A=l>0?K.armR:K.armL;if(!h)continue;const W=_rv[4].set(h.x,K.caeY+TIR_.muneca+h.y,h.z),k=m*(1-suave(clamp((W.distanceTo(A.sh.getWorldPosition(_rv[0]))-0.5)/0.2,0,1)));if(k<=0)continue;
+    tirAlcanza(K,l,W,tirPlana(_rq[5],_rv[1].set(F.x+F.z*l*0.22,0,F.z-F.x*l*0.22),l),[0.8,-0.35,0.35],k);MANOS.pide(K,l,"palma",k);}
 }
 // el arma no aparece en la espalda: se le va de la mano y la correa la lleva hasta ahí
 function ragArma(K,dt){
-  const A=K.armaVa;if(!A)return;const q=K.colgadas?.[A.r],u=q&&accLugar(K,q.id);A.t+=dt;if(!u||u.o||q.id!==A.id){K.armaVa=null;return;}
+  const A=K.armaVa,q=K.colgadas?.[A?A.r:"principal"],u=q&&accLugar(K,q.id);if(!A){if(u&&!u.o){q.g.position.copy(u.p);q.g.quaternion.copy(u.q);}return;}A.t+=dt;if(!u||u.o||q.id!==A.id){K.armaVa=null;return;}
   const m=Math.min(1,A.t/RAG_.arma),k=suave(m);q.g.position.copy(A.p).lerp(u.p,k);q.g.position.y-=RAG_.armaCae*Math.sin(Math.PI*k);q.g.position.x+=RAG_.armaLado*Math.sin(Math.PI*k);q.g.quaternion.copy(A.q).slerp(u.q,k);
   if(m>=1)K.armaVa=null;
 }

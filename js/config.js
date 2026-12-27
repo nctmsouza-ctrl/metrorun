@@ -125,7 +125,8 @@ const CONFIG = {
     correa: { ancho: 0.036, alto: 0.004, color: "#4a4636", culata: 0.8, guarda: 0.3, cae: 0.13, sube: 0.27, baja: -0.27, tensa: 0.12, hombro: { x: 0.12, desde: -0.05, alto: 0.24, sube: 0.36, atras: 0.07 } }, // hombro: por dónde pasa arriba: a cuánto del centro, desde qué altura se va acercando, a cuál llega hasta dónde busca ropa y qué tan atrás puede estar (m, desde el pecho) · ancho y separación de la ropa (m) · cae: cuánto se comba donde va en el aire, en partes del tramo · en qué parte del arma se engancha (de la empuñadura a cada punta) · entre qué alturas va (m, desde el pecho) · cuánto se tensa por cuadro
     cadera: { p: [0.02, 0.03], giro: 0.12 },   // la corta, en la cadera derecha: alto y atrás de la empuñadura (m), y cuánto va echada atrás (rad)
     // el arma larga cuelga de la correa (personajes-fusil.js) · cae: qué parte de lo que se ladea la espalda corrige para seguir hacia el suelo (negativo: se acuesta, y la culata se aleja de la cabeza) · atrasa: cuánto le cuesta seguir un giro · resorte: [rapidez, cuánto se pasa: menos es más] · tope: rad de cada giro · separa: cuánto se despega de la ropa al atrasarse · baja: m que resbala hacia el cañón cuando el tronco se dobla, para que la culata no llegue a la cara
-    fusil: { cae: -0.12, atrasa: 5, resorte: [9, 0.5], tope: [0.4, 0.1], separa: 0.08, baja: 0.17 },
+    fusil: { cae: -0.12, atrasa: 5, resorte: [9, 0.5], tope: [0.4, 0.1], separa: 0.08, baja: 0.17,
+      piso: { vuelve: 0.2, lado: 0.33, baja: 0.08, alto: 0.045, pasa: 0.3, giro: 11, rapidez: 4.5 } }, // tendido de espaldas queda a su lado, y demora «pasa» s en llegar o volver, sin pasar de «giro» rad/s ni «rapidez» m/s: qué tan de costado vuelve a la espalda · m del pecho hacia afuera y hacia la cabeza · m sobre el suelo
     fierro: { p: [0.05, -0.04], giro: 1.05,    // el fierro, en la cadera izquierda; se mece y la pierna lo empuja (personajes-fierro.js)
       radio: [0.1, 0.1, 0.11, 0.11], abre: 0.5, sale: 40, vuelve: 7, // m que ocupan rodilla, canilla, tobillo y pie · rad que se abre como mucho · qué tan rápido lo empuja la pierna y qué tan rápido vuelve
       piso: 0.04, // m que deja entre la punta y el suelo
@@ -167,6 +168,7 @@ const CONFIG = {
     /* pararse del suelo. dura: s · vuelve, junta: parte de eso en que la cadera y los miembros dejan la postura de tendido · mano: dónde apoya la izquierda (al lado, y adelante según si estaba de espaldas o boca abajo) · pose, por momento: pierna izq (muslo, rodilla, tobillo, punta), der (muslo, rodilla, tobillo), tronco,
        giro del pecho, brazo izq (hombro, codo, abierto), der (hombro, codo), cara */
     alza: { dura: 1.2, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34],
+      espalda: { vuelve: 0.72, suelta: 0.52, brazo: 0.42, ladea: 0.42 }, punta: 0.24, quiebra: 1, // desde de espaldas: hasta qué parte endereza la cadera y se apoya en la mano · m a los que el brazo ya carga · rad que se ladea la cintura para cargarlo · punta, quiebra: m sobre el suelo a los que queda la punta del arma, y rad que dobla la muñeca para eso
       pose: [[0, 1.6, 2.45, 0.3, 0.3, 1.9, 2.45, 0.35, -0.75, 0.45, 1.15, 0.3, -0.45, 0.9, 0.9, 0.35], [0.22, 1.45, 2.4, 0.2, 0.4, 1.85, 2.35, 0.35, -0.85, 0.4, 1.3, 0.15, -0.4, 0.95, 0.8, 0.5],
         [0.42, 0.1, 1.62, -0.4, 0.6, 1.5, 1.6, 0.1, -0.95, 0.2, 1.15, 0.15, -0.25, 1.0, 0.7, 0.6], [0.7, 0.45, 1.35, -0.3, 0.7, 1.4, 1.42, 0, -0.85, 0, 0.75, 0.5, -0.2, 0.85, 0.75, 0.55],
         [0.86, 0.35, 0.8, 0.1, 0.4, 0.75, 0.85, 0.1, -0.45, -0.1, 0.35, 0.5, -0.15, 0.5, 0.7, 0.35], [1, 0, 0.05, 0, 0, 0.05, 0.1, 0, 0, 0, 0.1, 0.3, -0.1, 0.1, 0.3, 0]] },
@@ -1374,6 +1376,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       // abre, abreLado: rad de las piernas, y cuánto más si lo tiran de lado · gira: rad del pecho · afirma: m que baja la cadera, muslo y rodilla izquierdos, muslo y rodilla derechos (rad)
       tambalea: { desde: 0.4, entra: 0.07, queda: 0.3, sale: 0.38, atras: [0.35, -1.0, 0.9], adelante: [0.95, -0.35, 0.5], derecha: [0.05, -1.15, 1], izquierda: [0.6, -0.45, 1.3], mece: 11, abre: 0.1, abreLado: 0.24, gira: 0.12,
         afirma: [0.09, 0.62, 0.7, -0.22, 0.45] },
+      // al caer después de volar frena con un paso. entra, queda, sale: s · largo: m que da el pie que frena, y queda2 lo que se adelanta el otro · abre: m de cada pie hacia afuera · cadera: m que va hacia ese pie · firme: cuánto menos se hunde, con las piernas ya separadas · tronco: rad contra el envión
+      paso: { entra: 0.05, queda: 0.3, sale: 0.3, largo: 0.4, queda2: 0.08, abre: 0.05, cadera: 0.03, firme: 0.6, tronco: 0.22 },
       levanta: 3,      // m/s hacia arriba desde los que se considera que lo botaron
       cae: 0.17,       // m que se hunde al caer después de que lo botaron
       tiron: 5         // m/s: cambio brusco de velocidad con que se nota que le pegaron a otro jugador
