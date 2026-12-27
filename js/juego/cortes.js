@@ -126,6 +126,13 @@ function corteGorro(g,encima,O,u){
    const f=(r-s)/r;A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
 }
 // Q: lo que devuelve peloPartes; cascos: puntos del pelo macizo que se reemplaza. Deja la malla en g.userData.corte
+// cola de caballo: del elástico a la punta, en metros. Dos huesos que cuelgan de la cabeza y se mueven con la física de las telas (CONFIG.trajes.telas.coleta)
+const COLETA=[[0,1.5,0.115],[0,1.385,0.145],[0,1.21,0.14]];
+function coletaViste(K,g,gr,ori){
+  const X=g.userData.coleta;if(!X)return ori;const h=["coleta0","coleta1"],G=h.map((n,i)=>{const e=new THREE.Group(),a=i?X[0]:ori("head");e.position.set(X[i][0]-a[0],X[i][1]-a[1],X[i][2]-a[2]);(i?gr.coleta0:gr.head).add(e);return gr[n]=e;});
+  K.sueltos.push(G[0]);K.cuelga=trajeCadenas([{q:{h,x:X,p:"head",c:1},G,p:gr.head,po:ori("head"),f:null,fo:null}],ori);
+  return n=>n==="coleta0"?X[0]:n==="coleta1"?X[1]:ori(n);
+}
 function cortePone(g,id,Q,cascos){
   const q=corteDe(id),u=g.userData.cabeza;if(!q||!u||!CORTES[q[0]]?.n)return false;
   const C=CORTES[q[0]],R=corteArreglos(q),D=CABEZA.d,s=CONFIG.caras.de[id].sexo,N0=D[s],S=C[s],F=CONFIG.ojos.forma,baja=CARA_EJE.y-F.alto[esGente(id)?"gente":esSobreviviente(id)?"sobreviviente":"pm"],A=g.attributes.position.array,H=g.userData.huesos,n=C.n;
@@ -133,7 +140,7 @@ function cortePone(g,id,Q,cascos){
   /* cada punto se corre lo mismo que la piel de la que cuelga */
   const es=R.espejo?-1:1,par=es<0?cortePar(D):null,P=new Float32Array(n*3);
   for(let i=0;i<n;i++){let x=S[i*3]*es,y=S[i*3+2]-baja,z=-S[i*3+1],t=0,a=0,b=0,c=0;for(let k=0;k<4;k++){const w=C.pe[i*4+k],j=es<0?par[C.de[i*4+k]]:C.de[i*4+k],v=de[j];if(v<0||!w)continue;a+=w*(A[v*3]-N0[j*3]);b+=w*(A[v*3+1]-N0[j*3+2]+baja);c+=w*(A[v*3+2]+N0[j*3+1]);t+=w;}t=t||1;P[i*3]=x+a/t;P[i*3+1]=y+b/t;P[i*3+2]=z+c/t;}
-  const O=corteCentro(id);
+  const O=corteCentro(id),cola=q[0].startsWith("ponytail"); // la cola va por fuera de las correas: apretada con ellas, el medio se hundía en la nuca y quedaba cortada en dos
   /* lo que va encima (gorro, capucha, correas) lo aprieta: distancia al centro por casillas de dirección */
   const NA=64,NB=32,tapa=new Float32Array(NA*NB),cas=(x,y,z,r)=>clamp((Math.atan2(x,z)/6.2832+0.5)*NA|0,0,NA-1)+clamp((Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,0,NB-1)*NA;
   if(Q)corteGorro(g,Q.encima,O,u);
@@ -141,19 +148,22 @@ function cortePone(g,id,Q,cascos){
     for(let i=0;i<I.length;i+=3){if(!enc.has(I[i])||I[i]>=u.desde)continue;const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,L=Math.max(Math.hypot(A[a]-A[b],A[a+1]-A[b+1],A[a+2]-A[b+2]),Math.hypot(A[a]-A[c],A[a+1]-A[c+1],A[a+2]-A[c+2]),Math.hypot(A[b]-A[c],A[b+1]-A[c+1],A[b+2]-A[c+2])),m=clamp(Math.ceil(L/0.006),1,16);
       for(let e=0;e<=m;e++)for(let f=0;f<=m-e;f++){const k=e/m,l=f/m,o=1-k-l;pt(A[a]*o+A[b]*k+A[c]*l,A[a+1]*o+A[b+1]*k+A[c+1]*l,A[a+2]*o+A[b+2]*k+A[c+2]*l);}}}
   const cra=new Float32Array(NA*NB);for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const j=(u.desde+i)*3,x=A[j]-O.x,y=A[j+1]-O.y,z=A[j+2]-O.z,r=Math.hypot(x,y,z);if(y<-0.03)continue;const k=cas(x,y,z,r),a=k%NA,b=k/NA|0;for(let e=-1;e<2;e++)for(let c=-1;c<2;c++)if(b+e>=0&&b+e<NB){const q=(a+c+NA)%NA+(b+e)*NA;cra[q]=Math.max(cra[q],r);}} // nunca más adentro que el cuero cabelludo
-  for(let i=0;i<n;i++){const x=P[i*3]-O.x,y=P[i*3+1]-O.y,z=P[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6,k=cas(x,y,z,r),t=tapa[k]&&Math.max(tapa[k]-0.004,cra[k]+0.0025);if(t&&t<r){const f=t/r;P[i*3]=O.x+x*f;P[i*3+1]=O.y+y*f;P[i*3+2]=O.z+z*f;}}
+  for(let i=0;i<n;i++){const x=P[i*3]-O.x,y=P[i*3+1]-O.y,z=P[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6,k=cas(x,y,z,r),t=tapa[k]&&Math.max(tapa[k]-0.004,cra[k]+0.0025);if(t&&t<r&&!(cola&&P[i*3+2]>0.105&&P[i*3+1]+baja<COLETA[0][1]-0.02)){const f=t/r;P[i*3]=O.x+x*f;P[i*3+1]=O.y+y*f;P[i*3+2]=O.z+z*f;}}
   /* el flequillo cae sobre la frente en vez de sobresalir como visera */
   if(R.pega!==0)for(let i=0;i<n;i++){const x=P[i*3]-O.x,y=P[i*3+1]-O.y,z=P[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6,c=cra[cas(x,y,z,r)],w=_ctxS(-0.045,-0.075,z)*_ctxS(0.085,0.045,y)*(R.pega??0.75);if(!c||w<=0)continue;const t=c+0.0035+(r-c)*0.12;if(t<r){const f=lerp(1,t/r,w);P[i*3]=O.x+x*f;P[i*3+1]=O.y+y*f;P[i*3+2]=O.z+z*f;}}
   /* patillas de pelo corto: la punta de la lámina caía más abajo que el pelo y quedaba en motas sueltas sobre la mejilla. Se recoge hasta la altura del ojo */
   {const pat=[],lim=O.y-0.024;let baja=9;for(let i=0;i<n;i++){const y=P[i*3+1],z=P[i*3+2];if(Math.abs(P[i*3])<0.05||z<-0.08||z>0.004)continue;baja=Math.min(baja,y);if(y<lim)pat.push(i);}
     if(baja>O.y-0.075)for(const i of pat)P[i*3+1]=lim-(lim-P[i*3+1])*0.3;}
   let cub=0;for(let k=NA*20;k<NA*NB;k++)if(tapa[k])cub++;if(Q&&cub<NA*(NB-20)*0.5)corteCorreas(g,Q.encima,O,P,u,CARAS_TABLA[id][0]);
+  /* la cola terminaba en un tajo recto: se junta hacia la punta y cada mechón llega a su propio largo */
+  if(cola)for(let i=0;i<n;i++){const y=P[i*3+1]+baja,z=P[i*3+2];if(z<0.11||y>1.42)continue;const w=_ctxS(0.11,0.125,z),k=_ctxS(1.42,1.29,y)*w,x=P[i*3],m=0.5+0.5*Math.sin(x*230+z*310);P[i*3]=x*(1-0.42*k);P[i*3+2]=z+(0.143-z)*0.4*k;P[i*3+1]-=k*0.05*m*_ctxS(1.2,1.27,y);}
   /* normales: la de la lámina mezclada con la redonda de la cabeza, para que el conjunto se ilumine como un volumen */
   const N=new Float32Array(n*3),I=C.I,vp=C.vp;for(let t=0;t<I.length;t+=3){const a=vp[I[t]]*3,b=vp[I[t+1]]*3,c=vp[I[t+2]]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],wx=P[c]-P[a],wy=P[c+1]-P[a+1],wz=P[c+2]-P[a+2];let X=uy*wz-uz*wy,Y=uz*wx-ux*wz,Z=ux*wy-uy*wx;if(X*(P[a]-O.x)+Y*(P[a+1]-O.y)+Z*(P[a+2]-O.z)<0){X=-X;Y=-Y;Z=-Z;}for(const k of [a,b,c]){N[k]+=X;N[k+1]+=Y;N[k+2]+=Z;}}
-  const nv=vp.length,pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),heb=new Float32Array(nv*3),uv=new Float32Array(nv*2),col=new Float32Array(nv*3),si=new Uint16Array(nv*4),sw=new Float32Array(nv*4),hc=H.indexOf("head"),hp=H.indexOf("hair"),v=new THREE.Vector3(),w=new THREE.Vector3(),d=new THREE.Vector3(),T=CARAS_TABLA[id],p=ojosRgb(T[2][0]||CONFIG.caras.de[id].vello),cano=R.canas||0;
+  const nv=vp.length,pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),heb=new Float32Array(nv*3),uv=new Float32Array(nv*2),col=new Float32Array(nv*3),si=new Uint16Array(nv*4),sw=new Float32Array(nv*4),hc=H.indexOf("head"),hp=H.indexOf("hair"),co=cola&&(g.userData.coleta=COLETA.map(x=>[x[0],x[1]-baja,x[2]]))&&[H.indexOf("coleta0")<0?H.push("coleta0","coleta1")-2:H.indexOf("coleta0"),0],v=new THREE.Vector3(),w=new THREE.Vector3(),d=new THREE.Vector3(),T=CARAS_TABLA[id],p=ojosRgb(T[2][0]||CONFIG.caras.de[id].vello),cano=R.canas||0;
   for(let i=0;i<nv;i++){const k=vp[i]*3;pos.set([P[k],P[k+1],P[k+2]],i*3);v.set(N[k],N[k+1],N[k+2]).normalize();w.set(P[k]-O.x,Math.max(-0.03,P[k+1]-O.y),P[k+2]-O.z).normalize();const y=P[k+1]+baja;v.lerp(w,0.55).normalize();nor.set([v.x,v.y,v.z],i*3);
     d.set(P[k],P[k+1]-O.y-0.12,P[k+2]-0.03);d.addScaledVector(v,-d.dot(v)).normalize();heb.set([d.x,d.y,d.z],i*3);uv[i*2]=C.uv[i*2]/65535;uv[i*2+1]=1-C.uv[i*2+1]/65535;
     const so=(1.5-0.75*clamp(p.x*1.6,0,1))*(0.55+0.45*_ctxS(1.40,1.56,y)),g1=cano*_ctxS(0.05,0.085,Math.abs(P[k]))*_ctxS(1.54,1.47,y);col.set([(p.x+(0.5-p.x)*g1)*so,(p.y+(0.48-p.y)*g1)*so,(p.z+(0.45-p.z)*g1)*so],i*3);
+    if(co){const c=_ctxS(0.10,0.125,P[k+2])*_ctxS(COLETA[0][1]+0.005,COLETA[0][1]-0.06,y),e=_ctxS(COLETA[1][1]+0.045,COLETA[1][1]-0.05,y);si.set([hc,co[0],co[0]+1,0],i*4);sw.set([1-c,c*(1-e),c*e,0],i*4);continue;}
     const c=hp<0?0:_ctxS(0.10,0.15,P[k+2])*_ctxS(1.5,1.44,y);si.set([hc,Math.max(0,hp),0,0],i*4);sw.set([1-c,c,0,0],i*4);}
   const G=new THREE.BufferGeometry(),B=(a,k)=>new THREE.BufferAttribute(a,k);G.setAttribute("position",B(pos,3));G.setAttribute("normal",B(nor,3));G.setAttribute("cvHebra",B(heb,3));G.setAttribute("uv",B(uv,2));G.setAttribute("color",B(col,3));G.setAttribute("skinIndex",B(si,4));G.setAttribute("skinWeight",B(sw,4));G.setIndex(B(I,1));G.computeBoundingSphere();g.userData.corte={g:G,n:q[0]};
   const V=[];for(let i=0;i<nv;i++)V.push({p:new THREE.Vector3(pos[i*3],pos[i*3+1],pos[i*3+2])});const tr=[];for(let t=0;t<C.tup*3;t+=3)tr.push([V[I[t]],V[I[t+1]],V[I[t+2]]]);cabezaRaices(g,tr);
