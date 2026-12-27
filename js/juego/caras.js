@@ -207,10 +207,25 @@ function peloArma(g,{pos,nor,uv,col,ski,ix}){
   G.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));G.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));G.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));G.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
   G.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(ski,4));G.setAttribute("skinWeight",new THREE.BufferAttribute(sw,4));G.setIndex(ix);G.computeBoundingSphere();g.userData.pelo=G;
 }
+/* la trenza del modelo viejo caía por un hombro hasta el pecho, en nudos sueltos. Con el corte nuevo quedaban ahí sin salir de ninguna parte (Camila, Ivonne y Yasna).
+   El primer nudo cuelga a la vez de cabeza y cuello, al lado de la nuca; los demás vienen seguidos en la lista de puntos y por el mismo hombro. Suma sus puntos a fuera */
+function trenzaVieja(g,fuera){
+  const u=g.userData.cabeza;if(!u)return;const P=g.attributes.position.array,H=g.userData.huesos,si=g.attributes.skinIndex.array,R=_trajePartes(g),M=new Map();
+  const I=g.index.array,n0=fuera.size;for(let v=0;v<3;v++)for(let t=0;t<I.length;t+=3){const T=[I[t],I[t+1],I[t+2]];if(T[0]<u.desde&&T.some(i=>fuera.has(i))&&T.every(i=>Math.abs(P[i*3])>0.05&&P[i*3+1]<1.36))T.forEach(i=>fuera.add(i));} // lo que colgaba del pelo ya quitado
+  for(const i of new Set(g.index.array)){
+    if(i>=u.desde||fuera.has(i))continue;const k=R(i),h=H[si[i*4]];let o=M.get(k);if(!o)M.set(k,o={v:[],a:i,b:i,x0:9,x1:-9,y0:9,y1:-9,z1:-9,h:new Set()});
+    o.v.push(i);o.a=Math.min(o.a,i);o.b=Math.max(o.b,i);o.x0=Math.min(o.x0,P[i*3]);o.x1=Math.max(o.x1,P[i*3]);o.y0=Math.min(o.y0,P[i*3+1]);o.y1=Math.max(o.y1,P[i*3+1]);o.z1=Math.max(o.z1,P[i*3+2]);o.h.add(h);
+  }
+  const L=[...M.values()].filter(o=>o.v.length<600&&(o.x0>0.05||o.x1<-0.05)&&Math.abs(o.x0+o.x1)<0.3&&o.y1<1.36&&o.y0>1.02&&o.z1<0.06&&[...o.h].every(h=>h==="head"||h==="neck"||h==="chest")).sort((a,b)=>a.a-b.a);
+  const colgaba=fuera.size>n0,s=L.findIndex(o=>(colgaba||o.h.has("head"))&&o.h.has("neck")&&(o.y0>1.3||colgaba&&o.v.length<350));if(s<0)return;
+  let fin=L[s].b;const lado=Math.sign(L[s].x0),va=[L[s]];
+  for(const o of L.slice(s+1)){if(o.a>fin+60||Math.sign(o.x0)!==lado)break;va.push(o);fin=Math.max(fin,o.b);}
+  if(va.length>2)for(const o of va)for(const i of o.v)fuera.add(i);
+}
 // arma los mechones de la persona id sobre su malla g. Deja la malla nueva en g.userData.pelo
 function peloPone(g,id){
   const Q=peloPartes(g,id),bi=V=>{let y=0,z=0;for(const i of V){y+=g.attributes.position.array[i*3+1];z+=g.attributes.position.array[i*3+2];}return z/V.length<-0.06&&V.length<400&&caraLugar(id).y(y/V.length)<1.45;};
-  if(corteDe(id)){const c=new Set();const nb=Q&&g.userData.cabeza?Q.partes.findIndex(bi):-1;for(const V of Q?Q.partes:[])if(nb>=0||!bi(V))for(const i of V){c.add(i);g.attributes.cvCara.setW(i,2);}if(cortePone(g,id,Q||peloPartes(g,id,true),c)&&Q){if(nb>=0){peloArma(g,bigoteNace(g,id,CARAS_TABLA[id][2][nb]));return;}Q.partes=Q.partes.filter(bi);}}
+  if(corteDe(id)){const c=new Set();const nb=Q&&g.userData.cabeza?Q.partes.findIndex(bi):-1;for(const V of Q?Q.partes:[])if(nb>=0||!bi(V))for(const i of V){c.add(i);g.attributes.cvCara.setW(i,2);}trenzaVieja(g,c);if(cortePone(g,id,Q||peloPartes(g,id,true),c)&&Q){if(nb>=0){peloArma(g,bigoteNace(g,id,CARAS_TABLA[id][2][nb]));return;}Q.partes=Q.partes.filter(bi);}}
   else if(g.userData.cabeza){const q=Q||peloPartes(g,id,true);if(q)corteGorro(g,q.encima,corteCentro(id),g.userData.cabeza);} // sin corte (pelados): igual hay que calzar el gorro
   if(!Q||!Q.partes.length)return;const F=CONFIG.caras.pelo,L=caraLugar(id),A=g.attributes.position.array,si=g.attributes.skinIndex.array;
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
