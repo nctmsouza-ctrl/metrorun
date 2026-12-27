@@ -18,7 +18,7 @@ function cejasNacen(g,id){
   }
   if(!T.length)return;
   const alto=(x,y)=>{let z=0,n=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const h=cara.get(k(x+i*W,y+j*W));if(h!==undefined){z+=h;n++;}}return n?z/n:null;};
-  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),{x:cR,y:cG,z:cB}=U.caC.value,PA=2;let hechas=0;
+  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),{x:cR,y:cG,z:cB}=U.caC.value,PA=2,cla=0.86-0.3*clamp((cR+cG+cB)/1.5,0,1);let hechas=0;
   for(let m=0;m<B.hebras*400&&hechas<B.hebras;m++){
     const q=az()*S;let i=0,hi=ar.length-1;while(i<hi){const e=i+hi>>1;ar[e]<q?i=e+1:hi=e;}
     const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const o=1-e-f,x=t.q[0]*o+t.q[1]*e+t.q[2]*f,y=t.h[0]*o+t.h[1]*e+t.h[2]*f;
@@ -31,7 +31,7 @@ function cejasNacen(g,id){
     const gi=(az()-0.5)*0.35,gx=d.x;d.x=gx*Math.cos(gi)-d.y*Math.sin(gi);d.y=gx*Math.sin(gi)+d.y*Math.cos(gi);
     const fila=[];for(let j=0;j<=PA;j++){const z=alto(p.x,p.y);fila.push(v(p.x,p.y,(z===null?fila.length?fila[fila.length-1].z:p.z:z)-B.alza*(j?0.5+0.5*j/PA:-0.3)));p.x+=d.x*lar/PA;p.y+=d.y*lar/PA;d.y-=0.12;d.normalize();}
     const i0=pos.length/3,re=(az()*4|0)/4+0.03+az()*0.17,va=0.8+az()*0.45,cl=0.012*(1-acu*0.4),l=v(-d.y,d.x,0),N=t.n.z>0?t.n.clone().negate():t.n;
-    fila.forEach((r,j)=>{const h=j/PA;for(const z of [-1,1]){const X=r.x+l.x*an/2*z,Y=r.y+l.y*an/2*z,Z=alto(X,Y);pos.push(X,Y,Z===null?r.z:Math.min(r.z,Z-B.alza*0.3*j));nor.push(N.x,N.y,N.z);uv.push(re+(z>0?B.hilos:0),0.12+h*0.86);col.push(cR*va*0.86+cl,cG*va*0.86+cl*0.7,cB*va*0.86+cl*0.55);ski.push(hu,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});
+    fila.forEach((r,j)=>{const h=j/PA;for(const z of [-1,1]){const X=r.x+l.x*an/2*z,Y=r.y+l.y*an/2*z,Z=alto(X,Y);pos.push(X,Y,Z===null?r.z:Math.min(r.z,Z-B.alza*0.3*j));nor.push(N.x,N.y,N.z);uv.push(re+(z>0?B.hilos:0),0.12+h*0.86);col.push(cR*va*cla+cl,cG*va*cla+cl*0.7,cB*va*cla+cl*0.55);ski.push(hu,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});
     hechas++;
   }
   peloSuma(g,{pos,nor,uv,col,ski,ix});
@@ -71,4 +71,24 @@ function peloLleno(){
   if(peloLleno.p)return peloLleno.p;const {data,width:w,height:h}=peloHebras().image;
   for(let y=40;y<h-40;y++)for(let x=8;x<w-8;x++){let ok=data[(y*w+x)*4]>150;for(let j=-1;j<2&&ok;j++)for(let i=-1;i<2&&ok;i++)ok=data[((y+j)*w+x+i)*4+3]>235;if(ok)return peloLleno.p=[(x+0.5)/w,(y+0.5)/h];}
   return peloLleno.p=[0.1,0.2];
+}
+/* flequillo: la lámina del corte termina en un tajo parejo sobre la frente, como un casco. Hebras que nacen más arriba, sobre la lámina, y la pasan cada una a su largo */
+function flequilloPelos(g,id){
+  const u=g.userData.cabeza,K=g.userData.corte,B=CONFIG.caras.fleco;if(!u||!K||!B.de.includes(K.n)||u.gorro)return;
+  const {position:P,normal:N,cvHebra:H,color:C}=K.g.attributes,I=K.g.index.array,L=caraLugar(id),O=corteCentro(id),ar=[],T=[],v=()=>new THREE.Vector3();let S=0;
+  let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,3)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
+  for(let t=0;t<I.length;t+=3){const i=I[t],y=L.y(P.getY(i)),x=P.getX(i);if(P.getZ(i)>-0.05||y<B.alto[0]||y>B.alto[1]||Math.abs(x)>0.068)continue;const a=v().fromBufferAttribute(P,i),b=v().fromBufferAttribute(P,I[t+1]),c=v().fromBufferAttribute(P,I[t+2]);S+=b.clone().sub(a).cross(c.clone().sub(a)).length()/2;ar.push(S);T.push([a,b,c,i]);}
+  if(!T.length)return;
+  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),lleno=peloLleno(),PA=3;
+  for(let m=0,M=null;m<B.hebras;m++){
+    if(m%B.junta===0){ // mechones: las hebras vecinas se juntan en la punta y llegan casi al mismo largo
+      const q=az()*S;let k=0,hi=ar.length-1;while(k<hi){const e=k+hi>>1;ar[e]<q?k=e+1:hi=e;}
+      const [a,b,c,i]=T[k];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const n=v().fromBufferAttribute(N,i),d=v().fromBufferAttribute(H,i);if(d.y>0)d.negate();d.y-=0.5;d.addScaledVector(n,-d.dot(n)).normalize().applyAxisAngle(n,(az()-0.5)*0.4);
+      M={i,p:a.clone().multiplyScalar(1-e-f).addScaledVector(b,e).addScaledVector(c,f),n,d,l:n.clone().cross(d),lar:B.largo[0]+Math.pow(az(),1.6)*(B.largo[1]-B.largo[0]),cu:(az()-0.5)*0.3};
+    }
+    const i=M.i,co=(az()-0.5)*B.mechon,lar=M.lar*(0.8+0.3*az()),p=M.p.clone().addScaledVector(M.l,co),n=M.n.clone(),d=M.d.clone().addScaledVector(M.l,-co*0.75/lar).normalize(),an=B.ancho*(0.7+0.6*az())/2,va=0.7+az()*0.6,cu=M.cu,i0=pos.length/3;p.addScaledVector(n,0.0006+az()*0.0012);let r=p.distanceTo(O);
+    for(let j=0;j<=PA;j++){const w=j/PA,l=n.clone().cross(d).normalize(),a2=an*(1-0.8*w*w);for(const z of [-1,1]){pos.push(p.x+l.x*a2*z,p.y+l.y*a2*z,p.z+l.z*a2*z);nor.push(n.x,n.y,n.z);uv.push(lleno[0],lleno[1]);col.push(C.getX(i)*va,C.getY(i)*va,C.getZ(i)*va);ski.push(hu,0,0,0);}
+      if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}p.addScaledVector(d,lar/PA);const o=p.clone().sub(O);r-=0.0002;p.copy(O).addScaledVector(o.normalize(),r);n.lerp(o,0.3).normalize();d.applyAxisAngle(n,cu/PA).addScaledVector(n,-d.dot(n)).normalize();}
+  }
+  peloSuma(g,{pos,nor,uv,col,ski,ix});
 }
