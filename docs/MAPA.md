@@ -34,10 +34,10 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-manos.js — 2 KB, 20 líneas
 
 ## js/config-ojos.js — 3 KB, 28 líneas
-_piel: luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da la vuelta), brillo de grasa y r_
+_piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 7 KB, 66 líneas
-_PM-01 y los que se rescatan_
+## js/config-caras.js — 12 KB, 117 líneas
+_la cabeza de cada quien (js/juego/cabeza.js): origen (asi y afr, de 0 a 1; lo que falta es europeo) y rasgos c_
 
 ## js/config-voces.js — 2 KB, 22 líneas
 _la voz grabada (modelos/voces/, no va en el repositorio). false: solo texto, y la boca y los gestos siguen igu_
@@ -807,15 +807,19 @@ _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la
 ## js/juego/caras-tabla.js — 2 KB, 4 líneas
 `CARAS_TABLA:3`
 
-## js/juego/caras.js — 22 KB, 198 líneas
+## js/juego/caras.js — 23 KB, 208 líneas
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
-`CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:47` `caraDe:109` `peloPartes:117` `peloAlisa:127` `peloHebras:139` `peloMat:146` `peloPone:155` `peloViste:194`
+`CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:118` `peloPartes:126` `peloAlisa:136` `peloHebras:148` `peloMat:155` `peloPone:164` `peloViste:204`
 
-## js/juego/gente-trama.js — 9 KB, 80 líneas
+## js/juego/cabeza.js — 19 KB, 151 líneas
+_la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
+`CABEZA:8` `CABEZA_BAJA:9` `CABEZA_TIPO:10` `cabezaAbre:12` `CABEZA_PIEL:18` `cabezaPide:19` `cabezaPiel:26` `cabezaRasgos:29` `cabezaForma:34` `cabezaPone:47` `cabezaRef:83` `cabezaCierra:85` `cabezaRaices:93` `cabezaDe:99` `CAB_V:100`
+
+## js/juego/gente-trama.js — 10 KB, 99 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
-`TRAMA:10` `tramaPide:11` `TRAMA_V:17` `TRAMA_CLASE:60` `TRAMA_MANO:65` `tramaPone:67`
+`TRAMA:10` `tramaPide:11` `TRAMA_V:17` `TRAMA_CLASE:79` `TRAMA_MANO:84` `tramaPone:86`
 
-## js/juego/trajes.js — 16 KB, 170 líneas
+## js/juego/trajes.js — 17 KB, 170 líneas
 _ropa que corresponde a un nivel del traje (trajes-progreso.js): 1 (el inicial) a 4. El cuerpo sin traje (0) ya_
 `TRAJE:8` `_trajeArchivo:17` `trajeCarga:25` `_trajeEnsancha:41` `_trajePartes:56` `_trajeSobra:62` `TRAJE_REPARTE:75` `_trajePeso:77` `_trajeReparte:82` `_trajeConHueso:99` `_trajeTapado:105` `_trajeCuerpo:113` `trajeOri:130` `trajeHuesos:135` `trajePiezas:140` `trajeEspalda:154` `trajePone:156` `_trajeViste:164`
 
