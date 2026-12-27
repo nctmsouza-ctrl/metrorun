@@ -71,14 +71,14 @@ const HUV=(function(){
     if(!m.K){
       const K=m.K=iniciarPose(crearCuerpo(h.cuerpo));
       vestirArma(K,HUM_ARMA3D[h.arma]||h.arma);trajePone(K,1);K.llevaT=1;
-      scene.add(K.player);m.s=nuevoEstado();m.pos={x:e.x,y:e.y,z:e.z};m.px=e.x;m.pz=e.z;m.n=0;
+      scene.add(K.player);m.s=nuevoEstado();m.pos={x:e.x,y:e.y+(e.air||0),z:e.z};m.px=e.x;m.pz=e.z;m.n=0;
     }
     const K=m.K,s=m.s,p=m.pos,d=Math.hypot(e.x-camera.position.x,e.z-camera.position.z);
     K.player.visible=e.g.visible!==false;
     const ivx=dt>0?(e.x-m.px)/dt:0,ivz=dt>0?(e.z-m.pz)/dt:0;m.px=e.x;m.pz=e.z;
     const k=Math.min(1,10*dt);s.vx+=(clamp(ivx,-9,9)-s.vx)*k;s.vz+=(clamp(ivz,-9,9)-s.vz)*k;
-    // lejos se mueve uno de cada dos cuadros; fuera de la vista y a más de 30 m (donde tampoco se ve su sombra), uno de cada cuatro
-    m.sin=(m.sin||0)+dt;const cada=d>30&&!enVista(e.x,e.y+1,e.z)?4:d>95?2:1;if(m.n++%cada)return;const pasa=Math.min(m.sin,0.1);m.sin=0;
+    // lejos cambia de pose uno de cada dos cuadros (de cada cuatro a más de 160 m, donde mide unos 11 puntos de alto), pero avanza en todos; fuera de la vista y a más de 30 m (donde tampoco se ve su sombra), uno de cada cuatro
+    m.sin=(m.sin||0)+dt;const cada=d>30&&!enVista(e.x,e.y+1,e.z)||d>160?4:d>95?2:1;if(m.n++%cada){const q=K.player.position;q.x+=e.x-p.x;q.y+=e.y+(e.air||0)-p.y;q.z+=e.z-p.z;p.x=e.x;p.y=e.y+(e.air||0);p.z=e.z;return;}const pasa=Math.min(m.sin,d>95?0.2:0.1);m.sin=0;
     s.x=p.x=e.x;s.y=p.y=e.y+(e.air||0);s.z=p.z=e.z;s.onGround=true;s.face=e.g.rotation.y; // misma convención que el jugador: mira hacia (-sen, -cos)
     const hv=Math.hypot(s.vx,s.vz);
     s.sigilo=!!e.agacha;s.camina=hv<2.4&&!e.agacha;
