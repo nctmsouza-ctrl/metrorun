@@ -1309,6 +1309,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       remate:  { dano: 1.6, lado: 0, da: 0.72, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-1.12, 0.5, 0.1, -0.1, 0.06, -0.2] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
     },
     carga: { tarda: 0.7, minimo: 0.3, cae: 0.09, dano: [1.3, 2.8] }, // golpe cargado: s hasta el tope con el tubo (las pesadas, más) · lo mínimo que se levanta · s en caer · daño del mínimo al tope
+    // golpes a dos manos (personajes-dosmanos.js) · z: m del mango donde toma la izquierda, detrás de la derecha · remate: solo en el golpe fuerte · tp: en el brazo derecho, al alzar y al pegar: cuánto cierra hacia el centro, cuánto lleva las manos adelante (para que el otro brazo no tape la cara ni se quiebre) y cuánto estira el codo (rad) · rebota: rad que devuelve el golpe
+    dosManos: { armas: { hacha: { z: 0.17, tp: [[0.4, -0.45, -0.45], [0, 0.42, 0.1]] }, tubo: { z: 0.11, remate: true, tp: [[0.3, -0.35, -0.3], [0.05, 0.25, 0.05]] } }, rebota: 0.3, entra: 0.07, sale: 0.14, estira: 0.05 }, // s en tomarla y en soltarla · m que se perdona antes de soltar
     planta: {          // de pie, apuntando o pegando (personajes-pelea.js). Solo dibujo
       queda: 1.4,      // s que sigue plantado después de apuntar o pegar
       entra: 13, sale: 4, // qué tan rápido se planta y se relaja
@@ -1319,7 +1321,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       pisada: [0.1, 0.022, -0.8], // avanzando apuntando, en cada pisada: rad que cede el tronco · m que baja el arma · parte del vaivén de la cadera que los hombros llevan al revés
       mira: [0.5, 0.26, 0.45], // rad: cuánto baja y ladea la cara hacia la mira de un arma larga · parte de eso que baja, sin ladear, con la pistola
       // la cadera y las piernas siguen al arma: resorte [rapidez, cuánto se pasa: menos es más] · con el arma abajo, qué parte queda de lado, baja e inclina · m que el peso va adelante en la mira · m que descansa en la pierna derecha con el arma abajo · qué parte de la separación de los pies queda
-      acompana: { resorte: [11, 0.55], abajo: [0.35, 0.1, 0.1], adelante: 0.04, descansa: 0.035, pies: 0.5 },
+      respira: { ritmo: 2.1, pecho: 0.035, sube: 0.007, mece: 0.013, gira: 0.03, cansa: 1.3, baja: 2.5 }, // plantado sigue vivo: rad/s · rad que se llena el pecho · m que suben los hombros con la cadera · m y rad que el peso va de un pie al otro · cuánto más respira recién peleado o corrido, y s en calmarse
+      acompana: { resorte: [11, 0.45], abajo: [0.35, 0.1, 0.1], adelante: 0.04, descansa: 0.035, pies: 0.5 },
       paso: 0.14,      // s que demora un pie en acomodarse
       sigue: 0.55,     // en qué parte del paso del primer pie parte el segundo: así los dos terminan junto con el arma
       pies: [[-0.13, -0.2, 0.05], [0.15, 0.17, -0.6]] // izquierdo y derecho: [al lado, atrás (- adelante), giro]
