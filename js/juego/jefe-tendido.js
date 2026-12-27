@@ -353,8 +353,8 @@ function tenSuelta(e,acc){
   if(q&&players.includes(q)&&q.st.hp>0&&!q.st.inmovil){const st=q.st,ry=e.g.rotation.y,pared=a.sup===2&&TEN_N[a.lado],fx=pared?pared[0]:-Math.sin(ry),fz=pared?pared[1]:-Math.cos(ry);Object.assign(st,{agT:0,vx:fx*C.lanza,vz:fz*C.lanza,vy:C.sube,rising:false,zafa:false});st.invuln=Math.max(st.invuln,0.6);}
   a.preso=null;a.presoId=0;if(acc)tenPoner(e,acc);
 }
-// con quién se queda: el más cercano, y prefiere al que ya tenía
-function tenBlanco(e,L){const o=tenOjo(e);let j=null,bd=1e9;for(const q of L){const d=Math.hypot(q.st.x-o.x,q.st.z-o.z,(q.st.y-o.y)*0.5)*(q===e.obj?0.75:1);if(d<bd){bd=d;j=q;}}return j;}
+// con quién se queda (jefPeso)
+function tenBlanco(e,L){const o=tenOjo(e);let j=null,bd=1e9;for(const q of L){const d=jefPeso(e,q,Math.hypot(q.st.x-o.x,q.st.z-o.z,(q.st.y-o.y)*0.5));if(d<bd){bd=d;j=q;}}return j;}
 // ¿desde ese techo, asomado al borde, se lo ve?
 function tenVeDesde(t,st){const p=tenDentro(t,st.x,st.z,2.4);return!tapado(p.x,t.y+TEN_CUERPO*TEN.esc,p.z,st.x,st.y+1.2,st.z);}
 // colgado de la fachada también ataca, si está bien agarrado (lejos del borde y del suelo)
@@ -368,7 +368,7 @@ function tendidoPiensa(e,dt){
   if(!a.furia&&e.hp<e.max*TEN.furia){a.furia=true;tenRecarga(e);} // en la segunda fase se recarga entero
   if(a.huye&&cazCorre(e,dt)||a.linea&&linLleva(e,dt)){if(enemies.includes(e)){tenCuerpo(e);zAnimate(e,dt,a.v);if(!SIN_DIBUJO)dibujarEnemigo(e);}return;} // en su cacería, escapa (caceria.js)
   const L=players.filter(j=>tenSirve(j)&&j.st.x>Z.x0-m&&j.st.x<Z.x1+m&&j.st.z>Z.z0-m&&j.st.z<Z.z1+m);
-  const j=tenBlanco(e,L),st=j&&j.st,d=j?Math.hypot(st.x-a.B.x,st.z-a.B.z):0,cerca=j&&d<TEN.aggro;
+  jefTurno(e,dt);const j=tenBlanco(e,L),st=j&&j.st,d=j?Math.hypot(st.x-a.B.x,st.z-a.B.z):0,cerca=j&&d<TEN.aggro;
   if(TEN_SIGUE[a.acc])TEN_SIGUE[a.acc](e,dt,j);
   else switch(a.acc){
     case"nace":tenAvanzaTramo(e);if(a.t>=a.T){a.arriba=1;tenPoner(e,"anda");}break;

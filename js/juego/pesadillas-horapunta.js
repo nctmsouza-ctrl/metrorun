@@ -63,7 +63,7 @@ function horTrepa(e,C,a,dt){
 PES_ES.horapunta={
   nace(e,a,C){e.hp=e.max=Math.round(CC_.vidaBaseZombi*C.vida*(1+C.porJugador*(jefGente()-1))*(1+CJ_.danoPorNivel*(e.lvl-1)));Object.assign(a,{fase:1,seg:0,caen:false,caenT:4,ladoT:0,grito:false});a.x=[0,7];a.vars={};a.luz=[0,0,0].map(()=>e.max*C.luz);a.sube=new Map();a.noSube=new Map();a.baja=8;a.vete=false;e.leash=C.leash;a.pausa=1;pesPoner(e,"sale");},
   paso(e,C,a,dt){
-    a.fase=Math.max(a.fase,jefFase(e));a.baja-=dt;a.caenT-=dt;a.ladoT-=dt;a.pausa-=dt*(jefRitmo(e,a.fase)-1); // pesPiensa ya descontó dt
+    a.fase=Math.max(a.fase,jefFase(e));jefTurno(e,dt);a.baja-=dt;a.caenT-=dt;a.ladoT-=dt;a.pausa-=dt*(jefRitmo(e,a.fase)-1); // pesPiensa ya descontó dt
     if(a.fase>2&&!a.grito&&horFuria(a)&&(a.acc==="anda"||a.acc==="resaca")){a.grito=true;pesPoner(e,"despierta");}
     else if(!horFuria(a)&&e.hp<e.max*C.furia&&(a.acc==="anda"||a.acc==="resaca")){a.x=[a.x[0],a.x[1]|32];pesPoner(e,"despierta");}
     horTrepa(e,C,a,dt);if(a.acc!=="sale"&&a.acc!=="hunde")pesEstorba(e,C);},
