@@ -777,9 +777,13 @@ _el tono es del edificio: cambia cada 16 m de mapa_
 ## js/mundo/escenas-calle-libres.js — 18 KB, 97 líneas
 `ECA_LIBRES:3`
 
-## js/mundo/escenas-calle.js — 10 KB, 87 líneas
+## js/mundo/calle-caidos.js — 7 KB, 56 líneas
+_marco de una escena: a, a lo largo; b, desde el respaldo hacia el frente; h, alto_
+`caidoMarco:6` `CAIDO_GRIS:10` `caidoTrozos:12` `CAIDO_T:15` `caidosReparte:44`
+
+## js/mundo/escenas-calle.js — 10 KB, 89 líneas
 _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin adornos)_
-`ECALLE:5` `ECA_M:7` `ECA_T:11` `ECA_ORDEN:33` `ecaLibres:35` `escenasCalle:39` `escMete:77` `escDibuja:79`
+`ECALLE:5` `ECA_M:7` `ECA_T:11` `ECA_ORDEN:33` `ecaLibres:35` `escenasCalle:39` `escMete:79` `escDibuja:81`
 
 ## js/mundo/calle-detalle.js — 5 KB, 35 líneas
 _agua empozada: cuatro siluetas de borde irregular y espejo oscuro. Sin relieve propio: three (empaquetar-three_
