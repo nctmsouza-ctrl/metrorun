@@ -362,7 +362,7 @@ function agarreFP(g,id,voc,ver,dt,r,golpe,ap){
     K.pegW=(K.pegW||0)+((ARMAS[id].ranura==="cuerpo"&&golpe>0?1:0)-(K.pegW||0))*(1-Math.exp(-(golpe>0?30:7)*dt));
     if(K.pegW>0.01){Q.X0.set(F.codo[0]-p[0],F.codo[1]-p[1],F.codo[2]-p[2]).sub(v).setLength(L);e.lerp(Q.X0,K.pegW).setLength(L);Q.d.lerp(Q.X0,K.pegW).setLength(L);}
     e.add(v);Q.d.add(e);K.armR.sh.position.copy(Q.d);
-    if(A.c){v.set(A.c[0],A.c[1],A.c[2]).applyQuaternion(g.quaternion).add(_pg.G);const S=K.armL.sh.position;S.set(v.x+F.dL[0],v.y+F.dL[1],v.z+F.dL[2]);
+    if(A.c){v.copy(_apoyoIzq(A,RV.mano,RV,true)).applyQuaternion(g.quaternion).add(_pg.G);const S=K.armL.sh.position;S.set(v.x+F.dL[0],v.y+F.dL[1],v.z+F.dL[2]);
       if(K.qI&&K.qIa===id){Q.wl.copy(K.agI).applyQuaternion(K.qI).multiplyScalar(-1).add(v);e.set(0,L,0).applyQuaternion(K.qI).add(Q.wl);
         // el brazo sigue de largo detrás del antebrazo y sale de cuadro casi estirado: doblado, la manga de arriba quedaba a la vista como un trozo suelto
         v.set(F.dL[0],F.dL[1],F.dL[2]).normalize();e.sub(Q.wl).normalize().lerp(v,lerp(F.sigue,0.9,RV.toma?suave(Math.min(1,RV.toma.fp?RV.mano:RV.pal*4)):0)).normalize();S.copy(Q.wl).addScaledVector(e,1.93*L);}}
