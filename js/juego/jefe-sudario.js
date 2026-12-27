@@ -5,7 +5,7 @@
    mano     recoge el brazo 1 s, agarra a 12 m y arrastra bajo el sudario. Lo suelta un compañero pegándole a los bracitos del pecho, o el atleta saltando
    coro     las máscaras inhalan (el pecho se abre: ahí el daño es ×3) y gritan en abanico: alto, se pasa deslizándose; bajo, saltando
    dedos    los dos brazos barren todo a su alrededor: se salta
-   lágrimas desde la fase 2, el coro llora sobre cada jugador (racimo): separarse. En la fase 3 el coro a veces grita dos veces, una alta y una baja
+   lágrimas desde la fase 2, el coro llora sobre cada jugador (racimo): separarse. En la primera, solo al que está más lejos de lo que alcanza el grito. En la fase 3 el coro a veces grita dos veces, una alta y una baja
    Al volver a salir, desde la fase 2, su niebla quema el suelo (jefe-fases.js).
    Todo se anuncia antes. Las marcas son funciones de ZA: en red cada navegador las repite.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
@@ -153,7 +153,7 @@ function sudElige(e,j,d){
   mete("dedos",st.y<2&&d<SUD.dedos.radio?(d<5?5:2):0);
   mete("mano",ve&&st.y<2.4&&d>SUD.mano.minimo&&d<SUD.mano.llega-0.5?3:0);
   mete("coro",d<SUD.coro.alcance-3?(ve?2.5:0.5):0);
-  mete("llora",a.fase>1&&d<JEF.racimo.alcance-6?1.2+0.5*jefCerca(e,JEF.racimo.alcance).length:0);
+  mete("llora",d<JEF.racimo.alcance-(a.fase>1?6:1)&&(a.fase>1||d>SUD.coro.alcance-3)?1.2+0.5*jefCerca(e,JEF.racimo.alcance).length:0); // en la primera fase, solo al que se queda donde el coro no llega
   if(!L.length)return null;
   let n=simRnd()*L.reduce((s,q)=>s+q[1],0);for(const [k,w] of L)if((n-=w)<=0)return k;
   return L[0][0];

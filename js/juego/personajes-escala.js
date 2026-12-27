@@ -69,25 +69,64 @@ function escalaPone(s,K,dt){
 /* primera persona: las manos de la vista toman los mismos peldaños que ven los demás. Todo se calcula en el mundo y se pasa al marco de la cámara: si uno mira
    para otro lado, las manos se quedan en la escala. El hombro cuelga bajo el ojo y se corre hacia la mano cuando no alcanza */
 const _efV=Array.from({length:4},()=>new THREE.Vector3()),_efQ=[new THREE.Quaternion(),new THREE.Quaternion()];
-// cuánto se aleja el ojo de la escala (m, por eje), para que los peldaños no queden pegados a la cara
-function escalaOjo(o){
-  const E=CUERPO.esc,M=E&&st.trepa!=null&&E.w>0?escalaDe(st):null,k=M?ESC_.fp.ojo*suave(E.w):0;o.x=M?-M.fx*k:0;o.z=M?-M.fz*k:0;return o;
+// lo que se corre el ojo (m, por eje) para que las manos trabajen a la vista: en la escala se aleja, para que los peldaños no queden pegados a la cara; levantando a otro baja y se inclina sobre su pecho
+function manosOjo(o){
+  o.x=o.y=o.z=0;const K=CUERPO,E=K.esc,M=E&&st.trepa!=null&&E.w>0?escalaDe(st):null;
+  if(M){const k=ESC_.fp.ojo*suave(E.w);o.x=-M.fx*k;o.z=-M.fz*k;}
+  else if(K.reW>0&&K.reaU){const G=CONFIG.primera.reanima,C=reaPecho(_efV[3]),p=K.player.position,dx=p.x-C.x,dz=p.z-C.z,d=Math.hypot(dx,dz)||1,w=K.reW;
+    o.x=(C.x+dx/d*G.ojo[0]-IP.x)*w;o.z=(C.z+dz/d*G.ojo[0]-IP.z)*w;o.y=(G.ojo[1]-1.48)*w;}
+  const G=K.reG;if(!M&&G&&G.on){const k=1-(K.reW||0);o.x+=G.x*k;o.z+=G.z*k;} // el cuerpo camina hasta el caído (reaVa) y el ojo va con él: si no, se veía la propia nuca
+  return o;
 }
+const reaPecho=v=>{const {p,face}=CUERPO.reaU;return v.set(p.x-Math.sin(face)*1.1,CUERPO.caeY+TIR_.pecho,p.z-Math.cos(face)*1.1);};
 function escalaFP(ver){
   const K=fpBrazos.K,E=CUERPO.esc,M=ver&&K&&E&&E.w>0?escalaDe(st):null;if(!M)return;
-  const P=M.P,G=ESC_.fp,w=suave(E.w),p=AGARRE.FP.pecho,C=camera.position,rx=Math.cos(M.g),rz=-Math.sin(M.g),L=11*V,qi=_efQ[0].copy(camera.quaternion).invert();
+  const P=M.P,G=ESC_.fp,w=suave(E.w),C=camera.position,rx=Math.cos(M.g),rz=-Math.sin(M.g);
   K.player.visible=true;
   for(const l of [-1,1]){
-    const o=l<0?0:1,A=escalaPaso(st.y,ESC_.mano,o,P,M.n),B=l<0?K.armL:K.armR,q=suave(E.q||0);
+    const o=l<0?0:1,A=escalaPaso(st.y,ESC_.mano,o,P,M.n),q=suave(E.q||0);
     if(A.t>0&&q>0){A.y=lerp(A.y,P.y0+P.paso*(2*Math.round((A.y-P.y0)/P.paso/2-o/2)+o),q);A.aire*=1-q;} // quieto, termina de tomar
     const mundo=(v,ad,la,y)=>v.set(M.fx*ad+rx*l*la,y,M.fz*ad+rz*l*la),hd=-ESC_.palma-0.09*A.aire;
     const W=mundo(_efV[0],hd,ESC_.ancho[0],A.y-ESC_.muneca-(1-w)*G.sube);W.x+=M.x-C.x;W.z+=M.z-C.z;W.y-=C.y;
-    const S=mundo(_efV[1],-G.hombro[2],G.hombro[0],G.hombro[1]),d=_efV[2].copy(W).sub(S),n=d.length(),tope=2*L*0.95;if(n>tope){S.addScaledVector(d,(1-tope/n)*w);W.addScaledVector(d,(tope/n-1)*(1-w));} // al llegar a la escala la mano se estira; adelantar el hombro dejaría a la vista el brazo cortado
-    const h=ragMarco(_efQ[1],mundo(_efV[2],-0.5,0,-0.87),_efV[3].set(-l*M.fx,0,-l*M.fz)).premultiply(qi);
-    for(const v of [W,S]){v.applyQuaternion(qi);v.x-=p[0];v.y-=p[1];v.z-=p[2];}
-    const codo=mundo(_efV[2],-0.2,0.6,-0.75).normalize().applyQuaternion(qi);
-    B.sh.position.copy(S);_brazoIK(null,S,W,h,codo,undefined,1,null,true);_brazoPone(B,1,0);
+    _manoFP(K,l,W,mundo(_efV[1],-G.hombro[2],G.hombro[0],G.hombro[1]),w,mundo(_efV[2],-0.5,0,-0.87),_efV[3].set(-l*M.fx,0,-l*M.fz),M.g);
     MANOS.pide(K,l,A.aire>0.25?"abierta":"rollo",1);
+  }
+}
+
+// una mano de la vista. l: 1 derecha, -1 izquierda · W, S: muñeca y hombro respecto del ojo, en los ejes del mundo · w: cuánto llegó · arriba: contra los dedos · der: contra la palma por lado · g: hacia dónde mira el cuerpo · cy: cuánto cuelga el codo (en el suelo va al lado)
+function _manoFP(K,l,W,S,w,arriba,der,g,cy=-0.75){
+  const p=AGARRE.FP.pecho,B=l<0?K.armL:K.armR,qi=_efQ[0].copy(camera.quaternion).invert(),h=ragMarco(_efQ[1],arriba,der).premultiply(qi),d=_efV[2].copy(W).sub(S),n=d.length(),tope=2*11*V*0.95;
+  if(n>tope){const u=Math.pow(w,8);S.addScaledVector(d,(1-tope/n)*u);W.addScaledVector(d,(tope/n-1)*(1-u));} // al llegar, la mano se estira; adelantar el hombro dejaría a la vista el brazo cortado
+  for(const v of [W,S]){v.applyQuaternion(qi);v.x-=p[0];v.y-=p[1];v.z-=p[2];}
+  const c=Math.cos(g),s=Math.sin(g),codo=_efV[2].set(0.2*s+0.6*l*c,cy,0.2*c-0.6*l*s).normalize().applyQuaternion(qi);
+  B.sh.position.copy(S);_brazoIK(null,S,W,h,codo,undefined,1,null,true);_brazoPone(B,1,0);
+}
+/* primera persona, abatido: el arma se suelta y las dos manos se apoyan en el suelo; al arrastrarse avanzan por turnos con la misma brazada que ven los demás (K.caeF) */
+function caidoFP(ver,hv){
+  const K=fpBrazos.K,E=CUERPO;if(!ver||!K||!(E.caeW>0))return;
+  const G=CONFIG.primera.abatido,w=E.caeW,g=cam.yaw,fx=-Math.sin(g),fz=-Math.cos(g),rx=Math.cos(g),rz=-Math.sin(g),mov=clamp(hv/0.4,0,1),t=performance.now()/1000;
+  K.player.visible=true;
+  for(const l of [-1,1]){
+    const a=E.caeF+(l>0?Math.PI:0),aire=mov*Math.max(0,Math.cos(a)),ad=G.lejos+(l>0?G.dispar:0)*(1-mov)+G.brazada*Math.sin(a)*mov,la=l*(G.ancho+0.03*aire),y=IP.y+G.palma+G.alza*aire+0.004*Math.sin(t*23+l)*(1-mov)-(1-w)*0.3-camera.position.y;
+    const W=_efV[0].set(fx*ad+rx*la,y,fz*ad+rz*la),S=_efV[1].set(-fx*G.hombro[2]+rx*l*G.hombro[0],G.hombro[1],-fz*G.hombro[2]+rz*l*G.hombro[0]);
+    _manoFP(K,l,W,S,w,_efV[2].set(-fx+rx*l*G.dedos,0.12,-fz+rz*l*G.dedos),_efV[3].set(0,l,0),g,G.codo);
+    MANOS.pide(K,l,"abierta",1);
+  }
+}
+
+/* primera persona, levantando a otro: las dos manos en el pecho, una sobre la otra, con el mismo ritmo que ve el resto (tirRitmo).
+   Mientras camina hasta él y se arrodilla la vista se vuelve hacia el pecho; después mira donde quiera, y si se da vuelta las manos salen de la vista */
+function reanimaFP(ver,dt){
+  const K=fpBrazos.K,E=CUERPO;if(!ver||!K)return;if(E.rea)E.reaU={p:E.rea.p,face:E.rea.face};if(!E.reaU)return;
+  const G=CONFIG.primera.reanima,O=camera.position,C=reaPecho(_efV[3]),g=Math.atan2(O.x-C.x,O.z-C.z),d=giroCorto(g-cam.yaw);
+  if(E.rea&&E.reU<1){const k=1-Math.exp(-G.vuelve*dt);cam.yaw+=d*k;cam.pitch+=(G.baja-cam.pitch)*k;}
+  const w=E.reW*(1-suave(clamp((Math.abs(d)-0.35)/0.35,0,1)));if(w<0.02)return;
+  const fx=-Math.sin(g),fz=-Math.cos(g),rx=Math.cos(g),rz=-Math.sin(g),e=TIR_.hunde*tirRitmo()*(E.reP??1),x=C.x-O.x,y=C.y-O.y-e-(1-w)*0.3,z=C.z-O.z;
+  K.player.visible=true;
+  for(const l of [-1,1]){
+    const W=_efV[0].set(x-fx*0.08+rx*l*0.02,y+0.045+G.sobre+(l>0?0.03:0),z-fz*0.08+rz*l*0.02),S=_efV[1].set(rx*l*G.hombro[0]-fx*G.hombro[2],G.hombro[1],rz*l*G.hombro[0]-fz*G.hombro[2]);
+    _manoFP(K,l,W,S,w,_efV[2].set(-fx+rx*l*0.2,0.12,-fz+rz*l*0.2),_efV[3].set(0,l,0),g,G.codo);
+    MANOS.pide(K,l,l>0?"entre":"palma",1);
   }
 }
 
