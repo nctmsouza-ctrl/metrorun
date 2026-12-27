@@ -5,9 +5,9 @@
 "use strict";
 /* avisos: [1, golpe, fuerte, duración, momento en que pega] · [2, qué tiene en alto: 0 nada, 1 un lanzable, 2 un golpe cargado] · [3, duración] lanzó ·
    [4, duración, quedaba bala] recarga (cuándo parte y cuándo se corta lo dice s.recT, de red-comun.js) · [6, qué] se cura · [7] dejó de curarse · [8, principal, secundaria, cuerpo] lo que lleva ·
-   [9, x, y, z, cómo] apoyó la mano en algo que se usa (manoCod) · [10] la sacó. Tiempos en centésimas de s */
+   [9, x, y, z, cómo] apoyó la mano en algo que se usa (manoCod) · [10] la sacó · [11, gesto] usó una habilidad (habilidades-gesto.js). Tiempos en centésimas de s */
 const GR_GOLPES=Object.keys(PEG),GR_ARMAS=Object.keys(ARMAS),GR_CURA=["medkit","antidoto","venda"],GR_LLEVA=10; // s entre avisos de lo que lleva, para quien entró después
-const GRY={golpeT:0,rec:null,recT:0,arriba:0,ges:"",gesT:0,lleva:"",cuando:0,mano:null}; // lo último que avisé
+const GRY={golpeT:0,rec:null,recT:0,arriba:0,ges:"",gesT:0,lleva:"",cuando:0,mano:null,hab:-1}; // lo último que avisé
 const GR_MANO=["palma","manilla","boton","cosa"];
 // el punto que toca la mano, en cm desde sus pies, y en un solo número con qué mano y hacia dónde mira la superficie (48 rumbos, 5 alturas)
 function manoCod(tipo,p,n,c){
@@ -36,6 +36,7 @@ function gestosAdjunta(m){
     else if(Y.mano&&(Y.mano.suelta||CUERPO.toca!==Y.mano)){Y.mano=null;L.push([10]);}}
   const b=enMano(),l=ACC_R.map(r=>GR_ARMAS.indexOf(b?.ranura(r))+1),c=l.join();
   if(c!==Y.lleva||ahora-Y.cuando>GR_LLEVA){Y.lleva=c;Y.cuando=ahora;L.push([8,...l]);}
+  if(Y.hab>=0){L.push([11,Y.hab]);Y.hab=-1;}
   if(L.length)m.k=L;
 }
 
@@ -53,6 +54,7 @@ function gestoEmpieza(o,H,a){
   else if(que===7)K.ges.id="";
   else if(que===9&&w>=0){const q=manoDecod(a,o.s);H.mano=true;if(q.tipo==="cosa")tocaCosa(K,q.p.x,q.p.y,q.p.z);else tocaApoya(K,q.p,q.n,q.tipo,()=>H.mano);}
   else if(que===10)H.mano=false;
+  else if(que===11)habGestoParte(K,HAG_IDS[x]);
   else if(que===8){const L=K.lleva||(K.lleva={});ACC_R.forEach((r,i)=>{const id=GR_ARMAS[a[i+1]-1];L[r]=id&&ARMAS[id].ranura===r?id:null;});}
 }
 // cada cuadro, antes de animar su cuerpo. t: el momento de él que se está dibujando

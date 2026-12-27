@@ -53,18 +53,21 @@ function avzNo(r){
     toast("FALTAN "+[f&&f+(f>1?" FUSIBLES EN LA AZOTEA":" FUSIBLE EN LA AZOTEA"),b&&b+(b>1?" BATERÍAS":" BATERÍA")].filter(Boolean).join(" Y "),"#ffb347",true);}
   else toast(AVZ_NO[r],"#ffb347",true);
 }
+const avzDejo=()=>{toast(st.pm?"LA BATERÍA QUEDÓ ARRIBA, EN LA ENTRADA":"BATERÍA EN EL SUELO","#e8dcc0",true);sfx("clava");};
 // E sin nada cerca: suelta la batería (la llama doUse)
 function avanzadaSoltar(){
   if(!AVZ.on)return false;
   if(enRed){if(!AVZ.a.cargas.has(0))return false;misionPide("torre","deja");return true;}
   if(!avanzadaSuelta(AVZ.a,players[0]))return false;
-  toast("BATERÍA EN EL SUELO","#e8dcc0",true);sfx("clava");return true;
+  avzDejo();return true;
 }
 const avanzadaKilos=()=>AVZ.on&&AVZ.a.cargas.has(0)?AVZ.C.bateriaPeso:0;
-function avzPisosFaltan(){return AVZ.C.baterias.filter(q=>!AVZ.a.hechos[q.id]).map(q=>AVZ.a.escondites[q.id].piso);}
+// en qué pisos están las que faltan, donde estén ahora; la que alguien lleva no se busca
+function avzPisosFaltan(){return AVZ.C.baterias.map(q=>avzBateria(AVZ.a,q)).filter(Boolean).map(p=>p.piso);}
+const avzPisoVe=k=>k?"PISO "+k:"PLANTA BAJA",avzPisosVe=p=>p.every(k=>k)?"PISO "+p.join(" Y "):p.map(avzPisoVe).join(" Y ");
 function avzBitacora(){
   const p=avzPisosFaltan();AVZ.a.leida=true;if(enRed)misionPide("torre","bitacora");
-  radio("BITÁCORA · BATERÍAS EN "+p.map(k=>"PISO "+k).join(" Y "),(AVZ.C.bitacoraTexto||"Los residentes se fueron en helicóptero y nos dejaron abajo. Las baterías: ")+AVZ.C.baterias.filter(q=>!AVZ.a.hechos[q.id]).map(q=>{const e=AVZ.a.escondites[q.id];return "la del piso "+e.piso+" "+e.pista;}).join("; ")+".","#ffe2a0","BITÁCORA");avanzadasGuardar();
+  radio("BITÁCORA · BATERÍAS EN "+p.map(avzPisoVe).join(" Y "),(AVZ.C.bitacoraTexto||"Los residentes se fueron en helicóptero y nos dejaron abajo. Las baterías: ")+AVZ.C.baterias.map(q=>avzBateria(AVZ.a,q)).filter(Boolean).map(e=>e.pista?"la del piso "+e.piso+" "+e.pista:"la que ya sacaron, "+(e.piso?"en el piso "+e.piso:"abajo")).join("; ")+".","#ffe2a0","BITÁCORA");avanzadasGuardar();
 }
 function avzBotiquin(){
   const b=enMano(),L=b?darBotin(b,AVZ.C.botiquin.da):[];
@@ -211,7 +214,7 @@ function avzPanel(){
   const f=avzHechos(a,C.fusibles),b=avzHechos(a,C.baterias),z=AVZ.oido,quieta=a.arranque>0&&avzRotos(a)>C.rotosMax;
   wT(avzTit,C.nombre+(a.arranque>0?" · VUELVE LA CORRIENTE":a.fase?" · DESPIERTA":" · SIN CORRIENTE"));
   wT(avzFila.arriba,f===C.fusibles.length?"LISTO":f+" / "+C.fusibles.length+" FUSIBLES");
-  wT(avzFila.adentro,b===C.baterias.length?avzLista(a)?a.arranque>0?"LISTO":"TIRA LA PALANCA":"LISTO":b+" / "+C.baterias.length+(a.leida?" BATERÍAS · PISO "+avzPisosFaltan().join(" Y "):" BATERÍAS · LEE LA BITÁCORA"));
+  wT(avzFila.adentro,b===C.baterias.length?avzLista(a)?a.arranque>0?"LISTO":"TIRA LA PALANCA":"LISTO":b+" / "+C.baterias.length+(!avzPisosFaltan().length?" BATERÍAS · YA LA LLEVAN":a.leida?" BATERÍAS · "+avzPisosVe(avzPisosFaltan()):" BATERÍAS · LEE LA BITÁCORA"));
   wT(avzFila.afuera,a.accesos.map(c=>c.q.nombre+" "+(c.vida>0?Math.ceil(c.vida)+"%":"ABIERTO")).join(" · "));
   wS(avzBar,"width",pct(a.arranque/C.arranque*100));
   wT(avzNota,quieta?"SE DETUVO · CIERRA UN ACCESO":a.arranque>0?"AGUANTA "+Math.ceil(C.arranque-a.arranque)+" S":a.cargas.has(0)?"LLEVAS UNA BATERÍA AL TABLERO · E PARA SOLTARLA":z>0.72?"ZUMBIDO MUY FUERTE · ESTÁ AQUÍ":z>0.4?"ZUMBIDO FUERTE":z>0?"ZUMBIDO LEJANO EN ESTE PISO":"");
@@ -255,7 +258,7 @@ function avzContar(L){
     else if(e.t==="encendida"){avzBajo("zumbido",C.tablero,90,2);avzBajo("clang",C.tablero,90);AVZ.luz=0;guarda=true;}
     else if(e.t==="jefe"){[0,520,1040].forEach(q=>audLuego(()=>avzGolpe(avzPorDonde(C)),q)); /* golpea tres veces antes de entrar (lo cuenta Rubén) */radio("ALGO ENORME VIENE "+(C.jefeViene||"POR EL SUR"),(AVZ.a.fase===2?"Volvió la luz. Y":"Todo ese ruido lo despertó:")+" algo enorme viene "+(C.jefeViene||"por el sur").toLowerCase()+". No le disparen al escudo.","#ff5060");}
     else if(e.t==="voto"||e.t==="luz"||e.t==="enfermeria"){if(luzSuceso(e))guarda=true;}
-    else if(e.t==="retira")toast("SE FUE · VUELVE, IGUAL DE HERIDO, CUANDO SE ACERQUEN","#e8dcc0",true);
+    else if(e.t==="retira")toast("SE FUE · VA A VOLVER IGUAL DE HERIDO","#e8dcc0",true);
     else if(e.t==="vuelve")radio("VOLVIÓ EL ARIETE","Volvió. Viene igual de herido que cuando lo dejaron.","#ff5060");
     else if(e.t==="balas"){const b=enMano(),[id,q]=b?jefeSuelta(b,C):[];if(id&&!st.inmovil&&Math.hypot(st.x-C.x,st.z-C.z)<C.radio){const n=b.add(id,q);if(n){recogido([MUNI[id].nombre+" ×"+n]);sfx("recoge");radio("LE CAYÓ MUNICIÓN","Se le cayeron los cargadores de los que ya lo enfrentaron. Son tuyos.","#83ffd7");}}}
     else if(e.t==="derrota"){radio("SE FUE EL ARIETE, HERIDO","Se fue. Ahora denle corriente a la Torre y es de ustedes.","#83ffd7");guarda=true;}

@@ -96,6 +96,13 @@ const path = require("path"), { chromium } = require("playwright");
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0); const h0 = K.hips.getWorldPosition(v1).y; s.onGround = false; s.vy = P.jumpVel; let hondo = 0, piso = 9, lejos = 0; for (let i = 0; i < 48; i++) { s.vy -= P.gravity * dt; s.y += s.vy * dt; paso(K, s, 0); hondo = Math.max(hondo, h0 - K.hips.getWorldPosition(v1).y); piso = Math.min(piso, ...pies(K).map(c => c[1])); if (i > 36) lejos = Math.max(lejos, Math.abs(K.rig.position.y + K.flipG.position.y)); }
         D[voc] = [r2(hondo), r2(piso), r2(lejos)]; if (!(hondo > 0.08 && piso > 0.03 && lejos < 0.01)) mal++; S.remove(K.player); }
       ok("salto.conImpulso", !mal, D); }
+    { const D = {}; let mal = 0; // habilidades: el cuerpo hace el gesto y vuelve; la mano llega a donde dice, sin saltos, el cañón no se entierra y las botas no se mueven
+      const G = CONFIG.habGestos, ids = Object.values(G.de).flat().filter(Boolean); for (const id of ids) if (!G.gestos[id] && id !== "pincha") { mal++; D[id] = "no existe"; }
+      for (const voc of VOC) for (const id of new Set(G.de[voc].filter(q => G.gestos[q]))) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0); const pie = K.legL.an.getWorldPosition(new THREE.Vector3()).clone(), h0 = K.head.getWorldPosition(v1).clone();
+        const a = K.armL.wr.getWorldPosition(new THREE.Vector3()).clone(), de = a.clone(); let lejos = 0, salto = 0, patina = 0, boca = 9, mueve = 0; habGestoParte(K, id); const n = Math.ceil((G.gestos[id].dura + 0.5) / dt);
+        for (let i = 0; i < n; i++) { paso(K, s, 0); K.player.updateMatrixWorld(true); const m = K.armL.wr.getWorldPosition(v1); lejos = Math.max(lejos, m.distanceTo(de)); salto = Math.max(salto, m.distanceTo(a) / dt); a.copy(m); mueve = Math.max(mueve, K.head.getWorldPosition(v2).distanceTo(h0)); patina = Math.max(patina, K.legL.an.getWorldPosition(v2).distanceTo(pie)); boca = Math.min(boca, K.armaG.localToWorld(v2.set(0, 0, -ARMAS3D.INFO.fusil.boca)).y); }
+        D[voc + "." + id] = [r2(lejos), r2(salto), r2(mueve), r2(patina), r2(boca)]; if (!(lejos > 0.2 && salto < 17 && mueve > 0.04 && patina < 0.12 && boca > 0 && !K.hag && a.distanceTo(de) < 0.08 && !(K.hagTrae && K.hagTrae.visible))) { mal++; D[voc + "." + id].push("MAL"); } S.remove(K.player); }
+      ok("habilidades.cuerpoEntero", !mal, D); }
     return R;
   });
   let mal = errs.length; for (const k in r) { console.log(r[k][0] ? "✔" : "✗", "acciones." + k, JSON.stringify(r[k][1])); if (!r[k][0]) mal++; } if (errs.length) console.log([...new Set(errs)].join("\n"));

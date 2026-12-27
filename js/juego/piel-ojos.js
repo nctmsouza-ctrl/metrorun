@@ -96,7 +96,8 @@ void ojGente(inout vec3 c,inout float ru,inout vec3 n,vec3 p,vec3 pn,mat3 M,vec3
 }
 `;})();
 // lo que cambia de una persona a otra. Sin id (manos, vocaciones con gafas) no hay ojos: tamaño 0
-function ojosDe(id){const C=CONFIG.ojos.gente[id];if(!C)return null;const c=ojosRgb(C),p=ojosRgb(OJOS_TABLA.piel[id]);return {ojT:OJOS.reloj,ojI:{value:c},ojP:{value:p}};}
+function ojosDe(id){const C=CONFIG.ojos.gente[id];if(!C)return null;const c=ojosRgb(C),p=ojosRgb(OJOS_TABLA.piel[id]),l=c.x*0.3+c.y*0.59+c.z*0.11,k=clamp((l-0.2)/0.12,0,1);c.lerp(new THREE.Vector3(l*1.06,l,l*0.92),0.45*k).multiplyScalar(1-0.36*k); // un iris claro es gris con algo de color: a color pleno parecía de vidrio
+ return {ojT:OJOS.reloj,ojI:{value:c},ojP:{value:p}};}
 // antes de dibujar la malla m del cuerpo K le dice a la tarjeta si tiene los ojos cerrados. Después lo borra: Three usa esa matriz para saber dónde cae un disparo
 function ojosMalla(m,K){
   const antes=m.onBeforeRender,luego=m.onAfterRender,s=K.ojS??(K.ojS=Math.random());let c=0,t0=0,sr=0;
