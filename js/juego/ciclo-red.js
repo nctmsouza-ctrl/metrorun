@@ -119,7 +119,7 @@ function cicloSuceso(e){
     ciclo.aire=nuevoAire();st.en=enMax();
     if(red.duelo)return; // vuelve ahí mismo, no a PM-01
     ciclo.fuera=false;
-    toast(ciclo.bolsa?"TU MOCHILA QUEDÓ ARRIBA · BUSCA LA LUZ ROJA":"DE VUELTA EN PM-01","#ffb347",!!ciclo.bolsa);
+    perdidaVuelve();
   }
   else if(e.t==="compresor")compresorListo(e.id);
   else if(e.t==="guarda")addXP(e.xp);
