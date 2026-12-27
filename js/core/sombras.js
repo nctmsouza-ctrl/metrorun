@@ -9,7 +9,7 @@ function sombrasFijas(){
   if(SOMBRAS.nb===BATM.length&&SOMBRAS.na===ALODM.length)return;
   for(const m of SOMBRAS.fijas)m.castShadow=true;
   SOMBRAS.nb=BATM.length;SOMBRAS.na=ALODM.length;SOMBRAS.clave="";
-  SOMBRAS.fijas=[...BATM,...ALODM].filter(m=>m.castShadow&&!/^@tv/.test(m.userData.ch||""));
+  for(const m of SOMBRAS.fijas)m.cvFija=false;SOMBRAS.fijas=[...BATM,...ALODM].filter(m=>m.castShadow&&!/^@tv/.test(m.userData.ch||""));for(const m of SOMBRAS.fijas)m.cvFija=true; // el dibujo de cada cuadro no las recorre
 }
 // la de lejos: cubre CONFIG.mundo.sombraLejos.lado m a cada lado; se rehace al andar o cuando avanza el sol, nunca en el mismo cuadro que la fina
 const LEJOS={clave:"",mapa:null};
@@ -21,13 +21,14 @@ function sombraLejosToca(){const c=CONFIG.mundo.sombraLejos.cada,x=Math.round(su
 function sombraFuera(){
   const L=[],c=sunL.shadow.camera,m=sunL.position,t=sunTarget.position;let fx=t.x-m.x,fy=t.y-m.y,fz=t.z-m.z;const l=Math.hypot(fx,fy,fz)||1;fx/=l;fy/=l;fz/=l;
   for(const e of enemies){const r=4+3*(e.h||2);if(!e.g||r>20)continue; // los jefes grandes, siempre
-    const x=e.x-t.x,y=e.y-t.y,z=e.z-t.z,k=x*fx+y*fy+z*fz; // lo que se aparta de la línea del sol: el cuadro mide c.right a cada lado y su esquina queda a 1,42 veces eso
+    const x=e.x-t.x,y=e.y+(e.air||0)-t.y,z=e.z-t.z,k=x*fx+y*fy+z*fz; // lo que se aparta de la línea del sol: el cuadro mide c.right a cada lado y su esquina queda a 1,42 veces eso
     if(Math.hypot(x-k*fx,y-k*fy,z-k*fz)>c.right*1.4143+r)for(const g of [e.g,e.zm?.K?.player])if(g&&g.visible){g.visible=false;L.push(g);}} // el cuerpo de la gente va aparte (humanos-vista.js)
   return L;
 }
 if(!SIN_DIBUJO){
   const dibuja=renderer.shadowMap.render,pon=si=>{for(const m of SOMBRAS.fijas)m.castShadow=si;};
-  renderer.shadowMap.render=function(luces,esc,cam){
+  renderer.shadowMap.render=function(luces,esc,cam){const yo=this,a=arguments;return esc===scene?eslCon("entera",()=>sombra.apply(yo,a)):sombra.apply(yo,a);};
+  function sombra(luces,esc,cam){
     if(esc!==scene||!this.enabled||!luces.length)return dibuja.call(this,luces,esc,cam);
     luces=luces.filter(l=>l!==sunF);sombrasFijas();let rehizo=false;
     const lejos=()=>{const k=sombraLejosToca();if(!sunF.castShadow||k===LEJOS.clave||rehizo&&sunF.shadow.map)return;LEJOS.clave=k;const [x,z]=k.split(",").map(Number),mueve=[],L=CONFIG.mundo.sombraLejos.lado,F=new Set(SOMBRAS.fijas);
@@ -51,8 +52,8 @@ if(!SIN_DIBUJO){
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER,de(SOMBRAS.mapa));
       gl.blitFramebuffer(0,0,lado,lado,0,0,lado,lado,gl.DEPTH_BUFFER_BIT,gl.NEAREST);
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER,de(s.map));};
-    const fuera=sombraFuera();
-    try{dibuja.call(this,luces,esc,cam);}finally{renderer.clear=limpia;for(const g of fuera)g.visible=true;}
+    let fuera=[];
+    try{fuera=sombraFuera();eslCon("sombra",()=>dibuja.call(this,luces,esc,cam));}finally{renderer.clear=limpia;for(const g of fuera)g.visible=true;}
   };
   // lo que está en CAPA_SOMBRA (tu cuerpo entero en primera persona) hace sombra aunque la cámara no lo dibuje
   const todas=renderer.shadowMap.render;

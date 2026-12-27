@@ -47,7 +47,10 @@ window.metroZonas=function(K){
     piso(58.9,-79.6,62.1,-74.8,0x3b3f3e,0x8a7328,"goma");
     pieza("sacos",56.6,F,-80.2,.35,[1.9,.6,.7]);pieza("sacos",56.8,F,-74.4,-.3,[1.9,.6,.7]);
     pieza("lockers",61.75,F,-83.4,-Q,[.7,2.2,3.1]);pieza("banca",60,F,-83.4,Q,[.45,.5,2]);pieza("filtros",61.8,F,-73.4,-Q,[.6,1.7,1.2]);
-    luz(59,F+3.6,-77.8,0xf1ead8,1.35,20);
+    luz(59,F+3.6,-77.8,0xffc98f,1.8,20);
+    // las reservas, a la vista del que llega: aquí solo la tarima; lo guardado se pone encima según el alijo (recibe-vista.js)
+    for(let i=0;i<5;i++){caja2(50.5,F,-70.52+i*.16,56.9,F+.03,-70.4+i*.16,"liso",i%2?0x6e5a3e:0x7a6446,{rough:.95});}
+    choque(50.5,F,-70.52,56.9,F+1.1,-69.76);letrero("RESERVAS",53.7,-70.9,"#c79a3c",1.9);
   }
   /* ---- mando: la radio, Rubén, la mesa del mapa y las credenciales de la cuadrilla (intro-cuadrilla.js) ---- */
   function mando(){
