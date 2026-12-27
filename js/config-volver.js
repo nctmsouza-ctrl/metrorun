@@ -20,10 +20,13 @@ CONFIG.volver={
   torre:{baliza:[-37,32.4,47],palo:4.5,halo:14,late:2.6,fuerza:0.95,vidrio:0.9,cerca:45},
   // la animita de la escalera (js/juego/animita-vista.js): [x, y de la repisa, z, giro del muro] · tamaño · a cuántos m se agrega la vela nueva
   animita:{sitio:[65.225,-2.95,-62.45,1.772],talla:1.22,lejos:14},
-  // el portón de la escalera (js/juego/porton-vista.js): faroles [[x, y, z], giro del muro, suelo] · postes en el prado [x, z, giro] · el cartón por dentro y lo que mide su flecha · la placa por fuera · la lámpara del dintel · guardia: la silla [x, y, z, giro], el farol bajo el techito, y sobre los sacos la radio y el tazón
+  // la hilera de ampolletas (js/juego/guirnalda-vista.js): nudos [x, z, alto del poste] o, si cuelga de algo, [x, z, , y] · cuánto cae el cable · ampolletas por tramo · tamaño del halo · suelo: [x, z, radio, fuerza, desde qué parte de la hilera prendida se alumbra]
+  guirnalda:{nudos:[[66.7,-57.05,0,0.05],[66.724,-49.907,2.35],[66.75,-43.7,2.35],[66.660,-37.371,2.45],[64.505,-32.599,2.55],[62.407,-27.725,2.65]],cae:0.28,por:5,halo:1.15,
+    suelo:[[68.6,-53.6,3.6,1.3,0.08],[68.6,-47,3.6,0.8,0.28],[68.6,-40.6,3.6,0.9,0.48],[68.4,-35,3.8,1.7,0.68],[66.4,-30.4,3.8,1.7,0.88]]},
+  // el portón de la escalera (js/juego/porton-vista.js): faroles [[x, y, z], giro del muro, suelo] · postes en el prado [x, z, giro, m hacia adelante que cae su luz] · el cartón por dentro y lo que mide su flecha · la placa por fuera · la lámpara del dintel · guardia: la silla [x, y, z, giro], el farol bajo el techito, y sobre los sacos la radio y el tazón
   porton:{
     faroles:[[[66.42,-0.5,-58.35],Math.PI],[[68.55,-2.32,-62.5],-1.338,-3.85],[[67.35,-3.75,-67.55],-1.338,-5.35]],
-    postes:[[66.75,-49.95,2.6],[66.7,-37.4,2.2]],
+    postes:[[66.75,-49.95,2.6,0.8],[66.7,-37.4,2.2,2.4],[64.55,-32.62,2,2.2],[62.45,-27.75,2.1,2.4]],
     carton:{sitio:[66.38,-1.1,-58.39],ancho:0.8,flecha:0.46}, placa:[66.36,-0.62,-58.245], lampara:{sitio:[67.9,0.32,-57.98],suelo:-2.3,halo:1.7,piso:4},
     guardia:{silla:[66.52,-2.33,-57.8,0.12],farol:[66.2,-0.42,-57.62],radio:[66.5,-1.62,-57.36,0.12],tazon:[66.74,-1.62,-57.12]}
   },
