@@ -66,7 +66,7 @@ function fachadasArma(){
   const N=T.length/16,m=FACH.m=new THREE.BatchedMesh(N,nv,ni,loteMaterial(MATB.PZ_MET)),id={};
   for(const k in formas)id[k]=formas[k].map(G=>{const q=new THREE.BufferGeometry();for(const [n,a,s] of [["position",G.p,3],["normal",G.n,3],["uv",G.u,2],["color",G.c,3]])q.setAttribute(n,new THREE.Float32BufferAttribute(a,s));q.setIndex(G.i);return m.addGeometry(q);});
   const M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(0,0,0,"YXZ"),p=new THREE.Vector3(),s=new THREE.Vector3(),col=new THREE.Color();
-  for(let i=0;i<T.length;i+=16){const c=T[i],k=FACH_K[c],x=num(i+1,4)/100-500,z=num(i+5,4)/100-600,y=num(i+9,3)/100-5,g=num(i+12,2)/1295*6.28319,l=num(i+14,2)/10,te=FACH_TECHO.includes(c);
+  for(let i=0;i<T.length;i+=16){const c=T[i],k=FACH_K[c],x=num(i+1,4)/100-500,z=num(i+5,4)/100-600,y=num(i+9,3)/100-5,g=num(i+12,2)/1295*6.28319,l=num(i+14,2)/10,te=FACH_TECHO.includes(c);if(c!=="b"&&!te&&marqTapa(x,y,z))continue;
     let v=R()*id[k].length|0,sx=1,sy=1,lad=0;if(k==="bajada"){const H=[3,4.5,7,11];v=0;for(let j=1;j<4;j++)if(Math.abs(H[j]-l)<Math.abs(H[v]-l))v=j;sy=l/H[v];}else if(k==="cable")sx=l*(R()<0.5?-1:1);else if(k==="antena")lad=(R()-0.5)*(R()<0.25?0.5:0.1);else if(k==="clima"||k==="farol"||k==="rejilla")lad=R()<0.2?(R()-0.5)*0.16:0;
     if(sx<0){sx=-sx;} // sin espejar: dejaría las caras al revés
     const j=m.addInstance(id[k][v]),giro=te?g+(R()*4|0)*1.5708+(k==="estanque"||k==="motor"?0:R()):g;m.setMatrixAt(j,M.compose(p.set(x,y,z),q.setFromEuler(e.set(0,giro,lad)),s.set(sx,sy,1)));

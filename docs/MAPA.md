@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 176 KB, 1588 líneas
+## js/config.js — 176 KB, 1589 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -773,6 +773,10 @@ _caja; sin: caras que no se ven ("zyx" en minúscula la de atrás, en mayúscula
 ## js/mundo/remates.js — 3 KB, 32 líneas
 _el tono es del edificio: cambia cada 16 m de mapa_
 `rematesArma:4`
+
+## js/mundo/marquesinas.js — 6 KB, 54 líneas
+_tramos: {x,z,y,g,l,d,b}: centro en el muro, alto de abajo, giro, largo, vuelo y azar del edificio_
+`MARQ:5` `marquesinas:7` `marqCabe:18` `marqChoca:19` `MARQ_GRIS:24` `marqLosa:25` `marqZinc:44`
 
 ## js/mundo/escenas-calle-libres.js — 18 KB, 97 líneas
 `ECA_LIBRES:3`
