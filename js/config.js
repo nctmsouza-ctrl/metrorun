@@ -753,8 +753,8 @@ const CONFIG = {
     // cuerpo a cuerpo: golpe = s hasta que el golpe llega
     machete:   { nombre: "Machete", corto: "MACHETE", ranura: "cuerpo", serie: ["derecha", "reves", "derecha", "reves", "remate"], dano: 24, cad: 0.36, alcance: 2, golpe: 0.1, empuje: 3, aturde: 0.2, ruido: 5, peso: 0.6 },
     hacha:     { nombre: "Hacha de bombero", corto: "HACHA", ranura: "cuerpo", serie: ["derecha", "remate"], dano: 58, danoDuelo: 52, cad: 0.95, alcance: 2.2, golpe: 0.33, empuje: 8, aturde: 0.45, ruido: 10, peso: 2.7 },
-    revolver:  { nombre: "Revólver .38", corto: "REVÓLVER", ranura: "secundaria", mun: "b38", cap: 6, modo: "uno", recarga: 0.42, pasos: [0, 0.16], dano: 38, danoDuelo: 30, cad: 0.3, disp: 0.016, apunta: 0.003, mov: 0.008, alcance: 45, empuje: 6, aturde: 0.2, ruido: 55, peso: 0.9 },
-    carabina:  { nombre: "Carabina semiautomática .22", corto: "CARABINA .22", ranura: "principal", mun: "b22", cap: 10, modo: "cargador", recarga: 1.5, pasos: [0.2, 0.86, 1.2], dano: 14, danoDuelo: 11, cad: 0.13, disp: 0.02, apunta: 0.002, mov: 0.02, alcance: 65, empuje: 2, ruido: 15, peso: 2.3 },
+    revolver:  { nombre: "Revólver .38", corto: "REVÓLVER", ranura: "secundaria", mun: "b38", cap: 6, modo: "uno", recarga: 0.42, pasos: [0, 0.16], dano: 38, danoDuelo: 30, cad: 0.3, disp: 0.016, apunta: 0.003, mov: 0.008, alcance: 45, empuje: 6, aturde: 0.2, ruido: 55, peso: 0.9, contraJefe: 1.35 },
+    carabina:  { nombre: "Carabina semiautomática .22", corto: "CARABINA .22", ranura: "principal", mun: "b22", cap: 10, modo: "cargador", recarga: 1.5, pasos: [0.2, 0.86, 1.2], dano: 14, danoDuelo: 11, cad: 0.13, disp: 0.02, apunta: 0.002, mov: 0.02, alcance: 65, empuje: 2, ruido: 15, peso: 2.3, contraJefe: 1.25 },
     ballesta:  { nombre: "Ballesta de caza", corto: "BALLESTA", ranura: "principal", mun: "virotes", cap: 1, modo: "solo", recarga: 2.6, pasos: [0.2, 1.9, 2.3], dano: 125, danoDuelo: 92, cad: 0.3, disp: 0.03, apunta: 0.001, mov: 0.08, vel: 72, caida: 6, alcance: 85, empuje: 9, aturde: 0.4, ruido: 4, peso: 3.3, recupera: 0.7, contraJefe: 1.7, voc: ["atleta"] },
     // lanzables: lleva = cuántos caben en la mochila | vel y caida: el vuelo | zona: lo que dejan donde caen (ver "efectos")
     molotov:   { nombre: "Molotov", corto: "MOLOTOV", ranura: "lanzable", lanza: true, lleva: 4, dano: 8, cad: 0.75, golpe: 0.24, vel: 17, caida: 13, alcance: 26, empuje: 2, ruido: 30, peso: 0.5, zona: "fuego", afin: ["grafitera", "cantante"], duraAfin: 1.5 },
@@ -1034,7 +1034,7 @@ const CONFIG = {
       palanca: 8,                  // letras de la secuencia final
       olaNivel: 3, olaTipos: ["apretados", "atrasado", "manoteo"],
       arranque: 40,        // s que tarda en volver la corriente; se detiene con dos accesos abiertos
-      jefeSolo: 0.6, jefeBalas: 5, jefeCargadores: 3, // vida del Ariete si se juega solo (de a dos o más, entera) · lo que suelta en cada cambio de fase y cada vez que vuelve, en veces lo que deja una criatura, y como mínimo estos cargadores del arma principal
+      jefeSolo: 0.55, jefeBalas: 5, jefeCargadores: 3, // vida del Ariete si se juega solo (de a dos o más, entera) · lo que suelta en cada cambio de fase y cada vez que vuelve, en veces lo que deja una criatura, y como mínimo estos cargadores del arma principal
       luzGana: 6.5,              // luz blanca de la sala del generador cuando vuelve la corriente
       arranqueOla: 17, arranqueGolpe: 1.7, // mientras vuelve la corriente: s entre oleadas, y cuánto más rápido ceden los accesos
       rotosMax: 1,
@@ -1045,7 +1045,7 @@ const CONFIG = {
 
   /* ---- El Ariete, jefe de la Torre (js/juego/jefe-ariete.js). Segundos, metros y radianes; los daños son a nivel 1 y suben con él ---- */
   jefeAriete: { nombre: "EL ARIETE", zona: 78, vuelve: 62, despeja: 34, olvido: 20, nivelMin: 3, // sin nadie a "zona" por "olvido" s, se retira
-    vida: 6500, vidaPorJugador: 0.75, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
+    vida: 7200, vidaPorJugador: 0.75, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
     frente: 0.61, dano: { frente: 0.15, visor: 3, tanque: 3, rota: 1.5, fuego: 0.5, cuerpo: 0.8 }, duro: 0.8, // duro: cuánto entra de cada golpe cuando pierde la piel (última fase) · mitad del cono blindado · cuánto entra según dónde le den
     fases: [0.66, 0.33], media: 1.08, furia: 1.15, sinTanques: 0.75, vel: 3.4, giro: 2.2, terco: 2.5, entra: 3.2, ruge: 1.6, tambalea: 2, recupera: 0.65, arranque: 4.5, // arranque: m/s² al echarse a andar
     tras: { martinete: 1, piston: 0.8, carga: 0.9, barrido: 0.9, vuela: 1.2, sostiene: 0.8, agarre: 0.75, cornea: 1, remata: 1.1, rieles: 0.8, puertas: 1 }, // s que queda expuesto después de cada ataque (el resto: recupera)
