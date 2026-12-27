@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 179 KB, 1601 líneas
+## js/config.js — 179 KB, 1603 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1157,9 +1157,9 @@ _llamarada: dos planos cruzados a lo largo del cañón_
 _borde picado y claro, hoyo oscuro_
 `IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:40`
 
-## js/juego/efectos-sangre.js — 12 KB, 85 líneas
+## js/juego/efectos-sangre.js — 14 KB, 96 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
-`SANGRE:7` `TXR:16` `piso:37` `mancha:38` `muro:42` `salpica:46` `chorrea:60` `gotea:64` `charco:66` `tiro:69` `marca:72` `upd:73`
+`SANGRE:7` `TXR:16` `piso:46` `mancha:47` `muro:51` `salpica:56` `chorrea:71` `gotea:75` `charco:77` `tiro:80` `marca:83` `upd:84`
 
 ## js/juego/charcos.js — 3 KB, 40 líneas
 _gotas que saltan de (x,y,z) empujadas por (vx,vz). k: 0,3 paso lento, 1 carrera, 2 caída o jefe_
@@ -1690,9 +1690,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 25 KB, 250 líneas
+## js/juego/pesadillas-vista.js — 25 KB, 251 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `pesTrae:29` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `pesVoz:112` `pesVoces:119` `PES_SON:127` `pesSuena:137` `pesTic:142` `pesImpacto:145` `pesEstalla:151` `PES_EXT:158` `pesUniones:159` `pesBase:170` `pesCae:176` `pesSeParte:202` `pesPasoCaido:205` `pesHuesosCaidos:221` `pesCaidos:234` `pesProbar:245`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `pesTrae:29` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `pesVoz:112` `pesVoces:119` `PES_SON:127` `pesSuena:137` `pesTic:142` `pesImpacto:145` `pesEstalla:152` `PES_EXT:159` `pesUniones:160` `pesBase:171` `pesCae:177` `pesSeParte:203` `pesPasoCaido:206` `pesHuesosCaidos:222` `pesCaidos:235` `pesProbar:246`
 
 ## js/juego/pesadillas-tactica-vista.js — 3 KB, 39 líneas
 _la: cuáles extremidades son los brazos · an: qué tan separadas van las manos con la carga · al: m de la carga _
