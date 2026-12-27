@@ -158,6 +158,7 @@ function redAdjuntar(m){
   if(ZR.tiros.length)m.s=ZR.tiros.splice(0,12);
   if(ZR.cura){m.b=ZR.cura;ZR.cura=0;}
   if(AR.id!==ZR.arma)m.a=ZR.arma=AR.id;
+  gestosAdjunta(m); // golpes, recargas y curas, para que los demás los vean (js/juego/red-gestos.js)
   if(trajeMio()!==ZR.traje)m.w=ZR.traje=trajeMio(); // el traje que llevo: los demás me ven con él
   return m;
 }
@@ -213,6 +214,7 @@ function redEnemigosEstado(m){
     // el nivel lo lleva también el servidor: la vida que manda ya viene completa si subió
   }
   for(const [id,tipo,x,y,z,t,dura,jid,p2] of m.f||[])if(CONFIG.efectos[tipo]||HABZ[tipo])zonaPone(zonaNueva(tipo,x,y,z,null,{id,t,dura,jid,p2}));
+  gestosRecibe(m.k2);
   for(const a of m.x||[])redAtaque(a);
   for(const [quien,id,x,y,z,fuerza,dist] of m.s||[]){
     const o=otros.get(quien);

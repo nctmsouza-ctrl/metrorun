@@ -44,19 +44,24 @@
 .votoSala b{width:6.4em!important;color:var(--ocre)!important}
 #estanque:not([hidden]){--trazo:var(--agua)}
 /* lo que dejó la salida (js/juego/salida.js): un voto lo tapa */
-#salida:not([hidden]){width:25em;--trazo:var(--musgo);animation:salida 20s linear both}
-@keyframes salida{0%{opacity:0;transform:translateX(1em)}2%,96%{opacity:1;transform:none}100%{opacity:0}}
-#salida h3{display:flex;justify-content:space-between;align-items:baseline;margin:0}#salida h3.sube{font-size:1.75em;color:var(--ocre)}#salida strong{color:var(--papel)}#salida .sube strong{font-size:.77em}
-#salida small{color:var(--polvo);font-size:.95em}
-#salida em{position:relative;flex:none;width:2.7em;height:2.7em;border-radius:.3em;background:rgb(255 255 255/.07)}
-#salida em i{position:absolute;inset:.25em;width:auto;height:auto;background:center/contain no-repeat}#salida em u{position:absolute;right:.25em;bottom:.1em;font:700 1em/1 var(--letrero);text-decoration:none;text-shadow:var(--halo)}
-#salida article{margin:.55em 0;padding:.5em .7em;border-radius:.35em;background:rgb(218 165 53/.13);box-shadow:inset 0 0 0 .1em rgb(218 165 53/.55)}
+#salida:not([hidden]){width:25em;padding-top:.8em;--trazo:var(--ocre);animation:salidaLado .5s both}
+@keyframes salidaLado{0%{opacity:0;transform:translateX(2em)}100%{opacity:1;transform:none}}
 @keyframes salidaCae{0%{opacity:0;transform:scale(1.5)}100%{opacity:1;transform:none}}@keyframes salidaSube{0%{opacity:0;transform:translateY(.8em)}100%{opacity:1;transform:none}}
-#salida h3.sube{transform-origin:left;animation:salidaCae .35s .15s cubic-bezier(.2,1.6,.4,1) both}#salida .trae em{animation:salidaCae .3s 1s both}#salida .trae em:nth-child(2){animation-delay:1.3s}#salida .trae em:nth-child(3){animation-delay:1.6s}
-#salida article{animation:salidaSube .45s 2.4s both}#salida article~p{animation:salidaSube .45s 3.4s both}
-#salida h4{margin:0;font:700 1.3em/1.1 var(--letrero);color:var(--ocre)}#salida article p{margin:.4em 0 .3em}#salida article em{width:3.6em;height:3.6em}#salida article span{font-weight:600;font-size:1.1em}
-#salida .palotes{align-items:center;gap:.42em;margin:.4em 0}#salida s{width:.28em;height:1.9em;border-radius:1em;background:var(--falta);transform:rotate(4deg)}#salida s.si{background:var(--papel)}#salida s:nth-of-type(2n){transform:rotate(-3deg)}
+:is(#salida,#triunfo) em{position:relative;flex:none;width:4.6em;height:4.6em;border-radius:.3em;background:rgb(255 255 255/.08)}
+:is(#salida,#triunfo) em i{position:absolute;inset:.25em;width:auto;height:auto;background:center/contain no-repeat}:is(#salida,#triunfo) em u{position:absolute;right:.25em;bottom:.1em;font:700 1.15em/1 var(--letrero);text-decoration:none;text-shadow:var(--halo)}
+#salida small{color:var(--polvo);font-size:.95em}#salida h4{margin:0;font:700 1.55em/1.1 var(--letrero);color:var(--ocre)}
+#salida article p{margin:.5em 0 .4em}#salida article span{font-weight:600;font-size:1.25em}#salida article~p{animation:salidaSube .45s 1s both}
+#salida .palotes{align-items:center;gap:.42em;margin:.8em 0 .5em}#salida s{width:.28em;height:1.9em;border-radius:1em;background:var(--falta);transform:rotate(4deg)}#salida s.si{background:var(--papel)}#salida s:nth-of-type(2n){transform:rotate(-3deg)}
 #salida .palotes span{margin-left:.4em;font-weight:700;flex:1}#salida .palotes small{display:block;font-weight:500}#salida .baul{margin:0;gap:.3em}#salida .baul em{width:2.5em;height:2.5em}
+/* lo ganado, al centro y antes que nada: ocupa el lugar del letrero de PM-01 */
+#triunfo:not([hidden]){position:absolute;left:50%;top:5.2em;width:46em;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;color:var(--papel);font:500 1em/1.2 var(--letrero);text-shadow:var(--halo);animation:triunfo 4.6s linear both}
+#triunfo::before{content:"";position:absolute;z-index:-1;inset:-5em -10em -4em;background:radial-gradient(closest-side,rgb(10 11 10/.8),rgb(10 11 10/.55) 55%,transparent)}
+@keyframes triunfo{0%{opacity:0}6%,91%{opacity:1}100%{opacity:0}}
+#triunfo small{font-size:1.5em;color:var(--polvo)}#triunfo h2{margin:.02em 0 .12em;font:700 7.6em/1 var(--letrero);color:var(--ocre);animation:salidaCae .4s .15s cubic-bezier(.2,1.6,.4,1) both}#triunfo>span{margin-top:1.15em;font-size:1.6em;font-weight:600}
+#triunfo .via{position:relative;width:34em;height:.62em;margin:1em 0 0;border-radius:1em;background:var(--falta)}#triunfo .via i{display:block;height:100%;border-radius:inherit;background:var(--ocre)}
+#triunfo .via b{position:absolute;top:50%;left:0;width:1.5em;margin:-.95em;font:700 1.45em/1.5 var(--letrero);text-align:center;border-radius:50%;background:var(--tunel);box-shadow:0 0 0 .18em var(--ocre)}#triunfo .via b+b{left:100%;color:var(--polvo);box-shadow:0 0 0 .18em var(--polvo)}
+#triunfo p{display:flex;gap:.9em;margin:1.1em 0 0}#triunfo em u{font-size:1.7em}#triunfo em{width:6.4em;height:6.4em;background:rgb(10 11 10/.72);animation:salidaCae .3s 1.5s both}#triunfo em:nth-child(2){animation-delay:1.8s}#triunfo em:nth-child(3){animation-delay:2.1s}
+#stage:has(>#triunfo:not([hidden]))>:is(#mmLugar,#cross,#skills){opacity:0}body:has(#triunfo:not([hidden])) #pista{opacity:0}#stage:has(>#triunfo:not([hidden]))>#toast{top:62%}
 #stage:has(>:is(#avanzada,.votoSala,#estanque):not([hidden]))>#salida{display:none}
 #recogido small{display:block;font-size:.75em;line-height:1.1;color:var(--ocre)}
 /* cuánto aire le queda a Hernán (js/juego/hernan-vista.js) */

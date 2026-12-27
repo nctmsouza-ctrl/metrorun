@@ -20,9 +20,9 @@ function sombraLejosToca(){const c=CONFIG.mundo.sombraLejos.cada,x=Math.round(su
 // Se esconden solo mientras se dibuja la sombra. Devuelve los que escondió
 function sombraFuera(){
   const L=[],c=sunL.shadow.camera,m=sunL.position,t=sunTarget.position;let fx=t.x-m.x,fy=t.y-m.y,fz=t.z-m.z;const l=Math.hypot(fx,fy,fz)||1;fx/=l;fy/=l;fz/=l;
-  for(const e of enemies){const g=e.g,r=4+3*(e.h||2);if(!g||!g.visible||r>20)continue; // los jefes grandes, siempre
+  for(const e of enemies){const r=4+3*(e.h||2);if(!e.g||r>20)continue; // los jefes grandes, siempre
     const x=e.x-t.x,y=e.y-t.y,z=e.z-t.z,k=x*fx+y*fy+z*fz; // lo que se aparta de la línea del sol: el cuadro mide c.right a cada lado y su esquina queda a 1,42 veces eso
-    if(Math.hypot(x-k*fx,y-k*fy,z-k*fz)>c.right*1.4143+r){g.visible=false;L.push(g);}}
+    if(Math.hypot(x-k*fx,y-k*fy,z-k*fz)>c.right*1.4143+r)for(const g of [e.g,e.zm?.K?.player])if(g&&g.visible){g.visible=false;L.push(g);}} // el cuerpo de la gente va aparte (humanos-vista.js)
   return L;
 }
 if(!SIN_DIBUJO){

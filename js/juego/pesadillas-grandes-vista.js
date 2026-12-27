@@ -64,7 +64,7 @@ const PES_FORMA={
   }
 };
 const _pgV=new THREE.Vector3();
-function camRevienta(o){o.updateWorldMatrix(true,false);_pgV.setFromMatrixPosition(o.matrixWorld);puff(_pgV.x,_pgV.y-0.3,_pgV.z,26,0xa9b58c,3,1.5,9,0.7);sfx("plaf",{v:1});}
+function camRevienta(o){o.updateWorldMatrix(true,false);_pgV.setFromMatrixPosition(o.matrixWorld);puff(_pgV.x,_pgV.y-0.3,_pgV.z,26,0xa9b58c,3,1.5,9,0.7);sfxEn("plaf",{x:_pgV.x,y:_pgV.y,z:_pgV.z},45);}
 
 /* ---- voces y ruidos propios ---- */
 const _pgT=(ms,f)=>audLuego(()=>{if(!paused)f();},ms);

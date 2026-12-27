@@ -97,7 +97,7 @@ function filArma(){ // la primera vez que hace falta
 // respira por un filtro que ya no filtra: aire áspero, corto. fuerte: la sobresaltaron
 function filRespira(fuerte=1){
   const e=FIL.e;if(!e)return;const v=clamp(1.15-Math.hypot(e.x-st.x,e.z-st.z)/20,0,1)*fuerte;if(v<0.05)return;
-  _noiseBurst(0.75/fuerte,620,"bandpass",1.6,0.07*v,1150);setTimeout(()=>_noiseBurst(1.1/fuerte,900,"bandpass",1.1,0.05*v,380),850/fuerte);
+  audDesde(e,()=>{_noiseBurst(0.75/fuerte,620,"bandpass",1.6,0.07*v,1150);audLuego(()=>_noiseBurst(1.1/fuerte,900,"bandpass",1.1,0.05*v,380),850/fuerte);});
 }
 // el mismo material del traje, sin color ni reflectante: ropa gastada, piel ceniza
 function filDeslava(K){
@@ -152,7 +152,7 @@ function updFiltro(dt){
   const p=FIL.p,F=FIL_F,metro=enMetro(players[0]),abajo=!metro&&filDentro(st);
   if(!enRed&&!paused){filAbre(p,AVZ.a,EV.e,LIN.p);for(const e of filPaso(p,dt,players))filSuceso(e);filReja(p);}
   FIL.e=enRed?enemies.find(e=>e.jx==="elisa"&&e.hp>0)||null:p.el;
-  if(FIL.ac!==p.acc){FIL.ac=p.acc;FIL.acT=0;if(p.acc==="aviso"&&FIL.e){filRespira(1.6);const v=clamp(1.1-Math.hypot(FIL.e.x-st.x,FIL.e.z-st.z)/26,0,1);_noiseBurst(1.1,240,"lowpass",0.8,0.16*v,90);}}FIL.acT+=dt;
+  if(FIL.ac!==p.acc){FIL.ac=p.acc;FIL.acT=0;if(p.acc==="aviso"&&FIL.e){filRespira(1.6);const v=clamp(1.1-Math.hypot(FIL.e.x-st.x,FIL.e.z-st.z)/26,0,1);audDesde(FIL.e,()=>_noiseBurst(1.1,240,"lowpass",0.8,0.16*v,90));}}FIL.acT+=dt;
   if(p.abierta&&!FIL.abrio&&RUBEN_RADIO.inicio<=0){FIL.abrio=true;rubenAsigna();}
   filVotoPanel();
   // Rubén pregunta cuando alguien llega a su lado; y por radio, cuando la ven por primera vez, sin saber cómo está

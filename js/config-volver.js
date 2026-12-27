@@ -11,10 +11,10 @@ CONFIG.volver={
     paga:0.08,                  // XP de más al volver por cada salida seguida, sobre lo ganado en esa salida
     // lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó
     compuerta:[{venda:1},{cartucho:1},{medkit:1},{molotov:2},{cartucho:1,energy:1},{antidoto:1},{cartucho:2,medkit:1}],
-    sitio:{x:66.13,y:-6.85,z:-74.43,giro:-2.017,muro:0.385,r:2.1}, // el baúl donde lo deja, al pie de la escalera · m del centro al muro de los palotes · a cuántos m se toma
+    sitio:{x:66.13,y:-6.85,z:-74.43,giro:-2.017,muro:0.385,r:1.6,lejos:3.4,cono:0.88}, // el baúl donde lo deja, al pie de la escalera · m del centro al muro de los palotes · a cuántos m se toma sin mirarlo, y mirándolo (cono: coseno)
     suerte:0.09                 // por cada salida seguida, probabilidad de que un mueble traiga además algo de valor
   },
-  cierre:{ dura:20, dato:2.4, marcas:3, cerca:5 }, // s que queda a la vista al volver · a los cuántos aparece el dato y lo dice Rubén · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva
+  cierre:{ dura:24, dato:4.6, marcas:3, cerca:5 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva
   pizarra:{x:49.3,y:-6.85,z:-53.05,giro:Math.PI}, // en PM-01, al lado del tablero de misiones
   dato:{
     xp:60, avisa:50,            // para toda la sala, al encontrarlo · s afuera antes de que Rubén lo diga

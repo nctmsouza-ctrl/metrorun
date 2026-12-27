@@ -83,7 +83,7 @@ function updPiezas(){
   const t=RT.id==="bombeo"&&AR.id==="bombeo"?RT.desde:9;
   PZ.bombeo=PZ.BOMBEO*Math.max(RV.bomba,_suave((t-0.33)/0.12)*(1-_suave((t-0.5)/0.12)));
   CUERPO.carga=RT.id===AR.id&&(AR.id==="bombeo"&&t<0.72||AR.id==="cerrojo"&&RT.desde<1.0); // sigue al hombro hasta terminar de cargar
-  for(const g of [CUERPO.armaG,fpArma.g]){piezasMueve(g);recPiezas(g);} // y las de la recarga (armas-recarga.js)
+  for(const g of [CUERPO.armaG,fpArma.g]){piezasMueve(g);recPiezas(g,RV,AR.rec);} // y las de la recarga (armas-recarga.js)
 }
 /* la mano izquierda acompaña al guardamano: el punto de apoyo se corre solo mientras se acomoda el cuerpo de este PC */
 const _apoyoZ=()=>ARMAS3D.AG&&ARMAS3D.AG.bombeo;

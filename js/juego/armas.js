@@ -102,8 +102,9 @@ function rayoEnemigos(ox,oy,oz,dx,dy,dz,max,margen){
   return RAYO;
 }
 const rayoMuro=(ox,oy,oz,dx,dy,dz,max)=>{
-  const ex=ox+dx*max,ez=oz+dz*max;
-  return rayHit(qBoxes(Math.min(ox,ex)-0.3,Math.max(ox,ex)+0.3,Math.min(oz,ez)-0.3,Math.max(oz,ez)+0.3),ox,oy,oz,dx,dy,dz,0,max);
+  const ex=ox+dx*max,ez=oz+dz*max;let L=qBoxes(Math.min(ox,ex)-0.3,Math.max(ox,ex)+0.3,Math.min(oz,ez)-0.3,Math.max(oz,ez)+0.3);
+  if(L.some(b=>b.reja))L=L.filter(b=>!b.reja); // la parte calada de una cortina (torre-cortina.js) deja pasar las balas
+  return rayHit(L,ox,oy,oz,dx,dy,dz,0,max);
 };
 // ¿hay un muro entre dos puntos?
 function tapado(ox,oy,oz,x,y,z){
@@ -219,10 +220,11 @@ function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,zona,cab,ky=0,parte=1){
   if(a.marcaAfin&&afinDe(j,a)){e.pint=a.marcaAfin;e.pintCol=0x3fd0c0;}
   if(j.st.baT>0&&!a.duerme)balaPinta(e,x,y,z);
   if(cabeza&&!a.duerme)dmg*=CMB.cabeza;
+  if(a.contraJefe&&cazQuien(e))dmg*=a.contraJefe;
   const suenio=a.duerme||0;
   if(suenio&&e.stun<=0)popup(e.isBoss?"ATURDIDO":"DORMIDO",e.x,e.y+e.h+1.1,e.z,"#bfe3d0");
   if(cabeza&&!a.duerme)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
-  if(!SIN_DIBUJO&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);const p=GOLPE.da(e,x,y,z,kx,ky,kz,dmg,c)||{x,y,z};SANGRE.tiro(e,p.x,p.y,p.z,kx,0,kz,c,zona,clamp(0.7+dmg/70,0.8,1.7));if(c&&j.local&&!ZR.ajeno)SANGRE.marca();if(!e.ari&&!(e.jx==="balon"&&zona))sfxPegaBala("carne",x,y,z);}
+  if(!SIN_DIBUJO&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);const p=GOLPE.da(e,x,y,z,kx,ky,kz,dmg,c)||{x,y,z};SANGRE.tiro(e,p.x,p.y,p.z,kx,0,kz,c,zona,clamp(0.7+dmg/(a.mun?52:70),0.8,CONFIG.sangre.fuerte));if(c&&j.local&&!ZR.ajeno)SANGRE.marca();if(!e.ari&&!(e.jx==="balon"&&zona))sfxPegaBala("carne",x,y,z);}
   if(e.ari&&!SIN_DIBUJO)FXT.chispa(x,y,z,zona>0);
   ZR.punto=[x,y,z];hitEnemy(e,dmg,kx,kz,a.empuje*parte,suenio||(a.aturde||0.12)*parte,j,zona);ZR.punto=null;
 }
@@ -388,7 +390,7 @@ function updArmas(dt){
   if(typeof FXT!=="undefined"){FXT.upd(dt);SANGRE.upd(dt);if(!SIN_DIBUJO)GOLPE.upd(dt);IMPACTO.upd(dt);} // llamarada, vainas, humo, chispas, sangre y marcas
   for(const e of enemies)if(e.pint>0){e.pint-=dt;if(Math.random()<dt*5)puff(e.x,e.y+e.h*0.7,e.z,1,e.pintCol,0.5,0.4);}
   const C=CUERPO;
-  C.alza=K_ALZA;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();C.golpeQ=a.lanza?null:AR.carga>0?PEG.remate:AR.tipo;recVista(dt);updGesto(dt);updPiezas();
+  C.alza=K_ALZA;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();C.golpeArriba=AR.carga>0;C.golpeQ=a.lanza?null:AR.carga>0?PEG.remate:AR.tipo;recVista(dt);updGesto(dt);updPiezas();
 }
 // [munición, cuánta] que suelta el Ariete: para el arma principal, y nunca menos de unos cargadores enteros (con la cuenta de las criaturas, un subfusil recibía un tercio de lo que una escopeta).
 // Con la principal ya surtida, de la que más falte

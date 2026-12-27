@@ -37,7 +37,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 
 ## Espera a Matías
 - Jugar la primera hora y decir cómo se siente.
-- Jugar el final de la torre médica (`?mision=puerta`) y el tercer cable de «La línea» (`?mision=linea-aguanta`), nuevos del 2026-12-26; sus frases van sin voz grabada.
+- Jugar la torre médica con sus tres cortinas metálicas (`?mision=cortina`, del 2026-12-27) y el tercer cable de «La línea» (`?mision=linea-aguanta`); sus frases van sin voz grabada.
 - Jugar «Agua» (`?mision=bombeo`, rehecha el 2026-12-26; la pelea sola, `bombeo-pelea`; cerrar el desagüe con la grúa, `bombeo-desague`) y «La línea» (`?mision=linea`; la pelea, `?mision=linea-pelea`) y «El filtro prestado» (`?mision=elisa-porton`; El Sudario, `elisa-plaza`; Elisa, `elisa-calma`) y «Último turno» (`?mision=turno-aire`; Rubén, `turno-verdad`).
 - Corregir la visión (`docs/vision.md`).
 - La estación final y los jefes del Templo (lo está pensando).
@@ -48,6 +48,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - «Último turno»: un solo derrumbe y la pelea con Los Topos por el andén (`?mision=conductor-refugio`, `conductor-anden`). ¿Se entiende el cambio de vía?
 - Jugar el final de cada jefe: `?mision=caceria-final` (Ahogado), `caceria-ariete-final`, `caceria-tendido-final`, `caceria-sudario-final` y `caceria-horapunta-final`. En su misión ahora escapan heridos.
 - Mirar y pelear con La Hora Punta nueva (`?pesadilla=horapunta`): mismo personaje, con cuerpo, cara, pelo y brazos esculpidos de nuevo. ¿Quedó como quería?
+- Sentir el peso de las armas y dos jefes endurecidos (ronda del 2026-12-27): escopeta, cerrojo y hacha botan el cuerpo hacia atrás; El Ahogado (`?jefe=ahogado`) y La Hora Punta (`?pesadilla=horapunta`) ya no se ganan corriendo en círculos. ¿Cuestan, pero son justos, solo y de a dos?
 - Pelear con La Zancuda y El Portón (`?jefe=zancuda`, `?jefe=porton`) y decir si son justas y si se ven bien. Después viene La Rezadora.
 - El aspecto de Elisa como Pesadilla.
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.

@@ -1,5 +1,5 @@
 // La campaña de corrido en Node, sin navegador y con el mapa real: una sola partida, desde «Corriente» hasta «La señal». Al terminar cada misión se guarda, se carga de nuevo y se mira que la siguiente sea la que toca.
-// Aquí solo se prueba que una lleve a la otra: las peleas se acortan. Lo de cada misión se prueba en su archivo (torre-puerta, estanque, linea, filtro, conductor, senal).
+// Aquí solo se prueba que una lleve a la otra: las peleas se acortan. Lo de cada misión se prueba en su archivo (avanzadas, estanque, linea, filtro, conductor, senal).
 // Uso: node tests/campana.js [cuántos jugadores]   (parte de npm run test:rapido)
 process.env.MAPA_PRUEBA = 'real';
 const { evaluar } = require('../sim/cargar-mundo').cargarMundo();
@@ -39,9 +39,8 @@ const pasos = [
     for (const q of C.fusibles) { va(q.x, C.techo, q.z); usa('torre', 'fusible', q.id); if (!juega('torre')) return { ok: false, en: q.id }; }
     for (const q of C.baterias) { const p = avzBateria(a, q); vaA(p); usa('torre', 'bateria', q.id); pasa(0.1); va(C.tablero.x, 0.17, C.tablero.z + 0.5); usa('torre', 'tablero'); if (!juega('torre')) return { ok: false, en: q.id }; }
     usa('torre', 'tablero'); if (!juega('torre') || a.fase !== 1) return { ok: false, en: 'palanca', fase: a.fase };
-    a.arranque = C.arranque - 0.1; sinNadie(); for (const c of a.accesos) c.vida = 99; pasa(20, () => { if (a.vencido || a.fase === 2 && a.jefe) return false; sinNadie(); }); if (a.jefe) mundo(() => { a.jefe.hp = 0; }); pasa(1); if (!a.vencido || !ptaVa(a)) return { ok: false, en: 'ariete', fase: a.fase, jefe: !!a.jefe, L: LOG.slice(-9) };
-    const antes = avzGanada(a), medio = tab(); vaA(PTA_Q.baja); usa('torre', 'puerta', 'baja'); pasa(PTA_.baja + 0.5); a.pta.tranca = true; a.pta.gol = 999; pasa(PTA_.maquina.seg + 4, () => { vaA(ptaEmpuja(a.pta)); if (a.pta.f !== PTA_F.aguanta) return false; if (a.pta.at.get(J[0].id) !== 'empuja') usa('torre', 'puerta', 'empuja'); });
-    vaA(PTA_Q.radio); usa('torre', 'puerta', 'radio'); pasa(0.3); return { ...espera(vuelve(), 'estanque', 'hecha,hay,-,-,-,-', 'ariete'), antes, medio: medio.toca, f: a.pta.f, ...(antes || medio.toca !== 'torre' ? { ok: false } : {}) };`],
+    a.arranque = C.arranque - 0.1; sinNadie(); for (const c of a.accesos) c.vida = 99; pasa(20, () => { if (a.vencido || a.fase === 2 && a.jefe) return false; sinNadie(); }); if (a.jefe) mundo(() => { a.jefe.hp = 0; }); pasa(1); if (!a.vencido || !avzGanada(a)) return { ok: false, en: 'ariete', fase: a.fase, jefe: !!a.jefe, L: LOG.slice(-9) };
+    return espera(vuelve(), 'estanque', 'hecha,hay,-,-,-,-', 'ariete');`],
   ['agua', `const e = M().estanque, P = k => { vaA(EV_P[k]); for (const j of J) j.st.pm = false; }; P('bitacora'); usa('estanque', 'bitacora'); pasa(0.1); if (!e.leida) return { ok: false, en: 'bitacora' };
     P('compuertaA'); usa('estanque', 'compuertaA'); pasa(12); P('sello'); usa('estanque', 'sello'); pasa(0.1); if (!e.sello) return { ok: false, en: 'sello', nivel: e.nivel }; P('rodete'); usa('estanque', 'rodete'); pasa(0.1); if (!e.lleva.size) return { ok: false, en: 'rodete', nivel: e.nivel };
     for (let i = 0; i < 3 && !estanqueVacia(e, 0); i++) { P('compuertaB'); usa('estanque', 'compuertaB'); pasa(20); } P('bomba'); usa('estanque', 'bomba'); if (!juega('estanque') || e.fase !== 1) return { ok: false, en: 'bomba', fase: e.fase }; const armada = tab().toca;

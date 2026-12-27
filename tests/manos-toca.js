@@ -1,4 +1,4 @@
-// La mano llega a lo que se usa (js/juego/manos-toca.js) y al cargador de los compañeros (recOtro, armas-recarga.js).
+// La mano llega a lo que se usa (js/juego/manos-toca.js) y al cargador de los compañeros (recOtro, red-gestos.js).
 // Uso: node tests/manos-toca.js   Abre el juego como archivo, sin servidor ni fotos.
 const { chromium } = require('playwright'), path = require('path'), RAIZ = path.join(__dirname, '..');
 const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?prueba';
@@ -33,9 +33,13 @@ const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?p
       K.recargando = 0.5; const ocupada = tocaCosa(K, 0, 1, -0.6); K.recargando = 0; ok('nada', !ocupada && !tocaCosa(K, 0, 1, -3), 0);
       // un compañero recarga: la mano va con el cargador y todo queda en su lugar al terminar
       { const D = {}; let peor = 0; for (const id of ['fusil', 'pistol', 'subfusil', 'bombeo', 'cerrojo', 'revolver', 'carabina', 'ballesta', 'clavadora']) { const a = ARMAS[id], A = ARMAS3D.agarre(id); vestirArma(K, id); paso(q, 40); q.rec = 0.001; let m = 0;
-        paso(q, Math.round(a.recarga * 60) - 1, () => { if (K.rv.mano > 0.95 && K.rv.baja < 0.05 && K.rv.pal < 0.05) { const c = conRV(K, () => _apoyoIzq(A, RV.mano)); if (c) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.gunM.localToWorld(c.clone()))); } });
-        q.rec = 0; paso(q, 60); D[id] = cm(m); peor = Math.max(peor, m); if (K.rv || K.recargando) { D[id] += ' no termina'; peor = 9; } }
+        paso(q, Math.round(a.recarga * 60) - 1, () => { if (K.rv.mano > 0.95 && K.rv.baja < 0.05 && K.rv.pal < 0.05) { const c = _apoyoIzq(A, K.rv.mano, K.rv); if (c) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.gunM.localToWorld(c.clone()))); } });
+        q.rec = 0; paso(q, 60); D[id] = cm(m); peor = Math.max(peor, m); if (K.rv.mano > 0.02 || K.recargando) { D[id] += ' no termina'; peor = 9; } }
         ok('recarga', peor < 0.09, D); }
+      // lo que trae la mano va en la mano: abajo, el cargador nunca queda suelto en el aire
+      { const D = {}; let peor = 0; for (const voc of ['medica', 'ingeniero', 'atleta']) { const q = await nuevo(voc), K = q.K; for (const id of ['fusil', 'subfusil', 'carabina']) { vestirArma(K, id); const A = ARMAS3D.agarre(id); paso(q, 40); q.rec = 0.001; let m = 0;
+        paso(q, Math.round(ARMAS[id].recarga * 60) - 1, () => { const o = K.armaG.userData.piezas.cargador; if (K.rv.trae && K.rv.mano > 0.97 && K.rv.baja > 0.3) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.armaG.localToWorld(new THREE.Vector3(...A.car).add(o.position)))); }); q.rec = 0; paso(q, 60); D[voc + ' ' + id] = cm(m); peor = Math.max(peor, m); } }
+        ok('cargadorEnLaMano', peor > 0 && peor < 0.03, D); }
       return R;
     });
     if (errs.length) r.errores = [false, errs.slice(0, 3)];

@@ -18,10 +18,13 @@ const TX_HUMO=(function(){const S=128,c=mkCanvas(S,S);if(SIN_DIBUJO)return new T
   for(let y=0;y<S;y++)for(let i=0;i<S;i++){const u=i/S,v=y/S,n=_pbrNoise(u,v,4,7)*0.5+_pbrNoise(u,v,9,21)*0.3+_pbrNoise(u,v,19,5)*0.2,r=Math.hypot(u-0.5,v-0.5)*2;
     const b=clamp((1-r-(n-0.5)*0.9)*1.7,0,1),q=(y*S+i)*4;d[q]=d[q+1]=d[q+2]=255;d[q+3]=255*b*b*(3-2*b)*(0.45+0.55*n)*clamp((1-r)*5,0,1);}
   x.putImageData(id,0,0);return new THREE.CanvasTexture(c);})();
-// fogonazo visto de frente: centro blanco y puntas desparejas
-const TX_FOGON=(function(){const S=128,c=mkCanvas(S,S);if(SIN_DIBUJO)return new THREE.CanvasTexture(c);const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,30);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(0.4,"rgba(255,235,200,.7)");g.addColorStop(1,"rgba(255,190,110,0)");
-  x.fillStyle=g;x.fillRect(0,0,S,S);[[0,60,7],[0.9,40,6],[1.75,56,7],[2.6,36,5],[3.4,62,7],[4.15,38,6],[4.95,52,7],[5.7,42,5]].forEach(([a,l,w])=>{x.save();x.translate(64,64);x.rotate(a);const q=x.createLinearGradient(0,0,l,0);q.addColorStop(0,"rgba(255,240,205,.95)");q.addColorStop(1,"rgba(255,150,60,0)");x.fillStyle=q;x.beginPath();x.moveTo(0,-w);x.quadraticCurveTo(l*0.5,-w*0.5,l,0);x.quadraticCurveTo(l*0.5,w*0.5,0,w);x.fill();x.restore();});
-  return new THREE.CanvasTexture(c);})();
+// fogonazo visto de frente: gas encendido que revienta, con lenguas disparejas y deshilachadas (sin puntas de estrella). lenguas: [rumbo, largo, ancho]
+const TX_FOGON=(function(){const S=128,c=mkCanvas(S,S);if(SIN_DIBUJO)return new THREE.CanvasTexture(c);const x=c.getContext("2d"),id=x.createImageData(S,S),d=id.data;
+  const lenguas=[[0.2,0.9,0.17],[0.95,0.55,0.2],[1.5,0.72,0.13],[2.3,0.5,0.22],[2.95,0.86,0.15],[3.7,0.6,0.2],[4.3,0.95,0.14],[5.1,0.52,0.22],[5.65,0.7,0.16]];
+  for(let y=0;y<S;y++)for(let i=0;i<S;i++){const u=i/S,v=y/S,w=(_pbrNoise(u,v,5,17)-0.5)*0.3,X=(u-0.5)*2+w,Y=(v-0.5)*2+(_pbrNoise(u,v,5,41)-0.5)*0.3,r=Math.hypot(u-0.5,v-0.5)*2,n=_pbrNoise(u,v,9,3)*0.6+_pbrNoise(u,v,21,8)*0.4;
+    let f=1.5*Math.exp(-r*r*14)+0.5*Math.exp(-r*r*5);for(const [a,l,g] of lenguas){const t=X*Math.cos(a)+Y*Math.sin(a),p=Y*Math.cos(a)-X*Math.sin(a),q=t/l;if(q>0&&q<1){const k=g*(0.45+0.9*q)*(1.15-q);f+=0.75*(1-q)*Math.sqrt(q+0.12)*Math.exp(-p*p/(k*k));}}
+    f=clamp(f*(0.45+1.1*n)-0.1,0,1.6)*clamp((1-r)*5,0,1);const q=(y*S+i)*4,k=1-Math.exp(-f*1.25);d[q]=255;d[q+1]=90+165*Math.min(1,k*1.2);d[q+2]=20+230*Math.min(1,k*1.25)**3;d[q+3]=255*Math.min(1,k*1.15);}
+  x.putImageData(id,0,0);return new THREE.CanvasTexture(c);})();
 // máscara orgánica para charcos reflectantes localizados en calzadas y veredas
 const TX_PUDDLE=(function(){
   const s=128,c=mkCanvas(s,s),x=c.getContext("2d"),id=x.createImageData(s,s),d=id.data;
