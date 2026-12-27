@@ -163,6 +163,12 @@ function peloMat(){
     .replace("#include <alphatest_fragment>","{vec2 d=fwidth(vMapUv*vec2(512.,256.));diffuseColor.a*=1.+.28*max(0.,log2(max(d.x,d.y)));}\n#include <alphatest_fragment>");};
   m.customProgramCacheKey=()=>"pelo";return m;
 }
+// el bigote del modelo era un bulto pegado a la cara: se aplana contra el labio nuevo, para que nazca de la piel
+function bigotePega(g,O){
+  const u=g.userData.cabeza;if(!u)return;const P=g.attributes.position.array,S=[];for(let i=0;i<CABEZA.d.nv;i++){const j=(u.desde+i)*3;if(!CABEZA.d.tipo[i]&&P[j+2]<-0.05)S.push(j);}
+  for(const o of O){const p=o.p,C=[];let fr=0,z=0,t=0;for(const j of S){const q=(P[j]-p.x)**2+(P[j+1]-p.y)**2;if(q<1.6e-4){C.push([q,P[j+2]]);fr=Math.min(fr,P[j+2]);}}if(!C.length)continue;for(const [q,h] of C)if(h<fr+0.012){const w=1/(q+1e-6)**2;z+=h*w;t+=w;}
+    t=(z/=t)-p.z;if(t>0){p.z=z-0.002*Math.min(1,t/0.002)-0.45*t;for(const i of o.v)P[i*3+2]=p.z;}} // lo de atrás queda bajo la piel
+}
 // arma los mechones de la persona id sobre su malla g. Deja la malla nueva en g.userData.pelo
 function peloPone(g,id){
   const Q=peloPartes(g,id),bi=V=>{let y=0,z=0;for(const i of V){y+=g.attributes.position.array[i*3+1];z+=g.attributes.position.array[i*3+2];}return z/V.length<-0.06&&V.length<400&&caraLugar(id).y(y/V.length)<1.45;};
@@ -178,7 +184,7 @@ function peloPone(g,id){
     for(const i of V)g.attributes.cvCara.setW(i,2);
     let cy=0,cz=0;for(const i of V){cy+=A[i*3+1];cz+=A[i*3+2];}cy=L.y(cy/V.length);cz/=V.length;
     const bigote=cz<-0.06&&V.length<400&&cy<1.45,cuelga=!bigote&&cy<1.42,{O,T}=peloAlisa(g,V,Q.ig,bigote?1:F.alisa,bigote?0.0006:F.hunde,bigote||cuelga?null:centro);
-    if(!bigote)cabezaRaices(g,T);
+    if(bigote)bigotePega(g,O);else cabezaRaices(g,T);
     // superficie: por área, para que las hebras queden parejas
     const ar=[];let S=0;const u=v(),w=v();for(const [a,b,c] of T){S+=u.subVectors(b.p,a.p).cross(w.subVectors(c.p,a.p)).length()/2;ar.push(S);}
     const red=new Map(),cl=(x,y,z)=>(Math.floor(x*50)+500)*1e6+(Math.floor(y*50)+500)*1e3+Math.floor(z*50)+500;for(const o of O){const k=cl(o.p.x,o.p.y,o.p.z);(red.get(k)||red.set(k,[]).get(k)).push(o);} // casillas de 2 cm: buscar en todas costaba un tirón al cargar

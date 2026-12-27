@@ -65,7 +65,7 @@ function cabezaPone(g,id){
   const pon=(i,x,h,d,nx,nh,nd,tipo,cx,ch,cd)=>{q.position.set([x,h-baja,-d],i*3);const l=Math.hypot(nx,nh,nd)||1;q.normal.set([nx/l,nh/l,-nd/l],i*3);cara.set([cx,ch,cd,tipo],i*4);
     const y=h-baja+0.25*Math.max(0,d),a=tipo===3||tipo===10?_ctxS(1.32,1.358,y):1,b=(1-a)*_ctxS(1.262,1.285,y),w=[Math.round(a*255),Math.round(b*255)];S.set([...IX,0],i*4);W.set([w[0],w[1],255-w[0]-w[1],0],i*4);};
   for(let i=0;i<D.nv;i++){const j=D.vp[i],o=n0+i;const t=D.tipo[i];pon(o,v(j,0)*(t===5?0.8:1),v(j,2)-(CABEZA_BAJA[t]||0),v(j,1)+(t===3?0.0035:t===4?0.001:0),no[j*3],no[j*3+2],no[j*3+1],CABEZA_TIPO[D.tipo[i]],N0[j*3],N0[j*3+2],N0[j*3+1]);
-    foto[o*3]=(D.uv[i*2]/65535-fu)/fw;foto[o*3+1]=1-(D.uv[i*2+1]/65535-fv)/fh;if(D.tipo[i]===2||D.tipo[i]===7){foto[o*3]=D.uv[i*2]/65535;foto[o*3+1]=D.uv[i*2+1]/65535*(D.tipo[i]===7?1.7:1);}par.set([ci[j*3],ci[j*3+2],-ci[j*3+1]],o*3);boca.set([ab[j*3],ab[j*3+2],-ab[j*3+1]],o*3);if(t===5){const w=_ctxS(0.03,0.065,v(j,1));boca.set([0,-0.029*w,0.016*w],o*3);}} // la lengua baja con la mandíbula
+    foto[o*3]=(D.uv[i*2]/65535-fu)/fw;foto[o*3+1]=1-(D.uv[i*2+1]/65535-fv)/fh;if(D.tipo[i]===2||D.tipo[i]===7){foto[o*3]=D.uv[i*2]/65535;foto[o*3+1]=D.uv[i*2+1]/65535*(D.tipo[i]===7?1.7:1);}par.set([ci[j*3],ci[j*3+2],-ci[j*3+1]],o*3);{const lb=CONFIG.caras.de[id].sexo==="f"?1.412:1.418,k=1-0.75*_ctxS(0.011,0.0245,Math.abs(N0[j*3]))*Math.exp(-(((N0[j*3+2]-lb)/0.0075)**2))*(t===3||t===4?0:1);boca.set([ab[j*3]*k,ab[j*3+2]*k,-ab[j*3+1]*k],o*3);}if(t===5){const w=_ctxS(0.03,0.065,v(j,1));boca.set([0,-0.029*w,0.016*w],o*3);}} // la lengua baja con la mandíbula
   const I=[];let o=n0+D.nv;
   for(let e=0;e<2;e++){const lo=[9,9,9],hi=[-9,-9,-9];for(const j of D.ojos[e])for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],v(j,k));hi[k]=Math.max(hi[k],v(j,k));}
     const c=[0,1,2].map(k=>(lo[k]+hi[k])/2),r=[0,1,2].map(k=>(hi[k]-lo[k])/2*CONFIG.caras.globo),t=e?8:9; // e 0: el de la derecha de la persona
@@ -116,7 +116,7 @@ void cabLee(vec3 vp){cabDx=dFdx(caF);cabDy=dFdy(caF);cabSx=dFdx(vp);cabSy=dFdy(v
 #endif
  vec3 a=abs(dFdx(caP.xyz))+abs(dFdy(caP.xyz));cabE=a.x+a.y;}
 // una pestaña por casilla, más fina hacia la punta. De lejos queda la sombra de la raíz
-float cabPestana(vec2 p){float k=p.x*900.+p.y*1.6*sin(p.x*300.),i=floor(k),e=900.*(abs(cabDx.x)+abs(cabDy.x))+1.6*(abs(cabDx.y)+abs(cabDy.y));if(e>.9)return step(p.y,.30);float la=.5+.5*caR(vec2(i,3.));return step(abs(k-i-.5+.3*(caR(vec2(i,9.))-.5)),.40*(1.-p.y/la))*step(p.y,la);}
+float cabPestana(vec2 p){float k=p.x*1500.+p.y*2.2*sin(p.x*300.),i=floor(k),e=1500.*(abs(cabDx.x)+abs(cabDy.x))+2.2*(abs(cabDx.y)+abs(cabDy.y));if(e>.9)return step(p.y,.30);float la=.5+.5*caR(vec2(i,3.));return step(abs(k-i-.5+.3*(caR(vec2(i,9.))-.5)),.40*(1.-p.y/la))*step(p.y,la);}
 float cabL(vec2 u){return dot(textureLod(cabT,u,1.).rgb,vec3(.35,.5,.15));}
 // pendiente de la foto, con curvas suaves entre puntos: con la lineal se veía su cuadrícula como un tejido
 vec2 cabG(vec2 u){vec2 T=vec2(max(textureSize(cabT,1),ivec2(1))),p=u*T-.5,i=floor(p),f=p-i,g=1.-f;
@@ -151,7 +151,7 @@ bool cabResto(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
  float w=caP.w;if(w<3.5||w>9.5)return false;
  if(w<4.5){float a=smoothstep(.086,.060,caP.z);c=mix(ojP*vec3(.80,.52,.52),vec3(.10,.03,.028),a);ru=.6;trE=.1;}
  else if(w<5.5){if(cabPestana(caF)<.5)discard;c=caC*.35;ru=.7;}
- else if(w<6.5){float x=caP.x,u=fract(x/.0076+.5)-.5,k=abs(u)*2.,lj=smoothstep(.006,.026,abs(x));c=vec3(.80,.72,.60)*mix(.5,1.,smoothstep(1.,.86,k))*(1.-.12*k*k)*(1.-.85*lj)*mix(1.,.12,smoothstep(-.4,.1,trN.z));n=normalize(n+M*vec3(u*.3*(1.-lj),0.,0.));ru=.45;trE=.12*(1.-lj);} // cada diente es redondo de lado a lado
+ else if(w<6.5){float x=caP.x,u=fract(x/.0076+.5)-.5,k=abs(u)*2.,lj=smoothstep(.012,.029,abs(x));c=vec3(.80,.72,.60)*mix(.5,1.,smoothstep(1.,.86,k))*(1.-.12*k*k)*(1.-.85*lj)*mix(1.,.12,smoothstep(-.4,.1,trN.z));n=normalize(n+M*vec3(u*.3*(1.-lj),0.,0.));ru=.45;trE=.12*(1.-lj);} // cada diente es redondo de lado a lado
  else if(w<7.5){c=vec3(.33,.13,.12)*smoothstep(.02,.075,caP.z);ru=.95;trE=0.;}
  else cabOjo(c,ru,n,M,ve);
  return true;}
