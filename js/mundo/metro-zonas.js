@@ -31,6 +31,36 @@ window.metroZonas=function(K){
     for(let i=0;i<n;i++){const t=(i+.5)/n,o=(i%2?1:-1)*.028;box(x0+(x1-x0)*t+(ex?o:0),F+.1,z0+(z1-z0)*t+(ex?0:o),ex?.012:L/n+.02,alto-.08,ex?L/n+.02:.012,"liso",i%2?color:color-0x080808,{rough:.95,rotY:(i%2?1:-1)*.32});}
     choque(Math.min(x0,x1)-.05,F,Math.min(z0,z1)-.05,Math.max(x0,x1)+.05,F+alto,Math.max(z0,z1)+.05);
   }
+  // un dibujo sobre el piso o un muro, con lo que no se pinta transparente. sube: m sobre el piso
+  function calco(w,h,W,H,pinta,o={}){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:lienzo(W,H,pinta),transparent:true,depthWrite:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,...o}));m.receiveShadow=true;group.add(m);return m;}
+  // la franja de peligro a lo ancho de las dos hojas, con la pintura saltada, y el nombre a plantilla
+  function franja(x,z){
+    const m=calco(3.1,.44,1024,146,(g,W,H)=>{g.clearRect(0,0,W,H);g.fillStyle="#1a1b1a";g.fillRect(0,0,W,58);g.fillStyle="#a88a2c";for(let i=-1;i<18;i++){g.beginPath();g.moveTo(i*62,58);g.lineTo(i*62+31,58);g.lineTo(i*62+73,0);g.lineTo(i*62+42,0);g.fill();}
+      g.fillStyle="#c9c2aa";g.font="700 62px Arial,Helvetica,sans-serif";g.textBaseline="middle";g.fillText("PM-01",96,108);g.textAlign="right";g.fillText("SALIDA",W-96,108);
+      g.globalCompositeOperation="destination-out";for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${rnd(.15,.7)})`;const s=rnd(1,7);g.fillRect(rnd(0,W),rnd(0,H),s*rnd(.5,2.5),s*.6);}});
+    m.rotation.y=-Q;m.position.set(x,F+2.02,z);
+  }
+  /* ---- el piso con uso: por donde pasa la gente queda más oscuro y opaco, y un luche con tiza que alguien dibujó ---- */
+  function uso(){
+    const X0=44,Z0=-91,W=18,H=21,e=48,P=(x,z)=>[(x-X0)*e,(z-Z0)*e],R=[[[61,-77.2],[57.5,-77],[54,-76],[49.2,-72.4],[47.6,-68]],[[58,-77.2],[55.4,-79],[55.2,-83.5],[53,-88],[52,-91]],[[60.5,-77.5],[59,-82],[58.5,-88]],[[48.2,-74],[47.4,-80],[48,-86],[50.5,-91]]];
+    const m=calco(W,H,W*e,H*e,g=>{g.clearRect(0,0,W*e,H*e);for(const L of R)for(let i=1;i<L.length;i++){const [a,b]=[P(...L[i-1]),P(...L[i])],d=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      for(let k=0;k<d/3;k++){const t=rnd(0,1),o=(rnd(-1,1)+rnd(-1,1))*.5,x=a[0]+(b[0]-a[0])*t+o*42,y=a[1]+(b[1]-a[1])*t+o*42,s=rnd(12,46),q=g.createRadialGradient(x,y,0,x,y,s);q.addColorStop(0,`rgba(46,36,24,${rnd(.03,.08)})`);q.addColorStop(1,"rgba(46,36,24,0)");g.fillStyle=q;g.fillRect(x-s,y-s,2*s,2*s);}
+      for(let k=0;k<d/16;k++){const t=k*16/d,n=k%2?1:-1,A=Math.atan2(b[1]-a[1],b[0]-a[0]);g.save();g.translate(a[0]+(b[0]-a[0])*t+rnd(-26,26),a[1]+(b[1]-a[1])*t+rnd(-26,26));g.rotate(A+rnd(-.25,.25)+(i%2?0:Math.PI));g.fillStyle=`rgba(38,30,20,${rnd(.08,.2)})`;g.beginPath();g.ellipse(0,n*4,5.5,2.4,0,0,7);g.ellipse(-8,n*4,2.6,2,0,0,7);g.fill();g.restore();}}});
+    m.rotation.x=-Q;m.position.set(X0+W/2,F+.004,Z0+H/2);
+    const l=calco(3.5,1.15,1024,336,(g,W,H)=>{g.clearRect(0,0,W,H);g.lineCap="round";g.lineJoin="round";g.font="700 82px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive";g.textAlign="center";g.textBaseline="middle";let n=1;const s=122;
+      const caja=(x,y)=>{for(let k=0;k<3;k++){g.strokeStyle=`rgba(236,232,216,${[.95,.6,.4][k]})`;g.lineWidth=[10,6,4][k];g.beginPath();for(const [a,b] of[[0,0],[s,0],[s,s],[0,s],[0,0]])g.lineTo(x+a+rnd(-3,3),y+b+rnd(-3,3));g.stroke();}g.fillStyle="rgba(240,236,220,.95)";g.fillText(n++,x+s/2,y+s/2+6);};
+      for(const [i,dos] of[[0,0],[1,0],[2,0],[3,1],[4,0],[5,1]]){const x=20+i*s;if(dos){caja(x,H/2-s);caja(x,H/2);}else caja(x,H/2-s/2);}
+      g.strokeStyle="rgba(236,232,216,.75)";g.lineWidth=7;g.beginPath();g.arc(20+6*s,H/2,s*.95,-Math.PI/2,Math.PI/2);g.stroke();g.fillStyle="rgba(240,236,220,.95)";g.font="700 46px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive";g.fillText("cielo",28+6.45*s,H/2);
+      g.globalCompositeOperation="destination-out";for(let i=0;i<1500;i++){g.fillStyle=`rgba(0,0,0,${rnd(.1,.6)})`;g.fillRect(rnd(0,W),rnd(0,H),rnd(1,5),rnd(1,3));}});
+    l.rotation.set(-Q,0,Math.PI-.12);l.position.set(52.6,F+.006,-74.4);
+  }
+  /* ---- estar: un rincón junto al comedor, con sillón, carrete de mesa y las cartas a medio jugar ---- */
+  function estar(){
+    const x=46.2,z=-77.3;caja2(x-1.5,F,z-1.5,x+1.3,F+.012,z+1.5,"liso",0x3c4a4c,{rough:1});caja2(x-1.35,F+.012,z-1.35,x+1.15,F+.017,z+1.35,"liso",0x526264,{rough:1});
+    pieza("sillon",x-1.25,F,z,Q,[1,.9,2.4]);pieza("carrete",x+.15,F,z,.3,[.95,.6,.95]);pieza("silla",x+1.05,F,z-.55,-Q-.3,[.42,.8,.5]);pieza("silla",x+.3,F,z+1.15,Math.PI+.2,[.42,.8,.5]);pieza("maletas",x-1.2,F,z-1.85,.4,[.9,.6,.7]);
+    for(let i=0;i<9;i++)box(x+.15+rnd(-.28,.28),F+.605+i*.0012,z+rnd(-.28,.28),.063,.001,.088,"liso",i%3?0xe4dcc6:0x8a3a30,{rotY:rnd(0,3),rough:.6});
+    bar([x+.38,F+.6,z+.22],[x+.38,F+.69,z+.22],.036,"liso",0x8fa3ad,{rough:.45});
+  }
   /* ---- la esclusa: la compuerta blindada por el lado de adentro. Afuera es el pie de la escalera de la explanada (cierre-pm01.js) ---- */
   function esclusa(){
     const a=-80,b=-72.9,z=-77.2,x=X1;
@@ -38,7 +68,8 @@ window.metroZonas=function(K){
     for(const s of[-1,1]){const c=z+s*.8;caja2(x-.16,F,c-.78,x-.02,F+2.7,c+.78,"acero",0x59625f,{metal:.35,rough:.7});
       for(const y of[.05,.9,1.75,2.5])caja2(x-.23,F+y,c-.76,x-.15,F+y+.14,c+.76,"acero",0x454d4b,{metal:.35,rough:.75});
       bar([x-.2,F+.2,c-.62],[x-.2,F+.88,c+.62],.03,"acero",0x3b4241,{metal:.4});bar([x-.2,F+1.05,c+.62],[x-.2,F+1.72,c-.62],.03,"acero",0x3b4241,{metal:.4});
-      for(let i=0;i<5;i++)caja2(x-.24,F+2.02,c-.7+i*.3,x-.22,F+2.14,c-.55+i*.3,"liso",i%2?0x8a7328:0x1c1d1c,{rough:.9});}
+    }
+    franja(x-.236,z);
     for(const u of[-1.72,1.72])caja2(x-.26,F,z+u-.12,x,F+2.9,z+u+.12,"acero",0x4b5250,{metal:.4,rough:.7,solido:true});
     bar([x-.3,F+1.12,z-.75],[x-.3,F+1.12,z+.75],.04,"acero",0x8a9296,{metal:.6,rough:.4});                                     // la tranca
     {const g=new THREE.TorusGeometry(.21,.02,12,44);g.rotateY(Q);g.translate(x-.33,F+1.42,z+.42);group.add(new THREE.Mesh(g,material("acero",0x7a2a1c,{metal:.45,rough:.55})));}
@@ -76,7 +107,7 @@ window.metroZonas=function(K){
     [[.55,.62,.8,0x7a3f35],[1.35,.5,.62,0xc9bfa2],[2.15,.85,1.05,0x4f6470],[3.2,.42,.7,0x7d6a3c],[3.85,.6,.55,0xd8d2c0],[4.75,.95,1.15,0x5a6b4c],[5.6,.4,.62,0x8a5a3a]].forEach(([u,w,h,c],i)=>{
       for(let k=0;k<5;k++)box(a+u+(k-2)*w/5,y-h+.012*(k%2),Z+(k%2?.012:-.012),w/5+.006,h-.012*(k%2),.012,"liso",c,{rotY:(k%2?1:-1)*.14,rough:1});
       for(const s of[-.42,.42])box(a+u+s*w,y-.03,Z,.014,.07,.03,"liso",0xb79a68);});
-    guirnalda([a,F+2.95,-77.8],[b,F+2.95,-77.8],13,.3);guirnalda([a,F+2.95,Z],[a,F+2.95,-77.8],13,.35);guirnalda([b,F+2.95,Z],[b,F+2.95,-77.8],13,.35);
+    guirnalda([a,F+2.95,-77.8],[b,F+2.95,-77.8],13,.3);guirnalda([a,F+2.95,Z],[a,F+2.95,-77.8],13,.35);guirnalda([b,F+2.95,Z],[b,F+2.95,-77.8],13,.35);guirnalda([a,F+2.95,-77.8],[45.1,F+2.95,-75.9],8,.3);bar([45.1,F+2.95,-75.9],[45.1,F+5,-75.9],.008,"liso",0x1b1d1e); // y una más hacia el rincón del sillón
     if(!(typeof SIN_DIBUJO!=="undefined"&&SIN_DIBUJO)){ // el halo de cada una y, más grande, el de la lámpara
       const halo=(L,tam,op)=>{const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(L,3));const o=new THREE.Points(g,new THREE.PointsMaterial({map:glowTex,color:0xffa03c,size:tam,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));o.name="halo_comedor";group.add(o);};
       halo(AMP.splice(0),.55,.8);halo([x,F+1.9,z],1.3,.5);
@@ -140,5 +171,5 @@ window.metroZonas=function(K){
       caja2(x-.12,F+.012,z-V.paso/2+.05,x-.02+.4,F+.02,z+V.paso/2-.05,"liso",0x2c2b28,{rough:1});caja2(X1-.11,F+2.2,z-.2,X1-.085,F+2.3,z+.2,"liso",0xd8d2c0,{rough:.9});caja2(X1-.115,F+2.2,z-.2,X1-.083,F+2.3,z-.13,"liso",c,{rough:.8});}
     choque(x-.22,F,a,X1+.1,F+2,b);
   }
-  esclusa();comedor();vestidor();mando();enfermeria();taller();habitaciones();metroNiveles({...K,guirnalda},L);
+  uso();esclusa();comedor();estar();vestidor();mando();enfermeria();taller();habitaciones();metroNiveles({...K,guirnalda},L);
 };
