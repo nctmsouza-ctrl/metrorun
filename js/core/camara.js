@@ -46,7 +46,7 @@ function cuerpoAnima(s,K,dt,inp,pos,propio){
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
   if(ragCuerpo(s,hv,dt,K,pos)){trajeFisica(K,dt);return;}
-  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);habGestoAnda(s,K,dt);tocaAnda(s,hv,dt,K,propio);deslizaAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);habGestoPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}habGestoMano(s,K,dt);tocaManos(K,false);deslizaSuelo(s,K);deslizaMano(s,K);footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);alzaPone(s,K,dt);escalaPone(s,K,dt);fierroCuelga(s,hv,K,dt);trajeFisica(K,dt);
+  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);habGestoAnda(s,K,dt);tocaAnda(s,hv,dt,K,propio);deslizaAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);habGestoPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}dosManosPone(K,dt);habGestoMano(s,K,dt);tocaManos(K,false);deslizaSuelo(s,K);deslizaMano(s,K);footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);alzaPone(s,K,dt);escalaPone(s,K,dt);fierroCuelga(s,hv,K,dt);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
@@ -78,7 +78,7 @@ function updFpArma(dt,hv){
   gestoArma(g);habArmaFP(g);tocaArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
   { // en el refugio, y frente al baúl de la racha, las armas van guardadas: baja y con el cañón al suelo, salvo si la está recargando o usa las manos
     const B=CONFIG.primera.refugio,k=fpArma.baja=(fpArma.baja??0)+((a>0.1||zonaCombate()&&!rachaBajaArma()?0:1)-(fpArma.baja??0))*(1-Math.exp(-B.pasa*dt)),w=k*(1-clamp(r,0,1));
-    g.position.x+=B.arma[0]*w;g.position.y+=B.arma[1]*w;g.position.z+=B.arma[2]*w;g.rotation.x+=B.arma[3]*w;g.rotation.y+=B.arma[4]*w;}
+    g.position.x+=B.arma[0]*w;fpArma.cierre=(fpArma.cierre||0)+((SAL.t>0&&!ciclo.fuera?1:0)-(fpArma.cierre||0))*(1-Math.exp(-B.pasa*dt));g.position.y+=B.arma[1]*w-B.cierre*fpArma.cierre*w;g.position.z+=B.arma[2]*w;g.rotation.x+=B.arma[3]*w;g.rotation.y+=B.arma[4]*w;}
   retroVista(g,a,hv,I.tipo==="dos"); // retroceso, respiración, pasos y giros (js/juego/retroceso.js)
   ARMAS3D.tensar(g,armaCargada()>0);
   // los brazos del personaje con las manos puestas en el arma (personajes-agarre.js); sin modelo de agarre quedan las manos sueltas de antes

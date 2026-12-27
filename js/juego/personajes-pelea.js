@@ -19,6 +19,7 @@ function peleaAnda(s,hv,dt,K){
   const on=libre&&F.t<PLA_.queda?1:0,va=(n,a,v)=>{F[n]+=(a-F[n])*(1-Math.exp(-v*dt));};
   va("w",on,on?PLA_.entra:libre?PLA_.sale:16);va("q",1-suave(clamp((hv-0.3)/1.7,0,1)),16);if(F.t<PLA_.queda)va("ap",I&&I.tipo!=="golpe"?1:0,14);
   const meta=apunta?1:0;if(!(F.w>0.02))F.al.x=meta*0.3,F.al.v=0;F.al.x-=meta;muelleAnda(F.al,dt);F.al.x+=meta;
+  {const R=PLA_.respira;F.can=clamp((F.can||0)+(pega||hv>6?dt*1.5:-dt/R.baja),0,1);F.re=((F.re||0)+R.ritmo*(1+0.5*F.can)*dt)%(Math.PI*40);} // recién peleado o corrido respira más hondo y más rápido
   const c=pega&&libre?I.lanzable?lanzaCadera(K):peleaGolpe(K.golpeQ||PEG.derecha,K.golpeK):[0,0,0],k=1-Math.exp(-(pega?42:9)*dt);
   for(let i=0;i<3;i++)F.c[i]+=(c[i]-F.c[i])*k;
 }
@@ -35,6 +36,10 @@ function peleaPone(s,K){
   hips.rotation.y+=cad-lado;chest.rotation.y+=lado+(giro-cad)*0.8;head.rotation.y-=giro*0.8;
   hips.position.y-=(PLA_.baja*va(1)+G[2])*q;hips.position.z-=(G[1]+N.adelante*al*e)*q;
   const ca=N.descansa*(1-al)*e*q;hips.position.x+=ca;hips.rotation.z-=ca*1.6;spine.rotation.z+=ca*1.6;
+  { // nadie aguanta una guardia como estatua: el pecho se llena, el peso pasa de un pie al otro. El arma apunta igual (poseArma la lleva a la mira)
+    const R=PLA_.respira,k=q*(1-Math.min(1,(K.golpeK||0)*8))*(1+R.cansa*F.can),b=Math.sin(F.re),l=Math.sin(F.re*0.45+1)+0.4*Math.sin(F.re*0.8);
+    chest.rotation.x+=R.pecho*b*k;spine.rotation.x-=R.pecho*0.4*b*k;neck.rotation.x-=R.pecho*0.6*b*k;hips.position.y+=R.sube*b*k;
+    hips.position.x+=R.mece*l*q;hips.rotation.z-=R.mece*1.5*l*q;spine.rotation.z+=R.mece*1.5*l*q;hips.rotation.y+=R.gira*l*q;chest.rotation.y-=R.gira*l*q;}
   const inc=(PLA_.inclina*va(2)+0.7*G[1])*w;spine.rotation.x-=inc*0.5;chest.rotation.x-=inc*0.5;neck.rotation.x+=inc*0.4;head.rotation.x+=inc*0.5;
   // la cara baja a la mira: con arma larga se apoya en la culata; con pistola, el cuello solo se adelanta
   if(F.ap>0.01&&K.apuntaW>0.01&&K.arma&&ARMAS3D.INFO[K.arma].tipo!=="golpe"){const M=PLA_.mira,dos=ARMAS3D.INFO[K.arma].tipo==="dos",a=K.apuntaW*w*(dos?1:M[2]);neck.rotation.x-=M[0]*a;head.rotation.x+=M[0]*0.8*a;if(dos)head.rotation.z-=M[1]*a;}

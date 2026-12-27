@@ -96,7 +96,7 @@ function recibePaso(o,t,r){
   if(ciclo.fuera){delete RECV[o];return r;}
   const dt=clamp(t-(R.t||t),0,0.1);R.t=t;
   if(R.va>0){
-    const V=K?.vivo;if(V){V.ve=true;V.tM=1;if(RCJ.o===o&&RCJ.puesto)recibeMiraCaja(V,R.va);if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:R.g,u:0,d:RCB_.saluda,l:1});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
+    const V=K?.vivo;if(V){V.ve=true;V.tM=1;if(RCJ.o===o&&RCJ.puesto)recibeMiraCaja(V,R.va);if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:R.g,u:0,d:RCB_.saluda,l:1});}else if(R.saluda==null&&!R.asiente&&!V.g){R.asiente=true;Object.assign(V,{g:"asiente",u:0,d:1.5});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
     if(R.dice&&R.va<RCB_.espera-RCB_.habla){oficioDice(o,R.dice,true);R.dice="";}
     R.va=!R.dice&&Math.hypot(st.x-R.x,st.z-R.z)>RCB_.lejos?0:R.va-dt;
     return{x:R.x,z:R.z,face:Math.atan2(R.x-st.x,R.z-st.z),vel:0};
