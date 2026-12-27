@@ -194,8 +194,8 @@ const ATX={},ATS={};
 /* ---- materiales ---- */
 const HID_N=48,HIDU={value:new Float32Array(HID_N).fill(-9)};   // unidades de detalle construidas → su LOD se oculta
 const AQM={},AROUGH={porc:0.12,dark:0.45};
-function hideify(m){m.defines=Object.assign({},m.defines||{},{AQLOD:""});
-  m.onBeforeCompile=s=>{
+function hideify(m){m.defines=Object.assign({},m.defines||{},{AQLOD:""});const q=Object.hasOwn(m,"onBeforeCompile")&&m.onBeforeCompile; // lo que el material ya traía (vidrio viejo, vinilo) se conserva
+  m.onBeforeCompile=(s,r)=>{if(q)q(s,r);
     s.uniforms.uHid=HIDU;
     s.vertexShader="attribute float aCell;\nuniform float uHid["+HID_N+"];\n"+s.vertexShader.replace("#include <project_vertex>",
     "#include <project_vertex>\n for(int i=0;i<"+HID_N+";i++){if(abs(uHid[i]-aCell)<0.5)gl_Position=vec4(0.,0.,2.,1.);}");
@@ -243,6 +243,8 @@ void main(){vec3 fg=pow(max(fogC,vec3(0.)),vec3(.4545));vec3 V=normalize(vWp-cam
  vec3 ci=mix(fg*.55,fg*(1.+1.1*smoothstep(.3,.75,nu)),smoothstep(-.02,.14,rf.y+.05*n2(rf.xz*9.)));float fr=.13+.62*pow(1.-clamp(-dot(V,n),0.,1.),5.);
  float rot=0.;if(h1(sd*5.3+pn*2.9)>.8){vec2 q=vec2(px2*1.12,vR.y)-vec2(.3+.5*h1(pn+sd*2.),.9+.6*h1(pn*3.+sd));float an=atan(q.y,q.x),rr=length(q),bo=.16+.2*h1(sd+pn*5.)+.1*sin(floor(an*2.6)*7.)+.05*sin(an*11.);rot=step(rr,bo);float gk=abs(fract(an*1.9+sd+.06*sin(rr*21.))-.5)*rr;c=mix(c,dl*.9,(1.-rot)*(1.-smoothstep(.0,.012,gk))*smoothstep(1.1,.3,rr)*.75);c=mix(c,dl,smoothstep(.02,.0,abs(rr-bo))*.6);}
  c=mix(c,ci,fr*(1.-rot));c=mix(c,vec3(.55,.5,.41)*dl*.8,su*(1.-rot));
+ // el vidrio va metido en el vano: sombra del dintel arriba y de los costados
+ c*=mix(.3,1.,smoothstep(.02,.34,(1.-vW.y)*H))*mix(.5,1.,smoothstep(0.,.16,min(vW.x,1.-vW.x)*W));
  float dist=length(vWp-camPos);c=nieMundo(cvLin(c),fogC,1.-exp(-fogD*fogD*dist*dist),fogD,vec4(vWp.xz,camPos.xz));gl_FragColor=vec4(c,1.);}`});
 // todos los edificios llevan texturas de fotos y desgaste (edificios-fotos.js)
 function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
@@ -254,6 +256,8 @@ function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
     side:THREE.DoubleSide
   }),vidrioViejo(m);
   else if(k==="afic")m=aficMaterial();
+  else if(k==="env")m=envMaterial();
+  else if(k==="vin")m=viniloMaterial();
   else if(k==="bas")return mndMaterial();
   else if(k==="mugre")m=matMuro();
   else if(k==="prop")m=new THREE.MeshStandardMaterial({map:TX_PROPS,alphaTest:0.4,roughness:0.65,
@@ -480,8 +484,8 @@ function* aMallas(S,lod,out){for(const key in S.B){const B=S.B[key];if(!B.nv)con
       g.setAttribute("aW",new THREE.BufferAttribute(w,2));
       }
     g.setIndex(B.i.idx(B.nv));g.computeBoundingSphere();
-    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;m.userData.fino=A_FINO.has(B.k);if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioMenudo;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
-    if(B.k!=="gfake"&&B.k!=="lamp"&&B.k!=="glass"&&B.k!=="propem"&&B.k!=="prop2em"){
+    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;m.userData.fino=A_FINO.has(B.k);if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioMenudo;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre"||B.k==="vin")m.renderOrder=1;
+    if(B.k!=="gfake"&&B.k!=="lamp"&&B.k!=="glass"&&B.k!=="vin"&&B.k!=="propem"&&B.k!=="prop2em"){
       m.receiveShadow=true;
       m.castShadow=!!lod&&B.k!=="prop"&&B.k!=="prop2"&&B.k!=="prop2s"&&B.k!=="mugre"&&B.k!=="hoja";
     }
