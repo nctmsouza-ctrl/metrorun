@@ -145,7 +145,8 @@ function pesTic(e,m,cada){const t=performance.now()/1000;if(t<(m.ticT||0))return
 function pesImpacto(e,zona){
   e.zm.gp=Math.min(1.4,(e.zm.gp||0)+(zona?0.5:0.2));e.zm.gl=Math.random()*2-1;
   if(e.pes.k==="polillas"){puff(e.x+Math.random()-0.5,e.y+1.2+Math.random(),e.z+Math.random()-0.5,5,0x8a8478,2,1,-0.4,0.9);return"plaf";}
-  if(e.pes.k==="balon"&&zona){pesOye(e,"valvula",0.5);return"clang";}
+  if(e.pes.k==="balon"&&zona){pesOye(e,"valvula",0.5);const v=e.zm.golAn;if(v){_paV.copy(v.r).applyMatrix4(v.b.matrixWorld);const x=st.x-_paV.x,z=st.z-_paV.z,d=Math.hypot(x,z)||1;const X=_paV.x+x/d*0.3,Z=_paV.z+z/d*0.3;
+    for(let i=0;i<14;i++){puff(X,_paV.y+0.05,Z,1,0xb9c98a,0.2,0.2,-0.6,0.3,POLVO);const p=parts[(pIdx-1)%PARTN],l=i%2?1:-1,f=1.6+i*0.28;p.vx+=-z/d*l*f+x/d*0.5;p.vz+=x/d*l*f+z/d*0.5;p.vy+=f*0.35;p.tam=0.05+0.03*Math.random();}}return"clang";} // fierro contra fierro: el gas se le escapa en dos chorros a los lados, sin taparle la cara
   return"hit";
 }
 function pesEstalla(o){

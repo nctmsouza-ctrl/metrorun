@@ -26,23 +26,33 @@ const SANGRE=(function(){
   // rocío: nube corta en el punto del impacto
   const R=[];for(let i=0;i<24;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TX_HUMO,color:S.color,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);R.push({s,t:0,d:1,v:[0,0,0],k:1});}let ir=0;
   // manchas: tres dibujos de salpicadura, con sus chorreones y gotas sueltas, y un cuarto de charco: borde redondeado y casi sin gotas
-  const ND=40,D=[0,1,2,3].map(k=>{const r=aRand(7301+k),n=256,c=mkCanvas(n,n),x=c.getContext("2d");x.fillStyle="#fff";
+  const ND=40,D=[0,1,2,3,4].map(k=>{const r=aRand(7301+k),n=256,c=mkCanvas(n,n),x=c.getContext("2d");x.fillStyle="#fff";
     const gota=(a,d,q)=>{x.beginPath();x.ellipse(n/2+Math.cos(a)*d,n/2+Math.sin(a)*d,q*(1+d/90),q,a,0,7);x.fill();};
     if(k===3){for(let i=0;i<13;i++){const a=r()*6.283,d=n*(i?0.05+0.17*r():0);gota(a,d,n*(i?0.09+0.08*r():0.22));}for(let i=0;i<5;i++)gota(r()*6.283,n*(0.36+0.08*r()),2+r()*4);
       const h=x.createRadialGradient(n/2,n/2,n*0.08,n/2,n/2,n*0.4);h.addColorStop(0,"#777");h.addColorStop(0.7,"#999");h.addColorStop(1,"#fff");x.globalCompositeOperation="source-atop";x.fillStyle=h;x.fillRect(0,0,n,n);} // más hondo al centro, y por eso más oscuro
-    else{x.beginPath();const B=26;for(let i=0;i<=B;i++){const a=i/B*6.2832,q=n*(0.13+0.07*r())*(1+(i%3?0:0.35*r()));x.lineTo(n/2+Math.cos(a)*q,n/2+Math.sin(a)*q);}x.fill();
-    for(let i=0;i<46;i++){const a=r()*6.2832,d=n*(0.14+0.32*Math.sqrt(r()));gota(a,d,(1-d/(n*0.5))*(2+r()*7)+0.8);}}
+    else{
+      const hilo=(px,py,a,L,w)=>{const g=(r()-0.5)*0.7;for(let u=0;u<1;u+=0.02){const b=a+g*u;x.globalAlpha=0.55+0.45*r();x.beginPath();x.ellipse(px+Math.cos(b)*L*u,py+Math.sin(b)*L*u,Math.max(0.7,w*(1-u)*(0.6+0.7*r())),Math.max(0.5,w*(1-u)*0.6),b,0,7);x.fill();}x.globalAlpha=1;const b=a+g,f=L*(1.04+0.16*r());if(r()<0.6){x.beginPath();x.ellipse(px+Math.cos(b)*f,py+Math.sin(b)*f,w*(0.35+0.4*r()),w*0.3,b,0,7);x.fill();}};
+      if(k===2||k===4){ // dos formas: la que deja un golpe: nace en un lado y se abre hacia donde cruzó
+        const X=n*0.14,Y=n/2;for(let i=0;i<24;i++)hilo(X+r()*n*0.26,Y+(r()+r()-1)*n*0.13,(r()+r()-1)*(k===4?0.42:0.7),n*(0.2+0.58*r()),2+r()*5.5);
+        for(let i=0;i<60;i++){const d=n*(0.15+0.68*Math.sqrt(r())),a=(r()+r()-1)*0.6;x.beginPath();x.ellipse(X+Math.cos(a)*d,Y+Math.sin(a)*d,(1.2+r()*3.6)*1.5,1+r()*2,a,0,7);x.fill();}
+      }else{ // una gota gorda que cae: centro disparejo, puntas y salpicado
+        for(let i=0;i<9;i++)gota(r()*6.283,n*0.1*r(),n*(0.035+0.05*r()));for(let i=0;i<13;i++)hilo(n/2,n/2,r()*6.283,n*(0.14+0.26*r()*r()),4+r()*5);
+        for(let i=0;i<34;i++){const a=r()*6.2832,d=n*(0.16+0.3*Math.sqrt(r()));gota(a,d,(1-d/(n*0.5))*(1.5+r()*4)+0.7);}
+      }
+      x.globalCompositeOperation="source-atop";for(let i=0;i<60;i++){const v=70+r()*150|0,q=n*(0.02+0.06*r());x.globalAlpha=0.35;x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.ellipse(r()*n,r()*n,q*1.6,q,r()*6,0,7);x.fill();}x.globalAlpha=1; // más espesa en unas partes que en otras: de un solo color parecía una ficha
+    }
     const t=new THREE.CanvasTexture(c);return {M:malla(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:0.06,depthWrite:false,roughness:0.34,metalness:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),ND),L:Array.from({length:ND},()=>({t:0,e:0,T:0,p:new THREE.Vector3(),q:new THREE.Quaternion(),d:0})),i:0};});
   // techo de lo que hay bajo (x,z), sin pasar de y
   function piso(x,z,y){let m=enHondo(x,z)?(y>-2&&y<1.5?pisoHondo(x,z,y+0.1):-99):0;for(const b of qBoxes(x-0.02,x+0.02,z-0.02,z+0.02))if(b.x0<=x&&b.x1>=x&&b.z0<=z&&b.z1>=z&&b.y1<=y+0.1&&b.y1>m)m=b.y1;return m;}
-  function mancha(x,y,z,nx,ny,nz,tam,col,crece=0){const d=D[crece?3:Math.random()*3|0],i=d.i++%ND,m=d.L[i];
+  function mancha(x,y,z,nx,ny,nz,tam,col,crece=0,ang){const abanico=ang!==undefined,d=D[abanico?Math.random()<0.5?2:4:crece?3:Math.random()*2|0],i=d.i++%ND,m=d.L[i];
     const h=ny===1&&enHondo(x,z)?0.05:0.012; // en la explanada, las baldosas y la arena sobresalen del piso que se pisa
-    m.p.set(x+nx*h,y+ny*h,z+nz*h);m.q.setFromUnitVectors(_Z,_n.set(nx,ny,nz)).multiply(_g.setFromAxisAngle(_Z,Math.random()*6.283));m.t=m.d=S.dura;m.e=tam;m.T=0;m.c=crece;d.M.setColorAt(i,_c.setHex(col));d.M.instanceColor.needsUpdate=true;}
+    m.p.set(x+nx*h,y+ny*h,z+nz*h);m.q.setFromUnitVectors(_Z,_n.set(nx,ny,nz)).multiply(_g.setFromAxisAngle(_Z,abanico?ang:Math.random()*6.283));m.t=m.d=S.dura;m.e=tam;m.T=0;m.c=crece;m.a=abanico?al(0.6,1.05):1;_c.setHex(col);if(ny===1&&col!==S.charco.color)_c.multiplyScalar(S.piso);d.M.setColorAt(i,_c);d.M.instanceColor.needsUpdate=true;}
   // detrás del herido, si hay un muro cerca, queda la salpicadura
   function muro(x,y,z,d,col,k){const L=rayoMuro(x,y,z,d[0],d[1],d[2],S.muro);if(L>=S.muro)return;const X=x+d[0]*L,Y=y+d[1]*L,Z=z+d[2]*L;let mejor=0.06,n=null;
     for(const b of qBoxes(X-0.1,X+0.1,Z-0.1,Z+0.1)){if(X<b.x0-0.05||X>b.x1+0.05||Z<b.z0-0.05||Z>b.z1+0.05||Y<b.y0||Y>b.y1+0.05)continue;for(const [q,a] of [[Math.abs(X-b.x0),[-1,0,0]],[Math.abs(X-b.x1),[1,0,0]],[Math.abs(Z-b.z0),[0,0,-1]],[Math.abs(Z-b.z1),[0,0,1]],[Math.abs(Y-b.y1),[0,1,0]]])if(q<mejor&&a[0]*d[0]+a[1]*d[1]+a[2]*d[2]<0){mejor=q;n=a;}}
     if(n)mancha(X,Y,Z,n[0],n[1],n[2],al(0.5,0.9)*k*(1-0.45*L/S.muro),col);}
   // x,y,z: dónde entró la bala · dx,dy,dz: hacia dónde iba · k: cuánta (1 = cuerpo, más en la cabeza)
+  let tAb=-1e4;
   function salpica(x,y,z,dx,dy,dz,k,col=S.color,esc=1,an){ // esc: tamaño, para que en un cuerpo de seis metros no se vea chica · an: {b, r}, hueso y lugar de la herida: el chorro se va con ella, que si no quedaba solo en el aire
     if(efectosMudos||!S.activa||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos)return;
     const l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l],n=Math.round(S.gotas*k*1.6),p0=piso(x+d[0]*0.6,z+d[2]*0.6,y);
@@ -55,6 +65,7 @@ const SANGRE=(function(){
     for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%3===1?1:-1,ab=h<0?al(0.55,1.15):1,q=h<0?(an?0.05:0.16):-0.1*i;r.s.material.color.setHex(roc);if(h<0)r.s.material.color.multiplyScalar(1.7);r.tx=h<0?TXR[Math.random()*3|0]:null;r.s.material.map=r.tx?r.tx[0]:TX_HUMO;r.o=h<0?1:cruza?0.12:0.2;r.an=r.tx&&an||null;if(r.an)r.u=(r.u||new THREE.Vector3()).copy(an.r).applyMatrix4(an.b.matrixWorld);r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-0.5,0.5):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-0.03,0.03)*k,y+al(-0.03,0.05)*k,z+cz/cl*q+al(-0.03,0.03)*k);
       r.t=r.d=h<0?al(0.26,0.38):al(0.1,0.16);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?cruza?2:1.35:0.8)*esc*ab;{const s=cruza&&h<0?1:h;const f=h<0&&!cruza?(an?0.12:0.4):1;const la=h<0?al(-0.9,0.9):0;r.v=[d[0]*al(0.5,1.6)*s*f-d[2]*la,al(-0.2,0.9),d[2]*al(0.5,1.6)*s*f+d[0]*la];};r.s.visible=true;}
     muro(x+d[0]*0.3,y,z+d[2]*0.3,d,col,Math.min(1.5,k));
+    if(k>=S.reguero.desde&&performance.now()-tAb>250&&p0>-50&&y-p0<3.2&&Math.hypot(d[0],d[2])>0.3){const L=S.reguero.largo*(0.7+0.3*Math.min(3,k))*Math.min(1.8,esc)*al(0.85,1.15),h=Math.hypot(d[0],d[2]),a=Math.atan2(-d[2],d[0])+al(-0.15,0.15),X=x+d[0]/h*L*0.45,Z=z+d[2]/h*L*0.45,q=piso(X,Z,p0+0.3);if(q>-50){tAb=performance.now();mancha(X,q,Z,0,1,0,L,col,0.45,a);}} // en el suelo queda el abanico, hacia donde cruzó el golpe; uno por golpe, que dos cruzados forman una V
   }
   // hilo que sale de una herida abierta: gotas pesadas, sin nube
   function chorrea(x,y,z,vx,vz,esc){if(efectosMudos||!S.activa||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos*0.5)return;const p0=piso(x+vx*0.4,z+vz*0.4,y);
@@ -74,11 +85,11 @@ const SANGRE=(function(){
     if(mT>0){mT-=dt;mk.style.opacity=clamp(mT/(S.marca*0.6),0,1);mk.style.setProperty("--a",(0.45+0.55*clamp(1-(S.marca-mT)/0.07,0,1)).toFixed(2)+"em");}
     for(const r of R)if(r.t>0){r.t-=dt;const f=1-r.t/r.d;if(r.t<=0){r.s.visible=false;continue;}if(r.tx){r.s.material.map=r.tx[f<0.3?0:f<0.6?1:2];r.v[1]-=7*dt;}if(r.an){_n.copy(r.an.r).applyMatrix4(r.an.b.matrixWorld);r.s.position.add(_n).sub(r.u);r.u.copy(_n);}for(let a=0;a<3;a++)r.s.position.setComponent(a,r.s.position.getComponent(a)+r.v[a]*dt);r.s.scale.setScalar(r.k*(0.5+1.1*(1-(1-f)*(1-f))));r.s.material.opacity=r.o*(1-(r.tx?f**5:f*f));}
     if(vivas){vivas=0;for(let i=0;i<NG;i++){const g=G[i];if(!(g.t>0))continue;g.t-=dt;g.v[1]-=9.8*dt;for(let a=0;a<3;a++)g.p[a]+=g.v[a]*dt;
-        if(g.p[1]<=g.piso+0.01){if(g.deja){const y=piso(g.p[0],g.p[2],g.piso+0.3);if(y>-50)mancha(g.p[0],y,g.p[2],0,1,0,al(0.14,0.5),g.col);}g.t=0;}
+        if(g.p[1]<=g.piso+0.01){if(g.deja){const y=piso(g.p[0],g.p[2],g.piso+0.3);if(y>-50)mancha(g.p[0],y,g.p[2],0,1,0,al(...S.gota),g.col);}g.t=0;}
         if(g.t<=0){mG.setMatrixAt(i,_0);continue;}
         vivas=1;const v=Math.hypot(...g.v);const c=g.r*clamp((Math.hypot(g.p[0]-camera.position.x,g.p[1]-camera.position.y,g.p[2]-camera.position.z)-0.25)/1.1,0,1);_q.setFromUnitVectors(_Z,_n.set(g.v[0]/v,g.v[1]/v,g.v[2]/v));mG.setMatrixAt(i,_m.compose(_p.set(g.p[0],g.p[1],g.p[2]),_q,_s.set(c,c,c*(1+Math.min(5,v*1.3)))));}
       mG.instanceMatrix.needsUpdate=true;}
-    for(const d of D){let c=false;for(let i=0;i<ND;i++){const m=d.L[i];if(!(m.t>0))continue;m.t-=dt;const e=m.t<=0?0:m.e*(m.c?1-0.8*Math.max(0,1-(m.d-m.t)/m.c)**2:Math.min(1,0.55+(m.d-m.t)*5))*Math.min(1,m.t/1.5);if(Math.abs(e-m.T)<1e-4&&m.t>0)continue;m.T=e;c=true;d.M.setMatrixAt(i,e?_m.compose(m.p,m.q,_s.set(e,e,1)):_0);}if(c)d.M.instanceMatrix.needsUpdate=true;}
+    for(const d of D){let c=false;for(let i=0;i<ND;i++){const m=d.L[i];if(!(m.t>0))continue;m.t-=dt;const e=m.t<=0?0:m.e*(m.c?1-0.8*Math.max(0,1-(m.d-m.t)/m.c)**2:Math.min(1,0.55+(m.d-m.t)*5))*Math.min(1,m.t/1.5);if(Math.abs(e-m.T)<1e-4&&m.t>0)continue;m.T=e;c=true;d.M.setMatrixAt(i,e?_m.compose(m.p,m.q,_s.set(e,e*(m.a||1),1)):_0);}if(c)d.M.instanceMatrix.needsUpdate=true;}
   }
   return {tiro,salpica,chorrea,charco,gotea,marca,upd,_:{G,D,mk}};
 })();
