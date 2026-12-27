@@ -1,7 +1,7 @@
 // Lo que uno hace con las manos lo ven los demás: dos navegadores en la misma sala y el servidor real. A recarga, pega, lanza y se cura; B mira su cuerpo.
 // Uso: node tests/red-gestos.js   (parte de npm run red). No saca fotos.
 const { chromium } = require('playwright');
-const { puertosLibres, escenaChica } = require('./puertos'); escenaChica();
+const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('modelos');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} gestosred.${nombre} ${JSON.stringify(det)}`); };
@@ -41,6 +41,14 @@ async function abrir(b, url, boton, vocacion) {
     await A.evaluate(() => quita()); await wait(1000); await A.evaluate(() => empunar('molotov')); await wait(1200);
     await vio('lanza', () => { const g = armasEntrada, t = performance.now(); window.quita = () => { armasEntrada = g; }; armasEntrada = i => g({ ...i, s1: performance.now() - t < 700 }); return AR.id; }, () => MAX.lanza > 0.6);
     await A.evaluate(() => quita()); await wait(1200);
+    // la mano en una máquina: B la ve apoyada en el mismo punto, sin buscarlo
+    await A.evaluate(() => empunar('fusil')); await wait(2500);
+    for (const [p, f] of [[A, () => CUERPO.ag], [B, () => O.K.ag]]) await p.waitForFunction(f, null, { timeout: 60000 }).catch(() => {}); // hasta que carga su cuerpo
+    const mano = await A.evaluate(() => { const c = CUERPO.player.position, f = cam.yaw, x = c.x - Math.sin(f) * 0.8, z = c.z - Math.cos(f) * 0.8, m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.9, 0.3), new THREE.MeshStandardMaterial()); m.position.set(x, c.y + 1.1, z); m.rotation.y = f; scene.add(m); m.updateMatrixWorld(true);
+      let q = null; const g = tocaApoya; tocaApoya = (K, p, ...r) => { q = p.toArray(); return g(K, p, ...r); }; const T = tocaAparato(CUERPO, { x, z, txt: 'PRENDER' }); tocaApoya = g; return [T && T.tipo, q, !!CUERPO.ag]; });
+    await B.evaluate(p => { MAX = {}; const g = gestosOtro; gestosOtro = (q, t, dt) => { const T = q.K.toca; if (T && T.w > 0.9 && !T.suelta) { q.K.player.updateMatrixWorld(true); const d = tocaPalma(q.K, new THREE.Vector3()).distanceTo(T.p), e = T.p.distanceTo(new THREE.Vector3(...p)); MAX.apoyo = Math.min(MAX.apoyo ?? 9, d); MAX.punto = Math.min(MAX.punto ?? 9, e); } g(q, t, dt); }; }, mano[1] || [0, 0, 0]);
+    await B.waitForFunction(() => MAX.apoyo < 0.07, null, { timeout: 15000, polling: 30 }).catch(() => {}); await wait(1500);
+    const ap = await B.evaluate(() => [MAX.apoyo, MAX.punto, !!O.K.toca, O.hace.mano]); prueba('manoEnLaMaquina', mano[0] === 'palma' && ap[0] < 0.07 && ap[1] < 0.15 && !ap[2] && !ap[3], [mano, ap]);
     prueba('vuelveAReposo', await B.evaluate(() => !O.K.golpeK && !O.K.recargando && !O.K.ges.id), await B.evaluate(() => [O.K.golpeK, O.K.recargando, O.K.ges.id]));
     // un aviso mal hecho no pasa ni corta a nadie
     const n = sala.jugadores.length; await A.evaluate(() => { for (const k of ['x', [[99]], [[1, -5]], [[1, 1e9]], [{}], Array(20).fill([5])]) red.ws.send(JSON.stringify({ t: 'c', c: [], k })); }); await wait(400);
