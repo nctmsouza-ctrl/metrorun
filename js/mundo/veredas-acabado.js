@@ -51,7 +51,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.98,.6),smoothste
 vrMoja=smoothstep(.42,.2,a)*.35;vrInc=vec2(vrN(vrM*1.1)-.5,vrN(vrM*1.1+31.)-.5)*.28;`;
 // solera: cada bloque con su tono y los cantos comidos. En la cuneta (v bajo .14) se junta barro que tapa la zarpa a tramos, y trepa por la cara con musgo
 const VR_GL_SOL=`float a=vrH(vec2(floor(vrM.x),3.)),v=vUv.y,vm=v<.14?v*3.:.42+(v-.14)*.45;vec2 sm=vec2(vrM.x,vm);
-float oz=.006+.095*(vrN(vec2(vrM.x*.6,3.))*.45+vrN(sm*2.3+3.)*.25+vrN(sm*6.+8.)*.3*smoothstep(.35,.65,vrN(vec2(vrM.x*.9,9.))));if(v<oz)discard; // la zarpa se pierde en el asfalto con la orilla comida, en curvas de todos los portes: con un ruido fino a lo largo salía un serrucho
+vec2 sw=mat2(.8,.6,-.6,.8)*sm+vec2(vrN(sm*1.7+21.),vrN(sm*1.7+47.))*.55; // torcido: con el ruido derecho las mordidas salían todas del mismo ancho, como festón
+float oz=.004+.1*(vrN(vec2(vrM.x*.6,3.))*.5+vrN(sw*2.1+3.)*.27+(vrN(sw*7.+8.)*.6+vrN(sw*19.)*.4)*.23*smoothstep(.3,.7,vrN(vec2(vrM.x*.9,9.))));if(v<oz)discard; // la zarpa se pierde en el asfalto con la orilla comida, en curvas de todos los portes: con un ruido fino a lo largo salía un serrucho
 float cu=1.-step(.14,v);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,sm*.5+vec2(.13,.21)).rgb*diffuse,cu); // la foto también
 float ob=(1.-smoothstep(oz,oz+.012+.045*vrN(sm*2.3+9.),v))*cu; // tierra y brea pegadas en el encuentro
 diffuseColor.rgb*=.74+.4*a;diffuseColor.rgb*=.8+.36*vrN(vrM*.6);
@@ -176,9 +177,11 @@ function vrSector(){const [X0,X1,Z0,Z1]=[-300,260,-250,290],nx=X1-X0,nz=Z1-Z0,W=
 }
 /* ---------------- desgaste ---------------- */
 // parche de asfalto: esquinas comidas y orilla despareja, con la brea del sello alrededor. col más oscuro que la calle: es asfalto más nuevo
-function vrParche(Q,col,R){const P=[],B=[],m=[(Q[0][0]+Q[2][0])/2,(Q[0][1]+Q[2][1])/2];
-  for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4];for(const t of [0.07,0.3,0.52,0.74,0.93]){const k=1-R()*0.05,x=m[0]+(a[0]+(b[0]-a[0])*t-m[0])*k,z=m[1]+(a[1]+(b[1]-a[1])*t-m[1])*k,l=Math.hypot(x-m[0],z-m[1]),e=0.03+R()*0.07;P.push([x,z]);B.push([x+(x-m[0])/l*e,z+(z-m[1])/l*e]);}}
-  pzPiso("PZ_ASF",B,0.006,0x232324);pzPiso("PZ_ASF",P,0.011,dimc(col,0.74));}
+function vrParche(Q,col,R0){for(let i=0;i<40;i++)R0(); // las tiradas de siempre, para que lo demás de la calle no cambie de lugar
+  const R=aRand(Math.round(Math.abs(Q[0][0]*37+Q[0][1]*91))+7),P=[],B=[],m=[(Q[0][0]+Q[2][0])/2,(Q[0][1]+Q[2][1])/2];let d=0;
+  for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4],n=9;for(let j=0;j<n;j++){const t=(j+0.25+R()*0.5)/n,es=Math.min(t,1-t);d=d*0.55+(R()-0.5)*0.09; // la orilla deriva de a poco y cada tanto le falta un mordisco
+      const k=1-Math.max(0,0.09-es)*1.1-(R()<0.12?0.05+R()*0.07:0)+d,x=m[0]+(a[0]+(b[0]-a[0])*t-m[0])*k,z=m[1]+(a[1]+(b[1]-a[1])*t-m[1])*k,l=Math.hypot(x-m[0],z-m[1]),e=0.015+R()*R()*0.13;P.push([x,z]);B.push([x+(x-m[0])/l*e,z+(z-m[1])/l*e]);}}
+  pzPiso("PZ_ASF",B,0.006,0x2b2b2b);pzPiso("PZ_ASF",P,0.011,dimc(col,0.8+R()*0.12));}
 function vrDesgaste(){const R=aRand(8832),r=(a,b)=>a+(b-a)*R(),calle=(x,z)=>losaEn(x,z)<0.05&&!avFuera(x,z)&&!enHoyo(CONFIG.cityPoint.hoyo,x,z)&&!enHoyo(PZM.hoyo,x,z),vereda=(x,z)=>{const y=losaEn(x,z);return y>0.1&&y<0.2&&!avFuera(x,z)&&!ljOcupa(x,z,0.4)?y:0;};
   const cada=(n,f)=>{let t=R()*n;return (L,g)=>{for(;t<L;t+=n*r(0.5,1.5))g(t);t-=L;};};
   for(const [w,cl,P] of MAIPU_LEJOS.calles){const m=w/20,tapa=cada(70),sum=cada(48),par=cada(26),gri=cada(13),pas=cada(22),mal=cada(VR.C.maleza),sucio=cada(11);

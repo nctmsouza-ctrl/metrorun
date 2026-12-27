@@ -1065,7 +1065,8 @@ const CONFIG = {
     dura: 4, lee: 16,      // s en pantalla, más uno por cada tantas letras
     repite: 150,           // s sin que cambie el paso para decirlo de nuevo
     pelea: 25,             // m: con una criatura encima no sale
-    aqui: 60               // m: una misión grande así de cerca se dice aunque se siga otra
+    aqui: 60,              // m: una misión grande así de cerca se dice aunque se siga otra
+    farol: { ve: 45, n: 3, k: 2.9, alto: 1.5 } // el farol al lado de lo que se usa (farol-mision-vista.js): a cuántos m se pone · cuántos a la vez · cuánto alumbra y a qué alto
   },
   radio: {                 // ventanita de avisos por radio (js/juego/radio.js)
     letras: 40,            // letras por segundo al escribirse

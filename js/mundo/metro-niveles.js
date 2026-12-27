@@ -4,7 +4,7 @@
 "use strict";
 window.metroNiveles=function(K,L){
   if(typeof SIN_DIBUJO!=="undefined"&&SIN_DIBUJO)return;
-  const {THREE,group,box,caja2,pieza,bar,F}=K,Q=Math.PI/2,R=window.ZONAS_NIVEL={};
+  const {THREE,group,box,caja2,pieza,bar,guirnalda,F}=K,Q=Math.PI/2,R=window.ZONAS_NIVEL={};
   const nivel=f=>{const n=group.children.length,g=new THREE.Group();f();for(const m of group.children.slice(n)){g.add(m);}METRO_ACABADO.unir(THREE,g,new Set());g.visible=false;group.add(g);return g;};
   const zona=(z,...f)=>{R[z]={g:f.map(nivel),luz:L[z],base:L[z]?L[z].intensity:0,va:-1};};
   const tubo=(x,y,z,l,giro=0)=>{box(x,y,z,l,.05,.12,"acero",0xb9bfc3,{metal:.5,rotY:giro});box(x,y-.03,z,l-.08,.03,.07,"liso",0xeef4ec,{em:.8,rotY:giro});};
@@ -23,8 +23,6 @@ window.metroNiveles=function(K,L){
     box(51.2,F+1.82,-69.16,1.5,.025,.16,"acero",0xb9bfc3,{metal:.5});
   });
   const ampolla=(x,y,z,c=0xffe0a8)=>box(x,y,z,.07,.09,.07,"liso",c,{em:1});
-  // guirnalda de ampolletas entre dos puntos, con su comba
-  const guirnalda=(a,b,n,baja=.35)=>{let p=a;for(let i=1;i<=n;i++){const t=i/n,q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*baja,a[2]+(b[2]-a[2])*t];bar(p,q,.008,"liso",0x1b1d1e);if(i<n)ampolla(q[0],q[1]-.1,q[2]);p=q;}};
   /* taller · 2: tablero de herramientas y tubos · 3: lámpara y cajas en el estante. La prensa, el generador, el torno y las miras los pone piezas-vista.js */
   zona("taller",()=>{
     box(56.52,F+.95,-44.6,.04,.95,2.5,"liso",0x5b4a36,{rough:.95});

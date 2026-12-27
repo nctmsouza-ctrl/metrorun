@@ -4,7 +4,7 @@
    Corre también en el servidor, por los choques. Script clásico: va antes de metro-real.js. */
 "use strict";
 window.metroZonas=function(K){
-  const {THREE,group,box,caja2,choque,luz,pieza,bar,lienzo,material,papeles,basura,rnd,F,X1}=K,Q=Math.PI/2,L={}; // L: la luz de cada zona, que sube con el nivel (metro-niveles.js)
+  const {THREE,group,box,caja2,choque,luz,pieza,bar,lienzo,material,papeles,basura,rnd,add,F,X1}=K,Q=Math.PI/2,L={}; // L: la luz de cada zona, que sube con el nivel (metro-niveles.js)
   // piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado
   function piso(x0,z0,x1,z1,color,borde,kind="liso"){
     caja2(x0,F,z0,x1,F+.012,z1,kind,color,{rough:.92});
@@ -53,6 +53,33 @@ window.metroZonas=function(K){
     for(let i=0;i<5;i++){caja2(50.5,F,-70.52+i*.16,56.9,F+.03,-70.4+i*.16,"liso",i%2?0x6e5a3e:0x7a6446,{rough:.95});}
     choque(50.5,F,-70.52,56.9,F+1.1,-69.76);letrero("RESERVAS",53.7,-70.9,"#c79a3c",1.9);
   }
+  /* ---- comedor: lo primero que se ve de la gente al entrar. Mesa larga bajo una lámpara, la estufa con su cañón, la loza de cada uno, ropa tendida y ampolletas ---- */
+  function comedor(){
+    const x=51.6,z=-80.6,m=.82;
+    piso(48.3,-83.6,54.9,-77.9,0x54483c,0xa38a4a);
+    caja2(49.2,F+.012,-82.2,54.1,F+.022,-79,"liso",0x5f3a30,{rough:1});caja2(49.4,F+.022,-82,53.9,F+.027,-79.2,"liso",0x7a4a38,{rough:1});
+    for(const u of[-1.12,1.12])pieza("mesa",x+u,F,z,0,[2.2,m,1.24]);
+    caja2(x-1.7,F+m,z-.24,x+1.75,F+m+.006,z+.26,"liso",0x8c9a86,{rough:1}); // un paño a lo largo
+    for(const [u,v,g] of[[-1.6,-.95,.15],[-.5,-1,-.1],[.7,-.95,.2],[-1.2,1,Math.PI+.2],[.1,.95,Math.PI-.15],[1.4,1.15,Math.PI-.6],[2.75,-.1,-Q-.2]])pieza("silla",x+u,F,z+v,g,[.42,.8,.5]);
+    // pantalla de lata sobre la mesa, con su ampolleta
+    bar([x,F+2.12,z],[x,F+5.2,z],.01,"liso",0x1b1d1e);{const g=new THREE.CylinderGeometry(.05,.34,.24,24,1,true),h=g.clone(),b=new THREE.SphereGeometry(.06,12,10);h.scale(.97,1,.97);h.index.array.reverse();for(const q of[g,h])q.translate(x,F+2,z);b.translate(x,F+1.93,z);add(g,"liso",0x2f5548,{metal:.3,rough:.5});add(h,"liso",0xffd9a0,{em:.55});add(b,"liso",0xffc878,{em:1});}
+    pieza("estufa",49.4,F,-83.1,0,[1.9,1.6,.9]);pieza("viveres",52.2,F,-83.2,0,[1.3,1.1,.6]);pieza("hielera",53.6,F,-83.1,.2,[.65,.45,.4]);
+    // la mesa puesta: platos, tazones y cucharas, uno por persona, la olla al medio y el pan
+    const loza=[0xd8d2c0,0xb9c4bb,0x8fa3ad,0xc9a25e];
+    [[-1.6,-.36],[-.5,-.38],[.7,-.36],[-1.2,.4],[.1,.38],[1.4,.4]].forEach(([u,v],i)=>{const X=x+u,Z=z+v,s=Math.sign(v),t=(y,a,b,c,h)=>bar([X+a,F+y,Z+b],[X+a,F+y+h,Z+b],c,"liso",loza[i%4],{rough:.45});
+      t(m+.004,0,0,.115,.014);t(m+.018,0,0,.07,.045);t(m+.004,.2,-s*.1,.04,.085);caja2(X-.19,F+m+.004,Z-.08,X-.172,F+m+.01,Z+.08,"acero",0xaab1b5,{metal:.6,rough:.4});});
+    bar([x+.15,F+m+.006,z],[x+.15,F+m+.2,z],.15,"acero",0x7c848a,{metal:.5,rough:.45});bar([x+.15,F+m+.2,z],[x+.15,F+m+.212,z],.158,"acero",0x9aa1a6,{metal:.5,rough:.4});bar([x+.15,F+m+.21,z],[x+.15,F+m+.245,z],.022,"liso",0x23282c);
+    box(x-.75,F+m+.006,z+.02,.42,.03,.24,"liso",0x7a5a3a,{rotY:.15,rough:.9});box(x-.8,F+m+.036,z+.02,.24,.09,.12,"liso",0xb07a3e,{rotY:.3,rough:1});
+    // ropa tendida entre dos postes, atrás de la estufa, y ampolletas alrededor
+    const y=F+2.25,a=48.5,b=54.7,Z=-84.1;for(const X of[a,b]){bar([X,F,Z],[X,F+3,Z],.03,"acero",0x59625f,{metal:.4});choque(X-.05,F,Z-.05,X+.05,F+3,Z+.05);bar([X,F+2.95,-77.8],[X,F+5,-77.8],.008,"liso",0x1b1d1e);} // adelante cuelgan del techo, para no tapar la mesa
+    bar([a,y,Z],[b,y,Z],.007,"liso",0xc9bfa2);
+    [[.55,.62,.8,0x7a3f35],[1.35,.5,.62,0xc9bfa2],[2.15,.85,1.05,0x4f6470],[3.2,.42,.7,0x7d6a3c],[3.85,.6,.55,0xd8d2c0],[4.75,.95,1.15,0x5a6b4c],[5.6,.4,.62,0x8a5a3a]].forEach(([u,w,h,c],i)=>{
+      for(let k=0;k<5;k++)box(a+u+(k-2)*w/5,y-h+.012*(k%2),Z+(k%2?.012:-.012),w/5+.006,h-.012*(k%2),.012,"liso",c,{rotY:(k%2?1:-1)*.14,rough:1});
+      for(const s of[-.42,.42])box(a+u+s*w,y-.03,Z,.014,.07,.03,"liso",0xb79a68);});
+    guirnalda([a,F+2.95,-77.8],[b,F+2.95,-77.8],13,.3);guirnalda([a,F+2.95,Z],[a,F+2.95,-77.8],13,.35);guirnalda([b,F+2.95,Z],[b,F+2.95,-77.8],13,.35);
+  }
+  // guirnalda de ampolletas entre dos puntos, con su comba
+  function guirnalda(a,b,n,baja){let p=a;for(let i=1;i<=n;i++){const t=i/n,q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*baja,a[2]+(b[2]-a[2])*t];bar(p,q,.008,"liso",0x1b1d1e);if(i<n){const g=new THREE.SphereGeometry(.04,10,8);g.scale(1,1.25,1);g.translate(q[0],q[1]-.065,q[2]);add(g,"liso",0xffb45c,{em:1});}p=q;}}
   /* ---- mando: la radio, Rubén, la mesa del mapa y las credenciales de la cuadrilla (intro-cuadrilla.js) ---- */
   function mando(){
     piso(49.4,-60.4,57,-52.7,0x4a4437,0xa38a4a);letrero("MANDO",48.5,-60.4,"#c79a3c",1.6);
@@ -109,5 +136,5 @@ window.metroZonas=function(K){
       caja2(x-.12,F+.012,z-V.paso/2+.05,x-.02+.4,F+.02,z+V.paso/2-.05,"liso",0x2c2b28,{rough:1});caja2(X1-.11,F+2.2,z-.2,X1-.085,F+2.3,z+.2,"liso",0xd8d2c0,{rough:.9});caja2(X1-.115,F+2.2,z-.2,X1-.083,F+2.3,z-.13,"liso",c,{rough:.8});}
     choque(x-.22,F,a,X1+.1,F+2,b);
   }
-  esclusa();vestidor();mando();enfermeria();taller();habitaciones();metroNiveles(K,L);
+  esclusa();comedor();vestidor();mando();enfermeria();taller();habitaciones();metroNiveles({...K,guirnalda},L);
 };
