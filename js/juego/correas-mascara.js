@@ -1,0 +1,54 @@
+/* Metrorunners · js/juego/correas-mascara.js — las correas de las máscaras: venían con pocos puntos y para otra cabeza, así que hacían punta en el aire, zigzag en el cuello y se despegaban del pelo.
+   Se tejen de nuevo tirantes: una cinta que sale de cada hebilla y rodea cabeza y pelo por el camino más corto, como un elástico. La llama gorroFino (cortes.js).
+   Script clásico: comparte el ámbito global con los demás js/ (va después de cortes.js). */
+"use strict";
+const MCOR={tramos:32,sale:0.0028,grueso:0.0036,capucha:0.031,nuca:0.012}; // tramos por correa · cuánto se separa de lo que toca · grosor (m) · cuánto más adelante parte el elástico de las antiparras cuando pasa sobre la capucha, para que su borde no lo corte · cuánto se mete la de la nuca en la máscara
+// las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca
+function mcorBusca(g,u){
+  const P=g.attributes.position.array,R=_trajePartes(g),M=new Map(),L=[];
+  for(const i of new Set(g.index.array)){if(i>=u.desde||P[i*3+1]<1.3)continue;const k=R(i);(M.get(k)||M.set(k,[]).get(k)).push(i);}
+  for(const V of M.values()){
+    if(V.length<70||V.length>400)continue;const a=[9,9,9],b=[-9,-9,-9];for(const i of V)for(let k=0;k<3;k++){a[k]=Math.min(a[k],P[i*3+k]);b[k]=Math.max(b[k],P[i*3+k]);}
+    const an=b[0]-a[0],al=b[1]-a[1],la=b[2]-a[2];if(an<0.12||a[2]>-0.02||a[2]<-0.085||la<0.09)continue;
+    if(a[1]>1.39&&a[1]<1.43&&al>0.09)L.push({V,alta:true});else if(a[1]>1.33&&b[1]<1.43&&al<0.06)L.push({V,alta:false});
+    else if(a[1]>1.42&&al<0.055&&an>0.17&&b[2]>0.08)L.push({V,lente:true}); // el elástico de las antiparras
+  }
+  return L;
+}
+function mcorArma(g,u,id,L,z,X,T,mas,n0,fin,gorro,capucha){
+  const P=g.attributes.position.array,I=g.index.array,O=corteCentro(id),U=g.attributes.uv,S=[],pun=(A,i)=>[A[i*3],A[i*3+1],A[i*3+2]];
+  // lo que aprieta: la cabeza sin orejas y el pelo sin la cola
+  for(let t=0;t<I.length;t+=3){if(I[t]<u.desde)continue;const p=[0,1,2].map(k=>pun(P,I[t+k]));if(p.every(q=>q[2]>-0.075)&&!p.some(q=>Math.abs(q[0])>0.084&&q[1]<O.y+0.02&&q[1]>O.y-0.05&&q[2]>-0.01))S.push(p);}
+  const H=g.userData.corte?.g;if(H){const A=H.attributes.position.array,J=H.index.array,W=H.attributes.skinWeight,B=H.attributes.skinIndex,co=(g.userData.huesos||[]).indexOf("coleta0"),cola=i=>{if(co<0)return false;let w=0;for(let k=0;k<4;k++){const h=B.getComponent(i,k);if(h===co||h===co+1)w+=W.getComponent(i,k);}return w>0.15;};
+    for(let t=0;t<J.length;t+=3)if(!cola(J[t])&&!cola(J[t+1])&&!cola(J[t+2]))S.push([0,1,2].map(k=>pun(A,J[t+k])));}
+  // de dónde sale el color: de la cara de afuera, en el medio; el revés viene oscuro
+  const de=(i,v)=>Math.abs(P[i*3])<0.03?P[i*3+1]*v+P[i*3+2]:-9,tono=(V,v=0)=>V.reduce((m,i)=>de(i,v)>de(m,v)?i:m,V[0]),tinta=(V,v)=>{const i=tono(V,v);return [U.getX(i),U.getY(i)];},ma=L.find(l=>l.alta)||L.find(l=>!l.lente),uvM=ma&&tinta(ma.V,ma.alta?1:0); // las dos vueltas de la máscara, de la misma cinta
+  const go=[];for(const t of T)if(gorro(t))go.push([0,1,2].map(k=>X[fin(t[k])]));
+  for(const {V,lente,alta} of L){
+    const uv=lente?tinta(V):uvM,SS=lente?S.concat(go):S; // las antiparras van por encima del gorro o del casco; la máscara, por debajo
+    const Q=V.map(i=>pun(P,i)),med=F=>[0,1,2].map(k=>F.reduce((s,p)=>s+p[k],0)/F.length),pta=s=>{const F=Q.filter(p=>p[0]*s>0.03),m=Math.min(...F.map(p=>p[2]));return med(F.filter(p=>p[2]<m+0.008));};
+    const D=pta(1),E=pta(-1);if(capucha)for(const p of [D,E]){p[2]-=MCOR.capucha;p[0]=Math.sign(p[0])*0.113;}if(!lente&&!alta)for(const p of [D,E]){p[2]-=MCOR.nuca;p[0]*=0.97;}const c=[0,(D[1]+E[1])/2,(D[2]+E[2])/2],F=Q.filter(p=>Math.abs(p[0])<0.03);if(!F.length)continue;
+    const f=med(F),l=Math.hypot(f[1]-c[1],f[2]-c[2]),ey=(f[1]-c[1])/l,ez=(f[2]-c[2])/l,alto=p=>-ez*(p[1]-c[1])+ey*(p[2]-c[2]),lejos=p=>ey*(p[1]-c[1])+ez*(p[2]-c[2]),hs=F.map(alto),an=clamp((Math.max(...hs)-Math.min(...hs))/2,0.004,lente?0.011:0.007);
+    // el corte de la cabeza en el plano de la correa, y su envoltura (con lo que queda entre ese canto y el medio de la cinta): el elástico no entra en los huecos
+    const canto=h=>{
+      const C=[[D[0],0],[E[0],0]];for(const e of capucha?[1,0.75,0.5,0.25,0]:[1,0.5,0])for(const p of SS){const a=p.map(q=>alto(q)-h*e);for(let k=0;k<3;k++){const j=(k+1)%3;if(a[k]*a[j]>=0)continue;const w=a[k]/(a[k]-a[j]),y=lerp(lejos(p[k]),lejos(p[j]),w);if(y>(capucha?0.003:0.012))C.push([lerp(p[k][0],p[j][0],w),y]);}}
+      C.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const lado=L=>{const B=[];for(const p of L){while(B.length>1){const [a,b]=B.slice(-2);if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0)break;B.pop();}B.push(p);}return B;},B=[...lado(C),...lado(C.slice().reverse())];
+      let G=[...new Set(B.filter(p=>p[1]>0.001))].sort((a,b)=>Math.atan2(a[1],a[0])-Math.atan2(b[1],b[0]));G=[[D[0],0],...G,[E[0],0]];
+      const d=[0];for(let i=1;i<G.length;i++)d.push(d[i-1]+Math.hypot(G[i][0]-G[i-1][0],G[i][1]-G[i-1][1]));let K=Array.from({length:MCOR.tramos+1},(_,i)=>{const s=d[d.length-1]*i/MCOR.tramos;let j=1;while(j<d.length-1&&d[j]<s)j++;const w=(s-d[j-1])/(d[j]-d[j-1]||1);return [lerp(G[j-1][0],G[j][0],w),lerp(G[j-1][1],G[j][1],w)];});
+      for(let v=0;v<2;v++)K=K.map((p,i)=>i&&i<K.length-1?[0,1].map(k=>(K[i-1][k]+2*p[k]+K[i+1][k])/4):p);
+      return K.map((p,i)=>{const a=K[Math.max(0,i-1)],b=K[Math.min(K.length-1,i+1)],x=b[1]-a[1],y=a[0]-b[0],r=Math.hypot(x,y)||1,n=[x/r,y/r],q=e=>[p[0]+n[0]*e,c[1]+ey*(p[1]+n[1]*e)-ez*h,c[2]+ez*(p[1]+n[1]*e)+ey*h];const s=MCOR.sale+(capucha?0.0015:0);return [q(s),q(s-MCOR.grueso)];});};
+    const A=canto(-an),B=canto(an),o=tono(V);
+    const fila=(R,k,e)=>R.map((p,i)=>{let m=9,a=o;for(let j=0;j<V.length;j++){const d=(Q[j][0]-p[k][0])**2+(Q[j][1]-p[k][1])**2+(Q[j][2]-p[k][2])**2;if(d<m){m=d;a=V[j];}}X.push(p[k]);mas.push({a,b:a,c:3,q:X.length-1,uv:[uv[0]+i*1.5e-4,uv[1]+e*3e-4]});return n0+mas.length-1;});
+    for(const [r,s] of [[fila(A,1,0),fila(A,0,1)],[fila(A,0,1),fila(B,0,3)],[fila(B,0,3),fila(B,1,4)],...(capucha?[[fila(B,1,5),fila(A,1,6)]]:[])])for(let i=1;i<r.length;i++)T.push([r[i-1],r[i],s[i],z,o],[r[i-1],s[i],s[i-1],z,o]); // el canto lleva sus propios puntos: así el derecho queda plano. Sobre la capucha se alcanza a ver el revés
+  }
+}
+// la etiqueta rosada del filtro era una tablita plana que asomaba por arriba: se dobla sobre su curva
+function mcorEtiqueta(g,u,fi){
+  const f=fi[0];if(fi.length!==1)return;const P=g.attributes.position.array,R=_trajePartes(g),M=new Map(),x0=f.c[0];
+  for(const i of new Set(g.index.array)){if(i>=u.desde||Math.abs(P[i*3]-x0)>0.03||Math.abs(P[i*3+1]-f.c[1])>0.06||P[i*3+2]>f.c[2]+0.05)continue;const k=R(i);(M.get(k)||M.set(k,[]).get(k)).push(i);}
+  for(const V of M.values()){if(V.length<90||V.length>130)continue;const [y0,y1]=V.reduce((m,i)=>[Math.min(m[0],P[i*3+1]),Math.max(m[1],P[i*3+1])],[9,-9]);if(y1-y0>0.005||y0<f.c[1]+0.02)continue;
+    const E=f.V.map(i=>filtroEje(f,[P[i*3],P[i*3+1],P[i*3+2]])),l=Math.hypot(f.a[1],f.a[2]),sy=Math.abs(f.a[2])/l,sz=-Math.sign(f.a[2])*f.a[1]/l;
+    for(const i of V){const h=filtroEje(f,[P[i*3],P[i*3+1],P[i*3+2]])[0],ce=E.filter(e=>Math.abs(e[0]-h)<0.012),r=Math.max(f.r*0.9,...ce.map(e=>e[1]))+0.0014+(P[i*3+1]-y0)*0.5,w=(P[i*3]-x0)/r;
+      P[i*3]=x0+f.a[0]*h+Math.sin(w)*r;P[i*3+1]=f.c[1]+f.a[1]*h+sy*Math.cos(w)*r;P[i*3+2]=f.c[2]+f.a[2]*h+sz*Math.cos(w)*r;}
+  }
+}

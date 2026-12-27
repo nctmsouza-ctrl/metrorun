@@ -28,13 +28,13 @@ function cierreEcha(e){
 }
 /* ================= lo construido ================= */
 const CIE={PLA:0x5f5a50,PLA2:0x6d5a45,PLA3:0x4c5558,FIE:0x4a4e50,ALA:0x7c8082,MAD:0x5c4a36,LON:0x6b634f};
-// un tramo de cierre entre a y b, con el pie en ya..yb: postes, planchas acanaladas, malla de fierro y concertina arriba
-function cierreTramo(a,b,ya,yb,h,R){
+// un tramo de cierre entre a y b, con el pie en ya..yb (tono: más oscura donde pega la linterna): postes, planchas acanaladas, malla de fierro y concertina arriba
+function cierreTramo(a,b,ya,yb,h,R,tono=1){
   const L=Math.hypot(b[0]-a[0],b[1]-a[1]),yaw=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),n=Math.max(1,Math.round(L/1.5)),en=(t,y)=>[lerp(a[0],b[0],t),lerp(ya,yb,t)+y,lerp(a[1],b[1],t)];
   for(let i=0;i<=n;i++){const p=en(i/n,-0.3);pzCaja("PZ_MET",p[0],p[1],p[2],0.08,h+0.55,0.08,yaw,CIE.FIE);}
   for(let i=0;i<n;i++){const p=en((i+0.5)/n,0),w=L/n,k=R(),pend=Math.atan2(yb-ya,L);
     if(k<0.72){ // plancha, con sus canales
-      const c=dimc([CIE.PLA,CIE.PLA2,CIE.PLA3][R()*3|0],0.8+R()*0.35),t=(R()-0.5)*0.05;pzCaja("PZ_MET",p[0],p[1]-0.12,p[2],w-0.06,h*(0.86+R()*0.14),0.03,yaw,c,{rol:t+pend*0.4});
+      const c=dimc([CIE.PLA,CIE.PLA2,CIE.PLA3][R()*3|0],(0.8+R()*0.35)*tono),t=(R()-0.5)*0.05;pzCaja("PZ_MET",p[0],p[1]-0.12,p[2],w-0.06,h*(0.86+R()*0.14),0.03,yaw,c,{rol:t+pend*0.4});
       for(let u=-w/2+0.16;u<w/2-0.1;u+=0.24)pzCaja("PZ_MET",p[0]+Math.cos(yaw)*u,p[1]-0.1,p[2]-Math.sin(yaw)*u,0.05,h*0.84,0.07,yaw,dimc(c,0.86),{sinBase:true});
       if(R()<0.4)pzCaja("PZ_MET",p[0],p[1]+h*0.35,p[2],w*0.6,0.5,0.09,yaw,dimc(CIE.PLA2,0.7+R()*0.4),{rol:(R()-0.5)*0.12}); // parche
     }else{for(let y=0.1;y<h;y+=0.2)pzBarra("PZ_MET",en(i/n,y),en((i+1)/n,y),0.009,CIE.ALA);for(let u=0;u<=1;u+=0.125)pzBarra("PZ_MET",en((i+u)/n,0),en((i+u)/n,h),0.009,CIE.ALA);}
@@ -109,9 +109,9 @@ function cierrePM01(){
   // alrededor: norte y poniente en la terraza, poniente por el murete, oriente por el borde de la explanada
   cierreTramo([62.65,-83.25],[69.15,-80.05],Y,Y,2.2,R);cierreTramo([62.6,-83.25],[62.62,-74],Y,Y,2.2,R);
   for(let i=0;i<5;i++){const z=-74+i*3.1,f=q=>[pzMuretX(q)-0.12,q];cierreTramo(f(z),f(z+3.1),pzMuretY(z)+0.15,pzMuretY(z+3.1)+0.15,2.3,R);}
-  cierreTramo([69.25,-80],[66.12,-73.2],-2.02,-2.02,2.3,R);cierreTramo([66.12,-73.2],[69.58,-58.4],-2.02,-2.02,2.3,R);
+  cierreTramo([69.25,-80],[66.12,-73.2],-2.02,-2.02,2.3,R);cierreTramo([66.12,-73.2],[69.58,-58.4],-2.02,-2.02,2.3,R,0.7);
   // el frente: dos paños fijos, el riel y la hoja
-  cierreTramo([65.9,-58.3],[66.85,-58.3],YE,YE,2.45,R);cierreTramo([68.95,-58.3],[69.6,-58.3],YE,YE,2.45,R);
+  cierreTramo([65.9,-58.3],[66.85,-58.3],YE,YE,2.45,R);cierreTramo([68.95,-58.3],[69.6,-58.3],YE,YE,2.45,R,0.42);
   for(const x of [66.85,68.95])pzCaja("PZ_MET",x,YE,-58.2,0.14,2.9,0.14,0,CIE.FIE);pzCaja("PZ_MET",69,YE+2.52,-58.1,4.4,0.1,0.1,0,CIE.FIE);pzCaja("PZ_MET",69,YE+0.03,-58,4.4,0.03,0.09,0,0x33383a);
   pzCaja("PZ_MET",71.15,YE,-58.1,0.1,2.6,0.1,0,CIE.FIE);addBox(71.15,YE,-58.1,0.12,2.6,0.12,"b");
   for(const x of [67.79,68.01])pzCaja("PZ_MET",x,YE+2.6,-58.13,0.03,0.17,0.05,0,0x33383a,{sinBase:true}); // las patas de la lámpara, sobre el riel
