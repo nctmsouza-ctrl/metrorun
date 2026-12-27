@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 172 KB, 1569 líneas
+## js/config.js — 173 KB, 1573 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -897,7 +897,7 @@ _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza 
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 `CABEZA:8` `CABEZA_BAJA:9` `CABEZA_TIPO:10` `cabezaAbre:12` `CABEZA_PIEL:18` `cabezaPide:19` `cabezaPiel:26` `cabezaRasgos:29` `cabezaForma:34` `cabezaJunta:48` `cabezaAros:60` `cabezaPanuelo:68` `cabezaPone:106` `cabezaRef:142` `cabezaCierra:144` `cabezaRaices:152` `cabezaDe:159` `CAB_V:160` `cabezaParte:229` `cabezaMat:235` `cabezaViste:257`
 
-## js/juego/cortes.js — 31 KB, 199 líneas
+## js/juego/cortes.js — 32 KB, 201 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
 `CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroFino:64` `corteGorro:125` `COLETA:154` `coletaViste:155` `cortePone:160`
 
@@ -933,9 +933,9 @@ _---- pose del esqueleto (ángulos suavizados) ----_
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
 `rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
 
-## js/juego/personajes-reposo.js — 13 KB, 137 líneas
+## js/juego/personajes-reposo.js — 14 KB, 139 líneas
 _postura base sin moverse: brazos sueltos, rodillas casi rectas y respiración_
-`REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_PALMA:32` `reposoPalma:33` `REP_CON:38` `reposoVive:40` `reposoMira:62` `reposoAgachado:69` `reposoAntes:85` `reposoPlanta:94` `pieReposo:110`
+`REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_PALMA:32` `reposoPalma:33` `REP_CON:38` `reposoVive:40` `reposoMira:62` `reposoAgachado:69` `reposoAntes:85` `reposoPlanta:94` `pieReposo:111`
 
 ## js/juego/primera-cuerpo.js — 7 KB, 81 líneas
 _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · capa: qué se mandó a la capa de la_
@@ -1094,21 +1094,25 @@ _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
 _d: vida que quitó_
 `DANO:6` `danoBusca:8` `danoSiente:19` `danoAnda:34` `danoCamara:36`
 
-## js/juego/personajes-pelea.js — 5 KB, 55 líneas
+## js/juego/personajes-pelea.js — 6 KB, 63 líneas
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · al: _
-`PLA_:7` `peleaGolpe:14` `peleaAnda:18` `peleaPone:29` `peleaPie:51`
+`PLA_:7` `peleaGolpe:14` `peleaAnda:18` `peleaPone:30` `peleaPie:52` `peleaPivota:59`
 
 ## js/juego/personajes-acciones.js — 20 KB, 223 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
 `ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaGuarda:55` `armaSaca:57` `accCuelga:59` `accEquipo:70` `armaCambia:78` `accTermina:85` `_accEnPecho:89` `_accCambio:95` `_accBrazoA:103` `accSostiene:111` `accionManos:119` `accionAnda:142` `accRecarga:172` `accionPone:175` `_aireEn:193` `airePose:199` `impulsoPose:212` `impulsoBaja:219`
 
-## js/juego/personajes-correa.js — 8 KB, 77 líneas
+## js/juego/personajes-correa.js — 8 KB, 78 líneas
 _contorno de afuera de unos puntos [a, b, ...], en orden_
 `COR_:7` `correaRodea:9` `correaTramo:14` `correaGeo:21` `correaMat:53` `correaPone:62`
 
 ## js/juego/personajes-fierro.js — 3 KB, 36 líneas
 _rodilla, media canilla, tobillo y punta del pie izquierdo, en el marco de la cadera_
 `FIE_:6` `fierroPierna:9` `fierroAbre:15` `fierroCuelga:21`
+
+## js/juego/personajes-fusil.js — 3 KB, 28 líneas
+_hacia dónde queda el suelo visto desde la espalda, y cuánto giró el tronco desde el cuadro pasado_
+`FUS_:7` `fusilCuelga:8`
 
 ## js/juego/personajes-dosmanos.js — 3 KB, 30 líneas
 _¿este golpe va a dos manos? Devuelve su ficha o null_
