@@ -14,7 +14,7 @@ function nuevoRastro(o,g){
 }
 const nuevosRastros=g=>Object.fromEntries(Object.keys(RSC_.quienes).filter(o=>RSC_.quienes[o].pistas).map(o=>[o,nuevoRastro(o,g&&typeof g==="object"&&Object.hasOwn(g,o)?g[o]:null)]));
 // va: 1, la oleada ya cayó y falta decidir; 2, ya está libre y falta llevarlo a casa. Al continuar espera en su lugar: se repite la caminata, no la pelea ni la despedida
-const rescGuardado=p=>Object.fromEntries(Object.entries(p.q).map(([o,q])=>{const r=p.r[o],va=q.f===RESC_FASE.adios?1:q.f===RESC_FASE.sigue?2:0;return[o,{...(r?{pistas:r.pistas,vista:r.vista,...(r.trato?{trato:r.trato}:{})}:{}),...(va?{va}:{})}];}).filter(([,g])=>Object.keys(g).length));
+const rescGuardado=p=>Object.fromEntries(Object.entries(p.q).map(([o,q])=>{const r=p.r[o],va=q.f===RESC_FASE.adios?q.trato?2:1:q.f===RESC_FASE.sigue?2:0;return[o,{...(r?{pistas:r.pistas,vista:r.vista,...(r.trato?{trato:r.trato}:{})}:{}),...(va?{va}:{})}];}).filter(([,g])=>Object.keys(g).length));
 function rescRetoma(p,g){
   for(const o in p.q){
     const q=p.q[o],r=p.r[o],va=g&&typeof g==="object"&&Object.hasOwn(g,o)&&g[o]?g[o].va:0,A=RSC_.quienes[o].adios;
@@ -56,7 +56,7 @@ function rescRastro(p,o,dt,js,ev){
       else if((v.lejos=cerca?0:v.lejos+0.5)>RSC_.guardia.lejos){removeEnemy(v.e);v.e=null;}
       return;
     }
-    if(!cerca||js.length<min||(vuelve?q.f!==F.sigue||v.cae>0:q.f!==F.espera&&q.f!==F.ola||r.reloj-v.cae<RSC_.guardia.vuelven))return;
+    if(!cerca||js.length<min||(vuelve?q.f!==F.sigue||rescSola(q)||v.cae>0:q.f!==F.espera&&q.f!==F.ola||r.reloj-v.cae<RSC_.guardia.vuelven))return;
     if(V.some(j=>Math.hypot(j.st.x-x,j.st.z-z)<26&&Math.abs(j.st.y-y)<3&&!tapado(j.st.x,j.st.y+1.6,j.st.z,x,y+1.2,z)))return; // que nadie la vea aparecer
     const e=spawnZombieAt(tipo,x,z,{lvl:Math.max(1,...js.map(j=>j.prog.lvl)),y});if(!e)return;
     e.leash=RSC_.oyen;v.e=e;v.lejos=0;for(const h of enemies)if(h.owner===e)h.leash=RSC_.oyen;
