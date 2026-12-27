@@ -644,7 +644,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   function update(dt){
     if(!built)return;animT+=dt;
     if(st&&typeof st.y==="number")zone=st.y>MEZ-1.5?"base":st.y>DES-1.2?"mezz":"platform";
-    if(zone==="base"&&typeof RUBEN!=="undefined"){RUBEN.mueve(dt);oficiosMueve(dt);}
+    if(zone==="base"&&typeof RUBEN!=="undefined"){RUBEN.mueve(dt);oficiosMueve(dt);vecinosMueve(dt);}
     for(const p of parpadeo)p.l.intensity=p.b*(.75+.25*Math.sin(animT*7+p.ph)*Math.sin(animT*2.3));
   }
   function build(){
