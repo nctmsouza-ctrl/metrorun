@@ -77,7 +77,9 @@ const salNivel=xp=>{let l=1;while(xp>=need(l))xp-=need(l++);return l;};
 function salidaMuestra(d){
   const n=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e;};
   const cosas=(L,c)=>{const p=n("p","",c);for(const [id,q] of L){const o=n("em"),k=n("i");k.style.backgroundImage="url(img/objetos/"+id+".webp)";k.title=backpack.items[id].name;o.append(k);if(q>1)o.append(n("u","×"+q));p.append(o);}return p;};
-  const min=Math.max(1,Math.round(d.seg/60)),bar=n("div"),i=n("i"),falta=need(prog.lvl)-prog.xp,subio=prog.lvl>d.lvl;i.style.width=clamp(prog.xp/need(prog.lvl)*100,0,100)+"%";bar.append(i);
+  const min=Math.max(1,Math.round(d.seg/60)),bar=n("div"),i=n("i"),falta=need(prog.lvl)-prog.xp,subio=prog.lvl>d.lvl;bar.append(i);
+  const pc=x=>clamp(x*100,0,100)+"%",va=pc(prog.xp/need(prog.lvl));i.style.width=va;i.animate([{width:subio?"0%":pc((prog.xp-d.xp-d.bono)/need(prog.lvl))},{width:va}],{duration:1300,delay:350,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"});
+  if(subio&&/^NIVEL/.test(toastEl.textContent))toastT=Math.min(toastT,0.1); // ya lo dice el cierre, en grande
   const h=n("h3",subio?"Subiste a nivel "+prog.lvl:"De vuelta · "+min+" min",subio?"sube":"");h.append(n("strong","+"+(d.xp+d.bono)+" XP"));const L=[h,bar,n("small","Faltan "+falta+" para el nivel "+(prog.lvl+1)+(salTraje()?" · "+salTraje():""))];
   if(d.trae.length)L.push(cosas(d.trae,"trae"));
   // un solo gancho grande, con su imagen: el dato de Rubén
@@ -90,12 +92,13 @@ function salidaMuestra(d){
   const pal=n("p","","palotes"),q=n("span",d.r>1?d.r+" salidas seguidas":"Volviste entero");
   for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));q.append(n("small","+"+Math.round(VOL_.racha.paga*d.r*100)+" % de XP, mejor botín y esto en el baúl"));pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));L.push(pal);
   if(ya)L.push(n("p","Ya alcanza: "+ya.nombre));
-  else if(m){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre.replace(/^Encargo/,"el encargo")+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
-  SALIDA.replaceChildren(...L);SALIDA.hidden=false;SAL.t=VOL_.cierre.dura;
+  else if(m&&dt<0){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre.replace(/^Encargo/,"el encargo")+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
+  SALIDA.replaceChildren(...L);SALIDA.hidden=false;SAL.t=VOL_.cierre.dura;SAL.dice=dt>=0;
 }
 // un cuadro (lo llama el bucle)
 function updSalida(dt){
   if(!started||!ciclo.on)return;
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
+  if(SAL.dice&&SAL.t>0&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){SAL.dice=false;datoDice();} // Rubén habla del dato justo cuando aparece
   if(SAL.t>0&&!paused&&((SAL.t-=dt)<=0||ciclo.fuera)){SAL.t=0;SALIDA.hidden=true;}
 }

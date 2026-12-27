@@ -63,9 +63,11 @@ function sueloReparte(i,p){
   if(G.some(g=>!g))return null;
   const azar=azarDe(i*97+p.g),caja=G.map(g=>g.boundingBox.getSize(new THREE.Vector3())),filas=R.map(()=>[]),usado=R.map(()=>0),suelo=[];
   // las más grandes primero, cada una en la repisa más vacía donde quepa; las de la vista van antes
-  for(const k of p.L.map((q,k)=>k).sort((a,b)=>caja[b].x*caja[b].z-caja[a].x*caja[a].z||a-b)){
+  // lo del dato de Rubén va junto, en la repisa que más se ve; lo demás, en las otras (dato-vista.js)
+  const nd=datoCuantas(i,p);
+  for(const k of p.L.map((q,k)=>k).sort((a,b)=>(b<nd)-(a<nd)||caja[b].x*caja[b].z-caja[a].x*caja[a].z||a-b)){
     const s=caja[k];let m=-1,mv=1e9;
-    R.forEach(([,x0,x1,z0,z1,alto],r)=>{const v=(usado[r]+s.x+0.05)/(x1-x0);if(s.y<alto&&s.z<z1-z0+0.04&&v<0.97&&v+r*0.12<mv){mv=v+r*0.12;m=r;}});
+    R.forEach(([,x0,x1,z0,z1,alto],r)=>{const v=(usado[r]+s.x+0.05)/(x1-x0);if(s.y<alto&&s.z<z1-z0+0.04&&v<0.97){const w=k<nd?r:v+r*0.12+(nd&&!r?9:0);if(w<mv){mv=w;m=r;}}});
     if(m<0)suelo.push(k);else{filas[m].push(k);usado[m]+=s.x+0.05;}
   }
   const L=[];

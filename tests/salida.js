@@ -14,11 +14,13 @@ let fallas = 0; const prueba = (n, ok, det) => { if (!ok) fallas++; console.log(
     await en(() => { paused = true; ciclo.alijo.gente = ['medica']; ciclo.alijo.stock = { scrap: 5 }; ciclo.alijo.dat = { n: 0, s: 77 }; ciclo.fuera = true; cicloSalir(); prog.sal = salLimpia(); });
     const a = await en(() => { ciclo.salida.t = 400; metaRevisa(); const m = SAL.metas.find(m => m.falta.scrap || m.falta.tela || Object.keys(m.falta).length), id = Object.keys(m.falta)[0], dice0 = metaDice(backpack.items[id].name); backpack.add(id, 1); const dice = metaDice(backpack.items[id].name), nada = metaDice('algo que no existe'); addXP(120); backpack.add('circuit', 1); recogido([backpack.items[id].name]); const lin = $('recogido').innerHTML;
       ciclo.fuera = false; cicloLlegar(); return { metas: SAL.metas.slice(0, 3).map(m => [m.nombre, m.falta]), id, dice, nada, lin: /<small>/.test(lin), r: prog.sal, ve: !SALIDA.hidden, texto: SALIDA.innerText, fotos: SALIDA.querySelectorAll('em i').length }; });
-    prueba('cierra', a.ve && a.r.r === 1 && a.r.n === 1 && /entero|seguidas/.test(a.texto) && /Falta poco/.test(a.texto) && !/undefined|NaN/.test(a.texto), a);
+    prueba('cierra', a.ve && a.r.r === 1 && a.r.n === 1 && /entero|seguidas/.test(a.texto) && !/Falta poco/.test(a.texto) && !/undefined|NaN/.test(a.texto), a);
     prueba('loRecogidoAvisa', /^(faltan? \d+ para|completo para|ya alcanza)/.test(a.dice) && !a.nada && a.lin, { dice: a.dice, lin: a.lin });
     const cabe = await en(() => { const s = SALIDA.getBoundingClientRect(), m = $('mm').getBoundingClientRect(), u = $('uf')?.getBoundingClientRect(); const r = { armaTop: $('arma').getBoundingClientRect().top, arma: s.bottom < $('arma').getBoundingClientRect().top, arriba: s.top >= m.bottom - 1, dentro: s.bottom < innerHeight && s.right <= innerWidth, s: [s.top, s.bottom, s.width] }; avzEl.hidden = false; r.tapa = getComputedStyle(SALIDA).display === 'none'; avzEl.hidden = true; return r; });
     prueba('cabe', cabe.arma && cabe.arriba && cabe.dentro && cabe.tapa, cabe);
     if (process.env.FOTO) await p.waitForTimeout(1500), await p.screenshot({ path: process.env.FOTO + '-panel.png', timeout: 120000 });
+    const dice = await en(() => { paused = false; updSalida(VOL_.cierre.dato + 0.1); updSalida(0.01); paused = true; return RADIO.va?.texto === datoDe(ciclo.alijo).dice && DATV.dicho === datoClave(); });
+    prueba('rubenDiceElDato', dice, dice);
     const seVa = await en(() => { paused = false; updSalida(VOL_.cierre.dura + 1); paused = true; return SALIDA.hidden; });
     // una salida de un minuto sin nada no suma ni corta
     const corta = await en(() => { ciclo.fuera = true; cicloSalir(); ciclo.salida.t = 20; ciclo.fuera = false; cicloLlegar(); return prog.sal.r; });
@@ -32,8 +34,10 @@ let fallas = 0; const prueba = (n, ok, det) => { if (!ok) fallas++; console.log(
     prueba('compuerta', /TOMAR · CARTUCHO/.test(comp.dice) && comp.toma.join() === 'true,1,6' && comp.dosVeces.join() === 'false,1' && Math.abs(comp.kg) < 1e-6 && !comp.trae && !comp.sin && comp.lleno.join() === 'true,1,7' && /te dejó un dato/.test(a.texto) && /en el baúl/.test(a.texto) && a.fotos > 2, comp);
     // el baúl y el farol del dato: a la vista, en suelo firme y sin meterse en un muro
     const senas = await en(async () => { const T = VOL_.racha.sitio, c = CAJAS[datoCual(ciclo.alijo)], pisa = (x, z, y) => Math.abs(groundYAt(x, z, y + 0.3) - y) < 0.12; paused = false; Object.assign(st, { x: c.x, z: c.z, y: (c.y || 0) + 0.1, pm: false }); for (let i = 0; i < 200 && !c.m; i++) { updArq(0, true); sueloUbica(c); } datoMarca(datoCual(ciclo.alijo)); const g = DATV.g, p = g.position, r = { baul: pisa(T.x, T.z, T.y) && !tapado(64.9, T.y + 1.4, -77.2, T.x, T.y + 0.6, T.z), farol: g.visible && pisa(p.x, p.z, p.y) && Math.hypot(p.x - c.x, p.z - c.z) < 3 };
-      datoMarca(-1); r.apagado = g.visible; st.x += 60; datoMarca(-1); r.lejos = g.visible; paused = true; return r; });
-    prueba('senas', senas.baul && senas.farol && senas.apagado && !senas.lejos, senas);
+      r.vitrina = g.userData.vitrina.visible; datoMarca(-1); r.apagado = g.visible && !g.userData.vitrina.visible; st.x += 60; datoMarca(-1); r.lejos = g.visible; paused = true; return r; });
+    const baul = await en(() => { const g = muebleGLB('prop_baul')[0], L = baulParte(g), n = L.map(q => q.attributes.position.count), y = L.map(q => { q.computeBoundingBox(); return [q.boundingBox.min.y, q.boundingBox.max.y]; }); return { n, y, junta: y[0][1] <= BAUL.y + 0.056 && y[1][0] >= -0.09 && n.every(k => k > 30) }; });
+    prueba('baulSeAbre', baul.junta, baul);
+    prueba('senas', senas.vitrina && senas.baul && senas.farol && senas.apagado && !senas.lejos, senas);
     const vieja = await en(() => { ciclo.salida = { xp: xpTotal(), peso: 0, ref: 100 }; ciclo.fuera = false; cicloLlegar(); return true; });
     prueba('partidaVieja', vieja, vieja);
     // después de morir se sale con lo mínimo, una sola vez; lo que hay en el alijo cuenta y con la mochila armada no dan nada
