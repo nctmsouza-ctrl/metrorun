@@ -20,6 +20,12 @@ let fallas = 0; const prueba = (n, ok, det) => { if (!ok) fallas++; console.log(
     prueba('cabe', cabe.arma && cabe.arriba && cabe.dentro && cabe.tapa, cabe);
     if (process.env.FOTO) await p.waitForTimeout(1500), await p.screenshot({ path: process.env.FOTO + '-panel.png', timeout: 120000 });
     prueba('rubenDiceElDato', a.dato, a.dato);
+    // cada dato tiene la foto de su lugar, y el arma va baja donde no se pelea
+    const sinFoto = await en(() => VOL_.dato.lista.map(q => q.id)).then(L => L.filter(id => !require('fs').existsSync(path.resolve(__dirname, '..', 'img/datos/' + id + '.webp'))));
+    const arma = await en(() => { const f = FP, e = escenas.active; FP = true; const y = () => { for (let i = 0; i < 90; i++) updFpArma(0.05, 0); return +fpArma.g.rotation.x.toFixed(2); }, r = {}; const z = Object.getOwnPropertyDescriptor(e, 'combat'); e.combat = true; r.afuera = y(); e.combat = false; r.base = y(); if (z) Object.defineProperty(e, 'combat', z); FP = f; return r; });
+    const mod = await en(() => { const A = ciclo.alijo, g = A.gente, L = Object.keys(TAL_.dura).filter(a => backpack.quantity(a)), r = salMod("circuit"), bien = !r || L.some(a => Object.keys(TAL_.mods).some(k => TAL_.mods[k].cuesta === r.pide && modSirve(A, ARMI, a, k))); return { r, L, bien }; });
+    prueba("loQueSirveATuArma", mod.bien, mod);
+    prueba('fotosYArma', !sinFoto.length && arma.base < arma.afuera - 0.25, { sinFoto, arma });
     // quién te espera: Catalina está en la compuerta y lo dice; después vuelve a lo suyo sin saltos ni atravesar muros
     const recibe = await en(() => { const r = { quien: RECV.o, frase: recibeFrase('medica', { r: 1, trae: [['circuit', 2]] }), racha: recibeFrase('medica', { sube: true, r: 4, trae: [] }) }; Object.assign(st, { x: 59.9, y: -6.39, z: -77.2 }); st.pm = true; recibeLlega({ r: 1, trae: [] });
       let t = 1000, a = recibePaso('medica', t, { x: 0, z: 0 }); r.sitio = [a.x, a.z].join() === RCB_.sitio.join(); r.mira = Math.abs(giroCorto(a.face - Math.atan2(a.x - st.x, a.z - st.z))) < 0.01; let salto = 0, muro = 0, n = 0, cal = 0; const fin = { x: 54.6, z: -64.6, face: 1, vel: 0 };
