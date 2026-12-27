@@ -138,6 +138,11 @@ const GOLPE=(function(){
     const M=K.sin||(K.sin=new Map());for(const i of L)M.set(i,r);
     chorros.push({K,r,t:1.6,n:0,d:d.clone()});SANGRE.salpica(J.x,J.y,J.z,d.x,0.6,d.z,1.8,CONFIG.sangre.oscura);pedazos(J,d,2,0.045,0);
   }
+  // el Apretado del medio, arrancado de los otros dos (pesSeParte): carne viva en la cintura y en los costados, y sangra mientras cae
+  function arranca(c,K,r){
+    const H=c.her||(c.her=new Float32Array(GOLPE_N*4)),o=K.V.ori[r];for(const [x,y,q] of [[0,-0.06,0.24],[-0.17,0.12,0.15],[0.17,0.12,0.15]])hiere(H,GOLPE_N,_p.set(o[0]+x,o[1]+y,o[2]+0.05),q,0.3);
+    chorros.push({K,r:K.V.idx[r],t:0.9,n:0,d:_c.clone(),c});
+  }
   // recoge en el punto (x,y,z) el hueso i de la fila que empieza en o
   const recoge=(D,o,i,x,y,z)=>{const a=o+i*16;for(let c=0;c<3;c++)for(let r=0;r<3;r++)D[a+c*4+r]=c===r?0.001:0;D[a+12]=x;D[a+13]=y;D[a+14]=z;};
   function mocho(D,o,K){for(const [i,r] of K.sin){const e=K.B[r].matrixWorld.elements;recoge(D,o,i,e[12],e[13],e[14]);}}
@@ -189,5 +194,5 @@ const GOLPE=(function(){
         const k=clamp(b.t/0.8,0,1)*clamp((b.p.distanceTo(camera.position)-0.5)/1.2,0,1);mP.setMatrixAt(i,k>0?_M.compose(b.p,b.q,_p.copy(b.s).multiplyScalar(k)):_0);}
       mP.instanceMatrix.needsUpdate=true;}
   }
-  return {da,pose,mano,muere,mocho,mochoCaido,upd,trozos,_:{PZ,CORTE,RES,suelta,corteDe}};
+  return {da,pose,mano,muere,arranca,mocho,mochoCaido,upd,trozos,_:{PZ,CORTE,RES,suelta,corteDe}};
 })();
