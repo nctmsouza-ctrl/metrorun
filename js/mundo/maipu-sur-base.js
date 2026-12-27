@@ -86,7 +86,7 @@ function suCenefa(s,c,t0,t1,y0,y1,col,tinta,g){const e=s==="e"||s==="s"?1:-1,d=g
   if(tinta&&H>0.4){const h=H*0.5,w=Math.min(W*0.7,h*8),L=H/W>0.9?["PAN","GAS"]:CP_RUBROS;letAnota(m[0],m[2],letrasPone(sem,w,h,tinta,null,letLista(m[0],m[2],L,rub),P((W-w)/2,(H-h)/2,0.5)),L);}
   // tabla baja junto a la puerta: el afiche de precios · franja sin letras: la marca que dejaron las que se sacaron
   else if(!tinta&&H>1.5&&H<3&&W>1.2&&W<4&&y0<1.3){const cl=col[0]*0.3+col[1]*0.6+col[2]*0.1>0.3,k=cl?C3(0x8c2c28):C3(0xd9d2c0);avisoPone(sem,W-0.24,H-0.24,P(0.12,0.12,0.6),{papel:cl?C3(0xc9c1ab):cmul(col,0.92),franja:k,tinta:k,sano:0.62+(sem%7)*0.05,chico:true,L:letLista(m[0],m[2],CP_RUBROS,rub)});}
-  else if(!tinta&&H>=0.7&&H<1.8&&W>2.4){const h=H*0.46,w=Math.min(W*0.66,h*7);letAnota(m[0],m[2],letrasPone(sem,w,h,cmul(col,0.8),null,letLista(m[0],m[2],CP_RUBROS,rub),P((W-w)/2,(H-h)/2,0.02)),CP_RUBROS);}}
+  else if(!tinta&&H>=0.7&&H<1.8&&W>2.4){const h=H*0.46,w=Math.min(W*0.66,h*7);letAnota(m[0],m[2],letrasPone(sem,w,h,cmul(col,0.6),null,letLista(m[0],m[2],CP_RUBROS,rub),P((W-w)/2,(H-h)/2,0.02)),CP_RUBROS);}}
 // reja de terreno en el marco del edificio
 function suRejaB(a0,b0,a1,b1,y,h,col,paso){const L=Math.hypot(a1-a0,b1-b0),N=Math.max(1,Math.round(L/(paso||0.17))),P=(t,u)=>[a0+(a1-a0)*t,y+u,b0+(b1-b0)*t];for(const u of [0.14,h-0.06])aseg("fierro",P(0,u),P(1,u),0.045,col);for(let i=0;i<=N;i++)aseg("fierro",P(i/N,i%14?0.14:0),P(i/N,i%14?h-0.06:h),i%14?0.018:0.07,col);
   orCol(Math.min(a0,a1)-0.04,Math.min(b0,b1)-0.04,Math.max(a0,a1)+0.04,Math.max(b0,b1)+0.04,y,y+h);}

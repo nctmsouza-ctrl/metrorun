@@ -72,7 +72,7 @@ function cpLetra(s,c,a,y,w,h,col,col2,L=CP_RUBROS,rubro){
   const rev=s==="n"||s==="w",o=s==="n"||s==="e"?1:-1;if(SIN_DIBUJO)return;const m=a+w/2,[X,Z]=s==="e"||s==="w"?[c+25,12-m]:[m+25,12-c];letAnota(X,Z,letrasPone(Math.round(a*37+c*91+y*13),w,h,col,col2,letLista(X,Z,L,rubro),(x,v,d)=>{const q=rev?a+w-x:a+x;return s==="e"||s==="w"?pyP3(c+o*d,y+v,q):pyP3(q,y+v,c+o*d);}),L);
 }
 // cada local mandó a hacer el suyo: [grueso del trazo, ancho de la letra, inclinación, cuánto se redondea, cuánto sobresale]
-const LET_TIPO=[[0.098,0.8,0,0.24,0.12],[0.09,0.64,0,0.26,0.07],[0.135,0.92,0,0.12,0.14],[0.085,0.74,0.2,0.26,0.07],[0.115,0.56,0,0.16,0.1],[0.092,1,0,0.28,0.08],[0.12,0.78,0.13,0.22,0.12]];
+const LET_TIPO=[[0.098,0.8,0,0.24,0.12],[0.112,0.7,0,0.26,0.07],[0.135,0.92,0,0.12,0.14],[0.085,0.74,0.2,0.26,0.07],[0.115,0.56,0,0.16,0.1],[0.11,1,0,0.28,0.08],[0.12,0.78,0.13,0.22,0.12]];
 // redondea los codos de más de 100° (O, C, S, B…); los filos de A, M, N o V quedan
 function letCurva(K,r){if(!r)return K;const n=K.length,cierra=n>3&&K[0][0]===K[n-1][0]&&K[0][1]===K[n-1][1],o=[],L=cierra?K.slice(0,-1):K,m=L.length;
   for(let i=0;i<m;i++){const b=L[i];if(!cierra&&(i===0||i===m-1)){o.push(b);continue;}const a=L[(i+m-1)%m],c=L[(i+1)%m],l1=Math.hypot(a[0]-b[0],a[1]-b[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]),co=((a[0]-b[0])*(c[0]-b[0])+(a[1]-b[1])*(c[1]-b[1]))/(l1*l2);

@@ -218,7 +218,7 @@ float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract(
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){vec3 fg=pow(max(fogC,vec3(0.)),vec3(.4545));vec3 V=normalize(vWp-camPos);vec3 n=normalize(vN);if(dot(V,n)>0.)n=-n;vec3 t=vec3(n.z,0.,-n.x);
  vec3 d=vec3(dot(V,t),V.y,-dot(V,n));d.z=max(d.z,0.03);
- float W=vR.z,H=vR.w,D=vS.x,sd=vS.y,lit=max(uMaipu.w<0.?0.:vS.z,uMaipu.w>.5&&h1(sd*23.)<.82?step(distance(vWp.xz,uMaipu.xy)+h1(sd*29.)*24.,uMaipu.z):0.);vec3 p=vec3(vR.x,vR.y,0.);
+ float W=vR.z,H=vR.w,D=vS.x,sd=floor(vS.y*16.+.5)/16.,lit=max(uMaipu.w<0.?0.:vS.z,uMaipu.w>.5&&h1(sd*23.)<.82?step(distance(vWp.xz,uMaipu.xy)+h1(sd*29.)*24.,uMaipu.z):0.);vec3 p=vec3(vR.x,vR.y,0.);
  float tx=d.x>=0.?(W-p.x)/max(d.x,1e-4):-p.x/min(d.x,-1e-4);
  float ty=d.y>=0.?(H-p.y)/max(d.y,1e-4):-p.y/min(d.y,-1e-4);
  float tz=(D-p.z)/d.z;float tm=min(min(tx,ty),tz);vec3 h=p+d*tm;
@@ -236,7 +236,7 @@ void main(){vec3 fg=pow(max(fogC,vec3(0.)),vec3(.4545));vec3 V=normalize(vWp-cam
  // por hoja de la ventana: cortina asoleada, persiana chueca, cartón pegado o vidrio quebrado
  vec3 dl=fg*1.5+vec3(.03,.035,.045);float pn=floor(vR.x/1.12),ph=h1(sd*3.7+pn*1.7),px2=fract(vR.x/1.12);vec2 gl=vWp.xy+vWp.zz*vec2(1.,0.)+200.;
  float cu=h1(sd*13.);if(cu>.3){float e=min(vW.x,1.-vW.x),cw=.1+.25*h1(sd*17.)+.03*sin(vW.y*9.+sd);if(e<cw&&vW.y>.12*h1(sd*31.))c=(lit>.5?vec3(.85,.55,.32):mix(vec3(.62,.55,.45),mix(vec3(.5,.3,.25),vec3(.32,.4,.42),h1(sd*37.)),h1(sd*41.))*dl*.75)*(.72+.28*sin(vR.x*34.+sin(vW.y*5.)*1.5))*(.6+.4*vW.y);}
- if(cu<.36&&ph<.55){float inc=(h1(sd+pn)-.5)*.35*step(.3,ph),y=vW.y+(px2-.5)*inc,ba=.15+.75*h1(sd*2.3+pn);if(y>ba){float la=fract(vR.y*19.+(px2-.5)*inc*22.);c=(lit>.5?vec3(.75,.6,.42):vec3(.66,.63,.55)*dl*.72)*mix(.72,(.5+.5*smoothstep(.0,.55,la))*(1.-.6*step(.86,la)),smoothstep(26.,9.,length(vWp-camPos)));}}
+ if(cu<.36&&ph<.55){float inc=(h1(sd+pn)-.5)*.35*step(.3,ph),y=vW.y+(px2-.5)*inc,ba=.15+.75*h1(sd*2.3+pn);if(y>ba){float la=fract(vR.y*19.+(px2-.5)*inc*22.);c=(lit>.5?vec3(.75,.6,.42):vec3(.66,.63,.55)*dl*.72)*mix(.72,(.5+.5*smoothstep(.0,.55,la))*(1.-.6*step(.86,la)),smoothstep(30.,14.,length(vWp-camPos)));}}
  else if(ph>.86){vec2 q=vec2(px2,vW.y);float bo=smoothstep(.0,.015,q.y-.12-.1*n2(gl*2.))*step(q.y,.9);c=mix(c,vec3(.45,.33,.21)*dl*(.62+.3*n2(gl*vec2(2.,9.)))*(1.-.35*step(.96,fract(q.y*2.3+.1))),bo*step(.06,px2)*step(px2,.94));}
  // vidrio: polvo que se lavó en chorreos, reflejo de las nubes y, en algunas hojas, el hoyo de una piedra con sus grietas
  float su=smoothstep(.3,.75,n2(gl*vec2(5.,.7))*.6+n2(gl*1.3)*.4)*.3+.24*(1.-smoothstep(0.,.35,vW.y));vec3 rf=reflect(V,n);float nu=n2(rf.xz/(abs(rf.y)+.22)*1.6+7.)*.65+n2(rf.xz/(abs(rf.y)+.22)*4.1)*.35;
