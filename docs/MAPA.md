@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 148 KB, 1458 líneas
+## js/config.js — 150 KB, 1466 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -42,7 +42,7 @@ _la cabeza de cada quien (js/juego/cabeza.js): origen (asi y afr, de 0 a 1; lo q
 ## js/config-voces.js — 2 KB, 22 líneas
 _la voz grabada (modelos/voces/, no va en el repositorio). false: solo texto, y la boca y los gestos siguen igu_
 
-## js/config-primera.js — 4 KB, 44 líneas
+## js/config-primera.js — 4 KB, 48 líneas
 _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto s_
 
 ## js/config-ambiente.js — 1 KB, 26 líneas
@@ -794,9 +794,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 39 KB, 418 líneas
+## js/juego/personajes-agarre.js — 39 KB, 420 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:57` `_dentro:78` `_saca:86` `_brazoIK:98` `_cruza:144` `_brazoPone:147` `_hombro:149` `agarreManos:161` `_recargaMano:212` `_apoyoIzq:220` `_porte:228` `poseArmaIK:229` `_brazosGeo:274` `_brazosAngosta:287` `_fpMarco:301` `agarreFP:312` `agarreMide:363` `dedosPrepara:387` `_dedos:411`
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:57` `_dentro:78` `_saca:86` `_brazoIK:98` `_cruza:144` `_brazoPone:147` `_hombro:149` `agarreManos:161` `_recargaMano:212` `_apoyoIzq:220` `_porte:228` `poseArmaIK:229` `_brazosGeo:276` `_brazosAngosta:289` `_fpMarco:303` `agarreFP:314` `agarreMide:365` `dedosPrepara:389` `_dedos:413`
 
 ## js/juego/manos-tabla.js — 15 KB, 225 líneas
 `MANOS_TABLA:5`
@@ -871,9 +871,9 @@ _postura base sin moverse: brazos sueltos, rodillas casi rectas y respiración_
 _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · capa: qué se mandó a la capa de la_
 `FPC_:10` `FPC:12` `FPC_QUITA:13` `fpCorta:15` `fpArma3:27` `fpCapas:36` `fpAntes:42` `fpDespues:50` `fpPlanta:67`
 
-## js/juego/personajes-parkour.js — 5 KB, 50 líneas
+## js/juego/personajes-parkour.js — 5 KB, 51 líneas
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
-`parkourAnda:7` `parkourRitmo:27` `parkourPose:29` `parkourSuelo:41`
+`PKC_:6` `parkourAnda:8` `parkourRitmo:28` `parkourPose:30` `parkourSuelo:42`
 
 ## js/juego/personajes-sigilo.js — 5 KB, 57 líneas
 _fase por segundo. K.sigK elige la medida de cada paso_
@@ -1012,9 +1012,9 @@ _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
 `DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:109` `MIRA:113` `apuntar:115` `dispersion:140` `desviar:147` `ESTELAS:155` `estela:161` `bocaArma:170` `VUELO:177` `lanzar:183` `CLAVADAS:199` `clavar:200` `updClavadas:207` `impacto:218` `updVuelo:229` `encarar:276` `dispararArma:287` `disparar:321` `K_ALZA:346` `armasEntrada:348` `updArmas:366` `jefeSuelta:395` `sueltaMunicion:400`
 
-## js/juego/cuerpo-cuerpo.js — 7 KB, 92 líneas
+## js/juego/cuerpo-cuerpo.js — 8 KB, 105 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
-`PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:67` `PEGV:77` `golpeFP:78` `golpeTP:85`
+`PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:67` `PEGV:77` `golpeFP:78` `LANZA_:86` `lanzaEn:87` `lanzaTP:91` `golpeTP:97`
 
 ## js/juego/retroceso.js — 12 KB, 168 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -1028,9 +1028,13 @@ _d: vida que quitó_
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [_
 `PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:24` `peleaPie:39`
 
-## js/juego/personajes-acciones.js — 14 KB, 172 líneas
+## js/juego/personajes-acciones.js — 16 KB, 189 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
-`ACC_:7` `_accPuntos:15` `accLugar:24` `accCuelga:52` `accEquipo:62` `armaCambia:70` `accTermina:77` `_accEnPecho:81` `_accCambio:87` `accionManos:95` `accionAnda:115` `accRecarga:138` `accionPone:141` `airePose:158`
+`ACC_:7` `_accPuntos:15` `accLugar:24` `accCuelga:52` `accEquipo:63` `armaCambia:71` `accTermina:78` `_accEnPecho:82` `_accCambio:88` `_accBrazoA:96` `accSostiene:103` `accionManos:111` `accionAnda:129` `accRecarga:152` `accionPone:155` `airePose:172`
+
+## js/juego/personajes-correa.js — 8 KB, 77 líneas
+_contorno de afuera de unos puntos [a, b, ...], en orden_
+`COR_:7` `correaRodea:9` `correaTramo:14` `correaGeo:21` `correaMat:53` `correaPone:62`
 
 ## js/juego/personajes-golpe.js — 4 KB, 48 líneas
 _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: la cabeza, más lenta · y: cuánto se_
@@ -1040,13 +1044,13 @@ _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: 
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:47` `_giraX:48` `cerrojoEn:51` `VAINA_TARDA:55` `piezasMueve:59` `updPiezas:80` `conBombeo:89` `cargaVista:91` `manoCerrojo:97`
 
-## js/juego/armas-recarga.js — 9 KB, 121 líneas
+## js/juego/armas-recarga.js — 10 KB, 127 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
-`REC_Q:10` `REC_PIEZA:12` `recGolpe:20` `recVista:27` `REC_:61` `recCae:63` `recCaen:76` `REC_CART:89` `_cartucho:91` `_cargadorPistola:99` `recPiezas:106`
+`REC_Q:10` `REC_PIEZA:12` `recGolpe:20` `recVista:27` `REC_:61` `recCae:63` `recSuelta:77` `recCaen:82` `REC_CART:95` `_cartucho:97` `_cargadorPistola:105` `recPiezas:112`
 
-## js/juego/gestos.js — 11 KB, 120 líneas
+## js/juego/gestos.js — 14 KB, 152 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
-`GES_:7` `GES:10` `GES_TIPO:11` `gestoPide:13` `updGesto:16` `gestoArma:38` `_gesMalla:45` `_gesObjeto:53` `_gesFaja:59` `_gesMano:84` `gestoManos:86`
+`GES_:7` `GES:10` `GES_TIPO:11` `gestoPide:13` `updGesto:16` `gestoArma:39` `_gesMalla:46` `_gesObjeto:54` `_gesFaja:60` `_gesMano:85` `gestoManos:87` `_gesMuslo:125` `_gesPierna:133`
 
 ## js/juego/efectos-tiro.js — 7 KB, 90 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_

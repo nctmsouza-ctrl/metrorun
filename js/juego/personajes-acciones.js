@@ -33,7 +33,7 @@ function accLugar(K,id){
       const s=Math.sin(a),k=Math.cos(a),F=E.apega.map(()=>0);
       for(let i=0;i<B.length;i+=3){const x=B[i]-cx,l=x*s+B[i+1]*k;if(Math.abs(l)>lar||Math.abs(x*k-B[i+1]*s)>anc)continue;for(let j=0;j<F.length;j++){const z=B[i+2]-l*E.apega[j];if(z>F[j])F[j]=z;}}
       for(let j=0;j<F.length;j++){
-        const t=E.apega[j],n=F[j]+0.1*Math.abs(cx)+0.12*Math.abs(t);if(n>=mejor)continue;mejor=n;const e=1/Math.hypot(1,t);
+        const t=E.apega[j],n=F[j]+0.1*Math.abs(cx)+0.12*Math.abs(t)+E.nuca[1]*Math.max(0,E.nuca[0]-cx-lar*s);if(n>=mejor)continue;mejor=n;const e=1/Math.hypot(1,t);
         _avz.set(s*e,k*e,t*e);_avx.set(0,0,-1).addScaledVector(_avz,t*e).normalize();q.setFromRotationMatrix(_aqb.makeBasis(_avx,_avy.crossVectors(_avz,_avx),_avz)); // t: cuánto se separa la culata por cada metro hacia arriba
         p.set(cx,E.alto,F[j]+Math.min(0.032,b.max.x)).addScaledVector(_avz,-med);
       }
@@ -57,6 +57,7 @@ function accCuelga(K,ids){
     if(id&&!L[r]){const u=accLugar(K,id);if(!u||u.o)continue;const g=ARMAS3D.malla(id);g.position.copy(u.p);g.quaternion.copy(u.q);K[u.h].add(g);L[r]={id,g,de:K.clave};}
     if(L[r])L[r].g.visible=ve&&(va||ARMAS[K.arma]?.ranura!==r);
   }
+  correaPone(K,ids.principal,!!L.principal&&(va||ARMAS[K.arma]?.ranura!=="principal"),ve&&K.piel[0]?.visible!==false);
   if(K.espalda)K.espalda.g.visible=(va||K.arma!==K.espalda.id)&&(!ids.principal||ids.principal===K.espalda.id);
 }
 function accEquipo(K,propio){
@@ -91,19 +92,32 @@ function _accCambio(C){
 const _acG=new THREE.Vector3(),_acR=new THREE.Quaternion(),_acPo=new THREE.Vector3(),_acC=new THREE.Vector3(),_acI=new THREE.Quaternion();
 // curva de a hasta b pasando cerca de c: el arma rodea el cuerpo en vez de cruzarlo
 const _accCurva=(o,a,b,c,t)=>o.set(0,0,0).addScaledVector(a,(1-t)*(1-t)).addScaledVector(c,2*t*(1-t)).addScaledVector(b,t*t);
+// el brazo derecho a donde haga falta para que el arma quede en _acP con el giro _acT (marco del pecho). Devuelve por dónde quedó el codo
+function _accBrazoA(K,polo,m,fi){
+  const Q=_aq,A=ARMAS3D.agarre(K.arma),R=K.armR;
+  Q.gr=1;_acH.copy(_acT);if(A.giro)_acH.multiply(Q.t2.setFromAxisAngle(Q.X,-A.giro));_acH.multiply(AGARRE.Di);
+  _acW.copy(K.gunB).applyQuaternion(_acH).multiplyScalar(-1).add(_acP);
+  const S=_hombro(K,R,1,_acW,{wS:m},_acS),b=_brazoIK(K.torso,S,_acW,_acH,polo,fi);_brazoPone(R,m);return b[0];
+}
+// la mano derecha sola sostiene el arma cerca de p con el giro q (marco del pecho), en la medida m. El arma va siempre en la mano: si la muñeca no da, gira menos
+function accSostiene(K,p,q,m){
+  const R=K.armR,g=K.gunM,L=11*V,A=ARMAS3D.agarre(K.arma);
+  _acR.copy(R.sh.quaternion).multiply(R.el.quaternion);_acE.set(0,-L,0).applyQuaternion(R.sh.quaternion).add(R.sh.position).add(_avx.set(0,-L,0).applyQuaternion(_acR));_acR.multiply(R.wr.quaternion);
+  _acP.copy(g.position).applyQuaternion(_acR).add(_acE).lerp(p,m);_acT.copy(_acR).multiply(g.quaternion).slerp(q,m);
+  K.sosFi=_accBrazoA(K,AGARRE.POLO.R,Math.min(1,m*4),K.sosFi);
+  _acQ.copy(AGARRE.Di).invert();if(A.giro)_acQ.multiply(_acR.setFromAxisAngle(_aq.X,A.giro));g.position.lerp(K.gunB,m);g.quaternion.slerp(_acQ,m);
+}
 // con el arma ya puesta: la mano derecha la lleva a su lugar, o la trae
 function accionManos(K){
   const C=K.cambio;if(!C||!K.gunM||!K.ag)return;
-  const [w,u]=_accCambio(C),Q=_aq,R=K.armR,I=K.armL,L=11*V,A=ARMAS3D.agarre(K.arma),g=K.gunM,B=ACC_.cambio.rodea;if(w<0.002)return;
+  const [w,u]=_accCambio(C),Q=_aq,R=K.armR,I=K.armL,L=11*V,g=K.gunM,B=ACC_.cambio.rodea;if(w<0.002)return;
   let r=_accEnPecho(K,C.de,_acT,_acP);
   if(u>0){const r2=_accEnPecho(K,C.a,_acT2,_acP2);if(u<1){_accCurva(_acG,_acP,_acP2,_acC.set(...B[r===r2?r:"entre"]),u);_acP.copy(_acG);_acT.slerp(_acT2,u);}else{_acP.copy(_acP2);_acT.copy(_acT2);}if(u>0.5)r=r2;}
   // dónde está ahora el arma, en el marco del pecho, y el punto del camino que le toca
   const mano=()=>{_acR.copy(R.sh.quaternion).multiply(R.el.quaternion);_acE.set(0,-L,0).applyQuaternion(R.sh.quaternion).add(R.sh.position).add(_avx.set(0,-L,0).applyQuaternion(_acR));_acR.multiply(R.wr.quaternion);};
   mano();_acG.copy(g.position).applyQuaternion(_acR).add(_acE);_acQ.copy(_acR).multiply(g.quaternion);
   if(w<1){_accCurva(_avz,_acG,_acP,_acC.set(...B[r]),w);_acP.copy(_avz);_acT.copy(_acQ.slerp(_acT,w));}
-  Q.gr=1;_acH.copy(_acT);if(A.giro)_acH.multiply(Q.t2.setFromAxisAngle(Q.X,-A.giro));_acH.multiply(AGARRE.Di);
-  _acW.copy(K.gunB).applyQuaternion(_acH).multiplyScalar(-1).add(_acP);
-  const m=Math.min(1,w*5),S=_hombro(K,R,1,_acW,{wS:m},_acS),b=_brazoIK(K.torso,S,_acW,_acH,_acPo.copy(AGARRE.POLO.R).lerp(_acPolo[r],w).normalize(),K.cambioFi);K.cambioFi=b[0];_brazoPone(R,m);
+  const m=Math.min(1,w*5);K.cambioFi=_accBrazoA(K,_acPo.copy(AGARRE.POLO.R).lerp(_acPolo[r],w).normalize(),m,K.cambioFi);
   // la izquierda suelta y espera a medio camino
   const J=K.CJ;I.sh.quaternion.slerp(_acI.setFromEuler(_qE.set(J.shLX+0.15,0,J.shLZ-0.1,"XYZ")),w);I.el.quaternion.slerp(_acI.setFromAxisAngle(Q.X,Math.max(0.5,J.elL)),w);I.wr.quaternion.slerp(Q.uno,w);
   if(I.sh0)I.sh.position.lerp(I.sh0,w);if(K.mano)MANOS.pide(K,-1,"abierta",w);
@@ -128,7 +142,7 @@ function accionAnda(s,hv,dt,K,propio){
   A.aire=vuela;A.tl+=dt;
   const F=ACC_.cae,q=A.tl,baja=F.baja,queda=baja+F.queda*A.k,sube=lerp(F.sube[0],F.sube[1],A.k);
   A.cae=q<9?lerp(F.hondo[0],F.hondo[1],A.k)*suave(q/baja)*(1-suave((q-queda)/sube)):0;
-  const meta=vuela?clamp(-s.vy*0.006,-0.02,0.07):0;A.flota.x-=meta;muelleAnda(A.flota,dt);A.flota.x+=meta;
+  const meta=vuela?clamp(-s.vy*0.009,-0.05,0.08):0;A.flota.x-=meta;muelleAnda(A.flota,dt);A.flota.x+=meta;
   // recargar y curarse
   va("rec",K.recargando>0&&!s.sliding&&!vuela?1:0,K.recargando>0?10:6);va("cura",propio&&GES.mano>0.05&&!vuela?1:0,7);
   if(propio)va("lado",K.recargando>0?RV.mano*(0.35+0.65*RV.baja):0,12);
@@ -144,7 +158,7 @@ function accionPone(s,hv,K){
   let y=0,sx=0,cx=0,cy=0,cz=0,hx=0,hy=0;
   const r=A.rec*(1-(K.agaW||0)*0.5);
   if(r>0.004){const R=ACC_.recarga,b=A.lado*r;y+=R.baja*r;sx-=R.inclina*0.5*r;cx-=R.inclina*0.5*r;hx-=R.mira*r;hy+=0.14*r;cz+=R.ladea*b;cy+=R.gira*b;hy-=R.gira*0.5*b;hx-=0.1*b;}
-  if(A.cura>0.004){const R=ACC_.cura,c=A.cura;y+=R.baja*c+0.02*GES.hunde;sx-=R.inclina*0.4*c;cx-=(R.inclina*0.6+0.05*GES.hunde)*c;hx-=R.mira*c;hy-=0.16*c;cy-=0.12*c;}
+  if(A.cura>0.004){const c=A.cura,R=GES.pierna?ACC_.cura.pierna:ACC_.cura.brazo,p=GES.pierna?GES.alza:1;y+=R[0]*c*p;sx-=R[1]*0.4*c*p;cx-=(R[1]*0.6-0.1*(1-p))*c;hx-=R[2]*c;hy+=R[3]*c;cy+=R[4]*c*p;cz+=R[5]*c*p;}
   if(K.cambio){const C=K.cambio,[w,u]=_accCambio(C),de=ARMAS[C.de]?.ranura,a=ARMAS[C.a]?.ranura,P=ACC_.cambio.cuerpo,m=i=>w*lerp((P[de]||P.secundaria)[i],(P[a]||P.secundaria)[i],u);
     y+=m(0);cx+=m(1);cy+=m(2);cz+=m(3);hx+=m(4);hy+=m(5);}
   y+=A.y.x;cx+=A.x.x;cy+=A.g.x;
@@ -161,11 +175,14 @@ function airePose(s,hv,K,TJ,guia){
   for(const g of [1,-1]){ // la que guía sube la rodilla; la otra empuja y queda atrás
     const m=g>0,pat=l*0.35*Math.sin(t*8+(m?0:Math.PI));
     pon(m===guia,
-      e*lerp(-0.1,m?0.95:-0.6,c)+up*lerp(m?0.95:0.7,m?1.25:-0.4,c)+fa*lerp(m?0.5:0.3,m?0.6:-0.05,c)+pat,
-      e*lerp(0.1,m?1.35:0.12,c)+up*lerp(m?1.45:1.25,m?1.6:1.0,c)+fa*lerp(m?0.62:0.5,m?0.45:0.55,c)+Math.abs(pat),
+      e*lerp(-0.1,m?0.95:-0.6,c)+up*lerp(m?1.25:0.95,m?1.35:-0.4,c)+fa*lerp(m?0.5:0.3,m?0.6:-0.05,c)+pat,
+      e*lerp(0.1,m?1.35:0.12,c)+up*lerp(m?1.8:1.55,m?1.7:1.0,c)+fa*lerp(m?0.62:0.5,m?0.45:0.55,c)+Math.abs(pat),
       e*lerp(-0.75,m?-0.2:-0.8,c)+up*-0.35+fa*lerp(0.08,0.15,c),0.03+0.06*fa+0.05*l);
   }
   TJ.shLX=(guia?-0.8:1.2)*up*c+0.9*(1-c)*(e*1.6+up)+0.35*fa;TJ.shRX=(guia?1.2:-0.8)*up*c+0.9*(1-c)*(e*1.6+up)+0.35*fa;
   TJ.elL=TJ.elR=0.35*e+up+0.45*fa;TJ.shLZ=-fa*(1+0.35*l)-0.15*up;TJ.shRZ=fa*(1+0.35*l)+0.15*up;
-  TJ.spRX=0.06*e-0.14*up-0.05*fa;TJ.chRX=0.1*e-0.22*up-0.1*fa;TJ.hdRX=0.05*e+0.14*up-0.12*fa;TJ.hair=-0.2+clamp(-s.vy*0.06,0,1.1);
+  // el tronco: se estira al empujar, se dobla y se tuerce contra la rodilla que sube, se abre arriba y mira dónde va a caer
+  const ab=clamp(1-Math.abs(s.vy)/3,0,1)*(1-e),tu=(guia?-1:1)*C.tuerce*(up-0.7*fa)*c,F=C.tronco;
+  TJ.spRX=0.4*(F[0]*e+F[1]*up+F[2]*ab+F[3]*fa);TJ.chRX=1.5*TJ.spRX;TJ.chRY+=tu;TJ.hdRY-=tu*0.8;TJ.hipsRZ=(TJ.hipsRZ||0)+0.35*tu;
+  TJ.hdRX=-0.45*F[1]*up-0.5*F[0]*e-lerp(0.12,C.mira,clamp((-s.vy-2)/4,0,1))*fa;TJ.hair=-0.2+clamp(-s.vy*0.06,0,1.1);
 }

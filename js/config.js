@@ -114,7 +114,8 @@ const CONFIG = {
   /* ---- De pie (solo dibujo; js/juego/personajes-reposo.js). [mín, máx] en segundos ---- */
   /* ---- Acciones con todo el cuerpo: cambiar de arma, recargar, curarse, saltar y caer (js/juego/personajes-acciones.js, solo dibujo) ---- */
   acciones: {
-    espalda: { alto: 0.07, giros: [0.3, 0.45, 0.6, 0.75], x: [-0.05, 0, 0.06, 0.12], apega: [-0.25, -0.12, 0, 0.12, 0.25] }, // el arma larga: alto del centro (m, desde el pecho); inclinaciones (rad), corrimientos (m) y ángulos contra la espalda que prueba: queda la más pegada
+    espalda: { alto: 0.07, giros: [0.3, 0.45, 0.6, 0.75], x: [-0.05, 0, 0.06, 0.12], apega: [-0.25, -0.12, 0, 0.12, 0.25], nuca: [0.27, 0.5] }, // nuca: a cuánto del centro (m) tiene que quedar la culata para no tocar la cabeza, y cuánto pesa eso · el arma larga: alto del centro (m, desde el pecho); inclinaciones (rad), corrimientos (m) y ángulos contra la espalda que prueba: queda la más pegada
+    correa: { ancho: 0.036, alto: 0.004, color: "#4a4636", culata: 0.8, guarda: 0.55, sube: 0.27, baja: -0.27, tensa: 0.12 }, // ancho y separación de la ropa (m) · en qué parte del arma se engancha (de la empuñadura a cada punta) · entre qué alturas va (m, desde el pecho) · cuánto se tensa por cuadro
     cadera: { p: [0.02, 0.03], giro: 0.12 },   // la corta, en la cadera derecha: alto y atrás de la empuñadura (m), y cuánto va echada atrás (rad)
     fierro: { p: [0.05, -0.04], giro: 0.75 },  // el fierro, en la cadera izquierda
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
@@ -122,10 +123,17 @@ const CONFIG = {
     cambio: { rodea: { principal: [0.5, 0.25, -0.05], secundaria: [0.42, -0.12, -0.05], cuerpo: [0.05, -0.05, -0.5], entre: [0.5, -0.05, -0.1] }, guarda: 0.19, pasa: 0.11, saca: 0.26, cuerpo: { principal: [0.03, -0.06, -0.3, 0.1, -0.1, 0.12], secundaria: [0.035, -0.12, -0.16, 0.08, -0.28, -0.14], cuerpo: [0.035, -0.12, 0.34, -0.06, -0.24, 0.1] } },
     // recargando: cuánto baja, se inclina y mira el arma; ladea y gira hacia la mano que busca. hunde, dobla, tuerce: tirón de cada paso [saca, mete, cierra]
     recarga: { baja: 0.03, inclina: 0.16, mira: 0.42, ladea: 0.1, gira: 0.16, hunde: [0.008, 0.028, 0.012], dobla: [0.02, 0.05, 0.02], tuerce: [0.05, -0.05, -0.1] },
-    cura: { baja: 0.04, inclina: 0.2, mira: 0.5 },
-    salto: { empuja: 0.13, arma: 0.05 },       // s que dura el empujón de las piernas · m que se queda atrás el arma
+    // curándose: baja (m); se inclina, baja la cara, la ladea, gira y ladea el tronco (rad). pierna: se clava el inyector en el muslo izquierdo · tiron: lo que acusa el pinchazo [baja, dobla]
+    cura: { brazo: [0.03, 0.12, 0.45, -0.16, -0.12, 0], pierna: [0.07, 0.34, 0.55, 0.3, 0.1, 0.12], tiron: [0.045, 0.09] },
+    // lanzar, por momento (0 a 1: queda en 0,27 mientras apunta y la mano se abre en 0,59). vuelve: desde cuándo se relaja
+    // brazos: [momento, derecho: alza, codo, abre · izquierdo: alza, codo, abre · pecho: giro, dobla · cara] · cadera: [momento, giro, adelante (m), baja (m)]
+    lanza: { vuelve: 0.76,
+      brazos: [[0, 1.2, 1.4, 0.6, 0.8, 0.8, -0.1, -0.2, 0, 0], [0.24, 2.0, 1.75, 1.25, 1.45, 0.2, 0.1, -0.6, 0.14, 0], [0.4, 2.15, 1.95, 1.3, 1.6, 0.12, 0.15, -0.75, 0.2, 0], [0.52, 2.5, 1.5, 0.9, 0.9, 0.9, 0, -0.05, 0, 0], [0.6, 2.05, 0.3, 0.2, 0.2, 1.5, -0.25, 0.4, -0.2, 0], [0.74, 0.75, 0.35, -0.5, -0.3, 1.4, -0.35, 0.65, -0.38, 0.1], [1, 0.5, 0.6, -0.3, 0, 0.9, -0.15, 0.3, -0.15, 0]],
+      cadera: [[0, 0, 0, 0], [0.24, -0.3, -0.07, 0.03], [0.4, -0.4, -0.1, 0.05], [0.52, 0.25, 0.13, 0.05], [0.6, 0.4, 0.2, 0.05], [0.74, 0.45, 0.22, 0.07], [1, 0.1, 0.05, 0.01]] },
+    salto: { empuja: 0.13, arma: 0.05, tronco: [0.26, -0.62, 0.22, -0.26], tuerce: 0.3, mira: 0.34 }, // s que dura el empujón de las piernas · m que se queda atrás el arma · tronco (rad): empujando, subiendo, arriba y bajando (+ atrás) · cuánto se tuerce corriendo y cuánto baja la cara a mirar dónde cae
     // caída: desde qué rapidez (m/s) cuenta y cuánto más es la más fuerte · hondo, sube y arma: de la suave a la fuerte
-    cae: { desde: 5, hasta: 11, hondo: [0.35, 1.05], baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14] }
+    cae: { desde: 5, hasta: 11, hondo: [0.35, 1.05], baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
+      corriendo: { caida: 1.65, hondo: 0.2, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
   },
 
   reposo: {
