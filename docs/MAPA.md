@@ -346,7 +346,11 @@ _toro de fierro negro sobre su pedestal, de 2,3 m de largo_
 _al patio: ventanas de fierro, tres puertas de tabla (la del medio, abierta) y un arco tapiado_
 `BBC:10` `bibliotecaConstruir:11` `bbFuera:15` `bbVentanaRecta:38` `bbLejos:42`
 
-## js/mundo/maipu-biblioteca-interior.js — 12 KB, 78 líneas
+## js/mundo/maipu-biblioteca-mural.js — 5 KB, 33 líneas
+_una pincelada: polígono de borde irregular. lados por vuelta, y cada una un pelo delante de la anterior_
+`bbMural:5`
+
+## js/mundo/maipu-biblioteca-interior.js — 11 KB, 76 líneas
 _un libro parado o acostado_
 `bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
 
@@ -1846,6 +1850,10 @@ _un palo entre dos puntos_
 ## js/juego/pendientes-muebles.js — 12 KB, 88 líneas
 _varias geometrías ya puestas en su lugar, en una sola. uv(x, y, z): de qué parte del dibujo sale cada punto; s_
 `pmJunta:6` `PM_BUZ:17` `PM_GENTE:18` `pmBuzones:19` `pmSaca:54` `pmPoste:72`
+
+## js/juego/pendientes-mesas.js — 18 KB, 91 líneas
+_cubierta de esquinas redondas, con su dibujo entero arriba_
+`pnCubierta:6` `pnParvulo:14` `pnCarro:42` `pnTecnico:60`
 
 ## js/juego/pendientes-vista.js — 12 KB, 138 líneas
 _un mueble de los del juego, o los hechos aquí_
