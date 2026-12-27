@@ -23,20 +23,23 @@ function _cargaDedos(K){
   return B.dedos;
 }
 const _espejo=q=>q.set(q.x,-q.y,-q.z,q.w); // la misma mano del otro lado del cuerpo
-/* pone o saca el bulto. m: {malla (base en el origen), asa:[x,y,z] del asa derecha, largas hacia el frente o, con parada:true, hacia arriba; radio de la barra, en m; sube: Vector3 que lo aparta de su lugar y vuelca: rad que se inclina, para mostrar lo de adentro (recibe-caja.js); pose: f(K), si pone las manos por su cuenta (hernan-vista.js)} o null */
+/* pone o saca el bulto. m: {malla (base en el origen), asa:[x,y,z] del asa derecha, largas hacia el frente o, con parada:true, hacia arriba; radio de la barra, en m; sube: Vector3 que lo aparta de su lugar y vuelca: rad que se inclina, para mostrar lo de adentro (recibe-caja.js); donde: Vector3 del mundo al que lo baja y baja: cuánto va, de 0 a 1; suelta: ya quedó ahí y las manos se apartan (cargaSuelta); pose: f(K), si pone las manos por su cuenta (hernan-vista.js)} o null */
 function cargarBulto(K,m){
   if(K.bulto===m)return;
-  if(K.bulto)K.bulto.malla.parent?.remove(K.bulto.malla);
+  if(K.bulto&&!K.bulto.suelta)K.bulto.malla.parent?.remove(K.bulto.malla); // el que se dejó en algún lado se queda ahí
   K.bulto=m;K.bultoW=0;K.bultoT=undefined;K.fiR=K.fiL=undefined;K.qI=null;
   if(K.gunM)K.gunM.visible=!m;
   if(m){(K.fpCam||K.chest).add(m.malla);m.malla.position.set(...(K.fpCam?CARGA.fp:CARGA.p));m.malla.rotation.set(0,Math.PI,0);}
 }
+// lo deja apoyado donde está: el bulto pasa a la escena y las manos lo sueltan de a poco
+function cargaSuelta(K,escena){const B=K.bulto;B.p=B.malla.position.clone();B.suelta=true;escena.attach(B.malla);}
 // el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)
 function _cargaPlomo(K){
   const B=K.bulto,q=B.inc||(B.inc=new THREE.Quaternion());let t=0;
   for(let o=K.chest;o&&o!==K.player;o=o.parent)t+=o.rotation.x;
-  B.malla.position.set(...CARGA.p);if(B.sube)B.malla.position.add(B.sube);B.malla.position.applyQuaternion(q.setFromAxisAngle(_cg.X,-t));
-  B.malla.quaternion.setFromAxisAngle(_cg.Y,Math.PI).premultiply(q.setFromAxisAngle(_cg.X,(B.vuelca||0)-t));
+  const p=B.suelta?B.p:B.malla.position;p.set(...CARGA.p);if(B.sube)p.add(B.sube);p.applyQuaternion(q.setFromAxisAngle(_cg.X,-t));
+  if(B.baja>0){K.chest.updateWorldMatrix(true,false);p.lerp(K.chest.worldToLocal(_cg.S.copy(B.donde)),B.baja);}
+  if(B.suelta)q.setFromAxisAngle(_cg.X,-t);else B.malla.quaternion.setFromAxisAngle(_cg.Y,Math.PI).premultiply(q.setFromAxisAngle(_cg.X,(B.vuelca||0)-t));
   (B.muneca||(B.muneca=new THREE.Quaternion())).setFromAxisAngle(_cg.X,(B.vuelca||0)*CARGA.cede-t);
 }
 // resuelve una mano: lado 1 derecha, -1 izquierda. base: posición del bulto en el marco del pecho
@@ -57,7 +60,7 @@ function _cargaPose(K,base,k,fp){
   if(K.bultoT===undefined){ // la toma más cómoda se elige una vez, al levantar: así las manos no cambian de agarre al caminar
     let mc=1e9;_cargaTomas(K.bulto).forEach((q,i)=>{const c=_cargaMano(K,-1,base,i,0,fp)[2];if(c<mc){mc=c;K.bultoT=i;}});
   }
-  K.bultoW+=(1-K.bultoW)*Math.min(1,k*0.7);if(K.bultoW>0.995)K.bultoW=1;
+  K.bultoW+=((K.bulto.suelta?0:1)-K.bultoW)*Math.min(1,k*0.7);if(K.bultoW>0.995)K.bultoW=1;
   const r=_cargaMano(K,1,base,K.bultoT,K.bultoW,fp),l=_cargaMano(K,-1,base,K.bultoT,K.bultoW,fp);
   K.munR=r[1];K.munL=l[1];if(K.mano)MANOS.pide(K,0,_cargaDedos(K),K.bultoW);else _dedos(K,CARGA.ded,K.bultoW,K.bultoW,0);
 }
@@ -66,7 +69,7 @@ function poseBulto(K,k){
   if(!K.bulto)return false;
   if(K.armR.sh0){K.armR.sh.position.copy(K.armR.sh0);K.armL.sh.position.copy(K.armL.sh0);}
   if(K.bulto.pose){K.bulto.pose(K);return true;}
-  _cargaPlomo(K);_cargaPose(K,K.bulto.malla.position,k,false);
+  _cargaPlomo(K);_cargaPose(K,K.bulto.suelta?K.bulto.p:K.bulto.malla.position,k,false);
   return true;
 }
 // primera persona: los mismos brazos que sostienen el arma (fpBrazos), con el bulto asomando abajo
