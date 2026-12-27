@@ -22,7 +22,7 @@ const SO=[
   {id:110,x:-97.2,z:69.8,ang:0,W:11,L:10.2,ye:3.1,yc:4.8,techo:"b",vuelo:0.5,v:2.3,col:0xc4bca8,colT:0x9aa0a4,frentes:[{s:"w",t0:3,t1:7,d:6,tipo:"abierta",baja:0,rubro:"tramites",caja:[2,4,"civilian"]}]},
   {id:111,x:-93,z:81.4,ang:0,W:6.4,L:2.8,ye:2.4,yc:2.8,techo:"a",vuelo:0.15,col:0xa8a092,colT:0x9a9284,frentes:[]},
   {id:106,x:-119.6,z:69,ang:0,W:15.8,L:10.4,ye:3.3,yc:4.8,techo:"a",vuelo:0.6,v:2.4,mat:"brick",col:0xa0664a,zocalo:0x7a4a38,colT:0x8c6a50,frentes:[{s:"s",t0:2,t1:6.4,d:7,tipo:"vitrina",puerta:0.3,marco:0x5a3822,rubro:"tramites",caja:[3,4.6,"civic"]},{s:"s",t0:9,t1:14,d:7,tipo:"abierta",baja:0,rubro:"libreria",caja:[3,4.2,"civilian"]}],
-   fuera(E){suFalsaB("w",0,[2,5,1,2.4],3,1060);for(let b=11;b<26;b+=3)if(b!==17)orBC("fab",-2.6,b,-1.6,b+2.9,0.15,1.9,C3(0x3a4a26));for(const b of [-9,-6,-3,0,3,6])orBC("fab",-2.6,b,-1.6,b+2.9,0.15,1.9,C3(0x42522a));}},
+   fuera(E){suFalsaB("w",0,[2,5,1,2.4],3,1060);for(let b=11;b<26;b+=3)if(b!==17){orCol(-2.6,b,-1.6,b+2.9,0.15,1.9);gasLona(-2.6,b,-1.6,b+2.86,0.15,1.9,C3(0x3a4a26));}for(const b of [-9,-6,-3,0,3,6]){orCol(-2.6,b,-1.6,b+2.9,0.15,1.9);gasLona(-2.6,b,-1.6,b+2.86,0.15,1.9,C3(0x42522a));}}},
   {id:107,x:-117.4,z:59.2,ang:0,W:7.4,L:2.8,ye:2.5,yc:2.9,techo:"a",vuelo:0.15,col:0xa8a092,colT:0xa09888,frentes:[]},
   /* ---- Pajaritos: banco de cenefa azul sobre gradas ---- */
   {id:20,x:-34,z:93.6,ang:0,W:16.4,L:22,ye:5.4,techo:"plano",v:3.1,col:0xc9ccca,zocalo:0x6a6c6c,frentes:[{s:"e",t0:5.4,t1:17.6,d:14,tipo:"vitrina",puerta:5.4,marco:0x8c9498,rubro:"banco",tono:0x24408a,luz:true,caja:[7,11.4,"commercial"]}],

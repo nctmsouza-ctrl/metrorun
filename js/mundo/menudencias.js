@@ -67,6 +67,13 @@ const MNDP={
     const N=[[-w/2,-l/2],[w/2,-l/2],[w/2,l/2],[-w/2,l/2]];for(let i=0;i<4;i++){const A=N[i],B=N[(i+1)%4],nx=(B[1]-A[1]),nz=-(B[0]-A[0]),q=Math.hypot(nx,nz)||1,f=0.12*(i===2?0.4:1);mndMalla(M,"carton",2,2,(u,v)=>P(lerp(A[0],B[0],u),v,lerp(A[1],B[1],u)),dimc(col,0.85+i*0.06));
       mndMalla(M,"carton",2,1,(u,v)=>{const a=lerp(A[0],B[0],u),b=lerp(A[1],B[1],u),p=P(a,1,b),o=T(nx/q*f*v,0,nz/q*f*v),z0=T(0,0,0);return [p[0]+o[0]-z0[0],p[1]-v*f*cae,p[2]+o[2]-z0[2]];},dimc(col,1.05));}
     mndMalla(M,"carton",1,1,(u,v)=>P((u-0.5)*w,0.02,(v-0.5)*l),dimc(col,0.6));},
+  // cajón de feria: listones con luz entre medio, a veces volcado de lado
+  java(M,x,z,g,R,y=0){const w=0.5,l=0.34,h=0.28,vol=R()<0.4,T0=mndGira(x,z,g),T=vol?(a,b,c)=>T0(a,l/2-c+y,b-h/2):(a,b,c)=>T0(a,y+b,c),col=[0xa8845a,0x8f6e48,0x9c7c56][R()*3|0];
+    const L=(a0,a1,b0,b1,c0,c1)=>{const k=dimc(col,0.7+R()*0.35);if(c1-c0<0.03)for(const c of [c0,c1])mndMalla(M,"carton",1,1,(u,v)=>c===c0?T(lerp(a1,a0,u),lerp(b0,b1,v),c):T(lerp(a0,a1,u),lerp(b0,b1,v),c),k);else for(const a of [a0,a1])mndMalla(M,"carton",1,1,(u,v)=>a===a0?T(a,lerp(b0,b1,v),lerp(c0,c1,u)):T(a,lerp(b0,b1,v),lerp(c1,c0,u)),k);
+      if(c1-c0<0.03||a1-a0<0.03)mndMalla(M,"carton",1,1,(u,v)=>T(lerp(a0,a1,u),b1,lerp(c1,c0,v)),dimc(col,1.1));};
+    for(let i=0;i<3;i++){if(R()<0.12)continue;const b=0.02+i*0.09;for(const s of [-1,1])L(-w/2,w/2,b,b+0.07,s*l/2-0.006,s*l/2+0.006);for(const s of [-1,1])L(s*w/2-0.006,s*w/2+0.006,b,b+0.07,-l/2,l/2);}
+    for(const s of [-1,1])for(const q of [-1,1])L(s*(w/2-0.025)-0.012,s*(w/2-0.025)+0.012,0,h,q*(l/2-0.022)-0.012,q*(l/2-0.022)+0.012);
+    for(let i=0;i<4;i++){const c=-l/2+0.045+i*0.083;mndMalla(M,"carton",1,1,(u,v)=>T(lerp(-w/2,w/2,u),0.02,lerp(c+0.034,c-0.034,v)),dimc(col,0.62));mndMalla(M,"carton",1,1,(u,v)=>T(lerp(-w/2,w/2,u),0.012,lerp(c-0.034,c+0.034,v)),dimc(col,0.5));}},
   hojas(M,x,z,g,R,y=0){const T=mndGira(x,z,g),w=0.5+R()*0.3;mndMalla(M,"hojas",2,2,(u,v)=>T((u-0.5)*w,y+0.008+0.012*R(),(v-0.5)*w*0.8),[0x7a5a30,0x8a7340,0x5f5a34,0x6d4426][R()*4|0]);},
   vidrio(M,x,z,g,R,y=0){const T=mndGira(x,z,g),w=0.35+R()*0.35;mndMalla(M,"vidrio",1,1,(u,v)=>T((u-0.5)*w,y+0.009,(v-0.5)*w),0xa9bcb6);},
   // ropa botada: tela arrugada en pliegues que se levantan hasta 9 cm, con las orillas caídas al suelo
@@ -102,12 +109,19 @@ const MND_MONTON={
   casa6:[0.3,0.3,[["diario",2],["vidrio",1],["vaso",1],["bollo",1]]],
   casa7:[0.28,0.28,[["saco",1],["envase",1],["bollo",1]]],
   // sobre mesas, repisas y mesones: caben en 20 cm
-  mesa1:[0.05,0.05,[["libro",2]]],mesa2:[0.07,0.06,[["lata",1],["bollo",1]]],mesa3:[0.03,0.05,[["papel",2]]],mesa4:[0.05,0.06,[["vaso",1],["envase",1]]],mesa5:[0.02,0.02,[["botella",1]]]
+  mesa1:[0.05,0.05,[["libro",2]]],mesa2:[0.07,0.06,[["lata",1],["bollo",1]]],mesa3:[0.03,0.05,[["papel",2]]],mesa4:[0.05,0.06,[["vaso",1],["envase",1]]],mesa5:[0.02,0.02,[["botella",1]]],
+  // lo que vendía un local, botado cerca de la entrada (interior-fondo.js). Al final: el azar de cada montón sale de su lugar en esta lista
+  merca1:[0.8,0.45,[["java",2],["caja",1],["plancha",1],["envase",9],["lata",6],["bolsa",1]]],
+  merca2:[0.75,0.45,[["java",2],["botella",6],["lata",6],["vidrio",2],["envase",3]]],
+  merca3:[0.8,0.45,[["saco",1],["java",2],["caja",1],["plancha",2],["lata",3],["yeso",5]]],
+  merca4:[0.7,0.45,[["java",1],["caja",1],["envase",5],["vaso",5],["trapo",1],["botella",2],["papel",3]]],
+  merca5:[0.75,0.45,[["libro",11],["papel",7],["caja",2],["diario",2]]],
+  merca6:[0.8,0.45,[["trapo",5],["java",1],["caja",1],["bolsa",1],["papel",2]]]
 };
 // malla de un montón, armada una vez: {p,n,u,c,i}
 function mndMonton(k){
   if(MND.G[k])return MND.G[k];const [L,F,Q]=MND_MONTON[k],R=aRand(6100+Object.keys(MND_MONTON).indexOf(k)*17),M={p:[],n:[],u:[],c:[],i:[],v:[]},G=[];
-  for(const [t,n] of Q)for(let i=0;i<n;i++){const gr=t==="saco"||t==="caja",e=gr?0.2:0.07;let x=0,z=0;for(let j=0;j<24;j++){x=(R()*2-1)*L;z=(R()*2-1)*F;if(gr)z=-F*0.4+R()*0.1;if(!G.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+e))break;}if(gr||t==="lata"||t==="botella"||t==="libro"||t==="yeso")G.push([x,z,e]);const g=R()*6.2832,y=(M.i.length%7)*0.0012;
+  for(const [t,n] of Q)for(let i=0;i<n;i++){const gr=t==="saco"||t==="caja"||t==="java",e=gr?0.2:0.07;let x=0,z=0;for(let j=0;j<24;j++){x=(R()*2-1)*L;z=(R()*2-1)*F;if(gr)z=-F*0.4+R()*0.1;if(!G.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+e))break;}if(gr||t==="lata"||t==="botella"||t==="libro"||t==="yeso")G.push([x,z,e]);const g=R()*6.2832,y=(M.i.length%7)*0.0012;
     if(t==="saco"){const r=L<0.5?0.2:0.24+R()*0.08;MNDP.bolsa(M,x,z,g,R,0,r+0.001,r*(1.25+R()*0.35));}else if(t==="plancha")MNDP.tabla(M,x,z,g,R,y,0.5+R()*0.4,0.4+R()*0.3,[0x9a7648,0x8a683e,0x7c5f3c][i%3],R()*0.12);
     else if(t==="caja"&&L<0.5)MNDP.caja(M,x,z,g,R,0,0.3,0.24,0.2);else MNDP[t](M,x,z,g,R,t==="libro"&&i&&L<0.1?0.04:y);}
   return MND.G[k]=M;
