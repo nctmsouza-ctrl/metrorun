@@ -1317,6 +1317,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     vuela: 0.75,      // cuánto del empuje del último tiro se lleva el cuerpo al caer (la escopeta de cerca lo bota de espaldas)
     cae: { todo: 0.12, punto: 0.75, ancho: 0.26, sube: -0.5 }, // el muerto: cuánto del golpe se lleva el cuerpo entero, cuánto más el lugar donde le pegaron y qué parte del alto abarca · m/s hacia arriba (negativo: se desploma, que si no quedaba flotando)
     jefeCede: { fuerza: 1.3, cansa: 0.6, olvida: 1.6, enAtaque: 0.45, hunde: 0.25, cuerpo: 0.5, tope: 0.12, parte: 1.3, giro: 0.24, pesa: { ahogado: 0.55 } }, // cómo acusan los jefes: fuerza del remezón · cuánto menos se mueven con cada golpe seguido, y cuánto se les olvida por s · qué parte queda mientras atacan · cuánto se hunden · cuánto se va el cuerpo entero y hasta dónde (rad) · parte y giro: lo mismo para el hueso golpeado · pesa: el que por su cuerpo ancho se tiene que mover menos
+    mana: { dura: 0.9, tope: 4 }, // s que sigue botando sangre la herida de un jefe por cada golpe, y lo más que junta
     jefe: 0.04,       // parte de la vida del jefe, seguida, para que se le vaya el cuerpo y suelte pedazos
     corta: 45,        // daño del golpe mortal desde el que se suelta la parte que lo recibió
     cabeza: 40,       // lo mismo, en la cabeza
