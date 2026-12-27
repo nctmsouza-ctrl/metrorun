@@ -76,7 +76,7 @@ prueba('enElMetroEspera', `limpia(); arma(); avzOla(A); const n = avzOleada(A).l
 prueba('irseCalmaYGuarda', `limpia(); arma(); avzOla(A); va(C.x + 400, C.z); const L = pasa(C.olvido + 1); const g = JSON.parse(JSON.stringify(avanzadaGuardada(A))), B = nuevaAvanzada('torre', g);
   return { ok: L.includes('calma') && A.fase === 0 && !avzOleada(A).length && avzLista(B) && B.fase === 0 && B.accesos.length === 3, L, hechos: Object.keys(B.hechos).length };`);
 
-prueba('caidoSueltaBateria', `limpia(); const q = C.baterias[0], d = avzBateria(A, q); va(d.x, d.z, d.y); avanzadaUsar(A, J, 'bateria', q.id); const lleva = !avzBateria(A, q); const o = C.baterias[1].lugares.find(l => l.piso === 2) || C.baterias.flatMap(b => b.lugares).find(l => l.piso === 2), X = C.x + o.x; va(X, C.z + o.z, MT.y(2)); J.st.hp = 0; pasa(0.1); const p = avzBateria(A, q); J.st.hp = 1e6;
+prueba('caidoSueltaBateria', `limpia(); const q = C.baterias[0], d = avzBateria(A, q); va(d.x, d.z, d.y); avanzadaUsar(A, J, 'bateria', q.id); const lleva = !avzBateria(A, q); const o = C.baterias[1].lugares.find(l => l.piso === 2) || C.baterias.flatMap(b => b.lugares).find(l => l.piso === 2), X = C.x + o.x; va(X, C.z + o.z, MT.y(2)); J.st.onGround = true; pasa(0.1); J.st.hp = 0; /* queda en el último suelo que pisó */ pasa(0.1); const p = avzBateria(A, q); J.st.hp = 1e6;
   return { ok: lleva && !!p && Math.abs(p.x - X) < 0.01 && p.piso === 2, p };`);
 
 prueba('minijuegos', `simSemilla(9); const mal = []; let afinMasFacil = true;
