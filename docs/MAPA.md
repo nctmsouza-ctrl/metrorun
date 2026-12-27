@@ -1735,9 +1735,9 @@ _un mueble de los del juego, o los hechos aquí_
 _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
 `PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
 
-## js/juego/encargos-cosas.js — 8 KB, 66 líneas
-_una caja de remedio; abierta, con la tira afuera_
-`ecCajita:10` `ecReguero:17` `ecCaja:23` `ecArchivador:30` `ecBidon:39` `ecTablero:50`
+## js/juego/encargos-cosas.js — 12 KB, 95 líneas
+_sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso_
+`ecSombra:10` `ecVacia:15` `ecCajita:23` `ecReguero:30` `ecCaja:36` `ecArchivador:43` `ecBidon:55` `ecSangre:71` `ecTablero:79`
 
 ## js/juego/encargos-vista.js — 15 KB, 152 líneas
 _lo que llega del servidor_

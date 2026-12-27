@@ -41,15 +41,15 @@ function encMalla(id){const g=new THREE.Group(),q=encPorId(id);if(q.modo==="derr
 function encMonta(q){
   const o=ENCV.g[q.id]={todo:[],halo:Array.from({length:q.modo==="rastro"?3:4},pendHalo)},pon=(f,s)=>{const g=new THREE.Group();g.r=f(g);o.todo.push(pendPon(g,s));return g;};
   if(q.modo==="rastro"){
-    const e=pendMueble(q.deja.prop);o.todo.push(pendPon(e,q.deja));
+    pon(ecVacia,q.deja);
     o.cajas=q.cajas.map(([x,z],i)=>pon(g=>ecReguero(g,i),{x,y:groundYAt(x,z,0.6)+0.004,z,giro:i*2.1}));
-    const m=pendMueble(q.iba.prop);o.caja=new THREE.Group();ecCaja(o.caja);o.caja.position.y=pendEncima(m);m.add(o.caja);o.todo.push(pendPon(m,q.iba));
-    pon(g=>{pcCuna(g);pcCaja(g,0.7,0.05,0.42,0.1,0.475,0,pcMat(0x7d8f94,0.97),0,0,0.02);pcCaja(g,0.24,0.07,0.36,-0.36,0.485,0,pcMat(0xcfc8b6,0.97));},q.cuna);
+    const m=pendMueble(q.iba.prop);ecSombra(m,0.72,0.44);o.caja=new THREE.Group();ecCaja(o.caja);o.caja.position.y=pendEncima(m);m.add(o.caja);o.todo.push(pendPon(m,q.iba));
+    pon(g=>{pcCuna(g);ecSombra(g,1.08,0.6);pcCaja(g,0.7,0.05,0.42,0.1,0.475,0,pcMat(0x7d8f94,0.97),0,0,0.02);pcCaja(g,0.24,0.07,0.36,-0.36,0.485,0,pcMat(0xcfc8b6,0.97));},q.cuna);
   }
   if(q.modo==="letras")o.muebles=q.muebles.map(s=>pon(g=>ecArchivador(g,s.letras),s));
   if(q.modo==="corriente")o.tableros=q.tableros.map(s=>{const g=pon(ecTablero,s),h=pendHalo();h.material=h.material.clone();h.material.color.set(0x66b8ff);h.position.set(s.x+Math.sin(s.giro)*0.2,s.y+1.35,s.z+Math.cos(s.giro)*0.2);g.arco=h;return g;});
-  if(q.modo==="derrama"){o.casa=pendPon(encMalla(q.id),q.deja);o.suelo=[scene,escenas.metroScene].map(S=>{const g=encMalla(q.id);S.add(g);g.visible=false;return g;});}
-  if(q.modo==="clavadas")o.armas=q.armas.map((id,i)=>{const suelo=new THREE.Group(),en=new THREE.Group();for(const g of [suelo,en])g.add(ARMAS3D.malla(id));suelo.children[0].rotation.set(0,0.6,Math.PI/2);en.children[0].position.set(0.05-i*0.05,0.4,-0.1-i*0.02);en.children[0].rotation.set(-1.95+i*0.22,0,0.3-i*0.3,"ZXY");suelo.visible=en.visible=en.matrixAutoUpdate=false;scene.add(suelo,en);return{suelo,en,de:null};});
+  if(q.modo==="derrama"){const enPiso=()=>{const g=encMalla(q.id);ecSombra(g,0.32,0.2);return g;};o.casa=pendPon(enPiso(),q.deja);o.suelo=[scene,escenas.metroScene].map(S=>{const g=enPiso();S.add(g);g.visible=false;return g;});}
+  if(q.modo==="clavadas")o.armas=q.armas.map((id,i)=>{const suelo=new THREE.Group(),en=new THREE.Group();for(const g of [suelo,en])g.add(ARMAS3D.malla(id));suelo.children[0].rotation.set(0,0.6,Math.PI/2);en.children[0].position.set(0.02-i*0.02,0.4,-0.1-i*0.02);en.children[0].rotation.set(-1.95+i*0.22,0,0.12-i*0.12,"ZXY");ecSangre(en.children[0]);suelo.visible=en.visible=en.matrixAutoUpdate=false;scene.add(suelo,en);return{suelo,en,de:null};});
   return o;
 }
 // el arma clavada en la espalda de la que la lleva, con la culata hacia arriba: sigue a su hueso. Las criaturas se dibujan en lote, fuera de la escena: por eso no cuelga de ellas
@@ -65,7 +65,7 @@ function encDibuja(o,q,vivo,dt){
   const ve=!lejos&&!st.pm&&!red.duelo&&(vivo||cumplido);
   for(const g of O.todo)g.visible=ve;for(const h of O.halo)h.visible=false;
   const falta=vivo&&!p.f,halo=(i,x,y,z)=>{const h=O.halo[i];if(h&&ve){h.visible=true;h.position.set(x,y,z);}};
-  if(O.caja){O.caja.visible=falta;if(falta){const s=k.v?q.iba:q.deja;halo(0,s.x,s.y+(k.v?0.95:1.2),s.z);
+  if(O.caja){O.caja.visible=falta;if(falta){const s=k.v?q.iba:q.deja;halo(0,s.x,s.y+(k.v?0.95:0.3),s.z);
     // las dos que siguen, desde donde está uno: el camino se lee sin mirar el mapa
     if(k.v){let c=0;q.cajas.forEach((b,i)=>{if(Math.hypot(b[0]-st.x,b[1]-st.z)<Math.hypot(q.cajas[c][0]-st.x,q.cajas[c][1]-st.z))c=i;});for(const i of [1,2]){const g=O.cajas[c+i];if(g)halo(i,g.position.x,g.position.y+0.12,g.position.z);}}}}
   if(O.muebles)O.muebles.forEach((g,i)=>{const z=vivo&&(k.c===i)?0.26:0;g.r.position.z+=(z-g.r.position.z)*Math.min(1,dt*7);if(falta)halo(i,q.muebles[i].x,q.muebles[i].y+1.42,q.muebles[i].z);});
@@ -80,9 +80,9 @@ function encDibuja(o,q,vivo,dt){
 /* ---- lo que se lee ---- [parte de la barra, qué se mide, cómo va, qué hacer, ¿a la vista?] */
 const encCerca=(s,r)=>!st.pm&&pmCerca(s,r);
 const ENC_DICE={
-  rastro:(k,q)=>[k.v?clamp(1-Math.hypot(st.x-q.iba.x,st.z-q.iba.z)/48,0.05,1):0,"Las cajas",k.v?"Se las llevaron":"Revisa el estante","Sigue las que se le cayeron",k.v&&q.cajas.some(([x,z])=>Math.hypot(st.x-x,st.z-z)<22)],
+  rastro:(k,q)=>[k.v?clamp(1-Math.hypot(st.x-q.iba.x,st.z-q.iba.z)/48,0.05,1):0,"Las cajas",k.v?"Se las llevaron":"Revisa la caja",k.v&&Math.hypot(st.x-q.iba.x,st.z-q.iba.z)<7?"Está en la mesita, al lado de la cuna":"Sigue las que se le cayeron",k.v&&q.cajas.some(([x,z])=>Math.hypot(st.x-x,st.z-z)<22)],
   letras:(k,q)=>[k.h/3,"Falta",ENC_M.letras.cual(k,q),k.t?"Se trabó y chirrió. Espera":"Abre el cajón de esa letra · "+zmCero(k.h,3),encCerca(q.muebles[1],16)],
-  derrama:(k,q)=>[k.l,"Bidón",Math.round(k.l*20)+" litros",k.e===2?"Quedó en el suelo":k.j!==0?"Lo lleva "+misNombre(k.j)+". Cúbrelo":pendVa(players[0])>EMO_.derrama.desde?"¡Se está derramando! Más lento":"Camina con Z: así no se derrama",k.e===1||k.e===2&&!!k.pm===!!st.pm&&pmCerca(k,30)],
+  derrama:(k,q)=>[k.l,"Bidón",Math.round(k.l*20)+" de 20 litros",k.e===2?"Quedó en el suelo":k.j!==0?"Lo lleva "+misNombre(k.j)+". Cúbrelo":pendVa(players[0])>EMO_.derrama.desde?"¡Se está derramando! Más lento":"Camina con Z: así no se derrama",k.e===1||k.e===2&&!!k.pm===!!st.pm&&pmCerca(k,30)],
   corriente:(k,q)=>[Object.keys(k.h).length/q.tableros.length,"Circuitos",zmCero(Object.keys(k.h).length,q.tableros.length),"Mete la mano cuando se apague",encCerca(q.tableros[2],17)],
   clavadas:(k,q)=>[k.a.filter(a=>a.s===2).length/k.a.length,"Armas",zmCero(k.a.filter(a=>a.s===2).length,k.a.length),k.a.some(a=>a.s===1)?"Recoge la que cayó":"Busca a las que llevan un arma clavada",encCerca(q.deja,EMO_.clavadas.zona+12)]
 };

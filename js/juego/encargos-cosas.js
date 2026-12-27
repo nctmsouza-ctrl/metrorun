@@ -6,6 +6,19 @@ const _ecMats={};
 const ecMat=(k,f)=>_ecMats[k]||(_ecMats[k]=f());
 const ecRemedio=()=>ecMat("remedio",()=>pcCara(384,224,(c,w,h)=>{c.fillStyle="#e4e2d8";c.fillRect(0,0,w,h);c.fillStyle="#2f6f8c";c.fillRect(0,0,w,46);c.fillRect(0,h-20,w,20);c.fillStyle="#b8402f";c.fillRect(w-74,62,46,14);c.fillRect(w-58,46,14,46);
   pcLetra(c,"ANTIBIÓTICO",22,116,46,"#1f3038",PC_IMP);pcLetra(c,"500 mg · 21 cápsulas",22,158,28,"#46545a",PC_IMP);c.fillStyle="rgba(90,70,40,.12)";for(let i=0;i<22;i++)c.fillRect((i*83)%w,(i*47)%h,30,5);},{emissive:0xffffff,emissiveIntensity:0.1}));
+// sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso
+function ecSombra(g,w,d,z=0){
+  const m=ecMat("sombra",()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.filter="blur(11px)";x.fillStyle="#000";x.fillRect(26,26,76,76);const t=new THREE.CanvasTexture(c);return new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0.62,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});});
+  const o=pcPlano(g,w*1.68,d*1.68,0,0.006,z,m);o.castShadow=o.receiveShadow=false;return o;
+}
+// la caja de despacho de la farmacia, rota y vacía: alguien se llevó lo de adentro y se le cayeron dos
+function ecVacia(g){
+  const k=pcMat(0x8f6f48,0.95),n=pcMat(0x4a3824,0.98),W=0.52,D=0.36,H=0.27;ecSombra(g,W,D);
+  pcCaja(g,W,0.012,D,0,0.008,0,n);for(const s of [-1,1]){pcCaja(g,W,H,0.012,0,H/2,s*D/2,k);pcCaja(g,0.012,H,D,s*W/2,H/2,0,k);}
+  for(const s of [-1,1]){pcCaja(g,W-0.02,0.008,0.17,0,H-0.03,s*(D/2+0.05),k,s*1.05);pcCaja(g,0.16,0.008,D-0.02,s*(W/2+0.06),H-0.02,0,k,0,0,-s*0.75);}
+  const e=pcPlano(g,0.36,0.17,0,0.12,D/2+0.0085,pcCara(540,255,(c,w,h)=>{pcPapel(c,w,h,"#ddd6c2");c.fillStyle="#b8402f";c.fillRect(0,0,w,58);pcLetra(c,"FARMACIA",22,46,42,"#f2ecdc",PC_IMP);pcLetra(c,"ANTIBIÓTICOS",22,132,62,"#1f2c30",PC_IMP,w-44);pcLetra(c,"10 cajas",22,204,48,"#46545a",PC_IMP);}),0,0,0.02);e.castShadow=false;
+  for(const [x,z,r,a] of [[0.44,0.16,0.7,1],[-0.12,0.42,2.3,0]]){const o=new THREE.Group();ecCajita(o,!!a);o.position.set(x,0.002,z);o.rotation.y=r;o.scale.setScalar(1.25);g.add(o);}
+}
 // una caja de remedio; abierta, con la tira afuera
 function ecCajita(g,abierta){
   pcCaja(g,0.19,0.062,0.11,0,0.031,0,pcMat(0xd9d6ca,0.85));pcPlano(g,0.186,0.107,0,0.0632,0,ecRemedio());
@@ -28,29 +41,45 @@ function ecCaja(g){
 }
 // mueble de fichas, con sus letras bien grandes. Devuelve el cajón que se abre
 function ecArchivador(g,letras){
-  const v=pcMat(0x5f6b60,0.6,0.4),o=pcMat(0x465046,0.6,0.4),m=pcMat(0xa9aba6,0.35,0.8),W=0.62;pcCaja(g,W,1.34,0.42,0,0.67,0,v);
+  const n=(letras.charCodeAt(0)-65)/6|0,v=pcMat([0x5f6b60,0x666d62,0x596459][n%3],0.6,0.4),o=pcMat([0x465046,0x4c544a,0x414b43][n%3],0.6,0.4),m=pcMat(0xa9aba6,0.35,0.8),W=0.62;pcCaja(g,W,1.34,0.42,0,0.67,0,v);ecSombra(g,W,0.44,0.03);
+  const ca=pcMat(0xcdbf97,0.95),ox=pcMat(0x5a3a24,0.95); // cada uno con lo suyo encima, y con óxido abajo
+  if(n===1)pcCaja(g,0.27,0.17,0.3,0.12,1.426,-0.02,pcMat(0x8f7350,0.95),0,0.12);else if(n!==2)for(let i=0;i<4-n;i++)pcCaja(g,0.3,0.022,0.22,-0.08+i*0.01,1.352+i*0.0225,0,pcMat([0xc2b288,0xd6cba8,0x8a6a4a,0xcdbf97][i],0.95),0,i*0.13-0.2);
+  for(let i=0;i<5;i++)pcCaja(g,0.05+((n*7+i*31)%60)/1000,0.02+((n+i*13)%30)/1000,0.002,-0.24+i*0.11,0.03,0.2115,ox);
   const cajon=new THREE.Group();g.add(cajon);
-  for(let i=0;i<3;i++){const y=0.25+i*0.42,k=i===2?cajon:g;pcCaja(k,W-0.06,0.385,0.024,0,y,0.218,o);pcTubo(k,0.009,0.18,0,y-0.1,0.25,m,0,0,Math.PI/2,10);for(const s of [-1,1])pcCaja(k,0.014,0.014,0.03,s*0.08,y-0.1,0.238,m);}
+  for(let i=0;i<3;i++){const y=0.25+i*0.42,k=i===2?cajon:g;pcCaja(k,W-0.06,0.385,0.024,0,y,0.218,o);pcTubo(k,0.009,0.18,0,y-0.1,0.25,m,0,0,Math.PI/2,10);for(const s of [-1,1])pcCaja(k,0.014,0.014,0.03,s*0.08,y-0.1,0.238,m);if(i<2){pcCaja(k,0.15,0.07,0.004,0,y+0.06,0.232,m);pcCaja(k,0.13,0.05,0.004,(n+i)%3?0:0.012,y+0.06,0.2345,ca,0,0,(n+i)%3?0:0.12);}}
   pcCaja(cajon,W-0.1,0.2,0.36,0,1.04,0.03,pcMat(0x39413a,0.8,0.3));for(let i=0;i<9;i++)pcCaja(cajon,W-0.14,0.27,0.008,0,1.09,0.17-i*0.034,pcMat([0xcdbf97,0xc2b288,0xd6cba8][i%3],0.95),-0.05);
   pcPlano(cajon,0.42,0.17,0,1.13,0.2315,pcCara(504,204,(c,w,h)=>{pcPapel(c,w,h,"#ece4cc");c.strokeStyle="#3a3228";c.lineWidth=7;c.strokeRect(6,6,w-12,h-12);c.textAlign="center";pcLetra(c,letras,w/2,152,136,"#241d16",PC_IMP,w-50);},{emissive:0xffffff,emissiveIntensity:0.12}),0);
   return cajon;
 }
-// bidón de plástico, sin tapa: se ve cuánto queda. Devuelve lo de adentro, que se achica al derramarse
+// bidón de plástico moldeado, sin tapa: se ve cuánto queda. Devuelve lo de adentro, que se achica al derramarse
 function ecBidon(g){
-  const pl=ecMat("plastico",()=>new THREE.MeshStandardMaterial({color:0xd9cfae,roughness:0.42,transparent:true,opacity:0.5,depthWrite:false})),b=pcMat(0xc4b98f,0.55),W=0.31,H=0.35,D=0.19;
-  const liq=pcPone(g,new THREE.BoxGeometry(W-0.03,H-0.03,D-0.03).translate(0,(H-0.03)/2,0),ecMat("bencina",()=>new THREE.MeshStandardMaterial({color:0xb5551c,roughness:0.25,emissive:0x5a2408,emissiveIntensity:0.5})),0,0.018,0);
-  pcCaja(g,W,H,D,0,H/2,0,pl).renderOrder=2;for(const s of [-1,1])for(const z of [-1,1])pcCaja(g,0.022,H,0.022,s*(W/2-0.008),H/2,z*(D/2-0.008),b);
-  for(const y of [0.01,H])pcCaja(g,W+0.006,0.02,D+0.006,0,y,0,b);
-  pcCaja(g,0.17,0.028,0.034,-0.035,H+0.075,0,b);for(const x of [-0.11,0.04])pcCaja(g,0.028,0.075,0.034,x,H+0.04,0,b);
-  pcTubo(g,0.031,0.05,0.112,H+0.03,0,b,0,0,-0.25,20);pcTubo(g,0.023,0.052,0.113,H+0.0315,0,pcMat(0x15110c,0.9),0,0,-0.25,20);
-  pcPlano(g,0.17,0.066,-0.01,0.2,D/2+0.0035,pcCara(340,132,(c,w,h)=>{pcPapel(c,w,h,"#ddd2b2");pcLetra(c,"PAINEMAL",24,64,50,"#22305a");pcLetra(c,"no botar",24,108,30,"#7a2c22");}),0,0,-0.04);
+  const W=0.32,H=0.37,D=0.19,cuerpo=(w,h,d,r)=>{const f=new THREE.Shape(),x=w/2,q=r;f.moveTo(-x+q,0);f.lineTo(x-q,0);f.quadraticCurveTo(x,0,x,q);f.lineTo(x,h-q);f.quadraticCurveTo(x,h,x-q,h);f.lineTo(-x+q,h);f.quadraticCurveTo(-x,h,-x,h-q);f.lineTo(-x,q);f.quadraticCurveTo(-x,0,-x+q,0);
+    return new THREE.ExtrudeGeometry(f,{depth:d-0.036,bevelEnabled:true,bevelThickness:0.018,bevelSize:0.012,bevelOffset:-0.012,bevelSegments:4,curveSegments:8}).translate(0,0,-(d-0.036)/2);};
+  const pl=ecMat("plastico",()=>new THREE.MeshStandardMaterial({color:0xa3956a,roughness:0.62,transparent:true,opacity:0.84,depthWrite:false})),b=pcMat(0x968858,0.66),so=pcMat(0x3f372a,0.9);
+  const liq=pcPone(g,cuerpo(W-0.012,H-0.03,D-0.012,0.036),ecMat("bencina",()=>new THREE.MeshStandardMaterial({color:0x6a2e0c,roughness:0.35,emissive:0x2a1004,emissiveIntensity:0.35})),0,0.006,0);
+  pcPone(g,cuerpo(W,H,D,0.042),pl,0,0,0).renderOrder=2;
+  // la X hundida de las dos caras, el asa moldeada y el gollete
+  for(const s of [-1,1])for(const a of [-1,1])pcTubo(g,0.0065,0.3,0,0.175,s*(D/2-0.001),b,0,0,a*0.86,8);
+  const asa=new THREE.CatmullRomCurve3([[-0.125,H-0.02],[-0.122,H+0.045],[-0.09,H+0.075],[0,H+0.077],[0.03,H+0.05],[0.036,H-0.02]].map(([x,y])=>new THREE.Vector3(x,y,0)));pcPone(g,new THREE.TubeGeometry(asa,26,0.0165,10),b,0,0,0);
+  pcTubo(g,0.033,0.055,0.105,H+0.018,0,b,0,0,-0.25,22);for(const y of [0.006,0.022])pcTubo(g,0.0365,0.006,0.105+y*0.25,H+0.012+y,0,b,0,0,-0.25,22);pcTubo(g,0.025,0.057,0.106,H+0.0195,0,pcMat(0x15110c,0.9),0,0,-0.25,20);
+  // mugre abajo y un chorreado seco desde la boca
+  for(const s of [-1,1])pcCaja(g,W-0.07,0.022,0.004,0,0.02,s*(D/2+0.0005),so);
+  pcPlano(g,0.18,0.075,-0.02,0.255,D/2+0.0085,pcCara(360,150,(c,w,h)=>{pcPapel(c,w,h,"#d6caa8");pcLetra(c,"PAINEMAL",24,74,56,"#22305a");pcLetra(c,"no botar",24,122,34,"#7a2c22");}),0,0,-0.04);
   return liq;
+}
+// el cañón manchado y la costra alrededor de donde entró: más ancha hacia la punta, para que asome de la piel
+function ecSangre(arma){
+  const m=arma.children[0],P=m.geometry.attributes.position,L=0.44;let a=1e9,x=0,y=0,n=0;for(let i=0;i<P.count;i++)a=Math.min(a,P.getZ(i));
+  for(let i=0;i<P.count;i++)if(P.getZ(i)<a+0.03){x+=P.getX(i);y+=P.getY(i);n++;}
+  const c=new THREE.CylinderGeometry(0.014,0.047,L,18,16,true).rotateX(Math.PI/2),Q=c.attributes.position; // el lado angosto queda hacia la culata
+  for(let i=0;i<Q.count;i++){const q=Math.atan2(Q.getY(i),Q.getX(i)),k=1+0.14*Math.sin(q*2+Q.getZ(i)*23)+0.1*Math.sin(q*5-Q.getZ(i)*47);Q.setX(i,Q.getX(i)*k);Q.setY(i,Q.getY(i)*k);}
+  c.computeVertexNormals();pcPone(m,c,ecMat("sangre",()=>new THREE.MeshStandardMaterial({color:0x4c0c09,roughness:0.42,side:THREE.DoubleSide})),x/n,y/n,a+L/2);
 }
 // tablero eléctrico abierto, a la altura del pecho. Devuelve {luz: el piloto, circ: la tarjeta que se saca, bar: las barras que se ponen al rojo}
 function ecTablero(g){
   const f=pcMat(0x6d7674,0.55,0.5),n=pcMat(0x232727,0.8),Y=1.34;
   pcCaja(g,0.66,0.88,0.02,0,Y,0.012,f);for(const s of [-1,1]){pcCaja(g,0.02,0.88,0.15,s*0.33,Y,0.085,f);pcCaja(g,0.68,0.02,0.15,0,Y+s*0.44,0.085,f);}
-  pcCaja(g,0.62,0.84,0.012,0,Y,0.028,n);pcTubo(g,0.022,1.1,0.2,Y+0.98,0.05,f);pcTubo(g,0.022,Y-0.46,-0.18,(Y-0.44)/2,0.05,f);
+  pcCaja(g,0.62,0.84,0.012,0,Y,0.028,n);pcTubo(g,0.022,2.5,0.2,Y+1.69,0.05,f);for(const y of [0.62,1.5,2.4])pcCaja(g,0.075,0.03,0.05,0.2,Y+y,0.035,f);pcTubo(g,0.022,Y-0.46,-0.18,(Y-0.44)/2,0.05,f);
   const pu=new THREE.Group();pu.position.set(-0.33,Y,0.16);pu.rotation.y=-1.95;g.add(pu);pcCaja(pu,0.66,0.88,0.016,0.33,0,0,f);
   pcPlano(pu,0.24,0.22,0.33,0.12,-0.0095,ecMat("ojo",()=>pcCara(256,234,(c,w,h)=>{c.fillStyle="#6d7674";c.fillRect(0,0,w,h);c.fillStyle="#d8a62c";c.beginPath();c.moveTo(w/2,14);c.lineTo(w-12,h-16);c.lineTo(12,h-16);c.fill();c.fillStyle="#1c1a14";c.beginPath();for(const [i,[x,y]] of [[140,64],[98,140],[126,140],[108,204],[160,122],[132,122],[154,64]].entries())i?c.lineTo(x,y):c.moveTo(x,y);c.fill();})),0,Math.PI);
   const cobre=new THREE.MeshStandardMaterial({color:0xb06a3a,roughness:0.35,metalness:0.8,emissive:0x59b8ff,emissiveIntensity:0});
