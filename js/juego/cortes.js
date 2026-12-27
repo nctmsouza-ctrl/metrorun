@@ -72,6 +72,27 @@ function gorroAla(pt,T,de,O){
   pt.forEach((q,i)=>{if(q.c!==2||q.u[1]>AL)return;const [a,y,r]=q.u,ye=en(YE,a),re=en(RE,a),rc=en(RC,a),canto=y<ye+0.004,h=canto?0:clamp((y-ye)/(AL-ye),0,1),f=1-h,w=_ctxS(1,0.8,h);
     const R=rc+(re-rc)*(0.35*f+0.65*f*f)-(L[i]<0&&!canto?0.003:0),n=lerp(r,R,w)/(r||1),Y=o[1]+(canto?ye:Math.max(y,ye+0.002));q.p[0]=o[0]+(q.p[0]-o[0])*n;q.p[2]=o[2]+(q.p[2]-o[2])*n;q.p[1]=Y;});
 }
+/* cascos de bombero: la tela de la nuca y el elástico de las antiparras eran más anchos que el ala a los lados y salían a través de ella. Lo que está a la altura del casco se mete por dentro */
+function cascoMete(g,u,pt,T,de,es,O){
+  const NG=72,NY=60,o=O.toArray(),red=new Float32Array(NG*NY).fill(9),P=g.attributes.position.array,ky=y=>Math.floor((y-o[1]+0.06)/0.004),dir=(x,z)=>Math.floor((Math.atan2(x,z)/6.2832+1)*NG)%NG;let cola=0;
+  for(const q of pt)if(q.c===2&&q.p[2]>o[2])cola=Math.max(cola,Math.hypot(q.p[0]-o[0],q.p[2]-o[2]));if(cola<0.155)return;
+  // el borde del ala saltaba de la cola a los lados y quedaba una esquina aplastada: sigue una curva suave. Con antiparras, la visera sube y les pasa por encima
+  {const q0=q=>[(Math.atan2(q.p[0]-o[0],q.p[2]-o[2])/6.2832+1)*NG%NG,Math.hypot(q.p[0]-o[0],q.p[2]-o[2]),q.p[1]-o[1]],L=pt.filter(q=>q.c===2&&q.p[1]<o[1]+0.012).map(q=>[q,...q0(q)]),an=(a,b)=>Math.abs((a-b+NG*1.5)%NG-NG/2);let lente=0;
+    for(const i of new Set(g.index.array))if(i<u.desde&&!es.has(i)&&P[i*3+2]<o[2]-0.115&&Math.abs(P[i*3+1]-o[1]+0.015)<0.02)lente++;
+    // el canto, punto por punto en orden de giro: en la esquina el radio cambia 3 cm en 10 grados y una ventana ancha lo inventaba
+    const ce=L.map(([,a,r])=>L.reduce((m,[,b,q,y])=>an(a,b)<0.7?[Math.max(m[0],q),Math.min(m[1],y)]:m,[r,9])),ord=L.map(([,a],k)=>[a,...ce[k]]).sort((x,y)=>x[0]-y[0]),bor=Array.from({length:NG},(_,d)=>{let k=ord.findIndex(q=>q[0]>d);const B=ord[k<0?0:k],A=ord[(k<=0?ord.length:k)-1],g=(B[0]-A[0]+NG)%NG||1,f=((d-A[0]+NG)%NG)/g;return [lerp(A[1],B[1],f),lerp(A[2],B[2],f)];}),bis=Array.from({length:NG},(_,d)=>{let s=0,n=0;for(const [,a,r,y] of L)if(y>-0.005){const w=Math.exp(-((an(a,d)/1.5)**2)+r*400-40);s+=w*r;n+=w;}return n?s/n:0.1;}),
+      lis=(k,an2)=>bor.map((_,d)=>{let s=0,n=0;for(let e=-14;e<15;e++){const w=Math.exp(-((e/an2)**2));s+=bor[(d+e+NG)%NG][k]*w;n+=w;}return s/n;}),med=bor.map((b,d)=>{const V=[-5,-3,0,3,5].map(e=>bor[(d+e+NG)%NG][0]).sort((x,y)=>x-y);return Math.min(b[0],V[2]+0.008);});bor.forEach((b,d)=>{b[2]=med[d];});
+    const R=lis(2,5),Y=lis(1,5).map((y,d)=>lente>8?lerp(y,0.006,_ctxS(16,24,an(d,0))):y),en=(V,a)=>{const k=a|0;return lerp(V[k%NG],V[(k+1)%NG],a-k);};
+    for(const [k,[q,a,r,y]] of L.entries()){if(y>-0.006)continue;const [re,ye]=ce[k],rh=en(bis,a),f=clamp((r-rh)/(re-rh||1),0,1.05),h=clamp(y/(ye||1),0,1.3),r2=rh+f*(en(R,a)-rh),y2=en(Y,a)*h;q.p[0]=o[0]+(q.p[0]-o[0])*r2/r;q.p[2]=o[2]+(q.p[2]-o[2])*r2/r;q.p[1]=o[1]+y2;}}
+  for(const q of pt)if(q.c===1){const d=q.p.map((x,k)=>x-o[k]),r=Math.hypot(...d);q.p=d.map((x,k)=>o[k]+x*(r-0.0045)/r);} // la cresta y el escudo flotaban
+  for(const t of T){const v=[0,1,2].map(k=>pt[de.get(t[k])]);if(v[0].c!==2)continue;const [a,b,c]=v.map(q=>q.p),n=Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),Math.hypot(c[0]-a[0],c[1]-a[1],c[2]-a[2]))/0.003)||1;
+    for(let i=0;i<=n;i++)for(let j=0;i+j<=n;j++){const p=a.map((e,k)=>e+(b[k]-e)*i/n+(c[k]-e)*j/n),x=p[0]-o[0],z=p[2]-o[2],y=ky(p[1]);if(y<0||y>=NY)continue;const k=dir(x,z)+y*NG,r=Math.hypot(x,z);if(r<red[k])red[k]=r;}}
+  // la tela de la nuca, un poco más adentro: el elástico va por encima y se asomaba a pedazos
+  {const Rp=_trajePartes(g),M=new Map();for(const i of new Set(g.index.array)){if(i>=u.desde||es.has(i)||P[i*3+1]<o[1]-0.2)continue;const k=Rp(i);(M.get(k)||M.set(k,[]).get(k)).push(i);}
+    for(const V of M.values()){let a=9,b=-9,z=-9;for(const i of V){a=Math.min(a,P[i*3+1]);b=Math.max(b,P[i*3+1]);z=Math.max(z,P[i*3+2]);}if(V.length<120||b-a<0.13||b<o[1]-0.03||z<o[2]+0.08)continue;for(const i of V){const x=P[i*3]-o[0],z=P[i*3+2]-o[2],r=Math.hypot(x,z)||1,s=1-0.007*_ctxS(o[1]-0.09,o[1]-0.05,P[i*3+1])/r;P[i*3]=o[0]+x*s;P[i*3+2]=o[2]+z*s;}}}
+  for(const i of new Set(g.index.array)){if(i>=u.desde||es.has(i))continue;const x=P[i*3]-o[0],z=P[i*3+2]-o[2],y=ky(P[i*3+1]),r=Math.hypot(x,z);if(y<-1||y>=NY||z<-0.04||r<0.06)continue;
+    let m=9;const d=dir(x,z);for(let e=-2;e<3;e++)for(let v=-1;v<3;v++){const w=red[(d+e+NG)%NG+clamp(y+v,0,NY-1)*NG];if(w<m)m=w;}if(m>8||r<m-0.012)continue;const s=lerp(1,(m-0.012+0.009*(1-Math.exp((m-0.012-r)/0.009)))/r,_ctxS(-0.04,-0.01,z));P[i*3]=o[0]+x*s;P[i*3+2]=o[2]+z*s;}
+}
 /* la capucha venía abollada como una bolsa. La tela de atrás se lleva a una forma pareja (el radio suavizado en cada dirección) y se le cosen una costura al medio y los pliegues de la nuca.
    La boca, alrededor de la cara, no se toca */
 const CAP=[0,1.47,0.03];
@@ -101,10 +122,47 @@ function capuchaCose(p){
   const h=-0.0022*Math.exp(-((p[0]/0.0035)**2))+0.0010*Math.exp(-(((Math.abs(p[0])-0.008)/0.004)**2))+na*(0.0045*Math.sin(a*7+Math.sin(y*60)*0.7)-0.004*Math.exp(-(((y-1.385)/0.012)**2)));
   for(let k=0;k<3;k++)p[k]=CAP[k]+d[k]*(1+h*w/r);
 }
+/* los filtros de las máscaras: la misma pieza de 18 lados en todos, con la rejilla pintada a pocos puntos. Se redondean y llevan una rejilla en relieve sobre un fondo negro (CONFIG.caras.rejilla) */
+const filtroEje=(f,p)=>{const d=[0,1,2].map(k=>p[k]-f.c[k]),h=d[0]*f.a[0]+d[1]*f.a[1]+d[2]*f.a[2];return [h,Math.hypot(...d.map((x,k)=>x-f.a[k]*h))];};
+const filtroVuelta=(f,p,q)=>{const [ha,ra]=filtroEje(f,p),[hb,rb]=filtroEje(f,q);return Math.abs(ha-hb)<0.0015&&Math.abs(ra-rb)<0.002&&ra>0.006;};
+function filtrosBusca(g,u){
+  const P=g.attributes.position.array,I=g.index.array,R=_trajePartes(g),M=new Map(),L=[];
+  for(let t=0;t<I.length;t+=3){const y=P[I[t]*3+1];if(I[t]>=u.desde||y<1.27||y>1.5||P[I[t]*3+2]>0)continue;const k=R(I[t]);(M.get(k)||M.set(k,[]).get(k)).push(t);}
+  for(const Q of M.values()){
+    const p=i=>[P[i*3],P[i*3+1],P[i*3+2]];
+    if(Q.length!==180)continue;const n=i=>p(i).map(x=>Math.round(x*2e4)).join(),J=new Map(),V=new Set();for(const t of Q)for(let k=0;k<3;k++){const i=I[t+k],q=n(i);V.add(i);(J.get(q)||J.set(q,{v:new Set(),t:[]}).get(q)).v.add(i);J.get(q).t.push([I[t+(k+1)%3],I[t+(k+2)%3]]);}
+    // la tapa: el abanico de 18 con el centro más adelante; su vuelta es la única parte que se necesita
+    const ce=[...J.values()].filter(q=>q.t.length===18).sort((a,b)=>P[[...a.v][0]*3+2]-P[[...b.v][0]*3+2])[0];if(!ce)continue;
+    const bo=[...new Set(ce.t.flat().map(n))],c=[0,1,2].map(k=>bo.reduce((s,q)=>s+p([...J.get(q).v][0])[k],0)/bo.length),a=[0,0,0];
+    for(const t of ce.t){const [u,v]=t.map(i=>p(i).map((x,k)=>x-c[k]));for(let k=0;k<3;k++)a[k]+=u[(k+1)%3]*v[(k+2)%3]-u[(k+2)%3]*v[(k+1)%3];}
+    const l=Math.hypot(...a);for(let k=0;k<3;k++)a[k]/=l;const lx=Math.hypot(a[0],a[2]),x=[a[2]/lx,0,-a[0]/lx],y=[a[1]*x[2]-a[2]*x[1],a[2]*x[0]-a[0]*x[2],a[0]*x[1]-a[1]*x[0]],f={V:[...V],a,x,y,c};
+    f.r=bo.reduce((s,q)=>s+filtroEje(f,p([...J.get(q).v][0]))[1],0)/bo.length;if(f.r<0.018||f.r>0.045)continue;L.push(f);
+    // tapa y bisel quedan en círculos exactos: el calce a la cara los traía torcidos
+    const be=[...new Set(bo.flatMap(q=>J.get(q).t.flat().map(n)))].filter(q=>!bo.includes(q)&&J.get(q)!==ce),re=(q,h,r)=>{for(const i of J.get(q).v){const d=p(i).map((x,k)=>x-c[k]),z=d[0]*a[0]+d[1]*a[1]+d[2]*a[2],e=d.map((x,k)=>x-a[k]*z),l=Math.hypot(...e)||1;for(let k=0;k<3;k++)P[i*3+k]=c[k]+a[k]*h+e[k]*r/l;}},rb=be.reduce((s,q)=>s+filtroEje(f,p([...J.get(q).v][0]))[1],0)/(be.length||1);
+    for(const q of bo)re(q,0,f.r);for(const q of be)re(q,-0.003,rb);for(const i of ce.v)for(let k=0;k<3;k++)P[i*3+k]=c[k];
+  }
+  return L;
+}
+function filtroRejilla(g,f,id,X,T,mas,n0){
+  const C=CONFIG.caras.rejilla,uv=REJILLA_UV[id];if(!uv)return; // sin línea ahí: es de paño, no lleva rejilla
+  f.negro=uv.slice(0,2);f.claro=uv.slice(2);
+  const {a,c,r,x,y}=f,o=f.V[0],fin=i=>i<n0?X[f.de.get(i)]:X[mas[i-n0].q],tapa=new Set();
+  T.forEach((t,i)=>{if(filtroDe(f,t)&&[0,1,2].every(k=>{const [h,d]=filtroEje(f,fin(t[k]));return h>-0.0013&&d<r+0.0012;}))tapa.add(i);});
+  const pun=(u,v,h,col)=>{X.push([0,1,2].map(k=>c[k]+x[k]*u+y[k]*v+a[k]*h));mas.push({a:f.V[0],b:f.V[0],c:5,q:X.length-1,uv:col});return n0+mas.length-1;},cara=(p,q,s,t)=>T.push([p,q,s,0,o],[p,s,t,0,o]),pol=(q,w)=>[Math.cos(w)*q,Math.sin(w)*q];
+  const fo=-C.hondo,al=fo+C.alto,m=C.barra/2,ri=r*0.88,N=36,ray=C.rayos.split(" ").includes(id),W=6.28319;
+  const me=pun(0,0,fo,f.negro),bo=Array.from({length:N},(_,i)=>pun(...pol(ri+0.0005,i/N*W),fo,f.negro));for(let i=0;i<N;i++)T.push([me,bo[i],bo[(i+1)%N],0,o]);
+  const aro=(q,an,N)=>{const L=[[q-an*1.25,fo],[q-an,al],[q+an,al],[q+an*1.25,fo]],A=Array.from({length:N},(_,i)=>L.map(([d,h])=>pun(...pol(d,i/N*W),h,f.claro)));for(let i=0;i<N;i++)for(let k=0;k<3;k++)cara(A[i][k],A[i][k+1],A[(i+1)%N][k+1],A[(i+1)%N][k]);};
+  const bor=[[r+0.0012,-0.0011],[r-0.0004,0.0003],[ri+0.0006,0.0003],[ri,-0.0005],[ri,fo]],B=Array.from({length:N},(_,i)=>bor.map(([d,h])=>pun(...pol(d,i/N*W),h,f.claro)));for(let i=0;i<N;i++)for(let k=0;k<4;k++)cara(B[i][k+1],B[i][k],B[(i+1)%N][k],B[(i+1)%N][k+1]);
+  if(!ray){aro(ri*0.7,m,30);aro(ri*0.4,m,20);}
+  const n=ray?16:8,r0=r*(ray?0.16:0.1);for(let i=0;i<n;i++){const w=(i+0.5)/n*W,co=Math.cos(w),si=Math.sin(w),L=[[-m*1.25,fo],[-m,al-0.0002],[m,al-0.0002],[m*1.25,fo]],A=[r0,ri].map(d=>L.map(([t,h])=>pun(co*d-si*t,si*d+co*t,h,f.claro)));for(let k=0;k<3;k++)cara(A[0][k],A[1][k],A[1][k+1],A[0][k+1]);}
+  const ce=pun(0,0,al+0.0005,f.claro),H=Array.from({length:16},(_,i)=>[pun(...pol(r0*1.15,i/16*W),al,f.claro),pun(...pol(r0*1.3,i/16*W),fo,f.claro)]);for(let i=0;i<16;i++){const j=(i+1)%16;T.push([ce,H[i][0],H[j][0],0,o]);cara(H[i][0],H[i][1],H[j][1],H[j][0]);}
+  const Z=T.filter((_,i)=>!tapa.has(i));T.length=0;for(const t of Z)T.push(t);
+}
+const filtroDe=(f,t)=>(f.en||(f.en=new Set(f.V))).has(t[4]??t[0]);
 /* gorros, jockeys, cascos y pañuelos venían con pocos triángulos: el contorno se veía a pedazos y las abolladuras quedaban en punta. Se alisa la copa y cada triángulo se parte siguiendo
    la curva de sus normales (PN). Los puntos nuevos van al final de la malla: las versiones livianas siguen usando los de antes */
-function gorroFino(g){
-  const u=g.userData.cabeza,ca=u?capuchaBusca(g,u):null,Q=!ca&&u?.gorro||{gor:[],mas:[],correa:[],O:new THREE.Vector3()};if(!u||!Q.gor.length&&!u.telas&&!ca)return;const C=CONFIG.caras.gorroFino,A=g.attributes,O=Q.O,es=new Map();for(const i of Q.mas)es.set(i,1);for(const i of Q.gor)es.set(i,2);for(const i of ca||[])es.set(i,4);for(const i of u.telas||[])if(!es.has(i))es.set(i,3);
+function gorroFino(g,quien){
+  const u=g.userData.cabeza,ca=u?capuchaBusca(g,u):null,Q=!ca&&u?.gorro||{gor:[],mas:[],correa:[],O:new THREE.Vector3()};const fi=u?filtrosBusca(g,u):[];if(!u||!Q.gor.length&&!u.telas&&!ca&&!fi.length)return;const C=CONFIG.caras.gorroFino,A=g.attributes,O=Q.O,es=new Map();for(const i of Q.mas)es.set(i,1);for(const i of Q.gor)es.set(i,2);for(const i of ca||[])es.set(i,4);for(const f of fi)for(const i of f.V)es.set(i,5);for(const i of u.telas||[])if(!es.has(i))es.set(i,3);
   const P=A.position.array,pt=[],id=new Map(),de=new Map(); // pt: puntos juntando los repetidos (costuras de la textura)
   for(const [i,c] of es){const k=c+","+Math.round(P[i*3]*2e4)+","+Math.round(P[i*3+1]*2e4)+","+Math.round(P[i*3+2]*2e4);let q=id.get(k);if(q===undefined){id.set(k,q=pt.length);pt.push({p:[P[i*3],P[i*3+1],P[i*3+2]],c,ve:new Set()});}de.set(i,q);}
   const J=g.index.array,e=g.userData.extras,cr0=e.cristal;let T=[];const pone=[];
@@ -124,16 +182,18 @@ function gorroFino(g){
     const me=[...ra].sort((a,b)=>a-b)[NG>>1],li=bo.map((_,d)=>{let s=0,n=0;for(let e=-5;e<6;e++){const k=(d+e+NG)%NG;if(bo[k]>8||ra[k]>me+0.022)return 9;const w=6-Math.abs(e);s+=bo[k]*w;n+=w;}return s/n;});
     const cu=p=>{const a=(Math.atan2(p[0]-o[0],p[2]-o[2])/6.2832+1)*NG-0.5,k=Math.floor(a),u=li[(k+NG)%NG],v=li[(k+1)%NG];return Math.max(u,v)>8?9:lerp(u,v,a-k);};
     pt.forEach((q,i)=>{if(q.c>2)return;const y=cu(q.p),d=dir(q.p),b=bo[d];if(fu.has(i)){if(y<8&&(q.p[1]<y||q.p[1]<b+0.007&&q.p[1]<y+0.007))q.p[1]=y;}else{const h=(y<8?y:b)+0.0025;if(b<9&&q.p[1]<h&&q.p[1]>h-0.03&&rad(q.p)<ra[d]-0.002)q.p[1]=h;}});for(const [i,q] of de)P.set(pt[q].p,i*3);}
-  if(Q.gor.length)gorroAla(pt,T,de,O);
+  if(Q.gor.length){gorroAla(pt,T,de,O);cascoMete(g,u,pt,T,de,es,O);}
   if(ca){capuchaAlisa(pt,T,de);capuchaCinta(g,u,pt);}
   for(const [i,q] of de)P.set(pt[q].p,i*3);
   const X=pt.map(q=>q.p),mas=[],fin=i=>i<n0?de.get(i):mas[i-n0].q,n0=A.position.count; // mas: puntos nuevos {a,b: de qué par salen, q: su lugar en X}
+  const qf=new Map();for(const f of fi)for(const i of f.V)qf.set(de.get(i),f);
   const normales=()=>{const N=X.map(()=>[0,0,0]),F=T.map(t=>{const [a,b,c]=[0,1,2].map(k=>X[fin(t[k])]),x=[0,1,2].map(k=>b[k]-a[k]),y=[0,1,2].map(k=>c[k]-a[k]);return [x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];});T.forEach((t,i)=>{for(let k=0;k<3;k++){const n=N[fin(t[k])];for(let e=0;e<3;e++)n[e]+=F[i][e];}});for(const n of N){const l=Math.hypot(...n)||1;for(let k=0;k<3;k++)n[k]/=l;}return [N,F];};
   for(let v=0;v<C.parte;v++){
     const [N,F]=normales(),ar=new Map(),K=(a,b)=>a<b?a+"_"+b:b+"_"+a,U=(a,b)=>F[a].reduce((s,x,k)=>s+x*F[b][k],0)/((Math.hypot(...F[a])*Math.hypot(...F[b]))||1);
     T.forEach((t,i)=>{if(v&&es.get(t[4]??t[0])<2)return;for(let k=0;k<3;k++){const c=K(fin(t[k]),fin(t[(k+1)%3])),o=ar.get(c);o?o.f.push(i):ar.set(c,{f:[i]});}});
-    for(const [c,o] of ar){const [a,b]=c.split("_").map(Number),p=X[a],q=X[b],vivo=o.f.length!==2||U(o.f[0],o.f[1])<0.5,m=[0,1,2].map(k=>(p[k]+q[k])/2);if(Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])<C.largo)continue; // ya es corto
+    for(const [c,o] of ar){const [a,b]=c.split("_").map(Number),p=X[a],q=X[b],vivo=o.f.length!==2||U(o.f[0],o.f[1])<0.5,m=[0,1,2].map(k=>(p[k]+q[k])/2);if(Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])<(qf.has(a)?0.007:C.largo)||qf.has(a)&&!filtroVuelta(qf.get(a),p,q))continue; // ya es corto, o es el costado de un filtro: solo su vuelta se redondea
       if(!vivo){const d=[0,1,2].map(k=>q[k]-p[k]),w1=d.reduce((s,x,k)=>s+x*N[a][k],0),w2=-d.reduce((s,x,k)=>s+x*N[b][k],0);for(let k=0;k<3;k++)m[k]-=(w1*N[a][k]+w2*N[b][k])/8;}
+      const fl=qf.get(a);if(fl){const ra=filtroEje(fl,p)[1],rb=filtroEje(fl,q)[1];{for(let k=0;k<3;k++)m[k]=(p[k]+q[k])/2;const [h,r]=filtroEje(fl,m),e=(ra+rb)/2/r;for(let k=0;k<3;k++){const c=fl.c[k]+fl.a[k]*h;m[k]=c+(m[k]-c)*e;}}qf.set(X.length,fl);}
       o.q=X.length;X.push(m);}
     const nue=new Map(),medio=(a,b)=>{const q=ar.get(K(fin(a),fin(b))).q;if(q===undefined)return -1;const c=K(a,b);let i=nue.get(c);if(i===undefined){nue.set(c,i=n0+mas.length);mas.push({a,b,c:a<n0?es.get(a):mas[a-n0].c,q});}return i;},S=[];
     for(const t of T){const [a,b,c,z]=t,o=t[4]??a;if(v&&es.get(o)<2){S.push(t);continue;}const x=medio(a,b),y=medio(b,c),w=medio(c,a);let L=[a];if(x>=0)L.push(x);L.push(b);if(y>=0)L.push(y);L.push(c);if(w>=0)L.push(w);
@@ -154,6 +214,7 @@ function gorroFino(g){
     const H=g.userData.corte?.g.attributes.position;if(H)for(let i=0;i<H.count;i++){const p=[H.getX(i),H.getY(i),H.getZ(i)],[a,b,r]=v(p),t=re.get(a%NA+b*NA);if(t&&r>t-0.006){const f=(t-0.006)/r;H.setXYZ(i,...p.map((x,k)=>o[k]+(x-o[k])*f));}}
     for(const i of Q.correa||[]){const [a,b,r]=v([P[i*3],P[i*3+1],P[i*3+2]]),tope=(...F)=>Math.max(0,...[-2,-1,0,1,2].flatMap(e=>F.map(f=>re.get((a+e+NA)%NA+(b+f)*NA)||0)))||9,t=Math.min(tope(-2,-1,0,1,2)-0.008,tope(3,4,5)-0.001);if(r>t)for(let k=0;k<3;k++)P[i*3+k]=o[k]+(P[i*3+k]-o[k])*t/r;}}
   if(ca){const q=new Set();for(const [i,k] of de)if(es.get(i)===4)q.add(k);for(const m of mas)if(m.c===4)q.add(m.q);for(const k of q)capuchaCose(X[k]);}
+  for(const f of fi)f.de=de;for(const f of fi)filtroRejilla(g,f,quien,X,T,mas,n0);
   // el nudo del pañuelo era una pelota lisa del porte de un puño: queda chico, apoyado en la nuca y con la vuelta que lo aprieta al medio
   for(const [a,b,c] of u.nudos||[])for(const p of X){const x=(p[0]-a)/0.03,y=(p[1]-b)/0.02,z=(p[2]-c)/0.022,r=Math.hypot(x,y,z),w=_ctxS(1.5,1.12,r)*_ctxS(-1.1,-0.6,z);if(!w)continue;
     const s=Math.abs(x),q=1-0.34*Math.exp(-(((s-0.42)/0.16)**2)),h=[a+x*0.025,b-0.002+y*0.0135*q,c-0.007+z*0.014*q];for(let k=0;k<3;k++)p[k]=lerp(p[k],h[k],w);}
@@ -167,11 +228,12 @@ function gorroFino(g){
     for(let i=i0;i<=i1;i++){const a=((i+0.5)/NC-0.5)*6.2832,m=Math.min(1,(i-i0)/8,(i1-i)/8),b=B[i];if(b[0]<-8)break;const pu=PF.map(([r,y])=>{X.push([Math.sin(a)*(H[i][1]+r*R*m),H[i][0]+y*R*m-0.002*(1-m),-Math.cos(a)*(H[i][1]+r*R*m)]);return X.length-1;});L.push(v=>pu.map(q=>{mas.push({a:v,b:v,c:3,q});return n0+mas.length-1;}));}
     for(let i=1,de=-1,A;i<L.length;i++){const o=co[i0+i];if(o!==de)A=L[i-1](de=o);const Z=L[i](o);for(let k=1;k<PF.length;k++)T.push([A[k-1],Z[k],Z[k-1],0,o],[A[k-1],A[k],Z[k],0,o]);A=Z;}}
   let n1=n0+mas.length;const [N]=normales(),q={};for(const k in A){const a=A[k],z=a.itemSize,o=q[k]=new a.array.constructor(n1*z);o.set(a.array);const sk=k==="skinIndex"||k==="skinWeight"||a.array instanceof Uint8Array&&!a.normalized;mas.forEach((m,i)=>{for(let e=0;e<z;e++)o[(n0+i)*z+e]=sk?o[m.a*z+e]:(o[m.a*z+e]+o[m.b*z+e])/2;});}
+  {const o=q.uv,e=A.uv.itemSize,f=!A.uv.normalized?1:o instanceof Uint16Array?65535:o instanceof Uint8Array?255:32767;mas.forEach((m,i)=>{if(m.uv)for(let k=0;k<2;k++)o[(n0+i)*e+k]=m.uv[k]*f;});}
   for(const [i,j] of de)q.position.set(X[j],i*3);for(let i=0;i<mas.length;i++)q.position.set(X[mas[i].q],(n0+i)*3);
   {const no=q.normal,f=no instanceof Int8Array?127:no instanceof Int16Array?32767:1;for(const [i,c] of [...es].concat(mas.map((m,i)=>[n0+i,m.c])))if(c>1){const v=N[fin(i)];for(let k=0;k<3;k++)no[i*A.normal.itemSize+k]=v[k]*f;}}
   // en el canto del borde cada cara lleva su propia luz: con una sola para las dos, la trama se estiraba como pelo. Los puntos del canto se repiten
-  {const [N,F]=normales(),ve=N.map(()=>[]),co=new Map(),ex=[];T.forEach((t,i)=>{if(es.get(t[4]??t[0])>2)return;for(let k=0;k<3;k++)ve[fin(t[k])].push(i);});const L=F.map(f=>Math.hypot(...f)||1),pun=(a,b)=>(F[a][0]*F[b][0]+F[a][1]*F[b][1]+F[a][2]*F[b][2])/(L[a]*L[b]);
-    T=T.map((t,i)=>{if(es.get(t[4]??t[0])>2)return t;const s=t.slice();for(let k=0;k<3;k++){const p=fin(t[k]),V=ve[p];if(V.every(f=>pun(i,f)>0.94))continue;const n=[0,0,0];for(const f of V)if(pun(i,f)>0.94)for(let e=0;e<3;e++)n[e]+=F[f][e];const l=Math.hypot(...n)||1,c=t[k]+"_"+n.map(x=>Math.round(x/l*20));let j=co.get(c);if(j===undefined){co.set(c,j=n1+ex.length);ex.push([t[k],n.map(x=>x/l)]);}s[k]=j;}return s;});
+  {const [N,F]=normales(),ve=N.map(()=>[]),co=new Map(),ex=[];const liso=t=>{const c=es.get(t[4]??t[0]);return c>2&&c<5;};T.forEach((t,i)=>{if(liso(t))return;for(let k=0;k<3;k++)ve[fin(t[k])].push(i);});const L=F.map(f=>Math.hypot(...f)||1),pun=(a,b)=>(F[a][0]*F[b][0]+F[a][1]*F[b][1]+F[a][2]*F[b][2])/(L[a]*L[b]);
+    T=T.map((t,i)=>{if(liso(t))return t;const s=t.slice();for(let k=0;k<3;k++){const p=fin(t[k]),V=ve[p];if(V.every(f=>pun(i,f)>0.94))continue;const n=[0,0,0];for(const f of V)if(pun(i,f)>0.94)for(let e=0;e<3;e++)n[e]+=F[f][e];const l=Math.hypot(...n)||1,c=t[k]+"_"+n.map(x=>Math.round(x/l*20));let j=co.get(c);if(j===undefined){co.set(c,j=n1+ex.length);ex.push([t[k],n.map(x=>x/l)]);}s[k]=j;}return s;});
     // doblez y correa: el canto de arriba tomaba la luz del cielo en cada punta y se veía un festón blanco. Se alumbran como un cilindro, menos el revés
     if(aros.size){const z=A.normal.itemSize,no=q.normal,f=no instanceof Int8Array?127:no instanceof Int16Array?32767:1,cil=(j,n)=>{const p=X[j],x=p[0]-O.x,y=p[2]-O.z,r=Math.hypot(x,y)||1;if(!aros.has(j)||(n[0]*x+n[2]*y)/r<-0.4)return n;const l=Math.hypot(1,0.12);return [x/r/l,0.12/l,y/r/l];};
       for(let i=0;i<n1;i++){if(i<n0&&!de.has(i))continue;const n=[0,1,2].map(k=>no[i*z+k]/f),m=cil(fin(i),n);if(m!==n)m.forEach((v,k)=>{no[i*z+k]=v*f;});}
@@ -204,7 +266,9 @@ function corteGorro(g,encima,O,u){
      (linterna, antiparras subidas, la correa de la máscara). El vuelo del ala no se acorta: entra entero */
   const T=CONFIG.caras.gorro,SA=0.014,S=new Map(),alto=[],cima=V=>V.reduce((t,i)=>Math.max(t,A[i*3+1]),-9),arr=Math.max(...gor.map(cima)),copa=new Set(gor.filter(V=>cima(V)>arr-0.02)); // la correa de la linterna también rodea la cabeza, pero no es la copa
   for(const V of m.values()){let y=0;for(const i of V)y+=(A[i*3+1]-O.y)/V.length;const es=gor.includes(V),todo=es||y>0.03;for(const i of V){if(!todo&&A[i*3+1]<O.y)continue;const q=sobre(i);if(q){q.push(todo?1:_ctxS(0,0.035,q[1]),copa.has(V)?0:0.002,copa.has(V));S.set(i,q);if(q[1]>0.07&&es)alto.push(q[3]);}}}
-  if(gor.length)u.gorro={gor:[...copa].flat(),mas:[...m.values()].filter(V=>!copa.has(V)&&(V.reduce((t,i)=>t+A[i*3+1]-O.y,0)/V.length>0.03||gor.includes(V)&&cima(V)>O.y+0.04)).flat(),correa:[...m.values()].filter(V=>!gor.includes(V)&&cima(V)>O.y+0.05&&V.reduce((t,i)=>t+A[i*3+1]-O.y,0)/V.length<=0.03).flat(),nuca:[...m.values()].filter(V=>{const q=[0,1,2].map(e=>V.reduce((t,i)=>[Math.min(t[0],A[i*3+e]),Math.max(t[1],A[i*3+e])],[9,-9])),L=q.map(t=>t[1]-t[0]);return L[1]<0.045&&L[0]>0.08&&L[2]>0.08&&q[1][1]<O.y;}).flat(),O};
+  // una tira que baja hasta la mejilla es de la máscara aunque pase por la coronilla: va bajo el gorro, no encima
+  const tira=V=>!gor.includes(V)&&cima(V)>O.y+0.05&&cima(V)-V.reduce((t,i)=>Math.min(t,A[i*3+1]),9)>0.11;
+  if(gor.length)u.gorro={gor:[...copa].flat(),mas:[...m.values()].filter(V=>!copa.has(V)&&!tira(V)&&(V.reduce((t,i)=>t+A[i*3+1]-O.y,0)/V.length>0.03||gor.includes(V)&&cima(V)>O.y+0.04)).flat(),correa:[...m.values()].filter(V=>!gor.includes(V)&&cima(V)>O.y+0.05&&(tira(V)||V.reduce((t,i)=>t+A[i*3+1]-O.y,0)/V.length<=0.03)).flat(),nuca:[...m.values()].filter(V=>{const q=[0,1,2].map(e=>V.reduce((t,i)=>[Math.min(t[0],A[i*3+e]),Math.max(t[1],A[i*3+e])],[9,-9])),L=q.map(t=>t[1]-t[0]);return L[1]<0.045&&L[0]>0.08&&L[2]>0.08&&q[1][1]<O.y;}).flat(),O};
   if(!gor.length||alto.length<20)return;alto.sort((a,b)=>a-b);const B=0.013,k=clamp((T-B)/(alto[alto.length>>1]-B),0.3,1);if(k>0.97)return;
   for(const [i,[x,y,z,d,w,e,es]] of S){if(d<=B)continue;const r=Math.hypot(x,y,z);let s=Math.max(0,(Math.min(d,0.06)-B)*(1-k)-e)*w;if(es){const q=d-s-B;s+=(q-SA*Math.tanh(q/SA))*_ctxS(0.03,0.06,y);} // las bolsas de tela que cuelgan se aplastan contra la cabeza
    const f=(r-s)/r;A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
