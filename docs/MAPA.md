@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 160 KB, 1512 líneas
+## js/config.js — 161 KB, 1512 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -766,7 +766,7 @@ _el tono es del edificio: cambia cada 16 m de mapa_
 ## js/mundo/escenas-calle-libres.js — 18 KB, 94 líneas
 `ECA_LIBRES:3`
 
-## js/mundo/escenas-calle.js — 9 KB, 87 líneas
+## js/mundo/escenas-calle.js — 10 KB, 87 líneas
 _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin adornos)_
 `ECALLE:5` `ECA_M:7` `ECA_T:11` `ECA_ORDEN:33` `ecaLibres:35` `escenasCalle:39` `escMete:77` `escDibuja:79`
 

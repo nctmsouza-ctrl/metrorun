@@ -54,8 +54,8 @@ function escenasCalle(){
   const malo=(x,z)=>enHoyo(CONFIG.cityPoint.hoyo,x,z)||enHoyo(PZM.hoyo,x,z)||enHoyo(CONFIG.piscinaReal.hoyo,x,z)||!ljEn(MAIPU_LEJOS.R,x,z);
   let n=R()*ECA_ORDEN.length|0;
   // (x,z) en el respaldo; (u,v) a lo largo; hacia -v,u queda el frente
-  const pon=(x,z,u,v,y)=>{const k=ECA_ORDEN[n++%ECA_ORDEN.length],[L,F,Q]=ECA_T[k];ECALLE.puestas.push({x,z,y,k});mete(x,z,C.separa);const yaw=Math.atan2(-v,u),es=R()<.5?-1:1;
-    for(const [p,a0,b0,g] of Q){const falta=R()<.12,a=a0*es+r(-.12,.12),b=b0+r(-.04,.08),X=x+u*a-v*b,Z=z+v*a+u*b,gi=yaw+g*es+r(-.09,.09);if(falta)continue;
+  const pon=(x,z,u,v,y)=>{const k=ECA_ORDEN[n++%ECA_ORDEN.length],[L,F,Q]=ECA_T[k],sin=C.quita.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]);if(!sin)ECALLE.puestas.push({x,z,y,k});mete(x,z,C.separa);const yaw=Math.atan2(-v,u),es=R()<.5?-1:1;
+    for(const [p,a0,b0,g] of Q){const falta=R()<.12,a=a0*es+r(-.12,.12),b=b0+r(-.04,.08),X=x+u*a-v*b,Z=z+v*a+u*b,gi=yaw+g*es+r(-.09,.09);if(falta||sin)continue;
       if(p[0]==="-"){if(!SIN_DIBUJO)escMete(p,X,y+.004,Z,gi,1);continue;}
       const [w,h,d]=ECA_M[p],c=Math.cos(gi),s=Math.sin(gi),recto=Math.min(Math.abs(c),Math.abs(s))<.2;
       if(recto||w<.45)pzChoca(X,y,Z,2*(Math.abs(c)*w+Math.abs(s)*d)*(recto?.96:.85),h,2*(Math.abs(s)*w+Math.abs(c)*d)*(recto?.96:.85));
