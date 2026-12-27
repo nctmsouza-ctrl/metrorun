@@ -11,8 +11,8 @@ CONFIG.caras={
   gorro:0.023, // a cuánto del cráneo queda la copa de gorros y jockeys (m): menos es más ajustado
   asimetria:0.45,globo:1,iris:0.47,abren:[0.74,0.90], // cuánto difiere un lado de la cara del otro · tamaño del globo del ojo y del iris (en radios) · entre cuánto y cuánto abren los párpados (en radios)
   piel:{relieve:1,brillo:0.62,base:0.58,foto:0.0008},   // cuánto se marcan arrugas y pliegues · aspereza de la cara (menos = más grasa) · base: la del cuello y las orejas
-  // cabezas de cabeza.js, apagadas: se prenden con ?cabezas en la dirección. En un solo programa con la ropa botaban la tarjeta en Windows (todo blanco); en dos (piel y resto) la cinemática pasó 4 de 4 a 1280×720. Antes de prenderlas para todos: Catalina de cerca, PM-01 y 2560×1440 en el PC
-  nueva:typeof location!=="undefined"&&/[?&]cabezas\b/.test(location.search),
+  // cabezas de cabeza.js: con ?sincabezas en la dirección se ven las de antes. Si se toca su material, pasar la cinemática en Windows antes de subirlo: Direct3D es mucho más delicado
+  nueva:!(typeof location!=="undefined"&&/[?&]sincabezas\b/.test(location.search)),
   // la cabeza de cada quien (js/juego/cabeza.js): origen (asi y afr, de 0 a 1; lo que falta es europeo) y rasgos con su fuerza, casi siempre de -1 a 1. Los nombres están en tools/cabezas/arma.py
   cabeza:{
     catalina:"asi:.35 afr:.25 cab-oval:.5 pomulo-bones:.4 nariz-flaring:.3 boca-lowerlip-volume:.3 ojo-bag:.3 cab-grasa:.15",

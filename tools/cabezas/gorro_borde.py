@@ -1,5 +1,6 @@
 # El borde de abajo de los gorros de lana quedó horneado en negro (sombra y pelo de la cabeza vieja) y se veía como una línea dentada en la frente:
-# lo repinta con la lana de al lado. Uso, una vez por persona: python tools/cabezas/gorro_borde.py boris tito …; después: npm run trajes p_boris p_tito …
+# lo repinta con la lana de al lado. Uso, una vez por persona: python tools/cabezas/gorro_borde.py boris tito …; después npm run trajes p_boris, y así de a uno.
+# Con jockey: gladys:atras, que repinta solo la mitad de atrás (manchas del pelo viejo) y no toca la visera.
 # Necesita numpy, scipy y pillow. (El de Nacho se arregló con una versión anterior, que buscaba el amarillo.)
 import io, json, os, struct, sys
 import numpy as np
@@ -23,20 +24,22 @@ def lee(j, b, i):
 
 
 def pinta(quien):
+    quien, atras = (quien.split(':') + [''])[:2]; bajo = 0.972 if atras else BAJO
     f = os.path.join(DIR, 'p_%s.glb' % quien); d = open(f, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]
     j = json.loads(d[20:20 + n]); b = bytearray(d[28 + n:]); p = j['meshes'][0]['primitives'][0]
     P = lee(j, b, p['attributes']['POSITION']); U = lee(j, b, p['attributes']['TEXCOORD_0']); I = lee(j, b, p['indices']).reshape(-1, 3).astype(int)
     P = (P - P.min(0)) / (P.max(0) - P.min(0))
-    # piezas sueltas de la malla: la copa es la de más arriba; el doblez, las que la rodean a la altura de su borde
+    # piezas sueltas de la malla: la copa es la de más arriba (sin contar el botón ni el pelo, que baja más); el doblez, las que la rodean a la altura de su borde
     llave = {}; r = np.array([llave.setdefault(tuple(q), i) for i, q in enumerate(np.round(P * 2e4).astype(int))]); T = r[I]; e = np.concatenate([T[:, :2], T[:, 1:]])
     c = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(P), len(P))), directed=False)[1]; ct = c[T[:, 0]]
-    copa = c[r[np.argmax(P[:, 1])]]; Q = P[I[ct == copa]].reshape(-1, 3); a, z = Q.min(0), Q.max(0); gorro = ct == copa
+    copa = max((k for k in np.unique(ct) if (ct == k).sum() > 300 and P[I[ct == k], 1].max() > .985), key=lambda k: P[I[ct == k], 1].min()); Q = P[I[ct == copa]].reshape(-1, 3); a, z = Q.min(0), Q.max(0); gorro = ct == copa
     for k in np.unique(ct):
         h = ct == k; q = P[I[h]].reshape(-1, 3); m, x = q.min(0), q.max(0)
         if k != copa and h.sum() > 300 and abs(m[1] - a[1]) < 0.01 and x[1] < a[1] + 0.05 and x[0] - m[0] > (z[0] - a[0]) * 0.95: gorro |= h
     v = j['bufferViews'][j['images'][0]['bufferView']]; o = v.get('byteOffset', 0)
     A = np.asarray(Image.open(io.BytesIO(bytes(b[o:o + v['byteLength']]))).convert('RGB')).astype(float); H, W = A.shape[:2]
-    M = np.zeros((H, W), bool); Y = np.ones((H, W))
+    M = np.zeros((H, W), bool); Y = np.ones((H, W)); G = np.ones((H, W), bool)
+    medio = (a[2] + z[2]) / 2 # la cara mira hacia el lado de z menor
     for t in I[gorro]:
         q = U[t] * [W, H]; x0, y0 = np.floor(q.min(0)).astype(int); x1, y1 = np.ceil(q.max(0)).astype(int)
         gx, gy = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1)); D = (q[1, 0] - q[0, 0]) * (q[2, 1] - q[0, 1]) - (q[2, 0] - q[0, 0]) * (q[1, 1] - q[0, 1])
@@ -45,7 +48,8 @@ def pinta(quien):
         w2 = ((q[1, 0] - q[0, 0]) * (gy + .5 - q[0, 1]) - (gx + .5 - q[0, 0]) * (q[1, 1] - q[0, 1])) / D
         m = (w1 >= -.02) & (w2 >= -.02) & (w1 + w2 <= 1.02) & (gx >= 0) & (gy >= 0) & (gx < W) & (gy < H)
         M[gy[m], gx[m]] = True; Y[gy[m], gx[m]] = (P[t[0], 1] * (1 - w1 - w2) + P[t[1], 1] * w1 + P[t[2], 1] * w2)[m]
-    luz = A.mean(2); tipica = np.median(luz[M & (Y > BAJO)]); mal = M & (Y < BAJO) & (luz < tipica * OSCURO); bien = M & (luz > tipica * 0.8)
+        if atras: G[gy[m], gx[m]] = P[t, 2].mean() > medio
+    luz = A.mean(2); tipica = np.median(luz[M & (Y > bajo)]); mal = M & G & (Y < bajo) & (luz < tipica * (.7 if atras else OSCURO)); bien = M & (luz > tipica * 0.8)
     R = np.zeros_like(A); hay = np.zeros((H, W))
     for s in (3, 8, 24): # primero la lana más cercana
         w = nd.gaussian_filter(bien.astype(float), s); g = np.clip(w * 20, 0, 1) * (1 - hay); hay += g

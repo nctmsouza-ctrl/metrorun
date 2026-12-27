@@ -127,8 +127,9 @@ function accionManos(K){
   if(w<1){_accCurva(_avz,_acG,_acP,_acC.set(...B[r]),w);_acP.copy(_avz);_acT.copy(_acQ.slerp(_acT,w));}
   const m=Math.min(1,w*5);K.cambioFi=_accBrazoA(K,_acPo.copy(AGARRE.POLO.R).lerp(_acPolo[r],w).normalize(),m,K.cambioFi);
   // la izquierda suelta y espera a medio camino
-  const J=K.CJ;I.sh.quaternion.slerp(_acI.setFromEuler(_qE.set(J.shLX+0.15,0,J.shLZ-0.1,"XYZ")),w);I.el.quaternion.slerp(_acI.setFromAxisAngle(Q.X,Math.max(0.5,J.elL)),w);I.wr.quaternion.slerp(Q.uno,w);
-  if(I.sh0)I.sh.position.lerp(I.sh0,w);if(K.mano)MANOS.pide(K,-1,"abierta",w);
+  const z=u<1?w:suave(clamp((w-0.55)/0.4,0,1)),J=K.CJ; // z: al traerla, la izquierda ya va a esperarla donde la toma
+  const es=ACC_.cambio.espera;I.sh.quaternion.slerp(_acI.setFromEuler(_qE.set(lerp(J.shLX,es[0],0.7),0,J.shLZ-0.1,"XYZ")),z);I.el.quaternion.slerp(_acI.setFromAxisAngle(Q.X,lerp(J.elL,es[1],0.7)),z);I.wr.quaternion.slerp(Q.uno,z);
+  if(I.sh0)I.sh.position.lerp(I.sh0,z);if(K.mano)MANOS.pide(K,-1,"abierta",z);
   // el arma va justo por su camino, aunque a la mano le falte algo
   mano();_acR.invert();g.position.lerp(_acP.sub(_acE).applyQuaternion(_acR),m);g.quaternion.slerp(_acR.multiply(_acT),m);
 }

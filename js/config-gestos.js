@@ -128,10 +128,12 @@ CONFIG.habGestos={
   /* en primera persona, desde el ojo (m): [momento · mano izquierda: + derecha, + arriba, - adelante · hacia dónde van los dedos · contra qué mira el dorso].
      arma: cuánto se aparta el arma de la vista (lugar y giro) para dejar ver la mano */
   vista:{
-    arma:{p:[0.05,-0.07,0.02],r:[-0.1,-0.12,0.06]},sigue:0.4,entra:0.24, // entra: s en que la mano sale del arma
+    arma:{p:[0,-0.035,0.05],r:[0.16,0.06,0.3],sigue:[0.12,0.1],respira:0.006}, // sigue: cuánto acusa el arma lo que hace la otra mano, [m por m, rad por m]
+    agacha:{pone:0.26}, // m que baja el ojo al dejar algo en el suelo; la mano lo suelta bajo el borde de la pantalla
+    sigue:0.4,entra:0.24, // entra: s en que la mano sale del arma
     filas:{
       lanza:[[0,-0.3,-0.5,-0.3, 0,0.3,-1, -1,0,0],[0.2,-0.36,-0.02,-0.3, 0,1,0.2, -0.3,0.2,1],[0.38,-0.17,0.12,-0.5, 0.1,0.7,-0.7, 0,0.8,0.6],[0.5,-0.06,-0.1,-0.62, 0.3,0.12,-1, 0,1,0.1],[0.68,-0.02,-0.34,-0.52, 0.35,-0.1,-1, 0,1,-0.1],[1,-0.12,-0.6,-0.3, 0.2,-0.6,-0.6, -0.3,0.7,-0.6]],
-      pone:[[0,-0.3,-0.5,-0.3, 0.1,0,-1, -1,0,0],[0.24,-0.13,-0.2,-0.5, 0.2,-0.2,-1, -1,0.2,0],[0.54,-0.05,-0.3,-0.62, 0.2,-0.6,-0.8, -1,0.2,0],[0.7,-0.1,-0.24,-0.55, 0.1,-0.1,-1, -0.5,1,0],[1,-0.24,-0.55,-0.3, 0,-0.1,-1, -0.6,0.8,0]],
+      pone:[[0,-0.3,-0.5,-0.3, 0.1,0,-1, -1,0,0],[0.2,-0.13,-0.18,-0.46, 0.2,-0.1,-1, -1,0.2,0],[0.38,-0.05,-0.34,-0.58, 0.2,-0.5,-0.9, -1,0.2,0],[0.5,-0.03,-0.56,-0.56, 0.2,-0.6,-0.8, -1,0.2,0],[0.6,-0.03,-0.56,-0.56, 0.2,-0.6,-0.8, -1,0.2,0],[0.76,-0.1,-0.26,-0.5, 0.1,0,-1, -0.5,1,0],[1,-0.24,-0.55,-0.3, 0,-0.1,-1, -0.6,0.8,0]],
       apunta:[[0,-0.3,-0.5,-0.3, 0,0.4,-1, -1,0.2,0],[0.16,-0.25,-0.1,-0.36, 0,1,-0.4, -1,0,0.3],[0.3,-0.15,-0.07,-0.58, 0.3,0.32,-1, -0.6,1,0.2],[0.68,-0.15,-0.075,-0.57, 0.3,0.32,-1, -0.6,1,0.2],[1,-0.25,-0.5,-0.32, 0,-0.1,-1, -0.6,0.8,0]],
       silba:[[0,-0.3,-0.5,-0.3, 0.2,0.5,-0.6, -1,0,0],[0.24,-0.08,-0.19,-0.2, 0.55,0.6,0.5, -0.5,0,-1],[0.7,-0.08,-0.18,-0.2, 0.55,0.6,0.5, -0.5,0,-1],[1,-0.28,-0.5,-0.3, 0.2,0.1,-1, -1,0.2,0]],
       pecho:[[0,-0.3,-0.5,-0.3, 0.3,0.2,-1, -1,0,-0.3],[0.2,-0.2,-0.15,-0.44, 0.9,0.4,-0.2, 0,0,-1],[0.33,-0.05,-0.27,-0.24, 1,0.25,0, 0,0.1,-1],[0.47,-0.17,-0.16,-0.42, 0.9,0.4,-0.2, 0,0,-1],[0.6,-0.04,-0.28,-0.24, 1,0.2,0, 0,0.1,-1],[1,-0.28,-0.5,-0.3, 0.3,-0.1,-1, -1,0.2,0]],
@@ -146,7 +148,7 @@ CONFIG.habGestos={
   },
   // carga de hombro: el derecho va delante. [tronco adelante, pecho, giro, ladeo, cara, cara a la derecha] y brazos [derecho: adelante, codo, abierto · izquierdo: atrás, codo, abierto] · abraza: el arma larga contra el pecho y la izquierda encima
   hombro:{tronco:[-0.22,-0.18,1.15,-0.24,0.32,-0.95],brazos:[0.35,2.1,0.12,-0.75,0.9,-0.3],abraza:{arma:{p:[0.1,-0.02,-0.2],mira:[-0.75,1,0.1]},p:[-0.07,0.08,-0.26],d:[0.7,0.5,-0.2],n:[-0.3,0.1,-1]}},
-  // colgado: del gancho y de la tirolesa. piernas [muslo, rodilla, tobillo] de cada una, tronco, cara · cadera: cuánto se tiende hacia adelante · vista: en primera persona, la mano a la izquierda del ojo, sobre el cable y adelante (m) · entra: por dónde llega ese brazo · ojo: m que baja la vista · baja: m que el cuerpo cuelga bajo donde lo lleva la física
+  // colgado: del gancho y de la tirolesa. piernas [muslo, rodilla, tobillo] de cada una, tronco, cara · cadera: cuánto se tiende hacia adelante · vista: en primera persona, la mano a la izquierda del ojo, sobre el cable y adelante (m) · entra: por dónde llega ese brazo · ojo: m que baja la vista · pendula: cada cuántos s cambia de lado, rad que se ladea la vista, m que sube y baja, y m que tirita con la polea · baja: m que el cuerpo cuelga bajo donde lo lleva la física
   gancho:{piernas:[0.35,1.15,-0.5,-0.35,0.45,-0.8],tronco:[-0.12,0.08,0.75],cadera:-0.6,baja:0,mece:0.14,vista:[0.05,-0.03,0.5],entra:[-0.6,-0.45,0.66]},
-  tirolesa:{piernas:[1.25,1.75,-0.4,0.85,1.95,-0.5],tronco:[0.1,0.06,0.05],baja:0.45,mece:0.2,vista:[0.01,-0.02,0.5],entra:[-0.72,-0.5,0.5],ojo:0.14}
+  tirolesa:{piernas:[1.25,1.75,-0.4,0.85,1.95,-0.5],tronco:[0.1,0.06,0.05],baja:0.45,mece:0.2,vista:[0.01,-0.02,0.5],entra:[-0.72,-0.5,0.5],ojo:0.14,pendula:{cada:0.62,ladea:0.035,baja:0.05,tirita:0.0025}}
 };
