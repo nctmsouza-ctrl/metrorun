@@ -37,15 +37,17 @@ function dueloDana(j,q,dmg){
   redMundo.mis.ev.push(["ciclo",{t:"pega",j:j.id}]);
   if(q.st.hp<=0){q.st.hp=0;redCae(q,"caido",j);}
 }
-// cuerpo a cuerpo: las mismas medidas que tubazo
-function dueloGolpe(j,a,d){
-  const s=j.st,H=Math.hypot(d[0],d[2])||1,fx=d[0]/H,fz=d[2]/H,oy=s.y+1.1;
-  for(const e of RIVALES){
+// cuerpo a cuerpo: rivales al alcance de s mirando hacia (fx, fz). La usan el servidor, para el daño, y quien pega, para que el golpe se vea
+function dueloToca(s,a,fx,fz){
+  const oy=s.y+1.1;
+  return RIVALES.filter(e=>{
     const dx=e.x-s.x,dz=e.z-s.z,l=Math.hypot(dx,dz)||0.001;
-    if(l>a.alcance+e.r||(dx*fx+dz*fz)/l<0.35&&l>e.r+0.4)continue;
-    if(s.y>e.y+e.h||s.y+1.7<e.y||tapado(s.x,oy,s.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
-    dueloDana(j,e.rival,dueloDano(a));
-  }
+    return l<=a.alcance+e.r&&((dx*fx+dz*fz)/l>=0.35||l<=e.r+0.4)&&s.y<=e.y+e.h&&s.y+1.7>=e.y&&!tapado(s.x,oy,s.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z);
+  });
+}
+function dueloGolpe(j,a,d){
+  const H=Math.hypot(d[0],d[2])||1;
+  for(const e of dueloToca(j.st,a,d[0]/H,d[2]/H))dueloDana(j,e.rival,dueloDano(a));
 }
 function dueloTiro(w,j,[id,x,y,z,fu,dist,ab],t){
   const a=ARMAS[id],s=j.st,l=Math.hypot(x,y,z);

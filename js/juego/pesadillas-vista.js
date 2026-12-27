@@ -19,10 +19,11 @@ function pesPiel(sh,tex){
 // balazos: las heridas de cada una van al final de su fila (golpes-vista.js)
 function pesHeridas(sh){
   sh.fragmentShader="uniform highp sampler2D pesTex;varying float golF;varying vec3 golP;\n"+GOLPE_GLSL+sh.fragmentShader
-    .replace("#include <roughnessmap_fragment>",`vec2 golH=vec2(0.);{int f=int(golF),n=textureSize(pesTex,0).x-${GOLPE_N};if(texelFetch(pesTex,ivec2(n,f),0).w>0.)for(int i=0;i<${GOLPE_N};i++)golH=max(golH,golUna(golP,texelFetch(pesTex,ivec2(n+i,f),0)));}
-${golpeMancha("golH")}
+    .replace("#include <roughnessmap_fragment>",`vec4 golH=vec4(0.);{int f=int(golF),n=textureSize(pesTex,0).x-${GOLPE_N};if(texelFetch(pesTex,ivec2(n,f),0).w>0.)for(int i=0;i<${GOLPE_N};i++)golH=golJunta(golH,golUna(golP,texelFetch(pesTex,ivec2(n+i,f),0)));}
 #include <roughnessmap_fragment>`)
-    .replace("#include <lights_physical_fragment>","roughnessFactor=mix(roughnessFactor,.24,golH.x);metalnessFactor*=1.-golH.x;\n#include <lights_physical_fragment>");
+    .replace("#include <lights_physical_fragment>","golH*=vec4(1.-.7*smoothstep(.5,.8,metalnessFactor),vec3(1.-smoothstep(.4,.7,metalnessFactor)));diffuseColor.rgb=golCarne(diffuseColor.rgb,golP,golH,90.);\nroughnessFactor=mix(mix(roughnessFactor,.3,golH.x),.8,golH.y);metalnessFactor*=1.-golH.x;\n#include <lights_physical_fragment>")
+    .replace("vec3 totalDiffuse =",golOscuro("golH")+"\nvec3 totalDiffuse =")
+    .replace("#include <clearcoat_normal_fragment_begin>","normal=golRelieve(normal,golH.w,vViewPosition);\n#include <clearcoat_normal_fragment_begin>");
 }
 const PES_SANA=new Float32Array(GOLPE_N*4);
 function pesTrae(k){
