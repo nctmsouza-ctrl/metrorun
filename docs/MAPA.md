@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 178 KB, 1593 líneas
+## js/config.js — 179 KB, 1601 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -47,7 +47,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 28 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 15 KB, 134 líneas
+## js/config-caras.js — 15 KB, 135 líneas
 _cabezas de cabeza.js: con ?sincabezas en la dirección se ven las de antes. Si se toca su material, pasar la ci_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -900,9 +900,9 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 1 KB, 4 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 51 KB, 332 líneas
+## js/juego/cortes.js — 56 KB, 363 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `CAP:98` `capuchaBusca:99` `capuchaAlisa:105` `capuchaCinta:113` `capuchaCose:120` `filtrosBusca:128` `filtroRejilla:146` `gorroFino:164` `corteGorro:247` `COLETA:278` `coletaViste:279` `CORTE_FLECO:284` `cortePone:285`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `CAP:98` `capuchaBusca:99` `capuchaAlisa:105` `capuchaCinta:113` `capuchaCose:120` `filtrosBusca:128` `filtroRejilla:146` `lentesBusca:164` `lentesArma:173` `gorroFino:194` `corteGorro:278` `COLETA:309` `coletaViste:310` `CORTE_FLECO:315` `cortePone:316`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -1121,9 +1121,9 @@ _hacia dónde queda el suelo visto desde la espalda, y cuánto giró el tronco d
 _¿este golpe va a dos manos? Devuelve su ficha o null_
 `DOS_:6` `dosManosDe:8` `dosManosPone:9`
 
-## js/juego/personajes-golpe.js — 4 KB, 48 líneas
+## js/juego/personajes-golpe.js — 6 KB, 64 líneas
 _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: la cabeza, más lenta · y: cuánto se_
-`GOLC:6` `golpeCuerpo:10` `golpeAnda:16` `golpePone:34`
+`GOLC:6` `GOL_W:9` `golpeTambalea:11` `golpeCuerpo:16` `golpeAnda:23` `golpePone:41`
 
 ## js/juego/armas-piezas.js — 9 KB, 106 líneas
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
@@ -1461,9 +1461,9 @@ _g: lo guardado de ese rescate. Solo se toma lo que existe_
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
 `TREPA_FASE:6` `TREPA_SUBE:7` `TREPAS:8` `TREPA_TOPE:10` `torreSuelta:15` `torrePiso:17` `trepaEmpezar:21` `huecoEmpezar:29` `torreMover:36` `huecoPaso:71`
 
-## js/core/fisica.js — 15 KB, 334 líneas
+## js/core/fisica.js — 15 KB, 335 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
-`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:237`
+`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:238`
 
 ## js/core/red-comun.js — 9 KB, 113 líneas
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
