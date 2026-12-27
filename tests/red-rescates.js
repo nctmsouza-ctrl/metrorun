@@ -33,23 +33,23 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     const va = (j, x, y, z, pm = false) => { j.cola.length = 0; Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0, pm, hp: 1e5 }); };
     const xp = j => j.prog.lvl * 1e6 + j.prog.xp, x0 = [xp(ja), xp(jb)];
 
-    // ---- el rastro es de los dos: A lee la receta, B se entera por Rubén; el mapa no la marca hasta que alguien la ve
+    // ---- el rastro es de los dos: A lee la receta, B se entera por Rubén; el mapa marca el Teatro, que es la pista que sigue, y no a ella
     const F = await A.evaluate(() => RSC_.quienes.medica.pistas[0]); va(ja, F.x + 1.3, 0.3, F.z); va(jb, 100, 0.3, 100);
     await hasta('la receta', () => A.evaluate(() => !!useCur && useCur.txt === 'LEER LA RECETA')); await A.evaluate(() => doUse());
     await hasta('A la lee', () => dijo(A, 'Desrosiers')); await hasta('B se entera', () => dijo(B, 'Se fue al Teatro'));
-    const sabe = p => p.evaluate(() => [RESCV.p.r.medica.pistas.join(), RESCV.p.r.medica.vista, !!tabVer().find(q => q.id === 'r:medica').donde]);
+    const sabe = p => p.evaluate(() => [RESCV.p.r.medica.pistas.join(), RESCV.p.r.medica.vista, (x => x === RSC_.quienes.medica.hacia[1][0] ? 'teatro' : x === RESCV.p.q.medica.x ? 'ella' : x)(tabVer().find(q => q.id === 'r:medica').donde.x)]);
     const s1 = [await sabe(A), await sabe(B)], guarda = await A.evaluate(() => redGuardado().resc.medica.pistas.join());
     // los papeles descansan sobre algo: a menos de 5 cm de una superficie dibujada
     const apoyo = []; for (const i of [0, 1, 2]) {
       const P = await A.evaluate(i => RSC_.quienes.medica.pistas[i], i); va(ja, P.x + (i === 1 ? 0 : 1.3), 0.3, P.z + (i === 1 ? 1.4 : 0)); await hasta('llega a la pista ' + i, () => A.evaluate(([x, z]) => Math.hypot(st.x - x, st.z - z) < 2 && DUS.every(u => u.st === 2 || duDist(u, x, z) > 12) && !!RASTV.g, [P.x, P.z]), 40000); await wait(700);
       apoyo.push(await A.evaluate(P => { const m = !!P.muro, o = new THREE.Vector3(P.x + (m ? 0.6 : 0), P.y + (m ? 0 : 0.4), P.z), R = new THREE.Raycaster(o, new THREE.Vector3(m ? -1 : 0, m ? 0 : -1, 0), 0, 3); const L = []; for (const u of DUS) if (u.meshes) L.push(...u.meshes); const h = R.intersectObjects(L, false)[0]; return h ? +(h.distance - (m ? 0.6 : 0.4)).toFixed(3) : null; }, P));
     }
-    prueba('rastro', s1.every(s => s.join() === 'farmacia,false,false') && guarda === 'farmacia' && apoyo.every(d => d !== null && Math.abs(d) < 0.05), { s1, guarda, apoyo });
+    prueba('rastro', s1.every(s => s.join() === 'farmacia,false,teatro') && guarda === 'farmacia' && apoyo.every(d => d !== null && Math.abs(d) < 0.05), { s1, guarda, apoyo });
 
     // ---- hablarle trae la oleada; los dos ven su cuerpo
     va(ja, q.x - 1, q.y + 0.1, q.z); va(jb, q.x - 5, q.y + 0.1, q.z + 1);
     for (const p of [A, B]) await hasta('cuerpo', () => p.evaluate(() => !!RESCV.c.medica && RESCV.c.medica.K.player.visible));
-    for (const p of [A, B]) await hasta('queda marcada', async () => (await sabe(p)).join() === 'farmacia,true,true');
+    for (const p of [A, B]) await hasta('queda marcada', async () => (await sabe(p)).join() === 'farmacia,true,ella');
     await hasta('hablar', () => A.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON CATALINA')); await A.evaluate(() => doUse());
     await hasta('los dos la oyen', async () => await dijo(A, 'Cuiden esa entrada') && await dijo(B, 'Cuiden esa entrada')); const callada = q.ola?.length || 0;
     await hasta('oleada', () => q.f === 1 && q.h.antes >= 17 && w.enemigos.length >= 7, 60000); await hasta('los dos oyen el grito', async () => await dijo(A, 'La pierna, la pierna') && await dijo(B, 'La pierna, la pierna'));
