@@ -66,6 +66,31 @@ function escalaPone(s,K,dt){
   }
 }
 
+/* primera persona: las manos de la vista toman los mismos peldaños que ven los demás. Todo se calcula en el mundo y se pasa al marco de la cámara: si uno mira
+   para otro lado, las manos se quedan en la escala. El hombro cuelga bajo el ojo y se corre hacia la mano cuando no alcanza */
+const _efV=Array.from({length:4},()=>new THREE.Vector3()),_efQ=[new THREE.Quaternion(),new THREE.Quaternion()];
+// cuánto se aleja el ojo de la escala (m, por eje), para que los peldaños no queden pegados a la cara
+function escalaOjo(o){
+  const E=CUERPO.esc,M=E&&st.trepa!=null&&E.w>0?escalaDe(st):null,k=M?ESC_.fp.ojo*suave(E.w):0;o.x=M?-M.fx*k:0;o.z=M?-M.fz*k:0;return o;
+}
+function escalaFP(ver){
+  const K=fpBrazos.K,E=CUERPO.esc,M=ver&&K&&E&&E.w>0?escalaDe(st):null;if(!M)return;
+  const P=M.P,G=ESC_.fp,w=suave(E.w),p=AGARRE.FP.pecho,C=camera.position,rx=Math.cos(M.g),rz=-Math.sin(M.g),L=11*V,qi=_efQ[0].copy(camera.quaternion).invert();
+  K.player.visible=true;
+  for(const l of [-1,1]){
+    const o=l<0?0:1,A=escalaPaso(st.y,ESC_.mano,o,P,M.n),B=l<0?K.armL:K.armR,q=suave(E.q||0);
+    if(A.t>0&&q>0){A.y=lerp(A.y,P.y0+P.paso*(2*Math.round((A.y-P.y0)/P.paso/2-o/2)+o),q);A.aire*=1-q;} // quieto, termina de tomar
+    const mundo=(v,ad,la,y)=>v.set(M.fx*ad+rx*l*la,y,M.fz*ad+rz*l*la),hd=-ESC_.palma-0.09*A.aire;
+    const W=mundo(_efV[0],hd,ESC_.ancho[0],A.y-ESC_.muneca-(1-w)*G.sube);W.x+=M.x-C.x;W.z+=M.z-C.z;W.y-=C.y;
+    const S=mundo(_efV[1],-G.hombro[2],G.hombro[0],G.hombro[1]),d=_efV[2].copy(W).sub(S),n=d.length(),tope=2*L*0.95;if(n>tope){S.addScaledVector(d,(1-tope/n)*w);W.addScaledVector(d,(tope/n-1)*(1-w));} // al llegar a la escala la mano se estira; adelantar el hombro dejaría a la vista el brazo cortado
+    const h=ragMarco(_efQ[1],mundo(_efV[2],-0.5,0,-0.87),_efV[3].set(-l*M.fx,0,-l*M.fz)).premultiply(qi);
+    for(const v of [W,S]){v.applyQuaternion(qi);v.x-=p[0];v.y-=p[1];v.z-=p[2];}
+    const codo=mundo(_efV[2],-0.2,0.6,-0.75).normalize().applyQuaternion(qi);
+    B.sh.position.copy(S);_brazoIK(null,S,W,h,codo,undefined,1,null,true);_brazoPone(B,1,0);
+    MANOS.pide(K,l,A.aire>0.25?"abierta":"rollo",1);
+  }
+}
+
 /* ---- pararse del suelo ---- */
 const _alC=["thLX","knL","anL","toL","thRX","knR","anR","tr","chRY","shLX","elL","shLZ","shRX","elR","hdRX"];
 // guarda cómo está el cuerpo ahora, en el mundo: de ahí parte la postura que venga. S.p va respecto de donde está el jugador

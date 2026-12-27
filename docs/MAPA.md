@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 175 KB, 1584 líneas
+## js/config.js — 175 KB, 1586 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 10 KB, 76 líneas
+## js/config-volver.js — 11 KB, 81 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 15 KB, 127 líneas
@@ -656,7 +656,7 @@ _prado poniente: del borde de la terraza (0,15) al murete que baja hacia las gra
 _pabellón: nave de 9 x 14,8 m. reja: lado abierto, "n" o "s"_
 `PZN:4` `pzPabellon:7` `pzQuiebre:52` `pzBajada:57` `plazaAccesos:82`
 
-## js/mundo/cierre-pm01.js — 12 KB, 124 líneas
+## js/mundo/cierre-pm01.js — 12 KB, 125 líneas
 _lo que choca a una Pesadilla: lo de todos, más el recinto entero_
 `CIERRE:6` `qMob:16` `cierreEcha:22` `CIE:30` `cierreTramo:32` `cierreOfrece:51` `cierreSacos:55` `cierreInstalar:59` `cierreCompuerta:64` `cierreTecho:83` `cierreHoja:90` `cierreMueve:99` `cierrePM01:105`
 
@@ -856,9 +856,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 44 KB, 451 líneas
+## js/juego/personajes-agarre.js — 44 KB, 459 líneas
 _giro de la mano derecha respecto del cañón, en las armas con gatillo_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:62` `_dentro:83` `_saca:91` `_brazoIK:103` `_cruza:152` `_brazoPone:155` `_hombro:157` `agarreManos:169` `_recargaMano:225` `_apoyoIzq:233` `_porte:241` `poseArmaIK:242` `_brazosRetazos:298` `_brazosGeo:304` `_brazosAngosta:318` `_fpMarco:332` `agarreFP:343` `agarreMide:396` `dedosPrepara:420` `_dedos:444`
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:62` `_dentro:83` `_saca:91` `_brazoIK:103` `_cruza:152` `_brazoPone:155` `_hombro:157` `agarreManos:169` `_recargaMano:226` `_apoyoIzq:234` `_porte:242` `poseArmaIK:243` `_brazosRetazos:299` `_brazosGeo:305` `_brazosAngosta:319` `_fpMarco:333` `_hombroIzqFP:347` `agarreFP:353` `agarreMide:404` `dedosPrepara:428` `_dedos:452`
 
 ## js/juego/personajes-deltoides.js — 3 KB, 41 líneas
 _el hueso de ayuda de un brazo (K.armL o K.armR)_
@@ -1142,9 +1142,9 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
-## js/juego/personajes-escala.js — 11 KB, 110 líneas
+## js/juego/personajes-escala.js — 13 KB, 135 líneas
 _la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuer_
-`ESC_:7` `escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `cuerpoFoto:72` `cuerpoDesde:76` `alzaAnda:83` `alzaPose:90` `alzaPone:96`
+`ESC_:7` `escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `escalaOjo:73` `escalaFP:76` `cuerpoFoto:97` `cuerpoDesde:101` `alzaAnda:108` `alzaPose:115` `alzaPone:121`
 
 ## js/juego/efectos-tiro.js — 8 KB, 92 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
@@ -1527,9 +1527,9 @@ _cubierto: con techo encima, o parado en algo más alto que una terraza. alto: c
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:101` `redVer:113` `ZR_PASO:133` `redGolpe:135` `redRuido:143` `redTiro:145` `redAdjuntar:152` `redVida:166` `redEnemigosEstado:176` `redQuitar:233` `redAtaque:235` `updZombisRed:249`
 
-## js/core/camara.js — 27 KB, 350 líneas
+## js/core/camara.js — 28 KB, 352 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`miraMuro:6` `animarCuerpo:8` `cuerpoAnima:15` `animate:51` `updFpArma:65` `setFP:88` `bajoTecho:100` `inInterior:105` `CARR:113` `carreraCamara:114` `orbita:134` `updCamera:139` `updUse:211` `SMK:234` `mkSmoke:235` `SPL:245` `mkSplash:246` `MST:260` `mkMist:261` `updFX:275` `updAmbient:286`
+`miraMuro:6` `animarCuerpo:8` `cuerpoAnima:15` `animate:51` `updFpArma:65` `setFP:90` `bajoTecho:102` `inInterior:107` `CARR:115` `carreraCamara:116` `orbita:136` `updCamera:141` `updUse:213` `SMK:236` `mkSmoke:237` `SPL:247` `mkSplash:248` `MST:262` `mkMist:263` `updFX:277` `updAmbient:288`
 
 ## js/juego/puertas-vista.js — 22 KB, 352 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -1839,6 +1839,10 @@ _los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no e
 ## js/juego/recibe-vista.js — 12 KB, 112 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe_
 `RCB_:5` `RECV:6` `RES_:7` `updReservas:11` `recibeInstalar:16` `hazInstalar:24` `HOJ:37` `hojaInstalar:38` `updHoja:47` `hojaPlano:56` `hojaPinta:64` `recibeFrase:76` `recibeLlega:86` `recibeCamino:93` `recibePaso:95`
+
+## js/juego/porton-vista.js — 6 KB, 55 líneas
+_resplandor pintado sobre una superficie_
+`PTN:5` `PTN_:6` `portonLava:8` `portonFarol:10` `portonPlaca:17` `portonFlecha:33` `portonInstalar:39` `updPorton:50`
 
 ## js/juego/recibe-caja.js — 5 KB, 56 líneas
 _cajón de tablas con dos asas de cuerda, la base en el origen_
