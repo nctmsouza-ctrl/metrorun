@@ -4,7 +4,7 @@
    Vale igual jugando solo y en el servidor. En la escena chica no existe. Script clásico: va después de maipu-plaza-metro-accesos.js. */
 "use strict";
 const CIERRE={
-  on:false,cajas:[],hoja:null,abre:0,
+  on:false,cajas:[],sacos:[],hoja:null,abre:0,
   P:[[65.9,-58.2],[69.6,-58.2],[66.2,-73.2],[69.3,-80],[62.6,-83.5],[62.6,-74]],x0:62.6,x1:69.6,z0:-83.5,z1:-58.2, // el recinto: escalera y foso
   porton:{x:67.9,y:-2.35,z:-57.6},          // afuera, frente al portón: lo que marcan el mapa y la luz
   boca:{x:64.7,y:-6.85,z:-77.2,r:2.8},      // al pie, frente a la compuerta: desde aquí se entra
@@ -47,10 +47,18 @@ function cierreTramo(a,b,ya,yb,h,R){
   // choque, en trozos cortos porque va en diagonal
   const m=Math.ceil(L/0.45);for(let i=0;i<m;i++){const p=en((i+0.5)/m,0),d=L/m;addBox(p[0],p[1]-0.5,p[2],Math.max(0.2,Math.abs(b[0]-a[0])/m+0.05),h+0.6,Math.max(0.2,Math.min(d,Math.abs(b[1]-a[1])/m+0.05)),"b");}
 }
-const cierreSaco=(x,y,z,yaw,R)=>pzCaja("PZ_LON",x,y,z,0.55,0.2,0.3,yaw+(R()-0.5)*0.16,dimc(CIE.LON,0.75+R()*0.35));
-function cierreSacos(x,z,y,yaw,n,alto,R){ // un parapeto de sacos con traba
-  for(let j=0;j<alto;j++)for(let i=0;i<n-j%2;i++){const u=(i-(n-1)/2+(j%2)*0.5)*0.52;cierreSaco(x+Math.cos(yaw)*u,y+j*0.18,z-Math.sin(yaw)*u,yaw,R);}
-  const w=n*0.52,c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw));addBox(x,y,z,Math.max(0.32,w*c),alto*0.18,Math.max(0.32,w*s),"b");
+// recién afuera y de espaldas a la compuerta no se ofrece entrar: se va saliendo. Después sí, también de espaldas, por si se llega retrocediendo
+function cierreOfrece(){
+  const s=typeof ciclo!=="undefined"&&ciclo.fuera&&ciclo.salida,C=CIERRE.boca;if(!s||!((s.t||0)<CONFIG.volver.racha.sale))return true;
+  return (C.x-1.7-st.x)*-Math.sin(cam.yaw)+(C.z-st.z)*-Math.cos(cam.yaw)>0;
+}
+function cierreSacos(x,z,y,yaw,n,alto){ // un parapeto: dos corridas del mismo modelo de PM-01, la de arriba dada vuelta
+  const w=n*0.52,c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw)),k=w*1.12/2;addBox(x,y,z,Math.max(0.32,w*c),alto*0.18,Math.max(0.32,w*s),"b");
+  CIERRE.sacos.push([x,z,y,yaw,k,alto*0.18/2]);
+}
+function cierreInstalar(){ // los sacos, cuando los modelos ya se pueden abrir (al crear las escenas)
+  if(!hasModel("prop_sacos"))return;const [g,limpio]=muebleGLB("prop_sacos"),m=limpio.clone();m.color.setHex(0xb0a284); // afuera juntan tierra
+  for(const [x,z,y,yaw,k,h] of CIERRE.sacos)for(const v of [0,1]){const o=new THREE.Mesh(g,m),q=yaw+(v?Math.PI-0.06:0.03);o.scale.set(k*(1-v*0.08),h/0.6,k);o.rotation.y=q;o.position.set(x-Math.sin(q)*0.196*k,y+v*h*0.96,z-Math.cos(q)*0.196*k);o.castShadow=o.receiveShadow=true;scene.add(o);}
 }
 // la compuerta: dos hojas de plancha soldada en la boca del foso, que mira al oriente
 function cierreCompuerta(R){
@@ -66,7 +74,7 @@ function cierreCompuerta(R){
   pzBarra("PZ_MET",[x+0.2,Y+1.12,z-0.34],[x+0.2,Y+1.12,z+0.34],0.035,0x6d7478,8);                              // tranca
   // a los lados, la boca tapiada con planchas y sacos
   for(const [a,b] of [[-75.5,-74.45],[-79.95,-78.9]]){pzCaja("PZ_MET",x-0.04,Y,(a+b)/2,b-a+0.12,2.75,0.06,g,CIE.PLA2);for(let u=a+0.12;u<b;u+=0.22)pzCaja("PZ_MET",x,Y,u,0.05,2.7,0.06,g,dimc(CIE.PLA2,0.82));}
-  cierreSacos(63.75,-74.75,Y,0.15,2,4,R);cierreSacos(63.8,-80.2,Y,-0.1,3,4,R);
+  cierreSacos(63.75,-74.75,Y,0.15,2,4);cierreSacos(63.8,-80.2,Y,-0.1,3,4);
   // lámpara de jaula sobre el dintel, con su cable
   pzCaja("PZ_MET",x+0.22,Y+2.98,z,0.3,0.12,0.24,g,0x33383a);pzCaja("E",x+0.24,Y+2.86,z,0.2,0.12,0.14,g,0xffd9a0);pzBarra("PZ_MET",[x+0.1,Y+3.05,z],[62.8,Y+4.6,-74.3],0.012,0x17191a);
   lightAt(0xffc98a,x+1.3,Y+2.6,z,0.85);
@@ -107,9 +115,9 @@ function cierrePM01(){
   for(const x of [66.85,68.95])pzCaja("PZ_MET",x,YE,-58.2,0.14,2.9,0.14,0,CIE.FIE);pzCaja("PZ_MET",69,YE+2.52,-58.1,4.4,0.1,0.1,0,CIE.FIE);pzCaja("PZ_MET",69,YE+0.03,-58,4.4,0.03,0.09,0,0x33383a);
   pzCaja("PZ_MET",71.15,YE,-58.1,0.1,2.6,0.1,0,CIE.FIE);addBox(71.15,YE,-58.1,0.12,2.6,0.12,"b");
   pzCaja("PZ_MET",67.9,YE+2.75,-58.1,0.34,0.14,0.26,0,0x33383a);pzCaja("E",67.9,YE+2.66,-58.02,0.22,0.09,0.16,0,0xffd9a0);lightAt(0xffc98a,67.9,YE+2.3,-57.2,0.7);
-  cierreSacos(65.2+1.05,-57.2,YE,0.2,2,4,R);cierreSacos(70.4,-56.6,YE,-0.25,3,4,R);
+  cierreSacos(65.2+1.05,-57.2,YE,0.2,2,4);cierreSacos(70.4,-56.6,YE,-0.25,3,4);
   // para bajar del prado a la explanada sin saltar: cuatro tarimas de pallet
   for(let i=0;i<4;i++){const x=66.55+i*0.62,y=-1.52-i*0.2;addBox(x,YE,-51.2,0.64,y-YE,1.7,"f");for(let k=0;k<5;k++)pzCaja("PZ_HOR",x,y-0.05,-51.9+k*0.35,0.62,0.05,0.28,0,dimc(CIE.MAD,0.8+R()*0.35));for(const k of [-0.75,0,0.75])pzCaja("PZ_HOR",x,YE,-51.2+k,0.6,y-YE-0.05,0.09,0,dimc(CIE.MAD,0.65));}
   cierreCompuerta(R);cierreTecho(R);if(!SIN_DIBUJO)cierreHoja();
-  USE.push({...C.boca,txt:"COMPUERTA · ENTRAR A PM-01",pm:0,fn:()=>typeof escenas!=="undefined"&&escenas?escenas.go("metro-pm01",{zone:"base"}):toast("REFUGIO PM-01","#d8b474")});
+  USE.push({...C.boca,txt:"COMPUERTA · ENTRAR A PM-01",pm:0,si:cierreOfrece,fn:()=>typeof escenas!=="undefined"&&escenas?escenas.go("metro-pm01",{zone:"base"}):toast("REFUGIO PM-01","#d8b474")});
 }
