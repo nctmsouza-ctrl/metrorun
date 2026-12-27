@@ -333,7 +333,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   }else K.baja=0;
   if(sg>0)target=lerp(target,K.sigPaso.y-0.15*crouch,sg);
   if(s.brS>0.02&&!air&&!(K.agaW>0.05))target+=Math.max(0,H0-CONFIG.reposo.hondo-target)*suave(Math.min(1,s.brS*2.2))*(1-0.25*suave(clamp((5-hv)/3,0,1))); // frenando fuerte las rodillas ceden, pero no cae arrodillado
-  if(K.reW>0)target=lerp(target,20.1*V,K.reW);
+  if(K.reW>0)target=lerp(target,(20.1-CONFIG.acciones.reanima.baja*tirRitmo()*(K.reP??1))*V,K.reW);
   target=deslizaAlto(K,target);
   K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):K.imp?.w>0?90:lerp(30,90,sg))*dt));hips.position.y=K.hipY;
   const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv-impulsoBaja(s,K)-habBaja(s,K,dt);
