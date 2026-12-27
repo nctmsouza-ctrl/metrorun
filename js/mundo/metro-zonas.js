@@ -43,11 +43,15 @@ window.metroZonas=function(K){
     bar([x-.3,F+1.12,z-.75],[x-.3,F+1.12,z+.75],.04,"acero",0x8a9296,{metal:.6,rough:.4});                                     // la tranca
     {const g=new THREE.TorusGeometry(.21,.022,6,18);g.rotateY(Q);g.translate(x-.33,F+1.42,z+.42);group.add(new THREE.Mesh(g,material("acero",0x9b3a2c,{metal:.3,rough:.6})));}
     caja2(x-.3,F+2.72,z-.2,x-.1,F+2.86,z+.2,"liso",0xffe2b0,{em:.9});
+    caja2(x-.1,F+.05,z-.018,x-.05,F+2.66,z+.018,"liso",0xa9d2f0,{em:1});                                                    // por la junta de las hojas se ve la luz de afuera
     // piso de rejilla donde se sacude uno la ceniza, sacos en ángulo, casilleros y banca para ponerse la máscara
     piso(58.9,-79.6,62.1,-74.8,0x3b3f3e,0x8a7328,"goma");
     pieza("sacos",56.6,F,-80.2,.35,[1.9,.6,.7]);pieza("sacos",56.8,F,-74.4,-.3,[1.9,.6,.7]);
     pieza("lockers",61.75,F,-83.4,-Q,[.7,2.2,3.1]);pieza("banca",60,F,-83.4,Q,[.45,.5,2]);pieza("filtros",61.8,F,-73.4,-Q,[.6,1.7,1.2]);
-    luz(59,F+3.6,-77.8,0xffc98f,1.8,20);
+    luz(59,F+3.6,-77.8,0xe3e6e2,1.6,20);
+    // las reservas, a la vista del que llega: aquí solo la tarima; lo guardado se pone encima según el alijo (recibe-vista.js)
+    for(let i=0;i<5;i++){caja2(50.5,F,-70.52+i*.16,56.9,F+.03,-70.4+i*.16,"liso",i%2?0x6e5a3e:0x7a6446,{rough:.95});}
+    choque(50.5,F,-70.52,56.9,F+1.1,-69.76);letrero("RESERVAS",53.7,-70.9,"#c79a3c",1.9);
   }
   /* ---- mando: la radio, Rubén, la mesa del mapa y las credenciales de la cuadrilla (intro-cuadrilla.js) ---- */
   function mando(){

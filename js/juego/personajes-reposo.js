@@ -21,8 +21,15 @@ const REP_GESTO={
   suelo(T,u,e,l){T.hdRX-=0.42*e;T.hdRY+=0.25*l*e;T.spRX-=0.04*e;},                                                   // baja la vista un momento
   suspira(T,u,e){const w=Math.sin(u*Math.PI);T.chRX+=0.09*w-0.05*e*u;T.hdRX+=0.05*w-0.12*e*u;T.shLZ-=0.09*w;T.shRZ+=0.09*w;}, // respira hondo y suelta
   cara(T,u,e){T.shLX=lerp(T.shLX,1.05,e);T.elL=lerp(T.elL,2.2,e);T.shLZ=lerp(T.shLZ,1.25,e);T.hdRX-=(0.22+0.03*Math.sin(u*40))*e;}, // se pasa la mano por la cara o se acomoda la máscara
-  mano(T,u,e){T.shLX=lerp(T.shLX,0.62,e);T.elL=lerp(T.elL,1.5,e);T.shLZ=lerp(T.shLZ,0.55,e);T.hdRX-=0.42*e;T.hdRY+=0.12*e;} // se mira la mano o el reloj
+  mano(T,u,e){T.shLX=lerp(T.shLX,0.62,e);T.elL=lerp(T.elL,1.5,e);T.shLZ=lerp(T.shLZ,0.55,e);T.hdRX-=0.42*e;T.hdRY+=0.12*e;}, // se mira la mano o el reloj
+  saluda(T,u,e){const w=Math.sin(Math.max(0,u-0.24)*22)*(u<0.72?1:0);T.shRX=lerp(T.shRX,0.75,e);T.shRZ=lerp(T.shRZ,0.42+0.1*w,e);T.elR=lerp(T.elR,2.05,e);T.hdRX-=0.16*Math.sin(clamp((u-0.1)/0.35,0,1)*Math.PI)*e;T.chRX+=0.03*e;} // la mano en alto y un gesto con la cabeza: lo pide quien te recibe (recibe-vista.js), no sale solo
 };
+// al saludar, el antebrazo gira para mostrar la palma y los dedos se estiran
+const REP_PALMA=[-0.6,-1]; // rad que giran el codo y la muñeca
+function reposoPalma(K){
+  const L=K.vivo,w=L&&L.g==="saluda"&&!K.arma?suave(Math.min(1,L.u/0.22))*suave(Math.min(1,(1-L.u)/0.3)):0;if(!w&&!K.palma)return;
+  K.palma=w;K.armR.el.rotation.y=REP_PALMA[0]*w;K.armR.wr.rotation.y=REP_PALMA[1]*w;if(w)MANOS.pide(K,1,"palma",w);
+}
 const REP_CON=["atras","arma","cuello","suelo","suspira"],REP_SIN=["atras","cuello","suelo","suspira","cara","mano"];
 // K.vivo · a: pierna que carga (1 derecha, -1 izquierda) · lado: lo mismo, alisado · mx, my: a dónde mira la cabeza · tx, ty: a dónde quiere mirar · tP, tM, tG: s hasta el próximo cambio
 function reposoVive(s,hv,K,A){

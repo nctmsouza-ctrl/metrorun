@@ -117,7 +117,7 @@
     <button type="button" id="probSalir">Salir</button>
   </div>
   <div id="redInfo" class="t"></div>
-  <div id="redCaida" class="hoja" hidden><section><h2>Se perdió la conexión</h2><button type="button" id="redRecargar"><kbd class="est" data-k="Enter" data-m="A"></kbd>Volver al menú</button></section></div>
+  <div id="redCaida" class="hoja" hidden><section><h2 id="redCaidaTxt">Se perdió la conexión</h2><button type="button" id="redRecargar"><kbd class="est" data-k="Enter" data-m="A"></kbd>Volver al menú</button></section></div>
   <div id="backpack" role="dialog" aria-modal="true" aria-labelledby="backpackTitle" hidden>
     <section>
       <header><h2 id="backpackTitle">Mochila</h2><button id="invOrdenar" type="button"><kbd class="est">O</kbd><span>Ordenar</span></button><button id="backpackClose" type="button"><kbd class="est">I</kbd><span>Cerrar</span></button></header>
@@ -436,6 +436,7 @@
 <script src="js/juego/gestos.js"></script>
 <script src="js/juego/manos-toca.js"></script>
 <script src="js/juego/personajes-desliza.js"></script>
+<script src="js/juego/personajes-escala.js"></script>
 <script src="js/juego/efectos-tiro.js"></script>
 <script src="js/juego/efectos-impacto.js"></script>
 <script src="js/juego/efectos-sangre.js"></script>
@@ -640,6 +641,7 @@
 <script src="js/juego/misiones-red.js"></script>
 <script src="js/core/escenas.js"></script>
 <script src="js/core/red.js"></script>
+<script src="js/core/red-vuelve.js"></script>
 <script src="js/juego/red-otros.js"></script>
 <script src="js/juego/red-gestos.js"></script>
 <script src="js/juego/inicio-escena.js"></script>

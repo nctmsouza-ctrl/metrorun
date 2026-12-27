@@ -84,11 +84,8 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   for(const k of JN)TJ[k]=0;
   const R=K.paso||(K.paso={}),ru=K.rumbo||{atW:0,e:0,w:0},at=ru.atW;R.at=at;R.pk=K.pk;R.lado=Math.abs(Math.sin(ru.e))*ru.w;R.on=false; // el paso de carrera de este cuadro (medidaPaso); on: manda sobre la cadera y los pies
   const crouch=(K.acc?K.acc.cae:0)*(1-(K.pk?0.85*K.pk.corre:0)); // corriendo, la caída la recibe parkourAnda
-  if(s.trepa!=null){ // trepando: mano de un lado y pierna del otro suben juntas
-    const i=0.5+0.5*Math.sin(s.trepa),d=1-i;
-    TJ.shLX=lerp(1.9,2.8,i);TJ.elL=lerp(1.5,0.2,i);TJ.shRX=lerp(1.9,2.8,d);TJ.elR=lerp(1.5,0.2,d);TJ.shLZ=-0.12;TJ.shRZ=0.12;
-    TJ.thLX=lerp(0.25,1.25,d);TJ.knL=lerp(0.35,1.8,d);TJ.thRX=lerp(0.25,1.25,i);TJ.knR=lerp(0.35,1.8,i);TJ.anL=TJ.knL-TJ.thLX;TJ.anR=TJ.knR-TJ.thRX;
-    TJ.hipsRZ=0.07*(i-d);TJ.chRY=0.12*(i-d);TJ.chRX=-0.05;TJ.hdRX=0.3;TJ.hair=-0.1;
+  if(s.trepa!=null){
+    escalaPose(s,K,TJ); // personajes-escala.js
   }else if(s.flipT>0){
     voltereta(s,TJ); // personajes-desliza.js
   }else if(s.sliding){
@@ -313,7 +310,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   armL.el.rotation.x=C.elL;
   armR.el.rotation.x=C.elR;
   armL.wr.rotation.x=C.wrL;
-  armR.wr.rotation.x=C.wrR;
+  armR.wr.rotation.x=C.wrR;reposoPalma(K);
   hips.rotation.set(C.hipsRX,C.hipsRY,C.hipsRZ);
   hips.position.x=C.hipsX;
   spine.rotation.set(C.spRX,0,C.spRZ);
@@ -435,7 +432,7 @@ const _qA=new THREE.Quaternion(),_qB=new THREE.Quaternion(),_qE=new THREE.Euler(
 function poseArma(s,hv,dt,K){
   const I=K.arma&&ARMAS3D.INFO[K.arma],g=K.gunM;
   const k=1-Math.exp(-18*dt);
-  if(s.trepa!=null||!K.bulto&&(K.caeW>0.2||K.reW>0.2)){if(K.gunM)K.gunM.visible=false;K.sinArma=true;if(s.trepa!=null)MANOS.pide(K,0,"puno",0.8);else tirMiembros(s,hv,dt,K);return;} // trepando, las manos van en la escala
+  if(s.trepa!=null||!K.bulto&&(K.caeW>0.2||K.reW>0.2)){if(K.gunM)K.gunM.visible=false;K.sinArma=true;if(s.trepa!=null)MANOS.pide(K,0,"puno",0.8);else if(!K.para)tirMiembros(s,hv,dt,K);return;} // trepando, las manos van en la escala
   if(K.libre){if(K.gunM)K.gunM.visible=false;K.sinArma=true;return;} // las manos sueltas, sin arma: escenas
   if(K.sinArma){K.sinArma=false;if(K.gunM)K.gunM.visible=!K.bulto;}
   if(poseBulto(K,k)||!I)return;

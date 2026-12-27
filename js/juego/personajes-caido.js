@@ -10,14 +10,18 @@ const _caiQ=new THREE.Quaternion(),_caiY=new THREE.Vector3(0,1,0);
 // tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 a 1)
 function caidoCuerpo(s,hv,dt,K){
   if(K.tiende)K.boca=true;else if(K.boca){K.boca=false;K.caeU=0;}
-  K.caeU=clamp((K.caeU||0)+(s.inmovil||K.tiende?dt/CAI_.tender:-dt/CAI_.pararse),0,1);K.caeW=suave(K.caeU);
+  if(K.tirado&&!s.inmovil&&!K.boca&&K.caeU>0.5&&!K.para)K.para={u:0,S:K.ragSal?.u===1?K.ragSal:cuerpoFoto(K,null,K.caeSube)}; // se para: personajes-escala.js
+  if(K.para)K.ragSal=null;K.tirado=!!s.inmovil;
+  K.caeU=clamp((K.caeU||0)+(s.inmovil||K.tiende?dt/CAI_.tender:-dt/CAI_.pararse),0,1);K.caeW=suave(K.caeU);alzaAnda(s,hv,dt,K);
   K.reU=clamp((K.reU||0)+(K.rea&&!s.inmovil&&hv<1.2?dt:-dt)/CAI_.rodilla,0,1);K.reW=suave(K.reU);
   K.caeF=(K.caeF||0)+hv*dt*Math.PI/CAI_.paso;K.reT=K.reW>0?(K.reT||0)+(K.gesto&&K.gesto.para?0:dt):0;K.reP=clamp((K.reP??1)+(K.gesto&&K.gesto.para?-dt:dt)*3,0,1);
   const p=K.player;K.caeY=p.position.y;
   K.giraU=K.caeU>0?clamp((K.giraU||0)+(K.ayuda&&s.inmovil?dt:-dt)/CAI_.gira,0,1):0;K.giraW=suave(K.giraU);
-  if(K.boca){p.rotation.x=1.5*K.caeW;p.rotation.y+=Math.PI;p.position.y+=CAI_.espalda*K.caeW;} // la cabeza queda hacia el mismo lado que boca abajo
+  if(K.para)p.rotation.x=p.rotation.z=0;
+  else if(K.boca){p.rotation.x=1.5*K.caeW;p.rotation.y+=Math.PI;p.position.y+=CAI_.espalda*K.caeW;} // la cabeza queda hacia el mismo lado que boca abajo
   else{p.rotation.x=-1.5*K.caeW;p.rotation.z=0;p.position.y+=lerp(CAI_.boca,CAI_.espalda,K.giraW)*K.caeW+0.1*Math.sin(Math.PI*K.giraW);
     if(K.giraW>0)p.quaternion.multiply(_caiQ.setFromAxisAngle(_caiY,Math.PI*K.giraW));} // rueda sobre su costado
+  K.caeSube=p.position.y-K.caeY;
   if(K.rea){ // al costado de su pecho y mirándolo, aunque haya apretado la tecla desde más lejos
     const {p:q,face}=K.rea,cx=q.x-Math.sin(face)*1.05,cz=q.z-Math.cos(face)*1.05,dx=p.position.x-cx,dz=p.position.z-cz;
     const lx=Math.cos(face),lz=-Math.sin(face),g=dx*lx+dz*lz<0?-1:1,mx=cx+lx*g*CAI_.lado-p.position.x,mz=cz+lz*g*CAI_.lado-p.position.z,m=Math.hypot(mx,mz),f=m>CAI_.corre?CAI_.corre/m:1;
@@ -34,7 +38,8 @@ function poseCaido(s,hv,dt,K){
   const G=K.gesto;if(!c&&!r&&!G)return;
   if(c>0.3||r>0.3){K.paso.on=false;if(K.sigPaso)K.sigPaso.on=false;}
   const pon=(P,w)=>{for(const n of JN)TJ[n]=lerp(TJ[n],P[n]||0,w);};
-  if(c>0){
+  if(K.para)alzaPose(s,hv,K);
+  else if(c>0){
     const T=performance.now()/1000,g=K.boca?1:K.giraW||0,br=Math.sin(K.animT*1.7);
     if(g<1){ // boca abajo: el tronco se alza sobre los brazos, se tuerce con cada brazada y avanza a tirones; los brazos y las piernas los pone personajes-tirado.js
       const a=Math.sin(K.caeF+0.6),mov=clamp(hv/0.4,0,1),mira=suave((Math.sin(T*0.55+(K.herida||1))-0.35)/0.4)*(1-mov),t=(s.arrastra?lerp(0.24+0.12*mira,0.46+0.05*Math.cos(2*K.caeF),mov):0.08)+0.025*br*(1.4-mov); // quieto, jadea y cada tanto levanta la cabeza
@@ -45,7 +50,7 @@ function poseCaido(s,hv,dt,K){
       const e=K.ayuda?tirRitmo():0,b=0.02*br;
       pon({spRX:b-0.05*e,chRX:b-0.03*e,hdRX:0.03+0.07*e,hdRY:0.42,hdRZ:0.1,shLX:0.02,shRX:-0.05,shLZ:-0.42,shRZ:0.36,elL:0.12,elR:0.25,thLX:0.02,thRX:0.16,thLZ:-0.14,thRZ:0.16,knL:0.04,knR:0.3,anL:-0.35,anR:-0.3},c*g);}
   }
-  if(c>0&&!s.inmovil){const k=Math.sin(Math.PI*c);TJ.thRX+=1.15*k;TJ.knR+=1.7*k;TJ.thLX+=0.35*k;TJ.knL+=1.2*k;TJ.spRX-=0.35*k;TJ.chRX-=0.2*k;} // se para recogiendo las piernas, no como una tabla
+  if(c>0&&!s.inmovil&&!K.para){const k=Math.sin(Math.PI*c);TJ.thRX+=1.15*k;TJ.knR+=1.7*k;TJ.thLX+=0.35*k;TJ.knL+=1.2*k;TJ.spRX-=0.35*k;TJ.chRX-=0.2*k;} // se para recogiendo las piernas, no como una tabla
   if(r>0){
     // rodilla izquierda en tierra, pie derecho plantado; el tronco cae sobre los brazos estirados en cada compresión y suelta sin despegar las manos
     const e=tirRitmo()*(K.reP??1),T=0.4+0.07*e,m=Math.sin(K.animT*0.9);

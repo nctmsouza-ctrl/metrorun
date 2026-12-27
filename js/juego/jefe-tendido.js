@@ -17,6 +17,7 @@ const jefxDe=e=>e&&e.jx?JEFX[e.jx]:null;
 function jefxAire(x,y,z){let k=1;for(const n in JEFX)if(JEFX[n].aire)k*=JEFX[n].aire(x,y,z);return k;}
 function jefxNoche(dt){if(PROBADOR.on)return;for(const n in JEFX)if(JEFX[n].noche)JEFX[n].noche(dt);}
 function jefxVer(L,j){const o={};let hay=false;for(const n in JEFX){const v=JEFX[n].ver&&JEFX[n].ver(L,j);if(v){o[n]=v;hay=true;}}return hay?o:undefined;}
+const jefxOlvida=j=>{for(const k of ["ariV","sudV","ahoV","besV","pesV","tenV"])j[k]=null;}; // volvió de un corte: se le cuentan los jefes de nuevo
 function jefxRecibe(o){for(const n in o)if(JEFX[n])JEFX[n].recibe(o[n]);}
 const jefxPrueba=w=>w.prueba&&JEFX[w.prueba]?JEFX[w.prueba].pruebaEn:null;
 
