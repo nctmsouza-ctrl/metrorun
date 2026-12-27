@@ -110,10 +110,19 @@ const GOLPE=(function(){
   const mano=(m,i,v)=>{const L=m.gol&&m.gol.L[i];if(L){v.x+=L[0];v.y+=L[1];v.z+=L[2];}};
   function jefeDobla(e,m,F,w){
     const c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),lx=_c.x*c-_c.z*s,lz=_c.x*s+_c.z*c,R=m.res,em=(k,v)=>{if(R[k])R[k].v+=v;};
-    m.golA=Math.max(0,(m.golA||0)-(performance.now()/1000-(m.golT||0))*0.02)+w;m.golT=performance.now()/1000;let k=0.22*F;
-    if(m.golA>S.jefe){m.golA=0;k=2.2;SANGRE.salpica(RES.w.x,RES.w.y,RES.w.z,-_c.x,0.5,-_c.z,2,CONFIG.sangre.oscura);pedazos(RES.w,_c,5,0.13,1);} // le entró harto: se le va el cuerpo y se le desprenden pedazos
-    em("pec",lz*k);em("cue",lz*k);em("cab",(Math.random()-0.5)*k*1.4);em("lad",-lx*k*0.8);em("gir",-lx*k*0.6);
+    const t=performance.now()/1000,pasa=t-(m.golT||0),J=S.jefeCede,A=e.ari||e.sud||e.ten||e.aho||e.pes;
+    m.golA=Math.max(0,(m.golA||0)-pasa*0.02)+w;m.golN=Math.max(0,(m.golN||0)-pasa*J.olvida);m.golT=t;
+    let k=J.fuerza*F/(1+m.golN*J.cansa);if(A&&A.acc!=="anda")k*=J.enAtaque;m.golN+=F; // una ráfaga lo remece, pero no lo deja temblando; y el aviso de un ataque se tiene que seguir leyendo
+    if(m.golA>S.jefe){m.golA=0;k=Math.max(k*1.3,J.fuerza*2.6);SANGRE.salpica(RES.w.x,RES.w.y,RES.w.z,-_c.x,0.5,-_c.z,2,CONFIG.sangre.oscura,2);pedazos(RES.w,_c,5,0.13,1);} // le entró harto: se le va el cuerpo y se le desprenden pedazos
+    em("pec",lz*k);em("cue",lz*k);em("cab",-lz*k*0.8+(Math.random()-0.5)*k*1.2);em("lad",-lx*k*0.8);em("gir",-lx*k*0.6);em("peso",-k*J.hunde);
+    const E=m.emp||(m.emp={x:{x:0,v:0},z:{x:0,v:0}}),q=k*J.cuerpo;for(const [r,v] of [[E.x,lz*q],[E.z,-lx*q]]){r.v+=v;r.x+=v*0.02;}
   }
+  // el cuerpo entero se va con el tiro y vuelve, apoyado en el piso (colgado de una pared, no)
+  function empuja(e,dt){
+    const m=e.zm,E=m&&m.emp;if(!E)return;const r=e.g.rotation,T=S.jefeCede.tope;if(e.ten&&e.ten.sup>1)E.x.x=E.x.v=E.z.x=E.z.v=0;
+    if(r.order!=="YXZ")r.order="YXZ";for(const j of ["x","z"]){ariResorte(E[j],0,1.7,0.38,dt);r[j]=E[j].x=clamp(E[j].x,-T,T);}
+  }
+  function endereza(e){if(e.zm&&e.zm.emp){e.g.rotation.x=e.g.rotation.z=0;e.zm.emp=null;}}
 
   /* ---- partes que se sueltan ---- */
   const rama=(K,r)=>{const L=[];K.B[r].traverse(o=>{const i=K.B.indexOf(o);if(i>=0)L.push(i);});return L;};
@@ -194,5 +203,5 @@ const GOLPE=(function(){
         const k=clamp(b.t/0.8,0,1)*clamp((b.p.distanceTo(camera.position)-0.5)/1.2,0,1);mP.setMatrixAt(i,k>0?_M.compose(b.p,b.q,_p.copy(b.s).multiplyScalar(k)):_0);}
       mP.instanceMatrix.needsUpdate=true;}
   }
-  return {da,pose,mano,muere,arranca,mocho,mochoCaido,upd,trozos,_:{PZ,CORTE,RES,suelta,corteDe}};
+  return {da,empuja,endereza,pose,mano,muere,arranca,mocho,mochoCaido,upd,trozos,_:{PZ,CORTE,RES,suelta,corteDe}};
 })();
