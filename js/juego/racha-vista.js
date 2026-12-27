@@ -2,7 +2,7 @@
    y el farol con su cartón que marca el mueble del dato (dato-vista.js). Las reglas de la racha, en salida.js; el lugar, en CONFIG.volver.racha.sitio.
    Cada jugador ve el suyo: la racha es de cada personaje. Solo navegador. Script clásico: va antes de dato-vista.js. */
 "use strict";
-const RAV={/* tapa, manta, luz, farol: las piezas del baúl · cartel, texC, claveC: lo que habrá si vuelves */letra:"'Segoe Print','Bradley Hand','Comic Sans MS',cursive",g:null,cosas:[],clave:"",cv:null,tex:null};
+const RAV={/* tapa, manta, luz: las piezas del baúl · toma, cae: cuándo se tomó el regalo y cuánto va cerrado · cartel, texC, claveC: lo que habrá si vuelves */letra:"'Segoe Print','Bradley Hand','Comic Sans MS',cursive",g:null,cosas:[],clave:"",cv:null,tex:null};
 
 /* ---- el farol ---- */
 // a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una mancha tibia en el suelo, sin sumar luces a la escena
@@ -72,7 +72,7 @@ function rachaToma(){
   if(s){s.peso+=backpack.weight()-p;const M=new Map(s.stock||[]);for(const id in da)M.set(id,(M.get(id)||0)+da[id]);s.stock=[...M];}
   prog.sal={...S,g:S.n};saveProg();
   for(const o of RAV.cosas)sueloSale({id:o.userData.id,m:o.matrixWorld});
-  recogido(L);sfx("recoge");{const q=rachaSigue();toast((q.dice+": "+nombreDe(q.da)).toUpperCase(),"#83ffd7",true);};inventario.refrescar();return true;
+  recogido(L);sfx("recoge");salToma(S.r>1?"Por "+S.r+" salidas seguidas":"Por volver con vida",Object.entries(da),nombreDe(da));RAV.toma=performance.now();inventario.refrescar();return true;
 }
 // la altura de una malla en (x, z), mirándola desde arriba
 function rachaAlto(geo,x,z){const r=new THREE.Raycaster(new THREE.Vector3(x,5,z),new THREE.Vector3(0,-1,0)),q=r.intersectObject(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})))[0];return q?q.point.y:0;}
@@ -102,7 +102,7 @@ function rachaInstalar(){ // una vez, al crear las escenas
   // el calor que sale de adentro, en la tapa y en el muro
   const luz=RAV.luz=new THREE.Group(),brasa=glow(0xffb45c,1.25,0.95,0.55),muro=new THREE.Mesh(new THREE.PlaneGeometry(2.7,2.3),new THREE.MeshBasicMaterial({map:glowTex,color:0xff9a3c,transparent:true,opacity:0.42,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));
   muro.material.color.multiplyScalar(2.8);brasa.position.set(0.02,0.5,-0.2);muro.position.set(0,0.9,-T.muro);luz.add(brasa,muro);g.add(luz);
-  const f=rubenFarol();f.position.set(-0.31,BAUL.y+0.004,0.02);g.add(f);RAV.farol=f;
+  const f=rubenFarol();f.position.set(-0.68,0,0.12);g.add(f); // en el piso, al lado: sigue prendido con el baúl cerrado
   const cv=RAV.cv=document.createElement("canvas");cv.width=1024;cv.height=640;RAV.tex=new THREE.CanvasTexture(cv);RAV.tex.anisotropy=8;RAV.tex.colorSpace=THREE.SRGBColorSpace;
   const p=new THREE.Mesh(new THREE.PlaneGeometry(2,1.25),new THREE.MeshStandardMaterial({map:RAV.tex,transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6}));p.position.set(0,1.42,-T.muro);p.receiveShadow=true;g.add(p);
   rachaCartel(g,T);
@@ -123,15 +123,21 @@ function rachaPinta(n){
   if(!n){c.fillStyle="rgba(226,222,206,.07)";for(let i=0;i<26;i++)c.fillRect(300+azar()*300,280+azar()*190,90+azar()*120,14);} // borrados con la mano
   c.globalCompositeOperation="destination-out";for(let i=0;i<11000;i++){c.fillStyle="rgba(0,0,0,"+(0.3+azar()*0.6)+")";c.fillRect(azar()*W,azar()*H,1+azar()*4,1+azar()*3);}c.globalCompositeOperation="source-over";RAV.tex.needsUpdate=true;
 }
+// tomado el regalo, la tapa espera a la mano, cae sola, rebota una vez y se apaga lo de adentro
+function rachaTapa(){
+  const R=VOL_.racha,hay=!!rachaHay(),k=hay?0:clamp(((performance.now()-(RAV.toma||-1e9))/1000-R.cierra)/R.tapa,0,1);if(k===RAV.cae)return;
+  const f=0.72,g=k<f?(k/f)**2.4:1-0.07*Math.sin((k-f)/(1-f)*Math.PI),cerro=RAV.cae<f&&k>=f;RAV.cae=k;
+  RAV.tapa.rotation.x=BAUL.abre*(1-g);RAV.manta.visible=g<0.8;RAV.luz.visible=g<1&&k<f;RAV.luz.scale.setScalar(Math.max(0.01,1-g));if(cerro)sfx("tapa",{en:RAV.g.position});
+}
 // un cuadro (lo llama updPend, por updDato)
 function updRacha(){
-  const g=RAV.g;if(!g)return;g.visible=ciclo.on&&!red.duelo&&Math.hypot(g.position.x-st.x,g.position.z-st.z)<60;if(!g.visible)return;updCartel();
+  const g=RAV.g;if(!g)return;g.visible=ciclo.on&&!red.duelo&&Math.hypot(g.position.x-st.x,g.position.z-st.z)<60;if(!g.visible)return;updCartel();rachaTapa();
   const da=rachaHay(),k=prog.sal.r+":"+JSON.stringify(da);if(k===RAV.clave)return;
   const ids=Object.entries(da||{}).flatMap(([id,n])=>Array(Math.min(n,2)).fill(id));sueloArchivo();
   if(!ids.every(id=>sueloForma(sueloModelo(id))&&sueloMalla(sueloModelo(id))))return; // los modelos se abren de a uno por cuadro
   RAV.clave=k;for(const o of RAV.cosas)g.remove(o);RAV.cosas=[];
   const S=ids.map(id=>SUV.geo[sueloModelo(id)].boundingBox.getSize(new THREE.Vector3()).multiplyScalar(1.35)),ancho=S.reduce((t,s)=>t+s.x+0.05,-0.05);let x=0.1-Math.min(ancho,0.56)/2;
   ids.forEach((id,i)=>{const o=new THREE.Mesh(SUV.geo[sueloModelo(id)],sueloMalla(sueloModelo(id)).material),z=0.02+(i%2)*0.06;x+=S[i].x/2;o.position.set(x,rachaAlto(RAV.manta.geometry,x,z)-0.05,z);o.rotation.y=(i%2?-0.25:0.18);o.scale.setScalar(1.35);x+=S[i].x/2+0.05;o.castShadow=o.receiveShadow=true;o.userData.id=id;g.add(o);RAV.cosas.push(o);});
-  RAV.farol.userData.prende(!!da);RAV.farol.visible=RAV.luz.visible=!!da;RAV.tapa.rotation.x=da?BAUL.abre:0;RAV.manta.visible=!!da;RAV.manta.position.y=-0.05; // tomado el regalo, el baúl queda cerrado
+  RAV.manta.position.y=-0.05;RAV.cae=null;
   rachaPinta(prog.sal.r);g.updateMatrixWorld(true);
 }
