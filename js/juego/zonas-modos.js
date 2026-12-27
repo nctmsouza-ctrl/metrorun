@@ -63,15 +63,16 @@ function pzLimpio(x,y,z){
   return!!o&&Math.hypot(o.x-x,o.z-z)<=D.aire&&Math.abs(o.y-y)<3;
 }
 /* ---- para probarlas sin jugar lo anterior ---- ?mision=… parte al lado de lo que hay que defender, con la primera pieza ya puesta. "racha": en PM-01, con dos salidas seguidas y un dato por buscar. No guardan */
-const _zmEn=(z,n)=>()=>{
-  const s=ZON_.misiones[z][n].pasos.find(q=>q.t==="aguanta");
+function _zmFrente(s){ // un lugar libre frente a s, a la vista
+  const g=s.giro||0;
   if(!SIN_DIBUJO){st.x=s.x;st.z=s.z;for(let i=0;i<80&&DUS.some(u=>u.st!==2&&duDist(u,s.x,s.z)<30);i++)updArq(0,true);} // con los muros ya puestos, para no partir al otro lado
   for(const r of [1.6,2,2.6,1.2])for(let a=0;a<6.28;a+=0.4){
-    const x=s.x+Math.sin(a+s.giro)*r,w=s.z+Math.cos(a+s.giro)*r,y=groundYAt(x,w,s.y+0.4);
-    if(Math.abs(y-s.y)<0.4&&!eOverlap({r:0.4,h:1.7,y},x,w)&&!tapado(x,y+1.4,w,s.x+Math.sin(s.giro)*0.4,s.y+1.4,s.z+Math.cos(s.giro)*0.4))return[x,y+0.05,w,Math.atan2(x-s.x,w-s.z)];
+    const x=s.x+Math.sin(a+g)*r,w=s.z+Math.cos(a+g)*r,y=groundYAt(x,w,s.y+0.4);
+    if(Math.abs(y-s.y)<0.4&&!eOverlap({r:0.4,h:1.7,y},x,w)&&!tapado(x,y+1.4,w,s.x+Math.sin(g)*0.4,s.y+1.4,s.z+Math.cos(g)*0.4))return[x,y+0.05,w,Math.atan2(x-s.x,w-s.z)];
   }
   return[s.x,s.y+0.05,s.z,0];
-};
+}
+const _zmEn=(z,n)=>()=>_zmFrente(ZON_.misiones[z][n].pasos.find(q=>q.t==="aguanta"));
 for(const [q,z,n] of [["taller-generador","taller",0],["taller-caja","taller",1],["enfermeria-presion","enfermeria",0],["enfermeria-luz","enfermeria",1],["tren-bomba","anden",0],["tren-antena","anden",1]]){
   const deja=_pzPrueba(z,n)[1];
   PZ_PRUEBA[q]=[_zmEn(z,n),A=>{deja(A);A.pz[ZON_.misiones[z][n].pasos[0].pieza]=1;A.empieza=z+":"+n;}];

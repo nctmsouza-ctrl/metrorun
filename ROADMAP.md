@@ -20,7 +20,7 @@ Hasta llegar a 8 no se suman mapa, jefes ni sistemas nuevos (propuesto, falta el
 Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo aprueba.
 - **Mapa:** Maipú real del Templo al Estadio, con interiores, comunidades y eventos en la calle.
 - **Campaña nueva, en curso:** seis misiones, una por jefe, de a una (`refugio-y-campana.md`). Las seis están hechas y por jugar enteras; falta grabar las voces nuevas.
-- **Historia:** la intro «El filtro», la huida, las cinco misiones y las doce historias de «Lo pendiente». El tren queda listo y no parte: falta la estación final.
+- **Historia:** la intro «El filtro», la huida, las cinco misiones y las doce historias de «Lo pendiente», cada una con su propia forma de jugarse (por jugar). El tren queda listo y no parte: falta la estación final.
 - **Gente:** Rubén, Catalina, Nacho y don Washington en PM-01, 42 personas con cuerpo propio y conversación con Osvaldo, de Bomberos.
 - **Enemigos:** nueve Pesadillas, el escuadrón propio de City Point (cinco más, por jugar), cinco jefes con tres fases, cinco cacerías, cada una con su final y las dos bestias del Templo, La Zancuda y El Portón.
 - **Personajes:** seis trajes que se cambian en el vestidor de la base, para mujer y hombre, cada uno con su nivel y habilidades; 10 colores y guardado propio que entra a cualquier partida.
@@ -48,6 +48,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - «Último turno»: un solo derrumbe y la pelea con Los Topos por el andén (`?mision=conductor-refugio`, `conductor-anden`). ¿Se entiende el cambio de vía?
 - Jugar el final de cada jefe: `?mision=caceria-final` (Ahogado), `caceria-ariete-final`, `caceria-tendido-final`, `caceria-sudario-final` y `caceria-horapunta-final`. En su misión ahora escapan heridos.
 - Mirar y pelear con La Hora Punta nueva (`?pesadilla=horapunta`): mismo personaje, con cuerpo, cara, pelo y brazos esculpidos de nuevo. ¿Quedó como quería?
+- Sentir el peso de las armas y dos jefes endurecidos (ronda del 2026-12-27): escopeta, cerrojo y hacha botan el cuerpo hacia atrás; El Ahogado (`?jefe=ahogado`) y La Hora Punta (`?pesadilla=horapunta`) ya no se ganan corriendo en círculos. ¿Cuestan, pero son justos, solo y de a dos?
 - Pelear con La Zancuda y El Portón (`?jefe=zancuda`, `?jefe=porton`) y decir si son justas y si se ven bien. Después viene La Rezadora.
 - El aspecto de Elisa como Pesadilla.
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.

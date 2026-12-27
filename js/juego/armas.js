@@ -219,10 +219,11 @@ function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,zona,cab,ky=0,parte=1){
   if(a.marcaAfin&&afinDe(j,a)){e.pint=a.marcaAfin;e.pintCol=0x3fd0c0;}
   if(j.st.baT>0&&!a.duerme)balaPinta(e,x,y,z);
   if(cabeza&&!a.duerme)dmg*=CMB.cabeza;
+  if(a.contraJefe&&cazQuien(e))dmg*=a.contraJefe;
   const suenio=a.duerme||0;
   if(suenio&&e.stun<=0)popup(e.isBoss?"ATURDIDO":"DORMIDO",e.x,e.y+e.h+1.1,e.z,"#bfe3d0");
   if(cabeza&&!a.duerme)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
-  if(!SIN_DIBUJO&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);const p=GOLPE.da(e,x,y,z,kx,ky,kz,dmg,c)||{x,y,z};SANGRE.tiro(e,p.x,p.y,p.z,kx,0,kz,c,zona,clamp(0.7+dmg/70,0.8,1.7));if(c&&j.local&&!ZR.ajeno)SANGRE.marca();if(!e.ari&&!(e.jx==="balon"&&zona))sfxPegaBala("carne",x,y,z);}
+  if(!SIN_DIBUJO&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);const p=GOLPE.da(e,x,y,z,kx,ky,kz,dmg,c)||{x,y,z};SANGRE.tiro(e,p.x,p.y,p.z,kx,0,kz,c,zona,clamp(0.7+dmg/(a.mun?52:70),0.8,CONFIG.sangre.fuerte));if(c&&j.local&&!ZR.ajeno)SANGRE.marca();if(!e.ari&&!(e.jx==="balon"&&zona))sfxPegaBala("carne",x,y,z);}
   if(e.ari&&!SIN_DIBUJO)FXT.chispa(x,y,z,zona>0);
   ZR.punto=[x,y,z];hitEnemy(e,dmg,kx,kz,a.empuje*parte,suenio||(a.aturde||0.12)*parte,j,zona);ZR.punto=null;
 }

@@ -94,8 +94,8 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
  // boca. pb: el punto como estaría con la boca cerrada; hu: cuánto de este punto es el hueco
  vec2 pb=p;float hu=0.,ym=0.,O=0.,U=0.;if(caH.z>.0002&&a<.05&&!nu){float X=caH.x/caH.w,e=sqrt(max(0.,1.-X*X/.00060025)),L=caLinea(vec2(X,0.));O=caH.z*e;U=.13*O;ym=caH.y-L;float yq=ym>U?ym-U:ym<-O?ym+O:0.;
   hu=smoothstep(-px*.5,px*.5,U-ym)*smoothstep(-px*.5,px*.5,ym+O)*smoothstep(.0006,.0016,O)*smoothstep(.05,.06,caP.z);pb=mix(p,vec2(X,L+yq),smoothstep(.022,.013,abs(yq))*smoothstep(.04,.03,a));}
- float l=caLinea(pb),u=pb.x/.0245,ar=max(0.,1.-u*u),up=(.0052+.0022*caB.z)*pow(ar,.62)*(1.-.22*caG(pb.x,.0028)),lo=(.0068+.0026*caB.z)*pow(ar,.55),y=pb.y-l,la=step(.0,ar)*smoothstep(up+.0009,up-.0009,y)*smoothstep(-lo-.0012,-lo+.0012,y)*smoothstep(.055,.066,caP.z);
- if(!nu)c=mix(c,b*caD.rgb*(y>0.?.86:1.04),la*caD.a);ru=mix(ru,.50,la*.7);if(!nu)ru=mix(ru,1.,caG(y,.0014)*la);if(!nu)c*=1.-.58*caG(y,.0009+px*.3)*smoothstep(1.05,.92,abs(u))*fr;
+ float l=caLinea(pb),u=pb.x/.0245,ar=max(0.,1.-u*u),up=(.0052+.0022*caB.z)*pow(ar,.62)*(1.-.22*caG(pb.x,.0028))*(nu?1.4:1.),lo=(.0068+.0026*caB.z)*pow(ar,.55),y=pb.y-l,la=step(.0,ar)*smoothstep(up+.0009,up-.0009,y)*smoothstep(-lo-.0012,-lo+.0012,y)*smoothstep(.055,.066,caP.z);
+ c=nu?mix(c,c*(y>0.?vec3(.96,.70,.68):vec3(1.08,.84,.82)),la*caD.a*caD.a):mix(c,b*caD.rgb*(y>0.?.86:1.04),la*caD.a);ru=mix(ru,.50,la*.7);if(!nu)ru=mix(ru,1.,caG(y,.0014)*la);if(!nu)c*=1.-.58*caG(y,.0009+px*.3)*smoothstep(1.05,.92,abs(u))*fr;
  // barba: raíces cortas; tupida en el bigote y el mentón, rala en la mejilla
  if(caA.w>.01){float ml=1.4-.30*(a-.03),zo=smoothstep(1.443,1.428,p.y-.12*max(0.,a-.045))*smoothstep(1.352,1.368,p.y)*smoothstep(-.005,.03,caP.z);zo*=1.-la;zo*=mix(.55,1.,max(smoothstep(.034,.018,a),smoothstep(1.405,1.385,p.y)));zo*=1.-.85*caG(a-.0,.006)*caG(y+.0125,.004);
   zo*=1.-smoothstep(1.436,1.444,p.y+.02*smoothstep(.02,.0,a)*0.);float k=caA.w*zo;vec2 g=normalize(vec2(sign(p.x)*.35,-1.));

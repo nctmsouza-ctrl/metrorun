@@ -15,10 +15,10 @@
    Script clásico: va después de pesadillas-grandes.js; cuerpo y sonido, en pesadillas-horapunta-vista.js. */
 "use strict";
 Object.assign(PES_T,{
-  horapunta:{grande:true,jefe:"La Hora Punta",vida:140,porJugador:0.7,vel:2.9,anda:1.3,giro:0.75,arranque:2.5,r:1.7,h:3.6,blanco:2.7,caja:[2.6,2.9,0,11.4],xp:20,kb:0,debil:2,ver:60,pausa:[1.1,2],seVe:300,
-    sale:4,hunde:4,trueno:1.6,olaVel:16.5,olaLargo:40,olaAncho:[4,7.6],olaAlto:2.1,ola:2.6,resaca:4,
-    alza:1.12,manotazo:0.6,pega:0.18,palma:3,llega:8.5,aplasta:2.8,alto:9,vomita:1.5,bajan:2,bajanMax:6,cadaBaja:20,
-    trueno2:0.95,pasillo:1.7,barre:0.55,barreLargo:9,barreAlto:1.2,barreDano:1.7,palmas:1,anillo:11,anilloLargo:16,anilloAlto:0.7,anilloDano:1.6,despierta:2.8,furia:0.66,caen:1.5,cadaCaen:13,
+  horapunta:{grande:true,jefe:"La Hora Punta",vida:212,porJugador:0.75,vel:2.9,anda:1.3,giro:0.75,arranque:2.5,r:1.7,h:3.6,blanco:2.7,caja:[2.6,2.9,0,11.4],xp:20,kb:0,debil:2,ver:60,pausa:[1.1,2],seVe:300,
+    sale:4,hunde:4,trueno:1.6,olaVel:16.5,olaLargo:40,olaAncho:[4,7.6],olaAlto:2.1,ola:3.2,resaca:[4,3.6,3.2],
+    alza:1.12,manotazo:0.6,pega:0.18,palma:3,llega:8.5,aplasta:3.3,alto:9,vomita:1.5,bajan:2,bajanMax:6,cadaBaja:20,
+    trueno2:0.95,pasillo:1.7,barre:0.55,barreLargo:9,barreAlto:1.2,barreDano:1.7,palmas:1,anillo:11,anilloLargo:16,anilloAlto:0.7,anilloDano:2.1,lado:[7,5,3.5],adelanta:[0.15,0.35,0.55],despierta:2.8,furia:0.66,caen:1.5,cadaCaen:13,
     coraza:0.5,luz:0.045,rompe:0.13,sube:1.7,cuelga:6.5,sacude:1.2,cae:1.4,
     boca:[20,-8],cerca:140,leash:85,horas:[[7,9],[18,20]]}
 });
@@ -29,6 +29,7 @@ PES_ACC.push("sale","hunde","trueno","ola","resaca","alza","manotazo","vomita","
 const horPunto=(lado,p,q,h)=>lado+2*(clamp(Math.round((p+16)*2),0,63)+64*(clamp(Math.round((q+16)*2),0,63)+64*clamp(Math.round(h*2),0,31)));
 const horLugar=n=>{const v=n>>1;return[n&1,(v&63)/2-16,(v>>6&63)/2-16,(v>>12)/2];};
 const horMundo=(e,p,q)=>{const g=-e.g.rotation.y-Math.PI/2,c=Math.cos(g),s=Math.sin(g);return[e.x+c*p-s*q,e.z+s*p+c*q];};
+const horResaca=e=>PES_T.horapunta.resaca[jefFase(e)-1]; // s rendida tras la ola. Por su vida y no por a.fase, que en red no viaja
 const horLuces=a=>a.x[1]&7,horVar=a=>a.x[1]>>3&3,horFuria=a=>!!(a.x[1]&32);
 const horRemata=(a,k,n)=>{a.rep=0;a.x=[a.x[0],a.x[1]&~24|ariVariante(a,k,n)<<3];}; // elige el remate: nunca el mismo dos veces seguidas
 const HOR_ABRE=["trueno","trueno2","ola","resaca","vomita","despierta"]; // con el hueco abierto, a las luces se les puede dar desde el suelo
@@ -60,9 +61,9 @@ function horTrepa(e,C,a,dt){
 }
 
 PES_ES.horapunta={
-  nace(e,a,C){e.hp=e.max=Math.round(e.max*(1+C.porJugador*(jefGente()-1)));Object.assign(a,{fase:1,seg:0,caen:false,caenT:4,grito:false});a.x=[0,7];a.vars={};a.luz=[0,0,0].map(()=>e.max*C.luz);a.sube=new Map();a.noSube=new Map();a.baja=8;a.vete=false;e.leash=C.leash;a.pausa=1;pesPoner(e,"sale");},
+  nace(e,a,C){e.hp=e.max=Math.round(CC_.vidaBaseZombi*C.vida*(1+C.porJugador*(jefGente()-1))*(1+CJ_.danoPorNivel*(e.lvl-1)));Object.assign(a,{fase:1,seg:0,caen:false,caenT:4,ladoT:0,grito:false});a.x=[0,7];a.vars={};a.luz=[0,0,0].map(()=>e.max*C.luz);a.sube=new Map();a.noSube=new Map();a.baja=8;a.vete=false;e.leash=C.leash;a.pausa=1;pesPoner(e,"sale");},
   paso(e,C,a,dt){
-    a.fase=Math.max(a.fase,jefFase(e));a.baja-=dt;a.caenT-=dt;a.pausa-=dt*(jefRitmo(e,a.fase)-1); // pesPiensa ya descontó dt
+    a.fase=Math.max(a.fase,jefFase(e));a.baja-=dt;a.caenT-=dt;a.ladoT-=dt;a.pausa-=dt*(jefRitmo(e,a.fase)-1); // pesPiensa ya descontó dt
     if(a.fase>2&&!a.grito&&horFuria(a)&&(a.acc==="anda"||a.acc==="resaca")){a.grito=true;pesPoner(e,"despierta");}
     else if(!horFuria(a)&&e.hp<e.max*C.furia&&(a.acc==="anda"||a.acc==="resaca")){a.x=[a.x[0],a.x[1]|32];pesPoner(e,"despierta");}
     horTrepa(e,C,a,dt);if(a.acc!=="sale"&&a.acc!=="hunde")pesEstorba(e,C);},
@@ -99,8 +100,12 @@ function horBaja(e,C){ // suelta Apretados al frente
   const n=Math.min(C.bajan,C.bajanMax-enemies.filter(o=>o.owner===e).length);
   for(let i=0;i<n;i++)for(const s of [4.6,5.6,6.8]){const [x,z]=horMundo(e,s,(i-(n-1)/2)*3.2),o=spawnZombieAt("apretados",x,z,{lvl:Math.max(1,e.lvl-1),owner:e});if(o){o.g.rotation.y=e.g.rotation.y;break;}}
 }
+// a dónde apunta: por delante del que va corriendo, más mientras más herida está. Se la engaña cambiando de rumbo
+const horMira=(a,C,st)=>{const k=C.adelanta[a.fase-1];return{x:st.x+st.vx*k,z:st.z+st.vz*k};};
 // antes de cada ola: lo sigue con la mirada y después se planta
-function horAvisa(e,a,dt,dura){const st=e.obj&&e.obj.st,mira=st&&a.t<dura*0.75;if(mira)a.dir=pesHacia(e,st);pesQuieta(e,dt,mira?a.dir:null,1.3);if(a.t>=dura){pesPoner(e,"ola");a.ya=new Set();}return 0;}
+function horAvisa(e,a,dt,dura){const st=e.obj&&e.obj.st,mira=st&&a.t<dura*0.75;if(mira)a.dir=pesHacia(e,horMira(a,PES_T.horapunta,st));pesQuieta(e,dt,mira?a.dir:null,1.3);if(a.t>=dura){pesPoner(e,"ola");a.ya=new Set();}return 0;}
+// el anillo nace delante de ella: a quien está lejos por la espalda no le llega
+const horAlcanza=(e,C,st)=>{const [x,z]=horMundo(e,HOR_PALMA,0);return Math.hypot(st.x-x,st.z-z)<C.anilloLargo-1;};
 const HOR_PALMA=4.5,horAnillo=(C,t,i)=>(t-C.palmas-i*0.7)*C.anillo; // dónde caen las palmas (m adelante) y el radio del anillo i
 PES_HACE.horapunta={
   sale(e,a,dt,C){pesQuieta(e,dt);if(a.t>=C.sale){pesPoner(e,"anda");a.pausa=1.2;}return 0;},
@@ -118,6 +123,7 @@ PES_HACE.horapunta={
         if(a.baja<=0&&enemies.filter(o=>o.owner===e).length<=C.bajanMax-C.bajan){a.caen=false;pesEmpieza(e,"vomita",O.j);return 0;}
         if(d<C.llega&&f<1.9&&y<C.alto){horRemata(a,"mano",3);pesEmpieza(e,"alza",O.j);return 0;}
         if(y<C.olaAlto&&d<C.olaLargo-4&&f<0.9){horRemata(a,"ola",3);pesEmpieza(e,"trueno",O.j);return 0;}
+        if(a.ladoT<=0&&f>=0.9&&y<C.anilloAlto&&horAlcanza(e,C,st)){a.ladoT=C.palmas+C.anilloLargo/C.anillo+C.lado[a.fase-1];horRemata(a,"palma",1);pesEmpieza(e,"palmas",O.j);return 0;} // le dan vueltas por el lado: golpea el suelo con las dos manos y el anillo sale para todos lados
       }
       return d<(y>C.olaAlto?5.5:6.5)?pesQuieta(e,dt,g):pesCamina(e,st.x,st.z,C.vel,dt);
     }
@@ -132,9 +138,9 @@ PES_HACE.horapunta={
       if(!a.ya.has(j)&&p>f-3&&p<f+0.5&&Math.abs(q)<w&&Math.abs(q)>=paso&&j.st.y<groundYAt(e.x,e.z)+C.olaAlto&&pesPega(e,j,C.ola,13,6)){a.ya.add(j);pesBota(j,0.8);}}
     if(f>=C.olaLargo+2){const otra=!a.rep&&(v===1||v===2&&horFuria(a));a.rep=1;pesPoner(e,otra?"trueno2":"resaca");}return 0;
   },
-  resaca(e,a,dt,C){pesQuieta(e,dt);if(a.t>=C.resaca)pesListo(e);return 0;},
+  resaca(e,a,dt,C){pesQuieta(e,dt);if(a.t>=horResaca(e))pesListo(e);return 0;},
   alza(e,a,dt,C){
-    const st=e.obj&&e.obj.st;if(st&&a.t<C.alza*0.7){a.dir=pesHacia(e,st);const [p,q]=pesRel(e,st.x,st.z),d=Math.hypot(p,q)||1,k=Math.min(1,C.llega/d);a.x=[horPunto(q<0?0:1,p*k,q*k,Math.max(0,st.y-e.y)),a.x[1]];}
+    const st=e.obj&&e.obj.st;if(st&&a.t<C.alza*0.7){const m=horMira(a,C,st);a.dir=pesHacia(e,m);const [p,q]=pesRel(e,m.x,m.z),d=Math.hypot(p,q)||1,k=Math.min(1,C.llega/d);a.x=[horPunto(q<0?0:1,p*k,q*k,Math.max(0,st.y-e.y)),a.x[1]];}
     pesQuieta(e,dt,a.t<C.alza*0.7?a.dir:null,1.1);if(a.t>=C.alza){pesPoner(e,"manotazo");}return 0;
   },
   manotazo(e,a,dt,C){
