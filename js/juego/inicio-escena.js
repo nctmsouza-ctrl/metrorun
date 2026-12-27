@@ -6,7 +6,7 @@
 "use strict";
 const vistaPrevia={
   viva:false,cubre:false,monta:false,lista:false,compila:false,fase:"portada",elegida:null,arrastre:null,quieto:0,t:0,salto:0,grupo:null,K:null,s:null,
-  cuerpos:{},mouse:{x:0,y:0},lado:0,acerca:0,
+  luego:null,cuerpos:{},mouse:{x:0,y:0},lado:0,acerca:0,
   // lugar de cada vocación en el andén: x, z y cuánto se gira (0 = de frente a la cámara, que mira hacia -z)
   LUGAR:{ingeniero:[2.2,-60,0.26],medica:[2.95,-58.3,0.18],grafitera:[3.7,-61.4,0.1],atleta:[4.3,-59.8,0],cantante:[5.3,-60.7,-0.14],veterinario:[5.6,-57.8,-0.2]},
   APARTE:{vecina:[4.6,-58.6,0],trabajador:[4.6,-58.6,0]}, // quien eres antes de la vocación: no está en la cuadrilla, solo aparece al elegirlo
@@ -36,6 +36,8 @@ const vistaPrevia={
     this.viva=this.cubre=false;$("vista").classList.remove("lista");
     if(this.grupo){this.grupo.removeFromParent();REBO.esc=null;} // la luz que rebota vuelve a leer el lugar donde se juegue
   },
+  // f corre cuando el elegido ya se ve vestido: lo pesado que viene después (los jefes de la intro, 28 MB) no le quita internet a su personaje. Al que entra antes se lo pide introListos
+  alVer(f){if(this.viva)this.luego=f;else f();},
   modo(f){this.fase=f;$("start").dataset.fase=f;},
   // cuerpo de una vocación (o rama): se crea la primera vez que se pide
   cuerpo(id){
@@ -137,6 +139,7 @@ const vistaPrevia={
       renderPost(dt);
     });
     $("vista").classList.add("lista");
+    if(this.luego&&this.K&&this.K.traje===this.K.trajeQ){const f=this.luego;this.luego=null;f();}
   }
 };
 const INI_X=TREN_AN.x,INI_Y=CN_.anden.y; // eje de la vía por donde llega el tren y piso del andén
