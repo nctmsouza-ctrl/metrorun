@@ -11,11 +11,13 @@ const RSC_=CONFIG.rescates,RESC_FASE={espera:0,ola:1,sigue:2,casa:3,adios:4},RES
 const rescNuevo=o=>{const q=RSC_.quienes[o];return{f:0,x:q.x,y:q.y,z:q.z,g:q.giro,de:null,rastro:[],ola:[],nOla:0,t:0,solo:0,miedo:0,calma:0,agacha:false,trato:"",votos:new Map(),votoT:0,...(q.maq?{maq:maqNueva()}:{}),...(q.hernan?{h:herNuevo()}:{})};};
 // on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía
 // r: el rastro de quien ya no está donde dice Rubén (rescates-rastro.js) · g: lo guardado
-const nuevoRescate=g=>({on:MAIPU_REAL_ON,q:Object.fromEntries(Object.keys(RSC_.quienes).map(o=>[o,rescNuevo(o)])),r:nuevosRastros(g)});
+const nuevoRescate=g=>rescRetoma({on:MAIPU_REAL_ON,q:Object.fromEntries(Object.keys(RSC_.quienes).map(o=>[o,rescNuevo(o)])),r:nuevosRastros(g)},g);
 // los jefes que rondan de noche (Tendido, Sudario) no salen por su cuenta mientras Catalina no esté en casa (y, recién llegada, hasta que todos entren con ella) y nadie pase de principiante. Sus cacerías y pruebas no pasan por aquí
 // ni mientras la torre médica está despierta: con su horda y El Ariete basta. El que andaba suelto se va, y esa noche (o esa hora punta) ya no viene otro: recién ganada la torre toca respirar (torreEnVela)
 const torreEnVela=()=>{const t=MISR.torre;return !!t&&(t.fase===1||t.fase===2&&!!t.jefe);};
 const jefesEsperan=()=>{if(torreEnVela())return true;const p=redMundo?redMundo.mis&&redMundo.mis.resc:typeof RESCV!=="undefined"&&RESCV.p;return !!p&&p.on&&(p.q.medica.f!==RESC_FASE.casa||p.q.medica.recien>0)&&!players.some(j=>j.prog.lvl>=RSC_.jefesDesde);};
+const rescSola=q=>q.f===RESC_FASE.sigue&&q.de===null&&(!q.h||q.h.e!==HER_E.brazos); // libre, pero nadie la está llevando: la partida se cerró a medias, o le pidieron esperar
+const rescArriba=p=>{const q=p.q.medica,C=RSC_.quienes.medica;return(q.f===RESC_FASE.adios||rescSola(q))&&Math.hypot(q.x-C.x,q.y-C.y,q.z-C.z)<3;}; // sigue donde la encontraron
 const rescVale=j=>!j.st.pm&&!j.st.inmovil&&j.st.hp>0;
 // dónde hay que estar para hablarle; null si ahora no se puede
 function rescLugar(p,que,o){
@@ -100,7 +102,7 @@ function rescSigue(q,o,dt,js,ev){
   const casa=Math.abs(q.y)<3?Math.hypot(q.x-RESC_PM.x,q.z-RESC_PM.z):Infinity,j=js.find(k=>k.id===q.de);
   const queda=()=>{q.de=null;q.rastro=[];ev.push({t:"queda",o,j});};
   q.agacha=false;
-  const lleva=herVa(q);
+  const lleva=herVa(q);if(lleva&&!j)q.de=null; // se fue de la partida
   if(lleva?q.h.pm:casa<RSC_.llega||casa<RSC_.cerca&&j&&j.st.pm){q.f=RESC_FASE.casa;q.de=null;q.rastro=[];q.recien=RSC_.jefesTras;ev.push({t:"llega",o,j});return;}
   if(lleva&&herEscolta(q,dt,js)||q.de===null)return;
   if(!j||j.st.pm){queda();return;}

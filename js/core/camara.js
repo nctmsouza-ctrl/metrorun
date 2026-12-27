@@ -6,6 +6,13 @@
 function miraMuro(s,dt){if(s.wallTouch&&!s.onGround&&!enRed)s.face+=giroCorto(Math.atan2(s.wallNx,s.wallNz)-s.face)*Math.min(1,12*dt);}
 // mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (suena y respeta la 1.ª persona)
 function animarCuerpo(s,K,dt,inp,pos,propio){
+  const G=reaVa(s,K,dt,pos);if(!G)return cuerpoAnima(s,K,dt,inp,pos,propio);
+  const f=s.face,vx=s.vx,vz=s.vz; // camino al que va a levantar: se le presta el lugar, la rapidez y el giro (personajes-caido.js)
+  s.pface=K.reF??f;s.face=K.reF=G.face;s.vx=G.vx;s.vz=G.vz;
+  cuerpoAnima(s,K,dt,inp,{x:pos.x+G.x,y:pos.y,z:pos.z+G.z},propio);
+  s.face=s.pface=f;s.vx=vx;s.vz=vz;if(!G.on)K.reF=undefined;
+}
+function cuerpoAnima(s,K,dt,inp,pos,propio){
   const hv=Math.hypot(s.vx,s.vz),player=K.player;K.animT+=dt;
   if(propio){s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;} // el de los demás llega desde el servidor
   if(propio)accEquipo(K,true);if(K.cambio&&s.inmovil)accTermina(K);
