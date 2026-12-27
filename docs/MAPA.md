@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 170 KB, 1565 líneas
+## js/config.js — 171 KB, 1567 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -28,7 +28,7 @@ _números de cada modo_
 
 ## js/config-encargos.js — 6 KB, 61 líneas
 
-## js/config-gestos.js — 15 KB, 155 líneas
+## js/config-gestos.js — 15 KB, 157 líneas
 _por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodilla contraria_
 
 ## js/config-gente.js — 4 KB, 63 líneas
@@ -914,9 +914,9 @@ _las piezas que cuelgan se corren con el hueso del que nacen: a cada hueso nuevo
 _¿con ese sexo ("f", "m" o nada: el de siempre) toca el otro cuerpo?_
 `TRAJE_OTRO:6` `TONO_GLSL:18` `matTono:25` `trajePinta:40` `TRAJE_ALTO:46` `trajeAlto:47` `trajeMira:53` `tonoTira:56` `tonoElige:67`
 
-## js/juego/trajes-fisica.js — 12 KB, 130 líneas
+## js/juego/trajes-fisica.js — 13 KB, 139 líneas
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
-`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:45` `trajeViento:48` `trajeFisica:53` `_trajeAire:70` `_trajeUne:87` `_trajeAta:92` `_trajeLargo:108` `_trajeGira:109` `trajeOnda:117` `TRAJE_ONDA_GLSL:124`
+`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:45` `trajeViento:48` `trajeFisica:53` `_trajeAire:70` `_trajeUne:87` `_trajeAta:92` `_trajeDobla:109` `_trajeLargo:117` `_trajeGira:118` `trajeOnda:126` `TRAJE_ONDA_GLSL:133`
 
 ## js/juego/personajes.js — 4 KB, 45 líneas
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
@@ -1091,9 +1091,9 @@ _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
 _d: vida que quitó_
 `DANO:6` `danoBusca:8` `danoSiente:19` `danoAnda:34` `danoCamara:36`
 
-## js/juego/personajes-pelea.js — 4 KB, 43 líneas
-_K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [_
-`PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:24` `peleaPie:39`
+## js/juego/personajes-pelea.js — 4 KB, 47 líneas
+_K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · al: _
+`PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:25` `peleaPie:43`
 
 ## js/juego/personajes-acciones.js — 20 KB, 223 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
@@ -1636,9 +1636,9 @@ _embestida_
 _acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se hincha al inhalar_
 `SUD_PIEL:11` `SUD_MALLAS:12` `SUD_HUESOS:14` `sudarioTrae:22` `sudReparte:33` `sudarioViste:44` `sudarioSuena:62` `sudarioImpacto:82` `sudarioPierde:92` `sudarioAnima:100` `sudNube:111` `SUD_COLOR:122` `sudarioNiebla:123` `sudarioBorra:129` `sudarioCae:132` `sudarioCaidos:138` `sudarioProbar:150`
 
-## js/juego/jefe-sudario-anim.js — 17 KB, 185 líneas
+## js/juego/jefe-sudario-anim.js — 18 KB, 191 líneas
 _m: las dos manos por igual_
-`SUD_N:10` `SUD_T:11` `SUD_POSE:12` `SUD_TRAS:48` `sudGuion:54` `sudMuestra:76` `SUD_PASO:84` `sudApoyos:85` `sudPisa:113` `sudLlega:121` `sudMueve:134`
+`SUD_N:10` `SUD_T:11` `SUD_POSE:12` `SUD_TRAS:52` `sudGuion:58` `sudMuestra:81` `SUD_PASO:89` `sudApoyos:90` `sudPisa:118` `sudLlega:126` `sudMueve:139`
 
 ## js/juego/manos-jefes.js — 15 KB, 156 líneas
 _dir y dorso: hacia dónde caen los dedos y mira el dorso en reposo (los del modelo del cuerpo; s: 1 derecha, -1_
@@ -1660,9 +1660,9 @@ _dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carn
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los escribe el taller en tools_
 `AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:11` `ahogadoTrae:14` `ahogadoViste:23` `ahoBoca2:35` `ahoOye:43` `ahogadoSuena:44` `ahoSalpica:79` `ahogadoImpacto:80` `ahogadoRevienta:88` `ahogadoBorra:94` `ahogadoCae:97` `ahogadoCaidos:102` `AHO_TAPAS:112` `ahogadoTapas:113` `ahogadoProbar:125`
 
-## js/juego/jefe-ahogado-anim.js — 22 KB, 187 líneas
+## js/juego/jefe-ahogado-anim.js — 23 KB, 194 líneas
 _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae derecho, con un vaivén (x, z) de m_
-`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:138` `ahoCola:148` `ahoApoyos:165` `ahoPisa:183`
+`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:145` `ahoCola:155` `ahoApoyos:172` `ahoPisa:190`
 
 ## js/juego/pesadillas-peso.js — 3 KB, 34 líneas
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
