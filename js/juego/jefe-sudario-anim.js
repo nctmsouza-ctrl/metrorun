@@ -31,8 +31,9 @@ const SUD_POSE={};
   D("gAlto",{ca:[0,0.04,0.05],cr:[-0.08,0,0],co:[0,0,0],pe:[0.06,0,0],cu:[-0.2,0,0],cb:[-0.05,0,0],m:[0.75,0.6,-0.4]},"inhala");
   D("gBajo",{ca:[0,0.33,0.06],cr:[-0.5,0,0],co:[-0.35,0,0],pe:[-0.25,0,0],cu:[0.25,0,0],cb:[0.15,0,0],m:[0.7,0.3,0.4],pl:[1,1]},"inhala");
   // lágrimas: se tapa la cara con las dos manos, sacudiéndose, y al soltarlas echa la cabeza atrás
-  D("llora",{ca:[0,0.12,-0.02],cr:[-0.12,0,0],co:[-0.12,0,0],pe:[-0.1,0,0],cu:[-0.35,0,0],cb:[-0.4,0,0.12],m:[0.26,1.46,0.78],pl:[0,0],fa:1,br:0.9},"base");
-  D("llora2",{ca:[0,0.17,0],pe:[-0.16,0,0],cb:[-0.5,0,-0.14],m:[0.24,1.4,0.8]},"llora");
+  D("llora",{ca:[0,0.12,-0.02],cr:[-0.12,0,0],co:[-0.12,0,0],pe:[-0.1,0,0],cu:[-0.35,0,0],cb:[-0.4,0,0.12],m:[0.2,1.22,0.85],pl:[0,0],fa:1,br:0.9},"base");
+  D("llora2",{ca:[0,0.17,0],pe:[-0.16,0,0],cb:[-0.5,0,-0.14],m:[0.18,1.14,0.85]},"llora");
+  D("llora3",{ca:[0,0.32,0.05],cr:[-0.24,0,0],co:[-0.24,0,0],pe:[-0.28,0,0],cu:[-0.4,0,0],cb:[-0.45,0,0.06],m:[0.14,0.9,0.95]},"llora2"); // el último sollozo la dobla entera
   D("lSuelta",{ca:[0,0.02,-0.05],cr:[0.05,0,0],co:[0.12,0,0],pe:[0.35,0,0],cu:[0.35,0,0],cb:[0.45,0,0],m:[0.95,1.3,0.1],pl:[0,0],br:0.5},"llora");
   D("agota",{ca:[0,0.24,0.04],cr:[-0.35,0,0],co:[-0.35,0,0],pe:[-0.4,0,0],cu:[-0.35,0,0],cb:[-0.3,0,0.15],m:[0.5,0.3,0.5],br:0},"base");
   // barrido de dedos: abre los brazos, baja y da la vuelta entera con los dedos a ras de piso
@@ -65,7 +66,7 @@ function sudGuion(a,bajo,llora){
     case"recoge":{const T=SUD.mano.aviso;return[[[0,"base"],[T*0.5,"rArma","f"],[T*0.84,"rArma2"],[T*0.99,"rLanza","g"]],t,0.12];}
     case"arrastra":return[[[0,"rLanza"],[0.12,"rLanza"],[SUD.mano.arrastra,"rTira"]],t,0.06];
     case"traga":return[[[0,"rTira"],[0.35,"traga","f"],[1.2,"traga2"],[2.1,"traga"],[3,"traga2"],[3.6,"traga"]],t,0.08];
-    case"inhala":if(llora){const T=SUD.coro.aviso;return[[[0,"base"],[0.34,"llora","f"],[T*0.5,"llora2"],[T*0.7,"llora"],[T*0.9,"llora2"],[T,G,"g"]],t,0.15];}
+    case"inhala":if(llora){const T=SUD.coro.aviso;return[[[0,"base"],[0.34,"llora","f"],[T*0.42,"llora2"],[T*0.54,"llora"],[T*0.9,"llora3","f"],[T,G,"g"]],t,0.15];}
       return[[[0,"base"],[0.45,"inhala","f"],[SUD.coro.aviso*0.9,"inhala2"],[SUD.coro.aviso,G,"g"]],t,0.15];
     case"grita":return[[[0,G]],t,0.1];
     case"barre":{const T=SUD.dedos.aviso;return[[[0,"base"],[T*0.5,"bAbre","f"],[T*0.97,"bBaja","g"]],t,0.12];}

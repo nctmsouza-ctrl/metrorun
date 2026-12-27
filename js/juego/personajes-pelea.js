@@ -8,9 +8,12 @@ const PLA_=CONFIG.pelea.planta;
 // K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · al: resorte que sigue al arma (1 en la mira, 0 abajo) · c: [giro de la cadera, adelante, baja] de este golpe, alisado
 const firDe=K=>K.fir||(K.fir={w:0,q:1,ap:0,t:9,c:[0,0,0],al:muelle(...PLA_.acompana.resorte),puso:false});
 // dónde va la cadera en este punto del golpe (u de 0 a 1; pega en 0,3): se adelanta al brazo
-function peleaGolpe(Q,u){
-  const C=Q.cp,up=suave(Math.min(1,u/0.13)),ba=suave(clamp((u-0.15)/0.13,0,1)),va=1-0.75*suave(clamp((u-0.55)/0.45,0,1));
-  return [0,1,2].map(i=>lerp(C.alza[i]*up,C.pega[i],ba)*va);
+// k: qué tan pesada es el arma (0 a 1). Con una pesada carga más atrás, después de pegar el cuerpo se sigue hundiendo tras el arma, y se para tarde: primero la cadera y al final los brazos
+const peleaPesa=K=>clamp((ARMAS[K.arma]?.peso||0)/2.7,0,1);
+const peleaCae=(u,k)=>k*suave(clamp((u-0.3)/PLA_.arrastra.dura,0,1)); // cuánto se ha ido el cuerpo tras el arma
+function peleaGolpe(Q,u,k=0){
+  const C=Q.cp,up=suave(Math.min(1,u/0.13)),ba=suave(clamp((u-0.15)/0.13,0,1)),t=PLA_.arrastra,d=0.55+t.tarda*k,va=1-0.75*suave(clamp((u-d)/(1-d),0,1)),x=peleaCae(u,k);
+  return [0,1,2].map(i=>lerp(C.alza[i]*up*(1+t.carga*k),C.pega[i]*(1+x*t.cadera[i]),ba)*va);
 }
 function peleaAnda(s,hv,dt,K){
   const F=firDe(K),I=K.arma&&ARMAS3D.INFO[K.arma],pega=!!I&&I.tipo==="golpe"&&K.golpeK>0,apunta=(s.aimT>0||K.carga)&&!!I&&I.tipo!=="golpe"||K.recargando>0&&hv<2;
@@ -20,7 +23,7 @@ function peleaAnda(s,hv,dt,K){
   va("w",on,on?PLA_.entra:libre?PLA_.sale:16);va("q",1-suave(clamp((hv-0.3)/1.7,0,1)),16);if(F.t<PLA_.queda)va("ap",I&&I.tipo!=="golpe"?1:0,14);
   const meta=apunta?1:0;if(!(F.w>0.02))F.al.x=meta*0.3,F.al.v=0;F.al.x-=meta;muelleAnda(F.al,dt);F.al.x+=meta;
   {const R=PLA_.respira;F.can=clamp((F.can||0)+(pega||hv>6?dt*1.5:-dt/R.baja),0,1);F.re=((F.re||0)+R.ritmo*(1+0.5*F.can)*dt)%(Math.PI*40);} // recién peleado o corrido respira más hondo y más rápido
-  const c=pega&&libre?I.lanzable?lanzaCadera(K):peleaGolpe(K.golpeQ||PEG.derecha,K.golpeK):[0,0,0],k=1-Math.exp(-(pega?42:9)*dt);
+  const c=pega&&libre?I.lanzable?lanzaCadera(K):peleaGolpe(K.golpeQ||PEG.derecha,K.golpeK,peleaPesa(K)):[0,0,0],k=1-Math.exp(-(pega?42:9)*dt);
   for(let i=0;i<3;i++)F.c[i]+=(c[i]-F.c[i])*k;
 }
 function peleaPone(s,K){
