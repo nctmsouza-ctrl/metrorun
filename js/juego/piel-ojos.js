@@ -98,10 +98,23 @@ void ojGente(inout vec3 c,inout float ru,inout vec3 n,vec3 p,vec3 pn,mat3 M,vec3
 // lo que cambia de una persona a otra. Sin id (manos, vocaciones con gafas) no hay ojos: tamaño 0
 function ojosDe(id){const C=CONFIG.ojos.gente[id];if(!C)return null;const c=ojosRgb(C),p=ojosRgb(OJOS_TABLA.piel[id]),l=c.x*0.3+c.y*0.59+c.z*0.11,k=clamp((l-0.2)/0.12,0,1);c.lerp(new THREE.Vector3(l*1.06,l,l*0.92),0.45*k).multiplyScalar(1-0.36*k); // un iris claro es gris con algo de color: a color pleno parecía de vidrio
  return {ojT:OJOS.reloj,ojI:{value:c},ojP:{value:p}};}
+// la cara que se tiene al frente recibe una luz suave de tres cuartos: bajo techo la luz venía toda de atrás y de frente quedaba plana y oscura.
+// Usa la de relleno del jugador (pfill), que en primera persona está apagada: no agrega luces ni materiales
+const CARAL={K:null,d:9,de:null,k:0,v:new THREE.Vector3(),w:new THREE.Vector3(),color:null};
+function caraCerca(K){if(K===CUERPO||!K.head||K.rag||K.duerme)return;const d=K.head.getWorldPosition(CARAL.v).distanceTo(camera.position);if(d<CARAL.d){CARAL.d=d;CARAL.K=K;}}
+function caraLuz(dt){
+  const L=CARAL,C=CONFIG.caras.charla,K=L.K,d=L.d;L.K=null;L.d=9;let q=0;
+  if(K&&FPC.on&&d<C.lejos){camera.getWorldDirection(L.w);K.head.getWorldPosition(L.v);q=_ctxS(0.75,0.92,L.w.dot(L.v.sub(camera.position).normalize()))*_ctxS(C.lejos,C.cerca,d);if(q>0)L.de=K;}
+  if(L.de&&L.de!==K)q=0;L.k=FPC.on?L.k+(q-L.k)*(1-Math.exp(-5*dt)):0; // en tercera persona vuelve de inmediato a la espalda del jugador
+  if(!L.color)L.color={c:pfill.color.clone(),p:pfill.position.clone(),d:pfill.distance};
+  if(q<=0&&L.k<0.01||!L.de){if(!L.puesta)return;L.puesta=false;L.k=0;L.de=null;pfill.color.copy(L.color.c);pfill.position.copy(L.color.p);pfill.distance=L.color.d;return;}
+  L.de.head.getWorldPosition(L.v);L.w.copy(camera.position).sub(L.v).setY(0).normalize();const x=L.w.x,z=L.w.z;L.v.addScaledVector(L.w,C.donde[2]);L.v.x+=z*C.donde[0];L.v.z-=x*C.donde[0];L.v.y+=C.donde[1];
+  L.puesta=true;pluces.updateMatrixWorld();pfill.position.copy(pluces.worldToLocal(L.v));pfill.color.setHex(C.color);pfill.distance=C.alcance;pfill.intensity=C.luz*L.k;
+}
 // antes de dibujar la malla m del cuerpo K le dice a la tarjeta si tiene los ojos cerrados. Después lo borra: Three usa esa matriz para saber dónde cae un disparo
 function ojosMalla(m,K){
   const antes=m.onBeforeRender,luego=m.onAfterRender,s=K.ojS??(K.ojS=Math.random());let c=0,t0=0,sr=0;
-  m.onBeforeRender=function(...a){antes.apply(this,a);const t=performance.now(),q=K.duerme||K.rag&&!K.ragArr?1:0,e=m.bindMatrixInverse.elements;c+=(q-c)*Math.min(1,(t-t0)/180);sr+=((K.sonrie||0)*(1-q)-sr)*Math.min(1,(t-t0)/280);t0=t;if(Math.abs(q-c)<0.01)c=q;
+  m.onBeforeRender=function(...a){antes.apply(this,a);if(a[2]===camera)caraCerca(K);const t=performance.now(),q=K.duerme||K.rag&&!K.ragArr?1:0,e=m.bindMatrixInverse.elements;c+=(q-c)*Math.min(1,(t-t0)/180);sr+=((K.sonrie||0)*(1-q)-sr)*Math.min(1,(t-t0)/280);t0=t;if(Math.abs(q-c)<0.01)c=q;
     e[3]=c;e[7]=s;e[11]=(introCine()?0:1)+2*Math.round(clamp(sr,0,1)*20);const h=K.habla;if(h&&h.a>0.004)e[15]=1+Math.round(clamp(h.a,0,1)*63)+0.01+0.49*(1+clamp(h.r,-1,1));};
   m.onAfterRender=function(...a){luego.apply(this,a);const e=m.bindMatrixInverse.elements;e[3]=e[7]=e[11]=0;e[15]=1;};
 }

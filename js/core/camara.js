@@ -147,7 +147,7 @@ function updCamera(dt,inp){
   let targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt)+CARR.tira*(1-camInt);if(cam.tope)targetDist=Math.min(targetDist,cam.tope); // tope: más cerca, mientras alguien lo pida (torre-cortina-vista.js)
   cam.dist+=(lerp(targetDist,Math.min(targetDist,2.3),AR.ap)-cam.dist)*Math.min(1,(AR.ap>0?12:5.5)*dt);
   if(typeof pglow!=="undefined"){pglow.intensity=player.visible&&!FPC.on?lerp(0.12,0.26,luzInt):0;pglow.distance=lerp(8,8.5,luzInt);}
-  if(typeof pfill!=="undefined"){pfill.intensity=player.visible&&!FPC.on?lerp(0.16,CONFIG.mundo.rellenoCuerpo,luzInt):0;}
+  if(typeof pfill!=="undefined"){pfill.intensity=player.visible&&!FPC.on?lerp(0.16,CONFIG.mundo.rellenoCuerpo,luzInt):0;caraLuz(dt);}
   const cp=Math.cos(cam.pitch),dx=Math.sin(cam.yaw)*cp,dy=Math.sin(cam.pitch),dz=Math.cos(cam.yaw)*cp;
   const O=FP?Object.assign(_orb,{x:dx,y:dy,z:dz,d:cam.dist}):orbita(dx,dy,dz);let dist=O.d; // O: hacia dónde y a cuánto del jugador va la cámara
   // una sola consulta a la grilla para todo el tramo jugador→cámara (antes: 24 pointInBox por cuadro); mismos 24 puntos de muestra
