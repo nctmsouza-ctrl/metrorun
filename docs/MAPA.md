@@ -1673,9 +1673,9 @@ _la boca: un tubo grande con su collar apernado y, adentro, negro_
 _lo que ha oído, de 0 a 1: cuánto gira la cabeza (jefe-ahogado-vista.js)_
 `AGU_:13` `AGU_NOMBRES:20` `aguaCinta:21` `aguaFila:26` `TONO:30` `aguaDibujos:43` `aguaArma:54` `aguaLlave:68` `aguaCasa:80` `aguaSuceso:102` `updAgua:113`
 
-## js/juego/rescates-vista.js — 7 KB, 106 líneas
+## js/juego/rescates-vista.js — 7 KB, 107 líneas
 _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, _
-`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:59` `updRescates:67` `rescMapa:94`
+`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:59` `updRescates:68` `rescMapa:95`
 
 ## js/juego/rescates-maquinas-vista.js — 8 KB, 89 líneas
 _la hoja de la cámara: panel blanco con su manilla, colgada del riel por fuera_
