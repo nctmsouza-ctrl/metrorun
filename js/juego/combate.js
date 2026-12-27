@@ -57,7 +57,7 @@ function elegirObjetivo(e){
   const peso=(j,d)=>e.jx==="horapunta"&&players.length>1?jefPeso(e,j,d):d*(j===e.obj?(CC_.cambioObjetivo||0.7):1); // la jefa mira también quién le hace más daño (jefe-fases.js)
   let best=null,bestK=Infinity;
   for(const j of players){
-    const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z)),fuera=jugadorOculto(j),seen=!fuera&&d<=(e.vision||24)*(e.pes&&trajeCon(j,"velo")?TAL_.trajes.velo.ve:1)&&veA(e,d,j.st);
+    const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z)),fuera=jugadorOculto(j),seen=!fuera&&d<=(e.vision||24)*(e.pes&&trajeCon(j,"velo")?TAL_.trajes.velo.ve:1)&&(veA(e,d,j.st)||jefSabe(e,j));
     const k=peso(j,d)+(fuera?2e6:seen?0:1e6);
     if(k<bestK){bestK=k;best=j;OBJ.d=d;OBJ.fuera=fuera;OBJ.seen=seen;}
   }
