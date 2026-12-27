@@ -37,6 +37,8 @@ function correaGeo(K,id){
     let a=cerca(H,A),z=cerca(H,B);const t=correaTramo(H,a,z,N1),r=correaTramo(H,z,a,N2);
     return t.reduce((n,p)=>n+p[1],0)/N1<r.reduce((n,p)=>n+p[1],0)/N2?[...t,...r]:[...correaTramo([...H].reverse(),H.length-1-a,H.length-1-z,N1),...correaTramo([...H].reverse(),H.length-1-z,H.length-1-a,N2)];};
   const suelta=vuelta(correaRodea(C)),puesta=vuelta(correaRodea([...C,A,B]));
+  { // donde va en el aire, entre la ropa y el arma, se comba con su peso: derecha parecía una varilla
+    const aire=puesta.map((p,i)=>i<N1&&!C.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<0.03));for(let i=0;i<N1;i++){if(!aire[i])continue;let j=i;while(j<N1&&aire[j])j++;const a=puesta[Math.max(0,i-1)],b=puesta[Math.min(N1-1,j)],L=Math.hypot(a[0]-b[0],a[1]-b[1])*COR_.cae*4;for(let k=i;k<j;k++){const t=(k-i+1)/(j-i+1);puesta[k][0]-=L*t*(1-t);}i=j;}}
   // cinta: a lo ancho, tres hileras; la del medio algo más afuera
   const n=COR_N,pos=(L,an)=>{const o=new Float32Array((n+1)*9);for(let i=0;i<=n;i++){const p=L[i%n],q=L[(i+1)%n],r=L[(i+n-1)%n];let tx=q[0]-r[0],tz=q[1]-r[1];const v=Math.hypot(tx,tz)||1;tx/=v;tz/=v;let nl=tz,nz=-tx;if(nl*(p[0]-0)+nz*(p[1]-O[2])<0){nl=-nl;nz=-nz;}
       for(let j=0;j<3;j++){const f=(j-1)*COR_.ancho*0.5*an(i%n),e2=COR_.alto+(j===1?0.0015:0),l=p[0]+nl*e2,dd=d+f;o.set([O[0]+l*s+dd*k,O[1]+l*k-dd*s,p[1]+nz*e2],(i*3+j)*3);}}return o;};

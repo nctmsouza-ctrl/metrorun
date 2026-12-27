@@ -1098,13 +1098,13 @@ _cómo pegó (corta, tira, aplasta, levanta, grito o empuja), por lo que estaba 
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · al: _
 `PLA_:7` `peleaGolpe:14` `peleaAnda:18` `peleaPone:30` `peleaPie:52` `peleaPivota:59`
 
-## js/juego/personajes-acciones.js — 20 KB, 223 líneas
+## js/juego/personajes-acciones.js — 20 KB, 225 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
-`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaGuarda:55` `armaSaca:57` `accCuelga:59` `accEquipo:70` `armaCambia:78` `accTermina:85` `_accEnPecho:89` `_accCambio:95` `_accBrazoA:103` `accSostiene:111` `accionManos:119` `accionAnda:142` `accRecarga:172` `accionPone:175` `_aireEn:193` `airePose:199` `impulsoPose:212` `impulsoBaja:219`
+`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaGuarda:55` `armaSaca:57` `accCuelga:59` `accEquipo:70` `armaCambia:78` `accTermina:85` `_accEnPecho:89` `_accCambio:95` `_accBrazoA:103` `accSostiene:111` `accionManos:119` `accionAnda:142` `accRecarga:174` `accionPone:177` `_aireEn:195` `airePose:201` `impulsoPose:214` `impulsoBaja:221`
 
-## js/juego/personajes-correa.js — 8 KB, 78 líneas
+## js/juego/personajes-correa.js — 8 KB, 80 líneas
 _contorno de afuera de unos puntos [a, b, ...], en orden_
-`COR_:7` `correaRodea:9` `correaTramo:14` `correaGeo:21` `correaMat:53` `correaPone:62`
+`COR_:7` `correaRodea:9` `correaTramo:14` `correaGeo:21` `correaMat:55` `correaPone:64`
 
 ## js/juego/personajes-fierro.js — 3 KB, 36 líneas
 _rodilla, media canilla, tobillo y punta del pie izquierdo, en el marco de la cadera_
@@ -1142,9 +1142,9 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
-## js/juego/personajes-escala.js — 10 KB, 100 líneas
+## js/juego/personajes-escala.js — 11 KB, 110 líneas
 _la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuer_
-`ESC_:7` `escalaDe:9` `escalaPaso:14` `escalaPose:19` `escalaPierna:32` `escalaPone:40` `cuerpoFoto:62` `cuerpoDesde:66` `alzaAnda:73` `alzaPose:80` `alzaPone:86`
+`ESC_:7` `escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `cuerpoFoto:72` `cuerpoDesde:76` `alzaAnda:83` `alzaPose:90` `alzaPone:96`
 
 ## js/juego/efectos-tiro.js — 8 KB, 92 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_

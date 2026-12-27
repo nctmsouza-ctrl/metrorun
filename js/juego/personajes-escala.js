@@ -9,6 +9,9 @@ const ESC_=CONFIG.acciones.escala,ALZ_=CONFIG.acciones.alza,_esV=Array.from({len
 function escalaDe(s){
   let m=null,d0=2.5;TREPAS.forEach((T,n)=>{const q=T.q,D=trepaDe(q),d=Math.hypot(s.x-q.x,s.z-q.z);if(d<d0){d0=d;const P=ESC_.peldanos[n]||ESC_.peldanos[0];m={n:Math.floor((T.techo+P.sobra-P.y0)/P.paso),g:D.g,fx:D.fx,fz:D.fz,x:q.x+D.fx*P.lejos,z:q.z+D.fz*P.lejos,P};}});return m;
 }
+// toma la escala con la izquierda mientras la derecha guarda el arma en su lugar; antes el arma saltaba a la espalda. Reusa el cambio de arma (personajes-acciones.js)
+function escalaGuarda(K){if(K.cambio){if(K.cambio.a===K.arma)K.cambio=null;else accTermina(K);}armaGuarda(K);if(K.cambio){K.cambio.escala=true;K.cambio.v=ESC_.guarda;}}
+const escalaGuardando=K=>!!K.cambio&&!!K.cambio.escala&&K.cambio.t<ACC_.cambio.guarda;
 /* un miembro. alto: altura media de su peldaño sobre los pies del cuerpo · o: 0 o 1, qué peldaños le tocan (uno por medio).
    Devuelve la altura (mundo) y cuánto está en el aire (0 a 1). Al subir el cuerpo dos peldaños, el miembro se queda en el suyo la mitad del camino */
 function escalaPaso(y,alto,o,P,N){
@@ -21,6 +24,7 @@ function escalaPose(s,K,TJ){
   const f=s.trF|0,borde=f===3||f===4,sube=borde?ESC_.borde:null;
   Object.assign(TJ,{shLX:2.2+0.4*c,shRX:2.2-0.4*c,elL:0.7,elR:0.7,shLZ:-0.15,shRZ:0.15,thLX:0.75-0.35*c,knL:1.3-0.4*c,thRX:0.75+0.35*c,knR:1.3+0.4*c,
     hipsRZ:0.07*c,hipsRY:0.08*c,chRY:-0.16*c,chRZ:-0.06*c,spRX:-0.06,chRX:-0.05,hdRX:0.28,hdRY:0.1*c,hair:-0.1});
+  if(escalaGuardando(K)){TJ.shRX=ESC_.porta[0];TJ.elR=ESC_.porta[1];} // con el arma en la mano, la derecha no sube al peldaño: la llevaba sobre la cabeza
   if(sube){ // pasa el borde: empuja con los dos brazos, sube una pierna, después la otra, y estira para pisar
     const t=E.t=f===3?Math.min(1,s.trU||E.t+0.03):1-(s.trU||0),n=["thLX","knL","thRX","knR","spRX","chRX","shLX","elL","shRX","elR","hdRX"];
     let i=0;while(i<sube.length-2&&t>sube[i+1][0])i++;const A=sube[i],B=sube[i+1],k=suave(clamp((t-A[0])/(B[0]-A[0]),0,1)),w=suave(Math.min(t/0.12,1));
@@ -40,6 +44,8 @@ function escalaPierna(K,L,l,W,yaw,w){
 function escalaPone(s,K,dt){
   const E=K.esc;if(!E)return;const M=s.trepa!=null?escalaDe(s):null,mio=K===CUERPO&&FPC.on;
   const cerca=M?Math.abs((s.x-M.x)*M.fx+(s.z-M.z)*M.fz):9,f=s.trF|0,pies=M&&cerca<0.5&&(f===2||f===1||f===4&&E.t<0.4||f===3&&E.t<0.3),ok=M&&cerca<0.8&&(f===2||f===1||f===4&&E.t<0.7||f===3&&E.t<0.5); // las manos toman antes y sueltan después que los pies
+  if(escalaGuardando(K)){E.d=0;const b=E.br||(E.br={p:new THREE.Vector3(),q:new THREE.Quaternion()}),R=K.armR.wr;R.updateWorldMatrix(true,false);K.chest.worldToLocal(R.getWorldPosition(b.p));R.getWorldQuaternion(b.q).premultiply(K.chest.getWorldQuaternion(_esQ[4]).invert());} // dónde va la mano que guarda el arma, en el marco del pecho
+  else{E.d=Math.min(1,(E.d??1)+dt/ESC_.llega);if(E.br&&E.d>=1)E.br=null;} // la derecha toma el peldaño después, desde donde quedó
   E.w=clamp(E.w+(ok?dt:-dt)/ESC_.toma,0,1);E.wp=clamp((E.wp||0)+(pies?dt:-dt)/ESC_.toma,0,1);
   if(s.trepa==null){K.esc=null;return;}
   const w=suave(E.w);if(!w||!M||mio)return;
@@ -51,8 +57,12 @@ function escalaPone(s,K,dt){
     const o=l<0?0:1,L=l<0?K.legL:K.legR,F=escalaPaso(s.y,ESC_.pie,o,P,M.n),A=escalaPaso(s.y,ESC_.mano,o,P,M.n),fin=(X)=>{if(X.t>0&&q>0){const r=P.y0+P.paso*(2*Math.round((X.y-P.y0)/P.paso/2-o/2)+o);X.y=lerp(X.y,r,q);X.aire*=1-q;}};fin(F);fin(A);
     const by=Math.max(F.y+ESC_.suela,p.y+0.09),bd=-ESC_.punta-0.13*F.aire;escalaPierna(K,L,l,_esV[5].set(M.x+M.fx*bd+rx*l*ESC_.ancho[1],by+0.05*F.aire,M.z+M.fz*bd+rz*l*ESC_.ancho[1]),M.g,suave(E.wp));
     const fd=_esV[1].set(M.fx*0.5,0.87,M.fz*0.5),qm=ragMarco(_esQ[3],_esV[2].copy(fd).negate(),_esV[3].set(-l*M.fx,0,-l*M.fz)),hd=-ESC_.palma-0.09*A.aire; // dedos arriba, palma al peldaño
-    tirAlcanza(K,l,_esV[6].set(M.x+M.fx*hd+rx*l*ESC_.ancho[0],A.y-ESC_.muneca,M.z+M.fz*hd+rz*l*ESC_.ancho[0]),qm,[0.75,-0.6,0.25],w);
-    MANOS.pide(K,l,A.aire>0.25?"abierta":"rollo",w);
+    const mu=_esV[6].set(M.x+M.fx*hd+rx*l*ESC_.ancho[0],A.y-ESC_.muneca,M.z+M.fz*hd+rz*l*ESC_.ancho[0]),codo=[0.75,-0.6,0.25];
+    if(l>0&&E.br){if(E.d<=0)continue;const e=suave(E.d),C=ESC_.rodea,S=_acPolo.principal; // de la espalda al peldaño, la mano rodea el costado
+      K.chest.worldToLocal(mu);_esV[4].copy(E.br.p).multiplyScalar((1-e)*(1-e)).addScaledVector(_esV[3].set(...C),2*e*(1-e)).addScaledVector(mu,e*e);K.chest.localToWorld(mu.copy(_esV[4]));
+      qm.slerp(_esQ[4].copy(E.br.q).premultiply(K.chest.getWorldQuaternion(_esQ[0])),1-e);codo.forEach((v,i)=>codo[i]=lerp(S.getComponent(i),v,e));}
+    tirAlcanza(K,l,mu,qm,codo,w);
+    MANOS.pide(K,l,A.aire>0.25||l>0&&E.d<0.6?"abierta":"rollo",w);
   }
 }
 
