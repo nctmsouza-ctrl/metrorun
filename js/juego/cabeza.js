@@ -190,7 +190,7 @@ float cabL(vec2 u){return dot(textureLod(cabT,u,1.).rgb,vec3(.35,.5,.15));}
 vec2 cabG(vec2 u){vec2 e=1./cabS;float x=cabL(u+e*vec2(1.,.333))-cabL(u-e*vec2(1.,.333)),y=cabL(u+e*vec2(-.333,1.))-cabL(u-e*vec2(-.333,1.));return cabS*.45*vec2(x-.333*y,y+.333*x);}
 // piel de foto pasada al tono de la persona, con el relieve de sus propios poros y arrugas
 void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){
- vec3 t=cabTx/cabM;float l=dot(t,vec3(.35,.5,.15));t=mix(t,vec3(.92,.85,.84)*(.94+.12*caN(caP.xy*900.)),smoothstep(.15,.6,caPl)*smoothstep(1.02,.8,l));vec3 p=caP.xyz; // párpado cerrado: la foto trae ahí el ojo abierto
+ vec3 t=cabTx/cabM;float l=dot(t,vec3(.35,.5,.15));float pc=smoothstep(.1,.55,caPl);t=mix(t,vec3(.90,.83,.81)*(1.-.10*smoothstep(.55,1.,caPl)),pc);vec3 p=caP.xyz; // párpado cerrado: la foto trae ahí el ojo abierto
  float cu=smoothstep(1.352,1.325,p.y);t=mix(t,vec3(1.),cu*.85);
  float pe=smoothstep(1.525,1.555,p.y+.55*max(0.,.055-p.z)*smoothstep(1.42,1.57,p.y))*smoothstep(1.,.72,l);c=ojP*t;c=mix(c,cabH*(.55+.6*l),pe*.8); // raíces del color de su pelo
  if(caRz<.026){vec2 q=vec2(atan(p.x,max(p.z,.001))*.085,p.y);float oj=step(0.,p.z)*smoothstep(.064,.034,abs(p.x))*smoothstep(1.538,1.505,p.y)+smoothstep(.070,.077,abs(p.x))*smoothstep(1.505,1.485,p.y),ra=caRz+.004*(caN(q*300.)-.5)+.026*oj;
@@ -200,7 +200,7 @@ void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){
  {float o=clamp(caRz-1.,0.,1.);c*=1.-.62*o;trE*=1.-.9*o;cabPe*=1.-o;} // donde se juntan los labios casi no entra luz
  vec2 dx=cabDx,dy=cabDy;float de=1.-smoothstep(.0008,.004,max(length(dx),length(dy)));
  if(de>0.){vec3 sx=cabSx,sy=cabSy,r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec2 g=cabG(caF);
-  vec3 G=sign(d)*(dot(g,dx)*r1+dot(g,dy)*r2)*_RF_*de*(1.-cu);vec3 nu=abs(d)*n-G;float l2=dot(nu,nu);if(l2>1e-30)n=nu*inversesqrt(l2);}
+  vec3 G=sign(d)*(dot(g,dx)*r1+dot(g,dy)*r2)*_RF_*de*(1.-cu)*(1.-pc);vec3 nu=abs(d)*n-G;float l2=dot(nu,nu);if(l2>1e-30)n=nu*inversesqrt(l2);}
 }
 // globo: caP.xyz es la dirección desde su centro (derecha, arriba, adelante)
 void cabOjo(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
