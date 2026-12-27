@@ -1183,9 +1183,9 @@ _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si
 _t: de dónde a dónde va, a lo largo de la puerta (m) · paso: el vano por donde se camina · agarra: dónde cuelga_
 `CTN_:7` `CTN_Q:9` `ctnLugar:17` `ctnFrente:22` `ctnOcupado:25` `ctnCajas:30` `ctnPerro:39` `ctnTrabaja:45` `ctnSuelta:65`
 
-## js/juego/avanzadas.js — 21 KB, 312 líneas
+## js/juego/avanzadas.js — 22 KB, 321 líneas
 _pisos de la torre: MT viene de js/mundo/maipu-pajaritos-mision.js_
-`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzCaja:34` `avzDespertar:35` `avanzadaUsar:38` `avanzadaSuelta:85` `avzTermina:92` `avzDesenchufa:117` `avzAscCaja:130` `avzAscPaso:134` `avzOla:149` `avzRuta:165` `avzGuiar:176` `avanzadaPaso:191` `LUZ_:237` `avzVoto:240` `votoGana:247` `avzCuenta:253` `avzVotoPaso:258` `avzCasa:260` `avzRuido:268` `avzLlama:280` `avzJefe:281` `avanzadaCalmar:290` `avanzadaEncender:300` `avanzadaSegura:307`
+`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `trabajoTomado:27` `trabajosCorta:29` `avzBateria:32` `avzCaja:38` `avzDespertar:39` `avanzadaUsar:42` `avanzadaSuelta:93` `avzTermina:100` `avzDesenchufa:125` `avzAscCaja:138` `avzAscPaso:142` `avzOla:157` `avzRuta:173` `avzGuiar:184` `avanzadaPaso:199` `LUZ_:245` `avzVoto:248` `votoGana:255` `avzCuenta:261` `avzVotoPaso:266` `avzCasa:268` `avzRuido:276` `avzLlama:288` `avzJefe:289` `avanzadaCalmar:298` `avanzadaEncender:309` `avanzadaSegura:316`
 
 ## js/juego/jefe-fases.js — 6 KB, 92 líneas
 _en qué fase va según su vida: 1, 2 o 3_
@@ -1375,9 +1375,9 @@ _el que pide o ahora; null si no está en PM-01 o ya no le falta nada_
 _el número en CAJAS del n-ésimo; prev: el anterior, para que no quede al lado_
 `DAT_:7` `datoLugares:11` `datoElige:18` `datoCual:24` `datoPaso:32`
 
-## js/juego/tablero.js — 17 KB, 130 líneas
+## js/juego/tablero.js — 17 KB, 132 líneas
 _aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista_
-`TAB_:7` `tabTorre:12` `tabConductor:21` `tabRescate:32` `TAB_ZONA:40` `tabZona:41` `tabEncargo:53` `tabEstanque:58` `tabLinea:65` `tabFiltro:75` `tabSenal:86` `tabCaceria:96` `tabPend:104` `tableroUsar:123`
+`TAB_:7` `tabTorre:12` `tabConductor:23` `tabRescate:34` `TAB_ZONA:42` `tabZona:43` `tabEncargo:55` `tabEstanque:60` `tabLinea:67` `tabFiltro:77` `tabSenal:88` `tabCaceria:98` `tabPend:106` `tableroUsar:125`
 
 ## js/juego/intro.js — 10 KB, 114 líneas
 _g: lo guardado_
@@ -1443,9 +1443,9 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:95` `redAparicion:99` `redHuella:108`
 
-## js/core/red-misiones.js — 13 KB, 171 líneas
+## js/core/red-misiones.js — 13 KB, 170 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
-`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:66` `misionXP:100` `redPasoMisiones:106` `misionesFoto:148` `misionesVer:165`
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:66` `misionXP:100` `redPasoMisiones:106` `misionesFoto:147` `misionesVer:164`
 
 ## js/juego/dialogos.js — 14 KB, 202 líneas
 _en el refugio de un aliado el aire es limpio (aire.js)_
@@ -1580,9 +1580,9 @@ _una línea de la lista: qué cuesta (del alijo) y qué hace_
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
 `MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:41` `mjDibuja:58` `updMinijuego:70` `LINT:80` `linternaCambia:84` `updLinterna:86`
 
-## js/juego/avanzadas-vista.js — 23 KB, 296 líneas
+## js/juego/avanzadas-vista.js — 23 KB, 297 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
-`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:58` `avzPisosFaltan:66` `avzBitacora:68` `avzBotiquin:72` `avzPremio:77` `avzHueco:113` `avzTrepa:124` `avzMalla:130` `GEO:138` `avzPintar:173` `avzZumbido:204` `avzPanel:210` `avanzadasMinimapa:222` `avzGolpe:237` `avzContar:240` `avzTextoGanada:274` `updAvanzadas:281`
+`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:58` `avzFaltan:66` `avzBitacora:68` `avzBotiquin:72` `avzPremio:77` `avzHueco:113` `avzTrepa:124` `avzMalla:130` `GEO:138` `avzPintar:173` `avzZumbido:204` `avzPanel:210` `avanzadasMinimapa:222` `avzGolpe:237` `avzContar:240` `avzTextoGanada:275` `updAvanzadas:282`
 
 ## js/juego/luz-vista.js — 7 KB, 102 líneas
 _lo que pasó con la luz (lo llama avzContar). Devuelve true si hay que guardar_

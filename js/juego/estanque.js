@@ -91,7 +91,7 @@ const eqVivo=j=>j.st.hp>0&&!j.st.inmovil;
 /* ---- usar: devuelve null si empezó un minijuego, la lista de lo que pasó, o el motivo por el que no se puede ---- */
 function estanqueUsar(e,j,que,dato){
   if(e.trabajos.has(j.id))return"ocupado";
-  const juego=(tipo)=>{if([...e.trabajos.values()].some(w=>w.que===que))return"alguien";e.trabajos.set(j.id,{que,juego:nuevoJuego(tipo,j.prog.voc,0),x:j.st.x,y:j.st.y,z:j.st.z});return null;};
+  const juego=(tipo)=>{if(trabajoTomado(e.trabajos,players,w=>w.que===que))return"alguien";e.trabajos.set(j.id,{que,juego:nuevoJuego(tipo,j.prog.voc,0),x:j.st.x,y:j.st.y,z:j.st.z});return null;};
   if(que==="compuertaA"||que==="compuertaB"){
     if(estanqueCorre(e))return"reventada";
     const n=e.nivel+(que==="compuertaA"?1:-1);
@@ -150,7 +150,7 @@ function estanquePaso(e,dt,js=players,flota=true){
   if(flota)estanqueFlota(e,dt);
   for(const [id,w] of e.trabajos){
     const j=js.find(k=>k.id===id);
-    if(!j||j.ausente||!eqVivo(j)||Math.hypot(j.st.x-w.x,j.st.z-w.z)>1.6||Math.abs(j.st.y-w.y)>1.5){e.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}
+    if(!j||!eqVivo(j)||Math.hypot(j.st.x-w.x,j.st.z-w.z)>1.6||Math.abs(j.st.y-w.y)>1.5){e.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}
     mjPaso(w.juego,dt);
     if(!w.juego.fin)continue;
     e.trabajos.delete(id);

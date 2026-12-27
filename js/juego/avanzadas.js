@@ -23,6 +23,8 @@ const avanzadaGuardada=a=>({fase:a.fase===2?2:0,hechos:a.hechos,autores:a.autore
 const avzHechos=(a,L)=>L.filter(q=>a.hechos[q.id]).length;
 const avzLista=a=>{const C=AVZ_[a.id];return avzHechos(a,C.fusibles)===C.fusibles.length&&avzHechos(a,C.baterias)===C.baterias.length;};
 const avzRotos=a=>a.accesos.filter(c=>c.vida<=0).length;
+// ¿alguien ya lo está haciendo? Al que se le cortó la conexión se le guarda por si vuelve, salvo que otro lo quiera hacer
+function trabajoTomado(T,js,cual){for(const [id,w] of [...T])if(cual(w)){if(!js.find(k=>k.id===id)?.ausente)return true;T.delete(id);}return false;}
 // lo que alguien estaba haciendo dejó de servir: se le avisa, para que no siga con el minijuego en la pantalla. También en la Cámara de Bombeo
 function trabajosCorta(T,js,ev,cual=()=>true){for(const [id,w] of [...T])if(cual(w)){T.delete(id);const j=ev&&js.find(k=>k.id===id);if(j)ev.push({t:"corta",j});}}
 const avzVivo=j=>j.st.hp>0&&!j.st.inmovil;
@@ -77,18 +79,21 @@ function avanzadaUsar(a,j,tipo,id,js=players){
     a.trabajos.set(j.id,{tipo,id,cor:id,juego:juego&&nuevoJuego(juego,j.prog.voc,0),y:j.st.y,...ctnLugar(id,j.st)});ctnFrente(a.trabajos.get(j.id),a.accesos.find(k=>k.q.id===id).baja);
     return juego?null:[{t:"levanta",j}];
   }
-  if(tipo!=="tablero"&&[...a.trabajos.values()].some(w=>w.tipo===tipo&&w.id===id))return"alguien"; // el mismo fusible o la palanca: con uno basta, y el error del segundo no puede dar un chispazo después
+  if(tipo!=="tablero"&&trabajoTomado(a.trabajos,js,w=>w.tipo===tipo&&w.id===id))return"alguien"; // el mismo fusible o la palanca: con uno basta, y el error del segundo no puede dar un chispazo después
   a.trabajos.set(j.id,{tipo,id,juego:nuevoJuego(juego,j.prog.voc,tipo==="palanca"?C.palanca:0),x:j.st.x,y:j.st.y,z:j.st.z});
   return null;
 }
 // una tecla del minijuego (0 a 7). Lo que resulte lo cuenta el paso siguiente
 const avanzadaTecla=(a,j,k)=>{const w=a.trabajos.get(j.id);return w&&w.juego?mjTecla(w.juego,k):null;};
+const avzEnTorre=(C,p)=>Math.abs(p.x-C.x)<C.ancho/2&&Math.abs(p.z-C.z)<C.fondo/2;
+// cómo se le dice al lugar de una batería: "el piso 5", "la planta baja", "la azotea" o "la calle"
+const avzLugar=(C,p)=>!avzEnTorre(C,p)?"la calle":!p.piso?"la planta baja":p.piso>=MT.NF?"la azotea":"el piso "+p.piso;
 const avzBateriaEn=s=>({x:s.x,y:s.y,z:s.z});
-// deja en el suelo la batería que lleva, en el último suelo firme de la calle que pisó (a.va): si la suelta en PM-01 o se va de la partida, queda en la entrada o donde iba
+// deja en el suelo la batería que lleva, en el último suelo firme de la calle que pisó (a.va; el pozo de la Cámara de Bombeo no cuenta: se llena de agua): si la suelta en PM-01 o se va de la partida, queda en la entrada o donde iba
 function avanzadaSuelta(a,j){
   const id=a.cargas.get(j.id),s=a.va[j.id];if(!id)return false;
   a.cargas.delete(j.id);delete a.va[j.id];if(!s)return true;
-  const C=AVZ_[a.id],piso=avzPiso(s.y),adentro=Math.abs(s.x-C.x)<C.ancho/2&&Math.abs(s.z-C.z)<C.fondo/2;
+  const C=AVZ_[a.id],piso=avzPiso(s.y),adentro=avzEnTorre(C,s);
   if(adentro||!piso)a.sueltas[id]={piso,x:s.x,y:s.y,z:s.z}; // en otro techo no queda: vuelve a su escondite
   return true;
 }
@@ -196,7 +201,7 @@ function avanzadaPaso(a,dt,js=players){
   if(a.fase===2){avzJefe(a,ev);if(!a.vencido&&(a.acum+=dt)>0.25){a.acum=0;if(js.some(j=>avzVivo(j)&&!j.st.pm&&Math.hypot(j.st.x-C.x,j.st.z-C.z)<C.radio))avzGuiar(a);}avzVotoPaso(a,dt,js,ev);avzCasa(a,js,ev);return ev;}
   for(const [id,w] of a.trabajos){
     const j=js.find(k=>k.id===id);
-    if(!j||j.ausente||!avzVivo(j)||Math.abs(j.st.y-w.y)>1.5||Math.hypot(j.st.x-w.x,j.st.z-w.z)>(w.cor?4.5:1.6)){a.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}
+    if(!j||!avzVivo(j)||Math.abs(j.st.y-w.y)>1.5||Math.hypot(j.st.x-w.x,j.st.z-w.z)>(w.cor?4.5:1.6)){a.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}
     let fin;
     if(w.cor){
       const c=a.accesos.find(k=>k.q.id===w.id);fin=ctnTrabaja(c,j,w,dt);
@@ -208,7 +213,7 @@ function avanzadaPaso(a,dt,js=players){
     if(fin==="gana")avzTermina(a,j,w,js,ev);
     else{ev.push({t:"falla",j,tipo:w.tipo});avzDespertar(a,ev);a.ola-=C.fallaOla;} // el chispazo se oye: vienen antes
   }
-  for(const id of [...a.cargas.keys()]){const j=js.find(k=>k.id===id);if(!j||j.ausente||!avzVivo(j))avanzadaSuelta(a,{id});else if(!j.st.pm&&j.st.onGround&&j.st.trepa==null)a.va[id]=avzBateriaEn(j.st);}
+  for(const id of [...a.cargas.keys()]){const j=js.find(k=>k.id===id);if(!j||j.ausente||!avzVivo(j))avanzadaSuelta(a,{id});else if(!j.st.pm&&j.st.onGround&&j.st.trepa==null&&!(j.st.y<-1&&enPozo(j.st.x,j.st.z)))a.va[id]=avzBateriaEn(j.st);}
   if(a.fase!==1)return ev;
   avzJefe(a,ev);
   const vivos=js.filter(j=>avzVivo(j)&&!j.st.pm);
