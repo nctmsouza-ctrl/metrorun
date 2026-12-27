@@ -73,6 +73,7 @@ const CICLO=(function(){
     parejaDe(ci,adentro,ambL,hemiL);
     tmp.copy(LUNA).lerp(SOL_DIA,E.dia).lerp(SOL_TARDE,E.alto>-0.04?E.tarde:0);sunL.color.copy(tmp);
     sunL.intensity=lerp(sunL.intensity,L.solDia*(1-ciS+(ciS<ci?0:adentro))+0.1*ciS,E.dia)*lerp(E.fuerza,1,ciS);
+    if(typeof NUBES!=="undefined"){const N=C.nubes,s=performance.now()/1000;NUBES.u[0]=N.viento[0]*s;NUBES.u[1]=N.viento[1]*s;NUBES.u[2]=N.tapa*E.dia;}
     // la sombra se mueve a saltos de 1°: moviéndola en cada cuadro, sus bordes hierven
     const paso=Math.PI/180,az=Math.round(Math.atan2(E.sombra[2],E.sombra[0])/paso)*paso,el=Math.round(Math.asin(E.sombra[1])/paso)*paso;
     LUZ_DIR.set(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)).multiplyScalar(80);

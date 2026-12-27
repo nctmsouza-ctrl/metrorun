@@ -88,6 +88,8 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     escalaPose(s,K,TJ); // personajes-escala.js
   }else if(habVuela(s)){
     habCuelgaPose(s,K,TJ); // habilidades-gesto.js
+  }else if(presoVa(K)){
+    presoPose(s,K,TJ); // personajes-preso.js
   }else if(s.flipT>0){
     voltereta(s,TJ); // personajes-desliza.js
   }else if(s.sliding){
@@ -278,7 +280,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   }
   poseSigilo(s,hv,dt,K,air);
   actitud(s,hv,K);parkourPose(s,hv,K);
-  brazosArma(s,hv,K);
+  presoBrazo(K,TJ,true);brazosArma(s,hv,K);presoBrazo(K,TJ,false);
   TJ.spRZ+=-s.bank*0.8-TJ.hipsRZ*0.6;TJ.chRZ+=-s.bank*0.4-TJ.hipsRZ*0.3;TJ.hdRZ=s.bank*0.5;
   TJ.wrL=-0.2*TJ.elL;TJ.wrR=TJ.wrR||-0.2*TJ.elR;TJ.nkRX=-TJ.hdRX*0.3-cuelloRueda(s);
   // balanceo secundario (mochila, botiquín de cadera, abrigo/falda y antena con inercia de zancada, giro y salto)
@@ -448,7 +450,7 @@ const _qA=new THREE.Quaternion(),_qB=new THREE.Quaternion(),_qE=new THREE.Euler(
 function poseArma(s,hv,dt,K){
   const I=K.arma&&ARMAS3D.INFO[K.arma],g=K.gunM;
   const k=1-Math.exp(-18*dt);
-  if(s.trepa!=null&&!escalaGuardando(K)||!K.bulto&&(K.caeW>0.2||K.reW>0.2)){if(K.gunM)K.gunM.visible=false;K.sinArma=true;if(s.trepa!=null)MANOS.pide(K,0,"puno",0.8);else if(!K.para)tirMiembros(s,hv,dt,K);return;} // trepando, las manos van en la escala
+  if(s.trepa!=null&&!escalaGuardando(K)||!K.bulto&&(K.caeW>0.2&&!K.tumba||K.reW>0.2)){if(K.gunM)K.gunM.visible=false;K.sinArma=true;if(s.trepa!=null)MANOS.pide(K,0,"puno",0.8);else if(!K.para)tirMiembros(s,hv,dt,K);return;} // trepando, las manos van en la escala
   if(K.libre){if(K.gunM)K.gunM.visible=false;K.sinArma=true;return;} // las manos sueltas, sin arma: escenas
   if(K.sinArma){K.sinArma=false;if(K.gunM)K.gunM.visible=!K.bulto;armaSaca(K);}
   if(poseBulto(K,k)||!I)return;
@@ -464,7 +466,7 @@ function poseArma(s,hv,dt,K){
     poseArmaIK(s,7.5+2*c,dt,K,I,k);
     // arma larga corriendo (menos la ballesta, cuyas palas estorban): la izquierda suelta el guardamano y vuelve a su braceo; al apuntar o recargar, la toma de inmediato
     _izq[0].premultiply(_qB.setFromAxisAngle(_ejeZ,-0.16*c)); // el brazo que bracea, algo más abierto
-    K.suelta=I.tipo==="dos"&&K.arma!=="ballesta"?(K.corW||0)*(1-K.apuntaW)*(1-(K.recW||0))*K.llevaW:0;K.suelta=Math.max(K.suelta,golpeTambalea(K)*(1-(K.recW||0)));
+    K.suelta=I.tipo==="dos"&&K.arma!=="ballesta"?(K.corW||0)*(1-K.apuntaW)*(1-(K.recW||0))*K.llevaW:0;K.suelta=Math.max(K.suelta,golpeTambalea(K)*(1-(K.recW||0)),presoSuelta(K));
     if(K.suelta>0.005){const u=suave(K.suelta);A.sh.quaternion.slerp(q[0],u);A.el.quaternion.slerp(q[1],u);A.wr.quaternion.slerp(q[2],u);
       if(A.sh0)A.sh.position.lerp(A.sh0,u);_dedos(K,ARMAS3D.agarre(K.arma),K.ikW,K.ikW*(1-u),0);}
     return;

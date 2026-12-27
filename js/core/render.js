@@ -26,13 +26,27 @@ if(!SIN_DIBUJO&&THREE.ShaderChunk){const C=THREE.ShaderChunk,k="lights_fragment_
   if(i<0)console.warn("render: cambió el shader de las luces");else C[k]=C[k].slice(0,fin)+`
 #if ( UNROLLED_LOOP_INDEX == 0 ) && ( NUM_DIR_LIGHT_SHADOWS == 2 )
 {vec3 cvQ=vDirectionalShadowCoord[ 0 ].xyz/vDirectionalShadowCoord[ 0 ].w;vec2 cvB=abs(cvQ.xy-.5)*2.;float cvK=smoothstep(.84,1.,max(cvB.x,cvB.y));
-if(receiveShadow&&cvK>0.)directLight.color*=mix(1.,getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowIntensity, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ),cvK);}
+if(receiveShadow&&cvK>0.)directLight.color*=mix(1.,getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowIntensity, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ),cvK);
+#ifdef USE_FOG
+ if(cvNubes.z>0.)directLight.color*=cvNube(vNieB.xy);
+#endif
+}
 #endif`+C[k].slice(fin);
   // el sol detrás de las nubes brilla ancho y suave: el destello en lo mojado no quema la calle
   const R="RE_Direct( directLight",j=C[k].indexOf(R,C[k].indexOf(v)),z=C[k].indexOf(";",j)+1;
   if(i<0||j<0)console.warn("render: cambió el shader de las luces");else{C[k]=C[k].slice(0,j)+"brAntes=reflectedLight.directSpecular;"+C[k].slice(j,z)+"brAntes=reflectedLight.directSpecular-brAntes;reflectedLight.directSpecular-=brAntes*(1.-1./(1.+dot(brAntes,vec3("+CONFIG.mundo.destelloSol.toFixed(2)+"))));"+C[k].slice(z);
     C[k]=C[k].replace("IncidentLight directLight;","IncidentLight directLight;\nvec3 brAntes;");}
   const e="envmap_physical_pars_fragment",a="return PI * cvLin( envMapColor.rgb * envMapIntensity );";if(!C[e].includes(a))console.warn("render: cambió el shader del reflejo");C[e]=C[e].replace(a,a.replace("PI *","PI * "+CONFIG.mundo.reflejoDifuso.toFixed(3)+" *"));}
+// sombras de nubes: el sol se tapa y se destapa por manchas anchas que cruzan la ciudad. NUBES.u: corrimiento (m) en x y z, y cuánto tapan (0: nada); lo mueve ciclo-dia.js.
+// El arreglo es el mismo para todos los materiales (three lo pasa sin copiar), así no hay que tocarlos uno por uno
+const NUBES={u:new Float32Array(4)};
+if(!SIN_DIBUJO&&THREE.ShaderChunk&&THREE.ShaderLib){const N=CONFIG.cielo.nubes;for(const k of ["lambert","phong","standard","physical","toon"])if(THREE.ShaderLib[k])THREE.ShaderLib[k].uniforms.cvNubes={value:NUBES.u};
+  THREE.ShaderChunk.lights_pars_begin+=`
+uniform vec4 cvNubes;
+float cvNuH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float cvNuN(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(cvNuH(i),cvNuH(i+vec2(1.,0.)),f.x),mix(cvNuH(i+vec2(0.,1.)),cvNuH(i+vec2(1.,1.)),f.x),f.y);}
+float cvNube(vec2 w){vec2 q=(w+cvNubes.xy)/${N.ancho.toFixed(1)}+400.;float n=cvNuN(q)*.68+cvNuN(q*2.7+9.)*.32;return 1.-cvNubes.z*(1.-smoothstep(${N.borde.map(x=>x.toFixed(2)).join()},n));}
+`;}
 const scene=new THREE.Scene();const FOG=CONFIG.mundo.colorNiebla;
 scene.background=new THREE.Color(FOG);scene.fog=new THREE.FogExp2(FOG,CONFIG.mundo.densidadNiebla);
 // la esfera de un cuerpo con huesos se saca de uno de cada 16 puntos y se agranda un poco: con todos, cada criatura nueva detenía el cuadro 20 ms

@@ -128,6 +128,7 @@ const CONFIG = {
     fusil: { cae: -0.12, atrasa: 5, resorte: [9, 0.5], tope: [0.4, 0.1], separa: 0.08, baja: 0.17 },
     fierro: { p: [0.05, -0.04], giro: 1.05,    // el fierro, en la cadera izquierda; se mece y la pierna lo empuja (personajes-fierro.js)
       radio: [0.1, 0.1, 0.11, 0.11], abre: 0.5, sale: 40, vuelve: 7, // m que ocupan rodilla, canilla, tobillo y pie · rad que se abre como mucho · qué tan rápido lo empuja la pierna y qué tan rápido vuelve
+      piso: 0.04, // m que deja entre la punta y el suelo
       mece: [1.2, 8, 0.3] }, // cuánto acusa cada paso · rad/s del vaivén · rad de tope
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
     // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad); peso a la derecha (m) y giro de la cadera (rad) · tiron: al soltar y al recibir el arma [baja, dobla, baja, dobla] · espera: hombro y codo de la izquierda mientras espera el arma (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho) · apunta: hacia dónde mira el cañón a medio camino · codo: lo más rápido que gira (rad/s)
@@ -641,6 +642,7 @@ const CONFIG = {
     alcanceGolpe: 135, // m: más lejos que esto el servidor no acepta un disparo
     golpesPorSegundo: 90, // impactos que acepta por jugador (una escopeta suma sus perdigones en uno)
     xpCompartida: 70,  // m: todos los que estén a esta distancia de un enemigo que muere reciben XP
+    tapado: 45,        // s que, como mucho, nadie golpea a quien entró y todavía ve «Preparando la ciudad…»
     silencio: 1,       // s sin noticias de un jugador antes de soltarle las teclas en el servidor
     vuelve: 60,        // s que se le guarda el lugar a quien se le cortó la conexión, y que su juego pasa intentando volver
     curaMs: 900,            // ms entre dos curas que acepta el servidor: la que se usa antes espera su turno, no se pierde
@@ -1246,19 +1248,20 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     atardece: 19.75,
     rayo: { dura: 1, luz: 1.1, demora: [1.6, 4.5] }, // relámpago lejano: s que parpadea · cuánto alumbra las nubes · s hasta que se oye su trueno
     toxico: 1,          // cuánto se ve la contaminación verde-amarilla del cielo (0 = nada)
+    nubes: { ancho: 46, borde: [0.42, 0.57], tapa: 0.85, viento: [2.6, 1.1] }, // sombras de nubes en la calle: m de cada mancha · cuán suave es su orilla · cuánto sol quitan (0: nada) · m/s
     luz: {
-      ambienteDia: 1.12, cieloDia: 1.0, solDia: 1.25, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
+      ambienteDia: 0.7, cieloDia: 0.8, solDia: 2.05, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
       lunaExtra: 0.15,         // cuánto más fuerte alumbra la luna en plena noche
       nocheAdentro: 0.8,       // de noche, lo que entra por ventanales y lucarnas: sin esto un piso quemado se ve negro entero
       ambienteNoche: 0.08,     // luz pareja de más en plena noche: que lo oscuro se alcance a leer
       farolNoche: 1.15,        // cuánto más calientan faroles y fuegos en plena noche
-      ambienteAdentro: 0.4, cieloAdentro: 0.25, // de más, bajo techo con lucarna o ventanales
-      nieblaDia: 0.0013,       // de noche se usa mundo.densidadNiebla
+      ambienteAdentro: 0.78, cieloAdentro: 0.45, // de más, bajo techo con lucarna o ventanales
+      nieblaDia: 0.0010,       // de noche se usa mundo.densidadNiebla
       brumaAmanecer: 0.001     // niebla de más al amanecer
     },
     color: { // rojo, verde, azul (0 a 1)
       nieblaDia: [0.42, 0.42, 0.405], nieblaTarde: [0.33, 0.20, 0.14], nieblaNoche: [0.062, 0.094, 0.146],
-      ambienteDia: [0.575, 0.60, 0.625], ambienteTarde: [0.52, 0.38, 0.40], ambienteNoche: [0.36, 0.45, 0.57],
+      ambienteDia: [0.54, 0.60, 0.67], ambienteTarde: [0.52, 0.38, 0.40], ambienteNoche: [0.36, 0.45, 0.57],
       hemiCieloDia: [0.68, 0.76, 0.85], hemiSueloDia: [0.24, 0.22, 0.185],
       solDia: [1.0, 0.91, 0.76], solTarde: [1.0, 0.52, 0.22], luna: [0.60, 0.75, 1.0]
     }
@@ -1272,6 +1275,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
     fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
     jefe: 2.2,        // cuánto más grande sale en los jefes y las grandes
+    gota: [0.07, 0.3], piso: 0.7, // m de cada gota que cae al suelo, y cuánto más oscura se ve ahí
+    reguero: { desde: 0.95, largo: 1.25 }, // desde qué fuerza de golpe queda en el suelo un abanico hacia donde cruzó, y sus m
     muro: 3.2,        // m detrás del herido a los que todavía mancha un muro
     dura: 30,         // s que queda una mancha
     charco: { tam: 1.5, tarda: 5, color: 0x220506 }, // m del charco bajo un muerto y s que demora en crecer
@@ -1372,6 +1377,26 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       cae: 0.17,       // m que se hunde al caer después de que lo botaron
       tiron: 5         // m/s: cambio brusco de velocidad con que se nota que le pegaron a otro jugador
     },
+    preso: {           // agarrado por una criatura o botado al suelo (personajes-preso.js); solo se ve
+      busca: 5,        // m: hasta dónde busca a quien lo tiene, para volverse hacia él
+      entra: 0.14, sale: 0.22, // s en que empieza y deja de forcejear
+      alto: 0.35,      // m sobre el suelo desde los que patalea en el aire
+      cuelga: 0.35, tope: 0.6, // cuánto se queda atrás el cuerpo cuando lo mueven, y hasta dónde (rad)
+      canon: [0.3, 0.22, 0.25], // rad que se le cae el cañón, cuánto cabecea y cuánto gira
+      sacude: [0.09, 0.3], // m que baja el arma y rad que se tuerce con cada tirón
+      fuerza: { base: 0.6, cada: 2.1, patea: 8.2, tira: 7.4, pisa: 5.2, mece: 5.3, pega: 11 }, // cuánto forcejea cuando está cansado (0 a 1) · rapidez con que junta fuerzas, patalea, tironea, cambia de pie, se mece y golpea con la mano libre (rad/s)
+      bota: {
+        desde: 0.3,    // s que lo dejan en el suelo desde los que cae
+        alza: 0.44, rapido: 1.3, // s antes de poder moverse en que empieza a pararse · cuánto más rápido que cuando lo levantan
+        cruza: 0.6,    // hasta qué parte de pararse lleva el arma atravesada
+        corre: [0.28, -0.22], // m que se corre la cadera al caer de espaldas y de boca
+        /* por momento (s): cadera, cintura, pecho y cabeza (+ atrás), pierna izq (muslo, rodilla, tobillo), der, brazo izq (hombro, abierto, codo), der (hombro, codo), giro del pecho */
+        espalda: [[0, 0.05, 0.05, 0.05, -0.1, 0.2, 0.3, 0, 0.2, 0.3, 0, 0.4, -0.4, 0.6, 0.5, 0.8, 0], [0.12, 0.3, 0.1, 0.12, -0.3, 0.8, 1.25, 0.1, 0.4, 1, 0, 0.9, -1, 0.5, 0.7, 0.8, 0.2], [0.27, 0.7, 0.05, 0, -0.3, 0.8, 0.95, 0.1, 0.65, 1.15, 0, -0.8, -0.5, 0.25, 0.7, 0.9, 0.25],
+          [0.42, 1.32, 0, -0.06, -0.38, 0.75, 0.8, -0.2, 0.4, 0.75, -0.2, -0.3, -0.9, 0.3, 0.6, 0.9, 0.05], [0.6, 1.42, 0, 0, -0.12, 0.3, 0.95, 0, 0.02, 0.2, -0.3, 0.1, -0.9, 0.5, 0.45, 1, 0], [0.95, 1.36, -0.06, -0.12, -0.4, 0.45, 1.15, 0, 0.1, 0.4, -0.2, -0.2, -0.7, 0.6, 0.5, 1, 0.1]],
+        boca: [[0, -0.05, -0.05, -0.05, 0.1, 0.2, 0.3, 0, 0.2, 0.3, 0, 0.5, -0.4, 0.6, 0.5, 0.8, 0], [0.12, -0.35, -0.15, -0.15, 0.3, 0.95, 1.2, 0.2, 0.35, 1.2, -0.2, 1.3, -0.4, 0.4, 0.7, 0.8, -0.15], [0.27, -0.65, -0.15, -0.15, 0.4, 0.6, 1.6, -0.6, 0.4, 1.5, -0.6, 1.6, -0.3, 0.4, 0.9, 0.9, -0.1],
+          [0.42, -1.25, -0.02, 0.05, 0.45, 0, 0.5, -0.7, 0.05, 0.75, -0.7, 1.7, -0.5, 1.1, 0.9, 1, 0], [0.6, -1.42, 0.02, 0.06, 0.15, 0, 0.12, -0.8, 0.12, 0.5, -0.7, 1.6, -0.6, 1.4, 0.9, 1, 0], [0.95, -1.38, 0.12, 0.16, 0.4, 0.02, 0.15, -0.8, 0.3, 0.8, -0.6, 1.4, -0.5, 1.7, 0.9, 1, 0.05]]
+      }
+    },
     pega: {
       fuerte: 0.3, danoFuerte: 55, // golpe fuerte: parte de su vida, o daño
       queja: 0.4,      // probabilidad de que se queje con un golpe chico
@@ -1402,6 +1427,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     frente: { fierro: 1.2, pesado: { balon: 0.45 }, gira: 0.26, ladea: 0.2, sigue: 5.5, cabeza: 2.4, cuerpo: 1.4, cede: 1, recto: 0.5, empuja: 0.8, muslo: 0.75, abre: 2.4, alza: 2.6, tope: 1.5, enAtaque: 0.25 }, // lo que se ve desde donde uno dispara: cuánto más con un fierro que con una bala, y qué parte de eso en los pesados · rad que el tronco gira y se ladea · con cuánto impulso sigue · latigazo de la cabeza · del cuerpo entero · m/s con que ceden las rodillas · parte del quiebre hacia atrás que le queda al del trío, y cuánto empuja al de al lado · parte que llega al tronco si le dan en el muslo · m/s con que se le abren y se le levantan los brazos · fuerza máxima · parte que queda si ataca
     gente: { radio: 4.5, llega: 0.05, dura: 1.1, fuerza: 1 }, // los que La Hora Punta lleva pegados y el golpe que ella recibe: m hasta donde se siente, s de demora por metro, s que dura y cuánto se encogen
     lento: { balon: 8 }, // qué tan rápido sigue el cuerpo al golpe en los muy pesados (menos es más lento; los que no están, al tiro)
+    cara: { boca: 0.72, tope: 0.8, dedos: 0.6, abre: 0.16, cierra: 0.5, tirita: 75, enAtaque: 0.35 }, // la cara de las chicas al recibir: rad que se abre la boca y lo más que llega (con más se le rompe la mejilla) · rad que se le estiran los dedos · s abierta y s en cerrarse · rapidez con que tirita · parte que queda si ataca
+    panzon: { balon: { atras: 0.3, vuelve: 0.35, lado: 1.35, hunde: 1.1, gas: 0.6 } }, // el que es pura panza: parte que se echa para atrás y parte del vaivén hacia adelante, cuánto más se va de lado, con cuánta fuerza se le hunde la panza y rebota, y s que bota gas si le dan en la válvula
     plantada: 0.2, // cuánto se inclina desde el suelo una criatura grande (La Hora Punta): poco, para que la base no se le levante
     acusa: { atras: 0.16, lado: 0.26, espera: 0.04, paso: 0.16, aguanta: 0.2, dura: 1.5, baja: 0.05, dobla: 0.22, ladea: 0.16, cabeza: 0.24, tumbo: 0.08, enAtaque: 0.1, panza: { balon: 0 } }, // el tiro llega a los pies y deja huella: m que da para atrás y para el lado · s hasta el paso, s que demora, s apoyada ahí · s que camina doblada · m que baja, rad del tronco, de lado y de la cabeza · cuánto se tambalea al andar · parte que queda si ataca · panza: el que por su panza no se puede doblar hacia adelante sin que se le despegue lo que lleva en el pecho
     cojea: { dura: 5, tope: 11, sana: 1.5, baja: 0.15, ladea: 0.2, dobla: 0.2, enAtaque: 0.3, apoyo: 0.45, arrastra: 0.75, cuatro: 1.7 }, // herida en la pierna: s que cojea por golpe y lo más que junta · s en que se le pasa · parte del largo de la pierna que se hunde al pisar · rad que se ladea y que se agacha · parte que queda si ataca · cuánto menos la apoya y cuánto menos la levanta · cuánto más se nota en las que corren en cuatro patas
@@ -1486,10 +1513,12 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     reflejo: { fuerza: 1, largo: 70, charcos: 0.6, vereda: 0.68 }, // agua de la calle: cuánto refleja · hasta qué distancia (m) · umbral del agua en calzada y en vereda: más alto, menos charcos (reflejo.js, veredas-acabado.js)
     // escenas de calle (escenas-calle.js): una cada tantos m por lado de calle · intentos por cada una · m mínimos entre dos · m libres junto a cada lugar con nombre, en cada guarida de jefe y a cada lado de la ruta de la huida
     // zonas: donde se tantea por cuadros [x0,x1,z0,z1] · lejosDe: [x, z, m] · quita: igual, pero solo saca lo que caiga ahí, sin mover las demás escenas (el paso oriente a una guarida de La Hora Punta) · ve: m hasta donde se dibujan
-    escenas: { cada: 58, intentos: 12, separa: 10, libre: 3.5, guarida: 27, paso: 7.5, ve: 130, cuadro: 10, tantea: 30, zonas: [[-12, 24, -164, -9], [-34, 164, -10, 26], [-12, 24, 24, 58], [-10, 26, 58, 150], [24, 160, -160, -20]], lejosDe: [[0.5, 5, 12], [67, -57, 9], [145, -15, 9], [-2, 60, 25]], quita: [[24, -30, 9], [32, -38, 9]] },
+    escenas: { caidos: { cada: 22, intentos: 20, cuadro: 14, tantea: 26 }, cada: 58, intentos: 12, separa: 10, libre: 3.5, guarida: 27, paso: 7.5, ve: 130, cuadro: 10, tantea: 30, zonas: [[-12, 24, -164, -9], [-34, 164, -10, 26], [-12, 24, 24, 58], [-10, 26, 58, 150], [24, 160, -160, -20]], lejosDe: [[0.5, 5, 12], [67, -57, 9], [145, -15, 9], [-2, 60, 25]], quita: [[24, -30, 9], [32, -38, 9]] },
     calle: { basura: 13, charco: 24, ve: 110, celda: 60 }, // cada cuántos m de calle hay un montón de basura y un charco · m hasta donde se dibuja la basura · m del cuadro en que se junta (calle-detalle.js)
     arboles: { detalle: [26, 85], trasluz: 0.9 }, // m hasta donde un árbol va con todo el detalle y con la mitad · cuánta luz deja pasar la hoja a contraluz (arboles.js, follaje.js)
     pasto: { cada: 0.2, lejos: 30, cuadro: 12, claro: 1.15 }, // m² por mata (0: sin pasto con altura) · m hasta donde se ve · m del cuadro en que se planta · claridad (pasto.js)
+    veredasRotas:{arboles:0.8,alto:0.07,cada:42,taza:1.12}, // pastelones levantados (veredas-rotas.js): parte de los árboles que los empujan con sus raíces, m que suben junto al tronco, m² de vereda por cada grupo que cedió, y medio lado de la taza del árbol, que queda despejada
+    pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza
     remates:{falta:0.06}, // tapas de muro y zócalos: parte de las piezas que se perdió
     fachadas:{ ve: [75, 190] }, // m a los que se dejan de ver las cosas de los muros y las de los techos (fachadas.js)
     hojarasca: { cada: 2.6, minimo: 0.3, lejos: 14, llena: 12 }, // cada cuántos m de solera puede haber hojas · probabilidad sin árboles cerca · m del cuadro en que se buscan árboles · láminas de árbol que llenan la cuneta (hojarasca.js)
@@ -1525,7 +1554,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     aire: {
       alcance: 80,          // m: hasta dónde se siguen los rayos del sol y la luna
       calle: 1, interior: 0.8, metro: 0.5, // cuánto polvo hay en cada lugar
-      sol: 0.005, luna: 0.0018, ventana: 2,  // sol de día, luna de noche y cuánto del sol de afuera entra por las ventanas
+      sol: 0.0022, luna: 0.0018, ventana: 2,  // sol de día, luna de noche y cuánto del sol de afuera entra por las ventanas
       linterna: 0.008, linternaLargo: 24,   // fuerza y largo del haz (m)
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },
