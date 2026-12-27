@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 187 KB, 1647 líneas
+## js/config.js — 188 KB, 1649 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1127,9 +1127,9 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:10` `ARMI:19` `TRAJES_:21` `armUsa:26` `armaCon:34` `armGuarda:46` `armSaca:51` `armGuardado:60` `tallerGuardado:67` `armVer:79` `armTiro:81` `armTope:87` `reparaDesarma:99` `cartGastado:109` `tallerUsar:112` `sobrevivienteRescata:143`
 
-## js/juego/armas.js — 27 KB, 428 líneas
+## js/juego/armas.js — 27 KB, 430 líneas
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
-`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `impacto:221` `updVuelo:233` `encarar:280` `dispararArma:291` `disparar:325` `K_ALZA:350` `armasEntrada:352` `pintaMarcas:371` `updArmas:385` `jefeSuelta:415` `sueltaMunicion:420`
+`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `impacto:222` `updVuelo:234` `encarar:282` `dispararArma:293` `disparar:327` `K_ALZA:352` `armasEntrada:354` `pintaMarcas:373` `updArmas:387` `jefeSuelta:417` `sueltaMunicion:422`
 
 ## js/juego/cuerpo-cuerpo.js — 12 KB, 124 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
@@ -1751,6 +1751,10 @@ _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abier
 ## js/juego/pesadillas-vista.js — 26 KB, 265 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
 `PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `pesTrae:29` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesPegados:70` `pesDibuja:77` `pesSombras:94` `pesApunta:106` `pesOye:117` `pesVoz:121` `pesVoces:128` `PES_SON:136` `pesSuena:146` `pesTic:151` `pesGas:155` `pesImpacto:160` `pesEstalla:166` `PES_EXT:173` `pesUniones:174` `pesBase:185` `pesCae:191` `pesSeParte:217` `pesPasoCaido:220` `pesHuesosCaidos:236` `pesCaidos:249` `pesProbar:260`
+
+## js/juego/clavado-vista.js — 4 KB, 43 líneas
+_recién después de GOLPE.da, que deja en RES el hueso y el punto. id: el arma · v: hacia dónde volaba · mun: mu_
+`CLAVO:5` `pone:10` `saca:21` `suelta:23` `muere:25` `anda:27`
 
 ## js/juego/pesadillas-tactica-vista.js — 3 KB, 39 líneas
 _la: cuáles extremidades son los brazos · an: qué tan separadas van las manos con la carga · al: m de la carga _
