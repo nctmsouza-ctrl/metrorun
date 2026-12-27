@@ -273,6 +273,13 @@ function poseArmaIK(s,hv,dt,K,I,k){
 
 /* ---- primera persona: los brazos del personaje (misma malla, misma textura) colgados de la cámara, con las manos puestas en el arma de la vista ---- */
 const _FPG={};
+// saca los retazos de menos de 20 triángulos y 6 cm: piel que quedó bajo la ropa y de cerca se veía como basura negra flotando junto a la muñeca
+function _brazosRetazos(g,sal){
+  const P=g.attributes.position,de=new Map(),pa=new Map(),r=x=>{while(pa.get(x)!==x)x=pa.get(x);return x;},id=v=>{const s=Math.round(P.getX(v)*5000)+","+Math.round(P.getY(v)*5000)+","+Math.round(P.getZ(v)*5000);let k=de.get(s);if(k===undefined){de.set(s,k=v);pa.set(v,v);}return k;};
+  for(let i=0;i<sal.length;i+=3){const a=r(id(sal[i]));pa.set(r(id(sal[i+1])),a);pa.set(r(id(sal[i+2])),a);}
+  const C=new Map(),T=[];for(let i=0;i<sal.length;i+=3){const k=r(id(sal[i]));let c=C.get(k);if(!c)C.set(k,c={n:0,b:new THREE.Box3()});c.n++;for(let e=0;e<3;e++)c.b.expandByPoint(new THREE.Vector3().fromBufferAttribute(P,sal[i+e]));T.push(c);}
+  let o=0;T.forEach((c,i)=>{if(c.n<20&&c.b.min.distanceTo(c.b.max)<0.06)return;for(let e=0;e<3;e++)sal[o++]=sal[i*3+e];});sal.length=o;
+}
 function _brazosGeo(voc,g,solo){ // solo los triángulos de mangas y manos (solo: de esos huesos, para las piezas de los trajes)
   if(_FPG[voc])return _FPG[voc];
   const H=g.userData.huesos,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,ix=g.index.array,n=g.attributes.position.count,es=new Uint8Array(n);
@@ -280,6 +287,7 @@ function _brazosGeo(voc,g,solo){ // solo los triángulos de mangas y manos (solo
   for(let i=0;i<n;i++){let w=0,tot=1e-9;for(let k=0;k<4;k++){const p=sw.array[i*4+k];tot+=p;if(br.has(si.array[i*4+k]))w+=p;}es[i]=w/tot>0.75?1:0;}
   const sal=[];for(let i=0;i<ix.length;i+=3)if(es[ix[i]]&&es[ix[i+1]]&&es[ix[i+2]])sal.push(ix[i],ix[i+1],ix[i+2]);
   if(g.userData.tapados){const T=g.userData.tapados,P=g.attributes.position,y=PR.ORI.elL[1]-0.03;for(let i=0;i<T.length;i+=3)if([0,1,2].every(k=>es[T[i+k]]&&P.getY(T[i+k])>y))sal.push(T[i],T[i+1],T[i+2]);} // del codo para arriba, el brazo entero
+  if(!solo)_brazosRetazos(g,sal);
   const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);
   {const w2=sw.clone(),a=w2.array;for(let i=0;i<n;i++){if(!es[i])continue;let t=0,t0=0;for(let k=0;k<4;k++){t0+=a[i*4+k];if(!br.has(si.array[i*4+k]))a[i*4+k]=0;t+=a[i*4+k];}for(let k=0;k<4;k++)a[i*4+k]=a[i*4+k]*t0/(t||1);}q.setAttribute("skinWeight",w2);} // solo huesos del brazo: lo que colgaba del pecho se estiraba en cintas
   q.setIndex(new THREE.BufferAttribute(new (n>65535?Uint32Array:Uint16Array)(sal),1));q.userData=g.userData;
