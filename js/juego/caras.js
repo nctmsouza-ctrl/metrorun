@@ -97,19 +97,19 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
  vec2 pb=p;float hu=0.,ym=0.,O=0.,U=0.;if(caH.z>.0002&&a<.05&&!nu){float X=caH.x/caH.w,e=sqrt(max(0.,1.-X*X/.00060025)),L=caLinea(vec2(X,0.));O=caH.z*e;U=.13*O;ym=caH.y-L;float yq=ym>U?ym-U:ym<-O?ym+O:0.;
   hu=smoothstep(-px*.5,px*.5,U-ym)*smoothstep(-px*.5,px*.5,ym+O)*smoothstep(.0006,.0016,O)*smoothstep(.05,.06,caP.z);pb=mix(p,vec2(X,L+yq),smoothstep(.022,.013,abs(yq))*smoothstep(.04,.03,a));}
  float l=caLinea(pb),u=pb.x/.0245,ar=max(0.,1.-u*u),up=(.0052+.0022*caB.z)*pow(ar,.62)*(1.-.22*caG(pb.x,.0028))*(nu?1.4:1.),lo=(.0068+.0026*caB.z)*pow(ar,.55),y=pb.y-l,la=step(.0,ar)*smoothstep(up+.0009,up-.0009,y)*smoothstep(-lo-.0012,-lo+.0012,y)*smoothstep(.055,.066,caP.z);
- c=nu?mix(c,c*(y>0.?vec3(.95,.76,.74):vec3(1.05,.88,.86)),la*caD.a*caD.a):mix(c,b*caD.rgb*(y>0.?.86:1.04),la*caD.a);ru=mix(ru,.50,la*.7);if(!nu)ru=mix(ru,1.,caG(y,.0014)*la);else trE*=1.-.4*la;if(!nu)c*=1.-.58*caG(y,.0009+px*.3)*smoothstep(1.05,.92,abs(u))*fr;
+ c=nu?mix(c,c*(y>0.?vec3(.95,.76,.74):vec3(1.05,.88,.86)),la*caD.a*caD.a):mix(c,b*caD.rgb*(y>0.?.86:1.04),la*caD.a);if(nu&&caD.a<.5)c=mix(c,b*vec3(.80,.60,.58)*clamp(dot(c,vec3(.3,.6,.1))/max(dot(b,vec3(.3,.6,.1)),.01)+.12,.5,1.25),la*.62);ru=mix(ru,.50,la*.7);if(!nu)ru=mix(ru,1.,caG(y,.0014)*la);else trE*=1.-.4*la;if(!nu)c*=1.-.58*caG(y,.0009+px*.3)*smoothstep(1.05,.92,abs(u))*fr;
  // barba: raíces cortas; tupida en el bigote y el mentón, rala en la mejilla
  if(caA.w>.01){float ml=1.4-.30*(a-.03),zo=smoothstep(1.443,1.428,p.y-.12*max(0.,a-.045))*smoothstep(1.352,1.368,p.y)*smoothstep(-.005,.03,caP.z);zo*=1.-la;zo*=mix(.55,1.,max(smoothstep(.034,.018,a),smoothstep(1.405,1.385,p.y)));zo*=1.-.85*caG(a-.0,.006)*caG(y+.0125,.004);
   zo*=1.-smoothstep(1.436,1.444,p.y+.02*smoothstep(.02,.0,a)*0.);float k=caA.w*zo;vec2 g=normalize(vec2(sign(p.x)*.35,-1.));
   if(nu){float so=max(caRaiz(p,g,1500.),caRaiz(p+.0071,normalize(g+vec2(.3,0.)),1900.))*(1.-smoothstep(.0002,.0007,px));c=mix(c,caC*.5+c*.35,k*.55);c=mix(c,caC*.55,so*min(1.,k*1.25));} // sombra de la barba afeitada y cada raíz
   else{float so=caPelos(p,g,2300.);c=mix(c,mix(c,caC,.42),k*.75);c=mix(c,caC*(.7+.6*so),de*k*smoothstep(1.-.62*k,1.12-.62*k,so+.12));}ru=mix(ru,.85,k*.7);gr*=1.-.7*k;}
  // cejas: pelos que nacen parados junto a la nariz y se acuestan hacia la sien
- float v=(a-.0105)/.0455,ce=1.4985+.0115*v-(.0085+.0016*caA.y)*v*v+.0022*caA.y*v,th=.0040*caA.x*(1.-.60*v)*smoothstep(-.12,.02,v)*(nu?1.28*(.45+.55*smoothstep(1.1,.7,v)):smoothstep(1.04,.8,v));
+ float v=(a-.0105)/.0455,ce=1.4985+.0115*v-(.0085+.0016*caA.y)*v*v+.0022*caA.y*v,th=.0040*(nu?pow(caA.x,.6):caA.x)*(1.-.60*v)*smoothstep(-.12,.02,v)*(nu?1.28*(.45+.55*smoothstep(1.1,.7,v)):smoothstep(1.04,.8,v));
  if(v>-.06&&v<1.04&&caP.z>.03){float di=(p.y-ce)/max(th,1e-5);vec2 g=normalize(vec2(sign(p.x)*mix(.35,1.,smoothstep(0.,.35,v)),mix(1.,-.12,smoothstep(0.,.55,v))-.35*di));
   float bo=0.;
   if(nu){float dy=p.y-ce,sh=mix(.30,2.1,smoothstep(.02,.75,v)),co=0.,e=px*2300.; // cada pelo sale de abajo y se acuesta hacia la sien; en el borde de arriba bajan un poco
    for(int k=0;k<3;k++){float n=float(k);vec2 h=caHebra(a-dy*sh*(1.+.25*(n-1.)),2300.,n+caB.w*9.);float hi=mix(.35,1.35,h.y),lo=-mix(.45,1.45,fract(h.y*7.7)),t=clamp((di-lo)/(hi-lo),0.,1.),w=.36*(1.-.75*t)*step(lo,di)*step(di,hi);co=max(co,smoothstep(w+e*.5+.02,w-e*.5-.02,h.x)*step(.01,w));}
-   float en=smoothstep(-.06,.10,v+.06*(caN(p*1400.)-.5))*(1.-.7*smoothstep(.70,1.04,v)),bl=(1.-smoothstep(.2,1.25,abs(di)))*en;bo=mix(co*en,bl*.58,smoothstep(.75,1.7,e));c=mix(c,mix(c,caC,.45),bl*.55);c=mix(c,caC*(.55+.35*caN(p*2500.)),bo*.84);bo=max(bo,bl*.5);}
+   float en=smoothstep(-.07,.26,v+.10*(caN(p*1400.)-.5)+.03*di)*(1.-.7*smoothstep(.70,1.04,v)),bl=(1.-smoothstep(.2,1.25,abs(di)))*en;bo=mix(co*en,bl*.58,smoothstep(.75,1.7,e));c=mix(c,mix(c,caC,.45),bl*.55);c=mix(c,caC*(.55+.35*caN(p*2500.)),bo*.84);bo=max(bo,bl*.5);}
   else{  float pl=caPelos(p,g,1250.);bo=(1.-smoothstep(.25,1.4,abs(di)+.35*(caN(p*900.)-.5)))*smoothstep(-.06,.14,v+.10*(caN(p*1100.)-.5));c=mix(c,mix(c,caC,.5),bo*.65);c=mix(c,caC*(.6+.8*pl),bo*.94*mix(.62,smoothstep(.26,.50,pl),de));}
   ru=mix(ru,.85,bo);gr*=1.-bo;
 #ifdef CABEZA
@@ -191,7 +191,7 @@ function bigoteNace(g,id,color){
     if(A>B.medio||y<li+up-(A>0.0245?(A-0.0245)*0.9:0)||y>1.4405-Math.max(0,A-0.013)*0.42||A<0.0004)continue;
     const p=t.p[0].clone().multiplyScalar(o).addScaledVector(t.p[1],e).addScaledVector(t.p[2],f),sx=x<0===p.x<0?Math.sign(p.x):-Math.sign(p.x),lar=B.largo[0]+az()*(B.largo[1]-B.largo[0]),an=B.ancho*(0.7+0.6*az()),ab=0.22*Math.min(1,A/0.010)+A*32+(az()-0.5)*0.5,capa=az(),dir=v(sx*ab,-1,0).normalize(),fila=[];
     for(let j=0;j<=PA;j++){const w=j/PA,z=alto(p.x,p.y),lev=B.alza*(0.25+capa)*Math.sin(Math.min(1,w*1.6)*1.571);const r=p.clone();if(z!==null)r.z=z-lev-(j?0.0003:-0.0004);else if(fila.length)r.z=fila[fila.length-1].z+0.0008;fila.push(r);p.x+=dir.x*lar/PA;p.y+=dir.y*lar/PA;dir.x+=sx*Math.min(0.05,A*6);dir.normalize();}
-    const i0=pos.length/3,re=(az()*4|0)/4,va=(az()<0.22?0.45:0.8)+az()*0.35,l=v(-dir.y,dir.x,0).normalize();
+    const i0=pos.length/3,re=(az()*4|0)/4,va=0.74+az()*0.34,l=v(-dir.y,dir.x,0).normalize();
     fila.forEach((r,j)=>{const w=j/PA,a2=an*(1-0.45*w);for(const z of [-1,1]){pos.push(r.x+l.x*a2/2*z,r.y+l.y*a2/2*z,r.z+Math.abs(l.x)*0);const N=v(r.x*14+l.x*z*0.25,0.32-w*0.35,-1).normalize();nor.push(N.x,N.y,N.z);uv.push(re+(z>0?0.245:0.005),w*0.98+0.01);const so=va*(0.42+0.42*w)*(0.62+0.38*capa);col.push(cR*so,cG*so,cB*so);ski.push(hu,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});hechas++;
   }
   return {pos,nor,uv,col,ski,ix};
