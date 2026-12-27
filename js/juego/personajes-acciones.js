@@ -153,7 +153,7 @@ function accionAnda(s,hv,dt,K,propio){
   }
   if(K.armaG){const v=!_accVacia(K);if(K.armaG.visible!==v){K.armaG.visible=v;if(K.lleva)accCuelga(K,K.lleva);}}
   // saltar y caer
-  const vuela=!s.onGround&&!s.inmovil&&s.trepa==null;
+  const vuela=!s.onGround&&!s.inmovil&&s.trepa==null&&!(s.agT>0);
   if(vuela){if(!A.aire){A.t=0;A.y0=A.yPiso??s.y;A.salto=s.vy>2;if(A.salto)muelleGolpe(A.flota,-ACC_.salto.arma[0]*(hv<1.5?ACC_.salto.impulso.arma:1));}A.t+=dt;A.vy=s.vy;}
   else if(A.aire&&s.onGround){A.k=clamp((-A.vy-ACC_.cae.desde)/ACC_.cae.hasta,0,1);A.tl=A.vy<-3&&!s.sliding&&!(s.flipT>0)?0:9;if(A.tl===0){muelleGolpe(A.flota,-lerp(ACC_.cae.arma[0],ACC_.cae.arma[1],A.k));muelleGolpe(A.x,-lerp(0.05,0.16,A.k));}}
   A.aire=vuela;if(s.onGround)A.yPiso=s.y;if(!vuela&&K.imp)K.imp.w=K.imp.piso=0;A.tl+=dt;
