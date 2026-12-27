@@ -2,7 +2,7 @@
    y el farol con su cartón que marca el mueble del dato (dato-vista.js). Las reglas de la racha, en salida.js; el lugar, en CONFIG.volver.racha.sitio.
    Cada jugador ve el suyo: la racha es de cada personaje. Solo navegador. Script clásico: va antes de dato-vista.js. */
 "use strict";
-const RAV={/* tapa, manta, luz, farol: las piezas del baúl */letra:"'Segoe Print','Bradley Hand','Comic Sans MS',cursive",g:null,cosas:[],clave:"",cv:null,tex:null};
+const RAV={/* tapa, manta, luz, farol: las piezas del baúl · cartel, texC, claveC: lo que habrá si vuelves */letra:"'Segoe Print','Bradley Hand','Comic Sans MS',cursive",g:null,cosas:[],clave:"",cv:null,tex:null};
 
 /* ---- el farol ---- */
 // a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una mancha tibia en el suelo, sin sumar luces a la escena
@@ -34,6 +34,34 @@ function rubenCarton(){
   return g;
 }
 
+/* ---- lo que sigue ---- */
+// lo que habrá en el baúl: al volver con vida o, con la racha ya en su tope, cuántos pendientes faltan para que suba
+function rachaSigue(){
+  const A=ciclo.alijo,R=VOL_.racha,r=prog.sal.r+1,sube=r>rachaTope(A)&&rachaTope(A)<R.topeMax,n=R.tramo-(A.pend?.length||0)%R.tramo;
+  return{da:rachaDa(sube?r:Math.min(r,R.topeMax))||{},dice:sube?n>1?"Cierra "+n+" pendientes":"Cierra un pendiente":"Si vuelves",van:sube?R.tramo-n:-1};
+}
+// un cartón pegado al muro, a la izquierda de los palotes. Queda a la vista también con el baúl cerrado
+function rachaCartel(g,T){
+  const {x,y,ancho}=T.cartel,cv=RAV.cvC=document.createElement("canvas"),canto=new THREE.MeshStandardMaterial({color:0x92754c,roughness:0.95});cv.width=768;cv.height=576;
+  RAV.texC=new THREE.CanvasTexture(cv);RAV.texC.colorSpace=THREE.SRGBColorSpace;RAV.texC.anisotropy=8;
+  const m=RAV.cartel=new THREE.Mesh(new THREE.BoxGeometry(ancho,ancho*0.75,0.006),Array.from({length:6},(_,i)=>i===4?new THREE.MeshStandardMaterial({map:RAV.texC,roughness:0.95}):canto));
+  m.position.set(x,y,0.012-T.muro);m.rotation.z=0.035;m.castShadow=m.receiveShadow=true;m.visible=false;g.add(m);
+}
+function updCartel(){
+  const {da,dice,van}=rachaSigue(),k=dice+JSON.stringify(da);if(k===RAV.claveC)return;RAV.claveC=k;
+  Promise.all(Object.keys(da).map(id=>new Promise(r=>{if(!_isHttp)return r(null);const o=new Image();o.onload=()=>r(o);o.onerror=()=>r(null);o.src="img/objetos/"+id+".webp";}))).then(L=>{if(RAV.claveC===k)rachaEscribe(dice+":",nombreDe(da),L.filter(Boolean),van);});
+}
+function rachaEscribe(dice,premio,fotos,van){
+  const c=RAV.cvC.getContext("2d"),W=768,H=576,tinta="#1d1812",azar=azarDe(53);c.fillStyle="#b3a68c";c.fillRect(0,0,W,H);
+  for(let i=0;i<190;i++){c.fillStyle=i%2?"rgba(60,48,30,.035)":"rgba(255,244,220,.035)";c.fillRect(0,azar()*H,W,1+azar()*4);}
+  c.fillStyle="rgba(222,212,180,.85)";for(const s of [-1,1]){c.save();c.translate(W/2+s*(W/2-46),34);c.rotate(s*0.7);c.fillRect(-82,-22,164,44);c.restore();} // cinta en las dos puntas de arriba
+  c.fillStyle=tinta;c.textAlign="center";c.font="700 96px "+RAV.letra;c.fillText(dice,W/2,118,W-170);
+  fotos.forEach((o,i)=>{const w=(W-120)/fotos.length,k=Math.min((w-20)/o.width,250/o.height),x=60+w*(i+0.5);c.save();c.shadowColor="rgba(30,18,8,.55)";c.shadowBlur=12;c.shadowOffsetY=8;c.drawImage(o,x-o.width*k/2,280-o.height*k/2,o.width*k,o.height*k);c.restore();});
+  c.font="700 104px "+RAV.letra;c.fillText(premio,W/2,488,W-70);c.font="600 46px "+RAV.letra;c.textAlign="right";c.fillText("— Rubén",W-40,552);
+  c.strokeStyle=tinta;c.lineCap="round";for(let i=0;van>=0&&i<VOL_.racha.tramo;i++){const x=54+i*58;c.lineWidth=6;c.strokeRect(x,512,38,38);if(i<van){c.lineWidth=9;c.beginPath();c.moveTo(x+6,530);c.lineTo(x+17,543);c.lineTo(x+42,504);c.stroke();}} // una casilla por pendiente, con su visto
+  RAV.texC.needsUpdate=true;RAV.cartel.visible=true;
+}
+
 /* ---- el regalo ---- */
 const rachaHay=()=>ciclo.on&&!red.duelo&&prog.sal.g!==prog.sal.n?rachaDa(prog.sal.r):null;
 // lo toma entero o nada: lo que no cabe se queda ahí. No cuenta como traído de afuera
@@ -44,7 +72,7 @@ function rachaToma(){
   if(s){s.peso+=backpack.weight()-p;const M=new Map(s.stock||[]);for(const id in da)M.set(id,(M.get(id)||0)+da[id]);s.stock=[...M];}
   prog.sal={...S,g:S.n};saveProg();
   for(const o of RAV.cosas)sueloSale({id:o.userData.id,m:o.matrixWorld});
-  recogido(L);sfx("recoge");toast(S.r>1?S.r+" SALIDAS SEGUIDAS":"VOLVISTE ENTERO","#83ffd7",true);inventario.refrescar();return true;
+  recogido(L);sfx("recoge");{const q=rachaSigue();toast((q.dice+": "+nombreDe(q.da)).toUpperCase(),"#83ffd7",true);};inventario.refrescar();return true;
 }
 // la altura de una malla en (x, z), mirándola desde arriba
 function rachaAlto(geo,x,z){const r=new THREE.Raycaster(new THREE.Vector3(x,5,z),new THREE.Vector3(0,-1,0)),q=r.intersectObject(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})))[0];return q?q.point.y:0;}
@@ -68,16 +96,18 @@ function baulParte(geo){
 function rachaInstalar(){ // una vez, al crear las escenas
   if(!hasModel("prop_baul"))return; // la escena chica de las pruebas no trae modelos
   const T=VOL_.racha.sitio,g=RAV.g=new THREE.Group(),[geo,mat]=muebleGLB("prop_baul"),[caja,tapa,manta]=baulParte(geo).map(q=>{const o=new THREE.Mesh(q,mat);o.castShadow=o.receiveShadow=true;g.add(o);return o;});
-  caja.name="caja";tapa.position.set(0,BAUL.y,BAUL.z);Object.assign(RAV,{tapa,manta});
+  caja.name="caja";manta.material=mat.clone();manta.material.color.setHex(0x7f8a6c); // de lana verde, no rosada
+  tapa.position.set(0,BAUL.y,BAUL.z);Object.assign(RAV,{tapa,manta});
   const fondo=new THREE.Mesh(new THREE.PlaneGeometry(0.72,0.47),new THREE.MeshStandardMaterial({color:0x17100a,roughness:1}));fondo.rotation.x=-Math.PI/2;fondo.position.y=BAUL.y+0.002;g.add(fondo);
   // el calor que sale de adentro, en la tapa y en el muro
   const luz=RAV.luz=new THREE.Group(),brasa=glow(0xffb45c,1.25,0.95,0.55),muro=new THREE.Mesh(new THREE.PlaneGeometry(2.7,2.3),new THREE.MeshBasicMaterial({map:glowTex,color:0xff9a3c,transparent:true,opacity:0.42,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));
-  for(const o of [brasa,muro])o.material.color.multiplyScalar(2.8);brasa.position.set(0.02,0.58,-0.12);muro.position.set(0,0.9,-T.muro);luz.add(brasa,muro);g.add(luz);
+  muro.material.color.multiplyScalar(2.8);brasa.position.set(0.02,0.5,-0.2);muro.position.set(0,0.9,-T.muro);luz.add(brasa,muro);g.add(luz);
   const f=rubenFarol();f.position.set(-0.31,BAUL.y+0.004,0.02);g.add(f);RAV.farol=f;
   const cv=RAV.cv=document.createElement("canvas");cv.width=1024;cv.height=640;RAV.tex=new THREE.CanvasTexture(cv);RAV.tex.anisotropy=8;RAV.tex.colorSpace=THREE.SRGBColorSpace;
   const p=new THREE.Mesh(new THREE.PlaneGeometry(2,1.25),new THREE.MeshStandardMaterial({map:RAV.tex,transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6}));p.position.set(0,1.42,-T.muro);p.receiveShadow=true;g.add(p);
+  rachaCartel(g,T);
   g.position.set(T.x,T.y,T.z);g.rotation.y=T.giro;scene.add(g);
-  USE.push({x:T.x,y:T.y+0.4,z:T.z,r:T.lejos,height:2.2,propia:true,mision:true,get txt(){return"TOMAR · "+nombreDe(rachaHay()||{}).toUpperCase();},si:()=>!st.pm&&!!rachaHay()&&rachaMira(T),fn:rachaToma});
+  USE.push({x:T.x,y:T.y+0.4,z:T.z,r:T.lejos,height:2.2,propia:true,mision:true,get txt(){const r=prog.sal.r;return"TOMAR · "+nombreDe(rachaHay()||{}).toUpperCase()+(r>1?" · POR "+r+" SEGUIDAS":" · POR VOLVER");},si:()=>!st.pm&&!!rachaHay()&&rachaMira(T),fn:rachaToma});
 }
 // a mano, o mirándolo desde la compuerta: si no se mira, manda la compuerta, para poder volver a entrar
 function rachaMira(T){const x=T.x-st.x,z=T.z-st.z,d=Math.hypot(x,z);return d<T.r||-(x*Math.sin(cam.yaw)+z*Math.cos(cam.yaw))>d*T.cono;}
@@ -95,13 +125,13 @@ function rachaPinta(n){
 }
 // un cuadro (lo llama updPend, por updDato)
 function updRacha(){
-  const g=RAV.g;if(!g)return;g.visible=ciclo.on&&!red.duelo&&Math.hypot(g.position.x-st.x,g.position.z-st.z)<60;if(!g.visible)return;
+  const g=RAV.g;if(!g)return;g.visible=ciclo.on&&!red.duelo&&Math.hypot(g.position.x-st.x,g.position.z-st.z)<60;if(!g.visible)return;updCartel();
   const da=rachaHay(),k=prog.sal.r+":"+JSON.stringify(da);if(k===RAV.clave)return;
   const ids=Object.entries(da||{}).flatMap(([id,n])=>Array(Math.min(n,2)).fill(id));sueloArchivo();
   if(!ids.every(id=>sueloForma(sueloModelo(id))&&sueloMalla(sueloModelo(id))))return; // los modelos se abren de a uno por cuadro
   RAV.clave=k;for(const o of RAV.cosas)g.remove(o);RAV.cosas=[];
   const S=ids.map(id=>SUV.geo[sueloModelo(id)].boundingBox.getSize(new THREE.Vector3()).multiplyScalar(1.35)),ancho=S.reduce((t,s)=>t+s.x+0.05,-0.05);let x=0.1-Math.min(ancho,0.56)/2;
   ids.forEach((id,i)=>{const o=new THREE.Mesh(SUV.geo[sueloModelo(id)],sueloMalla(sueloModelo(id)).material),z=0.02+(i%2)*0.06;x+=S[i].x/2;o.position.set(x,rachaAlto(RAV.manta.geometry,x,z)-0.05,z);o.rotation.y=(i%2?-0.25:0.18);o.scale.setScalar(1.35);x+=S[i].x/2+0.05;o.castShadow=o.receiveShadow=true;o.userData.id=id;g.add(o);RAV.cosas.push(o);});
-  RAV.farol.userData.prende(!!da);RAV.farol.visible=RAV.luz.visible=!!da;RAV.tapa.rotation.x=da?BAUL.abre:0;RAV.manta.position.y=da?-0.05:0; // tomado el regalo, el baúl queda cerrado
+  RAV.farol.userData.prende(!!da);RAV.farol.visible=RAV.luz.visible=!!da;RAV.tapa.rotation.x=da?BAUL.abre:0;RAV.manta.visible=!!da;RAV.manta.position.y=-0.05; // tomado el regalo, el baúl queda cerrado
   rachaPinta(prog.sal.r);g.updateMatrixWorld(true);
 }

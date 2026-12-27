@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 163 KB, 1527 líneas
+## js/config.js — 163 KB, 1529 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -28,7 +28,7 @@ _números de cada modo_
 
 ## js/config-encargos.js — 6 KB, 61 líneas
 
-## js/config-gestos.js — 14 KB, 153 líneas
+## js/config-gestos.js — 15 KB, 155 líneas
 _por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodilla contraria_
 
 ## js/config-gente.js — 4 KB, 63 líneas
@@ -1071,9 +1071,9 @@ _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
 `DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:171` `VUELO:178` `lanzar:184` `CLAVADAS:200` `clavar:201` `updClavadas:208` `impacto:219` `updVuelo:231` `encarar:278` `dispararArma:289` `disparar:323` `K_ALZA:348` `armasEntrada:350` `updArmas:368` `jefeSuelta:397` `sueltaMunicion:402`
 
-## js/juego/cuerpo-cuerpo.js — 10 KB, 120 líneas
+## js/juego/cuerpo-cuerpo.js — 11 KB, 121 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
-`PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:68` `PEGV:78` `golpeFP:79` `LANZA_:96` `lanzaEn:97` `lanzaCarga:102` `lanzaU:103` `lanzaTP:105` `lanzaCadera:111` `golpeTP:112`
+`PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:69` `PEGV:79` `golpeFP:80` `LANZA_:97` `lanzaEn:98` `lanzaCarga:103` `lanzaU:104` `lanzaTP:106` `lanzaCadera:112` `golpeTP:113`
 
 ## js/juego/retroceso.js — 12 KB, 169 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -1103,17 +1103,17 @@ _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: 
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `VAINA_TARDA:56` `piezasMueve:60` `updPiezas:81` `conBombeo:90` `cargaVista:92` `manoCerrojo:98`
 
-## js/juego/armas-recarga.js — 17 KB, 200 líneas
+## js/juego/armas-recarga.js — 17 KB, 202 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
-`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:41` `recToma:48` `_recDedos:77` `recEstado:83` `REC_:116` `recCae:118` `_caeEcha:130` `recSuelta:136` `recCaen:139` `REC_CART:152` `_cartucho:154` `_cargadorPistola:162` `recPiezas:169` `recBala:187` `recPega:192`
+`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:41` `_recPinza:49` `recToma:53` `_recDedos:79` `recEstado:85` `REC_:118` `recCae:120` `_caeEcha:132` `recSuelta:138` `recCaen:141` `REC_CART:154` `_cartucho:156` `_cargadorPistola:164` `recPiezas:171` `recBala:189` `recPega:194`
 
 ## js/juego/gestos.js — 14 KB, 156 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
 `GES_:7` `RGES:12` `gestoPide:14` `updGesto:17` `gesAvanza:25` `gestoArma:42` `_gesMalla:49` `_gesObjeto:57` `GES:58` `_gesFaja:63` `GES:64` `_gesMano:89` `gestoManos:91` `GES:92` `_gesMuslo:129` `_gesPierna:137` `GES:138`
 
-## js/juego/manos-toca.js — 19 KB, 199 líneas
+## js/juego/manos-toca.js — 19 KB, 202 líneas
 _cada cuadro, antes de la postura_
-`TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `manoHuesos:58` `tocaDedos:63` `tocaManos:74` `tocaPalma:96` `tocaCosa:101` `tocaForma:115` `_tocaMallas:123` `tocaBusca:136` `tocaAparato:151` `tocaApoya:165` `tocaPuerta:176` `TOCA:191` `tocaUso:192` `tocaOtroPuerta:194` `_tocaQuien:198`
+`TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `manoHuesos:58` `tocaDedos:63` `tocaManos:77` `tocaPalma:99` `tocaCosa:104` `tocaForma:118` `_tocaMallas:126` `tocaBusca:139` `tocaAparato:154` `tocaApoya:168` `tocaPuerta:179` `TOCA:194` `tocaUso:195` `tocaOtroPuerta:197` `_tocaQuien:201`
 
 ## js/juego/personajes-desliza.js — 8 KB, 93 líneas
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
@@ -1455,9 +1455,9 @@ _en el refugio de un aliado el aire es limpio (aire.js)_
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
 `PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:18` `pmDestino:20` `CIR:26` `caidoDist:28` `alijoPaga:36` `SALAS:38` `alijoGasta:41` `alijoMejora:46` `alijoNuevo:52` `cicloKilos:66` `redCae:74` `municionPasa:94` `cicloUsar:109` `redPasoCiclo:162`
 
-## js/core/red-duelo.js — 9 KB, 174 líneas
+## js/core/red-duelo.js — 9 KB, 176 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
-`RIVALES:7` `dueloRecibe:14` `dueloAnota:15` `dueloBlancos:23` `dueloDana:34` `dueloGolpe:41` `dueloTiro:50` `dueloVuela:71` `redPasoDuelo:80` `dueloMundo:95` `dueloPone:102` `rondaNueva:112` `redPasoRonda:126` `dueloMira:158` `DUS_:163` `dueloSuceso:164`
+`RIVALES:7` `dueloRecibe:14` `dueloAnota:15` `dueloBlancos:23` `dueloDana:34` `dueloToca:41` `dueloGolpe:48` `dueloTiro:52` `dueloVuela:73` `redPasoDuelo:82` `dueloMundo:97` `dueloPone:104` `rondaNueva:114` `redPasoRonda:128` `dueloMira:160` `DUS_:165` `dueloSuceso:166`
 
 ## js/core/red-tiros.js — 9 KB, 134 líneas
 _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cuánta puede haber entre la mochila _
@@ -1520,7 +1520,7 @@ _colores de los dos mapas: los mismos de css/estilo.css_
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
 `elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:132` `panelTramos:151` `ajustesVer:153` `syncAudioUI:162` `DIST:212` `ponerDist:213` `elegirDist:214` `POST_INP:219` `ajusteFabrica:228` `AJUSTE_FABRICA:237` `LOCK:275` `lockPtr:276` `startGame:277` `continuaTexto:301`
 
-## js/juego/ciclo-aire.js — 19 KB, 275 líneas
+## js/juego/ciclo-aire.js — 20 KB, 275 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
 `cicloEmpezar:17` `cicloGuardar:29` `mochilaPoner:41` `mochilaCantidad:42` `RADIO_NIVEL:45` `radioAire:47` `dotacion:64` `cicloSalir:74` `cicloLlegar:81` `caerEnCombate:90` `segundoAliento:99` `soltarBolsa:109` `recogerBolsa:130` `reaparecer:154` `columnaLuz:164` `BALIZA_XZ:173` `updBaliza:183` `BOLSA:190` `ponerBolsa:198` `hudAire:215` `updCiclo:242`
 
@@ -1540,9 +1540,9 @@ _pintura sobre el piso o un muro: un plano con dibujo propio_
 _textura de fierro oxidado y rayado, con restos de pintura ocre_
 `HCU:12` `placaMat:17` `placaGeo:31` `placaGeos:45` `placaPone:50` `placaBota:56` `placaPaso:65` `placaCae:78` `CAMU_GLSL:87` `camuMat:99` `camuPone:111` `camuSaca:112` `camuPrepara:114` `camuPaso:120` `camuBorde:130` `ANIMO:140` `animoPaso:144` `GANV:162` `ganchoArma:163` `ganchoVe:170` `GAN_UP:185` `HCU_EL:187` `habCuerpos:188`
 
-## js/juego/habilidades-gesto.js — 15 KB, 176 líneas
+## js/juego/habilidades-gesto.js — 16 KB, 179 líneas
 _parte el gesto id en el cuerpo K. "pincha": el de curarse, que ya existe (gestos.js)_
-`HAG_:6` `habGestoParte:8` `habGesto:14` `habGestoAnda:19` `habCosa:30` `habGestoPone:48` `habTrae:56` `habArma:67` `habIzquierda:72` `habGestoMano:79` `habUntada:90` `habPinta:97` `habHombro:103` `habCarga:109` `habCuelgaPose:115` `habBaja:121` `habCuerdaY:123` `habCuelga:128` `habCable:141` `habArmaFP:145` `habOjo:150` `K_OJO:151` `habManoFP:153`
+`HAG_:6` `habGestoParte:8` `habGesto:14` `habGestoAnda:19` `habCosa:30` `habGestoPone:48` `habTrae:56` `habArma:67` `habIzquierda:72` `habGestoMano:79` `habUntada:90` `habPinta:97` `habHombro:103` `habCarga:109` `habCuelgaPose:115` `habBaja:121` `habCuerdaY:123` `habCuelga:128` `habCable:141` `habArmaFP:145` `habOjo:152` `K_OJO:153` `habManoFP:155`
 
 ## js/juego/perro-vista.js — 6 KB, 87 líneas
 _una orden nueva: ladra, y si volvía de morder, suena la mordida_
@@ -1596,9 +1596,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 23 KB, 228 líneas
-_herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un _
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:13` `CORTE:16` `porHueso:28` `RES:34` `busca:35` `mallaJefe:46` `hiere:50` `da:56` `mana:78` `jefeHiere:82` `dobla:85` `tres:98` `pose:107` `jefeDobla:116` `cede:127` `repone:134` `cediendo:135` `empuja:141` `endereza:145` `corteDe:149` `vivo:150` `suelta:156` `arranca:171` `mocho:177` `trozoHuesos:178` `muere:184` `mochoCaido:191` `pedazos:198` `trozoPaso:206` `upd:214`
+## js/juego/golpes-vista.js — 26 KB, 254 líneas
+_herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `mallaJefe:56` `hiere:60` `da:66` `mana:88` `jefeHiere:92` `dobla:95` `duele:109` `encoge:114` `tres:124` `pose:133` `jefeDobla:142` `cede:153` `repone:160` `cediendo:161` `empuja:167` `endereza:171` `corteDe:175` `vivo:176` `suelta:182` `arranca:197` `mocho:203` `trozoHuesos:204` `muere:210` `mochoCaido:217` `pedazos:224` `trozoPaso:232` `upd:240`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
@@ -1608,7 +1608,7 @@ _ruido suave de 0 a 1_
 _la suya si está grabada (audio-eleven.js); si no, una común con el tono de cada criatura_
 `PEGA:5` `pegaVoz:8` `pegaSuena:10` `pegaMuere:21` `pegaCae:27` `pegaTiempo:32`
 
-## js/juego/jefes-piel.js — 7 KB, 67 líneas
+## js/juego/jefes-piel.js — 8 KB, 68 líneas
 _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
 `JPI:6` `jefeDetalle:11` `JPI_GLSL:18` `jefePiel:22`
 
@@ -1664,9 +1664,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 25 KB, 249 líneas
+## js/juego/pesadillas-vista.js — 25 KB, 250 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:48` `pesPrecarga:50` `pesMonta:51` `pesTinte:59` `pesFila:60` `pesHuesoEn:65` `pesDibuja:67` `pesSombras:84` `pesApunta:96` `pesOye:107` `pesVoz:111` `pesVoces:118` `PES_SON:126` `pesSuena:136` `pesTic:141` `pesImpacto:144` `pesEstalla:150` `PES_EXT:157` `pesUniones:158` `pesBase:169` `pesCae:175` `pesSeParte:201` `pesPasoCaido:204` `pesHuesosCaidos:220` `pesCaidos:233` `pesProbar:244`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `pesTrae:29` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `pesVoz:112` `pesVoces:119` `PES_SON:127` `pesSuena:137` `pesTic:142` `pesImpacto:145` `pesEstalla:151` `PES_EXT:158` `pesUniones:159` `pesBase:170` `pesCae:176` `pesSeParte:202` `pesPasoCaido:205` `pesHuesosCaidos:221` `pesCaidos:234` `pesProbar:245`
 
 ## js/juego/pesadillas-tactica-vista.js — 3 KB, 39 líneas
 _la: cuáles extremidades son los brazos · an: qué tan separadas van las manos con la carga · al: m de la carga _
@@ -1801,15 +1801,15 @@ _lo que llega del servidor_
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 `SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:59` `salTrae:70` `salMod:76` `salSirve:80` `salidaMuestra:94` `updSalida:122`
 
-## js/juego/racha-vista.js — 11 KB, 108 líneas
+## js/juego/racha-vista.js — 14 KB, 138 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
-`RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaToma:40` `rachaAlto:50` `BAUL:52` `baulParte:53` `rachaInstalar:68` `rachaMira:83` `rachaTiza:85` `rachaPinta:88` `updRacha:97`
+`RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaSigue:39` `rachaCartel:44` `updCartel:50` `rachaEscribe:54` `rachaToma:68` `rachaAlto:78` `BAUL:80` `baulParte:81` `rachaInstalar:96` `rachaMira:113` `rachaTiza:115` `rachaPinta:118` `updRacha:127`
 
 ## js/juego/recibe-vista.js — 11 KB, 109 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe_
 `RCB_:5` `RECV:6` `RES_:7` `updReservas:11` `recibeInstalar:16` `hazInstalar:24` `HOJ:37` `hojaInstalar:38` `updHoja:47` `hojaPlano:56` `hojaPinta:64` `recibeFrase:76` `recibeLlega:86` `recibePaso:93`
 
-## js/juego/perdida-vista.js — 3 KB, 36 líneas
+## js/juego/perdida-vista.js — 3 KB, 37 líneas
 _las armas primero, después lo más valioso; las balas, al final_
 `MOP_:5` `perdidaLugar:10` `perdidaCae:17` `perdidaVuelve:23` `perdidaMapa:31`
 
