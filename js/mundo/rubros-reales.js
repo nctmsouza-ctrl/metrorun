@@ -7,7 +7,7 @@ const RUB_REAL=[[427,-285,"almacen","taller"],[-197,-16,"bazar2","farmacia"],[-1
   [-18,166,"panaderia","celulares"],[-76.7,138.7,"almacen","dental"],[-112.9,139.7,"almacen","farmacia"],[-188,31,"ropa","medico"],[-139,33,"soda","optica"],[-137,48,"ropa","belleza"],[-137,60,"almacen","belleza"],[-137,72,"libreria","optica"],[-137,79,"soda","peluqueria"],[-136,101,"ropa","peluqueria"],[-136,107,"farmacia","optica"],[-136,119,"soda","peluqueria"],
   [-141,-46,"ropa","banco"],[-141,-76,"almacen","farmacia"],[-141,-93,"soda","celulares"],[-141,-135,"ropa","joyas"],[-141,-149,"ropa","medico"],[-122,-133,"soda","optica"],[-122,-112,"ropa","carnes"],[-122,-102,"libreria","carnes"],[-122,-72,"banco","flores"],[-122,-54,"tramites","ferreteria"],[-122,-50,"soda","belleza"],[-122,-42,"libreria","farmacia"],[-122,-37,"ropa","farmacia"],[168,175,"dental","medico"],[173,293,"almacen","medico"]];
 const RUB_PUESTOS=new Set(); // los que ya se aplicaron: lo lee tests/letreros-reales.js
-function rubroReal(E){for(const F of E.frentes){if(!bEntra(F))continue;const l=bPunto(E,F,(F.t1-F.t0)/2,0),g=E.ang==null?[OR_C,OR_S]:[Math.cos(E.ang),Math.sin(E.ang)],p=[E.x+l[0]*g[0]-l[1]*g[1],E.z+l[0]*g[1]+l[1]*g[0]];let m=null,D=4.5;RUB_REAL.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(q[2]===F.rubro&&d<D&&!RUB_PUESTOS.has(i)){D=d;m=i;}});if(m!=null&&B_RUBROS[RUB_REAL[m][3]]){RUB_PUESTOS.add(m);F.rubro=RUB_REAL[m][3];if(F.rubro==="taller"&&F.caja)F.caja=[F.caja[0],F.caja[1],"workshop"];}}}
+function rubroReal(E){for(const F of E.frentes){if(!bEntra(F))continue;const l=bPunto(E,F,(F.t1-F.t0)/2,0),g=E.ang==null?[OR_C,OR_S]:[Math.cos(E.ang),Math.sin(E.ang)],p=[E.x+l[0]*g[0]-l[1]*g[1],E.z+l[0]*g[1]+l[1]*g[0]];let m=null,D=4.5;RUB_REAL.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(q[2]===F.rubro&&d<D&&!RUB_PUESTOS.has(i)){D=d;m=i;}});if(m!=null&&B_RUBROS[RUB_REAL[m][3]]){RUB_PUESTOS.add(m);F.rubro=RUB_REAL[m][3];if(F.rubro==="taller"&&F.caja)F.caja=[F.caja[0],F.caja[1],"workshop"];if(F.rubro==="bar"&&F.caja&&F.d>8.4){const b=bAncho(F);F.caja=[b.t1-b.t0-0.6,F.d-3.4,F.caja[2]];}}}}
 /* ---- piezas ---- */
 const RR_IZQ=-Math.PI/2,RR_DER=Math.PI/2;
 function rrBotella(x,y,z,R){const c=C3([0x2f4a2c,0x4a2e18,0x5d6f66,0x7a8a80][R()*4|0]),h=0.17+R()*0.05;acylL("plas",x,y,z,0.036,h,8,c,true);acylL("plas",x,y+h,z,0.014,0.09,6,c,true);}
@@ -22,6 +22,12 @@ function rrTambor(x,z,y,col){acylL("met",x,y,z,0.29,0.86,16,C3(col),true);for(co
 const RR_SILLAS=(w,y,R,col)=>{for(let i=0,n=Math.min(4,Math.floor((w-1.6)/0.56));i<n;i++)rbSilla(w-0.42-i*0.56,0.62,0,y,col,R()<0.18);};
 // isla de vitrinas espalda con espalda, para que un local ancho no quede con el medio pelado
 function rrIslas(w,d,y,R,col){const L=Math.min(3.6,d-5.8);if(w<5.6||L<1.2)return;for(const x of w>9?[w*0.33,w*0.67]:[w*0.5])for(const [z,g] of [[2+L,RR_IZQ],[2,RR_DER]])rbMeson(x,z,g,L,y,col,R,true);}
+// mesa de pool a lo largo de z, con su lámpara colgando; paño rajado y bolas que quedaron
+function rrPool(x,z,y,R){const m=C3(0x5e3a26),v=C3(0x2f6a48),a=0.66,b=1.16;for(const s of [-1,1])for(const t of [-1,1])orB("wood",x+s*0.5-0.07,z+t*0.95-0.07,x+s*0.5+0.07,z+t*0.95+0.07,y,y+0.62,cmul(m,0.8));orB("wood",x-a+0.06,z-b+0.06,x+a-0.06,z+b-0.06,y+0.58,y+0.76,cmul(m,0.85));orB("fab",x-a+0.1,z-b+0.1,x+a-0.1,z+b-0.1,y+0.76,y+0.79,v);
+  for(const s of [-1,1]){orB("wood",x+s*(a-0.05)-0.05,z-b,x+s*(a-0.05)+0.05,z+b,y+0.7,y+0.85,m);orB("wood",x-a+0.1,z+s*(b-0.05)-0.05,x+a-0.1,z+s*(b-0.05)+0.05,y+0.7,y+0.85,m);for(const t of [-1,0,1])acylL("plas",x+s*(a-0.12),y+0.79,z+t*(b-0.12),0.055,0.004,10,BC.negro,true);}
+  for(let i=0;i<7;i++){const c=C3([0xb8b0a0,0xa88a2c,0x8a2c26,0x2c4a7a,0x26262a,0x6a3a5a,0xa8582c][i]),u=x+(R()-0.5)*0.9,w=z+(R()-0.5)*1.8;for(const [r,h,g] of [[0.019,0,0.012],[0.028,0.012,0.032],[0.019,0.044,0.012]])acylL("plas",u,y+0.79+h,w,r,g,10,c,true);}
+  aseg("wood",[x-0.5,y+0.87,z-0.5],[x+0.72,y+0.86,z+0.35],0.024,C3(0x9a7848));orCol(x-a,z-b,x+a,z+b,y,y+0.85);
+  for(const t of [-0.7,0.7])aseg("met",[x,y+1.95,z+t],[x,y+B_ALTO,z+t],0.012,BC.grisO);for(const s of [-1,1]){lq("met",[x+s*0.06,y+1.95,z-0.8],[x+s*0.06,y+1.95,z+0.8],[x+s*0.24,y+1.76,z+0.8],[x+s*0.24,y+1.76,z-0.8],v);lq("met",[x+s*0.24,y+1.76,z-0.8],[x+s*0.24,y+1.76,z+0.8],[x+s*0.06,y+1.95,z+0.8],[x+s*0.06,y+1.95,z-0.8],v);}orB("met",x-0.06,z-0.8,x+0.06,z+0.8,y+1.94,y+1.96,v);}
 /* ---- interiores ---- */
 Object.assign(B_RUBROS,{
   // taller mecánico: elevador de dos columnas, banco con prensa, tablero de herramientas, neumáticos y tambores. Sin autos
@@ -51,12 +57,13 @@ Object.assign(B_RUBROS,{
     rbRepisa(0.1,d-0.45,0,Math.min(1.5,w-1),y,R,0.35,0xc8ccc8);if(w>3.4)orEn(1.8,d-0.1,Math.PI,y,()=>{RB("porc",-0.5,0.78,0,0.05,0.96,0.45,0.05,BC.blanco);orB("lac",-0.42,0.08,-0.03,0.36,y,y+0.78,BC.grisO);aseg("cromo",[-0.22,y+0.96,0.06],[-0.22,y+1.12,0.16],0.022,BC.metal);orCol(-0.5,0,0.05,0.45,y,y+0.96);});
     // porta suero
     const x=w*0.55,z=Math.min(d-0.9,d*0.62);aseg("cromo",[x,y+0.05,z],[x+0.05,y+1.7,z],0.022,BC.metal);for(let i=0;i<4;i++)aseg("cromo",[x,y+0.05,z],[x+Math.cos(i*1.57)*0.22,y+0.03,z+Math.sin(i*1.57)*0.22],0.02,BC.metal);lq("plas",[x+0.03,y+1.4,z+0.01],[x+0.15,y+1.4,z+0.01],[x+0.14,y+1.64,z+0.01],[x+0.04,y+1.64,z+0.01],C3(0xb8c4c0));}},
-  bar:{rotulo:"BAR",muro:0x8a6a4c,piso:["parq",0x5c4632],arma(w,d,y,R){
+  bar:{rotulo:"BAR",muro:0xb8956c,piso:["parq",0x86684c],arma(w,d,y,R){
     const L=Math.max(1.6,w-1.2);orB("wood",0.1,d-2.05,0.1+L,d-1.5,y,y+1.02,C3(0x54382a));orB("wood",0.05,d-2.18,0.15+L,d-1.45,y+1.02,y+1.08,C3(0x6e4a34));for(let u=0.3;u<L;u+=0.55)orB("wood",u,d-2.07,u+0.4,d-2.05,y+0.18,y+0.88,C3(0x452d22));aseg("cromo",[0.15,y+0.2,d-2.25],[L,y+0.2,d-2.25],0.035,BC.metal);orCol(0.1,d-2.18,0.1+L,d-1.45,y,y+1.08);
     rrBotellero(0.12,d-0.45,0,Math.min(4,w-0.3),y,R,0.42);for(let i=0;i<5;i++)rrBotella(0.4+R()*(L-0.5),y+1.08,d-1.95+R()*0.35,R);
     // taburetes
     for(let u=0.5,i=0;u<L-0.2;u+=0.68,i++){if(R()<0.25)continue;if(R()<0.25){aseg("cromo",[u,y+0.17,d-2.7],[u+0.1,y+0.17,d-3.35],0.04,BC.metal);orEn(u,d-2.62,0,y,()=>RB("cuero",-0.17,0.01,-0.05,0.17,0.35,0.04,0.02,C3(0x6a2a28)));}else{acylL("cromo",u,y,d-2.6,0.17,0.02,12,BC.metal,true);aseg("cromo",[u,y,d-2.6],[u,y+0.7,d-2.6],0.045,BC.metal);acylL("cuero",u,y+0.7,d-2.6,0.17,0.07,14,C3(0x6a2a28),true);orCol(u-0.17,d-2.77,u+0.17,d-2.43,y,y+0.77);}}
-    for(let i=0,n=Math.max(1,Math.floor((d-3.6)/1.6));i<n;i++){const x=i%2?w-0.95:0.9,z=1.2+i*1.5;if(z>d-3.4)break;const c=R()<0.3;rbMesa(x,z,R()*0.4,y,0x5a3e2c,c);if(!c)rbSilla(x,z-0.68,0,y,0x2e2a28,R()<0.3);}}},
+    const pool=w>3.9&&d>8.4;if(pool)rrPool(w/2,2.9,y,R);
+    for(let i=0,n=Math.max(1,Math.floor((d-3.6)/1.6));i<n;i++){const x=i%2?w-0.95:0.9,z=(pool?5.1:1.2)+i*1.5;if(z>d-3.4)break;const c=R()<0.3;rbMesa(x,z,R()*0.4,y,0x5a3e2c,c);if(!c)rbSilla(x,z-0.68,0,y,0x2e2a28,R()<0.3);}}},
   botilleria:{rotulo:"BOTILLERÍA",muro:0xb4ab98,piso:["cer",0x8f897c],arma(w,d,y,R){
     rbMeson(0.12,d-2,0,Math.max(1.3,w-1.6),y,0x5a3a30,R,true);rbCaja(0.4,d-1.9,0,y);rrBotellero(0.1,d-0.45,0,w-0.25,y,R,0.5);const L=Math.min(3,d-3.2);if(L>1)rrBotellero(0.08,0.7+L,RR_IZQ,L,y,R,0.35);rbRefri(w-0.12,0.9,RR_DER,y,0x3a5a48,R);
     // jabas apiladas, una volcada
