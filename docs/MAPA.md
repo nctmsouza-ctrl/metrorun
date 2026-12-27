@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 165 KB, 1538 líneas
+## js/config.js — 166 KB, 1539 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -910,9 +910,9 @@ _las piezas que cuelgan se corren con el hueso del que nacen: a cada hueso nuevo
 _¿con ese sexo ("f", "m" o nada: el de siempre) toca el otro cuerpo?_
 `TRAJE_OTRO:6` `TONO_GLSL:18` `matTono:25` `trajePinta:40` `TRAJE_ALTO:46` `trajeAlto:47` `trajeMira:53` `tonoTira:56` `tonoElige:67`
 
-## js/juego/trajes-fisica.js — 12 KB, 129 líneas
+## js/juego/trajes-fisica.js — 12 KB, 130 líneas
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
-`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:45` `trajeViento:48` `trajeFisica:53` `_trajeAire:70` `_trajeUne:86` `_trajeAta:91` `_trajeLargo:107` `_trajeGira:108` `trajeOnda:116` `TRAJE_ONDA_GLSL:123`
+`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:45` `trajeViento:48` `trajeFisica:53` `_trajeAire:70` `_trajeUne:87` `_trajeAta:92` `_trajeLargo:108` `_trajeGira:109` `trajeOnda:117` `TRAJE_ONDA_GLSL:124`
 
 ## js/juego/personajes.js — 4 KB, 45 líneas
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
@@ -1091,9 +1091,9 @@ _d: vida que quitó_
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [_
 `PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:24` `peleaPie:39`
 
-## js/juego/personajes-acciones.js — 19 KB, 217 líneas
+## js/juego/personajes-acciones.js — 20 KB, 223 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
-`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaGuarda:55` `armaSaca:57` `accCuelga:59` `accEquipo:70` `armaCambia:78` `accTermina:85` `_accEnPecho:89` `_accCambio:95` `_accBrazoA:103` `accSostiene:110` `accionManos:118` `accionAnda:138` `accRecarga:166` `accionPone:169` `_aireEn:187` `airePose:193` `impulsoPose:206` `impulsoBaja:213`
+`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaGuarda:55` `armaSaca:57` `accCuelga:59` `accEquipo:70` `armaCambia:78` `accTermina:85` `_accEnPecho:89` `_accCambio:95` `_accBrazoA:103` `accSostiene:111` `accionManos:119` `accionAnda:142` `accRecarga:172` `accionPone:175` `_aireEn:193` `airePose:199` `impulsoPose:212` `impulsoBaja:219`
 
 ## js/juego/personajes-correa.js — 8 KB, 77 líneas
 _contorno de afuera de unos puntos [a, b, ...], en orden_

@@ -96,15 +96,16 @@ function _accCambio(C){
   const A=ACC_.cambio,t=C.t,g=A.guarda,m=g+A.pasa;
   return t<g?[suave(t/g),0]:t<m?[1,suave((t-g)/A.pasa)]:[1-suave((t-m)/A.saca),1];
 }
-const _acG=new THREE.Vector3(),_acR=new THREE.Quaternion(),_acPo=new THREE.Vector3(),_acC=new THREE.Vector3(),_acI=new THREE.Quaternion();
+const _acG=new THREE.Vector3(),_acR=new THREE.Quaternion(),_acPo=new THREE.Vector3(),_acC=new THREE.Vector3(),_acI=new THREE.Quaternion(),_acMi=new THREE.Quaternion();
 // curva de a hasta b pasando cerca de c: el arma rodea el cuerpo en vez de cruzarlo
 const _accCurva=(o,a,b,c,t)=>o.set(0,0,0).addScaledVector(a,(1-t)*(1-t)).addScaledVector(c,2*t*(1-t)).addScaledVector(b,t*t);
 // el brazo derecho a donde haga falta para que el arma quede en _acP con el giro _acT (marco del pecho). Devuelve por dónde quedó el codo
-function _accBrazoA(K,polo,m,fi){
+function _accBrazoA(K,polo,m,fi,C){
   const Q=_aq,A=ARMAS3D.agarre(K.arma),R=K.armR;
   Q.gr=1;_acH.copy(_acT);if(A.giro)_acH.multiply(Q.t2.setFromAxisAngle(Q.X,-A.giro));_acH.multiply(AGARRE.Di);
   _acW.copy(K.gunB).applyQuaternion(_acH).multiplyScalar(-1).add(_acP);
-  const S=_hombro(K,R,1,_acW,{wS:m},_acS),b=_brazoIK(K.torso,S,_acW,_acH,polo,fi);_brazoPone(R,m);return b[0];
+  const S=_hombro(K,R,1,_acW,{wS:m},_acS),c=C&&(C.codo||(C.codo={e:new THREE.Vector3(),va:new THREE.Vector3(),max:0}));if(c){c.e.copy(c.va);c.max=ACC_.cambio.codo*(C.dt||1/60);} // cambiando de arma el codo gira de a poco: se daba vuelta de un cuadro a otro
+  const b=_brazoIK(K.torso,S,_acW,_acH,polo,fi,1,c||null);_brazoPone(R,m);return b[0];
 }
 // la mano derecha sola sostiene el arma cerca de p con el giro q (marco del pecho), en la medida m. El arma va siempre en la mano: si la muñeca no da, gira menos
 function accSostiene(K,p,q,m){
@@ -124,14 +125,17 @@ function accionManos(K){
   // dónde está ahora el arma, en el marco del pecho, y el punto del camino que le toca
   const mano=()=>{_acR.copy(R.sh.quaternion).multiply(R.el.quaternion);_acE.set(0,-L,0).applyQuaternion(R.sh.quaternion).add(R.sh.position).add(_avx.set(0,-L,0).applyQuaternion(_acR));_acR.multiply(R.wr.quaternion);};
   mano();_acG.copy(g.position).applyQuaternion(_acR).add(_acE);_acQ.copy(_acR).multiply(g.quaternion);
-  if(w<1){_accCurva(_avz,_acG,_acP,_acC.set(...B[r]),w);_acP.copy(_avz);_acT.copy(_acQ.slerp(_acT,w));}
-  const m=Math.min(1,w*5);K.cambioFi=_accBrazoA(K,_acPo.copy(AGARRE.POLO.R).lerp(_acPolo[r],w).normalize(),m,K.cambioFi);
+  if(w<1){_accCurva(_avz,_acG,_acP,_acC.set(...B[r]),w);_acP.copy(_avz);const D=ACC_.cambio.apunta[r];
+    if(D){_acMi.copy(_acQ).slerp(_acT,0.5);_acMi.premultiply(_acI.setFromUnitVectors(_avx.set(0,0,-1).applyQuaternion(_acMi),_avy.set(...D).normalize()));_acQ.slerp(_acMi,w);_acT.copy(_acQ.slerp(_acMi.slerp(_acT,w),w));} // a medio camino el cañón cuelga por fuera del brazo: derecho, pasaba a través del cuello
+    else _acT.copy(_acQ.slerp(_acT,w));}
+  const m=suave(Math.min(1,w*3.5));K.cambioFi=_accBrazoA(K,_acPo.copy(AGARRE.POLO.R).lerp(_acPolo[r],w).normalize(),m,K.cambioFi,C);
   // la izquierda suelta y espera a medio camino
   const z=u<1?w:suave(clamp((w-0.55)/0.4,0,1)),J=K.CJ; // z: al traerla, la izquierda ya va a esperarla donde la toma
   const es=ACC_.cambio.espera;I.sh.quaternion.slerp(_acI.setFromEuler(_qE.set(lerp(J.shLX,es[0],0.7),0,J.shLZ-0.1,"XYZ")),z);I.el.quaternion.slerp(_acI.setFromAxisAngle(Q.X,lerp(J.elL,es[1],0.7)),z);I.wr.quaternion.slerp(Q.uno,z);
   if(I.sh0)I.sh.position.lerp(I.sh0,z);if(K.mano)MANOS.pide(K,-1,"abierta",z);
   // el arma va justo por su camino, aunque a la mano le falte algo
   mano();_acR.invert();g.position.lerp(_acP.sub(_acE).applyQuaternion(_acR),m);g.quaternion.slerp(_acR.multiply(_acT),m);
+  g.position.lerp(K.gunB,m*(1-suave((w-0.8)/0.15))); // entre la espalda y el pecho va siempre en la mano: el brazo no alcanza todo el camino y el arma se le iba hasta 10 cm
 }
 
 /* ---- cada cuadro, antes de la postura ---- */
@@ -139,7 +143,7 @@ function accionAnda(s,hv,dt,K,propio){
   if(SIN_DIBUJO)return;
   const A=accDe(K),C=K.cambio,va=(n,a,v)=>{A[n]+=(a-A[n])*(1-Math.exp(-v*dt));};
   if(C){
-    C.t+=dt*(s.aimT>0||K.golpeK>0?1.8:C.v||1); // si ya está disparando, se apura
+    C.dt=dt;C.t+=dt*(s.aimT>0||K.golpeK>0?1.8:C.v||1); // si ya está disparando, se apura
     if(C.mete){if(K.sinArma)K.cambio=null;else if(!K.rea){C.mete=false;C.t=ACC_.cambio.guarda+ACC_.cambio.pasa;}else C.t=Math.min(C.t,ACC_.cambio.guarda);}
     if(K.arma!==C.a&&C.t>=ACC_.cambio.guarda){const T=ACC_.cambio.tiron;muelleGolpe(A.y,T[0]);muelleGolpe(A.x,-T[1]);vestirArma(K,C.a);K.recW=0;}
     if(!C.llega&&C.t>ACC_.cambio.guarda+ACC_.cambio.pasa+ACC_.cambio.saca*0.7){const T=ACC_.cambio.tiron;C.llega=true;muelleGolpe(A.y,T[2]);muelleGolpe(A.x,-T[3]);}
@@ -158,9 +162,11 @@ function accionAnda(s,hv,dt,K,propio){
   va("rec",K.recargando>0&&!s.sliding&&!vuela?1:0,K.recargando>0?10:6);va("cura",K.ges&&K.ges.mano>0.05&&!vuela?1:0,7);
   if(K.rv)va("lado",K.recargando>0?K.rv.mano*(0.35+0.65*K.rv.baja):0,12);
   for(const n of ["y","x","g"])muelleAnda(A[n],dt);
+  // apuntar: el arma pasa un poco de largo al subir, las rodillas la reciben y al bajarla pesa
+  const ap=K.apuntaT>0;if(ap!==A.ap){if(A.ap!==undefined&&!vuela&&hv<3){const T=ACC_.apunta[ap?0:1];muelleGolpe(A.y,T[0]);muelleGolpe(A.x,-T[1]);muelleGolpe(A.flota,T[2]);}A.ap=ap;}
   // agacharse y pararse: el tronco parte antes que la cadera y el peso llega después
   const S=!!s.sigilo;if(S!==A.sig){if(A.sig!==undefined&&!vuela){A.sigT=0;muelleGolpe(A.x,-CONFIG.sigilo.cuerpo.dobla[S?0:1]);}A.sig=S;}
-  if(A.sigT!==undefined){A.sigT+=dt;if(A.sigT>=CONFIG.sigilo.cuerpo.llega){A.sigT=undefined;if(!vuela){muelleGolpe(A.y,CONFIG.sigilo.cuerpo.hunde[S?0:1]);if(S)muelleGolpe(A.flota,-CONFIG.sigilo.cuerpo.arma);}}}
+  if(A.sigT!==undefined){A.sigT+=dt;if(A.sigT>=CONFIG.sigilo.cuerpo.llega[S?0:1]){A.sigT=undefined;if(!vuela){muelleGolpe(A.y,CONFIG.sigilo.cuerpo.hunde[S?0:1]);if(S)muelleGolpe(A.flota,-CONFIG.sigilo.cuerpo.arma);}}}
 }
 // tirón de cada paso de la recarga (recGolpe, armas-recarga.js) · k: 0 saca · 1 mete · 2 cierra
 function accRecarga(K,k){const A=accDe(K),R=ACC_.recarga;muelleGolpe(A.y,R.hunde[k]);muelleGolpe(A.x,-R.dobla[k]);muelleGolpe(A.g,R.tuerce[k]);}
