@@ -916,9 +916,9 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
 `CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `vidrioHunde:97` `viseraSube:102` `CAP:113` `capuchaBusca:114` `capuchaCraneo:121` `capuchaAlisa:127` `capuchaPelo:138` `capuchaRuedo:145` `capuchaCinta:165` `capuchaCose:172` `filtrosBusca:180` `filtroRejilla:198` `gomaBusca:216` `valvulaBusca:222` `valvulaArma:230` `lentesBusca:240` `lentesArma:249` `gorroFino:270` `corteGorro:360` `COLETA:391` `coletaViste:392` `CORTE_FLECO:397` `cortePone:398`
 
-## js/juego/correas-mascara.js — 6 KB, 45 líneas
+## js/juego/correas-mascara.js — 7 KB, 55 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
-`MCOR:5` `mcorBusca:7` `mcorArma:18`
+`MCOR:5` `mcorBusca:7` `mcorArma:18` `mcorEtiqueta:46`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
