@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 184 KB, 1636 líneas
+## js/config.js — 185 KB, 1640 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -972,9 +972,9 @@ _fase por segundo. K.sigK elige la medida de cada paso_
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
 `CAI_:8` `caidoCuerpo:11` `reaVa:28` `poseCaido:50`
 
-## js/juego/personajes-ragdoll.js — 14 KB, 140 líneas
+## js/juego/personajes-ragdoll.js — 15 KB, 149 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
-`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragChoca:32` `ragUne:40` `ragPaso:41` `ragMarco:57` `ragHuesos:59` `ragCuerpo:79` `ragVuelve:97` `ragGira:103` `RAG_TRONCO:109` `ragRueda:110` `ragPosa:126` `ragArma:130` `ragArmaDe:136`
+`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragChoca:32` `ragUne:40` `ragPaso:41` `ragMarco:57` `ragHuesos:59` `ragCuerpo:79` `ragVuelve:97` `ragGira:103` `RAG_TRONCO:109` `ragRueda:110` `ragBrazos:126` `ragPosa:131` `ragArma:139` `ragArmaDe:145`
 
 ## js/juego/personajes-tirado.js — 9 KB, 101 líneas
 _cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a ver si respira: 0 empuja, 1 escu_
@@ -1125,21 +1125,21 @@ _puntos de la ropa que no son de los brazos, en reposo_
 _contorno de afuera de unos puntos [a, b, ...], en orden_
 `COR_:7` `correaRodea:9` `correaTramo:14` `correaGeo:21` `correaMat:59` `correaPone:68`
 
-## js/juego/personajes-fierro.js — 4 KB, 45 líneas
+## js/juego/personajes-fierro.js — 4 KB, 46 líneas
 _rodilla, media canilla, tobillo y punta del pie izquierdo, en el marco de la cadera_
-`FIE_:6` `fierroPierna:9` `fierroAbre:15` `fierroCuelga:21` `fierroPiso:38`
+`FIE_:6` `fierroPierna:9` `fierroAbre:15` `fierroCuelga:22` `fierroPiso:39`
 
-## js/juego/personajes-fusil.js — 3 KB, 28 líneas
+## js/juego/personajes-fusil.js — 6 KB, 53 líneas
 _hacia dónde queda el suelo visto desde la espalda, y cuánto giró el tronco desde el cuadro pasado_
-`FUS_:7` `fusilCuelga:8`
+`FUS_:7` `fusilCuelga:8` `armasPiso:32`
 
 ## js/juego/personajes-dosmanos.js — 3 KB, 30 líneas
 _¿este golpe va a dos manos? Devuelve su ficha o null_
 `DOS_:6` `dosManosDe:8` `dosManosPone:9`
 
-## js/juego/personajes-golpe.js — 6 KB, 64 líneas
+## js/juego/personajes-golpe.js — 7 KB, 72 líneas
 _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: la cabeza, más lenta · y: cuánto se_
-`GOLC:6` `GOL_W:9` `golpeTambalea:11` `golpeCuerpo:16` `golpeAnda:23` `golpePone:41`
+`GOLC:6` `GOL_W:9` `golpeTambalea:11` `golpeCuerpo:16` `golpeAnda:23` `golpePie:43` `golpePone:48`
 
 ## js/juego/armas-piezas.js — 9 KB, 106 líneas
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
@@ -1161,9 +1161,9 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
-## js/juego/personajes-escala.js — 17 KB, 174 líneas
+## js/juego/personajes-escala.js — 19 KB, 196 líneas
 _la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuer_
-`ESC_:7` `escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `manosOjo:73` `escalaFP:82` `_manoFP:97` `caidoFP:105` `reanimaFP:119` `cuerpoFoto:136` `cuerpoDesde:140` `alzaAnda:147` `alzaPose:154` `alzaPone:160`
+`escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `manosOjo:73` `escalaFP:82` `_manoFP:97` `caidoFP:105` `reanimaFP:119` `cuerpoFoto:136` `cuerpoDesde:140` `alzaAnda:147` `alzaPose:154` `alzaPiernas:161` `alzaArma:166` `alzaCarga:174` `alzaPone:179`
 
 ## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
