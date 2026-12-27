@@ -60,6 +60,7 @@ escenas=createSceneManager({
     dueloVista(dt);
     if(typeof skyDome!=="undefined")skyDome.update(dt);
     updArq(dt);
+    arbolesPaso(dt);
     updShadow(st.x,st.z);
   },
   onSave:saveSession

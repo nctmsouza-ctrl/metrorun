@@ -55,6 +55,5 @@ function patioConstruir(){const C=TSC,R=aRand(1441),{B0,E,Y,YT,ESC}=PTO,N=C3(0x1
   const T=(a,b)=>ptMundo(a,b),p1=T(E+2.1,-12.5),p2=T(E+2.1,-4),c=T(E+3.1,-9.9);pyFr();ptVerde(p1,p2,c);
 }
 // palmeras y ciprés de la terraza, y la maleza de las jardineras
-function ptVerde(p1,p2,c){pzPalma(p1[0],p1[1],1.3,PTO.YT,811);pzPalma(p2[0],p2[1],1.6,PTO.YT,812);const R=aRand(813);pzChoca(c[0],PTO.YT,c[1],0.5,3,0.5);
-  pzTrozo([c[0],PTO.YT,c[1]],[c[0],PTO.YT+8.6,c[1]],0.14,0.02,6,false);for(let i=0;i<120;i++){const t=i/120,y=PTO.YT+0.5+t*8.6,w=0.75*Math.sin(Math.min(1,(1-t)*1.5)*1.57)+0.12;pzTira(0,[c[0],y,c[1]],i*2.4,w,0.7,0.75,0.05,2,0x35452f,0x5f7352);}
+function ptVerde(p1,p2,c){pzPalma(p1[0],p1[1],1.3,PTO.YT,811);pzPalma(p2[0],p2[1],1.6,PTO.YT,812);const R=aRand(813);pzChoca(c[0],PTO.YT,c[1],0.5,3,0.5);arbolPone("cipres",c[0],PTO.YT,c[1],8.6,814);
   orFr(TS.X,TS.Z);const M=[];for(let i=0;i<46;i++){const g=i%2?[2.8,-5.6,8.6,-2.2]:[2.6,-14,7.2,-8.8],w=WP(g[0]+R()*(g[2]-g[0]),0,g[1]+R()*(g[3]-g[1]));M.push([w[0],w[2],0.5+R()*0.5,0.3+R()*0.5]);}pyFr();for(const q of M)pzMata(q[0],0.3,q[1],q[2],q[3],R()<0.4?0xb0a070:0x93a070);}

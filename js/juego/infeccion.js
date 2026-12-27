@@ -21,7 +21,7 @@ function infeccionPaso(j,dt){
   if(!v||s.pm||j.caida)return;
   if(v.fr>0)v.fr=Math.max(0,v.fr-dt);else v.t+=dt;
   if(s.inf<3||(v.pulso+=dt)<INF_.cada)return;
-  v.pulso=0;s.hp-=INF_.quita;
+  v.pulso=0;s.hp-=INF_.quita;if(s.noT>0&&s.hp<1)s.hp=1; // no me botan
   if(s.hp<=0){s.hp=0;redCae(j);}
 }
 // usó un antídoto (de su mochila, que lleva su PC)

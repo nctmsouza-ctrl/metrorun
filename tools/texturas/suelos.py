@@ -35,3 +35,7 @@ for i in range(n):
 gx=(np.roll(H,-1,1)-np.roll(H,1,1))*2.2;gy=(np.roll(H,-1,0)-np.roll(H,1,0))*2.2
 N[...,0]-=gx;N[...,1]+=gy;N/=np.linalg.norm(N,axis=2,keepdims=True)
 guarda('pastelon',media(C,'bbbbbb',.5),N)
+# trizaduras.jpg, solo lo hundido de cada foto: rojo, hormigón partido en trozos; verde, grietas largas de asfalto. La lee el sombreado de la calzada
+def hundido(n,anch,lo,hi):
+    g=baja(n,'diff').mean(2);from scipy import ndimage as nd;return np.clip((nd.gaussian_filter(g,anch,mode='wrap')-g-lo)/(hi-lo),0,1)
+r=hundido('cracked_concrete',26,.05,.2);v=hundido('asphalt_02',30,.1,.24);Image.fromarray((np.dstack([r,v,r*0])*255).astype(np.uint8)).save(f'{O}/trizaduras.jpg',quality=88)

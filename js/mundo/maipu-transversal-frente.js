@@ -10,7 +10,7 @@ function ptSeto(T,a0,b0,a1,b1,h,R,k){const L=Math.hypot(a1-a0,b1-b0),n=Math.roun
 const cmulHex=(h,f)=>{const c=x=>Math.min(255,Math.round(x*f));return c(h>>16&255)<<16|c(h>>8&255)<<8|c(h&255);};
 // murete con reja encima, de b0 a b1 sobre la línea de los sitios
 function ptCerco(a,b0,b1,m,h,k,kr,R){orBC("stuc",a-0.08,b0,a+0.08,b1,0.1,0.15+m,k);for(const b of [b0,b1-0.28])orBC("stuc",a-0.14,b,a+0.14,b+0.28,0.1,0.15+m+h+0.1,k);if(h>0.2)caReja([[a,b0+0.3],[a,b1-0.3]],m+h,R,kr,0.15,0.05);}
-function ptTramo(T,i){const R=aRand(6301+i),B=BC.blanco,N=C3(0x24262a),Y=0.15,W=8.3,lv=PZ_LEVE,arb=(a,b,h,t)=>{const p=ptW(T,a,b);pzArbol(p[0],p[1],h,t,Y+0.004,6310+i*40+(b|0));};PZ_LEVE=true;
+function ptTramo(T,i){const R=aRand(6301+i),B=BC.blanco,N=C3(0x24262a),Y=0.15,W=8.3,arb=(a,b,h,t)=>{const p=ptW(T,a,b);pzArbol(p[0],p[1],h,t,Y+0.004,6310+i*40+(b|0));};
   // pasto y tierra entre la solera y la vereda, por pedazos
   for(let b=2;b<T.L-8;b+=9.5){if(R()<0.25)continue;const l=5+R()*3;pzPiso("G",[[3.9,b],[6,b],[6,b+l],[3.9,b+l]].map(p=>ptW(T,...p)),Y+0.02,[0x6f6a44,0x7a6a4c,0x66703e][b*7%3|0]);for(let j=0;j<5;j++){const p=ptW(T,4.2+R()*1.5,b+R()*l);pzMata(p[0],Y,p[1],0.5+R()*0.5,0.2+R()*0.3,0x66763c);}}
   if(i===0){ // de las casas del medio a 5 de Abril
@@ -31,10 +31,10 @@ function ptTramo(T,i){const R=aRand(6301+i),B=BC.blanco,N=C3(0x24262a),Y=0.15,W=
     // cerco de la casa de teja: reja negra y portón de listones
     caReja([[W,82],[W,88.5]],1.9,R,N,Y,0);for(let j=0;j<14;j++)if(R()>0.1)orB("wood",W-0.03,89+j*0.42,W+0.03,89.34+j*0.42,Y+0.05,Y+1.85,cmul(C3(0x9a6a3c),0.8+R()*0.35));orCol(W-0.05,89,W+0.05,94.9,Y,Y+1.9);
     arb(5.1,84,7.5,0);arb(5.2,91,7.5,0);arb(W+3,85,6,0);}
-  PZ_LEVE=lv;
+ 
   // postes propios con cruceta y cuatro cables que cuelgan; uno cortado por tramo
   const P=[];for(let b=3;b<T.L;b+=(T.L-6)/Math.round(T.L/30))P.push(b);P.forEach((b,j)=>{if(i===1&&Math.abs(b-37)<3)return;acylL("conc",4.1,Y,b,0.13,8,8,C3(0x8a8478),false);orCol(3.98,b-0.12,4.22,b+0.12,Y,8);orB("wood",3.4,b-0.06,4.8,b+0.06,7.4,7.52,C3(0x5c4a38));});
   for(let j=0;j+1<P.length;j++)for(const [a,y,f] of [[3.5,7.55,0.5],[4.1,7.55,0.6],[4.7,7.55,0.45],[4,6.2,0.9],[4.2,5.9,1.1]]){if(R()<0.08)continue;cableVivo(WP(a,y,P[j]),WP(a,y,P[j+1]),f,0.013);}}
 // jardín y reja de la esquina de 5 de Abril (marco propio, a al oriente por la avenida)
 function ptEsquina(){const R=aRand(6307),N=C3(0x24262a),T={X:402,Z:-28.5,G:-0.03};caReja([[-1.8,-20],[-1.8,0]],1.5,R,N,0.15,0.1);caReja([[-1.8,0],[1,0]],1.5,R,N,0.15,0);caReja([[4.2,0],[8,0]],1.5,R,N,0.15,0);ptSeto(T,-1.1,-19,-1.1,-0.8,1.1,R,0x3f5c34);ptSeto(T,4.4,-0.8,7.4,-0.8,1,R,0x3f5c34);
-  caReja([[19.4,0],[23,0]],1.9,R,N,0.15,0);caReja([[26.6,0],[28.4,0]],1.9,R,N,0.15,0);const lv=PZ_LEVE;PZ_LEVE=true;const p=ptW(T,-0.4,-3);pzArbol(p[0],p[1],5.5,0,0.154,6399);PZ_LEVE=lv;}
+  caReja([[19.4,0],[23,0]],1.9,R,N,0.15,0);caReja([[26.6,0],[28.4,0]],1.9,R,N,0.15,0);const p=ptW(T,-0.4,-3);pzArbol(p[0],p[1],5.5,0,0.154,6399);}

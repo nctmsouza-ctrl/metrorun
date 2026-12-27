@@ -246,33 +246,7 @@ loadImgTex("img/tex/hormigon.jpg",TX_CONC,(_,im)=>derivePBR(im,Object.assign({},
 loadImgTex("img/tex/plaza-pavimento.jpg",TX_PAVE,(_,im)=>derivePBR(im,Object.assign({},PBR_PAVE.opts,{size:512}),PBR_PAVE));
 loadImgTex("img/tex/edificios/teja-gris.jpg",TX_TILE,(_,im)=>derivePBR(im,PBR_TILE.opts,PBR_TILE));
 loadImgTex("img/tex/corteza.jpg",TX_BARK,(_,im)=>derivePBR(im,Object.assign({},PBR_BARK.opts,{size:512}),PBR_BARK));
-const TX_LEAF=(()=>{
-  // fallback procedural con alfa transparente (racimo real de hojas, nunca un cuadrado verde)
-  const S=256,c=mkCanvas(S,S),x=c.getContext("2d");
-  x.clearRect(0,0,S,S);
-  // ramitas internas oscuras
-  x.strokeStyle="#26201a";x.lineWidth=4;x.lineCap="round";
-  for(const [x0,y0,x1,y1] of [[128,205,128,118],[128,165,78,108],[128,160,180,104],[128,132,96,74],[128,128,164,76]]){
-    x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();
-  }
-  // racimo orgánico de hojas con borde recortado y gradiente de profundidad
-  const pal=["#1d382a","#244634","#2d553f","#37664b","#427556","#213f2e"];
-  for(let i=0;i<145;i++){
-    const a=rng()*6.283,rad=Math.pow(rng(),0.62)*94;
-    const lx=128+Math.cos(a)*rad*1.04,ly=132+Math.sin(a)*rad*0.92;
-    const rx=10+rng()*14,ry=5+rng()*7,rot=a+(rng()-0.5)*1.8;
-    x.save();x.translate(lx,ly);x.rotate(rot);
-    x.fillStyle=pal[Math.min(pal.length-1,(rad/94*4+rng()*2)|0)];
-    x.beginPath();x.ellipse(0,0,rx,ry,0,0,6.283);x.fill();
-    x.restore();
-  }
-  const t=new THREE.CanvasTexture(c);
-  t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
-  t.magFilter=THREE.LinearFilter;
-  t.minFilter=THREE.LinearMipmapLinearFilter;
-  t.anisotropy=ANISO;
-  return loadImgTex("img/tex/foliaje.png",t);
-})();
+for(let i=0;i<870;i++)rng(); // azar del mapa que gastaba el racimo de hojas de antes: si no se gasta, se mueve todo lo que se pone después
 // aro suave de salpicadura de lluvia sobre el suelo mojado
 const TX_SPLASH=(()=>{
   const S=64,c=mkCanvas(S,S),x=c.getContext("2d");

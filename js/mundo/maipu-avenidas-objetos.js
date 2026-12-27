@@ -87,7 +87,7 @@ function avDerrumbe(R){
   const Y=PZM.Y,r=(a,b)=>a+(b-a)*R(),calle=(x,z)=>(x>-7&&x<-1.4&&z>-196&&z<56||x>5.2&&x<21&&z>-196&&z<-14&&!(x>11&&x<13)||x>-30&&x<164&&z>-18&&z<21.5)&&!Object.values(AV_LOSAS).some(P=>[[0,0],[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]].some(([a,b])=>pzDentro(P,x+a,z+b)))&&!pzDentro(PZ_BORDE,x+1,z-1.6);
   const azar=()=>{for(let i=0;i<40;i++){const q=R(),p=q<0.3?[r(-7,-1.4),r(-196,50)]:q<0.6?[r(5,21),r(-196,-14)]:[r(-30,164),r(-18,21.5)];if(calle(p[0],p[1]))return p;}return [8,-60];};
   for(let i=0;i<46;i++){const [x,z]=azar(),lar=z<-20||x<0?1:0,w=r(0.8,2.2),d=r(1.2,4.6);pzCaja("PZ_ASF",x,0,z,lar?w:d,0.009,lar?d:w,r(-0.03,0.03),dimc(R()<0.6?0x2d2f32:0x45464a,0.85+R()*0.3),{sinBase:true});} // reposiciones de pavimento
-  for(let i=0;i<70;i++){const [x,z]=azar();pzMancha(0,x,0,z,r(2.6,6.5),r(2.6,6.5),r(0,6.3),0x0c0c0d);}
+  for(let i=0;i<70;i++){const [x,z]=azar();pzMancha(1,x,0,z,r(2.6,6.5),r(2.6,6.5),r(0,6.3),0x0c0c0d);}
   for(let i=0;i<34;i++){const [x,z]=azar();pzMancha(1,x,0,z,r(2,5),r(2,5),r(0,6.3),0x141414);} // aceite y hollín
   for(const [x,z,q] of [[8,-118,1.3],[16.6,-92,1.6],[-4.6,-60,0.9],[19,-58,1.1],[7.4,-47,1.2],[-3,-128,1],[2.6,-4,1.5],[-6.6,7,1.1],[9,18.5,1],[52,0.6,1.4],[88,7.4,1.5],[64,-13.6,1.1],[112,-16,1.2],[119,1.4,1.2],[74,18.6,1],[132,19.4,1.2],[157,4,1.6],[-24,10,1.2],[14,-148,1.2]])avBache(x,z,q,R);
   // el pavimento partido en el medio del cruce: losas de asfalto levantadas

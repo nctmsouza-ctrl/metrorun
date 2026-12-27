@@ -76,9 +76,9 @@ function mmMuebles(){const R=aRand(6804),Y=MM.Y,y=mmH;
   CONFIG.botin.cajas.push({id:"mon-feria",rotulo:"FERIA",x:-48.2,y:e,z:-345,tabla:"commercial",da:{}},{id:"mon-refugio",rotulo:"REFUGIO",x:-82,y:t,z:-343.6,tabla:"medical",da:{}});
   orPapeles(-56,-359,-18,-341,e+0.03,40,R);orPapeles(-83,-360,-62,-340,t+0.03,24,R);}
 /* ---- árboles según las copas del satélite ---- */
-function mmVerde(){const R=aRand(6805),lv=PZ_LEVE,y=(x,z)=>mmH(x,z)+0.004;let s=6810;PZ_LEVE=true;
+function mmVerde(){const R=aRand(6805),y=(x,z)=>mmH(x,z)+0.004;let s=6810;
   for(const [x,z,h,t] of [[-121,-377,8,0],[-116,-369,9,0],[-108.5,-382,8,1],[-99,-380,7,0],[-121,-345.5,8,0],[-115,-328,9,2],[-116,-318,8,0],[-105.5,-336,7,0],[-94,-325,8,0],[-81,-318.4,6,1],[-64,-325,7,0],[-61.2,-382,8,0],[-43.6,-383.4,8,2],[-48.4,-377.4,7,0],[-23,-388,8,0],[-35.6,-318,8,2],[-22,-314,7,0],[-30,-330.8,6,0],[-32,-369,6,1]])pzArbol(x,z,h,t,y(x,z),s++);
-  for(let x=-122;x<-24;x+=12.3){pzArbol(x,-390.8,7+R()*2,x%3<-1?1:0,MM.Y+0.004,s++);if(Math.abs(x+72)>6)pzArbol(x+4,-309,6+R()*2,0,MM.Y+0.004,s++);}PZ_LEVE=lv;
+  for(let x=-122;x<-24;x+=12.3){pzArbol(x,-390.8,7+R()*2,x%3<-1?1:0,MM.Y+0.004,s++);if(Math.abs(x+72)>6)pzArbol(x+4,-309,6+R()*2,0,MM.Y+0.004,s++);}
   for(const [x,z,h] of [[-82.4,-325,15],[-100,-364,12],[-112.6,-359,12],[-113,-342.6,11],[-26,-372.6,14],[-90,-336,10]])pzConifera(x,z,h,y(x,z),s++);
   for(const [x,z,h] of [[-22,-363.8,9],[-22,-336,9],[-56,-364.4,8],[-55,-335.4,8],[-88,-364,10],[-88,-333,9],[-108,-356.4,10],[-64,-367,7]])pzPalma(x,z,h,y(x,z),s++);
   for(let i=0;i<150;i++){const x=-128+R()*110,z=-389+R()*78;if(x>-85&&Math.abs(z-MM.Z)<12)continue;const c=R();pzMata(x,y(x,z)+0.02,z,0.5+R()*1.1,0.25+R()*0.6,c<0.5?0x8a9a5c:c<0.8?0xb0a070:0xa8843a);}

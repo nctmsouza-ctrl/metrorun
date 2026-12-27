@@ -63,10 +63,10 @@ function rzMuebles(){const R=aRand(4003),Y=RZ.Y;
   for(const [a,b,c] of [[-1.8,1.4,0x6a3a34],[-1.4,-1.9,0x3c4a5c]])orEn(fx+a,fz+b,R()*2,0,()=>{const y=rzH(fx+a,fz+b);lq("fab",[0,y+0.06,0.8],[1.7,y+0.08,0.8],[1.7,y+0.1,0],[0,y+0.07,0],C3(c));});
   for(let i=0;i<4;i++)orEn(fx+0.4+i*0.95,fz-2.6+R()*0.5,R()*0.8,0,()=>{const y=rzH(fx+2,fz-2.2);orB("caj",0,0,0.45,0.35,y-0.04,y+0.28,C3(0x8a6c44));});}
 /* ---- árboles y matas, según las copas del satélite ---- */
-function rzVerde(){const R=aRand(4004);let s=4100;const lv=PZ_LEVE;PZ_LEVE=true;const y=(x,z)=>rzH(x,z)+0.004;
+function rzVerde(){const R=aRand(4004);let s=4100;const y=(x,z)=>rzH(x,z)+0.004;
   for(const [x,z,h,t] of [[53.5,-282,6,0],[57,-279,7,0],[59.5,-285,6,0],[63,-266,6,0],[70,-277,8,1],[74.6,-296,8,0],[68,-314,7,0],[35.5,-289,4,0],[38.5,-287,4,0],[41.5,-289.5,4.2,0],[36,-271,4.4,0],[41,-262,4,0],[37,-242,4.6,0],[50,-247,6,0],[57,-241,5,0],[68,-246,7,0],[73,-240,8,1],[72,-254,6,0],[65,-253,4.6,0],[78,-329,8,2],[68,-338,7,1],[70,-352,9,0],[76,-362,8,1]])pzArbol(x,z,h,t,y(x,z),s++);
   // plátanos orientales de Pajaritos
-  for(let z=-374;z<-236;z+=11.4){pzArbol(21.8,z,13+R()*3,z%3<1?2:0,RZ.Y+0.004,s++);}PZ_LEVE=lv;
+  for(let z=-374;z<-236;z+=11.4){pzArbol(21.8,z,13+R()*3,z%3<1?2:0,RZ.Y+0.004,s++);}
   for(const [x,z,h] of [[66.6,-296.4,12],[71.4,-301.5,10],[69,-307,13]])pzConifera(x,z,h,y(x,z),s++);
   for(const [x,z,h] of [[55.4,-269,6],[50.5,-296.2,3.2],[81.5,-310,4]])pzPalma(x,z,h,y(x,z),s++);
   for(let i=0;i<120;i++){const x=34+R()*48,z=-320+R()*85;if(rzEnP(x,z))continue;const c=R();pzMata(x,y(x,z)+0.01,z,0.5+R()*1.1,0.25+R()*0.7,c<0.5?0x8a9a5c:c<0.8?0xb0a070:0xa8843a);}
