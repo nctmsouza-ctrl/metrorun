@@ -256,6 +256,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
     Q.v.set(0,0,0.02*(K.patada||0)).applyQuaternion(W.qa);W.v.add(Q.v);
     if(P0){W.q.slerp(W.qa,w);W.G.lerp(W.v,w);}else{W.q.copy(W.qa);W.G.copy(W.v);}
   }
+  if(K.acc)W.G.y+=K.acc.flota.x*(1-0.6*w); // saltando y cayendo, el arma llega tarde
   // si la muñeca izquierda queda forzada (cuerpos anchos), el arma se aleja de a poco del pecho hasta que la mano descansa; con histéresis para que no tiemble
   if(K.adel){W.G.z-=K.adel*(1-w);}
   const pesoL=A.c?pesoR*(A.porte==="golpe"?1:1)*(P.rep?1:Math.max(w,K.recW)):0;

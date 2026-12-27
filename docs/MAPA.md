@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 146 KB, 1444 líneas
+## js/config.js — 149 KB, 1460 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -36,7 +36,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 28 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 12 KB, 117 líneas
+## js/config-caras.js — 12 KB, 118 líneas
 _la cabeza de cada quien (js/juego/cabeza.js): origen (asi y afr, de 0 a 1; lo que falta es europeo) y rasgos c_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -80,9 +80,9 @@ _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pe
 _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 `NIEBLA_GLSL:5` `nieblaBorde:18`
 
-## js/core/render.js — 8 KB, 122 líneas
-_las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de cortarse en una línea_
-`ajustarRes:32` `elegirRes:38` `setRes:39` `LUZ_DIR:62` `SOM_A:64` `updShadow:65` `ENV_CITY:74`
+## js/core/render.js — 9 KB, 129 líneas
+_la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD encima y nada que hacer. Se recar_
+`ajustarRes:39` `elegirRes:45` `setRes:46` `LUZ_DIR:69` `SOM_A:71` `updShadow:72` `ENV_CITY:81`
 
 ## js/core/acabado.js — 6 KB, 49 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
@@ -795,9 +795,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 38 KB, 417 líneas
+## js/juego/personajes-agarre.js — 39 KB, 418 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:57` `_dentro:78` `_saca:86` `_brazoIK:98` `_cruza:144` `_brazoPone:147` `_hombro:149` `agarreManos:161` `_recargaMano:212` `_apoyoIzq:220` `_porte:228` `poseArmaIK:229` `_brazosGeo:273` `_brazosAngosta:286` `_fpMarco:300` `agarreFP:311` `agarreMide:362` `dedosPrepara:386` `_dedos:410`
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:57` `_dentro:78` `_saca:86` `_brazoIK:98` `_cruza:144` `_brazoPone:147` `_hombro:149` `agarreManos:161` `_recargaMano:212` `_apoyoIzq:220` `_porte:228` `poseArmaIK:229` `_brazosGeo:274` `_brazosAngosta:287` `_fpMarco:301` `agarreFP:312` `agarreMide:363` `dedosPrepara:387` `_dedos:411`
 
 ## js/juego/manos-tabla.js — 15 KB, 225 líneas
 `MANOS_TABLA:5`
@@ -856,9 +856,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 38 KB, 597 líneas
+## js/juego/personajes-anim.js — 38 KB, 590 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:396` `actitud:416` `SOSTEN:439` `correBrazos:441` `brazosArma:442` `poseArma:474` `_ikFK:516` `manoIzqIK:521` `piernaIK:563` `footIK:571`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:389` `actitud:409` `SOSTEN:432` `correBrazos:434` `brazosArma:435` `poseArma:467` `_ikFK:509` `manoIzqIK:514` `piernaIK:556` `footIK:564`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -1028,6 +1028,10 @@ _d: vida que quitó_
 ## js/juego/personajes-pelea.js — 3 KB, 43 líneas
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [_
 `PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:24` `peleaPie:39`
+
+## js/juego/personajes-acciones.js — 14 KB, 172 líneas
+_puntos de la ropa que no son de los brazos, en reposo_
+`ACC_:7` `_accPuntos:15` `accLugar:24` `accCuelga:52` `accEquipo:62` `armaCambia:70` `accTermina:77` `_accEnPecho:81` `_accCambio:87` `accionManos:95` `accionAnda:115` `accRecarga:138` `accionPone:141` `airePose:158`
 
 ## js/juego/personajes-golpe.js — 4 KB, 48 líneas
 _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: la cabeza, más lenta · y: cuánto se_
@@ -1418,9 +1422,9 @@ _cubierto: con techo encima, o parado en algo más alto que una terraza. alto: c
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:100` `redVer:112` `ZR_PASO:132` `redGolpe:134` `redRuido:142` `redTiro:144` `redAdjuntar:151` `redVida:164` `redEnemigosEstado:174` `redQuitar:229` `redAtaque:231` `updZombisRed:245`
 
-## js/core/camara.js — 25 KB, 341 líneas
+## js/core/camara.js — 25 KB, 342 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`miraMuro:6` `animarCuerpo:8` `animate:43` `updFpArma:57` `setFP:77` `bajoTecho:89` `inInterior:94` `CARR:102` `carreraCamara:103` `orbita:123` `updCamera:128` `updUse:200` `SMK:223` `mkSmoke:224` `SPL:234` `mkSplash:235` `MST:249` `mkMist:250` `updFX:264` `updAmbient:277`
+`miraMuro:6` `animarCuerpo:8` `animate:44` `updFpArma:58` `setFP:78` `bajoTecho:90` `inInterior:95` `CARR:103` `carreraCamara:104` `orbita:124` `updCamera:129` `updUse:201` `SMK:224` `mkSmoke:225` `SPL:235` `mkSplash:236` `MST:250` `mkMist:251` `updFX:265` `updAmbient:278`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -1647,9 +1651,9 @@ _la hoja de la cámara: panel blanco con su manilla, colgada del riel por fuera_
 _el farol con que atiende: en el suelo, a los pies de él, le da en la cara y en las manos_
 `RESE:5` `RESE_M:6` `RESE_NOMBRE:7` `reseCorta:8` `reseDice:9` `RESE_FAROL:13` `RESE_F:14` `reseFrazada:15` `rescPaciente:22` `reseSabana:36` `RESE_SUBE:45` `resePaciente:46` `reseHace:56` `rescEscenaInstalar:60` `resePanel:64` `rescEscena:72` `reseCalla:87` `reseSolo:88` `RESE_T:93` `RESE_LUZ:98` `reseNotaToma:100` `reseToma:104` `updRescEscena:111` `resePose:132` `RESE_MANOS:145` `reseTareas:147` `reseManos:165` `reseLleva:178` `reseCuadro:187`
 
-## js/juego/hernan-vista.js — 19 KB, 183 líneas
+## js/juego/hernan-vista.js — 21 KB, 197 líneas
 _la mascarilla: una copa blanda sobre nariz y boca, su borde, la boquilla y el elástico_
-`HERV:5` `HER_NOMBRE:6` `HERV_:7` `herDial:15` `herCilindro:23` `herViste:34` `herArma:50` `herManguera:56` `herEnBrazos:66` `herSujeta:86` `herTendido:95` `herQuien:112` `updHernan:113` `herEsconde:141` `herReloj:147` `herHace:154` `herSuelta:159` `herInstalar:160` `herSuceso:169` `herGrita:182`
+`HERV:5` `HER_NOMBRE:6` `HERV_:7` `herDial:16` `herCilindro:24` `herViste:35` `herArropa:52` `herArma:57` `herManguera:63` `herEnBrazos:73` `herSujeta:93` `herTendido:108` `herQuien:126` `updHernan:127` `herEsconde:155` `herReloj:161` `herHace:168` `herSuelta:173` `herInstalar:174` `herSuceso:183` `herGrita:196`
 
 ## js/juego/calle-vista.js — 8 KB, 131 líneas
 _f: la foto · q: la persona {x, y, z, g, va} · K, s: su cuerpo y su estado · caja: de qué evento es el bulto pu_

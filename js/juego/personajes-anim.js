@@ -83,7 +83,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   const a=clamp(hv/9,0,1.4),t=K.animT,dashing=s.dashT>0,air=!s.onGround,lead=s.lead>0;
   for(const k of JN)TJ[k]=0;
   const R=K.paso||(K.paso={}),ru=K.rumbo||{atW:0,e:0,w:0},at=ru.atW;R.at=at;R.pk=K.pk;R.lado=Math.abs(Math.sin(ru.e))*ru.w;R.on=false; // el paso de carrera de este cuadro (medidaPaso); on: manda sobre la cadera y los pies
-  const crouch=clamp((1-s.sq)*2.6,0,1)*(1-(K.pk?0.85*K.pk.corre:0)); // corriendo, la caída la recibe parkourAnda
+  const crouch=(K.acc?K.acc.cae:0)*(1-(K.pk?0.85*K.pk.corre:0)); // corriendo, la caída la recibe parkourAnda
   if(s.trepa!=null){ // trepando: mano de un lado y pierna del otro suben juntas
     const i=0.5+0.5*Math.sin(s.trepa),d=1-i;
     TJ.shLX=lerp(1.9,2.8,i);TJ.elL=lerp(1.5,0.2,i);TJ.shRX=lerp(1.9,2.8,d);TJ.elR=lerp(1.5,0.2,d);TJ.shLZ=-0.12;TJ.shRZ=0.12;
@@ -171,14 +171,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
       TJ.hair=0.5;
     }
   }else if(air){
-    const rise=clamp((s.vy+1)/6,0,1),fall=1-rise,L=lead?1:-1;
-    // subida: pierna guía flexionada, brazos en oposición
-    const ltx=1.25,ltk=1.7,ttx=-0.35,ttk=0.95;
-    TJ.thLX=(lead?ltx:ttx)*rise+(lead?0.55:-0.2)*fall;TJ.thRX=(lead?ttx:ltx)*rise+(lead?-0.2:0.55)*fall;
-    TJ.knL=(lead?ltk:ttk)*rise+0.4*fall;TJ.knR=(lead?ttk:ltk)*rise+0.4*fall;TJ.anL=TJ.anR=-0.3*rise+0.2*fall;
-    TJ.shLX=(lead?-0.8:1.2)*rise+0.35*fall;TJ.shRX=(lead?1.2:-0.8)*rise+0.35*fall;
-    TJ.elL=TJ.elR=1.0*rise+0.45*fall;TJ.shLZ=-1.0*fall-0.15*rise;TJ.shRZ=1.0*fall+0.15*rise;
-    TJ.spRX=-0.12*rise;TJ.chRX=-0.12*rise+0.05*fall;TJ.hdRX=0.1;TJ.hair=-0.2+clamp(-s.vy*0.06,0,1.1);
+    airePose(s,hv,K,TJ,lead); // personajes-acciones.js
   }else if(hv<0.8)reposoPose(s,TJ,t);
   else{
     const fL=s.phase,fR=s.phase+Math.PI,w=clamp((2.4-hv)/1.4,0,1),u=fL/6.2832,aa=Math.min(a,1.3),sc=clamp(0.6+0.12*hv,0.6,1.4);
@@ -336,7 +329,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
    TJ.antZ=-s.bank*0.75+turnLag*0.95+0.12*spW*Math.cos(s.phase-0.85)+0.05*Math.cos(t*2.7);}
   hablaPose(s,hv,K);poseCaido(s,hv,dt,K);
   TJ.knL=Math.min(TJ.knL,2.6);TJ.knR=Math.min(TJ.knR,2.6); // lo que suma un corte no dobla la rodilla más allá del talón contra el muslo
-  const k=1-Math.exp(-(air?16:(hv>0.8&&!s.sliding&&s.skidT<=0?48:24))*dt);
+  const k=1-Math.exp(-(air?22:(hv>0.8&&!s.sliding&&s.skidT<=0?48:24))*dt);
   const ks=1-Math.exp(-10*dt);
   // corriendo, las piernas casi no se suavizan (el golpe del pie y el empuje se redondeaban); al entrar en carrera, de a poco para no saltar
   K.seco=R.on?Math.min(1,(K.seco||0)+dt/0.18):0;
