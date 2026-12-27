@@ -54,7 +54,7 @@ function reboteGuarda(i,f){
 // abrir una imagen de 2048 para achicarla detenía el juego de 20 a 60 ms, y al entrar al metro van muchas seguidas: se achica en otro hilo y la lectura del lugar la espera. ¿Falta alguna de m?
 const rebPide=new WeakMap();
 function reboteFalta(m){if(!m||m.transparent||m.alphaTest>0||m.visible===false)return false;let n=0;for(const t of [m?.map,m?.emissiveMap]){const i=t&&t.image;if(!(i instanceof HTMLImageElement)||!i.naturalWidth||rebFoto.has(i)||typeof createImageBitmap==="undefined")continue;
-    if(!rebPide.has(i)){rebPide.set(i,true);Promise.race([fetch(i.src),espera_(8000).then(()=>{throw 0;})]).then(r=>r.blob()).then(b=>createImageBitmap(b,{resizeWidth:16,resizeHeight:16,resizeQuality:"high"})).then(b=>{reboteFoto({image:b});reboteGuarda(i,rebFoto.get(b));b.close();}).catch(()=>{}).then(()=>rebPide.set(i,false));}
+    if(!rebPide.has(i)){rebPide.set(i,true);Promise.race([fotoChica(i.src,16),espera_(8000)]).then(f=>{if(f)reboteGuarda(i,f);rebPide.set(i,false);});}
     if(rebPide.get(i))n++;} // si no se pudo, reboteFoto la abre aquí mismo, como siempre
   return n>0;}
 function reboteMat(m){ // null: no tapa la luz (vidrio, hojas, rejas, calcos)

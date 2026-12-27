@@ -269,7 +269,7 @@ function ariMueve(e,dt){
   if(a.acc==="anda"||a.acc==="muro"||a.acc==="agarre"){const q=ariGiro(ry,Math.atan2(-(st.x-e.x),-(st.z-e.z))),d=Math.hypot(st.x-e.x,st.z-e.z);m.mira=(m.mira||0)+((Math.abs(q)<1.9&&d<45?clamp(q,-0.8,0.8):0)-(m.mira||0))*(1-Math.exp(-4*dt));}
   else m.mira=(m.mira||0)*Math.exp(-5*dt);
   if(a.acc!=="muro")P[I.cu+1]+=m.mira*0.7;P[I.pe+1]+=m.mira*0.12;
-  ariPosar(e,P);
+  GOLPE.flaquea(e,dt,P,I,"ariete");ariPosar(e,P);
   m.mel=ariResorte(R.mel,clamp(-acf*0.02-m.va*0.02,-0.5,0.5)-P[I.cu]*0.35+peso*1.5,1.7,0.16,dt); // la melena se queda atrás
   return P;
 }
