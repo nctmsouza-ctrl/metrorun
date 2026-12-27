@@ -475,8 +475,7 @@ const CONFIG = {
       herido: "Siéntate. Esa herida no se cierra mirándola.", infectado: "Tienes los ojos amarillos. Antídoto, ahora, no mañana.", sinAire: "Ese cartucho ya no da más. Cámbialo antes de subir.",
       limpia: { por: { venda: 1 }, da: 120 }, // cartucho gastado del alijo: qué cuesta limpiarlo y con cuántos s vuelve. Solo recibe los que traen menos que eso
       cambia: [{ da: { medkit: 1 }, por: { venda: 3 } }, { da: { antidoto: 1 }, por: { antibiot: 2 } }, { da: { venda: 3 }, por: { abrigo: 1 } }],
-      encargos: [{ txt: "Antibióticos de City Point", pide: { antibiot: 3 }, da: { antidoto: 1, medkit: 2 }, xp: 180 },
-        { txt: "Un portátil con las fichas de Urgencias", pide: { portatil: 1, venda: 4 }, da: { antidoto: 2, medkit: 2 }, xp: 220 }] },
+      encargos: [] }, // en config-encargos.js
     // Ignacio Painemal, 24, de familia mapuche y criado en El Carmen: arreglaba micros con su tío. Habla rápido y no bota nada. Con él, un arma rota rinde más al reparar
     mecanico: { nombre: "Nacho", oficio: "mecánico", x: 55.6, y: -6.85, z: -41, giro: 1.57, cuerpo: "nacho", traje: 1, repara: 1.5,
       saluda: "Si suena, tiene arreglo. Si no suena, también, pero sale más chatarra.",
@@ -488,9 +487,7 @@ const CONFIG = {
       gastada: "Pásame eso. Con ese cañón vai a matar a alguien, y no al que querí.",
       cambia: [{ da: { vest: 1 }, por: { scrap: 14 } }, { da: { clavadora: 1, clavos: 60 }, por: { scrap: 24 } }, { da: { herram: 1 }, por: { libros: 2, scrap: 8 } }, { da: { circuit: 6 }, por: { disco: 1 } }, { da: { scrap: 25 }, por: { bencina: 1 } },
         { da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 50 }, por: { rota: 1 } }, { da: { c12: 16 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
-      encargos: [{ txt: "Bencina y manuales del Instituto", pide: { bencina: 1, libros: 1 }, da: { herram: 1, circuit: 8 }, xp: 200 },
-        { txt: "Discos y circuitos de la Maestranza", pide: { disco: 1, circuit: 8 }, da: { vest: 1, polvora: 6 }, xp: 240 },
-        { txt: "Armas rotas para repuesto", pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 }] }
+      encargos: [] } // en config-encargos.js
   },
   /* ---- Rescates de sobrevivientes (js/juego/rescates.js): dónde está cada uno en el Maipú real, qué sale al encontrarlo y cómo camina hasta PM-01 ---- */
   // cómo se mueven por su zona (taller-vista.js): sale de la hora, así se ven igual en todas las pantallas. Los pares van a su puesto y los impares a otro punto

@@ -134,10 +134,6 @@ function tallerUsar(A,j,accion,dato,js,avisa){
       A.cart.splice(i,1);alijoGasta(A,{cartucho:1});A.sacado+=alijoXP("cartucho",1);
       avisa({t:"saca",j:j.id,id:"cartucho",n:1,cart:[da]});
     }
-  }else if(accion==="encargo"&&o&&encargoDe(A,p)&&alijoGasta(A,encargoDe(A,p).pide)){
-    const q=encargoDe(A,p),n=A.enc[p]||0;A.enc[p]=n+1;entrega(q.da);
-    for(const k of js)k.xpAlijo=(k.xpAlijo||0)+q.xp;
-    avisa({t:"encargo",j:j.id,o:p,n});
   }
 }
 // lo llaman las misiones de rescate: desde ahí vive en PM-01 y abre su tienda. false si no existe o ya estaba

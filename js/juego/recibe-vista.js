@@ -6,6 +6,7 @@ const RCB_=CONFIG.volver.recibe;
 const RECV={}; // quién espera -> {va, i, t, x, z, dice, saluda} · va: s que le quedan ahí · i: tramo del camino · t: última hora vista, en s · dice: lo que falta decir · saluda: s hasta levantar la mano
 const RES_=CONFIG.volver.reservas,RESV={}; // lo guardado que se ve en la tarima, por mueble
 const datoPremio=()=>backpack.items[Object.keys(datoDe(ciclo.alijo).da)[0]].name; // la primera cosa del dato es la que se nombra
+const datoMetros=q=>Math.round(Math.hypot(q.x-RESC_PM.x,q.z-RESC_PM.z)/10)*10; // desde PM-01
 // cambia solo cuando no se está mirando: nada aparece de golpe
 function updReservas(){
   if(!ciclo.fuera&&Math.hypot(st.x-RES_.hay[2][1],st.z-RES_.z)<RES_.lejos)return;
@@ -16,8 +17,38 @@ function recibeInstalar(){const [x,y,z]=RCB_.farol,f=rubenFarol();f.position.set
   // de afuera entra frío por la junta de la compuerta; las reservas y la gente, en luz tibia. Resplandores pintados, sin sumar luces
   for(const [c,w,h,k,p,r] of RCB_.luces){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:glowTex,color:c,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));m.position.set(...p);m.rotation.set(...r);m.material.color.multiplyScalar(2*k);m.name="luz_entrada";escenas.metroScene.add(m);}
   for(const [id,rx] of RES_.hay)if(hasModel("prop_"+id)){const m=RESV[id]=new THREE.Mesh(...muebleGLB("prop_"+id));m.position.set(rx,RES_.y,RES_.z);m.rotation.y=Math.PI;m.name="reserva_"+id;m.castShadow=m.receiveShadow=true;m.visible=false;escenas.metroScene.add(conLOD(m));}
-  const ia=escenas.get("metro-pm01").interactables.find(q=>q.id==="salir"),txt=ia?.txt;if(ia)Object.defineProperty(ia,"txt",{get:()=>SAL.t>0&&datoHay()>=0?"COMPUERTA · Salir por: "+datoPremio():txt}); // mientras dura el cierre, la puerta nombra el premio
+  const ia=escenas.get("metro-pm01").interactables.find(q=>q.id==="salir"),txt=ia?.txt;if(ia)Object.defineProperty(ia,"txt",{get:()=>datoHay()>=0?"COMPUERTA · Salir por: "+datoPremio():txt}); // la puerta nombra el premio
+  hojaInstalar();
 } // una vez, al crear las escenas
+/* ---- el cartón de la compuerta: la foto del lugar, el premio y a cuántos metros, a plumón ---- */
+const HOJ={g:null,cv:null,tex:null,clave:""};
+function hojaInstalar(){
+  const T=RCB_.hoja,g=HOJ.g=new THREE.Group(),cv=HOJ.cv=document.createElement("canvas"),f=rubenFarol(),h=T.ancho*0.7;cv.width=1024;cv.height=717;
+  HOJ.tex=new THREE.CanvasTexture(cv);HOJ.tex.colorSpace=THREE.SRGBColorSpace;HOJ.tex.anisotropy=8;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(T.ancho,h,0.006),Array.from({length:6},(_,i)=>new THREE.MeshStandardMaterial(i===4?{map:HOJ.tex,roughness:0.95}:{color:0x92754c,roughness:0.95})));m.rotation.z=0.025;m.castShadow=m.receiveShadow=true;
+  const l=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({map:glowTex,color:0xff9a3c,transparent:true,opacity:0.3,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));l.position.set(0,-0.6,-0.01);
+  g.add(m,l);g.position.set(...T.sitio);g.rotation.y=T.giro;g.name="hoja_dato";f.position.set(...T.farol);g.visible=f.visible=false;HOJ.f=f;escenas.metroScene.add(g,f);
+}
+// se escribe de nuevo cuando cambia el dato; las dos imágenes son las mismas del cierre
+function updHoja(){
+  const g=HOJ.g,i=datoHay();if(!g)return;const k=i<0?"":datoClave()+i;if(k===HOJ.clave)return;HOJ.clave=k;
+  if(!k){g.visible=HOJ.f.visible=false;return;}
+  const D=datoDe(ciclo.alijo),q=CAJAS[i],id=Object.keys(D.da)[0],abre=u=>new Promise(r=>{if(!_isHttp)return r(null);const o=new Image();o.onload=()=>r(o);o.onerror=()=>r(null);o.src=u;}); // abierto como archivo, el navegador no deja usar fotos en un lienzo: queda solo lo escrito
+  Promise.all([abre("img/datos/"+D.id+".webp"),abre("img/objetos/"+id+".webp")]).then(([foto,cosa])=>{
+    if(HOJ.clave!==k)return;hojaPinta(foto,cosa,datoPremio(),q.rotulo[0]+q.rotulo.slice(1).toLowerCase(),datoMetros(q)+" m");g.visible=HOJ.f.visible=true;
+  });
+}
+function hojaPinta(foto,cosa,premio,lugar,lejos){
+  const c=HOJ.cv.getContext("2d"),W=1024,H=717,tinta="#1d1812",azar=azarDe(77);c.setTransform(1,0,0,1,0,0);
+  c.fillStyle="#cdb48c";c.fillRect(0,0,W,H);for(let i=0;i<230;i++){c.fillStyle=i%2?"rgba(70,48,22,.07)":"rgba(255,236,200,.07)";c.fillRect(0,azar()*H,W,1+azar()*4);}
+  const papel=(o,x,y,w,h,r,llena)=>{if(!o)return;c.save();c.translate(x+w/2,y+h/2);c.rotate(r);c.fillStyle="rgba(30,18,8,.4)";c.fillRect(-w/2+7,-h/2+9,w,h);c.fillStyle="#e8e2d2";c.fillRect(-w/2,-h/2,w,h);
+    const a=w-24,b=h-24,k=(llena?Math.max:Math.min)(a/o.width,b/o.height);c.beginPath();c.rect(-a/2,-b/2,a,b);c.clip();c.drawImage(o,-o.width*k/2,-o.height*k/2,o.width*k,o.height*k);c.restore();
+    c.fillStyle="rgba(214,204,170,.82)";c.save();c.translate(x+w/2,y+4);c.rotate(r-0.06);c.fillRect(-58,-19,116,38);c.restore();}; // con cinta
+  papel(foto,44,40,560,330,-0.02,true);papel(cosa,640,52,336,300,0.035,false);
+  c.fillStyle=tinta;c.font="700 142px "+RAV.letra;c.textBaseline="alphabetic";c.fillText(premio,48,512,W-96);
+  c.font="700 80px "+RAV.letra;c.fillText(lugar+", a "+lejos,50,632,W-300);c.font="600 50px "+RAV.letra;c.fillText("— Rubén",W-270,672,230);
+  c.strokeStyle=tinta;c.lineWidth=9;c.lineCap="round";c.beginPath();c.moveTo(50,544);c.quadraticCurveTo(W*0.4,532,W-90,548);c.stroke();HOJ.tex.needsUpdate=true;
+}
 // lo que dice: primero lo que se te nota (herido, infectado), después lo que lograste y lo que traes
 function recibeFrase(o,d){
   const q=OFI_[o],F=RCB_.quienes[o],de=L=>L[prog.sal.n%L.length];
@@ -40,7 +71,7 @@ function recibePaso(o,t,r){
   if(ciclo.fuera){delete RECV[o];return r;}
   const dt=clamp(t-(R.t||t),0,0.1);R.t=t;
   if(R.va>0){
-    const V=OFIV[o]?.K.vivo;if(V){V.ve=true;V.tM=1;if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:"saluda",u:0,d:RCB_.saluda,l:1});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
+    const V=OFIV[o]?.K.vivo;if(V){V.ve=true;V.tM=1;if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:RCB_.quienes[o].gesto,u:0,d:RCB_.saluda,l:1});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
     if(R.dice&&R.va<RCB_.espera-RCB_.habla){oficioDice(o,R.dice,true);R.dice="";}
     R.va=!R.dice&&Math.hypot(st.x-R.x,st.z-R.z)>RCB_.lejos?0:R.va-dt;
     return{x:R.x,z:R.z,face:Math.atan2(R.x-st.x,R.z-st.z),vel:0};
