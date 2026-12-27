@@ -60,8 +60,9 @@ function rescAvisa(dt){
   if(escenas.current!=="superficie"||introActiva(INT.p)){RESCV.calle=0;RESCV.dicho=false;return;}
   if(RESCV.dicho||(RESCV.calle+=dt)<RSC_.aviso||!rubenCampana()&&!rescPrueba())return;
   RESCV.dicho=true;
+  if(rescArriba(RESCV.p)){rescRepite("medica");return;} // la dejaron arriba: primero ella
   const o=Object.keys(RESCV.p.q).find(o=>RESCV.p.q[o].f===RESC_FASE.espera);
-  if(o&&!Object.values(RESCV.p.q).some(q=>q.f===RESC_FASE.sigue)){if(o==="medica"){if(RESCV.p.r[o].vista||rescEtapa(RESCV.p,o))rescRepite(o);else rubenDice("asigna_catalina");return;}const t=RSC_.quienes[o].pide;radio(t,t,"#ffcf8a","RUBÉN");}
+  if(o&&!Object.values(RESCV.p.q).some(q=>q.f===RESC_FASE.sigue||q.f===RESC_FASE.adios)){if(o==="medica"){if(RESCV.p.r[o].vista||rescEtapa(RESCV.p,o))rescRepite(o);else rubenDice("asigna_catalina");return;}const t=RSC_.quienes[o].pide;radio(t,t,"#ffcf8a","RUBÉN");}
 }
 // un cuadro (lo llama el bucle)
 function updRescates(dt){

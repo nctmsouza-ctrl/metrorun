@@ -47,10 +47,12 @@ function accLugar(K,id){
   return _ACC_LUGAR[c]={h,p,q,r};
 }
 // guardó una y todavía no toma la otra: la mano va vacía
-const _accVacia=K=>!!K.sinArma&&!K.libre&&!K.bulto&&_accCuelgaEsta(K)||!!K.cambio&&K.arma===K.cambio.a&&K.cambio.t<ACC_.cambio.guarda+ACC_.cambio.pasa;
+const _accVacia=K=>!!K.sinArma&&!K.libre&&!K.bulto&&_accCuelgaEsta(K)||!!K.cambio&&K.arma===K.cambio.a&&(K.cambio.mete?K.cambio.t>=ACC_.cambio.guarda:K.cambio.t<ACC_.cambio.guarda+ACC_.cambio.pasa);
 const _accCuelgaEsta=K=>!!K.lleva&&!!ARMAS[K.arma]&&K.lleva[ARMAS[K.arma].ranura]===K.arma; // trepando o en el suelo va colgada
 // lo botaron: suelta el arma, que le queda colgada
 function armaDeja(K){K.sinArma=true;if(K.gunM)K.gunM.visible=false;if(SIN_DIBUJO||!K.armaG)return;const v=!_accVacia(K);if(K.armaG.visible!==v){K.armaG.visible=v;if(K.lleva)accCuelga(K,K.lleva);}}
+// va a necesitar las dos manos: la guarda, y no la vuelve a sacar hasta quedar libre
+function armaGuarda(K){if(SIN_DIBUJO||K.cambio||K.sinArma||!K.armaG||!K.ag||K===CUERPO&&FPC.on||K.bulto||K.libre||!_accCuelgaEsta(K))return;K.cambio={de:K.arma,a:K.arma,t:0,mete:true};}
 // las manos quedan libres otra vez: la saca de donde colgaba
 function armaSaca(K){if(SIN_DIBUJO||K.cambio||!K.armaG||!K.ag||K===CUERPO&&FPC.on||K.bulto||!_accCuelgaEsta(K))return;K.cambio={de:K.arma,a:K.arma,t:0,v:ACC_.cambio.calma};}
 // deja a la vista las armas que lleva y no tiene en la mano. ids: {ranura: arma}
@@ -137,6 +139,7 @@ function accionAnda(s,hv,dt,K,propio){
   const A=accDe(K),C=K.cambio,va=(n,a,v)=>{A[n]+=(a-A[n])*(1-Math.exp(-v*dt));};
   if(C){
     C.t+=dt*(s.aimT>0||K.golpeK>0?1.8:C.v||1); // si ya está disparando, se apura
+    if(C.mete){if(K.sinArma)K.cambio=null;else if(!K.rea){C.mete=false;C.t=ACC_.cambio.guarda+ACC_.cambio.pasa;}else C.t=Math.min(C.t,ACC_.cambio.guarda);}
     if(K.arma!==C.a&&C.t>=ACC_.cambio.guarda){vestirArma(K,C.a);K.recW=0;}
     if(C.t>ACC_.cambio.guarda+ACC_.cambio.pasa+ACC_.cambio.saca||s.trepa!=null||K.libre||K.bulto)accTermina(K);
   }

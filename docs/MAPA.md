@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 159 KB, 1502 líneas
+## js/config.js — 159 KB, 1504 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -896,9 +896,9 @@ _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 
 _fase por segundo. K.sigK elige la medida de cada paso_
 `SIG_:6` `pieSigilo:12` `piernaSigilo:20` `rodillaCarga:26` `altoCamina:27` `poseSigilo:33`
 
-## js/juego/personajes-caido.js — 6 KB, 62 líneas
+## js/juego/personajes-caido.js — 7 KB, 76 líneas
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
-`CAI_:8` `caidoCuerpo:11` `poseCaido:36`
+`CAI_:8` `caidoCuerpo:11` `reaVa:28` `poseCaido:50`
 
 ## js/juego/personajes-ragdoll.js — 10 KB, 96 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
@@ -1045,9 +1045,9 @@ _d: vida que quitó_
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [_
 `PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:24` `peleaPie:39`
 
-## js/juego/personajes-acciones.js — 18 KB, 209 líneas
+## js/juego/personajes-acciones.js — 18 KB, 212 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
-`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaSaca:55` `accCuelga:57` `accEquipo:68` `armaCambia:76` `accTermina:83` `_accEnPecho:87` `_accCambio:93` `_accBrazoA:101` `accSostiene:108` `accionManos:116` `accionAnda:135` `accRecarga:158` `accionPone:161` `_aireEn:179` `airePose:185` `impulsoPose:198` `impulsoBaja:205`
+`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaGuarda:55` `armaSaca:57` `accCuelga:59` `accEquipo:70` `armaCambia:78` `accTermina:85` `_accEnPecho:89` `_accCambio:95` `_accBrazoA:103` `accSostiene:110` `accionManos:118` `accionAnda:137` `accRecarga:161` `accionPone:164` `_aireEn:182` `airePose:188` `impulsoPose:201` `impulsoBaja:208`
 
 ## js/juego/personajes-correa.js — 8 KB, 77 líneas
 _contorno de afuera de unos puntos [a, b, ...], en orden_
@@ -1061,7 +1061,7 @@ _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: 
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `VAINA_TARDA:56` `piezasMueve:60` `updPiezas:81` `conBombeo:90` `cargaVista:92` `manoCerrojo:98`
 
-## js/juego/armas-recarga.js — 11 KB, 145 líneas
+## js/juego/armas-recarga.js — 11 KB, 149 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
 `REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `recEstado:36` `REC_:67` `recCae:69` `_caeEcha:81` `recSuelta:87` `recCaen:90` `REC_CART:103` `_cartucho:105` `_cargadorPistola:113` `recPiezas:120` `recPega:138`
 
@@ -1277,13 +1277,13 @@ _las entradas que sirven ahora; si las están mirando todas, la que queda más l
 _en: la que suena, o "" · t: s que le quedan · enf: s para poder prender cada una de nuevo · cerro: la cámara y_
 `RMQ_:8` `maqPresas:13` `maqLugar:18` `maqUsar:23` `maqSuelta:37` `maqApaga:38` `maqPaso:42` `maqCaja:58` `maqLee:61`
 
-## js/juego/rescates.js — 10 KB, 148 líneas
+## js/juego/rescates.js — 11 KB, 150 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
-`RSC_:10` `rescLugar:21` `rescGuia:31` `rescUsar:33` `rescLanza:51` `rescLlama:56` `rescOla:57` `rescLibre:78` `rescDecide:84` `rescTrae:94` `rescSigue:99` `rescFalta:121` `rescAnda:123` `rescPaso:132`
+`RSC_:10` `rescLugar:23` `rescGuia:33` `rescUsar:35` `rescLanza:53` `rescLlama:58` `rescOla:59` `rescLibre:80` `rescDecide:86` `rescTrae:96` `rescSigue:101` `rescFalta:123` `rescAnda:125` `rescPaso:134`
 
-## js/juego/hernan.js — 6 KB, 80 líneas
+## js/juego/hernan.js — 6 KB, 81 líneas
 _¿todavía hay que llevarlo? Mientras tanto Catalina no se separa de él_
-`HER_:9` `herLugar:17` `herTiende:24` `herBaja:29` `herUsar:31` `herAntes:44` `herPaso:52` `herEscolta:69`
+`HER_:9` `herLugar:17` `herTiende:24` `herBaja:29` `herUsar:31` `herAntes:44` `herPaso:52` `herEscolta:70`
 
 ## js/juego/zonas.js — 7 KB, 93 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
@@ -1385,9 +1385,9 @@ _pelea: s que pelea entre un hueco y otro · mira y quieto: como en el Ariete ·
 _pelea: s entre una canción y otra · canta: s que dura · toca: s de guitarra para cortarla, uno solo · tira: m _
 `cazHorCerca:54`
 
-## js/juego/rescates-rastro.js — 6 KB, 74 líneas
+## js/juego/rescates-rastro.js — 6 KB, 84 líneas
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
-`nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:68`
+`nuevoRastro:11` `rescRetoma:18` `rescPista:29` `rescLee:33` `rescVe:38` `rescRastro:43` `conPruebaResc:78`
 
 ## js/juego/torre-mover.js — 5 KB, 79 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
@@ -1462,9 +1462,9 @@ _cubierto: con techo encima, o parado en algo más alto que una terraza. alto: c
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:100` `redVer:112` `ZR_PASO:132` `redGolpe:134` `redRuido:142` `redTiro:144` `redAdjuntar:151` `redVida:165` `redEnemigosEstado:175` `redQuitar:231` `redAtaque:233` `updZombisRed:247`
 
-## js/core/camara.js — 26 KB, 345 líneas
+## js/core/camara.js — 27 KB, 352 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`miraMuro:6` `animarCuerpo:8` `animate:44` `updFpArma:58` `setFP:81` `bajoTecho:93` `inInterior:98` `CARR:106` `carreraCamara:107` `orbita:127` `updCamera:132` `updUse:204` `SMK:227` `mkSmoke:228` `SPL:238` `mkSplash:239` `MST:253` `mkMist:254` `updFX:268` `updAmbient:281`
+`miraMuro:6` `animarCuerpo:8` `cuerpoAnima:15` `animate:51` `updFpArma:65` `setFP:88` `bajoTecho:100` `inInterior:105` `CARR:113` `carreraCamara:114` `orbita:134` `updCamera:139` `updUse:211` `SMK:234` `mkSmoke:235` `SPL:245` `mkSplash:246` `MST:260` `mkMist:261` `updFX:275` `updAmbient:288`
 
 ## js/juego/puertas-vista.js — 22 KB, 352 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -1683,9 +1683,9 @@ _la boca: un tubo grande con su collar apernado y, adentro, negro_
 _lo que ha oído, de 0 a 1: cuánto gira la cabeza (jefe-ahogado-vista.js)_
 `AGU_:13` `AGU_NOMBRES:20` `aguaCinta:21` `aguaFila:26` `TONO:30` `aguaDibujos:43` `aguaArma:54` `aguaLlave:68` `aguaCasa:80` `aguaSuceso:102` `updAgua:113`
 
-## js/juego/rescates-vista.js — 7 KB, 106 líneas
+## js/juego/rescates-vista.js — 7 KB, 107 líneas
 _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, _
-`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:59` `updRescates:67` `rescMapa:94`
+`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:59` `updRescates:68` `rescMapa:95`
 
 ## js/juego/rescates-maquinas-vista.js — 8 KB, 89 líneas
 _la hoja de la cámara: panel blanco con su manilla, colgada del riel por fuera_

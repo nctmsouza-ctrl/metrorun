@@ -82,6 +82,16 @@ const path = require("path"), { chromium } = require("playwright");
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 5); s.flipT = s.flipDur = 0.5; s.flipAxis = 0; s.flipDir = 1; let dif = 9; for (let i = 0; i < 90; i++) { paso(K, s, 5); if (s.flipT > 0.16 && s.flipT < 0.4) dif = Math.min(dif, K.head.localToWorld(v1.set(0, 3 * V, V)).y - 0.17 - (K.armR.sh.getWorldPosition(v2).y - 0.1)); }
         D[voc] = [r2(dif), r2(Math.abs(K.flipG.rotation.y) + Math.abs(K.flipG.rotation.z))]; if (!(dif > -0.1 && D[voc][1] === 0)) mal++; S.remove(K.player); }
       ok("rodada.porElHombro", !mal, D); }
+    { const D = {}; let mal = 0; // levantar a otro de lejos: camina hasta él (no se desliza), guarda el arma, se arrodilla a su lado y vuelve
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); K.lleva = { ...RAN }; accCuelga(K, K.lleva); for (let i = 0; i < 90; i++) paso(K, s, 0); const q = { p: { x: s.x - 0.5, y: s.y, z: s.z - 2.4 }, face: 1.9 }; let rap = 0, nada = 0, llega = 9, rod = 0, a = K.player.position.clone();
+        for (let i = 0; i < 720; i++) { K.rea = i < 360 ? q : null; paso(K, s, 0); rap = Math.max(rap, K.player.position.distanceTo(a) / dt); a.copy(K.player.position); const c = K.espalda && K.espalda.id === "fusil" ? K.espalda.g : K.colgadas.principal.g; if ((K.armaG.visible && K.gunM.visible) === c.visible) nada++;
+          if (i === 359) { rod = K.reW; llega = Math.hypot(a.x - (q.p.x - Math.sin(q.face) * 1.05), a.z - (q.p.z - Math.cos(q.face) * 1.05)); } }
+        const v = Math.hypot(a.x - s.x, a.z - s.z); D[voc] = [r2(rap), nada, r2(rod), r2(llega), r2(v)]; if (!(rap < 4.2 && !nada && rod > 0.98 && Math.abs(llega - 0.6) < 0.05 && v < 0.01 && K.armaG.visible && !K.cambio)) mal++; S.remove(K.player); }
+      ok("reanimar.camina", !mal, D); }
+    { const D = {}; let mal = 0; // aterrizar: el cañón no se entierra
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0); s.y = 4; s.onGround = false; s.vy = 0; let y = 9; for (let i = 0; i < 200; i++) { if (!s.onGround) { s.vy -= P.gravity * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.onGround = true; } } paso(K, s, 0); if (s.onGround) { s.vy = 0; y = Math.min(y, K.armaG.localToWorld(v1.set(0, 0, -ARMAS3D.INFO.fusil.boca)).y); } }
+        D[voc] = r2(y); if (!(y > 0.02)) mal++; S.remove(K.player); }
+      ok("caer.canonLibre", !mal, D); }
     { const D = {}; let mal = 0; // despegue parado: se agacha con las botas en el piso y después empuja; corriendo no se atrasa
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0); const h0 = K.hips.getWorldPosition(v1).y; s.onGround = false; s.vy = P.jumpVel; let hondo = 0, piso = 9, lejos = 0; for (let i = 0; i < 48; i++) { s.vy -= P.gravity * dt; s.y += s.vy * dt; paso(K, s, 0); hondo = Math.max(hondo, h0 - K.hips.getWorldPosition(v1).y); piso = Math.min(piso, ...pies(K).map(c => c[1])); if (i > 36) lejos = Math.max(lejos, Math.abs(K.rig.position.y + K.flipG.position.y)); }
         D[voc] = [r2(hondo), r2(piso), r2(lejos)]; if (!(hondo > 0.08 && piso > 0.03 && lejos < 0.01)) mal++; S.remove(K.player); }
