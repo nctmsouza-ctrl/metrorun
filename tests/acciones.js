@@ -12,7 +12,7 @@ const path = require("path"), { chromium } = require("playwright");
     const cuerpo = (voc, arma) => { const K = iniciarPose(crearCuerpo(voc)); vestirArma(K, arma); S.add(K.player); return K; }, nuevo = () => Object.assign(nuevoEstado(), { onGround: true, x: 0, y: 0, z: 0, face: 0, pface: 0, sq: 1 });
     const paso = (K, s, vz, e, inp) => { Object.assign(s, e); s.vz = vz; s.z += vz * dt; animarCuerpo(s, K, dt, inp || { ix: 0, iz: Math.abs(vz) > 0.5 ? 1 : 0 }, s, false); K.player.updateMatrixWorld(true); };
     const pies = K => [K.legL, K.legR].map(l => l.an.getWorldPosition(w).toArray());
-    const v1 = new THREE.Vector3(), q1 = new THREE.Quaternion(), RAN = { principal: "fusil", secundaria: "pistol", cuerpo: "tubo" };
+    const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), RAN = { principal: "fusil", secundaria: "pistol", cuerpo: "tubo" };
     { const D = {}; let mal = 0; // cambiar de arma: nada aparece de golpe, y lo que no está en la mano se ve colgado
       for (const voc of VOC) { const K = cuerpo(voc, "pistol"), s = nuevo(); K.lleva = { ...RAN }; accCuelga(K, K.lleva); for (let i = 0; i < 120; i++) paso(K, s, 0);
         const tip = g => g.localToWorld(v1.set(0, 0, 0)).toArray(), donde = () => { const o = {}; for (const r in RAN) { const c = K.colgadas[r].g; o[r] = K.armaG.visible && K.arma === RAN[r] ? tip(K.armaG) : c.visible ? tip(c) : null; } return o; };
@@ -33,6 +33,14 @@ const path = require("path"), { chromium } = require("playwright");
           o.push(r2(hondo)); S.remove(K.player); }
         D[voc] = [...o, r2(piso)]; if (!(o[0] > 0.04 && o[1] > o[0] + 0.08 && piso > 0.05)) mal++; }
       ok("caer.conPeso", !mal, D); }
+    { const D = {}; let mal = 0; // lanzar: la mano parte atrás y sobre el hombro, suelta adelante y en alto, y la cadera va con ella
+      for (const voc of VOC) { const K = cuerpo(voc, "molotov"), s = nuevo(), m = u => { K.golpeK = u; for (let i = 0; i < 24; i++) paso(K, s, 0); K.player.updateMatrixWorld(true); const h = K.head.getWorldPosition(v1).clone(), w = K.armR.wr.getWorldPosition(v2); return [r2(w.y - h.y), r2(h.z - w.z), r2(K.hips.position.z)]; };
+        for (let i = 0; i < 60; i++) paso(K, s, 0); const a = m(0.27), b = m(0.57), c = m(0.74); K.golpeK = 0; D[voc] = [a, b, c]; if (!(a[0] > -0.22 && a[1] < 0.05 && b[0] > -0.12 && b[1] > 0.2 && c[0] < b[0] - 0.25 && b[2] < a[2] - 0.12)) mal++; S.remove(K.player); }
+      ok("lanza.sobreElHombro", !mal, D); }
+    { const D = {}; let mal = 0; // la correa: pegada a la ropa, sin meterse, y con el arma en la mano o en la espalda sigue puesta
+      for (const voc of VOC) { const K = cuerpo(voc, "pistol"), s = nuevo(), n = []; for (const ar of ["pistol", "fusil"]) { K.lleva = { principal: "fusil", secundaria: "pistol", cuerpo: null }; if (K.arma !== ar) armaCambia(K, ar); for (let i = 0; i < 90; i++) { paso(K, s, 0); accCuelga(K, K.lleva); } const m = K.correa && K.correa.m; n.push(!!m && m.visible, m ? K.correa.v : -1); }
+        const p = K.correa ? K.correa.m.geometry.attributes.position.array : [NaN]; D[voc] = n; if (!(n[0] && n[1] === 1 && n[2] && n[3] === 0 && p.every(Number.isFinite))) mal++; S.remove(K.player); }
+      ok("correa.siemprePuesta", !mal, D); }
     return R;
   });
   let mal = errs.length; for (const k in r) { console.log(r[k][0] ? "✔" : "✗", "acciones." + k, JSON.stringify(r[k][1])); if (!r[k][0]) mal++; } if (errs.length) console.log([...new Set(errs)].join("\n"));

@@ -119,6 +119,8 @@ function updLanzable(dt,a){
     }
   }
   if(SIN_DIBUJO)return;
+  if(AR.vuelve>0&&AR.vuelve<0.22&&!AR.saca&&armaCargada()>0&&!CUERPO.cambio&&!FPC.on&&CUERPO.arma===AR.id){AR.saca=true;CUERPO.cambio={de:AR.id,a:AR.id,t:0};} // la mano va al bolso por otra
+  if(!(AR.vuelve>0))AR.saca=false;
   const ver=!!a.lanza&&AR.prep;
   // con la mano recién abierta no se ve nada en ella
   for(const g of [CUERPO.armaG,fpArma.g])if(g&&g.children[0])g.children[0].visible=!(a.lanza&&AR.vuelve>0);

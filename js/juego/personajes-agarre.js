@@ -256,11 +256,13 @@ function poseArmaIK(s,hv,dt,K,I,k){
     Q.v.set(0,0,0.02*(K.patada||0)).applyQuaternion(W.qa);W.v.add(Q.v);
     if(P0){W.q.slerp(W.qa,w);W.G.lerp(W.v,w);}else{W.q.copy(W.qa);W.G.copy(W.v);}
   }
-  if(K.acc)W.G.y+=K.acc.flota.x*(1-0.6*w); // saltando y cayendo, el arma llega tarde
+  if(K.acc){ // saltando y cayendo, el arma llega tarde; al recibir el golpe el cañón sube, para no clavarlo en el suelo
+    W.G.y+=K.acc.flota.x*(1-0.6*w);const b=(1-w)*Math.min(0.9,(K.pk?Math.max(0,K.pk.cae.x)*K.pk.w*K.pk.corre*4.5:0));if(b>0.004){W.q.premultiply(W.qa.setFromAxisAngle(Q.X,b));W.G.y+=0.1*b;W.G.z-=0.05*b;}
+  }
   // si la muñeca izquierda queda forzada (cuerpos anchos), el arma se aleja de a poco del pecho hasta que la mano descansa; con histéresis para que no tiemble
   if(K.adel){W.G.z-=K.adel*(1-w);}
   const pesoL=A.c?pesoR*(A.porte==="golpe"?1:1)*(P.rep?1:Math.max(w,K.recW)):0;
-  agarreManos(K,W.G,W.q,{A,wR:pesoR,wL:pesoL,c:_apoyoIzq(A,K===CUERPO?RV.mano:0),k,wS:pesoR,gat:A.dedG?0:0.32*w,
+  agarreManos(K,W.G,W.q,{A,wR:pesoR,wL:pesoL,c:_apoyoIzq(A,K===CUERPO||K.rv?RV.mano:0),k,wS:pesoR,gat:A.dedG?0:0.32*w,
     poloR:w>0.5?AGARRE.POLO.apR:AGARRE.POLO.R,poloL:w>0.5?AGARRE.POLO.apL:AGARRE.POLO.L});
   if(K.adelA!==K.arma){K.adelA=K.arma;K.adel=0;}
   if(A.c&&pesoL>0.5&&w<0.5)K.adel=clamp((K.adel||0)+(K.munL>1.05?0.004:K.munL<0.86?-0.004:0),0,0.14);
