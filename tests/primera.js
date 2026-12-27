@@ -103,6 +103,12 @@ const prueba = (n, r) => { if (!r.ok) fallas++; console.log(`${r.ok ? '✔' : '�
         habGestoParte(CUERPO, id); corre(Math.ceil((G.gestos[id].dura + 0.6) * 60), () => { const n = m(); lejos = Math.max(lejos, n.distanceTo(a)); salto = Math.max(salto, n.distanceTo(q)); q = n; const v = n.clone().applyMatrix4(camera.projectionMatrix); if (n.distanceTo(a) > 0.1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) ve++; if (B.hagTrae && B.hagTrae.visible) lleva++; });
         if (!(lejos > 0.12 && salto < 0.2 && ve > 8 && q.distanceTo(a) < 0.03 && !(B.hagTrae && B.hagTrae.visible)) || CUERPO.hag || !!lleva !== !!(G.gestos[id].trae && G.trae[CUERPO.voc])) r.mal.push([id, +lejos.toFixed(2), +salto.toFixed(3), ve, +q.distanceTo(a).toFixed(3), lleva]); }
       return { ok: !r.mal.length, ...r }; }));
+    prueba('golpes', await p.evaluate(() => { // cuando el golpe cuenta y al terminarlo, el puño y el arma siguen a la vista; y el arma no se queda clavada en el aire
+      const r = { mal: [] }, q = new THREE.Vector3(); setFP(true); pone(); cam.pitch = 0;
+      for (const id of ['tubo', 'machete', 'hacha']) { empunar(id, true); corre(40); for (const tipo of new Set(ARMAS[id].serie)) { AR.cd = 0; AR.golpeT = 0; AR.serie = ARMAS[id].serie.indexOf(tipo); golpear(ARMAS[id]); let ve = 0, n = 0, quieta = 0, a = null;
+        corre(Math.ceil(AR.golpeD * 60) + 5, () => { const u = AR.golpeT > 0 ? avanceGolpe() : 0; if (u < 0.3 || u > 0.6) return; n++; camera.updateMatrixWorld(true); fpBrazos.K.armR.wr.getWorldPosition(q).project(camera); if (Math.abs(q.x) < 1 && Math.abs(q.y) < 1) ve++; const e = fpArma.g.rotation.toArray().slice(0, 3); if (a && Math.hypot(...e.map((x, i) => x - a[i])) < 1e-4) quieta++; a = e; });
+        if (!(n > 5 && ve === n && quieta < 3)) r.mal.push([id, tipo, n, ve, quieta]); } corre(40); }
+      return { ok: !r.mal.length, ...r }; }));
     prueba('sin errores', { ok: !errs.length, errs: errs.slice(0, 3) });
   } finally { await b.close(); }
   console.log(fallas ? `primera: ${fallas} falla(s)` : 'primera OK'); process.exit(fallas ? 1 : 0);
