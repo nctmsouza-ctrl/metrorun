@@ -145,9 +145,11 @@ function recogerBolsa(){
   mete();
   b.carga=(b.carga||[]).filter(([id,n])=>{if(!backpack.quantity(id))return true;backpack.cargar(id,n);return false;});
   if(queda.length)mete(); // al cargar las armas se hizo lugar para más balas
+  const vio=perdidaCosas({stock:b.stock.map(([id,q])=>[id,q-(queda.find(p=>p[0]===id)?.[1]||0)]).filter(p=>p[1]>0)});
   if(b.racha)rachaVuelve(b);
   if(queda.length)b.stock=queda;else ciclo.bolsa=null;
-  toast(queda.length?"NO TE CABE TODO · EL RESTO SIGUE EN LA BOLSA":"MOCHILA RECUPERADA"+(prog.sal.r?" · RACHA DE "+prog.sal.r:""),queda.length?"#ffb347":"#83ffd7",queda.length>0);
+  if(queda.length)toast("NO TE CABE TODO · EL RESTO SIGUE EN LA BOLSA","#ffb347",true);
+  else{const m=BOLSA.userData.m;salToma("Recuperaste tu mochila",vio,prog.sal.r?"Tu racha de "+prog.sal.r+" sigue":"");sfx("mochila");if(m&&BOLSA.visible){m.updateWorldMatrix(true,false);sueloCopia(m,CUERPO,tocaCosa(CUERPO,m.matrixWorld.elements[12],m.matrixWorld.elements[13]+0.25,m.matrixWorld.elements[14]));}}
   ponerBolsa();
   cicloGuardar();
 }
@@ -190,7 +192,8 @@ function updBaliza(){
 const BOLSA=new THREE.Group(),bolsaUso={x:0,y:0,z:0,r:2.4,txt:"RECOGER TU MOCHILA",propia:true,fn:recogerBolsa};
 {
   const luz=glow(0xff2a1a,1.7,1.7,0.55);luz.position.set(0,0.5,-0.2);
-  if(hasModel("prop_bolso")){const m=new THREE.Mesh(...muebleGLB("prop_bolso"));m.geometry.computeBoundingBox();const caja=m.geometry.boundingBox;m.castShadow=m.receiveShadow=true;m.rotation.y=1.1;m.position.y=-caja.min.y;BOLSA.add(m);}
+  if(hasModel("prop_bolso")){const [forma,tela]=muebleGLB("prop_bolso"),m=new THREE.Mesh(forma,tela.clone());m.material.color.setHex(0x9c9080); // gastada y con tierra: recién horneada parece de juguete
+    m.geometry.computeBoundingBox();const caja=m.geometry.boundingBox;m.castShadow=m.receiveShadow=true;m.rotation.y=1.1;m.position.y=-caja.min.y;BOLSA.userData.m=m;BOLSA.add(m);}
   const rayo=BOLSA.userData.rayo=columnaLuz(0xff5a48,0.12,CAIDA_.bolsaLuz,0.6);const piso=new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.6),new THREE.MeshBasicMaterial({map:glowTex,color:0xff3a22,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));
   piso.material.color.multiplyScalar(2);piso.rotation.x=-Math.PI/2;piso.position.y=0.03;BOLSA.add(luz,rayo,piso); // clara al medio: un rojo puro se pierde contra el cielo naranja
   BOLSA.visible=false;scene.add(BOLSA);

@@ -69,7 +69,7 @@ function introEntrada(inp,dt){
 // en la huida, desde la tercera caída: mantener E la salta
 function introAyuda(dt){
   if(INT.p.fase!==INT_F.huida||INT.caidas<INT_.ayuda||INT.voto||paused||enMetro(players[0])||!(keys.KeyE||gpPrev[12])){INT.tecla=0;return;}
-  if((INT.tecla+=dt)>1.4){introSalta("todo");if(enRed&&red.jugadores.length>1)toast("SE SALTA CUANDO TODOS LO PIDAN","#ffe2a8");}
+  if((INT.tecla+=dt)>1.4){introSalta("todo");if(enRed&&red.jugadores.length>1)toast("SE SALTA CUANDO TODOS LO PIDAN","#ffe2a8",true);}
 }
 function introSalta(que){INT.voto=que;INT.tecla=0;if(enRed)misionPide("intro","salta",que);else introUsar(INT.p,players[0],"salta",que,players);}
 

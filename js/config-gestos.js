@@ -148,7 +148,7 @@ CONFIG.habGestos={
   },
   // carga de hombro: el derecho va delante. [tronco adelante, pecho, giro, ladeo, cara, cara a la derecha] y brazos [derecho: adelante, codo, abierto · izquierdo: atrás, codo, abierto] · abraza: el arma larga contra el pecho y la izquierda encima
   hombro:{tronco:[-0.22,-0.18,1.15,-0.24,0.32,-0.95],brazos:[0.35,2.1,0.12,-0.75,0.9,-0.3],abraza:{arma:{p:[0.1,-0.02,-0.2],mira:[-0.75,1,0.1]},p:[-0.07,0.08,-0.26],d:[0.7,0.5,-0.2],n:[-0.3,0.1,-1]}},
-  // colgado: del gancho y de la tirolesa. piernas [muslo, rodilla, tobillo] de cada una, tronco, cara · cadera: cuánto se tiende hacia adelante · vista: en primera persona, la mano a la izquierda del ojo, sobre el cable y adelante (m) · entra: por dónde llega ese brazo · ojo: m que baja la vista · baja: m que el cuerpo cuelga bajo donde lo lleva la física
+  // colgado: del gancho y de la tirolesa. piernas [muslo, rodilla, tobillo] de cada una, tronco, cara · cadera: cuánto se tiende hacia adelante · vista: en primera persona, la mano a la izquierda del ojo, sobre el cable y adelante (m) · entra: por dónde llega ese brazo · ojo: m que baja la vista · pendula: cada cuántos s cambia de lado, rad que se ladea la vista, m que sube y baja, y m que tirita con la polea · baja: m que el cuerpo cuelga bajo donde lo lleva la física
   gancho:{piernas:[0.35,1.15,-0.5,-0.35,0.45,-0.8],tronco:[-0.12,0.08,0.75],cadera:-0.6,baja:0,mece:0.14,vista:[0.05,-0.03,0.5],entra:[-0.6,-0.45,0.66]},
-  tirolesa:{piernas:[1.25,1.75,-0.4,0.85,1.95,-0.5],tronco:[0.1,0.06,0.05],baja:0.45,mece:0.2,vista:[0.01,-0.02,0.5],entra:[-0.72,-0.5,0.5],ojo:0.14}
+  tirolesa:{piernas:[1.25,1.75,-0.4,0.85,1.95,-0.5],tronco:[0.1,0.06,0.05],baja:0.45,mece:0.2,vista:[0.01,-0.02,0.5],entra:[-0.72,-0.5,0.5],ojo:0.14,pendula:{cada:0.62,ladea:0.035,baja:0.05,tirita:0.0025}}
 };

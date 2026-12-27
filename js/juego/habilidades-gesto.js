@@ -149,8 +149,10 @@ function habArmaFP(g){
   const m=K.hagVa;if(m){const q=A.sigue[0],r=A.sigue[1];g.position.x+=m.x*q*w;g.position.y+=(m.y*q+Math.sin(performance.now()*0.0021)*A.respira)*w;g.position.z+=m.z*q*w;g.rotation.z-=m.x*r*8*w;g.rotation.x+=m.y*r*6*w;}
 }
 // cuánto baja el ojo colgado de la tirolesa: si no, la cuerda pasaba bajo la cara
-function habOjo(dt){const G=CUERPO.hag,a=G&&!G.fuera&&HAG_.vista.agacha[G.id],u=a?G.t/G.q.dura:0,v=st.tiZ>0?HAG_.tirolesa.ojo:a?a*suave(clamp((u-0.12)/0.3,0,1))*(1-suave(clamp((u-0.6)/0.3,0,1))):0;K_OJO+=(v-K_OJO)*(1-Math.exp(-12*dt));return K_OJO<0.002?0:K_OJO;}
-let K_OJO=0;
+function habOjo(dt){const G=CUERPO.hag,a=G&&!G.fuera&&HAG_.vista.agacha[G.id],u=a?G.t/G.q.dura:0,v=st.tiZ>0?HAG_.tirolesa.ojo:a?a*suave(clamp((u-0.12)/0.3,0,1))*(1-suave(clamp((u-0.6)/0.3,0,1))):0;K_OJO+=(v-K_OJO)*(1-Math.exp(-12*dt));
+  if(st.tiZ>0){const T=HAG_.tirolesa.pendula;K_PEN+=dt;RT.cr.x=T.ladea*Math.sin(K_PEN*Math.PI/T.cada)*Math.min(1,K_PEN*4);RT.cr.v=0;return K_OJO+T.tirita*Math.sin(K_PEN*31)+T.baja*Math.abs(Math.sin(K_PEN*Math.PI/T.cada/2));}K_PEN=0; // el cuerpo cuelga de un brazo: se balancea, y la polea tirita
+  return K_OJO<0.002?0:K_OJO;}
+let K_OJO=0,K_PEN=0;
 // las manos de la vista, B: los brazos colgados de la cámara
 function habManoFP(B,dt){
   const K=CUERPO,G=K.hag,Q=habVuela(st);if(!B||!B.ag||!B.agI)return;

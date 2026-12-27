@@ -4,7 +4,7 @@
      armar los programas  en paralelo y solo los de lo que llega (prepara), no los de toda la ciudad
    Lo que se prepara no se dibuja hasta que esté: quien llama espera la promesa. Script clásico: va después de render.js. */
 "use strict";
-const PREP={tx:[],n:0,reloj:0,W:null,pide:{},id:0,mundo:0}; // tx: texturas por subir · W: los hilos · mundo: 0 sin empezar, 1 preparando, 2 listo
+const PREP={tx:[],n:0,reloj:0,W:null,pide:{},id:0,mundo:0,post:false}; // tx: texturas por subir · W: los hilos · mundo: 0 sin empezar, 1 preparando, 2 listo · post: ya están los programas del postproceso
 let paused=false,started=false; // en pausa · ya se entró a jugar. Van aquí, y no con el menú: hay mallas que terminan de cargar antes que el resto de los archivos, y preguntan por esto
 const espera_=ms=>new Promise(f=>setTimeout(f,ms));
 
@@ -71,8 +71,10 @@ function conJugador(S,f){
 }
 const PREP_MAPAS=["map","normalMap","roughnessMap","metalnessMap","emissiveMap","alphaMap"];
 // arma los programas de o y se cumple cuando están todos. compileAsync de Three espera solo el último de cada material, y uno que sirve para mallas sueltas y repetidas tiene dos: el otro trababa el primer cuadro
-function compila(o,S=null){
-  renderer.compile(o,camera,S);let L=renderer.info.programs.filter(p=>!p.visto);
+// aparte: los pesados (caras nuevas) se esperan solos; así nadie más queda esperándolos
+function compila(o,S=null,aparte=false){
+  const de=aparte&&new Set(renderer.info.programs);renderer.compile(o,camera,S);if(aparte)for(const p of renderer.info.programs)if(!de.has(p))p.aparte=true;
+  let L=renderer.info.programs.filter(p=>!p.visto&&(aparte||!p.aparte));
   return new Promise(ok=>{const f=()=>{const t=performance.now();
     L=L.filter(p=>{if(!p.program)return false;if(performance.now()-t>6||!p.isReady())return true;p.getUniforms();p.getAttributes();p.visto=true;return false;}); // preguntar por sus datos también detiene: aquí, de a pocos
     if(L.length)setTimeout(f,10);else{puertaAbre(o,S||o);ok();}};f();});
@@ -86,18 +88,18 @@ async function compilaTramos(S,en){
     do{const q=L.splice(0,3);en(()=>renderer.compile({...nada,traverse:f=>q.forEach(f)},camera,S));}while(L.length&&performance.now()-t<CONFIG.mundo.estrenoMs&&fila()<Q.enFila);
     do await espera_(12);while(fila()>=Q.enFila&&performance.now()-t<Q.topeMs); // topeMs: si la tarjeta no avisa, sigue igual
   }
-  await en(()=>compila(nada,S));puertaAbre(S,S);
+  await en(()=>compila(nada,S));for(const [m,s] of v)for(const k of s)puertaPone(PUERTA.ya,m,k); // solo lo pedido aquí: lo que llegó a la escena mientras tanto tiene su propia espera
 }
 // los programas de o para dibujarlo en S
-const programas=(o,S=scene,tope=15000)=>SIN_DIBUJO?Promise.resolve():Promise.race([conJugador(S,()=>compila(o,S)),espera_(tope)]); // si la tarjeta no avisa, sigue igual
+const programas=(o,S=scene,tope=15000,aparte=false)=>SIN_DIBUJO?Promise.resolve():Promise.race([conJugador(S,()=>compila(o,S,aparte)),espera_(tope)]); // si la tarjeta no avisa, sigue igual
 // malla suelta con esa geometría, solo para prepararla: el programa de una malla con huesos es otro
 function prepMalla(g,m){const o=new THREE.SkinnedMesh(g,m);o.receiveShadow=true;o.bind(new THREE.Skeleton((g.userData.huesos||[0]).map(()=>new THREE.Bone())),new THREE.Matrix4());return o;}
 // deja en la tarjeta las imágenes y los programas de o (grupo o malla, con o sin escena) para dibujarlo en S. Se cumple cuando ya no trabaría nada
-async function prepara(o,S=scene,ya=false,tope=undefined){
+async function prepara(o,S=scene,ya=false,tope=undefined,aparte=false){
   if(SIN_DIBUJO)return;
   const T=new Set();o.traverse(m=>{for(const q of [].concat(m.material||[]))for(const k of PREP_MAPAS)if(q[k]?.image)T.add(q[k]);});
   await Promise.all([...T].map(t=>texturaSube(t,ya)));
-  await programas(o,S,tope);
+  await programas(o,S,tope,aparte);
 }
 // los del postproceso: sin esto los armaba el primer cuadro del menú
 function postProgramas(){
@@ -113,6 +115,7 @@ function mundoListo(){
   if(PRUEBA){PREP.mundo=2;return true;} // la escena de prueba es chica
   PREP.mundo=1;
   const P=conJugador(scene,postProgramas),T=new Set();scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k of PREP_MAPAS)if(m[k]?.image)T.add(m[k]);});
+  Promise.all(P).then(()=>{PREP.post=true;});
   Promise.race([Promise.all([...P,...[...T].map(t=>texturaSube(t))]).then(()=>compilaTramos(scene,f=>conJugador(scene,f))),espera_(30000)]).catch(e=>console.warn("mundo: "+e.message)).then(()=>{PREP.mundo=2;if($("continueBtn").hidden)introPrecarga();else oficiosPrecarga();}); // sin partida guardada, lo que viene es la intro; con ella, la base
   return false;
 }
