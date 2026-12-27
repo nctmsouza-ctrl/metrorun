@@ -18,10 +18,11 @@ CONFIG.volver={
   // quién espera en la compuerta al volver (js/juego/recibe-vista.js): se turnan los que ya viven en la base
   recibe:{
     sitio:[57.95,-75.75], sitio2:[58.45,-74.75], farol:[58.62,-6.85,-75.55], // [x, z] donde se para, a la vista del que llega, y el segundo si se subió de nivel · el farol a su lado, siempre prendido
-    espera:13, habla:0.5, saluda:2.4, lejos:5, vel:1.25, // s que se queda · a los cuántos habla · s que dura la mano en alto · si te alejas estos m, vuelve antes a lo suyo · m/s
+    espera:13, habla:0.5, saluda:2.4, sonrie:0.7, lejos:5, vel:1.25, // s que se queda · a los cuántos habla · s que dura la mano en alto · cuánto sonríe, de 0 a 1 · si te alejas estos m, vuelve antes a lo suyo · m/s
     // [color, ancho, alto, fuerza, [x, y, z], giro]: frío en la hoja y en el piso de goma; tibio en el muro de las reservas
-    luces:[[0x6fa8d6,3.4,4.6,0.6,[61.72,-5.4,-77.2],[0,-1.571,0]],[0x5f97c8,8,7,0.9,[61,-6.82,-77.2],[-1.571,0,0]],[0xff9a3c,8,3.4,1.1,[53.7,-5.9,-69.86],[0,3.1416,0]]],
-    hoja:{sitio:[61.68,-5.12,-78.36],giro:-1.5708,ancho:1.24,farol:[61.35,-6.84,-78.95]}, // el cartón del dato, pegado en la compuerta, y su farol
+    luces:[[0x6fa8d6,3.4,4.6,0.7,[61.955,-5.4,-77.2],[0,-1.571,0]],[0x5f97c8,8,7,0.8,[61,-6.82,-77.2],[-1.571,0,0]],[0xff9a3c,8,3.4,1.1,[53.7,-5.9,-69.86],[0,3.1416,0]]],
+    haz:{sitio:[61.95,-6.81,-77.2],alto:2.62,sale:3.1,abre:0.62,color:0x9cc8ec,piso:1.6,aire:0.3}, // la luz que se cuela por la junta: m que entra y que se abre, y fuerza en el piso y en el aire
+    hoja:{sitio:[61.93,-5.12,-78.36],giro:-1.5708,ancho:1.24,farol:[61.35,-6.84,-78.95]}, // el cartón del dato, pegado en la compuerta, y su farol
     racha:3,                    // desde cuántas salidas seguidas las cuenta en voz alta
     // camino: [x, z] desde la compuerta hasta su puesto. %: lo mejor que traes, o cuántas salidas van
     quienes:{ // gesto: cómo te recibe (personajes-reposo.js)
