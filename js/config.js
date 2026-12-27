@@ -59,6 +59,7 @@ const CONFIG = {
     cadenciaSprint: 4.7,   // pasos por segundo a velocidad tope (lo que falta lo pone el largo de la zancada)
     inclina: 0.08,         // cuánto más se echa adelante el tronco en sprint (rad)
     cadera: 0.76,          // m: altura de la cadera en sprint (de pie son 0,79). Más baja: corre más agachado
+    nivel: { cuanto: 0.65, corre: -0.6, tope: 0.55, sube: 0.35 }, // el arma larga compensa lo que se inclina el tronco: qué parte · rad que ya trae inclinados corriendo a fondo · rad de tope · qué tan de a poco sube al partir a fondo (1 = de golpe)
     caderaTrote: 0.766,    // m: lo mismo al trotar. Bajo 0,75 trota sentado, con las rodillas siempre dobladas
     talon: 1.22,           // rad: cuánto gira el pie sobre la punta al despegar
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
@@ -163,7 +164,7 @@ const CONFIG = {
     /* reanima: anda, corre: m/s hasta el caído, y lejos: m desde donde corre · mira: m desde donde va mirando el camino · parte, frena: m/s² · gira: qué tan rápido se da vuelta */
     reanima: { mira: 0.9, anda: 2.2, corre: 3.6, lejos: 1.2, parte: 14, frena: 7, gira: 9 },
     cae: { canon: 1, desde: 5, hasta: 11, hondo: [0.6, 1.3], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
-      corriendo: { caida: 1.5, hondo: 0.24, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
+      corriendo: { caida: 1.5, hondo: 0.085, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
   },
 
   reposo: {
@@ -177,6 +178,7 @@ const CONFIG = {
     gesto: [6, 15],        // cada cuánto hace un gesto (mirar atrás, soltar el cuello, suspirar…)
     dura: [1.6, 2.8],      // cuánto dura
     respira: 0.028,        // rad: cuánto se mueve el pecho al respirar
+    hondo: 0.085,            // m que baja como mucho la cadera al frenar de una carrera (después, lo que ceden las rodillas al plantarse)
     frena: 5,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
     asienta: 0.09,         // cuánto se mece el cuerpo al terminar de frenar (0: queda tieso)
     // un paso para acomodarse: con cuánto giro (rad) o distancia (m) lo da, cuánto espera quieto para acomodarse por menos (acomoda), cuánto dura (s; frena: mientras frena fuerte) y cuánto se levanta (m)
@@ -1034,6 +1036,13 @@ const CONFIG = {
   linterna: { alcance: 34, abertura: 0.62, fuerza: 5.4, cerca: 16 }, // m, radianes, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
 
   /* ---- Lo que se dibuja encima del juego (true = vuelve a verse) ---- */
+  ahora: {                 // qué toca hacer, dicho en la calle (js/juego/ahora-vista.js)
+    espera: 1.5,           // s de calma (sin radio, panel ni pelea) antes de salir
+    dura: 4, lee: 16,      // s en pantalla, más uno por cada tantas letras
+    repite: 150,           // s sin que cambie el paso para decirlo de nuevo
+    pelea: 25,             // m: con una criatura encima no sale
+    aqui: 60               // m: una misión grande así de cerca se dice aunque se siga otra
+  },
   radio: {                 // ventanita de avisos por radio (js/juego/radio.js)
     letras: 40,            // letras por segundo al escribirse
     lectura: 22,           // letras por segundo que se dan para leer, ya escrito

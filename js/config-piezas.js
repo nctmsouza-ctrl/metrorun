@@ -1,7 +1,7 @@
 /* Metrorunners · js/config-piezas.js — las piezas con nombre que suben de nivel una zona de PM-01 y las misiones que las piden (reglas en js/juego/piezas.js).
    Regla: la mejora no pide montones de material, pide una o dos cosas concretas. Se encuentran, se cargan con las dos manos y quedan puestas a la vista en la zona.
    Las cuatro zonas suben así. Con materiales se pagan solo el almacén y la mochila (config.js), y lo que se fabrica.
-   lista: kg (van al peso de quien la lleva) · vel: a cuánto se camina con ella, sin correr ni deslizarse · asa: [medio ancho, alto] de sus agarraderas, en m · baja: m que cuelga más abajo que un bulto normal ·
+   lista: kg (van al peso de quien la lleva) · vel: a cuánto se camina con ella, sin correr ni deslizarse · asa: [medio ancho, alto, fondo, radio de la barra] de sus agarraderas, en m · baja: m que cuelga más abajo que un bulto normal ·
      puesta: dónde queda en PM-01 [x,y,z,giro] · mesa: m de alto de la mesita que trae debajo · cuelga: m de fierro hasta el techo · lugares: dónde puede estar; se sortea uno por partida. pista: lo que dice el papel que se encuentra en cualquiera de los otros
    fria: {seg, da} s que aguanta fuera del frío desde que se levanta, y lo que se suma al alijo si llega antes · aire: m a la redonda donde no se gasta filtro mientras ande fuera de PM-01 · ruido: a cuántos m suena, aunque nadie camine · oye: a cuántos m se le meten las Pesadillas en el parlante
    Los lugares cumplen lo mismo que los puntos de config-zonas.js (tests/zonas.js). Script clásico: va justo después de config-zonas.js. */
@@ -13,11 +13,11 @@ CONFIG.piezas={
   donde:{taller:{...CONFIG.taller,en:"el banco del taller",a:"AL TALLER"},enfermeria:{...CONFIG.enfermeria,en:"la enfermería",a:"A LA ENFERMERÍA"},
     anden:{x:3.2,y:-21.3,z:-99,r:3,en:"el andén de don Washington",a:"AL ANDÉN"},habitaciones:{x:52,y:-6.85,z:-98.5,r:3,en:"las habitaciones",a:"A LAS HABITACIONES"}},
   lista:{
-    prensa:{nombre:"PRENSA",la:"la prensa",prop:"prensa",kg:38,vel:0.62,asa:[0.21,0.3],baja:0.2,puesta:[56,-5.95,-45.45,-Math.PI/2],lugares:[
+    prensa:{nombre:"PRENSA",la:"la prensa",prop:"prensa",kg:38,vel:0.62,asa:[0.21,0.3,-0.03],baja:0.2,puesta:[56,-5.95,-45.45,-Math.PI/2],lugares:[
       {nombre:"TALLER DEL SUR",en:"el taller del sur, donde trabajaba Nacho",x:44.05,y:0.2,z:95.55,giro:1.57,ola:5,tipos:["apretados","atrasado","atrasado"],sale:[[66.2,93.4],[13.8,90.6],[61.8,101.4]]},
       {nombre:"FERRETERÍA DEL PONIENTE",en:"la ferretería del poniente",x:-118.5,y:0.15,z:-82.3,giro:0,ola:5,tipos:["atrasado","apretados","atrasado"],sale:[[-136.5,-80.6],[-127.3,-71.4],[-130.1,-90.2]]},
       {nombre:"FERRETERÍA DEL ORIENTE",en:"la ferretería del oriente",x:189.8,y:0.15,z:-110,giro:-1.57,ola:5,tipos:["apretados","atrasado","atrasado"],sale:[[175.7,-110],[180.1,-99.6],[178.9,-122.4]]}]},
-    generador:{nombre:"GENERADOR",la:"el generador",prop:"genchico",kg:32,vel:0.66,asa:[0.31,0.3],baja:0.1,puesta:[51.35,-6.85,-45.1,Math.PI/2],lugares:[
+    generador:{nombre:"GENERADOR",la:"el generador",prop:"genchico",kg:32,vel:0.66,asa:[0.31,0.46,0,0.016],baja:0.33,puesta:[51.35,-6.85,-45.1,Math.PI/2],lugares:[
       {nombre:"TEATRO",en:"la boletería del teatro",x:47.4,y:0.2,z:-186.15,giro:0,ola:0}]},
     torno:{nombre:"TORNO",la:"el torno",prop:"torno",kg:35,vel:0.64,asa:[0.35,0.1],baja:0,puesta:[56.05,-5.95,-44.72,-Math.PI/2],lugares:[
       {nombre:"BANCO",en:"la bóveda del banco: lo tenían embargado",x:212.04,y:0.15,z:-131.53,giro:3.14,ola:4,sale:[[203,-151.4],[222.2,-143],[197.4,-147]]},
@@ -36,7 +36,7 @@ CONFIG.piezas={
       {nombre:"FARMACIA DE CHACABUCO",en:"la farmacia de Chacabuco",x:-14.2,y:0.15,z:-163.6,giro:0,ola:4,sale:[[5.4,-168.6],[-7,-135.8],[-20.6,-176.2]]},
       {nombre:"BODEGA DE REMEDIOS",en:"la bodega de remedios, al poniente de Chacabuco",x:-70.7,y:0.2,z:-155,giro:-1.57,ola:5,sale:[[-64,-142.2],[-62.8,-166.6],[-83.2,-162.2]]},
       {nombre:"CLÍNICA DE 5 DE ABRIL",en:"la clínica de 5 de Abril",x:96.4,y:0.2,z:30.3,giro:0,ola:4,sale:[[115.4,27.4],[72.6,11.4],[97.8,47.4]]}]},
-    refrigerador:{nombre:"REFRIGERADOR",la:"el refrigerador",prop:"friosuero",kg:36,vel:0.63,asa:[0.29,0.34],baja:0.25,puesta:[56.6,-6.85,-63.35,-Math.PI/2],lugares:[
+    refrigerador:{nombre:"REFRIGERADOR",la:"el refrigerador",prop:"friosuero",kg:36,vel:0.63,asa:[0.29,0.34,-0.02],baja:0.25,puesta:[56.6,-6.85,-63.35,-Math.PI/2],lugares:[
       {nombre:"URGENCIA DE CITY POINT",en:"la urgencia de City Point",x:-58,y:0.15,z:-90,giro:0,ola:0}]},
     // el tren
     cambio:{nombre:"PALANCA DE CAMBIO",la:"la palanca de cambio",prop:"cambiovia",kg:30,vel:0.67,asa:[0.335,0.13],baja:0.05,puesta:[2.25,-21.3,-98.6,Math.PI/2],lugares:[
@@ -49,7 +49,7 @@ CONFIG.piezas={
       {nombre:"JUZGADO",en:"la custodia del juzgado",x:386.64,y:0.2,z:-182.15,giro:0,ola:4,sale:[[398.2,-165.4],[371,-168.2],[399.4,-173.8]]},
       {nombre:"PUESTO DE MANDO",en:"el puesto de mando de los militares",x:305.3,y:0.15,z:-137.3,giro:3.14,ola:5,sale:[[324.9,-139],[312.9,-125.4],[312.9,-151]]},
       {nombre:"CENTRO DE ACOPIO",en:"el centro de acopio",x:336.7,y:0.15,z:-163.5,giro:1.57,ola:4,sale:[[352.8,-158.3],[336,-149.5],[351.2,-173.5]]}]},
-    repetidora:{nombre:"REPETIDORA",la:"la repetidora",prop:"repetidor",kg:26,vel:0.7,asa:[0.32,0.22],baja:0.15,puesta:[2.2,-21.3,-104,Math.PI/2],lugares:[
+    repetidora:{nombre:"REPETIDORA",la:"la repetidora",prop:"repetidor",kg:26,vel:0.7,asa:[0.32,0.22,-0.02],baja:0.15,puesta:[2.2,-21.3,-104,Math.PI/2],lugares:[
       {nombre:"MERCADO",en:"los altos del Mercado",x:331.27,y:0.2,z:-272.71,giro:1.57,ola:0}]},
     // habitaciones
     estufa:{nombre:"ESTUFA A PARAFINA",la:"la estufa",prop:"estufapar",kg:20,vel:0.76,asa:[0.29,0.3],baja:0.2,puesta:[47.05,-6.85,-97.6,Math.PI/2],lugares:[

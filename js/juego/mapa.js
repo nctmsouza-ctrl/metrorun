@@ -159,6 +159,7 @@ bmCv.height=h;
     c.strokeStyle=col;c.lineWidth=2.5*dpr;c.beginPath();if(cuadro)c.rect(lx-5*dpr,lz-10*dpr,10*dpr,10*dpr);else c.arc(lx,lz-5*dpr,6*dpr,0,6.283);c.stroke();
     c.fillStyle=MAPA.papel;c.fillText(t,lx+13*dpr,lz);lx+=c.measureText(t).width+38*dpr;
   }
+  ahoraMapa(c,24*dpr+8*dpr,lz+24*dpr,dpr,letra);
   }
 function toggleBigMap(){
   if(!$("backpack").hidden||panel.classList.contains("on")||OFICIO.abierto||TABLERO.abierto)return;

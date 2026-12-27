@@ -1,4 +1,4 @@
-// La mano llega a lo que se usa (js/juego/manos-toca.js) y al cargador de los compañeros (recOtro, red-gestos.js).
+// La mano llega a lo que se usa (js/juego/manos-toca.js), a las asas de lo que se carga (personajes-carga.js) y al cargador de los compañeros (recOtro, red-gestos.js).
 // Uso: node tests/manos-toca.js   Abre el juego como archivo, sin servidor ni fotos.
 const { chromium } = require('playwright'), path = require('path'), RAIZ = path.join(__dirname, '..');
 const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?prueba';
@@ -40,9 +40,19 @@ const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?p
         q.rec = 0; paso(q, 60); D[id] = cm(m); peor = Math.max(peor, m); if (K.rv.mano > 0.02 || K.recargando) { D[id] += ' no termina'; peor = 9; } }
         ok('recarga', peor < 0.09, D); }
       // lo que trae la mano va en la mano: abajo, el cargador nunca queda suelto en el aire
-      { const D = {}; let peor = 0; for (const voc of ['medica', 'ingeniero', 'atleta']) { const q = await nuevo(voc), K = q.K; for (const id of ['fusil', 'subfusil', 'carabina']) { vestirArma(K, id); const A = ARMAS3D.agarre(id); paso(q, 40); q.rec = 0.001; let m = 0;
-        paso(q, Math.round(ARMAS[id].recarga * 60) - 1, () => { const o = K.armaG.userData.piezas.cargador; if (K.rv.trae && K.rv.mano > 0.97 && K.rv.baja > 0.3) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.armaG.localToWorld(new THREE.Vector3(...A.car).add(o.position)))); }); q.rec = 0; paso(q, 60); D[voc + ' ' + id] = cm(m); peor = Math.max(peor, m); } }
+      { const D = {}; let peor = 0; for (const voc of ['medica', 'ingeniero', 'atleta']) { const q = await nuevo(voc), K = q.K; for (const id of ['fusil', 'subfusil', 'carabina']) { vestirArma(K, id); paso(q, 40); q.rec = 0.001; let m = 0;
+        paso(q, Math.round(ARMAS[id].recarga * 60) - 1, () => { const o = K.armaG.userData.piezas.cargador; if (K.rv.trae && K.rv.mano > 0.97 && K.rv.baja > 0.3) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.armaG.localToWorld(K.rv.toma.p.clone().add(o.position)))); }); q.rec = 0; paso(q, 60); D[voc + ' ' + id] = cm(m); peor = Math.max(peor, m); } }
         ok('cargadorEnLaMano', peor > 0 && peor < 0.03, D); }
+      // las balas y cartuchos van entre las yemas del pulgar y el índice
+      { const D = {}, y = new THREE.Vector3(), z = new THREE.Vector3(); let peor = 0; for (const id of ['bombeo', 'revolver', 'cerrojo']) { vestirArma(K, id); paso(q, 40); q.rec = 0.001; let m = 0;
+        paso(q, Math.round(ARMAS[id].recarga * 60) - 1, () => { const t = K.armaG.userData.cart, L = K.mano.L; if (!t || !t.visible || K.rv.mano < 0.9) return; K.player.updateMatrixWorld(true); y.set(0, 0, 0); for (const f of [0, 1]) y.addScaledVector(L.b[f * 3 + 2].localToWorld(z.copy(L.pos[f * 4 + 3])), 0.5); m = Math.max(m, K.armaG.localToWorld(z.copy(t.position)).distanceTo(y)); }); q.rec = 0; paso(q, 60); D[id] = cm(m); peor = Math.max(peor, m || 9); }
+        ok('balaEntreLasYemas', peor < 0.035, D); }
+      // llevar cosas grandes, quieto y caminando: cada palma en su asa y la muñeca sin quebrarse; tres dedos o más tocan la barra
+      { const D = {}; let peor = 0, mun = 0, toca = 5; for (const voc of ['atleta', 'ingeniero']) { const q = await nuevo(voc), K = q.K; for (const id of [...Object.keys(CONFIG.piezas.lista), 'rodete', 'bateria']) {
+        cargarBulto(K, id === 'rodete' ? { malla: new THREE.Group(), asa: [0.34, 0, 0.13], radio: 0.025, parada: true } : id === 'bateria' ? { malla: new THREE.Group(), asa: [0.35, 0.14, 0] } : pzMano(id));
+        for (const vz of [0, -2.5]) { q.s.vz = vz; paso(q, 40); const m = cargaMide(K), d = Math.max(m.der, m.izq), g = Math.max(m.munR, m.munL); if (d > 0.02 || g > 0.95) D[voc + ' ' + id + ' ' + vz] = [cm(d), +g.toFixed(2)]; peor = Math.max(peor, d); mun = Math.max(mun, g); }
+        const f = K.bulto.dedos; if (!f) { D[id] = 'sin dedos'; toca = 0; } else { const n = [1, 2, 3, 4].filter(k => f[2 + k * 4] + f[3 + k * 4] + f[4 + k * 4] > 75).length; toca = Math.min(toca, n); if (n < 3) D[id] = f.map(v => Math.round(v)); } } cargarBulto(K, null); q.s.vz = 0; }
+        ok('cargar', peor < 0.03 && mun < 1 && toca >= 3, [cm(peor), +mun.toFixed(2), toca, D]); }
       return R;
     });
     if (errs.length) r.errores = [false, errs.slice(0, 3)];
