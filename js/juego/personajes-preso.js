@@ -32,7 +32,7 @@ function presoAnda(s,dt,K,pos){
     P.bt+=dt;
     if(s.inmovil||s.trepa!=null){P.bt=-1;P.w=0;}
     else if(ag<=PRE_.bota.alza){ // se empieza a parar antes de poder moverse
-      P.bt=-1;P.w=0;K.caeU=0;if(!(K===CUERPO&&FPC.on)){K.para={u:0,S:cuerpoFoto(K),v:PRE_.bota.rapido};K.tumba=true;}
+      P.bt=-1;P.w=0;K.caeU=0;if(!(K===CUERPO&&FPC.on)){K.para={u:0,S:cuerpoFoto(K),v:PRE_.bota.rapido};K.tumba=true;K.tirT=0;}
     }
   }
   const sujeto=va&&P.bt<0&&!K.para;
