@@ -121,8 +121,8 @@ const CONFIG = {
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
     // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho)
     cambio: { rodea: { principal: [0.5, 0.25, -0.05], secundaria: [0.42, -0.12, -0.05], cuerpo: [0.05, -0.05, -0.5], entre: [0.5, -0.05, -0.1] }, guarda: 0.19, pasa: 0.11, saca: 0.26, cuerpo: { principal: [0.03, -0.06, -0.3, 0.1, -0.1, 0.12], secundaria: [0.035, -0.12, -0.16, 0.08, -0.28, -0.14], cuerpo: [0.035, -0.12, 0.34, -0.06, -0.24, 0.1] } },
-    // recargando: cuánto baja, se inclina y mira el arma; ladea y gira hacia la mano que busca. hunde, dobla, tuerce: tirón de cada paso [saca, mete, cierra]
-    recarga: { baja: 0.03, inclina: 0.16, mira: 0.42, ladea: 0.1, gira: 0.16, hunde: [0.008, 0.028, 0.012], dobla: [0.02, 0.05, 0.02], tuerce: [0.05, -0.05, -0.1] },
+    // recargando: remata: s que sigue arriba al terminar · busca: rad que sube el cañón mientras la mano trae lo nuevo · muestra: rad que la ladea para ver por dónde carga · arma: cuánto acusa cada tirón · cuánto baja, se inclina y mira el arma; ladea y gira hacia la mano que busca. hunde, dobla, tuerce: tirón de cada paso [saca, mete, cierra]
+    recarga: { remata: 0.36, busca: 0.16, muestra: 0.3, arma: 0.9, baja: 0.03, inclina: 0.14, mira: 0.34, ladea: 0.1, gira: 0.16, hunde: [0.008, 0.028, 0.012], dobla: [0.02, 0.05, 0.02], tuerce: [0.05, -0.05, -0.1] },
     // curándose: baja (m); se inclina, baja la cara, la ladea, gira y ladea el tronco (rad). pierna: se clava el inyector en el muslo izquierdo · tiron: lo que acusa el pinchazo [baja, dobla]
     cura: { brazo: [0.03, 0.12, 0.45, -0.16, -0.12, 0], pierna: [0.07, 0.34, 0.55, 0.3, 0.1, 0.12], tiron: [0.045, 0.09] },
     // lanzar, por momento (0 a 1: queda en 0,27 mientras apunta y la mano se abre en 0,59). vuelve: desde cuándo se relaja
@@ -139,6 +139,19 @@ const CONFIG = {
     /* deslizarse. entra, sale: s que demora en tirarse y en pararse · apoya: s hasta buscar el suelo con la palma · alto, sube: cadera sobre el suelo (m) y cuánto sube al frenarse · endereza: rad que se levanta el tronco al
        frenarse · remece, vaiven: rad que lo sacude el suelo y que se mece buscando el equilibrio · baja, agacha: cuánto sale agachado corriendo (m) y parado · empuja: el tronco se va adelante al pararse · palma: dónde apoya (m, desde los pies: + derecha, alto, + atrás)
        pose, por momento (s): pierna de adelante (muslo, rodilla, tobillo) · la doblada (muslo, rodilla, tobillo, abierta) · tronco (+ atrás) · cadera: atrás, ladeo, giro · cara · brazo izquierdo: adelante, codo, abierto */
+    /* trepar por una escala (personajes-escala.js). peldanos, por escala (la de City Point y la del mall chico): y0 y paso, altura del primero y separación · sobra: m de escala sobre el techo · lejos: m del punto de la
+       escala a los peldaños · mano, pie: altura media sobre los pies (m) · agarra: parte del camino que se queda tomado (0 a 0,5) · separa: m que se aleja el cuerpo · ancho: manos y pies al centro (m)
+       suela, punta: tobillo sobre y detrás del peldaño · palma, muneca: lo mismo en la mano · toma: s en agarrarse · borde: al pasar arriba, por momento: muslo y rodilla izq y der, tronco (2), brazos, cara */
+    escala: { peldanos: [{ y0: 0.325, paso: 0.4, lejos: 0.45, sobra: 1.2 }, { y0: 0.367, paso: 0.36, lejos: 0.42, sobra: 1 }], mano: 1.4, pie: 0.3, agarra: 0.3, separa: 0.16, ancho: [0.17, 0.12],
+      suela: 0.09, punta: 0.11, palma: 0.045, muneca: 0.05, toma: 0.18,
+      borde: [[0, 0.6, 1.2, 1.1, 1.7, -0.1, -0.1, 1.9, 0.9, 1.9, 0.9, 0.2], [0.25, 0.5, 0.9, 1.6, 2, -0.45, -0.35, 0.5, 0.3, 0.5, 0.3, 0.45], [0.5, 1.5, 1.9, 1.4, 1.1, -0.5, -0.35, 0.2, 0.3, 0.6, 0.5, 0.4],
+        [0.8, 0.7, 0.8, 0.3, 0.3, -0.25, -0.15, 0.5, 0.6, 0.6, 0.7, 0.1], [1, 0.75, 1.1, 0.5, 0.95, -0.35, -0.2, 0.3, 0.7, 0.4, 0.8, 0.2]] },
+    /* pararse del suelo. dura: s · vuelve, junta: parte de eso en que la cadera y los miembros dejan la postura de tendido · mano: dónde apoya la izquierda (al lado, y adelante según si estaba de espaldas o boca abajo) · pose, por momento: pierna izq (muslo, rodilla, tobillo, punta), der (muslo, rodilla, tobillo), tronco,
+       giro del pecho, brazo izq (hombro, codo, abierto), der (hombro, codo), cara */
+    alza: { dura: 1.2, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34],
+      pose: [[0, 1.6, 2.45, 0.3, 0.3, 1.9, 2.45, 0.35, -0.75, 0.45, 1.15, 0.3, -0.45, 0.9, 0.9, 0.35], [0.22, 1.45, 2.4, 0.2, 0.4, 1.85, 2.35, 0.35, -0.85, 0.4, 1.3, 0.15, -0.4, 0.95, 0.8, 0.5],
+        [0.42, 0.1, 1.62, -0.4, 0.6, 1.5, 1.6, 0.1, -0.95, 0.2, 1.15, 0.15, -0.25, 1.0, 0.7, 0.6], [0.7, 0.45, 1.35, -0.3, 0.7, 1.4, 1.42, 0, -0.85, 0, 0.75, 0.5, -0.2, 0.85, 0.75, 0.55],
+        [0.86, 0.35, 0.8, 0.1, 0.4, 0.75, 0.85, 0.1, -0.45, -0.1, 0.35, 0.5, -0.15, 0.5, 0.7, 0.35], [1, 0, 0.05, 0, 0, 0.05, 0.1, 0, 0, 0, 0.1, 0.3, -0.1, 0.1, 0.3, 0]] },
     desliza: { entra: 0.16, sale: 0.34, apoya: 0.07, alto: 0.25, sube: 0.07, endereza: 0.4, remece: 0.03, vaiven: 0.09, baja: 0.3, agacha: 0.9, empuja: 0.2, palma: [-0.36, 0.035, 0.24],
       pose: [[0, 0.7, 0.9, 0, 0.1, 1.2, -0.3, 0.05, -0.35, 0, 0, 0, 0, -0.4, 0.5, 0.2], [0.1, 1.35, 0.35, 0.2, 0.7, 2.6, -1.1, 0.345, 0.25, 0.1, 0.1, 0.15, 0.05, -0.9, 0.3, 0.45], [0.24, 1.42, 0.06, 0.35, 0.92, 2.6, -1.1, 0.632, 0.85, 0.16, 0.2, 0.3, 0.1, -1.0, 0.2, 0.5], [0.45, 1.36, 0.14, 0.4, 0.92, 2.6, -1.1, 0.575, 0.66, 0.12, 0.16, 0.26, 0.05, -1.0, 0.25, 0.5], [0.75, 1.32, 0.24, 0.3, 0.9, 2.6, -1.1, 0.517, 0.6, 0.1, 0.13, 0.2, 0.02, -0.9, 0.3, 0.45], [1, 1.2, 0.6, 0.1, 0.7, 2.6, -1.1, 0.345, 0.3, 0.05, 0.06, 0.1, 0, -0.6, 0.5, 0.35]],
     // voltereta estirada (rad: muslo izquierdo y derecho, rodilla izquierda y derecha): al partir y justo antes de caer. Al medio va hecho un ovillo
