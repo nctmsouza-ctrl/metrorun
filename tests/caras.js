@@ -10,7 +10,7 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
     await p.goto(URL); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
     const r = await p.evaluate(async () => {
       window.requestAnimationFrame = () => 0;
-      CONFIG.caras.nueva = true; // en el juego están apagadas por ahora (config-caras.js); aquí se siguen revisando
+      CONFIG.caras.nueva = true;
       const d = { malos: [], personas: 0, conPelo: 0, mechones: 0, ms: 0 }, formas = [], ms = [], F = { caraPone, peloPone };
       caraPone = (g, id) => { const t = performance.now(); F.caraPone(g, id); ms.push(performance.now() - t); }; peloPone = (g, id) => { const t = performance.now(); F.peloPone(g, id); ms[ms.length - 1] += performance.now() - t; };
       const rt = new THREE.WebGLRenderTarget(64, 64), esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, 0.01, 50); esc.add(new THREE.AmbientLight(0xffffff, 1)); cam.position.set(0, 1.5, -2); cam.lookAt(0, 1.5, 0);
