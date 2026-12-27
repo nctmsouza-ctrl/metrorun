@@ -96,7 +96,7 @@ function lanzaTP(TJ,K){
 const lanzaCadera=u=>lanzaEn(LANZA_.cadera,u,_lzC);
 function golpeTP(TJ,K){
   if(ARMAS3D.INFO[K.arma]?.lanzable){lanzaTP(TJ,K);return;}
-  const u=K.golpeK,Q=(K.golpeQ||PEG.derecha).tp,mano=!!K.golpeQ,up=Math.min(1,u/(mano?0.15:0.24)),ba=mano?AR.carga>0?0:clamp((u-0.19)/0.13,0,1):clamp((u-0.27)/0.22,0,1),va=1-suave(clamp((u-0.55)/0.45,0,1)),m=(i,b)=>lerp(b,lerp(lerp(b,Q.alza[i],up),Q.pega[i],ba),va); // va: al final el brazo vuelve a la guardia, no se queda abajo
+  const u=K.golpeK,Q=(K.golpeQ||PEG.derecha).tp,mano=!!K.golpeQ,up=Math.min(1,u/(mano?0.15:0.24)),ba=mano?K.golpeArriba?0:clamp((u-0.19)/0.13,0,1):clamp((u-0.27)/0.22,0,1),va=1-suave(clamp((u-0.55)/0.45,0,1)),m=(i,b)=>lerp(b,lerp(lerp(b,Q.alza[i],up),Q.pega[i],ba),va); // va: al final el brazo vuelve a la guardia, no se queda abajo
   TJ.shRX=m(0,0.55);TJ.elR=m(1,1.15);TJ.shRZ=m(2,0);if(K.fir)TJ.shRX+=0.65*(1-K.fir.q)*ba*va; // corriendo el tronco va echado adelante: el golpe cruza más arriba, no entre las piernas
   // la izquierda va al frente mientras carga y se recoge al pegar: equilibra y suma giro
   const iz=up*(1-ba)*va,re=ba*va;TJ.shLX=lerp(TJ.shLX,0.95,iz)-0.65*re;TJ.elL=lerp(lerp(TJ.elL,1.25,iz),1.5,re);TJ.shLZ=lerp(lerp(TJ.shLZ,0.12,iz),-0.35,re);

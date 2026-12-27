@@ -406,7 +406,7 @@ const PRUEBAS = {
           const rec = () => { if (ARMAS[a].mun) AR.rec = { t: 0, dur: Math.max(1, ARMAS[a].recarga || 1), tope: armaCargada() }; };
           if (fase !== 'recarga') { AR.apunta = true; paso(12); }
           if (fase !== 'apunta') { rec(); paso(fase === 'ambos' ? 4 : 12); }
-          empunar(z, true); paso(8);
+          empunar(z, true); paso(24); // la mano guarda una y saca la otra: 0,19 s
           const g = fp ? fpArma.g : CUERPO.armaG;
           if (AR.id !== z || !g || g.userData.id !== z || !num(CUERPO) || (fp && fpBrazos.K && !num(fpBrazos.K))) d.malos.push(cual);
         } catch (e) { if (d.caidas.length < 12) d.caidas.push(cual + ': ' + e.message); else d.caidas.n = (d.caidas.n || 12) + 1; }

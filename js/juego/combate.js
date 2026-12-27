@@ -251,6 +251,7 @@ function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0],zona=0){ // zona: punto débi
   const st=j.st;
   if(e.pint>0)dmg*=CMB.pinturaDano; // marcado con pintura
   if(j===players[0]&&!SIN_DIBUJO)habGolpe(dmg);
+  if(!SIN_DIBUJO&&kb>0&&Math.hypot(kx,kz)>1e-3){e.tiroK=kb;e.tiroT=performance.now();e.tiroX=kx;e.tiroZ=kz;} // con cuánto y hacia dónde se lo lleva el golpe si es el último (pesCae)
   if(enRed){redGolpe(e,dmg,kx,kz,kb,stun,zona);return;} // lo aplica el servidor; aquí solo se ve
   if(e.ari)dmg=arieteGolpe(e,dmg,kb,zona,j);
   if(e.sud&&!(dmg=sudarioGolpe(e,dmg,kb,zona,j)))return; // hundido en su niebla no le llega nada

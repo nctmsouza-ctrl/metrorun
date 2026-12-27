@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/jefe-ahogado-agua.js — los ataques de agua del Ahogado y los remates que cambian. Números en CONFIG.jefeAhogado (jefe-ahogado.js).
    marea    se para con los brazos abiertos y manda una ola derecha hacia el jugador: se salta, o se sale por el lado. Con furia vienen dos
-   geiser   apoya las manos, agacha la cabeza y el agua revienta bajo los pies del jugador, una columna tras otra: hay que seguir moviéndose
+   geiser   apoya las manos, agacha la cabeza y el agua revienta bajo los pies del jugador, una columna tras otra: hay que seguir moviéndose, y mientras más herido, más adelante de donde uno va: hay que cambiar de rumbo
    palma    remate del zarpazo: se para y golpea el suelo con las dos manos; sale una onda que se salta
    reves    remate del zarpazo: devuelve el golpe con la otra mano
    bucea    remate de la embestida: en vez de correr se hunde ahí mismo, te sigue por abajo y sale donde estés
@@ -58,7 +58,7 @@ const AHO_SIGUE={
   geiser(e,dt,j){
     const a=e.aho,C=AHO.geiser,n=C.n+(a.furia?C.masFuria:0);ariEncara(e,a.dir,2,dt);
     if(a.brota){if(a.dos<a.fase&&a.t>=C.junta+a.dos*JEF.racimo.cada){a.dos++;jefRacimo(e,ariDano(e,JEF.racimo.dano),"chapoteo");}if(a.t>=C.junta+a.fase*JEF.racimo.cada)ahoPoner(e,"recupera");return;}
-    if(a.dos<n&&a.t>=C.junta+a.dos*C.cada){a.dos++;if(j){const st=j.st,k=a.dos%2?0:C.adelanta;ZA.geiser(e,{x:st.x+st.vx*k,z:st.z+st.vz*k,r:C.radio,alto:C.alto,sube:C.sube,wind:C.aviso,dmg:ariDano(e,C.dano)});}}
+    if(a.dos<n&&a.t>=C.junta+a.dos*C.cada){a.dos++;if(j){const st=j.st,k=a.dos%2?0:C.adelanta[a.fase-1];ZA.geiser(e,{x:st.x+st.vx*k,z:st.z+st.vz*k,r:C.radio,alto:C.alto,sube:C.sube,wind:C.aviso,dmg:ariDano(e,C.dano)});}}
     if(a.t>=C.junta+n*C.cada+C.aviso*0.6)ahoPoner(e,"recupera");
   },
   reves(e,dt){ariEncara(e,e.aho.dir,6,dt);if(e.aho.t>=AHO.reves.aviso+0.4)ahoPoner(e,"recupera");},

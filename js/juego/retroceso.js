@@ -13,7 +13,7 @@ const RDATO={};
 for(const id in ARMAS){
   const a=ARMAS[id],c=RCFG.cartuchos[a.mun];if(!c)continue;
   const s=RCFG.mecanismos[RCFG.armas[id]]||RCFG.mecanismos.gas,I=(c[0]*c[1]+c[2]*RCFG.gases)/1000,E=I*I/(2*a.peso),r=Math.sqrt(E),mano=a.ranura==="secundaria"?RCFG.sinCulata:1;
-  RDATO[id]={I,E,mira:RCFG.mira*Math.pow(E,RCFG.curva)*s.pega,atras:Math.min(RCFG.arma.atras*r*s.pega,0.11),alza:Math.min(RCFG.arma.alza*r*s.pega*mano,0.22),cuerpo:Math.min(RCFG.arma.cuerpo*r*s.pega*(mano>1?0.6:1),0.16),
+  RDATO[id]={I,E,mira:RCFG.mira*Math.pow(E,RCFG.curva)*s.pega,atras:Math.min(RCFG.arma.atras*r*s.pega,0.14),alza:Math.min(RCFG.arma.alza*r*s.pega*mano,0.3),cuerpo:Math.min(RCFG.arma.cuerpo*r*s.pega*(mano>1?0.6:1),0.16),
     w:28/Math.pow(a.peso,0.35),vuelve:RCFG.vuelve/(1+0.16*r),flor:RCFG.abre.tiro*r,cuerda:!!s.cuerda,espera:Math.max(0.07,Math.min(a.cad,0.16)+0.02)};
   a.retro=RDATO[id].mira; // lo usan la llamarada y el humo para su tamaño
 }
@@ -68,11 +68,12 @@ function retroTiro(id,a,fuerza=1){
     muelleGolpe(RT.z,-0.016*fuerza*M);muelleGolpe(RT.rx,-0.03*fuerza*M);muelleGolpe(RT.zumba,0.005*fuerza*M);muelleGolpe(RT.tp,0.22*fuerza*M);muelleGolpe(RT.cx,0.0022*fuerza*RCFG.camara);return;
   }
   muelleGolpe(RT.z,d.atras*k*M);muelleGolpe(RT.rx,d.alza*k*M);
+  RT.z.x+=d.atras*k*M*RCFG.arma.seco;RT.rx.x+=d.alza*k*M*RCFG.arma.seco; // el golpe se ve en el mismo cuadro que la llamarada
   muelleGolpe(RT.ry,d.alza*k*M*0.45*azar());muelleGolpe(RT.rz,d.alza*k*M*(0.3*azar()-0.14));
   muelleGolpe(RT.tp,Math.min(2.3,d.atras*34)*mano*M);muelleGolpe(RT.cuerpo,d.cuerpo*mano*M);
   // la cabeza acusa el golpe: cabeceo, ladeo y un paso atrás de la vista, todo suave
   const C=RCFG.camara*mano*firme;
-  muelleGolpe(RT.cx,d.mira*0.22*C);muelleGolpe(RT.cr,d.mira*0.3*C*(azar()>0?1:-1));muelleGolpe(RT.cz,Math.min(0.05,d.atras*0.4)*C);
+  muelleGolpe(RT.cx,d.mira*0.3*C);muelleGolpe(RT.cr,d.mira*0.42*C*(azar()>0?1:-1));muelleGolpe(RT.cz,Math.min(0.05,d.atras*0.4)*C);
 }
 // cuerpo a cuerpo: el brazo arrastra la vista al cruzar, y al pegar el golpe rebota en la mano según lo que pesa el arma
 function retroGolpe(a){const k=Math.sqrt(a.peso)*RCFG.camara;muelleGolpe(RT.cr,0.006*k);muelleGolpe(RT.cx,-0.004*k);}
