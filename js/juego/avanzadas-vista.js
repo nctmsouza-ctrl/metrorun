@@ -214,7 +214,7 @@ function avzPanel(){
   const f=avzHechos(a,C.fusibles),b=avzHechos(a,C.baterias),z=AVZ.oido,quieta=a.arranque>0&&avzRotos(a)>C.rotosMax;
   wT(avzTit,C.nombre+(a.arranque>0?" · VUELVE LA CORRIENTE":a.fase?" · DESPIERTA":" · SIN CORRIENTE"));
   wT(avzFila.arriba,f===C.fusibles.length?"LISTO":f+" / "+C.fusibles.length+" FUSIBLES");
-  wT(avzFila.adentro,b===C.baterias.length?avzLista(a)?a.arranque>0?"LISTO":"TIRA LA PALANCA":"LISTO":b+" / "+C.baterias.length+(!avzPisosFaltan().length?" BATERÍAS · YA LA LLEVAN":a.leida?" BATERÍAS · "+avzPisosVe(avzPisosFaltan()):" BATERÍAS · LEE LA BITÁCORA"));
+  wT(avzFila.adentro,b===C.baterias.length?avzLista(a)?a.arranque>0?"LISTO":"TIRA LA PALANCA":"LISTO":b+" / "+C.baterias.length+(!avzPisosFaltan().length?" BATERÍAS · YA LA LLEVAN":Object.keys(a.sueltas).length?" BATERÍAS · UNA EN EL SUELO, "+avzPisoVe(Object.values(a.sueltas)[0].piso):a.leida?" BATERÍAS · "+avzPisosVe(avzPisosFaltan()):" BATERÍAS · LEE LA BITÁCORA"));
   wT(avzFila.afuera,a.accesos.map(c=>c.q.nombre+" "+(c.vida>0?Math.ceil(c.vida)+"%":"ABIERTO")).join(" · "));
   wS(avzBar,"width",pct(a.arranque/C.arranque*100));
   wT(avzNota,quieta?"SE DETUVO · CIERRA UN ACCESO":a.arranque>0?"AGUANTA "+Math.ceil(C.arranque-a.arranque)+" S":a.cargas.has(0)?"LLEVAS UNA BATERÍA AL TABLERO · E PARA SOLTARLA":z>0.72?"ZUMBIDO MUY FUERTE · ESTÁ AQUÍ":z>0.4?"ZUMBIDO FUERTE":z>0?"ZUMBIDO LEJANO EN ESTE PISO":"");

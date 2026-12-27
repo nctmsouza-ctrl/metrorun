@@ -91,7 +91,7 @@ const eqVivo=j=>j.st.hp>0&&!j.st.inmovil;
 /* ---- usar: devuelve null si empezó un minijuego, la lista de lo que pasó, o el motivo por el que no se puede ---- */
 function estanqueUsar(e,j,que,dato){
   if(e.trabajos.has(j.id))return"ocupado";
-  const juego=(tipo)=>{e.trabajos.set(j.id,{que,juego:nuevoJuego(tipo,j.prog.voc,0),x:j.st.x,y:j.st.y,z:j.st.z});return null;};
+  const juego=(tipo)=>{if([...e.trabajos.values()].some(w=>w.que===que))return"alguien";e.trabajos.set(j.id,{que,juego:nuevoJuego(tipo,j.prog.voc,0),x:j.st.x,y:j.st.y,z:j.st.z});return null;};
   if(que==="compuertaA"||que==="compuertaB"){
     if(estanqueCorre(e))return"reventada";
     const n=e.nivel+(que==="compuertaA"?1:-1);
@@ -137,12 +137,12 @@ function estanqueRuido(L){
 }
 
 /* ---- con la bomba armada, escucha ---- */
-const estanqueRompe=(e,ev,o)=>{e.bomba=!o.mal;e.susto=0;camParte(e);ev.push({t:"revienta",...o});};
+const estanqueRompe=(e,js,ev,o)=>{trabajosCorta(e.trabajos,js,ev);e.bomba=!o.mal;e.susto=0;camParte(e);ev.push({t:"revienta",...o});};
 function estanqueEscucha(e,dt,js,ev){
   const O=EQ_.oye,x=esqX(EQ_.desague.u),z=esqZ(EQ_.desague.v);let ruido=0;
   for(const j of js){const s=j.st;if(eqVivo(j)&&enPozo(s.x,s.z)&&s.y<-1&&Math.hypot(s.x-x,s.y-EQ_.fondo,s.z-z)<O.r&&Math.hypot(s.vx,s.vz)>O.corre)ruido=1;}
   e.susto=NOISES.some(n=>(n.type==="shot"||n.type==="golpe")&&enPozo(n.x,n.z))?1:clamp(e.susto+(ruido?dt/O.seg:-dt/O.calma),0,1);
-  if(e.susto>=1)estanqueRompe(e,ev,{mal:true});
+  if(e.susto>=1)estanqueRompe(e,js,ev,{mal:true});
 }
 /* ---- un paso. flota=false: el agua ya la movió otro (el servidor, 60 veces por segundo) ---- */
 function estanquePaso(e,dt,js=players,flota=true){
@@ -150,13 +150,13 @@ function estanquePaso(e,dt,js=players,flota=true){
   if(flota)estanqueFlota(e,dt);
   for(const [id,w] of e.trabajos){
     const j=js.find(k=>k.id===id);
-    if(!j||!eqVivo(j)||Math.hypot(j.st.x-w.x,j.st.z-w.z)>1.6||Math.abs(j.st.y-w.y)>1.5){e.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}
+    if(!j||j.ausente||!eqVivo(j)||Math.hypot(j.st.x-w.x,j.st.z-w.z)>1.6||Math.abs(j.st.y-w.y)>1.5){e.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}
     mjPaso(w.juego,dt);
     if(!w.juego.fin)continue;
     e.trabajos.delete(id);
     if(w.juego.fin!=="gana"){ev.push({t:"falla",j});continue;}
     if(w.que==="bomba"){e.fase=1;e.lleva.clear();ev.push({t:"armada",j});}
-    else estanqueRompe(e,ev,{j});
+    else estanqueRompe(e,js,ev,{j});
   }
   for(const id of [...e.lleva]){const j=js.find(k=>k.id===id);if(!j||j.ausente||!eqVivo(j)||!enPozo(j.st.x,j.st.z,3))e.lleva.delete(id);} // vuelve al fondo
   for(const j of js){ // la corriente golpea: contra los muros y, cerca del desagüe abierto, contra la boca

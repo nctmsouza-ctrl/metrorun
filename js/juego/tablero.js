@@ -11,11 +11,11 @@ const tabJunto=(j,q,r)=>Math.hypot(j.x-q.x,j.z-q.z)<r;
 const tabPm=()=>({x:RESC_PM.x,z:RESC_PM.z}); // lo que se hace en el refugio se marca en su entrada
 function tabTorre(A,m){
   const a=m.torre,C=AVZ_.torre,f=C.fusibles.length-avzHechos(a,C.fusibles),b=C.baterias.length-avzHechos(a,C.baterias),n=f+b,llevan=a.cargas?a.cargas.size:0,
-    lejos=Object.values(a.sueltas||{}).find(q=>Math.hypot(q.x-C.x,q.z-C.z)>C.ancho/2+C.fondo/2); // una batería que se soltó o se cayó camino a otra parte
+    botada=Object.values(a.sueltas||{})[0],lejos=Object.values(a.sueltas||{}).find(q=>Math.hypot(q.x-C.x,q.z-C.z)>C.ancho/2+C.fondo/2); // una batería que se soltó o se cayó camino a otra parte
   return{id:"torre",de:"Rubén",nombre:"La torre médica",donde:a.fase<2&&lejos&&!llevan?{x:lejos.x,z:lejos.z}:{x:C.x,z:C.z},
     pide:"La torre médica del mall grande está sin corriente. Con luz, esa torre es nuestra.",
     estado:avzGanada(a)?"hecha":a.fase||n<C.fusibles.length+C.baterias.length?"va":"hay",
-    ahora:()=>a.fase===2?"Volvió la luz, pero queda el Ariete. Vénzanlo.":llevan?"Lleven la batería al tablero de la torre, en el estacionamiento."+(n>llevan?(n-llevan>1?" Después faltan ":" Después falta ")+[f&&f+(f>1?" fusibles":" fusible"),b>llevan&&(b-llevan)+(b-llevan>1?" baterías":" batería")].filter(Boolean).join(" y ")+".":""):a.arranque>0?"La corriente viene volviendo. Vuelvan a la torre y aguanten con los accesos cerrados.":lejos?"Una batería de la torre quedó en la calle, en el lugar marcado. Llévenla al tablero de la torre.":n?"Busquen "+[f&&f+(f>1?" fusibles":" fusible"),b&&b+(b>1?" baterías":" batería")].filter(Boolean).join(" y ")+" dentro de la torre.":"Está todo puesto. Tiren la palanca del estacionamiento y aguanten.",
+    ahora:()=>a.fase===2?"Volvió la luz, pero queda el Ariete. Vénzanlo.":llevan?"Lleven la batería al tablero de la torre, en el estacionamiento."+(n>llevan?(n-llevan>1?" Después faltan ":" Después falta ")+[f&&f+(f>1?" fusibles":" fusible"),b>llevan&&(b-llevan)+(b-llevan>1?" baterías":" batería")].filter(Boolean).join(" y ")+".":""):a.arranque>0?"La corriente viene volviendo. Vuelvan a la torre y aguanten con los accesos cerrados.":lejos?"Una batería de la torre quedó en la calle, en el lugar marcado. Llévenla al tablero de la torre.":botada?"Una batería quedó en el suelo de la torre, en "+(botada.piso?"el piso "+botada.piso:"la planta baja")+". Llévenla al tablero, en el estacionamiento.":n?"Busquen "+[f&&f+(f>1?" fusibles":" fusible"),b&&b+(b>1?" baterías":" batería")].filter(Boolean).join(" y ")+" dentro de la torre.":"Está todo puesto. Tiren la palanca del estacionamiento y aguanten.",
     paga:()=>"+"+C.xp+" XP y una zona segura"};
 }
 function tabConductor(A,m){

@@ -3,7 +3,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const EV={via:null,ruido:0,on:false,listo:false,e:nuevoEstanque(),g:null,p:null,usos:[],bulto:null,manos:null,fpBase:null,t:0,acum:0};
-const EV_NO={ocupado:"TERMINA LO QUE ESTÁS HACIENDO",reventada:"EL DESAGÜE ESTÁ ABIERTO · ESTO YA NO CAMBIA EL AGUA DE LADO",tope:"ESA PISCINA YA ESTÁ LLENA",ya:"YA ESTÁ LISTO",agua:"ESTÁ BAJO EL AGUA · VACÍA LA PISCINA",
+const EV_NO={ocupado:"TERMINA LO QUE ESTÁS HACIENDO",reventada:"EL DESAGÜE ESTÁ ABIERTO · ESTO YA NO CAMBIA EL AGUA DE LADO",tope:"ESA PISCINA YA ESTÁ LLENA",ya:"YA ESTÁ LISTO",alguien:"YA LA TIENE UN COMPAÑERO",agua:"ESTÁ BAJO EL AGUA · VACÍA LA PISCINA",
   rodete:"LE FALTA EL RODETE",manos:"TIENES LAS MANOS OCUPADAS",sello:"LE FALTA EL SELLO",falta:"LA BOMBA ESTÁ DESARMADA · ESTÁ EN EL FONDO DE LA PISCINA A"};
 // lo que se lleva en las manos va por el mismo camino que las baterías de la Torre
 const _cargarBultoBase=cargarBulto;
