@@ -9,7 +9,7 @@ const V = { base: [], sinCabezas: [['function cabezaPone(g,id){', 'return;']], s
   sinFragmento: [[PIEL, 'return;'], [RESTO, 'return false;']], sinVertice: [['if(cvCara.w>2.5){', 'if(cvCara.w<-9.)']], sinTodoGLSL: [[PIEL, 'return;'], [RESTO, 'return false;'], ['if(cvCara.w>2.5){', 'if(cvCara.w<-9.)']],
   sinFlat: 'flat' };
 (async () => {
-  const [url, ...quiere] = process.argv.slice(2);
+  const [url, ...quiere] = process.argv.slice(2).filter(a => a !== '--cabezas');
   for (const v of quiere.length ? quiere : Object.keys(V)) {
     lineas.length = 0; const args = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-logging=stderr']; if (v === 'sinVigilante') args.push('--disable-gpu-watchdog');
     const b = await chromium.launch({ args }); const r = { v }; let puestos = 0;
@@ -17,7 +17,7 @@ const V = { base: [], sinCabezas: [['function cabezaPone(g,id){', 'return;']], s
       const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(90000);
       await p.route('**/js/parte-*.js*', async k => { const q = await k.fetch(); let t = await q.text(); if (V[v] === 'flat') { const n = t.split('flat varying vec3 ojU').length - 1; puestos += n; t = t.replaceAll('flat varying vec3 ojU', 'varying vec3 ojU'); }
         else for (const [a, c] of V[v]) if (t.includes(a)) { t = t.replace(a, () => a.startsWith('if(') ? c + '{' : a + c); puestos++; } await k.fulfill({ response: q, body: t }); });
-      await p.goto(url + '/?solo&hora=12', { waitUntil: 'domcontentloaded', timeout: 90000 }); await p.waitForFunction(() => window.__cv && !$('start').classList.contains('cargando'));
+      await p.goto(url + '/?solo&hora=12' + (process.argv.includes('--cabezas') ? '&cabezas' : ''), { waitUntil: 'domcontentloaded', timeout: 90000 }); await p.waitForFunction(() => window.__cv && !$('start').classList.contains('cargando'));
       r.gpu = await p.evaluate(mira => { window.__p = []; window.__cul = null;
         if (mira) { const G = renderer.getContext(), o0 = renderer.renderBufferDirect, ya = new Set(), ult = []; renderer.renderBufferDirect = function (c, s, g, m, o) {
           if (__cul || INT.p.fase !== 2) return o0.apply(this, arguments); const rt = renderer.getRenderTarget(), k = m.uuid + g.uuid + (rt ? rt.uuid : ''), r = o0.apply(this, arguments); if (ya.has(k)) return r; ya.add(k);
