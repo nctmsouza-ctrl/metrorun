@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 158 KB, 1499 líneas
+## js/config.js — 159 KB, 1502 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 18 KB, 134 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 7 KB, 61 líneas
+## js/config-volver.js — 7 KB, 63 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 14 KB, 125 líneas
@@ -774,9 +774,9 @@ _muros, techo y cierres_
 ## js/mundo/metro-niveles.js — 5 KB, 59 líneas
 _guirnalda de ampolletas entre dos puntos, con su comba_
 
-## js/mundo/metro-zonas.js — 10 KB, 113 líneas
+## js/mundo/metro-zonas.js — 10 KB, 114 líneas
 _piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado_
-`piso:9` `letrero:16` `cortina:28` `esclusa:35` `mando:56` `enfermeria:64` `taller:77` `habitaciones:86` `vestidor:99`
+`piso:9` `letrero:16` `cortina:28` `esclusa:35` `mando:57` `enfermeria:65` `taller:78` `habitaciones:87` `vestidor:100`
 
 ## js/mundo/metro-real.js — 59 KB, 670 líneas
 _---- cotas (y = cara superior del piso) ----_
@@ -805,9 +805,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 40 KB, 430 líneas
+## js/juego/personajes-agarre.js — 41 KB, 431 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:57` `_dentro:78` `_saca:86` `_brazoIK:98` `_cruza:144` `_brazoPone:147` `_hombro:149` `agarreManos:161` `_recargaMano:212` `_apoyoIzq:220` `_porte:228` `poseArmaIK:229` `_brazosRetazos:279` `_brazosGeo:285` `_brazosAngosta:299` `_fpMarco:313` `agarreFP:324` `agarreMide:375` `dedosPrepara:399` `_dedos:423`
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:57` `_dentro:78` `_saca:86` `_brazoIK:98` `_cruza:144` `_brazoPone:147` `_hombro:149` `agarreManos:161` `_recargaMano:212` `_apoyoIzq:220` `_porte:228` `poseArmaIK:229` `_brazosRetazos:280` `_brazosGeo:286` `_brazosAngosta:300` `_fpMarco:314` `agarreFP:325` `agarreMide:376` `dedosPrepara:400` `_dedos:424`
 
 ## js/juego/manos-tabla.js — 15 KB, 225 líneas
 `MANOS_TABLA:5`
@@ -870,9 +870,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 36 KB, 555 líneas
+## js/juego/personajes-anim.js — 37 KB, 557 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:354` `actitud:374` `SOSTEN:397` `correBrazos:399` `brazosArma:400` `poseArma:432` `_ikFK:474` `manoIzqIK:479` `piernaIK:521` `footIK:529`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:355` `actitud:375` `SOSTEN:398` `correBrazos:400` `brazosArma:401` `poseArma:434` `_ikFK:476` `manoIzqIK:481` `piernaIK:523` `footIK:531`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -1043,9 +1043,9 @@ _d: vida que quitó_
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [_
 `PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:24` `peleaPie:39`
 
-## js/juego/personajes-acciones.js — 16 KB, 191 líneas
+## js/juego/personajes-acciones.js — 18 KB, 209 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
-`ACC_:7` `_accPuntos:15` `accLugar:24` `accCuelga:52` `accEquipo:63` `armaCambia:71` `accTermina:78` `_accEnPecho:82` `_accCambio:88` `_accBrazoA:96` `accSostiene:103` `accionManos:111` `accionAnda:130` `accRecarga:153` `accionPone:156` `_aireEn:174` `airePose:180`
+`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaSaca:55` `accCuelga:57` `accEquipo:68` `armaCambia:76` `accTermina:83` `_accEnPecho:87` `_accCambio:93` `_accBrazoA:101` `accSostiene:108` `accionManos:116` `accionAnda:135` `accRecarga:158` `accionPone:161` `_aireEn:179` `airePose:185` `impulsoPose:198` `impulsoBaja:205`
 
 ## js/juego/personajes-correa.js — 8 KB, 77 líneas
 _contorno de afuera de unos puntos [a, b, ...], en orden_
@@ -1071,9 +1071,9 @@ _la llama la mochila al gastar algo (backpack.js, view.usado)_
 _cada cuadro, antes de la postura_
 `TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `tocaDedos:57` `tocaManos:68` `tocaPalma:90` `tocaCosa:95` `tocaForma:109` `_tocaMallas:117` `tocaBusca:130` `tocaAparato:145` `tocaApoya:159` `tocaPuerta:170` `TOCA:185` `tocaUso:186` `tocaOtroPuerta:188` `_tocaQuien:192`
 
-## js/juego/personajes-desliza.js — 8 KB, 88 líneas
+## js/juego/personajes-desliza.js — 8 KB, 93 líneas
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
-`DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `deslizaSuelo:43` `deslizaCuelga:56` `deslizaMano:64` `voltereta:80`
+`DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
 ## js/juego/personajes-escala.js — 10 KB, 100 líneas
 _la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuer_
@@ -1733,7 +1733,7 @@ _un mueble de los del juego, o los hechos aquí_
 _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
 `PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
 
-## js/juego/salida.js — 11 KB, 124 líneas
+## js/juego/salida.js — 12 KB, 124 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 `SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:23` `metaClase:32` `metaMapa:40` `rachaPone:52` `rachaVuelve:54` `salidaCierra:60` `salTrae:70` `salMod:76` `salSirve:80` `salidaMuestra:89` `updSalida:118`
 
@@ -1741,9 +1741,9 @@ _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
 `RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaToma:40` `rachaAlto:50` `BAUL:52` `baulParte:53` `rachaInstalar:68` `rachaMira:83` `rachaTiza:85` `rachaPinta:88` `updRacha:97`
 
-## js/juego/recibe-vista.js — 4 KB, 50 líneas
+## js/juego/recibe-vista.js — 5 KB, 53 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe_
-`RCB_:5` `RECV:6` `RES_:7` `updReservas:10` `recibeInstalar:15` `recibeFrase:20` `recibeLlega:29` `recibePaso:35`
+`RCB_:5` `RECV:6` `RES_:7` `updReservas:10` `recibeInstalar:15` `recibeFrase:22` `recibeLlega:31` `recibePaso:38`
 
 ## js/juego/dato-vista.js — 4 KB, 45 líneas
 _el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_

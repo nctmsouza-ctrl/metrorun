@@ -108,7 +108,7 @@ function salidaMuestra(d){
   }
   // la racha, a palotes como en el muro del baúl: cuántas van y qué dan
   const pal=n("p","","palotes"),q=n("span",d.r>1?d.r+" salidas seguidas":"Volviste entero");
-  for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));q.append(n("small","Tu regalo espera en el baúl"));pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));
+  for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));{const g=n("small","Al salir, en el baúl: ");g.append(n("strong",nombreDe(rachaDa(d.r)||{})));q.append(g);};pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));
   if(ya)L.push(n("p","Ya alcanza: "+ya.nombre));
   else if(m&&!d.trae.some(([id])=>M.some(m=>m.pide[id]))){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre.replace(/^Encargo/,"el encargo")+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
   L.push(pal);

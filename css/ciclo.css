@@ -55,9 +55,9 @@
 #salida article span+small{display:block;margin-top:.15em;font-size:1.05em}#salida article p em{width:3em;height:3em}#salida article>p{float:right;margin:0!important;gap:.3em}#salida article{overflow:hidden}
 #salida article p{margin:.5em 0 .4em}#salida article span{font-weight:600;font-size:1.25em}#salida article~p{animation:salidaSube .45s 1s both}
 #salida .palotes{align-items:center;gap:.42em;margin:.8em 0 .5em}#salida s{width:.28em;height:1.9em;border-radius:1em;background:var(--falta);transform:rotate(4deg)}#salida s.si{background:var(--papel)}#salida s:nth-of-type(2n){transform:rotate(-3deg)}
-#salida .palotes span{margin-left:.4em;font-weight:700;flex:1}#salida .palotes small{display:block;font-weight:500}#salida .baul{margin:0;gap:.3em}#salida .baul em{width:2.5em;height:2.5em}
+#salida .palotes span{margin-left:.4em;font-weight:700;flex:1}#salida .palotes small{display:block;font-weight:500}#salida .palotes strong{color:var(--ocre)}#salida .baul{margin:0;gap:.3em}#salida .baul em{width:3em;height:3em;box-shadow:0 0 0 .12em var(--ocre)}
 /* lo ganado, antes que nada y cargado a la derecha: al centro está quien te espera (recibe-vista.js) */
-#triunfo:not([hidden]){position:absolute;left:69%;top:4.6em;width:46em;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;color:var(--papel);font:500 1em/1.2 var(--letrero);text-shadow:var(--halo);animation:triunfo 4.6s linear both}
+#triunfo:not([hidden]){position:absolute;left:71.5%;top:4.6em;width:46em;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;color:var(--papel);font:500 1em/1.2 var(--letrero);text-shadow:var(--halo);animation:triunfo 4.6s linear both}
 #triunfo::before{content:"";position:absolute;z-index:-1;inset:-5em -10em -4em;background:radial-gradient(closest-side,rgb(10 11 10/.8),rgb(10 11 10/.55) 55%,transparent)}
 @keyframes triunfo{0%{opacity:0}6%,91%{opacity:1}100%{opacity:0}}
 #triunfo small{font-size:1.5em;color:var(--polvo)}#triunfo h2{margin:.02em 0 .12em;font:700 7.6em/1 var(--letrero);color:var(--ocre);animation:salidaCae .4s .15s cubic-bezier(.2,1.6,.4,1) both}#triunfo>span{margin-top:1.15em;font-size:1.6em;font-weight:600}

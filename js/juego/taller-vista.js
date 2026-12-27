@@ -93,7 +93,7 @@ function oficioDonde(o,t){
   const q=OFI_[o],v=OFIV.pos[o],r=oficioRonda(q,t,Object.keys(OFI_).indexOf(o));
   const cerca=Math.abs(st.y-q.y)<2&&v&&Math.hypot(st.x-v.x,st.z-v.z)<ORON_.mira;
   if(v&&OFIV.habla===o&&inventario.abierto)return Object.assign(v,{vel:0,face:Math.atan2(v.x-st.x,v.z-st.z)});
-  if(RECV.o===o)return OFIV.pos[o]=recibePaso(o,t,r); // fue a esperarte a la compuerta (recibe-vista.js)
+  if(RECV[o])return OFIV.pos[o]=recibePaso(o,t,r); // fue a esperarte a la compuerta (recibe-vista.js)
   if(cerca&&r.vel===0)r.face=Math.atan2(r.x-st.x,r.z-st.z);
   return OFIV.pos[o]=r;
 }
@@ -123,7 +123,7 @@ function oficiosMueve(dt){
     if(!esta)continue;
     const p=oficioDonde(o,t),ia=OFIV.ia[o];if(ia){ia.x=p.x;ia.z=p.z;}
     // al pasar cerca, de vez en cuando dice algo corto
-    if(q.pasa&&RECV.o!==o&&Math.abs(st.y-q.y)<2&&Math.hypot(st.x-p.x,st.z-p.z)<ORON_.pasaR&&ahora>(OFIV.pasa[o]||0)&&ahora>(OFIV.calla[o]||0)&&OFIV.dicho.has(o)){
+    if(q.pasa&&!RECV[o]&&Math.abs(st.y-q.y)<2&&Math.hypot(st.x-p.x,st.z-p.z)<ORON_.pasaR&&ahora>(OFIV.pasa[o]||0)&&ahora>(OFIV.calla[o]||0)&&OFIV.dicho.has(o)){
       OFIV.pasa[o]=ahora+ORON_.pasaCada;if(Math.random()<0.4)oficioDice(o,q.pasa[Math.floor(Math.random()*q.pasa.length)]);}
     if(q.propio)continue; // su cuerpo lo pone otro archivo (con OFIV.pos)
     if(!v){
