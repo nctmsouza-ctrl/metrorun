@@ -50,7 +50,7 @@ diffuseColor.rgb*=mix(1.15,.68,smoothstep(.34,.78,g))*(.9+.2*t);diffuseColor.rgb
 diffuseColor.rgb*=1.-.55*EDF_V*(1.-smoothstep(.01,.05,min(p,1.-p)));
 float b=EDF_V*step(-.2,y)*(1.-smoothstep(0.,.7,y))*smoothstep(.2,.7,vrN(e*2.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.105,.075),b*.6);edfR=.08*b;`,
   // reja: pintura que se salta y óxido en manchas chicas
-  fierro:`vec4 o=oxido(e*.8,.12+.5*smoothstep(.3,.75,vrN(e*.6+20.)),EDF_V);float l=dot(diffuseColor.rgb,vec3(.33));
+  fierro:`vec4 o=oxido(e*.8,.06+.36*smoothstep(.36,.8,vrN(e*.6+20.)),EDF_V);float l=dot(diffuseColor.rgb,vec3(.33));
 diffuseColor.rgb*=mix(1.05,.78,vrN(e*1.7));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.02,.72,.5),o.y*.8);diffuseColor.rgb=mix(diffuseColor.rgb,oxiColor(o.z)*(.8+l),o.x*.92);edfR=.3*o.x;`,
   // teja: hollín ancho, hongos grises y musgo en las partes que guardan agua
   teja:`float g=vrN(e*.35)*.6+vrN(e*1.6+7.)*.4,h=vrN(e*.7+40.)*.5+vrN(e*4.+3.)*.3+vrN(e*15.)*.2;
@@ -60,7 +60,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.15,.08),smoothstep(.6,.8,vrN(e*.
   metal:`float g=vrN(e*.5)*.6+vrN(e*2.2+7.)*.4,l=dot(diffuseColor.rgb,vec3(.33));vec4 o=oxido(e*.8,.03+.3*smoothstep(.45,.85,vrN(e*.5+20.)),EDF_V);
 diffuseColor.rgb*=mix(1.06,.78,smoothstep(.35,.78,g));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.,.76,.56),o.y*.6);diffuseColor.rgb=mix(diffuseColor.rgb,oxiColor(o.z)*(.8+l),o.x*.8);edfR=.12*g+.3*o.x;`,
   // barandas, postes, rejas y paraderos de la calle: años a la intemperie. Pintura descolorida, óxido con borde en costra y más cerca del suelo, que chorrea
-  baranda:`float g=vrN(e*.7)*.6+vrN(e*3.1+7.)*.4,l=dot(diffuseColor.rgb,vec3(.33));vec4 o=oxido(e*.75,.05+.5*smoothstep(.4,.8,vrN(e*.55+20.)*.7+vrN(e*2.3+9.)*.3),EDF_V);diffuseColor.rgb*=mix(1.12,.76,smoothstep(.32,.76,g));
+  baranda:`float g=vrN(e*.7)*.6+vrN(e*3.1+7.)*.4,l=dot(diffuseColor.rgb,vec3(.33));vec4 o=oxido(e*.75,.03+.4*smoothstep(.42,.82,vrN(e*.55+20.)*.7+vrN(e*2.3+9.)*.3),EDF_V);diffuseColor.rgb*=mix(1.12,.76,smoothstep(.32,.76,g));
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.02,.7,.48),o.y*.85);diffuseColor.rgb=mix(diffuseColor.rgb,oxiColor(o.z)*(.85+l*.6),o.x*.95);edfM=1.-.85*max(o.x,o.y*.4);edfR=.08*g+.38*max(o.x,o.y*.5);`},
   EDF_TIPO={stuc:["muro",1],pint:["muro",.8],conc:["muro",.35],brick:["ladrillo",0],zinc:["zinc",0],pand:["pandereta",0],fierro:["fierro",0],teja:["teja",0],met:["metal",0]};
 // metal de calle: foto de fierro pintado más el óxido de arriba. veces: cuántos metros vale una unidad de su textura. La foto oscurece un 35 %: el color lo compensa

@@ -35,7 +35,7 @@ const FOL_CORTE=`float folA(float a,vec2 dx,vec2 dy){return a*(1.+.3*max(0.,.5*l
 `;
 const FOL_MAPA=`vec2 fDx=dFdx(vMapUv),fDy=dFdy(vMapUv);
 if(vFol.x>.5){vec2 q=vec2((vFol.z+.004+fract(vMapUv.x)*.992)*.25,vMapUv.y),e=vec2(.25,1.);diffuseColor.rgb*=textureGrad(uCor,q,fDx*e,fDy*e).rgb;}
-else{vec4 q=texture2D(map,vMapUv);q.a=folA(q.a,fDx,fDy);diffuseColor*=q;}`;
+else{vec4 q=textureGrad(map,vMapUv,fDx,fDy);q.a=folA(q.a,fDx,fDy);diffuseColor*=q;}`;
 function follajeMaterial(){
   if(MATB.FOL)return MATB.FOL;
   const m=MATB.FOL=new THREE.MeshLambertMaterial({vertexColors:true,map:follajeImagen("ramas.webp"),normalMap:follajeImagen("ramas-relieve.webp"),normalScale:new THREE.Vector2(0.9,0.9),alphaTest:0.4,side:THREE.DoubleSide});
@@ -47,7 +47,7 @@ function follajeMaterial(){
       .replace("#include <map_fragment>",FOL_MAPA)
       // la hoja recibe la luz según dónde está en la copa, no según qué cara muestra
       .replace("#include <normal_fragment_begin>",K.normal_fragment_begin.replace("gl_FrontFacing ? 1.0 : - 1.0","1.0"))
-      .replace("#include <normal_fragment_maps>",`{vec3 q;if(vFol.x>.5){vec2 e=vec2(.25,1.);q=textureGrad(uCoR,vec2((vFol.z+.004+fract(vMapUv.x)*.992)*.25,vMapUv.y),fDx*e,fDy*e).xyz*2.-1.;q.xy*=1.5;}else{q=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;q.xy*=normalScale;}normal=normalize(tbn*q);}`)
+      .replace("#include <normal_fragment_maps>",`{vec3 q;if(vFol.x>.5){vec2 e=vec2(.25,1.);q=textureGrad(uCoR,vec2((vFol.z+.004+fract(vMapUv.x)*.992)*.25,vMapUv.y),fDx*e,fDy*e).xyz*2.-1.;q.xy*=1.5;}else{q=textureGrad(normalMap,vNormalMapUv,fDx,fDy).xyz*2.-1.;q.xy*=normalScale;}normal=normalize(tbn*q);}`)
       // a contraluz la hoja deja pasar luz, más amarilla
       .replace("#include <lights_lambert_pars_fragment>",K.lights_lambert_pars_fragment.replace("reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",
         `if(vFol.x<.5){float fN=dot(geometryNormal,directLight.direction);irradiance=(saturate(fN*.8+.2)*.9)*directLight.color;

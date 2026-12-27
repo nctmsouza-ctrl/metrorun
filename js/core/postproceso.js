@@ -62,7 +62,7 @@ void main(){vec2 uv=vUv;vec3 c;
     c=vec3(texture2D(tS,uv+a).r,texture2D(tS,uv).g,texture2D(tS,uv-a).b);}
   else if(cin>0.){vec2 a=(uv-.5)*.006*cin*length(uv-.5);c=vec3(texture2D(tS,uv+a).r,texture2D(tS,uv).g,texture2D(tS,uv-a).b);} // escena: el color se separa hacia los bordes, como en un lente
   else c=texture2D(tS,uv).rgb;
-  if(refl>0.){float m=clamp(1.-texture2D(tS,uv).a,0.,1.);if(m>.01){vec4 r=texture2D(tR,uv);c=mix(c,r.rgb/max(r.a,1e-4),min(r.a*m*refl,1.));}} // agua: rgb viene multiplicado por su peso
+  if(refl>0.){float m=clamp(1.-textureLod(tS,uv,0.).a,0.,1.);if(m>.01){vec4 r=textureLod(tR,uv,0.);c=mix(c,r.rgb/max(r.a,1e-4),min(r.a*m*refl,1.));}} // agua: rgb viene multiplicado por su peso
   if(ao>0.5||aire>0.){vec2 u[4];vec4 w;vecinos(uv,u,w);   // en luz lineal: primero la sombra oscurece la escena y después se suma el aire, que está delante
     if(ao>0.5){float o=ao>1.5?texture2D(tAO,uv).r:0.;if(ao<1.5)for(int k=0;k<4;k++)o+=textureLod(tAO,u[k],0.).r*w[k];
       vec3 g=cvGam(c)*exp;c*=mix(pow(o,2.2),1.,smoothstep(0.75,1.5,max(max(g.r,g.g),g.b)));} // neón y focos no se ensucian

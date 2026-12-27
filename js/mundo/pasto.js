@@ -7,8 +7,8 @@ const PASTO={T:new Map(),P:new Map(),libres:[],v:new Map(),lej:{value:26},n:0}; 
 const pastoK=(i,j)=>i*8192+j;
 function pastoPrepara(){
   if(SIN_DIBUJO||!CONFIG.mundo.pasto.cada)return;const L=CONFIG.mundo.pasto.cuadro,mete=(M,i,j,t)=>{const k=pastoK(i,j),l=M.get(k);if(l)l.push(t);else M.set(k,[t]);};
-  for(const verde of [true,false])for(const m of BATM){
-    const ti=m.name==="VR_TIE",es=ti||m.name==="G"||m.name==="VR_PAS";if(es!==verde||!verde&&!/^(PZ_(PAR|HOR|BAL|ADO|AGR|ASF)|VR_(BAL|SOL)|P|Q|C)$/.test(m.name)||!m.geometry.index)continue;
+  for(const verde of [true,false])for(const m of verde?BATM:[...BATM,...ALODM]){
+    const ti=m.name==="VR_TIE",es=ti||m.name==="G"||m.name==="VR_PAS";if(es!==verde||m.isInstancedMesh||m.isBatchedMesh||!m.geometry?.index||!verde&&(m.material.transparent||m.material.alphaTest>0))continue; // lo demás: todo lo que tenga una cara hacia arriba, también pisos y senderos de casas
     const p=m.geometry.attributes.position.array,c=m.geometry.attributes.color?.array,I=m.geometry.index.array;
     for(let q=0;q<I.length;q+=3){const a=I[q]*3,b=I[q+1]*3,d=I[q+2]*3,ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[d]-p[a],vy=p[d+1]-p[a+1],vz=p[d+2]-p[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
       if(ny<=0||ny<0.8*Math.hypot(nx,ny,nz)||ny<1e-4)continue;
@@ -40,15 +40,15 @@ const _pq=[0,0,0];
 function pastoPlanta(i,j,o){const C=CONFIG.mundo.pasto,L=C.cuadro,k=pastoK(i,j),T=PASTO.T.get(k),S=PASTO.P.get(k)||[],R=aRand(Math.abs(i*7919+j*104729)%2147483647),n=Math.min(PASTO_MAX,Math.round(L*L/C.cada)),M=o.instanceMatrix.array,K=o.instanceColor.array,A=o.geometry.attributes.aCel.array;let q=0,y0=1e9,y1=-1e9;
   for(let a=0;a<n;a++){const x=(i+R())*L,z=(j+R())*L,g=R()*6.283,e=R(),f=R(),r=R();let y=null,ti=false;for(const t of T)if((y=pastoEn(t,x,z,_pq))!==null){ti=t[5];break;}if(y===null)continue;
     // ralo a manchones, como el color del suelo
-    const v=0.5+0.5*Math.sin(x*0.31+Math.sin(z*0.23)*2.1)*Math.cos(z*0.27+Math.sin(x*0.19)*1.7);if(f>(ti?0.75*(v-0.42):0.45+0.75*v))continue; // en patios y sitios de tierra, solo manchones secos
+    const v=0.5+0.5*Math.sin(x*0.31+Math.sin(z*0.23)*2.1)*Math.cos(z*0.27+Math.sin(x*0.19)*1.7);if(f>(ti?0.75*(v-0.42):0.72+0.4*v))continue; // en patios y sitios de tierra, solo manchones secos
     if(ti){const l=(_pq[0]+_pq[1]+_pq[2])/3;_pq[0]=l*1.1;_pq[1]=l;_pq[2]=l*0.75;}
-    if(S.some(t=>{const w=pastoEn(t,x,z);return w!==null&&w>y-0.03&&w<y+0.4;})||!comLibre(x,z,y-0.25)&&!pastoAire(x,z,y))continue;
-    const h=0.7+e*0.75+(v>0.7?0.35*e:0),w=0.8+e*0.5,c=Math.cos(g)*w,s=Math.sin(g)*w,b=q*16;M[b]=c;M[b+1]=0;M[b+2]=-s;M[b+3]=0;M[b+4]=0;M[b+5]=h;M[b+6]=0;M[b+7]=0;M[b+8]=s;M[b+9]=0;M[b+10]=c;M[b+11]=0;M[b+12]=x;M[b+13]=y;M[b+14]=z;M[b+15]=1;
+    if(S.some(t=>{const w=pastoEn(t,x,z);return w!==null&&w>y-0.03&&w<y+0.4;})||!pastoAire(x,z,y))continue;
+    const h=(0.7+e*0.75+(v>0.7?0.35*e:0))*(ti?1:lerp(0.4,1,clamp(v*1.6,0,1))),w=0.8+e*0.5,c=Math.cos(g)*w,s=Math.sin(g)*w,b=q*16;M[b]=c;M[b+1]=0;M[b+2]=-s;M[b+3]=0;M[b+4]=0;M[b+5]=h;M[b+6]=0;M[b+7]=0;M[b+8]=s;M[b+9]=0;M[b+10]=c;M[b+11]=0;M[b+12]=x;M[b+13]=y;M[b+14]=z;M[b+15]=1;
     const seco=_pq[0]>_pq[1]*0.96||r<0.22+0.3*(1-v),mx=Math.max(_pq[0],_pq[1],_pq[2],0.01),l=C.claro*(0.8+0.4*r);for(let u=0;u<3;u++)K[q*3+u]=lerp(1,_pq[u]/mx,0.4)*l;A[q*2]=seco?0.75:0.5;A[q*2+1]=0.25;q++;y0=Math.min(y0,y);y1=Math.max(y1,y);}
   o.count=q;o.visible=q>0;if(!q)return;o.boundingSphere.center.set((i+0.5)*L,(y0+y1)/2,(j+0.5)*L);o.boundingSphere.radius=L*0.75+(y1-y0)/2+0.5;
   for(const b of [o.instanceMatrix,o.instanceColor,o.geometry.attributes.aCel]){b.clearUpdateRanges();b.addUpdateRange(0,q*b.itemSize);b.needsUpdate=true;}}
-// nada sólido justo encima: comLibre cuenta también lo que está cerca, y junto a una solera dejaba una franja pelada
-function pastoAire(x,z,y){for(const b of qBoxes(x,x,z,z))if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&b.y1>y+0.25&&b.y0<y+1)return false;return true;}
+// nada sólido encima, ni techo (adentro no crece): comLibre cuenta también lo que está cerca, y junto a una solera dejaba una franja pelada
+function pastoAire(x,z,y){for(const b of qBoxes(x,x,z,z))if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&b.y1>y+0.25&&b.y0<y+9)return false;return true;}
 function pastoPaso(){
   if(!PASTO.T.size)return;const C=CONFIG.mundo.pasto,L=C.cuadro,c=camera.position,r=C.lejos+L*0.71,ci=Math.floor(c.x/L),cj=Math.floor(c.z/L),n=Math.ceil(r/L);PASTO.lej.value=C.lejos;
   const lejos=(i,j)=>Math.hypot((i+0.5)*L-c.x,(j+0.5)*L-c.z);

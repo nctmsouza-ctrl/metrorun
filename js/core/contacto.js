@@ -32,7 +32,8 @@ void main(){float z0=textureLod(tD,vUv,0.).x;if(z0>=0.99999){gl_FragColor=vec4(1
   vec3 P=vpos(vUv);float dist=-P.z,lejos=1.-smoothstep(${CTO.lejos[0].toFixed(1)},${CTO.lejos[1].toFixed(1)},dist);
   if(lejos<=0.){gl_FragColor=vec4(1.);return;}
   vec3 pr=vpos(vUv+vec2(px.x,0.)),pl=vpos(vUv-vec2(px.x,0.)),pu=vpos(vUv+vec2(0.,px.y)),pd=vpos(vUv-vec2(0.,px.y));
-  vec3 dx=abs(pr.z-P.z)<abs(P.z-pl.z)?pr-P:P-pl,dy=abs(pu.z-P.z)<abs(P.z-pd.z)?pu-P:P-pd; // el lado más parejo: sin halos en los bordes
+  vec2 bo=1.-px;vec3 dx=vUv.x<px.x||vUv.x<bo.x&&abs(pr.z-P.z)<abs(P.z-pl.z)?pr-P:P-pl,dy=vUv.y<px.y||vUv.y<bo.y&&abs(pu.z-P.z)<abs(P.z-pd.z)?pu-P:P-pd; // en la orilla de la pantalla solo hay un lado: con el otro la cara salía nula y quedaba un marco negro
+  // el lado más parejo: sin halos en los bordes
   vec3 n=normalize(cross(dx,dy)),V=normalize(-P);
   float sr=min(rad*py*.5/dist,.22),vis=1.,todo; // radio en alto de pantalla, con tope para que de cerca no se dispare
   if(sr>px.y*1.5){
@@ -56,8 +57,8 @@ void main(){float z0=textureLod(tD,vUv,0.).x;if(z0>=0.99999){gl_FragColor=vec4(1
 const matAOBlur=new THREE.ShaderMaterial({uniforms:{t:{value:null},tD:{value:null},pInv:{value:new THREE.Matrix4()},d:{value:new THREE.Vector2()}},
   vertexShader:PV,fragmentShader:AO_GLSL+`uniform sampler2D t;uniform vec2 d;
 void main(){float z=-vpos(vUv).z,w=0.,zr=-vpos(vUv+d).z,zl=-vpos(vUv-d).z;vec4 s=vec4(0.);
-  float m=abs(zr-z)<abs(z-zl)?zr-z:z-zl; // inclinación de la cara: un piso visto de lado también se limpia
-  for(int i=-3;i<=3;i++){vec2 u=vUv+d*float(i);float zi=-vpos(u).z;
+  vec2 ba=vUv-d,bb=vUv+d;float m=min(ba.x,ba.y)<0.||max(bb.x,bb.y)<1.&&abs(zr-z)<abs(z-zl)?zr-z:z-zl; // inclinación de la cara: un piso visto de lado también se limpia
+  for(int i=-3;i<=3;i++){vec2 u=vUv+d*float(i);if(min(u.x,u.y)<0.||max(u.x,u.y)>1.)continue;float zi=-vpos(u).z;
     float k=(1.-abs(float(i))*0.12)*clamp(1.-abs(zi-z-m*float(i))/(0.02*z+0.05),0.,1.);s+=textureLod(t,u,0.)*k;w+=k;}
   gl_FragColor=w>0.?s/w:textureLod(t,vUv,0.);}`});
 
