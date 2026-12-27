@@ -39,6 +39,16 @@ async function abrir(b, url, boton) {
     await hasta('llega en los dos', async () => (await Promise.all([A, B].map(p => p.evaluate(q => VECV.o.eladio.en === q && VECV.o.eladio.fase === 'hace', otro[0])))).every(Boolean), 90000);
     const a2 = await lee(A), b2 = await lee(B), d = Math.hypot(a2.x.eladio[0] - b2.x.eladio[0], a2.x.eladio[1] - b2.x.eladio[1]);
     prueba('llegaEnLosDos', d < 0.1, { d, en: otro.join('') });
+    // lo que falta se nota en los dos: Norma abre una caja del alijo, la correa se paga una sola vez y Moisés tose
+    Object.assign(v, { comida: 4, agua: 3, fan: 0.2, aire: 0.4 }); Object.assign(w.alijo.stock, { conservas: 2, scrap: 9 }); v.g.moises.d[2] = 0.7; v.foto = null;
+    const cosas = p => p.evaluate(() => ({ latas: VEF.latas[0].count, comida: VECV.v.comida, fan: VECV.v.fan, agua: VEF.agua.filter(q => q.visible).length, pulmon: vefPulmon(VECV.v.g.moises), conservas: ciclo.alijo.stock.conservas, scrap: ciclo.alijo.stock.scrap || 0 }));
+    await hasta('Norma abre una caja', async () => (await Promise.all([A, B].map(cosas))).every(q => q.latas > 10 && q.pulmon === 2 && q.conservas === 1), 20000);
+    const c1 = await cosas(A), c2 = await cosas(B); prueba('laFaltaSeVeIgual', c1.latas === c2.latas && c1.agua === 1 && c2.agua === 1, [c1, c2]);
+    await A.evaluate(() => misionPide('vecinos', 'correa')); await B.evaluate(() => misionPide('vecinos', 'correa'));
+    await hasta('ventilador arreglado', async () => (await Promise.all([A, B].map(cosas))).every(q => q.fan > 0.5 && q.scrap === 1), 20000);
+    prueba('laCorreaSePagaUnaVez', w.alijo.stock.scrap === 1 && v.fan < 0.6, { fan: v.fan, scrap: w.alijo.stock.scrap });
+    await hasta('tose en los dos', async () => { for (const p of [A, B]) await p.evaluate(() => { const o = VECV.o.moises; if (!o.tos) o.tf = Math.min(o.tf ?? 1, 0.2); else window._tosio = true; }); return (await Promise.all([A, B].map(p => p.evaluate(() => !!window._tosio)))).every(Boolean); }, 60000);
+    prueba('tose', true, 1);
     // queda guardado en el PC de quien creó la partida
     const g = await A.evaluate(() => { cicloGuardar(); return { en: GS.load().ciclo.vec.g.eladio.en, n: Object.keys(redGuardado().vec.g).length }; });
     prueba('seGuarda', g.en === otro[0] && g.n === 10, g);
