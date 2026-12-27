@@ -1,6 +1,6 @@
 # Metrorunners · tools/sonidos.py — prepara los audios que Matías deja en "sonidos mobs/" (ElevenLabs) para que el juego los toque (js/core/audio-muestras.js).
 # Recorta silencios, separa pisadas y golpes, empareja el volumen y deja los ambientes en loop sin salto. Sale en modelos/sonidos/, fuera del repositorio.
-# Uso: python tools/sonidos.py   (pide ffmpeg y numpy; demora menos de un minuto). Los originales no se tocan.
+# Uso: python tools/sonidos.py [ambientes]   (con «ambientes», solo rehace los siete de fondo; pide ffmpeg y numpy; demora menos de un minuto). Los originales no se tocan.
 import glob, io, json, os, subprocess, sys, zipfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -82,12 +82,22 @@ def deZip(k):
     return k, [bordes(nivela(limpia(lee(b), -50), -16), 0.003, 0.04) for b in L], 72
 
 
+def parejo(a, sobre=4, v=4096):   # un ambiente es solo fondo: lo que sobresale (un golpe, una sirena, una gota) no tiene dueño en el mapa y se repite en cada vuelta. Cada tono baja hasta `sobre` dB de su nivel de siempre
+    h = v // 4; w = np.hanning(v + 1)[:-1]; m = len(a); n = -(-m // h)   # vueltas completas: el loop sigue sin salto
+    i = (np.arange(n)[:, None] * h + np.arange(v)) % m; F = np.fft.rfft(a[i] * w[None, :, None], axis=1); P = (np.abs(F) ** 2).sum(2)
+    borra = lambda M, r, eje: sum(np.roll(M, q, eje) for q in range(-r, r + 1)) / (2 * r + 1)
+    N = borra(borra(P, 3, 1), 2, 0) + 1e-12; g = np.minimum(1, np.sqrt(np.quantile(N, 0.4, axis=0) * 10 ** (sobre / 10) / N)); g = borra(g, 1, 0)
+    s, u = np.zeros((m, a.shape[1])), np.zeros(m); T = np.fft.irfft(F * g[:, :, None], v, axis=1) * w[None, :, None]
+    for q in range(n): np.add.at(s, i[q], T[q]); np.add.at(u, i[q], w ** 2)
+    return s / u[:, None]
+
+
 def loop(k):
     F = glob.glob(os.path.join(EN, LOOP[k] + "*"))
     if not F: raise SystemExit(f"falta el ambiente {k}")
     a = lee(F[0], 2)[int(0.3 * SR):-int(0.3 * SR)]; n = 2 * SR; t = np.linspace(0, np.pi / 2, n)[:, None]
     a = np.concatenate([a[-n:] * np.cos(t) + a[:n] * np.sin(t), a[n:-n]])   # la cola se funde con el comienzo
-    a *= 10 ** (-24 / 20) / np.sqrt((a ** 2).mean()); return "amb_" + k, [np.tanh(a)], 96
+    a *= 10 ** (-24 / 20) / np.sqrt((a ** 2).mean()); return "amb_" + k, [np.tanh(parejo(a))], 96   # el nivel, antes: sin los golpes, el fondo queda igual de fuerte que siempre
 
 
 def escribe(r):
@@ -100,6 +110,7 @@ def escribe(r):
 
 if __name__ == "__main__":
     os.makedirs(SAL, exist_ok=True)
-    with ThreadPoolExecutor(6) as ex: R = list(ex.map(lambda q: escribe(q[0](q[1])), [(fx, k) for k in FX] + [(deZip, k) for k in ZIP] + [(loop, k) for k in LOOP]))
-    json.dump({k: n for k, n, _ in R}, open(os.path.join(SAL, "lista.json"), "w"), indent=0)
+    solo = sys.argv[1:] == ["ambientes"]; hay = os.path.join(SAL, "lista.json"); antes = json.load(open(hay)) if solo and os.path.exists(hay) else {}
+    with ThreadPoolExecutor(6) as ex: R = list(ex.map(lambda q: escribe(q[0](q[1])), ([] if solo else [(fx, k) for k in FX] + [(deZip, k) for k in ZIP]) + [(loop, k) for k in LOOP]))
+    json.dump({**antes, **{k: n for k, n, _ in R}}, open(os.path.join(SAL, "lista.json"), "w"), indent=0)
     for k, n, s in R: print(f"{k:24}{n:3} · {s:5.1f} s" + ("  ← VACÍO" if not n else ""))

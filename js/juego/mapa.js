@@ -110,31 +110,34 @@ bmCv.height=h;
   }
   c.lineWidth=1;
   c.fillStyle=MAPA.oxido;for(const f of FIRES)c.fillRect(bmX(f.x)-1.5,bmZ(f.z)-1.5,3,3);
-  const letra=(px,peso)=>`${peso} condensed ${Math.round(px*dpr)}px Bahnschrift,'Arial Narrow',sans-serif`;
+  const letra=(px,peso)=>`${peso} ${Math.round(px*dpr)}px 'Barlow Condensed',Bahnschrift,sans-serif`;
   c.textAlign="center";c.strokeStyle="#000";c.lineJoin="round";
   // cada rótulo va encima de su punto; si ahí hay otro, debajo, y si tampoco cabe, no va hasta acercarse. Mandan los primeros de la lista
   const puestos=[],cabe=(x,z,w,h)=>{const q=[x-w/2,z-h/2,x+w/2,z+h/2];if(puestos.some(p=>q[0]<p[2]&&q[2]>p[0]&&q[1]<p[3]&&q[3]>p[1]))return false;puestos.push(q);return true;};
   const punto=l=>l.door?[bmX(l.door.x),bmZ(l.door.z)]:[bmX(l.center.x),bmZ(l.center.z)],rotulos=[];
   const avisos=q=>{rescMapa(q,bmX,bmZ,true);calMapa(q,bmX,bmZ,true);tableroMapa(q,bmX,bmZ,true);comMapa(q,bmX,bmZ);};
-  c.font=letra(13,600);
+  c.font=letra(15,600);
   // los de las misiones van siempre: una pasada en falso anota dónde caen y los lugares se acomodan alrededor
-  // si dos avisos se montan, el segundo se corre un renglón (corre: cuánto, por rótulo)
-  const corre=new Map();
-  avisos(new Proxy({},{get:(o,k)=>k==="fillText"?(t,x,z)=>{const w=c.measureText(t).width+8*dpr,d=[0,-17,-34,17,34].find(d=>cabe(x,z+(d-4)*dpr,w,16*dpr))||0;corre.set(t+x+"|"+z,d*dpr);}:k==="measureText"?t=>c.measureText(t):k in o?o[k]:()=>{},set:(o,k,v)=>{o[k]=v;return true;}}));
+  // si dos avisos se montan, el segundo se corre a un lado o un renglón (corre: cuánto, por rótulo)
+  const corre=new Map(),dichos=[],falso=F=>avisos(new Proxy({},{get:(o,k)=>k in F?F[k]:k==="measureText"?t=>c.measureText(t):k in o?o[k]:()=>{},set:(o,k,v)=>{o[k]=v;return true;}}));
+  const marca=(x,z,r)=>{if(r<16*dpr)puestos.push([x-r*0.7,z-r*0.7,x+r*0.7,z+r*0.7]);}; // ningún rótulo tapa una marca
+  falso({arc:marca,strokeRect:(x,z,w,h)=>marca(x+w/2,z+h/2,w/2),fillText:t=>dichos.push(t)});
+  falso({fillText:(t,x,z)=>{const w=c.measureText(t).width+8*dpr,[a,b]=[[0,0],[-w/2,0],[w/2,0],[0,-17],[0,17],[-w/2,-17],[w/2,-17],[-w/2,17],[w/2,17],[0,-34],[0,34]].find(([a,b])=>cabe(x+a,z+(b-5)*dpr,w,16*dpr))||[0,0];corre.set(t+x+"|"+z,[a,b*dpr]);}});
   for(const l of MAIPU_MAP.landmarks){
+    if(dichos.some(t=>t.includes(l.name)))continue; // ya lo nombra una misión
     const [x,z]=punto(l),w=c.measureText(l.name).width+8*dpr,dz=[-14,16].find(d=>cabe(x,z+d*dpr,w,15*dpr));
     if(dz)rotulos.push([l.name,x,z+(dz+4.5)*dpr]);
   }
-  c.font=letra(11,400);c.fillStyle=MAPA.polvo;c.lineWidth=2.5*dpr;
+  c.font=letra(13,500);c.fillStyle=MAPA.polvo;c.lineWidth=2.5*dpr;
   for(const [t,x,z,sur] of MAPA_CALLES){
     const w=c.measureText(t).width+6*dpr,h=13*dpr;if(!cabe(bmX(x),bmZ(z),sur?h:w,sur?w:h))continue;
     c.save();c.translate(bmX(x),bmZ(z));if(sur)c.rotate(-Math.PI/2);c.strokeText(t,0,4*dpr);c.fillText(t,0,4*dpr);c.restore();
   }
-  c.font=letra(13,600);c.lineWidth=3*dpr;
+  c.font=letra(15,600);c.lineWidth=3*dpr;
   for(const l of MAIPU_MAP.landmarks){const [x,z]=punto(l);c.fillStyle=MAPA.ocre;c.beginPath();c.arc(x,z,(l.id==="metro-pm01"?6:3.5)*dpr,0,6.283);c.fill();}
   c.fillStyle=MAPA.papel;for(const [t,x,z] of rotulos){c.strokeText(t,x,z);c.fillText(t,x,z);}
   c.lineWidth=3;
-  const pon=k=>(t,x,z)=>c[k](t,x,z+(corre.get(t+x+"|"+z)||0));
+  const pon=k=>(t,x,z)=>{const [a,b]=corre.get(t+x+"|"+z)||[0,0];c[k](t,x+a,z+b);};
   avisos(new Proxy(c,{get:(o,k)=>k==="fillText"||k==="strokeText"?pon(k):typeof o[k]==="function"?o[k].bind(o):o[k],set:(o,k,v)=>{o[k]=v;return true;}}));c.lineWidth=1;
   c.save();
   c.translate(bmX(st.x),bmZ(st.z));
@@ -149,6 +152,13 @@ bmCv.height=h;
   c.fill();
   c.stroke();
   c.restore();
+  // qué es cada marca, arriba a la izquierda
+  c.font=letra(15,500);c.textAlign="left";let lx=24*dpr;const lz=48*dpr;
+  for(const [t,col,cuadro] of [["CRIATURAS DE TU NIVEL",lvColor(prog.lvl)],["MÁS DIFÍCILES",lvColor(prog.lvl+3)],["TE SUPERAN",lvColor(prog.lvl+9)],["LO QUE TE FALTA",MAPA.papel,1]]){
+    if(cuadro&&!SAL.lugares.length)continue;
+    c.strokeStyle=col;c.lineWidth=2.5*dpr;c.beginPath();if(cuadro)c.rect(lx-5*dpr,lz-10*dpr,10*dpr,10*dpr);else c.arc(lx,lz-5*dpr,6*dpr,0,6.283);c.stroke();
+    c.fillStyle=MAPA.papel;c.fillText(t,lx+13*dpr,lz);lx+=c.measureText(t).width+38*dpr;
+  }
   }
 function toggleBigMap(){
   if(!$("backpack").hidden||panel.classList.contains("on")||OFICIO.abierto||TABLERO.abierto)return;
