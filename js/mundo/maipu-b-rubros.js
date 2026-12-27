@@ -50,5 +50,5 @@ const B_RUBROS={
   club:{rotulo:"CLUB",muro:0xbfb59a,piso:["conc",0x8c877c],arma(w,d,y,R){const c=C3(0x5c6f78);orEn(w-0.15,d-0.12,Math.PI,y,()=>{for(let i=0;i<4;i++){orB("met",i*0.42,0,i*0.42+0.4,0.4,y,y+1.8,cmul(c,0.85+R()*0.3),i===2?16:0);if(i===2)orB("met",i*0.42+0.4,0.41,i*0.42+0.43,0.8,y+0.05,y+1.75,c);}orCol(0,0,1.68,0.42,y,y+1.8);});
     rbMesa(1.1,1.4,0.4,y,0xd8d4c8,false);rbSilla(1.8,1.6,1.4,y,0x2f6a4a,true);
     for(let i=0;i<3;i++)orEn(w-0.5-i*0.2,0.7+i*0.45,i*0.9,0,()=>{const k=BC.cosas[i*2];for(let j=0;j<10;j++){const a=j/10*6.2832,b=(j+1)/10*6.2832;aseg("plas",[Math.cos(a)*0.12,y+0.03,Math.sin(a)*0.16],[Math.cos(b)*0.12,y+0.03,Math.sin(b)*0.16],0.02,k);}aseg("goma",[0,y+0.03,0.16],[0,y+0.03,0.5],0.03,BC.negro);});}},
-  vacio:{rotulo:"LOCAL",muro:0xa8a294,piso:["conc",0x7e7a72],arma(w,d,y,R){orEscombro(w*0.5,d-1.4,Math.min(1.6,w*0.4),1.1,y,1.2,26,R);orB("caj",0.3,1,0.8,1.4,y,y+0.35,C3(0x8a6c44));}}
+  vacio:{rotulo:"LOCAL",muro:0xa8a294,piso:["conc",0x7e7a72],arma(w,d,y,R,F){orEscombro(w*0.5,d-1.4,Math.min(1.6,w*0.4),1.1,y,1.2,26,R);orB("caj",0.3,1,0.8,1.4,y,y+0.35,C3(0x8a6c44));fondoSaqueado(w,d,y,F);}}
 };

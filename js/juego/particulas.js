@@ -12,7 +12,8 @@ function pTipo(col){const t=pTipos[col];if(t!=null)return t;const r=(col>>16&255
   return pTipos[col]=s>0.3&&M===r&&r>0.85?CHISPA:s>0.36&&M<0.6?GOTA:POLVO;}
 if(!SIN_DIBUJO){
   const g=new THREE.InstancedBufferGeometry(),P=(n,k)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(PARTN*k),k);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a);};
-  g.setAttribute("position",new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);P("aPos",4);P("aVel",4);P("aCol",4);g.instanceCount=0;
+  g.setAttribute("position",new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3,2,1,0,3,2,0]); // las dos caras: la chispa y el agua se giran hacia donde vuelan y quedan de espaldas; con una sola cara no se veían nunca
+ P("aPos",4);P("aVel",4);P("aCol",4);g.instanceCount=0;
   pMesh=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
     uniforms:{...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),tH:{value:TX_HUMO},uLuz:pLuz},
     // aPos: lugar y tamaño · aVel: velocidad y giro · aCol: color y tipo+opacidad (0,99 como máximo)
@@ -44,7 +45,7 @@ function puff(x,y,z,n,col,spd,up,g,life,tipo){
   if(tipo===POLVO&&n>14)n=14+Math.round((n-14)*0.45); // las nubes llenan más que los pedazos de antes
   for(let i=0;i<n;i++){
     const p=parts[pIdx++%PARTN],a=Math.random()*6.283,s=spd*(0.4+Math.random()*0.8);
-    p.on=true;p.x=x;p.y=y;p.z=z;p.tipo=tipo;p.col=col;p.giro=Math.random()*6.283;p.vg=(Math.random()-0.5)*1.6;
+    const ab=tipo===POLVO?Math.min(0.45,s*0.09):0;p.on=true;p.x=x+Math.cos(a)*ab;p.y=y+ab*0.8*Math.random();p.z=z+Math.sin(a)*ab;p.tipo=tipo;p.col=col;p.giro=Math.random()*6.283;p.vg=(Math.random()-0.5)*1.6;
     p.vx=Math.cos(a)*s;p.vz=Math.sin(a)*s;p.vy=up*(0.4+Math.random());p.g=(g==null?14:g)*(tipo===POLVO&&(g==null||g>0)?0.16:1);
     p.life=p.max=(life||0.35)*(0.8+Math.random()*0.5)*(tipo===POLVO?1.9:1);
     p.tam=(tipo===POLVO?0.13+Math.min(0.32,spd*0.045):tipo===CHISPA?0.011:0.02+Math.min(0.03,spd*0.004))*(0.7+Math.random()*0.6);
@@ -55,11 +56,11 @@ function puff(x,y,z,n,col,spd,up,g,life,tipo){
 function partLuz(c){const L=k=>Math.min(1.15,ambL.color[k]*ambL.intensity*0.62+hemiL.color[k]*hemiL.intensity*0.4+sunL.color[k]*sunL.intensity*0.34);return c.setRGB(L("r"),L("g"),L("b"));}
 const _pH=new THREE.Color();
 function updParts(dt){if(!pDirty||SIN_DIBUJO)return;let n=0;
-  partLuz(pLuz.value);
+  partLuz(pLuz.value);const c=camera.position;
   const G=pMesh.geometry.attributes,A=G.aPos.array,V=G.aVel.array,C=G.aCol.array;
   for(const p of parts){if(!p.on)continue;p.life-=dt;if(p.life<=0){p.on=false;continue;}
     const fr=p.tipo===POLVO?Math.exp(-3.2*dt):1;p.vy-=p.g*dt;p.vx*=fr;p.vz*=fr;if(p.tipo===POLVO)p.vy*=Math.exp(-1.6*dt);
     p.x+=p.vx*dt;p.y=Math.max(p.y<0?-7:0.03,p.y+p.vy*dt);p.z+=p.vz*dt;p.giro+=p.vg*dt;
     const k=p.life/p.max,j=n*4,a=p.tipo===POLVO?0.5*k*Math.min(1,(1-k)*9+0.25):p.tipo===CHISPA?Math.min(0.99,k*1.8):p.tipo===SALPICA?Math.min(0.72,k*4):Math.min(0.96,k*3);_pH.setHex(p.col);
-    A[j]=p.x;A[j+1]=p.y;A[j+2]=p.z;A[j+3]=p.tam*(p.tipo===POLVO?1+2.6*(1-k*k):1);V[j]=p.vx;V[j+1]=p.vy;V[j+2]=p.vz;V[j+3]=p.giro;C[j]=_pH.r;C[j+1]=_pH.g;C[j+2]=_pH.b;C[j+3]=p.tipo+a;n++;}
+    A[j]=p.x;A[j+1]=p.y;A[j+2]=p.z;A[j+3]=p.tam*(p.tipo===POLVO?1+2.6*(1-k*k):p.tipo===CHISPA?clamp((Math.hypot(p.x-c.x,p.y-c.y,p.z-c.z)-0.4)/1.6,0,1):1);V[j]=p.vx;V[j+1]=p.vy;V[j+2]=p.vz;V[j+3]=p.giro;C[j]=_pH.r;C[j+1]=_pH.g;C[j+2]=_pH.b;C[j+3]=p.tipo+a;n++;}
   pMesh.geometry.instanceCount=n;pMesh.visible=n>0;for(const q of ["aPos","aVel","aCol"])G[q].needsUpdate=true;pDirty=n>0;}

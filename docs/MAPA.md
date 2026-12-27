@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 184 KB, 1637 líneas
+## js/config.js — 186 KB, 1643 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -20,7 +20,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 14 KB, 97 líneas
+## js/config-volver.js — 14 KB, 100 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -557,6 +557,14 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 _las que van juntas cuando no se sabe el rubro del local_
 `LET_RUBRO:5` `LET_FAMILIA:12` `LET_FIJAS:14` `LET_PUESTAS:15` `letLista:17` `avisoPone:26` `LET_ESTILO:50` `letForma:52` `letrasPone:60`
 
+## js/mundo/interior-fondo.js — 6 KB, 52 líneas
+_antes de armar: hasta dónde llegaba cada lote. Después se le pasa a fondoPinta_
+`fondoMarca:7` `FONDO_NO:8` `fondoPinta:9` `FONDO_MERCA:16` `fondoAnota:18` `fondoLuz:20` `fondoMerca:26` `fondoSaqueado:33` `fondoGaleria:45`
+
+## js/mundo/piezas-gastadas.js — 9 KB, 72 líneas
+_casi rectangular por un lado y mordida por otro; el canto cae a plomo, con dientes, sin bisel parejo_
+`gasMalla:7` `gasCascote:17` `gasCascajo:26` `gasToldo:31` `gasLona:43` `gasQuiosco:55`
+
 ## js/mundo/pie-muros.js — 4 KB, 37 líneas
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
 `PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
@@ -761,9 +769,9 @@ _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 _marco local: u a lo largo, v a lo ancho_
 `COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpBlando:13` `clpSuero:23` `clpZapatos:24` `clpSuelo:26` `CLP:34` `clpCabe:58` `colapsoConstruir:64`
 
-## js/mundo/menudencias.js — 16 KB, 116 líneas
+## js/mundo/menudencias.js — 18 KB, 130 líneas
 _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se_
-`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:83` `mndMonton:108` `mndGeo:115`
+`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:90` `mndMonton:122` `mndGeo:129`
 
 ## js/mundo/fachadas-muros-datos.js — 48 KB, 36 líneas
 `FACH_MUROS:3`
@@ -813,7 +821,7 @@ _las piezas de un grupo armado de a una que no se mueven pasan a una sola malla 
 _rectángulo en metros del mundo; o.tipo: "placas" (cielo de placas) o "tubos" (cañerías a la vista) · o.franja:_
 `PASA:6` `pasilloAnota:10` `pasilloViste:14` `LUZ:26` `cuelga:67` `escalaViste:70` `pilarLuz:74`
 
-## js/mundo/interior-detalle.js — 6 KB, 41 líneas
+## js/mundo/interior-detalle.js — 6 KB, 45 líneas
 _1. caras que miran hacia arriba, en una grilla de 25 cm: por celda, sus alturas y en qué trozo del edificio es_
 `IDET:5` `IDET_CASA:6`
 
@@ -912,13 +920,13 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 70 KB, 447 líneas
+## js/juego/cortes.js — 77 KB, 484 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `vidrioHunde:97` `viseraSube:102` `CAP:113` `capuchaBusca:114` `capuchaCraneo:121` `capuchaAlisa:127` `capuchaPelo:138` `capuchaRuedo:145` `capuchaCinta:165` `capuchaCose:172` `filtrosBusca:180` `filtroRejilla:198` `gomaBusca:216` `valvulaBusca:222` `valvulaArma:230` `lentesBusca:240` `lentesArma:249` `gorroFino:270` `corteGorro:360` `COLETA:391` `coletaViste:392` `CORTE_FLECO:397` `cortePone:398`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `cascoMete:105` `vidrioHunde:126` `viseraSube:131` `CAP:142` `capuchaBusca:143` `capuchaCraneo:150` `capuchaAlisa:156` `capuchaPelo:167` `capuchaRuedo:174` `capuchaCinta:194` `capuchaCose:201` `filtrosBusca:209` `filtroRejilla:227` `gomaBusca:245` `gomaParche:251` `valvulaBusca:257` `valvulaArma:265` `lentesBusca:275` `lentesArma:284` `gorroFino:305` `corteGorro:395` `COLETA:426` `coletaViste:427` `CORTE_FLECO:432` `cortePone:433`
 
-## js/juego/correas-mascara.js — 7 KB, 55 líneas
+## js/juego/correas-mascara.js — 13 KB, 88 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
-`MCOR:5` `mcorBusca:7` `mcorArma:18` `mcorEtiqueta:46`
+`MCOR:5` `mcorBusca:7` `mcorArma:23` `mcorLuz:58` `mcorEtiqueta:79`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -972,9 +980,9 @@ _fase por segundo. K.sigK elige la medida de cada paso_
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
 `CAI_:8` `caidoCuerpo:11` `reaVa:28` `poseCaido:50`
 
-## js/juego/personajes-ragdoll.js — 14 KB, 140 líneas
+## js/juego/personajes-ragdoll.js — 15 KB, 149 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
-`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragChoca:32` `ragUne:40` `ragPaso:41` `ragMarco:57` `ragHuesos:59` `ragCuerpo:79` `ragVuelve:97` `ragGira:103` `RAG_TRONCO:109` `ragRueda:110` `ragPosa:126` `ragArma:130` `ragArmaDe:136`
+`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragChoca:32` `ragUne:40` `ragPaso:41` `ragMarco:57` `ragHuesos:59` `ragCuerpo:79` `ragVuelve:97` `ragGira:103` `RAG_TRONCO:109` `ragRueda:110` `ragBrazos:126` `ragPosa:131` `ragArma:139` `ragArmaDe:145`
 
 ## js/juego/personajes-tirado.js — 9 KB, 101 líneas
 _cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a ver si respira: 0 empuja, 1 escu_
@@ -987,9 +995,9 @@ _cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a v
 _bordes blandos para un cilindro de luz: se apaga donde la superficie queda de canto, así se ve como un haz y n_
 `hazBlando:10` `mesh:25` `kill:26` `hit:33` `SEEN:34` `hint:35` `add:36` `onda:39` `rayo:57` `later:88` `update:91` `clear:93` `busy:94`
 
-## js/juego/particulas.js — 5 KB, 66 líneas
+## js/juego/particulas.js — 6 KB, 67 líneas
 _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
-`PARTN:6` `pTipo:11` `puff:41` `partLuz:55` `updParts:57`
+`PARTN:6` `pTipo:11` `puff:42` `partLuz:56` `updParts:58`
 
 ## js/juego/avisos-piso.js — 18 KB, 147 líneas
 _ruido y placas de pavimento quebrado; los usan también las bestias del Templo (bestias-marcas.js)_
@@ -1097,9 +1105,9 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:10` `ARMI:19` `TRAJES_:21` `armUsa:26` `armaCon:34` `armGuarda:46` `armSaca:51` `armGuardado:60` `tallerGuardado:67` `armVer:79` `armTiro:81` `armTope:87` `reparaDesarma:99` `cartGastado:109` `tallerUsar:112` `sobrevivienteRescata:143`
 
-## js/juego/armas.js — 25 KB, 412 líneas
+## js/juego/armas.js — 27 KB, 428 líneas
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
-`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `impacto:221` `updVuelo:233` `encarar:280` `dispararArma:291` `disparar:325` `K_ALZA:350` `armasEntrada:352` `updArmas:370` `jefeSuelta:399` `sueltaMunicion:404`
+`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `impacto:221` `updVuelo:233` `encarar:280` `dispararArma:291` `disparar:325` `K_ALZA:350` `armasEntrada:352` `pintaMarcas:371` `updArmas:385` `jefeSuelta:415` `sueltaMunicion:420`
 
 ## js/juego/cuerpo-cuerpo.js — 12 KB, 123 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
@@ -1125,21 +1133,21 @@ _puntos de la ropa que no son de los brazos, en reposo_
 _contorno de afuera de unos puntos [a, b, ...], en orden_
 `COR_:7` `correaRodea:9` `correaTramo:14` `correaGeo:21` `correaMat:59` `correaPone:68`
 
-## js/juego/personajes-fierro.js — 4 KB, 45 líneas
+## js/juego/personajes-fierro.js — 4 KB, 46 líneas
 _rodilla, media canilla, tobillo y punta del pie izquierdo, en el marco de la cadera_
-`FIE_:6` `fierroPierna:9` `fierroAbre:15` `fierroCuelga:21` `fierroPiso:38`
+`FIE_:6` `fierroPierna:9` `fierroAbre:15` `fierroCuelga:22` `fierroPiso:39`
 
-## js/juego/personajes-fusil.js — 3 KB, 28 líneas
+## js/juego/personajes-fusil.js — 6 KB, 53 líneas
 _hacia dónde queda el suelo visto desde la espalda, y cuánto giró el tronco desde el cuadro pasado_
-`FUS_:7` `fusilCuelga:8`
+`FUS_:7` `fusilCuelga:8` `armasPiso:32`
 
 ## js/juego/personajes-dosmanos.js — 3 KB, 30 líneas
 _¿este golpe va a dos manos? Devuelve su ficha o null_
 `DOS_:6` `dosManosDe:8` `dosManosPone:9`
 
-## js/juego/personajes-golpe.js — 6 KB, 64 líneas
+## js/juego/personajes-golpe.js — 7 KB, 72 líneas
 _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: la cabeza, más lenta · y: cuánto se_
-`GOLC:6` `GOL_W:9` `golpeTambalea:11` `golpeCuerpo:16` `golpeAnda:23` `golpePone:41`
+`GOLC:6` `GOL_W:9` `golpeTambalea:11` `golpeCuerpo:16` `golpeAnda:23` `golpePie:43` `golpePone:48`
 
 ## js/juego/armas-piezas.js — 9 KB, 106 líneas
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
@@ -1161,9 +1169,9 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
-## js/juego/personajes-escala.js — 17 KB, 174 líneas
+## js/juego/personajes-escala.js — 19 KB, 196 líneas
 _la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuer_
-`ESC_:7` `escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `manosOjo:73` `escalaFP:82` `_manoFP:97` `caidoFP:105` `reanimaFP:119` `cuerpoFoto:136` `cuerpoDesde:140` `alzaAnda:147` `alzaPose:154` `alzaPone:160`
+`escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `manosOjo:73` `escalaFP:82` `_manoFP:97` `caidoFP:105` `reanimaFP:119` `cuerpoFoto:136` `cuerpoDesde:140` `alzaAnda:147` `alzaPose:154` `alzaPiernas:161` `alzaArma:166` `alzaCarga:174` `alzaPone:179`
 
 ## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
@@ -1177,13 +1185,13 @@ _llamarada: dos planos cruzados a lo largo del cañón_
 _borde picado y claro, hoyo oscuro_
 `IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:40`
 
-## js/juego/efectos-sangre.js — 14 KB, 96 líneas
+## js/juego/efectos-sangre.js — 15 KB, 104 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
-`SANGRE:7` `TXR:16` `piso:46` `mancha:47` `muro:51` `salpica:56` `chorrea:71` `gotea:75` `charco:77` `tiro:80` `marca:83` `upd:84`
+`SANGRE:7` `TXR:16` `piso:46` `mancha:47` `muro:51` `salpica:56` `rompe:71` `chorrea:79` `gotea:83` `charco:85` `tiro:88` `marca:91` `upd:92`
 
-## js/juego/charcos.js — 3 KB, 40 líneas
+## js/juego/charcos.js — 4 KB, 43 líneas
 _gotas que saltan de (x,y,z) empujadas por (vx,vz). k: 0,3 paso lento, 1 carrera, 2 caída o jefe_
-`CHARCO:4` `charcoSalta:6` `charcoPie:14` `charcoPisa:22` `charcoCuerpo:27` `updCharcos:35`
+`CHARCO:4` `charcoSalta:6` `charcoPie:17` `charcoPisa:25` `charcoCuerpo:30` `updCharcos:38`
 
 ## js/juego/ceniza-papeles.js — 12 KB, 114 líneas
 _en el aire la hoja se comba y aletea (aVu: 0 posada, 1 volando)_
@@ -1523,9 +1531,9 @@ _radio de la piel de la pieza c hacia (dx,dz) a la altura y, con el hueso en rep
 _f: en qué momento del ciclo pisa cada una (atrás derecha, adelante derecha, atrás izquierda, adelante izquierd_
 `BES_CUERPO:7`
 
-## js/juego/bestia-marcha.js — 38 KB, 256 líneas
+## js/juego/bestia-marcha.js — 39 KB, 260 líneas
 _exacto para cualquier dt: no explota con cuadros largos_
-`PELO:16`
+`JUNTA:16` `PELO:17`
 
 ## js/juego/bestia-pelea.js — 19 KB, 138 líneas
 _cómo cae: [s desde lo anterior, postura, brío]. Lo repite el que la dibuja, porque muerta ya no la lleva nadie_
@@ -1538,9 +1546,9 @@ _la vieron o le dispararon: se da vuelta, se levanta y ruge. Recién después at
 _avanza el cálculo unos ms; devuelve true cuando ya está_
 `BES_T:9` `BES_S:15` `besSueloPaso:18` `besSuelo:59` `BES_RONDA:74` `BES_VUELTA:80` `besCerca:82` `BES_CAMPO:85`
 
-## js/juego/bestia-techo.js — 6 KB, 56 líneas
-_0: en la sala o afuera del mirador · -1: terraza norte · 1: terraza sur_
-`BES_ALTO:9` `besTerraza:16` `besTecha:18` `besSube:25` `BES_CAMPO_ALTO:30`
+## js/juego/bestia-techo.js — 11 KB, 79 líneas
+_su sueño: s de descanso entre una cosa y otra · qué hace y cuán seguido · al asomarse: hasta dónde se estira y_
+`BES_ALTO:10` `besTerraza:20` `besTecha:22` `besSube:29` `BES_CAMPO_ALTO:34`
 
 ## js/juego/bestias.js — 16 KB, 171 líneas
 _cubierto: con techo encima, o parado en algo más alto que una terraza. alto: contra El Portón del techo, ahí e_
@@ -1899,6 +1907,10 @@ _trazos de cada letra: alto 1, desde abajo a la izquierda_
 _---- la hoja del portón: óxido, pintura vieja y brochazos. Sin esto es lata pelada y la linterna la quema_
 `PAT:4` `patioHoja:6` `patioPintaHoja:15` `PAT_ROPA:21` `patioTela:26` `patioPrenda:33` `patioLonaTex:40` `patioLona:50` `patioInstalar:57` `patioHumo:70` `updPatio:74`
 
+## js/juego/llegada-vista.js — 8 KB, 62 líneas
+_dónde va cada mano en el muro, en m desde el centro: [x, y, giro, tamaño, zurda, color]. Las primeras quedan a_
+`LLG:5` `llegadaManos:7` `llegadaMano:13` `LLG_LETRA:23` `llegadaLetras:24` `llegadaPinta:31` `llegadaRendija:38` `llegadaInstalar:44` `updLlegada:57`
+
 ## js/juego/recibe-caja.js — 5 KB, 56 líneas
 _cajón de tablas con dos asas de cuerda, la base en el origen_
 `RCJ:5` `recibeCajon:7` `recibeLlena:17` `recibeSuelta:33` `updCaja:35` `recibeDeja:45` `recibeMuestra:50` `recibeMiraCaja:55`
@@ -1999,9 +2011,9 @@ _varias gargantas a la vez, que se quiebran_
 _la geometría viene por columnas: diferencias, bytes bajos y después altos. Se rehace cediendo el cuadro cada t_
 `BEV:10` `BESM:20` `BES_DET:21` `besBaja:27` `besDetalle:28` `besAbre:36` `BES_COME:64` `BES_RUIDO:65` `besComun:68` `besConDetalle:77` `besMece:95` `besMaterial:97` `besTrae:114` `besAnillo:134` `besRecibe:170` `BES_YO:175` `besLocal:176` `besAnima:178` `besImpacto:182` `besCae:188` `besMuriendo:191` `besQuitaTodo:200` `besBorra:201` `besCuadro:205` `besProbar:217`
 
-## js/juego/bestia-lejos.js — 3 KB, 24 líneas
-_un cuadro (lo llama besCuadro)_
-`BLE:6` `besLejosTrae:8` `besLejosPaso:20`
+## js/juego/bestia-lejos.js — 4 KB, 31 líneas
+_espera: s en la calle antes de bajarla · sube: m que se le hincha el lomo · cada: s por respiro · asoma: cada _
+`BLE:8` `besLejosTrae:10` `besLejosPaso:24`
 
 ## js/juego/caceria-vista.js — 12 KB, 150 líneas
 _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrastre con manos · 3: gotas_

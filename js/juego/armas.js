@@ -366,6 +366,21 @@ function armasEntrada(inp){
   if(flanco&&!zonaCombate()&&toastT<=0)toast("EN EL REFUGIO LAS ARMAS VAN GUARDADAS","#e8dcc0",true);
   AR.apretado=gat;
 }
+// la marca de pintura: una mancha pegada a la herida (golAn; si no hay, al pecho) que sigue al cuerpo, y unos hilos que le chorrean. Antes era una nube suelta sobre la cabeza que tapaba a la criatura y parecía un error
+const _marcaV=new THREE.Vector3(),_marcaC=new THREE.Color(),MARCAS=[];
+function pintaMarcas(dt){
+  let n=0;partLuz(_marcaC);const lr=_marcaC.r,lg=_marcaC.g,lb=_marcaC.b;
+  for(const e of enemies){if(!(e.pint>0)||e.hp<=0||n>=6||efectosMudos)continue;
+    const C=camera.position,d=Math.hypot(C.x-e.x,C.z-e.z),m=e.zm,A=m&&m.golAn;if(d>120)continue;
+    if(A&&A.b.parent)_marcaV.copy(A.r).applyMatrix4(A.b.matrixWorld);else _marcaV.set(e.x,e.y+(e.air||0)+e.h*0.6,e.z);
+    const x=C.x-_marcaV.x,z=C.z-_marcaV.z,l=Math.hypot(x,z)||1,q=A?0.12:e.r,X=_marcaV.x+x/l*q,Z=_marcaV.z+z/l*q;
+    let M=MARCAS[n++];if(!M){M=new THREE.Sprite(new THREE.SpriteMaterial({map:SANGRE._.D[0].M.material.map,transparent:true,depthWrite:false}));scene.add(M);MARCAS.push(M);}
+    M.visible=true;M.position.set(X,_marcaV.y,Z);M.material.rotation=(e.id||0)*1.7;M.scale.setScalar(clamp(e.h*0.29,0.36,1.5)*(1+d/60));M.material.opacity=Math.min(0.92,e.pint*1.5);
+    M.material.color.setHex(e.pintCol);M.material.color.r*=lr*0.75;M.material.color.g*=lg*0.75;M.material.color.b*=lb*0.75; // con la luz del lugar: entero brillaba como neón
+    if(Math.random()<dt*5){const h=e.pintCol,c=[16,8,0].reduce((a,k)=>a|Math.round((h>>k&255)*0.62)<<k,0);puff(X+(Math.random()-0.5)*0.14,_marcaV.y-0.05,Z,1,c,0.08,0.05,6,0.7,SALPICA);const p=parts[(pIdx-1)%PARTN];p.tam*=0.5+0.7*Math.random()+d/16;p.vy=-0.8*Math.random();}
+  }
+  for(;n<MARCAS.length;n++)MARCAS[n].visible=false;
+}
 // cada cuadro, desde updCombat
 function updArmas(dt){
   const a=armaInfo();
@@ -390,7 +405,8 @@ function updArmas(dt){
   for(const e of ESTELAS)if(e.t>0){e.t-=dt;e.m.material.opacity=Math.max(0,e.t/0.06)*0.7;if(e.t<=0)e.m.visible=false;}
   if(fogonT>0){fogonT-=dt;if(fogonT<=0)fogon.visible=false;else fogon.material.opacity=fogonB*fogonBrilla(fogonT/fogonD);} // se apaga, no desaparece: así no tapa lo que le pasó a la criatura
   if(typeof FXT!=="undefined"){FXT.upd(dt);SANGRE.upd(dt);if(!SIN_DIBUJO){GOLPE.upd(dt);FIERRO.upd(dt);}IMPACTO.upd(dt);} // llamarada, vainas, humo, chispas, sangre y marcas
-  for(const e of enemies)if(e.pint>0){e.pint-=dt;if(Math.random()<dt*5)puff(e.x,e.y+e.h*0.7,e.z,1,e.pintCol,0.5,0.4);}
+  for(const e of enemies)if(e.pint>0)e.pint-=dt;
+  if(!SIN_DIBUJO)pintaMarcas(dt);
   const C=CUERPO;
   C.alza=K_ALZA;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();C.golpeArriba=AR.carga>0;C.golpeQ=a.lanza?null:AR.carga>0?PEG.remate:AR.tipo;recVista(dt);updGesto(dt);updPiezas();
 }
