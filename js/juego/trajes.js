@@ -19,7 +19,7 @@ function _trajeArchivo(n){ // como <script>: sirve igual abriendo index.html con
     s.src="modelos/trajes/"+n+".js";s.onload=()=>{s.remove();hasModel(n)?ok():mal(new Error("vacío"));};s.onerror=()=>{s.remove();delete TRAJE.pedido[n];mal(new Error("no se pudo cargar "+n));};document.head.appendChild(s);})).then(()=>glbAdelanta(n)));
 }
 // en el menú se le ve en el andén y después en la calle: queda listo para los dos
-const trajePrepara=(...L)=>Promise.all((started?[escenas.current==="superficie"?scene:escenas.metroScene]:[escenas.metroScene,scene]).flatMap(S=>L.map(g=>prepara(prepMalla(g,matPiel(g)),S))));
+const trajePrepara=(...L)=>Promise.all((started?[escenas.current==="superficie"?scene:escenas.metroScene]:[escenas.metroScene,scene]).flatMap(S=>L.map(g=>prepara(prepMalla(g,matPiel(g)),S,true)))); // la gente, antes que las paredes
 const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
 // pide el traje y avisa cuando está entero, con sus texturas ya abiertas (así el cambio no muestra un personaje a medio pintar)
 function trajeCarga(voc,n){
@@ -159,7 +159,7 @@ function trajePone(K,cod){
   if(trajeListo(voc,n)){_trajeViste(K,q);return Promise.resolve();}
   if(!sob&&!PGLB.geo[voc]||PGLB.falla[voc])return Promise.resolve(); // sin el modelo base (?procedural) no hay traje
   const ve=v=>{for(const o of K.player.children)if(!o.isSprite)o.visible=v;};if(!K.traje)ve(false); // nadie a medias: ni el arma ni las manos flotando mientras llega el cuerpo. El letrero sí, para saber que ahí viene
-  return trajeCarga(voc,n).then(()=>{if(K.trajeQ===q&&K.voc===voc)_trajeViste(K,q);},()=>{if(K.trajeQ===q&&K.voc===voc){K.trajeQ=trajeCodigo(K.traje||0,K.tono);ve(true);}}); // si el archivo falta, queda el cuerpo base: mejor que nadie
+  return trajeCarga(voc,n).then(()=>{if(K.trajeQ===q&&K.voc===voc)_trajeViste(K,q);},()=>{if(K.trajeQ===q&&K.voc===voc){K.trajeQ=trajeCodigo(K.traje||0,K.tono);ve(true);}}).catch(e=>{console.error("vestir "+voc+": "+e.message);ve(true);}); // si el archivo falta, queda el cuerpo base: mejor que nadie
 }
 function _trajeViste(K,cod){
   const voc=K.voc,arma=K.arma,t=trajeTono(cod),n=cod-10*t;

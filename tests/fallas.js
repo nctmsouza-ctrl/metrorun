@@ -14,6 +14,7 @@ function registro() {
   const r = nuevo('solo'); for (let i = 0; i < 1000; i++) r.anota('a', 'se repite');
   r.deNavegador({ que: 'x\ny'.padEnd(5000, 'z'), donde: 7 }); r.deNavegador(null); r.deNavegador({ que: 3 });
   const L = r.lee(); prueba('sinLlenarElDisco', L.length === 5 && /1000 veces/.test(L[3]) && L[4].length < 700, L.map(l => l.length));
+  for (let i = 0; i < 700; i++) r.deNavegador({ que: 'basura ' + i }); r.anota('servidor, x', 'la que importa'); prueba('loDeAfueraNoTapa', /la que importa/.test(r.lee().pop()) && r.lee().length < 80, r.lee().length);
   let salta = false; try { nuevo('estricto', { estricto: true }).cuida('x', () => { throw new Error('mal'); }); } catch (e) { salta = true; } prueba('enPruebasSalta', salta, {});
 }
 async function servidorSigue() {
@@ -29,7 +30,10 @@ async function servidorSigue() {
     const x = [a.e.k, b.e.k], z = a.e.y.slice(); let n = 0; const anda = setInterval(() => a.ws.send(JSON.stringify({ t: 'c', c: [[++n, 0, 1, 0, 0, 0]] })), 16);
     await hasta('camina', () => a.e.k > x[0] + 60 && b.e.k > x[1] + 60 && a.e.a > 30); clearInterval(anda);
     prueba('laPartidaSigue', a.ws.readyState === 1 && b.ws.readyState === 1 && a.e.y.some((v, i) => Math.abs(v - z[i]) > 0.5) && reg.lee().length <= 12, { avisos: reg.lee().length, dice: reg.lee()[0].slice(25, 160) });
-    a.ws.close(); b.ws.close();
+    // una que se cae al mandarle a uno: el otro sigue recibiendo y las muertes no se acumulan
+    const c = await entra({ t: 'unirse', codigo: b.dentro.codigo }), sb = R.salas.get(b.dentro.codigo), jb = sb.jugadores[0]; await hasta('c juega', () => c.e); Object.defineProperty(jb, 'caidas', { get() { throw new Error('uno roto'); } }); sb.mundo.muertes.push([1, 1, {}]);
+    await wait(100); const k = c.e.k; await hasta('c sigue', () => c.e.k > k + 30); prueba('unoNoCortaALosDemas', !sb.mundo.muertes.length, { de: k, a: c.e.k });
+    a.ws.close(); b.ws.close(); c.ws.close();
   } finally { R.cerrar(); servidor.close(); }
 }
 async function pantallaSigue() {
@@ -48,6 +52,8 @@ async function pantallaSigue() {
     });
     await hasta('llega al servidor', () => /updRescates: escena rota/.test(lee()));
     await p.evaluate(() => { console.error('THREE.WebGLProgram: Shader Error de prueba'); Promise.reject(new Error('promesa suelta')); setTimeout(() => { throw new Error('error suelto'); }, 0); });
+    const malo = await fetch(`http://127.0.0.1:${PORT}/fallas`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{mal' }), ajeno = await fetch(`http://127.0.0.1:${PORT}/fallas`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://otra.example' }, body: '{"que":"ajeno"}' });
+    prueba('puertaCerrada', malo.status === 400 && !(await malo.text()) && ajeno.status === 403 && !lee().includes('ajeno'), [malo.status, ajeno.status]);
     await hasta('lo demás también', () => ['Shader Error de prueba', 'promesa suelta', 'error suelto'].every(t => lee().includes(t)));
     prueba('laPantallaSigue', r.vistas > 4 && lee().split('escena rota').length <= 3, { ...r, dice: lee().split('\n').find(l => /escena rota/.test(l)).slice(25, 260) });
   } finally { await b.close(); srv.kill(); }

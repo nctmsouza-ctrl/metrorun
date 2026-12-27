@@ -69,10 +69,8 @@ app.get(/^\/modelos\/pedazo-(\d+)\.js$/, (req, res, next) => {
 // lo que se le cayó a un navegador jugando (js/core/fallas.js) queda en fallas.log, junto con lo del servidor
 const registro = crearRegistro();
 process.on('uncaughtExceptionMonitor', e => registro.error('servidor, se cerró', e));
-app.post('/fallas', express.json({ limit: '4kb' }), (req, res) => {
-  if (origenPermitido(req.headers.origin, req.headers.host)) registro.deNavegador(req.body);
-  res.status(204).end();
-});
+app.post('/fallas', (req, res, next) => origenPermitido(req.headers.origin, req.headers.host) ? next() : res.status(403).end(), express.json({ limit: '4kb' }), (req, res) => { registro.deNavegador(req.body); res.status(204).end(); },
+  (err, req, res, next) => res.status(400).end()); // un aviso mal hecho no devuelve la traza ni llena la consola
 // solo las carpetas que usa el juego: el resto del proyecto (notas, pruebas, herramientas) no se entrega a quien entre por la red
 for (const dir of ['css', 'img', 'js', 'modelos', 'vendor']) app.use('/' + dir, entrega.texto, express.static(path.join(ROOT, dir), {
   setHeaders(res, filePath) {

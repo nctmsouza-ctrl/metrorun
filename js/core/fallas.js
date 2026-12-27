@@ -6,7 +6,7 @@
 const FALLAS={veces:new Map(),tope:40};
 function fallaAvisa(que,donde=""){
   que=String(que).slice(0,400);const n=(FALLAS.veces.get(que)||0)+1;
-  if(n===1&&FALLAS.veces.size>=FALLAS.tope)return n;
+  if(n===1&&FALLAS.veces.size>=FALLAS.tope)return 0; // 0: ni se avisa ni se repite en la consola
   FALLAS.veces.set(que,n);if(n!==1&&n!==100||!/^http/.test(location.protocol))return n;
   const lee=f=>{try{return f();}catch(e){return "";}}; // puede fallar antes de que exista el juego
   const lugar=lee(()=>[started?"jugando":"menú",enRed?"en red":"solo",escenas.current,[st.x,st.y,st.z].map(Math.round).join(),location.search].join(" ")),tarjeta=lee(()=>{const g=renderer.getContext(),x=g.getExtension("WEBGL_debug_renderer_info");return x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):"";});

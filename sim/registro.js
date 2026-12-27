@@ -8,14 +8,16 @@ const redonda = n => /^10*$/.test(String(n));
 
 // estricto (las pruebas con la escena chica): la falla no se perdona, para que la prueba la vea
 function crearRegistro({ archivo = process.env.FALLAS_LOG || path.join(__dirname, '..', 'fallas.log'), log = console.error, estricto = escenaChica() !== undefined } = {}) {
-  const veces = new Map(); let minuto = 0, van = 0;
+  // cada origen con su cupo: lo que manden desde afuera no tapa las del servidor. Cada hora se empieza a contar de nuevo
+  const nuevoCupo = () => ({ veces: new Map(), hora: 0, minuto: 0, van: 0 }), CUPO = { servidor: nuevoCupo(), navegador: nuevoCupo() };
   function anota(origen, que, detalle = '') {
-    const linea = `${limpio(origen, 80)} · ${limpio(que, 400)}`, n = (veces.get(linea) || 0) + 1;
+    const C = CUPO[origen === 'navegador' ? 'navegador' : 'servidor'], hora = Math.floor(Date.now() / 3600e3); if (hora !== C.hora) { C.hora = hora; C.veces.clear(); }
+    const veces = C.veces, linea = `${limpio(origen, 80)} · ${limpio(que, 400)}`, n = (veces.get(linea) || 0) + 1;
     if (n === 1 && veces.size >= DISTINTAS) return false;
     veces.set(linea, n);
     if (!redonda(n)) return false;
-    const m = Math.floor(Date.now() / 60000); if (m !== minuto) { minuto = m; van = 0; }
-    if (++van > POR_MINUTO) return false;
+    const m = Math.floor(Date.now() / 60000); if (m !== C.minuto) { C.minuto = m; C.van = 0; }
+    if (++C.van > POR_MINUTO) return false;
     const texto = `${new Date().toISOString()} ${n > 1 ? `[${n} veces] ` : ''}${linea}${detalle ? ' · ' + limpio(detalle, 1200) : ''}\n`;
     try { if (fs.existsSync(archivo) && fs.statSync(archivo).size > TOPE) fs.renameSync(archivo, archivo + '.anterior'); fs.appendFileSync(archivo, texto); } catch (e) { log('No se pudo escribir ' + archivo + ': ' + e.message); }
     if (n === 1) log('Falla: ' + linea);

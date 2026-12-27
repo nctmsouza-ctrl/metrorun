@@ -215,9 +215,9 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B), j.ack]);
       const tiros = sala.jugadores.flatMap(j => (j.golpeados = 0, j.tiros.splice(0)).map(s => [j.id, ...s])), conZ = sala.paso % Math.round(60 / R.enviosEnemigos) === 0;
       const sucesos = w.mis.ev.splice(0);
-      if (sucesos.length || sala.paso % 10 === 0) M.misionesFoto(w.mis, w.alijo, w.bultos, w.hum);
+      if (sucesos.length || sala.paso % 10 === 0) cuida('foto de misiones', () => M.misionesFoto(w.mis, w.alijo, w.bultos, w.hum));
       const caidos = M.caidasVer(sala.jugadores);
-      for (const j of sala.jugadores) {
+      for (const j of sala.jugadores) cuida('envío a uno', () => {
         const e = { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id), h: [Math.round(j.st.hp * 10) / 10, j.caidas, ...M.infeccionVer(j)] };
         if (w.muertes.length) { // quien lo mató y mi XP
           e.d = w.muertes.filter(d => j.vistos.has(d[0]) || d[2][j.id]).map(d => [d[0], d[1], d[2][j.id] || 0, ...(d[3] ? [1] : [])]);
@@ -235,7 +235,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         if (w.ronda && (sucesos.length || sala.paso % 30 === 0)) e.du = M.dueloVer(w);
         const s = tiros.filter(t => t[0] !== j.id); if (s.length) e.s = s;
         enviar(j.ws, e);
-      }
+      });
       w.muertes.length = w.ataques.length = 0;
     }
   }
@@ -312,6 +312,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         esperando = false;
         if (ws.readyState !== 1) return;
         const r = registro.cuida('servidor, entrar', () => entrar(ws, m)) || 'El servidor no pudo abrir la partida. Vuelve a intentarlo; la falla quedó en fallas.log.';
+        if (typeof r === 'string') { const medio = todos().find(q => q.ws === ws); if (medio) registro.cuida('servidor, salir', () => salir(medio)); } // alcanzó a entrar antes de la falla: que no quede un jugador sin nadie detrás
         if (typeof r === 'string' || r.texto) enviar(ws, { t: 'error', ...(r.texto ? r : { texto: r }) }); else { j = r; ws.entro = performance.now(); }
       }, 30);
     }));

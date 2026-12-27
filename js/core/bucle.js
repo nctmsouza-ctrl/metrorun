@@ -93,15 +93,15 @@ function frame(now){
   let dt=Math.max(0,(now-last)/1000);last=now;if(dt>0.1)dt=0.1;
   const inp=readInput();
   if(!started&&!enRed&&vistaPrevia.mundoDescansa()){vistaPrevia.cuadro(dt);return;} // el menú tapa el juego: nada de simular ni dibujar lo que no se ve
-  minijuegoEntrada(inp);dlgEntrada(inp,dt);introEntrada(inp,dt);
+  cuida("minijuegoEntrada",minijuegoEntrada,inp);cuida("dlgEntrada",dlgEntrada,inp,dt);cuida("introEntrada",introEntrada,inp,dt);
   if(started&&inp.panelPressed){togglePanel();}
   if(started&&$("invita").hidden&&inp.mapPressed&&!panel.classList.contains("on")){toggleBigMap();}
-  if(started&&!paused&&inp.usePressed){doUse();}
+  if(started&&!paused&&inp.usePressed){cuida("usar",doUse);}
   if(started&&!paused&&inp.backpackPressed){openBackpack();}
   if(enRed){
     cuida("red",redCuadro,dt,inp);
     if(st.inmovil||torreOcupado(st)){AR.apunta=AR.apretado=false;AR.pide=0;if((inp.s4||inp.s5)&&!paused)habCaida(inp.s5?4:3);}
-    else if(started&&!paused&&!red.caida&&!panel.classList.contains("on")){armasEntrada(inp);habEntrada(inp);}
+    else if(started&&!paused&&!red.caida&&!panel.classList.contains("on")){cuida("armasEntrada",armasEntrada,inp);cuida("habEntrada",habEntrada,inp);}
     if(!red.pausa)cuida("combate",updCombat,dt);
   }
   else if(started&&(!paused||inventario.sigue)){
@@ -117,14 +117,14 @@ function frame(now){
       i2.slidePressed=pendDesliza;
       pendSalto=pendDesliza=false;
       if(!first)i2.reset=false;
-      if(!torreMover(st,FIX,i2,prog.voc))physics(FIX,i2);
+      cuida("physics",()=>{if(!torreMover(st,FIX,i2,prog.voc))physics(FIX,i2);});
       first=false;
       acc-=FIX;
       n++;
     }
     if(n===6)acc=0;
     if(st.inmovil||torreOcupado(st)){AR.apunta=AR.apretado=false;AR.pide=0;if((inp.s4||inp.s5)&&!paused)habCaida(inp.s5?4:3);} // en el suelo o trepando se suelta el arma
-    else if(!paused&&!panel.classList.contains("on")){armasEntrada(inp);habEntrada(inp);}
+    else if(!paused&&!panel.classList.contains("on")){cuida("armasEntrada",armasEntrada,inp);cuida("habEntrada",habEntrada,inp);}
     cuida("combate",updCombat,dt);
   }else pendSalto=pendDesliza=false;
   for(const [n,f] of CUADRO_MUNDO)cuida(n,f,dt,inp);
@@ -135,7 +135,7 @@ function frame(now){
   // mientras el menú se abre, el mundo se dibuja 1 de cada 8 cuadros para dejar cargados sus materiales; después descansa (inicio-escena.js)
   // y mientras se preparan los programas de la calle no se dibuja: esperarlos detendría la página
   const listo=mundoListo();
-  if(started?listo||!introEspera():listo&&(!vistaPrevia.cubre||++vistaPrevia.salto%(PUERTA.falta?2:8)===0)){if(started?introEspera():vistaPrevia.cubre)puertaDeAPocos(()=>started?introEnsaya(()=>renderPost(dt)):renderPost(dt));else renderPost(dt);}
+  if(started?listo||!introEspera():listo&&(!vistaPrevia.cubre||++vistaPrevia.salto%(PUERTA.falta?2:8)===0)){if(started?introEspera():vistaPrevia.cubre)cuida("dibujo",puertaDeAPocos,()=>started?introEnsaya(()=>renderPost(dt)):renderPost(dt));else cuida("dibujo",renderPost,dt);}
   vistaPrevia.cuadro(dt); // encima, el andén del menú
 }
 requestAnimationFrame(frame);
