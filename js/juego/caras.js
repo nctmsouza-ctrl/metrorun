@@ -74,6 +74,8 @@ float caAlto(vec2 p){float a=abs(p.x),e=caA.z,h=0.,t=caB.w*7.;
  return h*${"_REL_"}+.00010*(caN(p*650.)-.5)+.00007*(caN(p*1500.)-.5);}
 // pelos cortos en la dirección g: cuántos se ven aquí (0 a 1)
 float caPelos(vec2 p,vec2 g,float fino){vec2 u=vec2(dot(p,vec2(-g.y,g.x)),dot(p,g))*fino;u.x+=.35*sin(u.y*.6+caN(u*.13)*6.);return caN(vec2(u.x,u.y*.11));}
+// un pelo por casilla a lo largo de u: x, distancia a su centro (en casillas); y, su número al azar. La dirección va en u, nunca girando el punto: así salían remolinos de huella digital
+vec2 caHebra(float u,float f,float n){float k=u*f+n*7.31,i=floor(k),r=caR(vec2(i,n));return vec2(abs(k-i-.5+.5*(caR(vec2(i,n+4.))-.5)),r);}
 // raíces de barba: un pelo corto por casilla, corrido al azar
 float caRaiz(vec2 p,vec2 g,float f){vec2 u=vec2(dot(p,vec2(-g.y,g.x)),dot(p,g)*.42)*f,i=floor(u);float s=0.;for(int k=0;k<2;k++){vec2 j=i+vec2(float(k),0.);vec2 q=u-j-vec2(caR(j),.25+.5*caR(j+5.));q.x+=q.y*(caR(j+9.)-.5)*.6;s=max(s,smoothstep(.20,.08,abs(q.x))*smoothstep(.45,.25,abs(q.y))*step(.25,caR(j+3.)));}return s;}
 void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 M){
@@ -104,7 +106,12 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
  // cejas: pelos que nacen parados junto a la nariz y se acuestan hacia la sien
  float v=(a-.0105)/.0455,ce=1.4985+.0115*v-(.0085+.0016*caA.y)*v*v+.0022*caA.y*v,th=.0040*caA.x*(1.-.60*v)*smoothstep(-.12,.02,v)*(nu?.35+.65*smoothstep(1.1,.7,v):smoothstep(1.04,.8,v));
  if(v>-.06&&v<1.04&&caP.z>.03){float di=(p.y-ce)/max(th,1e-5);vec2 g=normalize(vec2(sign(p.x)*mix(.35,1.,smoothstep(0.,.35,v)),mix(1.,-.12,smoothstep(0.,.55,v))-.35*di));
-  float pl=caPelos(p,g,nu?900.:1250.),bo=(1.-smoothstep(.25,1.4,abs(di)+.35*(caN(p*900.)-.5)))*smoothstep(-.06,.14,v+.10*(caN(p*1100.)-.5));c=mix(c,mix(c,caC,.5),bo*(nu?.42:.65));if(nu){float p2=caPelos(p+.0031,normalize(g+vec2(.12,.22)),1500.),s2=max(smoothstep(.34,.62,pl),.85*smoothstep(.42,.7,p2));bo*=1.-.75*smoothstep(.62,1.04,v+.25*(caN(p*1300.)-.5));c=mix(c,caC*(.5+.5*pl),bo*.9*mix(.55,s2,de));}else c=mix(c,caC*(.6+.8*pl),bo*.94*mix(.62,smoothstep(.26,.50,pl),de));ru=mix(ru,.85,bo);gr*=1.-bo;
+  float bo=0.;
+  if(nu){float dy=p.y-ce,sh=mix(.30,2.1,smoothstep(.02,.75,v)),co=0.,e=px*2300.; // cada pelo sale de abajo y se acuesta hacia la sien; en el borde de arriba bajan un poco
+   for(int k=0;k<3;k++){float n=float(k);vec2 h=caHebra(a-dy*sh*(1.+.25*(n-1.)),2300.,n+caB.w*9.);float hi=mix(.35,1.35,h.y),lo=-mix(.45,1.45,fract(h.y*7.7)),t=clamp((di-lo)/(hi-lo),0.,1.),w=.36*(1.-.75*t)*step(lo,di)*step(di,hi);co=max(co,smoothstep(w+e*.5+.02,w-e*.5-.02,h.x)*step(.01,w));}
+   float en=smoothstep(-.06,.10,v+.06*(caN(p*1400.)-.5))*(1.-.7*smoothstep(.70,1.04,v)),bl=(1.-smoothstep(.2,1.25,abs(di)))*en;bo=mix(co*en,bl*.72,smoothstep(.75,1.7,e));c=mix(c,mix(c,caC,.45),bl*.55);c=mix(c,caC*(.55+.35*caN(p*2500.)),bo*.92);bo=max(bo,bl*.5);}
+  else{  float pl=caPelos(p,g,1250.);bo=(1.-smoothstep(.25,1.4,abs(di)+.35*(caN(p*900.)-.5)))*smoothstep(-.06,.14,v+.10*(caN(p*1100.)-.5));c=mix(c,mix(c,caC,.5),bo*.65);c=mix(c,caC*(.6+.8*pl),bo*.94*mix(.62,smoothstep(.26,.50,pl),de));}
+  ru=mix(ru,.85,bo);gr*=1.-bo;
 #ifdef CABEZA
  trE*=1.-.93*bo;cabPe*=1.-bo;
 #endif
