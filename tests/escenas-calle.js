@@ -11,6 +11,7 @@ const r = evaluar(`(() => {
   for (const p of CONFIG.aire.compresores.puntos) ve(L.every(q => Math.hypot(q.x - p.x, q.z - p.z) > C.libre), 'tapa el compresor ' + p.id);
   for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) if (Math.hypot(L[i].x - L[j].x, L[i].z - L[j].z) < C.separa) ve(false, 'dos encimadas en ' + L[i].x.toFixed(0) + ', ' + L[i].z.toFixed(0));
   ve(comLibre(CONFIG.jugador.inicio.x, CONFIG.jugador.inicio.z, CONFIG.jugador.inicio.y), 'tapa donde se aparece');
+  for (const [x, z] of ecaLibres(CONFIG)) { const q = L.find(q => Math.hypot(q.x - x, q.z - z) < C.libre - 0.8); if (q) ve(false, 'tapa ' + x + ', ' + z + ' (correr tools/calle-libres.js)'); }
   let h = 0; for (const b of boxes) for (const v of [b.x0, b.x1, b.y0, b.y1, b.z0, b.z1]) h = Math.imul(h ^ Math.round(v * 1000), 16777619) >>> 0;
   return { escenas: L.length, aLaHuida: +peor.toFixed(1), choques: boxes.length, huella: h, fallas };
 })()`);

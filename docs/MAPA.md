@@ -726,9 +726,12 @@ _marco local: u a lo largo, v a lo ancho_
 _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se_
 `MND:5` `mndMaterial:6` `mndMalla:36` `MNDP:45` `MND_MONTON:75` `mndMonton:100` `mndGeo:107`
 
-## js/mundo/escenas-calle.js — 9 KB, 82 líneas
+## js/mundo/escenas-calle-libres.js — 14 KB, 94 líneas
+`ECA_LIBRES:3`
+
+## js/mundo/escenas-calle.js — 10 KB, 86 líneas
 _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin adornos)_
-`ECALLE:5` `ECA_M:7` `ECA_T:11` `ECA_ORDEN:33` `escenasCalle:34` `escMete:71` `escDibuja:73`
+`ECALLE:5` `ECA_M:7` `ECA_T:11` `ECA_ORDEN:33` `ecaLibres:35` `escenasCalle:39` `escMete:75` `escDibuja:77`
 
 ## js/mundo/calle-detalle.js — 5 KB, 37 líneas
 _agua empozada: cuatro siluetas de borde irregular, espejo oscuro con el relieve del asfalto apenas_
