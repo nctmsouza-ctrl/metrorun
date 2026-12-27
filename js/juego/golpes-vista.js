@@ -101,6 +101,7 @@ const GOLPE=(function(){
       const r=g.s[h]||(g.s[h]=[0,0,0,0,0,0]);r[3]+=lz*F*4.6*k;r[5]-=lx*F*4.6*k;r[4]+=(Math.random()-0.5)*F*3*k;if(bala&&!seco)latigo(e,r,h,lz*F,-lx*F,F,n,lado);k*=0.5;n++;}
     const junto=lim<0&&e.pes.k==="apretados"?tres(g,V.nom[i],lx,lz,F,seco):1; // de los tres, se dobla el que recibió y a los otros los arrastra
     g.c[3]+=lz*F*0.55*junto;g.c[4]-=lx*F*0.55*junto;
+    if(bala&&lim<0)frente(e,m,g,K,P,V.nom[i],lado,F);
     if(seco){g.bl=0.5;for(const b in g.s)for(let j=0;j<3;j++)g.s[b][j]=clamp(g.s[b][j]+g.s[b][j+3]*(bala?S.duele.quiebra:0.018),-S.fuerte,S.fuerte);} // con un fierro o un tiro fuerte cede en el mismo cuadro del golpe, y se demora más en volver
     g.ac=Math.max(0,g.ac-(t-g.t)*S.tropieza.baja)+w;g.t=t;
     if(g.ac>=S.tropieza.vida&&t>g.sig&&!e.grande){g.ac=0;g.sig=t+S.tropieza.cada;const k=e.pes.acc==="anda"?1:0.45;g.c[3]+=lz*4.2*k;g.c[4]-=lx*4.2*k;g.c[5]-=1.5*k;pesOye(e,"grunido",1);if(bala)duele(g,K,P,V.nom[i],F);} // trastabilla; si ya está atacando, menos, para que el aviso se siga leyendo
@@ -109,12 +110,20 @@ const GOLPE=(function(){
   // una bala chica no la bota, pero la parte que toca salta en el mismo cuadro y vuelve al tiro: la cabeza se le va para atrás, y por el hombro el tronco gira. Atacando, menos: el aviso se tiene que leer
   function latigo(e,r,h,x,z,F,n,lado){
     const C=S.chica,k=(n?C.sigue:/^ca/.test(h)?C.cabeza:C.cuerpo)*(e.pes.acc==="anda"?1:C.enAtaque),t=(!n&&/^ca/.test(h)?C.topeCabeza:C.tope)*Math.min(1,F),mas=(j,v)=>{r[j]=Math.abs(r[j]+v)>t?Math.sign(r[j]+v)*Math.max(t,Math.abs(r[j])):r[j]+v;};
-    mas(0,x*k);mas(2,z*k);mas(1,lado*Math.abs(x)*k*C.gira);
+    mas(0,x*k);mas(2,z*k);mas(1,-lado*Math.abs(x)*k*C.gira);
+  }
+  // el que dispara la ve de frente, y un cuerpo que se va derecho para atrás casi no se le mueve: además gira por un hombro, se ladea y se le abren los brazos
+  function frente(e,m,g,K,P,hueso,lado,F){
+    const C=S.frente,f=Math.min(C.tope,F)*(e.pes.acc==="anda"?1:C.enAtaque),s=Math.abs(lado)>0.35?Math.sign(lado):Math.random()<0.5?-1:1,de=/[LCR]$/.exec(hueso),tr=e.pes.k==="apretados"&&de?"ab"+de[0]:P.pecho;
+    const r=g.s[tr]||(g.s[tr]=[0,0,0,0,0,0]),mas=(j,v)=>{r[j]=clamp(r[j]+v,-0.5,0.5);r[j+3]+=v*C.sigue;};mas(1,-s*C.gira*f);mas(2,-s*C.ladea*f);
+    const cab=["ca"+(de?de[0]:""),"ca","em"].find(b=>K.h[b]);if(cab)g.tarde.push({t:0.04,b:cab,v:[0,0,s*C.cabeza*f]});g.c[4]-=s*C.cuerpo*f;g.c[5]-=C.cede*f; // la cabeza de la Sirena se llama "em"
+    if(tr!==P.pecho)for(const h in g.s)if(h.endsWith(de[0])){const q=g.s[h];q[0]*=C.recto;q[3]*=C.recto;} // de frente, doblarse derecho para atrás lo aplastaba como un acordeón: parte de eso se va de lado
+    P.L.forEach((l,i)=>{if(l[3]!==null||e.pes.k==="apretados"&&m.man[i])return;const x=Math.sign(K.V.ori[l[0]][0])||1,L=g.L[i]||(g.L[i]=[0,0,0,0,0,0,0]),q=(x===s?1:0.6)*f;L[3]+=x*C.abre*q;L[4]+=C.alza*q;L[5]-=C.alza*0.5*q;for(let j=0;j<3;j++)L[j]=clamp(L[j]+L[j+3]*0.02,-0.4,0.4);});
   }
   // en un brazo o una pierna, esa parte también parte en el mismo cuadro y el tronco la acusa: la pierna se le dobla y se va encima de ella, por el brazo gira
   function miembro(e,g,L,b,pata,lado,F){
     const C=S.chica,f=Math.min(1.4,F)*(e.pes.acc==="anda"?1:C.enAtaque);for(let j=0;j<3;j++)L[j]=clamp(L[j]+L[j+3]*C.parte*(e.pes.acc==="anda"?1:C.enAtaque),-0.3,0.3);
-    const r=g.s[b]||(g.s[b]=[0,0,0,0,0,0]);if(pata){r[0]=Math.max(-C.tope,r[0]-C.pierna*f);r[3]-=C.pierna*f*8;g.c[2]=Math.max(-0.2,g.c[2]-C.hunde*f);g.c[1]=clamp(g.c[1]-lado*C.ladea*f,-0.3,0.3);}else{r[1]=clamp(r[1]+lado*C.brazo*f,-C.tope,C.tope);r[4]+=lado*C.brazo*f*8;}
+    const r=g.s[b]||(g.s[b]=[0,0,0,0,0,0]);if(pata){r[0]=Math.max(-C.tope,r[0]-C.pierna*f);r[3]-=C.pierna*f*8;g.c[2]=Math.max(-0.2,g.c[2]-C.hunde*f);g.c[1]=clamp(g.c[1]-lado*C.ladea*f,-0.3,0.3);}else{r[1]=clamp(r[1]-lado*C.brazo*f,-C.tope,C.tope);r[4]-=lado*C.brazo*f*8;}
   }
   // el que tropieza queda un momento encogido sobre la herida, con la mano más cercana encima, y recién después se endereza. Si ataca, casi nada: el aviso se tiene que leer
   function duele(g,K,P,b,F){
