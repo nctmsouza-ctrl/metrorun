@@ -13,7 +13,7 @@ function vrotLibre(i,j){const x=(i+0.5)*VROT_L,z=(j+0.5)*VROT_L,q=vrotEn(x,z);if
   for(const b of qBoxes(x-0.3,x+0.3,z-0.3,z+0.3))if(b.x1>x-0.3&&b.x0<x+0.3&&b.z1>z-0.3&&b.z0<z+0.3&&b.y1>q.y+0.06&&b.y0<q.y+0.5)return null;return {x,z,y:q.y,col:q.col};}
 function vrotLosa(q,alza,rx,rz,yaw,tono,mitad){
   const L=0.468,T=0.055,c=pzCol(q.col).map(v=>v*tono),w=mitad?L*0.5:L,s=Math.sin(Math.max(Math.abs(rx),Math.abs(rz)))*w/2;
-  pzCaja("PZ_HOR",q.x,q.y+Math.max(0.004,alza+s-T),q.z,w,T,L,yaw,dimc(0xa39c8f,tono),{matArriba:"VR_BAL",cab:rx,rol:rz,arriba:c,sinBase:1});VROT.n++;}
+  pzCaja("PZ_HOR",q.x,q.y+Math.max(0.004,alza+s-T),q.z,w,T,L,yaw,dimc(0xf0e9da,tono),{matArriba:"VR_BAL",cab:rx,rol:rz,arriba:c,sinBase:1});VROT.n++;}
 function veredasRotas(){
   const C=CONFIG.mundo.veredasRotas;if(SIN_DIBUJO||!C)return;const R=aRand(5107),r=(a,b)=>a+(b-a)*R(),ya=new Set(),tierra=(q,w)=>pzMancha(1,q.x+r(-0.05,0.05),q.y+0.002,q.z+r(-0.05,0.05),w,w,R()*6.283,dimc(0x2a231b,r(0.8,1.3)));
   VROT.anota=false;const pone=(i,j,f)=>{const k=VROT_K(i,j);if(ya.has(k))return;const q=vrotLibre(i,j);if(!q)return;ya.add(k);f(q);};
