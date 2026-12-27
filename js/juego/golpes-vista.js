@@ -301,7 +301,7 @@ const GOLPE=(function(){
   }
   function mochoCaido(c){for(const [i,r] of c.sin)recoge(c.D,0,i,c.P[r*3],c.P[r*3+1]-c.hunde,c.P[r*3+2]);}
 
-  /* ---- pedazos sueltos ---- carne (tipo 0) o, en los jefes, también costra y plástico (1) */
+  /* ---- pedazos sueltos ---- carne (tipo 0) o, en los jefes, también costra y plástico (1); de una luz rota, vidrio y carcasa (2) */
   const NP=40,PZ=Array.from({length:NP},()=>({t:0,p:new THREE.Vector3(),v:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Vector3(),s:new THREE.Vector3(),y:0}));let ip=0,hay=0,_0=new THREE.Matrix4().makeScale(0,0,0),mP=null;
   if(!SIN_DIBUJO){const g=new THREE.IcosahedronGeometry(1,2),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),k=0.85+0.4*Math.sin(x*5+y*3)*Math.cos(z*4-y*2)+0.28*Math.sin(x*11+z*7)*Math.cos(y*9+x*4);a.setXYZ(i,x*k,y*k+0.35*x*x-0.2*z*x,z*k);}g.computeVertexNormals();{const N=g.attributes.normal,P=new Map(),cl=i=>[a.getX(i),a.getY(i),a.getZ(i)].map(v=>v.toFixed(3)).join();for(let i=0;i<a.count;i++){const q=cl(i),s=P.get(q)||[0,0,0];s[0]+=N.getX(i);s[1]+=N.getY(i);s[2]+=N.getZ(i);P.set(q,s);}for(let i=0;i<a.count;i++)N.setXYZ(i,...P.get(cl(i)));}g.normalizeNormals(); // jirón de carne: torcido y disparejo, con la luz de su propia forma; lisa parecía un tomate, y con las caras planas, una piedra
     mP=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.42,metalness:0}),NP);mP.frustumCulled=false;mP.castShadow=true;mP.instanceMatrix.setUsage(THREE.DynamicDrawUsage);const c=new THREE.Color(0x4a1210);for(let i=0;i<NP;i++){mP.setMatrixAt(i,_0);mP.setColorAt(i,c);}scene.add(mP);}
@@ -309,7 +309,7 @@ const GOLPE=(function(){
   function pedazos(p,d,n,tam,tipo){
     for(let i=0;i<n;i++){const k=ip++%NP,b=PZ[k],r=()=>Math.random()-0.5,f=tipo?1.6:1;b.t=S.dura*(0.7+0.3*Math.random());b.p.copy(p);b.y=pesSueloDe(p.x+d.x*0.8,p.y,p.z+d.z*0.8);
       b.v.set(d.x*(1+Math.random()*2.5)*(i%3<2?1:-0.3)+r()*2.4*f,1+Math.random()*2.4*f,d.z*(1+Math.random()*2.5)*(i%3<2?1:-0.3)+r()*2.4*f);b.w.set(r()*18,r()*18,r()*18);b.q.setFromAxisAngle(_Z.set(0,1,0),Math.random()*6);
-      const s=tam*(0.6+Math.random()*0.9);b.s.set(s*1.25,s*(0.3+Math.random()*0.25),s*(0.45+Math.random()*0.4));mP.setColorAt(k,_col.setHex(tipo&&i%3===0?0x57503f:Math.random()<0.25?0x4a231b:0x240707));}
+      const s=tam*(0.6+Math.random()*0.9);b.s.set(s*1.25,s*(0.3+Math.random()*0.25),s*(0.45+Math.random()*0.4));mP.setColorAt(k,_col.setHex(tipo===2?[0x5f6866,0x1d1d1c,0x7a7566,0x2a2622][i%4]:tipo&&i%3===0?0x57503f:Math.random()<0.25?0x4a231b:0x240707));}
     if(n){mP.instanceColor.needsUpdate=true;hay=1;}
   }
 
@@ -334,5 +334,5 @@ const GOLPE=(function(){
         const k=clamp(b.t/0.8,0,1)*clamp((b.p.distanceTo(camera.position)-0.5)/1.2,0,1);mP.setMatrixAt(i,k>0?_M.compose(b.p,b.q,_p.copy(b.s).multiplyScalar(k)):_0);}
       mP.instanceMatrix.needsUpdate=true;}
   }
-  return {da,rebota,empuja,vence,flaquea,repone,endereza,pose,mano,coja,traspie,muere,arranca,mocho,mochoCaido,upd,trozos,_:{PZ,CORTE,RES,suelta,corteDe}};
+  return {da,rebota,empuja,vence,flaquea,repone,endereza,pose,mano,coja,traspie,muere,arranca,mocho,mochoCaido,upd,trozos,pedazos,_:{PZ,CORTE,RES,suelta,corteDe}};
 })();
