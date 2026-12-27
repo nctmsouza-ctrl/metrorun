@@ -10,7 +10,7 @@ function suMural(s,c,t0,t1,y0,y1,fondo,cols,sd){suCenefa(s,c,t0,t1,y0,y1,C3(fond
 const suAlto=(s,c,t0,n,w,y0,y1,sd)=>{for(let i=0;i<n;i++)suFalsaB(s,c,[t0+w*i+0.3,t0+w*(i+1)-0.3,y0,y1],Math.max(2,Math.round(w/1.4)),sd+i);};
 const suFila=(s,c,t0,w,y0,y1,cols)=>cols.forEach((k,i)=>suCenefa(s,c,t0+w*i+0.1,t0+w*(i+1)-0.1,y0,y1,C3(k),C3([0xe6e2d6,0x2a2c30,0xd8c060][i%3])));
 // alero inclinado de dos caras: P = cuatro esquinas
-const suAlero=(k,P,col)=>{lq(k,...P,col);lq(k,...P.slice().reverse().map(p=>[p[0],p[1]+0.03,p[2]]),col);};
+const suAlero=(k,P,col)=>{marqToldo((P[0][0]+P[2][0])/2,(P[0][2]+P[2][2])/2,Math.max(...P.map(p=>p[1])));lq(k,...P,col);lq(k,...P.slice().reverse().map(p=>[p[0],p[1]+0.03,p[2]]),col);};
 const SN=[
   /* ---- manzana 89: galería de la placa blanca, su pasaje y la nave de atrás ---- */
   {id:8910,x:-204.4,z:33.4,ang:0,W:24,L:27.4,ye:5.4,techo:"plano",v:2.9,col:0xcfccc2,gal:[0.3,8,23.7,27.1],pasillo:4,puestos:{1:"civilian",4:"commercial",7:"civilian",10:"lab"},
