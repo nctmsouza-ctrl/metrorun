@@ -128,9 +128,9 @@ _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metr
 _base: centro del cuerpo a ras de suelo y fuerza · esf: esferas, todo relativo a la cámara · lam: dónde está la_
 `AO_GLSL:8` `CTO:11` `CUERPOS:65` `contactoAnota:66` `contactoVisible:68` `contactoLampara:70` `CTO_LAM:74` `contactoCuerpos:75`
 
-## js/core/rebote.js — 21 KB, 158 líneas
+## js/core/rebote.js — 22 KB, 166 líneas
 _la linterna es el foco con cvCanal 1 (minijuegos-vista.js): a 2 m de un muro no lo quema y a 20 m alumbra casi_
-`REB:8` `RBU:10` `REBO:42` `reboteFoto:48` `reboteMat:52` `reboteFijas:59` `reboteMallas:62` `REB_LOTE:64` `reboteNace:87` `rebotePone:97` `reboteLuces:104` `reboteCanales:118` `reboteLugar:123` `rebotePuertas:134` `rebotePareja:136` `rebotePrepara:142` `reboteFin:157`
+`REB:8` `RBU:10` `REBO:42` `reboteFoto:48` `reboteGuarda:52` `reboteFalta:56` `reboteMat:60` `reboteFijas:67` `reboteMallas:70` `REB_LOTE:72` `reboteNace:95` `rebotePone:105` `reboteLuces:112` `reboteCanales:126` `reboteLugar:131` `rebotePuertas:142` `rebotePareja:144` `rebotePrepara:150` `reboteFin:165`
 
 ## js/core/haces.js — 10 KB, 86 líneas
 _¿llega el sol a este punto? La sombra fina manda en su recuadro y, al borde, la toma la de la ciudad; más allá_
