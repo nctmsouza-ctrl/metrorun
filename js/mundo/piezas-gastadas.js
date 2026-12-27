@@ -69,3 +69,30 @@ function gasQuiosco(a0,b0,a1,b1,y0,y1,col,e){
   gasMalla("zinc",10,Math.round(L/0.034),W,L,(u,v)=>[lerp(x0,x1,u),y1+0.075+0.07*(e?1-u:u)+0.013*Math.sin(v*L/0.136*6.283)+al*Math.pow(Math.max(0,1-Math.hypot(u-du,(v-dv)*1.3)/0.5),2)-0.012*Math.sin(u*5+q),lerp(z0,z1,v)],(u,v)=>cmul(col,0.85+0.12*Math.sin(v*L/0.136*6.283)+0.08*Math.sin(v*4+q)));
   for(let i=0;i<3;i++){const x=lerp(a0,a1,0.15+R()*0.7),z=lerp(b0,b1,0.12+i*0.36);orEn(x,z,R()*3,0,()=>orB("brick",-0.12,-0.06,0.12,0.06,y1+0.1,y1+0.2,C3(0x8a5540)));}
 }
+/* pie de un poste o pilar que llega al suelo: dado de hormigón comido, placa con pernos si es de fierro o madera, zócalo con el estuco reventado si es de albañilería, y la mugre que salpica la lluvia.
+   Lo llama orBC cuando la caja tiene forma de poste. El dado baja hasta y0 y asoma sobre la vereda aunque el poste nazca más abajo */
+// lo que sube desde el pie, comido a distinta altura por cada cara
+function gasMoho(k,a0,b0,a1,b1,y,alto,e,col,R){
+  const C=[[a0-e,b0-e],[a1+e,b0-e],[a1+e,b1+e],[a0-e,b1+e]],n=9,N=4*n,q0=R()*6.28,q1=R()*6.28,q2=R()*6.28,H=[];for(let i=0;i<N;i++){const t=i/N*6.283;H.push(alto*Math.max(0.12,0.42+0.24*Math.sin(t*2+q0)+0.16*Math.sin(t*5+q1)+0.1*Math.sin(t*9+q2)+(R()-0.5)*0.12+(i%n?0:0.1)));}
+  for(let f=0;f<4;f++){const p=C[f],q=C[(f+1)%4];for(let i=0;i<n;i++){const X=t=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t)],u=X(i/n),v=X((i+1)/n),h=H[f*n+i],g=H[(f*n+i+1)%N];lq(k,[v[0],y,v[1]],[u[0],y,u[1]],[u[0],y+h,u[1]],[v[0],y+g,v[1]],col);}}
+}
+const GAS_POSTE=/^(met|wood|stuc|conc|pint)$/;
+function gasPoste(k,a0,b0,a1,b1,y0,y1,col){
+  const w=a1-a0,d=b1-b0;if(SIN_DIBUJO||w>0.5||d>0.5||Math.max(w,d)>Math.min(w,d)*2.2||w<0.05||y0>0.32||y0<-0.1||y1-y0<1.9||!GAS_POSTE.test(k))return;
+  const R=gasAzar(a0,b0,13),s=Math.max(y0+0.05,y0<0.16?0.185:y0+0.035),cx=(a0+a1)/2,cz=(b0+b1)/2,H=C3([0x8a857a,0x7d786e,0x948e80][R()*3|0]),fe=C3(0x4c3a2e),caja=(m,e,h0,h1,c)=>orB(m,a0-e,b0-e,a1+e,b1+e,h0,h1,c);
+  if(k==="met"||k==="wood"){
+    // dado: ocho lados, cada uno mordido distinto
+    const e=0.07+R()*0.03,A=[];for(let i=0;i<10;i++){const g=(i+(R()-0.5)*0.5)/10*6.283,c=Math.cos(g),t=Math.sin(g),r=Math.min(1/Math.max(Math.abs(c),Math.abs(t)),1.28)*(0.93+R()*0.09);A.push([cx+c*r*(w/2+e),cz+t*r*(d/2+e),s-R()*0.012]);}
+    for(let i=0;i<10;i++){const p=A[i],q=A[(i+1)%10],T=[cx,s+0.006,cz];lq("conc",[q[0],q[2],q[1]],T,T,[p[0],p[2],p[1]],H);lq("conc",[p[0],p[2],p[1]],T,T,[q[0],q[2],q[1]],H);
+      const m=1.04,P=[cx+(p[0]-cx)*m,Math.min(y0,-0.03),cz+(p[1]-cz)*m],Q=[cx+(q[0]-cx)*m,Math.min(y0,-0.03),cz+(q[1]-cz)*m];lq("conc",Q,P,[p[0],p[2],p[1]],[q[0],q[2],q[1]],cmul(H,0.72));}
+    caja("met",0.032,s+0.004,s+0.016,fe);for(const x of [a0-0.018,a1+0.018])for(const z of [b0-0.018,b1+0.018])orB("met",x-0.008,z-0.008,x+0.008,z+0.008,s+0.016,s+0.034,BC.grisO);
+    // el fierro se come abajo; la madera se moja
+    const x=k==="wood"?cmul(col,0.5):fe;gasMoho(k,a0,b0,a1,b1,s+0.014,0.3,0.0022,cmul(col,0.78),R);gasMoho(k,a0,b0,a1,b1,s+0.014,0.17,0.0042,x,R);
+    caja("met",0.022,y1-0.05,y1-0.036,fe);
+  }else{
+    const h=s+0.16+R()*0.12;caja("conc",0.018,y0,h,cmul(H,0.82));gasMoho(k,a0,b0,a1,b1,h,0.55,0.003,cmul(col,0.8),R);
+    // estuco reventado: el ladrillo a la vista en una esquina y los pedazos al pie
+    if(R()<0.6){const x=R()<0.5?a0:a1,z=R()<0.5?b0:b1,q=0.09+R()*0.1,j=h+R()*0.3;for(let i=0;i<4;i++){const u=q*(0.55+R()*0.6),y=j+i*0.075;orB("brick",x-(x===a0?0.006:u),z-(z===b0?0.006:u),x+(x===a0?u:0.006),z+(z===b0?u:0.006),y,y+0.075,C3(0x8a5238));}
+      gasCascajo(x,z,0.2,0.2,s-0.03,9,[0xa8a294,0x8a5a44,0x989284],R);}
+  }
+}

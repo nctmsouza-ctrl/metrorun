@@ -8,8 +8,8 @@ PESP.horapunta={piel:{doble:false,grano:0.75,hondo:0.007,mojado:0.24,herida:0.7,
 for(const b of ["sh","el","wr","de","pu","pe","pa","pi"])for(const l of ["L","R"])PESP.horapunta.grosor[b+l]=PESP.horapunta.grosor[b];
 
 // los brazos eran blancos y a rayas: van apagados y amoratados, y se aclaran hacia la mano
-const HORA_BRAZO={sh:[0.7,0.65,0.68],el:[0.6,0.55,0.59],wr:[0.7,0.67,0.72],de:[0.8,0.79,0.85]},HORA_CUERPO=[0.8,0.83,0.9];
-function horaTinte(K){const T=K.tinte=new Float32Array(K.V.n*4).fill(1);K.V.nom.forEach((b,i)=>{if(!/^(pu|hal|lu)/.test(b))T.set(HORA_CUERPO,i*4);});for(const h in HORA_BRAZO)for(const l of "LR"){const i=K.V.idx[h+l];if(i!==undefined)T.set(HORA_BRAZO[h],i*4);}}
+const HORA_BRAZO={sh:[0.72,0.68,0.72],el:[0.68,0.64,0.69],wr:[0.86,0.83,0.9],de:[1.05,1.03,1.1]},HORA_CUERPO=[0.8,0.83,0.9];
+function horaTinte(K){horaHombro();const T=K.tinte=new Float32Array(K.V.n*4).fill(1);K.V.nom.forEach((b,i)=>{if(!/^(pu|hal|lu)/.test(b))T.set(HORA_CUERPO,i*4);});for(const h in HORA_BRAZO)for(const l of "LR"){const i=K.V.idx[h+l];if(i!==undefined)T.set(HORA_BRAZO[h],i*4);}}
 PES_POSE.horapunta=(e,a,m,g0,t,u,k,f)=>{
   if(e.zm.K&&!e.zm.K.tinte)horaTinte(e.zm.K);
   let cae=0,lad=0;const g=(b,x=0,y=0,z=0)=>{if(b[0]==="t"||b[0]==="c"){cae+=x;lad+=z;}g0(b,x,y,z);}; // cuánto se inclina la cabeza: el pelo, que pesa, cuelga igual

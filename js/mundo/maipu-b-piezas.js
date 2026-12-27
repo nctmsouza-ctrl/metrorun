@@ -35,7 +35,7 @@ const bPunto=(E,F,x,z)=>F.s==="w"?[B_G+z,F.t1-x]:F.s==="e"?[E.W-B_G-z,F.t0+x]:F.
 function bVano(F){const Q=bAncho(F),p=F.t0+0.15+(F.puerta==null?F.t1-F.t0-0.3-1.15:F.puerta),[u,v]=F.tipo==="vitrina"?[p,p+1.1]:[F.t0,F.t1];return F.s==="w"||F.s==="s"?[Q.t1-v,Q.t1-u]:[u-Q.t0,v-Q.t0];}
 const bMedidas=E=>{B_ALTO=E.v||2.9;B_LETRA=Math.min(0.5,E.ye-0.14-(E.Y+B_ALTO+0.06)+(E.techo==="plano"?0.1:0));};
 const bEntra=F=>F.rubro&&(F.tipo==="abierta"||F.tipo==="vitrina");
-function bEdificio(E){E.Y=E.Y||0.2;ciPone(E);const col=E.col,botin=(E.cajas||[]).slice();
+function bEdificio(E){E.Y=E.Y||0.2;ciPone(E);if(typeof rubroReal==="function")rubroReal(E);const col=E.col,botin=(E.cajas||[]).slice();
   for(const F of E.frentes)if(bEntra(F)&&F.caja){const p=bPunto(E,bAncho(F),F.caja[0],F.caja[1]);botin.push({id:"b"+E.id+"-"+F.s+Math.round(F.t0),rotulo:B_RUBROS[F.rubro].rotulo,a:p[0],b:p[1],y:E.Y,tabla:F.caja[2]});}
   return orEdificio({id:E.id,x:E.x,z:E.z,ang:E.ang,W:E.W,L:E.L,alto:E.yc||E.ye,kind:"tienda",dia:()=>0.55,botin,
     fuera(){bMedidas(E);bFuera(E,aRand(E.id*37+5));if(E.fuera){const c=ACH;if(E.casa)ACH=c.replace("@or","@orq");SUC_LOCAL=E;E.fuera(E,aRand(E.id*41+3));SUC_LOCAL=null;ACH=c;}},

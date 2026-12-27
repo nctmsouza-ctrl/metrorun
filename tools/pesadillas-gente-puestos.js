@@ -20,8 +20,8 @@ function reparte(sirve, n, sep, pone) {
   const L = P.map((_, i) => i).filter(sirve); let hay = 0;
   for (let k = 0; k < 60000 && hay < n; k++) {
     const i = L[R() * L.length | 0], p = P[i], nn = uni(N[i]); if (ya.some(q => dis(q.p, p) < Math.min(q.sep, sep))) continue; ya.push({ p, sep }); hay++;
-    const D = due(i), a = D[0][0], b = (D[1] || D[0])[0], w = D[1] ? D[0][1] / (D[0][1] + D[1][1]) : 1, c = pone(p, nn, a), o = mas(p, c.corre), q = giro(c.y, c.z);
-    T.push([R() * 10 | 0, a, +w.toFixed(2), b, ...[...o, ...q].map(v => +v.toFixed(3)), +c.k.toFixed(2), ...nn.map(v => +v.toFixed(3)), R() < 0.62 ? 1 : 0]);
+    const D = due(i), a = D[0][0], b = (D[1] || D[0])[0], w = D[1] ? D[0][1] / (D[0][1] + D[1][1]) : 1, c = pone(p, nn, a), brazo = /^(sh|el)/.test(a), o = mas(p, c.corre), q = giro(c.y, c.z);
+    T.push([R() * 10 | 0, a, +w.toFixed(2), b, ...[...o, ...q].map(v => +v.toFixed(3)), +c.k.toFixed(2), ...nn.map(v => +v.toFixed(3)), R() < (brazo ? 0.9 : 0.62) ? 1 : 0]);
   }
   return hay;
 }
@@ -39,6 +39,6 @@ const c3 = ["L", "R"].map(l => { const s = O["sh" + l], e = O["el" + l], w = O["
   const u = new Map(P.map((_, i) => i).filter(i => dom(i) === "sh" + l || dom(i) === "el" + l).map(i => [P[i], va(i)]));
   return [[0.05, 0.45, 26, 0.38], [0.45, 0.7, 14, 0.42], [0.7, 0.88, 7, 0.45], [0.88, 1, 7, 0.32]].reduce((t, [de, a, n, sep]) => t + reparte(i => u.get(P[i]) >= de && u.get(P[i]) < a, n, sep, (p, nn, h) => {
     const v = u.get(p), eje = uni(h === "sh" + l ? mas(s, e, -1) : mas(e, w, -1)), k = 1 - 0.38 * v; return R() < 0.88 ? trepa(nn, eje, k, 0.12, 0.03 - 0.1 * v) : sale(nn, eje, k, 0.12);
-  }), 0); });
+  }), 0); }); // en la mano, nadie: tapan los dedos
 fs.writeFileSync(path.join(__dirname, "../js/juego/pesadillas-horapunta-gente.js"), "/* generado por tools/pesadillas-gente-puestos.js: no editar. Los que La Hora Punta lleva encima: cuál, hueso, peso, otro hueso, lugar, giro, tamaño, hacia dónde da y si es pálida. */\n\"use strict\";\nconst HORA_GENTE=[" + T.map(t => JSON.stringify(t)).join(",\n") + "];\n");
 console.log({ ruedo: c1, espalda: c2, brazos: c3, total: T.length });
