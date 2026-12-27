@@ -641,6 +641,7 @@ const CONFIG = {
     alcanceGolpe: 135, // m: más lejos que esto el servidor no acepta un disparo
     golpesPorSegundo: 90, // impactos que acepta por jugador (una escopeta suma sus perdigones en uno)
     xpCompartida: 70,  // m: todos los que estén a esta distancia de un enemigo que muere reciben XP
+    tapado: 45,        // s que, como mucho, nadie golpea a quien entró y todavía ve «Preparando la ciudad…»
     silencio: 1,       // s sin noticias de un jugador antes de soltarle las teclas en el servidor
     vuelve: 60,        // s que se le guarda el lugar a quien se le cortó la conexión, y que su juego pasa intentando volver
     curaMs: 900,            // ms entre dos curas que acepta el servidor: la que se usa antes espera su turno, no se pierde

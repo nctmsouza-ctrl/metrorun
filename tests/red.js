@@ -56,6 +56,8 @@ let huella, VERSION;
     prueba('trampa', m < 6.5 * (seg + 1.2) && b.ws.readyState === 1, { segundos: +seg.toFixed(2), metros: +m.toFixed(1), normal: +(6.5 * seg).toFixed(1) });
 
     const ja = R.salas.get(da.codigo).jugadores[0];
+    // recién entrado y todavía en negro («Preparando la ciudad…»): nadie lo golpea, pero no para siempre
+    { const tapado = async () => { ja.st.invuln = 0; a.di({ t: 'c', c: [[++a.seq, 0, 0, 2048, 0, 0]] }); await wait(120); return ja.st.invuln; }, uno = await tapado(); ja.tapado = 1e3; const tarde = await tapado(); prueba('tapado', uno === 1 && tarde === 0, { uno, tarde }); }
     // puertas: abre para todos, de lejos no se puede (y al que la pidió se le recuerda cómo está), y los golpes tienen cadencia
     const L = copia.evaluar(`(() => { puertasNumerar(); const elegir = (traba, def, extra) => { for (const u of DUS) for (const b of u.blds) for (const o of b.op) if (esPuerta(o) && o.l === 0 && o.s === 'f') { const id = b.pu0 + b.op.filter(esPuerta).indexOf(o); if (PUE.traba[id] === traba && PUE.def[id] === def && Math.hypot(b.cx + 190, b.cz) < 200 && (!extra || extra(id))) return [id, u]; } };
       return [[0, 0], [PC_.persiana, 0]].map(([t, d]) => { const [id, u] = elegir(t, d); stepDU(u, performance.now(), 1e9); const r = PUE.act.get(id); return [id, r.x, r.y, r.z, r.nx, r.nz]; }); })()`);
