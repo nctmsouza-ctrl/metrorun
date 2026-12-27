@@ -186,9 +186,9 @@ _anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
 _«E · Abrir»: la tecla va en su estación. El texto queda entero, con su punto, para quien lo lea_
 `roofKey:6` `mmAdd:7` `topq:8` `INTR:9` `pistaPone:14` `ponerEn:25` `tpVista:38` `tpTo:50`
 
-## js/mundo/arquitectura.js — 30 KB, 490 líneas
+## js/mundo/arquitectura.js — 32 KB, 499 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:239` `aStore:291` `ALISO:293` `alisoDe:294` `alisar:296` `ALI:301` `abat:302` `aq:312` `abx:332` `FRM:341` `setFr:342` `WP:352` `lq:353` `alb:356` `fq:362` `hq:365` `lrb:370` `aseg:376` `acylL:383` `ivMinus:389` `rectMinus:399` `wallF:422` `floorF:423` `acolW:428` `acol:435` `alit:441` `gridDel:442` `ALODM:452` `aflush:480` `juntarChicos:482`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:248` `aStore:300` `ALISO:302` `alisoDe:303` `alisar:305` `ALI:310` `abat:311` `aq:321` `abx:341` `FRM:350` `setFr:351` `WP:361` `lq:362` `alb:365` `fq:371` `hq:374` `lrb:379` `aseg:385` `acylL:392` `ivMinus:398` `rectMinus:408` `wallF:431` `floorF:432` `acolW:437` `acol:444` `alit:450` `gridDel:451` `ALODM:461` `aflush:489` `juntarChicos:491`
 
 ## js/mundo/edificios-fotos.js — 12 KB, 95 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_

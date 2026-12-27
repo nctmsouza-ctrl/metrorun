@@ -214,7 +214,9 @@ for(int i=0;i<${HID_N};i++){if(abs(uHid[i]-aCell)<0.5)gl_Position=vec4(0.,0.,2.,
 ${THREE.LUZ_GLSL+NIEBLA_GLSL}
 varying vec3 vWp;varying vec3 vN;varying vec4 vR;varying vec3 vS;varying vec2 vW;
 float h1(float n){return fract(sin(n*12.9898)*43758.5453);}
-void main(){vec3 V=normalize(vWp-camPos);vec3 n=normalize(vN);if(dot(V,n)>0.)n=-n;vec3 t=vec3(n.z,0.,-n.x);
+float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+void main(){vec3 fg=pow(max(fogC,vec3(0.)),vec3(.4545));vec3 V=normalize(vWp-camPos);vec3 n=normalize(vN);if(dot(V,n)>0.)n=-n;vec3 t=vec3(n.z,0.,-n.x);
  vec3 d=vec3(dot(V,t),V.y,-dot(V,n));d.z=max(d.z,0.03);
  float W=vR.z,H=vR.w,D=vS.x,sd=vS.y,lit=max(uMaipu.w<0.?0.:vS.z,uMaipu.w>.5&&h1(sd*23.)<.82?step(distance(vWp.xz,uMaipu.xy)+h1(sd*29.)*24.,uMaipu.z):0.);vec3 p=vec3(vR.x,vR.y,0.);
  float tx=d.x>=0.?(W-p.x)/max(d.x,1e-4):-p.x/min(d.x,-1e-4);
@@ -229,11 +231,18 @@ void main(){vec3 V=normalize(vWp-camPos);vec3 n=normalize(vN);if(dot(V,n)>0.)n=-
  {vec3 b0=vec3(W*(.1+.3*h1(sd*8.)),0.,D-.95),b1=vec3(b0.x+min(W*.6,2.),.8,D-.05);vec3 t0=(b0-p)*iv,t1=(b1-p)*iv,mn=min(t0,t1),mx=max(t0,t1);
   float a=max(max(mn.x,mn.y),mn.z),b=min(min(mx.x,mx.y),mx.z);if(b>a&&a>0.&&a<tm){c=mix(vec3(.3,.22,.18),vec3(.2,.24,.3),h1(sd*9.));h=p+d*a;}}
  float dep=clamp(h.z/D,0.,1.);
- vec3 L=lit>.5?vec3(1.05,.78,.5)*(1.1-.45*dep)*(.7+.3*clamp(1.-distance(h.xy,vec2(W*.5,H))/(H*1.4),0.,1.)):vec3(.07,.085,.11)*(1.-.4*dep);
+ vec3 L=lit>.5?vec3(1.05,.78,.5)*(1.1-.45*dep)*(.7+.3*clamp(1.-distance(h.xy,vec2(W*.5,H))/(H*1.4),0.,1.)):vec3(.07,.085,.11)*(1.-.4*dep)+fg*1.15*exp(-dep*2.1)*(.55+.45*smoothstep(0.,1.,h.y/H));
  c*=L;
- float cu=h1(sd*13.);if(cu>.3){float e=min(vW.x,1.-vW.x),cw=.1+.25*h1(sd*17.);if(e<cw)c=(lit>.5?vec3(.85,.55,.32):vec3(.09,.08,.08))*(.75+.25*sin(vW.x*90.));}
- if(cu>.82&&vW.y>.6)c=lit>.5?vec3(.8,.66,.48):vec3(.1);
- float fr=.05+.6*pow(1.-clamp(-dot(V,n),0.,1.),5.);c=mix(c,fogC*1.7+vec3(.02,.025,.035),fr);
+ // por hoja de la ventana: cortina asoleada, persiana chueca, cartón pegado o vidrio quebrado
+ vec3 dl=fg*1.5+vec3(.03,.035,.045);float pn=floor(vR.x/1.12),ph=h1(sd*3.7+pn*1.7),px2=fract(vR.x/1.12);vec2 gl=vWp.xy+vWp.zz*vec2(1.,0.)+200.;
+ float cu=h1(sd*13.);if(cu>.3){float e=min(vW.x,1.-vW.x),cw=.1+.25*h1(sd*17.)+.03*sin(vW.y*9.+sd);if(e<cw&&vW.y>.12*h1(sd*31.))c=(lit>.5?vec3(.85,.55,.32):mix(vec3(.62,.55,.45),mix(vec3(.5,.3,.25),vec3(.32,.4,.42),h1(sd*37.)),h1(sd*41.))*dl*.75)*(.72+.28*sin(vR.x*34.+sin(vW.y*5.)*1.5))*(.6+.4*vW.y);}
+ if(cu<.36&&ph<.55){float inc=(h1(sd+pn)-.5)*.35*step(.3,ph),y=vW.y+(px2-.5)*inc,ba=.15+.75*h1(sd*2.3+pn);if(y>ba){float la=fract(vR.y*19.+(px2-.5)*inc*22.);c=(lit>.5?vec3(.75,.6,.42):vec3(.66,.63,.55)*dl*.72)*mix(.72,(.5+.5*smoothstep(.0,.55,la))*(1.-.6*step(.86,la)),smoothstep(26.,9.,length(vWp-camPos)));}}
+ else if(ph>.86){vec2 q=vec2(px2,vW.y);float bo=smoothstep(.0,.015,q.y-.12-.1*n2(gl*2.))*step(q.y,.9);c=mix(c,vec3(.45,.33,.21)*dl*(.62+.3*n2(gl*vec2(2.,9.)))*(1.-.35*step(.96,fract(q.y*2.3+.1))),bo*step(.06,px2)*step(px2,.94));}
+ // vidrio: polvo que se lavó en chorreos, reflejo de las nubes y, en algunas hojas, el hoyo de una piedra con sus grietas
+ float su=smoothstep(.3,.75,n2(gl*vec2(5.,.7))*.6+n2(gl*1.3)*.4)*.3+.24*(1.-smoothstep(0.,.35,vW.y));vec3 rf=reflect(V,n);float nu=n2(rf.xz/(abs(rf.y)+.22)*1.6+7.)*.65+n2(rf.xz/(abs(rf.y)+.22)*4.1)*.35;
+ vec3 ci=mix(fg*.55,fg*(1.+1.1*smoothstep(.3,.75,nu)),smoothstep(-.02,.14,rf.y+.05*n2(rf.xz*9.)));float fr=.13+.62*pow(1.-clamp(-dot(V,n),0.,1.),5.);
+ float rot=0.;if(h1(sd*5.3+pn*2.9)>.8){vec2 q=vec2(px2*1.12,vR.y)-vec2(.3+.5*h1(pn+sd*2.),.9+.6*h1(pn*3.+sd));float an=atan(q.y,q.x),rr=length(q),bo=.16+.2*h1(sd+pn*5.)+.1*sin(floor(an*2.6)*7.)+.05*sin(an*11.);rot=step(rr,bo);float gk=abs(fract(an*1.9+sd+.06*sin(rr*21.))-.5)*rr;c=mix(c,dl*.9,(1.-rot)*(1.-smoothstep(.0,.012,gk))*smoothstep(1.1,.3,rr)*.75);c=mix(c,dl,smoothstep(.02,.0,abs(rr-bo))*.6);}
+ c=mix(c,ci,fr*(1.-rot));c=mix(c,vec3(.55,.5,.41)*dl*.8,su*(1.-rot));
  float dist=length(vWp-camPos);c=nieMundo(cvLin(c),fogC,1.-exp(-fogD*fogD*dist*dist),fogD,vec4(vWp.xz,camPos.xz));gl_FragColor=vec4(c,1.);}`});
 // todos los edificios llevan texturas de fotos y desgaste (edificios-fotos.js)
 function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
