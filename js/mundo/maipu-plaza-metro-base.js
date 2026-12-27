@@ -128,6 +128,7 @@ function pzCaja(mat,x,y,z,w,h,d,yaw,col,o){
   const T=(a,b,e)=>{let p=a*cr-b*sr,q=a*sr+b*cr,r=e,q2=q*ca-r*sa,r2=q*sa+r*ca;return [x+p*c+r2*s,y+q2,z-p*s+r2*c];};
   const y0=o.centro?-h/2:0,y1=y0+h,v=[T(-W,y0,D),T(W,y0,D),T(W,y1,D),T(-W,y1,D),T(-W,y0,-D),T(W,y0,-D),T(W,y1,-D),T(-W,y1,-D)],k=o.arriba||col;
   const m=o.matArriba||mat;
+  if(mat==="PZ_HOR"&&!o.matArriba&&k===col&&cantosRotos(mat,[-W,y0,-D],[W,y1,D],typeof col==="number"?pzCol(col):col,o.sinBase?8:0,{T:p=>T(p[0],p[1],p[2]),q:pzQ,roto:"PZ_HOR",tono:1,min:0.14}))return;
   pzQ(mat,v[0],v[1],v[2],v[3],col);pzQ(mat,v[5],v[4],v[7],v[6],col);pzQ(mat,v[1],v[5],v[6],v[2],col);pzQ(mat,v[4],v[0],v[3],v[7],col);
   pzQ(m,v[3],v[2],v[6],v[7],k);if(!o.sinBase)pzQ(mat,v[4],v[5],v[1],v[0],col);
 }

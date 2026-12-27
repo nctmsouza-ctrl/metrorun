@@ -8,7 +8,7 @@ const OR_HECHOS=new Set([57,1,0,51,52,53,54,55,56]); // siluetas que ya van hech
 function orFr(x,z,ang){const c=ang==null?OR_C:Math.cos(ang),s=ang==null?OR_S:Math.sin(ang);FE=[c,s];FF=[-s,c];FO=[x,z];FY=0;AY0=0;AU0=Math.floor(x/16)*16;AV0=Math.floor(z/16)*16;PF={ou:0,ov:0,k:0};PY=0;}
 // caja en un marco girado: mismas caras y mismos bits de "skip" que abx
 function albGir(k,u0,y0,v0,u1,y1,v1,col,skip){let t;
-  if(u0>u1){t=u0;u0=u1;u1=t;}if(v0>v1){t=v0;v0=v1;v1=t;}if(y0>y1){t=y0;y0=y1;y1=t;}
+  if(u0>u1){t=u0;u0=u1;u1=t;}if(v0>v1){t=v0;v0=v1;v1=t;}if(y0>y1){t=y0;y0=y1;y1=t;}if(!SIN_DIBUJO&&cantosRotos(k,[u0,y0,v0],[u1,y1,v1],col,skip,{T:p=>WP(p[0],p[1],p[2])}))return;
   if(!(skip&1))lq(k,[u1,y0,v1],[u1,y0,v0],[u1,y1,v0],[u1,y1,v1],col);
   if(!(skip&2))lq(k,[u0,y0,v0],[u0,y0,v1],[u0,y1,v1],[u0,y1,v0],col);
   if(!(skip&4))lq(k,[u0,y1,v1],[u1,y1,v1],[u1,y1,v0],[u0,y1,v0],col);

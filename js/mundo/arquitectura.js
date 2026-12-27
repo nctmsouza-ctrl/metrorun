@@ -343,7 +343,7 @@ function aq(k,a,b,c,d,col,X,uvr){if(SIN_DIBUJO)return;
     B.c.p3(col[0]*f*m0,col[1]*f*m1,col[2]*f*m2);B.ce.p1(ACELL);}
   if(X)for(let j=0;j<4;j++)for(const v of X[j])B.x.push(v);
   B.i.p3(i,i+1,i+2);B.i.p3(i,i+2,i+3);B.nv+=4;}
-function abx(k,x0,y0,z0,x1,y1,z1,col,skip){skip=skip||0;
+function abx(k,x0,y0,z0,x1,y1,z1,col,skip){skip=skip||0;if(!SIN_DIBUJO&&cantosRotos(k,[x0,y0,z0],[x1,y1,z1],col,skip))return;
   if(!(skip&1))aq(k,[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],col);
   if(!(skip&2))aq(k,[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],col);
   if(!(skip&4))aq(k,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],col);
