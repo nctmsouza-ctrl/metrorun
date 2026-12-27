@@ -1331,6 +1331,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     gotasLluvia: 700,
     letreroNivel: 9,         // m: hasta dónde se lee el "Nv" sobre un enemigo común (más lejos, una horda es un borrón de letras)
     veredas: { ancho: 3.4, franja: 1.1, bandejon: 8, maleza: 5, matas: 0.35 }, // m de vereda, de pasto junto a la solera y medio ancho de un bandejón; cada cuántos m hay maleza; matas por celda (veredas-acabado.js)
+    reflejo: { fuerza: 1, largo: 70, charcos: 0.6, vereda: 0.68 }, // agua de la calle: cuánto refleja · hasta qué distancia (m) · umbral del agua en calzada y en vereda: más alto, menos charcos (reflejo.js, veredas-acabado.js)
     calle: { basura: 13, charco: 24, ve: 110, celda: 60 }, // cada cuántos m de calle hay un montón de basura y un charco · m hasta donde se dibuja la basura · m del cuadro en que se junta (calle-detalle.js)
     arboles: { detalle: [32, 85], trasluz: 0.9 }, // m hasta donde un árbol va con todo el detalle y con la mitad · cuánta luz deja pasar la hoja a contraluz (arboles.js, follaje.js)
     hojarasca: { cada: 2.6, minimo: 0.3, lejos: 14, llena: 12 }, // cada cuántos m de solera puede haber hojas · probabilidad sin árboles cerca · m del cuadro en que se buscan árboles · láminas de árbol que llenan la cuneta (hojarasca.js)
@@ -1384,9 +1385,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       ms: 1.2, msInicio: 5    // ms por cuadro para leer el lugar: jugando y al aparecer
     },
     calidades: { // muestras: suavizado de bordes por hardware · ao: sombra de contacto · aire: aire con volumen (2 fino, 1 liviano, 0 nada) · rebote: luz que rebota
-      alto:  { sombras: true,  mapaSombras: 2048, sombraLejos: 4096, muestras: 4, suavizado: true,  bloom: true,  lluvia: 700, ao: 2, aire: 2, rebote: 1 },
-      medio: { sombras: true,  mapaSombras: 1024, sombraLejos: 2048, muestras: 2, suavizado: true,  bloom: true,  lluvia: 520, ao: 1, aire: 1, rebote: 1 },
-      bajo:  { sombras: false, mapaSombras: 512,  sombraLejos: 1024, muestras: 0, suavizado: false, bloom: false, lluvia: 260, ao: 0, aire: 0, rebote: 0 }
+      alto:  { sombras: true,  mapaSombras: 2048, sombraLejos: 4096, muestras: 4, suavizado: true,  bloom: true,  lluvia: 700, ao: 2, aire: 2, reflejo: 1, rebote: 1 },
+      medio: { sombras: true,  mapaSombras: 1024, sombraLejos: 2048, muestras: 2, suavizado: true,  bloom: true,  lluvia: 520, ao: 1, aire: 1, reflejo: 1, rebote: 1 },
+      bajo:  { sombras: false, mapaSombras: 512,  sombraLejos: 1024, muestras: 0, suavizado: false, bloom: false, lluvia: 260, ao: 0, aire: 0, reflejo: 0, rebote: 0 }
     }
   },
 

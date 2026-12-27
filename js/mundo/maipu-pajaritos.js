@@ -205,12 +205,9 @@ function pjTechos(){const C=PJC,T=PJ_T,c=[-75,-48],r=6.5;
 }
 /* ---- vereda de Pajaritos: tres palmeras en sus jardineras, a unos 7 m de los árboles de la calle (que pone maipu-real.js) ---- */
 const PJ_SIN_ARBOL=[]; // sitios donde el modelo del sector trae un árbol pegado a la vitrina (los anota mrPajaritos)
-function pjVereda(){const C=PJC,R=aRand(1161),tr=C3(0x6a5844),ho=C3(0x4a5a34);
+function pjVereda(){const C=PJC;
   for(const [e,n,h] of [[-35.6,-47.6,9.5],[-35.8,-29,8],[-35.4,-22,9]]){pyBC("conc",e-1.5,n-1.5,e+1.5,n+1.5,0.15,0.75,C.hormO);pyPlano("dark",e-1.3,n-1.3,e+1.3,n+1.3,0.76,true,C3(0x3a3026));
-    for(let i=0;i<5;i++)acylL("wood",pyX(e),0.75+h*i/5,pyZ(n),0.42-i*0.03,h/5+0.02,8,cmul(tr,0.85+R()*0.3),false);pyCol(e-0.4,n-0.4,e+0.4,n+0.4,0.75,h+0.75);
-    for(let i=0;i<26;i++){const a=i*2.4,cae=0.2+(i%4)*0.55,L=2.5+R()*0.6,seca=i%4===3,q=t=>[Math.cos(a)*L*t,h+0.8+Math.sin(t*2.6)*(1.5-cae*0.6)-t*t*cae*2.2,Math.sin(a)*L*t],w=0.32,sx=-Math.sin(a)*w,sz=Math.cos(a)*w;
-      for(let j=0;j<3;j++){const A=q(j/3),B=q((j+1)/3),f=j===2?0.25:1,g=j===0?0.4:1,P=(v,s,k)=>pyP3(e+v[0]+sx*s*k,v[1]-0.12*k,n+v[2]+sz*s*k),col=seca?C3(0x7a6238):cmul(ho,0.8+R()*0.4);
-        lq("plas",P(A,1,g),P(B,1,f),pyP3(e+B[0],B[1],n+B[2]),pyP3(e+A[0],A[1],n+A[2]),col);lq("plas",pyP3(e+A[0],A[1],n+A[2]),pyP3(e+B[0],B[1],n+B[2]),P(B,-1,f),P(A,-1,g),col);}}}
+    pyCol(e-0.4,n-0.4,e+0.4,n+0.4,0.75,h+0.75);arbolPone("palma",pyX(e),0.75,pyZ(n),h,1161+Math.round(n));}
 }
 /* ---- de lejos: vidrios con interior simulado y fondos oscuros tras las bocas abiertas (se ocultan al cargar el detalle) ---- */
 function pjLejos(){const E=PJ_E,N=PJ_N,F=C3(0x0c0d10);let sd=600;

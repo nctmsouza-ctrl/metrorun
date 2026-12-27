@@ -12,7 +12,7 @@ const qScene=new THREE.Scene(),qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),
 2));
 qScene.add(qMesh);
 const rtOpt={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false};
-let rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2,rtD,rtD2,rtV,rtV2; // rtD2: barrido de cámara · rtO: sombra de contacto (contacto.js) · rtV: aire con volumen (haces.js)
+let rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2,rtD,rtD2,rtV,rtV2,rtR; // rtR: reflejo del agua (reflejo.js) · rtD2: barrido de cámara · rtO: sombra de contacto (contacto.js) · rtV: aire con volumen (haces.js)
 // lo que pide una escena: on 0 a 1 · foco en m · abre: cuánto se desenfoca lo que no está en foco (px a 1080)
 const CINE_FX={on:0,foco:5,abre:0,rayo:0,gris:0,barre:0,frio:0}; // rayo: 0 a 1, un relámpago que lo aclara todo · gris: cuánto color se pierde, menos el rojo · barre: 0 a 1, cuánto se barre el fondo cuando la cámara se mueve rápido · frio: 0 a 1, tono de noche aunque sea de día
 // N8AO (viene dentro de vendor/three.min.js): aquí solo calcula la sombra de contacto; la mezcla con la imagen la sigue haciendo matFinal
@@ -47,12 +47,12 @@ void main(){vec3 p=vpos(vUv);vec4 q=antes*vec4(p,1.);vec2 v=(vUv-(q.xy/q.w*.5+.5
   if(l>.0007)for(int i=0;i<12;i++){vec2 u=vUv+v*((float(i)+r)/12.-.5);float f=fondo(-vpos(u).z);s+=textureLod(t,u,0.).rgb*f;w+=f;} // lo que está en foco tampoco mancha al fondo
   gl_FragColor=vec4(s/w,1.);}`}),_barP=new THREE.Matrix4(),_barA=new THREE.Matrix4();let barHay=false;
 const matFinal=new THREE.ShaderMaterial({uniforms:{
-  tD:{value:null},rm:{value:new THREE.Vector2(1,1)},cf:{value:new THREE.Vector2(0.1,1000)},tV:{value:null},aire:{value:0},
+  tD:{value:null},rm:{value:new THREE.Vector2(1,1)},cf:{value:new THREE.Vector2(0.1,1000)},tV:{value:null},aire:{value:0},tR:{value:null},refl:{value:0},
   tAO:{value:null},ao:{value:0},film:{value:1},grainAmt:{value:0.038},grainPx:{value:1},
   noche:{value:0},inf:{value:0},tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},cin:{value:0},gris:{value:0},ray:{value:0},
   res:{value:new THREE.Vector2(480,270)}
 },vertexShader:PV,
-  fragmentShader:THREE.LUZ_GLSL+SUBE_GLSL+`uniform sampler2D tS,tB1,tB2,tAO,tV;uniform float aire;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf,noche,cin,gris,ray;uniform vec2 res;varying vec2 vUv;
+  fragmentShader:THREE.LUZ_GLSL+SUBE_GLSL+`uniform sampler2D tS,tB1,tB2,tAO,tV,tR;uniform float aire,refl;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf,noche,cin,gris,ray;uniform vec2 res;varying vec2 vUv;
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 // curva de cine (ACES de Narkowicz) sobre la luz en lineal; la escena llega en lineal y pasa a pantalla antes del tono
 vec3 cine(vec3 c){vec3 x=pow(c,vec3(2.2))*1.03;return pow(clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.),vec3(.4545));}
@@ -62,6 +62,7 @@ void main(){vec2 uv=vUv;vec3 c;
     c=vec3(texture2D(tS,uv+a).r,texture2D(tS,uv).g,texture2D(tS,uv-a).b);}
   else if(cin>0.){vec2 a=(uv-.5)*.006*cin*length(uv-.5);c=vec3(texture2D(tS,uv+a).r,texture2D(tS,uv).g,texture2D(tS,uv-a).b);} // escena: el color se separa hacia los bordes, como en un lente
   else c=texture2D(tS,uv).rgb;
+  if(refl>0.){float m=clamp(1.-texture2D(tS,uv).a,0.,1.);if(m>.01){vec4 r=texture2D(tR,uv);c=mix(c,r.rgb/max(r.a,1e-4),min(r.a*m*refl,1.));}} // agua: rgb viene multiplicado por su peso
   if(ao>0.5||aire>0.){vec2 u[4];vec4 w;vecinos(uv,u,w);   // en luz lineal: primero la sombra oscurece la escena y después se suma el aire, que está delante
     if(ao>0.5){float o=ao>1.5?texture2D(tAO,uv).r:0.;if(ao<1.5)for(int k=0;k<4;k++)o+=textureLod(tAO,u[k],0.).r*w[k];
       vec3 g=cvGam(c)*exp;c*=mix(pow(o,2.2),1.,smoothstep(0.75,1.5,max(max(g.r,g.g),g.b)));} // neón y focos no se ensucian
@@ -150,7 +151,7 @@ function mkRT(w,h,f,prof){
   return rt;
 }
 function resizePost(){
-  [rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2,rtD,rtD2,rtV,rtV2].forEach(r=>{if(r){r.depthTexture?.dispose();r.dispose();}});
+  [rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2,rtD,rtD2,rtV,rtV2,rtR].forEach(r=>{if(r){r.depthTexture?.dispose();r.dispose();}});
   const aoN=SIN_DIBUJO?0:aoNivel();
   rtS=mkRT(RW,RH,true,!SIN_DIBUJO); // la profundidad legible sirve a la oclusión y al foco de las escenas
   rtD=rtD2=null;
@@ -159,6 +160,7 @@ function resizePost(){
   else if(aoN>0){rtO1=mkRT(RW/2,RH/2);rtO2=mkRT(RW/2,RH/2);
     if(matAO.defines.CORTES!==aoN+1){matAO.defines.CORTES=aoN+1;matAO.defines.PASOS=aoN+2;matAO.needsUpdate=true;}
     matAO.uniforms.px.value.set(2/RW,2/RH);matAO.uniforms.asp.value=RW/RH;}
+  rtR=!SIN_DIBUJO&&reflejoVa()?new THREE.WebGLRenderTarget(Math.max(2,RW/2|0),Math.max(2,RH/2|0),{type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false}):null;
   rtV=rtV2=null;
   if(!SIN_DIBUJO&&aireVa()){const m=()=>new THREE.WebGLRenderTarget(Math.max(2,RW/2|0),Math.max(2,RH/2|0),{type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false});rtV=m();rtV2=m();
     const n=qCfg().aire>1?[16,10]:[10,7];if(matAire.defines.NS!==n[0]){matAire.defines.NS=n[0];matAire.defines.NL=n[1];matAire.needsUpdate=true;}}
@@ -203,6 +205,7 @@ function renderPost(dt){postT+=dt;const q=qCfg();
     if(barHay&&CINE_FX.barre>0&&dt>0){const U=matBarre.uniforms;if(!rtD2)rtD2=mkRT(RW,RH,true);U.t.value=fuente.texture;U.tD.value=rtS.depthTexture;U.pInv.value.copy(camera.projectionMatrixInverse);U.antes.value.multiplyMatrices(_barP,camera.matrixWorld);U.foco.value=CINE_FX.foco;U.k.value=CINE_FX.barre*Math.min(1.5,1/48/dt);pass(matBarre,rtD2);fuente=rtD2;}
     _barP.multiplyMatrices(camera.projectionMatrix,_barA.copy(camera.matrixWorld).invert());barHay=true;
   }else barHay=false;
+  const conRefl=!!(rtR&&rtS.depthTexture)&&!isMetro&&fuente===rtS;matFinal.uniforms.refl.value=conRefl?CONFIG.mundo.reflejo.fuerza:0;if(conRefl){reflejoPasa(rtR,rtS);matFinal.uniforms.tR.value=rtR.texture;}
   matFinal.uniforms.cin.value=CINE_FX.on;matFinal.uniforms.gris.value=CINE_FX.gris;matFinal.uniforms.ray.value=CINE_FX.rayo;
   if(conAO&&!rtO2){n8.scene=activeScene;n8.render(renderer,rtO1);matFinal.uniforms.tAO.value=rtO1.texture;}
   else if(conAO){

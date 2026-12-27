@@ -22,15 +22,20 @@ function aguaCharco(x,z,y,a,b,ux,uz,k,h=0.013,col=0x2a3032){
 function aguaOnda(x,z,k){const o=AGUA.ondas.value[AGUA.i++%12];o.set(x,z,0,k);}
 function aguaPaso(dt,llueve){for(const o of AGUA.ondas.value)if(o.w>0&&(o.z+=dt)>2.4)o.w=0;AGUA.lluvia.value+=((llueve?1:0)-AGUA.lluvia.value)*Math.min(1,dt*1.5);}
 /* ondas: anillos que se abren. Inclinan el reflejo, así se ven con cualquier luz. De lejos se apagan para que el agua no hierva */
-const AGUA_GL=`varying vec2 vAgua;uniform vec4 uOnda[12];uniform float uLluv,uAguaT;uniform vec2 uAguaK;
+const AGUA_GOTA=`uniform float uLluv,uAguaT;uniform vec2 uAguaK;
 float agH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 vec2 agGota(vec2 p){vec2 c=floor(p);float h=agH(c),k=uAguaT*1.7+h*7.,n=mod(floor(k),512.),e=fract(k);vec2 d=p-c-.27-.46*vec2(agH(c+n*.37+3.1),agH(c+n*.71+8.7));float r=length(d),w=r-e*.25;return d/max(r,1e-3)*sin(w*62.)*exp(-w*w*420.)*(1.-e)*(1.-e);}
-vec2 agOndas(float lejos){vec2 s=vec2(0.);if(uLluv>.01)s+=(agGota(vAgua*4.1)+agGota(vAgua*2.9+7.7)+.8*agGota(vAgua*6.3+3.3))*.34*uLluv*uAguaK.y*(1.-smoothstep(6.,20.,lejos));
+vec2 agLluvia(vec2 p,float lejos){return uLluv>.01&&lejos<20.?(agGota(p*4.1)+agGota(p*2.9+7.7)+.8*agGota(p*6.3+3.3))*.34*uLluv*uAguaK.y*(1.-smoothstep(6.,20.,lejos)):vec2(0.);}
+`,AGUA_GL=AGUA_GOTA+`varying vec2 vAgua;uniform vec4 uOnda[12];
+vec2 agOndas(float lejos){vec2 s=agLluvia(vAgua,lejos);
 for(int i=0;i<12;i++){vec4 o=uOnda[i];if(o.w<=0.)continue;vec2 d=vAgua-o.xy;float r=length(d),w=r-o.z*.8;s+=d/max(r,.02)*sin(w*40.)*exp(-w*w*(60./(1.+o.z*2.)))*exp(-o.z*1.8)*o.w*.5*uAguaK.x;}
 return s*(1.-smoothstep(25.,45.,lejos));}
 `;
+const aguaUniformes=s=>{const K=CONFIG.ambiente.charcos;Object.assign(s.uniforms,{uLluv:AGUA.lluvia,uAguaT:WIND_U.uTime,uAguaK:{value:new THREE.Vector2(K.ondas,K.lluvia)}});};
 function aguaSombrea(m){
-  m.onBeforeCompile=s=>{const K=CONFIG.ambiente.charcos;Object.assign(s.uniforms,{uOnda:AGUA.ondas,uLluv:AGUA.lluvia,uAguaT:WIND_U.uTime,uAguaK:{value:new THREE.Vector2(K.ondas,K.lluvia)}});
+  // en el alfa de la escena queda cuánta agua hay (reflejo.js)
+  Object.assign(m,{blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
+  m.onBeforeCompile=s=>{aguaUniformes(s);s.uniforms.uOnda=AGUA.ondas;
     s.vertexShader="varying vec2 vAgua;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvAgua=(modelMatrix*vec4(position,1.)).xz;");
     s.fragmentShader=AGUA_GL+s.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n{vec2 agS=agOndas(length(vViewPosition));normal=normalize(normal+(viewMatrix*vec4(agS.x,0.,agS.y,0.)).xyz);}");};
   return m;
