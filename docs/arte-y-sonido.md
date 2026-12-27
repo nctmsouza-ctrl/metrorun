@@ -129,4 +129,9 @@ Mira lo que hiciste con capturas del mapa que se juega. La última palabra la ti
 - **Cosas repetidas** (`repetidosArma`, fachadas.js): una malla por material para muebles y basura de la calle. Su material va aparte del de las mallas sueltas (`loteMaterial`).
 - **Ventanas que no se abren** (`GFAKE`, arquitectura.js): cortinas, persianas, cartón, polvo y piedrazos por hoja. La semilla se redondea antes de usarla: interpolada, llena el vidrio de puntos.
 - **Vereda** (`VR_GL_BAL`): parches de cemento, pastelones que faltan y juntas rellenas.
+- **Vitrinas** (`vitrinas.js`): `vidrioViejo` ensucia el vidrio y `aficPone` pega afiches impresos de una lámina de ocho, sin marcas.
+- **Muros** (`edificios-fotos.js`): juntas cada 3,1 x 2,9 m en estuco y 1,22 x 2,44 m en hormigón, y halo alrededor de lo descascarado.
+- **Apoyar cosas en la calle:** `comSuelo` da el alto justo en el punto. `qBoxes` trae el cuadro entero: hay que mirar los bordes de cada caja.
+- **alphaMap con normalMap:** el three empaquetado usa una sola escala de UV por material; mezclarlas rompe la silueta (así salían los charcos rectangulares).
+- Las escenas de calle también esquivan `CALLE_LUGARES`, donde aparece la gente de los eventos.
 - **Remates** (`remates.js`): tapa de muro, zócalo con mugre, pilares y cadenas. Los lugares salen de `tools/remates-lugares.js`; repetir si cambian edificios.
