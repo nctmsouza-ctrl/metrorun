@@ -9,7 +9,7 @@
 #backpack h2{flex:1;margin:0;font:700 3.8em/1 var(--letrero);text-shadow:var(--halo)}
 #backpack h3{margin:0;font:700 1.9em/1.1 var(--letrero)}
 /* con la mochila abierta quedan la vida y el aire; lo demás del HUD se va */
-#stage:has(>#backpack:not([hidden]))>:is(#skills,#arma,#mm,#mmLugar,#redInfo,#radio,#rubenHolo,#recogido,#avanzada,.votoSala,#estanque,#salida,#placa){visibility:hidden}
+#stage:has(>#backpack:not([hidden]))>:is(#skills,#arma,#mm,#mmLugar,#redInfo,#radio,#rubenHolo,#recogido,#avanzada,.votoSala,#estanque,#salida,#triunfo,#placa){visibility:hidden}
 #stage:has(>#backpack:not([hidden]))>:is(#uf,#aire,#infec){z-index:36}
 #stage:has(>#backpack:not([hidden]))>#infec{left:19em;bottom:7em}
 /* botones: la tecla en su estación y lo que hace */
