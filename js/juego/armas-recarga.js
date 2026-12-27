@@ -31,17 +31,17 @@ function recVista(dt){
   if(RV.mano>0.4)for(const K of [CUERPO,fpBrazos.K])if(K)recMano(K,RV);
   recCaen(dt);
 }
-const recMano=(K,RV)=>MANOS.pide(K,-1,RV.pal>0.05?RV.pal>0.7?"pinza":"abierta":RV.gol>0.3?"palma":RV.toma?.bala?"pinza":RV.sola||RV.toma&&RV.mano<0.75?"abierta":RV.toma&&_recDedos(K,RV)||"rollo",Math.min(1,RV.mano*1.2));
+const recMano=(K,RV)=>MANOS.pide(K,-1,RV.pal>0.05?RV.pal>0.7?"bala":"abierta":RV.gol>0.3?"palma":RV.toma?.bala?"bala":RV.sola||RV.toma&&RV.mano<0.75?"abierta":RV.toma&&_recDedos(K,RV)||"rollo",Math.min(1,RV.mano*1.2));
 /* cómo toma la mano el cargador de cada arma: la palma contra su costado y los dedos por delante, medido en la pieza misma. En el arma: p, q: la barra de la mano y su giro ·
    b, qb: con la palma por debajo, para el golpe que lo asegura · forma: la caja donde se cierran los dedos (tocaDedos). REC_DEDOS: hacia dónde van los dedos y hacia dónde mira la palma */
 const REC_DEDOS={otra:[[0.35,-0.25,-1],[1,0.1,0.35]],pistol:[[0.45,-0.1,-1],[1,0.25,0.45]]},_recTomas={};
 /* balas y cartuchos: van entre las yemas del pulgar y el índice, y son las yemas las que llegan a la boca de carga. boca: dónde entra · d, n: como REC_DEDOS */
 const REC_BOCA={bombeo:{boca:[0,-0.012,-0.1],d:[0.35,0.3,-1],n:[-0.35,-1,0]},revolver:{boca:[-0.052,0.05,0.012],d:[0.25,-0.1,-1],n:[-1,0.35,0]},cerrojo:{boca:[0,0.07,-0.02],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[-0.022,0.09,-0.012],d:[0.8,-0.2,-0.6],n:[-1,-0.2,0]}},
   ballesta:{boca:[0,0.054,-0.1],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[0,0.054,-0.1],d:[0.7,0.35,-0.6],n:[-0.6,1,0]}}}; // la cuerda, y después el virote en su canal (RV.z los recorre). // fp: en primera persona, para que el brazo entre por abajo
-// punto entre las yemas con la postura P.pinza, en la muñeca izquierda
+// punto entre las yemas con la postura P.bala, en la muñeca izquierda
 function _recYemas(K){
   if(K.yemas)return K.yemas;const L=manoHuesos(K);if(!L)return null;
-  const G=Math.PI/180,o=MANOS.P.pinza,q=new THREE.Quaternion(),r=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0),v=new THREE.Vector3(),S=new THREE.Vector3();
+  const G=Math.PI/180,o=MANOS.P.bala,q=new THREE.Quaternion(),r=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0),v=new THREE.Vector3(),S=new THREE.Vector3();
   for(const f of [0,1]){const p=new THREE.Vector3().copy(L.pos[f*4]),j=1+f*4;q.setFromAxisAngle(X,o[j]*G);
     for(let k=0;k<3;k++){q.multiply(r.setFromAxisAngle(L.eje[f*3+k],o[j+1+k]*G));p.add(v.copy(L.pos[f*4+k+1]).applyQuaternion(q));}S.add(p);}
   return K.yemas=S.multiplyScalar(0.5);
@@ -101,7 +101,7 @@ function recEstado(RV,dt,id,a,r,voc,desde,K){
     const em=REC_EMPUJA[id]||0,h=em?0.05:0; // el cartucho se arrima a la boca y el pulgar lo empuja hacia adelante
     RV.baja=uno?1-_tram(t,M-0.17-h/2,0.17-h/2)+_tram(t,M+0.03+h,D-M-0.03-h):_tram(t,S,0.2)*(1-_tram(t,M-0.2,0.2));
     RV.trae=t<M+h&&t>(uno?0.02:(S+M)/2); // sube con la munición nueva en la mano
-    if(em)RV.z=em*(0.5-1.5*_tram(t,M-h,h*2));RV.entra=id==="cerrojo"?_tram(t,M-h,h*2):0; // la del cerrojo cae de los dedos a la recámara
+    if(em)RV.z=em*(0.5-1.5*_tram(t,M-h,h*2));if(id==="cerrojo"){RV.entra=_tram(t,M-h,h*2);const u=(t-M+0.01)/0.15;RV.palma=u>0&&u<1?0.24*Math.sin(Math.PI*u):0;}else RV.entra=0; // la del cerrojo cae de los dedos a la recámara y la mano baja a empujarla
     if(id==="ballesta"){RV.cuerda=_tram(t,0.2,0.95);RV.virote=t>=M;RV.z=t<S+0.1?lerp(-0.145,0.025,RV.cuerda)*(1-_tram(t,S-0.1,0.2)):0;RV.z-=VIR_TOMA*_tram(t,S,0.2);} // tira de la cuerda, y vuelve con el virote tomado por el medio
     if(P[2]&&!r.conBala&&t>=C)RV.cierra=_vaiven(t-C,clamp(D-C-0.06,0.17,0.28)); // más lento se alcanza a leer
   }else{RV.cuerda=0;RV.virote=false;RV.palma=0;}

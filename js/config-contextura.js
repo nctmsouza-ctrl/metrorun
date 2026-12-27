@@ -1,9 +1,19 @@
 /* Metrorunners · js/config-contextura.js — la contextura de cada persona de CONFIG.gente: su silueta. Se aplica al cargar el cuerpo (js/juego/contextura.js), sin volver a hornear el modelo.
-   Orden: alto (1 = el mismo de los jugadores) · hombros (cm que sale cada uno) · pecho · cintura · cadera (veces el ancho) · panza (cm hacia adelante) · brazos · piernas (veces el grosor) · encorva (rad).
+   Orden: alto (1 = el mismo de los jugadores) · hombros (cm que sale cada uno) · pecho · cintura · cadera (veces el ancho) · panza (cm hacia adelante) · brazos · piernas (veces el grosor) · encorva (rad) · busto (cm hacia adelante; negativo, lo aplana: la gente chica) · cae: cm que le bajan los hombros hacia afuera (0: la espalda cuadrada de los jugadores) · fino: cuánto se angosta el antebrazo hacia la muñeca (los que van arremangados).
    Script clásico: va después de config-gente.js. Se carga también en Node: el alto mueve la zona de la cabeza al disparar (js/juego/humanos.js). */
 "use strict";
 CONFIG.contextura=Object.fromEntries(Object.entries({
   // runners
+  eladio:  [0.96, 0.0,0.95,1.02,0.96, 1,0.86,0.86,0.16,0,3.2],
+  norma:   [0.91,-0.8,1.04,1.18,1.18, 5,0.92,1.06,0.05,0,2.6],
+  sonia:   [0.93, 0.0,1.02,1.04,1.12, 1,1.00,1.04,0.02,0,2.6,0.36],
+  moises:  [1.02, 0.5,0.98,1.06,1.00, 3,0.92,0.94,0.10,0,2.6,0.34],
+  herminia:[0.86,-1.0,1.02,1.14,1.16, 3,0.92,0.95,0.22,0,3.4],
+  cristian:[1.02, 0.0,0.93,0.94,0.94, 0,0.88,0.94,0.05,0,2.4],
+  renata:  [0.86,-3.0,0.84,0.94,0.86, 0,0.74,0.84,0,-1.2,3],
+  isidora: [0.76,-3.6,0.84,1.04,0.88, 0.4,0.72,0.86,0,-2.2,3.2],
+  amaro:   [0.70,-3.8,0.86,1.08,0.90, 0.8,0.74,0.88,0,-2.4,3.2],
+  julieta: [0.62,-4.2,0.88,1.18,0.96, 1.6,0.78,0.95,0,-2.6,3.2],
   elisa:   [1.00, 0.0,1.00,0.94,1.02, 0,1.00,1.05,0],     // atlética
   manuel:  [0.95, 3.5,1.14,1.29,1.11, 7,1.26,1.12,0.02],  // bajo, ancho y con guata
   marin:   [1.07, 2.5,1.04,1.01,0.96, 0,1.00,0.94,0.02],  // alto y seco
@@ -50,4 +60,4 @@ CONFIG.contextura=Object.fromEntries(Object.entries({
   deyanira: [1.02, 1.5,1.05,0.96,1.16, 0,1.08,1.20,0],
   franco:   [1.00, 0.0,0.92,0.96,0.94, 0,0.88,1.00,0],
   ruth:     [0.90, 0.5,1.10,1.20,1.20, 6,1.08,1.10,0.07]
-}).map(([id,[alto,hom,pecho,cint,cad,panza,bra,pier,encorva]])=>[id,{alto,hom:hom/100,pecho,cint,cad,panza:panza/100,bra,pier,encorva,cab:Math.pow(alto,-0.7)}]));
+}).map(([id,[alto,hom,pecho,cint,cad,panza,bra,pier,encorva,busto=0,cae=0,fino=0]])=>[id,{alto,hom:hom/100,pecho,cint,cad,panza:panza/100,bra,pier,encorva,busto:busto/100,cae:cae/100,fino,cab:Math.pow(alto,-0.7)}]));

@@ -3,7 +3,7 @@
    (nunca simRnd) para no alterar la simulación compartida en red. */
 "use strict";
 const FXT = (function () {
-  if (SIN_DIBUJO) return { tiro() {}, chispa() {}, humo() {}, upd() {}, alumbra() {} };
+  if (SIN_DIBUJO) return { tiro() {}, chispa() {}, humo() {}, upd() {}, alumbra() {}, relampago() {} };
   // llamarada: dos planos cruzados a lo largo del cañón
   const gl = new THREE.PlaneGeometry(0.34, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.42), gl2 = gl.clone().rotateZ(Math.PI / 2);
   const mLl = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffd9a0, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
@@ -57,17 +57,26 @@ const FXT = (function () {
     if (!pocas || Math.random() < 0.3) humo(x, y + 0.05, z, [0, 0, 0], 0.6);
   }
   // la llamarada alumbra alrededor por un instante: toma prestada la luz cercana que menos se nota y la devuelve
-  let presta = null;
+  const presta = [];
+  function toma(p, alto, col, dist, cae, fuerza) {
+    const l = LP.slice(0, -1).filter(q => !presta.some(o => o.l === q.l)).reduce((a, b) => b.l.intensity < a.l.intensity ? b : a).l; presta.push({ l, a: { p: l.position.clone(), c: l.color.clone(), d: l.distance, y: l.decay } });
+    l.position.copy(p); l.position.y += alto; l.color.setHex(col); l.distance = dist; l.decay = cae; l.intensity = fuerza;
+  }
   function alumbra() {
-    if (presta) { const { l, a } = presta; l.position.copy(a.p); l.color.copy(a.c); l.distance = a.d; l.decay = a.y; presta = null; }
-    if (llamaT <= 0) return;
-    const l = LP.slice(0, -1).reduce((a, b) => b.l.intensity < a.l.intensity ? b : a).l; presta = { l, a: { p: l.position.clone(), c: l.color.clone(), d: l.distance, y: l.decay } };
-    l.position.copy(llama.position); l.position.y += 0.1; l.color.setHex(0xffb867); l.distance = 11; l.decay = 1.6; l.intensity = 1.35 * fuerzaL * llamaT / llamaD;
+    for (const { l, a } of presta) { l.position.copy(a.p); l.color.copy(a.c); l.distance = a.d; l.decay = a.y; } presta.length = 0;
+    if (llamaT > 0) toma(llama.position, 0.1, 0xffb867, 11, 1.6, 1.35 * fuerzaL * llamaT / llamaD);
+    if (relT > 0) toma(relS.position, 0.9, relS.material.color.getHex(), relK * 7, 1.1, relK * 1.25 * (relT / relD) ** 2 * (relT / relD > 0.45 && relT / relD < 0.62 ? 0.35 : 1)); // parpadea una vez
+  }
+  // un estallido de luz que no es de un arma (el rayo del Tendido, una luz que revienta): resplandor corto y el suelo encendido. k: metros
+  let relT = 0, relD = 1, relK = 1; const relS = glow(0xcfe4ff, 1, 1, 0); relS.visible = false; relS.renderOrder = 4; scene.add(relS);
+  function relampago(x, y, z, col, k, dura) {
+    if (efectosMudos) return; relS.position.set(x, y, z); relS.material.color.setHex(col); relK = k; relT = relD = dura; relS.visible = true; relS.scale.setScalar(k * 2.2); relS.material.opacity = 1;
   }
   let fuerzaL = 1;
   function upd(dt) {
     for (const h of humos) if (h.t > 0) h.s.material.color.copy(pLuz.value).multiplyScalar(0.86);
     if (espera && (espera.t -= dt) <= 0) { const e = espera; espera = null; if (AR.id === e.id && !efectosMudos) { const q = bocaArma(); const m = camera.getWorldDirection(_vd); vaina(CAL[e.a.mun], q.x, q.y, q.z, [m.x, m.y, m.z], e.id); } }
+    if (relT > 0) { relT -= dt; const q = Math.max(0, relT / relD); relS.material.opacity = q ** 1.6; relS.scale.setScalar(relK * (2.6 - 0.4 * q)); if (relT <= 0) relS.visible = false; }
     if (llamaT > 0) { llamaT -= dt; if (llamaT <= 0) llama.visible = false; else mLl.opacity = brillo * fogonBrilla(llamaT / llamaD); }
     for (const h of humos) if (h.t > 0) {
       h.t -= dt; const f = 1 - h.t / h.d, s = h.s;
@@ -87,5 +96,5 @@ const FXT = (function () {
     }
     vM.instanceMatrix.needsUpdate = true;
   }
-  return { tiro, chispa, humo, upd, alumbra };
+  return { tiro, chispa, humo, upd, alumbra, relampago };
 })();

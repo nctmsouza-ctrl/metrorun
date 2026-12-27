@@ -113,6 +113,7 @@ function redPasoMisiones(w,js,dt){
     }
     if(!w.duelo)sueloPaso(w.suelo||(w.suelo=sueloNuevo()),dt,js);
     if(!w.duelo&&!w.prueba)for(const e of datoPaso(w.suelo,w.alijo,js)){for(const j of js)if(sumarXP(j.prog,DAT_.xp))j.st.hp=hpMax(j.prog);m.ev.push(["ciclo",e]);} // a todos, estén donde estén
+    if(!w.duelo&&!w.prueba){vecDia(w.vec,dt,pesHora(),w.alijo,m.torre.enf);m.vec=w.vec.foto;} // la gente de PM-01 (vecinos.js)
     ev.torre.push(...avanzadaPaso(m.torre,dt,js));
     ev.estanque.push(...estanquePaso(m.estanque,dt,js,false));
     conAbre(m.conductor,m.filtro);
@@ -147,7 +148,7 @@ function redPasoMisiones(w,js,dt){
 function misionesFoto(m,alijo,bultos,hum){
   const t=m.torre,e=m.estanque;
   m.texto={
-    alijo:JSON.stringify(alijo),bultos:JSON.stringify(bultosFoto(bultos)),com:JSON.stringify(comFoto(hum)),
+    ...(m.vec?{vec:m.vec}:null),alijo:JSON.stringify(alijo),bultos:JSON.stringify(bultosFoto(bultos)),com:JSON.stringify(comFoto(hum)),
     torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla,baja:t.accesos.map(c=>Math.round(c.baja*100)/100),tiran:ctnTiran(t),radio:t.radio,luz:t.luz,enf:t.enf,asc:t.asc,votos:[...t.votos],votoT:Math.ceil(t.votoT)}),
     estanque:JSON.stringify(eqFoto(e)),
     resc:JSON.stringify(rescFoto(m.resc)),

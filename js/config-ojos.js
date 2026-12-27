@@ -10,6 +10,7 @@ CONFIG.ojos={
   parpadeo:[2.6,6.2,0.17],mira:{cada:2.3,ati:0.62,tope:[0.42,0.22]},
   brillo:1.3, // reflejo pequeño que da vida al ojo: se apaga con la luz del lugar
   gente:{ // iris
+    eladio:"7d8a8c",norma:"3a2a1c",sonia:"24160f",moises:"2f1f15",herminia:"4a4038",cristian:"3a2a1c",renata:"2b1a12",isidora:"3a2618",amaro:"24160f",julieta:"4a3322",
     elisa:"4b3220",manuel:"3a2a1c",marin:"2c1a12",ariel:"3f4f3a",giuliano:"4a5a3f",segundo:"33241a",jacqueline:"4a3020",nahuel:"2b1a12",ivonne:"5a6a4a",boris:"4a4a44",abelina:"3a2a1c",
     rene:"3a2a1c",osvaldo:"4a4a3a",yasna:"3f2a1c",benjamin:"4f6a5a",gladys:"2f1f15",wilner:"1c110c",tito:"4a5a5f",marcela:"4a3a2a",cristobal:"2f1f15",hernan:"2f1f15",antonia:"4f6a6a",
     bastian:"4f6a6a",daniela:"3a2a1c",ximena:"2f1f15",maicol:"3a2a1c",lucho:"3a2a1c",yerko:"24160f",camila:"2b1a12",quispe:"24160f",soledad:"2f1f15",rodrigo:"4a5a4a",mireya:"3a2a1c",

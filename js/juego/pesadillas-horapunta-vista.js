@@ -7,7 +7,11 @@ PESP.horapunta={piel:{doble:false,grano:0.75,hondo:0.007,mojado:0.24,herida:0.7,
   grosor:{base:0.9,tr0:1.5,tr1:1.4,tr2:1.3,tr3:1.1,cr1:0.7,cr2:1,cab:0.7,hal:0.1,man:0.4,pu:0.4,pe:0.3,pa:0.3,pi:0.2,lu0:0.3,lu1:0.3,lu2:0.3,sh:0.7,el:0.55,wr:0.45,de:0.25,f:0.5,g:0.5}};
 for(const b of ["sh","el","wr","de","pu","pe","pa","pi"])for(const l of ["L","R"])PESP.horapunta.grosor[b+l]=PESP.horapunta.grosor[b];
 
+// los brazos eran blancos y a rayas: van apagados y amoratados, y se aclaran hacia la mano
+const HORA_BRAZO={sh:[0.72,0.68,0.72],el:[0.68,0.64,0.69],wr:[0.86,0.83,0.9],de:[1.05,1.03,1.1]},HORA_CUERPO=[0.8,0.83,0.9];
+function horaTinte(K){horaHombro();const T=K.tinte=new Float32Array(K.V.n*4).fill(1);K.V.nom.forEach((b,i)=>{if(!/^(pu|hal|lu)/.test(b))T.set(HORA_CUERPO,i*4);});for(const h in HORA_BRAZO)for(const l of "LR"){const i=K.V.idx[h+l];if(i!==undefined)T.set(HORA_BRAZO[h],i*4);}}
 PES_POSE.horapunta=(e,a,m,g0,t,u,k,f)=>{
+  if(e.zm.K&&!e.zm.K.tinte)horaTinte(e.zm.K);
   let cae=0,lad=0;const g=(b,x=0,y=0,z=0)=>{if(b[0]==="t"||b[0]==="c"){cae+=x;lad+=z;}g0(b,x,y,z);}; // cuánto se inclina la cabeza: el pelo, que pesa, cuelga igual
   const C=PES_T.horapunta,tr=["tr0","tr1","tr2","tr3"],dobla=(v,w=v)=>{for(const b of tr)g(b,v);g("cr1",w);g("cr2",w);},tiemble=v=>{m.o[0]+=Math.sin(t*47)*v;g("tr2",0,0,Math.sin(t*39)*v*0.5);};
   // en reposo: marea lenta, la gente que se asoma y braceos sueltos
@@ -37,17 +41,33 @@ PES_POSE.horapunta=(e,a,m,g0,t,u,k,f)=>{
     case"despierta":{const q=_ps(u/0.9),w=_ps((u-C.despierta*0.45)/0.2),z=1-_ps((u-C.despierta+0.5)/0.5);dobla((0.14*q-0.2*w)*z,0.15*q*z);cab((0.6*q-0.35*w)*z,0,Math.sin(t*31)*0.04*w*z);bo((0.2*q+0.55*w)*z);tiemble(0.07*w*z);g("hal",0,0,Math.sin(t*23)*0.05*w*z);L=[z,-5.8,4+5*q-2*w,-1.5*w];R=[z,5.8,4+5*q-2*w,-1.5*w];for(let i=0;i<10;i++)g("g"+i,Math.sin(t*27+i)*0.4*w);m.rap=16;break;}
     case"sacude":{const q=_ps(u/C.sacude),w=1-_ps((u-C.sacude-0.1)/0.4);tr.forEach((b,i)=>g(b,0,Math.sin(t*(9+q*12)-i)*0.1*q*w,Math.sin(t*(11+q*12)-i*0.8)*0.08*q*w));for(let i=0;i<10;i++)g("g"+i,Math.sin(t*30+i)*0.4*q);L=[q,-5,6,-1];R=[q,5,6,-1];m.rap=24;break;}
   }
+  // le rompieron una luz: se echa atrás gritando con los brazos abiertos, después se dobla y se agarra la cara con las dos manos. Las luces que quedan no se tapan
+  if(m.dol&&(a.acc==="resaca"||a.acc==="despierta")){const d=performance.now()/1000-m.dol.t,s=m.dol.s;if(d>2.6||d<0)m.dol=null;else{
+    const w=_ps(d/0.13)*(1-_ps((d-0.42)/0.4)),z=_ps((d-0.45)/0.4)*(1-_ps((d-1.9)/0.7)),v=Math.max(w,z),r=Math.sin(t*31)*0.05;
+    for(const b of tr)g(b,0.1*w-0.02*z,s*0.09*w,-s*0.09*w+s*0.03*z);g("cr1",0.2*w-0.12*z);cab(0.6*w+0.06*z+r*w,s*0.35*w+r*z,-s*0.25*w);bo(0.75*w+0.5*z);g("hal",0,0,(r*3)*v);
+    m.o[2]+=1.1*w+0.3*z;m.o[1]+=1.3*w-0.2*z;tiemble(0.09*v);for(let i=0;i<10;i++)g("g"+i,Math.sin(t*27+i)*0.4*v);m.rap=24;
+    const X=(i,l)=>{const A=i?R:L,ab=[l*(6.4+(l===s?1:0)),8.2+(l===s?1.4:0),0.4],ca=[l*1.2-0.2,8.3,-3.9];return [Math.max(A[0],v),...[0,1,2].map(k=>lerp(lerp(A[k+1],ab[k],w),ca[k],z))];};L=X(0,-1);R=X(1,1);}}
   for(const l of ["L","R"]){g0("pe"+l,-cae*0.55,0,-lad*0.4);g0("pa"+l,-cae*0.3,0,-lad*0.3);}
   m.man[0]=L;m.man[1]=R;PESV.L.horapunta?.piel?.mueve(e,Math.sin(t*0.9));
 };
 PES_FORMA.horapunta=(a,m,h,c,e)=>{
-  if(!m.bri)m.bri=[0,1,2].map(i=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:horaHalo(),color:0xffd394,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.3}));s.position.z=-0.25;h["lu"+i].add(s);return s;});
+  if(!m.bri)m.bri=[0,1,2].map(i=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:horaHalo(),color:0xffd394,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.3}));s.position.z=-0.45;horaPega(e,m,h,i).add(s);return s;});
   const ab=HOR_ABRE.includes(a.acc),t=performance.now()/1000;m.bk=(m.bk||0)+((ab?1:0.12)-(m.bk||0))*c;const roja=horFuria(a);
-  for(let i=0;i<3;i++){const v=!!(a.x[1]&1<<i),o=h["lu"+i];if(!v&&o.scale.x>0.5&&m.yaL)horaRompe(e,o);o.scale.setScalar(v?1:0.001);m.bri[i].material.opacity=m.bk*(0.85+0.15*Math.sin(t*23+i*5)*Math.sin(t*3.1+i));m.bri[i].scale.setScalar(1.2+2*m.bk);m.bri[i].material.color.setHex(roja?0xff8a5a:0xffd394);}m.yaL=1;
+  for(let i=0;i<3;i++){const v=!!(a.x[1]&1<<i),o=h["lu"+i];if(!v&&o.scale.x>0.5&&m.yaL)horaRompe(e,o,i);if(m.roto&&m.roto[i])m.roto[i].visible=!v;o.scale.setScalar(v?1:0.001);m.bri[i].visible=v;m.bri[i].material.opacity=m.bk*(0.85+0.15*Math.sin(t*23+i*5)*Math.sin(t*3.1+i));m.bri[i].scale.setScalar(1.3+1.7*m.bk);m.bri[i].material.color.setHex(roja?0xff8a5a:0xffd394);}m.yaL=1;
 };
 let _hoH=null;const horaHalo=()=>{if(_hoH)return _hoH;const c=mkCanvas(64,64),x=c.getContext("2d"),d=x.createRadialGradient(32,32,1,32,32,31);d.addColorStop(0,"rgba(255,255,255,1)");d.addColorStop(0.25,"rgba(255,255,255,.4)");d.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=d;x.fillRect(0,0,64,64);return _hoH=new THREE.CanvasTexture(c);};
-const _hoV=new THREE.Vector3();
-function horaRompe(e,o){o.updateWorldMatrix(true,false);_hoV.setFromMatrixPosition(o.matrixWorld);puff(_hoV.x,_hoV.y,_hoV.z,40,0xffd9a0,7,3,9,0.7);puff(_hoV.x,_hoV.y,_hoV.z,20,0x9fb0b4,5,3,11,1);pesOye(e,"luzrota",1.6);st.shake=Math.max(st.shake||0,0.35);}
+const _hoV=new THREE.Vector3(),_hoD=new THREE.Vector3();
+// el cuerpo se dibuja en lote y sus huesos no están en la escena: lo que se les cuelga no se veía. Esto sí está, y sigue a la luz i (pesPegados, pesadillas-vista.js)
+function horaPega(e,m,h,i){const L=m.pega||(m.pega=[]);if(!L[i]){const g=L[i]=new THREE.Group();g.matrixAutoUpdate=false;g.visible=false;scene.add(g);PESV.pegados.push({e,g,b:h["lu"+i]});}return L[i];}
+// lo que queda de la luz: un hueco negro con el vidrio en puntas por el borde
+let _hoR=null;function horaHueco(e,o,i){
+  const m=e.zm,L=m.roto||(m.roto=[]);if(L[i])return;
+  if(!_hoR){const X=[],C=[],p=(a,r,z,c)=>{X.push(Math.cos(a)*r,Math.sin(a)*r,z);C.push(...c);},ne=[0.012,0.011,0.01],vi=[0.42,0.44,0.4],n=17;
+    for(let k=0;k<n;k++){const a=k/n*6.283,b=(k+1)/n*6.283,h=(a+b)/2+Math.sin(k*7.3)*0.12,d=0.13+0.16*Math.abs(Math.sin(k*3.7));p(0,0,0,ne);p(a,0.43,0,ne);p(b,0.43,0,ne);if(k%4!==2){p(a,0.43,-0.05,vi);p(b,0.43,-0.05,vi);p(h,0.43-d,-0.09,vi);}}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(X,3));g.setAttribute("color",new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();_hoR=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));}
+  const q=L[i]=_hoR.clone();q.position.z=-0.12;horaPega(e,m,m.K.h,i).add(q);
+}
+function horaRompe(e,o,i=0){horaHueco(e,o,i);e.zm.dol={t:performance.now()/1000,s:i===1?1:-1};o.updateWorldMatrix(true,false);_hoV.setFromMatrixPosition(o.matrixWorld);puff(_hoV.x,_hoV.y,_hoV.z,40,0xffd9a0,7,3,9,0.7);puff(_hoV.x,_hoV.y,_hoV.z,20,0x9fb0b4,5,3,11,1);_hoD.set(camera.position.x-_hoV.x,0,camera.position.z-_hoV.z).normalize();FXT.relampago(_hoV.x+_hoD.x,_hoV.y,_hoV.z+_hoD.z,0xffdca8,4,0.32);GOLPE.pedazos(_hoV,_hoD,26,0.17,2);pesOye(e,"luzrota",1.6);st.shake=Math.max(st.shake||0,0.35);}
 
 /* ---- lo que hace el suelo ---- la luz de su frente que se cuela por el hueco cuando la ola se abre, la cresta de las palmas y lo que tiembla donde va a caer la mano (avisos-piso.js) ---- */
 const HMA={luz:null};
