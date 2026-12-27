@@ -26,7 +26,7 @@ CONFIG.volver={
   // el letrero sobre el portón (js/juego/letrero-vista.js): centro [x, y, z] · plancha [ancho, alto] · alto de las letras · m entre ampolletas · cuáles están quemadas · brillo · resplandor · cuánto entibia el portón · ladeo · dónde van las patas · suelo: [x, z, radio, fuerza]
   letrero:{sitio:[67.9,1.3,-58.1],mide:[3,1.06],alto:0.71,paso:0.1,quemadas:[9,31,47],fuerza:1.9,halo:0.42,entibia:1.5,ladeo:-0.014,pata:1.05,suelo:[68.1,-54.6,4.2,0.9]},
   // señas de vida en la escalera (js/juego/patio-vista.js): cordeles con ropa [dónde del cordel, forma, ancho, alto, color, franja] · cuánto se mece · la lona que la tapa: m sobre el cordel, fondo, cuánto se vence · luz al fondo [x, z, radio, fuerza] · la estufa: pie del cañón, alto, y su humo
-  patio:{mece:0.09,lona:{alto:0.42,fondo:1.05,cae:0.2},fondo:[64.9,-76.6,3.4,1.8],cordeles:[
+  patio:{mece:0.09,lona:{alto:0.42,fondo:1.5,cae:0.2},fondo:[64.9,-76.6,3.4,1.8],cordeles:[
       {de:[65.32,0.02,-62.3],a:[68.72,0.1,-61.6],cae:0.12,ropa:[[0.2,"polera",0.62,0.62,"#7c4a3a"],[0.44,"pano",0.5,0.78,"#a89a78","#6b4438"],[0.63,"pantalon",0.4,0.86,"#3e4a5a"],[0.8,"polera",0.46,0.46,"#b08a42"]]},
       {de:[64.75,-0.1,-66.3],a:[67.75,0,-65.7],cae:0.14,ropa:[[0.26,"pano",0.86,0.95,"#5f6b52","#a5956c"],[0.6,"polera",0.6,0.64,"#8d8f8a"],[0.82,"pantalon",0.38,0.8,"#5a4636"]]}],
     estufa:{sitio:[63.7,1.5,-75.4],alto:2,nubes:16,dura:11,sube:7,abre:2.7,viento:2.2,fuerza:0.75}},

@@ -50,8 +50,8 @@ function patioLonaTex(){
 function patioLona(A,B,{alto,fondo,cae}){
   const largo=A.distanceTo(B),g=new THREE.PlaneGeometry(largo,fondo,26,8).rotateX(-Math.PI/2),p=g.attributes.position,a=azarDe(812),f=a()*6;
   for(let i=0;i<p.count;i++){const u=p.getX(i)/largo+0.5,v=p.getZ(i)/fondo;p.setY(i,-cae*4*u*(1-u)*(1-v*v*1.2)-0.14*v+Math.sin(u*21+v*4+f)*0.02+Math.sin(u*9-v*8)*0.03);}g.computeVertexNormals();
-  const T=patioLonaTex(),G=new THREE.Group(),m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:T,emissive:0xffffff,emissiveMap:T,emissiveIntensity:0.34,side:THREE.DoubleSide,roughness:0.6}));G.add(m);
-  for(const s of [-1,1])for(const v of [-1,1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.004,0.34,5),new THREE.MeshStandardMaterial({color:0x8d8468,roughness:1}));c.position.set(s*(largo/2+0.12),-0.07*v+0.05,v*fondo/2);c.rotation.z=-s*1.1;G.add(c);}
+  const T=patioLonaTex(),G=new THREE.Group(),m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:T,emissive:0xffffff,emissiveMap:T,emissiveIntensity:1.1,side:THREE.DoubleSide,roughness:0.6}));G.add(m);
+  for(const s of [-1,1])for(const v of [-1,1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.009,0.009,0.5,6),new THREE.MeshStandardMaterial({color:0x8d8468,roughness:1}));c.position.set(s*(largo/2+0.2),-0.07*v+0.09,v*fondo/2);c.rotation.z=-s*1.1;G.add(c);}
   G.position.copy(A).add(B).multiplyScalar(0.5);G.position.y+=alto;G.rotation.y=Math.atan2(-(B.z-A.z),B.x-A.x);return G;
 }
 function patioInstalar(){
