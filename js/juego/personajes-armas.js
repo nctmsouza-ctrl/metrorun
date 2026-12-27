@@ -31,13 +31,14 @@ const ARMAS3D=(()=>{
       .b(0,0.08,-0.1,0.014,0.03,0.018,F,0.003).b(0,0.08,0.01,0.014,0.03,0.018,F,0.003).s(0,0.108,-0.23,0.019,0.019,0.003,N.glass).b(0,-0.02,-0.06,0.03,0.04,0.07,F3,0.008);},
   };
   /* acero del taller nuevo: refleja el cielo de verdad. Y al apuntar la culata pasa pegada al ojo, más cerca que lo mínimo que dibuja la cámara (10 cm):
-     el fondo entre 4 y 25 cm se aprieta para que quepa, y así no se ve cortada ni hueca. Lo demás del mundo no cambia */
+     el fondo entre 4 y 25 cm se aprieta para que quepa, y así no se ve cortada ni hueca. Lo demás del mundo no cambia.
+     A 25 cm empalma sin quiebre con el fondo normal: con quiebre, la madera asomaba por encima de la venda de la escopeta */
   const yaTaller=new WeakSet(); // cada arma comparte su material: sin esto, cada vez que alguien la tomaba se le sumaba otra vez y la tarjeta lo preparaba de nuevo
   function delTaller(m){
     if(yaTaller.has(m))return;yaTaller.add(m);
     m.envMapIntensity=1.25;const antes=m.onBeforeCompile,llave=m.customProgramCacheKey;
     m.onBeforeCompile=function(s,r){antes.call(this,s,r);s.vertexShader=s.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
-  if(gl_Position.w>0.0&&gl_Position.w<0.25&&projectionMatrix[3][3]==0.0){float cd=max(0.1+(gl_Position.w-0.04)*0.7143,0.001);gl_Position.z=(projectionMatrix[3][2]-projectionMatrix[2][2]*cd)/cd*gl_Position.w;}`);};
+  if(gl_Position.w>0.0&&gl_Position.w<0.25&&projectionMatrix[3][3]==0.0){float s=1.0/gl_Position.w-4.0,b=projectionMatrix[3][2],z0=b*4.0-projectionMatrix[2][2];gl_Position.z=(z0+b*s/(1.0+s*(-21.0*b/(1.0+z0)-1.0)/21.0))*gl_Position.w;}`);};
     m.customProgramCacheKey=function(){return llave.call(this)+"|taller";};
   }
   /* cómo se lleva cada arma: dos = con las dos manos · boca: punta del cañón · fp: lugar en la vista en primera persona ·
