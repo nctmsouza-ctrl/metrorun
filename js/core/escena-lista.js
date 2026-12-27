@@ -21,7 +21,8 @@ if(!SIN_DIBUJO){
     cam.updateWorldMatrix(true,false);F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),cam.coordinateSystem,cam.reversedDepth);
     const L=ESL.corta,B=ESL.sombra;L.length=B.length=0;
     for(const o of ESL.resto){
-      if(o.children.length||o.matrixWorldNeedsUpdate||!o.isMesh&&!o.isSprite||o.visible&&o.matrixAutoUpdate)o.updateMatrixWorld(); // lo escondido no recalcula su lugar: al mostrarse se calcula ese mismo cuadro}
+      if(o.children.length||o.matrixWorldNeedsUpdate||!o.isMesh&&!o.isSprite||o.visible&&o.matrixAutoUpdate)o.updateMatrixWorld(); // lo escondido no recalcula su lugar: al mostrarse se calcula ese mismo cuadro
+    }
     for(const o of ESL.resto)if(o.visible){L.push(o);B.push(o);} // después: al recalcular su lugar, unas piezas prenden y apagan a otras (tvVer)
     for(const o of ESL.quietas){
       if(o.matrixWorldNeedsUpdate||o.matrixAutoUpdate||o.children.length){ESL.vale=false;o.updateMatrixWorld();if(o.visible){L.push(o);B.push(o);}continue;} // la movieron o le colgaron algo: deja de ser quieta
