@@ -41,6 +41,11 @@ function pcPapel(c,w,h,col="#d9cfb4"){
 const pcLetra=(c,t,x,y,n,col="#2a241c",f="'Segoe Print','Bradley Hand','Comic Sans MS',cursive",w)=>{c.font=n+"px "+f;c.fillStyle=col;c.fillText(t,x,y,w);};
 const PC_IMP="'Arial Narrow',Bahnschrift,Arial,sans-serif";
 
+let _pcTela=null,_pcTorneado=null;
+// la tela del vestido: lunares claros y pliegues suaves
+const pcTela=()=>_pcTela||(_pcTela=pcCara(512,512,(c,w,h)=>{c.fillStyle="#6b2f3a";c.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=(y/16%2)*16;x<w;x+=32){c.fillStyle="rgba(232,205,196,.55)";c.beginPath();c.arc(x+3,y+3,2.6,0,6.3);c.fill();}for(let i=0;i<9;i++){const q=c.createLinearGradient(i*57,0,i*57+34,0);q.addColorStop(0,"rgba(30,8,14,0)");q.addColorStop(0.5,`rgba(30,8,14,${0.1+i%3*0.06})`);q.addColorStop(1,"rgba(30,8,14,0)");c.fillStyle=q;c.fillRect(i*57,0,34,h);}},{roughness:0.97,side:THREE.DoubleSide}));
+// un barrote torneado, de un metro: se achica al largo que toque
+const pcTorneado=()=>_pcTorneado||(_pcTorneado=new THREE.LatheGeometry([[0,-0.5],[0.01,-0.5],[0.0105,-0.42],[0.0165,-0.405],[0.0165,-0.385],[0.0105,-0.37],[0.0125,-0.28],[0.0165,-0.1],[0.0165,0.1],[0.0125,0.28],[0.0105,0.37],[0.0165,0.385],[0.0165,0.405],[0.0105,0.42],[0.01,0.5],[0,0.5]].map(p=>new THREE.Vector2(...p)),14));
 const PEND_COSA={
   rondas(g){ // libro de tapa dura, abierto en la última hoja
     const tapa=pcMat(0x24382f,0.7),hoja=pcMat(0xb9ad8c,0.95);
@@ -62,7 +67,7 @@ const PEND_COSA={
     pcCaja(g,0.11,0.016,0.028,0,0.012,-0.148,pcMat(0x9a9c98,0.35,0.8));
   },
   reloj(g){ // de pulsera, con la correa abierta
-    const cuero=pcMat(0x4a2f1f,0.75),oro=pcMat(0xa98a4c,0.32,0.85);
+    const cuero=pcMat(0x74452a,0.7),oro=pcMat(0xa98a4c,0.32,0.85);
     for(const s of [-1,1])for(let i=0;i<4;i++)pcCaja(g,0.02-i*0.0012,0.0035,0.021,0,0.004+(i===0?0.002:0)+Math.max(0,i-2)*0.003,s*(0.029+i*0.019),cuero,s*(i>1?-0.14:0));
     pcTubo(g,0.021,0.009,0,0.0065,0,oro,0,0,0,32);pcPlano(g,0.036,0.036,0,0.0113,0,(()=>{const m=pcCara(256,256,(c,w)=>{c.clearRect(0,0,w,w);c.fillStyle="#e9e2cd";c.beginPath();c.arc(128,128,126,0,6.3);c.fill();c.strokeStyle="#2b241b";for(let i=0;i<12;i++){const a=i*Math.PI/6;c.lineWidth=i%3?4:9;c.beginPath();c.moveTo(128+Math.cos(a)*98,128+Math.sin(a)*98);c.lineTo(128+Math.cos(a)*118,128+Math.sin(a)*118);c.stroke();}c.lineCap="round";for(const [a,l,n] of [[-2.2,58,11],[0.9,88,7]]){c.lineWidth=n;c.beginPath();c.moveTo(128,128);c.lineTo(128+Math.cos(a)*l,128+Math.sin(a)*l);c.stroke();}},{transparent:true,roughness:0.35});return m;})());
     pcCaja(g,0.024,0.005,0.012,0,0.007,-0.093,oro);g.scale.setScalar(1.6); // algo más grande que uno de verdad, para que se note sobre la mesa
@@ -77,27 +82,35 @@ const PEND_COSA={
     pcCaja(g,0.17,0.075,0.11,-0.13,0.09,0.11,pcCara(256,160,(q,w,h)=>{pcPapel(q,w,h,"#c9b48a");q.textAlign="center";pcLetra(q,"ARROZ",w/2,84,50,"#5a2a20",PC_IMP);pcLetra(q,"5 KG",w/2,126,28,"#3a3228",PC_IMP);}),0.05,0.1,0.04);
     pcPlano(g,0.13,0.08,0.13,0.15,D/2+0.008,pcCara(260,160,(q,w,h)=>{pcPapel(q,w,h);pcLetra(q,"40 porciones",18,60,34);pcLetra(q,"Jorge",22,112,30);q.strokeStyle="#7a2c22";q.lineWidth=5;q.beginPath();q.moveTo(16,104);q.lineTo(112,100);q.stroke();}),0,0,0.03);
   },
-  vestido(g){ // doblado, con el nombre prendido
-    const t=pcCara(256,256,(c,w,h)=>{c.fillStyle="#6b2f3a";c.fillRect(0,0,w,h);for(let y=0;y<h;y+=14)for(let x=(y/14%2)*9;x<w;x+=18){c.fillStyle="rgba(232,205,196,.5)";c.beginPath();c.arc(x,y,1.7,0,6.3);c.fill();}for(let i=0;i<8;i++){c.fillStyle=`rgba(30,8,14,${0.05+i%3*0.04})`;c.fillRect(i*34,0,10,h);}},{roughness:0.97});
-    const capa=(w,h,d,x,y,z,r)=>{const q=new THREE.CapsuleGeometry(h/2,w-h,4,10);q.rotateZ(Math.PI/2);q.scale(1,1,d/h);pcPone(g,q,t,x,y,z,0,r,0);};
-    capa(0.36,0.034,0.28,0,0.017,0,0);capa(0.35,0.03,0.265,0.004,0.046,0.002,0.02);capa(0.335,0.026,0.25,-0.004,0.072,0,-0.02);
-    pcCaja(g,0.375,0.006,0.012,0,0.045,0.137,pcMat(0xd8c8b0,0.9));pcCaja(g,0.09,0.004,0.12,0,0.0865,-0.07,pcMat(0xd8c8b0,0.9)); // el cuello
-    pcPlano(g,0.1,0.06,0.07,0.0868,0.06,pcCara(260,156,(c,w,h)=>{pcPapel(c,w,h,"#e4dcc4");pcLetra(c,"Sra. Olga",20,58,36);pcLetra(c,"SÁBADO · PAGADO",20,112,26,"#7a2c22",PC_IMP);}),-Math.PI/2,0,0.2);
+  vestido(g){ // doblado: la falda abajo y el cuerpo arriba, con su cuello, los botones, el cinturón y el nombre prendido
+    const t=pcTela(),b=pcMat(0xd8c8b0,0.92),capa=(w,h,d,y,z,r)=>{const q=new THREE.CapsuleGeometry(h/2,w-h,4,10);q.rotateZ(Math.PI/2);q.scale(1,1,d/h);pcPone(g,q,t,0,y,z,0,r,0);};
+    capa(0.34,0.03,0.33,0.015,0,0);capa(0.33,0.026,0.32,0.04,0.002,0.02);
+    const s=new THREE.Shape();s.moveTo(-0.115,-0.15);s.lineTo(0.115,-0.15);s.quadraticCurveTo(0.128,-0.04,0.145,0.05);s.quadraticCurveTo(0.17,0.09,0.165,0.13);s.quadraticCurveTo(0.12,0.158,0.055,0.17);s.quadraticCurveTo(0,0.1,-0.055,0.17);s.quadraticCurveTo(-0.12,0.158,-0.165,0.13);s.quadraticCurveTo(-0.17,0.09,-0.145,0.05);s.quadraticCurveTo(-0.128,-0.04,-0.115,-0.15);
+    const G=new THREE.ExtrudeGeometry(s,{depth:0.008,bevelEnabled:true,bevelSize:0.006,bevelThickness:0.007,bevelSegments:4,curveSegments:12}),P=G.attributes.position,U=G.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,P.getX(i)*2.6+0.5,P.getY(i)*2.6+0.5);pcPone(g,G,t,0,0.058,0,-Math.PI/2);
+    for(const k of [-1,1]){const c=new THREE.Shape();c.moveTo(0,0.092);c.quadraticCurveTo(k*0.045,0.115,k*0.062,0.176);c.lineTo(k*0.098,0.156);c.quadraticCurveTo(k*0.09,0.08,k*0.026,0.05);c.lineTo(0,0.092);pcPone(g,new THREE.ExtrudeGeometry(c,{depth:0.003,bevelEnabled:true,bevelSize:0.002,bevelThickness:0.002,bevelSegments:2}),b,0,0.0745,0,-Math.PI/2);
+      const m=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.15,0.05],[0.138,0.0],[0.125,-0.03],[0.118,-0.1]].map(([x,y])=>new THREE.Vector3(k*x,0.0725,-y))),14,0.0028,6);pcPone(g,m,t,0,0,0);}
+    for(let i=0;i<5;i++)pcTubo(g,0.0055,0.004,0,0.075,-0.03+i*0.032,b,0,0,0,14);pcCaja(g,0.246,0.006,0.02,0,0.0745,0.137,b);pcCaja(g,0.032,0.008,0.026,0.03,0.0765,0.137,pcMat(0xa98a4c,0.35,0.8));
+    pcPlano(g,0.085,0.052,0.07,0.0765,0.05,pcCara(260,156,(c,w,h)=>{pcPapel(c,w,h,"#e4dcc4");pcLetra(c,"Sra. Olga",20,58,36);pcLetra(c,"SÁBADO · PAGADO",20,112,26,"#7a2c22",PC_IMP);}),-Math.PI/2,0,0.2);
   },
   foto(g){pcPlano(g,0.3,0.205,0,0.006,0,pcFoto(),-Math.PI/2,0,0.12);pcCaja(g,0.3,0.003,0.205,0,0.003,0,pcMat(0xd9d2bf,0.9),0,0.12,0);},
   carta(g){
     pcCaja(g,0.225,0.005,0.115,0,0.003,0,pcMat(0xcdbf9d,0.92));
     pcPlano(g,0.222,0.112,0,0.0062,0,pcCara(440,222,(c,w,h)=>{pcPapel(c,w,h,"#d8ccac");c.strokeStyle="rgba(80,60,30,.35)";c.beginPath();c.moveTo(0,0);c.lineTo(w/2,96);c.lineTo(w,0);c.stroke();pcLetra(c,"Pensión, al sur oriente",44,136,27);pcLetra(c,"(sin número)",44,170,22);c.strokeStyle="#7a2c22";c.lineWidth=3;c.strokeRect(w-96,16,74,84);c.fillStyle="#58708a";c.fillRect(w-88,24,58,68);pcLetra(c,"I I I · volver mañana",190,206,20,"#7a2c22");c.lineWidth=2.5;c.beginPath();c.arc(w-110,72,34,0,6.3);c.stroke();}));
   },
-  caja(g){ // caja de ventas, abierta y casi vacía
-    const v=pcMat(0x8c3a2c,0.55,0.25),neg=pcMat(0x1c1f1e,0.7);
-    pcCaja(g,0.32,0.012,0.23,0,0.006,0,v);for(const s of [-1,1]){pcCaja(g,0.012,0.085,0.23,s*0.154,0.045,0,v);pcCaja(g,0.32,0.085,0.012,0,0.045,s*0.109,v);}
-    for(const x of [-0.075,0,0.075])pcCaja(g,0.006,0.05,0.12,x,0.035,-0.045,neg);pcCaja(g,0.296,0.05,0.006,0,0.035,0.018,neg);
-    pcCaja(g,0.32,0.016,0.23,0,0.145,-0.162,v,1.25);pcTubo(g,0.009,0.1,0,0.222,-0.225,pcMat(0xa9aba6,0.3,0.85),0,0,Math.PI/2);
-    for(let i=0;i<9;i++)pcTubo(g,0.011,0.0025,-0.11+(i%4)*0.071,0.014+(i>>2)*0.003,-0.05+(i%3)*0.02,pcMat(i%2?0xb0a46c:0x9b9d98,0.35,0.8),0.1*(i%3),0,0,16);
-    const f=new THREE.Group();pcFajo(f);f.position.set(-0.07,0.05,0.063);f.rotation.y=0.1;f.scale.setScalar(0.85);g.add(f);
-  g.scale.setScalar(1.25);},
-  barrotes(g){const m=pcMat(0xb08a58,0.75);for(let i=0;i<9;i++)pcTubo(g,0.0125,0.58,(i%3-1)*0.027+(i>5?0.012:0),0.014+(i/3|0)*0.025,(i%2)*0.012,m,Math.PI/2,(i%3-1)*0.02,0,12);for(const z of [-0.18,0.18])pcCaja(g,0.1,0.075,0.012,0.002,0.038,z,pcMat(0xcfc3a2,0.95));},
+  caja(g){ // caja de ventas de fierro, abierta y casi vacía: cantos gastados, chapa con su llave y la cuenta del último día pegada en la tapa
+    const v=pcMat(0x5c2a23,0.5,0.35),neg=pcMat(0x1c1f1e,0.7),a=pcMat(0x9a9c98,0.35,0.85),W=0.32,D=0.23,H=0.095;
+    pcCaja(g,W,0.012,D,0,0.006,0,v);for(const s of [-1,1]){pcCaja(g,0.01,H,D,s*(W/2-0.005),H/2,0,v);pcCaja(g,W,H,0.01,0,H/2,s*(D/2-0.005),v);
+      pcTubo(g,0.0045,D,s*(W/2-0.004),H,0,a,Math.PI/2,0,0,8);pcTubo(g,0.0045,W,0,H,s*(D/2-0.004),a,0,0,Math.PI/2,8);for(const q of [-1,1]){pcCaja(g,0.02,0.022,0.02,s*(W/2-0.008),0.012,q*(D/2-0.008),a);pcPone(g,new THREE.SphereGeometry(0.0055,8,6),a,s*(W/2-0.004),H,q*(D/2-0.004));}}
+    pcCaja(g,0.05,0.042,0.005,0,0.058,D/2+0.001,a);pcTubo(g,0.0085,0.007,0,0.06,D/2+0.004,pcMat(0xa98a4c,0.35,0.85),Math.PI/2);pcCaja(g,0.0025,0.005,0.026,0,0.06,D/2+0.018,a);pcPone(g,new THREE.TorusGeometry(0.0085,0.002,6,16),a,0,0.06,D/2+0.037,0,Math.PI/2,0);
+    for(const x of [-0.075,0,0.075])pcCaja(g,0.004,0.05,0.12,x,0.04,-0.045,neg);pcCaja(g,0.298,0.05,0.004,0,0.04,0.018,neg);pcCaja(g,0.298,0.003,0.205,0,0.0135,0,neg);
+    // la tapa, abierta hacia atrás
+    const T=new THREE.Group();T.position.set(0,H,-D/2);T.rotation.x=1.25;g.add(T);pcCaja(T,W,0.008,D,0,0.004,-D/2,v);for(const s of [-1,1]){pcCaja(T,0.008,0.024,D,s*(W/2-0.004),0.016,-D/2,v);pcTubo(T,0.004,D,s*(W/2-0.004),0.028,-D/2,a,Math.PI/2,0,0,8);pcTubo(g,0.0075,0.05,s*0.1,H,-D/2-0.003,a,0,0,Math.PI/2,12);}pcCaja(T,W,0.024,0.008,0,0.016,-D+0.004,v);pcTubo(T,0.004,W,0,0.028,-D+0.004,a,0,0,Math.PI/2,8);
+    pcPlano(T,0.15,0.11,-0.045,0.0092,-0.115,pcCara(300,220,(c,w,h)=>{pcPapel(c,w,h,"#ddd3b8");["lunes  38.500","martes  21.000","miérc.  9.900","jueves  0"].forEach((s,i)=>pcLetra(c,s,24,52+i*46,29,i>2?"#7a2c22":"#2a241c"));}),-Math.PI/2,0,0.05).castShadow=false;
+    for(let i=0;i<9;i++)pcTubo(g,0.011,0.0025,-0.11+(i%4)*0.071,0.0165+(i>>2)*0.003,-0.05+(i%3)*0.02,pcMat(i%2?0xb0a46c:0x9b9d98,0.35,0.8),0.1*(i%3),0,0,16);
+    const f=new THREE.Group();pcFajo(f);f.position.set(-0.07,0.05,0.063);f.rotation.y=0.1;f.scale.setScalar(0.85);g.add(f);g.scale.setScalar(1.15);},
+  barrotes(g){ // nueve, torneados, atados con pita
+    const m=pcMat(0xb98f5c,0.6),p=pcMat(0x8d7a58,0.95);for(let i=0;i<9;i++){const o=pcPone(g,pcTorneado(),m,(i%3-1)*0.036+(i>5?0.014:0),0.018+(i/3|0)*0.032,(i%2)*0.012,Math.PI/2,(i%3-1)*0.02,0);o.scale.y=0.46;}
+    for(const z of [-0.13,-0.122,0.14,0.148]){const o=pcPone(g,new THREE.TorusGeometry(0.058,0.0028,6,26),p,0.003,0.05,z,0,0,0);o.scale.y=0.88;}},
   grabadora(g){
     pcCaja(g,0.17,0.05,0.27,0,0.025,0,pcMat(0x2a2c2e,0.55,0.15));pcCaja(g,0.125,0.006,0.085,0,0.0515,-0.03,pcMat(0x101213,0.2,0.3));
     pcPlano(g,0.11,0.068,0,0.0552,-0.03,pcCara(330,204,(c,w,h)=>{c.fillStyle="#1a1c1d";c.fillRect(0,0,w,h);c.fillStyle="#cfc3a6";c.fillRect(24,16,w-48,104);pcLetra(c,"último capítulo",42,66,34);for(const x of [104,226]){c.fillStyle="#e6e0d0";c.beginPath();c.arc(x,140,25,0,6.3);c.fill();c.fillStyle="#1a1c1d";for(let i=0;i<6;i++){c.save();c.translate(x,140);c.rotate(i*1.047);c.fillRect(-3,8,6,13);c.restore();}}},{roughness:0.4}));
@@ -155,6 +168,6 @@ function pcCuna(g){
   for(const x of [-W/2,W/2]){for(const z of [-D/2,D/2])pcCaja(g,0.045,x<0?0.98:0.86,0.045,x,x<0?0.49:0.43,z,o);pcCaja(g,0.03,0.07,D-0.04,x,0.36,0,m);pcCaja(g,0.03,0.07,D-0.04,x,x<0?0.93:0.81,0,m);for(let i=0;i<4;i++)pcTubo(g,0.011,0.5,x,x<0?0.64:0.59,-0.17+i*0.113,m,0,0,0,10);}
   for(const z of [-D/2,D/2]){pcCaja(g,W-0.04,0.05,0.03,0,0.36,z,m);pcCaja(g,W-0.04,0.05,0.03,0,0.8,z,m);}
   pcCaja(g,W-0.04,0.02,D-0.04,0,0.375,0,o);pcCaja(g,W-0.1,0.07,D-0.08,0,0.42,0,pcMat(0xc4bda8,0.97));
-  for(const z of [-D/2,D/2])for(let i=0;i<9;i++)L.push(pcTubo(g,0.0125,0.42,-0.43+i*0.1075,0.58,z,pcMat(0xc29a66,0.68),0,0,0,12));
+  for(const z of [-D/2,D/2])for(let i=0;i<9;i++){const o=pcPone(g,pcTorneado(),pcMat(0xb98f5c,0.6),-0.43+i*0.1075,0.58,z);o.scale.y=0.42;L.push(o);}
   return L;
 }
