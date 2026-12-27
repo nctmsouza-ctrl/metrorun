@@ -49,10 +49,10 @@ void main(){vec3 p=vpos(vUv);vec4 q=antes*vec4(p,1.);vec2 v=(vUv-(q.xy/q.w*.5+.5
 const matFinal=new THREE.ShaderMaterial({uniforms:{
   tD:{value:null},rm:{value:new THREE.Vector2(1,1)},cf:{value:new THREE.Vector2(0.1,1000)},tV:{value:null},aire:{value:0},tR:{value:null},refl:{value:0},
   tAO:{value:null},ao:{value:0},film:{value:1},grainAmt:{value:0.038},grainPx:{value:1},
-  noche:{value:0},inf:{value:0},tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},cin:{value:0},gris:{value:0},ray:{value:0},
+  noche:{value:0},dia:{value:0},inf:{value:0},tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},cin:{value:0},gris:{value:0},ray:{value:0},
   res:{value:new THREE.Vector2(480,270)}
 },vertexShader:PV,
-  fragmentShader:THREE.LUZ_GLSL+SUBE_GLSL+`uniform sampler2D tS,tB1,tB2,tAO,tV,tR;uniform float aire,refl;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf,noche,cin,gris,ray;uniform vec2 res;varying vec2 vUv;
+  fragmentShader:THREE.LUZ_GLSL+SUBE_GLSL+`uniform sampler2D tS,tB1,tB2,tAO,tV,tR;uniform float aire,refl;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf,noche,dia,cin,gris,ray;uniform vec2 res;varying vec2 vUv;
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 // curva de cine (ACES de Narkowicz) sobre la luz en lineal; la escena llega en lineal y pasa a pantalla antes del tono
 vec3 cine(vec3 c){vec3 x=pow(c,vec3(2.2))*1.03;return pow(clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.),vec3(.4545));}
@@ -73,10 +73,10 @@ void main(){vec2 uv=vUv;vec3 c;
   vec3 c0=c/(1.+c*0.22)*1.12;                              // versión neutra (tono de película al 0%)
   float l=dot(c,vec3(.299,.587,.114));
   c=mix(vec3(l),c,0.76);                                   // color real y gastado, nada limpio
-  c*=mix(mix(vec3(0.97,0.95,0.91),vec3(0.87,0.95,1.06),noche),vec3(1.07,1.00,0.89),smoothstep(0.10,0.80,l)); // sombras de polvo (frías de noche), luces ámbar
+  c*=mix(mix(mix(vec3(0.97,0.95,0.91),vec3(0.93,0.97,1.03),dia),vec3(0.87,0.95,1.06),noche),mix(vec3(1.07,1.00,0.89),vec3(1.04,1.00,0.94),dia),smoothstep(0.10,0.80,l)); // sombras de polvo (frías a cielo abierto), luces ámbar
   c=mix(c/(1.+c*0.22)*1.12,cine(c),0.45);                  // lo muy claro se dobla como en película, sin cortarse
   c=c*c*(3.-2.*clamp(c,0.,1.))*0.30+c*0.70;                // curva en S de película: contraste sin quemar
-  c=c*0.94+mix(vec3(0.030,0.026,0.020),vec3(0.022,0.027,0.034),noche); // negros levantados: polvo de día, azul de noche
+  c=c*0.94+mix(mix(vec3(0.030,0.026,0.020),vec3(0.014,0.016,0.018),dia),vec3(0.022,0.027,0.034),noche); // negros levantados: polvo de día, azul de noche
   c=pow(c,vec3(0.97));
   c=mix(c0,c,film);
   if(cin>0.){float k=dot(c,vec3(.3,.59,.11)),fu=smoothstep(.12,.42,c.r-max(c.g,c.b)),ro=smoothstep(.05,.24,c.r-max(c.g,c.b));   // escena: la arena pierde el amarillo y queda fría; el rojo de las bengalas, no
@@ -188,6 +188,7 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   const cd=isMetro?0:CICLO.estado.dia*(1-CINE_FX.frio)*(1-ci); // de día el cielo es claro: que no florezca entero
   matBright.uniforms.thr.value=0.74+0.16*ci+0.14*cd;
   matFinal.uniforms.bloomStr.value=(0.42-0.22*ci)*(1-0.3*cd)*POSTFX.brillo/50; // menos que antes: ahora la escena guarda lo que pasa de blanco y los focos rinden más
+  matFinal.uniforms.dia.value=isMetro?0:CICLO.estado.dia*(1-ci)*(1-CINE_FX.on); // de día afuera el tono no tiñe de ocre
   matFinal.uniforms.noche.value=isMetro?0:Math.max(CICLO.estado.noche,CINE_FX.frio)*(1-ci);
   matFinal.uniforms.film.value=POSTFX.pelicula/100;
   matFinal.uniforms.grainAmt.value=0.038*POSTFX.grano/50;matFXAA.uniforms.grainAmt.value=0.024*POSTFX.grano/50;

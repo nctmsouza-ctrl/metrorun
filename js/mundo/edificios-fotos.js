@@ -14,13 +14,20 @@ function edfTextura(n,k,f){const q=n+"|"+k;edfImagen(n,im=>{let t=EDF_T[q];if(!t
 // óxido de foto (img/tex/edificios/oxido.jpg, tools/texturas/oxido.py): rojo, costra que se come la pintura; verde, picaduras; azul, grano del óxido. Rojo y verde van emparejados:
 // un valor sale tantas veces como cualquier otro, así "cuánto" es la parte del metal que queda comida
 const OXI={value:null},OXI_USA=new Set(["zinc","fierro","metal","baranda"]);
-function oxidoTex(){if(OXI.value)return OXI;const c=mkCanvas(2,2),x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,2,2);const t=OXI.value=new THREE.Texture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=ANISO;t.needsUpdate=true;
-  const im=new Image();im.onload=()=>{t.dispose();t.image=im;t.needsUpdate=true;};im.src="img/tex/edificios/oxido.jpg";return OXI;}
+function oxidoTex(U=OXI,n="oxido"){if(U.value)return U;const c=mkCanvas(2,2),x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,2,2);const t=U.value=new THREE.Texture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=ANISO;t.needsUpdate=true;
+  const im=new Image();im.onload=()=>{t.dispose();t.image=im;t.needsUpdate=true;};im.src="img/tex/edificios/"+n+".jpg";return U;}
 // devuelve: comido · teñido (halo naranjo y chorreo) · grano
 const OXI_GL=`vec4 oxido(vec2 p,float n,float v){const mat2 K=mat2(.94,.34,-.34,.94);vec3 a=texture2D(uTriz,p).rgb,b=texture2D(uTriz,vec2(-p.x,p.y)*.61+vec2(.37,.13)).rgb;float s=smoothstep(.42,.58,vrN(p*1.3+4.)),h=mix(a.r,b.r,s),w=.05+min(.45,length(fwidth(p))*3.),t=1.-n;
 float o=smoothstep(t-w,t+w,h),k=smoothstep(t*.4+.6-w,t*.4+.62+w,mix(b.g,a.g,s))*smoothstep(.0,.25,n)*.8,ch=texture2D(uTriz,vec2(p.x*1.7,p.y*.11)+.5).r;
 return vec4(max(o,k),clamp(smoothstep(t-.3,t,h)*.75+smoothstep(.72-.35*n,1.,ch)*v*smoothstep(.05,.4,n)*.8,0.,1.),a.b*.6+b.b*.4,0.);}
 vec3 oxiColor(float b){return mix(vec3(.105,.05,.032),vec3(.33,.165,.082),smoothstep(.2,.85,b));}
+`;
+// estuco caído (img/tex/edificios/cascaron.jpg, tools/texturas/cascaron.py). devuelve: hueco · qué tan al fondo (ladrillo) · grano · trizaduras; edfB: sombra del canto (+) o canto con luz (-)
+const CASC={value:null},CASC_GL=`float edfB=0.;
+float cascR(vec2 p,float s){return mix(texture2D(uTriz,p).r,texture2D(uTriz,vec2(-p.x,p.y)*.73+vec2(.31,.17)).r,s);}
+vec4 cascaron(vec2 e,float n){vec2 p=e*.58;float s=smoothstep(.4,.6,vrN(e*.33+4.)),w=.012+min(.4,length(fwidth(p))*2.5),t=1.-n,h=cascR(p,s),o=smoothstep(t-w,t+w,h);
+edfB=(o-smoothstep(t-w,t+w,cascR(p+vec2(.004,.009),s)))*(1.-smoothstep(.004,.03,length(fwidth(p))));vec3 a=texture2D(uTriz,p).rgb,b=texture2D(uTriz,vec2(-p.x,p.y)*.73+vec2(.31,.17)).rgb;
+return vec4(o,smoothstep(t+.05,t+.16,h),mix(a.b,b.b,s),texture2D(uTriz,e*.55+.4).g);}
 `;
 function edificioFoto(m,k){const e=EDF[k];if(!e||EDF_NO)return;const [n,metros,ns]=e,r=ATS[k]/metros;
   edfTextura(n,k,t=>{t.repeat.set(r,r);m.map=t;});
@@ -29,13 +36,14 @@ function edificioFoto(m,k){const e=EDF[k];if(!e||EDF_NO)return;const [n,metros,n
 // Desgaste pintado por posición en el mundo: no se repite con la foto. e: metros por el muro (x) y alto (y); EDF_V es 1 en los muros y 0 en lo horizontal
 // el ruido se arma en cuadrícula: u va torcido y cada escala girada (G), o el óxido y los cascarones salen con cantos rectos, como camuflaje
 const EDF_GL={
-  // mugre ancha y chorreos que bajan; donde se junta, cascarones que dejan ver el mortero: el canto de la pintura brilla y le da sombra al hueco
+  // mugre ancha y chorreos que bajan; por zonas el estuco se cae (foto): mortero y, al medio, ladrillo. El canto de arriba echa sombra dentro del hueco y el de abajo recibe luz
   muro:`float g=vrN(e*.23)*.6+vrN(e*.9+7.)*.4,h=vrN(vec2(e.x*2.6,e.y*.22)+31.)*.65+vrN(vec2(e.x*7.,e.y*.5)+3.)*.35;
 diffuseColor.rgb*=mix(1.12,.7,smoothstep(.36,.78,g));diffuseColor.rgb*=1.-.34*EDF_V*smoothstep(.52,.8,h);
-float c=vrN(G*u*.55+60.)*.46+vrN(G*G*u*2.3+11.)*.27+vrN(G*G*G*u*8.+5.)*.17+vrN(G*u*27.)*.1+vrN(G*G*u*83.)*.05,m=(c-.715)/max(length(vec2(dFdx(c),dFdy(c)))/max(length(fwidth(e)),1e-5),.05); // m: metros desde el canto de la pintura, + adentro del hueco
-float q=max(length(fwidth(e))*.7,.0015),k=smoothstep(-q,q,m)*EDF_V,b=smoothstep(-.014-q,-.004,m)*(1.-k)*EDF_V;
-vec3 mor=(diffuseColor.rgb*.5+vec3(.105,.095,.083))*(.7+.45*vrN(e*17.)+.2*vrN(e*61.));
-diffuseColor.rgb=mix(diffuseColor.rgb,mor,k*EDF_C);diffuseColor.rgb*=1.+.14*b*EDF_C-.35*k*EDF_C*(1.-smoothstep(0.,.02+q,m));edfR=.1*k;`,
+float n=.02+.4*smoothstep(.5,.86,vrN(e*.21+60.)*.55+vrN(e*.8+11.)*.3+vrN(e*2.6+5.)*.15);
+vec4 k=cascaron(e,n);float K=k.x*EDF_V*min(1.,EDF_C*1.4);
+vec3 mor=mix(diffuseColor.rgb*.42+vec3(.10,.088,.075),vec3(.27,.13,.085),k.y*step(.7,EDF_C))*(.35+1.3*k.z);
+diffuseColor.rgb*=1.-(.55*k.w*(1.-k.x))*EDF_V*smoothstep(.02,.2,n);diffuseColor.rgb=mix(diffuseColor.rgb,mor,K);
+diffuseColor.rgb*=1.-(.6*clamp(edfB,0.,1.)-.16*clamp(-edfB,0.,1.))*EDF_V*EDF_C;edfR=.1*K;`,
   // ladrillo: paños de distinto tono, hollín y algo de salitre
   ladrillo:`float g=vrN(e*.25)*.45+vrN(e*1.1+7.)*.3+vrN(e*4.+3.)*.25,h=vrN(vec2(e.x*2.2,e.y*.2)+31.);
 diffuseColor.rgb*=mix(1.15,.76,smoothstep(.34,.8,g));diffuseColor.rgb*=1.-.15*EDF_V*smoothstep(.6,.9,h);
@@ -67,9 +75,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.02,.7,.48),o.y*.85
 function metalViejo(m,veces=1){if(EDF_NO)return m;m.color.multiplyScalar(1.5);for(const [s,p] of [["","map"],["-relieve","normalMap"],["-rugosidad","roughnessMap"]])edfTextura("fierro"+s,"calle"+veces,t=>{t.repeat.set(veces,veces);m[p]=t;if(p==="normalMap")m.normalScale.set(0.8,0.8);if(p==="roughnessMap")m.roughness=0.9;m.needsUpdate=true;});m.txsv=1;edificioDesgaste(m,"",["baranda",0]);return m;}
 function edificioDesgaste(m,k,T=EDF_TIPO[k]){if(!T)return;const q=m.onBeforeCompile;
   m.defines=Object.assign({},m.defines||{},{["EDF_"+T[0].toUpperCase()]:"",EDF_C:T[1].toFixed(2)}); // los defines separan los programas: la función es la misma para todos
-  m.onBeforeCompile=(s,r)=>{if(q)q.call(m,s,r);if(OXI_USA.has(T[0]))s.uniforms.uTriz=oxidoTex();
+  m.onBeforeCompile=(s,r)=>{if(q)q.call(m,s,r);if(OXI_USA.has(T[0]))s.uniforms.uTriz=oxidoTex();else if(T[0]==="muro")s.uniforms.uTriz=oxidoTex(CASC,"cascaron");
     s.vertexShader="varying vec3 vEdP;varying vec3 vEdN;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvEdP=(modelMatrix*vec4(position,1.)).xyz;vEdN=mat3(modelMatrix)*normal;");
-    s.fragmentShader="varying vec3 vEdP;varying vec3 vEdN;\n"+VR_RUIDO+(OXI_USA.has(T[0])?OXI_GL:"")+s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+    s.fragmentShader="varying vec3 vEdP;varying vec3 vEdN;\n"+VR_RUIDO+(OXI_USA.has(T[0])?OXI_GL:T[0]==="muro"?CASC_GL:"")+s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
 float edfR=0.,edfM=1.;{vec3 w=abs(vEdN);float EDF_V=step(w.y,.6);vec2 e=EDF_V<.5?vEdP.xz:w.x>w.z?vEdP.zy:vEdP.xy;e+=300.;
 const mat2 G=mat2(.8,.6,-.6,.8);vec2 u=e+(vec2(vrN(e*2.1+90.),vrN(e*2.1+140.))-.5)*.3+(vec2(vrN(e*9.+20.),vrN(e*9.+50.))-.5)*.09;
 ${EDF_GL[T[0]]}}`).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+edfR,.1,1.);").replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\nmetalnessFactor*=edfM;");};}
