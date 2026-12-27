@@ -3,7 +3,20 @@
    Solo dibujo. Script clásico: va antes de pendientes-vista.js. */
 "use strict";
 const _pcMats={};
-const pcMat=(c,r=0.85,m=0)=>_pcMats[c+r+m]||(_pcMats[c+r+m]=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}));
+const pcMat=(c,r=0.85,m=0)=>_pcMats[c+r+m]||(_pcMats[c+r+m]=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,map:pcUso()}));
+// el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados y rayones. Es un lienzo gris que se multiplica por el color de cada cosa
+let _pcUso=null;
+function pcUso(){
+  if(_pcUso||SIN_DIBUJO)return _pcUso;
+  const n=512,cv=document.createElement("canvas");cv.width=cv.height=n;const c=cv.getContext("2d"),r=i=>{const v=Math.sin(i*127.1+11.7)*43758.5453;return v-Math.floor(v);};
+  c.fillStyle="#f1eee6";c.fillRect(0,0,n,n);
+  for(let i=0;i<46;i++){const x=r(i)*n,y=r(i+90)*n,R=24+r(i+180)*92,q=c.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,`rgba(${74+r(i+7)*34|0},${58+r(i+8)*24|0},38,${0.1+r(i+270)*0.16})`);q.addColorStop(1,"rgba(80,62,40,0)");c.fillStyle=q;c.fillRect(x-R,y-R,2*R,2*R);}
+  for(let i=0;i<20;i++){const x=r(i+400)*n,y=r(i+430)*n*0.6,l=60+r(i+460)*230,q=c.createLinearGradient(0,y,0,y+l);q.addColorStop(0,"rgba(58,42,26,.3)");q.addColorStop(1,"rgba(58,42,26,0)");c.fillStyle=q;c.fillRect(x,y,2+r(i+490)*7,l);}
+  for(const [x0,y0,x1,y1,a,d] of [[0,n,0,n*0.62,0.4,1],[0,0,0,n*0.12,0.22,1],[0,0,n*0.09,0,0.27,1],[n,0,n*0.91,0,0.27,1]]){const q=c.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,`rgba(46,34,22,${a})`);q.addColorStop(1,"rgba(46,34,22,0)");c.fillStyle=q;c.fillRect(0,0,n,n);}
+  c.lineCap="round";for(let i=0;i<52;i++){const x=r(i+600)*n,y=r(i+660)*n,a=r(i+720)*3.1,l=8+r(i+780)*58;c.strokeStyle=i%3?"rgba(255,252,240,.34)":"rgba(40,30,20,.34)";c.lineWidth=0.8+r(i+840)*1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke();}
+  for(let i=0;i<900;i++){c.fillStyle=i%2?"rgba(40,30,20,.16)":"rgba(255,252,244,.2)";c.fillRect(r(i+1000)*n,r(i+2000)*n,1.5+r(i+3000)*2,1.5);}
+  _pcUso=new THREE.CanvasTexture(cv);_pcUso.colorSpace=THREE.SRGBColorSpace;_pcUso.wrapS=_pcUso.wrapT=THREE.RepeatWrapping;_pcUso.anisotropy=8;return _pcUso;
+}
 // una cara dibujada: f(c, ancho, alto) en un lienzo
 function pcCara(w,h,f,op={}){
   const cv=document.createElement("canvas");cv.width=w;cv.height=h;f(cv.getContext("2d"),w,h);

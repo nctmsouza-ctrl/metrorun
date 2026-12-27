@@ -46,7 +46,7 @@ CONFIG.encargos={
         halla:"¿Los cuatro? ¿Y tienen todos los dedos? Buena.",
         fin:"Están impecables. Yo a esto le tenía más miedo que a las de afuera.",
         deja:{nombre:"TABLEROS",lugar:"el galpón del sur"},
-        tableros:[{id:"0",x:79.55,y:0.2,z:131.6,giro:1.57},{id:"1",x:79.55,y:0.2,z:135.6,giro:1.57},{id:"2",x:84.6,y:0.2,z:129.7,giro:0},{id:"3",x:86.6,y:0.2,z:137.3,giro:3.14}]},
+        tableros:[{id:"0",x:76.45,y:0.2,z:136.6,giro:1.5708},{id:"1",x:76.45,y:0.2,z:142.4,giro:1.5708},{id:"2",x:87.54,y:0.2,z:128.25,giro:-1.5708},{id:"3",x:87.54,y:0.2,z:144.4,giro:-1.5708}]},
       {id:"armas",modo:"clavadas",txt:"Tres armas clavadas",trae:"las tres armas",da:{polvora:8,b9:30},xp:150,
         pide:"A unos runners se les acabaron las balas al sur de la plaza y las usaron de lanza. Las armas quedaron clavadas en ellas. Andan con eso puesto.",
         regla:"Tres de ellas llevan un arma clavada. Bótenlas y recojan lo que suelten.",

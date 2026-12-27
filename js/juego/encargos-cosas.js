@@ -54,8 +54,8 @@ function ecArchivador(g,letras){
 // bidón de plástico moldeado, sin tapa: se ve cuánto queda. Devuelve lo de adentro, que se achica al derramarse
 function ecBidon(g){
   const W=0.32,H=0.37,D=0.19,cuerpo=(w,h,d,r)=>{const f=new THREE.Shape(),x=w/2,q=r;f.moveTo(-x+q,0);f.lineTo(x-q,0);f.quadraticCurveTo(x,0,x,q);f.lineTo(x,h-q);f.quadraticCurveTo(x,h,x-q,h);f.lineTo(-x+q,h);f.quadraticCurveTo(-x,h,-x,h-q);f.lineTo(-x,q);f.quadraticCurveTo(-x,0,-x+q,0);
-    return new THREE.ExtrudeGeometry(f,{depth:d-0.036,bevelEnabled:true,bevelThickness:0.018,bevelSize:0.012,bevelOffset:-0.012,bevelSegments:4,curveSegments:8}).translate(0,0,-(d-0.036)/2);};
-  const pl=ecMat("plastico",()=>new THREE.MeshStandardMaterial({color:0xa3956a,roughness:0.62,transparent:true,opacity:0.84,depthWrite:false})),b=pcMat(0x968858,0.66),so=pcMat(0x3f372a,0.9);
+    const G=new THREE.ExtrudeGeometry(f,{depth:d-0.036,bevelEnabled:true,bevelThickness:0.018,bevelSize:0.012,bevelOffset:-0.012,bevelSegments:4,curveSegments:8}).translate(0,0,-(d-0.036)/2),Q=G.attributes.position,U=G.attributes.uv;for(let i=0;i<U.count;i++)U.setXY(i,(Q.getX(i)+Q.getZ(i)*0.7)/w+0.5,Q.getY(i)/h);return G;};
+  const pl=ecMat("plastico",()=>new THREE.MeshStandardMaterial({color:0xa3956a,roughness:0.62,transparent:true,opacity:0.9,depthWrite:false,map:pcUso()})),b=pcMat(0x968858,0.66),so=pcMat(0x3f372a,0.9);
   const liq=pcPone(g,cuerpo(W-0.012,H-0.03,D-0.012,0.036),ecMat("bencina",()=>new THREE.MeshStandardMaterial({color:0x6a2e0c,roughness:0.35,emissive:0x2a1004,emissiveIntensity:0.35})),0,0.006,0);
   pcPone(g,cuerpo(W,H,D,0.042),pl,0,0,0).renderOrder=2;
   // la X hundida de las dos caras, el asa moldeada y el gollete
