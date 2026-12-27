@@ -15,7 +15,7 @@ CONFIG.jefeSudario={ nombre: "EL SUDARIO", noche: 0.75, plaza: { x0: 34, x1: 414
     vida: 7400, vidaPorJugador: 0.75, nivelMin: 4, xpMul: 3, radio: 1.5, blanco: 2.5, alto: 9.8, pisa: 2.2, vel: 2.7, giro: 0.9, arranque: 2.2, // blanco: radio al que le llegan los tiros
     dano: { plastico: 0.5, pecho: 1, fauces: 3.5, cuerpo: 0.85, bracitos: 1, mascara: 1, fuego: 1 }, mascaraVida: 0.016, sueltaVida: 0.012, // partes de su vida: lo que aguanta una máscara y lo que hay que pegarle a los bracitos
     niebla: { base: 3.5, porMascara: 0.65, aire: 3, aireTraga: 14, densidad: 0.05, linterna: 0.08 },
-    salta: { cada: 15, lejos: 24, disuelve: 1.5, oculto: 1.9, surge: 1.5, cerca: 9 }, nace: 3.4, seva: 2.8, pausa: [0.6, 1.4], recupera: 1, tras: { mano: 1.3, grita: 1.2, gira: 1.1, traga: 1.2 }, duele: 1.1, terco: 3,
+    salta: { cada: 15, lejos: 24, disuelve: 1.5, oculto: 1.9, surge: 1.5, cerca: 9, separa: 14 }, nace: 3.4, seva: 2.8, pausa: [0.6, 1.4], recupera: 1, tras: { mano: 1.3, grita: 1.2, gira: 1.1, traga: 1.2 }, duele: 1.1, terco: 3,
     mano: { llega: 12, minimo: 3.5, ancho: 1.5, aviso: 0.86, dano: 10, arrastra: 0.9, traga: 3.6, danoTraga: 5, lanza: 13, sube: 6 },
     coro: { alcance: 26, aviso: 1.28, dura: 1.6, abre: 2.4, dano: 26 }, dedos: { radio: 9, aviso: 0.82, dura: 1, salta: 0.9, dano: 22, empuje: 10 },
     pruebaEn: { x: 150, y: 0.05, z: -70 }, pruebaSale: { x: 168, z: -84 } }; // ?jefe=sudario
@@ -144,8 +144,10 @@ function sudarioGolpe(e,dmg,kb,zona,j){
 /* ---- pensar ---- */
 const sudTras=a=>a.acc==="duele"?SUD.duele:SUD.tras[a.antes]??SUD.recupera;
 const sudSirve=j=>j.st.hp>0&&!j.st.inmovil&&!j.st.pm;
-// el que está más lejos de sus compañeros (solo: él mismo)
-function sudAislado(L){let m=null,md=-1;for(const j of L){let d=1e3;for(const q of players)if(q!==j&&sudSirve(q))d=Math.min(d,Math.hypot(q.st.x-j.st.x,q.st.z-j.st.z));if(d>md){md=d;m=j;}}return m;}
+// el que está más lejos de sus compañeros (solo: él mismo). Entre dos, ninguno está más solo que el otro: si se separaron, el que le queda más lejos; si no, sigue con el que tenía
+function sudAislado(e,L){
+  if(L.length===2){const [p,q]=L,D=j=>Math.hypot(j.st.x-e.x,j.st.z-e.z);return pesD(p.st,q.st)>SUD.salta.separa?D(p)>D(q)?p:q:L.includes(e.obj)?e.obj:p;}
+  let m=null,md=-1;for(const j of L){let d=1e3;for(const q of players)if(q!==j&&sudSirve(q))d=Math.min(d,Math.hypot(q.st.x-j.st.x,q.st.z-j.st.z));if(d>md){md=d;m=j;}}return m;}
 function sudElige(e,j,d){
   const a=e.sud,st=j.st,L=[],ve=!tapado(e.x,3,e.z,st.x,st.y+1,st.z),grito=k=>k==="coro"||k==="llora",mete=(k,n)=>{if(n>0)L.push([k,k===a.ult?n*0.15:grito(k)&&grito(a.ult)?n*0.3:n]);}; // el coro y las lágrimas parten con la misma seña: contaban como distintos y en la última fase gritaba hasta seis veces seguidas
   mete("dedos",st.y<2&&d<SUD.dedos.radio?(d<5?5:2):0);
@@ -186,14 +188,14 @@ function sudSuelta(e,acc){
 }
 // dónde vuelve a salir: cerca del más aislado, con espacio para verlo venir
 function sudReaparece(e,L){
-  const j=sudAislado(L);
+  const j=sudAislado(e,L);
   if(j)for(let k=0;k<30;k++){const b=simRnd()*6.283,r=SUD.salta.cerca+simRnd()*3,x=j.st.x+Math.cos(b)*r,z=j.st.z+Math.sin(b)*r;if(sudCabe(e,x,z)&&!tapado(x,2,z,j.st.x,j.st.y+1,j.st.z))return{x,z,j};}
   return sudLugar(e,()=>true)||{x:e.x,z:e.z};
 }
 function sudarioPiensa(e,dt){
   const a=e.sud,p=sudZona(e),m=a.lugar?12:enemies.some(q=>q.aho&&q.hp>0&&!ahoQuieto(q)&&Math.hypot(q.x-e.x,q.z-e.z)<150)?0:SUD.margen;a.t+=dt;a.salta-=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;
   const L=players.filter(j=>sudSirve(j)&&j.st.x>p.x0-m&&j.st.x<p.x1+m&&j.st.z>p.z0-m&&j.st.z<p.z1+m); // fuera de la plaza no persigue a nadie; con El Ahogado cerca, ni un metro afuera: no se pisan
-  let j=null,bd=1e9;for(const q of L){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1);if(d<bd){bd=d;j=q;}}
+  jefTurno(e,dt);let j=null,bd=1e9;for(const q of L){const d=jefPeso(e,q,Math.hypot(q.st.x-e.x,q.st.z-e.z));if(d<bd){bd=d;j=q;}}
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0;let mv=0;
   if(a.huye&&cazCorre(e,dt)){if(enemies.includes(e)){cuerpoJefe(e,dt);e.g.position.set(e.x,e.y,e.z);zAnimate(e,dt,0);if(!SIN_DIBUJO)dibujarEnemigo(e);}return;} // en su cacería, escapa (caceria.js)
   if(a.filtro&&fpzLleva(e,dt)){cuerpoJefe(e,dt);e.g.position.set(e.x,e.y,e.z);zAnimate(e,dt,0);if(!SIN_DIBUJO)dibujarEnemigo(e);return;}
@@ -206,7 +208,7 @@ function sudarioPiensa(e,dt){
       if(cerca){
         e.obj=j;a.pausa-=dt*jefRitmo(e,a.fase);const k=a.pausa<=0&&sudElige(e,j,d);
         if(k){sudEmpieza(e,k,j);break;}
-        if(a.salta<=0&&(d>(a.lugar?SUD.salta.cerca:SUD.salta.lejos)||a.terco>SUD.terco||L.length>1&&sudAislado(L)!==j)){sudPoner(e,"disuelve");break;}
+        if(a.salta<=0&&(d>(a.lugar?SUD.salta.cerca:SUD.salta.lejos)||a.terco>SUD.terco||L.length>1&&sudAislado(e,L)!==j)){sudPoner(e,"disuelve");break;}
       }else if(!a.meta||Math.hypot(a.meta.x-e.x,a.meta.z-e.z)<4)a.meta=sudLugar(e,(x,z)=>Math.hypot(x-e.x,z-e.z)<90);
       const x=cerca?st.x:a.meta?a.meta.x:e.x,z=cerca?st.z:a.meta?a.meta.z:e.z;
       if(Math.hypot(x-e.x,z-e.z)>4.5){mv=ariCamina(e,x,z,SUD.vel,dt);a.terco=mv<SUD.vel*0.15&&a.t>1.5?a.terco+dt:Math.max(0,a.terco-dt);if(a.terco>SUD.terco&&!cerca){a.meta=null;a.terco=0;}}
