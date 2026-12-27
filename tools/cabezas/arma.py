@@ -118,6 +118,14 @@ for k, s in (("f", "female"), ("m", "male")):
         U = conv(V + tgt("macrodetails/" + a % s)); U += CEN(W[k]) - CEN(U); D = (M[k](U) - B0[k])[usa]
         D *= (1 - 0.55 * ss(1.375, 1.33, S[k][:, 2]) * 1.0)[:, None] * ss(1.25, 1.36, S[k][:, 2])[:, None]     # la base del cuello queda donde la espera la ropa
         out[n + "-" + k] = {"+": forma(D, 0.0001)}
+# niñez: la cabeza de niño de MakeHuman, agrandada hasta medir de los ojos a la coronilla lo mismo que la adulta (el tamaño final lo pone la contextura)
+for k, s in (("f", "female"), ("m", "male")):
+    u = "macrodetails/universal-%s-%s-averagemuscle-averageweight"; Y = conv(V + tgt("macrodetails/caucasian-%s-young" % s) + tgt(u % (s, "young"))); B = np.array(G["body"])
+    alto = lambda W: W[B][:, 2].max() - CEN(W)[2]
+    for n, e in (("child", "nino"), ("baby", "bebe")):
+        U = conv(V + tgt("macrodetails/caucasian-%s-%s" % (s, n)) + tgt(u % (s, n))); t = alto(Y) / alto(U); print(k, n, "escala", round(t, 3))
+        D = (M[k]((U - CEN(U)) * t + CEN(W[k])) - M[k](Y - CEN(Y) + CEN(W[k])))[usa] * ss(1.27, 1.375, S[k][:, 2])[:, None]
+        out[e + "-" + k] = {"+": forma(D, 0.0001)}
 o = np.array([0, 0, 1.45])
 H = dict(np=len(usa), nv=len(vp), nt=len(I) // 3, f=mete(np.round((S["f"] - o) * 2e4).astype(np.int16)), m=mete(np.round((S["m"] - o) * 2e4).astype(np.int16)), vp=mete(np.array(vp, np.uint16)), uv=mete(np.round(vu * 65535).astype(np.uint16)),
          tipo=mete(np.array(vt, np.uint8)), I=mete(np.array(I, np.uint16)), ojos=[mete(np.array([ix[a] for a in G["helper-%s-eye" % s]], np.uint16)) for s in "rl"], nojo=len(G["helper-l-eye"]), formas=out)

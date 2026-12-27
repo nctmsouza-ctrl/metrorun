@@ -102,6 +102,11 @@ function cierreMueve(dt){
   if(va!==CIERRE.va){CIERRE.va=va;const d=Math.hypot(st.x-C.x,st.z-C.z);if(d<25&&started)sfx("compuerta",{v:0.7*(1-d/25),en:{x:C.x,y:C.y,z:C.z}});}
   CIERRE.abre=clamp(a+(va?3.2:-1.6)*dt,0,1);if(a!==CIERRE.abre)m.position.x=67.9+2.15*suave(CIERRE.abre);
 }
+// donde se junta el agua, a un lado del portón: palos y muebles que chocan. La lona y el agua, en js/juego/acopio-vista.js
+function cierreAcopio(){
+  if(!CIERRE.on)return;const C=CONFIG.volver.acopio,Y=PZM.YE;for(const [x,z,h] of C.palos)pzChoca(x,Y,z,0.12,h,0.12);
+  for(const [n,x,z,g] of C.muebles){const [w,h,d]=ECA_M[n],c=Math.abs(Math.cos(g)),s=Math.abs(Math.sin(g));pzChoca(x,Y,z,2*(c*w+s*d)*0.94,h,2*(s*w+c*d)*0.94);if(!SIN_DIBUJO)escMete(n,x,Y,z,g,1);}
+}
 function cierrePM01(){
   const C=CIERRE,Y=PZM.Y,YE=PZM.YE,R=aRand(5801);C.on=true;
   // el recinto, en franjas de medio metro: solo lo ven las Pesadillas

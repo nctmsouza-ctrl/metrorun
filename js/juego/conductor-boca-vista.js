@@ -72,7 +72,7 @@ const btvEspera=()=>{const p=CON.p,e=btvJefa();return p.bo===CON_B.pelea?(enRed?
 // las tres luces se apagan de a una, en el orden de las estaciones
 const fo=PES_FORMA.horapunta;PES_FORMA.horapunta=(a,m,h,c,e)=>{
   fo(a,m,h,c,e);if(!m.bri)return;const su=a.acc==="suelta";
-  if(a.acc==="sujeta"||su)for(let i=0;i<3;i++){const v=!!(a.x[1]&1<<i)&&(!su||a.t<2.6+i*0.9),o=h["lu"+i];o.scale.setScalar(v?1:0.001);m.bri[i].material.color.setHex(0xffe6b8);if(v){m.bri[i].material.opacity=0.75+0.2*Math.sin(performance.now()/300+i);m.bri[i].scale.setScalar(2.1);}else if(a.x[1]&1<<i&&!m["ap"+i]){m["ap"+i]=1;tone(520-i*90,300-i*50,0.5,"sine",0.05*btvEn(e,1));}}
+  if(a.acc==="sujeta"||su)for(let i=0;i<3;i++){const v=!!(a.x[1]&1<<i)&&(!su||a.t<2.6+i*0.9),o=h["lu"+i];o.scale.setScalar(v?1:0.001);m.bri[i].visible=v;m.bri[i].material.color.setHex(0xffe6b8);if(v){m.bri[i].material.opacity=0.75+0.2*Math.sin(performance.now()/300+i);m.bri[i].scale.setScalar(1.8);}else if(a.x[1]&1<<i&&!m["ap"+i]){m["ap"+i]=1;tone(520-i*90,300-i*50,0.5,"sine",0.05*btvEn(e,1));}}
 };}
 PES_SON.horapunta.vuelve=[["fierros",1.4],["multitud",1.6]];PES_SON.horapunta.sujeta=[["fierros",1.8]];PES_SON.horapunta.suelta=[["puertas",1.8]];
 
