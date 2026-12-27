@@ -73,6 +73,12 @@ function recCae(E){
   const y=cam.yaw,l=E.lanza;CAEN.push({G,t:0,piso:st.onGround?st.y:groundYAt(st.x,st.z,st.y),alto:t.x/2+0.002,v:[st.vx*0.8-Math.cos(y)*l,-0.3+l*0.5,st.vz*0.8+Math.sin(y)*l],w:3+l*4,quieto:false});
   if(CAEN.length>REC_.quedan)CAEN.shift().G.removeFromParent();
 }
+// deja caer una copia de algo que estaba en la mano. alto: a cuánto del suelo queda su centro · l: con qué fuerza lo bota a la izquierda
+function recSuelta(o,alto,l){
+  o.updateWorldMatrix(true,true);const G=o.clone();o.matrixWorld.decompose(G.position,G.quaternion,G.scale);G.visible=true;(player.parent||scene).add(G);
+  const y=cam.yaw;CAEN.push({G,t:0,piso:st.onGround?st.y:groundYAt(st.x,st.z,st.y),alto,v:[st.vx*0.8-Math.cos(y)*l,0.4,st.vz*0.8+Math.sin(y)*l],w:9,quieto:false});
+  if(CAEN.length>REC_.quedan)CAEN.shift().G.removeFromParent();
+}
 function recCaen(dt){
   for(let i=CAEN.length-1;i>=0;i--){
     const c=CAEN[i],p=c.G.position;c.t+=dt;if(c.t>REC_.dura){c.G.removeFromParent();CAEN.splice(i,1);continue;}

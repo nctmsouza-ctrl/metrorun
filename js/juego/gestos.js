@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/gestos.js — los gestos de curarse: la mano izquierda deja el arma, saca algo del cinto y se lo pone en el antebrazo derecho.
-   Botiquín y antídoto: un inyector que se aprieta contra el brazo. Venda: da dos vueltas y queda puesta un rato.
+   Botiquín y antídoto: un inyector que se aprieta contra el brazo; en tercera persona lo levanta y se lo clava en el muslo, que se entiende de lejos. Venda: da dos vueltas y queda puesta un rato.
    La cura es la de siempre, al instante (backpack.js): esto es solo dibujo y solo del jugador de este PC. Cualquier cosa que pida las manos (disparar, apuntar,
    recargar, cambiar de arma, caer) lo corta de inmediato. Sirve para los brazos de la vista (primera persona) y para el cuerpo. Números en CONFIG.primera.gestos.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa (va después de armas-recarga.js). */
@@ -7,7 +7,7 @@
 const GES_=CONFIG.primera.gestos;
 /* id: lo que se usa ("" nada) · t: s que lleva · pide, esp: lo que espera a que las manos se desocupen, y cuánto más · v: el arma se aparta, 0 a 1 · mano: cuánto manda el gesto en la izquierda
    lleva: del cinto (0) al antebrazo (1) · hunde: el inyector apretado · gira: vueltas de venda · venda: s que le quedan puesta */
-const GES={id:"",t:0,pide:"",esp:0,arma:"",v:0,mano:0,lleva:0,hunde:0,gira:0,venda:0,puesta:0,hizo:0};
+const GES={id:"",t:0,pide:"",esp:0,arma:"",v:0,mano:0,lleva:0,hunde:0,gira:0,venda:0,puesta:0,hizo:0,pierna:false,alza:0,boto:0};
 const GES_TIPO={medkit:"inyector",antidoto:"inyector",venda:"venda"};
 // la llama la mochila al gastar algo (backpack.js, view.usado)
 function gestoPide(id){if(!SIN_DIBUJO&&GES_TIPO[id]&&!GES.id){GES.pide=id;GES.esp=GES_.espera;}}
@@ -17,7 +17,7 @@ function updGesto(dt){ // cada cuadro, desde updArmas
   if(SIN_DIBUJO)return;
   if(GES.venda>0)GES.venda-=dt;
   if(GES.pide&&!inventario?.abierto){
-    if(!_gesCorta()&&RT.desde>0.8&&!st.sliding&&st.flipT<=0){Object.assign(GES,{id:GES.pide,pide:"",t:0,arma:AR.id,lleva:0,hunde:0,gira:0,hizo:0});sfx("mochila",{v:0.7});}
+    if(!_gesCorta()&&RT.desde>0.8&&!st.sliding&&st.flipT<=0){Object.assign(GES,{id:GES.pide,pide:"",t:0,arma:AR.id,lleva:0,hunde:0,gira:0,hizo:0,boto:0,alza:0,pierna:!FPC.on&&GES_TIPO[GES.pide]==="inyector"});sfx("mochila",{v:0.7});}
     else if((GES.esp-=dt)<=0)GES.pide="";
   }
   let v=0,corta=false;
@@ -28,7 +28,8 @@ function updGesto(dt){ // cada cuadro, desde updArmas
     GES.lleva=_gesTramo(t,T.saca,T.llega)*(1-_gesTramo(t,T.suelta,T.fin));
     if(venda){GES.gira=T.vueltas*_gesTramo(t,T.llega-0.05,T.suelta);if(t>T.llega&&!corta){GES.venda=GES_.dura;GES.puesta=clamp(GES.gira/0.9,0.02,1);}}
     else GES.hunde=_gesTramo(t,T.llega,T.llega+0.09)*(1-_gesTramo(t,T.suelta-0.05,T.suelta+0.1));
-    if(!GES.hizo&&t>=T.llega+0.05&&!corta){GES.hizo=1;sfx("botiquin",{v:0.8});if(!venda){const M=RCFG.modelo;muelleGolpe(RT.y,-0.006*M);muelleGolpe(RT.rx,-0.02*M);}}
+    if(!GES.hizo&&t>=T.llega+0.05&&!corta){GES.hizo=1;sfx("botiquin",{v:0.8});if(GES.pierna&&CUERPO.acc){const Q=ACC_.cura.tiron;muelleGolpe(CUERPO.acc.y,Q[0]);muelleGolpe(CUERPO.acc.x,-Q[1]);}
+      if(!venda){const M=RCFG.modelo;muelleGolpe(RT.y,-0.006*M);muelleGolpe(RT.rx,-0.02*M);}}
     if(corta||t>=T.fin)GES.id="";
   }
   const k=1-Math.exp(-(v?11:AR.apretado||AR.apunta||AR.rec?30:13)*dt);
@@ -53,7 +54,7 @@ function _gesMalla(que){ // inyector: a lo largo de z, con la punta hacia el me�
 function _gesObjeto(K,ver,fp){
   const L=K.gesObj||(K.gesObj={}),que=GES.id||K.gesQue;K.gesQue=que;
   if(que&&!L[que]){const m=L[que]=_gesMalla(que);m.position.copy(K.agI);m.traverse(o=>{o.castShadow=!fp;});K.armL.wr.add(m);}
-  for(const k in L)L[k].visible=ver&&k===que;
+  for(const k in L){L[k].visible=ver&&k===que;L[k].scale.setScalar(fp?1:1.35);} // desde lejos, algo más grande: si no, no se ve
 }
 /* venda puesta: una faja que copia el contorno de la manga (o del protector) a esa altura del antebrazo, en el marco del codo */
 function _gesFaja(K,fp){
@@ -67,7 +68,7 @@ function _gesFaja(K,fp){
     // por sector, casi lo más salido; lo que sobresale mucho del resto (una hebilla, un riel) asoma entre las vueltas en vez de inflar la faja
     const D=R.map(L=>L.sort((a,b)=>a-b)[Math.floor(L.length*0.9)]||0),R0=D.filter(r=>r>0).sort((a,b)=>a-b),med=R0[R0.length>>1]||0.045,V0=D.map(r=>clamp(r||med,med*0.7,med*1.25)),U=V0.map((r,i)=>Math.max(r,V0[(i+1)%N]*0.985,V0[(i+N-1)%N]*0.985));K.fajaR=Math.max(...U);
     // tres vueltas que se pisan, cada una un poco corrida; los triángulos van por ángulo, así la faja crece a medida que la mano gira
-    const p=[],ix=[],A=3;for(let i=0;i<=N;i++){const a=(i+0.5)/N*6.28319,r=(U[i%N]+U[(i+1)%N])/2;for(let j=0;j<=A*2;j++){const u=j/(A*2),b=r+0.003+(j%2?0.0025:0)-(j===0||j===A*2?0.003:0);p.push(Math.cos(a)*b,y0-O[1]+(u-0.5)*GES_.ancho+0.003*Math.sin(a+j),Math.sin(a)*b);}}
+    const p=[],ix=[],A=3;for(let i=0;i<=N;i++){const a=(i+0.5)/N*6.28319,r=(U[i%N]+U[(i+1)%N])/2;for(let j=0;j<=A*2;j++){const u=j/(A*2),b=r+(fp?0.003:0.007)+(j%2?0.0025:0)-(j===0||j===A*2?0.003:0);p.push(Math.cos(a)*b,y0-O[1]+(u-0.5)*GES_.ancho+0.003*Math.sin(a+j),Math.sin(a)*b);}}
     const n=A*2+1;for(let i=0;i<N;i++)for(let j=0;j<A*2;j++){const a=i*n+j,b=a+n;ix.push(a,a+1,b,b,a+1,b+1);}
     const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();g.userData.n=A*12;
     K.faja=new THREE.Mesh(g,_gesG.tela||(_gesG.tela=new THREE.MeshStandardMaterial({color:0xc9bfa6,roughness:0.95,side:THREE.DoubleSide})));K.faja.userData.gesto="faja";K.faja.castShadow=false;K.faja.receiveShadow=!fp;K.armR.el.add(K.faja);
@@ -78,7 +79,7 @@ function _gesFaja(K,fp){
 
 /* ---- las manos ---- */
 const _ge={E:new THREE.Vector3(),W:new THREE.Vector3(),f:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3(),d:new THREE.Vector3(),P:new THREE.Vector3(),C:new THREE.Vector3(),S:new THREE.Vector3(),x:new THREE.Vector3(),y:new THREE.Vector3(),z:new THREE.Vector3(),
-  q:new THREE.Quaternion(),qc:new THREE.Quaternion(),t:new THREE.Quaternion(),M:new THREE.Matrix4(),m:{dist:0,K:null}};
+  q:new THREE.Quaternion(),qa:new THREE.Quaternion(),qc:new THREE.Quaternion(),t:new THREE.Quaternion(),M:new THREE.Matrix4(),m:{dist:0,K:null}};
 const _gesOrto=(v,n)=>v.addScaledVector(n,-v.dot(n)).normalize();
 // giro de la mano izquierda: los dedos hacia d y el meñique (cola) o la palma hacia -n
 function _gesMano(q,d,n,palma){const G=_ge;G.y.copy(d).negate();if(palma){G.x.copy(n).negate();G.z.crossVectors(G.x,G.y);}else{G.z.copy(n).negate();G.x.crossVectors(G.y,G.z);}return q.setFromRotationMatrix(G.M.makeBasis(G.x,G.y,G.z));}
@@ -93,6 +94,8 @@ function gestoManos(K,fp){
     G.W.set(...F.der);const y=G.y.set(...F.derDedos).normalize().negate(),x=_gesOrto(G.x.set(1,0.2,0),y);G.q.setFromRotationMatrix(G.M.makeBasis(x,y,G.z.crossVectors(x,y)));
     const S=R.sh0?G.S.copy(R.sh0):G.S.copy(R.sh.position),r=_brazoIK(T,S,G.W,G.q,AGARRE.POLO.R,K.gesFiR);K.gesFiR=r[0];_brazoPone(R,w*(1-(K.ikW||0)),0);
   }
+  if(!fp&&(K.ikW||0)>0.5&&K.gunM){const A=venda?F.larga:F.pierna.larga;G.z.set(...A.mira).normalize().negate();_gesOrto(G.x.set(1,0,-0.3),G.z);G.q.setFromRotationMatrix(G.M.makeBasis(G.x,G.y.crossVectors(G.z,G.x),G.z));accSostiene(K,G.P.set(...A.p),G.q,w);}
+  if(!fp&&!venda){_gesPierna(K,w);return;}
   // el antebrazo derecho, como quedó
   G.t.copy(R.sh.quaternion);G.E.set(0,-L,0).applyQuaternion(G.t).add(R.sh.position);G.t.multiply(R.el.quaternion);G.f.set(0,-1,0).applyQuaternion(G.t);
   G.n.set(...F.lado);_gesOrto(G.n,G.f);G.b.crossVectors(G.f,G.n);
@@ -116,4 +119,33 @@ function gestoManos(K,fp){
   if(K.mano){K.mano.L.w*=1-w;MANOS.pide(K,-1,u<0.15?"abierta":venda?"rollo":"puno",w);}
   _gesObjeto(K,w>0.3&&u>0.03,fp);
   G.m.K=K;G.m.falta=Math.max(0,W.distanceTo(S)-2*L*0.999);G.m.pen=r2[3];G.m.mun=r2[1];
+}
+/* ---- el inyector en el muslo: del cinto lo levanta, lo clava, lo aguanta y lo bota ---- */
+const _GES_MUSLO={};
+function _gesMuslo(K){ // cuánto sobresale la ropa del muslo izquierdo hacia donde llega la mano, en el marco del muslo
+  const c=K.clave;if(_GES_MUSLO[c])return _GES_MUSLO[c];
+  const F=GES_.cuerpo.pierna,O=PR.ORI.thL,y0=O[1]-Math.abs(K.legL.kn.position.y)*F.alto,k=1/Math.hypot(...F.lado),x0=F.lado[0]*k,z0=F.lado[2]*k;let r=0.06;
+  for(const m of K.piel){const g=m.geometry,H=g.userData.huesos,P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight;if(!m.isSkinnedMesh||!H)continue;const e=H.indexOf("thL");if(e<0)continue;
+    for(const i of new Set(g.index.array)){if(Math.abs(P.getY(i)-y0)>0.035)continue;let w=0;for(let q=0;q<4;q++)if(S.getComponent(i,q)===e)w+=W.getComponent(i,q);if(w<0.5)continue;
+      const x=P.getX(i)-O[0],z=P.getZ(i)-O[2],a=x*x0+z*z0;if(Math.abs(x*z0-z*x0)<0.03&&a>r&&a<0.16)r=a;}}
+  return _GES_MUSLO[c]={y:y0-O[1],r};
+}
+function _gesPierna(K,w){
+  const G=_ge,F=GES_.cuerpo,Z=F.pierna,T=GES_.inyector,t=GES.id?K.gesT=GES.t:K.gesT??T.fin,I=K.armL,U=_gesMuslo(K),th=K.legL.th;
+  const a=_gesTramo(t,T.saca*0.7,Z.sube),b=Math.pow(clamp((t-Z.espera)/(T.llega-Z.espera),0,1),2.2),c=_gesTramo(t,T.suelta,T.suelta+Z.sale);
+  GES.alza=b*(1-c);
+  // el muslo, en el marco del pecho
+  th.updateWorldMatrix(true,false);K.chest.updateWorldMatrix(true,false);G.M.copy(K.chest.matrixWorld).invert().multiply(th.matrixWorld);
+  G.n.set(...Z.lado).normalize();G.P.copy(G.n).multiplyScalar(U.r+0.07+0.012*(1-GES.hunde));G.P.y+=U.y;G.P.applyMatrix4(G.M);G.n.transformDirection(G.M);
+  G.d.set(...Z.dedos);_gesOrto(G.d,G.n);_gesMano(G.q,G.d,G.n,false);
+  // cinto, arriba, muslo, afuera
+  G.C.set(...F.cinto);_gesMano(G.qc,G.y.set(...F.cintoDedos).normalize().clone(),_gesOrto(G.x.set(-1,0,0),G.y.set(...F.cintoDedos).normalize()).clone(),true);
+  G.C.lerp(G.x.set(...Z.alza),a);G.C.x-=0.1*Math.sin(Math.PI*a);
+  G.t.setFromAxisAngle(G.x.set(1,0,0),0.35);G.t.multiply(_gesMano(G.qa,G.y.set(0.3,0,-1).normalize().clone(),_gesOrto(G.z.set(-0.25,1,0),G.y).clone(),false));
+  G.qc.slerp(G.t,a);G.C.lerp(G.P,b);G.C.x-=0.07*Math.sin(Math.PI*b);G.qc.slerp(G.q,b);G.C.lerp(G.x.set(...Z.fuera),c);
+  const W=G.W.copy(K.agI).applyQuaternion(G.qc).multiplyScalar(-1).add(G.C),S=_hombro(K,I,-1,W,{},G.S),r=_brazoIK(K.torso,S,W,G.qc,AGARRE.POLO.L,K.gesFi);K.gesFi=r[0];_brazoPone(I,w);
+  if(K.mano){K.mano.L.w*=1-w;MANOS.pide(K,-1,a<0.1||GES.boto?"abierta":"puno",w);}
+  const ve=w>0.3&&a>0.03&&!GES.boto;_gesObjeto(K,ve,false);
+  if(ve&&GES.id&&t>=T.suelta+Z.bota){GES.boto=1;recSuelta(K.gesObj[GES.id],0.014,1.1);_gesObjeto(K,false,false);}
+  G.m.K=K;G.m.falta=Math.max(0,W.distanceTo(S)-2*11*V*0.999);G.m.pen=r[3];G.m.mun=r[1];
 }
