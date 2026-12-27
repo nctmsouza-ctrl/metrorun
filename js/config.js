@@ -1532,6 +1532,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     calle: { basura: 13, charco: 24, ve: 110, celda: 60 }, // cada cuántos m de calle hay un montón de basura y un charco · m hasta donde se dibuja la basura · m del cuadro en que se junta (calle-detalle.js)
     arboles: { detalle: [26, 85], trasluz: 0.9 }, // m hasta donde un árbol va con todo el detalle y con la mitad · cuánta luz deja pasar la hoja a contraluz (arboles.js, follaje.js)
     pasto: { cada: 0.2, lejos: 30, cuadro: 12, claro: 1.15 }, // m² por mata (0: sin pasto con altura) · m hasta donde se ve · m del cuadro en que se planta · claridad (pasto.js)
+    fondo:{queda:0.55,cae:1.1,largo:6.5,cielo:0.25,merca:0.8}, // locales vistos desde la vereda (interior-fondo.js): merca, montones de mercadería botada por metro de frente; cuánta luz queda al fondo, qué tan pronto cae, en cuántos metros, y cuánto más oscuro es el cielo
     veredasRotas:{arboles:0.8,alto:0.07,cada:42,taza:1.12}, // pastelones levantados (veredas-rotas.js): parte de los árboles que los empujan con sus raíces, m que suben junto al tronco, m² de vereda por cada grupo que cedió, y medio lado de la taza del árbol, que queda despejada
     pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza
     remates:{falta:0.06}, // tapas de muro y zócalos: parte de las piezas que se perdió
@@ -1574,7 +1575,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },
     // reflector de PM-01 (ciclo-aire.js): m, opacidad de noche y de día, cuánto se inclina (radianes) y qué tan rápido · engorda: m desde donde se ensancha para no perderse de lejos · nace: en qué parte del alto termina de aparecer (de cerca no se le ve el corte de abajo)
-    foco: { ancho: 26, alto: 200, color: 0xbfd8e6, noche: 0.8, dia: 0.45, barre: 0.16, vel: 0.22, engorda: 110, nace: 0.09 },
+    foco: { ancho: 26, alto: 200, color: 0xe8dcc0, noche: 0.8, dia: 0.45, barre: 0.16, vel: 0.22, engorda: 110, nace: 0.09 },
     // luz que rebota (js/core/rebote.js). curva: qué tan rápido oscurece al alejarse de ventanas y puertas (1 real; menos, más claro) · piso: luz pareja que queda en el rincón más hondo
     // fuerza: cuánto alumbra lo rebotado · abierto: cuánto se apaga el rebote al aire libre, que ya tiene su luz · pareja: lo que queda de la luz pareja del metro
     rebote: {

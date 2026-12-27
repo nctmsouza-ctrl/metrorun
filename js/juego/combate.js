@@ -152,7 +152,7 @@ function addXP(n){
   st.en=enMax();
   toast("NIVEL "+prog.lvl,"#9dffc9",true);
   tone(400,1200,0.4,"triangle",0.06);
-  puff(st.x,st.y+0.5,st.z,24,0xffd23f,5,5);
+  if(!SIN_DIBUJO&&!FP)puff(st.x,st.y+0.1,st.z,14,0xa39b8c,2.6,1.6); // en primera persona no: salía de los pies y cruzaba la cara
   }
   const va=nivelTraje(),mio=prog.trajes[prog.voc];
   const gana=mio?habGanadas(prog.voc,tn,va):[];

@@ -30,9 +30,10 @@ function mcorArma(g,u,id,L,z,X,T,mas,n0,fin,gorro,capucha,pt){
   const de=(i,v)=>Math.abs(P[i*3])<0.03?P[i*3+1]*v+P[i*3+2]:-9,tono=(V,v=0)=>V.reduce((m,i)=>de(i,v)>de(m,v)?i:m,V[0]),tinta=(V,v)=>{const i=tono(V,v);return [U.getX(i),U.getY(i)];},ma=L.find(l=>l.alta)||L.find(l=>!l.lente&&!l.luz&&!l.barba),uvM=ma&&tinta(ma.V,ma.alta?1:0); // las dos vueltas de la máscara, de la misma cinta
   const papada=()=>{let m=null;for(let i=u.desde;i<u.desde+CABEZA.d.nv;i++){const p=pun(P,i);if(Math.abs(p[0])<0.006&&p[2]<-0.038&&p[2]>-0.06&&p[1]>1.3&&p[1]<1.38&&(!m||p[1]<m[1]))m=p;}return m?[[0,m[1],m[2]]]:[];}; // debajo del mentón
   const go=[];for(const t of T)if(gorro(t))go.push([0,1,2].map(k=>X[fin(t[k])]));
+  const bajo=go.reduce((m,p)=>p.reduce((n,q)=>q[2]>0.05?Math.min(n,q[1]):n,m),9); // el borde del gorro por atrás
   for(const {V,luz} of L)if(luz)mcorLuz(g,u,V,z,S,pt,T.filter(t=>gorro(t,1)).map(t=>[0,1,2].map(k=>X[fin(t[k])])),X,T,mas,n0,tono(V)); // el gorro sin la linterna misma
   for(const {V,lente,alta,luz,barba} of L){if(luz)continue;
-    const uv=lente&&!(uvM&&MCOR.negra.split(" ").includes(id))?tinta(V):uvM,SS=lente?S.concat(go):S; // las antiparras van por encima del gorro o del casco; la máscara, por debajo
+    const uv=lente&&!(uvM&&MCOR.negra.split(" ").includes(id))?tinta(V):uvM,SS=lente&&(capucha||V.reduce((m,i)=>P[i*3+2]>0.05?Math.max(m,P[i*3+1]):m,-9)-0.014>bajo)?S.concat(go):S; // las antiparras van por encima del gorro o del casco si se cruzan con él; si pasan por debajo de su borde, y siempre las de la máscara, aprietan el pelo
     const Q=V.map(i=>pun(P,i)),med=F=>[0,1,2].map(k=>F.reduce((s,p)=>s+p[k],0)/F.length),pta=s=>{const F=Q.filter(p=>p[0]*s>0.03),m=Math.min(...F.map(p=>p[2]));return med(F.filter(p=>p[2]<m+0.008));};
     const cima=s=>{const F=Q.filter(p=>p[0]*s>0),m=Math.max(...F.map(p=>p[1]));return med(F.filter(p=>p[1]>m-0.006));},D=barba?cima(1):pta(1),E=barba?cima(-1):pta(-1);if(capucha)for(const p of [D,E]){p[2]-=MCOR.capucha;p[0]=Math.sign(p[0])*0.113;}if(!lente&&!alta&&!barba)for(const p of [D,E]){p[2]-=MCOR.nuca;p[0]*=0.97;}const c=[0,(D[1]+E[1])/2,(D[2]+E[2])/2],F=barba?papada():Q.filter(p=>Math.abs(p[0])<0.03);if(!F.length)continue;
     const f=med(F),l=Math.hypot(f[1]-c[1],f[2]-c[2]),ey=(f[1]-c[1])/l,ez=(f[2]-c[2])/l,alto=p=>-ez*(p[1]-c[1])+ey*(p[2]-c[2]),lejos=p=>ey*(p[1]-c[1])+ez*(p[2]-c[2]),hs=F.map(alto),an=barba?0.0055:clamp((Math.max(...hs)-Math.min(...hs))/2,0.004,lente?0.011:0.007);
@@ -69,7 +70,7 @@ function mcorLuz(g,u,V,z,S,de,go,X,T,mas,n0,o){
   const A=canto(-an),B=canto(an);
   // la linterna quedaba unos centímetros delante de la cinta: se corre hasta apoyarse en ella
   {const R=_trajePartes(g),M=new Map(),zf=(A[0][0][2]+B[0][0][2])/2;for(const i of new Set(I)){if(i>=u.desde||Math.abs(P[i*3+1]-a[0])>0.06)continue;const k=R(i);(M.get(k)||M.set(k,[]).get(k)).push(i);}
-    const W=new Set();let za=-9;for(const L of M.values()){const l=e=>L.reduce((m,i)=>[Math.min(m[0],P[i*3+e]),Math.max(m[1],P[i*3+e])],[9,-9]),x=l(0),y=l(1),q=l(2);if(x[1]-x[0]>0.08||y[1]-y[0]>0.08||Math.abs(x[0]+x[1])>0.03||q[0]>z0-0.004||q[1]>z0+0.03)continue;za=Math.max(za,q[1]);for(const i of L)W.add(i);}
+    const W=new Set();let za=-9;for(const L of M.values()){const l=e=>L.reduce((m,i)=>{const v=de.has(i)?X[de.get(i)][e]:P[i*3+e];return [Math.min(m[0],v),Math.max(m[1],v)];},[9,-9]),x=l(0),y=l(1),q=l(2);if(x[1]-x[0]>0.08||y[1]-y[0]>0.08||Math.abs(x[0]+x[1])>0.03||q[0]>z0+0.012||q[1]>z0+0.03)continue;za=Math.max(za,q[1]);for(const i of L)W.add(i);}
     const d=zf-za+0.002,ya=new Set();if(W.size&&Math.abs(d)<0.06){for(const i of W){const j=de.get(i);if(j===undefined)P[i*3+2]+=d;else ya.add(j);}for(const m of mas)if(W.has(m.a)&&W.has(m.b))ya.add(m.q);for(const j of ya)X[j][2]+=d;}}
   const uv=[U.getX(o),U.getY(o)],fila=(R,k,e)=>Array.from({length:N+1},(_,i)=>{X.push(R[i%N][k]);mas.push({a:o,b:o,c:3,q:X.length-1,uv:[uv[0]+(N/2-Math.abs(i-N/2))*4e-5,uv[1]+e*3e-4]});return n0+mas.length-1;});
   for(const [r,s] of [[fila(A,1,0),fila(A,0,1)],[fila(A,0,1),fila(B,0,3)],[fila(B,0,3),fila(B,1,4)]])for(let i=1;i<=N;i++)T.push([r[i-1],s[i],r[i],z,o],[r[i-1],s[i-1],s[i],z,o]);

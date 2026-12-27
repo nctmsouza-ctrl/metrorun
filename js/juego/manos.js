@@ -23,12 +23,26 @@ const MANOS=(()=>{
   P.pinza=[0, 4,24,24,18, -2,38,42,24, 1,44,46,28, 5,58,60,34, 9,62,60,34];      // un cartucho entre el pulgar y dos dedos
   P.indice=[0, 2,22,30,24, -4,4,6,5, 2,52,66,40, 6,58,70,42, 10,60,70,42];     // apretando un botón: el índice estirado y los demás recogidos
   P.estira=[0, -24,-8,0,0, -9,-26,-6,-4, 0,-26,-6,-4, 8,-26,-6,-4, 16,-24,-6,-4]; // lo más abierta que da: desde aquí cada dedo se cierra hasta tocar (tocaDedos)
-  P.puno=MANOS_TABLA.tubo.d;
+  P.puno=MANOS_TABLA.tubo.d;P.afina=0.15; // cuánto se angosta el puño del guante dentro de la manga
   const estilo=voc=>{const d=C.de[voc];return d&&hasModel("mano_"+d[0])&&!/[?&]procedural/.test(location.search)?d:null;};
+  // el guante terminaba justo en la manga: con las de boca ancha (atleta) quedaba un hueco y se veía a través del brazo. Su borde sigue 7 cm por dentro de la manga
+  function alarga(a){
+    const Y=a.attributes.position,n=Y.count,I=a.index.array,O=PR.ORI,y0=O.wrR[1],de=new Map(),id=i=>{const k=[Y.getX(i),Y.getY(i),Y.getZ(i)].map(v=>Math.round(v*2e4)).join();if(!de.has(k))de.set(k,i);return de.get(k);},ar=new Map();
+    for(let i=0;i<I.length;i+=3)for(let k=0;k<3;k++){const u=I[i+k],v=I[i+(k+1)%3],p=id(u),q=id(v),c=p<q?p+"_"+q:q+"_"+p;ar.has(c)?ar.set(c,null):ar.set(c,[u,v]);}
+    const bo=[...ar.values()].filter(e=>e&&Y.getY(e[0])>y0+0.03&&Y.getY(e[1])>y0+0.03);if(bo.length<6)return a;
+    const V=[...new Set(bo.flat())],N=V.length,c=[0,0];for(const i of V){c[0]+=Y.getX(i)/N;c[1]+=Y.getZ(i)/N;}
+    const e=[O.elR[0]-O.wrR[0],O.elR[1]-O.wrR[1],O.elR[2]-O.wrR[2]].map((v,_,L)=>v/L[1]),s=Math.sign(c[0])===Math.sign(O.wrR[0])?1:-1,PA=[[0.022,0.94],[0.07,0.86]];
+    // de dónde sale el dibujo: del mismo guante, como en un espejo
+    const esp=PA.map(([d])=>V.map(i=>{let m=9,j=i;for(let k=0;k<n;k++){const h=Math.hypot(Y.getX(k)-Y.getX(i),Y.getY(k)-Y.getY(i)+Math.min(d,0.035),Y.getZ(k)-Y.getZ(i));if(h<m){m=h;j=k;}}return j;}));
+    for(const k in a.attributes){const A=a.attributes[k],z=A.itemSize,v=new A.array.constructor((n+N*2)*z);v.set(A.array);const B=new THREE.BufferAttribute(v,z,A.normalized);
+      PA.forEach(([d,f],r)=>V.forEach((i,j)=>{const t=n+r*N+j,o=k==="uv"?esp[r][j]:i;for(let q=0;q<z;q++)v[t*z+q]=A.array[o*z+q];if(k==="position")B.setXYZ(t,c[0]+(Y.getX(i)-c[0])*f+e[0]*d*s,Y.getY(i)+d,c[1]+(Y.getZ(i)-c[1])*f+e[2]*d);}));a.setAttribute(k,B);}
+    const L=Array.from(I),w=new Map(V.map((i,j)=>[i,j])),r=(k,i)=>k<0?i:n+k*N+w.get(i);for(const [u,v] of bo)for(let k=0;k<2;k++)L.push(r(k-1,v),r(k-1,u),r(k,u),r(k-1,v),r(k,u),r(k,v));
+    a.setIndex(new THREE.BufferAttribute(new Uint16Array(L),1));return a;
+  }
   // las dos manos en una malla: los 16 huesos de la derecha y los 16 de la izquierda, en espejo
   function geo(e){
     if(G[e])return G[e];
-    const a=glbGeometry("mano_"+e),n=a.attributes.position.count,g=new THREE.BufferGeometry(),dos=(k,f)=>{const A=a.attributes[k],z=A.itemSize,v=new A.array.constructor(n*z*2);v.set(A.array);v.set(A.array,n*z);
+    const a=alarga(glbGeometry("mano_"+e)),n=a.attributes.position.count,g=new THREE.BufferGeometry(),dos=(k,f)=>{const A=a.attributes[k],z=A.itemSize,v=new A.array.constructor(n*z*2);v.set(A.array);v.set(A.array,n*z);
         for(let i=n;i<n*2;i++)f&&f(v,i*z);g.setAttribute(k,new THREE.BufferAttribute(v,z,A.normalized));},
       ix=I=>{const v=new Uint16Array(I.count*2),s=I.array,t=s.length;v.set(s);for(let i=0;i<t;i+=3){v[t+i]=s[i]+n;v[t+i+1]=s[i+2]+n;v[t+i+2]=s[i+1]+n;}return new THREE.BufferAttribute(v,1);};
     dos("position",(v,i)=>{v[i]*=-1;});dos("normal",(v,i)=>{v[i]*=-1;});dos("uv");dos("color");dos("skinWeight");dos("skinIndex",(v,i)=>{for(let k=0;k<4;k++)v[i+k]+=16;});
@@ -36,6 +50,10 @@ const MANOS=(()=>{
       const Y=g.attributes.position,I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,y0=PR.ORI.wrR[1];
       for(let i=0;i<n*2;i++){const f=ss(y0-0.008,y0+0.03,Y.getY(i));if(f<=0)continue;let j=0,h=0;for(let k=1;k<4;k++){if(W[i*4+k]>W[i*4+j])j=k;if(W[i*4+k]<W[i*4+h])h=k;}
         if(j===h)h=(j+1)%4;const w=Math.round(W[i*4+j]*f);W[i*4+j]-=w;I[i*4+h]=i<n?32:33;W[i*4+h]=w;}
+    }
+    { // y se afina hacia adentro de la manga: con la muñeca doblada, su borde atravesaba el elástico y se veía una punta suelta
+      const Y=g.attributes.position,y0=PR.ORI.wrR[1],c=[0,0,0];let top=-9;for(let i=0;i<n;i++)top=Math.max(top,Y.getY(i));for(let i=0;i<n;i++)if(Y.getY(i)>top-0.012){c[0]+=Y.getX(i);c[1]+=Y.getZ(i);c[2]++;}
+      if(top>y0+0.03)for(let i=0;i<n*2;i++){const f=ss(y0+0.02,y0+0.047,Y.getY(i))*P.afina;if(!f)continue;const x=(i<n?1:-1)*c[0]/c[2],z=c[1]/c[2];Y.setX(i,x+(Y.getX(i)-x)*(1-f));Y.setZ(i,z+(Y.getZ(i)-z)*(1-f));}
     }
     g.setIndex(ix(a.index));g.userData={img:a.userData.img,extras:a.userData.extras,huesos:a.userData.huesos};
     if(a.userData.lods)g.userData.lods=a.userData.lods.map(l=>({ix:ix(l.ix)}));
