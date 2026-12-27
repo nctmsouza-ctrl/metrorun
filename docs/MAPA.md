@@ -1676,9 +1676,9 @@ _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae der
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
 `PES_PESO:6` `pesMiraA:16` `pesPeso:18`
 
-## js/juego/pesadillas-poses.js — 28 KB, 244 líneas
+## js/juego/pesadillas-poses.js — 29 KB, 247 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_
-`PESP:7` `PES_BOCA:25` `PES_POSE:26` `pesNuevo:161` `pesAnima:165` `pesPosaSube:211` `pesDesdeRaiz:216` `pesPie:218` `pesFormas:236`
+`PESP:7` `PES_BOCA:25` `PES_POSE:26` `pesNuevo:163` `pesAnima:167` `pesPosaSube:213` `pesDesdeRaiz:218` `pesPie:220` `pesFormas:239`
 
 ## js/juego/pesadillas-polillas.js — 13 KB, 96 líneas
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
