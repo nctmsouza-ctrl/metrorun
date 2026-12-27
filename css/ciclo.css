@@ -38,8 +38,8 @@
 :is(#avanzada,.votoSala,#estanque,#salida) h3{margin:0 0 .4em;font:700 1.35em/1.1 var(--letrero);color:var(--papel)}
 :is(#avanzada,.votoSala,#estanque,#salida) p{display:flex;gap:.8em;margin:.25em 0}
 :is(#avanzada,.votoSala,#estanque,#salida) b{width:4.6em;flex:none;color:var(--polvo);font-weight:500}
-:is(#avanzada,#salida,#zonaModo) div{height:.36em;margin:.6em 0 .3em;border-radius:1em;background:var(--falta)}
-:is(#avanzada,#salida,#zonaModo) i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ocre)}
+:is(#avanzada,#salida,#zonaModo,#pendModo) div{height:.36em;margin:.6em 0 .3em;border-radius:1em;background:var(--falta)}
+:is(#avanzada,#salida,#zonaModo,#pendModo) i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ocre)}
 :is(#avanzada,.votoSala,#estanque) small{display:block;min-height:1.3em;font-size:.95em;color:var(--ocre)}
 .votoSala b{width:6.4em!important;color:var(--ocre)!important}
 #estanque:not([hidden]){--trazo:var(--agua)}

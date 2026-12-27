@@ -38,6 +38,10 @@ scene.updateMatrixWorld=function(force){for(const o of this.children)if(force||o
 if(!SIN_DIBUJO){const ve=THREE.Frustum.prototype.intersectsObject,entra=THREE.Frustum.prototype.intersectsSphere;THREE.Frustum.prototype.intersectsObject=function(o){
   if(!o.matrixAutoUpdate&&o.boundingSphere===undefined&&o.parent===scene){const E=o.matrixWorld.elements,s=o.geometry.boundingSphere;if(s&&E[0]===1&&E[5]===1&&E[10]===1&&E[12]===0&&E[13]===0&&E[14]===0&&E[1]===0&&E[2]===0&&E[4]===0&&E[6]===0&&E[8]===0&&E[9]===0)return entra.call(this,s);}
   return ve.call(this,o);};}
+// la esfera de un cuerpo con huesos se saca de uno de cada 16 puntos y se agranda un poco: con todos, cada criatura nueva detenía el cuadro 20 ms
+if(!SIN_DIBUJO){const v=new THREE.Vector3(),B=new THREE.Box3();THREE.SkinnedMesh.prototype.computeBoundingSphere=function(){const n=this.geometry.attributes.position.count,L=[];B.makeEmpty();
+  for(let i=0;i<n;i+=n>800?16:1){this.getVertexPosition(i,v);B.expandByPoint(v);L.push(v.x,v.y,v.z);}
+  const s=this.boundingSphere||(this.boundingSphere=new THREE.Sphere());B.getCenter(s.center);let r=0;for(let i=0;i<L.length;i+=3)r=Math.max(r,(L[i]-s.center.x)**2+(L[i+1]-s.center.y)**2+(L[i+2]-s.center.z)**2);s.radius=Math.sqrt(r)*1.12;};}
 const camera=new THREE.PerspectiveCamera(CONFIG.mundo.campoVision,16/9,0.1,CONFIG.mundo.distanciaMaxCamara);
 let RW=1280,RH=720,RES=(function(){try{return localStorage.getItem("cv_res")||"";}catch(e){return "";}})()||String(CONFIG.mundo.resolucion||"nativa");
 // tamaño de la imagen: sigue la forma de la ventana y, en "nativa", los puntos reales del monitor (antes: siempre 1280×720 estirado)
