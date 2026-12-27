@@ -27,7 +27,8 @@ const trajeEscenas=()=>started?[escenas.current==="superficie"?scene:escenas.met
 // Sin tope de espera: mostrarla a medio armar detuvo el juego 23 s en su PC
 function trajeCara(U,L,voc){
   const pide=new Map(),arma=S=>{if(!pide.has(S)){pide.set(S,false);U.cara=_trajeArma(L,S,true).catch(e=>console.warn("cara "+voc+": "+e.message)).then(()=>pide.set(S,true));}return !pide.get(S);};
-  U.espera=S=>!PRUEBA&&PREP.mundo===2&&(S===scene||S===escenas.metroScene)&&arma(S);
+  // started: al entrar antes de que el menú termine, la puerta ya deja fuera lo que falta, y el cuerpo salía vestido y sin cabeza
+  U.espera=S=>!PRUEBA&&(PREP.mundo===2||started)&&(S===scene||S===escenas.metroScene)&&(arma(S)||puertaFalta(U));
   trajeEscenas().forEach(arma);
 }
 const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
@@ -141,7 +142,7 @@ function _trajeCuerpo(voc,pz){
 // origen de cada hueso en reposo con ese cuerpo: brazos y piernas van algo más afuera
 function trajeOri(M,dedos){return h=>{
   const q=dedos&&dedos[h]||PR.ORI[h];if(!q||!M)return q;
-  const s=/^(sh|el|wr|th|kn|an|to)([LR])$|^d([LR])/.exec(h);if(!s)return q;
+  const s=/^(sh|el|wr|th|kn|an|to)([LR])2?$|^d([LR])/.exec(h);if(!s)return q;
   const lado=(s[2]||s[3])==="L"?-1:1,d=s[1]&&"thknanto".includes(s[1])?M.lg:M.sh;return [q[0]+lado*d,q[1],q[2]];};}
 // corre los huesos (grupos) del cuerpo K a los de ese traje; M null: los de siempre
 function trajeHuesos(K,M){
@@ -150,7 +151,7 @@ function trajeHuesos(K,M){
 }
 // malla de las piezas, con los huesos de las cosas que cuelgan
 function trajePiezas(K,voc,n){
-  const c=trajeClave(voc,n),g=TRAJE.piezas[c],u=g.userData,x=u.extras,gr=PR.grupos(K),ori=trajeOri(x.cuerpo),O={},cad=[];
+  const c=trajeClave(voc,n),g=deltoidesViste(K,voc,TRAJE.piezas[c]),u=g.userData,x=u.extras,gr=PR.grupos(K),ori=trajeOri(x.cuerpo),O={},cad=[];
   const o=h=>O[h]||ori(h);
   if(u.huesos.includes("escL")){const e=new THREE.Group();gr.elL.add(e);gr.escL=e;O.escL=ori("elL");K.sueltos.push(e);}
   for(const q of x.cuelgan){let pa=q.p;const G=[];

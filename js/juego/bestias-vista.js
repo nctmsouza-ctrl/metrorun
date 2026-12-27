@@ -116,7 +116,7 @@ function besTrae(k){
   return m.pide=(async()=>{
     const [A]=await Promise.all([besAbre(k),besDetalle()]),{H,mallas,img}=A,E=BES_HUESOS[k],U=m.u={t:{value:0},mue:{value:0},res:{value:0},pec:{value:new THREE.Vector4(...(E.pecho||[0,57,-8,13]))}};
     const usa=new Map();for(const q of H.mats)for(const c of ["col","rel","mat"])if(q[c]>=0)usa.set(q[c],c);
-    const tx=[];for(const [i,c] of usa){const t=tx[i]=new THREE.Texture(await besImagen(img[i]));t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=c==="col"?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;t.needsUpdate=true;await besPausa();await texturaFranjas(t);}
+    const tx=[];for(const [i,c] of usa){const t=tx[i]=new THREE.Texture(await besImagen(img[i]));t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=c==="col"?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;t.needsUpdate=true;await besPausa();renderer.initTexture(t);}
     await besPausa();renderer.initTexture(BES_DET.value);
     const h=m.huesos={},R={};for(const [n,p,x] of E.H){const b=h[n]=new THREE.Bone();b.name=n;R[n]=x;if(p){const a=R[p];b.position.set(x[0]-a[0],x[1]-a[1],x[2]-a[2]);h[p].add(b);}else b.position.set(...x);}
     const gr=m.gr=new THREE.Group();gr.name="bestia_"+k;gr.add(h[E.H[0][0]]);

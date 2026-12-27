@@ -91,7 +91,7 @@ function jefSuelo(e,dmg,son,wind=JEF.suelo.aviso,y=groundYAt(e.x,e.z)){const C=J
   };
   ZA.suelo=(e,o)=>{
     const pi=avpDeSuelo(e),S=avpCirculo({x:o.x,z:o.z,y:o.y,r:o.r,...pi}),cae=new Map();let ya=false;
-    return add({step(){
+    return add({suelo:e,step(){ // suelo: quién lo hace, para que en red su cuerpo también sepa qué anuncia
       if(!enemies.includes(e))return false;
       const u=this.t-o.wind;S.paso(Math.min(1,this.t/o.wind));
       if(u<0)return true;

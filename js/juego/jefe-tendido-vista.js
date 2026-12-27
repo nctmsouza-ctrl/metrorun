@@ -146,7 +146,7 @@ function tendidoAnima(e,dt){
     case"salta":case"rebota":{const k=ariSuave(a.t/(a.acc==="salta"?TEN.desplome:TEN.rebote).aviso);baja+=0.5*k;cue=-0.2*k;pec=0.35*k;cab=-0.5*k;break;}
     case"cae":cue=0.25;pec=0.3;cab=-0.4;baja-=0.2;break;
     case"golpe":{const k=Math.max(0,1-a.t/1.1);baja+=0.68*k;cue=-0.1*k;pec=-0.45*k;break;}
-    case"latigo":{const k=a.t/TEN.latigazo.aviso,w=ariSuave(k/0.8),z=clamp((k-0.88)/0.12,0,1);pec=0.55*w-0.9*z;cab=0.6*w-0.9*z;cue=0.1*w;ade=0.12*w-0.25*z;break;}
+    case"latigo":{const k=a.t/TEN.latigazo.aviso,w=ariSuave(k/0.8),z=clamp((k-0.88)/0.12,0,1);pec=0.55*w-0.9*z;cab=0.6*w-0.9*z;cue=0.1*w;ade=0.12*w-0.25*z;baja+=(pared>0.5?0:1)*(-0.26*w+0.7*z);rol=0.24*w-0.5*z;break;} // se empina y se ladea, y descarga todo el cuerpo con el cable
     case"vivo":{const k=Math.max(0,1-a.t/0.7);pec=-0.4*k;cab=-0.35*k;ade=-0.12*k;break;}
     case"iza":pec=0.35;cab=0.2;break;
     case"muerde":pec=-0.15;cab=-0.15+Math.sin(t*22)*0.12;break;
@@ -237,7 +237,7 @@ function tenLatigo(e,K,t){
   K.h.cabeza.localToWorld(_tlA.set(0,0.2,-0.02));
   if(a.acc==="latigo"){
     const k=ariSuave(a.t/TEN.latigazo.aviso),ry=e.g.rotation.y;
-    for(let i=0;i<n;i++){const q=i/(n-1),g=q*9+t*(6+10*k),R=2.6*q*k;_tlP[i].set(_tlA.x+Math.cos(g)*R+Math.sin(ry)*q*2*k,_tlA.y+q*3.4*k+0.2*Math.sin(g*1.3),_tlA.z+Math.sin(g)*R+Math.cos(ry)*q*2*k);}
+    for(let i=0;i<n;i++){const q=i/(n-1),g=q*9+t*(6+10*k),R=(1.2+3*q)*q*k;_tlP[i].set(_tlA.x+Math.cos(g)*R+Math.sin(ry)*q*2*k,_tlA.y+q*3.4*k+0.2*Math.sin(g*1.3),_tlA.z+Math.sin(g)*R+Math.cos(ry)*q*2*k);}
   }else{
     let f=1;if(a.acc==="vivo"){const q=ZA.lista.filter(q=>q.vivo===e).pop();if(!q||a.t>0.45)return;f=clamp(a.t/0.08,0,1)*(1-clamp((a.t-0.2)/0.25,0,1));_tlB.copy(q.fin);}
     else{if(!a.preso)return;const p=sudPresoEn(a.preso);_tlB.set(p.x,p.y+1.1,p.z);}
@@ -245,7 +245,7 @@ function tenLatigo(e,K,t){
     for(let i=0;i<m;i++){const q=i/(m-1)*f;_tlP[i].lerpVectors(_tlA,_tlB,q);_tlP[i].y+=Math.sin(q*Math.PI)*(a.acc==="vivo"?2:-0.4);_tlP[i].x+=Math.sin(t*40+i)*0.04*Math.sin(q*Math.PI);}
     if(da){const b=Math.atan2(_tlA.z-_tlB.z,_tlA.x-_tlB.x);for(let i=0;i<=da;i++){const q=i/da,g=b+q*8.8;_tlP[m-1+i].set(_tlB.x+Math.cos(g)*0.23,_tlB.y+0.12-0.3*q,_tlB.z+Math.sin(g)*0.23);}}
   }
-  L.pon(_tlP,0.04);
+  L.pon(_tlP,a.acc==="latigo"?0.09:0.04);
 }
 function tendidoBorra(e){scene.remove(e.g);const K=e.zm.K;if(K){scene.remove(K.lat);K.lat.geometry.dispose();K.lat.material.dispose();}}
 
