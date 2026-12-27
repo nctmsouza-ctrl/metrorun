@@ -178,7 +178,7 @@ function ganchoVe(K,s,dt,mio){
   }
   const q=K.gancho;q.t+=dt;
   if(mio&&FP)q.de.set(-0.05,-0.42,-0.3).applyQuaternion(camera.quaternion).add(camera.position);
-  else q.de.set(s.x-Math.sin(s.face)*0.2,s.y+1.2,s.z-Math.cos(s.face)*0.2); // del arnés, en el pecho
+  else if(K.hagC>0.3)habCable(K,q.de);else q.de.set(s.x-Math.sin(s.face)*0.2,s.y+1.2,s.z-Math.cos(s.face)*0.2); // del arnés, en el pecho
   const d=_vp.subVectors(q.a,q.de),L=d.length()||1;q.c.position.copy(q.de);const g=mio&&FP?0.65:1;q.c.scale.set(g,L,g);q.c.quaternion.setFromUnitVectors(GAN_UP,d.divideScalar(L));q.p.position.copy(q.a);q.p.quaternion.copy(q.c.quaternion);
   if((q.son=(q.son||0)-dt)<=0){q.son=0.07;const v=habOye(s,30);if(v)audDesde({x:s.x,y:s.y+1,z:s.z},()=>tone(420+q.t*260,380+q.t*260,0.05,"square",0.012*v));} // el carrete
 }

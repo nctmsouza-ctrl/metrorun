@@ -213,7 +213,7 @@ function trySkill(i){
   if(!habLista(i))return habNo(HAB[prog.voc]?"":"SIN VOCACIÓN TODAVÍA · HABLA CON RUBÉN EN PM-01");
   const H=habMia(i);
   const r=HACE[prog.voc][i-1](H);if(!r)return false; // un número: esta vez recarga en esos segundos
-  habGasta(i,H,r);encarar(cam.yaw,0.35);
+  habGasta(i,H,r);encarar(cam.yaw,0.35);habGesto(prog.voc,i);
   return true;
 }
 function habGasta(i,H,r=true){
