@@ -70,7 +70,7 @@ function mcorLuz(g,u,V,z,S,de,go,X,T,mas,n0,o){
   const A=canto(-an),B=canto(an);
   // la linterna quedaba unos centímetros delante de la cinta: se corre hasta apoyarse en ella
   {const R=_trajePartes(g),M=new Map(),zf=(A[0][0][2]+B[0][0][2])/2;for(const i of new Set(I)){if(i>=u.desde||Math.abs(P[i*3+1]-a[0])>0.06)continue;const k=R(i);(M.get(k)||M.set(k,[]).get(k)).push(i);}
-    const W=new Set();let za=-9;for(const L of M.values()){const l=e=>L.reduce((m,i)=>[Math.min(m[0],P[i*3+e]),Math.max(m[1],P[i*3+e])],[9,-9]),x=l(0),y=l(1),q=l(2);if(x[1]-x[0]>0.08||y[1]-y[0]>0.08||Math.abs(x[0]+x[1])>0.03||q[0]>z0-0.004||q[1]>z0+0.03)continue;za=Math.max(za,q[1]);for(const i of L)W.add(i);}
+    const W=new Set();let za=-9;for(const L of M.values()){const l=e=>L.reduce((m,i)=>{const v=de.has(i)?X[de.get(i)][e]:P[i*3+e];return [Math.min(m[0],v),Math.max(m[1],v)];},[9,-9]),x=l(0),y=l(1),q=l(2);if(x[1]-x[0]>0.08||y[1]-y[0]>0.08||Math.abs(x[0]+x[1])>0.03||q[0]>z0+0.012||q[1]>z0+0.03)continue;za=Math.max(za,q[1]);for(const i of L)W.add(i);}
     const d=zf-za+0.002,ya=new Set();if(W.size&&Math.abs(d)<0.06){for(const i of W){const j=de.get(i);if(j===undefined)P[i*3+2]+=d;else ya.add(j);}for(const m of mas)if(W.has(m.a)&&W.has(m.b))ya.add(m.q);for(const j of ya)X[j][2]+=d;}}
   const uv=[U.getX(o),U.getY(o)],fila=(R,k,e)=>Array.from({length:N+1},(_,i)=>{X.push(R[i%N][k]);mas.push({a:o,b:o,c:3,q:X.length-1,uv:[uv[0]+(N/2-Math.abs(i-N/2))*4e-5,uv[1]+e*3e-4]});return n0+mas.length-1;});
   for(const [r,s] of [[fila(A,1,0),fila(A,0,1)],[fila(A,0,1),fila(B,0,3)],[fila(B,0,3),fila(B,1,4)]])for(let i=1;i<=N;i++)T.push([r[i-1],s[i],r[i],z,o],[r[i-1],s[i-1],s[i],z,o]);
