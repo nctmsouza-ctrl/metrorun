@@ -5,7 +5,7 @@
 function cejasNacen(g,id){
   const u=g.userData.cabeza;if(!u)return;
   const U=caraDe(id);if(!U)return;
-  const D=CABEZA.d,B=CONFIG.caras.cejas,fino=Math.pow(U.caA.value.x,0.6),arco=U.caA.value.y,P=g.attributes.position.array,C=g.attributes.cvCara.array,I=g.index.array,v=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const D=CABEZA.d,B=CONFIG.caras.cejas,nino=CONFIG.caras.de[id].edad<15,fino=Math.pow(U.caA.value.x,0.6)*(nino?0.7:1),arco=U.caA.value.y,P=g.attributes.position.array,C=g.attributes.cvCara.array,I=g.index.array,v=(x,y,z)=>new THREE.Vector3(x,y,z);
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,5)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647,W=0.0015,cara=new Map(),k=(x,y)=>Math.round(x/W)*1000+Math.round(y/W);
   const T=[],ar=[],a=v(),b=v(),c=v();let S=0;
   for(let t=0;t<I.length;t+=3){
@@ -19,11 +19,11 @@ function cejasNacen(g,id){
   if(!T.length)return;
   const alto=(x,y)=>{let z=0,n=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const h=cara.get(k(x+i*W,y+j*W));if(h!==undefined){z+=h;n++;}}return n?z/n:null;};
   const lleno=peloLleno(),pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),{x:cR,y:cG,z:cB}=U.caC.value,PA=2,cla=0.86-0.08*clamp((cR+cG+cB)/1.5,0,1);let hechas=0;
-  for(let m=0;m<B.hebras*400&&hechas<B.hebras;m++){
+  for(let m=0;m<B.hebras*400&&hechas<B.hebras*(nino?0.6:1);m++){
     const q=az()*S;let i=0,hi=ar.length-1;while(i<hi){const e=i+hi>>1;ar[e]<q?i=e+1:hi=e;}
     const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const o=1-e-f,x=t.q[0]*o+t.q[1]*e+t.q[2]*f,y=t.h[0]*o+t.h[1]*e+t.h[2]*f;
     // mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)
-    const w=(Math.abs(x)-0.0105)/0.0455;if(w<-0.05||w>0.97)continue;
+    const w=(Math.abs(x)-0.0105)/0.0455;if(w<-0.05||w>(nino?0.8:0.97))continue;
     const ce=1.4985+0.0115*w-(0.0085+0.0016*arco)*w*w+0.0022*arco*w,th=0.0046*fino*(1-0.6*w)*clamp((w+0.12)/0.16,0.3,1)*(0.45+0.55*clamp((1.1-w)/0.4,0,1)),di=(y-ce)/th;
     if(di<-1.1||di>0.5||az()<0.82*(1-clamp((w+0.05)/0.24,0,1)))continue; // nacen abajo y en medio; ralas junto a la nariz
     const p=t.p[0].clone().multiplyScalar(o).addScaledVector(t.p[1],e).addScaledVector(t.p[2],f),sx=Math.sign(p.x)||1,acu=suave(clamp(w/0.35,0,1)),cae=suave(clamp(w/0.55,0,1));
