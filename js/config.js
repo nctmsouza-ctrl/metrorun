@@ -112,6 +112,22 @@ const CONFIG = {
   },
 
   /* ---- De pie (solo dibujo; js/juego/personajes-reposo.js). [mín, máx] en segundos ---- */
+  /* ---- Acciones con todo el cuerpo: cambiar de arma, recargar, curarse, saltar y caer (js/juego/personajes-acciones.js, solo dibujo) ---- */
+  acciones: {
+    espalda: { alto: 0.07, giros: [0.3, 0.45, 0.6, 0.75], x: [-0.05, 0, 0.06, 0.12], apega: [-0.25, -0.12, 0, 0.12, 0.25] }, // el arma larga: alto del centro (m, desde el pecho); inclinaciones (rad), corrimientos (m) y ángulos contra la espalda que prueba: queda la más pegada
+    cadera: { p: [0.02, 0.03], giro: 0.12 },   // la corta, en la cadera derecha: alto y atrás de la empuñadura (m), y cuánto va echada atrás (rad)
+    fierro: { p: [0.05, -0.04], giro: 0.75 },  // el fierro, en la cadera izquierda
+    bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
+    // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho)
+    cambio: { rodea: { principal: [0.5, 0.25, -0.05], secundaria: [0.42, -0.12, -0.05], cuerpo: [0.05, -0.05, -0.5], entre: [0.5, -0.05, -0.1] }, guarda: 0.19, pasa: 0.11, saca: 0.26, cuerpo: { principal: [0.03, -0.06, -0.3, 0.1, -0.1, 0.12], secundaria: [0.035, -0.12, -0.16, 0.08, -0.28, -0.14], cuerpo: [0.035, -0.12, 0.34, -0.06, -0.24, 0.1] } },
+    // recargando: cuánto baja, se inclina y mira el arma; ladea y gira hacia la mano que busca. hunde, dobla, tuerce: tirón de cada paso [saca, mete, cierra]
+    recarga: { baja: 0.03, inclina: 0.16, mira: 0.42, ladea: 0.1, gira: 0.16, hunde: [0.008, 0.028, 0.012], dobla: [0.02, 0.05, 0.02], tuerce: [0.05, -0.05, -0.1] },
+    cura: { baja: 0.04, inclina: 0.2, mira: 0.5 },
+    salto: { empuja: 0.13, arma: 0.05 },       // s que dura el empujón de las piernas · m que se queda atrás el arma
+    // caída: desde qué rapidez (m/s) cuenta y cuánto más es la más fuerte · hondo, sube y arma: de la suave a la fuerte
+    cae: { desde: 5, hasta: 11, hondo: [0.35, 1.05], baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14] }
+  },
+
   reposo: {
     peso: [5, 11],         // cada cuánto pasa el peso a la otra pierna
     pasa: 2.6,             // qué tan rápido lo pasa

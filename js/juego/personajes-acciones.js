@@ -1,0 +1,171 @@
+/* Metrorunners · js/juego/personajes-acciones.js — que ninguna acción se haga solo con los brazos: guardar y sacar el arma, recargar, curarse, saltar y caer con el cuerpo entero.
+   Las armas que lleva y no están en la mano se ven colgadas: la larga cruzada a la espalda, la corta en la cadera derecha y el fierro en la izquierda. Al cambiar, la mano
+   lleva una a su lugar y saca la otra: nada aparece ni desaparece. El lugar se mide en la ropa de cada quien, por fuera de mochilas y tanques.
+   accionAnda va antes de la postura, accionPone después (y antes de plantar los pies) y accionManos con el arma ya puesta.
+   Solo dibujo: no cambia cadencia, puntería, salto ni red. Números en CONFIG.acciones. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+const ACC_=CONFIG.acciones,ACC_R=["principal","secundaria","cuerpo"];
+/* K.acc · t: s en el aire · vy: a cuánto venía · salto: se impulsó (no se cayó de un borde) · tl: s desde que cayó · k: qué tan fuerte cayó · cae: cuánto está agachado por la caída
+   flota: el arma llega tarde a los cambios de altura (m) · rec, cura: cuánto manda cada una · y, x, g: hundirse, doblarse y torcerse con cada tirón de la recarga */
+const accDe=K=>K.acc||(K.acc={t:0,vy:0,aire:false,salto:false,tl:9,k:0,cae:0,flota:muelle(11,0.5),rec:0,cura:0,y:muelle(9,0.6),x:muelle(9,0.6),g:muelle(8,0.6),lado:0});
+
+/* ---- dónde cuelga cada arma ---- */
+const _aqb=new THREE.Matrix4(),_avx=new THREE.Vector3(),_avy=new THREE.Vector3(),_avz=new THREE.Vector3(),_ACC_LUGAR={},_ACC_PTS={};
+// puntos de la ropa que no son de los brazos, en reposo
+function _accPuntos(K){
+  if(_ACC_PTS[K.clave])return _ACC_PTS[K.clave];
+  const o=[],no=/^(sh|el|wr|d)[LR]|^dRi|^arco|^head|^hair|^neck/;
+  for(const m of K.piel){const g=m.geometry,H=g.userData.huesos,P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight;if(!m.isSkinnedMesh||!H||!g.index)continue;
+    const fuera=H.map(h=>no.test(h)),I=g.index.array,ya=new Uint8Array(P.count);
+    for(let j=0;j<I.length;j++){const i=I[j];if(ya[i])continue;ya[i]=1;let w=0;for(let k=0;k<4;k++)if(fuera[S.getComponent(i,k)])w+=W.getComponent(i,k);if(w<0.3)o.push(P.getX(i),P.getY(i),P.getZ(i));}}
+  return _ACC_PTS[K.clave]=o;
+}
+// {h: hueso, p: dónde va la empuñadura, q: giro, r: ranura} en el marco de ese hueso
+function accLugar(K,id){
+  const r=ARMAS[id]?.ranura;if(!ACC_R.includes(r)||!K.clave)return null;
+  if(K.espalda?.id===id){const g=K.espalda.g;return {o:g.parent,p:g.position,q:g.quaternion,r};} // la que ya trae el traje
+  const c=K.clave+"/"+id;if(_ACC_LUGAR[c])return _ACC_LUGAR[c];
+  const b=new THREE.Box3().setFromObject(ARMAS3D.malla(id)),P=_accPuntos(K),q=new THREE.Quaternion(),p=new THREE.Vector3(),h=r==="principal"?"chest":"hips",O=PR.ORI[h];
+  if(r==="principal"){ // el cañón abajo a la izquierda y la culata sobre el hombro derecho; de varias inclinaciones, la que queda más pegada a la espalda
+    const med=(b.min.z+b.max.z)/2,lar=(b.max.z-b.min.z)/2,anc=Math.max(0.05,(b.max.y-b.min.y)/2),E=ACC_.espalda,cy=O[1]+E.alto,B=[];let mejor=1e9;
+    for(let i=0;i<P.length;i+=3)if(P[i+2]>O[2]&&Math.abs(P[i+1]-cy)<lar)B.push(P[i]-O[0],P[i+1]-cy,P[i+2]-O[2]);
+    for(const a of E.giros)for(const cx of E.x){
+      const s=Math.sin(a),k=Math.cos(a),F=E.apega.map(()=>0);
+      for(let i=0;i<B.length;i+=3){const x=B[i]-cx,l=x*s+B[i+1]*k;if(Math.abs(l)>lar||Math.abs(x*k-B[i+1]*s)>anc)continue;for(let j=0;j<F.length;j++){const z=B[i+2]-l*E.apega[j];if(z>F[j])F[j]=z;}}
+      for(let j=0;j<F.length;j++){
+        const t=E.apega[j],n=F[j]+0.1*Math.abs(cx)+0.12*Math.abs(t);if(n>=mejor)continue;mejor=n;const e=1/Math.hypot(1,t);
+        _avz.set(s*e,k*e,t*e);_avx.set(0,0,-1).addScaledVector(_avz,t*e).normalize();q.setFromRotationMatrix(_aqb.makeBasis(_avx,_avy.crossVectors(_avz,_avx),_avz)); // t: cuánto se separa la culata por cada metro hacia arriba
+        p.set(cx,E.alto,F[j]+Math.min(0.032,b.max.x)).addScaledVector(_avz,-med);
+      }
+    }
+  }else{ // en la cadera: por fuera de lo que lleve al cinto
+    const l=r==="cuerpo"?-1:1,E=ACC_[r==="cuerpo"?"fierro":"cadera"],an=E.giro,s=Math.sin(an),k=Math.cos(an),lar=-b.min.z;let f=0;
+    for(let i=0;i<P.length;i+=3){const y=P[i+1]-O[1]-E.p[0],z=P[i+2]-O[2]-E.p[1],a=-y*k+z*s,d=y*s+z*k;if(a>-0.1&&a<lar&&Math.abs(d)<0.05&&P[i]*l>f)f=P[i]*l;}
+    q.setFromRotationMatrix(_aqb.makeBasis(_avx.set(l,0,0),_avy.set(0,-l*s,-l*k),_avz.set(0,k,-s)));
+    p.set(l*(f+0.02),E.p[0],E.p[1]);
+  }
+  return _ACC_LUGAR[c]={h,p,q,r};
+}
+// guardó una y todavía no toma la otra: la mano va vacía
+const _accVacia=K=>!!K.cambio&&K.arma===K.cambio.a&&K.cambio.t<ACC_.cambio.guarda+ACC_.cambio.pasa;
+// deja a la vista las armas que lleva y no tiene en la mano. ids: {ranura: arma}
+function accCuelga(K,ids){
+  const L=K.colgadas||(K.colgadas={}),ve=!(K===CUERPO&&FPC.on),va=_accVacia(K);
+  for(const r of ACC_R){
+    const id=ids[r],q=L[r];
+    if(q&&(q.id!==id||q.de!==K.clave)){q.g.removeFromParent();L[r]=null;}
+    if(id&&!L[r]){const u=accLugar(K,id);if(!u||u.o)continue;const g=ARMAS3D.malla(id);g.position.copy(u.p);g.quaternion.copy(u.q);K[u.h].add(g);L[r]={id,g,de:K.clave};}
+    if(L[r])L[r].g.visible=ve&&(va||ARMAS[K.arma]?.ranura!==r);
+  }
+  if(K.espalda)K.espalda.g.visible=(va||K.arma!==K.espalda.id)&&(!ids.principal||ids.principal===K.espalda.id);
+}
+function accEquipo(K,propio){
+  if(propio){const b=enMano(),L=K.lleva||(K.lleva={});for(const r of ACC_R){const id=b?.ranura(r);L[r]=ARMAS[id]?id:null;}}
+  else if(ARMAS[K.arma]&&ACC_R.includes(ARMAS[K.arma].ranura))(K.lleva||(K.lleva={}))[ARMAS[K.arma].ranura]=K.arma; // de los demás se sabe lo que han ido mostrando
+  if(K.lleva)accCuelga(K,K.lleva);
+}
+
+/* ---- cambiar de arma ---- */
+// el arma id a la mano: si se puede ver, guardando una y sacando la otra; si no, de inmediato
+function armaCambia(K,id){
+  if(SIN_DIBUJO||K.arma===id&&!K.cambio||K.cambio?.a===id)return;
+  if(!K.armaG||!K.ag||!K.player.visible||K===CUERPO&&FPC.on||K.libre||K.bulto||K.sinArma||typeof introCine==="function"&&introCine()){K.cambio=null;vestirArma(K,id);return;}
+  const C=K.cambio;if(C&&C.t<ACC_.cambio.guarda){C.a=id;return;} // se arrepintió antes de sacarla
+  K.cambio={de:K.arma,a:id,t:0};
+}
+// lo botaron a medio cambio: queda con la que iba a sacar
+function accTermina(K){const a=K.cambio.a;K.cambio=null;K.cambioFi=undefined;vestirArma(K,a);if(K.armaG)K.armaG.visible=true;}
+const _acT=new THREE.Quaternion(),_acP=new THREE.Vector3(),_acM=new THREE.Matrix4(),_acE=new THREE.Vector3(),_acT2=new THREE.Quaternion(),_acP2=new THREE.Vector3(),_acH=new THREE.Quaternion(),_acW=new THREE.Vector3(),_acS=new THREE.Vector3(),_acQ=new THREE.Quaternion();
+const _acPolo={principal:new THREE.Vector3(0.75,0.35,-0.55).normalize(),secundaria:new THREE.Vector3(0.45,0.1,0.9).normalize(),cuerpo:new THREE.Vector3(0.6,-0.45,-0.65).normalize()};
+// lugar de un arma guardada, en el marco del pecho
+function _accEnPecho(K,id,q,p){
+  const u=accLugar(K,id)||{h:"hips",...ACC_.bolso},o=u.o||K[u.h];o.updateWorldMatrix(true,false);K.chest.updateWorldMatrix(true,false);
+  _acM.compose(_avx.copy(u.p),_acQ.copy(u.q),_avy.set(1,1,1)).premultiply(o.matrixWorld).premultiply(_aqb.copy(K.chest.matrixWorld).invert()).decompose(p,q,_acE);
+  return u.r||"secundaria";
+}
+// cuánto va la mano al lugar (0 a 1) y a cuál de los dos
+function _accCambio(C){
+  const A=ACC_.cambio,t=C.t,g=A.guarda,m=g+A.pasa;
+  return t<g?[suave(t/g),0]:t<m?[1,suave((t-g)/A.pasa)]:[1-suave((t-m)/A.saca),1];
+}
+const _acG=new THREE.Vector3(),_acR=new THREE.Quaternion(),_acPo=new THREE.Vector3(),_acC=new THREE.Vector3(),_acI=new THREE.Quaternion();
+// curva de a hasta b pasando cerca de c: el arma rodea el cuerpo en vez de cruzarlo
+const _accCurva=(o,a,b,c,t)=>o.set(0,0,0).addScaledVector(a,(1-t)*(1-t)).addScaledVector(c,2*t*(1-t)).addScaledVector(b,t*t);
+// con el arma ya puesta: la mano derecha la lleva a su lugar, o la trae
+function accionManos(K){
+  const C=K.cambio;if(!C||!K.gunM||!K.ag)return;
+  const [w,u]=_accCambio(C),Q=_aq,R=K.armR,I=K.armL,L=11*V,A=ARMAS3D.agarre(K.arma),g=K.gunM,B=ACC_.cambio.rodea;if(w<0.002)return;
+  let r=_accEnPecho(K,C.de,_acT,_acP);
+  if(u>0){const r2=_accEnPecho(K,C.a,_acT2,_acP2);if(u<1){_accCurva(_acG,_acP,_acP2,_acC.set(...B[r===r2?r:"entre"]),u);_acP.copy(_acG);_acT.slerp(_acT2,u);}else{_acP.copy(_acP2);_acT.copy(_acT2);}if(u>0.5)r=r2;}
+  // dónde está ahora el arma, en el marco del pecho, y el punto del camino que le toca
+  const mano=()=>{_acR.copy(R.sh.quaternion).multiply(R.el.quaternion);_acE.set(0,-L,0).applyQuaternion(R.sh.quaternion).add(R.sh.position).add(_avx.set(0,-L,0).applyQuaternion(_acR));_acR.multiply(R.wr.quaternion);};
+  mano();_acG.copy(g.position).applyQuaternion(_acR).add(_acE);_acQ.copy(_acR).multiply(g.quaternion);
+  if(w<1){_accCurva(_avz,_acG,_acP,_acC.set(...B[r]),w);_acP.copy(_avz);_acT.copy(_acQ.slerp(_acT,w));}
+  Q.gr=1;_acH.copy(_acT);if(A.giro)_acH.multiply(Q.t2.setFromAxisAngle(Q.X,-A.giro));_acH.multiply(AGARRE.Di);
+  _acW.copy(K.gunB).applyQuaternion(_acH).multiplyScalar(-1).add(_acP);
+  const m=Math.min(1,w*5),S=_hombro(K,R,1,_acW,{wS:m},_acS),b=_brazoIK(K.torso,S,_acW,_acH,_acPo.copy(AGARRE.POLO.R).lerp(_acPolo[r],w).normalize(),K.cambioFi);K.cambioFi=b[0];_brazoPone(R,m);
+  // la izquierda suelta y espera a medio camino
+  const J=K.CJ;I.sh.quaternion.slerp(_acI.setFromEuler(_qE.set(J.shLX+0.15,0,J.shLZ-0.1,"XYZ")),w);I.el.quaternion.slerp(_acI.setFromAxisAngle(Q.X,Math.max(0.5,J.elL)),w);I.wr.quaternion.slerp(Q.uno,w);
+  if(I.sh0)I.sh.position.lerp(I.sh0,w);if(K.mano)MANOS.pide(K,-1,"abierta",w);
+  // el arma va justo por su camino, aunque a la mano le falte algo
+  mano();_acR.invert();g.position.lerp(_acP.sub(_acE).applyQuaternion(_acR),m);g.quaternion.slerp(_acR.multiply(_acT),m);
+}
+
+/* ---- cada cuadro, antes de la postura ---- */
+function accionAnda(s,hv,dt,K,propio){
+  if(SIN_DIBUJO)return;
+  const A=accDe(K),C=K.cambio,va=(n,a,v)=>{A[n]+=(a-A[n])*(1-Math.exp(-v*dt));};
+  if(C){
+    C.t+=dt*(s.aimT>0||K.golpeK>0?1.8:1); // si ya está disparando, se apura
+    if(K.arma!==C.a&&C.t>=ACC_.cambio.guarda){vestirArma(K,C.a);K.recW=0;}
+    if(C.t>ACC_.cambio.guarda+ACC_.cambio.pasa+ACC_.cambio.saca||s.trepa!=null||K.libre||K.bulto)accTermina(K);
+  }
+  if(K.armaG){const v=!_accVacia(K);if(K.armaG.visible!==v){K.armaG.visible=v;if(K.lleva)accCuelga(K,K.lleva);}}
+  // saltar y caer
+  const vuela=!s.onGround&&!s.inmovil&&s.trepa==null;
+  if(vuela){if(!A.aire){A.t=0;A.salto=s.vy>2;if(A.salto)muelleGolpe(A.flota,-ACC_.salto.arma);}A.t+=dt;A.vy=s.vy;}
+  else if(A.aire&&s.onGround){A.k=clamp((-A.vy-ACC_.cae.desde)/ACC_.cae.hasta,0,1);A.tl=A.vy<-3&&!s.sliding&&!(s.flipT>0)?0:9;if(A.tl===0){muelleGolpe(A.flota,-lerp(ACC_.cae.arma[0],ACC_.cae.arma[1],A.k));muelleGolpe(A.x,-lerp(0.05,0.16,A.k));}}
+  A.aire=vuela;A.tl+=dt;
+  const F=ACC_.cae,q=A.tl,baja=F.baja,queda=baja+F.queda*A.k,sube=lerp(F.sube[0],F.sube[1],A.k);
+  A.cae=q<9?lerp(F.hondo[0],F.hondo[1],A.k)*suave(q/baja)*(1-suave((q-queda)/sube)):0;
+  const meta=vuela?clamp(-s.vy*0.006,-0.02,0.07):0;A.flota.x-=meta;muelleAnda(A.flota,dt);A.flota.x+=meta;
+  // recargar y curarse
+  va("rec",K.recargando>0&&!s.sliding&&!vuela?1:0,K.recargando>0?10:6);va("cura",propio&&GES.mano>0.05&&!vuela?1:0,7);
+  if(propio)va("lado",K.recargando>0?RV.mano*(0.35+0.65*RV.baja):0,12);
+  for(const n of ["y","x","g"])muelleAnda(A[n],dt);
+}
+// tirón de cada paso de la recarga (recGolpe, armas-recarga.js) · k: 0 saca · 1 mete · 2 cierra
+function accRecarga(K,k){const A=accDe(K),R=ACC_.recarga;muelleGolpe(A.y,R.hunde[k]);muelleGolpe(A.x,-R.dobla[k]);muelleGolpe(A.g,R.tuerce[k]);}
+
+/* ---- después de la postura, antes de plantar los pies ---- */
+function accionPone(s,hv,K){
+  const A=K.acc;if(!A||K===CUERPO&&FPC.on||s.inmovil)return;
+  const {hips,spine,chest,neck,head}=K,q=1-0.6*suave(clamp((hv-1)/4,0,1)); // andando, menos: los pies mandan
+  let y=0,sx=0,cx=0,cy=0,cz=0,hx=0,hy=0;
+  const r=A.rec*(1-(K.agaW||0)*0.5);
+  if(r>0.004){const R=ACC_.recarga,b=A.lado*r;y+=R.baja*r;sx-=R.inclina*0.5*r;cx-=R.inclina*0.5*r;hx-=R.mira*r;hy+=0.14*r;cz+=R.ladea*b;cy+=R.gira*b;hy-=R.gira*0.5*b;hx-=0.1*b;}
+  if(A.cura>0.004){const R=ACC_.cura,c=A.cura;y+=R.baja*c+0.02*GES.hunde;sx-=R.inclina*0.4*c;cx-=(R.inclina*0.6+0.05*GES.hunde)*c;hx-=R.mira*c;hy-=0.16*c;cy-=0.12*c;}
+  if(K.cambio){const C=K.cambio,[w,u]=_accCambio(C),de=ARMAS[C.de]?.ranura,a=ARMAS[C.a]?.ranura,P=ACC_.cambio.cuerpo,m=i=>w*lerp((P[de]||P.secundaria)[i],(P[a]||P.secundaria)[i],u);
+    y+=m(0);cx+=m(1);cy+=m(2);cz+=m(3);hx+=m(4);hy+=m(5);}
+  y+=A.y.x;cx+=A.x.x;cy+=A.g.x;
+  if(!(Math.abs(y)+Math.abs(cx)+Math.abs(cy)+Math.abs(cz)>1e-4))return;
+  hips.position.y-=Math.max(-0.01,y)*q;spine.rotation.x+=sx*q+cx*0.3;chest.rotation.x+=cx*0.7;chest.rotation.y+=cy;spine.rotation.z+=cz*0.5;chest.rotation.z+=cz*0.5;hips.rotation.y+=cy*0.25*q;
+  const h=1-0.45*(1-q);neck.rotation.x+=hx*0.35*h;head.rotation.x+=(hx*0.65-(cx+sx)*0.4)*h;head.rotation.y+=hy*h-cy*0.35;head.rotation.z-=cz*0.5;
+}
+
+/* ---- en el aire ---- */
+// postura del salto normal y de la caída: empuja con las dos piernas (corriendo, con una), se recoge, y estira los pies a buscar el suelo
+function airePose(s,hv,K,TJ,guia){
+  const A=accDe(K),C=ACC_.salto,c=suave(clamp((hv-1.5)/3.5,0,1)),e=A.salto?1-suave(A.t/C.empuja):0,up=clamp((s.vy+1)/6,0,1)*(1-e),fa=1-clamp((s.vy+1)/6,0,1),l=clamp((-s.vy-11)/7,0,1),t=K.animT;
+  const pon=(L,th,kn,an,z)=>{if(L){TJ.thLX=th;TJ.knL=kn;TJ.anL=an;TJ.thLZ=-z;}else{TJ.thRX=th;TJ.knR=kn;TJ.anR=an;TJ.thRZ=z;}};
+  for(const g of [1,-1]){ // la que guía sube la rodilla; la otra empuja y queda atrás
+    const m=g>0,pat=l*0.35*Math.sin(t*8+(m?0:Math.PI));
+    pon(m===guia,
+      e*lerp(-0.1,m?0.95:-0.6,c)+up*lerp(m?0.95:0.7,m?1.25:-0.4,c)+fa*lerp(m?0.5:0.3,m?0.6:-0.05,c)+pat,
+      e*lerp(0.1,m?1.35:0.12,c)+up*lerp(m?1.45:1.25,m?1.6:1.0,c)+fa*lerp(m?0.62:0.5,m?0.45:0.55,c)+Math.abs(pat),
+      e*lerp(-0.75,m?-0.2:-0.8,c)+up*-0.35+fa*lerp(0.08,0.15,c),0.03+0.06*fa+0.05*l);
+  }
+  TJ.shLX=(guia?-0.8:1.2)*up*c+0.9*(1-c)*(e*1.6+up)+0.35*fa;TJ.shRX=(guia?1.2:-0.8)*up*c+0.9*(1-c)*(e*1.6+up)+0.35*fa;
+  TJ.elL=TJ.elR=0.35*e+up+0.45*fa;TJ.shLZ=-fa*(1+0.35*l)-0.15*up;TJ.shRZ=fa*(1+0.35*l)+0.15*up;
+  TJ.spRX=0.06*e-0.14*up-0.05*fa;TJ.chRX=0.1*e-0.22*up-0.1*fa;TJ.hdRX=0.05*e+0.14*up-0.12*fa;TJ.hair=-0.2+clamp(-s.vy*0.06,0,1.1);
+}
