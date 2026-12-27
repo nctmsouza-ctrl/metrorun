@@ -2,7 +2,7 @@
    Se tejen de nuevo tirantes: una cinta que sale de cada hebilla y rodea cabeza y pelo por el camino más corto, como un elástico. La llama gorroFino (cortes.js).
    Script clásico: comparte el ámbito global con los demás js/ (va después de cortes.js). */
 "use strict";
-const MCOR={tramos:32,sale:0.0028,grueso:0.0036,capucha:0.031}; // tramos por correa · cuánto se separa de lo que toca · grosor (m) · cuánto más adelante parte el elástico de las antiparras cuando pasa sobre la capucha, para que su borde no lo corte
+const MCOR={tramos:32,sale:0.0028,grueso:0.0036,capucha:0.031,nuca:0.012}; // tramos por correa · cuánto se separa de lo que toca · grosor (m) · cuánto más adelante parte el elástico de las antiparras cuando pasa sobre la capucha, para que su borde no lo corte · cuánto se mete la de la nuca en la máscara
 // las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca
 function mcorBusca(g,u){
   const P=g.attributes.position.array,R=_trajePartes(g),M=new Map(),L=[];
@@ -24,10 +24,10 @@ function mcorArma(g,u,id,L,z,X,T,mas,n0,fin,gorro,capucha){
   // de dónde sale el color: de la cara de afuera, en el medio; el revés viene oscuro
   const de=(i,v)=>Math.abs(P[i*3])<0.03?P[i*3+1]*v+P[i*3+2]:-9,tono=(V,v=0)=>V.reduce((m,i)=>de(i,v)>de(m,v)?i:m,V[0]),tinta=(V,v)=>{const i=tono(V,v);return [U.getX(i),U.getY(i)];},ma=L.find(l=>l.alta)||L.find(l=>!l.lente),uvM=ma&&tinta(ma.V,ma.alta?1:0); // las dos vueltas de la máscara, de la misma cinta
   const go=[];for(const t of T)if(gorro(t))go.push([0,1,2].map(k=>X[fin(t[k])]));
-  for(const {V,lente} of L){
+  for(const {V,lente,alta} of L){
     const uv=lente?tinta(V):uvM,SS=lente?S.concat(go):S; // las antiparras van por encima del gorro o del casco; la máscara, por debajo
     const Q=V.map(i=>pun(P,i)),med=F=>[0,1,2].map(k=>F.reduce((s,p)=>s+p[k],0)/F.length),pta=s=>{const F=Q.filter(p=>p[0]*s>0.03),m=Math.min(...F.map(p=>p[2]));return med(F.filter(p=>p[2]<m+0.008));};
-    const D=pta(1),E=pta(-1);if(capucha)for(const p of [D,E]){p[2]-=MCOR.capucha;p[0]=Math.sign(p[0])*0.113;}const c=[0,(D[1]+E[1])/2,(D[2]+E[2])/2],F=Q.filter(p=>Math.abs(p[0])<0.03);if(!F.length)continue;
+    const D=pta(1),E=pta(-1);if(capucha)for(const p of [D,E]){p[2]-=MCOR.capucha;p[0]=Math.sign(p[0])*0.113;}if(!lente&&!alta)for(const p of [D,E]){p[2]-=MCOR.nuca;p[0]*=0.97;}const c=[0,(D[1]+E[1])/2,(D[2]+E[2])/2],F=Q.filter(p=>Math.abs(p[0])<0.03);if(!F.length)continue;
     const f=med(F),l=Math.hypot(f[1]-c[1],f[2]-c[2]),ey=(f[1]-c[1])/l,ez=(f[2]-c[2])/l,alto=p=>-ez*(p[1]-c[1])+ey*(p[2]-c[2]),lejos=p=>ey*(p[1]-c[1])+ez*(p[2]-c[2]),hs=F.map(alto),an=clamp((Math.max(...hs)-Math.min(...hs))/2,0.004,lente?0.011:0.007);
     // el corte de la cabeza en el plano de la correa, y su envoltura (con lo que queda entre ese canto y el medio de la cinta): el elástico no entra en los huecos
     const canto=h=>{
@@ -40,5 +40,15 @@ function mcorArma(g,u,id,L,z,X,T,mas,n0,fin,gorro,capucha){
     const A=canto(-an),B=canto(an),o=tono(V);
     const fila=(R,k,e)=>R.map((p,i)=>{let m=9,a=o;for(let j=0;j<V.length;j++){const d=(Q[j][0]-p[k][0])**2+(Q[j][1]-p[k][1])**2+(Q[j][2]-p[k][2])**2;if(d<m){m=d;a=V[j];}}X.push(p[k]);mas.push({a,b:a,c:3,q:X.length-1,uv:[uv[0]+i*1.5e-4,uv[1]+e*3e-4]});return n0+mas.length-1;});
     for(const [r,s] of [[fila(A,1,0),fila(A,0,1)],[fila(A,0,1),fila(B,0,3)],[fila(B,0,3),fila(B,1,4)],...(capucha?[[fila(B,1,5),fila(A,1,6)]]:[])])for(let i=1;i<r.length;i++)T.push([r[i-1],r[i],s[i],z,o],[r[i-1],s[i],s[i-1],z,o]); // el canto lleva sus propios puntos: así el derecho queda plano. Sobre la capucha se alcanza a ver el revés
+  }
+}
+// la etiqueta rosada del filtro era una tablita plana que asomaba por arriba: se dobla sobre su curva
+function mcorEtiqueta(g,u,fi){
+  const f=fi[0];if(fi.length!==1)return;const P=g.attributes.position.array,R=_trajePartes(g),M=new Map(),x0=f.c[0];
+  for(const i of new Set(g.index.array)){if(i>=u.desde||Math.abs(P[i*3]-x0)>0.03||Math.abs(P[i*3+1]-f.c[1])>0.06||P[i*3+2]>f.c[2]+0.05)continue;const k=R(i);(M.get(k)||M.set(k,[]).get(k)).push(i);}
+  for(const V of M.values()){if(V.length<90||V.length>130)continue;const [y0,y1]=V.reduce((m,i)=>[Math.min(m[0],P[i*3+1]),Math.max(m[1],P[i*3+1])],[9,-9]);if(y1-y0>0.005||y0<f.c[1]+0.02)continue;
+    const E=f.V.map(i=>filtroEje(f,[P[i*3],P[i*3+1],P[i*3+2]])),l=Math.hypot(f.a[1],f.a[2]),sy=Math.abs(f.a[2])/l,sz=-Math.sign(f.a[2])*f.a[1]/l;
+    for(const i of V){const h=filtroEje(f,[P[i*3],P[i*3+1],P[i*3+2]])[0],ce=E.filter(e=>Math.abs(e[0]-h)<0.012),r=Math.max(f.r*0.9,...ce.map(e=>e[1]))+0.0014+(P[i*3+1]-y0)*0.5,w=(P[i*3]-x0)/r;
+      P[i*3]=x0+f.a[0]*h+Math.sin(w)*r;P[i*3+1]=f.c[1]+f.a[1]*h+sy*Math.cos(w)*r;P[i*3+2]=f.c[2]+f.a[2]*h+sz*Math.cos(w)*r;}
   }
 }
