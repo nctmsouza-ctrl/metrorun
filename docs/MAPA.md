@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 178 KB, 1591 líneas
+## js/config.js — 178 KB, 1593 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1622,9 +1622,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 35 KB, 318 líneas
+## js/juego/golpes-vista.js — 36 KB, 321 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `da:67` `mana:92` `jefeHiere:96` `dobla:99` `latigo:115` `frente:120` `acusa:130` `secuela:135` `miembro:144` `duele:149` `encoge:154` `tres:164` `pose:173` `renguea:182` `jefeDobla:190` `cede:207` `repone:216` `cediendo:217` `empuja:223` `flaquea:228` `vence:230` `endereza:235` `corteDe:239` `vivo:240` `suelta:246` `arranca:261` `mocho:267` `trozoHuesos:268` `muere:274` `mochoCaido:281` `pedazos:288` `trozoPaso:296` `upd:304`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `da:67` `mana:93` `jefeHiere:97` `dobla:100` `latigo:116` `frente:121` `acusa:131` `secuela:136` `miembro:145` `duele:150` `encoge:155` `tres:165` `pose:176` `renguea:185` `jefeDobla:193` `cede:210` `repone:219` `cediendo:220` `empuja:226` `flaquea:231` `vence:233` `endereza:238` `corteDe:242` `vivo:243` `suelta:249` `arranca:264` `mocho:270` `trozoHuesos:271` `muere:277` `mochoCaido:284` `pedazos:291` `trozoPaso:299` `upd:307`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_
@@ -1731,9 +1731,9 @@ _la muñeca, desde el pecho; el hombro acompaña_
 ## js/juego/pesadillas-horapunta-gente.js — 2 KB, 21 líneas
 `HORA_GENTE:3`
 
-## js/juego/pesadillas-gente.js — 5 KB, 48 líneas
+## js/juego/pesadillas-gente.js — 5 KB, 53 líneas
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
-`GENTE:5` `genteTrae:10` `genteUna:25` `genteEnOla:36`
+`GENTE:5` `genteTrae:10` `genteUna:25` `genteSusto:36` `genteEnOla:41`
 
 ## js/juego/pesadillas-horapunta-vista.js — 17 KB, 136 líneas
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
