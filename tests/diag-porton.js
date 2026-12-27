@@ -9,7 +9,7 @@ const { chromium } = require('playwright'), os = require('os'), path = require('
     await p.evaluate(() => {
       window.__p = []; window.__c = { peor: 0, n: 0, t: 0 }; canvas.addEventListener('webglcontextlost', () => __p.push('PERDIDO')); startGame(false);
       let a = performance.now(); const f = t => { const d = t - a; a = t; if (d > 0) { __c.peor = Math.max(__c.peor, d); __c.n++; __c.t += d; } requestAnimationFrame(f); }; requestAnimationFrame(f);
-      window.__va = (x, z) => { Object.assign(st, { pm: 0, x, z, y: groundYAt(x, z) + 0.02, vx: 0, vz: 0 }); cam.yaw = Math.atan2(-(BES_ALTO.x - x), -(BES_ALTO.z - z)); cam.pitch = Math.atan2(48, Math.hypot(BES_ALTO.x - x, BES_ALTO.z - z)); };
+      window.__va = (x, z) => { Object.assign(st, { pm: 0, x, z, y: groundYAt(x, z) + 0.02, vx: 0, vz: 0 }); cam.yaw = Math.atan2(-(BES_ALTO.x - x), -(BES_ALTO.z - z)); cam.pitch = -Math.atan2(48, Math.hypot(BES_ALTO.x - x, BES_ALTO.z - z)); };
       setFP(true); setInterval(() => { st.hp = hpMax(); st.invuln = 1; }, 50);
     });
     await p.waitForFunction(() => PREP.mundo === 2);
@@ -23,7 +23,7 @@ const { chromium } = require('playwright'), os = require('os'), path = require('
       q.foto = path.join(dir, n + '.png'); await p.screenshot({ path: q.foto, timeout: tope }); return !q.perdido;
     };
     const real = () => __p.length || BESM.porton && BESM.porton.V && BESM.porton.V.m.gr.visible;
-    await tramo('lejana', -420, 30, () => __p.length || BESL.g && BESL.g.visible, 8) && await tramo('deVerdad', -640, 30, real, 6) && await tramo('deCerca', -735, 62, real, 6)
+    await tramo('lejana', -500, 30, () => __p.length || BESL.g && BESL.g.visible, 8) && await tramo('deVerdad', -640, 30, real, 6) && await tramo('deCerca', -735, 62, real, 6)
       && (await p.evaluate(() => { const P = enemies.find(e => e.jx === 'porton')?.bes?.P; if (P) P.g = P._su_asoma(1); return !!P; }) ? await tramo('asomado', -725, 62, real, 13) : (r.tramos.asomado = 'no encontré a la bestia'));
     Object.assign(r, await p.evaluate(() => ({ perdido: __p, sinTarjeta: renderer.getContext().isContextLost(), version: RED_VERSION })));
   } catch (e) { r.error = e.message.slice(0, 300); }
