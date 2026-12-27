@@ -13,6 +13,7 @@ class Resorte{constructor(w,z=1,x=0){this.w=w;this.z=z;this.x=x;this.v=0;}
   a(t,dt){const w=this.w,z=this.z,d=this.x-t;if(z>=1){const c=this.v+w*d,e=Math.exp(-w*dt);this.x=t+(d+c*dt)*e;this.v=(this.v-w*c*dt)*e;}
     else{const q=w*Math.sqrt(1-z*z),e=Math.exp(-z*w*dt),B=(this.v+z*w*d)/q,c=Math.cos(q*dt),s=Math.sin(q*dt),n=e*(d*c+B*s);this.v=-z*w*n+e*q*(B*c-d*s);this.x=t+n;}return this.x;}}
 // peso: cuánto más cae el pelo de la cabeza que lo demás (a este porte, con 9,8 se vería en cámara lenta) · aire: fuerza del viento en m/s², en el pelo de la cabeza y en el resto · cara: a cuántos metros de la piel resbala el mechón
+const JUNTA=[.75,-.35]; // rad que se juntan pulgar e índice en la terraza
 const PELO={peso:2.4,aire:4.6,resto:2.4,cara:.7};
 // viento lento y con ráfagas, el mismo para todo el pelo: empuja el mechón entero, desde la raíz. d: atraso con que la ráfaga llega a cada parte del cuerpo
 const viento=(t,d,o)=>{t-=d;const r=.72+.28*Math.sin(t*.17+.8);o.x=r*(.30+.80*Math.sin(t*.62)+.30*Math.sin(t*1.13+1.1));o.z=r*(.15+.60*Math.sin(t*.47+2.1)+.25*Math.sin(t*.97+.4));return o;};
@@ -168,6 +169,7 @@ class Bestia{
       const r=P.rod.copy(h).addScaledVector(ax,x).addScaledVector(po,y);const no=u[9].crossVectors(ax,po).normalize();this._hueso(P.h0,u[8].copy(r).sub(h),no,P.m0);P.h1.P.copy(r);P.fin=(P.fin||new T.Vector3()).copy(h).addScaledVector(ax,d);this._hueso(P.h1,u[8].copy(P.fin).sub(r),no,P.m1);
       P.hm.P.copy(P.fin);P.hm.Q.copy(P.qt);
       if(P.hh){P.hh.P.copy(P.h0.P);P.hh.Q.copy(this.H[P.h0.pa].Q).slerp(P.h0.Q,.5);P.hc.P.copy(P.h1.P);P.hc.Q.copy(P.h0.Q).slerp(P.h1.Q,.5);} // la carne de la cadera y de la rodilla gira la mitad
+      if(this.alta)P.junta=(P.junta||0)+((P.del&&P.a_.y>this.alta?1:0)-(P.junta||0))*(1-Math.exp(-dt*5)); // en la terraza no cabe la mano abierta: el pulgar se junta con los dedos
       if(!this.ciega)for(const D of P.dedos){ // cada dedo busca su propio suelo; en el aire cuelga y se abre
         let ob=0;if(!P.aire){u[9].copy(D.ti).applyQuaternion(P.qm).add(P.pos);ob=Math.max(-.5,Math.min(.5,-(this.suelo(u[9].x,u[9].z)-u[9].y)/D.l));if(this.tam&&this.tam.P===P){const f=(this.t-this.tam.t)*3.2-(5-D.q)*.55;if(f>0&&f<PI)ob-=Math.sin(f)*.30;}}
         D.x+=(ob-D.x)*(1-Math.exp(-dt*9));if(this.fija){const y=P.aire?0:u[9].copy(D.ti).applyQuaternion(P.qm).add(P.pos).y-this.suelo(u[9].x,u[9].z),g=D.ga||0,e=u[10].copy(D.un).applyQuaternion(D.F[2].Q).add(D.F[2].P),h=P.aire?0:this.suelo(e.x,e.z)-e.y,m=sat((y-1.2)/3)*(D.q===1?.5:.62);
@@ -175,7 +177,7 @@ class Bestia{
         const cu=P.cu*(D.q===1?.5:1)+(D.ga||0),pla=P.th*(D.q===1?.6:1); // -θ: el dedo sigue apoyado mientras la palma se levanta
         const c0=P.aire?lerp(pla,pla*.25,sua(P.s_/.3))*(P.s_<.5?1:1):pla,c1=P.aire&&P.s_>.6?lerp(pla*.25,pla,sua((P.s_-.6)/.3)):c0;
         // si la uña quedara bajo el suelo, el dedo entero sube lo que falta
-        for(let v=0,su=0;v<4;v++){const q1=q[7].setFromAxisAngle(D.eje,D.x+cu-su),qa=q[8].setFromAxisAngle(u[10].set(1,0,0),c1),ab=q[9].setFromAxisAngle(up,-P.s*D.ab*Math.max(0,-P.cu)*.55);
+        for(let v=0,su=0;v<4;v++){const q1=q[7].setFromAxisAngle(D.eje,D.x+cu-su),qa=q[8].setFromAxisAngle(u[10].set(1,0,0),c1),ab=q[9].setFromAxisAngle(up,-P.s*D.ab*Math.max(0,-P.cu)*.55+(P.junta?P.s*P.junta*(D.q===1?JUNTA[0]:D.q===2?JUNTA[1]:0):0));
           const a=this._pon(D.F[0].i??(D.F[0].i=this.N[D.F[0].n]),q[10].copy(P.hm.Q).multiply(qa).multiply(ab).multiply(q1)),q2=q[7].setFromAxisAngle(D.eje,cu*.9);
           const b=this._pon(D.F[1].i??(D.F[1].i=this.N[D.F[1].n]),q[10].copy(a.Q).multiply(q2)),e=this._pon(D.F[2].i??(D.F[2].i=this.N[D.F[2].n]),q[10].copy(b.Q).multiply(q2));
           if(!P.aire&&P.th<.01)break;const y=u[9].copy(D.un).applyQuaternion(e.Q).add(e.P),de=this.suelo(y.x,y.z)-y.y;if(de<=0)break;su+=Math.min(.6,de/D.lt*1.15);}
