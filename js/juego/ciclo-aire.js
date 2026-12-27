@@ -192,7 +192,7 @@ const BOLSA=new THREE.Group(),bolsaUso={x:0,y:0,z:0,r:2.4,txt:"RECOGER TU MOCHIL
   const luz=glow(0xff2a1a,1.7,1.7,0.55);luz.position.set(0,0.5,-0.2);
   if(hasModel("prop_bolso")){const m=new THREE.Mesh(...muebleGLB("prop_bolso"));m.geometry.computeBoundingBox();const caja=m.geometry.boundingBox;m.castShadow=m.receiveShadow=true;m.rotation.y=1.1;m.position.y=-caja.min.y;BOLSA.add(m);}
   const rayo=BOLSA.userData.rayo=columnaLuz(0xff5a48,0.12,CAIDA_.bolsaLuz,0.6);const piso=new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.6),new THREE.MeshBasicMaterial({map:glowTex,color:0xff3a22,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));
-  piso.material.color.multiplyScalar(4);piso.rotation.x=-Math.PI/2;piso.position.y=0.03;BOLSA.add(luz,rayo,piso); // clara al medio: un rojo puro se pierde contra el cielo naranja
+  piso.material.color.multiplyScalar(2);piso.rotation.x=-Math.PI/2;piso.position.y=0.03;BOLSA.add(luz,rayo,piso); // clara al medio: un rojo puro se pierde contra el cielo naranja
   BOLSA.visible=false;scene.add(BOLSA);
 }
 function ponerBolsa(){
