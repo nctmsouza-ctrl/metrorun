@@ -71,7 +71,7 @@ const HUV=(function(){
     if(!m.K){
       const K=m.K=iniciarPose(crearCuerpo(h.cuerpo));
       vestirArma(K,HUM_ARMA3D[h.arma]||h.arma);trajePone(K,1);K.llevaT=1;
-      scene.add(K.player);m.s=nuevoEstado();m.pos={x:e.x,y:e.y+(e.air||0),z:e.z};m.px=e.x;m.pz=e.z;m.n=0;
+      K.player.cvCuerpo=e;scene.add(K.player);m.s=nuevoEstado();m.pos={x:e.x,y:e.y+(e.air||0),z:e.z};m.px=e.x;m.pz=e.z;m.n=0;
     }
     const K=m.K,s=m.s,p=m.pos,d=Math.hypot(e.x-camera.position.x,e.z-camera.position.z);
     K.player.visible=e.g.visible!==false;
@@ -92,7 +92,7 @@ const HUV=(function(){
   }
   function cae(e){
     const m=e.zm;if(!m||!m.K)return;
-    m.s.inmovil=true;m.s.arrastra=false;m.s.vx=m.s.vz=0;CAIDOS.push({K:m.K,s:m.s,pos:{...m.pos},t:0});m.K=null;
+    m.K.player.cvCuerpo=null;m.K.player.cvAusente=false;m.s.inmovil=true;m.s.arrastra=false;m.s.vx=m.s.vz=0;CAIDOS.push({K:m.K,s:m.s,pos:{...m.pos},t:0});m.K=null;
     if(CAIDOS.length>16){const c=CAIDOS.shift();scene.remove(c.K.player);}
   }
   function borra(e){const m=e.zm;if(m&&m.K){scene.remove(m.K.player);m.K=null;}}

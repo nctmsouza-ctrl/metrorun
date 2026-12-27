@@ -18,11 +18,15 @@ function sombraLejosToca(){const c=CONFIG.mundo.sombraLejos.cada,x=Math.round(su
   return [x,z,LUZ_DIR.x.toFixed(2),LUZ_DIR.y.toFixed(2),LUZ_DIR.z.toFixed(2),SOMBRAS.nb,SOMBRAS.na].join();}
 // criaturas y gente que no alcanzan a tocar el cuadro de la sombra: sus cuerpos no se recortan solos (sus huesos los mueven) y cada uno se dibujaba entero, a 300 m, para no dejar ninguna sombra.
 // Se esconden solo mientras se dibuja la sombra. Devuelve los que escondió
+function sombraNoLlega(e){
+  const m=sunL.position,t=sunTarget.position;let fx=t.x-m.x,fy=t.y-m.y,fz=t.z-m.z;const l=Math.hypot(fx,fy,fz)||1,r=4+3*(e.h||2);if(r>20)return false; // los jefes grandes, siempre
+  fx/=l;fy/=l;fz/=l;const x=e.x-t.x,y=e.y+(e.air||0)-t.y,z=e.z-t.z,k=x*fx+y*fy+z*fz; // lo que se aparta de la línea del sol: el cuadro mide "right" a cada lado y su esquina queda a 1,42 veces eso
+  return Math.hypot(x-k*fx,y-k*fy,z-k*fz)>sunL.shadow.camera.right*1.4143+r;
+}
 function sombraFuera(){
-  const L=[],c=sunL.shadow.camera,m=sunL.position,t=sunTarget.position;let fx=t.x-m.x,fy=t.y-m.y,fz=t.z-m.z;const l=Math.hypot(fx,fy,fz)||1;fx/=l;fy/=l;fz/=l;
-  for(const e of enemies){const r=4+3*(e.h||2);if(!e.g||r>20)continue; // los jefes grandes, siempre
-    const x=e.x-t.x,y=e.y+(e.air||0)-t.y,z=e.z-t.z,k=x*fx+y*fy+z*fz; // lo que se aparta de la línea del sol: el cuadro mide c.right a cada lado y su esquina queda a 1,42 veces eso
-    if(Math.hypot(x-k*fx,y-k*fy,z-k*fz)>c.right*1.4143+r)for(const g of [e.g,e.zm?.K?.player])if(g&&g.visible){g.visible=false;L.push(g);}} // el cuerpo de la gente va aparte (humanos-vista.js)
+  const L=[];
+  for(const e of enemies){if(!e.g)continue;
+    if(sombraNoLlega(e))for(const g of [e.g,e.zm?.K?.player])if(g&&g.visible){g.visible=false;L.push(g);}} // el cuerpo de la gente va aparte (humanos-vista.js)
   return L;
 }
 if(!SIN_DIBUJO){
