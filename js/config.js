@@ -803,6 +803,7 @@ const CONFIG = {
     },
     sinCulata: 2.1,  // las de una mano levantan más la boca
     arma: { atras: 0.017, alza: 0.026, cuerpo: 0.022, seco: 0.4 }, // m, rad y rad por cada raíz de J · seco: parte del golpe que llega en el mismo cuadro del tiro, el resto lo pone el resorte
+    vista: { clavadora: 2.4 }, // cuánto más se mueve el arma en las manos de lo que da su energía: no cambia la mira ni el abanico
     abre: { tiro: 0.0021, tope: 0.035, cierra: 3.2, apuntando: 0.55, deslizar: 0.006 }, // dispersión por tiro, máximo, 1/s en que se cierra, cuánto menos apuntando, castigo al deslizarse
     respira: { fuerza: 1, sinMira: 0.001, conMira: 0.0021, cansado: 1.3, andando: 1.5 }, // radianes; cansado: recién esprintado
     vaiven: { giro: 0.011, caer: 0.0062, cansa: 6, descansa: 4.5 }
