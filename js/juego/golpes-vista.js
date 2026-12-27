@@ -189,10 +189,11 @@ const GOLPE=(function(){
     m.golA=Math.max(0,(m.golA||0)-pasa*0.02)+w;m.golN=Math.max(0,(m.golN||0)-pasa*J.olvida);m.golT=t;
     let k=J.fuerza*F/(1+m.golN*J.cansa)*(J.pesa[e.jx]||1);if(A&&A.acc!=="anda")k*=J.enAtaque;m.golN+=F; // una ráfaga lo remece, pero no lo deja temblando; y el aviso de un ataque se tiene que seguir leyendo
     if(m.golA>S.jefe){m.golA=0;k=Math.max(k*1.3,J.fuerza*2.6);SANGRE.salpica(RES.w.x,RES.w.y,RES.w.z,-_c.x,0.5,-_c.z,2,CONFIG.sangre.oscura,2);pedazos(RES.w,_c,5,0.12,1);} // le entró harto: se le va el cuerpo y se le desprenden pedazos
+    if(J.vence[e.jx]&&A&&A.acc==="anda"&&(F>=J.vence.fuerte||!m.golA)&&!(m.ven&&m.ven.t<J.vence.espera)){const x=(RES.w.x-e.x)*c-(RES.w.z-e.z)*s;m.ven={t:0,k:1,l:Math.abs(x)>e.h*0.03?Math.sign(x):Math.random()<0.5?-1:1};}
     em("pec",lz*k);em("cue",lz*k);em("cab",-lz*k*0.8+(Math.random()-0.5)*k*1.2);em("lad",-lx*k*0.8);em("gir",-lx*k*0.6);em("peso",-k*J.hunde);
     const E=m.emp||(m.emp={x:{x:0,v:0},z:{x:0,v:0}}),q=k*J.cuerpo;for(const [r,v] of [[E.x,lz*q],[E.z,-lx*q]]){r.v+=v;r.x+=v*0.02;}
     const d=(RES.w.x-e.x)*-_c.z+(RES.w.z-e.z)*_c.x,al=Math.abs(d)>e.h*0.04?Math.sign(d):Math.random()<0.5?-1:1,u=k*F*J.frente.fuerza*(J.frente.pesa[e.jx]||1),vz=(_c.x*s+_c.z*c)*al*u*J.frente.cuerpo;E.z.v+=vz;E.z.x+=vz*0.02; // de frente, irse para atrás no se ve: además gira por el lado que recibió y se ladea. Crece al cuadrado del golpe: el revólver apenas lo mueve, el escopetazo sí
-    m.cedeG=J.frente.pesa[e.jx]?1.5:1;if(hueso)cede(m,hueso,k,al*u);
+    m.cedeG=J.frente.pesa[e.jx]?1.5:1;if(hueso){const n=m.ven&&!m.ven.t?0.5:1;cede(m,hueso,k*n,al*u*n);} // si además se le vence el brazo, el hueso cede la mitad: juntos le estiraban el cuello
   }
   // el hueso golpeado gira por donde lo empujó el tiro y arrastra a los dos de más abajo. Va encima de la animación: se saca antes de cada cuadro (repone) y se vuelve a poner después
   function cede(m,b,k,u=0){
@@ -213,6 +214,12 @@ const GOLPE=(function(){
   function empuja(e,dt){
     const m=e.zm,E=m&&m.emp;if(m&&m.ced&&m.ced.length)cediendo(m,dt);if(!E)return;const r=e.g.rotation,T=S.jefeCede.tope;if(e.ten&&e.ten.sup>1)E.x.x=E.x.v=E.z.x=E.z.v=0;
     if(r.order!=="YXZ")r.order="YXZ";for(const j of ["x","z"]){ariResorte(E[j],0,1.25,0.42,dt);r[j]=E[j].x=clamp(E[j].x,-T,T);}
+  }
+  // al que anda en los brazos se le vence el lado golpeado: cae sobre él, con las manos clavadas donde estaban, y se vuelve a parar. Devuelve cuánto (0 a 1); el lado queda en m.ven.l
+  function vence(e,dt){
+    const m=e.zm,q=m.ven,J=S.jefeCede.vence;if(!q)return 0;q.t+=dt;
+    if((e.ten||e.aho).acc!=="anda")q.k*=Math.exp(-12*dt); // empezó un ataque: el aviso manda
+    return q.k*ariSuave(q.t/J.cae)*(1-ariSuave((q.t-J.cae-J.dura)/J.vuelve));
   }
   function endereza(e){repone(e);if(e.zm)e.zm.ced=null;if(e.zm&&e.zm.emp){e.g.rotation.x=e.g.rotation.z=0;e.zm.emp=null;}}
 
@@ -295,5 +302,5 @@ const GOLPE=(function(){
         const k=clamp(b.t/0.8,0,1)*clamp((b.p.distanceTo(camera.position)-0.5)/1.2,0,1);mP.setMatrixAt(i,k>0?_M.compose(b.p,b.q,_p.copy(b.s).multiplyScalar(k)):_0);}
       mP.instanceMatrix.needsUpdate=true;}
   }
-  return {da,empuja,repone,endereza,pose,mano,coja,traspie,muere,arranca,mocho,mochoCaido,upd,trozos,_:{PZ,CORTE,RES,suelta,corteDe}};
+  return {da,empuja,vence,repone,endereza,pose,mano,coja,traspie,muere,arranca,mocho,mochoCaido,upd,trozos,_:{PZ,CORTE,RES,suelta,corteDe}};
 })();

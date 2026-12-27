@@ -75,6 +75,7 @@ function ahogadoAnima(e,dt){
     case"yace":{const k=ariSuave(u/1.6),q=Math.max(0,Math.sin((u-0.3)*1.36));baja=0.86*k;pec=0.08*k+0.02*ga;cue=lerp(0,-0.18+0.1*q,k);cab=(-0.12-0.2*q)*k;tapa=0.2*k+0.25*q*k;boca=0.35*q*k;suelta=[k,k];real=true;man=[[-1.45,0.17,-1.25],[1.3,0.17,-1.55]];break;} // rendido, al lado del plato (caceria-final.js)
     case"muere":{const k=ariSuave(u/1.4),d=ariSuave((u-0.25)/1.5);baja=0.98*k;pec=0.12*k;cue=-0.55*k;cab=-0.35*k;tapa=0.95*d;suelta=[k>0.3?1:0,k>0.45?1:0];real=true;man=[[lerp(-1,-1.35,k),lerp(0.7,0.2,k),lerp(-1.1,-1.75,k)],[lerp(1,1.6,k),lerp(0.7,0.2,k),lerp(-1,-0.95,k)]];break;}
   }
+  const ve=GOLPE.vence(e,dt),VE=CONFIG.golpes.jefeCede.vence.ahogado,vl=ve?ve*m.ven.l:0; // el tiro fuerte le vence un brazo: cae sobre ese lado, con la mano donde estaba
   if(man&&!real)man=man.map(q=>q&&[q[0]*1.45,q[1]*1.28,q[2]*1.42]); // las poses están en la medida de su primer cuerpo
   if(a.preso&&a.acc==="arrastra"){const q=a.preso===players[0]?st:a.preso.pos||a.preso.st;real=true;if(q){_aA.set(q.x,q.y+0.8,q.z);raiz.worldToLocal(_aA);man=[null,[_aA.x,_aA.y,_aA.z]];}}
   m.tapa+=(tapa-m.tapa)*(1-Math.exp(-10*dt));m.boca=(m.boca||0)+(boca-(m.boca||0))*(1-Math.exp(-9*dt));m.gira=(m.gira||0)+(gira-(m.gira||0))*(1-Math.exp(-14*dt));m.rear=(m.rear||0)+(rear-(m.rear||0))*(1-Math.exp(-7*dt));m.baja=(m.baja||0)+(baja-(m.baja||0))*(1-Math.exp(-8*dt));
@@ -89,11 +90,11 @@ function ahogadoAnima(e,dt){
   const fa=m.fase*6.2832,g=m.mar,cr=g*(1-m.jun),mp=g*m.jun; // cr: crol, una y una · mp: mariposa
   const peso=ariResorte(R.peso,0,2.4,0.35,dt),pecR=ariResorte(R.pec,0,2.6,0.3,dt),cabR=ariResorte(R.cab,0,3,0.25,dt);
   const hi=h.hips,h0=AHO_ORI.hips,B=m.baja,ola=Math.sin(fa-0.5)*mp;
-  hi.position.set(Math.sin(fa-0.9)*0.07*cr,h0[1]+0.3*m.rear-0.06*B+Math.abs(Math.sin(fa))*0.04*cr+0.08*ola+peso*0.04,h0[2]+0.1*m.rear);
-  hi.rotation.set(0.12*m.rear-0.1*B+0.12*Math.sin(fa-1.4)*mp,-Math.sin(fa)*0.10*cr,Math.sin(fa-0.9)*0.09*cr);
+  hi.position.set(Math.sin(fa-0.9)*0.07*cr+vl*VE.corre,h0[1]-ve*VE.baja+0.3*m.rear-0.06*B+Math.abs(Math.sin(fa))*0.04*cr+0.08*ola+peso*0.04,h0[2]+0.1*m.rear);
+  hi.rotation.set(0.12*m.rear-0.1*B+0.12*Math.sin(fa-1.4)*mp,-Math.sin(fa)*0.10*cr,Math.sin(fa-0.9)*0.09*cr-vl*VE.ladea);
   const incl=0.5*(1.15*B+cad+pec*0.7+pecR*0.3)-0.16*m.rear; // cuánto se tiende hacia adelante
   h.spine.rotation.set(-incl-0.06*Math.abs(Math.sin(fa))*cr+0.22*Math.sin(fa-0.7)*mp+ga*0.012,Math.cos(fa)*0.10*cr+m.gira*0.4,-Math.sin(fa-0.3)*0.06*cr+m.gira*0.10);
-  h.chest.rotation.set(-incl+0.24*Math.sin(fa)*mp+ga*0.014,Math.cos(fa)*0.20*cr+m.gira*0.6,-Math.sin(fa)*0.12*cr+m.gira*0.12);
+  h.chest.rotation.set(-incl+0.24*Math.sin(fa)*mp+ga*0.014,Math.cos(fa)*0.20*cr+m.gira*0.6-vl*VE.gira,-Math.sin(fa)*0.12*cr+m.gira*0.12);
   // mira al jugador de este PC (o a su presa)
   let mY=0,mX=0;if(vivo&&!["aturdido","geiser","grieta","suelta","varado","salta","tapona","jala"].includes(a.acc)){h.cuello1.updateMatrixWorld(true);_aW.set(st.x,st.y+1.2,st.z);h.cuello1.worldToLocal(_aW);const yaw=Math.atan2(-_aW.x,-_aW.z);if(Math.abs(yaw)<2.2){mY=clamp(yaw,-1,1);mX=clamp(Math.atan2(_aW.y,Math.hypot(_aW.x,_aW.z)),-0.6,0.6);}}
   if(a.acc==="grieta"){const o=aguaOido();e.g.updateMatrixWorld();_aW.set(st.x,0,st.z);e.g.worldToLocal(_aW);mY=clamp(Math.atan2(-_aW.x,-_aW.z),-1.1,1.1)*o;mX=0.6*o;} // oyó algo: levanta la cabeza hacia allá
@@ -101,7 +102,7 @@ function ahogadoAnima(e,dt){
   m.cue=(m.cue||0)+(cue-(m.cue||0))*(1-Math.exp(-7*dt));m.cab=(m.cab||0)+(cab-(m.cab||0))*(1-Math.exp(-14*dt));
   const cu=m.cue+(0.26-0.42*m.rear)*vivo,sos=incl*0.85; // cu: en reposo la cabeza le pesa; alzado, la levanta · sos: si se tiende, el cuello la sostiene al frente
   h.cuello1.rotation.set(-cu*0.55+sos+m.mX*0.25-0.10*Math.sin(fa+0.5)*mp,m.mY*0.35-Math.cos(fa)*0.16*cr,Math.sin(t*0.7)*0.04*vivo+Math.sin(fa)*0.08*cr);h.cuello2.rotation.set(-cu*0.45+sos*0.6+m.mX*0.25,m.mY*0.3-Math.cos(fa)*0.08*cr,Math.sin(t*0.55+1)*0.05*vivo);
-  h.head.rotation.set(-m.cab+0.12*cu+m.mX*0.3+cabR*0.3,m.mY*0.35,cabR*0.15+Math.sin(t*0.9)*0.06*vivo+(vivo?0:0.5*ariSuave(u/1.6)));
+  h.head.rotation.set(-m.cab+0.12*cu+m.mX*0.3+cabR*0.3-ve*VE.cabeza*0.5,m.mY*0.35-vl*VE.cabeza*0.4,cabR*0.15-vl*VE.cabeza+Math.sin(t*0.9)*0.06*vivo+(vivo?0:0.5*ariSuave(u/1.6)));
   h.x_m0.rotation.x=-0.36*m.boca;
   K.boca.material.opacity=m.boca*(0.3+0.08*Math.sin(t*9));K.boca.visible=m.boca>0.05;
   raiz.updateMatrixWorld(true);
