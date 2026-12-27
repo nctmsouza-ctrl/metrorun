@@ -43,7 +43,7 @@ addEventListener("keydown",e=>{
     e.preventDefault();
     if(inventario.abierto)closeBackpack();else openBackpack();
   }else if(e.code==="KeyH"&&!paused&&!st.inmovil){
-    if(backpack.use("medkit"))saveSession();
+    if(backpack.use(!backpack.quantity("medkit")&&backpack.quantity("venda")?"venda":"medkit"))saveSession();
   }
 });
 escenas=createSceneManager({

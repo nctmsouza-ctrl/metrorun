@@ -39,6 +39,8 @@ function redInvitacion(texto,base){
   const dir=redDireccion(donde||base);
   return dir&&{dir,codigo};
 }
+// la última sala que abrió este navegador con su partida, y el secreto con que vuelve a ella si adentro quedó un amigo. Con q, la guarda
+function redSuya(q){try{if(q)localStorage.setItem("cv_sala",JSON.stringify(q));return JSON.parse(localStorage.getItem("cv_sala")||"null");}catch(e){return null;}}
 // el personaje (nivel, armas, infección) va siempre, sea propia o ajena la partida. continuar: abre la partida guardada en este PC. El mundo (Torre, Cámara de Bombeo, alijo) lo lleva el servidor: se le manda como quedó
 function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false){
   if(red.ws)return;
@@ -48,13 +50,13 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
   red.ws=ws;red.vocacion=vocacion;red.intro=modo==="crear"&&!duelo&&introVa(continuar);
   // 15 s contados de a uno: al pulsar Entrar la página se pega mientras prepara los dibujos, y ese rato no es culpa del servidor
   let espera=0;const sinRespuesta=setInterval(()=>{if(ws.readyState!==0)clearInterval(sinRespuesta);else if(++espera>=15){clearInterval(sinRespuesta);if(!enRed&&red.ws===ws)ws.close();}},1000);
-  ws.onopen=()=>{clearInterval(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,...(modo==="crear"&&RED_CLAVE?{clave:RED_CLAVE}:{}),lvl:prog.lvl,xp:prog.xp,vocacion,nombre:prog.nombre,traje:trajeMio(),trajes:prog.trajes,base:prog.base,codigo,huella:redHuella(),...(red.intro?{intro:1}:{}),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(modo==="crear"&&!duelo&&calPide()?{calle:calPide()}:{}),...(PJ.en?{inf:PJ.en.inf,arm:PJ.en.arm}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
+  ws.onopen=()=>{clearInterval(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,...(modo==="crear"&&RED_CLAVE?{clave:RED_CLAVE}:{}),lvl:prog.lvl,xp:prog.xp,vocacion,nombre:prog.nombre,traje:trajeMio(),trajes:prog.trajes,base:prog.base,codigo,huella:redHuella(),...(red.intro?{intro:1}:{}),...(modo==="crear"&&continuar&&redSuya()?{suya:redSuya()}:{}),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(modo==="crear"&&!duelo&&calPide()?{calle:calPide()}:{}),...(PJ.en?{inf:PJ.en.inf,arm:PJ.en.arm}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="preparando")redMensaje("Preparando el mapa…");
     else if(m.t==="error"){red.ws=null;if(m.oficio)menuOficio();redMensaje(m.texto,true);ws.onclose=null;ws.close();}
     else if(m.t==="dentro"&&duelo&&!m.duelo){red.ws=null;redMensaje("Este servidor está sin actualizar: reinícialo para jugar el duelo.",true);ws.onclose=null;ws.close();}
-    else if(m.t==="dentro"){if(modo==="unirse")redEntro(direccion);red.duelo=!!m.duelo;red.mia=modo==="crear"&&!jefePide()&&!conPide()&&!calPide()&&!red.duelo&&!(red.intro&&introPide()==="prueba");if(m.duelo||m.prueba||modo==="crear"&&!red.mia)PJ.en=null;if(m.duelo)Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,base:null,trajes:{}});if(red.mia&&!continuar)partidaNueva();pjEntra();redComenzar(m,continuar);redVigila(direccion,m.llave);if(modo==="crear"&&!continuar)abrirInvita();}
+    else if(m.t==="dentro"){if(modo==="unirse")redEntro(direccion);red.duelo=!!m.duelo;red.mia=modo==="crear"&&!jefePide()&&!conPide()&&!calPide()&&!red.duelo&&!(red.intro&&introPide()==="prueba");if(m.duelo||m.prueba||modo==="crear"&&!red.mia)PJ.en=null;if(m.duelo)Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,base:null,trajes:{}});if(red.mia&&!continuar)partidaNueva();pjEntra();redComenzar(m,continuar);redVigila(direccion,m.llave);if(red.mia)redSuya({codigo:m.codigo,llave:m.llave});if(modo==="crear"&&!continuar)abrirInvita();}
     else redOye(m);
   };
   ws.onclose=()=>{
