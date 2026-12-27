@@ -117,7 +117,7 @@ function cabezaRaices(g,T){
    p.fromArray(P,j*3);let m=F.getZ(j)**2;for(const s of cel.get(k(p.x,p.y,p.z))||[]){t.set(s[0].p,s[1].p,s[2].p).closestPointToPoint(p,q);m=Math.min(m,q.distanceToSquared(p));}F.setZ(j,Math.sqrt(m));}
 }
 // lo que cambia de una persona a otra
-function cabezaDe(id,g){const u=g.userData.cabeza;if(!u)return null;const t=CABEZA.pieles[cabezaPiel(id)],[a,b]=u.ojos;return {cabT:{value:t.t},cabM:{value:new THREE.Vector3(...t.c)},cabH:{value:ojosRgb(CARAS_TABLA[id][2][0]||CONFIG.caras.de[id].vello)},cabCd:{value:a.c},cabCi:{value:b.c},cabR:{value:a.r},cabP:{value:new THREE.Vector4(a.T,a.B,b.T,b.B)}};}
+function cabezaDe(id,g){const u=g.userData.cabeza;if(!u)return null;const t=CABEZA.pieles[cabezaPiel(id)],[a,b]=u.ojos;return {cabT:{value:t.t},cabS:{value:new THREE.Vector2(t.t.image?.width||1024,t.t.image?.height||1024).multiplyScalar(.5)},cabM:{value:new THREE.Vector3(...t.c)},cabH:{value:ojosRgb(CARAS_TABLA[id][2][0]||CONFIG.caras.de[id].vello)},cabCd:{value:a.c},cabCi:{value:b.c},cabR:{value:a.r},cabP:{value:new THREE.Vector4(a.T,a.B,b.T,b.B)}};}
 const CAB_V="attribute vec3 cvFoto;attribute vec3 cvPar,cvBoca;varying vec2 caF;varying float caCi,caPl,caRz;uniform float ojT;uniform vec3 cabCd,cabCi,cabR;\n",
 CAB_V2=`
  caF=cvFoto.xy;caRz=cvFoto.z;caCi=0.;caPl=0.;
@@ -132,7 +132,7 @@ CAB_V2=`
   float v=bindMatrixInverse[3].w-1.;if(v>0.&&cvCara.w<9.5){float J=floor(v+.001)/63.,R=fract(v+.001)*2.-1.;transformed+=cvBoca*J*${(CONFIG.habla.abre/0.030).toFixed(3)};
    if(cvCara.w<4.5){vec3 p=cvCara.xyz;float s=1.-.27*max(R,0.)+.09*max(-R,0.),q=exp(-pow((p.y-caB.y)/.012,2.))*smoothstep(.0,.05,p.z);transformed.x+=p.x*(s-1.)*q*smoothstep(.055,.026,abs(p.x));transformed.z-=.004*max(R,0.)*q*exp(-pow(p.x/.017,2.));}}}
  #endif`,
-CAB_F=`varying vec2 caF;varying float caCi,caPl,caRz;uniform sampler2D cabT;uniform vec3 cabM,cabH;uniform vec4 cabP;
+CAB_F=`varying vec2 caF;varying float caCi,caPl,caRz;uniform sampler2D cabT;uniform vec2 cabS;uniform vec3 cabM,cabH;uniform vec4 cabP;
 // derivadas y foto se leen una vez, fuera de toda rama: dentro de un «if», Direct3D (Windows) desarma todas las ramas y el programa se vuelve enorme de compilar y de dibujar
 vec2 cabDx,cabDy;vec3 cabSx,cabSy,cabTx;float cabE,cabPe=1.;
 void cabLee(vec3 vp){cabDx=dFdx(caF);cabDy=dFdy(caF);cabSx=dFdx(vp);cabSy=dFdy(vp);
@@ -144,10 +144,8 @@ void cabLee(vec3 vp){cabDx=dFdx(caF);cabDy=dFdy(caF);cabSx=dFdx(vp);cabSy=dFdy(v
 float cabPestana(vec2 p){float k=p.x*2100.+p.y*3.*sin(p.x*300.),i=floor(k),e=2100.*(abs(cabDx.x)+abs(cabDy.x))+2.2*(abs(cabDx.y)+abs(cabDy.y));if(e>.9)return step(p.y,.24);float la=.34+.42*caR(vec2(i,3.));return step(abs(k-i-.5+.3*(caR(vec2(i,9.))-.5)),.40*(1.-p.y/la))*step(p.y,la);}
 float cabL(vec2 u){return dot(textureLod(cabT,u,1.).rgb,vec3(.35,.5,.15));}
 // pendiente de la foto, con curvas suaves entre puntos: con la lineal se veía su cuadrícula como un tejido
-vec2 cabG(vec2 u){vec2 T=vec2(max(textureSize(cabT,1),ivec2(1))),p=u*T-.5,i=floor(p),f=p-i,g=1.-f;
- vec2 w0=g*g*g/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,w2=1.-w0-w1-w3,a=w0+w1,b=w2+w3,A=(i-.5+w1/a)/T,B=(i+1.5+w3/b)/T;
- vec2 d0=-.5*g*g,d1=.5*f*(3.*f-4.),D=-(d0+d1),d3=.5*f*f,d2=D-d3,C=(i-.5+d1/(d0+d1))/T,E=(i+1.5+d3/D)/T;
- return T*D*vec2(a.y*(cabL(vec2(E.x,A.y))-cabL(vec2(C.x,A.y)))+b.y*(cabL(vec2(E.x,B.y))-cabL(vec2(C.x,B.y))),a.x*(cabL(vec2(A.x,E.y))-cabL(vec2(A.x,C.y)))+b.x*(cabL(vec2(B.x,E.y))-cabL(vec2(B.x,C.y))));}
+// Cuatro muestras en molinete, a un punto de distancia: la versión cúbica de antes se veía igual y Direct3D tardaba 20 segundos en prepararla
+vec2 cabG(vec2 u){vec2 e=1./cabS;float x=cabL(u+e*vec2(1.,.333))-cabL(u-e*vec2(1.,.333)),y=cabL(u+e*vec2(-.333,1.))-cabL(u-e*vec2(-.333,1.));return cabS*.45*vec2(x-.333*y,y+.333*x);}
 // piel de foto pasada al tono de la persona, con el relieve de sus propios poros y arrugas
 void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){
  vec3 t=cabTx/cabM;float l=dot(t,vec3(.35,.5,.15));t=mix(t,vec3(.92,.85,.84)*(.94+.12*caN(caP.xy*900.)),smoothstep(.15,.6,caPl)*smoothstep(1.02,.8,l));vec3 p=caP.xyz; // párpado cerrado: la foto trae ahí el ojo abierto
