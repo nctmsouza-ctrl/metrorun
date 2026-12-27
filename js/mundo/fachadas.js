@@ -71,7 +71,7 @@ function fachadasArma(){
     if(sx<0){sx=-sx;} // sin espejar: dejaría las caras al revés
     const j=m.addInstance(id[k][v]),giro=te?g+(R()*4|0)*1.5708+(k==="estanque"||k==="motor"?0:R()):g;m.setMatrixAt(j,M.compose(p.set(x,y,z),q.setFromEuler(e.set(0,giro,lad)),s.set(sx,sy,1)));
     const t=FACH_TONO[k]||FACH_TONO.def,w=t[R()*t.length|0],b=0.82+R()*0.25;m.setColorAt(j,col.setRGB(w[0]*b,w[1]*b,w[2]*b));m.setVisibleAt(j,false);FACH.L.push([j,x,z,te?1:0,false]);}
-  m.perObjectFrustumCulled=false;m.sortObjects=false;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.matrixAutoUpdate=false;m.name="fachadas";m.computeBoundingSphere();m.geometry.boundingSphere=m.boundingSphere.clone();scene.add(m);BATM.push(m);fachadasPaso(1);
+  m.sortObjects=false;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.matrixAutoUpdate=false;m.name="fachadas";m.computeBoundingSphere();m.geometry.boundingSphere=m.boundingSphere.clone();scene.add(m);BATM.push(m);fachadasPaso(1);
 }
 // solo se dibuja lo que está cerca: los techos se ven de más lejos, porque dan la silueta
 function fachadasPaso(dt){
