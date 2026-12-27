@@ -34,13 +34,17 @@ function deslizaPose(s,K,TJ){
 const deslizaAlto=(K,y)=>{const D=K.des;return D&&D.w>0?lerp(y,DES_.alto+DES_.sube*(1-D.v),suave(D.w)):y;};
 /* el suelo manda, con el cuerpo ya puesto: deslizándose ninguna bota queda enterrada (sube el muslo lo que falte), y rodando el cuerpo baja o sube hasta que lo más bajo (nuca, espalda, cadera, pies) lo toca */
 const _DE_RADIO=[["head",0,3,1,0.17],["chest",0,6,7,0.1],["chest",0,0,7,0.12],["hips",0,0,3,0.12]]; // hueso, punto (en V) y radio (m)
+// altura de lo más bajo del cuerpo, con las matrices al día
+function cuerpoBajo(K){
+  let y=1e9;for(const [h,a,b,c,r] of _DE_RADIO)y=Math.min(y,K[h].localToWorld(_deP.set(a*V,b*V,c*V)).y-r);
+  for(const l of [K.legL,K.legR])y=Math.min(y,l.to.getWorldPosition(_deP).y-0.05,l.an.getWorldPosition(_deP).y-0.08,l.kn.getWorldPosition(_deP).y-0.07);
+  return y;
+}
 function deslizaSuelo(s,K){
   const D=K.des,y0=K.player.position.y,rueda=s.flipT>0&&s.onGround,va=rueda||!!D||s.flipT>0;if(!va&&!K.desC||K===CUERPO&&FPC.on)return;K.desC=va;
   K.player.updateMatrixWorld(true);
   if(rueda){
-    let y=9;for(const [h,a,b,c,r] of _DE_RADIO)y=Math.min(y,K[h].localToWorld(_deP.set(a*V,b*V,c*V)).y-r);
-    for(const l of [K.legL,K.legR])y=Math.min(y,l.to.getWorldPosition(_deP).y-0.05,l.an.getWorldPosition(_deP).y-0.08,l.kn.getWorldPosition(_deP).y-0.07);
-    const k=_volK(s);K.flipG.position.y+=(y0-y)*suave(k/0.12)*(1-suave((k-0.94)/0.06));deslizaCuelga(K);return;
+    const y=cuerpoBajo(K),k=_volK(s);K.flipG.position.y+=(y0-y)*suave(k/0.12)*(1-suave((k-0.94)/0.06));deslizaCuelga(K);return;
   }
   deslizaCuelga(K);if(!D||D.w<0.02)return;
   for(let n=0;n<2;n++)for(const l of [K.legL,K.legR]){ // talón y punta

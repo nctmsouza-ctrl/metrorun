@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 155 KB, 1485 líneas
+## js/config.js — 158 KB, 1499 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -805,16 +805,16 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 40 KB, 428 líneas
+## js/juego/personajes-agarre.js — 40 KB, 430 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:57` `_dentro:78` `_saca:86` `_brazoIK:98` `_cruza:144` `_brazoPone:147` `_hombro:149` `agarreManos:161` `_recargaMano:212` `_apoyoIzq:220` `_porte:228` `poseArmaIK:229` `_brazosRetazos:277` `_brazosGeo:283` `_brazosAngosta:297` `_fpMarco:311` `agarreFP:322` `agarreMide:373` `dedosPrepara:397` `_dedos:421`
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:57` `_dentro:78` `_saca:86` `_brazoIK:98` `_cruza:144` `_brazoPone:147` `_hombro:149` `agarreManos:161` `_recargaMano:212` `_apoyoIzq:220` `_porte:228` `poseArmaIK:229` `_brazosRetazos:279` `_brazosGeo:285` `_brazosAngosta:299` `_fpMarco:313` `agarreFP:324` `agarreMide:375` `dedosPrepara:399` `_dedos:423`
 
 ## js/juego/manos-tabla.js — 15 KB, 225 líneas
 `MANOS_TABLA:5`
 
-## js/juego/manos.js — 11 KB, 119 líneas
+## js/juego/manos.js — 12 KB, 121 líneas
 _las dos manos en una malla: los 16 huesos de la derecha y los 16 de la izquierda, en espejo_
-`MANOS:11` `geo:29` `mat:45` `quita:51` `saca:61` `viste:63` `calza:80` `calzaI:81` `arma:83` `pide:85` `mueve:89` `pone:115`
+`MANOS:11` `geo:29` `mat:45` `quita:53` `saca:63` `viste:65` `calza:82` `calzaI:83` `arma:85` `pide:87` `mueve:91` `pone:117`
 
 ## js/juego/personajes-carga.js — 5 KB, 77 líneas
 _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
@@ -850,9 +850,9 @@ _brillo a lo largo de la hebra (una banda que rodea la cabeza, no un punto como 
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
 `TRAMA:10` `tramaPide:11` `PIEL_TONO:18` `TRAMA_V:20` `TRAMA_CLASE:75` `TRAMA_MANO:80` `tramaPone:82`
 
-## js/juego/trajes.js — 17 KB, 170 líneas
+## js/juego/trajes.js — 17 KB, 171 líneas
 _ropa que corresponde a un nivel del traje (trajes-progreso.js): 1 (el inicial) a 4. El cuerpo sin traje (0) ya_
-`TRAJE:8` `_trajeArchivo:17` `trajeCarga:25` `_trajeEnsancha:41` `_trajePartes:56` `_trajeSobra:62` `TRAJE_REPARTE:75` `_trajePeso:77` `_trajeReparte:82` `_trajeConHueso:99` `_trajeTapado:105` `_trajeCuerpo:113` `trajeOri:130` `trajeHuesos:135` `trajePiezas:140` `trajeEspalda:154` `trajePone:156` `_trajeViste:164`
+`TRAJE:8` `_trajeArchivo:17` `trajeCarga:26` `_trajeEnsancha:42` `_trajePartes:57` `_trajeSobra:63` `TRAJE_REPARTE:76` `_trajePeso:78` `_trajeReparte:83` `_trajeConHueso:100` `_trajeTapado:106` `_trajeCuerpo:114` `trajeOri:131` `trajeHuesos:136` `trajePiezas:141` `trajeEspalda:155` `trajePone:157` `_trajeViste:165`
 
 ## js/juego/trajes-figura.js — 4 KB, 40 líneas
 _las piezas que cuelgan se corren con el hueso del que nacen: a cada hueso nuevo le toca el tipo de su padre_
@@ -870,9 +870,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 37 KB, 558 líneas
+## js/juego/personajes-anim.js — 36 KB, 555 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:357` `actitud:377` `SOSTEN:400` `correBrazos:402` `brazosArma:403` `poseArma:435` `_ikFK:477` `manoIzqIK:482` `piernaIK:524` `footIK:532`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:354` `actitud:374` `SOSTEN:397` `correBrazos:399` `brazosArma:400` `poseArma:432` `_ikFK:474` `manoIzqIK:479` `piernaIK:521` `footIK:529`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -894,9 +894,9 @@ _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 
 _fase por segundo. K.sigK elige la medida de cada paso_
 `SIG_:6` `pieSigilo:12` `piernaSigilo:20` `rodillaCarga:26` `altoCamina:27` `poseSigilo:33`
 
-## js/juego/personajes-caido.js — 5 KB, 57 líneas
+## js/juego/personajes-caido.js — 6 KB, 62 líneas
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
-`CAI_:8` `caidoCuerpo:11` `poseCaido:32`
+`CAI_:8` `caidoCuerpo:11` `poseCaido:36`
 
 ## js/juego/personajes-ragdoll.js — 10 KB, 96 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
@@ -1027,9 +1027,9 @@ _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
 `DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:171` `VUELO:178` `lanzar:184` `CLAVADAS:200` `clavar:201` `updClavadas:208` `impacto:219` `updVuelo:231` `encarar:278` `dispararArma:289` `disparar:323` `K_ALZA:348` `armasEntrada:350` `updArmas:368` `jefeSuelta:397` `sueltaMunicion:402`
 
-## js/juego/cuerpo-cuerpo.js — 9 KB, 110 líneas
+## js/juego/cuerpo-cuerpo.js — 10 KB, 120 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
-`PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:67` `PEGV:77` `golpeFP:78` `LANZA_:86` `lanzaEn:87` `lanzaCarga:92` `lanzaU:93` `lanzaTP:95` `lanzaCadera:101` `golpeTP:102`
+`PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:68` `PEGV:78` `golpeFP:79` `LANZA_:96` `lanzaEn:97` `lanzaCarga:102` `lanzaU:103` `lanzaTP:105` `lanzaCadera:111` `golpeTP:112`
 
 ## js/juego/retroceso.js — 12 KB, 169 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -1071,9 +1071,13 @@ _la llama la mochila al gastar algo (backpack.js, view.usado)_
 _cada cuadro, antes de la postura_
 `TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `tocaDedos:57` `tocaManos:68` `tocaPalma:90` `tocaCosa:95` `tocaForma:109` `_tocaMallas:117` `tocaBusca:130` `tocaAparato:145` `tocaApoya:159` `tocaPuerta:170` `TOCA:185` `tocaUso:186` `tocaOtroPuerta:188` `_tocaQuien:192`
 
-## js/juego/personajes-desliza.js — 7 KB, 84 líneas
+## js/juego/personajes-desliza.js — 8 KB, 88 líneas
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
-`DES_:7` `deslizaAnda:9` `deslizaPose:23` `deslizaSuelo:37` `deslizaCuelga:52` `deslizaMano:60` `voltereta:76`
+`DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `deslizaSuelo:43` `deslizaCuelga:56` `deslizaMano:64` `voltereta:80`
+
+## js/juego/personajes-escala.js — 10 KB, 100 líneas
+_la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuer_
+`ESC_:7` `escalaDe:9` `escalaPaso:14` `escalaPose:19` `escalaPierna:32` `escalaPone:40` `cuerpoFoto:62` `cuerpoDesde:66` `alzaAnda:73` `alzaPose:80` `alzaPone:86`
 
 ## js/juego/efectos-tiro.js — 7 KB, 90 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
@@ -1379,9 +1383,9 @@ _pelea: s entre una canción y otra · canta: s que dura · toca: s de guitarra 
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
 `nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:68`
 
-## js/juego/torre-mover.js — 5 KB, 77 líneas
+## js/juego/torre-mover.js — 5 KB, 79 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
-`TREPA_FASE:6` `TREPA_SUBE:7` `TREPAS:8` `torreSuelta:13` `torrePiso:15` `trepaEmpezar:19` `huecoEmpezar:27` `torreMover:34` `huecoPaso:69`
+`TREPA_FASE:6` `TREPA_SUBE:7` `TREPAS:8` `TREPA_TOPE:10` `torreSuelta:15` `torrePiso:17` `trepaEmpezar:21` `huecoEmpezar:29` `torreMover:36` `huecoPaso:71`
 
 ## js/core/fisica.js — 15 KB, 334 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
@@ -1516,9 +1520,9 @@ _d: lo que se ve {j, e, ci, de, n, op, texto, T: s que quedan en pantalla} · vo
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
 `alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:55` `alijoAbrir:67` `alijoInstalar:70`
 
-## js/juego/taller-vista.js — 11 KB, 140 líneas
+## js/juego/taller-vista.js — 11 KB, 142 líneas
 _una línea de la lista: qué cuesta (del alijo) y qué hace_
-`tallerPide:5` `tallerLista:21` `oficioLista:33` `bandejaAbre:44` `tallerAbrir:45` `oficioAbrir:46` `tallerSuceso:48` `armRecibe:57` `armaGasta:59` `armaEstado:66` `OFIV:75` `ORON_:76` `oficiosInstalar:78` `oficioRonda:83` `oficioDonde:92` `oficioDice:102` `oficioCharla:105` `oficiosMueve:115` `oficioPon:135`
+`tallerPide:5` `tallerLista:21` `oficioLista:33` `bandejaAbre:44` `tallerAbrir:45` `oficioAbrir:46` `tallerSuceso:48` `armRecibe:57` `armaGasta:59` `armaEstado:66` `OFIV:75` `ORON_:76` `oficiosInstalar:78` `oficioRonda:83` `oficioDonde:92` `oficioDice:102` `oficioCharla:105` `oficiosPrecarga:116` `oficiosMueve:117` `oficioPon:137`
 
 ## js/juego/minijuegos-vista.js — 6 KB, 94 líneas
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
