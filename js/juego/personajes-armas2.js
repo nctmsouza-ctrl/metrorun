@@ -59,10 +59,10 @@
     v.position.set(0,0.0555,NUEZ);g.add(c,v);g.userData.ballesta=c;g.userData.virote=v;jala(c,NUEZ);
     return g;
   };
-  ARMAS3D.tensar=(g,cargada)=>{
+  ARMAS3D.tensar=(g,cargada,R=RV)=>{
     const c=g&&g.userData.ballesta;if(!c)return;
-    const mia=g.userData.id===RV.id,z=cargada?NUEZ:mia?lerp(SUELTA,NUEZ,RV.cuerda):SUELTA;
-    g.userData.virote.visible=cargada||mia&&RV.virote;
+    const mia=g.userData.id===R.id,z=cargada?NUEZ:mia?lerp(SUELTA,NUEZ,R.cuerda):SUELTA;
+    g.userData.virote.visible=cargada||mia&&R.virote;
     if(c.userData.z!==z)jala(c,z);
   };
 })();
