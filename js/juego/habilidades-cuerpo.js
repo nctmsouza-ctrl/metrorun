@@ -3,8 +3,11 @@
                  así calzan en cualquier traje, de hombre o de mujer. Cada golpe anulado bota una
      camuflaje   la pintura sube desde los pies y tapa ropa, piel y manos. Es el mismo material del cuerpo con una capa encima; al terminar vuelve el original
      arma a punto   chispas de taller donde lleva el arma, mientras dura
+     no me botan   le sale vapor del cuerpo, el corazón se oye y la orilla de la pantalla late
+     balas de pintura   gotas de pintura donde lleva el arma
+     gancho      el cable, del arnés del pecho al punto donde se agarró, con las tres uñas en la punta
      urgencia y marcha   el que corre levanta polvo y deja una estela corta en los talones; la marcha, además, se oye mientras dura
-   Las reglas están en habilidades.js (s.plN, s.camT, s.adT, s.maT, s.puT). Solo en el navegador. Script clásico: el orden de carga de index.html importa. */
+   Las reglas están en habilidades.js (s.plN, s.camT, s.adT, s.maT, s.puT, s.noT, s.baT, s.gaF). Solo en el navegador. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const HCU={mat:null,geo:new Map(),sueltas:[],
   filas:[0.15,0.03,-0.09],alto:0.112,ancho:0.165,sube:0.55,baja:0.4}; // filas: altura de cada plancha desde el pecho (m) · sube, baja: s en que la pintura cubre y se va
@@ -135,7 +138,9 @@ function camuBorde(){
 }
 /* ================= Urgencia y marcha ================= */
 const ANIMO={adT:{col:0x7fbf9c,ini:s=>{tone(300,620,0.2,"sine",0.05*s);audLuego(()=>tone(520,780,0.16,"sine",0.04*s),110);}},maT:{col:0xb79ad0,ini:s=>{tone(392,392,0.12,"triangle",0.05*s);audLuego(()=>tone(523,523,0.2,"triangle",0.05*s),130);}},
-  puT:{col:0xd6a83c,quieto:true,ini:s=>{tone(1500,900,0.04,"square",0.03*s);audLuego(()=>{tone(900,520,0.05,"square",0.035*s);_noiseBurst(0.04,2600,"bandpass",1.2,0.05*s,1800);},120);audLuego(()=>tone(1900,1700,0.09,"triangle",0.03*s),230);}}}; // quieto: no es para correr, así que no levanta polvo
+  puT:{col:0xd6a83c,quieto:true,ini:s=>{tone(1500,900,0.04,"square",0.03*s);audLuego(()=>{tone(900,520,0.05,"square",0.035*s);_noiseBurst(0.04,2600,"bandpass",1.2,0.05*s,1800);},120);audLuego(()=>tone(1900,1700,0.09,"triangle",0.03*s),230);}},
+  baT:{col:0xc2358f,quieto:true,ini:s=>{for(let i=0;i<4;i++)audLuego(()=>_noiseBurst(0.03,3000,"bandpass",2,0.05*s,2300),i*75);audLuego(()=>_noiseBurst(0.25,5200,"highpass",0.7,0.03*s,4200),340);}}, // la lata: se agita y rocía
+  noT:{col:0xd9682a,vapor:true,ini:s=>{tone(70,42,0.35,"sine",0.16*s);audLuego(()=>tone(160,250,0.3,"sawtooth",0.03*s),60);}}}; // quieto: no es para correr, así que no levanta polvo
 function animoPaso(K,s,dt,mio){
   for(const k in ANIMO){
     const on=s[k]>0,A=ANIMO[k],a=K.animo||(K.animo={}),v=on||a[k]?habOye(s,32):0;
@@ -143,20 +148,52 @@ function animoPaso(K,s,dt,mio){
     else if(!on&&a[k]){a[k]=0;if(mio&&st.hp>0)tone(420,260,0.2,"sine",0.03);}
     if(!on)continue;
     if(A.quieto){if(Math.random()<dt*7)puff(s.x-Math.sin(s.face)*0.45,s.y+1.15+Math.random()*0.2,s.z-Math.cos(s.face)*0.45,1,A.col,0.9,0.5);continue;} // chispas donde lleva el arma
+    if(A.vapor){
+      if(Math.random()<dt*14){const c=Math.random()*6.283;puff(s.x+Math.cos(c)*0.24,s.y+1.1+Math.random()*0.5,s.z+Math.sin(c)*0.24,1,Math.random()<0.3?A.col:0xc9c2b6,0.35,1.5,-0.6,0.8);}
+      if((a.p-=dt)<=0){a.p=0.62;if(v)audDesde({x:s.x,y:s.y+1.2,z:s.z},()=>{const u=v*(mio?1:0.4);tone(62,40,0.13,"sine",0.17*u);audLuego(()=>tone(54,36,0.12,"sine",0.11*u),170);});}
+      continue;
+    }
     const hv=Math.hypot(s.vx,s.vz);
     if(hv>3&&s.onGround&&Math.random()<dt*16){const l=(Math.random()-0.5)*0.35;puff(s.x-s.vx/hv*0.35+s.vz/hv*l,s.y+0.08+Math.random()*0.25,s.z-s.vz/hv*0.35-s.vx/hv*l,1,Math.random()<0.4?A.col:0xa39b8c,0.7,0.9);}
     if(k==="maT"&&(a.p-=dt)<=0){a.n=(a.n||0)+1;a.p=0.27;if(v)audDesde({x:s.x,y:s.y+1,z:s.z},()=>{const u=v*(mio?1:0.5);if(a.n%2)tone(105,62,0.12,"triangle",0.07*u);else _noiseBurst(0.05,1900,"bandpass",0.9,0.02*u,1300);});}
   }
 }
+/* ================= Gancho ================= */
+const GANV={mat:null,geo:null,una:null};
+function ganchoArma(){
+  if(!GANV.mat){GANV.mat=new THREE.MeshStandardMaterial({color:0x8b9092,roughness:0.55,metalness:0.6});GANV.geo=new THREE.CylinderGeometry(0.02,0.02,1,6).translate(0,0.5,0);GANV.una=new THREE.CapsuleGeometry(0.018,0.16,3,6).translate(0,0.1,0);}
+  const g=new THREE.Group(),c=new THREE.Mesh(GANV.geo,GANV.mat),p=new THREE.Group();
+  for(let i=0;i<3;i++){const u=new THREE.Mesh(GANV.una,GANV.mat);u.rotation.set(-0.9,i*2.094,0,"YXZ");p.add(u);}
+  g.add(c,p);g.frustumCulled=c.frustumCulled=false;
+  return {g,c,p,de:new THREE.Vector3(),a:new THREE.Vector3(),t:0};
+}
+function ganchoVe(K,s,dt,mio){
+  if(!GANV.mat&&K.voc==="ingeniero"&&K.player.visible)prepara(ganchoArma().g); // la tarjeta lo deja listo antes: el primer viaje dura un segundo y salía sin cable
+  const on=s.gaF>0;
+  if(!on){if(K.gancho){scene.remove(K.gancho.g);K.gancho=null;}return;}
+  if(!K.gancho){
+    const q=K.gancho=ganchoArma();scene.add(q.g);const ux=-Math.sin(s.face),uz=-Math.cos(s.face);
+    q.a.set(s.gaX+ux*0.45,s.gaY+0.05,s.gaZ+uz*0.45);if(s.gaY>s.y+2&&pointInBox(q.a.x,q.a.y+0.9,q.a.z,0))q.a.y+=1.3; // en la orilla del techo, o en el muro frente al pecho
+    puff(q.a.x,q.a.y,q.a.z,8,0xb0aa9c,2,1.2);const v=habOye(s,40);if(v)audDesde({x:q.a.x,y:q.a.y,z:q.a.z},()=>{tone(1500,700,0.1,"square",0.05*v);sfx("clava");});
+  }
+  const q=K.gancho;q.t+=dt;
+  if(mio&&FP)q.de.set(-0.05,-0.42,-0.3).applyQuaternion(camera.quaternion).add(camera.position);
+  else q.de.set(s.x-Math.sin(s.face)*0.2,s.y+1.2,s.z-Math.cos(s.face)*0.2); // del arnés, en el pecho
+  const d=_vp.subVectors(q.a,q.de),L=d.length()||1;q.c.position.copy(q.de);const g=mio&&FP?0.65:1;q.c.scale.set(g,L,g);q.c.quaternion.setFromUnitVectors(GAN_UP,d.divideScalar(L));q.p.position.copy(q.a);q.p.quaternion.copy(q.c.quaternion);
+  if((q.son=(q.son||0)-dt)<=0){q.son=0.07;const v=habOye(s,30);if(v)audDesde({x:s.x,y:s.y+1,z:s.z},()=>tone(420+q.t*260,380+q.t*260,0.05,"square",0.012*v));} // el carrete
+}
+const GAN_UP=new THREE.Vector3(0,1,0),_vp=new THREE.Vector3();
 /* ================= Cada cuadro ================= */
-const HCU_EL={placa:$("placa"),camu:$("camufla"),n:-1,k:-1};
+const HCU_EL={placa:$("placa"),camu:$("camufla"),agua:$("aguante"),n:-1,k:-1,a:-1};
 function habCuerpos(dt){
   if(!started)return;
-  placaPaso(CUERPO,st,true);camuPrepara(CUERPO);camuPaso(CUERPO,st,dt);animoPaso(CUERPO,st,dt,true);
-  for(const o of otros.values()){placaPaso(o.K,o.s,false);camuPrepara(o.K);camuPaso(o.K,o.s,dt);animoPaso(o.K,o.s,dt,false);}
+  placaPaso(CUERPO,st,true);camuPrepara(CUERPO);camuPaso(CUERPO,st,dt);animoPaso(CUERPO,st,dt,true);ganchoVe(CUERPO,st,dt,true);
+  for(const o of otros.values()){placaPaso(o.K,o.s,false);camuPrepara(o.K);camuPaso(o.K,o.s,dt);animoPaso(o.K,o.s,dt,false);ganchoVe(o.K,o.s,dt,false);}
   placaCae(dt);
   const n=st.plN|0;
   if(n!==HCU_EL.n){HCU_EL.n=n;HCU_EL.placa.hidden=!n;HCU_EL.placa.dataset.n=n;}
+  const a=st.noT>0?(st.hp<=1.5?0.75:0.4)+0.25*Math.pow(Math.abs(Math.sin(st.noT*5.07)),3):0; // con el último resto de vida, más fuerte
+  if(a!==HCU_EL.a){HCU_EL.a=a;HCU_EL.agua.style.opacity=a;}
   const k=st.camT>0?st.camT<1.5?0.45+0.35*Math.abs(Math.sin(st.camT*6)):1:0; // por acabarse, late
   if(k!==HCU_EL.k){if(HCU_EL.k<=0&&k&&!HCU_EL.camu.style.backgroundImage)HCU_EL.camu.style.backgroundImage=camuBorde();HCU_EL.k=k;HCU_EL.camu.style.opacity=k;}
 }

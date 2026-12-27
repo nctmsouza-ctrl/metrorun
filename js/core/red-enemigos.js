@@ -70,12 +70,13 @@ function redPasoEnemigos(w,js,dt){
       j.cupo=Math.min(CR_.golpesPorSegundo,(j.cupo??CR_.golpesPorSegundo)+CR_.golpesPorSegundo*dt);
       if(j.ruido){emitNoise(j.st.x,j.st.z,j.ruido,"shot");j.ruido=0;}
       const tope=redDanoTope(j.prog)*armTope(j,dt);
-      for(const [id,d,kx,kz,kb,stun,zona] of j.golpes.splice(0)){
+      for(const [id,d,kx,kz,kb,stun,zona,bala] of j.golpes.splice(0)){
         if(j.st.inmovil||j.st.pm)continue;
         const e=porId.get(id);
         if(j.cupo<1)break;
         if(!e||e.hp<=0||Math.hypot(e.x-j.st.x,e.z-j.st.z)>CR_.alcanceGolpe)continue;
         j.cupo--;
+        if(bala&&j.st.baT>0)balaPinta(e);
         hitEnemy(e,Math.min(d,tope),kx,kz,kb,stun,j,zona);
       }
     }
