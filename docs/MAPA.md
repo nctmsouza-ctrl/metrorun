@@ -777,9 +777,9 @@ _el tono es del edificio: cambia cada 16 m de mapa_
 ## js/mundo/escenas-calle-libres.js — 18 KB, 97 líneas
 `ECA_LIBRES:3`
 
-## js/mundo/calle-caidos.js — 7 KB, 56 líneas
+## js/mundo/calle-caidos.js — 8 KB, 63 líneas
 _marco de una escena: a, a lo largo; b, desde el respaldo hacia el frente; h, alto_
-`caidoMarco:6` `CAIDO_GRIS:10` `caidoTrozos:12` `CAIDO_T:15` `caidosReparte:44`
+`caidoMarco:6` `CAIDO_GRIS:10` `caidoTrozos:12` `CAIDO_T:15` `caidoTronco:45` `caidosReparte:51`
 
 ## js/mundo/escenas-calle.js — 10 KB, 89 líneas
 _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin adornos)_

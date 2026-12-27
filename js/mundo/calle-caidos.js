@@ -31,7 +31,9 @@ const CAIDO_T={
   // rama gruesa que botó el viento, con las hojas todavía puestas, secándose
   rama:[2.1,1.5,(M,R)=>{M.choca(-.3,.7,3,.24,.5);if(SIN_DIBUJO)return;const C=0x473a2d,r=(a,b)=>a+(b-a)*R(),J=[[-2,.1,.5],[-1.1,.16,.72],[-.2,.14,.66],[.7,.2,.85],[1.6,.16,.7]].map(p=>[p[0]+r(-.1,.1),p[1],p[2]+r(-.1,.1)]);
     const s=M.P(.4,0,.75);pzMancha(1,s[0],M.y+.002,s[2],4*M.k,2.2*M.k,M.yaw,0x2b271f);
-    for(let i=0;i<4;i++)pzBarra("PZ_LON",M.P(...J[i]),M.P(...J[i+1]),(.1-i*.018)*M.k,dimc(C,.9+i%2*.2),11,(.082-i*.018)*M.k);{const q=M.P(-2.02,.1,.5),w=M.P(-2.12,.13,.46);pzBarra("PZ_LON",q,w,.097*M.k,0x6e5a40,11,.045*M.k);}
+    caidoTronco(J.map(p=>M.P(...p)),[.1,.084,.066,.05,.03].map(k=>k*M.k),C,R);
+    // el quiebre: astillas largas y desparejas, más claras que la corteza
+    {const q=M.P(...J[0]),w=M.P(...J[1]),e=[0,1,2].map(i=>q[i]-w[i]),l=Math.hypot(...e);for(let i=0;i<9;i++){const g=i/9*6.283,k=.07*M.k*(i%3?1:.4),o=[q[0]-e[0]/l*.05+Math.cos(g)*k*-e[2]/l,q[1]+Math.sin(g)*k,q[2]-e[2]/l*.05+Math.cos(g)*k*e[0]/l],L=r(.06,.34)*M.k;pzBarra("PZ_LON",o,[o[0]+e[0]/l*L,o[1]+e[1]/l*L+r(-.02,.03),o[2]+e[2]/l*L],.024*M.k,dimc(0x7a6243,r(.6,1.05)),4,.003);}}
     const hoja=(p,L,g,inc)=>{const o=[Math.cos(g)*L,inc*L,Math.sin(g)*L],n=[-Math.sin(g)*L*.42,r(-.12,.12)*L,Math.cos(g)*L*.42],k=caidoHoja(R),t=[0xb9a276,0x9c9a68,0xa88758,0x8b9460][R()*4|0];
       pzHoja(k,[p[0]-n[0],p[1]-n[1],p[2]-n[2]],[p[0]+n[0],p[1]+n[1],p[2]+n[2]],[p[0]+n[0]+o[0],p[1]+n[1]+o[1],p[2]+n[2]+o[2]],[p[0]-n[0]+o[0],p[1]-n[1]+o[1],p[2]-n[2]+o[2]],dimc(t,.75),t);};
     const nr=M.k>1?17:11;for(let i=0;i<nr;i++){const t=.9+i/nr*3.05,j=Math.min(3,t|0),f=t-j,A=[0,1,2].map(e=>J[j][e]+(J[j+1][e]-J[j][e])*f),lado=i%2?1:-1,L=r(.5,1),g=r(.5,1.1)*lado,B=[A[0]+Math.cos(g)*L,Math.max(.05,A[1]+r(-.05,M.k>1?.62:.3)),A[2]+Math.sin(g)*L*(lado<0?.55:.8)];
@@ -39,6 +41,11 @@ const CAIDO_T={
   derrumbe:[3,2.6,(M,R)=>CAIDO_T.muro[2](caidoEscala(M,1.55),R)],
   ramaza:[3.4,2.4,(M,R)=>CAIDO_T.rama[2](caidoEscala(M,1.6),R)]
 };
+// tronco con corteza: tubo que se angosta, con surcos a lo largo en la forma y en el tono
+function caidoTronco(P,A,col,R){const n=16,B=bat("PZ_LON@2.1"),b0=B.n,c=pzCol(col),m=(P.length-1)*3,su=[...Array(n)].map((_,i)=>(i%2?.92:1.06)+(R()-.5)*.1);
+  for(let j=0;j<=m;j++){const t=j/3,k=Math.min(P.length-2,t|0),f=t-k,p=P[k].map((v,i)=>v+(P[k+1][i]-v)*f),a=A[k]+(A[k+1]-A[k])*f,d=P[k+1].map((v,i)=>v-P[k][i]),l=Math.hypot(d[0],d[2])||1,X=-d[2]/l,Z=d[0]/l;
+    for(let i=0;i<=n;i++){const g=i/n*6.2832,q=su[i%n]*(1+.05*Math.sin(j*1.9+i*2.3)),x=Math.cos(g),y=Math.sin(g),s=(su[i%n]>1?1.18:.55)*(.86+.2*Math.sin(j*2.7+i*1.3))*(.72+.28*y);pzV(B,[p[0]+X*x*a*q,p[1]+y*a*q,p[2]+Z*x*a*q],[X*x,y,Z*x],i/n*.5,j*.13,c.map(v=>v*s));}}
+  for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=b0+j*(n+1)+i,b=a+n+1;B.idx.p3(a,b,a+1);B.idx.p3(b,b+1,a+1);}B.n+=(m+1)*(n+1);}
 const caidoHoja=R=>[2,0,2,3][R()*4|0]; // celda de follaje: hojas de otoño y algo de quillay
 // qué tipo va en cada parte: contra una fachada se cae el muro; en la calzada y su orilla, postes y ramas
 function caidosReparte(C,R,prueba){
