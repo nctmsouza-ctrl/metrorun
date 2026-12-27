@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 185 KB, 1639 líneas
+## js/config.js — 186 KB, 1643 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -920,13 +920,13 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 72 KB, 458 líneas
+## js/juego/cortes.js — 73 KB, 464 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `alaRuedo:76` `cascoMete:85` `vidrioHunde:106` `viseraSube:111` `CAP:122` `capuchaBusca:123` `capuchaCraneo:130` `capuchaAlisa:136` `capuchaPelo:147` `capuchaRuedo:154` `capuchaCinta:174` `capuchaCose:181` `filtrosBusca:189` `filtroRejilla:207` `gomaBusca:225` `valvulaBusca:231` `valvulaArma:239` `lentesBusca:249` `lentesArma:258` `gorroFino:279` `corteGorro:369` `COLETA:400` `coletaViste:401` `CORTE_FLECO:406` `cortePone:407`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `alaRuedo:76` `cascoMete:85` `vidrioHunde:106` `viseraSube:111` `CAP:122` `capuchaBusca:123` `capuchaCraneo:130` `capuchaAlisa:136` `capuchaPelo:147` `capuchaRuedo:154` `capuchaCinta:174` `capuchaCose:181` `filtrosBusca:189` `filtroRejilla:207` `gomaBusca:225` `gomaParche:231` `valvulaBusca:237` `valvulaArma:245` `lentesBusca:255` `lentesArma:264` `gorroFino:285` `corteGorro:375` `COLETA:406` `coletaViste:407` `CORTE_FLECO:412` `cortePone:413`
 
-## js/juego/correas-mascara.js — 12 KB, 82 líneas
+## js/juego/correas-mascara.js — 13 KB, 88 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
-`MCOR:5` `mcorBusca:7` `mcorArma:19` `mcorLuz:52` `mcorEtiqueta:73`
+`MCOR:5` `mcorBusca:7` `mcorArma:23` `mcorLuz:58` `mcorEtiqueta:79`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -980,9 +980,9 @@ _fase por segundo. K.sigK elige la medida de cada paso_
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
 `CAI_:8` `caidoCuerpo:11` `reaVa:28` `poseCaido:50`
 
-## js/juego/personajes-ragdoll.js — 14 KB, 140 líneas
+## js/juego/personajes-ragdoll.js — 15 KB, 149 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
-`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragChoca:32` `ragUne:40` `ragPaso:41` `ragMarco:57` `ragHuesos:59` `ragCuerpo:79` `ragVuelve:97` `ragGira:103` `RAG_TRONCO:109` `ragRueda:110` `ragPosa:126` `ragArma:130` `ragArmaDe:136`
+`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragChoca:32` `ragUne:40` `ragPaso:41` `ragMarco:57` `ragHuesos:59` `ragCuerpo:79` `ragVuelve:97` `ragGira:103` `RAG_TRONCO:109` `ragRueda:110` `ragBrazos:126` `ragPosa:131` `ragArma:139` `ragArmaDe:145`
 
 ## js/juego/personajes-tirado.js — 9 KB, 101 líneas
 _cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a ver si respira: 0 empuja, 1 escu_
@@ -995,9 +995,9 @@ _cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a v
 _bordes blandos para un cilindro de luz: se apaga donde la superficie queda de canto, así se ve como un haz y n_
 `hazBlando:10` `mesh:25` `kill:26` `hit:33` `SEEN:34` `hint:35` `add:36` `onda:39` `rayo:57` `later:88` `update:91` `clear:93` `busy:94`
 
-## js/juego/particulas.js — 5 KB, 66 líneas
+## js/juego/particulas.js — 6 KB, 67 líneas
 _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
-`PARTN:6` `pTipo:11` `puff:41` `partLuz:55` `updParts:57`
+`PARTN:6` `pTipo:11` `puff:42` `partLuz:56` `updParts:58`
 
 ## js/juego/avisos-piso.js — 18 KB, 147 líneas
 _ruido y placas de pavimento quebrado; los usan también las bestias del Templo (bestias-marcas.js)_
@@ -1105,9 +1105,9 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:10` `ARMI:19` `TRAJES_:21` `armUsa:26` `armaCon:34` `armGuarda:46` `armSaca:51` `armGuardado:60` `tallerGuardado:67` `armVer:79` `armTiro:81` `armTope:87` `reparaDesarma:99` `cartGastado:109` `tallerUsar:112` `sobrevivienteRescata:143`
 
-## js/juego/armas.js — 25 KB, 412 líneas
+## js/juego/armas.js — 27 KB, 428 líneas
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
-`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `impacto:221` `updVuelo:233` `encarar:280` `dispararArma:291` `disparar:325` `K_ALZA:350` `armasEntrada:352` `updArmas:370` `jefeSuelta:399` `sueltaMunicion:404`
+`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `impacto:221` `updVuelo:233` `encarar:280` `dispararArma:291` `disparar:325` `K_ALZA:350` `armasEntrada:352` `pintaMarcas:371` `updArmas:385` `jefeSuelta:415` `sueltaMunicion:420`
 
 ## js/juego/cuerpo-cuerpo.js — 12 KB, 123 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
@@ -1133,21 +1133,21 @@ _puntos de la ropa que no son de los brazos, en reposo_
 _contorno de afuera de unos puntos [a, b, ...], en orden_
 `COR_:7` `correaRodea:9` `correaTramo:14` `correaGeo:21` `correaMat:59` `correaPone:68`
 
-## js/juego/personajes-fierro.js — 4 KB, 45 líneas
+## js/juego/personajes-fierro.js — 4 KB, 46 líneas
 _rodilla, media canilla, tobillo y punta del pie izquierdo, en el marco de la cadera_
-`FIE_:6` `fierroPierna:9` `fierroAbre:15` `fierroCuelga:21` `fierroPiso:38`
+`FIE_:6` `fierroPierna:9` `fierroAbre:15` `fierroCuelga:22` `fierroPiso:39`
 
-## js/juego/personajes-fusil.js — 3 KB, 28 líneas
+## js/juego/personajes-fusil.js — 6 KB, 53 líneas
 _hacia dónde queda el suelo visto desde la espalda, y cuánto giró el tronco desde el cuadro pasado_
-`FUS_:7` `fusilCuelga:8`
+`FUS_:7` `fusilCuelga:8` `armasPiso:32`
 
 ## js/juego/personajes-dosmanos.js — 3 KB, 30 líneas
 _¿este golpe va a dos manos? Devuelve su ficha o null_
 `DOS_:6` `dosManosDe:8` `dosManosPone:9`
 
-## js/juego/personajes-golpe.js — 6 KB, 64 líneas
+## js/juego/personajes-golpe.js — 7 KB, 72 líneas
 _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: la cabeza, más lenta · y: cuánto se_
-`GOLC:6` `GOL_W:9` `golpeTambalea:11` `golpeCuerpo:16` `golpeAnda:23` `golpePone:41`
+`GOLC:6` `GOL_W:9` `golpeTambalea:11` `golpeCuerpo:16` `golpeAnda:23` `golpePie:43` `golpePone:48`
 
 ## js/juego/armas-piezas.js — 9 KB, 106 líneas
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
@@ -1169,9 +1169,9 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
-## js/juego/personajes-escala.js — 17 KB, 174 líneas
+## js/juego/personajes-escala.js — 19 KB, 196 líneas
 _la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuer_
-`ESC_:7` `escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `manosOjo:73` `escalaFP:82` `_manoFP:97` `caidoFP:105` `reanimaFP:119` `cuerpoFoto:136` `cuerpoDesde:140` `alzaAnda:147` `alzaPose:154` `alzaPone:160`
+`escalaDe:9` `escalaGuarda:13` `escalaPaso:17` `escalaPose:22` `escalaPierna:36` `escalaPone:44` `manosOjo:73` `escalaFP:82` `_manoFP:97` `caidoFP:105` `reanimaFP:119` `cuerpoFoto:136` `cuerpoDesde:140` `alzaAnda:147` `alzaPose:154` `alzaPiernas:161` `alzaArma:166` `alzaCarga:174` `alzaPone:179`
 
 ## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
@@ -1531,9 +1531,9 @@ _radio de la piel de la pieza c hacia (dx,dz) a la altura y, con el hueso en rep
 _f: en qué momento del ciclo pisa cada una (atrás derecha, adelante derecha, atrás izquierda, adelante izquierd_
 `BES_CUERPO:7`
 
-## js/juego/bestia-marcha.js — 39 KB, 258 líneas
+## js/juego/bestia-marcha.js — 39 KB, 260 líneas
 _exacto para cualquier dt: no explota con cuadros largos_
-`PELO:16`
+`JUNTA:16` `PELO:17`
 
 ## js/juego/bestia-pelea.js — 19 KB, 138 líneas
 _cómo cae: [s desde lo anterior, postura, brío]. Lo repite el que la dibuja, porque muerta ya no la lleva nadie_

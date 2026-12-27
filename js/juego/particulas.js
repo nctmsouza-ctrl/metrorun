@@ -12,7 +12,8 @@ function pTipo(col){const t=pTipos[col];if(t!=null)return t;const r=(col>>16&255
   return pTipos[col]=s>0.3&&M===r&&r>0.85?CHISPA:s>0.36&&M<0.6?GOTA:POLVO;}
 if(!SIN_DIBUJO){
   const g=new THREE.InstancedBufferGeometry(),P=(n,k)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(PARTN*k),k);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a);};
-  g.setAttribute("position",new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);P("aPos",4);P("aVel",4);P("aCol",4);g.instanceCount=0;
+  g.setAttribute("position",new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3,2,1,0,3,2,0]); // las dos caras: la chispa y el agua se giran hacia donde vuelan y quedan de espaldas; con una sola cara no se veían nunca
+ P("aPos",4);P("aVel",4);P("aCol",4);g.instanceCount=0;
   pMesh=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
     uniforms:{...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),tH:{value:TX_HUMO},uLuz:pLuz},
     // aPos: lugar y tamaño · aVel: velocidad y giro · aCol: color y tipo+opacidad (0,99 como máximo)
