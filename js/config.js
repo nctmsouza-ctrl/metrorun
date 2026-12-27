@@ -1381,6 +1381,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       busca: 5,        // m: hasta dónde busca a quien lo tiene, para volverse hacia él
       entra: 0.14, sale: 0.22, // s en que empieza y deja de forcejear
       alto: 0.35,      // m sobre el suelo desde los que patalea en el aire
+      rastra: 0.5,     // m/s desde los que va a la rastra
+      toca: { alcanza: 0.52, entra: 0.16, suelta: 0.12, grueso: 0.07, palma: 0.07 }, // la mano libre se aferra al brazo que lo aprieta. m a los que llega · s en que agarra y suelta · m de grueso de ese brazo · m de la muñeca a la palma
       cuelga: 0.35, tope: 0.6, // cuánto se queda atrás el cuerpo cuando lo mueven, y hasta dónde (rad)
       canon: [0.3, 0.22, 0.25], // rad que se le cae el cañón, cuánto cabecea y cuánto gira
       sacude: [0.09, 0.3], // m que baja el arma y rad que se tuerce con cada tirón
@@ -1464,7 +1466,10 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     quieto: 0.09,     // m/s: más lento que esto durante 0,3 s, queda quieto del todo
     maximo: 5,        // s: de todas formas se detiene aquí
     correa: 1,        // m: cuánto se puede alejar el cuerpo de la posición del jugador
-    volver: 0.55      // s en pasar a arrastrarse o pararse
+    volver: 0.55,     // s en pasar a arrastrarse o pararse
+    vuelta: 1.4,      // s en darse vuelta en el suelo si quedó de espaldas o mirando al otro lado
+    estira: 0.27,     // m más que se separa el tobillo de la cadera, ya caído
+    arma: 0.42, armaCae: 0.2, armaLado: 0.28 // s en que el arma pasa de la mano a colgar de la correa · m que baja y se aparta del cuerpo en el camino
   },
 
   /* ---- Tormenta de arena alrededor del Templo Votivo (js/mundo/tormenta.js) ---- */
