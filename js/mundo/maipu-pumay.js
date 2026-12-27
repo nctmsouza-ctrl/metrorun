@@ -302,8 +302,18 @@ function pumayPajaritos(){const C=PYC,S=PY_S,E=PY_E,cr=PYC.crema,ne=C3(0x17181a)
   pyBC("stuc",-61.5,71.4,-59.1,73.8,PY_PAR-1,26,cr);pyB("met",-61.6,71.3,-59,73.9,26,26.15,al);aseg("met",pyP3(-60.3,26,72.6),pyP3(-60.3,32,72.6),0.07,al);for(const [x,n] of [[-59.07,72.2],[-59.07,73]])for(const [dy,col] of [[0,0x3a5a9a],[0.9,0x5a8a4a]])pyB("lac",x,n-0.32,x+0.05,n+0.32,23+dy-0.32,23+dy+0.32,C3(col));
   for(const [e,n] of [[-48,38.5],[-44.5,38.5],[-41,38.5],[-48,36],[-44.5,36]])pumayMesaTerraza(e,n);
 }
-function pumayMesaTerraza(e,n){const C=PYC;pyB("met",e-0.05,n-0.05,e+0.05,n+0.05,0.15,0.88,C.oscuro);pyB("lac",e-0.45,n-0.45,e+0.45,n+0.45,0.88,0.92,C.blanco);
-  for(const [de,dn] of [[-0.75,0],[0.75,0]]){pyB("plas",e+de-0.22,n+dn-0.22,e+de+0.22,n+dn+0.22,0.58,0.62,C.rojo);pyB("plas",e+de-0.22,n+dn+(de<0?-0.22:0.18),e+de+0.22,n+dn+(de<0?-0.18:0.22),0.62,1.0,C.rojo);}pyCol(e-0.45,n-0.45,e+0.45,n+0.45,0.15,0.92);}
+// mesa de fierro apernada: pata con base en cruz, viga que lleva los dos asientos en voladizo y respaldo curvo hacia afuera. A alguna le falta un asiento
+function pumayMesaTerraza(e,n){
+  const C=PYC,z=0.15,h=Math.abs(Math.sin(e*7.3+n*3.1)),fe=C.oscuro,cl=C.blanco,ro=cmul(C.rojo,0.72+h*0.2),bo=cmul(ro,0.6);
+  pyB("met",e-0.05,n-0.05,e+0.05,n+0.05,z,0.86,fe);pyB("met",e-0.3,n-0.045,e+0.3,n+0.045,z,z+0.03,fe);pyB("met",e-0.045,n-0.3,e+0.045,n+0.3,z,z+0.032,fe);
+  pyB("met",e-0.8,n-0.035,e+0.8,n+0.035,0.47,0.54,fe);pyB("met",e-0.34,n-0.03,e+0.34,n+0.03,0.82,0.862,fe);
+  pyB("lac",e-0.45,n-0.45,e+0.45,n+0.45,0.868,0.905,cmul(cl,0.9));for(const k of [-1,1]){pyB("met",e-0.46,n+k*0.455-0.007,e+0.46,n+k*0.455+0.007,0.862,0.91,fe);pyB("met",e+k*0.455-0.007,n-0.46,e+k*0.455+0.007,n+0.46,0.862,0.91,fe);}
+  for(const k of [-1,1]){const c=e+k*0.72;pyB("met",c-0.09,n-0.09,c+0.09,n+0.09,0.54,0.555,fe);if(h>0.8&&k>0)continue;
+    // perfil de la concha: del borde de adelante al alto del respaldo [hacia afuera, alto]; dos caras y canto
+    const P=[[-0.21,0.572],[-0.17,0.598],[0.06,0.572],[0.15,0.59],[0.2,0.66],[0.235,0.8],[0.27,0.98]],W=[0.18,0.21,0.21,0.21,0.21,0.205,0.17],p=(i,s,d)=>pyP3(c+k*(P[i][0]+(i>3?d:0)),P[i][1]-(i<=3?d:0),n+s*k*W[i]);
+    for(let i=0;i+1<P.length;i++){lq("plas",p(i,1,0),p(i,-1,0),p(i+1,-1,0),p(i+1,1,0),ro);lq("plas",p(i,-1,0.022),p(i,1,0.022),p(i+1,1,0.022),p(i+1,-1,0.022),bo);for(const s of [-1,1]){const q=[p(i,s,0),p(i,s,0.022),p(i+1,s,0.022),p(i+1,s,0)];lq("plas",...(s>0?q:q.reverse()),ro);}}
+    const u=P.length-1;lq("plas",p(u,1,0),p(u,-1,0),p(u,-1,0.022),p(u,1,0.022),ro);lq("plas",p(0,-1,0),p(0,1,0),p(0,1,0.022),p(0,-1,0.022),ro);}
+  pyCol(e-0.45,n-0.45,e+0.45,n+0.45,0.15,0.92);}
 /* ---- techos: galería a dos aguas, lucarna del pasillo norte, dientes de sierra sobre la multitienda, sala de máquinas ---- */
 const PY_CL=[-70.2,36,-61.7,77.5]; // claraboya del hall sur-oriente y del pasillo norte-sur: [e0,n0,e1,n1]
 function pumayTechos(){const C=PYC,T=PY_TECHO;pumayClaraboya();
