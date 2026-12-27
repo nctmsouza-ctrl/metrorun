@@ -6,9 +6,9 @@ const CDET={puntos:[],charcos:[]}; // lo puesto: [x,z]; lo usa tests/visual.js p
 // agua empozada: cuatro siluetas de borde irregular y espejo oscuro. Sin relieve propio: three (empaquetar-three.js) usa una sola escala por material, y con la del asfalto la silueta se repetía 300 veces y el charco salía rectangular
 function cdetAgua(){if(MATB.PZ_AGU)return;const S=512,H=S/2,c=mkCanvas(S,S),x=c.getContext("2d"),I=x.createImageData(S,S),R=aRand(6071);
   for(let k=0;k<4;k++){const q=R()*50,w=R()*50,n=(a,b)=>Math.sin(a*1.7+q)*Math.cos(b*1.9+w)+0.55*Math.sin(a*3.9+w)*Math.sin(b*3.4+q)+0.3*Math.sin(a*8.3+b*6.1+q)+0.18*Math.cos(b*15+a*4+w);
-    for(let j=0;j<H;j++)for(let i=0;i<H;i++){const a=(i/H-0.5)*2,b=(j/H-0.5)*2,d=Math.hypot(a,b),m=n(a*1.6,b*1.6),v=clamp((0.66+0.27*Math.tanh(m*0.8)+0.03*Math.sin(a*23+b*9+q)*Math.sin(b*19-a*7+w)-d)/0.13,0,1),p=((j+(k>>1)*H)*S+i+(k&1)*H)*4;I.data[p]=I.data[p+1]=I.data[p+2]=v*v*(3-2*v)*255;I.data[p+3]=255;}}
+    for(let j=0;j<H;j++)for(let i=0;i<H;i++){const a=(i/H-0.5)*2,b=(j/H-0.5)*2,d=Math.hypot(a,b),m=n(a*1.6,b*1.6),v=clamp((0.66+0.27*Math.tanh(m*0.8)+0.03*Math.sin(a*23+b*9+q)*Math.sin(b*19-a*7+w)-d)/0.3+0.35,0,1),p=((j+(k>>1)*H)*S+i+(k&1)*H)*4;I.data[p]=I.data[p+1]=I.data[p+2]=v*v*(3-2*v)*255;I.data[p+3]=255;}}
   x.putImageData(I,0,0);const t=new THREE.CanvasTexture(c);t.anisotropy=ANISO;
-  MATB.PZ_AGU=aguaSombrea(new THREE.MeshStandardMaterial({vertexColors:true,alphaMap:t,roughness:0.05,metalness:0.35,envMapIntensity:1.9,transparent:true,opacity:0.86,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));}
+  MATB.PZ_AGU=aguaSombrea(new THREE.MeshStandardMaterial({vertexColors:true,alphaMap:t,roughness:0.05,metalness:0,envMapIntensity:1.4,transparent:true,opacity:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));}
 function calleDetalle(){
   if(SIN_DIBUJO)return;mndMaterial();cdetAgua();const C=CONFIG.mundo.calle,R=aRand(6051),r=(a,b)=>a+(b-a)*R(),H=new Map(),CEL=C.celda;
   // alto parejo en un rectángulo girado, o null si hay un escalón, un hoyo o algo encima

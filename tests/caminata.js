@@ -1,7 +1,7 @@
 // Tirones al jugar: la misma caminata por Pajaritos, ida y vuelta, y después entrar y salir del metro. Solo sirve en un PC con tarjeta; no juega, solo camina.
-// Uso: node tests/caminata.js [--dir carpeta] [--modesto] [--chica]
+// Uso: node tests/caminata.js [--dir carpeta] [--modesto] [--chica] [--menu segundos] [--entrada]
 //   Si la tarjeta corta el dibujo o la imagen sale lisa, la corrida no vale y lo dice: en blanco corre rapidísimo.
-//   --perfil: además, qué funciones ocupan el procesador y qué había detrás de los cinco peores tirones, de ida y de vuelta · --dir: otra copia del juego, para comparar antes y ahora · --modesto: procesador 2,5 veces más lento y 1920×1080 · --chica: 640×360, para revisar que la prueba corra
+//   --perfil: además, qué funciones ocupan el procesador y qué había detrás de los cinco peores tirones, de ida y de vuelta · --menu: espera eso en el menú antes de entrar · --entrada: solo los primeros 12 segundos después de entrar · --dir: otra copia del juego, para comparar antes y ahora · --modesto: procesador 2,5 veces más lento y 1920×1080 · --chica: 640×360, para revisar que la prueba corra
 "use strict";
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs');
 const args = process.argv.slice(2), va = k => args.includes('--' + k), dir = va('dir') ? path.resolve(args[args.indexOf('--dir') + 1]) : path.resolve(__dirname, '..'), PLAZO = +process.env.PLAZO || 90000;
@@ -33,11 +33,15 @@ const IDA = [[92, -20], [20, 8], [-80, 8], [-232, 7], [-312, 7], [-391, 9]];
       P.samples.forEach((id, i) => { const d = P.timeDeltas[i] / 1e3; suma += d; const v = new Set(); so[nom(N.get(id))] = (so[nom(N.get(id))] || 0) + d; for (let n = id; n; n = pad.get(n)) { const k = nom(N.get(n)); if (!v.has(k)) { v.add(k); tot[k] = (tot[k] || 0) + d; } } });
       const top = (M, n) => Object.entries(M).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, d]) => k + ' ' + (d / suma * 100).toFixed(1)).join(' · '); const tir = []; let ac = 0, M = {}, en = false; const cuadro = id => { for (let n = id; n; n = pad.get(n)) if (nom(N.get(n)).startsWith('frame:bucle')) return true; return false; }; P.samples.forEach((id, i) => { const d = P.timeDeltas[i + 1] / 1e3 || 0, c = cuadro(id); if (c !== en) { if (ac > 100) tir.push([ac, M]); ac = 0; M = {}; en = c; } if (N.get(id).callFrame.functionName === '(idle)') { if (ac > 100) tir.push([ac, M]); ac = 0; M = {}; return; } ac += d; const v = new Set(); for (let n = id; n; n = pad.get(n)) { const k = nom(N.get(n)); if (!v.has(k)) { v.add(k); M[k] = (M[k] || 0) + d; } } }); tir.sort((a, b) => b[0] - a[0]);
       for (const [t, m] of tir.slice(0, 5)) console.log(`  tirón de ${t.toFixed(0)} ms: ` + Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 22).map(([k, d]) => k + ' ' + d.toFixed(0)).join(' > ')); console.log('  % solas: ' + top(so, 35) + '\n  % con lo que llaman: ' + top(tot, 60)); };
-    // entra apenas abre el menú: es lo que hace quien está apurado o tiene un PC lento
-    await mide('recién entrado', async () => { await p.evaluate(() => { setQuality('alto'); $('irSolo').click(); $('eligeEntrar').click(); }); await p.waitForFunction(() => started, null, { timeout: PLAZO, polling: 250 }); await p.waitForTimeout(12000); });
-    await seVe('al partir'); const ida = () => mide('primera vez por la calle', anda, IDA), con = f => va('perfil') ? perfil(f) : f(); await con(ida); await seVe('en la calle'); const vuelve = () => mide('de vuelta', anda, [...IDA].reverse()); await con(vuelve); await seVe('al volver');
+    const con = f => va('perfil') ? perfil(f) : f();
+    // sin --menu entra apenas abre: es lo que hace quien está apurado o tiene un PC lento
+    if (va('menu')) await p.waitForTimeout(args[args.indexOf('--menu') + 1] * 1e3);
+    const calle = () => p.evaluate(() => `${['sin empezar', 'a medio preparar', 'preparada'][PREP.mundo]}, ${renderer.info.programs.length} programas (${renderer.info.programs.filter(q => !q.visto).length} por armar), ${PREP.tx.length} imágenes en fila, ${(performance.now() / 1e3).toFixed(0)} s desde que abrió`);
+    console.log('al entrar, la calle está ' + await calle());
+    await con(() => mide('recién entrado', async () => { await p.evaluate(() => { setQuality('alto'); $('irSolo').click(); $('eligeEntrar').click(); }); await p.waitForFunction(() => started, null, { timeout: PLAZO, polling: 250 }); await p.waitForTimeout(12000); }));
+    console.log('después, ' + await calle()); await seVe('al partir'); if (va('entrada')) throw 0; const ida = () => mide('primera vez por la calle', anda, IDA); await con(ida); await seVe('en la calle'); const vuelve = () => mide('de vuelta', anda, [...IDA].reverse()); await con(vuelve); await seVe('al volver');
     await mide('entrar al metro', async () => { await p.evaluate(() => { escenas.enterMetro('base', true); }); await p.waitForTimeout(15000); }); await seVe('en el metro');
     await mide('salir del metro', async () => { await p.evaluate(() => { escenas.exitMetro(true); }); await p.waitForTimeout(8000); });
-  } catch (e) { errs.push(e.message); }
+  } catch (e) { if (e) errs.push(e.message); }
   console.log([...new Set(errs)].join('\n') || 'sin errores'); await b.close(); s.close(); process.exit(errs.length ? 1 : 0);
 })();
