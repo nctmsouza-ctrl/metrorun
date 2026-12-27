@@ -1141,9 +1141,9 @@ _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si
 _t: de dónde a dónde va, a lo largo de la puerta (m) · paso: el vano por donde se camina · agarra: dónde cuelga_
 `CTN_:7` `CTN_Q:9` `ctnLugar:17` `ctnFrente:22` `ctnOcupado:25` `ctnCajas:30` `ctnPerro:39` `ctnTrabaja:45` `ctnSuelta:65`
 
-## js/juego/avanzadas.js — 21 KB, 311 líneas
+## js/juego/avanzadas.js — 21 KB, 312 líneas
 _pisos de la torre: MT viene de js/mundo/maipu-pajaritos-mision.js_
-`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzCaja:34` `avzDespertar:35` `avanzadaUsar:38` `avanzadaSuelta:84` `avzTermina:91` `avzDesenchufa:116` `avzAscCaja:129` `avzAscPaso:133` `avzOla:148` `avzRuta:164` `avzGuiar:175` `avanzadaPaso:190` `LUZ_:236` `avzVoto:239` `votoGana:246` `avzCuenta:252` `avzVotoPaso:257` `avzCasa:259` `avzRuido:267` `avzLlama:279` `avzJefe:280` `avanzadaCalmar:289` `avanzadaEncender:299` `avanzadaSegura:306`
+`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzCaja:34` `avzDespertar:35` `avanzadaUsar:38` `avanzadaSuelta:85` `avzTermina:92` `avzDesenchufa:117` `avzAscCaja:130` `avzAscPaso:134` `avzOla:149` `avzRuta:165` `avzGuiar:176` `avanzadaPaso:191` `LUZ_:237` `avzVoto:240` `votoGana:247` `avzCuenta:253` `avzVotoPaso:258` `avzCasa:260` `avzRuido:268` `avzLlama:280` `avzJefe:281` `avanzadaCalmar:290` `avanzadaEncender:300` `avanzadaSegura:307`
 
 ## js/juego/jefe-fases.js — 6 KB, 92 líneas
 _en qué fase va según su vida: 1, 2 o 3_
@@ -1333,9 +1333,9 @@ _el que pide o ahora; null si no está en PM-01 o ya no le falta nada_
 _el número en CAJAS del n-ésimo; prev: el anterior, para que no quede al lado_
 `DAT_:7` `datoLugares:11` `datoElige:18` `datoCual:24` `datoPaso:32`
 
-## js/juego/tablero.js — 15 KB, 123 líneas
+## js/juego/tablero.js — 16 KB, 124 líneas
 _los encargos: cada uno en su lugar y a su manera (encargos.js)_
-`TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:48` `tabEstanque:53` `tabLinea:60` `tabFiltro:69` `tabSenal:79` `tabCaceria:89` `tabPend:97` `tableroUsar:116`
+`TAB_:7` `tabTorre:10` `tabConductor:19` `tabRescate:29` `TAB_ZONA:36` `tabZona:37` `tabEncargo:49` `tabEstanque:54` `tabLinea:61` `tabFiltro:70` `tabSenal:80` `tabCaceria:90` `tabPend:98` `tableroUsar:117`
 
 ## js/juego/intro.js — 10 KB, 114 líneas
 _g: lo guardado_
@@ -1534,9 +1534,9 @@ _una línea de la lista: qué cuesta (del alijo) y qué hace_
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
 `MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:41` `mjDibuja:58` `updMinijuego:70` `LINT:79` `linternaCambia:83` `updLinterna:85`
 
-## js/juego/avanzadas-vista.js — 23 KB, 293 líneas
+## js/juego/avanzadas-vista.js — 23 KB, 296 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
-`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:110` `avzTrepa:121` `avzMalla:127` `GEO:135` `avzPintar:170` `avzZumbido:201` `avzPanel:207` `avanzadasMinimapa:219` `avzGolpe:234` `avzContar:237` `avzTextoGanada:271` `updAvanzadas:278`
+`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:58` `avzPisosFaltan:66` `avzBitacora:68` `avzBotiquin:72` `avzPremio:77` `avzHueco:113` `avzTrepa:124` `avzMalla:130` `GEO:138` `avzPintar:173` `avzZumbido:204` `avzPanel:210` `avanzadasMinimapa:222` `avzGolpe:237` `avzContar:240` `avzTextoGanada:274` `updAvanzadas:281`
 
 ## js/juego/luz-vista.js — 7 KB, 102 líneas
 _lo que pasó con la luz (lo llama avzContar). Devuelve true si hay que guardar_
@@ -1883,7 +1883,7 @@ _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 5 KB, 80 líneas
+## js/juego/misiones-red.js — 4 KB, 80 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
 `misionPide:6` `redMisiones:10` `misionSuceso:44` `misionJuego:66` `updMisionesRed:71`
 
