@@ -48,15 +48,7 @@ const rebFoto=new WeakMap();let rebLienzo=null;
 function reboteFoto(t){const i=t&&t.image;if(!i||!(i.width||i.naturalWidth))return null;let f=rebFoto.get(i);if(f!==undefined)return f;f=null;
   try{if(i.data){const n=i.data.length/(i.width*i.height);f=new Uint8Array(1024);for(let k=0;k<256;k++){const s=(((k>>4)+0.5)/16*i.height|0)*i.width+(((k&15)+0.5)/16*i.width|0);for(let c=0;c<4;c++)f[k*4+c]=i.data[s*n+Math.min(c,n-1)];}}
     else{if(!rebLienzo){const c=mkCanvas(16,16);rebLienzo=c.getContext("2d",{willReadFrequently:true});}rebLienzo.clearRect(0,0,16,16);rebLienzo.imageSmoothingQuality="high";rebLienzo.drawImage(i,0,0,16,16);f=new Uint8Array(rebLienzo.getImageData(0,0,16,16).data);}}catch(e){f=null;}
-  return reboteGuarda(i,f);}
-function reboteGuarda(i,f){
   if(f){f.media=[0,1,2].map(c=>{let s=0;for(let k=c;k<1024;k+=4)s+=f[k];return s/256;});}rebFoto.set(i,f);return f;}
-// abrir una imagen de 2048 para achicarla detenía el juego de 20 a 60 ms, y al entrar al metro van muchas seguidas: se achica en otro hilo y la lectura del lugar la espera. ¿Falta alguna de m?
-const rebPide=new WeakMap();
-function reboteFalta(m){if(!m||m.transparent||m.alphaTest>0||m.visible===false)return false;let n=0;for(const t of [m?.map,m?.emissiveMap]){const i=t&&t.image;if(!(i instanceof HTMLImageElement)||!i.naturalWidth||rebFoto.has(i)||typeof createImageBitmap==="undefined")continue;
-    if(!rebPide.has(i)){rebPide.set(i,true);fetch(i.src).then(r=>r.blob()).then(b=>createImageBitmap(b,{resizeWidth:16,resizeHeight:16,resizeQuality:"high"})).then(b=>{reboteFoto({image:b});reboteGuarda(i,rebFoto.get(b));b.close();}).catch(()=>{}).then(()=>rebPide.set(i,false));}
-    if(rebPide.get(i))n++;} // si no se pudo, reboteFoto la abre aquí mismo, como siempre
-  return n>0;}
 function reboteMat(m){ // null: no tapa la luz (vidrio, hojas, rejas, calcos)
   if(!m||m.transparent||m.alphaTest>0||m.isShaderMaterial||m.isPointsMaterial||m.visible===false)return null;
   const c=m.color||{r:1,g:1,b:1},e=m.emissive,q={f:reboteFoto(m.map),c:[c.r,c.g,c.b],br:1,liso:m===AQM.liso||m===AQM.lisof};
@@ -75,7 +67,7 @@ function* reboteLee(Z,metro){const M=reboteMallas(metro),v=new THREE.Vector3(),S
   REBO.ob.postMessage({t:"zona",...Z});pisoZona(Z);
   let vistas=0;for(const m of M){if((++vistas&63)===0)yield;const g=m.geometry,P=g.attributes.position;if(!P)continue;if(!g.boundingSphere)g.computeBoundingSphere();const E=m.matrixWorld.elements,igual=E[0]===1&&E[5]===1&&E[10]===1&&!E[12]&&!E[13]&&!E[14];
     S.copy(g.boundingSphere);if(!igual)S.applyMatrix4(m.matrixWorld);const c=S.center,r=S.radius;if(c.x+r<Z.x0||c.x-r>Z.x1||c.y+r<Z.y0||c.y-r>Z.y1||c.z+r<Z.z0||c.z-r>Z.z1)continue;
-    const mat=Array.isArray(m.material)?m.material[0]:m.material;while(reboteFalta(mat))yield "espera";const q=reboteMat(mat);if(!q)continue;yield;const piso=pisoClase(mat);
+    const q=reboteMat(Array.isArray(m.material)?m.material[0]:m.material);if(!q)continue;yield;const piso=pisoClase(Array.isArray(m.material)?m.material[0]:m.material);
     const p=P.array,I=g.index&&g.index.array,C=q.liso||(m.material.vertexColors)?g.attributes.color:null,U=g.attributes.uv,H=g.attributes.aCell,N=I?I.length:P.count,simple=!P.isInterleavedBufferAttribute&&p instanceof Float32Array&&igual,T=new Float32Array(9);
     for(let i=0;i<N;i+=3){if(i%1536===0&&i)yield;const a=I?I[i]:i,b=I?I[i+1]:i+1,d=I?I[i+2]:i+2;
       if(simple){const x=p[a*3],y=p[a*3+1],z=p[a*3+2];T[0]=x;T[1]=y;T[2]=z;T[3]=p[b*3];T[4]=p[b*3+1];T[5]=p[b*3+2];T[6]=p[d*3];T[7]=p[d*3+1];T[8]=p[d*3+2];}
@@ -151,7 +143,7 @@ function rebotePrepara(dt,metro){if(!RBU)return;const P=RBU.rbP.value,va=reboteQ
   if(!va){P.set(0,0,0,0);RBU.rbL.value[2].set(0,0,0);if(REBO.ob&&!REBO.falla&&!qCfg().rebote){REBO.ob.terminate();REBO.ob=null;REBO.esc=null;REBO.luz=REBO.ver=false;}for(const p of LP)p.l.cvCanal=0;return;}
   if(!REBO.ob){reboteNace();if(!REBO.ob)return;}
   const E=CICLO.estado;REBO.t-=dt;if(REBO.t<=0){REBO.t=0.2;reboteLugar(metro);if(REBO.o&&!metro)rebotePuertas();}
-  if(REBO.gen){const t0=performance.now(),tope=REBO.luz?REB.ms:REB.msInicio;while(performance.now()-t0<tope){const v=REBO.gen.next();if(v.done)REBO.gen=null;if(v.done||v.value==="espera")break;}}
+  if(REBO.gen){const t0=performance.now(),tope=REBO.luz?REB.ms:REB.msInicio;while(performance.now()-t0<tope)if(REBO.gen.next().done){REBO.gen=null;break;}}
   const [B,Bf]=rebotePareja(metro);REBO.tL-=dt;if(REBO.tL<=0&&REBO.o){REBO.tL=0.15;reboteLuces(metro,B,Bf,E);}reboteCanales(metro);
   const G=metro?REB.metro:REB.calle;RBU.rbG.value.set(G.curva,G.piso,G.fuerza,G.abierto);
   const k=Math.min(1,2.5*dt);P.x=1;P.w=metro?1:0;P.y=REBO.luz?P.y+(1-P.y)*k:0;P.z=REBO.ver?P.z+(1-P.z)*k:0;if(P.y>0.995)P.y=1;if(P.z>0.995)P.z=1;
