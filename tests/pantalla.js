@@ -33,6 +33,11 @@ let fallas = 0; const prueba = (n, ok, det) => { if (!ok) fallas++; console.log(
       const toca = (a, b) => { const p = R(a), q = R(b); return p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom; }, L = ['redInfo', 'rubenHolo', 'radio', 'uf', 'mm', 'mmLugar', 'avanzada', 'recogido', 'arma', 'skills'], mal = [];
       L.forEach((a, i) => L.slice(i + 1).forEach(b => toca(a, b) && mal.push(a + ' con ' + b))); avzEl.hidden = true; $('redInfo').textContent = $('recogido').textContent = ''; return { mal, alto: R('radio').height > 50 }; });
     prueba('sinMontarse', !c.mal.length && c.alto, c);
+    // la tarjeta de video corta el dibujo: en vez de quedar en blanco, lo dice, pausa y deja volver a cargar
+    await en(() => { renderer.getContext().getExtension('WEBGL_lose_context').loseContext(); }); await p.waitForFunction(() => getComputedStyle($('err')).display === 'flex', null, { timeout: 10000 });
+    const w = await en(() => { const b = $('errOtra').getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { encima: t === $('errOtra'), pausa: paused, texto: /tarjeta de video/i.test($('err').textContent) }; });
+    await Promise.all([p.waitForNavigation({ timeout: 90000 }), p.click('#errOtra')]); w.recarga = await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }).then(() => true, () => false) && await en(() => getComputedStyle($('err')).display === 'none');
+    prueba('tarjetaCortada', Object.values(w).every(Boolean), w);
     prueba('sinErrores', !errs.length, errs);
   } finally { await b.close(); }
   console.log(fallas ? `${fallas} prueba(s) de pantalla fallaron` : 'pantalla OK'); process.exit(fallas ? 1 : 0);
