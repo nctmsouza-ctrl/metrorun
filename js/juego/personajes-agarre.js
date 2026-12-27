@@ -36,7 +36,7 @@ const AGARRE=(()=>{
     suelta:{}, // en una mano, sin porte: sigue al brazo (herramientas cortas, lanzables)
     golpe:{rep:{p:[-0.015,-0.14,-0.215],r:[0.9,0.6,0]}}};
   const v3=a=>new THREE.Vector3(a[0],a[1],a[2]),nor=a=>v3(a).normalize();
-  return {D,Di:D.clone().conjugate(),TOMAS,PORTE,munMax:1.05,pron:1.57,
+  return {D,Di:D.clone().conjugate(),TOMAS,PORTE,PORTE_RUEDA:{p:[0.12,-0.05,-0.24],r:[-0.12,1.35,0]},munMax:1.05,pron:1.57,
     // reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del brazo izquierdo del Veterinario mide 9 cm de grueso; con @ es solo ese nivel de traje
     afuera:{veterinario:[-0.05,0,-0.09],ingeniero:[-0.02,0,-0.04],grafitera:[-0.02,0,-0.04],cantante:[-0.02,0,-0.06],'atleta@3':[0,0,-0.04]},
     hombro:0.045, // cuánto puede adelantarse el hombro para alcanzar
@@ -247,6 +247,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
   if(P0){_porte(P0,W.q,W.G);const f=P.rep&&K.clave&&(AGARRE.afuera[K.clave.replace("@100","@")]||AGARRE.afuera[K.clave.split("@")[0]]);if(f){W.G.x+=f[0];W.G.y+=f[1];W.G.z+=f[2];}}
   if(P.sig&&K.agaW>0.01){_porte(P.sig,W.qa,W.v);W.q.slerp(W.qa,K.agaW);W.G.lerp(W.v,K.agaW);} // agachado: el arma lista al frente
   if(P.cor&&K.corW>0.01){_porte(P.cor,W.qa,W.v);W.G.y+=0.012*Math.sin(2*(s.phase||0));W.q.slerp(W.qa,K.corW);W.G.lerp(W.v,K.corW);}
+  if(K.ruedaW>0.01&&I.tipo==="dos"){_porte(AGARRE.PORTE_RUEDA,W.qa,W.v);W.q.slerp(W.qa,K.ruedaW);W.G.lerp(W.v,K.ruedaW);} // rodando: atravesada contra la guata
   if(P.rec&&K.recW>0.01){if(P.rec!==P0){_porte(P.rec,W.qa,W.v);W.q.slerp(W.qa,K.recW);W.G.lerp(W.v,K.recW);}
     if(K.acc&&rv){const R=ACC_.recarga,b=(rv.baja||0)*K.recW,y=K.acc.y.x*R.arma;W.q.premultiply(W.qa.setFromAxisAngle(Q.X,R.busca*b-y*4)).multiply(W.qa.setFromAxisAngle(_ejeZ,-R.muestra*rv.mano*K.recW));W.G.y-=0.02*b+y;}} // mientras busca lo nuevo, el cañón sube; con cada tirón el arma acusa el golpe
   if((w>0.001&&P.ap)||!P0){ // un porte sin postura de apuntar (tubo) no la mezcla, aunque quede resto de apuntado del arma anterior

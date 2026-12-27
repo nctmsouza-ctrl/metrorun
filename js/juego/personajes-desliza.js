@@ -40,6 +40,10 @@ function cuerpoBajo(K){
   for(const l of [K.legL,K.legR])y=Math.min(y,l.to.getWorldPosition(_deP).y-0.05,l.an.getWorldPosition(_deP).y-0.08,l.kn.getWorldPosition(_deP).y-0.07);
   return y;
 }
+// en el piso se rueda por el hombro derecho y la espalda, en diagonal, con la cabeza apartada: nunca sobre la coronilla
+const _ruedaW=s=>{const k=_volK(s);return suave(k/0.2)*(1-suave((k-0.62)/0.32));};
+const cuelloRueda=s=>s.flipT>0&&s.onGround?DES_.voltea.hombro[3]*_ruedaW(s):0; // la pera al pecho
+function hombroRueda(s,K){const w=s.onGround?_ruedaW(s):0,V=DES_.voltea.hombro;K.flipG.rotation.y=V[0]*w;K.flipG.rotation.z=V[1]*w;}
 function deslizaSuelo(s,K){
   const D=K.des,y0=K.player.position.y,rueda=s.flipT>0&&s.onGround,va=rueda||!!D||s.flipT>0;if(!va&&!K.desC||K===CUERPO&&FPC.on)return;K.desC=va;
   K.player.updateMatrixWorld(true);
@@ -84,4 +88,5 @@ function voltereta(s,TJ){
   TJ.anL=TJ.anR=m(sale?0.12:-0.7,0.3);TJ.thLZ=-0.05-0.06*e;TJ.thRZ=0.05+0.06*e;
   TJ.shLX=TJ.shRX=m(sale?0.7:1.9,1.25);TJ.elL=TJ.elR=m(0.5,2.05);TJ.shLZ=-0.15-0.6*e;TJ.shRZ=0.15+0.6*e;
   const t=m(sale?-0.25:atras?0.3:-0.15,-1.1);TJ.spRX=0.45*t;TJ.chRX=0.55*t;TJ.hdRX=m(atras?0.3:0,-0.85);TJ.hair=0.6;
+  if(p){const w=_ruedaW(s),h=V.hombro[2]*w;TJ.hdRZ+=h;TJ.hdRY+=0.6*h;TJ.chRY+=0.8*h;TJ.chRZ+=0.4*h;}
 }

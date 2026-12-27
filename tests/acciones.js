@@ -74,6 +74,18 @@ const path = require("path"), { chromium } = require("playwright");
           let salto = 0, hunde = 9, a = K.head.getWorldPosition(new THREE.Vector3()).clone(); for (let i = 0; i < 240; i++) { paso(K, s, 0); const c = K.head.getWorldPosition(v1); salto = Math.max(salto, c.distanceTo(a) / dt); a.copy(c); if (i > 8) hunde = Math.min(hunde, cuerpoBajo(K)); }
           const q = [r2(salto), r2(hunde), r2(alto - a.y), K.armaG.visible]; D[voc].push(q); if (!(salto < 9 && hunde > -0.06 && Math.abs(q[2]) < 0.06 && q[3] && !K.para)) mal++; S.remove(K.player); } }
       ok("pararse.sinSaltos", !mal, D); }
+    { const D = {}; let mal = 0; // en el suelo el arma cuelga a la vista, y al pararse la mano la va a buscar: siempre está en un solo lugar
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); K.lleva = { ...RAN }; accCuelga(K, K.lleva); for (let i = 0; i < 90; i++) paso(K, s, 0); s.inmovil = true; let nada = 0, dos = 0, saca = 0; for (let i = 0; i < 540; i++) { if (i === 200) s.inmovil = false; paso(K, s, 0); if (K.cambio) saca++; if (!i) continue; const c = K.espalda && K.espalda.id === "fusil" ? K.espalda.g : K.colgadas.principal.g, m = K.armaG.visible && K.gunM.visible; if (!m && !c.visible) nada++; if (m && c.visible) dos++; }
+        D[voc] = [nada, dos, saca]; if (nada || dos || saca < 30 || K.cambio || !K.armaG.visible) mal++; S.remove(K.player); }
+      ok("pararse.sacaElArma", !mal, D); }
+    { const D = {}; let mal = 0; // rodar en el piso: el hombro recibe junto con la nuca (de frente, la cabeza quedaba 26 cm más abajo) y termina derecho
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 5); s.flipT = s.flipDur = 0.5; s.flipAxis = 0; s.flipDir = 1; let dif = 9; for (let i = 0; i < 90; i++) { paso(K, s, 5); if (s.flipT > 0.16 && s.flipT < 0.4) dif = Math.min(dif, K.head.localToWorld(v1.set(0, 3 * V, V)).y - 0.17 - (K.armR.sh.getWorldPosition(v2).y - 0.1)); }
+        D[voc] = [r2(dif), r2(Math.abs(K.flipG.rotation.y) + Math.abs(K.flipG.rotation.z))]; if (!(dif > -0.1 && D[voc][1] === 0)) mal++; S.remove(K.player); }
+      ok("rodada.porElHombro", !mal, D); }
+    { const D = {}; let mal = 0; // despegue parado: se agacha con las botas en el piso y después empuja; corriendo no se atrasa
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0); const h0 = K.hips.getWorldPosition(v1).y; s.onGround = false; s.vy = P.jumpVel; let hondo = 0, piso = 9, lejos = 0; for (let i = 0; i < 48; i++) { s.vy -= P.gravity * dt; s.y += s.vy * dt; paso(K, s, 0); hondo = Math.max(hondo, h0 - K.hips.getWorldPosition(v1).y); piso = Math.min(piso, ...pies(K).map(c => c[1])); if (i > 36) lejos = Math.max(lejos, Math.abs(K.rig.position.y + K.flipG.position.y)); }
+        D[voc] = [r2(hondo), r2(piso), r2(lejos)]; if (!(hondo > 0.08 && piso > 0.03 && lejos < 0.01)) mal++; S.remove(K.player); }
+      ok("salto.conImpulso", !mal, D); }
     return R;
   });
   let mal = errs.length; for (const k in r) { console.log(r[k][0] ? "✔" : "✗", "acciones." + k, JSON.stringify(r[k][1])); if (!r[k][0]) mal++; } if (errs.length) console.log([...new Set(errs)].join("\n"));
