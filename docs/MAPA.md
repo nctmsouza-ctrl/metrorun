@@ -897,12 +897,12 @@ _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza 
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 `CABEZA:8` `CABEZA_BAJA:9` `CABEZA_TIPO:10` `cabezaAbre:12` `CABEZA_PIEL:18` `cabezaPide:19` `cabezaPiel:26` `cabezaRasgos:29` `cabezaForma:34` `cabezaJunta:48` `cabezaAros:60` `cabezaPanuelo:68` `cabezaPone:106` `cabezaRef:142` `cabezaCierra:144` `cabezaRaices:152` `cabezaDe:159` `CAB_V:160` `cabezaParte:229` `cabezaMat:235` `cabezaViste:257`
 
-## js/juego/rejilla.js — 1 KB, 4 líneas
+## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 56 KB, 363 líneas
+## js/juego/cortes.js — 60 KB, 388 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `CAP:98` `capuchaBusca:99` `capuchaAlisa:105` `capuchaCinta:113` `capuchaCose:120` `filtrosBusca:128` `filtroRejilla:146` `lentesBusca:164` `lentesArma:173` `gorroFino:194` `corteGorro:278` `COLETA:309` `coletaViste:310` `CORTE_FLECO:315` `cortePone:316`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `cascoMete:76` `CAP:98` `capuchaBusca:99` `capuchaAlisa:105` `capuchaCinta:113` `capuchaCose:120` `filtrosBusca:128` `filtroRejilla:146` `gomaBusca:164` `valvulaBusca:170` `valvulaArma:178` `lentesBusca:188` `lentesArma:197` `gorroFino:218` `corteGorro:303` `COLETA:334` `coletaViste:335` `CORTE_FLECO:340` `cortePone:341`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
