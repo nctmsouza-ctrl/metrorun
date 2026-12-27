@@ -34,7 +34,38 @@ const PARCHES = {
 					renderObject( object, scene, camera, geometry, material, group );
 					cvN = 0;`, 1],
     ['function renderObjects( renderList, scene, camera ) {', 'let cvN = 0;\n\t\tconst cvIni = new Int32Array( 4096 ), cvCta = new Int32Array( 4096 );\n\t\tfunction renderObjects( renderList, scene, camera ) {', 1],
-    ['if ( object.isBatchedMesh ) {\n\n\t\t\t\tif ( ! ext', 'if ( cvN > 1 ) {\n\n\t\t\t\trenderer.renderMultiDraw( cvIni, cvCta, cvN );\n\n\t\t\t} else if ( object.isBatchedMesh ) {\n\n\t\t\t\tif ( ! ext', 1]],
+    ['if ( object.isBatchedMesh ) {\n\n\t\t\t\tif ( ! ext', 'if ( cvN > 1 ) {\n\n\t\t\t\trenderer.renderMultiDraw( cvIni, cvCta, cvN );\n\n\t\t\t} else if ( object.isBatchedMesh ) {\n\n\t\t\t\tif ( ! ext', 1],
+    // lo transparente que se ve por los dos lados (vidrios) va en dos pasadas, atrás y adelante. Three buscaba el programa de cada una desde cero en cada cuadro; aquí se guardan los dos y se buscan de nuevo solo si algo cambió
+    ...['BackSide', 'FrontSide'].map(k => [`material.side = ${k};\n\t\t\t\tmaterial.needsUpdate = true;\n\t\t\t\t_this.renderBufferDirect( camera, scene, geometry, material, object, group );`, `cvUnLado( ${k}, camera, scene, geometry, material, object, group );`, 1]),
+    ['function renderObject( object, scene, camera, geometry, material, group ) {', `function cvUnLado( lado, camera, scene, geometry, material, object, group ) {
+
+			const p = properties.get( material ), q = p.cvLado && p.cvLado[ lado ];
+			const sirve = q !== undefined && q !== null && p.__version === material.version && p.lightsStateVersion === q.luces;
+			material.side = lado;
+			if ( sirve ) {
+
+				p.currentProgram = q.programa;
+				p.uniformsList = q.lista;
+
+			} else {
+
+				material.needsUpdate = true;
+				if ( lado === BackSide ) p.cvLado = null; // lo guardado del otro lado tampoco vale
+
+			}
+
+			_this.renderBufferDirect( camera, scene, geometry, material, object, group );
+			if ( p.__version !== material.version ) p.cvLado = null; // no alcanzó a dibujarse (js/core/puerta.js)
+			else if ( ! sirve || p.currentProgram !== q.programa || p.lightsStateVersion !== q.luces ) {
+
+				if ( sirve || ! p.cvLado ) p.cvLado = {};
+				p.cvLado[ lado ] = { programa: p.currentProgram, lista: p.uniformsList, luces: p.lightsStateVersion };
+
+			}
+
+		}
+
+		function renderObject( object, scene, camera, geometry, material, group ) {`, 1]],
   'renderers/webgl/WebGLPrograms.js': [[SOLO, 'material.isMeshStandardMaterial ? scene.environment : null', 1],
     // cómo se mezcla lo transparente, para que el sombreado ajuste su opacidad (tools/three/luz.js)
     ['defines: material.defines,', 'defines: { ...material.defines, CV_MEZCLA: material.blending === 2 ? 2 : material.blending === 1 && material.transparent ? 1 : 0 },', 1]],
