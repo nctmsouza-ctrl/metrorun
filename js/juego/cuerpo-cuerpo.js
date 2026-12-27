@@ -59,6 +59,7 @@ function tubazo(j,id,a,dir,op){
     ZR.punto=[E.x,Math.min(oy,e.y+(e.air||0)+e.h*0.7),E.z];if(!SIN_DIBUJO)GOLPE.lado=[gx,gz];hitEnemy(e,dm,dx,dz,empuje,aturde,j,zona);ZR.punto=null;if(!SIN_DIBUJO)GOLPE.lado=null;
     if(op.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
   }
+  if(!n&&j.local&&dueloToca(st,a,fx,fz).length)n=1; // duelo: el fierro se frena en el rival; el daño lo pone el servidor
   const pu=!n&&puertaGolpe(st,id,a,fx,fz); // sin nadie al frente, el golpe va a la puerta
   if(n||pu){MUE.duro=!n;sfxArma(id,"pega",1,Math.min(1.5,0.7+0.3*pesa));if(j.local&&!SIN_DIBUJO){AR.dio=true;retroPega(a);if(pesa>1.3)retroPega(a,true);AR.clava=CONFIG.pelea.pega.clava*pesa*(CONFIG.golpes.filo.includes(id)?1:0.6);}}
   emitNoise(st.x,st.z,a.ruido,"golpe");
@@ -85,7 +86,7 @@ function golpeFP(g,dt){
     const C=q.da,v=u-0.3;let s;
     if(v<0)s=C*Math.pow((u-parte)/(0.3-parte),1.7);
     else if(!AR.dio)s=lerp(C,1.06,1-Math.pow(1-Math.min(1,v/0.08),2));
-    else{const hunde=C+0.1*Math.min(1,v/0.03);s=CONFIG.golpes.filo.includes(AR.id)?lerp(hunde,1,suave(clamp((v-0.06)/0.2,0,1))):lerp(hunde,C-0.42,1-Math.pow(1-clamp((v-0.02)/0.16,0,1),2.5));} // el tubo rebota de golpe
+    else{const hunde=C+0.1*Math.min(1,v/0.03);s=CONFIG.golpes.filo.includes(AR.id)?lerp(hunde,1,suave(clamp((v-0.06)/0.2,0,1))):lerp(hunde,C-0.38,suave(clamp((v-CONFIG.golpes.apoya)/0.2,0,1)));} // el tubo queda apoyado en lo que golpeó y recién ahí rebota; si salía al cuadro siguiente no se alcanzaba a ver el golpe
     const mete=AR.dio&&v>=0?0.07*(1-suave(clamp((v-0.06)/0.14,0,1))):0; // y entra hacia adelante
     for(let i=0;i<6;i++)PEGV[i]=lerp(PEGI.v[i],F.pega[i],s)-(i===5?mete:0);
   }
