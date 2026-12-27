@@ -15,7 +15,7 @@ function avzEsconde(C){ // cada batería, en uno de los lugares donde servía de
 // hechos: fusibles puestos y baterías instaladas ({f1:"atleta", b1:"medica"}: guarda quién) · trabajos y cargas: por id de jugador
 function nuevaAvanzada(id,g){
   const C=AVZ_[id],a={id,fase:0,hechos:{},autores:{},premio:false,botiquin:false,leida:false,luz:"",enf:false,cabina:false,asc:g?.fase===2?"abre":"",...g,vencido:!!(g?.vencido??(g?.fase===2&&g.premio)),radio:!!(g?.radio||g?.pta===4),jefe:null,herido:g?.fase===2&&!(g.vencido??g.premio)?1:0,escondites:g?.escondites&&C.baterias.every(q=>g.escondites[q.id]?.pista)?g.escondites:avzEsconde(C),
-    votos:new Map(),votoT:0,ascPiso:null,sacadas:new Set(),trabajos:new Map(),cargas:new Map(),sueltas:{},arranque:0,ola:C.olaPrimera,nOla:0,solo:0,acum:0};
+    votos:new Map(),votoT:0,ascPiso:null,sacadas:new Set(),trabajos:new Map(),cargas:new Map(),va:{},sueltas:{},arranque:0,ola:C.olaPrimera,nOla:0,solo:0,acum:0};
   a.accesos=C.accesos.map(q=>({q,vida:0,baja:0,cajas:null,avisado:false}));
   return a;
 }
@@ -48,7 +48,7 @@ function avanzadaUsar(a,j,tipo,id,js=players){
     if(carga||pzLleva(j))return"manos";
     if(!avzBateria(a,q))return"ya";
     const L=[{t:"carga",j,id}];if(!a.sueltas[id]&&!a.sacadas.has(id))avzDesenchufa(a,id,L);
-    a.cargas.set(j.id,id);delete a.sueltas[id];
+    a.cargas.set(j.id,id);a.va[j.id]=avzBateriaEn(j.st);delete a.sueltas[id];
     return L; // buscarla es la parte tranquila: la Torre despierta con el primer arreglo
   }else if(tipo==="tablero"){
     if(carga)juego="diales";
@@ -80,12 +80,13 @@ function avanzadaUsar(a,j,tipo,id,js=players){
 }
 // una tecla del minijuego (0 a 7). Lo que resulte lo cuenta el paso siguiente
 const avanzadaTecla=(a,j,k)=>{const w=a.trabajos.get(j.id);return w&&w.juego?mjTecla(w.juego,k):null;};
-// deja en el suelo la batería que lleva
+const avzBateriaEn=s=>({x:s.x,y:s.y,z:s.z});
+// deja en el suelo la batería que lleva, en el último suelo firme de la calle que pisó (a.va): si la suelta en PM-01 o se va de la partida, queda en la entrada o donde iba
 function avanzadaSuelta(a,j){
-  const id=a.cargas.get(j.id);if(!id)return false;
-  a.cargas.delete(j.id);
-  const C=AVZ_[a.id],piso=avzPiso(j.st.y),adentro=Math.abs(j.st.x-C.x)<C.ancho/2&&Math.abs(j.st.z-C.z)<C.fondo/2;
-  if(adentro||!piso)a.sueltas[id]={piso,x:j.st.x,y:j.st.y,z:j.st.z}; // en otro techo no queda: vuelve a su escondite
+  const id=a.cargas.get(j.id),s=a.va[j.id];if(!id)return false;
+  a.cargas.delete(j.id);delete a.va[j.id];if(!s)return true;
+  const C=AVZ_[a.id],piso=avzPiso(s.y),adentro=Math.abs(s.x-C.x)<C.ancho/2&&Math.abs(s.z-C.z)<C.fondo/2;
+  if(adentro||!piso)a.sueltas[id]={piso,x:s.x,y:s.y,z:s.z}; // en otro techo no queda: vuelve a su escondite
   return true;
 }
 function avzTermina(a,j,w,js,ev){
@@ -204,7 +205,7 @@ function avanzadaPaso(a,dt,js=players){
     if(fin==="gana")avzTermina(a,j,w,js,ev);
     else{ev.push({t:"falla",j,tipo:w.tipo});avzDespertar(a,ev);a.ola-=C.fallaOla;} // el chispazo se oye: vienen antes
   }
-  for(const id of [...a.cargas.keys()]){const j=js.find(k=>k.id===id);if(!j)a.cargas.delete(id);else if(!avzVivo(j))avanzadaSuelta(a,j);}
+  for(const id of [...a.cargas.keys()]){const j=js.find(k=>k.id===id);if(!j||j.ausente||!avzVivo(j))avanzadaSuelta(a,{id});else if(!j.st.pm&&j.st.onGround&&j.st.trepa==null)a.va[id]=avzBateriaEn(j.st);}
   if(a.fase!==1)return ev;
   avzJefe(a,ev);
   const vivos=js.filter(j=>avzVivo(j)&&!j.st.pm);
