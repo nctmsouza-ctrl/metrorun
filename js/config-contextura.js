@@ -61,3 +61,5 @@ CONFIG.contextura=Object.fromEntries(Object.entries({
   franco:   [1.00, 0.0,0.92,0.96,0.94, 0,0.88,1.00,0],
   ruth:     [0.90, 0.5,1.10,1.20,1.20, 6,1.08,1.10,0.07]
 }).map(([id,[alto,hom,pecho,cint,cad,panza,bra,pier,encorva,busto=0,cae=0,fino=0]])=>[id,{alto,hom:hom/100,pecho,cint,cad,panza:panza/100,bra,pier,encorva,busto:busto/100,cae:cae/100,fino,cab:Math.pow(alto,-0.7)}]));
+// la costura del hombro de quien tiene «cae» (m): de y a, desde dónde y hasta dónde hacia el cuello se esconde el borde de la manga; entra, baja y junta (veces, de adelante a atrás), cuánto; piel, hasta dónde llega a los lados la base del cuello; pulso, cuánto se oscurece el brazo desnudo al llegar a la mano
+CONFIG.contexturaSisa={de:0.02,a:0.055,entra:0.03,baja:0.022,junta:0.6,piel:0.075,pulso:0.3};
