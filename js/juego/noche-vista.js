@@ -40,5 +40,5 @@ function updNoche(dt){
   }
   const a=NOCV.alarma;if(!a)return;
   if((a.queda-=dt)<=0){NOCV.alarma=null;return;}
-  if((a.t-=dt)<=0){a.t=0.9;const v=1-Math.hypot(a.x-st.x,a.z-st.z)/130;if(v>0){tone(760,560,0.4,"square",0.05*v);}}
+  if((a.t-=dt)<=0){a.t=0.9;audEn(a,130,v=>tone(760,560,0.4,"square",0.05*v));}
 }

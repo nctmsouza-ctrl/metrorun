@@ -96,7 +96,7 @@ function estanqueUsar(e,j,que,dato){
     if(estanqueCorre(e))return"reventada";
     const n=e.nivel+(que==="compuertaA"?1:-1);
     if(n<0||n>2)return"tope";
-    e.nivel=n;return[{t:"compuerta",j}];
+    e.nivel=n;return[{t:"compuerta",j,cual:que}];
   }
   if(que==="sello"){if(e.sello)return"ya";e.sello=true;return[{t:"sello",j}];}
   if(que==="rodete"){

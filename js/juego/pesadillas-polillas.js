@@ -91,5 +91,5 @@ function polCae(e){
 function polFocos(L,dt){
   if((POL.t-=dt)>0)return;POL.t=0.4;const R=PES_T.polillas.apaga,cerca=l=>L.some(e=>Math.hypot(e.x-l.x,e.z-l.z)<R);
   for(const l of POL.apaga.keys())if(!cerca(l)){l.off=false;POL.apaga.delete(l);}
-  if(L.length)for(const l of LS)if(!l.off&&!l.in&&!l.fire&&cerca(l)){l.off=true;POL.apaga.set(l,1);sfx("chispa",{v:0.5*clamp(1-Math.hypot(st.x-l.x,st.z-l.z)/40,0,1)});}
+  if(L.length)for(const l of LS)if(!l.off&&!l.in&&!l.fire&&cerca(l)){l.off=true;POL.apaga.set(l,1);sfx("chispa",{v:0.5*clamp(1-Math.hypot(st.x-l.x,st.z-l.z)/40,0,1),en:l});}
 }

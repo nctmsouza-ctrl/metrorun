@@ -6,23 +6,24 @@ const BTV={g:null,hor:false,t:0,sil:-1,golpe:1.5,murT:3,murN:0,verT:-1,verN:0,w:
 const BTV_DICE=["Por aquí. Sigan la música.","Pasen, pasen. Los niños primero.","No cierren. Falta gente...","Un poco más. Falta gente..."];
 // la canción de la Vivi: siempre la misma frase, como de acordeón y desde adentro de ella
 const BTV_CANCION=[[392,0],[440,0.38],[494,0.76],[587,1.14],[494,1.9],[440,2.28],[392,2.66],[330,3.42],[392,3.8]];
-const btvCanta=v=>{if(v>0.03)for(const [f,s] of BTV_CANCION)setTimeout(()=>{tone(f,f,0.5,"triangle",0.05*v);tone(f*1.005,f,0.5,"sawtooth",0.008*v);},s*1000);};
+const btvCanta=v=>{if(v>0.03)for(const [f,s] of BTV_CANCION)audLuego(()=>{tone(f,f,0.5,"triangle",0.05*v);tone(f*1.005,f,0.5,"sawtooth",0.008*v);},s*1000);};
 
 /* ---- sonidos ---- */
+const btvP=q=>({x:q.x,y:q.y??1.5,z:q.z}),btvRiel=metro=>metro?{x:TREN_AN.x,y:TREN_AN.y,z:TREN_AN.z0}:btvP(BTU.lugar); // los golpes de don Washington: en el andén, desde el túnel; en la calle, por la boca del metro
 const btvEn=(q,v)=>v*clamp(1.15-Math.hypot(st.x-q.x,st.z-q.z)/70,0,1);
-function btvTimbre(v,n=7){for(let i=0;i<n;i++)setTimeout(()=>{tone(988,988,0.16,"square",0.035*v);tone(1976,1976,0.13,"sine",0.02*v);},i*270);} // el pito de siempre, antes de que se cierren
-function btvGolpes(v){if(v>0.03)[0,230,1000,1230].forEach(ms=>setTimeout(()=>{tone(880,610,0.12,"triangle",0.07*v);tone(1420,1180,0.3,"sine",0.018*v);},ms));} // dos y dos, por el riel
+function btvTimbre(v,n=7){for(let i=0;i<n;i++)audLuego(()=>{tone(988,988,0.16,"square",0.035*v);tone(1976,1976,0.13,"sine",0.02*v);},i*270);} // el pito de siempre, antes de que se cierren
+function btvGolpes(v){if(v>0.03)[0,230,1000,1230].forEach(ms=>audLuego(()=>{tone(880,610,0.12,"triangle",0.07*v);tone(1420,1180,0.3,"sine",0.018*v);},ms));} // dos y dos, por el riel
 
 /* ---- lo que pasó ---- true: era de aquí (conSuceso) */
 function btvSuceso(e){
   const T=BTU.timbre,nom=()=>enRed?misNombre(typeof e.j==="object"?e.j.id:e.j):"";
   switch(e.t){
     case"jefa":rubenDice("bt_jefa",true);toast("EL TIMBRE DE LA ENTRADA LE ABRE EL PECHO · AHÍ SE LE DA A LAS LUCES","#ffd394",true);return true;
-    case"timbre":btvTimbre(btvEn(T,1.2));BTV.toca=1;if(!e.mio&&enRed)toast(nom()+" TOCÓ EL TIMBRE · DENLE A LAS LUCES","#ffd394",true);return true;
+    case"timbre":audDesde(btvP(T),()=>btvTimbre(btvEn(T,1.2)));BTV.toca=1;if(!e.mio&&enRed)toast(nom()+" TOCÓ EL TIMBRE · DENLE A LAS LUCES","#ffd394",true);return true;
     case"cede":rubenDice("bt_cede",true);conductorGuardar();return true;
     case"sujeta":rubenDice("bt_sujeta",true);toast("ESTÁ SUJETANDO LA ENTRADA","#e8dcc0",true);return true;
-    case"cierre":btvTimbre(btvEn(T,1.2),11);BTV.toca=1;BTV.sil=0;RADIO.cola=RADIO.cola.filter(m=>m.urge);conductorGuardar();return true;
-    case"golpes":BTV.golpe=6;BTV.sil=-1;btvGolpes(1.2);setTimeout(()=>{rubenDice("bt_golpes",true);toast("ALGUIEN GOLPEA LOS RIELES · BAJA A PM-01","#e8dcc0");},3600);conductorGuardar();return true;
+    case"cierre":audDesde(btvP(T),()=>btvTimbre(btvEn(T,1.2),11));BTV.toca=1;BTV.sil=0;RADIO.cola=RADIO.cola.filter(m=>m.urge);conductorGuardar();return true;
+    case"golpes":BTV.golpe=6;BTV.sil=-1;audDesde(btvRiel(enMetro(players[0])),()=>btvGolpes(1.2));setTimeout(()=>{rubenDice("bt_golpes",true);toast("ALGUIEN GOLPEA LOS RIELES · BAJA A PM-01","#e8dcc0");},3600);conductorGuardar();return true;
     case"cuenta":BTV_CUENTA[e.n].forEach(q=>q[0]==="R"?rubenDice(q[1],true):donDice(q));return true;
     case"verdad":BTV.verT=0;BTV.verN=0;RADIO.cola=[];return true;
     case"confeso":conductorGuardar();toast("EL TREN ESTÁ LISTO PARA PROBARLO","#e8dcc0");return true;
@@ -108,17 +109,17 @@ function updBoca(dt){
   G.g.visible=!metro;if(!metro){const l=(p.bo===B.pelea||p.bo===B.porton)&&!btvEspera();G.haz.visible=l;G.luz.material.opacity=l?0.65+0.35*Math.sin(BTV.t*6):0.12;BTV.toca=Math.max(0,(BTV.toca||0)-dt*0.6);G.bot.position.z=0.145-0.02*Math.min(1,BTV.toca*2);}
   const e=btvJefa();
   if(e&&!paused){const d=Math.hypot(e.x-st.x,e.z-st.z);
-    if(e.pes.acc==="sujeta"&&d<34&&(BTV.murT-=dt)<0){BTV.murT=5.2;pesOye(e,"multitud",1.4);radio("",BTV_DICE[BTV.murN++%BTV_DICE.length],"#c9b48a","LA HORA PUNTA");btvCanta(btvEn(e,1));}
+    if(e.pes.acc==="sujeta"&&d<34&&(BTV.murT-=dt)<0){BTV.murT=5.2;pesOye(e,"multitud",1.4);radio("",BTV_DICE[BTV.murN++%BTV_DICE.length],"#c9b48a","LA HORA PUNTA");audDesde(e,()=>btvCanta(btvEn(e,1)));}
     if(e.pes.acc==="sujeta")st.shake=Math.max(st.shake||0,0.05*clamp(1.2-d/30,0,1));}
   // se fue: el aire vuelve a entrar por la boca y todo lo suelto se va con él. Después no se oye nada
   if(BTV.sil>=0&&!paused){
     BTV.sil+=dt;const Q=BTU.lugar,s=BTV.sil-5.2,v=btvEn(Q,1);
-    if(s>0&&s<4.2&&!metro){if((BTV.aireT-=dt)<0){BTV.aireT=1.7;_noiseBurst(2,300,"bandpass",0.9,0.13*v*(1-s/6),900);}
+    if(s>0&&s<4.2&&!metro){if((BTV.aireT-=dt)<0){BTV.aireT=1.7;audDesde(btvP(Q),()=>_noiseBurst(2,300,"bandpass",0.9,0.13*v*(1-s/6),900));}
       for(let i=0;i<4;i++){const a=Math.random()*Math.PI,r=5+Math.random()*16,x=Q.x+Math.cos(a)*r,z=Q.z+6+Math.sin(a)*r;horaViento(x,groundYAt(x,z,1)+0.2+Math.random()*1.6,z,{x:Q.x,y:-7.4,z:Q.z-5});}}
     if(BTV.sil>BTU.suelta+BTU.silencio+6)BTV.sil=-1;
   }
   // los golpes, hasta que alguien baja: se oyen en la boca y, más fuerte, en el andén, hacia el túnel poniente
-  if(!paused&&p.abierta&&p.bo===B.pasa&&p.fase===CON_FASE.cerrada&&(BTV.golpe-=dt)<0){BTV.golpe=7;btvGolpes(metro?clamp(1.2-Math.hypot(st.x-CN_.anden.x,st.z-CN_.anden.z)/110,0.15,1.1):btvEn(BTU.lugar,0.5));}
+  if(!paused&&p.abierta&&p.bo===B.pasa&&p.fase===CON_FASE.cerrada&&(BTV.golpe-=dt)<0){BTV.golpe=7;audDesde(btvRiel(metro),()=>btvGolpes(metro?clamp(1.2-Math.hypot(st.x-CN_.anden.x,st.z-CN_.anden.z)/110,0.15,1.1):btvEn(BTU.lugar,0.5)));}
   // Rubén
   if(p.fase===CON_FASE.refugio&&conListo(p)&&!p.ver&&!p.verT&&BTV.verT<0)rubenDice("bt_vengan");
   if(BTV.verT>=0&&!paused){
