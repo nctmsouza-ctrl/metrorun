@@ -557,6 +557,10 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 _las que van juntas cuando no se sabe el rubro del local_
 `LET_RUBRO:5` `LET_FAMILIA:12` `LET_FIJAS:14` `LET_PUESTAS:15` `letLista:17` `avisoPone:26` `LET_ESTILO:50` `letForma:52` `letrasPone:60`
 
+## js/mundo/marquesinas.js — 8 KB, 64 líneas
+_un letrero de local, avisado por quien lo arma: dos puntas y un punto hacia la calle (x,z del mundo) y el alto_
+`MARQ:5` `marqLetrero:7` `marquesinas:9` `marqCabe:22` `marqAbierto:28` `marqChoca:29` `MARQ_GRIS:34` `marqLosa:35` `marqZinc:54`
+
 ## js/mundo/vitrinas.js — 10 KB, 71 líneas
 _[palabras por renglón, letra, fondo, tinta, dibujo]_
 `AFIC:5` `aficTextura:9` `aficPone:41` `VIDRIO_GL:48` `VIDRIO_REFLEJO:53` `vidrioViejo:55` `VINILO_GL:60` `viniloMaterial:65` `LACA_POLVO:70`
@@ -585,9 +589,9 @@ _solo se dibuja el nivel en que se está; en la escala, también los vecinos; de
 _recepción del instituto, espera junto a la escala y restos en los pasillos_
 `ME_LADOS:19` `meMarco:20` `mePizarra:36` `ME_LOCALES:51`
 
-## js/mundo/maipu-sur-base.js — 13 KB, 97 líneas
+## js/mundo/maipu-sur-base.js — 13 KB, 98 líneas
 _desde la calle se dibuja el primer piso; adentro, el piso propio; en la escala, también los vecinos_
-`SUR_HECHOS:7` `SUC:8` `SU_TORRES:10` `suTorre:11` `suVer:22` `suMarco:24` `suFalso:36` `suVentana:37` `suLetrero:40` `suJuntas:43` `suCortina:45` `suDiagonal:47` `suChaflan:50` `suClima:52` `suReja:54` `suB:60` `suFalsaB:80` `SUC_LOCAL:82` `suCenefa:83` `suRejaB:91` `suReserva:94` `mrSur:96`
+`SUR_HECHOS:7` `SUC:8` `SU_TORRES:10` `suTorre:11` `suVer:22` `suMarco:24` `suFalso:36` `suVentana:37` `suLetrero:40` `suJuntas:43` `suCortina:45` `suDiagonal:47` `suChaflan:50` `suClima:52` `suReja:54` `suB:60` `suFalsaB:80` `SUC_LOCAL:82` `suCenefa:83` `suRejaB:92` `suReserva:95` `mrSur:97`
 
 ## js/mundo/maipu-sur-rubros.js — 10 KB, 48 líneas
 _minimercado de esquina: murales de frío al fondo, góndolas bajas, mesón de caja y máquina de café_
@@ -773,10 +777,6 @@ _caja; sin: caras que no se ven ("zyx" en minúscula la de atrás, en mayúscula
 ## js/mundo/remates.js — 3 KB, 32 líneas
 _el tono es del edificio: cambia cada 16 m de mapa_
 `rematesArma:4`
-
-## js/mundo/marquesinas.js — 6 KB, 54 líneas
-_tramos: {x,z,y,g,l,d,b}: centro en el muro, alto de abajo, giro, largo, vuelo y azar del edificio_
-`MARQ:5` `marquesinas:7` `marqCabe:18` `marqChoca:19` `MARQ_GRIS:24` `marqLosa:25` `marqZinc:44`
 
 ## js/mundo/escenas-calle-libres.js — 18 KB, 97 líneas
 `ECA_LIBRES:3`

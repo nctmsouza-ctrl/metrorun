@@ -1,17 +1,21 @@
 /* Metrorunners · js/mundo/marquesinas.js — lo que cubre la vereda delante de los locales: losas de hormigón que salen del muro, mordidas y con los fierros a la vista, y aleros de zinc sobre pies de fierro.
-   Van donde el muro está limpio a 3 m de alto (los tramos «c» de remates-datos.js). Chocan igual en el servidor: quedan sobre la cabeza y se puede caer encima.
-   Va después de remates.js; se arma antes que fachadasArma, que no pone climas ni tableros donde hay una. CONFIG.mundo.marquesinas. Script clásico. */
+   Van donde el muro está limpio a 3 m de alto (los tramos «c» de remates-datos.js) y bajo los letreros de los locales (marqLetrero). Chocan igual en el servidor: quedan sobre la cabeza y se puede caer encima.
+   Va antes de los edificios, que avisan sus letreros; se arma antes que fachadasArma, que no pone climas ni tableros donde hay una. CONFIG.mundo.marquesinas. Script clásico. */
 "use strict";
-const MARQ={L:[]};
-// tramos: {x,z,y,g,l,d,b}: centro en el muro, alto de abajo, giro, largo, vuelo y azar del edificio
+const MARQ={L:[],F:[]};
+// un letrero de local, avisado por quien lo arma: dos puntas y un punto hacia la calle (x,z del mundo) y el alto de abajo. Debajo va su techo
+function marqLetrero(a,b,f,y,h){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<2.2||h>2.2)return;const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;MARQ.F.push([x,z,y-0.21,Math.atan2(f[0]-x,f[1]-z),L]);}
+// L: {x,z,y,g,l,d,b,al}: centro en el muro, alto de abajo, giro, largo, vuelo, azar del edificio y alto sobre la vereda
 function marquesinas(){
-  const C=CONFIG.mundo.marquesinas;if(!C)return;const num=(i,n)=>parseInt(REMATES.substr(i,n),36);
-  for(let i=0;i<REMATES.length;i+=18){if(REMATES[i]!=="c")continue;
-    const L=num(i+15,3)/100;if(L<C.minimo)continue;const x=num(i+1,4)/100-500,z=num(i+5,4)/100-600,y=num(i+9,3)/100-5+0.1,g=num(i+12,3)/46655*6.28319,nx=Math.sin(g),nz=Math.cos(g);
+  const C=CONFIG.mundo.marquesinas;if(!C)return;const num=(i,n)=>parseInt(REMATES.substr(i,n),36),T=MARQ.F.map(q=>[...q,1]);
+  for(let i=0;i<REMATES.length;i+=18)if(REMATES[i]==="c")T.push([num(i+1,4)/100-500,num(i+5,4)/100-600,num(i+9,3)/100-4.9,num(i+12,3)/46655*6.28319,num(i+15,3)/100,0]);
+  for(const [x,z,y,g,L,local] of T){
+    const nx=Math.sin(g),nz=Math.cos(g),al=y-comSuelo(x+nx*0.6,z+nz*0.6);if(al<2.35||al>4.6||!local&&L<C.minimo)continue;
     // decide el edificio: todo su frente lleva lo mismo
-    const b=Math.abs(Math.sin(Math.floor(x/16)*37.7+Math.floor(z/16)*91.3)*24634.6)%1;if(b>C.parte)continue;
+    const b=Math.abs(Math.sin(Math.floor(x/16)*37.7+Math.floor(z/16)*91.3)*24634.6)%1,parte=C.parte[local];if(b>parte)continue;
     const R=aRand(Math.round(Math.abs(x*71+z*37))+11),d=C.vuelo[0]+(C.vuelo[1]-C.vuelo[0])*(b*7.3%1),n=Math.ceil(L/C.largo),w=L/n;
-    for(let k=0;k<n;k++){const l=w-(n>1?0.5:0.3),e=-L/2+w*(k+0.5),X=x+nz*e,Z=z-nx*e,q={x:X,z:Z,y,g,l,d,b:b/C.parte};const s=R();if(!marqCabe(q)||s<(marqAbierto(q)?C.falta:C.ciego))continue;MARQ.L.push(q);marqChoca(q);if(!SIN_DIBUJO)(q.b<C.zinc?marqZinc:marqLosa)(q,R);}}
+    for(let k=0;k<n;k++){const l=w-(local?0.06:n>1?0.5:0.3),e=-L/2+w*(k+0.5),q={x:x+nz*e,z:z-nx*e,y,g,l,d,b:b/parte,al};const s=R();
+      if(!marqCabe(q)||s<(local||marqAbierto(q)?C.falta:C.ciego)||MARQ.L.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<(o.l+l)/2-0.1&&Math.abs(o.y-y)<1.5))continue;MARQ.L.push(q);marqChoca(q);if(!SIN_DIBUJO)(q.b<C.zinc?marqZinc:marqLosa)(q,R);}}
 }
 const marqP=(q,e,o)=>[q.x+Math.cos(q.g)*e+Math.sin(q.g)*o,q.z-Math.sin(q.g)*e+Math.cos(q.g)*o];
 // aire libre delante del muro, de un metro bajo la losa a medio metro sobre ella
@@ -45,7 +49,7 @@ function marqLosa(q,R){
   for(const [a,w,h] of M){for(let e=a-w*0.8;e<a+w*0.8;e+=0.15+R()*0.05){if(Math.abs(e)>q.l/2-0.05)continue;const i=Math.round((e/q.l+0.5)*n),p=F[i][1],g=Math.max(0,q.d-p-0.02)*(0.5+R()*0.6);if(g<0.06)continue;const s=(R()-0.5)*0.12,y=R()*0.16;
       const A=T(e,p-0.08,0.07),B=T(e+s*0.4,p+g*0.55,0.06-y*0.25),D=T(e+s,p+g,0.05-y);pzBarra("PZ_MET",A,B,0.009,0x6a3f28,5);pzBarra("PZ_MET",B,D,0.009,0x5a3322,5);}
     // lo que se cayó sigue abajo
-    if(Math.abs(a)<q.l/2){const [x,z]=marqP(q,a,q.d*0.8),y=comSuelo(x,z);if(Math.abs(q.y-3-y)<0.5){pzMancha(1,x,y+0.003,z,w*2.2+0.6,1.5,q.g,0x5f5a50);for(let i=0;i<9+h*14;i++){const k=0.03+R()*R()*0.17,[X,Z]=marqP(q,a+(R()-0.5)*w*1.9,q.d*0.8+(R()-0.5)*1.1);debrisChunk(R,X,y-0.01,Z,k,k*0.7,k*0.8,dimc(MARQ_GRIS[q.b*41%4|0],0.7+R()*0.4));}}}}
+    if(Math.abs(a)<q.l/2){const [x,z]=marqP(q,a,q.d*0.8),y=comSuelo(x,z);if(Math.abs(q.y-q.al-y)<0.2){pzMancha(1,x,y+0.003,z,w*2.2+0.6,1.5,q.g,0x5f5a50);for(let i=0;i<9+h*14;i++){const k=0.03+R()*R()*0.17,[X,Z]=marqP(q,a+(R()-0.5)*w*1.9,q.d*0.8+(R()-0.5)*1.1);debrisChunk(R,X,y-0.01,Z,k,k*0.7,k*0.8,dimc(MARQ_GRIS[q.b*41%4|0],0.7+R()*0.4));}}}}
 }
 function marqZinc(q,R){
   const o=MARQ_ZINC[q.b*97%4|0],T=(e,p,h)=>{const [a,b]=marqP(q,e,p);return[a,q.y+h,b];},H=p=>0.3-0.2*p/q.d,fi=dimc(0x3a3632,0.9),n=Math.max(2,Math.round(q.l/1.6));

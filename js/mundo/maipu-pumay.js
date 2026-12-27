@@ -223,7 +223,7 @@ function pyVidriera(s,c,a0,a1,o){const F=pySal(s,c),C=PYC,al=o.marco||C3(0x9a9ea
     let x=x0+0.2,i=0;for(const col of o.afi||[]){const w=0.7+(i%3)*0.22;if(x+w>x1-0.1)break;pyAfic(s,c,x,0.65+(i%2)*0.35,w,w*1.33,-0.075);x+=w+0.35+(i%2)*0.5;i++;}}
   for(const x of [d0,d1-0.07])F(x,x+0.07,0.15,yl,-0.1,0.02,"met",al);F(d0,d1,yd,yd+0.07,-0.1,0.02,"met",al);F(d0,d1,yd+0.07,yl,-0.06,-0.045,"glass",C.vidrio);F(d0+0.08,d0+0.11,0.17,yd,-0.95,-0.1,"glass",C.vidrio);
   if(o.cort){F(a0,a1,o.cort,yl,0.03,0.07,"pycor",C3(0xa8abad),true);F(a0,a1,o.cort-0.08,o.cort,0.02,0.1,"met",al);}
-  if(o.let){const [y0,y1]=o.let,cl=C3(o.col||0xe8e6e0);F(a0,a1,y0,y1,0,0.22,"met",C3(0x2a2b2e),true);F(a0+0.06,a1-0.06,y0+0.06,y1-0.06,0.22,0.235,"lac",cl);
+  if(o.let){const [y0,y1]=o.let,cl=C3(o.col||0xe8e6e0);{const v=s==="s"||s==="w"?-1:1,w=(t,k)=>{const q=s==="e"||s==="w"?pyP3(c+v*k,y0,t):pyP3(t,y0,c+v*k);return[q[0],q[2]];};marqLetrero(w(a0,0),w(a1,0),w((a0+a1)/2,1),y0,y1-y0);}F(a0,a1,y0,y1,0,0.22,"met",C3(0x2a2b2e),true);F(a0+0.06,a1-0.06,y0+0.06,y1-0.06,0.22,0.235,"lac",cl);
     if(o.marca){const h=y1-y0,w=Math.min((a1-a0)*0.72,h*5.5);cpLetra(s,c+(s==="n"||s==="e"?0.2:-0.2),(a0+a1-w)/2,y0+h*0.22,w,h*0.56,C3(o.marca),null,CP_RUBROS,o.rub);}}}
 // revestimiento café de tableros verticales con diferencias de tono, como el real
 function pyCafe(s,c,a0,a1,y0,y1,sd){const R=aRand(sd),F=pySal(s,c),n=Math.round((a1-a0)/1.22),m=(y0+y1)/2+(R()-0.5);F(a0,a1,y0,y1,0,0.1,"stuc",C3(0x2c1f18));
