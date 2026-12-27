@@ -49,7 +49,7 @@ const CARA_V="attribute vec4 cvCara;varying vec4 caP,caH;uniform vec4 caB;\n",CA
  caH=vec4(cvCara.xy,0.,1.); // punto ya movido de la cabeza de modelado · m que baja la mandíbula · veces el ancho de la boca
  #ifdef USE_SKINNING
  {float v=bindMatrixInverse[3].w-1.;
- if(v>0.&&cvCara.w>.9){float J=floor(v+.001)/63.*${"_ABRE_"},R=fract(v+.001)*2.-1.,s=1.-.27*max(R,0.)+.09*max(-R,0.);vec3 p=cvCara.xyz;float a=abs(p.x),u=p.x/(.0245*s),l=caB.y+.0011*(p.x*p.x/.00036),
+ if(v>0.&&cvCara.w>.9&&cvCara.w<2.5){float J=floor(v+.001)/63.*${"_ABRE_"},R=fract(v+.001)*2.-1.,s=1.-.27*max(R,0.)+.09*max(-R,0.);vec3 p=cvCara.xyz;float a=abs(p.x),u=p.x/(.0245*s),l=caB.y+.0011*(p.x*p.x/.00036),
   le=sqrt(max(0.,1.-u*u)),ba=smoothstep(l+.001,l-.004,p.y),fr=smoothstep(.0,.05,p.z)*smoothstep(1.343,1.370,p.y),me=1.-smoothstep(.018,.066,a),
   y=-J*ba*fr*mix(le,me,smoothstep(l-.004,l-.022,p.y))+.14*J*le*exp(-pow((p.y-l-.005)/.005,2.))*(1.-ba),q=exp(-pow((p.y-l)/.012,2.))*fr,x=p.x*(s-1.)*q*smoothstep(.055,.026,a),
   z=-.32*J*ba*fr*me+.0045*max(R,0.)*q*exp(-pow(a/.017,2.))-.0012*max(-R,0.)*q;
