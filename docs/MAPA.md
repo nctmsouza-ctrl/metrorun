@@ -557,9 +557,9 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 _las que van juntas cuando no se sabe el rubro del local_
 `LET_RUBRO:5` `LET_FAMILIA:12` `LET_FIJAS:14` `LET_PUESTAS:15` `letLista:17` `avisoPone:26` `LET_ESTILO:50` `letForma:52` `letrasPone:60`
 
-## js/mundo/pie-muros.js — 4 KB, 34 líneas
+## js/mundo/pie-muros.js — 4 KB, 37 líneas
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
-`PIE:6` `pieLocal:8` `pieMuros:11` `cielo:32`
+`PIE:6` `pieLocal:8` `pieMuros:11` `cielo:35`
 
 ## js/mundo/vitrinas.js — 10 KB, 71 líneas
 _[palabras por renglón, letra, fondo, tinta, dibujo]_
@@ -692,9 +692,9 @@ _saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco dis
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 28 KB, 208 líneas
+## js/mundo/veredas-acabado.js — 29 KB, 209 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
-`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:46` `VR_GL_TIE:49` `VR_GL_SOL:53` `VR_GL_ASF:68` `VR_GL_PLA:87` `vrMateriales:94` `vrCorta:127` `vrBorde:130` `vrAdentro:133` `vrPerfil:135` `VR_Y:137` `vrSolera:138` `vrBandejones:142` `vrBarrios:150` `BAL:156` `vrSector:168` `vrParche:180` `vrDesgaste:185` `vrSumideros:201` `veredasAcabado:207`
+`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:47` `VR_GL_TIE:50` `VR_GL_SOL:54` `VR_GL_ASF:69` `VR_GL_PLA:88` `vrMateriales:95` `vrCorta:128` `vrBorde:131` `vrAdentro:134` `vrPerfil:136` `VR_Y:138` `vrSolera:139` `vrBandejones:143` `vrBarrios:151` `BAL:157` `vrSector:169` `vrParche:181` `vrDesgaste:186` `vrSumideros:202` `veredasAcabado:208`
 
 ## js/mundo/maipu-pajaritos-mision.js — 6 KB, 61 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_

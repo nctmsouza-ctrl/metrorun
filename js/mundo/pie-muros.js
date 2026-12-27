@@ -16,7 +16,10 @@ function pieMuros(){
     if(y0>1.7||!cielo(...P(0,0.4),y0))continue;const o0=local?0.02:0.055;
     // e: posición a lo largo en metros del mapa, para que el ruido siga de un tramo al otro
     const s0=x*nz-z*nx+(x*nx+z*nz)*3.7,D=[];
-    for(let i=0;i<=n;i++){const e=(i/n-0.5)*L,s=s0+e,m=pieR(s*0.33)*0.62+pieR(s*1.13+50)*0.38,k=clamp((m-C.vacio)/(1-C.vacio)*1.7,0,1)*(local?0.85:1),j=pieR(s*4.7+9)*0.6+pieR(s*11.3+5)*0.4;D.push([e,k,k*(0.16+C.ancho*k*(0.45+0.8*j)),k*C.alto*(0.35+0.9*pieR(s*2.1+77))]);}
+    // en una entrada abierta se pisó siempre: la tierra se corta ahí y se junta a los lados
+    const pasa=e=>local&&[-0.1,-0.3].every(o=>{const [X,Z]=P(e,o);return !qBoxes(X,X,Z,Z).some(b=>b.tag!=="f"&&b.x0<X&&b.x1>X&&b.z0<Z&&b.z1>Z&&b.y1>y0+0.35&&b.y0<y0+1.2);}),W=[];for(let i=0;i<=n;i++)W.push(pasa((i/n-0.5)*L));
+    const libre=i=>{let d=4;for(let j=-3;j<4;j++)if(W[i+j])d=Math.min(d,Math.abs(j));return d/4;};
+    for(let i=0;i<=n;i++){const e=(i/n-0.5)*L,s=s0+e,m=pieR(s*0.33)*0.62+pieR(s*1.13+50)*0.38,k=clamp((m-C.vacio)/(1-C.vacio)*1.7,0,1)*libre(i),j=pieR(s*4.7+9)*0.6+pieR(s*11.3+5)*0.4;D.push([e,k,k*(0.16+C.ancho*k*(0.45+0.8*j)),k*C.alto*(0.35+0.9*pieR(s*2.1+77))]);}
     for(let i=0;i<n;i++){const [a,ka,wa,ha]=D[i],[b,kb,wb,hb]=D[i+1];if(ka+kb<0.05)continue;const A=P(a,o0),B=P(b,o0),A1=P(a,o0+wa*0.45),B1=P(b,o0+wb*0.45),A2=P(a,o0+wa),B2=P(b,o0+wb),y=hjSuelo(...P((a+b)/2,o0+0.2)),yo=hjSuelo(...P((a+b)/2,o0+Math.max(wa,wb)));
       if(Math.abs(y-yo)>0.02||Math.abs(y-y0)>0.3)continue;const v=(q,h)=>[q[0],y+h,q[1]],t=0.8+0.3*pieR((s0+a)*0.7),c=k=>[0.62*k*t,0.53*k*t,0.42*k*t];
       pzQ("VR_TIE",v(A1,ha*0.55+0.006),v(B1,hb*0.55+0.006),v(B,hb+0.01),v(A,ha+0.01),0,null,[c(0.86),c(0.86),c(0.5),c(0.5)]);
