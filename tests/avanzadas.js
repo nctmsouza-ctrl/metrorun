@@ -52,6 +52,12 @@ prueba('cortinaSuelta', `limpia(); const q = C.accesos[0], c = A.accesos[0], Q =
   va(p.x, p.z - 6); pasa(0.2); const nadie = ctnTiran(A).length; pasa(3); const sube = c.baja; va(p.x, p.z); cierra(q); const d = ctnDonde(Q, J.st.x, J.st.z).d - CTN_D;
   return { ok: media > 0.1 && media < 0.9 && tira === 1 && nadie === 0 && sube === 0 && c.vida === C.accesoVida && c.baja === 1 && Math.abs(d + CTN_.lejos) < 0.1, media, tira, nadie, sube, d };`);
 
+prueba('perraNoQuedaAfuera', `const r = []; for (const q of C.accesos) for (const l of [-1, 1]) { limpia(); A.ola = 999; const Q = CTN_Q[q.id], p = ctnPunto(Q, Q.agarra[0], CTN_D - 0.9), f = ctnPunto(Q, Q.agarra[0] + l, CTN_D + 1.3); va(p.x, p.z);
+  const c = J.can = perroNuevo(J); Object.assign(c, { x: f.x, z: f.z, y: J.st.y }); avanzadaUsar(A, J, 'acceso', q.id); const w = A.trabajos.get(J.id);
+  for (let t = 0; t < 12 && A.trabajos.has(J.id); t += 0.05) { const k = teclaBuena(w.juego); if (k >= 0) avanzadaTecla(A, J, k); perroPaso(J, c, 0.05); pasa(0.05); }
+  r.push([q.id, l, A.accesos.find(c => c.q.id === q.id).baja, +(ctnDonde(Q, c.x, c.z).d - CTN_D).toFixed(2)]); J.can = null; }
+  return { ok: r.every(x => x[3] < -0.3), r };`);
+
 prueba('hordaRompeYEntra', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); cierra(q); va(C.tablero.x, C.tablero.z + 1);
   const c = A.accesos[0]; for (let i = 0; i < 6; i++) { const e = spawnZombieAt('apretados', q.sale.x + i % 3 * 1.6 - 1.6, q.sale.z + (i > 2 ? 1.5 : 0), { lvl: 3, forzar: true }); if (e) { e.ola = 'torre'; e.acceso = c; e.home = { x: q.x, z: q.z }; e.leash = 70; } }
   A.ola = 999; let cede = 0, cae = 0, t = 0; for (; t < 90 && !cae; t += 0.05) { pensarEnemigos(0.05); for (const e of avanzadaPaso(A, 0.05)) { if (e.t === 'cede') cede = t; if (e.t === 'cae') cae = t; } }

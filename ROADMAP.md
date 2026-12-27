@@ -48,7 +48,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - «Último turno»: un solo derrumbe y la pelea con Los Topos por el andén (`?mision=conductor-refugio`, `conductor-anden`). ¿Se entiende el cambio de vía?
 - Jugar el final de cada jefe: `?mision=caceria-final` (Ahogado), `caceria-ariete-final`, `caceria-tendido-final`, `caceria-sudario-final` y `caceria-horapunta-final`. En su misión ahora escapan heridos.
 - Mirar y pelear con La Hora Punta nueva (`?pesadilla=horapunta`): mismo personaje, con cuerpo, cara, pelo y brazos esculpidos de nuevo. ¿Quedó como quería?
-- Sentir el peso de las armas y dos jefes endurecidos (ronda del 2026-12-27): escopeta, cerrojo y hacha botan el cuerpo hacia atrás; El Ahogado (`?jefe=ahogado`) y La Hora Punta (`?pesadilla=horapunta`) ya no se ganan corriendo en círculos. ¿Cuestan, pero son justos, solo y de a dos?
+- Sentir el peso de las armas y dos jefes endurecidos (ronda del 2026-12-27): escopeta, cerrojo y hacha botan el cuerpo hacia atrás, y el fierro se frena donde pega; El Ahogado (`?jefe=ahogado`) y La Hora Punta (`?pesadilla=horapunta`) ya no se ganan corriendo en círculos. ¿Cuestan, pero son justos, solo y de a dos?
 - Pelear con La Zancuda y El Portón (`?jefe=zancuda`, `?jefe=porton`) y decir si son justas y si se ven bien. Después viene La Rezadora.
 - El aspecto de Elisa como Pesadilla.
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.

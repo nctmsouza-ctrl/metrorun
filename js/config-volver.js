@@ -18,7 +18,7 @@ CONFIG.volver={
   // quién espera en la compuerta al volver (js/juego/recibe-vista.js): se turnan los que ya viven en la base
   recibe:{
     sitio:[58.1,-75.6], farol:[58.4,-6.85,-75.05], // [x, z] donde se para, a la vista del que llega · el farol a su lado, siempre prendido
-    espera:13, habla:0.5, lejos:5, vel:1.25, // s que se queda · a los cuántos habla · si te alejas estos m, vuelve antes a lo suyo · m/s
+    espera:13, habla:0.5, saluda:2.4, lejos:5, vel:1.25, // s que se queda · a los cuántos habla · s que dura la mano en alto · si te alejas estos m, vuelve antes a lo suyo · m/s
     racha:3,                    // desde cuántas salidas seguidas las cuenta en voz alta
     // camino: [x, z] desde la compuerta hasta su puesto. %: lo mejor que traes, o cuántas salidas van
     quienes:{
@@ -32,6 +32,9 @@ CONFIG.volver={
         racha:["% al hilo. Esa mochila trae suerte, no la lavís.","¡% seguidas! Ya, la próxima me traís un motor."]}
     }
   },
+  // lo guardado en el alijo, a la vista del que llega (recibe-vista.js). [mueble, x, cuántas cosas de esas lo hacen aparecer, cuáles]; "balas": cualquier munición
+  reservas:{y:-6.82,z:-70.12,lejos:14, // m a los que se cambia sin que se note
+    hay:[["remedios",56.3,2,["venda","medkit","antidoto","antibiot"]],["viveres",55.1,1,["conservas","energy","abrigo"]],["electronica",53.9,4,["circuit","portatil","disco","radiomil"]],["municiones",52.6,20,["balas"]],["cajon",51.3,10,["scrap","polvora","herram","rota"]]]},
   pizarra:{x:49.3,y:-6.85,z:-53.05,giro:Math.PI}, // en PM-01, al lado del tablero de misiones
   dato:{
     xp:60, avisa:50,            // para toda la sala, al encontrarlo · s afuera antes de que Rubén lo diga
