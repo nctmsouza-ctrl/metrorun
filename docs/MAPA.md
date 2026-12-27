@@ -856,9 +856,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 43 KB, 446 líneas
+## js/juego/personajes-agarre.js — 44 KB, 451 líneas
 _giro de la mano derecha respecto del cañón, en las armas con gatillo_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:62` `_dentro:83` `_saca:91` `_brazoIK:103` `_cruza:152` `_brazoPone:155` `_hombro:157` `agarreManos:169` `_recargaMano:222` `_apoyoIzq:230` `_porte:238` `poseArmaIK:239` `_brazosRetazos:295` `_brazosGeo:301` `_brazosAngosta:315` `_fpMarco:329` `agarreFP:340` `agarreMide:391` `dedosPrepara:415` `_dedos:439`
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:62` `_dentro:83` `_saca:91` `_brazoIK:103` `_cruza:152` `_brazoPone:155` `_hombro:157` `agarreManos:169` `_recargaMano:225` `_apoyoIzq:233` `_porte:241` `poseArmaIK:242` `_brazosRetazos:298` `_brazosGeo:304` `_brazosAngosta:318` `_fpMarco:332` `agarreFP:343` `agarreMide:396` `dedosPrepara:420` `_dedos:444`
 
 ## js/juego/personajes-deltoides.js — 3 KB, 41 líneas
 _el hueso de ayuda de un brazo (K.armL o K.armR)_
@@ -1563,7 +1563,7 @@ _pintura sobre el piso o un muro: un plano con dibujo propio_
 _textura de fierro oxidado y rayado, con restos de pintura ocre_
 `HCU:12` `placaMat:17` `placaGeo:31` `placaGeos:45` `placaPone:50` `placaBota:56` `placaPaso:65` `placaCae:78` `CAMU_GLSL:87` `camuMat:99` `camuPone:111` `camuSaca:112` `camuPrepara:114` `camuPaso:120` `camuBorde:130` `ANIMO:140` `animoPaso:144` `GANV:162` `ganchoArma:163` `ganchoVe:170` `GAN_UP:185` `HCU_EL:187` `habCuerpos:188`
 
-## js/juego/habilidades-gesto.js — 19 KB, 199 líneas
+## js/juego/habilidades-gesto.js — 19 KB, 201 líneas
 _parte el gesto id en el cuerpo K. "pincha": el de curarse, que ya existe (gestos.js)_
 `HAG_:6` `habGestoParte:8` `habGesto:14` `habGestoAnda:19` `habCosa:30` `habGestoPone:48` `habTrae:56` `habArma:67` `habIzquierda:72` `habGestoMano:79` `habUntada:90` `habPinta:97` `habHombro:103` `habCarga:109` `habCuelgaPose:115` `habBaja:121` `habCuerdaY:123` `habCuelga:128` `_poleaPiezas:142` `habPolea:149` `habCable:158` `habArmaFP:162` `habOjo:169` `K_OJO:172` `habManoFP:174`
 
@@ -1816,9 +1816,9 @@ _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué 
 _sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso_
 `ecSombra:10` `ecVacia:15` `ecCajita:23` `ecReguero:30` `ecCaja:36` `ecArchivador:43` `ecBidon:55` `ecSangre:71` `ecTablero:79`
 
-## js/juego/zonas-cosas.js — 10 KB, 95 líneas
+## js/juego/zonas-cosas.js — 11 KB, 99 líneas
 _antena de techo sobre un trípode, con su barra para girarla. Devuelve lo que gira_
-`ZCO:6` `zcAntena:9` `zcCable:27` `zcBomba:29` `zcMesa:47` `ZC_ARCO:54` `zcManometro:56` `ZC_HACE:72` `zcInstalar:73` `updCosasZona:77`
+`ZCO:6` `zcAntena:9` `zcCable:27` `zcBomba:29` `zcMesa:51` `ZC_ARCO:58` `zcManometro:60` `ZC_HACE:76` `zcInstalar:77` `updCosasZona:81`
 
 ## js/juego/encargos-vista.js — 15 KB, 152 líneas
 _lo que llega del servidor_
