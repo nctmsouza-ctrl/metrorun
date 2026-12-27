@@ -68,7 +68,7 @@ window.metroZonas=function(K){
     const loza=[0xd8d2c0,0xb9c4bb,0x8fa3ad,0xc9a25e];
     [[-1.6,-.36],[-.5,-.38],[.7,-.36],[-1.2,.4],[.1,.38],[1.4,.4]].forEach(([u,v],i)=>{const X=x+u,Z=z+v,s=Math.sign(v),t=(y,a,b,c,h)=>bar([X+a,F+y,Z+b],[X+a,F+y+h,Z+b],c,"liso",loza[i%4],{rough:.45});
       t(m+.004,0,0,.115,.014);t(m+.018,0,0,.07,.045);t(m+.004,.2,-s*.1,.04,.085);caja2(X-.19,F+m+.004,Z-.08,X-.172,F+m+.01,Z+.08,"acero",0xaab1b5,{metal:.6,rough:.4});});
-    bar([x+.15,F+m+.006,z],[x+.15,F+m+.2,z],.15,"acero",0x7c848a,{metal:.5,rough:.45});bar([x+.15,F+m+.2,z],[x+.15,F+m+.212,z],.158,"acero",0x9aa1a6,{metal:.5,rough:.4});bar([x+.15,F+m+.21,z],[x+.15,F+m+.245,z],.022,"liso",0x23282c);
+    bar([x+.95,F+m+.006,z],[x+.95,F+m+.2,z],.15,"acero",0x7c848a,{metal:.5,rough:.45});bar([x+.95,F+m+.2,z],[x+.95,F+m+.212,z],.158,"acero",0x9aa1a6,{metal:.5,rough:.4});bar([x+.95,F+m+.21,z],[x+.95,F+m+.245,z],.022,"liso",0x23282c);
     box(x-.75,F+m+.006,z+.02,.42,.03,.24,"liso",0x7a5a3a,{rotY:.15,rough:.9});box(x-.8,F+m+.036,z+.02,.24,.09,.12,"liso",0xb07a3e,{rotY:.3,rough:1});
     // ropa tendida entre dos postes, atrás de la estufa, y ampolletas alrededor
     const y=F+2.25,a=48.5,b=54.7,Z=-84.1;for(const X of[a,b]){bar([X,F,Z],[X,F+3,Z],.03,"acero",0x59625f,{metal:.4});choque(X-.05,F,Z-.05,X+.05,F+3,Z+.05);bar([X,F+2.95,-77.8],[X,F+5,-77.8],.008,"liso",0x1b1d1e);} // adelante cuelgan del techo, para no tapar la mesa
@@ -77,9 +77,13 @@ window.metroZonas=function(K){
       for(let k=0;k<5;k++)box(a+u+(k-2)*w/5,y-h+.012*(k%2),Z+(k%2?.012:-.012),w/5+.006,h-.012*(k%2),.012,"liso",c,{rotY:(k%2?1:-1)*.14,rough:1});
       for(const s of[-.42,.42])box(a+u+s*w,y-.03,Z,.014,.07,.03,"liso",0xb79a68);});
     guirnalda([a,F+2.95,-77.8],[b,F+2.95,-77.8],13,.3);guirnalda([a,F+2.95,Z],[a,F+2.95,-77.8],13,.35);guirnalda([b,F+2.95,Z],[b,F+2.95,-77.8],13,.35);
+    if(!(typeof SIN_DIBUJO!=="undefined"&&SIN_DIBUJO)){ // el halo de cada una y, más grande, el de la lámpara
+      const halo=(L,tam,op)=>{const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(L,3));const o=new THREE.Points(g,new THREE.PointsMaterial({map:glowTex,color:0xffa03c,size:tam,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));o.name="halo_comedor";group.add(o);};
+      halo(AMP.splice(0),.55,.8);halo([x,F+1.9,z],1.3,.5);
+    }
   }
   // guirnalda de ampolletas entre dos puntos, con su comba
-  function guirnalda(a,b,n,baja){let p=a;for(let i=1;i<=n;i++){const t=i/n,q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*baja,a[2]+(b[2]-a[2])*t];bar(p,q,.008,"liso",0x1b1d1e);if(i<n){const g=new THREE.SphereGeometry(.04,10,8);g.scale(1,1.25,1);g.translate(q[0],q[1]-.065,q[2]);add(g,"liso",0xffb45c,{em:1});}p=q;}}
+  const AMP=[];function guirnalda(a,b,n,baja){let p=a;for(let i=1;i<=n;i++){const t=i/n,q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*baja,a[2]+(b[2]-a[2])*t];bar(p,q,.008,"liso",0x1b1d1e);if(i<n){const g=new THREE.SphereGeometry(.04,10,8);g.scale(1,1.25,1);g.translate(q[0],q[1]-.065,q[2]);add(g,"liso",0xffb45c,{em:1});AMP.push(q[0],q[1]-.065,q[2]);}p=q;}}
   /* ---- mando: la radio, Rubén, la mesa del mapa y las credenciales de la cuadrilla (intro-cuadrilla.js) ---- */
   function mando(){
     piso(49.4,-60.4,57,-52.7,0x4a4437,0xa38a4a);letrero("MANDO",48.5,-60.4,"#c79a3c",1.6);
