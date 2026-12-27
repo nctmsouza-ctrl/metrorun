@@ -59,6 +59,19 @@ function corteCorreas(g,encima,O,P,u,viejo){
 }
 // centro de la cabeza, desde donde se mide cuánto sobresalen pelo y gorros
 function corteCentro(id){const F=CONFIG.ojos.forma;return new THREE.Vector3(0,F.alto[esGente(id)?"gente":esSobreviviente(id)?"sobreviviente":"pm"]+0.022,0.012);}
+// sombrero de ala (Yulimar): la tela de afuera y el forro venían arrugados y cruzados, con esquirlas en el canto. El ala se vuelve a armar: una curva pareja de la copa al canto y el forro 3 mm adentro
+function gorroAla(pt,T,de,O){
+  const NG=72,o=O.toArray(),C=pt.filter(q=>q.c===2),pol=p=>[(Math.atan2(p[0]-o[0],p[2]-o[2])/6.2832+1)*NG%NG,p[1]-o[1],Math.hypot(p[0]-o[0],p[2]-o[2])],med=L=>L.sort((a,b)=>a-b)[L.length>>1]||0;
+  const AL=0.036,copa=[],canto=[],bajo=new Float32Array(NG).fill(9);for(const q of C){q.u=pol(q.p);const d=q.u[0]|0;bajo[d]=Math.min(bajo[d],q.u[1]);}
+  for(const q of C){if(Math.abs(q.u[1]-AL)<0.008)copa.push(q.u);if(q.u[1]<bajo[q.u[0]|0]+0.012)canto.push(q.u);}
+  if(med(canto.map(u=>u[2]))<med(copa.map(u=>u[2]))*1.15||canto.some(u=>u[2]>0.15))return; // no es ala, o es una visera
+  const lee=(L,k,an,alto)=>Array.from({length:NG},(_,d)=>{let s=0,n=0;for(const u of L){const e=Math.abs(((u[0]-d+NG*1.5)%NG)-NG/2);if(e>an*2)continue;const w=Math.exp(-((e/an)**2))*(alto?Math.exp((u[2]-0.1)*150):1);s+=u[k]*w;n+=w;}return n?s/n:0;}),
+    en=(L,a)=>{const k=a|0;return lerp(L[k%NG],L[(k+1)%NG],a-k);},RC=lee(copa,2,4,1),RE=lee(canto,2,5,1),YE=lee([...bajo].map((y,d)=>[d+0.5,y]).filter(u=>u[1]<9),1,5);
+  // de qué lado es cada punto: afuera mira hacia arriba y hacia afuera
+  const L=pt.map(()=>0);for(const t of T){const v=[0,1,2].map(k=>de.get(t[k])),[a,b,c]=v.map(q=>pt[q].p);if(pt[v[0]].c!==2)continue;const x=b.map((e,k)=>e-a[k]),y=c.map((e,k)=>e-a[k]),n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],r=Math.hypot(a[0]-o[0],a[2]-o[2])||1,s=(n[0]*(a[0]-o[0])+n[2]*(a[2]-o[2]))/r+n[1]*0.6;for(const q of v)L[q]+=s;}
+  pt.forEach((q,i)=>{if(q.c!==2||q.u[1]>AL)return;const [a,y,r]=q.u,ye=en(YE,a),re=en(RE,a),rc=en(RC,a),canto=y<ye+0.004,h=canto?0:clamp((y-ye)/(AL-ye),0,1),f=1-h,w=_ctxS(1,0.8,h);
+    const R=rc+(re-rc)*(0.35*f+0.65*f*f)-(L[i]<0&&!canto?0.003:0),n=lerp(r,R,w)/(r||1),Y=o[1]+(canto?ye:Math.max(y,ye+0.002));q.p[0]=o[0]+(q.p[0]-o[0])*n;q.p[2]=o[2]+(q.p[2]-o[2])*n;q.p[1]=Y;});
+}
 /* gorros, jockeys, cascos y pañuelos venían con pocos triángulos: el contorno se veía a pedazos y las abolladuras quedaban en punta. Se alisa la copa y cada triángulo se parte siguiendo
    la curva de sus normales (PN). Los puntos nuevos van al final de la malla: las versiones livianas siguen usando los de antes */
 function gorroFino(g){
@@ -82,6 +95,8 @@ function gorroFino(g){
     const me=[...ra].sort((a,b)=>a-b)[NG>>1],li=bo.map((_,d)=>{let s=0,n=0;for(let e=-5;e<6;e++){const k=(d+e+NG)%NG;if(bo[k]>8||ra[k]>me+0.022)return 9;const w=6-Math.abs(e);s+=bo[k]*w;n+=w;}return s/n;});
     const cu=p=>{const a=(Math.atan2(p[0]-o[0],p[2]-o[2])/6.2832+1)*NG-0.5,k=Math.floor(a),u=li[(k+NG)%NG],v=li[(k+1)%NG];return Math.max(u,v)>8?9:lerp(u,v,a-k);};
     pt.forEach((q,i)=>{if(q.c>2)return;const y=cu(q.p),d=dir(q.p),b=bo[d];if(fu.has(i)){if(y<8&&(q.p[1]<y||q.p[1]<b+0.007&&q.p[1]<y+0.007))q.p[1]=y;}else{const h=(y<8?y:b)+0.0025;if(b<9&&q.p[1]<h&&q.p[1]>h-0.03&&rad(q.p)<ra[d]-0.002)q.p[1]=h;}});for(const [i,q] of de)P.set(pt[q].p,i*3);}
+  if(Q.gor.length)gorroAla(pt,T,de,O);
+  for(const [i,q] of de)P.set(pt[q].p,i*3);
   const X=pt.map(q=>q.p),mas=[],fin=i=>i<n0?de.get(i):mas[i-n0].q,n0=A.position.count; // mas: puntos nuevos {a,b: de qué par salen, q: su lugar en X}
   const normales=()=>{const N=X.map(()=>[0,0,0]),F=T.map(t=>{const [a,b,c]=[0,1,2].map(k=>X[fin(t[k])]),x=[0,1,2].map(k=>b[k]-a[k]),y=[0,1,2].map(k=>c[k]-a[k]);return [x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];});T.forEach((t,i)=>{for(let k=0;k<3;k++){const n=N[fin(t[k])];for(let e=0;e<3;e++)n[e]+=F[i][e];}});for(const n of N){const l=Math.hypot(...n)||1;for(let k=0;k<3;k++)n[k]/=l;}return [N,F];};
   for(let v=0;v<C.parte;v++){
@@ -96,8 +111,14 @@ function gorroFino(g){
   }
   // la correa de la linterna y lo demás que va encima: la copa redondeada se lo tragaba a tramos. La correa de la máscara es al revés: pasa entera por debajo del gorro
   {const NA=120,NB=60,o=O.toArray(),re=new Map(),v=p=>{const x=p[0]-o[0],y=p[1]-o[1],z=p[2]-o[2],r=Math.hypot(x,y,z)||1e-6;return [(Math.atan2(x,z)/6.2832+0.5)*NA|0,(Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,r];},cl=new Map();
-    for(const [i,q] of de)cl.set(q,es.get(i));for(const m of mas)cl.set(m.q,m.c);for(const [q,c] of cl)if(c===2){const [a,b,r]=v(X[q]),n=Math.min(NA/2,Math.ceil(r/Math.max(0.002,Math.hypot(X[q][0]-o[0],X[q][2]-o[2]))));for(let e=-n;e<=n;e++)for(let f=-1;f<2;f++){const k=(a+e+NA)%NA+(b+f)*NA;re.set(k,Math.max(re.get(k)||0,r));}}
-    for(const [q,c] of cl)if(c===1){const [a,b,r]=v(X[q]),t=re.get(a%NA+b*NA);if(!t||r>t+0.002||r<t-0.012)continue;const f=(t+0.002)/r;for(let k=0;k<3;k++)X[q][k]=o[k]+(X[q][k]-o[k])*f;}
+    for(const [i,q] of de)cl.set(q,es.get(i));for(const m of mas)cl.set(m.q,m.c);
+    const sube=q=>{const [a,b,r]=v(X[q]),n=Math.min(NA/2,Math.ceil(r/Math.max(0.002,Math.hypot(X[q][0]-o[0],X[q][2]-o[2]))));for(let e=-n;e<=n;e++)for(let f=-1;f<2;f++){const k=(a+e+NA)%NA+(b+f)*NA;re.set(k,Math.max(re.get(k)||0,r));}};
+    for(const [q,c] of cl)if(c===2)sube(q);
+    // pieza por pieza y en orden: el doblez de lana va sobre la copa y la correa de la linterna sobre el doblez. A la misma altura se peleaban y la lana se comía la correa
+    const pz=new Map(),Z=[];pt.forEach((p,i)=>{if(p.c!==1||pz.has(i))return;const L=[i];pz.set(i,Z.length);for(let k=0;k<L.length;k++)for(const w of pt[L[k]].ve)if(!pz.has(w)){pz.set(w,Z.length);L.push(w);}Z.push(L);});
+    for(const m of mas)if(m.c===1&&!pz.has(m.q)){const z=pz.get(fin(m.a));pz.set(m.q,z);Z[z].push(m.q);}
+    for(const L of Z){for(const q of L){const [a,b,r]=v(X[q]),t=re.get(a%NA+b*NA);if(!t||r>t+0.002||r<t-0.012)continue;const f=(t+0.002)/r;for(let k=0;k<3;k++)X[q][k]=o[k]+(X[q][k]-o[k])*f;}
+      const x=L.map(q=>X[q][0]);if(Math.max(...x)-Math.min(...x)>0.12)L.forEach(sube);} // solo lo que da la vuelta entera sostiene algo encima
     // la copa se alisó después de apretar el pelo: los mechones que asomaban por arriba vuelven adentro
     const H=g.userData.corte?.g.attributes.position;if(H)for(let i=0;i<H.count;i++){const p=[H.getX(i),H.getY(i),H.getZ(i)],[a,b,r]=v(p),t=re.get(a%NA+b*NA);if(t&&r>t-0.006){const f=(t-0.006)/r;H.setXYZ(i,...p.map((x,k)=>o[k]+(x-o[k])*f));}}
     for(const i of Q.correa||[]){const [a,b,r]=v([P[i*3],P[i*3+1],P[i*3+2]]),tope=(...F)=>Math.max(0,...[-2,-1,0,1,2].flatMap(e=>F.map(f=>re.get((a+e+NA)%NA+(b+f)*NA)||0)))||9,t=Math.min(tope(-2,-1,0,1,2)-0.008,tope(3,4,5)-0.001);if(r>t)for(let k=0;k<3;k++)P[i*3+k]=o[k]+(P[i*3+k]-o[k])*t/r;}}
@@ -147,7 +168,7 @@ function corteGorro(g,encima,O,u){
      (linterna, antiparras subidas, la correa de la máscara). El vuelo del ala no se acorta: entra entero */
   const T=CONFIG.caras.gorro,SA=0.014,S=new Map(),alto=[],cima=V=>V.reduce((t,i)=>Math.max(t,A[i*3+1]),-9),arr=Math.max(...gor.map(cima)),copa=new Set(gor.filter(V=>cima(V)>arr-0.02)); // la correa de la linterna también rodea la cabeza, pero no es la copa
   for(const V of m.values()){let y=0;for(const i of V)y+=(A[i*3+1]-O.y)/V.length;const es=gor.includes(V),todo=es||y>0.03;for(const i of V){if(!todo&&A[i*3+1]<O.y)continue;const q=sobre(i);if(q){q.push(todo?1:_ctxS(0,0.035,q[1]),copa.has(V)?0:0.002,copa.has(V));S.set(i,q);if(q[1]>0.07&&es)alto.push(q[3]);}}}
-  if(gor.length)u.gorro={gor:[...copa].flat(),mas:[...m.values()].filter(V=>!copa.has(V)&&(V.reduce((t,i)=>t+A[i*3+1]-O.y,0)/V.length>0.03||gor.includes(V)&&cima(V)>O.y+0.04)).flat(),correa:[...m.values()].filter(V=>!gor.includes(V)&&cima(V)>O.y+0.05&&V.reduce((t,i)=>t+A[i*3+1]-O.y,0)/V.length<=0.03).flat(),O};
+  if(gor.length)u.gorro={gor:[...copa].flat(),mas:[...m.values()].filter(V=>!copa.has(V)&&(V.reduce((t,i)=>t+A[i*3+1]-O.y,0)/V.length>0.03||gor.includes(V)&&cima(V)>O.y+0.04)).flat(),correa:[...m.values()].filter(V=>!gor.includes(V)&&cima(V)>O.y+0.05&&V.reduce((t,i)=>t+A[i*3+1]-O.y,0)/V.length<=0.03).flat(),nuca:[...m.values()].filter(V=>{const q=[0,1,2].map(e=>V.reduce((t,i)=>[Math.min(t[0],A[i*3+e]),Math.max(t[1],A[i*3+e])],[9,-9])),L=q.map(t=>t[1]-t[0]);return L[1]<0.045&&L[0]>0.08&&L[2]>0.08&&q[1][1]<O.y;}).flat(),O};
   if(!gor.length||alto.length<20)return;alto.sort((a,b)=>a-b);const B=0.013,k=clamp((T-B)/(alto[alto.length>>1]-B),0.3,1);if(k>0.97)return;
   for(const [i,[x,y,z,d,w,e,es]] of S){if(d<=B)continue;const r=Math.hypot(x,y,z);let s=Math.max(0,(Math.min(d,0.06)-B)*(1-k)-e)*w;if(es){const q=d-s-B;s+=(q-SA*Math.tanh(q/SA))*_ctxS(0.03,0.06,y);} // las bolsas de tela que cuelgan se aplastan contra la cabeza
    const f=(r-s)/r;A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
@@ -184,6 +205,7 @@ function cortePone(g,id,Q,cascos){
   {const pat=[],lim=O.y-0.024;let baja=9;for(let i=0;i<n;i++){const y=P[i*3+1],z=P[i*3+2];if(Math.abs(P[i*3])<0.05||z<-0.08||z>0.004)continue;baja=Math.min(baja,y);if(y<lim)pat.push(i);}
     if(baja>O.y-0.075)for(const i of pat)P[i*3+1]=lim-(lim-P[i*3+1])*0.3;}
   let cub=0;for(let k=NA*20;k<NA*NB;k++)if(tapa[k])cub++;if(Q&&cub<NA*(NB-20)*0.5)corteCorreas(g,Q.encima,O,P,u,CARAS_TABLA[id][0]);
+  else if(Q&&u.gorro?.correa.length)corteCorreas(g,u.gorro.correa.concat(u.gorro.nuca),O,P,u,CARAS_TABLA[id][0]); // con gorro, solo las de la máscara: entre el gorro y la hebilla quedaba en el aire, como un asa
   /* la cola terminaba en un tajo recto: se junta hacia la punta y cada mechón llega a su propio largo */
   if(cola)for(let i=0;i<n;i++){const y=P[i*3+1]+baja,z=P[i*3+2];if(z<0.11||y>1.42)continue;const w=_ctxS(0.11,0.125,z),k=_ctxS(1.42,1.29,y)*w,x=P[i*3],m=0.5+0.5*Math.sin(x*230+z*310);P[i*3]=x*(1-0.42*k);P[i*3+2]=z+(0.143-z)*0.4*k;P[i*3+1]-=k*0.05*m*_ctxS(1.2,1.27,y);}
   /* normales: la de la lámina mezclada con la redonda de la cabeza, para que el conjunto se ilumine como un volumen */
