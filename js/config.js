@@ -172,7 +172,8 @@ const CONFIG = {
         [0.8, 0.7, 0.8, 0.3, 0.3, -0.25, -0.15, 0.5, 0.6, 0.6, 0.7, 0.1], [1, 0.75, 1.1, 0.5, 0.95, -0.35, -0.2, 0.3, 0.7, 0.4, 0.8, 0.2]] },
     /* pararse del suelo. dura: s · vuelve, junta: parte de eso en que la cadera y los miembros dejan la postura de tendido · mano: dónde apoya la izquierda (al lado, y adelante según si estaba de espaldas o boca abajo) · pose, por momento: pierna izq (muslo, rodilla, tobillo, punta), der (muslo, rodilla, tobillo), tronco,
        giro del pecho, brazo izq (hombro, codo, abierto), der (hombro, codo), cara */
-    alza: { dura: 1.35, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, toma: 0.16, corre: 0.24,
+    // parte: qué tan lento se despega del suelo (parte de la rapidez, y hasta cuándo) · recoge: el arma larga del suelo. En qué parte de lo que dura sale la mano a buscarla, la toma, cuánto tarda en subirla, y sus topes (m/s y rad/s)
+    alza: { parte: [0.5, 0.32], recoge: { parte: 0.04, toma: 0.18, sube: 0.38, rapidez: 5, giro: 12 }, dura: 1.35, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, toma: 0.16, corre: 0.24,
       rodilla: { va: [0.5, 0.61, 0.71, 0.82], sube: 0.07, alto: 0.1 }, // la izquierda empuja en la rodilla: en qué parte de lo que dura llega y suelta · m sobre la rótula, hacia la cadera, y desde el hueso a la muñeca
       paso: { va: [0.66, 0.7, 0.96], alza: 0.055 }, // la pierna de atrás: desde cuándo la lleva, cuándo parte y cuándo llega · alza: m
       // toma: en qué parte de lo que dura lleva la izquierda al arma · corre: m que la puede tomar más atrás · pierna: rad/s que gira como mucho
@@ -1483,6 +1484,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     panzon: { balon: { atras: 0.3, vuelve: 0.35, lado: 1.35, hunde: 1.1, gas: 0.6 } }, // el que es pura panza: parte que se echa para atrás y parte del vaivén hacia adelante, cuánto más se va de lado, con cuánta fuerza se le hunde la panza y rebota, y s que bota gas si le dan en la válvula
     plantada: { horapunta: 0.2, camilla: 0.2 }, // cuánto se inclina desde el suelo una criatura grande: La Hora Punta poco, para que la base no se le levante. A La Camilla se le probó 1.8 y se iba entera como una tabla
     grande: { horapunta: 0.3, camilla: 0.3, abrazo: 0.85, tabique: 0.8 }, // cuánto del golpe acusa cada grande. Antes todas 0.3, pensado para La Hora Punta (13 m): El Abrazo y El Tabique son del porte de uno y no se movían
+    duro: 0.8, // m: si detrás de una baranda o una manguera hay carne así de cerca, el golpe entra en la carne; si no, chispas y nada de sangre
+    sale: { horapunta: 0.4 }, // m hacia quien pega desde donde salta la sangre: con menos, sus raíces la tapaban
+    catre: { dura: 1.6, entra: 0.07, vuelve: 3, tarde: 0.09, otros: 0.45, todos: 0.85, arquea: 0.34, cabeza: 0.6, tirita: 0.09, cuelga: 11 }, // los tres de La Camilla: s, y rad que se arquean, se les va la cabeza y tiritan · todos: si el golpe dio en el colchón, lo acusan los tres · cuelga: qué tan rápido se menean las bolsas
     motor: { // las cinco de City Point (golpes-motor.js) · fierro: lo mínimo que empuja un fierro · dura y vuelve: s doblada y s que tarda en enderezarse · pose: grados, y en largo 40 = 1 m
       fierro: 1.1, tope: 1.8, enAtaque: 0.35, entra: 0.03, dura: 0.2, bala: 0.5, vuelve: 0.6, cabezaTarde: 0.05, pesa: { tabique: 0.85, cortina: 1.3 }, cabeza: { ovillo: 0.4, pliegue: 0.6, tabique: 0.6 }, hunde: { tabique: -0.6 }, // cabeza y hunde: qué parte de esa pose le toca a cada una
       pose: { pit: 13, rol: 9, lado: 5, lar: 5, agacha: 4, tuerce: 9, pecho: 6, cuello: 16, cabR: 12 } },
