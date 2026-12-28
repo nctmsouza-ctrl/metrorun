@@ -38,7 +38,7 @@ function pesTrae(k){
       if(ojos){const a=mt.onBeforeCompile,c=mt.customProgramCacheKey();mt.onBeforeCompile=sh=>{a(sh);ojos(sh);};mt.customProgramCacheKey=()=>c+"ojos"+k;}
       const so=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});so.onBeforeCompile=sh=>pesPiel(sh,tex);so.customProgramCacheKey=()=>"pes";
       const ori={};for(const h in HU)ori[h]=HU[h].slice(1);
-      Object.assign(V,{geo:g,mt,tex,n,HU,ori,nom:u.huesos,idx:Object.fromEntries(u.huesos.map((h,i)=>[h,i])),PU,radio:(PESP[k]||{}).radio||g.boundingSphere.radius,alto:g.boundingSphere.center.y,cae:pesUniones(HU,PU,ori,u.huesos),gr:u.huesos.map(h=>{const G=(PESP[k]||{}).grosor;return G?G[h]??G[h[0]]??0.07:0.07;})});
+      Object.assign(V,{geo:g,mt,tex,n,HU,ori,nom:u.huesos,idx:Object.fromEntries(u.huesos.map((h,i)=>[h,i])),PU,radio:(PESP[k]||{}).radio||g.boundingSphere.radius,alto:g.boundingSphere.center.y,cae:pesUniones(HU,PU,ori,u.huesos),gr:null});V.gr=pesGrosor(V,(PESP[k]||{}).grosor);
       V.mallas=[g.index,...(u.lods||[]).map(l=>l.ix)].map((ix,i)=>{
         const q=new THREE.InstancedBufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(ix);
         const f=new THREE.InstancedBufferAttribute(new Float32Array(MAX),1);f.setUsage(THREE.DynamicDrawUsage);q.setAttribute("pesFila",f);q.instanceCount=0;
@@ -97,8 +97,15 @@ function pesSombras(){
     const g=new THREE.PlaneGeometry(2,2);g.rotateX(-Math.PI/2);S=PESV.som=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),PESV.max);S.frustumCulled=false;S.renderOrder=1;scene.add(S);}
   let i=0;const pon=(x,y,z,r,g,k)=>{if(i<PESV.max)S.setMatrixAt(i++,_psM.makeRotationY(g).scale(_pvA.set(r*0.8,1,r*k)).setPosition(x,y+0.03,z));};
   for(const e of enemies)if(e.pes&&e.g.visible&&e.zm.K&&!(e.air>2)&&e.pes.acc!=="sube"&&pesSeVe(e.x,e.z,6)>=0&&pesSeVe(e.x,e.z,6)<45)pon(e.x,e.y,e.z,PESP[e.pes.k].mancha||0.8,e.g.rotation.y,PESP[e.pes.k].largoM||1.1);
-  for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,6);if(d>=0&&d<45&&!c.hunde)for(const i of [c.ra,c.pe]){const y=c.piso?c.piso[i]:c.e,r=0.95-0.35*clamp(c.P[i*3+1]-y-0.2,0,1.4);pon(c.P[i*3],y,c.P[i*3+2],r,0,0.8);}} // el muerto lleva una bajo el pecho y otra bajo la cadera, y se cierran mientras va por el aire
   S.count=i;S.visible=i>0;if(i)S.instanceMatrix.needsUpdate=true;
+  // el muerto la lleva hueso por hueso, así tiene la forma del cuerpo: un disco bajo el pecho y otro en la cadera eran un hoyo negro
+  let M=PESV.somM,n=0;const Z=CONFIG.golpes.muerto.sombra;
+  if(!M){const c=mkCanvas(64,64),x=c.getContext("2d"),d=x.createRadialGradient(32,32,2,32,32,31);d.addColorStop(0,`rgba(0,0,0,${Z.fuerza})`);d.addColorStop(0.5,`rgba(0,0,0,${Z.fuerza*0.6})`);d.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=d;x.fillRect(0,0,64,64);
+    const m=S.material.clone();m.map=new THREE.CanvasTexture(c);M=PESV.somM=new THREE.InstancedMesh(S.geometry,m,Z.max);M.frustumCulled=false;M.renderOrder=1;scene.add(M);}
+  for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,6),C=c.V.cae;if(!(d>=0&&d<45)||c.hunde||!c.piso)continue;
+    for(const i of C.ord){const a=C.eje[i][0];if(a<0||n>=Z.max||c.sin&&c.sin.has(i)||c.V.gr[i]<0.03)continue;const P=c.P,y=(P[i*3+1]+P[a*3+1])/2-c.piso[i]-c.V.gr[i];if(y>0.9)continue;
+      const dx=P[a*3]-P[i*3],dz=P[a*3+2]-P[i*3+2],l=Math.hypot(dx,dz),r=(c.V.gr[i]*Z.ancho+Z.borde)*(1-0.6*clamp(y,0,0.9));M.setMatrixAt(n++,_psM.makeRotationY(Math.atan2(dx,dz)).scale(_pvA.set(r,1,r+l/2)).setPosition((P[i*3]+P[a*3])/2,c.piso[i]+0.03,(P[i*3+2]+P[a*3+2])/2));}}
+  M.count=n;M.visible=n>0;if(n)M.instanceMatrix.needsUpdate=true;
 }
 
 /* ---- puntos débiles: esfera en un hueso [zona, hueso, corrimiento, radio] (PESP.<tipo>.debil) ---- */
@@ -173,15 +180,36 @@ function pesEstalla(o){
 const PES_EXT=/^(th|kn|an|sh|el|wr|sb|eb|wb|[tfm]\d)/; // brazos y piernas: se doblan enteros. El tronco no: con la espalda de trapo el muerto quedaba hecho un ovillo
 function pesUniones(HU,PU,ori,nom){
   const ix=Object.fromEntries(nom.map((n,i)=>[n,i])),pts=nom.map(n=>ori[n]),hijos=nom.map(()=>[]),tip=nom.map(()=>-1),L=[],x=nom.map(n=>n[0]==="x"); // x...: detalle que sigue a su padre
-  nom.forEach((n,i)=>{const p=HU[n][0];if(p&&!x[i]){hijos[ix[p]].push(i);L.push([ix[p],i,1]);const a=HU[p][0];if(a)L.push(PES_EXT.test(n)?[ix[a],i,0.35]:[ix[a],i,0.7,0.93]);}});
+  nom.forEach((n,i)=>{const p=HU[n][0];if(p&&!x[i]){hijos[ix[p]].push(i);L.push([ix[p],i,1]);const a=HU[p][0];if(a&&!PES_EXT.test(n))L.push([ix[a],i,0.7,0.93]);}});
   for(const n in PU)if(n in ix){tip[ix[n]]=pts.length;L.push([ix[n],pts.length,1]);const p=HU[n][0];if(p)L.push([ix[p],pts.length,0.3]);pts.push(PU[n]);}
   const d=(a,b)=>Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1],pts[a][2]-pts[b][2]);
   for(const H of hijos)for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++)L.push([H[i],H[j],1]);
   // hacia dónde apunta cada hueso (su hijo más lejano o su punta) y, si tiene varios hijos, un segundo punto para saber cómo gira
   const eje=nom.map((n,i)=>{const H=hijos[i].slice().sort((a,b)=>d(i,b)-d(i,a)),a=H.length?H[0]:tip[i];let b=-1,m=0.02;if(a>=0)for(const q of H)if(q!==a){const e=[0,1,2].map(k=>pts[a][k]-pts[i][k]),le=Math.hypot(...e)||1,v=[0,1,2].map(k=>pts[q][k]-pts[a][k]),p=(v[0]*e[0]+v[1]*e[1]+v[2]*e[2])/le,l=Math.sqrt(Math.max(0,v[0]**2+v[1]**2+v[2]**2-p*p)); /* lo que se aparta del eje */ if(l>m){m=l;b=q;}}return[a,b];});
-  return{pts,L:L.filter(l=>d(l[0],l[1])>0.01),eje,x};
+  const pad=nom.map(n=>{let p=HU[n][0];while(p&&x[ix[p]])p=HU[p][0];return p?ix[p]:-1;}),hondo=i=>pad[i]<0?0:1+hondo(pad[i]),ord=nom.map((n,i)=>i).filter(i=>!x[i]).sort((a,b)=>hondo(a)-hondo(b)); // ord: el padre antes que el hijo
+  return{pts,L:L.filter(l=>d(l[0],l[1])>0.01),R:pesTopes(nom,pad,x,d),eje,x,pad,ord};
 }
-const [_pcQ,_pcR,_pcS]=Array.from({length:3},()=>new THREE.Quaternion()),_pcM=new THREE.Matrix4(),_pcN=new THREE.Matrix4();
+// hasta dónde se dobla el cuerpo suelto: [a,b,mínimo,máximo] en metros, medidos parado y derecho. Desde la postura en que murió, el que cayó agachado quedaba tieso, y sin tope de cadera la rodilla se le iba al hombro
+function pesTopes(nom,pad,x,d){
+  const T=CONFIG.golpes.muerto,R=[],ext=i=>PES_EXT.test(nom[i]),raiz=i=>i>=0&&!x[i]&&ext(i)&&pad[i]>=0&&!ext(pad[i]),hijo=(i,q)=>nom.findIndex((n,j)=>pad[j]===i&&!x[j]&&q(j));
+  nom.forEach((n,i)=>{const p=pad[i],a=p<0?-1:pad[p];if(x[i]||!ext(i)||a<0)return;const S=d(a,p)+d(p,i),b=d(a,i);R.push([a,i,Math.min(T.pliega*S,b),Math.max(T.estira*S,b)]);});
+  const P=nom.map((n,i)=>i).filter(i=>raiz(i)&&nom[i].startsWith("th"));
+  for(const m of P){const k=hijo(m,ext);if(k<0)continue;let t=pad[m],h;while((h=hijo(t,j=>!ext(j)&&/^(sp|ab|pe|pan)/.test(nom[j])))>=0)t=h;const l=d(m,k);
+    if(t!==pad[m]){const S=d(t,m)+l,b=d(t,k);R.push([t,k,Math.min(T.cadera*S,0.9*b),9]);nom.forEach((n,s)=>{if(raiz(s)&&pad[s]===t){const c=d(m,s);R.push([m,s,c*T.tuerce[0],c*T.tuerce[1]]);}});}
+    for(const o of P)if(o!==m&&pad[o]===pad[m]){R.push([k,o,Math.min(T.cruza*l,d(k,o)),9]);const q=hijo(o,ext);if(q>k)R.push([k,q,Math.min(T.junta,d(k,q)),9]);}}
+  return R;
+}
+// a cuántos metros de su eje está la piel de cada hueso: con un mismo grosor para todos, el tronco se hundía en el suelo y los brazos quedaban en el aire
+function pesGrosor(V,G){
+  const g=V.geo,P=g.attributes.position.array,I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,C=V.cae,D=V.nom.map(()=>[]);
+  for(let v=0;v<P.length/3;v+=3){
+    let m=v*4,s=0;for(let j=0;j<4;j++){s+=W[v*4+j];if(W[v*4+j]>W[m])m=v*4+j;}const i=I[m];if(C.x[i]||W[m]<s*0.5)continue;
+    const o=C.pts[i],b=C.pts[C.eje[i][0]],q=[0,1,2].map(k=>P[v*3+k]-o[k]);if(b){const e=[0,1,2].map(k=>b[k]-o[k]),t=clamp((q[0]*e[0]+q[1]*e[1]+q[2]*e[2])/((e[0]**2+e[1]**2+e[2]**2)||1),0,1);for(let k=0;k<3;k++)q[k]-=e[k]*t;}
+    D[i].push(Math.hypot(...q));}
+  V.pelo={};for(const h of (PESP[V.k]||{}).cuelga||[]){const j=V.idx[h],a=[0,0,0];let n=0;for(let v=0;v<P.length/3;v++)for(let k=0;k<4;k++)if(I[v*4+k]===j&&W[v*4+k]>0){const w=W[v*4+k];n+=w;for(let q=0;q<3;q++)a[q]+=P[v*3+q]*w;}V.pelo[h]=a.map(q=>q/(n||1));} // el centro de lo que cuelga: hacia dónde cae
+  return V.nom.map((h,i)=>{const p=G&&(G[h]??G[h[0]]);if(p)return p;const L=D[i].sort((a,b)=>a-b);return Math.max(/^ca/.test(h)?0.1:0.025,L.length>8?L[L.length>>1]*0.95:0.07);});
+}
+const [_pcQ,_pcR,_pcS]=Array.from({length:3},()=>new THREE.Quaternion()),_pcM=new THREE.Matrix4(),_pcN=new THREE.Matrix4(),_pcG=new THREE.Matrix4();
 function pesBase(q,P,i,a,b){ // giro del hueso i según hacia dónde quedaron sus puntos
   _pvA.set(P[a*3]-P[i*3],P[a*3+1]-P[i*3+1],P[a*3+2]-P[i*3+2]).normalize();
   _pvB.set(P[b*3]-P[a*3],P[b*3+1]-P[a*3+1],P[b*3+2]-P[a*3+2]);_pvB.addScaledVector(_pvA,-_pvB.dot(_pvA)).normalize();
@@ -192,7 +220,7 @@ function pesCae(e,fuerza=1,solo){
   if(e.pes.k==="polillas")return polCae(e);
   const K=e.zm.K;if(!K||e.g.visible===false)return;const V=K.V,C=V.cae,n=V.n,N=C.pts.length;
   e.g.updateMatrixWorld(true);
-  const c={V,sig:[],tono:K.tinte?0.1648:pesTonoDe(e.id||0),t:0,x:e.x,z:e.z,e:e.y,P:new Float64Array(N*3),Q:new Float64Array(N*3),D:new Float32Array(n*16),q0:[],s0:[],b0:[],d0:[],quieto:0,acum:0,hunde:0};
+  const c={V,sig:[],tono:K.tinte?0.1648:pesTonoDe(e.id||0),t:0,x:e.x,z:e.z,e:e.y,P:new Float64Array(N*3),Q:new Float64Array(N*3),D:new Float32Array(n*16),q0:[],s0:[],b0:[],d0:[],dq:V.nom.map(()=>new THREE.Quaternion()),quieto:0,acum:0,hunde:0};
   let hx=e.kx||0,hz=e.kz||0;if(Math.hypot(hx,hz)<0.5){const d=Math.hypot(e.x-st.x,e.z-st.z)||1;hx=(e.x-st.x)/d*3;hz=(e.z-st.z)/d*3;}
   const tiro=performance.now()-(e.tiroT||-1e9)<400?Math.min(10,e.tiroK*CONFIG.golpes.vuela):0;if(tiro){hx=e.tiroX;hz=e.tiroZ;}
   const l=Math.hypot(hx,hz)||1,f=Math.max(tiro,Math.min(l,7))/l*fuerza,ox=hx,oz=hz;hx*=f;hz*=f;const m=e.zm,wx=m.vx||0,wz=m.vz||0,alza=u0=>u0<0?0.7:G.sube,G=CONFIG.golpes.cae,u=tiro&&m.ult&&!solo?m.ult.i:-1;
@@ -207,6 +235,8 @@ function pesCae(e,fuerza=1,solo){
   for(let i=0;i<N;i++){const y=c.P[i*3+1]-e.y-(e.air||0),a=clamp(y/e.h,0,1.2),pu=empuja(a),r=()=>(Math.random()-0.5)*1.4,ro=i<n&&V.nom[i].startsWith("kn")?-2.6/l*(0.6+0.8*Math.random()):0; // ro: las rodillas ceden hacia quien pegó; sin eso caía tieso como una tabla
     c.Q[i*3]=c.P[i*3]-(wx+hx*pu+ox*ro+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(a*a*alza(u)*fuerza+r()*0.6)/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*pu+oz*ro+r())/60;}
   c.L=C.L.map(([a,b])=>Math.hypot(c.P[a*3]-c.P[b*3],c.P[a*3+1]-c.P[b*3+1],c.P[a*3+2]-c.P[b*3+2]));
+  let re=0,mu=0;C.L.forEach((q,j)=>{if(q[2]===1){const A=C.pts[q[0]],B=C.pts[q[1]];re+=c.L[j];mu+=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]);}});c.esc=mu?re/mu:1;
+  c.R=C.R.map(([a,b])=>Math.hypot(c.P[a*3]-c.P[b*3],c.P[a*3+1]-c.P[b*3+1],c.P[a*3+2]-c.P[b*3+2])); // de dónde parte cada tope: entra de a poco, para que no salte
   for(let i=0;i<n;i++){const [a,b]=C.eje[i];c.b0.push(a>=0&&b>=0?pesBase(new THREE.Quaternion(),c.P,i,a,b).invert():null);c.d0.push(a>=0&&b<0?new THREE.Vector3(c.P[a*3]-c.P[i*3],c.P[a*3+1]-c.P[i*3+1],c.P[a*3+2]-c.P[i*3+2]).normalize():null);}
   PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();
   if(solo){const de=new Set();K.h[solo].traverse(o=>de.add(o));const r=V.idx[PESP[e.pes.k].raiz];c.her=m.her&&m.her.slice();c.sin=new Map();for(let i=0;i<n;i++)if(!de.has(K.B[i])&&i!==r)c.sin.set(i,r);GOLPE.arranca(c,K,solo);pesHuesosCaidos(c);}
@@ -225,7 +255,13 @@ function pesPasoCaido(c){
     if(!pointInBox(x,y+0.08,z,0)&&pointInBox(P[o],y+0.08,P[o+2],0.03)){P[o]=Q[o]=x;P[o+2]=Q[o+2]=z;}
   }
   if(c.V.k==="camilla"&&c.t<2.4&&Math.random()<0.5)for(let i=0;i<c.V.n;i++)if(/^[tm]\d/.test(c.V.nom[i])&&Math.random()<0.3){const f=(1-c.t/2.4)*0.05;P[i*3]+=(Math.random()-0.5)*f;P[i*3+1]+=Math.random()*f;P[i*3+2]+=(Math.random()-0.5)*f;} // las patas siguen pataleando un momento
+  const T=CONFIG.golpes.muerto,en=clamp(c.t/T.entra,0,1);
+  if(c.t>0.5)for(let i=0;i<c.V.n;i++){ // una rodilla o un codo parados en punta se vienen abajo hacia donde se inclinan; si no, quedaban de pie para siempre
+    const a=C.pad[i],b=C.eje[i][0];if(C.x[i]||a<0||b<0||!PES_EXT.test(c.V.nom[i])||!PES_EXT.test(c.V.nom[a]))continue;const y=P[i*3+1]-c.piso[i]-(c.V.gr[i]||0.07);if(y<0.06||P[a*3+1]-c.piso[a]>0.35)continue;
+    const dx=P[b*3]-P[a*3],dz=P[b*3+2]-P[a*3+2],l=Math.hypot(dx,dz)||1,x=-dz/l,z=dx/l,s=((P[i*3]-P[a*3])*x+(P[i*3+2]-P[a*3+2])*z)||(i&1?1:-1),f=Math.sign(s)*T.vuelca/3600;P[i*3]+=x*f;P[i*3+2]+=z*f;}
   for(let k=0;k<5;k++){
+    for(let i=0;i<C.R.length;i++){const [a,b,mn,mx]=C.R[i],p=a*3,q=b*3,dx=P[q]-P[p],dy=P[q+1]-P[p+1],dz=P[q+2]-P[p+2],d=Math.hypot(dx,dy,dz)||1e-6,d0=c.R[i],lo=Math.min(mn*c.esc,lerp(d0,mn*c.esc,en)),hi=Math.max(mx*c.esc,lerp(d0,mx*c.esc,en));
+      if(d>=lo&&d<=hi)continue;const f=(d-(d<lo?lo:hi))/d*0.3;P[p]+=dx*f;P[p+1]+=dy*f;P[p+2]+=dz*f;P[q]-=dx*f;P[q+1]-=dy*f;P[q+2]-=dz*f;}
     for(let i=0;i<C.L.length;i++){const [a,b,w,mn=0.75]=C.L[i],p=a*3,q=b*3,dx=P[q]-P[p],dy=P[q+1]-P[p+1],dz=P[q+2]-P[p+2],d=Math.hypot(dx,dy,dz)||1e-6,L=c.L[i];if(w<1&&d>L*mn&&d<L*1.05)continue;const f=(d-L)/d*0.5*w;P[p]+=dx*f;P[p+1]+=dy*f;P[p+2]+=dz*f;P[q]-=dx*f;P[q+1]-=dy*f;P[q+2]-=dz*f;}
     for(let i=0;i<N;i++){if(C.x[i])continue;const o=i*3,s=c.piso[i]+(c.V.gr[i]||0.07);if(P[o+1]<s){P[o+1]=s;Q[o+1]=s;Q[o]+=(P[o]-Q[o])*0.35;Q[o+2]+=(P[o+2]-Q[o+2])*0.35;}}
   }
@@ -235,14 +271,21 @@ function pesPasoCaido(c){
 const pesSueloDe=(x,y,z)=>{let m=groundYAt(x,z,y);for(const b of qBoxes(x-0.02,x+0.02,z-0.02,z+0.02))if(x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1&&b.y1<=y+0.25&&b.y1>m)m=b.y1;return m;};
 function pesHuesosCaidos(c){
   const {V,P}=c;
-  for(let i=0;i<V.n;i++){
-    if(V.cae.x[i])continue;
-    const [a,b]=V.cae.eje[i];
-    if(c.b0[i])pesBase(_pcQ,P,i,a,b).multiply(c.b0[i]).multiply(c.q0[i]);
-    else if(c.d0[i])_pcQ.setFromUnitVectors(c.d0[i],_pvA.set(P[a*3]-P[i*3],P[a*3+1]-P[i*3+1],P[a*3+2]-P[i*3+2]).normalize()).multiply(c.q0[i]);
-    else _pcQ.copy(c.q0[i]);
+  for(const i of V.cae.ord){
+    const [a,b]=V.cae.eje[i],p=V.cae.pad[i],D=c.dq[i]; // D: cuánto giró desde que murió. Parte de lo que giró su padre (menos el manto, "v": cada tira caía por su lado): por su cuenta, el muslo no seguía a la cadera y la cintura quedaba torcida como un paño
+    if(c.b0[i])pesBase(D,P,i,a,b).multiply(c.b0[i]);
+    else{if(p>=0&&V.nom[i][0]!=="v")D.copy(c.dq[p]);else D.identity();if(c.d0[i])D.premultiply(_pcR.setFromUnitVectors(_pvB.copy(c.d0[i]).applyQuaternion(D),_pvA.set(P[a*3]-P[i*3],P[a*3+1]-P[i*3+1],P[a*3+2]-P[i*3+2]).normalize()));}
+    _pcQ.copy(D).multiply(c.q0[i]);
     _pcM.compose(_pvA.set(P[i*3],P[i*3+1]-c.hunde,P[i*3+2]),_pcQ,c.s0[i]);pesHuesoEn(c.D,i*16,_pcM.elements,V.ori[V.nom[i]]);
-    for(const s of c.sig)if(s[1]===i)pesHuesoEn(c.D,s[0]*16,_pcN.multiplyMatrices(_pcM,s[2]).elements,V.ori[V.nom[s[0]]]);
+    const Q=(PESP[V.k]||{}).cuelga;let giro=null;
+    for(const s of c.sig)if(s[1]===i){_pcN.multiplyMatrices(_pcM,s[2]);
+      if(Q&&Q.includes(V.nom[s[0]])){ // el pelo cae al suelo; pegado tal cual a la cabeza quedaba parado como un plumero. La punta sigue a la raíz
+        if(!giro){const e=_pcN.elements,o=V.ori[V.nom[s[0]]],t=V.pelo[V.nom[s[0]]];_pvC.setFromMatrixPosition(_pcN);_pvA.set(t[0]-o[0],t[1]-o[1],t[2]-o[2]).transformDirection(_pcN);
+          const L=Math.hypot(t[0]-o[0],t[1]-o[1],t[2]-o[2])*Math.hypot(e[0],e[1],e[2]),y=-clamp((e[13]+c.hunde-(c.piso?c.piso[i]:c.e)-0.03)/L,0,0.97),h=Math.sqrt(1-y*y);
+          let x=_pvA.x,z=_pvA.z,l=Math.hypot(x,z);if(l<0.35&&p>=0){x+=(P[i*3]-P[p*3])*4;z+=(P[i*3+2]-P[p*3+2])*4;l=Math.hypot(x,z)||1;}
+          _pcR.setFromUnitVectors(_pvA,_pvB.set(x/l*h,y,z/l*h).normalize());giro=(c.giro||(c.giro=new THREE.Matrix4())).makeTranslation(_pvC.x,_pvC.y,_pvC.z).multiply(_pcG.makeRotationFromQuaternion(_pcS.identity().slerp(_pcR,clamp(c.t/0.5,0,1)))).multiply(_pcG.makeTranslation(-_pvC.x,-_pvC.y,-_pvC.z));}
+        _pcN.premultiply(giro);}
+      pesHuesoEn(c.D,s[0]*16,_pcN.elements,V.ori[V.nom[s[0]]]);}
   }
   if(c.sin)GOLPE.mochoCaido(c);c.x=P[0];c.z=P[2];
 }

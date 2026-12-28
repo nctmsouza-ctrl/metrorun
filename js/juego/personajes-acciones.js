@@ -7,7 +7,7 @@
 const ACC_=CONFIG.acciones,ACC_R=["principal","secundaria","cuerpo"];
 /* K.acc · t: s en el aire · vy: a cuánto venía · salto: se impulsó (no se cayó de un borde) · tl: s desde que cayó · k: qué tan fuerte cayó · cae: cuánto está agachado por la caída
    flota: el arma llega tarde a los cambios de altura (m) · rec, cura: cuánto manda cada una · y, x, g: hundirse, doblarse y torcerse con cada tirón de la recarga */
-const accDe=K=>K.acc||(K.acc={t:0,vy:0,aire:false,salto:false,tl:9,k:0,cae:0,flota:muelle(11,0.5),rec:0,cura:0,y:muelle(9,0.6),x:muelle(9,0.6),g:muelle(8,0.6),lado:0});
+const accDe=K=>K.acc||(K.acc={t:0,vy:0,aire:false,salto:false,tl:9,k:0,cae:0,flota:muelle(11,0.5),rec:0,cura:0,y:muelle(9,0.6),x:muelle(9,0.6),g:muelle(8,0.6),lado:0,br:muelle(...ACC_.cae.brazos.resorte),brA:0});
 
 /* ---- dónde cuelga cada arma ---- */
 const _aqb=new THREE.Matrix4(),_avx=new THREE.Vector3(),_avy=new THREE.Vector3(),_avz=new THREE.Vector3(),_ACC_LUGAR={},_ACC_PTS={};
@@ -160,6 +160,7 @@ function accionAnda(s,hv,dt,K,propio){
   const F=ACC_.cae,q=A.tl,baja=F.baja,queda=baja+F.queda*A.k,sube=lerp(F.sube[0],F.sube[1],A.k);
   A.cae=q<9?lerp(F.hondo[0],F.hondo[1],A.k)*suave(q/baja)*(1-suave((q-queda)/sube)):0;
   const meta=vuela?clamp(-s.vy*ACC_.salto.arma[1],-ACC_.salto.arma[2],ACC_.salto.arma[3]):0;A.flota.x-=meta;muelleAnda(A.flota,dt);A.flota.x+=meta;
+  {const B=F.brazos,m=vuela?clamp(-s.vy*B.flota,-0.12,0.45):0;if(q===0||q<=dt&&A.brQ!==1){if(q<9)muelleGolpe(A.br,-lerp(B.golpe[0],B.golpe[1],A.k));A.brQ=1;}else A.brQ=0;A.br.x-=m;muelleAnda(A.br,dt);A.br.x+=m;A.brA+=(A.cae-A.brA)*(1-Math.exp(-14*dt));} // los brazos pesan: siguen de largo y vuelven después que las piernas
   // recargar y curarse
   va("rec",K.recargando>0&&!s.sliding&&!vuela?1:0,K.recargando>0?10:6);va("cura",K.ges&&K.ges.mano>0.05&&!vuela?1:0,7);
   if(K.rv)va("lado",K.recargando>0?K.rv.mano*(0.35+0.65*K.rv.baja):0,12);
@@ -185,6 +186,8 @@ function accionPone(s,hv,K){
   if(K.cambio||K.guardo){const C=K.cambio||K.guardo,[w,u]=_accCambio(C),de=ARMAS[C.de]?.ranura,a=ARMAS[C.a]?.ranura,P=ACC_.cambio.cuerpo,m=i=>w*lerp((P[de]||P.secundaria)[i],(P[a]||P.secundaria)[i],u);
     y+=m(0);cx+=m(1);cy+=m(2);cz+=m(3);hx+=m(4);hy+=m(5);const l=(m(6)+0)*q,e=m(7)*q;hips.position.x+=l;hips.rotation.y+=e;chest.rotation.y-=e*0.6;hips.rotation.z-=l*0.9;spine.rotation.z+=l*0.7;}
   if(A.cae>0.004){const d=ACC_.cae.dobla*A.cae*(1-(K.pk?K.pk.corre:0));sx-=0.5*d;cx-=0.5*d;hx+=0.25*d;} // al caer parado el tronco también recibe
+  if(Math.abs(A.br.x)+A.brA>0.004&&!(K.golpeK>0)&&!K.cambio&&!K.ges){const B=ACC_.cae.brazos,b=A.br.x*q,c=Math.min(1,A.brA)*q,dos=ARMAS3D.INFO[K.arma]?.tipo==='dos'&&!K.sinArma;if(!dos)for(const [l,R] of [[-1,K.armL],[1,K.armR]]){
+    const v=l<0?c:c*0.35;R.sh.rotation.z+=l*(b*B.abre+v*B.libre[1]);R.sh.rotation.x+=b*0.35+v*B.libre[0];R.el.rotation.x=Math.max(0.12,R.el.rotation.x+b*B.codo-v*0.35);}}
   y+=A.y.x;cx+=A.x.x;cy+=A.g.x;
   if(!(Math.abs(y)+Math.abs(cx)+Math.abs(cy)+Math.abs(cz)>1e-4))return;
   hips.position.y-=Math.max(-0.01,y)*q;spine.rotation.x+=sx*q+cx*0.3;chest.rotation.x+=cx*0.7;chest.rotation.y+=cy;spine.rotation.z+=cz*0.5;chest.rotation.z+=cz*0.5;hips.rotation.y+=cy*0.25*q;

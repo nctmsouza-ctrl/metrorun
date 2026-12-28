@@ -13,7 +13,7 @@ function updVecinos(dt){
 function vecCuerpo(id){
   const K=iniciarPose(crearCuerpo(id)),s=nuevoEstado(),Q=VEC_.gente[id],al=vecAlto(id),sem=Object.keys(VEC_.gente).indexOf(id)*1.73;
   Object.assign(s,{onGround:true});K.animT=sem*5;const o={id,K,s,al,edad:Q.edad,sem,en:"",k:0,q:null,A:null,u:0,a:0,m:0,t:0,fase:"nada",P:[],vel:0,mira:null,vx:0,vy:0,vw:0,tm:0,luc:null,ac:0};
-  K.player.visible=false;Promise.resolve(trajePone(K,1)).then(()=>{const c=VEV_.cuello[id];if(c)K.neck.position.y-=c*V;o.listo=true;K.player.visible=true;const g=TRAJE.geo[trajeClave(id,1)];if(g)g.userData.lodVeces=VEV_.detalle;});
+  K.player.visible=false;Promise.resolve(trajePone(K,1)).then(()=>{const c=VEV_.cuello[id];if(c)K.neck.position.y-=c*V;if(id==="sonia")vobElastico(K);o.listo=true;K.player.visible=true;const g=TRAJE.geo[trajeClave(id,1)];if(g)g.userData.lodVeces=VEV_.detalle;});
   escenas.metroScene.add(K.player);return o;
 }
 const vecQuiere=(o,p)=>o.en===p.en&&o.k===p.k;
