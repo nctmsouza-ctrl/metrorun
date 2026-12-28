@@ -9,7 +9,7 @@ const presoDe=K=>K.preso||(K.preso={w:0,t:0,aire:0,lleva:0,mira:0,bt:-1,de:0,ag:
 const presoVa=K=>!!K.preso&&(K.preso.bt>=0||K.preso.w>0.01);
 const presoTumbado=K=>!!K.preso&&K.preso.bt>=0;
 // la izquierda deja el arma: agarra, empuja o frena la caída
-const presoSuelta=K=>K.tumba||presoTumbado(K)?1:K.preso?K.preso.w:0;
+const presoSuelta=K=>presoTumbado(K)?1:Math.max(K.tumba&&K.para?1-suave((K.para.u-0.68)/0.2):0,K.preso?K.preso.w:0); // al pararse, la izquierda vuelve al arma de a poco: antes la soltaba hasta el final y saltaba en un cuadro
 // arma atravesada contra el cuerpo: cayendo de boca y mientras se para
 const presoCruza=K=>(K.tumba&&K.para?K.para.u<PRE_.bota.cruza:K.preso&&K.preso.bt>=0&&K.preso.de)&&!(K.apuntaT>0)?1:0;
 // el arma larga queda colgando de la derecha y se bambolea: rad que baja el cañón [cabeceo, giro]

@@ -80,11 +80,15 @@ function* suGaleria(E,R){const [a0,b0,a1,b1]=E.gal,y=E.Y,h=2.5,P=suPuestos(E);or
 function suFalsaB(s,c,v,n,sd,col){const e=s==="e"||s==="s"?1:-1,hz=s==="n"||s==="s",k=col||BC.grisO,[t0,t1,y0,y1]=v,B=(u0,u1,h0,h1,d)=>{const q0=Math.min(c,c+e*d),q1=Math.max(c,c+e*d);if(hz)orB("met",u0,q0,u1,q1,h0,h1,k);else orB("met",q0,u0,q1,u1,h0,h1,k);};
   orFalso(s,c+e*0.012,t0,t1,y0,y1,4,sd);for(let i=0;i<=n;i++){const t=Math.min(t1-0.05,t0+(t1-t0)*i/n);B(t,t+0.05,y0,y1,0.05);}for(const y of [y0,y1-0.05])B(t0,t1,y,y+0.05,0.07);}
 let SUC_LOCAL=null; // edificio que se está armando: su rubro decide qué dicen los letreros (maipu-b-piezas.js)
+// rubro del local que queda bajo un letrero, y de dónde salió. El frente sin rubro toma el de verdad una sola vez, así su letrero y su afiche dicen lo mismo
+function suRubro(s,t0,t1,m){const FR=SUC_LOCAL&&SUC_LOCAL.frentes?SUC_LOCAL.frentes.filter(f=>f.s===s&&f.t0<t1&&f.t1>t0):[],fr=FR.find(f=>LET_RUBRO[f.rubro])||FR[0];
+  return [!fr?null:LET_RUBRO[fr.rubro]?fr.rubro:fr.real?fr.real[0]:(fr.real=[letReal(m[0],m[2]),LET_COMO])[0],fr&&fr.real?fr.real[1]:""];}
+// una palabra sola sobre una placa que ya está puesta: c es la cara de la placa, t0..t1 y y0..y1 donde cabe; L: palabras fijas, si no es un local
+function suTexto(s,c,t0,t1,y0,y1,tinta,L){if(SIN_DIBUJO)return;const e=s==="e"||s==="s"?1:-1,hz=s==="n"||s==="s",rev=s==="n"||s==="e",m=WP(hz?(t0+t1)/2:c,y0,hz?c:(t0+t1)/2),[rub,como]=suRubro(s,t0,t1,m);
+  letAnota(m[0],m[2],letrasPone(Math.round(m[0]*37+m[2]*91+y0*13),t1-t0,y1-y0,tinta,null,L||letLista(m[0],m[2],CP_RUBROS,rub,como),(x,v,o)=>{const q=rev?t1-x:t0+x,z=c+e*(0.004+o*0.5);return hz?[q,y0+v,z]:[z,y0+v,q];}),CP_RUBROS);}
 function suCenefa(s,c,t0,t1,y0,y1,col,tinta,g){const e=s==="e"||s==="s"?1:-1,d=g||0.16,hz=s==="n"||s==="s",q0=Math.min(c,c+e*d),q1=Math.max(c,c+e*d);if(hz)orB("met",t0,q0,t1,q1,y0,y1,BC.grisO);else orB("met",q0,t0,q1,t1,y0,y1,BC.grisO);orCara("lac",s,c+e*(d+0.006),t0+0.05,t1-0.05,y0+0.05,y1-0.05,col);
   {const w=(t,k)=>{const q=hz?WP(t,y0,c+e*k):WP(c+e*k,y0,t);return[q[0],q[2]];};pieLocal(w(t0,0),w(t1,0),w((t0+t1)/2,1));}
-  if(SIN_DIBUJO)return;const rev=s==="n"||s==="e",m=WP(hz?(t0+t1)/2:c,y0,hz?c:(t0+t1)/2),W=t1-t0,H=y1-y0,sem=Math.round(m[0]*37+m[2]*91+y0*13),FR=SUC_LOCAL&&SUC_LOCAL.frentes?SUC_LOCAL.frentes.filter(f=>f.s===s&&f.t0<t1&&f.t1>t0):[],fr=FR.find(f=>LET_RUBRO[f.rubro])||FR[0],
-    // el frente sin rubro toma el de verdad una sola vez, así su letrero y su afiche dicen lo mismo
-    rub=!fr?null:LET_RUBRO[fr.rubro]?fr.rubro:fr.real?fr.real[0]:(fr.real=[letReal(m[0],m[2]),LET_COMO])[0],como=fr&&fr.real?fr.real[1]:"",
+  if(SIN_DIBUJO)return;const rev=s==="n"||s==="e",m=WP(hz?(t0+t1)/2:c,y0,hz?c:(t0+t1)/2),W=t1-t0,H=y1-y0,sem=Math.round(m[0]*37+m[2]*91+y0*13),[rub,como]=suRubro(s,t0,t1,m),
     P=(a,b,k)=>(x,v,o)=>{const q=rev?t0+a+W-2*a-x:t0+a+x,z=c+e*(d+0.008+o*k);return hz?[q,y0+b+v,z]:[z,y0+b+v,q];};
   if(tinta&&H>0.4){const h=H*0.5,w=Math.min(W*0.7,h*8),L=H/W>0.9?["PAN","GAS"]:CP_RUBROS;letAnota(m[0],m[2],letrasPone(sem,w,h,tinta,null,letLista(m[0],m[2],L,rub,como),P((W-w)/2,(H-h)/2,0.5)),L);}
   // tabla baja junto a la puerta: el afiche de precios · franja sin letras: la marca que dejaron las que se sacaron

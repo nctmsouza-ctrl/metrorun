@@ -2,7 +2,7 @@
    y las aspas y la rueda del ventilador. Siempre están en su lugar: cuando alguien las usa (vecinos-poses.js) pasan a su mano y después vuelven. Solo navegador.
    Script clásico: va después de recibe-mesa.js (usa su tazón) y de rescates-escena.js (la lana de la frazada). */
 "use strict";
-const VOB={listo:false,frazada:[],tazon:[],cuchara:[],naipes:[],ropa:[],aguja:[],aspas:null,rueda:null,palo:null,lata:null,vel:0,giro:0};
+const VOB={listo:false,frazada:[],tazon:[],cuchara:[],naipes:[],ropa:[],aguja:[],aspas:null,rueda:null,palo:null,lata:null,sopa:[],caldo:null,vel:0,giro:0};
 const _vobM=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.7,...o});
 function _vobPon(p,g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o;}
 // una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l
@@ -27,7 +27,7 @@ function vecObjetos(){
   const lata=_vobM(0xa9b0b4,{metalness:0.6,roughness:0.4}),caldo=_vobM(0x6b4422,{roughness:0.25}),loza=[0xd8d2c0,0xb9c4bb,0x8fa3ad,0xc9a25e].map(c=>_vobM(c,{roughness:0.42,side:THREE.DoubleSide}));
   const perfil=new THREE.LatheGeometry([[0,0.004],[0.032,0],[0.036,0.006],[0.06,0.03],[0.07,0.058],[0.066,0.058],[0.056,0.03],[0.03,0.01],[0,0.009]].map(([x,y])=>new THREE.Vector2(x,y)),32),sopa=new THREE.CircleGeometry(0.06,28);sopa.rotateX(-Math.PI/2);
   VEV_.platos.forEach(([x,z],i)=>{
-    const t=new THREE.Group();_vobPon(t,perfil,loza[i%4]);_vobPon(t,sopa,caldo,0,0.04,0).castShadow=false;t.position.set(x,F+0.84,z);t.userData.de=t.position.clone();G.add(t);VOB.tazon[i]=t;
+    const t=new THREE.Group();_vobPon(t,perfil,loza[i%4]);(VOB.sopa[i]=_vobPon(t,sopa,caldo,0,0.04,0)).castShadow=false;t.position.set(x,F+0.84,z);t.userData.de=t.position.clone();G.add(t);VOB.tazon[i]=t;
     VOB.cuchara[i]=vobCuchara(0.17,lata);G.add(VOB.cuchara[i]);vobCucharaEn(i);
   });
   // una mano de naipes por puesto, boca abajo sobre el carrete, a la orilla
@@ -46,7 +46,7 @@ function vecObjetos(){
   {const [x,y,z]=VEV_.olla,h=_vobM(0x30383b,{metalness:0.35,roughness:0.5,side:THREE.DoubleSide});
     _vobPon(G,new THREE.LatheGeometry([[0,0.004],[0.11,0],[0.125,0.012],[0.13,0.13],[0.137,0.134],[0.126,0.13],[0.12,0.015],[0,0.012]].map(([a,b])=>new THREE.Vector2(a,b)),36),h,x,y,z);
     for(const s of[-1,1])_vobPon(G,new THREE.TorusGeometry(0.03,0.006,8,16,Math.PI),h,x+s*0.13,y+0.095,z,0,0,-s*Math.PI/2);
-    const c=new THREE.CircleGeometry(0.124,30);c.rotateX(-Math.PI/2);_vobPon(G,c,caldo,x,y+0.088,z);VOB.palo=vobCuchara(0.27,_vobM(0x8a6238,{roughness:0.85}),0.026);G.add(VOB.palo);vobPalo();}
+    const c=new THREE.CircleGeometry(0.124,30);c.rotateX(-Math.PI/2);VOB.caldo=_vobPon(G,c,caldo,x,y+0.088,z);VOB.palo=vobCuchara(0.27,_vobM(0x8a6238,{roughness:0.85}),0.026);G.add(VOB.palo);vobPalo();}
   {const o=VOB.lata=new THREE.Group(),m=_vobM(0x9a4a32,{roughness:0.55});_vobPon(o,new THREE.CylinderGeometry(0.037,0.037,0.082,24),m,0,0.05,0);for(const y of[0.007,0.093])_vobPon(o,new THREE.CylinderGeometry(0.039,0.039,0.012,24),lata,0,y,0);
     o.position.set(...VEV_.lata);o.userData.de=o.position.clone();G.add(o);}
   // lo que gira del ventilador
@@ -104,4 +104,10 @@ function vobLejos(){
 // aspas: giran con quien da vueltas a la rueda, o solas cuando la base tiene corriente
 function vobVentilador(dt,fuerza){
   if(!VOB.listo)return;VOB.vel+=(fuerza-VOB.vel)*(1-Math.exp(-dt*(fuerza>VOB.vel?0.9:0.5)));VOB.aspas.rotation.z-=dt*VOB.vel*14;
+}
+// el elástico del alfiletero de Sonia: el cojín ya viene en su malla; sin esto parecía pegado a la muñeca
+function vobElastico(K){
+  let m=null;K.player.traverse(q=>{if(!m&&q.isSkinnedMesh)m=q;});const E=VEV_.elastico,i=m?m.geometry.userData.huesos.indexOf("elL"):-1;if(i<0)return;
+  const [a,l,r]=E.mide,g=new THREE.LatheGeometry([[r,-l/2],[r+0.0016,-l/2+0.001],[r+0.0021,0],[r+0.0016,l/2-0.001],[r,l/2]].map(([x,y])=>new THREE.Vector2(x,y)),28),G=new THREE.Group();
+  g.scale(a,1,1);G.applyMatrix4(m.skeleton.boneInverses[i]);const b=_vobPon(new THREE.Group(),g,_vobM(E.color,{roughness:0.9}),...E.en);G.add(b);m.skeleton.bones[i].add(G);
 }
