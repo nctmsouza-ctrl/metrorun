@@ -2069,9 +2069,9 @@ _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de me
 _los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no es el del mueble}_
 `FMV:5` `farolPuntos:7` `farolSitio:22` `farolPrende:30` `updFarolMision:32`
 
-## js/juego/recibe-vista.js — 16 KB, 142 líneas
+## js/juego/recibe-vista.js — 16 KB, 145 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe. ya: con el alijo abierto, que tapa la vista_
-`RCB_:5` `RCA:6` `RECV:7` `RES_:8` `updReservas:12` `recibeInstalar:17` `hazInstalar:25` `HOJ:38` `hojaInstalar:39` `updHoja:48` `hojaPlano:57` `hojaPinta:67` `recibeFrase:82` `recibeLlega:93` `recibeCamino:101` `recibeLuz:103` `RECL:109` `recibeLleva:110` `recibePaso:121`
+`RCB_:5` `RCA:6` `RECV:7` `RES_:8` `updReservas:12` `recibeInstalar:17` `hazInstalar:25` `HOJ:38` `hojaInstalar:39` `updHoja:48` `hojaPlano:57` `hojaPinta:67` `recibeFrase:85` `recibeLlega:96` `recibeCamino:104` `recibeLuz:106` `RECL:112` `recibeLleva:113` `recibePaso:124`
 
 ## js/juego/porton-vista.js — 10 KB, 88 líneas
 _resplandor pintado sobre una superficie_
@@ -2117,9 +2117,9 @@ _cajón de tablas con dos asas de cuerda, la base en el origen_
 _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 `TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `LATAS:29` `lataMalla:30` `updLatas:40` `updMesa:53`
 
-## js/juego/recibe-animo.js — 10 KB, 93 líneas
+## js/juego/recibe-animo.js — 10 KB, 96 líneas
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
-`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeDespide:29` `recibeDespideLlega:36` `recibeVecinoFrase:39` `recibeVecinoDice:44` `recibeMiraVecino:49` `recibeMesa:54` `updMesaCome:59` `recibeMiraCajon:68` `updVecinoEspera:72` `recibeSaludo:80` `recibeGesto:86`
+`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeDespide:29` `recibeDespideLlega:36` `recibeVecinoFrase:42` `recibeVecinoDice:47` `recibeMiraVecino:52` `recibeMesa:57` `updMesaCome:62` `recibeMiraCajon:71` `updVecinoEspera:75` `recibeSaludo:83` `recibeGesto:89`
 
 ## js/juego/recibe-comida.js — 9 KB, 75 líneas
 _para cuántos días alcanza lo que hay, con lo guardado en el alijo_
