@@ -257,7 +257,7 @@ function pesCae(e,fuerza=1,solo){
   for(const h in V.PU){const i=V.idx[h];if(i===undefined)continue;const t=C.eje[i][0]>=n?C.eje[i][0]:C.L.find(L=>L[0]===i&&L[1]>=n)?.[1];if(t===undefined)continue;
     const o=V.ori[h],p=V.PU[h];_pvA.set(p[0]-o[0],p[1]-o[1],p[2]-o[2]).applyMatrix4(K.B[i].matrixWorld);c.P.set([_pvA.x,_pvA.y,_pvA.z],t*3);}
   // el golpe entra en un punto y el resto lo sigue tirado por las uniones: se dobla ahí. Una velocidad pareja según la altura es justo el giro de una tabla
-  const hy=u>=0?clamp((c.P[u*3+1]-e.y-(e.air||0))/e.h,0.3,1):0,empuja=a=>u<0?0.4+a:G.todo+G.punto*Math.exp(-(((a-hy)/G.ancho)**2));
+  const hy=u>=0?clamp((c.P[u*3+1]-e.y-(e.air||0))/e.h,0.3,1):0,empuja=a=>u<0?0.4+a:(G.mole[e.pes.k]||G.todo)+G.punto*Math.exp(-(((a-hy)/G.ancho)**2));
   const cede=!tiro?0:G.gatea[e.pes.k]||(e.grande?0:G.cede*clamp((G.bota-tiro)/2,0,1)); // con un tiro flojo se desploma; el que lo bota (la escopeta de cerca) se lo lleva por el aire
   c.pe=V.idx[PESP[e.pes.k].pecho];c.ra=V.idx[PESP[e.pes.k].raiz];c.grande=e.grande;
   for(let i=0;i<N;i++){const y=c.P[i*3+1]-e.y-(e.air||0),a=clamp(y/e.h,0,1.2),pu=solo?0.35+G.solo*(a-0.6):empuja(a),r=()=>(Math.random()-0.5)*1.4,ro=i<n&&V.nom[i].startsWith("kn")?-2.6/l*(0.6+0.8*Math.random()):0; // ro: las rodillas ceden hacia quien pegó; sin eso caía tieso como una tabla
