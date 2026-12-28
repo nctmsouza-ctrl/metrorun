@@ -1638,7 +1638,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     fondo:{boca:0.45,queda:0.55,cae:1.1,largo:6.5,cielo:0.25,merca:0.8}, // locales vistos desde la vereda (interior-fondo.js): boca, cuánta luz de más le entra al borde de la calle; merca, montones de mercadería botada por metro de frente; cuánta luz queda al fondo, qué tan pronto cae, en cuántos metros, y cuánto más oscuro es el cielo
     vidrioRoto: false, // grietas finas y rectas en las ventanas rotas (vidrio-roto.js). Apagado hasta pasar la cinemática en el PC con ?vidrio
     radier: false, // veredas de hormigón gastadas (veredas-radier.js). Apagado hasta pasar la cinemática en el PC con ?radier
-    veredasQuebradas:{cada:45,tono:0.95}, // hormigón corrido partido y levantado (veredas-quebradas.js): m² de vereda por quiebre, y claridad de los pedazos
+    veredasQuebradas:{cada:45,tono:1}, // hormigón corrido partido y levantado (veredas-quebradas.js): m² de vereda por quiebre, y claridad de los pedazos
     veredasRotas:{arboles:0.8,alto:0.07,cada:42,taza:1.12}, // pastelones levantados (veredas-rotas.js): parte de los árboles que los empujan con sus raíces, m que suben junto al tronco, m² de vereda por cada grupo que cedió, y medio lado de la taza del árbol, que queda despejada
     pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza
     remates:{falta:0.06}, // tapas de muro y zócalos: parte de las piezas que se perdió

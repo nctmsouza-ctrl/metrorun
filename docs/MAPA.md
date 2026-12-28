@@ -626,9 +626,9 @@ _mugre de la lona, de 0 a 1: chorreras que bajan de la punta, y barro y verdín 
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
 `PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
 
-## js/mundo/veredas-quebradas.js — 6 KB, 52 líneas
+## js/mundo/veredas-quebradas.js — 6 KB, 55 líneas
 _recorta el polígono P [[x,z]…] dejando el lado donde (p-o)·n < 0_
-`quebCorta:6` `quebrada:11` `quebGrieta:32` `veredasQuebradas:39`
+`quebCorta:6` `quebrada:11` `quebGrieta:35` `veredasQuebradas:42`
 
 ## js/mundo/veredas-rotas.js — 8 KB, 52 líneas
 _un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_

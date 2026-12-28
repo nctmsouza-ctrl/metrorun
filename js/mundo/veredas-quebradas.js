@@ -20,12 +20,15 @@ function quebrada(x,z,y,rx,rz,g,c,R){
     // cada canto, quebrado: un punto extra corrido hacia adentro
     const B=[];A.forEach((p,e)=>{const q=A[(e+1)%A.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]);B.push(p);if(l>0.2){const f=r(0.3,0.7),h=r(0.004,0.03),mx=p[0]+(q[0]-p[0])*f,mz=p[1]+(q[1]-p[1])*f,L=Math.hypot(mx-s[0],mz-s[1])||1;B.push([mx-(mx-s[0])/L*h,mz-(mz-s[1])/L*h]);}});
     // se alza hacia el medio y muere a ras en la orilla
-    const alza=0.024+(1-k)*r(0.03,0.065),ix=(1-k*0.4)*r(-0.07,0.07)-s[0]/rx*0.07*k,iz=(1-k*0.4)*r(-0.07,0.07)-s[1]/rz*0.07*k,H=p=>y+clamp(alza+(p[0]-s[0])*ix+(p[1]-s[1])*iz,0.015,0.085),v=r(0.78,1.06),a=c.map(q=>q*v),b=[0.5,0.46,0.4].map(q=>q*v),b1=b.map(q=>q*0.45);
+    const alza=0.024+(1-k)*r(0.03,0.065),ix=(1-k*0.4)*r(-0.07,0.07)-s[0]/rx*0.07*k,iz=(1-k*0.4)*r(-0.07,0.07)-s[1]/rz*0.07*k,H=p=>y+clamp(alza+(p[0]-s[0])*ix+(p[1]-s[1])*iz,0.015,0.085),v=r(0.9,1.06),a=c.map(q=>q*v),b=[0.5,0.46,0.4].map(q=>q*v),b1=b.map(q=>q*0.45);
     const D=B.map(p=>{const q=en(p[0],p[1]);return [q[0],H(p),q[1]];}),N=D.length;pzP("VR_RAD",[...D].reverse(),a);
     for(let e=0;e<N;e++){const p=D[e],q=D[(e+1)%N];pzQ("PZ_HOR",q,p,[p[0],y+0.002,p[2]],[q[0],y+0.002,q[2]],0,null,[b,b,b1,b1]);}
   });
   pzMancha(1,x,y+0.006,z,rx*2.5,rz*2.5,-g,0x1a1510);
-  for(let i=0;i<4;i++){const a=R()*6.283,k=r(0.2,0.95),q=en(Math.cos(a)*rx*k,Math.sin(a)*rz*k);pzMata(q[0],y+0.01,q[1],r(0.2,0.42),r(0.12,0.3),R()<0.55?0x9aa06a:0xb8ad78);}
+  // matas en las ranuras: a medio camino entre dos pedazos vecinos
+  for(let i=0;i<4;i++){const s=P[R()*n|0];let o=null,d=9;for(const e of P){const l=e===s?9:Math.hypot(e[0]-s[0],e[1]-s[1]);if(l<d){d=l;o=e;}}const q=en((s[0]+o[0])/2,(s[1]+o[1])/2);pzMata(q[0],y+0.01,q[1],r(0.2,0.42),r(0.12,0.3),R()<0.55?0x9aa06a:0xb8ad78);}
+  // migas y arena alrededor: el corte no termina en seco
+  for(let i=0;i<16;i++){const a=R()*6.283,k=r(0.88,1.25),q=en(Math.cos(a)*rx*k,Math.sin(a)*rz*k),w=r(0.008,0.032);debrisChunk(R,q[0],y,q[1],w,w*0.9,w*0.7,dimc(0x9a9488,r(0.5,0.9)),{k:4});}
   return en;
 }
 // una grieta abierta que parte en x, z hacia g: cinta de tierra oscura que se angosta, con matas chicas en hilera
