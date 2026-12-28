@@ -93,22 +93,27 @@ function compila(o,S=null,aparte=false){
     if(L.length)setTimeout(f,10);else{puertaAbre(o,S||o);ok();}};f();});
 }
 // cuántos programas está armando la tarjeta. Con sesenta pedidos en tres segundos no atendía nada más, y la primera imagen que se le mandaba detenía la página hasta 3,7 s (entrada a la calle, 2026-12-28)
-const progFila=()=>renderer.info.programs.filter(p=>p.program&&!p.visto&&!p.isReady()).length;
-async function progCupo(){const Q=CONFIG.mundo.programas,t=performance.now();while(progFila()>=Q.enFila&&performance.now()-t<Q.topeMs)await espera_(12);} // topeMs: si la tarjeta no avisa, sigue igual
-// los de o (una malla o una escena entera) para dibujarlo en S, unos pocos por cuadro y sin dejar más de enFila esperando, contando los de todos. en(f): corre f con las luces y la cámara con que se va a dibujar
-async function compilaTramos(o,en,S=o,aparte=false){
-  const L=[],v=new Map(),nada={traverse(){},traverseVisible(){}},Q=CONFIG.mundo.programas,luces=o===S?nada.traverseVisible:f=>o.traverseVisible(f);
+// Los aparte (caras nuevas, hasta 40 s la primera vez) llevan su propia cuenta: con una sola, tres caras dejaban invisible todo lo que esperaba en la puerta
+const progFila=(aparte=false)=>renderer.info.programs.filter(p=>p.program&&!p.visto&&!!p.aparte===aparte&&!p.isReady()).length;
+// en el negro de antes de la cinemática los tirones no se ven, y con pocos a la vez partía sin suelo
+const progTope=()=>{const Q=CONFIG.mundo.programas;return introEspera()?Q.negro:started?Q.enFila:Q.menu;};
+// lo que espera en la puerta ya se está mirando: pasa delante. topeMs: si la tarjeta no avisa, sigue igual
+async function progCupo(aparte){const t=performance.now();while((progFila(aparte)>=progTope()||PUERTA.cola.length)&&performance.now()-t<CONFIG.mundo.programas.topeMs)await espera_(12);}
+// los de o (una malla o una escena entera) para dibujarlo en S, unos pocos por cuadro y sin dejar más de enFila esperando, contando los de todos (progTope). en(f): corre f con las luces y la cámara con que se va a dibujar
+async function compilaTramos(o,en,S=o,aparte=false,tope=Infinity){ // tope: ms que espera a que estén, desde que ya los pidió todos
+  const L=[],v=new Map(),nada={traverse(){},traverseVisible(){}},luces=o===S?nada.traverseVisible:f=>o.traverseVisible(f);
   o.traverse(q=>{if(!q.geometry)return;for(const m of [].concat(q.material||[])){const k=puertaFirma(q.geometry,m,q,false,S),s=v.get(m)||v.set(m,new Set()).get(m);if(s.has(k))continue;s.add(k);L.push(Object.create(q,{material:{value:m}}));}});
   while(L.length){
-    await progCupo();const t=performance.now(),de=aparte&&new Set(renderer.info.programs);
-    do{const q=L.splice(0,3);en(()=>renderer.compile({traverse:f=>q.forEach(f),traverseVisible:luces},camera,S));}while(L.length&&performance.now()-t<CONFIG.mundo.estrenoMs&&progFila()<Q.enFila);
+    await progCupo(aparte);const t=performance.now(),de=aparte&&new Set(renderer.info.programs);
+    do{const q=L.splice(0,3);en(()=>renderer.compile({traverse:f=>q.forEach(f),traverseVisible:luces},camera,S));}while(L.length&&performance.now()-t<CONFIG.mundo.estrenoMs&&progFila(aparte)<progTope());
     if(aparte)for(const p of renderer.info.programs)if(!de.has(p))p.aparte=true;
     if(L.length)await espera_(12);
   }
-  await en(()=>compila(nada,S,aparte));if(S===scene||S===escenas?.metroScene)for(const [m,s] of v)for(const k of s)puertaPone(PUERTA.ya,m,k); // solo lo pedido aquí: lo que llegó a la escena mientras tanto tiene su propia espera
+  const fin=en(()=>compila(nada,S,aparte)).then(()=>true);if(!await(tope<1e9?Promise.race([fin,espera_(tope)]):fin))return; // no alcanzaron: los que falten los cuida la puerta
+  if(S===scene||S===escenas?.metroScene)for(const [m,s] of v)for(const k of s)puertaPone(PUERTA.ya,m,k); // solo lo pedido aquí: lo que llegó a la escena mientras tanto tiene su propia espera
 }
 // los programas de o para dibujarlo en S
-const programas=(o,S=scene,tope=15000,aparte=false)=>SIN_DIBUJO?Promise.resolve():Promise.race([compilaTramos(o,f=>conJugador(S,f),S,aparte),espera_(tope)]); // si la tarjeta no avisa, sigue igual
+const programas=(o,S=scene,tope=15000,aparte=false)=>SIN_DIBUJO?Promise.resolve():compilaTramos(o,f=>conJugador(S,f),S,aparte,tope);
 // malla suelta con esa geometría, solo para prepararla: el programa de una malla con huesos es otro
 function prepMalla(g,m){const o=new THREE.SkinnedMesh(g,m);o.receiveShadow=true;o.bind(new THREE.Skeleton((g.userData.huesos||[0]).map(()=>new THREE.Bone())),new THREE.Matrix4());return o;}
 // deja en la tarjeta las imágenes y los programas de o (grupo o malla, con o sin escena) para dibujarlo en S. Se cumple cuando ya no trabaría nada

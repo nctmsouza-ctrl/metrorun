@@ -3,7 +3,7 @@
    Lo que conviene tener listo de antes va igual por prepara() (preparar.js): esto atrapa lo que nadie previó. Script clásico: va después de preparar.js. */
 "use strict";
 // ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de cada juego de atributos
-const PUERTA={ya:new WeakMap(),va:new WeakMap(),geo:new WeakMap(),nom:new Map(),cola:[],n:0,sin:new WeakMap(),visto:[new WeakSet(),new WeakSet()],tope:0,gasto:0,falta:0,entra:null};
+const PUERTA={ya:new WeakMap(),va:new WeakMap(),geo:new WeakMap(),nom:new Map(),cola:[],n:0,pidio:0,sin:new WeakMap(),visto:[new WeakSet(),new WeakSet()],tope:0,gasto:0,falta:0,entra:null};
 const puertaVacia=()=>!PUERTA.cola.length&&!PUERTA.n;
 // el programa depende del material, de qué atributos trae la malla, de cómo se repite o se mueve y de la escena: la calle y el metro tienen otra cantidad de luces. som: el material de sombra es uno solo para casi todo, y Three le cambia lo demás en cada malla
 function puertaFirma(g,m,o,som,S){
@@ -33,7 +33,7 @@ const puertaSin=S=>{let q=PUERTA.sin.get(S);if(!q)PUERTA.sin.set(S,q=Object.crea
 // una vez por cuadro (prepPaso): manda a armar lo que llegó. Pedirlo también cuesta, así que va de a pocos
 function puertaPaso(ms){
   const t0=performance.now();
-  while(PUERTA.cola.length&&progFila()<CONFIG.mundo.programas.enFila){ // el resto, cuando la tarjeta termine los que tiene
+  while(PUERTA.cola.length&&(progFila()<progTope()||t0-PUERTA.pidio>CONFIG.mundo.programas.topeMs)){PUERTA.pidio=t0; // el resto, cuando la tarjeta termine los que tiene; si no avisa, sigue igual
     const {S,som}=PUERTA.cola[0],L=[];while(L.length<6&&PUERTA.cola[0]?.S===S&&PUERTA.cola[0].som===som)L.push(PUERTA.cola.shift());
     const grupo={traverse:f=>L.forEach(q=>f(q.o)),traverseVisible(){}},fin=()=>{PUERTA.n--;for(const q of L){puertaPone(PUERTA.ya,q.m,q.k);PUERTA.va.get(q.m)?.delete(q.k);}if(som)SOMBRAS.clave=LEJOS.clave="";}; // la sombra guardada se hizo sin ellas
     PUERTA.n++;Promise.race([conJugador(S,()=>compila(grupo,som?puertaSin(S):S)),espera_(15000)]).then(fin,e=>{console.warn("puerta: "+e.message);fin();});
