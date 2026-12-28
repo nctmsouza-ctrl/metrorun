@@ -47,10 +47,10 @@ function introCuaUno(i){
   if(!c.listo){const a=armasDe(voc);c.arma=a.find(k=>CONFIG.armas[k].ranura==="principal")||a[0]||"pistol";vestirArma(c.K,c.arma);c.K.llevaT=1;c.listo=true;}
   return c;
 }
-// los cinco jefes, la gente de la ola, el dron y las Pesadillas del cerco y la huida. Se piden desde el menú (menu.js) o, si no, en la espera: antes llegaban en plena escena y la trababan
+// los cinco runners (primero: eran lo último en llegar y el negro los esperaba), los jefes, la gente de la ola, el dron y las Pesadillas del cerco y la huida. Se piden desde el menú (menu.js) o, si no, en la espera: antes llegaban en plena escena y la trababan
 function introPrecarga(){
   if(INT.pre||SIN_DIBUJO)return;const P=INT.pre={ok:false},{cerco,grupos}=INT_;
-  Promise.all([arieteTrae,tendidoTrae,ahogadoTrae,sudarioTrae,()=>pesTrae("horapunta"),genteTrae,dronModelo,...[...new Set([...cerco.quienes,...grupos.quienes,...grupos.techo])].map(k=>()=>pesTrae(k))]
+  Promise.all([...Object.values(INT_CUERPO).map(v=>()=>trajeCarga(v,1)),arieteTrae,tendidoTrae,ahogadoTrae,sudarioTrae,()=>pesTrae("horapunta"),genteTrae,dronModelo,...[...new Set([...cerco.quienes,...grupos.quienes,...grupos.techo])].map(k=>()=>pesTrae(k))]
     .map(f=>Promise.resolve().then(f).catch(e=>console.warn("intro: "+e.message)))).then(()=>{P.ok=true;});
 }
 // antes de partir, en negro: arma los cuerpos de a uno, espera a los jefes y a que el juego deje de trabarse. true: ya se puede empezar (pasado esperaTope, igual)
