@@ -1,0 +1,27 @@
+// Montarse en El Ahogado (js/juego/montar.js): subir, aferrarse, pegarle a la bomba, caerse y lo que viaja por la red. En Node, sin navegador.
+// Uso: node tests/montar.js   (parte de npm run test:rapido)
+process.env.MAPA_PRUEBA = 'real';
+const { evaluar } = require('../sim/cargar-mundo').cargarMundo();
+let fallas = 0;
+const prueba = (nombre, f) => { let r; try { r = evaluar(`(() => {${f}})()`); } catch (e) { r = { ok: false, error: e.message, en: (e.stack || '').split('\n').slice(1, 3) }; } if (!r.ok) fallas++; console.log(`${r.ok ? '✔' : '✗'} montar.${nombre} ${JSON.stringify(r)}`); };
+evaluar(`
+  var DT = 1 / 60, J = players[0], E, inp = {}, CX, CZ;
+  busca: for (CX = -300; CX < 500; CX += 6) for (CZ = -300; CZ < 300; CZ += 6) if (!qBoxes(CX - 24, CX + 24, CZ - 24, CZ + 24).some(b => b.y1 > 0.5) && Math.abs(groundYAt(CX, CZ)) < 0.3) break busca;
+  Object.assign(CONFIG.jefeAhogado, { centro: { x: CX, z: CZ }, despierta: 500, suelta: 500, zona: { x0: CX - 60, x1: CX + 60, z0: CZ - 60, z1: CZ + 60 } });
+  var va = (x, z, j = J) => Object.assign(j.st, { x, y: groundYAt(x, z), z, vx: 0, vy: 0, vz: 0, onGround: true, dashT: 0, sliding: false, sta: 100, agT: 0, pm: false, inmovil: false, hp: 1e6, invuln: 0, trF: 0, tiZ: 0, gaF: 0, monE: 0, zafa: false, aferra: false });
+  var nace = () => { ZA.clear(); for (const e of enemies.slice()) removeEnemy(e); for (const c of CAMPS) { c.active = false; c.calla = true; } while (players.length > 1) players.pop(); inp = { ix: 0, iz: 0 }; simSemilla(5); J.monPide = J.monPega = false; J.arma = 'tubo';
+    E = spawnZombieAt('ahogado', CX, CZ, { lvl: 1, forzar: true }); Object.assign(E, { x: CX, z: CZ, air: 0, hp: 6300, max: 6300, y: groundYAt(CX, CZ) }); Object.assign(E.aho, { acc: 'anda', t: 0, pausa: 99, cambia: 99, bv: 504 }); E.g.rotation.y = 0; va(CX - 0.6, CZ + 5); return E; };
+  var pasa = (s, cada) => { for (let t = 0; t < s; t += DT) { if (cada && cada(t) === false) break; pensarEnemigos(DT); for (const j of players) physics(DT, inp, j); } };
+  var arriba = (j = J) => montado(E, j), sube = () => { nace(); J.monPide = true; pasa(1.4); return arriba(); };`);
+prueba('seSubePorLaCola', `nace(); va(CX, CZ - 5); const frente = montaPuede(E, J); va(CX + 0.5, CZ + 4.5); const atras = montaPuede(E, J); E.aho.acc = 'hunde'; const abajo = montaPuede(E, J); E.aho.acc = 'anda'; J.monPide = true; let salto = 0, x = J.st.x, y = J.st.y, z = J.st.z;
+  pasa(1.4, () => { salto = Math.max(salto, Math.hypot(J.st.x - x, J.st.y - y, J.st.z - z)); x = J.st.x; y = J.st.y; z = J.st.z; }); const alto = J.st.y - E.y;
+  return { ok: !frente && atras === 1 && !abajo && arriba() && alto > 2.5 && salto < 0.35, frente, atras, abajo, alto, salto };`);
+prueba('elCorcoveoBotaAlQueNoSeAferra', `const a = sube(); let t0 = null, hp = J.st.hp; pasa(6, t => { if (E.aho.acc === 'sacude' && t0 === null) t0 = t; return arriba(); }); const cae = !arriba(), vy = J.st.vy; pasa(2.5); const d = Math.hypot(J.st.x - E.x, J.st.z - E.z); return { ok: a && t0 !== null && cae && vy > 4 && J.st.hp < hp && J.st.agT <= 0 && J.st.onGround && !solForma(E) === false && d > 1.5, a, t0, vy, d, dano: hp - J.st.hp };`);
+prueba('aferradoAguantaYSeCansa', `const a = sube(); inp.sprintHeld = true; let n = 0, antes = ''; pasa(5, () => { if (E.aho.acc === 'sacude' && antes !== 'sacude') n++; antes = E.aho.acc; }); const queda = arriba(), sta = J.st.sta; J.st.sta = 5; pasa(9, () => arriba()); return { ok: a && n >= 1 && queda && sta < 80 && sta > 30 && !arriba(), n, queda, sta };`);
+prueba('alTerceroSeHunde', `sube(); inp.sprintHeld = true; pasa(30, () => { J.st.sta = 100; return arriba(); }); return { ok: !arriba() && E.aho.acc === 'hunde' && E.aho.monN === 3, acc: E.aho.acc, n: E.aho.monN };`);
+prueba('rompeLaBombaAGolpes', `sube(); let t = 0; const hp = E.hp; pasa(40, u => { t = u; J.st.sta = 100; E.aho.monN = 0; const s = E.aho.acc === 'sacude'; inp.sprintHeld = s; J.monPega = !s; return E.aho.bomba && arriba(); }); pasa(0.05); return { ok: !E.aho.bomba && E.aho.acc === 'revienta' && !arriba() && t > 5 && t < 16 && E.hp < hp, t: +t.toFixed(1), dano: hp - E.hp };`);
+prueba('saltaCuandoQuiere', `const a = sube(); inp.jumpPressed = true; pasa(0.05); inp.jumpPressed = false; const cae = !arriba(), hp = J.st.hp; J.monPide = true; pasa(1.5); return { ok: a && cae && !arriba() && J.st.hp === hp && Math.hypot(J.st.x - E.x, J.st.z - E.z) > 1.5, cae, d: Math.hypot(J.st.x - E.x, J.st.z - E.z), hp: hp - J.st.hp };`);
+prueba('cabenDosYNoLosAtaca', `nace(); const K = addPlayer(), M = addPlayer(); va(CX + 0.6, CZ + 5, K); va(CX + 0.4, CZ + 6, M); J.monPide = K.monPide = true; pasa(1.3); M.monPide = true; pasa(0.1); const n = E.aho.mon.length, l = E.aho.mon.map(m => m.l).join(), tercero = arriba(M); players.splice(players.indexOf(M), 1); inp.sprintHeld = true; E.aho.pausa = 0; const v = new Set(); let mueve = 0; pasa(8, () => { v.add(E.aho.acc); mueve = Math.max(mueve, Math.hypot(E.x - CX, E.z - CZ)); });
+  while (players.length > 1) players.pop(); return { ok: n === 2 && l === '-1,1' && !tercero && [...v].every(k => ['anda', 'sacude'].includes(k)) && mueve > 5, n, l, v: [...v].join(), mueve };`);
+prueba('porLaRed', `sube(); E.aho.mon[0].n = 3; const q = ahogadoVer([E], {}); return { ok: JSON.stringify(q[0][7]) === '[[' + (J.id ?? 1) + ',-1,3,0]]' && redComandoValido([1, 0, 0, 0, 0, MONTA_SUBE]) && redComandoValido([1, 0, 0, 0, 0, MONTA_PEGA, 1.5]), q };`);
+console.log(fallas ? `FALLÓ: ${fallas}` : 'TODO OK'); process.exit(fallas ? 1 : 0);

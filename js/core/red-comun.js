@@ -41,7 +41,7 @@ function redLeer(s,num,log){let b=0;log.forEach((k,i)=>{if(s[k])b|=1<<i;});const
 function redPoner(s,num,log,a){num.forEach((k,i)=>{s[k]=a[i];});const b=a[num.length];log.forEach((k,i)=>{s[k]=!!(b&1<<i);});s.trepa=s.trF>0?s.trA:null;}
 function redComandoValido(c){
   return Array.isArray(c)&&(c.length===6||c.length===7)&&c.every(Number.isFinite)&&Number.isInteger(c[0])&&Math.abs(c[1])<=1&&Math.abs(c[2])<=1&&
-    Number.isInteger(c[3])&&c[3]>=0&&c[3]<4096&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&(Math.abs(c[5])<=USE.length||trepaComando(c[5])||c[5]===EMBESTIDA||c[5]===CUERDA||c[5]===QUIEBRE||ganchoComando(c[5])||c[5]>=PM_USO&&c[5]<PM_USO+PMR.pasos.length||puertaComandoValido(c[5]));
+    Number.isInteger(c[3])&&c[3]>=0&&c[3]<4096&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&(Math.abs(c[5])<=USE.length||trepaComando(c[5])||c[5]===EMBESTIDA||c[5]===CUERDA||c[5]===QUIEBRE||c[5]===MONTA_SUBE||c[5]===MONTA_PEGA||ganchoComando(c[5])||c[5]>=PM_USO&&c[5]<PM_USO+PMR.pasos.length||puertaComandoValido(c[5]));
 }
 // a dónde lleva un punto de uso (ascensor, puerta): null si no mueve a nadie (por ejemplo, si solo da un aviso).
 // Sin corriente en la Torre, ["hueco", piso]: se trepa (torre-mover.js).
@@ -65,6 +65,8 @@ function redPasoYa(j,c,dt){
   else if(c[5]===EMBESTIDA){if((j.vocacion||prog.voc)==="atleta")cargaSalta(s,c[4]);}
   else if(c[5]===CUERDA){if(!misionCarga(j))cuerdaEmpezar(s);}
   else if(c[5]===QUIEBRE){if((j.vocacion||prog.voc)==="atleta"&&habTiene("extra",j.prog))quiebreSalta(s,c[4],c[1],c[2]);}
+  else if(c[5]===MONTA_SUBE)j.monPide=true;
+  else if(c[5]===MONTA_PEGA)j.monPega=true;
   else if(ganchoComando(c[5])){if((j.vocacion||prog.voc)==="ingeniero"&&habTiene("definitiva",j.prog)&&!misionCarga(j))ganchoTira(s,...ganchoLee(c[5]));}
   else if(c[5]&&!s.pm){
     const u=USE[Math.abs(c[5])-1];
