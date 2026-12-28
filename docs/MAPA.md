@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 204 KB, 1715 líneas
+## js/config.js — 205 KB, 1717 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1035,7 +1035,7 @@ _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 
 _fase por segundo. K.sigK elige la medida de cada paso_
 `SIG_:6` `pieSigilo:12` `piernaSigilo:20` `rodillaCarga:26` `altoCamina:27` `poseSigilo:33`
 
-## js/juego/personajes-caido.js — 13 KB, 127 líneas
+## js/juego/personajes-caido.js — 13 KB, 128 líneas
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
 `CAI_:8` `caidoCuerpo:11` `YAC_LARGO:29` `yaceMide:30` `yaceEn:36` `yaceAnda:37` `yaceSuelta:52` `reaSube:60` `reaVa:66` `poseCaido:97`
 
@@ -1043,9 +1043,9 @@ _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · 
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
 `RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragVive:33` `ragCabeza:44` `ragChoca:49` `ragUne:57` `ragPaso:58` `ragMarco:75` `ragHuesos:77` `ragCuerpo:97` `ragVuelve:116` `ragGira:122` `RAG_TRONCO:128` `ragRueda:129` `ragBrazos:146` `ragPosa:151` `ragArma:159` `ragArmaDe:165`
 
-## js/juego/personajes-tirado.js — 12 KB, 133 líneas
+## js/juego/personajes-tirado.js — 12 KB, 134 líneas
 _cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a ver si respira: 0 empuja, 1 escu_
-`TIR_:9` `tirMiembro:23` `tirAlcanza:31` `tirFloja:38` `tirArrastre:47` `tirPie:70` `tirEspalda:72` `tirToma:82` `tirHunde:89` `tirPeso:93` `tirReanima:98` `tirSujeta:110` `tirMiembros:118` `tirFrena:129`
+`TIR_:9` `tirMiembro:23` `tirAlcanza:31` `tirFloja:38` `tirArrastre:47` `tirPie:70` `tirEspalda:72` `tirToma:82` `tirHunde:89` `tirPeso:93` `tirReanima:98` `tirSujeta:110` `tirMiembros:119` `tirFrena:130`
 
 ## js/juego/enemigos-motor.js — 1 KB, 24 líneas
 `Z_MEDIDA:5` `zAnimate:9` `zCorpse:18` `updCorpses:23`
@@ -1232,9 +1232,9 @@ _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
 `escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:193` `alzaPiernas:200` `alzaFrena:205` `alzaArma:210` `alzaToma:218` `alzaRecoge:228` `recogePone:245` `alzaSaca:252` `alzaCarga:254` `alzaRodilla:260` `alzaPaso:267` `alzaPone:276`
 
-## js/juego/personajes-levanta.js — 3 KB, 28 líneas
+## js/juego/personajes-levanta.js — 7 KB, 57 líneas
 _el valor de una tabla [[u, v], …] en u, suave entre una fila y la otra_
-`LEV_:5` `levEn:7` `levLugar:9` `levPone:16`
+`LEV_:5` `levEn:7` `levLugar:9` `levPone:16` `levFrente:30` `levJunta:35` `levDa:39` `levToma:47` `levTira:53`
 
 ## js/juego/personajes-inercia.js — 6 KB, 52 líneas
 _dónde quedan manos y pies desde el lugar del jugador, sin tocar las matrices. P, h: la cadera, en ese mismo ma_

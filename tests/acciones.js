@@ -210,17 +210,25 @@ const path = require("path"), { chromium } = require("playwright");
         D[voc] = [r2(codo), r2(lejos), r2(b - a), r2(z1 - z0), r2(encima), r2(Math.abs(O.chest.position.z))]; if (!(codo > 128 && lejos < 0.3 && b - a > 0.05 && z1 - z0 > 0.05 && encima > 0.3 && Math.abs(O.chest.position.z) < 1e-6)) mal++; S.remove(K.player); S.remove(O.player); }
       } finally { performance.now = ahora; }
       ok("reanimar.pesoEnElPecho", !mal, D); }
-    { const D = {}; let mal = 0; // se para con ayuda: con el pecho ya derecho la cadera sigue en el suelo, los pies no se mueven mientras sube, nada salta, termina en su lugar, y quien ayuda no lo suelta. Y al arrodillarse la cadera nunca cae de golpe
+    { const D = {}; let mal = 0; // se para con ayuda: con el pecho ya derecho la cadera sigue en el suelo, los pies no se mueven mientras sube, nada salta, termina en su lugar, y quien ayuda lo tira de la mano sin soltarla. Y al arrodillarse la cadera nunca cae de golpe
       const ahora = performance.now; let reloj = 200000; performance.now = () => reloj; const w = [0, 1, 2, 3].map(() => new THREE.Vector3()); try {
       for (const voc of VOC) { const O = cuerpo(voc, "fusil"), o = nuevo(), K = cuerpo("medica", "fusil"), s = nuevo(); o.x += 3; s.x = o.x + 1.2; s.z = o.z; const anda = () => { reloj += dt * 1000; paso(O, o, 0); paso(K, s, 0); }; o.inmovil = o.arrastra = true; for (let i = 0; i < 120; i++) anda();
         let cae = 0, y = null; O.ayuda = 1; for (let i = 0; i < 240; i++) { K.rea = yaceEn(O, { x: o.x, y: o.y, z: o.z }, o.face); anda(); const h = K.hips.getWorldPosition(w[0]).y; if (y !== null && K.reW > 0) cae = Math.max(cae, (y - h) / dt); y = h; }
         O.ayuda = 0; K.rea = null; o.inmovil = o.arrastra = false; let cad = 9, pie = 0, salta = 0, mano = 0, p0 = null, c0 = null;
-        for (let i = 0; i < 300; i++) { anda(); O.player.updateMatrixWorld(true); K.player.updateMatrixWorld(true); const u = O.para ? O.para.u : -1, c = O.head.getWorldPosition(w[1]), h = O.hips.getWorldPosition(w[2]); if (c0) salta = Math.max(salta, c.distanceTo(c0) / dt); c0 = c.clone(); if (u < 0) continue;
+        for (let i = 0; i < 6 / dt; i++) { anda(); O.player.updateMatrixWorld(true); K.player.updateMatrixWorld(true); const u = O.para ? O.para.u : -1, c = O.head.getWorldPosition(w[1]), h = O.hips.getWorldPosition(w[2]); if (c0) salta = Math.max(salta, c.distanceTo(c0) / dt); c0 = c.clone(); if (u < 0) continue;
           if (cad === 9 && c.y - h.y > 0.4 * (O.alto || 1)) cad = h.y - o.y; const f = O.legR.an.getWorldPosition(w[3]); if (u > 0.36 && u < 0.75) { p0 = p0 || f.clone(); pie = Math.max(pie, f.distanceTo(p0)); }
-          if (u > 0.2 && u < 0.7) { const a = [O.armL, O.armR].flatMap(A => [A.sh, A.el]).map(g => g.getWorldPosition(new THREE.Vector3())); mano = Math.max(mano, Math.min(...[K.armL, K.armR].map(A => { A.wr.getWorldPosition(w[0]); return Math.min(...a.map(q => q.distanceTo(w[0]))); }))); } }
-        const lugar = Math.hypot(O.player.position.x - o.x, O.player.position.z - o.z); D[voc] = [r2(cad), r2(pie), r2(salta), r2(mano), r2(lugar), r2(cae)]; if (!(cad < 0.25 && pie < 0.04 && salta < 6 && mano < 0.32 && lugar < 0.02 && cae < 2)) mal++; S.remove(K.player); S.remove(O.player); }
+          if (u > 0.52 && u < 0.84) mano = Math.max(mano, O.armL.wr.getWorldPosition(w[0]).distanceTo(K.armR.wr.getWorldPosition(w[3]))); }
+        const lugar = Math.hypot(O.player.position.x - o.x, O.player.position.z - o.z); D[voc] = [r2(cad), r2(pie), r2(salta), r2(mano), r2(lugar), r2(cae)]; if (!(cad < 0.25 && pie < 0.04 && salta < 6 && mano < 0.18 && lugar < 0.02 && cae < 2)) mal++; S.remove(K.player); S.remove(O.player); }
       } finally { performance.now = ahora; }
       ok("reanimar.seParaConAyuda", !mal, D); }
+    { const D = {}; let mal = 0; // si quien ayuda se va corriendo a medio tirar, el otro igual se para, nada salta y las manos se sueltan
+      const ahora = performance.now; let reloj = 200000; performance.now = () => reloj; const w = [0, 1].map(() => new THREE.Vector3()); try {
+      for (const voc of ["atleta", "ingeniero", "cantante"]) for (const corta of [0.3, 0.45, 0.65]) { const O = cuerpo(voc, "fusil"), o = nuevo(), K = cuerpo("medica", "fusil"), s = nuevo(); o.x += 3; s.x = o.x + 1.2; s.z = o.z; const anda = () => { reloj += dt * 1000; s.x += s.vx * dt; paso(O, o, 0); paso(K, s, Math.hypot(s.vx, s.vz) > 0.3 ? 1 : 0); }; o.inmovil = o.arrastra = true; for (let i = 0; i < 120; i++) anda();
+        O.ayuda = 1; for (let i = 0; i < 200; i++) { K.rea = yaceEn(O, { x: o.x, y: o.y, z: o.z }, o.face); anda(); } O.ayuda = 0; K.rea = null; o.inmovil = o.arrastra = false; let cab = 0, man = 0, a = null, b = null;
+        for (let i = 0; i < 4.5 / dt; i++) { if (O.para && O.para.u > corta) s.vx = 4; anda(); O.player.updateMatrixWorld(true); const c = O.head.getWorldPosition(w[0]), m = O.armL.wr.getWorldPosition(w[1]); if (a) { cab = Math.max(cab, c.distanceTo(a) / dt); man = Math.max(man, m.distanceTo(b) / dt); } a = c.clone(); b = m.clone(); }
+        const alto = a.y - o.y; D[voc + corta] = [r2(cab), r2(man), r2(alto), !!O.para]; if (!(cab < 6 && man < 9 && alto > 1.1 && !O.para)) mal++; S.remove(K.player); S.remove(O.player); }
+      } finally { performance.now = ahora; }
+      ok("reanimar.loSueltan", !mal, D); }
     { const D = {}; let mal = 0; // aterrizar: el cañón no se entierra
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0); s.y = 4; s.onGround = false; s.vy = 0; let y = 9; for (let i = 0; i < 200; i++) { if (!s.onGround) { s.vy -= P.gravity * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.onGround = true; } } paso(K, s, 0); if (s.onGround) { s.vy = 0; y = Math.min(y, K.armaG.localToWorld(v1.set(0, 0, -ARMAS3D.INFO.fusil.boca)).y); } }
         D[voc] = r2(y); if (!(y > 0.02)) mal++; S.remove(K.player); }
