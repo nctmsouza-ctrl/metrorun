@@ -45,10 +45,10 @@ for(const [id,L] of Object.entries({
     ["luz","De noche apagan la luz y ahí me acuerdo de cómo era todo el rato antes."],["agua","Ayer me lavé los dientes con agua entera. Entera."]
   ],
   renata:[
-    ["","Ordené los planos por fecha. Cristián los desordena. Yo creo que lo hace para que le hable."],["","¿Se fijó en que nadie dice «cuando» esto se arregle? Dicen «si»."],["","Mi mamá me hacía repetir los huesos de la mano antes de dormir. Escafoides, semilunar, piramidal. Todavía los digo."],["","Rubén se come las uñas. Tiene que oír la radio y no puede moverse. Yo también me las comería."],
+    ["","Ordené los planos por fecha. Cristián los desordena. Yo creo que lo hace para que le hable."],["","¿Se fijó en que nadie dice «cuando» esto se arregle? Dicen «si»."],["","Mi mamá hacía trenzas sin mirar, conversando con otra persona. Yo miro, me concentro, y me quedan chuecas."],["","Rubén se come las uñas. Tiene que oír la radio y no puede moverse. Yo también me las comería."],
     ["","Tengo una mochila hecha. No es para escaparme. Es para no tener que hacerla apurada."],["","La Julieta pregunta por mi mamá sin decir «mamá». Dice «la que se agacha»."],["","No me diga «chiquilla». Ni «mi niña». Renata está bien."],["","Practico correr de la mesa a la compuerta. Doce segundos. Descalza, diez."],
     ["","Usted se equivoca y vuelve. Eso es lo que yo quiero aprender, no a no equivocarme."],["","Le corto el pelo a mi hermana. Le queda pésimo. Dice que le gusta para que no me ponga triste."],["","¿Sabe cuál es el error más común en las rutas? Volver por donde uno se fue."],["","Antes odiaba las matemáticas. Ahora calculo cuánto aire hay de aquí al Mercado. Tampoco me gusta."],
-    ["medica","Catalina me dejó mirar mientras cosía. No me mareé. Le pregunté si mi mamá se mareaba, y me dijo que la primera vez, sí."],["agua","Marín tenía anotada la bomba con tres signos de pregunta. Borré dos. El otro se lo dejé."]
+    ["medica","Catalina me dejó mirar mientras cosía. No me mareé. Mi mamá decía que la mano firme se hereda. Ella cortaba el pelo, pero sirve."],["agua","Marín tenía anotada la bomba con tres signos de pregunta. Borré dos. El otro se lo dejé."]
   ],
   julieta:[
     ["","..."],["","(Te muestra una tuerca. La guarda antes de que digas algo.)"],["","(Se esconde detrás del brazo y te mira por el hueco del codo.)"],["","(Te hace chao con la mano, aunque todavía no te vas.)"],
