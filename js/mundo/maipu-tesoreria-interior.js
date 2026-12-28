@@ -20,6 +20,24 @@ function tsTubo(a,b,y,vivo){orB("met",a-0.6,b-0.07,a+0.6,b+0.07,y,y+0.05,TSC.bla
 function tsCercha(a,T){const C=C3(0xa8a69e),y=4.42,m=T.L/2,P=b=>orAguaY(T,b)-0.1,s=(p,q,g)=>aseg("met",[a,p[0],p[1]],[a,q[0],q[1]],g,C);s([y,0.35],[y,T.L-0.35],0.08);s([P(0.35),0.35],[P(m),m],0.08);s([P(m),m],[P(T.L-0.35),T.L-0.35],0.08);
   s([y,m],[P(m),m],0.05);for(const e of [-1,1])for(const [p,q] of [[2.2,2.2],[4.4,4.4],[0,2.2],[2.2,4.4]])s([y,m+e*p],[P(m+e*q),m+e*q],0.045);}
 /* ---- el interior ---- */
+const TS_CIFRA={0:[[[.25,0],[0,.25],[0,.75],[.25,1],[.75,1],[1,.75],[1,.25],[.75,0],[.25,0]]],1:[[[.2,.78],[.55,1],[.55,0]]],2:[[[0,.78],[.25,1],[.75,1],[1,.78],[1,.58],[0,0],[1,0]]],3:[[[0,.85],[.25,1],[.75,1],[1,.8],[1,.65],[.75,.52],[.4,.52]],[[.75,.52],[1,.38],[1,.2],[.75,0],[.25,0],[0,.15]]],
+  4:[[[.75,0],[.75,1],[0,.3],[1,.3]]],5:[[[.95,1],[.1,1],[.05,.55],[.7,.6],[1,.42],[1,.2],[.75,0],[.25,0],[0,.14]]],6:[[[.85,1],[.3,.85],[0,.45],[0,.2],[.25,0],[.75,0],[1,.2],[1,.38],[.75,.55],[.25,.55],[0,.38]]],7:[[[0,1],[1,1],[.35,0]]],8:[[[.25,.53],[0,.7],[0,.83],[.25,1],[.75,1],[1,.83],[1,.7],[.75,.53],[.25,.53],[0,.36],[0,.17],[.25,0],[.75,0],[1,.17],[1,.36],[.75,.53]]],9:[[[.15,0],[.7,.15],[1,.55],[1,.8],[.75,1],[.25,1],[0,.8],[0,.62],[.25,.45],[.75,.45],[1,.62]]]};
+// la gaveta de lata de un cofre, vacía y a medio sacar: fondo, cuatro lados y el tirador
+function tsGaveta(a,h,b,sale){
+  const M=C3(0x8d9296),D=C3(0x5b6064),b1=b+0.34+sale;orB("met",a,b+sale,a+0.42,b1,h,h+0.008,D);orB("met",a,b+sale,a+0.008,b1,h,h+0.15,M);orB("met",a+0.412,b+sale,a+0.42,b1,h,h+0.15,M);orB("met",a,b+sale,a+0.42,b+sale+0.008,h,h+0.15,D);orB("met",a,b1-0.008,a+0.42,b1,h,h+0.15,M);
+  orB("cromo",a+0.15,b1,a+0.27,b1+0.018,h+0.07,h+0.084,C3(0x9a9484));
+}
+// lo que lleva la puerta de un cofre: marco hundido, bisagras, su chapa con el número, y las dos cerraduras (la del banco y la del cliente). La que forzaron, con la cerradura de abajo arrancada
+function tsCofre(a,h,b,num,rota){
+  const O=C3(0x2c3033),K=C3(0x9a9484),P=C3(0xb8ab84),T=C3(0x1b1a17);
+  for(const [x0,x1,y0,y1] of [[0.03,0.49,0.045,0.053],[0.03,0.49,0.427,0.435],[0.03,0.038,0.045,0.435],[0.482,0.49,0.045,0.435]])orB("met",a+x0,b,a+x1,b+0.008,h+y0,h+y1,O);
+  for(const y of [0.09,0.35])orB("cromo",a-0.008,b-0.004,a+0.014,b+0.012,h+y,h+y+0.05,K);
+  orB("cromo",a+0.17,b,a+0.35,b+0.007,h+0.29,h+0.38,P);for(const x of [0.18,0.34])acylL("cromo",a+x,h+0.335,b+0.006,0.004,0.005,6,O,true);
+  const H=0.062,G=0.011;[...String(num)].forEach((c,i)=>{const L=TS_CIFRA[c],X=a+0.2+i*0.043; // cada cifra, estampada en trazos que se topan en punta
+    for(const l of L)for(let j=0;j+1<l.length;j+=1){const [x0,y0]=l[j],[x1,y1]=l[j+1],p=[X+x0*0.034,h+0.304+y0*H],q=[X+x1*0.034,h+0.304+y1*H],d=Math.hypot(q[0]-p[0],q[1]-p[1]),u=(q[0]-p[0])/d*G/2,v=(q[1]-p[1])/d*G/2;
+      lq("lac",[p[0]-u+v,p[1]-v-u,b+0.0085],[q[0]+u+v,q[1]+v-u,b+0.0085],[q[0]+u-v,q[1]+v+u,b+0.0085],[p[0]-u-v,p[1]-v+u,b+0.0085],T);}});
+  for(const [y,k] of [[0.2,0],[0.12,1]]){if(k&&rota){acylL("lac",a+0.42,h+y,b+0.001,0.026,0.002,9,T,true);orB("cromo",a+0.396,b,a+0.405,b+0.02,h+y-0.03,h+y+0.012,K);continue;}acylL("cromo",a+0.42,h+y,b+0.007,0.028,0.014,16,K,true);orB("lac",a+0.4165,b+0.013,a+0.4235,b+0.0155,h+y-0.015,h+y+0.013,T);}
+}
 function* tsDentro(){const C=TSC,{W,L,Y:y,techo:T,ARCHIVO:AR}=TS,R=aRand(111),g=0.35,H=3.2;
   orCol(0,0,W,L,0,y);orPlano("cer",g,g,W-g,L-g,y+0.004,true,C3(0xa39a88));orPlano("pygra",13.2,4.4,W-g,4.65,y+0.007,true,C3(0x5a5c58));
   for(const a of [3.2,7.6,12,16.4,25.2,29.6])tsCercha(a,T);
@@ -57,8 +75,9 @@ function* tsDentro(){const C=TSC,{W,L,Y:y,techo:T,ARCHIVO:AR}=TS,R=aRand(111),g=
   // bóveda: muro grueso, puerta de fierro abierta a la fuerza, cofres vacíos
   const D=29.3;orMuro("conc","w",D,b0,L-g,y,H,[[10.3,11.4,y,2.2]],C.gris,0.3);orMuro("conc","n",b0,D+0.3,W-g,y,H,[],C.gris,0.3);orLosa("conc",D,b0,W-g,L-g,H,H+0.2,[],C.gris);
   orEn(D-0.16,10.28,-2.5,0,()=>{RB("met",0,y+0.02,0,1.12,2.2,0.16,0.02,C.grisO);acylL("cromo",0.75,1.1,0.2,0.04,0.12,8,C.metal,true);for(let i=0;i<3;i++){const t=i*2.09;aseg("cromo",[0.75,1.16,0.22],[0.75+Math.cos(t)*0.2,1.16+Math.sin(t)*0.2,0.22],0.03,C.metal);}for(const h of [0.5,1.1,1.7])orB("cromo",1.12,0.05,1.2,0.11,h,h+0.06,C.metal);orCol(0,0,1.12,0.16,y,2.2);});
-  for(let f=0;f<5;f++)for(let c=0;c<6;c++){const a=D+0.5+c*0.58,h=y+0.1+f*0.5,ab=R()<0.55,z=b0+0.3;orB("met",a,z,a+0.56,z+0.42,h,h+0.48,C.grisO,ab?16:0);if(ab)orEn(a+0.02,z+0.45,0.8+R()*0.65,0,()=>orB("met",0,0,0.52,0.02,h+0.02,h+0.46,C.metal));else{orB("met",a+0.02,z+0.42,a+0.54,z+0.435,h+0.02,h+0.46,C.metal);acylL("cromo",a+0.42,h+0.22,z+0.44,0.02,0.03,6,C.metal,true);}}
-  orCol(D+0.45,b0+0.3,W-g,b0+0.74,y,2.8);orPapeles(D+0.6,b0+1,W-0.6,L-0.6,y,14,R);
+  for(let f=0;f<5;f++)for(let c=0;c<6;c++){const a=D+0.5+c*0.58,h=y+0.1+f*0.5,ab=R()<0.55,z=b0+0.3;orB("met",a,z,a+0.56,z+0.42,h,h+0.48,C.grisO,ab?16:0);if(ab)orEn(a+0.02,z+0.45,0.8+R()*0.65,0,()=>{orB("met",0,0,0.52,0.02,h+0.02,h+0.46,C.metal);tsCofre(0,h,0.02,101+f*6+c,true);});if(ab&&(f*5+c*3)%4<2)tsGaveta(a+0.07,h+0.022,z+0.06,(f+c)%3*0.09);else if(!ab){orB("met",a+0.02,z+0.42,a+0.54,z+0.435,h+0.02,h+0.46,C.metal);tsCofre(a+0.02,h,z+0.435,101+f*6+c);}}
+  orCol(D+0.45,b0+0.3,W-g,b0+0.74,y,2.8);orEn(D+1.5,b0+1.25,0.7,0,()=>tsGaveta(0,y+0.004,0,0));orEn(D+2.9,b0+1.1,-0.35,0,()=>tsGaveta(0,y+0.004,0,0)); // dos que tiraron al suelo
+  orPapeles(D+0.6,b0+1,W-0.6,L-0.6,y,14,R);
   yield;
   // sala de público: bancas, postes, turnos, el mueble de formularios; debajo del hoyo del techo, agua, planchas y hojas
   tsBanca(14.6,5.4,0,4,y);tsBanca(17.6,5.5,0.1,4,y);tsBanca(21.6,5.3,-0.35,4,y,true);tsBanca(14.8,6.9,0.04,4,y);tsBanca(24.4,6.7,0.02,4,y);

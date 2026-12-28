@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 198 KB, 1692 líneas
+## js/config.js — 198 KB, 1694 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -362,9 +362,9 @@ _tándem de sillas negras sobre una viga metálica_
 _arcos: [centro, ancho, abajo, arriba]_
 `TSC:11` `tesoreriaConstruir:13` `tsFronton:18` `tsFuera:25` `tsLejos:60`
 
-## js/mundo/maipu-tesoreria-interior.js — 11 KB, 73 líneas
+## js/mundo/maipu-tesoreria-interior.js — 14 KB, 92 líneas
 _escritorio de madera con cajonera de fierro: cajones abiertos a distinta medida_
-`tsBanca:4` `tsSilla:9` `tsMesa:13` `tsKardex:17` `tsTubo:18` `tsCercha:20`
+`tsBanca:4` `tsSilla:9` `tsMesa:13` `tsKardex:17` `tsTubo:18` `tsCercha:20` `TS_CIFRA:23` `tsGaveta:26` `tsCofre:31`
 
 ## js/mundo/maipu-patio.js — 9 KB, 60 líneas
 _toro de fierro negro sobre su pedestal, de 2,3 m de largo_
@@ -1488,9 +1488,9 @@ _el que pide o ahora; null si no está en PM-01 o ya no le falta nada_
 _el número en CAJAS del n-ésimo; prev: el anterior, para que no quede al lado_
 `DAT_:7` `datoLugares:11` `datoElige:18` `datoCual:24` `datoPaso:32`
 
-## js/juego/tablero.js — 18 KB, 136 líneas
+## js/juego/tablero.js — 19 KB, 144 líneas
 _aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista_
-`TAB_:7` `tabTorre:15` `tabConductor:26` `tabRescate:37` `TAB_ZONA:45` `tabZona:46` `tabEncargo:59` `tabEstanque:64` `tabLinea:71` `tabFiltro:81` `tabSenal:92` `tabCaceria:102` `tabPend:110` `tableroUsar:129`
+`TAB_:7` `TAB_RUMBO:13` `tabTorre:22` `tabConductor:33` `tabRescate:44` `TAB_ZONA:52` `tabZona:53` `tabEncargo:66` `tabEstanque:71` `tabLinea:78` `tabFiltro:88` `tabSenal:99` `tabCaceria:109` `tabPend:117` `tableroUsar:137`
 
 ## js/juego/intro.js — 12 KB, 135 líneas
 _g: lo guardado. Una partida de antes, que ya pasó la intro, no vuelve a hacer la llegada_
@@ -1673,7 +1673,7 @@ _cosas: {id: cantidad}. busca: parte tapado y se descubre de a una_
 _la malla de un modelo: null mientras no está. Se abre uno por cuadro, para que llegar a una tienda no dé un ti_
 `SUV:5` `sueloRed:13` `SUE_LUGARES:18` `sueloArchivo:23` `sueloForma:30` `sueloAbre:35` `sueloAcuesta:44` `sueloMalla:49` `sueloReparte:61` `SUE_VE:92` `sueloUbica:94` `updSuelo:99` `sueloCerca:132` `sueloPide:149` `sueloLlega:158` `sueloSeguido:165` `SUE_BORDE:177` `sueloMarca:181` `sueloSale:187` `sueloCopia:196` `sueloEnMano:200` `sueloVuela:206`
 
-## js/juego/noche-vista.js — 3 KB, 45 líneas
+## js/juego/noche-vista.js — 3 KB, 46 líneas
 _callado: se entró con el evento ya andando_
 `NOCV:4` `NOCHE_DICE:5` `nocheVe:11` `nocheCajaPone:18` `nocheCajaQuita:33` `updNoche:34`
 
@@ -1789,9 +1789,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 34 KB, 316 líneas
+## js/juego/pesadillas-vista.js — 35 KB, 323 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `pesTrae:29` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesPegados:70` `pesDibuja:77` `pesSombras:95` `pesApunta:121` `pesOye:132` `pesVoz:136` `pesVoces:143` `PES_SON:151` `pesSuena:161` `pesTic:166` `pesGas:170` `pesImpacto:175` `pesEstalla:181` `PES_EXT:188` `pesUniones:189` `pesTopes:201` `pesGrosor:211` `pesBase:221` `pesCae:227` `pesSeParte:255` `pesPasoCaido:258` `pesHuesosCaidos:280` `pesCaidos:300` `pesProbar:311`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `PES_NOCHE:30` `pesNocheLuz:31` `pesTrae:35` `pesViste:55` `pesPrecarga:57` `pesMonta:58` `pesTinte:66` `pesFila:67` `pesHuesoEn:72` `pesPegados:76` `pesDibuja:83` `pesSombras:102` `pesApunta:128` `pesOye:139` `pesVoz:143` `pesVoces:150` `PES_SON:158` `pesSuena:168` `pesTic:173` `pesGas:177` `pesImpacto:182` `pesEstalla:188` `PES_EXT:195` `pesUniones:196` `pesTopes:208` `pesGrosor:218` `pesBase:228` `pesCae:234` `pesSeParte:262` `pesPasoCaido:265` `pesHuesosCaidos:287` `pesCaidos:307` `pesProbar:318`
 
 ## js/juego/clavado-vista.js — 4 KB, 43 líneas
 _recién después de GOLPE.da, que deja en RES el hueso y el punto. id: el arma · v: hacia dónde volaba · mun: mu_
@@ -1934,9 +1934,9 @@ _un gancho de perchero: placa y doblez_
 _un mueble de los del juego, o los hechos aquí_
 `PENV:5` `pendHace:7` `pendInstalar:12` `pendMueble:29` `pendEncima:37` `pendMonta:45` `pendEspejos:57` `PEN_VE:61` `pendDibuja:62` `pendSuceso:78` `pendMapa:91` `updPend:102` `pendPizarra:113` `pendPinta:122`
 
-## js/juego/pendientes-modos-vista.js — 7 KB, 62 líneas
-_lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
-`PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
+## js/juego/pendientes-modos-vista.js — 7 KB, 63 líneas
+_con todo junto o marcado, el cuadro se va: la orden que sigue la dice ahora-vista.js_
+`PMV:5` `PM_DICE:12` `PM_AVISO:26` `pmSuceso:36` `pmSuena:43` `updPendModo:53`
 
 ## js/juego/encargos-cosas.js — 23 KB, 148 líneas
 _sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso_
