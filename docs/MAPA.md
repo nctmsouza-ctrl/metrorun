@@ -119,7 +119,7 @@ _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
 _quieta: malla sola, con el lugar fijo y armada donde se ve, así que su esfera ya es la del mundo_
 `ESL:5` `eslQuieta:7` `eslOrdena:12` `eslAusente:17` `eslCon:40`
 
-## js/core/profundidad.js — 3 KB, 32 líneas
+## js/core/profundidad.js — 3 KB, 33 líneas
 _el material que marca: respeta por dónde se ve la pieza y cuánto la empuja su propio material_
 `PROF:4` `profMaterial:6` `profMueve:11` `profSirve:18` `profMarca:21` `profJunta:26`
 
