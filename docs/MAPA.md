@@ -99,9 +99,9 @@ _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 _la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD encima y nada que hacer. Se recar_
 `NUBES:42` `ajustarRes:59` `elegirRes:65` `setRes:66` `LUZ_DIR:89` `SOM_A:91` `updShadow:92` `ENV_CITY:101`
 
-## js/core/acabado.js — 7 KB, 54 líneas
+## js/core/acabado.js — 7 KB, 59 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
-`ACAB_RUIDO:5` `ACAB_COLOR:10` `CLARO_VIEJO:15` `acabadoSombrea:16` `acabadoBordes:31` `ACAB_CAPA:35` `acabadoCapas:36` `acabadoPasos:38` `acabadoCapa:39` `cajaBisel:41` `rocaGeo:51`
+`ACAB_RUIDO:5` `ACAB_COLOR:10` `CLARO_VIEJO:15` `acabadoSombrea:17` `acabadoBordes:36` `ACAB_CAPA:40` `acabadoCapas:41` `acabadoPasos:43` `acabadoCapa:44` `cajaBisel:46` `rocaGeo:56`
 
 ## js/core/escena-lista.js — 4 KB, 41 líneas
 _quieta: malla sola, con el lugar fijo y armada donde se ve, así que su esfera ya es la del mundo_
@@ -115,7 +115,7 @@ _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajarito
 _en el hilo: los colores de una imagen achicada a lado × lado. Leerlos de vuelta espera a la tarjeta; en el jue_
 `PREP:7` `GLB_LISTO:12` `prepHilos:13` `fotoChica:29` `glbAdelanta:31` `fotoAbre:38` `texturaSube:45` `prepReloj:47` `prepPaso:50` `programasQuedan:59` `conJugador:61` `PREP_MAPAS:66` `compila:69` `compilaTramos:77` `prepMalla:90` `prepara:92` `postProgramas:99` `mundoListo:105`
 
-## js/core/puerta.js — 6 KB, 66 líneas
+## js/core/puerta.js — 6 KB, 68 líneas
 _ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de c_
 `PUERTA:6` `puertaFirma:9` `puertaAbre:17` `puertaCierra:20` `puertaPaso:33` `puertaDeAPocos:44` `puertaEntrada:49`
 
@@ -274,9 +274,9 @@ _escaleras: se sube por ellas desde el fondo de cada piscina y desde el pasillo 
 _índice de losas ("f" bajas, sin contar el suelo general); se pone al día solo, con las cajas agregadas desde l_
 `SUELO:6` `sueloAlDia:8` `losaBajo:23` `losaEn:30` `OCUP:33` `ocupAlDia:34` `ocupado:50` `reservado:60` `arbolCabe:65`
 
-## js/mundo/metro-acabado.js — 2 KB, 42 líneas
-_une las piezas quietas (userData.une) del mismo material y nivel: cientos de mallas pasan a unas pocas_
-`METRO_ACABADO:4` `junta:5` `unir:24`
+## js/mundo/metro-acabado.js — 3 KB, 48 líneas
+_une las piezas quietas (userData.une) del mismo material y nivel: cientos de mallas pasan a unas pocas. Los ma_
+`METRO_ACABADO:4` `junta:5` `unir:27`
 
 ## js/mundo/maipu-real-datos.js — 39 KB, 411 líneas
 _[id, categoría, alto en m, pisos, [x,z, x,z, ...], [[x0,x1,z0,z1], ...] rectángulos con fachada e interior]_
@@ -828,9 +828,9 @@ _alto del suelo justo en el punto (comSuelo toma todo el cuadro de la grilla, y 
 _alto del triángulo t en (x,z), o null si cae fuera; o: si viene, recibe el color del suelo ahí_
 `PASTO:6` `pastoPrepara:8` `pastoEn:20` `pastoGeo:23` `pastoMaterial:26` `PASTO_MAX:36` `pastoMalla:37` `pastoPlanta:40` `pastoAire:51` `pastoPaso:52`
 
-## js/mundo/lotes-juntos.js — 4 KB, 41 líneas
-_las piezas de un grupo armado de a una que no se mueven pasan a una sola malla por material: se ven igual y cu_
-`juntarGrupo:6` `juntarBufer:20`
+## js/mundo/lotes-juntos.js — 7 KB, 62 líneas
+_lo que hace que dos materiales se vean igual, menos el color. Si un material trae su propio programa, sólo es _
+`juntarAspecto:6` `juntarGrupo:17` `juntarBufer:41`
 
 ## js/mundo/pasillo-acabado.js — 11 KB, 77 líneas
 _rectángulo en metros del mundo; o.tipo: "placas" (cielo de placas) o "tubos" (cañerías a la vista) · o.franja:_
@@ -1172,7 +1172,7 @@ _¿este golpe va a dos manos? Devuelve su ficha o null_
 _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: la cabeza, más lenta · y: cuánto se_
 `GOLC:6` `GOL_W:9` `golpeTambalea:11` `golpeCuerpo:16` `golpeAnda:23` `golpePie:43` `golpePone:48`
 
-## js/juego/armas-piezas.js — 10 KB, 108 líneas
+## js/juego/armas-piezas.js — 10 KB, 113 líneas
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `cerrojoYa:57` `VAINA_TARDA:58` `piezasMueve:62` `updPiezas:83` `conBombeo:92` `cargaVista:94` `manoCerrojo:100`
 
@@ -1942,9 +1942,9 @@ _las ventanas que miran a la plaza (norte y oriente), en coordenadas del juego: 
 _dónde va cada vela en la repisa: [x, z, alto]. Las doce primeras caben sin tocarse; siempre las mismas, para q_
 `ANI:5` `ANI_SITIOS:8` `aniVela:9` `aniCasa:16` `aniPapeles:34` `animitaInstalar:39` `updAnimita:51`
 
-## js/juego/guirnalda-vista.js — 5 KB, 42 líneas
+## js/juego/guirnalda-vista.js — 5 KB, 43 líneas
 _de 0 a 1: cuántas de las mejoras que se pueden hacer en la base ya están_
-`GUI:5` `guirnaldaVa:7` `guirnaldaTraza:9` `guirnaldaPalo:17` `guirnaldaInstalar:23` `guirnaldaPrende:34` `updGuirnalda:38`
+`GUI:5` `guirnaldaVa:7` `guirnaldaTraza:9` `guirnaldaPalo:17` `guirnaldaInstalar:24` `guirnaldaPrende:35` `updGuirnalda:39`
 
 ## js/juego/letrero-vista.js — 7 KB, 54 líneas
 _trazos de cada letra: alto 1, desde abajo a la izquierda_
@@ -2046,7 +2046,7 @@ _un cable que cuelga entre dos puntos_
 _en alguna parte de Maipú un tocadiscos quedó con el disco puesto: parte arrastrado, alcanza a tomar vuelo y se_
 `LIN:5` `lineaEmpezar:9` `linHace:14` `linRed:18` `linSuceso:23` `linCancion:59` `lineaInstalar:65` `linPostura:80` `linPoses:88` `linManoEn:96` `linNachoPinta:102` `linCurva:119` `linPiezasPinta:125` `updLinea:159`
 
-## js/juego/kim-vista.js — 6 KB, 50 líneas
+## js/juego/kim-vista.js — 7 KB, 50 líneas
 _la puerta gira en su canto izquierdo; lo que va en ella se arma en las medidas del casillero_
 `KIMV:7` `kimInstalar:8` `KIM_PIDE:27` `kimPapeles:28` `kimPuerta:43` `kimMira:44`
 

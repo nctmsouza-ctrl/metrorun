@@ -1,13 +1,13 @@
 // Cuánto demora cada parte del cuadro en la tarjeta gráfica y en el procesador, en el Maipú real. Solo sirve en un PC con tarjeta; no saca fotos.
 // Uso: node tests/tiempos.js [lugar...] [--pruebas] [--perfil] [--chica]
-//   lugares: plaza, calle, templo, pm01, noche (la plaza a las 23) · --pruebas: apaga las partes de a una y dice cuánto baja la escena
+//   lugares: plaza, porton (la explanada, de noche), calle (5 de Abril), templo, pm01, noche (la plaza a las 23) · --pruebas: apaga las partes de a una y dice cuánto baja la escena
 //   --prof: compara formatos de profundidad con suavizado: cuánto demoran y si la imagen queda igual
 //   --tirones: 20 s por lugar; cuántos cuadros se demoran y qué pasaba en los peores · --alterna: con y sin lotes juntos, turnándose sobre la misma escena
 //   --perfil: qué funciones ocupan el procesador · --chica: 640×360, para revisar que la prueba corra
 "use strict";
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs'), { execSync } = require('child_process');
 const dir = path.resolve(__dirname, '..'), args = process.argv.slice(2), va = k => args.includes('--' + k);
-const LUGARES = { plaza: [92, -20, 0, 13], calle: [-81, 40, 0.8, 13], templo: [-560, 20, Math.PI / 2, 13], noche: [92, -20, 0, 23], pm01: null };
+const LUGARES = { plaza: [92, -20, 0, 13], porton: [68, -42, 0, 21], calle: [-80, 8, Math.PI / 2, 13], templo: [-560, 20, Math.PI / 2, 13], noche: [92, -20, 0, 23], pm01: null };
 const pide = args.filter(k => k in LUGARES), t0 = Date.now(), paso = t => console.error(((Date.now() - t0) / 1000).toFixed(1) + ' s · ' + t);
 const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSync('nvidia-smi --query-gpu=utilization.gpu,clocks.gr,memory.used,memory.total,power.draw --format=csv,noheader', { encoding: 'utf8' }).trim(); } catch (e) { return 'sin nvidia-smi'; } };
 (async () => {
@@ -38,13 +38,13 @@ const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSy
             const r = { fps: +(n / T * 1000).toFixed(1), dibujos: Math.round(M.dib / n) }; let g = 0; for (const k in M.s) { r[k] = +(M.s[k] / n).toFixed(2); g += M.s[k] / n; } dts.sort((x, y) => x - y); fin({ ...r, TARJETA: +g.toFixed(2), PROCESADOR: +(js / n).toFixed(2), deEsoDibujar: +(po / n).toFixed(2), peor1: +dts[Math.floor(dts.length * 0.99)].toFixed(1) }); }; espera(); }; requestAnimationFrame(f); }, 700); });
       return (inf ? gl.getParameter(inf.UNMASKED_RENDERER_WEBGL) : '?') + ' · ' + RW + '×' + RH + ' · calidad ' + QUAL + ' · reloj ' + !!ext;
     }));
-    paso('mapa listo'); await p.waitForTimeout(3000);
+    paso('mapa listo'); await p.waitForFunction(() => typeof PREP === 'undefined' || PREP.mundo === 2, null, { timeout: PLAZO, polling: 500 }).catch(() => paso('la ciudad no terminó de prepararse')); await p.waitForTimeout(12000);
     for (const k of pide.length ? pide : Object.keys(LUGARES)) {
       await p.evaluate(([k, l]) => { if (k === 'pm01') { escenas.enterMetro('base', true); return; }
         CICLO.ponerHora(l[3]); const s = __cv.st; s.x = l[0]; s.z = l[1]; s.y = groundYAt(l[0], l[1], 3) + 0.2; s.vx = s.vy = s.vz = 0; s.hp = 1e6; __cv.cam.fx = l[0]; __cv.cam.fz = l[1]; __cv.cam.yaw = l[2]; __cv.cam.pitch = 0.15; }, [k, LUGARES[k]]);
-      await p.waitForFunction(() => !AQQ.length && !AQCUR, null, { timeout: PLAZO }); await p.waitForTimeout(4000);
-      const ms = va('chica') ? 1500 : 3000, mide = () => p.evaluate(ms => __m.mide(ms), ms), base = await mide();
-      console.log('\n' + k + ' ' + JSON.stringify(base) + '\n  tarjeta ahora: ' + tarjeta() + ' · luces que alumbran ' + await p.evaluate(() => { let n = 0; ((escenas.renderScene) || scene).traverse(o => { if (o.isPointLight && o.visible) n++; }); return n; }));
+      await p.waitForFunction(() => !AQQ.length && !AQCUR, null, { timeout: PLAZO }); await p.waitForTimeout(12000);
+      const ms = va('chica') ? 1500 : 3000, mide = () => p.evaluate(ms => __m.mide(ms), ms), base = await mide(), otra = await mide();
+      console.log('\n' + k + ' ' + JSON.stringify(base) + '\n  otra vez ' + JSON.stringify(otra) + '\n  tarjeta ahora: ' + tarjeta() + ' · luces que alumbran ' + await p.evaluate(() => { let n = 0; ((escenas.renderScene) || scene).traverse(o => { if (o.isPointLight && o.visible) n++; }); return n; }));
       if (va('prof')) { await p.evaluate(() => { window.__rp = resizePost; window.__v = null; resizePost = () => { __rp(); if (__v) { rtS.stencilBuffer = __v[0]; rtS.resolveStencilBuffer = __v[1]; rtS.depthTexture.format = THREE[__v[2]]; rtS.depthTexture.type = THREE[__v[3]]; } }; paused = true;
           // el mismo cuadro quieto (sin avanzar el tiempo), leído antes del último paso
           window.__foto = () => { for (let i = 0; i < 3; i++) renderPost(0); const d = new Uint8Array(RW * RH * 4); renderer.readRenderTargetPixels(rtC, 0, 0, RW, RH, d); return d; }; });
