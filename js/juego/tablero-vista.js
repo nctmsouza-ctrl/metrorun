@@ -92,7 +92,7 @@ function tableroInstalar(){ // una vez, al crear las escenas
   for(const x of [-0.85,0.85]){caja(0.05,1.95,0.05,x,0.975,0,fi);caja(0.05,0.04,0.55,x,0.02,0,fi);}
   caja(1.76,1.06,0.035,0,1.36,0,m(0x2a251e));
   const f=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1),new THREE.MeshStandardMaterial({map:tex,roughness:0.9,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.18}));f.position.set(0,1.36,0.021);g.add(f);
-  g.position.set(T.x,TAB_.y,T.z);g.rotation.y=T.giro;escenas.metroScene.add(g);
+  juntarGrupo(g,[],true);g.position.set(T.x,TAB_.y,T.z);g.rotation.y=T.giro;escenas.metroScene.add(g);
   escenas.get("metro-pm01").interactables.push({x:TAB_.x,y:TAB_.y+0.3,z:TAB_.z,r:TAB_.r,height:2.5,propia:true,txt:"MIRAR EL TABLERO DE MISIONES",si:()=>ciclo.on&&!red.duelo&&!introActiva(INT.p),fn:()=>TABLERO.abrir()});
 }
 // parte un texto en renglones de hasta w px

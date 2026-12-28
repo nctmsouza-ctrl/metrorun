@@ -2,20 +2,41 @@
    Cada lote sigue siendo su propia malla: se oculta, da sombra y se ordena igual que antes. Solo cambia dónde están guardados sus triángulos (geometry.drawRange).
    Al dibujar, los lotes seguidos con el mismo cvLote van en un multiDraw y en el mismo orden (parche de renderObjects en tools/empaquetar-three.js). Script clásico. */
 "use strict";
-// las piezas de un grupo armado de a una que no se mueven pasan a una sola malla por material: se ven igual y cuestan una orden de dibujo en vez de decenas. mueve: las que se animan o se esconden, quedan como están
-function juntarGrupo(g,mueve){
-  const no=new Set(mueve),G=new Map(),inv=new THREE.Matrix4();g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();
-  const mira=o=>{if(no.has(o)||!o.visible)return;const q=o.geometry;
-    if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.children.length&&!Array.isArray(o.material)&&!o.material.transparent&&q.index&&!o.renderOrder){
-      const k=[o.material.uuid,o.castShadow,o.receiveShadow,...Object.keys(q.attributes).sort()].join("|");G.has(k)?G.get(k).push(o):G.set(k,[o]);}
-    for(const h of o.children)mira(h);};
-  mira(g);let n=0;
-  for(const L of G.values()){if(L.length<2)continue;
-    const Q=L.map(o=>o.geometry.clone().applyMatrix4(o.matrixWorld.premultiply(inv))),h=new THREE.BufferGeometry(),nv=Q.reduce((s,q)=>s+q.attributes.position.count,0),J=new Uint32Array(Q.reduce((s,q)=>s+q.index.count,0));
-    for(const a in Q[0].attributes){const t=Q[0].attributes[a].itemSize,v=new Float32Array(nv*t);let d=0;for(const q of Q){v.set(q.attributes[a].array,d);d+=q.attributes[a].array.length;}h.setAttribute(a,new THREE.BufferAttribute(v,t));}
-    let i=0,b=0;for(const q of Q){for(const k of q.index.array)J[i++]=k+b;b+=q.attributes.position.count;}h.setIndex(new THREE.BufferAttribute(J,1));
-    const m=new THREE.Mesh(h,L[0].material);m.castShadow=L[0].castShadow;m.receiveShadow=L[0].receiveShadow;for(const o of L){o.removeFromParent();o.geometry.dispose();n++;}g.add(m);}
-  return n;
+// lo que hace que dos materiales se vean igual, menos el color. Si un material trae su propio programa, sólo es igual a sí mismo
+function juntarAspecto(m){
+  if(Object.hasOwn(m,"onBeforeCompile"))return m.uuid;const r=[m.type];
+  for(const k of Object.keys(m).sort()){if(k==="uuid"||k==="name"||k==="version"||k==="color"||k==="_listeners")continue;const v=m[k];
+    if(v===null||typeof v!=="object")r.push(k+v);else if(v.isTexture)r.push(k+v.uuid);else if(v.isColor||v.isVector2||v.isEuler)r.push(k+v.toArray());else if(k==="userData"||k==="defines")r.push(k+JSON.stringify(v));else return m.uuid;}
+  return r.join();
+}
+// lo transparente se ordena por distancia y no se junta; el resplandor sí, porque sumar luz da lo mismo en cualquier orden
+const juntarSuma=m=>m.blending===THREE.AdditiveBlending&&!m.depthWrite;
+/* Las piezas quietas de un grupo armado de a una pasan a una sola malla por material: se ven igual y cuestan una orden de dibujo en vez de decenas.
+   mueve: las que se animan, cambian o se esconden; quedan como están, con todo lo que llevan adentro.
+   aspecto: junta también materiales distintos que se ven igual, con el color guardado en cada vértice. Sólo si nadie cambia esos materiales después. */
+function juntarGrupo(g,mueve,aspecto){
+  const no=new Set(mueve),G=new Map(),inv=new THREE.Matrix4(),vacios=[];g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();
+  const suelta=(o,m,ini,n)=>{const q=o.geometry,A=Object.keys(q.attributes).filter(a=>a!=="uv"||!aspecto||Object.values(m).some(v=>v?.isTexture)).filter(a=>a!=="color"||m.vertexColors).sort();
+    const k=[aspecto?juntarAspecto(m)+(m.vertexColors?m.color.toArray():""):m.uuid,o.castShadow,o.receiveShadow,...A].join("|"),e={o,m,A,ini,n};G.has(k)?G.get(k).push(e):G.set(k,[e]);};
+  const mira=o=>{if(no.has(o)||!o.visible)return;const q=o.geometry,M=[].concat(o.material||[]);
+    if(o!==g&&o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.isBatchedMesh&&!o.children.length&&!o.renderOrder&&!Object.hasOwn(o,"onBeforeRender")&&!Object.keys(q.morphAttributes).length&&q.drawRange.count===Infinity&&(aspecto||!Array.isArray(o.material))&&M.every(m=>!m.transparent||aspecto&&juntarSuma(m))){
+      const n=(q.index||q.attributes.position).count;Array.isArray(o.material)?q.groups.forEach(t=>suelta(o,M[t.materialIndex],t.start,Math.min(t.count,n-t.start))):suelta(o,M[0],0,n);}
+    for(const h of o.children)mira(h);if(aspecto&&o!==g&&o.type==="Group")vacios.push(o);};
+  mira(g);const partes=new Map(),sale=new Set();for(const L of G.values())for(const {o} of L)partes.set(o,(partes.get(o)||0)+1);
+  for(const L of G.values()){if(L.length<2&&partes.get(L[0].o)<2)continue; // una pieza de varios materiales se parte siempre: así cada parte cae con las suyas
+    if(aspecto)L.sort((a,b)=>a.m.id-b.m.id);const {m:m0,A}=L[0],tinte=aspecto&&L.some(e=>e.m.color&&!e.m.color.equals(m0.color)),lugar=aspecto&&typeof acabadoVa==="function"&&!!m0.isMeshStandardMaterial&&acabadoVa(m0),propio=lugar||aspecto&&L.some(e=>e.m!==m0);
+    const T={};for(const a of A)T[a]=[];const C=[],Z=[],J=[],v=new THREE.Vector3(),esc=new THREE.Vector3();let b=0;
+    for(const {o,m,ini,n} of L){const q=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)),va=new Map(),pon=i=>{let j=va.get(i);if(j!==undefined)return j;va.set(i,j=b++);
+        for(const a of A){const t=q.attributes[a];for(let c=0;c<t.itemSize;c++)T[a].push(t.getComponent(i,c));}
+        if(tinte)C.push(m.color.r,m.color.g,m.color.b);
+        if(lugar){v.fromBufferAttribute(o.geometry.attributes.position,i).multiply(esc);Z.push(v.x,v.y,v.z);}return j;};
+      o.matrixWorld.decompose(new THREE.Vector3(),new THREE.Quaternion(),esc);esc.set(Math.abs(esc.x),Math.abs(esc.y),Math.abs(esc.z));
+      const vuelta=o.matrixWorld.determinant()<0,en=i=>q.index?q.index.getX(i):i;for(let i=ini;i<ini+n;i+=3){const x=pon(en(i)),y=pon(en(i+1)),z=pon(en(i+2));vuelta?J.push(x,z,y):J.push(x,y,z);}q.dispose();sale.add(o);}
+    const h=new THREE.BufferGeometry();for(const a of A)h.setAttribute(a,new THREE.Float32BufferAttribute(T[a],L[0].o.geometry.attributes[a].itemSize));if(C.length)h.setAttribute("color",new THREE.Float32BufferAttribute(C,3));if(lugar)h.setAttribute("acLugar",new THREE.Float32BufferAttribute(Z,3));h.setIndex(J);
+    h.computeBoundingBox();const c=h.boundingBox.getCenter(new THREE.Vector3());h.translate(-c.x,-c.y,-c.z);
+    const mat=propio?m0.clone():m0;if(C.length){mat.vertexColors=true;mat.color.setRGB(1,1,1);mat.defines={...mat.defines,JUNTADA:""};}if(propio&&juntarSuma(m0))mat.forceSinglePass=true;if(lugar)mat.defines={...mat.defines,ACAB_LUGAR:""};
+    const m=new THREE.Mesh(h,mat);m.position.copy(c);m.castShadow=L[0].o.castShadow;m.receiveShadow=L[0].o.receiveShadow;m.updateMatrix();m.matrixAutoUpdate=false;g.add(m);}
+  for(const o of sale){o.removeFromParent();o.geometry.dispose();}for(const o of vacios)if(!o.children.length)o.removeFromParent();return sale.size;
 }
 function juntarBufer(L){
   const G=new Map(),I0=new THREE.Matrix4();

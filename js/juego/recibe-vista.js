@@ -31,7 +31,7 @@ function hazInstalar(){
   for(const s of [-1,1]){const P=[];for(let i=0;i<=N;i++){const u=i/N;P.push([-u*H.sale,0,s*(0.03+u*H.abre),0],[-u*H.sale,0,0,cae(u)]);}pon(P,H.piso);}
   // el aire: hojas verticales, más tenues hacia arriba; cortas, para no velarle la vista al que está adentro
   for(const s of [-0.16,-0.05,0.06,0.17])for(const [a,b,wa,wb] of [[0.02,0.75,0.5,1],[0.75,H.alto,1,0.25]]){const P=[];for(let i=0;i<=N;i++){const u=i/N,x=-u*1.3,z=x*-s;P.push([x,a,z,wa*cae(u)],[x,b,z,wb*cae(u)]);}pon(P,H.aire);}
-  g.position.set(...H.sitio);g.name="haz_junta";escenas.metroScene.add(g);
+  juntarGrupo(g,[],true);g.position.set(...H.sitio);g.name="haz_junta";escenas.metroScene.add(g);
 }
 /* ---- el cartón de la compuerta: la foto del lugar, el premio y a cuántos metros, a plumón ---- */
 const HOJ={g:null,cv:null,tex:null,clave:""};
