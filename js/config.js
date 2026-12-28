@@ -1279,6 +1279,7 @@ const CONFIG = {
     tramo: 39,                   // m entre un punto y otro de los que se vuelve al caer; al pasar cada uno se recupera algo de vida y salen Pesadillas al paso
     ensayo: 330, // m alrededor que quedan subidos a la tarjeta antes de partir, en negro (introEnsaya)
     esperaTope: 25, // s que puede durar, como mucho, la espera en negro
+    esperaMas: 10, // s más, si a lo que mira la cámara todavía le falta su programa: partía sin suelo
     cine: 64,                  // s de la escena en que termina la cinemática (la hora de la escena; en el reloj dura más, por el prólogo y los tiempos lentos)
     // reloj: de: a qué hora de la escena parte el prólogo · lentos: [desde, hasta, velocidad]: los runners llegando, la aguja con el mundo congelado, cada golpe de las cuatro muertes (el agarre, los tiros, los dos azotes, el apretón y el vuelo de Manuel; la corriente y la caída de Marín; los dos de Ariel; la mirada y el apretón de Giuliano), el silencio antes de la bengala y el plano del título
     reloj: { de: -10.5, lentos: [[-4.6, -2.9, 0.55], [19.17, 19.27, 0.025], [31.9, 32.15, 0.6], [32.28, 32.56, 0.42], [33.02, 33.14, 0.3], [33.72, 33.86, 0.28], [34.45, 34.8, 0.6], [35.04, 35.6, 0.42], [40.3, 40.75, 0.5], [42.17, 42.3, 0.3], [44.29, 44.39, 0.35], [46.02, 46.16, 0.28], [48.1, 48.4, 0.5], [49.48, 49.72, 0.4], [51.85, 52.1, 0.156], [61.05, 61.45, 0.167]] },
@@ -1635,11 +1636,12 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     modelosPiloto: true,
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
-    entradaMs: 8000, // tope del fundido negro al entrar antes de que la calle esté preparada (puertaEntrada)
+    entradaMs: [8000, 3000], // tope del fundido negro al entrar antes de que la calle esté preparada (puertaEntrada), y cuánto más si a lo que se mira le falta algo
     entradaPaso: 40, // ms por cuadro para estrenar piezas detrás de ese fundido: ahí nada se mueve
     turnoMs: [5, 30], // ms por cuadro para armar gente por pedazos (turno_, js/core/preparar.js): jugando y en negro
     estrenoMs: 8, // ms por cuadro para estrenar piezas en la tarjeta mientras el menú o el negro tapan la calle (js/core/puerta.js)
-    programas: { enFila: 6, topeMs: 3000, genteMs: 60000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera, y cuánto se espera a que esté entera la gente (js/core/preparar.js)
+    // cuántos programas arma la tarjeta a la vez: jugando (en el PC de Matías, entrada a la calle: con 3, 6 s detenidos en total; con 6, 7,3; con 12, 15), en el menú, en el negro al entrar a la calle y en el de antes de la cinemática. genteMs: cuánto se espera a que esté entera la gente (js/core/preparar.js)
+    programas: { enFila: 3, menu: 6, entrada: 8, negro: 16, topeMs: 3000, genteMs: 60000 },
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
     destelloSol: 1.6, // cuánto se frena el destello del sol y la luna en lo mojado (0 = nada)
     luzLineal: { aire: 1.5, luces: { relleno: 0.75, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8 },
