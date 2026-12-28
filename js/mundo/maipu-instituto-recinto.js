@@ -35,7 +35,7 @@ function inSur(){const R=aRand(6102),Y=IN.Y,C=INC;
   aseg("pint",[-5,Y+1,66],[-2.2,Y+0.15,70.6],0.1,C3(0xa83a2c));orBC("met",-5.2,65.8,-4.9,66.1,Y,Y+1.05,C3(0xb08a2c));
   // terraza de mesas con quitasoles, al sur del bloque suroriente
   for(let i=0;i<11;i++){const a=70+i*4.3,b=59.5+(i%2)*2.4,c=R()<0.35;orEn(a,b,R()*3,0,()=>{orB("wood",-0.7,-0.4,0.7,0.4,Y+0.72,Y+0.78,cmul(BC.madera,0.9));for(const v of [-0.85,0.6])orB("wood",-0.7,v,0.7,v+0.25,Y+0.42,Y+0.47,BC.madera);for(const u of [-0.5,0.45])orB("met",u,-0.8,u+0.05,0.8,Y,Y+0.42,BC.grisO);orB("met",-0.04,-0.04,0.04,0.04,Y,Y+(c?1.1:2.2),BC.grisO);orCol(-0.7,-0.85,0.7,0.85,Y,Y+0.75);
-      if(!c)for(let j=0;j<6;j++){const t=j*1.0472,u=t+1.0472;if(R()<0.2)continue;lq("fab",[Math.cos(t)*1.3,Y+2,Math.sin(t)*1.3],[Math.cos(u)*1.3,Y+2,Math.sin(u)*1.3],[0,Y+2.5,0],[0,Y+2.5,0],cmul(C3(0xb0aa98),0.8+R()*0.2));}});}
+      if(!c){const K=[];for(let j=0;j<6;j++)K.push(R()<0.2?0:0.8+R()*0.2);feSombrilla(0,0,Y+2.5,0.5,1.3,C3(0x9c9682),K);}});}
   // las dos canchas: malla alrededor, arcos y líneas gastadas (marco propio: van casi derechas)
   orEn(67.4,77.2,-0.03,0,()=>{for(const q of [0,28]){const L=(a0,b0,a1,b1)=>{const n=Math.max(1,Math.round(Math.hypot(a1-a0,b1-b0)/3));for(let i=0;i<n;i++)if(R()>0.2){const a=q+lerp(a0,a1,i/n),b=lerp(b0,b1,i/n),c=q+lerp(a0,a1,(i+1)/n),d=lerp(b0,b1,(i+1)/n);orPlano("pint",Math.min(a,c)-0.04,Math.min(b,d)-0.04,Math.max(a,c)+0.04,Math.max(b,d)+0.04,Y+0.06,true,cmul(BC.blanco,0.75));}};
       L(1,1,26,1);L(1,46,26,46);L(1,1,1,46);L(26,1,26,46);L(1,23.5,26,23.5);for(const [b,e] of [[1,1],[46,-1]]){L(7,b,7,b+e*7);L(20,b,20,b+e*7);L(7,b+e*7,20,b+e*7);

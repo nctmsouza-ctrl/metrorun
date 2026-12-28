@@ -105,6 +105,12 @@ function pesDibuja(){
 // sombra de contacto, para que no parezcan flotar (la del sol sola no alcanza a pegar los pies): una mancha chica bajo cada pie o mano, que se cierra al apoyar, y una tenue bajo el tronco, donde esté.
 // Era un solo disco negro fijo en el centro: al irse el cuerpo con un golpe, los pies quedaban fuera de él y parecían en el aire
 const _psM=new THREE.Matrix4();
+// dónde toca el suelo cada pie en su lugar de reposo: y, cuánto queda en el aire la punta más baja · z, cuánto se corre del tobillo. Con un largo fijo, la sombra de La Sirena, que anda en puntillas, caía delante del pie y parecía flotar
+function pesSuela(V,h){
+  const S=V.suelas||(V.suelas={});if(S[h])return S[h];const g=V.geo,I=g.attributes.skinIndex,W=g.attributes.skinWeight,P=g.attributes.position,o=V.ori[h],de=i=>{for(let n=V.nom[i];n;n=V.HU[n]&&V.HU[n][0])if(n===h)return true;return false;},D=V.nom.map((n,i)=>de(i));let y=9,z=0,n=0;
+  for(let v=0;v<P.count;v++){let m=0;for(let k=1;k<4;k++)if(W.getComponent(v,k)>W.getComponent(v,m))m=k;if(!D[I.getComponent(v,m)])continue;const q=P.getY(v);y=Math.min(y,q);if(q<o[1]*0.4){z+=P.getZ(v);n++;}}
+  return S[h]={y:y<9?y:0,z:n?z/n-o[2]:0};
+}
 function pesSombras(){
   let S=PESV.som;
   if(!S){const c=mkCanvas(64,64),x=c.getContext("2d"),d=x.createRadialGradient(32,32,2,32,32,31);for(const [q,a] of [[0,1],[0.3,0.78],[0.55,0.42],[0.8,0.12]])d.addColorStop(q,`rgba(0,0,0,${CONFIG.golpes.sombra.tronco*a})`);d.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=d;x.fillRect(0,0,64,64);
@@ -112,7 +118,7 @@ function pesSombras(){
   let i=0;const W=CONFIG.golpes.sombra,pies=[],pon=(x,y,z,r,g,k)=>{if(i<PESV.max)S.setMatrixAt(i++,_psM.makeRotationY(g).scale(_pvA.set(r*0.8,1,r*k)).setPosition(x,y+0.03,z));};
   for(const e of enemies)if(e.pes&&e.g.visible&&e.zm.K&&!(e.air>2)&&e.pes.acc!=="sube"&&pesSeVe(e.x,e.z,6)>=0&&pesSeVe(e.x,e.z,6)<45){
     const P=PESP[e.pes.k],h=e.zm.K.h,a=h[P.raiz],b=h[P.pecho],r=P.mancha||0.8,T=e.grande?2.2:1,sc=Math.hypot(...[4,5,6].map(i=>e.zm.K.raiz.matrixWorld.elements[i]));let x=e.x,z=e.z;
-    for(const L of P.L){const q=h[L[2]];if(!q)continue;const o=q.matrixWorld.elements,n=e.zm.K.V.ori[L[2]][1],pata=L[3]!==null,y=o[13]-e.y-(pata?n*sc:W.mano*T),ad=pata&&L[2][0]==="a"?n*W.punta:0;if(y<W.alto*T)pies.push([o[12]-Math.sin(e.g.rotation.y)*ad,e.y,o[14]-Math.cos(e.g.rotation.y)*ad,W.pie*T*(1-0.75*clamp(y/(W.alto*T),0,1))]);}
+    for(const L of P.L){const q=h[L[2]];if(!q)continue;const o=q.matrixWorld.elements,n=e.zm.K.V.ori[L[2]][1],pata=L[3]!==null,y=o[13]-e.y-(pata?n*sc:W.mano*T),S_=pata?pesSuela(e.zm.K.V,L[2]):null,ad=S_?-S_.z*sc:0;if(y<W.alto*T)pies.push([o[12]-Math.sin(e.g.rotation.y)*ad,e.y,o[14]-Math.cos(e.g.rotation.y)*ad,W.pie*T*(1-0.75*clamp(y/(W.alto*T),0,1))]);}
     const B=e.zm.cue,mo=!P.L.length&&B&&B.pat&&!(B.ru>0.5); // las de City Point no tienen patas en la tabla: las pone el motor de las bestias, en unidades de 1/PLI_.PLI.E m
     if(mo){const E=PLI_.PLI.E;for(const q of B.pat){const y=Math.max(q.pos.y,q.hm.P.y-q.piv*1.3)/E-e.y;if(y<W.alto)pies.push([q.pos.x/E,e.y,q.pos.z/E,W.pie*1.15*(1-0.75*clamp(y/W.alto,0,1))]);}}
     if((P.L.length||mo)&&a&&b){const A=a.matrixWorld.elements,B=b.matrixWorld.elements;x=(A[12]+B[12])/2;z=(A[14]+B[14])/2;pon(x,e.y,z,r*W.ancho,e.g.rotation.y,P.largoM||1.1);}
@@ -253,8 +259,8 @@ function pesCae(e,fuerza=1,solo){
   // el golpe entra en un punto y el resto lo sigue tirado por las uniones: se dobla ahí. Una velocidad pareja según la altura es justo el giro de una tabla
   const hy=u>=0?clamp((c.P[u*3+1]-e.y-(e.air||0))/e.h,0.3,1):0,empuja=a=>u<0?0.4+a:G.todo+G.punto*Math.exp(-(((a-hy)/G.ancho)**2));
   c.pe=V.idx[PESP[e.pes.k].pecho];c.ra=V.idx[PESP[e.pes.k].raiz];c.grande=e.grande;
-  for(let i=0;i<N;i++){const y=c.P[i*3+1]-e.y-(e.air||0),a=clamp(y/e.h,0,1.2),pu=empuja(a),r=()=>(Math.random()-0.5)*1.4,ro=i<n&&V.nom[i].startsWith("kn")?-2.6/l*(0.6+0.8*Math.random()):0; // ro: las rodillas ceden hacia quien pegó; sin eso caía tieso como una tabla
-    c.Q[i*3]=c.P[i*3]-(wx+hx*pu+ox*ro+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(a*a*alza(u)*fuerza+r()*0.6)/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*pu+oz*ro+r())/60;}
+  for(let i=0;i<N;i++){const y=c.P[i*3+1]-e.y-(e.air||0),a=clamp(y/e.h,0,1.2),pu=solo?0.35+G.solo*(a-0.6):empuja(a),r=()=>(Math.random()-0.5)*1.4,ro=i<n&&V.nom[i].startsWith("kn")?-2.6/l*(0.6+0.8*Math.random()):0; // ro: las rodillas ceden hacia quien pegó; sin eso caía tieso como una tabla
+    c.Q[i*3]=c.P[i*3]-(wx+hx*pu+ox*ro+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(solo?-G.suelta:a*a*alza(u)*fuerza+r()*0.6)/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*pu+oz*ro+r())/60;}
   c.L=C.L.map(([a,b])=>Math.hypot(c.P[a*3]-c.P[b*3],c.P[a*3+1]-c.P[b*3+1],c.P[a*3+2]-c.P[b*3+2]));
   let re=0,mu=0;C.L.forEach((q,j)=>{if(q[2]===1){const A=C.pts[q[0]],B=C.pts[q[1]];re+=c.L[j];mu+=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]);}});c.esc=mu?re/mu:1;
   c.R=C.R.map(([a,b])=>Math.hypot(c.P[a*3]-c.P[b*3],c.P[a*3+1]-c.P[b*3+1],c.P[a*3+2]-c.P[b*3+2])); // de dónde parte cada tope: entra de a poco, para que no salte
@@ -262,7 +268,8 @@ function pesCae(e,fuerza=1,solo){
   PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();
   if(solo){const de=new Set();K.h[solo].traverse(o=>de.add(o));const r=V.idx[PESP[e.pes.k].raiz];c.her=m.her&&m.her.slice();c.sin=new Map();for(let i=0;i<n;i++)if(!de.has(K.B[i])&&i!==r)c.sin.set(i,r);GOLPE.arranca(c,K,solo);pesHuesosCaidos(c);}
   else{GOLPE.muere(e,c);pesHuesosCaidos(c);pegaMuere(e,c);CLAVO.muere(e,c);}
-  SANGRE.salpica(e.x,e.y+(e.air||0)+e.h*0.55,e.z,hx,0.4,hz,1.3,CONFIG.sangre.oscura);
+  {const A=m.golAn,i=A?K.B.indexOf(A.b):-1;if(i>=0&&!(c.sin&&c.sin.has(i))){const q=GOLPE.caido(c,i,A.r);A.b=q.b;A.r.copy(q.r);}} // el chorro del balazo que lo mató cae con él: seguía atado al esqueleto escondido, y quedaba en el aire
+  {const i=solo?V.idx[solo]:c.pe,o=i*3;SANGRE.salpica(c.P[o],c.P[o+1],c.P[o+2],hx,0.4,hz,1.3,CONFIG.sangre.oscura,1,GOLPE.caido(c,i));} // sale del pecho del que cae y se va con él
 }
 // los Apretados se parten: el del medio cae muerto donde estaba (las mitades ya se corrieron a los lados). Lo llama pesAnima antes de esconderlo
 function pesSeParte(e,m){

@@ -14,4 +14,5 @@ for s, b in ((1, "R"), (-1, "L")):
     d = 9.0 * g(0.956, 0.019) * hacia(272, 3) - 5.0 * g(0.960, 0.018) * hacia(90, 2)   # punta del codo y sangría
     if ROPA: d = d - 4.5 * g(1.005, 0.026) * hacia(270, 1) - 5.0 * g(0.975, 0.030) * hacia(0, 1) - 3.0 * g(0.985, 0.03) * hacia(180, 1) + 2.5 * g(0.905, 0.028) * hacia(20, 1)
     d = d * 0.001 * w * ss(0.004, 0.02, r) * (1 - ss(0.075, 0.11, r)); P[:, 0] += s * d * cx; P[:, 1] += d * cy
+if not ROPA: M.esconde_restos()
 M.gira(np.linalg.norm(P - antes, axis=1) > 2e-4, antes); M.guarda()

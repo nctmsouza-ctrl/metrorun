@@ -4,7 +4,7 @@
 # Reglas de este retoque: nada atraviesa el cuerpo ni otra pieza, cada cosa cuelga de algo (correa, gancho, hebilla), nada en las manos.
 from piezas import *
 from piezas import _lim
-from formas import concha, franja
+from formas import concha, franja, lomo
 import realce as R
 LADOS = (1, -1)
 AMB, AMB2, CUE, CUE2, NEG, GRIS, CROMO, REFL = "#d6aa35", "#b98a1f", "#5c3d27", "#3a2518", "#1d1d1f", "#3a3d42", "#b9bcc0", "#d9dcd6"
@@ -81,8 +81,8 @@ def comun(n):
     # radio en la correa del pecho, con cable en espiral hasta la mochila
     xr = -0.085; yr = frente(xr, 1.17, 0.04, 0.08) + 0.02; box((xr, yr, 1.17), (0.048, 0.026, 0.085), "#26282c", "chest", bev=0.008, mat="polimero"); cy2(0.006, 0.06, (xr - 0.014, yr, 1.24), NEG, "chest", bev=0.002, mat="goma"); cy2(0.008, 0.012, (xr + 0.012, yr, 1.218), AMB, "chest", bev=0.003, mat="plastico")
     for i in range(4): box((xr, yr + 0.0135, 1.185 - i * 0.012), (0.03, 0.003, 0.005), "#101012", "chest", bev=0.001, mat="goma")
-    P = [(xr - 0.012, yr - 0.01, 1.125), (xr - 0.05, yr - 0.02, 1.10), (-0.17, 0.06, 1.13), (-0.2, -0.05, 1.19)]; Q = curva(P, 8); esp = [q + Vector((math.cos(i * 2.4), math.sin(i * 2.4) * 0.4, math.sin(i * 2.4))) * 0.006 for i, q in enumerate(Q)]
-    esp = [Vector((q.x, max(q.y, frente(q.x, q.z, 0.01, 0.01) + 0.008) if q.y > 0 else q.y, q.z)) for q in esp]; tube(esp, 0.003, NEG, "chest", mat="goma", n=1, lados=3)
+    P = [(xr - 0.018, yr, 1.205), (xr - 0.024, yr + 0.004, 1.222)] + [lomo(x, g) for x, g in ((-0.118, 38), (-0.124, 52), (-0.127, 66), (-0.128, 80), (-0.128, 95), (-0.127, 110), (-0.124, 125))] + [(-0.115, -0.15, 1.225), (-0.105, -0.19, 1.205)]
+    tube(P, 0.0038, NEG, "chest", mat="goma", n=4, lados=6)   # sube por el pecho, pasa sobre el hombro y entra a la mochila: antes cruzaba la manga y salía por la axila
     # banderín de la pértiga (antena): la cinta de peligro del maestro, flota con el viento
     a = e.P[e.dom == "ant"]; tip = a[a[:, 2].argmax()]; tx, ty, tz = float(tip[0]), float(tip[1]), float(tip[2]) - 0.02
     def ban(p, nn): return (*hexc(REFL), "reflejo") if int((ty - p.y) / 0.038) % 2 else hexc("#d9682a")
@@ -141,7 +141,7 @@ def ingeniero(n):
 def arnes(col="#2b2d31", anilla=True):
     """arnés de trabajo: dos tirantes al frente con pasador, banda al pecho con hebilla y perneras; atrás lo tapa la mochila"""
     for sd in LADOS:
-        correa((sd * 0.105, 0, 0.93), (sd * 0.085, 0, 1.262), 0.034, col, "chest", mat="nailon", hebilla=False)
+        correa((sd * 0.105, 0, 0.93), (sd * 0.056, 0, 1.272), 0.034, col, "chest", mat="nailon", hebilla=False)
         yy = frente(sd * 0.1, 1.0, 0.02, 0.02) + 0.014; box((sd * 0.1, yy, 1.0), (0.044, 0.008, 0.03), "#9aa0a6", "spine", bev=0.002, mat="cromo")
         b = "th" + lado(sd); cinta(b, 0.69, col, ancho=0.03, mat="nailon", hebilla=sd * 0.9)
     cinta("chest", 1.085, col, ancho=0.03, mat="nailon", a0=-0.75, a1=0.75, cx=0.0, rmax=0.3); y = frente(0, 1.085, 0.04, 0.03) + 0.014; box((0, y, 1.085), (0.05, 0.012, 0.04), "#9aa0a6", "chest", bev=0.003, mat="cromo"); box((0, y + 0.006, 1.085), (0.026, 0.006, 0.02), AMB, "chest", bev=0.002, mat="plastico")

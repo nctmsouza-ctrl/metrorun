@@ -327,7 +327,19 @@ function _brazosAngosta(mallas,voc){
   R.sort((a,b)=>a-b);const M=AGARRE.FP.mangas[voc]||AGARRE.FP.manga,f=Math.min(1,M/(R[Math.floor(R.length*0.9)]||1));
   for(const [m,g,P,e,I] of L){for(const i of I){const [x,z]=e[P.getX(i)>0?0:1];const r=Math.hypot(P.getX(i)-x,P.getZ(i)-z)*f,u=clamp((PR.ORI.elR[1]-0.05-P.getY(i))/0.15,0,1),k=lerp(1,AGARRE.FP.puno/M,u*u*(3-2*u))*f*(r>M?(M+(r-M)*0.3)/r:1); // lo que sobresale (aros, rieles) se recoge más; hacia el puño se afina, como un antebrazo
       P.setX(i,x+(P.getX(i)-x)*k);P.setZ(i,z+(P.getZ(i)-z)*k);}
+    V3.setFromMatrixPosition(m.skeleton.boneInverses[g.userData.huesos.indexOf("wrR")]);_brazosHolgura(voc,P,I,-V3.x,-V3.z);
     g.setAttribute("position",P);g.userData={...g.userData,fpManga:f};}
+}
+// el puño de los trajes se cierra en punta por dentro de la mano, y el guante cortaba esa punta en zigzag: lo que quede más adentro que el guante sale a ceñirlo, 4 a 7 mm afuera. mx, mz: la muñeca derecha en el origen de la ropa, que no es el de las manos
+function _brazosHolgura(voc,P,I,mx,mz){
+  const d=MANOS.estilo(voc);if(!d)return;const G=MANOS.geo(d[0]).attributes.position,n=G.count/2,O=PR.ORI.wrR,y0=O[1]-0.004,B=0.008,S=16,C=[],R=[]; // la derecha: la izquierda es su espejo
+  for(let b=0;b<11;b++){C.push([0,0,0]);R.push(new Float32Array(S));}
+  const bY=y=>Math.floor((y-y0)/B),sec=(x,z)=>Math.floor((Math.atan2(z,x)/6.28319+1)*S)%S;
+  for(let i=0;i<n;i++){const c=C[bY(G.getY(i))];if(c){c[0]+=G.getX(i)-O[0];c[1]+=G.getZ(i)-O[2];c[2]++;}}
+  let u=[0,0];for(const c of C){if(c[2]>5)u=[c[0]/c[2],c[1]/c[2]];c[0]=u[0];c[1]=u[1];}
+  for(let i=0;i<n;i++){const b=bY(G.getY(i));for(const e of [b-1,b,b+1])if(C[e]){const x=G.getX(i)-O[0]-C[e][0],z=G.getZ(i)-O[2]-C[e][1],s=sec(x,z),r=Math.hypot(x,z);for(const q of [s,(s+1)%S,(s+S-1)%S])R[e][q]=Math.max(R[e][q],r*(q===s?1:0.96));}}
+  for(const i of I){const b=bY(P.getY(i)),c=C[b];if(!c)continue;const l=P.getX(i)>0?1:-1,x=P.getX(i)*l-mx-c[0],z=P.getZ(i)-mz-c[1],r=Math.max(1e-4,Math.hypot(x,z)),t=R[b][sec(x,z)]+0.007;if(t<0.012||r>=t)continue;
+    const k=(t-0.003+0.003*r/t)/r;P.setX(i,(mx+c[0]+x*k)*l);P.setZ(i,mz+c[1]+z*k);if(P.getY(i)<O[1]+0.028)P.setY(i,O[1]+0.028);} // y el ruedo, parejo
 }
 const fpBrazos={K:null,voc:""};
 /* dónde está el cuerpo visto desde los brazos de la vista (que cuelgan de la cámara): S hombro izquierdo · q giro del pecho · T tronco que hay que esquivar. null si el cuerpo no se dibuja */

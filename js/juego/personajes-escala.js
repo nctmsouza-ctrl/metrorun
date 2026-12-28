@@ -160,7 +160,7 @@ function reanimaFP(ver,dt){
   const G=CONFIG.primera.reanima,O=camera.position,C=reaPecho(_efV[3]),g=Math.atan2(O.x-C.x,O.z-C.z),d=giroCorto(g-cam.yaw);
   if(E.rea&&E.reU<1){const k=1-Math.exp(-G.vuelve*dt);cam.yaw+=d*k;cam.pitch+=(G.baja-cam.pitch)*k;}
   const w=E.reW*(1-suave(clamp((Math.abs(d)-0.35)/0.35,0,1)));if(w<0.02)return;
-  const fx=-Math.sin(g),fz=-Math.cos(g),rx=Math.cos(g),rz=-Math.sin(g),e=TIR_.hunde*tirRitmo()*(E.reP??1),x=C.x-O.x,y=C.y-O.y-e*G.hunde-(1-w)*0.3,z=C.z-O.z;
+  const fx=-Math.sin(g),fz=-Math.cos(g),rx=Math.cos(g),rz=-Math.sin(g),e=ACC_.reanima.hunde[0]*tirRitmo()*(E.reP??1),x=C.x-O.x,y=C.y-O.y-e*G.hunde-(1-w)*0.3,z=C.z-O.z;
   K.player.visible=true;
   for(const l of [-1,1]){
     const c=tirCuello(g,E.reaU.face,l)*(E.reP??1),W=_efV[0].set(x-fx*(l>0?0.105:0.07)+rx*l*0.02-Math.sin(E.reaU.face)*c,y+0.045+G.sobre+(l>0?0.03:0)-c*G.cuello,z-fz*(l>0?0.105:0.07)+rz*l*0.02-Math.cos(E.reaU.face)*c),S=_efV[1].set(rx*l*G.hombro[0]-fx*G.hombro[2],G.hombro[1],rz*l*G.hombro[0]-fz*G.hombro[2]);
@@ -185,7 +185,7 @@ function cuerpoDesde(K,S,m,mi=m){
 // 0 a 1: cuánto lleva parándose. Partió tendido; mientras dura, K.caeW baja de 1 a 0
 function alzaAnda(s,hv,dt,K){
   const A=K.para;if(A||K.esc)ragLimpia(K);if(!A)return;
-  if(s.inmovil||K.boca||s.flipT>0||s.sliding||!s.onGround&&(!K.tumba||s.vy<-3)&&A.u>0.3){K.para=null;return;}
+  if(s.inmovil||K.boca||s.flipT>0||s.sliding||!s.onGround&&(K.tumba?s.vy<-3&&A.u>0.3:A.u>0.3||s.vy>2)){K.para=null;if(!s.inmovil&&!K.boca)K.caeU=K.caeW=K.vira=0;return;} // se paró de un salto o rodando: la inercia lo lleva (personajes-inercia.js). Antes seguía tendido y las piernas se enterraban
   A.u+=dt/ALZ_.dura*(A.v||1)*(K.tumba?1:A.atras?lerp(ALZ_.parteEspalda[0],1,suave((A.u-ALZ_.parteEspalda[1])/(ALZ_.parteEspalda[2]-ALZ_.parteEspalda[1]))):lerp(ALZ_.parte[0],1,suave(A.u/ALZ_.parte[1])))*(1+clamp(hv/4,0,1)+(s.aimT>0?1:0)); // si ya corre o apunta, se para más rápido
   if(A.u>=1){K.para=null;K.caeU=K.caeW=0;return;}
   K.caeU=1-A.u;K.caeW=1-suave(A.u);
@@ -234,7 +234,8 @@ function alzaRecoge(s,K,A,dt){
   _reN.copy(W.matrixWorld).invert().multiply(g.matrixWorld); // el arma vista desde la muñeca
   g.matrixWorld.decompose(r.P,r.G,_reE);if(k<1){r.P.lerp(r.p,1-k);r.G.slerp(r.q,1-k);}
   _reM.compose(r.P,r.G,_reE).multiply(_reN.invert()).decompose(_reP,_reQ,_reE);
-  tirAlcanza(K,1,_reP,_reQ,[0.7,-0.5,0.5],w,null,0.7);MANOS.pide(K,1,k>0||w>0.8?"rollo":"abierta",w*(1-k));
+  const c=r.codo||(r.codo={e:new THREE.Vector3(),va:new THREE.Vector3(),max:0});c.e.copy(c.va);c.max=ACC_.cambio.codo*dt; // el codo no cambia de lado en un cuadro
+  tirAlcanza(K,1,_reP,_reQ,[0.7,-0.5,0.5],w,null,0.7,c);MANOS.pide(K,1,k>0||w>0.8?"rollo":"abierta",w*(1-k));
   K.player.updateMatrixWorld(true);
   if(k>0){g.matrixWorld.decompose(_reP,_reQ,_reE);const P=_esV[0].copy(r.P).lerp(_reP,suave(k*2)),G=_esQ[4].copy(r.G).slerp(_reQ,suave(k*2)),L=r.ult||(r.ult={p:r.p.clone(),q:r.q.clone()}),d=P.distanceTo(L.p),t=R.rapidez*dt; // nunca salta, aunque el brazo cambie de golpe
     if(d>t)P.lerpVectors(L.p,_esV[1].copy(P),t/d);G.copy(_esQ[5].copy(L.q).rotateTowards(G,R.giro*dt));L.p.copy(P);L.q.copy(G);r.P.copy(P);r.G.copy(G);

@@ -37,7 +37,7 @@ const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
 async function cuerpoArma(g,voc){
   const u=g.userData;u.arma=true;
   try{for(const f of [()=>cabezaPone(g,voc),()=>{const M=u.extras.cuerpo,P=_trajeEnsancha(g,M),C=CONFIG.contextura[voc];if(C)u.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));u.cuerpo=M;}},
-    caraPone,cabezaCierra,cabezaAros,cabezaPanuelo,peloPone,gorroFino,cejasNacen,nacimientoPelos,flequilloPelos,sienesPelos,pestanasNacen,()=>g.computeBoundingSphere(),cabezaParte,()=>matPiel(g)]){f(g,voc);await espera_(0);}}
+    caraPone,cabezaCierra,cabezaAros,cabezaPanuelo,peloPone,gorroFino,cejasNacen,nacimientoPelos,melenaBorde,patillaPelos,flequilloPelos,sienesPelos,pestanasNacen,()=>g.computeBoundingSphere(),cabezaParte,()=>matPiel(g)]){f(g,voc);await espera_(0);}}
   finally{u.arma=false;}
   return g;
 }
@@ -73,9 +73,15 @@ function _trajeEnsancha(g,M){
 // vértices de las piezas sueltas del modelo base que el traje reemplaza (coordenadas de Blender). B = una caja [lo,hi] o {cajas:[[lo,hi],...],salva:[[lo,hi],...]}:
 // se va la pieza suelta que cabe entera en alguna caja y no cabe entera en ninguna de "salva". La misma cuenta está en tools/blender/trajes/cuerpo.py (sobra).
 // piezas sueltas de una malla: R(i) da la misma raíz a todos los vértices de una pieza (unidos por triángulos o por estar en el mismo punto)
+// Corre unas veinte veces por persona: los puntos iguales se buscan en una tabla de enteros (con textos eran 100 ms por persona)
+let _tpTabla=new Int32Array(1<<17),_tpXyz=new Int32Array(0);
 function _trajePartes(g){
-  const P=g.attributes.position.array,n=P.length/3,r=new Int32Array(n),id=new Map(),R=i=>{while(r[i]!==i)i=r[i]=r[r[i]];return i;},I=g.index.array;
-  for(let i=0;i<n;i++){const k=Math.round(P[i*3]*1e5)+","+Math.round(P[i*3+1]*1e5)+","+Math.round(P[i*3+2]*1e5);r[i]=id.has(k)?id.get(k):(id.set(k,i),i);}
+  const P=g.attributes.position.array,n=P.length/3,r=new Int32Array(n),R=i=>{while(r[i]!==i)i=r[i]=r[r[i]];return i;},I=g.index.array;
+  while(_tpTabla.length<n*2)_tpTabla=new Int32Array(_tpTabla.length*2);if(_tpXyz.length<n*3)_tpXyz=new Int32Array(n*3);
+  const T=_tpTabla.fill(-1),q=_tpXyz,m=T.length-1;
+  for(let i=0,j=0;i<n;i++,j+=3){const x=q[j]=Math.round(P[j]*1e5),y=q[j+1]=Math.round(P[j+1]*1e5),z=q[j+2]=Math.round(P[j+2]*1e5);
+    let h=Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791);h=(h^h>>>15)&m;
+    for(;;h=h+1&m){const k=T[h];if(k<0){T[h]=i;r[i]=i;break;}if(q[k*3]===x&&q[k*3+1]===y&&q[k*3+2]===z){r[i]=k;break;}}}
   for(let i=0;i<I.length;i+=3){const a=R(I[i]);r[R(I[i+1])]=a;r[R(I[i+2])]=R(a);}
   return R;
 }

@@ -95,7 +95,7 @@ function ragHuesos(K,s,pos){
 }
 // la llama animarCuerpo antes de las posturas. Devuelve true mientras el cuerpo cae o yace suelto: entonces nadie más lo mueve
 function ragCuerpo(s,hv,dt,K,pos){
-  K.ayT=K.ayuda&&s.inmovil?(K.ayT||0)+dt:0;const toca=K.ayT>ACC_.reanima.vuelta.espera; // recién lo dan vuelta cuando el otro alcanza a llegar
+  K.ayT=K.ayuda&&s.inmovil?(K.ayT||0)+dt:0;if(!K.ayT)K.tocado=false;const toca=K.ayT>ACC_.reanima.vuelta.espera||K.tocado&&K.ayT>0.3;K.tocT=toca?(K.tocT||0)+dt:0; // recién lo dan vuelta cuando el otro alcanza a llegar
   if(s.inmovil&&toca)K.ragArr=true; // lo dan vuelta para levantarlo (personajes-caido.js)
   else if(!s.inmovil){K.ragArr=false;K.ragV=[s.vx,s.onGround?0:s.vy,s.vz];}
   else if(s.arrastra&&hv>0.2)K.ragArr=true; // empezó a arrastrarse: ya no está suelto hasta que muera o lo levanten

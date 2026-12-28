@@ -58,13 +58,18 @@ const rachaDa=(r,n=prog.sal.n)=>{const R=VOL_.racha;return r<R.topeMax?R.compuer
 
 /* ---- los que esperan ---- lo que cambió en PM-01 mientras no estabas. Sale de las reglas de vecinos.js: aquí solo se dice, una cosa, la más grave */
 const gentePasa=v=>Object.fromEntries(Object.keys(v.g).map(id=>[id,vecEtapa(v.g[id])]));
+// horas del juego que le quedan a quien está grave si no llega lo que le falta (la misma cuenta de vecPaso); 0 si no se puede decir
+function genteHoras(v,id){
+  const p=v.g[id],i=p.d.indexOf(vecDano(p)),f=i===0?1:i===2?clamp((0.6-v.aire)/0.6,0,1):0;if(f<=0.05)return 0;
+  const h=24*Math.max((1-p.d[i])/(f*[VEC_.mal.hambre,VEC_.mal.sed,VEC_.mal.aire][i]*VEC_.gente[id].fragil[i]),v.ult+VEC_.entre-v.dia);return h<=VOL_.gente.horas?Math.max(1,Math.round(h)):0;
+}
 // v: los vecinos (VECV.v) · antes: gentePasa al salir · trae: conservas que vienen en la mochila. Devuelve {id: de quién es la cara, t, n, mal, que: lo que dirá quien te recibe}
 function genteDice(v,antes,trae=0,med=false){
   if(!v)return null;const V=vecVivos(v),N=id=>VEC_.gente[id].nombre.split(" ")[0],G=VOL_.gente,peor=L=>L.sort((a,b)=>vecDano(v.g[b])-vecDano(v.g[a]))[0],dias=q=>{const d=Math.floor(q/Math.max(1,V.length));return d<1?"menos de un día":d===1?"un día":d+" días";};
   const m=antes&&vecMuertos(v).filter(id=>antes[id]<4).pop();if(m)return{id:m,t:"Murió "+N(m),n:G.muere,mal:2,que:"luto"};
   const come=trae?(trae>1?"Tus "+trae+" conservas son ":"Tu caja de conservas es ")+dias(trae*VEC_.caja)+" más de comida. Déjala en el alijo".replace("Déjala",trae>1?"Déjalas":"Déjala"):"";
-  const por=id=>{const c=vecCausa(v.g[id]);if(c==="hambre"&&come)return come;if({hambre:v.comida<1,sed:v.agua<1,aire:v.aire<0.6}[c])return G[c];return c==="aire"&&VEC_.gente[id].enfermo&&!v.g[id].sano&&!med?G.pulmones:med?G.cuidan:G.sana;}; // solo se culpa a lo que falta ahora
-  const g=peor(V.filter(id=>vecEtapa(v.g[id])>=3));if(g)return{id:g,t:N(g)+" está grave",n:por(g),mal:2,que:"grave"};
+  const por=id=>{const c=vecCausa(v.g[id]);if(c==="hambre"&&come)return come;if({hambre:v.comida<V.length,sed:v.agua<1,aire:v.aire<0.6}[c])return G[c];return c==="aire"&&VEC_.gente[id].enfermo&&!v.g[id].sano&&!med?G.pulmones:med?G.cuidan:G.sana;}; // solo se culpa a lo que falta ahora
+  const g=peor(V.filter(id=>vecEtapa(v.g[id])>=3));const hs=g&&[G.hambre,G.aire].includes(por(g))&&genteHoras(v,g);if(g)return{id:g,t:N(g)+" está grave",n:hs?(por(g)===G.hambre?"Sin comida":"Con este aire")+(hs>1?" le quedan unas "+hs+" horas":" le queda una hora"):por(g),mal:2,que:"grave"};
   const e=antes&&peor(V.filter(id=>vecEtapa(v.g[id])>antes[id]));if(e)return{id:e,t:N(e)+" empeoró mientras no estabas",n:por(e),mal:1};
   if(v.comida<V.length*G.pocos)return{id:v.g.norma.muere?V[0]:"norma",t:v.comida<1?"No queda comida":"Comida para "+dias(v.comida),n:come||G.hambre,mal:1,que:trae?"":"poca"};
   const s=antes&&V.find(id=>vecEtapa(v.g[id])<antes[id]);if(s)return{id:s,t:N(s)+" está mejor",n:come||G.mejor,mal:0};
@@ -132,7 +137,7 @@ function salidaMuestra(d){
   const L=[],dt=datoCual(ciclo.alijo),tope=rachaTope(ciclo.alijo),M=SAL.metas,ya=M.find(m=>!m.k),m=M.find(m=>m.k>0);
   if(dt>=0){
     const g=n("article"),da=datoDa(ciclo.alijo,d.r);
-    const D=datoDe(ciclo.alijo),[p,...L2]=Object.entries(da),f=n("div","","foto");f.style.backgroundImage="url(img/datos/"+D.id+".webp)";f.append(n("small","El dato de Rubén"),n("h4",datoPremio()),cosas([p])); // el lugar y, encima, el premio
+    const D=datoDe(ciclo.alijo),[p,...L2]=Object.entries(da),f=n("div","","foto");f.style.backgroundImage="url(img/datos/"+D.id+".webp)";f.append(n("small","El dato de Rubén"),n("h4",datoPremio()),cosas([p]));if(datoPara()){g.className="ayuda";f.append(n("b",datoPara().para));} // el lugar y, encima, el premio
     g.append(f,cosas(L2),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+datoMetros(CAJAS[dt])+" m"),n("small",D.cuida?"Lo cuidan "+D.cuida+" Pesadillas":"Nadie sabe qué lo cuida"));L.push(g);
   }
   // y, para cerrar lo ganado, adónde ir ahora: la foto del lugar, el premio y a cuántos metros
@@ -143,7 +148,7 @@ function salidaMuestra(d){
   if(ya)L.push(n("p","Ya alcanza: "+ya.nombre));
   else if(m&&!d.trae.some(([id])=>M.some(m=>m.pide[id]))){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
   L.push(pal);
-  const luto=genteLuto();SALIDA.replaceChildren(...genteFila(),...L);SALIDA.hidden=!luto;TRIUNFO.hidden=luto;SAL.t=VOL_.cierre.dura-(luto?VOL_.cierre.dato:0); // si murió alguien mientras no estabas, no se festeja: primero, eso
+  const luto=SAL.luto=genteLuto();SALIDA.replaceChildren(...genteFila(),...(luto&&!datoPara()?[]:L));SALIDA.hidden=!luto;TRIUNFO.hidden=luto;SAL.t=VOL_.cierre.dura-(luto?VOL_.cierre.dato:0); // si murió alguien mientras no estabas, no se festeja: primero, eso
 }
 // lo que se acaba de tomar del baúl o de la mochila perdida: sus fotos y para qué sirvió. Arriba al centro, sin tapar la mira
 function salToma(titulo,L,pie,r=0){ // r: la racha, si viene del baúl

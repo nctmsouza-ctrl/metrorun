@@ -5,7 +5,7 @@
 # Uso:  REPO=/ruta/metrorun python3 atleta_v2.py <carpeta de salida> [niveles "1234"] [color]     (CV_TEXTURA=512 para probar rápido)
 import os, sys
 REPO = os.environ.get("REPO", "/work/repo"); sys.path.insert(0, os.path.join(REPO, "tools", "blender", "trajes")); sys.path.insert(0, os.path.join(REPO, "tools", "blender")); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import niveles
+import niveles, sisa
 from formas import *
 import realce as R
 from personaje_lib import parche
@@ -136,9 +136,9 @@ def corredor():
     for sd in LADOS: cinta("kn" + lado(sd), 0.215, BONE, ancho=0.012, mat="reflejo", grosor=0.003)
     for k in range(4): cinta("elR", 0.775 + k * 0.034, BONE if k % 2 else "#cfc8b4", ancho=0.03, mat="lona", grosor=0.0028)   # venda del antebrazo de la cuerda
     cinta("thR", 0.66, GRIS, ancho=0.05, mat="lona", grosor=0.003); cinta("thR", 0.66, BONE, ancho=0.01, mat="reflejo", grosor=0.0045)
-    # manguera de hidratación: del bidón izquierdo al hombro
-    yb = frente(-0.07, 1.2, 0.02, 0.02); tube([(-0.07, yb + 0.012, 1.215), (-0.085, frente(-0.085, 1.27, 0.02, 0.02) + 0.014, 1.27), (-0.1, frente(-0.1, 1.31, 0.02, 0.02) * 0.8 + 0.014, 1.318), (-0.105, 0.01, 1.345)], 0.0045, "#9fb4bd", "chest", mat="silicona", lados=6)
-    sph((-0.07, yb + 0.014, 1.212), (0.007, 0.007, 0.009), e.A, "chest", seg=8, mat="polimero")
+    # manguera de hidratación: del bidón izquierdo a la mochila, por encima del hombro
+    M = [lomo(x, g, 0.0095) for x, g in ((-0.066, 30), (-0.070, 38), (-0.074, 48), (-0.080, 60), (-0.085, 72), (-0.088, 86), (-0.088, 100), (-0.086, 114), (-0.082, 126))]
+    tube(M + [(-0.075, -0.135, 1.215), (-0.07, -0.16, 1.19)], 0.0045, "#9fb4bd", "chest", mat="silicona", lados=6); sph(M[0], (0.007, 0.007, 0.009), e.A, "chest", seg=8, mat="polimero")
 
 
 # ------------------------------------------------------------------ 2 · MENSAJERO
@@ -338,7 +338,7 @@ GRUPO = {1: "1", 2: "2", 3: "3", 4: "4"}
 
 
 def hace(n, SAL):
-    v = "atleta"; bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(REPO, "modelos", "p_%s.glb" % v)); empieza(v, n, G); niveles.mas(v); atleta(n)
+    v = "atleta"; bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(REPO, "modelos", "p_%s.glb" % v)); empieza(v, n, G); niveles.mas(v); atleta(n); sisa.pon(v, n)
     L.TEXTURA = 0 if os.environ.get("CV_SIN_HORNEAR") else int(os.environ.get("CV_TEXTURA", "2048")); L.LADOS = {"color": L.TEXTURA, "relieve": L.TEXTURA, "material": L.TEXTURA // 2}; L.SEM, L.LADO = (3.0, 1.0, 7.0), 0.0
     ex = {"cuerpo": e.M, "cuelgan": e.cuelgan, "nivel": n, "color": "c_%s_%s" % (v, GRUPO[n]), "sinHueso": ["arcoE"]}   # el arco viejo de la espalda: esa arma ya no existe
     L.terminar(os.path.join(SAL, "t_%s_%d.glb" % (v, n)), extras=ex, mugre=0.3 if n < 4 else 0.12); print("## atleta %d · %d triángulos · %d huesos · cuelgan %s" % (n, sum(len(p.bm.faces) for p in L.PARTES), len(L.ORDEN), [c["h"][0] for c in e.cuelgan]))

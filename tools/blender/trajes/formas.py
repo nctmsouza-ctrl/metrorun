@@ -6,16 +6,17 @@
 from piezas import *
 from piezas import _lim
 import numpy as np
+from mathutils import kdtree
 RAD = math.radians
 _TORSO = {}
 
 
-def arb(bn):
-    """árbol de rayos del miembro de ese hueso; para el torso, sin brazos ni piernas"""
+def arb(bn, sin=(), piso=0.0):
+    """árbol de rayos del miembro de ese hueso; para el torso, sin brazos ni piernas (ni los huesos de `sin`, como el tanque: "pack"), y solo lo que está sobre la altura `piso`"""
     if bn[-1] in "LR" and bn[:2] in ("sh", "el", "th", "kn"): return taller._miembro(bn)
-    k = id(e.P)
+    k = (id(e.P), sin, piso)
     if k not in _TORSO:
-        _TORSO.clear(); fuera = [h + s for h in ("sh", "el", "wr", "th", "kn", "an", "to") for s in "LR"]; T = e.T[~np.isin(e.dom[e.T], fuera).any(1)]
+        fuera = list(sin) + [h + s for h in ("sh", "el", "wr", "th", "kn", "an", "to") for s in "LR"]; T = e.T[~np.isin(e.dom[e.T], fuera).any(1)]; T = T[(e.P[T][:, :, 2] > piso).all(1)]
         _TORSO[k] = BVHTree.FromPolygons([tuple(p) for p in e.P], [tuple(int(i) for i in t) for t in T], all_triangles=True)
     return _TORSO[k]
 
@@ -216,6 +217,25 @@ def cuello(col, z=1.305, R=0.094, h=0.075, bn="chest", pico=0.0, mat="lona", rib
     return pieza(F().torno(perf, c=(0, cy, z), n=40, deforma=df), pinta, bn, mat, liso=True, prio=1.0)
 
 
-def cinta_inclinada(c, eje_, ancho, col, bn="chest", mat="nailon", a0=0.0, a1=PI2, grosor=0.005, sep=0.003, n=40, rmax=0.4):
+def r_ropa(sin=()):
+    """pesos copiados de la ropa que hay debajo (promedio de los puntos vecinos): la correa se dobla con la cintura y no se despega al correr"""
+    fuera = set(sin) | {"coat"} | {h + s for h in ("sh", "el", "wr", "th", "kn", "an", "to") for s in "LR"}; H = e.G["huesos"]; I = np.unique(e.T[~np.isin(e.dom[e.T], list(fuera)).any(1)]); kd = kdtree.KDTree(len(I))
+    for i in I: kd.insert(e.P[i], int(i))
+    kd.balance()
+    def f(p):
+        w = {}
+        for _, i, d in kd.find_n(p, 14):
+            for j, x in zip(e.G["J"][i], e.G["W"][i]):
+                if x > 0 and H[j] in ("hips", "spine", "chest"): w[H[j]] = w.get(H[j], 0) + float(x) / (d + 0.01)
+        t = sum(w.values()); return _lim({k: v / t for k, v in w.items()}) if t else {"chest": 1.0}
+    return f
+
+
+def cinta_inclinada(c, eje_, ancho, col, bn="chest", mat="nailon", a0=0.0, a1=PI2, grosor=0.005, sep=0.003, n=40, rmax=0.4, sin=(), piso=0.0, regla=None):
     """correa que da la vuelta al torso en un plano inclinado (bandolera): pegada a la ropa, por delante y por detrás"""
-    f = banda(arb(bn), c, eje_, (0, 1, 0), a0, a1, ancho, grosor, sep, n=n, rmax=rmax, alisa=3); return pieza(f, col, bn, mat, liso=True, prio=0.9, regla=lambda p: L.cadena(p.z, [("spine"), ("chest", 1.0125, 0.07)]))
+    f = banda(arb(bn, sin, piso), c, eje_, (0, 1, 0), a0, a1, ancho, grosor, sep, n=n, rmax=rmax, alisa=3); return pieza(f, col, bn, mat, liso=True, prio=0.9, regla=regla or (lambda p: L.cadena(p.z, [("spine"), ("chest", 1.0125, 0.07)])))
+
+
+def lomo(x, g, sep=0.007, z=1.15):
+    """punto sobre la ropa del torso a g grados: 0 al frente, 90 arriba del hombro, 180 atrás. Para cables y mangueras que pasan sobre el hombro"""
+    o = Vector((x, 0, z)); d = Vector((0, math.cos(math.radians(g)), math.sin(math.radians(g)))); h = arb("chest").ray_cast(o + d * 0.3, -d, 0.3); return tuple(o + d * ((0.3 - h[3] if h[0] is not None else 0.12) + sep))

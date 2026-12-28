@@ -31,15 +31,18 @@ function datoMarca(i){
   DATV.g.position.set(p[0],m.y,p[1]);DATV.g.rotation.y=m.giro;DATV.g.userData.farol.userData.prende(true);DATV.g.visible=true;DATV.i=i;
 }
 // cuántas de las primeras cosas del punto i son las del dato (datoPaso las pone adelante); 0 si no es ese
-const datoCuantas=(i,p)=>i===datoHay()&&p.L.length>=sueloParte(datoDe(ciclo.alijo).da).length?sueloParte(datoDe(ciclo.alijo).da).length:0;
-const datoClave=()=>ciclo.alijo.dat.s+":"+ciclo.alijo.dat.n;
+const datoCuantas=(i,p)=>{const n=i===datoHay()?sueloParte(datoDa(ciclo.alijo,0)).length:0;return p.L.length>=n?n:0;};
+const datoClave=()=>ciclo.alijo.dat.s+":"+ciclo.alijo.dat.n+(ciclo.alijo.dat.q||"");
+const datoPara=()=>DAT_.gente[ciclo.alijo.dat?.q]; // lo que pide la gente: {n, t, para, dice}, si algo
+const datoFrase=()=>(datoPara()||datoDe(ciclo.alijo)).dice;
 // lo dice Rubén al volver, cuando aparece en el cierre; ya no lo repite afuera
-function datoDice(){if(datoHay()<0)return;DATV.dicho=datoClave();radioContesta(datoDe(ciclo.alijo).dice,"#ffcf8a","RUBÉN");}
+function datoDice(){if(datoHay()<0||SAL.luto&&!datoPara())return; // si acaba de morir alguien, el botín espera: lo dice afuera
+  DATV.dicho=datoClave();radioContesta(datoFrase(),"#ffcf8a","RUBÉN");}
 // un cuadro (lo llama updPend)
 function updDato(){
-  if(!enRed&&!paused)for(const e of datoPaso(SUE_SOLO,ciclo.alijo,players))datoSuceso({...e,mio:true});
+  if(!enRed&&!paused)for(const e of datoPaso(SUE_SOLO,ciclo.alijo,players,VECV.v))datoSuceso({...e,mio:true});
   const i=datoHay();updRacha();datoMarca(i);if(i<0)return;
   if((ciclo.salida?.t||0)<DATV.desde)DATV.desde=0; // salida nueva
   const k=datoClave();
-  if(DATV.dicho!==k&&ciclo.fuera&&!paused&&!RADIO.va&&(ciclo.salida?.t||0)>DATV.desde+DAT_.avisa&&calTranquila(players[0])){DATV.dicho=k;const t=datoDe(ciclo.alijo).dice;radio(t,t,"#ffcf8a","RUBÉN");}
+  if(DATV.dicho!==k&&ciclo.fuera&&!paused&&!RADIO.va&&(ciclo.salida?.t||0)>DATV.desde+DAT_.avisa&&calTranquila(players[0])){DATV.dicho=k;const t=datoFrase();radio(t,t,"#ffcf8a","RUBÉN");}
 }

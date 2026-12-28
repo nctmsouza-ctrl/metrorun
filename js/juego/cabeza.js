@@ -7,7 +7,7 @@
 "use strict";
 const CABEZA={d:null,pide:null,pieles:{},espera:{},foto:[0.64,0.146,0.356,0.676],globo:[22,13]};
 const CABEZA_ARCO=0.05; // centro del arco de los dientes, hacia adelante (m)
-const CABEZA_BAJA={3:0.0055,4:-0.0028,5:-0.0015}; // cuánto bajan (m) los dientes de arriba, los de abajo (suben) y la lengua, para que se vean al hablar
+const CABEZA_BAJA={3:0.0055,4:-0.0012,5:-0.0015}; // cuánto bajan (m) los dientes de arriba, los de abajo (suben) y la lengua, para que se vean al hablar
 const CABEZA_TIPO=[3,4,5,6,6,7,10,5];
 const _cabScript=n=>new Promise((ok,mal)=>{const s=document.createElement("script");s.src="modelos/trajes/"+n+".js";s.onload=()=>{s.remove();ok();};s.onerror=()=>{s.remove();mal(new Error("falta modelos/trajes/"+n+".js"));};document.head.appendChild(s);});
 function cabezaAbre(){
@@ -149,6 +149,9 @@ function cabezaCierra(g){
   for(let e=0;e<2;e++){const a=u.desde+D.nv+e*u.ng,lo=[9,9,9],hi=[-9,-9,-9];for(let i=a;i<a+u.ng;i++)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],P[i*3+k]);hi[k]=Math.max(hi[k],P[i*3+k]);}
     const c=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,hi[2]],r=[(hi[0]-lo[0])/2,(hi[1]-lo[1])/2,hi[2]-lo[2]];let T=0.9,B=-0.9;
     for(let i=0;i<D.nv;i++){const t=D.tipo[i];if(t!==2&&t!==7)continue;const j=(u.desde+i)*3,x=(P[j]-c[0])/r[0],y=(P[j+1]-c[1])/r[1],z=(P[j+2]-c[2])/r[2];if(Math.abs(x)>0.35||z>0||D.uv[i*2+1]>9000)continue;if(t===2)T=Math.min(T,y);else B=Math.max(B,y);}
+    // la piel del fondo del ojo va por debajo del globo: en ojos chicos algún punto quedaba a ras y asomaba un triángulo de piel sobre el blanco
+    const Q=g.attributes.cvPar;for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const k=u.desde+i,j=k*3,x=(P[j]-c[0])/r[0],y=(P[j+1]-c[1])/r[1],z=(P[j+2]-c[2])/r[2],l=Math.hypot(x,y,z),w=Math.sqrt(Math.max(0,1-x*x));if(z>0||l>1.04||l<0.9||Math.abs(x)>0.75||y<B*w+0.05||y>T*w+0.1||Math.hypot(Q.getX(k),Q.getY(k),Q.getZ(k))>0.0006)continue;
+      for(let e=0;e<3;e++)P[j+e]=c[e]+[x,y,z][e]*r[e]*0.88/l;}
     E.push({c:new THREE.Vector3(...c),r:new THREE.Vector3(...r),T,B});}
 }
 // a qué distancia del pelo queda cada punto de la frente y las sienes (cvFoto.z, en metros): ahí la piel lleva las raíces. T: triángulos del casco de pelo
@@ -221,7 +224,7 @@ bool cabResto(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
  if(w<4.5){float a=smoothstep(.086,.060,caP.z);c=mix(ojP*vec3(.80,.52,.52),vec3(.085,.014,.012),a);ru=mix(.6,1.,a);trE=.1*(1.-a);} // el fondo no refleja: de costado se veía como una placa gris
  else if(w<5.5){if(cabPestana(caF)<.5)discard;c=caC*.35;ru=.7;}
  else if(w<6.5){float x=caP.x,u=fract(x/.0076+.5)-.5,k=abs(u)*2.,lj=smoothstep(.012,.029,abs(x));c=vec3(.96,.86,.73)*mix(.55,1.,smoothstep(1.,.86,k))*(1.-.12*k*k)*(1.-.85*lj)*mix(1.,.12,smoothstep(-.4,.1,trN.z))*mix(vec3(.66,.61,.55),vec3(1.),smoothstep(caB.y-.003,caB.y+.001,caP.y));n=normalize(n+M*vec3(u*.3*(1.-lj),0.,0.));ru=.45;trE=.12*(1.-lj);} // cada diente es redondo de lado a lado; los de abajo, más apagados: les daba toda la luz y salían más blancos que los de arriba
- else if(w<7.5){float x=caP.x;c=vec3(.40,.15,.14)*smoothstep(.02,.075,caP.z)*(1.-.45*smoothstep(.006,.019,abs(x)))*(1.-.22*exp(-x*x/1.2e-5))*(.88+.24*caN(caP.xz*1800.));n=normalize(n+M*vec3(x*38.-.15*sign(x)*exp(-x*x/1.2e-5),0.,0.));ru=.55;trE=.05;} // redonda, con surco al medio y húmeda: lisa parecía una tabla
+ else if(w<7.5){float x=caP.x;c=vec3(.62,.27,.25)*smoothstep(.02,.075,caP.z)*(1.-.45*smoothstep(.006,.019,abs(x)))*(1.-.22*exp(-x*x/1.2e-5))*(.88+.24*caN(caP.xz*1800.));n=normalize(n+M*vec3(x*38.-.15*sign(x)*exp(-x*x/1.2e-5),0.,0.));ru=.55;trE=.05;} // redonda, con surco al medio y húmeda: lisa parecía una tabla
  else cabOjo(c,ru,n,M,ve);
  return true;}
 `.replace("_RF_",CONFIG.caras.piel.foto.toFixed(4)).replace("_AT_",CONFIG.ojos.mira.ati.toFixed(3)).replace("_IR_",CONFIG.caras.iris.toFixed(3));

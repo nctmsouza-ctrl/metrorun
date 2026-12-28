@@ -28,7 +28,7 @@ _TRAMA = {**dict.fromkeys(("tela", "pano", "tejido", "nailon", "lona", "soga", "
 
 def empieza(voc, nivel, G):
     L.CLASE = {k: _TRAMA.get(k, 5) * 0.08 for k, q in L.MATS.items() if q[1] < 0.5}
-    L.PARTES.clear(); M = C.medidas(nivel, voc); e.voc, e.nivel, e.M, e.A, e.V, e.T = voc, nivel, M, AC[voc], VC[voc], G["T"]
+    L.PARTES.clear(); M = C.medidas(nivel, voc); e.voc, e.nivel, e.M, e.A, e.V, e.T = voc, nivel, M, AC[voc], VC[voc], G["T"]; e.G = G
     e.SH, e.LG, e.SX = M["sh"], M["lg"], 0.184 + M["sh"]; e.FY = FY0[voc] * (1 + 0.13 * M["f"]); e.miembros = {}; e.apoyadas = []; e.cuelgan = []; e.espalda = None
     e.P = C.ensancha(G, M); e.dom = np.array(G["huesos"])[G["J"][np.arange(len(e.P)), G["W"].argmax(1)]]
     e.arbol = BVHTree.FromPolygons([tuple(p) for p in e.P], [tuple(int(i) for i in t) for t in G["T"]], all_triangles=True)

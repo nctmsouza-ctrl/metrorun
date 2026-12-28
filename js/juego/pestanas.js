@@ -4,7 +4,7 @@
 "use strict";
 function pestanasNacen(g,id){
   const u=g.userData.cabeza,B=CONFIG.caras.pestanas;if(!u||!B)return;
-  const D=CABEZA.d,A=g.attributes,n0=A.position.count,C=CONFIG.caras.de[id],ella=C.sexo==="f",largo=B.largo*(ella?1:0.85),ancho=B.ancho*(ella?1:0.85),lados=[[],[]];
+  const D=CABEZA.d,A=g.attributes,n0=A.position.count,C=CONFIG.caras.de[id],ella=C.sexo==="f",largo=B.largo*(ella?1:0.7),ancho=B.ancho*(ella?1:0.85),lados=[[],[]];
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,11)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
   for(let t=0;t<D.I.length;t+=3){const L=[D.I[t],D.I[t+1],D.I[t+2]];if(L.some(i=>D.tipo[i]!==2))continue;
     const uv=L.map(i=>[D.uv[i*2]/65535,D.uv[i*2+1]/65535]),d=(uv[1][0]-uv[0][0])*(uv[2][1]-uv[0][1])-(uv[2][0]-uv[0][0])*(uv[1][1]-uv[0][1]);if(Math.abs(d)<1e-9)continue;
@@ -19,13 +19,14 @@ function pestanasNacen(g,id){
       raiz=e=>{for(let y=0.004;y<0.6;y+=0.02)if(x(e,y))return y;return null;}; // en las esquinas la lámina no parte de cero
     const a=x(0.3,0.4),b=x(0.7,0.4);if(!a||!b)continue;const fuera=Math.abs(b.p.x)>Math.abs(a.p.x)?1:-1; // hacia dónde queda la sien
     for(let k=0;k<B.hebras;k++){
-      const sien=clamp((k+0.5+(az()-0.5)*0.7)/B.hebras,0.02,0.98)*0.93,e=fuera>0?sien:1-sien,l=largo*(0.55+0.45*Math.sin(Math.PI*Math.min(1,0.25+sien*0.6)))*(0.8+0.35*az()),y0=raiz(e),gi=(az()-0.5)*0.012;if(y0===null)continue;
-      const F=[0,0.5,1].map(h=>{for(let f=1;f>0.3;f-=0.15){const q=x(clamp(e+fuera*h*h*(0.015+0.045*sien)*f+gi*h,0.01,0.99),Math.min(0.99,y0+l*h*f));if(q)return q;}return null;});if(F.some(q=>!q))continue;
+      const sien=clamp((k+0.5+(az()-0.5)*0.7)/B.hebras,0.02,0.98)*0.93,e=fuera>0?sien:1-sien,l=largo*(0.55+0.45*Math.sin(Math.PI*Math.min(1,0.25+sien*0.6)))*(0.7+0.45*az()),y0=raiz(e),gi=(az()-0.5)*0.04;if(y0===null)continue;
+      const F=[0,0.5,1].map(h=>{for(let f=1;f>0.3;f-=0.15){const q=x(clamp(e+fuera*h*h*(0.02+0.07*sien)*f+gi*h,0.01,0.99),Math.min(0.99,y0+l*h*f));if(q)return q;}return null;});if(F.some(q=>!q))continue;
+      F.forEach((q,h)=>{q.p.y-=B.borde[1]*(1-h/2);q.p.z-=B.borde[0]*(1+h*0.25);}); // la lámina nace detrás del filo del párpado: sin adelantarla, solo asomaban las puntas, sueltas
       const d=F[2].p.clone().sub(F[0].p),lado=new THREE.Vector3(-d.y,d.x,0);if(lado.length()<1e-5)lado.set(1,0,0);lado.x=Math.abs(lado.x)+Math.abs(d.z);lado.normalize().multiplyScalar(ancho/2);
       const v=[];F.forEach((q,h)=>{if(h===2)v.push(pon(q,q.p));else for(const z of [-1,1])v.push(pon(q,q.p.clone().addScaledVector(lado,z*(h?0.7:1))));});
       for(const T of [[0,1,2],[1,3,2],[2,3,4]])I.push(v[T[0]],v[T[1]],v[T[2]],v[T[0]],v[T[2]],v[T[1]]);} // por los dos lados: abierto mira hacia arriba y cerrado hacia abajo
     // la raíz: cinta angosta por el borde, sin llegar a la esquina de afuera, donde al cerrar se juntaba en una cuña negra
-    let ant=null;for(let k=0;k<=B.tramos;k++){const f=0.03+0.79*k/B.tramos,e=fuera>0?f:1-f,y=raiz(e),q=y!==null&&x(e,y),r=q&&x(e,y+B.raiz);if(!q||!r){ant=null;continue;}const v=[pon(q,q.p),pon(r,r.p)];if(ant)I.push(ant[0],ant[1],v[0],ant[1],v[1],v[0]);ant=v;}
+    let ant=null;for(let k=0;k<=B.tramos;k++){const f=0.03+0.79*k/B.tramos,e=fuera>0?f:1-f,y=raiz(e),q=y!==null&&x(e,y),r=q&&x(e,y+B.raiz);if(!q||!r){ant=null;continue;}for(const o of [q,r]){o.p.y-=B.borde[1];o.p.z-=B.borde[0];}const v=[pon(q,q.p),pon(r,r.p)];if(ant)I.push(ant[0],ant[1],v[0],ant[1],v[1],v[0]);ant=v;}
   }
   if(!V.length)return;
   const n1=n0+V.length;
