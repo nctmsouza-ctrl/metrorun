@@ -100,7 +100,7 @@ function ragCuerpo(s,hv,dt,K,pos){
   else if(!s.inmovil){K.ragArr=false;K.ragV=[s.vx,s.onGround?0:s.vy,s.vz];}
   else if(s.arrastra&&hv>0.2)K.ragArr=true; // empezó a arrastrarse: ya no está suelto hasta que muera o lo levanten
   else if(!s.arrastra&&K.ragArr&&!K.ayuda){K.ragArr=false;K.ragV=null;}
-  const R=K.rag,va=!!s.inmovil&&!K.ragArr&&RAG_.activo,lejos=R&&Math.hypot(pos.x-R.pos.x,pos.y-R.pos.y,pos.z-R.pos.z)>3;
+  if(K.rag&&s.inmovil)yaceMide(K);const R=K.rag,va=!!s.inmovil&&!K.ragArr&&RAG_.activo,lejos=R&&Math.hypot(pos.x-R.pos.x,pos.y-R.pos.y,pos.z-R.pos.z)>3;
   if(R&&(!va||lejos)){K.tirado=!lejos;K.ragSal=lejos?null:Object.assign(cuerpoFoto(K),{y:K.hips.position.y,u:1,w:ragGrupos(K).map(g=>g.getWorldQuaternion(new THREE.Quaternion()))});K.rag=null;ragLimpia(K);if(toca&&!lejos)K.giraU=1; /* lo dan vuelta de una, desde como cayó: antes pasaba primero a boca abajo */ K.caeU=lejos&&!s.inmovil?0:1;if(!lejos)K.hipY=K.ragSal.y;}
   if(!va){if(K.ragSal)ragLimpia(K);return false;}
   if(!K.rag)ragEmpieza(s,K,pos);
