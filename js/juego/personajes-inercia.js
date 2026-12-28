@@ -47,3 +47,5 @@ function inerciaPone(s,K,dt,pos,suelto){ // suelto: yace o cae con física propi
 }
 // al empezar el cuadro: la postura no mueve todos los ejes de cada hueso, así que lo que agregó la inercia se quita antes
 function inerciaQuita(K){const I=K.iner;if(!I||!I.mod)return;I.mod=false;const L=ragGrupos(K);for(let i=0;i<L.length;i++)L[i].quaternion.copy(I.loc[i]);K.hips.position.copy(I.lp);}
+// el lugar desde donde se mide se corrió dx, dz (m en el mundo) sin que el cuerpo se mueva: que no lo tome por un salto
+function inerciaCorre(K,dx,dz,face){const I=K.iner;if(!I||!I.on)return;const d=_inA.set(-dx,0,-dz).applyAxisAngle(TIR_Y,-face);I.p.add(d);I.ps.add(d);for(const x of I.x)x.add(d);}

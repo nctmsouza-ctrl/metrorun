@@ -111,7 +111,7 @@ function tirSujeta(K,w){
   const O=K.sube,P=K.player.position,a=[O.armL,O.armR].map(A=>A.sh.getWorldPosition(new THREE.Vector3())),B=K.sujeta?.O===O?K.sujeta:(K.sujeta={O,i:a[0].distanceTo(P)<a[1].distanceTo(P)?0:1,l:0});
   const A=B.i?O.armR:O.armL,h=a[B.i],c=A.el.getWorldPosition(new THREE.Vector3()),g=K.player.rotation.y,rx=Math.cos(g),rz=-Math.sin(g);if(!B.l)B.l=(h.x-c.x)*rx+(h.z-c.z)*rz>0?1:-1;
   const f=_tirV[1].set(-Math.sin(g),0.1,-Math.cos(g)).normalize();
-  for(const l of [-1,1]){const W=_tirV[2].copy(l===B.l?h:c);W.addScaledVector(f,-0.1);W.y+=l===B.l?-0.02:0;const lejos=W.distanceTo((l>0?K.armR:K.armL).sh.getWorldPosition(_tirV[8])),k=w*(1-suave((lejos-0.5)/0.25));
+  for(const l of [-1,1]){const W=_tirV[2].copy(l===B.l?h:c);W.addScaledVector(f,-0.1);W.y+=l===B.l?-0.02:0;const lejos=W.distanceTo((l>0?K.armR:K.armL).sh.getWorldPosition(_tirV[8])),k=w*(1-suave((lejos-0.58)/0.25));
     if(k>0){tirAlcanza(K,l,W,tirPlana(_tirQ[5],f,l),[0.7,-0.6,0.3],k);MANOS.pide(K,l,"garra",k*0.8);}}
 }
 // la llama poseArma cuando el cuerpo está en el suelo o arrodillado, ya con el tronco puesto
