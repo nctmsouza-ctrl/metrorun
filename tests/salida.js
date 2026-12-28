@@ -219,8 +219,8 @@ let fallas = 0; const prueba = (n, ok, det) => { if (!ok) fallas++; console.log(
       RCA.mesa = null; VECV.v = va; VECV.o = vo; ciclo.fuera = f; [st.x, st.z, cam.yaw] = p; RCM.caras = {}; return r; });
     prueba('brindanContigo', Object.values(bri).every(Boolean) && Object.keys(bri).length === 10, bri);
     // la compuerta dice para quién, y el papel del cartón, lo que falta o lo que hay para ti
-    const para = await en(() => { const d = ciclo.alijo.dat, va = VECV.v, f = comidaDias, r = {}; VECV.v = va || vecNuevo(); const ia = escenas.get('metro-pm01').interactables.find(q => q.id === 'salir'); const pon = (q, dias) => { ciclo.alijo.dat = { n: 0, s: 5, q }; comidaDias = () => dias; return [ia.txt, hojaNota()]; };
-      try { r.falta = pon('conservas', 0.5); r.sobra = pon('reserva', 5); r.nada = pon(undefined, 5); } finally { comidaDias = f; ciclo.alijo.dat = d; VECV.v = va; } return r; });
+    const para = await en(() => { const A = ciclo.alijo, d = A.dat, c = A.stock.conservas, va = VECV.v, r = {}, v = VECV.v = vecNuevo(); A.stock.conservas = 0; const ia = escenas.get('metro-pm01').interactables.find(q => q.id === 'salir'); const pon = (q, dias) => { A.dat = { n: 0, s: 5, q }; v.comida = dias * vecVivos(v).length; return [ia.txt, hojaNota()]; };
+      try { r.falta = pon('conservas', 0.5); r.sobra = pon('reserva', 5); r.nada = pon(undefined, 5); } finally { A.dat = d; if (c === undefined) delete A.stock.conservas; else A.stock.conservas = c; VECV.v = va; } return r; });
     prueba('laCompuertaDiceParaQuien', / para todos$/.test(para.falta[0]) && para.falta[1] && !/Y para ti/.test(para.falta[1]) && /^Y para ti: Rev/.test(para.sobra[1]) && !/ para todos$/.test(para.nada[0]) && !para.nada[1], para);
     // la mesa dice lo mismo que la pizarra: sin comida, ni pan ni guiso; con poca, un resto en el fondo; con harta, llena y tapada
     const puesta = await en(() => { vecObjetos(); const y = VEV_.olla[1], ve = d => { mesaSegun(d); return [VOB.pan.visible, VOB.guiso.visible, +(VOB.guiso.position.y - y).toFixed(3), VOB.tapa.position.y > y + 0.2]; }; const r = { nada: ve(0), poca: ve(1), harta: ve(5) }; VEF.visto = null; return r; });
