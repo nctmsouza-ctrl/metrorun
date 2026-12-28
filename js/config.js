@@ -351,6 +351,8 @@ const CONFIG = {
       coleta:   { aire: 1.3, sube: 0.6, peso: 1.2, roce: 0.045, forma: 0.022, tope: 0.9, onda: 0 },
       delantal: { aire: 0.6, roce: 0.070, forma: 0.030, tope: 1.2, onda: 0.003 }
     },
+    // lo que se lleva a la espalda y las cintas no atraviesan, en m y con el cuerpo en reposo: caja [esquina, esquina] y tubo [punta, punta, radio]
+    bultos: { atleta: { caja: [[-0.102, 0.979, 0.10], [0.102, 1.222, 0.18]], tubo: [0.099, 0.893, 0.165, 0.167, 1.258, 0.185, 0.045] } },
     camProbador: 3.6,              // m: cámara al entrar al probador
     horaProbador: 10,              // hora del día en el probador de la pantalla de inicio
     lejos: 28                      // a más metros que esto, lo que cuelga de los demás jugadores va quieto
