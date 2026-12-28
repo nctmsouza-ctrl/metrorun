@@ -10,6 +10,7 @@ function* _pjBusca(voc){
   yield;const R=i=>{while(r[i]!==i)i=r[i]=r[r[i]];return i;};for(let t=0;t<I.length;t+=3){const a=R(I[t]);r[R(I[t+1])]=a;r[R(I[t+2])]=a;}
   yield;return _pjPuntos[voc]=CONFIG.caras.jugables.de[voc].map(([x,y,z])=>{let m=1e-5,q=-1;for(let i=0;i<n;i++){const d=(P[i*3]-x)**2+(P[i*3+1]-y)**2+(P[i*3+2]-z)**2;if(d<m){m=d;q=i;}}if(q<0)return null;const k=R(q),o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=R(i)===k?1:0;return o;});
 }
+// tipo con «desde»: pelo pintado sobre la piel (la médica); se siembra desde esa altura (cada vez más tupido en los «nace» metros que siguen) y hasta «atras», y no se toca la malla
 // cola: false si esa figura no la lleva (trajes-figura.js)
 // por tramos, como el pelo de los vecinos: de corrido detenía el juego una décima de segundo al vestirse
 async function jugablePelos(g,voc,cola){const r=_pjPelos(g,voc,cola);try{while(!r.next().done)await turno_();}catch(e){console.warn("pelo de "+voc+": "+e.message);}return g.userData.pelo;}
@@ -18,11 +19,11 @@ function* _pjPelos(g,voc,cola=true){
   const P=g.attributes.position.array,I=g.index.array,H=g.userData.huesos,v=()=>new THREE.Vector3(),lleno=peloLleno(),pos=[],nor=[],uv=[],col=[],ski=[],ix=[];
   let s=[...voc].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
   const L0=yield* _pjBusca(voc);for(let k=0;k<L0.length;k++){
-    const es=L0[k],tipo=B.de[voc][k][3]||"casco",cas=tipo==="casco",cil=tipo==="cola";if(!es||!cas&&!cola)continue;const Q=B[tipo],T=[],ar=[];let S=0;const lo=v().setScalar(9),hi=v().setScalar(-9);
-    for(let t=0;t<I.length;t+=3){if(!es[I[t]])continue;const [a,b,c]=[0,1,2].map(j=>v().fromArray(P,I[t+j]*3)),e=b.clone().sub(a),f=c.clone().sub(a),n=e.clone().cross(f),d=n.length();if(d<1e-10)continue;lo.min(a);hi.max(a);T.push({a,b,c,e,f,n:n.divideScalar(d)});ar.push(S+=d);}
+    const es=L0[k],tipo=B.de[voc][k][3]||"casco",cas=tipo==="casco",cil=tipo==="cola",Q=B[tipo],crn=cas||Q.desde!=null;if(!es||!crn&&!cola)continue;const T=[],ar=[];let S=0;const lo=v().setScalar(9),hi=v().setScalar(-9);
+    for(let t=0;t<I.length;t+=3){if(!es[I[t]])continue;const [a,b,c]=[0,1,2].map(j=>v().fromArray(P,I[t+j]*3)),e=b.clone().sub(a),f=c.clone().sub(a),n=e.clone().cross(f),d=n.length();if(d<1e-10||!cas&&crn&&(Math.max(a.y,b.y,c.y)<Q.desde||Math.min(a.z,b.z,c.z)>Q.atras))continue;lo.min(a);hi.max(a);T.push({a,b,c,e,f,n:n.divideScalar(d)});ar.push(S+=d);}
     if(!T.length)continue;yield;
     // casco: ángulo alrededor y altura desde el centro de la cabeza. Cola: ángulo alrededor de su eje, a cada altura
-    const A=0.03,NA=210,NE=cil?Math.ceil((hi.y-lo.y)/0.006)+1:105,M=new Float32Array(NA*NE),O=cas?v().set(...B.centro):lo.clone().add(hi).multiplyScalar(0.5),eje=[];
+    const A=0.03,NA=210,NE=cil?Math.ceil((hi.y-lo.y)/0.006)+1:105,M=new Float32Array(NA*NE),O=crn?v().set(...B.centro):lo.clone().add(hi).multiplyScalar(0.5),eje=[];
     if(cil)for(let j=0;j<NE;j++){const y=lo.y+j*0.006;let x=0,z=0,w=0;for(const t of T){const q=Math.exp(-(((t.a.y-y)/0.012)**2));x+=t.a.x*q;z+=t.a.z*q;w+=q;}eje.push([x/w,z/w]);}
     const cen=y=>eje[clamp(Math.round((y-lo.y)/0.006),0,NE-1)],cel=p=>{let x=p.x-O.x,y=p.y-O.y,z=p.z-O.z,e;if(cil){const c=cen(p.y);x=p.x-c[0];z=p.z-c[1];e=Math.round((p.y-lo.y)/0.006);}else e=Math.floor(Math.atan2(y,Math.hypot(x,z))/A)+52;const a=Math.floor((Math.atan2(x,z)+Math.PI)/A);return a<0||a>=NA||e<0||e>=NE?-1:e*NA+a;};
     const rad=p=>{if(!cil)return p.distanceTo(O);const c=cen(p.y);return Math.hypot(p.x-c[0],p.z-c[1]);};
@@ -35,10 +36,11 @@ function* _pjPelos(g,voc,cola=true){
     }
     const alto=p=>{const q=cel(p);if(q<0)return 0;let m=0,w=0;for(const o of [0,-1,1,-NA,NA]){const r=M[q+o];if(r){m+=r*(o?1:2);w+=o?1:2;}}return M[q]?m/w:0;};
     const pone=(p,r)=>{if(!cil){const d=p.clone().sub(O);p.copy(O).addScaledVector(d,r/d.length());return;}const c=cen(p.y),x=p.x-c[0],z=p.z-c[1],l=Math.hypot(x,z)||1;p.x=c[0]+x/l*r;p.z=c[1]+z/l*r;};
-    const fue=p=>{if(!cil)return p.clone().sub(O).normalize();const c=cen(p.y);return v().set(p.x-c[0],0,p.z-c[1]).normalize();},cor=v().set(...Q.corona||B.corona).normalize(),hu=H.indexOf(cas?"head":"hair"),{x:cR,y:cG,z:cB}=ojosRgb(B.de[voc][k][4]||B.color[voc]);
+    const fue=p=>{if(!cil)return p.clone().sub(O).normalize();const c=cen(p.y);return v().set(p.x-c[0],0,p.z-c[1]).normalize();},cor=v().set(...Q.corona||B.corona).normalize(),hu=H.indexOf(crn?"head":"hair"),{x:cR,y:cG,z:cB}=ojosRgb(B.de[voc][k][4]||B.color[voc]);
     for(let m=0,C=null;m<Q.hebras;m++){
       if(m%300===299)yield;
       if(m%B.junta===0){const q=az()*S;let i=0,h=ar.length-1;while(i<h){const e=i+h>>1;ar[e]<q?i=e+1:h=e;}const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const p=t.a.clone().addScaledVector(t.e,e).addScaledVector(t.f,f);
+        if(!cas&&crn&&(p.y<Q.desde+az()**1.5*Q.nace||p.z>Q.atras)){C=null;m+=B.junta-1;continue;}
         C={p,lar:Q.largo[0]+az()*(Q.largo[1]-Q.largo[0]),gi:(az()-0.5)*Q.abre,va:B.tono[0]+az()**2*(B.tono[1]-B.tono[0]),al:Q.alza*(0.3+az())};}
       const p=C.p.clone(),N0=fue(p),lado=v(),d=v(),PA=Q.partes,lar=C.lar*(0.75+0.4*az()),co=(az()-0.5)*B.mechon,an=(Q.ancho||B.ancho)*(0.7+0.6*az())/2,va=C.va*(0.8+0.4*az()),W=[];let r0=0,fuera=0;
       if(Q.lana){ // pompón: hebras de lana derechas hacia afuera, cada una para su lado
