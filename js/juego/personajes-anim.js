@@ -399,7 +399,7 @@ function poseArma(s,hv,dt,K){
     .multiply(K.armR.el.quaternion).multiply(K.armR.wr.quaternion).conjugate();
   if(K.ag){ // poseArmaIK cruza el arma al pecho entre 7,5 y 9,5 m/s: se le pasa esa rapidez según correBrazos
     K.ruedaW=(K.ruedaW||0)+((K.ruedaT||0)-(K.ruedaW||0))*(1-Math.exp(-(K.ruedaT?30:12)*dt));const c=s.onGround?correBrazos(hv,s,K)*(1-K.ruedaW):0,A=K.armL,q=_izq;q[0].copy(A.sh.quaternion);q[1].copy(A.el.quaternion);q[2].copy(A.wr.quaternion);
-    poseArmaIK(s,7.5+2*c,dt,K,I,k);
+    K.andV=K.para?K.para.ayu?0:9:K.acc&&(K.acc.aire||K.acc.tl<1)?9:hv;poseArmaIK(s,7.5+2*c,dt,K,I,k);
     // arma larga corriendo (menos la ballesta, cuyas palas estorban): la izquierda suelta el guardamano y vuelve a su braceo; al apuntar o recargar, la toma de inmediato
     _izq[0].premultiply(_qB.setFromAxisAngle(_ejeZ,-0.16*c)); // el brazo que bracea, algo más abierto
     K.suelta=I.tipo==="dos"&&K.arma!=="ballesta"?(K.corW||0)*(1-K.apuntaW)*(1-(K.recW||0))*K.llevaW:0;K.suelta=Math.max(K.suelta,golpeTambalea(K)*(1-(K.recW||0)),presoSuelta(K),I.tipo==="golpe"&&K.acc&&!(K.golpeK>0)&&!dosManosDe(K)?Math.min(1,K.acc.brA*ACC_.cae.brazos.suelta):0);
