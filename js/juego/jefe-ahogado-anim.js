@@ -61,11 +61,12 @@ function ahogadoAnima(e,dt){
       rear=0.35*al;baja=0.5*k*(1-al);pec=0.15*k*(1-al);cue=0.15*k;cab=0.1*k;suelta=[k,k];real=true;man=[-1,1].map(l=>[l*lerp(1,0.34,k),lerp(0.2,2.0,al),lerp(-1.35,-0.95,al)]);break;}
     case"bucea":baja=0.3*ariSuave(u/0.4);cab=0.5;cue=0.3;break;
     case"chorro":{const C=AHO.chorro,k=ariSuave(u/C.aviso);rear=lerp(0.75,0.2,k);cab=0.1*k+Math.sin(t*30)*0.04*k;tapa=1;boca=1;break;}
-    case"apunta":{const k=ariSuave(u/AHO.embiste.aviso);baja=0.25*k;cad=0.2*k;cab=0.25*k;cue=0.2*k;break;}
-    case"embiste":baja=0.15;cab=0.35;cue=0.25;break;
+    case"apunta":{const T=AHO.embiste.aviso,k=ariSuave(u/(T*0.5)),q=ariSuave((u-T*0.62)/(T*0.38)); // se echa atrás con los brazos recogidos y se agazapa justo antes de salir
+      rear=0.6*k*(1-q);atras=0.35*k;baja=0.55*q;pec=-0.2*k+0.4*q;cad=0.25*q;cab=0.2*k-0.8*q;cue=-0.5*q;boca=0.4*k;suelta=[k,k];real=true;man=[-1,1].map(l=>[l*lerp(1.15,1.0,q),lerp(1.35*k,0.3,q),lerp(-0.15,-0.7,q)]);break;}
+    case"embiste":{const k=ariSuave(u/0.16),z=Math.sin(u*17);tum=-0.42*k;baja=0.3;pec=0.25+0.08*z;cab=-0.95*k;cue=-0.75*k;boca=0.9;suelta=[1,1];real=true;man=[-1,1].map(l=>[l*lerp(1.0,0.72,k),lerp(0.4,(l>0?1.35:0.95)+0.1*z*l,k),lerp(-0.7,l>0?-1.85:-1.45,k)]);break;} // se tira entero, con las dos manos adelante
     case"aturdido":rear=0.25;cab=-0.3+Math.sin(t*4)*0.25;cue=Math.sin(t*3)*0.2;tapa=0.3;break;
     case"abre":{const k=ariSuave(u/AHO.succion.aviso);rear=0.75*k;tapa=k;suelta=[k,k];man=[[-0.95,1.15,-0.25],[0.95,1.15,-0.25]];boca=0.6*k;break;}
-    case"succiona":rear=0.75;cab=Math.sin(t*25)*0.04;tapa=1;suelta=[1,1];man=[[-0.95,1.15,-0.25],[0.95,1.15,-0.25]];boca=1;break;
+    case"succiona":{const z=Math.sin(u*5.2),b=0.5-0.5*Math.cos(u*5.2);rear=0.72-0.36*b;pec=-0.28+0.85*b;cue=0.15*b;cab=-0.12+0.2*b+Math.sin(t*25)*0.035;tapa=1;gira=0.1*z;suelta=[1,1];man=[-1,1].map(l=>{const c=0.5-0.5*Math.cos(u*5.2-(l>0?0.7:0));return[l*lerp(1.0,0.72,c),lerp(l>0?1.45:1.2,0.75,c),lerp(-0.1,-0.8,c)];});boca=0.75+0.25*b;break;} // traga a bocanadas: con cada una se echa encima y junta los brazos
     case"vomita":{const k=ariSuave(u/AHO.vomito.aviso);rear=0.75*(1-k);cue=0.3*k;cab=0.2*k+Math.sin(t*30)*0.06*k;tapa=1;boca=1;pec=0.25*k;break;}
     case"agarra":{const T=AHO.arrastre.aviso,k=ariSuave(u/(T*0.6)),q=ariSuave((u-T+0.14)/0.14); // abre los dos brazos como para abrazar, con las manos a la vista, y los cierra
       rear=0.45*k*(1-q);pec=-0.15*k+0.4*q;cab=0.2*k;suelta=[k,k];real=true;man=[-1,1].map(l=>[l*lerp(1.35,0.3,q),lerp(lerp(0.6,1.75,k),0.75,q),lerp(-0.75,-1.6,q)]);break;}
@@ -81,7 +82,7 @@ function ahogadoAnima(e,dt){
   m.tapa+=(tapa-m.tapa)*(1-Math.exp(-10*dt));m.boca=(m.boca||0)+(boca-(m.boca||0))*(1-Math.exp(-9*dt));m.gira=(m.gira||0)+(gira-(m.gira||0))*(1-Math.exp(-14*dt));m.rear=(m.rear||0)+(rear-(m.rear||0))*(1-Math.exp(-7*dt));m.baja=(m.baja||0)+(baja-(m.baja||0))*(1-Math.exp(-8*dt));
   // la raíz: baja al hundirse (en la medida del modelo: 1 = 3 m); se encoge un poco al pasar por la alcantarilla. Va un poco atrás: la cabeza queda sobre el centro del golpe
   raiz.position.set(0,-m.hund*AHO_HONDO,AHO_ATRAS);raiz.scale.setScalar(1-m.hund*0.14);
-  m.tum=(m.tum||0)+(tum-(m.tum||0))*(1-Math.exp(-6*dt));raiz.rotation.x=m.tum;m.tubo=(m.tubo||0)+(tubo-(m.tubo||0))*(1-Math.exp(-8*dt));m.atras=(m.atras||0)+(atras-(m.atras||0))*(1-Math.exp(-6*dt));raiz.position.y-=0.25*m.tubo;raiz.position.z+=m.atras;
+  m.tum=(m.tum||0)+(tum-(m.tum||0))*(1-Math.exp(-(a.acc==="embiste"?16:6)*dt));raiz.rotation.x=m.tum;m.tubo=(m.tubo||0)+(tubo-(m.tubo||0))*(1-Math.exp(-8*dt));m.atras=(m.atras||0)+(atras-(m.atras||0))*(1-Math.exp(-6*dt));raiz.position.y-=0.25*m.tubo;raiz.position.z+=m.atras;
   const jala=a.acc==="jala"?u-AHC.jala.suelta:0;h.tapa.scale.setScalar(jala>0?0.001:1); // la tapa quedó en el pilar (estanque-camara-vista.js)
   if(jala>0.9){const k=1-0.6*ariSuave((jala-0.9)/0.6);raiz.scale.set(k,k,1);} // por la boca pasa apretado
   // brazadas: una mano se clava adelante y tira del cuerpo mientras la otra vuelve por el aire; al embestir van las dos juntas, como mariposa

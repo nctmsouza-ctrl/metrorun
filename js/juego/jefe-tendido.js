@@ -24,7 +24,7 @@ const jefxPrueba=w=>w.prueba&&JEFX[w.prueba]?JEFX[w.prueba].pruebaEn:null;
 /* ---- El Tendido. Segundos, metros y radianes; los daños son a nivel 1 ---- */
 CONFIG.jefeTendido={ nombre: "EL TENDIDO", noche: 0.5, zona: { x0: -520, x1: -320, z0: -435, z1: -175 }, lejos: 45, aggro: 62, // noche: de 0 (día) a 1
     vida: 6500, vidaPorJugador: 0.75, nivelMin: 4, xpMul: 3, esc: 3.6, radio: 1.6, blanco: 3.2, // radio: en la calle pasa las patas por encima de lo chico
-    vel: { techo: 5.2, piso: 6.4, muro: 4.2, furia: 1.25 }, giro: 2.4, arranque: 7,
+    vel: { techo: 5.2, piso: 6.4, muro: 4.2, furia: 1.25 }, giro: 2.4, arranque: 7, gira: { toma: 7, frena: 5, para: 8 }, // con cuánto peso gira y se detiene: rad/s² al partir y al frenar el giro, m/s² al parar
     salto: { max: 30, sube: 14, agacha: 0.55, vuela: [0.85, 1.6], aterriza: 0.5, cada: [3, 7] }, // max: metros de borde a borde · sube: lo más alto que salta hacia arriba
     trepa: 0.75, corona: 0.9, desciende: 0.85, pie: 0.7,
     dano: { carcasa: 0.4, pata: 0.6, cabeza: 1.3, cara: 3.5, vientre: 3, borne: 1, fuego: 1 }, borneVida: 0.035, sueltaVida: 0.014, cortaVida: 0.022, // cortaVida: daño a la cara, mientras carga, que le hace perder el ataque
@@ -270,6 +270,22 @@ function tenTechoSalto(e,x,z){
   for(const t of tenTechos()){const d=Math.hypot(Math.max(0,t.x0-B.x,B.x-t.x1),Math.max(0,t.z0-B.z,B.z-t.z1));if(d>TEN.salto.max||t.y>TEN.salto.sube+8)continue;const s=d+Math.hypot((t.x0+t.x1)/2-x,(t.z0+t.z1)/2-z)*0.2;if(s<md){md=s;m=t;}}
   return m;
 }
+// gira con peso: toma vuelo, y afloja antes de quedar de frente. Devuelve cuánto le falta
+function tenGira(e,ang,vel,dt){
+  const a=e.ten,G=TEN.gira,f=ariGiro(e.g.rotation.y,-ang-Math.PI/2),q=Math.abs(f),meta=Math.sign(f)*Math.min(vel,Math.sqrt(2*G.frena*q)),w=a.gv||0;
+  a.gv=w+clamp(meta-w,-G.toma*dt,G.toma*dt);a.giro=true;
+  if(q<0.02&&Math.abs(a.gv)<0.3){a.gv=0;e.g.rotation.y+=f;return 0;}
+  e.g.rotation.y+=Math.sign(a.gv)===Math.sign(f)?clamp(a.gv*dt,-q,q):a.gv*dt;return Math.abs(ariGiro(e.g.rotation.y,-ang-Math.PI/2));
+}
+// al dejar de caminar no se clava: el cuerpo sigue un poco y se detiene
+function tenInercia(e,x,z,dt){
+  const a=e.ten,B=a.B,q=a.lleva||(a.lleva={x:0,z:0}),vx=(B.x-x)/dt,vz=(B.z-z)/dt,v=Math.hypot(vx,vz);
+  if(v>0.3){q.x=vx;q.z=vz;return;}
+  const w=Math.hypot(q.x,q.z),n=Math.max(0,w-TEN.gira.para*dt);if(a.sup>1||w<0.05){q.x=q.z=0;return;}
+  q.x*=n/w;q.z*=n/w;let nx=B.x+q.x*dt,nz=B.z+q.z*dt;
+  if(a.sup===1){const p=tenDentro(tenTechos()[a.k],nx,nz,1.2);nx=p.x;nz=p.z;}else if(ariTopa(e,nx+q.x*0.2,nz+q.z*0.2)){q.x=q.z=0;return;}
+  B.x=nx;B.z=nz;a.v=n;
+}
 // ejecuta el paso que toca; true si terminó la ruta
 function tenSigue(e,dt){
   const a=e.ten,T=tenTechos(),p=a.ruta[0];if(!p)return true;
@@ -279,18 +295,18 @@ function tenSigue(e,dt){
     if(d<0.8){a.ruta.shift();return!a.ruta.length;}
     if(a.sup===0){e.x=a.B.x;e.z=a.B.z;const mv=ariCamina(e,p.ir.x,p.ir.z,vel,dt);a.B.x=e.x;a.B.z=e.z;a.v=mv;a.atasco=mv<vel*0.25?(a.atasco||0)+dt:0;
       if(a.atasco>1.2){a.atasco=0;const u=a.lugar?null:tenTechoSalto(e,p.ir.x,p.ir.z);a.ruta=u?[{salta:u.i}]:[];return!u;}} // atascado entre edificios: salta derecho a un techo
-    else{const t=T[a.k],ang=Math.atan2(p.ir.z-a.B.z,p.ir.x-a.B.x),f=ariEncara(e,ang,TEN.giro*1.4,dt),k=Math.max(0,Math.cos(Math.min(f,Math.PI/2)));a.v=Math.min(vel,a.v+TEN.arranque*dt);const s=Math.min(d,a.v*k*dt);
+    else{const t=T[a.k],ang=Math.atan2(p.ir.z-a.B.z,p.ir.x-a.B.x),f=tenGira(e,ang,TEN.giro*1.4,dt),k=Math.max(0,Math.cos(Math.min(f,Math.PI/2)));a.v=Math.min(vel,a.v+TEN.arranque*dt,a.ruta[1]&&a.ruta[1].ir?vel:Math.max(1.2,Math.sqrt(2*TEN.gira.para*d)));const s=Math.min(d,a.v*k*dt);
       const q=tenDentro(t,a.B.x+Math.cos(ang)*s,a.B.z+Math.sin(ang)*s,1.2);a.B.x=q.x;a.B.z=q.z;}
     return false;
   }
   if(p.salta!==undefined){
     const u=T[p.salta],t=T[a.k],q=a.sup===0?tenDentro(u,a.B.x,a.B.z,2.2):tenSaltoEntre(t,u)[1],ang=Math.atan2(q.z-a.B.z,q.x-a.B.x);
-    if(ariEncara(e,ang,TEN.giro*1.6,dt)>0.12)return false;
+    if(tenGira(e,ang,TEN.giro*1.6,dt)>0.12)return false;
     a.ruta.shift();a.dir=ang;a.sig={x:q.x,y:u.y,z:q.z,k:u.i};tenPoner(e,"agacha");return false;
   }
   if(p.baja!==undefined){ // se asoma al borde y se descuelga cabeza abajo
     const t=T[a.k],l=p.baja,n=TEN_N[l],ang=Math.atan2(n[1],n[0]);
-    if(ariEncara(e,ang,TEN.giro*1.6,dt)>0.1)return false;
+    if(tenGira(e,ang,TEN.giro*1.6,dt)>0.1)return false;
     a.ruta.shift();a.arriba=-1;const m=tenEnMuro(t,l,a.B.x,a.B.z,t.y-2.2);tenTramo(e,"desciende",{a:m,T:TEN.desciende,sup:2,lado:l});tenPoner(e,"desciende");return false;
   }
   if(p.sube!==undefined){
@@ -301,7 +317,7 @@ function tenSigue(e,dt){
     if(Math.hypot(bx-a.B.x,bz-a.B.z)>1.2){
       if(ariTopa(e,bx,bz)||tapado(a.B.x,1.5,a.B.z,bx,1.5,bz)||Math.hypot(bx-a.B.x,bz-a.B.z)>40){const u=tenTechoSalto(e,bx,bz);a.ruta[0]=u?{salta:u.i}:{ir:{x:bx,z:bz}};return false;} // no llega caminando: salta
       a.ruta.unshift({ir:{x:bx,z:bz}});return false;}
-    if(ariEncara(e,Math.atan2(-n[1],-n[0]),TEN.giro*1.6,dt)>0.1)return false;
+    if(tenGira(e,Math.atan2(-n[1],-n[0]),TEN.giro*1.6,dt)>0.1)return false;
     a.ruta.shift();a.arriba=1;a.k=t.i;tenTramo(e,"trepa",{a:{...w,y:2.2},T:TEN.trepa,sup:2,lado:l,k:t.i});tenPoner(e,"trepa");return false;
   }
   a.ruta.shift();return!a.ruta.length;
@@ -363,7 +379,7 @@ function tenDePared(e,dt,j,d){
   const k=tenElige(e,j,d);if(!k)return false;tenEmpieza(e,k,j);return true;
 }
 function tendidoPiensa(e,dt){
-  const a=e.ten,G=a.lugar,Z=G?G.zona:TEN.zona,m=G?12:40,T=tenTechos();a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;a.v*=a.acc==="anda"?1:0;
+  const a=e.ten,G=a.lugar,Z=G?G.zona:TEN.zona,m=G?12:40,T=tenTechos();a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;a.v*=a.acc==="anda"?1:0;const bx0=a.B.x,bz0=a.B.z;
   a.fase=Math.max(a.fase,jefFase(e));a.sueloT-=dt;
   if(!a.furia&&e.hp<e.max*TEN.furia){a.furia=true;tenRecarga(e);} // en la segunda fase se recarga entero
   if(a.huye&&cazCorre(e,dt)||a.linea&&linLleva(e,dt)){if(enemies.includes(e)){tenCuerpo(e);zAnimate(e,dt,a.v);if(!SIN_DIBUJO)dibujarEnemigo(e);}return;} // en su cacería, escapa (caceria.js)
@@ -380,7 +396,7 @@ function tendidoPiensa(e,dt){
         if(a.sup===1)a.ciego=tenVe(e,st)?0:a.ciego+dt;if(a.ciego>TEN.ciego&&a.salto>0.1&&!a.ruta.length)a.salto=0; // no lo ve: se cambia de techo ya
         // abajo un rato y vuelve a las alturas
         if(!G&&a.sup===0&&a.calle<=0&&!a.ruta.length){const t=tenTechoCerca(e,st.x,st.z);if(t)a.ruta=[{sube:t.i}];a.calle=4;}
-        if(a.sup===0&&!a.ruta.length){if(d>9){a.ruta=[{ir:{x:st.x,z:st.z}}];}else ariEncara(e,Math.atan2(st.z-a.B.z,st.x-a.B.x),TEN.giro,dt);}
+        if(a.sup===0&&!a.ruta.length){if(d>9){a.ruta=[{ir:{x:st.x,z:st.z}}];}else tenGira(e,Math.atan2(st.z-a.B.z,st.x-a.B.x),TEN.giro,dt);}
         // arriba: se cambia al techo desde donde mejor lo ve, saltando
         if(a.sup===1&&!a.ruta.length&&(a.salto-=dt)<=0){
           a.salto=simRR(...TEN.salto.cada);const t=T[a.k];
@@ -390,7 +406,7 @@ function tendidoPiensa(e,dt){
           else if(c.length&&(ciego||simRnd()<0.75)){const q=ven.length?ven:c;tenRutaA(e,q[(simRnd()*Math.min(2,q.length))|0].i,st.x,st.z);}
           else{const p=tenDentro(t,st.x,st.z,1.8);a.ruta=[{ir:p}];} // al borde que da hacia él
         }
-        if(a.sup===1&&!a.ruta.length)ariEncara(e,Math.atan2(st.z-a.B.z,st.x-a.B.x),TEN.giro,dt);
+        if(a.sup===1&&!a.ruta.length)tenGira(e,Math.atan2(st.z-a.B.z,st.x-a.B.x),TEN.giro,dt);
       }else if(G){if(!a.ruta.length&&Math.hypot(G.centro.x-a.B.x,G.centro.z-a.B.z)>4)a.ruta=[{ir:{x:G.centro.x,z:G.centro.z}}];} // en su guarida no hay techos: vuelve al medio
       else if(a.sup===0&&!a.ruta.length){const t=tenTechoCerca(e,a.B.x,a.B.z)||tenTechoSalto(e,a.B.x,a.B.z);if(t)a.ruta=[{sube:t.i}];}
       else if(!a.ruta.length&&a.sup===1&&(a.salto-=dt)<=0){ // ronda: de techo en techo, a veces por la fachada
@@ -429,6 +445,8 @@ function tendidoPiensa(e,dt){
     default:if(a.acc==="recupera"&&a.sup<2&&jefCadena(e,a,a.fase,j,tenElige,tenEmpieza,a.B.x,a.B.z))break;if(a.t>=(a.acc==="chispazo"?TEN.chispazo:TEN.recupera*jefDescanso(a))){if(a.acc==="recupera")a.seg=0;tenPoner(e,a.sup===2?(a.arriba>0?"sube":"baja"):"anda");} // recupera, chispazo: en la fachada sigue por donde iba
   }
   if(a.acc!=="anda"&&a.ruta.length&&!["agacha","vuela","aterriza","desciende","baja","pie","trepa","sube","corona"].includes(a.acc))a.ruta.length=0; // un ataque corta la ruta
+  if(!a.giro)a.gv=0;a.giro=false;
+  if(a.acc==="anda"&&dt>0&&!a.tr&&!(a.sup===1&&!T[a.k]))tenInercia(e,bx0,bz0,dt);else if(a.lleva)a.lleva.x=a.lleva.z=0;
   tenCuerpo(e);
   zAnimate(e,dt,a.v);if(!SIN_DIBUJO)dibujarEnemigo(e);
 }

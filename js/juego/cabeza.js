@@ -7,7 +7,7 @@
 "use strict";
 const CABEZA={d:null,pide:null,pieles:{},espera:{},foto:[0.64,0.146,0.356,0.676],globo:[22,13]};
 const CABEZA_ARCO=0.05; // centro del arco de los dientes, hacia adelante (m)
-const CABEZA_BAJA={3:0.0055,4:0.002,5:0.011}; // cuánto bajan (m) los dientes de arriba, los de abajo y la lengua, para que se vean al hablar
+const CABEZA_BAJA={3:0.0055,4:-0.0012,5:0.003}; // cuánto bajan (m) los dientes de arriba, los de abajo (suben) y la lengua, para que se vean al hablar
 const CABEZA_TIPO=[3,4,5,6,6,7,10,5];
 const _cabScript=n=>new Promise((ok,mal)=>{const s=document.createElement("script");s.src="modelos/trajes/"+n+".js";s.onload=()=>{s.remove();ok();};s.onerror=()=>{s.remove();mal(new Error("falta modelos/trajes/"+n+".js"));};document.head.appendChild(s);});
 function cabezaAbre(){
@@ -125,7 +125,7 @@ function cabezaPone(g,id){
   const pon=(i,x,h,d,nx,nh,nd,tipo,cx,ch,cd)=>{q.position.set([x,h-baja,-d],i*3);const l=Math.hypot(nx,nh,nd)||1;q.normal.set([nx/l,nh/l,-nd/l],i*3);cara.set([cx,ch,cd,tipo],i*4);
     const y=h-baja+0.25*Math.max(0,d),a=tipo===3||tipo===10?_ctxS(1.32,1.358,y):1,b=(1-a)*_ctxS(1.262,1.285,y),w=[Math.round(a*255),Math.round(b*255)];S.set([...IX,0],i*4);W.set([w[0],w[1],255-w[0]-w[1],0],i*4);};
   for(let i=0;i<D.nv;i++){const j=D.vp[i],o=n0+i;const t=D.tipo[i];pon(o,v(j,0)*(t===5?0.8:1),v(j,2)-(CABEZA_BAJA[t]||0),v(j,1)+(t===3?0.0035:t===4?0.001:0),no[j*3],no[j*3+2],no[j*3+1],CABEZA_TIPO[D.tipo[i]],N0[j*3],N0[j*3+2],N0[j*3+1]);
-    foto[o*3]=(D.uv[i*2]/65535-fu)/fw;foto[o*3+1]=1-(D.uv[i*2+1]/65535-fv)/fh;if(D.tipo[i]===2||D.tipo[i]===7){foto[o*3]=D.uv[i*2]/65535;foto[o*3+1]=D.uv[i*2+1]/65535*(D.tipo[i]===7?1.7:1);}par.set([ci[j*3],ci[j*3+2],-ci[j*3+1]],o*3);{const lb=CONFIG.caras.de[id].sexo==="f"?1.412:1.418,k=1-0.75*_ctxS(0.011,0.0245,Math.abs(N0[j*3]))*Math.exp(-(((N0[j*3+2]-lb)/0.0075)**2))*(t===3||t===4?0:1);boca.set([ab[j*3]*k,ab[j*3+2]*k,-ab[j*3+1]*k],o*3);}if(t===5){const w=_ctxS(0.03,0.065,v(j,1));boca.set([0,-0.029*w,0.016*w],o*3);}} // la lengua baja con la mandíbula
+    foto[o*3]=(D.uv[i*2]/65535-fu)/fw;foto[o*3+1]=1-(D.uv[i*2+1]/65535-fv)/fh;if(D.tipo[i]===2||D.tipo[i]===7){foto[o*3]=D.uv[i*2]/65535;foto[o*3+1]=D.uv[i*2+1]/65535*(D.tipo[i]===7?1.7:1);}par.set([ci[j*3],ci[j*3+2],-ci[j*3+1]],o*3);{const lb=CONFIG.caras.de[id].sexo==="f"?1.412:1.418,pp=CABEZA_TIPO[t]===10||CABEZA_TIPO[t]===3?1-0.75*(1-_ctxS(0.03,0.062,N0[j*3+1]))*(1-_ctxS(1.372,1.392,N0[j*3+2])):1,k=pp-0.78*pp*Math.min(1,Math.abs(N0[j*3])/0.0245)**2.6*Math.exp(-(((N0[j*3+2]-lb)/0.0075)**2))*(t===3||t===4?0:1);boca.set([ab[j*3]*k,ab[j*3+2]*k,-ab[j*3+1]*k],o*3);}if(t===5){const w=_ctxS(0.03,0.065,v(j,1));boca.set([0,-0.029*w,0.016*w],o*3);}} // la lengua baja con la mandíbula; la piel de bajo el mentón se queda en la garganta (pp), si no hace un pliegue café
   const I=[];let o=n0+D.nv;
   for(let e=0;e<2;e++){const lo=[9,9,9],hi=[-9,-9,-9];for(const j of D.ojos[e])for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],v(j,k));hi[k]=Math.max(hi[k],v(j,k));}
     const c=[0,1,2].map(k=>(lo[k]+hi[k])/2),r=[0,1,2].map(k=>(hi[k]-lo[k])/2*CONFIG.caras.globo),t=e?8:9; // e 0: el de la derecha de la persona

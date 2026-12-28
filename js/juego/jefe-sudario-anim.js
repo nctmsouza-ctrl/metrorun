@@ -88,8 +88,15 @@ function sudMuestra(L,t,o){
 
 /* ---- apoyos ---- pie I, pie D, mano I, mano D, en metros del mundo. La marcha: largo del ciclo, parte del ciclo apoyado, cuándo le toca a cada uno y cuánto sube ---- */
 const SUD_PASO={largo:6.2,duty:0.7,fase:[0,0.5,0.8,0.3],alto:[0.55,0.55,1.5,1.5]};
+// rápido no camina: galopa en cuatro patas, primero las dos manos y después los dos pies
+const SUD_CORRE={paso:0.74,duty:0.4,fase:[0,0.13,0.5,0.62],alto:[1.3,1.3,1.9,1.9]};
+// si va por el aire, y en qué parte del salto (0 parte, 0.5 arriba, 1 cae): sale de cómo sube y baja, así vale también en el navegador de un amigo
+function jefVuelo(e,dt){
+  const m=e.zm,y=e.air||0,q=m.vo||(m.vo={y,v:0,v0:1,on:false,u:0});q.v+=((y-q.y)/Math.max(dt,1e-3)-q.v)*(1-Math.exp(-25*dt));q.y=y;
+  const on=y>0.4&&(Math.abs(q.v)>1.2||q.on)&&y-cuerpoSuelo(e.x,e.z,y,0.3,1.5)>0.5;if(on&&!q.on)q.v0=1;q.on=on;if(on){q.v0=Math.max(q.v0,Math.abs(q.v));q.u=clamp(0.5-0.5*q.v/q.v0,0,1);}return q;
+}
 function sudApoyos(e,dt,P,v,al,ry){
-  const m=e.zm,s=e.sc,I=SUD_I,c=Math.cos(ry),n=Math.sin(ry),{largo,duty,fase,alto}=SUD_PASO,marcha=e.sud.acc==="anda"&&v>0.4;
+  const m=e.zm,s=e.sc,I=SUD_I,c=Math.cos(ry),n=Math.sin(ry),r=m.cor,Q=SUD_CORRE,mez=(a,b)=>a.map((x,i)=>lerp(x,b[i],r)),largo=lerp(SUD_PASO.largo,Math.max(SUD_PASO.largo,v*Q.paso),r),duty=lerp(SUD_PASO.duty,Q.duty,r),fase=r?mez(SUD_PASO.fase,Q.fase):SUD_PASO.fase,alto=r?mez(SUD_PASO.alto,Q.alto):SUD_PASO.alto,aire=m.vo.on,marcha=e.sud.acc==="anda"&&v>0.4&&!aire;
   const casa=i=>{const k=I[["pI","pD","mI","mD"][i]],x=P[k]*(i%2?1:-1)*s,f=P[k+(i>1?2:1)]*s;return[e.x+c*x-n*f,e.z-n*x-c*f];};
   if(!m.ap||Math.hypot(m.ap[0].x-e.x,m.ap[0].z-e.z)>14)m.ap=[0,1,2,3].map(i=>{const h=casa(i);return{x:h[0],z:h[1],y:0,on:true,u:0,u0:0,de:h,T:0.5,alto:0.4,err:0};});
   const F=m.ap;
@@ -97,6 +104,10 @@ function sudApoyos(e,dt,P,v,al,ry){
   m.marcha=marcha;if(marcha)m.fase=(m.fase+v*dt/largo)%1;
   F.forEach((f,i)=>{
     const h=casa(i);let y=0;
+    if(aire&&e.sud.acc==="anda"){ // las piernas empujan y quedan atrás, los brazos se estiran; al caer, las manos buscan dónde y los pies vienen debajo
+      const u=m.vo.u,at=s*(i<2?lerp(-1.05,0.3,ariSuave((u-0.35)/0.6)):lerp(0.25,0.1,u)),k=1-Math.exp(-13*dt);y=s*(i<2?lerp(0.12,0.3,Math.sin(u*Math.PI)):lerp(0.75,-0.05,ariSuave((u-0.3)/0.7)));
+      f.x+=(h[0]-n*at-f.x)*k;f.z+=(h[1]-c*at-f.z)*k;f.x+=(e.x-m.ax0)*(1-k);f.z+=(e.z-m.az0)*(1-k);f.y+=(y-f.y)*k;f.on=false;f.de=[f.x,f.z];f.u=f.u0=0;f.err=0;return;
+    }
     if(i<2?P[I.su]>0.5:P[I.pl+i-2]<0.5){const k=1-Math.exp(-22*dt);f.x+=(h[0]-f.x)*k;f.z+=(h[1]-f.z)*k;f.y*=1-k;f.on=true;return;} // suelto: va donde dice la pose
     if(marcha){
       const ph=(m.fase+fase[i])%1;
@@ -142,7 +153,7 @@ function sudMueve(e,dt){
   if(!m.pose){for(const k of ["pose","sob","sue","P"])m[k]=new Float64Array(SUD_T);Object.assign(m,{n:-99,ax:e.x,az:e.z,va:0,fase:0,mar:0,ladea:0,hl:1,pw:[1,1],boca:0,mira:0});}
   raiz.visible=a.acc!=="oculto";
   // lo que de verdad se movió
-  const dx=e.x-m.ax,dz=e.z-m.az,dd=Math.hypot(dx,dz),salta=dd>4;m.ax=e.x;m.az=e.z;if(salta)m.ap=null;m.va+=((salta?0:dd/Math.max(dt,1e-4))-m.va)*(1-Math.exp(-10*dt));
+  const dx=e.x-m.ax,dz=e.z-m.az,dd=Math.hypot(dx,dz),salta=dd>4;m.ax0=m.ax;m.az0=m.az;m.ax=e.x;m.az=e.z;if(salta)m.ap=null;m.va+=((salta?0:dd/Math.max(dt,1e-4))-m.va)*(1-Math.exp(-10*dt));
   if(!salta&&dd>1e-4)m.al=Math.atan2(dz,dx);
   // guion
   const grito=a.acc==="inhala"||a.acc==="grita"?ZA.lista.find(q=>q.alto!=null&&q.ang!=null):null;if(grito)m.bajo=!grito.alto;
@@ -152,9 +163,14 @@ function sudMueve(e,dt){
   m.ts+=dt;const w=1-ariSuave(m.ts/m.T);for(let i=0;i<SUD_T;i++)P[i]=m.pose[i]=S[i]+m.sob[i]*w;
   // el barrido da una vuelta entera, calzado con las barras de ZA.dedos
   raiz.rotation.y=a.acc==="gira"?-ariSuave(a.t/SUD.dedos.dura)*6.2832:0;const ry=e.g.rotation.y+raiz.rotation.y,cr=Math.cos(ry),sr=Math.sin(ry);
+  const VO=jefVuelo(e,dt),antes=m.volo;m.volo=VO.on;if(antes&&!VO.on){ariEmpuje(m,"peso",2.2);if(!SIN_DIBUJO)arieteOye("pisada",e.x,e.z,1.3);}
+  m.cor=(m.cor||0)+((a.acc==="anda"?VO.on?1:clamp((m.va-4)/4,0,1):0)-(m.cor||0))*(1-Math.exp(-6*dt));if(m.cor<0.002)m.cor=0;
+  if(m.cor){const r=m.cor,su=VO.on?1-VO.u:0.4,f0=m.fase*6.2832,do_=VO.on?0.25-0.5*VO.u:Math.sin(f0-0.6); // se tira hacia adelante, baja la cadera y el espinazo se recoge y se estira con cada tranco
+    P[I.ca+1]+=r*(VO.on?0.05:0.2+0.05*do_);P[I.cr]-=r*(0.62-0.3*su+0.1*do_);P[I.co]-=r*(0.22-0.26*do_);P[I.pe]-=r*(0.05-0.22*do_);P[I.cu]+=r*0.42;P[I.cb]+=r*0.36;
+    for(const k of [I.mI,I.mD]){P[k]-=0.1*r;P[k+2]+=0.5*r;}P[I.pI]+=0.05*r;P[I.pD]+=0.05*r;P[I.pI+1]-=0.1*r;P[I.pD+1]-=0.1*r;}
   sudApoyos(e,dt,P,m.va,m.al||0,ry);
   // paso descoyuntado: la cadera cae hacia el pie que carga y el pecho llega tarde
-  m.mar+=((m.marcha?1:0)-m.mar)*(1-Math.exp(-5*dt));const g=m.mar,fa=m.fase*6.2832,ci=Math.cos(fa-2.2),si=Math.sin(fa-2.2);
+  m.mar+=((m.marcha?1:0)-m.mar)*(1-Math.exp(-5*dt));const g=m.mar*(1-0.8*m.cor),fa=m.fase*6.2832,ci=Math.cos(fa-2.2),si=Math.sin(fa-2.2);
   P[I.ca]-=0.06*g*ci;P[I.ca+1]+=0.035*g*(1+Math.cos(2*fa+0.6));P[I.cr+2]+=0.09*g*ci;P[I.cr+1]+=0.14*g*si;P[I.co+2]-=0.13*g*Math.cos(fa-2.9);P[I.pe+2]+=0.1*g*Math.cos(fa-3.6);P[I.pe+1]-=0.2*g*Math.sin(fa-2.8);
   // respira por todas las máscaras; la cabeza cambia de lado de golpe
   const vivo=a.acc==="muere"?0:1,re=Math.sin(t*1.7)*vivo;P[I.pe]+=re*0.03;P[I.co]+=re*0.015;P[I.ca+1]-=re*0.006;
