@@ -297,9 +297,9 @@ _normal ↔ octaedro de 2 enteros (0..m)_
 _0: mancha difusa de humedad / hollín_
 `_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `MODEL_INST:127` `flushModels:128` `sandbagRow:142`
 
-## js/mundo/maipu.js — 6 KB, 103 líneas
+## js/mundo/maipu.js — 6 KB, 102 líneas
 _chapa gastada: chorreos de óxido y agua, marco hundido, pintura saltada_
-`CAMPS:4` `addCamp:5` `dimc:24` `CONC:25` `stack:26` `TXT:28` `txtTex:29` `tsign:47` `FIRES:55` `fire:57` `woodSeg:66` `tree:89` `segDist:99`
+`CAMPS:4` `addCamp:5` `dimc:24` `CONC:25` `stack:26` `TXT:28` `txtTex:29` `tsign:47` `FIRES:55` `fire:57` `woodSeg:66` `tree:89` `segDist:98`
 
 ## js/mundo/fuego.js — 2 KB, 20 líneas
 `FUEGO:4` `fuegoCrea:5` `updFuego:19`
@@ -540,7 +540,7 @@ _la franja entre la solera y la vereda es de esta cuadra: sin árboles sueltos d
 _chaquetón colgado con su casco; rollo de manguera_
 `BOM:6` `BOC:8` `boTraje:10` `boRollo:11` `bomberosConstruir:44` `bomPatio:62`
 
-## js/mundo/maipu-abril-poniente.js — 12 KB, 58 líneas
+## js/mundo/maipu-abril-poniente.js — 13 KB, 58 líneas
 _banda de plancha acanalada en el frente norte_
 `apPlancha:22` `abrilPonienteConstruir:23` `apVereda:49`
 
@@ -626,9 +626,9 @@ _mugre de la lona, de 0 a 1: chorreras que bajan de la punta, y barro y verdín 
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
 `PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
 
-## js/mundo/veredas-rotas.js — 9 KB, 54 líneas
+## js/mundo/veredas-rotas.js — 9 KB, 56 líneas
 _un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_
-`VROT:5` `VROT_L:6` `vrotAnota:8` `vrotCubre:11` `vrotLibre:15` `vrotLosa:18` `veredasRotas:29`
+`VROT:5` `VROT_L:6` `vrotAnota:8` `vrotCubre:11` `vrotPiso:14` `vrotLibre:17` `vrotLosa:20` `veredasRotas:31`
 
 ## js/mundo/vitrinas.js — 10 KB, 71 líneas
 _[palabras por renglón, letra, fondo, tinta, dibujo]_
@@ -736,6 +736,10 @@ _lo que choca a una Pesadilla: lo de todos, más el recinto entero_
 ## js/mundo/maipu-plaza-metro-mobiliario.js — 14 KB, 124 líneas
 _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hacia +x local_
 `pzQuitasol:7` `pzFarol:21` `pzFarolito:29` `pzBanca:36` `pzMacetero:42` `pzParadero:50` `pzToldo:59` `plazaMobiliario:67` `pzVallas:95` `pzRespiradero:100` `pzPlazoleta:107` `pzGlorieta:115`
+
+## js/mundo/arboles-taza.js — 4 KB, 27 líneas
+_x, z: tronco; y: suelo; w, d: medidas de la taza; seca: tierra más clara_
+`ARB_TAZAS:4` `arbolTaza:6` `arbolTazaArma:8` `arbolesTazas:19`
 
 ## js/mundo/maipu-plaza-metro-arboles.js — 9 KB, 81 líneas
 _árbol de copa (el dibujo, en arboles.js). tipo: 0 plátano (ancho), 1 quillay (cerrado y oscuro), 2 seco_
@@ -854,9 +858,9 @@ _el tono es del edificio: cambia cada 16 m de mapa_
 ## js/mundo/escenas-calle-libres.js — 18 KB, 97 líneas
 `ECA_LIBRES:3`
 
-## js/mundo/muro-caido.js — 9 KB, 54 líneas
+## js/mundo/muro-caido.js — 9 KB, 57 líneas
 _paño de muro caído, con el estuco hacia arriba: hiladas de ladrillo con traba que asoman en el canto quebrado _
-`PANO_ESTUCO:6` `caidoPano:9` `caidoLadrillo:34` `caidoCadena:36` `caidoLoma:48`
+`PANO_ESTUCO:6` `caidoPano:9` `caidoLadrillo:37` `caidoCadena:39` `caidoLoma:51`
 
 ## js/mundo/calle-caidos.js — 9 KB, 66 líneas
 _marco de una escena: a, a lo largo; b, desde el respaldo hacia el frente; h, alto_
@@ -993,9 +997,9 @@ _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
 `MCOR:5` `mcorBusca:7` `mcorArma:24` `mcorLuz:64` `mcorEtiqueta:90`
 
-## js/juego/cejas.js — 25 KB, 203 líneas
+## js/juego/cejas.js — 26 KB, 204 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
-`cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:146` `flequilloPelos:152` `sienesPelos:176`
+`cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:147` `flequilloPelos:153` `sienesPelos:177`
 
 ## js/juego/pestanas.js — 5 KB, 40 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
@@ -1241,9 +1245,9 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84` `ruedaMano:96`
 
-## js/juego/personajes-escala.js — 33 KB, 299 líneas
+## js/juego/personajes-escala.js — 33 KB, 301 líneas
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
-`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:194` `alzaPiernas:201` `alzaFrena:206` `alzaArma:211` `alzaToma:219` `alzaRecoge:229` `recogePone:248` `alzaSaca:255` `alzaCarga:257` `alzaRodilla:263` `alzaPaso:270` `alzaPone:279`
+`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:196` `alzaPiernas:203` `alzaFrena:208` `alzaArma:213` `alzaToma:221` `alzaRecoge:231` `recogePone:250` `alzaSaca:257` `alzaCarga:259` `alzaRodilla:265` `alzaPaso:272` `alzaPone:281`
 
 ## js/juego/personajes-levanta.js — 9 KB, 83 líneas
 _el valor de una tabla [[u, v], …] en u, suave entre una fila y la otra_

@@ -10,6 +10,8 @@ function vrotAnota(P,col){const y=P[0][1];if(P.some(p=>Math.abs(p[1]-y)>0.005))r
 // hormigón corrido puesto encima de los pastelones: ahí no hay nada que levantar
 function vrotCubre(P){if(SIN_DIBUJO||!VROT.anota)return;const X=P.map(p=>p[0]),Z=P.map(p=>p[2]),q={P:P.map(p=>[p[0],p[2]]),y:P[0][1]};for(let i=Math.floor(Math.min(...X)/8);i<=Math.floor(Math.max(...X)/8);i++)for(let j=Math.floor(Math.min(...Z)/8);j<=Math.floor(Math.max(...Z)/8);j++){const k=VROT_K(i,j);let l=VROT.T.get(k);if(!l)VROT.T.set(k,l=[]);l.push(q);}}
 const vrotBajo=(x,z,y)=>{const l=VROT.T.get(VROT_K(Math.floor(x/8),Math.floor(z/8)));return !!l&&l.some(q=>q.y>y-0.004&&q.y<y+0.3&&pzDentro(q.P,x,z));};
+// alto del piso duro en el punto, o null si ahí no hay baldosa ni hormigón
+function vrotPiso(x,z){const l=VROT.T.get(VROT_K(Math.floor(x/8),Math.floor(z/8))),b=vrotEn(x,z);let y=b?b.y:null;if(l)for(const q of l)if((y===null||q.y>y)&&q.y<0.4&&pzDentro(q.P,x,z))y=q.y;return y;}
 const vrotEn=(x,z)=>{const l=VROT.G.get(VROT_K(Math.floor(x/8),Math.floor(z/8)));return l&&l.find(q=>pzDentro(q.P,x,z))||null;};
 // el pastelón entero (i,j) está en la vereda, y sin nada encima
 function vrotLibre(i,j){const x=(i+0.5)*VROT_L,z=(j+0.5)*VROT_L,q=vrotEn(x,z);if(!q)return null;for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const o=vrotEn(x+a*0.24,z+b*0.24);if(!o||vrotBajo(x+a*0.24,z+b*0.24,q.y)||Math.abs(o.y-q.y)>0.01)return null;}
@@ -28,7 +30,7 @@ function vrotLosa(q,alza,rx,rz,yaw,tono,mitad,suelta){
   VROT.n++;}
 function veredasRotas(){
   const C=CONFIG.mundo.veredasRotas;if(SIN_DIBUJO||!C)return;const R=aRand(5107),r=(a,b)=>a+(b-a)*R(),ya=new Set(),tierra=(q,w)=>pzMancha(1,q.x+r(-0.05,0.05),q.y+0.002,q.z+r(-0.05,0.05),w,w,R()*6.283,dimc(0x2a231b,r(0.8,1.3)));
-  VROT.anota=false;const pone=(i,j,f)=>{const k=VROT_K(i,j);if(ya.has(k))return;const q=vrotLibre(i,j);if(!q)return;ya.add(k);f(q);};
+  VROT.anota=false;arbolesTazas();const pone=(i,j,f)=>{const k=VROT_K(i,j);if(ya.has(k))return;const q=vrotLibre(i,j);if(!q)return;ya.add(k);f(q);};
   const RA=[];
   // raíces: suben hacia el tronco y se ladean hacia afuera (azar propio por árbol: retocar uno no mueve a los demás)
   for(const a of ARB.L){const R=aRand(Math.round(Math.abs(a.x*31+a.z*17))+3),r=(a,b)=>a+(b-a)*R();if(R()>C.arboles||a.esp==="palma")continue;const Rr=r(1.9,3),n=Math.ceil(Rr/VROT_L),ci=Math.floor(a.x/VROT_L),cj=Math.floor(a.z/VROT_L),g0=R()*6.283;RA.push([a,g0,Rr]);
@@ -38,8 +40,8 @@ function veredasRotas(){
   // (van aparte para no cambiar qué pieza se levanta)
   const hilo=(x,y,z,X,Y,Z,w,v,W)=>pzBarra("PZ_LON",[x,y,z],[X,Y,Z],w,dimc(0x6b5a48,0.7+W()*0.35),7,v);
   for(const [a,g0,Rr] of RA){const q=vrotEn(a.x+C.taza+0.3,a.z)||vrotEn(a.x-C.taza-0.3,a.z)||vrotEn(a.x,a.z+C.taza+0.3);if(!q)continue;const W=aRand(Math.round(Math.abs(a.x*19+a.z*23))+1);
-    for(let k=0;k<3;k++){let g=(k*6.283-g0)/3+(W()-0.5)*0.3,x=a.x+Math.cos(g)*0.14,z=a.z+Math.sin(g)*0.14,y=q.y+0.13,w=0.085+W()*0.035;const n=7,l=Rr*0.98/n;for(let i=1;i<=n;i++){g+=(W()-0.5)*0.55;const t=i/n,X=x+Math.cos(g)*l,Z=z+Math.sin(g)*l,Y=q.y+(i*l<C.taza?0.115:0.1*(1-t)*(1-t)+0.035*(1-t))+(W()-0.5)*0.02,v=0.085*(1-t*0.8)*(0.8+W()*0.45);hilo(x,y,z,X,Y,Z,w,v,W);if(i*l<C.taza+l)hilo(x,q.y+0.03,z,X,q.y+0.03,Z,w,v,W); // hay tazas con la tierra a ras y otras 10 cm más altas: con cuerpo hasta abajo sirve en las dos
-        if(i===3||i===5){let G=g+(k%2?1:-1)*(i===3?0.7:-0.8),a0=X,b0=Y,c0=Z,o=v*0.62;for(let m=0;m<3;m++){G+=(W()-0.5)*0.7;const a1=a0+Math.cos(G)*l*0.8,b1=q.y+0.022-m*0.018,c1=c0+Math.sin(G)*l*0.8,o1=o*0.62;hilo(a0,b0,c0,a1,b1,c1,o,o1,W);a0=a1;b0=b1;c0=c1;o=o1;}} // se abre en raicillas que se entierran
+    for(let k=0;k<3;k++){let g=(k*6.283-g0)/3+(W()-0.5)*0.3,x=a.x+Math.cos(g)*0.14,z=a.z+Math.sin(g)*0.14,y=q.y+0.13,w=0.085+W()*0.035;const n=7,l=Rr*0.98/n;for(let i=1;i<=n;i++){g+=(W()-0.5)*0.55;const t=i/n,X=x+Math.cos(g)*l,Z=z+Math.sin(g)*l,Y=q.y+(i*l<C.taza?0.115:0.1*(1-t)*(1-t)+0.035*(1-t))+(W()-0.5)*0.02,v=0.085*(1-t*0.8)*(0.8+W()*0.45);if(vrotPiso(X,Z)===null&&losaEn(X,Z)<=0)break;hilo(x,y,z,X,Y,Z,w,v,W);if(i*l<C.taza+l)hilo(x,q.y+0.03,z,X,q.y+0.03,Z,w,v,W); // hay tazas con la tierra a ras y otras 10 cm más altas: con cuerpo hasta abajo sirve en las dos
+        if(i===3||i===5){let G=g+(k%2?1:-1)*(i===3?0.7:-0.8),a0=X,b0=Y,c0=Z,o=v*0.62;for(let m=0;m<3;m++){G+=(W()-0.5)*0.7;const a1=a0+Math.cos(G)*l*0.8,b1=q.y+0.022-m*0.018,c1=c0+Math.sin(G)*l*0.8,o1=o*0.62;if(vrotPiso(a1,c1)===null&&losaEn(a1,c1)<=0)break;hilo(a0,b0,c0,a1,b1,c1,o,o1,W);a0=a1;b0=b1;c0=c1;o=o1;}} // se abre en raicillas que se entierran
         x=X;y=Y;z=Z;w=v;}}}
   // grupos que cedieron, por toda la ciudad: se tantea en los pisos de vereda, más seguido donde hay más vereda
   const V=new Set();for(const l of VROT.G.values())for(const q of l)V.add(q);

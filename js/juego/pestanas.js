@@ -19,7 +19,7 @@ function* pestanasNacen(g,id){ // por tramos, como gorroFino (cortes.js)
       raiz=e=>{for(let y=0.004;y<0.6;y+=0.02)if(x(e,y))return y;return null;}; // en las esquinas la lámina no parte de cero
     const a=x(0.3,0.4),b=x(0.7,0.4);if(!a||!b)continue;const fuera=Math.abs(b.p.x)>Math.abs(a.p.x)?1:-1; // hacia dónde queda la sien
     for(let k=0;k<B.hebras;k++){
-      const sien=clamp((k+0.5+(az()-0.5)*0.7)/B.hebras,0.02,0.98)*0.93,e=fuera>0?sien:1-sien,l=largo*(0.55+0.45*Math.sin(Math.PI*Math.min(1,0.25+sien*0.6)))*(0.7+0.45*az()),y0=raiz(e),gi=(az()-0.5)*0.04;if(y0===null)continue;
+      const sien=clamp((k+0.5+(az()-0.5)*0.7)/B.hebras,0.02,0.98)*0.93,e=fuera>0?sien:1-sien,l=largo*(0.55+0.45*Math.sin(Math.PI*Math.min(1,0.25+sien*0.6)))*(0.7+0.45*az())*(0.35+0.65*_ctxS(0.04,0.3,sien)),y0=raiz(e),gi=(az()-0.5)*0.04;if(y0===null)continue;
       const F=[0,0.5,1].map(h=>{for(let f=1;f>0.3;f-=0.15){const q=x(clamp(e+fuera*h*h*(0.02+0.07*sien)*f+gi*h,0.01,0.99),Math.min(0.99,y0+l*h*f));if(q)return q;}return null;});if(F.some(q=>!q))continue;
       F.forEach((q,h)=>{q.p.y-=B.borde[1]*(1-h/2);q.p.z-=B.borde[0]*(1+h*0.25);}); // la lámina nace detrás del filo del párpado: sin adelantarla, solo asomaban las puntas, sueltas
       const d=F[2].p.clone().sub(F[0].p),lado=new THREE.Vector3(-d.y,d.x,0);if(lado.length()<1e-5)lado.set(1,0,0);lado.x=Math.abs(lado.x)+Math.abs(d.z);lado.normalize().multiplyScalar(ancho/2);
