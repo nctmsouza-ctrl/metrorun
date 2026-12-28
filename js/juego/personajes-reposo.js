@@ -137,7 +137,7 @@ function pieReposo(dt,s,K){
   let y=hips.position.y;const su=[0.5+0.5*lado,0.5-0.5*lado]; // cuánto está suelta cada pierna
   [legL,legR].forEach((l,i)=>{const g=i?1:-1,q=su[i];
     _rP[i].set(g*((K.lx||3.5*V)+0.02+A.ancho*0.6+0.02*q),4*V,lerp(lerp(0.03,-0.07,q),lerp(0.1,-0.24,q),ag)); // agachado, un pie bien adelante y el de atrás apoyado en la punta
-    const fi=fp?0:peleaPie(K,i,_rP[i]);if(!fp){golpePie(K,i,_rP[i]);frenaPie(K,i,_rP[i],fw);} // apuntando o pegando, plantado (personajes-pelea.js)
+    const fi=fp?0:peleaPie(K,i,_rP[i]);if(!fp){golpePie(K,i,_rP[i]);frenaPie(K,i,_rP[i],fw*(1-REP_.clava.pelea*fi*(1-(K.fir?.ap||0))));} // apuntando o pegando, plantado (personajes-pelea.js). Pegando ya tiene los pies separados: si además clava uno lejos, cae de rodillas
     if(ag){_rP[i].y+=V*(cp-1-5*sp)*(1-q);_rP[i].z-=V*(5-5*cp-sp)*(1-q);}
     const ab=lerp(-g*lerp(0.12,0.26,q),PLA_.pies[i][2],fi);_rG[i]=ab+(fp?fpPlanta(K,i,_rP[i],dt):reposoPlanta(K,i,_rP[i],ab,dt,s)); // el pie queda donde pisó aunque el cuerpo gire
     {const o=peleaPivota(K,i,_rP[i],_rG[i],fi);_rG[i]+=o[0];_rT[i]=o[1];}

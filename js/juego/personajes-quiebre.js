@@ -76,6 +76,8 @@ function quiebreGira(s,hv,dt,K){
     const d=giroCorto(Math.atan2(-s.vx,-s.vz)-s.face)*L.gira*suave(clamp((saltaU(s)-L.desde)/(1-L.desde),0,1)),m=M.rapido*dt;q.off+=clamp(d-q.off,-m,m);q.vis=s.face+q.off;q.sal=true;return q.off;
   }
   if(q.sal){q.sal=false;if(s.onGround&&!s.sliding){q.tras=0.2;q.cara=s.face;q.lado=q.off<0?-1:1;q.carga=0;}}
+  const ap=s.aimT>0||K.golpeK>0;{const g=giroCorto(s.face-(q.antes??s.face));q.antes=s.face;if(ap&&!s.inmovil&&Math.abs(g)>M.vuelve[0]&&!q.off&&!der){q.off=giroCorto(-g);q.vis=s.face+q.off;q.gira=true;}} // apunta o pega hacia otro lado: gira rápido, pero gira (aparecía dado vuelta en un cuadro)
+  if(q.gira){if(!q.off||!ap||der||s.inmovil)q.gira=false;else{q.off=giroCorto(q.vis-s.face);const m=Math.max(M.vuelve[2]*dt,Math.abs(q.off)*(1-Math.exp(-M.vuelve[1]*dt)));q.off-=clamp(q.off,-m,m);q.vis=s.face+q.off;q.cara=q.vis;s.turnV=0;s.bank*=Math.exp(-20*dt);return q.off;}}
   if(s.aimT>0&&(der||q.off||q.der||q.tras>0)){ // apuntando no le da la espalda a lo que apunta: frena y retrocede de frente
     if(der){if(!q.der)q.lado=vuelta(s.phase-PASO0)<Math.PI?1:-1;q.der+=dt;}else if(q.der){q.der=0;s.phase=PASO0+(q.lado>0?Math.PI:0)+M.sale;s.pasoN=Math.floor((s.phase-PASO0)/Math.PI);q.carga=M.carga;}
     q.tras=der?M.asienta:Math.max(0,q.tras-dt);if(q.off){q.off=giroCorto(q.vis-s.face);const m=M.rapido*dt;q.off-=clamp(q.off,-m,m);}q.vis=q.cara=s.face+q.off;s.turnV=0;return q.off;
