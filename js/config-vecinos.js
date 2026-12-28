@@ -94,6 +94,7 @@ CONFIG.vecinosVista={
   duelo:{
     lejos:9,                    // m: más cerca que esto y a la vista, nada cambia
     vela:[0.16,0.78],           // m desde el borde de la cama, y del centro hacia la cabecera
+    charco:[1.3,0.55],           // lo que alumbra la vela en el suelo: [ancho en m, fuerza]
     pena:0.1,                   // rad que se les cae la espalda mientras dura la pena
     repite:1.5,                 // días antes de volver a avisar por la misma persona
     habla:["norma","eladio","herminia","cristian","moises","renata","isidora"], // quién avisa: el primero que pueda

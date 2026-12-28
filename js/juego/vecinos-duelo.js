@@ -11,7 +11,8 @@ function vedSeVe(x,z){
 function vedVela(id){
   const q=VEC_.sitios.cama[VEC_.gente[id].cama],alto=q[4]>0.3,G=new THREE.Group(),[lado,largo]=VED_.vela,lata=_vobPon(G,new THREE.LatheGeometry([[0,0.003],[0.036,0],[0.038,0.004],[0.038,0.034],[0.0365,0.034],[0.0365,0.006],[0,0.006]].map(([a,b])=>new THREE.Vector2(a,b)),24),_vobM(0x8b9092,{metalness:0.55,roughness:0.45,side:THREE.DoubleSide}));
   const v=aniVela(0.075,VEC_.gente[id].cama);v.position.y=0.006;G.add(v);G.userData=v.userData;lata.castShadow=false;
-  G.position.set(q[0]-Math.sin(q[2])*((alto?0.5:VEV_.colchon[0]/2)+lado),VEV_.piso,q[1]+q[5]*largo);G.name="vela_"+id;VOB.palo.parent.add(G);return VED.vela[id]=G;
+  const [an,op]=VED_.charco,piso=G.userData.piso=new THREE.Mesh(new THREE.PlaneGeometry(an,an).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glowTex,color:0xff8a38,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));piso.position.y=0.034;G.add(piso); // lo que alumbra en el suelo
+  G.position.set(q[0]-Math.sin(q[2])*(0.49+lado),VEV_.piso,q[1]+q[5]*largo);G.name="vela_"+id;VOB.palo.parent.add(G);return VED.vela[id]=G;
 }
 // un cuadro, con alguien en la base. entra: recién llegó, y todo se pone como corresponde
 function vedMueve(v,t,entra){
@@ -23,14 +24,14 @@ function vedMueve(v,t,entra){
       if(es&&!VED.vela[id])vedVela(id);if(VED.vela[id])VED.vela[id].visible=!!es;
     }
     const w=VED.vela[id];if(w&&w.visible){ // la llama dura lo que dura la pena
-      const {f,l,fase}=w.userData,on=!!p.muere&&v.dia-p.muere.dia<VEC_.duelo;f.visible=l.visible=on;
-      if(on){const k=0.88+0.08*Math.sin(t*9+fase)+0.06*Math.sin(t*23+fase*2);f.scale.set(1,k,1);l.material.opacity=0.5*k;}
+      const {f,l,fase,piso}=w.userData,on=!!p.muere&&v.dia-p.muere.dia<VEC_.duelo;f.visible=l.visible=piso.visible=on;
+      if(on){const k=0.88+0.08*Math.sin(t*9+fase)+0.06*Math.sin(t*23+fase*2);f.scale.set(1,k,1);l.material.opacity=0.5*k;piso.material.opacity=VED_.charco[1]*k;}
     }
   }
   const L=vecSillas(v);
   VOB.tazon.forEach((T,k)=>{
     const si=L.includes(k);if(si===!!VED.tazon[k]||Object.values(VECV.o).some(o=>o.usa&&o.q?.[3]==="come"&&o.k===k)||!entra&&vedSeVe(T.position.x,T.position.z))return;
-    VED.tazon[k]=si;vobSuelta(T);vobCucharaEn(k);if(si){T.rotation.set(Math.PI,0,0);T.position.y+=0.058;const c=VOB.cuchara[k];c.position.set(0.1,0.054,0);c.rotation.set(Math.PI/2,0,0.25);}
+    VED.tazon[k]=si;vobSuelta(T);vobCucharaEn(k);if(si){T.rotation.set(Math.PI,0,0);T.position.y+=0.058;const c=VOB.cuchara[k];c.position.set(0.135,0.071,0.08);c.rotation.set(Math.PI/2,0,0.12);}
   });
 }
 // su cuerpo sigue quieto en la cama mientras alguien lo esté mirando: recién se tapa cuando nadie ve
