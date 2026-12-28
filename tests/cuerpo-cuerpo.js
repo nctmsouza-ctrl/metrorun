@@ -20,6 +20,9 @@ const { abre } = require("../tools/tester/oido.js");
     pon("tubo"); mouseR = true; paso(3); mouseR = false; paso(60); ok("unToqueTambienCae", AR.carga === 0 && AR.golpeT <= 0.6 && AR.fuerte >= CONFIG.pelea.carga.minimo, [AR.carga, AR.fuerte]);
     pon("tubo"); mouseR = true; paso(20); empunar("bombeo"); paso(5); mouseR = false; ok("cambiarSueltaLaCarga", AR.carga === 0 && AR.id === "bombeo", AR.carga);
     cam.pitch = 0.12; const d = pega("tubo", "atrasado", 1.6, 2); ok("puntoDebil", d.g.some(x => x[3] === "debil") || d.muere, d.g);
+    // el golpe entra con un paso si quedó apenas fuera de alcance; no si está lejos, si uno retrocede, ni contra el Ariete
+    const paso1 = (d, atras, ariete) => { pon("hacha"); st.vx = st.vz = 0; const e = oPon("atrasado", d); e.piensa = 0; e.stun = 99; if (ariete) e.ari = {}; cam.yaw = Math.atan2(-(e.x - st.x), -(e.z - st.z)); const x = st.x, z = st.z; keys.KeyS = atras; golpear(armaInfo(), 0); const hacia = (e.x - x) / d, hz = (e.z - z) / d; paso(18); const r = +((st.x - x) * hacia + (st.z - z) * hz).toFixed(2); keys.KeyS = false; if (ariete) e.ari = null; AR.pasoE = null; paso(20); return r; };
+    const P1 = [paso1(3.2), paso1(6), paso1(3.2, true), paso1(3.2, false, true)]; ok("elGolpeDaUnPaso", P1[0] > 0.4 && P1[0] < 1.6 && Math.abs(P1[1]) < 0.05 && P1[2] <= 0 && Math.abs(P1[3]) < 0.05, P1);
     // el antebrazo entra desde abajo a la derecha, en todos los golpes
     const alto = {}; for (const id of ["tubo", "machete", "hacha"]) { pon(id); let m = -9; for (let i = 0; i < 150; i++) { mouseL = i < 100; paso(1); const K = fpBrazos.K, v = new THREE.Vector3(), w = new THREE.Vector3(); K.player.updateWorldMatrix(true, true); K.armR.el.getWorldPosition(v); K.armR.wr.getWorldPosition(w); camera.worldToLocal(v); camera.worldToLocal(w); m = Math.max(m, v.y - w.y); } mouseL = false; alto[id] = +m.toFixed(2); }
     ok("brazoDesdeAbajo", Object.values(alto).every(v => v < 0.05), alto);

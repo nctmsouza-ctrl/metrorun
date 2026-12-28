@@ -4,7 +4,7 @@
 "use strict";
 // CHA.d = {id, o: su cuerpo, L: frases, i, op: respuestas, tema, k: clave de lo suelto, t: s que lleva la frase, fin: ya contestó} · CHA.e = {e: la conversación entre ellos, i} · CHA.te: s para la próxima
 const CHA_COL="#d8cfae",charlaMuda=()=>!!CHA.d;
-const chaPuede=o=>!!o&&o.listo&&o.K.player.visible&&o.a<=0&&!o.salta&&!o.tos;
+const chaPuede=o=>!!o&&o.listo&&!VECV.v.g[o.id].muere&&o.K.player.visible&&o.a<=0&&!o.salta&&!o.tos;
 const chaCerca=o=>Math.hypot(st.x-o.x,st.z-o.z);
 const chaOp=()=>{const d=CHA.d;return d&&!d.fin&&d.op.length&&d.i===d.L.length-1&&d.t>0.35?d.op:null;}; // las respuestas que se pueden elegir ahora
 function charlaAbre(id){

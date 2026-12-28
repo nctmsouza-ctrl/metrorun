@@ -2,7 +2,7 @@
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const RED_VERSION=140; // subirlo si cambia el formato de los mensajes
+const RED_VERSION=142; // subirlo si cambia el formato de los mensajes
 // vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
   {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/retratos/athlete.jpg",rol:"Velocidad",desc:"Corre más que nadie, embiste y tiende cables para el equipo."},
@@ -23,7 +23,7 @@ function vocInfo(id){
 }
 const jugadorNombre=j=>j.nombre||"Jugador "+j.id;
 /* ---- comandos: lo que el jugador aprieta en un paso de 1/60 s ----
-   [número, ix, iz, botones, giro de cámara, usar]   usar: 0 nada · n botón E del punto USE[n-1] · -n botón Q del mismo · PU_BASE o más: puerta (puertas.js) */
+   [número, ix, iz, botones, giro de cámara, usar, de qué momento son las criaturas que veía (s del servidor; cuerpos-solidos.js)]   usar: 0 nada · n botón E del punto USE[n-1] · -n botón Q del mismo · PU_BASE o más: puerta (puertas.js) */
 const RED_BOT={salto:1,saltoSost:2,desliza:4,deslizaSost:8,sprint:16,fp:32,reinicio:64,apunta:128,sigilo:256,camina:512,recarga:1024,tapado:2048};
 const _rinp={};
 // valores que deciden el movimiento: el servidor se los manda a su dueño y el navegador los compara con lo que predijo
@@ -40,8 +40,8 @@ const red5=v=>Math.round((v||0)*1e5)/1e5;
 function redLeer(s,num,log){let b=0;log.forEach((k,i)=>{if(s[k])b|=1<<i;});const a=num.map(k=>red5(s[k]));a.push(b);return a;}
 function redPoner(s,num,log,a){num.forEach((k,i)=>{s[k]=a[i];});const b=a[num.length];log.forEach((k,i)=>{s[k]=!!(b&1<<i);});s.trepa=s.trF>0?s.trA:null;}
 function redComandoValido(c){
-  return Array.isArray(c)&&c.length===6&&c.every(Number.isFinite)&&Number.isInteger(c[0])&&Math.abs(c[1])<=1&&Math.abs(c[2])<=1&&
-    Number.isInteger(c[3])&&c[3]>=0&&c[3]<4096&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&(Math.abs(c[5])<=USE.length||trepaComando(c[5])||c[5]===EMBESTIDA||c[5]===CUERDA||c[5]===QUIEBRE||ganchoComando(c[5])||c[5]>=PM_USO&&c[5]<PM_USO+PMR.pasos.length||puertaComandoValido(c[5]));
+  return Array.isArray(c)&&(c.length===6||c.length===7)&&c.every(Number.isFinite)&&Number.isInteger(c[0])&&Math.abs(c[1])<=1&&Math.abs(c[2])<=1&&
+    Number.isInteger(c[3])&&c[3]>=0&&c[3]<4096&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&(Math.abs(c[5])<=USE.length||trepaComando(c[5])||c[5]===EMBESTIDA||c[5]===CUERDA||c[5]===QUIEBRE||c[5]===MONTA_SUBE||c[5]===MONTA_PEGA||ganchoComando(c[5])||c[5]>=PM_USO&&c[5]<PM_USO+PMR.pasos.length||puertaComandoValido(c[5]));
 }
 // a dónde lleva un punto de uso (ascensor, puerta): null si no mueve a nadie (por ejemplo, si solo da un aviso).
 // Sin corriente en la Torre, ["hueco", piso]: se trepa (torre-mover.js).
@@ -58,13 +58,15 @@ function redPaso(j,c,dt){
 }
 function redPasoYa(j,c,dt){
   const s=j.st,b=c[3];
-  j.cam.yaw=c[4];j.fp=!!(b&RED_BOT.fp);
+  j.cam.yaw=c[4];j.solT=c[6]||0;j.fp=!!(b&RED_BOT.fp);
   if(c[5]>=PU_BASE){if(!puertaComando(s,c[5]))j.puMal=((c[5]-PU_BASE)>>2)+1;} // rechazada: se le recuerda cómo está
   else if(trepaComando(c[5])){const n=c[5]-TREPA_SUBE,baja=n&1;if(baja||!misionCarga(j))trepaEmpezar(s,baja?-1:1,n>>1);}
   else if(c[5]>=PM_USO){const a=pmDestino(s,c[5]-PM_USO);if(a){pmPoner(s,a);cajasRefugio=s.pm?PMR.cajas:null;}}
   else if(c[5]===EMBESTIDA){if((j.vocacion||prog.voc)==="atleta")cargaSalta(s,c[4]);}
   else if(c[5]===CUERDA){if(!misionCarga(j))cuerdaEmpezar(s);}
   else if(c[5]===QUIEBRE){if((j.vocacion||prog.voc)==="atleta"&&habTiene("extra",j.prog))quiebreSalta(s,c[4],c[1],c[2]);}
+  else if(c[5]===MONTA_SUBE)j.monPide=true;
+  else if(c[5]===MONTA_PEGA)j.monPega=true;
   else if(ganchoComando(c[5])){if((j.vocacion||prog.voc)==="ingeniero"&&habTiene("definitiva",j.prog)&&!misionCarga(j))ganchoTira(s,...ganchoLee(c[5]));}
   else if(c[5]&&!s.pm){
     const u=USE[Math.abs(c[5])-1];
