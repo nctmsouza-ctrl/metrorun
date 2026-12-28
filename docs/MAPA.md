@@ -1729,9 +1729,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 41 KB, 355 líneas
+## js/juego/golpes-vista.js — 42 KB, 360 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:111` `jefeHiere:115` `dobla:118` `latigo:138` `frente:143` `acusa:153` `secuela:158` `miembro:167` `duele:172` `encoge:177` `tres:187` `pose:198` `cara:208` `rebota:217` `renguea:219` `jefeDobla:227` `cede:244` `repone:253` `cediendo:254` `empuja:260` `flaquea:265` `vence:267` `endereza:272` `corteDe:276` `vivo:277` `suelta:283` `arranca:298` `mocho:304` `trozoHuesos:305` `muere:311` `mochoCaido:318` `pedazos:325` `trozoPaso:333` `upd:341`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:111` `jefeHiere:115` `dobla:118` `latigo:138` `frente:143` `acusa:153` `secuela:158` `miembro:167` `duele:172` `encoge:177` `tres:187` `desgarra:195` `pose:203` `cara:213` `rebota:222` `renguea:224` `jefeDobla:232` `cede:249` `repone:258` `cediendo:259` `empuja:265` `flaquea:270` `vence:272` `endereza:277` `corteDe:281` `vivo:282` `suelta:288` `arranca:303` `mocho:309` `trozoHuesos:310` `muere:316` `mochoCaido:323` `pedazos:330` `trozoPaso:338` `upd:346`
 
 ## js/juego/golpes-motor.js — 6 KB, 61 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
@@ -1805,9 +1805,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 36 KB, 328 líneas
+## js/juego/pesadillas-vista.js — 36 KB, 334 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `PES_NOCHE:30` `pesNocheLuz:31` `pesTrae:40` `pesViste:60` `pesPrecarga:62` `pesMonta:63` `pesTinte:71` `pesFila:72` `pesHuesoEn:77` `pesPegados:81` `pesDibuja:88` `pesSombras:107` `pesApunta:133` `pesOye:144` `pesVoz:148` `pesVoces:155` `PES_SON:163` `pesSuena:173` `pesTic:178` `pesGas:182` `pesImpacto:187` `pesEstalla:193` `PES_EXT:200` `pesUniones:201` `pesTopes:213` `pesGrosor:223` `pesBase:233` `pesCae:239` `pesSeParte:267` `pesPasoCaido:270` `pesHuesosCaidos:292` `pesCaidos:312` `pesProbar:323`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `PES_NOCHE:30` `pesNocheLuz:31` `pesTrae:40` `pesViste:60` `pesPrecarga:62` `pesMonta:63` `pesTinte:71` `pesFila:72` `pesHuesoEn:77` `pesPegados:81` `pesDibuja:88` `pesSuela:108` `pesSombras:113` `pesApunta:139` `pesOye:150` `pesVoz:154` `pesVoces:161` `PES_SON:169` `pesSuena:179` `pesTic:184` `pesGas:188` `pesImpacto:193` `pesEstalla:199` `PES_EXT:206` `pesUniones:207` `pesTopes:219` `pesGrosor:229` `pesBase:239` `pesCae:245` `pesSeParte:273` `pesPasoCaido:276` `pesHuesosCaidos:298` `pesCaidos:318` `pesProbar:329`
 
 ## js/juego/clavado-vista.js — 4 KB, 43 líneas
 _recién después de GOLPE.da, que deja en RES el hueso y el punto. id: el arma · v: hacia dónde volaba · mun: mu_
