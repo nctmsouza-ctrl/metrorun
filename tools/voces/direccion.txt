@@ -51,9 +51,7 @@ r_llega_3|[grieving] Eran los últimos que me quedaban. Ahora estái tú... y Ca
 r_llega_4|[grieving] Eran los últimos que me quedaban. Ahora están ustedes... y Catalina, que anda afuera.
 r_llega_5|[ashamed] Yo te dije que era una vuelta corta... Después hablamos de eso. [firm] Ahora hay que traerla.
 r_oficio_aqui|[grumbling] Y tú andái con el filtro de Elisa puesto. [sighs] Mira... ahí hay trajes esperando, y falta quien se los ponga. Escoge uno.
-r_oficio_ven|[calling out, gruff] ¡Tú, con el filtro de Elisa! Acércate, estoy en la guardia, al lado de la radio. [quieter] Hay trajes esperando... y falta quien se los ponga.
 r_oficio_listo|[approving grunt] Te queda. [warm, low] Ese traje ya sabe volver a la casa: hazle caso.
-r_oficio_afuera|[scolding] Oye, sin oficio ahí afuera no durái ni una cuadra. [calmer] Baja a PM-01 y habla conmigo: te paso un traje.
 r_tablero|[mocking] Y ahora qué, me vai a decir. [practical] Al otro lado de la mesa está el tablero, con TODO lo que falta por hacer. Elige una... y te la marco en el mapa.
 r_notas|[quiet, thoughtful] Cada uno dejó algo a medias. [dry chuckle] Aquí nadie se muere con todo listo, fíjate.
 r_asigna_catalina|[gruff] Catalina salió hace dos días a ver a un enfermo, al centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. [low] No sabe lo de Elisa. Eran amigas. Tráiganla.

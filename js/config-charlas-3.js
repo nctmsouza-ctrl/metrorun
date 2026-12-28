@@ -52,6 +52,8 @@ for(const [id,L] of Object.entries({
   ],
   julieta:[
     ["","..."],["","(Te muestra una tuerca. La guarda antes de que digas algo.)"],["","(Se esconde detrás del brazo y te mira por el hueco del codo.)"],["","(Te hace chao con la mano, aunque todavía no te vas.)"],
+    ["!medica","(Te mira los zapatos. Después los suyos. Después los suyos otra vez.)"],["!medica","(Abre la mano. Hay un botón. La cierra.)"],["!medica","(Cuenta algo con los dedos y te muestra cuatro. No te dice cuatro qué.)"],["!medica","(Se tapa los ojos para que no la veas.)"],["!medica","(Mira la compuerta. Te mira a ti. Mira la compuerta.)"],
+    ["!medica","(Le dice algo en secreto a su manga.)"],["!medica","(Pone una piedra en el suelo, entre los dos, y espera a ver qué haces.)"],["!medica","(Te apunta la mascarilla y se tapa la boca, igual que tú.)"],["!medica","(Se corre un poco, para que quepas al lado. No te mira.)"],
     ["medica","La Renata ronca despacito. No le diga."],["medica","¿Las hormigas saben?"],["medica","Me gusta su mochila. ¿Cabe alguien?"],["medica","El Amaro perdió un diente y lo encontró. No era el suyo."],["medica","La Herminia huele a cajón."],
     ["medica","Cuando sea grande voy a ser grande."],["medica","Ese hombre triste me dio un tornillo. Lo tengo en los importantes."],["medica","¿Usted tiene mamá? ... ¿Dónde la tiene?"],["medica","Yo sé dónde está todo lo que se perdió. Pero no pregunto de quién es."],["medica","Hoy hablé cuatro veces. Con esta, cinco."],["agua","El agua suena cuando se ríe. Vaya a oír."]
   ],
