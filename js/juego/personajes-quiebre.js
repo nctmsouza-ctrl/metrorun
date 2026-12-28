@@ -29,6 +29,8 @@ const quiebreResbala=K=>{const q=K.qb;return q&&!q.on&&q.sale>0&&K.repOk?suave(M
 // doblando: la pierna de afuera queda larga y empuja hacia el lado; la de adentro recoge
 function quiebreDobla(s,K,TJ){
   {const f=quiebreResbala(K)*QUI_.salta.resbala[1],q=K.qb;if(f){TJ.hipsRZ+=q.la*f;TJ.spRZ+=q.la*f*0.6;TJ.spRX+=q.ad*f*0.6;TJ.chRX+=q.ad*f*0.4;TJ.hdRX-=q.ad*f*0.8;}} // se echa contra el envión
+  if(s.aimT>0&&K.qb.tras>0&&K.qb.carga>0){const M=QUI_.media,w=1-suave(clamp((Math.hypot(s.vx,s.vz)-0.6)/2.4,0,1)),F=K.qb.lado>0?"R":"L",D=F==="R"?"L":"R"; // apuntando, ya se detuvo y va a retroceder: sigue con las rodillas dobladas y un pie adelante, no se para derecho
+    if(w>0)for(const [l,p] of [[F,M.retro[0]],[D,M.retro[1]]]){TJ["th"+l+"X"]=lerp(TJ["th"+l+"X"],p[0],w);TJ["kn"+l]=lerp(TJ["kn"+l],p[1],w);TJ["an"+l]=lerp(TJ["an"+l],p[1]-p[0],w);}}
   const q=K.qb,C=QUI_.dobla,cs=s.cutS||0,k=clamp(Math.abs(cs)/1.1,0,1)*Math.min(1,q.c),sg=cs>=0?1:-1,p=q.k;
   if(k>0.01){const F=sg>0?"R":"L",D=sg>0?"L":"R";
     TJ["th"+F+"Z"]+=sg*C.abre*k;TJ["th"+D+"Z"]+=sg*C.cruza*k;TJ["kn"+D]+=C.recoge*k;TJ["an"+D]+=0.1*k;
@@ -61,7 +63,7 @@ function quiebreSuelo(s,K){
   const q=K.qb,sale=K.rep>0&&!K.repOk&&s.onGround&&!s.sliding&&!K.libre&&K.repY!=null;if(!q||!(q.w>0.01||q.toca>0||sale)||!s.onGround||K.libre)return;K.player.updateMatrixWorld(true);
   if(sale){const f=cuerpoBajo(K)-K.player.position.y;if(f<0)K.hips.position.y-=f/(K.alto||1);if(!(q.w>0.01||q.toca>0))return;K.player.updateMatrixWorld(true);} // soltó correr y volvió a correr: la bota que se despega no se entierra
   if(q.toca>0&&!q.on&&!(s.skidT>0)){const f=cuerpoBajo(K)-K.player.position.y;K.hips.position.y-=(f<0?f*suave(q.toca):quiebreBaja(K,f))/(K.alto||1);if(q.w<=0.01)return;K.player.updateMatrixWorld(true);} // doblando no va por el aire: la cadera baja lo que le falte al pie para pisar
-  const f=cuerpoBajo(K)-K.player.position.y,alto=q.on?_quC(q.u,QUI_.salta.alto):0;if(!q.on&&!(s.skidT>0)&&f>=0)return;K.hips.position.y+=(alto-f)*q.w/(K.alto||1);
+  const f=cuerpoBajo(K)-K.player.position.y,alto=q.on?_quC(q.u,QUI_.salta.alto):0;if(!q.on&&!(s.skidT>0)&&f>=0)return;K.hips.position.y+=(alto-f)*(f<0&&q.tras>0&&q.carga>0?1:q.w)/(K.alto||1);
 }
 // media vuelta a toda carrera: mientras derrapa, el cuerpo ya va girando y termina de costado; después sigue por el mismo lado hasta quedar de frente. s.face da la vuelta en dos cuadros: aquí se le suma lo que falta por girar
 // q.der: s derrapando · vis: hacia dónde se ve el cuerpo · cara: hacia dónde miraba al empezar · lado: 1 gira a la izquierda
@@ -74,6 +76,12 @@ function quiebreGira(s,hv,dt,K){
     const d=giroCorto(Math.atan2(-s.vx,-s.vz)-s.face)*L.gira*suave(clamp((saltaU(s)-L.desde)/(1-L.desde),0,1)),m=M.rapido*dt;q.off+=clamp(d-q.off,-m,m);q.vis=s.face+q.off;q.sal=true;return q.off;
   }
   if(q.sal){q.sal=false;if(s.onGround&&!s.sliding){q.tras=0.2;q.cara=s.face;q.lado=q.off<0?-1:1;q.carga=0;}}
+  const ap=s.aimT>0||K.golpeK>0;{const g=giroCorto(s.face-(q.antes??s.face));q.antes=s.face;if(ap&&!s.inmovil&&Math.abs(g)>M.vuelve[0]&&!q.off&&!der){q.off=giroCorto(-g);q.vis=s.face+q.off;q.gira=true;}} // apunta o pega hacia otro lado: gira rápido, pero gira (aparecía dado vuelta en un cuadro)
+  if(q.gira){if(!q.off||!ap||der||s.inmovil)q.gira=false;else{q.off=giroCorto(q.vis-s.face);const m=Math.max(M.vuelve[2]*dt,Math.abs(q.off)*(1-Math.exp(-M.vuelve[1]*dt)));q.off-=clamp(q.off,-m,m);q.vis=s.face+q.off;q.cara=q.vis;s.turnV=0;s.bank*=Math.exp(-20*dt);return q.off;}}
+  if(s.aimT>0&&(der||q.off||q.der||q.tras>0)){ // apuntando no le da la espalda a lo que apunta: frena y retrocede de frente
+    if(der){if(!q.der)q.lado=vuelta(s.phase-PASO0)<Math.PI?1:-1;q.der+=dt;}else if(q.der){q.der=0;s.phase=PASO0+(q.lado>0?Math.PI:0)+M.sale;s.pasoN=Math.floor((s.phase-PASO0)/Math.PI);q.carga=M.carga;}
+    q.tras=der?M.asienta:Math.max(0,q.tras-dt);if(q.off){q.off=giroCorto(q.vis-s.face);const m=M.rapido*dt;q.off-=clamp(q.off,-m,m);}q.vis=q.cara=s.face+q.off;s.turnV=0;return q.off;
+  }
   if(der){
     if(!q.der){q.cara=q.vis=s.face+q.off;q.lado=giroCorto(s.skidDir-s.face)>=0?1:-1;if(Math.abs(giroCorto(s.skidDir-s.face))>3)q.lado=vuelta(s.phase-PASO0)<Math.PI?1:-1;} // justo para atrás: gira sobre el pie que tiene en el suelo
     q.der+=dt;q.vis=q.cara+q.lado*M.gira*suave(clamp(q.der/M.dura,0,1));q.off=giroCorto(q.vis-s.face);
