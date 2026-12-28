@@ -61,17 +61,17 @@ function nacimientoPelos(g,id){
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,9)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
   for(let t=0;t<I.length;t+=3){
     const L=[I[t],I[t+1],I[t+2]];if(L.some(i=>i<u.desde||i>=u.desde+D.nv||D.tipo[i-u.desde]))continue;
-    const r=L.map(i=>F.getZ(i)),x=Math.abs(C[L[0]*4]),y=C[L[0]*4+1];if(Math.min(...r)>B.hasta||Math.max(...r)>0.05||C[L[0]*4+2]<0.0)continue;const sien=y<1.49||x>0.066&&y<1.515;if(sien&&(!LA||x<0.06||L.some(i=>C[i*4+1]<LA.y)||C[L[0]*4+2]<0.012))continue;
+    const r=L.map(i=>F.getZ(i)),x=Math.abs(C[L[0]*4]),y=C[L[0]*4+1];const sien=y<1.49||x>0.066&&y<1.515,ha=sien&&LA?.hasta||B.hasta;if(Math.min(...r)>ha||Math.max(...r)>0.05||C[L[0]*4+2]<0.0)continue;if(sien&&(!LA||x<0.06||L.some(i=>C[i*4+1]<LA.y)||C[L[0]*4+2]<(LA.fondo||0.012)))continue;
     const [a,b,c]=L.map(i=>v().fromArray(P,i*3)),e=b.clone().sub(a),f=c.clone().sub(a),n=e.clone().cross(f),dos=n.length();if(dos<1e-9)continue;n.divideScalar(dos);
     const d=f.clone().cross(n).multiplyScalar(r[1]-r[0]).add(n.clone().cross(e).multiplyScalar(r[2]-r[0])).divideScalar(-dos);if(d.length()<(sien?0.15:0.35))continue; // hacia el pelo
     d.normalize();if(sien)d.multiplyScalar(0.5).add(new THREE.Vector3(0,-0.25,1)).addScaledVector(n,-d.dot(n)).normalize(); // en la sien va peinado hacia atrás
-    T.push({a,e,f,n,d,r});S+=dos/2*(sien?LA.tupe:1);ar.push(S);
+    T.push({a,e,f,n,d,r,ha});S+=dos/2*(sien?LA.tupe:1);ar.push(S);
   }
   if(!T.length)return;
   const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),h=cabezaDe(id,g).cabH.value,lleno=peloLleno(),NH=LA?LA.hebras:B.hebras;let hechas=0;
   for(let m=0;m<NH*30&&hechas<NH;m++){
     const q=az()*S;let i=0,hi=ar.length-1;while(i<hi){const e=i+hi>>1;ar[e]<q?i=e+1:hi=e;}
-    const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const r=t.r[0]*(1-e-f)+t.r[1]*e+t.r[2]*f;if(az()>Math.pow(Math.max(0,1-r/B.hasta),1.3))continue;
+    const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const r=t.r[0]*(1-e-f)+t.r[1]*e+t.r[2]*f;if(az()>Math.pow(Math.max(0,1-r/t.ha),1.3))continue;
     const p=t.a.clone().addScaledVector(t.e,e).addScaledVector(t.f,f),d=t.d.clone().applyAxisAngle(t.n,(az()-0.5)*0.9),l=t.n.clone().cross(d),lar=r+B.largo[0]+az()*(B.largo[1]-B.largo[0]),an=B.ancho*(0.7+0.6*az())/2,i0=pos.length/3,va=0.8+az()*0.5;
     for(let j=0;j<2;j++){const an2=an*(j?1:0.25),o=p.clone().addScaledVector(d,j*lar).addScaledVector(t.n,j?-0.0011:0.0003);for(const z of [-1,1]){pos.push(o.x+l.x*an2*z,o.y+l.y*an2*z,o.z+l.z*an2*z);nor.push(t.n.x,t.n.y,t.n.z);uv.push(lleno[0],lleno[1]);col.push(h.x*va,h.y*va,h.z*va);ski.push(hu,0,0,0);}}
     ix.push(i0,i0+1,i0+2,i0+1,i0+3,i0+2);hechas++;
