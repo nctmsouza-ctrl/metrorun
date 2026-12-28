@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 214 KB, 1753 líneas
+## js/config.js — 214 KB, 1755 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -1040,9 +1040,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 37 KB, 532 líneas
+## js/juego/personajes-anim.js — 37 KB, 511 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:318` `actitud:338` `SOSTEN:361` `correBrazos:363` `apuntaAnda:365` `brazosArma:373` `poseArma:407` `_ikFK:451` `manoIzqIK:456` `piernaIK:498` `footIK:506`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:297` `actitud:317` `SOSTEN:340` `correBrazos:342` `apuntaAnda:344` `brazosArma:352` `poseArma:386` `_ikFK:430` `manoIzqIK:435` `piernaIK:477` `footIK:485`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -1060,9 +1060,9 @@ _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · c
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `PKC_:6` `parkourAnda:8` `parkourRitmo:28` `parkourPose:30` `parkourSuelo:42`
 
-## js/juego/personajes-quiebre.js — 5 KB, 53 líneas
+## js/juego/personajes-quiebre.js — 8 KB, 80 líneas
 _doblando: la pierna de afuera queda larga y empuja hacia el lado; la de adentro recoge_
-`QUI_:5` `quiebreAnda:6` `quiebreDobla:25` `quiebreTope:36` `quiebreAlto:37` `quiebrePose:40` `quiebreSuelo:49`
+`QUI_:5` `quiebreAnda:7` `quiebreDobla:26` `quiebreTope:37` `quiebreAlto:38` `quiebrePose:42` `quiebreSuelo:51` `quiebreGira:57` `quiebreDerrapa:72`
 
 ## js/juego/personajes-sigilo.js — 6 KB, 58 líneas
 _fase por segundo. K.sigK elige la medida de cada paso_
