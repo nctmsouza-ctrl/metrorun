@@ -41,7 +41,8 @@ function armasPiso(K,rag,dt){
     const a=_fuL.set(0,1,0).applyQuaternion(Q).setY(0).normalize(),r=_fuV.set(-a.z,0,a.x);const R=K.fuR;if((R?R.x*r.x+R.z*r.z:_fuB.set(1,0,0).applyQuaternion(Q).dot(r))<0)r.negate();(R||(K.fuR=new THREE.Vector3())).copy(r); // no cambia de lado aunque el cuerpo se dé vuelta
     const z0=K.fuArr=(K.fuArr||0)+clamp((!rag&&K.tirado&&!K.ayuda&&!K.boca?1:0)-(K.fuArr||0),-dt/0.6,dt/0.6),h=suave(z0),T=FUS_.piso.rastra; // arrastrándose, viene atrás, de la correa
     c.lerp(_fuB.copy(P).addScaledVector(r,lerp(FUS_.piso.lado,T[0],h)*e).addScaledVector(a,lerp(FUS_.piso.baja,T[1],h)*e).setY(y0+FUS_.piso.alto),w);
-    const z=_fuB.copy(a).addScaledVector(r,-0.12).normalize(),x=_fuP.crossVectors(r,z);L.slerp(_fuT.setFromRotationMatrix(_fuM.makeBasis(x,r,z)),w);
+    if(!K.fuR.s)K.fuR.s=rag&&_fuB.set(0,0,1).applyQuaternion(L).dot(a)<0?-1:1; // el cañón queda hacia donde ya apuntaba al caer: antes se daba una vuelta parada en el aire
+    const z=_fuB.copy(a).addScaledVector(r,-0.12).normalize().multiplyScalar(K.fuR.s),x=_fuP.crossVectors(r,z);L.slerp(_fuT.setFromRotationMatrix(_fuM.makeBasis(x,r,z)),w);
   }
   else{K.fuR=null;K.fuArr=0;}
   // entre estar en la espalda y al lado las dos posturas pueden quedar opuestas: nunca gira ni se corre más rápido de lo que se vería natural

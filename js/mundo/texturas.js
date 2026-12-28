@@ -22,8 +22,14 @@ const TX_HUMO=(function(){const S=128,c=mkCanvas(S,S);if(SIN_DIBUJO)return new T
 const TX_FOGON=(function(){const S=128,c=mkCanvas(S,S);if(SIN_DIBUJO)return new THREE.CanvasTexture(c);const x=c.getContext("2d"),id=x.createImageData(S,S),d=id.data;
   const lenguas=[[0.2,0.9,0.17],[0.95,0.55,0.2],[1.5,0.72,0.13],[2.3,0.5,0.22],[2.95,0.86,0.15],[3.7,0.6,0.2],[4.3,0.95,0.14],[5.1,0.52,0.22],[5.65,0.7,0.16]];
   for(let y=0;y<S;y++)for(let i=0;i<S;i++){const u=i/S,v=y/S,w=(_pbrNoise(u,v,5,17)-0.5)*0.3,X=(u-0.5)*2+w,Y=(v-0.5)*2+(_pbrNoise(u,v,5,41)-0.5)*0.3,r=Math.hypot(u-0.5,v-0.5)*2,n=_pbrNoise(u,v,9,3)*0.6+_pbrNoise(u,v,21,8)*0.4;
-    let f=1.5*Math.exp(-r*r*14)+0.5*Math.exp(-r*r*5);for(const [a,l,g] of lenguas){const t=X*Math.cos(a)+Y*Math.sin(a),p=Y*Math.cos(a)-X*Math.sin(a),q=t/l;if(q>0&&q<1){const k=g*(0.45+0.9*q)*(1.15-q);f+=0.75*(1-q)*Math.sqrt(q+0.12)*Math.exp(-p*p/(k*k));}}
+    let f=1.4*Math.exp(-r*r*34)+0.26*Math.exp(-r*r*7);for(const [a,l,g] of lenguas){const t=X*Math.cos(a)+Y*Math.sin(a),p=Y*Math.cos(a)-X*Math.sin(a),q=t/l;if(q>0&&q<1){const k=g*(0.45+0.9*q)*(1.15-q);f+=1.05*(1-q)*Math.sqrt(q+0.12)*Math.exp(-p*p/(k*k));}}
     f=clamp(f*(0.45+1.1*n)-0.1,0,1.6)*clamp((1-r)*5,0,1);const q=(y*S+i)*4,k=1-Math.exp(-f*1.25);d[q]=255;d[q+1]=90+165*Math.min(1,k*1.2);d[q+2]=20+230*Math.min(1,k*1.25)**3;d[q+3]=255*Math.min(1,k*1.15);}
+  x.putImageData(id,0,0);return new THREE.CanvasTexture(c);})();
+// la misma llama de costado, a lo largo del cañón: sale angosta y blanca de la boca (arriba del dibujo), se abre y termina en jirones. Con el brillo redondo parecía una ampolleta detrás del arma
+const TX_LLAMA=(function(){const S=128,c=mkCanvas(S,S);if(SIN_DIBUJO)return new THREE.CanvasTexture(c);const x=c.getContext("2d"),id=x.createImageData(S,S),d=id.data;
+  for(let y=0;y<S;y++)for(let i=0;i<S;i++){const u=i/S,v=y/S,X=(u-0.5)*2+(_pbrNoise(u,v,4,23)-0.5)*0.7*v,n=_pbrNoise(u,v,6,11)*0.55+_pbrNoise(u,v,15,29)*0.45,an=0.07+0.62*Math.sin(Math.min(1,v*1.25)*Math.PI)**0.8*(0.6+0.4*v);
+    const f=clamp(Math.exp(-(X*X)/(an*an)*1.6)*(1.5-1.35*v)*(0.35+1.3*n)-0.22*v-0.08,0,1.4)*clamp(v*16,0,1)*clamp((1-v)*6,0,1)*clamp((1-Math.abs(u-0.5)*2)*6,0,1),q=(y*S+i)*4,k=1-Math.exp(-f*1.6);
+    d[q]=255;d[q+1]=80+165*Math.min(1,k*1.15);d[q+2]=15+215*k**3;d[q+3]=255*Math.min(1,k*1.2);}
   x.putImageData(id,0,0);return new THREE.CanvasTexture(c);})();
 // máscara orgánica para charcos reflectantes localizados en calzadas y veredas
 const TX_PUDDLE=(function(){
