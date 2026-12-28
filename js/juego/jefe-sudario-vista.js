@@ -21,7 +21,7 @@ for(const h in SUD_HUESOS)SUD_ORI[h]=SUD_HUESOS[h].slice(1);
 // se pide al caer la tarde, para que aparezca entero y sin pegar el juego
 function sudarioTrae(){
   return SUDV.pide||(SUDV.pide=Promise.all(SUD_MALLAS.map(_trajeArchivo)).then(()=>{
-    const L=SUD_MALLAS.map(n=>trajeOnda(glbGeometry(n)));sudReparte(L[1]);const M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,SUD_PIEL);return mt;});
+    const L=SUD_MALLAS.map(n=>trajeOnda(glbGeometry(n)));sudReparte(L[1]);const M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,SUD_PIEL);duermeCuida(g,"sudario");return mt;});
     return Promise.all(L.map(g=>g.userData.lista)).then(()=>{
       SUDV.geo=L;const q=new THREE.Group();q.visible=false; // escondido en la escena: deja compilado el material y Three no lo bota
       L.forEach((g,i)=>{const m=new THREE.SkinnedMesh(g,M[i]);m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);});q.add(new THREE.Sprite(sudNieblaMat()));scene.add(q);

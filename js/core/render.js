@@ -22,6 +22,9 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 if(!SIN_DIBUJO&&THREE.ShaderChunk){const C=THREE.ShaderChunk,v="return mix( 1.0, shadow, shadowIntensity );",k="shadowmap_pars_fragment",i=C[k].indexOf(v);
   if(i<0)console.warn("render: cambió el shader de sombras");else C[k]=C[k].slice(0,i)+"vec2 bordeS=abs(shadowCoord.xy-.5)*2.;shadow=mix(shadow,1.,smoothstep(.84,1.,max(bordeS.x,bordeS.y)));"+C[k].slice(i);}
 // lo que la sombra fina ya no cubre lo toma la de lejos, que viene en la segunda luz (sunF, negra: no alumbra nada; sombras.js). El cielo reflejado casi no suma luz pareja
+// una luz que no toca este punto (cae por detrás o no alcanza) sumaba cero después de hacer toda la cuenta del brillo: con ocho faroles, casi siempre la mitad. La imagen es la misma
+if(!SIN_DIBUJO&&THREE.ShaderChunk){const C=THREE.ShaderChunk,k="lights_physical_pars_fragment",a="vec3 specularBRDF = BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );";
+  if(!C[k].includes(a))console.warn("luz: cambió el shader "+k);C[k]=C[k].replace(a,"if ( irradiance.r + irradiance.g + irradiance.b <= 0.0 ) return;\n\t"+a);}
 if(!SIN_DIBUJO&&THREE.ShaderChunk){const C=THREE.ShaderChunk,k="lights_fragment_begin",v="directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ]",i=C[k].indexOf(v),fin=i<0?0:C[k].indexOf(";",i)+1;
   if(i<0)console.warn("render: cambió el shader de las luces");else C[k]=C[k].slice(0,fin)+`
 #if ( UNROLLED_LOOP_INDEX == 0 ) && ( NUM_DIR_LIGHT_SHADOWS == 2 )

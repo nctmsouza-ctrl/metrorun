@@ -11,7 +11,7 @@ function rubenFarol(){
   const pon=(geo,mat,y,o={})=>{const q=new THREE.Mesh(geo,mat);q.position.set(o.x||0,y,0);q.castShadow=!o.sin;g.add(q);return q;};
   pon(new THREE.CylinderGeometry(0.066,0.074,0.055,20),plomo,0.0275);pon(new THREE.CylinderGeometry(0.069,0.069,0.008,20),cromo,0.058);
   const vela=pon(new THREE.CylinderGeometry(0.03,0.034,0.105,14),new THREE.MeshBasicMaterial({color:new THREE.Color(0xffd08a).multiplyScalar(2.2)}),0.115,{sin:true});
-  pon(new THREE.CylinderGeometry(0.056,0.06,0.115,20,1,true),new THREE.MeshStandardMaterial({color:0xffe2b0,roughness:0.12,transparent:true,opacity:0.28,depthWrite:false,side:THREE.DoubleSide}),0.12,{sin:true});
+  pon(new THREE.CylinderGeometry(0.056,0.06,0.115,20,1,true),new THREE.MeshStandardMaterial({color:0xffe2b0,roughness:0.12,transparent:true,opacity:0.28,depthWrite:false,forceSinglePass:true,side:THREE.DoubleSide}),0.12,{sin:true});
   for(let i=0;i<4;i++){const a=i*Math.PI/2+0.4,q=pon(new THREE.CylinderGeometry(0.0035,0.0035,0.118,6),cromo,0.12);q.position.x=Math.cos(a)*0.063;q.position.z=Math.sin(a)*0.063;}
   pon(new THREE.CylinderGeometry(0.042,0.068,0.03,20),plomo,0.193);pon(new THREE.CylinderGeometry(0.016,0.022,0.016,12),plomo,0.216);
   const asa=pon(new THREE.TorusGeometry(0.062,0.0035,6,20,Math.PI),cromo,0.19);asa.rotation.set(0.5,0,0);
