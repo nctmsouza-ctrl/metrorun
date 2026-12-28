@@ -978,9 +978,9 @@ _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
 `CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:132` `peloPartes:140` `peloAlisa:150` `peloHebras:162` `peloMat:169` `bigoteNace:178` `bigotePega:200` `peloArma:205` `trenzaVieja:212` `peloViste:267`
 
-## js/juego/cabeza.js — 38 KB, 267 líneas
+## js/juego/cabeza.js — 38 KB, 268 líneas
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
-`CABEZA:8` `CABEZA_ARCO:9` `CABEZA_BAJA:10` `CABEZA_TIPO:11` `cabezaAbre:13` `CABEZA_PIEL:19` `cabezaPide:20` `cabezaPiel:27` `cabezaRasgos:30` `cabezaForma:35` `cabezaJunta:49` `cabezaAros:61` `cabezaPanuelo:69` `cabezaRef:145` `CABEZA_PLIEGUE:147` `cabezaCierra:148` `cabezaRaices:159` `cabezaDe:166` `CAB_V:167` `cabezaParte:236` `cabezaMat:242` `cabezaViste:264`
+`CABEZA:8` `CABEZA_ARCO:9` `CABEZA_BAJA:10` `CABEZA_TIPO:11` `cabezaAbre:13` `CABEZA_PIEL:19` `cabezaPide:20` `cabezaPiel:27` `cabezaRasgos:30` `cabezaForma:35` `cabezaJunta:49` `cabezaAros:61` `cabezaPanuelo:69` `cabezaRef:145` `CABEZA_PLIEGUE:147` `cabezaCierra:148` `cabezaRaices:159` `cabezaDe:166` `CAB_V:167` `cabezaParte:237` `cabezaMat:243` `cabezaViste:265`
 
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
@@ -993,9 +993,9 @@ _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
 `MCOR:5` `mcorBusca:7` `mcorArma:24` `mcorLuz:64` `mcorEtiqueta:90`
 
-## js/juego/cejas.js — 24 KB, 193 líneas
+## js/juego/cejas.js — 25 KB, 203 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
-`cejasNacen:5` `peloSuma:41` `nacimientoPelos:48` `patillaPelos:72` `peloLleno:136` `flequilloPelos:142` `sienesPelos:166`
+`cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:146` `flequilloPelos:152` `sienesPelos:176`
 
 ## js/juego/pestanas.js — 5 KB, 40 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
