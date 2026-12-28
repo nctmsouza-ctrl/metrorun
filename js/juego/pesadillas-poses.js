@@ -249,7 +249,7 @@ function pesPie(e,m,P,f,J,fa,fr,dt,alguno,co=0,tr=null){ // co: cuánto cojea de
   if(f.s<0){
     const er=Math.hypot(f.w.x-_paN.x,f.w.z-_paN.z),u=((m.fase+fa)%1+1)%1;f.w.y=_paN.y;
     if(er>1.6*P.zanc){f.w.copy(_paW);return;}
-    if(abre||baja&&er>0.3&&!alguno||!pisa&&(an?u>ap&&u<ap+0.3||er>P.zanc*0.75||m.gol&&m.gol.du&&er>P.zanc*0.3&&!alguno:er>0.13*P.zanc&&!alguno)){f.s=0;f.ab=abre;f.de.copy(f.w);}
+    if(abre&&!(baja&&alguno)||baja&&er>0.3&&!alguno||!pisa&&(an?u>ap&&u<ap+0.3||er>P.zanc*0.75||m.gol&&m.gol.du&&er>P.zanc*0.3&&!alguno:er>0.13*P.zanc&&!alguno)){f.s=0;f.ab=abre;f.de.copy(f.w);}
   }
   if(f.s>=0){f.s+=dt/Math.max(0.05,pisa||baja?Math.min(du,0.09):f.ab?Math.min(du,0.16):du);const s=Math.min(1,f.s),q=s*s*(3-2*s);f.w.lerpVectors(f.de,_paW,q);if(f.s>=1){f.s=-1;charcoPie(f.w.x,f.w.y,f.w.z,m.vx,m.vz,0.4+P.peso*0.5);if(P.peso&&pesSeVe(e.x,e.z,18)<22)pesOye(e,"pisada",P.peso*0.5);}}
 }
