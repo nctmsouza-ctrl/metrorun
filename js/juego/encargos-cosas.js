@@ -39,16 +39,39 @@ function ecCaja(g){
   for(let i=0;i<7;i++){const o=new THREE.Group();ecCajita(o);o.position.set(-0.105+(i%2)*0.205,0.012+(i>>1&1)*0.066+(i>3?0.132:0)*(i<7?0.5:1),i%4<2?-0.075:0.07);if(i===6){o.position.set(0.01,0.145,0);o.rotation.y=0.35;}g.add(o);}
   pcPlano(g,0.2,0.12,0,0.095,D/2+0.0075,pcCara(320,192,(c,w,h)=>{pcPapel(c,w,h,"#d9cfb4");pcLetra(c,"cada 8 horas",24,72,38);pcLetra(c,"1ª ok  2ª ok  3ª ok",24,128,28,"#22305a");pcLetra(c,"4ª",24,170,28,"#7a2c22");}),0,0,-0.03);
 }
-// mueble de fichas, con sus letras bien grandes. Devuelve el cajón que se abre
-function ecArchivador(g,letras){
-  const n=(letras.charCodeAt(0)-65)/6|0,v=pcMat([0x5f6b60,0x666d62,0x596459][n%3],0.6,0.4),o=pcMat([0x465046,0x4c544a,0x414b43][n%3],0.6,0.4),m=pcMat(0xa9aba6,0.35,0.8),W=0.62;pcCaja(g,W,1.34,0.42,0,0.67,0,v);ecSombra(g,W,0.44,0.03);
-  const ca=pcMat(0xcdbf97,0.95),ox=pcMat(0x5a3a24,0.95); // cada uno con lo suyo encima, y con óxido abajo
-  if(n===1)pcCaja(g,0.27,0.17,0.3,0.12,1.426,-0.02,pcMat(0x8f7350,0.95),0,0.12);else if(n!==2)for(let i=0;i<4-n;i++)pcCaja(g,0.3,0.022,0.22,-0.08+i*0.01,1.352+i*0.0225,0,pcMat([0xc2b288,0xd6cba8,0x8a6a4a,0xcdbf97][i],0.95),0,i*0.13-0.2);
-  for(let i=0;i<5;i++)pcCaja(g,0.05+((n*7+i*31)%60)/1000,0.02+((n+i*13)%30)/1000,0.002,-0.24+i*0.11,0.03,0.2115,ox);
+// mueble de fichas de lata esmaltada, con sus letras en el tarjetero. nombres: los apellidos que asoman en las pestañas del cajón que se abre. Devuelve ese cajón
+const ecLata=(g,w,h,d,x,y,z,m,rx,ry,rz)=>pcPone(g,new THREE.BoxGeometry(w,h,d),m,x,y,z,rx,ry,rz);
+const ecEsmalte=n=>ecMat("esmalte"+n,()=>pcCara(512,360,(c,w,h)=>{ // un frente de cajón: gastado donde va la mano y picado abajo
+  c.fillStyle=["#8d988a","#969a88","#83918a"][n];c.fillRect(0,0,w,h);for(let i=0;i<5200;i++){c.fillStyle=i%2?"rgba(26,32,26,.06)":"rgba(226,232,220,.05)";c.fillRect((i*97.3)%w,(i*61.7)%h,1+i%3,1+i%2);}
+  pnMancha(c,w/2,h*0.72,130,"48,42,32",0.42);pnMancha(c,40,h-20,110,"70,46,26",0.4);pnMancha(c,w-60,20,100,"40,40,32",0.3);
+  const q=c.createLinearGradient(0,h-70,0,h);q.addColorStop(0,"rgba(58,42,26,0)");q.addColorStop(1,"rgba(58,42,26,.5)");c.fillStyle=q;c.fillRect(0,h-70,w,70);
+  for(let i=0;i<70;i++){const x=(i*173.7+n*91)%w,y=i%3?h-3-(i*7)%26:(i*61.3)%h,r=1.5+(i*5)%7;c.fillStyle=i%2?"#5d3a22":"#7c5030";c.beginPath();c.ellipse(x,y,r*1.4,r*0.7,i,0,6.3);c.fill();}
+  for(let i=0;i<26;i++){c.save();c.translate((i*131.9+n*57)%w,(i*83.3)%h);c.rotate(-0.5+(i%5)*0.25);c.fillStyle=i%3?"rgba(214,220,208,.4)":"rgba(44,38,28,.45)";c.fillRect(0,0,12+(i*17)%60,1.2);c.restore();}
+  c.strokeStyle="rgba(28,30,24,.55)";c.lineWidth=5;c.strokeRect(2,2,w-4,h-4);c.strokeStyle="rgba(232,238,226,.28)";c.lineWidth=2;c.strokeRect(9,9,w-18,h-18);
+},{roughness:0.52,metalness:0.12}));
+const ecPestana=(t,i)=>ecMat("pest"+t,()=>pcCara(256,72,(c,w,h)=>{c.fillStyle=["#cdb988","#b9c2b4","#c9a98c"][i%3];c.fillRect(0,0,w,h);c.fillStyle="#e3dcc6";c.fillRect(10,10,w-20,h-20);pcLetra(c,t,18,55,50,"#22284a",undefined,w-40);}));
+function ecArchivador(g,letras,nombres){
+  const n=(letras.charCodeAt(0)-65)/6|0,W=0.62,H=1.34,F=0.205,v=pcMat([0x7d887b,0x868a79,0x73817a][n%3],0.55,0.12),e=ecEsmalte(n%3),cr=pcMat(0xa9aba6,0.35,0.3),os=pcMat(0x23261f,0.9);ecSombra(g,W,0.44,0.03);
+  // la lata: costados, tapa, espalda y zócalo hundido; adentro, oscuro
+  for(const s of [-1,1])ecLata(g,0.014,H-0.05,0.41,s*(W/2-0.007),0.05+(H-0.05)/2,0,v);ecLata(g,W,0.016,0.412,0,H-0.008,0,v);ecLata(g,W,H-0.05,0.01,0,0.05+(H-0.05)/2,-0.2,v);ecLata(g,W-0.05,0.05,0.36,0,0.025,-0.01,os);ecLata(g,W-0.03,H-0.08,0.01,0,0.7,0.17,os);
   const cajon=new THREE.Group();g.add(cajon);
-  for(let i=0;i<3;i++){const y=0.25+i*0.42,k=i===2?cajon:g;pcCaja(k,W-0.06,0.385,0.024,0,y,0.218,o);pcTubo(k,0.009,0.18,0,y-0.1,0.25,m,0,0,Math.PI/2,10);for(const s of [-1,1])pcCaja(k,0.014,0.014,0.03,s*0.08,y-0.1,0.238,m);if(i<2){pcCaja(k,0.15,0.07,0.004,0,y+0.06,0.232,m);pcCaja(k,0.13,0.05,0.004,(n+i)%3?0:0.012,y+0.06,0.2345,ca,0,0,(n+i)%3?0:0.12);}}
-  pcCaja(cajon,W-0.1,0.2,0.36,0,1.04,0.03,pcMat(0x39413a,0.8,0.3));for(let i=0;i<9;i++)pcCaja(cajon,W-0.14,0.27,0.008,0,1.09,0.17-i*0.034,pcMat([0xcdbf97,0xc2b288,0xd6cba8][i%3],0.95),-0.05);
-  pcPlano(cajon,0.42,0.17,0,1.13,0.2315,pcCara(504,204,(c,w,h)=>{pcPapel(c,w,h,"#ece4cc");c.strokeStyle="#3a3228";c.lineWidth=7;c.strokeRect(6,6,w-12,h-12);c.textAlign="center";pcLetra(c,letras,w/2,152,136,"#241d16",PC_IMP,w-50);},{emissive:0xffffff,emissiveIntensity:0.12}),0);
+  for(let i=0;i<3;i++){const y=0.265+i*0.425,k=i===2?cajon:g,z=F+(i===(n+1)%2?0.012:0); // uno quedó mal cerrado
+    ecLata(k,W-0.036,0.41,0.016,0,y,z,[v,v,v,v,e,v]);
+    // tirador de fierro con sus dos bases, y la chapa
+    const t=y-0.105;poLinea(k,[[-0.085,t,z+0.006],[-0.082,t-0.002,z+0.034],[-0.05,t-0.004,z+0.04],[0.05,t-0.004,z+0.04],[0.082,t-0.002,z+0.034],[0.085,t,z+0.006]],0.0065,cr,20);for(const s of [-1,1])ecLata(k,0.03,0.024,0.004,s*0.085,t,z+0.01,cr);
+    if(i<2){const T=poGrupo(k,(n+i)%3?0:0.012,y+0.06,z+0.009);T.rotation.z=(n+i)%3?0:0.09;ecLata(T,0.15,0.068,0.004,0,0,0,cr);pcPlano(T,0.132,0.05,0,0,0.0026,ecMat("ano"+i+n%2,()=>pcCara(264,100,(c,w,h)=>{pcPapel(c,w,h,"#d8ceb0");c.textAlign="center";pcLetra(c,["2016 y antes","2017 – 2018"][i],w/2,64,38,"#2f2a22",undefined,w-24);})),0).castShadow=false;}}
+  pcTubo(g,0.011,0.012,W/2-0.06,H-0.05,F+0.012,cr,Math.PI/2,0,0,16);
+  // el cajón de verdad: sus costados y las carpetas colgadas, cada una con su pestaña
+  for(const s of [-1,1])ecLata(cajon,0.006,0.2,0.36,s*(W/2-0.04),1.03,0.015,v);ecLata(cajon,W-0.08,0.006,0.36,0,0.93,0.015,os);
+  const N=nombres||[],C=[0xb9a26c,0xc4b081,0xa9b0a0,0xb08e6c];
+  for(let i=0;i<13;i++){const z=0.182-i*0.0262,h=0.325+(i*7%5)*0.003,r=-0.05-(i*5%4)*0.022,o=poGrupo(cajon,((i*3)%4-1.5)*0.003,0.945,z);o.rotation.x=r;ecLata(o,W-0.1,h,0.0022,0,h/2,0,pcMat(C[(i*3+n)%4],0.95));ecLata(o,W-0.125,h-0.006,0.006,0,h/2-0.004,-0.0045,pcMat(0xd6cfba,0.95));
+    if(i%2===0){const x=-0.15+(i/2%3)*0.15;ecLata(o,0.146,0.044,0.0022,x,h+0.019,0,pcMat(C[(i*3+n)%4],0.95));if(N.length)pcPlano(o,0.14,0.0395,x,h+0.019,0.0016,ecPestana(N[i/2%N.length],i/2),0).castShadow=false;}}
+  // las letras, en su tarjetero
+  const T=poGrupo(cajon,0,1.185,F+0.009);for(const [w,h,x,y] of [[0.37,0.009,0,-0.082],[0.37,0.009,0,0.082],[0.009,0.17,-0.182,0],[0.009,0.17,0.182,0]])ecLata(T,w,h,0.008,x,y,0.002,cr);
+  pcPlano(T,0.356,0.156,0,0,0.0015,pcCara(712,312,(c,w,h)=>{pcPapel(c,w,h,"#e4dbc0");pnMancha(c,w*0.8,h*0.2,150,"120,84,44",0.3);c.textAlign="center";pcLetra(c,letras,w/2,196,176,"#1f1a15",PC_IMP,w-70);pcLetra(c,"PACIENTES · URGENCIAS",w/2,276,40,"#7a2c22",PC_IMP);},{emissive:0xffffff,emissiveIntensity:0.07}),0).castShadow=false;
+  // lo que quedó encima: carpetas a medio guardar, o una caja de archivo
+  if(n===1){const c=poGrupo(g,0.1,H,-0.03,0.12),k=pcMat(0xa1845c,0.95);ecLata(c,0.29,0.2,0.27,0,0.1,0,k);ecLata(c,0.302,0.05,0.282,0,0.182,0,pcMat(0x937650,0.95));for(const s of [-1,1])pcTubo(c,0.022,0.004,0,0.1,s*0.136,os,Math.PI/2,0,0,18);pcPlano(c,0.17,0.06,0,0.045,0.1356,ecMat("altas",()=>pcCara(340,120,(c,w,h)=>{pcPapel(c,w,h,"#ddd4bc");c.textAlign="center";pcLetra(c,"ALTAS 2019",w/2,78,50,"#22284a",undefined,w-30);})),0,0,0.02).castShadow=false;plSombra(g,0.3,0.28,0.1,H,-0.03,0.12);}
+  else if(n!==2){plSombra(g,0.33,0.25,-0.08,H,0.01);for(let i=0;i<6-n;i++){const o=poGrupo(g,-0.08+((i*7)%5-2)*0.008,H+0.004+i*0.0125,0.01,i*0.17-0.35);ecLata(o,0.32,0.0022,0.235,0,0,0,pcMat(C[i%4],0.95));ecLata(o,0.306,0.007,0.222,0.004,0.0046,0.003,pcMat(0xd9d2be,0.95));ecLata(o,0.32,0.0018,0.235,0.002,0.0092,0,pcMat(C[i%4],0.95),0,0,0.008);}}
   return cajon;
 }
 // bidón de plástico rojo, sin tapa, con el nombre pintado a brocha y una mirilla por donde se ve cuánto queda. Devuelve la bencina de la mirilla, que se achica al derramarse
