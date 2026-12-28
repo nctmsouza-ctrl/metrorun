@@ -29,8 +29,8 @@ function tazaSorbo(K,B,t){
 function updMesa(){
   const T=RCB_.mesa.taza;
   TAZA.forEach((B,k)=>{
-    const o=Object.keys(RECV).find(q=>RECV[q].k===k),R=RECV[o],K=OFIV[o]?.K,t=(R?.mesa||0)-T.desde[RCJ.o===o?0:1],n=Math.floor(t/T.cada),dura=T.va.reduce((x,y)=>x+y);
-    if(!K||!R.mesa||t<0||n*T.cada+dura+1>RCB_.mesa.queda-T.desde[0]||K.bulto&&K.bulto!==B){if(!B.suelta||B.toma)tazaDeja(B);if(B.K?.bulto===B)cargarBulto(B.K,null);B.K=null;return;}
+    const o=Object.keys(RECV).find(q=>RECV[q].k===k),R=RECV[o],K=OFIV[o]?.K,t=(R?.guia?0:R?.mesa||0)-T.desde[RCJ.o===o?0:1],n=Math.floor(t/T.cada),dura=T.va.reduce((x,y)=>x+y);
+    if(!K||!R.mesa||R.guia||t<0||n*T.cada+dura+1>RCB_.mesa.queda-T.desde[0]||K.bulto&&K.bulto!==B){if(!B.suelta||B.toma)tazaDeja(B);if(B.K?.bulto===B)cargarBulto(B.K,null);B.K=null;return;}
     B.K=K;const y=t-n*T.cada<dura+1?tazaSorbo(K,B,t-n*T.cada):null,V=K.vivo;if(V&&y!=null)Object.assign(V,{ve:false,tx:0,ty:y,tM:0.3});
   });
 }

@@ -48,7 +48,7 @@ CONFIG.volver={
   trae:5.5, // s que se ve lo que se tomó del baúl o de la mochila perdida (salToma)
   cierre:{ dura:26, dato:6, marcas:3, cerca:5, casi:0.25, cuenta:1.1 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva · con qué parte del nivel por delante se dice que falta poco · s en que la XP sube hasta su número
   // lo primero al volver: cómo está la gente (genteDice, salida.js). pocos: con menos días de comida que estos se avisa · ella: para decir «decaída» · lo demás, qué hacer según lo que falta
-  gente:{ pocos:2, ella:["norma","sonia","isidora","renata","julieta","herminia"],
+  gente:{ pocos:2, horas:72, ella:["norma","sonia","isidora","renata","julieta","herminia"],
     muere:"Está en su cama, con una vela. Puedes ir a despedirte", mejor:"Lo que haces allá arriba se nota acá",
     hambre:"Falta comida: busca conservas", sed:"Falta agua: la cañería sigue rota", aire:"Falta aire: hay que arreglar el ventilador", pulmones:"Son los pulmones: necesita una médica",
     cuidan:"En tratamiento con Catalina", sana:"Se recupera, si no vuelve a faltar nada" },
@@ -62,6 +62,7 @@ CONFIG.volver={
     haz:{sitio:[61.95,-6.81,-77.2],alto:2.62,sale:3.1,abre:0.62,color:0x9cc8ec,piso:1.6,aire:0.3}, // la luz que se cuela por la junta: m que entra y que se abre, y fuerza en el piso y en el aire
     hoja:{sitio:[61.93,-5.12,-78.36],giro:-1.5708,ancho:1.24,farol:[61.35,-6.84,-78.95]}, // el cartón del dato, pegado en la compuerta, y su farol
     caja:{mide:[0.4,0.17,0.28],cosas:5,iguales:2,mira:[1.1,1.9],muestra:[1.9,4.3],alza:[0.11,0.03,-0.42],lejos:7},
+    lleva:{espera:7.5,queda:45,lejos:6.5,aguanta:12,afuera:2.5,luz:[0.62,-0.5,0.42]}, // si alguien murió o está grave no trae el cajón: habla, y te lleva hasta su cama. afuera: si murió, a cuántos m de la cama se queda, a un lado de la entrada: adentro están los que lo querían · luz: el farol que le dejan a quien está grave, m del centro al costado y a lo largo, y fuerza de su resplandor. s que espera en la compuerta y al lado de la cama · a cuántos m se para a esperarte, y cuántos s en total
     mesa:{camino:[[58,-77],[55.1,-78],[55.1,-82.15]],sitios:[[51.5,-81.5],[50.8,-81.5]],antes:-82.15,mira:Math.PI,queda:28,caja:[51.5,-6.02,-81.04],baja:[0.35,1.15],
       taza:{sitios:[[51.18,-6.024,-81.08],[50.52,-6.024,-81.08]],boca:[0,-0.005,-0.125],desde:[4.6,1.4],cada:9,va:[0.6,0.85,1.5,0.85],vuelca:0.85}}, // después de saludarte pasan por el comedor (metro-zonas.js): por dónde, detrás de qué lugar de la mesa se para cada uno, de cara a la entrada, z desde donde se arriman y s que se quedan · dónde queda el cajón, y desde qué s y en cuántos lo baja · taza (recibe-mesa.js): la de cada uno, dónde queda la boca respecto de la cabeza, a los cuántos s toma el primer sorbo y cada cuántos · s en estirar la mano, subirla, beber y bajarla · rad que la inclina, // el cajón con lo mejor que trajiste, en manos del que habla (recibe-caja.js): m · cuántas cosas y cuántas de cada una · entre qué s la mira, y después la levanta para que la veas: m arriba, m hacia el cuerpo y rad que la inclina · a cuántos m de ti la guarda
     racha:3,                    // desde cuántas salidas seguidas las cuenta en voz alta
@@ -71,8 +72,8 @@ CONFIG.volver={
         vuelve:["Te conté al salir y te cuento al volver. Cuadra.","Ya estaba guardando tu cama para otro. Pasa."],
         trae:["Traes %. Bien. Y vienes caminando, que es mejor.","Así que %. Sirve. Al alijo, y después me muestras las manos."],
         cae:["Llegaste sin la mochila. Las cosas se recuperan. Anda por ella.","Perdimos tu señal y ya estaba anotando la hora. Tu mochila sigue arriba."],
-        luto:["Deja eso. % murió mientras estabas arriba. Hice lo que pude con lo que había.","Perdimos a %. No hay nada que apurar. Anda a verle antes de volver a salir."],
-        grave:["% empeoró. Todavía no lo anoto en la otra lista. Muévete.","% está grave. No me traigas excusas, tráeme con qué."],
+        luto:["Deja eso. % murió mientras estabas arriba. Hice lo que pude con lo que había.","Perdimos a %. No hay nada que apurar. Ven, vamos a verle.","Llegué tarde yo también. % ya no respiraba. Acompáñame."],
+        grave:["% empeoró. Todavía no lo anoto en la otra lista. Muévete.","% está grave. Ven, quiero que veas por quién sales.","Llevo horas con %. Ven un minuto. Uno, y después sales."],
         poca:["Hoy se sirvió medio tazón a cada uno. Si ves conservas, tráelas.","Los niños comieron primero. El resto esperó. Falta comida."],
         caeSin:["Te perdimos un rato. Siéntate, respira, y después sales."],
         racha:["Van % seguidas. No te acostumbres, que ahí es cuando no vuelven.","% veces has vuelto. Yo las anoto todas."]},
@@ -80,8 +81,8 @@ CONFIG.volver={
         vuelve:["¡Volviste! O sea, obvio que volvíai.","Escuché la compuerta y vine corriendo. Bueno, caminando."],
         trae:["¿Traís %? No botís nada, compadre. Yo sé en qué sirve.","Uh, %. Déjame soñar con eso un rato."],
         cae:["¡Pucha, la mochila! Quedó arriba. Yo que tú voy al tiro.","Se te quedó todo allá arriba. Tranqui, nadie la ha tocado."],
-        luto:["Oye... % se murió. Recién. No sabía cómo decírtelo.","No celebrís, compadre. Se nos fue %."],
-        grave:["% está mal, mal en serio. Estábamos esperando que volvierai.","Menos mal llegaste. % está grave y nadie sabe qué hacer."],
+        luto:["Oye... % se murió. Recién. No sabía cómo decírtelo.","No celebrís, compadre. Se nos fue %. Ven.","Ven conmigo. Es %. Ya no... ven no más."],
+        grave:["% está mal, mal en serio. Estábamos esperando que volvierai.","Menos mal llegaste. Es %. Ven, apúrate.","Deja eso ahí y ven. % ya no se levanta."],
         poca:["¿Trajiste algo pa comer? Norma está raspando la olla.","Yo dije que no tenía hambre. Era mentira. Queda poca comida."],
         caeSin:["Oye, no me asustís así. Ya, de pie."],
         racha:["% al hilo. Esa mochila trae suerte, no la lavís.","¡% seguidas! Ya, la próxima me traís un motor."]}
