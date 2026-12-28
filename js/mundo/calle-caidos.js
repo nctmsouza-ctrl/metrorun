@@ -15,7 +15,7 @@ function caidoTrozos(M,R,n,a0,b0,ra,rb,k0,col){for(let i=0;i<n;i++){const g=R()*
 const CAIDO_T={
   // se desprendió un paño de fachada: losas con fierros, trozos y polvo que se corrió hacia la calle
   muro:[1.9,1.7,(M,R)=>{M.choca(0,.6,2.5,.38,1.1);if(SIN_DIBUJO)return;
-    const p=M.P(0,0,.75);pzMancha(1,p[0],M.y+.002,p[2],5.4*M.k,3.9*M.k,M.yaw+(R()-.5)*.4,0x6f6a60);pzMancha(1,p[0],M.y+.005,p[2],3.4*M.k,2.3*M.k,M.yaw+(R()-.5)*.6,0x3a362f);
+    const p=M.P(0,0,.75);pzMancha(1,p[0],M.y+.002,p[2],5.4*M.k,3.9*M.k,M.yaw+(R()-.5)*.4,0x5a544a);
     const c=CAIDO_GRIS[R()*4|0],es=PANO_ESTUCO[R()*5|0],r=(a,b)=>a+(b-a)*R(),g=M.k>1;M={...M,alto:caidoLoma(R,M,1.75,1.15,.27)};
     for(const [a,h,b,L,W,gi,t] of [[-.5,.1,.55,1.7,1.05,.2,.16],[.65,.08,.85,1.25,.85,-.5,.24],[.05,.24,.4,1.15,.75,1.1,.28]].slice(0,g?3:2)){const q=M.P(a+r(-.15,.15),h,b);caidoPano(R,q[0],q[1],q[2],L*M.k,W*M.k,-M.yaw+gi+r(-.3,.3)+(R()<.5?3.1416:0),t+R()*.07,es);}
     if(g){const s=R()<.5?-1:1;caidoCadena(R,M.P(s*1.5,.03,.75),M.P(s*.75,.05,1.45));}else caidoCadena(R,M.P(-1.15,.03,.85),M.P(-.75,.05,1.5));
