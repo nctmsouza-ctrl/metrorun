@@ -399,7 +399,7 @@ const CONFIG = {
     caidoCombate: 60,         // s caído con vida 0 antes de morir
     vidaAlRevivir: 0.3,
     aireCompartido: 60,       // s de aire que recibe quien se levanta sin cartucho
-    reaparecer: 30,           // s tras morir
+    reaparecer: 12,           // s tras morir: alcanza para leer dónde quedó la mochila, sin enfriar las ganas
     bolsaVisible: 240, bolsaLuz: 26, // m desde donde se ve la mochila perdida · alto de su luz
     segundoAliento: 8,        // s manteniendo la tecla, una vez por salida (jugando solo)
     arrastre: 1.1,            // m/s arrastrándose en el suelo
