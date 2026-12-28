@@ -209,6 +209,10 @@ _qué forma le toca a cada uno: solo se modelan las que se usan_
 _silla plástica: el color pedido, pero desteñido. Las que se pedían negras van blancas, que es como son_
 `utPon:10` `utCaja:16` `UT_VENT:21` `utLocal:22` `UT_SUELTO:24` `utSuelta:25` `utFoto:30` `UT_CLARO:36` `UT_CUPO:37` `utileriaArma:38` `utEntra:46` `utSale:52` `utileriaPaso:53`
 
+## js/mundo/muros-locales.js — 4 KB, 29 líneas
+_caja sobre el muro izquierdo (l=0) o el derecho (l=1): v a lo largo, alto, y cuánto sobresale_
+`muroLocal:5`
+
 ## js/mundo/agua.js — 5 KB, 46 líneas
 _anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
 `AGUA:4` `aguaPon:6` `aguaEn:11` `aguaCharco:18` `aguaOnda:22` `aguaPaso:23` `AGUA_GOTA:25` `aguaSombrea:35`
@@ -380,7 +384,7 @@ _un libro parado o acostado_
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
 `B_G:7` `bCortina:10` `bFrente:16` `bVano:35` `bEdificio:38` `muTri:45` `bFuera:46` `bLimas:59` `bLocal:64`
 
-## js/mundo/maipu-b-rubros.js — 13 KB, 56 líneas
+## js/mundo/maipu-b-rubros.js — 14 KB, 56 líneas
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
 `rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:20` `rbEscritorio:22` `rbRepisa:23` `B_RUBROS:25`
 

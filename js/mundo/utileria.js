@@ -15,7 +15,7 @@ const utTono=c=>{const m=Math.max(c[0],c[1],c[2],0.05);if(m<0.28)return [0.9,0.8
 // caja de cartón del porte pedido. Las muy chicas, muy grandes o aplastadas siguen como estaban
 function utCaja(a0,b0,a1,b1,y0,y1,col){
   const w=a1-a0,d=b1-b0,h=y1-y0;if(Math.min(w,d,h)<0.2||Math.max(w,d,h)>0.95||h>1.6*Math.min(w,d))return false;
-  const T=[0.387,0.342,0.516],gira=w>d,g=gira?Math.PI/2:0,q=col?(col[0]+col[1]+col[2])/3:0.3;return utPon("cartonph",(a0+a1)/2,y0,(b0+b1)/2,{g,s:[(gira?d:w)/T[0],h/T[1],(gira?w:d)/T[2]],c:[1,1,1].map(()=>clamp(0.55+q,0.6,1))});
+  const T=[0.387,0.342,0.516],gira=w>d,g=gira?Math.PI/2:0,q=col?(col[0]+col[1]+col[2])/3:0.3;return utPon("cartonph",(a0+a1)/2,y0,(b0+b1)/2,{g,s:[(gira?d:w)/T[0],h/T[1],(gira?w:d)/T[2]],c:[0.92,0.95,1.08].map(t=>t*clamp(0.55+q,0.6,1))});
 }
 // lo que cuelga del cielo de un local
 const UT_VENT=new Set(["soda","almacen","peluqueria","bar","restaurante","panaderia","carnes","botilleria","pizza"]);
@@ -33,7 +33,7 @@ function utFoto(n,color){
 }
 // cupo de cada forma: cuántas pueden estar armadas a la vez en los edificios cercanos
 // las fotos oscuras se pierden en la penumbra de un local: se aclaran
-const UT_CLARO={sillonpelo:1.7,botiquin:1.7,bolsaph:1.5,neumaticoph:1.5,ventilador:1.3,cajonera:1.2,cartonph:1.15,balongas:1.3};
+const UT_CLARO={sillonpelo:1.7,botiquin:1.7,bolsaph:0.95,neumaticoph:1.5,ventilador:1.3,cajonera:1.2,cartonph:1.15,balongas:1.3};
 const UT_CUPO={monobloc:200,cartonph:200,registradora:50},UT_MAX=700;
 function utileriaArma(){
   if(SIN_DIBUJO||!utHay())return;
