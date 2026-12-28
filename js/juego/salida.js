@@ -63,7 +63,7 @@ function genteDice(v,antes,trae=0,med=false){
   if(!v)return null;const V=vecVivos(v),N=id=>VEC_.gente[id].nombre.split(" ")[0],G=VOL_.gente,peor=L=>L.sort((a,b)=>vecDano(v.g[b])-vecDano(v.g[a]))[0],dias=q=>{const d=Math.floor(q/Math.max(1,V.length));return d<1?"menos de un día":d===1?"un día":d+" días";};
   const m=antes&&vecMuertos(v).filter(id=>antes[id]<4).pop();if(m)return{id:m,t:"Murió "+N(m),n:G.muere,mal:2,que:"luto"};
   const come=trae?(trae>1?"Tus "+trae+" conservas son ":"Tu caja de conservas es ")+dias(trae*VEC_.caja)+" más de comida. Déjala en el alijo".replace("Déjala",trae>1?"Déjalas":"Déjala"):"";
-  const por=id=>{const c=vecCausa(v.g[id]);if(c==="hambre"&&come)return come;if({hambre:v.comida<1,sed:v.agua<1,aire:v.aire<0.6}[c])return G[c];return c==="aire"&&VEC_.gente[id].enfermo&&!v.g[id].sano&&!med?G.pulmones:med?G.cuidan:G.sana;}; // solo se culpa a lo que falta ahora
+  const por=id=>{const c=vecCausa(v.g[id]);if(c==="hambre"&&come)return come;if({hambre:v.comida<V.length,sed:v.agua<1,aire:v.aire<0.6}[c])return G[c];return c==="aire"&&VEC_.gente[id].enfermo&&!v.g[id].sano&&!med?G.pulmones:med?G.cuidan:G.sana;}; // solo se culpa a lo que falta ahora
   const g=peor(V.filter(id=>vecEtapa(v.g[id])>=3));if(g)return{id:g,t:N(g)+" está grave",n:por(g),mal:2,que:"grave"};
   const e=antes&&peor(V.filter(id=>vecEtapa(v.g[id])>antes[id]));if(e)return{id:e,t:N(e)+" empeoró mientras no estabas",n:por(e),mal:1};
   if(v.comida<V.length*G.pocos)return{id:v.g.norma.muere?V[0]:"norma",t:v.comida<1?"No queda comida":"Comida para "+dias(v.comida),n:come||G.hambre,mal:1,que:trae?"":"poca"};
@@ -132,7 +132,7 @@ function salidaMuestra(d){
   const L=[],dt=datoCual(ciclo.alijo),tope=rachaTope(ciclo.alijo),M=SAL.metas,ya=M.find(m=>!m.k),m=M.find(m=>m.k>0);
   if(dt>=0){
     const g=n("article"),da=datoDa(ciclo.alijo,d.r);
-    const D=datoDe(ciclo.alijo),[p,...L2]=Object.entries(da),f=n("div","","foto");f.style.backgroundImage="url(img/datos/"+D.id+".webp)";f.append(n("small","El dato de Rubén"),n("h4",datoPremio()),cosas([p])); // el lugar y, encima, el premio
+    const D=datoDe(ciclo.alijo),[p,...L2]=Object.entries(da),f=n("div","","foto");f.style.backgroundImage="url(img/datos/"+D.id+".webp)";f.append(n("small","El dato de Rubén"),n("h4",datoPremio()),cosas([p]));if(datoPara()){g.className="ayuda";f.append(n("b",datoPara().para));} // el lugar y, encima, el premio
     g.append(f,cosas(L2),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+datoMetros(CAJAS[dt])+" m"),n("small",D.cuida?"Lo cuidan "+D.cuida+" Pesadillas":"Nadie sabe qué lo cuida"));L.push(g);
   }
   // y, para cerrar lo ganado, adónde ir ahora: la foto del lugar, el premio y a cuántos metros

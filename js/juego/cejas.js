@@ -68,26 +68,48 @@ function nacimientoPelos(g,id){
   }
   peloSuma(g,{pos,nor,uv,col,ski,ix});
 }
+/* patillas: en los cortes cortos la lámina termina de un tajo sobre la oreja. Pelos cortos en la piel, por delante de ella, que bajan, se angostan y se ralean. Medidas en la cara de base (cvCara) */
+function patillaPelos(g,id){
+  const u=g.userData.cabeza,K=g.userData.corte,B=CONFIG.caras.patilla;if(!u||!K||!B.de.includes(K.n)||CONFIG.caras.de[id].sexo!=="m"||CONFIG.caras.de[id].edad<15)return;
+  const D=CABEZA.d,P=g.attributes.position.array,C=g.attributes.cvCara.array,I=g.index.array,v=()=>new THREE.Vector3(),T=[],ar=[],[y1,y0]=B.alto;let S=0,hechas=0;
+  for(let t=0;t<I.length;t+=3){const L=[I[t],I[t+1],I[t+2]];if(L.some(i=>i<u.desde||i>=u.desde+D.nv||D.tipo[i-u.desde]||Math.abs(C[i*4])>0.0785))continue;
+    const q=L.map(i=>C.slice(i*4,i*4+3));if(q.every(c=>c[2]<B.oreja)||q.every(c=>c[2]>B.oreja+B.ancho[0]*1.3)||q.every(c=>c[1]<y0)||q.every(c=>c[1]>y1)||Math.abs(q[0][0])<0.05)continue;
+    const [a,b,c]=L.map(i=>v().fromArray(P,i*3)),e=b.clone().sub(a),f=c.clone().sub(a),n=e.clone().cross(f),dos=n.length();if(dos<1e-9)continue;T.push({a,e,f,q,n:n.divideScalar(dos)});ar.push(S+=dos/2);}
+  if(!T.length)return;
+  let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,33)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
+  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),h=cabezaDe(id,g).cabH.value,lleno=peloLleno(),PA=2;
+  for(let m=0;m<B.hebras*30&&hechas<B.hebras;m++){
+    const q=az()*S;let i=0,hi=ar.length-1;while(i<hi){const e=i+hi>>1;ar[e]<q?i=e+1:hi=e;}
+    const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const co=k=>t.q[0][k]*(1-e-f)+t.q[1][k]*e+t.q[2][k]*f,w=(y1-co(1))/(y1-y0),z=(co(2)-B.oreja)/(B.ancho[0]+(B.ancho[1]-B.ancho[0])*Math.pow(w,0.55));
+    if(w<0||w>1||z<0||z>1.25||az()>(1-_ctxS(0.45,1,w))*(1-_ctxS(0.75,1.25,z)))continue;
+    const p=t.a.clone().addScaledVector(t.e,e).addScaledVector(t.f,f),d=v().set(0,-1,B.atras+(az()-0.5)*0.5);d.addScaledVector(t.n,-d.dot(t.n)).normalize();
+    const l=t.n.clone().cross(d),lar=(B.largo[0]+az()*(B.largo[1]-B.largo[0]))*(1-0.4*w),an=B.ancho[2]*(0.7+0.6*az())/2,va=0.6+az()*0.6,i0=pos.length/3;
+    for(let j=0;j<=PA;j++){const k=j/PA,a2=an*(1-0.75*k*k);for(const z of [-1,1]){pos.push(p.x+l.x*a2*z,p.y+l.y*a2*z,p.z+l.z*a2*z);nor.push(t.n.x,t.n.y,t.n.z);uv.push(lleno[0],lleno[1]);col.push(h.x*va,h.y*va,h.z*va);ski.push(hu,0,0,0);}
+      if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}p.addScaledVector(d,lar/PA).addScaledVector(t.n,j?-0.0001:0.0007);}
+    hechas++;
+  }
+  peloSuma(g,{pos,nor,uv,col,ski,ix});
+}
 /* melenas con partidura: la lámina del corte termina sobre la frente en un filo quebrado. Hebras largas que nacen en la piel, casi a lo largo del filo, y se peinan hacia el lado por encima del pelo.
    Un mapa redondo alrededor de la cabeza (cada 12 milésimas de radián) dice a cuánto están la piel y el pelo en cada dirección, para que ninguna se hunda ni flote */
 function melenaBorde(g,id){
   const u=g.userData.cabeza,K=g.userData.corte,B=CONFIG.caras.orilla;if(!u||!K||!B.de.includes(K.n))return;
-  const D=CABEZA.d,P=g.attributes.position.array,C=g.attributes.cvCara.array,I=g.index.array,O=corteCentro(id),A=0.012,NA=200,NE=150,piel=new Float32Array(NA*NE),pelo=new Float32Array(NA*NE),de=new Int32Array(NA*NE).fill(-1),v=()=>new THREE.Vector3();
-  const celda=p=>{const x=p.x-O.x,y=p.y-O.y,z=O.z-p.z,a=Math.floor(Math.atan2(x,z)/A)+NA/2,e=Math.floor(Math.atan2(y,Math.hypot(x,z))/A)+30;return a<0||a>=NA||e<0||e>=NE?-1:e*NA+a;};
-  const pinta=(M,a,b,c,i)=>{const n=Math.ceil(Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))/0.0007)||1,p=v();for(let j=0;j<=n;j++)for(let k=0;j+k<=n;k++){p.set(0,0,0).addScaledVector(a,(n-j-k)/n).addScaledVector(b,j/n).addScaledVector(c,k/n);const q=celda(p),r=p.distanceTo(O);if(q>=0&&r>M[q]){M[q]=r;if(i!==undefined)de[q]=i;}}};
+  const D=CABEZA.d,P=g.attributes.position.array,C=g.attributes.cvCara.array,I=g.index.array,O=corteCentro(id),A=0.012,NA=526,NE=190,piel=new Float32Array(NA*NE),pelo=new Float32Array(NA*NE),de=new Int32Array(NA*NE).fill(-1),v=()=>new THREE.Vector3();
+  const celda=p=>{const x=p.x-O.x,y=p.y-O.y,z=O.z-p.z,a=Math.floor(Math.atan2(x,z)/A)+NA/2,e=Math.floor(Math.atan2(y,Math.hypot(x,z))/A)+70;return a<0||a>=NA||e<0||e>=NE?-1:e*NA+a;};
+  const pinta=(M,a,b,c,i)=>{const n=Math.ceil(Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))/0.0011)||1,p=v();for(let j=0;j<=n;j++)for(let k=0;j+k<=n;k++){p.set(0,0,0).addScaledVector(a,(n-j-k)/n).addScaledVector(b,j/n).addScaledVector(c,k/n);const q=celda(p),r=p.distanceTo(O);if(q>=0&&r>M[q]){M[q]=r;if(i!==undefined)de[q]=i;}}};
   const {position:HP,color:HC}=K.g.attributes,J=K.g.index.array,G=[{T:[],ar:[],S:0,n:B.hebras[0]},{T:[],ar:[],S:0,n:B.hebras[1]}],L0=caraLugar(id),mete=(G,a,b,c,r)=>{const e=b.clone().sub(a),f=c.clone().sub(a),n=e.clone().cross(f),dos=n.length();if(dos<1e-9)return;n.divideScalar(dos);if(n.dot(a.clone().sub(O))<0)n.negate();G.T.push({a,e,f,n,r});G.ar.push(G.S+=dos/2);};
   // la partidura: cada mitad traía su luz y se cortaban en una raya. Cerca del medio las dos miran al mismo lado
   const {normal:HN,cvHebra:HH}=K.g.attributes;for(let i=0;i<HP.count;i++){const x=Math.abs(HP.getX(i)-O.x),k=_ctxS(0,B.medio,x);if(k>=1||L0.y(HP.getY(i))<1.5)continue;const n=v().fromBufferAttribute(HN,i);n.x*=k;n.normalize();HN.setXYZ(i,n.x,n.y,n.z);if(HH)HH.setXYZ(i,HH.getX(i)||1,HH.getY(i)*k,HH.getZ(i)*k);}
-  for(let t=0;t<J.length;t+=3){const [a,b,c]=[0,1,2].map(k=>v().fromBufferAttribute(HP,J[t+k]));if(a.z>0.08)continue;pinta(pelo,a,b,c,J[t]);if(L0.y(a.y)>B.arriba[0]&&a.z<B.arriba[1])mete(G[1],a,b,c);}
+  for(let t=0;t<J.length;t+=3){const [a,b,c]=[0,1,2].map(k=>v().fromBufferAttribute(HP,J[t+k]));pinta(pelo,a,b,c,J[t]);if(L0.y(a.y)>B.arriba[0]&&a.z<B.arriba[1])mete(G[1],a,b,c);}
   for(let t=0;t<I.length;t+=3){const L=[I[t],I[t+1],I[t+2]];if(L.some(i=>i<u.desde||i>=u.desde+D.nv||D.tipo[i-u.desde]))continue;
-    const [a,b,c]=L.map(i=>v().fromArray(P,i*3));if(a.z>0.08)continue;pinta(piel,a,b,c);
+    const [a,b,c]=L.map(i=>v().fromArray(P,i*3));pinta(piel,a,b,c);
     const y=C[L[0]*4+1];if(y<B.alto[0]||y>B.alto[1])continue;
     mete(G[0],a,b,c,1);}
   // a cuántas celdas del pelo queda la piel libre, mirando desde afuera: en el centro la lámina flota separada y por distancia no se encontraba el borde
   const N0=Math.round(B.hasta/(A*0.1)),bor=new Uint8Array(NA*NE).fill(99);for(let q=0;q<NA*NE;q++)if(pelo[q]>piel[q])bor[q]=0;
   for(let k=1;k<=N0;k++)for(let q=NA;q<NA*(NE-1);q++)if(bor[q]===99&&[1,-1,NA,-NA].some(d=>bor[q+d]===k-1))bor[q]=k;
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,21)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
-  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),lleno=peloLleno(),PA=4;
+  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),lleno=peloLleno();
   // el pelo más cercano hacia donde va, para tomarle el color
   const alto=q=>q<0?0:Math.max(piel[q],pelo[q]);
   for(const {T,ar,S,n:NH} of G)for(let m=0,hechas=0;T.length&&m<NH*30&&hechas<NH;m++){
@@ -97,7 +119,8 @@ function melenaBorde(g,id){
     if(t.r){const r=bor[c0];if(!r||r>N0||az()>Math.pow(1-(r-1)/N0,1.5))continue;}else if(p.distanceTo(O)<pelo[c0]-0.002)continue;
     const x=p.x-O.x,la=Math.min(1,Math.abs(x)/0.06),si=az()<0.5+x/0.012?1:-1;
     // cerca de la partidura sube y se abre; hacia la sien va cayendo a lo largo del borde
-    const d=v().set(si,B.cae[0]+la*(B.cae[1]-B.cae[0]),0.5);d.addScaledVector(t.n,-d.dot(t.n)).normalize().applyAxisAngle(t.n,(az()-0.5)*B.abre);const lar=B.largo[0]+az()*(B.largo[1]-B.largo[0]),W=[p.clone()];
+    const cos=_ctxS(0.055,0.08,Math.abs(x)),atr=_ctxS(0.02,0.09,p.z);
+    const PA=t.r?4:p.z<0?3:2,d=v().set(si*(1-0.8*Math.max(cos,atr)),B.cae[0]+la*(B.cae[1]-B.cae[0])-1.6*Math.max(cos,atr),0.5*(1-atr));d.addScaledVector(t.n,-d.dot(t.n)).normalize().applyAxisAngle(t.n,(az()-0.5)*B.abre);const lar=B.largo[0]+az()*(B.largo[1]-B.largo[0]),W=[p.clone()];
     for(let j=1;j<=PA;j++)W.push(W[j-1].clone().addScaledVector(d,lar/PA)); // en recta, y luego cada punto se lleva a su altura
     const R=W.map(w=>{const x=[0,0.0016,-0.0016].map(k=>alto(celda(w.clone().addScaledVector(d,k))));return Math.max(...x);});if(R.some(x=>!x))continue;
     let h=-1;for(let j=PA;j>0&&h<0;j--){const q=celda(W[j]);if(q>=0)h=de[q];}if(h<0)continue;
@@ -126,7 +149,7 @@ function flequilloPelos(g,id){
     T.push([a,b,c,i,g2]);} // más tupido en el borde: ahí se veía el canto de la lámina
   if(!T.length)return;
   const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),lleno=peloLleno(),PA=3;
-  for(let m=0,M=null;m<B.hebras;m++){
+  for(let m=0,M=null,NH=Z.n||B.hebras;m<NH;m++){
     if(m%B.junta===0){ // mechones: las hebras vecinas se juntan en la punta y llegan casi al mismo largo
       const q=az()*S;let k=0,hi=ar.length-1;while(k<hi){const e=k+hi>>1;ar[e]<q?k=e+1:hi=e;}
       const [a,b,c,i]=T[k];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const n=v().fromBufferAttribute(N,i),d=v().fromBufferAttribute(H,i);if(T[k][4])d.copy(T[k][4]);else{if(d.y>0)d.negate();d.y-=0.5;}d.addScaledVector(n,-d.dot(n)).normalize().applyAxisAngle(n,(az()-0.5)*0.4);
