@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 220 KB, 1781 líneas
+## js/config.js — 221 KB, 1782 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -39,7 +39,7 @@ _por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodill
 ## js/config-gente.js — 4 KB, 74 líneas
 _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que no salen aquí, con la de siempre_
 
-## js/config-vecinos.js — 15 KB, 153 líneas
+## js/config-vecinos.js — 15 KB, 154 líneas
 _cama: cuál es la suya (sitios.cama) · edad: nino, adulto, mayor · fragil: cuánto más rápido le hace mal [hambr_
 
 ## js/config-charlas.js — 24 KB, 130 líneas
@@ -49,7 +49,7 @@ _r: m a los que se le puede hablar · lejos: m a los que se corta · letras y pi
 
 ## js/config-charlas-3.js — 14 KB, 67 líneas
 
-## js/config-charlas-entre.js — 8 KB, 59 líneas
+## js/config-charlas-entre.js — 10 KB, 77 líneas
 _las cartas_
 
 ## js/config-charlas-duelo.js — 9 KB, 42 líneas
@@ -67,7 +67,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 29 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 22 KB, 169 líneas
+## js/config-caras.js — 23 KB, 170 líneas
 _cae: a quién se le baja la vuelta del gorro para tapar el borde que asomaba debajo (m)_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -936,9 +936,9 @@ _muros, techo y cierres_
 
 ## js/mundo/metro-niveles.js — 4 KB, 49 líneas
 
-## js/mundo/metro-zonas.js — 22 KB, 203 líneas
+## js/mundo/metro-zonas.js — 21 KB, 199 líneas
 _piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado_
-`piso:9` `letrero:16` `cortina:28` `calco:35` `franja:37` `uso:44` `estar:58` `esclusa:65` `alijo:86` `comedor:98` `AMP:131` `mando:133` `enfermeria:141` `taller:154` `habitaciones:163` `vestidor:176` `ventilador:189`
+`piso:9` `letrero:16` `cortina:28` `calco:35` `franja:37` `uso:44` `estar:58` `esclusa:65` `alijo:86` `comedor:98` `AMP:127` `mando:129` `enfermeria:137` `taller:150` `habitaciones:159` `vestidor:172` `ventilador:185`
 
 ## js/mundo/metro-real.js — 59 KB, 670 líneas
 _---- cotas (y = cara superior del piso) ----_
@@ -1030,6 +1030,10 @@ _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de l
 _los puntos repetidos por las costuras de la foto cuentan como uno; la normal, por área_
 `orejasFinas:5` `linternaRedonda:32`
 
+## js/juego/pelo-jugables.js — 7 KB, 55 líneas
+_cola: false si esa figura no la lleva (trajes-figura.js)_
+`jugablePelos:15`
+
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
 `TRAMA:10` `tramaPide:11` `PIEL_TONO:18` `TRAMA_V:20` `TRAMA_CLASE:75` `TRAMA_MANO:80` `tramaPone:82`
@@ -1062,15 +1066,15 @@ _---- pose del esqueleto (ángulos suavizados) ----_
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
 `rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
 
-## js/juego/personajes-reposo.js — 16 KB, 154 líneas
+## js/juego/personajes-reposo.js — 16 KB, 157 líneas
 _postura base sin moverse: brazos sueltos, rodillas casi rectas y respiración_
-`REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_PALMA:32` `reposoPalma:33` `REP_CON:38` `reposoVive:40` `reposoMira:62` `reposoAgachado:69` `reposoAntes:85` `frenaParte:94` `frenaCae:99` `frenaVa:101` `frenaPie:106` `reposoPlanta:108` `pieReposo:125`
+`REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_PALMA:32` `reposoPalma:33` `REP_CON:38` `reposoVive:40` `reposoMira:62` `reposoAgachado:69` `reposoAntes:85` `frenaParte:95` `frenaCae:100` `frenaVa:102` `frenaPie:107` `reposoPlanta:109` `pieReposo:128`
 
 ## js/juego/primera-cuerpo.js — 7 KB, 81 líneas
 _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · capa: qué se mandó a la capa de la_
 `FPC_:10` `FPC:12` `FPC_QUITA:13` `fpCorta:15` `fpArma3:27` `fpCapas:36` `fpAntes:42` `fpDespues:50` `fpPlanta:67`
 
-## js/juego/personajes-parkour.js — 5 KB, 51 líneas
+## js/juego/personajes-parkour.js — 5 KB, 52 líneas
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `PKC_:6` `parkourAnda:8` `parkourRitmo:28` `parkourPose:30` `parkourSuelo:42`
 
@@ -1279,9 +1283,9 @@ _la llama la mochila al gastar algo (backpack.js, view.usado)_
 _cada cuadro, antes de la postura_
 `TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `manoHuesos:58` `tocaDedos:63` `tocaManos:77` `tocaPalma:99` `tocaCosa:104` `tocaForma:118` `_tocaMallas:126` `tocaBusca:139` `tocaAparato:154` `tocaApoya:168` `tocaPuerta:179` `TOCA:194` `tocaUso:195` `tocaOtroPuerta:197` `_tocaQuien:201`
 
-## js/juego/personajes-desliza.js — 10 KB, 105 líneas
+## js/juego/personajes-desliza.js — 11 KB, 119 líneas
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
-`DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:86` `ruedaMano:98`
+`DES_:7` `deslizaAnda:9` `deslizaPose:23` `deslizaEmpuja:38` `cuerpoBajo:42` `hombroRueda:50` `deslizaSuelo:51` `deslizaPisa:64` `deslizaCuelga:74` `deslizaMano:82` `voltereta:100` `ruedaMano:112`
 
 ## js/juego/personajes-escala.js — 33 KB, 301 líneas
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
@@ -1796,7 +1800,7 @@ _el cajón donde se enrolla y las dos guías_
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
 `GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:113` `jefeHiere:117` `empapa:120` `dobla:123` `latigo:144` `frente:149` `acusa:159` `secuela:164` `miembro:173` `duele:178` `encoge:183` `tres:193` `desgarra:201` `pose:209` `cara:219` `rebota:228` `renguea:230` `jefeDobla:238` `cede:257` `repone:266` `cediendo:267` `empuja:273` `flaquea:278` `vence:280` `endereza:285` `remata:288` `corteDe:298` `vivo:299` `suelta:305` `arranca:320` `mocho:328` `trozoHuesos:329` `muere:335` `mochoCaido:342` `pedazos:349` `trozoPaso:357` `upd:365`
 
-## js/juego/golpes-motor.js — 7 KB, 75 líneas
+## js/juego/golpes-motor.js — 9 KB, 89 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
 `GOLMOT:6`
 
@@ -2117,19 +2121,19 @@ _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
 `recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `recibeMesa:44` `updMesaCome:49` `recibeMiraCajon:58` `updVecinoEspera:62` `recibeSaludo:70` `recibeGesto:76`
 
-## js/juego/recibe-comida.js — 8 KB, 72 líneas
+## js/juego/recibe-comida.js — 9 KB, 75 líneas
 _para cuántos días alcanza lo que hay, con lo guardado en el alijo_
-`RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `comidaLuz:52` `updComida:59`
+`RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `comidaLuz:53` `updComida:62`
 
-## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
+## js/juego/vecinos-objetos.js — 16 KB, 142 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
-`VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `vobAlmohada:65` `VOB_BULTO:72` `VOB_TAPADO:74` `vobFrazada:76` `vobRopa:91` `vobCucharaEn:101` `vobPalo:102` `vobSuelta:104` `vobLejos:106` `vobVentilador:112` `vobElastico:116`
+`VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `mesaPuesta:66` `mesaSegun:81` `vobAlmohada:86` `VOB_BULTO:93` `VOB_TAPADO:95` `vobFrazada:97` `vobRopa:112` `vobCucharaEn:122` `vobPalo:123` `vobSuelta:125` `vobLejos:127` `vobVentilador:133` `vobElastico:137`
 
-## js/juego/vecinos-poses.js — 19 KB, 180 líneas
+## js/juego/vecinos-poses.js — 20 KB, 183 líneas
 _un punto respecto de su cadera sentada: fw adelante, r a la derecha, y sobre el piso (m)_
-`vpoMano:14` `vpoHerramienta:21` `vpoGesto:29` `vpoPiernas:46` `vpoCadera:53` `vpoAcuesta:55` `vpoMira:68` `vpoGracias:77` `VPO_HACE:82` `VPO_LUCHE:155` `vpoLuche:156` `vpoDespues:171`
+`vpoMano:14` `vpoHerramienta:21` `vpoGesto:29` `vpoPiernas:46` `vpoCadera:53` `vpoAcuesta:55` `vpoMira:68` `vpoGracias:77` `VPO_HACE:85` `VPO_LUCHE:158` `vpoLuche:159` `vpoDespues:174`
 
-## js/juego/vecinos-falta.js — 9 KB, 102 líneas
+## js/juego/vecinos-falta.js — 10 KB, 102 líneas
 _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó derecha_
 `VEF_:5` `vefArma:8` `vefCosas:24` `vefVentilador:35` `vefSiente:44` `vefTronco:55` `VEF_LIBRE:59` `vefCara:61` `vefGuata:72` `vefDice:79` `vecinoDe:92` `vecinosInstalar:95` `vecinosSuceso:101`
 
@@ -2141,9 +2145,9 @@ _¿alguien vería el cambio? Cerca y dentro del cuadro_
 _en todo momento, estés donde estés_
 `VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecDeja:23` `vecPlanta:28` `vecRumbo:29` `vecEstorbos:31` `vecAnda:37` `vecTurno:54` `vecGira:65` `vecOjos:67` `vecOye:82` `vecPaso1:86` `vecinosMueve:107` `vecDibuja:132`
 
-## js/juego/charlas.js — 6 KB, 67 líneas
+## js/juego/charlas.js — 6 KB, 69 líneas
 _lo que está pasando, para las condiciones. id: la persona que habla, o "" si es entre varios_
-`CHA_:7` `chaPasa:12` `chaVale:24` `CHA_NOM:31` `chaVivo:32` `chaElige:39` `chaAnota:45` `chaToca:47` `chaTemaDicho:58` `chaEntre:61`
+`CHA_:7` `chaPasa:12` `chaVale:25` `CHA_NOM:32` `chaVivo:33` `chaElige:40` `chaAnota:46` `chaToca:48` `chaTemaDicho:59` `chaEntre:62`
 
 ## js/juego/recibe-pm01.js — 15 KB, 177 líneas
 _g: la repisa con lo suyo · cola: lo que falta decir, [s de pausa, quién, qué] o [s, función] · lleg y cred: lo_

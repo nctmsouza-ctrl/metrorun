@@ -26,7 +26,7 @@ function figuraArma(voc,n){
   const G=_figuraMalla(g,M,C,{}),Q=_figuraMalla(p,M,C,T),tipo=h=>T[h]??contexturaTipo(h);
   if(C.pelo==="saca"){const con=_trajeConHueso(G,["hair"]);_figuraFiltra(G,(i,j,k)=>con(i)&&con(j)&&con(k));}
   Q.userData.extras={...x,cuerpo:G.userData.cuerpo,cuelgan:(x.cuelgan||[]).map(q=>({...q,x:q.x.map(k=>_figuraPunto(k,tipo(q.p),M,C))})),...(x.espalda?{espalda:{...x.espalda,p:_figuraPunto(x.espalda.p,tipo(x.espalda.h),M,C)}}:{})};
-  TRAJE.geo[c]=G;TRAJE.piezas[c]=Q;
+  return jugablePelos(G,voc,C.pelo!=="saca").then(()=>{TRAJE.geo[c]=G;TRAJE.piezas[c]=Q;});
 }
 /* ---- la cola de pelo ---- la de la atleta, tomada de su modelo: cuelga del hueso del pelo, bajo el casco */
 let _figCola=null;

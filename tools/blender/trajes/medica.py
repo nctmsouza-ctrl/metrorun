@@ -5,6 +5,7 @@
 # Coordenadas de Blender: x derecha, y frente, z arriba. Ángulos de las cáscaras: 0 = frente, pi/2 = lado de afuera, pi = atrás.
 from piezas import *
 import realce as R
+from formas import tirantes_bolso
 from piezas import _pano, _lim
 from taller import _miembro
 LADOS = (1, -1)
@@ -332,6 +333,7 @@ def medica(n):
     global CINTA
     CINTA = "#aeb3ab" if n == 4 else None; tanque(n)
     for sd in LADOS: manga_tunica(sd, n)
+    if n < 4: tirantes_bolso(GR, x=0.1, gira=-0.18, cinta=1.035)   # el bolso y el tanque cuelgan de los hombros; en el 4 los tapa la capa
     if n == 1:   # Paramédica (traje inicial): liviana, todo a mano
         estetoscopio(); brazal(2); bolsillos(); tijeras(); botiquin_muslo(1)
         for sd in LADOS: rodillera(sd, GR, GR, blanda=True)
