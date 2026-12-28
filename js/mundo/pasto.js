@@ -37,8 +37,8 @@ const PASTO_MAX=900;
 function pastoMalla(){const g0=pastoGeo(),g=new THREE.BufferGeometry();for(const n in g0.attributes)g.setAttribute(n,g0.attributes[n]);g.setIndex(g0.index);g.setAttribute("aCel",new THREE.InstancedBufferAttribute(new Float32Array(PASTO_MAX*2),2));
   const o=new THREE.InstancedMesh(g,pastoMaterial(),PASTO_MAX);o.setColorAt(0,new THREE.Color(1,1,1));o.receiveShadow=true;o.castShadow=false;o.name="pasto";o.matrixAutoUpdate=false;o.boundingSphere=new THREE.Sphere();scene.add(o);return o;}
 const _pq=[0,0,0];
-function pastoPlanta(i,j,o){const C=CONFIG.mundo.pasto,L=C.cuadro,k=pastoK(i,j),T=PASTO.T.get(k),S=PASTO.P.get(k)||[],R=aRand(Math.abs(i*7919+j*104729)%2147483647),n=Math.min(PASTO_MAX,Math.round(L*L/C.cada)),M=o.instanceMatrix.array,K=o.instanceColor.array,A=o.geometry.attributes.aCel.array;let q=0,y0=1e9,y1=-1e9;
-  for(let a=0;a<n;a++){const x=(i+R())*L,z=(j+R())*L,g=R()*6.283,e=R(),f=R(),r=R();let y=null,ti=false;for(const t of T)if((y=pastoEn(t,x,z,_pq))!==null){ti=t[5];break;}if(y===null)continue;
+function pastoPlanta(i,j,o){const C=CONFIG.mundo.pasto,L=C.cuadro,k=pastoK(i,j),T=PASTO.T.get(k),S=PASTO.P.get(k)||[],R=aRand(Math.abs(i*7919+j*104729)%2147483647),n=Math.min(PASTO_MAX,Math.round(L*L/C.cada)),M=o.instanceMatrix.array,K=o.instanceColor.array,A=o.geometry.attributes.aCel.array,X=CAIDO_SOBRE.filter(c=>Math.abs(c[0]-(i+0.5)*L)<L&&Math.abs(c[1]-(j+0.5)*L)<L);let q=0,y0=1e9,y1=-1e9;
+  for(let a=0;a<n;a++){const x=(i+R())*L,z=(j+R())*L,g=R()*6.283,e=R(),f=R(),r=R();let y=null,ti=false;for(const t of T)if((y=pastoEn(t,x,z,_pq))!==null){ti=t[5];break;}if(y===null||X.length&&caidoTapa(x,z,X))continue;
     // ralo a manchones, como el color del suelo
     const v=0.5+0.5*Math.sin(x*0.31+Math.sin(z*0.23)*2.1)*Math.cos(z*0.27+Math.sin(x*0.19)*1.7);if(f>(ti?0.75*(v-0.42):0.72+0.4*v))continue; // en patios y sitios de tierra, solo manchones secos
     if(ti){const l=(_pq[0]+_pq[1]+_pq[2])/3;_pq[0]=l*1.1;_pq[1]=l;_pq[2]=l*0.75;}

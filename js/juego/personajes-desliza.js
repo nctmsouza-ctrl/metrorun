@@ -80,9 +80,11 @@ function deslizaMano(s,K){
 /* ---- voltereta ---- */
 const _volK=s=>1-Math.max(0,s.flipT)/(s.flipDur||0.55);
 // cuánto lleva girado (0 a 1): más rápido recogido que estirado, como gira un cuerpo de verdad
-const vueltaVa=s=>{const k=_volK(s);return lerp(k,suave(k),s.onGround?0.35:0.6);};
+// rodar al caer de alto (fisica.js: 0,5 s), no desde una barrida: primero las piernas reciben el golpe y recién ahí el cuerpo se va de cabeza
+const _cayo=s=>s.flipDur<=0.5&&s.flipAxis===0&&s.flipDir>0;
+const vueltaVa=s=>{const k=_volK(s);return lerp(k,suave(k),s.onGround?_cayo(s)?DES_.voltea.llega.gira:0.35:0.6);};
 function voltereta(s,TJ){
-  const k=_volK(s),V=DES_.voltea,p=s.onGround,o=p?Math.max(0.55,suave(k/0.15))*(1-suave((k-0.72)/0.28)*0.55):suave(k/0.3)*(1-suave((k-0.62)/0.34)),e=1-o,atras=s.flipDir<0?1:0,sale=k>0.5?1:0; // o: qué tan hecho un ovillo
+  const k=_volK(s),V=DES_.voltea,p=s.onGround,o=p?Math.max(_cayo(s)?V.llega.ovillo:0.55,suave(k/(_cayo(s)?V.llega.junta:0.15)))*(1-suave((k-0.72)/0.28)*0.55):suave(k/0.3)*(1-suave((k-0.62)/0.34)),e=1-o,atras=s.flipDir<0?1:0,sale=k>0.5?1:0; // o: qué tan hecho un ovillo
   const m=(a,b)=>lerp(a,b,o),f=p&&!atras,O=f?V.piso.ovillo:V.ovillo,Z=f?V.piso.cae:V.cae; // en el piso las piernas van desparejas: sale pisando con una y empujando con la otra
   TJ.thLX=m(sale?Z[0]:V.parte[0],O[0]);TJ.thRX=m(sale?Z[1]:V.parte[1],O[1]);TJ.knL=m(sale?Z[2]:V.parte[2],O[2]);TJ.knR=m(sale?Z[3]:V.parte[3],O[3]);
   TJ.anL=TJ.anR=m(sale?0.12:-0.7,0.3);TJ.thLZ=-0.05-0.06*e;TJ.thRZ=0.05+0.06*e;
@@ -94,7 +96,7 @@ function voltereta(s,TJ){
 // al entrar a rodar la izquierda suelta el arma y busca el suelo; se queda ahí mientras el cuerpo le pasa por encima, y vuelve al arma
 const _ruW=new THREE.Vector3(),_ruF=new THREE.Vector3(),_ruM=new THREE.Quaternion();
 function ruedaMano(s,K){
-  const k=s.flipT>0&&s.onGround&&s.flipAxis===0&&s.flipDir>0?_volK(s):1,R=DES_.voltea.piso,M=R.mano;if(k>=M[2]||K===CUERPO&&FPC.on||K.bulto){K.ruM=null;return;}
+  const k=s.flipT>0&&s.onGround&&s.flipAxis===0&&s.flipDir>0?_volK(s):1,R=DES_.voltea.piso,M=_cayo(s)?DES_.voltea.llega.mano:R.mano;if(k>=M[2]||K===CUERPO&&FPC.on||K.bulto){K.ruM=null;return;}
   const P=K.player.position,v=Math.hypot(s.vx,s.vz),a=K.player.rotation.y,fx=v>1?s.vx/v:-Math.sin(a),fz=v>1?s.vz/v:-Math.cos(a),e=K.alto||1,H=K.ruM||(K.ruM={x:0,z:0,ya:false});if(H.no)return; // no: se estaba parando y rodó (alzaAnda); ya viene del suelo y la mano saltaría
   if(!H.ya){H.x=P.x+(fx*R.va[0]+fz*R.va[1])*e;H.z=P.z+(fz*R.va[0]-fx*R.va[1])*e;H.ya=k>=M[0];}
   K.player.updateMatrixWorld(true);_ruW.set(H.x,P.y+TIR_.muneca+0.16*(1-suave(k/M[0])),H.z);const d=_ruW.distanceTo(K.armL.sh.getWorldPosition(_ruF))/e,w=suave(k/M[0]*1.5)*(1-suave((k-M[1])/(M[2]-M[1])))*(1-suave((d-0.75)/0.2));

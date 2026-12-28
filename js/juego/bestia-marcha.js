@@ -26,7 +26,7 @@ class Bestia{
     this.C=new V(...D.centro);this.R={};for(const k in D.res)this.R[k]=new Resorte(...D.res[k]);this.imp=[];
     const q=this.q=[];for(let i=0;i<14;i++)q.push(new Q());const v=this.u=[];for(let i=0;i<22;i++)v.push(new V());this.m=new T.Matrix4();this.e=new T.Euler();
     this.pat=D.patas.map((p,i)=>this._pata(p,i));this.cad=(o.ciega?[]:D.cadenas||[]).map(c=>this._cadena(c));this.cue=(D.cuello||[]).map(n=>this.N[n]);
-    this.post={};this.base=null;this.sueno=false;this.hon=0;this.brio=1;this.br=1;this.lleva={lado:0,lar:0,tuerce:0,rol:0,baja:0};this.gestoA=null;this.gT=0;this.resto=0;this.primero=true;this.pose={};this._cuadro(0.0001,{});if(!this.ciega){this._cadenas(0,true);this._escribe();}
+    this.post={};this.base=null;this.tiro=null;this.sueno=false;this.hon=0;this.brio=1;this.br=1;this.lleva={lado:0,lar:0,tuerce:0,rol:0,baja:0};this.gestoA=null;this.gT=0;this.resto=0;this.primero=true;this.pose={};this._cuadro(0.0001,{});if(!this.ciega){this._cadenas(0,true);this._escribe();}
   }
   _r(n){return this.H[this.N[n]];}
   _pata(p,i){
@@ -132,17 +132,17 @@ class Bestia{
     const c=Math.cos(this.rumbo),s=Math.sin(this.rumbo);let sx=0,sz=0,sc=0,sy=0,yD=0,yT=0,nD=0,nT=0;const L={};
     for(const P of this.pat){const dx=P.pos.x-this.x,dz=P.pos.z-this.z,X=dx*c-dz*s,Z=dx*s+dz*c,w=P.car+.02;P.X=X;P.Z=Z;sx+=(X-P.an.x)*w;sz+=(Z-P.nz)*w;sy+=(P.aire?lerp(P.de.y,P.a_.y,P.s_):P.pos.y)*1;sc+=w;const y=P.aire?lerp(P.de.y,P.a_.y,su2(P.s_)):P.pos.y;if(P.del){yD+=y;nD++;}else{yT+=y;nT++;}L[(P.del?"D":"T")+(P.s>0?"R":"L")]=P;}
     let cx=0,cz=0,cw=0;for(const P of this.pat){cx+=P.an.x*P.car;cz+=P.an.z*P.car;cw+=P.car;}cx/=cw||1;cz/=cw||1;const nq=this.pat.length;
-    const vi=1-k,ru=(a,b)=>Math.sin(t*a+b)*.6+Math.sin(t*a*1.73+b*2.1)*.4,Q=D.quieta;
-    const lado=R.lado.a(sx/sc*S.sigue+cx*S.carga+ru(.23,1)*Q.lado*vi+gg("lado"),dt),lar=R.lar.a(sz/sc*S.sigue*.6+cz*S.carga*.6+gg("lar"),dt);
+    const vi=1-k,ru=(a,b)=>Math.sin(t*a+b)*.6+Math.sin(t*a*1.73+b*2.1)*.4,Q=D.quieta,ti=k=>this.tiro?this.tiro[k]||0:0; // tiro: tirón de un balazo, sin pasar por los resortes: con ellos el golpe tardaba 10 cuadros en verse
+    const lado=R.lado.a(sx/sc*S.sigue+cx*S.carga+ru(.23,1)*Q.lado*vi+gg("lado"),dt)+ti("lado"),lar=R.lar.a(sz/sc*S.sigue*.6+cz*S.carga*.6+gg("lar"),dt)+ti("lar");
     const gy=R.suelo.a(sy/nq,dt),dD=L.DR&&L.DL?(L.DR.Z-L.DL.Z)-(L.DR.an.z-L.DL.an.z):0,dT=(L.TR.Z-L.TL.Z)-(L.TR.an.z-L.TL.an.z),aD=2*L.DR.an.x,aT=2*L.TR.an.x;
     const yaD=R.yaD.a(-Math.atan2(dD,aD)*S.gira,dt),yaT=R.yaT.a(-Math.atan2(dT,aT)*S.gira,dt),roD=R.roD.a((L.DL.car-L.DR.car)*S.rola*GR,dt),roT=R.roT.a((L.TL.car-L.TR.car)*S.rola*GR,dt); // lado sin apoyo: cae
-    const pi=R.pit.a(Math.atan2(yD/nD-yT/nT,D.largo)*.85+gg("pit")*GR+ru(.19,3)*.4*GR*vi,dt),ro=R.rol.a(-this.w*S.inclina+gg("rol")*GR,dt),res=Math.sin(t*2*PI/Q.aire+Math.sin(t*.31)*.6);this.res=res;const ho=this.hon+=((this.sueno?1:0)-this.hon)*(1-Math.exp(-dt*.7)); // ho: dormida respira mucho más hondo
+    const pi=R.pit.a(Math.atan2(yD/nD-yT/nT,D.largo)*.85+gg("pit")*GR+ru(.19,3)*.4*GR*vi,dt)+ti("pit")*GR,ro=R.rol.a(-this.w*S.inclina+gg("rol")*GR,dt)+ti("rol")*GR,res=Math.sin(t*2*PI/Q.aire+Math.sin(t*.31)*.6);this.res=res;const ho=this.hon+=((this.sueno?1:0)-this.hon)*(1-Math.exp(-dt*.7)); // ho: dormida respira mucho más hondo
     let hi=-1e9,lo=1e9;for(const P of this.pat){const Y=P.aire?P.a_.y:P.pos.y;hi=Math.max(hi,Y);lo=Math.min(lo,Y);}const des=(hi-lo)*S.terreno; // suelo disparejo: se agacha para alcanzar
-    const bob=-S.bote*Math.cos(this.fase*4*PI+S.boteF)*k*(this.anda?1:0),y=R.y.a(-S.agacha*k-des-(gg("agacha"))+bob+res*Q.sube*(1+ho*1.5),dt);
+    const bob=-S.bote*Math.cos(this.fase*4*PI+S.boteF)*k*(this.anda?1:0),y=R.y.a(-S.agacha*k-des-(gg("agacha"))+bob+res*Q.sube*(1+ho*1.5),dt)-ti("agacha");
     const F=this.H,ra=F[0];ra.P.set(this.x,gy,this.z);ra.Q.setFromAxisAngle(u[0].set(0,1,0),this.rumbo);
     const qb=q[0].setFromEuler(this.e.set(pi,0,ro,"YXZ")).premultiply(ra.Q);u[2].set(lado,y-this.baja_()-Lv.baja,lar).applyQuaternion(ra.Q);this.cen=this.cen||new V();this.cen.set(this.x+u[2].x,gy+this.C.y+u[2].y,this.z+u[2].z);
     // cadera y pecho giran al revés, el lomo reparte
-    const ca=F[this.N.cadera],qa=q[1].setFromEuler(this.e.set(0,yaT*.8,roT,"YXZ")),qp=q[2].setFromEuler(this.e.set(gg("pecho")*GR+res*Q.pecho*(1+ho*1.6)*GR,yaD*.7+gg("tuerce")*GR,roD,"YXZ"));
+    const ca=F[this.N.cadera],qa=q[1].setFromEuler(this.e.set(0,yaT*.8,roT,"YXZ")),qp=q[2].setFromEuler(this.e.set(gg("pecho")*GR+res*Q.pecho*(1+ho*1.6)*GR,yaD*.7+(gg("tuerce")+ti("tuerce"))*GR,roD,"YXZ"));
     const ql=q[3].copy(qa).slerp(qp,.5);qa.premultiply(qb);qp.premultiply(qb);ql.premultiply(qb);
     ca.Q.copy(qa);ca.P.copy(ca.r).sub(this.C);ca.P.applyQuaternion(qb).add(this.cen);this._pon("lomo",ql);this._pon("pecho",qp);
     for(const e of D.omo||[]){const P=this.pat.find(p=>p.k===e.pata),fz=(P.Z-P.nz)/P.L;this._pon(e.h,q[4].setFromEuler(this.e.set(-fz*e.k,0,P.s*(1-P.car)*e.sube*GR,"YXZ")).premultiply(qp));}
@@ -192,7 +192,7 @@ class Bestia{
     const D=this.D,C=D.cabeza,R=this.R,u=this.u,q=this.q,n=this.cue.length;let ya=ru(C.vel||.17,5)*C.vaga*vi*GR,pi=ru(.21,2)*C.vaga*.35*vi*GR;const cab=this.H[this.N.cabeza];
     if(m.mira&&cab.P.lengthSq()>0){u[14].set(m.mira.x,m.mira.y,m.mira.z).sub(cab.P);const r=Math.atan2(-u[14].x,-u[14].z),d=vuelta(r-this.rumbo);const su=sat((2.6-Math.abs(d))/.6);ya=Math.max(-C.maxY,Math.min(C.maxY,d))*su+ya*.25;pi=Math.max(-C.maxP,Math.min(C.maxP,Math.atan2(u[14].y,Math.hypot(u[14].x,u[14].z))-C.base*GR))*su+pi*.3;}
     ya+=this.w*C.antes; // mira hacia donde va a doblar
-    ya=R.cabY.a(ya+gg("cabY")*GR,dt);pi=R.cabP.a(pi+gg("cabP")*GR,dt);let gol=R.cabX.a(0,dt);{const L=(C.golpe||1.2)*(1-(C.golpeAbierta||0)*sat(R.boca.x));gol=L*Math.tanh(gol/L);}const cu=R.cue.a(gg("cuello")*GR+k*C.anda*GR+Math.cos(this.fase*4*PI+C.fase)*C.bote*GR*k,dt),ro=R.cabR.a((gg("cabR")+ru(.13,7)*C.ladea*vi)*GR,dt);
+    ya=R.cabY.a(ya+gg("cabY")*GR,dt);pi=R.cabP.a(pi+gg("cabP")*GR,dt);let gol=R.cabX.a(0,dt);{const L=(C.golpe||1.2)*(1-(C.golpeAbierta||0)*sat(R.boca.x));gol=L*Math.tanh(gol/L);}const cu=R.cue.a(gg("cuello")*GR+k*C.anda*GR+Math.cos(this.fase*4*PI+C.fase)*C.bote*GR*k,dt)+(this.tiro?this.tiro.cuello*GR:0),ro=R.cabR.a((gg("cabR")+ru(.13,7)*C.ladea*vi)*GR,dt)+(this.tiro?this.tiro.cabR*GR:0);
     let p=qp;for(let i=0;i<n;i++){const f=(i+1)/n,w=C.w[i];const r=q[4].setFromEuler(this.e.set(cu*C.c[i]-gol*.12,ya*w*.62,0,"YXZ"));const h=this._pon(this.cue[i],q[11].copy(p).multiply(r));p=h.Q;}
     // la cabeza se mantiene nivelada aunque el cuerpo se mueva
     const niv=q[4].setFromEuler(this.e.set(pi+gol*.35,this.rumbo+ya,ro,"YXZ"));q[12].copy(p).slerp(niv,C.nivel);

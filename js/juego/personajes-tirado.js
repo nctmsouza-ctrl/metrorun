@@ -124,7 +124,7 @@ function tirMiembros(s,hv,dt,K){
   if(c>0){if(g<1)tirArrastre(K,s,hv,dt,c*(1-suave((g-0.1)/0.5)));else K.caeH=null;if(g>0.3)tirEspalda(K,c*suave((g-0.3)/0.6));}else K.caeH=null;
   if(K.sube&&!K.rea){tirSujeta(K,tirSube(K)*libre);levToma(K,libre);}
   else if(K.reW>0.2&&K.caeW<0.2)tirReanima(K,suave((K.reW-0.2)/0.6)*libre);
-  if(!K.ragSal)tirFrena(K,dt);
+  if(!K.ragSal){tirFrena(K,dt);if(s.inmovil&&K.caeW>0.5)ragPiso(K);}
 }
 // nada da latigazos: cada hueso parte de donde quedó en el cuadro anterior. Al salir de la caída suelta la llama ragVuelve, ya con la mezcla hecha
 function tirFrena(K,dt){

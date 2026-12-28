@@ -139,7 +139,8 @@ function salidaMuestra(d){
   i.animate(subio?[{width:"55%",easing:"ease-in"},{width:"100%",offset:0.42},{width:"0%",offset:0.421,easing:"cubic-bezier(.2,.7,.2,1)"},{width:va}]:[{width:pc((prog.xp-d.xp-d.bono)/need(prog.lvl))},{width:va}],{duration:subio?1700:1300,delay:400,easing:subio?"linear":"cubic-bezier(.2,.7,.2,1)",fill:"backwards"});
   if(subio&&/^NIVEL/.test(toastEl.textContent))toastT=Math.min(toastT,0.1); // ya lo dice el cierre, en grande
   const prox=n("small","","prox"),cerca=falta/need(prog.lvl)<=VOL_.cierre.casi;prox.append(n(cerca?"mark":"span",(cerca?"Te faltan solo ":"A ")+falta+" XP para el nivel "+(prog.lvl+1)),n("span","+"+CJ_.vidaPorNivel+" de vida y golpeas más fuerte","da"));
-  TRIUNFO.replaceChildren(n("small","De vuelta en PM-01 · "+min+" min"+(subio?" · "+gana:"")),n("h2",subio?"Nivel "+prog.lvl:gana,subio?"nivel":""),via,...(subio?[n("strong","+"+CJ_.vidaPorNivel*(prog.lvl-d.lvl)+" de vida")]:[]),prox); // un solo premio en grande; el que sigue, más chico
+  const tr=tramoCierre(tabMis()); // la primera mitad de una misión larga: qué quedó hecho y qué queda para la otra salida (tramos.js)
+  TRIUNFO.replaceChildren(n("small","De vuelta en PM-01 · "+min+" min"+(subio?" · "+gana:"")),n("h2",subio?"Nivel "+prog.lvl:gana,subio?"nivel":""),via,...(tr?[n("strong",tr[0],"tramo"),n("small",tr[1])]:[]),...(subio?[n("strong","+"+CJ_.vidaPorNivel*(prog.lvl-d.lvl)+" de vida")]:[]),prox); // un solo premio en grande; el que sigue, más chico
   SAL.sube=subio?0:d.xp+d.bono;
   if(salTraje())TRIUNFO.append(n("small",salTraje()));
   if(d.trae.length)TRIUNFO.append(cosas(d.trae,"",salSirve));

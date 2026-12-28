@@ -38,7 +38,7 @@ class CorCuerpo{
   empuja(t){const R=this.R;R.iy.v-=(t.y||0);R.ip.v+=(t.pit||0);R.ir.v+=(t.lado||0);}
   mueve(dt,m){
     if(!(dt>0))return;this.t+=dt;const O=this.o,R=this.R,t=this.t,r=k=>R[k].a(O[k],dt),r0=(k)=>R[k].a(0,dt);
-    const pit=r("pit")+r0("ip"),sube=r("sube")+r0("iy"),ade=r("ade"),lado=r("lado"),rol=r("rol")+r0("ir"),tu=r("tuerce"),cue=r("cue"),cab=r("cab"),lad=r("ladea"),aro=[R.ax.a(O.aro[0],dt),R.az.a(O.aro[1],dt)],baja=r("baja");
+    const G=this.tiro,GP=Math.PI/180,pit=r("pit")+r0("ip")-(G?G.pit*GP:0),sube=r("sube")+r0("iy")-(G?G.agacha/40:0),ade=r("ade")-(G?G.lar/40:0),lado=r("lado")+(G?G.lado/40:0),rol=r("rol")+r0("ir")+(G?G.rol*GP:0),tu=r("tuerce")+(G?G.tuerce*GP:0),cue=r("cue")+(G?G.cuello*GP:0),cab=r("cab"),lad=r("ladea")+(G?G.cabR*GP:0),aro=[R.ax.a(O.aro[0],dt),R.az.a(O.aro[1],dt)],baja=r("baja");
     this.rumbo=this.ru+O.vu;const wr=giroCorto(this.rumbo-(this.ruA??this.rumbo))/dt;this.ruA=this.rumbo;
     const y0=this.suelo(this.x,this.z),fl=0.075+0.035*Math.sin(t*1.25)+sube,co=Math.cos(this.rumbo),si=Math.sin(this.rumbo),al=(x,y,z,o)=>o.set(x*co+z*si,y,-x*si+z*co);
     const ra=this.H[0],yaw=ra.Q.setFromAxisAngle(EY,this.rumbo);al(lado+0.02*Math.sin(t*0.9),y0,-ade,ra.P);ra.P.x+=this.x;ra.P.z+=this.z;
@@ -161,6 +161,8 @@ Object.assign(PES_POSE,{cortina(e,a,m){m.rap=10;m.e_=e;}});
 Object.assign(PES_FORMA,{cortina(a,m,h,c,e){
   const dt=-Math.log(1-Math.min(0.9,c))/10;let B=m.cue;if(!B||m.cueR!==m.R){B=m.cue=arma(e,m,CorCuerpo,1);m.cueR=m.R;}
   corPide_(e,a,m,B);if(m.golMo){const g=m.golMo,O=B.o,r=Math.PI/180;O.pit-=g.pit*r*1.6;O.rol+=g.rol*r*1.4;O.lado+=g.lado/40;O.ade-=g.lar/40;O.tuerce+=g.tuerce*r;O.cue+=g.cuello*r;O.ladea+=g.cabR*r;}
+  if(m.golTi&&a.acc==="anda"&&B.o.manos){const G=m.golTi,C=CONFIG.golpes.motor.tiro.velo,O=B.o; // el balazo le suelta las manos con que se cierra el velo
+    O.manos=O.manos.map((M,i)=>{const su=(i?-1:1)===G.s,q=Math.min(1,G.suelta*C.abre)*(su?1:0.65*G.gr);return M.map((v,j)=>lerp(v,C.mano[j]+(j===1?su?0.3:-0.2:0),q));});O.rap=C.rap;}
   if(m.gp>(m.gpA||0)+0.1)B.empuja({y:0.5*m.gp,pit:-1.6*m.gp,lado:1.2*(m.gl||0)*m.gp});m.gpA=m.gp;
   const mi=pesMiraA(e,e.prov>0?26:7);B.mira=mi?{x:mi.x,y:mi.y+1.5,z:mi.z}:null;if(dt>0){B.x=e.x;B.z=e.z;B.ru=e.g.rotation.y;B.mueve(dt);}
 }});
