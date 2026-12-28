@@ -4,7 +4,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const PARTN=520,POLVO=0,CHISPA=1,GOTA=2,SALPICA=3,parts=[];
-for(let i=0;i<PARTN;i++)parts.push({i,on:false,x:0,y:0,z:0,vx:0,vy:0,vz:0,life:0,max:1,g:14,tipo:0,tam:0.1});
+for(let i=0;i<PARTN;i++)parts.push({i,on:false,x:0,y:0,z:0,vx:0,vy:0,vz:0,life:0,max:1,luz:1,g:14,tipo:0,tam:0.1});
 let pIdx=0,pDirty=false,pMesh=null;const pLuz={value:new THREE.Color(1,1,1)};
 // qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, polvo o vapor
 const pTipos={};
@@ -45,7 +45,7 @@ function puff(x,y,z,n,col,spd,up,g,life,tipo){
   if(tipo===POLVO&&n>14)n=14+Math.round((n-14)*0.45); // las nubes llenan más que los pedazos de antes
   for(let i=0;i<n;i++){
     const p=parts[pIdx++%PARTN],a=Math.random()*6.283,s=spd*(0.4+Math.random()*0.8);
-    const ab=tipo===POLVO?Math.min(0.45,s*0.09):0;p.on=true;p.x=x+Math.cos(a)*ab;p.y=y+ab*0.8*Math.random();p.z=z+Math.sin(a)*ab;p.tipo=tipo;p.col=col;p.giro=Math.random()*6.283;p.vg=(Math.random()-0.5)*1.6;
+    const ab=tipo===POLVO?Math.min(0.45,s*0.09):0;p.on=true;p.luz=1;p.x=x+Math.cos(a)*ab;p.y=y+ab*0.8*Math.random();p.z=z+Math.sin(a)*ab;p.tipo=tipo;p.col=col;p.giro=Math.random()*6.283;p.vg=(Math.random()-0.5)*1.6;
     p.vx=Math.cos(a)*s;p.vz=Math.sin(a)*s;p.vy=up*(0.4+Math.random());p.g=(g==null?14:g)*(tipo===POLVO&&(g==null||g>0)?0.16:1);
     p.life=p.max=(life||0.35)*(0.8+Math.random()*0.5)*(tipo===POLVO?1.9:1);
     p.tam=(tipo===POLVO?0.13+Math.min(0.32,spd*0.045):tipo===CHISPA?0.011:0.02+Math.min(0.03,spd*0.004))*(0.7+Math.random()*0.6);
@@ -62,5 +62,5 @@ function updParts(dt){if(!pDirty||SIN_DIBUJO)return;let n=0;
     const fr=p.tipo===POLVO?Math.exp(-3.2*dt):1;p.vy-=p.g*dt;p.vx*=fr;p.vz*=fr;if(p.tipo===POLVO)p.vy*=Math.exp(-1.6*dt);
     p.x+=p.vx*dt;p.y=Math.max(p.y<0?-7:0.03,p.y+p.vy*dt);p.z+=p.vz*dt;p.giro+=p.vg*dt;
     const k=p.life/p.max,j=n*4,a=p.tipo===POLVO?0.5*k*Math.min(1,(1-k)*9+0.25):p.tipo===CHISPA?Math.min(0.99,k*1.8):p.tipo===SALPICA?Math.min(0.72,k*4):Math.min(0.96,k*3);_pH.setHex(p.col);
-    A[j]=p.x;A[j+1]=p.y;A[j+2]=p.z;A[j+3]=p.tam*(p.tipo===POLVO?1+2.6*(1-k*k):p.tipo===CHISPA?clamp((Math.hypot(p.x-c.x,p.y-c.y,p.z-c.z)-0.4)/1.6,0,1):1);V[j]=p.vx;V[j+1]=p.vy;V[j+2]=p.vz;V[j+3]=p.giro;C[j]=_pH.r;C[j+1]=_pH.g;C[j+2]=_pH.b;C[j+3]=p.tipo+a;n++;}
+    A[j]=p.x;A[j+1]=p.y;A[j+2]=p.z;A[j+3]=p.tam*(p.tipo===POLVO?1+2.6*(1-k*k):p.tipo===CHISPA?clamp((Math.hypot(p.x-c.x,p.y-c.y,p.z-c.z)-0.4)/1.6,0,1):1);V[j]=p.vx;V[j+1]=p.vy;V[j+2]=p.vz;V[j+3]=p.giro;C[j]=_pH.r*p.luz;C[j+1]=_pH.g*p.luz;C[j+2]=_pH.b*p.luz;C[j+3]=p.tipo+a;n++;}
   pMesh.geometry.instanceCount=n;pMesh.visible=n>0;for(const q of ["aPos","aVel","aCol"])G[q].needsUpdate=true;pDirty=n>0;}

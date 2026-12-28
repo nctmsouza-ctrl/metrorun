@@ -397,7 +397,8 @@ function updArmas(dt){
   AR.clava-=dt;AR.atras=AR.clava>0?AR.atras+dt:AR.atras*Math.exp(-14*dt); // el fierro se queda un instante en lo que golpeó; la cadencia no cambia
   if(AR.golpe>0){AR.golpe-=dt;if(AR.golpe<=0&&a.lanza)soltarLanzable(a);else if(AR.golpe<=0&&a.ranura==="cuerpo")golpeCae();}
   AR.golpeT=Math.max(0,AR.golpeT-dt);updGolpe(dt,a);
-  const ap=AR.apunta&&!AR.rec&&!st.sliding&&st.flipT<=0&&started&&!paused;
+  const cae=st.aimT>0&&!FP&&st.onGround&&st.flipDur<=0.5&&st.flipAxis===0&&st.flipDir>0; // cayó fuerte ya apuntando: no rueda (caeApuntando, personajes-desliza.js), así que no pierde la mira
+  const ap=AR.apunta&&!AR.rec&&!st.sliding&&(st.flipT<=0||cae)&&started&&!paused;
   AR.ap+=((ap?1:0)-AR.ap)*Math.min(1,11*dt);if(AR.ap<0.002)AR.ap=0;
   AR.mira=!!a.mira&&AR.ap>0.75; // con la mira telescópica se ve desde el ojo
   AR.disp=a.mun?dispersion(a):0;
