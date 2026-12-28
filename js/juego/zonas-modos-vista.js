@@ -50,7 +50,7 @@ function updModos(dt,t){
       else if(s.modo==="gira")p.q.s===ZMO_.gira.rumbos/2?tone(740,740,0.12,"sine",0.03):_noiseBurst(0.35,1800,"bandpass",0.8,0.045,1500);
     });
   }else if(frio){
-    wT(zmTit,zmFrase(D.nombre));wS(zmBarra,"width",pct(z.fr/D.fria.seg*100));wT(zmQue,"Frío");wT(zmVa,z.fr>0?"Quedan "+Math.ceil(z.fr)+" s":"Se entibió");wT(zmNota,z.fr>0?"Llega antes a la enfermería y rinde más":"Sirve igual, pero rinde menos");
+    wT(zmTit,zmFrase(D.nombre));wS(zmBarra,"width",pct(z.fr/D.fria.seg*100));wT(zmQue,"Frío");wT(zmVa,z.fr>0?"Quedan "+Math.ceil(z.fr)+" s":"Se entibió");wT(zmNota,tabRuta(st,{...tabPm(),lugar:"el refugio"},z.fr>0?"Llega antes de que se entibie":"Tibia sirve igual, pero rinde menos","Baja a la enfermería, por la boca del metro"));
   }
   // la radio de largo alcance: el parlante se ensucia más rápido mientras más cerca anda una
   if(D&&D.oye&&z.e===1&&z.j===misId(players[0])&&!st.pm&&(ZMV.radio-=dt)<0){
