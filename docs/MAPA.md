@@ -35,7 +35,7 @@ _por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodill
 ## js/config-gente.js — 4 KB, 74 líneas
 _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que no salen aquí, con la de siempre_
 
-## js/config-vecinos.js — 12 KB, 117 líneas
+## js/config-vecinos.js — 15 KB, 152 líneas
 _cama: cuál es la suya (sitios.cama) · edad: nino, adulto, mayor · fragil: cuánto más rápido le hace mal [hambr_
 
 ## js/config-charlas.js — 24 KB, 130 líneas
@@ -47,6 +47,8 @@ _r: m a los que se le puede hablar · lejos: m a los que se corta · letras y pi
 
 ## js/config-charlas-entre.js — 8 KB, 59 líneas
 _las cartas_
+
+## js/config-charlas-duelo.js — 9 KB, 42 líneas
 
 ## js/config-contextura.js — 5 KB, 66 líneas
 _runners_
@@ -1430,9 +1432,9 @@ _lo que hay al lado de lo que se defiende y no se mueve (junto: la antena, la bo
 _lo guardado con el alijo, sin nada que no valga_
 `ZUSO:7` `zonasUsoGuardado:10` `alijoEntra:15` `trenManda:25` `zonasReloj:30` `zonaDon:37` `descansa:40` `descansoPaso:42`
 
-## js/juego/vecinos.js — 9 KB, 126 líneas
-_en qué casilla se pone: la cama es la suya; en lo demás, una libre al azar_
-`VEC_:7` `vecNuevo:8` `vecElige:20` `vecSitio:40` `vecVive:46` `vecDia:62` `vecArregla:69` `vecReparte:79` `vecPaso:85` `vecTrae:110` `vecGuardado:115`
+## js/juego/vecinos.js — 11 KB, 141 líneas
+_los puestos libres junto a la cama de un muerto; primero, junto a quien quería_
+`VEC_:7` `vecNuevo:8` `vecJunto:23` `vecElige:31` `vecSitio:53` `vecVive:60` `vecDia:76` `vecArregla:84` `vecReparte:94` `vecPaso:100` `vecTrae:125` `vecGuardado:130`
 
 ## js/juego/vecinos-camino.js — 6 KB, 77 líneas
 _choques a la altura del cuerpo que tocan el punto, separándose r. Un colchón en el piso también cuenta: nadie _
@@ -1880,9 +1882,9 @@ _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_
 `pcUso:9` `pcCara:21` `pcUsoCaja:27` `pcPapel:36` `PC_IMP:42` `PEND_COSA:49` `pcFajo:138` `pcMesita:143` `pcRonda:145` `pcFotoEspejo:152` `pcCuna:154`
 
-## js/juego/pendientes-lugares.js — 36 KB, 205 líneas
+## js/juego/pendientes-lugares.js — 38 KB, 212 líneas
 _plato de loza visto desde arriba: el filo azul gastado, dos saltaduras y el polvo de meses en el fondo_
-`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `plAlmohada:72` `PL_MURO:84` `PEND_LUGAR:85` `pendLugarDe:201`
+`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `plAlmohada:72` `PL_MURO:84` `PEND_LUGAR:85` `pendLugarDe:208`
 
 ## js/juego/pendientes-oficios.js — 22 KB, 122 líneas
 _un palo entre dos puntos_
@@ -1908,9 +1910,9 @@ _un mueble de los del juego, o los hechos aquí_
 _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
 `PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
 
-## js/juego/encargos-cosas.js — 19 KB, 125 líneas
+## js/juego/encargos-cosas.js — 23 KB, 148 líneas
 _sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso_
-`ecSombra:10` `ecVacia:15` `ecCajita:23` `ecReguero:30` `ecCaja:36` `ecArchivador:43` `ecBidon:55` `ecSangre:86` `ecTablero:95`
+`ecSombra:10` `ecVacia:15` `ecCajita:23` `ecReguero:30` `ecCaja:36` `ecArchivador:53` `ecBidon:78` `ecSangre:109` `ecTablero:118`
 
 ## js/juego/encargos-lugares.js — 8 KB, 79 líneas
 _frazada tirada: w por l, con pliegues que corren hacia un lado y orillas que no son rectas. alto(u, v): cuánto_
@@ -1984,25 +1986,29 @@ _cajón de tablas con dos asas de cuerda, la base en el origen_
 _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 `TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `updMesa:29`
 
-## js/juego/vecinos-objetos.js — 12 KB, 114 líneas
+## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
-`VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `vobAlmohada:61` `VOB_BULTO:68` `vobFrazada:70` `vobRopa:84` `vobCucharaEn:94` `vobPalo:95` `vobSuelta:97` `vobLejos:99` `vobVentilador:105` `vobElastico:109`
+`VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `vobAlmohada:65` `VOB_BULTO:72` `VOB_TAPADO:74` `vobFrazada:76` `vobRopa:91` `vobCucharaEn:101` `vobPalo:102` `vobSuelta:104` `vobLejos:106` `vobVentilador:112` `vobElastico:116`
 
 ## js/juego/vecinos-poses.js — 18 KB, 174 líneas
 _un punto respecto de su cadera sentada: fw adelante, r a la derecha, y sobre el piso (m)_
 `vpoMano:14` `vpoHerramienta:21` `vpoGesto:29` `vpoPiernas:46` `vpoCadera:53` `vpoAcuesta:55` `vpoMira:68` `VPO_HACE:76` `VPO_LUCHE:149` `vpoLuche:150` `vpoDespues:165`
 
-## js/juego/vecinos-falta.js — 8 KB, 93 líneas
+## js/juego/vecinos-falta.js — 9 KB, 94 líneas
 _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó derecha_
-`VEF_:5` `vefArma:8` `vefCosas:24` `vefVentilador:35` `vefSiente:44` `vefTronco:54` `VEF_LIBRE:58` `vefCara:60` `vefDice:70` `vecinoDe:83` `vecinosInstalar:86` `vecinosSuceso:92`
+`VEF_:5` `vefArma:8` `vefCosas:24` `vefVentilador:35` `vefSiente:44` `vefTronco:55` `VEF_LIBRE:59` `vefCara:61` `vefDice:71` `vecinoDe:84` `vecinosInstalar:87` `vecinosSuceso:93`
 
-## js/juego/vecinos-vista.js — 10 KB, 135 líneas
+## js/juego/vecinos-duelo.js — 4 KB, 48 líneas
+_¿alguien vería el cambio? Cerca y dentro del cuadro_
+`VED_:5` `vedSeVe:7` `vedVela:11` `vedMueve:18` `vedDe:41` `vecinosAviso:42`
+
+## js/juego/vecinos-vista.js — 11 KB, 135 líneas
 _en todo momento, estés donde estés_
 `VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecPlanta:23` `vecRumbo:24` `vecEstorbos:26` `vecAnda:32` `vecTurno:49` `vecGira:60` `vecOjos:62` `vecOye:76` `vecPaso1:80` `vecinosMueve:101` `vecDibuja:125`
 
-## js/juego/charlas.js — 4 KB, 60 líneas
+## js/juego/charlas.js — 6 KB, 67 líneas
 _lo que está pasando, para las condiciones. id: la persona que habla, o "" si es entre varios_
-`CHA_:7` `chaPasa:12` `chaVale:24` `chaElige:33` `chaAnota:39` `chaToca:41` `chaTemaDicho:51` `chaEntre:54`
+`CHA_:7` `chaPasa:12` `chaVale:24` `CHA_NOM:31` `chaVivo:32` `chaElige:39` `chaAnota:45` `chaToca:47` `chaTemaDicho:58` `chaEntre:61`
 
 ## js/juego/recibe-pm01.js — 15 KB, 177 líneas
 _g: la repisa con lo suyo · cola: lo que falta decir, [s de pausa, quién, qué] o [s, función] · lleg y cred: lo_
@@ -2128,9 +2134,9 @@ _el cuero: secciones de talón a punta [x, medio ancho, alto]; la suela, la mism
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
 
-## js/juego/ciclo-red.js — 8 KB, 150 líneas
+## js/juego/ciclo-red.js — 8 KB, 151 líneas
 _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar_
-`CIC:5` `cicloVolver:11` `cicloAvisa:13` `cicloAdjuntar:14` `redEscena:19` `redCaidas:29` `cicloCerca:36` `curables:49` `reanimaA:56` `pasaA:64` `munPasa:75` `pasaSuceso:85` `cicloSuceso:101` `alijoPide:145` `alijoRed:149`
+`CIC:5` `cicloVolver:11` `cicloAvisa:13` `cicloAdjuntar:14` `redEscena:19` `redCaidas:29` `cicloCerca:36` `curables:49` `reanimaA:56` `pasaA:64` `munPasa:75` `pasaSuceso:85` `cicloSuceso:101` `alijoPide:146` `alijoRed:150`
 
 ## js/juego/duelo-vista.js — 4 KB, 66 líneas
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_

@@ -49,6 +49,11 @@ async function abrir(b, url, boton) {
     prueba('laCorreaSePagaUnaVez', w.alijo.stock.scrap === 1 && v.fan < 0.6, { fan: v.fan, scrap: w.alijo.stock.scrap });
     await hasta('tose en los dos', async () => { for (const p of [A, B]) await p.evaluate(() => { const o = VECV.o.moises; if (!o.tos) o.tf = Math.min(o.tf ?? 1, 0.2); else window._tosio = true; }); return (await Promise.all([A, B].map(p => p.evaluate(() => !!window._tosio)))).every(Boolean); }, 60000);
     prueba('tose', true, 1);
+    // muere alguien: los dos lo saben, su cama queda tapada con la vela prendida, y quien lo quería lo dice
+    v.g.moises.d[2] = 1.2; v.g.moises.d[0] = 1.2; v.ult = -99; v.foto = null; await hasta('muere', () => !!v.g.moises.muere, 30000);
+    for (const p of [A, B]) await p.evaluate(() => { cam.yaw += Math.PI; }); va(ja, [55, -6.85, -60]); va(jb, [55.5, -6.85, -60]);
+    await hasta('la cama tapada', async () => (await Promise.all([A, B].map(p => p.evaluate(() => VED.cama.moises === 'tapada' && VED.vela.moises.visible && !VECV.o.moises.K.player.visible)))).every(Boolean), 60000);
+    prueba('elDueloEnLosDos', (await Promise.all([A, B].map(p => p.evaluate(() => chaToca('isidora').tema?.[0])))).join() === 'd_moises,d_moises' && v.g.isidora.pena > 0, v.g.isidora.pena);
     // queda guardado en el PC de quien creó la partida
     const g = await A.evaluate(() => { cicloGuardar(); return { en: GS.load().ciclo.vec.g.eladio.en, n: Object.keys(redGuardado().vec.g).length }; });
     prueba('seGuarda', g.en === otro[0] && g.n === 10, g);
