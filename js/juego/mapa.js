@@ -101,6 +101,27 @@ const bmEl=$("bigmap"),bmCv=$("bm"),bmx=bmCv.getContext("2d");
 const MAPA_CALLES=[["AV. LOS PAJARITOS",3,-270,1],["AV. LOS PAJARITOS",3,215,1],["AV. 5 DE ABRIL",-300,10],["AV. 5 DE ABRIL",250,6],["AV. 5 DE ABRIL",580,-10],["CHACABUCO",-190,-167],
 ["CHACABUCO",100,-164],["MONUMENTO",-137,-280,1],["MANUEL RODRÍGUEZ",-236,-90,1],["HERMANOS CARRERA",-396,-90,1],["EL CARMEN",-530,80,1],["CARMEN LUISA CORREA",-215,135],["LA COLONIA",-190,232],
 ["ALBERTO LLONA",170,-80,1],["ESQUINA BLANCA",160,210,1],["PRIMERA TRANSVERSAL",410,-180,1]];
+// por dónde pasa la calle a lo largo de su eje: se la sigue desde su rótulo, de a 8 m, por los trazos de la planta. sur: corre de norte a sur
+function mapaSigue([,x,z,sur],hasta){
+  const e=sur?1:0,T=MAPA_TRAZOS||(MAPA_TRAZOS=[...MAIPU_REAL.calles.map(([w,P])=>[w,P,1]),...MAIPU_LEJOS.calles.map(([w,,P])=>[w/10,P,0.1])].filter(q=>q[0]>=5));
+  let a=sur?z:x,b=sur?x:z;const corta=a=>{let m=9,r=null;for(const [,P,k] of T)for(let i=0;i+3<P.length;i+=2){const p=P[i+e]*k,q=P[i+2+e]*k;if((p-a)*(q-a)>0||p===q)continue;const u=P[i+1-e]*k,v=P[i+3-e]*k;if(Math.abs(v-u)>Math.abs(q-p))continue;const y=u+(v-u)*(a-p)/(q-p),d=Math.abs(y-b);if(d<m){m=d;r=y;}}return r;};
+  const n=Math.ceil(Math.abs(hasta-a)/8),da=n?(hasta-a)/n:0;let r=corta(a);for(let i=0;i<n;i++){if(r!=null)b=r;a+=da;r=corta(a);}return r;
+}
+let MAPA_TRAZOS=null;
+// los nombres de las calles que cruzan un pedazo de mapa de w por h, donde no tapen lo marcado. X, Z: de metros a px · libre(x, z): px hasta lo marcado
+function mapaNombres(c,X,Z,S,w,h,px,libre){
+  const L=[],ya=new Set();c.save();c.font="600 "+px+"px 'Barlow Condensed',Bahnschrift,sans-serif";c.textAlign="center";c.lineJoin="round";c.lineWidth=3;c.strokeStyle="#000";c.fillStyle=MAPA.papel;
+  for(const q of MAPA_CALLES){
+    const sur=q[3],largo=sur?h:w,m=t=>c.measureText(t).width,t=[q[0],q[0].replace(/^AV\. (LOS )?/,"")].find(t=>m(t)<largo-10);if(!t||ya.has(q[0]))continue;
+    let mejor=null;for(const f of [0.5,0.25,0.75,0.1,0.9]){
+      const l=m(t)/2+5,a=l+(largo-2*l)*f,b=mapaSigue(q,((a-(sur?Z(0):X(0)))/S));if(b==null)continue;const x=sur?X(b):a,z=sur?a:Z(b);if((sur?x:z)<px*0.7||(sur?x:z)>(sur?w:h)-px*0.7)continue;
+      const d=Math.min(...[-1,-0.5,0,0.5,1].map(k=>libre(x+(sur?0:l*k),z+(sur?l*k:0))));if(d>px*1.6&&(!mejor||d>mejor[2]+12))mejor=[x,z,d];
+    }
+    if(!mejor||L.some(p=>Math.hypot(p[0]-mejor[0],p[1]-mejor[1])<m(t)/2+px))continue;ya.add(q[0]);L.push([...mejor.slice(0,2),t]);
+    c.save();c.translate(mejor[0],mejor[1]);if(sur)c.rotate(-Math.PI/2);c.strokeText(t,0,px*0.34);c.fillText(t,0,px*0.34);c.restore();
+  }
+  c.restore();return L;
+}
 function bmScale(){return Math.min(bmCv.width/(MAPA_R[1]-MAPA_R[0]+60),bmCv.height/(MAPA_R[3]-MAPA_R[2]+60))*BM.zoom;}
 function bmX(x){return bmCv.width/2+(x-BM.ox)*bmScale();}function bmZ(z){return bmCv.height/2+(z-BM.oz)*bmScale();}
 function drawBigMap(){if(!BM.on)return;

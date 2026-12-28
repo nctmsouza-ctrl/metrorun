@@ -235,7 +235,7 @@ function hudAire(total,costo,enBase){
   perdidaCae(a.muerto>0);if(!tirado)return;
   wT(caidoTit,a.muerto>0?"MORISTE":a.desmayo>0?"DESMAYADO SIN AIRE":"CAÍDO EN COMBATE");
   wT(caidoSeg,Math.ceil(a.muerto||a.desmayo||a.caido));
-  wT(caidoTx,a.muerto>0?red.duelo?"Ya viene la próxima ronda.":"Vuelves a PM-01"+(ciclo.bolsa?" con lo del bolsillo seguro":""):
+  wT(caidoTx,a.muerto>0?red.duelo?"Ya viene la próxima ronda.":(ciclo.bolsa?"Con lo del bolsillo seguro, vuelves":"Vuelves")+" a PM-01 en":
     enRed&&CIC.perro||players[0].can?.que===3&&players[0].can.a===players[0]?"El perro te está levantando…":
     a.levantar>0&&!enRed?"Levantándote… "+Math.ceil(CAIDA_.segundoAliento-a.levantar)+" s":
     enRed&&red.jugadores.length>1?(a.levantar>0?"Te están levantando…":"Un compañero te levanta si se acerca y mantiene E. Puedes arrastrarte."):

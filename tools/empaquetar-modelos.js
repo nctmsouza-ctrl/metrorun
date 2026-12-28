@@ -55,7 +55,7 @@ function avif(im, k, crf = CRF[k], clase = false) {
       '-color_range', 'pc', '-colorspace', 'smpte170m', '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', f]);
     fs.unlinkSync(t); if (r.status !== 0) { fs.rmSync(f, { force: true }); throw new Error('ffmpeg no pudo pasar una textura a AVIF: ' + (r.error ? r.error.message : r.stderr)); }
   }
-  const b = fs.readFileSync(f); return b.length < im.bytes.length ? { mime: 'image/avif', bytes: b } : im;
+  const b = fs.readFileSync(f); return clase || b.length < im.bytes.length ? { mime: 'image/avif', bytes: b } : im; // limpia, va aunque pese más: la original tiene los materiales mezclados
 }
 
 // afina: {tri, error, crf} alivia la copia empaquetada (el .glb no se toca): limpia lo que ningún triángulo usa de cada textura (modelos-relleno.js), le da otra calidad AVIF
