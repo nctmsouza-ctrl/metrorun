@@ -63,24 +63,30 @@ function genteHoras(v,id){
   const p=v.g[id],i=p.d.indexOf(vecDano(p)),f=i===0?1:i===2?clamp((0.6-v.aire)/0.6,0,1):0;if(f<=0.05)return 0;
   const h=24*Math.max((1-p.d[i])/(f*[VEC_.mal.hambre,VEC_.mal.sed,VEC_.mal.aire][i]*VEC_.gente[id].fragil[i]),v.ult+VEC_.entre-v.dia);return h<=VOL_.gente.horas?Math.max(1,Math.round(h)):0;
 }
-// v: los vecinos (VECV.v) · antes: gentePasa al salir · trae: conservas que vienen en la mochila. Devuelve {id: de quién es la cara, t, n, mal, que: lo que dirá quien te recibe}
-function genteDice(v,antes,trae=0,med=false){
-  if(!v)return null;const V=vecVivos(v),N=id=>VEC_.gente[id].nombre.split(" ")[0],G=VOL_.gente,peor=L=>L.sort((a,b)=>vecDano(v.g[b])-vecDano(v.g[a]))[0],dias=q=>{const d=Math.floor(q/Math.max(1,V.length));return d<1?"menos de un día":d===1?"un día":d+" días";};
+// v: los vecinos (VECV.v) · antes: gentePasa al salir · trae: conservas que vienen en la mochila · guarda: las que ya están en el alijo. Devuelve {id: de quién es la cara, t, n, mal, que: lo que dirá quien te recibe, come: [días de comida que hay, días que traes], si la noticia es de comida}
+function genteDice(v,antes,trae=0,med=false,guarda=0){
+  if(!v)return null;const V=vecVivos(v),hay=v.comida+guarda*VEC_.caja,come2=[hay/Math.max(1,V.length),trae*VEC_.caja/Math.max(1,V.length)],N=id=>VEC_.gente[id].nombre.split(" ")[0],G=VOL_.gente,peor=L=>L.sort((a,b)=>vecDano(v.g[b])-vecDano(v.g[a]))[0],dias=q=>{const d=Math.floor(q/Math.max(1,V.length));return d<1?"menos de un día":d===1?"un día":d+" días";};
   const m=antes&&vecMuertos(v).filter(id=>antes[id]<4).pop();if(m)return{id:m,t:"Murió "+N(m),n:G.muere,mal:2,que:"luto"};
   const come=trae?(trae>1?"Tus "+trae+" conservas son ":"Tu caja de conservas es ")+dias(trae*VEC_.caja)+" más de comida. Déjala en el alijo".replace("Déjala",trae>1?"Déjalas":"Déjala"):"";
-  const por=id=>{const c=vecCausa(v.g[id]);if(c==="hambre"&&come)return come;if({hambre:v.comida<V.length,sed:v.agua<1,aire:v.aire<0.6}[c])return G[c];return c==="aire"&&VEC_.gente[id].enfermo&&!v.g[id].sano&&!med?G.pulmones:med?G.cuidan:G.sana;}; // solo se culpa a lo que falta ahora
+  const por=id=>{const c=vecCausa(v.g[id]);if(c==="hambre"&&come)return come;if({hambre:hay<V.length,sed:v.agua<1,aire:v.aire<0.6}[c])return G[c];return c==="aire"&&VEC_.gente[id].enfermo&&!v.g[id].sano&&!med?G.pulmones:med?G.cuidan:G.sana;}; // solo se culpa a lo que falta ahora
   const g=peor(V.filter(id=>vecEtapa(v.g[id])>=3));const hs=g&&[G.hambre,G.aire].includes(por(g))&&genteHoras(v,g);if(g)return{id:g,t:N(g)+" está grave",n:hs?(por(g)===G.hambre?"Sin comida":"Con este aire")+(hs>1?" le quedan unas "+hs+" horas":" le queda una hora"):por(g),mal:2,que:"grave"};
   const e=antes&&peor(V.filter(id=>vecEtapa(v.g[id])>antes[id]));if(e)return{id:e,t:N(e)+" empeoró mientras no estabas",n:por(e),mal:1};
-  if(v.comida<V.length*G.pocos)return{id:v.g.norma.muere?V[0]:"norma",t:v.comida<1?"No queda comida":"Comida para "+dias(v.comida),n:come||G.hambre,mal:1,que:trae?"":"poca"};
+  if(hay<V.length*G.pocos)return{come:come2,id:v.g.norma.muere?V[0]:"norma",t:hay<1?"No queda comida":"Comida para "+dias(hay),n:come||G.hambre,mal:1,que:trae?"":"poca"};
   const s=antes&&V.find(id=>vecEtapa(v.g[id])<antes[id]);if(s)return{id:s,t:N(s)+" está mejor",n:come||G.mejor,mal:0,que:"mejor"};
+  if(trae)return{come:come2,id:v.g.norma.muere?V[0]:"norma",t:"Trajiste "+dias(trae*VEC_.caja)+" de comida",n:trae>1?"Déjalas en el alijo":"Déjala en el alijo",mal:0,que:""};
   const x=peor(V.filter(id=>vecEtapa(v.g[id])>=1));if(x)return{id:x,t:N(x)+(vecEtapa(v.g[x])>1?" sigue mal":" anda decaído".replace("decaído",G.ella.includes(x)?"decaída":"decaído")),n:por(x),mal:1};
-  return{id:V.includes("norma")?"norma":V[0],t:"Están todos bien",n:come||"Hay comida para "+dias(v.comida),mal:0};
+  return{come:come2,id:V.includes("norma")?"norma":V[0],t:"Están todos bien",n:"Hay comida para "+dias(hay),mal:0};
 }
 const genteLuto=()=>!!VECV.v&&!!ciclo.salida?.gente&&vecMuertos(VECV.v).some(id=>ciclo.salida.gente[id]<4);
-const genteAhora=()=>introActiva(INT.p)?null:genteDice(VECV.v,ciclo.salida?.gente,backpack.quantity("conservas"),oficioEsta("medica"));
+const genteAhora=()=>introActiva(INT.p)?null:genteDice(VECV.v,ciclo.salida?.gente,backpack.quantity("conservas"),oficioEsta("medica"),ciclo.alijo.stock.conservas||0);
+// la semana de comida: una marca por día, lo que hay y, en otro color, lo que traes. come: genteDice
+function genteSemana([hay,trae]){
+  const S=VOL_.gente.semana,a=Math.floor(hay),b=Math.floor(hay+trae),p=salEl("p","","semana");for(let i=0;i<S;i++)p.append(salEl("s","",i<a?"si":i<b?"trae":""));
+  p.append(salEl("span",b>=S?"Hay comida para la semana":S-b===1?"Falta 1 para la semana":"Faltan "+(S-b)+" para la semana"));return p;
+}
 function genteFila(){
   const q=genteAhora();if(!q||!q.id)return[];
-  const g=salEl("section","","gente"),c=salEl("i"),t=salEl("div");g.dataset.mal=q.mal;if(q.que)g.dataset.que=q.que;c.style.backgroundImage="url(img/retratos/vec-"+q.id+".webp)";t.append(salEl("strong",q.t),salEl("small",q.n));g.append(c,t);return[g];
+  const g=salEl("section","","gente"),c=salEl("i"),t=salEl("div");g.dataset.mal=q.mal;if(q.que)g.dataset.que=q.que;c.style.backgroundImage="url(img/retratos/vec-"+q.id+".webp)";t.append(salEl("strong",q.t),salEl("small",q.n));if(q.come)t.append(genteSemana(q.come));g.append(c,t);return[g];
 }
 
 /* ---- el cierre ---- s: con qué se salió (nuevaSalida) */
@@ -90,14 +96,19 @@ function salidaCierra(s){
   if(cuenta)rachaPone(Math.min(rachaTope(A),r+1),1);
   if(bono){if(enRed)misionPide("ciclo","bono",bono);else addXP(bono);} // en red lo suma el servidor y contesta "guarda": si lo sumara solo este navegador, el nivel de acá y el de allá se separan y al subir la vida se llena de mentira
   metaRevisa();
-  if(!cuenta){toast("DE VUELTA EN PM-01","#83ffd7");return;}
+  if(!cuenta){toast("DE VUELTA EN PM-01","#83ffd7");salidaCorta();return;}
   const d={lvl:salNivel(s.xp),seg:s.t,xp,bono,kg,r:prog.sal.r,sube:prog.sal.r>r,bajas:prog.kills-(s.k??prog.kills),pend:(A.pend||[]).length-(s.p??0),trae:salTrae(s.stock)};salidaMuestra(d);recibeLlega(d);
 }
+// una salida demasiado corta no tiene cierre; pero si alguien murió o está grave salen a buscarte igual, una vez por noticia
+function salidaCorta(){
+  const g=genteAhora();if(!["luto","grave"].includes(g?.que)||SAL.aviso===g.que+g.id)return;
+  SAL.luto=genteLuto();recibeLlega({lvl:prog.lvl,r:prog.sal.r,trae:[]});
+}
 const salVale=id=>CONFIG.inventario.valor[id]?.vale||(CONFIG.inventario.rareza[id]||0)*20,salOrden=(a,b)=>salVale(b[0])-salVale(a[0]); // [id, cuántos], lo mejor primero
-// lo mejor de lo que se trae y no se llevaba al salir
+// lo mejor de lo que se trae y no se llevaba al salir; primero la comida, que es de todos
 function salTrae(antes){
   if(!antes)return[];const M=new Map(antes);
-  return backpack.exportState().stock.map(([id,q])=>[id,q-(M.get(id)||0)]).filter(([id,q])=>q>0&&!CONFIG.municion[id]).sort(salOrden).slice(0,3);
+  return backpack.exportState().stock.map(([id,q])=>[id,q-(M.get(id)||0)]).filter(([id,q])=>q>0&&!CONFIG.municion[id]).sort((a,b)=>(b[0]==="conservas")-(a[0]==="conservas")||salOrden(a,b)).slice(0,3);
 }
 // para qué sirve lo traído: la meta más cercana que lo pide y cuánto se lleva de eso; si ninguna, lo que Nacho le hace al arma
 // la primera modificación que pide eso y que le sirve a un arma que llevas
