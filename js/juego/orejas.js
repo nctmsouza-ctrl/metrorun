@@ -1,5 +1,6 @@
 /* Metrorunners · js/juego/orejas.js — las orejas de MakeHuman tienen lados de medio centímetro: de cerca el borde se veía quebrado. Aquí cada canto se parte en dos y todo se acomoda a una superficie
-   curva (la regla de Loop). Solo geometría, en la malla de la cabeza ya armada. Medidas: CONFIG.caras.orejas. Script clásico; va después de cabeza.js. */
+   curva (la regla de Loop). Solo geometría, en la malla de la cabeza ya armada. Medidas: CONFIG.caras.orejas.
+   También la linterna de la frente (linternaRedonda), que se horneó de 16 lados. Script clásico; va después de cabeza.js. */
 "use strict";
 function orejasFinas(g){
   const u=g.userData.cabeza,B=CONFIG.caras.orejas;if(!u||!B)return;
@@ -26,4 +27,29 @@ function orejasFinas(g){
   // la oreja va al final de la lista: no es vidrio
   const I=[],ex=g.userData.extras;for(let t=0;t<J.length;t+=3)if(!en.has(t))I.push(J[t],J[t+1],J[t+2]);for(const s of S)I.push(...s);
   g.setIndex(new THREE.BufferAttribute(n1>65535?new Uint32Array(I):new Uint16Array(I),1));
+}
+/* linterna de la frente: el vidrio y su aro son de 16 lados. Se busca el vidrio por su forma y cada canto que da la vuelta se parte en dos sobre el círculo */
+function linternaRedonda(g){
+  const u=g.userData.cabeza;if(!u)return;
+  const A=g.attributes,n0=A.position.count,P=A.position.array,J=g.index.array,R=_trajePartes(g),M=new Map();
+  for(let t=0;t<J.length;t+=3){const i=J[t];if(i>=u.desde&&i<u.desde+CABEZA.d.nv||P[i*3+1]<1.44||P[i*3+2]>-0.08||Math.abs(P[i*3])>0.04)continue;const k=R(i);(M.get(k)||M.set(k,[]).get(k)).push(t);}
+  const caja=T=>{const b=[9,9,9,-9,-9,-9];for(const t of T)for(let k=0;k<3;k++)for(let e=0;e<3;e++){const x=P[J[t+k]*3+e];b[e]=Math.min(b[e],x);b[e+3]=Math.max(b[e+3],x);}return b;},v=i=>new THREE.Vector3().fromArray(P,i*3);
+  let O=null,ra=0;const L=[...M.values()].map(T=>({T,b:caja(T)}));
+  for(const {T,b} of L){const a=b[3]-b[0],h=b[4]-b[1],z=b[5]-b[2];if(T.length!==224||a<0.02||a>0.04||h<a*0.85||h>a*1.15||z>a*0.5||Math.abs(b[0]+b[3])>0.02)continue;O=new THREE.Vector3((b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2);ra=a/2;}
+  if(!O)return;
+  // hacia dónde mira: la normal media de la cara de adelante del vidrio
+  const lente=L.find(q=>Math.abs((q.b[0]+q.b[3])/2-O.x)<1e-6&&q.T.length===224),eje=new THREE.Vector3();for(const t of lente.T){const a=v(J[t]),n=v(J[t+1]).sub(a).cross(v(J[t+2]).sub(a));if(n.z<0)eje.add(n);}eje.normalize();
+  const ex=new THREE.Vector3(1,0,0).addScaledVector(eje,-eje.x).normalize(),ey=eje.clone().cross(ex),cil=i=>{const p=v(i).sub(O),x=p.dot(ex),y=p.dot(ey);return [Math.atan2(y,x),Math.hypot(x,y),p.dot(eje)];};
+  const en=new Set();for(const {T,b} of L)if(Math.abs((b[0]+b[3])/2-O.x)<0.002&&Math.abs((b[1]+b[4])/2-O.y)<0.004&&b[3]-b[0]<ra*3.2&&Math.abs((b[3]-b[0])/(b[4]-b[1])-1)<0.13)for(const t of T)en.add(t);
+  const X=[],nue=new Map(),N=A.normal,na=new THREE.Vector3(),medio=(a,b)=>{const k=a<b?a+"_"+b:b+"_"+a;let i=nue.get(k);if(i!==undefined)return i;const p=cil(a),q=cil(b);let d=q[0]-p[0];d-=Math.round(d/6.28319)*6.28319;
+    if(Math.min(p[1],q[1])<ra*0.2||Math.abs(d)<0.2||Math.abs(d)>0.8){nue.set(k,-1);return -1;}
+    const w=p[0]+d/2,r=(p[1]+q[1])/2,h=(p[2]+q[2])/2,n=new THREE.Vector3();for(const [i,s] of [[a,d/2],[b,-d/2]])n.add(na.fromBufferAttribute(N,i).applyAxisAngle(eje,s));
+    nue.set(k,i=n0+X.length);X.push({a,b,n:n.normalize(),p:O.clone().addScaledVector(ex,Math.cos(w)*r).addScaledVector(ey,Math.sin(w)*r).addScaledVector(eje,h)});return i;};
+  const I=[],c0=g.userData.extras.cristal;let cr=c0;for(let t=0;t<J.length;t+=3){const [a,b,c]=[J[t],J[t+1],J[t+2]];if(!en.has(t)){I.push(a,b,c);continue;}
+    let Q=[a];for(const [i,j] of [[a,b],[b,c],[c,a]]){const m=medio(i,j);if(m>=0)Q.push(m);if(j!==a)Q.push(j);}
+    const h=Math.max(0,Q.findIndex(i=>i>=n0));Q=[...Q.slice(h),...Q.slice(0,h)];for(let k=1;k<Q.length-1;k++)I.push(Q[0],Q[k],Q[k+1]);if(c0!=null&&t<c0)cr+=(Q.length-3)*3;}
+  if(!X.length)return;if(c0!=null)g.userData.extras={...g.userData.extras,cristal:cr};
+  for(const k in A){const a=A[k],z=a.itemSize,o=new a.array.constructor((n0+X.length)*z),sk=/^skin/.test(k);o.set(a.array);X.forEach((q,j)=>{for(let e=0;e<z;e++)o[(n0+j)*z+e]=sk?o[q.a*z+e]:(o[q.a*z+e]+o[q.b*z+e])/2;});g.setAttribute(k,new THREE.BufferAttribute(o,z,a.normalized));}
+  X.forEach((q,j)=>{g.attributes.position.setXYZ(n0+j,q.p.x,q.p.y,q.p.z);g.attributes.normal.setXYZ(n0+j,q.n.x,q.n.y,q.n.z);});
+  g.setIndex(new THREE.BufferAttribute(n0+X.length>65535?new Uint32Array(I):new Uint16Array(I),1));
 }
