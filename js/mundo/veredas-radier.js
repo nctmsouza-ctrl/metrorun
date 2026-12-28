@@ -2,7 +2,7 @@
    eran una explanada blanca y lisa. orPlano (maipu-oriente-base.js) le pasa aquí cada paño que va a ras de la vereda. No trae imágenes propias: usa la de los pastelones de cemento
    (PZ_HOR) y las trizaduras de la calzada. Solo dibujo. Script clásico. */
 "use strict";
-const RAD={n:0};
+const RAD={n:0,on:CONFIG.mundo.radier||typeof location!=="undefined"&&/[?&]radier\b/.test(location.search)};
 const RAD_GL=`float fw=length(fwidth(vrM));float g=vrN(vrM*.12+15.)*.55+vrN(vrM*.55+9.)*.3+vrN(vrM*2.3)*.15;
 diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vUv*.41+.23).rgb*diffuse*vColor.rgb,.4);diffuseColor.rgb*=mix(1.12,.62,smoothstep(.36,.7,g));
 // escobillado y arena, solo de cerca
@@ -20,13 +20,13 @@ diffuseColor.rgb*=1.-.5*max(sb,0.);diffuseColor.rgb*=1.-.74*gr*(1.-sf);
 float pz=vrN(vrM*.21+140.)*.55+vrN(vrM*.75+33.)*.3+vrN(vrM*2.7+9.)*.15+sf*.03+gr*.02,pl=smoothstep(.994,.9992,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
 vrAg=smoothstep(VR_AGUA,VR_AGUA+.03,pz)*pl;float hum=smoothstep(VR_AGUA-.12,VR_AGUA,pz)*pl;diffuseColor.rgb*=1.-.38*hum-.2*vrAg;
 vrMoja=hum*.4-.1*(1.-hum);vrInc=sf*(vec2(vrN(vrM*38.),vrN(vrM*38.+31.))-.5)*.5;`;
-function radMaterial(){ // lo llama pzMateriales, antes de que PZ_HOR reciba su propio desgaste
+function radMaterial(){if(!RAD.on)return; // lo llama pzMateriales, antes de que PZ_HOR reciba su propio desgaste
   const b=MATB.PZ_HOR,m=b.clone();MATB.VR_RAD=vrSombrea(m,{VR_M:PZ_ESC.VR_RAD.toFixed(2),VR_AGUA:CONFIG.mundo.reflejo.vereda.toFixed(3)},RAD_GL);
 }
 PZ_ESC.VR_RAD=3;
 // true si el paño quedó puesto aquí. P: sus cuatro puntas en el mundo; y: su alto; col: el tono que traía
 function radPano(P,y,col){
-  if(y<0.155||y>0.18)return false;const a=Math.hypot(P[1][0]-P[0][0],P[1][2]-P[0][2]),b=Math.hypot(P[3][0]-P[0][0],P[3][2]-P[0][2]);if(Math.min(a,b)<1.8)return false;if(SIN_DIBUJO)return true;
+  if(!RAD.on||y<0.155||y>0.18)return false;const a=Math.hypot(P[1][0]-P[0][0],P[1][2]-P[0][2]),b=Math.hypot(P[3][0]-P[0][0],P[3][2]-P[0][2]);if(Math.min(a,b)<1.8)return false;if(SIN_DIBUJO)return true;
   RAD.n++;const R=aRand((Math.abs(P[0][0]*31+P[0][2]*77)|0)+3),k=[col[0]*0.92,col[1]*0.9,col[2]*0.85],c=[(P[0][0]+P[2][0])/2,(P[0][2]+P[2][2])/2];
   // las esquinas comidas: cada punta se parte en dos o tres quiebres
   const Q=[];for(let i=0;i<4;i++){const o=P[i],p=P[(i+3)%4],n=P[(i+1)%4],lp=Math.hypot(p[0]-o[0],p[2]-o[2]),ln=Math.hypot(n[0]-o[0],n[2]-o[2]),r=R()<0.4?0.12+R()*0.4:0.02,s=r*(0.5+R()*0.8),A=[o[0]+(p[0]-o[0])/lp*r,o[2]+(p[2]-o[2])/lp*r],B=[o[0]+(n[0]-o[0])/ln*s,o[2]+(n[2]-o[2])/ln*s];
