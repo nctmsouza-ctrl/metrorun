@@ -30,6 +30,7 @@ function fusilCuelga(s,K,dt){
    La correa va con ella (K.fusilH). Va con el cuerpo ya puesto */
 const _fuW=new THREE.Vector3(),_fuB=new THREE.Vector3(),_fuL=new THREE.Vector3(),_fuV=new THREE.Vector3(),_fuT=new THREE.Quaternion(),_fuG=new THREE.Quaternion(),_fuM=new THREE.Matrix4();
 function armasPiso(K,rag,dt){
+  if(!rag&&recogePone(K)){const t=K.colgadas.cuerpo;if(t&&t.g.visible)fierroPiso(K,t.g,fierroLargo(t.id),K.caeY,K.caeW);return;}
   const y0=K.caeW>0?K.caeY:K.player.position.y,t=K.colgadas?.cuerpo,q=K.colgadas?.principal,ut=t&&t.g.visible&&accLugar(K,t.id),u=q&&q.g.visible&&accLugar(K,q.id);
   if(ut&&!ut.o){const yace=rag||K.tirado&&K.caeW>0;if(yace){t.g.position.copy(ut.p);t.g.quaternion.copy(ut.q);}fierroPiso(K,t.g,fierroLargo(t.id),y0,rag&&K.rag?suave((K.rag.t-0.3)/FIE_.pesa):K.boca?0:K.caeW);}
   if(!u||u.o||u.h!=="chest")return;

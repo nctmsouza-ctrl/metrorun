@@ -95,12 +95,13 @@ function ragHuesos(K,s,pos){
 }
 // la llama animarCuerpo antes de las posturas. Devuelve true mientras el cuerpo cae o yace suelto: entonces nadie más lo mueve
 function ragCuerpo(s,hv,dt,K,pos){
-  if(s.inmovil&&K.ayuda)K.ragArr=true; // lo dan vuelta para levantarlo (personajes-caido.js)
+  K.ayT=K.ayuda&&s.inmovil?(K.ayT||0)+dt:0;const toca=K.ayT>ACC_.reanima.vuelta.espera; // recién lo dan vuelta cuando el otro alcanza a llegar
+  if(s.inmovil&&toca)K.ragArr=true; // lo dan vuelta para levantarlo (personajes-caido.js)
   else if(!s.inmovil){K.ragArr=false;K.ragV=[s.vx,s.onGround?0:s.vy,s.vz];}
   else if(s.arrastra&&hv>0.2)K.ragArr=true; // empezó a arrastrarse: ya no está suelto hasta que muera o lo levanten
-  else if(!s.arrastra&&K.ragArr){K.ragArr=false;K.ragV=null;}
-  const R=K.rag,va=!!s.inmovil&&!K.ragArr&&RAG_.activo,lejos=R&&Math.hypot(pos.x-R.pos.x,pos.y-R.pos.y,pos.z-R.pos.z)>3;
-  if(R&&(!va||lejos)){K.tirado=!lejos;K.ragSal=lejos?null:Object.assign(cuerpoFoto(K),{y:K.hips.position.y,u:1,w:ragGrupos(K).map(g=>g.getWorldQuaternion(new THREE.Quaternion()))});K.rag=null;ragLimpia(K);K.caeU=lejos&&!s.inmovil?0:1;if(!lejos)K.hipY=K.ragSal.y;}
+  else if(!s.arrastra&&K.ragArr&&!K.ayuda){K.ragArr=false;K.ragV=null;}
+  if(K.rag&&s.inmovil)yaceMide(K);const R=K.rag,va=!!s.inmovil&&!K.ragArr&&RAG_.activo,lejos=R&&Math.hypot(pos.x-R.pos.x,pos.y-R.pos.y,pos.z-R.pos.z)>3;
+  if(R&&(!va||lejos)){K.tirado=!lejos;K.ragSal=lejos?null:Object.assign(cuerpoFoto(K),{y:K.hips.position.y,u:1,w:ragGrupos(K).map(g=>g.getWorldQuaternion(new THREE.Quaternion()))});K.rag=null;ragLimpia(K);if(toca&&!lejos)K.giraU=1; /* lo dan vuelta de una, desde como cayó: antes pasaba primero a boca abajo */ K.caeU=lejos&&!s.inmovil?0:1;if(!lejos)K.hipY=K.ragSal.y;}
   if(!va){if(K.ragSal)ragLimpia(K);return false;}
   if(!K.rag)ragEmpieza(s,K,pos);
   const r=K.rag;r.pos.x=pos.x;r.pos.y=pos.y;r.pos.z=pos.z;K.caeU=K.caeW=1;if(!K.sinArma){K.armaVa=ragArmaDe(K);armaDeja(K);}
@@ -126,9 +127,10 @@ function ragGira(K,S){
    f: rad que gira · u: 0 a 1, por dónde va */
 const RAG_TRONCO=17,_rgQ=Array.from({length:RAG_TRONCO},()=>new THREE.Quaternion()); // hasta las canillas; manos y pies siguen a su hueso
 function ragRueda(K,S,f,u){
-  const L=ragGrupos(K),gira=suave(clamp(u/0.9,0,1)),rueda=suave(clamp((u-0.06)/0.74,0,1)),P=K.hips.getWorldPosition(_rv[3]);K.player.updateMatrixWorld(true);
+  const L=ragGrupos(K),gira=suave(clamp(u/0.9,0,1)),rueda=suave(clamp((u-0.06)/0.74,0,1)),tarde=ACC_.reanima.vuelta.tarde,P=K.hips.getWorldPosition(_rv[3]);K.player.updateMatrixWorld(true);
   for(let i=0;i<RAG_TRONCO;i++){
     if(RAG_PUNTA.has(i))continue;
+    const rueda=suave(clamp((u-0.06-tarde[i])/0.74,0,1)); // peso muerto: la cabeza, los brazos y las piernas llegan después que la cadera
     const Q=L[i].getWorldQuaternion(_rgQ[i]),W=S.w[i],q=_rq[0].setFromAxisAngle(TIR_Y,-f).multiply(Q),a=_rv[0].set(0,-1,0).applyQuaternion(W),b=_rv[1].set(0,-1,0).applyQuaternion(q);
     const s=_rq[1].setFromUnitVectors(a,b),t=_rq[2].copy(s).multiply(W).invert().multiply(q);let g=2*Math.atan2(t.y,t.w);g=giroCorto(g);
     if(!S.lado)S.lado=g<0?-1:1;if(Math.abs(g)>2&&g*S.lado<0)g+=S.lado*2*Math.PI; // el lado lo elige la cadera y no cambia

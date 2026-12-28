@@ -7,7 +7,7 @@
 "use strict";
 const CABEZA={d:null,pide:null,pieles:{},espera:{},foto:[0.64,0.146,0.356,0.676],globo:[22,13]};
 const CABEZA_ARCO=0.05; // centro del arco de los dientes, hacia adelante (m)
-const CABEZA_BAJA={3:0.0055,4:-0.0012,5:0.003}; // cuánto bajan (m) los dientes de arriba, los de abajo (suben) y la lengua, para que se vean al hablar
+const CABEZA_BAJA={3:0.0055,4:-0.0028,5:-0.0015}; // cuánto bajan (m) los dientes de arriba, los de abajo (suben) y la lengua, para que se vean al hablar
 const CABEZA_TIPO=[3,4,5,6,6,7,10,5];
 const _cabScript=n=>new Promise((ok,mal)=>{const s=document.createElement("script");s.src="modelos/trajes/"+n+".js";s.onload=()=>{s.remove();ok();};s.onerror=()=>{s.remove();mal(new Error("falta modelos/trajes/"+n+".js"));};document.head.appendChild(s);});
 function cabezaAbre(){
@@ -124,8 +124,8 @@ function cabezaPone(g,id){
   const den=(k,t)=>{const f=D.formas[k]["+"],o=new Float32Array(D.np*3);for(let i=0;i<f.k.length;i++)for(let e=0;e<3;e++)o[f.k[i]*3+e]=f.d[i*3+e]*1e-5*t;return o;},ci=den("x-cierra",P.cierra||1),ab=den("x-abre",1);
   const pon=(i,x,h,d,nx,nh,nd,tipo,cx,ch,cd)=>{q.position.set([x,h-baja,-d],i*3);const l=Math.hypot(nx,nh,nd)||1;q.normal.set([nx/l,nh/l,-nd/l],i*3);cara.set([cx,ch,cd,tipo],i*4);
     const y=h-baja+0.25*Math.max(0,d),a=tipo===3||tipo===10?_ctxS(1.32,1.358,y):1,b=(1-a)*_ctxS(1.262,1.285,y),w=[Math.round(a*255),Math.round(b*255)];S.set([...IX,0],i*4);W.set([w[0],w[1],255-w[0]-w[1],0],i*4);};
-  for(let i=0;i<D.nv;i++){const j=D.vp[i],o=n0+i;const t=D.tipo[i];pon(o,v(j,0)*(t===5?0.8:1),v(j,2)-(CABEZA_BAJA[t]||0),v(j,1)+(t===3?0.0035:t===4?0.001:0),no[j*3],no[j*3+2],no[j*3+1],CABEZA_TIPO[D.tipo[i]],N0[j*3],N0[j*3+2],N0[j*3+1]);
-    foto[o*3]=(D.uv[i*2]/65535-fu)/fw;foto[o*3+1]=1-(D.uv[i*2+1]/65535-fv)/fh;if(D.tipo[i]===2||D.tipo[i]===7){foto[o*3]=D.uv[i*2]/65535;foto[o*3+1]=D.uv[i*2+1]/65535*(D.tipo[i]===7?1.7:1);}par.set([ci[j*3],ci[j*3+2],-ci[j*3+1]],o*3);{const lb=CONFIG.caras.de[id].sexo==="f"?1.412:1.418,pp=CABEZA_TIPO[t]===10||CABEZA_TIPO[t]===3?1-0.75*(1-_ctxS(0.03,0.062,N0[j*3+1]))*(1-_ctxS(1.372,1.392,N0[j*3+2])):1,k=pp-0.78*pp*Math.min(1,Math.abs(N0[j*3])/0.0245)**2.6*Math.exp(-(((N0[j*3+2]-lb)/0.0075)**2))*(t===3||t===4?0:1);boca.set([ab[j*3]*k,ab[j*3+2]*k,-ab[j*3+1]*k],o*3);}if(t===5){const w=_ctxS(0.03,0.065,v(j,1));boca.set([0,-0.029*w,0.016*w],o*3);}} // la lengua baja con la mandíbula; la piel de bajo el mentón se queda en la garganta (pp), si no hace un pliegue café
+  for(let i=0;i<D.nv;i++){const j=D.vp[i],o=n0+i;const t=D.tipo[i];pon(o,v(j,0)*(t===5?0.95:1),v(j,2)-(CABEZA_BAJA[t]||0),v(j,1)+(t===3?0.0035:t===4?0.001:0),no[j*3],no[j*3+2],no[j*3+1]+(t===5?0.9*Math.hypot(no[j*3],no[j*3+1],no[j*3+2]):0),CABEZA_TIPO[D.tipo[i]],N0[j*3],N0[j*3+2],N0[j*3+1]+(t===5?0.028:0));
+    foto[o*3]=(D.uv[i*2]/65535-fu)/fw;foto[o*3+1]=1-(D.uv[i*2+1]/65535-fv)/fh;if(D.tipo[i]===2||D.tipo[i]===7){foto[o*3]=D.uv[i*2]/65535;foto[o*3+1]=D.uv[i*2+1]/65535*(D.tipo[i]===7?1.7:1);}par.set([ci[j*3],ci[j*3+2],-ci[j*3+1]],o*3);{const lb=CONFIG.caras.de[id].sexo==="f"?1.412:1.418,pp=CABEZA_TIPO[t]===10||CABEZA_TIPO[t]===3?1-0.75*(1-_ctxS(0.03,0.062,N0[j*3+1]))*(1-_ctxS(1.372,1.392,N0[j*3+2])):1,k=pp-0.78*pp*Math.min(1,Math.abs(N0[j*3])/0.0245)**2.6*Math.exp(-(((N0[j*3+2]-lb)/0.0075)**2))*(t===3||t===4?0:1);boca.set([ab[j*3]*k,ab[j*3+2]*k,-ab[j*3+1]*k],o*3);}if(t===5){const w=_ctxS(0,0.045,v(j,1));boca.set([0,-0.0225*w,0.010*w],o*3);}} // la lengua baja con la mandíbula; la piel de bajo el mentón se queda en la garganta (pp), si no hace un pliegue café
   const I=[];let o=n0+D.nv;
   for(let e=0;e<2;e++){const lo=[9,9,9],hi=[-9,-9,-9];for(const j of D.ojos[e])for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],v(j,k));hi[k]=Math.max(hi[k],v(j,k));}
     const c=[0,1,2].map(k=>(lo[k]+hi[k])/2),r=[0,1,2].map(k=>(hi[k]-lo[k])/2*CONFIG.caras.globo),t=e?8:9; // e 0: el de la derecha de la persona
@@ -205,7 +205,7 @@ void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){
 // globo: caP.xyz es la dirección desde su centro (derecha, arriba, adelante)
 void cabOjo(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
  bool der=caP.w>8.5;vec3 d=normalize(caP.xyz),v=normalize(normalize(ve)*M);vec3 vf=vec3(v.x,v.y,-v.z);float t=ojT,se=ojU.y;vec2 g=ojMira(t,se,vf,_AT_*ojU.z);
- vec2 ab0=der?cabP.xy:cabP.zw;g.y+=clamp((ab0.x+ab0.y)*.5+.07,-.16,.16)*.85; // en reposo el iris queda al centro de lo que abre el párpado: más arriba se veía blanco debajo, mirada perdida
+ vec2 ab0=der?cabP.xy:cabP.zw;g.y+=clamp((ab0.x+ab0.y)*.5+.07,-.16,.16)*.85;g.y=mix(g.y,min(g.y,ab0.y+.47),.85); // en reposo el iris queda al centro de lo que abre el párpado: más arriba se veía blanco debajo, mirada perdida. Al mirar hacia arriba no se despega del párpado de abajo
  g.x+=der?-.035:.035;vec3 f=normalize(vec3(tan(g.x),tan(g.y),1.)),x=normalize(cross(vec3(0.,1.,0.),f)),y=cross(f,x);
  vec2 q=vec2(dot(d,x),dot(d,y))/_IR_;float fr=step(0.,dot(d,f)),r=length(q),li=1.-smoothstep(.9,1.08,r);
  q-=vec2(dot(vf,x),dot(vf,y))/max(dot(vf,f),.5)*.16*(1.-r*r)*li; // el iris está detrás de la córnea
@@ -220,8 +220,8 @@ bool cabResto(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
  float w=caP.w;if(w<3.5||w>9.5)return false;
  if(w<4.5){float a=smoothstep(.086,.060,caP.z);c=mix(ojP*vec3(.80,.52,.52),vec3(.085,.014,.012),a);ru=mix(.6,1.,a);trE=.1*(1.-a);} // el fondo no refleja: de costado se veía como una placa gris
  else if(w<5.5){if(cabPestana(caF)<.5)discard;c=caC*.35;ru=.7;}
- else if(w<6.5){float x=caP.x,u=fract(x/.0076+.5)-.5,k=abs(u)*2.,lj=smoothstep(.012,.029,abs(x));c=vec3(.96,.86,.73)*mix(.55,1.,smoothstep(1.,.86,k))*(1.-.12*k*k)*(1.-.85*lj)*mix(1.,.12,smoothstep(-.4,.1,trN.z));n=normalize(n+M*vec3(u*.3*(1.-lj),0.,0.));ru=.45;trE=.12*(1.-lj);} // cada diente es redondo de lado a lado
- else if(w<7.5){c=vec3(.33,.13,.12)*smoothstep(.02,.075,caP.z);ru=.95;trE=0.;}
+ else if(w<6.5){float x=caP.x,u=fract(x/.0076+.5)-.5,k=abs(u)*2.,lj=smoothstep(.012,.029,abs(x));c=vec3(.96,.86,.73)*mix(.55,1.,smoothstep(1.,.86,k))*(1.-.12*k*k)*(1.-.85*lj)*mix(1.,.12,smoothstep(-.4,.1,trN.z))*mix(vec3(.66,.61,.55),vec3(1.),smoothstep(caB.y-.003,caB.y+.001,caP.y));n=normalize(n+M*vec3(u*.3*(1.-lj),0.,0.));ru=.45;trE=.12*(1.-lj);} // cada diente es redondo de lado a lado; los de abajo, más apagados: les daba toda la luz y salían más blancos que los de arriba
+ else if(w<7.5){float x=caP.x;c=vec3(.40,.15,.14)*smoothstep(.02,.075,caP.z)*(1.-.45*smoothstep(.006,.019,abs(x)))*(1.-.22*exp(-x*x/1.2e-5))*(.88+.24*caN(caP.xz*1800.));n=normalize(n+M*vec3(x*38.-.15*sign(x)*exp(-x*x/1.2e-5),0.,0.));ru=.55;trE=.05;} // redonda, con surco al medio y húmeda: lisa parecía una tabla
  else cabOjo(c,ru,n,M,ve);
  return true;}
 `.replace("_RF_",CONFIG.caras.piel.foto.toFixed(4)).replace("_AT_",CONFIG.ojos.mira.ati.toFixed(3)).replace("_IR_",CONFIG.caras.iris.toFixed(3));

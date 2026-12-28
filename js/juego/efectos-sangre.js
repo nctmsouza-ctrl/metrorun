@@ -103,13 +103,13 @@ const SANGRE=(function(){
   function charco(x,y,z,k){const p=piso(x,z,y),C=S.charco;if(efectosMudos||!S.activa||p<-50||y-p>0.8)return;mancha(x,p,z,0,1,0,C.tam*k*al(0.8,1.15),C.color,C.tarda);}
   // k: más sangre según la fuerza del arma
   // un tiro que dio en el enemigo e. La plancha no sangra; lo del Sudario y las abominaciones es casi negro
-  function tiro(e,x,y,z,dx,dy,dz,cab,zona,k=1){if(e.ari&&!cab||e.jx==="polillas"||e.jx==="balon"&&zona)return;salpica(x,y,z,dx,dy,dz,Math.min(4,(cab?S.cabeza:1)*k),e.hu||e.jx==="humano"?S.color:S.oscura,e.h>4?S.jefe:1,e.zm&&e.zm.golAn);}
+  function tiro(e,x,y,z,dx,dy,dz,cab,zona,k=1){if(e.ari&&!cab||e.jx==="polillas"||e.jx==="balon"&&zona||e.zm&&e.zm.enDuro)return;salpica(x,y,z,dx,dy,dz,Math.min(4,(cab?S.cabeza:1)*k),e.hu||e.jx==="humano"?S.color:S.oscura,e.h>4||e.jx==="horapunta"?S.jefe:1,e.zm&&e.zm.golAn);}
   // señal de tiro a la cabeza, solo para quien disparó
   const mk=document.createElement("div");mk.id="pega";mk.innerHTML="<i></i><i></i><i></i><i></i>";$("cross").after(mk);let mT=0;
   function marca(){mT=S.marca;mk.style.opacity=1;if(typeof _noiseBurst==="function"){_noiseBurst(0.05,2600,"bandpass",2.4,0.07,900);tone(1480,620,0.07,"triangle",0.05);}}
   function upd(dt){
     if(mT>0){mT-=dt;mk.style.opacity=clamp(mT/(S.marca*0.6),0,1);mk.style.setProperty("--a",(0.45+0.55*clamp(1-(S.marca-mT)/0.07,0,1)).toFixed(2)+"em");}
-    for(const r of R)if(r.t>0){r.t-=dt;const f=1-r.t/r.d;if(r.t<=0){r.s.visible=false;continue;}if(r.tx){r.s.material.map=r.tx[f<0.3?0:f<S.rompe?1:2];r.v[1]-=7*dt;if(!r.roto&&f>=S.rompe)rompe(r);}if(r.an){_n.copy(r.an.r).applyMatrix4(r.an.b.matrixWorld);r.s.position.add(_n).sub(r.u);r.u.copy(_n);}for(let a=0;a<3;a++)r.s.position.setComponent(a,r.s.position.getComponent(a)+r.v[a]*dt);r.s.scale.setScalar(r.k*(0.5+1.1*(1-(1-f)*(1-f))));r.s.material.opacity=r.o*(r.tx?clamp(1-(f-S.rompe)/0.2,0,1):1-f*f);}
+    for(const r of R)if(r.t>0){r.t-=dt;const f=1-r.t/r.d;if(r.t<=0){r.s.visible=false;continue;}const va=!r.tx?1:S.pegado[f<S.rompe?0:1];if(r.tx){r.s.material.map=r.tx[f<0.3?0:f<S.rompe?1:2];r.v[1]-=7*dt*va;if(!r.roto&&f>=S.rompe)rompe(r);}if(r.an){_n.copy(r.an.r).applyMatrix4(r.an.b.matrixWorld);r.s.position.add(_n).sub(r.u);r.u.copy(_n);}for(let a=0;a<3;a++)r.s.position.setComponent(a,r.s.position.getComponent(a)+r.v[a]*dt*va); /* mientras es un chorro entero no se separa de la herida: crece desde ella; antes el abanico completo salía volando */r.s.scale.setScalar(r.k*(0.5+1.1*(1-(1-f)*(1-f))));r.s.material.opacity=r.o*(r.tx?clamp(1-(f-S.rompe)/0.2,0,1):1-f*f);}
     if(vivas){vivas=0;for(let i=0;i<NG;i++){const g=G[i];if(!(g.t>0))continue;g.t-=dt;g.v[1]-=9.8*dt;for(let a=0;a<3;a++)g.p[a]+=g.v[a]*dt;
         if(g.p[1]<=g.piso+0.01){if(g.deja){const y=piso(g.p[0],g.p[2],g.piso+0.3);if(y>-50)mancha(g.p[0],y,g.p[2],0,1,0,al(...S.gota),g.col);}g.t=0;}
         if(g.t<=0){mG.setMatrixAt(i,_0);continue;}

@@ -28,8 +28,13 @@ function pesHeridas(sh){
 const PES_SANA=new Float32Array(GOLPE_N*4);
 // de noche la linterna las dejaba blancas, como lámparas: se les modera la luz que reciben. Lejos quedan de silueta y al acercarse van saliendo a la luz. Lo que brilla solo (ojos, contorno) no cambia
 const PES_NOCHE={value:0};
-function pesNocheLuz(sh){sh.uniforms.pesNoc=PES_NOCHE;const L=CONFIG.noche.luzPes;
-  sh.fragmentShader="uniform float pesNoc;\n"+sh.fragmentShader.replace("vec3 totalDiffuse =",`{float l=dot(reflectedLight.directDiffuse+reflectedLight.directSpecular,vec3(.3,.59,.11)),q=mix(1.,mix(${L.cerca.toFixed(3)},${L.lejos.toFixed(3)},smoothstep(${L.de.toFixed(1)},${L.a.toFixed(1)},length(vViewPosition)))/(1.+l*${L.modera.toFixed(3)}),pesNoc);reflectedLight.directDiffuse*=q;reflectedLight.directSpecular*=q;reflectedLight.indirectDiffuse*=mix(1.,${L.pareja.toFixed(3)},pesNoc);
+function pesNocheLuz(sh){sh.uniforms.pesNoc=PES_NOCHE;sh.uniforms.pesLlu=AGUA.lluvia;const L=CONFIG.noche.luzPes,F="getSpotLightInfo( spotLight, geometryPosition, directLight );";
+  sh.fragmentShader="uniform float pesNoc,pesLlu;\n"+sh.fragmentShader
+    // la distancia modera solo a la linterna (el único foco): los fuegos, los faroles y los fogonazos les siguen tiñendo la piel
+    .replace("#include <lights_fragment_begin>",THREE.ShaderChunk.lights_fragment_begin.replace(F,F+`\ndirectLight.color*=mix(1.,mix(${L.cerca.toFixed(3)},${L.lejos.toFixed(3)},smoothstep(${L.de.toFixed(1)},${L.a.toFixed(1)},length(vViewPosition))),pesNoc);`))
+    // con lluvia la piel se oscurece y brilla de mojada
+    .replace("#include <lights_physical_fragment>",`roughnessFactor=mix(roughnessFactor,max(.16,roughnessFactor*${L.mojada.toFixed(3)}),pesLlu);diffuseColor.rgb*=1.-.18*pesLlu;\n#include <lights_physical_fragment>`)
+    .replace("vec3 totalDiffuse =",`{float l=dot(reflectedLight.directDiffuse+reflectedLight.directSpecular,vec3(.3,.59,.11)),q=mix(1.,1./(1.+l*${L.modera.toFixed(3)}),pesNoc);reflectedLight.directDiffuse*=q;reflectedLight.directSpecular*=q;reflectedLight.indirectDiffuse*=mix(1.,${L.pareja.toFixed(3)},pesNoc);
  totalEmissiveRadiance+=vec3(.42,.58,.8)*pow(1.-saturate(dot(normal,normalize(vViewPosition))),1.6)*pesNoc*${L.contorno.toFixed(3)}*smoothstep(7.,16.,length(vViewPosition));} // contorno frío: a 20 m todavía se distingue que hay alguien
 vec3 totalDiffuse =`);}
 function pesTrae(k){
@@ -107,7 +112,9 @@ function pesSombras(){
   for(const e of enemies)if(e.pes&&e.g.visible&&e.zm.K&&!(e.air>2)&&e.pes.acc!=="sube"&&pesSeVe(e.x,e.z,6)>=0&&pesSeVe(e.x,e.z,6)<45){
     const P=PESP[e.pes.k],h=e.zm.K.h,a=h[P.raiz],b=h[P.pecho],r=P.mancha||0.8,T=e.grande?2.2:1,sc=Math.hypot(...[4,5,6].map(i=>e.zm.K.raiz.matrixWorld.elements[i]));let x=e.x,z=e.z;
     for(const L of P.L){const q=h[L[2]];if(!q)continue;const o=q.matrixWorld.elements,n=e.zm.K.V.ori[L[2]][1],pata=L[3]!==null,y=o[13]-e.y-(pata?n*sc:W.mano*T),ad=pata&&L[2][0]==="a"?n*W.punta:0;if(y<W.alto*T)pies.push([o[12]-Math.sin(e.g.rotation.y)*ad,e.y,o[14]-Math.cos(e.g.rotation.y)*ad,W.pie*T*(1-0.75*clamp(y/(W.alto*T),0,1))]);}
-    if(P.L.length&&a&&b){const A=a.matrixWorld.elements,B=b.matrixWorld.elements;x=(A[12]+B[12])/2;z=(A[14]+B[14])/2;pon(x,e.y,z,r*W.ancho,e.g.rotation.y,P.largoM||1.1);}
+    const B=e.zm.cue,mo=!P.L.length&&B&&B.pat&&!(B.ru>0.5); // las de City Point no tienen patas en la tabla: las pone el motor de las bestias, en unidades de 1/PLI_.PLI.E m
+    if(mo){const E=PLI_.PLI.E;for(const q of B.pat){const y=Math.max(q.pos.y,q.hm.P.y-q.piv*1.3)/E-e.y;if(y<W.alto)pies.push([q.pos.x/E,e.y,q.pos.z/E,W.pie*1.15*(1-0.75*clamp(y/W.alto,0,1))]);}}
+    if((P.L.length||mo)&&a&&b){const A=a.matrixWorld.elements,B=b.matrixWorld.elements;x=(A[12]+B[12])/2;z=(A[14]+B[14])/2;pon(x,e.y,z,r*W.ancho,e.g.rotation.y,P.largoM||1.1);}
     else pon(x,e.y,z,r,e.g.rotation.y,P.largoM||1.1);}
   S.count=i;S.visible=i>0;if(i)S.instanceMatrix.needsUpdate=true;
   // el muerto la lleva hueso por hueso, así tiene la forma del cuerpo: un disco bajo el pecho y otro en la cadera eran un hoyo negro
