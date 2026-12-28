@@ -1038,9 +1038,9 @@ _las piezas que cuelgan se corren con el hueso del que nacen: a cada hueso nuevo
 _¿con ese sexo ("f", "m" o nada: el de siempre) toca el otro cuerpo?_
 `TRAJE_OTRO:6` `TONO_GLSL:18` `matTono:25` `trajePinta:40` `TRAJE_ALTO:46` `trajeAlto:47` `trajeMira:53` `tonoTira:56` `tonoElige:67`
 
-## js/juego/trajes-fisica.js — 13 KB, 140 líneas
+## js/juego/trajes-fisica.js — 17 KB, 179 líneas
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
-`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:46` `trajeViento:49` `trajeFisica:54` `_trajeAire:71` `_trajeUne:88` `_trajeAta:93` `_trajeDobla:110` `_trajeLargo:118` `_trajeGira:119` `trajeOnda:127` `TRAJE_ONDA_GLSL:134`
+`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `PIERNAS:48` `_trajePano:49` `_trajeEn:57` `trajeViento:60` `_trajeCulata:65` `trajeFisica:72` `_trajeAire:91` `_trajeUne:108` `_trajeCubre:113` `_trajeAquieta:125` `_trajeAta:131` `_trajeDobla:149` `_trajeLargo:157` `_trajeGira:158` `trajeOnda:166` `TRAJE_ONDA_GLSL:173`
 
 ## js/juego/personajes.js — 4 KB, 45 líneas
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_

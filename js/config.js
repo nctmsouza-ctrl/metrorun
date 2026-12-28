@@ -338,10 +338,10 @@ const CONFIG = {
     arma: { atleta: "subfusil", ingeniero: "clavadora", medica: "pistol", veterinario: "carabina", grafitera: "revolver", cantante: "revolver" },
     viento: 3.2,                   // m/s: viento de la calle en una ráfaga fuerte (bajo techo casi no hay)
     /* Telas que flotan, por el comienzo del nombre de su cadena de huesos (ESTANDAR.md, sección 3). aire: cuánto la arrastra el aire (1/s; liviana = alto) ·
-       sube: parte del aire que la levanta (sin esto, 1) · peso: cuántas veces pesa · roce: cuánto frena sola (0 a 1 por paso; bajo = gelatina) · forma: cuánto vuelve a como fue modelada · tope: doblez máximo (rad) · onda: ondulación del ruedo (m) */
+       sube: parte del aire que la levanta (sin esto, 1) · peso: cuántas veces pesa · roce: cuánto frena sola (0 a 1 por paso; bajo = gelatina) · forma: cuánto vuelve a como fue modelada · tope: doblez máximo (rad) · pano: el paño entre cadenas también choca con las piernas, a esta distancia de más (m) · onda: ondulación del ruedo (m) */
     telas: {
       capa:     { aire: 1.5, roce: 0.035, forma: 0.010, tope: 1.5, onda: 0.012 },
-      abrigo:   { aire: 1.0, roce: 0.055, forma: 0.022, tope: 1.1, onda: 0.006 },
+      abrigo:   { aire: 1.0, roce: 0.055, forma: 0.022, tope: 1.1, dobla: 0.45, pano: 0.022, onda: 0.006 },
       poncho:   { aire: 1.1, roce: 0.050, forma: 0.020, tope: 1.0, onda: 0.008 },
       cinta:    { aire: 3.2, sube: 0.2, peso: 1.8, roce: 0.020, forma: 0.008, tope: 2.2, dobla: 0.45, calma: 0.85, onda: 0.006 }, // dobla: rad entre un tramo y el siguiente · calma: al empujarla fuera del cuerpo, qué parte de ese empujón no se vuelve velocidad
       lazo:     { aire: 1.6, sube: 0.4, peso: 1.6, roce: 0.060, forma: 0.002, tope: 3.1, dobla: 0.9, calma: 0.9, suelta: true, onda: 0.004 }, // puntas de una cinta atada al brazo: con el brazo en alto quedaban tiesas, como una garra
