@@ -295,7 +295,7 @@ const GOLPE=(function(){
     if(mx<0.05)return;
     const c={V,tono,t:0,quieto:0,hunde:0,r,L,J:J.clone(),A:J.clone(),B,l:mx,Q:new THREE.Quaternion(),e:B.clone().sub(J).normalize(),M:L.map(i=>K.B[i].matrixWorld.clone()),D:new Float32Array(V.n*16),her:H.slice(),g:0.05+Math.min(0.06,mx*0.16)};
     pesTinte(c.D,0,V.n,K.tinte);
-    const v=()=>(Math.random()-0.5)*1.6,q=1/60;c.vA=c.A.clone().sub(_q.set(d.x*f*0.7+v(),1.6+Math.random()*1.4,d.z*f*0.7+v()).multiplyScalar(q));c.vB=c.B.clone().sub(_q.set(d.x*f*1.2+v(),2+Math.random()*2,d.z*f*1.2+v()).multiplyScalar(q));
+    const v=()=>(Math.random()-0.5)*1.6,q=1/60;c.vA=c.A.clone().sub(_q.set(d.x*f*0.7+v(),S.salta*(0.4+Math.random()*0.6),d.z*f*0.7+v()).multiplyScalar(q));c.vB=c.B.clone().sub(_q.set(d.x*f*1.2+v(),S.salta*(0.7+Math.random()*0.9),d.z*f*1.2+v()).multiplyScalar(q));
     trozos.push(c);if(trozos.length>S.trozos)trozos.shift();trozoHuesos(c);
     const M=K.sin||(K.sin=new Map());for(const i of L)M.set(i,r);
     chorros.push({K,r,t:1.6,n:0,d:d.clone()});SANGRE.salpica(J.x,J.y,J.z,d.x,0.6,d.z,1.8,CONFIG.sangre.oscura,1,{b:K.B[r],r:new THREE.Vector3()});pedazos(J,d,2,0.045,0);
