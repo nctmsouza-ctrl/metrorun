@@ -1385,9 +1385,9 @@ _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde 
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 `ahoZarpa:42` `ahoMarea:45` `AHO_EMPIEZA:46` `AHO_SIGUE:52` `ahoRemata:79` `ahoEscupe:83`
 
-## js/juego/montar.js — 7 KB, 91 líneas
+## js/juego/montar.js — 11 KB, 108 líneas
 _por dónde pasa el cuerpo (los pies), en metros desde la criatura, mirando a -z: [cuánto del camino, x por lado_
-`MON_:21` `MON_RUTA:23` `montaPuede:30` `montaPunto:37` `montaSuelta:42` `montaPaso:49` `montaAnda:73` `montaRecibe:81`
+`MON_:23` `MON_RUTA:25` `montaPuede:32` `montaPunto:39` `montaLibre:49` `montaSuelta:50` `montaPaso:58` `montaAnda:86` `montaRecibe:95` `montaSigue:101`
 
 ## js/juego/jefe-ahogado-camara.js — 12 KB, 169 líneas
 _un golpe. La cara abierta es lo que duele (jefe-ahogado.js pone cuánto)_
@@ -1810,9 +1810,9 @@ _acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se
 _m: las dos manos por igual_
 `SUD_N:10` `SUD_T:11` `SUD_POSE:12` `SUD_TRAS:53` `sudGuion:59` `sudMuestra:82` `SUD_PASO:90` `SUD_CORRE:92` `jefVuelo:94` `sudApoyos:98` `sudPisa:130` `sudLlega:138` `sudMueve:151`
 
-## js/juego/manos-jefes.js — 15 KB, 156 líneas
+## js/juego/manos-jefes.js — 15 KB, 157 líneas
 _dir y dorso: hacia dónde caen los dedos y mira el dorso en reposo (los del modelo del cuerpo; s: 1 derecha, -1_
-`MANOJ:8` `TOPE:22` `esqueleto:24` `marco:27` `quita:31` `GEO:44` `geo:45` `viste:51` `cierra:75` `pone:90` `piso:97` `cuerpo:102` `toma:110` `agarra:130` `postura:135` `mueve:140`
+`MANOJ:8` `TOPE:22` `esqueleto:24` `marco:27` `quita:31` `GEO:44` `geo:45` `viste:51` `cierra:75` `pone:90` `piso:97` `cuerpo:102` `toma:110` `agarra:131` `postura:136` `mueve:141`
 
 ## js/juego/jefe-tendido-marcha.js — 16 KB, 159 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Salen de tools/blender/jefes/t_
@@ -1826,17 +1826,17 @@ _raíces en el codo y el antebrazo derechos, y adónde llega cada una en el lomo
 _dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carne) y lo duro: crucetas, loza, p_
 `TEN_PIEL:9` `TEN_LUZ:10` `TENV:11` `TEN_MALLAS:13` `tendidoTrae:14` `tendidoViste:24` `jefxEsqueleto:38` `tenLuces:43` `tenHilo:53` `tenOye:64` `tendidoSuena:65` `tendidoImpacto:96` `tendidoRevienta:106` `tendidoRayo:113` `tendidoAnima:124` `tenChispas:228` `tenCuelga:239` `tenLatigo:242` `tendidoBorra:263` `tendidoCae:266` `tenDespena:272` `tendidoQuema:284` `tendidoQuemaFuera:288` `tendidoCaidos:289` `tendidoProbar:304` `tendidoPrecarga:313`
 
-## js/juego/jefe-ahogado-vista.js — 11 KB, 135 líneas
+## js/juego/jefe-ahogado-vista.js — 11 KB, 136 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los escribe el taller en tools_
-`AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:11` `ahogadoTrae:14` `ahogadoViste:23` `ahoBoca2:35` `ahoOye:43` `ahogadoSuena:44` `ahoSalpica:80` `ahogadoImpacto:81` `ahogadoRevienta:89` `ahogadoBorra:95` `ahogadoCae:98` `ahogadoCaidos:103` `AHO_TAPAS:113` `ahogadoTapas:114` `ahogadoProbar:126`
+`AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:11` `ahogadoTrae:14` `ahogadoViste:23` `ahoBoca2:35` `ahoOye:43` `ahogadoSuena:44` `ahoSalpica:81` `ahogadoImpacto:82` `ahogadoRevienta:90` `ahogadoBorra:96` `ahogadoCae:99` `ahogadoCaidos:104` `AHO_TAPAS:114` `ahogadoTapas:115` `ahogadoProbar:127`
 
-## js/juego/jefe-ahogado-anim.js — 26 KB, 202 líneas
+## js/juego/jefe-ahogado-anim.js — 27 KB, 206 líneas
 _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae derecho, con un vaivén (x, z) de m_
-`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:153` `ahoCola:163` `ahoApoyos:180` `ahoPisa:198`
+`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:157` `ahoCola:167` `ahoApoyos:184` `ahoPisa:202`
 
-## js/juego/montar-vista.js — 15 KB, 170 líneas
+## js/juego/montar-vista.js — 18 KB, 203 líneas
 _un punto del lomo (m, con la criatura quieta y mirando a -z) llevado al mundo por los huesos de verdad_
-`MOV_:5` `VOX_:14` `MONV:16` `montaCuero:19` `montaCuadro:24` `montaChispa:54` `montaCadera:59` `montaPone:66` `montaRaiz:114` `montaToma:119` `montaBrazo:125` `montaFierro:136` `montaCae:138` `montaArma:153` `montaManda:156` `montaEntrada:158` `MONTA_USO:163` `montaPista:166`
+`MOV_:5` `VOX_:14` `MONV:16` `montaCuero:19` `montaLado:24` `montaCuadro:28` `montaChispa:60` `montaCadera:65` `montaPone:73` `montaPuno:123` `montaEnMano:125` `montaRaiz:135` `montaToma:140` `montaBrazo:146` `montaFierro:157` `montaCae:159` `montaPatalea:169` `montaManoOye:177` `montaArma:185` `montaManda:188` `montaEntrada:190` `MONTA_USO:195` `montaPista:198`
 
 ## js/juego/pesadillas-peso.js — 3 KB, 34 líneas
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_

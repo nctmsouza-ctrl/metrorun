@@ -14,7 +14,7 @@ CONFIG.montar={
   cada:[3.2,5],primera:2.6, // s entre corcoveos, y hasta el primero
   tensa:0.75,sacude:1.5,gracia:0.18, // s de aviso, de sacudida y lo que tarda en botar al que no se aferra
   gasta:27,vuelve:6,    // estamina por s aferrado en la sacudida, y la que recupera colgado
-  mano:{aviso:1.1,lleva:0.6,queda:0.7,cruza:0.42,pasa:0.2,toca:0.6,dano:14,lanza:[9,5]}, // s de aviso, s que lo lleva por el aire y s que queda después · s que demora en cambiarse de lado, y a los cuántos ya no está donde estaba · probabilidad después de un corcoveo · daño y m/s (adelante, arriba)
+  mano:{aviso:1.1,lleva:0.6,queda:0.7,cruza:0.42,pasa:0.2,toca:0.6,dano:14,lanza:[13,6],tumba:1.1}, // s de aviso, s que lo lleva por el aire y s que queda después · s que demora en cambiarse de lado, y a los cuántos ya no está donde estaba · probabilidad después de un corcoveo · daño y m/s (adelante, arriba) · s que queda en el suelo
   veces:4,              // intentos seguidos con alguien encima antes de hundirse
   pega:{cada:0.62,cae:0.27,fuerza:2.1}, // s entre golpes, s hasta que cae, y cuánto pega según el arma cuerpo a cuerpo que lleva
   bota:{lado:7,arriba:8,dano:7},salta:{lado:5.5,arriba:7.5},espera:2.5, // m/s al salir despedido y al soltarse · s antes de poder subirse de nuevo
@@ -44,13 +44,13 @@ function montaPunto(e,m,o){
   [o.x,o.z]=montaMundo(e,x,z);o.y=e.y+y;return o;
 }
 // en la mano: de la espalda hacia atrás, por encima del hombro con el brazo largo, hasta adelante de la cara. Más cerca del hombro el brazo no da para doblarse y la mano lo suelta
-const montaMano=m=>{const u=clamp(m.g/MON_.mano.lleva,0,1),q=u*u*(3-2*u),r=1-q,A=[0.34*m.l,2.95,2.86],B=[0.8*m.l,5.2,6.2],D=[4.2*m.l,8.6,1.2],C=[2.3*m.l,3,-3];return A.map((v,i)=>r*r*r*v+3*q*r*r*B[i]+3*q*q*r*D[i]+q*q*q*C[i]);};
+const montaMano=m=>{const u=clamp(m.g/MON_.mano.lleva,0,1),q=u*u*(2.6-1.6*u),r=1-q,A=[0.34*m.l,2.95,2.86],B=[1.2*m.l,10,5.6],D=[3.4*m.l,3.6,-0.2],C=[2.3*m.l,3,-3];return A.map((v,i)=>r*r*r*v+3*q*r*r*B[i]+3*q*q*r*D[i]+q*q*q*C[i]);};
 // que no quede metido en un muro: se acerca al centro de la criatura, que siempre cabe
 function montaLibre(e,s){const x=s.x,z=s.z;for(let k=0;k<=1.001;k+=0.1){s.x=lerp(x,e.x,k);s.z=lerp(z,e.z,k);if(solCabe(s.x,s.y,s.z))return;}}
 function montaSuelta(e,m,fuerza){
   const a=e.aho,j=m.j,s=j.st,l=m.l,B=fuerza?MON_.bota:MON_.salta,c=Math.cos(e.g.rotation.y),n=Math.sin(e.g.rotation.y);a.mon=a.mon.filter(q=>q!==m);
   Object.assign(s,{agT:0,zafa:false,monE:MON_.espera,vx:(l*c+n*0.7)*B.lado,vz:(-l*n+c*0.7)*B.lado,vy:B.arriba,rising:false,onGround:false,aferra:false,monX:0}); // hacia su lado y hacia atrás, lejos de las manos
-  if(fuerza==="lanza")Object.assign(s,{vx:-n*MON_.mano.lanza[0],vz:-c*MON_.mano.lanza[0],vy:MON_.mano.lanza[1]});montaLibre(e,s);
+  if(fuerza==="lanza")Object.assign(s,{vx:-n*MON_.mano.lanza[0],vz:-c*MON_.mano.lanza[0],vy:MON_.mano.lanza[1],monCae:2.5});montaLibre(e,s);
   s.invuln=Math.max(s.invuln||0,0.5);if(fuerza){s.shake=Math.max(s.shake||0,0.6);s.invuln=0;hurt(ariDano(e,fuerza==="lanza"?MON_.mano.dano:B.dano),j);s.invuln=Math.max(s.invuln,0.8);}
 }
 const montaBota=e=>{for(const m of (e.aho.mon||[]).slice())montaSuelta(e,m,true);};
@@ -58,7 +58,7 @@ const montaBota=e=>{for(const m of (e.aho.mon||[]).slice())montaSuelta(e,m,true)
 function montaPaso(e,dt){
   const a=e.aho;
   for(const j of players){
-    const s=j.st;if(s.monE>0)s.monE-=dt;
+    const s=j.st;if(s.monE>0)s.monE-=dt;if(s.monCae>0&&(s.monCae-=dt)>0&&s.onGround){s.monCae=0;if(!s.inmovil&&s.hp>0)pesBota(j,MON_.mano.tumba);} // lo lanzaron: rueda por el suelo
     if(j.monPide){j.monPide=false;const l=montaPuede(e,j);if(l){const [dx,dz]=montaLocal(e,s.x,s.z);if(!a.mon||!a.mon.length){a.monT=MON_.primera;a.monN=0;a.monA=null;}(a.mon||(a.mon=[])).push({j,id:j.id??1,l,t:0,n:0,pg:9,cae:0,f:0,c:9,g:0,dx,dy:s.y-e.y,dz});s.zafa=false;s.sliding=false;s.dashT=0;}}
   }
   if(!a.mon||!a.mon.length)return;

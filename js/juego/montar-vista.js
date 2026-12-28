@@ -9,7 +9,7 @@ const MOV_={
   asiento:{"-1":[-0.42,3.62,2.8],"1":[0.6,3.62,2.82]},bomba:{"-1":[-0.02,4.86,2.36],"1":[0.2,4.86,2.38]}, // la cadera, y dónde pega
   pie:[3.3,3.12],abre:0.2,suela:0.1,planta:0.75,       // altura de cada bota, cuánto se separan, del lomo al tobillo y cuánto se para la planta contra el lomo (rad)
   cuelga:{w:8.5,z:0.3,tope:0.3},              // resorte de la cadera
-  entra:0.16,sale:0.3,sigue:0.8,lejos:5,mira:[1.25,0.3],alto:8       // s en que se funde con la postura normal · cuánto gira la cámara con la criatura, y a cuántos m va · cuando lo lanzan: desde qué costado y altura se ve (rad), y a cuántos m
+  entra:0.16,sale:0.3,sigue:0.8,lejos:5,mira:[1.25,0.3],alto:6.5,vuelta:7.6,echa:[0.3,0.45,0.6]       // s en que se funde con la postura normal · cuánto gira la cámara con la criatura, y a cuántos m va · cuando lo lanzan: desde qué costado y altura se ve (rad), a cuántos m, y cuánto gira el cuerpo en el aire · echa: s que queda de boca, s en que lo suelta y m que baja la cadera
 };
 const VOX_=V; // el tamaño de un cubo del cuerpo: adentro de montaPone, V son los vectores
 const _mvV=Array.from({length:12},()=>new THREE.Vector3()),_mvQ=Array.from({length:7},()=>new THREE.Quaternion()),_mvE=new THREE.Euler(),_mvW=new THREE.Vector3(),_mvH=new THREE.Vector3();
@@ -64,10 +64,10 @@ function montaChispa(e,l){
 // la cadera: primero sigue el camino de las reglas, y ya en el lomo va con los huesos
 function montaCadera(e,m,o){
   montaPunto(e,m,o);if(m.f===2){o.y+=0.78;return o;}
-  const u=clamp(m.t/MON_.sube,0,1),A=montaLado(MOV_.asiento,m,0.12,0.88);
+  const u=clamp(m.t/MON_.sube,0,1),A=montaLado(MOV_.asiento,m,0.12,0.8,0.34),c=clamp(m.c/MON_.mano.cruza,0,1);
   const k=suave((u-0.2)/0.2);if(k<=0){o.y+=0.78;return o;}
   const [x,z]=montaLocal(e,o.x,o.z),q=suave((u-0.7)/0.3),y=o.y-e.y;
-  montaCuero(e,lerp(x,A[0],q),lerp(y+0.62,A[1],q),lerp(Math.max(z-0.2,montaPiel(y+0.62)+0.3),A[2],q),_mvV[11]);o.y+=0.78;return o.lerp(_mvV[11],k);
+  montaCuero(e,lerp(x,A[0],q),lerp(y+0.62,A[1]-0.22*Math.sin(Math.PI*c),q),lerp(Math.max(z-0.2,montaPiel(y+0.62)+0.3),A[2],q),_mvV[11]);o.y+=0.78;return o.lerp(_mvV[11],k);
 }
 /* ---- el cuerpo: lo llama cuerpoAnima al final ---- */
 function montaPone(s,K,dt){
@@ -78,6 +78,7 @@ function montaPone(s,K,dt){
   Q.w=Math.min(1,Q.w+dt/MOV_.entra);const cz=m.c<MON_.mano.cruza?Math.sin(Math.PI*m.c/MON_.mano.cruza):0;Q.f+=((m.f===1?1:0)-Q.f)*(1-Math.exp(-14*dt));const S=Q.w<1?cuerpoFoto(K):null;Q.dibujado=true;
   const sac=a.acc==="sacude",ten=sac?suave(a.t/0.35):0,mov=sac&&a.t>MON_.tensa?1:0,sube=1-suave((u-0.78)/0.22),af=Math.max(ten*0.75,Q.f,Math.min(1,cz*1.8))*(1-sube); // af: aferrado con las dos manos · cz: cambiándose de lado
   if(m.f===2){montaEnMano(s,K,Q,dt);return;}
+  if(m.c<MON_.mano.cruza)Q.cz=true;else if(Q.cz){Q.cz=false;Q.v.addScaledVector(V[0].set(l*Math.cos(e.g.rotation.y),-0.5,-l*Math.sin(e.g.rotation.y)),1.6);ahoOye(e,"clang",0.35);ariEmpuje(e.zm,"pec",1);if(K===CUERPO)st.shake=Math.max(st.shake||0,0.12);} // llega al otro lado con todo el peso
   // resorte: la cadera se queda atrás cuando el lomo da el tirón
   const H=montaCadera(e,m,V[0]);
   if(Q.p&&dt>0){const vx=V[1].copy(H).sub(Q.p).divideScalar(dt);if(vx.length()<30){Q.v.addScaledVector(V[2].copy(vx).sub(Q.u),-0.55*(1-0.55*Q.f)*(1-sube));Q.u.copy(vx);}Q.v.addScaledVector(Q.x,-C.w*C.w*d).multiplyScalar(Math.exp(-2*C.z*C.w*d));Q.x.addScaledVector(Q.v,d).clampLength(0,C.tope);}
@@ -89,7 +90,7 @@ function montaPone(s,K,dt){
   const P=K.player;P.position.set(H.x,H.y-0.78,H.z);P.rotation.set(0,yaw,0);P.updateMatrixWorld(true);
   const lean=lerp(0.16-0.42*af,-0.55*suave(u/0.3)+0.2*suave((u-0.5)/0.3),sube),resp=Math.sin(t*2.6)*0.018*(1-sube);
   K.flipG.rotation.set(0,0,0);K.flipG.updateWorldMatrix(true,false);
-  const cad=_mvQ[2].copy(F).multiply(_mvQ[3].setFromEuler(_mvE.set(lean-0.1*pega,-0.16*car+0.2*pega,-Q.x.dot(at([1,0,0]))*0.9-l*0.4*cz+(sube>0?Math.sin(u*14)*0.12*sube:0))));
+  const cad=_mvQ[2].copy(F).multiply(_mvQ[3].setFromEuler(_mvE.set(lean-0.1*pega,-0.16*car+0.2*pega,-Q.x.dot(at([1,0,0]))*0.9-l*montaMece(m.c)+(sube>0?Math.sin(u*14)*0.12*sube:0))));
   K.hips.quaternion.copy(K.hips.parent.getWorldQuaternion(_mvQ[3]).invert().multiply(cad));K.hips.position.copy(K.hips.parent.worldToLocal(V[3].copy(H)));
   K.spine.rotation.set(-0.12-0.12*af+0.10*car-0.14*pega+resp,-0.2*car+0.2*pega,-0.06*car);
   K.chest.rotation.set(-0.06-0.16*af+0.14*car-0.16*pega+resp,-0.42*car+0.38*pega,-0.1*car+0.08*pega);
@@ -120,7 +121,7 @@ function montaPone(s,K,dt){
   const w=MON_MANO[a.acc]===l&&m.c>=MON_.mano.cruza?suave((a.t-MON_.mano.aviso+0.13)/0.13)*(a.t<MON_.mano.aviso+0.12?1:0):0;if(w>0)montaPuno(e,K,l,w,dt);
 }
 // la manota sobre él: la palma en la espalda, desde afuera, y los dedos que se cierran por delante
-function montaPuno(e,K,l,w,dt){const g=e.g.rotation.y;MANOJ.agarra(e,K,{s:l,w,reves:true,alto:0.5,desde:_mvV[7].set(-l*Math.cos(g),0,l*Math.sin(g))});MANOJ.dedos(e,l,dt);}
+function montaPuno(e,K,l,w,dt){const g=e.g.rotation.y;MANOJ.agarra(e,K,{s:l,w,reves:true,alto:0.5,r:0.27,rd:0.15,desde:_mvV[7].set(-l*Math.cos(g),0,l*Math.sin(g))});MANOJ.dedos(e,l,dt);}
 // en la mano de la criatura: lo saca del lomo, lo pasa por encima y lo tira. Empuja los dedos y patalea
 function montaEnMano(s,K,Q,dt){
   const {e,m}=Q,k=suave(m.g/0.16),P=K.player,H=montaCadera(e,m,_mvV[0]),yaw=e.g.rotation.y;if(!Q.M){Q.M=cuerpoFoto(K,Q.q);if(Q.p)Q.M.p.copy(Q.p).sub(P.position);}
@@ -130,6 +131,8 @@ function montaEnMano(s,K,Q,dt){
   if(k<1)cuerpoDesde(K,Q.M,k);(Q.p||(Q.p=new THREE.Vector3())).copy(H);P.updateMatrixWorld(true);
   const w=1-suave((m.g-MON_.mano.lleva+0.06)/0.06);if(w>0)montaPuno(e,K,m.l,w,dt);
 }
+// cambiarse de lado: el cuerpo se queda atrás, se pasa de largo y se columpia hasta quedar quieto (rad)
+const montaMece=c=>{const T=MON_.mano.cruza,t=c-T;return t<0?0.55*Math.sin(2*Math.PI*c/T):t<1.2?0.4*Math.sin(13*t)*Math.exp(-4.5*t):0;};
 const MOV_paso={paso:0.4,y0:1.5};
 // dónde van los pies en el marco de la criatura
 function montaRaiz(e,m){const o=montaPunto(e,m,_mvV[11]),[x,z]=montaLocal(e,o.x,o.z);return[x,o.y-e.y,z];}
@@ -158,12 +161,15 @@ function montaFierro(K,w){const g=K.gunM;if(!g||!K.arma||!K.gunB)return;g.positi
 // se soltó: del lomo a la postura de ir por el aire. Si lo botaron, bracea y patalea hasta tocar el suelo
 function montaCae(s,K,Q,dt){
   Q.sale+=dt;const k=suave(Q.sale/MOV_.sale);Q.fv=clamp((Q.fv??1)-(s.onGround?dt/0.16:0),0,1);
-  if(Q.vuela&&!s.inmovil&&Q.fv>0){
-    const w=(Q.m.f===2?1:suave(Q.sale/0.2))*suave(Q.fv),t=Q.sale*11;
-    montaPatalea(K,w,t);
-  }
+  const tira=Q.m.f===2&&!s.inmovil;if(tira&&(s.onGround||Q.pisa))Q.pisa=(Q.pisa||0)+dt; // lanzado: pisa, s desde que tocó el suelo
+  if(Q.pisa)Q.fv=clamp(1-Q.pisa/0.3,0,1);
+  if(Q.Y){Q.yt+=dt;const w=suave(Q.yt/0.16);if(w<1)cuerpoDesde(K,Q.Y,w);else MONV.delete(K);return;}
+  if(Q.vuela&&!s.inmovil&&Q.fv>0)montaPatalea(K,(tira?1:suave(Q.sale/0.2))*suave(Q.fv),Q.sale*11);
+  const echa=tira?1-suave(((Q.pisa||0)-MOV_.echa[0])/MOV_.echa[1]):0; // da una vuelta entera, llega de boca y se queda ahí hasta que lo toma la caída de personajes-preso.js
+  if(echa>0){K.hips.quaternion.premultiply(_mvQ[1].setFromAxisAngle(_esX,-((MOV_.vuelta*suave(Q.sale/0.72)+0.5*(1-suave(Q.sale/0.72)))%(Math.PI*2))*echa));if(Q.pisa)K.hips.position.y-=MOV_.echa[2]*suave(Q.pisa/0.12)*echa;}
+  if(tira&&Q.pisa&&K.preso&&K.preso.bt>=0){K.player.updateMatrixWorld(true);Q.Y=cuerpoFoto(K);Q.yt=0;K.preso.de=1;K.preso.bt=0.6;} // ya está de boca: sigue desde ahí la caída de personajes-preso.js, sin volver a caerse
   if(Q.S&&k<1)cuerpoDesde(K,Q.S,k);
-  if(k>=1&&(!Q.vuela||Q.fv<=0||Q.sale>2.5))MONV.delete(K);
+  if(k>=1&&echa<=0&&(!Q.vuela||Q.fv<=0||Q.sale>2.5)||Q.sale>4)MONV.delete(K);
 }
 // braceo y pataleo de cuerpo entero. w: cuánto manda · t: fase
 function montaPatalea(K,w,t){
@@ -177,7 +183,7 @@ function montaPatalea(K,w,t){
 function montaManoOye(e,L){
   const a=e.aho,l=MON_MANO[a.acc],t=l?a.t:0,z=e.zm.monO||0,T=MON_.mano.aviso;e.zm.monO=t;if(!l)return;
   if(z<T-0.13&&t>=T-0.13)ahoOye(e,"latigo",0.8);
-  if(z<T&&t>=T){const p=montaCuero(e,...MOV_.asiento[l],_mvV[11]);ahoOye(e,"martillazo",1);ahoOye(e,"chapoteo",1.2);puff(p.x,p.y,p.z,14,0xb8c8be,4,3);ariEmpuje(e.zm,"pec",2);if(L.some(m=>m.j===players[0]||m.id===red.id))st.shake=Math.max(st.shake||0,0.35);}
+  if(z<T&&t>=T){const p=montaCuero(e,...MOV_.asiento[l],_mvV[11]);ahoOye(e,"martillazo",1);ahoOye(e,"chapoteo",1.2);puff(p.x,p.y,p.z,7,0xb8c8be,4,2);ariEmpuje(e.zm,"pec",2);if(L.some(m=>m.j===players[0]||m.id===red.id))st.shake=Math.max(st.shake||0,0.35);}
 }
 /* ---- teclas ---- */
 let monArma=null;

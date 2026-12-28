@@ -45,7 +45,7 @@ const hasta = async (f, ms = 20000) => { const t = Date.now(); while (Date.now()
     const veB = await hasta(() => otro(() => EA().aho.mon.find(m => m.id !== red.id)?.l).then(q => q === -l), 3000); await hasta(() => a.acc === 'anda', 6000); dice('seCambiaDeLado', !!cruza && !!veB && lado() === -l, { l, cruza, veB, sigue: a.mon.length });
     const hp = () => ja.st.hp; mano(); const gA = await hasta(() => A.evaluate(() => monVe && monVe.m.f === 2), 5000), gB = await hasta(() => otro(() => EA().aho.mon.some(m => m.f === 2)), 1500), suelta = await hasta(() => !a.mon.length && hp() > 0, 3000);
     const [lx, lz] = montaLocalDe(E, ja.st); dice('laManoLoLanza', !!gA && !!gB && !!suelta && lz < -1, { gA, gB, suelta, lx, lz }); await hasta(() => a.acc === 'anda', 6000);
-    dice('caeYPisa', !!await hasta(() => A.evaluate(() => !monVe && st.onGround && !MONV.has(CUERPO)), 6000), 0); ja.st.monE = 0; dice('vuelveASubir', (await sube(A, ja, -1.6))[0], 0); await hasta(() => a.mon.length && a.mon[0].t > 1.4, 5000);
+    dice('caeYPisa', !!await hasta(() => A.evaluate(() => !monVe && st.onGround && !(st.agT > 0) && !MONV.has(CUERPO)), 6000), 0); ja.st.monE = 0; dice('vuelveASubir', (await sube(A, ja, -1.6))[0], 0); await hasta(() => a.mon.length && a.mon[0].t > 1.4, 5000);
     await A.evaluate(() => { T.sprintHeld = false; T.jumpPressed = true; }); const baja = await hasta(() => !a.mon.length, 3000); await A.evaluate(() => { T = {}; }); dice('saltaYSeBaja', !!baja && !!await hasta(() => A.evaluate(() => !monVe && st.onGround), 5000), !!baja);
     clearInterval(fija); dice('errores', !A.errs.length && !B.errs.length, [...A.errs, ...B.errs].slice(0, 4));
   } catch (e) { fallas++; console.log('✗ montared ' + e.message); }
