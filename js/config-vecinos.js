@@ -93,6 +93,7 @@ CONFIG.vecinosVista={
   cuello:{eladio:1.7,norma:1.2,sonia:1.8,moises:1.3,herminia:2,cristian:1.5,renata:3,isidora:3.1,amaro:3.7,julieta:3.5}, // cuánto se les acorta (en unidades del cuerpo): con el de un adulto parecían muñecos
   luche:{inicio:[54.6,-74.23],cuadros:[[54.06,-74.23,1],[53.65,-74.28,1],[53.23,-74.33,1],[52.81,-74.38,2],[52.4,-74.43,1],[51.98,-74.48,2],[51.55,-74.53,2]],salto:0.52,alto:0.15,pausa:1.4}, // los cuadros dibujados en el piso (metro-zonas.js) y con cuántos pies se pisan · s por salto · m · s entre turnos
   olla:[53.32,-6.024,-80.97],lata:[52.1,-6.24,-83.1],rueda:[56.15,-5.97,-85.76], // la olla abierta sobre la mesa, la conserva que revisan y el centro de la rueda del ventilador
+  mesaOlla:[52.55,-80.6], // la olla grande, al medio de la mesa
   platos:[[50,-81.02],[52.3,-81.02],[50.4,-80.18],[51.7,-80.18],[53,-80.18],[49.58,-80.6]], // dónde está el tazón de cada puesto de la mesa
   costura:[[52.55,-95.42],[52.87,-95.95]],         // y la prenda de cada silla en que se cose
   niega:0.13,         // m que se separan de un colchón en el piso, para no pisarlo
@@ -142,7 +143,7 @@ CONFIG.vecinosVista={
       {de:"isidora",si:"papa",dice:["Mi papá tose toda la noche. Yo me hago la dormida para que no se preocupe.","¿Usted conoce a alguien que sepa de pulmones? Es por mi papá."]},
       {de:"isidora",si:"alivio",una:true,dice:["Mi papá ya no tose. Anoche dormí de corrido."]},
       {de:"norma",si:"nada",dice:["No queda qué echarle a la olla. Si encuentran conservas allá afuera, tráiganlas al alijo.","Hoy no hay almuerzo. A los niños les dije que mañana. Tráiganme algo para que sea verdad."]},
-      {de:"norma",si:"poco",dice:["Queda poco en la despensa. Estoy sirviendo menos, y los niños ya se dieron cuenta.","Con lo que hay, alcanza para hoy. Mañana no sé."]},
+      {de:"norma",si:"poco",dice:["Queda poco en la despensa. Estoy sirviendo menos, y los niños ya se dieron cuenta.","Hoy sirvo un tazón chico por cabeza. Mañana no sé."]},
       {de:"norma",si:"agua",dice:["La cañería no da para todos. Estoy midiendo el agua tazón por tazón.","Los bidones se están vaciando más rápido de lo que gotea esa cañería."]},
       {de:"norma",si:"abrio",dice:["Abrí una caja de las que trajeron. Hoy comen todos.","Saqué conservas del alijo. Se notó en la mesa, gracias."]},
       {de:"eladio",si:"correa",dice:["¿Siente ese chirrido? La correa del ventilador se está cortando. Con un poco de chatarra aguanta.","Ese ventilador es el aire de todos. Hay que arreglarlo antes de que se pare."]},

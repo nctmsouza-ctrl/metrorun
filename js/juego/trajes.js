@@ -53,8 +53,8 @@ function trajeCarga(voc,n){
   if(trajeOtro(n))return TRAJE.pedido[c]||(TRAJE.pedido[c]=trajeCarga(voc,trajeNivel(n)).then(()=>figuraArma(voc,trajeNivel(n))).catch(e=>{delete TRAJE.pedido[c];throw e;}));
   return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{
     const p=TRAJE.piezas[c]=trajeAlto(_trajeReparte(trajeOnda(glbGeometry("t_"+voc+"_"+n))));return _trajeArchivo(p.userData.extras.color).then(()=>{
-      const g=TRAJE.geo[c]=_trajeCuerpo(voc,p),telas=[tramaPone(g,matPiel(g),true),tramaPone(p,matPiel(p,undefined,undefined,undefined,true))];
-      return Promise.all([g.userData.lista,p.userData.lista,...telas]).then(()=>trajePrepara(g,p)).then(()=>{g.userData.ok=true;});});
+      const g=TRAJE.geo[c]=_trajeCuerpo(voc,p),pelos=jugablePelos(g,voc),telas=[tramaPone(g,matPiel(g),true),tramaPone(p,matPiel(p,undefined,undefined,undefined,true))];
+      return Promise.all([g.userData.lista,p.userData.lista,...telas]).then(()=>pelos).then(pelo=>trajePrepara(g,p,...(pelo?[[pelo,peloMat()]]:[]))).then(()=>{g.userData.ok=true;});});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("traje "+c+": "+e.message);throw e;}));
 }
 
@@ -174,7 +174,7 @@ function trajePiezas(K,voc,n){
   const m=new THREE.SkinnedMesh(g,matPiel(g));
   m.bind(new THREE.Skeleton(u.huesos.map(h=>gr[h]),u.huesos.map(h=>new THREE.Matrix4().makeTranslation(-o(h)[0],-o(h)[1],-o(h)[2]))),new THREE.Matrix4());
   m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(conLOD(m));K.piel.push(m);
-  K.cuelga=cad.length?trajeCadenas(cad,ori):null;
+  K.cuelga=cad.length?trajeCadenas(cad,ori,voc,x.cuerpo):null;
   if(trajeOtro(n)&&CONFIG.figura[voc].pelo==="cola"){const q=figuraCola(),h=new THREE.Mesh(q.g,q.m),a=ori("head");h.position.set(-a[0],-a[1],-a[2]);h.castShadow=true;K.head.add(h);K.sueltos.push(h);}
   if(x.espalda){const E=x.espalda,w=ARMAS3D.malla(E.arma),a=ori(E.h);w.position.set(E.p[0]-a[0],E.p[1]-a[1],E.p[2]-a[2]);w.quaternion.set(...E.q);gr[E.h].add(w);K.sueltos.push(w);K.espalda={id:E.arma,g:w};trajeEspalda(K);}
 }

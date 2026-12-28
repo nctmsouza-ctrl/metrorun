@@ -36,7 +36,7 @@ function bbFuera(){const C=TSC,{W,L,Y,techo:T}=BB,R=aRand(1),g=0.35;
 }
 // ventana recta de fierro con palillos, de 3 por 4 vidrios
 function bbVentanaRecta(s,c,t0,t1,y0,y1,R){const n=3,m=y1-y0>1.2?4:2,C=TSC,hz=s==="n"||s==="s",P=(t,y,u,z,g)=>aseg("met",orPt(s,c,t,y),orPt(s,c,u,z),g,C.fierro);
-  for(let i=0;i<n;i++)for(let j=0;j<m;j++)if(R()>0.22)orCara("glass",s,c,t0+(t1-t0)*i/n,t0+(t1-t0)*(i+1)/n,y0+(y1-y0)*j/m,y0+(y1-y0)*(j+1)/m,C.vidrio);
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++)if(R()>0.22)orCara("glass",s,c,t0+(t1-t0)*i/n,t0+(t1-t0)*(i+1)/n,y0+(y1-y0)*j/m,y0+(y1-y0)*(j+1)/m,C.vidrio);else vidrioCaido((t,h,d)=>orPt(s,c+d,t,h),t0+(t1-t0)*i/n,t0+(t1-t0)*(i+1)/n,y0+(y1-y0)*j/m,y0+(y1-y0)*(j+1)/m,0,{solo:true});
   for(let i=0;i<=n;i++){const t=t0+0.02+(t1-t0-0.04)*i/n;P(t,y0,t,y1,i%n?0.03:0.05);}for(let j=0;j<=m;j++){const y=y0+0.02+(y1-y0-0.04)*j/m;P(t0,y,t1,y,j%m?0.03:0.05);}
   if(hz)orCol(t0,c-0.05,t1,c+0.05,y0,y1);else orCol(c-0.05,t0,c+0.05,t1,y0,y1);}
 function bbLejos(){let sd=7300;const L=BB.L;for(const v of BB.VENT)orFalso("s",L-0.2,v[0]-0.9,v[0]+0.9,v[2],v[3]-0.9,5,sd++);const p=BB.PUERTAS[1];orFalso("s",L-0.3,p[0]-0.95,p[0]+0.95,0.22,2.25,6,sd++);}

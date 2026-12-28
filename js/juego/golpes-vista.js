@@ -47,9 +47,20 @@ const GOLPE=(function(){
     for(let i=0;i<V.length;i++){
       const L=V[i];if(!L||!mat(i))continue;const k=Math.hypot(_M.elements[0],_M.elements[1],_M.elements[2]);if(k<0.05)continue;
       _I.copy(_M).invert();_o.copy(o).applyMatrix4(_I);_d.copy(d).transformDirection(_I);const ox=_o.x,oy=_o.y,oz=_o.z,dx=_d.x,dy=_d.y,dz=_d.z;
-      for(const v of L){const x=P.getX(v)-ox,y=P.getY(v)-oy,z=P.getZ(v)-oz,t=x*dx+y*dy+z*dz,f=Math.sqrt(Math.max(0,x*x+y*y+z*z-t*t))*k,n=t*k>max?99:f<ancho&&(ancho<2||t>0)?t*k+f*lado:50+f*20;if(n<mejor){const D=!!duro&&duro(i,P.getX(v),P.getY(v),P.getZ(v)),N=D?n+S.duro:n;if(N>=mejor)continue;mejor=N;RES.duro=D;RES.i=i;RES.k=k;RES.r.set(P.getX(v),P.getY(v),P.getZ(v));}}
+      for(const v of L){const x=P.getX(v)-ox,y=P.getY(v)-oy,z=P.getZ(v)-oz,t=x*dx+y*dy+z*dz,f=Math.sqrt(Math.max(0,x*x+y*y+z*z-t*t))*k,n=t*k>max?99:f<ancho&&(ancho<2||t>0)?t*k+f*lado:50+f*20;if(n<mejor){const D=!!duro&&duro(i,P.getX(v),P.getY(v),P.getZ(v)),N=D&&!duro.macizo?n+S.duro:n;if(N>=mejor)continue;mejor=N;RES.duro=D;RES.i=i;RES.k=k;RES.r.set(P.getX(v),P.getY(v),P.getZ(v));}}
     }
     if(RES.i<0||mejor>tope)return false;RES.lejos=mejor>=50;mat(RES.i);RES.w.copy(RES.r).applyMatrix4(_M);return true; // 68: pasó a más de 0,9 m de toda la malla (hundido o fuera de cuadro). En un jefe grande, más: el tiro entre las patas cuenta, y sin esto la sangre salía en el aire
+  }
+  // las puertas del pecho son dos planchas con pocos puntos: el tiro que las cruzaba encontraba la carne de atrás y el vidrio sangraba. Se miran como cajas: si la bala entra por una, pegó ahí
+  function puertas(K,V){
+    const mat=matPes(K,1),C=V.puertas||(V.puertas=["puL","puR"].map(b=>{const i=V.idx[b],P=V.geo.attributes.position,B=new THREE.Box3();for(const v of porHueso(V.geo)[i])B.expandByPoint(_p.fromBufferAttribute(P,v));return{i,B};}));
+    for(const {i,B} of C){
+      if(!mat(i))continue;_I.copy(_M).invert();_o.copy(_q).applyMatrix4(_I);_d.copy(_c).transformDirection(_I);let a=-1e9,z=1e9;if(_d.z<0.2)continue; // mira hacia -z; por detrás no
+      for(const k of "xyz"){const n=_d[k]||1e-9,p=(B.min[k]-_o[k])/n,q=(B.max[k]-_o[k])/n;a=Math.max(a,Math.min(p,q));z=Math.min(z,Math.max(p,q));}
+      if(a>z)continue;_p.copy(_o).addScaledVector(_d,a);const w=_o.copy(_p).applyMatrix4(_M);
+      if(!RES.lejos&&_d.copy(RES.w).sub(w).dot(_c)<-0.9)continue; // un brazo que iba por delante
+      RES.i=i;RES.duro=true;RES.lejos=false;RES.r.copy(_p);RES.w.copy(w);return;
+    }
   }
   // t: sin los colgajos (pelo, tiras de ropa); el tiro los atraviesa, si no la herida y el chorro quedaban en una punta suelta
   const matPes=(K,t)=>i=>{if(K.sin&&K.sin.has(i)||t&&/^xt/.test(K.V.nom[i]))return false;const p=K.V.ori[K.V.nom[i]];_M.copy(K.B[i].matrixWorld).multiply(_T.makeTranslation(-p[0],-p[1],-p[2]));return true;};
@@ -78,8 +89,10 @@ const GOLPE=(function(){
     const l=Math.hypot(dx,dy,dz)||1,F=clamp(0.35+dmg/45,0.4,2.2),w=dmg/(e.max||1),t=performance.now()/1000;_q.set(x,y,z);_c.set(dx/l,dy/l,dz/l);
     if(e.pes){
       const K=m.K;if(!K||!K.V||!m.ini)return null;const V=K.V;e.g.updateMatrixWorld(true);
-      if(!busca(V.geo,matPes(K,1),_q,_c,0.14,1,1e9,GOLMOT.duro(e.pes.k,V.nom)))return null;if(gx!==undefined)_c.set(gx,0,gz).normalize();
-      if(GOLMOT.suena(e,RES,gx!==undefined)){if(e.pes.k==="camilla")GOLMOT.catre(m,"",F);return RES.w;} // fierro contra fierro: ni herida ni sangre
+      if(!busca(V.geo,matPes(K,1),_q,_c,0.14,1,1e9,GOLMOT.duro(e.pes.k,V.nom)))return null;if(gx!==undefined){if(e.grande&&RES.w.y>_q.y+S.alzaFierro)return null;_c.set(gx,0,gz).normalize();} // mirando para arriba, el machetazo le abría el cuello a La Hora Punta, a nueve metros
+      if(e.pes.k==="horapunta"&&gx===undefined)puertas(K,V);
+      GOLMOT.mole(e,m,_c,RES.w,F,gx===undefined?"":GOLPE.arma);
+      if(GOLMOT.suena(e,RES,gx!==undefined)){if(e.pes.k==="camilla")GOLMOT.catre(m,"",F);if(e.pes.k==="horapunta")asusta(m,F,t);return RES.w;} // fierro contra fierro: ni herida ni sangre
       if(V.piel)jefeHiere(m,V.piel,RES,(0.12+0.08*F)*(0.5+0.5*he)/RES.k);
       else hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.035+0.075*F)*he/RES.k,0.26);
       if(perd>1&&!V.piel){const P=S.herida.perdigones,H=m.her;perdigona(V.geo,Math.min(perd-1,P.max),P.abre,(p,n)=>{let o=-1;for(let j=0;j<GOLPE_N;j++)if(!(H[j*4+3]>0)){o=j;break;}if(o<0)o=1+n%(GOLPE_N-1);H[o*4]=p.x;H[o*4+1]=p.y;H[o*4+2]=p.z;H[o*4+3]=lerp(...P.perdigon,Math.random())/RES.k;});}
@@ -87,7 +100,7 @@ const GOLPE=(function(){
         for(const k of [-1,1])hiere(m.her,GOLPE_N,_p.copy(RES.r).addScaledVector(_d,k*L/RES.k),(0.04+0.028*F)/RES.k,0.15);}
       if(F>S.mana.desde)mana(e,m,null,F*S.mana.pes,K);
       dobla(e,m,K,RES.i,F*(e.grande?S.grande[e.pes.k]??0.3:1)*(gx!==undefined?S.fierro*(S.pesaFierro[GOLPE.arma]??1):1),w,t,gx!==undefined||F>1.4,gx===undefined);
-      if(e.jx==="horapunta"&&typeof GENTE!=="undefined"){GENTE.susto={x:RES.w.x,y:RES.w.y,z:RES.w.z,t,k:Math.min(1,F/1.6)};GOLMOT.raices(m,RES.w,F);} // los que lleva pegados lo sienten (pesadillas-gente.js)
+      if(e.pes.k==="horapunta")asusta(m,F,t);
       m.golAn={b:K.B[RES.i],r:K.B[RES.i].worldToLocal(RES.w.clone()),q:S.sale[e.pes.k]};if(e.pes.k==="camilla")GOLMOT.catre(m,V.nom[RES.i],F);m.ult={t,i:RES.i,dmg,cab,filo,d:_c.clone()};if(!V.piel){const q=/([LCR])$/.exec(V.nom[RES.i]);m.cara={t:0,k:Math.min(1,0.45+0.4*F)*(e.pes.acc==="anda"?1:S.cara.enAtaque),l:e.pes.k==="apretados"&&q?q[1]:""};}vivo(e,m,K,RES.i,w,dmg,filo);
     }else{
       const M=mallaJefe(m);if(!M||!m.res)return null;e.g.updateMatrixWorld(true);const P=pelo(m),cuelga=!!(e.ten||e.aho),pesa=gx!==undefined&&cuelga?S.alLado:1; // cuelga: el Tendido y el Ahogado, con el cuerpo colgando atrás de brazos y pelo. En el Ariete y el Sudario se probó y se veía peor: la pierna golpeada sale volando y se llevaba el chorro
@@ -120,6 +133,8 @@ const GOLPE=(function(){
   function empapa(dt){for(let i=empapan.length-1;i>=0;i--){const h=empapan[i];h.t+=dt;if(h.v.x!==h.x||h.v.w!==h.w||h.t>=h.d){if(h.v.x===h.x&&h.v.w===h.w)h.v.w=h.b;empapan.splice(i,1);continue;}h.v.w=h.w=lerp(h.a,h.b,1-(1-h.t/h.d)**2);}}
 
   /* ---- se dobla ---- resortes por hueso: el golpeado cede entero y los de más abajo, cada vez menos; todo el cuerpo se va con el tiro ---- */
+  // los que La Hora Punta lleva pegados sienten el golpe (pesadillas-gente.js)
+  function asusta(m,F,t){if(typeof GENTE==="undefined")return;GENTE.susto={x:RES.w.x,y:RES.w.y,z:RES.w.z,t,k:clamp(F/1.6,0.6,1)};GOLMOT.raices(m,RES.w,F);}
   function dobla(e,m,K,i,F,w,t,seco,bala){
     if(S.panzon[e.pes.k]){const z=m.pz||(m.pz={x:0,v:0});z.v=Math.max(-2.4,z.v-S.panzon[e.pes.k].hunde*F);z.x=Math.max(-0.12,z.x-0.035*F);}
     const V=K.V,P=PESP[e.pes.k],g=m.gol||(m.gol={s:{},L:{},c:[0,0,0,0,0,0],tarde:[],ac:0,t,sig:0}),c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),q=m.tec>0.5?-1:1,lx=(_c.x*c-_c.z*s)*q,lz=_c.x*s+_c.z*c;
@@ -207,7 +222,7 @@ const GOLPE=(function(){
   const tarda=(g,b,r,n,k)=>{const G=g.len||(g.len={}),v=G[b]||(G[b]=[0,0,0]),q=1-Math.exp(-k);for(let j=0;j<n;j++)v[j]+=(r[j]-v[j])*q;return v;};
   // lo llama pesAnima después de la postura y antes de poner las extremidades
   function pose(e,m,h,P,dt){
-    const g=m.gol;if(!g)return;dt=Math.min(dt,1/30);if(g.mo||g.ti)GOLMOT.paso(e.pes.k,m,g,dt);const len=S.lento[e.pes.k],Z=S.panzon[e.pes.k],at=x=>Z?x*(x>0?Z.atras:Z.vuelve):x;
+    const g=m.gol;if(!g)return;dt=Math.min(dt,1/30);if(g.mo||g.ti||g.pies)GOLMOT.paso(e.pes.k,m,g,dt);const len=S.lento[e.pes.k],Z=S.panzon[e.pes.k],at=x=>Z?x*(x>0?Z.atras:Z.vuelve):x;
     for(let i=g.tarde.length-1;i>=0;i--){const d=g.tarde[i];if((d.t-=dt)>0)continue;const r=g.s[d.b]||(g.s[d.b]=[0,0,0,0,0,0]);for(let j=0;j<3;j++)r[j+3]+=d.v[j];g.tarde.splice(i,1);}
     if(g.bl>0)g.bl-=dt;if(g.pisa>0)g.pisa-=dt;if(g.baja>0)g.baja-=dt;if(g.vu>0&&(g.vu-=dt)>0&&e.pes.acc!=="anda")g.vu=0;if(g.du)encoge(e,m,g,h,P,dt);if(g.coj)renguea(e,m,g,h,P,dt);if(g.qu)secuela(e,m,g,h,P,dt);if(m.cara)cara(m,h,dt);
     for(const b in g.s){const r=g.s[b];for(let j=0;j<3;j++){const l=g.vu>0,q=l&&r[j]*r[j+3]<=0;paso(r,j,q?S.vuelve.k:g.bl>0||l?95:190,q?S.vuelve.c:g.bl>0||l?12:15,dt,g.bl>0||l?S.fuerte:0.6);} // con un fierro se va rápido y se endereza con esfuerzo; si se pone a atacar, vuelve al tiro

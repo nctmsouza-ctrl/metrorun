@@ -24,7 +24,8 @@ def piezas(v, n):
     if e.espalda: ex["espalda"] = e.espalda
     if v == "atleta": ex["sinHueso"] = ["arcoE"]   # el arco viejo de la espalda: esa arma ya no existe
     if v == "grafitera": ex["sinHueso"] = ["coat"]   # el faldón viejo del abrigo: lo reemplaza el del traje, que se mueve con el viento
-    if v == "medica": ex["borra"] = {"cajas": [[[-0.24, -0.22, 1.145], [0.24, -0.18, 1.185]], [[0.12, -0.215, 1.12], [0.2, -0.015, 1.345]]], "salva": []}   # vara y hachuela que atravesaban el hombro
+    if v == "medica": ex["borra"] = {"cajas": [[[-0.24, -0.22, 1.145], [0.24, -0.18, 1.185]], [[0.12, -0.215, 1.12], [0.2, -0.015, 1.345]], [[0.05, -0.04, 1.318], [0.15, 0.095, 1.41]]], "salva": []}   # vara y hachuela que atravesaban el hombro, y la manguera cortada que quedaba en la máscara
+    if v == "ingeniero": ex["borra"] = {"cajas": [[[-0.032, 0.13, 1.52], [0.032, 0.162, 1.576]]], "salva": []}   # aro y vidrio del foco del casco base: el traje trae el suyo y se veían los dos. Su caja se queda de soporte
     if v == "veterinario": ex["borra"] = BORRA   # abrigo largo, esclavina, sombrero, pelo y manga del modelo base: los reemplaza el traje (vet.py)
     d = L.terminar(os.path.join(SAL, "t_%s_%d.glb" % (v, n)), extras=ex, mugre=(0.3 if n < 4 else 0.12) * (0.5 if v == "veterinario" else 1)); tr = sum(len(p.bm.faces) for p in L.PARTES)
     if os.environ.get("CV_DETALLE"):

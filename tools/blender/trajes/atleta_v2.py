@@ -129,6 +129,19 @@ def canillera(side, col, ribete=None, mat=None, z0=0.185, z1=0.385, banda_=None)
 
 
 # ------------------------------------------------------------------ 1 · CORREDOR (traje inicial)
+# lo que sujetaba la mochila en el cuerpo base: una sola correa, separada del hombro, y una franja suelta en la espalda. La reemplazan dos tirantes
+BORRA = {"cajas": [[[-0.145, -0.11, 0.975], [0.147, 0.115, 1.297]], [[-0.11, -0.1, 1.187], [0.11, -0.066, 1.233]]], "salva": [[[-0.11, 0.08, 1.06], [0.11, 0.14, 1.2]], [[-0.095, -0.095, 0.96], [0.095, 0.095, 1.095]]]}
+
+
+def mochila(n):
+    """los dos tirantes de la mochila: pasan bajo los bidones, que quedan prendidos a ellos, y una cincha los une. Con peto terminan en su borde"""
+    def ropa(hs):
+        q = np.isin(e.dom[e.T], hs).all(1) & (e.G["P"][e.T][:, :, 2] < 1.31).all(1) & ~C.sobra(e.G["P"], e.T, [[-0.11, 0.08, 1.06], [0.11, 0.14, 1.2]]); return BVHTree.FromPolygons([tuple(p) for p in e.P], [tuple(int(i) for i in k) for k in e.T[q]], all_triangles=True)   # la ropa sin los bidones
+    kx, ky = e.M["t"].get("pack", (1, 1)); K = dict(x=0.083, gira=-0.36, alisa=3, sep=0.0065, ancho=0.032, tree=ropa(["hips", "spine", "chest", "shL", "shR", "neck"]), gb=138, ancla=(0.076 * kx, -0.112 * ky, 1.2))
+    if n < 3: tirantes_bolso("#2b2e33", gf=-30, cinta=1.076, talle=(ropa(["hips", "spine", "chest"]), r_ropa(("pack", "arcoE", "kit"))), **K)
+    else: tirantes_bolso(*(("#2a211b", "cuero") if n == 3 else ("#2b2e33", "nailon")), gf=44, **K)
+
+
 def corredor():
     A = e.A; colas(2, 0.36); dorsal(); rinonera(); brazalete(-1, GRIS)
     for sd in LADOS: kinesio(sd, A); codera(sd, A)
@@ -223,13 +236,6 @@ def laminas(col, mat, n=3, z=1.058, alto=0.074, a=50, pinta=None, sep=0.013):
     return o
 
 
-def tirantes(yb, col="#2a211b", mat="cuero"):
-    """tirantes del peto: suben del pecho al hombro y bajan por la espalda"""
-    for sd in LADOS:
-        x = sd * 0.098; P = [(x, frente(x, 1.25, 0.03, 0.03) + 0.014, 1.25), (x, frente(x, 1.31, 0.03, 0.03) * 0.75 + 0.012, 1.325), (x * 1.02, 0.0, 1.358), (x, -0.06, 1.345), (x, min(-0.1, detras(x, 1.28, 0.03, 0.03, 0.004)), 1.28)]
-        pieza(F().loft(curva(P, 4), (0.034, 0.007), 0.002, arriba=(0, 0, 1)), col, "chest", mat, prio=0.9); p = P[0]; box((p[0], p[1] + 0.004, p[2] + 0.012), (0.042, 0.008, 0.03), "#9a9ea2", "chest", rot=(RAD(20), 0, 0), bev=0.002, mat="cromo")
-
-
 def faldon(side, col, mat, placa=None):
     """faldón: placa que sigue el muslo por fuera, colgada del cinturón con dos correas"""
     bn = "th" + lado(side); o = concha(bn, lambda u: 0.575 + 0.02 * abs(2 * u - 1) ** 2, 0.775, sg(side, 22), sg(side, 128), col, g=0.011, sep=0.012, nu=10, nv=7, mat=mat, prio=1.15)
@@ -262,9 +268,9 @@ def rompefilas():
         return lambda p, nrm: (*(hexc("#d6aa35") if int(math.floor((p.x + (p.z - 0.9) * 0.7) / 0.034)) % 2 == 0 else hexc("#1b1b1c")), "pintura")
     la = laminas(STEEL, "chapa", pinta=peligro)
     for o in la[:2]: remaches(o, [(0.1, 0.5), (0.9, 0.5)], "spine", 0.0055)
-    tirantes(0); tor(0.094, 0.034, (0, -0.004, 1.318), T, "chest", mat="goma", esc=(1, 1.06, 0.9)); cy2(0.005, 0.03, (0.06, 0.1, 1.34), "#b9bcc0", "chest", rot=(RAD(-60), 0, RAD(-30)), bev=0.001, mat="cromo")   # cámara de neumático al cuello, con su válvula
+    tor(0.094, 0.034, (0, -0.004, 1.318), T, "chest", mat="goma", esc=(1, 1.06, 0.9)); cy2(0.005, 0.03, (0.06, 0.1, 1.34), "#b9bcc0", "chest", rot=(RAD(-60), 0, RAD(-30)), bev=0.001, mat="cromo")   # cámara de neumático al cuello, con su válvula
     for zz in (1.215, 1.115):
-        for a0, a1 in ((58, 128), (232, 302)): cinta("chest", zz, ancho=0.028, mat="cuero", a0=RAD(a0), a1=RAD(a1), cx=0.0, rmax=0.32)
+        pieza(banda(arb("chest", ("pack", "arcoE", "kit")), (0, 0, zz), (0, 0, 1), (0, 1, 0), RAD(58), RAD(302), 0.028, 0.005, 0.003, n=36, rmax=0.32, alisa=3), "#2a211b", "chest", "cuero", liso=True, prio=0.9, regla=r_ropa(("pack", "arcoE", "kit")))   # por atrás pasan bajo la mochila (antes terminaban cortadas a su lado)
     # brazos: acero en los dos; el derecho lleva el resorte, el izquierdo la señal
     P = dict(a=STEEL, b=T, v=A, mat="chapa", matb="goma", mv="pintura", em="rayo", peligro=True); t = R.cabeza_arbol(); R.conjunto(P, 3, "brazo pierna bota"); R.cinto(P, 3, frente_=False)
     R.casco(dict(P, v="#6f757c", mv="chapa"), 3, 46, 8, -14, t, dict(nervios=(-0.02, 0.05, 3))); R.mejillas(dict(P, v="#6f757c", b=STEEL, matb="chapa", mv="chapa"), tree=t); R.cresta(T, t, 8, 165, 0.036, 0.04, mat="goma", forma=lambda q: 0.75 + 0.25 * (int(q * 14) % 2))
@@ -341,7 +347,7 @@ def relampago():
     exo("#8a9096", CB, arms=False, columna=False); lumbar("#8a9096", CB); lbind((0.0, 0.125, 1.535), "head", 0.009)
 
 
-def atleta(n): (None, corredor, mensajero, rompefilas, relampago)[n](); carcaj()
+def atleta(n): mochila(n); (None, corredor, mensajero, rompefilas, relampago)[n](); carcaj()
 
 
 niveles.VOC["atleta"] = atleta
@@ -362,9 +368,9 @@ GRUPO = {1: "1", 2: "2", 3: "3", 4: "4"}
 
 
 def hace(n, SAL):
-    v = "atleta"; bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(REPO, "modelos", "p_%s.glb" % v)); empieza(v, n, G); niveles.mas(v); atleta(n); sisa.pon(v, n)
+    v = "atleta"; bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(REPO, "modelos", "p_%s.glb" % v)); G = dict(G, T=G["T"][~C.sobra(G["P"], G["T"], BORRA)]); empieza(v, n, G); niveles.mas(v); atleta(n); sisa.pon(v, n)
     L.TEXTURA = 0 if os.environ.get("CV_SIN_HORNEAR") else int(os.environ.get("CV_TEXTURA", "2048")); L.LADOS = {"color": L.TEXTURA, "relieve": L.TEXTURA, "material": L.TEXTURA // 2}; L.SEM, L.LADO = (3.0, 1.0, 7.0), 0.0
-    ex = {"cuerpo": e.M, "cuelgan": e.cuelgan, "nivel": n, "color": "c_%s_%s" % (v, GRUPO[n]), "sinHueso": ["arcoE"]}   # el arco viejo de la espalda: esa arma ya no existe
+    ex = {"cuerpo": e.M, "cuelgan": e.cuelgan, "nivel": n, "color": "c_%s_%s" % (v, GRUPO[n]), "sinHueso": ["arcoE"], "borra": BORRA}   # el arco viejo de la espalda: esa arma ya no existe
     L.terminar(os.path.join(SAL, "t_%s_%d.glb" % (v, n)), extras=ex, mugre=0.3 if n < 4 else 0.12); print("## atleta %d · %d triángulos · %d huesos · cuelgan %s" % (n, sum(len(p.bm.faces) for p in L.PARTES), len(L.ORDEN), [c["h"][0] for c in e.cuelgan]))
 
 

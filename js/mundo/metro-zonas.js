@@ -109,12 +109,8 @@ window.metroZonas=function(K){
     for(const [dy,h] of[[.02,.085],[.125,.085],[.23,.085]])for(const s of[-1,1]){caja2(50.78,F+dy,-83.24+s*.16-.01,51.28,F+dy+h,-83.24+s*.16+.01,"liso",0x7d6040,{rough:.95});caja2(51.03+s*.25-.01,F+dy,-83.4,51.03+s*.25+.01,F+dy+h,-83.08,"liso",0x6f5438,{rough:.95});}
     caja2(50.77,F+.32,-83.41,51.29,F+.34,-83.07,"liso",0x86684a,{rough:.95});choque(50.77,F,-83.41,51.29,F+.62,-83.07);
     for(const d of[-.1,0,.1])caja2(54.38+d-.04,F+.105,-83.58,54.38+d+.04,F+.128,-82.7,"liso",0x7a6248,{rough:.95});for(const d of[-.4,0,.4])caja2(54.24,F+.012,-83.14+d-.03,54.52,F+.105,-83.14+d+.03,"liso",0x64503a,{rough:.95});choque(54.24,F,-83.58,54.52,F+.55,-82.7);
-    // la mesa puesta: platos, tazones y cucharas, uno por persona, la olla al medio y el pan
-    const loza=[0xd8d2c0,0xb9c4bb,0x8fa3ad,0xc9a25e];
-    [[-1.6,-.42],[-2.02,0],[.7,-.42],[-1.2,.42],[.1,.42],[1.4,.42]].forEach(([u,v],i)=>{const X=x+u,Z=z+v,s=Math.sign(v),t=(y,a,b,c,h)=>bar([X+a,F+y,Z+b],[X+a,F+y+h,Z+b],c,"liso",loza[i%4],{rough:.45});
-      t(m+.004,0,0,.115,.014);t(m+.004,.2,-s*.1,.04,.085);}); // los tazones y las cucharas se mueven: vecinos-objetos.js
-    bar([x+.95,F+m+.006,z],[x+.95,F+m+.2,z],.15,"acero",0x7c848a,{metal:.5,rough:.45});bar([x+.95,F+m+.2,z],[x+.95,F+m+.212,z],.158,"acero",0x9aa1a6,{metal:.5,rough:.4});bar([x+.95,F+m+.21,z],[x+.95,F+m+.245,z],.022,"liso",0x23282c);
-    box(x-.75,F+m+.006,z+.02,.42,.03,.24,"liso",0x7a5a3a,{rotY:.15,rough:.9});box(x-.8,F+m+.036,z+.02,.24,.09,.12,"liso",0xb07a3e,{rotY:.3,rough:1});
+    // la tabla del pan; platos, vasos, la olla y lo demás de la mesa, en vecinos-objetos.js (mesaPuesta)
+    box(x-.75,F+m+.006,z+.02,.42,.03,.24,"liso",0x7a5a3a,{rotY:.15,rough:.9});
     // ropa tendida entre dos postes, atrás de la estufa, y ampolletas alrededor
     const y=F+2.25,a=48.5,b=54.7,Z=-84.1;for(const X of[a,b]){bar([X,F,Z],[X,F+3,Z],.03,"acero",0x59625f,{metal:.4});choque(X-.05,F,Z-.05,X+.05,F+3,Z+.05);bar([X,F+2.95,-77.8],[X,F+5,-77.8],.008,"liso",0x1b1d1e);} // adelante cuelgan del techo, para no tapar la mesa
     bar([a,y,Z],[b,y,Z],.007,"liso",0xc9bfa2);

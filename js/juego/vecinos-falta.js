@@ -27,9 +27,9 @@ function vefCosas(v){
   const n=clamp(Math.ceil(v.comida),0,VEF_.latas);VEF.latas[0].count=n;VEF.latas[1].count=n*2;for(const o of VEF.latas)o.visible=n>0;
   VEF.agua.forEach((a,i)=>{const c=VEC_.agua/VEF.agua.length,q=clamp(v.agua/c-i,0,1);a.visible=q>0.02;a.scale.y=Math.max(0.01,q*0.29);});
   // cuánto sirve Norma: con poca comida, el caldo llega más abajo
-  const s=VEF.porc=v.comida<=0?0:lerp(VEF_.poco,1,clamp(v.comida/VEF_.sobra,0,1));
-  for(const o of VOB.sopa){o.visible=s>0;o.position.y=lerp(0.013,0.042,s);o.scale.setScalar(lerp(0.52,1,s));}
-  VOB.caldo.visible=s>0;VOB.caldo.position.y=VEV_.olla[1]+lerp(0.02,0.09,s);VOB.caldo.scale.setScalar(lerp(0.95,1,s));
+  const dias=v.comida/Math.max(1,vecVivos(v).length),q=clamp(dias/VOL_.gente.pocos,0,1),s=VEF.porc=v.comida<=0?0:lerp(VEF_.poco,1,clamp(v.comida/VEF_.sobra,0,1));
+  for(const o of VOB.sopa){const c=Math.min(s,q);o.visible=s>0;o.position.y=lerp(0.013,0.042,c);o.scale.setScalar(lerp(0.52,1,c));}
+  VOB.caldo.visible=s>0;VOB.caldo.position.y=VEV_.olla[1]+lerp(0.014,0.09,Math.min(s,q));VOB.caldo.scale.setScalar(lerp(0.93,1,s));mesaSegun(dias);
 }
 // el ventilador con la correa gastada: gira más lento, se bambolea y chirría en cada vuelta
 function vefVentilador(dt,v,fuerza){

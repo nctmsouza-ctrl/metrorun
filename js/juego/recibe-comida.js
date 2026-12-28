@@ -2,7 +2,7 @@
    la luz de la mesa baja si falta y sube cuando comen lo que trajiste, con vapor en la olla y los tazones. La mano en la guata y la espalda caída, en vecinos-falta.js. Números, CONFIG.volver.recibe.comida.
    Solo navegador. Script clásico: va después de recibe-animo.js. */
 "use strict";
-const RCM={g:null,tex:null,cv:null,clave:"",k:1,hambre:false,vapor:[],caras:{},cara:0,puesta:false}; // k: cuánta luz tiene la mesa · caras: a quién se la cambió · hambre: queda para menos de CONFIG.volver.gente.pocos días
+const RCM={g:null,tex:null,cv:null,clave:"",k:1,hambre:false,vapor:[],caras:{},cara:0,cede:0,farol:false,puesta:false,v:new THREE.Vector3(),c:new THREE.Color()}; // k: cuánta luz tiene la mesa · caras: a quién se la cambió · cara: fuerza de la lámpara sobre la gente · cede: cuánto se la deja a caraLuz · hambre: queda para menos de CONFIG.volver.gente.pocos días
 // para cuántos días alcanza lo que hay, con lo guardado en el alijo
 const comidaDias=(v,A)=>{const n=v?vecVivos(v).length:0;return n?(v.comida+(A.stock.conservas||0)*VEC_.caja)/n:0;};
 // lo que dice la pizarra: días que hay y, si Rubén marcó algo, qué y dónde
@@ -39,7 +39,7 @@ function comidaBrinda(dt){
   if(m&&!m.brindo&&Math.hypot(x,z)<B.cerca&&-(x*Math.sin(cam.yaw)+z*Math.cos(cam.yaw))>0){
     const orden=o=>{const x=st.x-o.x,z=st.z-o.z,d=Math.hypot(x,z);return d+(-(x*Math.sin(o.face)+z*Math.cos(o.face))>0.3*d?0:9);}; // primero los que te tienen de frente
     const L=Object.values(VECV.o).filter(o=>o.en==="mesa"&&o.fase==="hace"&&o.m>=1&&!o.sale&&!o.cha&&!o.tos).sort((a,b)=>orden(a)-orden(b));
-    if(L.length>=Math.min(2,Object.keys(m.L).length||1)){m.brindo=true;L.forEach((o,i)=>{o.br=-B.sigue*i;o.gracias=B.gracias[i]||"";});
+    if(L.length>=Math.min(2,Object.keys(m.L).length||1)){m.brindo=true;CHA.te=Math.min(CHA.te??8,B.mira+1);L.forEach((o,i)=>{o.br=-B.sigue*i;o.gracias=B.gracias[i]||"";});
       for(const o of Object.values(VECV.o))if(o.fase==="hace"&&o.q?.[3]==="revuelve"&&!o.cha){o.br=-B.sigue;o.gracias="";}} // quien revuelve la olla no suelta el cucharón: te mira
   }
   for(const id in VECV.o){const o=VECV.o[id];if(o.br==null)continue;const lista=o.q?.[3]!=="come"||vecQuieta(o);
@@ -48,12 +48,16 @@ function comidaBrinda(dt){
     if(o.br>B.mira||o.sale||o.fase!=="hace"){o.br=null;o.brinda=0;}}
 }
 const comidaMira=o=>o.br!=null&&o.br>-0.5&&!CHA.d; // mientras dura, los ojos en ti
-// las caras de la mesa, cuando estás cerca y mirándolas: la luz de relleno del jugador, que en primera persona está apagada (como caraLuz, piel-ojos.js; hablando con alguien manda esa). La llama camara.js después de caraLuz
+// la lámpara de la mesa, cuando estás cerca y mirándola: les da en la cara a los que comen. Es la luz de relleno del jugador, que en primera persona está apagada, así que no suma ninguna.
+// También es la del farol, para quien sale a despedirte (CONFIG.volver.recibe.animo.espera.sale.luz).
+// La comparte con caraLuz (piel-ojos.js), que manda solo mientras hablas con alguien; entre una y otra pasa de a poco. La llama camara.js después de caraLuz
 function comidaLuz(dt){
-  const C=RCB_.comida.cerca,[mx,my,mz]=C.mesa,x=mx-st.x,z=mz-st.z,d=Math.hypot(x,z),mira=RCM.g?.visible&&FPC.on&&!introActiva(INT.p)&&-(x*Math.sin(cam.yaw)+z*Math.cos(cam.yaw))>0.4*d;
-  const q=mira?clamp((C.lejos-d)/1.5,0,1)*C.luz[RCM.hambre?0:1]:0;RCM.cara+=(q-RCM.cara)*(1-Math.exp(-3*dt));if(!FPC.on)RCM.cara=0;
-  const L=CARAL,mio=RCM.cara*(1-L.k);if(mio<0.005){if(RCM.puesta&&!L.puesta&&L.color){pfill.color.copy(L.color.c);pfill.position.copy(L.color.p);pfill.distance=L.color.d;}RCM.puesta=false;return;}
-  if(L.puesta&&L.k>0.5)return;RCM.puesta=true;pluces.updateMatrixWorld();const k=Math.min(1,C.sale/(d||1));pfill.position.copy(pluces.worldToLocal(L.v.set(st.x+x*k,my,st.z+z*k)));pfill.color.setHex(RCM.hambre?C.color[0]:C.color[1]);pfill.distance=C.alcance;pfill.intensity=Math.max(mio,pfill.intensity);
+  const F=RCB_.animo.espera.sale.luz;if(RCM.cara<0.01)RCM.farol=!!RCA.vec?.sale;const far=RCM.farol,C=far?F:RCB_.comida.cerca,[mx,,mz]=C.mesa,x=mx-st.x,z=mz-st.z,d=Math.hypot(x,z),mira=RCM.g?.visible&&far===!!RCA.vec?.sale&&FPC.on&&!introActiva(INT.p)&&-(x*Math.sin(cam.yaw)+z*Math.cos(cam.yaw))>0.4*d;
+  const luz=far?F.luz:C.luz[RCM.hambre?0:1],pasa=1-Math.exp(-3*dt),L=CARAL;RCM.cara+=((mira?clamp((C.lejos-d)/1.5,0,1)*luz:0)-RCM.cara)*pasa;RCM.cede+=((CHA.d?1:0)-RCM.cede)*pasa;if(!FPC.on)RCM.cara=0;
+  const a=RCM.cara*(1-RCM.cede);if(a<0.005){if(RCM.puesta&&!L.puesta&&L.color){pfill.color.copy(L.color.c);pfill.position.copy(L.color.p);pfill.distance=L.color.d;}RCM.puesta=false;return;}
+  const b=L.puesta?pfill.intensity*(1-Math.min(1,a/luz)):0,k=a/(a+b);RCM.puesta=true;pluces.updateMatrixWorld();pluces.worldToLocal(RCM.v.set(...(C.desde||C.mesa))); // k: qué parte es de la lámpara
+  RCM.c.setHex(far?F.color:C.color[RCM.hambre?0:1]);if(b>0){pfill.position.lerp(RCM.v,k);pfill.color.lerp(RCM.c,k);pfill.distance=lerp(pfill.distance,C.alcance,k);}else{pfill.position.copy(RCM.v);pfill.color.copy(RCM.c);pfill.distance=C.alcance;}
+  pfill.intensity=a+b;
 }
 // un cuadro (lo llama updSalida)
 function updComida(dt){

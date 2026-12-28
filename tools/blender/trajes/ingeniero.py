@@ -76,7 +76,7 @@ def comun(n):
     xh = -0.075; yh = frente(xh, 0.855, 0.05, 0.05) + 0.02; box((xh, yh, 0.855), (0.058, 0.03, 0.058), AMB, "hips", bev=0.012, mat="plastico"); box((xh, yh + 0.016, 0.855), (0.03, 0.004, 0.03), NEG, "hips", bev=0.004, mat="goma"); box((xh + 0.031, yh, 0.838), (0.01, 0.016, 0.012), CROMO, "hips", bev=0.002, mat="cromo")
     # foco del casco con su aro y elástico
     lbind((0, 0.15, 1.565), "head", 0.021); box((0, 0.136, 1.565), (0.07, 0.02, 0.05), NEG, "head", bev=0.008, mat="polimero", prio=0.8)
-    # nuca cubierta: paño del forro del casco (ya no se ve el cuello pelado por detrás)
+    # nuca cubierta: paño del forro del casco (ya no se ve el cuello pelado por detrás). Sale como una bola: después de hornear, cubrenuca.py lo acomoda como tela
     sph((0, -0.05, 1.40), (0.09, 0.052, 0.075), _tela_lona("#34363a", 1.30), "neck", seg=14, mat="lona", prio=0.8)
     # radio en la correa del pecho, con cable en espiral hasta la mochila
     xr = -0.085; yr = frente(xr, 1.17, 0.04, 0.08) + 0.02; box((xr, yr, 1.17), (0.048, 0.026, 0.085), "#26282c", "chest", bev=0.008, mat="polimero"); cy2(0.006, 0.06, (xr - 0.014, yr, 1.24), NEG, "chest", bev=0.002, mat="goma"); cy2(0.008, 0.012, (xr + 0.012, yr, 1.218), AMB, "chest", bev=0.003, mat="plastico")
