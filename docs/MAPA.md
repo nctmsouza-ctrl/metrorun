@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 200 KB, 1704 líneas
+## js/config.js — 201 KB, 1706 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1172,9 +1172,9 @@ _cómo pegó (corta, tira, aplasta, levanta, grito o empuja), por lo que estaba 
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · al: _
 `PLA_:7` `peleaGolpe:14` `peleaAnda:18` `peleaPone:31` `peleaPie:54` `peleaPivota:61`
 
-## js/juego/personajes-acciones.js — 21 KB, 229 líneas
+## js/juego/personajes-acciones.js — 22 KB, 230 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
-`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaGuarda:55` `armaSaca:57` `accCuelga:59` `accEquipo:70` `armaCambia:78` `accTermina:85` `_accEnPecho:89` `_accCambio:95` `_accBrazoA:103` `accSostiene:111` `accionManos:119` `accionAnda:142` `accRecarga:175` `accionPone:178` `_aireEn:199` `airePose:205` `impulsoPose:218` `impulsoBaja:225`
+`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaGuarda:55` `armaSaca:57` `accCuelga:59` `accEquipo:70` `armaCambia:78` `accTermina:85` `_accEnPecho:89` `_accCambio:95` `_accBrazoA:103` `accSostiene:111` `accionManos:119` `accionAnda:142` `accRecarga:175` `accionPone:178` `_aireEn:199` `airePose:205` `impulsoPose:218` `impulsoBaja:226`
 
 ## js/juego/personajes-correa.js — 9 KB, 84 líneas
 _contorno de afuera de unos puntos [a, b, ...], en orden_
@@ -1216,9 +1216,13 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
-## js/juego/personajes-escala.js — 31 KB, 295 líneas
+## js/juego/personajes-escala.js — 32 KB, 296 líneas
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
-`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:193` `alzaPiernas:200` `alzaFrena:205` `alzaArma:210` `alzaToma:218` `alzaRecoge:228` `recogePone:244` `alzaSaca:251` `alzaCarga:253` `alzaRodilla:259` `alzaPaso:266` `alzaPone:275`
+`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:193` `alzaPiernas:200` `alzaFrena:205` `alzaArma:210` `alzaToma:218` `alzaRecoge:228` `recogePone:245` `alzaSaca:252` `alzaCarga:254` `alzaRodilla:260` `alzaPaso:267` `alzaPone:276`
+
+## js/juego/personajes-inercia.js — 6 KB, 50 líneas
+_dónde quedan manos y pies desde el lugar del jugador, sin tocar las matrices. P, h: la cadera, en ese mismo ma_
+`INE_:6` `inerciaPunta:9` `inerciaPone:15` `inerciaQuita:49`
 
 ## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
