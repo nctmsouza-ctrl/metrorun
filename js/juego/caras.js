@@ -91,7 +91,7 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
  // sangre y grasa por zonas
  float man=caN(p*55.+caB.w*40.)*.6+caN(p*140.)*.4;c*=mix(vec3(1.),mix(vec3(.90,.84,.82),vec3(1.07,1.05,1.02),man),(nu?.35:.8)*fr);
  c*=mix(vec3(1.),vec3(.80,.70,.72),fr*(nu?.12:.30+.35*caA.z)*exp(-pow(length((vec2(a,p.y)-vec2(.031,1.4615))/vec2(.017,.0075)),2.)));
- vec2 pq=p*300.,pi=floor(pq);float pa=caR(pi+caB.w),pr=length(fract(pq)-.3-.4*vec2(caR(pi+7.),caR(pi+13.))),pe=smoothstep(.10+.24*pa,.04,pr)*step(1.-.75*caB.x*smoothstep(.25,.75,caN(p*70.+3.)),caR(pi+21.))*smoothstep(1.53,1.48,p.y)*smoothstep(1.405,1.43,p.y);c*=mix(vec3(1.),vec3(.82,.70,.63),pe*de*(.4+.6*pa));
+ vec2 pq=vec2(atan(p.x,caP.z+.02)*.095,p.y)*300.,pi=floor(pq);float pa=caR(pi+caB.w),pr=length(fract(pq)-.3-.4*vec2(caR(pi+7.),caR(pi+13.))),pe=smoothstep(.10+.24*pa,.04,pr)*step(1.-.75*caB.x*smoothstep(.25,.75,caN(p*70.+3.)),caR(pi+21.))*smoothstep(1.53,1.48,p.y)*smoothstep(1.405,1.43,p.y);c*=mix(vec3(1.),vec3(.82,.70,.63),pe*de*(.4+.6*pa));
  float T=max(caG(a,.013)*smoothstep(1.425,1.45,p.y),caG(p.y-1.52,.012)*smoothstep(.04,.01,a));ru=mix(ru,${"_BRI_"}-.12*T+.10*(man-.5),fr*.9);if(nu)ru+=.13;gr*=mix(1.,.30+.45*T,fr)*(nu?.6:1.);
  // boca. pb: el punto como estaría con la boca cerrada; hu: cuánto de este punto es el hueco
  vec2 pb=p;float hu=0.,ym=0.,O=0.,U=0.;if(caH.z>.0002&&a<.05&&!nu){float X=caH.x/caH.w,e=sqrt(max(0.,1.-X*X/.00060025)),L=caLinea(vec2(X,0.));O=caH.z*e;U=.13*O;ym=caH.y-L;float yq=ym>U?ym-U:ym<-O?ym+O:0.;
