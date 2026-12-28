@@ -217,10 +217,10 @@ function pyAfic(s,c,a,y,w,h,sale,cual){const rev=s==="n"||s==="w",o=s==="n"||s==
 // frente de local a la calle: zócalo, vidrio con choque, montantes, travesaño, afiches, puerta abierta, letrero en blanco y cortina
 // o = {p:[puerta], y: alto del vano, let:[y0,y1], col, marca, marco, cort: hasta dónde baja la cortina, afi:[colores]}
 function pyVidriera(s,c,a0,a1,o){const F=pySal(s,c),C=PYC,al=o.marco||C3(0x9a9ea2),yt=o.y||3.6,yl=o.let?o.let[0]:yt,[d0,d1]=o.p,yd=Math.min(2.35,yl-0.1);
-  for(const [x0,x1] of [[a0,d0],[d1,a1]]){if(x1-x0<0.15)continue;F(x0,x1,0.15,0.5,-0.2,0.03,"pygra",C3(0x8a8680),true);F(x0,x1,0.5,yl,-0.06,-0.045,"glass",C.vidrio,true);
-    const n=Math.max(1,Math.round((x1-x0)/1.3));for(let i=0;i<=n;i++){const x=Math.min(x1-0.06,x0+(x1-x0)*i/n);F(x,x+0.06,0.5,yl,-0.1,0,"met",al);}
+  for(const [x0,x1] of [[a0,d0],[d1,a1]]){if(x1-x0<0.15)continue;F(x0,x1,0.15,0.5,-0.2,0.03,"pygra",C3(0x8a8680),true);const n=Math.max(1,Math.round((x1-x0)/1.3)),rotos=vcPanos(s,c,x0,x1,0.5,yl,n,-0.053,0.155,C.vidrio);
+    for(let i=0;i<=n;i++){const x=Math.min(x1-0.06,x0+(x1-x0)*i/n);F(x,x+0.06,0.5,yl,-0.1,0,"met",al);}
     for(const y of [0.5,yd,yl-0.06])F(x0,x1,y,y+0.06,-0.1,0,"met",al);
-    let x=x0+0.2,i=0;for(const col of o.afi||[]){const w=0.7+(i%3)*0.22;if(x+w>x1-0.1)break;pyAfic(s,c,x,0.65+(i%2)*0.35,w,w*1.33,-0.075);x+=w+0.35+(i%2)*0.5;i++;}}
+    let x=x0+0.2,i=0;for(const col of o.afi||[]){const w=0.7+(i%3)*0.22;if(x+w>x1-0.1)break;if(!rotos.some(q=>x<q[1]&&x+w>q[0]))pyAfic(s,c,x,0.65+(i%2)*0.35,w,w*1.33,-0.075);x+=w+0.35+(i%2)*0.5;i++;}}
   for(const x of [d0,d1-0.07])F(x,x+0.07,0.15,yl,-0.1,0.02,"met",al);F(d0,d1,yd,yd+0.07,-0.1,0.02,"met",al);F(d0,d1,yd+0.07,yl,-0.06,-0.045,"glass",C.vidrio);F(d0+0.08,d0+0.11,0.17,yd,-0.95,-0.1,"glass",C.vidrio);
   if(o.cort){F(a0,a1,o.cort,yl,0.03,0.07,"pycor",C3(0xa8abad),true);F(a0,a1,o.cort-0.08,o.cort,0.02,0.1,"met",al);}
   {const v=s==="s"||s==="w"?-1:1,w=(t,k)=>{const q=s==="e"||s==="w"?pyP3(c+v*k,0,t):pyP3(t,0,c+v*k);return[q[0],q[2]];};pieLocal(w(a0,0),w(a1,0),w((a0+a1)/2,1));}
