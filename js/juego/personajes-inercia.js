@@ -42,6 +42,7 @@ function inerciaPone(s,K,dt,pos,suelto){ // suelto: yace, cae con física propia
     _inQ[4].copy(yaw).multiply(h);_inV[2].copy(P).applyQuaternion(yaw).add(pos);
     H.position.copy(_inV[2].applyMatrix4(_inM.copy(H.parent.matrixWorld).invert()));H.quaternion.copy(H.parent.getWorldQuaternion(_inQ[3]).invert().multiply(_inQ[4]));
     H.updateMatrixWorld(true);const y=K.player.position.y+0.02-cuerpoBajo(K);{const va=s.onGround?(I.gira?y:Math.max(0,y))*suave(Math.min(1,w*3)):0,de=I.t>0?I.alza||0:0,m=INE_.saca*dt*(I.gira?2:1);I.alza=I.gira?clamp(va,de-m,de+m):Math.min(va,de+m);}if(I.alza){H.position.y+=I.alza/(K.alto||1);H.updateMatrixWorld(true);} // y sin meterse en el suelo
+    {const b=s.onGround?quiebreBaja(K,cuerpoBajo(K)-K.player.position.y):0;if(b){H.position.y-=b/(K.alto||1);H.updateMatrixWorld(true);}} // doblando en seco la pierna viene llegando: la cadera baja hasta que la bota pisa (personajes-quiebre.js)
   }
   for(let i=0;i<n;i++)I.sale[i].copy(i?L[i].quaternion:h);I.ps.copy(P);
 }

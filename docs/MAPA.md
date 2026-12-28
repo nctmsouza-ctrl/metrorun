@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 222 KB, 1787 líneas
+## js/config.js — 222 KB, 1789 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -23,10 +23,10 @@ _lo que dejó escrito el que se la llevó, en el cartón que hay donde ya no est
 
 ## js/config-tramos.js — 1 KB, 12 líneas
 
-## js/config-volver.js — 22 KB, 136 líneas
+## js/config-volver.js — 22 KB, 137 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
-## js/config-volver-gente.js — 5 KB, 34 líneas
+## js/config-volver-gente.js — 6 KB, 43 líneas
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
 _números de cada modo_
@@ -1034,9 +1034,9 @@ _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de l
 _los puntos repetidos por las costuras de la foto cuentan como uno; la normal, por área_
 `orejasFinas:5` `linternaRedonda:32`
 
-## js/juego/pelo-jugables.js — 7 KB, 58 líneas
-_cola: false si esa figura no la lleva (trajes-figura.js)_
-`jugablePelos:15`
+## js/juego/pelo-jugables.js — 8 KB, 60 líneas
+_tipo con «desde»: pelo pintado sobre la piel (la médica); se siembra desde esa altura (cada vez más tupido en _
+`jugablePelos:16`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -1070,7 +1070,7 @@ _---- pose del esqueleto (ángulos suavizados) ----_
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
 `rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
 
-## js/juego/personajes-reposo.js — 16 KB, 157 líneas
+## js/juego/personajes-reposo.js — 16 KB, 158 líneas
 _postura base sin moverse: brazos sueltos, rodillas casi rectas y respiración_
 `REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_PALMA:32` `reposoPalma:33` `REP_CON:38` `reposoVive:40` `reposoMira:62` `reposoAgachado:69` `reposoAntes:85` `frenaParte:95` `frenaCae:100` `frenaVa:102` `frenaPie:107` `reposoPlanta:109` `pieReposo:128`
 
@@ -1082,9 +1082,9 @@ _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · c
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `PKC_:6` `parkourAnda:8` `parkourRitmo:28` `parkourPose:30` `parkourSuelo:42`
 
-## js/juego/personajes-quiebre.js — 10 KB, 97 líneas
-_doblando: la pierna de afuera queda larga y empuja hacia el lado; la de adentro recoge_
-`QUI_:5` `quiebreAnda:7` `quiebreDobla:26` `quiebreTope:37` `quiebreAlto:38` `quiebrePose:42` `quiebreSuelo:51` `quiebreGira:57` `quiebreDerrapa:79` `saltaLado:89`
+## js/juego/personajes-quiebre.js — 12 KB, 108 líneas
+_cuánto manda el resbalón con que se detiene al caer del quiebre (1 recién caído, 0 ya parado)_
+`QUI_:5` `quiebreAnda:7` `quiebreDobla:30` `quiebreTope:43` `quiebreAlto:44` `quiebrePose:49` `quiebreSuelo:60` `quiebreGira:68` `quiebreDerrapa:90` `saltaLado:100`
 
 ## js/juego/personajes-muro.js — 4 KB, 48 líneas
 _el pie en la pared: a "alto" m de la cadera y pegado al muro. La rodilla sale sola_
@@ -1299,9 +1299,9 @@ _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno,
 _el valor de una tabla [[u, v], …] en u, suave entre una fila y la otra_
 `LEV_:5` `levEn:7` `levLugar:9` `levPone:16` `levFrente:30` `levJunta:35` `levDa:39` `levToma:47` `levTira:53` `levFusil:59` `levPunta:69` `levPisa:74`
 
-## js/juego/personajes-inercia.js — 6 KB, 52 líneas
+## js/juego/personajes-inercia.js — 7 KB, 53 líneas
 _dónde quedan manos y pies desde el lugar del jugador, sin tocar las matrices. P, h: la cadera, en ese mismo ma_
-`INE_:6` `inerciaPunta:9` `inerciaPone:15` `inerciaQuita:49` `inerciaCorre:51`
+`INE_:6` `inerciaPunta:9` `inerciaPone:15` `inerciaQuita:50` `inerciaCorre:52`
 
 ## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
@@ -1800,11 +1800,11 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 46 KB, 380 líneas
+## js/juego/golpes-vista.js — 47 KB, 394 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:114` `jefeHiere:118` `empapa:121` `dobla:124` `latigo:145` `frente:150` `acusa:160` `secuela:165` `miembro:174` `duele:179` `encoge:184` `tres:194` `desgarra:202` `pose:210` `cara:220` `rebota:229` `renguea:231` `jefeDobla:239` `cede:258` `repone:267` `cediendo:268` `empuja:274` `flaquea:279` `vence:281` `endereza:286` `remata:289` `corteDe:299` `vivo:300` `suelta:306` `arranca:321` `mocho:329` `trozoHuesos:330` `muere:336` `mochoCaido:343` `pedazos:350` `trozoPaso:358` `upd:366`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `puertas:55` `PELO:67` `mallaJefe:69` `hiere:73` `perdigona:79` `da:87` `mana:126` `jefeHiere:130` `empapa:133` `asusta:137` `dobla:138` `latigo:159` `frente:164` `acusa:174` `secuela:179` `miembro:188` `duele:193` `encoge:198` `tres:208` `desgarra:216` `pose:224` `cara:234` `rebota:243` `renguea:245` `jefeDobla:253` `cede:272` `repone:281` `cediendo:282` `empuja:288` `flaquea:293` `vence:295` `endereza:300` `remata:303` `corteDe:313` `vivo:314` `suelta:320` `arranca:335` `mocho:343` `trozoHuesos:344` `muere:350` `mochoCaido:357` `pedazos:364` `trozoPaso:372` `upd:380`
 
-## js/juego/golpes-motor.js — 11 KB, 105 líneas
+## js/juego/golpes-motor.js — 12 KB, 107 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
 `GOLMOT:6`
 
@@ -1921,7 +1921,7 @@ _la muñeca, desde el pecho; el hombro acompaña_
 ## js/juego/pesadillas-horapunta-gente.js — 27 KB, 309 líneas
 `HORA_GENTE:3`
 
-## js/juego/pesadillas-gente.js — 6 KB, 59 líneas
+## js/juego/pesadillas-gente.js — 6 KB, 61 líneas
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
 `GENTE:5` `genteTrae:10` `horaHombro:24` `genteUna:31` `genteSusto:42` `genteEnOla:47`
 
@@ -2053,9 +2053,9 @@ _en el suelo o en alto: hay que agacharse para dejarla_
 _dónde está apoyado un bulto ahora: {x,y,z,g: su giro,pm}, o null si nadie lo ve apoyado_
 `PZL:5` `pzpSitio:8` `pzpAnota:17` `pzpCambia:26` `pzpSube:44` `pzpGuia:54`
 
-## js/juego/piezas-huella.js — 6 KB, 59 líneas
-_el polvo de años alrededor, el piso limpio donde estuvo y las dos rayas del arrastre_
-`pzhHuella:7` `pzhCarton:25` `pzhLado:40` `pzhArma:44` `pzhVe:54`
+## js/juego/piezas-huella.js — 13 KB, 103 líneas
+_el polvo de años alrededor y el piso limpio donde estuvo, con la forma de cada cosa: patas, ruedas o tizne. Lo_
+`pzhHuella:7` `PZH_LETRA:30` `PZH_FONDO:31` `pzhCarton:32` `pzhLado:52` `pzhSeVe:57` `pzhMuro:62` `PZH_EN:72` `pzhComo:75` `pzhArma:83` `pzhVe:97`
 
 ## js/juego/encargos-vista.js — 15 KB, 153 líneas
 _lo que llega del servidor_
@@ -2073,9 +2073,9 @@ _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de me
 _los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no es el del mueble}_
 `FMV:5` `farolPuntos:7` `farolSitio:22` `farolPrende:30` `updFarolMision:32`
 
-## js/juego/recibe-vista.js — 15 KB, 138 líneas
+## js/juego/recibe-vista.js — 16 KB, 145 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe. ya: con el alijo abierto, que tapa la vista_
-`RCB_:5` `RCA:6` `RECV:7` `RES_:8` `updReservas:12` `recibeInstalar:17` `hazInstalar:25` `HOJ:38` `hojaInstalar:39` `updHoja:48` `hojaPlano:57` `hojaPinta:65` `recibeFrase:78` `recibeLlega:89` `recibeCamino:97` `recibeLuz:99` `RECL:105` `recibeLleva:106` `recibePaso:117`
+`RCB_:5` `RCA:6` `RECV:7` `RES_:8` `updReservas:12` `recibeInstalar:17` `hazInstalar:25` `HOJ:38` `hojaInstalar:39` `updHoja:48` `hojaPlano:57` `hojaPinta:67` `recibeFrase:85` `recibeLlega:96` `recibeCamino:104` `recibeLuz:106` `RECL:112` `recibeLleva:113` `recibePaso:124`
 
 ## js/juego/porton-vista.js — 10 KB, 88 líneas
 _resplandor pintado sobre una superficie_
@@ -2121,9 +2121,9 @@ _cajón de tablas con dos asas de cuerda, la base en el origen_
 _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 `TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `LATAS:29` `lataMalla:30` `updLatas:40` `updMesa:53`
 
-## js/juego/recibe-animo.js — 8 KB, 83 líneas
+## js/juego/recibe-animo.js — 10 KB, 96 líneas
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
-`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `recibeMesa:44` `updMesaCome:49` `recibeMiraCajon:58` `updVecinoEspera:62` `recibeSaludo:70` `recibeGesto:76`
+`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeDespide:29` `recibeDespideLlega:36` `recibeVecinoFrase:42` `recibeVecinoDice:47` `recibeMiraVecino:52` `recibeMesa:57` `updMesaCome:62` `recibeMiraCajon:71` `updVecinoEspera:75` `recibeSaludo:83` `recibeGesto:89`
 
 ## js/juego/recibe-comida.js — 9 KB, 75 líneas
 _para cuántos días alcanza lo que hay, con lo guardado en el alijo_
@@ -2145,9 +2145,9 @@ _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó dere
 _¿alguien vería el cambio? Cerca y dentro del cuadro_
 `VED_:5` `vedSeVe:7` `vedVela:11` `vedMueve:18` `vedDe:41` `vecinosAviso:42`
 
-## js/juego/vecinos-vista.js — 11 KB, 142 líneas
+## js/juego/vecinos-vista.js — 11 KB, 143 líneas
 _en todo momento, estés donde estés_
-`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecDeja:23` `vecPlanta:28` `vecRumbo:29` `vecEstorbos:31` `vecAnda:37` `vecTurno:54` `vecGira:65` `vecOjos:67` `vecOye:82` `vecPaso1:86` `vecinosMueve:107` `vecDibuja:132`
+`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecDeja:23` `vecPlanta:28` `vecRumbo:29` `vecEstorbos:31` `vecAnda:37` `vecTurno:55` `vecGira:66` `vecOjos:68` `vecOye:83` `vecPaso1:87` `vecinosMueve:108` `vecDibuja:133`
 
 ## js/juego/charlas.js — 6 KB, 69 líneas
 _lo que está pasando, para las condiciones. id: la persona que habla, o "" si es entre varios_
