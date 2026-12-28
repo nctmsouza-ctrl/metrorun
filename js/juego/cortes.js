@@ -283,6 +283,13 @@ function gomaLabio(g,X,T,mas,n0,fin,go,z,[N,gr]){
   for(const p of L){const r=Math.hypot(p[0],p[1]-cy),d=Math.floor((Math.atan2(p[0],p[1]-cy)/6.2832+1)*N)%N;if(!B[d]||r>B[d][0])B[d]=[r,p[2]];}
   if(B.filter(b=>!b).length>N/4)return;for(let d=0;d<N;d++)if(!B[d])for(let e=1;e<N;e++){const b=B[(d+e)%N];if(b){B[d]=[...b];break;}}
   let H=B;for(let q=0;q<5;q++)H=H.map((b,d)=>b.map((x,k)=>(H[(d+N-1)%N][k]+2*x+H[(d+1)%N][k])/4));
+  // se apoya en la piel: hundido en la mejilla quedaba cortado a medio camino, en puntas
+  const u=g.userData.cabeza;if(u){const D=CABEZA.d,I=g.index.array,W=0.002,M=new Map(),k=(x,y)=>Math.round(x/W)*1000+Math.round(y/W);
+    for(let t=0;t<I.length;t+=3){const q=[I[t],I[t+1],I[t+2]];if(q.some(i=>i<u.desde||i>=u.desde+D.nv||D.tipo[i-u.desde]||P[i*3+2]>-0.02||Math.abs(P[i*3])>0.09||P[i*3+1]<y0-0.02||P[i*3+1]>y1+0.02))continue;
+      const [a,b,c]=q.map(i=>[P[i*3],P[i*3+1],P[i*3+2]]),n=Math.ceil(Math.max(Math.hypot(a[0]-b[0],a[1]-b[1]),Math.hypot(b[0]-c[0],b[1]-c[1]),Math.hypot(c[0]-a[0],c[1]-a[1]))/W*1.5)||1;
+      for(let e=0;e<=n;e++)for(let f=0;f<=n-e;f++){const o=n-e-f,z=(a[2]*o+b[2]*e+c[2]*f)/n,h=k((a[0]*o+b[0]*e+c[0]*f)/n,(a[1]*o+b[1]*e+c[1]*f)/n);if(!(M.get(h)<z))M.set(h,z);}}
+    const falta=()=>H.map(([r,w],d)=>{const a=(d+0.5)/N*6.2832;let z=0;for(const e of [r-gr*1.2,r,r+gr*0.5]){const h=M.get(k(Math.sin(a)*e,cy+Math.cos(a)*e));if(h<z)z=h;}return z?Math.max(0,Math.min(0.012,w-z+gr*0.15)):0;});
+    let F=falta();const F0=F;for(let q=0;q<4;q++)F=F.map((f,d)=>Math.max(F0[d],(F[(d+N-1)%N]+2*f+F[(d+1)%N])/4));H=H.map(([r,w],d)=>[r,w-F[d]]);}
   const A=H.map(([r,w],d)=>{const a=(d+0.5)/N*6.2832;return Array.from({length:S},(_,k)=>{const o=k/S*6.2832,e=r-gr*0.35+Math.cos(o)*gr;X.push([Math.sin(a)*e,cy+Math.cos(a)*e,w+Math.sin(o)*gr*1.25]);mas.push({a:v,b:v,c:3,q:X.length-1,uv:[U.getX(v)+(d%9)*1e-4,U.getY(v)+k*1e-4]});return n0+mas.length-1;});});
   for(let d=0;d<N;d++)for(let k=0;k<S;k++){const a=A[d],b=A[(d+1)%N],j=(k+1)%S;T.push([a[k],b[j],b[k],z,v],[a[k],a[j],b[j],z,v]);}
 }
@@ -531,6 +538,8 @@ function cortePone(g,id,Q,cascos){
   if(nu>50){const c=tapa.slice();for(let b=0;b<NB;b++)for(let a=0;a<NA;a++){if(!c[a+b*NA])continue;let s=0,n=0;for(let e=-3;e<4;e++)for(let f=-2;f<3;f++){const v=b+f<0||b+f>=NB?0:c[(a+e+NA)%NA+(b+f)*NA];if(v){s+=v;n++;}}tapa[a+b*NA]=s/n+0.008;}}
   const cra=new Float32Array(NA*NB);for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const j=(u.desde+i)*3,x=A[j]-O.x,y=A[j+1]-O.y,z=A[j+2]-O.z,r=Math.hypot(x,y,z);if(y<-0.03)continue;const k=cas(x,y,z,r),a=k%NA,b=k/NA|0;for(let e=-1;e<2;e++)for(let c=-1;c<2;c++)if(b+e>=0&&b+e<NB){const q=(a+c+NA)%NA+(b+e)*NA;cra[q]=Math.max(cra[q],r);}} // nunca más adentro que el cuero cabelludo
   for(let i=0;i<n;i++){const x=P[i*3]-O.x,y=P[i*3+1]-O.y,z=P[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6,k=cas(x,y,z,r),t=tapa[k]&&Math.max(tapa[k]-0.004,cra[k]+0.0025);if(t&&t<r&&!(fuera&&y<-0.02)&&!(cola&&P[i*3+2]>(P[i*3+1]+baja<1.44?0.07:0.105)&&P[i*3+1]+baja<COLETA[0][1]-0.02)){const f=t/r;P[i*3]=O.x+x*f;P[i*3+1]=O.y+y*f;P[i*3+2]=O.z+z*f;}}
+  // en una cabeza ancha el cráneo asomaba un milímetro por un cuadrado de la melena (la nuca de Julieta): por atrás, el pelo siempre queda por fuera
+  if(fuera)for(let i=0;i<n;i++){const x=P[i*3]-O.x,y=P[i*3+1]-O.y,z=P[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6,k=cas(x,y,z,r),t=cra[k]+(den[i]?0.0035:0.0055),w=_ctxS(0.03,0.06,z)*_ctxS(0.075,0.055,Math.abs(x));if(tapa[k]||!cra[k]||r>=t||w<=0)continue;const f=lerp(1,t/r,w);P[i*3]=O.x+x*f;P[i*3+1]=O.y+y*f;P[i*3+2]=O.z+z*f;}
   /* el flequillo cae sobre la frente en vez de sobresalir como visera */
   if(R.pega!==0)for(let i=0;i<n;i++){const x=P[i*3]-O.x,y=P[i*3+1]-O.y,z=P[i*3+2]-O.z,r=Math.hypot(x,y,z)||1e-6,c=cra[cas(x,y,z,r)],w=_ctxS(-0.045,-0.075,z)*_ctxS(0.085,0.045,y)*(R.pega??0.75);if(!c||w<=0)continue;const t=c+0.0035+(r-c)*0.12;if(t<r){const f=lerp(1,t/r,w);P[i*3]=O.x+x*f;P[i*3+1]=O.y+y*f;P[i*3+2]=O.z+z*f;}}
   /* patillas de pelo corto: la punta de la lámina caía más abajo que el pelo y quedaba en motas sueltas sobre la mejilla. Se recoge hasta la altura del ojo */

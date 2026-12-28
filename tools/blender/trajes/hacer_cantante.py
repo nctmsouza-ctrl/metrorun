@@ -13,7 +13,7 @@ SAL = os.environ.get("CV_SALIDA", H.SAL); V_ = "cantante"
 def piezas(n):
     bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(H.RAIZ, "modelos", "p_cantante.glb"))
     G0 = dict(G); G0["T"] = G["T"][~C.sobra(G["P"], G["T"], V.BORRA)]   # el cuerpo sin su parlante: las piezas se apoyan en la espalda de verdad
-    empieza(V_, n, G0); VOC[V_](n)
+    empieza(V_, n, G0); VOC[V_](n); H.sisa.pon(V_, n)
     L.TEXTURA = 0 if os.environ.get("CV_SIN_HORNEAR") else int(os.environ.get("CV_TEXTURA", "2048")); L.LADOS = {"color": L.TEXTURA, "relieve": L.TEXTURA, "material": L.TEXTURA // 2}; L.SEM, L.LADO = (3.0, 1.0, 7.0), 0.0
     ex = {"cuerpo": e.M, "cuelgan": e.cuelgan, "nivel": n, "color": "c_cantante_%s" % H.GRUPO[n], "borra": V.BORRA}
     L.terminar(os.path.join(SAL, "t_cantante_%d.glb" % n), extras=ex, mugre=0.3 if n < 4 else 0.1); tr = sum(len(p.bm.faces) for p in L.PARTES)

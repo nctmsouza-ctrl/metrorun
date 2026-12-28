@@ -112,7 +112,7 @@ function redPasoMisiones(w,js,dt){
       return;
     }
     if(!w.duelo)sueloPaso(w.suelo||(w.suelo=sueloNuevo()),dt,js);
-    if(!w.duelo&&!w.prueba)for(const e of datoPaso(w.suelo,w.alijo,js)){for(const j of js)if(sumarXP(j.prog,DAT_.xp))j.st.hp=hpMax(j.prog);m.ev.push(["ciclo",e]);} // a todos, estén donde estén
+    if(!w.duelo&&!w.prueba)for(const e of datoPaso(w.suelo,w.alijo,js,w.vec)){for(const j of js)if(sumarXP(j.prog,DAT_.xp))j.st.hp=hpMax(j.prog);m.ev.push(["ciclo",e]);} // a todos, estén donde estén
     if(!w.duelo)introLlegaPaso(m.intro,dt,js,w.vec);
     if(!w.duelo&&!w.prueba){for(const e of vecDia(w.vec,dt,pesHora(),w.alijo,m.torre.enf))m.ev.push(["ciclo",e]);m.vec=w.vec.foto;} // la gente de PM-01 (vecinos.js)
     ev.torre.push(...avanzadaPaso(m.torre,dt,js));

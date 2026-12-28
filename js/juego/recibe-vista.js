@@ -5,7 +5,7 @@
 const RCB_=CONFIG.volver.recibe;
 const RECV={}; // quién espera -> {va, i, t, x, z, dice, saluda} · va: s que le quedan ahí · i: tramo del camino · t: última hora vista, en s · dice: lo que falta decir · saluda: s hasta levantar la mano · g, sonrie: con qué gesto y cuánto sonríe (si vienes de morir, nadie celebra)
 const RES_=CONFIG.volver.reservas,RESV={}; // lo guardado que se ve en el alijo, por mueble
-const datoPremio=()=>backpack.items[Object.keys(datoDe(ciclo.alijo).da)[0]].name; // la primera cosa del dato es la que se nombra
+const datoPremio=()=>datoPara()?.t||backpack.items[Object.keys(datoDe(ciclo.alijo).da)[0]].name; // lo que pide la gente o, si no falta nada, la primera cosa del dato
 const datoMetros=q=>Math.round(Math.hypot(q.x-RESC_PM.x,q.z-RESC_PM.z)/10)*10; // desde PM-01
 // cambia solo cuando no se está mirando: nada aparece de golpe. ya: con el alijo abierto, que tapa la vista
 function updReservas(ya){
@@ -47,7 +47,7 @@ const hojaMira=()=>{const [x,,z]=RCB_.hoja.sitio;return HOJ.g?.visible&&Math.hyp
 function updHoja(){
   const g=HOJ.g,b=perdidaHay(),i=datoHay();if(!g)return;const k=b?"b"+b.x+":"+b.stock.length:i<0?"":datoClave()+i;if(k===HOJ.clave)return;HOJ.clave=k;
   if(!k){g.visible=HOJ.f.visible=false;return;}
-  const D=b?null:datoDe(ciclo.alijo),q=b||CAJAS[i],id=b?perdidaCosas(b)[0]?.[0]:Object.keys(D.da)[0],lugar=b?perdidaLugar(b)||"Donde caíste":q.rotulo[0]+q.rotulo.slice(1).toLowerCase(),abre=u=>new Promise(r=>{if(!_isHttp)return r(null);const o=new Image();o.onload=()=>r(o);o.onerror=()=>r(null);o.src=u;}); // abierto como archivo, el navegador no deja usar fotos en un lienzo: queda solo lo escrito
+  const D=b?null:datoDe(ciclo.alijo),q=b||CAJAS[i],id=b?perdidaCosas(b)[0]?.[0]:Object.keys(datoDa(ciclo.alijo,0))[0],lugar=b?perdidaLugar(b)||"Donde caíste":q.rotulo[0]+q.rotulo.slice(1).toLowerCase(),abre=u=>new Promise(r=>{if(!_isHttp)return r(null);const o=new Image();o.onload=()=>r(o);o.onerror=()=>r(null);o.src=u;}); // abierto como archivo, el navegador no deja usar fotos en un lienzo: queda solo lo escrito
   Promise.all([b?hojaPlano(b):abre("img/datos/"+D.id+".webp"),abre("img/objetos/"+id+".webp")]).then(([foto,cosa])=>{
     if(HOJ.clave!==k)return;hojaPinta(foto,cosa,b?"Tu mochila":datoPremio(),lugar,datoMetros(q)+" m",!b);g.visible=HOJ.f.visible=true;
   });

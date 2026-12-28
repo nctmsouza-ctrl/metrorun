@@ -18,8 +18,8 @@ function inerciaPone(s,K,dt,pos,suelto){ // suelto: yace o cae con física propi
   // la cadera se mide en el mundo, desde el lugar y el giro del jugador: ahí se juntan la voltereta, el tendido y la altura
   const H=K.hips,yaw=_inQ[0].setFromAxisAngle(TIR_Y,s.face),noYaw=_inQ[1].copy(yaw).invert(),P=_inV[0],h=_inQ[2];
   H.updateWorldMatrix(true,false);H.matrixWorld.decompose(P,h,_inV[1]);P.sub(pos).applyQuaternion(noYaw);h.premultiply(noYaw);
-  // pi: al despegar las piernas y la cadera se recogen de golpe a propósito · br: recogiendo el arma del suelo la mano va pegada a ella. Cambiando de arma los brazos no cuentan: la trae la mano (personajes-acciones.js)
-  const c=Math.min(dt,0.05)*60,pi=K.imp?.w>0?3:1,br=K.cambio||K.guardo?99:K.para?.rec?4:1,q=i=>i?L[i].quaternion:h;let salta=false,mayor=0;
+  // pi: al despegar las piernas y la cadera se recogen de golpe a propósito · br: recogiendo el arma del suelo la mano va pegada a ella. Cambiando de arma los brazos no cuentan: la trae la mano (personajes-acciones.js) · lleva: con algo en las manos (personajes-carga.js) tampoco se atrasan, o lo que lleva se despega
+  const c=Math.min(dt,0.05)*60,pi=K.imp?.w>0?3:1,lleva=K.bulto||K.bultoW>0,br=lleva||K.cambio||K.guardo?99:K.para?.rec?4:1,q=i=>i?L[i].quaternion:h;let salta=false,mayor=0;
   if(suelto){I.t=9;I.v.fill(0);I.pv=0;I.xv.fill(0);}
   else if(I.on){
     for(let i=0;i<n;i++){const d=I.crudo[i].angleTo(q(i)),m=INE_.gira*c*(i===13||i===17?1.6:1)*(i>10||!i?pi:i>4?br:1)+I.v[i]*INE_.sigue;if(d>m&&!(i===7||i===10))salta=true; // las muñecas giran rápido de verdad al pegar
@@ -37,7 +37,7 @@ function inerciaPone(s,K,dt,pos,suelto){ // suelto: yace o cae con física propi
   if(x<1){
     const w=(1-x)*(1-x)*(1+2*x);
     for(let i=0;i<n;i++)I.loc[i].copy(L[i].quaternion);I.lp.copy(H.position);I.mod=true;
-    for(let i=1;i<n;i++)L[i].quaternion.premultiply(_inQ[3].copy(_inN).slerp(I.falta[i],w));
+    for(let i=1;i<n;i++)if(!lleva||i<5||i>10)L[i].quaternion.premultiply(_inQ[3].copy(_inN).slerp(I.falta[i],w));
     P.addScaledVector(I.pf,w);if(I.gira)h.premultiply(_inQ[3].setFromAxisAngle(I.lado?_inZ:_inX,I.gira*Math.pow(1-x,1.3)));h.premultiply(_inQ[3].copy(_inN).slerp(I.falta[0],w));
     _inQ[4].copy(yaw).multiply(h);_inV[2].copy(P).applyQuaternion(yaw).add(pos);
     H.position.copy(_inV[2].applyMatrix4(_inM.copy(H.parent.matrixWorld).invert()));H.quaternion.copy(H.parent.getWorldQuaternion(_inQ[3]).invert().multiply(_inQ[4]));
