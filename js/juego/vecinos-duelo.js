@@ -9,7 +9,7 @@ function vedSeVe(x,z){
   const p=_vecV.set(x,VEV_.piso+0.5,z).project(camera);return p.z<1&&Math.abs(p.x)<1.3&&Math.abs(p.y)<1.5;
 }
 function vedVela(id){
-  const q=VEC_.sitios.cama[VEC_.gente[id].cama],alto=q[4]>0.3,G=new THREE.Group(),[lado,largo]=VED_.vela,lata=_vobPon(G,new THREE.LatheGeometry([[0,0.003],[0.036,0],[0.038,0.004],[0.038,0.034],[0.0365,0.034],[0.0365,0.006],[0,0.006]].map(([a,b])=>new THREE.Vector2(a,b)),24),_vobM(0x8b9092,{metalness:0.55,roughness:0.45,side:THREE.DoubleSide}));
+  const q=VEC_.sitios.cama[VEC_.gente[id].cama],alto=q[4]>0.3,G=new THREE.Group(),[lado,largo]=VED_.vela,lata=_vobPon(G,new THREE.LatheGeometry([[0,0.003],[0.036,0],[0.038,0.004],[0.038,0.034],[0.0365,0.034],[0.0365,0.006],[0,0.006]].map(([a,b])=>new THREE.Vector2(a,b)),24),_vobM(0x8b9092,{metalness:0.55,roughness:0.45}));
   const v=aniVela(0.075,VEC_.gente[id].cama);v.position.y=0.006;G.add(v);G.userData=v.userData;lata.castShadow=false;
   const [an,op]=VED_.charco,piso=G.userData.piso=new THREE.Mesh(new THREE.PlaneGeometry(an,an).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glowTex,color:0xff8a38,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4}));piso.position.y=0.034;G.add(piso); // lo que alumbra en el suelo
   G.position.set(q[0]-Math.sin(q[2])*(0.49+lado),VEV_.piso,q[1]+q[5]*largo);G.name="vela_"+id;VOB.palo.parent.add(G);return VED.vela[id]=G;

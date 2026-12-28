@@ -101,7 +101,7 @@ function vecPaso1(o,p,dt,E){ // un cuadro de una persona: en qué va
 function vecinosMueve(dt){
   const v=VECV.v;if(!v||red.duelo)return;
   const ahora=performance.now()/1000;if(!VCAM.g)vcamArma(PMR.cajas);vecObjetos();
-  if(ahora-VECV.visto>4)for(const id in VECV.o)VECV.o[id].fase="nada";
+  const entra=ahora-VECV.visto>4;if(entra)for(const id in VECV.o)VECV.o[id].fase="nada";
   VECV.visto=ahora;const E=vecEstorbos();let fuerza=Math.max(pmLuz()?0.8:0,recFuerza()),nuevo=false;
   for(const id in VEC_.gente){
     const p=v.g[id];let o=VECV.o[id];if(p.muere||!p.en){if(o&&!vedQuieto(v,id))o.K.player.visible=false;continue;}
