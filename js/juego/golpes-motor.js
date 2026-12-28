@@ -58,9 +58,9 @@ const GOLMOT={
     return null;
   },
   // si el golpe cayó en algo duro, saltan chispas y suena a metal. Deja e.zm.enDuro para que no sangre
-  suena(e,R,fierro){
+  suena(e,R,fierro,d,he=1,perd=0){
     e.zm.enDuro=R.duro;if(!R.duro)return false;
-    if(e.pes.k==="horapunta"&&!fierro){const c=camera.position,k=0.45/(c.distanceTo(R.w)||1),x=R.w.x+(c.x-R.w.x)*k,y=R.w.y+(c.y-R.w.y)*k,z=R.w.z+(c.z-R.w.z)*k;puff(x,y,z,24,0xffb45e,6,4.5,12,0.36,CHISPA);FXT.relampago(x,y,z,0xffa04a,1.1,0.12);} // en una mole se mira de lejos: con una sola chispa no se veía
+    if(e.pes.k==="horapunta"&&!fierro)METAL.pega(e,R.w,d,he,perd);
     else FXT.chispa(R.w.x,R.w.y,R.w.z,!fierro);
     sfxPegaBala("metal",R.w.x,R.w.y,R.w.z,fierro?1:0.7);return true;
   },

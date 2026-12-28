@@ -226,6 +226,7 @@ function redEnemigosEstado(m){
     if(a&&lejos<a.ruido*2+12)audDesde(o.pos,()=>sfxArma(id,"tiro",fuerza,0.8*Math.pow(1-lejos/(a.ruido*2+12),1.5))); // de lejos llega más bajo y apagado
     if(lejos>70)continue;
     o.K.alza=Math.asin(clamp(y,-1,1)); // los demás también ven que apunta hacia arriba
+    cargaTiro(o.K,id);
     ZR.ajeno=true; // se ve y se oye, pero no daña: de eso ya avisó el PC de quien disparó
     try{dispararArma({local:false,id:quien,st:{...o.s,x:o.pos.x,y:o.pos.y,z:o.pos.z,hp:1},prog:{lvl:1,voc:o.vocacion}},id,[x,y,z],{fuerza,dist});}
     finally{ZR.ajeno=false;}
