@@ -116,7 +116,7 @@ function pendPizarra(){
   for(const x of [-0.85,0.85]){caja(0.05,1.95,0.05,x,0.975,0,fi);caja(0.05,0.04,0.55,x,0.02,0,fi);}
   caja(1.76,1.06,0.035,0,1.36,0,m(0x2a251e));
   const f=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1),new THREE.MeshStandardMaterial({map:tex,roughness:0.95,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.32}));f.position.set(0,1.36,0.021);g.add(f);
-  g.position.set(T.x,T.y,T.z);g.rotation.y=T.giro;escenas.metroScene.add(g);
+  juntarGrupo(g,[],true);g.position.set(T.x,T.y,T.z);g.rotation.y=T.giro;escenas.metroScene.add(g);
 }
 // con tiza: los nombres que ya descansan, el que falta y un palote por cada salida seguida (lo llama updTablero, cada medio segundo)
 function pendPinta(){

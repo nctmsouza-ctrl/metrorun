@@ -11,7 +11,7 @@ function tazaMalla(){
   pon(new THREE.TorusGeometry(0.02,0.004,8,20,Math.PI),b,0.036,0.043).rotation.z=-Math.PI/2;
   return g;
 }
-function mesaInstalar(){const T=RCB_.mesa.taza;T.sitios.forEach((p,i)=>{const malla=tazaMalla();malla.position.set(...p);malla.rotation.y=RCB_.mesa.mira+Math.PI;malla.name="taza_"+i;escenas.metroScene.add(malla);
+function mesaInstalar(){const T=RCB_.mesa.taza;T.sitios.forEach((p,i)=>{const malla=tazaMalla();juntarGrupo(malla,[],true);malla.position.set(...p);malla.rotation.y=RCB_.mesa.mira+Math.PI;malla.name="taza_"+i;escenas.metroScene.add(malla);
   TAZA[i]={malla,una:1,parada:true,asa:[0,0.043,0],radio:0.037,cede:0.7,vuelca:0,suelta:true,toma:false,baja:1,p:new THREE.Vector3(),de:new THREE.Vector3(),donde:new THREE.Vector3(...p)};});}
 // vuelve a su lugar en la mesa y la mano queda libre
 function tazaDeja(B){B.suelta=true;B.toma=false;B.baja=1;B.vuelca=0;escenas.metroScene.add(B.malla);B.malla.position.copy(B.donde);B.malla.rotation.set(0,RCB_.mesa.mira+Math.PI,0);}

@@ -94,7 +94,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     const m=new THREE.MeshStandardMaterial(p);m.userData.piso=kind;if(typeof TXSV!=="undefined")TXSV.mat(m,kind);M.set(k,m);return m;
   }
   const add=(geo,kind,color,o={})=>{const m=new THREE.Mesh(geo,material(kind,color,o));if(o.order)m.renderOrder=o.order;
-    m.userData.une=geo.index!=null&&!o.op&&!o.vivo;group.add(m);return m;};
+    m.userData.une=geo.index!=null&&(!o.op||o.order===3)&&!o.vivo;group.add(m);return m;};
   // caja con UV a escala del mundo; y = base. o.solido agrega choque
   function box(x,y,z,w,h,d,kind="hormigon",color=0xffffff,o={}){
     const g=new THREE.BoxGeometry(w,h,d),p=g.attributes.position,uv=g.attributes.uv,paso=PASO[kind]||2,n=p.count/6;

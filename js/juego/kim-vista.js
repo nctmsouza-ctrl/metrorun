@@ -4,13 +4,13 @@
    Solo navegador. Script clásico: va después de linea-vista.js. */
 "use strict";
 CONFIG.kim={x:57.42,y:-6.85,z:-52.62,giro:-Math.PI/2,w:0.46,h:1.86,d:0.48};
-const KIMV={mira:0,puerta:null,luz:null};
+const KIMV={mira:0,puerta:null,luz:null,dentro:null};
 function kimInstalar(){ // una vez, al crear las escenas
   const Q=CONFIG.kim,g=new THREE.Group(),R=aRand(1909),ch=new THREE.MeshStandardMaterial({color:0x4f6b66,roughness:0.55,metalness:0.35}),os=conMat(0x1b2322),br=new THREE.MeshStandardMaterial({color:0xa8863c,roughness:0.35,metalness:0.8});
   // la puerta gira en su canto izquierdo; lo que va en ella se arma en las medidas del casillero
   const P=KIMV.puerta=new THREE.Group(),bx=-Q.w/2+0.025,bz=Q.d/2;P.position.set(bx,0,bz);g.add(P);
   const mete=(S,geo,m,x,y,z,rx=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=o.receiveShadow=true;S.add(o);return o;},pon=(geo,m,x,y,z,rx,rz)=>mete(P,geo,m,x-bx,y,z-bz,rx,rz),caja=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
-  for(const s of [-1,1])mete(g,caja(0.02,Q.h,Q.d),ch,s*(Q.w/2-0.01),Q.h/2,0);for(const y of [0.03,Q.h-0.01])mete(g,caja(Q.w,0.02,Q.d),ch,0,y,0);mete(g,caja(Q.w,Q.h,0.02),ch,0,Q.h/2,-Q.d/2+0.01);mete(g,caja(Q.w,0.06,0.02),ch,0,0.03,Q.d/2-0.01);kimPapeles(g,mete);
+  for(const s of [-1,1])mete(g,caja(0.02,Q.h,Q.d),ch,s*(Q.w/2-0.01),Q.h/2,0);for(const y of [0.03,Q.h-0.01])mete(g,caja(Q.w,0.02,Q.d),ch,0,y,0);mete(g,caja(Q.w,Q.h,0.02),ch,0,Q.h/2,-Q.d/2+0.01);mete(g,caja(Q.w,0.06,0.02),ch,0,0.03,Q.d/2-0.01);kimPapeles(KIMV.dentro=new THREE.Group(),mete);g.add(KIMV.dentro);
   pon(cajaBisel(Q.w-0.05,Q.h-0.12,0.025),ch,0,Q.h/2+0.02,Q.d/2+0.008);
   for(const y0 of [1.6,0.22])for(let i=0;i<4;i++)pon(caja(0.24,0.012,0.01),os,0,y0+i*0.032,Q.d/2+0.022);
   // candado
@@ -20,7 +20,7 @@ function kimInstalar(){ // una vez, al crear las escenas
   k.fillStyle="#1d2a44";k.font="700 70px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive";k.textAlign="center";k.textBaseline="middle";k.save();k.translate(128,52);k.rotate(-0.03);k.fillText("KIM",0,0);k.restore();
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(0.21,0.079),new THREE.MeshStandardMaterial({map:t,roughness:0.9}));m.position.set(-0.03-bx,1.45,Q.d/2+0.0225-bz);m.rotation.z=0.03;P.add(m);
   pon(new THREE.TorusGeometry(0.018,0.004,6,14,Math.PI*1.4),conMat(0x8a2b22),-0.03,1.35,Q.d/2+0.03);
-  g.position.set(Q.x,Q.y,Q.z);g.rotation.y=Q.giro;escenas.metroScene.add(g);
+  juntarGrupo(P,[],true);juntarGrupo(g,[P,KIMV.dentro],true);g.position.set(Q.x,Q.y,Q.z);g.rotation.y=Q.giro;escenas.metroScene.add(g);
   escenas.get("metro-pm01").interactables.push({x:Q.x-0.75,y:Q.y+0.3,z:Q.z,r:0.95,height:2.2,propia:true,txt:"MIRAR EL CASILLERO",fn:kimMira});
 }
 // lo que hay adentro: los papeles en que ella le pedía salir, cada uno con el NO de él encima. El último no tiene respuesta. [qué dice, x, y, giro]
@@ -40,7 +40,7 @@ function kimPapeles(g,mete){
 }
 // la llama updBoca
 const kimAbierto=()=>btvAbierto()&&!senCerro(); // Rubén lo cierra si no le cuentan lo de Kim (senal-final.js)
-function kimPuerta(dt){const P=KIMV.puerta;if(!P)return;const a=kimAbierto()?-1.95:0;P.rotation.y+=(a-P.rotation.y)*Math.min(1,1.6*dt);KIMV.luz.material.opacity=0.22*clamp(-P.rotation.y-0.4,0,1);}
+function kimPuerta(dt){const P=KIMV.puerta;if(!P)return;const a=kimAbierto()?-1.95:0;P.rotation.y+=(a-P.rotation.y)*Math.min(1,1.6*dt);KIMV.dentro.visible=P.rotation.y<-0.002;KIMV.luz.material.opacity=0.22*clamp(-P.rotation.y-0.4,0,1);}
 function kimMira(){
   if(senCerro()){sfx("interact");toast("«KIM» · RUBÉN GUARDÓ SUS COSAS","#d9c9a0");return;}
   if(kimAbierto()){sfx("interact");toast("«HOY VOY IGUAL. VUELVO A LA ONCE. KIM» · ESE NO TIENE RESPUESTA","#d9c9a0");return;}
