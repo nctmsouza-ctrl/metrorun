@@ -32,7 +32,7 @@ function vpoGesto(o){
   const baja=Math.sin(Math.PI*clamp(o.u,0,1)),P={spRX:-0.08*u-viejo*u-0.42*baja+br,chRX:-0.06*u-viejo*u-0.2*baja+br,hdRX:0.05*u+0.25*baja,hdRY:0,hdRZ:0,chRY:0,spRZ:0,chRZ:0,shLX:0.35*u,shRX:0.35*u,shLZ:-0.12,shRZ:0.12,elL:0.25+0.7*u,elR:0.25+0.7*u,hipsRX:0,hipsRY:0,hipsRZ:0,bob:0};
   if(!o.A.sienta)Object.assign(P,{thLX:0.05,thRX:-0.02,knL:0.07,knR:0.05,thLZ:-0.07,thRZ:0.07,anL:0.02,anR:0.04});
   const m=o.m;
-  if(como==="come"){const r=Math.sin(Math.PI*clamp(m*1.15,0,1)),c=o.cuch||0;P.spRX-=0.24*r+0.1*m*(1-c);P.chRX-=0.2*r+0.08*m*(1-c);P.hdRX+=0.12*r-0.12*m*(1-c);}
+  if(como==="come"){const r=Math.sin(Math.PI*clamp(m*1.15,0,1)),c=o.cuch||0;const h=o.ham||0,b=suave(o.brinda||0),g=0.06+0.1*h;P.spRX-=0.24*r+g*m*(1-c*(1-0.6*h))-0.1*b;P.chRX-=0.2*r+g*0.8*m*(1-c*(1-0.6*h))-0.1*b;P.hdRX+=0.12*r-(0.12+0.14*h)*m*(1-c)*(1-b);}
   else if(como==="cose"){P.spRX-=0.06*m+0.2*Math.sin(Math.PI*m);P.chRX-=0.12*m+0.15*Math.sin(Math.PI*m);P.hdRX-=0.18*m;}
   else if(como==="naipes"){P.spRX-=0.05*m+0.26*Math.sin(Math.PI*m)+0.2*(o.tira||0);P.chRX-=0.06*m+0.18*Math.sin(Math.PI*m)+0.14*(o.tira||0);}
   else if(como==="revuelve"){P.spRX=-0.1*m;P.chRX=-0.08*m;P.hdRX=-0.26*m;P.chRZ=0.03*Math.sin(o.vuelta||0)*m;P.shLX=0.35*m;P.elL=0.25+0.95*m;P.shLZ=-0.35*m-0.1;}
@@ -79,11 +79,11 @@ const VPO_HACE={
     for(const s of[1,-1])vpoMano(o,s,vpoP(o,_vpv[6],junta?0.2*al+(s>0?0.02:0):0.3*al,s*(junta?0.015:0.115)*al,h+(junta&&s>0?0.035:0.0)),vpoD(o,_vpv[5],junta?0.45:1,junta?-s*0.8:0.1*s,-0.12),_vpv[4].set(0,-1,0),"palma",w,0.7);
   },
   cama(o){VPO_HACE.sentado(o);},
-  come(o){
+  come(o){ // con hambre, dos de cada tres veces la cuchara no llega a subir. o.brinda: levanta el tazón hacia ti (recibe-comida.js)
     const i=o.k,T=VOB.tazon[i],C=VOB.cuchara[i],al=o.al,m=o.m,al1=_vpS(0,0.42,m),sube=_vpS(0.42,0.85,m),w3=_vpS(0.7,1,m);
     if(m<=0){VPO_HACE.sentado(o);if(o.usa){vobSuelta(T);vobCucharaEn(i);o.usa=false;}return;}o.usa=true;
-    const c=((o.t+o.sem)%5.4),s=_vpS(0.7,1.4,c)*(1-_vpS(1.85,2.6,c));o.cuch=s*w3;
-    const B=T.position.copy(T.userData.de).lerp(vpoP(o,_vpv[6],0.27*al,-0.05*al,o.A.hip+0.27*al),sube);B.y+=0.05*Math.sin(Math.PI*sube);T.rotation.y=2.2*(1-sube);
+    const c=((o.t+o.sem)%5.4),b=suave(o.brinda||0),s=_vpS(0.7,1.4,c)*(1-_vpS(1.85,2.6,c))*(Math.floor((o.t+o.sem)/5.4)%3?1-(o.ham||0):1);o.cuch=s*w3;
+    const B=T.position.copy(T.userData.de).lerp(vpoP(o,_vpv[6],(0.27+0.15*b)*al,-0.05*al,o.A.hip+(0.27+0.09*b)*al),sube);B.y+=0.05*Math.sin(Math.PI*sube);T.rotation.y=2.2*(1-sube);
     if(m<0.5)VPO_HACE.sentado({...o,u:o.u*(1-al1)});
     // la izquierda lo abraza por el lado y después por abajo
     const f=vpoD(o,_vpv[3],0.8,0.45,0.05),n=vpoD(o,_vpv[4],0,0.8,0.25+0.5*sube);vpoMano(o,-1,_vpv[5].copy(B).addScaledVector(n,-0.062).setY(B.y+lerp(0.035,0.012,sube)),f,n,"rollo",al1);

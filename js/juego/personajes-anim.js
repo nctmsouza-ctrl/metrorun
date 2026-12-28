@@ -110,20 +110,12 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.toR=0.7;
     TJ.shLX=-1.35;TJ.shRX=-1.35;TJ.elL=TJ.elR=0.5;TJ.shLZ=-0.2;TJ.shRZ=0.2;TJ.hair=-1.1;
   }else if(s.wallTouch&&air){
-    TJ.chRX=0.1;TJ.hdRX=0.35;TJ.shLX=TJ.shRX=2.55;TJ.elL=TJ.elR=0.35;TJ.shLZ=-0.3;TJ.shRZ=0.3;
-    TJ.thLX=0.7;TJ.knL=1.2;TJ.anL=0.6;TJ.thRX=1.0;TJ.knR=1.4;TJ.anR=0.7;TJ.hair=-0.1;
+    muroPose(s,K,TJ); // personajes-muro.js
   }else if(air&&s.jt>=2){
-    const rise=1-suave((11.5-s.vy)/23*1.35-0.17),fall=1-rise,sd=s.jside,jt=s.jt;
+    const rise=1-suave((11.5-s.vy)/23*1.35-0.17),fall=1-rise,jt=s.jt;
     const setLeg=(isL,th,kn,an,z)=>{if(isL){TJ.thLX=th;TJ.knL=kn;TJ.anL=an;TJ.thLZ=z;}else{TJ.thRX=th;TJ.knR=kn;TJ.anR=an;TJ.thRZ=z;}};
-    if(jt===2||jt===3){ // diagonal / lateral
-      const w3=jt===3?1:0.55,ls=sd>0?false:true; // ls: la pierna guía es la izquierda (se mueve a la izquierda)
-      setLeg(ls,(0.5+0.4*w3)*rise+0.35*fall,0.9*rise+0.5*fall,-0.2,sd*0.6*w3);
-      setLeg(!ls,(0.1+0.1*w3)*rise,1.5*rise+0.6*fall,-0.3,sd*0.15*w3);
-      TJ.shLX=TJ.shRX=0.5;TJ.elL=TJ.elR=0.6;
-      TJ.shLZ=-0.3+sd*0.9*w3*(sd>0?0.6:1.2);TJ.shRZ=0.3+sd*0.9*w3*(sd>0?1.2:0.6);
-      TJ.spRZ=-sd*0.28*w3;TJ.chRZ=-sd*0.14*w3;TJ.hipsRZ=-sd*0.1*w3;TJ.hdRZ=sd*0.3*w3;
-      TJ.chRY=sd*(jt===2?0.45:0.15);TJ.hipsRY=-sd*(jt===2?0.25:0.08);TJ.spRX=-0.08;TJ.chRX=-0.1;TJ.hdRX=0.1;TJ.hair=-0.3;
-    }else{ // atrás
+    if(jt===2||jt===3)saltaLado(s,hv,K,TJ); // personajes-quiebre.js
+    else{ // atrás
       setLeg(true,0.9*rise+0.4*fall,1.5*rise+0.8*fall,-0.2,-0.05);setLeg(false,0.9*rise+0.3*fall,1.5*rise+0.8*fall,-0.2,0.05);
       TJ.shLX=TJ.shRX=1.7*rise+0.7*fall;
       TJ.elL=TJ.elR=0.5;
@@ -135,7 +127,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
       TJ.hair=0.5;
     }
   }else if(air){
-    airePose(s,hv,K,TJ,lead); // personajes-acciones.js
+    airePose(s,hv,K,TJ,lead);muroSale(s,K,TJ); // personajes-acciones.js · personajes-muro.js
   }else if(hv<0.8)reposoPose(s,TJ,t);
   else{
     const fL=s.phase,fR=s.phase+Math.PI,w=clamp((2.4-hv)/1.4,0,1),u=fL/6.2832,aa=Math.min(a,1.3),sc=clamp(0.6+0.12*hv,0.6,1.4);
@@ -353,7 +345,8 @@ function brazosArma(s,hv,K){
   const TJ=K.TJ,I=K.arma&&ARMAS3D.INFO[K.arma];
   if(K.bulto){K.apuntaT=K.llevaT=0;TJ.chRY*=0.3;TJ.hipsRX*=0.35;TJ.spRX*=0.35;TJ.chRX=TJ.chRX*0.35+0.06;return;} // con un bulto en las manos: el tronco firme y algo hacia atrás (personajes-carga.js)
   K.ruedaT=I&&I.tipo==="dos"&&!K.libre&&s.flipT>0&&s.onGround?1:0;if(K.ruedaT){K.apuntaT=0;K.llevaT=1;return;} // rodando no suelta el arma larga: la abraza
-  if(!I||K.libre||s.trepa!=null||s.flipT>0||s.dashT>0&&!K.qb?.on||(s.wallTouch&&!s.onGround)){K.apuntaT=0;K.llevaT=0;return;}
+  if(!I||K.libre||s.trepa!=null||s.flipT>0||s.dashT>0&&!K.qb?.on){K.apuntaT=0;K.llevaT=0;return;}
+  if(s.wallTouch&&!s.onGround){K.apuntaT=0;K.llevaT=1;return;} // contra la pared abraza el arma con la derecha: la izquierda va en el muro
   const alza=clamp(K.alza||0,-0.9,0.9),r=K.recargando||0;
   K.apuntaT=(s.aimT>0||K.carga)&&I.tipo!=="golpe"&&!r?1:0;
   K.llevaT=1;

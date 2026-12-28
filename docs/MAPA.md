@@ -11,17 +11,17 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 214 KB, 1755 líneas
+## js/config.js — 216 KB, 1766 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
 ## js/config-zonas.js — 5 KB, 50 líneas
 _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m entre ganchos · alto: el riel · r: _
 
-## js/config-piezas.js — 23 KB, 137 líneas
-_en qué zona se instala cada una, y cómo se dice. El punto justo es su puesta (pzDonde)_
+## js/config-piezas.js — 23 KB, 139 líneas
+_lo que dejó escrito el que se la llevó, en el cartón que hay donde ya no está_
 
-## js/config-volver.js — 21 KB, 133 líneas
+## js/config-volver.js — 22 KB, 136 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-volver-gente.js — 5 KB, 34 líneas
@@ -37,7 +37,7 @@ _por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodill
 ## js/config-gente.js — 4 KB, 74 líneas
 _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que no salen aquí, con la de siempre_
 
-## js/config-vecinos.js — 15 KB, 152 líneas
+## js/config-vecinos.js — 15 KB, 153 líneas
 _cama: cuál es la suya (sitios.cama) · edad: nino, adulto, mayor · fragil: cuánto más rápido le hace mal [hambr_
 
 ## js/config-charlas.js — 24 KB, 130 líneas
@@ -65,7 +65,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 29 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 22 KB, 168 líneas
+## js/config-caras.js — 22 KB, 169 líneas
 _cae: a quién se le baja la vuelta del gorro para tapar el borde que asomaba debajo (m)_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -626,6 +626,10 @@ _mugre de la lona, de 0 a 1: chorreras que bajan de la punta, y barro y verdín 
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
 `PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
 
+## js/mundo/veredas-quebradas.js — 6 KB, 55 líneas
+_recorta el polígono P [[x,z]…] dejando el lado donde (p-o)·n < 0_
+`quebCorta:6` `quebrada:11` `quebGrieta:35` `veredasQuebradas:42`
+
 ## js/mundo/veredas-rotas.js — 8 KB, 52 líneas
 _un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_
 `VROT:5` `VROT_L:6` `vrotAnota:8` `vrotCubre:11` `vrotPiso:14` `vrotLibre:17` `vrotLosa:20` `veredasRotas:31`
@@ -986,9 +990,9 @@ _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la
 ## js/juego/caras-tabla.js — 2 KB, 4 líneas
 `CARAS_TABLA:3`
 
-## js/juego/caras.js — 32 KB, 273 líneas
+## js/juego/caras.js — 32 KB, 274 líneas
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
-`CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:132` `peloPartes:140` `peloAlisa:150` `peloHebras:162` `peloMat:169` `bigoteNace:178` `bigotePega:200` `peloArma:205` `trenzaVieja:212` `peloViste:267`
+`CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:133` `peloPartes:141` `peloAlisa:151` `peloHebras:163` `peloMat:170` `bigoteNace:179` `bigotePega:201` `peloArma:206` `trenzaVieja:213` `peloViste:268`
 
 ## js/juego/cabeza.js — 40 KB, 279 líneas
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
@@ -1005,9 +1009,9 @@ _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
 `MCOR:5` `mcorBusca:7` `mcorArma:24` `mcorLuz:64` `mcorEtiqueta:90`
 
-## js/juego/cejas.js — 28 KB, 217 líneas
+## js/juego/cejas.js — 31 KB, 235 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
-`cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:150` `flequilloPelos:156` `sienesPelos:190`
+`cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:150` `flequilloPelos:156` `nucaPelos:190` `sienesPelos:208`
 
 ## js/juego/pestanas.js — 5 KB, 40 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
@@ -1040,9 +1044,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 37 KB, 511 líneas
+## js/juego/personajes-anim.js — 37 KB, 504 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:297` `actitud:317` `SOSTEN:340` `correBrazos:342` `apuntaAnda:344` `brazosArma:352` `poseArma:386` `_ikFK:430` `manoIzqIK:435` `piernaIK:477` `footIK:485`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:289` `actitud:309` `SOSTEN:332` `correBrazos:334` `apuntaAnda:336` `brazosArma:344` `poseArma:379` `_ikFK:423` `manoIzqIK:428` `piernaIK:470` `footIK:478`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -1060,9 +1064,13 @@ _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · c
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `PKC_:6` `parkourAnda:8` `parkourRitmo:28` `parkourPose:30` `parkourSuelo:42`
 
-## js/juego/personajes-quiebre.js — 8 KB, 80 líneas
+## js/juego/personajes-quiebre.js — 10 KB, 97 líneas
 _doblando: la pierna de afuera queda larga y empuja hacia el lado; la de adentro recoge_
-`QUI_:5` `quiebreAnda:7` `quiebreDobla:26` `quiebreTope:37` `quiebreAlto:38` `quiebrePose:42` `quiebreSuelo:51` `quiebreGira:57` `quiebreDerrapa:72`
+`QUI_:5` `quiebreAnda:7` `quiebreDobla:26` `quiebreTope:37` `quiebreAlto:38` `quiebrePose:42` `quiebreSuelo:51` `quiebreGira:57` `quiebreDerrapa:79` `saltaLado:89`
+
+## js/juego/personajes-muro.js — 4 KB, 48 líneas
+_el pie en la pared: a "alto" m de la cadera y pegado al muro. La rodilla sale sola_
+`MUR_:5` `muroPie:8` `muroPose:12` `muroGira:19` `muroSale:34` `muroMano:41`
 
 ## js/juego/personajes-sigilo.js — 6 KB, 58 líneas
 _fase por segundo. K.sigK elige la medida de cada paso_
@@ -1245,9 +1253,9 @@ _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: 
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `cerrojoYa:57` `VAINA_TARDA:58` `piezasMueve:62` `updPiezas:83` `conBombeo:92` `cargaVista:94` `manoCerrojo:100`
 
-## js/juego/armas-recarga.js — 19 KB, 219 líneas
+## js/juego/armas-recarga.js — 20 KB, 220 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
-`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:42` `_recPinza:50` `recToma:54` `_recDedos:80` `recEstado:86` `REC_:124` `recCae:126` `_caeEcha:138` `recSuelta:144` `recCaen:147` `REC_CART:160` `REC_EMPUJA:161` `VIR_TOMA:162` `_cartucho:163` `_cargadorPistola:181` `recPiezas:188` `recBala:206` `recPega:211`
+`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:42` `_recPinza:50` `recToma:54` `_recDedos:80` `recEstado:86` `REC_:124` `recCae:126` `_caeEcha:138` `recSuelta:144` `recCaen:147` `REC_CART:160` `REC_EMPUJA:161` `VIR_TOMA:162` `_cartucho:163` `_cargadorPistola:181` `recPiezas:188` `recBala:206` `recPega:212`
 
 ## js/juego/gestos.js — 16 KB, 168 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
@@ -2019,6 +2027,10 @@ _en el suelo o en alto: hay que agacharse para dejarla_
 _dónde está apoyado un bulto ahora: {x,y,z,g: su giro,pm}, o null si nadie lo ve apoyado_
 `PZL:5` `pzpSitio:8` `pzpAnota:17` `pzpCambia:26` `pzpSube:44` `pzpGuia:54`
 
+## js/juego/piezas-huella.js — 6 KB, 59 líneas
+_el polvo de años alrededor, el piso limpio donde estuvo y las dos rayas del arrastre_
+`pzhHuella:7` `pzhCarton:25` `pzhLado:40` `pzhArma:44` `pzhVe:54`
+
 ## js/juego/encargos-vista.js — 15 KB, 153 líneas
 _lo que llega del servidor_
 `ENCV:5` `encHace:8` `encRed:13` `encEntregaA:16` `encLineas:18` `encInstalar:22` `encMalla:40` `encMonta:41` `encClava:56` `encDibuja:61` `ENC_DICE:83` `ENC_AVISO:90` `encSuceso:102` `encMapa:118` `updEnc:133`
@@ -2087,25 +2099,29 @@ _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
 `recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `recibeMesa:44` `updMesaCome:49` `recibeMiraCajon:58` `updVecinoEspera:62` `recibeSaludo:70` `recibeGesto:76`
 
+## js/juego/recibe-comida.js — 7 KB, 63 líneas
+_para cuántos días alcanza lo que hay, con lo guardado en el alijo_
+`RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `updComida:50`
+
 ## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
 `VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `vobAlmohada:65` `VOB_BULTO:72` `VOB_TAPADO:74` `vobFrazada:76` `vobRopa:91` `vobCucharaEn:101` `vobPalo:102` `vobSuelta:104` `vobLejos:106` `vobVentilador:112` `vobElastico:116`
 
-## js/juego/vecinos-poses.js — 18 KB, 174 líneas
+## js/juego/vecinos-poses.js — 19 KB, 174 líneas
 _un punto respecto de su cadera sentada: fw adelante, r a la derecha, y sobre el piso (m)_
 `vpoMano:14` `vpoHerramienta:21` `vpoGesto:29` `vpoPiernas:46` `vpoCadera:53` `vpoAcuesta:55` `vpoMira:68` `VPO_HACE:76` `VPO_LUCHE:149` `vpoLuche:150` `vpoDespues:165`
 
-## js/juego/vecinos-falta.js — 9 KB, 94 líneas
+## js/juego/vecinos-falta.js — 9 KB, 102 líneas
 _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó derecha_
-`VEF_:5` `vefArma:8` `vefCosas:24` `vefVentilador:35` `vefSiente:44` `vefTronco:55` `VEF_LIBRE:59` `vefCara:61` `vefDice:71` `vecinoDe:84` `vecinosInstalar:87` `vecinosSuceso:93`
+`VEF_:5` `vefArma:8` `vefCosas:24` `vefVentilador:35` `vefSiente:44` `vefTronco:55` `VEF_LIBRE:59` `vefCara:61` `vefGuata:72` `vefDice:79` `vecinoDe:92` `vecinosInstalar:95` `vecinosSuceso:101`
 
 ## js/juego/vecinos-duelo.js — 4 KB, 48 líneas
 _¿alguien vería el cambio? Cerca y dentro del cuadro_
 `VED_:5` `vedSeVe:7` `vedVela:11` `vedMueve:18` `vedDe:41` `vecinosAviso:42`
 
-## js/juego/vecinos-vista.js — 11 KB, 137 líneas
+## js/juego/vecinos-vista.js — 11 KB, 142 líneas
 _en todo momento, estés donde estés_
-`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecPlanta:23` `vecRumbo:24` `vecEstorbos:26` `vecAnda:32` `vecTurno:49` `vecGira:60` `vecOjos:62` `vecOye:77` `vecPaso1:81` `vecinosMueve:102` `vecDibuja:127`
+`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecDeja:23` `vecPlanta:28` `vecRumbo:29` `vecEstorbos:31` `vecAnda:37` `vecTurno:54` `vecGira:65` `vecOjos:67` `vecOye:82` `vecPaso1:86` `vecinosMueve:107` `vecDibuja:132`
 
 ## js/juego/charlas.js — 6 KB, 67 líneas
 _lo que está pasando, para las condiciones. id: la persona que habla, o "" si es entre varios_

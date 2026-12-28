@@ -36,7 +36,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     w.alijo.gente.push('mecanico'); w.alijo.pzl = { prensa: 1 }; z.m = 'taller:0';
 
     // ---- el papel del lugar equivocado les dice a los dos dónde está
-    va(ja, P.L[0]); await usa(A, 'LEER EL PAPEL'); for (const p of [A, B]) await hasta('se enteran', () => p.evaluate(() => ZONV.p.z?.v && zonaFaltan().length === 1 && zonaFaltan()[0].nombre === PZA_.lista.prensa.lugares[1].nombre));
+    va(ja, P.L[0]); await usa(A, 'LEER EL CARTÓN'); for (const p of [A, B]) await hasta('se enteran', () => p.evaluate(() => ZONV.p.z?.v && zonaFaltan().length === 1 && zonaFaltan()[0].nombre === PZA_.lista.prensa.lugares[1].nombre));
     prueba('pista', await dijo(B, 'ferretería del poniente'), { l: z.z.l });
 
     // ---- A la levanta: B la ve en sus manos, A anda más lento y no la puede tomar otro
