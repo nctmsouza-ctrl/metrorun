@@ -9,6 +9,8 @@ const { chromium } = require('playwright'), path = require('path'), http = requi
 const dir = path.resolve(__dirname, '..'), args = process.argv.slice(2), va = k => args.includes('--' + k);
 const LUGARES = { plaza: [92, -20, 0, 13], porton: [68, -42, 0, 21], calle: [-237, -40, -1.835, 13], chacabuco: [-15, -169, 1.504, 13], templo: [-560, 20, Math.PI / 2, 13], noche: [92, -20, 0, 23], pm01: null };
 const pide = args.filter(k => k in LUGARES), t0 = Date.now(), paso = t => console.error(((Date.now() - t0) / 1000).toFixed(1) + ' s · ' + t);
+// bota de la tarjeta las imágenes que solo usan piezas escondidas (las pesadillas que no están, la calle desde PM-01): dice si lo que frena es la memoria de video. Al volver a verse se suben solas
+const SUELTA = `(()=>{const V=new Set(),E=new Set(),ahora=escenas.renderScene||scene,ve=(o,v,S)=>{v=v&&o.visible&&!(o.isInstancedMesh&&!o.count);for(const m of [].concat(o.material||[]))for(const k in m)if(m[k]&&m[k].isTexture)(v?V:E).add(m[k]);for(const h of o.children)ve(h,v);};for(const S of new Set([scene,escenas.metroScene]))if(S)ve(S,S===ahora);const F=new Set([...V].map(t=>t.source));for(const t of E)if(!V.has(t)&&!F.has(t.source)&&!t.isRenderTargetTexture)t.dispose();})()`;
 const PONE_MARCA = `if(!PROF.L.length){profJunta(escenas.metroScene.children.find(o=>o.children.length>200),(()=>{const L=[];escenas.metroScene.traverse(o=>{if(o.name==="unida"&&profSirve(o))L.push(o);});return L;})());for(const m of [...BATM,...ALODM])if(m.parent===scene&&profSirve(m))profMarca(m);}for(const q of PROF.L)q.layers.set(0)`;
 const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSync('nvidia-smi --query-gpu=utilization.gpu,clocks.gr,memory.used,memory.total,power.draw --format=csv,noheader', { encoding: 'utf8' }).trim(); } catch (e) { return 'sin nvidia-smi'; } };
 (async () => {
@@ -67,8 +69,10 @@ const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSy
         ['marca de profundidad', PONE_MARCA, 'for(const q of PROF.L)q.layers.disableAll()'],
         ['otra vez normal', '0', '0'],
         ['marca otra vez', PONE_MARCA, 'for(const q of PROF.L)q.layers.disableAll()'],
-        ['otra vez normal', '0', '0']]) {
-        await p.evaluate(pon); const r = await mide(); await p.evaluate(saca); console.log('  ' + nom.padEnd(28) + 'escena ' + r.escena + '  sombra ' + r.sombra + '  TARJETA ' + r.TARJETA + '  fps ' + r.fps); }
+        ['otra vez normal', '0', '0'],
+        ['suelta lo que no se ve', SUELTA, '0'],
+        ['suelta, otra vez', '0', '0']]) {
+        await p.evaluate(pon); const r = await mide(); await p.evaluate(saca); console.log('  ' + nom.padEnd(28) + 'escena ' + r.escena + '  sombra ' + r.sombra + '  TARJETA ' + r.TARJETA + '  fps ' + r.fps + '  peor1 ' + r.peor1 + (nom.startsWith('suelta') ? '  ' + tarjeta() : '')); }
       if (va('tirones')) console.log('  tirones ' + JSON.stringify(await p.evaluate(() => new Promise(fin => {
         const F = [], a = performance.now(), i = renderer.info, foto = () => ({ js: window.__js, po: __m.post, so: SOMBRAS.clave, le: LEJOS.clave, me: performance.memory ? performance.memory.usedJSHeapSize : 0, pr: i.programs.length, tx: i.memory.textures, ge: i.memory.geometries, aq: AQQ.length + (AQCUR ? 1 : 0), en: enemies.length });
         let u = a, x = foto(); const f = t => { const y = foto(), d = performance.now() - u; u += d;
