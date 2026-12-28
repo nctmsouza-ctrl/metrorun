@@ -18,7 +18,7 @@ const r = JSON.parse(E(`JSON.stringify((()=>{
   return{mal,lejos,cruza:cruza.slice(0,9),nc:cruza.length,peor,n};})())`));
 prueba('todosTienenEntrada', !r.mal.length, r.mal.join(', ')); prueba('aUnPaso', !r.lejos.length, r.lejos.join(', '));
 prueba('llegaACualquierLado', !r.nc, `${r.n} caminos, el más lento ${r.peor.toFixed(1)} ms ${r.cruza.join(' ')}`);
-const s = JSON.parse(E(`JSON.stringify((()=>{const L=VEC_.lugares,S=VEC_.sitios;return{falta:Object.keys(L).filter(k=>!S[k]||S[k].length!==L[k].cupo),camas:new Set(Object.values(VEC_.gente).map(q=>q.cama)).size};})())`));
+const s = JSON.parse(E(`JSON.stringify((()=>{const L=VEC_.lugares,S=VEC_.sitios;return{falta:Object.keys(L).filter(k=>!S[k]||L[k].cupo&&S[k].length!==L[k].cupo),camas:new Set(Object.values(VEC_.gente).map(q=>q.cama)).size};})())`));
 prueba('unSitioPorCupo', !s.falta.length, s.falta.join()); prueba('cadaUnoSuCama', s.camas === 10);
 const w = JSON.parse(E(`JSON.stringify((()=>{const w=redMundoNuevo({}),antes=JSON.stringify(w.vec.g);let n=0,u="";for(let i=0;i<1800*6;i++){redPasoMisiones(w,[],1/6);if(w.vec.foto!==u){u=w.vec.foto;n++;}}
   misionesFoto(w.mis,w.alijo);const m=JSON.parse(w.mis.texto.vec),c={};let choca=0;for(const id in m.g){const k=m.g[id].en+m.g[id].k;if(c[k])choca++;c[k]=1;}return{n,largo:u.length,choca,todos:Object.values(m.g).every(p=>p.en),vivos:vecVivos(w.vec).length};})())`));

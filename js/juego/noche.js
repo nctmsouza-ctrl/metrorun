@@ -6,6 +6,7 @@
 const NOC=Object.assign({k:0},CONFIG.noche),VAC=CONFIG.vaciado; // k: cuánto de noche es ahora en esta partida, de 0 a 1, con crepúsculo suave
 const NOC_SOLO={},nocW=()=>redMundo?redMundo.noc||(redMundo.noc={}):NOC_SOLO;
 const nocheMide=()=>NOC.k=pesNoche();
+const nocheCiega=()=>NOC.k>=NOC.ciega; // de noche nadie sabe dónde están: ni el minimapa ni Rubén
 const nocheMul=m=>1+(m-1)*NOC.k;
 const nocheTope=()=>Math.round((DG_.maxActivos||CC_.maxActivos||44)*nocheMul(NOC.tope));
 const nocheEnZona=(x,y,z)=>NOC.zonas.find(q=>Math.hypot(x-q.x,z-q.z)<q.r&&y>=(q.y??-99))||null;

@@ -60,8 +60,9 @@ const aireColor=(v,c,k)=>v.set(aireLin(c.r)*k,aireLin(c.g)*k,aireLin(c.b)*k);
 const aireVa=()=>!!qCfg().aire&&POSTFX.aire>0;
 function airePrepara(esc,dt,metro){const U=matAire.uniforms,ci=metro?1:typeof luzInt==="number"?luzInt:0,O=camera.getWorldPosition(U.ojo.value),t=tAmb;_hzO.copy(O);
   U.camW.value.copy(camera.matrixWorld);U.pInv.value.copy(camera.projectionMatrixInverse);U.viento.value.set((t*0.35)%2000,-(t*0.06)%2000,(t*0.17)%2000);
+  // la bruma de la noche (brumaNoche) no cuenta: con ella el haz de la linterna era un disco gris que tapaba la calle
   // tormenta, amanecer y la niebla del Sudario ya espesan la bruma: aquí espesan también lo que se ve en la luz
-  const espeso=metro?AIRE.metro:lerp(AIRE.calle*clamp(Math.sqrt(scene.fog.density/CONFIG.mundo.densidadNiebla),0.8,2.4),AIRE.interior,ci);
+  const espeso=metro?AIRE.metro:lerp(AIRE.calle*clamp(Math.sqrt(Math.max(0,scene.fog.density-CONFIG.cielo.luz.brumaNoche*CICLO.estado.noche*(1-ci))/CONFIG.mundo.densidadNiebla),0.8,2.4),AIRE.interior,ci);
   // sol y luna: adentro la luz pareja del sol está casi apagada (updZone), pero la que entra por la ventana sigue siendo la de afuera
   const E=CICLO.estado,mA=sunL.castShadow&&sunL.shadow.map?.depthTexture,mB=sunF.castShadow&&sunF.shadow.map?.depthTexture,hay=!metro&&renderer.shadowMap.enabled&&mA&&mB;
   if(hay){U.sA.value=mA;U.sB.value=mB;U.mA.value.copy(sunL.shadow.matrix);U.mB.value.copy(sunF.shadow.matrix);U.solD.value.copy(LUZ_DIR).normalize();
@@ -71,7 +72,7 @@ function airePrepara(esc,dt,metro){const U=matAire.uniforms,ci=metro?1:typeof lu
   const l=LINT.luz,cos=Math.cos(l.angle);
   if(l.intensity>0){const D=U.lD.value.copy(LINT.dir).normalize(),A=U.lU.value.set(-D.z,0,D.x),B=U.lV.value,s=Math.sin(l.angle),R=AIRE.linternaLargo;
     if(A.lengthSq()<1e-6)A.set(1,0,0);A.normalize();B.crossVectors(A,D).normalize();U.lO.value.copy(l.position).sub(O);U.lK.value.set(cos,Math.cos(l.angle*(1-l.penumbra)),R);
-    aireColor(U.lC.value,l.color,l.intensity*AIRE.linterna*espeso);const T=U.lR.value,p=l.position;
+    aireColor(U.lC.value,l.color,l.intensity*lerp(AIRE.linterna,AIRE.linternaNoche,metro?0:CICLO.estado.noche)*espeso);const T=U.lR.value,p=l.position;
     for(let i=0;i<AIRE_R;i++){const q=i?(i<9?0.5:0.97)*s:0,a=(i-1)%8*Math.PI/4,u=Math.cos(a)*q,v=Math.sin(a)*q,w=Math.sqrt(1-q*q);
       T[i]=rayoMuro(p.x,p.y,p.z,D.x*w+A.x*u+B.x*v,D.y*w+A.y*u+B.y*v,D.z*w+A.z*u+B.z*v,R);}}
   else U.lC.value.set(0,0,0);

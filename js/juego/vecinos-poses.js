@@ -37,6 +37,7 @@ function vpoGesto(o){
   else if(como==="naipes"){P.spRX-=0.05*m+0.26*Math.sin(Math.PI*m)+0.2*(o.tira||0);P.chRX-=0.06*m+0.18*Math.sin(Math.PI*m)+0.14*(o.tira||0);}
   else if(como==="revuelve"){P.spRX=-0.1*m;P.chRX=-0.08*m;P.hdRX=-0.26*m;P.chRZ=0.03*Math.sin(o.vuelta||0)*m;P.shLX=0.35*m;P.elL=0.25+0.95*m;P.shLZ=-0.35*m-0.1;}
   else if(como==="cuenta"){const b=o.dobla||0;P.spRX=-0.62*b-0.03;P.chRX=-0.42*b-0.05;P.hdRX=0.2*b-0.12*m;P.thLX=0.5*b+0.05;P.thRX=0.35*b-0.02;P.knL=0.75*b+0.07;P.knR=0.7*b+0.05;P.anL=0.25*b+0.02;P.anR=0.35*b+0.04;}
+  else if(como==="vela"){const y=0.03*Math.sin(t*0.45);P.spRX=-0.05*m+br*0.8;P.chRX=-0.12*m+br;P.nkRX=-0.16*m;P.hdRX=-0.3*m+y*m;P.hdRZ=0.05*Math.sin(o.sem*2)*m;P.shLX=P.shRX=0.2*m;P.elL=P.elR=0.25+0.55*m;}
   else if(como==="gira"){const v=o.vuelta||0;P.spRX=(-0.1-0.05*Math.cos(v))*m;P.chRX=(-0.22-0.1*Math.cos(v))*m;P.chRY=0.1*Math.sin(v)*m;P.spRZ=0.04*Math.sin(v)*m;P.hdRX=0.12*m;P.thLX=0.24*m;P.knL=0.22*m;P.thRX=-0.16*m;P.knR=0.14*m;P.anR=0.2*m;}
   if(o.a>0){const a=suave(o.a);for(const n in P)P[n]*=1-a;P.spRX+=0.5*Math.sin(Math.PI*a)*-1+br*0.6;P.chRX+=br*0.8-0.25*Math.sin(Math.PI*a);P.hdRX+=0.12*a;P.nkRX=0.12*a;P.shLZ=-0.12;P.shRZ=0.12;}
   const G=K.gesto&&K.gesto.vec?K.gesto:(K.gesto={vec:true,para:true,w:0});G.P=P;G.w=clamp(Math.max(o.u*5,o.m*4,o.a,o.luc!=null?1:0),0,1);
@@ -132,6 +133,10 @@ const VPO_HACE={
     const f=vpoD(o,_vpv[3],0.75,-0.5,lerp(-0.5,0.25,alza)),n=vpoD(o,_vpv[4],0.15,-0.8,lerp(-0.5,0.1,alza)),B=_vpv[2].copy(P).addScaledVector(n,-0.042);vpoMano(o,1,B,f,n,"rollo",w);
     if(alza>0){const d=vpoDedos(o,1,_vpv[1]);L.position.copy(d).addScaledVector(n,0.042);L.position.y-=0.05;L.rotation.set(0.5*alza*Math.sin(o.t*1.3),1.4*Math.sin(o.t*0.9)*alza,0.25*alza);}else vobSuelta(L);
     const iz=_vpS(3,3.7,c)*(1-_vpS(5.6,6.2,c));if(iz>0)vpoMano(o,-1,_vpv[2].copy(L.position).setY(L.position.y+0.03).add(vpoD(o,_vpv[1],0,-1,0).multiplyScalar(0.045)),vpoD(o,_vpv[3],0.8,0.45,0.2),vpoD(o,_vpv[4],0,0.85,0.3),"rollo",iz);
+  },
+  vela(o){ // las manos juntas adelante, una sobre la otra
+    const w=_vpS(0,1,o.m),al=o.al;if(w<=0)return;const y=0.84*al+0.004*Math.sin(o.t*1.5);
+    for(const s of[-1,1])vpoMano(o,s,vpoP(o,_vpv[6],(s>0?0.2:0.165)*al,-s*0.035*al,y-0.02*al),vpoD(o,_vpv[5],0.25,-s*0.72,-0.62),vpoD(o,_vpv[4],-0.9,0,-0.35),"palma",w,0.6);
   },
   gira(o,dt){
     const w=_vpS(0,1,o.m),R=VOB.rueda;if(w<=0){o.fuerza=0;return;}o.vuelta=(o.vuelta||0)+dt*2.5*_vpS(0.7,1,o.m)*(1+0.16*Math.sin(R.rotation.z));R.rotation.z=o.vuelta;o.fuerza=_vpS(0.9,1,o.m);
