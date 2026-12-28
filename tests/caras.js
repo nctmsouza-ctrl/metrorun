@@ -12,7 +12,7 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
       window.requestAnimationFrame = () => 0;
       CONFIG.caras.nueva = true;
       const d = { malos: [], personas: 0, conPelo: 0, mechones: 0, ms: 0 }, formas = [], ms = [], F = { caraPone, peloPone };
-      caraPone = (g, id) => { const t = performance.now(); F.caraPone(g, id); ms.push(performance.now() - t); }; peloPone = (g, id) => { const t = performance.now(); F.peloPone(g, id); ms[ms.length - 1] += performance.now() - t; };
+      caraPone = (g, id) => { const t = performance.now(); F.caraPone(g, id); ms.push(performance.now() - t); }; peloPone = (g, id) => { const t = performance.now(); for (const _ of F.peloPone(g, id)); ms[ms.length - 1] += performance.now() - t; };
       const rt = new THREE.WebGLRenderTarget(64, 64), esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, 0.01, 50); esc.add(new THREE.AmbientLight(0xffffff, 1)); cam.position.set(0, 1.5, -2); cam.lookAt(0, 1.5, 0);
       for (const id of Object.keys(CONFIG.ojos.gente)) {
         const T = CARAS_TABLA[id]; if (!CONFIG.caras.de[id] || !T) { if (cuerpoEntero(id) && hasModel('p_' + id)) d.malos.push(id + ' sin cara: línea en config-caras.js y node tools/caras.js'); continue; }

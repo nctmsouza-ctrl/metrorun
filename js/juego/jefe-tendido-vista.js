@@ -13,7 +13,7 @@ const TENV={pide:null,geo:null,caidos:[],fx:[],quema:[]};
 const TEN_MALLAS=["t_tendido_carne","t_tendido"];
 function tendidoTrae(){
   return TENV.pide||(TENV.pide=Promise.all(TEN_MALLAS.map(_trajeArchivo)).then(()=>{
-    const L=TEN_MALLAS.map(n=>glbGeometry(n)),M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,TEN_PIEL);return mt;});
+    const L=TEN_MALLAS.map(n=>glbGeometry(n)),M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,TEN_PIEL);duermeCuida(g,"tendido");return mt;});
     return Promise.all(L.map(g=>g.userData.lista)).then(()=>{
       const q=new THREE.Group();q.visible=false;TENV.geo=L;
       L.forEach((g,i)=>{const m=new THREE.SkinnedMesh(g,M[i]);m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);});scene.add(q);
@@ -98,9 +98,9 @@ function tendidoImpacto(e,zona){
   const B=tenBase(e),y=e.ten.sup===2?B.y:B.y+TEN_CUERPO*TEN.esc,x=e.x,z=e.z;
   if(p==="borne"){puff(x,y+1.6,z,8,0xcfeaff,5,3,12,0.3);tenOye(e,"chispa",1);ariEmpuje(e.zm,"cue",0.8);return"clang";}
   if(p==="cabeza"){const c=tenCarga(e.ten)>0.5,K=e.zm.K;if(K)K.h.cabeza.getWorldPosition(_tiD);else _tiD.set(x,y+2.6,z);puff(_tiD.x,_tiD.y,_tiD.z,c?14:5,c?0x8a1a12:0x2a2426,c?5:3,3,10,0.4);if(c)tenOye(e,"chispa",0.8);ariEmpuje(e.zm,"cab",c?3:1);return"hit";}
-  if(p==="vientre"){puff(x,y-1,z,8,0x3a1a12,3,2,10,0.4);ariEmpuje(e.zm,"cue",1);return"hit";}
-  if(p==="fuego")return"hit";
-  puff(x,y,z,3,0x8a8a80,2,1,4,0.3);return p==="pata"?"hit":"clang";
+  if(p==="vientre"){ariEmpuje(e.zm,"cue",1);return"hit";} // en la carne va solo la sangre (efectos-sangre.js): la nube salía del centro del cuerpo, no de la herida
+  if(p==="fuego"||p==="pata")return"hit";
+  puff(x,y,z,3,0x8a8a80,2,1,4,0.3);return"clang";
 }
 // un borne reventado: chispazo, humo y se apaga su luz
 function tendidoRevienta(e,i){
@@ -162,6 +162,8 @@ function tendidoAnima(e,dt){
     case"derribado":{const k=ariSuave(a.t/0.25),z=ariSuave((a.t-TEN.derribado+0.9)/0.9);yace=0.6*k*(1-z);baja+=0.98*k*(1-0.6*z);rol=0.16*k*(1-z);cue=-0.12*Math.exp(-a.t*3)-0.1*k*(1-z);}m.trem=a.t<TEN.derribado-1?0.03:0;pec=-0.25;cab=-0.4;break;
     case"muere":{ // cede el brazo izquierdo, el cuerpo se va sobre él, rebota, y al final se le va la cabeza
       const k=ariSuave(a.t/1.05),re=a.t>1?Math.exp(-(a.t-1)*5)*Math.sin((a.t-1)*14)*0.07:0;
+      const D=m.de||(m.de={baja:m.baja||0,yace:m.yace||0,rol:m.rol||0,pec:m.pec||0,cab:m.cab||0});
+      if(D.yace>0.5){const q=Math.sin(Math.PI*Math.sqrt(clamp(a.t/0.7,0,1)))*1.3*(m.rem||0.7),z=ariSuave((a.t-0.3)/0.9);yace=lerp(D.yace,1,k);baja+=lerp(D.baja,1.13,k)-0.2*q;rol=lerp(D.rol,0.17,k);cue=lerp(-0.14,-0.2,k)+0.1*q;ade=-0.1*k;pec=lerp(D.pec,-0.25,k)+0.4*q;cab=lerp(D.cab,-0.8,z)+0.6*q;break;} // el último golpe lo recibe ya botado (caceria-final.js): lo sacude y ahí se queda. Antes se volvía a parar para caerse
       yace=k;baja+=(1.13*k-re)*(1-pared);rol=0.42*Math.sin(Math.PI*clamp(a.t/1.6,0,1))*k+0.17*k;cue=-0.16*Math.sin(Math.PI*clamp(a.t/1.2,0,1))-0.2*k;ade=-0.1*k;pec=-0.25*ariSuave((a.t-0.5)/0.9);cab=-0.8*ariSuave((a.t-0.9)/1.0);break;}
     case"seva":baja+=0.4*u;break;
     // «La línea» (linea.js): mira el interruptor, quieto; sostiene las dos puntas con el cuerpo colgando; y, relevado, queda tendido
@@ -290,11 +292,11 @@ function tendidoCaidos(dt){
   for(const q of TENV.fx.slice()){q.t+=dt;q.L.material.opacity=Math.max(0,1-q.t/q.T)*(Math.random()<0.3?0.4:1);if(q.t>q.T){scene.remove(q.L);q.L.geometry.dispose();q.L.material.dispose();TENV.fx.splice(TENV.fx.indexOf(q),1);}}
   for(const c of TENV.caidos.slice()){
     const e=c.e,ta=c.t;c.t+=dt;
-    if(c.alto){e.ten.t=c.t;const ya=tenAvanzaTramo(e);tenCuerpo(e);e.ten.t=c.t-(enRed?dt:0);tendidoAnima(e,dt);if(ya){c.alto=false;c.t=0;e.ten.acc="muere";e.ten.t=0;arieteOye("escombro",e.x,e.z,1.6);ariRetumba(e,0.6,45);}continue;}
+    if(c.alto){e.ten.t=c.t;const ya=tenAvanzaTramo(e);tenCuerpo(e);e.ten.t=c.t-(enRed?dt:0);GOLPE.repone(e);tendidoAnima(e,dt);GOLPE.empuja(e,dt);if(ya){c.alto=false;c.t=0;e.ten.acc="muere";e.ten.t=0;arieteOye("escombro",e.x,e.z,1.6);ariRetumba(e,0.6,45);}continue;}
     if(c.t>16){TENV.caidos.splice(TENV.caidos.indexOf(c),1);tendidoBorra(e);continue;}
-    if(ta<1&&c.t>=1){arieteOye("pisada",e.x,e.z,2);ariRetumba(e,0.5,45);puff(e.x,(e.air||0)+0.4,e.z,40,0x6a6a62,8,2);}
+    const G=e.zm.de&&e.zm.de.yace>0.5?0.75:1;if(ta<G&&c.t>=G){arieteOye("pisada",e.x,e.z,2);ariRetumba(e,0.5,45);puff(e.x,(e.air||0)+0.4,e.z,40,0x6a6a62,8,2);}
     if(c.t>11)e.air=(e.air||0)-dt*0.25,e.g.position.y=e.air;
-    e.ten.t=c.t-(enRed?dt:0);tendidoAnima(e,dt);
+    e.ten.t=c.t-(enRed?dt:0);GOLPE.repone(e);tendidoAnima(e,dt);GOLPE.empuja(e,dt);
   }
 }
 

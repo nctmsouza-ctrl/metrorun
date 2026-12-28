@@ -21,7 +21,7 @@ for(const h in SUD_HUESOS)SUD_ORI[h]=SUD_HUESOS[h].slice(1);
 // se pide al caer la tarde, para que aparezca entero y sin pegar el juego
 function sudarioTrae(){
   return SUDV.pide||(SUDV.pide=Promise.all(SUD_MALLAS.map(_trajeArchivo)).then(()=>{
-    const L=SUD_MALLAS.map(n=>trajeOnda(glbGeometry(n)));sudReparte(L[1]);const M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,SUD_PIEL);return mt;});
+    const L=SUD_MALLAS.map(n=>trajeOnda(glbGeometry(n)));sudReparte(L[1]);const M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,SUD_PIEL);duermeCuida(g,"sudario");return mt;});
     return Promise.all(L.map(g=>g.userData.lista)).then(()=>{
       SUDV.geo=L;const q=new THREE.Group();q.visible=false; // escondido en la escena: deja compilado el material y Three no lo bota
       L.forEach((g,i)=>{const m=new THREE.SkinnedMesh(g,M[i]);m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);});q.add(new THREE.Sprite(sudNieblaMat()));scene.add(q);
@@ -85,7 +85,7 @@ function sudarioImpacto(e,parte,zona){
   if(parte==="fauces"){puff(x,y,z,12,0xb8e060,5,3,10,0.4);ariEmpuje(m,"pec",1.4);}
   else if(parte==="mascara"){puff(x,y,z,6,0xd6dccb,4,2.5,12,0.3);ariEmpuje(m,"cab",2.2);return"clang";}
   else if(parte==="plastico"){puff(x,y,z,3,0xaab2a8,2,1,4,0.3);return"plastico";}
-  else if(parte!=="fuego"){if(d>6)puff(x,y,z,5,0x5d6a4a,3,2,10,0.35);ariEmpuje(m,"pec",0.5);} // de cerca la nube tapaba la herida
+  else if(parte!=="fuego")ariEmpuje(m,"pec",0.5); // en la carne va solo la sangre (efectos-sangre.js): la nube gris que salía acá la tapaba
   return"hit";
 }
 // se quedó sin esa máscara: salta, se va su manguera y la niebla se achica (sudRadio)
@@ -144,7 +144,7 @@ function sudarioCaidos(dt){
     if(ta<1.5&&c.t>=1.5){arieteOye("pisada",e.x,e.z,1.6);ariRetumba(e,0.5,45);puff(e.x,0.4,e.z,40,0x8d948a,7,2);}
     if(ta<2.7&&c.t>=2.7){arieteOye("plastico",e.x,e.z,2);arieteOye("mascaras",e.x,e.z,2);ariRetumba(e,0.3,40);puff(e.x,0.5,e.z,60,0x9aa296,9,2,2,1.1);}
     if(c.t>11)e.zm.piso-=dt*0.3;
-    e.sud.t=c.t-(enRed?dt:0);sudarioAnima(e,dt);
+    e.sud.t=c.t-(enRed?dt:0);GOLPE.repone(e);sudarioAnima(e,dt);GOLPE.empuja(e,dt);
   }
 }
 

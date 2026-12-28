@@ -41,7 +41,7 @@ function pesTrae(k){
   const V=PESV.L[k]||(PESV.L[k]={k,listo:false});
   return V.pide||(V.pide=_trajeArchivo("t_p_"+k).then(()=>{
     const g=glbGeometry("t_p_"+k),u=g.userData,mt=matPiel(g,true,undefined,false),antes=mt.onBeforeCompile,HU=u.extras.hu,PU=u.extras.pu,n=u.huesos.length,MAX=(PESP[k]||{}).max||PESV.max,PI=PESP[k]?.piel,PIC=PI?.comun,ojos=ojosPes(g,k,!PI); // piel de jefe; comun: con las heridas de cada una
-    return Promise.all([u.lista,PI?.espera?.()]).then(()=>{
+    duermeCuida(g);return Promise.all([u.lista,PI?.espera?.()]).then(()=>{
       const tex=new THREE.DataTexture(new Float32Array(MAX*(n*16+GOLPE_N*4)),n*4+GOLPE_N,MAX,THREE.RGBAFormat,THREE.FloatType);
       mt.onBeforeCompile=sh=>{antes(sh);pesPiel(sh,tex);
         // la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida
@@ -90,7 +90,8 @@ function pesDibuja(){
   camera.getWorldDirection(PESV.dir);const l=Math.hypot(PESV.dir.x,PESV.dir.z)||1;PESV.dir.x/=l;PESV.dir.z/=l;pesPrecarga();
   for(const k in PESV.L){const V=PESV.L[k];if(V.listo){V.usa=0;for(const m of V.mallas)m.geometry.instanceCount=0;}}
   for(const e of enemies){
-    const K=e.pes&&e.zm.K;if(!K||!K.V||!e.g.visible)continue;const d=pesSeVe(e.x,e.z,18,PES_T[e.pes.k].seVe);if(d<0)continue;
+    const K=e.pes&&e.zm.K;if(!K||!K.V)continue;duermeVe(K.V.mt); // con una viva, aunque sea lejos, sus imágenes no duermen
+    if(!e.g.visible)continue;const d=pesSeVe(e.x,e.z,18,PES_T[e.pes.k].seVe);if(d<0)continue;
     e.g.updateMatrixWorld(true);pesFila(K.V,d,K.tinte?0.1648:pesTonoDe(e.id||0),(D,o)=>{pesTinte(D,o,K.B.length,K.tinte);for(let i=0;i<K.B.length;i++)pesHuesoEn(D,o+i*16,K.B[i].matrixWorld.elements,K.V.ori[K.V.nom[i]]);if(K.sin)GOLPE.mocho(D,o,K);},e.zm.her);
   }
   for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,12);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o),c.her);}
@@ -279,6 +280,13 @@ function pesCae(e,fuerza=1,solo){
 function pesSeParte(e,m){
   const p=e.g.position,x=p.x,z=p.z;p.x=m.ax;p.z=m.az;pesCae(e,1,"toC");p.x=x;p.z=z;e.g.updateMatrixWorld(true);pesOye(e,"cruje",1.6);
 }
+// el velo de La Cortina choca con el cuerpo que tapa (V.tela, pesadillas-cortina-vista.js): p, los puntos de la tela · s, [hueso, hueso, radio]
+function pesTela(c){
+  const P=c.P,Q=c.Q,en=clamp((c.t-0.2)/0.6,0,1);if(!en)return; // de a poco, cuando ya va cayendo: de golpe, la tela lo sostenía
+  for(const [a,b,r0] of c.V.tela.s){const r=r0*en,x=P[a*3],y=P[a*3+1],z=P[a*3+2],dx=P[b*3]-x,dy=P[b*3+1]-y,dz=P[b*3+2]-z,l=dx*dx+dy*dy+dz*dz||1;
+    for(const i of c.V.tela.p){const o=i*3,px=P[o]-x,py=P[o+1]-y,pz=P[o+2]-z,u=clamp((px*dx+py*dy+pz*dz)/l,0,1),ex=px-dx*u,ey=py-dy*u,ez=pz-dz*u,d2=ex*ex+ey*ey+ez*ez;if(d2>=r*r)continue;
+      const d=Math.sqrt(d2)||1e-4,f=(r-d)/d;P[o]+=ex*f;P[o+1]+=ey*f;P[o+2]+=ez*f;for(let q=0;q<3;q++)Q[o+q]+=(P[o+q]-Q[o+q])*0.3;}} // sobre el cuerpo la tela casi no resbala
+}
 function pesPasoCaido(c){
   const {P,Q}=c,C=c.V.cae,N=P.length/3,dt=1/60;let mov=0;
   for(let i=0;i<N;i++){
@@ -295,6 +303,7 @@ function pesPasoCaido(c){
     for(let i=0;i<C.R.length;i++){const [a,b,m0,mx]=C.R[i],mn=m0*(mx<9?c.dobla:1),p=a*3,q=b*3,dx=P[q]-P[p],dy=P[q+1]-P[p+1],dz=P[q+2]-P[p+2],d=Math.hypot(dx,dy,dz)||1e-6,d0=c.R[i],lo=Math.min(mn*c.esc,lerp(d0,mn*c.esc,en)),hi=Math.max(mx*c.esc,lerp(d0,mx*c.esc,en));
       if(d>=lo&&d<=hi)continue;const f=(d-(d<lo?lo:hi))/d*0.3;P[p]+=dx*f;P[p+1]+=dy*f;P[p+2]+=dz*f;P[q]-=dx*f;P[q+1]-=dy*f;P[q+2]-=dz*f;}
     for(let i=0;i<C.L.length;i++){const [a,b,w,mn=0.75]=C.L[i],p=a*3,q=b*3,dx=P[q]-P[p],dy=P[q+1]-P[p+1],dz=P[q+2]-P[p+2],d=Math.hypot(dx,dy,dz)||1e-6,L=c.L[i];if(w<1&&d>L*mn&&d<L*1.05)continue;const f=(d-L)/d*0.5*w;P[p]+=dx*f;P[p+1]+=dy*f;P[p+2]+=dz*f;P[q]-=dx*f;P[q+1]-=dy*f;P[q+2]-=dz*f;}
+    if(c.V.tela&&k%2===0)pesTela(c);
     for(let i=0;i<N;i++){if(C.x[i])continue;const o=i*3,s=c.piso[i]+(c.V.gr[i]||0.07);if(P[o+1]<s){P[o+1]=s;Q[o+1]=s;Q[o]+=(P[o]-Q[o])*c.roza;Q[o+2]+=(P[o+2]-Q[o+2])*c.roza;}}
   }
   for(let i=0;i<N*3;i++)if(!C.x[i/3|0])mov=Math.max(mov,Math.abs(P[i]-Q[i])); // los pegados a otro hueso no se mueven solos: contaban como movimiento y el muerto nunca se daba por quieto

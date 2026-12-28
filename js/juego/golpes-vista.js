@@ -42,14 +42,14 @@ const GOLPE=(function(){
   }
   // mat(i) deja en _M la matriz que lleva del reposo al mundo, o devuelve false. Deja en RES hueso, punto de reposo, escala y punto en el mundo
   const RES={i:-1,duro:false,r:new THREE.Vector3(),w:new THREE.Vector3(),k:1};
-  function busca(g,mat,o,d,ancho,lado=1,max=1e9,duro=null){ // duro(hueso, x,y,z): lo que no es carne (golpes-motor.js) · max: m del rayo que alcanza · lado: cuánto pesa quedar al costado del rayo; con un fierro, harto: la herida va donde pega la punta
+  function busca(g,mat,o,d,ancho,lado=1,max=1e9,duro=null,tope=68){ // duro(hueso, x,y,z): lo que no es carne (golpes-motor.js) · max: m del rayo que alcanza · lado: cuánto pesa quedar al costado del rayo; con un fierro, harto: la herida va donde pega la punta
     const V=porHueso(g),P=g.attributes.position;let mejor=1e9;RES.i=-1;RES.duro=false;
     for(let i=0;i<V.length;i++){
       const L=V[i];if(!L||!mat(i))continue;const k=Math.hypot(_M.elements[0],_M.elements[1],_M.elements[2]);if(k<0.05)continue;
       _I.copy(_M).invert();_o.copy(o).applyMatrix4(_I);_d.copy(d).transformDirection(_I);const ox=_o.x,oy=_o.y,oz=_o.z,dx=_d.x,dy=_d.y,dz=_d.z;
       for(const v of L){const x=P.getX(v)-ox,y=P.getY(v)-oy,z=P.getZ(v)-oz,t=x*dx+y*dy+z*dz,f=Math.sqrt(Math.max(0,x*x+y*y+z*z-t*t))*k,n=t*k>max?99:f<ancho&&(ancho<2||t>0)?t*k+f*lado:50+f*20;if(n<mejor){const D=!!duro&&duro(i,P.getX(v),P.getY(v),P.getZ(v)),N=D?n+S.duro:n;if(N>=mejor)continue;mejor=N;RES.duro=D;RES.i=i;RES.k=k;RES.r.set(P.getX(v),P.getY(v),P.getZ(v));}}
     }
-    if(RES.i<0||mejor>68)return false;mat(RES.i);RES.w.copy(RES.r).applyMatrix4(_M);return true; // 68: pasó a más de 0,9 m de toda la malla (hundido o fuera de cuadro)
+    if(RES.i<0||mejor>tope)return false;mat(RES.i);RES.w.copy(RES.r).applyMatrix4(_M);return true; // 68: pasó a más de 0,9 m de toda la malla (hundido o fuera de cuadro). En un jefe grande, más: el tiro entre las patas cuenta, y sin esto la sangre salía en el aire
   }
   // t: sin los colgajos (pelo, tiras de ropa); el tiro los atraviesa, si no la herida y el chorro quedaban en una punta suelta
   const matPes=(K,t)=>i=>{if(K.sin&&K.sin.has(i)||t&&/^xt/.test(K.V.nom[i]))return false;const p=K.V.ori[K.V.nom[i]];_M.copy(K.B[i].matrixWorld).multiply(_T.makeTranslation(-p[0],-p[1],-p[2]));return true;};
@@ -92,7 +92,7 @@ const GOLPE=(function(){
     }else{
       const M=mallaJefe(m);if(!M||!m.res)return null;e.g.updateMatrixWorld(true);const P=pelo(m),cuelga=!!(e.ten||e.aho),pesa=gx!==undefined&&cuelga?S.alLado:1; // cuelga: el Tendido y el Ahogado, con el cuerpo colgando atrás de brazos y pelo. En el Ariete y el Sudario se probó y se veía peor: la pierna golpeada sale volando y se llevaba el chorro
       let sale=null;
-      if(!busca(M.geometry,matJefe(M,P),_q,_c,ancho||(P.size?0.75:0.3),pesa,gx!==undefined?S.alcanzaFierro:1e9)||gx!==undefined&&RES.w.distanceTo(_q)>S.alcanzaFierro)return null; // por debajo de la panza el rayo seguía de largo y sangraba un pie a siete metros
+      if(!busca(M.geometry,matJefe(M,P),_q,_c,ancho||(P.size?0.75:0.3),pesa,gx!==undefined?S.alcanzaFierro:1e9,null,50+20*clamp(e.h*S.entrePatas,0.9,2.6))||gx!==undefined&&RES.w.distanceTo(_q)>S.alcanzaFierro)return null; // por debajo de la panza el rayo seguía de largo y sangraba un pie a siete metros
       if(P.size){const i=RES.i,k=RES.k,r=RES.r.clone(),w=RES.w.clone(),L=w.distanceTo(_q);_p.copy(w).sub(_q).normalize(); // la sangre sale por delante del pelo que tapa esa herida, en la misma línea; un mechón de al lado la dejaba separada del golpe
         if(busca(M.geometry,matJefe(M),_q,_p,0.3,4)){const t=RES.w.sub(_q).dot(_p);if(t>0&&t<L-0.2)sale=_q.clone().addScaledVector(_p,t);}RES.i=i;RES.k=k;RES.r.copy(r);RES.w.copy(w);}
       if(gx!==undefined&&cuelga&&!sale){const L=RES.w.distanceTo(_q);sale=RES.w.clone().lerp(_q,Math.min(0.45,(L>2.2?1.3:0.4)/L));} // la sangre salta hacia uno, en la misma línea: en un pecho a cuatro metros no se veía
@@ -272,10 +272,19 @@ const GOLPE=(function(){
   // al que anda en los brazos se le vence el lado golpeado: cae sobre él, con las manos clavadas donde estaban, y se vuelve a parar. Devuelve cuánto (0 a 1); m.venL es lo mismo con el signo del lado
   function vence(e,dt){
     const m=e.zm,q=m.ven,J=S.jefeCede.vence;if(!q)return 0;q.t+=dt;
-    if((e.ten||e.aho||e.ari||e.sud).acc!=="anda")q.k*=Math.exp(-12*dt); // empezó un ataque: el aviso manda
+    if(!q.fin&&(e.ten||e.aho||e.ari||e.sud).acc!=="anda")q.k*=Math.exp(-12*dt); // empezó un ataque: el aviso manda
     const v=q.k*(1-ariSuave((q.t-J.cae-J.dura)/J.vuelve)),r=1-Math.exp(-dt*2.5/J.cae);m.venV=(m.venV||0)+(v-(m.venV||0))*r;m.venL=(m.venL||0)+(v*q.l-(m.venL||0))*r;return m.venV;
   }
   function endereza(e){repone(e);if(e.zm)e.zm.ced=null;if(e.zm&&e.zm.emp){e.g.rotation.x=e.g.rotation.z=0;e.zm.emp=null;}}
+
+  // el tiro que mata a un jefe: se le vence el lado golpeado (si estaba parado) y el cuerpo se le va, y desde ahí se derrumba. Antes se lo enderezaba de golpe y su caída partía tranquila, como si no le hubieran dado. false: no lo mató un golpe reciente
+  function remata(e){
+    const m=e.zm,R=m&&m.res,J=S.jefeCede.remate,l=Math.hypot(e.tiroX,e.tiroZ);if(!R||!(e.ten||e.aho||e.sud)||!(l>0)||performance.now()-(e.tiroT||-1e9)>400)return false;
+    const c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),x=e.tiroX/l,z=e.tiroZ/l,lx=x*c-z*s,lz=x*s+z*c,k=J.fuerza*(m.rem=clamp(e.tiroK/J.llena,J.leve,1)),q=(RES.w.x-e.x)*c-(RES.w.z-e.z)*s,la=Math.abs(q)>e.h*0.03?Math.sign(q):Math.random()<0.5?-1:1,em=(n,v)=>{if(R[n])R[n].v+=v;};
+    em("pec",lz*k);em("cue",lz*k);em("cab",-lz*k);em("lad",-lx*k);em("peso",-k*0.3);
+    if(!(e.ten&&e.ten.sup>1)){const E=m.emp||(m.emp={x:{x:0,v:0},z:{x:0,v:0}});E.x.v+=lz*k*J.cuerpo;E.z.v-=(lx+la*0.5)*k*J.cuerpo;}
+    if(!e.sud&&!(m.baja>0.5))m.ven={t:0,g:true,fin:true,k:1,l:la};return true;
+  }
 
   /* ---- partes que se sueltan ---- */
   const rama=(K,r)=>{const L=[];K.B[r].traverse(o=>{const i=K.B.indexOf(o);if(i>=0)L.push(i);});return L;};
@@ -358,5 +367,5 @@ const GOLPE=(function(){
         const k=clamp(b.t/0.8,0,1)*clamp((b.p.distanceTo(camera.position)-0.5)/1.2,0,1);mP.setMatrixAt(i,k>0?_M.compose(b.p,b.q,_p.copy(b.s).multiplyScalar(k)):_0);}
       mP.instanceMatrix.needsUpdate=true;}
   }
-  return {da,desgarra,caido,rebota,empuja,vence,flaquea,repone,endereza,pose,mano,coja,traspie,muere,arranca,mocho,mochoCaido,upd,trozos,pedazos,_:{PZ,CORTE,RES,suelta,corteDe}};
+  return {da,desgarra,caido,rebota,empuja,vence,flaquea,repone,endereza,remata,pose,mano,coja,traspie,muere,arranca,mocho,mochoCaido,upd,trozos,pedazos,_:{PZ,CORTE,RES,suelta,corteDe}};
 })();

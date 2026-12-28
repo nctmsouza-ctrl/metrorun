@@ -76,8 +76,9 @@ function* reboteLee(Z,metro){const M=reboteMallas(metro),v=new THREE.Vector3(),S
   let vistas=0;for(const m of M){if((++vistas&63)===0)yield;const g=m.geometry,P=g.attributes.position;if(!P)continue;if(!g.boundingSphere)g.computeBoundingSphere();const E=m.matrixWorld.elements,igual=E[0]===1&&E[5]===1&&E[10]===1&&!E[12]&&!E[13]&&!E[14];
     S.copy(g.boundingSphere);if(!igual)S.applyMatrix4(m.matrixWorld);const c=S.center,r=S.radius;if(c.x+r<Z.x0||c.x-r>Z.x1||c.y+r<Z.y0||c.y-r>Z.y1||c.z+r<Z.z0||c.z-r>Z.z1)continue;
     const mat=Array.isArray(m.material)?m.material[0]:m.material;while(reboteFalta(mat))yield "espera";const q=reboteMat(mat);if(!q)continue;yield;const piso=pisoClase(mat);
-    const p=P.array,I=g.index&&g.index.array,C=q.liso||(m.material.vertexColors)?g.attributes.color:null,U=g.attributes.uv,H=g.attributes.aCell,N=I?I.length:P.count,simple=!P.isInterleavedBufferAttribute&&p instanceof Float32Array&&igual,T=new Float32Array(9);
-    for(let i=0;i<N;i+=3){if(i%1536===0&&i)yield;const a=I?I[i]:i,b=I?I[i+1]:i+1,d=I?I[i+2]:i+2;
+    const p=P.array,I=g.index&&g.index.array,C=q.liso||(m.material.vertexColors)?g.attributes.color:null,U=g.attributes.uv,H=g.attributes.aCell,ini=g.drawRange.start,N=Math.min(I?I.length:P.count,ini+g.drawRange.count),simple=!P.isInterleavedBufferAttribute&&p instanceof Float32Array&&igual,T=new Float32Array(9);
+    for(let i=ini;i<N;i+=3){if((i-ini)%1536===0&&i>ini)yield; // los lotes juntos (juntarBufer) comparten índice: a cada uno le toca solo su tramo
+      const a=I?I[i]:i,b=I?I[i+1]:i+1,d=I?I[i+2]:i+2;
       if(simple){const x=p[a*3],y=p[a*3+1],z=p[a*3+2];T[0]=x;T[1]=y;T[2]=z;T[3]=p[b*3];T[4]=p[b*3+1];T[5]=p[b*3+2];T[6]=p[d*3];T[7]=p[d*3+1];T[8]=p[d*3+2];}
       else for(let k=0;k<3;k++){v.fromBufferAttribute(P,k===0?a:k===1?b:d);if(!igual)v.applyMatrix4(m.matrixWorld);T[k*3]=v.x;T[k*3+1]=v.y;T[k*3+2]=v.z;}
       if(T[0]<Z.x0&&T[3]<Z.x0&&T[6]<Z.x0||T[0]>Z.x1&&T[3]>Z.x1&&T[6]>Z.x1||T[2]<Z.z0&&T[5]<Z.z0&&T[8]<Z.z0||T[2]>Z.z1&&T[5]>Z.z1&&T[8]>Z.z1||T[1]<Z.y0&&T[4]<Z.y0&&T[7]<Z.y0||T[1]>Z.y1&&T[4]>Z.y1&&T[7]>Z.y1)continue;

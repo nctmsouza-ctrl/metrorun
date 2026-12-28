@@ -65,10 +65,12 @@ function retroTiro(id,a,fuerza=1){
   const M=RCFG.modelo,k=mano*lerp(RCFG.vista[id]||1,1,0.7*AR.ap)*(1-0.35*AR.ap)*(st.sigilo?1-RCFG.agachado:1);
   for(const q of [RT.z,RT.rx,RT.tp])q.w=d.w;RT.ry.w=d.w*0.9;RT.rz.w=d.w*0.8;
   if(d.cuerda){ // sin pólvora: el arma se va un poco hacia adelante y la cuerda la deja vibrando
-    muelleGolpe(RT.z,-0.016*fuerza*M);muelleGolpe(RT.rx,-0.03*fuerza*M);muelleGolpe(RT.zumba,0.005*fuerza*M);muelleGolpe(RT.tp,0.22*fuerza*M);muelleGolpe(RT.cx,0.0022*fuerza*RCFG.camara);return;
+    const q=fuerza*M*k;muelleGolpe(RT.z,-0.016*q);muelleGolpe(RT.rx,-0.03*q);RT.z.x-=0.016*q*RCFG.arma.seco;RT.rx.x-=0.03*q*RCFG.arma.seco;muelleGolpe(RT.zumba,0.005*fuerza*M);muelleGolpe(RT.tp,0.22*fuerza*M);muelleGolpe(RT.cx,0.0022*fuerza*RCFG.camara);return;
   }
-  muelleGolpe(RT.z,d.atras*k*M);muelleGolpe(RT.rx,d.alza*k*M);
-  RT.z.x+=d.atras*k*M*RCFG.arma.seco;RT.rx.x+=d.alza*k*M*RCFG.arma.seco; // el golpe se ve en el mismo cuadro que la llamarada
+  const alza=d.alza*k*M*lerp(1,RCFG.arma.apuntando,AR.ap);
+  muelleGolpe(RT.z,d.atras*k*M);muelleGolpe(RT.rx,alza);
+  RT.z.x+=d.atras*k*M*RCFG.arma.seco;RT.rx.x+=alza*RCFG.arma.seco;
+  const agacha=d.atras*k*M*RCFG.arma.agacha*AR.ap*Math.min(1,a.cad/0.3);muelleGolpe(RT.y,-agacha);RT.y.x-=agacha*RCFG.arma.seco; // en ráfaga baja menos: si no, se iba sumando y la mira quedaba corrida // el golpe se ve en el mismo cuadro que la llamarada
   muelleGolpe(RT.ry,d.alza*k*M*0.45*azar());muelleGolpe(RT.rz,d.alza*k*M*(0.3*azar()-0.14));
   muelleGolpe(RT.tp,Math.min(2.3,d.atras*34)*mano*M);muelleGolpe(RT.cuerpo,d.cuerpo*mano*M);
   // la cabeza acusa el golpe: cabeceo, ladeo y un paso atrás de la vista, todo suave

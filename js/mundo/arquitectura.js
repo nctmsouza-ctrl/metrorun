@@ -216,6 +216,7 @@ varying vec3 vWp;varying vec3 vN;varying vec4 vR;varying vec3 vS;varying vec2 vW
 float h1(float n){return fract(sin(n*12.9898)*43758.5453);}
 float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+${VIDRIO_ROTO_ON?VIDRIO_ROTO_FN:""}
 void main(){vec3 fg=pow(max(fogC,vec3(0.)),vec3(.4545));vec3 V=normalize(vWp-camPos);vec3 n=normalize(vN);if(dot(V,n)>0.)n=-n;vec3 t=vec3(n.z,0.,-n.x);
  vec3 d=vec3(dot(V,t),V.y,-dot(V,n));d.z=max(d.z,0.03);
  float W=vR.z,H=vR.w,D=vS.x,sd=floor(vS.y*16.+.5)/16.,lit=max(uMaipu.w<0.?0.:vS.z,uMaipu.w>.5&&h1(sd*23.)<.82?step(distance(vWp.xz,uMaipu.xy)+h1(sd*29.)*24.,uMaipu.z):0.);vec3 p=vec3(vR.x,vR.y,0.);
@@ -241,8 +242,8 @@ void main(){vec3 fg=pow(max(fogC,vec3(0.)),vec3(.4545));vec3 V=normalize(vWp-cam
  // vidrio: polvo que se lavó en chorreos, reflejo de las nubes y, en algunas hojas, el hoyo de una piedra con sus grietas
  float su=smoothstep(.3,.75,n2(gl*vec2(5.,.7))*.6+n2(gl*1.3)*.4)*.3+.24*(1.-smoothstep(0.,.35,vW.y));vec3 rf=reflect(V,n);float nu=n2(rf.xz/(abs(rf.y)+.22)*1.6+7.)*.65+n2(rf.xz/(abs(rf.y)+.22)*4.1)*.35;
  vec3 ci=mix(fg*.55,fg*(1.+1.1*smoothstep(.3,.75,nu)),smoothstep(-.02,.14,rf.y+.05*n2(rf.xz*9.)));float fr=.13+.62*pow(1.-clamp(-dot(V,n),0.,1.),5.);
- float rot=0.;if(h1(sd*5.3+pn*2.9)>.8){vec2 q=vec2(px2*1.12,vR.y)-vec2(.3+.5*h1(pn+sd*2.),.9+.6*h1(pn*3.+sd));float an=atan(q.y,q.x),rr=length(q),bo=.16+.2*h1(sd+pn*5.)+.1*sin(floor(an*2.6)*7.)+.05*sin(an*11.);rot=step(rr,bo);float gk=abs(fract(an*1.9+sd+.06*sin(rr*21.))-.5)*rr;c=mix(c,dl*.9,(1.-rot)*(1.-smoothstep(.0,.012,gk))*smoothstep(1.1,.3,rr)*.75);c=mix(c,dl,smoothstep(.02,.0,abs(rr-bo))*.6);}
- c=mix(c,ci,fr*(1.-rot));c=mix(c,vec3(.55,.5,.41)*dl*.8,su*(1.-rot));
+ float rot=0.;${VIDRIO_ROTO_ON?VIDRIO_ROTO_GL:`float gi=0.;if(h1(sd*5.3+pn*2.9)>.8){vec2 q=vec2(px2*1.12,vR.y)-vec2(.3+.5*h1(pn+sd*2.),.9+.6*h1(pn*3.+sd));float an=atan(q.y,q.x),rr=length(q),bo=.16+.2*h1(sd+pn*5.)+.1*sin(floor(an*2.6)*7.)+.05*sin(an*11.);rot=step(rr,bo);float gk=abs(fract(an*1.9+sd+.06*sin(rr*21.))-.5)*rr;c=mix(c,dl*.9,(1.-rot)*(1.-smoothstep(.0,.012,gk))*smoothstep(1.1,.3,rr)*.75);c=mix(c,dl,smoothstep(.02,.0,abs(rr-bo))*.6);}`}
+ c=mix(c,ci,clamp(fr*(1.+gi*1.3)+gi*.07,0.,1.)*(1.-rot));c=mix(c,vec3(.55,.5,.41)*dl*.8,su*(1.-rot));
  // el vidrio va metido en el vano: sombra del dintel arriba y de los costados
  c*=mix(.3,1.,smoothstep(.02,.34,(1.-vW.y)*H))*mix(.5,1.,smoothstep(0.,.16,min(vW.x,1.-vW.x)*W));
  float dist=length(vWp-camPos);c=nieMundo(cvLin(c),fogC,1.-exp(-fogD*fogD*dist*dist),fogD,vec4(vWp.xz,camPos.xz));gl_FragColor=vec4(c,1.);}`});

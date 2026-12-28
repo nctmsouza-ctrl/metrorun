@@ -61,7 +61,7 @@
   };
   ARMAS3D.tensar=(g,cargada,R=RV)=>{
     const c=g&&g.userData.ballesta;if(!c)return;
-    const mia=g.userData.id===R.id,z=cargada?NUEZ:mia?lerp(SUELTA,NUEZ,R.cuerda):SUELTA;
+    const mia=g.userData.id===R.id,z=cargada?NUEZ:mia?lerp(SUELTA,NUEZ,R.cuerda)+(R===RV?RT.zumba.x*RCFG.cuerda:0):SUELTA;
     // mientras la tarjeta arma el programa del fierro no se dibuja el arma: la cuerda sola flotaba frente a las manos
     if(!c.userData.sale){let f=null;g.traverse(o=>{if(!f&&o.isMesh&&o.parent!==c&&o!==g.userData.virote)f=[].concat(o.material)[0];});c.userData.sale=PRUEBA||!f||PUERTA.ya.has(f);c.visible=c.userData.sale;}
     g.userData.virote.visible=c.visible&&(cargada||mia&&R.virote);

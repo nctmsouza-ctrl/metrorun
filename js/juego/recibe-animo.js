@@ -17,20 +17,63 @@ function updAnimo(dt=0){
 }
 /* ---- el vecino que sale a esperarte ---- uno distinto cada vez: quien se mejoró o, si no hay novedad, el que siga de los que están despiertos y sanos. Con alguien grave, quien más lo quiere, con las manos juntas.
    Solo se ve aquí: las reglas (vecinos.js) no se enteran, y al irse vuelve caminando a lo suyo. g: genteAhora() */
-function recibeVecino(g){
-  const v=VECV.v,E=RCB_.animo.espera;RCA.vec=null;if(!v||!g||g.que==="luto")return;
+function recibeVecino(g,trae=[]){
+  const v=VECV.v,E=RCB_.animo.espera;RCA.vec=RCA.mesa=null;if(!v||!g||g.que==="luto")return;if(g.que!=="grave"&&trae.some(([c])=>c==="conservas"))recibeMesa(v);
   VPO_HACE.recibe=recibeSaludo;VEC_.sitios.recibe=VEC_.sitios.recibe||["recibe","vela"].map(como=>[...E.sitio,Math.atan2(E.sitio[0]-E.mira[0],E.sitio[1]-E.mira[1]),como]);
   const grave=g.que==="grave",puede=id=>!["cama","velar","manivela"].includes(v.g[id].en)&&vecEtapa(v.g[id])<2,L=vecVivos(v).filter(id=>id!==g.id&&puede(id));
-  const id=grave?L.find(o=>VEC_.gente[o].de.includes(g.id)):g.que==="mejor"&&vecEtapa(v.g[g.id])<3?g.id:L[prog.sal.n%(L.length||1)];if(!id)return;
-  RCA.vec={id,en:"recibe",k:grave?1:0,t:E.dura};const o=VECV.o[id];if(o)o.fase="nada"; // ya estaba ahí cuando se abrió la compuerta
+  const id=grave?VEC_.gente[g.id].de.find(o=>L.includes(o))||L.find(o=>VEC_.gente[o].de.includes(g.id)):g.que==="mejor"&&vecEtapa(v.g[g.id])<3?g.id:L[prog.sal.n%(L.length||1)];if(!id)return;
+  RCA.vec={id,en:"recibe",k:grave?1:0,t:RCA.mesa?E.come.sale:E.dura,dice:recibeVecinoFrase(id,g,trae),gesto:RCB_.animo.espera.gesto[recibeVecinoCaso(id,g,trae)]};const o=VECV.o[id];if(o)o.fase="nada"; // ya estaba ahí cuando se abrió la compuerta
+}
+// lo primero que calce: a quién quiere y está grave, que se mejoró, la comida que traes, lo que falta y trae el dato de Rubén, o que volviste
+const recibeVecinoCaso=(id,g,trae=[])=>{const q=ciclo.alijo.dat?.q;return g.que==="grave"?"grave":g.que==="mejor"&&g.id===id?"mejor":trae.some(([c])=>c==="conservas")?"trajo":q==="conservas"||g.que==="poca"?"comida":q==="scrap"?"aire":"vuelve";};
+function recibeVecinoFrase(id,g,trae){
+  const D=RCB_.animo.espera.dice[id],k=recibeVecinoCaso(id,g,trae);if(!D)return"";
+  return(D[k]||"").replace("%",g.id?VEC_.gente[g.id].nombre.split(" ")[0]:"");
+}
+// cuando el cierre pasa al dato, habla el vecino y no Rubén: él lo dice afuera (updDato). true si habló
+function recibeVecinoDice(){
+  const w=RCA.vec,o=w&&VECV.o[w.id];if(!w?.dice||!o?.listo||Math.hypot(st.x-o.x,st.z-o.z)>RCB_.animo.espera.oye)return false;
+  radioContesta(w.dice,"#d8cfae",VEC_.gente[w.id].nombre.toUpperCase());w.habla=w.dura=chaDura(w.dice);w.dice="";return true;
+}
+// mientras habla el vecino, quien te recibe lo mira a él. V: K.vivo de Catalina o Nacho · s: su estado
+function recibeMiraVecino(V,s){
+  const w=RCA.vec,o=w?.habla>0&&VECV.o[w.id];if(!o)return false;const h=(o.K.head.getWorldPosition(_vecV)).y-(s.y+1.55);
+  V.ve=false;V.tx=clamp(giroCorto(Math.atan2(s.x-o.x,s.z-o.z)-s.face),-1,1);V.ty=clamp(h/1.6,-0.5,0.2);V.tG=1;return true;
+}
+/* ---- a comer lo que trajiste ---- con conservas, los que estén despiertos y con más hambre van al comedor detrás del cajón, y quien te esperaba también. L: id -> {en, k: su silla}. Solo se ve aquí, como lo de arriba */
+function recibeMesa(v){
+  const E=RCB_.animo.espera.come,no=vecSillas(v),toma=new Set(vecVivos(v).filter(id=>v.g[id].en==="mesa").map(id=>v.g[id].k)),K=VEC_.sitios.mesa.map((q,k)=>k).filter(k=>!no.includes(k)&&!toma.has(k));
+  RCA.mesa={K,L:{},t:E.dura,va:E.va,Q:vecVivos(v).filter(id=>!["cama","velar","manivela","mesa"].includes(v.g[id].en)&&vecEtapa(v.g[id])<3).sort((a,b)=>v.g[b].d[0]-v.g[a].d[0])};
+}
+const recibeSienta=id=>{const m=RCA.mesa;if(m&&m.K.length&&!m.L[id])m.L[id]={en:"mesa",k:m.K.shift()};};
+function updMesaCome(dt){
+  const m=RCA.mesa,v=VECV.v;if(!m)return;m.t-=dt;if(ciclo.fuera||m.t<0||!v){RCA.mesa=null;return;}
+  if(m.va>0&&(m.va-=dt)<=0)m.Q.filter(id=>id!==RCA.vec?.id).slice(0,RCB_.animo.espera.come.van).forEach(recibeSienta);
+  for(const id in m.L)if(v.g[id].muere||vecVivos(v).some(o=>o!==id&&v.g[o].en==="mesa"&&v.g[o].k===m.L[id].k))delete m.L[id]; // las reglas sentaron a otro ahí: la silla es de él
+}
+// el vecino, al hablar de la comida, primero mira el cajón y después a ti
+function recibeMiraCajon(o,M){
+  const w=RCA.vec,B=RCJ.puesto;if(w?.id!==o.id||w.gesto!=="recibe"||!B?.malla.parent||!(w.habla>w.dura*0.45))return false;
+  B.malla.getWorldPosition(M);return true;
 }
 function updVecinoEspera(dt){
+  updMesaCome(dt);
   const w=RCA.vec;if(!w)return;const o=VECV.o[w.id],E=RCB_.animo;
-  w.t-=dt;if(ciclo.fuera||w.t<0||VECV.v?.g[w.id].muere){if(o)o.K.sonrie=0;RCA.vec=null;return;}
+  w.t-=dt;if(w.habla>0)w.habla-=dt;else if(w.dice&&TRIUNFO.hidden&&SALIDA.hidden&&w.t<E.espera.dura-VOL_.cierre.dato)recibeVecinoDice(); // sin cierre en pantalla, habla igual
+  if(ciclo.fuera||w.t<0||VECV.v?.g[w.id].muere){if(o)o.K.sonrie=0;if(!ciclo.fuera&&!VECV.v.g[w.id].muere)recibeSienta(w.id);RCA.vec=null;return;}
   if(o)o.K.sonrie=w.k?-E.cara:E.espera.sonrie;
 }
 // de pie y contento: al verte levanta la mano y la mueve; después la baja
 function recibeSaludo(o){
+  recibeGesto(o);
   const w=RCA.vec,E=RCB_.animo.espera,t=w?E.dura-w.t-E.mano[0]:-1,k=_vpS(0,0.5,t)*(1-_vpS(E.mano[1]-0.6,E.mano[1],t))*o.m;if(k<=0)return;
-  const al=o.al,b=Math.sin(t*E.mano[2]);vpoMano(o,1,vpoP(o,_vpv[6],0.24*al,(0.37+0.045*b)*al,(E.mano[3]-0.01*b*b)*al),vpoD(o,_vpv[5],0.05,0.28*b+0.08,1),vpoD(o,_vpv[4],0.9,-0.4,0.05),"abierta",k,1,[0.1,-1,0.6]);
+  const al=o.al,b=Math.sin(t*E.mano[2]);vpoMano(o,1,vpoP(o,_vpv[6],0.18*al,(0.3+0.045*b)*al,(E.mano[3]-0.01*b*b)*al),vpoD(o,_vpv[5],0.05,0.28*b+0.08,1),vpoD(o,_vpv[4],0.8,-0.6,0.05),"abierta",k,1,[0.1,-1,0.6]);
 }
+// las manos mientras habla: a la guata con hambre, al pecho si se mejoró o le falta el aire, y las dos abiertas hacia ti si trajiste comida
+function recibeGesto(o){
+  const w=RCA.vec;if(!w?.gesto||!(w.habla>0))return;const t=w.dura-w.habla,k=_vpS(0.1,0.7,t)*(1-_vpS(w.dura-0.6,w.dura,t))*o.m,al=o.al,b=0.01*Math.sin(t*3.2);if(k<=0)return;
+  if(w.gesto==="recibe")for(const s of[-1,1])vpoMano(o,s,vpoP(o,_vpv[6],0.33*al,s*0.13*al,(1.02+b)*al),vpoD(o,_vpv[5],1,-s*0.15,0.12),vpoD(o,_vpv[4],-0.1,-s*0.35,1),"abierta",k,1,[0.3,-0.95,-0.1]);
+  else vpoMano(o,1,vpoP(o,_vpv[6],0.15*al,-0.02*al,((w.gesto==="guata"?0.93:1.2)+b*0.5)*al),vpoD(o,_vpv[5],0.12,-1,0.1),vpoD(o,_vpv[4],-1,-0.1,0),"palma",k,0.8,[0.5,-0.85,0]);
+}
+// te están recibiendo y no miras la compuerta: su aviso espera, que es la gente la que habla (css/ciclo.css)
+const recibeEsperan=()=>!ciclo.fuera&&!hojaMira()&&(RCA.vec?.t>0||Object.values(RECV).some(R=>R.va>0));

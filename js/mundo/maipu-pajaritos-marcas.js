@@ -53,5 +53,5 @@ function pjMarcas(){
     for(const [t,y,u,v] of [[t0,y0,0,0],[t1,y0,1,0],[t1,y1,1,1],[t0,y1,0,1]]){pos.push(...l.p(t,y,d));uv.push((n+u)/2,v);}
     idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3);});
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:mcTextura(),transparent:true,depthWrite:false,side:THREE.DoubleSide,roughness:0.9,polygonOffset:true,polygonOffsetFactor:-2}));m.renderOrder=2;return m;
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:mcTextura(),transparent:true,forceSinglePass:true,depthWrite:false,side:THREE.DoubleSide,roughness:0.9,polygonOffset:true,polygonOffsetFactor:-2}));m.renderOrder=2;return m;
 }

@@ -37,6 +37,9 @@ function acabadoBordes(raiz){const v=new Set();raiz.traverse(o=>{for(const m of 
 // lo que queda justo a la misma altura parpadea: cada suelo se empuja un poco hacia atrás según qué va debajo de qué
 // dos piezas del mismo material y distinto color también se separan: el color decide cuál queda delante (a 50 m equivale a menos de 2 cm). JUNTADA: piezas que venían de materiales distintos (lotes-juntos.js, metro-acabado.js); ahí manda el orden en que van, como cuando estaban sueltas
 if(!SIN_DIBUJO&&THREE.ShaderChunk)THREE.ShaderChunk.project_vertex+="\n#if ( defined( USE_COLOR ) || defined( USE_COLOR_ALPHA ) ) && ! defined( JUNTADA )\ngl_Position.z-=gl_Position.w*fract(dot(color.rgb,vec3(70.9,4.4,81.29)))*1.6e-6;\n#endif\n";
+// JUNTA_RM: piezas juntadas que brillan distinto; cada vértice trae su roughness y su metalness
+if(!SIN_DIBUJO&&THREE.ShaderChunk){const C=THREE.ShaderChunk,si=s=>"\n#ifdef JUNTA_RM\n"+s+"\n#endif\n";
+  C.color_pars_vertex+=si("attribute vec2 junRM;varying vec2 vJunRM;");C.color_vertex+=si("vJunRM=junRM;");C.roughnessmap_pars_fragment+=si("varying vec2 vJunRM;");C.roughnessmap_fragment+=si("roughnessFactor=vJunRM.x;");C.metalnessmap_fragment+=si("metalnessFactor=vJunRM.y;");}
 const ACAB_CAPA={VR_TIE:4,VR_PAS:3.5,VR_BAL:3,LJ_MEM:3,G:2.5,PZ_ASF:2,PZ_PAR:1.5,PZ_HOR:1,R:0.5,Q:0.5};
 function acabadoCapas(){for(const k in ACAB_CAPA)for(const q in MATB)if(q===k||q.startsWith(k+"|"))acabadoCapa(MATB[q],ACAB_CAPA[k]);acabadoCapa(floor.material,5);}
 // materiales distintos con el mismo color: cada uno queda un pasito más atrás (a 50 m, 1,5 mm por paso)

@@ -13,7 +13,7 @@ for(const h in AHO_HUESOS)AHO_ORI[h]=AHO_HUESOS[h].slice(1);
 
 function ahogadoTrae(){
   return AHOV.pide||(AHOV.pide=Promise.all(AHO_MALLAS.map(_trajeArchivo)).then(()=>{
-    const L=AHO_MALLAS.map(n=>glbGeometry(n)),M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,AHO_PIEL);return mt;});
+    const L=AHO_MALLAS.map(n=>glbGeometry(n)),M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,AHO_PIEL);duermeCuida(g,"ahogado");return mt;});
     return Promise.all(L.map(g=>g.userData.lista)).then(()=>{
       const q=new THREE.Group();q.visible=false;AHOV.geo=L;
       L.forEach((g,i)=>{const m=new THREE.SkinnedMesh(g,M[i]);m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);});scene.add(q);
@@ -83,7 +83,7 @@ function ahogadoImpacto(e,zona){
   if(p==="tapa"){if(K)K.h.tapa.getWorldPosition(_aiV);else _aiV.set(e.x,3,e.z);puff(_aiV.x,_aiV.y,_aiV.z,5,0xd0c8b0,4,2,12,0.25);ariEmpuje(e.zm,"cab",1);return"clang";}
   if(p==="boca"){if(K)K.h.head.getWorldPosition(_aiV);else _aiV.set(e.x,3,e.z);puff(_aiV.x,_aiV.y,_aiV.z,10,0x3a4a2a,4,3,10,0.45);ariEmpuje(e.zm,"cab",2.4);return"hit";}
   if(p==="bomba"){if(K)K.h.chest.getWorldPosition(_aiV);else _aiV.set(e.x,4,e.z);puff(_aiV.x,_aiV.y+1.4,_aiV.z,6,0xe0e0e0,4,2,12,0.25);ariEmpuje(e.zm,"pec",1);return"clang";}
-  puff(e.x,2.4,e.z,5,0x4a5a3a,3,2,10,0.4);ariEmpuje(e.zm,"pec",0.5);return"hit";
+  ariEmpuje(e.zm,"pec",0.5);return"hit"; // en la carne va solo la sangre (efectos-sangre.js): la nube verde salía del centro del cuerpo y la tapaba
 }
 // la bomba de la espalda revienta: chorro, vapor y queda colgando
 function ahogadoRevienta(e){
@@ -104,8 +104,8 @@ function ahogadoCaidos(dt){
   for(const c of AHOV.caidos.slice()){
     const e=c.e,ta=c.t;c.t+=dt;
     if(c.t>16){AHOV.caidos.splice(AHOV.caidos.indexOf(c),1);ahogadoBorra(e);continue;}
-    if(ta<1.4&&c.t>=1.4){arieteOye("pisada",e.x,e.z,1.6);ariRetumba(e,0.4,35);puff(e.x,0.3,e.z,40,0x2a3420,7,2);}
-    e.aho.t=c.t-(enRed?dt:0);ahogadoAnima(e,dt);
+    const G=e.zm.de&&e.zm.de.baja>0.5?0.75:1.4;if(ta<G&&c.t>=G){arieteOye("pisada",e.x,e.z,1.6);ariRetumba(e,0.4,35);puff(e.x,0.3,e.z,40,0x2a3420,7,2);}
+    e.aho.t=c.t-(enRed?dt:0);GOLPE.repone(e);ahogadoAnima(e,dt);GOLPE.empuja(e,dt);
   }
   if(started&&!AHOV.pide&&(jefePide()==="ahogado"||[AHO,AHO_POZO].some(G=>Math.hypot(st.x-G.centro.x,st.z-G.centro.z)<G.despierta+80)))ahogadoTrae().catch(()=>{}); // se pide al acercarse
 }

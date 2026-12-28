@@ -180,6 +180,12 @@ function luzDe(e,m,g,dt,q,k){
   m.lu=(m.lu??0.7)+(g-(m.lu??0.7))*(1-Math.exp(-dt*12));const b=m.K.h.luz;b.scale.setScalar(m.lu);const d=Math.hypot(e.x-camera.position.x,e.z-camera.position.z),t=performance.now();if(LUZ.de&&LUZ.de!==m&&t-LUZ.t<300&&LUZ.d<d)return;
   _a.setFromMatrixPosition(b.matrixWorld);const r=e.g.rotation.y;Object.assign(LUZ,{de:m,d,t,x:_a.x-Math.sin(r)*q,y:_a.y+0.1,z:_a.z-Math.cos(r)*q,k:k*m.lu,off:false});for(const p of LP)if(p.src===LUZ)p.l.position.set(LUZ.x,LUZ.y,LUZ.z);
 }
+// muerta, el velo cae encima de ella y la tapa: sin chocar con el cuerpo, lo atravesaba y quedaba un trapo aplastado en el suelo. Lo usa pesPasoCaido
+function tapa(V){
+  if(!V||V.tela)return;const T=CONFIG.golpes.cae.velo,i=k=>V.idx[k];V.gr=Array.from(V.gr);
+  V.tela={p:V.nom.map((n,j)=>/^v\d/.test(n)?j:-1).filter(j=>j>=0),s:[["cadera","pecho",T.tronco],["pecho","ca",T.cuello]].map(([a,b,r])=>[i(a),i(b),r]).filter(q=>q[0]!==undefined&&q[1]!==undefined)};
+  for(const j of V.tela.p)V.gr[j]=T.piso;
+}
 // el velo suena cuando pasa
 function avisos(e,a,m){
   if(COR_GIRO.has(a.acc)&&a.t>(a.dura||PES_T.cortina[a.acc])&&m.giN!==a.n){m.giN=a.n;pesOye(e,"latigazo",1.5);sacude(e,6,0.25);}
@@ -187,6 +193,6 @@ function avisos(e,a,m){
 PES_SFX.latigazo=v=>{_noiseBurst(0.34,420,"bandpass",0.9,0.34*v,1500);tone(88,40,0.3,"sine",0.12*v);audLuego(()=>{if(!paused)_noiseBurst(0.26,1300,"bandpass",1,0.2*v,260);},170);};
 const anima=(e,dt)=>{const m=e.zm,a=e.pes;if(enRed)corMide(e,PES_T.cortina);pesAnima(e,dt);if(!m.K)return;luzPaso(e,a,m,dt);avisos(e,a,m);};
 Object.assign(JEFX.cortina,{anima,impacto(e,z){const m=e.zm;m.gp=Math.min(1.2,(m.gp||0)+(z===1?0.5:0.12));m.gl=Math.random()*2-1;return z||corAbierta(e.pes)?"hit":"plaf";},
-  apunta:(e,...r)=>{const z=pesApunta(e,...r);return z===1&&(!corAbierta(e.pes)||pesRel(e,r[0],r[2])[0]<0)?0:z;},cae:e=>{apaga(e.zm);const h=e.zm.K?.h;if(h){h.luz.scale.setScalar(0.001);e.g.updateMatrixWorld(true);}tieso(e.zm.K?.V);pesCae(e,0.5);},caidos(){},borra:e=>apaga(e.zm),probar:pesProbar});
+  apunta:(e,...r)=>{const z=pesApunta(e,...r);return z===1&&(!corAbierta(e.pes)||pesRel(e,r[0],r[2])[0]<0)?0:z;},cae:e=>{apaga(e.zm);const h=e.zm.K?.h;if(h){h.luz.scale.setScalar(0.001);e.g.updateMatrixWorld(true);}tieso(e.zm.K?.V);tapa(e.zm.K?.V);pesCae(e,0.5);},caidos(){},borra:e=>apaga(e.zm),probar:pesProbar});
 Object.assign(PLI_,{CorCuerpo,luzDe,apagaLuz:apaga});
 }
