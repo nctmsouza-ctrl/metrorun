@@ -30,7 +30,7 @@ function sueloTira(c,js){
   if(js.length===1&&!redMundo)return sueloParte(contenidoCaja(c,enMano()||sueloMochila(js[0])));
   const todo={},suma=L=>{for(const id in L)todo[id]=(todo[id]||0)+L[id];},q=BOT.lugares[c.lugar],K=CONFIG.base.botinPorJugadores,k=K[Math.min(js.length,K.length)-1];
   suma(contenidoCaja({...c,tiradas:Math.round((c.tiradas||q.tiradas)*k)},sueloMochila(js[0]),Math.max(...js.map(j=>j.prog?.sal?.r||0))));
-  for(const j of js.slice(1))if(q.balas){const b=munFalta(sueloMochila(j))[0];if(b)suma({[b]:MUNI[b].suelta*q.balas});}
+  for(const j of js.slice(1))if(q.balas){const b=munFalta(sueloMochila(j))[0];if(b)suma({[b]:hallaBalas(MUNI[b].suelta*q.balas)});}
   return sueloParte(todo);
 }
 
