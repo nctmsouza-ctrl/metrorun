@@ -27,7 +27,8 @@ CONFIG.vecinos={
     compuerta:{cupo:1, da:{oficio:0.45},quien:["adulto","mayor"],dura:[1,2.5]},
     tablero:  {cupo:3, da:{oficio:0.4},hora:[6.5,23],dura:[0.4,1]},
     rincon:   {cupo:10,da:{gente:0.15,oficio:0.1},hora:[6.5,24],dura:[0.3,0.8]}, // sentarse a mirar pasar el rato
-    manivela: {cupo:1, da:{oficio:0.4},quien:["adulto","mayor"],dura:[0.8,1.5]}
+    manivela: {cupo:1, da:{oficio:0.4},quien:["adulto","mayor"],dura:[0.8,1.5]},
+    velar:    {cupo:20,da:{gente:0.15},dura:[0.5,1.2]} // de pie junto a la cama de quien murió
   },
   sube:{sueno:0.052,hambre:0.075,gente:0.09,oficio:0.14}, // cuánto crece cada necesidad por hora
   elige:3,        // elige al azar, con peso, entre las tantas mejores opciones: así no parecen relojes
@@ -41,18 +42,21 @@ CONFIG.vecinos={
   medica:2.2,     // con Catalina en la base se recupera así de más rápido
   sola:0.17,      // lo que empeora por día quien llegó enfermo, mientras no hay médica
   etapas:[0.3,0.6,0.85,1], // decaído, enfermo, grave, muere
-  mueren:false,   // todavía no: lo peor que les pasa es quedar graves, en cama. Lo que falta para prenderlo es cómo se muestra (docs/refugio-y-campana.md)
+  mueren:true,    // en false, lo peor que les pasa es quedar graves, en cama
   abre:6,         // Norma saca una caja de conservas del alijo cuando quedan menos raciones que estas
   correa:{scrap:8}, // lo que se gasta del alijo en arreglar el ventilador, y hasta cuánto de gastado no hace falta
   gastada:0.7,
   entre:0.7,      // días, por lo menos, entre una muerte y la siguiente: siempre queda tiempo de hacer algo
-  duelo:2         // días que dura la pena
+  duelo:2,        // días que dura la pena
+  vela:1,         // días que queda en su cama, tapado, mientras los demás se despiden
+  acompana:[0.3,1.1], // cuánto tira ir a acompañarlo: a cualquiera y a quien lo quería
+  sillas:3        // las de la mesa que quedan vacías, a lo más
 };
 /* Dónde se pone cada uno en cada lugar: [x, z, giro, postura, alto del asiento]. El piso es CONFIG.vecinosVista.piso. El giro es hacia dónde mira: 0 es -z y pi/2 es -x.
    Los muebles son de js/mundo/metro-zonas.js: si uno se mueve, se mueve aquí. En las camas, x y z son el centro del colchón y el giro es hacia dónde queda uno sentado en el borde; el sexto número, hacia qué lado de z va la cabeza. */
 CONFIG.vecinos.sitios=(()=>{
   const P=Math.PI,Q=P/2,pieza=i=>46.9+i*2.6;
-  return{
+  const S={
     cama:[...[0,1,2,3].map(i=>[pieza(i)+0.62,-101.12,-Q,"cama",0.49,1]),...[0,1,2,3].map(i=>[pieza(i)+2.12,-100.55,Q,"cama",0.13,-1]),[61.32,-97.7,Q,"cama",0.13,-1],[61.32,-95.4,Q,"cama",0.13,-1]],
     mesa:[[50,-81.62,P+0.15,"come",0.46],[52.3,-81.62,P+0.2,"come",0.46],[50.4,-79.53,0.2,"come",0.46],[51.7,-79.58,-0.15,"come",0.46],[53,-79.4,-0.35,"come",0.46],[48.98,-80.6,-Q+0.08,"come",0.46]],
     cocina:[[53.3,-81.44,Math.PI-0.05,"revuelve"],[52.05,-82.7,0.05,"cuenta"]],
@@ -64,6 +68,8 @@ CONFIG.vecinos.sitios=(()=>{
     rincon:[[47.85,-95.95,-Q,"sentado",0.48],[47.85,-94.45,-Q,"sentado",0.48],[54.35,-80.7,1.37,"sentado",0.46],[48.72,-64.75,-Q,"sentado",0.45],[48.72,-63.65,-Q,"sentado",0.45],[51.4,-96.9,P+0.2,"sentado",0.46],[45.2,-78.05,-Q,"sentado",0.48],[47.85,-95.2,-Q,"sentado",0.48],[50.2,-85.1,0.7,"mira"],[56.2,-79.3,1.2,"mira"]],
     manivela:[[56.05,-85.18,0.05,"gira"]]
   };
+  S.velar=S.cama.flatMap(([x,z,g,,al,d])=>[0.42,-0.2].map(m=>[x-Math.sin(g)*(al>0.3?0.83:0.7),z+d*m,g+P,"vela"])); // dos por cama, en el mismo orden
+  return S;
 })();
 // lo que se ve (js/juego/vecinos-vista.js y vecinos-poses.js)
 CONFIG.vecinosVista={
@@ -84,6 +90,24 @@ CONFIG.vecinosVista={
   platos:[[50,-81.02],[52.3,-81.02],[50.4,-80.18],[51.7,-80.18],[53,-80.18],[49.58,-80.6]], // dónde está el tazón de cada puesto de la mesa
   costura:[[52.55,-95.42],[52.87,-95.95]],         // y la prenda de cada silla en que se cose
   niega:0.13,         // m que se separan de un colchón en el piso, para no pisarlo
+  // cuando alguien muere (js/juego/vecinos-duelo.js)
+  duelo:{
+    lejos:9,                    // m: más cerca que esto y a la vista, nada cambia
+    vela:[0.16,0.78],           // m desde el borde de la cama, y del centro hacia la cabecera
+    pena:0.1,                   // rad que se les cae la espalda mientras dura la pena
+    repite:1.5,                 // días antes de volver a avisar por la misma persona
+    habla:["norma","eladio","herminia","cristian","moises","renata","isidora"], // quién avisa: el primero que pueda
+    grave:{
+      hambre:"{N} ya no se levanta. Es hambre. Si encuentran conservas, vuelvan hoy con ellas.",
+      sed:"{N} ya no se levanta. Es sed. Lo que gotea esa cañería no alcanza para todos.",
+      aire:"{N} ya no se levanta. Le falta el aire. Hay que arreglar el ventilador, y pronto.",
+      pulmones:"{N} ya no se levanta. Son los pulmones, y aquí nadie sabe de eso. Traigan a alguien que sepa, y pronto."
+    },
+    muere:{
+      nino:"{N} se nos fue. Todavía no sé cómo decírselo a los otros niños. Vengan a despedirse.",
+      otro:"{N} se nos fue. Está en su cama. Si quieren despedirse, los esperamos."
+    }
+  },
   // lo que se nota cuando falta algo (js/juego/vecinos-falta.js)
   falta:{
     cajon:[51.03,-83.24],latas:45,             // [x, z] del cajón de conservas (metro-zonas.js) y las que caben: una por ración
@@ -97,6 +121,16 @@ CONFIG.vecinosVista={
     oido:3.2,entre:22,repite:0.5,              // m a los que te hablan · s entre una frase y otra · días antes de repetir la misma
     // de: quién · si: qué pasa (vefDice) · una: se dice una sola vez
     frases:[
+      {de:"renata",si:"murio:julieta",una:true,dice:["No me hable. Usted sabía que estaba enferma.","Le guardé su comida todos los días. No bastaba con eso."]},
+      {de:"julieta",si:"murio:renata",una:true,dice:["La Renata dijo que no se iba a ir sin mí."]},
+      {de:"isidora",si:"murio:moises",una:true,dice:["Mi papá me hacía contar con él hasta que se le pasaba la tos. Anoche conté sola."]},
+      {de:"moises",si:"murio:isidora",una:true,dice:["El enfermo era yo. Tenía que ser yo."]},
+      {de:"amaro",si:"murio:eladio",una:true,dice:["Mi tata me enseñó a escuchar la compuerta. Ahora escucho yo."]},
+      {de:"eladio",si:"murio:amaro",una:true,dice:["Yo ya viví harto. A mi nieto le quedaba todo."]},
+      {de:"eladio",si:"murio:herminia",una:true,dice:["Nadie más me ganaba a las cartas."]},
+      {de:"herminia",si:"murio:eladio",una:true,dice:["Eladio sabía quién venía por cómo pisaba. Ahora la compuerta está sola."]},
+      {de:"norma",si:"murio:sonia",una:true,dice:["Con Sonia no hacía falta hablar. Bastaba sentarse al lado."]},
+      {de:"norma",si:"silla",una:true,dice:["Serví un tazón de más. Lo di vuelta y lo dejé ahí."]},
       {de:"isidora",si:"papa",dice:["Mi papá tose toda la noche. Yo me hago la dormida para que no se preocupe.","¿Usted conoce a alguien que sepa de pulmones? Es por mi papá."]},
       {de:"isidora",si:"alivio",una:true,dice:["Mi papá ya no tose. Anoche dormí de corrido."]},
       {de:"norma",si:"nada",dice:["No queda qué echarle a la olla. Si encuentran conservas allá afuera, tráiganlas al alijo.","Hoy no hay almuerzo. A los niños les dije que mañana. Tráiganme algo para que sea verdad."]},

@@ -64,16 +64,16 @@ function vobAlmohada(){
     p.setXYZ(i,x,0.05+0.052*e(y,0.8)-(y>0?0.05*Math.exp(-((x/0.11)**2)-(z/0.1)**2)*Math.min(1,y*2):0)+(y>0?0.004*Math.sin(x*31+z*17):0),z);}
   g.computeVertexNormals();return g;
 }
-/* la frazada de la cama i. sube: 0 doblada a los pies, 1 hasta el pecho · cuerpo: cuánto hay alguien debajo · al: su alto. En su marco la cabeza queda hacia -z */
-const VOB_BULTO=[[-0.6,0.24,0.25],[-0.32,0.36,0.29],[-0.12,0.37,0.33],[0.05,0.37,0.33],[0.2,0.35,0.32],[0.38,0.29,0.33],[0.52,0.27,0.31],[0.62,0.24,0.31],[0.72,0.24,0.4],[0.85,0.24,0.41],[0.93,0.14,0.06],[1.2,0.05,0]];
+/* la frazada de la cama i. sube: 0 doblada a los pies, 1 hasta el pecho, 2 sobre la cara · cuerpo: cuánto hay alguien debajo · al: su alto. En su marco la cabeza queda hacia -z */
+const VOB_BULTO=[[-0.95,0.08,0.05],[-0.86,0.11,0.15],[-0.76,0.13,0.235],[-0.68,0.13,0.25],[-0.6,0.24,0.25],[-0.32,0.36,0.29],[-0.12,0.37,0.33],[0.05,0.37,0.33],[0.2,0.35,0.32],[0.38,0.29,0.33],[0.52,0.27,0.31],[0.62,0.24,0.31],[0.72,0.24,0.4],[0.85,0.24,0.41],[0.93,0.14,0.06],[1.2,0.05,0]];
 const vobSube=al=>Math.max(0,1-al)*0.68; // m que se corre hacia la almohada el que es más bajo, para que la cabeza le quede encima
 function vobFrazada(i,sube,cuerpo,al){
   const o=VOB.frazada[i],k=sube+cuerpo*10+al*100;if(!o||Math.abs((o.k??-1)-k)<0.002)return;o.k=k;
-  const p=o.geometry.attributes.position,q=VEC_.sitios.cama[i],piso=q[4]<0.3,mitad=(piso?VEV_.colchon[0]:0.98)/2,an=(piso?0.96:0.94),e=vobSube(al),fin=Math.max(0.84,0.95*al-e)*(piso?1:1.03),z0=lerp(fin-0.36,-0.28*al-e,sube),N=16,M=34;
+  const p=o.geometry.attributes.position,q=VEC_.sitios.cama[i],piso=q[4]<0.3,mitad=(piso?VEV_.colchon[0]:0.98)/2,an=(piso?0.96:0.94),e=vobSube(al),fin=Math.max(0.84,0.95*al-e)*(piso?1:1.03),tapa=sube>1,z0=tapa?-0.9*al-e:lerp(fin-0.36,-0.28*al-e,sube),N=16,M=34;
   for(let j=0;j<=M;j++)for(let c=0;c<=N;c++){
     const f=j/M,z=z0+(fin-z0)*f,x=(c/N-0.5)*an,Z=(z+e)/al;let n=1;while(n<VOB_BULTO.length-1&&Z>VOB_BULTO[n][0])n++;
     const a=VOB_BULTO[n-1],b=VOB_BULTO[n],t=suave(clamp((Z-a[0])/(b[0]-a[0]),0,1)),w=lerp(a[1],b[1],t)*al,h=lerp(a[2],b[2],t)*al*cuerpo*(1-0.22*Math.min(1,Math.abs(x)/w)**2),d=Math.max(0,Math.abs(x)-w);
-    const pliegue=(1-sube)*(0.035+0.03*Math.sin(f*Math.PI*5+0.4*Math.sin(x*9)))*Math.sin(Math.PI*clamp(f*1.02,0,1))**0.4;
+    const pliegue=Math.max(0,1-sube)*(0.035+0.03*Math.sin(f*Math.PI*5+0.4*Math.sin(x*9)))*Math.sin(Math.PI*clamp(f*1.02,0,1))**0.4;
     let y=0.02+h*Math.exp(-d*d*70)+pliegue+0.005*Math.sin(x*29+z*15+i)+0.006*Math.sin(z*23-x*11+i*2)+(j<2?0.012:0);
     if(Math.abs(x)>mitad)y=Math.max(y-(Math.abs(x)-mitad)*(piso?1.6:1),-q[4]+0.008); // por el lado cae
     p.setXYZ(j*(N+1)+c,x,y,z);

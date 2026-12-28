@@ -7,7 +7,7 @@ const vecParaGuardar=()=>VECV.v?vecFoto(VECV.v):GS.load()?.ciclo?.vec;
 // en todo momento, estés donde estés
 function updVecinos(dt){
   const v=VECV.v;if(!started||!ciclo.on||!v||red.duelo)return;
-  if(!enRed&&!paused)vecDia(v,dt,CICLO.ahora(),ciclo.alijo,pmLuz());
+  if(!enRed&&!paused)for(const e of vecDia(v,dt,CICLO.ahora(),ciclo.alijo,pmLuz()))vecinosAviso(e);
   if((VECV.carga+=dt)>1.5&&VECV.n<10){VECV.carga=0;trajeCarga(Object.keys(VEC_.gente)[VECV.n++],1).catch(()=>{});} // su ropa y su cara se bajan de a uno, antes de que llegues
 }
 function vecCuerpo(id){
@@ -59,12 +59,12 @@ function vecTurno(dt){
 function vecGira(o,g,dt){const d=giroCorto(g-o.face);o.face+=clamp(d,-VEV_.gira*dt,VEV_.gira*dt);return Math.abs(d)<0.03;}
 // a quién o qué mira: a ti si estás cerca; si no, a quien salta, a su compañía o a ninguna parte
 function vecOjos(o,dt){
-  const ju=Math.abs(st.y-VEV_.piso)<1.5&&Math.hypot(st.x-o.x,st.z-o.z)<VEV_.mira&&!["come","cose"].includes(o.q?.[3]),M=o.ojos||(o.ojos=new THREE.Vector3());
+  const ju=Math.abs(st.y-VEV_.piso)<1.5&&Math.hypot(st.x-o.x,st.z-o.z)<VEV_.mira&&!["come","cose","vela"].includes(o.q?.[3]),M=o.ojos||(o.ojos=new THREE.Vector3());
   if(ju){o.mira=M.set(st.x,st.y+1.5,st.z);o.tm=0.6;return;}
   const l=VECV.luc.id&&VECV.o[VECV.luc.id];if(o.en==="luche"&&l&&l!==o&&l.salta==="salta"){o.mira=M.set(l.s.x,VEV_.piso+0.8,l.s.z);o.tm=0.2;return;}
   if((o.tm-=dt)>0){const c=o.con&&VECV.o[o.con];if(c&&o.mira)c.K.head.getWorldPosition(M);return;}
   o.tm=2.5+Math.random()*4.5;o.con=null;o.mira=null;
-  if(o.fase==="anda"||o.a>0||["come","cose","cuenta","revuelve"].includes(o.q?.[3])&&Math.random()<0.65)return;
+  if(o.fase==="anda"||o.a>0||o.q?.[3]==="vela"||["come","cose","cuenta","revuelve"].includes(o.q?.[3])&&Math.random()<0.65)return;
   const C=Object.values(VECV.o).filter(c=>c!==o&&c.a<=0&&Math.hypot(c.x-o.x,c.z-o.z)<2.6);if(C.length&&Math.random()<0.7){o.con=C[Math.floor(Math.random()*C.length)].id;o.mira=M;VECV.o[o.con].K.head.getWorldPosition(M);}
 }
 function vecPaso1(o,p,dt,E){ // un cuadro de una persona: en qué va
@@ -89,17 +89,17 @@ function vecPaso1(o,p,dt,E){ // un cuadro de una persona: en qué va
 function vecinosMueve(dt){
   const v=VECV.v;if(!v||red.duelo)return;
   const ahora=performance.now()/1000;if(!VCAM.g)vcamArma(PMR.cajas);vecObjetos();
-  if(ahora-VECV.visto>4)for(const id in VECV.o)VECV.o[id].fase="nada";
+  const entra=ahora-VECV.visto>4;if(entra)for(const id in VECV.o)VECV.o[id].fase="nada";
   VECV.visto=ahora;const E=vecEstorbos();let fuerza=pmLuz()?0.8:0,nuevo=false;
   for(const id in VEC_.gente){
-    const p=v.g[id];let o=VECV.o[id];if(p.muere||!p.en){if(o)o.K.player.visible=false;continue;}
+    const p=v.g[id];let o=VECV.o[id];if(p.muere||!p.en){if(o&&!vedQuieto(v,id))o.K.player.visible=false;continue;}
     if(!o){if(nuevo)continue;nuevo=true;o=VECV.o[id]=vecCuerpo(id);} // uno por cuadro: armar un cuerpo cuesta
     if(o.fase==="nada")vecPlanta(o,p);o.K.player.visible=!!o.listo;
     vecPaso1(o,p,dt,E);vefSiente(o,p,dt);
   }
-  vecTurno(dt);
+  vedMueve(v,ahora,entra);vecTurno(dt);
   for(const id in VECV.o){
-    const o=VECV.o[id],s=o.s,K=o.K;if(!o.listo||!K.player.visible)continue;
+    const o=VECV.o[id],s=o.s,K=o.K;if(!o.listo||!K.player.visible||v.g[id].muere)continue;
     vecOjos(o,dt);
     // lejos o fuera de cuadro se mueve a saltos más largos: no se nota y cuesta menos
     o.ac+=dt;const d=Math.hypot(camera.position.x-o.x,camera.position.z-o.z);_vecV.set(o.x,VEV_.piso+0.8,o.z).project(camera);const ve=_vecV.z<1&&Math.abs(_vecV.x)<1.25&&Math.abs(_vecV.y)<1.6||d<2.5;
