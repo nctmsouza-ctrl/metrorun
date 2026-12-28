@@ -113,6 +113,8 @@ function salidaMuestra(d){
     const D=datoDe(ciclo.alijo),[p,...L2]=Object.entries(da),f=n("div","","foto");f.style.backgroundImage="url(img/datos/"+D.id+".webp)";f.append(n("small","El dato de Rubén"),n("h4",datoPremio()),cosas([p])); // el lugar y, encima, el premio
     g.append(f,cosas(L2),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+datoMetros(CAJAS[dt])+" m"),n("small",D.cuida?"Lo cuidan "+D.cuida+" Pesadillas":"Nadie sabe qué lo cuida"));L.push(g);
   }
+  // y, para cerrar lo ganado, adónde ir ahora: la foto del lugar, el premio y a cuántos metros
+  if(dt>=0){const D=datoDe(ciclo.alijo),f=n("footer"),t=n("div");f.style.backgroundImage="linear-gradient(90deg,rgb(12 13 12/.86) 30%,rgb(12 13 12/.25)),url(img/datos/"+D.id+".webp)";t.append(n("small","Ahora, a buscar"),n("h4",datoPremio()),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+datoMetros(CAJAS[dt])+" m"));f.append(t,cosas([Object.entries(datoDa(ciclo.alijo,d.r))[0]]));TRIUNFO.append(f);}
   // la racha, a palotes como en el muro del baúl: cuántas van y qué dan
   const pal=n("p","","palotes"),q=n("span",d.r>1?d.r+" salidas seguidas":"Volviste entero");
   for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));{const g=n("small","Al salir, en el baúl: ");g.append(n("strong",nombreDe(rachaDa(d.r)||{})));q.append(g);};pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));
@@ -136,7 +138,7 @@ function updSalida(dt){
   if(!started||!ciclo.on)return;updReservas();updHoja();updPorton();updTorreLejos();updAnimita();updGuirnalda();updLetrero();updPatio();updLlegada();updAcopio();updCamino();updCaja();updMesa();
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
   if(!TRIUNFO.hidden&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){TRIUNFO.hidden=true;SALIDA.hidden=false;datoDice();} // Rubén habla del dato justo cuando aparece
-  salidaCuenta();
+  salidaCuenta();hintEl.classList.toggle("buscar",/Salir a buscar/.test(hintEl._p||"")); // salir de nuevo es lo que más importa: su aviso pesa como el panel
   // una cosa a la vez: de espaldas a la compuerta manda el panel; de frente, el cartón que ya dice lo mismo
   stage.classList.toggle("antePuerta",!SALIDA.hidden&&hojaMira());
   if(SAL.t>0&&!paused&&((SAL.t-=dt)<=0||ciclo.fuera)){SAL.t=0;SALIDA.hidden=TRIUNFO.hidden=true;}

@@ -36,7 +36,7 @@ function perdidaCae(muerto){
 function perdidaVuelve(){
   const b=perdidaHay();recibeLlega({r:0,trae:[],lvl:prog.lvl,cae:b?"cae":"caeSin"});if(!b){toast("DE VUELTA EN PM-01","#ffb347");return;}
   const g=salEl("article"),p=salEl("p","","palotes"),q=salEl("span",b.racha>1?"Tu racha de "+b.racha+" va adentro":"Tu racha va adentro");
-  const f=salEl("div","","plano");f.append(perdidaPlano(b,330,92));
+  const f=salEl("div","","plano");f.append(perdidaPlano(b,330,128));
   g.append(salEl("h4","Tu mochila quedó arriba"),f,salEl("span",perdidaDonde(b)),salCosas(perdidaCosas(b),"grande"),salEl("small","Si mueres antes de recogerla, se pierde","ojo"));
   for(let i=0;i<b.racha;i++)p.append(salEl("s","","si"));p.append(q);
   SALIDA.replaceChildren(g,...(b.racha?[p]:[]));SALIDA.hidden=false;TRIUNFO.hidden=true;SAL.t=VOL_.cierre.dura;
