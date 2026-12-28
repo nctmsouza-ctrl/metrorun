@@ -17,7 +17,7 @@ function zAnimate(e,dt,speed){
 }
 function zCorpse(e){
   if(!e.zm||SIN_DIBUJO)return;
-  GOLPE.endereza(e);
+  if(!GOLPE.remata(e))GOLPE.endereza(e);
   if(e.ari)arieteCae(e);else if(e.sud)sudarioCae(e);else if(e.jx)JEFX[e.jx].cae(e);
 }
 function updCorpses(dt){if(SIN_DIBUJO)return;arieteCaidos(dt);sudarioCaidos(dt);for(const n in JEFX)JEFX[n].caidos(dt);}
