@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 190 KB, 1658 líneas
+## js/config.js — 191 KB, 1662 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1192,9 +1192,9 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
-## js/juego/personajes-escala.js — 22 KB, 220 líneas
+## js/juego/personajes-escala.js — 28 KB, 267 líneas
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
-`escalaDe:11` `escalaGuarda:15` `escalaPaso:19` `escalaPose:24` `escalaPierna:40` `escalaPone:48` `manosOjo:81` `escalaFP:90` `_manoFP:105` `caidoFP:113` `reanimaFP:127` `cuerpoFoto:144` `cuerpoDesde:148` `alzaAnda:155` `alzaPose:162` `alzaPiernas:169` `alzaFrena:174` `alzaArma:179` `alzaToma:187` `alzaSaca:195` `alzaCarga:197` `alzaPone:202`
+`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:110` `escalaFP:119` `_manoFP:134` `caidoFP:142` `reanimaFP:156` `cuerpoFoto:173` `cuerpoDesde:177` `alzaAnda:184` `alzaPose:191` `alzaPiernas:198` `alzaFrena:203` `alzaArma:208` `alzaToma:216` `alzaSaca:224` `alzaCarga:226` `alzaRodilla:232` `alzaPaso:239` `alzaPone:248`
 
 ## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
