@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 // lo más que puede pedir cada lugar, vista y sombra. Son 10 ms por cuadro para los 100 fps que pidió Matías: si una pieza nueva se pasa, se junta con juntarGrupo (js/mundo/lotes-juntos.js), no se sube el tope
-const TOPE = { plaza: 500, calle: 660, templo: 290, pm01: 440 };
+const TOPE = { plaza: 400, calle: 540, templo: 270, pm01: 430 };
 const LUGARES = { plaza: [92, -20, 0], calle: [-81, 40, 0.8], templo: [-560, 20, Math.PI / 2], pm01: null };
 let igual = null;
 const pide = process.argv.slice(2);
