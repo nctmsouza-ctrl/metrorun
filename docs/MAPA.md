@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 192 KB, 1666 líneas
+## js/config.js — 193 KB, 1672 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -35,8 +35,18 @@ _por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodill
 ## js/config-gente.js — 4 KB, 74 líneas
 _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que no salen aquí, con la de siempre_
 
-## js/config-vecinos.js — 11 KB, 111 líneas
+## js/config-vecinos.js — 12 KB, 117 líneas
 _cama: cuál es la suya (sitios.cama) · edad: nino, adulto, mayor · fragil: cuánto más rápido le hace mal [hambr_
+
+## js/config-charlas.js — 24 KB, 130 líneas
+_r: m a los que se le puede hablar · lejos: m a los que se corta · letras y piso: s que queda cada frase, por l_
+
+## js/config-charlas-2.js — 18 KB, 116 líneas
+
+## js/config-charlas-3.js — 14 KB, 67 líneas
+
+## js/config-charlas-entre.js — 8 KB, 59 líneas
+_las cartas_
 
 ## js/config-contextura.js — 5 KB, 66 líneas
 _runners_
@@ -883,9 +893,9 @@ _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le rest
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
 
-## js/juego/personajes-armas.js — 14 KB, 151 líneas
+## js/juego/personajes-armas.js — 14 KB, 152 líneas
 _empuñadura inclinada y guardamonte, comunes a casi todas_
-`ARMAS3D:6` `delTaller:36` `INFO:46` `AG_DEF:67` `AG_TIPO:74` `agarre:76` `GEO:83` `MATG:85` `geo:86` `malla:94` `PIEL:101` `IZQ:102` `MFP:105` `manosGLB:106` `manos:114` `vestirArma:143`
+`ARMAS3D:6` `delTaller:37` `INFO:47` `AG_DEF:68` `AG_TIPO:75` `agarre:77` `GEO:84` `MATG:86` `geo:87` `malla:95` `PIEL:102` `IZQ:103` `MFP:106` `manosGLB:107` `manos:115` `vestirArma:144`
 
 ## js/juego/personajes-armas2.js — 6 KB, 71 líneas
 _lanzables: se toman del cuerpo y asoman del puño_
@@ -935,17 +945,17 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 81 KB, 516 líneas
+## js/juego/cortes.js — 83 KB, 530 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `gorroFino:335` `corteGorro:425` `COLETA:456` `coletaViste:457` `CORTE_FLECO:462` `cortePone:463`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `lentesVidrio:335` `lentesMat:343` `gorroFino:349` `corteGorro:439` `COLETA:470` `coletaViste:471` `CORTE_FLECO:476` `cortePone:477`
 
 ## js/juego/correas-mascara.js — 13 KB, 88 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
 `MCOR:5` `mcorBusca:7` `mcorArma:23` `mcorLuz:58` `mcorEtiqueta:79`
 
-## js/juego/cejas.js — 14 KB, 124 líneas
+## js/juego/cejas.js — 15 KB, 125 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
-`cejasNacen:5` `peloSuma:40` `nacimientoPelos:47` `peloLleno:70` `flequilloPelos:76` `sienesPelos:97`
+`cejasNacen:5` `peloSuma:40` `nacimientoPelos:47` `peloLleno:71` `flequilloPelos:77` `sienesPelos:98`
 
 ## js/juego/pestanas.js — 5 KB, 39 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
@@ -1066,9 +1076,9 @@ _en qué nivel va: para subir pide más peligro que para quedarse, y así no sal
 _progreso de un personaje nuevo (sin nombre ni vocación)_
 `trajesLimpio:12` `trajesMigra:20` `trajeCambia:26` `trajeSuma:35` `armasMias:47`
 
-## js/juego/estado.js — 7 KB, 112 líneas
+## js/juego/estado.js — 7 KB, 114 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
-`PROBADOR:8` `saveProg:25` `progNuevo:27` `progVolver:28` `partidaNueva:30` `CJ_:38` `crearJugador:69` `addPlayer:74` `removePlayer:80` `distJugadores:83` `overlaps:84` `toward:85` `respawnAt:90` `respawn:108`
+`PROBADOR:10` `saveProg:27` `progNuevo:29` `progVolver:30` `partidaNueva:32` `CJ_:40` `crearJugador:71` `addPlayer:76` `removePlayer:82` `distJugadores:85` `overlaps:86` `toward:87` `respawnAt:92` `respawn:110`
 
 ## js/core/teclas.js — 5 KB, 57 líneas
 _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l deja_
@@ -1092,13 +1102,13 @@ _la misma cuenta que clave() de tools/voces/arma.py: sin las palabras que no tie
 _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: sh?X + adelante · shRZ/-shLZ + h_
 `HABLA_G:7` `hablaOracion:17` `hablaPose:22` `RUBH:44` `rubenRitmo:48` `rubenHabla:49` `rubenBoca:63`
 
-## js/juego/radio.js — 4 KB, 49 líneas
+## js/juego/radio.js — 4 KB, 50 líneas
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
-`RADIO:5` `radio:7` `radioContesta:20` `radioAbrir:26` `radioLetras:36` `updRadio:40`
+`RADIO:5` `radio:7` `radioContesta:21` `radioAbrir:27` `radioLetras:37` `updRadio:41`
 
-## js/juego/ruben-radio.js — 23 KB, 249 líneas
+## js/juego/ruben-radio.js — 22 KB, 248 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:155` `rubenDice:159` `rubenRadioArmar:165` `rubenHolo:172` `rubenVoz:187` `rubenRadioNueva:191` `rubenSalida:207` `rubenAsigna:209` `rubenTorreLista:222` `rubenPiso:224` `rubenJefes:231` `rubenPaso:239`
+`RUBEN_GUION:8` `RUBEN_RADIO:154` `rubenDice:158` `rubenRadioArmar:164` `rubenHolo:171` `rubenVoz:186` `rubenRadioNueva:190` `rubenSalida:206` `rubenAsigna:208` `rubenTorreLista:221` `rubenPiso:223` `rubenJefes:230` `rubenPaso:238`
 
 ## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -1172,7 +1182,7 @@ _¿este golpe va a dos manos? Devuelve su ficha o null_
 _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: la cabeza, más lenta · y: cuánto se_
 `GOLC:6` `GOL_W:9` `golpeTambalea:11` `golpeCuerpo:16` `golpeAnda:23` `golpePie:43` `golpePone:48`
 
-## js/juego/armas-piezas.js — 10 KB, 108 líneas
+## js/juego/armas-piezas.js — 10 KB, 113 líneas
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `cerrojoYa:57` `VAINA_TARDA:58` `piezasMueve:62` `updPiezas:83` `conBombeo:92` `cargaVista:94` `manoCerrojo:100`
 
@@ -1464,9 +1474,9 @@ _el número en CAJAS del n-ésimo; prev: el anterior, para que no quede al lado_
 _aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista_
 `TAB_:7` `tabTorre:15` `tabConductor:26` `tabRescate:37` `TAB_ZONA:45` `tabZona:46` `tabEncargo:59` `tabEstanque:64` `tabLinea:71` `tabFiltro:81` `tabSenal:92` `tabCaceria:102` `tabPend:110` `tableroUsar:129`
 
-## js/juego/intro.js — 10 KB, 114 líneas
-_g: lo guardado_
-`INT_:10` `INT_RELOJ:15` `INT_DURA:16` `introAbre:21` `introLugar:23` `INT_LARGO:26` `introVa_m:28` `introEn:34` `INT_TRAMO:39` `introCaeEn:41` `introElias:46` `introCae:52` `introUsar:59` `introLimpia:64` `introTermina:65` `introCerco:67` `introPaso:78` `INT_COME:97` `introPiensa:99`
+## js/juego/intro.js — 12 KB, 135 líneas
+_g: lo guardado. Una partida de antes, que ya pasó la intro, no vuelve a hacer la llegada_
+`INT_:12` `INT_RELOJ:18` `INT_DURA:19` `introAbre:24` `introLugar:26` `INT_LARGO:30` `introVa_m:32` `introEn:38` `INT_TRAMO:43` `introCaeEn:45` `introElias:50` `introCae:56` `introUsar:63` `introLimpia:71` `introTermina:72` `introCerco:74` `introLlegaPaso:84` `introPaso:99` `INT_COME:118` `introPiensa:120`
 
 ## js/juego/intro-jefes.js — 19 KB, 230 líneas
 _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
@@ -1528,9 +1538,9 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:96` `redAparicion:100` `redHuella:109`
 
-## js/core/red-misiones.js — 14 KB, 171 líneas
+## js/core/red-misiones.js — 14 KB, 172 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
-`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:66` `misionXP:100` `redPasoMisiones:106` `misionesFoto:148` `misionesVer:165`
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:66` `misionXP:100` `redPasoMisiones:106` `misionesFoto:149` `misionesVer:166`
 
 ## js/juego/dialogos.js — 14 KB, 202 líneas
 _en el refugio de un aliado el aire es limpio (aire.js)_
@@ -1649,9 +1659,9 @@ _callado: se entró con el evento ya andando_
 _entrega de la mochila lo que cuesta y pide el cambio; si no se puede, vuelve (comSuceso "no")_
 `COMV:4` `comPide:8` `comPaga:10` `comRecibe:16` `comLista:32` `COM_TRATO:40` `comAbre:41` `comHabla:47` `COM_URGE:55` `COM_NIVEL:56` `comSuceso:57` `comMapa:69` `updComunidades:78`
 
-## js/juego/dialogos-vista.js — 10 KB, 131 líneas
+## js/juego/dialogos-vista.js — 10 KB, 132 líneas
 _d: lo que se ve {j, e, ci, de, n, op, texto, T: s que quedan en pantalla} · voto: {k, ci, j, si, no, n, t, mio_
-`DLGV:7` `DLG_TECLA:8` `DLG_AVISO:19` `dlgTexto:25` `dlgSuceso:29` `dlgCierra:53` `dlgDibuja:54` `DLG_VOTO:65` `dlgVotoDibuja:66` `dlgContesta:75` `dlgAprieta:82` `dlgSuelta:87` `dlgAvance:88` `dlgEntrada:96` `dlgTijeraArma:107` `dlgMapa:120` `updDialogos:126`
+`DLGV:7` `DLG_TECLA:8` `DLG_AVISO:19` `dlgTexto:25` `dlgSuceso:29` `dlgCierra:53` `dlgDibuja:54` `DLG_VOTO:65` `dlgVotoDibuja:66` `dlgContesta:75` `dlgAprieta:82` `dlgSuelta:87` `dlgAvance:88` `dlgEntrada:96` `dlgTijeraArma:108` `dlgMapa:121` `updDialogos:127`
 
 ## js/juego/ciclo-base.js — 5 KB, 82 líneas
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
@@ -1978,17 +1988,29 @@ _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
 `VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `vobAlmohada:61` `VOB_BULTO:68` `vobFrazada:70` `vobRopa:84` `vobCucharaEn:94` `vobPalo:95` `vobSuelta:97` `vobLejos:99` `vobVentilador:105` `vobElastico:109`
 
-## js/juego/vecinos-poses.js — 18 KB, 169 líneas
+## js/juego/vecinos-poses.js — 18 KB, 174 líneas
 _un punto respecto de su cadera sentada: fw adelante, r a la derecha, y sobre el piso (m)_
-`vpoMano:14` `vpoHerramienta:21` `vpoGesto:29` `vpoPiernas:45` `vpoCadera:52` `vpoAcuesta:54` `vpoMira:67` `VPO_HACE:75` `VPO_LUCHE:144` `vpoLuche:145` `vpoDespues:160`
+`vpoMano:14` `vpoHerramienta:21` `vpoGesto:29` `vpoPiernas:46` `vpoCadera:53` `vpoAcuesta:55` `vpoMira:68` `VPO_HACE:76` `VPO_LUCHE:149` `vpoLuche:150` `vpoDespues:165`
 
 ## js/juego/vecinos-falta.js — 8 KB, 93 líneas
 _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó derecha_
 `VEF_:5` `vefArma:8` `vefCosas:24` `vefVentilador:35` `vefSiente:44` `vefTronco:54` `VEF_LIBRE:58` `vefCara:60` `vefDice:70` `vecinoDe:83` `vecinosInstalar:86` `vecinosSuceso:92`
 
-## js/juego/vecinos-vista.js — 9 KB, 122 líneas
+## js/juego/vecinos-vista.js — 10 KB, 135 líneas
 _en todo momento, estés donde estés_
-`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:13` `vecSitioDe:20` `vecPlanta:22` `vecRumbo:23` `vecEstorbos:25` `vecAnda:31` `vecTurno:48` `vecGira:59` `vecOjos:61` `vecPaso1:70` `vecinosMueve:89` `vecDibuja:113`
+`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecPlanta:23` `vecRumbo:24` `vecEstorbos:26` `vecAnda:32` `vecTurno:49` `vecGira:60` `vecOjos:62` `vecOye:76` `vecPaso1:80` `vecinosMueve:101` `vecDibuja:125`
+
+## js/juego/charlas.js — 4 KB, 60 líneas
+_lo que está pasando, para las condiciones. id: la persona que habla, o "" si es entre varios_
+`CHA_:7` `chaPasa:12` `chaVale:24` `chaElige:33` `chaAnota:39` `chaToca:41` `chaTemaDicho:51` `chaEntre:54`
+
+## js/juego/recibe-pm01.js — 15 KB, 177 líneas
+_g: la repisa con lo suyo · cola: lo que falta decir, [s de pausa, quién, qué] o [s, función] · lleg y cred: lo_
+`RCB:10` `INT_ORDEN:11` `REC_N:16` `REC_CUENTA:17` `REC_DE:19` `REC_TRAJE:27` `recDice:30` `recGuion:31` `recCharla:33` `recSonia:37` `recRenata:39` `recHabla:61` `recPortazo:66` `ESC_PUERTA:70` `REC_PX:73` `recArma:74` `recPon:87` `recCuelga:92` `recVaCredencial:97` `recCredenciales:105` `recManilla:117` `recRueda:120` `recPuerta:132` `recInstala:137` `recGuarda:148` `updRecibe:151` `recFuera:176`
+
+## js/juego/charlas-vista.js — 10 KB, 126 líneas
+_CHA.d = {id, o: su cuerpo, L: frases, i, op: respuestas, tema, k: clave de lo suelto, t: s que lleva la frase,_
+`CHA_COL:6` `charlaAbre:10` `chaDice:18` `chaSigue:26` `chaContesta:31` `charlaCorta:36` `chaEntreCorta:49` `updEntre:50` `LIB:70` `chaLibreta:71` `chaPagina:81` `chaSonia:89` `updCharlas:111` `charlasInstalar:118`
 
 ## js/juego/perdida-vista.js — 5 KB, 50 líneas
 _las armas primero, después lo más valioso; las balas, al final_
@@ -1998,13 +2020,13 @@ _las armas primero, después lo más valioso; las balas, al final_
 _el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_
 `DATV:4` `datoSuceso:6` `datoSigno:12` `datoMapa:16` `datoMarca:21` `datoDice:37` `updDato:39`
 
-## js/juego/intro-vista.js — 17 KB, 216 líneas
+## js/juego/intro-vista.js — 18 KB, 225 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
-`INT:5` `introPide:7` `introSordo:22` `introEmpezar:37` `introRed:47` `introCierra:53` `introEntrada:61` `introAyuda:70` `introSalta:74` `introInstalar:77` `introArma:82` `introFuera3D:91` `introCosasFuera:93` `introFiltro:99` `introFiltros:105` `introCuerpo:109` `introPantalla:116` `introOjos:118` `INT_RADIO:120` `introGuia:128` `introRadio:138` `introCorre:139` `introAire:146` `introHuye:158` `INT_LLEGA:175` `introLlegada:176` `updIntro:186`
+`INT:5` `introPide:7` `introSordo:22` `introEmpezar:37` `introRed:47` `introCierra:53` `introEntrada:61` `introAyuda:70` `introSalta:74` `introInstalar:77` `introArma:83` `introFuera3D:92` `introCosasFuera:94` `introFiltro:100` `introFiltros:106` `introCuerpo:110` `introPantalla:117` `introOjos:119` `INT_RADIO:121` `introGuia:129` `introRadio:139` `introCorre:140` `introAire:147` `introHuye:159` `INT_LLEGA:176` `INT_DESPIDE:178` `INT_LLEGA_RUB:180` `introLlegada:183` `updIntro:194`
 
-## js/juego/intro-cuadrilla.js — 18 KB, 165 líneas
+## js/juego/intro-cuadrilla.js — 18 KB, 171 líneas
 _cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo que le faltó (las que no tienen m_
-`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:11` `INT_NOTA_LIDER:16` `INT_LISTA:17` `INT_CUERPO:20` `INT_FLAIL:27` `INT_HACE:30` `INT_PASO_T:36` `introCuaVa:38` `introCuaUno:45` `introPrecarga:51` `introListos:57` `introEnsaya:65` `introCuaPon:82` `introCuaDonde:89` `introCuadrilla:90` `INT_OFICIO:113` `introNotas:118` `introTablero:119` `introTabMias:142` `introNotaPinta:153` `introCredencial:161`
+`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:11` `INT_NOTA_LIDER:16` `INT_LISTA:17` `INT_CUERPO:20` `INT_FLAIL:27` `INT_HACE:30` `INT_PASO_T:36` `introCuaVa:38` `introCuaUno:45` `introPrecarga:51` `introListos:57` `introEnsaya:65` `introCuaPon:82` `introCuaDonde:89` `introCuadrilla:90` `INT_OFICIO:113` `introNotas:118` `introCredPinta:120` `introTablero:126` `introTabMias:148` `introNotaPinta:159` `introCredencial:167`
 
 ## js/juego/intro-cuerpos.js — 23 KB, 211 líneas
 _el escenario: O: {x, z, y, f: [x,z] hacia donde se huye, l: [x,z] al costado}_
@@ -2165,9 +2187,9 @@ _la ventana que está encima de todo; null: se está jugando_
 ## js/juego/inventario-cuerpo.js — 3 KB, 49 líneas
 _sin nada: el del jugador, con lo que lleva. Con voc, traje y arma: el que se está mirando (vocacion-ruben.js)_
 
-## js/juego/vocacion-ruben.js — 9 KB, 100 líneas
+## js/juego/vocacion-ruben.js — 9 KB, 96 líneas
 _qué ropa de ese traje se ganó y cuál tiene elegida_
-`OFICIO:6` `ropa:21` `viste:23` `nombres:24` `muestra:26` `abrir:38` `cerrar:48` `acaba:56` `pone:58` `oficioInstalar:91` `updOficio:96`
+`OFICIO:6` `ropa:21` `viste:23` `nombres:24` `muestra:26` `abrir:38` `cerrar:48` `acaba:56` `pone:58` `updOficio:92`
 
 ## js/juego/vestidor.js — 4 KB, 48 líneas
 _copia de la malla sin los triángulos que cuelgan de esos huesos_
