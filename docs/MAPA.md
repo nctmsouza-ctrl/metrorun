@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 209 KB, 1731 líneas
+## js/config.js — 209 KB, 1733 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -297,9 +297,9 @@ _normal ↔ octaedro de 2 enteros (0..m)_
 _0: mancha difusa de humedad / hollín_
 `_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `MODEL_INST:127` `flushModels:128` `sandbagRow:142`
 
-## js/mundo/maipu.js — 6 KB, 103 líneas
+## js/mundo/maipu.js — 6 KB, 102 líneas
 _chapa gastada: chorreos de óxido y agua, marco hundido, pintura saltada_
-`CAMPS:4` `addCamp:5` `dimc:24` `CONC:25` `stack:26` `TXT:28` `txtTex:29` `tsign:47` `FIRES:55` `fire:57` `woodSeg:66` `tree:89` `segDist:99`
+`CAMPS:4` `addCamp:5` `dimc:24` `CONC:25` `stack:26` `TXT:28` `txtTex:29` `tsign:47` `FIRES:55` `fire:57` `woodSeg:66` `tree:89` `segDist:98`
 
 ## js/mundo/fuego.js — 2 KB, 20 líneas
 `FUEGO:4` `fuegoCrea:5` `updFuego:19`
@@ -540,7 +540,7 @@ _la franja entre la solera y la vereda es de esta cuadra: sin árboles sueltos d
 _chaquetón colgado con su casco; rollo de manguera_
 `BOM:6` `BOC:8` `boTraje:10` `boRollo:11` `bomberosConstruir:44` `bomPatio:62`
 
-## js/mundo/maipu-abril-poniente.js — 12 KB, 58 líneas
+## js/mundo/maipu-abril-poniente.js — 13 KB, 58 líneas
 _banda de plancha acanalada en el frente norte_
 `apPlancha:22` `abrilPonienteConstruir:23` `apVereda:49`
 
@@ -626,9 +626,9 @@ _mugre de la lona, de 0 a 1: chorreras que bajan de la punta, y barro y verdín 
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
 `PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
 
-## js/mundo/veredas-rotas.js — 9 KB, 54 líneas
+## js/mundo/veredas-rotas.js — 9 KB, 56 líneas
 _un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_
-`VROT:5` `VROT_L:6` `vrotAnota:8` `vrotCubre:11` `vrotLibre:15` `vrotLosa:18` `veredasRotas:29`
+`VROT:5` `VROT_L:6` `vrotAnota:8` `vrotCubre:11` `vrotPiso:14` `vrotLibre:17` `vrotLosa:20` `veredasRotas:31`
 
 ## js/mundo/vitrinas.js — 10 KB, 71 líneas
 _[palabras por renglón, letra, fondo, tinta, dibujo]_
@@ -736,6 +736,10 @@ _lo que choca a una Pesadilla: lo de todos, más el recinto entero_
 ## js/mundo/maipu-plaza-metro-mobiliario.js — 14 KB, 124 líneas
 _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hacia +x local_
 `pzQuitasol:7` `pzFarol:21` `pzFarolito:29` `pzBanca:36` `pzMacetero:42` `pzParadero:50` `pzToldo:59` `plazaMobiliario:67` `pzVallas:95` `pzRespiradero:100` `pzPlazoleta:107` `pzGlorieta:115`
+
+## js/mundo/arboles-taza.js — 4 KB, 27 líneas
+_x, z: tronco; y: suelo; w, d: medidas de la taza; seca: tierra más clara_
+`ARB_TAZAS:4` `arbolTaza:6` `arbolTazaArma:8` `arbolesTazas:19`
 
 ## js/mundo/maipu-plaza-metro-arboles.js — 9 KB, 81 líneas
 _árbol de copa (el dibujo, en arboles.js). tipo: 0 plátano (ancho), 1 quillay (cerrado y oscuro), 2 seco_
@@ -854,9 +858,9 @@ _el tono es del edificio: cambia cada 16 m de mapa_
 ## js/mundo/escenas-calle-libres.js — 18 KB, 97 líneas
 `ECA_LIBRES:3`
 
-## js/mundo/muro-caido.js — 9 KB, 54 líneas
+## js/mundo/muro-caido.js — 9 KB, 57 líneas
 _paño de muro caído, con el estuco hacia arriba: hiladas de ladrillo con traba que asoman en el canto quebrado _
-`PANO_ESTUCO:6` `caidoPano:9` `caidoLadrillo:34` `caidoCadena:36` `caidoLoma:48`
+`PANO_ESTUCO:6` `caidoPano:9` `caidoLadrillo:37` `caidoCadena:39` `caidoLoma:51`
 
 ## js/mundo/calle-caidos.js — 9 KB, 66 líneas
 _marco de una escena: a, a lo largo; b, desde el respaldo hacia el frente; h, alto_
@@ -993,9 +997,9 @@ _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
 `MCOR:5` `mcorBusca:7` `mcorArma:24` `mcorLuz:64` `mcorEtiqueta:90`
 
-## js/juego/cejas.js — 25 KB, 203 líneas
+## js/juego/cejas.js — 26 KB, 204 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
-`cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:146` `flequilloPelos:152` `sienesPelos:176`
+`cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:147` `flequilloPelos:153` `sienesPelos:177`
 
 ## js/juego/pestanas.js — 5 KB, 40 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
@@ -1257,9 +1261,9 @@ _dónde quedan manos y pies desde el lugar del jugador, sin tocar las matrices. 
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
 `PRE_:6` `presoArma:17` `presoHacia:22` `presoBrazos:27` `presoToca:36` `presoAnda:52` `presoPose:79` `presoBrazo:101` `presoPone:106`
 
-## js/juego/efectos-tiro.js — 9 KB, 101 líneas
+## js/juego/efectos-tiro.js — 9 KB, 102 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
-`FXT:5` `humo:26` `CAL:30` `tiro:33` `vaina:45` `chispa:54` `toma:61` `alumbra:65` `relampago:72` `upd:76`
+`FXT:5` `humo:26` `CAL:30` `tiro:33` `vaina:46` `chispa:55` `toma:62` `alumbra:66` `relampago:73` `upd:77`
 
 ## js/juego/efectos-impacto.js — 3 KB, 47 líneas
 _borde picado y claro, hoyo oscuro_
@@ -2055,9 +2059,9 @@ _cajón de tablas con dos asas de cuerda, la base en el origen_
 _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 `TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `updMesa:29`
 
-## js/juego/recibe-animo.js — 6 KB, 61 líneas
+## js/juego/recibe-animo.js — 8 KB, 80 líneas
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
-`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `updVecinoEspera:43` `recibeSaludo:50` `recibeGesto:56`
+`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `recibeMesa:44` `updMesaCome:49` `recibeMiraCajon:55` `updVecinoEspera:59` `recibeSaludo:67` `recibeGesto:73`
 
 ## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
@@ -2075,9 +2079,9 @@ _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó dere
 _¿alguien vería el cambio? Cerca y dentro del cuadro_
 `VED_:5` `vedSeVe:7` `vedVela:11` `vedMueve:18` `vedDe:41` `vecinosAviso:42`
 
-## js/juego/vecinos-vista.js — 11 KB, 136 líneas
+## js/juego/vecinos-vista.js — 11 KB, 137 líneas
 _en todo momento, estés donde estés_
-`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecPlanta:23` `vecRumbo:24` `vecEstorbos:26` `vecAnda:32` `vecTurno:49` `vecGira:60` `vecOjos:62` `vecOye:76` `vecPaso1:80` `vecinosMueve:101` `vecDibuja:126`
+`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecPlanta:23` `vecRumbo:24` `vecEstorbos:26` `vecAnda:32` `vecTurno:49` `vecGira:60` `vecOjos:62` `vecOye:77` `vecPaso1:81` `vecinosMueve:102` `vecDibuja:127`
 
 ## js/juego/charlas.js — 6 KB, 67 líneas
 _lo que está pasando, para las condiciones. id: la persona que habla, o "" si es entre varios_
