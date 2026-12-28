@@ -354,9 +354,9 @@ _caja apoyada en y, de w × h × f, con su centro en (t, d) y volcada "rol" radi
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
 `PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:89` `pjAviso:126` `pjOvalo:128` `pjEsquina:133` `pjCuerpoVidrio:158` `pjTorre:164` `pjClima:181` `pjLosa:183` `pjPoligono:186` `pjPisoOchavo:187` `pjTechos:188` `PJ_SIN_ARBOL:215` `pjVereda:216` `pjLejos:221`
 
-## js/mundo/maipu-oriente-base.js — 12 KB, 108 líneas
+## js/mundo/maipu-oriente-base.js — 13 KB, 114 líneas
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
-`OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:35` `orMuro:37` `orRelleno:44` `orArcos:47` `orVentana:52` `orTecho:61` `orLosa:68` `orEn:70` `orTramo:73` `orBaranda:78` `orEscombro:82` `orPapeles:90` `orHoja:92` `OR_PLANTAS:98` `orEdificio:99` `mrOriente:107`
+`OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:35` `orMuro:37` `orRelleno:44` `orArcos:47` `orVentana:52` `orTecho:61` `orLosa:68` `orEn:70` `orTramo:73` `orBaranda:78` `orEscombro:82` `orPapeles:90` `orHoja:92` `OR_PLANTAS:104` `orEdificio:105` `mrOriente:113`
 
 ## js/mundo/maipu-smapa.js — 11 KB, 98 líneas
 _vanos de los pisos altos: cada 6,3 m, cinco paños entre machones_
