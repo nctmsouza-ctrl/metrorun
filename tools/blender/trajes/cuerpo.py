@@ -154,10 +154,10 @@ def recetas(v, nivel, H, S, V, X, Y, Z):
     if v == "medica":
         p((Z > 1.34) & (Z < 1.5) & (ax > 0.035) & ((H > 270) | (H < 15)) & (S > 0.12), "#e8ebe6", 0.6); p(piernas & hr(90, 200), "#2e6247"); G = hr(90, 175) & (S > 0.25) & (Z < 1.4)
     if v == "veterinario":   # (la manga alta iba a la sombra de la esclavina, que el traje ya no lleva: se repinta del color de la manga)
-        p((Z > 1.29) & (Z < 1.455) & (Y > 0.03) & (ax < 0.085), "#d9cdb2", 0.3); p(blanco & (muneca | tobillo), "#2f6f78"); G = hr(160, 205) & (S > 0.25) & (Z < 1.42); M = (ax > 0.15) & (Z > 1.085) & (Z < 1.27)
+        p(blanco & (muneca | tobillo), "#2f6f78"); G = hr(160, 205) & (S > 0.25) & (Z < 1.42); M = (ax > 0.15) & (Z > 1.085) & (Z < 1.27)
         p(M, "#1c5963", 0.45); G = G | M
     if v == "grafitera":
-        ab = (Z > 0.45) & (Z < 1.4) & (Y > -0.2); p(ab & ((S > 0.25) | (V > 0.3)) & ~((H > 15) & (H < 45) & (S > 0.3)), "#2e3035")
+        ab = (Z > 0.45) & (Z < 1.4) & (Y > -0.2) & ~((Z > 1.28) & (Y > 0.06)); p(ab & ((S > 0.25) | (V > 0.3)) & ~((H > 15) & (H < 45) & (S > 0.3)), "#2e3035")
         p((Z > 1.4) & hr(150, 200) & (S > 0.3), "#25282c", 0.5); p(blanco & (muneca | tobillo), "#2e3035")
         G = ab & ~(hr(15, 45) & (S > 0.3) & (V > 0.2)) & ~((V > 0.5) & (S < 0.15) & (ax < 0.03))
     if v == "cantante": p(piernas & oscuro, "#5a5e66"); p(blanco & muneca, "#c84ea6"); p((Z > 0.2) & (Z < 0.32) & blanco, "#3a3c41"); G = hr(285, 345) & (S > 0.3) & (Z < 1.42) & (Z > 0.8)
