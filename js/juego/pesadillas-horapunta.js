@@ -66,7 +66,7 @@ PES_ES.horapunta={
     a.fase=Math.max(a.fase,jefFase(e));jefTurno(e,dt);a.baja-=dt;a.caenT-=dt;a.ladoT-=dt;a.pausa-=dt*(jefRitmo(e,a.fase)-1); // pesPiensa ya descontó dt
     if(a.fase>2&&!a.grito&&horFuria(a)&&(a.acc==="anda"||a.acc==="resaca")){a.grito=true;pesPoner(e,"despierta");}
     else if(!horFuria(a)&&e.hp<e.max*C.furia&&(a.acc==="anda"||a.acc==="resaca")){a.x=[a.x[0],a.x[1]|32];pesPoner(e,"despierta");}
-    horTrepa(e,C,a,dt);if(a.acc!=="sale"&&a.acc!=="hunde")pesEstorba(e,C);},
+    horTrepa(e,C,a,dt);},
   golpe(e,a,dmg,z,j,C){
     if(j&&j.st&&!j.npc){e.lastX=j.st.x;e.lastZ=j.st.z;}
     if(a.acc==="sale"||a.acc==="hunde")return dmg*0.25;

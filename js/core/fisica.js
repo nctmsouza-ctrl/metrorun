@@ -31,6 +31,7 @@ function physics(dt,inp,j=players[0]){
     if(s.agT>0.13){const p=Math.min(s.y,groundYAt(s.x,s.z,s.y)),v=Math.min(0,s.vy)-P.gravity*dt;s.y=Math.max(p,s.y+v*dt);s.vy=s.y>p?v:0;}else s.vy=0; // nadie lo sostiene (pesBota): cae al suelo en vez de quedar colgado en el aire
     return;} // en el puño del Ariete: lo mueve él (jefe-ariete-ataques.js)
   if(inp.reset)respawn(j);
+  const xAntes=s.x,zAntes=s.z;
   if(s.besT>0)besMueve(s,dt); // las manos y el aliento de las bestias del Templo (bestias.js)
   if(s.inmovil)inp=s.arrastra&&s.onGround?{ix:inp.ix,iz:inp.iz}:INP_NADA; // caído: solo arrastrarse
   if(s.marT>0)s.marT-=dt;const c0=habVel(s,efectoPeso(s.peso)),pz=pzLleva(j),c1=pz?{...c0,vel:c0.vel*pz.vel,doble:false}:c0,carga=s.marT>0?{...c1,vel:c1.vel*0.6}:c1,trote=P.runSpeed*carga.vel;
@@ -331,6 +332,7 @@ function physics(dt,inp,j=players[0]){
     }
     else{if(s.flipT>0&&s.flipAxis===0&&s.flipDur>0.5)s.flipT=0;land(-vyb,j);}
     s.jt=0;}
+  solAparta(j,xAntes,zAntes,wx,wz,dt); // las criaturas grandes ocupan lugar (cuerpos-solidos.js)
   if(s.y<-45)respawn(j);
 }
 

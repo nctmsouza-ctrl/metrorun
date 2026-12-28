@@ -34,7 +34,6 @@ PES_ES.abrazo={
     abrMide(e,C);a.dol=Math.max(0,a.dol-e.max*0.012*dt);a.des-=dt;
     if((a.vT-=dt)<=0){a.vT=0.2;let q=null;for(const j of players){const v=pesSirve(j)&&abrLeDaLaEspalda(e,j)?(a.ve.get(j)||0)+0.2:0;a.ve.set(j,v);if(v>=C.espera)q=j;}
       if(q&&a.des<=0&&(a.acc==="anda"||a.acc==="recupera")&&!(e.stun>0)){a.des=C.descansa;a.de=q;pesPoner(e,"acoge");}}
-    if(a.acc!=="agarra"&&a.acc!=="aprieta"&&a.acc!=="avanza")pesEstorba(e,{caja:C.caja,h:e.h});
   },
   ataca(e,a,j,d,C){const r=pesEscoge(e,a,j,d,C);if(r)a.x=[0,1];return r;},
   golpe(e,a,dmg,z,j,C){

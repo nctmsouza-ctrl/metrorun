@@ -192,6 +192,7 @@ function redEnemigosEstado(m){
       const B=e.buf,u=B[B.length-1],a={t,x:M[i+1]/50,z:M[i+2]/50,r:M[i+3]/50,air:M[i+6]/20,y:M[i+7]/50};
       if(u&&t-u.t>0.15)B.push({...u,t:ZR.previo}); // estuvo quieto: no mandó nada mientras tanto
       B.push(a);if(B.length>14)B.shift();
+      if(SOL_.formas[e.jx||e.variant]){const u=e.solHist&&e.solHist[e.solHist.length-1];if(u&&t-u[0]>0.15)solAnota(e,ZR.previo,...u.slice(1));solAnota(e,t,a.x,a.z,a.r,a.y+a.air);}
       e.hp=M[i+4];const f=M[i+5];
       if(f&ZF.ataca&&!e.atacaba)zAttack(e);
       e.piso=f>>8;e.atacaba=!!(f&ZF.ataca);e.prov=f&ZF.enojado?1:0;e.stun=f&ZF.quieto?0.2:0;e.agacha=!!(f&ZF.agacha);e.apunta=!!(f&ZF.apunta);if(e.hu)e.h=e.agacha?1.2:1.8;
@@ -245,11 +246,12 @@ function redAtaque([k,azar,obj,args]){
   simSemilla(s);
   if(q)q.t=Math.min(0.3,red.med.ida/1000);
 }
+const redMomento=()=>ZR.reloj===null?0:performance.now()/1000+ZR.reloj-ZR.atraso; // qué momento del servidor se está viendo
 // cada cuadro: pone a los enemigos donde estaban hace un momento, entre dos posiciones ya recibidas
 function updZombisRed(dt){
   if(ZR.reloj===null)return;
   ZR.atraso+=clamp(clamp(ZR.tarde+1/CR_.enviosEnemigos+0.05,0.15,0.5)-ZR.atraso,-0.05*dt,0.4*dt);
-  const t=performance.now()/1000+ZR.reloj-ZR.atraso;
+  const t=redMomento();
   for(const e of enemies){
     const B=e.buf;if(!B||!B.length)continue;
     while(B.length>2&&B[1].t<=t)B.shift();
