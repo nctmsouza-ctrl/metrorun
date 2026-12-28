@@ -135,10 +135,10 @@ function tendidoAnima(e,dt){
   const p=tenInclina(a);e.g.updateMatrixWorld(true);_tM.copy(e.g.matrixWorld).invert();_tL.set(B.x,B.y,B.z).applyMatrix4(_tM);
   raiz.position.copy(_tL);raiz.rotation.set(p,0,0);
   // cuerpo: alto según dónde anda y qué hace
-  const pared=Math.abs(Math.sin(p)),u=clamp(a.t/(a.T||1),0,1);
+  const pared=Math.abs(Math.sin(p)),VO=jefVuelo(e,dt),vi=a.acc==="anda"&&a.sup===3&&!a.tr,u=vi?VO.u:clamp(a.t/(a.T||1),0,1);if(m.volo&&!vi&&a.acc==="anda"){ariEmpuje(m,"peso",2.4);ariEmpuje(m,"cue",-1.5);}m.volo=vi;
   let baja=pared*0.8,cab=0,cue=0,ade=0,pec=0,rol=0,yace=0; // pec, cab, cue: + se echa hacia atrás · yace: 0 a 1, cuánto se le derrumban las extremidades
   const gp=a.t/(TEN.postes.junta+TEN.postes.cae);
-  switch(a.acc){
+  switch(vi?"vuela":a.acc){
     case"agacha":{ // se echa atrás y sienta la cadera: los tendones que van de los codos al lomo se estiran, como una honda
       const k=ariSuave(a.t/TEN.salto.agacha);baja+=0.18*k;ade=0.24*k;cue=0.34*k;pec=0.3*k;break;}
     case"vuela":baja+=-0.1;cue=0.2*Math.sin(Math.PI*u)-0.1;pec=0.3*Math.sin(Math.PI*u);break;

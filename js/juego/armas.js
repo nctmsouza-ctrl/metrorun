@@ -426,6 +426,6 @@ function sueltaMunicion(e){
   sueltaEquipo(e,b);
   if(!e.isBoss&&simRnd()>CMB.sueltaProb)return;
   const id=munFalta(b)[0];if(!id)return;
-  const n=b.add(id,MUNI[id].suelta*(e.isBoss?4:1));
+  const n=b.add(id,e.isBoss?MUNI[id].suelta*4:hallaBalas(MUNI[id].suelta));
   if(n){recogido([MUNI[id].nombre+" ×"+n]);sfx("recoge");}
 }
