@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 221 KB, 1781 líneas
+## js/config.js — 221 KB, 1782 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -636,6 +636,10 @@ _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la c
 _recorta el polígono P [[x,z]…] dejando el lado donde (p-o)·n < 0_
 `quebCorta:6` `quebrada:11` `quebGrieta:35` `veredasQuebradas:42`
 
+## js/mundo/calzada-quebrada.js — 6 KB, 50 líneas
+_a menos de d de una raya, flecha o cruce pintado_
+`CALQ:5` `calqBache:10` `calqGrieta:36` `calzadaQuebrada:40`
+
 ## js/mundo/veredas-rotas.js — 8 KB, 52 líneas
 _un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_
 `VROT:5` `VROT_L:6` `vrotAnota:8` `vrotCubre:11` `vrotPiso:14` `vrotLibre:17` `vrotLosa:20` `veredasRotas:31`
@@ -727,9 +731,9 @@ _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de
 _lo que tapa el suelo donde podría salir pasto: [x, z, coseno, seno, medio largo, medio ancho] de cada paño de _
 `CAIDO_SOBRE:5` `mataForma:8`
 
-## js/mundo/maipu-plaza-metro-base.js — 17 KB, 182 líneas
+## js/mundo/maipu-plaza-metro-base.js — 17 KB, 184 líneas
 _textura repetible pintada a mano, con su relieve y rugosidad_
-`PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:93` `pzV:95` `pzP:97` `pzPiso:111` `pzCorta:120` `pzDentro:123` `pzCaja:125` `pzBarra:135` `PZ_UV:144` `pzMancha:145` `pzHoja:150` `pzMata:152` `pzBaranda:157`
+`PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:93` `pzV:95` `PINTADO:97` `pzP:98` `pzPiso:113` `pzCorta:122` `pzDentro:125` `pzCaja:127` `pzBarra:137` `PZ_UV:146` `pzMancha:147` `pzHoja:152` `pzMata:154` `pzBaranda:159`
 
 ## js/mundo/metro-fotos.js — 3 KB, 29 líneas
 _relieve y aspereza: f=fuerza, ns=escala del relieve, a/b=aspereza minima y maxima, ch=charcos_
@@ -767,9 +771,9 @@ _árbol de copa (el dibujo, en arboles.js). tipo: 0 plátano (ancho), 1 quillay 
 _montón de escombros con polvo debajo. choca: si estorba el paso_
 `pzEscombros:5` `pzBolsa:13` `pzChorreo:24` `pzLosaRota:26` `plazaRuina:30`
 
-## js/mundo/maipu-avenidas.js — 10 KB, 91 líneas
+## js/mundo/maipu-avenidas.js — 11 KB, 100 líneas
 _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta entero_
-`AV_LOSAS:6` `AV_SEP:18` `AV_ZONAS:20` `avenidasSin:23` `AVC:30` `avMateriales:32` `avTrazos:45` `avLosa:46` `avenidas:53` `avMarcas:65` `avTapa:87` `AV_SUMI:89` `avSumideroPone:90`
+`AV_LOSAS:6` `AV_SEP:18` `AV_ZONAS:20` `avenidasSin:23` `AVC:30` `avMateriales:32` `avTrazos:45` `avLosa:46` `avenidas:53` `avMarcas:65` `avTapa:88` `AV_SUMI:98` `avSumideroPone:99`
 
 ## js/mundo/maipu-avenidas-objetos.js — 16 KB, 108 líneas
 _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
@@ -783,9 +787,9 @@ _saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco dis
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 29 KB, 209 líneas
+## js/mundo/veredas-acabado.js — 29 KB, 210 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
-`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:47` `VR_GL_TIE:50` `VR_GL_SOL:54` `VR_GL_ASF:69` `VR_GL_PLA:88` `vrMateriales:95` `vrCorta:128` `vrBorde:131` `vrAdentro:134` `vrPerfil:136` `VR_Y:138` `vrSolera:139` `vrBandejones:143` `vrBarrios:151` `BAL:157` `vrSector:169` `vrParche:181` `vrDesgaste:186` `vrSumideros:202` `veredasAcabado:208`
+`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:47` `VR_GL_TIE:50` `VR_GL_SOL:54` `VR_GL_ASF:69` `VR_GL_PLA:88` `vrMateriales:95` `vrCorta:128` `vrBorde:131` `vrAdentro:134` `vrPerfil:136` `VR_Y:138` `vrSolera:139` `vrBandejones:143` `vrBarrios:151` `BAL:157` `vrSector:169` `VR_PARCHES:181` `vrParche:182` `vrDesgaste:187` `vrSumideros:203` `veredasAcabado:209`
 
 ## js/mundo/veredas-radier.js — 5 KB, 42 líneas
 _escobillado y arena, solo de cerca_
