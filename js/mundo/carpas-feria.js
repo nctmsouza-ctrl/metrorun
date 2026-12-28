@@ -2,13 +2,14 @@
    feCarpa() dibuja en el marco local en curso (orEn, estEn); la usan pzToldo (maipu-plaza-metro-mobiliario.js) y los puestos de Chacabuco (maipu-chacabuco.js).
    Solo dibujo: los choques los pone quien llama. Azar propio de cada puesto. Script clásico. */
 "use strict";
-// paño triangular A-B-cima, con la tela colgando entre los fierros, arrugas que bajan de la punta y mugre donde se junta el agua. roto: [desde, hasta, alto] del pedazo que falta
+// paño triangular A-B-cima, con la tela colgando entre los fierros, arrugas que bajan de la punta y mugre donde se junta el agua. roto: [desde, hasta] del rajo que sube desde la orilla y se cierra cerca de la punta
 function fePano(A,B,C,col,q,roto,floja){
   const W=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),M=[0,1,2].map(i=>(A[i]+B[i])/2),L=Math.hypot(C[0]-M[0],C[1]-M[1],C[2]-M[2]),n=14,m=8,
     baja=(u,v)=>floja*Math.sin(u*Math.PI)*Math.pow(Math.sin(Math.min(1,v*0.92+0.08)*Math.PI),0.8)+(0.014+floja*0.06)*(1-v)*Math.sin(u*19+q+v*3)+0.01*Math.sin(u*9+v*11+q*2);
-  gasMalla("fab",n,m,W,L,(u,v)=>{const p=[0,1,2].map(i=>(A[i]*(1-u)+B[i]*u)*(1-v)+C[i]*v);p[1]-=baja(u,v);return p;},
-    (u,v)=>{const o=Math.sin(u*Math.PI)*Math.sin(v*Math.PI);return cmul(col,(0.98-0.3*o-0.14*(1-v))*(0.93+0.09*Math.sin(u*13+q)+0.06*Math.sin(v*17+u*5+q)));},
-    roto?(i,j)=>{const u=(i+0.5)/n,v=(j+0.5)/m,e=0.09*Math.sin(j*2.7+q)+0.05*Math.sin(j*5.1+q*3);return u>roto[0]+e+v*0.12&&u<roto[1]+e*0.7-v*0.12&&v<roto[2]+0.1*Math.sin(i*2.3+q);}:null);
+  const tono=(u,v)=>{const o=Math.sin(u*Math.PI)*Math.sin(v*Math.PI);return cmul(col,(0.98-0.3*o-0.14*(1-v))*(0.93+0.09*Math.sin(u*13+q)+0.06*Math.sin(v*17+u*5+q)));};
+  // rota: dos trozos con la orilla deshilachada, uno a cada lado del rajo; los bordes sueltos se vencen
+  const f=roto?v=>0.025*Math.sin(v*23+q)+0.018*Math.sin(v*51+q*3):null,c=roto?(roto[0]+roto[1])/2:0,k=v=>Math.min(1,v/0.82),trozos=roto?[[(u,v)=>u*(lerp(roto[0],c,k(v))+f(v)*(1-k(v))),u=>u],[(u,v)=>1-(1-u)*(1-lerp(roto[1],c,k(v))-f(v+3)*(1-k(v))),u=>1-u]]:[[u=>u,()=>0]];
+  for(const [U,suelto] of trozos)gasMalla("fab",n,roto?16:m,W,L,(u0,v)=>{const u=U(u0,v),p=[0,1,2].map(i=>(A[i]*(1-u)+B[i]*u)*(1-v)+C[i]*v);p[1]-=baja(u,v)+0.22*Math.pow(suelto(u0),3)*(1-k(v))*(roto?1:0);return p;},(u,v)=>tono(U(u,v),v));
 }
 // faldón: tira que cuelga del borde, con ondas y la orilla despareja
 function feFaldon(A,B,col,q,f,roto){
@@ -28,7 +29,7 @@ function feMeson(a,b,y,w,R,caido){
 // un puesto entero, centrado en 0,0. est: 0 en pie, 1 con una esquina vencida, 2 en el suelo
 function feCarpa(col,est,R,falta,y,w=1.45,wz=w){
   if(SIN_DIBUJO)return;const e=[[-w,-wz],[w,-wz],[w,wz],[-w,wz]],H=est===2?[0.12,0.3,0.1,0.75]:est===1?[2.2,2.2,0.5,1.7]:[2.2,2.2,2.2,2.2],T=[est?0.4:0,y+(est===2?0.7:est===1?1.9:2.95),est?0.3:0],P=e.map(([a,b],i)=>[a,y+H[i],b]),k=C3(col),q=R()*6,m=C3(0x9aa0a0);
-  for(let i=0;i<4;i++){const A=P[i],B=P[(i+1)%4],s=0.25+R()*0.2,roto=i===falta?[s,s+0.42,0.62]:null;
+  for(let i=0;i<4;i++){const A=P[i],B=P[(i+1)%4],s=0.25+R()*0.2,roto=i===falta?[s,s+0.4]:null;
     fePano(A,B,T,cmul(k,0.88+i*0.05),q+i*1.7,roto,est?0.17:0.075);
     if(est<2){feFaldon(A,B,cmul(k,0.86),q+i,0.2+R()*0.07,roto);aseg("met",A,B,0.017,m);}
     const pie=[A[0]+(est?(R()-0.5)*0.6:0),y,A[2]];if(est<2)aseg("met",pie,A,0.021,m);

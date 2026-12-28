@@ -45,7 +45,7 @@ function cjCalle(){const R=aRand(6901),Y=0.15,N=C3(0x24262a),k=C3(0x9c9a90);
   // reja de la escalinata y de la oficina
   for(const [p,q] of [[2,8],[18.4,25]])suRejaB(5.6,p,5.6,q,Y,2,N,0.16);orEn(5.6,8.4,2.6,0,()=>suRejaB(0,0,2,0,Y,2,N,0.16));suRejaB(5,29,5,36.5,Y,1.2,N,0.3);suRejaB(5,43,5,52,Y,1.2,N,0.3);
   // puestos de la esquina: toldos caídos y mesones con cajas
-  for(const [a,b,c,g] of [[12,92.6,0x3a5a9a,0.1],[18,92.8,0xc8c6c0,-0.12],[84,90.6,0x8a3a34,0.08]])orEn(a+1.3,b+0.85,g,0,()=>{const Q=aRand((a*13)|0);feCarpa(c,1,Q,a%4,Y,1.35,0.95);feMeson(-0.15,-0.25,Y,1.7,Q,false);const p=WP(-0.35,Y,0.35);feCosas(p[0],Y,p[2],Q()*0.6-0.3,Q);}); // carpas-feria.js
+  for(const [a,b,c,g] of [[12,92.6,0x3a5a9a,0.1],[18,92.8,0xc8c6c0,-0.12],[84,90.6,0x8a3a34,0.08]]){orEn(a,b,g,0,()=>orCol(0.3,0.3,2,0.95,Y+0.7,Y+0.76));orEn(a+1.3,b+0.85,g,0,()=>{const Q=aRand((a*13)|0);feCarpa(c,1,Q,a%4,Y,1.35,0.95);feMeson(-0.15,-0.25,Y,1.7,Q,false);const p=WP(-0.35,Y,0.35);feCosas(p[0],Y,p[2],Q()*0.6-0.3,Q);});} // carpas-feria.js
   // muros rayados de los sitios del norte
   for(let i=0;i<9;i++)orBC("conc",4.6,-30+i*3.1,4.8,-27+i*3.1,0.1,2.3,cmul(C3(0x8a8880),0.85+R()*0.2));for(const b of [-29,-23,-16,-9])giRayadoO(b,b+4.6,4.59,0.4,2,R);
   let s=6910;for(const [x,z,h,t] of [[-129.4,-206,7,0],[-129.6,-246,7,0],[-129.6,-262,8,1],[-118,-173.4,6,1],[-104,-173.4,5.4,0],[-97,-173.6,5,0],[-62,-173.6,6,0],[-24,-174,6,1]]){orB("dark",x+134.5,z+267.5,x+135.5,z+268.5,Y+0.014,Y+0.022,C3(0x3a2f26));pzArbol(x,z,h,t,Y+0.004,s++);}orPapeles(10,89,120,95,Y+0.02,70,R);}

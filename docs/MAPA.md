@@ -608,9 +608,9 @@ _antes de armar: hasta dónde llegaba cada lote. Después se le pasa a fondoPint
 _casi rectangular por un lado y mordida por otro; el canto cae a plomo, con dientes, sin bisel parejo_
 `gasMalla:7` `gasCascote:17` `gasCascajo:26` `gasToldo:31` `gasLona:43` `gasQuiosco:55` `gasMoho:75` `GAS_POSTE:79` `gasPoste:80`
 
-## js/mundo/carpas-feria.js — 4 KB, 40 líneas
+## js/mundo/carpas-feria.js — 5 KB, 41 líneas
 _paño triangular A-B-cima, con la tela colgando entre los fierros, arrugas que bajan de la punta y mugre donde _
-`fePano:6` `feFaldon:14` `feMeson:20` `feCarpa:29` `feCosas:39`
+`fePano:6` `feFaldon:15` `feMeson:21` `feCarpa:30` `feCosas:40`
 
 ## js/mundo/pie-muros.js — 4 KB, 37 líneas
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
