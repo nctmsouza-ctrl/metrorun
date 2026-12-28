@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/farol-mision-vista.js — el farol de Rubén, prendido en el suelo al lado de lo que toca usar en una misión: adentro, a varios metros, el mueble se perdía entre los demás.
    Es el mismo de «El dato de Rubén», sin el cartón. Pide prestada una de las luces de la escena (LS), así que no suma ninguna. El que ya cumplió queda apagado hasta que uno se aleja.
-   No sale donde encontrar el lugar es el juego (la puerta de Raúl, los espejos de Camilo) ni donde la cosa ya alumbra (los tableros). Números en CONFIG.ahora.farol. Solo navegador. Script clásico: va después de racha-vista.js. */
+   No sale donde encontrar el lugar es el juego (la puerta de Raúl, los espejos de Camilo) ni donde la cosa ya alumbra (los tableros de los encargos). Números en CONFIG.ahora.farol. Solo navegador. Script clásico: va después de racha-vista.js. */
 "use strict";
 const FMV={L:[],t:0}; // L: {k: de qué punto, g: el farol, luz: la prestada, x, z, va}
 // los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no es el del mueble}
@@ -13,7 +13,7 @@ function farolPuntos(){
     else if(q.modo==="letras"){const M=q.muebles,m=M[M.length>>1];pon(q.id,m,{an:M.length*0.32});}
     else if(q.modo==="derrama"&&p.k.e===0)pon(q.id,q.deja);}
   const z=ZONV.p,s=zonaPasoDe(z);
-  if(s?.t==="aguanta")pon(z.m+z.paso,s);
+  if(s?.t==="aguanta")s.modo==="fusible"&&z.q?.f?pon(z.m+z.paso+"t",s.tablero):pon(z.m+z.paso,s); // sin luz, el farol pasa al tablero: está en otra sala
   else if(s?.t==="junta")s.que.forEach(q=>!z.h[q.id]&&pon(z.m+q.id,q));
   else if(s&&z.z&&z.z.e===0&&pzDe(z)){const D=PZA_.lista[z.z.id];D.lugares.forEach((q,i)=>(!z.z.v||i===z.z.l)&&pon(z.z.id+i,{...q,prop:D.prop}));}
   return L;

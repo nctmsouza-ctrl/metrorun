@@ -77,7 +77,7 @@ function pzMateriales(){
       }x.restore();}
     const t=new THREE.CanvasTexture(c);t.anisotropy=ANISO;
     MATB.PZ_VID=new THREE.MeshStandardMaterial({vertexColors:true,map:t,transparent:true,alphaTest:0.08,side:THREE.DoubleSide,roughness:0.2,metalness:0.1,envMapIntensity:1.5});}
-  vrPlaza();follajeBajo(); // suelo gastado y con agua (veredas-acabado.js) · maleza y enredaderas (follaje.js)
+  radMaterial();vrPlaza();follajeBajo(); // veredas de hormigón (veredas-radier.js) · suelo gastado y con agua (veredas-acabado.js) · maleza y enredaderas (follaje.js)
   // calcomanías: grieta · mugre · verdín que chorrea · hojarasca
   {const S=1024,c=mkCanvas(S,S),x=c.getContext("2d"),H=512;
     const grieta=(px,py,a,L,w)=>{x.lineWidth=w;x.beginPath();x.moveTo(px,py);const n=L/14|0;for(let i=0;i<n;i++){a+=r(-0.55,0.55);px+=Math.cos(a)*14;py+=Math.sin(a)*14;if(px<14||py<14||px>498||py>498)break;x.lineTo(px,py);if(w>1.6&&R()<0.2)LL.push([px,py,a+(R()<0.5?1:-1)*r(0.6,1.3),L*0.42,w*0.55]);}x.stroke();};
@@ -140,10 +140,10 @@ function pzBarra(mat,a,b,r,col,lados,r1){
   const v=[e[1]*u[2]-e[2]*u[1],e[2]*u[0]-e[0]*u[2],e[0]*u[1]-e[1]*u[0]],n=lados||4,q=r1==null?r:r1,f=(p,R_,k)=>{const A=(k+0.5)/n*6.2832,c=Math.cos(A)*R_,s=Math.sin(A)*R_;return [p[0]+u[0]*c+v[0]*s,p[1]+u[1]*c+v[1]*s,p[2]+u[2]*c+v[2]*s];};
   for(let k=0;k<n;k++)pzQ(mat,f(a,r,k),f(a,r,k+1),f(b,q,k+1),f(b,q,k),col);
 }
-// calcomanía en el suelo (celda 0 grieta, 1 mugre, 2 verdín, 3 hojarasca)
+// calcomanía en el suelo (celda 0 grieta, 1 mugre, 2 verdín). El 3 son hojas secas y van con las de foto (hojarasca.js)
 const PZ_UV=k=>{const u=(k%2)*0.5,v=k<2?0.5:0;return [u+0.004,v+0.004,u+0.496,v+0.496];};
 function pzMancha(k,x,y,z,w,d,yaw,col){
-  if(SIN_DIBUJO)return;const c=Math.cos(yaw),s=Math.sin(yaw),q=PZ_UV(k),T=(a,b)=>[x+a*c+b*s,y+0.012,z-a*s+b*c];
+  if(SIN_DIBUJO)return;if(k===3)return void hojarascaMonton(x,y,z,w,d,yaw);const c=Math.cos(yaw),s=Math.sin(yaw),q=PZ_UV(k),T=(a,b)=>[x+a*c+b*s,y+0.012,z-a*s+b*c];
   pzQ("PZ_DEC",T(-w/2,d/2),T(w/2,d/2),T(w/2,-d/2),T(-w/2,-d/2),col,[[q[0],q[1]],[q[2],q[1]],[q[2],q[3]],[q[0],q[3]]]);
 }
 // tarjeta de planta (k: celda de FOL_C): a y b son los extremos de abajo; c y d, los de arriba

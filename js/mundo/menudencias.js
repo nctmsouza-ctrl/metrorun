@@ -131,7 +131,10 @@ const MND_MONTON={
   merca9:[0.75,0.45,[["caja",1],["frasco",12],["cajita",10],["papel",2],["vidrio",1]]],
   merca10:[0.75,0.45,[["caja",1],["envase",15],["vaso",2],["cajita",5],["bolsa",1]]],
   // lugar que ocupan las cosas de utileria.js (utSuelta); no llevan montón
-  ut_bolsaph:[0.26,0.24,[]],ut_cartonph:[0.28,0.24,[]],ut_javaplas:[0.26,0.21,[]],ut_botiquin:[0.27,0.18,[]],ut_neumaticoph:[0.31,0.31,[]],ut_bidonph:[0.12,0.1,[]]
+  ut_bolsaph:[0.26,0.24,[]],ut_cartonph:[0.28,0.24,[]],ut_javaplas:[0.26,0.21,[]],ut_botiquin:[0.27,0.18,[]],ut_neumaticoph:[0.31,0.31,[]],ut_bidonph:[0.12,0.1,[]],
+  // junto a los puestos de feria (carpas-feria.js). Los montones nuevos van al final: su azar sale del lugar en esta lista
+  feria1:[0.85,0.5,[["java",3],["bolsa",1],["papel",2],["hojas",1]]],
+  feria2:[0.8,0.5,[["java",2],["caja",1],["plancha",1],["trapo",1],["papel",1]]]
 };
 // malla de un montón, armada una vez: {p,n,u,c,i}
 function mndMonton(k){
