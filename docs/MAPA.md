@@ -18,8 +18,8 @@ _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 ## js/config-zonas.js — 5 KB, 50 líneas
 _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m entre ganchos · alto: el riel · r: _
 
-## js/config-piezas.js — 23 KB, 137 líneas
-_en qué zona se instala cada una, y cómo se dice. El punto justo es su puesta (pzDonde)_
+## js/config-piezas.js — 23 KB, 139 líneas
+_lo que dejó escrito el que se la llevó, en el cartón que hay donde ya no está_
 
 ## js/config-volver.js — 21 KB, 133 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
@@ -2010,6 +2010,10 @@ _en el suelo o en alto: hay que agacharse para dejarla_
 ## js/juego/piezas-alza.js — 5 KB, 58 líneas
 _dónde está apoyado un bulto ahora: {x,y,z,g: su giro,pm}, o null si nadie lo ve apoyado_
 `PZL:5` `pzpSitio:8` `pzpAnota:17` `pzpCambia:26` `pzpSube:44` `pzpGuia:54`
+
+## js/juego/piezas-huella.js — 6 KB, 59 líneas
+_el polvo de años alrededor, el piso limpio donde estuvo y las dos rayas del arrastre_
+`pzhHuella:7` `pzhCarton:25` `pzhLado:40` `pzhArma:44` `pzhVe:54`
 
 ## js/juego/encargos-vista.js — 15 KB, 153 líneas
 _lo que llega del servidor_
