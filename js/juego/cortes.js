@@ -473,6 +473,30 @@ function coletaViste(K,g,gr,ori){
   K.sueltos.push(G[0]);K.cuelga=trajeCadenas([{q:{h,x:X,p:"head",c:1},G,p:gr.head,po:ori("head"),f:null,fo:null}],ori);
   return n=>n==="coleta0"?X[0]:n==="coleta1"?X[1]:ori(n);
 }
+// la coronilla de las melenas y las colas se veía con caras planas: las aristas largas de arriba se parten y el punto nuevo sale a la curva que piden las normales de los lados
+function corteRedondea(G,vp,N,baja){
+  const B=CONFIG.caras.coronilla,cla=Array.from(vp),nn=[],A=G.attributes,D={};for(const k in A)D[k]=Array.from(A[k].array);
+  for(let i=0;i<cla.length;i++){const k=cla[i]*3,r=Math.hypot(N[k],N[k+1],N[k+2])||1;nn.push([N[k]/r,N[k+1]/r,N[k+2]/r]);}
+  let I=Array.from(G.index.array),sig=1e6;const X=D.position,puntos=new Map();
+  for(let v=0;v<B.veces;v++){
+    const M=new Map(),medio=(a,b)=>{
+      if(a>b)[a,b]=[b,a];const c=a+"_"+b;if(M.has(c))return M.get(c);
+      const p=a*3,q=b*3,L=Math.hypot(X[p]-X[q],X[p+1]-X[q+1],X[p+2]-X[q+2]);if(L<B.arista||Math.min(X[p+1],X[q+1])+baja<B.desde){M.set(c,-1);return -1;}
+      const u=nn[a],w=nn[b],i=X.length/3,lado=cla[a]<cla[b]?cla[a]+"_"+cla[b]:cla[b]+"_"+cla[a];
+      for(const k in D){const z=A[k].itemSize;for(let e=0;e<z;e++)D[k].push(k==="skinIndex"?D[k][a*z+e]:(D[k][a*z+e]+D[k][b*z+e])/2);}
+      if(u[0]*w[0]+u[1]*w[1]+u[2]*w[2]>0.4){const m=[0,1,2].map(e=>X[i*3+e]),da=[0,1,2].reduce((t,e)=>t+(m[e]-X[p+e])*u[e],0),db=[0,1,2].reduce((t,e)=>t+(m[e]-X[q+e])*w[e],0);for(let e=0;e<3;e++)X[i*3+e]=m[e]-clamp(da,-B.tope,B.tope)*u[e]/4-clamp(db,-B.tope,B.tope)*w[e]/4;}
+      if(!puntos.has(lado))puntos.set(lado,sig++);cla.push(puntos.get(lado));const s=[0,1,2].map(e=>u[e]+w[e]),r=Math.hypot(...s)||1;nn.push(s.map(x=>x/r));M.set(c,i);return i;};
+    const J=[];
+    for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2],x=medio(a,b),y=medio(b,c),z=medio(c,a),n=(x>=0)+(y>=0)+(z>=0);
+      if(!n)J.push(a,b,c);else if(n===3)J.push(a,x,z,x,b,y,z,y,c,x,y,z);
+      else{const [p,q,r,m,o]=n===1?x>=0?[a,b,c,x]:y>=0?[b,c,a,y]:[c,a,b,z]:x<0?[a,b,c,y,z]:y<0?[b,c,a,z,x]:[c,a,b,x,y];
+        if(n===1)J.push(p,m,r,m,q,r);else J.push(p,q,m,p,m,o,o,m,r);}}
+    I=J;
+  }
+  for(let i=0;i<nn.length;i++){const k=i*3,r=Math.hypot(D.normal[k],D.normal[k+1],D.normal[k+2])||1;for(let e=0;e<3;e++)D.normal[k+e]/=r;}
+  for(const k in A)G.setAttribute(k,new THREE.BufferAttribute(new A[k].array.constructor(D[k]),A[k].itemSize,A[k].normalized));
+  G.setIndex(new THREE.BufferAttribute(new (X.length/3>65535?Uint32Array:Uint16Array)(I),1));
+}
 const CORTE_FLECO=[0.975,0.7]; // long01: a qué altura de la foto terminan las puntas, en la capa de afuera y en la de adentro
 function cortePone(g,id,Q,cascos){
   const q=corteDe(id),u=g.userData.cabeza;if(!q||!u||!CORTES[q[0]]?.n)return false;
@@ -522,7 +546,8 @@ function cortePone(g,id,Q,cascos){
     const so=(1.5-0.75*clamp(p.x*1.6,0,1))*(fuera?0.85+0.15*_ctxS(1.36,1.5,y):cola?0.55+0.45*_ctxS(1.40,1.56,y)+0.75*_ctxS(0.105,0.125,P[k+2]):0.55+0.45*_ctxS(1.40,1.56,y)),g1=cano*_ctxS(0.05,0.085,Math.abs(P[k]))*_ctxS(1.54,1.47,y);col.set([(p.x+(0.5-p.x)*g1)*so,(p.y+(0.48-p.y)*g1)*so,(p.z+(0.45-p.z)*g1)*so],i*3);
     if(co){const c=_ctxS(0.10,0.125,P[k+2])*_ctxS(COLETA[0][1]+0.005,COLETA[0][1]-0.06,y),e=_ctxS(COLETA[1][1]+0.045,COLETA[1][1]-0.05,y);si.set([hc,co[0],co[0]+1,0],i*4);sw.set([1-c,c*(1-e),c*e,0],i*4);continue;}
     const c=hp<0?0:_ctxS(0.10,0.15,P[k+2])*_ctxS(1.5,1.44,y);si.set([hc,Math.max(0,hp),0,0],i*4);sw.set([1-c,c,0,0],i*4);}
-  const G=new THREE.BufferGeometry(),B=(a,k)=>new THREE.BufferAttribute(a,k);G.setAttribute("position",B(pos,3));G.setAttribute("normal",B(nor,3));G.setAttribute("cvHebra",B(heb,3));G.setAttribute("uv",B(uv,2));G.setAttribute("color",B(col,3));G.setAttribute("skinIndex",B(si,4));G.setAttribute("skinWeight",B(sw,4));G.setIndex(B(guarda?I.filter((_,t)=>{t-=t%3;const s=guarda[vp[I[t]]]+guarda[vp[I[t+1]]]+guarda[vp[I[t+2]]];return guarda===fuera?s<3:!s;}):I,1));G.computeBoundingSphere();g.userData.corte={g:G,n:q[0]};
+  const G=new THREE.BufferGeometry(),B=(a,k)=>new THREE.BufferAttribute(a,k);G.setAttribute("position",B(pos,3));G.setAttribute("normal",B(nor,3));G.setAttribute("cvHebra",B(heb,3));G.setAttribute("uv",B(uv,2));G.setAttribute("color",B(col,3));G.setAttribute("skinIndex",B(si,4));G.setAttribute("skinWeight",B(sw,4));G.setIndex(B(guarda?I.filter((_,t)=>{t-=t%3;const s=guarda[vp[I[t]]]+guarda[vp[I[t+1]]]+guarda[vp[I[t+2]]];return guarda===fuera?s<3:!s;}):I,1));const base=fuera&&{attributes:{...G.attributes},index:G.index};if(cola||fuera)corteRedondea(G,vp,N,baja);G.computeBoundingSphere();g.userData.corte={g:G,n:q[0],...(base&&{base})}; // base: la malla sin partir, donde nacen las hebras del borde (flequilloPelos)
+ 
   const V=[];for(let i=0;i<nv;i++)V.push({p:new THREE.Vector3(pos[i*3],pos[i*3+1],pos[i*3+2])});const tr=[];for(let t=0;t<C.tup*3;t+=3)tr.push([V[I[t]],V[I[t+1]],V[I[t+2]]]);cabezaRaices(g,tr);
   {const f=g.attributes.cvFoto,c=g.attributes.cvCara.array;for(let i=0;i<D.nv;i++){const j=(u.desde+i)*4;if(!D.tipo[i]&&(c[j+1]>1.565||c[j+2]<0&&c[j+1]>1.45&&Math.abs(c[j])<0.066))f.setZ(u.desde+i,0);}} // el cuero cabelludo va del color del pelo, por si asoma entre las láminas
   /* el casco macizo queda solo en las versiones livianas */
