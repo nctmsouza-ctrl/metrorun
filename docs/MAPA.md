@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 202 KB, 1711 líneas
+## js/config.js — 203 KB, 1711 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -608,9 +608,9 @@ _antes de armar: hasta dónde llegaba cada lote. Después se le pasa a fondoPint
 _casi rectangular por un lado y mordida por otro; el canto cae a plomo, con dientes, sin bisel parejo_
 `gasMalla:7` `gasCascote:17` `gasCascajo:26` `gasToldo:31` `gasLona:43` `gasQuiosco:55` `gasMoho:75` `GAS_POSTE:79` `gasPoste:80`
 
-## js/mundo/carpas-feria.js — 7 KB, 59 líneas
+## js/mundo/carpas-feria.js — 7 KB, 54 líneas
 _mugre de la lona, de 0 a 1: chorreras que bajan de la punta, y barro y verdín donde se junta el agua, cerca de_
-`fePano:9` `feFaldon:18` `feMeson:24` `feCarpa:33` `feCuadro:43` `feSombrilla:49` `feCosas:58`
+`fePano:10` `feFaldon:19` `feMeson:25` `feCarpa:34` `feSombrilla:44` `feCosas:53`
 
 ## js/mundo/pie-muros.js — 4 KB, 37 líneas
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
@@ -927,9 +927,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 45 KB, 461 líneas
+## js/juego/personajes-agarre.js — 47 KB, 473 líneas
 _giro de la mano derecha respecto del cañón, en las armas con gatillo_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:62` `_dentro:83` `_saca:91` `_brazoIK:103` `_cruza:152` `_brazoPone:155` `_hombro:157` `agarreManos:169` `_recargaMano:226` `_apoyoIzq:234` `_porte:242` `poseArmaIK:243` `_brazosRetazos:301` `_brazosGeo:307` `_brazosAngosta:321` `_fpMarco:335` `_hombroIzqFP:349` `agarreFP:355` `agarreMide:406` `dedosPrepara:430` `_dedos:454`
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:62` `_dentro:83` `_saca:91` `_brazoIK:103` `_cruza:152` `_brazoPone:155` `_hombro:157` `agarreManos:169` `_recargaMano:226` `_apoyoIzq:234` `_porte:242` `poseArmaIK:243` `_brazosRetazos:301` `_brazosGeo:307` `_brazosAngosta:321` `_brazosHolgura:334` `_fpMarco:347` `_hombroIzqFP:361` `agarreFP:367` `agarreMide:418` `dedosPrepara:442` `_dedos:466`
 
 ## js/juego/personajes-deltoides.js — 5 KB, 49 líneas
 _el hueso de ayuda de un brazo (K.armL o K.armR)_
