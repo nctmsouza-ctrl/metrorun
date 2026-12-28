@@ -4,9 +4,23 @@
      armar los programas  en paralelo y solo los de lo que llega (prepara), no los de toda la ciudad
    Lo que se prepara no se dibuja hasta que esté: quien llama espera la promesa. Script clásico: va después de render.js. */
 "use strict";
-const PREP={tx:[],n:0,reloj:0,W:null,pide:{},id:0,mundo:0,post:false}; // tx: texturas por subir · W: los hilos · mundo: 0 sin empezar, 1 preparando, 2 listo · post: ya están los programas del postproceso
+const PREP={tx:[],n:0,reloj:0,W:null,pide:{},id:0,mundo:0,post:false,turno:[],enTurno:false}; // tx: texturas por subir · W: los hilos · mundo: 0 sin empezar, 1 preparando, 2 listo · post: ya están los programas del postproceso
 let paused=false,started=false; // en pausa · ya se entró a jugar. Van aquí, y no con el menú: hay mallas que terminan de cargar antes que el resto de los archivos, y preguntan por esto
 const espera_=ms=>new Promise(f=>setTimeout(f,ms));
+
+/* ---- trabajo pesado por pedazos ---- */
+// Se cumple cuando le toca seguir a quien la espera. Hay un solo turno para todos: con setTimeout de 0, los pasos de tres personas a la vez caían en el mismo cuadro y sumaban más de 1 s.
+// En cada cuadro caben los pedazos que quepan en CONFIG.mundo.turnoMs; en negro o con la pestaña escondida, más
+const turno_=()=>new Promise(f=>{PREP.turno.push(f);if(PREP.turno.length===1&&!PREP.enTurno)turnoSigue();});
+async function turnoSigue(){
+  PREP.enTurno=true;const T=CONFIG.mundo.turnoMs;
+  while(PREP.turno.length){
+    await new Promise(f=>{let r=0;const c=setTimeout(()=>{cancelAnimationFrame(r);f();},document.hidden||SIN_DIBUJO?0:100);r=requestAnimationFrame(()=>{clearTimeout(c);f();});});
+    const t=performance.now(),ms=document.hidden||SIN_DIBUJO?200:!started||introEspera()||PUERTA.entra?T[1]:T[0];
+    do{PREP.turno.shift()();await null;}while(PREP.turno.length&&performance.now()-t<ms); // el que recibió el turno corre aquí, antes de seguir
+  }
+  PREP.enTurno=false;
+}
 
 /* ---- mallas ---- */
 const GLB_LISTO={}; // por nombre: el modelo ya abierto, hasta que glbGeometry lo tome
