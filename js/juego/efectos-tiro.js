@@ -6,7 +6,7 @@ const FXT = (function () {
   if (SIN_DIBUJO) return { tiro() {}, chispa() {}, humo() {}, upd() {}, alumbra() {}, relampago() {} };
   // llamarada: dos planos cruzados a lo largo del cañón
   const gl = new THREE.PlaneGeometry(0.34, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.42), gl2 = gl.clone().rotateZ(Math.PI / 2);
-  const mLl = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffd9a0, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const mLl = new THREE.MeshBasicMaterial({ map: TX_LLAMA, color: 0xff9a48, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
   const llama = new THREE.Group(); llama.add(new THREE.Mesh(gl, mLl), new THREE.Mesh(gl2, mLl));
   const lados = [-1, 1].map(l => { const m = new THREE.Mesh(gl, mLl); m.rotation.y = l * 1.25; m.scale.set(0.55, 1, 0.42); llama.add(m); return m; }); // los gases que salen por los costados: freno de boca, o el tambor del revólver
   llama.visible = false; scene.add(llama); let llamaT = 0, llamaD = 1, brillo = 1;
@@ -35,7 +35,7 @@ const FXT = (function () {
     const c = CAL[a.mun]; if (!c) return;
     const f = fogonDe(id), A = mio ? AR.ap : 0, q = CONFIG.fogonazo.apuntando, k = f.tam * 1.5 * (a.sordo ? 0.3 : 1) * lerp(1, q.tam, A);
     llama.position.set(bx, by, bz); llama.lookAt(bx + d[0], by + d[1], bz + d[2]); llama.rotateZ(Math.random() * 3.1416);
-    llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), 1.5 * f.largo * (a.sordo ? 0.3 : 1) * (0.8 + Math.random() * 0.4)); for (const m of lados) m.visible = !!f.lados; mLl.opacity = brillo = (f.brillo || 1) * 0.8 * lerp(1, q.brillo, A); llama.visible = true; llamaT = llamaD = f.dura; fuerzaL = k * lerp(1, q.luz, A); luzP.set(bx + d[0] * q.lejos, by + d[1] * q.lejos, bz + d[2] * q.lejos); // un poco adelante del cañón: pegada a la boca quemaba de blanco la mira del arma
+    llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), 1.5 * f.largo * (a.sordo ? 0.3 : 1) * (0.8 + Math.random() * 0.4)); for (const m of lados) m.visible = !!f.lados; mLl.opacity = brillo = (f.brillo || 1) * 0.62 * lerp(1, q.brillo, A); llama.visible = true; llamaT = llamaD = f.dura; fuerzaL = k * lerp(1, q.luz, A); luzP.set(bx + d[0] * q.lejos, by + d[1] * q.lejos, bz + d[2] * q.lejos); // un poco adelante del cañón: pegada a la boca quemaba de blanco la mira del arma
     pDirty = true;
     humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k, mio ? f.humo : 1); if (f.humo > 0.5) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8, mio ? f.humo : 1);
     if (!c[0]) return;
