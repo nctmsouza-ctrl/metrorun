@@ -345,6 +345,8 @@ const CONFIG = {
     bolsillo: [3, 2],         // casillas de la esquina de abajo a la derecha: lo que está entero ahí es lo único que se conserva al morir
     chalecoSobra: 6,          // chatarra que queda por cada chaleco de más en una mochila guardada cuando había dos tipos
     bandeja: 6,               // casillas de ancho de lo que se abre al lado (mueble, bulto o alijo)
+    corre: 6,                 // filas por segundo que se corre esa parte al arrastrar algo cerca de su borde
+    avisoMs: 2600,            // cuánto dura el aviso de por qué no se pudo, si nadie hace nada
     // lo que solo sirve en PM-01: vale = XP al guardarlo en el alijo. Cuáles pide cada mejora: "mochilas" aquí y "alijoCuesta" en base
     valor: {
       conservas: { nombre: "Caja de conservas", peso: 5, vale: 45 },

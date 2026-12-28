@@ -76,9 +76,13 @@ CONFIG.volver={
         racha:["% al hilo. Esa mochila trae suerte, no la lavís.","¡% seguidas! Ya, la próxima me traís un motor."]}
     }
   },
-  // lo guardado en el alijo, a la vista del que llega (recibe-vista.js). [mueble, x, cuántas cosas de esas lo hacen aparecer, cuáles]; "balas": cualquier munición
+  // el alijo: casilleros al medio y una repisa de fierro a cada lado (metro-zonas.js), y lo guardado puesto encima, a la vista del que llega (recibe-vista.js)
   reservas:{y:-6.82,z:-70.12,lejos:14, // m a los que se cambia sin que se note
-    hay:[["remedios",56.3,2,["venda","medkit","antidoto","antibiot"]],["viveres",55.1,1,["conservas","energy","abrigo"]],["electronica",53.9,4,["circuit","portatil","disco","radiomil"]],["municiones",52.6,20,["balas"]],["cajon",51.3,10,["scrap","polvora","herram","rota"]]]},
+    usa:[53.15,-70.9,3.3],                                // x, z y a cuántos m se abre
+    casilleros:{x:53.15,z:-70.02,talla:0.95},
+    repisas:[[50.08,51.62,[0.1,0.86]],[54.68,57.02,[0.1,1.66]]], // [x0, x1, a qué altura va cada tabla]
+    // [mueble, x, cuántas cosas de esas lo hacen aparecer, cuáles, altura, tamaño]; "balas": cualquier munición
+    hay:[["remedios",56.52,2,["venda","medkit","antidoto","antibiot"],0.1,1],["viveres",55.6,1,["conservas","energy","abrigo"],0.1,1],["electronica",55.6,4,["circuit","portatil","disco","radiomil"],1.66,0.8],["municiones",50.77,20,["balas"],0.86,1],["cajon",50.85,10,["scrap","polvora","herram","rota"],0.1,0.93]]},
   pizarra:{x:49.3,y:-6.85,z:-53.05,giro:Math.PI}, // en PM-01, al lado del tablero de misiones
   dato:{
     xp:60, avisa:50,            // para toda la sala, al encontrarlo · s afuera antes de que Rubén lo diga
