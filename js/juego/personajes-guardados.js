@@ -13,13 +13,13 @@ function pjLimpio(q){
   return trajesMigra({id:typeof q.id==="string"&&/^[a-z0-9]{6,24}$/.test(q.id)?q.id:pjId(),nombre:nombreLimpio(q.nombre),voc:vocInfo(q.voc).id,lvl:clamp(q.lvl|0,1,CJ_.nivelMax),xp:num(q.xp,1e6),kills:num(q.kills,1e9),
     traje:[1,2,3,4].includes(q.traje)?q.traje:null,tonos:tonosLimpio(q.tonos),sal:salLimpia(q.sal),vez:num(q.vez,Date.now()),mia:q.mia===true,
     bag:b&&Array.isArray(b.stock)?{...b,stock:pares(b.stock),cargadas:pares(b.cargadas),ranuras:b.ranuras&&typeof b.ranuras==="object"?b.ranuras:null,piezas:Array.isArray(b.piezas)?b.piezas:[]}:null,
-    aire:a&&cart(a.cartucho)&&Array.isArray(a.repuestos)?{...a,repuestos:a.repuestos.filter(cart)}:null,inf:infeccionGuardada(q.inf)?q.inf:null,arm:q.arm&&typeof q.arm==="object"?q.arm:null,sexo:q.sexo,base:q.base,trajes:q.trajes});
+    aire:a&&cart(a.cartucho)&&Array.isArray(a.repuestos)?{...a,repuestos:a.repuestos.filter(cart)}:null,inf:infeccionGuardada(q.inf)?q.inf:null,arm:q.arm&&typeof q.arm==="object"?q.arm:null,sexo:q.sexo,base:q.base,trajes:q.trajes,cha:chaLimpia(q.cha)});
 }
 const pjId=()=>Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
 function pjLee(){try{const d=JSON.parse(localStorage.getItem(PJ.key)||"null");if(d&&Array.isArray(d.lista))return{actual:d.actual,lista:d.lista.map(pjLimpio).filter(Boolean)};}catch(e){}return{actual:null,lista:[]};}
 function pjEscribe(d){try{localStorage.setItem(PJ.key,JSON.stringify({v:1,...d}));return true;}catch(e){return false;}}
 const pjActual=()=>{const d=pjLee();return d.lista.find(q=>q.id===d.actual)||null;};
-const pjProg=q=>({lvl:q.lvl,xp:q.xp,kills:q.kills,voc:q.voc,nombre:q.nombre,traje:q.traje,tonos:q.tonos,sal:salLimpia(q.sal),sexo:q.sexo,base:q.base,trajes:trajesLimpio(q.trajes)});
+const pjProg=q=>({lvl:q.lvl,xp:q.xp,kills:q.kills,voc:q.voc,nombre:q.nombre,traje:q.traje,tonos:q.tonos,sal:salLimpia(q.sal),sexo:q.sexo,base:q.base,trajes:trajesLimpio(q.trajes),cha:chaLimpia(q.cha)});
 const pjOficio=q=>vocNombre(q.voc,figuraOtro(q.voc,q.sexo)),pjNombre=q=>q.nombre||pjOficio(q);
 // pone al personaje q en su lugar de la lista (o al final) y lo deja como el actual
 function pjPone(q){const d=pjLee(),i=d.lista.findIndex(p=>p.id===q.id);if(i<0)d.lista.push(q);else d.lista[i]=q;d.actual=q.id;return pjEscribe(d);}

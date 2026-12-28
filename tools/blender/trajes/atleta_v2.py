@@ -72,9 +72,14 @@ def kinesio(side, col):
     f = parche(t, (x, 0, 0.425), (0, 1, 0), 0.09, 0.022, grosor=0.0024, sep=0.002, n=6, m=2); pieza(f, col, "kn" + b, "lona", liso=True, prio=0.9)
 
 
+def afuera(bn, z, dz=0.03):
+    """hasta dónde llega el brazo hacia el costado a la altura z: es más angosto de lado que de frente, y el radio de eje() dejaba las cosas en el aire"""
+    return float(np.percentile(np.abs(e.P[(e.dom == bn) & (np.abs(e.P[:, 2] - z) < dz), 0]), 97))
+
+
 def brazalete(side, col):
     """banda de brazo con el aparato de ritmo: caja chica con pantalla apagada y botón"""
-    bn = "sh" + lado(side); z = 1.075; x, y, r = eje(bn, z, 0.03); cinta(bn, z, col, ancho=0.05, mat="lona", grosor=0.003); xo = x + side * (r + 0.011)
+    bn = "sh" + lado(side); z = 1.075; x, y, r = eje(bn, z, 0.03); cinta(bn, z, col, ancho=0.05, mat="lona", grosor=0.003); xo = side * (afuera(bn, z) + 0.009)
     box((xo, y, z), (0.014, 0.05, 0.072), "#1b1c1f", bn, bev=0.005, mat="polimero", prio=1.2); box((xo + side * 0.0065, y, z + 0.004), (0.003, 0.038, 0.048), "#31404a", bn, bev=0.001, mat="plastico")
     sph((xo + side * 0.006, y, z - 0.027), (0.004, 0.004, 0.004), e.A, bn, seg=6, mat="polimero")
 
@@ -247,7 +252,7 @@ def rompefilas():
             pieza(F(8).cil(p - d * 0.004, p + d * 0.01, 0.014), "#6f757c", "sh" + b, "chapa"); pieza(F().torno([(0.0095, 0.0), (0.006, 0.02), (0, 0.05)], c=tuple(p + d * 0.008), n=7, rot=q), "#b9bcc0", "sh" + b, "cromo", liso=True)
         cinta("sh" + b, 1.085, ancho=0.026, mat="cuero", hebilla=0.35 * sd)
         faldon(sd, STEEL, "chapa", "#d8d4c6" if sd > 0 else None)
-    p = pt(96, 0.0, 0.03); plate((p.x, p.y + 0.012, p.z - 0.02), "shL", "#d9b23a", rot=(RAD(8), 0, RAD(8)))   # patente que cuelga del neumático izquierdo... (queda por delante)
+    plate((-afuera("shL", 1.02, 0.04) - 0.006, eje("shL", 1.02)[1], 1.022), "shL", "#d9b23a", rot=(0, RAD(90), RAD(90))); cinta("shL", 1.022, ancho=0.022, mat="cuero")   # patente amarrada al brazo izquierdo: colgada del neumático quedaba en el aire al correr
     # torso
     def franja(p, nrm):   # brochazo naranja en diagonal sobre el acero
         s = p.x * 0.75 + (p.z - 1.17) * 0.66; return (*hexc(A), "pintura") if 0.012 < s < 0.05 and nz(p * 40) > -0.35 else hexc(STEEL)

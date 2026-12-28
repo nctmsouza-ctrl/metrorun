@@ -329,6 +329,20 @@ function lentesArma(g,f,u,X,T,mas,n0){
     tubo([h,[h[0]+v*0.004,h[1]+0.0005,h[2]+0.0005]],t*1.25); // la bisagra
     tubo(cur([[h[0]+v*0.003,h[1],h[2]+0.001],[lerp(h[0],co[0],0.75),lerp(h[1],co[1],0.4),lerp(h[2],co[2],0.45)],[co[0]+v*0.001,lerp(h[1],or[1],0.45),co[2]+0.006],[lerp(co[0],or[0],0.6),lerp(h[1],or[1],0.75),lerp(co[2],or[2],0.55)],[or[0],or[1],or[2]],[or[0]-v*0.002,or[1]-0.007,or[2]+0.011],[or[0]-v*0.005,or[1]-0.021,or[2]+0.016]],18),q=>t*(0.8+0.25*q));}
   const a=Z(aro(0,0.42,dy)),b=Z(aro(1,3.1416-0.42,dy)),m=[(a[0]+b[0])/2,(a[1]+b[1])/2+0.0045,(a[2]+b[2])/2-0.0035];tubo(cur([a,[lerp(a[0],m[0],0.55),m[1]-0.0008,m[2]+0.0012],m,[lerp(b[0],m[0],0.55),m[1]-0.0008,m[2]+0.0012],b],10),t*0.95);
+  lentesVidrio(g,[0,1].map(s=>[f.c[s][0],f.c[s][1]+dy,f.c[s][2]-dz]),r-t*0.5);
+}
+// el cristal: un casquete apenas curvo dentro de cada aro. Va en su propia malla (peloViste lo cuelga) para no mezclar transparencias con la ropa
+function lentesVidrio(g,ce,r){
+  const pos=[],nor=[],si=[],sw=[],ix=[],hu=g.userData.huesos.indexOf("head"),N=28,R=0.09;
+  for(const c of ce){const i0=pos.length/3;for(let a=0;a<=3;a++)for(let k=0;k<(a?N:1);k++){const w=k/N*6.28319,q=r*a/3,x=Math.cos(w)*q,y=Math.sin(w)*q,z=R-Math.sqrt(R*R-q*q)-r*r/2/R;
+      pos.push(c[0]+x,c[1]+y,c[2]+z);nor.push(x/R,y/R,-Math.sqrt(1-q*q/R/R));si.push(hu,0,0,0);sw.push(1,0,0,0);}
+    const v=(a,k)=>a?i0+1+(a-1)*N+k%N:i0;for(let k=0;k<N;k++){ix.push(i0,v(1,k+1),v(1,k));for(let a=1;a<3;a++)ix.push(v(a,k),v(a,k+1),v(a+1,k+1),v(a,k),v(a+1,k+1),v(a+1,k));}}
+  const G=g.userData.lentes=new THREE.BufferGeometry();for(const [n,L,z] of [["position",pos,3],["normal",nor,3],["skinWeight",sw,4]])G.setAttribute(n,new THREE.Float32BufferAttribute(L,z));G.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(si,4));G.setIndex(ix);
+}
+// deja ver el ojo casi entero y suma solo el reflejo: por eso no usa la transparencia común, que también lo apagaría
+function lentesMat(){
+  return lentesMat.m||(lentesMat.m=new THREE.MeshStandardMaterial({color:0x000000,roughness:0.06,metalness:0,envMapIntensity:CONFIG.caras.lentes.reflejo,opacity:CONFIG.caras.lentes.tinte,transparent:true,depthWrite:false,
+    blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor}));
 }
 /* gorros, jockeys, cascos y pañuelos venían con pocos triángulos: el contorno se veía a pedazos y las abolladuras quedaban en punta. Se alisa la copa y cada triángulo se parte siguiendo
    la curva de sus normales (PN). Los puntos nuevos van al final de la malla: las versiones livianas siguen usando los de antes */

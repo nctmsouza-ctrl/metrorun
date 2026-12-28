@@ -37,7 +37,7 @@ const VESTIDOR=(()=>{
   }
   function instala(){
     const e=escenas.get("metro-pm01");
-    e.interactables.push({x:V.x-.9,y:V.y+.3,z:V.z+V.paso*(V.orden.length-1)/2,r:V.r+.6,height:2.4,propia:true,txt:"VESTIDOR · CAMBIARTE DE TRAJE",si:()=>trajeHay(prog.voc)&&!red.duelo&&st.x>V.x-V.r,fn:()=>OFICIO.abrir(V.orden[clamp(Math.round((st.z-V.z)/V.paso),0,V.orden.length-1)])});
+    e.interactables.push({x:V.x-.9,y:V.y+.3,z:V.z+V.paso*(V.orden.length-1)/2,r:V.r+.6,height:2.4,propia:true,get txt(){return esSobreviviente(prog.voc)?"VESTIDOR · BUSCAR TU TRAJE":"VESTIDOR · CAMBIARTE DE TRAJE";},si:()=>(trajeHay(prog.voc)||esSobreviviente(prog.voc)&&(!recAhi()||INT.p.lleg===INT_LL.traje))&&!red.duelo&&st.x>V.x-V.r,fn:()=>OFICIO.abrir(V.orden[clamp(Math.round((st.z-V.z)/V.paso),0,V.orden.length-1)])});
     raiz=new THREE.Group();raiz.name="vestidor";e.scene.add(raiz);
     V.orden.forEach((v,i)=>{const g=new THREE.Group();g.position.set(V.x,V.y,V.z+V.paso*i);g.rotation.y=Math.PI/2;percha(g,V.alto);raiz.add(g);L.set(v,{c:0,g,ropa:[]});});
   }
