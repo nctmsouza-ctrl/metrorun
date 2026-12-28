@@ -8,7 +8,7 @@ const VROT_L=0.5,VROT_K=(i,j)=>(i+4000)*8192+j+4000;
 function vrotAnota(P,col){const y=P[0][1];if(P.some(p=>Math.abs(p[1]-y)>0.005))return;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of P){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[2]);d=Math.max(d,p[2]);}
   const q={P:P.map(p=>[p[0],p[2]]),y,col};for(let i=Math.floor(a/8);i<=Math.floor(b/8);i++)for(let j=Math.floor(c/8);j<=Math.floor(d/8);j++){const k=VROT_K(i,j);let l=VROT.G.get(k);if(!l)VROT.G.set(k,l=[]);l.push(q);}}
 // hormigón corrido puesto encima de los pastelones: ahí no hay nada que levantar
-function vrotCubre(P){if(SIN_DIBUJO||!VROT.anota)return;const X=P.map(p=>p[0]),Z=P.map(p=>p[2]),q={P:P.map(p=>[p[0],p[2]]),y:P[0][1]};for(let i=Math.floor(Math.min(...X)/8);i<=Math.floor(Math.max(...X)/8);i++)for(let j=Math.floor(Math.min(...Z)/8);j<=Math.floor(Math.max(...Z)/8);j++){const k=VROT_K(i,j);let l=VROT.T.get(k);if(!l)VROT.T.set(k,l=[]);l.push(q);}}
+function vrotCubre(P,col){if(SIN_DIBUJO||!VROT.anota)return;const X=P.map(p=>p[0]),Z=P.map(p=>p[2]),q={P:P.map(p=>[p[0],p[2]]),y:P[0][1],col};for(let i=Math.floor(Math.min(...X)/8);i<=Math.floor(Math.max(...X)/8);i++)for(let j=Math.floor(Math.min(...Z)/8);j<=Math.floor(Math.max(...Z)/8);j++){const k=VROT_K(i,j);let l=VROT.T.get(k);if(!l)VROT.T.set(k,l=[]);l.push(q);}}
 const vrotBajo=(x,z,y)=>{const l=VROT.T.get(VROT_K(Math.floor(x/8),Math.floor(z/8)));return !!l&&l.some(q=>q.y>y-0.004&&q.y<y+0.3&&pzDentro(q.P,x,z));};
 // alto del piso duro en el punto, o null si ahí no hay baldosa ni hormigón
 function vrotPiso(x,z){const l=VROT.T.get(VROT_K(Math.floor(x/8),Math.floor(z/8))),b=vrotEn(x,z);let y=b?b.y:null;if(l)for(const q of l)if((y===null||q.y>y)&&q.y<0.4&&pzDentro(q.P,x,z))y=q.y;return y;}
@@ -47,5 +47,5 @@ function veredasRotas(){
           const e=0.245,h=p.y+0.005,S=pzCol(dimc(0x5a4836,r(0.7,1)));pzPiso("VR_TIE",[[p.x-e,p.z+e],[p.x+e,p.z+e],[p.x+e,p.z-e],[p.x-e,p.z-e]],h,S);pzMancha(1,p.x-0.08,h,p.z-0.08,0.75,0.75,0,0x0e0c0a);for(let c=0;c<3;c++){const w=r(0.015,0.05);debrisChunk(R,p.x+r(-0.2,0.2),h-0.004,p.z+r(-0.2,0.2),w,w,w*0.7,dimc(0x8d8a80,r(0.5,0.95)),{k:5});}return;}const f=r(0.03,0.13);vrotLosa(p,r(0,0.018),Math.cos(eje)*f*(R()<0.75?1:-1),Math.sin(eje)*f*(R()<0.75?1:-1),r(-0.04,0.04),r(0.72,1.05));});if(R()<0.5)i+=R()<0.5?1:-1;else j+=R()<0.5?1:-1;}
       if(ult){const p={...ult,x:ult.x+r(-0.9,0.9),z:ult.z+r(-0.9,0.9)};if(vrotLibre(Math.floor(p.x/VROT_L),Math.floor(p.z/VROT_L))&&!ARB.L.some(a=>Math.abs(a.x-p.x)<C.taza+0.4&&Math.abs(a.z-p.z)<C.taza+0.4)){const yw=R()*3;pzMancha(1,p.x,p.y+0.003,p.z,0.8,0.8,yw,0x14110d);vrotLosa(p,0.055,r(-0.05,0.05),0,yw,r(0.8,1),R()<0.45,true);}
         for(let k=0;k<3;k++){const w=r(0.02,0.065);debrisChunk(R,ult.x+r(-0.7,0.7),ult.y-0.003,ult.z+r(-0.7,0.7),w,w*0.8,w*0.7,dimc(0x8d8a80,r(0.6,1.05)),{k:5});}}}}
-  VROT.G.clear();VROT.T.clear();
+  veredasQuebradas();VROT.G.clear();VROT.T.clear();
 }

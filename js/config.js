@@ -89,6 +89,13 @@ const CONFIG = {
   },
 
   /* ---- La carrera propia, por vocación (solo dibujo). Qué es cada número, en la atleta ---- */
+  muro: { // tocar una pared en el aire y saltar desde ella (personajes-muro.js). Solo dibujo
+    radio: 0.26, aparta: 0.34, // m del centro del jugador a la pared (fisica.js), y lo que el dibujo se separa más para que quepan las piernas
+    pies: [-0.32, -0.6], separa: 0.1, sube: 0.2, ritmo: 9, // m bajo la cadera: el pie de apoyo alto y el bajo · m a cada lado · m que sube el pie que se acomoda, y qué tan seguido (rad/s)
+    choca: 0.2, dura: 0.16, // m que se recogen las piernas al chocar, y en cuántos s
+    tronco: [-0.05, -0.12, 0.3], palma: [0.2, 0.2, 0.05], // rad: espalda, pecho y cara · m de la mano al lado del hombro, sobre él, y de la muñeca a la pared
+    gira: 13, empuja: [0.95, 0.76], dobla: 0.2, echa: 0.12 // al saltar: rad/s con que se da vuelta · rad de los muslos (izquierda y derecha) y de las rodillas, casi estiradas contra el muro · rad que el tronco se lanza lejos del muro
+  },
   quiebre: { // doblar en seco corriendo y el quiebre de la atleta (personajes-quiebre.js). Solo dibujo
     yaPisa: 0.7, apura: 50, // rad de fase: si el pie de afuera recién pisó, sirve ese · rad/s con que se adelanta el paso para pisar con él
     // dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto se abre la pierna de afuera, doblando y en el pisotón · cruza, recoge, rodilla: la de adentro · tronco: hacia adelante · mira: el pecho hacia donde dobla · ladea: en el pisotón · tope: lo más que se ladea la cadera · m: baja, y hondo: lo más que baja en total; frena: y cuánto más al devolverse
@@ -1641,6 +1648,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     fondo:{boca:0.45,queda:0.55,cae:1.1,largo:6.5,cielo:0.25,merca:0.8}, // locales vistos desde la vereda (interior-fondo.js): boca, cuánta luz de más le entra al borde de la calle; merca, montones de mercadería botada por metro de frente; cuánta luz queda al fondo, qué tan pronto cae, en cuántos metros, y cuánto más oscuro es el cielo
     vidrioRoto: false, // grietas finas y rectas en las ventanas rotas (vidrio-roto.js). Apagado hasta pasar la cinemática en el PC con ?vidrio
     radier: false, // veredas de hormigón gastadas (veredas-radier.js). Apagado hasta pasar la cinemática en el PC con ?radier
+    veredasQuebradas:{cada:45,tono:1}, // hormigón corrido partido y levantado (veredas-quebradas.js): m² de vereda por quiebre, y claridad de los pedazos
     veredasRotas:{arboles:0.8,alto:0.07,cada:42,taza:1.12}, // pastelones levantados (veredas-rotas.js): parte de los árboles que los empujan con sus raíces, m que suben junto al tronco, m² de vereda por cada grupo que cedió, y medio lado de la taza del árbol, que queda despejada
     pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza
     remates:{falta:0.06}, // tapas de muro y zócalos: parte de las piezas que se perdió

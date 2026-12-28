@@ -57,6 +57,7 @@ function quiebreSuelo(s,K){
 function quiebreGira(s,hv,dt,K){
   const q=quiNuevo(K),M=QUI_.media,der=s.skidT>0&&s.onGround&&!s.sliding&&!s.inmovil;
   if(K===CUERPO&&FPC.on){q.off=q.der=q.tras=0;q.sal=false;return 0;}
+  const mu=muroGira(s,dt,K,q);if(mu!==null)return mu; // personajes-muro.js
   if(!s.onGround&&(s.jt===2||s.jt===3)&&!(s.flipT>0)&&s.trepa==null&&!s.sliding&&!s.inmovil&&!s.wallTouch&&hv>2){ // saltando de lado: antes de caer ya se va dando vuelta hacia donde va a seguir corriendo
     const L=QUI_.lado;if(s.aimT>0){q.off*=Math.exp(-12*dt);q.sal=false;return q.off;}
     const d=giroCorto(Math.atan2(-s.vx,-s.vz)-s.face)*L.gira*suave(clamp((saltaU(s)-L.desde)/(1-L.desde),0,1)),m=M.rapido*dt;q.off+=clamp(d-q.off,-m,m);q.vis=s.face+q.off;q.sal=true;return q.off;
