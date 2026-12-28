@@ -129,9 +129,9 @@ _el material que marca: respeta por dónde se ve la pieza y cuánto la empuja su
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
 `CAPA_SOMBRA:5` `SOMBRAS:6` `sombrasFijas:8` `LEJOS:15` `sombraLejosCalidad:16` `sombraLejosToca:17` `sombraNoLlega:21` `sombraFuera:26` `sombra:35`
 
-## js/core/preparar.js — 13 KB, 135 líneas
+## js/core/preparar.js — 14 KB, 139 líneas
 _Se cumple cuando le toca seguir a quien la espera. Hay un solo turno para todos: con setTimeout de 0, los paso_
-`PREP:7` `turnoSigue:15` `GLB_LISTO:26` `prepHilos:27` `fotoCopia:44` `fotoChica:46` `glbAdelanta:48` `fotoAbre:55` `texturaSube:62` `prepReloj:64` `texturaPone:66` `prepPaso:69` `programasQuedan:78` `conJugador:80` `PREP_MAPAS:85` `compila:88` `compilaTramos:96` `prepMalla:109` `prepara:111` `postProgramas:118` `mundoListo:124`
+`PREP:7` `turnoSigue:15` `GLB_LISTO:26` `prepHilos:27` `fotoCopia:44` `fotoChica:46` `glbAdelanta:48` `fotoAbre:55` `texturaSube:62` `prepReloj:64` `texturaPone:66` `prepPaso:69` `programasQuedan:78` `conJugador:80` `PREP_MAPAS:85` `compila:88` `progCupo:97` `compilaTramos:99` `prepMalla:113` `prepara:115` `postProgramas:122` `mundoListo:128`
 
 ## js/core/duerme.js — 3 KB, 33 líneas
 _cambia todas las imágenes de d por las de otro lado (0: completas)_

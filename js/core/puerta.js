@@ -33,7 +33,7 @@ const puertaSin=S=>{let q=PUERTA.sin.get(S);if(!q)PUERTA.sin.set(S,q=Object.crea
 // una vez por cuadro (prepPaso): manda a armar lo que llegó. Pedirlo también cuesta, así que va de a pocos
 function puertaPaso(ms){
   const t0=performance.now();
-  while(PUERTA.cola.length){
+  while(PUERTA.cola.length&&progFila()<CONFIG.mundo.programas.enFila){ // el resto, cuando la tarjeta termine los que tiene
     const {S,som}=PUERTA.cola[0],L=[];while(L.length<6&&PUERTA.cola[0]?.S===S&&PUERTA.cola[0].som===som)L.push(PUERTA.cola.shift());
     const grupo={traverse:f=>L.forEach(q=>f(q.o)),traverseVisible(){}},fin=()=>{PUERTA.n--;for(const q of L){puertaPone(PUERTA.ya,q.m,q.k);PUERTA.va.get(q.m)?.delete(q.k);}if(som)SOMBRAS.clave=LEJOS.clave="";}; // la sombra guardada se hizo sin ellas
     PUERTA.n++;Promise.race([conJugador(S,()=>compila(grupo,som?puertaSin(S):S)),espera_(15000)]).then(fin,e=>{console.warn("puerta: "+e.message);fin();});

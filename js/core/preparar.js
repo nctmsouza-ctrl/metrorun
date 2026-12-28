@@ -92,19 +92,23 @@ function compila(o,S=null,aparte=false){
     L=L.filter(p=>{if(!p.program)return false;if(performance.now()-t>6||!p.isReady())return true;p.getUniforms();p.getAttributes();p.visto=true;return false;}); // preguntar por sus datos también detiene: aquí, de a pocos
     if(L.length)setTimeout(f,10);else{puertaAbre(o,S||o);ok();}};f();});
 }
-// los de una escena entera, unos pocos por cuadro y sin dejar más de enFila esperando: con cien en fila, la tarjeta no atendía nada más y cualquier imagen detenía la página cerca de un segundo. en(f): corre f con las luces y la cámara con que se va a dibujar
-async function compilaTramos(S,en){
-  const L=[],v=new Map(),nada={traverse(){},traverseVisible(){}},Q=CONFIG.mundo.programas,fila=()=>renderer.info.programs.filter(p=>p.program&&!p.visto&&!p.isReady()).length;
-  S.traverse(o=>{if(!o.geometry)return;for(const m of [].concat(o.material||[])){const k=puertaFirma(o.geometry,m,o,false,S),s=v.get(m)||v.set(m,new Set()).get(m);if(s.has(k))continue;s.add(k);L.push(Object.create(o,{material:{value:m}}));}});
+// cuántos programas está armando la tarjeta. Con sesenta pedidos en tres segundos no atendía nada más, y la primera imagen que se le mandaba detenía la página hasta 3,7 s (entrada a la calle, 2026-12-28)
+const progFila=()=>renderer.info.programs.filter(p=>p.program&&!p.visto&&!p.isReady()).length;
+async function progCupo(){const Q=CONFIG.mundo.programas,t=performance.now();while(progFila()>=Q.enFila&&performance.now()-t<Q.topeMs)await espera_(12);} // topeMs: si la tarjeta no avisa, sigue igual
+// los de o (una malla o una escena entera) para dibujarlo en S, unos pocos por cuadro y sin dejar más de enFila esperando, contando los de todos. en(f): corre f con las luces y la cámara con que se va a dibujar
+async function compilaTramos(o,en,S=o,aparte=false){
+  const L=[],v=new Map(),nada={traverse(){},traverseVisible(){}},Q=CONFIG.mundo.programas,luces=o===S?nada.traverseVisible:f=>o.traverseVisible(f);
+  o.traverse(q=>{if(!q.geometry)return;for(const m of [].concat(q.material||[])){const k=puertaFirma(q.geometry,m,q,false,S),s=v.get(m)||v.set(m,new Set()).get(m);if(s.has(k))continue;s.add(k);L.push(Object.create(q,{material:{value:m}}));}});
   while(L.length){
-    const t=performance.now();
-    do{const q=L.splice(0,3);en(()=>renderer.compile({...nada,traverse:f=>q.forEach(f)},camera,S));}while(L.length&&performance.now()-t<CONFIG.mundo.estrenoMs&&fila()<Q.enFila);
-    do await espera_(12);while(fila()>=Q.enFila&&performance.now()-t<Q.topeMs); // topeMs: si la tarjeta no avisa, sigue igual
+    await progCupo();const t=performance.now(),de=aparte&&new Set(renderer.info.programs);
+    do{const q=L.splice(0,3);en(()=>renderer.compile({traverse:f=>q.forEach(f),traverseVisible:luces},camera,S));}while(L.length&&performance.now()-t<CONFIG.mundo.estrenoMs&&progFila()<Q.enFila);
+    if(aparte)for(const p of renderer.info.programs)if(!de.has(p))p.aparte=true;
+    if(L.length)await espera_(12);
   }
-  await en(()=>compila(nada,S));for(const [m,s] of v)for(const k of s)puertaPone(PUERTA.ya,m,k); // solo lo pedido aquí: lo que llegó a la escena mientras tanto tiene su propia espera
+  await en(()=>compila(nada,S,aparte));if(S===scene||S===escenas?.metroScene)for(const [m,s] of v)for(const k of s)puertaPone(PUERTA.ya,m,k); // solo lo pedido aquí: lo que llegó a la escena mientras tanto tiene su propia espera
 }
 // los programas de o para dibujarlo en S
-const programas=(o,S=scene,tope=15000,aparte=false)=>SIN_DIBUJO?Promise.resolve():Promise.race([conJugador(S,()=>compila(o,S,aparte)),espera_(tope)]); // si la tarjeta no avisa, sigue igual
+const programas=(o,S=scene,tope=15000,aparte=false)=>SIN_DIBUJO?Promise.resolve():Promise.race([compilaTramos(o,f=>conJugador(S,f),S,aparte),espera_(tope)]); // si la tarjeta no avisa, sigue igual
 // malla suelta con esa geometría, solo para prepararla: el programa de una malla con huesos es otro
 function prepMalla(g,m){const o=new THREE.SkinnedMesh(g,m);o.receiveShadow=true;o.bind(new THREE.Skeleton((g.userData.huesos||[0]).map(()=>new THREE.Bone())),new THREE.Matrix4());return o;}
 // deja en la tarjeta las imágenes y los programas de o (grupo o malla, con o sin escena) para dibujarlo en S. Se cumple cuando ya no trabaría nada
