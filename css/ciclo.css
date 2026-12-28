@@ -137,7 +137,7 @@ body:has(#triunfo:not([hidden])) #keys{opacity:0}#stage:has(>#triunfo:not([hidde
 #stage:not(.antePuerta):has(>#salida:not([hidden]) .gente)>#radio{top:35em}#stage:not(.antePuerta):has(>#salida:not([hidden]) .gente~article .plano)>#radio{top:41.5em}
 /* con malas noticias manda la persona, y el botín se achica */
 #salida .gente[data-mal="1"]~article .foto{height:6.2em}#salida .gente[data-mal="1"]~article .foto em{height:4.2em}
-#salida .gente[data-mal="2"]{gap:1.1em}#salida .gente[data-mal="2"] i{width:8em;height:8em}#salida .gente[data-mal="2"] strong{font-size:2.1em}#salida .gente[data-mal="2"]~article .foto{height:4.4em;filter:saturate(.55) brightness(.8)}#salida .gente[data-mal="2"]~article .foto em{height:3.4em;width:6em}#salida .gente[data-mal="2"]~article .foto h4{font-size:1.5em}#salida .gente[data-mal="2"]~.palotes,#salida .gente[data-mal="2"]~article:not(.ayuda,:has(.plano))>p{display:none}
+#salida .gente[data-mal="2"]{gap:1.1em}#salida .gente[data-mal="2"] i{width:8em;height:8em}#salida .gente[data-mal="2"] strong{font-size:2.1em}#salida .gente[data-mal="2"]~article .foto{height:4.4em;filter:saturate(.55) brightness(.8)}#salida .gente[data-mal="2"]~article .foto em{height:3.4em;width:6em}#salida .gente[data-mal="2"]~article .foto h4{font-size:1.5em}#salida .gente[data-mal="2"]~.palotes,#salida .gente[data-mal="2"]~p,#salida .gente[data-mal="2"]~article:not(.ayuda,:has(.plano))>p{display:none}
 /* la salida que ayuda a la gente: el dato vuelve a pesar, unido a la cara */
 #stage:not(.antePuerta):has(>#salida:not([hidden]) .gente[data-mal="2"]~.ayuda)>#radio{top:32em}
 #salida .foto b{display:block;width:max-content;margin-top:.15em;font:600 1.3em/1.2 var(--letra,inherit);color:var(--papel)}

@@ -1470,7 +1470,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     cabeza: 40,       // lo mismo, en la cabeza
     suerte: 0.85,     // probabilidad de que se suelte (0 = nunca se despedazan)
     brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
-    vuelve: { dura: 1.1, k: 34, c: 11.5, pisa: 0.3 }, // enderezarse después de un fierrazo: s que dura el efecto · fuerza y freno con que vuelve (menos fuerza: más lento) · s en que los pies se quedan plantados
+    vuelve: { dura: 1.1, k: 34, c: 11.5, pisa: 0.3, bala: 0.9 }, // bala: s con un tiro fuerte · enderezarse después de un fierrazo: s que dura el efecto · fuerza y freno con que vuelve (menos fuerza: más lento) · s en que los pies se quedan plantados
     pesaFierro: { tubo: 1.3, machete: 0.95, hacha: 1.2 }, // de eso, cuánto se lo lleva cada arma: el tubo no corta, empuja; el machete pasa de largo
     fierro: 1.7,      // cuánto más se dobla la criatura con un fierro que con una bala de la misma fuerza
     apoya: 0.1,       // parte del golpe que el tubo queda apoyado en el cuerpo antes de rebotar (0,1 son unos 3 cuadros)
