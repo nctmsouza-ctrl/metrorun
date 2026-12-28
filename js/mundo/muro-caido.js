@@ -18,10 +18,13 @@ function caidoPano(R,x,y,z,L,W,yaw,tilt,col){const B=panoLote(x,z),T=.14,HI=.105
     const m=Math.max(0,Math.cos(g-g0)),w=Math.max(0,Math.cos(g-g1));q*=1-.36*m*m*m*m-.2*w*w*w*w*w-(R()<.3?r(.06,.17):r(.02,.07));S.push([c*q,s*q]);}
   const tapa=(a,b)=>{const g=(Math.atan2(b,a)+6.283)%6.283/6.283*n,i=g|0,p=S[i%n],q=S[(i+1)%n],d=Math.hypot(a,b);return d<Math.min(Math.hypot(...p),Math.hypot(...q))-.02;};
   for(let j=0;j<nf;j++){const b0=-W/2+j*HI,b1=b0+HI-JU,[e0,e1]=E[j];
-    cara([[e0+.04,T-.006,b0-JU],[e1-.04,T-.006,b0-JU],[e1-.04,T-.006,b1],[e0+.04,T-.006,b1]],[0,1,0],mor);cara([[e0+.03,0,b0-JU],[e1-.03,0,b0-JU],[e1-.03,0,b1],[e0+.03,0,b1]],[0,-1,0],mor.map(v=>v*.45));
+    cara([[e0+.018,T-.006,b0-JU],[e1-.018,T-.006,b0-JU],[e1-.018,T-.006,b1],[e0+.018,T-.006,b1]],[0,1,0],mor);
+    // mortero al fondo de las juntas del canto: sin él los ladrillos quedaban separados, como teclas
+    for(const [e,s] of [[e0+.018,-1],[e1-.018,1]])cara([[e,T-.006,b0-JU],[e,T-.006,b1],[e,0,b1],[e,0,b0-JU]],[s,0,0],mor.map(v=>v*.8),mor.map(v=>v*.45));
+    for(const [k,b,s] of [[j-1,b0+.014,-1],[j+1,b1-.014,1]])if(!E[k])cara([[e0+.02,T-.006,b],[e1-.02,T-.006,b],[e1-.02,0,b],[e0+.02,0,b]],[0,0,s],mor.map(v=>v*.8),mor.map(v=>v*.45));cara([[e0+.03,0,b0-JU],[e1-.03,0,b0-JU],[e1-.03,0,b1],[e0+.03,0,b1]],[0,-1,0],mor.map(v=>v*.45));
     const ab=(k)=>!E[k]?[0,0]:E[k],[p0,p1]=ab(j-1),[q0,q1]=ab(j+1);
     for(let a=e0-((e0+L)%LA)-(j%2?LA/2:0);a<e1;a+=LA){const u=Math.max(a,e0),v=Math.min(a+LA-JU,e1);if(v-u<.05)continue;const ini=u-e0<.02||a<=e0,fin=e1-v<.03;
-      const sinT=[[u,b0],[v,b0],[u,b1],[v,b1]].every(q=>tapa(...q)),c=panoLad(R),o=c.map(v=>v*.55),d=r(-.004,.004),s0=ini?r(-.03,.03):0,s1=fin?r(-.03,.03):0,z0=b0+r(-.02,.012),z1=b1+r(-.012,.02);
+      const sinT=[[u,b0],[v,b0],[u,b1],[v,b1]].every(q=>tapa(...q)),c=panoLad(R),o=c.map(v=>v*.55),d=r(-.004,.004),s0=ini?r(-.045,.045):0,s1=fin?r(-.045,.045):0,z0=b0+r(-.02,.012),z1=b1+r(-.012,.02);
       if(!sinT)cara([[u+s0,T+d,u<p0||v>p1?z0:b0],[v+s1,T+d,u<p0||v>p1?z0:b0],[v-s1,T+d,u<q0||v>q1?z1:b1],[u-s0,T+d,u<q0||v>q1?z1:b1]],[0,1,0],c);
       if(ini)cara([[u+s0,T+d,b0],[u-s0,T+d,b1],[u-s0,0,b1],[u+s0,0,b0]],[-1,0,0],c,o);if(fin)cara([[v+s1,T+d,b0],[v-s1,T+d,b1],[v-s1,0,b1],[v+s1,0,b0]],[1,0,0],c,o);
       if(u<p0||v>p1)cara([[u+s0,T+d,z0],[v+s1,T+d,z0],[v+s1,0,z0],[u+s0,0,z0]],[0,0,-1],c,o);if(u<q0||v>q1)cara([[u-s0,T+d,z1],[v-s1,T+d,z1],[v-s1,0,z1],[u-s0,0,z1]],[0,0,1],c,o);}}

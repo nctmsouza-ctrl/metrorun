@@ -35,7 +35,8 @@ const FXT = (function () {
     const c = CAL[a.mun]; if (!c) return;
     const f = fogonDe(id), A = mio ? AR.ap : 0, q = CONFIG.fogonazo.apuntando, k = f.tam * 1.5 * (a.sordo ? 0.3 : 1) * lerp(1, q.tam, A);
     llama.position.set(bx, by, bz); llama.lookAt(bx + d[0], by + d[1], bz + d[2]); llama.rotateZ(Math.random() * 3.1416);
-    llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), 1.5 * f.largo * (a.sordo ? 0.3 : 1) * (0.8 + Math.random() * 0.4)); for (const m of lados) m.visible = !!f.lados; mLl.opacity = brillo = (f.brillo || 1) * 0.8 * lerp(1, q.brillo, A); llama.visible = true; llamaT = llamaD = f.dura; fuerzaL = k; pDirty = true;
+    llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), 1.5 * f.largo * (a.sordo ? 0.3 : 1) * (0.8 + Math.random() * 0.4)); for (const m of lados) m.visible = !!f.lados; mLl.opacity = brillo = (f.brillo || 1) * 0.8 * lerp(1, q.brillo, A); llama.visible = true; llamaT = llamaD = f.dura; fuerzaL = k * lerp(1, q.luz, A); luzP.set(bx + d[0] * q.lejos, by + d[1] * q.lejos, bz + d[2] * q.lejos); // un poco adelante del cañón: pegada a la boca quemaba de blanco la mira del arma
+    pDirty = true;
     humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k, mio ? f.humo : 1); if (f.humo > 0.5) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8, mio ? f.humo : 1);
     if (!c[0]) return;
     const tarda = VAINA_TARDA[id]; if (tarda) { if (mio) espera = { a, id, t: tarda() }; return; } // bombeo y cerrojo: sale cuando se abre el arma
@@ -64,7 +65,7 @@ const FXT = (function () {
   }
   function alumbra() {
     for (const { l, a } of presta) { l.position.copy(a.p); l.color.copy(a.c); l.distance = a.d; l.decay = a.y; } presta.length = 0;
-    if (llamaT > 0) toma(llama.position, 0.1, 0xffb867, 11, 1.6, 1.35 * fuerzaL * llamaT / llamaD);
+    if (llamaT > 0) toma(luzP, 0.1, 0xffb867, 11, 1.6, 1.35 * fuerzaL * llamaT / llamaD);
     if (relT > 0) toma(relS.position, 0.9, relS.material.color.getHex(), relK * 7, 1.1, relK * 1.25 * (relT / relD) ** 2 * (relT / relD > 0.45 && relT / relD < 0.62 ? 0.35 : 1)); // parpadea una vez
   }
   // un estallido de luz que no es de un arma (el rayo del Tendido, una luz que revienta): resplandor corto y el suelo encendido. k: metros
@@ -72,7 +73,7 @@ const FXT = (function () {
   function relampago(x, y, z, col, k, dura) {
     if (efectosMudos) return; relS.position.set(x, y, z); relS.material.color.setHex(col); relK = k; relT = relD = dura; relS.visible = true; relS.scale.setScalar(k * 2.2); relS.material.opacity = 1;
   }
-  let fuerzaL = 1;
+  let fuerzaL = 1; const luzP = new THREE.Vector3();
   function upd(dt) {
     for (const h of humos) if (h.t > 0) h.s.material.color.copy(pLuz.value).multiplyScalar(0.86);
     if (espera && (espera.t -= dt) <= 0) { const e = espera; espera = null; if (AR.id === e.id && !efectosMudos) { const q = bocaArma(); const m = camera.getWorldDirection(_vd); vaina(CAL[e.a.mun], q.x, q.y, q.z, [m.x, m.y, m.z], e.id); } }
