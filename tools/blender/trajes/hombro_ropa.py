@@ -9,6 +9,7 @@ VOC = sys.argv.pop(1)
 # grueso: cuánto abulta la tela (m) · sisa: dónde termina la chaqueta y sigue la manga · mete: cuánto baja el borde al esconderse (con telas de colores distintos, poco dejaba una costura dentada)
 G_, SISA, METE = {"ingeniero": (0.004, 0.174, 1.0), "medica": (0.001, 0.180, 0.35), "veterinario": (0.0, 0.178, 0.35), "grafitera": (0.0, 0.176, 0.35), "cantante": (0.003, 0.172, 1.0)}[VOC]
 RAIZ = 0.034 if VOC == "cantante" else 0.045   # grueso de la parte escondida: en la cantante asomaba por el pecho con un borde dentado
+DESDE = 1.10 if VOC in ("medica", "veterinario") else 1.13   # altura desde la que la chaqueta empieza a seguir al brazo
 M = Cuerpo(VOC, "hombro"); P = M.P; antes = P.copy()
 chal = M.pieza(lambda a, z: a[0] < -0.15 and z[0] > 0.15 and a[2] < 0.9 and 1.28 < z[2] < 1.4)
 mang = {s: M.pieza(lambda a, z: min(a[0] * s, z[0] * s) > 0.1 and max(a[0] * s, z[0] * s) < 0.29 and a[2] < 0.76 and 1.2 < z[2] < 1.3) for s in (1, -1)}
@@ -40,6 +41,6 @@ campo = lambda x: ss(0.125, 0.212, np.abs(x))   # cuánto del hombro es del braz
 for s, m in mang.items():
     sh = "sh" + "LR"[s > 0]
     i = np.nonzero(m & (P[:, 2] > 1.08))[0]; w = M.pesos(i); alto = ss(1.10, 1.185, P[i, 2]); f = 1 + (campo(P[i, 0]) - 1) * alto; tot = w.pop(sh, 0) + w.pop("chest", 0); w[sh] = tot * f; w["chest"] = tot * (1 - f); M.pesa(i, w)
-    i = np.nonzero(chal & (P[:, 0] * s > 0.125) & (P[:, 2] > 1.10))[0]; w = M.pesos(i); f = campo(P[i, 0]) * ss(1.13, 1.215, P[i, 2]); w = {k: v * (1 - f) for k, v in w.items()}; w[sh] = w.get(sh, 0) + f; M.pesa(i, w)
+    i = np.nonzero(chal & (P[:, 0] * s > 0.125) & (P[:, 2] > 1.10))[0]; w = M.pesos(i); f = campo(P[i, 0]) * ss(DESDE, DESDE + 0.085, P[i, 2]); w = {k: v * (1 - f) for k, v in w.items()}; w[sh] = w.get(sh, 0) + f; M.pesa(i, w)
 
 m = np.linalg.norm(P - antes, axis=1) > 2e-4; M.alisa((mang[1] | mang[-1]) & (P[:, 2] > 1.09)); M.gira(m & ~((mang[1] | mang[-1]) & (P[:, 2] > 1.09)), antes); M.guarda()
