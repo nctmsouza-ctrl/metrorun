@@ -41,7 +41,7 @@ function pesTrae(k){
   const V=PESV.L[k]||(PESV.L[k]={k,listo:false});
   return V.pide||(V.pide=_trajeArchivo("t_p_"+k).then(()=>{
     const g=glbGeometry("t_p_"+k),u=g.userData,mt=matPiel(g,true,undefined,false),antes=mt.onBeforeCompile,HU=u.extras.hu,PU=u.extras.pu,n=u.huesos.length,MAX=(PESP[k]||{}).max||PESV.max,PI=PESP[k]?.piel,PIC=PI?.comun,ojos=ojosPes(g,k,!PI); // piel de jefe; comun: con las heridas de cada una
-    return Promise.all([u.lista,PI?.espera?.()]).then(()=>{
+    duermeCuida(g);return Promise.all([u.lista,PI?.espera?.()]).then(()=>{
       const tex=new THREE.DataTexture(new Float32Array(MAX*(n*16+GOLPE_N*4)),n*4+GOLPE_N,MAX,THREE.RGBAFormat,THREE.FloatType);
       mt.onBeforeCompile=sh=>{antes(sh);pesPiel(sh,tex);
         // la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida
@@ -90,7 +90,8 @@ function pesDibuja(){
   camera.getWorldDirection(PESV.dir);const l=Math.hypot(PESV.dir.x,PESV.dir.z)||1;PESV.dir.x/=l;PESV.dir.z/=l;pesPrecarga();
   for(const k in PESV.L){const V=PESV.L[k];if(V.listo){V.usa=0;for(const m of V.mallas)m.geometry.instanceCount=0;}}
   for(const e of enemies){
-    const K=e.pes&&e.zm.K;if(!K||!K.V||!e.g.visible)continue;const d=pesSeVe(e.x,e.z,18,PES_T[e.pes.k].seVe);if(d<0)continue;
+    const K=e.pes&&e.zm.K;if(!K||!K.V)continue;duermeVe(K.V.mt); // con una viva, aunque sea lejos, sus imágenes no duermen
+    if(!e.g.visible)continue;const d=pesSeVe(e.x,e.z,18,PES_T[e.pes.k].seVe);if(d<0)continue;
     e.g.updateMatrixWorld(true);pesFila(K.V,d,K.tinte?0.1648:pesTonoDe(e.id||0),(D,o)=>{pesTinte(D,o,K.B.length,K.tinte);for(let i=0;i<K.B.length;i++)pesHuesoEn(D,o+i*16,K.B[i].matrixWorld.elements,K.V.ori[K.V.nom[i]]);if(K.sin)GOLPE.mocho(D,o,K);},e.zm.her);
   }
   for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,12);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o),c.her);}

@@ -2,10 +2,12 @@
    Cada lote sigue siendo su propia malla: se oculta, da sombra y se ordena igual que antes. Solo cambia dónde están guardados sus triángulos (geometry.drawRange).
    Al dibujar, los lotes seguidos con el mismo cvLote van en un multiDraw y en el mismo orden (parche de renderObjects en tools/empaquetar-three.js). Script clásico. */
 "use strict";
+// cuánto brilla y cuánto es metal también caben en cada vértice (junRM, acabado.js), si no vienen de una imagen: fierro, madera y cable salen en la misma orden
+const juntarPule=m=>m.type==="MeshStandardMaterial"&&!m.roughnessMap&&!m.metalnessMap;
 // lo que hace que dos materiales se vean igual, menos el color. Si un material trae su propio programa, sólo es igual a sí mismo
 function juntarAspecto(m){
-  if(Object.hasOwn(m,"onBeforeCompile"))return m.uuid;const r=[m.type];
-  for(const k of Object.keys(m).sort()){if(k==="uuid"||k==="name"||k==="version"||k==="color"||k==="_listeners")continue;const v=m[k];
+  if(Object.hasOwn(m,"onBeforeCompile"))return m.uuid;const r=[m.type],pule=juntarPule(m);
+  for(const k of Object.keys(m).sort()){if(k==="uuid"||k==="name"||k==="version"||k==="color"||k==="_listeners"||pule&&(k==="roughness"||k==="metalness"))continue;const v=m[k];
     if(v===null||typeof v!=="object")r.push(k+v);else if(v.isTexture)r.push(k+v.uuid);else if(v.isColor||v.isVector2||v.isEuler)r.push(k+v.toArray());else if(k==="userData"||k==="defines")r.push(k+JSON.stringify(v));else return m.uuid;}
   return r.join();
 }
@@ -24,25 +26,25 @@ function juntarGrupo(g,mueve,aspecto){
     for(const h of o.children)mira(h);if(aspecto&&o!==g&&o.type==="Group")vacios.push(o);};
   mira(g);const partes=new Map(),sale=new Set();for(const L of G.values())for(const {o} of L)partes.set(o,(partes.get(o)||0)+1);
   for(const L of G.values()){if(L.length<2&&partes.get(L[0].o)<2)continue; // una pieza de varios materiales se parte siempre: así cada parte cae con las suyas
-    if(aspecto)L.sort((a,b)=>a.m.id-b.m.id);const {m:m0,A}=L[0],tinte=aspecto&&L.some(e=>e.m.color&&!e.m.color.equals(m0.color)),lugar=aspecto&&typeof acabadoVa==="function"&&!!m0.isMeshStandardMaterial&&acabadoVa(m0),propio=lugar||aspecto&&L.some(e=>e.m!==m0);
-    const T={};for(const a of A)T[a]=[];const C=[],Z=[],J=[],v=new THREE.Vector3(),esc=new THREE.Vector3();let b=0;
+    if(aspecto)L.sort((a,b)=>a.m.id-b.m.id);const {m:m0,A}=L[0],tinte=aspecto&&L.some(e=>e.m.color&&!e.m.color.equals(m0.color)),lugar=aspecto&&typeof acabadoVa==="function"&&!!m0.isMeshStandardMaterial&&acabadoVa(m0),propio=lugar||aspecto&&L.some(e=>e.m!==m0),pule=aspecto&&L.some(e=>e.m.roughness!==m0.roughness||e.m.metalness!==m0.metalness);
+    const T={};for(const a of A)T[a]=[];const C=[],Z=[],Q=[],J=[],v=new THREE.Vector3(),esc=new THREE.Vector3();let b=0;
     for(const {o,m,ini,n} of L){const q=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)),va=new Map(),pon=i=>{let j=va.get(i);if(j!==undefined)return j;va.set(i,j=b++);
         for(const a of A){const t=q.attributes[a];for(let c=0;c<t.itemSize;c++)T[a].push(t.getComponent(i,c));}
-        if(tinte)C.push(m.color.r,m.color.g,m.color.b);
+        if(tinte)C.push(m.color.r,m.color.g,m.color.b);if(pule)Q.push(m.roughness,m.metalness);
         if(lugar){v.fromBufferAttribute(o.geometry.attributes.position,i).multiply(esc);Z.push(v.x,v.y,v.z);}return j;};
       o.matrixWorld.decompose(new THREE.Vector3(),new THREE.Quaternion(),esc);esc.set(Math.abs(esc.x),Math.abs(esc.y),Math.abs(esc.z));
       const vuelta=o.matrixWorld.determinant()<0,en=i=>q.index?q.index.getX(i):i;for(let i=ini;i<ini+n;i+=3){const x=pon(en(i)),y=pon(en(i+1)),z=pon(en(i+2));vuelta?J.push(x,z,y):J.push(x,y,z);}q.dispose();sale.add(o);}
-    const h=new THREE.BufferGeometry();for(const a of A)h.setAttribute(a,new THREE.Float32BufferAttribute(T[a],L[0].o.geometry.attributes[a].itemSize));if(C.length)h.setAttribute("color",new THREE.Float32BufferAttribute(C,3));if(lugar)h.setAttribute("acLugar",new THREE.Float32BufferAttribute(Z,3));h.setIndex(J);
+    const h=new THREE.BufferGeometry();for(const a of A)h.setAttribute(a,new THREE.Float32BufferAttribute(T[a],L[0].o.geometry.attributes[a].itemSize));if(C.length)h.setAttribute("color",new THREE.Float32BufferAttribute(C,3));if(pule)h.setAttribute("junRM",new THREE.Float32BufferAttribute(Q,2));if(lugar)h.setAttribute("acLugar",new THREE.Float32BufferAttribute(Z,3));h.setIndex(J);
     h.computeBoundingBox();const c=h.boundingBox.getCenter(new THREE.Vector3());h.translate(-c.x,-c.y,-c.z);
-    const mat=propio?m0.clone():m0;if(C.length){mat.vertexColors=true;mat.color.setRGB(1,1,1);mat.defines={...mat.defines,JUNTADA:""};}if(propio&&juntarSuma(m0))mat.forceSinglePass=true;if(lugar)mat.defines={...mat.defines,ACAB_LUGAR:""};
+    const mat=propio?m0.clone():m0;if(C.length){mat.vertexColors=true;mat.color.setRGB(1,1,1);mat.defines={...mat.defines,JUNTADA:""};}if(propio&&juntarSuma(m0))mat.forceSinglePass=true;if(lugar)mat.defines={...mat.defines,ACAB_LUGAR:""};if(pule)mat.defines={...mat.defines,JUNTA_RM:""};
     const m=new THREE.Mesh(h,mat);m.position.copy(c);m.castShadow=L[0].o.castShadow;m.receiveShadow=L[0].o.receiveShadow;m.updateMatrix();m.matrixAutoUpdate=false;g.add(m);}
   for(const o of sale){o.removeFromParent();o.geometry.dispose();}for(const o of vacios)if(!o.children.length)o.removeFromParent();return sale.size;
 }
 function juntarBufer(L){
   const G=new Map(),I0=new THREE.Matrix4();
   for(const m of L){const g=m.geometry,a=g.attributes;
-    // lo transparente se ordena de atrás hacia adelante entre materiales: queda como está
-    if(!m.isMesh||m.isInstancedMesh||m.isBatchedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.material.transparent||!g.index||g.groups.length||g.drawRange.start||g.drawRange.count!==Infinity||m.matrixAutoUpdate||!m.matrix.equals(I0)||m.parent!==scene)continue;
+    // lo transparente se ordena de atrás hacia adelante entre materiales: queda como está, menos lo pegado al suelo y los muros (manchas y charcos, ciudad.js)
+    if(!m.isMesh||m.isInstancedMesh||m.isBatchedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.material.transparent&&m.renderOrder>=0||!g.index||g.groups.length||g.drawRange.start||g.drawRange.count!==Infinity||m.matrixAutoUpdate||!m.matrix.equals(I0)||m.parent!==scene)continue;
     const k=[m.material.uuid,m.receiveShadow,m.renderOrder,...Object.keys(a).sort().map(n=>n+a[n].itemSize+a[n].array.constructor.name+a[n].normalized)].join("|");let l=G.get(k);if(!l)G.set(k,l=[]);l.push(m);}
   let n=0;
   for(const l of G.values()){if(l.length<2)continue;

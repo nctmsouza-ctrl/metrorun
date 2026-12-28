@@ -52,7 +52,7 @@ diffuseColor=vec4(mix(diffuseColor.rgb,vec3(.4,.37,.31),clamp(p*1.6,0.,1.)),clam
 // el reflejo no se transparenta: multiplicado por la opacidad del vidrio no se veía y el paño parecía vacío. De frente es poco; de lado, casi un espejo
 const VIDRIO_REFLEJO=`{float vf=.05+.8*pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.5),va=diffuseColor.a,vb=va+(1.-va)*vf*(1.-.7*clamp(vidP*2.,0.,1.));
 outgoingLight=(totalDiffuse*va+totalSpecular+totalEmissiveRadiance)/max(vb,.02);diffuseColor.a=vb;}`;
-function vidrioViejo(m){m.color.setHex(0x2b2c29);m.opacity=0.42;m.envMapIntensity=1.5;m.metalness=0;
+function vidrioViejo(m){m.color.setHex(0x2b2c29);m.opacity=0.42;m.envMapIntensity=1.5;m.metalness=0;m.forceSinglePass=true; // son paños planos: de cada uno se ve una sola cara, y sin esto Three los dibuja dos veces
   m.onBeforeCompile=s=>{s.vertexShader="varying vec3 vVidP;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvVidP=(modelMatrix*vec4(position,1.)).xyz;");
     s.fragmentShader="varying vec3 vVidP;\n"+VR_RUIDO+s.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\nfloat vidP=0.;\n"+VIDRIO_GL).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+vidP*1.6,.05,.9);").replace("#include <opaque_fragment>",VIDRIO_REFLEJO+"\n#include <opaque_fragment>");};
   m.customProgramCacheKey=()=>"vidrioViejo";return m;}
@@ -62,7 +62,7 @@ float h=vrN(vec2(e.x*7.,e.y*.7))*.6+vrN(vec2(e.x*21.,e.y*1.6)+3.)*.4,g=vrN(e*1.3
 float ca=mix(ra,smoothstep(1.-ra-.05,1.-ra+.05,ry),c),fa=smoothstep(.7,.74,vrN(e*4.3+40.)*.65+vrN(e*17.)*.35);
 diffuseColor.rgb*=mix(1.08,.52,smoothstep(.3,.75,h))*mix(.42,1.,smoothstep(0.,.22+.2*g,y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.13,.09),.45*smoothstep(.5,.8,g));
 diffuseColor.a=(.96-.2*g)*(1.-.85*ca)*(1.-.9*fa);}`;
-function viniloMaterial(){const m=new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,roughness:0.7,metalness:0,envMapIntensity:0.3,side:THREE.DoubleSide});
+function viniloMaterial(){const m=new THREE.MeshStandardMaterial({forceSinglePass:true,vertexColors:true,transparent:true,depthWrite:false,roughness:0.7,metalness:0,envMapIntensity:0.3,side:THREE.DoubleSide});
   m.onBeforeCompile=s=>{s.vertexShader="varying vec3 vVidP;varying float vVinB;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvVidP=(modelMatrix*vec4(position,1.)).xyz;vVinB=uv.x;");
     s.fragmentShader="varying vec3 vVidP;varying float vVinB;\n"+VR_RUIDO+s.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+VINILO_GL);};
   m.customProgramCacheKey=()=>"vinilo";return m;}

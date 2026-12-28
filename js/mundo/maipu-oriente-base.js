@@ -90,9 +90,15 @@ function orEscombro(a,b,ra,rb,y,h,n,R,cols){const pal=cols||[0x9a948a,0x86807a,0
 function orPapeles(a0,b0,a1,b1,y,n,R){for(let i=0;i<n;i++){const a=a0+R()*(a1-a0),b=b0+R()*(b1-b0),g=R()*3.14,yy=y+0.016+i%7*0.0015;if(!SIN_DIBUJO)orEn(a,b,g,0,()=>orHoja(yy,i,a*7.3+b*3.1));}}
 // una hoja mojada y vuelta a secar: tres franjas dobladas, una punta levantada, mugre despareja y a veces rota
 function orHoja(y,i,q){
-  const s=n=>Math.abs(Math.sin(q*12.9+n*78.2)*43758.5)%1,c=C3([0xc2bba8,0xb0a88f,0xa9aca4,0x968a70][i%4]),w=0.21,l=0.297,p=s(1)<0.35?1:0,h=[0.002+s(2)*s(2)*0.05,0,s(3)*0.007,s(4)*s(4)*0.035],x=[[0,w],[0,w],[0,w],[0,w]];
-  x[3][1]=w*(0.45+0.55*s(5));if(p)x[0][0]=w*0.35*s(6);
-  for(let j=0;j<3;j++){const z0=l*j/3,z1=l*(j+1)/3,[a0,a1]=x[j],[b0,b1]=x[j+1],k=0.62+0.38*s(7+j),e=j===2?0.012*s(11):0;lq("lac",[b0,y+h[j+1],z1+e],[b1,y+h[j+1]*0.4,z1],[a1,y+h[j]*0.5,z0],[a0,y+h[j],z0],cmul(c,k));}
+  const R=aRand(Math.abs(q*97|0)+i*13+7),r=(a,b)=>a+(b-a)*R(),w=0.21,l=0.297,c=C3([0xa39a86,0x8f856d,0x8d8d84,0x776a50][i%4]),g=[r(0,6),r(0,6),r(0,6)],am=r(0.0012,0.005),pu=R()*4|0,su=r(0.01,0.055),dob=R()<0.3?r(0.3,0.7):0,ses=r(-0.012,0.012);
+  // hoja que se mojó y se secó: arrugada, con una punta levantada y a veces un doblez de lado a lado que hace de techo
+  const f=(u,v)=>{const a=pu&1?1-u:u,b=pu&2?1-v:v,p=clamp((a+b-1.25)/0.75,0,1),m=Math.sin(u*5.1+v*3.3+g[0])*Math.sin(v*6.7-u*2.1+g[1]);return [(u-0.5)*w+ses*Math.sin(v*4+g[2])-(pu&1?-1:1)*p*p*0.02,y+0.004+am*(1+m)+su*p*p+(dob?0.028*Math.max(0,1-Math.abs(v-dob)*4):0),(v-0.5)*l];};
+  const tono=(u,v)=>{const m=Math.sin(u*6+v*4+g[1])*Math.sin(v*9-u*3+g[2]),o=Math.min(u,1-u,v,1-v);return cmul(c,(0.82+0.2*m)*(o<0.1?0.72:1));};
+  gasMalla("lac",4,5,w,l,f,tono);
+  // lo impreso: titular, columnas de texto y una foto, en gris lavado
+  const T=(u0,u1,v0,v1,k)=>{const P=(u,v)=>{const p=f(u,v);p[1]+=0.0055;return p;};lq("lac",P(u0,v1),P(u1,v1),P(u1,v0),P(u0,v0),cmul(c,k));};
+  T(0.1,0.1+r(0.4,0.75),0.08,0.13,0.4);const n=i%2+1,an=0.8/n,fo=R()<0.5?R()*n|0:-1;
+  for(let k=0;k<n;k++){const u=0.1+k*an;if(k===fo)T(u,u+an-0.05,0.2,0.42,0.5);for(let j=k===fo?6:0;j<13;j++)if(R()<0.93)T(u,u+(an-0.05)*(R()<0.2?r(0.4,0.8):1),0.2+j*0.055,0.218+j*0.055,0.62);}
 }
 /* ---- registro de un edificio de la hilera: parte fija, versión de lejos y detalle ---- */
 const OR_PLANTAS=[]; // esquinas de todo edificio hecho con este kit: maipu-barrios.js no construye encima

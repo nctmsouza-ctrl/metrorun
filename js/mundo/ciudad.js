@@ -159,6 +159,8 @@ function partirLote(m,max=LOTE_MAX,cel=80){const g=m.geometry,I=g.index.array,P=
   return [...C].map(([k,l])=>{const h=new THREE.BufferGeometry();for(const n in g.attributes)h.setAttribute(n,g.attributes[n]);h.setIndex(new THREE.BufferAttribute(new I.constructor(l),1));
     const B=new THREE.Box3(),v=new THREE.Vector3(),e=new THREE.Sphere();for(const i of l)B.expandByPoint(v.set(P[i*3],P[i*3+1],P[i*3+2]));B.getCenter(e.center);let r=0;for(const i of l)r=Math.max(r,e.center.distanceToSquared(v.set(P[i*3],P[i*3+1],P[i*3+2])));e.radius=Math.sqrt(r);h.boundingSphere=e;
     const q=new THREE.Mesh(h,m.material);q.name=m.name;Object.assign(q.userData,m.userData);if(k>9e7)q.userData.cerca=CONFIG.mundo.radioMenudo;q.receiveShadow=m.receiveShadow;q.castShadow=m.castShadow;q.renderOrder=m.renderOrder;if(m.customDepthMaterial)q.customDepthMaterial=m.customDepthMaterial;return q;});}
+// lo que va pegado al suelo o a un muro, ya tapado por lo opaco: primero toda la pintura, encima las manchas y encima el agua, sin saltar de una a otra (juntarBufer las pide juntas)
+const ORDEN_PISO={PZ_PIN:-3,PZ_DEC:-2,PZ_AGU:-1};
 function flushBatches(){if(SIN_DIBUJO){for(const k in BATCH)delete BATCH[k];return;}
 if(typeof flushModels==="function")flushModels(); // modelos .glb instanciados (escombros.js)
 for(const k in BATCH){const B=BATCH[k];if(!B.n)continue;const g=new THREE.BufferGeometry();
@@ -175,6 +177,7 @@ for(const k in BATCH){const B=BATCH[k];if(!B.n)continue;const g=new THREE.Buffer
   }
   g.computeBoundingSphere();if(k.includes("@c")||k.includes("@f"))m.userData.cerca=CONFIG.mundo.radioMenudo; // detalle chico: solo de cerca
   if(k.startsWith("X"))m.renderOrder=3;
+  if(ORDEN_PISO[base])m.renderOrder=ORDEN_PISO[base];
   m.name=base;
   for(const q of partirLote(m,...CONFIG.mundo.lotePesado)){q.matrixAutoUpdate=false;scene.add(q);if(q.material.fog!==false)BATM.push(q);}
   } // letreros/brillos sin niebla se ven de lejos: no se ocultan

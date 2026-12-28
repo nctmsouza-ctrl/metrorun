@@ -13,7 +13,7 @@ const TENV={pide:null,geo:null,caidos:[],fx:[],quema:[]};
 const TEN_MALLAS=["t_tendido_carne","t_tendido"];
 function tendidoTrae(){
   return TENV.pide||(TENV.pide=Promise.all(TEN_MALLAS.map(_trajeArchivo)).then(()=>{
-    const L=TEN_MALLAS.map(n=>glbGeometry(n)),M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,TEN_PIEL);return mt;});
+    const L=TEN_MALLAS.map(n=>glbGeometry(n)),M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,TEN_PIEL);duermeCuida(g,"tendido");return mt;});
     return Promise.all(L.map(g=>g.userData.lista)).then(()=>{
       const q=new THREE.Group();q.visible=false;TENV.geo=L;
       L.forEach((g,i)=>{const m=new THREE.SkinnedMesh(g,M[i]);m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);});scene.add(q);
