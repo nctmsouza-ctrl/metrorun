@@ -2,7 +2,7 @@
    y las aspas y la rueda del ventilador. Siempre están en su lugar: cuando alguien las usa (vecinos-poses.js) pasan a su mano y después vuelven. Solo navegador.
    Script clásico: va después de recibe-mesa.js (usa su tazón) y de rescates-escena.js (la lana de la frazada). */
 "use strict";
-const VOB={listo:false,frazada:[],tazon:[],cuchara:[],naipes:[],ropa:[],aguja:[],aspas:null,rueda:null,palo:null,lata:null,sopa:[],caldo:null,vel:0,giro:0};
+const VOB={listo:false,frazada:[],tazon:[],cuchara:[],naipes:[],ropa:[],aguja:[],aspas:null,rueda:null,palo:null,lata:null,sopa:[],caldo:null,tapa:null,guiso:null,pan:null,vel:0,giro:0};
 const _vobM=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.7,...o});
 function _vobPon(p,g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o;}
 // una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l
@@ -57,9 +57,30 @@ function vecObjetos(){
     const O=_vobM(0x7a2a1c,{metalness:0.35,roughness:0.6});_vobPon(r,new THREE.TorusGeometry(0.3,0.022,10,40),O);for(let i=0;i<4;i++)_vobPon(r,new THREE.BoxGeometry(0.58,0.03,0.02),O,0,0,0,0,0,i*Math.PI/4);
     _vobPon(r,new THREE.BoxGeometry(0.26,0.035,0.02),B,0.12,0,0.06);const m=cil(r,0.017,0.17,_vobM(0x6b4a2c,{roughness:0.8}),0.15,14);m.position.x=0.24;
     const [rx,ry]=VEV_.rueda,co=_vobM(0x1b1a18,{roughness:0.9});for(const s of[-1,1]){const a=[rx,ry+s*0.31],b=[x,y+s*0.077],l=Math.hypot(b[0]-a[0],b[1]-a[1]);_vobPon(G,new THREE.BoxGeometry(l,0.006,0.034),co,(a[0]+b[0])/2,(a[1]+b[1])/2,VEV_.rueda[2],0,0,Math.atan2(b[1]-a[1],b[0]-a[0]));}}
+  mesaPuesta(G,loza,caldo);
   // lo quieto, y las piezas de cada cosa que se mueve entera, en una sola malla por material
-  const mueve=[...VOB.frazada,...VOB.tazon,...VOB.cuchara,...VOB.naipes,...VOB.ropa,...VOB.aguja.map(a=>a.n),VOB.palo,VOB.lata,VOB.aspas,VOB.rueda,VOB.caldo];
-  juntarGrupo(G,mueve);for(const o of[...VOB.cuchara,VOB.palo,VOB.lata,VOB.aspas,VOB.rueda])juntarGrupo(o,[]);
+  const mueve=[...VOB.frazada,...VOB.tazon,...VOB.cuchara,...VOB.naipes,...VOB.ropa,...VOB.aguja.map(a=>a.n),VOB.palo,VOB.lata,VOB.aspas,VOB.rueda,VOB.caldo,VOB.tapa,VOB.guiso,VOB.pan];
+  juntarGrupo(G,mueve);for(const o of[...VOB.cuchara,VOB.palo,VOB.lata,VOB.aspas,VOB.rueda,VOB.tapa,VOB.pan])juntarGrupo(o,[]);
+}
+// la mesa puesta: un plato y un vaso por persona, la olla grande con su tapa y el pan sobre la tabla (metro-zonas.js). El pan, la tapa y el guiso cambian con la comida que queda: mesaSegun
+function mesaPuesta(G,loza,caldo){
+  const y=VEV_.olla[1],[ox,oz]=VEV_.mesaOlla,torno=(L,n)=>new THREE.LatheGeometry(L.map(([a,b])=>new THREE.Vector2(a,b)),n),
+    plato=torno([[0,0.003],[0.062,0.002],[0.068,0.005],[0.108,0.017],[0.114,0.0195],[0.116,0.0215],[0.112,0.0225],[0.07,0.012],[0.064,0.009],[0,0.009]],44),
+    vaso=torno([[0,0.002],[0.031,0],[0.034,0.003],[0.037,0.08],[0.039,0.083],[0.0375,0.086],[0.0345,0.082],[0.0315,0.008],[0,0.006]],32),asa=new THREE.TorusGeometry(0.021,0.0045,8,18,Math.PI);
+  VEV_.platos.forEach(([x,z],i)=>{const s=Math.sign(+(z-oz).toFixed(2)),a=i*1.3;_vobPon(G,plato,loza[i%4],x,y,z);_vobPon(G,vaso,loza[i%4],x+0.2,y,z-s*0.1);_vobPon(G,asa,loza[i%4],x+0.2+0.036*Math.cos(a),y+0.045,z-s*0.1-0.036*Math.sin(a),0,a,-Math.PI/2);});
+  const zinc=_vobM(0x7c848a,{metalness:0.45,roughness:0.42,side:THREE.DoubleSide}),negro=_vobM(0x23282c,{roughness:0.6});
+  _vobPon(G,torno([[0,0.004],[0.132,0],[0.146,0.008],[0.15,0.022],[0.15,0.196],[0.156,0.2],[0.156,0.204],[0.145,0.2],[0.144,0.024],[0.136,0.012],[0,0.01]],48),zinc,ox,y,oz);
+  for(const s of[-1,1])_vobPon(G,new THREE.TorusGeometry(0.034,0.007,8,18,Math.PI),zinc,ox,y+0.15,oz+s*0.148,0,Math.PI/2,s*Math.PI/2);
+  const g=new THREE.CircleGeometry(0.143,36);g.rotateX(-Math.PI/2);VOB.guiso=_vobPon(G,g,caldo,ox,y+0.15,oz);
+  const t=VOB.tapa=new THREE.Group();_vobPon(t,torno([[0.154,0],[0.157,0.003],[0.15,0.01],[0.11,0.022],[0.05,0.031],[0,0.033]],48),zinc);_vobPon(t,torno([[0.012,0.03],[0.009,0.042],[0.02,0.05],[0.021,0.057],[0.012,0.063],[0,0.064]],20),negro);G.add(t);
+  // marraquetas: dos panes pegados, cada uno partido al medio
+  const p=VOB.pan=new THREE.Group(),miga=_vobM(0x9a5f2a,{roughness:0.95}),raja=_vobM(0xcf9f63,{roughness:1}),bola=new THREE.SphereGeometry(1,22,14);p.position.set(ox-1.75,y+0.036,oz+0.02);p.rotation.y=0.3;G.add(p);
+  for(const [x,z,r] of[[-0.09,-0.03,0.1],[0.085,0.015,-0.25]]){const q=new THREE.Group();q.position.set(x,0,z);q.rotation.y=r;p.add(q);for(const a of[-1,1])for(const b of[-1,1])_vobPon(q,bola,miga,a*0.037,0.026,b*0.03).scale.set(0.045,0.032,0.036);_vobPon(q,bola,raja,0,0.034,0).scale.set(0.066,0.02,0.009);}
+}
+// dias: para cuántos alcanza la comida. Si falta, la olla queda abierta y con un resto en el fondo, o con nada, y no hay pan
+function mesaSegun(dias){
+  const y=VEV_.olla[1],[x,z]=VEV_.mesaOlla,falta=dias<VOL_.gente.pocos;VOB.pan.visible=!falta;VOB.guiso.visible=dias>0;VOB.guiso.position.y=y+(falta?lerp(0.014,0.05,dias/VOL_.gente.pocos):0.158);
+  if(falta){VOB.tapa.position.set(x-0.3,y+0.006,z+0.1);VOB.tapa.rotation.set(0,0.4,0);}else{VOB.tapa.position.set(x-0.035,y+0.214,z+0.02);VOB.tapa.rotation.set(0.05,0.3,0.1);} // corrida, para que salga el vapor
 }
 // la almohada: blanda, más baja en las puntas y hundida donde va la cabeza
 function vobAlmohada(){

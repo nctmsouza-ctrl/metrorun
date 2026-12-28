@@ -77,7 +77,10 @@ function vpoMira(o,dt){
 function vpoGracias(o,w){
   const al=o.al;
   if(o.gracias==="pecho")vpoMano(o,1,o.K.chest.localToWorld(_vpv[6].set(-0.03,0.05,-0.16)),vpoD(o,_vpv[3],0.12,-0.9,0.4),vpoD(o,_vpv[4],-1,-0.1,0),"palma",w,0.8,[0.55,-0.8,0]);
-  else{const v=Math.sin((o.br||0)*7);vpoMano(o,1,vpoP(o,_vpv[6],0.31*al,(0.38+0.045*v)*al,o.A.hip+0.76*al),vpoD(o,_vpv[3],0.05,0.3*v+0.08,1),vpoD(o,_vpv[4],0.85,-0.5,0.05),"abierta",w,1,[0.3,-1,0.4]);}
+  else{ // la palma hacia donde estás, con el brazo estirado y lejos de la cabeza
+    const v=Math.sin((o.br||0)*7),g=o.A.giro,x=st.x-o.A.x,z=st.z-o.A.z,d=Math.hypot(x,z)||1,fw=Math.max(0.35,-(x*Math.sin(g)+z*Math.cos(g))/d),r=Math.max(0.1,(x*Math.cos(g)-z*Math.sin(g))/d),l=Math.hypot(fw,r),a=fw/l,b=r/l;
+    vpoMano(o,1,vpoP(o,_vpv[6],0.42*a*al,(0.18+0.42*b+0.04*v)*al,o.A.hip+0.68*al),vpoD(o,_vpv[3],0.12*a-0.28*v*b,0.12*b+0.28*v*a,1),vpoD(o,_vpv[4],a,b,0.1),"abierta",w,1,[0.3,-1,0.2]);
+  }
 }
 const VPO_HACE={
   sentado(o){ // las manos en los muslos o una sobre otra
