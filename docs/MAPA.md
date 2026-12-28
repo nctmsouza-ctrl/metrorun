@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 194 KB, 1675 líneas
+## js/config.js — 194 KB, 1676 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -977,9 +977,9 @@ _las piezas que cuelgan se corren con el hueso del que nacen: a cada hueso nuevo
 _¿con ese sexo ("f", "m" o nada: el de siempre) toca el otro cuerpo?_
 `TRAJE_OTRO:6` `TONO_GLSL:18` `matTono:25` `trajePinta:40` `TRAJE_ALTO:46` `trajeAlto:47` `trajeMira:53` `tonoTira:56` `tonoElige:67`
 
-## js/juego/trajes-fisica.js — 13 KB, 139 líneas
+## js/juego/trajes-fisica.js — 13 KB, 140 líneas
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
-`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:45` `trajeViento:48` `trajeFisica:53` `_trajeAire:70` `_trajeUne:87` `_trajeAta:92` `_trajeDobla:109` `_trajeLargo:117` `_trajeGira:118` `trajeOnda:126` `TRAJE_ONDA_GLSL:133`
+`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:46` `trajeViento:49` `trajeFisica:54` `_trajeAire:71` `_trajeUne:88` `_trajeAta:93` `_trajeDobla:110` `_trajeLargo:118` `_trajeGira:119` `trajeOnda:127` `TRAJE_ONDA_GLSL:134`
 
 ## js/juego/personajes.js — 4 KB, 45 líneas
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
@@ -1190,9 +1190,9 @@ _separa los bultos de una malla por el centro de su caja; los triángulos que qu
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
 `REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:42` `_recPinza:50` `recToma:54` `_recDedos:80` `recEstado:86` `REC_:124` `recCae:126` `_caeEcha:138` `recSuelta:144` `recCaen:147` `REC_CART:160` `REC_EMPUJA:161` `VIR_TOMA:162` `_cartucho:163` `_cargadorPistola:181` `recPiezas:188` `recBala:206` `recPega:211`
 
-## js/juego/gestos.js — 16 KB, 167 líneas
+## js/juego/gestos.js — 16 KB, 168 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
-`GES_:7` `RGES:12` `gestoPide:14` `updGesto:17` `gesAvanza:25` `gestoArma:43` `_gesMalla:50` `_gesObjeto:58` `GES:59` `_gesFaja:64` `GES:65` `_gesTira:86` `_gesMano:100` `gestoManos:102` `GES:103` `_gesMuslo:140` `_gesPierna:148` `GES:149`
+`GES_:7` `RGES:12` `gestoPide:14` `updGesto:17` `gesAvanza:25` `gestoArma:43` `_gesMalla:50` `_gesObjeto:58` `GES:59` `_gesFaja:64` `GES:65` `_gesTira:86` `_gesMano:100` `gestoManos:103` `GES:104` `_gesMuslo:141` `_gesPierna:149` `GES:150`
 
 ## js/juego/manos-toca.js — 19 KB, 202 líneas
 _cada cuadro, antes de la postura_
@@ -1202,9 +1202,9 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
-## js/juego/personajes-escala.js — 28 KB, 267 líneas
+## js/juego/personajes-escala.js — 28 KB, 269 líneas
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
-`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:110` `escalaFP:119` `_manoFP:134` `caidoFP:142` `reanimaFP:156` `cuerpoFoto:173` `cuerpoDesde:177` `alzaAnda:184` `alzaPose:191` `alzaPiernas:198` `alzaFrena:203` `alzaArma:208` `alzaToma:216` `alzaSaca:224` `alzaCarga:226` `alzaRodilla:232` `alzaPaso:239` `alzaPone:248`
+`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:193` `alzaPiernas:200` `alzaFrena:205` `alzaArma:210` `alzaToma:218` `alzaSaca:226` `alzaCarga:228` `alzaRodilla:234` `alzaPaso:241` `alzaPone:250`
 
 ## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
