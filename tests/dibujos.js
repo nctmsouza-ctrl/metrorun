@@ -1,8 +1,10 @@
 // Cuánto pide dibujar el Maipú real en cuatro lugares: llamadas, triángulos y memoria, y qué materiales y objetos las piden. Cuenta, no mide tiempo ni saca fotos.
-// Uso: node tests/dibujos.js [lugar...]   (plaza, pm01, templo, calle; ventana chica: las cuentas son las mismas que en 2K)
+// Uso: node tests/dibujos.js [lugar...]   (plaza, pm01, templo, calle; ventana chica: las cuentas son las mismas que en 2K). Falla si un lugar se pasa de su tope
 "use strict";
 const { chromium } = require('playwright');
 const path = require('path');
+// lo más que puede pedir cada lugar, vista y sombra. Son 10 ms por cuadro para los 100 fps que pidió Matías: si una pieza nueva se pasa, se junta con juntarGrupo (js/mundo/lotes-juntos.js), no se sube el tope
+const TOPE = { plaza: 500, calle: 660, templo: 290, pm01: 440 };
 const LUGARES = { plaza: [92, -20, 0], calle: [-81, 40, 0.8], templo: [-560, 20, Math.PI / 2], pm01: null };
 let igual = null;
 const pide = process.argv.slice(2);
@@ -28,6 +30,9 @@ function compara() {
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--js-flags=--expose-gc', '--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 640, height: 360 } }), errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  // contar no necesita pintar: así corre igual de rápido sin tarjeta de video. Solo pinta para comparar imágenes
+  await p.addInitScript(() => { window.__mudo = true; const G = WebGL2RenderingContext.prototype; for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) { const o = G[k]; G[k] = function () { if (!window.__mudo) o.apply(this, arguments); }; }
+    const e = G.getExtension; G.getExtension = function (n) { const x = e.call(this, n); if (n === 'WEBGL_multi_draw' && x && !x.__mudo) { x.__mudo = true; for (const k of ['multiDrawElementsWEBGL', 'multiDrawArraysWEBGL']) { const o = x[k].bind(x); x[k] = (...a) => { if (!window.__mudo) o(...a); }; } } return x; }; });
   try {
     await p.goto('file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/') + '?solo&prueba=real&intro=no', { waitUntil: 'commit' });
     await p.waitForFunction(() => window.__cv, null, { timeout: 75000, polling: 250 }); paso('código cargado');
@@ -35,23 +40,24 @@ function compara() {
     await p.evaluate(() => {
       const r = __cv.renderer, o = r.renderBufferDirect; window.__d = null;
       r.renderBufferDirect = function (cam, esc, geo, mat, obj, gr) {
-        if (__d && mat !== qMesh.material) {
+        const c0 = r.info.render.calls, r1 = o.apply(this, arguments);
+        if (__d && mat !== qMesh.material && r.info.render.calls > c0) {
           const paso = cam === sunL.shadow.camera ? 'sombra' : 'vista', q = __d[paso] || (__d[paso] = { ll: 0, tri: 0, por: {} });
-          const n = Math.min(gr ? gr.count : Infinity, geo.index ? geo.index.count : geo.attributes.position.count) / 3 * (obj.isInstancedMesh ? obj.count : 1);
+          const n = Math.min(gr ? gr.count : Infinity, geo.drawRange.count, geo.index ? geo.index.count : geo.attributes.position.count) / 3 * (obj.isInstancedMesh ? obj.count : 1);
           let raiz = obj; while (raiz.parent && raiz.parent.parent) raiz = raiz.parent;
           const k = (obj.name || obj.userData.ch || raiz.name || obj.type) + ' · ' + (obj.material.name || obj.material.type || 'varios') + (obj.isInstancedMesh ? ' · inst' : '');
           const e = q.por[k] || (q.por[k] = [0, 0]); q.ll++; q.tri += n; e[0]++; e[1] += n;
         }
-        return o.apply(this, arguments);
+        return r1;
       };
     });
-    paso('mapa listo'); const R = {};
+    paso('mapa listo'); await p.waitForFunction(() => PREP.mundo === 2, null, { timeout: 90000, polling: 500 }); const R = {};
     for (const k of Object.keys(LUGARES).filter(k => !pide.length || pide.includes(k))) {
       await p.evaluate(([k, l]) => {
         if (k === 'pm01') { escenas.enterMetro('base', true); return; }
         const s = __cv.st; s.x = l[0]; s.z = l[1]; s.y = groundYAt(l[0], l[1], 3) + 0.2; s.vx = s.vy = s.vz = 0; s.hp = 999; __cv.cam.fx = l[0]; __cv.cam.fz = l[1]; __cv.cam.yaw = l[2]; __cv.cam.pitch = 0.15;
       }, [k, LUGARES[k]]);
-      await p.waitForFunction(() => !AQQ.length && !AQCUR, null, { timeout: 20000 });
+      await p.waitForFunction(() => !AQQ.length && !AQCUR, null, { timeout: 90000 }); await p.waitForTimeout(3000);
       R[k] = await p.evaluate(() => new Promise(fin => {
         const N = 10; let i = -15; const f = () => {
           if (i === 0) window.__d = {};
@@ -63,7 +69,8 @@ function compara() {
           fin({ ...s, lugar: [st.x, st.y, st.z].map(Math.round), geometrias: m.geometries, texturas: m.textures, programas: renderer.info.programs.length, heapMB: Math.round(performance.memory.usedJSHeapSize / 1048576) });
         }; requestAnimationFrame(f);
       })); paso(k);
-      if (k === 'plaza') igual = await p.evaluate(compara);
+      const van = (R[k].vista?.llamadas || 0) + (R[k].sombra?.llamadas || 0); if (van > TOPE[k]) errs.push(`${k}: ${van} órdenes de dibujo por cuadro y el tope es ${TOPE[k]}`);
+      if (k === 'plaza') { await p.evaluate(() => { window.__mudo = false; }); igual = await p.evaluate(compara); await p.evaluate(() => { window.__mudo = true; }); }
     }
     console.log(JSON.stringify(R, null, 1));
     if (!pide.length || pide.includes('plaza')) console.log(JSON.stringify(igual));

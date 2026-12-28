@@ -56,6 +56,28 @@ function rachaVuelve(b){rachaPone(Math.max(prog.sal.r,Math.min(b.racha,rachaTope
 // n: las salidas que lleva el personaje; con la racha en el máximo, dicen cuál toca
 const rachaDa=(r,n=prog.sal.n)=>{const R=VOL_.racha;return r<R.topeMax?R.compuerta[r-1]||null:R.siempre[n%R.siempre.length];};
 
+/* ---- los que esperan ---- lo que cambió en PM-01 mientras no estabas. Sale de las reglas de vecinos.js: aquí solo se dice, una cosa, la más grave */
+const gentePasa=v=>Object.fromEntries(Object.keys(v.g).map(id=>[id,vecEtapa(v.g[id])]));
+// v: los vecinos (VECV.v) · antes: gentePasa al salir · trae: conservas que vienen en la mochila. Devuelve {id: de quién es la cara, t, n, mal, que: lo que dirá quien te recibe}
+function genteDice(v,antes,trae=0,med=false){
+  if(!v)return null;const V=vecVivos(v),N=id=>VEC_.gente[id].nombre.split(" ")[0],G=VOL_.gente,peor=L=>L.sort((a,b)=>vecDano(v.g[b])-vecDano(v.g[a]))[0],dias=q=>{const d=Math.floor(q/Math.max(1,V.length));return d<1?"menos de un día":d===1?"un día":d+" días";};
+  const m=antes&&vecMuertos(v).filter(id=>antes[id]<4).pop();if(m)return{id:m,t:"Murió "+N(m),n:G.muere,mal:2,que:"luto"};
+  const come=trae?(trae>1?"Tus "+trae+" conservas son ":"Tu caja de conservas es ")+dias(trae*VEC_.caja)+" más de comida. Déjala en el alijo".replace("Déjala",trae>1?"Déjalas":"Déjala"):"";
+  const por=id=>{const c=vecCausa(v.g[id]);if(c==="hambre"&&come)return come;if({hambre:v.comida<1,sed:v.agua<1,aire:v.aire<0.6}[c])return G[c];return c==="aire"&&VEC_.gente[id].enfermo&&!v.g[id].sano&&!med?G.pulmones:med?G.cuidan:G.sana;}; // solo se culpa a lo que falta ahora
+  const g=peor(V.filter(id=>vecEtapa(v.g[id])>=3));if(g)return{id:g,t:N(g)+" está grave",n:por(g),mal:2,que:"grave"};
+  const e=antes&&peor(V.filter(id=>vecEtapa(v.g[id])>antes[id]));if(e)return{id:e,t:N(e)+" empeoró mientras no estabas",n:por(e),mal:1};
+  if(v.comida<V.length*G.pocos)return{id:v.g.norma.muere?V[0]:"norma",t:v.comida<1?"No queda comida":"Comida para "+dias(v.comida),n:come||G.hambre,mal:1,que:trae?"":"poca"};
+  const s=antes&&V.find(id=>vecEtapa(v.g[id])<antes[id]);if(s)return{id:s,t:N(s)+" está mejor",n:come||G.mejor,mal:0};
+  const x=peor(V.filter(id=>vecEtapa(v.g[id])>=1));if(x)return{id:x,t:N(x)+(vecEtapa(v.g[x])>1?" sigue mal":" anda decaído".replace("decaído",G.ella.includes(x)?"decaída":"decaído")),n:por(x),mal:1};
+  return{id:V.includes("norma")?"norma":V[0],t:"Están todos bien",n:come||"Hay comida para "+dias(v.comida),mal:0};
+}
+const genteLuto=()=>!!VECV.v&&!!ciclo.salida?.gente&&vecMuertos(VECV.v).some(id=>ciclo.salida.gente[id]<4);
+const genteAhora=()=>introActiva(INT.p)?null:genteDice(VECV.v,ciclo.salida?.gente,backpack.quantity("conservas"),oficioEsta("medica"));
+function genteFila(){
+  const q=genteAhora();if(!q||!q.id)return[];
+  const g=salEl("section","","gente"),c=salEl("i"),t=salEl("div");g.dataset.mal=q.mal;c.style.backgroundImage="url(img/retratos/vec-"+q.id+".webp)";t.append(salEl("strong",q.t),salEl("small",q.n));g.append(c,t);return[g];
+}
+
 /* ---- el cierre ---- s: con qué se salió (nuevaSalida) */
 function salidaCierra(s){
   const B=CONFIG.base.bonoRegreso,A=ciclo.alijo,xp=Math.max(0,xpTotal()-s.xp),kg=Math.max(0,backpack.weight()-s.peso),r=prog.sal.r,aire=aireTotal(ciclo.aire)/s.ref>=B.aireMinimo;
@@ -105,7 +127,7 @@ function salidaMuestra(d){
   SAL.sube=subio?0:d.xp+d.bono;
   if(salTraje())TRIUNFO.append(n("small",salTraje()));
   if(d.trae.length)TRIUNFO.append(cosas(d.trae,"",salSirve));
-  if(subio)[392,494,588,784].forEach((f,k)=>audLuego(()=>tone(f,f,0.5+k*0.15,"triangle",0.045),k*130));
+  if(subio&&!genteLuto())[392,494,588,784].forEach((f,k)=>audLuego(()=>tone(f,f,0.5+k*0.15,"triangle",0.045),k*130));
   // un solo gancho grande, con su imagen: el dato de Rubén
   const L=[],dt=datoCual(ciclo.alijo),tope=rachaTope(ciclo.alijo),M=SAL.metas,ya=M.find(m=>!m.k),m=M.find(m=>m.k>0);
   if(dt>=0){
@@ -121,7 +143,7 @@ function salidaMuestra(d){
   if(ya)L.push(n("p","Ya alcanza: "+ya.nombre));
   else if(m&&!d.trae.some(([id])=>M.some(m=>m.pide[id]))){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
   L.push(pal);
-  SALIDA.replaceChildren(...L);SALIDA.hidden=true;TRIUNFO.hidden=false;SAL.t=VOL_.cierre.dura;
+  const luto=genteLuto();SALIDA.replaceChildren(...genteFila(),...L);SALIDA.hidden=!luto;TRIUNFO.hidden=luto;SAL.t=VOL_.cierre.dura-(luto?VOL_.cierre.dato:0); // si murió alguien mientras no estabas, no se festeja: primero, eso
 }
 // lo que se acaba de tomar del baúl o de la mochila perdida: sus fotos y para qué sirvió. Arriba al centro, sin tapar la mira
 function salToma(titulo,L,pie,r=0){ // r: la racha, si viene del baúl

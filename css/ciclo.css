@@ -130,3 +130,11 @@ body:has(#triunfo:not([hidden])) #keys{opacity:0}#stage:has(>#triunfo:not([hidde
 #charla small{margin-left:.7em;font-size:.82em;color:var(--polvo)}
 #charla li.no{opacity:.55}
 #stage:has(>#charla:not([hidden])) #radio[data-modo=persona]{visibility:hidden}
+/* cómo está la gente, lo primero al volver (genteFila, salida.js) */
+#salida .gente{display:flex;align-items:center;gap:.9em;margin:0 0 .75em;padding:0 0 .75em;border-bottom:.1em solid rgb(255 255 255/.16)}#salida .gente i{flex:none;width:5em;height:5em;border-radius:50%;background:var(--falta) center/cover;box-shadow:0 0 0 .18em var(--papel)}
+#salida .gente div{height:auto;margin:0;border-radius:0;background:none}#salida .gente strong{display:block;font:700 1.5em/1.1 var(--letrero)}#salida .gente small{display:block;margin-top:.2em;font-size:1.1em;color:var(--papel)}
+#salida .gente[data-mal="1"] i{box-shadow:0 0 0 .18em var(--ocre)}#salida .gente[data-mal="2"] i{box-shadow:0 0 0 .18em var(--oxido)}#salida .gente[data-mal="2"] strong{color:var(--oxido)}
+#stage:not(.antePuerta):has(>#salida:not([hidden]) .gente)>#radio{top:35em}#stage:not(.antePuerta):has(>#salida:not([hidden]) .gente~article .plano)>#radio{top:41.5em}
+/* con malas noticias manda la persona, y el botín se achica */
+#salida .gente[data-mal="1"]~article .foto{height:6.2em}#salida .gente[data-mal="1"]~article .foto em{height:4.2em}
+#salida .gente[data-mal="2"]{gap:1.1em}#salida .gente[data-mal="2"] i{width:8em;height:8em}#salida .gente[data-mal="2"] strong{font-size:2.1em}#salida .gente[data-mal="2"]~article .foto{height:4.4em;filter:saturate(.55) brightness(.8)}#salida .gente[data-mal="2"]~article .foto em{height:3.4em;width:6em}#salida .gente[data-mal="2"]~article .foto h4{font-size:1.5em}#salida .gente[data-mal="2"]~.palotes,#salida .gente[data-mal="2"]~article:not(:has(.plano))>p{display:none}

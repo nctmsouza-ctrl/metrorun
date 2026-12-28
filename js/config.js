@@ -54,7 +54,8 @@ const CONFIG = {
   },
 
   deltoides: { // el hombro de la manga (personajes-deltoides.js). Solo dibujo
-    gira: { atleta: 0.6 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. La que no está queda con la manga de siempre (en las anchas la inflaba)
+    gira: { atleta: 0.6, ingeniero: 0.6, grafitera: 0.6, cantante: 0.6 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. La médica y el veterinario quedan con la manga de siempre: girando a medias se les hacía una bola
+    placas: ["atleta", "cantante"], // en cuáles las hombreras duras también giran a medias; en las otras las láminas se separaban
     tuerce: 0.15,        // cuánto lo acompaña cuando el brazo gira sobre sí mismo (al cruzarlo por delante)
     pieza: -0.15,        // m respecto de la articulación: una pieza suelta que no baja de aquí (una lámina de la hombrera) gira entera, sin torcerse
     alto: [-0.12, 0.02],  // m respecto de la articulación: desde dónde empieza a ser hombro y desde dónde lo es entero
