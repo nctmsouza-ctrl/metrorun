@@ -2,7 +2,7 @@
    donde hay árboles cerca. Láminas de hojas sueltas de foto (img/tex/follaje/hojarasca.webp, tools/texturas/follaje.py). Va al final del armado, con el terreno y
    los árboles puestos. Solo se ve: nada choca, y el servidor no lo arma. Perillas en CONFIG.mundo.hojarasca. Script clásico. */
 "use strict";
-const HJR={n:0}; // láminas puestas (tests/arboles.js)
+const HJR={n:0,pide:[],listo:false}; // láminas puestas (tests/arboles.js)
 const HJR_ARB={otono:[11,1],platano:[7,1],quillay:[4,0],pimiento:[4,0],seco:[3,3],cedro:[3,3],cedroSeco:[4,3],palma:[1,3]}; // láminas bajo el árbol y cuál manda
 function hojarascaMaterial(){
   const m=MATB.PZ_HJR=new THREE.MeshLambertMaterial({color:new THREE.Color(1.3,1.24,1.2),map:follajeImagen("hojarasca.webp"),vertexColors:true,alphaTest:0.35,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});m.alphaToCoverage=true;m.userData.liso=true;
@@ -17,8 +17,10 @@ function hojarascaPone(k,x,z,w,d,yaw,t,sube=0){
   if(Math.abs(P[0][1]+P[2][1]-2*(y0+sube)-0.026)>0.03||Math.abs(P[1][1]+P[3][1]-2*(y0+sube)-0.026)>0.03)return false;
   const u=k%2*0.5,v=k<2?0.5:0;pzQ("PZ_HJR",P[0],P[1],P[2],P[3],t,[[u,v],[u+0.5,v],[u+0.5,v+0.5],[u,v+0.5]]);HJR.n++;return true;
 }
+// los montones de hojas que pide pzMancha(3): se anotan y salen con las láminas de foto cuando ya está todo el suelo puesto
+function hojarascaMonton(x,y,z,w,d,yaw){if(HJR.listo)hojarascaPone((x*7+z*3|0)&1?1:0,x,z,Math.max(w,d),Math.max(w,d),yaw,0xd8d0c4);else HJR.pide.push([x,z,Math.min(2.8,Math.max(w,d)),yaw]);}
 function hojarasca(){
-  if(SIN_DIBUJO)return;hojarascaMaterial();const C=CONFIG.mundo.hojarasca,R=aRand(7713),r=(a,b)=>a+(b-a)*R(),tono=()=>{const v=r(0.7,1)*255|0;return v<<16|v*0.97<<8|v*0.92;};
+  if(SIN_DIBUJO)return;hojarascaMaterial();HJR.listo=true;for(const [x,z,w,g] of HJR.pide)hojarascaMonton(x,0,z,w,w,g);HJR.pide.length=0;const C=CONFIG.mundo.hojarasca,R=aRand(7713),r=(a,b)=>a+(b-a)*R(),tono=()=>{const v=r(0.7,1)*255|0;return v<<16|v*0.97<<8|v*0.92;};
   const B=new Map(),bal=(x,z)=>Math.floor(x/C.lejos)*4096+Math.floor(z/C.lejos); // árboles por cuadro: en la cuneta hay hojas donde hay de qué
   for(const a of ARB.L){const [n,k]=HJR_ARB[a.esp]||[0,0],q=bal(a.x,a.z),sube=enPrado(a.x,a.z)?0.1:clamp(a.y-hjSuelo(a.x,a.z),0,0.6);B.set(q,(B.get(q)||0)+n); // el pasto de los prados se dibuja más alto que su choque
     for(let i=0;i<n;i++)for(let j=0;j<3;j++){const g=R()*6.283,d=a.h*0.42*Math.sqrt(R())+0.3,w=r(1.7,2.9),x=a.x+Math.cos(g)*d,z=a.z+Math.sin(g)*d,p=sube===0.1&&enPrado(a.x,a.z);if(p&&!enPrado(x,z))continue;if(hojarascaPone(i?R()<0.5?0:k:k,x,z,w,w,R()*6.283,tono(),sube))break;}}

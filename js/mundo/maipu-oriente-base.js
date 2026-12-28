@@ -29,7 +29,8 @@ function orBC(k,a0,b0,a1,b1,y0,y1,col,skip){orB(k,a0,b0,a1,b1,y0,y1,col,skip);ga
 function orCara(k,s,c,t0,t1,y0,y1,col,X){
   const q=s==="s"?[[t0,c],[t1,c]]:s==="n"?[[t1,c],[t0,c]]:s==="e"?[[c,t1],[c,t0]]:[[c,t0],[c,t1]];
   lq(k,[q[0][0],y0,q[0][1]],[q[1][0],y0,q[1][1]],[q[1][0],y1,q[1][1]],[q[0][0],y1,q[0][1]],col,X);}
-function orPlano(k,a0,b0,a1,b1,y,arriba,col){if(arriba)lq(k,[a0,y,b1],[a1,y,b1],[a1,y,b0],[a0,y,b0],col);else lq(k,[a0,y,b0],[a1,y,b0],[a1,y,b1],[a0,y,b1],col);}
+function orPlano(k,a0,b0,a1,b1,y,arriba,col){if(arriba&&k==="conc"&&radPano([WP(a0,y,b1),WP(a1,y,b1),WP(a1,y,b0),WP(a0,y,b0)],WP(a0,y,b0)[1],col))return; // vereda de hormigón: veredas-radier.js
+  if(arriba)lq(k,[a0,y,b1],[a1,y,b1],[a1,y,b0],[a0,y,b0],col);else lq(k,[a0,y,b0],[a1,y,b0],[a1,y,b1],[a0,y,b1],col);}
 // vidrio de lejos con interior simulado: se oculta al cargar el detalle
 function orFalso(s,c,t0,t1,y0,y1,dep,sd){const w=t1-t0,h=y1-y0+0.5,V=(t,y)=>[t-t0,y-y0+0.2,w,h,dep,sd,0,(t-t0)/w,(y-y0)/(y1-y0)];orCara("gfake",s,c,t0,t1,y0,y1,AWHT,[V(t0,y0),V(t1,y0),V(t1,y1),V(t0,y1)]);}
 // muro con vanos [[t0,t1,y0,y1],…]: s = lado de afuera, c = plano de afuera, g = espesor hacia adentro
@@ -86,7 +87,13 @@ function orEscombro(a,b,ra,rb,y,h,n,R,cols){const pal=cols||[0x9a948a,0x86807a,0
   gasCascajo(a,b,ra,rb,y,Math.round(n*2.5),pal,gasAzar(a,b,3));
   for(const f of [1,0.62,0.32])orCol(a-ra*f,b-rb*f,a+ra*f,b+rb*f,y,y+h*(1.02-f)*0.9+0.08);}
 // papeles y basura chica en el suelo
-function orPapeles(a0,b0,a1,b1,y,n,R){for(let i=0;i<n;i++){const a=a0+R()*(a1-a0),b=b0+R()*(b1-b0),g=R()*3.14,yy=y+0.016+i%7*0.0015;orEn(a,b,g,0,()=>lq("lac",[0,yy,0.297],[0.21,yy,0.297],[0.21,yy,0],[0,yy,0],C3([0xe6e3da,0xd6d1c2,0xc9d4da,0xb8b09c][i%4])));}}
+function orPapeles(a0,b0,a1,b1,y,n,R){for(let i=0;i<n;i++){const a=a0+R()*(a1-a0),b=b0+R()*(b1-b0),g=R()*3.14,yy=y+0.016+i%7*0.0015;if(!SIN_DIBUJO)orEn(a,b,g,0,()=>orHoja(yy,i,a*7.3+b*3.1));}}
+// una hoja mojada y vuelta a secar: tres franjas dobladas, una punta levantada, mugre despareja y a veces rota
+function orHoja(y,i,q){
+  const s=n=>Math.abs(Math.sin(q*12.9+n*78.2)*43758.5)%1,c=C3([0xc2bba8,0xb0a88f,0xa9aca4,0x968a70][i%4]),w=0.21,l=0.297,p=s(1)<0.35?1:0,h=[0.002+s(2)*s(2)*0.05,0,s(3)*0.007,s(4)*s(4)*0.035],x=[[0,w],[0,w],[0,w],[0,w]];
+  x[3][1]=w*(0.45+0.55*s(5));if(p)x[0][0]=w*0.35*s(6);
+  for(let j=0;j<3;j++){const z0=l*j/3,z1=l*(j+1)/3,[a0,a1]=x[j],[b0,b1]=x[j+1],k=0.62+0.38*s(7+j),e=j===2?0.012*s(11):0;lq("lac",[b0,y+h[j+1],z1+e],[b1,y+h[j+1]*0.4,z1],[a1,y+h[j]*0.5,z0],[a0,y+h[j],z0],cmul(c,k));}
+}
 /* ---- registro de un edificio de la hilera: parte fija, versión de lejos y detalle ---- */
 const OR_PLANTAS=[]; // esquinas de todo edificio hecho con este kit: maipu-barrios.js no construye encima
 function orEdificio(o){const c=o.W/2,d=o.L/2;orFr(o.x,o.z,o.ang);OR_PLANTAS.push([[0,0],[o.W,0],[o.W,o.L],[0,o.L]].map(([a,b])=>{const p=WP(a,0,b);return [p[0],p[2]];}));const p=WP(c,0,d),hx=c*OR_C+d*OR_S,hz=d*OR_C+c*OR_S;

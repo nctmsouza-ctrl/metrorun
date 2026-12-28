@@ -31,6 +31,11 @@ class Cuerpo:
     def pieza(s, f):   # la pieza suelta más grande que cumple f(mínimo, máximo)
         return s.raiz == max((k for k, (a, z, _) in s.caja.items() if f(a, z)), key=lambda k: s.caja[k][2])
 
+    def esconde_restos(s):   # atleta: parches del modelo base que quedaron flotando junto al antebrazo al afinarlo; se juntan en un punto dentro del brazo
+        for k, (a, z, n) in s.caja.items():
+            m = (a + z) / 2
+            if n < 30 and 0.155 < abs(m[0]) < 0.171 and 0.79 < m[2] < 0.96: s.P[s.raiz == k] = (np.sign(m[0]) * 0.205, -0.004, m[2]); print("escondido", k, n)
+
     def de(s, *huesos): return sum(((s.J == s.H.index(h)) * s.W).sum(1) for h in huesos) / 255.0
 
     def pesos(s, i): return {h: ((s.J[i] == k) * s.W[i]).sum(1) / 255.0 for k, h in enumerate(s.H) if ((s.J[i] == k) * s.W[i]).any()}

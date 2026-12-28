@@ -32,8 +32,10 @@ function deltoidesPone(g,placas){
   if(!r){
     const s=s0.clone(),w=w0.clone(),I=s.array,W=w.array,P=g.attributes.position,y0=PR.ORI.shL[1],[a,b]=DEL_.alto,n=H.length,R=_trajePartes(g),pz=new Map();
     for(const i of new Set(g.index.array)){const y=P.getY(i),q=pz.get(R(i));if(!q)pz.set(R(i),[y,y]);else{if(y<q[0])q[0]=y;if(y>q[1])q[1]=y;}}
+    const pesoDe=(i,j)=>{let v=0;for(let q=0;q<4;q++)if(I[i*4+q]===j)v+=W[i*4+q];return v;},uno=W instanceof Float32Array?1:255;
+    for(const h of ["shL","shR"]){const j=H.indexOf(h);if(j>=0)for(const i of new Set(g.index.array)){const q=pz.get(R(i)),v=pesoDe(i,j)/uno;if(v>0){q[2]=Math.min(q[2]??1,v);q[3]=Math.max(q[3]??0,v);}}} // la que reparte distinto sus puntos es tela (la costura de la sisa), no una pieza dura
     for(const [k,h] of ["shL","shR"].entries()){const j=H.indexOf(h);if(j<0)continue;
-      for(let i=0;i<P.count;i++){const q0=pz.get(R(i)),dura=q0&&q0[0]>y0+DEL_.pieza;if(dura&&!placas)continue;
+      for(let i=0;i<P.count;i++){const q0=pz.get(R(i)),dura=q0&&q0[0]>y0+DEL_.pieza&&q0[3]-q0[2]<0.1;if(dura&&!placas)continue;
         const f=suave(clamp(((dura?lerp(q0[1],q0[0],0.3):P.getY(i))-y0-a)/(b-a),0,1));if(f<=0)continue;
         let e=-1,m=-1;for(let q=0;q<4;q++){const v=W[i*4+q];if(v>0&&I[i*4+q]===j)e=q;else if(m<0||v<W[i*4+m])m=q;}
         if(e<0)continue;const t=W[i*4+e],p=W instanceof Float32Array?t*f:Math.round(t*f);if(p<=0)continue;
