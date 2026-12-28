@@ -27,7 +27,7 @@ CONFIG.zonas={
   modos:{
     mano:{escapa:0.5},                     // hay que mantener E. escapa: s que se pierden por cada s sin nadie, en los pasos que lo piden (baja)
     presion:{sube:11, bota:0.55, pierde:8, ola:2}, // s en llegar al tope · desde qué presión se puede botar · s que se pierden si revienta · cuántas trae el ruido
-    fusible:{cortes:[0.3,0.65], baja:0.35},  // en qué partes del tiempo se corta la luz · s que se pierden por cada s sin luz
+    fusible:{cortes:[0.3,0.65], baja:0.35, junto:4},  // en qué partes del tiempo se corta la luz · s que se pierden por cada s sin luz · m del tablero desde donde el panel ya dice la tecla
     gira:{rumbos:8, lado:0.35, cambia:[0.45]}  // rumbos de la antena · cuánto avanza con la señal a medias · en qué parte se pierde y hay que buscarla de nuevo
   },
   tic:20,                                  // s entre dos cuentas del tren
