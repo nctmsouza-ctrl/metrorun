@@ -1970,9 +1970,9 @@ _frazada tirada: w por l, con pliegues que corren hacia un lado y orillas que no
 _antena de techo sobre un trípode, con su barra para girarla. Devuelve lo que gira_
 `ZCO:6` `zcAntena:9` `zcCable:27` `zcBomba:29` `zcMesa:51` `ZC_ARCO:58` `zcManometro:60` `ZC_HACE:76` `zcInstalar:77` `updCosasZona:81`
 
-## js/juego/zonas-vivas.js — 11 KB, 92 líneas
+## js/juego/zonas-vivas.js — 11 KB, 94 líneas
 _a qué z está el frente de un mueble en ese punto; si no hay nada ahí, z0_
-`zvFrente:6` `ZV_CAJA:10` `zvCaja:11` `zvCajaVa:44` `zvGenerador:56` `zvGeneradorVa:57` `zvFrio:62` `zvGrados:68` `zvTablero:74` `zvTableroVa:82` `ZV_HACE:83` `zvPon:85` `updVivas:87`
+`zvFrente:6` `ZV_CAJA:10` `zvCaja:11` `zvCajaVa:45` `zvGenerador:57` `zvGeneradorVa:58` `zvFrio:63` `zvGrados:69` `zvTablero:75` `zvTableroVa:84` `ZV_HACE:85` `zvPon:87` `updVivas:89`
 
 ## js/juego/encargos-vista.js — 15 KB, 153 líneas
 _lo que llega del servidor_
