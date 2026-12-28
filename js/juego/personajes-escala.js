@@ -34,6 +34,8 @@ function escalaPose(s,K,TJ){
   }else E.t=0;
   TJ.anL=TJ.knL-TJ.thLX;TJ.anR=TJ.knR-TJ.thRX;
 }
+// en el aire los dedos van a medio abrir y se cierran antes de llegar: tan rápido como trepa, si esperaban el peldaño nunca alcanzaban a agarrarlo
+const escalaDedos=A=>A.t>0.05&&A.t<0.4?"rollo":"peldano";
 // una pierna hasta que el tobillo quede en W, con la rodilla hacia adelante y afuera; el pie queda plano y mirando al frente
 function escalaPierna(K,L,l,W,yaw,w){
   K.hips.updateWorldMatrix(true,false);const qi=K.hips.getWorldQuaternion(_esQ[0]).invert(),C=L.th.getWorldPosition(_esV[0]),e=K.alto||1,a=16*V*e,b=15*V*e,d=_esV[1].copy(W).sub(C),n=Math.min(d.length(),(a+b)*0.995);d.normalize();
@@ -49,13 +51,14 @@ function escalaPone(s,K,dt){
   if(escalaGuardando(K)){E.d=0;const b=E.br||(E.br={p:new THREE.Vector3(),q:new THREE.Quaternion()}),R=K.armR.wr;R.updateWorldMatrix(true,false);K.chest.worldToLocal(R.getWorldPosition(b.p));R.getWorldQuaternion(b.q).premultiply(K.chest.getWorldQuaternion(_esQ[4]).invert());} // dónde va la mano que guarda el arma, en el marco del pecho
   else{E.d=Math.min(1,(E.d??1)+dt/ESC_.llega);if(E.br&&E.d>=1)E.br=null;} // la derecha toma el peldaño después, desde donde quedó
   E.w=clamp(E.w+(ok?dt:-dt)/ESC_.toma,0,1);E.wp=clamp((E.wp||0)+(pies?dt:-dt)/ESC_.toma,0,1);
-  if(s.trepa==null){K.esc=null;return;}
+  if(s.trepa==null){K.esc=null;for(const B of [K.armL,K.armR])if(B.sh0)B.sh.position.copy(B.sh0);return;}
   const w=suave(E.w);if(!w||!M||mio)return;
   // quieto a medio paso no se queda con la mano en el aire: termina de tomar
   const quieto=Math.abs(s.y-(E.y??s.y))<0.002;E.y=s.y;E.q=clamp((E.q||0)+(quieto?dt:-dt)/0.2,0,1);
   // el tronco sigue a las manos en el mismo cuadro (por la postura llegaba tarde y se borraba): la cadera va a la bota que empuja, el hombro sube con la mano que busca y el cuerpo se pega al tirar
   {const G=ESC_.vive,a=Math.PI*(s.y+ESC_.mano-M.P.y0)/M.P.paso,c=Math.cos(a),m=suave(E.wp)*(1-suave(E.t||0)),q=1-0.6*suave(E.q||0),v=m*q,z=Math.cos(a-0.8),n=1-c*c;
-    K.hips.position.x+=G.corre*z*v;K.hips.rotation.y+=G.cadera*c*v;K.hips.rotation.z+=G.ladea*0.6*c*v;K.spine.rotation.x-=G.tira*0.5*n*v;K.chest.rotation.x-=G.tira*0.5*n*v;K.chest.rotation.y-=G.pecho*c*v;K.chest.rotation.z-=G.ladea*c*v;K.head.rotation.x+=G.tira*0.6*n*v;K.head.rotation.y+=(G.pecho-G.cadera)*0.7*c*v;K.head.rotation.z+=G.ladea*0.4*c*v;}
+    K.hips.position.x+=G.corre*z*v;K.hips.rotation.y+=G.cadera*c*v;K.hips.rotation.z+=G.ladea*0.6*c*v;K.spine.rotation.x-=G.tira*0.5*n*v;K.chest.rotation.x-=G.tira*0.5*n*v;K.chest.rotation.y-=G.pecho*c*v;K.chest.rotation.z-=G.ladea*c*v;K.head.rotation.x+=G.tira*0.6*n*v;K.head.rotation.y+=(G.pecho-G.cadera)*0.7*c*v;K.head.rotation.z+=G.ladea*0.4*c*v;
+    for(const [l,B] of [[-1,K.armL],[1,K.armR]])if(B.sh0){B.sh.position.copy(B.sh0);B.sh.position.y+=G.hombro*(0.5+0.5*l*Math.sin(a))*m;}} // la clavícula sube cuando la mano llega arriba
   const P=M.P,p=K.player.position,k=ESC_.separa*suave(E.wp);p.x-=M.fx*k;p.z-=M.fz*k;K.player.updateMatrixWorld(true);
   const rx=Math.cos(M.g),rz=-Math.sin(M.g),q=suave(E.q);
   for(const l of [-1,1]){
@@ -67,7 +70,7 @@ function escalaPone(s,K,dt){
       K.chest.worldToLocal(mu);_esV[4].copy(E.br.p).multiplyScalar((1-e)*(1-e)).addScaledVector(_esV[3].set(...C),2*e*(1-e)).addScaledVector(mu,e*e);K.chest.localToWorld(mu.copy(_esV[4]));
       qm.slerp(_esQ[4].copy(E.br.q).premultiply(K.chest.getWorldQuaternion(_esQ[0])),1-e);codo.forEach((v,i)=>codo[i]=lerp(S.getComponent(i),v,e));}
     tirAlcanza(K,l,mu,qm,codo,w);
-    MANOS.pide(K,l,A.aire>0.25||l>0&&E.d<0.6?"abierta":"rollo",w);
+    MANOS.pide(K,l,l>0&&E.d<0.6?"abierta":escalaDedos(A),w);
   }
 }
 
@@ -94,7 +97,7 @@ function escalaFP(ver){
     const mundo=(v,ad,la,y)=>v.set(M.fx*ad+rx*l*la,y,M.fz*ad+rz*l*la),hd=-ESC_.palma-0.09*A.aire;
     const W=mundo(_efV[0],hd,ESC_.ancho[0],A.y-ESC_.muneca-(1-w)*G.sube);W.x+=M.x-C.x;W.z+=M.z-C.z;W.y-=C.y;
     _manoFP(K,l,W,mundo(_efV[1],-G.hombro[2],G.hombro[0],G.hombro[1]),w,mundo(_efV[2],-0.5,0,-0.87),_efV[3].set(-l*M.fx,0,-l*M.fz),M.g);
-    MANOS.pide(K,l,A.aire>0.25?"abierta":"rollo",1);
+    MANOS.pide(K,l,escalaDedos(A),1);
   }
 }
 
