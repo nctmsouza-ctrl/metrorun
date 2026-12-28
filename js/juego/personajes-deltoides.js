@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/personajes-deltoides.js — el hombro se dobla como un hombro: la parte alta de la manga gira solo la mitad que el brazo.
    Antes giraba entera con él, como una pieza rígida, y al apuntar el borde de atrás se abría en punta y dejaba un hueco oscuro.
-   Solo en las vocaciones de CONFIG.deltoides.gira: en las de manga ancha se probó y la inflaba.
+   Solo en las vocaciones de CONFIG.deltoides.gira. A las de chaqueta las inflaba mientras la manga fue una almohada aparte; con hombro_ropa.py ya no.
    Son dos huesos de ayuda (shL2 y shR2) en el mismo lugar del hombro, que se acomodan solos. El reparto se hace al final, sobre una copia de los pesos: quien mide la malla
    por huesos (trajes, contextura, manos) ve la de siempre. En primera persona giran con el brazo, como antes (deltoidesEntero).
    Solo dibujo. Números en CONFIG.deltoides. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
