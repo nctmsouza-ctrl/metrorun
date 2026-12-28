@@ -49,8 +49,8 @@ function updHoja(){
   const g=HOJ.g,b=perdidaHay(),i=datoHay();if(!g)return;const k=b?"b"+b.x+":"+b.stock.length:i<0?"":datoClave()+i+hojaNota();if(k===HOJ.clave)return;HOJ.clave=k;
   if(!k){g.visible=HOJ.f.visible=false;return;}
   const D=b?null:datoDe(ciclo.alijo),q=b||CAJAS[i],id=b?perdidaCosas(b)[0]?.[0]:Object.keys(datoDa(ciclo.alijo,0))[0],lugar=b?perdidaLugar(b)||"Donde caíste":q.rotulo[0]+q.rotulo.slice(1).toLowerCase(),abre=u=>new Promise(r=>{if(!_isHttp)return r(null);const o=new Image();o.onload=()=>r(o);o.onerror=()=>r(null);o.src=u;}); // abierto como archivo, el navegador no deja usar fotos en un lienzo: queda solo lo escrito
-  Promise.all([b?hojaPlano(b):abre("img/datos/"+D.id+".webp"),abre("img/objetos/"+id+".webp")]).then(([foto,cosa])=>{
-    if(HOJ.clave!==k)return;hojaPinta(foto,cosa,b?"Tu mochila":datoPremio(),lugar,datoMetros(q)+" m",!b,b?"":hojaNota());g.visible=HOJ.f.visible=true;
+  Promise.all([b?hojaPlano(b):abre("img/datos/"+D.id+".webp"),abre("img/objetos/"+id+".webp"),!b&&hojaMia()?abre("img/objetos/"+Object.keys(D.da)[0]+".webp"):null]).then(([foto,cosa,mia])=>{
+    if(HOJ.clave!==k)return;hojaPinta(foto,cosa,b?"Tu mochila":datoPremio(),lugar,datoMetros(q)+" m",!b,b?"":hojaNota(),mia);g.visible=HOJ.f.visible=true;
   });
 }
 // el camino a la mochila, a mano: la compuerta abajo, las cuadras y una cruz roja donde quedó. Norte arriba
@@ -64,18 +64,25 @@ function hojaPlano(b){
 }
 // lo que falta aquí abajo, con las palabras de la pizarra del comedor. Si el dato trae comida y queda para menos de CONFIG.volver.gente.pocos días; si no apura, lo que hay ahí para ti
 const hojaNota=()=>["conservas","reserva"].includes(ciclo.alijo.dat?.q)&&VECV.v&&comidaDias(VECV.v,ciclo.alijo)<VOL_.gente.pocos?comidaTexto(VECV.v,ciclo.alijo).pie:datoPara()?"Y para ti: "+backpack.items[Object.keys(datoDe(ciclo.alijo).da)[0]].name:"";
-function hojaPinta(foto,cosa,premio,lugar,lejos,oscura=true,nota=""){
+const hojaMia=()=>hojaNota().startsWith("Y para ti: ");
+// mia: la foto de tu premio, si la nota lo nombra
+function hojaPinta(foto,cosa,premio,lugar,lejos,oscura=true,nota="",mia=null){
   const c=HOJ.cv.getContext("2d"),W=1024,H=717,tinta="#1d1812",azar=azarDe(77);c.setTransform(1,0,0,1,0,0);
   c.fillStyle="#cdb48c";c.fillRect(0,0,W,H);for(let i=0;i<230;i++){c.fillStyle=i%2?"rgba(70,48,22,.07)":"rgba(255,236,200,.07)";c.fillRect(0,azar()*H,W,1+azar()*4);}
+  for(let i=0;i<9;i++){const x=azar()*W,y=azar()*H,r=50+azar()*150,g=c.createRadialGradient(x,y,r*0.2,x,y,r);g.addColorStop(0,"rgba(74,46,18,.2)");g.addColorStop(0.85,"rgba(74,46,18,.13)");g.addColorStop(1,"rgba(74,46,18,0)");c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);} // manchas de grasa y humedad
+  for(let i=0;i<150;i++){const l=azar()*4|0,a=azar(),n=5+azar()**4*46,w=14+azar()*60,x=l<2?a*W:l>2?W:0,y=l<2?(l?H:0):a*H;c.fillStyle=i%5?"rgba(52,32,14,.15)":"rgba(238,218,180,.28)";c.beginPath();c.ellipse(x,y,l<2?w:n,l<2?n:w,(azar()-0.5)*0.12,0,6.3);c.fill();} // los cantos, sobados
+  for(const [x,k] of [[612,1],[330,0.5]]){c.fillStyle=`rgba(44,26,10,${0.34*k})`;c.fillRect(x,0,5,H);c.fillStyle=`rgba(255,238,205,${0.3*k})`;c.fillRect(x+5,0,4,H);} // donde estuvo doblado
   const papel=(o,x,y,w,h,r,llena)=>{if(!o)return;c.save();c.translate(x+w/2,y+h/2);c.rotate(r);c.fillStyle="rgba(30,18,8,.4)";c.fillRect(-w/2+7,-h/2+9,w,h);c.fillStyle="#e8e2d2";c.fillRect(-w/2,-h/2,w,h);
     const a=w-24,b=h-24,k=(llena?Math.max:Math.min)(a/o.width,b/o.height);c.beginPath();c.rect(-a/2,-b/2,a,b);c.clip();c.filter=llena&&oscura?"brightness(1.7)":"none";c.drawImage(o,-o.width*k/2,-o.height*k/2,o.width*k,o.height*k);c.restore();
     c.fillStyle="rgba(214,204,170,.82)";c.save();c.translate(x+w/2,y+4);c.rotate(r-0.06);c.fillRect(-58,-19,116,38);c.restore();}; // con cinta
   papel(foto,44,40,560,330,-0.02,true);papel(cosa,640,52,336,300,0.035,false);
   if(oscura){c.save();c.translate(150,352);c.rotate(-0.05);c.fillStyle="#e8e2d2";c.fillRect(-122,-38,244,76);c.fillStyle="#8c2a1c";c.font="700 58px "+RAV.letra;c.textAlign="center";c.textBaseline="middle";c.fillText("De paso",0,2,216);c.restore();} // la misión sigue siendo lo primero
-  c.fillStyle=tinta;c.font="700 142px "+RAV.letra;c.textBaseline="alphabetic";c.fillText(premio,48,512,nota?W-490:W-96);
-  c.font="700 80px "+RAV.letra;c.fillText(lugar+", a "+lejos,50,632,W-300);c.font="600 50px "+RAV.letra;c.fillText("— Rubén",W-270,672,230);
-  c.strokeStyle=tinta;c.lineWidth=9;c.lineCap="round";c.beginPath();c.moveTo(50,544);c.quadraticCurveTo(W*0.4,532,W-90,548);c.stroke();
-  if(nota){ // el papel pegado encima: en rojo si falta comida; si no, lo tuyo
+  c.fillStyle=tinta;c.font="700 142px "+RAV.letra;c.textBaseline="alphabetic";c.fillText(premio,48,512,mia?W-470:nota?W-490:W-96);
+  c.font="700 80px "+RAV.letra;c.fillText(lugar+", a "+lejos,50,632,mia?W-470:W-300);c.font="600 50px "+RAV.letra;c.fillText("— Rubén",mia?330:W-270,mia?692:672,230);
+  c.strokeStyle=tinta;c.lineWidth=9;c.lineCap="round";c.beginPath();c.moveTo(50,544);c.quadraticCurveTo(W*0.4,532,mia?W-430:W-90,548);c.stroke();
+  if(mia){ // la foto de lo tuyo, con el nombre a mano
+    const k=Math.min(300/mia.width,168/mia.height),w=mia.width*k,h=mia.height*k;papel(mkCanvas(8,8),622,372,376,322,0.03,false);c.save();c.translate(810,533);c.rotate(0.03);c.drawImage(mia,-w/2,-h/2-2,w,h);c.fillStyle=tinta;c.textAlign="center";c.font="700 60px "+RAV.letra;c.fillText("Y para ti:",0,-96,340);c.font="700 66px "+RAV.letra;c.fillText(nota.slice(11),0,142,346);c.restore();
+  }else if(nota){ // el papel pegado encima: en rojo si falta comida; si no, lo tuyo
     const mio=nota.startsWith("Y para ti: "),P=mio?["Y para ti:",nota.slice(11)]:nota.split(" "),m=mio?1:Math.ceil(P.length/2),L=[P.slice(0,m).join(" "),P.slice(m).join(" ")];
     c.save();c.translate(800,446);c.rotate(0.05);c.fillStyle="rgba(30,18,8,.4)";c.fillRect(-190,-104,400,226);c.fillStyle="#f0e9d6";c.fillRect(-200,-114,400,226);c.fillStyle="rgba(214,204,170,.9)";c.fillRect(-56,-134,112,40);
     c.fillStyle=mio?tinta:"#b3271a";c.textAlign="center";c.font="700 "+(mio?54:78)+"px "+RAV.letra;c.fillText(L[0],0,mio?-28:-18,372);c.font="700 78px "+RAV.letra;c.fillText(L[1],0,72,372);c.restore();}

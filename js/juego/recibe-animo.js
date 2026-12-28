@@ -85,9 +85,9 @@ function recibeSaludo(o){
   const w=RCA.vec,E=RCB_.animo.espera,t=w&&!(w.pena||w.sale===1)?E.dura-w.t-E.mano[0]:-1,k=_vpS(0,0.5,t)*(1-_vpS(E.mano[1]-0.6,E.mano[1],t))*o.m;if(k<=0)return;
   const al=o.al,b=Math.sin(t*E.mano[2]);vpoMano(o,1,vpoP(o,_vpv[6],0.18*al,(0.3+0.045*b)*al,(E.mano[3]-0.01*b*b)*al),vpoD(o,_vpv[5],0.05,0.28*b+0.08,1),vpoD(o,_vpv[4],0.8,-0.6,0.05),"abierta",k,1,[0.1,-1,0.6]);
 }
-// las manos mientras habla: a la guata con hambre, al pecho si se mejoró o le falta el aire, y las dos abiertas hacia ti si trajiste comida
+// las manos mientras habla: a la guata con hambre (quien te despide la deja ahí), al pecho si se mejoró o le falta el aire, y las dos abiertas hacia ti si trajiste comida
 function recibeGesto(o){
-  const w=RCA.vec;if(!w?.gesto||!(w.habla>0))return;const t=w.dura-w.habla,k=_vpS(0.1,0.7,t)*(1-_vpS(w.dura-0.6,w.dura,t))*o.m,al=o.al,b=0.01*Math.sin(t*3.2);if(k<=0)return;
+  const w=RCA.vec;if(!w?.gesto||!(w.habla>0||w.sale))return;const t=w.habla>0?w.dura-w.habla:o.t||0,k=(w.sale?1:_vpS(0.1,0.7,t)*(1-_vpS(w.dura-0.6,w.dura,t)))*o.m,al=o.al,b=0.01*Math.sin(t*3.2);if(k<=0)return;
   if(w.gesto==="recibe")for(const s of[-1,1])vpoMano(o,s,vpoP(o,_vpv[6],0.33*al,s*0.13*al,(1.02+b)*al),vpoD(o,_vpv[5],1,-s*0.15,0.12),vpoD(o,_vpv[4],-0.1,-s*0.35,1),"abierta",k,1,[0.3,-0.95,-0.1]);
   else vpoMano(o,1,vpoP(o,_vpv[6],0.15*al,-0.02*al,((w.gesto==="guata"?0.93:1.2)+b*0.5)*al),vpoD(o,_vpv[5],0.12,-1,0.1),vpoD(o,_vpv[4],-1,-0.1,0),"palma",k,0.8,[0.5,-0.85,0]);
 }
