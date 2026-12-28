@@ -185,7 +185,7 @@ function cuerpoDesde(K,S,m,mi=m){
 // 0 a 1: cuánto lleva parándose. Partió tendido; mientras dura, K.caeW baja de 1 a 0
 function alzaAnda(s,hv,dt,K){
   const A=K.para;if(A||K.esc)ragLimpia(K);if(!A)return;
-  if(s.inmovil||K.boca||s.flipT>0||s.sliding||!s.onGround&&(K.tumba?s.vy<-3&&A.u>0.3:A.u>0.3||s.vy>2)){K.para=null;if(s.flipT>0)K.ruM={no:true};if(!s.inmovil&&!K.boca)K.caeU=K.caeW=K.vira=0;return;} // se paró de un salto o rodando: la inercia lo lleva (personajes-inercia.js). Antes seguía tendido y las piernas se enterraban
+  if(s.inmovil||K.boca||s.flipT>0||s.sliding||!s.onGround&&(K.tumba?s.vy<-3&&A.u>0.3:A.u>0.3||s.vy>2)){K.para=null;if(s.flipT>0)K.ruM={no:true};if(!s.inmovil&&!K.boca){K.caeU=K.caeW=K.vira=0;K.player.rotation.y=s.face;}return;} // el giro se quita en este mismo cuadro: en el siguiente, el cuerpo daba un tirón de hasta 50° · se paró de un salto o rodando: la inercia lo lleva (personajes-inercia.js). Antes seguía tendido y las piernas se enterraban
   A.u+=dt/ALZ_.dura*Math.min(ALZ_.prisa.tope,(A.v||1)*(1+clamp(hv/4,0,1)+(s.aimT>0?1:0)))/(A.ayu?LEV_.lento:1)*(K.tumba?1:A.atras?lerp(ALZ_.parteEspalda[0],1,suave((A.u-ALZ_.parteEspalda[1])/(ALZ_.parteEspalda[2]-ALZ_.parteEspalda[1]))):lerp(ALZ_.parte[0],1,suave(A.u/ALZ_.parte[1]))); // si ya corre o apunta, se para más rápido
   A.prisa=lerp(A.prisa??0,A.ayu?0:Math.max(s.aimT>0?1:0,suave((hv-1.5)/3)),1-Math.exp(-14*dt));A.va=A.ayu?0:suave((hv-1.5)/3); // prisa: apunta o corre · va: cuánto corre
   if(A.u>=1){K.para=null;K.caeU=K.caeW=0;return;}

@@ -27,10 +27,10 @@ function datoCual(A){
   let p=null,i=-1;for(let k=0;k<=n;k++){i=datoElige(k,s,p);p=CAJAS[i];} // cada uno depende del anterior; se calcula una vez por dato
   Object.assign(_dat,{n,s,i});return i;
 }
-// lo que más le falta a la gente (v: vecinos.js) y no está en el alijo: "conservas", "scrap" para el ventilador, o ""
-const datoPide=(v,A)=>!v||!vecVivos(v).length?"":v.comida+(A.stock.conservas||0)*VEC_.caja<vecVivos(v).length*VOL_.gente.pocos?"conservas":v.fan<VEC_.gastada&&!vecCorrea(v,A)?"scrap":"";
+// lo que más le falta a la gente (v: vecinos.js) y no está en el alijo: "conservas", "scrap" para el ventilador, "reserva" si hay para hoy pero no para la semana, o ""
+const datoPide=(v,A)=>{const n=v?vecVivos(v).length:0,hay=n&&(v.comida+(A.stock.conservas||0)*VEC_.caja)/n;return!n?"":hay<VOL_.gente.pocos?"conservas":v.fan<VEC_.gastada&&!vecCorrea(v,A)?"scrap":hay<VOL_.gente.reserva?"reserva":"";};
 // lo que trae: primero lo que pide la gente, después lo propio de ese dato
-const datoDa=(A,r)=>{const D=datoDe(A),q=A.dat?.q,da=q?{[q]:DAT_.gente[q].n}:{};for(const id in D.da)da[id]=(da[id]||0)+D.da[id];if(r>=DAT_.desde)for(const id in D.mas)da[id]=(da[id]||0)+D.mas[id];return da;};
+const datoDa=(A,r)=>{const D=datoDe(A),q=A.dat?.q,da=q?{[DAT_.gente[q].cosa||q]:DAT_.gente[q].n}:{};for(const id in D.da)da[id]=(da[id]||0)+D.da[id];if(r>=DAT_.desde)for(const id in D.mas)da[id]=(da[id]||0)+D.mas[id];return da;};
 // v: los vecinos. un paso, después de sueloPaso. Devuelve lo que pasó: dato (lo encontraron)
 function datoPaso(S,A,js,v){
   if(!hayOficio(A,"medica"))return[];
