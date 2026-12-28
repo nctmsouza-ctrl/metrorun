@@ -132,6 +132,7 @@ const CONFIG = {
     fierro: { p: [0.05, -0.04], giro: 1.05,    // el fierro, en la cadera izquierda; se mece y la pierna lo empuja (personajes-fierro.js)
       radio: [0.1, 0.1, 0.11, 0.11], abre: 0.5, sale: 40, vuelve: 7, // m que ocupan rodilla, canilla, tobillo y pie · rad que se abre como mucho · qué tan rápido lo empuja la pierna y qué tan rápido vuelve
       piso: 0.04, // m que deja entre la punta y el suelo
+      pesa: 0.45, aparta: 0.25, // caído el cuerpo: s en que la punta baja hasta el suelo y cuánto se abre hacia afuera (0 = pegado a la pierna)
       mece: [1.2, 8, 0.3] }, // cuánto acusa cada paso · rad/s del vaivén · rad de tope
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
     // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad); peso a la derecha (m) y giro de la cadera (rad) · tiron: al soltar y al recibir el arma [baja, dobla, baja, dobla] · espera: hombro y codo de la izquierda mientras espera el arma (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho) · apunta: hacia dónde mira el cañón a medio camino · codo: lo más rápido que gira (rad/s)
@@ -198,7 +199,7 @@ const CONFIG = {
     mira: [0.9, 3.6],      // cuánto deja la vista en un punto antes de mirar a otro
     gira: 0.65,            // rad: hasta dónde mira a cada lado
     cabeza: 7,             // qué tan rápido gira la cabeza
-    atiende: 0.75,         // parte del tiempo que la gente mira al jugador si lo tiene cerca
+    atiende: 0.42,         // parte del tiempo que la gente mira al jugador si lo tiene cerca
     cerca: 4,              // m: desde qué distancia lo mira
     gesto: [6, 15],        // cada cuánto hace un gesto (mirar atrás, soltar el cuello, suspirar…)
     dura: [1.6, 2.8],      // cuánto dura
@@ -1508,6 +1509,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     volver: 0.55,     // s en pasar a arrastrarse o pararse
     vuelta: 1.4,      // s en darse vuelta en el suelo si quedó de espaldas o mirando al otro lado
     estira: 0.27,     // m más que se separa el tobillo de la cadera, ya caído
+    tiende: 0.42, tiendeDura: 0.7, // m más que se separa la rodilla del cuello, y s que tarda: el cuerpo se abre en vez de quedar plegado
     arma: 0.42, armaCae: 0.2, armaLado: 0.28 // s en que el arma pasa de la mano a colgar de la correa · m que baja y se aparta del cuerpo en el camino
   },
 

@@ -31,7 +31,7 @@ function fusilCuelga(s,K,dt){
 const _fuW=new THREE.Vector3(),_fuB=new THREE.Vector3(),_fuL=new THREE.Vector3(),_fuV=new THREE.Vector3(),_fuT=new THREE.Quaternion(),_fuG=new THREE.Quaternion(),_fuM=new THREE.Matrix4();
 function armasPiso(K,rag,dt){
   const y0=K.caeW>0?K.caeY:K.player.position.y,t=K.colgadas?.cuerpo,q=K.colgadas?.principal,ut=t&&t.g.visible&&accLugar(K,t.id),u=q&&q.g.visible&&accLugar(K,q.id);
-  if(ut&&!ut.o){if(rag){t.g.position.copy(ut.p);t.g.quaternion.copy(ut.q);}fierroPiso(K,t.g,fierroLargo(t.id),y0);}
+  if(ut&&!ut.o){const yace=rag||K.tirado&&K.caeW>0;if(yace){t.g.position.copy(ut.p);t.g.quaternion.copy(ut.q);}fierroPiso(K,t.g,fierroLargo(t.id),y0,yace?rag&&K.rag?suave((K.rag.t-0.3)/FIE_.pesa):K.caeW:0);}
   if(!u||u.o||u.h!=="chest")return;
   const b=_fuA[q.id]||(_fuA[q.id]=new THREE.Box3().setFromObject(ARMAS3D.malla(q.id))),C=K.chest,P=C.getWorldPosition(_fuC),Q=C.getWorldQuaternion(_fuQ),e=K.alto||1;
   const va=suave((-_fuB.set(0,0,1).applyQuaternion(Q).y-FUS_.piso.vuelve)/0.4)*(1-suave((P.y-y0-0.4)/0.25)),k0=K.fuPiso=(K.fuPiso||0)+clamp(va-(K.fuPiso||0),-dt/FUS_.piso.pasa,dt/FUS_.piso.pasa),w=suave(k0),m=(b.min.z+b.max.z)/2*e;

@@ -3,7 +3,7 @@
    afuera (lo que pida la pierna) y mecerse (resorte: sigue tarde a la cadera, a los pasos y a las frenadas). Deslizándose manda deslizaTubo.
    Solo dibujo. Números en CONFIG.acciones.fierro. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const FIE_=ACC_.fierro,_fiP=[0,1,2,3].map(()=>new THREE.Vector3()),_fiQ=new THREE.Quaternion(),_fiQ2=new THREE.Quaternion(),_fiD=new THREE.Vector3(),_fiO=new THREE.Vector3(),_fiE=new THREE.Vector3(),_fiX=new THREE.Vector3(1,0,0);
+const FIE_=ACC_.fierro,_fiP=[0,1,2,3].map(()=>new THREE.Vector3()),_fiQ=new THREE.Quaternion(),_fiQ2=new THREE.Quaternion(),_fiD=new THREE.Vector3(),_fiO=new THREE.Vector3(),_fiE=new THREE.Vector3(),_fiX=new THREE.Vector3(1,0,0),_fiX2=new THREE.Vector3();
 const _fiLargo={}; // m de la empuñadura a la punta, por arma
 // rodilla, media canilla, tobillo y punta del pie izquierdo, en el marco de la cadera
 function fierroPierna(K){
@@ -35,11 +35,11 @@ function fierroCuelga(s,hv,K,dt){
   q.g.quaternion.setFromAxisAngle(_fiO,a).multiply(_fiQ2);q.g.position.copy(u.p);q.g.position.x-=0.05*Math.max(0,a);
   if(s.onGround||K.preso&&K.preso.bt>=0||K.tumba||K.preso&&K.preso.w>0&&K.preso.aire<0.5)fierroPiso(K,q.g,largo);
 }
-// de rodillas, sentado o tendido, la punta topa con el suelo y el fierro se acuesta en vez de enterrarse
-function fierroPiso(K,g,largo,y0=K.player.position.y){
+// de rodillas, sentado o tendido, la punta topa con el suelo y el fierro se acuesta en vez de enterrarse. cae (0 a 1): tendido, además pesa: la punta baja hasta el suelo, un poco apartada del cuerpo, en vez de quedar apuntando al cielo
+function fierroPiso(K,g,largo,y0=K.player.position.y,cae=0){
   const H=K.hips;H.updateWorldMatrix(true,false);const e=K.alto||1,L=largo*e,p=_fiE.copy(g.position).applyMatrix4(H.matrixWorld),q=H.getWorldQuaternion(_fiQ),d=_fiD.set(0,0,-1).applyQuaternion(g.quaternion).applyQuaternion(q);
-  const y=clamp((y0+FIE_.piso-p.y)/L,-1,0.5);if(d.y>=y)return;
+  const y=clamp((y0+FIE_.piso-p.y)/L,-1,0.5);if(d.y>=y&&!cae)return;const alto=d.y>y?lerp(d.y,y,cae):y;
   const h=Math.hypot(d.x,d.z);if(h<0.05){d.set(0,0,1).applyQuaternion(q).setY(0);if(d.lengthSq()<0.01)d.set(Math.sin(K.player.rotation.y),0,Math.cos(K.player.rotation.y));}
-  const n=_fiO.set(d.x,0,d.z).normalize().multiplyScalar(Math.sqrt(1-y*y)).setY(y);d.set(0,0,-1).applyQuaternion(g.quaternion).applyQuaternion(q);
+  const n=_fiO.set(d.x,0,d.z).normalize();if(cae)n.addScaledVector(_fiX2.set(-1,0,0).applyQuaternion(q).setY(0),FIE_.aparta*cae).normalize();n.multiplyScalar(Math.sqrt(1-alto*alto)).setY(alto);d.set(0,0,-1).applyQuaternion(g.quaternion).applyQuaternion(q);
   _fiQ2.setFromUnitVectors(d,n);g.quaternion.premultiply(q).premultiply(_fiQ2).premultiply(q.invert());
 }
