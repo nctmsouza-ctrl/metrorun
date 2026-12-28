@@ -235,7 +235,8 @@ const _cI=new THREE.Vector3();
 function _apoyoIzq(A,u,R,fp){ // u: 0 en el apoyo · 1 en la recarga
   if(!A.c)return null;
   const c=A.c;
-  return u>0&&A.car?_recargaMano(A,c,u,_cI,R,fp):_cI.set(c[0],c[1],c[2]);
+  (u>0&&A.car?_recargaMano(A,c,u,_cI,R,fp):_cI.set(c[0],c[1],c[2])).z+=(1-u)*(R?.corre||0); // corre: la bomba, atrás (armas-carga.js)
+  return _cI;
 }
 
 /* ---- tercera persona ---- */

@@ -11,7 +11,7 @@ const datoMetros=q=>Math.round(Math.hypot(q.x-RESC_PM.x,q.z-RESC_PM.z)/10)*10; /
 // cambia solo cuando no se está mirando: nada aparece de golpe. ya: con el alijo abierto, que tapa la vista
 function updReservas(ya){
   if(ya!==true&&!ciclo.fuera&&Math.hypot(st.x-RES_.hay[2][1],st.z-RES_.z)<RES_.lejos)return;
-  const A=ciclo.alijo.stock;for(const [id,,n,L] of RES_.hay)if(RESV[id])RESV[id].visible=Object.keys(A).reduce((t,k)=>t+(L.includes(k)||L[0]==="balas"&&CONFIG.municion[k]?A[k]:0),0)>=n;
+  updDespensa();const A=ciclo.alijo.stock;for(const [id,,n,L] of RES_.hay)if(RESV[id])RESV[id].visible=Object.keys(A).reduce((t,k)=>t+(L.includes(k)||L[0]==="balas"&&CONFIG.municion[k]?A[k]:0),0)>=n;
 }
 const recibePuede=o=>oficioEsta(o)&&!(o==="mecanico"&&linNachoFuera());
 function recibeInstalar(){const [x,y,z]=RCB_.farol,f=rubenFarol();f.position.set(x,y,z);f.name="farol_entrada";RCA.farol=f;escenas.metroScene.add(f);
