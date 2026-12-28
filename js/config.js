@@ -89,6 +89,13 @@ const CONFIG = {
   },
 
   /* ---- La carrera propia, por vocación (solo dibujo). Qué es cada número, en la atleta ---- */
+  muro: { // tocar una pared en el aire y saltar desde ella (personajes-muro.js). Solo dibujo
+    radio: 0.26, aparta: 0.34, // m del centro del jugador a la pared (fisica.js), y lo que el dibujo se separa más para que quepan las piernas
+    pies: [-0.32, -0.6], separa: 0.1, sube: 0.2, ritmo: 9, // m bajo la cadera: el pie de apoyo alto y el bajo · m a cada lado · m que sube el pie que se acomoda, y qué tan seguido (rad/s)
+    choca: 0.2, dura: 0.16, // m que se recogen las piernas al chocar, y en cuántos s
+    tronco: [-0.05, -0.12, 0.3], palma: [0.2, 0.2, 0.05], // rad: espalda, pecho y cara · m de la mano al lado del hombro, sobre él, y de la muñeca a la pared
+    gira: 13, empuja: [0.95, 0.76], dobla: 0.2, echa: 0.12 // al saltar: rad/s con que se da vuelta · rad de los muslos (izquierda y derecha) y de las rodillas, casi estiradas contra el muro · rad que el tronco se lanza lejos del muro
+  },
   quiebre: { // doblar en seco corriendo y el quiebre de la atleta (personajes-quiebre.js). Solo dibujo
     yaPisa: 0.7, apura: 50, // rad de fase: si el pie de afuera recién pisó, sirve ese · rad/s con que se adelanta el paso para pisar con él
     // dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto se abre la pierna de afuera, doblando y en el pisotón · cruza, recoge, rodilla: la de adentro · tronco: hacia adelante · mira: el pecho hacia donde dobla · ladea: en el pisotón · tope: lo más que se ladea la cadera · m: baja, y hondo: lo más que baja en total; frena: y cuánto más al devolverse

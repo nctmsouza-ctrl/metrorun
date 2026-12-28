@@ -22,10 +22,10 @@ function golpeCuerpo(K,dx,dz,k){
 }
 function golpeAnda(s,dt,K,propio){
   const G=golpeDe(K);
-  // los demás: un tirón de velocidad que no viene de su carrera, su salto ni su impulso
+  // los demás: un tirón de velocidad que no viene de su carrera, su salto (tampoco el que sale de una pared) ni su impulso
   if(!propio&&!s.inmovil&&dt>0){
     const dx=s.vx-G.vx,dz=s.vz-G.vz,d=Math.hypot(dx,dz),q=1-Math.exp(-14*dt);
-    if(K.animT>1&&G.t>0.5&&d>GOLC.tiron&&Math.hypot(s.vx,s.vz)>Math.hypot(G.vx,G.vz)+2&&!(s.dashT>0)&&!s.sliding&&!(s.flipT>0)&&!(s.jt>0)&&!s.wallTouch&&s.trepa==null)golpeCuerpo(K,dx,dz,clamp(d/14,0.3,1));
+    if(K.animT>1&&G.t>0.5&&d>GOLC.tiron&&Math.hypot(s.vx,s.vz)>Math.hypot(G.vx,G.vz)+2&&!(s.dashT>0)&&!s.sliding&&!(s.flipT>0)&&!(s.jt>0)&&!s.wallTouch&&!(K.mur&&(K.mur.sale||K.mur.t>0))&&s.trepa==null)golpeCuerpo(K,dx,dz,clamp(d/14,0.3,1));
     G.vx+=dx*q;G.vz+=dz*q;
   }
   if(!G.hay)return;

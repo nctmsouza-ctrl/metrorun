@@ -15,8 +15,8 @@ function inerciaPunta(K,k,P,h,out){
 function inerciaPone(s,K,dt,pos,suelto){ // suelto: yace o cae con física propia; solo anota cómo se ve, para partir de ahí al salir
   const L=ragGrupos(K),n=L.length,I=K.iner||(K.iner={on:false,t:9,dura:0.1,veces:0,crudo:L.map(()=>new THREE.Quaternion()),sale:L.map(()=>new THREE.Quaternion()),falta:L.map(()=>new THREE.Quaternion()),v:new Float64Array(n),loc:L.map(()=>new THREE.Quaternion()),lp:new THREE.Vector3(),mod:false,x:[0,1,2,3].map(()=>new THREE.Vector3()),xv:new Float64Array(4),p:new THREE.Vector3(),ps:new THREE.Vector3(),pf:new THREE.Vector3(),pv:0});
   if(K===CUERPO&&FPC.on||dt<=0){I.on=false;return;}
-  // la cadera se mide en el mundo, desde el lugar y el giro del jugador: ahí se juntan la voltereta, el tendido y la altura
-  const H=K.hips,yaw=_inQ[0].setFromAxisAngle(TIR_Y,s.face),noYaw=_inQ[1].copy(yaw).invert(),P=_inV[0],h=_inQ[2];
+  // la cadera se mide en el mundo, desde el lugar y el giro con que se dibuja (qb.off: personajes-quiebre.js): ahí se juntan la voltereta, el tendido y la altura
+  const H=K.hips,yaw=_inQ[0].setFromAxisAngle(TIR_Y,s.face+(K.qb?.off||0)),noYaw=_inQ[1].copy(yaw).invert(),P=_inV[0],h=_inQ[2];
   H.updateWorldMatrix(true,false);H.matrixWorld.decompose(P,h,_inV[1]);P.sub(pos).applyQuaternion(noYaw);h.premultiply(noYaw);
   // pi: al despegar las piernas y la cadera se recogen de golpe a propósito · br: recogiendo el arma del suelo la mano va pegada a ella. Cambiando de arma los brazos no cuentan: la trae la mano (personajes-acciones.js) · lleva: con algo en las manos (personajes-carga.js) tampoco se atrasan, o lo que lleva se despega
   const c=Math.min(dt,0.05)*60,pi=K.imp?.w>0?3:1,lleva=K.bulto||K.bultoW>0,br=lleva||K.cambio||K.guardo?99:K.para?.rec?4:1,q=i=>i?L[i].quaternion:h;let salta=false,mayor=0;
