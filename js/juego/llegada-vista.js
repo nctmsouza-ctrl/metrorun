@@ -9,15 +9,20 @@ function llegadaManos(n){
   for(let i=0,v=0;L.length<n&&v<4000;v++){const k=Math.min(1,0.25+L.length/26),x=(a()-0.5)*(W-0.3)*k,y=(a()-0.5)*(H-1)*Math.min(1,k+0.2)-0.3,t=a()<0.3?0.55+a()*0.15:0.8+a()*0.35;if(L.some(q=>Math.hypot(q[0]-x,(q[1]-y)*0.85)<junto))continue;L.push([x,y,(a()-0.5)*0.7,t,a()<0.4,["#cdbf9f","#c08530","#a3b0ab","#d2b885"][i++%4]]);}
   return L;
 }
-// una palma apoyada con pintura: dedos y palma separados, más cargada en las yemas y con chorreado
+// una palma apoyada con pintura: ninguna sale igual. Largo y apertura de los dedos, cuánto se cargó cada parte, algunas se corrieron y casi todas chorrean
 function llegadaMano(c,S,[x,y,giro,t,zurda,color],a){
-  const cv=mkCanvas(220,260),k=cv.getContext("2d");k.translate(110,150);if(zurda)k.scale(-1,1);k.fillStyle=color;const g=(X,Y,rx,ry,r)=>{k.beginPath();k.ellipse(X,Y,rx,ry,r,0,6.3);k.fill();};
-  g(2,28,38,30,-0.1);g(-22,40,17,28,0.35);g(26,36,13,26,-0.2);
-  const abre=0.6+a()*0.9,gordo=0.85+a()*0.35,arr=a()<0.28?8+a()*26:0,L=[[-27,-20,-0.16,34],[-7,-30,-0.04,39],[14,-27,0.07,36],[33,-12,0.22,28]].map(([X,Y,r,l])=>[X,Y,r*abre+(a()-0.5)*0.09,l*(0.86+a()*0.26)]);for(const [X,Y,r,l] of L){const s=Math.sin(r),q=Math.cos(r);k.globalAlpha=0.6;g(X+s*l*0.6,Y-q*l*0.6,6.5*gordo,l*0.95,r);k.globalAlpha=1;g(X,Y,8*gordo,l*0.36,r);if(a()<0.85)g(X+s*l*0.72,Y-q*l*0.72,8*gordo,l*0.27,r);g(X+s*l*1.25,Y-q*l*1.25,8.5*gordo,l*0.24,r);if(arr){k.globalAlpha=0.35;g(X+s*l*1.25,Y-q*l*1.25+arr,7,arr,0);k.globalAlpha=1;}}
-  g(-52,14,9,16,-0.75);g(-68,-6,9,14,-0.7);
-  k.globalCompositeOperation="destination-out";for(let i=0;i<240;i++){k.fillStyle="rgba(0,0,0,"+a()*0.55+")";k.fillRect((a()-0.5)*190,(a()-0.6)*220,1+a()*6,1+a()*4);}g(3,24,13,8,0.3); // el hueco de la palma no toca el muro
-  k.globalCompositeOperation="source-over";k.globalAlpha=0.75;for(let i=0;i<3;i++)if(a()<0.7){k.fillRect(-30+a()*60,40+a()*14,2+a()*2,14+a()*44);}
-  c.save();c.translate(c.canvas.width/2+x*S,c.canvas.height/2-y*S);c.rotate(giro);const e=0.31*t*S/170;c.scale(e,e);c.globalAlpha=0.9;c.drawImage(cv,-110,-150);c.restore();
+  const cv=mkCanvas(260,360),k=cv.getContext("2d");k.translate(130,170);if(zurda)k.scale(-1,1);k.fillStyle=k.strokeStyle=color;k.lineCap=k.lineJoin="round";
+  const abre=0.5+a()*1.1,gordo=0.85+a()*0.35,ancha=0.9+a()*0.2,D=[[-29,-14,-0.2,60],[-9,-24,-0.05,72],[13,-22,0.08,66],[32,-6,0.26,50]].map(([X,Y,r,l])=>[X*ancha,Y,r*abre+(a()-0.5)*0.12,l*(0.88+a()*0.22)]);
+  const corre=a()<0.35?14+a()*34:0,va=(o,op)=>{k.globalAlpha=op;k.beginPath();const P=[[-40,-10],[-20,-30],[14,-29],[42,-8],[44,28],[30,60],[2,68],[-28,58],[-44,24]].map(([X,Y])=>[X*ancha+(a()-0.5)*5,Y+o+(a()-0.5)*5]);P.forEach(([X,Y],i)=>{const [u,v]=P[(i+1)%P.length];k[i?"quadraticCurveTo":"moveTo"](...(i?[X,Y,(X+u)/2,(Y+v)/2]:[(X+u)/2,(Y+v)/2]));});k.closePath();k.fill();
+    for(const [X,Y,r,l] of D){const s=Math.sin(r),q=Math.cos(r),d=(a()-0.5)*0.12;k.lineWidth=16*gordo;k.beginPath();k.moveTo(X,Y+o+10);k.quadraticCurveTo(X+s*l*0.5,Y+o-q*l*0.5,X+Math.sin(r+d)*l,Y+o-Math.cos(r+d)*l);k.stroke();k.lineWidth=19*gordo;k.beginPath();k.moveTo(X+Math.sin(r+d)*l*0.93,Y+o-Math.cos(r+d)*l*0.93);k.lineTo(X+Math.sin(r+d)*l,Y+o-Math.cos(r+d)*l);k.stroke();}
+    k.lineWidth=20*gordo;k.beginPath();k.moveTo(-32*ancha,34+o);k.quadraticCurveTo(-58,20+o,-70-abre*6,-8+o-(1.6-abre)*10);k.stroke();};
+  if(corre)for(let i=6;i>0;i--)va(corre*i/6,0.1);va(0,1);
+  // donde la piel no llegó al muro: el hueco de la palma, los pliegues de los dedos y el grano
+  k.globalCompositeOperation="destination-out";const g=(X,Y,rx,ry,r,op)=>{const q=k.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,"rgba(0,0,0,"+op+")");q.addColorStop(0.6,"rgba(0,0,0,"+op*0.7+")");q.addColorStop(1,"rgba(0,0,0,0)");k.save();k.translate(X,Y);k.rotate(r);k.scale(rx,ry);k.fillStyle=q;k.beginPath();k.arc(0,0,1,0,6.3);k.fill();k.restore();};
+  g(4+a()*8,20+a()*8,24,17,0.4,0.15+a()*0.4);for(const [X,Y,r,l] of D)for(const f of [0.12,0.42,0.7])if(a()<0.8)g(X+Math.sin(r)*l*f,Y-Math.cos(r)*l*f,13,3.5+a()*4,r,0.4+a()*0.6);
+  for(let i=0;i<620;i++){k.fillStyle="rgba(0,0,0,"+a()*0.6+")";k.fillRect((a()-0.5)*230,(a()-0.5)*300,1+a()*4,1+a()*3);}
+  k.globalCompositeOperation="source-over";k.fillStyle=color;for(let i=0,n=a()*4|0;i<n;i++){const X=-30+a()*62,Y=40+a()*18,l=16+a()*60,w=2+a()*2.4;k.globalAlpha=0.8;k.fillRect(X,Y,w,l);k.beginPath();k.ellipse(X+w/2,Y+l,w*0.8,w*1.3,0,0,6.3);k.fill();}
+  c.save();c.translate(c.canvas.width/2+x*S,c.canvas.height/2-y*S);c.rotate(giro);const e=0.31*t*S/170;c.scale(e,e);c.globalAlpha=0.92;c.drawImage(cv,-130,-170);c.restore();
 }
 // «VOLVIMOS» a brocha, trazo por trazo: dónde se carga la pintura y por dónde se seca
 const LLG_LETRA={V:[0.6,[[0,1],[0.3,0],[0.6,1]]],O:[0.62,[[0.31,1],[0.08,0.85],[0,0.5],[0.08,0.14],[0.31,0],[0.54,0.14],[0.62,0.5],[0.54,0.85],[0.33,1]]],L:[0.3,[[0.02,1],[0,0.02],[0.46,0]]],I:[0.05,[[0.02,1],[0.03,0]]],M:LTR_TRAZO.M,S:[0.5,[[0.48,0.86],[0.28,1],[0.05,0.88],[0.06,0.66],[0.42,0.42],[0.48,0.18],[0.25,0],[0,0.13]]]};

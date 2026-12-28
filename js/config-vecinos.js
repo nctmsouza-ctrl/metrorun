@@ -77,7 +77,8 @@ CONFIG.vecinosVista={
   detalle:0.5,        // hasta el doble de lejos se ven con su cara completa: con la liviana, un niño parecía un adulto chico
   almohada:-0.36,   // rad que le levanta la cabeza al acostado
   colchon:[0.72,1.86,0.13],ventilador:[57.2,-86.2], // [ancho, largo, alto] · [x, z]
-  cuello:{eladio:1.7,norma:1.2,sonia:1.8,moises:1.3,herminia:2,cristian:1.5,renata:1.9,isidora:1.8,amaro:2.1,julieta:2.1}, // cuánto se les acorta (en unidades del cuerpo): con el de un adulto parecían muñecos
+  elastico:{en:[-0.224,0.742,-0.0055],mide:[1.05,0.02,0.0245],color:0x4a1c1e}, // el del alfiletero de Sonia, en la muñeca izquierda (m): dónde · ovalado, alto y radio
+  cuello:{eladio:1.7,norma:1.2,sonia:1.8,moises:1.3,herminia:2,cristian:1.5,renata:3,isidora:3.1,amaro:3.7,julieta:3.5}, // cuánto se les acorta (en unidades del cuerpo): con el de un adulto parecían muñecos
   luche:{inicio:[54.6,-74.23],cuadros:[[54.06,-74.23,1],[53.65,-74.28,1],[53.23,-74.33,1],[52.81,-74.38,2],[52.4,-74.43,1],[51.98,-74.48,2],[51.55,-74.53,2]],salto:0.52,alto:0.15,pausa:1.4}, // los cuadros dibujados en el piso (metro-zonas.js) y con cuántos pies se pisan · s por salto · m · s entre turnos
   olla:[53.32,-6.024,-80.97],lata:[52.1,-6.24,-83.1],rueda:[56.15,-5.97,-85.76], // la olla abierta sobre la mesa, la conserva que revisan y el centro de la rueda del ventilador
   platos:[[50,-81.02],[52.3,-81.02],[50.4,-80.18],[51.7,-80.18],[53,-80.18],[49.58,-80.6]], // dónde está el tazón de cada puesto de la mesa
