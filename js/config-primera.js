@@ -21,15 +21,17 @@ CONFIG.primera = {
   gestos: {
     espera: 3,            // s que el gesto espera a que las manos se desocupen; si no, no se hace
     donde: 0.6,           // en qué parte del antebrazo (0 codo, 1 muñeca)
-    ancho: 0.075, dura: 25, // venda puesta: ancho (m) y cuánto se queda (s)
+    ancho: 0.095, dura: 25, // venda puesta: ancho (m) y cuánto se queda (s)
+    tira: 0.042, capas: 3, // ancho de la tira (m) y vueltas que se ven
     // s: saca del cinto, llega al brazo, lo suelta y termina
     inyector: { saca: 0.22, llega: 0.62, suelta: 1.12, fin: 1.6 },
     venda: { saca: 0.22, llega: 0.6, suelta: 1.75, fin: 2.2, vueltas: 2 },
     // en el marco del pecho (m; x derecha, y arriba, z atrás). lado: por dónde llega la mano al antebrazo · dedos: hacia dónde apuntan · arma: cuánto se aparta la de la vista
     fp: { cinto: [-0.2, -0.2, -0.12], cintoDedos: [0.25, -0.95, -0.15], lado: [-0.45, 0.85, 0.2], dedos: [0.9, -0.1, -0.4], ancho: 1, sigue: 0.4, arma: { p: [0.02, 0.05, -0.12], r: [0.15, 0.6, -1.15] } },
-    cuerpo: { cinto: [-0.2, -0.27, -0.1], cintoDedos: [0.2, -0.95, -0.2], lado: [-0.6, 0.25, -0.75], dedos: [0.9, -0.2, -0.3], ancho: 1, tira: 0.12, sigue: 0.4, codo: [-0.4, -0.92, 0.2], der: [0.06, -0.13, -0.3], derDedos: [-0.55, 0.1, -0.8],
+    // va: por dónde da la vuelta la mano, por delante del brazo (centro y vaivén): si pasa por detrás, el brazo cruza el pecho
+    cuerpo: { cinto: [-0.2, -0.27, -0.1], cintoDedos: [0.2, -0.95, -0.2], lado: [-0.6, 0.25, -0.75], dedos: [0.9, -0.2, -0.3], ancho: 1, tira: 0.12, sigue: 0.4, codo: [-0.4, -0.92, 0.2], va: [0.8, 0.25], der: [0.06, -0.13, -0.3], derDedos: [-0.55, 0.1, -0.8],
       // la venda con un arma larga: la derecha la deja colgar con el cañón hacia abajo, y así no tapa la cara (hacia dónde apunta y dónde queda la empuñadura)
-      larga: { p: [0.17, -0.2, -0.33], mira: [0.05, -0.88, -0.46] },
+      larga: { p: [0.09, -0.18, -0.41], mira: [0.05, -0.88, -0.46] },
       // el inyector va al muslo izquierdo. larga: la derecha aparta el arma hacia su lado · alza: hasta dónde lo levanta · sube, baja: s en que está arriba y en que clava · sale, bota: s después de "suelta" en que lo retira y lo deja caer
       pierna: { larga: { p: [0.2, -0.13, -0.3], mira: [0.12, -0.2, -1] }, alza: [-0.36, 0.2, -0.24], sube: 0.44, espera: 0.5, alto: 0.42, lado: [-0.75, 0, -0.66], dedos: [0.35, -0.15, -0.9], fuera: [-0.46, -0.2, -0.22], sale: 0.16, bota: 0.2 } }
   },

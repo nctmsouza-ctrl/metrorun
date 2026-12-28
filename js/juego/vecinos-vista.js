@@ -19,8 +19,13 @@ function vecCuerpo(id){
 }
 const vecQuiere=(o,p)=>o.en===p.en&&o.k===p.k;
 function vecSitioDe(o,p){o.en=p.en;o.k=p.k;o.q=VEC_.sitios[p.en][p.k];o.A=vecAsiento(o.q,o.al);o.entra=vcamEntrada(VCAM.g,o.A.px,o.A.pz,o.A.x,o.A.z)||[o.A.px,o.A.pz];}
+// lo que tenía en las manos vuelve a su lugar: si no, al entrar a la base queda flotando donde lo sostenía
+function vecDeja(o){
+  if(!o.usa)return;const q=o.q?.[3];o.usa=false;
+  if(q==="come"){vobSuelta(VOB.tazon[o.k]);vobCucharaEn(o.k);}else if(q==="revuelve")vobPalo();else if(q==="cuenta")vobSuelta(VOB.lata);
+}
 // ya estaba ahí: al entrar a la base, o si el cuadro anterior fue hace rato
-function vecPlanta(o,p){vecSitioDe(o,p);Object.assign(o,{fase:"hace",u:o.A.sienta?1:0,a:o.q[3]==="cama"?1:0,m:1,t:o.sem*3,luc:null,salta:null,ocupa:false,sale:false,vel:0,x:o.A.px,z:o.A.pz,face:o.A.giro});}
+function vecPlanta(o,p){vecDeja(o);vecSitioDe(o,p);Object.assign(o,{fase:"hace",u:o.A.sienta?1:0,a:o.q[3]==="cama"?1:0,m:1,t:o.sem*3,luc:null,salta:null,ocupa:false,sale:false,vel:0,x:o.A.px,z:o.A.pz,face:o.A.giro});}
 function vecRumbo(o){const P=vcamBusca(VCAM.g,[o.x,o.z],o.entra);o.P=P?P:[o.entra];o.P.push([o.A.px,o.A.pz]);o.fase="anda";o.traba=0;}
 // quién estorba el paso: los jugadores, los oficios y los demás vecinos que están de pie
 function vecEstorbos(){
@@ -63,7 +68,7 @@ function vecOjos(o,dt){
   const ju=Math.abs(st.y-VEV_.piso)<1.5&&Math.hypot(st.x-o.x,st.z-o.z)<(introLlegando()?VEV_.miraTodos:VEV_.mira)&&(o.cha||!["come","cose"].includes(o.q?.[3])&&(o.q?.[3]!=="vela"||introLlegando()))&&!(CHA.e&&o.con),M=o.ojos||(o.ojos=new THREE.Vector3());
   if(o.id==="sonia"&&o.cha&&o.lib>0.3&&CHA.d&&!CHA.d.texto){o.mira=M.copy(LIB.g.position);return;} // escribiendo, mira la hoja
   if(recibeMiraCajon(o,M)){o.mira=M;o.tm=0.4;return;} // lo que trajiste (recibe-animo.js)
-  if(ju){o.mira=M.set(st.x,st.y+1.5,st.z);o.tm=0.6;return;}
+  if(ju||comidaMira(o)){o.mira=M.set(st.x,st.y+1.5,st.z);o.tm=0.6;return;}
   const l=VECV.luc.id&&VECV.o[VECV.luc.id];if(o.en==="luche"&&l&&l!==o&&l.salta==="salta"){o.mira=M.set(l.s.x,VEV_.piso+0.8,l.s.z);o.tm=0.2;return;}
   if((o.tm-=dt)>0){const c=o.con&&VECV.o[o.con];if(c&&o.mira)c.K.head.getWorldPosition(M);return;}
   o.tm=2.5+Math.random()*4.5;o.con=null;o.mira=null;
@@ -79,7 +84,7 @@ function vecOye(o,dt,T){
   if(o.id==="sonia"&&!o.ocupa&&o.m>0)o.m=Math.max(0,o.m-dt/1.5);else if(o.A.sienta&&o.u<1)o.u=Math.min(1,o.u+dt/T);else if(o.id!=="sonia"&&o.m<1&&o.u%1===0)o.m=Math.min(1,o.m+dt/1.7);
 }
 function vecPaso1(o,p,dt,E){ // un cuadro de una persona: en qué va
-  const T=VEV_.sienta[o.edad],cama=o.q[3]==="cama";if(!o.cha||!vecQuieta(o))o.t+=dt;
+  const T=VEV_.sienta[o.edad],cama=o.q[3]==="cama";if(!(o.cha||o.brinda>0)||!vecQuieta(o))o.t+=dt*(o.q[3]==="come"?1-0.35*(o.ham||0):1);
   if(o.cha){vecOye(o,dt,T);return;}
   if(o.fase==="hace"){
     if(vecParado(o)&&!vecGira(o,o.A.giro,dt))return; // vuelve a lo que miraba
