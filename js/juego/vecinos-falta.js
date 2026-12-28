@@ -43,7 +43,7 @@ const vefPulmon=p=>VEC_.etapas.filter(e=>p.d[2]>=e).length; // cuánto tose: lo 
 // lo que le pasa, de a poco: e es su etapa y tos, si está tosiendo {t, n: cuántas, va: las que ya sonaron}
 function vefSiente(o,p,dt){
   const e=vecEtapa(p),n=vefPulmon(p);o.e=o.e==null?e:o.e+clamp(e-o.e,-dt*0.25,dt*0.25);
-  o.ham=clamp((o.ham||0)+(RCM.hambre?dt:-dt)*0.3,0,1);o.pena=clamp((o.pena||0)+(p.pena>0?dt:-dt)*0.2,0,1);
+  o.vac=clamp((o.vac||0)+(VEF.porc>0?-dt:dt)*0.5,0,1);o.ham=clamp((o.ham||0)+(RCM.hambre?dt:-dt)*0.3,0,1);o.pena=clamp((o.pena||0)+(p.pena>0?dt:-dt)*0.2,0,1);
   if(o.tos){
     const T=o.tos;T.t+=dt;const k=Math.floor((T.t-VEF_.sube)/VEF_.cada);
     if(k>=T.va&&k<T.n){T.va=k+1;const f=VEF_.voz[o.edad],u=0.85+0.3*Math.random();audEn({x:o.x,y:VEV_.piso+1.3,z:o.z},VEF_.oye,q=>{_noiseBurst(0.13,f*u,"bandpass",1.2,0.12*q,f*0.45);_noiseBurst(0.22,f*2.6*u,"bandpass",0.8,0.035*q,f*1.3);});}

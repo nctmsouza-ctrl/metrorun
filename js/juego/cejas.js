@@ -95,7 +95,7 @@ function patillaPelos(g,id){
     const q=az()*S;let i=0,hi=ar.length-1;while(i<hi){const e=i+hi>>1;ar[e]<q?i=e+1:hi=e;}
     const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const co=k=>t.q[0][k]*(1-e-f)+t.q[1][k]*e+t.q[2][k]*f,w=(y1-co(1))/(y1-y0),z=(co(2)-B.oreja)/(B.ancho[0]+(B.ancho[1]-B.ancho[0])*Math.pow(w,0.55));
     if(w<0||w>1||z<0||z>1.25||az()>(1-_ctxS(0.45,1,w))*(1-_ctxS(0.75,1.25,z)))continue;
-    const p=t.a.clone().addScaledVector(t.e,e).addScaledVector(t.f,f),d=v().set(0,-1,B.atras+(az()-0.5)*0.5);d.addScaledVector(t.n,-d.dot(t.n)).normalize();
+    const p=t.a.clone().addScaledVector(t.e,e).addScaledVector(t.f,f),d=v().set(0,-1,B.atras+B.peina*(1-_ctxS(0.05,0.75,w))*(0.7+0.6*az())+(az()-0.5)*0.5);d.addScaledVector(t.n,-d.dot(t.n)).normalize();
     const l=t.n.clone().cross(d),su=w>B.monta[4]&&w<B.monta[0]&&z<0.55&&az()<B.monta[1]?0.3+0.7*az():0,lar=(B.largo[0]+az()*(B.largo[1]-B.largo[0]))*(1-0.4*w)+su*B.monta[2],an=B.ancho[2]*(0.7+0.6*az())/2,va=0.6+az()*0.6,i0=pos.length/3;if(su)p.addScaledVector(d,-su*B.monta[2]).addScaledVector(t.n,su*B.monta[3]); // nace encima del filo de la lámina y baja a la piel: sin estos quedaba una repisa recta sobre la patilla
     for(let j=0;j<=PA;j++){const k=j/PA,a2=an*(1-0.75*k*k);for(const z of [-1,1]){pos.push(p.x+l.x*a2*z,p.y+l.y*a2*z,p.z+l.z*a2*z);nor.push(t.n.x,t.n.y,t.n.z);uv.push(lleno[0],lleno[1]);col.push(h.x*va,h.y*va,h.z*va);ski.push(hu,0,0,0);}
       if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}p.addScaledVector(d,lar/PA).addScaledVector(t.n,su?(0.0006-su*B.monta[3])/PA:j?-0.0001:0.0007);}
