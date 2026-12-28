@@ -1236,9 +1236,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     // antes de la primera salida (introLlegaPaso, recibe-pm01.js). habla: s antes de poder colgar la primera · gira: s con la rueda en la mano · queda: s que se quedan mirándote con el traje puesto
     // gente: dónde está cada uno mientras se cuelgan las credenciales, en el turno y con el traje: [lugar, sitio] de CONFIG.vecinos.sitios · repisa: [ancho, alto, hondo] m y cuánto delante del tablero
     llega: { habla: 45, gira: 24, queda: 26, repisa: [1.62, 0.36, 0.24, 0.17], gente: [
-      { eladio: ["reunion", 0], amaro: ["reunion", 1], norma: ["reunion", 2], moises: ["reunion", 3], isidora: ["reunion", 4], herminia: ["reunion", 5], sonia: ["reunion", 6], renata: ["reunion", 7], julieta: ["reunion", 8], cristian: ["reunion", 9] },
-      { eladio: ["compuerta", 0], amaro: ["luche", 0], norma: ["cocina", 0], moises: ["reunion", 10], isidora: ["reunion", 11], herminia: ["costura", 1], sonia: ["costura", 0], renata: ["tablero", 0], julieta: ["luche", 1], cristian: ["reunion", 12] },
-      { sonia: ["reunion", 13], cristian: ["reunion", 14], norma: ["reunion", 15], isidora: ["reunion", 16], moises: ["reunion", 17], renata: ["reunion", 18], julieta: ["reunion", 19], herminia: ["reunion", 20], eladio: ["reunion", 21], amaro: ["reunion", 22] }] }
+      { eladio: ["reunion", 0], amaro: ["reunion", 1], norma: ["reunion", 2], moises: ["reunion", 8], isidora: ["reunion", 9], herminia: ["reunion", 3], sonia: ["reunion", 4], renata: ["reunion", 5], julieta: ["reunion", 6], cristian: ["reunion", 7] },
+      { eladio: ["compuerta", 0], amaro: ["luche", 0], norma: ["cocina", 0], moises: ["reunion", 8], isidora: ["reunion", 9], herminia: ["costura", 1], sonia: ["costura", 0], renata: ["tablero", 0], julieta: ["luche", 1], cristian: ["reunion", 10] },
+      { sonia: ["reunion", 11], cristian: ["reunion", 12], norma: ["reunion", 13], isidora: ["reunion", 14], moises: ["reunion", 15], renata: ["reunion", 16], julieta: ["reunion", 17], herminia: ["reunion", 18], eladio: ["reunion", 19], amaro: ["reunion", 20] }] }
   },
 
   /* Cómo se mueve el cuerpo de cada criatura (cuerpos.js): por tamaño. paso: m de escalón que sube caminando · baja: m de caída que se tira sin dudar ·

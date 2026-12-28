@@ -64,8 +64,8 @@ CONFIG.vecinos.sitios=(()=>{
     tablero:[[52.95,-54.35,P-0.55,"mira"],[50.4,-54.5,P+0.2,"mira"],[49.35,-54.3,P,"mira"]],
     rincon:[[47.85,-95.95,-Q,"sentado",0.48],[47.85,-94.45,-Q,"sentado",0.48],[54.35,-80.7,1.37,"sentado",0.46],[48.72,-64.75,-Q,"sentado",0.45],[48.72,-63.65,-Q,"sentado",0.45],[51.4,-96.9,P+0.2,"sentado",0.46],[45.2,-78.05,-Q,"sentado",0.48],[47.85,-95.2,-Q,"sentado",0.48],[50.2,-85.1,0.7,"mira"],[56.2,-79.3,1.2,"mira"]],
     manivela:[[56.05,-85.18,0.05,"gira"]],
-    // de pie a los lados de las credenciales (0 a 9; al medio, libre: ahí va la cámara de quien las cuelga), junto al ventilador (10 a 12) y entre el vestidor y la compuerta (13 a 22), cada uno mirando a [x, z]
-    reunion:[...[[48.15,-58.1],[48.2,-57.35],[48.6,-56.6],[47.65,-56.0],[48.4,-55.75],[51.85,-55.15],[51.95,-55.95],[51.95,-56.75],[52.0,-57.45],[47.35,-57.0]].map(q=>[...q,50.6,-58.6,"vela"]),
+    // de pie a los lados de las credenciales (0 a 7; al medio, libre: ahí va la cámara de quien las cuelga), junto al ventilador (8 a 10) y entre el vestidor y la compuerta (11 a 20), cada uno mirando a [x, z]
+    reunion:[...[[48.15,-58.1],[48.2,-57.35],[48.6,-56.6],[51.85,-55.15],[51.95,-55.95],[51.95,-56.75],[52.0,-57.45],[47.35,-57.0]].map(q=>[...q,50.6,-58.6,"vela"]),
       ...[[58.35,-85.15],[57.35,-84.45],[55.7,-83.95]].map(q=>[...q,56.3,-86,"mira"]),
       ...[[59.55,-88.75],[59.35,-83.5],[59.45,-82.2],[59.3,-84.9],[58.85,-85.75],[59.6,-81.0],[60.05,-80.45],[58.9,-79.2],[59.7,-79.15],[59.3,-79.75]].map(q=>[...q,61,-88,"mira"])].map(([x,z,X,Z,como])=>[x,z,Math.atan2(x-X,z-Z),como])
   };
