@@ -2004,9 +2004,9 @@ _en todo momento, estés donde estés_
 _lo que está pasando, para las condiciones. id: la persona que habla, o "" si es entre varios_
 `CHA_:7` `chaPasa:12` `chaVale:24` `chaElige:33` `chaAnota:39` `chaToca:41` `chaTemaDicho:51` `chaEntre:54`
 
-## js/juego/recibe-pm01.js — 15 KB, 176 líneas
+## js/juego/recibe-pm01.js — 15 KB, 177 líneas
 _g: la repisa con lo suyo · cola: lo que falta decir, [s de pausa, quién, qué] o [s, función] · lleg y cred: lo_
-`RCB:10` `INT_ORDEN:11` `REC_N:16` `REC_CUENTA:17` `REC_DE:19` `REC_TRAJE:27` `recDice:30` `recGuion:31` `recCharla:33` `recSonia:37` `recRenata:39` `recHabla:61` `recPortazo:66` `ESC_PUERTA:70` `REC_PX:73` `recArma:74` `recPon:86` `recCuelga:91` `recVaCredencial:96` `recCredenciales:104` `recManilla:116` `recRueda:119` `recPuerta:131` `recInstala:136` `recGuarda:147` `updRecibe:150` `recFuera:175`
+`RCB:10` `INT_ORDEN:11` `REC_N:16` `REC_CUENTA:17` `REC_DE:19` `REC_TRAJE:27` `recDice:30` `recGuion:31` `recCharla:33` `recSonia:37` `recRenata:39` `recHabla:61` `recPortazo:66` `ESC_PUERTA:70` `REC_PX:73` `recArma:74` `recPon:87` `recCuelga:92` `recVaCredencial:97` `recCredenciales:105` `recManilla:117` `recRueda:120` `recPuerta:132` `recInstala:137` `recGuarda:148` `updRecibe:151` `recFuera:176`
 
 ## js/juego/charlas-vista.js — 10 KB, 126 líneas
 _CHA.d = {id, o: su cuerpo, L: frases, i, op: respuestas, tema, k: clave de lo suelto, t: s que lleva la frase,_

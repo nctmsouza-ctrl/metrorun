@@ -72,13 +72,14 @@ const ESC_PUERTA={x:61.8,y:-5.6,z:-77.2};
 /* ---- la repisa bajo el tablero ---- las dejan ahí al salir; quien vuelve saca la suya */
 const REC_PX=1.66/1024,recGancho=i=>{const v=INT_ORDEN[i],n=introCaidos().findIndex(q=>q[0]===v);return[(40+n*159+72-512)*REC_PX,1.36+(300-(112+(n%2)*14)+26)*REC_PX,0.028,-(n%3-1)*0.035];};
 function recArma(){
-  if(RCB.g)return RCB.g;const T=introTablero(),[W,H,D,Z]=INT_.llega.repisa,g=RCB.g=new THREE.Group(),M=new THREE.MeshStandardMaterial({color:0x4d3a27,roughness:0.9}),caja=(w,h,d,x,y,z)=>{const o=new THREE.Mesh(cajaBisel(w,h,d),M);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return o;};
+  if(RCB.g)return RCB.g;const T=introTablero(),[W,H,D,Z]=INT_.llega.repisa,g=RCB.g=new THREE.Group(),M=new THREE.MeshStandardMaterial({color:0x4d3a27,roughness:0.9}),K=new THREE.MeshStandardMaterial({color:0x8a2b22,roughness:0.9}),caja=(w,h,d,x,y,z)=>{const o=new THREE.Mesh(cajaBisel(w,h,d),M);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return o;};
   const L=new THREE.Group();L.add(caja(W,0.028,D,0,H,Z),caja(W,0.03,0.02,0,H+0.33,0.055));for(const s of[-1,1])L.add(caja(0.03,H,D*0.8,s*(W/2-0.06),H/2,Z));juntarGrupo(L);g.add(L);
   g.velas=[];g.cred=INT_ORDEN.map((v,i)=>{
-    const c=document.createElement("canvas"),C=c.getContext("2d");c.width=160;c.height=326;C.translate(80,28);const x=new THREE.CanvasTexture(c);x.anisotropy=8;x.colorSpace=INT.g.tabTex.colorSpace;
-    const pinta=()=>{C.clearRect(-80,-28,160,326);introCredPinta(C,v);x.needsUpdate=true;};pinta();const im=INT.g["ret_"+v];if(im&&!im.complete)im.addEventListener("load",pinta);
-    const q=new THREE.PlaneGeometry(160*REC_PX,326*REC_PX);q.translate(0,(-(326/2)+28-26)*REC_PX,0);
-    const m=new THREE.Mesh(q,new THREE.MeshStandardMaterial({map:x,roughness:0.9,alphaTest:0.5,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:x,emissiveIntensity:0.18}));m.castShadow=true;g.add(m);
+    const c=document.createElement("canvas"),C=c.getContext("2d");c.width=140;c.height=300;C.translate(70,0);const x=new THREE.CanvasTexture(c);x.anisotropy=8;x.colorSpace=INT.g.tabTex.colorSpace;
+    const pinta=()=>{introCredPinta(C,v);x.needsUpdate=true;};pinta();const im=INT.g["ret_"+v];if(im&&!im.complete)im.addEventListener("load",pinta);
+    // el mismo material del tablero, sin transparencias: no agrega un programa a la tarjeta. El cordón va aparte
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(140*REC_PX,300*REC_PX).translate(0,-176*REC_PX,0),new THREE.MeshStandardMaterial({map:x,roughness:0.9,emissive:0xffffff,emissiveMap:x,emissiveIntensity:0.18}));m.castShadow=true;g.add(m);
+    for(const s of[-1,1]){const h=new THREE.Mesh(new THREE.BoxGeometry(5*REC_PX,31*REC_PX,0.003),K);h.position.set(s*8*REC_PX,-13*REC_PX,0);h.rotation.z=s*0.55;m.add(h);}
     const w=aniVela(0.07+0.012*((i*7)%4),i+3);w.position.set(recGancho(i)[0]+0.1,H+0.014,Z+D*0.3);g.add(w);g.velas.push(w);return m;});
   g.position.copy(T.position);g.rotation.y=T.rotation.y;escenas.metroScene.add(g);return g;
 }
