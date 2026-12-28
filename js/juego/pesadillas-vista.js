@@ -28,8 +28,13 @@ function pesHeridas(sh){
 const PES_SANA=new Float32Array(GOLPE_N*4);
 // de noche la linterna las dejaba blancas, como lámparas: se les modera la luz que reciben. Lejos quedan de silueta y al acercarse van saliendo a la luz. Lo que brilla solo (ojos, contorno) no cambia
 const PES_NOCHE={value:0};
-function pesNocheLuz(sh){sh.uniforms.pesNoc=PES_NOCHE;const L=CONFIG.noche.luzPes;
-  sh.fragmentShader="uniform float pesNoc;\n"+sh.fragmentShader.replace("vec3 totalDiffuse =",`{float l=dot(reflectedLight.directDiffuse+reflectedLight.directSpecular,vec3(.3,.59,.11)),q=mix(1.,mix(${L.cerca.toFixed(3)},${L.lejos.toFixed(3)},smoothstep(${L.de.toFixed(1)},${L.a.toFixed(1)},length(vViewPosition)))/(1.+l*${L.modera.toFixed(3)}),pesNoc);reflectedLight.directDiffuse*=q;reflectedLight.directSpecular*=q;reflectedLight.indirectDiffuse*=mix(1.,${L.pareja.toFixed(3)},pesNoc);
+function pesNocheLuz(sh){sh.uniforms.pesNoc=PES_NOCHE;sh.uniforms.pesLlu=AGUA.lluvia;const L=CONFIG.noche.luzPes,F="getSpotLightInfo( spotLight, geometryPosition, directLight );";
+  sh.fragmentShader="uniform float pesNoc,pesLlu;\n"+sh.fragmentShader
+    // la distancia modera solo a la linterna (el único foco): los fuegos, los faroles y los fogonazos les siguen tiñendo la piel
+    .replace("#include <lights_fragment_begin>",THREE.ShaderChunk.lights_fragment_begin.replace(F,F+`\ndirectLight.color*=mix(1.,mix(${L.cerca.toFixed(3)},${L.lejos.toFixed(3)},smoothstep(${L.de.toFixed(1)},${L.a.toFixed(1)},length(vViewPosition))),pesNoc);`))
+    // con lluvia la piel se oscurece y brilla de mojada
+    .replace("#include <lights_physical_fragment>",`roughnessFactor=mix(roughnessFactor,max(.16,roughnessFactor*${L.mojada.toFixed(3)}),pesLlu);diffuseColor.rgb*=1.-.18*pesLlu;\n#include <lights_physical_fragment>`)
+    .replace("vec3 totalDiffuse =",`{float l=dot(reflectedLight.directDiffuse+reflectedLight.directSpecular,vec3(.3,.59,.11)),q=mix(1.,1./(1.+l*${L.modera.toFixed(3)}),pesNoc);reflectedLight.directDiffuse*=q;reflectedLight.directSpecular*=q;reflectedLight.indirectDiffuse*=mix(1.,${L.pareja.toFixed(3)},pesNoc);
  totalEmissiveRadiance+=vec3(.42,.58,.8)*pow(1.-saturate(dot(normal,normalize(vViewPosition))),1.6)*pesNoc*${L.contorno.toFixed(3)}*smoothstep(7.,16.,length(vViewPosition));} // contorno frío: a 20 m todavía se distingue que hay alguien
 vec3 totalDiffuse =`);}
 function pesTrae(k){

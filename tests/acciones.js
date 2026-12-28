@@ -131,6 +131,12 @@ const path = require("path"), { chromium } = require("playwright");
           for (let i = 0; i < 300; i++) { paso(K, s, 0); const c = g().getWorldPosition(v1); if (i) salto = Math.max(salto, c.distanceTo(a) / dt); a.copy(c); if (mano < 0 && c.y > y0 + 0.06) mano = K.armR.wr.getWorldPosition(v2).distanceTo(c); if (K.armaG.visible === K.colgadas.principal.g.visible) doble++; }
           const q = [r2(salto), r2(mano), r2(alto), doble, K.armaG.visible && !K.cambio]; D[voc].push(q); if (!(salto < 6 && mano >= 0 && mano < 0.3 && alto < 0.32 && !doble && q[4])) mal++; S.remove(K.player); } }
       ok("pararse.recogeElArma", !mal, D); }
+    { const D = {}; let mal = 0; // reanimar de a dos: el caído no gira hasta que alcanzan a tocarlo, y al levantarse de espaldas la mano se queda clavada en el suelo mientras lo sostiene
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), q0 = new THREE.Quaternion(); for (let i = 0; i < 110; i++) paso(K, s, -2); s.inmovil = s.arrastra = true; for (let i = 0; i < 260; i++) paso(K, s, 0); K.ayuda = 1; let solo = 0, gira = 0; K.hips.getWorldQuaternion(q0);
+        for (let i = 0; i < 300; i++) { paso(K, s, 0); const a = K.hips.getWorldQuaternion(q1).angleTo(q0); if (i < 0.45 / dt) solo = Math.max(solo, a); else gira = Math.max(gira, a); } K.ayuda = 0; s.inmovil = s.arrastra = false; let p0 = null, corre = 0, n = 0;
+        for (let i = 0; i < 300 && K.para !== null || !i; i++) { paso(K, s, 0); const w = K.armL.wr.getWorldPosition(v1); if (K.para && K.para.u > 0.11 && K.para.u < 0.23) { p0 = p0 || w.clone(); corre = Math.max(corre, w.distanceTo(p0)); n++; } }
+        D[voc] = [r2(solo), r2(gira), r2(corre), n]; if (!(solo < 0.15 && gira > 1.2 && corre < 0.04 && n > 20)) mal++; S.remove(K.player); }
+      ok("reanimar.esperaYSeApoya", !mal, D); }
     { const T = TREPAS[0], M = trepaDe(T.q), D = {}; let mal = 0; // pasar el borde de la escala: siempre hay una bota apoyada, las dos no pasan juntas por el aire, y el cuerpo sube sin saltos
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), A = [new THREE.Vector3(), new THREE.Vector3()], N = [new THREE.Vector3(), new THREE.Vector3()]; s.x = T.q.x + M.fx * 0.22; s.z = T.q.z + M.fz * 0.22; s.face = s.pface = M.g; s.trF = 2; s.y = T.techo - 1.5; s.onGround = false; let aire = 0, salto = 0, junta = 0, y0 = null;
         for (let i = 0; i < 90; i++) { s.y = Math.min(T.techo + 0.3, s.y + 1.8 * dt); s.trepa = i * dt; paso(K, s, 0); }

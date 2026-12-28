@@ -10,6 +10,8 @@ const utHay=()=>!!CONFIG.mundo.utileria&&(SIN_DIBUJO||typeof UTILERIA_GLB!=="und
 function utPon(k,u,y,v,o={}){
   if(!utHay())return false;if(SIN_DIBUJO||!AS)return true;const p=WP(u,y,v);(AS.ut||(AS.ut=[])).push({k,x:p[0],y:p[1],z:p[2],g:Math.atan2(FF[0],FF[1])+(o.g||0),rx:o.rx||0,ab:o.ab||0,s:o.s||1,c:o.c||null,luz:1});return true;
 }
+// mueble largo hecho de varios iguales, uno al lado del otro: de 0 a w, fondo f y alto a. t: medidas del modelo
+function utFila(k,t,w,f,a,y,c){const n=Math.max(1,Math.round(w/(t[0]*0.95)));for(let i=0;i<n;i++)if(!utPon(k,(i+0.5)*w/n,y,f/2,{s:[w/n/t[0],a/t[1],f/t[2]],c}))return false;return true;}
 // silla plástica: el color pedido, pero desteñido. Las que se pedían negras van blancas, que es como son
 const utTono=c=>{const m=Math.max(c[0],c[1],c[2],0.05);if(m<0.28)return [0.9,0.88,0.8];const k=0.35+0.5*Math.sqrt(m);return [0,1,2].map(i=>k*(0.42+0.58*c[i]/m));};
 // caja de cartón del porte pedido. Las muy chicas, muy grandes o aplastadas siguen como estaban
@@ -21,7 +23,7 @@ function utCaja(a0,b0,a1,b1,y0,y1,col){
 const UT_VENT=new Set(["soda","almacen","peluqueria","bar","restaurante","panaderia","carnes","botilleria","pizza"]);
 function utLocal(w,d,y,h,rubro){if(UT_VENT.has(rubro)&&w>2.6&&d>4&&h-y>2.7)utPon("ventilador",w/2,h-0.01,Math.min(2.55,d/2),{g:(FO[0]*3+FO[1])%3,s:0.9});}
 // lo que quedó botado en el piso libre de cada local; bajo y blando, porque no choca. entra(k,x,z,y,g) dice si cabe
-const UT_SUELTO={def:["bolsaph","cartonph"],almacen:["javaplas","cartonph","bolsaph"],botilleria:["javaplas","javaplas"],carnes:["javaplas","bolsaph"],panaderia:["javaplas","cartonph"],flores:["javaplas"],soda:["bolsaph","javaplas"],restaurante:["bolsaph","javaplas"],pizza:["bolsaph"],medico:["botiquin","bolsaph"],farmacia:["botiquin","cartonph"],dental:["botiquin"],taller:["neumaticoph"],ferreteria:["cartonph","cartonph"]},UT_JAVA=[[0.75,0.32,0.28],[0.35,0.55,0.75],[0.9,0.85,0.7],[0.45,0.6,0.42]];
+const UT_SUELTO={def:["bolsaph","cartonph"],almacen:["javaplas","cartonph","bolsaph"],botilleria:["javaplas","javaplas"],carnes:["javaplas","bolsaph"],panaderia:["javaplas","cartonph"],flores:["javaplas"],soda:["bolsaph","javaplas","bidonph"],restaurante:["bolsaph","javaplas"],pizza:["bolsaph"],medico:["botiquin","bolsaph"],farmacia:["botiquin","cartonph"],dental:["botiquin"],taller:["neumaticoph","bidonph"],ferreteria:["cartonph","cartonph"]},UT_JAVA=[[0.75,0.32,0.28],[0.35,0.55,0.75],[0.9,0.85,0.7],[0.45,0.6,0.42]];
 function utSuelta(L,entra){
   if(!utHay()||SIN_DIBUJO)return;for(const l of L){const R=aRand(((l.o[0]*29+l.o[1]*61)|0)*2+7),Q=UT_SUELTO[l.rubro]||UT_SUELTO.def,n=l.w>6?3:2;
     for(let i=0;i<n;i++){const k=Q[i%Q.length];for(let q=0;q<16;q++){const lado=R()<0.7,u=lado?(R()<0.5?0.4+R()*0.35:l.w-0.4-R()*0.35):0.6+R()*(l.w-1.2),v=0.5+R()*Math.min(3.6,l.d-1.2),x=l.o[0]+u*l.e[0]+v*l.f[0],z=l.o[1]+u*l.e[1]+v*l.f[1],g=R()*6.2832;if(entra("ut_"+k,x,z,l.y,g)==null)continue;
@@ -33,8 +35,8 @@ function utFoto(n,color){
 }
 // cupo de cada forma: cuántas pueden estar armadas a la vez en los edificios cercanos
 // las fotos oscuras se pierden en la penumbra de un local: se aclaran
-const UT_CLARO={sillonpelo:1.7,botiquin:1.7,bolsaph:0.95,neumaticoph:1.5,ventilador:1.3,cajonera:1.2,cartonph:1.15,balongas:1.3};
-const UT_CUPO={monobloc:200,cartonph:200,registradora:50},UT_MAX=700;
+const UT_CLARO={sillonpelo:1.7,botiquin:1.7,bolsaph:0.95,neumaticoph:1.5,ventilador:1.3,cajonera:1.2,cartonph:1.15,balongas:1.3,estanteph:2.3,escritorioph:1.35,mesaph:1.15};
+const UT_CUPO={monobloc:200,cartonph:200,registradora:50,muebleph:140,mesaph:120,estanteph:180,escritorioph:60},UT_MAX=1100;
 function utileriaArma(){
   if(SIN_DIBUJO||!utHay())return;
   const lee=(b,T)=>{const a=atob(b),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return new T(u.buffer);},K=UT.K=Object.keys(UTILERIA_GLB),G=[],cabe=K.map(k=>UT_CUPO[k]||40);
