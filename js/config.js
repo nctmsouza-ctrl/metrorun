@@ -808,8 +808,9 @@ const CONFIG = {
      PERILLAS: camara, modelo, dispersion y balanceo valen 1; 0 lo apaga, 1.5 es una vez y media. Se pueden cambiar jugando, en la consola (F12): CONFIG.retroceso.camara = 1.3
      Cómo se calcula: impulso = bala x velocidad + pólvora x velocidad de los gases; energía = impulso² / (2 x peso del arma). De esa energía sale todo lo demás,
      así que cambiar el peso de un arma o su cartucho cambia su retroceso, y el orden entre armas se mantiene solo. */
-  // el fogonazo de cada arma, para que se distingan de un vistazo y no tapen a la criatura. tam: m de la bola · largo: m de la lengua hacia adelante · dura: s, apagándose · ancho: cuánto se abre hacia los lados (la escopeta) · brillo: menos de 1 y no se quema el centro · lados: si además salen gases por los costados · humo: cuánto se ve el humo del arma propia
+  // el fogonazo de cada arma, para que se distingan de un vistazo y no tapen a la criatura. tam: m de la bola · largo: m de la lengua hacia adelante · dura: s, apagándose · ancho: cuánto se abre hacia los lados (la escopeta) · brillo: menos de 1 y no se quema el centro · lados: si además salen gases por los costados · humo: cuánto se ve el humo del arma propia · apuntando: tam y brillo que queda del propio con el arma en la cara, donde el cañón está justo delante de la criatura
   fogonazo: {
+    apuntando: { tam: 0.9, brillo: 0.8 },
     pistol: { tam: 0.42, largo: 0.45, dura: 0.042, humo: 0.3 }, revolver: { tam: 0.66, largo: 0.8, dura: 0.065, lados: true, brillo: 0.88, humo: 0.7 },
     bombeo: { tam: 1, largo: 1.2, dura: 0.08, ancho: 1.45, brillo: 0.85, humo: 1 }, cerrojo: { tam: 0.66, largo: 2, dura: 0.07, lados: true, brillo: 0.9, humo: 0.8 },
     subfusil: { tam: 0.42, largo: 0.5, dura: 0.036, humo: 0.2 }, carabina: { tam: 0.28, largo: 0.32, dura: 0.034, humo: 0.2 }, fusil: { tam: 0.5, largo: 0.8, dura: 0.042, lados: true, humo: 0.3 },
@@ -844,8 +845,9 @@ const CONFIG = {
       fusil: [0, 0.1, 0.3, 0.6, 0.9, 1, 0.7, 0.1, -0.5, -1, -1.1, -0.7, 0, 0.6, 0.9, 0.4, -0.4, -0.8], bombeo: [0.4, -0.3], cerrojo: [0.35]
     },
     sinCulata: 2.1,  // las de una mano levantan más la boca
-    arma: { atras: 0.017, alza: 0.026, cuerpo: 0.022, seco: 0.4 }, // m, rad y rad por cada raíz de J · seco: parte del golpe que llega en el mismo cuadro del tiro, el resto lo pone el resorte
-    vista: { clavadora: 2.4, subfusil: 1.9 }, // cuánto más se mueve el arma en las manos de lo que da su energía: no cambia la mira ni el abanico
+    arma: { atras: 0.017, alza: 0.026, cuerpo: 0.022, seco: 0.4, apuntando: 0.35, agacha: 0.36 }, // m, rad y rad por cada raíz de J · apuntando: parte de alza que queda con el arma en la cara, y agacha: m que baja por cada m hacia atrás, para que no tape a la criatura; el culatazo hacia atrás queda igual · seco: parte del golpe que llega en el mismo cuadro del tiro, el resto lo pone el resorte
+    vista: { clavadora: 2.4, subfusil: 1.9, carabina: 5, ballesta: 2.7 }, // cuánto más se mueve el arma en las manos de lo que da su energía: no cambia la mira ni el abanico
+    cuerda: 5, // la cuerda de la ballesta tirita al soltarse: m por cada m del arma
     abre: { tiro: 0.0021, tope: 0.035, cierra: 3.2, apuntando: 0.55, deslizar: 0.006 }, // dispersión por tiro, máximo, 1/s en que se cierra, cuánto menos apuntando, castigo al deslizarse
     respira: { fuerza: 1, sinMira: 0.001, conMira: 0.0021, cansado: 1.3, andando: 1.5 }, // radianes; cansado: recién esprintado
     vaiven: { giro: 0.011, caer: 0.0062, cansa: 6, descansa: 4.5 }
