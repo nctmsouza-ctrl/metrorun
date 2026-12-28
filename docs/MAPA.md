@@ -119,9 +119,9 @@ _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
 _quieta: malla sola, con el lugar fijo y armada donde se ve, así que su esfera ya es la del mundo_
 `ESL:5` `eslQuieta:7` `eslOrdena:12` `eslAusente:17` `eslCon:40`
 
-## js/core/profundidad.js — 3 KB, 33 líneas
+## js/core/profundidad.js — 3 KB, 27 líneas
 _el material que marca: respeta por dónde se ve la pieza y cuánto la empuja su propio material_
-`PROF:4` `profMaterial:6` `profMueve:11` `profSirve:18` `profMarca:21` `profJunta:26`
+`PROF:4` `profMaterial:6` `profMueve:11` `profSirve:18` `profJunta:21`
 
 ## js/core/sombras.js — 6 KB, 66 líneas
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
@@ -302,7 +302,7 @@ _escaleras: se sube por ellas desde el fondo de cada piscina y desde el pasillo 
 _índice de losas ("f" bajas, sin contar el suelo general); se pone al día solo, con las cajas agregadas desde l_
 `SUELO:6` `sueloAlDia:8` `losaBajo:23` `losaEn:30` `OCUP:33` `ocupAlDia:34` `ocupado:50` `reservado:60` `arbolCabe:65`
 
-## js/mundo/metro-acabado.js — 2 KB, 43 líneas
+## js/mundo/metro-acabado.js — 2 KB, 45 líneas
 _une las piezas quietas (userData.une) del mismo material y nivel: cientos de mallas pasan a unas pocas. Los vi_
 `METRO_ACABADO:4` `junta:5` `unir:25`
 

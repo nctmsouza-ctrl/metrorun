@@ -30,12 +30,14 @@ const METRO_ACABADO = (function () {
       if (!por.has(k)) por.set(k, []);
       por.get(k).push(m);
     }
+    const unidas = [];
     for (const L of por.values()) {
       if (L.length < 2) continue;
       const geos = L.map(m => { m.updateMatrix(); group.remove(m); return m.geometry.applyMatrix4(m.matrix); });
       const u = new THREE.Mesh(junta(THREE, geos), L[0].material);
-      u.renderOrder = L[0].renderOrder; u.name = "unida"; group.add(u);
+      u.renderOrder = L[0].renderOrder; u.name = "unida"; group.add(u); unidas.push(u);
     }
+    if (typeof profJunta !== "undefined" && !SIN_DIBUJO) profJunta(group, unidas);
   }
 
   return { unir };

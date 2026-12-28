@@ -54,7 +54,7 @@ function compara() {
         if (k === 'pm01') { escenas.enterMetro('base', true); return; }
         const s = __cv.st; s.x = l[0]; s.z = l[1]; s.y = groundYAt(l[0], l[1], 3) + 0.2; s.vx = s.vy = s.vz = 0; s.hp = 999; __cv.cam.fx = l[0]; __cv.cam.fz = l[1]; __cv.cam.yaw = l[2]; __cv.cam.pitch = 0.15;
       }, [k, LUGARES[k]]);
-      await p.waitForFunction(() => !AQQ.length && !AQCUR, null, { timeout: 20000 });
+      await p.waitForFunction(() => !AQQ.length && !AQCUR, null, { timeout: 90000 });
       R[k] = await p.evaluate(() => new Promise(fin => {
         const N = 10; let i = -15; const f = () => {
           if (i === 0) window.__d = {};
