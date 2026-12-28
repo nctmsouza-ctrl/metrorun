@@ -260,13 +260,13 @@ const CONFIG = {
     dura: [1.6, 2.8],      // cuánto dura
     respira: 0.028,        // rad: cuánto se mueve el pecho al respirar
     hondo: 0.085,            // m que baja como mucho la cadera al frenar de una carrera (después, lo que ceden las rodillas al plantarse)
-    frena: 5,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
+    frena: 9,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
     // al frenar corriendo: m/s desde los que clava un pie adelante (nada y del todo) · m que lo adelanta y que deja atrás el otro · m que baja la cadera · s que aguanta ya detenido y que tarda en soltar · m de más que levanta el pie al juntarlos
     clava: { desde: [2.5, 4.5], largo: 0.3, atras: 0.13, baja: 0.02, queda: 0.12, sale: 0.14, alza: 0.05,
       cae: { k: [0.55, 0.85], abre: 0.09, mas: 0.12 } }, // al caer de un salto parado: cuánto de lo anterior, de la caída suave a la fuerte · m que abre cada pie · s que aguanta de más
     asienta: 0.09,         // cuánto se mece el cuerpo al terminar de frenar (0: queda tieso)
     // un paso para acomodarse: con cuánto giro (rad) o distancia (m) lo da, cuánto espera quieto para acomodarse por menos (acomoda), cuánto dura (s; frena: mientras frena fuerte) y cuánto se levanta (m)
-    paso: { giro: 0.6, lejos: 0.16, acomoda: 0.35, espera: 0.25, dura: 0.24, frena: 0.13, alza: 0.06, maxGiro: 0.95, max: 0.5 }
+    paso: { giro: 0.6, lejos: 0.16, acomoda: 0.35, espera: 0.25, dura: 0.24, frena: 0.13, alza: 0.06, maxGiro: 0.95, max: 0.5, rapido: 0.36 } // max, rapido: m que se aleja un pie de la cadera, casi detenido y frenando a toda carrera
   },
 
   /* ---- Sigilo: la tecla va por toques: caminar → agachado → normal. Sprint, salto y deslizar lo cancelan (mando: B, quieto o a paso lento) ---- */
