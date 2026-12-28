@@ -38,7 +38,8 @@ async function cuerpoArma(g,voc){
   const u=g.userData;u.arma=true;
   try{for(const f of [()=>cabezaPone(g,voc),()=>{const M=u.extras.cuerpo,P=_trajeEnsancha(g,M),C=CONFIG.contextura[voc];if(C)u.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));u.cuerpo=M;}},
     caraPone,cabezaCierra,cabezaAros,cabezaPanuelo,peloPone,gorroFino,cejasNacen,nacimientoPelos,melenaBorde,patillaPelos,flequilloPelos,sienesPelos,pestanasNacen,()=>g.computeBoundingSphere(),cabezaParte,()=>matPiel(g)]){f(g,voc);await espera_(0);}}
-  finally{u.arma=false;}
+  finally{u.arma=false;u.lodG=null; // quien nació mientras tanto dejó guardadas las versiones de lejos y las partes de vidrio a medio hacer
+    if(g.groups.length){const c=u.extras.cristal??Infinity,n=g.index.count;g.clearGroups();g.addGroup(0,Math.min(c,n),0);if(c<n)g.addGroup(c,n-c,1);}}
   return g;
 }
 // pide el traje y avisa cuando está entero, con sus texturas ya abiertas (así el cambio no muestra un personaje a medio pintar)
