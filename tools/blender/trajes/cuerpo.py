@@ -5,7 +5,7 @@
 # Coordenadas de Blender: x derecha, y frente, z arriba. Necesita solo lo que trae Blender (bpy, numpy).
 import bpy, json, math, os, struct, tempfile
 import numpy as np
-import manga
+import manga, pantalon
 
 SX0, LX0 = 8.2 * 0.0225, 3.5 * 0.0225          # eje de brazos y piernas en el esqueleto del juego
 # Contextura por nivel (2026-12-22): cada traje se ve más fuerte que el anterior. f: fuerza general · hom: cuánto sale cada hombro (m) · lg: cuánto se separan las piernas (m) ·
@@ -149,6 +149,7 @@ def recetas(v, nivel, H, S, V, X, Y, Z):
     piernas = (Z > 0.16) & (Z < 0.78) & (ax < 0.2); oscuro = (V < 0.22) & (S < 0.45); blanco = (V > 0.42) & (S < 0.22)
     piel = (H > 10) & (H < 40) & (S > 0.3) & (S < 0.75) & (V > 0.35); muneca = (Z > 0.68) & (Z < 0.98) & (ax > 0.15); tobillo = (Z > 0.08) & (Z < 0.3)
     if v == "atleta":
+        piernas = (Z > 0.16) & (Z < 0.884) & (ax < 0.2)   # hasta el cinturón: con 0,78 quedaba un bloque negro que cortaba los bolsillos
         p(piernas & oscuro, "#4a4e56"); p(piel & (ax > 0.13) & (Z > 0.8) & (Z < 1.4), "#2c2e33", 0.8); p(blanco & (muneca | tobillo), "#2c2e33"); G = hr(8, 40) & (S > 0.45) & (Z < 1.38) & (Z > 0.25)
     if v == "ingeniero": piernas = (Z > 0.16) & (Z < 0.86) & (ax < 0.24); p(piernas & oscuro, "#55595f"); G = hr(24, 70) & (S > 0.2) & (Z < 1.42) & (Z > 0.72)
     if v == "medica":
@@ -185,6 +186,7 @@ def pinta(G, v, nivel, ruta, R=2048, salpica=False):
         c = hx(col) * ((1 - d) + d * bw * 0.3 / L)[..., None]; out += (c - out) * w[..., None]; print("   zona", col, int(z.sum()))
     if v == "atleta":   # sus brazos eran piel: aquí son una manga de tela (manga.py)
         z = manga.zona(H, S, V, X, Z) & ok; manga.color(out, _ss(0.38, 0.62, _caja(z.astype(np.float32), 4) / np.maximum(_caja(ok.astype(np.float32), 4), 1e-3)) * ok, X, Y, Z, nivel)
+        borde = lambda z: _ss(0.38, 0.62, _caja((z & ok).astype(np.float32), 4) / np.maximum(_caja(ok.astype(np.float32), 4), 1e-3)) * ok; a, b = pantalon.zona(H, S, V, Z, pantalon.pieza(G, R)); pantalon.color(out, borde(a), borde(b), X, Y, Z)   # jean y calcetas (pantalon.py)
     if nivel == 1:   # el primer traje es ropa usada: desteñida
         g = out @ np.array([0.2126, 0.7152, 0.0722], np.float32); out += (g[..., None] * np.array([1.12, 1.08, 1.0], np.float32) - out) * 0.24
     if v == "medica":   # la sombra horneada de la manga contra el poncho: con el brazo levantado esa mancha queda a la vista
