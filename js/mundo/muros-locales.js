@@ -2,6 +2,9 @@
    el tablero abierto con los cables afuera, el extintor junto a la entrada y afiches viejos. Un muro sin nada de esto se ve enorme y de mentira.
    Lo llama bLocal con el marco del local. Va dentro de las mallas del edificio (a lo más un dibujo por edificio, el de los afiches), sobresale menos de lo que alcanza un cuerpo y no choca. Script clásico. */
 "use strict";
+// qué afiches van en cada local (AFIC.D, vitrinas.js): el del plato solo donde se vende comida y el de la polera solo donde se vende ropa
+const MURO_COMIDA=new Set(["soda","restaurante","pizza","bar","panaderia","almacen","carnes","dulces","dulces2"]),MURO_ROPA=new Set(["ropa","hogar","hogar2"]);
+const muroAfiches=r=>[5,0,6,1,3,...(MURO_COMIDA.has(r)?[2]:MURO_ROPA.has(r)?[7]:[])];
 function muroLocal(w,d,y,h,rubro){
   if(SIN_DIBUJO||w<2||d<2.4)return;const R=aRand(((FO[0]*37+FO[1]*53)|0)*2+11),g=0.06,alto=Math.min(h-y-0.42,2.36),K=C3([0x8d8f8c,0x9a968a,0xb5afa0][R()*3|0]),TA=C3(0xa8a496),OS=C3(0x24262a),zo=C3([0x4a4038,0x54524c,0x3d4244][R()*3|0]),BA=[[],[]];if(rubro==="peluqueria")for(let v=0;v<d;v+=0.1)BA[0].push(v); // ahí van los espejos
   // ¿queda a la vista ese pedazo de muro? No, si hay un mueble delante o le pasa una bajada de cañería
@@ -28,5 +31,5 @@ function muroLocal(w,d,y,h,rubro){
   // reloj parado, alto en el muro
   if(R()<0.6)for(let q=0;q<8;q++){const v=Math.min(d-0.8,1.2+R()*3);if(!libre(1-lt,v-0.17,v+0.17,1.9,2.25))continue;utPon("relojph",lt?g+0.018:w-g-0.018,y+1.93,v,{g:lt?Math.PI/2:-Math.PI/2,c:[0.85,0.82,0.72]});break;}
   // afiches: de uno a tres, a la altura de los ojos, despegándose
-  for(let i=0,q=0,a0=R()*8|0,m=1+(R()*(d>6?3:2)|0);i<m&&q<24;q++){const l=(i+lt+(q>7))%2,a=0.42+R()*0.16,b=a*1.33,v=0.75+(d-2.6)*((i+R()*0.9)/m),u=1.25+R()*0.12;if(!libre(l,v,v+a,u,u+b))continue;i++;BA[l].push(v,v+a/2,v+a);const X=l?w-g-0.006:g+0.006;aficPone((R()*1e6)|0,a,b,(p,t,s)=>[X+(l?-s:s),y+u+t,l?v+p:v+a-p],a0+i*3);}
+  for(let i=0,q=0,a0=R()*8|0,A=muroAfiches(rubro),m=1+(R()*(d>6?3:2)|0);i<m&&q<24;q++){const l=(i+lt+(q>7))%2,a=0.42+R()*0.16,b=a*1.33,v=0.75+(d-2.6)*((i+R()*0.9)/m),u=1.25+R()*0.12;if(!libre(l,v,v+a,u,u+b))continue;i++;BA[l].push(v,v+a/2,v+a);const X=l?w-g-0.006:g+0.006;aficPone((R()*1e6)|0,a,b,(p,t,s)=>[X+(l?-s:s),y+u+t,l?v+p:v+a-p],A[(a0+i)%A.length]);}
 }

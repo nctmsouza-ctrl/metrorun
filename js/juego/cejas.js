@@ -75,16 +75,19 @@ function peloLleno(){
 }
 /* flequillo: la lámina del corte termina en un tajo parejo sobre la frente, como un casco. Hebras que nacen más arriba, sobre la lámina, y la pasan cada una a su largo */
 function flequilloPelos(g,id){
-  const u=g.userData.cabeza,K=g.userData.corte,B=CONFIG.caras.fleco,J=K&&(K.base||K.g);if(K)delete K.base;if(!u||!K||!(K.n in B.de)||u.gorro||B.sin.includes(id))return;const Z=B.de[K.n],cor=Z.l||Z,alt=Z.alto||B.alto,la=Z.lado,to=Z.tono||B.tono; // lado: en la melena, el borde que enmarca la cara, en vez de la frente
-  const {position:P,normal:N,cvHebra:H,color:C}=J.attributes,I=J.index.array,L=caraLugar(id),O=corteCentro(id),ar=[],T=[],v=()=>new THREE.Vector3();let S=0;
+  const u=g.userData.cabeza,K=g.userData.corte,B=CONFIG.caras.fleco,J=K&&(K.base||K.g);if(K)delete K.base;if(!u||!K||!(K.n in B.de)||u.gorro&&K.n!=="long01"||B.sin.includes(id))return;const Z=B.de[K.n],cor=Z.l||Z,alt=Z.alto||B.alto,la=Z.lado,to=Z.tono||B.tono; // lado: en la melena, el borde que enmarca la cara, en vez de la frente
+  const {position:P,normal:N,cvHebra:H,color:C,uv:V}=J.attributes,I=J.index.array,L=caraLugar(id),O=corteCentro(id),ar=[],T=[],v=()=>new THREE.Vector3();let S=0;
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,3)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
-  for(let t=0;t<I.length;t+=3){const i=I[t],y=L.y(P.getY(i)),x=P.getX(i);if(y<alt[0]||y>alt[1]||(la?P.getZ(i)>la[2]||Math.abs(x)<la[0]||Math.abs(x)>la[1]:P.getZ(i)>-0.05||Math.abs(x)>0.068))continue;const a=v().fromBufferAttribute(P,i),b=v().fromBufferAttribute(P,I[t+1]),c=v().fromBufferAttribute(P,I[t+2]);S+=b.clone().sub(a).cross(c.clone().sub(a)).length()/2*(la?(1-_ctxS(alt[1]-0.045,alt[1],y))*(1-_ctxS(la[2]-0.03,la[2],P.getZ(i))):1+(B.borde-1)*(1-_ctxS(1.525,1.55,y)));ar.push(S);T.push([a,b,c,i]);} // más tupido en el borde: ahí se veía el canto de la lámina
+  for(let t=0;t<I.length;t+=3){const i=I[t],y=L.y(P.getY(i)),x=P.getX(i);if(y<alt[0]||y>alt[1]||(la?P.getZ(i)>la[2]||Math.abs(x)<la[0]||Math.abs(x)>la[1]:P.getZ(i)>-0.05||Math.abs(x)>0.068))continue;const a=v().fromBufferAttribute(P,i),b=v().fromBufferAttribute(P,I[t+1]),c=v().fromBufferAttribute(P,I[t+2]);S+=b.clone().sub(a).cross(c.clone().sub(a)).length()/2*(la?(1-_ctxS(alt[1]-0.045,alt[1],y))*(1-_ctxS(la[2]-0.03,la[2],P.getZ(i))):1+(B.borde-1)*(1-_ctxS(1.525,1.55,y)));ar.push(S);
+    // en la melena, hacia donde baja la foto del pelo en ese triángulo: cayendo todas rectas se cruzaban con un peinado hacia atrás
+    let g2=null;if(la){const j=I[t+1],k=I[t+2],u1=V.getX(j)-V.getX(i),v1=V.getY(j)-V.getY(i),u2=V.getX(k)-V.getX(i),v2=V.getY(k)-V.getY(i),D=u1*v2-u2*v1;if(Math.abs(D)>1e-9){g2=c.clone().sub(a).multiplyScalar(u1/D).addScaledVector(b.clone().sub(a),-u2/D).normalize();if(g2.y>0)g2.negate();}}
+    T.push([a,b,c,i,g2]);} // más tupido en el borde: ahí se veía el canto de la lámina
   if(!T.length)return;
   const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),lleno=peloLleno(),PA=3;
   for(let m=0,M=null;m<B.hebras;m++){
     if(m%B.junta===0){ // mechones: las hebras vecinas se juntan en la punta y llegan casi al mismo largo
       const q=az()*S;let k=0,hi=ar.length-1;while(k<hi){const e=k+hi>>1;ar[e]<q?k=e+1:hi=e;}
-      const [a,b,c,i]=T[k];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const n=v().fromBufferAttribute(N,i),d=v().fromBufferAttribute(H,i);if(d.y>0)d.negate();d.y-=0.5;d.addScaledVector(n,-d.dot(n)).normalize().applyAxisAngle(n,(az()-0.5)*0.4);
+      const [a,b,c,i]=T[k];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const n=v().fromBufferAttribute(N,i),d=v().fromBufferAttribute(H,i);if(T[k][4])d.copy(T[k][4]);else{if(d.y>0)d.negate();d.y-=0.5;}d.addScaledVector(n,-d.dot(n)).normalize().applyAxisAngle(n,(az()-0.5)*0.4);
       M={i,p:a.clone().multiplyScalar(1-e-f).addScaledVector(b,e).addScaledVector(c,f),n,d,l:n.clone().cross(d),lar:B.largo[0]+Math.pow(az(),1.6)*(B.largo[1]-B.largo[0]),cu:(az()-0.5)*0.3};
     }
     const i=M.i,co=(az()-0.5)*B.mechon,lar=M.lar*cor*(0.8+0.3*az()),p=M.p.clone().addScaledVector(M.l,co),n=M.n.clone(),d=M.d.clone().addScaledVector(M.l,-co*B.punta/lar).normalize(),an=B.ancho*(0.7+0.6*az())/2,va=to[0]+az()*(to[1]-to[0]),cu=M.cu+(az()-0.5)*0.3,i0=pos.length/3;p.addScaledVector(n,0.0006+az()*0.0012);let r=p.distanceTo(O);
