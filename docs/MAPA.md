@@ -624,6 +624,10 @@ _antes de armar: hasta dónde llegaba cada lote. Después se le pasa a fondoPint
 _casi rectangular por un lado y mordida por otro; el canto cae a plomo, con dientes, sin bisel parejo_
 `gasMalla:7` `gasCascote:17` `gasCascajo:26` `gasToldo:31` `gasLona:43` `gasQuiosco:55` `gasMoho:75` `GAS_POSTE:79` `gasPoste:80`
 
+## js/mundo/frentes-mall.js — 8 KB, 52 líneas
+_tinta que se lee sobre ese fondo ya sucio_
+`MALL_PAL:4` `mallLetra:11` `mvZapato:19` `mvFrasco:24` `mvCaja:26` `mvBusto:30` `mvLentes:33` `mvOso:35` `MALL_COSA:36` `mallCosa:39`
+
 ## js/mundo/lona-caida.js — 4 KB, 29 líneas
 _el armazón caído: [desde, hasta, alto en cada punta]. La lona descansa encima y cae a los lados_
 `feLona:4`

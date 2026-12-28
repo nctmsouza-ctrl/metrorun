@@ -473,9 +473,9 @@ function pumayFrente(s,c,a0,a1,piso,y1,rubro,id,color){const R=aRand(id.length*9
   for(const [x0,x1] of [[a0,b0],[b1,a1]]){B(x0,x1,piso,piso+1.1,-0.08,0.16,"pygra",C3(0xb8b5b0),true);B(x0,x1,piso+1.1,y1,-0.08,0.13,"lac",neg,true);}
   B(b0,b1,yv,y1,-0.08,0.05,"lac",neg,true);B(a0,a1,ys,ys+0.09,0.05,0.2,"lac",C.blanco,false);
   if(!sinLetra){const col=C3(color||PY_LETRA[rubro]||0xe8e4dc),w0=b0+0.06,w1=b1-0.06;B(w0,w1,yv+0.08,ys-0.08,0.05,0.2,"met",al,false);B(w0+0.05,w1-0.05,yv+0.13,ys-0.13,0.2,0.206,"lac",col,false);
-    const cl=col[0]+col[1]+col[2]>1.5?C3(0x2a2c30):C3(0xf2f0ea),m=(w0+w1)/2,yc=(yv+ys)/2; // dibujo simple en vez de nombre
-    if(rubro==="farmacia"||rubro==="salud"||rubro==="dental"){B(m-0.22,m+0.22,yc-0.07,yc+0.07,0.207,0.212,"lac",cl,false);B(m-0.07,m+0.07,yc-0.22,yc+0.22,0.207,0.212,"lac",cl,false);}
-    else{const n=3+Math.floor(R()*4);let x=m-n*0.13;for(let i=0;i<n;i++){const h=0.1+R()*0.12;B(x,x+0.17,yc-h,yc+h*(R()<0.5?1:0.3),0.207,0.212,"lac",cl,false);x+=0.26;}}}
+    const cl=mallTinta(col),m=(w0+w1)/2,yc=(yv+ys)/2; // el rubro en palabras: frentes-mall.js
+    if(rubro==="farmacia"||rubro==="salud"||rubro==="dental"){const k=w1-w0>2.6?w0+0.45:m;B(k-0.22,k+0.22,yc-0.07,yc+0.07,0.207,0.212,"lac",cl,false);B(k-0.07,k+0.07,yc-0.22,yc+0.22,0.207,0.212,"lac",cl,false);if(k<m)mallLetra(s,c,0.206,w0+0.75,w1-0.1,yc,rubro,cl);}
+    else{const n=3+Math.floor(R()*4);for(let i=0;i<n*2;i++)R();mallLetra(s,c,0.206,w0+0.1,w1-0.1,yc,rubro,cl);}}
   const est=rubro==="vacio"||rubro==="banos"?0:R(),pw=Math.min(1.8,L*0.5),pc=b0+L*(L>6?0.5:0.3+R()*0.4),p0=Math.max(b0,pc-pw/2),p1=Math.min(b1,pc+pw/2);
   const cortina=yc=>{B(b0,b1,yc,yv,0.06,0.1,"pycor",C3(0x9a9da0),true);B(b0,b1,yc-0.07,yc,0.04,0.13,"met",al,false);for(const x of [b0,b1-0.05])B(x,x+0.05,piso,yv,0.02,0.14,"met",al,false);};
   if(est===0)return;
@@ -485,7 +485,7 @@ function pumayFrente(s,c,a0,a1,piso,y1,rubro,id,color){const R=aRand(id.length*9
     const n=Math.max(1,Math.round((x1-x0)/1.3));for(let i=0;i<=n;i++){const x=Math.min(x1-0.04,x0+(x1-x0)*i/n);B(x,x+0.04,piso,yv,0,0.07,"met",al,false);}
     // tarima de exhibición detrás del vidrio, con bloques de altura distinta, y afiches pegados por dentro
     B(x0+0.05,x1-0.05,piso,piso+0.3,-0.55,-0.04,"lac",C.blanco,false);const col=C3(color||PY_LETRA[rubro]||0x8a8a8a);
-    for(let x=x0+0.15;x<x1-0.4;x+=0.5+R()*0.4)if(R()<0.75){const h=0.12+R()*0.5;B(x,x+0.32,piso+0.3,piso+0.3+h,-0.42,-0.14,"lac",R()<0.35?col:C3(0xdcd8d0),false);}
+    for(let x=x0+0.15;x<x1-0.4;x+=0.5+R()*0.4)if(R()<0.75){R();R();mallCosa(s,c,x+0.16,piso+0.3,rubro,col);}
     if(x1-x0>1.2&&R()<0.55){const x=x0+0.15+R()*(x1-x0-1.0);pyAfic(s,c,x,piso+1.2,0.66,0.88,0.012);}}
   // puerta: marco, travesaño y una hoja de vidrio abierta hacia adentro
   for(const x of [p0,p1-0.05])B(x,x+0.05,piso,yv,-0.01,0.08,"met",al,false);B(p0,p1,piso+2.2,piso+2.26,0,0.07,"met",al,false);B(p0,p1,piso+2.26,yv,0.02,0.035,"glass",C.vidrio,false);
