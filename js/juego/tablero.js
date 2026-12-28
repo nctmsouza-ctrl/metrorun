@@ -59,7 +59,7 @@ function tabZona(A,m,z){
       if(!va)return"Acéptenla en el tablero de PM-01, o hablando con "+N+".";
       return!s?"Vuelvan donde "+N+", en PM-01.":s.t==="trae"?pzAhora(p):s.t==="junta"?"Junten lo que falta: "+s.que.filter(q=>!p.h[q.id]).map(q=>q.nombre.toLowerCase()).join(", ")+".":p.on?s.como:"Vayan "+tabA(en)+". "+s.como;
     },
-    aca:j=>s&&s.t==="aguanta"?!p.on&&tabPuerta(j,s)||(tabJunto(j,s,TAB_.llego)?s.como:""):"",
+    aca:j=>s&&s.t==="trae"?pzAca(p,j):s&&s.t==="aguanta"?!p.on&&tabPuerta(j,s)||(tabJunto(j,s,TAB_.llego)?s.como:""):"",
     paga:()=>M?"+"+ZON_.xp+" XP y "+TAB_ZONA[z]+" de nivel "+(n+2)+": "+nombreDe(M.da):""};
 }
 // los encargos: cada uno en su lugar y a su manera (encargos.js)

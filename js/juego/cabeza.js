@@ -205,7 +205,7 @@ void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){
 // globo: caP.xyz es la dirección desde su centro (derecha, arriba, adelante)
 void cabOjo(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
  bool der=caP.w>8.5;vec3 d=normalize(caP.xyz),v=normalize(normalize(ve)*M);vec3 vf=vec3(v.x,v.y,-v.z);float t=ojT,se=ojU.y;vec2 g=ojMira(t,se,vf,_AT_*ojU.z);
- vec2 ab0=der?cabP.xy:cabP.zw;g.y+=clamp((ab0.x+ab0.y)*.5+.07,-.16,.16)*.85; // en reposo el iris queda al centro de lo que abre el párpado: más arriba se veía blanco debajo, mirada perdida
+ vec2 ab0=der?cabP.xy:cabP.zw;g.y+=clamp((ab0.x+ab0.y)*.5+.07,-.16,.16)*.85;g.y=mix(g.y,min(g.y,ab0.y+.47),.85); // en reposo el iris queda al centro de lo que abre el párpado: más arriba se veía blanco debajo, mirada perdida. Al mirar hacia arriba no se despega del párpado de abajo
  g.x+=der?-.035:.035;vec3 f=normalize(vec3(tan(g.x),tan(g.y),1.)),x=normalize(cross(vec3(0.,1.,0.),f)),y=cross(f,x);
  vec2 q=vec2(dot(d,x),dot(d,y))/_IR_;float fr=step(0.,dot(d,f)),r=length(q),li=1.-smoothstep(.9,1.08,r);
  q-=vec2(dot(vf,x),dot(vf,y))/max(dot(vf,f),.5)*.16*(1.-r*r)*li; // el iris está detrás de la córnea
@@ -220,8 +220,8 @@ bool cabResto(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
  float w=caP.w;if(w<3.5||w>9.5)return false;
  if(w<4.5){float a=smoothstep(.086,.060,caP.z);c=mix(ojP*vec3(.80,.52,.52),vec3(.085,.014,.012),a);ru=mix(.6,1.,a);trE=.1*(1.-a);} // el fondo no refleja: de costado se veía como una placa gris
  else if(w<5.5){if(cabPestana(caF)<.5)discard;c=caC*.35;ru=.7;}
- else if(w<6.5){float x=caP.x,u=fract(x/.0076+.5)-.5,k=abs(u)*2.,lj=smoothstep(.012,.029,abs(x));c=vec3(.96,.86,.73)*mix(.55,1.,smoothstep(1.,.86,k))*(1.-.12*k*k)*(1.-.85*lj)*mix(1.,.12,smoothstep(-.4,.1,trN.z));n=normalize(n+M*vec3(u*.3*(1.-lj),0.,0.));ru=.45;trE=.12*(1.-lj);} // cada diente es redondo de lado a lado
- else if(w<7.5){c=vec3(.33,.13,.12)*smoothstep(.02,.075,caP.z);ru=.95;trE=0.;}
+ else if(w<6.5){float x=caP.x,u=fract(x/.0076+.5)-.5,k=abs(u)*2.,lj=smoothstep(.012,.029,abs(x));c=vec3(.96,.86,.73)*mix(.55,1.,smoothstep(1.,.86,k))*(1.-.12*k*k)*(1.-.85*lj)*mix(1.,.12,smoothstep(-.4,.1,trN.z))*mix(vec3(.66,.61,.55),vec3(1.),smoothstep(caB.y-.003,caB.y+.001,caP.y));n=normalize(n+M*vec3(u*.3*(1.-lj),0.,0.));ru=.45;trE=.12*(1.-lj);} // cada diente es redondo de lado a lado; los de abajo, más apagados: les daba toda la luz y salían más blancos que los de arriba
+ else if(w<7.5){float x=caP.x;c=vec3(.40,.15,.14)*smoothstep(.02,.075,caP.z)*(1.-.45*smoothstep(.006,.019,abs(x)))*(1.-.22*exp(-x*x/1.2e-5))*(.88+.24*caN(caP.xz*1800.));n=normalize(n+M*vec3(x*38.-.15*sign(x)*exp(-x*x/1.2e-5),0.,0.));ru=.55;trE=.05;} // redonda, con surco al medio y húmeda: lisa parecía una tabla
  else cabOjo(c,ru,n,M,ve);
  return true;}
 `.replace("_RF_",CONFIG.caras.piel.foto.toFixed(4)).replace("_AT_",CONFIG.ojos.mira.ati.toFixed(3)).replace("_IR_",CONFIG.caras.iris.toFixed(3));
