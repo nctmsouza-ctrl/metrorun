@@ -85,7 +85,7 @@ const GOLPE=(function(){
       if(filo&&!V.piel){_I.copy(K.B[RES.i].matrixWorld).invert();_d.copy(_c).addScaledVector(_q.copy(RES.w).sub(camera.position).normalize(),-_c.dot(_q)).normalize().transformDirection(_I);const L=0.05+0.035*F; // el filo deja un tajo, no un hoyo: la herida se alarga por donde pasó
         for(const k of [-1,1])hiere(m.her,GOLPE_N,_p.copy(RES.r).addScaledVector(_d,k*L/RES.k),(0.04+0.028*F)/RES.k,0.15);}
       dobla(e,m,K,RES.i,F*(e.grande?S.grande[e.pes.k]??0.3:1)*(gx!==undefined?S.fierro*(S.pesaFierro[GOLPE.arma]??1):1),w,t,gx!==undefined||F>1.4,gx===undefined);
-      if(e.jx==="horapunta"&&typeof GENTE!=="undefined")GENTE.susto={x:RES.w.x,y:RES.w.y,z:RES.w.z,t,k:Math.min(1,F/1.6)}; // los que lleva pegados lo sienten (pesadillas-gente.js)
+      if(e.jx==="horapunta"&&typeof GENTE!=="undefined"){GENTE.susto={x:RES.w.x,y:RES.w.y,z:RES.w.z,t,k:Math.min(1,F/1.6)};GOLMOT.raices(m,RES.w,F);} // los que lleva pegados lo sienten (pesadillas-gente.js)
       m.golAn={b:K.B[RES.i],r:K.B[RES.i].worldToLocal(RES.w.clone()),q:S.sale[e.pes.k]};if(e.pes.k==="camilla")GOLMOT.catre(m,V.nom[RES.i],F);m.ult={t,i:RES.i,dmg,cab,filo,d:_c.clone()};if(!V.piel){const q=/([LCR])$/.exec(V.nom[RES.i]);m.cara={t:0,k:Math.min(1,0.45+0.4*F)*(e.pes.acc==="anda"?1:S.cara.enAtaque),l:e.pes.k==="apretados"&&q?q[1]:""};}vivo(e,m,K,RES.i,w,dmg,filo);
     }else{
       const M=mallaJefe(m);if(!M||!m.res)return null;e.g.updateMatrixWorld(true);const P=pelo(m),cuelga=!!(e.ten||e.aho),pesa=gx!==undefined&&cuelga?S.alLado:1; // cuelga: el Tendido y el Ahogado, con el cuerpo colgando atrás de brazos y pelo. En el Ariete y el Sudario se probó y se veía peor: la pierna golpeada sale volando y se llevaba el chorro

@@ -13,8 +13,9 @@ diffuseColor.rgb*=mix(1.08,.76,smoothstep(.22,.82,acG))*(1.+(acF-.5)*.16);diffus
   ACAB_RUGO=`roughnessFactor=clamp(roughnessFactor+(acG-.45)*.34+acS*.22+(acF-.5)*.1,.08,1.);`;
 // nada queda blanco ni parejo después de años al sol: lo claro se pone crema y los colores se apagan un poco (paredes, letreros y todo lo pintado del mapa)
 const CLARO_VIEJO="diffuseColor.rgb*=mix(vec3(1.),vec3(.68,.65,.575),smoothstep(.5,.92,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b))));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.99,.96,.88)*dot(diffuseColor.rgb,vec3(.3,.59,.11)),.13);";
+// ACAB_LUGAR: pieza juntada con otras (lotes-juntos.js); guarda dónde quedaba en la suya, para llevar las mismas manchas
 function acabadoSombrea(s,mundo){if(s.vertexShader.includes("vAcab"))return; // ya lo lleva
-  s.vertexShader="varying vec3 vAcab;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+  s.vertexShader="varying vec3 vAcab;\n#ifdef ACAB_LUGAR\nattribute vec3 acLugar;\n#endif\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
 {mat4 acM=modelMatrix;
 #ifdef USE_INSTANCING
 acM=acM*instanceMatrix;
@@ -22,7 +23,11 @@ acM=acM*instanceMatrix;
 #ifdef USE_BATCHING
 acM=acM*batchingMatrix;
 #endif
-vAcab=${mundo?"(acM*vec4(position,1.)).xyz":"position*vec3(length(acM[0].xyz),length(acM[1].xyz),length(acM[2].xyz))+7."};}`);
+vAcab=${mundo?"(acM*vec4(position,1.)).xyz":"position*vec3(length(acM[0].xyz),length(acM[1].xyz),length(acM[2].xyz))+7."};
+#ifdef ACAB_LUGAR
+vAcab=acLugar+7.;
+#endif
+}`);
   s.fragmentShader="varying vec3 vAcab;\n"+ACAB_RUIDO+s.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+ACAB_COLOR).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\n"+ACAB_RUGO);}
 const acabadoVa=m=>!m.isMeshBasicMaterial&&!m.map&&!m.normalMap&&!m.transparent&&!m.userData.liso&&!(m.emissive&&m.emissiveIntensity>0&&m.emissive.r+m.emissive.g+m.emissive.b>0.9);
 if(!SIN_DIBUJO&&THREE.MeshStandardMaterial)for(const p of [THREE.MeshStandardMaterial.prototype,THREE.MeshLambertMaterial.prototype]){
@@ -30,8 +35,8 @@ if(!SIN_DIBUJO&&THREE.MeshStandardMaterial)for(const p of [THREE.MeshStandardMat
 // hojas, mallas y rejas recortadas: con muestras múltiples el borde sale fino en vez de aserrado, y de lejos no se deshacen
 function acabadoBordes(raiz){const v=new Set();raiz.traverse(o=>{for(const m of [].concat(o.material||[]))if(m.alphaTest>0&&!m.transparent&&!m.alphaToCoverage&&!v.has(m)){v.add(m);m.alphaToCoverage=true;m.needsUpdate=true;}});return v.size;}
 // lo que queda justo a la misma altura parpadea: cada suelo se empuja un poco hacia atrás según qué va debajo de qué
-// dos piezas del mismo material y distinto color también se separan: el color decide cuál queda delante (a 50 m equivale a menos de 2 cm)
-if(!SIN_DIBUJO&&THREE.ShaderChunk)THREE.ShaderChunk.project_vertex+="\n#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )\ngl_Position.z-=gl_Position.w*fract(dot(color.rgb,vec3(70.9,4.4,81.29)))*1.6e-6;\n#endif\n";
+// dos piezas del mismo material y distinto color también se separan: el color decide cuál queda delante (a 50 m equivale a menos de 2 cm). JUNTADA: piezas que venían de materiales distintos (lotes-juntos.js, metro-acabado.js); ahí manda el orden en que van, como cuando estaban sueltas
+if(!SIN_DIBUJO&&THREE.ShaderChunk)THREE.ShaderChunk.project_vertex+="\n#if ( defined( USE_COLOR ) || defined( USE_COLOR_ALPHA ) ) && ! defined( JUNTADA )\ngl_Position.z-=gl_Position.w*fract(dot(color.rgb,vec3(70.9,4.4,81.29)))*1.6e-6;\n#endif\n";
 const ACAB_CAPA={VR_TIE:4,VR_PAS:3.5,VR_BAL:3,LJ_MEM:3,G:2.5,PZ_ASF:2,PZ_PAR:1.5,PZ_HOR:1,R:0.5,Q:0.5};
 function acabadoCapas(){for(const k in ACAB_CAPA)for(const q in MATB)if(q===k||q.startsWith(k+"|"))acabadoCapa(MATB[q],ACAB_CAPA[k]);acabadoCapa(floor.material,5);}
 // materiales distintos con el mismo color: cada uno queda un pasito más atrás (a 50 m, 1,5 mm por paso)

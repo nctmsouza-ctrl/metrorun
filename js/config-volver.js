@@ -47,6 +47,11 @@ CONFIG.volver={
   },
   trae:5.5, // s que se ve lo que se tomó del baúl o de la mochila perdida (salToma)
   cierre:{ dura:26, dato:6, marcas:3, cerca:5, casi:0.25, cuenta:1.1 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva · con qué parte del nivel por delante se dice que falta poco · s en que la XP sube hasta su número
+  // lo primero al volver: cómo está la gente (genteDice, salida.js). pocos: con menos días de comida que estos se avisa · ella: para decir «decaída» · lo demás, qué hacer según lo que falta
+  gente:{ pocos:2, ella:["norma","sonia","isidora","renata","julieta","herminia"],
+    muere:"Está en su cama, con una vela. Puedes ir a despedirte", mejor:"Lo que haces allá arriba se nota acá",
+    hambre:"Falta comida: busca conservas", sed:"Falta agua: la cañería sigue rota", aire:"Falta aire: hay que arreglar el ventilador", pulmones:"Son los pulmones: necesita una médica",
+    cuidan:"En tratamiento con Catalina", sana:"Se recupera, si no vuelve a faltar nada" },
   perdida:{ cosas:5, cerca:45, color:"#d9583c", foco:0.35, plano:{aire:34,escala:3,letra:12} }, // la mochila que quedó arriba al morir (perdida-vista.js): cuántas cosas se muestran · a cuántos m se nombra el lugar · su color en el mapa · cuánto queda del foco de PM-01 mientras se busca · plano: px de aire alrededor y máximo de px por metro y px de los nombres de calle
   // quién espera en la compuerta al volver (js/juego/recibe-vista.js): se turnan los que ya viven en la base
   recibe:{
@@ -66,12 +71,18 @@ CONFIG.volver={
         vuelve:["Te conté al salir y te cuento al volver. Cuadra.","Ya estaba guardando tu cama para otro. Pasa."],
         trae:["Traes %. Bien. Y vienes caminando, que es mejor.","Así que %. Sirve. Al alijo, y después me muestras las manos."],
         cae:["Llegaste sin la mochila. Las cosas se recuperan. Anda por ella.","Perdimos tu señal y ya estaba anotando la hora. Tu mochila sigue arriba."],
+        luto:["Deja eso. % murió mientras estabas arriba. Hice lo que pude con lo que había.","Perdimos a %. No hay nada que apurar. Anda a verle antes de volver a salir."],
+        grave:["% empeoró. Todavía no lo anoto en la otra lista. Muévete.","% está grave. No me traigas excusas, tráeme con qué."],
+        poca:["Hoy se sirvió medio tazón a cada uno. Si ves conservas, tráelas.","Los niños comieron primero. El resto esperó. Falta comida."],
         caeSin:["Te perdimos un rato. Siéntate, respira, y después sales."],
         racha:["Van % seguidas. No te acostumbres, que ahí es cuando no vuelven.","% veces has vuelto. Yo las anoto todas."]},
       mecanico:{gesto:"celebra",camino:[[58,-76.6],[49.2,-71.6],[49.2,-66],[52,-56],[53.6,-51.6],[53.6,-48.4],[55.2,-41.2]],
         vuelve:["¡Volviste! O sea, obvio que volvíai.","Escuché la compuerta y vine corriendo. Bueno, caminando."],
         trae:["¿Traís %? No botís nada, compadre. Yo sé en qué sirve.","Uh, %. Déjame soñar con eso un rato."],
         cae:["¡Pucha, la mochila! Quedó arriba. Yo que tú voy al tiro.","Se te quedó todo allá arriba. Tranqui, nadie la ha tocado."],
+        luto:["Oye... % se murió. Recién. No sabía cómo decírtelo.","No celebrís, compadre. Se nos fue %."],
+        grave:["% está mal, mal en serio. Estábamos esperando que volvierai.","Menos mal llegaste. % está grave y nadie sabe qué hacer."],
+        poca:["¿Trajiste algo pa comer? Norma está raspando la olla.","Yo dije que no tenía hambre. Era mentira. Queda poca comida."],
         caeSin:["Oye, no me asustís así. Ya, de pie."],
         racha:["% al hilo. Esa mochila trae suerte, no la lavís.","¡% seguidas! Ya, la próxima me traís un motor."]}
     }

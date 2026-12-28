@@ -328,7 +328,7 @@ def pinta(G, nivel, ruta):
     fr = [t for t in T if fl[t].all() and Pv[t, 2].mean() > 0.84]; w8 = np_.array([1.0 + 2.0 * (Pv[t, 2].mean() < 1.05) + 1.5 * (abs(Pv[t, 0].mean()) > 0.2) for t in fr]); w8 /= w8.sum()
     for k, i in enumerate(rng.choice(len(fr), 110, replace=False, p=w8)):
         c = Pv[fr[i]].mean(0); rr = rng.uniform(0.002, 0.0065); largo = 3.0 if rng.random() < 0.2 else 1.0; lo = np_.array([c[0] - 0.03, c[2] - 0.05]); sel = ab & (np_.abs(X - c[0]) < 0.03) & (np_.abs(Z - c[2]) < 0.05) & (np_.abs(Y - c[1]) < 0.03)
-        if not sel.any(): continue
+        if not sel.any() or (0.12 < abs(c[0]) < 0.25 and 1.03 < c[2] < 1.20): continue   # en la axila la gota se ve como un hoyo
         dz = Z[sel] - c[2]; d2 = (X[sel] - c[0]) ** 2 + (Y[sel] - c[1]) ** 2 + np_.where(dz < 0, dz / largo, dz) ** 2; w = C._ss(rr * 1.1, rr * 0.9, np_.sqrt(d2)) * 0.95
         out[sel] += (C.hx(cols[k % len(cols)]) * 0.9 - out[sel]) * w[:, None]
     w = np_.clip(1 - Z / 0.30, 0, 1) * 0.2 * ok; out += (C.hx("#8f8d5a") - out) * w[..., None]

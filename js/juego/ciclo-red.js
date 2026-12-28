@@ -55,8 +55,8 @@ function curables(j){
 // a quién está levantando el jugador id: dónde está tendido, para la pose (personajes-caido.js)
 function reanimaA(id){
   const q=enRed&&CIC.caidos.find(q=>q[4]===id&&q[0]!==id);if(!q)return null;
-  if(q[0]===red.id)return {p:IP,face:st.face};
-  const o=otros.get(q[0]);return o?{p:o.pos,face:o.s.face}:null;
+  if(q[0]===red.id)return yaceEn(CUERPO,IP,st.face);
+  const o=otros.get(q[0]);return o?yaceEn(o.K,o.pos,o.s.face):null;
 }
 // ¿alguien está levantando al jugador id? entonces se da vuelta y queda de espaldas (personajes-caido.js)
 const auxilioDe=id=>enRed&&CIC.caidos.some(q=>q[0]===id&&q[4]&&q[4]!==id);

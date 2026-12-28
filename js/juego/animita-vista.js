@@ -46,7 +46,7 @@ function animitaInstalar(){ // una vez, al salir por primera vez
   for(const s of [-1,1]){luz(1.5,1.25,1.9,s*0.44,0.17,0.008);luz(0.75,0.36,1.7,s*0.47,0.002,0.15,-Math.PI/2);}luz(3,2.4,0.7,0,0.3,0.006);g.add(L);
   const c=mkCanvas(64,64),d=c.getContext("2d"),q=d.createLinearGradient(0,0,0,64);q.addColorStop(0,"rgba(0,0,0,.8)");q.addColorStop(0.35,"rgba(0,0,0,.42)");q.addColorStop(1,"rgba(0,0,0,0)");d.fillStyle=q;d.fillRect(0,0,64,64);d.globalCompositeOperation="destination-in";const e=d.createLinearGradient(0,0,64,0);for(const [t,k] of [[0,0],[0.1,1],[0.9,1],[1,0]])e.addColorStop(t,`rgba(0,0,0,${k})`);d.fillStyle=e;d.fillRect(0,0,64,64);
   const b=new THREE.Mesh(new THREE.PlaneGeometry(1.66,0.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));b.position.set(0,-0.27,0.007);g.add(b);
-  g.scale.setScalar(CONFIG.volver.animita.talla);g.position.set(x,y,z);g.rotation.y=giro;scene.add(g);
+  g.scale.setScalar(CONFIG.volver.animita.talla);g.position.set(x,y,z);g.rotation.y=giro;juntarGrupo(g,[...ANI.velas,ANI.lava,ANI.dentro],true);scene.add(g);
 }
 function updAnimita(){
   const [x,y,z]=CONFIG.volver.animita.sitio,d=Math.hypot(x-st.x,z-st.z),ver=ciclo.on&&CIERRE.on&&!st.pm&&!red.duelo&&d<45;if(ver&&!ANI.g)animitaInstalar();const g=ANI.g;if(!g)return;g.visible=ver;
