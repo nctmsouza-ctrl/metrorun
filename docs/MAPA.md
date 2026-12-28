@@ -289,9 +289,9 @@ _coloca una pieza contra el muro s; h = altura (evita ventanas si es más alta q
 _antejardín (pasto) y camino_
 `lotParts:4` `casa:39` `edificio:60`
 
-## js/mundo/modelos-lector.js — 11 KB, 122 líneas
+## js/mundo/modelos-lector.js — 11 KB, 123 líneas
 _normal ↔ octaedro de 2 enteros (0..m)_
-`hasModel:5` `CVM:8` `cvmLector:25` `cvmTriangulos:45` `cvmAbre:64` `cvmBytes:89` `glbGeometry:91` `MUEBLES:101` `muebleGLB:102` `conLOD:107`
+`hasModel:5` `CVM:8` `cvmLector:25` `cvmTriangulos:45` `cvmAbre:64` `cvmBytes:89` `glbGeometry:91` `MUEBLES:102` `muebleGLB:103` `conLOD:108`
 
 ## js/mundo/escombros.js — 11 KB, 155 líneas
 _0: mancha difusa de humedad / hollín_
