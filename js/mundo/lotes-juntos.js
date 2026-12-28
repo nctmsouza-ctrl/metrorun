@@ -41,8 +41,8 @@ function juntarGrupo(g,mueve,aspecto){
 function juntarBufer(L){
   const G=new Map(),I0=new THREE.Matrix4();
   for(const m of L){const g=m.geometry,a=g.attributes;
-    // lo transparente se ordena de atrás hacia adelante entre materiales: queda como está
-    if(!m.isMesh||m.isInstancedMesh||m.isBatchedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.material.transparent||!g.index||g.groups.length||g.drawRange.start||g.drawRange.count!==Infinity||m.matrixAutoUpdate||!m.matrix.equals(I0)||m.parent!==scene)continue;
+    // lo transparente se ordena de atrás hacia adelante entre materiales: queda como está, menos lo pegado al suelo y los muros (manchas y charcos, ciudad.js)
+    if(!m.isMesh||m.isInstancedMesh||m.isBatchedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.material.transparent&&m.renderOrder>=0||!g.index||g.groups.length||g.drawRange.start||g.drawRange.count!==Infinity||m.matrixAutoUpdate||!m.matrix.equals(I0)||m.parent!==scene)continue;
     const k=[m.material.uuid,m.receiveShadow,m.renderOrder,...Object.keys(a).sort().map(n=>n+a[n].itemSize+a[n].array.constructor.name+a[n].normalized)].join("|");let l=G.get(k);if(!l)G.set(k,l=[]);l.push(m);}
   let n=0;
   for(const l of G.values()){if(l.length<2)continue;
