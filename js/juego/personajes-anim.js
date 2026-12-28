@@ -127,7 +127,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
       TJ.hair=0.5;
     }
   }else if(air){
-    airePose(s,hv,K,TJ,lead);muroSale(s,K,TJ); // personajes-acciones.js · personajes-muro.js
+    airePose(s,hv,K,TJ,lead);vacioPose(s,hv,K,TJ);muroSale(s,K,TJ); // personajes-acciones.js · personajes-vacio.js · personajes-muro.js
   }else if(hv<0.8)reposoPose(s,TJ,t);
   else{
     const fL=s.phase,fR=s.phase+Math.PI,w=clamp((2.4-hv)/1.4,0,1),u=fL/6.2832,aa=Math.min(a,1.3),sc=clamp(0.6+0.12*hv,0.6,1.4);
@@ -205,7 +205,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   }
   poseSigilo(s,hv,dt,K,air);
   actitud(s,hv,K);parkourPose(s,hv,K);
-  presoBrazo(K,TJ,true);brazosArma(s,hv,K);presoBrazo(K,TJ,false);
+  presoBrazo(K,TJ,true);brazosArma(s,hv,K);vacioBrazos(s,K,TJ);presoBrazo(K,TJ,false);
   quiebreTope(s,K,TJ);
   TJ.spRZ+=-s.bank*0.8-TJ.hipsRZ*0.6;TJ.chRZ+=-s.bank*0.4-TJ.hipsRZ*0.3;TJ.hdRZ=s.bank*0.5;
   TJ.wrL=-0.2*TJ.elL;TJ.wrR=TJ.wrR||-0.2*TJ.elR;TJ.nkRX=-TJ.hdRX*0.3-cuelloRueda(s);
@@ -395,7 +395,7 @@ function poseArma(s,hv,dt,K){
     K.andV=K.para?K.para.ayu?0:9:K.acc&&(K.acc.aire||K.acc.tl<1)?9:hv;poseArmaIK(s,7.5+2*c,dt,K,I,k);
     // arma larga corriendo (menos la ballesta, cuyas palas estorban): la izquierda suelta el guardamano y vuelve a su braceo; al apuntar o recargar, la toma de inmediato
     _izq[0].premultiply(_qB.setFromAxisAngle(_ejeZ,-0.16*c)); // el brazo que bracea, algo más abierto
-    K.suelta=I.tipo==="dos"&&K.arma!=="ballesta"?(K.corW||0)*(1-K.apuntaW)*(1-(K.recW||0))*K.llevaW:0;K.suelta=Math.max(K.suelta,golpeTambalea(K)*(1-(K.recW||0)),presoSuelta(K),I.tipo==="golpe"&&K.acc&&!(K.golpeK>0)&&!dosManosDe(K)?Math.min(1,K.acc.brA*ACC_.cae.brazos.suelta):0);
+    K.suelta=I.tipo==="dos"&&K.arma!=="ballesta"?(K.corW||0)*(1-K.apuntaW)*(1-(K.recW||0))*K.llevaW:0;K.suelta=Math.max(K.suelta,I.tipo==="dos"?vacioSuelta(K):0,golpeTambalea(K)*(1-(K.recW||0)),presoSuelta(K),I.tipo==="golpe"&&K.acc&&!(K.golpeK>0)&&!dosManosDe(K)?Math.min(1,K.acc.brA*ACC_.cae.brazos.suelta):0);
     if(K.suelta>0.005){const u=suave(K.suelta);A.sh.quaternion.slerp(q[0],u);A.el.quaternion.slerp(q[1],u);A.wr.quaternion.slerp(q[2],u);
       if(A.sh0)A.sh.position.lerp(A.sh0,u);_dedos(K,ARMAS3D.agarre(K.arma),K.ikW,K.ikW*(1-u),0);}
     return;
