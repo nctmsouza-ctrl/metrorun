@@ -40,6 +40,6 @@ campo = lambda x: ss(0.125, 0.212, np.abs(x))   # cuánto del hombro es del braz
 for s, m in mang.items():
     sh = "sh" + "LR"[s > 0]
     i = np.nonzero(m & (P[:, 2] > 1.08))[0]; w = M.pesos(i); alto = ss(1.10, 1.185, P[i, 2]); f = 1 + (campo(P[i, 0]) - 1) * alto; tot = w.pop(sh, 0) + w.pop("chest", 0); w[sh] = tot * f; w["chest"] = tot * (1 - f); M.pesa(i, w)
-    i = np.nonzero(chal & (P[:, 0] * s > 0.125) & (P[:, 2] > 1.10))[0]; w = M.pesos(i); f = campo(P[i, 0]) * ss(1.10, 1.185, P[i, 2]); w = {k: v * (1 - f) for k, v in w.items()}; w[sh] = w.get(sh, 0) + f; M.pesa(i, w)
+    i = np.nonzero(chal & (P[:, 0] * s > 0.125) & (P[:, 2] > 1.10))[0]; w = M.pesos(i); f = campo(P[i, 0]) * ss(1.13, 1.215, P[i, 2]); w = {k: v * (1 - f) for k, v in w.items()}; w[sh] = w.get(sh, 0) + f; M.pesa(i, w)
 
 m = np.linalg.norm(P - antes, axis=1) > 2e-4; M.alisa((mang[1] | mang[-1]) & (P[:, 2] > 1.09)); M.gira(m & ~((mang[1] | mang[-1]) & (P[:, 2] > 1.09)), antes); M.guarda()
