@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 207 KB, 1721 líneas
+## js/config.js — 207 KB, 1722 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -227,9 +227,13 @@ _anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
 _«E · Abrir»: la tecla va en su estación. El texto queda entero, con su punto, para quien lo lea_
 `roofKey:6` `mmAdd:7` `topq:8` `INTR:9` `pistaPone:14` `ponerEn:25` `tpVista:38` `tpTo:50`
 
-## js/mundo/arquitectura.js — 32 KB, 504 líneas
+## js/mundo/vidrio-roto.js — 2 KB, 18 líneas
+_rumbo de la grieta k (de n) y a qué distancia del golpe parte_
+`VIDRIO_ROTO_ON:4` `VIDRIO_ROTO_FN:6` `VIDRIO_ROTO_GL:9`
+
+## js/mundo/arquitectura.js — 32 KB, 505 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:250` `aStore:305` `ALISO:307` `alisoDe:308` `alisar:310` `ALI:315` `abat:316` `aq:326` `abx:346` `FRM:355` `setFr:356` `WP:366` `lq:367` `alb:370` `fq:376` `hq:379` `lrb:384` `aseg:390` `acylL:397` `ivMinus:403` `rectMinus:413` `wallF:436` `floorF:437` `acolW:442` `acol:449` `alit:455` `gridDel:456` `ALODM:466` `aflush:494` `juntarChicos:496`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:251` `aStore:306` `ALISO:308` `alisoDe:309` `alisar:311` `ALI:316` `abat:317` `aq:327` `abx:347` `FRM:356` `setFr:357` `WP:367` `lq:368` `alb:371` `fq:377` `hq:380` `lrb:385` `aseg:391` `acylL:398` `ivMinus:404` `rectMinus:414` `wallF:437` `floorF:438` `acolW:443` `acol:450` `alit:456` `gridDel:457` `ALODM:467` `aflush:495` `juntarChicos:497`
 
 ## js/mundo/edificios-fotos.js — 13 KB, 104 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_

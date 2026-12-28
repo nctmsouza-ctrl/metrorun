@@ -23,7 +23,7 @@ function hojarasca(){
   if(SIN_DIBUJO)return;hojarascaMaterial();HJR.listo=true;for(const [x,z,w,g] of HJR.pide)hojarascaMonton(x,0,z,w,w,g);HJR.pide.length=0;const C=CONFIG.mundo.hojarasca,R=aRand(7713),r=(a,b)=>a+(b-a)*R(),tono=()=>{const v=r(0.7,1)*255|0;return v<<16|v*0.97<<8|v*0.92;};
   const B=new Map(),bal=(x,z)=>Math.floor(x/C.lejos)*4096+Math.floor(z/C.lejos); // árboles por cuadro: en la cuneta hay hojas donde hay de qué
   for(const a of ARB.L){const [n,k]=HJR_ARB[a.esp]||[0,0],q=bal(a.x,a.z),sube=enPrado(a.x,a.z)?0.1:clamp(a.y-hjSuelo(a.x,a.z),0,0.6);B.set(q,(B.get(q)||0)+n); // el pasto de los prados se dibuja más alto que su choque
-    for(let i=0;i<n;i++)for(let j=0;j<3;j++){const g=R()*6.283,d=a.h*0.42*Math.sqrt(R())+0.3,w=r(1.7,2.9),x=a.x+Math.cos(g)*d,z=a.z+Math.sin(g)*d,p=sube===0.1&&enPrado(a.x,a.z);if(p&&!enPrado(x,z))continue;if(hojarascaPone(i?R()<0.5?0:k:k,x,z,w,w,R()*6.283,tono(),sube))break;}}
+    for(let i=0;i<n*1.6;i++)for(let j=0;j<3;j++){const g=R()*6.283,d=a.h*0.42*Math.sqrt(R())+0.3,w=r(1.2,2.2),x=a.x+Math.cos(g)*d,z=a.z+Math.sin(g)*d,p=sube===0.1&&enPrado(a.x,a.z);if(p&&!enPrado(x,z))continue;if(hojarascaPone(i?R()<0.5?0:k:k,x,z,w,w,R()*6.283,tono(),sube))break;}}
   const hay=(x,z)=>{let n=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)n+=B.get(bal(x+i*C.lejos,z+j*C.lejos))||0;return Math.min(1,n/C.llena);};
   // contra una solera: p, borde; o, hacia la calle; u, a lo largo. El alto se toma en la calle, más afuera: junto al borde los choques van en escalera
   const junta=(x,z,ox,oz,m=1)=>{if(R()>lerp(C.minimo,0.95,hay(x,z))*m)return;const w=r(1.5,2.7),d=r(0.6,1.05),ux=oz,uz=-ox,y=[-1,1].map(s=>hjSuelo(x+ox*(d+0.7)+ux*s*w/2,z+oz*(d+0.7)+uz*s*w/2)),alto=hjSuelo(x-ox*0.7,z-oz*0.7);
