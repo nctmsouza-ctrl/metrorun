@@ -48,7 +48,7 @@ function arbTronco(G,P,col,tono,sem,det,o={}){ // o: nudos · sig, el punto que 
 }
 /* matas chicas que crecen pegadas al pie, donde nadie corta */
 function arbMatas(G,rad,sem,n){
-  const R=aRand(sem*3+11),r=(a,b)=>a+(b-a)*R();for(let i=0;i<n;i++){const a=r(0,6.283),d=rad*r(1.05,2.3),L=r(0.16,0.4),uv=FOL_UV((R()<0.5?FOL_C.pasto:FOL_C.pastoSeco)[0]),g=r(0,3.14),v=r(0.95,1.4);
+  const R=aRand(sem*3+11),r=(a,b)=>a+(b-a)*R();for(let i=0;i<n;i++){const a=r(0,6.283),d=rad*r(0.95,1.4),L=r(0.16,0.4),uv=FOL_UV((R()<0.5?FOL_C.pasto:FOL_C.pastoSeco)[0]),g=r(0,3.14),v=r(0.95,1.4);
     for(const e of [0,1.57])arbHoja(G,[Math.cos(a)*d,-0.03,Math.sin(a)*d],[0,1,0],[Math.cos(g+e),0,Math.sin(g+e)],L,L*1.15,uv,()=>[[0,1,0],1],[v,v,v*0.95],0,1,0.35);}
 }
 /* rama de foto: base, hacia dónde crece, cara, largo, ancho, celda · luz(punto) → [normal, claridad] · cae: cuánto se dobla la punta · n tramos */
