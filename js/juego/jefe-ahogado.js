@@ -186,7 +186,7 @@ function ahoEmpieza(e,k,j){
   else{a.dir=Math.atan2(st.z-e.z,st.x-e.x);ahoPoner(e,"agarra");}
 }
 function ahoAgarra(e){const C=AHO.arrastre,c=Math.cos(a_dir(e)),s=Math.sin(a_dir(e));
-  return players.filter(p=>{const st=p.st,dx=st.x-e.x,dz=st.z-e.z,d=Math.hypot(dx,dz);return ahoSirve(p)&&!habLibre(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.4&&d<C.alcance+0.6&&(dx*c+dz*s)/(d||1)>-0.2;})
+  return players.filter(p=>{if(montado(e,p))return false;const st=p.st,dx=st.x-e.x,dz=st.z-e.z,d=Math.hypot(dx,dz);return ahoSirve(p)&&!habLibre(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.4&&d<C.alcance+0.6&&(dx*c+dz*s)/(d||1)>-0.2;})
     .sort((p,q)=>Math.hypot(p.st.x-e.x,p.st.z-e.z)-Math.hypot(q.st.x-e.x,q.st.z-e.z))[0]||null;}
 const a_dir=e=>e.aho.dir;
 // la tapa más cercana a la que puede correr con la presa
@@ -198,10 +198,10 @@ function ahoSuelta(e,acc){
   a.preso=null;a.presoId=0;if(acc)ahoPoner(e,acc);
 }
 function ahogadoPiensa(e,dt){
-  const a=e.aho,{zona:Z,centro:O,suelta:lejos=AHO.suelta}=ahoLugar(e);a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;if(ahoQuieto(e)){ahoTapando(e,dt);return;}e.prov=10;
+  const a=e.aho,{zona:Z,centro:O,suelta:lejos=AHO.suelta}=ahoLugar(e);a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;if(ahoQuieto(e)){ahoTapando(e,dt);return;}e.prov=10;montaPaso(e,dt);if(e.hp<=0||!enemies.includes(e))return;
   a.fase=Math.max(a.fase,jefFase(e));a.sueloT-=dt;if(jefCae(e,a,dt)){a.meta=null;ahoPoner(e,"aturdido");}/* a fierrazos en los brazos se le cae el cuerpo */if(!a.furia&&e.hp<e.max*AHO.furia)a.furia=true;
   if(!ahoOculto(e))a.cambia-=dt;
-  const m=Z===AHO.zona?AHO.margen:0,L=players.filter(j=>ahoSirve(j)&&j.st.x>Z.x0-m&&j.st.x<Z.x1+m&&j.st.z>Z.z0&&j.st.z<Z.z1+m&&ahoArriba(j));a.tiro=Math.max(0,(a.tiro||0)-dt); // al norte no se sale: ahí parte la plaza del Sudario
+  const m=Z===AHO.zona?AHO.margen:0,L=players.filter(j=>ahoSirve(j)&&!montado(e,j)&&j.st.x>Z.x0-m&&j.st.x<Z.x1+m&&j.st.z>Z.z0&&j.st.z<Z.z1+m&&ahoArriba(j));a.tiro=Math.max(0,(a.tiro||0)-dt); // al norte no se sale: ahí parte la plaza del Sudario
   jefTurno(e,dt);let j=null,bd=1e9;for(const q of L){const d=jefPeso(e,q,Math.hypot(q.st.x-e.x,q.st.z-e.z));if(d<bd){bd=d;j=q;}}
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0;let mv=0;
   if(!a.huye&&!ahoCerca(players,lejos,O).length&&!["bajo","hunde","bucea","seva","ahoga","arrastra"].includes(a.acc)){ahoPoner(e,"seva");}
@@ -213,6 +213,7 @@ function ahogadoPiensa(e,dt){
     case"asoma":if(j)e.g.rotation.y=-Math.atan2(st.z-e.z,st.x-e.x)-Math.PI/2;if(a.t>=a.sube)ahoPoner(e,"sale");break;
     case"sale":if(a.t>=AHO.asoma.sale){a.cambia=simRR(...AHO.cambia);a.pausa=0.4;ahoPoner(e,"anda");}break;
     case"anda":{
+      const mo=montaAnda(e,dt,!!j);if(mo){mv=Math.max(0,mo);break;}
       if(!j){a.v=0;if(a.tiro>0){a.tiro=0;ahoPoner(e,"hunde");}break;} // le disparan de donde no llega: se mete abajo y sale por otra tapa
       e.obj=j;a.pausa-=dt*jefRitmo(e,a.fase);
       if(a.cambia<=0){const i=ahoTapaCerca(e);a.cambia=99;if(i>=0){a.tapa=i;a.meta=ahoTapa(i,e);a.tm=0;}else{ahoPoner(e,"hunde");break;}} // se va por la alcantarilla más cercana
@@ -258,16 +259,16 @@ function ahogadoPiensa(e,dt){
 /* ---- red: [id, n, acción, de qué viene, tapa, bomba, a quién tiene] ---- */
 function ahogadoVer(L,j){
   const V=j.ahoV||(j.ahoV=new Map()),o=[],ya=new Set();
-  for(const e of L){if(!e.aho)continue;const a=e.aho,q=[e.id,a.n,AHO_ACC.indexOf(a.acc),AHO_ACC.indexOf(a.antes),a.tapa,a.bomba?1:0,a.presoId],k=q.join();ya.add(e.id);if(V.get(e.id)!==k){V.set(e.id,k);o.push(q);}}
+  for(const e of L){if(!e.aho)continue;const a=e.aho,q=[e.id,a.n,AHO_ACC.indexOf(a.acc),AHO_ACC.indexOf(a.antes),a.tapa,a.bomba?1:0,a.presoId,(a.mon||[]).map(m=>[m.id,m.l,m.n,m.f])],k=q.join();ya.add(e.id);if(V.get(e.id)!==k){V.set(e.id,k);o.push(q);}}
   for(const id of V.keys())if(!ya.has(id))V.delete(id);
   return o.length?o:undefined;
 }
 function ahogadoRecibe(L){
-  for(const [id,n,acc,antes,tapa,bomba,preso] of L){
+  for(const [id,n,acc,antes,tapa,bomba,preso,mon] of L){
     const e=ZR.porId.get(id),a=e&&e.aho;if(!a)continue;
     if(a.bomba&&!bomba&&a.llego)ahogadoRevienta(e);a.llego=true; // si ya venía rota (en su guarida), no revienta de nuevo
     if(a.n!==n){Object.assign(a,{antes:AHO_ACC[antes],acc:AHO_ACC[acc],t:0,n});ahogadoSuena(e);}
-    Object.assign(a,{tapa,bomba:!!bomba,presoId:preso,preso:preso?otros.get(preso)||players[0]:null});
+    Object.assign(a,{tapa,bomba:!!bomba,presoId:preso,preso:preso?otros.get(preso)||players[0]:null});montaRecibe(e,mon||[]);
   }
 }
-JEFX.ahogado={prepara:ahogadoPrepara,piensa:ahogadoPiensa,golpe:ahogadoGolpe,apunta:ahogadoApunta,parte:ahogadoParte,ver:ahogadoVer,recibe:ahogadoRecibe,noche:ahogadoNoche,aire:ahogadoAire,quieto:ahoQuieto,modelo:ahogadoModelo,pruebaEn:AHO.pruebaEn,oculto:ahoOculto,muere:e=>cazMuere(e)};
+JEFX.ahogado={prepara:ahogadoPrepara,piensa:ahogadoPiensa,golpe:ahogadoGolpe,apunta:ahogadoApunta,parte:ahogadoParte,ver:ahogadoVer,recibe:ahogadoRecibe,noche:ahogadoNoche,aire:ahogadoAire,quieto:ahoQuieto,modelo:ahogadoModelo,pruebaEn:AHO.pruebaEn,oculto:ahoOculto,muere:e=>{for(const m of (e.aho.mon||[]).slice())montaSuelta(e,m,false);cazMuere(e);}};
