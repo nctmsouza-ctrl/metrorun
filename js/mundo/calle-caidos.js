@@ -18,8 +18,8 @@ function caidoTrozos(M,R,n,a0,b0,ra,rb,k0,col){for(let i=0;i<n;i++){const g=R()*
 // paños de un muro caído: [a, b, largo, ancho, giro, inclinación, alto de la punta baja], en el marco de la escena
 const CAIDO_PANOS=[[-.62,.5,1.35,1.1,.12,.27,-.05],[.6,.62,1.2,1.05,Math.PI-.16,.3,-.05],[.1,1.3,.95,.8,-1.45,.2,-.04]];
 // alto del suelo que pide un paño por debajo: su cara de abajo, y desde la orilla cae en talud. Con grueso, el alto de su cara de arriba, solo encima del paño
-function caidoApoyo(L,es){return (a,b,grueso)=>{let m=-9;for(const [a0,b0,l,w,g,t,h] of L){const c=Math.cos(g),s=Math.sin(g),da=(a-a0)*es,db=b-b0,p=da*c+db*s,q=-da*s+db*c,P=clamp(p,-l/2,l/2*.93),Q=clamp(q,-w/2*.9,w/2*.9),d=Math.hypot(p-P,q-Q);
-  if(!grueso||d<.02)m=Math.max(m,h+l/2*Math.sin(t)+P*Math.sin(t)+(grueso||-.012)-d*(.8+.12*Math.sin(a*7+b*5)));}return m;};}
+function caidoApoyo(L,es){const Q=L.map(([a0,b0,l,w,g,t,h])=>({a0,b0,l,w,h,c:Math.cos(g),s:Math.sin(g),t:Math.sin(t)}));return (a,b,grueso)=>{let m=-9;for(let i=0;i<Q.length;i++){const {a0,b0,l,w,h,c,s,t}=Q[i],da=(a-a0)*es,db=b-b0,p=da*c+db*s,q=-da*s+db*c,P=clamp(p,-l/2,l/2*.93),R=clamp(q,-w/2*.9,w/2*.9),d=Math.hypot(p-P,q-R);
+  if(!grueso||d<.02)m=Math.max(m,h+l/2*t+P*t+(grueso||-.012)-d*(.8+.12*Math.sin(a*7+b*5)));}return m;};}
 // tipo: medio largo, fondo, dibujo(marco, azar)
 const CAIDO_T={
   // se desprendió un paño de fachada: losas con fierros, trozos y polvo que se corrió hacia la calle

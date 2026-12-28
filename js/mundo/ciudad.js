@@ -11,7 +11,7 @@ class GA{constructor(T,c){this.a=new T(c||1024);this.n=0;}
   p1(x){let a=this.a;const n=this.n;if(n+1>a.length)a=this.g(1);a[n]=x;this.n=n+1;}
   p2(x,y){let a=this.a;const n=this.n;if(n+2>a.length)a=this.g(2);a[n]=x;a[n+1]=y;this.n=n+2;}
   p3(x,y,z){let a=this.a;const n=this.n;if(n+3>a.length)a=this.g(3);a[n]=x;a[n+1]=y;a[n+2]=z;this.n=n+3;}
-  f32(){return this.a.slice(0,this.n);}
+  f32(){return this.a.subarray(0,this.n);} // sin copiar: el lote se borra al terminar y casi todos se copian después al búfer común (juntarBufer)
   idx(nv){const v=this.a.subarray(0,this.n);return new THREE.BufferAttribute(nv>65000?new Uint32Array(v):new Uint16Array(v),1);}}
 const WIND_U={uTime:{value:0},uStrength:{value:1.0}};
 function mkMat(key){const [t,a,b]=key.split("|");
@@ -152,12 +152,15 @@ const BATM=[];  // mallas de lotes estáticos: se ocultan pasada la niebla (ver 
 // a esa distancia mide menos de un punto de pantalla de ancho. Postes, faroles y cables gruesos se ven siempre.
 const LOTE_MAX=4000;
 function partirLote(m,max=LOTE_MAX,cel=80){const g=m.geometry,I=g.index.array,P=g.attributes.position.array;if(I.length/3<=max){if(!g.boundingSphere)g.computeBoundingSphere();return [m];}
-  const C=new Map(),met=m.name==="PZ_MET",d2=(a,b)=>(P[a]-P[b])**2+(P[a+1]-P[b+1])**2+(P[a+2]-P[b+2])**2;
+  const C=new Map(),met=m.name==="PZ_MET",d2=(a,b)=>(P[a]-P[b])**2+(P[a+1]-P[b+1])**2+(P[a+2]-P[b+2])**2,de=new Uint32Array(I.length/3),V=[]; // de: la celda de cada triángulo; V: cada celda, {k, n: cuántos índices, l}. Contar primero evita millones de números sueltos
   for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],
-      area2=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx),L=Math.sqrt(Math.max(d2(a,b),d2(b,c),d2(a,c))),fino=L<0.3||area2<0.05*L||met&&Math.max(P[a+1],P[b+1],P[c+1])<2.4,M=fino?Math.min(cel,80):cel,
-      k=Math.floor((P[a]+P[b]+P[c])/3/M)*4096+Math.floor((P[a+2]+P[b+2]+P[c+2])/3/M)+(fino?1e8:0);let l=C.get(k);if(!l)C.set(k,l=[]);l.push(I[i],I[i+1],I[i+2]);}
-  return [...C].map(([k,l])=>{const h=new THREE.BufferGeometry();for(const n in g.attributes)h.setAttribute(n,g.attributes[n]);h.setIndex(new THREE.BufferAttribute(new I.constructor(l),1));
-    const B=new THREE.Box3(),v=new THREE.Vector3(),e=new THREE.Sphere();for(const i of l)B.expandByPoint(v.set(P[i*3],P[i*3+1],P[i*3+2]));B.getCenter(e.center);let r=0;for(const i of l)r=Math.max(r,e.center.distanceToSquared(v.set(P[i*3],P[i*3+1],P[i*3+2])));e.radius=Math.sqrt(r);h.boundingSphere=e;
+      nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,area2=Math.sqrt(nx*nx+ny*ny+nz*nz),L=Math.sqrt(Math.max(d2(a,b),d2(b,c),d2(a,c))),fino=L<0.3||area2<0.05*L||met&&Math.max(P[a+1],P[b+1],P[c+1])<2.4,M=fino?Math.min(cel,80):cel,
+      k=Math.floor((P[a]+P[b]+P[c])/3/M)*4096+Math.floor((P[a+2]+P[b+2]+P[c+2])/3/M)+(fino?1e8:0);let c0=C.get(k);if(c0===undefined){C.set(k,c0=V.length);V.push({k,n:0,l:null});}de[i/3]=c0;V[c0].n+=3;}
+  for(const q of V){q.l=new I.constructor(q.n);q.n=0;}
+  for(let i=0;i<I.length;i+=3){const q=V[de[i/3]],l=q.l,n=q.n;l[n]=I[i];l[n+1]=I[i+1];l[n+2]=I[i+2];q.n=n+3;}
+  return V.map(({k,l})=>{const h=new THREE.BufferGeometry();for(const n in g.attributes)h.setAttribute(n,g.attributes[n]);h.setIndex(new THREE.BufferAttribute(l,1));
+    const e=new THREE.Sphere();let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity,r=0;for(let i=0;i<l.length;i++){const q=l[i]*3,x=P[q],y=P[q+1],z=P[q+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z;}
+    const cx=(x0+x1)*0.5,cy=(y0+y1)*0.5,cz=(z0+z1)*0.5;e.center.set(cx,cy,cz);for(let i=0;i<l.length;i++){const q=l[i]*3,x=cx-P[q],y=cy-P[q+1],z=cz-P[q+2],d=x*x+y*y+z*z;if(d>r)r=d;}e.radius=Math.sqrt(r);h.boundingSphere=e;
     const q=new THREE.Mesh(h,m.material);q.name=m.name;Object.assign(q.userData,m.userData);if(k>9e7)q.userData.cerca=CONFIG.mundo.radioMenudo;q.receiveShadow=m.receiveShadow;q.castShadow=m.castShadow;q.renderOrder=m.renderOrder;if(m.customDepthMaterial)q.customDepthMaterial=m.customDepthMaterial;return q;});}
 // lo que va pegado al suelo o a un muro, ya tapado por lo opaco: primero toda la pintura, encima las manchas y encima el agua, sin saltar de una a otra (juntarBufer las pide juntas)
 const ORDEN_PISO={PZ_PIN:-3,PZ_DEC:-2,PZ_AGU:-1};
