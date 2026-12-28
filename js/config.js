@@ -55,8 +55,10 @@ const CONFIG = {
 
   deltoides: { // el hombro de la manga (personajes-deltoides.js). Solo dibujo
     gira: { atleta: 0.6, ingeniero: 0.6, grafitera: 0.6, cantante: 0.6, medica: 0.99 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. El veterinario queda con la manga de siempre: girando a medias se le hacía una bola. La de la médica es una pieza suelta: sube entera con el brazo (0,99) y no se da vuelta con él
-    placas: ["atleta", "cantante"], // en cuáles las hombreras duras también giran a medias; en las otras las láminas se separaban
-    enteras: ["medica"], // en cuáles toda pieza rígida del brazo (manga de la túnica, hombrera, brazal) sigue al hueso de ayuda completa: con el brazo cruzado, la manga mostraba su cara de adentro, que es oscura, y la hombrera quedaba bajo la túnica
+    hombrera: 0.6,       // cuánto acompañan al brazo las láminas de la hombrera, todas juntas (1: giran con él, y al apuntar la de arriba mira hacia atrás)
+    sueltas: ["atleta"], // en cuáles cada lámina gira según su altura: las suyas son chicas y abrazan el hombro, y juntas quedaban un poco más caídas
+    correa: -0.09,       // m respecto de la articulación: una pieza dura que no llega hasta aquí es la correa que abraza el brazo
+    enteras: ["medica"], // en cuáles toda pieza rígida del brazo (manga de la túnica, brazal) sigue al hueso de ayuda completa: con el brazo cruzado, la manga mostraba su cara de adentro, que es oscura
     tuerce: 0.15,        // cuánto lo acompaña cuando el brazo gira sobre sí mismo (al cruzarlo por delante)
     pieza: -0.15,        // m respecto de la articulación: una pieza suelta que no baja de aquí (una lámina de la hombrera) gira entera, sin torcerse
     alto: [-0.12, 0.02],  // m respecto de la articulación: desde dónde empieza a ser hombro y desde dónde lo es entero
