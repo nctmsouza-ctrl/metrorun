@@ -23,7 +23,7 @@ _lo que dejó escrito el que se la llevó, en el cartón que hay donde ya no est
 
 ## js/config-tramos.js — 1 KB, 12 líneas
 
-## js/config-volver.js — 23 KB, 137 líneas
+## js/config-volver.js — 23 KB, 138 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-volver-gente.js — 6 KB, 43 líneas
@@ -1279,9 +1279,9 @@ _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: 
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `PAL_PEGA:17` `separa:21` `DENTRO:35` `_giraZ:49` `_giraX:50` `cerrojoEn:53` `cerrojoPone:59` `bolitaCerrojo:61` `cerrojoYa:64` `VAINA_TARDA:65` `piezasMueve:69` `updPiezas:88` `conBombeo:97` `cargaVista:99` `manoCerrojo:105`
 
-## js/juego/armas-recarga.js — 20 KB, 225 líneas
+## js/juego/armas-recarga.js — 20 KB, 226 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
-`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:42` `_recPinza:50` `recToma:54` `_recDedos:80` `recEstado:86` `REC_:125` `recCae:127` `_caeEcha:139` `recSuelta:145` `recCaen:148` `REC_CART:161` `REC_EMPUJA:162` `VIR_TOMA:163` `_cartucho:164` `_cargadorPistola:182` `recPiezas:189` `recBala:207` `recPega:213` `recBalaPega:221`
+`REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:42` `_recPinza:50` `recToma:54` `_recDedos:80` `recEstado:86` `REC_:126` `recCae:128` `_caeEcha:140` `recSuelta:146` `recCaen:149` `REC_CART:162` `REC_EMPUJA:163` `VIR_TOMA:164` `_cartucho:165` `_cargadorPistola:183` `recPiezas:190` `recBala:208` `recPega:214` `recBalaPega:222`
 
 ## js/juego/armas-carga.js — 4 KB, 48 líneas
 _antes de la postura. El cuerpo propio ya tiene sus piezas al día (updPiezas)_
@@ -2140,6 +2140,10 @@ _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se l
 ## js/juego/recibe-comida.js — 9 KB, 76 líneas
 _para cuántos días alcanza lo que hay, con lo guardado en el alijo_
 `RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `comidaLuz:54` `updComida:63`
+
+## js/juego/recibe-despensa.js — 5 KB, 45 líneas
+_la misma lámina, partida: arriba el tablón de atrás, abajo el cartón que cuelga del canto_
+`DSP:5` `despensaInstalar:7` `despensaCajas:21` `despensaPinta:29` `updDespensa:40`
 
 ## js/juego/vecinos-objetos.js — 16 KB, 142 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
