@@ -207,7 +207,7 @@ const GOLPE=(function(){
   const tarda=(g,b,r,n,k)=>{const G=g.len||(g.len={}),v=G[b]||(G[b]=[0,0,0]),q=1-Math.exp(-k);for(let j=0;j<n;j++)v[j]+=(r[j]-v[j])*q;return v;};
   // lo llama pesAnima después de la postura y antes de poner las extremidades
   function pose(e,m,h,P,dt){
-    const g=m.gol;if(!g)return;dt=Math.min(dt,1/30);if(g.mo||g.ti)GOLMOT.paso(e.pes.k,m,g,dt);const len=S.lento[e.pes.k],Z=S.panzon[e.pes.k],at=x=>Z?x*(x>0?Z.atras:Z.vuelve):x;
+    const g=m.gol;if(!g)return;dt=Math.min(dt,1/30);if(g.mo||g.ti||g.pies)GOLMOT.paso(e.pes.k,m,g,dt);const len=S.lento[e.pes.k],Z=S.panzon[e.pes.k],at=x=>Z?x*(x>0?Z.atras:Z.vuelve):x;
     for(let i=g.tarde.length-1;i>=0;i--){const d=g.tarde[i];if((d.t-=dt)>0)continue;const r=g.s[d.b]||(g.s[d.b]=[0,0,0,0,0,0]);for(let j=0;j<3;j++)r[j+3]+=d.v[j];g.tarde.splice(i,1);}
     if(g.bl>0)g.bl-=dt;if(g.pisa>0)g.pisa-=dt;if(g.baja>0)g.baja-=dt;if(g.vu>0&&(g.vu-=dt)>0&&e.pes.acc!=="anda")g.vu=0;if(g.du)encoge(e,m,g,h,P,dt);if(g.coj)renguea(e,m,g,h,P,dt);if(g.qu)secuela(e,m,g,h,P,dt);if(m.cara)cara(m,h,dt);
     for(const b in g.s){const r=g.s[b];for(let j=0;j<3;j++){const l=g.vu>0,q=l&&r[j]*r[j+3]<=0;paso(r,j,q?S.vuelve.k:g.bl>0||l?95:190,q?S.vuelve.c:g.bl>0||l?12:15,dt,g.bl>0||l?S.fuerte:0.6);} // con un fierro se va rápido y se endereza con esfuerzo; si se pone a atacar, vuelve al tiro

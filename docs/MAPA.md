@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 220 KB, 1780 líneas
+## js/config.js — 221 KB, 1781 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -1066,7 +1066,7 @@ _postura base sin moverse: brazos sueltos, rodillas casi rectas y respiración_
 _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · capa: qué se mandó a la capa de la_
 `FPC_:10` `FPC:12` `FPC_QUITA:13` `fpCorta:15` `fpArma3:27` `fpCapas:36` `fpAntes:42` `fpDespues:50` `fpPlanta:67`
 
-## js/juego/personajes-parkour.js — 5 KB, 51 líneas
+## js/juego/personajes-parkour.js — 5 KB, 52 líneas
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `PKC_:6` `parkourAnda:8` `parkourRitmo:28` `parkourPose:30` `parkourSuelo:42`
 
@@ -1275,9 +1275,9 @@ _la llama la mochila al gastar algo (backpack.js, view.usado)_
 _cada cuadro, antes de la postura_
 `TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `manoHuesos:58` `tocaDedos:63` `tocaManos:77` `tocaPalma:99` `tocaCosa:104` `tocaForma:118` `_tocaMallas:126` `tocaBusca:139` `tocaAparato:154` `tocaApoya:168` `tocaPuerta:179` `TOCA:194` `tocaUso:195` `tocaOtroPuerta:197` `_tocaQuien:201`
 
-## js/juego/personajes-desliza.js — 10 KB, 105 líneas
+## js/juego/personajes-desliza.js — 11 KB, 119 líneas
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
-`DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:86` `ruedaMano:98`
+`DES_:7` `deslizaAnda:9` `deslizaPose:23` `deslizaEmpuja:38` `cuerpoBajo:42` `hombroRueda:50` `deslizaSuelo:51` `deslizaPisa:64` `deslizaCuelga:74` `deslizaMano:82` `voltereta:100` `ruedaMano:112`
 
 ## js/juego/personajes-escala.js — 33 KB, 301 líneas
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
@@ -1792,7 +1792,7 @@ _el cajón donde se enrolla y las dos guías_
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
 `GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:113` `jefeHiere:117` `empapa:120` `dobla:123` `latigo:144` `frente:149` `acusa:159` `secuela:164` `miembro:173` `duele:178` `encoge:183` `tres:193` `desgarra:201` `pose:209` `cara:219` `rebota:228` `renguea:230` `jefeDobla:238` `cede:257` `repone:266` `cediendo:267` `empuja:273` `flaquea:278` `vence:280` `endereza:285` `remata:288` `corteDe:298` `vivo:299` `suelta:305` `arranca:320` `mocho:328` `trozoHuesos:329` `muere:335` `mochoCaido:342` `pedazos:349` `trozoPaso:357` `upd:365`
 
-## js/juego/golpes-motor.js — 7 KB, 75 líneas
+## js/juego/golpes-motor.js — 9 KB, 89 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
 `GOLMOT:6`
 

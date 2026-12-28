@@ -8,6 +8,7 @@ import personajes as PJ
 from ropa import costura, puntadas, arrugas, canto
 from personaje_lib import blando
 import realce as R
+from formas import tirantes_bolso
 
 
 def ambos(f, *a, **k):
@@ -153,6 +154,8 @@ def arnes(n, completo=True):
     zc = 1.115; y = yf(0, zc) + 0.012
     faja(zc, 0.03, CU, a0=0.35, a1=PI2 - 0.35)                                                    # cincha del pecho: llega a la argolla por los dos lados
     for s in ((-1, 1) if completo else (1,)): correa((s * 0.105, 0, 1.262), (s * 0.02, 0, zc + 0.02), 0.03, CU, hebilla=s > 0)
+    if n < 4:                                                                                     # el bolso cuelga de los hombros; en el 4 lo tapa la capa
+        for s in (-1, 1): tirantes_bolso(CU, "cuero", x=0.07, gira=-0.42, alisa=1, ancho=0.03, gf=46 if completo or s > 0 else -4, tree=e.tronco, hebilla=None, lados=(s,), regla=L.r_torso)
     if completo: correa((0, 0, zc - 0.022), (0, 0, 0.925), 0.028, CU, bn="spine", hebilla=False)
     tor(0.027, 0.0055, (0, y, zc), "#b9bcc0", "chest", rot=(R90, 0, 0), metal=1, prio=0.8)       # argolla de manejo
     for s in (-1, 1): rv([(s * 0.062, yf(s * 0.062, zc) + 0.008, zc + dz) for dz in (-0.008, 0.008)], "chest", 0.0045)

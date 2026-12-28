@@ -41,6 +41,7 @@ function parkourPose(s,hv,K){
 const _pkV=new THREE.Vector3();
 function parkourSuelo(s,K){
   const p=K.pk,R=K.paso;if(!p||p.w<0.01||!s.onGround||K.sigW>0.5||K.repOk&&K.rep)return;
+  if(K.des&&!K.des.on&&K.des.sale>0)return deslizaPisa(K); // recién se para de una barrida: personajes-desliza.js
   const w=p.w*(1-(R.on?suave((R.g-0.5)*2):0)),piso=K.player.position.y+3*V;
   K.player.updateMatrixWorld(true);let falta=0;
   for(const [n,l] of [["L",K.legL],["R",K.legR]]){
