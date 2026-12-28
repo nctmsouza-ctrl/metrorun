@@ -24,7 +24,7 @@ def parte(ruta, elige, curva=CURVA, marca=True):
     """parte en cuatro los triángulos de las piezas que da elige(P, r); devuelve los dos puntos de cada arista partida (los puntos nuevos, al final)"""
     b = open(ruta, "rb").read(); l = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + l]); o = 28 + l; bin_ = bytearray(b[o:])
     ex = j["meshes"][0].setdefault("extras", {})
-    if ex.get("redondo"): sys.exit(ruta + ": ya estaba")
+    if marca and ex.get("redondo"): sys.exit(ruta + ": ya estaba")
     G = C.lee(ruta); P, N, T = G["P"].astype(float), G["N"].astype(float), G["T"]; r, ig = sueltas(P, T); n0 = len(P); usa = np.isin(r[T[:, 0]], elige(P, r))
     f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); J = np.zeros_like(P)
     for k in range(3): np.add.at(J, ig[T[:, k]], f)

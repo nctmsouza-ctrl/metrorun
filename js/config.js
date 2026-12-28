@@ -76,7 +76,9 @@ const CONFIG = {
     talon: 1.22,           // rad: cuánto gira el pie sobre la punta al despegar
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
     brazos: [5, 6.8],      // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
-    caderaLado: 0.95,      // rad: cuánto gira como mucho la cadera hacia donde se corre al apuntar a otro lado (lo demás lo cruzan las piernas)
+    caderaLado: [1.2, 0.9], // rad: cuánto gira como mucho la cadera hacia donde se corre al apuntar a otro lado (lo demás lo cruzan las piernas) · qué parte del giro sigue
+    juntaLado: 0.35,       // cuánto se acerca al cuerpo la pierna que va en el aire al correr de lado (0: abre como corriendo de frente)
+    ladeaLado: 0.16,       // rad que el tronco se echa hacia donde corre, apuntando a un lado y a toda carrera
     camaraGolpe: 1,        // golpe de la cámara al caer de un salto o de altura (0: nada)
     camaraCaida: 0.6,      // cuánto acompaña la cámara al cuerpo al caer corriendo (tercera persona)
     camaraTira: 0.6,       // m que se queda atrás la cámara al arrancar fuerte
@@ -246,7 +248,7 @@ const CONFIG = {
       escucha: { cada: 2.9, dura: 0.95, pasa: 0.26, cuello: 0.27, apoya: 0.42, alza: 0.3, dobla: 0.2, gira: 0.4, ladea: 0.3, cara: 0.75 } }, // tronco: rad doblado y cuánto más en cada empujón · hunde: m que bajan las manos y el pecho del otro · brazo: m del hombro a la muñeca al empujar · baja: lo que baja la cadera (en 1/22 de pierna) · escucha: cada cuántos s deja de empujar para buscarle el pulso y ver si respira, cuánto dura, m de la mano al cuello y cuánto baja por cada uno, y rad del tronco y la cara (alza: la levanta, para que el pelo no le caiga encima)
     cae: { canon: 1, desde: 5, hasta: 11, hondo: [0.75, 1.35], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
       brazos: { resorte: [9, 0.42], flota: 0.045, golpe: [0.45, 0.85], abre: 0.75, codo: 0.9, libre: [0.55, 0.75], fierro: 0.75, suelta: 1.6 }, // los brazos que no sostienen un arma larga: en el aire se abren solos (rad por m/s de caída) y al llegar siguen de largo (rad, caída suave y fuerte) · cuánto de eso los abre y les estira el codo · la mano vacía además se va adelante y afuera, para equilibrar · fierro: rad que se cae el tubo hacia adelante · suelta: qué tan rápido lo deja la izquierda
-      corriendo: { caida: 1.5, hondo: 0.085, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
+      corriendo: { caida: 1.5, hondo: 0.085, dobla: 3, sinRodar: [3, 0.17] } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja · sinRodar: los dos primeros, cuando cae fuerte apuntando y por eso no rueda
   },
 
   reposo: {
@@ -758,7 +760,7 @@ const CONFIG = {
     lado: [1.5, 0.95], // m adelante y al lado de su dueño
     vel: 15, trote: 9, // m/s yendo a una orden y, a lo menos, siguiendo
     lejos: 45,         // m: más lejos que eso, o sin camino, aparece junto a su dueño
-    salto: 8,          // m: si su dueño cambia de lugar así de lejos de una vez (la compuerta de PM-01), aparece con él apenas pisa
+    salto: 3,          // m: si su dueño cambia de lugar así de lejos de una vez (la compuerta de PM-01), aparece con él apenas pisa
     ruta: 6000,        // celdas que revisa al buscar un camino
     olfato: { cada: 34, dura: 14, lejos: 12, busca: 3500 }, // en una cacería guía solo hacia la huella o la guarida. cada: s entre una vez y otra · dura: s que va adelante · lejos: más cerca que esto ya no guía · busca: cuadros de calle que revisa
     guardia: { cada: 12, cerca: 3.4, dano: 10, aturde: 1.3 } // frena solo a la que entra por la espalda. cada: s entre una y otra
@@ -1279,6 +1281,7 @@ const CONFIG = {
     tramo: 39,                   // m entre un punto y otro de los que se vuelve al caer; al pasar cada uno se recupera algo de vida y salen Pesadillas al paso
     ensayo: 330, // m alrededor que quedan subidos a la tarjeta antes de partir, en negro (introEnsaya)
     esperaTope: 25, // s que puede durar, como mucho, la espera en negro
+    esperaMas: 10, // s más, si a lo que mira la cámara todavía le falta su programa: partía sin suelo
     cine: 64,                  // s de la escena en que termina la cinemática (la hora de la escena; en el reloj dura más, por el prólogo y los tiempos lentos)
     // reloj: de: a qué hora de la escena parte el prólogo · lentos: [desde, hasta, velocidad]: los runners llegando, la aguja con el mundo congelado, cada golpe de las cuatro muertes (el agarre, los tiros, los dos azotes, el apretón y el vuelo de Manuel; la corriente y la caída de Marín; los dos de Ariel; la mirada y el apretón de Giuliano), el silencio antes de la bengala y el plano del título
     reloj: { de: -10.5, lentos: [[-4.6, -2.9, 0.55], [19.17, 19.27, 0.025], [31.9, 32.15, 0.6], [32.28, 32.56, 0.42], [33.02, 33.14, 0.3], [33.72, 33.86, 0.28], [34.45, 34.8, 0.6], [35.04, 35.6, 0.42], [40.3, 40.75, 0.5], [42.17, 42.3, 0.3], [44.29, 44.39, 0.35], [46.02, 46.16, 0.28], [48.1, 48.4, 0.5], [49.48, 49.72, 0.4], [51.85, 52.1, 0.156], [61.05, 61.45, 0.167]] },
@@ -1637,11 +1640,12 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     modelosPiloto: true,
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
-    entradaMs: 8000, // tope del fundido negro al entrar antes de que la calle esté preparada (puertaEntrada)
+    entradaMs: [8000, 3000], // tope del fundido negro al entrar antes de que la calle esté preparada (puertaEntrada), y cuánto más si a lo que se mira le falta algo
     entradaPaso: 40, // ms por cuadro para estrenar piezas detrás de ese fundido: ahí nada se mueve
     turnoMs: [5, 30], // ms por cuadro para armar gente por pedazos (turno_, js/core/preparar.js): jugando y en negro
     estrenoMs: 8, // ms por cuadro para estrenar piezas en la tarjeta mientras el menú o el negro tapan la calle (js/core/puerta.js)
-    programas: { enFila: 6, topeMs: 3000, genteMs: 60000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera, y cuánto se espera a que esté entera la gente (js/core/preparar.js)
+    // cuántos programas arma la tarjeta a la vez: jugando (en el PC de Matías, entrada a la calle: con 3, 6 s detenidos en total; con 6, 7,3; con 12, 15), en el menú, en el negro al entrar a la calle y en el de antes de la cinemática. genteMs: cuánto se espera a que esté entera la gente (js/core/preparar.js)
+    programas: { enFila: 3, menu: 6, entrada: 8, negro: 16, topeMs: 3000, genteMs: 60000 },
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
     destelloSol: 1.6, // cuánto se frena el destello del sol y la luna en lo mojado (0 = nada)
     luzLineal: { aire: 1.5, luces: { relleno: 0.75, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8 },
@@ -1687,7 +1691,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     pasillo: { cada: 3.2, faltan: 1.35, luz: 0.95, hall: 1.3 }, // m entre las cosas colgadas en los muros · más bajo: faltan más placas del cielo · fuerza de cada luz de emergencia, en pasillos y en el hall del mall (pasillo-acabado.js)
     cruce: { centro: [0.5, 5], fuegos: [[-1.1, 3.6], [3.4, -2.4]], luz: 1.15 }, // el puesto de control abandonado del cruce (cruce-control.js): dónde va · tambores con fuego · fuerza de su luz
     explanada: { filas: [[-706, -668, 42, 57], [-700, -672, 14, 27.5]], fila: [1.7, 0.8], faltan: 0.3, libre: 5.5, arena: { n: 46, zona: [-716, -590, 16, 62] }, panos: 90 }, // la misa abandonada del comienzo de la huida (huida-explanada.js): [x0, x1, z0, z1] de cada grupo de sillas · m entre filas y entre sillas · parte que falta · m libres a cada lado del camino · lenguas de arena y dónde · pañuelos
-    interior: { bloque: 2, piso: 0.62, mesa: 0.5, tope: 200000 }, // m del cuadro de piso que se mira · parte de los cuadros vacíos y de las cubiertas despejadas que reciben algo · triángulos por edificio (interior-detalle.js)
+    interior: { bloque: 2, piso: 0.62, mesa: 0.5, tope: 200000, huella: [1.25, 0.35] }, // huella: m sin nada botado alrededor de donde estuvo una pieza de misión, y cuánto corrido hacia el frente · m del cuadro de piso que se mira · parte de los cuadros vacíos y de las cubiertas despejadas que reciben algo · triángulos por edificio (interior-detalle.js)
     radioMenudo: 420,        // m: fierros, marcos y piezas de menos de 30 cm; más lejos miden menos de un punto de pantalla. Lo demás de un edificio se dibuja siempre
     radioTemplo: 220,        // m: el interior del Templo se dibuja hasta aquí; por fuera se ve entero desde cualquier parte
     radioArmar: 85,          // m: a esta distancia se empieza a armar el interior de un edificio

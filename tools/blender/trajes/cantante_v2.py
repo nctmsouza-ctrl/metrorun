@@ -12,6 +12,9 @@ import numpy as np
 from formas import _hombros, arb, r_ropa, tirantes_bolso
 MG, MG2, K, HUESO, GR = "#c63f9e", "#7d2a66", "#1b1c1f", "#e6e1d6", "#3a3d42"
 BORRA = {"cajas": [[[-0.24, -0.33, 0.84], [0.24, -0.128, 1.36]]] + [[[a, -0.125, 1.06], [b, 0.112, 1.33]] for a, b in ((-0.115, -0.066), (0.066, 0.115))], "salva": []}   # cajas (x, fondo, alto) del parlante del cuerpo base y de sus dos tirantes, que hacían un arco en el aire
+TAPAS = [[[a, -0.05, 1.415], [b, 0.04, 1.503]] for a, b in ((-0.147, -0.122), (0.122, 0.147))]   # las tapas de los audífonos del cuerpo base: desde el nivel 2 el traje pone las suyas en la misma almohadilla
+def borra(n): return BORRA if n < 2 else dict(BORRA, cajas=BORRA["cajas"] + TAPAS)
+COPA = dict(y=-0.004, z=1.459, en=0.128)   # el centro de esa almohadilla
 RX = lambda a=90: (math.radians(a), 0, 0)
 
 
@@ -121,7 +124,7 @@ def perillas(c, n, paso, bn="pack", eje_=(0, 0, 1)):
 def arnes(yb, z0, z1, bn="pack", ancho=0.26):
     """lo que une el equipo con la espalda: dos tubos, respaldo acolchado y apoyo lumbar"""
     for s in (-1, 1): tube([(s * ancho / 2, yb - 0.022, z0), (s * ancho / 2, yb - 0.016, (z0 + z1) / 2), (s * ancho / 2, yb - 0.022, z1)], 0.009, "#9aa0a6", bn, metal=1, n=2)
-    box((0, yb - 0.012, (z0 + z1) / 2 + 0.03), (ancho * 0.8, 0.022, (z1 - z0) * 0.5), "#232428", bn, bev=0.01, mat="espuma", prio=0.6)
+    box((0, yb + 0.008, (z0 + z1) / 2 + 0.005), (ancho * 0.9, 0.062, (z1 - z0) * 0.84), "#232428", bn, bev=0.02, mat="espuma", prio=0.6)   # se hunde un poco en la espalda: así no queda aire entre los dos
     box((0, yb - 0.014, z0 + 0.02), (ancho * 1.02, 0.026, 0.05), "#232428", bn, bev=0.012, mat="espuma", prio=0.6)
 
 
@@ -204,8 +207,10 @@ def emisor(sd=1):
     cy2(0.004, 0.06, (x, -0.052, 0.87), "#17171a", "hips", bev=0.001, mat="goma"); lbind((x + sd * 0.016, -0.018, 0.775), "hips", 0.004, d=(sd, 0, 0))
 
 
-def brazal(sd, z=1.07, col=MG):
-    bn = "sh" + lado(sd); cinta(bn, z, col=col, ancho=0.05, mat="tela", grosor=0.004); cinta(bn, z + 0.031, col=HUESO, ancho=0.008, mat="tela", grosor=0.005); cinta(bn, z - 0.031, col=HUESO, ancho=0.008, mat="tela", grosor=0.005)
+def brazal(sd, z=1.046, col=MG):
+    """una sola cinta con sus dos ribetes montados en el borde. Más arriba la manga se dobla con el hombro y la cinta, que es rígida, se despegaba"""
+    bn = "sh" + lado(sd); cinta(bn, z, col=col, ancho=0.05, mat="tela", grosor=0.004)
+    for d in (0.0225, -0.0225): cinta(bn, z + d, col=HUESO, ancho=0.007, mat="tela", grosor=0.0052)
 
 
 def munequera(sd, tachas=True, z=0.782, ancho=0.05):
@@ -300,15 +305,15 @@ def cadera(sd, col, trim):
 def vocalista():
     P = dict(a=e.V, b=DK, v=MG, mat="espuma", matb="polimero", mv="plastico", em="onda"); t = R.cabeza_arbol()
     carga(2); combo(2); cinturon("disco"); emisor(1); munequera(1, z=0.752, ancho=0.024); munequera(-1, False, z=0.752, ancho=0.024)
-    for sd in LADOS: R.orejera(sd, 0.042, K, MG, t, sale=0.012); cadera(sd, e.V, MG)
-    R.conjunto(P, 2, "hombro codo brazo pierna bota"); R.peto(P, 2, z0=1.12, dibujo=dict(rejilla=None, galon=[(-0.035, 0.012, 0.4, MG)])); R.diadema(e.V, ancho=0.036); R.apoya()
+    for sd in LADOS: R.orejera(sd, 0.043, K, MG, t, **COPA); cadera(sd, e.V, MG)
+    R.conjunto(P, 2, "hombro codo brazo pierna bota"); R.peto(P, 2, z0=1.12, dibujo=dict(rejilla=None, galon=[(-0.035, 0.012, 0.4, MG)])); R.apoya()
     Q = correa((-0.13, 0, 1.27), (0.12, 0, 0.93), 0.034, col="#1c130d", hebilla=False); correa((0.13, 0, 1.27), (-0.12, 0, 0.93), 0.034, col="#1c130d", hebilla=False)   # arnés cruzado con argolla
     m = Q[4]; tor(0.03, 0.007, (0, m.y + 0.012, m.z), "#b9bcc0", "chest", rot=RX(90), metal=1); cy2(0.02, 0.008, (0, m.y + 0.01, m.z), MG, "chest", rot=RX(90), bev=0.002, mat="pintura")
 
 
 # ------------------------------------------------------------------ nivel 3 · Gira (cajas de gira: negro con perfil de aluminio)
 def gira_traje():
-    carga(3); P = dict(a=K, b="#33363c", v="#c6cacf", mat="polimero", matb="polimero", mv="cromo", em="onda", ec=MG); t = R.cabeza_arbol(); R.diadema("#c6cacf", ancho=0.04, mat="cromo"); R.cinto(dict(P, ec=MG), 3, frente_=False)
+    carga(3); P = dict(a=K, b="#33363c", v="#c6cacf", mat="polimero", matb="polimero", mv="cromo", em="onda", ec=MG); t = R.cabeza_arbol(); R.cinto(dict(P, ec=MG), 3, frente_=False)
     fr = R.gorra(-62, 62, 22, 40, R.dis(K, "#c6cacf", mv="cromo", borde=0.005, surco=0, pernos=False, linea=(0.012, MG)), t, mat="polimero", g=0.010, nu=13, nv=5); R.luces(fr, [(0.2, 0.5), (0.35, 0.5), (0.65, 0.5), (0.8, 0.5)], "head", 0.008)   # frontal con focos de escenario
     yb = min(atras(0, 1.2, 0.2, 0.2), atras(0, 1.0, 0.2, 0.1)); S = (0.33, 0.14, 0.44); c = (0, yb - 0.03 - S[1] / 2, 1.15); yf = c[1] - S[1] / 2
     caja_p(c, S, "pack", gira(S), bev=0.008, prio=1.3); esquinas(c, S, r=0.021, bola=True); arnes(yb, 0.965, 1.33)
@@ -323,7 +328,7 @@ def gira_traje():
         b = lado(sd); x = sd * (e.SX + 0.012); Rr = (0, sd * math.radians(14), 0); Sp = (0.160, 0.176, 0.076); caja_p((x, 0, 1.226), Sp, "sh" + b, gira(Sp, canto=0.011), rot=Rr, bev=0.007, prio=1.15, regla=lambda p, b=b: {"sh" + b: 0.55, "chest": 0.45})   # apoyada en el hombro, no en el brazo: al apuntar se iba con él y quedaba en el aire
         for dy in (-1, 1):
             for dx in (-1, 1): sph((x + dx * 0.067, dy * 0.076, 1.258 - sd * dx * 0.017), (0.015, 0.015, 0.015), "#b9bcc0", "sh" + b, mat="cromo", seg=8, regla=lambda p, b=b: {"sh" + b: 0.55, "chest": 0.45})
-        cinta("sh" + b, 1.1, ancho=0.024, hebilla=0.35 * sd, mat="nailon"); R.conjunto(P, 3, "codo brazo muslo pierna bota", (sd,)); R.orejera(sd, 0.044, K, STEEL, t, mat="polimero", sale=0.012); x = sd * 0.128; cy2(0.0045, 0.17, (x, -0.02, 1.60), "#b9bcc0", "head", rot=(0, sd * 0.14, 0), bev=0.001, metal=1); sph((x + sd * 0.012, -0.02, 1.69), (0.009, 0.009, 0.009), MG, "head", seg=8, mat="plastico")
+        cinta("sh" + b, 1.1, ancho=0.024, hebilla=0.35 * sd, mat="nailon"); R.conjunto(P, 3, "codo brazo muslo pierna bota", (sd,)); R.orejera(sd, 0.044, K, STEEL, t, mat="polimero", **COPA); x = sd * 0.128; cy2(0.0045, 0.17, (x, -0.02, 1.60), "#b9bcc0", "head", rot=(0, sd * 0.14, 0), bev=0.001, metal=1); sph((x + sd * 0.012, -0.02, 1.69), (0.009, 0.009, 0.009), MG, "head", seg=8, mat="plastico")
     Sc = (0.27, 0.05, 0.16); yp = max(e.FY - 0.004, frente(0, 1.17, 0.2, 0.12, q=0.9) + 0.012); g0 = gira(Sc, canto=0.012)
     caja_p((0, yp, 1.17), Sc, "chest", lambda q: hexc(MG) if abs(q.x * 0.6 + q.z - 0.02) < 0.011 and abs(q.x) < 0.11 and abs(q.z) < 0.062 else g0(q), bev=0.008, curva=0.9, prio=1.3)
     for sd in LADOS:
@@ -441,7 +446,7 @@ def _estelar():
     woofer((0, yf - 0.004, c[2] + 0.055), 0.1, luz=True); woofer((0, yf - 0.004, c[2] - 0.125), 0.05, tapa=HUESO)
     for sd in LADOS:
         ala(sd, Vector((sd * 0.105, c[1] - 0.004, 1.375)), c[1]); capa_lado(sd, 1 if sd < 0 else 2, min(atras(0.19, 1.24, 0.14, 0.14), atras(-0.19, 1.24, 0.14, 0.14), yb) - 0.032)
-        b = lado(sd); R.conjunto(P, 4, "hombro codo brazo muslo pierna bota", (sd,), s=1.16); R.orejera(sd, 0.044, HUESO, MG, t, mat="esmalte", luz=True, sale=0.012)
+        b = lado(sd); R.conjunto(P, 4, "hombro codo brazo muslo pierna bota", (sd,), s=1.16); R.orejera(sd, 0.044, HUESO, MG, t, mat="esmalte", luz=True, **COPA)
     tiara(t); coraza(); cinturon("disco", col="#e6e1d6")
 
 

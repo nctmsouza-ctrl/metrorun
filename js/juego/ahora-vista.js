@@ -22,6 +22,7 @@ const ahoraCaza=()=>enemies.some(e=>e.hp>0&&e.prov>0&&Math.hypot(e.x-st.x,e.z-st
 const AHORA_ATAJO=({conductor:tabConductor,turno:tabConductor,bombeo:tabEstanque,elisa:(A,m)=>tabFiltro(m),linea:tabLinea,senal:(A,m)=>tabSenal(m),catalina:(A,m)=>tabRescate(A,m,"medica"),nacho:(A,m)=>tabRescate(A,m,"mecanico")})[(new URLSearchParams(location.search).get("mision")||"").split("-")[0]];
 function ahoraGuarda(){AHV.t=0;AHV.el.hidden=true;}
 function updAhora(dt){
+  if(PUERTA.entra)return; // todavía en negro: el aviso se gastaba sin que nadie lo leyera
   const C=CONFIG.ahora,q=ahoraCual();
   if(!q||st.pm||st.hp<=0||st.inmovil){ahoraGuarda();AHV.falta=true;AHV.calma=0;return;}
   if(paused)return;

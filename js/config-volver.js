@@ -102,6 +102,7 @@ CONFIG.volver={
   reservas:{y:-6.82,z:-70.12,lejos:14, // m a los que se cambia sin que se note
     usa:[53.15,-70.9,3.3],                                // x, z y a cuántos m se abre
     casilleros:{x:53.15,z:-70.02,talla:0.95},
+    despensa:{sitio:[53.15,-4.73,-70.24],ancho:3.02,fondo:0.42,patas:0.27,atras:0.4,carton:0.34,talla:1,cae:0.42,brilla:0.34,tibia:0.68,luz:[4.2,1.7,0.42],pone:{lejos:5,dura:1.1,sigue:0.45,alto:0.16}}, // la tabla sobre los casilleros: un cajón por día de comida (recibe-despensa.js). talla: de cada cajón · cae: cuánto se inclina hacia ti · tibia: cuánto les da la ampolleta a los cajones · luz: ancho, alto y fuerza de su resplandor · pone: a cuántos m los subes tú, s que tarda cada uno, s entre uno y el que sigue y cuánto pasa por encima
     repisas:[[50.08,51.62,[0.1,0.86]],[54.68,57.02,[0.1,1.66]]], // [x0, x1, a qué altura va cada tabla]
     // [mueble, x, cuántas cosas de esas lo hacen aparecer, cuáles, altura, tamaño]; "balas": cualquier munición
     hay:[["remedios",56.52,2,["venda","medkit","antidoto","antibiot"],0.1,1],["viveres",55.6,1,["conservas","energy","abrigo"],0.1,1],["electronica",55.6,4,["circuit","portatil","disco","radiomil"],1.66,0.8],["municiones",50.77,20,["balas"],0.86,1],["cajon",50.85,10,["scrap","polvora","herram","rota"],0.1,0.93]]},

@@ -13,7 +13,7 @@ function _figuraMalla(g,M,C,tipos){
 // un punto suelto (dónde nace una cadena, el arma de la espalda) llevado a la silueta
 function _figuraPunto(p,tipo,M,C){
   const g=new THREE.BufferGeometry(),A=(a,n)=>new THREE.BufferAttribute(new Float32Array(a),n);
-  g.setAttribute("position",A(p,3));g.setAttribute("normal",A([0,0,-1],3));g.setAttribute("skinIndex",new THREE.BufferAttribute(new Uint8Array(4),4));g.setAttribute("skinWeight",A([1,0,0,0],4));
+  g.setAttribute("position",A(p,3));g.setAttribute("normal",A([0,0,-1],3));g.setAttribute("skinIndex",new THREE.BufferAttribute(new Float32Array(4),4));g.setAttribute("skinWeight",A([1,0,0,0],4));
   g.userData={huesos:["p"]};contexturaPone(g,new Float32Array(p),M,C,{p:tipo});return [...g.attributes.position.array];
 }
 const _figuraFiltra=(g,va)=>{ // saca los triángulos que cumplan va(a,b,c), también en las versiones livianas
