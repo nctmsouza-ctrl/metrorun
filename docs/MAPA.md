@@ -24,6 +24,8 @@ _dónde se instalan las de cada zona, y cómo se dice_
 ## js/config-volver.js — 20 KB, 131 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
+## js/config-volver-gente.js — 4 KB, 25 líneas
+
 ## js/config-pendientes.js — 16 KB, 127 líneas
 _números de cada modo_
 
@@ -2042,9 +2044,9 @@ _cajón de tablas con dos asas de cuerda, la base en el origen_
 _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 `TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `updMesa:29`
 
-## js/juego/recibe-animo.js — 4 KB, 37 líneas
+## js/juego/recibe-animo.js — 5 KB, 52 líneas
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
-`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `updVecinoEspera:27` `recibeSaludo:33`
+`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:28` `recibeVecinoDice:33` `recibeMiraVecino:38` `updVecinoEspera:42` `recibeSaludo:48`
 
 ## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
@@ -2082,9 +2084,9 @@ _CHA.d = {id, o: su cuerpo, L: frases, i, op: respuestas, tema, k: clave de lo s
 _las armas primero, después lo más valioso; las balas, al final_
 `MOP_:5` `perdidaLugar:10` `perdidaSigno:17` `perdidaPlano:21` `perdidaCae:29` `perdidaVuelve:36` `perdidaMapa:45`
 
-## js/juego/dato-vista.js — 4 KB, 49 líneas
+## js/juego/dato-vista.js — 4 KB, 50 líneas
 _el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_
-`DATV:4` `datoSuceso:6` `datoSigno:12` `datoMapa:16` `datoMarca:21` `datoDice:39` `updDato:42`
+`DATV:4` `datoSuceso:6` `datoSigno:12` `datoMapa:16` `datoMarca:21` `datoDice:39` `updDato:43`
 
 ## js/juego/intro-vista.js — 18 KB, 225 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
