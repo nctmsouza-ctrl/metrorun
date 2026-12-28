@@ -20,7 +20,7 @@ Z0, CY = 0.893, -0.012
 RUEDO_RODILLA = 0.565   # altura mínima del ruedo por delante en los niveles con rodilleras
 
 
-from formas import arb, cinta_inclinada, r_ropa
+from formas import arb, cinta_inclinada, r_ropa, tirantes_bolso, BVHTree
 
 def _h(i, j, k):
     x = math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return x - math.floor(x)
@@ -250,11 +250,27 @@ def latas_cinto(xs, cols, z=0.842, r=0.026):
 
 def cruzada(a, b, w, col, mat="cuero", hebilla=False):
     """bandolera que da la vuelta entera al torso (antes era una tabla al frente, cortada en la cintura). `piso` deja fuera el cinturón: si la correa lo mide, queda abierta en la cadera. Devuelve los puntos de adelante, para lo que cuelga de ella"""
-    a, b = Vector(a), Vector(b); d = (b - a).normalized(); cinta_inclinada(tuple((a + b) / 2), (-d.z, 0, d.x), w, col, mat=mat, n=56, sep=0.005, rmax=0.45, sin=("pack", "kit"), piso=0.935, regla=r_ropa(("pack", "kit")))
-    Q = [a.lerp(b, i / 8) for i in range(9)]; Q = [Vector((p.x, frente(p.x, p.z, 0.02, 0.02) + 0.006, p.z)) for p in Q]
+    a, b = Vector(a), Vector(b); d = (b - a).normalized(); cinta_inclinada(tuple((a + b) / 2), (-d.z, 0, d.x), w, col, mat=mat, n=56, sep=0.0115, rmax=0.45, sin=("pack", "kit"), piso=0.935, regla=r_ropa(("pack", "kit")))
+    Q = [a.lerp(b, i / 8) for i in range(9)]; Q = [Vector((p.x, frente(p.x, p.z, 0.02, 0.02) + 0.0125, p.z)) for p in Q]
     for _ in range(3): Q = [Q[0]] + [Vector((Q[i].x, max(Q[i].y, (Q[i - 1].y + Q[i].y + Q[i + 1].y) / 3), Q[i].z)) for i in range(1, 8)] + [Q[-1]]
     if hebilla: m = Q[5]; box((m.x, m.y + 0.011, m.z), (w * 1.25, 0.007, 0.03), "#9a9ea2", "chest", rot=(0, math.atan2(d.x, d.z), 0), bev=0.002, mat="cromo")
     return Q
+
+
+# lo que el juego saca del cuerpo base: los tirantes de la bombona, cortados a mitad del pecho y sueltos atrás, y su manguera de tramos rectos
+BORRA = {"cajas": [[[-0.096, -0.162, 1.065], [-0.05, 0.118, 1.334]], [[0.05, -0.162, 1.065], [0.096, 0.118, 1.334]], [[0.005, -0.215, 0.885], [0.19, 0.003, 1.31]]], "salva": []}
+
+
+def bombona(n):
+    """tirantes de la bombona, de su hombro a la cincha (con peto terminan en su borde), y la manguera que baja a la pistola del cinto"""
+    def ropa(hs): q = np.isin(e.dom[e.T], hs).all(1); return BVHTree.FromPolygons([tuple(p) for p in e.P], [tuple(int(i) for i in k) for k in e.T[q]], all_triangles=True)
+    K = dict(x=0.083, gira=-0.36, alisa=3, sep=0.004, ancho=0.034, tree=ropa(["hips", "spine", "chest", "shL", "shR", "neck"]), gb=108, paso=((0.142, 1.255), (0.122, 1.205)), ancla=(0.066, -0.155, 1.165))
+    if n < 3: tirantes_bolso("#3a2a1c", "cuero", gf=-30, cinta=1.06, talle=(ropa(["hips", "spine", "chest"]), r_ropa(("pack", "kit"))), **K)
+    else: tirantes_bolso("#3a2a1c", "cuero", gf=44, **K)
+    box((0, -0.128, 1.115), (0.165, 0.05, 0.25), "#26282c", "pack", bev=0.016, mat="nailon", prio=0.9)   # respaldo acolchado: sin él la bombona flota detrás de la espalda
+    for z in (1.115,) if n == 1 else (0.965, 1.115): tor(0.093 if n < 3 else 0.0985, 0.0055, (0, -0.226, z), "#3a2a1c", "pack", esc=(1, 1, 2.4), mat="cuero")   # dos correas la abrazan contra el respaldo
+    if n < 4: hose([(0.018, -0.2, 1.29), (0.06, -0.2, 1.295), (0.115, -0.18, 1.235), (0.158, -0.145, 1.1), (0.176, -0.085, 0.975), (0.166, -0.012, 0.9)], 0.007, "#1b1c1f", "pack", fin="hips", nombre="pistola", n=3)
+    else: hose([(0.172, -0.196, 0.905), (0.178, -0.17, 0.872), (0.186, -0.1, 0.862), (0.182, -0.04, 0.88), (0.166, -0.012, 0.9)], 0.007, "#1b1c1f", "pack", fin="hips", nombre="pistola", n=3)
 
 
 def marcadores(Q, cols, bn="chest", t0=0.28, dt=0.085):
@@ -267,7 +283,7 @@ def marcadores(Q, cols, bn="chest", t0=0.28, dt=0.085):
 
 # ------------------------------------------------------------------ los cuatro trajes
 def grafitera(n, G=None):
-    A = e.A; C5 = ["#c8379a", T_, CREMA, AMA, "#c8379a"]; arb = sin_faldon(e.G); Fd = Faldon(n, arb); Fd.arma(); panuelo("#b9308c" if n < 4 else "#c8379a", CREMA if n < 4 else "#2b2d33")
+    A = e.A; C5 = ["#c8379a", T_, CREMA, AMA, "#c8379a"]; arb = sin_faldon(e.G); Fd = Faldon(n, arb); Fd.arma(); panuelo("#b9308c" if n < 4 else "#c8379a", CREMA if n < 4 else "#2b2d33"); bombona(n)
     TY, TZ = -0.226, 1.10   # tanque del cuerpo base (hueso pack), ya ensanchado: radio ~0,09
     if n == 1:   # Rayadora: liviana. Dos latas amarradas al tanque, plumones en la bandolera, trapo al cinto
         for sd, c in ((1, A), (-1, T_)): lata((sd * 0.126, TY + 0.012, 1.0), c, "pack")
