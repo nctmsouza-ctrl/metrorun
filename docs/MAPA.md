@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 218 KB, 1779 líneas
+## js/config.js — 219 KB, 1780 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -963,9 +963,9 @@ _lanzables: se toman del cuerpo y asoman del puño_
 _giro de la mano derecha respecto del cañón, en las armas con gatillo_
 `AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:63` `_dentro:84` `_saca:92` `_brazoIK:104` `_cruza:153` `_brazoPone:156` `_hombro:158` `agarreManos:170` `_recargaMano:227` `_apoyoIzq:235` `_porte:243` `poseArmaIK:244` `_brazosRetazos:303` `_brazosGeo:309` `_brazosAngosta:323` `_brazosPuno:336` `_brazosHolgura:349` `_fpMarco:362` `_hombroIzqFP:376` `agarreFP:382` `agarreMide:433` `dedosPrepara:457` `_dedos:481`
 
-## js/juego/personajes-deltoides.js — 5 KB, 51 líneas
+## js/juego/personajes-deltoides.js — 6 KB, 52 líneas
 _los huesos de ayuda de un brazo (K.armL o K.armR): el de la tela, que devuelve, y el de la hombrera_
-`DEL_:9` `deltoides:12` `_delHueso:13` `deltoidesViste:27` `deltoidesPone:30`
+`DEL_:9` `deltoides:12` `_delHueso:13` `deltoidesViste:27` `deltoidesPone:31`
 
 ## js/juego/manos-tabla.js — 15 KB, 225 líneas
 `MANOS_TABLA:5`
@@ -1038,9 +1038,9 @@ _las piezas que cuelgan se corren con el hueso del que nacen: a cada hueso nuevo
 _¿con ese sexo ("f", "m" o nada: el de siempre) toca el otro cuerpo?_
 `TRAJE_OTRO:6` `TONO_GLSL:18` `matTono:25` `trajePinta:40` `TRAJE_ALTO:46` `trajeAlto:47` `trajeMira:53` `tonoTira:56` `tonoElige:67`
 
-## js/juego/trajes-fisica.js — 13 KB, 140 líneas
+## js/juego/trajes-fisica.js — 17 KB, 179 líneas
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
-`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:46` `trajeViento:49` `trajeFisica:54` `_trajeAire:71` `_trajeUne:88` `_trajeAta:93` `_trajeDobla:110` `_trajeLargo:118` `_trajeGira:119` `trajeOnda:127` `TRAJE_ONDA_GLSL:134`
+`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `PIERNAS:48` `_trajePano:49` `_trajeEn:57` `trajeViento:60` `_trajeCulata:65` `trajeFisica:72` `_trajeAire:91` `_trajeUne:108` `_trajeCubre:113` `_trajeAquieta:125` `_trajeAta:131` `_trajeDobla:149` `_trajeLargo:157` `_trajeGira:158` `trajeOnda:166` `TRAJE_ONDA_GLSL:173`
 
 ## js/juego/personajes.js — 4 KB, 45 líneas
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
@@ -1788,7 +1788,7 @@ _el cajón donde se enrolla y las dos guías_
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
 `GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:113` `jefeHiere:117` `empapa:120` `dobla:123` `latigo:144` `frente:149` `acusa:159` `secuela:164` `miembro:173` `duele:178` `encoge:183` `tres:193` `desgarra:201` `pose:209` `cara:219` `rebota:228` `renguea:230` `jefeDobla:238` `cede:257` `repone:266` `cediendo:267` `empuja:273` `flaquea:278` `vence:280` `endereza:285` `remata:288` `corteDe:298` `vivo:299` `suelta:305` `arranca:320` `mocho:328` `trozoHuesos:329` `muere:335` `mochoCaido:342` `pedazos:349` `trozoPaso:357` `upd:365`
 
-## js/juego/golpes-motor.js — 6 KB, 61 líneas
+## js/juego/golpes-motor.js — 7 KB, 75 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
 `GOLMOT:6`
 
@@ -1894,7 +1894,7 @@ _el pie que quedó muy atrás da el paso ya: no arrastra el cuerpo_
 _lo calculan ov.py y pliega_o.py: cuánto gira cada vértebra respecto de la anterior para cerrar la rueda (grado_
 `REL:10` `PLIEGA:11` `CARA:12` `COLA:24` `CUBRE:79` `PANZA:80` `oviPide:82` `oviAvisos:112`
 
-## js/juego/pesadillas-cortina-vista.js — 24 KB, 199 líneas
+## js/juego/pesadillas-cortina-vista.js — 25 KB, 199 líneas
 _postura · manos: [derecha, izquierda] y cada una [afuera, arriba, atrás] desde el eje del cuerpo (m) · aro: [a_
 `viste:108` `corPide_:139` `LUZ:171` `luzPaso:173` `luzDe:179` `tapa:184` `avisos:190`
 
