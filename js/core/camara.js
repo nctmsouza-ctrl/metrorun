@@ -13,7 +13,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   s.face=s.pface=f;s.vx=vx;s.vz=vz;if(!G.on)K.reF=undefined;
 }
 function cuerpoAnima(s,K,dt,inp,pos,propio){
-  const hv=Math.hypot(s.vx,s.vz),player=K.player;K.animT+=dt;
+  const hv=Math.hypot(s.vx,s.vz),player=K.player;K.animT+=dt;inerciaQuita(K);
   if(propio){s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;} // el de los demás llega desde el servidor
   if(propio)accEquipo(K,true);if(K.cambio&&s.inmovil)accTermina(K);
   s.lentoT=hv>0.3&&hv<(s.pasea?2.7:2.4)&&Math.abs(s.acc)<4&&!s.sliding?(s.lentoT||0)+dt:0;s.pasea=s.lentoT>0.1; // sostiene un paso lento sin haberlo pedido (la gente, alguien muy cargado): camina, no trota despacio
@@ -45,8 +45,8 @@ function cuerpoAnima(s,K,dt,inp,pos,propio){
   else if(hv<2.5)s.runT=0;
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
-  if(ragCuerpo(s,hv,dt,K,pos)){trajeFisica(K,dt);return;}
-  presoAnda(s,dt,K,pos);yaceAnda(s,hv,dt,K);caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);habGestoAnda(s,K,dt);tocaAnda(s,hv,dt,K,propio);deslizaAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);habGestoPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);presoPone(s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}dosManosPone(K,dt);habGestoMano(s,K,dt);tocaManos(K,false);deslizaSuelo(s,K);deslizaMano(s,K);footIK(dt,hv,s,K);parkourSuelo(s,K);presoToca(s,K,dt);ragVuelve(K,dt);alzaPone(s,K,dt);escalaPone(s,K,dt);fierroCuelga(s,hv,K,dt);fusilCuelga(s,K,dt);montaPone(s,K,dt);trajeFisica(K,dt);
+  if(ragCuerpo(s,hv,dt,K,pos)){inerciaPone(s,K,dt,pos,true);trajeFisica(K,dt);return;}
+  presoAnda(s,dt,K,pos);yaceAnda(s,hv,dt,K);caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);habGestoAnda(s,K,dt);tocaAnda(s,hv,dt,K,propio);deslizaAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);habGestoPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);presoPone(s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}dosManosPone(K,dt);habGestoMano(s,K,dt);tocaManos(K,false);deslizaSuelo(s,K);deslizaMano(s,K);footIK(dt,hv,s,K);parkourSuelo(s,K);presoToca(s,K,dt);ragVuelve(K,dt);alzaPone(s,K,dt);escalaPone(s,K,dt);inerciaPone(s,K,dt,pos);fierroCuelga(s,hv,K,dt);fusilCuelga(s,K,dt);montaPone(s,K,dt);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
