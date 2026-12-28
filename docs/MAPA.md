@@ -211,8 +211,8 @@ _qué forma le toca a cada uno: solo se modelan las que se usan_
 _mueble largo hecho de varios iguales, uno al lado del otro: de 0 a w, fondo f y alto a. t: medidas del modelo_
 `utPon:10` `utFila:14` `utCaja:18` `UT_VENT:23` `utLocal:24` `UT_SUELTO:26` `utSuelta:27` `utFoto:32` `UT_CLARO:38` `UT_CUPO:39` `utileriaArma:40` `utEntra:48` `utSale:54` `utileriaPaso:55`
 
-## js/mundo/muros-locales.js — 4 KB, 31 líneas
-_caja sobre el muro izquierdo (l=0) o el derecho (l=1): v a lo largo, alto, y cuánto sobresale_
+## js/mundo/muros-locales.js — 5 KB, 33 líneas
+_¿queda a la vista ese pedazo de muro? No, si hay un mueble delante o le pasa una bajada de cañería_
 `muroLocal:5`
 
 ## js/mundo/agua.js — 5 KB, 46 líneas
@@ -963,9 +963,9 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
 `CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `lentesVidrio:335` `lentesMat:343` `gorroFino:349` `corteGorro:439` `COLETA:470` `coletaViste:471` `corteRedondea:477` `CORTE_FLECO:500` `cortePone:501`
 
-## js/juego/correas-mascara.js — 14 KB, 90 líneas
+## js/juego/correas-mascara.js — 14 KB, 93 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
-`MCOR:5` `mcorBusca:7` `mcorArma:24` `mcorLuz:60` `mcorEtiqueta:81`
+`MCOR:5` `mcorBusca:7` `mcorArma:24` `mcorLuz:63` `mcorEtiqueta:84`
 
 ## js/juego/cejas.js — 15 KB, 125 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
