@@ -12,7 +12,7 @@ const CARA=/*datos*/{h:"cabeza",x:0,z:-33.8,y:40.5,a:15,max:9,m:"lpaUj4d+dGpjX15
 const pelos=Array.from({length:8},(_,i)=>Array.from({length:5},(_,k)=>"pelo"+i+"_"+k));
 const cuerpo=H=>({nombre:"El Tabique",H,centro:[0,42,0],largo:47,mano:10,lejos:0.9,baja:13,
   patas:[{k:"RT",f:0,abre:0.6,alza:0.7,tam:0.75,r0:6},{k:"RD",f:0.56,del:true,corre:3,fuera:0.3,r0:8},{k:"LT",f:0.5,abre:0.6,alza:0.7,tam:0.75,r0:6},{k:"LD",f:0.06,del:true,corre:3,fuera:0.3,r0:8}],
-  paso:{v:15,w:0.8,ac:1e4,fr:1e4,aw:1e4,radio:18,T0:6.2,T1:4.2,corre:{k:3,T:0.5},pisa:0.56,max:3,min:0.9,tol:3.4,alza:6.5,salida:0.04,llega:0.08,curva:0.5,cae:2.4,suelta:2.5,cuelga:46,toca:8,dedos:22,abanico:18,apoya:0.07,talon:0.62,sale:34,sigue:0.42,carga:0.3,gira:0.42,rola:7,inclina:0.1,bote:1.5,boteF:0.7,agacha:2,estira:0.965,sube:9,terreno:0.5,golpe:2.6,golpeRol:0.06},
+  paso:{v:15,w:0.8,ac:1e4,fr:1e4,aw:1e4,radio:18,T0:6.2,T1:4.2,corre:{k:3,T:0.5},pisa:0.56,max:3,min:0.9,tol:3.4,alza:6.5,salida:0.04,llega:0.08,curva:0.5,cae:2.4,suelta:2.5,cuelga:46,toca:8,dedos:22,abanico:18,apoya:0.07,talon:0.62,sale:34,sigue:0.42,carga:0.3,gira:0.42,rola:7,inclina:0.1,bote:1.5,boteF:0.7,agacha:2,estira:0.965,sube:9,terreno:0.5,hunde:9,golpe:2.6,golpeRol:0.06},
   res:{lado:[1.9,0.8],lar:[2.3,0.75],suelo:[3,1],yaD:[3.4,0.85],yaT:[3.4,0.85],roD:[2.6,0.65],roT:[2.6,0.65],pit:[2.3,0.66],rol:[2.1,0.62],y:[2.6,0.58],cabY:[2.3,0.8],cabP:[2.4,0.75],cabX:[3.2,0.35],cue:[2.4,0.7],cabR:[1.6,0.75],boca:[3.6,0.6]},
   quieta:{lado:1.3,aire:7.5,sube:0.7,pecho:2},omo:[{h:"omoR",pata:"RD",k:0.45,sube:6},{h:"omoL",pata:"LD",k:0.45,sube:6}],
   cuello:["cuello0","cuello1","cuello2"],cabeza:{nuca:0.95,maxY:1,maxP:0.8,base:-6,vaga:16,antes:0.3,anda:-4,bote:2.2,fase:1.8,ladea:8,nivel:0.8,golpe:0.7,golpeAbierta:0.3,boca:0,bocaR:0,w:[0.28,0.33,0.39],c:[1,0.9,0.8]},
@@ -26,7 +26,7 @@ class TabCuerpo extends Bestia{
     if(!this.o)return super._cuadro(dt,m);const O=this.o,P=this.post,p=this.pa=this.par.a(O.par,dt),q=Math.max(0,p);
     P.pit=56*p-O.ade*0.5;P.agacha=-17*q+O.baja-O.alza;P.lar=18*q-O.ade;P.lado=O.lado;P.rol=O.rol;P.cuello=-10*q+O.cue;P.tuerce=O.tuerce;P.cabP=O.tie?Math.sin(this.t*31)*1.8*O.tie:0;P.cabR=O.tie?Math.sin(this.t*23+1)*3*O.tie:0;P.pecho=O.tie?Math.sin(this.t*27)*1.6*O.tie:0;
     // el pie que quedó muy atrás da el paso ya: no arrastra el cuerpo
-    let n=0;for(const P of this.pat)if(P.aire&&!P.man)n++;for(const P of this.pat){if(P.aire||P.man||n>1||P.mun.distanceTo(P.h0.P)<P.L)continue;n++;const r=this._meta(P,0.9,this.u[0]);P.aire=true;P.s_=0;P.fi=null;P.dur=0.9;P.de.copy(P.pos);P.rde=P.rum;P.th0=P.th;P.a_.copy(this.u[0]);P.ra=r;P.alto=this._alto(P);P.ant=null;}
+    let n=0;for(const P of this.pat)if(P.aire&&!P.man)n++;for(const P of this.pat){if(P.aire||P.man||n>2||P.mun.distanceTo(P.h0.P)<P.L*(n?1:0.92))continue;n++;const r=this._meta(P,0.9,this.u[0]);P.aire=true;P.s_=0;P.fi=null;P.dur=0.9;P.de.copy(P.pos);P.rde=P.rum;P.th0=P.th;P.a_.copy(this.u[0]);P.ra=r;P.alto=this._alto(P);P.ant=null;}
     super._cuadro(dt,m);
   }
   // qué hace cada mano y cada pie: null pisa · "muro" se agarra · "roza" resbala por el muro · {p,n,t} golpea ahí en t s · [..] va a esa postura, atrasada por su peso
