@@ -246,7 +246,7 @@ const CONFIG = {
       escucha: { cada: 2.9, dura: 0.95, pasa: 0.26, cuello: 0.27, apoya: 0.42, alza: 0.3, dobla: 0.2, gira: 0.4, ladea: 0.3, cara: 0.75 } }, // tronco: rad doblado y cuánto más en cada empujón · hunde: m que bajan las manos y el pecho del otro · brazo: m del hombro a la muñeca al empujar · baja: lo que baja la cadera (en 1/22 de pierna) · escucha: cada cuántos s deja de empujar para buscarle el pulso y ver si respira, cuánto dura, m de la mano al cuello y cuánto baja por cada uno, y rad del tronco y la cara (alza: la levanta, para que el pelo no le caiga encima)
     cae: { canon: 1, desde: 5, hasta: 11, hondo: [0.75, 1.35], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
       brazos: { resorte: [9, 0.42], flota: 0.045, golpe: [0.45, 0.85], abre: 0.75, codo: 0.9, libre: [0.55, 0.75], fierro: 0.75, suelta: 1.6 }, // los brazos que no sostienen un arma larga: en el aire se abren solos (rad por m/s de caída) y al llegar siguen de largo (rad, caída suave y fuerte) · cuánto de eso los abre y les estira el codo · la mano vacía además se va adelante y afuera, para equilibrar · fierro: rad que se cae el tubo hacia adelante · suelta: qué tan rápido lo deja la izquierda
-      corriendo: { caida: 1.5, hondo: 0.085, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
+      corriendo: { caida: 1.5, hondo: 0.085, dobla: 3, sinRodar: [3, 0.17] } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja · sinRodar: los dos primeros, cuando cae fuerte apuntando y por eso no rueda
   },
 
   reposo: {
