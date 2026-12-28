@@ -176,7 +176,7 @@ function updSalida(dt){
   if(!started||!ciclo.on)return;updReservas();updHoja();updAnimo(dt);updPorton();updTorreLejos();updAnimita();updGuirnalda();updLetrero();updPatio();updLlegada();updAcopio();updCamino();updCaja();updMesa();
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
   if(!TRIUNFO.hidden&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){TRIUNFO.hidden=true;SALIDA.hidden=false;datoDice();} // Rubén habla del dato justo cuando aparece
-  salidaCuenta();hintEl.classList.toggle("buscar",/Salir a buscar/.test(hintEl._p||"")); // salir de nuevo es lo que más importa: su aviso pesa como el panel
+  salidaCuenta();hintEl.classList.toggle("buscar",/Salir a buscar/.test(hintEl._p||""));hintEl.classList.toggle("espera",recibeEsperan()); // salir de nuevo es lo que más importa: su aviso pesa como el panel
   // una cosa a la vez: de espaldas a la compuerta manda el panel; de frente, el cartón que ya dice lo mismo
   stage.classList.toggle("antePuerta",!SALIDA.hidden&&hojaMira());
   if(SAL.t>0&&!paused&&((SAL.t-=dt)<=0||ciclo.fuera)){SAL.t=0;SALIDA.hidden=TRIUNFO.hidden=true;}
