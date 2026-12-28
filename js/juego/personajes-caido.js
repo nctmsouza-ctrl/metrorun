@@ -46,7 +46,7 @@ function yaceAnda(s,hv,dt,K){
     const A=K.para,ya=hv>0.5||s.aimT>0,v=ya?ALZ_.vira.corre:A&&A.u<ALZ_.vira.desde?0:ALZ_.vira.gira,d=Math.abs(K.vira);
     K.viraV=Math.min(v,(K.viraV||0)+ALZ_.vira.parte*dt*(ya?3:1),Math.sqrt(2*ALZ_.vira.parte*d)+0.2);const b=Math.min(d,K.viraV*dt);K.vira-=Math.sign(K.vira)*b;if(b>=d)K.vira=0;
   }else K.viraV=0;
-  g.rotation.y=s.face+(K.vira||0);
+  g.rotation.y=s.face+(K.vira||0)+(K.qb?.off||0);
 }
 // se va a parar: la foto se saca con el cuerpo donde y como quedó en el cuadro anterior. De espaldas se para mirando hacia sus pies
 function yaceSuelta(s,K){
