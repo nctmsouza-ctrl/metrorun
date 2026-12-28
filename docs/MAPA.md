@@ -1597,9 +1597,9 @@ _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:261` `puSuena:273` `puertaCerca:330`
 
-## js/juego/mapa.js — 14 KB, 206 líneas
+## js/juego/mapa.js — 16 KB, 227 líneas
 _colores de los dos mapas: los mismos de css/estilo.css_
-`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `mapaMeta:36` `mapaOtra:37` `mapaCriaturas:40` `mapaTu:45` `mapaPm:46` `drawMM:55` `MAPA_CALLES:101` `bmScale:104` `bmX:105` `drawBigMap:106` `toggleBigMap:164`
+`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `mapaMeta:36` `mapaOtra:37` `mapaCriaturas:40` `mapaTu:45` `mapaPm:46` `drawMM:55` `MAPA_CALLES:101` `mapaSigue:105` `MAPA_TRAZOS:110` `mapaNombres:112` `bmScale:125` `bmX:126` `drawBigMap:127` `toggleBigMap:185`
 
 ## js/juego/hud.js — 17 KB, 308 líneas
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
@@ -1717,25 +1717,25 @@ _m: las dos manos por igual_
 _dir y dorso: hacia dónde caen los dedos y mira el dorso en reposo (los del modelo del cuerpo; s: 1 derecha, -1_
 `MANOJ:8` `TOPE:22` `esqueleto:24` `marco:27` `quita:31` `GEO:44` `geo:45` `viste:51` `cierra:75` `pone:90` `piso:97` `cuerpo:102` `toma:110` `agarra:130` `postura:135` `mueve:140`
 
-## js/juego/jefe-tendido-marcha.js — 14 KB, 153 líneas
+## js/juego/jefe-tendido-marcha.js — 14 KB, 154 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Salen de tools/blender/jefes/t_
-`TEN_HUESOS:10` `TEN_EXT:15` `TEN_PIE:20` `TEN_ANDA:30` `TEN_YACE:34` `tenPega:39` `tenPies:59` `tenPisa:123` `tenMiembros:132`
+`TEN_HUESOS:10` `TEN_EXT:15` `TEN_PIE:20` `TEN_ANDA:30` `TEN_YACE:34` `tenPega:39` `tenPies:59` `tenPisa:124` `tenMiembros:133`
 
 ## js/juego/jefe-tendido-cables.js — 8 KB, 77 líneas
 _raíces en el codo y el antebrazo derechos, y adónde llega cada una en el lomo (el otro lado es el espejo)_
 `TENC:8` `TEN_RAIZ:10` `TEN_LOZA:12` `TEN_CABLES:13` `tenCablesHaz:25` `tenCables:36` `tenCorriente:62` `tenArco:71`
 
-## js/juego/jefe-tendido-vista.js — 28 KB, 303 líneas
+## js/juego/jefe-tendido-vista.js — 30 KB, 311 líneas
 _dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carne) y lo duro: crucetas, loza, p_
-`TEN_PIEL:9` `TEN_LUZ:10` `TENV:11` `TEN_MALLAS:13` `tendidoTrae:14` `tendidoViste:24` `jefxEsqueleto:38` `tenLuces:43` `tenHilo:53` `tenOye:64` `tendidoSuena:65` `tendidoImpacto:96` `tendidoRevienta:106` `tendidoRayo:113` `tendidoAnima:124` `tenChispas:222` `tenCuelga:233` `tenLatigo:236` `tendidoBorra:251` `tendidoCae:254` `tenDespena:260` `tendidoQuema:272` `tendidoQuemaFuera:276` `tendidoCaidos:277` `tendidoProbar:292` `tendidoPrecarga:301`
+`TEN_PIEL:9` `TEN_LUZ:10` `TENV:11` `TEN_MALLAS:13` `tendidoTrae:14` `tendidoViste:24` `jefxEsqueleto:38` `tenLuces:43` `tenHilo:53` `tenOye:64` `tendidoSuena:65` `tendidoImpacto:96` `tendidoRevienta:106` `tendidoRayo:113` `tendidoAnima:124` `tenChispas:224` `tenCuelga:235` `tenLatigo:238` `tendidoBorra:259` `tendidoCae:262` `tenDespena:268` `tendidoQuema:280` `tendidoQuemaFuera:284` `tendidoCaidos:285` `tendidoProbar:300` `tendidoPrecarga:309`
 
 ## js/juego/jefe-ahogado-vista.js — 11 KB, 134 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los escribe el taller en tools_
 `AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:11` `ahogadoTrae:14` `ahogadoViste:23` `ahoBoca2:35` `ahoOye:43` `ahogadoSuena:44` `ahoSalpica:79` `ahogadoImpacto:80` `ahogadoRevienta:88` `ahogadoBorra:94` `ahogadoCae:97` `ahogadoCaidos:102` `AHO_TAPAS:112` `ahogadoTapas:113` `ahogadoProbar:125`
 
-## js/juego/jefe-ahogado-anim.js — 24 KB, 195 líneas
+## js/juego/jefe-ahogado-anim.js — 24 KB, 196 líneas
 _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae derecho, con un vaivén (x, z) de m_
-`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:146` `ahoCola:156` `ahoApoyos:173` `ahoPisa:191`
+`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:147` `ahoCola:157` `ahoApoyos:174` `ahoPisa:192`
 
 ## js/juego/pesadillas-peso.js — 3 KB, 34 líneas
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
@@ -1910,9 +1910,9 @@ _antena de techo sobre un trípode, con su barra para girarla. Devuelve lo que g
 _lo que llega del servidor_
 `ENCV:5` `encHace:8` `encRed:13` `encEntregaA:16` `encLineas:18` `encInstalar:22` `encMalla:40` `encMonta:41` `encClava:56` `encDibuja:61` `ENC_DICE:82` `ENC_AVISO:89` `encSuceso:101` `encMapa:117` `updEnc:132`
 
-## js/juego/salida.js — 13 KB, 136 líneas
+## js/juego/salida.js — 13 KB, 144 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
-`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:60` `salTrae:71` `salMod:77` `salSirve:81` `salidaMuestra:95` `salToma:123` `updSalida:128`
+`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:60` `salTrae:71` `salMod:77` `salSirve:81` `salidaMuestra:95` `salToma:125` `salidaCuenta:131` `updSalida:135`
 
 ## js/juego/racha-vista.js — 22 KB, 201 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
@@ -1986,9 +1986,9 @@ _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó dere
 _en todo momento, estés donde estés_
 `VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:13` `vecSitioDe:20` `vecPlanta:22` `vecRumbo:23` `vecEstorbos:25` `vecAnda:31` `vecTurno:48` `vecGira:59` `vecOjos:61` `vecPaso1:70` `vecinosMueve:89` `vecDibuja:113`
 
-## js/juego/perdida-vista.js — 5 KB, 49 líneas
+## js/juego/perdida-vista.js — 5 KB, 50 líneas
 _las armas primero, después lo más valioso; las balas, al final_
-`MOP_:5` `perdidaLugar:10` `perdidaSigno:17` `perdidaPlano:21` `perdidaCae:28` `perdidaVuelve:35` `perdidaMapa:44`
+`MOP_:5` `perdidaLugar:10` `perdidaSigno:17` `perdidaPlano:21` `perdidaCae:29` `perdidaVuelve:36` `perdidaMapa:45`
 
 ## js/juego/dato-vista.js — 4 KB, 46 líneas
 _el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_

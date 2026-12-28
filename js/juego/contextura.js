@@ -26,7 +26,7 @@ function contexturaPone(g,P,M,C,tipos={}){
         const u=y-0.985,s=u>0?0.115:0.11,B=Math.exp(-u*u/(2*s*s)),c=Math.exp(-x*x/0.0242),ad=_ctxS(0.03,-0.07,z);d=C.panza*B*c*ad;gy=-d*u/(s*s);gx=-d*x/0.0121;}
       if(C.busto){const u=y-1.155,v=Math.abs(x)-0.062,D=C.busto*Math.exp(-u*u/0.0072-v*v/0.0062)*_ctxS(0,-0.07,z);d+=D;gy-=D*u/0.0036;gx-=D*v/0.0031*(x<0?-1:1);} // dos lomos suaves, solo adelante
       X+=x*a*w[0];Y+=y*w[0];Z+=(z*b-d)*w[0];ex+=a*w[0];ez+=b*w[0];gx*=w[0];gy*=w[0];}
-    if(w[1]){const s=l[1]*2>w[1]?-1:1,e=(1+(C.bra-1)*(0.45*_ctxS(0.69,0.78,y)+0.55*_ctxS(0.95,1.1,y)))*(1-C.fino*_ctxS(0.67,0.73,y)*(1-_ctxS(0.77,1,y)));X+=(s*(AX+C.hom)+(x-s*AX)*e)*w[1];Y+=y*w[1];Z+=z*e*w[1];ex+=e*w[1];ez+=e*w[1];}
+    if(w[1]){const s=l[1]*2>w[1]?-1:1,e=(1+(C.bra-1)*(0.45*_ctxS(0.69,0.78,y)+0.55*_ctxS(0.95,1.1,y)))*(1-(C.fino||0)*_ctxS(0.67,0.73,y)*(1-_ctxS(0.77,1,y)));X+=(s*(AX+C.hom)+(x-s*AX)*e)*w[1];Y+=y*w[1];Z+=z*e*w[1];ex+=e*w[1];ez+=e*w[1];}
     if(w[2]){const s=x<0?-1:1,e=1+(C.pier-1)*_ctxS(0.06,0.3,y);X+=(s*(LX+lg)+(x-s*LX)*e)*w[2];Y+=y*w[2];Z+=z*e*w[2];ex+=e*w[2];ez+=e*w[2];}
     if(w[3]){const c=C.cab;X+=x*c*w[3];Y+=(1.335+(y-1.335)*c)*w[3];Z+=z*c*w[3];ex+=c*w[3];ez+=c*w[3];}
     X/=T;Y/=T;Z/=T;
