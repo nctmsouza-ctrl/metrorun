@@ -15,14 +15,15 @@ function repetidas(nombre,mat,G,cabe,N,sombra){
     if(sombra)m.customDepthMaterial=sombra;T.ms.push(m);T.ord.push(new Int32Array(cabe[k]).fill(-1));T.n.push(0);});
   RPT.L.push(T);return T;
 }
-function rptPone(T,i,M,c){M.toArray(T.M,i*16);const e=T.M,o=i*16;T.e[i]=Math.max(Math.hypot(e[o],e[o+1],e[o+2]),Math.hypot(e[o+4],e[o+5],e[o+6]),Math.hypot(e[o+8],e[o+9],e[o+10]));if(c)c.toArray(T.C,i*3);}
+function rptPone(T,i,M,c){T.nuevo=true;M.toArray(T.M,i*16);const e=T.M,o=i*16;T.e[i]=Math.max(Math.hypot(e[o],e[o+1],e[o+2]),Math.hypot(e[o+4],e[o+5],e[o+6]),Math.hypot(e[o+8],e[o+9],e[o+10]));if(c)c.toArray(T.C,i*3);}
 // a la escena, cuando ya están todas en su lugar. La esfera es la de la ciudad entera: updArq no las esconde y la sombra guardada las cuenta
-function rptEntra(T){
-  const p=new THREE.Vector3(),b=new THREE.Box3();for(let i=0;i<T.N;i++)b.expandByPoint(p.fromArray(T.M,i*16+12));const s=b.getBoundingSphere(new THREE.Sphere());s.radius+=20;
+function rptEntra(T,todo){
+  let s=todo;if(!s){const p=new THREE.Vector3(),b=new THREE.Box3();for(let i=0;i<T.N;i++)b.expandByPoint(p.fromArray(T.M,i*16+12));s=b.getBoundingSphere(new THREE.Sphere());s.radius+=20;}
   for(const m of T.ms)if(m){m.geometry.boundingSphere=m.boundingSphere=s.clone();scene.add(m);BATM.push(m);}
 }
 const rptOrdena=(T,F,m0)=>{
   const K=T.ms.length,A=T.A||(T.A=T.ms.map(()=>[])),B=T.B||(T.B=T.ms.map(()=>[])),P=F.planes,M=T.M;for(let k=0;k<K;k++)A[k].length=B[k].length=0;
+  if(T.nuevo){T.nuevo=false;for(const O of T.ord)if(O)O.fill(-1);} // un lugar pasó a otra pieza: lo que estaba copiado ya no vale
   for(let i=0;i<T.N;i++){const k=T.g[i];if(k<0)continue;const o=i*16,s=T.E[k],c=s.center,x=M[o]*c.x+M[o+4]*c.y+M[o+8]*c.z+M[o+12],y=M[o+1]*c.x+M[o+5]*c.y+M[o+9]*c.z+M[o+13],z=M[o+2]*c.x+M[o+6]*c.y+M[o+10]*c.z+M[o+14],r=s.radius*T.e[i]+m0;
     let ve=true;for(let j=0;j<6;j++){const q=P[j],n=q.normal;if(n.x*x+n.y*y+n.z*z+q.constant<-r){ve=false;break;}}(ve?A:B)[k].push(i);}
   for(let k=0;k<K;k++){const m=T.ms[k];if(!m)continue;const a=A[k],b=B[k],na=a.length,n=na+b.length,O=T.ord[k];let cambia=n>T.n[k];

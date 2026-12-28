@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 190 KB, 1658 líneas
+## js/config.js — 191 KB, 1659 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -187,13 +187,17 @@ _celdas de la lámina; la hoja de palma ocupa dos_
 _puntos del eje, suavizados y más juntos abajo_
 `arbPunto:8` `arbTubo:10` `arbSuave:19` `arbTronco:25` `arbMatas:50` `arbHoja:55` `arbCopa:63` `arbCedro:97` `arbPalma:112` `ARB_CAT:125`
 
-## js/mundo/repetidas.js — 5 KB, 49 líneas
+## js/mundo/repetidas.js — 5 KB, 50 líneas
 _las formas van en el orden en que llegan: primero lo de cerca, que tapa a lo demás_
-`RPT:6` `repetidas:8` `rptPone:18` `rptEntra:20` `rptPaso:37`
+`RPT:6` `repetidas:8` `rptPone:18` `rptEntra:20` `rptPaso:38`
 
 ## js/mundo/arboles.js — 3 KB, 28 líneas
 _qué forma le toca a cada uno: solo se modelan las que se usan_
 `ARB:5` `arbolesPlanta:7` `arbolesPaso:24`
+
+## js/mundo/utileria.js — 7 KB, 57 líneas
+_silla plástica: el color pedido, pero desteñido. Las que se pedían negras van blancas, que es como son_
+`utPon:10` `utCaja:16` `UT_VENT:21` `utLocal:22` `UT_SUELTO:24` `utSuelta:25` `utFoto:30` `UT_CLARO:36` `UT_CUPO:37` `utileriaArma:38` `utEntra:46` `utSale:52` `utileriaPaso:53`
 
 ## js/mundo/agua.js — 5 KB, 46 líneas
 _anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
@@ -366,9 +370,9 @@ _un libro parado o acostado_
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
 `B_G:7` `bCortina:10` `bFrente:16` `bVano:35` `bEdificio:38` `muTri:45` `bFuera:46` `bLimas:59` `bLocal:64`
 
-## js/mundo/maipu-b-rubros.js — 13 KB, 55 líneas
+## js/mundo/maipu-b-rubros.js — 13 KB, 56 líneas
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
-`rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:19` `rbEscritorio:21` `rbRepisa:22` `B_RUBROS:24`
+`rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:20` `rbEscritorio:22` `rbRepisa:23` `B_RUBROS:25`
 
 ## js/mundo/maipu-interior-base.js — 9 KB, 61 líneas
 _marco de un mueble: x a lo largo de la pared, z hacia adentro_
@@ -576,9 +580,9 @@ _los que salen de lo que hay de verdad en ese punto (letreros-datos.js); sin K, 
 _[x, z del letrero, rubro que tenía, rubro real]_
 `RUB_REAL:5` `RUB_PUESTOS:9` `rubroReal:10` `RR_IZQ:12` `rrBotella:13` `rrBotellero:15` `rrRueda:17` `rrCamilla:19` `rrBiombo:20` `rrTambor:21` `RR_SILLAS:22` `rrIslas:24` `rrPool:26` `rrPrenda:32` `rrManiqui:40` `rrVentanilla:48`
 
-## js/mundo/interior-fondo.js — 6 KB, 54 líneas
+## js/mundo/interior-fondo.js — 7 KB, 55 líneas
 _antes de armar: hasta dónde llegaba cada lote. Después se le pasa a fondoPinta_
-`fondoMarca:7` `FONDO_NO:8` `fondoPinta:9` `FONDO_MERCA:16` `fondoAnota:20` `fondoLuz:22` `fondoMerca:28` `fondoSaqueado:35` `fondoGaleria:47`
+`fondoMarca:7` `FONDO_NO:8` `fondoPinta:9` `FONDO_MERCA:17` `fondoAnota:21` `fondoLuz:23` `fondoMerca:29` `fondoSaqueado:36` `fondoGaleria:48`
 
 ## js/mundo/piezas-gastadas.js — 12 KB, 99 líneas
 _casi rectangular por un lado y mordida por otro; el canto cae a plomo, con dientes, sin bisel parejo_
@@ -788,9 +792,9 @@ _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 _marco local: u a lo largo, v a lo ancho_
 `COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpBlando:13` `clpSuero:23` `clpZapatos:24` `clpSuelo:26` `CLP:34` `clpCabe:58` `colapsoConstruir:64`
 
-## js/mundo/menudencias.js — 20 KB, 143 líneas
+## js/mundo/menudencias.js — 20 KB, 145 líneas
 _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se_
-`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:98` `mndMonton:135` `mndGeo:142`
+`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:98` `mndMonton:137` `mndGeo:144`
 
 ## js/mundo/fachadas-muros-datos.js — 48 KB, 36 líneas
 `FACH_MUROS:3`
