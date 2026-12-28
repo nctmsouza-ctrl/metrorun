@@ -96,6 +96,7 @@ function frame(now){
   if(PUERTA.entra)for(const k in inp)if(k!=="panelPressed")inp[k]=typeof inp[k]==="number"?0:false; // todavía en negro: nadie camina ni dispara a ciegas
   if(!started&&!enRed&&vistaPrevia.mundoDescansa()){vistaPrevia.cuadro(dt);return;} // el menú tapa el juego: nada de simular ni dibujar lo que no se ve
   cuida("minijuegoEntrada",minijuegoEntrada,inp);cuida("dlgEntrada",dlgEntrada,inp,dt);cuida("introEntrada",introEntrada,inp,dt);
+  if(AR.pasoE)cuida("golpePaso",golpePaso,inp);
   if(started&&inp.panelPressed){togglePanel();}
   if(started&&$("invita").hidden&&inp.mapPressed&&!panel.classList.contains("on")){toggleBigMap();}
   if(started&&!paused&&inp.usePressed){cuida("usar",doUse);}
