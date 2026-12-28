@@ -18,7 +18,7 @@ function updAnimo(dt=0){
 /* ---- el vecino que sale a esperarte ---- uno distinto cada vez: quien se mejoró o, si no hay novedad, el que siga de los que están despiertos y sanos. Con alguien grave, quien más lo quiere, con las manos juntas.
    Solo se ve aquí: las reglas (vecinos.js) no se enteran, y al irse vuelve caminando a lo suyo. g: genteAhora() */
 function recibeVecino(g,trae=[]){
-  const v=VECV.v,E=RCB_.animo.espera;RCA.vec=RCA.mesa=null;if(!v||!g||g.que==="luto")return;if(g.que!=="grave"&&trae.some(([c])=>c==="conservas"))recibeMesa(v);
+  const v=VECV.v,E=RCB_.animo.espera;RCA.trajo=trae.some(([c])=>c==="conservas");RCA.vec=RCA.mesa=null;if(!v||!g||g.que==="luto")return;if(g.que!=="grave"&&trae.some(([c])=>c==="conservas"))recibeMesa(v);
   recibeSitios();
   const grave=g.que==="grave",puede=id=>!["cama","velar","manivela"].includes(v.g[id].en)&&vecEtapa(v.g[id])<2,L=vecVivos(v).filter(id=>id!==g.id&&puede(id));
   const id=grave?VEC_.gente[g.id].de.find(o=>L.includes(o))||L.find(o=>VEC_.gente[o].de.includes(g.id)):g.que==="mejor"&&vecEtapa(v.g[g.id])<3?g.id:L[prog.sal.n%(L.length||1)];if(!id)return;
@@ -30,8 +30,19 @@ function recibeDespide(){
   const v=VECV.v,E=RCB_.animo.espera,S=E.sale;if(!v||ciclo.fuera||RCA.despidio===prog.sal.n||SAL.t>0||SAL.luto||RADIO.va||CHA.d||introActiva(INT.p)||datoHay()<0||Object.values(RECV).some(R=>R.va>0))return;
   const x=RCB_.hoja.sitio[0]-st.x,z=RCB_.hoja.sitio[2]-st.z,d=Math.hypot(x,z);if(d>S.cerca||Math.abs(st.y-VEV_.piso)>1.5||-(x*Math.sin(cam.yaw)+z*Math.cos(cam.yaw))<0.6*d)return;
   const id=vecVivos(v).filter(q=>{const o=VECV.o[q];return o?.listo&&!o.cha&&!o.tos&&!o.salta&&!o.ocupa&&!["cama","velar","manivela"].includes(v.g[q].en)&&vecEtapa(v.g[q])<2;}).map(q=>{const o=VECV.o[q];return[q,Math.hypot(o.x-S.sitio[0],o.z-S.sitio[1])/VEV_.anda[VEC_.gente[q].edad]+(o.u>0?S.sienta:0)];}).sort((a,b)=>a[1]-b[1])[0]?.[0];if(!id)return; // el que llega antes
-  recibeSitios();const pena=comidaDias(v,ciclo.alijo)<VOL_.gente.pocos;RCA.despidio=prog.sal.n;RCA.vec={id,en:"recibe",k:2,t:S.camina,sale:1,pena,dice:E.dice[id]?.[pena?"saleHambre":"sale"]||"",gesto:pena?"guata":""};
+  recibeSitios();const pena=comidaDias(v,ciclo.alijo)<VOL_.gente.pocos;RCA.despidio=prog.sal.n;RCA.vec={id,en:"recibe",k:2,t:S.camina,sale:1,pena,dice:E.dice[id]?.[pena?"saleHambre":RCA.trajo?"saleTrajo":"sale"]||"",gesto:pena?"guata":""};if(RCA.trajo&&!pena)RCA.lata={id,w:0};
 }
+// si en esta vuelta trajiste comida, lleva una de tus latas en la izquierda, contra el cuerpo, desde que parte hasta que deja de verse. La llama vecinos-vista.js después de la pose
+function recibeLata(o){
+  const L=RCA.lata;if(L?.id!==o.id)return;const S=RCB_.animo.espera.sale,va=RCA.vec?.id===o.id&&RCA.vec.sale,x=o.x-st.x,z=o.z-st.z;
+  if(!va&&(Math.hypot(x,z)>9||-(x*Math.sin(cam.yaw)+z*Math.cos(cam.yaw))<0||o.u>0))return recibeLataFuera();
+  if(!RCA.bote){RCA.bote=lataMalla(RCB_.mesa.latas.color[0],true);juntarGrupo(RCA.bote,[],true);RCA.bote.name="lata_tuya";escenas.metroScene.add(RCA.bote);}
+  L.w=o.u>0?0:Math.min(1,L.w+0.05);const w=suave(L.w),B=RCA.bote,al=o.al;B.visible=w>0;if(!w)return;
+  const q={...o,A:{x:o.x,z:o.z,giro:o.face}},n=vpoD(q,_vpv[4],0.1,1,0.05),C=vpoP(q,_vpv[6],S.lata[0]*al,S.lata[1]*al,(S.lata[2]+0.006*Math.sin(o.t*1.6))*al);
+  o.K.player.updateMatrixWorld(true);vpoMano(q,-1,_vpv[2].copy(C).addScaledVector(n,-0.042),vpoD(q,_vpv[3],0.93,0.3,0.12),n,"rollo",w);
+  B.position.copy(vpoDedos(q,-1,_vpv[1])).addScaledVector(n,0.044);B.position.y-=0.055;B.rotation.set(0,o.face+0.6,0.04);
+}
+function recibeLataFuera(){RCA.lata=null;if(RCA.bote)RCA.bote.visible=false;}
 // al llegar habla, y saluda desde ahí
 function recibeDespideLlega(w,o){
   const E=RCB_.animo.espera;if(w.sale!==1||o?.en!=="recibe")return;if(w.dice&&Math.hypot(o.x-E.sale.sitio[0],o.z-E.sale.sitio[1])<E.sale.habla)recibeVecinoDice(); // los últimos pasos los da hablando
@@ -73,6 +84,7 @@ function recibeMiraCajon(o,M){
   B.malla.getWorldPosition(M);return true;
 }
 function updVecinoEspera(dt){
+  if(ciclo.fuera){RCA.trajo=false;if(RCA.lata)recibeLataFuera();}
   updMesaCome(dt);
   if(!RCA.vec)recibeDespide();const w=RCA.vec;if(!w)return;const o=VECV.o[w.id],E=RCB_.animo;if(w.sale)recibeDespideLlega(w,o);
   w.t-=dt;if(w.habla>0)w.habla-=dt;else if(w.dice&&!w.sale&&TRIUNFO.hidden&&SALIDA.hidden&&w.t<E.espera.dura-VOL_.cierre.dato)recibeVecinoDice(); // sin cierre en pantalla, habla igual

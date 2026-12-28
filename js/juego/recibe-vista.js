@@ -3,7 +3,7 @@
    Solo navegador. Script clásico: va después de racha-vista.js. */
 "use strict";
 const RCB_=CONFIG.volver.recibe;
-const RCA={luces:[],farol:null,k:1,vec:null,mesa:null}; // las luces pintadas de la entrada: [malla, su color], cuánto queda de las tibias y qué vecino salió a esperarte (recibe-animo.js)
+const RCA={luces:[],farol:null,k:1,vec:null,mesa:null,trajo:false,lata:null}; // las luces pintadas de la entrada: [malla, su color], cuánto queda de las tibias y qué vecino salió a esperarte (recibe-animo.js)
 const RECV={}; // quién espera -> {va, i, t, x, z, dice, saluda} · va: s que le quedan ahí · i: tramo del camino · t: última hora vista, en s · dice: lo que falta decir · saluda: s hasta levantar la mano · g, sonrie: con qué gesto y cuánto sonríe (si vienes de morir, nadie celebra)
 const RES_=CONFIG.volver.reservas,RESV={}; // lo guardado que se ve en el alijo, por mueble
 const datoPremio=()=>datoPara()?.t||backpack.items[Object.keys(datoDe(ciclo.alijo).da)[0]].name; // lo que pide la gente o, si no falta nada, la primera cosa del dato
@@ -78,9 +78,9 @@ function hojaPinta(foto,cosa,premio,lugar,lejos,oscura=true,nota="",mia=null){
     c.fillStyle="rgba(214,204,170,.82)";c.save();c.translate(x+w/2,y+4);c.rotate(r-0.06);c.fillRect(-58,-19,116,38);c.restore();}; // con cinta
   papel(foto,44,40,560,330,-0.02,true);papel(cosa,640,52,336,300,0.035,false);
   if(oscura){c.save();c.translate(150,352);c.rotate(-0.05);c.fillStyle="#e8e2d2";c.fillRect(-122,-38,244,76);c.fillStyle="#8c2a1c";c.font="700 58px "+RAV.letra;c.textAlign="center";c.textBaseline="middle";c.fillText("De paso",0,2,216);c.restore();} // la misión sigue siendo lo primero
-  c.fillStyle=tinta;c.font="700 142px "+RAV.letra;c.textBaseline="alphabetic";c.fillText(premio,48,512,mia?W-470:nota?W-490:W-96);
-  c.font="700 80px "+RAV.letra;c.fillText(lugar+", a "+lejos,50,632,mia?W-470:W-300);c.font="600 50px "+RAV.letra;c.fillText("— Rubén",mia?330:W-270,mia?692:672,230);
-  c.strokeStyle=tinta;c.lineWidth=9;c.lineCap="round";c.beginPath();c.moveTo(50,544);c.quadraticCurveTo(W*0.4,532,mia?W-430:W-90,548);c.stroke();
+  c.fillStyle=tinta;c.font="700 132px "+RAV.letra;c.textBaseline="alphabetic";c.fillText(premio,48,488,mia?W-470:nota?W-490:W-96);
+  c.font="700 98px "+RAV.letra;c.fillText(lugar,50,598,mia||nota?W-490:W-96);c.fillStyle="#8c2a1c";c.fillText("a "+lejos,50,690,330);c.fillStyle=tinta;c.font="600 50px "+RAV.letra;c.fillText("— Rubén",mia?390:W-270,mia?684:672,210);
+  c.strokeStyle=tinta;c.lineWidth=9;c.lineCap="round";c.beginPath();c.moveTo(50,514);c.quadraticCurveTo(W*0.4,504,mia||nota?W-440:W-90,518);c.stroke();
   if(mia){ // la foto de lo tuyo, con el nombre a mano
     const k=Math.min(300/mia.width,168/mia.height),w=mia.width*k,h=mia.height*k;papel(mkCanvas(8,8),622,372,376,322,0.03,false);c.save();c.translate(810,533);c.rotate(0.03);c.drawImage(mia,-w/2,-h/2-2,w,h);c.fillStyle=tinta;c.textAlign="center";c.font="700 60px "+RAV.letra;c.fillText("Y para ti:",0,-96,340);c.font="700 66px "+RAV.letra;c.fillText(nota.slice(11),0,142,346);c.restore();
   }else if(nota){ // el papel pegado encima: en rojo si falta comida; si no, lo tuyo

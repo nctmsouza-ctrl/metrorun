@@ -137,6 +137,6 @@ function vecDibuja(o,h){
   const q=o.fase==="hace"&&!o.salta||o.luc!=null;vpoGesto(q?o:{...o,q:null});animarCuerpo(s,K,h,{ix:0,iz:0},s,false);vefTronco(o);
   if(q)vpoDespues(o,h);else vpoMira(o,h);
   if(o.id==="sonia"&&(o.lib>0||o.cha))chaSonia(o,h);
-  vefCara(o);
+  recibeLata(o);vefCara(o);
   K.player.updateMatrixWorld(true);
 }
