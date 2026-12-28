@@ -186,13 +186,15 @@ function cuerpoDesde(K,S,m,mi=m){
 function alzaAnda(s,hv,dt,K){
   const A=K.para;if(A||K.esc)ragLimpia(K);if(!A)return;
   if(s.inmovil||K.boca||s.flipT>0||s.sliding||!s.onGround&&(K.tumba?s.vy<-3&&A.u>0.3:A.u>0.3||s.vy>2)){K.para=null;if(s.flipT>0)K.ruM={no:true};if(!s.inmovil&&!K.boca)K.caeU=K.caeW=K.vira=0;return;} // se paró de un salto o rodando: la inercia lo lleva (personajes-inercia.js). Antes seguía tendido y las piernas se enterraban
-  A.u+=dt/ALZ_.dura*(A.v||1)/(A.ayu?LEV_.lento:1)*(K.tumba?1:A.atras?lerp(ALZ_.parteEspalda[0],1,suave((A.u-ALZ_.parteEspalda[1])/(ALZ_.parteEspalda[2]-ALZ_.parteEspalda[1]))):lerp(ALZ_.parte[0],1,suave(A.u/ALZ_.parte[1])))*(1+clamp(hv/4,0,1)+(s.aimT>0?1:0)); // si ya corre o apunta, se para más rápido
-  A.prisa=lerp(A.prisa??0,A.ayu||K.tumba?0:Math.max(s.aimT>0?1:0,suave((hv-1.5)/3)),1-Math.exp(-14*dt));A.va=A.ayu||K.tumba?0:suave((hv-1.5)/3); // prisa: apunta o corre · va: cuánto corre
+  A.u+=dt/ALZ_.dura*Math.min(ALZ_.prisa.tope,(A.v||1)*(1+clamp(hv/4,0,1)+(s.aimT>0?1:0)))/(A.ayu?LEV_.lento:1)*(K.tumba?1:A.atras?lerp(ALZ_.parteEspalda[0],1,suave((A.u-ALZ_.parteEspalda[1])/(ALZ_.parteEspalda[2]-ALZ_.parteEspalda[1]))):lerp(ALZ_.parte[0],1,suave(A.u/ALZ_.parte[1]))); // si ya corre o apunta, se para más rápido
+  A.prisa=lerp(A.prisa??0,A.ayu?0:Math.max(s.aimT>0?1:0,suave((hv-1.5)/3)),1-Math.exp(-14*dt));A.va=A.ayu?0:suave((hv-1.5)/3); // prisa: apunta o corre · va: cuánto corre
   if(A.u>=1){K.para=null;K.caeU=K.caeW=0;return;}
   K.caeU=1-A.u;K.caeW=1-suave(A.u);
 }
+// se para apuntando: deja los pies donde los tiene, uno adelante, y de ahí pasa a la guardia. Antes los juntaba como poste y recién después abría la postura
+const alzaFirme=(s,K)=>!!K.para&&!K.para.ayu&&s.aimT>0&&!(K.para.va>0.3)&&K.para.u>ALZ_.prisa.firme;
 function alzaPose(s,hv,K){
-  const P=ALZ_.prisa,T=K.para.ayu?ALZ_.ayuda.pose:ALZ_.pose,u=K.para.u,TJ=K.TJ;let i=0;while(i<T.length-2&&u>T[i+1][0])i++;const A=T[i],B=T[i+1],k=suave((u-A[0])/(B[0]-A[0])),w=(1-suave((u-0.76)/0.24))*(1-0.7*suave((hv-1.5)/3)*(K.para.ayu||K.tumba?1:suave((u-P.pasa[0])/(P.pasa[1]-P.pasa[0])))); // corriendo también junta los pies y se sienta antes de salir: si no, se levantaba arqueado como puente
+  const P=ALZ_.prisa,T=K.para.ayu?ALZ_.ayuda.pose:ALZ_.pose,u=K.para.u,TJ=K.TJ;let i=0;while(i<T.length-2&&u>T[i+1][0])i++;const A=T[i],B=T[i+1],k=suave((u-A[0])/(B[0]-A[0])),w=(1-suave((u-0.76)/0.24))*(1-0.7*suave((hv-1.5)/3)*(K.para.ayu?1:suave((u-P.pasa[0])/(P.pasa[1]-P.pasa[0])))); // corriendo también junta los pies y se sienta antes de salir: si no, se levantaba arqueado como puente
   K.paso.on=false;if(K.sigPaso)K.sigPaso.on=false;
   _alC.forEach((n,j)=>{let v=lerp(A[j+1],B[j+1],k);if(n==="tr"){v*=1-P.tronco*(K.para.va||0);TJ.hipsRX=lerp(TJ.hipsRX,0.3*v,w);TJ.spRX=lerp(TJ.spRX,0.35*v,w);TJ.chRX=lerp(TJ.chRX,0.35*v,w);}else TJ[n]=lerp(TJ[n],v,w);});
 }
@@ -261,7 +263,7 @@ function alzaCarga(K,W,m){
 }
 // la izquierda empuja sobre la rodilla de adelante mientras esa pierna lo levanta
 function alzaRodilla(K,u,suelo=0){ // suelo: cuánto se apoya todavía en el suelo. Apurado y de espaldas va directo del suelo a la rodilla; si no, el brazo pasaba volando sobre la cabeza
-  const R=ALZ_.rodilla,f=ALZ_.prisa.suelta*(K.para?.prisa||0),I=K.para?.atras&&!K.tumba?R.espalda:R.va,pr=K.para?.atras&&!K.tumba?(K.para.prisa||0)*(1-suelo)*suave((u-0.12)/0.08):0,k=Math.max(pr,suave((u-I[0])/(I[1]-I[0])))*(1-suave((u-R.va[2]-f)/(R.va[3]-R.va[2])));if(k<=0)return;
+  const R=ALZ_.rodilla,f=ALZ_.prisa.suelta*(K.para?.va||0),I=K.para?.atras&&!K.tumba?R.espalda:R.va,pr=K.para?.atras&&!K.tumba?(K.para.prisa||0)*(1-suelo)*suave((u-0.12)/0.08):0,k=Math.max(pr,suave((u-I[0])/(I[1]-I[0])))*(1-suave((u-R.va[2]-f)/(R.va[3]-R.va[2])));if(k<=0)return;
   const L=K.legR,a=L.th.getWorldPosition(_esV[0]),b=L.kn.getWorldPosition(_esV[1]),yaw=K.player.rotation.y,m=_esV[3].copy(b).sub(a).normalize(),n=_esV[2].set(-Math.sin(yaw),0.6,-Math.cos(yaw));n.addScaledVector(m,-n.dot(m)).normalize(); // m: a lo largo del muslo · n: hacia afuera de él
   const W=_esV[6].copy(b).addScaledVector(m,-R.sube*(K.alto||1)).addScaledVector(n,R.alto*(K.alto||1));
   tirAlcanza(K,-1,W,tirPlana(_esQ[4],m,-1),[0.9,0.1,-0.2],k);MANOS.pide(K,-1,"palma",k);
@@ -285,7 +287,7 @@ function alzaPone(s,K,dt){
   if(!A.ayu){const f=(K.player.position.y-cuerpoBajo(K))/(K.alto||1);K.hips.position.y+=f*(f>0?suave(u/0.05):suave(u/0.1))*sale;} // enterrado no queda ni un momento; de lo que flota baja de a poco
   if(!A.ayu)alzaPaso(K,A,u);
   // la mano izquierda al suelo: atrás si estaba de espaldas, adelante si estaba boca abajo
-  const fin=A.ayu?LEV_.da[0]-0.12:atras?ALZ_.espalda.suelta:0.5,m=suave(u/0.12)*(1-suave((u-fin)/0.16));const arma=suave(u/0.2)*sale;if(m<=0){if(!A.ayu)alzaArma(K,arma);if(A.ayu)levDa(K,A,dt);else alzaRodilla(K,u);alzaToma(K,suave((u-ALZ_.rodilla.va[2])/ALZ_.toma)*sale*(1-(A.ayu?.w||0)));tirFrena(K,dt*(1+(A.prisa||0)));alzaSaca(K,suave(u/0.1)*sale);alzaRecoge(s,K,A,dt);return;}
+  const fin=A.ayu?LEV_.da[0]-0.12:atras?ALZ_.espalda.suelta:0.5,m=suave(u/0.12)*(1-suave((u-fin)/0.16));const arma=suave(u/0.2)*sale;if(m<=0){if(!A.ayu)alzaArma(K,arma);if(A.ayu)levDa(K,A,dt);else alzaRodilla(K,u);alzaToma(K,suave((u-ALZ_.rodilla.va[2]+ALZ_.prisa.antes*Math.max(0,(A.prisa||0)-(A.va||0)))/ALZ_.toma)*sale*(1-(A.ayu?.w||0)));tirFrena(K,dt*(1+(A.prisa||0)));alzaSaca(K,suave(u/0.1)*sale);alzaRecoge(s,K,A,dt);return;}
   if(A.de===undefined)A.de=atras?ALZ_.mano[1]:ALZ_.mano[2];
   K.player.updateMatrixWorld(true);const h=K.hips.getWorldPosition(_esV[5]),fx=-Math.sin(yaw),fz=-Math.cos(yaw),W=_esV[6].set(h.x+fx*A.de+fz*ALZ_.mano[0],K.player.position.y+TIR_.muneca,h.z+fz*A.de-fx*ALZ_.mano[0]);
   if(atras&&!K.tumba){if(!A.W0&&u>0.1)A.W0=W.clone();if(A.W0)W.lerp(A.W0,1-(A.va||0));} // clavada: el cuerpo pasa sobre ella y no al revés
