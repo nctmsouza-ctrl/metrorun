@@ -129,7 +129,9 @@ const MND_MONTON={
   merca7:[0.8,0.45,[["caja",1],["cajita",20],["frasco",6],["papel",3],["bolsa",1]]],
   merca8:[0.8,0.45,[["caja",1],["pelota",3],["cubo",9],["cajita",4],["envase",3],["vaso",4]]],
   merca9:[0.75,0.45,[["caja",1],["frasco",12],["cajita",10],["papel",2],["vidrio",1]]],
-  merca10:[0.75,0.45,[["caja",1],["envase",15],["vaso",2],["cajita",5],["bolsa",1]]]
+  merca10:[0.75,0.45,[["caja",1],["envase",15],["vaso",2],["cajita",5],["bolsa",1]]],
+  // lugar que ocupan las cosas de utileria.js (utSuelta); no llevan montón
+  ut_bolsaph:[0.26,0.24,[]],ut_cartonph:[0.28,0.24,[]],ut_javaplas:[0.26,0.21,[]],ut_botiquin:[0.27,0.18,[]],ut_neumaticoph:[0.31,0.31,[]]
 };
 // malla de un montón, armada una vez: {p,n,u,c,i}
 function mndMonton(k){

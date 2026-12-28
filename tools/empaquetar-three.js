@@ -1,7 +1,7 @@
 // Arma vendor/three.min.js con el Three.js de node_modules: un solo archivo clásico que deja el global THREE.
 // Uso: npm run three   (después de cambiar la versión de three o tools/three/entrada.js)
 const esbuild = require('esbuild'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'node_modules/three/src');
+const ROOT = path.join(__dirname, '..'), SRC = fs.realpathSync(path.join(ROOT, 'node_modules/three/src')); // node_modules puede ser un enlace
 // Cambios al código de Three sin otra entrada posible. Si una versión nueva mueve estas líneas, falla aquí y no en silencio en el juego.
 const SOLO = '( material.isMeshStandardMaterial || material.isMeshLambertMaterial || material.isMeshPhongMaterial ) ? scene.environment : null';
 const PARCHES = {
@@ -28,12 +28,52 @@ const PARCHES = {
 						}
 
 						i = j - 1;
+						if ( cvN > 9 ) cvN = cvJunta( cvN );
 
 					}
 
 					renderObject( object, scene, camera, geometry, material, group );
 					cvN = 0;`, 1],
-    ['function renderObjects( renderList, scene, camera ) {', 'let cvN = 0;\n\t\tconst cvIni = new Int32Array( 4096 ), cvCta = new Int32Array( 4096 );\n\t\tfunction renderObjects( renderList, scene, camera ) {', 1],
+    ['function renderObjects( renderList, scene, camera ) {', `let cvN = 0;\n\t\tconst cvIni = new Int32Array( 4096 ), cvCta = new Int32Array( 4096 );
+		// en Windows cada trozo se paga como un dibujo: los que quedaron uno al lado del otro en el búfer se piden como uno solo. Son los mismos triángulos.
+		// Los 8 más cercanos siguen de adelante hacia atrás, porque tapan a los demás
+		function cvJunta( n ) {
+
+			for ( let a = 9; a < n; a ++ ) {
+
+				const s = cvIni[ a ], c = cvCta[ a ];
+				let b = a - 1;
+				for ( ; b >= 8 && cvIni[ b ] > s; b -- ) {
+
+					cvIni[ b + 1 ] = cvIni[ b ];
+					cvCta[ b + 1 ] = cvCta[ b ];
+
+				}
+
+				cvIni[ b + 1 ] = s;
+				cvCta[ b + 1 ] = c;
+
+			}
+
+			let k = 8;
+			for ( let a = 9; a < n; a ++ ) {
+
+				if ( cvIni[ a ] === cvIni[ k ] + cvCta[ k ] * 4 ) cvCta[ k ] += cvCta[ a ];
+				else {
+
+					k ++;
+					cvIni[ k ] = cvIni[ a ];
+					cvCta[ k ] = cvCta[ a ];
+
+				}
+
+			}
+
+			return k + 1;
+
+		}
+
+		function renderObjects( renderList, scene, camera ) {`, 1],
     ['if ( object.isBatchedMesh ) {\n\n\t\t\t\tif ( ! ext', 'if ( cvN > 1 ) {\n\n\t\t\t\trenderer.renderMultiDraw( cvIni, cvCta, cvN );\n\n\t\t\t} else if ( object.isBatchedMesh ) {\n\n\t\t\t\tif ( ! ext', 1],
     // lo transparente que se ve por los dos lados (vidrios) va en dos pasadas, atrás y adelante. Three buscaba el programa de cada una desde cero en cada cuadro; aquí se guardan los dos y se buscan de nuevo solo si algo cambió
     ...['BackSide', 'FrontSide'].map(k => [`material.side = ${k};\n\t\t\t\tmaterial.needsUpdate = true;\n\t\t\t\t_this.renderBufferDirect( camera, scene, geometry, material, object, group );`, `cvUnLado( ${k}, camera, scene, geometry, material, object, group );`, 1]),

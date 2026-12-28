@@ -50,7 +50,7 @@ function presoToca(s,K,dt){
   tirAlcanza(K,-1,C,q,[0.7,-0.5,0.3],w);MANOS.pide(K,-1,"rollo",w);
 }
 function presoAnda(s,dt,K,pos){
-  const P=presoDe(K),ag=s.agT||0,va=ag>0&&!s.inmovil&&s.trepa==null&&dt>0;
+  const P=presoDe(K),ag=s.agT||0,va=ag>0&&!s.inmovil&&s.trepa==null&&dt>0&&!montaEn(K);
   if(va&&ag>PRE_.bota.desde&&ag>P.ag+0.1){P.bt=0;const G=K.golpe;P.de=G&&G.t<0.3&&G.fx>0.35?1:0;K.para=null;K.tumba=false;}
   P.ag=ag;
   if(K.tumba&&!K.para)K.tumba=false;

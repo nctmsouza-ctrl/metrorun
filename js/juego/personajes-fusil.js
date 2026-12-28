@@ -24,23 +24,25 @@ function fusilCuelga(s,K,dt){
   _fuC.set(0,0,-FUS_.baja*F.b).applyQuaternion(u.q).applyQuaternion(_fuR);_fuP.add(_fuC);
   q.g.quaternion.copy(_fuR).multiply(u.q);q.g.position.copy(u.p).applyQuaternion(_fuR).add(_fuP);
   if(H){H.position.copy(_fuP);H.quaternion.copy(_fuR);}
-  if(K.caeW>0||K.para||K.preso&&K.preso.bt>=0)armasPiso(K,false,dt);else{K.fuPiso=0;K.fuAnt=null;}
+  if(K.caeW>0||K.para||K.preso&&K.preso.bt>=0)armasPiso(K,false,dt);else{K.fuPiso=K.fuArr=0;K.fuAnt=K.fuR=null;}
 }
-/* en el suelo, las armas colgadas topan con él. De espaldas, la larga no queda aplastada bajo el cuerpo ni enterrada: se corre a su derecha y descansa de lado; al ponerse de boca vuelve a la espalda.
+/* en el suelo, las armas colgadas topan con él. Sin fuerzas (rag) la larga se resbala siempre a su costado, no queda en equilibrio sobre la espalda (piso.cae: s en que empieza y que tarda). De espaldas no queda aplastada bajo el cuerpo ni enterrada: se corre a su derecha y descansa de lado; arrastrándose la trae de la correa, por el suelo, y solo vuelve a la espalda al pararse.
    La correa va con ella (K.fusilH). Va con el cuerpo ya puesto */
 const _fuW=new THREE.Vector3(),_fuB=new THREE.Vector3(),_fuL=new THREE.Vector3(),_fuV=new THREE.Vector3(),_fuT=new THREE.Quaternion(),_fuG=new THREE.Quaternion(),_fuM=new THREE.Matrix4();
 function armasPiso(K,rag,dt){
   const y0=K.caeW>0?K.caeY:K.player.position.y,t=K.colgadas?.cuerpo,q=K.colgadas?.principal,ut=t&&t.g.visible&&accLugar(K,t.id),u=q&&q.g.visible&&accLugar(K,q.id);
-  if(ut&&!ut.o){if(rag){t.g.position.copy(ut.p);t.g.quaternion.copy(ut.q);}fierroPiso(K,t.g,fierroLargo(t.id),y0);}
+  if(ut&&!ut.o){const yace=rag||K.tirado&&K.caeW>0;if(yace){t.g.position.copy(ut.p);t.g.quaternion.copy(ut.q);}fierroPiso(K,t.g,fierroLargo(t.id),y0,rag&&K.rag?suave((K.rag.t-0.3)/FIE_.pesa):K.boca?0:K.caeW);}
   if(!u||u.o||u.h!=="chest")return;
   const b=_fuA[q.id]||(_fuA[q.id]=new THREE.Box3().setFromObject(ARMAS3D.malla(q.id))),C=K.chest,P=C.getWorldPosition(_fuC),Q=C.getWorldQuaternion(_fuQ),e=K.alto||1;
-  const va=suave((-_fuB.set(0,0,1).applyQuaternion(Q).y-FUS_.piso.vuelve)/0.4)*(1-suave((P.y-y0-0.4)/0.25)),k0=K.fuPiso=(K.fuPiso||0)+clamp(va-(K.fuPiso||0),-dt/FUS_.piso.pasa,dt/FUS_.piso.pasa),w=suave(k0),m=(b.min.z+b.max.z)/2*e;
+  const boca=suave((-_fuB.set(0,0,1).applyQuaternion(Q).y-FUS_.piso.vuelve)/0.4)*(1-suave((P.y-y0-0.4)/0.25)),va=Math.max(boca,rag&&K.rag?suave((K.rag.t-FUS_.piso.cae[0])/FUS_.piso.cae[1]):K.tirado&&!K.boca?1:0),k0=K.fuPiso=(K.fuPiso||0)+clamp(va-(K.fuPiso||0),-dt/(K.para&&K.fuArr>0?FUS_.piso.sube:FUS_.piso.pasa),dt/FUS_.piso.pasa),w=suave(k0),m=(b.min.z+b.max.z)/2*e;
   const L=_fuG.copy(Q).multiply(q.g.quaternion),c=_fuW.set(0,0,m/e).applyQuaternion(q.g.quaternion).add(q.g.position);C.localToWorld(c); // centro y giro en el mundo
   if(w>0){ // al lado, a lo largo del cuerpo y con la mira hacia afuera
-    const a=_fuL.set(0,1,0).applyQuaternion(Q).setY(0).normalize(),r=_fuV.set(-a.z,0,a.x);if(_fuB.set(1,0,0).applyQuaternion(Q).dot(r)<0)r.negate();
-    c.lerp(_fuB.copy(P).addScaledVector(r,FUS_.piso.lado*e).addScaledVector(a,FUS_.piso.baja*e).setY(y0+FUS_.piso.alto),w);
+    const a=_fuL.set(0,1,0).applyQuaternion(Q).setY(0).normalize(),r=_fuV.set(-a.z,0,a.x);const R=K.fuR;if((R?R.x*r.x+R.z*r.z:_fuB.set(1,0,0).applyQuaternion(Q).dot(r))<0)r.negate();(R||(K.fuR=new THREE.Vector3())).copy(r); // no cambia de lado aunque el cuerpo se dé vuelta
+    const z0=K.fuArr=(K.fuArr||0)+clamp((!rag&&K.tirado&&!K.ayuda&&!K.boca?1:0)-(K.fuArr||0),-dt/0.6,dt/0.6),h=suave(z0),T=FUS_.piso.rastra; // arrastrándose, viene atrás, de la correa
+    c.lerp(_fuB.copy(P).addScaledVector(r,lerp(FUS_.piso.lado,T[0],h)*e).addScaledVector(a,lerp(FUS_.piso.baja,T[1],h)*e).setY(y0+FUS_.piso.alto),w);
     const z=_fuB.copy(a).addScaledVector(r,-0.12).normalize(),x=_fuP.crossVectors(r,z);L.slerp(_fuT.setFromRotationMatrix(_fuM.makeBasis(x,r,z)),w);
   }
+  else{K.fuR=null;K.fuArr=0;}
   // entre estar en la espalda y al lado las dos posturas pueden quedar opuestas: nunca gira ni se corre más rápido de lo que se vería natural
   {const qi=_fuT.copy(Q).invert().multiply(L),ci=C.worldToLocal(_fuB.copy(c)),A=K.fuAnt;
     if(A&&A.id===q.id){const g=A.q.angleTo(qi),t=FUS_.piso.giro*dt,d=A.c.distanceTo(ci),v=FUS_.piso.rapidez*dt;if(g>t)qi.copy(_fuR.copy(A.q).slerp(qi,t/g));if(d>v)ci.lerpVectors(A.c,_fuV.copy(ci),v/d);A.q.copy(qi);A.c.copy(ci);}

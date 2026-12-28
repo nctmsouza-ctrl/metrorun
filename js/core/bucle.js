@@ -60,7 +60,7 @@ escenas=createSceneManager({
     dueloVista(dt);
     if(typeof skyDome!=="undefined")skyDome.update(dt);
     updArq(dt);
-    arbolesPaso(dt);pastoPaso();fachadasPaso(dt);repetidosPaso(dt);
+    arbolesPaso(dt);pastoPaso();fachadasPaso(dt);utileriaPaso(dt);repetidosPaso(dt);
     updShadow(st.x,st.z);
   },
   onSave:saveSession
@@ -87,7 +87,7 @@ window.__cv={
 let pendSalto=false,pendDesliza=false;
 // las partes de cada cuadro, en orden: si una se cae queda anotada y las demás siguen (js/core/fallas.js)
 const CUADRO_MUNDO=[["updCiclo",dt=>updCiclo(dt)],["updAvanzadas",dt=>updAvanzadas(dt)],["updEstanque",(dt,inp)=>updEstanque(dt,inp)],["updConductor",dt=>updConductor(dt)],["updLinea",dt=>updLinea(dt)],["updFiltro",dt=>updFiltro(dt)],["updSenal",dt=>updSenal(dt)],["updCaceria",dt=>updCaceria(dt)],["updRescates",dt=>updRescates(dt)],["updZonasPM",dt=>updZonasPM(dt)],["updVecinos",dt=>updVecinos(dt)],["updPend",dt=>updPend(dt)],["updEnc",dt=>updEnc(dt)],["updSalida",dt=>updSalida(dt)],["updMinijuego",dt=>updMinijuego(dt)],["updMisionesRed",()=>updMisionesRed()],["updHab",dt=>updHab(dt)],["updComunidades",dt=>updComunidades(dt)],["updDialogos",dt=>updDialogos(dt)],["updCalle",dt=>updCalle(dt)],["inventario.cuadro",dt=>inventario.cuadro(dt)]];
-const CUADRO_VISTA=[["animate",(dt,inp)=>animate(dt,inp)],["updOtros",dt=>updOtros(dt)],["senDespues",()=>senDespues()],["ctnDespues",dt=>ctnDespues(dt)],["updCamera",(dt,inp)=>updCamera(dt,inp)],["updRescEscena",(dt,inp)=>updRescEscena(dt,inp)],["updIntro",dt=>updIntro(dt)],["updOficio",dt=>updOficio(dt)],["VESTIDOR.upd",dt=>VESTIDOR.upd(dt)],["updTablero",dt=>updTablero(dt)],["updAhora",dt=>updAhora(dt)],["updLinterna",()=>updLinterna()],["updParts",dt=>updParts(dt*(INT.lento||1))],["updAmbient",dt=>updAmbient(dt)],["updAudio",dt=>{if(typeof updAudio==="function")updAudio(dt);}],["escenas.update",dt=>escenas.update(dt)],["updPopups",dt=>updPopups(dt)],["hud",dt=>hud(dt)],["updPuertas",dt=>updPuertas(dt)],["pesDibuja",()=>pesDibuja()],["clavado",dt=>CLAVO.anda(dt)],["ctnVuelve",()=>ctnVuelve()],["polDibuja",dt=>polDibuja(dt)]];
+const CUADRO_VISTA=[["montaCuadro",dt=>montaCuadro(dt)],["animate",(dt,inp)=>animate(dt,inp)],["updOtros",dt=>updOtros(dt)],["senDespues",()=>senDespues()],["ctnDespues",dt=>ctnDespues(dt)],["updCamera",(dt,inp)=>updCamera(dt,inp)],["updRescEscena",(dt,inp)=>updRescEscena(dt,inp)],["updIntro",dt=>updIntro(dt)],["updOficio",dt=>updOficio(dt)],["VESTIDOR.upd",dt=>VESTIDOR.upd(dt)],["updTablero",dt=>updTablero(dt)],["updAhora",dt=>updAhora(dt)],["updLinterna",()=>updLinterna()],["updParts",dt=>updParts(dt*(INT.lento||1))],["updAmbient",dt=>updAmbient(dt)],["updAudio",dt=>{if(typeof updAudio==="function")updAudio(dt);}],["escenas.update",dt=>escenas.update(dt)],["updPopups",dt=>updPopups(dt)],["hud",dt=>hud(dt)],["updPuertas",dt=>updPuertas(dt)],["pesDibuja",()=>pesDibuja()],["clavado",dt=>CLAVO.anda(dt)],["ctnVuelve",()=>ctnVuelve()],["polDibuja",dt=>polDibuja(dt)]];
 function frame(now){
   requestAnimationFrame(frame);prepPaso();
   // el navegador puede marcar el primer cuadro con una hora anterior a "last": sin el máximo, dt sale negativo y la animación explota
@@ -96,6 +96,7 @@ function frame(now){
   if(PUERTA.entra)for(const k in inp)if(k!=="panelPressed")inp[k]=typeof inp[k]==="number"?0:false; // todavía en negro: nadie camina ni dispara a ciegas
   if(!started&&!enRed&&vistaPrevia.mundoDescansa()){vistaPrevia.cuadro(dt);return;} // el menú tapa el juego: nada de simular ni dibujar lo que no se ve
   cuida("minijuegoEntrada",minijuegoEntrada,inp);cuida("dlgEntrada",dlgEntrada,inp,dt);cuida("introEntrada",introEntrada,inp,dt);
+  if(AR.pasoE)cuida("golpePaso",golpePaso,inp);
   if(started&&inp.panelPressed){togglePanel();}
   if(started&&$("invita").hidden&&inp.mapPressed&&!panel.classList.contains("on")){toggleBigMap();}
   if(started&&!paused&&inp.usePressed){cuida("usar",doUse);}
