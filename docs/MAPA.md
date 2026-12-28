@@ -1910,9 +1910,9 @@ _un letrero de estación de la Línea 5_
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conRugen:124` `conSuceso:128` `conPaga:151` `conCuerpo:159` `conPon:163` `conGente:169` `conBoca:189` `updConductor:201` `conTren:229`
 
-## js/juego/zonas-vista.js — 8 KB, 111 líneas
+## js/juego/zonas-vista.js — 9 KB, 112 líneas
 _lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta que toque. El farol que lo señala,_
-`ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:22` `zonaDuerme:38` `zonaSuceso:43` `zonaEntrega:65` `zonaLinea:67` `zonaLineas:72` `zonaFaltan:82` `zonaMapa:86` `updZonasPM:94`
+`ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:23` `zonaDuerme:39` `zonaSuceso:44` `zonaEntrega:66` `zonaLinea:68` `zonaLineas:73` `zonaFaltan:83` `zonaMapa:87` `updZonasPM:95`
 
 ## js/juego/piezas-vista.js — 7 KB, 80 líneas
 _instalada: sola, sobre su mesita o colgada del techo_
@@ -1962,9 +1962,13 @@ _sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso_
 _frazada tirada: w por l, con pliegues que corren hacia un lado y orillas que no son rectas. alto(u, v): cuánto_
 `euFrazada:12` `euMamadera:22` `euLavatorio:31` `euCuna:38` `euTaller:57`
 
-## js/juego/zonas-cosas.js — 11 KB, 99 líneas
+## js/juego/zonas-cosas.js — 11 KB, 100 líneas
 _antena de techo sobre un trípode, con su barra para girarla. Devuelve lo que gira_
 `ZCO:6` `zcAntena:9` `zcCable:27` `zcBomba:29` `zcMesa:51` `ZC_ARCO:58` `zcManometro:60` `ZC_HACE:76` `zcInstalar:77` `updCosasZona:81`
+
+## js/juego/zonas-vivas.js — 11 KB, 92 líneas
+_a qué z está el frente de un mueble en ese punto; si no hay nada ahí, z0_
+`zvFrente:6` `ZV_CAJA:10` `zvCaja:11` `zvCajaVa:44` `zvGenerador:56` `zvGeneradorVa:57` `zvFrio:62` `zvGrados:68` `zvTablero:74` `zvTableroVa:82` `ZV_HACE:83` `zvPon:85` `updVivas:87`
 
 ## js/juego/encargos-vista.js — 15 KB, 153 líneas
 _lo que llega del servidor_
@@ -1978,9 +1982,9 @@ _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
 `RAV:5` `rubenFarol:9` `rubenCarton:26` `rachaSigue:39` `rachaCartel:44` `updCartel:50` `rachaEscribe:56` `rachaBajaArma:83` `rachaToma:86` `rachaAlto:96` `BAUL:98` `baulParte:99` `rachaInstalar:114` `rachaVe:140` `rachaTiza:142` `MURO:146` `rachaMuro:147` `rachaRaya:158` `rachaTapa:174` `updRacha:180`
 
-## js/juego/farol-mision-vista.js — 4 KB, 43 líneas
+## js/juego/farol-mision-vista.js — 4 KB, 44 líneas
 _los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no es el del mueble}_
-`FMV:5` `farolPuntos:7` `farolSitio:22` `farolPrende:29` `updFarolMision:31`
+`FMV:5` `farolPuntos:7` `farolSitio:22` `farolPrende:30` `updFarolMision:32`
 
 ## js/juego/recibe-vista.js — 12 KB, 115 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe. ya: con el alijo abierto, que tapa la vista_

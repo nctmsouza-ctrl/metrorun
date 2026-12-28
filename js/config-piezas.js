@@ -24,7 +24,7 @@ CONFIG.piezas={
       {nombre:"FERRETERÍA DEL NORPONIENTE",en:"la ferretería del norponiente",puerta:[-153.6,-158.6,"Es la cortina abierta, donde dice PINTURA."],x:-155.3,y:0.15,z:-154.6,giro:1.57,ola:5,sale:[[-138.8,-159.4],[-146.8,-167.4],[-170,-159.4]]},
       {nombre:"FERRETERÍA DEL SURPONIENTE",en:"la ferretería del surponiente",puerta:[-83.1,65.2,"Es el galpón con la cortina a medio subir y tarros de pintura en la entrada."],x:-83.1,y:0.15,z:64.7,giro:0,ola:5,sale:[[-77.9,80.8],[-102.7,66.4],[-89.1,52]]}]},
     miras:{nombre:"CAJA DE MIRAS",la:"la caja de miras",prop:"miras",kg:18,vel:0.78,asa:[0.29,0.17],baja:0,puesta:[55.95,-5.95,-43.39,Math.PI],lugares:[
-      {nombre:"JUZGADO",en:"el juzgado",puerta:[390,-172.3,"Es la casona de techo rojo, con reja al frente."],x:370.95,y:0.2,z:-179.75,giro:3.14,ola:0}]},
+      {nombre:"JUZGADO",en:"el juzgado",puerta:[390,-172.3,"Es la casona de techo rojo, con reja al frente."],x:370.95,y:0.2,z:-179.05,giro:3.14,sobre:0.11,an:0.62,ola:0,ahi:"La caja quedó abierta. Saquen la caja de miras"}]},
     // enfermería
     lampara:{nombre:"LÁMPARA DE PABELLÓN",la:"la lámpara de pabellón",prop:"quirofano",kg:22,vel:0.74,asa:[0.31,0.12],baja:0.05,cuelga:0.8,puesta:[52.4,-4.9,-65.2,0],lugares:[
       {nombre:"CLÍNICA DE 5 DE ABRIL",en:"la clínica de 5 de Abril",puerta:[96,28,"Es la puerta bajo el letrero rojo que dice SALUD."],x:91,y:0.2,z:41.2,giro:0,ola:4,sale:[[96.6,27.3],[85.4,27.3],[107.8,27.3]]},
@@ -80,7 +80,7 @@ taller:[
     pide:"Para miras y silenciadores hay que medir fino. Necesito un torno chico: o está embargado en el banco, o en una de las ferreterías del poniente. Y en el juzgado guardan una caja con miras. Yo no dije nada.",
     pasos:[
       {t:"trae",pieza:"torno",dice:"¡Un torno! Mi tío vendió el suyo para operarse. No me lo golpeen.",nada:"Ahí no era. Lean el papel: el torno quedó en ",puesta:"Quedó nivelado. Falta la caja del juzgado: hay que cortarla, y el corte se escucha en todo Maipú."},
-      {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",puerta:[390,-172.3,"Es la casona de techo rojo, con reja al frente."],como:"Mantengan E para cortar la caja de evidencias. Si vienen Pesadillas, suelten y escóndanse.",prop:"cajafuerte",queda:true,x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:38,modo:"mano",mide:["Corte",0,100," %"],calla:true,hace:"CORTAR LA CAJA",n:6,sale:[[391.4,-170.6],[391,-163],[405,-181.8]],
+      {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",puerta:[390,-172.3,"Es la casona de techo rojo, con reja al frente."],como:"Mantengan E para cortar la caja de evidencias. Si vienen Pesadillas, suelten y escóndanse.",prop:"cajaevidencias",queda:true,x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:38,modo:"mano",mide:["Corte",0,100," %"],calla:true,hace:"CORTAR LA CAJA",n:6,sale:[[391.4,-170.6],[391,-163],[405,-181.8]],
         dice:"Corten de a poco. Mientras suena el disco vienen; si lo sueltan y se esconden, se les olvida.",listo:"¡Se abrió! Saquen la caja de las miras y vuelvan calladitos."},
       {t:"trae",pieza:"miras",dice:"Eso es vidrio del bueno. Si suena a roto, no quiero saber."}],
     fin:"Mi tío lloraría si viera esto. Pásenme sus fierros y les pongo mira.",da:{polvora:8,vest:1}}

@@ -13,13 +13,14 @@ function farolPuntos(){
     else if(q.modo==="letras"){const M=q.muebles,m=M[M.length>>1];pon(q.id,m,{an:M.length*0.32});}
     else if(q.modo==="derrama"&&p.k.e===0)pon(q.id,q.deja);}
   const z=ZONV.p,s=zonaPasoDe(z);
-  if(s?.t==="aguanta")s.modo==="fusible"&&z.q?.f?pon(z.m+z.paso+"t",s.tablero):pon(z.m+z.paso,s); // sin luz, el farol pasa al tablero: está en otra sala
+  if(s?.t==="aguanta"){const f=s.modo==="fusible"&&z.q;if(f&&(f.f||f.n))pon(z.m+z.paso+"t",s.tablero);if(!f?.f)pon(z.m+z.paso,s);} // sin luz, el farol pasa al tablero, que está en otra sala; ya arreglado, quedan los dos
   else if(s?.t==="junta")s.que.forEach(q=>!z.h[q.id]&&pon(z.m+q.id,q));
   else if(s&&z.z&&z.z.e===0&&pzDe(z)){const D=PZA_.lista[z.z.id];D.lugares.forEach((q,i)=>(!z.z.v||i===z.z.l)&&pon(z.z.id+i,{...q,prop:D.prop}));}
   return L;
 }
 // en el suelo delante del mueble, a un lado: primero a la izquierda, que a la derecha lo tapa el arma. null si no cabe
 function farolSitio(s){
+  if(s.prop==="cajaevidencias")s={...s,an:0.62}; // la puerta se abre hacia la izquierda
   const B=hasModel("prop_"+s.prop)?muebleGLB("prop_"+s.prop)[0]:null;if(B&&!B.boundingBox)B.computeBoundingBox();
   const b=B?.boundingBox,a=s.an||(b?Math.max(-b.min.x,b.max.x):0.35),f=b?b.max.z:0.25,co=Math.cos(s.giro),se=Math.sin(s.giro),X=([x,z])=>[s.x+x*co+z*se,s.z-x*se+z*co];
   const cabe=([x,z])=>!qBoxes(x-0.14,x+0.14,z-0.14,z+0.14).some(b=>b.x0<x+0.14&&b.x1>x-0.14&&b.z0<z+0.14&&b.z1>z-0.14&&b.y1>s.y+0.05&&b.y0<s.y+0.5)&&Math.abs(groundYAt(x,z,s.y+0.3)-s.y)<0.12;
