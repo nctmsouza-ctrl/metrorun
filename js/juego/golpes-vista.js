@@ -84,6 +84,7 @@ const GOLPE=(function(){
       if(perd>1&&!V.piel)perdigona(m.her,V.geo,perd);
       if(filo&&!V.piel){_I.copy(K.B[RES.i].matrixWorld).invert();_d.copy(_c).addScaledVector(_q.copy(RES.w).sub(camera.position).normalize(),-_c.dot(_q)).normalize().transformDirection(_I);const L=0.05+0.035*F; // el filo deja un tajo, no un hoyo: la herida se alarga por donde pasó
         for(const k of [-1,1])hiere(m.her,GOLPE_N,_p.copy(RES.r).addScaledVector(_d,k*L/RES.k),(0.04+0.028*F)/RES.k,0.15);}
+      if(F>S.mana.desde)mana(e,m,null,F*S.mana.pes,K);
       dobla(e,m,K,RES.i,F*(e.grande?S.grande[e.pes.k]??0.3:1)*(gx!==undefined?S.fierro*(S.pesaFierro[GOLPE.arma]??1):1),w,t,gx!==undefined||F>1.4,gx===undefined);
       if(e.jx==="horapunta"&&typeof GENTE!=="undefined"){GENTE.susto={x:RES.w.x,y:RES.w.y,z:RES.w.z,t,k:Math.min(1,F/1.6)};GOLMOT.raices(m,RES.w,F);} // los que lleva pegados lo sienten (pesadillas-gente.js)
       m.golAn={b:K.B[RES.i],r:K.B[RES.i].worldToLocal(RES.w.clone()),q:S.sale[e.pes.k]};if(e.pes.k==="camilla")GOLMOT.catre(m,V.nom[RES.i],F);m.ult={t,i:RES.i,dmg,cab,filo,d:_c.clone()};if(!V.piel){const q=/([LCR])$/.exec(V.nom[RES.i]);m.cara={t:0,k:Math.min(1,0.45+0.4*F)*(e.pes.acc==="anda"?1:S.cara.enAtaque),l:e.pes.k==="apretados"&&q?q[1]:""};}vivo(e,m,K,RES.i,w,dmg,filo);
@@ -106,9 +107,9 @@ const GOLPE=(function(){
     return RES.w;
   }
   // la herida de un jefe sigue botando sangre un rato, desde donde está ese pedazo de cuerpo ahora
-  function mana(e,m,M,F){
-    let c=chorros.find(c=>c.e===e&&c.i===RES.i&&c.r.distanceTo(RES.r)*RES.k<0.5);if(!c){if(chorros.filter(c=>c.e===e).length>=3)return;chorros.push(c={e,M,i:RES.i,r:RES.r.clone(),t:0,n:0,d:_c.clone(),k:1});}
-    c.t=Math.min(S.mana.tope,c.t+S.mana.dura*F);c.k=clamp(e.h/5.5,0.8,1.7);
+  function mana(e,m,M,F,K){ // K: la de una pesadilla, que no va con la malla de los jefes
+    let c=chorros.find(c=>c.e===e&&c.i===RES.i&&c.r.distanceTo(RES.r)*RES.k<0.5);if(!c){if(chorros.filter(c=>c.e===e).length>=3)return;chorros.push(c={e,M,mat:K&&matPes(K),i:RES.i,r:RES.r.clone(),t:0,n:0,d:_c.clone(),k:1});}
+    c.t=Math.min(S.mana.tope,c.t+S.mana.dura*F);c.k=K&&e.jx!=="horapunta"?0.75:clamp(e.h/5.5,0.8,1.7);
   }
   function jefeHiere(m,piel,R,r){const U=piel.U.jGol.value;if(piel.golDe!==m){piel.golDe=m;for(const v of U)v.w=0;}const H=new Float32Array(GOLPE_NJ*4);U.forEach((v,i)=>v.toArray(H,i*4));hiere(H,GOLPE_NJ,R.r,r,r*1.7);U.forEach((v,i)=>v.fromArray(H,i*4));}
 
@@ -339,7 +340,7 @@ const GOLPE=(function(){
     for(let i=trozos.length-1;i>=0;i--){const c=trozos[i];c.t+=dt;
       if(!c.quieto){if((c.pT=(c.pT||0)-dt)<=0){c.pT=0.08;c.piso=pesSueloDe(c.A.x,Math.max(c.A.y,c.B.y),c.A.z);}c.ac=Math.min((c.ac||0)+dt,3/60);let m=1;while(c.ac>=1/60){c.ac-=1/60;m=trozoPaso(c);}trozoHuesos(c);if(c.t>4||c.t>0.8&&m<0.0015)c.quieto=1;}
       else if(c.t>S.dura){c.hunde=(c.t-S.dura)*0.12;trozoHuesos(c);if(c.t>S.dura+2)trozos.splice(i,1);}}
-    for(let i=chorros.length-1;i>=0;i--){const c=chorros[i];c.t-=dt;if(c.e){if((c.n-=dt)<=0){c.n=0.05+0.12*Math.random();if(!c.M.parent||c.e.hp<=0||!matJefe(c.M)(c.i))c.t=0;else{_p.copy(c.r).applyMatrix4(_M);const l=0.5+0.5*Math.sin(c.t*9);SANGRE.chorrea(_p.x,_p.y,_p.z,-c.d.x*(0.5+l),-c.d.z*(0.5+l),c.k);}}}else if((c.n-=dt)<=0){c.n=0.16;const P=c.c&&c.c.P;if(P)_p.set(P[c.r*3],P[c.r*3+1],P[c.r*3+2]);else _p.setFromMatrixPosition(c.K.B[c.r].matrixWorld);SANGRE.salpica(_p.x,_p.y,_p.z,c.d.x*0.5+Math.random()-0.5,1,c.d.z*0.5+Math.random()-0.5,0.5*Math.max(0.3,c.t/1.6),CONFIG.sangre.oscura);}if(c.t<=0)chorros.splice(i,1);}
+    for(let i=chorros.length-1;i>=0;i--){const c=chorros[i];c.t-=dt;if(c.e){if((c.n-=dt)<=0){c.n=0.05+0.12*Math.random();if(c.M&&!c.M.parent||c.e.hp<=0||!(c.mat||matJefe(c.M))(c.i))c.t=0;else{_p.copy(c.r).applyMatrix4(_M);const l=0.5+0.5*Math.sin(c.t*9);SANGRE.chorrea(_p.x,_p.y,_p.z,-c.d.x*(0.5+l),-c.d.z*(0.5+l),c.k);}}}else if((c.n-=dt)<=0){c.n=0.16;const P=c.c&&c.c.P;if(P)_p.set(P[c.r*3],P[c.r*3+1],P[c.r*3+2]);else _p.setFromMatrixPosition(c.K.B[c.r].matrixWorld);SANGRE.salpica(_p.x,_p.y,_p.z,c.d.x*0.5+Math.random()-0.5,1,c.d.z*0.5+Math.random()-0.5,0.5*Math.max(0.3,c.t/1.6),CONFIG.sangre.oscura);}if(c.t<=0)chorros.splice(i,1);}
     // malheridas: van dejando gotas en el suelo
     if((gotea-=dt)<=0){gotea=0.35;const L=enemies.filter(e=>e.pes&&e.zm.her&&!e.grande&&e.hp>0&&e.hp<e.max*0.55&&e.g.visible&&e.zm.va>0.3&&Math.hypot(e.x-camera.position.x,e.z-camera.position.z)<28);if(L.length){const e=L[Math.random()*L.length|0];SANGRE.gotea(e.x+(Math.random()-0.5)*0.4,e.y+(e.air||0)+0.3,e.z+(Math.random()-0.5)*0.4,0.1+Math.random()*0.16,CONFIG.sangre.oscura);}}
     if(hay){hay=0;for(let i=0;i<NP;i++){const b=PZ[i];if(!(b.t>0))continue;b.t-=dt;hay=1;
