@@ -6,7 +6,6 @@ const ZMV={mano:null,g:{},t:0,radio:0,frio:false,el:document.createElement("div"
 ZMV.el.id="zonaModo";ZMV.el.className="votoSala";ZMV.el.hidden=true;ZMV.el.innerHTML="<h3></h3><div><i></i></div><p><b></b><span></span></p><small></small>";stage.append(ZMV.el);
 const [zmTit,zmBarra,zmQue,zmVa,zmNota]=["h3","i","b","span","small"].map(q=>ZMV.el.querySelector(q));
 const zmFrase=t=>t[0]+t.slice(1).toLowerCase(); // los nombres van en mayúsculas en el mapa; en el cuadro, como los demás títulos
-const zmCero=(k,n)=>"●".repeat(k)+"○".repeat(Math.max(0,n-k));
 function zmInstalar(){ // una vez, después de piezasInstalar
   for(const z in ZON_.misiones)ZON_.misiones[z].forEach((M,i)=>M.pasos.forEach((s,n)=>{
     if(!s.modo)return;
@@ -24,25 +23,19 @@ function zmSuceso(e){
   const s=zonaPasoDe(ZONV.p),D=e.t==="corte"&&s?.tablero||s||st;if(q[0]==="fuga")audEn(D,45,v=>_noiseBurst(0.9,2600,"highpass",0.8,0.12*v,900));else if(q[0]==="radio")sfx("radio");else sfxEn(q[0],D,45);
   if(q[2]||e.mio)toast(q[1],q[2]||"#83ffd7",true);return true;
 }
-// qué dice el panel: [qué se mide, cómo va, qué hacer]
-function zmTexto(p,s){
-  const q=p.q;
-  if(s.modo==="mano")return[s.calla?"Ruido":"Bomba",q.u?s.calla?"Se oye en toda la cuadra":"Subiendo":s.calla?"En silencio":"Se está devolviendo",q.u?s.calla?"El ruido las llama. Suelta E para parar":"No sueltes E":"Mantén E para seguir"];
-  if(s.modo==="presion"){const n=Math.min(10,Math.floor(q.v*10));return["Presión",zmCero(n,10),q.v>=ZMO_.presion.bota?q.v>0.82?"¡Bota la presión ya, con E!":"Bota la presión con E":"Espera a que suba para botarla con E"];}
-  if(s.modo==="fusible")return["Luz",q.f?"Cortada: se está entibiando":"Enfriando",q.f?"Sube el automático en el tablero de luz":"No te alejes hasta que enfríe"];
-  const n=ZMO_.gira.rumbos/2;return["Señal",zmCero(q.s,n),q.s===n?"Se oye limpio. No la toques y cuídala":"Gira la antena con E, de a poco"];
-}
+// ¿no queda nadie al lado de lo que se defiende? Entonces se va a apagar, y el panel lo dice aunque uno ya esté lejos
+const zmSolo=s=>![st,...(typeof otros==="undefined"?[]:[...otros.values()].map(o=>o.pos))].some(q=>q&&Math.hypot(q.x-s.x,q.z-s.z)<s.r);
 // un cuadro (lo llama updZonasPM)
 function updModos(dt,t){
-  const p=ZONV.p,s=zonaPasoDe(p),va=!!(s&&s.modo&&p.on&&p.q),M=ZMV.mano;
+  const p=ZONV.p,s=zonaPasoDe(p),va=!!(s&&s.t==="aguanta"&&p.on&&(!s.modo||p.q)),M=ZMV.mano;
   // mantener la tecla: al soltarla, o al alejarse, se avisa
   if(M&&(paused||useCur!==M||!(keys.KeyE||gpPrev[12]))){ZMV.mano=null;zonaHace("suelta");}
   for(const k in ZMV.g){const o=ZMV.g[k],mia=!!s&&k===p.m+":"+p.paso;o.g.visible=mia;if(mia)o.luz.visible=va&&p.q.f&&t%0.4<0.2;}
   updCosasZona(dt,p);
-  const cerca=va&&!st.pm&&!red.duelo&&Math.hypot(st.x-s.x,st.z-s.z)<s.r+6,z=p.z,D=z&&PZA_.lista[z.id],frio=!!(D&&D.fria&&z.e)&&!st.pm;
+  const solo=va&&zmSolo(s),cerca=va&&!st.pm&&!red.duelo&&(solo||Math.hypot(st.x-s.x,st.z-s.z)<s.r+6),z=p.z,D=z&&PZA_.lista[z.id],frio=!!(D&&D.fria&&z.e)&&!st.pm;
   if(ZMV.el.hidden===(cerca||frio))ZMV.el.hidden=!(cerca||frio);
   if(cerca){
-    const [a,b,c]=zmTexto(p,s);wT(zmTit,zmFrase(s.nombre));wS(zmBarra,"width",pct(clamp(p.t/s.dura*100,0,100)));wT(zmQue,a);wT(zmVa,b);wT(zmNota,c);
+    const [a,b,c]=zmTexto(p,s,st,solo);wT(zmTit,s.titulo||zmFrase(s.nombre));wS(zmBarra,"width",pct(clamp(p.t/s.dura*100,0,100)));wT(zmQue,a);wT(zmVa,b);wT(zmNota,c);
     if((ZMV.t-=dt)<0)audDesde(s,()=>{
       ZMV.t=s.modo==="presion"?Math.max(0.16,0.9-0.75*p.q.v):0.5;
       if(s.modo==="mano"&&p.q.u)s.calla?_noiseBurst(0.5,3400,"bandpass",2.2,0.07,2900):sfx("clava",{v:0.35});

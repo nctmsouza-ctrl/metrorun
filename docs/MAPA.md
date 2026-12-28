@@ -1035,17 +1035,17 @@ _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 
 _fase por segundo. K.sigK elige la medida de cada paso_
 `SIG_:6` `pieSigilo:12` `piernaSigilo:20` `rodillaCarga:26` `altoCamina:27` `poseSigilo:33`
 
-## js/juego/personajes-caido.js — 11 KB, 121 líneas
+## js/juego/personajes-caido.js — 12 KB, 125 líneas
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
-`CAI_:8` `caidoCuerpo:11` `YAC_LARGO:29` `yaceMide:30` `yaceEn:36` `yaceAnda:37` `yaceSuelta:52` `reaSube:60` `reaVa:66` `poseCaido:93`
+`CAI_:8` `caidoCuerpo:11` `YAC_LARGO:29` `yaceMide:30` `yaceEn:36` `yaceAnda:37` `yaceSuelta:52` `reaSube:60` `reaVa:66` `poseCaido:96`
 
 ## js/juego/personajes-ragdoll.js — 17 KB, 169 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
 `RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragVive:33` `ragCabeza:44` `ragChoca:49` `ragUne:57` `ragPaso:58` `ragMarco:75` `ragHuesos:77` `ragCuerpo:97` `ragVuelve:116` `ragGira:122` `RAG_TRONCO:128` `ragRueda:129` `ragBrazos:146` `ragPosa:151` `ragArma:159` `ragArmaDe:165`
 
-## js/juego/personajes-tirado.js — 11 KB, 122 líneas
+## js/juego/personajes-tirado.js — 12 KB, 133 líneas
 _cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a ver si respira: 0 empuja, 1 escu_
-`TIR_:9` `tirMiembro:23` `tirAlcanza:31` `tirFloja:38` `tirArrastre:47` `tirPie:70` `tirEspalda:72` `tirToma:82` `tirReanima:89` `tirSujeta:99` `tirMiembros:107` `tirFrena:118`
+`TIR_:9` `tirMiembro:23` `tirAlcanza:31` `tirFloja:38` `tirArrastre:47` `tirPie:70` `tirEspalda:72` `tirToma:82` `tirHunde:89` `tirPeso:93` `tirReanima:98` `tirSujeta:110` `tirMiembros:118` `tirFrena:129`
 
 ## js/juego/enemigos-motor.js — 1 KB, 24 líneas
 `Z_MEDIDA:5` `zAnimate:9` `zCorpse:18` `updCorpses:23`
@@ -1456,9 +1456,9 @@ _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se ten
 _en qué zona se instala cada una, y dónde_
 `PZA_:8` `PZ_ZONA:10` `pzNace:18` `pzLugar:24` `pzCae:31` `pzUsar:33` `pzAnda:50` `pzGuardado:66` `pzFaltan:76` `pzAhora:78` `pzAca:87` `PZ_PRUEBA:97`
 
-## js/juego/zonas-modos.js — 6 KB, 84 líneas
+## js/juego/zonas-modos.js — 7 KB, 97 líneas
 _lo que hay al lado de lo que se defiende y no se mueve (junto: la antena, la bomba, la mesa): choca igual juga_
-`ZMO_:9` `zmParte:14` `zmLugar:20` `zmUsar:28` `zmPaso:36` `pzLimpio:61` `_zmFrente:69`
+`ZMO_:9` `zmParte:14` `zmLugar:20` `zmUsar:28` `zmPaso:36` `zmTexto:59` `pzLimpio:74` `_zmFrente:82`
 
 ## js/juego/zonas-uso.js — 3 KB, 43 líneas
 _lo guardado con el alijo, sin nada que no valga_
@@ -1729,9 +1729,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 41 KB, 355 líneas
+## js/juego/golpes-vista.js — 42 KB, 360 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:111` `jefeHiere:115` `dobla:118` `latigo:138` `frente:143` `acusa:153` `secuela:158` `miembro:167` `duele:172` `encoge:177` `tres:187` `pose:198` `cara:208` `rebota:217` `renguea:219` `jefeDobla:227` `cede:244` `repone:253` `cediendo:254` `empuja:260` `flaquea:265` `vence:267` `endereza:272` `corteDe:276` `vivo:277` `suelta:283` `arranca:298` `mocho:304` `trozoHuesos:305` `muere:311` `mochoCaido:318` `pedazos:325` `trozoPaso:333` `upd:341`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:111` `jefeHiere:115` `dobla:118` `latigo:138` `frente:143` `acusa:153` `secuela:158` `miembro:167` `duele:172` `encoge:177` `tres:187` `desgarra:195` `pose:203` `cara:213` `rebota:222` `renguea:224` `jefeDobla:232` `cede:249` `repone:258` `cediendo:259` `empuja:265` `flaquea:270` `vence:272` `endereza:277` `corteDe:281` `vivo:282` `suelta:288` `arranca:303` `mocho:309` `trozoHuesos:310` `muere:316` `mochoCaido:323` `pedazos:330` `trozoPaso:338` `upd:346`
 
 ## js/juego/golpes-motor.js — 6 KB, 61 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
@@ -1805,9 +1805,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 36 KB, 328 líneas
+## js/juego/pesadillas-vista.js — 36 KB, 334 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `PES_NOCHE:30` `pesNocheLuz:31` `pesTrae:40` `pesViste:60` `pesPrecarga:62` `pesMonta:63` `pesTinte:71` `pesFila:72` `pesHuesoEn:77` `pesPegados:81` `pesDibuja:88` `pesSombras:107` `pesApunta:133` `pesOye:144` `pesVoz:148` `pesVoces:155` `PES_SON:163` `pesSuena:173` `pesTic:178` `pesGas:182` `pesImpacto:187` `pesEstalla:193` `PES_EXT:200` `pesUniones:201` `pesTopes:213` `pesGrosor:223` `pesBase:233` `pesCae:239` `pesSeParte:267` `pesPasoCaido:270` `pesHuesosCaidos:292` `pesCaidos:312` `pesProbar:323`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `PES_NOCHE:30` `pesNocheLuz:31` `pesTrae:40` `pesViste:60` `pesPrecarga:62` `pesMonta:63` `pesTinte:71` `pesFila:72` `pesHuesoEn:77` `pesPegados:81` `pesDibuja:88` `pesSuela:108` `pesSombras:113` `pesApunta:139` `pesOye:150` `pesVoz:154` `pesVoces:161` `PES_SON:169` `pesSuena:179` `pesTic:184` `pesGas:188` `pesImpacto:193` `pesEstalla:199` `PES_EXT:206` `pesUniones:207` `pesTopes:219` `pesGrosor:229` `pesBase:239` `pesCae:245` `pesSeParte:273` `pesPasoCaido:276` `pesHuesosCaidos:298` `pesCaidos:318` `pesProbar:329`
 
 ## js/juego/clavado-vista.js — 4 KB, 43 líneas
 _recién después de GOLPE.da, que deja en RES el hueso y el punto. id: el arma · v: hacia dónde volaba · mun: mu_
@@ -1918,9 +1918,9 @@ _lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta q
 _instalada: sola, sobre su mesita o colgada del techo_
 `PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:23` `pzBulto:27` `pzSoltar:29` `pzToma:30` `piezasInstalar:31` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
 
-## js/juego/zonas-modos-vista.js — 5 KB, 61 líneas
+## js/juego/zonas-modos-vista.js — 5 KB, 54 líneas
 _lo que pasó; true si era de aquí (la llama zonaSuceso)_
-`ZMV:5` `zmInstalar:10` `ZM_DICE:20` `zmSuceso:21` `zmTexto:28` `updModos:36`
+`ZMV:5` `zmInstalar:9` `ZM_DICE:19` `zmSuceso:20` `updModos:29`
 
 ## js/juego/pendientes-cosas.js — 23 KB, 162 líneas
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_

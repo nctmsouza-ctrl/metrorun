@@ -54,6 +54,19 @@ function zmPaso(p,s,dt,js,ev){
   if(p.t>=C.cambia[q.n]*s.dura){q.n++;q.m=(q.m+2+Math.floor(simRnd()*(C.rumbos-3)))%C.rumbos;q.s=zmSenal(q);ev.push({t:"pierde",m});}
   return q.s===C.rumbos/2?1:q.s===C.rumbos/2-1?C.lado:0;
 }
+// lo que dice el panel mientras se defiende: [qué se mide, cómo va, qué hacer]. mide: [qué, cuánto al partir, cuánto al terminar, en qué]. j: dónde está quien lo lee; solo: no queda nadie al lado
+const zmCero=(k,n)=>"●".repeat(k)+"○".repeat(Math.max(0,n-k));
+function zmTexto(p,s,j,solo){
+  const q=p.q,falta=Math.max(1,Math.ceil(s.dura-p.t)),M=s.mide,va=M&&Math.round(M[1]+(M[2]-M[1])*clamp(p.t/s.dura,0,1)),n=ZMO_.gira.rumbos/2;
+  let r;
+  if(!s.modo)r=["Faltan",falta+" s","No te alejes: si queda solo, se apaga"];
+  else if(s.modo==="mano")r=s.calla?[M[0],va+M[3]+(q.u?", con ruido":", en silencio"),q.u?"Atrae a las Pesadillas. Si vienen, suelta E":"Mantén E para seguir cortando"]:[M[0],va+" de "+M[2]+M[3],q.u?"No sueltes E, que se devuelve":va?"Se está devolviendo. Mantén E":"Mantén E para bombear"];
+  else if(s.modo==="presion")r=["Presión",zmCero(Math.min(10,Math.floor(q.v*10)),10),q.v>0.82?"¡Bota la presión ya, con E!":q.v>=ZMO_.presion.bota?"Bota la presión con E":"Al llegar al rojo, bota la presión con E. Faltan "+falta+" s"];
+  else if(s.modo==="fusible")r=[M[0],va+M[3]+(q.f?" y subiendo":", baja a "+M[2]),q.f?Math.hypot(j.x-s.tablero.x,j.z-s.tablero.z)<ZMO_.fusible.junto?"Sube el automático con E":"Sube el automático: "+s.tablero.donde:"No te alejes hasta que enfríe"];
+  else r=["Señal",zmCero(q.s,n),q.s===n?"Se oye limpio. Cuida la antena "+falta+" s más":q.s===n-1?"Se oye a medias y avanza lento. Toca E para girarla":"Así no llega. Toca E para girar la antena"];
+  if(solo)r[2]=p.solo>0?"Vuelve: se apaga en "+Math.max(1,Math.ceil(ZON_.solo-p.solo))+" s":"Vuelve, o se apaga";
+  return r;
+}
 // lo que viaja: el rumbo bueno no se dice
 const zmFoto=q=>q&&{v:red2(q.v),n:q.n,f:q.f,s:q.s,u:q.u};
 /* ---- piezas que hacen algo mientras se llevan ---- */

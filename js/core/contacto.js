@@ -55,7 +55,7 @@ void main(){float z0=textureLod(tD,vUv,0.).x;if(z0>=0.99999){gl_FragColor=vec4(1
       float a0=-acos(clamp(h1,-1.,1.)),a1=acos(clamp(h0,-1.,1.));
       vis+=ln*((cg+2.*a0*sg-cos(2.*a0-g))+(cg+2.*a1*sg-cos(2.*a1-g)));
       a0=-acos(clamp(m1,-1.,1.));a1=acos(clamp(m0,-1.,1.));todo+=ln*((cg+2.*a0*sg-cos(2.*a0-g))+(cg+2.*a1*sg-cos(2.*a1-g)));} // lo mismo sin nada delante: lo plano da justo 1 con pocos cortes
-    vis=pow(clamp(vis/max(todo,1e-4),.03,1.),str*mix(${CTO.cerca[0].toFixed(2)},1.,smoothstep(${CTO.cerca[1].toFixed(1)},${CTO.cerca[2].toFixed(1)},dist)));} // de cerca una cara no es un rincón: con toda la fuerza, los ojos y la nariz salían tiznados
+    float ce=1.-smoothstep(${CTO.cerca[1].toFixed(1)},${CTO.cerca[2].toFixed(1)},dist);vis=clamp(vis/max(todo,1e-4),.03,1.);vis=mix(vis,min(1.,vis/${CTO.cerca[3].toFixed(2)}),1.-smoothstep(.9,1.6,dist));vis=pow(vis,str*mix(1.,${CTO.cerca[0].toFixed(2)},ce));} // de cerca una cara no es un rincón: con toda la fuerza, los ojos y la nariz salían tiznados
   if(nC>0&&dist<${(CTO.verCuerpos+4).toFixed(1)})vis*=cuerpos(mat3(camW)*P,normalize(mat3(camW)*n));
   gl_FragColor=vec4(vec3(mix(1.,vis,lejos*exp(-bruma*bruma*dist*dist))),1.);}`}); // la bruma tapa la sombra igual que tapa lo demás
 // desenfoque que respeta los bordes de profundidad: limpia el ruido sin que la sombra se corra a otro objeto. También limpia el aire (haces.js)
