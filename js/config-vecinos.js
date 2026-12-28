@@ -122,6 +122,7 @@ CONFIG.vecinosVista={
     sobra:14,poco:0.3,                         // con menos raciones que estas el caldo baja, hasta esta parte
     seca:9,                                    // con menos agua que esta, Norma mide los tazones
     lento:[1,0.84,0.66,0.55],encorva:0.3,     // cuánto camina de rápido según la etapa · rad que se le cae la espalda estando grave
+    hambre:0.2,guata:{cada:15,dura:6,alto:-0.24,saca:-0.17}, // rad de espalda caída con hambre · cada cuántos s se lleva la mano a la guata, cuántos la deja, y dónde respecto del pecho (m)
     tos:[0,24,13,9],sube:0.42,cada:0.44,       // s entre un acceso y otro según cómo están los pulmones · s en llevarse la mano a la boca · s entre toses
     voz:{nino:980,adulto:600,mayor:520},oye:13,chirrido:9, // tono de la tos, y a cuántos m se oyen la tos y la correa
     usa:[56.75,-85.35],                        // desde dónde se arregla el ventilador
