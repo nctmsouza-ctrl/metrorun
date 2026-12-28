@@ -3,7 +3,7 @@
    Lo que conviene tener listo de antes va igual por prepara() (preparar.js): esto atrapa lo que nadie previó. Script clásico: va después de preparar.js. */
 "use strict";
 // ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de cada juego de atributos
-const PUERTA={ya:new WeakMap(),va:new WeakMap(),geo:new WeakMap(),nom:new Map(),cola:[],n:0,sin:new WeakMap(),visto:[new WeakSet(),new WeakSet()],tope:0,gasto:0,falta:0,entra:null};
+const PUERTA={ya:new WeakMap(),va:new WeakMap(),geo:new WeakMap(),nom:new Map(),cola:[],n:0,pidio:0,sin:new WeakMap(),visto:[new WeakSet(),new WeakSet()],tope:0,gasto:0,falta:0,entra:null};
 const puertaVacia=()=>!PUERTA.cola.length&&!PUERTA.n;
 // el programa depende del material, de qué atributos trae la malla, de cómo se repite o se mueve y de la escena: la calle y el metro tienen otra cantidad de luces. som: el material de sombra es uno solo para casi todo, y Three le cambia lo demás en cada malla
 function puertaFirma(g,m,o,som,S){
@@ -23,7 +23,8 @@ function puertaCierra(S,g,m,o){
   if(g.userData.arma)return true; // cuerpoArma
   const k=puertaFirma(g,m,o,som,S);if(PUERTA.ya.get(m)?.has(k))return false;
   if(PREP.mundo!==2&&!started||PRUEBA){puertaPone(PUERTA.ya,m,k);return false;}
-  if(!PUERTA.va.get(m)?.has(k)){puertaPone(PUERTA.va,m,k);PUERTA.cola.push({S:som?escenas?.renderScene||scene:S,som,m,k,o:Object.create(o,{material:{value:som&&m!==o.customDepthMaterial?m.clone():m}})});}
+  if(!PUERTA.va.get(m)?.has(k)){puertaPone(PUERTA.va,m,k);let q=o;while(q&&q!==player)q=q.parent; // el jugador, primero: se veía su sombra sola
+    const i=q?PUERTA.cola.findIndex(x=>!x.yo):-1,x={S:som?escenas?.renderScene||scene:S,som,m,k,yo:!!q,o:Object.create(o,{material:{value:som&&m!==o.customDepthMaterial?m.clone():m}})};PUERTA.cola.splice(i<0?PUERTA.cola.length:i,0,x);}
   const u=!som&&o.parent?.geometry?.userData;if(u?.espera)(u.falta||(u.falta=[])).push([m,k]); // la cara o el pelo de alguien: mientras, el cuerpo entero se ve con la de antes (trajeCara)
   return true;
 }
@@ -33,7 +34,7 @@ const puertaSin=S=>{let q=PUERTA.sin.get(S);if(!q)PUERTA.sin.set(S,q=Object.crea
 // una vez por cuadro (prepPaso): manda a armar lo que llegó. Pedirlo también cuesta, así que va de a pocos
 function puertaPaso(ms){
   const t0=performance.now();
-  while(PUERTA.cola.length){
+  while(PUERTA.cola.length&&(PUERTA.cola[0].yo||progFila()<progTope()||t0-PUERTA.pidio>CONFIG.mundo.programas.topeMs)){PUERTA.pidio=t0; // el resto, cuando la tarjeta termine los que tiene; si no avisa, sigue igual
     const {S,som}=PUERTA.cola[0],L=[];while(L.length<6&&PUERTA.cola[0]?.S===S&&PUERTA.cola[0].som===som)L.push(PUERTA.cola.shift());
     const grupo={traverse:f=>L.forEach(q=>f(q.o)),traverseVisible(){}},fin=()=>{PUERTA.n--;for(const q of L){puertaPone(PUERTA.ya,q.m,q.k);PUERTA.va.get(q.m)?.delete(q.k);}if(som)SOMBRAS.clave=LEJOS.clave="";}; // la sombra guardada se hizo sin ellas
     PUERTA.n++;Promise.race([conJugador(S,()=>compila(grupo,som?puertaSin(S):S)),espera_(15000)]).then(fin,e=>{console.warn("puerta: "+e.message);fin();});
@@ -55,8 +56,10 @@ function puertaEntrada(){
   if(!enRed)st.invuln=Math.max(st.invuln||0,1); // nadie pega a quien todavía no ve. En red lo cuida el servidor (RED_BOT.tapado)
   if(!E){E=PUERTA.entra={de:performance.now(),ok:0};tapa(true);return true;}
   if(!PREP.post&&PREP.mundo!==2)E.de=performance.now(); // sin el postproceso no se dibuja nada: el tope corre desde que está
-  E.ok=PREP.post&&puertaVacia()&&!PUERTA.falta?E.ok+1:0;
-  if(E.ok<4&&performance.now()-E.de<CONFIG.mundo.entradaMs)return true;
+  // entera: nada de lo que mira la cámara espera en la puerta y el jugador ya está vestido. Sin eso se veía un rato la plaza sin árboles y sin él
+  const entera=puertaVacia()&&!PUERTA.falta&&CUERPO.traje===CUERPO.trajeQ,va=performance.now()-E.de,[tope,mas]=CONFIG.mundo.entradaMs;
+  E.ok=PREP.post&&entera?E.ok+1:0;
+  if(E.ok<4&&va<(entera?tope:tope+mas))return true;
   PUERTA.entra=false;tapa(false);return false;
 }
 // humo, vapor y resplandores apagados del todo: no cambian ningún punto y se dibujaban igual (en PM-01, las 50 nubes del cigarro de Rubén en cada cuadro)

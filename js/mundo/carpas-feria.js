@@ -18,8 +18,9 @@ function fePano(A,B,C,col,q,roto,floja,suelo=-99){
 // faldón: tira que cuelga del borde, con ondas y la orilla despareja
 function feFaldon(A,B,col,q,f,roto){
   const W=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),nx=(B[2]-A[2])/W,nz=-(B[0]-A[0])/W;
-  gasMalla("fab",22,2,W*2.2,f*2.2,(u,v)=>{const o=v*(0.03*Math.sin(u*W*6.5+q)+0.018*Math.sin(u*W*13+q*2));return [A[0]+(B[0]-A[0])*u+nx*o,A[1]+(B[1]-A[1])*u-v*f*(0.86+0.14*Math.cos(u*W*22))-0.012,A[2]+(B[2]-A[2])*u+nz*o];},
-    (u,v)=>cmul(col,0.84-0.24*v+0.1*Math.sin(u*W*6.5+q)),roto?(i,j)=>{const u=(i+0.5)/22;return u>roto[0]&&u<roto[1]&&(j||u<roto[1]-0.12);}:null);
+  const n=Math.max(16,Math.round(W/0.05)); // ondas redondas de 26 cm: con menos puntos la orilla salía en dientes de sierra
+  gasMalla("fab",n,2,W*2.2,f*2.2,(u,v)=>{const o=v*(0.03*Math.sin(u*W*6.5+q)+0.018*Math.sin(u*W*13+q*2));return [A[0]+(B[0]-A[0])*u+nx*o,A[1]+(B[1]-A[1])*u-v*f*(0.78+0.22*Math.pow(Math.abs(Math.sin(u*W*12.1)),0.6))-0.012,A[2]+(B[2]-A[2])*u+nz*o];},
+    (u,v)=>cmul(col,0.84-0.24*v+0.1*Math.sin(u*W*6.5+q)),roto?(i,j)=>{const u=(i+0.5)/n;return u>roto[0]&&u<roto[1]&&(j||u<roto[1]-0.12);}:null);
 }
 // mesón de feria: cuatro tablas de distinto largo sobre dos caballetes. a, b: centro; y: suelo; w: largo; caido: un caballete cedió
 function feMeson(a,b,y,w,R,caido){

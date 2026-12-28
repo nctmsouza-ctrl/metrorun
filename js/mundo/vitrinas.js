@@ -52,7 +52,7 @@ diffuseColor=vec4(mix(diffuseColor.rgb,vec3(.4,.37,.31),clamp(p*1.6,0.,1.)),clam
 // el reflejo no se transparenta: multiplicado por la opacidad del vidrio no se veía y el paño parecía vacío. De frente es poco; de lado, casi un espejo
 const VIDRIO_REFLEJO=`{float vf=.05+.8*pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.5),va=diffuseColor.a,vb=va+(1.-va)*vf*(1.-.7*clamp(vidP*2.,0.,1.));
 outgoingLight=(totalDiffuse*va+totalSpecular+totalEmissiveRadiance)/max(vb,.02);diffuseColor.a=vb;}`;
-function vidrioViejo(m){m.color.setHex(0x2b2c29);m.opacity=0.42;m.envMapIntensity=1.5;m.metalness=0;m.forceSinglePass=true; // son paños planos: de cada uno se ve una sola cara, y sin esto Three los dibuja dos veces
+function vidrioViejo(m){m.color.setHex(0x2b2c29);m.opacity=0.17; /* con 0,42 era un velo parejo que aplanaba lo de adentro: lo que ensucia son el polvo y los chorreos */ m.envMapIntensity=1.5;m.metalness=0;m.forceSinglePass=true; // son paños planos: de cada uno se ve una sola cara, y sin esto Three los dibuja dos veces
   m.onBeforeCompile=s=>{s.vertexShader="varying vec3 vVidP;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvVidP=(modelMatrix*vec4(position,1.)).xyz;");
     s.fragmentShader="varying vec3 vVidP;\n"+VR_RUIDO+s.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\nfloat vidP=0.;\n"+VIDRIO_GL).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+vidP*1.6,.05,.9);").replace("#include <opaque_fragment>",VIDRIO_REFLEJO+"\n#include <opaque_fragment>");};
   m.customProgramCacheKey=()=>"vidrioViejo";return m;}

@@ -42,7 +42,7 @@ function patioRopa(L,huesos){
       A.position.push(p.getX(i),p.getY(i),p.getZ(i));A.normal.push(g.attributes.normal.getX(i),g.attributes.normal.getY(i),g.attributes.normal.getZ(i));A.uv.push((k%4+u)/4,1-((k/4|0)+1-v)/F);A.skinIndex.push(h,0,0,0);A.skinWeight.push(1,0,0,0);}
     for(const i of g.index.array)I.push(b+i);g.dispose();};
   c.fillStyle="#f0cf98";c.fillRect(L.length%4*S,(L.length/4|0)*S,S,S);L.forEach((q,k)=>{c.drawImage(q.tela,k%4*S,(k/4|0)*S);mete(q.g,k,k);for(const b of q.perros)mete(b,k,L.length,true);});
-  const t=new THREE.CanvasTexture(cv),g=new THREE.BufferGeometry();t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;for(const n in A)g.setAttribute(n,n==="skinIndex"?new THREE.Uint16BufferAttribute(A[n],4):new THREE.Float32BufferAttribute(A[n],n==="uv"?2:n==="skinWeight"?4:3));g.setIndex(I);
+  const t=new THREE.CanvasTexture(cv),g=new THREE.BufferGeometry();t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;for(const n in A)g.setAttribute(n,new THREE.Float32BufferAttribute(A[n],n==="uv"?2:n.startsWith("skin")?4:3));g.setIndex(I);
   const m=new THREE.SkinnedMesh(g,new THREE.MeshStandardMaterial({map:t,alphaTest:0.5,side:THREE.DoubleSide,roughness:1}));m.name="ropa";m.castShadow=m.receiveShadow=true;m.add(...huesos);m.updateMatrixWorld(true);m.bind(new THREE.Skeleton(huesos,huesos.map(()=>new THREE.Matrix4())),new THREE.Matrix4());
   m.computeBoundingSphere();m.boundingSphere.radius+=0.3;return m; // el viento la mece unos centímetros
 }
