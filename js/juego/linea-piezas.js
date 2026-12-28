@@ -29,7 +29,7 @@ function linArma(){
   pon(linTira(linV(cx,y0+1.5,cz-0.2),linV(px+0.14,alto-0.4,pz),0,0.026),M.cable,0,0,0);
   linDibujo(g);
   /* la escala por la fachada del mall chico */
-  {const e=new THREE.Group(),h=E.techo+1.1,n=Math.floor(h/0.36);e.position.set(E.x,0,E.z);e.rotation.y=E.giro-Math.PI;for(const s of [-1,1])pon(caja(0.05,h,0.07),M.oxido,s*0.3,h/2+0.1,0.42,0,0,0,e);
+  {const e=new THREE.Group(),h=E.techo+1.1,n=Math.floor((E.techo+0.1)/0.36);e.position.set(E.x,0,E.z);e.rotation.y=E.giro-Math.PI;for(const s of [-1,1])pon(caja(0.05,h,0.07),M.oxido,s*0.3,h/2+0.1,0.42,0,0,0,e);
     const R=new THREE.InstancedMesh(caja(0.58,0.035,0.045),M.oxido,n),m4=new THREE.Matrix4();for(let i=0;i<n;i++)R.setMatrixAt(i,m4.makeTranslation(0,0.35+i*0.36,0.42));R.computeBoundingSphere();e.add(R);g.add(e);}
   /* cajas de clima que sirven de grada entre techos */
   const mc=conMat(0x9aa09c);for(const [x0,x1,z0,z1,b,t] of LIN_.gradas){const x=(x0+x1)/2,z=(z0+z1)/2,w=x1-x0,d=z1-z0,h=t-b;pon(cajaBisel(w-0.02,h-0.02,d-0.02),mc,x,b+h/2,z);pon(cil(Math.min(w,d)*0.34,0.05,24),M.fe,x,t-0.015,z);for(const s of [-1,1])for(let i=0;i<4;i++)pon(caja(w*0.8,0.025,0.02),M.fe,x,b+0.2+i*0.13,z+s*d/2);}
