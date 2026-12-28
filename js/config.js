@@ -166,7 +166,7 @@ const CONFIG = {
       peldanos: [{ y0: 0.325, paso: 0.4, lejos: 0.45, sobra: 1.2, lados: 0.33 }, { y0: 0.367, paso: 0.36, lejos: 0.42, sobra: 1, lados: 0.3 }], mano: 1.3, pie: 0.32, salta: 2, agarra: 0.252, pisa: 0.16, separa: 0.16, ancho: [0.17, 0.12],
       suela: 0.09, punta: 0.11, palma: 0.045, muneca: 0.07, toma: 0.18, guarda: 0.6, porta: [0.5, 1.25], llega: 0.3, rodea: [0.55, 0, -0.02], vive: { cadera: 0.17, pecho: 0.3, ladea: 0.1, corre: 0.05, tira: 0.14, hombro: 0.06 }, // salta: de a cuántos peldaños · agarra, pisa: parte de la brazada, a cada lado, en que la mano y la bota no se mueven de su peldaño · vive: trepando, rad que giran cadera y pecho hacia la mano que sube, que se ladean, m que el peso pasa a la bota que empuja, m que sube el hombro de la mano que busca y rad que el tronco se pega al tirar
       // guarda: qué tan rápido guarda el arma al tomarla (1: como al cambiar) · porta: hombro y codo de la mano que la lleva (rad) · llega: s de la espalda al peldaño · rodea: por dónde pasa (m, desde el pecho)
-      cruza: { asa: [0.52, 0.85], suelta: [0.38, 0.6], toma: [0.62, 0.86], pisa: [0.04, 0.38, 0.52], sigue: [0.4, 0.78], junta: [0.78, 1], alza: 0.2, estira: 0.985, cede: 1.3 }, // pasar el borde (0 en la escala, 1 en el techo) · asa: m sobre el techo donde toma los largueros, al empezar y al soltarlos · cede: m/s que baja o sube como mucho la cadera por la pierna de apoyo · suelta: cuándo los deja al subir · toma: cuándo los toma al bajar · pisa, sigue, junta: cuándo pasa la primera bota (y hasta qué parte del camino), la segunda, y la primera otra vez · alza: m que se levanta · estira: parte de la pierna que alcanza a estirar
+      cruza: { gira: 0.64, agacha: 0.72, asa: [0.78, 0.92], pasa: 0.42, suelta: [0.38, 0.6], toma: [0.62, 0.86], pisa: [0.04, 0.38, 0.52], sigue: [0.4, 0.78], junta: [0.78, 1], alza: 0.2, estira: 0.985, cede: 1.3 }, // pasar el borde (0 en la escala, 1 en el techo) · gira: desde cuándo, al bajar, ya está de cara a la escala y pisa hacia ella · agacha: m que el cuerpo queda más abajo que la física al llegar arriba, con las rodillas dobladas · asa: m sobre el techo donde toma los largueros, al empezar y al soltarlos · pasa: en qué parte la mano llega ahí desde donde trepaba · cede: m/s que baja o sube como mucho la cadera por la pierna de apoyo · suelta: cuándo los deja al subir · toma: cuándo los toma al bajar · pisa, sigue, junta: cuándo pasa la primera bota (y hasta qué parte del camino), la segunda, y la primera otra vez · alza: m que se levanta · estira: parte de la pierna que alcanza a estirar
       borde: [[0, 0.6, 1.2, 1.1, 1.7, -0.1, -0.1, 1.9, 0.9, 1.9, 0.9, 0.2], [0.25, 0.5, 0.9, 1.6, 2, -0.45, -0.35, 0.5, 0.3, 0.5, 0.3, 0.45], [0.5, 1.5, 1.9, 1.4, 1.1, -0.5, -0.35, 0.2, 0.3, 0.6, 0.5, 0.4],
         [0.8, 0.7, 0.8, 0.3, 0.3, -0.25, -0.15, 0.5, 0.6, 0.6, 0.7, 0.1], [1, 0.75, 1.1, 0.5, 0.95, -0.35, -0.2, 0.3, 0.7, 0.4, 0.8, 0.2]] },
     /* pararse del suelo. dura: s · vuelve, junta: parte de eso en que la cadera y los miembros dejan la postura de tendido · mano: dónde apoya la izquierda (al lado, y adelante según si estaba de espaldas o boca abajo) · pose, por momento: pierna izq (muslo, rodilla, tobillo, punta), der (muslo, rodilla, tobillo), tronco,
@@ -289,6 +289,7 @@ const CONFIG = {
       abrigo:   { aire: 1.0, roce: 0.055, forma: 0.022, tope: 1.1, onda: 0.006 },
       poncho:   { aire: 1.1, roce: 0.050, forma: 0.020, tope: 1.0, onda: 0.008 },
       cinta:    { aire: 3.2, sube: 0.2, peso: 1.8, roce: 0.020, forma: 0.008, tope: 2.2, dobla: 0.45, calma: 0.85, onda: 0.006 }, // dobla: rad entre un tramo y el siguiente · calma: al empujarla fuera del cuerpo, qué parte de ese empujón no se vuelve velocidad
+      lazo:     { aire: 1.6, sube: 0.4, peso: 1.6, roce: 0.060, forma: 0.002, tope: 3.1, dobla: 0.9, calma: 0.9, suelta: true, onda: 0.004 }, // puntas de una cinta atada al brazo: con el brazo en alto quedaban tiesas, como una garra
       panuelo:  { aire: 2.4, roce: 0.035, forma: 0.015, tope: 1.7, onda: 0.006 },
       coleta:   { aire: 1.3, sube: 0.6, peso: 1.2, roce: 0.045, forma: 0.022, tope: 0.9, onda: 0 },
       delantal: { aire: 0.6, roce: 0.070, forma: 0.030, tope: 1.2, onda: 0.003 }
@@ -323,7 +324,8 @@ const CONFIG = {
     distanciaTope: 1.4,
     esfuerzo: { quieto: 0.8, trote: 1.0, sprint: 1.25, dash: 1, dobleSalto: 0.5 }, // dash y doble salto: s fijos
     altura: { techoDesde: 8, techo: 0.85, calle: -0.3, bajoCalle: 1.3 }, // metros y multiplicadores
-    interior: 0.6,
+    interior: 0.7,            // bajo techo: con 0,6 una misión en un edificio daba para 16 min y el aire no apuraba
+    tunel: 0.6,               // el túnel de la Línea 5: ese viaje es largo y no hay dónde llenar
     templo: 0.4,              // refugio dañado: reduce, no elimina
     ahogo: { duracion: 10, radioTos: 12, cadaTos: 2, estamina: 0.5 }, // filtro en 0 antes del desmayo
     velocidadRetorno: 6.5,    // m/s con que se calcula el costo de volver (trote)
@@ -960,6 +962,7 @@ const CONFIG = {
   /* ---- La noche vuelve todo más difícil (js/juego/noche.js) ----
      Los multiplicadores valen de noche cerrada; al anochecer y al amanecer suben y bajan de a poco. ?hora=noche la deja fija */
   noche: {
+    ciega: 0.5,           // desde qué parte de la noche (0 a 1) el minimapa no muestra a las Pesadillas y Rubén no dice a cuántos metros están
     cantidad: 1.6,        // Pesadillas por foco
     tope: 1.4,            // enemigos vivos a la vez (director.maxActivos)
     ritmo: 1.6,           // qué tan rápido reaparecen
@@ -1102,7 +1105,7 @@ const CONFIG = {
     atento: {              // lo que Rubén dice por lo que pasa (js/juego/ruben-atento.js)
       viene: 130, vieneCada: 600, tregua: 10,    // m a los que avisa de un jefe (más cerca que jefes.cerca habla la otra pista) · s hasta volver a avisar del mismo · s entre ese aviso y la pista de cerca
       aireCada: 50, aireCasa: 60, aireAvance: 40, // con poco filtro: s entre retos · m del refugio en que ya no reta · m que hay que acercarse entre uno y otro para que se calle
-      caidoCada: 20, alLado: 12,                 // s sin repetir al mismo caído · m
+      caidoCada: 20, alLado: 12, cerca: 60,      // s sin repetir al mismo caído · m para decir «al lado tuyo», y «cerca» de noche
       ambiente: 270, primero: 90, calla: 40, quieto: 6, // comentarios: s entre uno y otro · s del primero · s de radio callada antes · s en el lugar
       susto: 15, pelea: 40                       // m: con una criatura así de cerca, o peleando así de cerca, no comenta
     }
@@ -1274,16 +1277,17 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     nubes: { ancho: 46, borde: [0.42, 0.57], tapa: 0.85, viento: [2.6, 1.1] }, // sombras de nubes en la calle: m de cada mancha · cuán suave es su orilla · cuánto sol quitan (0: nada) · m/s
     luz: {
       ambienteDia: 0.7, cieloDia: 0.8, solDia: 2.05, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
-      lunaExtra: 0.15,         // cuánto más fuerte alumbra la luna en plena noche
+      lunaExtra: -0.25,        // cuánto cambia la luna en plena noche
+      brumaNoche: 0.0045,      // niebla de más en plena noche, afuera: lo que está a más de una cuadra se pierde
       nocheAdentro: 0.8,       // de noche, lo que entra por ventanales y lucarnas: sin esto un piso quemado se ve negro entero
-      ambienteNoche: 0.08,     // luz pareja de más en plena noche: que lo oscuro se alcance a leer
+      ambienteNoche: -0.3,     // cuánto cambia la luz pareja en plena noche: menos, para que manden la linterna y los fuegos
       farolNoche: 1.15,        // cuánto más calientan faroles y fuegos en plena noche
       ambienteAdentro: 0.78, cieloAdentro: 0.45, // de más, bajo techo con lucarna o ventanales
       nieblaDia: 0.0010,       // de noche se usa mundo.densidadNiebla
       brumaAmanecer: 0.001     // niebla de más al amanecer
     },
     color: { // rojo, verde, azul (0 a 1)
-      nieblaDia: [0.42, 0.42, 0.405], nieblaTarde: [0.33, 0.20, 0.14], nieblaNoche: [0.062, 0.094, 0.146],
+      nieblaDia: [0.42, 0.42, 0.405], nieblaTarde: [0.33, 0.20, 0.14], nieblaNoche: [0.030, 0.046, 0.072],
       ambienteDia: [0.54, 0.60, 0.67], ambienteTarde: [0.52, 0.38, 0.40], ambienteNoche: [0.36, 0.45, 0.57],
       hemiCieloDia: [0.68, 0.76, 0.85], hemiSueloDia: [0.24, 0.22, 0.185],
       solDia: [1.0, 0.91, 0.76], solTarde: [1.0, 0.52, 0.22], luna: [0.60, 0.75, 1.0]
@@ -1597,7 +1601,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       alcance: 80,          // m: hasta dónde se siguen los rayos del sol y la luna
       calle: 1, interior: 0.8, metro: 0.5, // cuánto polvo hay en cada lugar
       sol: 0.0022, luna: 0.0018, ventana: 2,  // sol de día, luna de noche y cuánto del sol de afuera entra por las ventanas
-      linterna: 0.008, linternaLargo: 24,   // fuerza y largo del haz (m)
+      linterna: 0.008, linternaNoche: 0.004, linternaLargo: 24, // fuerza del haz (de noche, menos: que se vea lo alumbrado y no el polvo) y largo (m)
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },
     // reflector de PM-01 (ciclo-aire.js): m, opacidad de noche y de día, cuánto se inclina (radianes) y qué tan rápido · engorda: m desde donde se ensancha para no perderse de lejos · nace: en qué parte del alto termina de aparecer (de cerca no se le ve el corte de abajo)

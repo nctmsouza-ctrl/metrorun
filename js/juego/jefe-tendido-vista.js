@@ -156,7 +156,9 @@ function tendidoAnima(e,dt){
     case"estaca":pec=-0.25+Math.sin(a.t*10.5)*0.08;cab=0.1;baja+=0.12;break;
     case"pisa":{const k=ariSuave(a.t/TEN.descarga.aviso);cue=0.2*k;pec=0.3*k;baja-=0.2*k;break;}
     case"descarga":{const k=Math.max(0,1-a.t*1.5);baja+=0.3*k;cue=-0.08*k;pec=-0.3*k;break;}
-    case"chispazo":m.trem=0.05;baja+=0.25;pec=Math.sin(t*23)*0.12-0.1;cab=Math.sin(t*31)*0.25;break;
+    case"chispazo":if(jefFlaquea(a)){ // lo vencieron a fierrazos: un brazo se le dobla, cae sobre ese lado con la cabeza a la altura de uno y se levanta empujando
+        const l=a.n&1?1:-1,k=ariSuave(a.t/0.26),z=ariSuave((a.t-1.05)/0.65),w=k*(1-z);yace=0;baja+=0.85*w;rol=0.2*l*w;cue=-0.16*w;pec=-0.35*w;cab=(-0.35+0.12*Math.sin(a.t*8))*w;m.trem=0.012*w;break;}
+      m.trem=0.05;baja+=0.25;pec=Math.sin(t*23)*0.12-0.1;cab=Math.sin(t*31)*0.25;break;
     case"derribado":{const k=ariSuave(a.t/0.25),z=ariSuave((a.t-TEN.derribado+0.9)/0.9);yace=0.6*k*(1-z);baja+=0.98*k*(1-0.6*z);rol=0.16*k*(1-z);cue=-0.12*Math.exp(-a.t*3)-0.1*k*(1-z);}m.trem=a.t<TEN.derribado-1?0.03:0;pec=-0.25;cab=-0.4;break;
     case"muere":{ // cede el brazo izquierdo, el cuerpo se va sobre él, rebota, y al final se le va la cabeza
       const k=ariSuave(a.t/1.05),re=a.t>1?Math.exp(-(a.t-1)*5)*Math.sin((a.t-1)*14)*0.07:0;

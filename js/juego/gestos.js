@@ -98,6 +98,7 @@ const _ge={E:new THREE.Vector3(),W:new THREE.Vector3(),f:new THREE.Vector3(),n:n
 const _gesOrto=(v,n)=>v.addScaledVector(n,-v.dot(n)).normalize();
 // giro de la mano izquierda: los dedos hacia d y el meñique (cola) o la palma hacia -n
 function _gesMano(q,d,n,palma){const G=_ge;G.y.copy(d).negate();if(palma){G.x.copy(n).negate();G.z.crossVectors(G.x,G.y);}else{G.z.copy(n).negate();G.x.crossVectors(G.y,G.z);}return q.setFromRotationMatrix(G.M.makeBasis(G.x,G.y,G.z));}
+const _gesPolo=new THREE.Vector3(...GES_.cuerpo.codo).normalize(); // vendándose, el codo izquierdo va abajo: antes subía a la altura del hombro, como un ala
 /* después de poner el arma: K son los brazos de la vista (fp) o el cuerpo. Todo en el marco del pecho */
 function gestoManos(K,fp){
   const GES=fp?RGES:K?.ges;if(!K||!GES||!K.ag||!K.agI)return;
@@ -130,7 +131,7 @@ function gestoManos(K,fp){
     const m=_fpMarco(K);if(m&&cam.pitch>0){H=m.T;const B=AGARRE.FP.baja,v=suave((cam.pitch-B[0])/(B[1]-B[0]));if(v>0){const d=W.distanceTo(m.S),R=2*L*0.97;G.y.copy(m.S);if(d>R)G.y.lerp(W,(d-R)/d);S.lerp(G.y,v);}}
     S=I.sh.position.lerp(S,w);Q.gr=1.6;}
   else S=_hombro(K,I,-1,W,{},G.S);
-  const r2=_brazoIK(H,S,W,G.qc,fp?AGARRE.POLO.fpL:AGARRE.POLO.L,K.gesFi);K.gesFi=r2[0];_brazoPone(I,w);
+  const r2=_brazoIK(H,S,W,G.qc,fp?AGARRE.POLO.fpL:venda?_gesPolo:AGARRE.POLO.L,K.gesFi,!fp&&venda?0.4:1,null,!fp&&venda);K.gesFi=r2[0];_brazoPone(I,w);
   if(K.mano){K.mano.L.w*=1-w;MANOS.pide(K,-1,u<0.15?"abierta":venda?"rollo":"puno",w);}
   _gesObjeto(K,w>0.3&&u>0.03,fp);if(!fp)_gesTira(K,venda&&w>0.6&&u>0.97&&GES.gira>0.03&&GES.gira<GES_.venda.vueltas-0.02,r);
   G.m.K=K;G.m.falta=Math.max(0,W.distanceTo(S)-2*L*0.999);G.m.pen=r2[3];G.m.mun=r2[1];

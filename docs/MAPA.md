@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 193 KB, 1672 líneas
+## js/config.js — 194 KB, 1676 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -167,7 +167,7 @@ _la linterna es el foco con cvCanal 1 (minijuegos-vista.js): a 2 m de un muro no
 _rt: donde queda; de: la escena recién dibujada, con su profundidad_
 `reflejoPasa:22`
 
-## js/core/haces.js — 10 KB, 86 líneas
+## js/core/haces.js — 10 KB, 87 líneas
 _¿llega el sol a este punto? La sombra fina manda en su recuadro y, al borde, la toma la de la ciudad; más allá_
 `AIRE:9` `SUBE_GLSL:48` `AIRE_L:55` `airePuntos:56` `AIRE_V:57` `airePrepara:61`
 
@@ -951,9 +951,9 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
 `CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `lentesVidrio:335` `lentesMat:343` `gorroFino:349` `corteGorro:439` `COLETA:470` `coletaViste:471` `CORTE_FLECO:476` `cortePone:477`
 
-## js/juego/correas-mascara.js — 13 KB, 88 líneas
+## js/juego/correas-mascara.js — 14 KB, 90 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
-`MCOR:5` `mcorBusca:7` `mcorArma:23` `mcorLuz:58` `mcorEtiqueta:79`
+`MCOR:5` `mcorBusca:7` `mcorArma:24` `mcorLuz:60` `mcorEtiqueta:81`
 
 ## js/juego/cejas.js — 15 KB, 125 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
@@ -979,9 +979,9 @@ _las piezas que cuelgan se corren con el hueso del que nacen: a cada hueso nuevo
 _¿con ese sexo ("f", "m" o nada: el de siempre) toca el otro cuerpo?_
 `TRAJE_OTRO:6` `TONO_GLSL:18` `matTono:25` `trajePinta:40` `TRAJE_ALTO:46` `trajeAlto:47` `trajeMira:53` `tonoTira:56` `tonoElige:67`
 
-## js/juego/trajes-fisica.js — 13 KB, 139 líneas
+## js/juego/trajes-fisica.js — 13 KB, 140 líneas
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
-`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:45` `trajeViento:48` `trajeFisica:53` `_trajeAire:70` `_trajeUne:87` `_trajeAta:92` `_trajeDobla:109` `_trajeLargo:117` `_trajeGira:118` `trajeOnda:126` `TRAJE_ONDA_GLSL:133`
+`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:46` `trajeViento:49` `trajeFisica:54` `_trajeAire:71` `_trajeUne:88` `_trajeAta:93` `_trajeDobla:110` `_trajeLargo:118` `_trajeGira:119` `trajeOnda:127` `TRAJE_ONDA_GLSL:134`
 
 ## js/juego/personajes.js — 4 KB, 45 líneas
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
@@ -1192,9 +1192,9 @@ _separa los bultos de una malla por el centro de su caja; los triángulos que qu
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
 `REC_Q:11` `REC_PIEZA:13` `recGolpe:21` `recVista:28` `REC_DEDOS:37` `REC_BOCA:39` `_recYemas:42` `_recPinza:50` `recToma:54` `_recDedos:80` `recEstado:86` `REC_:124` `recCae:126` `_caeEcha:138` `recSuelta:144` `recCaen:147` `REC_CART:160` `REC_EMPUJA:161` `VIR_TOMA:162` `_cartucho:163` `_cargadorPistola:181` `recPiezas:188` `recBala:206` `recPega:211`
 
-## js/juego/gestos.js — 16 KB, 167 líneas
+## js/juego/gestos.js — 16 KB, 168 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
-`GES_:7` `RGES:12` `gestoPide:14` `updGesto:17` `gesAvanza:25` `gestoArma:43` `_gesMalla:50` `_gesObjeto:58` `GES:59` `_gesFaja:64` `GES:65` `_gesTira:86` `_gesMano:100` `gestoManos:102` `GES:103` `_gesMuslo:140` `_gesPierna:148` `GES:149`
+`GES_:7` `RGES:12` `gestoPide:14` `updGesto:17` `gesAvanza:25` `gestoArma:43` `_gesMalla:50` `_gesObjeto:58` `GES:59` `_gesFaja:64` `GES:65` `_gesTira:86` `_gesMano:100` `gestoManos:103` `GES:104` `_gesMuslo:141` `_gesPierna:149` `GES:150`
 
 ## js/juego/manos-toca.js — 19 KB, 202 líneas
 _cada cuadro, antes de la postura_
@@ -1204,9 +1204,9 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
-## js/juego/personajes-escala.js — 28 KB, 267 líneas
+## js/juego/personajes-escala.js — 28 KB, 269 líneas
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
-`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:110` `escalaFP:119` `_manoFP:134` `caidoFP:142` `reanimaFP:156` `cuerpoFoto:173` `cuerpoDesde:177` `alzaAnda:184` `alzaPose:191` `alzaPiernas:198` `alzaFrena:203` `alzaArma:208` `alzaToma:216` `alzaSaca:224` `alzaCarga:226` `alzaRodilla:232` `alzaPaso:239` `alzaPone:248`
+`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:193` `alzaPiernas:200` `alzaFrena:205` `alzaArma:210` `alzaToma:218` `alzaSaca:226` `alzaCarga:228` `alzaRodilla:234` `alzaPaso:241` `alzaPone:250`
 
 ## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
@@ -1276,9 +1276,9 @@ _t: de dónde a dónde va, a lo largo de la puerta (m) · paso: el vano por dond
 _pisos de la torre: MT viene de js/mundo/maipu-pajaritos-mision.js_
 `AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `trabajoTomado:27` `trabajosCorta:29` `avzBateria:32` `avzCaja:38` `avzDespertar:39` `avanzadaUsar:42` `avanzadaSuelta:93` `avzTermina:100` `avzDesenchufa:125` `avzAscCaja:138` `avzAscPaso:142` `avzOla:157` `avzRuta:173` `avzGuiar:184` `avanzadaPaso:199` `LUZ_:245` `avzVoto:248` `votoGana:255` `avzCuenta:261` `avzVotoPaso:266` `avzCasa:268` `avzRuido:276` `avzLlama:288` `avzJefe:289` `avanzadaCalmar:298` `avanzadaEncender:309` `avanzadaSegura:316`
 
-## js/juego/jefe-fases.js — 8 KB, 108 líneas
-_en qué fase va según su vida: 1, 2 o 3_
-`JEF:27` `jefSigue:36` `jefCadena:43` `jefPeso:51` `jefOdia:56` `jefTurno:60` `jefOtro:62` `jefPiso:67` `jefRacimo:69` `jefSuelo:73`
+## js/juego/jefe-fases.js — 10 KB, 125 líneas
+_cuánto entra en esa parte: con un fierro, lo de JEF.fierro.parte_
+`JEF:30` `jefVence:35` `jefCae:44` `jefSigue:53` `jefCadena:60` `jefPeso:68` `jefOdia:73` `jefTurno:77` `jefOtro:79` `jefPiso:84` `jefRacimo:86` `jefSuelo:90`
 
 ## js/juego/jefe-ariete.js — 23 KB, 367 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
@@ -1292,21 +1292,21 @@ _agarre: solo la marca_
 _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, giro en z]; se arma acostada en e_
 `ariVaria:95` `ariVariante:96` `ariPuertas:103` `ariRemata:125` `ariCornea:130`
 
-## js/juego/jefe-sudario.js — 21 KB, 275 líneas
+## js/juego/jefe-sudario.js — 22 KB, 276 líneas
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
-`SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:57` `sudCabe:59` `sudLugar:61` `sudarioLlega:67` `sudarioNace:70` `sudarioModelo:76` `sudarioPrepara:77` `sudPoner:81` `SUD_CARA:86` `SUD_PUNTOS:87` `sudFrente:89` `sudarioApunta:90` `sudarioParte:103` `sudarioGolpe:111` `sudAislado:148` `sudElige:151` `sudEmpieza:161` `sudCoro:169` `sudAgarra:170` `sudLleva:177` `sudSuelta:181` `sudReaparece:190` `sudarioPiensa:195` `sudarioVer:256` `sudarioRecibe:266`
+`SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:57` `sudCabe:59` `sudLugar:61` `sudarioLlega:67` `sudarioNace:70` `sudarioModelo:76` `sudarioPrepara:77` `sudPoner:81` `SUD_CARA:86` `SUD_PUNTOS:87` `sudFrente:89` `sudarioApunta:90` `sudarioParte:103` `sudarioGolpe:111` `sudAislado:149` `sudElige:152` `sudEmpieza:162` `sudCoro:170` `sudAgarra:171` `sudLleva:178` `sudSuelta:182` `sudReaparece:191` `sudarioPiensa:196` `sudarioVer:257` `sudarioRecibe:267`
 
-## js/juego/jefe-tendido.js — 37 KB, 476 líneas
+## js/juego/jefe-tendido.js — 37 KB, 477 líneas
 _el poniente es de casas bajas sin azotea: ronda los edificios al norte de la plaza y de la torre médica_
-`JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:21` `TEN:43` `TEN_ACC:44` `TEN_SOLO:45` `TEN_CUERPO:48` `TEN_PEGADO:49` `TEN_T:52` `tenTechos:53` `TEN_N:71` `tenLado:74` `tenLadoLibre:76` `tenEnMuro:82` `tenCuerpo:87` `tenBase:94` `tendidoNoche:102` `tendidoLlega:115` `tendidoNace:130` `tendidoModelo:135` `tendidoPrepara:136` `tenPoner:141` `tenTramo:143` `tenAvanzaTramo:144` `tenInclina:152` `TEN_PUNTOS:162` `tenArriba:165` `tendidoApunta:166` `tendidoParte:182` `tendidoGolpe:191` `tenRecarga:205` `tenDerriba:207` `tenCamino:243` `tenSaltoEntre:249` `tenRutaA:250` `tenTechoCerca:261` `tenTechoSalto:268` `tenGira:274` `tenInercia:281` `tenSigue:290` `tenVe:329` `tenElige:330` `tenEmpieza:346` `tenAgarra:353` `tenBoca:360` `tenLleva:363` `tenSuelta:367` `tenBlanco:373` `tenVeDesde:375` `tenDePared:377` `tendidoPiensa:381` `tendidoVer:455` `tendidoRecibe:465`
+`JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:21` `TEN:43` `TEN_ACC:44` `TEN_SOLO:45` `TEN_CUERPO:48` `TEN_PEGADO:49` `TEN_T:52` `tenTechos:53` `TEN_N:71` `tenLado:74` `tenLadoLibre:76` `tenEnMuro:82` `tenCuerpo:87` `tenBase:94` `tendidoNoche:102` `tendidoLlega:115` `tendidoNace:130` `tendidoModelo:135` `tendidoPrepara:136` `tenPoner:141` `tenTramo:143` `tenAvanzaTramo:144` `tenInclina:152` `TEN_PUNTOS:162` `tenArriba:165` `tendidoApunta:166` `tendidoParte:182` `tendidoGolpe:191` `tenRecarga:206` `tenDerriba:208` `tenCamino:244` `tenSaltoEntre:250` `tenRutaA:251` `tenTechoCerca:262` `tenTechoSalto:269` `tenGira:275` `tenInercia:282` `tenSigue:291` `tenVe:330` `tenElige:331` `tenEmpieza:347` `tenAgarra:354` `tenBoca:361` `tenLleva:364` `tenSuelta:368` `tenBlanco:374` `tenVeDesde:376` `tenDePared:378` `tendidoPiensa:382` `tendidoVer:456` `tendidoRecibe:466`
 
 ## js/juego/jefe-tendido-rayos.js — 15 KB, 177 líneas
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
 `tenCarga:22` `POSTE:40` `tenPiso:103` `tenLibre:105` `tenSobre:107` `tenRueda:112` `TEN_EMPIEZA:117` `TEN_SIGUE:133` `tenOnda:170` `tenVivo:172`
 
-## js/juego/jefe-ahogado.js — 24 KB, 273 líneas
+## js/juego/jefe-ahogado.js — 24 KB, 274 líneas
 _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde persigue; al norte parte la del _
-`AHO_REAL:32` `AHO:35` `AHO_ACC:36` `AHO_SOLO:37` `AHO_AGUA:38` `AHO_ABAJO:43` `ahogadoAire:50` `ahogadoNoche:58` `ahogadoNace:69` `ahogadoLlega:76` `ahoTapaPara:78` `ahogadoModelo:83` `ahogadoPrepara:84` `ahoPoner:88` `ahoAsoma:90` `AHO_PUNTOS:94` `ahogadoApunta:96` `ahoFrente:106` `ahogadoParte:107` `ahogadoGolpe:114` `ahoElige:164` `ahoEmpieza:178` `ahoAgarra:187` `ahoTapaCerca:192` `ahoLleva:193` `ahoSuelta:194` `ahogadoPiensa:199` `ahogadoVer:258` `ahogadoRecibe:264`
+`AHO_REAL:32` `AHO:35` `AHO_ACC:36` `AHO_SOLO:37` `AHO_AGUA:38` `AHO_ABAJO:43` `ahogadoAire:50` `ahogadoNoche:58` `ahogadoNace:69` `ahogadoLlega:76` `ahoTapaPara:78` `ahogadoModelo:83` `ahogadoPrepara:84` `ahoPoner:88` `ahoAsoma:90` `AHO_PUNTOS:94` `ahogadoApunta:96` `ahoFrente:106` `ahogadoParte:107` `ahogadoGolpe:114` `ahoElige:165` `ahoEmpieza:179` `ahoAgarra:188` `ahoTapaCerca:193` `ahoLleva:194` `ahoSuelta:195` `ahogadoPiensa:200` `ahogadoVer:259` `ahogadoRecibe:265`
 
 ## js/juego/jefe-ahogado-agua.js — 6 KB, 88 líneas
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
@@ -1380,9 +1380,9 @@ _[piso, criatura, e, n, 1 si sale solo de noche] en ejes reales (e = este, n = n
 _margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda_
 `HUM_SOLO:15` `humW:16` `HUM_ZOMBI:18` `HN_C:23` `navDe:24` `navCeldaLibre:30` `navConstruir:35` `navComp:44` `navZona:52` `navCerca:61` `navLinea:72` `NAV_V:78` `NAV_MAX:79` `navRuta:80` `HUM_FORM:115` `humComunidad:116` `humRonda:135` `humAparece:151` `humanosNoche:164` `humGrupos:194` `humSt:206` `humMira:211` `humContacto:227` `humDispara:239` `humVoz:271` `humCubre:278` `humIr:303` `humMirarA:322` `humanoPiensa:325` `humanoModeloDatos:451` `humanoPrepara:452` `humanoGolpe:461` `humanoApunta:474`
 
-## js/juego/noche.js — 9 KB, 142 líneas
+## js/juego/noche.js — 9 KB, 143 líneas
 _un lugar libre en la calle, entre r0 y r1 m de (x,z) y a más de "lejos" de los jugadores; null si no hay_
-`NOC:6` `NOC_SOLO:7` `vaciaFoco:16` `reponeFocos:17` `nocheRecoge:20` `nocheTira:37` `nocheCaja:47` `nocheSitio:56` `nocheSaca:67` `NOC_EV:75` `nocheAvisa:102` `nocheEvento:103` `nocheCierra:113` `nochePaso:119`
+`NOC:6` `NOC_SOLO:7` `vaciaFoco:17` `reponeFocos:18` `nocheRecoge:21` `nocheTira:38` `nocheCaja:48` `nocheSitio:57` `nocheSaca:68` `NOC_EV:76` `nocheAvisa:103` `nocheEvento:104` `nocheCierra:114` `nochePaso:120`
 
 ## js/juego/sueltas.js — 2 KB, 34 líneas
 _¿se vería aparecer ahí? De noche, más allá de SUE_.noVe metros no se distingue_
@@ -1609,9 +1609,9 @@ _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:261` `puSuena:273` `puertaCerca:330`
 
-## js/juego/mapa.js — 16 KB, 227 líneas
+## js/juego/mapa.js — 16 KB, 228 líneas
 _colores de los dos mapas: los mismos de css/estilo.css_
-`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `mapaMeta:36` `mapaOtra:37` `mapaCriaturas:40` `mapaTu:45` `mapaPm:46` `drawMM:55` `MAPA_CALLES:101` `mapaSigue:105` `MAPA_TRAZOS:110` `mapaNombres:112` `bmScale:125` `bmX:126` `drawBigMap:127` `toggleBigMap:185`
+`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `mapaMeta:36` `mapaOtra:37` `mapaCriaturas:40` `mapaTu:45` `mapaPm:46` `drawMM:55` `MAPA_CALLES:102` `mapaSigue:106` `MAPA_TRAZOS:111` `mapaNombres:113` `bmScale:126` `bmX:127` `drawBigMap:128` `toggleBigMap:186`
 
 ## js/juego/hud.js — 17 KB, 308 líneas
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
@@ -1737,17 +1737,17 @@ _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z].
 _raíces en el codo y el antebrazo derechos, y adónde llega cada una en el lomo (el otro lado es el espejo)_
 `TENC:8` `TEN_RAIZ:10` `TEN_LOZA:12` `TEN_CABLES:13` `tenCablesHaz:25` `tenCables:36` `tenCorriente:62` `tenArco:71`
 
-## js/juego/jefe-tendido-vista.js — 30 KB, 311 líneas
+## js/juego/jefe-tendido-vista.js — 30 KB, 313 líneas
 _dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carne) y lo duro: crucetas, loza, p_
-`TEN_PIEL:9` `TEN_LUZ:10` `TENV:11` `TEN_MALLAS:13` `tendidoTrae:14` `tendidoViste:24` `jefxEsqueleto:38` `tenLuces:43` `tenHilo:53` `tenOye:64` `tendidoSuena:65` `tendidoImpacto:96` `tendidoRevienta:106` `tendidoRayo:113` `tendidoAnima:124` `tenChispas:224` `tenCuelga:235` `tenLatigo:238` `tendidoBorra:259` `tendidoCae:262` `tenDespena:268` `tendidoQuema:280` `tendidoQuemaFuera:284` `tendidoCaidos:285` `tendidoProbar:300` `tendidoPrecarga:309`
+`TEN_PIEL:9` `TEN_LUZ:10` `TENV:11` `TEN_MALLAS:13` `tendidoTrae:14` `tendidoViste:24` `jefxEsqueleto:38` `tenLuces:43` `tenHilo:53` `tenOye:64` `tendidoSuena:65` `tendidoImpacto:96` `tendidoRevienta:106` `tendidoRayo:113` `tendidoAnima:124` `tenChispas:226` `tenCuelga:237` `tenLatigo:240` `tendidoBorra:261` `tendidoCae:264` `tenDespena:270` `tendidoQuema:282` `tendidoQuemaFuera:286` `tendidoCaidos:287` `tendidoProbar:302` `tendidoPrecarga:311`
 
 ## js/juego/jefe-ahogado-vista.js — 11 KB, 134 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los escribe el taller en tools_
 `AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:11` `ahogadoTrae:14` `ahogadoViste:23` `ahoBoca2:35` `ahoOye:43` `ahogadoSuena:44` `ahoSalpica:79` `ahogadoImpacto:80` `ahogadoRevienta:88` `ahogadoBorra:94` `ahogadoCae:97` `ahogadoCaidos:102` `AHO_TAPAS:112` `ahogadoTapas:113` `ahogadoProbar:125`
 
-## js/juego/jefe-ahogado-anim.js — 24 KB, 196 líneas
+## js/juego/jefe-ahogado-anim.js — 25 KB, 198 líneas
 _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae derecho, con un vaivén (x, z) de m_
-`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:147` `ahoCola:157` `ahoApoyos:174` `ahoPisa:192`
+`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:149` `ahoCola:159` `ahoApoyos:176` `ahoPisa:194`
 
 ## js/juego/pesadillas-peso.js — 3 KB, 34 líneas
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
@@ -1882,9 +1882,9 @@ _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_
 `pcUso:9` `pcCara:21` `pcUsoCaja:27` `pcPapel:36` `PC_IMP:42` `PEND_COSA:49` `pcFajo:138` `pcMesita:143` `pcRonda:145` `pcFotoEspejo:152` `pcCuna:154`
 
-## js/juego/pendientes-lugares.js — 36 KB, 205 líneas
+## js/juego/pendientes-lugares.js — 38 KB, 212 líneas
 _plato de loza visto desde arriba: el filo azul gastado, dos saltaduras y el polvo de meses en el fondo_
-`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `plAlmohada:72` `PL_MURO:84` `PEND_LUGAR:85` `pendLugarDe:201`
+`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `plAlmohada:72` `PL_MURO:84` `PEND_LUGAR:85` `pendLugarDe:208`
 
 ## js/juego/pendientes-oficios.js — 22 KB, 122 líneas
 _un palo entre dos puntos_
@@ -1910,9 +1910,9 @@ _un mueble de los del juego, o los hechos aquí_
 _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
 `PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
 
-## js/juego/encargos-cosas.js — 19 KB, 125 líneas
+## js/juego/encargos-cosas.js — 23 KB, 148 líneas
 _sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso_
-`ecSombra:10` `ecVacia:15` `ecCajita:23` `ecReguero:30` `ecCaja:36` `ecArchivador:43` `ecBidon:55` `ecSangre:86` `ecTablero:95`
+`ecSombra:10` `ecVacia:15` `ecCajita:23` `ecReguero:30` `ecCaja:36` `ecArchivador:53` `ecBidon:78` `ecSangre:109` `ecTablero:118`
 
 ## js/juego/encargos-lugares.js — 8 KB, 79 líneas
 _frazada tirada: w por l, con pliegues que corren hacia un lado y orillas que no son rectas. alto(u, v): cuánto_

@@ -116,7 +116,8 @@ function ahogadoGolpe(e,dmg,kb,zona,j){
   const p=a.parte=ahogadoParte(e,kb,zona,j);a.tiro=1;if(ahoQuieto(e))return P?ahoCamara.golpe(e,P,dmg,p):0;
   if(p==="bomba"&&(a.bv-=dmg)<=0){a.bomba=false;if(!SIN_DIBUJO)ahogadoRevienta(e);cazRompe(e);ahoSuelta(e,null);ahoPoner(e,"revienta");}
   if((p==="boca"||p==="tapa")&&a.preso&&a.preso!==j&&(a.boca+=dmg*(p==="boca"?1:0.5))>=e.max*AHO.sueltaVida)ahoSuelta(e,"hunde");
-  return cazTope(e,dmg*AHO.dano[p]);
+  const da=dmg*jefEntra(e,"ahogado",p,AHO.dano[p]);jefVence(e,a,da);
+  return cazTope(e,da);
 }
 
 /* ---- golpes (ZA) ---- donde va a pegar, el suelo se moja y burbujea (avisos-piso-pieles.js) ---- */
@@ -198,7 +199,7 @@ function ahoSuelta(e,acc){
 }
 function ahogadoPiensa(e,dt){
   const a=e.aho,{zona:Z,centro:O,suelta:lejos=AHO.suelta}=ahoLugar(e);a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;if(ahoQuieto(e)){ahoTapando(e,dt);return;}e.prov=10;
-  a.fase=Math.max(a.fase,jefFase(e));a.sueloT-=dt;if(!a.furia&&e.hp<e.max*AHO.furia)a.furia=true;
+  a.fase=Math.max(a.fase,jefFase(e));a.sueloT-=dt;if(jefCae(e,a,dt)){a.meta=null;ahoPoner(e,"aturdido");}/* a fierrazos en los brazos se le cae el cuerpo */if(!a.furia&&e.hp<e.max*AHO.furia)a.furia=true;
   if(!ahoOculto(e))a.cambia-=dt;
   const m=Z===AHO.zona?AHO.margen:0,L=players.filter(j=>ahoSirve(j)&&j.st.x>Z.x0-m&&j.st.x<Z.x1+m&&j.st.z>Z.z0&&j.st.z<Z.z1+m&&ahoArriba(j));a.tiro=Math.max(0,(a.tiro||0)-dt); // al norte no se sale: ahí parte la plaza del Sudario
   jefTurno(e,dt);let j=null,bd=1e9;for(const q of L){const d=jefPeso(e,q,Math.hypot(q.st.x-e.x,q.st.z-e.z));if(d<bd){bd=d;j=q;}}

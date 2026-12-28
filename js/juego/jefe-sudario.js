@@ -113,7 +113,8 @@ function sudarioGolpe(e,dmg,kb,zona,j){
   if(sudHundido(a)||a.huye||!a.filtro&&!a.lugar&&!cazTiene("sudario")&&fpzEspera())return 0;
   if(p==="mascara"&&(a.mv[zona-10]-=dmg)<=0){a.masc&=~(1<<zona-10);a.duele++;if(!SIN_DIBUJO)sudarioPierde(e,zona-10);if(!a.masc)cazRompe(e);}
   if(p==="bracitos"&&a.preso&&a.preso!==j&&(a.brazo+=dmg)>=e.max*SUD.sueltaVida)sudSuelta(e,"duele");
-  return a.filtro?fpzGolpe(e,dmg*SUD.dano[p]):cazTope(e,dmg*SUD.dano[p]);
+  const da=dmg*jefEntra(e,"sudario",p,SUD.dano[p]);if(!a.filtro)jefVence(e,a,da);
+  return a.filtro?fpzGolpe(e,da):cazTope(e,da);
 }
 
 /* ---- marcas (ZA) ---- */
@@ -193,7 +194,7 @@ function sudReaparece(e,L){
   return sudLugar(e,()=>true)||{x:e.x,z:e.z};
 }
 function sudarioPiensa(e,dt){
-  const a=e.sud,p=sudZona(e),m=a.lugar?12:enemies.some(q=>q.aho&&q.hp>0&&!ahoQuieto(q)&&Math.hypot(q.x-e.x,q.z-e.z)<150)?0:SUD.margen;a.t+=dt;a.tiro=Math.max(0,(a.tiro||0)-dt);e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;
+  const a=e.sud,p=sudZona(e),m=a.lugar?12:enemies.some(q=>q.aho&&q.hp>0&&!ahoQuieto(q)&&Math.hypot(q.x-e.x,q.z-e.z)<150)?0:SUD.margen;a.t+=dt;a.tiro=Math.max(0,(a.tiro||0)-dt);if(jefCae(e,a,dt)&&!a.filtro)sudPoner(e,"duele");/* a fierrazos se le abre el manto y se dobla */e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;
   const L=players.filter(j=>sudSirve(j)&&j.st.x>p.x0-m&&j.st.x<p.x1+m&&j.st.z>p.z0-m&&j.st.z<p.z1+m); // fuera de la plaza no persigue a nadie; con El Ahogado cerca, ni un metro afuera: no se pisan
   jefTurno(e,dt);let j=null,bd=1e9;for(const q of L){const d=jefPeso(e,q,Math.hypot(q.st.x-e.x,q.st.z-e.z));if(d<bd){bd=d;j=q;}}
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0;let mv=0;a.salta-=dt;
