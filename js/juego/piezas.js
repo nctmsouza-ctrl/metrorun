@@ -28,17 +28,28 @@ function pzLugar(p,que,id){
   if(que==="instala")return z.e===1?{...pzDonde(z.id),pm:true}:null;
   return null;
 }
+// dónde la deja j con las manos: delante de sus pies, si hay piso parejo y nada estorba; {} si no: queda donde está parado. giro: el de la pieza, de frente a él
+function pzDelante(j,giro=0){
+  const s=j.st,g=s.face+giro,pm=enMetro(j);if(!s.onGround||s.trepa!=null)return{g};
+  const antes=cajasRefugio;if(s.pm)cajasRefugio=PMR.cajas;
+  try{for(const d of PZA_.alza.delante){
+    const x=s.x-Math.sin(s.face)*d,z=s.z-Math.cos(s.face)*d;let y=pm?-99:groundYAt(x,z,s.y+0.3);
+    for(const b of qBoxes(x-0.05,x+0.05,z-0.05,z+0.05))if(b.y1<=s.y+0.2&&b.y1>y)y=b.y1;
+    if(Math.abs(y-s.y)<0.16&&!pointInBox(x,y+0.4,z,0.22)&&!pointInBox((x+s.x)/2,y+0.6,(z+s.z)/2,0.05)&&!enPozo(x,z,1))return{x,y,z,g};
+  }}finally{cajasRefugio=antes;}
+  return{g};
+}
 function pzCae(p){const z=p.z;z.e=2;z.j=null;return{t:"suelta",m:p.m,id:z.id};}
 // j pide algo de una pieza; ya se revisó que esté al lado. Devuelve lo que pasó, o null
 function pzUsar(p,A,j,que,id){
   const z=p.z,m=p.m,yo=misId(j);
-  if(que==="deja")return z&&z.e===1&&z.j===yo?{...pzCae(p),j}:null;
+  if(que==="deja"){if(!z||z.e!==1||z.j!==yo)return null;const r=pzCae(p);Object.assign(z,pzDelante(j));return{...r,j};}
   if(que==="mira"){z.no.push(+id);z.v=true;return{t:"mira",j,m,id:z.id,l:z.l};}
   if(que==="toma"){
     if(pzOcupado(j))return null;
     const q=PZA_.lista[z.id].lugares[z.l],primera=z.e===0;
     if(primera&&q.ola){zonaOla(p,q,q.ola);p.oye={x:j.st.x,z:j.st.z,t:ZON_.oyen};}
-    Object.assign(z,{e:1,j:yo,v:true,x:j.st.x,y:j.st.y,z:j.st.z,pm:enMetro(j)});p.pza=0;
+    Object.assign(z,{e:1,j:yo,v:true,x:j.st.x,y:j.st.y,z:j.st.z,g:j.st.face,pm:enMetro(j)});p.pza=0;
     return{t:"levanta",j,m,id:z.id,primera};
   }
   if(que!=="instala"||z.j!==yo)return null;
@@ -56,12 +67,12 @@ function pzAnda(p,dt,js,A){
   const j=js.find(k=>misId(k)===z.j);
   if(!j||j.ausente||j.st.hp<=0||j.st.inmovil)return[{...pzCae(p),j}];
   const t=j.st;
-  if(t.onGround&&t.trepa==null&&!enPozo(t.x,t.z,2))Object.assign(z,{x:t.x,y:t.y,z:t.z,pm:enMetro(j)}); // el último suelo firme: ahí queda si la suelta
+  if(t.onGround&&t.trepa==null&&!enPozo(t.x,t.z,2))Object.assign(z,{x:t.x,y:t.y,z:t.z,g:t.face,pm:enMetro(j)}); // el último suelo firme: ahí queda si la suelta
   const D=PZA_.lista[z.id];if(!z.pm&&(D.ruido||Math.hypot(t.vx,t.vz)>1.5)&&(p.pza=(p.pza||0)+dt)>=PZA_.cadaRuido){p.pza=0;emitNoise(t.x,t.z,D.ruido||PZA_.ruido,"world");}
   return[];
 }
 // lo que viaja: mientras va en las manos, dónde está ya se sabe por quien la lleva
-const pzFoto=z=>z&&(z.e===1?{...z,fr:Math.ceil(z.fr),x:0,y:0,z:0}:{...z,fr:Math.ceil(z.fr),x:red2(z.x),y:red2(z.y),z:red2(z.z)});
+const pzFoto=z=>z&&(z.e===1?{...z,fr:Math.ceil(z.fr),x:0,y:0,z:0}:{...z,fr:Math.ceil(z.fr),x:red2(z.x),y:red2(z.y),z:red2(z.z),g:red2(z.g||0)});
 // lo que va con el alijo, sin nada que no valga. Un nivel que ya se tenía trae sus piezas puestas; una misión cumplida cuando la mejora se pagaba aparte vale por el nivel
 function pzGuardado(A,g){
   const {pz,pzl}=g||{};A.pz={};A.pzl={};

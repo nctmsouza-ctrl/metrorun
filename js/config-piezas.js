@@ -10,6 +10,7 @@ CONFIG.piezas={
   r:2, vacio:"bitacora",                      // m para tomarla · lo que hay donde no estaba
   ruido:16, cadaRuido:5,                   // al caminar con una pieza algo suena: a cuántos m se oye y cada cuántos s
   pone:{r:1.35,baja:0.7,suelta:0.4,echa:[0.35,0.7],ojo:[0.62,0.65]}, // al instalar: a cuántos m de su lugar hay que estar · s que tarda en bajarla y s que las manos tardan en soltarla · rad que el cuerpo se echa encima, si va en alto y si va en el suelo · en primera persona: a cuántos m queda la vista y cuánto se adelanta como mucho
+  alza:{llega:0.9,camina:0.7,toma:0.4,sube:0.6,kilo:0.012,baja:0.55,suelta:0.35,delante:[0.75,0.6],prisa:2.5}, // al levantarla o dejarla en el suelo: a cuántos m hay que estar y cuántos s se camina hacia ella · s en que las manos llegan, en que sube (y cuánto más por cada kilo), en que baja y en que se sueltan · m delante de los pies donde se deja (el primero que tenga piso libre) · si se va caminando, cuántas veces más rápido
   // en qué zona se instala cada una, y cómo se dice. El punto justo es su puesta (pzDonde)
   donde:{taller:{...CONFIG.taller,en:"el banco del taller",a:"AL TALLER"},enfermeria:{...CONFIG.enfermeria,en:"la enfermería",a:"A LA ENFERMERÍA"},
     anden:{x:3.2,y:-21.3,z:-99,r:3,en:"el andén de don Washington",a:"AL ANDÉN"},habitaciones:{x:52,y:-6.85,z:-98.5,r:3,en:"las habitaciones",a:"A LAS HABITACIONES"}},

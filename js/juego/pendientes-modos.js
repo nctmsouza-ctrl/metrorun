@@ -109,7 +109,7 @@ Object.assign(PEN_M,{
     lugar:(p,q,que)=>que==="levanta"&&p.k.e===2?{x:p.k.x,y:p.k.y,z:p.k.z}:que==="deja"&&p.k.e===1?{x:p.k.x,y:p.k.y,z:p.k.z,r:9}:null,
     usa(p,A,j,q,que){
       const k=p.k,yo=misId(j);
-      if(que==="deja"){if(k.j!==yo)return null;k.e=2;k.j=null;return{t:"deja",j,id:q.id};}
+      if(que==="deja"){if(k.j!==yo)return null;k.e=2;k.j=null;Object.assign(k,pzDelante(j,Math.PI));return{t:"deja",j,id:q.id};}
       if(misionCarga(j)||pzOcupado(j))return null;
       k.e=1;k.j=yo;return{t:"levanta",j,id:q.id};
     },

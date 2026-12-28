@@ -101,7 +101,7 @@ const GOLPE=(function(){
       if(gx!==undefined)_c.set(gx,0,gz).normalize();
       const b=M.skeleton.bones[RES.i];m.golAn=cuelga?{b,r:b.worldToLocal((sale||RES.w).clone()),q:P.size?0.32:0.16}:null; // el chorro se va con la herida: si no, el jefe se movía y la sangre quedaba sola en el aire
       const sangra=!e.ari||cab||arieteParte(e,0,0,{st:{x:e.x-_c.x*5,z:e.z-_c.z*5}})[0]!=="frente"||gx!==undefined&&RES.w.y<e.y+(e.air||0)+e.h*0.4; // de frente lo cubre la plancha, pero las piernas no: ahí el fierro siempre saca sangre
-      if(sangra&&m.piel){const tela=e.sud&&Object.keys(m.K.h).some(k=>k.startsWith("lona")&&m.K.h[k]===M.skeleton.bones[RES.i]);jefeHiere(m,m.piel,RES,(0.14+0.08*F)*(0.5+0.5*he)*clamp(e.h/5.5,0.8,1.6)*(tela?0.55:1)/RES.k);if(perd>1){const J=S.herida.perdigones.jefe;perdigona(M.geometry,Math.min(perd-1,J.max),J.abre,p=>jefeHiere(m,m.piel,{r:p},lerp(...J.perdigon,Math.random())/RES.k));}mana(e,m,M,F); // en el plástico, menos: el hueco alcanzaba el tobillo y el pie quedaba suelto
+      if(sangra&&m.piel){const tela=e.sud&&Object.keys(m.K.h).some(k=>k.startsWith("lona")&&m.K.h[k]===M.skeleton.bones[RES.i]);jefeHiere(m,m.piel,RES,(0.14+0.08*F)*(gx===undefined?S.heridaJefe[0]+S.heridaJefe[1]*he:0.5+0.5*he)*clamp(e.h/5.5,0.8,1.6)*(tela?0.55:1)/RES.k);if(perd>1){const J=S.herida.perdigones.jefe;perdigona(M.geometry,Math.min(perd-1,J.max),J.abre,p=>jefeHiere(m,m.piel,{r:p},lerp(...J.perdigon,Math.random())/RES.k));}mana(e,m,M,F); // en el plástico, menos: el hueco alcanzaba el tobillo y el pie quedaba suelto
      }
       jefeDobla(e,m,F,w,M.skeleton.bones[RES.i],gx!==undefined);
       if(e.ari&&sangra&&!cab)SANGRE.salpica(RES.w.x,RES.w.y,RES.w.z,_c.x,0.1,_c.z,0.8+0.4*F,CONFIG.sangre.oscura,gx!==undefined?CONFIG.sangre.jefe:1);
