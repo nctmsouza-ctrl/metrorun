@@ -3,6 +3,7 @@
    Solo navegador. Script clásico: va después de racha-vista.js. */
 "use strict";
 const RCB_=CONFIG.volver.recibe;
+const RCA={luces:[],farol:null,k:1}; // las luces pintadas de la entrada: [malla, su color], y cuánto queda de las tibias (recibe-animo.js)
 const RECV={}; // quién espera -> {va, i, t, x, z, dice, saluda} · va: s que le quedan ahí · i: tramo del camino · t: última hora vista, en s · dice: lo que falta decir · saluda: s hasta levantar la mano · g, sonrie: con qué gesto y cuánto sonríe (si vienes de morir, nadie celebra)
 const RES_=CONFIG.volver.reservas,RESV={}; // lo guardado que se ve en el alijo, por mueble
 const datoPremio=()=>datoPara()?.t||backpack.items[Object.keys(datoDe(ciclo.alijo).da)[0]].name; // lo que pide la gente o, si no falta nada, la primera cosa del dato
@@ -13,9 +14,9 @@ function updReservas(ya){
   const A=ciclo.alijo.stock;for(const [id,,n,L] of RES_.hay)if(RESV[id])RESV[id].visible=Object.keys(A).reduce((t,k)=>t+(L.includes(k)||L[0]==="balas"&&CONFIG.municion[k]?A[k]:0),0)>=n;
 }
 const recibePuede=o=>oficioEsta(o)&&!(o==="mecanico"&&linNachoFuera());
-function recibeInstalar(){const [x,y,z]=RCB_.farol,f=rubenFarol();f.position.set(x,y,z);f.name="farol_entrada";escenas.metroScene.add(f);
+function recibeInstalar(){const [x,y,z]=RCB_.farol,f=rubenFarol();f.position.set(x,y,z);f.name="farol_entrada";RCA.farol=f;escenas.metroScene.add(f);
   // de afuera entra frío por la junta de la compuerta; las reservas y la gente, en luz tibia. Resplandores pintados, sin sumar luces
-  for(const [c,w,h,k,p,r] of RCB_.luces){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:glowTex,color:c,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:!r[1],polygonOffsetFactor:-4}));m.position.set(...p);m.rotation.set(...r);m.material.color.multiplyScalar(2*k);m.name="luz_entrada";escenas.metroScene.add(m);}
+  for(const [c,w,h,k,p,r] of RCB_.luces){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:glowTex,color:c,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:!r[1],polygonOffsetFactor:-4}));m.position.set(...p);m.rotation.set(...r);m.material.color.multiplyScalar(2*k);m.name="luz_entrada";m.userData.tibia=c>>16>(c&255);RCA.luces.push([m,m.material.color.clone()]);escenas.metroScene.add(m);}
   for(const [id,rx,,,dy,t] of RES_.hay)if(hasModel("prop_"+id)){const m=RESV[id]=new THREE.Mesh(...muebleGLB("prop_"+id));m.position.set(rx,RES_.y+dy,RES_.z);m.scale.setScalar(t);m.rotation.y=Math.PI;m.name="reserva_"+id;m.castShadow=m.receiveShadow=true;m.visible=false;escenas.metroScene.add(conLOD(m));}
   const ia=escenas.get("metro-pm01").interactables.find(q=>q.id==="salir"),txt=ia?.txt;if(ia)Object.defineProperty(ia,"txt",{get:()=>perdidaHay()?"COMPUERTA · Salir a buscar tu mochila":datoHay()>=0&&!(SAL.t>0&&SAL.luto&&!datoPara())?"COMPUERTA · Salir a buscar: "+datoPremio():txt}); // la puerta nombra el premio
   hazInstalar();hojaInstalar();mesaInstalar();
@@ -88,9 +89,9 @@ function recibeFrase(o,d){
 function recibeLlega(d){
   d.gente=genteAhora();const luto=d.gente?.que==="luto"||d.gente?.que==="grave";
   const L=Object.keys(RCB_.quienes).filter(recibePuede);for(const o in RECV)delete RECV[o];recibeLuz("",null,null);
-  const n=prog.sal.n%(L.length||1),sube=prog.lvl>d.lvl&&!luto;
-  [...L.slice(n),...L.slice(0,n)].slice(0,sube?2:1).forEach((o,k)=>{const [x,z]=k?RCB_.sitio2:RCB_.sitio,G=k||!luto?null:recibeLleva(o,d.gente.id,x,z); // si se subió de nivel, vienen los dos; habla uno solo
-    RECV[o]={va:G?RCB_.lleva.espera:RCB_.espera+k,C:G||recibeCamino(o,k),guia:!!G,falta:RCB_.lleva.aguanta,mesa:null,k,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7,g:luto?"asiente":d.cae?"saluda":RCB_.quienes[o].gesto,sonrie:d.cae||luto?0:RCB_.sonrie};OFIV.dicho.add(o);if(!k)recibeCarga(o,G?[]:d.trae);}); // ya se saludaron
+  const n=prog.sal.n%(L.length||1),bien=d.gente?.que==="mejor",sube=(prog.lvl>d.lvl||bien)&&!luto;SAL.bien=bien;
+  [...L.slice(n),...L.slice(0,n)].slice(0,sube?2:1).forEach((o,k)=>{const [x,z]=k?RCB_.sitio2:RCB_.sitio,G=k||!luto?null:recibeLleva(o,d.gente.id,x,z); // si se subió de nivel o alguien se mejoró, vienen los dos; habla uno solo
+    RECV[o]={va:G?RCB_.lleva.espera:RCB_.espera+k,C:G||recibeCamino(o,k),guia:!!G,falta:RCB_.lleva.aguanta,mesa:null,k,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7,g:luto?"asiente":d.gente?.que==="mejor"?"celebra":d.cae?"saluda":RCB_.quienes[o].gesto,pena:luto,sonrie:luto?-RCB_.animo.cara:d.cae?0:d.gente?.que==="mejor"?1:RCB_.sonrie};OFIV.dicho.add(o);if(!k)recibeCarga(o,G?[]:d.trae);}); // ya se saludaron
 }
 // de la compuerta a la mesa del comedor y de ahí a su puesto. El tercer número: s que se queda, mirando la mesa
 function recibeCamino(o,k){const M=RCB_.mesa,[x,z]=M.sitios[k];return[...M.camino,[x,M.antes],[x,z,M.queda],[x,M.antes],...M.camino.slice(1).reverse(),...RCB_.quienes[o].camino.slice(1)];}
@@ -115,7 +116,7 @@ function recibeLleva(o,id,x,z){
 // un paso del que recibe; r: dónde estaría por su ronda, que es donde termina
 function recibePaso(o,t,r){
   const R=RECV[o];if(!R)return r;
-  const K=OFIV[o]?.K;if(K)K.sonrie=!ciclo.fuera&&R.va>0&&R.saluda==null?R.sonrie:0; // la sonrisa, desde que saluda hasta que se va (caras.js)
+  const K=OFIV[o]?.K;if(K)K.sonrie=!ciclo.fuera&&(R.pena||R.va>0&&R.saluda==null)?R.sonrie:0; // la sonrisa, desde que saluda hasta que se va (caras.js)
   if(ciclo.fuera){delete RECV[o];return r;}
   const dt=clamp(t-(R.t||t),0,0.1);R.t=t;
   if(R.va>0){

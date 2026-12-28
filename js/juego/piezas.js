@@ -88,7 +88,7 @@ function pzAca(p,j){
   const D=pzDe(p),z=D&&D.s;if(!D||z.e)return"";
   const L=D.lugares.filter((q,i)=>z.v?i===z.l:!z.no.includes(i)).sort((a,b)=>Math.hypot(a.x-j.x,a.z-j.z)-Math.hypot(b.x-j.x,b.z-j.z));
   for(const q of L){const t=tabLlega(j,{...q,lugar:pzCorto(q)});if(t)return t;}
-  return L[0]&&tabJunto(j,L[0],TAB_.llego)?"Es por aquí. Busquen "+D.la+(z.v?".":", o el papel que dice dónde quedó."):"";
+  return L[0]&&tabJunto(j,L[0],TAB_.llego)?(L[0].ahi||"Es por aquí. Busquen "+D.la)+(z.v?".":", o el papel que dice dónde quedó."):"";
 }
 // para probarlas sin jugar lo anterior: ?mision=taller parte al lado de quien las pide; con el nombre largo, lo mismo con el nivel 2 ya puesto (los usa dialogos.js). No guardan
 const _pzPrueba=(z,n)=>[()=>{const o=OFI_[ZON_.misiones[z][n].de];return[o.x-2*Math.sin(o.giro),o.y+0.05,o.z-2*Math.cos(o.giro),o.giro+Math.PI];},A=>{
