@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 191 KB, 1662 líneas
+## js/config.js — 191 KB, 1663 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1536,7 +1536,7 @@ _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su na
 _en el refugio de un aliado el aire es limpio (aire.js)_
 `DLG:8` `dlgGuardado:12` `DLG_SI:26` `DLG_HAZ:33` `dlgAlianza:45` `comRompe:50` `comCaeLider:58` `DLG_VOTA:59` `dlgInicio:63` `dlgFin:68` `dlgPone:70` `dlgElige:78` `dlgCuenta:88` `dlgUsar:99` `dlgPaso:119` `socPaso:132` `socSale:151` `socIr:169` `socActua:177` `DLG_PRUEBA:193`
 
-## js/core/red-ciclo.js — 15 KB, 227 líneas
+## js/core/red-ciclo.js — 15 KB, 228 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
 `PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:18` `pmDestino:20` `CIR:26` `caidoDist:28` `alijoPaga:36` `SALAS:38` `alijoGasta:41` `alijoMejora:46` `alijoNuevo:54` `cicloKilos:68` `redCae:76` `municionPasa:96` `alijoDevuelve:111` `cicloUsar:116` `redPasoCiclo:176`
 
@@ -1605,9 +1605,9 @@ _colores de los dos mapas: los mismos de css/estilo.css_
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
 `elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:132` `panelTramos:151` `ajustesVer:153` `syncAudioUI:162` `DIST:212` `ponerDist:213` `elegirDist:214` `POST_INP:219` `ajusteFabrica:228` `AJUSTE_FABRICA:237` `LOCK:275` `lockPtr:276` `startGame:277` `continuaTexto:301`
 
-## js/juego/ciclo-aire.js — 20 KB, 279 líneas
+## js/juego/ciclo-aire.js — 20 KB, 281 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`cicloEmpezar:17` `cicloGuardar:30` `mochilaPoner:42` `mochilaCantidad:43` `RADIO_NIVEL:46` `radioAire:48` `dotacion:65` `cicloSalir:75` `cicloLlegar:82` `caerEnCombate:91` `segundoAliento:100` `soltarBolsa:110` `recogerBolsa:131` `reaparecer:157` `columnaLuz:167` `BALIZA_XZ:176` `updBaliza:186` `BOLSA:193` `ponerBolsa:202` `hudAire:219` `updCiclo:246`
+`cicloEmpezar:17` `cicloGuardar:30` `mochilaPoner:42` `mochilaCantidad:43` `RADIO_NIVEL:46` `radioAire:48` `dotacion:65` `cicloSalir:75` `cicloLlegar:82` `caerEnCombate:91` `segundoAliento:100` `soltarBolsa:110` `recogerBolsa:131` `reaparecer:157` `columnaLuz:167` `BALIZA_XZ:176` `updBaliza:186` `BOLSA:193` `ponerBolsa:202` `hudAire:219` `updCiclo:247`
 
 ## js/juego/compresores.js — 2 KB, 30 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_
@@ -1910,9 +1910,9 @@ _antena de techo sobre un trípode, con su barra para girarla. Devuelve lo que g
 _lo que llega del servidor_
 `ENCV:5` `encHace:8` `encRed:13` `encEntregaA:16` `encLineas:18` `encInstalar:22` `encMalla:40` `encMonta:41` `encClava:56` `encDibuja:61` `ENC_DICE:82` `ENC_AVISO:89` `encSuceso:101` `encMapa:117` `updEnc:132`
 
-## js/juego/salida.js — 13 KB, 144 líneas
+## js/juego/salida.js — 14 KB, 146 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
-`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:60` `salTrae:71` `salMod:77` `salSirve:81` `salidaMuestra:95` `salToma:125` `salidaCuenta:131` `updSalida:135`
+`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:60` `salTrae:71` `salMod:77` `salSirve:81` `salidaMuestra:95` `salToma:127` `salidaCuenta:133` `updSalida:137`
 
 ## js/juego/racha-vista.js — 22 KB, 201 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
@@ -2102,9 +2102,9 @@ _el cuero: secciones de talón a punta [x, medio ancho, alto]; la suela, la mism
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
 
-## js/juego/ciclo-red.js — 8 KB, 146 líneas
+## js/juego/ciclo-red.js — 8 KB, 150 líneas
 _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar_
-`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `pasaA:60` `munPasa:71` `pasaSuceso:81` `cicloSuceso:97` `alijoPide:141` `alijoRed:145`
+`CIC:5` `cicloVolver:11` `cicloAvisa:13` `cicloAdjuntar:14` `redEscena:19` `redCaidas:29` `cicloCerca:36` `curables:49` `reanimaA:56` `pasaA:64` `munPasa:75` `pasaSuceso:85` `cicloSuceso:101` `alijoPide:145` `alijoRed:149`
 
 ## js/juego/duelo-vista.js — 4 KB, 66 líneas
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_

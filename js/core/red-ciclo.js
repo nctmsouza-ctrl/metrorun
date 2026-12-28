@@ -70,7 +70,7 @@ function cicloKilos(id){
   return Object.hasOwn(CIR.kilos,id)?CIR.kilos[id].w||0:-1;
 }
 // lo que avisa cada PC: [carga 0 a 1, se ahoga, tecla de levantar apretada, se desmayó, protección del chaleco]
-const cicloValido=v=>Array.isArray(v)&&v.length===5&&v.every(Number.isFinite)&&v[0]>=0&&v[0]<=3&&v[4]>=0&&v[4]<=12;
+const cicloValido=v=>Array.isArray(v)&&v.length===6&&v.every(Number.isFinite)&&v[0]>=0&&v[0]<=3&&v[4]>=0&&v[4]<=12;
 // vida 0 en el servidor: queda caído y los demás pueden levantarlo (la llama hurt)
 // de: quién lo mató, en un duelo
 function redCae(j,k="caido",de=null){
@@ -196,6 +196,7 @@ function redPasoCiclo(w,js,dt){
       if(!c)continue;
       if(c.k!=="desmayo")s.hp=0; // así los enemigos lo dejan
       c.t=Math.max(0,c.t-dt);
+      if(j.ciclo[5]&&!w.duelo&&js.every(k=>k===j||k.ausente)){c.t=0;c.lev=0;} // sin nadie a quien esperar, se vuelve cuando uno quiere
       if(c.k!=="muerto"){
         // lo levanta el compañero que mantenga la tecla al lado; solo en la sala, se levanta él mismo
         const q=js.every(k=>k===j||k.ausente)?(j.ciclo[2]?j:null):js.find(k=>k!==j&&!k.st.inmovil&&k.st.hp>0&&k.ciclo[2]&&!!k.st.pm===!!s.pm&&Math.abs(k.st.y-s.y)<2&&caidoDist(s,k.st.x,k.st.z)<CAIDA_.alcanza+CIR.margen);
