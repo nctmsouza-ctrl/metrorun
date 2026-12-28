@@ -77,8 +77,8 @@ const GOLMOT={
   },
   /* ---- las dos moles ---- el balazo entra como un empujón a dos resortes pesados: uno las echa atrás y el otro las tuerce hacia el lado herido. En una ráfaga los empujones se suman.
      La Hora Punta: el golpe sube por el tronco vagón a vagón, la cabeza llega última y las puertas del pecho traquetean. La Camilla: el catre entero recula y se ladea sobre sus patas clavadas */
-  mole(e,m,d,w,F){ // d: hacia dónde iba la bala · w: dónde pegó
-    const C=CONFIG.golpes.mole[e.pes.k];if(!C)return;const c=Math.cos(e.g.rotation.y),n=Math.sin(e.g.rotation.y),lx=d.x*c-d.z*n,lz=d.x*n+d.z*c,lado=(w.x-e.x)*c-(w.z-e.z)*n,o=m.mole||(m.mole={x:[0,0,0],v:[0,0,0],L:[]}),f=Math.pow(clamp(F,...C.fuerza),C.calibre)*(e.pes.acc==="anda"?1:C.enAtaque),s=Math.abs(lado)>0.12?Math.sign(lado):Math.random()<0.5?-1:1;
+  mole(e,m,d,w,F,arma){ // d: hacia dónde iba el golpe · w: dónde pegó · arma: si fue con un fierro
+    const C=CONFIG.golpes.mole[e.pes.k];if(!C)return;const c=Math.cos(e.g.rotation.y),n=Math.sin(e.g.rotation.y),lx=d.x*c-d.z*n,lz=d.x*n+d.z*c,lado=(w.x-e.x)*c-(w.z-e.z)*n,o=m.mole||(m.mole={x:[0,0,0],v:[0,0,0],L:[]}),f=Math.pow(clamp(F,...C.fuerza),C.calibre)*(arma?C.fierro*(CONFIG.golpes.pesaFierro[arma]??1):1)*(e.pes.acc==="anda"?1:C.enAtaque),s=Math.abs(lado)>0.12?Math.sign(lado):Math.random()<0.5?-1:1;
     o.t=0;o.v[0]+=lz*f*C.w;o.v[1]+=lx*f*C.w;o.v[2]+=s*f*C.w;
   },
   molePaso(k,m,h,dt){

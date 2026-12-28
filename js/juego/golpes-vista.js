@@ -78,8 +78,8 @@ const GOLPE=(function(){
     const l=Math.hypot(dx,dy,dz)||1,F=clamp(0.35+dmg/45,0.4,2.2),w=dmg/(e.max||1),t=performance.now()/1000;_q.set(x,y,z);_c.set(dx/l,dy/l,dz/l);
     if(e.pes){
       const K=m.K;if(!K||!K.V||!m.ini)return null;const V=K.V;e.g.updateMatrixWorld(true);
-      if(!busca(V.geo,matPes(K,1),_q,_c,0.14,1,1e9,GOLMOT.duro(e.pes.k,V.nom)))return null;if(gx!==undefined)_c.set(gx,0,gz).normalize();
-      if(gx===undefined)GOLMOT.mole(e,m,_c,RES.w,F);
+      if(!busca(V.geo,matPes(K,1),_q,_c,0.14,1,1e9,GOLMOT.duro(e.pes.k,V.nom)))return null;if(gx!==undefined){if(e.grande&&RES.w.y>_q.y+S.alzaFierro)return null;_c.set(gx,0,gz).normalize();} // mirando para arriba, el machetazo le abría el cuello a La Hora Punta, a nueve metros
+      GOLMOT.mole(e,m,_c,RES.w,F,gx===undefined?"":GOLPE.arma);
       if(GOLMOT.suena(e,RES,gx!==undefined)){if(e.pes.k==="camilla")GOLMOT.catre(m,"",F);return RES.w;} // fierro contra fierro: ni herida ni sangre
       if(V.piel)jefeHiere(m,V.piel,RES,(0.12+0.08*F)*(0.5+0.5*he)/RES.k);
       else hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.035+0.075*F)*he/RES.k,0.26);
