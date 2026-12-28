@@ -5,17 +5,19 @@
    Script clásico: comparte el ámbito global; va después de personajes-tirado.js (usa tirMiembro y tirAlcanza). */
 "use strict";
 const _esX=new THREE.Vector3(1,0,0),ESC_=CONFIG.acciones.escala,ALZ_=CONFIG.acciones.alza,_esV=Array.from({length:7},()=>new THREE.Vector3()),_esQ=Array.from({length:5},()=>new THREE.Quaternion()),_esM=new THREE.Matrix4(),_esU=new THREE.Vector3(1,1,1);
+// los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vueltas por segundo y no se entendía
+const _esT=[],escalaTranco=n=>{const P=ESC_.peldanos[n]||ESC_.peldanos[0];return _esT[n]||(_esT[n]={...P,paso:P.paso*ESC_.salta});};
 // la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuerpo queda
 function escalaDe(s){
-  let m=null,d0=2.5;TREPAS.forEach((T,n)=>{const q=T.q,D=trepaDe(q),d=Math.hypot(s.x-q.x,s.z-q.z);if(d<d0){d0=d;const P=ESC_.peldanos[n]||ESC_.peldanos[0];m={n:Math.floor((T.techo+P.sobra-P.y0)/P.paso),g:D.g,fx:D.fx,fz:D.fz,x:q.x+D.fx*P.lejos,z:q.z+D.fz*P.lejos,P};}});return m;
+  let m=null,d0=2.5;TREPAS.forEach((T,n)=>{const q=T.q,D=trepaDe(q),d=Math.hypot(s.x-q.x,s.z-q.z);if(d<d0){d0=d;const P=escalaTranco(n);m={n:Math.floor((T.techo+P.sobra-P.y0)/P.paso),g:D.g,fx:D.fx,fz:D.fz,x:q.x+D.fx*P.lejos,z:q.z+D.fz*P.lejos,P};}});return m;
 }
 // toma la escala con la izquierda mientras la derecha guarda el arma en su lugar; antes el arma saltaba a la espalda. Reusa el cambio de arma (personajes-acciones.js)
 function escalaGuarda(K){if(K.cambio){if(K.cambio.a===K.arma)K.cambio=null;else accTermina(K);}armaGuarda(K);if(K.cambio){K.cambio.escala=true;K.cambio.v=ESC_.guarda;}}
 const escalaGuardando=K=>!!K.cambio&&!!K.cambio.escala&&K.cambio.t<ACC_.cambio.guarda;
 /* un miembro. alto: altura media de su peldaño sobre los pies del cuerpo · o: 0 o 1, qué peldaños le tocan (uno por medio).
    Devuelve la altura (mundo) y cuánto está en el aire (0 a 1). Al subir el cuerpo dos peldaños, el miembro se queda en el suyo la mitad del camino */
-function escalaPaso(y,alto,o,P,N){
-  const c=(y+alto-P.y0)/P.paso/2-o/2,k=Math.round(c),e=c-k,a=ESC_.agarra,t=e>a?(e-a)/(1-2*a):e<-a?(e+1-a)/(1-2*a):0,n=e<-a?k-1:k,u=P.y0+P.paso*(N-(N+o&1)); // t: del peldaño n al que sigue · u: el último que hay
+function escalaPaso(y,alto,o,P,N,a=ESC_.agarra){
+  const c=(y+alto-P.y0)/P.paso/2-o/2,k=Math.round(c),e=c-k,t=e>a?(e-a)/(1-2*a):e<-a?(e+1-a)/(1-2*a):0,n=e<-a?k-1:k,u=P.y0+P.paso*(N-(N+o&1)); // t: del peldaño n al que sigue · u: el último que hay
   return {y:Math.min(u,P.y0+P.paso*(2*(n+suave(t))+o)),t,aire:t>0?Math.sin(Math.PI*t):0};
 }
 // postura del tronco: la llama poseCharacter. Los brazos y las piernas quedan cerca y los termina escalaPone
@@ -23,7 +25,7 @@ function escalaPose(s,K,TJ){
   const E=K.esc||(K.esc={w:0,u:0}),M=escalaDe(s),c=M?Math.cos(2*Math.PI*((s.y+ESC_.mano-M.P.y0)/M.P.paso/2)):0; // c: 1, la izquierda toma; -1, la derecha
   const f=s.trF|0,borde=f===3||f===4,sube=borde?ESC_.borde:null;
   Object.assign(TJ,{shLX:2.2+0.4*c,shRX:2.2-0.4*c,elL:0.7,elR:0.7,shLZ:-0.15,shRZ:0.15,thLX:0.75-0.35*c,knL:1.3-0.4*c,thRX:0.75+0.35*c,knR:1.3+0.4*c,
-    hipsRZ:0.07*c,hipsRY:0.08*c,chRY:-0.16*c,chRZ:-0.06*c,spRX:-0.06,chRX:-0.05,hdRX:0.28,hdRY:0.1*c,hair:-0.1});
+    spRX:-0.06,chRX:-0.05,hdRX:0.28,hair:-0.1});
   if(escalaGuardando(K)){TJ.shRX=ESC_.porta[0];TJ.elR=ESC_.porta[1];} // con el arma en la mano, la derecha no sube al peldaño: la llevaba sobre la cabeza
   if(sube){ // pasa el borde: empuja con los dos brazos, sube una pierna, después la otra, y estira para pisar
     const t=E.t=f===3?Math.min(1,s.trU||E.t+0.03):1-(s.trU||0),n=["thLX","knL","thRX","knR","spRX","chRX","shLX","elL","shRX","elR","hdRX"];
@@ -35,7 +37,7 @@ function escalaPose(s,K,TJ){
 // una pierna hasta que el tobillo quede en W, con la rodilla hacia adelante y afuera; el pie queda plano y mirando al frente
 function escalaPierna(K,L,l,W,yaw,w){
   K.hips.updateWorldMatrix(true,false);const qi=K.hips.getWorldQuaternion(_esQ[0]).invert(),C=L.th.getWorldPosition(_esV[0]),e=K.alto||1,a=16*V*e,b=15*V*e,d=_esV[1].copy(W).sub(C),n=Math.min(d.length(),(a+b)*0.995);d.normalize();
-  const x=(a*a-b*b+n*n)/(2*n),h=Math.sqrt(Math.max(0,a*a-x*x)),p=_esV[2].set(-Math.sin(yaw)+l*0.45*Math.cos(yaw),0.35,-Math.cos(yaw)-l*0.45*Math.sin(yaw));p.addScaledVector(d,-p.dot(d)).normalize();
+  const x=(a*a-b*b+n*n)/(2*n),h=Math.sqrt(Math.max(0,a*a-x*x)),p=_esV[2].set(-Math.sin(yaw)+l*0.3*Math.cos(yaw),0.35,-Math.cos(yaw)-l*0.3*Math.sin(yaw));p.addScaledVector(d,-p.dot(d)).normalize();
   const u=_esV[3].copy(d).multiplyScalar(x).addScaledVector(p,h),v=_esV[4].copy(d).multiplyScalar(n).sub(u);u.applyQuaternion(qi);v.applyQuaternion(qi);
   tirMiembro(L.th,L.kn,u.x,u.y,u.z,v.x,v.y,v.z,-1,w);
   L.kn.updateWorldMatrix(true,false);L.an.quaternion.slerp(L.kn.getWorldQuaternion(_esQ[1]).invert().multiply(_esQ[2].setFromAxisAngle(TIR_Y,yaw)),w);L.to.quaternion.slerp(RAG_NADA,w);
@@ -51,10 +53,13 @@ function escalaPone(s,K,dt){
   const w=suave(E.w);if(!w||!M||mio)return;
   // quieto a medio paso no se queda con la mano en el aire: termina de tomar
   const quieto=Math.abs(s.y-(E.y??s.y))<0.002;E.y=s.y;E.q=clamp((E.q||0)+(quieto?dt:-dt)/0.2,0,1);
+  // el tronco sigue a las manos en el mismo cuadro (por la postura llegaba tarde y se borraba): la cadera va a la bota que empuja, el hombro sube con la mano que busca y el cuerpo se pega al tirar
+  {const G=ESC_.vive,a=Math.PI*(s.y+ESC_.mano-M.P.y0)/M.P.paso,c=Math.cos(a),m=suave(E.wp)*(1-suave(E.t||0)),q=1-0.6*suave(E.q||0),v=m*q,z=Math.cos(a-0.8),n=1-c*c;
+    K.hips.position.x+=G.corre*z*v;K.hips.rotation.y+=G.cadera*c*v;K.hips.rotation.z+=G.ladea*0.6*c*v;K.spine.rotation.x-=G.tira*0.5*n*v;K.chest.rotation.x-=G.tira*0.5*n*v;K.chest.rotation.y-=G.pecho*c*v;K.chest.rotation.z-=G.ladea*c*v;K.head.rotation.x+=G.tira*0.6*n*v;K.head.rotation.y+=(G.pecho-G.cadera)*0.7*c*v;K.head.rotation.z+=G.ladea*0.4*c*v;}
   const P=M.P,p=K.player.position,k=ESC_.separa*suave(E.wp);p.x-=M.fx*k;p.z-=M.fz*k;K.player.updateMatrixWorld(true);
   const rx=Math.cos(M.g),rz=-Math.sin(M.g),q=suave(E.q);
   for(const l of [-1,1]){
-    const o=l<0?0:1,L=l<0?K.legL:K.legR,F=escalaPaso(s.y,ESC_.pie,o,P,M.n),A=escalaPaso(s.y,ESC_.mano,o,P,M.n),fin=(X)=>{if(X.t>0&&q>0){const r=P.y0+P.paso*(2*Math.round((X.y-P.y0)/P.paso/2-o/2)+o);X.y=lerp(X.y,r,q);X.aire*=1-q;}};fin(F);fin(A);
+    const o=l<0?0:1,L=l<0?K.legL:K.legR,F=escalaPaso(s.y,ESC_.pie,o,P,M.n,ESC_.pisa),A=escalaPaso(s.y,ESC_.mano,o,P,M.n),fin=(X)=>{if(X.t>0&&q>0){const r=P.y0+P.paso*(2*Math.round((X.y-P.y0)/P.paso/2-o/2)+o);X.y=lerp(X.y,r,q);X.aire*=1-q;}};fin(F);fin(A);
     const by=Math.max(F.y+ESC_.suela,p.y+0.09),bd=-ESC_.punta-0.13*F.aire;escalaPierna(K,L,l,_esV[5].set(M.x+M.fx*bd+rx*l*ESC_.ancho[1],by+0.05*F.aire,M.z+M.fz*bd+rz*l*ESC_.ancho[1]),M.g,suave(E.wp));
     const fd=_esV[1].set(M.fx*0.5,0.87,M.fz*0.5),qm=ragMarco(_esQ[3],_esV[2].copy(fd).negate(),_esV[3].set(-l*M.fx,0,-l*M.fz)),hd=-ESC_.palma-0.09*A.aire; // dedos arriba, palma al peldaño
     const mu=_esV[6].set(M.x+M.fx*hd+rx*l*ESC_.ancho[0],A.y-ESC_.muneca,M.z+M.fz*hd+rz*l*ESC_.ancho[0]),codo=[0.75,-0.6,0.25];

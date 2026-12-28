@@ -83,6 +83,14 @@ const MNDP={
   // libro cerrado, a veces abierto boca abajo
   libro(M,x,z,g,R,y=0){const T=mndGira(x,z,g),col=[0x7a3a30,0x39546a,0x5a6a44,0x8a7446,0x3e3a48][R()*5|0],w=0.15,l=0.21,h=0.018+R()*0.025;if(R()<0.3){mndMalla(M,"libro",4,1,(u,v)=>T((u-0.5)*w*1.9,y+0.006+0.055*(1-Math.abs(u-0.5)*2),(v-0.5)*l),col);return;}
     const N=[[-w/2,-l/2],[w/2,-l/2],[w/2,l/2],[-w/2,l/2]];for(let i=0;i<4;i++){const A=N[i],B=N[(i+1)%4];mndMalla(M,"hoja",1,1,(u,v)=>T(lerp(A[0],B[0],u),y+0.002+v*h,lerp(A[1],B[1],u)),i===3?col:0xb8ae94);}mndMalla(M,"libro",1,1,(u,v)=>T((u-0.5)*w*1.04,y+h+0.003,(v-0.5)*l*1.03),col);},
+  // cajita cerrada: de remedio, de perfume o cubo de juguete. franja: color de la banda de la tapa
+  cajita(M,x,z,g,R,y=0,w=0.065,l=0.13,h=0.035,col,franja){const T=mndGira(x,z,g),c=col||[0xd6d2c6,0xc4ccc8,0xd2c4b4,0xb8c4cc][R()*4|0],f=franja||[0x2f6a8a,0x9c3a34,0x3f7a4a,0xb8862c,0x6a4a80][R()*5|0],N=[[-w/2,-l/2],[w/2,-l/2],[w/2,l/2],[-w/2,l/2]];
+    for(let i=0;i<4;i++){const A=N[i],B=N[(i+1)%4];mndMalla(M,"hoja",1,1,(u,v)=>T(lerp(A[0],B[0],u),y+0.003+(1-v)*h,lerp(A[1],B[1],u)),i%2?f:c,()=>[0.5,0.5]);mndMalla(M,"hoja",1,1,(u,v)=>T(lerp(A[0],B[0],1-u),y+0.003+(1-v)*h,lerp(A[1],B[1],1-u)),i%2?f:c,()=>[0.5,0.5]);}
+    for(const [a,b,k] of [[0,0.3,f],[0.3,1,c]])mndMalla(M,"hoja",1,1,(u,v)=>T((u-0.5)*w,y+h+0.003,(lerp(a,b,v)-0.5)*l),k,()=>[0.5,0.5]);},
+  cubo(M,x,z,g,R,y=0){const c=[0xa83a30,0x2f5f94,0xc09a30,0x3f7f4c][R()*4|0];MNDP.cajita(M,x,z,g,R,y,0.075,0.075,0.072,c,dimc(c,0.8));},
+  frasco(M,x,z,g,R,y=0){const r=0.022+R()*0.014,c=[0xc8b8a0,0xa86a80,0x6a8aa0,0xd4cfc4,0x7a5030][R()*5|0];MNDP.rueda(M,"envase",x,z,g,y,0.1+R()*0.05,[[0,0],[0,r],[0.62,r],[0.7,r*0.55],[0.72,r*0.7],[1,r*0.7],[1,0]],c,9,0,R);},
+  // pelota de plástico medio desinflada, a gajos de dos colores
+  pelota(M,x,z,g,R,y=0){const T=mndGira(x,z,g),r=0.09+R()*0.04,h=0.72+R()*0.28,C=[[0xa83a30,0xd0ccc0],[0x2f5f94,0xc09a30],[0x3f7f4c,0xd0ccc0]][R()*3|0],i0=R()*3;for(let k=0;k<6;k++)mndMalla(M,"envase",3,8,(u,v)=>{const a=(k+1-u)/6*6.2832,b=(0.5-v)*3.1416,p=Math.cos(b)*r,q=Math.sin(b)*r,t=Math.cos(a)*p;return T(t*Math.cos(i0)-q*Math.sin(i0),y+(r+(t*Math.sin(i0)+q*Math.cos(i0)))*h,Math.sin(a)*p);},C[k%2],()=>[0.5,0.5]);},
   yeso(M,x,z,g,R,y=0,k=0.09){const T=mndGira(x,z,g),w=k*(0.7+R()*0.9),l=k*(0.6+R()*0.6),h=k*(0.25+R()*0.35),q=R()*0.3;const N=[[-w/2,-l/2],[w/2,-l/2*(1-q)],[w/2*(1-q),l/2],[-w/2*(1-q),l/2*(1+q)]],col=[0x9d978b,0x8d867a,0x8a5a44,0xaaa598][R()*4|0];for(let i=0;i<4;i++){const A=N[i],B=N[(i+1)%4];mndMalla(M,"yeso",1,1,(u,v)=>T(lerp(A[0],B[0],u)*(1-v*0.2),y+v*h*(i&1?1:0.8+0.2*(i===0?1-u:u)),lerp(A[1],B[1],u)*(1-v*0.2)),col);}
     mndMalla(M,"yeso",1,1,(u,v)=>{const a=lerp(N[0][0],N[1][0],u)*(1-v)+lerp(N[3][0],N[2][0],u)*v,b=lerp(N[0][1],N[1][1],u)*(1-v)+lerp(N[3][1],N[2][1],u)*v;return T(a*0.8,y+h*(0.86+0.14*(1-u)),b*0.8);},col);}
 };
@@ -116,7 +124,12 @@ const MND_MONTON={
   merca3:[0.8,0.45,[["saco",1],["java",2],["caja",1],["plancha",2],["lata",3],["yeso",5]]],
   merca4:[0.7,0.45,[["java",1],["caja",1],["envase",5],["vaso",5],["trapo",1],["botella",2],["papel",3]]],
   merca5:[0.75,0.45,[["libro",11],["papel",7],["caja",2],["diario",2]]],
-  merca6:[0.8,0.45,[["trapo",5],["java",1],["caja",1],["bolsa",1],["papel",2]]]
+  merca6:[0.8,0.45,[["trapo",5],["java",1],["caja",1],["bolsa",1],["papel",2]]],
+  // remedios · juguetes y bazar · perfumes y cremas · dulces
+  merca7:[0.8,0.45,[["caja",1],["cajita",20],["frasco",6],["papel",3],["bolsa",1]]],
+  merca8:[0.8,0.45,[["caja",1],["pelota",3],["cubo",9],["cajita",4],["envase",3],["vaso",4]]],
+  merca9:[0.75,0.45,[["caja",1],["frasco",12],["cajita",10],["papel",2],["vidrio",1]]],
+  merca10:[0.75,0.45,[["caja",1],["envase",15],["vaso",2],["cajita",5],["bolsa",1]]]
 };
 // malla de un montón, armada una vez: {p,n,u,c,i}
 function mndMonton(k){

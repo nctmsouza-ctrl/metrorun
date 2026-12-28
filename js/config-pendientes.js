@@ -48,7 +48,7 @@ CONFIG.volver.pendiente={
         pide:"Rosa Quilodrán, parvularia. Contaba a los niños dos veces antes de salir. Ese día le faltó uno y se devolvió. Todavía anda contando.",
         deja:{nombre:"LISTA DEL CURSO",lugar:"la sala infantil",puerta:[202.6,-161.4,"Es la puerta de madera en arco, frente a la cancha."],prop:"parvulo",an:0.5,x:211.05,y:0.15,z:-171.95,giro:-1.57},
         halla:"Hay una firma al margen: a ese niño lo retiraron a las doce. No faltaba nadie. Ella sigue contando en el jardín, de cara a la pared.",
-        iba:{nombre:"DEJAR LA LISTA",lugar:"el jardín infantil",puerta:[244,-86.3,"Es la casa larga de techo rojo, detrás del árbol grande."],prop:"mesita",x:236.7,y:0.15,z:-90.76,giro:3.14},
+        iba:{nombre:"DEJAR LA LISTA",lugar:"el jardín infantil",puerta:[244,-86.3,"Es la casa larga de techo rojo, detrás del árbol grande."],prop:"mesita",junto:{a:0.72,b:0.08,caja:[0.32,0.6,0.32]},x:236.7,y:0.15,z:-90.76,giro:3.14},
         fin:"Dejó de contar. Eran veintidós, y salieron los veintidós."},
       {id:"elena",nombre:"Elena Vidal",oficio:"relojera",da:{joyas:3,antibiot:1},
         modo:"silencio",la:"el reloj de pulsera",cosa:"reloj",

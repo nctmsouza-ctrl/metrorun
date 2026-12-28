@@ -13,8 +13,9 @@ function fondoPinta(M,w,d,y,h){
       const t=clamp(v/L,0,1),a=1-(1-C.queda)*Math.pow(t,C.cae),s=clamp((p[i+1]-y)/h,0,1),q=a*(1-C.cielo*s*s*(0.35+0.65*t));c[i]*=q*(1-0.06*t);c[i+1]*=q;c[i+2]*=q*(1+0.04*t);}}
 }
 // Qué vendía cada local y quedó botado cerca de la entrada. Los montones están en menudencias.js; los reparte interiorDetalle, que ya sabe dónde hay piso libre
-const FONDO_MERCA={almacen:["merca1","merca2","merca3"],soda:["merca2","merca4"],peluqueria:["merca4"],libreria:["merca5"],tramites:["merca5"],ropa:["merca6"],ferreteria:["merca3"],club:["merca2"],vacio:["merca3","merca4"],taller:["merca3"],optica:["merca5"],medico:["merca5","merca6"],bar:["merca2","merca4"],botilleria:["merca2"],celulares:["merca5","merca1"],joyas:["merca5"],flores:["merca3"],jardin:["merca3"],
-  belleza:["merca4"],restaurante:["merca2","merca4"],pizza:["merca2","merca4"],conductores:["merca5"],copias:["merca5"],fiestas:["merca1"],farmacia:["merca1"],carnes:["merca2"],panaderia:["merca1"]};
+const FONDO_MERCA={almacen:["merca1","merca2","merca3"],soda:["merca2","merca4"],peluqueria:["merca4"],libreria:["merca5"],tramites:["merca5"],ropa:["merca6"],ferreteria:["merca3"],club:["merca2"],vacio:["merca3","merca4"],taller:["merca3"],optica:["merca5"],medico:["merca5","merca7"],bar:["merca2","merca4"],botilleria:["merca2"],celulares:["merca5","merca7"],joyas:["merca5"],flores:["merca3"],jardin:["merca3"],
+  belleza:["merca9"],restaurante:["merca2","merca4"],pizza:["merca2","merca4"],conductores:["merca5"],copias:["merca5"],fiestas:["merca8"],farmacia:["merca7"],carnes:["merca2"],panaderia:["merca1"],dental:["merca5","merca7"],perfumeria:["merca9"],bazar:["merca8"],bazar2:["merca8"],dulces:["merca10"],dulces2:["merca10"],hogar:["merca6"],hogar2:["merca6"],casa:["merca6"],
+  ...Object.fromEntries("banco funeraria apuestas atencion cuidador modulo aula computacion bibliocampus hallcampus hallmuni".split(" ").map(k=>[k,["merca5"]]))};
 // deja anotado el local, en el marco del mundo, para el último paso del interior
 function fondoAnota(w,d,y,rubro){if(SIN_DIBUJO||!AS||!CONFIG.mundo.fondo)return;(AS.locales=AS.locales||[]).push({o:[FO[0],FO[1]],e:[FE[0],FE[1]],f:[FF[0],FF[1]],w,d,y,rubro});}
 // cuánta luz le llega a una cosa puesta en el piso de un local; 1 fuera de ellos

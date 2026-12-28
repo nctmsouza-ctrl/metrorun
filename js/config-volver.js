@@ -33,6 +33,8 @@ CONFIG.volver={
   // donde se junta agua (js/juego/acopio-vista.js y cierreAcopio): palos [x, z, alto], el tercero es por donde corre · muebles [cuál, x, z, giro] · boca del tambor [x, z, alto] y su radio · farol [x, alto, z] y de qué parte de la lona cuelga · luz en el suelo [x, z, radio, fuerza]
   acopio:{palos:[[72.8,-59.3,3.05],[77,-59.3,2.8],[77,-56.3,1.6],[72.8,-56.3,2]],muebles:[["pallets",73.7,-58.7,0.03],["pallets",75.05,-58.75,-0.05],["bidones",76.3,-58.5,0.2],["tambor",77.22,-56,0],["tambor",77.85,-56.45,1.1],["bidones",76.35,-55.75,1.5],["bidones",75.6,-57.3,0.8],["carretilla",72,-55.4,0.45],["carrete",74.2,-56.9,0.3]],
     boca:[77.22,-56,0.57],radio:0.21,farol:[74.2,0.62,-56.9],cuelga:[0.33,0.8],suelo:[[74.7,-56.6,2.6,2.6],[74.6,-53.9,3.8,1.2]]},
+  // el poste de caminos (js/juego/camino-vista.js): dónde [x, z] · piso y alto · tabla [largo, alto] y m entre una y otra · lugares, de arriba abajo · a qué alto dice «CASA» y hacia dónde mira · farol [x, alto, z] desde el palo
+  camino:{sitio:[74.1,-49.3],piso:-2.35,alto:2.65,tabla:[1.28,0.18],paso:0.235,lugares:["templo-votivo","estadio","torre-medica","mercado","maestranza"],casa:1.18,brazo:1.42,mira:-0.55,farol:[-0.36,0.84,-0.02]},
   // el último tramo (js/juego/llegada-vista.js): el muro de las manos, su centro, giro y medidas · alto de las letras · tope de manos · m entre una y otra · farol [x, y, z] · rendijas de la compuerta [x, y, z, ancho, alto] · luz en el piso [x, z, radio, fuerza] · el reflector [x, y, z], de ahí nace el haz de PM-01: tamaño, pie del mástil y m de luz que lo unen al haz
   llegada:{muro:{sitio:[64.95,-5.2,-82.07],giro:-0.468,ancho:3.3,alto:2.8,letra:0.42,tope:24,junto:0.34,farol:[66.85,-4.75,-81.08]},
     rendijas:[[63.1,-5.6,-77.2,0.045,2.35],[63.07,-6.825,-77.35,2.7,0.05],[63.135,-5.28,-76.58,0.3,0.05]],piso:[64.1,-77.2,2.2,2.2],reflector:{sitio:[70.3,3.4,-63.5],talla:0.72,pie:-2.4,une:26}},
@@ -44,8 +46,8 @@ CONFIG.volver={
     guardia:{silla:[66.52,-2.33,-57.8,0.12],farol:[66.2,-0.42,-57.62],radio:[66.5,-1.62,-57.36,0.12],tazon:[66.74,-1.62,-57.12]}
   },
   trae:5.5, // s que se ve lo que se tomó del baúl o de la mochila perdida (salToma)
-  cierre:{ dura:24, dato:4.6, marcas:3, cerca:5 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva
-  perdida:{ cosas:5, cerca:45, color:"#d9583c", foco:0.35 }, // la mochila que quedó arriba al morir (perdida-vista.js): cuántas cosas se muestran · a cuántos m se nombra el lugar · su color en el mapa · cuánto queda del foco de PM-01 mientras se busca
+  cierre:{ dura:24, dato:4.6, marcas:3, cerca:5, casi:0.25 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva · con qué parte del nivel por delante se dice que falta poco
+  perdida:{ cosas:5, cerca:45, color:"#d9583c", foco:0.35, plano:{aire:34,escala:3} }, // la mochila que quedó arriba al morir (perdida-vista.js): cuántas cosas se muestran · a cuántos m se nombra el lugar · su color en el mapa · cuánto queda del foco de PM-01 mientras se busca · plano: px de aire alrededor y máximo de px por metro
   // quién espera en la compuerta al volver (js/juego/recibe-vista.js): se turnan los que ya viven en la base
   recibe:{
     sitio:[57.95,-75.75], sitio2:[58.45,-74.75], farol:[58.62,-6.85,-75.55], // [x, z] donde se para, a la vista del que llega, y el segundo si se subió de nivel · el farol a su lado, siempre prendido

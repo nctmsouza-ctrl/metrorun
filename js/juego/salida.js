@@ -99,8 +99,8 @@ function salidaMuestra(d){
   const via=n("div","","via"),i=n("i"),pc=x=>clamp(x*100,0,100)+"%",va=pc(prog.xp/need(prog.lvl));i.style.width=va;via.append(i,n("b",prog.lvl),n("b",prog.lvl+1));
   i.animate([{width:subio?"0%":pc((prog.xp-d.xp-d.bono)/need(prog.lvl))},{width:va}],{duration:1300,delay:500,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"});
   if(subio&&/^NIVEL/.test(toastEl.textContent))toastT=Math.min(toastT,0.1); // ya lo dice el cierre, en grande
-  const prox="A "+falta+" XP, nivel "+(prog.lvl+1)+": +"+CJ_.vidaPorNivel+" de vida y golpeas más fuerte";
-  TRIUNFO.replaceChildren(n("small","De vuelta en PM-01 · "+min+" min"+(subio?" · "+gana:"")),n("h2",subio?"Nivel "+prog.lvl:gana),via,...(subio?[n("strong","+"+CJ_.vidaPorNivel*(prog.lvl-d.lvl)+" de vida")]:[]),n("small",prox,"prox")); // un solo premio en grande; el que sigue, más chico
+  const prox=n("small","","prox"),cerca=falta/need(prog.lvl)<=VOL_.cierre.casi;prox.append(n(cerca?"mark":"span",(cerca?"Te faltan solo ":"A ")+falta+" XP para el nivel "+(prog.lvl+1)),": +"+CJ_.vidaPorNivel+" de vida y golpeas más fuerte");
+  TRIUNFO.replaceChildren(n("small","De vuelta en PM-01 · "+min+" min"+(subio?" · "+gana:"")),n("h2",subio?"Nivel "+prog.lvl:gana),via,...(subio?[n("strong","+"+CJ_.vidaPorNivel*(prog.lvl-d.lvl)+" de vida")]:[]),prox); // un solo premio en grande; el que sigue, más chico
   if(salTraje())TRIUNFO.append(n("small",salTraje()));
   if(d.trae.length)TRIUNFO.append(cosas(d.trae,"",salSirve));
   if(subio)[392,494,588,784].forEach((f,k)=>audLuego(()=>tone(f,f,0.5+k*0.15,"triangle",0.045),k*130));
@@ -126,7 +126,7 @@ function salToma(titulo,L,pie,r=0){ // r: la racha, si viene del baúl
 }
 // un cuadro (lo llama el bucle)
 function updSalida(dt){
-  if(!started||!ciclo.on)return;updReservas();updHoja();updPorton();updTorreLejos();updAnimita();updGuirnalda();updLetrero();updPatio();updLlegada();updAcopio();updCaja();updMesa();
+  if(!started||!ciclo.on)return;updReservas();updHoja();updPorton();updTorreLejos();updAnimita();updGuirnalda();updLetrero();updPatio();updLlegada();updAcopio();updCamino();updCaja();updMesa();
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
   if(!TRIUNFO.hidden&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){TRIUNFO.hidden=true;SALIDA.hidden=false;datoDice();} // Rubén habla del dato justo cuando aparece
   // una cosa a la vez: de espaldas a la compuerta manda el panel; de frente, el cartón que ya dice lo mismo
