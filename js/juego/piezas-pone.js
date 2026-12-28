@@ -40,6 +40,7 @@ function pzPone(id,e){
   PZV.puestas[id].userData.prende?.(false);PZP.va.push(v);return true;
 }
 function pzpFin(v){
+  if(v.espera)pzpLibre(v);
   for(const b of v.yo?[v.B,pzMio(v.id).fp]:[v.B]){b.donde=b.hacia=null;b.baja=b.echa=0;b.w=undefined;b.suelta=false;b.malla.visible=true;}
   if(!v.sube&&v.K.bulto===v.B){v.B.malla.parent?.remove(v.B.malla);cargarBulto(v.K,null);}
   PZP.va.splice(PZP.va.indexOf(v),1);if(v.suelo||v.sube)return;const f=PZV.puestas[v.id].userData.prende;if(f){f(true);const [x,y,z]=PZA_.lista[v.id].puesta;sfxEn("interact",{x,y,z},20);} // recién sola, parte

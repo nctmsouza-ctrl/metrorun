@@ -32,17 +32,25 @@ function* _pjPelos(g,voc,cola=true){
       // el casco: sin los escalones entre mechones, y el borde baja hasta la piel en vez de terminar en un canto grueso
       const L=new Float32Array(NA*NE),X=3;for(let q=0;q<L.length;q++){if(!M[q])continue;let m=0,w=0,va=0;for(let j=-X;j<=X;j++)for(let i=-X;i<=X;i++){const r=M[q+j*NA+i];if(r){m+=r;w++;}else va++;}L[q]=m/w-B.canto*Math.min(1,va/((2*X+1)**2*0.42));}
       for(let i=0;i<es.length;i++){if(!es[i])continue;const p=v().fromArray(P,i*3),q=cel(p);if(q<0||!L[q])continue;const r=p.distanceTo(O);if(r<M[q]-0.012)continue;p.sub(O).multiplyScalar((L[q]-(M[q]-r)*0.4)/r).add(O).toArray(P,i*3);}
-      M.set(L);
+      M.set(L);const h=B.hunde[voc];if(h)for(let i=0;i<es.length;i++){if(!es[i])continue;const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(x*h[0]<0||y>h[1]||y<h[2]||z<h[3]||z>h[4])continue;const p=v().set(x,y,z).sub(O),l=p.length();p.multiplyScalar(1-0.02*Math.min(1,(h[1]-y)/0.012)/l).add(O).toArray(P,i*3);} // un mechón macizo suelto: se mete bajo la piel y quedan sus hebras
     }
+    // huecos de piel encerrados entre pelo (la nuca junto al audífono, la sien detrás de un mechón): el casco los pasa por encima y ahí se siembra más tupido
+    const HU=[];if(cas){const F=M.slice(),[hv,hh,hondo]=B.hueco,U=M.slice();
+      for(let q=0;q<M.length;q++)if(M[q]){let m=0;for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++)m=Math.max(m,M[q+j*NA+i]||0);if(M[q]<m-hondo)U[q]=0;} // la tapa de adentro del casco, bajo la piel, no es pelo
+      const busca=(q,s,n,e)=>{for(let i=1;i<=n;i++){const k=e?q+s*i*NA:Math.floor(q/NA)*NA+(q%NA+s*i+NA)%NA;if(k<0||k>=M.length)return 0;if(U[k])return[U[k],i];}return 0;};
+      for(let q=0;q<M.length;q++){if(U[q])continue;for(const [e,n] of [[1,hv],[0,hh]]){const a=busca(q,-1,n,e),b=a&&busca(q,1,n,e);if(b){F[q]=(a[0]*b[1]+b[0]*a[1])/(a[1]+b[1]);HU.push(q);break;}}}
+      M.set(F);yield;}
     const alto=p=>{const q=cel(p);if(q<0)return 0;let m=0,w=0;for(const o of [0,-1,1,-NA,NA]){const r=M[q+o];if(r){m+=r*(o?1:2);w+=o?1:2;}}return M[q]?m/w:0;};
     const pone=(p,r)=>{if(!cil){const d=p.clone().sub(O);p.copy(O).addScaledVector(d,r/d.length());return;}const c=cen(p.y),x=p.x-c[0],z=p.z-c[1],l=Math.hypot(x,z)||1;p.x=c[0]+x/l*r;p.z=c[1]+z/l*r;};
-    const fue=p=>{if(!cil)return p.clone().sub(O).normalize();const c=cen(p.y);return v().set(p.x-c[0],0,p.z-c[1]).normalize();},cor=v().set(...Q.corona||B.corona).normalize(),hu=H.indexOf(crn?"head":"hair"),{x:cR,y:cG,z:cB}=ojosRgb(B.de[voc][k][4]||B.color[voc]);
-    for(let m=0,C=null;m<Q.hebras;m++){
+    const fue=p=>{if(!cil)return p.clone().sub(O).normalize();const c=cen(p.y);return v().set(p.x-c[0],0,p.z-c[1]).normalize();},cor=v().set(...Q.corona||B.corona).normalize(),d0=v(),hu=H.indexOf(crn?"head":"hair"),{x:cR,y:cG,z:cB}=ojosRgb(B.de[voc][k][4]||B.color[voc]);
+    for(let m=0,C=null,N=Q.hebras+HU.length*(Q.tapa||0);m<N;m++){
       if(m%300===299)yield;
-      if(m%B.junta===0){const q=az()*S;let i=0,h=ar.length-1;while(i<h){const e=i+h>>1;ar[e]<q?i=e+1:h=e;}const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const p=t.a.clone().addScaledVector(t.e,e).addScaledVector(t.f,f);
+      if(m%B.junta===0&&m>=Q.hebras){const q=HU[az()*HU.length|0],e=(Math.floor(q/NA)-52+az())*A,a=(q%NA+az())*A-Math.PI,p=v().set(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)),n=p.clone();
+        p.addScaledVector(d0.copy(cor).addScaledVector(n,-cor.dot(n)).normalize(),0.05+az()*0.2).normalize().multiplyScalar(M[q]).add(O);C={p,lar:Q.largo[0]+az()*(Q.largo[1]-Q.largo[0]),gi:(az()-0.5)*Q.abre*0.5,va:B.tono[0]+az()**2*(B.tono[1]-B.tono[0]),al:Q.alza*(az()-0.6)};
+      }else if(m%B.junta===0){const q=az()*S;let i=0,h=ar.length-1;while(i<h){const e=i+h>>1;ar[e]<q?i=e+1:h=e;}const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const p=t.a.clone().addScaledVector(t.e,e).addScaledVector(t.f,f);
         if(!cas&&crn&&(p.y<Q.desde+az()**1.5*Q.nace||p.z>Q.atras)){C=null;m+=B.junta-1;continue;}
         C={p,lar:Q.largo[0]+az()*(Q.largo[1]-Q.largo[0]),gi:(az()-0.5)*Q.abre,va:B.tono[0]+az()**2*(B.tono[1]-B.tono[0]),al:Q.alza*(0.3+az())};}
-      const p=C.p.clone(),N0=fue(p),lado=v(),d=v(),PA=Q.partes,lar=C.lar*(0.75+0.4*az()),co=(az()-0.5)*B.mechon,an=(Q.ancho||B.ancho)*(0.7+0.6*az())/2,va=C.va*(0.8+0.4*az()),W=[];let r0=0,fuera=0;
+      const p=C.p.clone(),N0=fue(p),lado=v(),d=v(),PA=Q.partes,lar=C.lar*(0.75+0.4*az()),co=(az()-0.5)*B.mechon,an=(Q.ancho||B.ancho)*(m<Q.hebras?1:Q.gruesa)*(0.7+0.6*az())/2,va=C.va*(0.8+0.4*az()),W=[];let r0=0,fuera=0;
       if(Q.lana){ // pompón: hebras de lana derechas hacia afuera, cada una para su lado
         d.set(az()-0.5,az()-0.5,az()-0.5).multiplyScalar(Q.abre).add(N0).normalize();lado.set(az()-0.5,az()-0.5,az()-0.5).cross(d).normalize();p.addScaledVector(lado,co*(Q.suelta||1)).addScaledVector(d,-0.004);
         for(let j=0;j<=PA;j++){W.push([p.clone(),N0,lado.clone()]);p.addScaledVector(d,lar/PA);d.y-=0.12;d.normalize();}

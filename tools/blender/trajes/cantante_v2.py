@@ -207,8 +207,10 @@ def emisor(sd=1):
     cy2(0.004, 0.06, (x, -0.052, 0.87), "#17171a", "hips", bev=0.001, mat="goma"); lbind((x + sd * 0.016, -0.018, 0.775), "hips", 0.004, d=(sd, 0, 0))
 
 
-def brazal(sd, z=1.07, col=MG):
-    bn = "sh" + lado(sd); cinta(bn, z, col=col, ancho=0.05, mat="tela", grosor=0.004); cinta(bn, z + 0.031, col=HUESO, ancho=0.008, mat="tela", grosor=0.005); cinta(bn, z - 0.031, col=HUESO, ancho=0.008, mat="tela", grosor=0.005)
+def brazal(sd, z=1.046, col=MG):
+    """una sola cinta con sus dos ribetes montados en el borde. Más arriba la manga se dobla con el hombro y la cinta, que es rígida, se despegaba"""
+    bn = "sh" + lado(sd); cinta(bn, z, col=col, ancho=0.05, mat="tela", grosor=0.004)
+    for d in (0.0225, -0.0225): cinta(bn, z + d, col=HUESO, ancho=0.007, mat="tela", grosor=0.0052)
 
 
 def munequera(sd, tachas=True, z=0.782, ancho=0.05):

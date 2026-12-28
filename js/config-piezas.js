@@ -37,7 +37,7 @@ CONFIG.piezas={
     autoclave:{nombre:"ESTERILIZADOR",la:"el esterilizador",prop:"autoclave",kg:34,vel:0.65,asa:[0.31,0.24],baja:0.15,mesa:0.78,puesta:[56.55,-6.07,-64.25,-Math.PI/2],lugares:[
       {nombre:"PROCEDIMIENTOS",en:"la sala de Procedimientos, en la clínica de 5 de Abril",puerta:[96,28,"Es la puerta bajo el letrero rojo que dice SALUD."],x:97.47,y:0.2,z:38.45,giro:-1.57,sobre:0.78,ola:0}]},
     sueros:{nombre:"CAJA DE SUEROS",la:"la caja de sueros",prop:"hielera",kg:16,vel:0.8,fria:{seg:110,da:{antidoto:1,antibiot:2}},asa:[0.29,0.2],baja:0.1,puesta:[56.1,-6.25,-61.9,Math.PI],lugares:[
-      {nombre:"FARMACIA DE CHACABUCO",en:"la farmacia de Chacabuco",puerta:[-9.6,-161.6,"Es el local vidriado de la esquina, bajo el letrero azul que dice FARMACIA."],x:-14.2,y:0.15,z:-163.6,giro:0,ola:4,sale:[[5.4,-168.6],[-7,-135.8],[-20.6,-176.2]]},
+      {nombre:"FARMACIA DE CHACABUCO",en:"la farmacia de Chacabuco",puerta:[-9.6,-161.6,"Es el local vidriado de la esquina, bajo el letrero azul que dice FARMACIA."],x:-14.2,y:0.15,z:-163.6,giro:0,papel:0.45,ola:4,sale:[[5.4,-168.6],[-7,-135.8],[-20.6,-176.2]]},
       {nombre:"BODEGA DE REMEDIOS",en:"la bodega de remedios, al poniente de Chacabuco",puerta:[-71,-158.2,"Es la puerta abierta detrás del mesón de toldo rojo."],x:-64.4,y:0.2,z:-149.2,giro:0,ola:5,sale:[[-64.2,-158.7],[-62.8,-166.6],[-83.2,-162.2]]},
       {nombre:"CLÍNICA DE 5 DE ABRIL",en:"la clínica de 5 de Abril",puerta:[96,28,"Es la puerta bajo el letrero rojo que dice SALUD."],x:96.4,y:0.2,z:30.3,giro:0,ola:4,sale:[[115.4,27.4],[72.6,11.4],[97.8,47.4]]}]},
     refrigerador:{nombre:"REFRIGERADOR",la:"el refrigerador",prop:"friosuero",kg:36,vel:0.63,asa:[0.29,0.34,-0.02],baja:0.25,puesta:[56.6,-6.85,-63.35,-Math.PI/2],lugares:[
