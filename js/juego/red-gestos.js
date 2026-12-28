@@ -60,7 +60,7 @@ function gestoEmpieza(o,H,a){
 // cada cuadro, antes de animar su cuerpo. t: el momento de él que se está dibujando
 function gestosOtro(o,t,dt){
   const K=o.K,H=o.hace||(o.hace=gestoOtro()),A=o.avisos,s=o.s,a=ARMAS[K.arma];
-  if(!K.rv){K.rv=recNuevo();K.ges=gesNuevo();}
+  if(!K.rv)K.rv=recNuevo();if(!K.ges)K.ges=gesNuevo();
   while(A&&A.length&&A[0][0]<=t+0.001)gestoEmpieza(o,H,A.shift()[1]);
   accEquipo(K,false);if(!a)return;
   const botado=s.inmovil||s.trepa!=null||!!K.bulto||K.caeW>0;if(botado){H.golpe=null;H.arriba=0;}
@@ -105,6 +105,6 @@ function gestoPiezas(K,rec){
   if(p.tambor){p.tambor.rotation.z=0;p.tambor.position.set(0,0,0);}
   if(p.guardamano)p.guardamano.position.z=PZ.BOMBEO*R.bomba;
   if(p.perno)p.perno.position.z=PZ.BOMBEO*0.75*R.bomba;
-  if(p.manija){const v=Math.min(1,R.abre*2),h=_suave(R.abre*2-1);_giraZ(p.manija,1.08*v,0,0.052);p.manija.position.z=PZ.CERROJO*h;if(p.cuerpo){p.cuerpo.visible=h>0.02;p.cuerpo.position.z=PZ.CERROJO*h;}}
+  cerrojoPone(p,_suave(R.abre*2),_suave(R.abre*2-1));R.corre=PZ.BOMBEO*R.bomba;
   recPiezas(g,R,rec);
 }
