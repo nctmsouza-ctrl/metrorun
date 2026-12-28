@@ -4,19 +4,19 @@
 "use strict";
 const RCB_=CONFIG.volver.recibe;
 const RECV={}; // quién espera -> {va, i, t, x, z, dice, saluda} · va: s que le quedan ahí · i: tramo del camino · t: última hora vista, en s · dice: lo que falta decir · saluda: s hasta levantar la mano · g, sonrie: con qué gesto y cuánto sonríe (si vienes de morir, nadie celebra)
-const RES_=CONFIG.volver.reservas,RESV={}; // lo guardado que se ve en la tarima, por mueble
+const RES_=CONFIG.volver.reservas,RESV={}; // lo guardado que se ve en el alijo, por mueble
 const datoPremio=()=>backpack.items[Object.keys(datoDe(ciclo.alijo).da)[0]].name; // la primera cosa del dato es la que se nombra
 const datoMetros=q=>Math.round(Math.hypot(q.x-RESC_PM.x,q.z-RESC_PM.z)/10)*10; // desde PM-01
-// cambia solo cuando no se está mirando: nada aparece de golpe
-function updReservas(){
-  if(!ciclo.fuera&&Math.hypot(st.x-RES_.hay[2][1],st.z-RES_.z)<RES_.lejos)return;
+// cambia solo cuando no se está mirando: nada aparece de golpe. ya: con el alijo abierto, que tapa la vista
+function updReservas(ya){
+  if(ya!==true&&!ciclo.fuera&&Math.hypot(st.x-RES_.hay[2][1],st.z-RES_.z)<RES_.lejos)return;
   const A=ciclo.alijo.stock;for(const [id,,n,L] of RES_.hay)if(RESV[id])RESV[id].visible=Object.keys(A).reduce((t,k)=>t+(L.includes(k)||L[0]==="balas"&&CONFIG.municion[k]?A[k]:0),0)>=n;
 }
 const recibePuede=o=>oficioEsta(o)&&!(o==="mecanico"&&linNachoFuera());
 function recibeInstalar(){const [x,y,z]=RCB_.farol,f=rubenFarol();f.position.set(x,y,z);f.name="farol_entrada";escenas.metroScene.add(f);
   // de afuera entra frío por la junta de la compuerta; las reservas y la gente, en luz tibia. Resplandores pintados, sin sumar luces
   for(const [c,w,h,k,p,r] of RCB_.luces){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:glowTex,color:c,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:!r[1],polygonOffsetFactor:-4}));m.position.set(...p);m.rotation.set(...r);m.material.color.multiplyScalar(2*k);m.name="luz_entrada";escenas.metroScene.add(m);}
-  for(const [id,rx] of RES_.hay)if(hasModel("prop_"+id)){const m=RESV[id]=new THREE.Mesh(...muebleGLB("prop_"+id));m.position.set(rx,RES_.y,RES_.z);m.rotation.y=Math.PI;m.name="reserva_"+id;m.castShadow=m.receiveShadow=true;m.visible=false;escenas.metroScene.add(conLOD(m));}
+  for(const [id,rx,,,dy,t] of RES_.hay)if(hasModel("prop_"+id)){const m=RESV[id]=new THREE.Mesh(...muebleGLB("prop_"+id));m.position.set(rx,RES_.y+dy,RES_.z);m.scale.setScalar(t);m.rotation.y=Math.PI;m.name="reserva_"+id;m.castShadow=m.receiveShadow=true;m.visible=false;escenas.metroScene.add(conLOD(m));}
   const ia=escenas.get("metro-pm01").interactables.find(q=>q.id==="salir"),txt=ia?.txt;if(ia)Object.defineProperty(ia,"txt",{get:()=>perdidaHay()?"COMPUERTA · Salir a buscar tu mochila":datoHay()>=0?"COMPUERTA · Salir a buscar: "+datoPremio():txt}); // la puerta nombra el premio
   hazInstalar();hojaInstalar();mesaInstalar();
 } // una vez, al crear las escenas

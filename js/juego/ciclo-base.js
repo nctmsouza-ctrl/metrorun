@@ -62,20 +62,23 @@ const alijoBandeja={
   get titulo(){return"Alijo · "+alijoPeso().toFixed(1).replace(".",",")+" / "+alijoMax()+" kg";},
   get lleno(){return alijoPeso()/alijoMax();},
   ajusta(){alijoCuad.ajustar(new Map(Object.entries(ciclo.alijo.stock).filter(([id])=>CONFIG.inventario.piezas[id])));},
-  sacar:(p,n)=>alijoSacar(p.id,n),meter(id,n){const k=alijoMeter(id,n);if(k)cicloGuardar();return k;},mejoras:alijoMejoras
+  sacar(p,n){alijoCuad.saca(p);return alijoSacar(p.id,n);},meter(id,n){const k=alijoMeter(id,n);if(k)cicloGuardar();return k;},mejoras:alijoMejoras
 };
-function alijoAbrir(){alijoBandeja.ajusta();alijoCuad.ordenar();openBackpack(false,alijoBandeja);}
+// cada uno ve el alijo acomodado a su manera, y así lo encuentra al volver: queda en este navegador. La primera vez parte ordenado
+let alijoPuesto=false;
+alijoCuad.recuerda=true;
+function alijoAcomoda(){
+  if(!alijoPuesto)try{alijoCuad.cargar(JSON.parse(localStorage.getItem("cv_alijo")));}catch(e){}
+  const nuevo=!alijoCuad.piezas.length;alijoPuesto=true;
+  alijoBandeja.ajusta();if(nuevo)alijoCuad.ordenar();
+}
+function alijoRecuerda(){if(alijoPuesto&&alijoCuad.piezas.length)try{localStorage.setItem("cv_alijo",JSON.stringify(alijoCuad.exportar()));}catch(e){}}
+function alijoAbrir(){alijoAcomoda();openBackpack(false,alijoBandeja);}
 
-/* ---- el lugar en la base: junto a las cajas de la esclusa (lo llama bucle.js al crear las escenas) ---- */
+/* ---- el lugar en la base: los casilleros y repisas de la entrada (metro-zonas.js). Lo llama bucle.js al crear las escenas ---- */
 function alijoInstalar(){
-  const M=escenas.metroBase,o=M.origin,y=M.levels.base-0.28,ax=o.x+3.2,az=o.z+2.5; // entre el mando y el taller, lejos del atrio
+  const [x,z,r]=CONFIG.volver.reservas.usa,y=escenas.metroBase.levels.base+0.02;
   escenas.get("metro-pm01").interactables.push({
-    x:ax,y:y+0.3,z:az,r:2.8,height:2.5,propia:true,txt:"ALIJO   ·   Q · GUARDAR TODO",fn:alijoAbrir,alt:alijoDescargar
+    x,y,z,r,height:2.5,propia:true,txt:"ALIJO   ·   Q · GUARDAR TODO",si:()=>st.z<z+0.8,fn:alijoAbrir,alt:alijoDescargar // no desde la enfermería, por detrás de la cortina
   });
-  // marca gastada en el piso (un rectángulo pintado) donde se guarda y se saca
-  const pintura=new THREE.MeshStandardMaterial({color:0x8a7446,roughness:0.95});
-  for(const [w,d,dx,dz] of [[1.4,0.06,0,-0.5],[1.4,0.06,0,0.5],[0.06,1,-0.7,0],[0.06,1,0.7,0]]){
-    const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.01,d),pintura);
-    m.position.set(ax+dx,y+0.29,az+dz);escenas.metroScene.add(m);
-  }
 }

@@ -12,6 +12,7 @@ function cosasDeHoy(L){
 // medida(id) -> [ancho, alto, cuántas unidades caben en un montón]
 // bolsillo [ancho, alto]: casillas de la esquina de abajo a la derecha que se guardan aparte (no se pierden al morir); ordenar() no las toca
 function crearCuadricula(ancho,alto,medida,bolsillo=[0,0]){
+  const destino=new Map(),sale=[],fue=new Map(); // lo que eligió la persona, hasta que las cantidades cambien: dónde cae lo próximo de cada cosa y de qué montón se saca. fue: dónde estaba lo que se fue
   let piezas=[]; // {id,n,x,y,r}: r=1 girada · x=-1 no encontró lugar (solo pasa con partidas viejas o al cambiar de vocación)
   const lados=(id,r)=>{const m=medida(id);return r?[m[1],m[0]]:[m[0],m[1]];};
   const toca=(p,x,y,w,h)=>{const [a,b]=lados(p.id,p.r);return p.x>=0&&p.x<x+w&&p.x+a>x&&p.y<y+h&&p.y+b>y;};
@@ -31,10 +32,28 @@ function crearCuadricula(ancho,alto,medida,bolsillo=[0,0]){
     while(n>0){const q=hueco(L,id);if(!q)break;const k=Math.min(n,pila);L.push({id,n:k,...q});n-=k;}
     return n;
   }
+  // n unidades nuevas de id: primero a la casilla elegida; si así quedara algo sin lugar, se reparten como siempre
+  function entrar(C,id,n){
+    const d=destino.get(id),v=C.recuerda&&fue.get(id),antes=copia(piezas);destino.delete(id);
+    if(d&&C.prueba(id,d.x,d.y,d.r)){
+      const p={id,n:Math.min(n,medida(id)[2]),x:-1,y:-1,r:d.r};piezas.push(p);
+      let resto=n-p.n;C.mover(piezas.indexOf(p),d.x,d.y,d.r);
+      if(p.x<0){resto+=p.n;C.quitar(p);} // se juntó con otro montón y sobró
+      if(!repartir(piezas,id,resto))return;
+      piezas=antes;
+    }else if(v&&!piezas.some(p=>p.id===id)&&C.prueba(id,v.x,v.y,v.r)==="libre"){const k=Math.min(n,medida(id)[2]);piezas.push({id,n:k,...v});n-=k;}
+    const r=repartir(piezas,id,n);if(r)piezas.push({id,n:r,x:-1,y:-1,r:0});
+  }
   const copia=L=>L.map(p=>({...p}));
   const enBolsillo=p=>bolsillo[0]>0&&p.x>=ancho-bolsillo[0]&&p.y>=alto-bolsillo[1];
   return{
     ancho,lados,enBolsillo,
+    recuerda:false, // true: lo que se saca y vuelve a entrar queda donde estaba
+    // lo próximo que entre de id va a esa casilla · lo próximo que salga, del montón p
+    pide(id,x,y,r){destino.set(id,{x,y,r});},
+    saca(p){sale.push(p);},
+    olvida(){destino.clear();sale.length=0;},
+    hueco:id=>hueco(piezas,id),
     get alto(){return alto;},
     // cambia el alto (mochila nueva): lo del bolsillo sigue en el bolsillo, y lo que ya no cabe se queda sin lugar hasta el próximo ajustar()
     set alto(n){
@@ -53,19 +72,22 @@ function crearCuadricula(ancho,alto,medida,bolsillo=[0,0]){
       for(const p of piezas)hay.set(p.id,(hay.get(p.id)||0)+p.n);
       for(const [id,n] of hay){
         let sobra=n-(quiere.get(id)||0);
-        // se gasta primero lo que no tiene lugar y después el montón más chico
-        for(const p of piezas.filter(p=>p.id===id).sort((a,b)=>(a.x<0?0:1)-(b.x<0?0:1)||a.n-b.n)){if(sobra<=0)break;const k=Math.min(sobra,p.n);p.n-=k;sobra-=k;}
+        if(sobra<=0)continue;
+        // se gasta primero el montón elegido, luego lo que no tiene lugar y después el más chico
+        const orden=p=>sale.includes(p)?0:p.x<0?1:2;
+        for(const p of piezas.filter(p=>p.id===id).sort((a,b)=>orden(a)-orden(b)||a.n-b.n)){if(sobra<=0)break;const k=Math.min(sobra,p.n);p.n-=k;sobra-=k;if(!p.n&&p.x>=0)fue.set(id,{x:p.x,y:p.y,r:p.r});}
+        for(let i=sale.length;i--;)if(sale[i].id===id)sale.splice(i,1);
       }
       piezas=piezas.filter(p=>p.n>0);
       for(const p of piezas.filter(p=>p.x<0)){piezas.splice(piezas.indexOf(p),1);const r=repartir(piezas,p.id,p.n);if(r)piezas.push({...p,n:r});}
       for(const [id,n] of quiere){
         const falta=n-(hay.get(id)||0);
-        if(falta>0){const r=repartir(piezas,id,falta);if(r)piezas.push({id,n:r,x:-1,y:-1,r:0});}
+        if(falta>0)entrar(this,id,falta);
       }
     },
-    // qué pasaría al dejar la pieza i ahí: "libre", "junta" (mismo montón), "cambia" (trueque con la que estaba) o null
+    // qué pasaría al dejar la pieza i (o una nueva: su id) ahí: "libre", "junta" (mismo montón), "cambia" (trueque con la que estaba) o null
     prueba(i,x,y,r){
-      const p=piezas[i],[w,h]=lados(p.id,r);
+      const p=typeof i==="string"?{id:i,n:1}:piezas[i],[w,h]=lados(p.id,r);
       if(!dentro(x,y,w,h))return null;
       const T=piezas.filter(q=>q!==p&&toca(q,x,y,w,h));
       if(!T.length)return"libre";
