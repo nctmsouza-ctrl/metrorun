@@ -11,16 +11,18 @@ function darBotin(b,cosas){
   return L;
 }
 const esDeCaja=i=>i.kind!=="weapon"; // los muebles de saqueo dan además chalecos y lanzables
+// cuántas balas quedan de las que habría en un mueble, un armario o una criatura (CONFIG.botin.halla)
+const hallaBalas=n=>Math.max(1,Math.round(n*BOT.halla));
 // n tiradas de la tabla, solo materiales y suministros (las armas salen de los armarios)
 function tirarBotin(tabla,n,rand,filtro=esSuministro){
   const c={};
-  for(let i=0;i<n;i++){const x=rollLoot(tabla,rand,filtro);c[x.id]=(c[x.id]||0)+x.qty;}
+  for(let i=0;i<n;i++){const x=rollLoot(tabla,rand,filtro);c[x.id]=(c[x.id]||0)+(MUNI[x.id]?hallaBalas(x.qty):x.qty);}
   return c;
 }
 // balas para un arma que lleves, la que tenga menos en proporción a lo que cabe, y a veces un filtro de aire y un botiquín
 function botinViaje(b,veces,filtro,botiquin=0){
   const c={},L=munFalta(b);
-  if(L.length&&veces)c[L[0]]=MUNI[L[0]].suelta*veces;
+  if(L.length&&veces)c[L[0]]=hallaBalas(MUNI[L[0]].suelta*veces);
   if(simRnd()<filtro)c.cartucho=1;
   if(simRnd()<botiquin)c.medkit=1;
   return c;

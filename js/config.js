@@ -55,6 +55,8 @@ const CONFIG = {
 
   deltoides: { // el hombro de la manga (personajes-deltoides.js). Solo dibujo
     gira: { atleta: 0.6 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. La que no está queda con la manga de siempre (en las anchas la inflaba)
+    tuerce: 0.15,        // cuánto lo acompaña cuando el brazo gira sobre sí mismo (al cruzarlo por delante)
+    pieza: -0.15,        // m respecto de la articulación: una pieza suelta que no baja de aquí (una lámina de la hombrera) gira entera, sin torcerse
     alto: [-0.12, 0.02],  // m respecto de la articulación: desde dónde empieza a ser hombro y desde dónde lo es entero
     tope: [2.3, 3]       // rad del brazo: entre estos, el hombro pasa a girar con él
   },
@@ -873,6 +875,7 @@ const CONFIG = {
   botin: {
     enemigoProb: 0.3,   // probabilidad de que un enemigo deje material (los jefes, siempre)
     jefeTiradas: 3,
+    halla: 0.8,         // parte de las balas que se encuentran en muebles, armarios y criaturas (Matías: «sobran, un 20 % menos»). No toca con cuántas partes, lo que da la base ni lo que suelta un jefe
     armarioTiradas: 2,  // lo que suma cada armario de armas
     // además, cada armario trae balas para un arma que lleves (la que tenga menos): veces lo que suelta un enemigo (municion.suelta)
     armarioMunicion: 7,
