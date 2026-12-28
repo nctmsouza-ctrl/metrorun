@@ -185,14 +185,14 @@ function bigoteNace(g,id,color){
     for(let i=0;i<=n;i++)for(let j=0;j<=n-i;j++){const e=i/n,f=j/n,o=1-e-f,z=a.z*o+b.z*e+c.z*f,y=(h[0]*o+h[1]*e+h[2]*f);if(y>1.442)continue;const m=k(a.x*o+b.x*e+c.x*f,a.y*o+b.y*e+c.y*f);if(!(cara.get(m)<z))cara.set(m,z);}
     T.push({p:[a.clone(),b.clone(),c.clone()],q,h});S+=b.clone().sub(a).cross(c.clone().sub(a)).length()/2;ar.push(S);}
   const alto=(x,y)=>{let z=0,n=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const h=cara.get(k(x+i*W,y+j*W));if(h!==undefined){z+=h;n++;}}return n?z/n:null;};
-  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),{x:cR,y:cG,z:cB}=ojosRgb(color),PA=5;let hechas=0;
+  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),{x:cR,y:cG,z:cB}=ojosRgb(color),PA=4,lleno=peloLleno();let hechas=0;
   for(let m=0;m<B.hebras*60&&hechas<B.hebras;m++){
     const q=az()*S;let i=0,hi=ar.length-1;while(i<hi){const e=i+hi>>1;ar[e]<q?i=e+1:hi=e;}const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const o=1-e-f,x=t.q[0]*o+t.q[1]*e+t.q[2]*f,y=t.h[0]*o+t.h[1]*e+t.h[2]*f,A=Math.abs(x),li=lin(x),up=0.0066*Math.pow(Math.max(0,1-(x/0.0245)**2),0.6);
     if(A>B.medio||y<li+up-(A>0.0245?(A-0.0245)*0.9:0)||y>1.4405-Math.max(0,A-0.013)*0.42||A<0.0004)continue;
-    const p=t.p[0].clone().multiplyScalar(o).addScaledVector(t.p[1],e).addScaledVector(t.p[2],f),sx=x<0===p.x<0?Math.sign(p.x):-Math.sign(p.x),lar=B.largo[0]+az()*(B.largo[1]-B.largo[0]),an=B.ancho*(0.7+0.6*az()),ab=0.22*Math.min(1,A/0.010)+A*32+(az()-0.5)*0.5,capa=az(),dir=v(sx*ab,-1,0).normalize(),fila=[];
+    const p=t.p[0].clone().multiplyScalar(o).addScaledVector(t.p[1],e).addScaledVector(t.p[2],f),sx=x<0===p.x<0?Math.sign(p.x):-Math.sign(p.x),lar=B.largo[0]+az()*(B.largo[1]-B.largo[0]),an=B.ancho*(0.7+0.6*az()),ab=0.22*Math.min(1,A/0.010)+A*32+(az()-0.5)*B.suelta+Math.sin(x*B.mechon)*0.13,capa=az(),dir=v(sx*ab,-1,0).normalize(),fila=[];
     for(let j=0;j<=PA;j++){const w=j/PA,z=alto(p.x,p.y),lev=B.alza*(0.25+capa)*Math.sin(Math.min(1,w*1.6)*1.571);const r=p.clone();if(z!==null)r.z=z-lev-(j?0.0003:-0.0004);else if(fila.length)r.z=fila[fila.length-1].z+0.0008;fila.push(r);p.x+=dir.x*lar/PA;p.y+=dir.y*lar/PA;dir.x+=sx*Math.min(0.05,A*6);dir.normalize();}
-    const i0=pos.length/3,re=(az()*4|0)/4,va=0.74+az()*0.34,l=v(-dir.y,dir.x,0).normalize();
-    fila.forEach((r,j)=>{const w=j/PA,a2=an*(1-0.45*w);for(const z of [-1,1]){pos.push(r.x+l.x*a2/2*z,r.y+l.y*a2/2*z,r.z+Math.abs(l.x)*0);const N=v(r.x*14+l.x*z*0.25,0.32-w*0.35,-1).normalize();nor.push(N.x,N.y,N.z);uv.push(re+(z>0?0.245:0.005),w*0.98+0.01);const so=va*(0.72+0.18*w)*(0.72+0.28*capa);col.push(cR*so,cG*so,cB*so);ski.push(hu,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});hechas++;
+    const i0=pos.length/3,va=0.7+az()*0.42,l=v(-dir.y,dir.x,0).normalize();
+    fila.forEach((r,j)=>{const w=j/PA,a2=an*(1-0.7*w*w);for(const z of [-1,1]){pos.push(r.x+l.x*a2/2*z,r.y+l.y*a2/2*z,r.z+Math.abs(l.x)*0);const N=v(r.x*14+l.x*z*0.25,0.32-w*0.35,-1).normalize();nor.push(N.x,N.y,N.z);uv.push(lleno[0],lleno[1]);const so=va*(0.78+0.22*w)*(0.5+0.5*capa),so2=so*(1+B.sombra*_ctxS(1.424,1.437,y-w*lar)*Math.max(0,1-A/0.02));col.push(cR*so2,cG*so2,cB*so2*0.96);ski.push(hu,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});hechas++;
   }
   return {pos,nor,uv,col,ski,ix};
 }
