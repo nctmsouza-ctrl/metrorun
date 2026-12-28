@@ -240,11 +240,12 @@ const GOLPE=(function(){
     const t=performance.now()/1000,pasa=t-(m.golT||0),J=S.jefeCede,A=e.ari||e.sud||e.ten||e.aho||e.pes;
     m.golA=Math.max(0,(m.golA||0)-pasa*0.02)+w;m.golN=Math.max(0,(m.golN||0)-pasa*J.olvida);m.golT=t;
     const F0=F;if(!fierro&&(e.ten||e.aho))F=Math.max(F,J.bala[0]+J.bala[1]*F); // el tiro chico también se tiene que acusar: con su golpe tal cual, el revólver casi no movía a los que se apoyan en los brazos. El escopetazo queda igual
-    let k=J.fuerza*F/(1+m.golN*J.cansa)*(J.pesa[e.jx]||1);if(A&&A.acc!=="anda")k*=J.enAtaque;m.golN+=F0; // una ráfaga lo remece, pero no lo deja temblando; y el aviso de un ataque se tiene que seguir leyendo
+    const brazos=!!(e.ten||e.aho);let k=J.fuerza*F*Math.max(brazos&&A.acc==="anda"?J.rafaga.piso:0,1/(1+m.golN*J.cansa))*(J.pesa[e.jx]||1);if(A&&A.acc!=="anda")k*=J.enAtaque;m.golN+=F0; // una ráfaga lo remece, pero no lo deja temblando; y el aviso de un ataque se tiene que seguir leyendo
     if(m.golA>S.jefe){m.golA=0;k=Math.max(k*1.3,J.fuerza*2.6);SANGRE.salpica(RES.w.x,RES.w.y,RES.w.z,-_c.x,0.5,-_c.z,2,CONFIG.sangre.oscura,2);pedazos(RES.w,_c,5,0.12,1);} // le entró harto: se le va el cuerpo y se le desprenden pedazos
     const Fv=fierro?F*J.vence.fierro:F;if((J.vence[e.jx]||fierro&&(e.ari||e.sud))&&A&&A.acc==="anda"&&Fv>=J.vence.leve){ // el tiro corriente lo vence un poco; el fuerte, o harto daño seguido, entero. A los que andan parados solo los vence el fierro, que les llega a la pierna
       const V=J.vence,x=(RES.w.x-e.x)*c-(RES.w.z-e.z)*s,q=m.ven,g=(fierro?Fv:F0)>=V.fuerte||!m.golA,ya=q?q.t:99;m.venG=g&&(!q||!q.g||ya>V.espera);
-      if(m.venG||ya>V.cae+V.dura+V.vuelve)m.ven={t:0,g:m.venG,k:m.venG?1:(fierro?V.pocoFierro:V.poco)*Math.min(1,Fv/V.fuerte),l:Math.abs(x)>e.h*0.03?Math.sign(x):Math.random()<0.5?-1:1};
+      const R_=J.rafaga;if(brazos&&q&&!q.fin&&!m.venG&&q.t>V.cae&&(q.dado=q.dado||0)<R_.aguanta){const s=Math.min(pasa,q.t-V.cae);q.t-=s;q.dado+=s;q.l0=-(q.l0||1);m.venV=Math.min(R_.tope,(m.venV||0)+R_.tiron);m.venL=clamp((m.venL||0)+R_.tiron*(q.l0<0?q.l:-q.l*0.5),-R_.tope,R_.tope);} // mientras le sigan pegando no se endereza: antes se paraba tranquilo en plena ráfaga. Y cada tiro le pega un tirón, a un lado y al otro, que se pasa en 5 cuadros
+      else if(m.venG||ya>V.cae+V.dura+V.vuelve)m.ven={t:0,g:m.venG,k:m.venG?1:(fierro?V.pocoFierro:V.poco)*Math.min(1,Fv/V.fuerte),l:Math.abs(x)>e.h*0.03?Math.sign(x):Math.random()<0.5?-1:1};
     }
     em("pec",lz*k);em("cue",lz*k);em("cab",-lz*k*0.8+(Math.random()-0.5)*k*1.2);em("lad",-lx*k*0.8);em("gir",-lx*k*0.6);em("peso",-k*J.hunde);
     const E=m.emp||(m.emp={x:{x:0,v:0},z:{x:0,v:0}}),q=k*J.cuerpo;for(const [r,v] of [[E.x,lz*q],[E.z,-lx*q]]){r.v+=v;r.x+=v*0.02;}
