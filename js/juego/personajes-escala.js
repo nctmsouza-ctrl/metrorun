@@ -186,7 +186,7 @@ function cuerpoDesde(K,S,m,mi=m){
 function alzaAnda(s,hv,dt,K){
   const A=K.para;if(A||K.esc)ragLimpia(K);if(!A)return;
   if(s.inmovil||K.boca||s.flipT>0||s.sliding||!s.onGround&&(!K.tumba||s.vy<-3)&&A.u>0.3){K.para=null;return;}
-  A.u+=dt/ALZ_.dura*(A.v||1)*(K.tumba||A.tumba?1:lerp(ALZ_.parte[0],1,suave(A.u/ALZ_.parte[1])))*(1+clamp(hv/4,0,1)+(s.aimT>0?1:0)); // si ya corre o apunta, se para más rápido
+  A.u+=dt/ALZ_.dura*(A.v||1)*(K.tumba?1:A.atras?lerp(ALZ_.parteEspalda[0],1,suave((A.u-ALZ_.parteEspalda[1])/(ALZ_.parteEspalda[2]-ALZ_.parteEspalda[1]))):lerp(ALZ_.parte[0],1,suave(A.u/ALZ_.parte[1])))*(1+clamp(hv/4,0,1)+(s.aimT>0?1:0)); // si ya corre o apunta, se para más rápido
   if(A.u>=1){K.para=null;K.caeU=K.caeW=0;return;}
   K.caeU=1-A.u;K.caeW=1-suave(A.u);
 }
@@ -257,7 +257,7 @@ function alzaCarga(K,W,m){
 }
 // la izquierda empuja sobre la rodilla de adelante mientras esa pierna lo levanta
 function alzaRodilla(K,u){
-  const R=ALZ_.rodilla,k=suave((u-R.va[0])/(R.va[1]-R.va[0]))*(1-suave((u-R.va[2])/(R.va[3]-R.va[2])));if(k<=0)return;
+  const R=ALZ_.rodilla,I=K.para?.atras&&!K.tumba?R.espalda:R.va,k=suave((u-I[0])/(I[1]-I[0]))*(1-suave((u-R.va[2])/(R.va[3]-R.va[2])));if(k<=0)return;
   const L=K.legR,a=L.th.getWorldPosition(_esV[0]),b=L.kn.getWorldPosition(_esV[1]),yaw=K.player.rotation.y,m=_esV[3].copy(b).sub(a).normalize(),n=_esV[2].set(-Math.sin(yaw),0.6,-Math.cos(yaw));n.addScaledVector(m,-n.dot(m)).normalize(); // m: a lo largo del muslo · n: hacia afuera de él
   const W=_esV[6].copy(b).addScaledVector(m,-R.sube*(K.alto||1)).addScaledVector(n,R.alto*(K.alto||1));
   tirAlcanza(K,-1,W,tirPlana(_esQ[4],m,-1),[0.9,0.1,-0.2],k);MANOS.pide(K,-1,"palma",k);
@@ -284,6 +284,7 @@ function alzaPone(s,K,dt){
   const fin=atras?ALZ_.espalda.suelta:0.5,m=suave(u/0.12)*(1-suave((u-fin)/0.16));const arma=suave(u/0.2)*sale;if(m<=0){alzaArma(K,arma);alzaRodilla(K,u);alzaToma(K,suave((u-ALZ_.rodilla.va[2])/ALZ_.toma)*sale);tirFrena(K,dt);alzaSaca(K,suave(u/0.1)*sale);alzaRecoge(s,K,A,dt);return;}
   if(A.de===undefined)A.de=atras?ALZ_.mano[1]:ALZ_.mano[2];
   K.player.updateMatrixWorld(true);const h=K.hips.getWorldPosition(_esV[5]),fx=-Math.sin(yaw),fz=-Math.cos(yaw),W=_esV[6].set(h.x+fx*A.de+fz*ALZ_.mano[0],K.player.position.y+TIR_.muneca,h.z+fz*A.de-fx*ALZ_.mano[0]);
+  if(atras&&!K.tumba){if(!A.W0&&u>0.1)A.W0=W.clone();if(A.W0)W.copy(A.W0);} // clavada: el cuerpo pasa sobre ella y no al revés
   for(let i=0;i<2;i++)alzaCarga(K,W,m);
   alzaArma(K,arma); // ya ladeada la cintura: antes la inclinaba después y el rifle quedaba parado de punta
   const lejos=W.distanceTo(K.armL.sh.getWorldPosition(_esV[4])),k=m*(1-suave((lejos-0.46)/0.12));
