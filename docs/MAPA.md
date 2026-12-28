@@ -23,7 +23,7 @@ _lo que dejó escrito el que se la llevó, en el cartón que hay donde ya no est
 
 ## js/config-tramos.js — 1 KB, 12 líneas
 
-## js/config-volver.js — 23 KB, 137 líneas
+## js/config-volver.js — 23 KB, 138 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-volver-gente.js — 6 KB, 43 líneas
@@ -2128,6 +2128,10 @@ _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se l
 ## js/juego/recibe-comida.js — 9 KB, 76 líneas
 _para cuántos días alcanza lo que hay, con lo guardado en el alijo_
 `RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `comidaLuz:54` `updComida:63`
+
+## js/juego/recibe-despensa.js — 5 KB, 45 líneas
+_la misma lámina, partida: arriba el tablón de atrás, abajo el cartón que cuelga del canto_
+`DSP:5` `despensaInstalar:7` `despensaCajas:21` `despensaPinta:29` `updDespensa:40`
 
 ## js/juego/vecinos-objetos.js — 16 KB, 142 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
