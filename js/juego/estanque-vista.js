@@ -211,7 +211,7 @@ function evPanel(){
   if(estanqueCorre(e)){const [a,n]=camPanel(e);wT(evAgua,a);wT(evBomba,e.bomba===false?"A MEDIA FUERZA":"ANDANDO");wT(evNota,n);return;}
   wT(evAgua,"A "+evNivel(e.nivel)+" · B "+evNivel(2-e.nivel));
   wT(evBomba,e.fase?"ARMADA":(e.sello?"SELLO ✓":"SIN SELLO")+" · "+(e.lleva.has(0)?"LLEVAS EL RODETE":"SIN RODETE"));
-  wT(evNota,e.fase===1?"PARTE LA BOMBA DESDE EL PILAR DE LA B · SIN CORRER: ÉL ESCUCHA":!e.leida?"BUSCA LA BITÁCORA EN EL PASILLO":
+  wT(evNota,e.fase===1?tramoOfrece("estanque",{estanque:e})?TRM_.de.estanque.panel:"PARTE LA BOMBA DESDE EL PILAR DE LA B · SIN CORRER: ÉL ESCUCHA":!e.leida?"BUSCA LA BITÁCORA EN EL PASILLO":
     e.lleva.has(0)?"ARMA LA BOMBA EN EL FONDO DE LA A, SECA":"CAMBIA EL AGUA DE PISCINA CON LOS VOLANTES");
 }
 

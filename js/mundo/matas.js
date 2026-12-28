@@ -1,8 +1,12 @@
 /* Metrorunners · js/mundo/matas.js — la forma de cada mata de pasto o maleza (la pide pzMata, maipu-plaza-metro-base.js): láminas de follaje.js que nacen juntas y se abren hacia afuera, dobladas,
    en vez de tres planos parados en cruz. La maleza de hoja ancha crece aplastada, en roseta. Solo dibujo. Script clásico. */
 "use strict";
+// lo que tapa el suelo donde podría salir pasto: [x, z, coseno, seno, medio largo, medio ancho] de cada paño de muro caído (calle-caidos.js). MATAS_YA: las que ya estaban cuando cayó
+const CAIDO_SOBRE=[],MATAS_YA=[];
+const caidoTapa=(x,z,L=CAIDO_SOBRE,m=0)=>L.some(q=>{const a=x-q[0],b=z-q[1];return Math.abs(a*q[2]+b*q[3])<q[4]+m&&Math.abs(b*q[2]-a*q[3])<q[5]+m;});
 // k: celda de follaje; w: ancho; H: alto; a: giro; q: azar 0 a 1 de esta mata; t: color
 function mataForma(k,x,y,z,w,H,a,q,t){
+  if(caidoTapa(x,z,CAIDO_SOBRE,0.12))return;MATAS_YA.push([x,z]);
   const R=aRand((q*1e6|0)+3),r=(e,f)=>e+(f-e)*R(),ancha=k===FOL_C.maleza[0],n=ancha?6:4,U=FOL_UV(k),B=bat("PZ_HOJ@f"+Math.floor((x+1200)/125)+"."+Math.floor((z+800)/125)),c=pzCol(t);
   for(let i=-1;i<n;i++){
     // -1: la del centro, casi derecha

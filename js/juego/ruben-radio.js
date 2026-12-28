@@ -80,6 +80,7 @@ const RUBEN_GUION={
   se_nota:{txt:"Espera. Eso que le brilla en la mano... ¿Es un anillo?"},
   se_novia:{txt:"Se está deshaciendo. Ya descansa... Dejó algo en el suelo, cerca tuyo."},
   se_anillo:{txt:"Es el que me contaste. El de Millaray... Yo te dije que por el Templo habían visto gente. Lo dije para que fueras. Perdóname. Tómate el tiempo que querái. Después sigan el cable, y callados: en el techo hay algo tirado, y es más grande que ella."},
+  se_vuelvan:{txt:"El cable no se va a mover de ahí. Si andan cortos de aire, vuelvan a la casa y lo dejamos para otra salida."},
   se_despierta:{urge:1,txt:"¡Se está moviendo! ¡Despertó! ¡Sepárense, que no los agarre juntos!"},
   se_porton:{txt:"Cayó... Cayó de verdad. Nunca había visto una cosa así. La antena está ahí mismo. Terminemos esto."},
   se_enciende:{txt:"¡Está andando! No la suelten."},

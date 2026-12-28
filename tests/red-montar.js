@@ -3,6 +3,7 @@
 const { chromium } = require('playwright');
 const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('modelos');
 let fallas = 0;
+const montaLocalDe = (e, s) => { const c = Math.cos(e.g.rotation.y), n = Math.sin(e.g.rotation.y), x = s.x - e.x, z = s.z - e.z; return [x * c - z * n, x * n + z * c]; };
 const dice = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} montared.${nombre} ${JSON.stringify(det)}`); };
 const hasta = async (f, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { const v = await f(); if (v) return v; await new Promise(r => setTimeout(r, 40)); } return null; };
 (async () => {
@@ -19,7 +20,7 @@ const hasta = async (f, ms = 20000) => { const t = Date.now(); while (Date.now()
     };
     const A = await abrir('#redCrear', 'atleta'), B = await abrir('#redUnirse', 'medica'), sala = [...partidas.salas.values()][0], [ja, jb] = sala.jugadores, w = sala.mundo;
     const E = await hasta(() => w.enemigos.find(e => e.aho)), a = E.aho, vivos = () => { for (const j of [ja, jb]) Object.assign(j.st, { hp: 100, inmovil: false }); };
-    const calma = () => { vivos(); a.pausa = 99; a.cambia = 99; a.monT = 99; if (!['anda', 'sacude'].includes(a.acc)) { a.acc = 'anda'; a.t = 0; a.n++; } }, fija = setInterval(calma, 10);
+    const calma = () => { vivos(); a.pausa = 99; a.cambia = 99; a.monT = 99; if (!['anda', 'sacude', 'manoI', 'manoD'].includes(a.acc)) { a.acc = 'anda'; a.t = 0; a.n++; } }, fija = setInterval(calma, 10);
     for (const p of [A, B]) { await p.waitForFunction(() => enemies.some(e => e.aho && e.zm.K)); await p.evaluate(() => { window.T = {}; const g = readInput; readInput = () => Object.assign(g(), window.T); window.EA = () => enemies.find(e => e.aho); }); }
     // cada uno por su lado de la cola, con la tecla de usar
     const sube = async (p, j, x) => { const ya = () => a.mon && a.mon.some(m => m.j === j); const pone = setInterval(() => { if (ya() || j.st.agT > 0) return; const g = E.g.rotation.y, c = Math.cos(g), s = Math.sin(g); Object.assign(j.st, { x: E.x + x * c + 4.5 * s, z: E.z - x * s + 4.5 * c, y: E.y, vx: 0, vy: 0, vz: 0 }); }, 5);
@@ -38,6 +39,13 @@ const hasta = async (f, ms = 20000) => { const t = Date.now(); while (Date.now()
     const cae = await hasta(() => !a.mon.some(m => m.j === jb), 6000), alto = jb.st.y - E.y; await hasta(() => a.acc !== 'sacude', 6000);
     dice('botaSoloAlQueNoSeAferra', !!cae && a.mon.some(m => m.j === ja) && ja.st.sta < 95, { cae, alto, arriba: a.mon.length, sta: ja.st.sta });
     dice('pisaSinTrabarse', !!await hasta(async () => await B.evaluate(() => !monVe && st.onGround && !(st.agT > 0) && !MONV.has(CUERPO)), 6000), await B.evaluate(() => [st.y, st.agT, MONV.size]));
+    // la mano: con la tecla se cambia de lado y no lo agarra; si se queda, lo lanza adelante. Los dos ven lo mismo
+    await A.evaluate(() => { T.sprintHeld = false; }); const lado = () => a.mon.find(m => m.j === ja)?.l, otro = f => B.evaluate(f), l = lado(), mano = () => { a.acc = lado() > 0 ? 'manoD' : 'manoI'; a.t = 0; a.n++; a.monN = 1; a.toma = false; };
+    mano(); await hasta(() => a.t > 0.3, 3000); await A.evaluate(x => { T.ix = x; }, -l); const cruza = await hasta(() => lado() === -l, 3000); await A.evaluate(() => { T.ix = 0; });
+    const veB = await hasta(() => otro(() => EA().aho.mon.find(m => m.id !== red.id)?.l).then(q => q === -l), 3000); await hasta(() => a.acc === 'anda', 6000); dice('seCambiaDeLado', !!cruza && !!veB && lado() === -l, { l, cruza, veB, sigue: a.mon.length });
+    const hp = () => ja.st.hp; mano(); const gA = await hasta(() => A.evaluate(() => monVe && monVe.m.f === 2), 5000), gB = await hasta(() => otro(() => EA().aho.mon.some(m => m.f === 2)), 1500), suelta = await hasta(() => !a.mon.length && hp() > 0, 3000);
+    const [lx, lz] = montaLocalDe(E, ja.st); dice('laManoLoLanza', !!gA && !!gB && !!suelta && lz < -1, { gA, gB, suelta, lx, lz }); await hasta(() => a.acc === 'anda', 6000);
+    dice('caeYPisa', !!await hasta(() => A.evaluate(() => !monVe && st.onGround && !(st.agT > 0) && !MONV.has(CUERPO)), 6000), 0); ja.st.monE = 0; dice('vuelveASubir', (await sube(A, ja, -1.6))[0], 0); await hasta(() => a.mon.length && a.mon[0].t > 1.4, 5000);
     await A.evaluate(() => { T.sprintHeld = false; T.jumpPressed = true; }); const baja = await hasta(() => !a.mon.length, 3000); await A.evaluate(() => { T = {}; }); dice('saltaYSeBaja', !!baja && !!await hasta(() => A.evaluate(() => !monVe && st.onGround), 5000), !!baja);
     clearInterval(fija); dice('errores', !A.errs.length && !B.errs.length, [...A.errs, ...B.errs].slice(0, 4));
   } catch (e) { fallas++; console.log('✗ montared ' + e.message); }
