@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 222 KB, 1787 líneas
+## js/config.js — 222 KB, 1788 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -1066,7 +1066,7 @@ _---- pose del esqueleto (ángulos suavizados) ----_
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
 `rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
 
-## js/juego/personajes-reposo.js — 16 KB, 157 líneas
+## js/juego/personajes-reposo.js — 16 KB, 158 líneas
 _postura base sin moverse: brazos sueltos, rodillas casi rectas y respiración_
 `REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_PALMA:32` `reposoPalma:33` `REP_CON:38` `reposoVive:40` `reposoMira:62` `reposoAgachado:69` `reposoAntes:85` `frenaParte:95` `frenaCae:100` `frenaVa:102` `frenaPie:107` `reposoPlanta:109` `pieReposo:128`
 
@@ -1078,9 +1078,9 @@ _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · c
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `PKC_:6` `parkourAnda:8` `parkourRitmo:28` `parkourPose:30` `parkourSuelo:42`
 
-## js/juego/personajes-quiebre.js — 10 KB, 102 líneas
+## js/juego/personajes-quiebre.js — 12 KB, 108 líneas
 _cuánto manda el resbalón con que se detiene al caer del quiebre (1 recién caído, 0 ya parado)_
-`QUI_:5` `quiebreAnda:7` `quiebreDobla:29` `quiebreTope:41` `quiebreAlto:42` `quiebrePose:47` `quiebreSuelo:56` `quiebreGira:62` `quiebreDerrapa:84` `saltaLado:94`
+`QUI_:5` `quiebreAnda:7` `quiebreDobla:30` `quiebreTope:43` `quiebreAlto:44` `quiebrePose:49` `quiebreSuelo:60` `quiebreGira:68` `quiebreDerrapa:90` `saltaLado:100`
 
 ## js/juego/personajes-muro.js — 4 KB, 48 líneas
 _el pie en la pared: a "alto" m de la cadera y pegado al muro. La rodilla sale sola_
@@ -1295,9 +1295,9 @@ _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno,
 _el valor de una tabla [[u, v], …] en u, suave entre una fila y la otra_
 `LEV_:5` `levEn:7` `levLugar:9` `levPone:16` `levFrente:30` `levJunta:35` `levDa:39` `levToma:47` `levTira:53` `levFusil:59` `levPunta:69` `levPisa:74`
 
-## js/juego/personajes-inercia.js — 6 KB, 52 líneas
+## js/juego/personajes-inercia.js — 7 KB, 53 líneas
 _dónde quedan manos y pies desde el lugar del jugador, sin tocar las matrices. P, h: la cadera, en ese mismo ma_
-`INE_:6` `inerciaPunta:9` `inerciaPone:15` `inerciaQuita:49` `inerciaCorre:51`
+`INE_:6` `inerciaPunta:9` `inerciaPone:15` `inerciaQuita:50` `inerciaCorre:52`
 
 ## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_

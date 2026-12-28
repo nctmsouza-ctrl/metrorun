@@ -12,13 +12,14 @@ function quiebreAnda(s,hv,dt,K){
   }
   if(dash)q.sale=QUI_.salta.sale;else q.sale=Math.max(0,(q.sale||0)-dt); // recién cayó del quiebre: si no sigue caminando, resbala con los dos pies plantados (reposoFrena)
   q.on=dash;const pisa=dash||s.skidT>0&&s.onGround;q.w+=((pisa?1:0)-q.w)*(1-Math.exp(-(pisa?40:14)*dt)); // derrapando tampoco se hunden los piesif(q.w<0.01)q.w=0;
-  const piso=s.onGround&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!dash&&!s.inmovil,dA=piso?s.cutA||0:0,D=QUI_.dobla;q.pl=Math.max(0,q.pl-dt);q.cool=Math.max(0,q.cool-dt);
+  const piso=s.onGround&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!dash&&!s.inmovil,dA=piso?s.cutA||0:0,D=QUI_.dobla;if(!(q.falta>0)||q.duro>0.5)q.pl=Math.max(0,q.pl-dt);q.cool=Math.max(0,q.cool-dt);
   if(piso&&hv>4&&Math.abs(dA)>0.85&&!q.cool){ // dobla: el pie de afuera es el que tiene que pisar ahora. Lo que le falte al paso se adelanta en unos cuadros. Devolverse pide más: aguanta más y se hunde más
     q.sg=dA>0?1:-1;q.duro=suave(clamp((Math.abs(dA)-1.7)/0.9,0,1));q.dura2=q.pl=lerp(D.dura[0],D.dura[1],q.duro);q.cool=0.45;
     q.falta=vuelta(PASO0+(q.sg>0?Math.PI:0)-s.phase);if(q.falta>Math.PI*2-QUI_.yaPisa)q.falta=0;
   }
   if(!piso)q.falta=q.pl=0;
-  if(q.falta>0){const d=Math.min(q.falta,QUI_.apura*(1+1.5*q.duro)*dt);s.phase+=d;q.falta-=d;}
+  q.toca=clamp((q.toca||0)+(q.falta>0||q.pl>q.dura2*0.55?dt/D.toca[0]:-dt/D.toca[1]),0,1); // el pie de afuera va derecho al suelo
+  if(q.falta>0){const d=Math.min(q.falta,lerp(QUI_.apura[0],QUI_.apura[1],q.duro)*dt);s.phase+=d;q.falta-=d;}
   else if(q.pl>0.05)s.phase-=dt*(s.omS||0)*D.aguanta*q.duro; // clavado: el paso espera al cuerpo
   q.k=q.pl?Math.sin(Math.PI*Math.pow(clamp(1-q.pl/q.dura2,0,1),0.7)):0;
   const giro=piso&&hv>3.5?Math.max(clamp(Math.abs(s.cutS||0)/1.1,0,1)*clamp(hv/7,0.4,1.2),clamp(Math.abs(s.bank)/0.45,0,1)):0;q.c+=(Math.max(giro,q.k)-q.c)*(1-Math.exp(-(giro>q.c?20:7)*dt));
@@ -36,6 +37,7 @@ function quiebreDobla(s,K,TJ){
   if(p>0.01){const g=q.sg,F=g>0?"R":"L",D=g>0?"L":"R";
     TJ["th"+F+"Z"]+=g*C.clava*p*(1+1.3*q.duro);TJ["kn"+F]*=1-0.75*q.duro*p;TJ["th"+F+"X"]*=1-0.6*q.duro*p; // devolviéndose, estirada y lejos: frena con ellaTJ["th"+D+"X"]+=C.rodilla*p;TJ["kn"+D]+=C.recoge*p;
     TJ["sh"+F+"Z"]+=g*0.3*p;TJ.chRY+=g*C.mira*0.8*p;TJ.hdRY+=g*C.mira*p;TJ.hipsRZ+=g*C.ladea*p;TJ.bob-=C.baja*p*(1+2*q.duro);}
+  if(q.toca>0){const w=suave(q.toca)*C.toca[2]*(1-q.duro),F=q.sg>0?"R":"L",z="th"+F+"Z";TJ[z]=lerp(TJ[z],clamp(TJ[z],-C.pisa[2],C.pisa[2]),w);TJ["th"+F+"X"]=lerp(TJ["th"+F+"X"],C.pisa[0],w);TJ["kn"+F]=lerp(TJ["kn"+F],C.pisa[1],w);TJ["an"+F]=lerp(TJ["an"+F],C.pisa[1]-C.pisa[0],w);}
 }
 // el ladeo entero tiene un tope suave: se sumaban cuatro y el cuerpo quedaba acostado
 function quiebreTope(s,K,TJ){const q=K.qb;if(!q||q.c<0.01)return;const T=QUI_.dobla.tope,z=T*Math.tanh(TJ.hipsRZ/T);TJ.hipsRZ=lerp(TJ.hipsRZ,z,Math.min(1,q.c*1.5));}
@@ -52,9 +54,13 @@ function quiebrePose(s,K,TJ){
   TJ.spRX=-G.tronco-q.ad*l*0.7;TJ.chRX=-G.tronco*0.7-q.ad*l*0.4;TJ.hdRX=G.tronco*1.5+q.ad*l*0.8;
   TJ.shLX=0.5;TJ.shRX=0.5;TJ.elL=TJ.elR=1.1;TJ.shLZ=-0.45;TJ.shRZ=0.45;TJ.hair=0.4;TJ.hairZ=q.la*0.4;
 }
+// doblando: cuánto baja la cadera si el pie va a f metros del suelo. Al devolverse ya se hunde bastante
+const quiebreBaja=(K,f)=>K.qb&&K.qb.toca>0&&!K.qb.on?clamp(f,0,QUI_.dobla.toca[3])*suave(K.qb.toca)*(1-K.qb.duro):0;
 // la altura sale del punto más bajo del cuerpo: los pies tocan al empujar y al recibir, y entremedio van por el aire
 function quiebreSuelo(s,K){
-  const q=K.qb;if(!q||!q.w||!s.onGround||K.libre)return;K.player.updateMatrixWorld(true);
+  const q=K.qb,sale=K.rep>0&&!K.repOk&&s.onGround&&!s.sliding&&!K.libre&&K.repY!=null;if(!q||!(q.w>0.01||q.toca>0||sale)||!s.onGround||K.libre)return;K.player.updateMatrixWorld(true);
+  if(sale){const f=cuerpoBajo(K)-K.player.position.y;if(f<0)K.hips.position.y-=f/(K.alto||1);if(!(q.w>0.01||q.toca>0))return;K.player.updateMatrixWorld(true);} // soltó correr y volvió a correr: la bota que se despega no se entierra
+  if(q.toca>0&&!q.on&&!(s.skidT>0)){const f=cuerpoBajo(K)-K.player.position.y;K.hips.position.y-=(f<0?f*suave(q.toca):quiebreBaja(K,f))/(K.alto||1);if(q.w<=0.01)return;K.player.updateMatrixWorld(true);} // doblando no va por el aire: la cadera baja lo que le falte al pie para pisar
   const f=cuerpoBajo(K)-K.player.position.y,alto=q.on?_quC(q.u,QUI_.salta.alto):0;if(!q.on&&!(s.skidT>0)&&f>=0)return;K.hips.position.y+=(alto-f)*q.w/(K.alto||1);
 }
 // media vuelta a toda carrera: mientras derrapa, el cuerpo ya va girando y termina de costado; después sigue por el mismo lado hasta quedar de frente. s.face da la vuelta en dos cuadros: aquí se le suma lo que falta por girar
