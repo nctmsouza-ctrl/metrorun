@@ -309,7 +309,7 @@ function _brazosRetazos(g,sal){
 function _brazosGeo(voc,g,solo){ // solo los triángulos de mangas y manos (solo: de esos huesos, para las piezas de los trajes)
   if(_FPG[voc])return _FPG[voc];
   const H=g.userData.huesos,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,ix=g.index.array,n=g.attributes.position.count,es=new Uint8Array(n);
-  const br=new Set((solo||["shL","shL2","elL","wrL","shR","shR2","elR","wrR","dL1","dL2","dR1","dR2","dRi"]).map(h=>H.indexOf(h)).filter(i=>i>=0));
+  const br=new Set((solo||["shL","shL2","shL3","elL","wrL","shR","shR2","shR3","elR","wrR","dL1","dL2","dR1","dR2","dRi"]).map(h=>H.indexOf(h)).filter(i=>i>=0));
   for(let i=0;i<n;i++){let w=0,tot=1e-9;for(let k=0;k<4;k++){const p=sw.array[i*4+k];tot+=p;if(br.has(si.array[i*4+k]))w+=p;}es[i]=w/tot>0.75?1:0;}
   const sal=[];for(let i=0;i<ix.length;i+=3)if(es[ix[i]]&&es[ix[i+1]]&&es[ix[i+2]])sal.push(ix[i],ix[i+1],ix[i+2]);
   if(g.userData.tapados){const T=g.userData.tapados,P=g.attributes.position,y=PR.ORI.elL[1]-0.03;for(let i=0;i<T.length;i+=3)if([0,1,2].every(k=>es[T[i+k]]&&P.getY(T[i+k])>y))sal.push(T[i],T[i+1],T[i+2]);} // del codo para arriba, el brazo entero
