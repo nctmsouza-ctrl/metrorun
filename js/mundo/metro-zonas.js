@@ -80,9 +80,19 @@ window.metroZonas=function(K){
     pieza("sacos",56.6,F,-80.2,.35,[1.9,.6,.7]);pieza("sacos",56.8,F,-74.4,-.3,[1.9,.6,.7]);
     pieza("lockers",61.75,F,-83.4,-Q,[.7,2.2,3.1]);pieza("banca",60,F,-83.4,Q,[.45,.5,2]);pieza("filtros",61.8,F,-73.4,-Q,[.6,1.7,1.2]);
     luz(59,F+3.6,-77.8,0xe3e6e2,1.6,20);
-    // las reservas, a la vista del que llega: aquí solo la tarima; lo guardado se pone encima según el alijo (recibe-vista.js)
-    for(let i=0;i<5;i++){caja2(50.5,F,-70.52+i*.16,56.9,F+.03,-70.4+i*.16,"liso",i%2?0x6e5a3e:0x7a6446,{rough:.95});}
-    choque(50.5,F,-70.52,56.9,F+1.1,-69.76);letrero("RESERVAS",53.7,-70.9,"#c79a3c",1.9);
+    alijo();
+  }
+  /* ---- el alijo: casilleros y dos repisas de fierro con tablas. Lo guardado se pone encima según lo que haya (recibe-vista.js); se abre desde ciclo-base.js ---- */
+  function alijo(){
+    const R=CONFIG.volver.reservas,C=R.casilleros,z0=-70.46,z1=-69.78,acero=0x4b5250,m={metal:.4,rough:.7};
+    pieza("lockers",C.x,F,C.z,Math.PI,null,C.talla);
+    for(const [a,b,H] of R.repisas){
+      const alto=H[H.length-1]+.55;
+      for(const x of[a+.03,b-.03])for(const z of[z0+.03,z1-.03])caja2(x-.025,F,z-.025,x+.025,F+alto,z+.025,"acero",acero,m);
+      for(const x of[a+.03,b-.03]){bar([x,F+.25,z0+.03],[x,F+alto-.1,z1-.03],.009,"acero",acero,m);bar([x,F+.25,z1-.03],[x,F+alto-.1,z0+.03],.009,"acero",acero,m);} // los tirantes en cruz de cada costado
+      for(const h of[...H,alto]){for(const z of h===alto?[z1-.01]:[z0+.01,z1-.01])caja2(a+.03,F+h-.075,z-.012,b-.03,F+h-.025,z+.012,"acero",acero,m);if(h!==alto)for(let i=0;i<4;i++){const d=(z1-z0)/4;caja2(a,F+h-.025,z0+i*d+.006,b,F+h,z0+(i+1)*d-.006,"liso",i%2?0x6e5a3e:0x7a6446,{rough:.95});}}
+    }
+    choque(R.repisas[0][0],F,z0,R.repisas[1][1],F+2.1,z1);letrero("ALIJO",C.x,-70.95,"#c79a3c",1.5);
   }
   /* ---- comedor: lo primero que se ve de la gente al entrar. Mesa larga bajo una lámpara, la estufa con su cañón, la loza de cada uno, ropa tendida y ampolletas ---- */
   function comedor(){

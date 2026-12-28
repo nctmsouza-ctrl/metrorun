@@ -28,8 +28,8 @@ for(const [,ev,f] of saca("js/juego/intro-vista.js","INT_RADIO",{teclaVe:k=>TEC[
   for(const [,q,i] of saca("js/juego/intro-cine.js","INT_GRITOS")){const k=q.toLowerCase();pon(k.normalize("NFD").replace(/[^a-z]/g,"")+"_grito_"+i,k.normalize("NFD").replace(/[^a-z]/g,""),k+" grito"+i,"","urge");}}
 ["Llegaste. ... No tení que contarme nada. Los escuché por la radio y los vi por el dron.","Elisa te puso su filtro. Y Manuel, Marín, Ariel y Giuliano aguantaron para que alcanzarai a correr.","Cierren la compuerta.",
   "Eran los últimos que me quedaban. Ahora estái tú, y Catalina, que anda afuera.","Eran los últimos que me quedaban. Ahora están ustedes, y Catalina, que anda afuera.","Yo te dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla.","Yo les dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla."].forEach((t,i)=>pon("r_llega_"+i,r,t));
-const G=saca("js/juego/ruben-radio.js","RUBEN_GUION");
-for(const k of ["oficio_aqui","oficio_ven","oficio_listo","oficio_afuera","tablero","notas","asigna_catalina","asigna_torre","entra_torre","piso6","torre_lista","voto_luz","luz_vuelve","luz_vuelta","asigna_conductor",
+const G=saca("js/juego/ruben-radio.js","RUBEN_GUION"); // sin grabar: oficio_afuera, que ahora manda al vestidor (la grabación vieja decía «habla conmigo»)
+for(const k of ["oficio_aqui","oficio_listo","tablero","notas","asigna_catalina","asigna_torre","entra_torre","piso6","torre_lista","voto_luz","luz_vuelve","luz_vuelta","asigna_conductor",
   ...["ariete","sudario","tendido"].flatMap(j=>[1,2,3].map(i=>"jefe_"+j+i))])pon("r_"+k,r,G[k].txt,"",G[k].urge?"urge":"");
 Q.medica.pistas.forEach(p=>pon("r_pista_"+p.id,r,p.ruben));Q.medica.otra.flat().forEach((t,i)=>pon("r_otra_"+i,r,t));pon("r_yavista",r,Q.medica.yaVista[0]);pon("r_nacho",r,Q.mecanico.pide);
 saca("js/juego/conductor-boca-vista.js","BTV_VERDAD").forEach((t,i)=>pon("r_ver_"+i,r,t));

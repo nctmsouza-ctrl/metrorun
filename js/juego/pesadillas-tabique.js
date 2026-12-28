@@ -31,7 +31,6 @@ PES_ES.tabique={
   paso(e,C,a,dt){
     if((a.mT-=dt)<=0&&(a.acc==="anda"||a.acc==="recupera"||a.acc==="levanta")){a.mT=0.12;const q=pliLibre(e,1)+pliLibre(e,-1),m=a.x[1]&1,n=q<C.angosto[m?1:0]?1:0;if(n!==m)a.x=[a.x[0],n];}
     a.dol=Math.max(0,a.dol-e.max*C.aguanta*0.12*dt);tabMide(e,C);
-    if(a.acc!=="arrasa"&&!(a.acc==="tumba"&&a.t>C.tumba*0.7))pesEstorba(e,{caja:e.caja,h:e.h});
   },
   ataca(e,a,j,d,C){const r=pesEscoge(e,a,j,d,C);if(r)a.x=[tabLado(e,j),a.x[1]&1];return r;},
   golpe(e,a,dmg,z,j,C){

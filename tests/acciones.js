@@ -112,6 +112,11 @@ const path = require("path"), { chromium } = require("playwright");
         for (let i = 0; i < 240; i++) { paso(K, s, 0); const u = K.para ? K.para.u : -1; if (u > 0.62 && u < 0.7) mano = Math.min(mano, K.armL.wr.getWorldPosition(v1).distanceTo(K.legR.kn.getWorldPosition(v2))); if (u > 0.6 && u < 0.97) { const p = K.legL.an.getWorldPosition(v1); p0 = p0 || p.clone(); if (u < 0.67) corre = Math.max(corre, Math.hypot(p.x - p0.x, p.z - p0.z)); else alza = Math.max(alza, p.y - p0.y); } }
         D[voc] = [r2(mano), r2(corre), r2(alza)]; if (!(mano < 0.2 && corre < 0.03 && alza > 0.02)) mal++; S.remove(K.player); }
       ok("pararse.empujaYDaElPaso", !mal, D); }
+    { const D = {}; let mal = 0; // caer abatido caminando: el cuerpo queda tendido, no plegado con los pies junto al pecho (180 es derecho), y el fierro descansa en el suelo, también al arrastrarse
+      for (const voc of VOC) { D[voc] = []; for (let n = 0; n < 3; n++) { const K = cuerpo(voc, "fusil"), s = nuevo(), punta = () => K.colgadas.cuerpo.g.localToWorld(v1.set(0, 0, -fierroLargo("tubo"))).y; K.lleva = { ...RAN }; accCuelga(K, K.lleva); for (let i = 0; i < 100 + n * 14; i++) paso(K, s, -2); s.inmovil = s.arrastra = true; for (let i = 0; i < 300; i++) paso(K, s, 0);
+          const c = K.chest.getWorldPosition(new THREE.Vector3()), h = K.hips.getWorldPosition(new THREE.Vector3()); c.sub(h); const a = Math.min(...[K.legL, K.legR].map(L => c.angleTo(L.an.getWorldPosition(v1).sub(h)) * 57.3)), y = punta(); for (let i = 0; i < 360; i++) paso(K, s, -0.6);
+          const q = [Math.round(a), r2(y), r2(punta())]; D[voc].push(q); if (!(a > 85 && Math.abs(y) < 0.12 && Math.abs(q[2]) < 0.12)) mal++; S.remove(K.player); } }
+      ok("abatido.quedaTendido", !mal, D); }
     { const T = TREPAS[0], M = trepaDe(T.q), D = {}; let mal = 0; // pasar el borde de la escala: siempre hay una bota apoyada, las dos no pasan juntas por el aire, y el cuerpo sube sin saltos
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), A = [new THREE.Vector3(), new THREE.Vector3()], N = [new THREE.Vector3(), new THREE.Vector3()]; s.x = T.q.x + M.fx * 0.22; s.z = T.q.z + M.fz * 0.22; s.face = s.pface = M.g; s.trF = 2; s.y = T.techo - 1.5; s.onGround = false; let aire = 0, salto = 0, junta = 0, y0 = null;
         for (let i = 0; i < 90; i++) { s.y = Math.min(T.techo + 0.3, s.y + 1.8 * dt); s.trepa = i * dt; paso(K, s, 0); }
@@ -119,6 +124,12 @@ const path = require("path"), { chromium } = require("playwright");
           [K.legL, K.legR].forEach((L, j) => L.an.getWorldPosition(N[j])); const h = K.hips.getWorldPosition(v1).y; if (i > 1 && t < 0.9) { const v = N.map((a, j) => a.distanceTo(A[j]) / dt); aire = Math.max(aire, Math.min(...v)); salto = Math.max(salto, Math.abs(h - y0) / dt); } junta = Math.max(junta, N[0].distanceTo(N[1])); y0 = h; A[0].copy(N[0]); A[1].copy(N[1]); }
         D[voc] = [r2(aire), r2(salto), r2(junta)]; if (!(aire < 2.5 && salto < 5 && junta > 0.4)) mal++; S.remove(K.player); }
       ok("escala.pasaElBorde", !mal, D); }
+    { const T = TREPAS[0], M = trepaDe(T.q), D = {}; let mal = 0; // arriba de la escala las dos manos quedan en los fierros (antes una se quedaba en el aire a 28 cm) y los pies en peldaños distintos
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); s.x = T.q.x + M.fx * 0.22; s.z = T.q.z + M.fz * 0.22; s.face = s.pface = M.g; s.trF = 2; s.y = T.techo - 1.5; s.onGround = false;
+        for (let i = 0; i < 130; i++) { s.y = Math.min(T.techo + 0.3, s.y + 1.8 * dt); s.trepa = i * dt; paso(K, s, 0); }
+        const E = escalaDe(s), rx = Math.cos(E.g), rz = -Math.sin(E.g), m = [[-1, K.armL], [1, K.armR]].map(([l, A]) => { A.wr.getWorldPosition(v1); return Math.hypot(v1.x - E.x - rx * l * E.P.lados, v1.z - E.z - rz * l * E.P.lados); }), p = Math.abs(K.legL.an.getWorldPosition(v1).y - K.legR.an.getWorldPosition(v2).y);
+        D[voc] = [...m.map(r2), r2(p)]; if (!(Math.max(...m) < 0.16 && p > 0.2)) mal++; S.remove(K.player); }
+      ok("escala.manosEnLosFierros", !mal, D); }
     { const D = {}; let mal = 0; // al terminar de pararse la izquierda vuelve al arma de a poco: antes saltaba en un cuadro
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), h = new THREE.Vector3(), a = new THREE.Vector3(); for (let i = 0; i < 90; i++) paso(K, s, 0); s.inmovil = true; for (let i = 0; i < 300; i++) paso(K, s, 0); s.inmovil = false; let salto = 0, va = 0;
         for (let i = 0; i < 240; i++) { paso(K, s, 0); K.gunM.worldToLocal(K.armL.wr.getWorldPosition(h)); if (K.para && K.para.u > 0.8) va = 1; if (va && i) salto = Math.max(salto, h.distanceTo(a)); a.copy(h); } D[voc] = r2(salto); if (!(va && salto < 0.065)) mal++; S.remove(K.player); }
@@ -142,14 +153,14 @@ const path = require("path"), { chromium } = require("playwright");
           if (i === 359) { rod = K.reW; llega = Math.hypot(a.x - (q.p.x - Math.sin(q.face) * 1.05), a.z - (q.p.z - Math.cos(q.face) * 1.05)); } }
         const v = Math.hypot(a.x - s.x, a.z - s.z); D[voc] = [r2(rap), nada, r2(rod), r2(llega), r2(v)]; if (!(rap < 4.2 && !nada && rod > 0.98 && Math.abs(llega - 0.6) < 0.05 && v < 0.01 && K.armaG.visible && !K.cambio)) mal++; S.remove(K.player); }
       ok("reanimar.camina", !mal, D); }
-    { const D = {}; let mal = 0; // levantar a otro: empuja con el tronco y la cadera, y cada tanto le busca el pulso en el cuello; la venda la da con los hombros, con la tira a la vista y el cañón arriba
+    { const D = {}; let mal = 0; // levantar a otro: empuja con el tronco y la cadera, y cada tanto le busca el pulso en el cuello; la venda la da con los hombros, con la tira a la vista y el cañón hacia abajo, sin tapar la cara
       const ahora = performance.now, E = CONFIG.acciones.reanima.escucha; let reloj = E.cada * 1000 * 50; performance.now = () => reloj; try {
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), q = { p: { x: s.x - 0.5, y: s.y, z: s.z - 1.2 }, face: 1.9 }; K.lleva = { ...RAN }; accCuelga(K, K.lleva); const anda = () => { reloj += dt * 1000; paso(K, s, 0); };
         K.rea = q; for (let i = 0; i < 240; i++) anda(); let a = 9, b = -9, cu = 0, salto = 0, h = K.head.getWorldPosition(new THREE.Vector3()), p = h.clone(); const fx = -Math.sin(q.face), fz = -Math.cos(q.face);
         for (let i = 0; i < E.cada / dt; i++) { anda(); K.head.getWorldPosition(h); a = Math.min(a, h.y); b = Math.max(b, h.y); salto = Math.max(salto, h.distanceTo(p)); p.copy(h); const m = [K.armL, K.armR].map(A => { A.wr.getWorldPosition(v1); return (v1.x - q.p.x) * fx + (v1.z - q.p.z) * fz; }); cu = Math.max(cu, Math.abs(m[0] - m[1])); }
         K.rea = null; for (let i = 0; i < 200; i++) anda();
         K.ges = gesNuevo(); gesParte(K.ges, "venda", K.arma, false); let g0 = 9, g1 = -9, tira = 0, alto = -9; for (let i = 0; i < 2.8 / dt; i++) { gesAvanza(K.ges, dt, false, K); anda(); gestoManos(K, false); if (K.ges.gira > 0.1 && K.ges.gira < 1.9) { g0 = Math.min(g0, K.chest.rotation.y); g1 = Math.max(g1, K.chest.rotation.y); if (K.gesTi && K.gesTi.visible) tira++; K.gunM.updateWorldMatrix(true, false); alto = Math.max(alto, v1.set(0, 0, -1).transformDirection(K.gunM.matrixWorld).y); } }
-        D[voc] = [r2(b - a), r2(cu), r2(salto), r2(g1 - g0), tira, r2(alto)]; if (!(b - a > 0.1 && cu > 0.18 && salto < 0.05 && g1 - g0 > 0.2 && tira > 30 && alto > 0.5 && !K.gesTi.visible)) mal++; S.remove(K.player); }
+        D[voc] = [r2(b - a), r2(cu), r2(salto), r2(g1 - g0), tira, r2(alto)]; if (!(b - a > 0.1 && cu > 0.18 && salto < 0.05 && g1 - g0 > 0.2 && tira > 30 && alto < -0.5 && !K.gesTi.visible)) mal++; S.remove(K.player); }
       } finally { performance.now = ahora; }
       ok("reanimar.trabajaYVenda", !mal, D); }
     { const D = {}; let mal = 0; // aterrizar: el cañón no se entierra

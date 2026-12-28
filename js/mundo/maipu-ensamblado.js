@@ -55,7 +55,7 @@ for(const [q,x,z,cfg] of ZCAMPS)if(!MAIPU_REAL_ON||z>-455)addCamp(q,x,z,cfg); //
 estanqueConstruir();
 flushBatches();ALODM.push(...juntarChicos(aflush(ASTAT,true),CONFIG.mundo.loteChico[0],CONFIG.mundo.loteChico[1]));
 buildGrid();
-if(MAIPU_REAL_ON){comunidadesConstruir();colapsoConstruir();cierreAcopio();escenasCalle();calleDetalle();arbolesPlanta();hojarasca();fachadasArma();rematesArma();pieMuros();veredasRotas();flushBatches();pastoPrepara();} // puestos y parapetos de las comunidades humanas (necesita la grilla de choques)
+if(MAIPU_REAL_ON){comunidadesConstruir();colapsoConstruir();cierreAcopio();escenasCalle();calleDetalle();arbolesPlanta();hojarasca();fachadasArma();utileriaArma();rematesArma();pieMuros();veredasRotas();flushBatches();pastoPrepara();} // puestos y parapetos de las comunidades humanas (necesita la grilla de choques)
 if(!SIN_DIBUJO)juntarBufer([...BATM,...ALODM]);
 
 // respiraderos de vapor

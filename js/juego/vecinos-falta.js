@@ -43,6 +43,7 @@ const vefPulmon=p=>VEC_.etapas.filter(e=>p.d[2]>=e).length; // cuánto tose: lo 
 // lo que le pasa, de a poco: e es su etapa y tos, si está tosiendo {t, n: cuántas, va: las que ya sonaron}
 function vefSiente(o,p,dt){
   const e=vecEtapa(p),n=vefPulmon(p);o.e=o.e==null?e:o.e+clamp(e-o.e,-dt*0.25,dt*0.25);
+  o.pena=clamp((o.pena||0)+(p.pena>0?dt:-dt)*0.2,0,1);
   if(o.tos){
     const T=o.tos;T.t+=dt;const k=Math.floor((T.t-VEF_.sube)/VEF_.cada);
     if(k>=T.va&&k<T.n){T.va=k+1;const f=VEF_.voz[o.edad],u=0.85+0.3*Math.random();audEn({x:o.x,y:VEV_.piso+1.3,z:o.z},VEF_.oye,q=>{_noiseBurst(0.13,f*u,"bandpass",1.2,0.12*q,f*0.45);_noiseBurst(0.22,f*2.6*u,"bandpass",0.8,0.035*q,f*1.3);});}
@@ -52,7 +53,7 @@ function vefSiente(o,p,dt){
 const vefTose=o=>{const T=o.tos;if(!T)return[0,0];const fin=VEF_.sube+T.n*VEF_.cada,x=T.t-VEF_.sube,f=x%VEF_.cada;return[_vpS(0,VEF_.sube,T.t)*(1-_vpS(fin+0.1,fin+0.7,T.t)),x>0&&T.t<fin?Math.min(1,f/0.06)*Math.exp(-Math.max(0,f-0.06)*7):0];}; // [cuánto está en eso, el golpe de cada tos]
 // el tronco: antes de poner las manos, para que lleguen igual a donde van
 function vefTronco(o){
-  const K=o.K,[w0,g0]=vefTose(o),k=vefLibre(o)?1:0.25,w=w0*k,g=g0*k,de=1-suave(o.a),c=lerp(0,VEF_.encorva,clamp((o.e||0)/3,0,1))*de;
+  const K=o.K,[w0,g0]=vefTose(o),k=vefLibre(o)?1:0.25,w=w0*k,g=g0*k,de=1-suave(o.a),c=Math.max(lerp(0,VEF_.encorva,clamp((o.e||0)/3,0,1)),VED_.pena*(o.pena||0))*de;
   K.spine.rotation.x-=c*0.45+0.03*w*de;K.chest.rotation.x-=c*0.55+0.07*w*de+0.13*g*(0.4+0.6*de);K.neck.rotation.x-=c*0.35;K.player.updateMatrixWorld(true);
 }
 const VEF_LIBRE=["sentado","mira","vigila"],vefLibre=o=>o.a<=0&&!o.salta&&(o.fase!=="hace"||VEF_LIBRE.includes(o.q[3])||o.m<=0&&o.u>=1); // tiene la derecha desocupada
@@ -68,15 +69,15 @@ function vefCara(o){
 
 /* ---- lo que dicen ---- al pasar cerca, y no más de una vez cada medio día del juego */
 function vefDice(v,dt){
-  if((VEF.calla-=dt)>0||RADIO.va||paused&&!enRed||Math.abs(st.y-VEV_.piso)>1.5)return;VEF.calla=0.7;
-  const falta={
+  if((VEF.calla-=dt)>0||RADIO.va||charlaMuda()||introLlegando()||paused&&!enRed||Math.abs(st.y-VEV_.piso)>1.5)return;VEF.calla=0.7;
+  const murio=id=>!!v.g[id].muere&&v.dia-v.g[id].muere.dia<VEC_.duelo,falta={
     abrio:v.abrio!=null&&v.dia-v.abrio<0.35,nada:v.comida<=0,poco:v.comida>0&&v.comida<VEC_.abre&&!(v.dia-v.abrio<0.35),
     agua:v.agua<VEF_.seca&&!ciclo.alijo.agua,correa:v.fan<VEC_.gastada*0.75,aire:v.aire<0.5,
-    papa:!v.g.moises.muere&&vefPulmon(v.g.moises)>0&&!oficioEsta("medica"),alivio:!!v.g.moises.sano};
+    silla:vecMuertos(v).some(murio),papa:!v.g.moises.muere&&vefPulmon(v.g.moises)>0&&!oficioEsta("medica"),alivio:!!v.g.moises.sano};
   for(const q of VEF_.frases){
-    if(!falta[q.si]||v.dia-(VEF.dicho[q.si]??-9)<(q.una?1e9:VEF_.repite))continue;
+    const mu=q.si.startsWith("murio:")?q.si.slice(6):"",ya=mu?q.de+q.si:q.si;if(!(mu?murio(mu):falta[q.si])||v.dia-(VEF.dicho[ya]??-9)<(q.una?1e9:VEF_.repite))continue;
     const o=VECV.o[q.de];if(!o||!o.listo||!o.K.player.visible||o.a>0||o.salta||o.tos||Math.hypot(st.x-o.x,st.z-o.z)>VEF_.oido)continue;
-    VEF.dicho[q.si]=v.dia;VEF.calla=VEF_.entre;const L=q.dice,N=VEC_.gente[q.de].nombre.toUpperCase();radio("",L[Math.floor(Math.random()*L.length)],"#d8cfae",N);return;
+    VEF.dicho[ya]=v.dia;VEF.calla=VEF_.entre;const L=q.dice,N=VEC_.gente[q.de].nombre.toUpperCase();radio("",L[Math.floor(Math.random()*L.length)],"#d8cfae",N);return;
   }
 }
 // quién de ellos habla (voces.js y radio.js): lo dice en persona, con su boca

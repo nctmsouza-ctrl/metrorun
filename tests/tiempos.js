@@ -1,13 +1,13 @@
 // Cuánto demora cada parte del cuadro en la tarjeta gráfica y en el procesador, en el Maipú real. Solo sirve en un PC con tarjeta; no saca fotos.
 // Uso: node tests/tiempos.js [lugar...] [--pruebas] [--perfil] [--chica]
-//   lugares: plaza, porton (la explanada, de noche), calle (5 de Abril), templo, pm01, noche (la plaza a las 23) · --pruebas: apaga las partes de a una y dice cuánto baja la escena
+//   lugares: plaza, porton (la explanada, de noche), calle (5 de Abril), chacabuco, templo, pm01, noche (la plaza a las 23) · --pruebas: apaga las partes de a una y dice cuánto baja la escena
 //   --prof: compara formatos de profundidad con suavizado: cuánto demoran y si la imagen queda igual
 //   --tirones: 20 s por lugar; cuántos cuadros se demoran y qué pasaba en los peores · --alterna: con y sin lotes juntos, turnándose sobre la misma escena
 //   --perfil: qué funciones ocupan el procesador · --chica: 640×360, para revisar que la prueba corra
 "use strict";
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs'), { execSync } = require('child_process');
 const dir = path.resolve(__dirname, '..'), args = process.argv.slice(2), va = k => args.includes('--' + k);
-const LUGARES = { plaza: [92, -20, 0, 13], porton: [68, -42, 0, 21], calle: [-80, 8, Math.PI / 2, 13], templo: [-560, 20, Math.PI / 2, 13], noche: [92, -20, 0, 23], pm01: null };
+const LUGARES = { plaza: [92, -20, 0, 13], porton: [68, -42, 0, 21], calle: [-237, -40, -1.835, 13], chacabuco: [-15, -169, 1.504, 13], templo: [-560, 20, Math.PI / 2, 13], noche: [92, -20, 0, 23], pm01: null };
 const pide = args.filter(k => k in LUGARES), t0 = Date.now(), paso = t => console.error(((Date.now() - t0) / 1000).toFixed(1) + ' s · ' + t);
 const PONE_MARCA = `if(!PROF.L.length){profJunta(escenas.metroScene.children.find(o=>o.children.length>200),(()=>{const L=[];escenas.metroScene.traverse(o=>{if(o.name==="unida"&&profSirve(o))L.push(o);});return L;})());for(const m of [...BATM,...ALODM])if(m.parent===scene&&profSirve(m))profMarca(m);}for(const q of PROF.L)q.layers.set(0)`;
 const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSync('nvidia-smi --query-gpu=utilization.gpu,clocks.gr,memory.used,memory.total,power.draw --format=csv,noheader', { encoding: 'utf8' }).trim(); } catch (e) { return 'sin nvidia-smi'; } };
@@ -63,7 +63,10 @@ const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSy
         ['sin transparentes', 'window.__c=[];(escenas.renderScene||scene).traverse(o=>{if(o.visible&&o.material&&[].concat(o.material)[0].transparent){__c.push(o);o.layers.disableAll();}})', 'for(const o of __c)o.layers.set(0)'],
         ['todo de un color', '(escenas.renderScene||scene).overrideMaterial=window.__o=window.__o||new THREE.MeshBasicMaterial()', '(escenas.renderScene||scene).overrideMaterial=null'],
         ['lo de más cerca primero', 'renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.id-b.id)', 'renderer.setOpaqueSort(null)'],
+        ['otra vez normal', '0', '0'],
         ['marca de profundidad', PONE_MARCA, 'for(const q of PROF.L)q.layers.disableAll()'],
+        ['otra vez normal', '0', '0'],
+        ['marca otra vez', PONE_MARCA, 'for(const q of PROF.L)q.layers.disableAll()'],
         ['otra vez normal', '0', '0']]) {
         await p.evaluate(pon); const r = await mide(); await p.evaluate(saca); console.log('  ' + nom.padEnd(28) + 'escena ' + r.escena + '  sombra ' + r.sombra + '  TARJETA ' + r.TARJETA + '  fps ' + r.fps); }
       if (va('tirones')) console.log('  tirones ' + JSON.stringify(await p.evaluate(() => new Promise(fin => {

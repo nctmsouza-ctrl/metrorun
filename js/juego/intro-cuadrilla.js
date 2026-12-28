@@ -116,6 +116,13 @@ const introNotaLista=voc=>!!INT_LISTA[voc]?.();
 const introTabClave=()=>introCaidos().map(q=>+introNotaLista(q[0])).join()+SEN.p.cred.join("|");
 // las notas se tachan solas al cumplir (lo revisa updTablero, cada medio segundo)
 function introNotas(){const G=INT.g;if(!G?.tabPinta)return;const k=introTabClave();if(k!==G.tabNotas)G.tabPinta();}
+// una credencial, con su cordón: 0,0 es el centro del borde de arriba y cuelga de (0,-26). La pinta el tablero y la repisa (recibe-pm01.js)
+function introCredPinta(C,voc){
+  const G=INT.g,nom=introCaidos().find(q=>q[0]===voc)[1];C.save();C.textAlign="center";C.strokeStyle="#8a2b22";C.lineWidth=7;C.beginPath();C.moveTo(-16,0);C.lineTo(0,-26);C.lineTo(16,0);C.stroke();
+  C.fillStyle="#e4dcc6";C.fillRect(-70,0,140,300);C.fillStyle=vocInfo(voc).color;C.fillRect(-70,0,140,34);C.fillStyle="#1b1814";C.font="700 19px sans-serif";C.fillText(INT_OFICIO[voc]||vocInfo(voc).nombre.toUpperCase(),0,24);
+  const im=G["ret_"+voc];if(im&&im.complete&&im.naturalWidth){const q=Math.min(im.naturalWidth,im.naturalHeight);C.filter="grayscale(.7)";C.drawImage(im,(im.naturalWidth-q)/2,0,q,q,-60,46,120,120);C.filter="none";}else{C.fillStyle="#9a917c";C.fillRect(-60,46,120,120);}
+  C.fillStyle="#1b1814";C.font="700 24px sans-serif";nom.split(" ").forEach((p,n)=>C.fillText(p,0,206+n*28,130));C.font="600 17px sans-serif";C.fillStyle="#8a2b22";C.fillText(voc===introElenco().lider&&filVolvio()?"DE VUELTA":"NO VOLVIÓ",0,272);C.restore();
+}
 function introTablero(){
   const G=introArma(),T=INT_.tablero,cu=introElenco();if(G.tablero&&G.tableroDe===cu)return G.tablero;
   if(G.tablero){G.tablero.removeFromParent();G.tabTex.dispose();}
@@ -123,13 +130,12 @@ function introTablero(){
   const pinta=()=>{
     C.fillStyle="#3a342b";C.fillRect(0,0,1024,600);C.strokeStyle="#1d1a16";C.lineWidth=18;C.strokeRect(9,9,1006,582);
     C.fillStyle="#d9c9a0";C.font="700 54px sans-serif";C.textAlign="center";C.fillText("RUNNERS · PM-01",512,70);G.tabNotas=introTabClave();
-    introCaidos().forEach(([voc,nom,,nota],i)=>{
-      const x=40+i*159,y=112+(i%2)*14;C.save();C.translate(x+72,y);C.rotate((i%3-1)*0.035);C.strokeStyle="#8a2b22";C.lineWidth=7;C.beginPath();C.moveTo(-16,0);C.lineTo(0,-26);C.lineTo(16,0);C.stroke();
-      C.fillStyle="#e4dcc6";C.fillRect(-70,0,140,300);C.fillStyle=vocInfo(voc).color;C.fillRect(-70,0,140,34);C.fillStyle="#1b1814";C.font="700 19px sans-serif";C.fillText(INT_OFICIO[voc]||vocInfo(voc).nombre.toUpperCase(),0,24);
-      const im=G["ret_"+voc];if(im&&im.complete&&im.naturalWidth){const q=Math.min(im.naturalWidth,im.naturalHeight);C.filter="grayscale(.7)";C.drawImage(im,(im.naturalWidth-q)/2,0,q,q,-60,46,120,120);C.filter="none";}else{C.fillStyle="#9a917c";C.fillRect(-60,46,120,120);}
-      C.fillStyle="#1b1814";C.font="700 24px sans-serif";nom.split(" ").forEach((p,n)=>C.fillText(p,0,206+n*28,130));C.font="600 17px sans-serif";C.fillStyle="#8a2b22";C.fillText(voc===introElenco().lider&&filVolvio()?"DE VUELTA":"NO VOLVIÓ",0,272);introNotaPinta(C,nota,introNotaLista(voc),i);C.restore();
+    introCaidos().forEach(([voc,,,nota],i)=>{
+      const x=40+i*159,y=112+(i%2)*14;C.save();C.translate(x+72,y);C.rotate((i%3-1)*0.035);
+      if(recColgada(voc))introCredPinta(C,voc);else{C.fillStyle="#1d1a16";C.beginPath();C.arc(0,-26,6,0,6.3);C.fill();C.fillStyle="rgba(0,0,0,.16)";C.fillRect(-70,0,140,300);} // el gancho vacío, y la marca que dejó en la madera
+      introNotaPinta(C,nota,introNotaLista(voc),i);C.restore();
     });
-    C.strokeStyle="#8a7f68";C.setLineDash([10,8]);C.lineWidth=4;C.strokeRect(846,112,140,SEN.p.cred.length>4?436:300);C.setLineDash([]);C.fillStyle="#d9c9a0";C.font="700 40px sans-serif";if(!SEN.p.cred.length)C.fillText("TÚ",916,274);introTabMias(C);C.font="600 22px sans-serif";C.fillStyle="#b9aa86";C.fillText("Se buscan runners. Hablar con Rubén.",512,562);tex.needsUpdate=true;};
+    C.strokeStyle="#8a7f68";C.setLineDash([10,8]);C.lineWidth=4;C.strokeRect(846,112,140,SEN.p.cred.length>4?436:300);C.setLineDash([]);C.fillStyle="#d9c9a0";C.font="700 40px sans-serif";if(!SEN.p.cred.length)C.fillText("TÚ",916,274);introTabMias(C);C.font="600 22px sans-serif";C.fillStyle="#b9aa86";C.fillText("Se buscan runners. Los trajes están en el vestidor.",512,562);tex.needsUpdate=true;};
   G.tabPinta=pinta;
   for(const [voc] of introCaidos())if(!G["ret_"+voc]){const im=G["ret_"+voc]=new Image();im.onload=pinta;im.src="img/retratos/runner-"+INT_CUERPO[voc]+".jpg";}
   pinta();

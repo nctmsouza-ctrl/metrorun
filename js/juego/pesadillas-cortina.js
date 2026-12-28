@@ -35,7 +35,6 @@ PES_ES.cortina={
     corMide(e,C);a.dol=Math.max(0,a.dol-e.max*C.quiebra*0.3*dt);a.des-=dt;
     if((a.vT-=dt)<=0){a.vT=0.2;let q=null;for(const j of players){const v=pesSirve(j)&&corLaMira(e,j)?(a.ve.get(j)||0)+0.2:0;a.ve.set(j,v);if(v>=C.espera)q=j;}
       a.mira=q;if(q&&a.des<=0&&(a.acc==="anda"||a.acc==="recupera")&&!(e.stun>0)){a.des=C.descansa;a.de=q;pesPoner(e,"atiende");}}
-    if(a.acc!=="vuela"&&a.acc!=="cierra")pesEstorba(e,{caja:e.caja,h:e.h});
   },
   busca(e,a,j,d,C,dt){a.reloj+=dt;return a.pausa>0.25&&d<5?pesRonda(e,a,j,d,C,dt):null;},
   ataca(e,a,j,d,C){const r=pesEscoge(e,a,j,d,C);if(r){a.x=[simRnd()<0.5?1:0,1];a.hasta=simRnd()<0.45||e.hp<e.max*0.5?C.cadena[1]:C.cadena[0];}return r;},
