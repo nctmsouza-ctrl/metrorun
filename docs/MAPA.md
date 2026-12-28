@@ -1074,8 +1074,8 @@ _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación qu
 _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l deja_
 `TECLAS_GRUPOS:6` `TECLAS:13` `T_VENTANA:14` `T_NOMBRE:15` `T_MIAS:16` `teclaPone:23` `teclasGuarda:30` `teclasRestaura:31` `teclasRotula:33` `teclaTraduce:36`
 
-## js/core/entrada.js — 7 KB, 106 líneas
-`GAMEKEYS:6` `doUse:62` `readInput:66`
+## js/core/entrada.js — 7 KB, 107 líneas
+`GAMEKEYS:6` `doUse:62` `readInput:67`
 
 ## js/juego/avisos.js — 3 KB, 77 líneas
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
@@ -1128,9 +1128,9 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:10` `ARMI:19` `TRAJES_:21` `armUsa:26` `armaCon:34` `armGuarda:46` `armSaca:51` `armGuardado:60` `tallerGuardado:67` `armVer:79` `armTiro:81` `armTope:87` `reparaDesarma:99` `cartGastado:109` `tallerUsar:112` `sobrevivienteRescata:143`
 
-## js/juego/armas.js — 27 KB, 431 líneas
+## js/juego/armas.js — 27 KB, 432 líneas
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
-`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `HERIDA:221` `impacto:223` `updVuelo:235` `encarar:283` `dispararArma:294` `disparar:328` `K_ALZA:353` `armasEntrada:355` `pintaMarcas:374` `updArmas:388` `jefeSuelta:418` `sueltaMunicion:423`
+`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `HERIDA:221` `impacto:223` `updVuelo:235` `encarar:283` `dispararArma:294` `disparar:328` `K_ALZA:353` `armasEntrada:355` `pintaMarcas:375` `updArmas:389` `jefeSuelta:419` `sueltaMunicion:424`
 
 ## js/juego/cuerpo-cuerpo.js — 12 KB, 124 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
@@ -1292,13 +1292,17 @@ _el poniente es de casas bajas sin azotea: ronda los edificios al norte de la pl
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
 `tenCarga:22` `POSTE:40` `tenPiso:103` `tenLibre:105` `tenSobre:107` `tenRueda:112` `TEN_EMPIEZA:117` `TEN_SIGUE:133` `tenOnda:170` `tenVivo:172`
 
-## js/juego/jefe-ahogado.js — 24 KB, 273 líneas
+## js/juego/jefe-ahogado.js — 25 KB, 274 líneas
 _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde persigue; al norte parte la del _
-`AHO_REAL:32` `AHO:35` `AHO_ACC:36` `AHO_SOLO:37` `AHO_AGUA:38` `AHO_ABAJO:43` `ahogadoAire:50` `ahogadoNoche:58` `ahogadoNace:69` `ahogadoLlega:76` `ahoTapaPara:78` `ahogadoModelo:83` `ahogadoPrepara:84` `ahoPoner:88` `ahoAsoma:90` `AHO_PUNTOS:94` `ahogadoApunta:96` `ahoFrente:106` `ahogadoParte:107` `ahogadoGolpe:114` `ahoElige:164` `ahoEmpieza:178` `ahoAgarra:187` `ahoTapaCerca:192` `ahoLleva:193` `ahoSuelta:194` `ahogadoPiensa:199` `ahogadoVer:258` `ahogadoRecibe:264`
+`AHO_REAL:32` `AHO:35` `AHO_ACC:36` `AHO_SOLO:37` `AHO_AGUA:38` `AHO_ABAJO:43` `ahogadoAire:50` `ahogadoNoche:58` `ahogadoNace:69` `ahogadoLlega:76` `ahoTapaPara:78` `ahogadoModelo:83` `ahogadoPrepara:84` `ahoPoner:88` `ahoAsoma:90` `AHO_PUNTOS:94` `ahogadoApunta:96` `ahoFrente:106` `ahogadoParte:107` `ahogadoGolpe:114` `ahoElige:164` `ahoEmpieza:178` `ahoAgarra:187` `ahoTapaCerca:192` `ahoLleva:193` `ahoSuelta:194` `ahogadoPiensa:199` `ahogadoVer:259` `ahogadoRecibe:265`
 
 ## js/juego/jefe-ahogado-agua.js — 6 KB, 88 líneas
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 `ahoZarpa:42` `ahoMarea:45` `AHO_EMPIEZA:46` `AHO_SIGUE:52` `ahoRemata:79` `ahoEscupe:83`
+
+## js/juego/montar.js — 7 KB, 91 líneas
+_por dónde pasa el cuerpo (los pies), en metros desde la criatura, mirando a -z: [cuánto del camino, x por lado_
+`MON_:21` `MON_RUTA:23` `montaPuede:30` `montaPunto:37` `montaSuelta:42` `montaPaso:49` `montaAnda:73` `montaRecibe:81`
 
 ## js/juego/jefe-ahogado-camara.js — 12 KB, 169 líneas
 _un golpe. La cara abierta es lo que duele (jefe-ahogado.js pone cuánto)_
@@ -1324,9 +1328,9 @@ _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objeti
 _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado al recibir un golpe_
 `PES_MAS:8` `PES_PLAN:25` `PES_CALMA:33` `pesEscoge:35` `pesRonda:43`
 
-## js/juego/pesadillas-grandes.js — 9 KB, 104 líneas
-_caja: medio ancho, medio largo, abajo, arriba y cuánto va adelante del centro (m): los tiros y el cuerpo usan _
-`pesEstorba:21` `rayoCaja:28` `CAM_FELIZ:37` `camTurno:39` `camSuelta:40`
+## js/juego/pesadillas-grandes.js — 8 KB, 97 líneas
+_caja: medio ancho, medio largo, abajo, arriba y cuánto va adelante del centro (m): los tiros usan esta caja gi_
+`rayoCaja:21` `CAM_FELIZ:30` `camTurno:32` `camSuelta:33`
 
 ## js/juego/pesadillas-citypoint.js — 1 KB, 19 líneas
 _alto y ancho que reciben los tiros según cómo está; lo calculan el servidor y cada pantalla, cada uno por su c_
@@ -1336,7 +1340,7 @@ _alto y ancho que reciben los tiros según cómo está; lo calculan el servidor 
 _¿está parada, con el pecho a la vista?_
 `PLI_ABIERTA:17` `pliMide:20` `pliLibre:22`
 
-## js/juego/pesadillas-tabique.js — 7 KB, 83 líneas
+## js/juego/pesadillas-tabique.js — 7 KB, 82 líneas
 _caja, suelta, botado: [medio ancho, medio largo, abajo, arriba, cuánto va adelante del centro] (m)_
 `tabMide:25`
 
@@ -1344,11 +1348,11 @@ _caja, suelta, botado: [medio ancho, medio largo, abajo, arriba, cuánto va adel
 _¿tiene las placas separadas, con la luz a la vista?_
 `OVI_CERRADO:23` `oviAlto:29` `oviMide:30` `oviRumbo:56`
 
-## js/juego/pesadillas-cortina.js — 7 KB, 84 líneas
+## js/juego/pesadillas-cortina.js — 7 KB, 83 líneas
 _cuánto va girada en el aire (rad, hacia el lado l) a los u segundos de soltar el velo_
-`COR_GIRO:21` `corMide:27` `corLaMira:30` `corGira:48`
+`COR_GIRO:21` `corMide:27` `corLaMira:30` `corGira:47`
 
-## js/juego/pesadillas-abrazo.js — 8 KB, 96 líneas
+## js/juego/pesadillas-abrazo.js — 8 KB, 95 líneas
 _¿tiene los brazos abiertos, con la luz a la vista?_
 `ABR_ABIERTO:21` `abrMide:24` `abrLeDaLaEspalda:26` `abrSuelta:30`
 
@@ -1520,13 +1524,13 @@ _g: lo guardado de ese rescate. Solo se toma lo que existe_
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
 `TREPA_FASE:6` `TREPA_SUBE:7` `TREPAS:8` `TREPA_TOPE:10` `torreSuelta:15` `torrePiso:17` `trepaEmpezar:21` `huecoEmpezar:29` `torreMover:36` `huecoPaso:71`
 
-## js/core/fisica.js — 15 KB, 337 líneas
+## js/core/fisica.js — 16 KB, 339 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
-`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:240`
+`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:241`
 
-## js/core/red-comun.js — 9 KB, 114 líneas
+## js/core/red-comun.js — 10 KB, 116 líneas
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
-`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:96` `redAparicion:100` `redHuella:109`
+`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:98` `redAparicion:102` `redHuella:111`
 
 ## js/core/red-misiones.js — 14 KB, 171 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
@@ -1585,13 +1589,17 @@ _su sueño: s de descanso entre una cosa y otra · qué hace y cuán seguido · 
 _cubierto: con techo encima, o parado en algo más alto que una terraza. alto: contra El Portón del techo, ahí e_
 `BEC:23` `BES_ZONAS:24` `BES_CEN:25` `besMueve:43` `besNace:52` `besVida:61` `besPone:62` `besEcha:64` `besSigue:66` `besRonda:67` `besVa:81` `besAtaca:87` `besPiensa:96` `besNoche:115` `BES_CUERPO_V:124` `besGolpe:127` `besMuere:133` `besEscribe:137` `besEscribeE:145` `besEstado:152` `besVer:154` `besPrepara:160` `besRayo:162` `besMano:166`
 
-## js/core/red-enemigos.js — 15 KB, 270 líneas
-_cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
-`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:101` `redVer:113` `ZR_PASO:133` `redGolpe:135` `redRuido:143` `redTiro:145` `redAdjuntar:152` `redVida:166` `redEnemigosEstado:176` `redQuitar:233` `redAtaque:235` `updZombisRed:249`
+## js/juego/cuerpos-solidos.js — 6 KB, 81 líneas
+_cápsulas en metros, mirando a -z: [x, z, x2, z2, radio, desde, hasta]. libre: acciones en que no estorba, y de_
+`SOL_:29` `solForma:33` `solAnota:38` `solGuarda:41` `solDonde:43` `solHonda:52` `solAparta:61`
 
-## js/core/camara.js — 28 KB, 352 líneas
+## js/core/red-enemigos.js — 16 KB, 272 líneas
+_cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
+`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:101` `redVer:113` `ZR_PASO:133` `redGolpe:135` `redRuido:143` `redTiro:145` `redAdjuntar:152` `redVida:166` `redEnemigosEstado:176` `redQuitar:234` `redAtaque:236` `updZombisRed:251`
+
+## js/core/camara.js — 28 KB, 353 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`miraMuro:6` `animarCuerpo:8` `cuerpoAnima:15` `animate:51` `updFpArma:65` `setFP:90` `bajoTecho:102` `inInterior:107` `CARR:115` `carreraCamara:116` `orbita:136` `updCamera:141` `updUse:213` `SMK:236` `mkSmoke:237` `SPL:247` `mkSplash:248` `MST:262` `mkMist:263` `updFX:277` `updAmbient:288`
+`miraMuro:6` `animarCuerpo:8` `cuerpoAnima:15` `animate:51` `updFpArma:65` `setFP:90` `bajoTecho:102` `inInterior:107` `CARR:115` `carreraCamara:116` `orbita:136` `updCamera:141` `updUse:213` `SMK:237` `mkSmoke:238` `SPL:248` `mkSplash:249` `MST:263` `mkMist:264` `updFX:278` `updAmbient:289`
 
 ## js/juego/puertas-vista.js — 22 KB, 352 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -1729,13 +1737,17 @@ _raíces en el codo y el antebrazo derechos, y adónde llega cada una en el lomo
 _dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carne) y lo duro: crucetas, loza, p_
 `TEN_PIEL:9` `TEN_LUZ:10` `TENV:11` `TEN_MALLAS:13` `tendidoTrae:14` `tendidoViste:24` `jefxEsqueleto:38` `tenLuces:43` `tenHilo:53` `tenOye:64` `tendidoSuena:65` `tendidoImpacto:96` `tendidoRevienta:106` `tendidoRayo:113` `tendidoAnima:124` `tenChispas:224` `tenCuelga:235` `tenLatigo:238` `tendidoBorra:259` `tendidoCae:262` `tenDespena:268` `tendidoQuema:280` `tendidoQuemaFuera:284` `tendidoCaidos:285` `tendidoProbar:300` `tendidoPrecarga:309`
 
-## js/juego/jefe-ahogado-vista.js — 11 KB, 134 líneas
+## js/juego/jefe-ahogado-vista.js — 11 KB, 135 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los escribe el taller en tools_
-`AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:11` `ahogadoTrae:14` `ahogadoViste:23` `ahoBoca2:35` `ahoOye:43` `ahogadoSuena:44` `ahoSalpica:79` `ahogadoImpacto:80` `ahogadoRevienta:88` `ahogadoBorra:94` `ahogadoCae:97` `ahogadoCaidos:102` `AHO_TAPAS:112` `ahogadoTapas:113` `ahogadoProbar:125`
+`AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:11` `ahogadoTrae:14` `ahogadoViste:23` `ahoBoca2:35` `ahoOye:43` `ahogadoSuena:44` `ahoSalpica:80` `ahogadoImpacto:81` `ahogadoRevienta:89` `ahogadoBorra:95` `ahogadoCae:98` `ahogadoCaidos:103` `AHO_TAPAS:113` `ahogadoTapas:114` `ahogadoProbar:126`
 
-## js/juego/jefe-ahogado-anim.js — 24 KB, 196 líneas
+## js/juego/jefe-ahogado-anim.js — 25 KB, 198 líneas
 _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae derecho, con un vaivén (x, z) de m_
-`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:147` `ahoCola:157` `ahoApoyos:174` `ahoPisa:192`
+`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:149` `ahoCola:159` `ahoApoyos:176` `ahoPisa:194`
+
+## js/juego/montar-vista.js — 14 KB, 162 líneas
+_un punto del lomo (m, con la criatura quieta y mirando a -z) llevado al mundo por los huesos de verdad_
+`MOV_:5` `MONV:15` `montaCuero:18` `montaCuadro:23` `montaCadera:53` `montaPone:60` `montaRaiz:106` `montaToma:111` `montaBrazo:117` `montaFierro:128` `montaCae:130` `montaArma:145` `montaManda:148` `montaEntrada:150` `MONTA_USO:155` `montaPista:158`
 
 ## js/juego/pesadillas-peso.js — 3 KB, 34 líneas
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
