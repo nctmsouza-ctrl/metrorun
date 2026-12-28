@@ -1241,9 +1241,9 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84` `ruedaMano:96`
 
-## js/juego/personajes-escala.js — 33 KB, 299 líneas
+## js/juego/personajes-escala.js — 33 KB, 301 líneas
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
-`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:194` `alzaPiernas:201` `alzaFrena:206` `alzaArma:211` `alzaToma:219` `alzaRecoge:229` `recogePone:248` `alzaSaca:255` `alzaCarga:257` `alzaRodilla:263` `alzaPaso:270` `alzaPone:279`
+`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:196` `alzaPiernas:203` `alzaFrena:208` `alzaArma:213` `alzaToma:221` `alzaRecoge:231` `recogePone:250` `alzaSaca:257` `alzaCarga:259` `alzaRodilla:265` `alzaPaso:272` `alzaPone:281`
 
 ## js/juego/personajes-levanta.js — 9 KB, 83 líneas
 _el valor de una tabla [[u, v], …] en u, suave entre una fila y la otra_
