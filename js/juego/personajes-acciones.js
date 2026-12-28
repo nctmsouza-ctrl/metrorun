@@ -156,6 +156,7 @@ function accionAnda(s,hv,dt,K,propio){
   const vuela=!s.onGround&&!s.inmovil&&s.trepa==null&&!(s.agT>0);
   if(vuela){if(!A.aire){A.t=0;A.parado=undefined;A.y0=A.yPiso??s.y;A.salto=s.vy>2;if(A.salto)muelleGolpe(A.flota,-ACC_.salto.arma[0]*(hv<1.5?ACC_.salto.impulso.arma:1));}A.t+=dt;A.vy=s.vy;}
   else if(A.aire&&s.onGround){A.k=clamp((-A.vy-ACC_.cae.desde)/ACC_.cae.hasta,0,1);A.tl=A.vy<-3&&!s.sliding&&!(s.flipT>0)?0:9;if(A.tl===0){muelleGolpe(A.flota,-lerp(ACC_.cae.arma[0],ACC_.cae.arma[1],A.k));muelleGolpe(A.x,-lerp(0.05,0.16,A.k));}}
+  {const R=s.flipT>0&&s.onGround&&s.flipAxis===0&&s.flipDir>0;if(A.rueda&&!R&&s.onGround&&!s.sliding&&!s.inmovil){A.tl=ACC_.cae.baja;A.k=DES_.voltea.piso.agacha;}A.rueda=R;} // sale de rodar todavía agachado y se levanta corriendo
   A.aire=vuela;if(s.onGround)A.yPiso=s.y;if(!vuela&&K.imp)K.imp.w=K.imp.piso=0;A.tl+=dt;
   const F=ACC_.cae,q=A.tl,baja=F.baja,queda=baja+F.queda*A.k,sube=lerp(F.sube[0],F.sube[1],A.k);
   A.cae=q<9?lerp(F.hondo[0],F.hondo[1],A.k)*suave(q/baja)*(1-suave((q-queda)/sube)):0;

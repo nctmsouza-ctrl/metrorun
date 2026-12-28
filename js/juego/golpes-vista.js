@@ -272,10 +272,19 @@ const GOLPE=(function(){
   // al que anda en los brazos se le vence el lado golpeado: cae sobre él, con las manos clavadas donde estaban, y se vuelve a parar. Devuelve cuánto (0 a 1); m.venL es lo mismo con el signo del lado
   function vence(e,dt){
     const m=e.zm,q=m.ven,J=S.jefeCede.vence;if(!q)return 0;q.t+=dt;
-    if((e.ten||e.aho||e.ari||e.sud).acc!=="anda")q.k*=Math.exp(-12*dt); // empezó un ataque: el aviso manda
+    if(!q.fin&&(e.ten||e.aho||e.ari||e.sud).acc!=="anda")q.k*=Math.exp(-12*dt); // empezó un ataque: el aviso manda
     const v=q.k*(1-ariSuave((q.t-J.cae-J.dura)/J.vuelve)),r=1-Math.exp(-dt*2.5/J.cae);m.venV=(m.venV||0)+(v-(m.venV||0))*r;m.venL=(m.venL||0)+(v*q.l-(m.venL||0))*r;return m.venV;
   }
   function endereza(e){repone(e);if(e.zm)e.zm.ced=null;if(e.zm&&e.zm.emp){e.g.rotation.x=e.g.rotation.z=0;e.zm.emp=null;}}
+
+  // el tiro que mata a un jefe: se le vence el lado golpeado (si estaba parado) y el cuerpo se le va, y desde ahí se derrumba. Antes se lo enderezaba de golpe y su caída partía tranquila, como si no le hubieran dado. false: no lo mató un golpe reciente
+  function remata(e){
+    const m=e.zm,R=m&&m.res,J=S.jefeCede.remate,l=Math.hypot(e.tiroX,e.tiroZ);if(!R||!(e.ten||e.aho||e.sud)||!(l>0)||performance.now()-(e.tiroT||-1e9)>400)return false;
+    const c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),x=e.tiroX/l,z=e.tiroZ/l,lx=x*c-z*s,lz=x*s+z*c,k=J.fuerza*(m.rem=clamp(e.tiroK/J.llena,J.leve,1)),q=(RES.w.x-e.x)*c-(RES.w.z-e.z)*s,la=Math.abs(q)>e.h*0.03?Math.sign(q):Math.random()<0.5?-1:1,em=(n,v)=>{if(R[n])R[n].v+=v;};
+    em("pec",lz*k);em("cue",lz*k);em("cab",-lz*k);em("lad",-lx*k);em("peso",-k*0.3);
+    if(!(e.ten&&e.ten.sup>1)){const E=m.emp||(m.emp={x:{x:0,v:0},z:{x:0,v:0}});E.x.v+=lz*k*J.cuerpo;E.z.v-=(lx+la*0.5)*k*J.cuerpo;}
+    if(!e.sud&&!(m.baja>0.5))m.ven={t:0,g:true,fin:true,k:1,l:la};return true;
+  }
 
   /* ---- partes que se sueltan ---- */
   const rama=(K,r)=>{const L=[];K.B[r].traverse(o=>{const i=K.B.indexOf(o);if(i>=0)L.push(i);});return L;};
@@ -358,5 +367,5 @@ const GOLPE=(function(){
         const k=clamp(b.t/0.8,0,1)*clamp((b.p.distanceTo(camera.position)-0.5)/1.2,0,1);mP.setMatrixAt(i,k>0?_M.compose(b.p,b.q,_p.copy(b.s).multiplyScalar(k)):_0);}
       mP.instanceMatrix.needsUpdate=true;}
   }
-  return {da,desgarra,caido,rebota,empuja,vence,flaquea,repone,endereza,pose,mano,coja,traspie,muere,arranca,mocho,mochoCaido,upd,trozos,pedazos,_:{PZ,CORTE,RES,suelta,corteDe}};
+  return {da,desgarra,caido,rebota,empuja,vence,flaquea,repone,endereza,remata,pose,mano,coja,traspie,muere,arranca,mocho,mochoCaido,upd,trozos,pedazos,_:{PZ,CORTE,RES,suelta,corteDe}};
 })();

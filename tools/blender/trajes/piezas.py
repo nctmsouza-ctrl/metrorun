@@ -94,7 +94,7 @@ def pauld3(side, col, under, stripe=None, s=1.0, kind="round"):
     if stripe: box((x - side * 0.01, 0.085 * s, 1.225), (0.11 * s, 0.02, 0.03), stripe, bn, rot=(0, side * math.radians(16), 0), bev=0.004)
 
 
-def exo(col, jc, arms=True):
+def exo(col, jc, arms=True, columna=True):
     """exoesqueleto: barras con pistón fino y articulaciones justo en el eje de cadera, rodilla, hombro y codo; columna en la espalda"""
     Y = (0, R90, 0)
     for side in (1, -1):
@@ -106,6 +106,7 @@ def exo(col, jc, arms=True):
         if arms:
             xa = side * (abs(eje("el" + b, 0.955, 0.04)[0]) + 0.072); cy2(0.012, 0.2, (xa, 0, 1.075), col, "sh" + b, metal=1); cy2(0.034, 0.028, (xa, 0, 0.955), jc, "el" + b, rot=Y)
             cy2(0.013, 0.036, (xa, 0, 0.955), "#b9bcc0", "el" + b, rot=Y, metal=1); cy2(0.011, 0.17, (xa, 0, 0.85), col, "el" + b, metal=1)
+    if not columna: return
     y = -0.215 - 0.02 * e.M["f"]
     for i in range(7): h = "chest" if i < 4 else "spine"; box((0, y, 1.24 - i * 0.066), (0.07 - 0.004 * i, 0.04, 0.052), col, h, bev=0.008, metal=1); cy2(0.01, 0.046, (0, y, 1.24 - i * 0.066), jc, h, rot=(R90, 0, 0), bev=0.002)
 
