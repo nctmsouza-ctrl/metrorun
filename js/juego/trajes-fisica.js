@@ -24,7 +24,7 @@ function _capDist(px,py,pz,c){
   const ax=c[3]-c[0],ay=c[4]-c[1],az=c[5]-c[2],t=clamp(((px-c[0])*ax+(py-c[1])*ay+(pz-c[2])*az)/(ax*ax+ay*ay+az*az+1e-9),0,1);
   return _tv.set(px-c[0]-ax*t,py-c[1]-ay*t,pz-c[2]-az*t).length();
 }
-function trajeCadenas(cad,ori){
+function trajeCadenas(cad,ori,voc,M){
   // el cuerpo en reposo: la tela modelada más cerca que la cápsula no se empuja hacia afuera, solo no puede entrar más de lo que ya estaba
   const reposo=TRAJE_CAPS.map(([a,pa,b,pb])=>{const A=ori(a),B=ori(b);return [A[0]+pa[0],A[1]+pa[1],A[2]+pa[2],B[0]+pb[0],B[1]+pb[1],B[2]+pb[2]];});
   const L=cad.map(c=>{const X=c.q.x,n=X.length,q=c.q,T=telaDe(_telaNombre(q));if(T.t==="cinta"&&/^(sh|el)[LR]$/.test(q.p))T.t="lazo"; // atada al brazo: al levantarlo cuelga del nudo
@@ -34,14 +34,33 @@ function trajeCadenas(cad,ori){
       rad:X.map(x=>TRAJE_CAPS.map((C,i)=>i>=CAPS_CUERPO&&!TELA_BRAZOS.includes(T.t)?0:Math.min(C[4],Math.max(0.03,_capDist(x[0],x[1],x[2],reposo[i])-0.004)))),
       d:X.slice(1).map((x,i)=>new THREE.Vector3(x[0]-X[i][0],x[1]-X[i][1],x[2]-X[i][2])),l:X.slice(1).map((x,i)=>Math.hypot(x[0]-X[i][0],x[1]-X[i][1],x[2]-X[i][2])),
       N:T.t?X.map(x=>T.t==="capa"?new THREE.Vector3(0,0,1):new THREE.Vector3(x[0],0,x[2]+1e-4).normalize()):null,nw:new THREE.Vector3(),pq:new THREE.Quaternion(),
-      toca:T.t&&CONFIG.trajes.telas[T.t].pano?new Uint8Array(n):null,P:new Float64Array(n*3),A:new Float64Array(n*3),R:new Float64Array(n*3)};});
+      toca:T.t&&CONFIG.trajes.telas[T.t].pano?new Uint8Array(n):null,roza:T.t==="cinta"?new Uint8Array(n):null,P:new Float64Array(n*3),A:new Float64Array(n*3),R:new Float64Array(n*3)};});
   // hermanas: vecinas por letra, y la última con la primera si el paño da la vuelta
   const G={},par=[],X=(c,i)=>c.q.x[Math.min(i,c.n-1)],lejos=(a,b,i)=>Math.hypot(X(a,i)[0]-X(b,i)[0],X(a,i)[1]-X(b,i)[1],X(a,i)[2]-X(b,i)[2]);
   for(const c of L)if(c.T.grupo)(G[c.T.grupo]||(G[c.T.grupo]=[])).push(c);
   const une=(a,b)=>{const m=Math.min(a.n,b.n),D=[];for(let i=1;i<m;i++)D.push(lejos(a,b,i));par.push({a,b,D,Q:a.k.pano?_trajePano(a,b,m,X,reposo):null});};
   for(const k in G){const H=G[k].sort((a,b)=>a.T.letra-b.T.letra);let paso=0;for(let i=1;i<H.length;i++){une(H[i-1],H[i]);paso=Math.max(paso,lejos(H[i-1],H[i],0));}
     if(H.length>3&&lejos(H[0],H[H.length-1],0)<paso*1.5)une(H[H.length-1],H[0]);}
-  return {t:performance.now()/1000,acc:0,listo:false,caps:TRAJE_CAPS.map(()=>new Float64Array(6)),L,par};
+  return {t:performance.now()/1000,acc:0,listo:false,caps:TRAJE_CAPS.map(()=>new Float64Array(6)),L,par,bulto:L.some(c=>c.T.t==="cinta")?_trajeBultoDe(voc,M,ori):null};
+}
+/* lo que se lleva a la espalda (CONFIG.trajes.bultos), en el hueso de la mochila: las cintas que cuelgan de la cabeza caen por encima. Sin esto entraban por arriba y salían por la tapa */
+function _trajeBultoDe(voc,M,ori){
+  const b=CONFIG.trajes.bultos[voc];if(!b)return null;
+  const [fx,fz]=M&&M.t.pack||[1,1],o=ori("pack"),l=(q,s)=>[q[s]*fx-o[0],q[s+1]-o[1],q[s+2]*fz-o[2]];
+  return {lo:l(b.caja[0],0),hi:l(b.caja[1],0),tubo:[...l(b.tubo,0),...l(b.tubo,3)],r:b.tubo[6]*Math.max(fx,fz),inv:new THREE.Matrix4(),m:null};
+}
+const BULTO_AIRE=0.012,_tm=new THREE.Vector3();
+function _trajeBulto(c,B){
+  const {P,A,n}=c,{lo,hi,r}=B,e=BULTO_AIRE;
+  for(let i=1;i<n;i++)for(const u of [0.33,0.67,1]){const m=i*3,h=m-3,w=i>1?1-u:0;
+    const p=_tm.set(lerp(P[h],P[m],u),lerp(P[h+1],P[m+1],u),lerp(P[h+2],P[m+2],u)).applyMatrix4(B.inv);let x=0,y=0,z=0;
+    if(p.x>lo[0]-e&&p.x<hi[0]+e&&p.y>lo[1]&&p.y<hi[1]+e&&p.z>lo[2]&&p.z<hi[2]+e){ // sale por donde esté más cerca, con preferencia hacia atrás; nunca hacia el cuerpo
+      const a=hi[2]+e-p.z,t=hi[1]+e-p.y,d=hi[0]+e-p.x,q=p.x-lo[0]+e,k=Math.min(a*0.5,t,d,q);if(k===a*0.5)z=a;else if(k===t)y=t;else if(k===d)x=d;else x=-q;}
+    else{const l=_capDist(p.x,p.y,p.z,B.tubo);if(l<r+e&&l>1e-5){const s=(r+e-l)/l;x=_tv.x*s;y=_tv.y*s;z=_tv.z*s;}}
+    if(!x&&!y&&!z)continue;
+    c.roza[i]=1;if(w)c.roza[i-1]=1;_tv.set(x,y,z).transformDirection(B.m).multiplyScalar(Math.min(0.02,Math.hypot(x,y,z))/(u*u+w*w)); // de a 2 cm por vuelta: de una vez saltaba
+    for(let k=0;k<3;k++){const g=_tv.getComponent(k);P[m+k]+=g*u;A[m+k]+=g*u;if(w){P[h+k]+=g*w;A[h+k]+=g*w;}}}
+  for(let i=3;i<n*3;i+=3){const x=P[i],y=P[i+1],z=P[i+2];_trajeLargo(P,i,i-3,c.l[i/3-1]);A[i]+=P[i]-x;A[i+1]+=P[i+1]-y;A[i+2]+=P[i+2]-z;} // el empujón no la estira
 }
 /* el paño entre dos cadenas también choca con las piernas: sin esto, corriendo, la pantorrilla salía por el medio de la tela.
    Puntos de muestra: [fila, u entre a y b, v entre la fila de arriba y esta, y por cada cápsula de pierna cuánto no puede acercarse] */
@@ -75,17 +94,17 @@ function trajeFisica(K,dt){
   K.player.updateMatrixWorld(true);
   const G=C.gr||(C.gr=PR.grupos(K)),piso=(K.piso??K.player.matrixWorld.elements[13])+0.015;
   TRAJE_CAPS.forEach(([a,pa,b,pb],i)=>{const c=C.caps[i];_trajeEn(_tf,G[a],_te.set(...pa));c[0]=_tf[0];c[1]=_tf[1];c[2]=_tf[2];_trajeEn(_tf,G[b],_te.set(...pb));c[3]=_tf[0];c[4]=_tf[1];c[5]=_tf[2];});
-  C.caps[CAP_CULATA]=_trajeCulata(K,C);
+  C.caps[CAP_CULATA]=_trajeCulata(K,C);if(C.bulto){C.bulto.m=G.pack.matrixWorld;C.bulto.inv.copy(C.bulto.m).invert();}
   let salto=!C.listo;
   for(const c of C.L){c.p.getWorldQuaternion(c.pq);for(let i=0;i<c.n;i++){_tv.copy(c.r[i]).applyMatrix4(c.p.matrixWorld);c.R[i*3]=_tv.x;c.R[i*3+1]=_tv.y;c.R[i*3+2]=_tv.z;}
     if(Math.hypot(c.R[0]-c.P[0],c.R[1]-c.P[1],c.R[2]-c.P[2])>1.5)salto=true;} // reaparición o ascensor: se acomoda de una vez
   if(salto){for(const c of C.L){c.P.set(c.R);c.A.set(c.R);}C.listo=true;C.acc=0;}
   C.acc=Math.min(C.acc+dt,0.05);const h=1/60,N=Math.floor(C.acc/h+1e-6);C.acc-=N*h;
   for(let s=0;s<N;s++){C.t+=h;trajeViento(C.t);for(const c of C.L)_trajeAire(c,C,h,1/(N-s));
-    for(let it=0;it<4;it++){for(const p of C.par){_trajeUne(p);if(p.Q)_trajeCubre(p,C.caps);}for(const c of C.L)_trajeAta(c,C,piso);}
-    for(const c of C.L)if(c.toca)_trajeAquieta(c);}
+    for(let it=0;it<4;it++){for(const p of C.par){_trajeUne(p);if(p.Q)_trajeCubre(p,C.caps);}for(const c of C.L){_trajeAta(c,C,piso);if(C.bulto&&c.T.t==="cinta")_trajeBulto(c,C.bulto);}}
+    for(const c of C.L){if(c.toca)_trajeAquieta(c,c.toca,0.9);if(c.roza)_trajeAquieta(c,c.roza,0.5);}}
   TRAJE.onda.value.set(performance.now()/1000%1000,_W.raf||0);
-  const u=clamp(C.acc/h,0,1);for(const c of C.L)_trajeGira(c,u,c.toca&&!salto?1-Math.exp(-dt*35):1); // entre paso y paso se dibuja el punto intermedio: a 120 o 144 Hz no tiembla
+  const u=clamp(C.acc/h,0,1);for(const c of C.L)_trajeGira(c,u,(c.toca||c.roza&&C.bulto)&&!salto?1-Math.exp(-dt*35):1); // entre paso y paso se dibuja el punto intermedio: a 120 o 144 Hz no tiembla
 }
 // peso, aire, roce y vuelta a la forma
 function _trajeAire(c,C,h,u){
@@ -122,8 +141,8 @@ function _trajeCubre({a,b,Q},caps){
       for(let k=0;k<3;k++){const g=_tv.getComponent(k)*e;if(h){A[h+k]+=g*w[0];B[h+k]+=g*w[1];}A[i+k]+=g*w[2];B[i+k]+=g*w[3];}}}
 }
 // lo que la pierna tocó en este paso queda andando con el cuerpo y no rebota; y lo que se dibuja llega de a poco: sin esto el ruedo temblaba
-function _trajeAquieta(c){
-  const {P,A,R,S,toca}=c,n=c.n*3,q=0.9;
+function _trajeAquieta(c,toca,q){
+  const {P,A}=c,n=c.n*3;
   for(let i=3;i<n;i++){const v=P[i%3]-A[i%3];if(toca[i/3|0])A[i]=P[i]-v-(P[i]-A[i]-v)*(1-q);}
   toca.fill(0);
 }

@@ -112,7 +112,7 @@ const CONFIG = {
     dobla: { dura: [0.26, 0.34], aguanta: 0.55, abre: 0.18, clava: 0.3, cruza: 0.05, recoge: 0.3, rodilla: 0.25, tronco: 0.1, mira: 0.28, ladea: 0.12, tope: 0.36, baja: 0.03, hondo: 0.13, frena: 0.09,
       toca: [0.08, 0.18, 0.8, 0.09], pisa: [0.2, 0.35, 0.16] }, // toca: s en que el pie de afuera baja a pisar y en que se suelta, cuánto manda, y m que baja la cadera para alcanzar · pisa: muslo y rodilla de esa pierna, y lo más que se abre
     // media vuelta corriendo · dura: s del derrape · gira: rad que ya giró al detenerse · rapido: rad/s con que termina la vuelta · estira, dobla: rad de la pierna que frena, y muslo y rodilla de la otra · echa: tronco contra el envión · mira: el pecho hacia donde va a salir · sale: fase del paso con que parte · asienta: s que demora en quedar corriendo, y carga: m que sale agachado
-    media: { dura: 0.28, gira: 1.45, rapido: 15, estira: 0.78, dobla: [0.95, 1.75], echa: 0.34, mira: 0.35, sale: 0.7, asienta: 0.3, carga: 0.16 },
+    media: { dura: 0.28, gira: 1.45, rapido: 15, estira: 0.78, dobla: [0.95, 1.75], echa: 0.34, mira: 0.35, sale: 0.7, asienta: 0.3, carga: 0.16, retro: [[0.75, 1], [0.35, 1.05]] }, // retro: muslo y rodilla de la pierna de adelante y de la de atrás cuando, apuntando, ya se detuvo y va a retroceder
     // saltar de lado · desde: momento del salto en que empieza a darse vuelta, y gira: cuánto de la vuelta alcanza a dar en el aire · diagonal: cuánto de esta postura lleva el salto en diagonal
     // pose, por momento: pierna que va adelante y la que empuja (muslo, rodilla, tobillo, abierta hacia donde salta) · ladeo hacia allá · tronco (+ atrás)
     lado: { desde: 0.5, gira: 0.7, diagonal: 0.6, pose: [[0, 0.5, 1, -0.2, 0.15, -0.05, 0.1, -0.8, -0.35, 0.3, -0.2], [0.16, 1.2, 1.7, -0.4, 0.4, -0.1, 0.12, -0.85, -0.42, 0.36, -0.1], [0.4, 1.25, 1.75, -0.4, 0.3, 0.7, 1.7, -0.5, -0.05, 0.14, -0.5], [0.64, 0.95, 0.95, -0.1, 0.5, 1, 1.9, -0.4, 0.05, -0.02, -0.55], [0.9, 0.5, 0.25, 0.15, 0.6, 0.55, 1.4, -0.3, -0.05, -0.16, -0.2], [1.15, 0.4, 0.4, 0.15, 0.4, 0.3, 1.1, -0.2, -0.05, -0.08, -0.15]] },
@@ -351,6 +351,8 @@ const CONFIG = {
       coleta:   { aire: 1.3, sube: 0.6, peso: 1.2, roce: 0.045, forma: 0.022, tope: 0.9, onda: 0 },
       delantal: { aire: 0.6, roce: 0.070, forma: 0.030, tope: 1.2, onda: 0.003 }
     },
+    // lo que se lleva a la espalda y las cintas no atraviesan, en m y con el cuerpo en reposo: caja [esquina, esquina] y tubo [punta, punta, radio]
+    bultos: { atleta: { caja: [[-0.102, 0.979, 0.10], [0.102, 1.222, 0.18]], tubo: [0.099, 0.893, 0.165, 0.167, 1.258, 0.185, 0.045] } },
     camProbador: 3.6,              // m: cámara al entrar al probador
     horaProbador: 10,              // hora del día en el probador de la pantalla de inicio
     lejos: 28                      // a más metros que esto, lo que cuelga de los demás jugadores va quieto
