@@ -15,9 +15,10 @@ const inventario=(()=>{
   campo.style.setProperty("--an",G.ancho);campo.style.setProperty("--al",altoMax);otro.style.setProperty("--an",G.bandeja);
 
   let sel=null,mira=null;     // {id, p: pieza de la cuadrícula}, {id, r: ranura} o {id, b: pieza de la bandeja}: lo elegido y lo que está bajo el puntero
-  let lleva=null;             // lo que se está moviendo: {id, p|r, giro, x, y, mx, my}. mx,my: de dónde se agarró, en casillas
+  let lleva=null;             // lo que se está moviendo: {id, p|r|b, giro, x, y, ban, mx, my}. ban: x,y son de la bandeja · mx,my: de dónde se agarró, en casillas
+  const espera=new Map();     // lo que se sacó del otro lado hacia una ranura o casilla: id -> {n: cuántas había, r}. En red llega un instante después
   let cur=null;               // cursor de teclado y mando: {z:"campo",x,y} · {z:"ban",x,y} · {z:"ran",i} · {z:"fab",i}; null si se usa el mouse
-  let nota="",firma="",conMando=false,previo=null,repite=0,clic={t:0,id:null},aprieta=null;
+  let nota="",dicho={t:"",hasta:0},altoOtro=altoMax,firma="",conMando=false,previo=null,repite=0,clic={t:0,id:null},aprieta=null;
   const sombra=nodo("div","sombra"),fantasma=nodo("div","fantasma");fantasma.hidden=true;el.append(fantasma);
 
   /* ---- dibujo ---- */
@@ -57,9 +58,9 @@ const inventario=(()=>{
     const L=band.cuad.piezas.filter(p=>p.x>=0),y=otro.scrollTop;
     {const [t,...mas]=band.titulo.split(" · "),h=bandEl.querySelector("h3"),v=bandEl.querySelector(".via i");h.textContent=t;if(mas.length)h.append(nodo("small","",mas.join(" · ")));v.style.width=Math.min(1,band.lleno||0)*100+"%";}
     otro.hidden=!!band.sinCampo;$("invDicho").textContent=band.texto||""; // sinCampo: gente con la que se cambia, no hay dónde dejar cosas
-    otroCampo.style.setProperty("--al",Math.max(altoMax,...L.map(p=>p.y+band.cuad.lados(p.id,p.r)[1]+(band.alijo?1:0))));
+    altoOtro=Math.max(altoMax,...L.map(p=>p.y+band.cuad.lados(p.id,p.r)[1]+(band.alijo?1:0)));otroCampo.style.setProperty("--al",altoOtro);
     otroCampo.replaceChildren(...L.map(p=>piezaOtra(p,band.cuad.piezas.indexOf(p))));
-    if(cur&&cur.z==="ban"){const m=nodo("div","sombra cur"),p=enOtra(cur.x,cur.y);if(p)caja(m,p.x,p.y,p.id,p.r);else m.style.cssText=`left:calc(var(--c)*${cur.x});top:calc(var(--c)*${cur.y});width:var(--c);height:var(--c)`;otroCampo.append(m);}
+    if(cur&&cur.z==="ban"&&!lleva){const m=nodo("div","sombra cur"),p=enOtra(cur.x,cur.y);if(p)caja(m,p.x,p.y,p.id,p.r);else m.style.cssText=`left:calc(var(--c)*${cur.x});top:calc(var(--c)*${cur.y});width:var(--c);height:var(--c)`;otroCampo.append(m);}
     otro.scrollTop=y;
     if(cur&&cur.z==="ban"){const c=otro.clientWidth/G.bandeja;if((cur.y+1)*c>otro.scrollTop+otro.clientHeight)otro.scrollTop=(cur.y+1)*c-otro.clientHeight;else if(cur.y*c<otro.scrollTop)otro.scrollTop=cur.y*c;}
   }
@@ -76,6 +77,7 @@ const inventario=(()=>{
   const sirve=(id,r)=>r==="chaleco"?backpack.items[id].kind==="armor":armaDe(id)?.ranura===r.replace("2","");
   const huella=()=>backpack.weight()+AR.id+(band?band.titulo:"");
   function dibujar(){
+    llego();
     const C=cu(),kg=backpack.weight(),max=backpack.maxWeight();
     if(sel&&!vive(sel))sel=null;
     mira=null;
@@ -110,15 +112,36 @@ const inventario=(()=>{
   function marcar(){
     const C=cu();sombra.className="sombra";sombra.replaceChildren();
     if(lleva&&lleva.x!=null){
-      const i=lleva.b?-1:C.piezas.indexOf(lleva.p);
-      caja(sombra,lleva.x,lleva.y,lleva.id,lleva.giro);
-      sombra.classList.add(i<0||C.prueba(i,lleva.x,lleva.y,lleva.giro)?lleva.b&&!backpack.room(lleva.id)?"no":"si":"no");
+      const q=cae();(lleva.ban?otroCampo:campo).append(sombra);
+      caja(sombra,q.x,q.y,lleva.id,q.r);
+      sombra.classList.add(q.va?"si":"no");
       if(cur)sombra.append(icono(lleva.id,lleva.giro));
     }else if(cur&&cur.z==="campo"&&!lleva){
+      campo.append(sombra);
       const p=enCasilla(cur.x,cur.y);sombra.classList.add("cur");
       if(p)caja(sombra,p.x,p.y,p.id,p.r);else sombra.style.cssText=`left:calc(var(--c)*${cur.x});top:calc(var(--c)*${cur.y});width:var(--c);height:var(--c)`;
     }
   }
+  // {x, y, r, va}: la casilla donde quedaría lo que se lleva. Si viene del otro lado y justo ahí no cabe, es la primera libre
+  function cae(){
+    const L=lleva,C=L.ban?band.cuad:cu(),q={x:L.x,y:L.y,r:L.giro},propia=L.ban?L.b:L.p;
+    if(propia){const i=C.piezas.indexOf(propia);return{...q,va:i>=0&&!!C.prueba(i,L.x,L.y,L.giro)};}
+    if(L.r&&!L.ban)return{...q,va:true};
+    if(L.ban?backpack.fija(L.id)||band.alijo&&alijoPeso()+backpack.items[L.id].w>alijoMax():!backpack.room(L.id))return{...q,va:false};
+    if(C.prueba(L.id,L.x,L.y,L.giro))return{...q,va:true};
+    return{...q,...C.hueco(L.id),va:C.cabe(L.id,1)>0};
+  }
+  // ya llegó lo que se esperaba: a la ranura elegida; o si se soltó en una casilla y saltó solo a la ranura vacía, a su casilla
+  function llego(){
+    for(const [id,{n,r}] of espera){
+      if(backpack.quantity(id)<=n)continue;
+      espera.delete(id);
+      if(r)backpack.ponerEnRanura(id,r);
+      else{const k=RAN.find(q=>enRanura(q[0])===id);if(k&&backpack.quantity(id)===1)backpack.sacarDeRanura(k[0]);}
+    }
+  }
+  // lo pedido no va a llegar: lo próximo que entre no debe caer donde se eligió para eso
+  function olvida(){espera.clear();cu().olvida();band?.cuad.olvida();}
   const enCasilla=(x,y)=>cu().piezas.find(p=>{const [w,h]=cu().lados(p.id,p.r);return p.x>=0&&x>=p.x&&x<p.x+w&&y>=p.y&&y<p.y+h;});
 
   /* ---- ficha y comparación con lo que llevas puesto ---- */
@@ -174,33 +197,43 @@ const inventario=(()=>{
     const rot=(b,k,t)=>{b.querySelector("kbd").textContent=k;b.querySelector("span").textContent=t;};
     rot($("invOrdenar"),conMando?"RB":todo()?"T":"O",todo()?"Tomar todo":"Ordenar");rot($("backpackClose"),conMando?"B":band?"E":"I","Cerrar");
     if(band?.sinCampo){$("invAyuda").textContent=conMando?"A cambia":"Clic en una línea para cambiar";return;}
-    if(band){$("invAyuda").textContent=conMando?"A toma y pone · X pasa al otro lado":"Doble clic pasa al otro lado · arrastra para elegir dónde · R gira";return;}
+    if(band){$("invAyuda").textContent=conMando?band.alijo?"A toma y pone · X pasa al otro lado · Y gira":"A y X pasan al otro lado":"Doble clic pasa al otro lado · arrastra para elegir dónde · R gira";return;}
     $("invAyuda").textContent=conMando?"A toma y pone · X equipa o usa · Y gira lo que llevas, o deja":
       "Arrastra para mover · R gira · doble clic equipa o usa";
   }
 
   /* ---- acciones ---- */
   const suena=()=>{if(typeof sfx==="function")sfx("interact");};
-  function avisar(t){nota=t;dibujar();nota="";}
+  function avisar(t){nota=t;dicho={t,hasta:performance.now()+G.avisoMs};dibujar();nota="";}
+  // algo cambió solo (la red, un compañero): se vuelve a dibujar sin borrar el aviso que se está leyendo
+  function cambio(){
+    if(band)band.ajusta();
+    if(band?.alijo)updReservas(true);
+    if(aprieta&&!vive(aprieta.q)&&!lleva)aprieta=null;
+    if(lleva&&!vive(lleva)){const b=lleva.b;aprieta=null;suelta();if(b){avisar("Ya no está: lo sacaron antes.");return;}}
+    nota=performance.now()<dicho.hasta?dicho.t:"";dibujar();nota="";
+  }
   // por qué no entra a la mochila
   const porque=id=>backpack.weight()+backpack.items[id].w>backpack.maxWeight()?"Pesa demasiado: deja algo primero.":ARMAS[id]&&!ARMAS[id].lanza&&backpack.quantity(id)?"Ya llevas una igual.":"No te cabe: haz lugar en la mochila.";
   // de un lado al otro: de la bandeja a la mochila, o al revés
   function pasar(q,n){
-    let k=0;
+    let k=0,falta="";
     if(q.b){
       if(q.b.oculta)return;
-      k=band.sacar(q.b,n||q.b.n);
-      if(!k&&!(enRed&&(band.alijo||band.red)&&backpack.room(q.id))){avisar(porque(q.id));return;}
+      k=band.sacar(q.b,n||q.b.n);dicho.hasta=0;
+      if(!k&&!(enRed&&(band.alijo||band.red)&&backpack.room(q.id))){olvida();avisar(porque(q.id));return;}
     }else{
       if(backpack.fija(q.id)){avisar("Es tuya: siempre la llevas.");return;}
-      k=band.meter(q.id,n||(q.p?q.p.n:backpack.quantity(q.id)));
-      if(!k){avisar(band.alijo?"El alijo está lleno.":"Ahí no cabe.");return;}
+      n=n||(q.p?q.p.n:backpack.quantity(q.id));if(q.p)cu().saca(q.p);
+      k=band.meter(q.id,n);dicho.hasta=0;
+      if(!k){olvida();avisar(band.alijo?"El alijo está lleno.":"Ahí no cabe.");return;}
+      if(k<n)falta="No cupo todo: quedan "+(n-k)+" en la mochila.";
     }
-    sel=null;suena();dibujar();
+    sel=null;suena();if(falta)avisar(falta);else dibujar();
   }
   function tomarTodo(){
     if(!band||band.alijo)return;
-    let k=0;
+    let k=0;aprieta=null;suelta();
     // primero lo más raro, por si no cabe todo
     for(const p of band.cuad.piezas.filter(p=>!p.oculta).sort((a,b)=>rarezaDe(b.id)-rarezaDe(a.id)))k+=band.sacar(p,p.n);
     if(k)suena();dibujar();
@@ -219,27 +252,38 @@ const inventario=(()=>{
     if(bultoDejar(q.id,q.p?q.p.n:backpack.quantity(q.id))){sel=null;suena();dibujar();}
     else avisar("Ese bulto ya está lleno.");
   }
-  function ordenar(){suelta();avisar(backpack.ordenar()?"":"Así ya es como mejor caben.");suena();}
-  function tomar(q,giro){lleva={...q,giro,x:null,y:null};sel=q;}
-  function suelta(){lleva=null;fantasma.hidden=true;}
+  // con el alijo abierto se ordenan los dos lados
+  function ordenar(){aprieta=null;suelta();const a=backpack.ordenar(),b=!!band?.alijo&&band.cuad.ordenar();avisar(a||b?"":"Así ya es como mejor caben.");suena();}
+  function tomar(q,giro){lleva={...q,giro,x:null,y:null,ban:false};sel=q;}
+  function suelta(){lleva=null;fantasma.hidden=true;otro.classList.remove("acepta");}
+  // la casilla del cursor es la de lo que se lleva, sin salirse de su lado
+  function conCur(){
+    const [w,h]=cu().lados(lleva.id,lleva.giro),ban=cur.z==="ban";
+    if(!ban&&cur.z!=="campo"){lleva.x=lleva.y=null;return;}
+    lleva.ban=ban;lleva.x=cur.x=Math.min(cur.x,(ban?G.bandeja:G.ancho)-w);lleva.y=cur.y=Math.min(cur.y,(ban?Math.min(altoOtro,band.cuad.alto):cu().alto)-h);
+  }
   function girar(){
     if(!lleva||G.piezas[lleva.id][0]===G.piezas[lleva.id][1])return;
     lleva.giro=lleva.giro?0:1;
     const [w,h]=cu().lados(lleva.id,lleva.giro);lleva.mx=w/2;lleva.my=h/2;
     if(aprieta)arrastrar(aprieta.x,aprieta.y);
-    else if(cur&&cur.z==="campo"){lleva.x=cur.x=Math.min(cur.x,G.ancho-w);lleva.y=cur.y=Math.min(cur.y,cu().alto-h);marcar();}
+    else if(cur){conCur();marcar();}
   }
   // deja lo que se lleva en la ranura r, o en la cuadrícula si no hay
   function poner(r){
-    const L=lleva,C=cu();let ok=false;suelta();
-    if(L.b){ // viene de la bandeja: entra a la mochila y, si se pudo, a la casilla elegida
-      if(L.x==null&&!r){dibujar();return;}
-      const antes=new Set(C.piezas);pasar(L);
-      if(r&&sirve(L.id,r)&&backpack.quantity(L.id))backpack.ponerEnRanura(L.id,r);
-      else if(L.x!=null){const i=cu().piezas.findIndex(p=>p.id===L.id&&!antes.has(p));if(i>=0)cu().mover(i,L.x,L.y,L.giro);}
-      dibujar();return;
+    const L=lleva,C=cu(),q=L.x!=null?cae():null;let ok=false;suelta();dicho.hasta=0;
+    if(L.b&&q&&L.ban&&!r){ // dentro de la misma bandeja: solo cambia de lugar
+      if(q.va&&band.cuad.mover(band.cuad.piezas.indexOf(L.b),q.x,q.y,q.r)){sel=vive(L)?{id:L.id,b:L.b}:null;suena();dibujar();}else avisar("Ahí no cabe.");
+      return;
     }
-    if(L.aOtra){pasar(L);return;}
+    if(L.b){ // de la bandeja a la mochila: a la ranura o a la casilla elegida
+      if(!q&&!r){dibujar();return;}
+      if(r&&!sirve(L.id,r)){avisar("Ahí no va.");return;}
+      espera.set(L.id,{n:backpack.quantity(L.id),r});
+      if(!r&&q.va)C.pide(L.id,q.x,q.y,q.r);
+      pasar(L);return;
+    }
+    if(q&&L.ban&&!r){if(q.va)band.cuad.pide(L.id,q.x,q.y,q.r);pasar(L);return;}
     if(r)ok=L.r===r||sirve(L.id,r)&&backpack.ponerEnRanura(L.id,r);
     else if(L.x==null)ok=true; // fuera de todo: vuelve a su lugar
     else if(L.p)ok=C.mover(C.piezas.indexOf(L.p),L.x,L.y,L.giro);
@@ -264,10 +308,14 @@ const inventario=(()=>{
     const p=cu().piezas[n.dataset.p];return p?{id:p.id,p}:null;
   };
   function arrastrar(px,py){
-    const b=campo.getBoundingClientRect(),c=b.width/G.ancho,[w,h]=cu().lados(lleva.id,lleva.giro),m=el.getBoundingClientRect();
-    const dentro=px>b.left-c/2&&px<b.right+c/2&&py>b.top-c/2&&py<b.bottom+c/2;
-    lleva.x=dentro?clamp(Math.round((px-b.left)/c-lleva.mx),0,G.ancho-w):null;lleva.y=dentro?clamp(Math.round((py-b.top)/c-lleva.my),0,Math.max(0,cu().alto-h)):null;
-    if(band){const o=otro.getBoundingClientRect();lleva.aOtra=!lleva.b&&px>o.left&&px<o.right&&py>o.top&&py<o.bottom;otro.classList.toggle("acepta",lleva.aOtra);}
+    const b=campo.getBoundingClientRect(),c=b.width/G.ancho,[w,h]=cu().lados(lleva.id,lleva.giro),m=el.getBoundingClientRect(),o=otro.getBoundingClientRect();
+    const en=q=>px>q.left-c/2&&px<q.right+c/2&&py>q.top-c/2&&py<q.bottom+c/2,ban=conCampo()&&en(o),q=ban?otroCampo.getBoundingClientRect():b;
+    lleva.ban=ban;lleva.x=lleva.y=null;
+    if(ban||en(b)){
+      lleva.x=clamp(Math.round((px-q.left)/c-lleva.mx),0,(ban?G.bandeja:G.ancho)-w);
+      lleva.y=clamp(Math.round((py-q.top)/c-lleva.my),0,Math.max(0,(ban?Math.min(altoOtro,band.cuad.alto):cu().alto)-h));
+    }
+    otro.classList.toggle("acepta",ban&&!lleva.b);
     fantasma.hidden=false;fantasma.replaceChildren(icono(lleva.id,lleva.giro));
     fantasma.style.cssText=`width:${w*c}px;height:${h*c}px;left:${px-m.left-lleva.mx*c}px;top:${py-m.top-lleva.my*c}px`;
     marcar();
@@ -287,10 +335,10 @@ const inventario=(()=>{
     if(aprieta){
       aprieta.x=e.clientX;aprieta.y=e.clientY;
       if(!lleva&&Math.hypot(e.clientX-aprieta.x0,e.clientY-aprieta.y0)>5){
-        const q=aprieta.q,giro=q.p?q.p.r:q.b?q.b.r:0,[w,h]=cu().lados(q.id,giro),b=campo.getBoundingClientRect(),c=b.width/G.ancho,enCampo=q.p&&q.p.x>=0;
+        const q=aprieta.q,giro=q.p?q.p.r:q.b?q.b.r:0,[w,h]=cu().lados(q.id,giro),s=q.p||q.b,b=(q.b?otroCampo:campo).getBoundingClientRect(),c=b.width/(q.b?G.bandeja:G.ancho),enCampo=s&&s.x>=0;
         tomar(q,giro);
         // se agarra del punto que se tocó; desde una ranura, del centro
-        lleva.mx=enCampo?clamp((aprieta.x0-b.left)/c-q.p.x,0,w):w/2;lleva.my=enCampo?clamp((aprieta.y0-b.top)/c-q.p.y,0,h):h/2;
+        lleva.mx=enCampo?clamp((aprieta.x0-b.left)/c-s.x,0,w):w/2;lleva.my=enCampo?clamp((aprieta.y0-b.top)/c-s.y,0,h):h/2;
         dibujar();
       }
       if(lleva)arrastrar(e.clientX,e.clientY);
@@ -302,7 +350,7 @@ const inventario=(()=>{
   });
   addEventListener("pointerup",e=>{
     if(el.hidden||!aprieta||e.button)return;
-    const q=aprieta.q;aprieta=null;otro.classList.remove("acepta");
+    const q=aprieta.q;aprieta=null;
     if(lleva){poner(e.target.closest?.("[data-r]")?.dataset.r||null);return;}
     const t=performance.now(),doble=t-clic.t<380&&clic.id===q.id;
     clic={t:doble?0:t,id:q.id};
@@ -335,10 +383,10 @@ const inventario=(()=>{
       else if(y+h>cu().alto){if(!lleva&&!fabrica.hidden)cur={z:"fab",i:0};}
       else if(y>=0&&x+w<=G.ancho)cur={z:"campo",x,y};
     }else if(cur.z==="ban"){
-      const p=enOtra(cur.x,cur.y);let x=cur.x+dx,y=cur.y+dy;
+      const [w]=lleva?cu().lados(lleva.id,lleva.giro):[1],p=lleva?null:enOtra(cur.x,cur.y);let x=cur.x+dx,y=cur.y+dy;
       while(p&&(dx||dy)&&x>=0&&x<G.bandeja&&enOtra(x,y)===p){x+=dx;y+=dy;}
       if(x<0)cur={z:"ran",i:Math.min(RAN.length-1,y)};
-      else if(x>=G.bandeja)cur={z:"campo",x:0,y:Math.min(y,cu().alto-1)};
+      else if(x+w>G.bandeja)cur={z:"campo",x:0,y:Math.min(y,cu().alto-1)};
       else if(y>=0&&y<band.cuad.alto)cur={z:"ban",x,y};
     }else if(cur.z==="ran"){
       if(dx>0)cur={z:conCampo()?"ban":"campo",x:0,y:Math.min(cur.i,cu().alto-1)};
@@ -346,11 +394,7 @@ const inventario=(()=>{
     }else{
       if(dx<0||cur.i+dy<0)cur={z:"campo",x:0,y:cu().alto-1};else cur.i=clamp(cur.i+dy,0,hechuras().length-1);
     }
-    if(lleva){
-      const [w,h]=cu().lados(lleva.id,lleva.giro);
-      if(cur.z==="campo"){lleva.x=cur.x=Math.min(cur.x,G.ancho-w);lleva.y=cur.y=Math.min(cur.y,cu().alto-h);}else lleva.x=lleva.y=null;
-      lleva.aOtra=cur.z==="ban"&&!lleva.b;
-    }
+    if(lleva)conCur();
     dibujar();
     if(cur.z==="fab")fabrica.querySelector(".cur")?.scrollIntoView({block:"nearest"});
   }
@@ -360,9 +404,9 @@ const inventario=(()=>{
     if(cur.z==="fab"){fabricar(cur.i);return;}
     if(lleva){poner(cur.z==="ran"?RAN[cur.i][0]:null);return;}
     const q=cursorEn();if(!q)return;
-    if(q.b){pasar(q);return;}
-    tomar(q,q.p?q.p.r:0);
-    if(q.p){cur.x=lleva.x=q.p.x;cur.y=lleva.y=q.p.y;}
+    if(q.b&&!band.alijo){pasar(q);return;}
+    const s=q.p||q.b;tomar(q,s?s.r:0);
+    if(s){lleva.ban=!!q.b;cur.x=lleva.x=s.x;cur.y=lleva.y=s.y;}
     dibujar();
   }
   const conCursor=f=>{const q=cursorEn()||sel;if(q&&!lleva)f(q);};
@@ -412,12 +456,13 @@ const inventario=(()=>{
     abrir(banco,otra=null){
       $("backpackTitle").textContent=backpack.banco(banco)?"Banco de trabajo":otra?.nombre||"Mochila";
       band=otra;buscaT=0;hp0=st.hp;otro.scrollTop=0;
-      sel=mira=cur=previo=aprieta=null;suelta();nota="";conMando=false;
+      sel=mira=cur=previo=aprieta=null;suelta();nota="";dicho.hasta=0;olvida();conMando=false;
       el.hidden=false;ayuda();dibujar();campo.focus({preventScroll:true});
       invCuerpo.abrir();
     },
-    cerrar(){suelta();aprieta=null;if(band){band=null;bultosLimpiar();}backpack.banco(false);el.hidden=true;invCuerpo.cerrar();},
-    refrescar(){if(!el.hidden&&!lleva)dibujar();},
+    olvida,
+    cerrar(){suelta();aprieta=null;olvida();if(band){if(band.alijo)alijoRecuerda();band=null;bultosLimpiar();}backpack.banco(false);el.hidden=true;invCuerpo.cerrar();},
+    refrescar(){if(!el.hidden)cambio();},
     // lo llama el bucle en cada cuadro: mando, confirmación que vence y lo que cambie solo (en red la partida sigue)
     cuadro(dt){
       if(el.hidden)return;
@@ -427,7 +472,13 @@ const inventario=(()=>{
         const p=band.cuad.piezas.find(q=>q.oculta);
         if(p&&(buscaT+=dt)>=G.buscar[rarezaDe(p.id)]){buscaT=0;delete p.oculta;sfx(rarezaDe(p.id)>1?"recoge":"interact");if(!lleva)dibujar();}
       }
-      if(huella()!==firma){if(lleva&&!vive(lleva)){aprieta=null;suelta();}dibujar();}
+      if(huella()!==firma)cambio();
+      if(dicho.hasta&&performance.now()>dicho.hasta){dicho.hasta=0;fichar();}
+      // arrastrando cerca del borde de arriba o de abajo, la bandeja se corre
+      if(lleva&&aprieta&&lleva.ban){
+        const o=otro.getBoundingClientRect(),c=o.width/G.bandeja,v=aprieta.y<o.top+c/2?-1:aprieta.y>o.bottom-c/2?1:0,y=otro.scrollTop;
+        if(v){otro.scrollTop+=v*c*G.corre*dt;if(otro.scrollTop!==y)arrastrar(aprieta.x,aprieta.y);}
+      }
       mando(dt);
     }
   };

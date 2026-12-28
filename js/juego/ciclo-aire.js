@@ -36,7 +36,7 @@ function cicloGuardar(){
   ciclo.tGuardar=10;
 }
 // al cerrar o recargar la página se guarda todo en el momento: si no, se perdía lo hecho desde el último guardado (hasta 10 s)
-addEventListener("pagehide",()=>{if(!started||!ciclo.on)return;cicloGuardar();if(enRed){avanzadasGuardar();estanqueGuardar();}conductorGuardar();});
+addEventListener("pagehide",()=>{if(!started||!ciclo.on)return;cicloGuardar();alijoRecuerda();if(enRed){avanzadasGuardar();estanqueGuardar();}conductorGuardar();});
 // deja en la mochila exactamente esas cantidades: stock es [[id, cantidad]...]
 // (equippedWeapon: con X se cambia de arma sin avisarle a la mochila; así no salta otra a la mano)
 function mochilaPoner(stock,piezas,ranuras){const d=backpack.exportState();backpack.importState({...d,piezas:piezas||d.piezas,ranuras:ranuras||d.ranuras,equippedWeapon:armaInfo().lanza?AR.antes:AR.id,stock:stock.filter(([,q])=>q>0)});}

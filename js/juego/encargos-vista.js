@@ -46,7 +46,7 @@ function encMonta(q){
     const m=pendMueble(q.iba.prop);ecSombra(m,0.72,0.44);o.caja=new THREE.Group();ecCaja(o.caja);const O_Y=pendEncima(m);o.caja.position.set(-0.06,O_Y,-0.03);m.add(o.caja);o.todo.push(pendPon(m,q.iba));
     pon(g=>{pcCuna(g);ecSombra(g,1.08,0.6);euCuna(g);},q.cuna);euMamadera(m,0.3,O_Y,0.15);
   }
-  if(q.modo==="letras")o.muebles=q.muebles.map(s=>pon(g=>ecArchivador(g,s.letras),s));
+  if(q.modo==="letras")o.muebles=q.muebles.map(s=>pon(g=>ecArchivador(g,s.letras,q.nombres&&q.nombres[+s.id]),s));
   if(q.modo==="corriente")o.tableros=q.tableros.map(s=>{const g=pon(ecTablero,s),h=pendHalo();h.material=h.material.clone();h.material.color.set(0x66b8ff);h.position.set(s.x+Math.sin(s.giro)*0.2,s.y+1.35,s.z+Math.cos(s.giro)*0.2);g.arco=h;return g;});
   if(q.modo==="derrama"){const enPiso=()=>{const g=encMalla(q.id);ecSombra(g,0.32,0.2);return g;};o.casa=pendPon(enPiso(),q.deja);pon(euTaller,q.deja);o.suelo=[scene,escenas.metroScene].map(S=>{const g=enPiso();S.add(g);g.visible=false;return g;});}
   if(q.modo==="clavadas")o.armas=q.armas.map((id,i)=>{const suelo=new THREE.Group(),en=new THREE.Group();for(const g of [suelo,en])g.add(ARMAS3D.malla(id));suelo.children[0].rotation.set(0,0.6,Math.PI/2);en.children[0].position.set(0.02-i*0.02,0.4,-0.1-i*0.02);en.children[0].rotation.set(-1.95+i*0.22,0,0.12-i*0.12,"ZXY");ecSangre(en.children[0]);suelo.visible=en.visible=en.matrixAutoUpdate=false;scene.add(suelo,en);return{suelo,en,de:null};});
@@ -68,7 +68,7 @@ function encDibuja(o,q,vivo,dt){
   if(O.caja){O.caja.visible=falta;if(falta){const s=k.v?q.iba:q.deja;halo(0,s.x,s.y+(k.v?0.95:0.3),s.z);
     // las dos que siguen, desde donde está uno: el camino se lee sin mirar el mapa
     if(k.v){let c=0;q.cajas.forEach((b,i)=>{if(Math.hypot(b[0]-st.x,b[1]-st.z)<Math.hypot(q.cajas[c][0]-st.x,q.cajas[c][1]-st.z))c=i;});for(const i of [1,2]){const g=O.cajas[c+i];if(g)halo(i,g.position.x,g.position.y+0.12,g.position.z);}}}}
-  if(O.muebles)O.muebles.forEach((g,i)=>{const z=vivo&&(k.c===i)?0.26:0;g.r.position.z+=(z-g.r.position.z)*Math.min(1,dt*7);if(falta)halo(i,q.muebles[i].x,q.muebles[i].y+1.42,q.muebles[i].z);});
+  if(O.muebles)O.muebles.forEach((g,i)=>{const z=vivo&&(k.c===i)?0.31:0;g.r.position.z+=(z-g.r.position.z)*Math.min(1,dt*7);if(falta)halo(i,q.muebles[i].x,q.muebles[i].y+1.42,q.muebles[i].z);});
   if(O.tableros)O.tableros.forEach((g,i)=>{
     const ya=!vivo||p.f===1||!!k.h[i],v=ya?0:k.v[i],b=v===1?0.75+Math.random()*0.25:v===2&&Math.random()<0.35?0.8:0;
     g.r.circ.visible=!ya;const R=g.r,on=v===1?1:v===2?0.3+Math.random()*0.35:0;R.bar.emissiveIntensity=b*0.3;R.fondo.emissiveIntensity=b*0.3;R.luz.material.emissiveIntensity=v===1||b?1.25:0;R.lista.material.emissiveIntensity=!ya&&!v?1:0;
