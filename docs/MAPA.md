@@ -893,9 +893,9 @@ _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le rest
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
 
-## js/juego/personajes-armas.js — 14 KB, 151 líneas
+## js/juego/personajes-armas.js — 14 KB, 152 líneas
 _empuñadura inclinada y guardamonte, comunes a casi todas_
-`ARMAS3D:6` `delTaller:36` `INFO:46` `AG_DEF:67` `AG_TIPO:74` `agarre:76` `GEO:83` `MATG:85` `geo:86` `malla:94` `PIEL:101` `IZQ:102` `MFP:105` `manosGLB:106` `manos:114` `vestirArma:143`
+`ARMAS3D:6` `delTaller:37` `INFO:47` `AG_DEF:68` `AG_TIPO:75` `agarre:77` `GEO:84` `MATG:86` `geo:87` `malla:95` `PIEL:102` `IZQ:103` `MFP:106` `manosGLB:107` `manos:115` `vestirArma:144`
 
 ## js/juego/personajes-armas2.js — 6 KB, 71 líneas
 _lanzables: se toman del cuerpo y asoman del puño_
@@ -945,17 +945,17 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 81 KB, 516 líneas
+## js/juego/cortes.js — 83 KB, 530 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `gorroFino:335` `corteGorro:425` `COLETA:456` `coletaViste:457` `CORTE_FLECO:462` `cortePone:463`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `lentesVidrio:335` `lentesMat:343` `gorroFino:349` `corteGorro:439` `COLETA:470` `coletaViste:471` `CORTE_FLECO:476` `cortePone:477`
 
 ## js/juego/correas-mascara.js — 13 KB, 88 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
 `MCOR:5` `mcorBusca:7` `mcorArma:23` `mcorLuz:58` `mcorEtiqueta:79`
 
-## js/juego/cejas.js — 14 KB, 124 líneas
+## js/juego/cejas.js — 15 KB, 125 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
-`cejasNacen:5` `peloSuma:40` `nacimientoPelos:47` `peloLleno:70` `flequilloPelos:76` `sienesPelos:97`
+`cejasNacen:5` `peloSuma:40` `nacimientoPelos:47` `peloLleno:71` `flequilloPelos:77` `sienesPelos:98`
 
 ## js/juego/pestanas.js — 5 KB, 39 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
