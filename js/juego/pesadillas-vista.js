@@ -26,6 +26,12 @@ function pesHeridas(sh){
     .replace("#include <clearcoat_normal_fragment_begin>","normal=golRelieve(normal,golH.w,vViewPosition);\n#include <clearcoat_normal_fragment_begin>");
 }
 const PES_SANA=new Float32Array(GOLPE_N*4);
+// de noche la linterna las dejaba blancas, como lámparas: se les modera la luz que reciben. Lejos quedan de silueta y al acercarse van saliendo a la luz. Lo que brilla solo (ojos, contorno) no cambia
+const PES_NOCHE={value:0};
+function pesNocheLuz(sh){sh.uniforms.pesNoc=PES_NOCHE;const L=CONFIG.noche.luzPes;
+  sh.fragmentShader="uniform float pesNoc;\n"+sh.fragmentShader.replace("vec3 totalDiffuse =",`{float l=dot(reflectedLight.directDiffuse+reflectedLight.directSpecular,vec3(.3,.59,.11)),q=mix(1.,mix(${L.cerca.toFixed(3)},${L.lejos.toFixed(3)},smoothstep(${L.de.toFixed(1)},${L.a.toFixed(1)},length(vViewPosition)))/(1.+l*${L.modera.toFixed(3)}),pesNoc);reflectedLight.directDiffuse*=q;reflectedLight.directSpecular*=q;reflectedLight.indirectDiffuse*=mix(1.,${L.pareja.toFixed(3)},pesNoc);
+ totalEmissiveRadiance+=vec3(.42,.58,.8)*pow(1.-saturate(dot(normal,normalize(vViewPosition))),1.6)*pesNoc*${L.contorno.toFixed(3)}*smoothstep(7.,16.,length(vViewPosition));} // contorno frío: a 20 m todavía se distingue que hay alguien
+vec3 totalDiffuse =`);}
 function pesTrae(k){
   const V=PESV.L[k]||(PESV.L[k]={k,listo:false});
   return V.pide||(V.pide=_trajeArchivo("t_p_"+k).then(()=>{
@@ -34,7 +40,7 @@ function pesTrae(k){
       const tex=new THREE.DataTexture(new Float32Array(MAX*(n*16+GOLPE_N*4)),n*4+GOLPE_N,MAX,THREE.RGBAFormat,THREE.FloatType);
       mt.onBeforeCompile=sh=>{antes(sh);pesPiel(sh,tex);
         // la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida
-        sh.fragmentShader="varying float pesTono;varying vec4 pesTinte;\n"+sh.fragmentShader.replace("totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r","totalEmissiveRadiance+=diffuseColor.rgb*max(0.,texture2D(roughnessMap,vUv).r-.25)*1.33").replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1))*"+(PIC?".98":".74")+";\n#ifdef USE_ROUGHNESSMAP\nfloat pesPiel_=texture2D(roughnessMap,vUv).r;pesPiel_=smoothstep(.05,.1,pesPiel_)*(1.-smoothstep(.2,.3,pesPiel_));diffuseColor.rgb*=mix(pesTinte.rgb,mix(vec3(.56,.44,.36),vec3(1.),pesTinte.a),pesPiel_);\ndiffuseColor.rgb=mix(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,pesTinte.a<1.5&&pesTinte.r+pesTinte.g+pesTinte.b!=3.?.6:1.),diffuseColor.rgb,pesPiel_);\n#endif");if(!PI||PIC)pesHeridas(sh);};mt.customProgramCacheKey=()=>"pes";if(PI?.viste)PI.viste(mt);else if(PIC)jefePiel(mt,PI);else if(PI)V.piel=jefePiel(mt,PI);
+        sh.fragmentShader="varying float pesTono;varying vec4 pesTinte;\n"+sh.fragmentShader.replace("totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r","totalEmissiveRadiance+=diffuseColor.rgb*max(0.,texture2D(roughnessMap,vUv).r-.25)*1.33").replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1))*"+(PIC?".98":".74")+";\n#ifdef USE_ROUGHNESSMAP\nfloat pesPiel_=texture2D(roughnessMap,vUv).r;pesPiel_=smoothstep(.05,.1,pesPiel_)*(1.-smoothstep(.2,.3,pesPiel_));diffuseColor.rgb*=mix(pesTinte.rgb,mix(vec3(.56,.44,.36),vec3(1.),pesTinte.a),pesPiel_);\ndiffuseColor.rgb=mix(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,pesTinte.a<1.5&&pesTinte.r+pesTinte.g+pesTinte.b!=3.?.6:1.),diffuseColor.rgb,pesPiel_);\n#endif");if(!PI||PIC)pesHeridas(sh);pesNocheLuz(sh);};mt.customProgramCacheKey=()=>"pes";if(PI?.viste)PI.viste(mt);else if(PIC)jefePiel(mt,PI);else if(PI)V.piel=jefePiel(mt,PI);
       if(ojos){const a=mt.onBeforeCompile,c=mt.customProgramCacheKey();mt.onBeforeCompile=sh=>{a(sh);ojos(sh);};mt.customProgramCacheKey=()=>c+"ojos"+k;}
       const so=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});so.onBeforeCompile=sh=>pesPiel(sh,tex);so.customProgramCacheKey=()=>"pes";
       const ori={};for(const h in HU)ori[h]=HU[h].slice(1);
@@ -75,6 +81,7 @@ function pesPegados(){
   L.length=n;
 }
 function pesDibuja(){
+  PES_NOCHE.value=NOC.k;
   camera.getWorldDirection(PESV.dir);const l=Math.hypot(PESV.dir.x,PESV.dir.z)||1;PESV.dir.x/=l;PESV.dir.z/=l;pesPrecarga();
   for(const k in PESV.L){const V=PESV.L[k];if(V.listo){V.usa=0;for(const m of V.mallas)m.geometry.instanceCount=0;}}
   for(const e of enemies){
@@ -100,7 +107,9 @@ function pesSombras(){
   for(const e of enemies)if(e.pes&&e.g.visible&&e.zm.K&&!(e.air>2)&&e.pes.acc!=="sube"&&pesSeVe(e.x,e.z,6)>=0&&pesSeVe(e.x,e.z,6)<45){
     const P=PESP[e.pes.k],h=e.zm.K.h,a=h[P.raiz],b=h[P.pecho],r=P.mancha||0.8,T=e.grande?2.2:1,sc=Math.hypot(...[4,5,6].map(i=>e.zm.K.raiz.matrixWorld.elements[i]));let x=e.x,z=e.z;
     for(const L of P.L){const q=h[L[2]];if(!q)continue;const o=q.matrixWorld.elements,n=e.zm.K.V.ori[L[2]][1],pata=L[3]!==null,y=o[13]-e.y-(pata?n*sc:W.mano*T),ad=pata&&L[2][0]==="a"?n*W.punta:0;if(y<W.alto*T)pies.push([o[12]-Math.sin(e.g.rotation.y)*ad,e.y,o[14]-Math.cos(e.g.rotation.y)*ad,W.pie*T*(1-0.75*clamp(y/(W.alto*T),0,1))]);}
-    if(P.L.length&&a&&b){const A=a.matrixWorld.elements,B=b.matrixWorld.elements;x=(A[12]+B[12])/2;z=(A[14]+B[14])/2;pon(x,e.y,z,r*W.ancho,e.g.rotation.y,P.largoM||1.1);}
+    const B=e.zm.cue,mo=!P.L.length&&B&&B.pat&&!(B.ru>0.5); // las de City Point no tienen patas en la tabla: las pone el motor de las bestias, en unidades de 1/PLI_.PLI.E m
+    if(mo){const E=PLI_.PLI.E;for(const q of B.pat){const y=Math.max(q.pos.y,q.hm.P.y-q.piv*1.3)/E-e.y;if(y<W.alto)pies.push([q.pos.x/E,e.y,q.pos.z/E,W.pie*1.15*(1-0.75*clamp(y/W.alto,0,1))]);}}
+    if((P.L.length||mo)&&a&&b){const A=a.matrixWorld.elements,B=b.matrixWorld.elements;x=(A[12]+B[12])/2;z=(A[14]+B[14])/2;pon(x,e.y,z,r*W.ancho,e.g.rotation.y,P.largoM||1.1);}
     else pon(x,e.y,z,r,e.g.rotation.y,P.largoM||1.1);}
   S.count=i;S.visible=i>0;if(i)S.instanceMatrix.needsUpdate=true;
   // el muerto la lleva hueso por hueso, así tiene la forma del cuerpo: un disco bajo el pecho y otro en la cadera eran un hoyo negro

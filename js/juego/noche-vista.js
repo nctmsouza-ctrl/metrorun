@@ -32,6 +32,7 @@ function nocheCajaPone(q){
 }
 function nocheCajaQuita(c){scene.remove(c.g);USE.splice(USE.indexOf(c.uso),1);NOCV.cajas.splice(NOCV.cajas.indexOf(c),1);}
 function updNoche(dt){
+  const br=(1-(1-NOC.pantalla)*Math.round(NOC.k*10)/10).toFixed(3);if(br!==NOCV.br)$("stage").style.setProperty("--noche",NOCV.br=br); // de noche la pantalla no es lo más brillante (css/hud.css)
   nocheMide(); // en red los enemigos los lleva el servidor, pero el botín se saca aquí
   for(const c of NOCV.cajas.slice()){
     const d=Math.hypot(c.uso.x-st.x,c.uso.z-st.z);

@@ -172,7 +172,8 @@ const CONFIG = {
         [0.8, 0.7, 0.8, 0.3, 0.3, -0.25, -0.15, 0.5, 0.6, 0.6, 0.7, 0.1], [1, 0.75, 1.1, 0.5, 0.95, -0.35, -0.2, 0.3, 0.7, 0.4, 0.8, 0.2]] },
     /* pararse del suelo. dura: s · vuelve, junta: parte de eso en que la cadera y los miembros dejan la postura de tendido · mano: dónde apoya la izquierda (al lado, y adelante según si estaba de espaldas o boca abajo) · pose, por momento: pierna izq (muslo, rodilla, tobillo, punta), der (muslo, rodilla, tobillo), tronco,
        giro del pecho, brazo izq (hombro, codo, abierto), der (hombro, codo), cara */
-    alza: { dura: 1.35, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, toma: 0.16, corre: 0.24,
+    // parte: qué tan lento se despega del suelo (parte de la rapidez, y hasta cuándo) · recoge: el arma larga del suelo. En qué parte de lo que dura sale la mano a buscarla, la toma, cuánto tarda en subirla, y sus topes (m/s y rad/s)
+    alza: { parte: [0.5, 0.32], recoge: { parte: 0.04, toma: 0.18, sube: 0.38, rapidez: 5, giro: 12 }, dura: 1.35, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, toma: 0.16, corre: 0.24,
       rodilla: { va: [0.5, 0.61, 0.71, 0.82], sube: 0.07, alto: 0.1 }, // la izquierda empuja en la rodilla: en qué parte de lo que dura llega y suelta · m sobre la rótula, hacia la cadera, y desde el hueso a la muñeca
       paso: { va: [0.66, 0.7, 0.96], alza: 0.055 }, // la pierna de atrás: desde cuándo la lleva, cuándo parte y cuándo llega · alza: m
       // toma: en qué parte de lo que dura lleva la izquierda al arma · corre: m que la puede tomar más atrás · pierna: rad/s que gira como mucho
@@ -965,6 +966,8 @@ const CONFIG = {
   /* ---- La noche vuelve todo más difícil (js/juego/noche.js) ----
      Los multiplicadores valen de noche cerrada; al anochecer y al amanecer suben y bajan de a poco. ?hora=noche la deja fija */
   noche: {
+    luzPes: { cerca: 0.9, lejos: 0.3, de: 4, a: 13, modera: 0.8, pareja: 0.6, contorno: 0.16 }, // cuánta luz les llega a las Pesadillas de noche: a «de» metros y a «a» metros · cuánto se modera la muy fuerte, para que la linterna no las queme · luz pareja · luz fría del contorno de lejos
+    pantalla: 0.78,       // brillo del minimapa y las barras de noche (1: como de día)
     ciega: 0.5,           // desde qué parte de la noche (0 a 1) el minimapa no muestra a las Pesadillas y Rubén no dice a cuántos metros están
     cantidad: 1.6,        // Pesadillas por foco
     tope: 1.4,            // enemigos vivos a la vez (director.maxActivos)
@@ -1087,7 +1090,7 @@ const CONFIG = {
     rieles: { abre: 0.3, largo: 13, ancho: 0.95, aviso: 1.02, entre: 0.6, dano: 22 }, puertas: { largo: 7, sep: 4.2, aviso: 0.86, cierra: 0.45, adelanta: 0.35, dano: 28 },
     prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: con qué se parte. Dónde aparece, en maipu-pajaritos-mision.js
 
-  linterna: { alcance: 34, abertura: 0.62, fuerza: 5.4, cerca: 16 }, // m, radianes, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
+  linterna: { alcance: 34, abertura: 0.56, orilla: 0.4, fuerza: 5.4, cerca: 16 }, // m, radianes, qué parte del haz es orilla suave, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
 
   /* ---- Lo que se dibuja encima del juego (true = vuelve a verse) ---- */
   ahora: {                 // qué toca hacer, dicho en la calle (js/juego/ahora-vista.js)
@@ -1463,9 +1466,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     apoya: 0.1,       // parte del golpe que el tubo queda apoyado en el cuerpo antes de rebotar (0,1 son unos 3 cuadros)
     fuerte: 0.46, // rad que alcanza a doblarse un hueso con un tiro fuerte o un fierro
     chica: { cabeza: 0.36, cuerpo: 0.27, sigue: 0.12, gira: 0.8, tope: 0.4, topeCabeza: 0.3, enAtaque: 0.35, parte: 0.03, pierna: 0.13, brazo: 0.13, hunde: 0.1, ladea: 0.12 }, // bala que no la hace tropezar: rad que salta la cabeza o el cuerpo en el primer cuadro, y los huesos de más abajo · cuánto gira si entra por un hombro · lo más que se dobla el cuerpo y la cabeza · parte que queda si ataca · cuánto se le va el brazo o la pierna en el primer cuadro · rad que el tronco acusa por la pierna y por el brazo · m que se hunde y rad que se ladea sobre la pierna herida
-    frente: { fierro: 1.2, pesado: { balon: 0.45 }, gira: 0.26, ladea: 0.2, sigue: 5.5, cabeza: 2.4, cuerpo: 1.4, cede: 1, recto: 0.5, empuja: 0.8, muslo: 0.75, brazo: 0.8, abre: 2.4, alza: 2.6, tope: 1.5, enAtaque: 0.25 }, // lo que se ve desde donde uno dispara: cuánto más con un fierro que con una bala, y qué parte de eso en los pesados · rad que el tronco gira y se ladea · con cuánto impulso sigue · latigazo de la cabeza · del cuerpo entero · m/s con que ceden las rodillas · parte del quiebre hacia atrás que le queda al del trío, y cuánto empuja al de al lado · parte que llega al tronco si le dan en el muslo, y con un fierro en un brazo o la canilla · m/s con que se le abren y se le levantan los brazos · fuerza máxima · parte que queda si ataca
+    frente: { fierro: 1.2, pesado: { balon: 0.45 }, brazos: { horapunta: 0.5 }, gira: 0.26, ladea: 0.2, sigue: 5.5, cabeza: 2.4, cuerpo: 1.4, cede: 1, recto: 0.5, empuja: 0.8, muslo: 0.75, brazo: 0.8, abre: 2.4, alza: 2.6, tope: 1.5, enAtaque: 0.25 }, // lo que se ve desde donde uno dispara: cuánto más con un fierro que con una bala, y qué parte de eso en los pesados · rad que el tronco gira y se ladea · con cuánto impulso sigue · latigazo de la cabeza · del cuerpo entero · m/s con que ceden las rodillas · parte del quiebre hacia atrás que le queda al del trío, y cuánto empuja al de al lado · parte que llega al tronco si le dan en el muslo, y con un fierro en un brazo o la canilla · m/s con que se le abren y se le levantan los brazos · fuerza máxima · parte que queda si ataca
     gente: { radio: 4.5, llega: 0.05, dura: 1.1, fuerza: 1 }, // los que La Hora Punta lleva pegados y el golpe que ella recibe: m hasta donde se siente, s de demora por metro, s que dura y cuánto se encogen
-    lento: { balon: 8 }, // qué tan rápido sigue el cuerpo al golpe en los muy pesados (menos es más lento; los que no están, al tiro)
+    lento: { balon: 8, horapunta: 7 }, // qué tan rápido sigue el cuerpo al golpe en los muy pesados (menos es más lento; los que no están, al tiro)
     cara: { boca: 0.72, tope: 0.8, dedos: 0.6, abre: 0.16, cierra: 0.5, tirita: 75, enAtaque: 0.35 }, // la cara de las chicas al recibir: rad que se abre la boca y lo más que llega (con más se le rompe la mejilla) · rad que se le estiran los dedos · s abierta y s en cerrarse · rapidez con que tirita · parte que queda si ataca
     alcanzaFierro: 5, // m: más lejos que esto un fierro no hiere a un jefe
     // el muerto. pliega y estira: cuánto se cierra y se abre una rodilla o un codo (parte del largo del brazo o la pierna) · cadera: cuánto sube la rodilla hacia el pecho · tuerce: entre hombros y cadera · cruza y junta: que una pierna no atraviese a la otra
@@ -1479,7 +1482,11 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     clavado: { ballesta: { sale: 0.36, grosor: 1.8, largo: 1.35, quiebra: 0.75, tirita: 0.16, chueco: 0.3 }, clavadora: { sale: 0.065, grosor: 0.95, largo: 2.1, tirita: 0.1, chueco: 0.5 }, porCuerpo: 18, total: 90, sujeta: 8 },
     alLado: 3, // cuánto pesa que un pedazo quede al costado de la punta del fierro: más alto, la herida cae más justo donde pega, aunque ese pedazo esté más atrás
     panzon: { balon: { atras: 0.3, vuelve: 0.35, lado: 1.35, hunde: 1.1, gas: 0.6 } }, // el que es pura panza: parte que se echa para atrás y parte del vaivén hacia adelante, cuánto más se va de lado, con cuánta fuerza se le hunde la panza y rebota, y s que bota gas si le dan en la válvula
-    plantada: 0.2, // cuánto se inclina desde el suelo una criatura grande (La Hora Punta): poco, para que la base no se le levante
+    plantada: { horapunta: 0.2, camilla: 0.2 }, // cuánto se inclina desde el suelo una criatura grande: La Hora Punta poco, para que la base no se le levante. A La Camilla se le probó 1.8 y se iba entera como una tabla
+    grande: { horapunta: 0.3, camilla: 0.3, abrazo: 0.85, tabique: 0.8 }, // cuánto del golpe acusa cada grande. Antes todas 0.3, pensado para La Hora Punta (13 m): El Abrazo y El Tabique son del porte de uno y no se movían
+    motor: { // las cinco de City Point (golpes-motor.js) · fierro: lo mínimo que empuja un fierro · dura y vuelve: s doblada y s que tarda en enderezarse · pose: grados, y en largo 40 = 1 m
+      fierro: 1.1, tope: 1.8, enAtaque: 0.35, entra: 0.03, dura: 0.2, bala: 0.5, vuelve: 0.6, cabezaTarde: 0.05, pesa: { tabique: 0.85, cortina: 1.3 }, cabeza: { ovillo: 0.4, pliegue: 0.6, tabique: 0.6 }, hunde: { tabique: -0.6 }, // cabeza y hunde: qué parte de esa pose le toca a cada una
+      pose: { pit: 13, rol: 9, lado: 5, lar: 5, agacha: 4, tuerce: 9, pecho: 6, cuello: 16, cabR: 12 } },
     acusa: { atras: 0.16, lado: 0.26, espera: 0.04, paso: 0.16, aguanta: 0.2, dura: 1.5, baja: 0.05, dobla: 0.22, ladea: 0.16, cabeza: 0.24, tumbo: 0.08, enAtaque: 0.1, panza: { balon: 0 } }, // el tiro llega a los pies y deja huella: m que da para atrás y para el lado · s hasta el paso, s que demora, s apoyada ahí · s que camina doblada · m que baja, rad del tronco, de lado y de la cabeza · cuánto se tambalea al andar · parte que queda si ataca · panza: el que por su panza no se puede doblar hacia adelante sin que se le despegue lo que lleva en el pecho
     cojea: { dura: 5, tope: 11, sana: 1.5, baja: 0.15, ladea: 0.2, dobla: 0.2, enAtaque: 0.3, apoyo: 0.45, arrastra: 0.75, cuatro: 1.7 }, // herida en la pierna: s que cojea por golpe y lo más que junta · s en que se le pasa · parte del largo de la pierna que se hunde al pisar · rad que se ladea y que se agacha · parte que queda si ataca · cuánto menos la apoya y cuánto menos la levanta · cuánto más se nota en las que corren en cuatro patas
     duele: { quiebra: 0.034, parte: 0.016, encoge: 0.4, baja: 0.09, dura: 0.6, vuelve: 0.7, enAtaque: 0.2, alcanza: 0.75 }, // tras un tiro que la hace tropezar: cuánto se quiebra por la herida y cuánto se le va el cuerpo entero en el primer cuadro · rad que se encoge · m que baja · s encogida · s en enderezarse · parte que queda si ataca · m hasta donde la mano llega a la herida
@@ -1614,7 +1621,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       alcance: 80,          // m: hasta dónde se siguen los rayos del sol y la luna
       calle: 1, interior: 0.8, metro: 0.5, // cuánto polvo hay en cada lugar
       sol: 0.0022, luna: 0.0018, ventana: 2,  // sol de día, luna de noche y cuánto del sol de afuera entra por las ventanas
-      linterna: 0.008, linternaNoche: 0.004, linternaLargo: 24, // fuerza del haz (de noche, menos: que se vea lo alumbrado y no el polvo) y largo (m)
+      linterna: 0.008, linternaNoche: 0.0025, linternaLargo: 24, // fuerza del haz (de noche, menos: que se vea lo alumbrado y no el polvo) y largo (m)
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },
     // reflector de PM-01 (ciclo-aire.js): m, opacidad de noche y de día, cuánto se inclina (radianes) y qué tan rápido · engorda: m desde donde se ensancha para no perderse de lejos · nace: en qué parte del alto termina de aparecer (de cerca no se le ve el corte de abajo)

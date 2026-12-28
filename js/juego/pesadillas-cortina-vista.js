@@ -160,7 +160,8 @@ function corPide_(e,a,m,B){
 Object.assign(PES_POSE,{cortina(e,a,m){m.rap=10;m.e_=e;}});
 Object.assign(PES_FORMA,{cortina(a,m,h,c,e){
   const dt=-Math.log(1-Math.min(0.9,c))/10;let B=m.cue;if(!B||m.cueR!==m.R){B=m.cue=arma(e,m,CorCuerpo,1);m.cueR=m.R;}
-  corPide_(e,a,m,B);if(m.gp>(m.gpA||0)+0.1)B.empuja({y:0.5*m.gp,pit:-1.6*m.gp,lado:1.2*(m.gl||0)*m.gp});m.gpA=m.gp;
+  corPide_(e,a,m,B);if(m.golMo){const g=m.golMo,O=B.o,r=Math.PI/180;O.pit-=g.pit*r*1.6;O.rol+=g.rol*r*1.4;O.lado+=g.lado/40;O.ade-=g.lar/40;O.tuerce+=g.tuerce*r;O.cue+=g.cuello*r;O.ladea+=g.cabR*r;}
+  if(m.gp>(m.gpA||0)+0.1)B.empuja({y:0.5*m.gp,pit:-1.6*m.gp,lado:1.2*(m.gl||0)*m.gp});m.gpA=m.gp;
   const mi=pesMiraA(e,e.prov>0?26:7);B.mira=mi?{x:mi.x,y:mi.y+1.5,z:mi.z}:null;if(dt>0){B.x=e.x;B.z=e.z;B.ru=e.g.rotation.y;B.mueve(dt);}
 }});
 Object.assign(PESP,{cortina:{mancha:0.8,largoM:1,raiz:"raiz",pecho:"pecho",zanc:1,apoya:0,sube:0,peso:0,L:[],radio:2,debil:[[1,"luz",[0,0.02,-0.06],0.17],[2,"ca",[0,0.09,-0.06],0.15]],
