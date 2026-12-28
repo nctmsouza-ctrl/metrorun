@@ -37,6 +37,7 @@ function vecEstorbos(){
 function vecAnda(o,dt,E){
   const G=VCAM.g;let p=o.P[0],dx=p[0]-o.x,dz=p[1]-o.z,d=Math.hypot(dx,dz);const ult=o.P.length===1;
   if(!ult&&(d<0.12||d<0.45&&o.P.length>2&&vcamVe(G,[o.x,o.z],o.P[1]))){o.P.shift();return vecAnda(o,dt,E);}
+  if(ult&&d<0.03){o.vel=0;return true;} // ya está: que no siga girando hacia el punto, o nunca termina de darse vuelta y se queda pegado (el luche)
   const falta=d+vcamLargo(p,o.P.slice(1)),tope=VEV_.anda[o.edad]*(VEF_.lento[Math.round(o.e||0)]||1)*(o.en==="luche"?1.15:1);let rx=dx/(d||1),rz=dz/(d||1),frena=1;
   if(!ult)for(const [x,z,id] of E){if(id===o.id)continue;const ex=x-o.x,ez=z-o.z,e=Math.hypot(ex,ez),av=(ex*rx+ez*rz)/(e||1);if(e>VEV_.cede+0.35||av<0.35)continue;
     const l=ex*-rz+ez*rx>0?-1:1,g=l*clamp((VEV_.cede+0.35-e)*2.2,0,1.25);let ok=false; // se abre hacia el otro lado; si ahí no se puede, por este
