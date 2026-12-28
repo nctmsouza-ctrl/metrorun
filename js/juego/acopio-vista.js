@@ -26,7 +26,7 @@ function acopioInstalar(){
   for(let i=0;i<3;i++){const o=new THREE.Mesh(new THREE.RingGeometry(0.86,1,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xbfd0d4,transparent:true,depthWrite:false}));o.position.copy(B).y+=0.004;g.add(o);ACO.ondas.push(o);}
   // un farol colgado del travesaño, con lo que alumbra pintado en la lona y el suelo
   const [fx,fy,fz]=C.farol,f=rubenFarol();f.userData.mancha.visible=false;f.traverse(o=>{o.castShadow=false;});f.position.set(fx,Y+fy,fz);g.add(f);portonAlambre(g,[fx,Y+fy+0.32,fz],[fx,Y+acopioAlto(P,...C.cuelga)-0.01,fz]);
-  for(const [x,z,r,k] of C.suelo)g.add(portonCharco(x,Y+0.2,z,r,k));scene.add(g);
+  for(const [x,z,r,k] of C.suelo)g.add(portonCharco(x,Y+0.2,z,r,k));juntarGrupo(g,[ACO.chorro,ACO.agua,...ACO.ondas],true);scene.add(g);
 }
 function updAcopio(){
   const [x,z]=CONFIG.volver.acopio.boca,ver=ciclo.on&&CIERRE.on&&!st.pm&&Math.hypot(x-st.x,z-st.z)<110;if(ver&&!ACO.g&&ciclo.fuera)acopioInstalar();const g=ACO.g;if(!g)return;g.visible=ver;if(!ver)return;

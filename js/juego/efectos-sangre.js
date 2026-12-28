@@ -11,9 +11,11 @@ const SANGRE=(function(){
   // gotas: hilos finos que se alargan hacia donde van; pegadas a la cámara se achican, si no parecen aceitunas
   const NG=340,G=[],mG=malla(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.28,metalness:0}),NG);let ig=0,vivas=0;
   for(let i=0;i<NG;i++)G.push({t:0,p:[0,0,0],v:[0,0,0],r:0,col:0,piso:0,deja:false,e:1});
+  const TINTE=0.3; // el verde y el azul van bajos en el dibujo y altos en el color: así el brillo sale casi blanco y no rojo
   // reventón: un abanico disparejo que nace del corte y va hacia donde cruza el golpe: hilos torcidos que se cortan en gotas; parejo para todos lados parecía una estrella
   // tres momentos de cada uno: chorro entero, hilos que se cortan y gotas sueltas. Así se deshace en vez de ponerse transparente, que se veía rosado
-  const TXR=[0,1,2].map(k=>[0,1,2].map(e=>{const n=256,c=mkCanvas(n,n),x=c.getContext("2d"),r=aRand(5113+k*77),X0=n*0.22,Y0=n/2,br=[];
+  // en un cuerpo chico va el dibujo de la mitad: los mismos hilos salen el doble de gruesos; achicando el grande se perdían y quedaba una nube oscura
+  const [TXR,TXC]=[256,128].map(n=>[0,1,2].map(k=>[0,1,2].map(e=>{const c=mkCanvas(n,n),x=c.getContext("2d"),r=aRand(5113+k*77),X0=n*0.22,Y0=n/2,br=[];
     // cada gota: orilla oscura, cuerpo y un brillo arriba; de un solo color parecía una calcomanía
     const gota=(px,py,q,a)=>{const w=q*(1.2+r()*1.4),v=95+r()*50|0;x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.ellipse(px,py,w,q,a,0,7);x.fill();if(q>1.6)br.push([px,py-q*0.35,w*0.5,q*0.24,a,q]);};
     for(let i=0;i<11;i++){const a=(r()+r()+r()-1.5)*1.15,L=n*(0.16+0.5*r()*r()),dobla=(r()-0.5)*0.9,w=2+r()*5;
@@ -22,7 +24,20 @@ const SANGRE=(function(){
       for(let j=0;j<6;j++){const u=0.75+r()*0.65,A=a+dobla*u+(r()-0.5)*0.25;gota(X0+Math.cos(A)*L*u,Y0+Math.sin(A)*L*u,0.8+r()*r()*4,A);}}
     if(!e)for(let i=0;i<7;i++)gota(X0+r()*n*0.06,Y0+(r()-0.5)*n*0.1,3+r()*6,r()*6);
     for(const [px,py,w,q,a] of br)if(r()<0.6){x.globalAlpha=0.35+0.65*r();x.fillStyle="#fff";x.beginPath();x.ellipse(px,py,w,Math.max(0.6,q),a,0,7);x.fill();}
-    x.globalAlpha=1;return new THREE.CanvasTexture(c);}));
+    x.globalAlpha=1;return moja(x.getImageData(0,0,n,n).data,n);})));
+  // del dibujo saca un grosor y lo pinta como líquido a contraluz: hondo oscuro, delgado más vivo y un filo de brillo arriba. Va sin lienzo a la tarjeta, con el rojo también donde no se ve nada:
+  // el lienzo deja negro lo transparente y, de lejos, ese negro se mezclaba en la orilla y la sangre parecía hollín
+  function moja(A,n){
+    // lo vacío, que es casi todo, se salta entero; de borde a borde el dibujo no llega a la orilla
+    const N=n*n,H=new Float32Array(N),B=new Float32Array(N),D=new Uint8Array(N*4),liso=255*0.4*TINTE;
+    for(let i=0;i<N;i++){const a=A[i*4+3];if(a)H[i]=a/255*(0.25+0.75*A[i*4]/255);D[i*4]=255*0.4;D[i*4+1]=D[i*4+2]=liso;}
+    for(let i=2;i<N-2;i++)B[i]=(H[i-2]+H[i-1]+H[i]+H[i+1]+H[i+2])/5;
+    for(let i=2*n;i<N-2*n;i++)H[i]=(B[i-2*n]+B[i-n]+B[i]+B[i+n]+B[i+2*n])/5;
+    for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){const p=j*n+i,t=H[p];if(!t)continue;
+      const x=(H[p-1]-H[p+1])*3.2,y=(H[p+n]-H[p-n])*3.2,l=Math.sqrt(x*x+y*y+1),luz=Math.max(0,(-0.35*x+0.75*y+0.56)/l),b=(-0.25*x+0.62*y+0.74)/l,br=b>0.85&&t>0.17?b**45*Math.min(1,t*3-0.5):0,v=(0.14+0.72*luz*luz)*(0.8+0.6*t),o=((n-1-j)*n+i)*4;
+      D[o]=255*Math.min(1,v+br*0.55);D[o+1]=255*Math.min(1,v*TINTE+br*0.8);D[o+2]=255*Math.min(1,v*TINTE+br*0.6);D[o+3]=A[p*4+3];}
+    const T=new THREE.DataTexture(D,n,n);T.magFilter=THREE.LinearFilter;T.minFilter=THREE.LinearMipmapLinearFilter;T.generateMipmaps=true;T.needsUpdate=true;return T;
+  }
   // rocío: nube corta en el punto del impacto
   const R=[];for(let i=0;i<24;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TX_HUMO,color:S.color,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);R.push({s,t:0,d:1,v:[0,0,0],k:1});}let ir=0;
   // de una altura (sobre 0 hay sangre) saca el color y el relieve: el borde se redondea y en lo delgado se ve más rojo. ola: ondas suaves en lo hondo; fina: cuánto tapa el suelo lo delgado
@@ -80,15 +95,15 @@ const SANGRE=(function(){
     // el reventón: una nube sale hacia quien disparó, donde se ve, y las demás siguen la bala
     const mx=camera.matrixWorld.elements,de=d[0]*mx[0]+d[2]*mx[2],cruza=Math.abs(de)>0.45,giro=cruza?Math.atan2(0.25,de):Math.random()*6.283,cx=camera.position.x-x,cz=camera.position.z-z,cl=Math.hypot(cx,cz)||1; // hacia dónde va el golpe visto en la pantalla · cruza: pasó de lado (un fierro), y la sangre se va con él
     const roc=col===S.color?S.rocio[0]:col===S.oscura?S.rocio[1]:col,nr=k>1.3?6:4;
-    for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%3===1?1:-1,ab=h<0?al(0.55,1.15):1,q=h<0?(an?an.q||0.05:0.16):-0.1*i;r.s.material.color.setHex(roc);if(h<0)r.s.material.color.multiplyScalar(1.7);r.tx=h<0?TXR[Math.random()*3|0]:null;r.s.material.map=r.tx?r.tx[0]:TX_HUMO;r.o=h<0?1:cruza?0.12:0.2;r.roto=h>=0;r.col=roc;r.p0=p0;r.an=r.tx&&an||null;if(r.an)r.u=(r.u||new THREE.Vector3()).copy(an.r).applyMatrix4(an.b.matrixWorld);r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-0.5,0.5):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-0.03,0.03)*k,y+al(-0.03,0.05)*k,z+cz/cl*q+al(-0.03,0.03)*k);
-      r.t=r.d=h<0?al(0.26,0.38):al(0.1,0.16);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?cruza?2:1.35:0.8)*esc*ab;{const s=cruza&&h<0?1:h;const f=h<0&&!cruza?(an?0.12:0.4):1;const la=h<0?al(-0.9,0.9):0;r.v=[d[0]*al(0.5,1.6)*s*f-d[2]*la,al(-0.2,0.9),d[2]*al(0.5,1.6)*s*f+d[0]*la];};r.s.visible=true;}
+    for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%3===1?1:-1,ab=h<0?al(0.55,1.15):1,q=h<0?(an?an.q||0.05:0.16):-0.1*i;r.s.material.color.setHex(roc);if(h<0){const c=r.s.material.color.multiplyScalar(S.vivo);c.g/=TINTE;c.b/=TINTE;}r.tx=h<0?(esc>1.3?TXR:TXC)[Math.random()*3|0]:null;r.s.material.map=r.tx?r.tx[0]:TX_HUMO;r.o=h<0?1:cruza?0.12:0.2;r.roto=h>=0;r.col=roc;r.p0=p0;r.an=r.tx&&an||null;if(r.an)r.u=(r.u||new THREE.Vector3()).copy(an.r).applyMatrix4(an.b.matrixWorld);r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-0.5,0.5):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-0.03,0.03)*k,y+al(-0.03,0.05)*k,z+cz/cl*q+al(-0.03,0.03)*k);
+      r.t=r.d=h<0?al(...S.vive):al(0.1,0.16);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?cruza?2:1.35:0.8)*(h<0&&esc<=1.3?S.chico*esc:esc)*ab;{const s=cruza&&h<0?1:h;const f=h<0&&!cruza?(an?0.12:0.4):1;const la=h<0?al(-0.9,0.9):0;r.v=[d[0]*al(0.5,1.6)*s*f-d[2]*la,al(-0.2,0.9),d[2]*al(0.5,1.6)*s*f+d[0]*la];};r.s.visible=true;}
     muro(x+d[0]*0.3,y,z+d[2]*0.3,d,col,Math.min(1.5,k));
     if(k>=S.reguero.desde&&performance.now()-tAb>250&&p0>-50&&y-p0<3.2&&Math.hypot(d[0],d[2])>0.3){const L=S.reguero.largo*(0.7+0.3*Math.min(3,k))*Math.min(1.8,esc)*al(0.85,1.15),h=Math.hypot(d[0],d[2]),a=Math.atan2(-d[2],d[0])+al(-0.15,0.15),X=x+d[0]/h*L*0.45,Z=z+d[2]/h*L*0.45,q=piso(X,Z,p0+0.3);if(q>-50){tAb=performance.now();mancha(X,q,Z,0,1,0,L,col,0.45,a);}} // en el suelo queda el abanico, hacia donde cruzó el golpe; uno por golpe, que dos cruzados forman una V
   }
   // el dibujo del chorro se corta en gotas de verdad, que siguen de largo y caen: antes se quedaba transparentando en el aire
   function rompe(r){
     r.roto=true;const m=camera.matrixWorld.elements,L=r.s.scale.x,o=r.s.position;
-    for(let i=0;i<S.trozos;i++){const g=G[ig++%NG],A=r.s.material.rotation+al(-0.55,0.55),u=al(0.05,0.65)*L,c=Math.cos(A),n=Math.sin(A),f=al(0.3,1.7);g.t=1.4;g.r=(0.004+0.012*Math.random()**2)*(0.6+r.k*0.7);g.col=S.oscura;g.deja=i===0;g.piso=r.p0;g.e=al(0.15,0.75);
+    for(let i=0;i<S.trozos;i++){const g=G[ig++%NG],A=r.s.material.rotation+al(-0.55,0.55),u=al(0.05,0.65)*L,c=Math.cos(A),n=Math.sin(A),f=al(0.3,1.7);g.t=1.4;g.r=(0.005+0.016*Math.random()**2)*(0.6+Math.min(r.k,0.8)*0.7);g.col=S.oscura;g.deja=i===0;g.piso=r.p0;g.e=al(0.15,0.75);
       for(let a=0;a<3;a++){const d=m[a]*c+m[4+a]*n;g.p[a]=o.getComponent(a)+d*u;g.v[a]=r.v[a]*0.5+d*f;}
       mG.setColorAt((ig-1)%NG,_c.setHex(r.col).multiplyScalar(0.62));}
     mG.instanceColor.needsUpdate=true;vivas=1;
@@ -109,7 +124,7 @@ const SANGRE=(function(){
   function marca(){mT=S.marca;mk.style.opacity=1;if(typeof _noiseBurst==="function"){_noiseBurst(0.05,2600,"bandpass",2.4,0.07,900);tone(1480,620,0.07,"triangle",0.05);}}
   function upd(dt){
     if(mT>0){mT-=dt;mk.style.opacity=clamp(mT/(S.marca*0.6),0,1);mk.style.setProperty("--a",(0.45+0.55*clamp(1-(S.marca-mT)/0.07,0,1)).toFixed(2)+"em");}
-    for(const r of R)if(r.t>0){r.t-=dt;const f=1-r.t/r.d;if(r.t<=0){r.s.visible=false;continue;}if(r.tx){r.s.material.map=r.tx[f<0.3?0:f<S.rompe?1:2];r.v[1]-=7*dt;if(!r.roto&&f>=S.rompe)rompe(r);}if(r.an){_n.copy(r.an.r).applyMatrix4(r.an.b.matrixWorld);r.s.position.add(_n).sub(r.u);r.u.copy(_n);}for(let a=0;a<3;a++)r.s.position.setComponent(a,r.s.position.getComponent(a)+r.v[a]*dt);r.s.scale.setScalar(r.k*(0.5+1.1*(1-(1-f)*(1-f))));r.s.material.opacity=r.o*(r.tx?clamp(1-(f-S.rompe)/0.2,0,1):1-f*f);}
+    for(const r of R)if(r.t>0){r.t-=dt;const f=1-r.t/r.d;if(r.t<=0){r.s.visible=false;continue;}const va=!r.tx?1:S.pegado[f<S.rompe?0:1];if(r.tx){r.s.material.map=r.tx[f<0.3?0:f<S.rompe?1:2];r.v[1]-=7*dt*va;if(!r.roto&&f>=S.rompe)rompe(r);}if(r.an){_n.copy(r.an.r).applyMatrix4(r.an.b.matrixWorld);r.s.position.add(_n).sub(r.u);r.u.copy(_n);}for(let a=0;a<3;a++)r.s.position.setComponent(a,r.s.position.getComponent(a)+r.v[a]*dt*va); /* mientras es un chorro entero no se separa de la herida: crece desde ella; antes el abanico completo salía volando */r.s.scale.setScalar(r.k*(0.5+1.1*(1-(1-f)*(1-f))));r.s.material.opacity=r.o*(r.tx?clamp(1-(f-S.rompe)/0.2,0,1):1-f*f);}
     if(vivas){vivas=0;for(let i=0;i<NG;i++){const g=G[i];if(!(g.t>0))continue;g.t-=dt;g.v[1]-=9.8*dt;for(let a=0;a<3;a++)g.p[a]+=g.v[a]*dt;
         if(g.p[1]<=g.piso+0.01){if(g.deja){const y=piso(g.p[0],g.p[2],g.piso+0.3);if(y>-50)mancha(g.p[0],y,g.p[2],0,1,0,al(...S.gota),g.col);}g.t=0;}
         if(g.t<=0){mG.setMatrixAt(i,_0);continue;}

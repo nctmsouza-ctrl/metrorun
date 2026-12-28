@@ -54,7 +54,8 @@ const CONFIG = {
   },
 
   deltoides: { // el hombro de la manga (personajes-deltoides.js). Solo dibujo
-    gira: { atleta: 0.6 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. La que no está queda con la manga de siempre (en las anchas la inflaba)
+    gira: { atleta: 0.6, ingeniero: 0.6, grafitera: 0.6, cantante: 0.6 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. La médica y el veterinario quedan con la manga de siempre: girando a medias se les hacía una bola
+    placas: ["atleta", "cantante"], // en cuáles las hombreras duras también giran a medias; en las otras las láminas se separaban
     tuerce: 0.15,        // cuánto lo acompaña cuando el brazo gira sobre sí mismo (al cruzarlo por delante)
     pieza: -0.15,        // m respecto de la articulación: una pieza suelta que no baja de aquí (una lámina de la hombrera) gira entera, sin torcerse
     alto: [-0.12, 0.02],  // m respecto de la articulación: desde dónde empieza a ser hombro y desde dónde lo es entero
@@ -1313,7 +1314,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     color: 0x6d0d10, oscura: 0x3a0a0c, // personas · infectados y jefes
     gotas: 9, cabeza: 2.2, // gotas por balazo, y cuánto más en la cabeza
     rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
-    rompe: 0.55, trozos: 12, // a qué parte de su vida (0 a 1) el chorro se corta en gotas que caen, y cuántas por cada uno
+    pegado: [0.12, 0.45], // parte de su velocidad que lleva el chorro antes y después de cortarse en gotas: con 1, se despega entero de la herida
+    vive: [0.32, 0.46], vivo: 1.7, chico: 1, // s que dura cada chorro, cuánto más claro va que el rocío, y cuánto más grande sale en las criaturas de porte humano
+    rompe: 0.55, trozos: 18, // a qué parte de su vida (0 a 1) el chorro se corta en gotas que caen, y cuántas por cada uno
     fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
     jefe: 2.2,        // cuánto más grande sale en los jefes y las grandes
     gota: [0.07, 0.3], piso: 0.7, // m de cada gota que cae al suelo, y cuánto más oscura se ve ahí
@@ -1461,7 +1464,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     cae: { todo: 0.12, punto: 0.75, ancho: 0.26, sube: -0.5 }, // el muerto: cuánto del golpe se lleva el cuerpo entero, cuánto más el lugar donde le pegaron y qué parte del alto abarca · m/s hacia arriba (negativo: se desploma, que si no quedaba flotando)
     jefeCede: { fuerza: 1.3, cansa: 0.6, olvida: 1.6, enAtaque: 0.45, hunde: 0.25, cuerpo: 0.5, tope: 0.12, parte: 1.3, giro: 0.24, pesa: { ahogado: 0.55 }, frente: { fuerza: 0.45, cuerpo: 0.1, ladea: 1.6, gira: 1.3, pesa: { ahogado: 2.6, tendido: 2.8 } },
       vence: { fierro: 1.5, pierna: { ariete: { baja: 0.045, corre: 0.11, ladea: 0.09, pecho: -0.06, dobla: 0.1, gira: 0.2 }, sudario: { baja: 0.05, corre: 0.1, ladea: 0.08, pecho: -0.05, dobla: 0.1, gira: 0.18 } }, fuerte: 1.8, leve: 0.9, poco: 0.5, pocoFierro: 1, cae: 0.09, dura: 0.38, vuelve: 0.75, espera: 3, tendido: { baja: 0.24, corre: 0.1, ladea: 0.09, clava: 0.1, hombro: 0.16, gira: 0.12, cabeza: 0.1, abre: 0.15 }, ahogado: { baja: 0.2, corre: 0.06, ladea: 0.13, gira: 0.16, cabeza: 0.05 } } }, // vence: a los dos que andan parados (Ariete y Sudario) se les dobla la pierna, solo con fierro (cuánto más pesa el fierro; cuánto bajan, se corren, se ladean, ladean el pecho, lo doblan y lo giran); los dos que se apoyan en los brazos ceden con un tiro fuerte o con harto daño seguido, solo si no atacan: desde qué fuerza entero, desde cuál un poco y cuánto es ese poco (con un tiro y con un fierro) · s que caen, quedan abajo y se demoran en volver · s mínimos entre uno y otro · cuánto bajan, se corren, se ladean, giran y tiran la cabeza (Tendido: clava el pecho hacia adelante, ladea el hombro y abre la mano que iba en el aire). // cómo acusan los jefes: fuerza del remezón · cuánto menos se mueven con cada golpe seguido, y cuánto se les olvida por s · qué parte queda mientras atacan · cuánto se hunden · cuánto se va el cuerpo entero y hasta dónde (rad) · parte y giro: lo mismo para el hueso golpeado · pesa: el que por su cuerpo ancho se tiene que mover menos · frente: lo que se ve desde donde se dispara (cuánto en total, del cuerpo entero, y cuánto se ladea y gira la parte golpeada; pesa: los que, apoyados en los brazos, lo muestran menos)
-    mana: { dura: 0.9, tope: 4 }, // s que sigue botando sangre la herida de un jefe por cada golpe, y lo más que junta
+    mana: { dura: 0.9, tope: 4, desde: 0.6, pes: 0.6 }, // s que sigue botando sangre la herida de un jefe por cada golpe, y lo más que junta
     jefe: 0.04,       // parte de la vida del jefe, seguida, para que se le vaya el cuerpo y suelte pedazos
     corta: 45,        // daño del golpe mortal desde el que se suelta la parte que lo recibió
     cabeza: 40,       // lo mismo, en la cabeza
@@ -1493,6 +1496,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     grande: { horapunta: 0.3, camilla: 0.3, abrazo: 0.85, tabique: 0.8 }, // cuánto del golpe acusa cada grande. Antes todas 0.3, pensado para La Hora Punta (13 m): El Abrazo y El Tabique son del porte de uno y no se movían
     duro: 0.8, // m: si detrás de una baranda o una manguera hay carne así de cerca, el golpe entra en la carne; si no, chispas y nada de sangre
     sale: { horapunta: 0.4 }, // m hacia quien pega desde donde salta la sangre: con menos, sus raíces la tapaban
+    raices: { dura: 1.2, entra: 0.06, vuelve: 2.6, radio: 4, gira: 0.24, tirita: 0.1, recoge: 0.1, empuja: 0.38, tiembla: 0.1 }, // La Hora Punta: s, m a la redonda, rad que se recogen y tiritan, cuánto se achican, y m que la falda se corre y tiembla
     catre: { dura: 1.6, entra: 0.07, vuelve: 3, tarde: 0.09, otros: 0.45, todos: 0.85, arquea: 0.34, cabeza: 0.6, tirita: 0.09, cuelga: 11 }, // los tres de La Camilla: s, y rad que se arquean, se les va la cabeza y tiritan · todos: si el golpe dio en el colchón, lo acusan los tres · cuelga: qué tan rápido se menean las bolsas
     motor: { // las cinco de City Point (golpes-motor.js) · fierro: lo mínimo que empuja un fierro · dura y vuelve: s doblada y s que tarda en enderezarse · pose: grados, y en largo 40 = 1 m
       fierro: 1.1, tope: 1.8, enAtaque: 0.35, entra: 0.03, dura: 0.2, bala: 0.5, vuelve: 0.6, cabezaTarde: 0.05, pesa: { tabique: 0.85, cortina: 1.3 }, cabeza: { ovillo: 0.4, pliegue: 0.6, tabique: 0.6 }, hunde: { tabique: -0.6 }, // cabeza y hunde: qué parte de esa pose le toca a cada una
