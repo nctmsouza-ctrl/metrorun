@@ -350,9 +350,9 @@ _caja apoyada en y, de w × h × f, con su centro en (t, d) y volcada "rol" radi
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
 `PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:89` `pjAviso:126` `pjOvalo:128` `pjEsquina:133` `pjCuerpoVidrio:158` `pjTorre:164` `pjClima:181` `pjLosa:183` `pjPoligono:186` `pjPisoOchavo:187` `pjTechos:188` `PJ_SIN_ARBOL:215` `pjVereda:216` `pjLejos:221`
 
-## js/mundo/maipu-oriente-base.js — 12 KB, 102 líneas
+## js/mundo/maipu-oriente-base.js — 12 KB, 108 líneas
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
-`OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:35` `orMuro:37` `orRelleno:44` `orArcos:47` `orVentana:52` `orTecho:61` `orLosa:68` `orEn:70` `orTramo:73` `orBaranda:78` `orEscombro:82` `orPapeles:90` `OR_PLANTAS:92` `orEdificio:93` `mrOriente:101`
+`OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:35` `orMuro:37` `orRelleno:44` `orArcos:47` `orVentana:52` `orTecho:61` `orLosa:68` `orEn:70` `orTramo:73` `orBaranda:78` `orEscombro:82` `orPapeles:90` `orHoja:92` `OR_PLANTAS:98` `orEdificio:99` `mrOriente:107`
 
 ## js/mundo/maipu-smapa.js — 11 KB, 98 líneas
 _vanos de los pisos altos: cada 6,3 m, cinco paños entre machones_
@@ -550,7 +550,7 @@ _edificio verde angosto de tres pisos_
 _terraza de la pirámide, en tierra apisonada con parches, y la explanada de pastelones con franjas oscuras_
 `MMC:9` `mmH:11` `monumentoConstruir:14` `MM_SEND:15` `mmSuelo:17` `mmMuros:28` `mmPiramide:43` `mmMuebles:65` `mmVerde:79`
 
-## js/mundo/maipu-chacabuco.js — 10 KB, 52 líneas
+## js/mundo/maipu-chacabuco.js — 9 KB, 52 líneas
 _edificio por su frente sur: de x0 a x1, fachada en zf, fondo L_
 `cjToldos:8` `chacabucoConstruir:9` `giRayadoO:36` `cjCalle:38`
 
@@ -608,9 +608,9 @@ _antes de armar: hasta dónde llegaba cada lote. Después se le pasa a fondoPint
 _casi rectangular por un lado y mordida por otro; el canto cae a plomo, con dientes, sin bisel parejo_
 `gasMalla:7` `gasCascote:17` `gasCascajo:26` `gasToldo:31` `gasLona:43` `gasQuiosco:55` `gasMoho:75` `GAS_POSTE:79` `gasPoste:80`
 
-## js/mundo/carpas-feria.js — 5 KB, 41 líneas
-_paño triangular A-B-cima, con la tela colgando entre los fierros, arrugas que bajan de la punta y mugre donde _
-`fePano:6` `feFaldon:15` `feMeson:21` `feCarpa:30` `feCosas:40`
+## js/mundo/carpas-feria.js — 7 KB, 59 líneas
+_mugre de la lona, de 0 a 1: chorreras que bajan de la punta, y barro y verdín donde se junta el agua, cerca de_
+`fePano:9` `feFaldon:18` `feMeson:24` `feCarpa:33` `feCuadro:43` `feSombrilla:49` `feCosas:58`
 
 ## js/mundo/pie-muros.js — 4 KB, 37 líneas
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
@@ -755,9 +755,9 @@ _la imagen es gris medio y el color del material la oscurece. Sin nada de aspere
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
 `VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:47` `VR_GL_TIE:50` `VR_GL_SOL:54` `VR_GL_ASF:69` `VR_GL_PLA:88` `vrMateriales:95` `vrCorta:128` `vrBorde:131` `vrAdentro:134` `vrPerfil:136` `VR_Y:138` `vrSolera:139` `vrBandejones:143` `vrBarrios:151` `BAL:157` `vrSector:169` `vrParche:181` `vrDesgaste:186` `vrSumideros:202` `veredasAcabado:208`
 
-## js/mundo/veredas-radier.js — 4 KB, 41 líneas
+## js/mundo/veredas-radier.js — 5 KB, 42 líneas
 _escobillado y arena, solo de cerca_
-`RAD:5` `RAD_GL:6` `radMaterial:23` `radPano:28`
+`RAD:5` `RAD_GL:6` `radMaterial:24` `radPano:29`
 
 ## js/mundo/maipu-pajaritos-mision.js — 6 KB, 61 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
