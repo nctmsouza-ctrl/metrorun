@@ -67,8 +67,9 @@ function drawMM(){const c=mmc,cx=70,cz=70;
   }
   c.lineWidth=1;c.globalAlpha=1;
   const me=MAIPU_MAP.metroEntrance();mapaPm(c,X(me.x),Z(me.z));
+  const ciega=nocheCiega();
   for(const e of enemies){
-    if(Math.abs(e.x-st.x)>64||Math.abs(e.z-st.z)>64)continue;
+    if(Math.abs(e.x-st.x)>64||Math.abs(e.z-st.z)>64||ciega&&!comEnPaz(e))continue;
     if(e.isBoss){
       c.fillStyle=MAPA.papel;c.fillRect(X(e.x)-3,Z(e.z)-3,6,6);
       c.fillStyle=MAPA.oxido;c.fillRect(X(e.x)-1.8,Z(e.z)-1.8,3.6,3.6);
