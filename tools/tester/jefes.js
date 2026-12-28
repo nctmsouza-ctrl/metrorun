@@ -3,7 +3,7 @@
 // No juega: los jugadores giran alrededor y no mueren. Mide solo el lado del daño, con pulso de persona: dispara PARTE del tiempo (el resto esquiva), acierta ACIERTA y busca el punto débil BUSCA de las veces que se ve.
 "use strict";
 const { cargarMundo } = require("../../sim/cargar-mundo"), { evaluar } = cargarMundo();
-const NIVEL = +process.env.NIVEL || 5, lista = (i, d) => (process.argv[i] || d).split(","), JEFE = lista(2, "ariete,ahogado,tendido,sudario,horapunta"), ARMA = lista(3, "bombeo,cerrojo,fusil,subfusil,ballesta,revolver,pistol,machete"), V = +process.argv[4] || 3;
+const NIVEL = +process.env.NIVEL || 5, lista = (i, d) => (process.argv[i] || d).split(","), JEFE = lista(2, "ariete,ahogado,tendido,sudario,horapunta"), ARMA = lista(3, "bombeo,cerrojo,fusil,subfusil,ballesta,revolver,pistol,machete,tubo,hacha"), V = +process.argv[4] || 3;
 evaluar(`var NIVEL = ${NIVEL};
   var J = players[0], E, PARTE = 0.6, ACIERTA = 0.8, BUSCA = 0.4, _s = 7, azar = () => (_s = _s * 16807 % 2147483647) / 2147483647;
   var va = (x, z, y = 0, j = J) => Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0, onGround: true });
@@ -30,7 +30,8 @@ evaluar(`var NIVEL = ${NIVEL};
         const z = DEBIL[k](j); if (z && !(k === "tendido" && z === 1 && tenCarga(E.ten) < 0.3)) ve = 1;
         if ((r.go -= 0.05) <= 0) { r.go = 1.5; r.si = azar() < PARTE; } r.cd -= 0.05; if (!r.si || agarra || r.cd > 1e-9) return;
         r.tiros++; r.cd += a.cad; if (--r.q <= 0) { r.cd += a.modo === "uno" ? a.recarga * a.cap : a.recarga; r.q = a.cap || 1e9; }
-        if (azar() < ACIERTA && enemies.includes(E)) hitEnemy(E, dmgMul() * (a.contraJefe || 1) * a.dano * (a.perdigones || 1) * (a.perdigones ? 0.85 : 1), 0, 1, 1, 0, j, azar() < BUSCA && z ? z : CUERPO_Z[k] || 0); });
+        const fi = !a.mun, zz = fi && k !== "ariete" ? 0 : azar() < BUSCA && z ? z : CUERPO_Z[k] || 0, serie = fi ? a.serie.reduce((s, q) => s + CONFIG.pelea.golpes[q].dano / CONFIG.pelea.golpes[q].cad, 0) / a.serie.length : 1; jefFi.si = fi; // con un fierro no se alcanza el punto débil (salvo al Ariete por la espalda) 
+        if (azar() < ACIERTA && enemies.includes(E)) hitEnemy(E, dmgMul() * serie * (a.contraJefe || 1) * a.dano * (a.perdigones || 1) * (a.perdigones ? 0.85 : 1), 0, 1, 1, 0, j, zz); jefFi.si = false; if (fi && ["chispazo", "aturdido", "duele"].includes(E.ten?.acc || E.aho?.acc || E.sud?.acc)) R.cae = (R.cae || 0) + 1; });
       ab += ve * 0.05; if (E.hp <= max * 0.01) break; }
     return { t, tiros: R[0].tiros, ab: ab / t, F, max, hp: E.hp / max }; };`);
 const f = (n, k = 13) => String(n).padStart(k), media = L => L.reduce((a, b) => a + b, 0) / L.length;

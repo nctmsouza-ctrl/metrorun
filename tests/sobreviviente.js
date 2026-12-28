@@ -41,11 +41,11 @@ const hasta = async (n, f, t = 20000) => { paso = n; const fin = Date.now() + t;
     const sin = await A.evaluate(() => ({ armas: Object.keys(ARMAS).filter(k => backpack.quantity(k)).sort().join(), iconos: $('sks').style.display, hab: [1, 2, 3].map(i => trySkill(i)).some(Boolean), lvl: prog.lvl }));
     prueba('sinOficio', sin.armas === 'pistol,tubo' && sin.iconos === 'none' && !sin.hab && sin.lvl === 1, sin); await wait(500); await foto(A, 'calle');
 
-    // ---- desde la calle el servidor no lo acepta; con Rubén, sí
+    // ---- desde la calle el servidor no lo acepta; en el vestidor, sí
     await A.evaluate(() => red.ws.send(JSON.stringify({ t: 'c', c: [], o: 'cantante' }))); await wait(400); const calle = ja.vocacion;
-    const C = await A.evaluate(() => [CONFIG.ruben.x - 0.6, CONFIG.ruben.y + 0.3, CONFIG.ruben.z + 0.9]);
+    const C = await A.evaluate(() => [60.9, -6.8, -89.2]);
     ja.cola.length = 0; Object.assign(ja.st, { x: C[0], y: C[1], z: C[2], vx: 0, vy: 0, vz: 0, pm: true });
-    await hasta('punto de Rubén', () => A.evaluate(() => escenas.current === 'metro-pm01' && /ELEGIR VOCACIÓN/.test(useCur?.txt || ''))); await hasta('Rubén llama', () => A.evaluate(() => ['oficio_ven', 'oficio_aqui'].some(k => RUBEN_RADIO.dichas.has(k))));
+    await hasta('el vestidor', () => A.evaluate(() => escenas.current === 'metro-pm01' && /BUSCAR TU TRAJE/.test(useCur?.txt || ''))); await hasta('Rubén llama', () => A.evaluate(() => RUBEN_RADIO.dichas.has('oficio_aqui')), 90000);
     await A.keyboard.press('KeyE'); await hasta('ventana', () => A.evaluate(() => OFICIO.abierto));
     await A.click('#oficio label:has([value=grafitera])'); await wait(1500); await foto(A, 'oficio');
     const cabe = []; for (const [w, h] of [[2560, 1440], [800, 450]]) { await A.setViewportSize({ width: w, height: h }); await wait(200); cabe.push(await A.evaluate(() => { const r = document.querySelector('#oficio section'); return r.scrollHeight <= r.clientHeight + 1 && r.scrollWidth <= r.clientWidth + 1; })); } await A.setViewportSize({ width: 1280, height: 720 });
@@ -54,7 +54,7 @@ const hasta = async (n, f, t = 20000) => { paso = n; const fin = Date.now() + t;
     await A.evaluate(() => { backpack.add('medkit', 3); }); await A.keyboard.press('KeyE'); await hasta('ventana otra vez', () => A.evaluate(() => OFICIO.abierto)); await A.click('#oficio label:has([value=grafitera])'); await A.click('#oficio [type=submit]');
     await hasta('traje puesto', () => A.evaluate(() => prog.voc === 'grafitera' && CUERPO.voc === 'grafitera' && CUERPO.traje === 1 && !$('oficioVelo').className)); await hasta('B lo ve', () => B.evaluate(() => { const o = [...otros.values()][0]; return o.vocacion === 'grafitera' && o.K.voc === 'grafitera' && o.K.traje === 1; }));
     const con = await A.evaluate(() => ({ armas: armasMias().every(k => backpack.quantity(k)), kit: backpack.quantity('medkit'), iconos: $('sks').style.display, nombre: prog.nombre, ruben: useCur?.txt || '' }));
-    prueba('conOficio', con.armas && con.kit === 5 && con.iconos === '' && con.nombre === 'bTatiana Ñ' && !/VOCACIÓN/.test(con.ruben) && ja.vocacion === 'grafitera' && ja.prog.voc === 'grafitera', con); await wait(900); await foto(A, 'traje');
+    prueba('conOficio', con.armas && con.kit === 5 && con.iconos === '' && con.nombre === 'bTatiana Ñ' && !/BUSCAR/.test(con.ruben) && ja.vocacion === 'grafitera' && ja.prog.voc === 'grafitera', con); await wait(900); await foto(A, 'traje');
 // en el vestidor se cambia de traje: el servidor lo acepta solo en el refugio, cada traje lleva su nivel, y el otro ve el cuerpo elegido
     const pide = (p, o) => p.evaluate(o => red.ws.send(JSON.stringify({ t: 'c', c: [], o })), o); await A.evaluate(() => { prog.sexo = 'm'; }); await Promise.all([pide(A, 'medica'), pide(B, 'medica')]);
     await hasta('se cambió', () => A.evaluate(() => prog.voc === 'medica' && CUERPO.voc === 'medica' && CUERPO.traje === 1001 && !$('oficioVelo').className)); await hasta('B ve al médico', () => B.evaluate(() => { const o = [...otros.values()][0]; return o.vocacion === 'medica' && o.K.voc === 'medica' && o.K.traje === 1001; }));

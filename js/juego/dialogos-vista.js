@@ -97,6 +97,7 @@ function dlgEntrada(inp,dt){
   let gp=null;try{gp=gpId!==null&&[...navigator.getGamepads()].find(p=>p&&p.index===gpId);}catch(e){/* sin mando */}
   const b=gp?gp.buttons.map(x=>x.pressed):[],va=(dlgMia()||dlgVotando())&&dlgPuedo();
   if(va){DLG_CRUZ.forEach((n,k)=>{if(b[n]&&!DLGV.prev[n])dlgAprieta(k,true);else if(!b[n]&&DLGV.prev[n])dlgSuelta(k);});if(gp){inp.usePressed=inp.usePressed&&!b[12];if(b[14])inp.s3=false;if(b[15])inp.cambia=false;}}
+  else if(gp&&chaOp()&&dlgPuedo()){DLG_CRUZ.forEach((n,k)=>{if(b[n]&&!DLGV.prev[n]){DLGV.mando=true;chaContesta(k);}});inp.usePressed=inp.usePressed&&!b[12];if(b[14])inp.s3=false;}
   DLGV.prev=b;
   const m=DLGV.man;if(!m)return;
   if(!va){DLGV.man=null;return;}

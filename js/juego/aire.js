@@ -40,7 +40,7 @@ function aireEntorno(x,y,z,base=false){
   return {
     base,limpio:!base&&(habLimpio(x,y,z)||pzLimpio(x,y,z)||torreAire(x,y,z)||comAire(x,z)),llena:!base&&torreAire(x,y,z), // llena: la torre médica con luz rellena el filtro como PM-01
     zona:MAIPU_MAP.filterDrainAt(x,z)*(base?1:arieteAire(x,y,z)*sudarioAire(x,y,z)*jefxAire(x,y,z)),dist:enTunel(x,z)?Math.max(0,conZ(0)-z):Math.hypot(x-e.x,z-e.z),y, // en el túnel se vuelve por el andén
-    interior:!!r,templo:!!r&&(r.landmarkId==="templo-votivo"||r.kind==="temple")
+    interior:!!r,tunel:enTunel(x,z),templo:!!r&&(r.landmarkId==="templo-votivo"||r.kind==="temple")
   };
 }
 // segundos de filtro que se van por segundo real
@@ -50,7 +50,7 @@ function aireGasto(s,e){
   const lejos=Math.min(AIRE_.distanciaTope,1+AIRE_.distanciaPor100m*Math.max(0,e.dist-AIRE_.radioLimpio)/100);
   const esfuerzo=s.sprinting?E.sprint:hv<0.5?E.quieto:E.trote;
   const altura=e.y>H.techoDesde?H.techo:e.y<H.calle?H.bajoCalle:1;
-  const refugio=e.templo?AIRE_.templo:e.interior?AIRE_.interior:1;
+  const refugio=e.templo?AIRE_.templo:e.tunel?AIRE_.tunel:e.interior?AIRE_.interior:1;
   return e.zona*lejos*esfuerzo*altura*refugio*efectoPeso(s.peso).aire*(s.inf>1?CONFIG.infeccion.aire:1)*(s.descanso||1)*(s.filtro||1); // descanso: durmió en PM-01 (zonas-uso.js) · filtro: nivel de la enfermería
 }
 // aire que cuesta volver caminando al portón desde donde está

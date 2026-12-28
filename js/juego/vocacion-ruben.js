@@ -1,12 +1,12 @@
-/* Metrorunners · js/juego/vocacion-ruben.js — la ventana de los trajes. Con Rubén, quien todavía no tiene vocación (sobrevivientes.js) elige la primera; en el vestidor de PM-01
-   (vestidor.js) cualquiera se cambia al traje que haga falta, para mujer o para hombre. Cada traje sube de nivel aparte (trajes-progreso.js).
+/* Metrorunners · js/juego/vocacion-ruben.js — la ventana de los trajes. Se abre en el vestidor de PM-01 (vestidor.js): quien todavía no tiene vocación (sobrevivientes.js)
+   elige ahí la primera, y después cualquiera se cambia al traje que haga falta, para mujer o para hombre. Cada traje sube de nivel aparte (trajes-progreso.js).
    En red lo decide el servidor (sim/partidas.js) y el cambio llega con la lista de jugadores.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const OFICIO=(()=>{
   const el=document.createElement("form"),velo=document.createElement("div");
   el.id="oficio";el.className="hoja";el.hidden=true;el.setAttribute("aria-labelledby","oficioTitulo");velo.id="oficioVelo";
-  el.innerHTML='<section><header><div><h2 id="oficioTitulo"></h2><p></p></div><button type="button" class="luego"><kbd class="est" data-k="Esc" data-m="B"></kbd><span></span></button></header><fieldset class="lista" aria-label="Vocación"></fieldset><div class="cuerpo"></div><div class="ficha"><h3></h3><p class="nivel"></p><p class="desc"></p><div class="opciones"><div class="figura" role="radiogroup" aria-label="Cuerpo"></div><div class="tono" id="oficioTono" role="radiogroup" aria-label="Color del traje"></div></div><p class="armas"></p><ul></ul><p class="aviso" role="status"></p><button type="submit"><kbd class="est" data-k="Enter" data-m="A"></kbd><span></span></button></div></section>';
+  el.innerHTML='<section><header><div><h2 id="oficioTitulo"></h2><p></p></div><button type="button" class="luego"><kbd class="est" data-k="Esc" data-m="B"></kbd><span></span></button></header><fieldset class="lista" aria-label="Vocación"></fieldset><div class="cuerpo"></div><div class="ficha"><h3></h3><p class="nivel"></p><p class="de"></p><p class="desc"></p><div class="opciones"><div class="figura" role="radiogroup" aria-label="Cuerpo"></div><div class="tono" id="oficioTono" role="radiogroup" aria-label="Color del traje"></div></div><p class="armas"></p><ul></ul><p class="aviso" role="status"></p><button type="submit"><kbd class="est" data-k="Enter" data-m="A"></kbd><span></span></button></div></section>';
   stage.append(el,velo);
   const lista=el.querySelector(".lista"),q=s=>el.querySelector(s),nodo=(t,txt)=>{const n=document.createElement(t);if(txt)n.textContent=txt;return n;};
   const nombra=a=>ARMAS[a].nombre[0].toLowerCase()+ARMAS[a].nombre.slice(1),primera=()=>esSobreviviente(prog.voc);
@@ -26,7 +26,7 @@ const OFICIO=(()=>{
   function muestra(id){
     voc=id;const v=vocInfo(id),p=prog.trajes[id],lvl=p?.lvl||1,n=ropa(id),otro=figuraOtro(id,sexo),mio=id===prog.voc,sig=CONFIG.trajes.niveles.find(k=>k>lvl),prox=habProxima(id,lvl);
     lista.querySelector('[value="'+id+'"]').checked=true;el.style.setProperty("--voc",v.color);nombres();
-    q("h3").textContent=vocNombre(id,otro);q(".desc").textContent=v.desc;q(".aviso").textContent="";
+    q("h3").textContent=vocNombre(id,otro);q(".desc").textContent=v.desc;q(".de").textContent=REC_TRAJE[id]||"Nadie alcanzó a estrenarlo.";q(".aviso").textContent="";
     q(".nivel").textContent=primera()?"":"Traje nivel "+lvl+(lvl<CJ_.nivelMax?" · faltan "+Math.max(1,need(lvl)-(p?.xp||0))+" XP":"")+(prox?" · "+HAB[id][prox].nombre.toLowerCase()+" en el "+HAB.nivel[prox]:sig?" · ropa nueva en el "+sig:"");
     const grandes=armasMias({voc:id,base:prog.base||(primera()?id:prog.voc)}).filter(a=>a!==armaTraje(id));
     q(".armas").textContent="Trae: "+nombra(armaTraje(id))+"."+(grandes.length?" "+(primera()?"Y para ti, para siempre: ":"Siguen contigo: ")+grandes.map(nombra).join(", ")+".":"");
@@ -40,7 +40,7 @@ const OFICIO=(()=>{
     paused=true;mouseL=false;for(const k in keys)keys[k]=false;for(const k in pressedK)delete pressedK[k];
     if(locked())document.exitPointerLock();
     const c=$("invCuerpo"),una=primera();casa={p:c.parentNode,s:c.nextSibling};q(".cuerpo").append(c);
-    q("h2").textContent=una?"Elige tu vocación":"Vestidor";q("header p").textContent=una?"Rubén: «Los trajes son de los que no volvieron. Escoge el que vas a honrar».":"Cada traje trae su arma y sube de nivel aparte. Al subirlo se ganan sus habilidades.";
+    q("h2").textContent=una?"Busca tu traje":"Vestidor";q("header p").textContent=una?"Los trajes son de los que no volvieron. Puedes cambiarte cuando quieras.":"Cada traje trae su arma y sube de nivel aparte. Al subirlo se ganan sus habilidades.";
     q(".luego").lastChild.textContent=una?"Todavía no":"Dejar todo como está";
     sexo=prog.sexo||CONFIG.figura[prog.voc]?.hace||"f";for(const i of el.querySelectorAll("[name=oficioCuerpo]"))i.checked=i.value===sexo;
     el.hidden=false;muestra(id||(una?voc||"atleta":prog.voc));lista.querySelector("input:checked").focus();
@@ -87,13 +87,9 @@ const OFICIO=(()=>{
   },true);
   return {abrir,cerrar,pone,muestra,get abierto(){return!el.hidden;}};
 })();
-// junto a Rubén, y solo mientras no tengas vocación
-function oficioInstalar(L){
-  const q=CONFIG.ruben;L.push({x:q.x,y:q.y+0.3,z:q.z,r:q.r,height:2.2,propia:true,txt:"HABLAR CON RUBÉN · ELEGIR VOCACIÓN",si:()=>esSobreviviente(prog.voc)&&!introActiva(INT.p)&&!(BTV.verT>=0),fn:()=>OFICIO.abrir()});
-}
-// recién llegado al refugio, y cuando terminó de preguntar por la cuadrilla, Rubén te llama
+// quien entra al refugio sin oficio y sin pasar por la llegada (la sala de un amigo, o se la saltó): Rubén le muestra los trajes
 let oficioT=0;
 function updOficio(dt){
-  if(!started||paused||!esSobreviviente(prog.voc)||escenas.current==="superficie"||introActiva(INT.p)||INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN){oficioT=0;return;}
-  if((oficioT+=dt)>2&&!["oficio_ven","oficio_aqui"].some(k=>RUBEN_RADIO.dichas.has(k)))rubenDice(rubenAqui()===1?"oficio_aqui":"oficio_ven"); // si ya estás con él, no te llama
+  if(!started||paused||!esSobreviviente(prog.voc)||escenas.current==="superficie"||introActiva(INT.p)||introLlegando()){oficioT=0;return;}
+  if((oficioT+=dt)>2&&!RUBEN_RADIO.dichas.has("oficio_aqui")){rubenDice("oficio_aqui");toast("LOS TRAJES ESTÁN EN EL VESTIDOR, DETRÁS DEL VENTILADOR","#e8d9b0",true);}
 }

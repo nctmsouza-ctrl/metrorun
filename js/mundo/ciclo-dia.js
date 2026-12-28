@@ -67,7 +67,7 @@ const CICLO=(function(){
     scene.fog.color.lerp(NIEBLA_NOCHE,0.7*n);sunL.intensity=lerp(0.72,0.1,ciS)*(1+L.lunaExtra*n); // noche: bruma azul y luna fría, con algo del color del barrio
     scene.fog.color.lerp(NIEBLA_DIA,0.9*d).lerp(NIEBLA_TARDE,0.75*t);
     scene.background.copy(scene.fog.color);
-    const dens=lerp(CONFIG.mundo.densidadNiebla,L.nieblaDia,d)+L.brumaAmanecer*E.amanecer*fuera;
+    const dens=lerp(CONFIG.mundo.densidadNiebla,L.nieblaDia,d)+(L.brumaAmanecer*E.amanecer+L.brumaNoche*E.noche)*fuera;
     scene.fog.density=dens;
     if(typeof GFU!=="undefined")GFU.fogD.value=dens; // el vidrio lejano lleva su propia copia
     parejaDe(ci,adentro,ambL,hemiL);

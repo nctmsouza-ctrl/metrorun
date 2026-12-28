@@ -5,7 +5,7 @@
 "use strict";
 const trajeHay=voc=>Object.hasOwn(CONFIG.trajes.arma,voc);
 // progreso de un personaje nuevo (sin nombre ni vocación)
-const progCero=()=>({lvl:1,xp:0,kills:0,traje:null,tonos:null,sal:salLimpia(),sexo:null,base:null,trajes:{}});
+const progCero=()=>({lvl:1,xp:0,kills:0,traje:null,tonos:null,sal:salLimpia(),sexo:null,base:null,trajes:{},cha:null});
 const sexoLimpio=v=>v==="f"||v==="m"?v:null; // null: el cuerpo con que se modeló cada traje, como en las partidas de antes
 // nivel del traje puesto. Sin traje anotado (duelo, pruebas), el del personaje
 const nivelTraje=(pg=prog)=>pg.trajes?.[pg.voc]?.lvl??pg.lvl;

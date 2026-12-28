@@ -17,9 +17,9 @@ const T = evaluar(`(S=>{
     const a=C.armas[id],m=M[a.mun],L=[...new Set([a.mun,C.armas[par].mun])],tiro=a.dano*(a.perdigones||1)*(a.perdigones?0.75:1); // de los perdigones llega parte
     // muebles y armarios: lo de botinViaje (al calibre que menos tenga: se supone el del arma que más se usa) y lo de la tabla
     const deTabla=(t,n)=>{const F=LOOT_TABLES[t].filter(esDeCaja),w=F.reduce((s,q)=>s+q.w,0);return n*F.reduce((s,q)=>s+(q.id===a.mun?q.qty*q.w/w:0),0);};
-    let muebles=0;for(const k in S.muebles){const q=C.botin.lugares[k];muebles+=S.muebles[k]*(m.suelta*q.balas+deTabla(q.tabla,q.tiradas));}
-    const nM=Object.values(S.muebles).reduce((s,n)=>s+n,0),arm=S.armarios*m.suelta*C.botin.armarioMunicion;
-    const porEnemigo=C.combate.sueltaProb*m.suelta*(typeof munFalta==="function"?1:1/L.length);
+    let muebles=0;for(const k in S.muebles){const q=C.botin.lugares[k];muebles+=S.muebles[k]*(hallaBalas(m.suelta*q.balas)+deTabla(q.tabla,q.tiradas)*C.botin.halla);}
+    const nM=Object.values(S.muebles).reduce((s,n)=>s+n,0),arm=S.armarios*hallaBalas(m.suelta*C.botin.armarioMunicion);
+    const porEnemigo=C.combate.sueltaProb*hallaBalas(m.suelta)*(typeof munFalta==="function"?1:1/L.length);
     let gasto=0;for(const t in S.tipos){const q=PES_T[t];gasto+=S.tipos[t]*C.campamentos.vidaBaseZombi*q.vida*(1+C.campamentos.vidaEscalaNivel*(S.nivel-1))/(tiro*(1+C.jugador.danoPorNivel*(S.nivel-1))*(1+S.debil*(q.debil-1))*S.punteria);}
     const o={inicio:m.inicio,porMueble:red(muebles/nM),porEnemigo:red(porEnemigo),salida:Math.round(muebles+arm+porEnemigo*S.enemigos),gastaEnEnemigos:Math.round(gasto),cabe:m.limite,kg:red(m.limite*m.peso),casillas:Math.ceil(m.limite/C.inventario.piezas[a.mun][2]),cargadores:red(m.limite/a.cap)};
     const h=C.taller.hace.find(q=>q.id===a.mun);o.fabrica=h.n+" por "+Object.entries(h.cuesta).map(q=>q[1]+" "+q[0]).join("+");
