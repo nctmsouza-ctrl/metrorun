@@ -293,9 +293,9 @@ _normal ↔ octaedro de 2 enteros (0..m)_
 _0: mancha difusa de humedad / hollín_
 `_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `MODEL_INST:127` `flushModels:128` `sandbagRow:142`
 
-## js/mundo/maipu.js — 6 KB, 103 líneas
+## js/mundo/maipu.js — 6 KB, 102 líneas
 _chapa gastada: chorreos de óxido y agua, marco hundido, pintura saltada_
-`CAMPS:4` `addCamp:5` `dimc:24` `CONC:25` `stack:26` `TXT:28` `txtTex:29` `tsign:47` `FIRES:55` `fire:57` `woodSeg:66` `tree:89` `segDist:99`
+`CAMPS:4` `addCamp:5` `dimc:24` `CONC:25` `stack:26` `TXT:28` `txtTex:29` `tsign:47` `FIRES:55` `fire:57` `woodSeg:66` `tree:89` `segDist:98`
 
 ## js/mundo/fuego.js — 2 KB, 20 líneas
 `FUEGO:4` `fuegoCrea:5` `updFuego:19`
@@ -536,7 +536,7 @@ _la franja entre la solera y la vereda es de esta cuadra: sin árboles sueltos d
 _chaquetón colgado con su casco; rollo de manguera_
 `BOM:6` `BOC:8` `boTraje:10` `boRollo:11` `bomberosConstruir:44` `bomPatio:62`
 
-## js/mundo/maipu-abril-poniente.js — 12 KB, 58 líneas
+## js/mundo/maipu-abril-poniente.js — 13 KB, 58 líneas
 _banda de plancha acanalada en el frente norte_
 `apPlancha:22` `abrilPonienteConstruir:23` `apVereda:49`
 
@@ -622,9 +622,9 @@ _mugre de la lona, de 0 a 1: chorreras que bajan de la punta, y barro y verdín 
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
 `PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
 
-## js/mundo/veredas-rotas.js — 9 KB, 54 líneas
+## js/mundo/veredas-rotas.js — 9 KB, 56 líneas
 _un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_
-`VROT:5` `VROT_L:6` `vrotAnota:8` `vrotCubre:11` `vrotLibre:15` `vrotLosa:18` `veredasRotas:29`
+`VROT:5` `VROT_L:6` `vrotAnota:8` `vrotCubre:11` `vrotPiso:14` `vrotLibre:17` `vrotLosa:20` `veredasRotas:31`
 
 ## js/mundo/vitrinas.js — 10 KB, 71 líneas
 _[palabras por renglón, letra, fondo, tinta, dibujo]_
@@ -732,6 +732,10 @@ _lo que choca a una Pesadilla: lo de todos, más el recinto entero_
 ## js/mundo/maipu-plaza-metro-mobiliario.js — 14 KB, 124 líneas
 _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hacia +x local_
 `pzQuitasol:7` `pzFarol:21` `pzFarolito:29` `pzBanca:36` `pzMacetero:42` `pzParadero:50` `pzToldo:59` `plazaMobiliario:67` `pzVallas:95` `pzRespiradero:100` `pzPlazoleta:107` `pzGlorieta:115`
+
+## js/mundo/arboles-taza.js — 4 KB, 27 líneas
+_x, z: tronco; y: suelo; w, d: medidas de la taza; seca: tierra más clara_
+`ARB_TAZAS:4` `arbolTaza:6` `arbolTazaArma:8` `arbolesTazas:19`
 
 ## js/mundo/maipu-plaza-metro-arboles.js — 9 KB, 81 líneas
 _árbol de copa (el dibujo, en arboles.js). tipo: 0 plátano (ancho), 1 quillay (cerrado y oscuro), 2 seco_
@@ -850,9 +854,9 @@ _el tono es del edificio: cambia cada 16 m de mapa_
 ## js/mundo/escenas-calle-libres.js — 18 KB, 97 líneas
 `ECA_LIBRES:3`
 
-## js/mundo/muro-caido.js — 9 KB, 54 líneas
+## js/mundo/muro-caido.js — 9 KB, 57 líneas
 _paño de muro caído, con el estuco hacia arriba: hiladas de ladrillo con traba que asoman en el canto quebrado _
-`PANO_ESTUCO:6` `caidoPano:9` `caidoLadrillo:34` `caidoCadena:36` `caidoLoma:48`
+`PANO_ESTUCO:6` `caidoPano:9` `caidoLadrillo:37` `caidoCadena:39` `caidoLoma:51`
 
 ## js/mundo/calle-caidos.js — 9 KB, 66 líneas
 _marco de una escena: a, a lo largo; b, desde el respaldo hacia el frente; h, alto_
