@@ -7,20 +7,21 @@ PMV.el.id="pendModo";PMV.el.className="votoSala";PMV.el.hidden=true;PMV.el.inner
 const [pmTit,pmBarra,pmQue,pmVa,pmNota]=["h3","i","b","span","small"].map(q=>PMV.el.querySelector(q));
 const pmCerca=(s,r)=>Math.hypot(st.x-s.x,st.z-s.z)<r&&Math.abs(st.y-s.y)<5;
 const pmMin=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+// con todo junto o marcado, el cuadro se va: la orden que sigue la dice ahora-vista.js
 // lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]
 const PM_DICE={
-  ronda:(k,q)=>[k.n/4,"Ronda",zmCero(k.n,4),k.n>3?"Firma la salida en la caseta":k.n===3?"Vuelve a revisar el punto 2, como hacía él":"Ve al punto de ronda "+(k.n+1)+" y márcalo con E",true],
+  ronda:(k,q)=>[k.n/4,"Ronda",zmCero(k.n,4),k.n>3?"Firma la salida en la caseta":k.n===3?"Vuelve a revisar el punto 2, como hacía él":"Ve al punto de ronda "+(k.n+1)+" y márcalo con E",k.n<4],
   suena:k=>k.r?[k.u,"Teléfono","Está sonando","Quédate quieto para cortarlo",true]:[0,"Teléfono","Callado","Cuando suene, quédate quieto",false],
   cuenta:k=>k.v===1?[Math.min(1,k.n/5),"Rosa","Contando: "+Math.max(1,k.n),"Avanza ahora, está de espaldas",true]:k.v===2?[1,"Rosa","Te está mirando","No te muevas",true]:[0,"Rosa",k.v===3?"Se dio cuenta":"Cuenta en el jardín",k.v===3?"Déjale la lista en la mesita":"Avanza solo mientras cuenta",k.v===3],
   silencio:(k,q)=>k.v===2?[1,"Velorio","Despertaron","Ponle el reloj igual",pmCerca(q.iba,25)]:[k.r,"Velorio",k.r>0.05?"Te están oyendo":"Nadie te oye",st.sigilo?"Llega a la banca y deja el reloj":"Agáchate y llega a la banca, al fondo",!!k.v&&pmCerca(q.iba,25)],
-  carga:(k,q,p)=>[0,"El cajón",k.e===2?"Está en el suelo":k.j===0?"Lo llevas tú":"Lo lleva "+misNombre(k.j),k.e===2?"Levántalo y sigue":k.j===0?"No puedes disparar. E para soltarlo":"Cuídalo en el camino",true],
-  limpio:(k,q,p)=>[1-k.m/3,"Vestido",k.m?k.m+(k.m>1?" manchas de 3":" mancha de 3"):"Limpio",p.j===0?"Que no te peguen":"Que no le peguen a quien lo lleva",true],
+  carga:(k,q,p)=>[0,"El cajón",k.e===2?"Está en el suelo":k.j===0?"Lo llevas tú":"Lo lleva "+misNombre(k.j),k.e===2?"Levántalo y sigue":k.j===0?tabRuta(st,q.iba,"Suéltalo para disparar","Déjalo en la mesa"):tabRuta(st,q.iba,"Cuídalo","Cuídalo hasta la mesa"),true],
+  limpio:(k,q,p)=>[1-k.m/3,"Vestido",k.m?k.m+(k.m>1?" manchas de 3":" mancha de 3"):"Limpio",tabRuta(st,q.iba,p.j===0?"Que no te peguen":"Que no le peguen a quien lo lleva","Déjalo en la silla, junto al maniquí"),true],
   cual:(k,q)=>[0,"Espejos",k.no?.length?"Descartados: "+k.no.length:"Uno es el suyo","Busca la marca que dejó la foto",pmCerca(q.iba,22)],
   oido:(k,q)=>{const d=Math.hypot(st.x-q.iba.x,st.z-q.iba.z);return k.v===2?[1,"Raúl","Dejó de golpear","Deja la carta en esa puerta",pmCerca(q.iba,40)]:[clamp(1-d/60,0,1),"Golpes",d<14?"Es aquí":d<30?"Se oyen cerca":"Se oyen lejos",d<14?"Deja la carta sin tocarlo a él":"Camina hacia donde suenan más fuerte",!!k.v&&d<75];},
-  junta:k=>{const n=Object.keys(k.h||{}).length;return[n/4,"Fajos",zmCero(n,4),n<4?"Búscalos en el suelo del mall chico":"Lleva la caja a la bóveda del banco",true];},
+  junta:k=>{const n=Object.keys(k.h||{}).length;return[n/4,"Fajos",zmCero(n,4),n<4?"Búscalos en el suelo del mall chico":"Lleva la caja a la bóveda del banco",n<4];},
   arma:(k,q)=>[k.v,"Cuna",Math.floor(k.v*100)+" %",k.u?"El ruido las llama. Suelta E para parar":k.v?"En silencio no vienen. Mantén E para seguir":"Mantén E para armarla",pmCerca(q.iba,18)],
   escucha:(k,q)=>[k.t/PMO_.escucha.dura,"La cinta",k.r>0?"No la oyen, por los tiros":k.c?k.c===1?"Una se paró a escuchar":k.c+" se pararon a escuchar":"Está leyendo",pmCerca(q.iba,PMO_.escucha.r)?"No dispares y quédate cerca":"Se detuvo: vuelve al lado",!!k.on],
-  carrera:(k,q)=>k.t>0?[k.t/PMO_.carrera.seg,"Tiempo",pmMin(k.t),"A la piscina, al norte",true]:[0,"Tiempo","Se acabó","Llévalo igual",true]
+  carrera:(k,q)=>k.t>0?[k.t/PMO_.carrera.seg,"Tiempo",pmMin(k.t),tabRuta(st,q.iba,"Corre","Déjalo en la camilla"),true]:[0,"Tiempo","Se acabó",tabRuta(st,q.iba,"Llévalo igual","Déjalo en la camilla"),true]
 };
 const PM_AVISO={ // sonido, qué dice y tono
   marca:e=>["clang",e.n>3?"RONDA COMPLETA · FIRMA EN LA CASETA":"PUNTO "+(e.i+1)+" MARCADO"],
