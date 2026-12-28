@@ -77,7 +77,7 @@ function flequilloPelos(g,id){
   const u=g.userData.cabeza,K=g.userData.corte,B=CONFIG.caras.fleco;if(!u||!K||!(K.n in B.de)||u.gorro)return;const cor=B.de[K.n];
   const {position:P,normal:N,cvHebra:H,color:C}=K.g.attributes,I=K.g.index.array,L=caraLugar(id),O=corteCentro(id),ar=[],T=[],v=()=>new THREE.Vector3();let S=0;
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,3)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
-  for(let t=0;t<I.length;t+=3){const i=I[t],y=L.y(P.getY(i)),x=P.getX(i);if(P.getZ(i)>-0.05||y<B.alto[0]||y>B.alto[1]||Math.abs(x)>0.068)continue;const a=v().fromBufferAttribute(P,i),b=v().fromBufferAttribute(P,I[t+1]),c=v().fromBufferAttribute(P,I[t+2]);S+=b.clone().sub(a).cross(c.clone().sub(a)).length()/2;ar.push(S);T.push([a,b,c,i]);}
+  for(let t=0;t<I.length;t+=3){const i=I[t],y=L.y(P.getY(i)),x=P.getX(i);if(P.getZ(i)>-0.05||y<B.alto[0]||y>B.alto[1]||Math.abs(x)>0.068)continue;const a=v().fromBufferAttribute(P,i),b=v().fromBufferAttribute(P,I[t+1]),c=v().fromBufferAttribute(P,I[t+2]);S+=b.clone().sub(a).cross(c.clone().sub(a)).length()/2*(1+(B.borde-1)*(1-_ctxS(1.525,1.55,y)));ar.push(S);T.push([a,b,c,i]);} // más tupido en el borde: ahí se veía el canto de la lámina
   if(!T.length)return;
   const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),lleno=peloLleno(),PA=3;
   for(let m=0,M=null;m<B.hebras;m++){
