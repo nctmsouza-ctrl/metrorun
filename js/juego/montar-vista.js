@@ -7,10 +7,11 @@ const MOV_={
   cano:[[0.4,4.74,2.43],[0.62,4.6,2.63],[0.84,4.45,2.7]],grueso:0.085, // el caño por donde se cuelga: por dónde pasa su centro, del lado de afuera de la bomba
   izq:{"-1":[-0.74,4.52,2.67],"1":[0.44,4.71,2.47]},der:{"-1":[-0.42,4.73,2.45],"1":[0.8,4.48,2.69]}, // de dónde toma cada mano según el lado en que va
   asiento:{"-1":[-0.42,3.62,2.8],"1":[0.6,3.62,2.82]},bomba:{"-1":[-0.02,4.86,2.36],"1":[0.2,4.86,2.38]}, // la cadera, y dónde pega
-  pie:[3.12,2.98],abre:0.17,suela:0.08,       // altura de cada bota, cuánto se separan y del lomo al tobillo
+  pie:[3.3,3.12],abre:0.2,suela:0.1,planta:0.75,       // altura de cada bota, cuánto se separan, del lomo al tobillo y cuánto se para la planta contra el lomo (rad)
   cuelga:{w:8.5,z:0.3,tope:0.3},              // resorte de la cadera
   entra:0.16,sale:0.3,sigue:0.8,lejos:5       // s en que se funde con la postura normal · cuánto gira la cámara con la criatura, y a cuántos m va
 };
+const VOX_=V; // el tamaño de un cubo del cuerpo: adentro de montaPone, V son los vectores
 const _mvV=Array.from({length:12},()=>new THREE.Vector3()),_mvQ=Array.from({length:7},()=>new THREE.Quaternion()),_mvE=new THREE.Euler(),_mvW=new THREE.Vector3(),_mvH=new THREE.Vector3();
 const MONV=new Map();let monFp=false,monVe=null,monVuelve=null; // MONV: por cuerpo, cómo va · monFp: jugaba en primera persona · monVe: yo, si voy montado
 const montaPiel=y=>{const L=MOV_.piel;let i=0;while(i<L.length-2&&y>L[i+1][0])i++;const [a,b]=L[i],[c,d]=L[i+1];return lerp(b,d,clamp((y-a)/(c-a),0,1));};
@@ -29,7 +30,7 @@ function montaCuadro(dt){
       const yo=m.j?m.j===players[0]:m.id===red.id,K=yo?CUERPO:otros.get(m.id)?.K;if(enRed){m.t+=dt;m.pg+=dt;}
       if(!K)continue;let Q=MONV.get(K);if(!Q||Q.sale>=0)MONV.set(K,Q={w:0,sale:-1,x:new THREE.Vector3(),v:new THREE.Vector3(),p:null,u:new THREE.Vector3(),f:0,pa:9});
       Object.assign(Q,{e,m,va:true});if(yo)mio=Q;
-      if(Q.pa<MON_.pega.cae&&m.pg>=MON_.pega.cae&&m.pg<0.5){if(enRed){e.aho.parte="bomba";ahoOye(e,ahogadoImpacto(e,2),1.2);}else ahoOye(e,"clang",0.7);if(yo)st.shake=Math.max(st.shake||0,0.22);}
+      if(Q.pa<MON_.pega.cae&&m.pg>=MON_.pega.cae&&m.pg<0.5){if(enRed){e.aho.parte="bomba";ahoOye(e,ahogadoImpacto(e,2),1.2);}else ahoOye(e,"clang",0.7);montaChispa(e,m.l);if(yo)st.shake=Math.max(st.shake||0,0.22);}
       Q.pa=m.pg;
     }
   }
@@ -48,6 +49,11 @@ function montaCuadro(dt){
   if(mio.g!==undefined)cam.yaw+=giroCorto(g-mio.g)*MOV_.sigue;mio.g=g;
   if(mio.m.t<1.4)cam.yaw+=giroCorto(g+mio.m.l*0.35-cam.yaw)*(1-Math.exp(-3.5*dt)); // al subir la vista se pone detrás, un poco de lado: se ve la bomba
   const a=e.aho;if(a.acc==="sacude"&&a.t>MON_.tensa&&a.t<MON_.tensa+MON_.sacude)st.shake=Math.max(st.shake||0,0.3);
+}
+// el golpe se nota en la criatura: chispas, un chorro de vapor de la bomba y el lomo que se encoge
+function montaChispa(e,l){
+  const p=montaCuero(e,...MOV_.bomba[l],_mvV[11]);puff(p.x,p.y,p.z,9,0xffb060,5,3,14,0.16);puff(p.x,p.y+0.1,p.z,12,0xe4e8e4,3.5,5,10,0.5);
+  ariEmpuje(e.zm,"pec",3);ariEmpuje(e.zm,"cab",2.5);ariEmpuje(e.zm,"peso",1.5);
 }
 // la cadera: primero sigue el camino de las reglas, y ya en el lomo va con los huesos
 function montaCadera(e,m,o){
@@ -81,6 +87,8 @@ function montaPone(s,K,dt){
   K.chest.rotation.set(-0.06-0.16*af+0.14*car-0.16*pega+resp,-0.42*car+0.38*pega,-0.1*car+0.08*pega);
   K.head.rotation.set(lerp(0.3,-0.35,af)+0.1*car+0.1*pega,0.45*car-0.42*pega-l*0.12*(1-af)*(1-sube),l*0.1*af);
   K.hips.updateWorldMatrix(false,true);
+  // la izquierda no suelta el caño: si el tirón aleja el hombro más de lo que da el brazo, el cuerpo entero va con él
+  if(sube<1){const G=montaToma(e,MOV_.izq[l],l,-1,F,V[10],_mvQ[5]),D=K.armL.sh.getWorldPosition(V[4]).sub(G),n=D.length(),tope=18.5*VOX_*(K.alto||1);if(n>tope){H.addScaledVector(D,(tope/n-1)*(1-sube));K.hips.position.copy(K.hips.parent.worldToLocal(V[3].copy(H)));K.hips.updateWorldMatrix(false,true);}}
   // botas: trepando, de a una; arriba, afirmadas en las vértebras. Con el tirón se le van
   const mano=suave((u-0.12)/0.14),pies=suave((u-0.24)/0.12),raiz=montaRaiz(e,m),paso=MOV_paso,sac2=mov*(0.5+0.5*Math.sin(a.t*19));
   {const w=suave(u/0.07)*(1-pies),q=_mvQ[1];if(w>0)for(const [L,a,b] of [[K.legL,1.25,-1.5],[K.legR,0.45,-1.1]]){L.th.quaternion.slerp(q.setFromAxisAngle(_esX,a),w);L.kn.quaternion.slerp(q.setFromAxisAngle(_esX,b),w);}} // el salto: recoge las piernas, una delante
@@ -88,7 +96,7 @@ function montaPone(s,K,dt){
     const L=i<0?K.legL:K.legR,A=MOV_.asiento[l],E=escalaPaso(raiz[1],0.08,i<0?0:1,paso,99),q=1-sube,y=lerp(E.y,MOV_.pie[i<0?0:1],q);
     const W=montaCuero(e,lerp(raiz[0]+i*0.13,A[0]+i*MOV_.abre,q),y,montaPiel(y)+MOV_.suela+0.14*E.aire*sube,V[4]);
     W.addScaledVector(Q.x,1.5).add(at([0,0.02,0.16*sac2*(1-0.6*Q.f)+0.05*car*(i>0?1:0)]));
-    escalaPierna(K,L,i,W,yaw+i*-0.28,pies);L.an.rotateX(0.35*(1-sube));
+    escalaPierna(K,L,i,W,yaw+i*-0.28,pies);L.an.rotateX(MOV_.planta*pies*(1-0.4*sube));
   }
   // manos
   for(const i of [-1,1]){
