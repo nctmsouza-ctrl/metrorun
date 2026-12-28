@@ -73,6 +73,12 @@ function vpoMira(o,dt){
 }
 
 /* ---- lo que hace con las manos ---- cada una, con m de 0 (no toca nada) a 1 */
+// la derecha suelta la cuchara y te agradece: al pecho o en alto, moviéndola
+function vpoGracias(o,w){
+  const al=o.al;
+  if(o.gracias==="pecho")vpoMano(o,1,o.K.chest.localToWorld(_vpv[6].set(-0.03,0.05,-0.16)),vpoD(o,_vpv[3],0.12,-0.9,0.4),vpoD(o,_vpv[4],-1,-0.1,0),"palma",w,0.8,[0.55,-0.8,0]);
+  else{const v=Math.sin((o.br||0)*7);vpoMano(o,1,vpoP(o,_vpv[6],0.24*al,(0.3+0.045*v)*al,o.A.hip+0.72*al),vpoD(o,_vpv[3],0.05,0.3*v+0.08,1),vpoD(o,_vpv[4],0.85,-0.5,0.05),"abierta",w,1,[0.3,-1,0.4]);}
+}
 const VPO_HACE={
   sentado(o){ // las manos en los muslos o una sobre otra
     const w=_vpS(0.55,1,o.u)*(1-_vpS(0,0.4,o.a)),al=o.al,h=o.A.hip+0.085*al,junta=o.sem%2>1;if(w<=0)return;
@@ -82,7 +88,7 @@ const VPO_HACE={
   come(o){ // con hambre, dos de cada tres veces la cuchara no llega a subir. o.brinda: levanta el tazón hacia ti (recibe-comida.js)
     const i=o.k,T=VOB.tazon[i],C=VOB.cuchara[i],al=o.al,m=o.m,al1=_vpS(0,0.42,m),sube=_vpS(0.42,0.85,m),w3=_vpS(0.7,1,m);
     if(m<=0){VPO_HACE.sentado(o);if(o.usa){vobSuelta(T);vobCucharaEn(i);o.usa=false;}return;}o.usa=true;
-    const c=((o.t+o.sem)%5.4),b=suave(o.brinda||0),s=_vpS(0.7,1.4,c)*(1-_vpS(1.85,2.6,c))*(Math.floor((o.t+o.sem)/5.4)%3?1-(o.ham||0):1);o.cuch=s*w3;
+    const c=((o.t+o.sem)%5.4),b=suave(o.brinda||0),s=_vpS(0.7,1.4,c)*(1-_vpS(1.85,2.6,c))*(Math.floor((o.t+o.sem)/5.4)%3?1-(o.ham||0):1)*(1-(o.vac||0)),gr=o.gracias?b:0;o.cuch=s*w3;
     const B=T.position.copy(T.userData.de).lerp(vpoP(o,_vpv[6],(0.27+0.15*b)*al,-0.05*al,o.A.hip+(0.27+0.09*b)*al),sube);B.y+=0.05*Math.sin(Math.PI*sube);T.rotation.y=2.2*(1-sube);
     if(m<0.5)VPO_HACE.sentado({...o,u:o.u*(1-al1)});
     // la izquierda lo abraza por el lado y después por abajo
@@ -90,7 +96,7 @@ const VPO_HACE={
     // la derecha: del tazón a la boca
     const boca=o.K.head.localToWorld(_vpv[6].set(0,0.052,-0.112)),hondo=_vpv[2].copy(B);hondo.y+=0.03+0.05*_vpS(2.6,3.2,c)*(1-_vpS(4.8,5.4,c));const P=hondo.lerp(boca,s);P.y+=0.03*Math.sin(Math.PI*s);
     const g=vpoD(o,_vpv[1],lerp(-0.25,0.5,s),lerp(0.6,0.85,s),lerp(0.75,-0.05,s)),fd=vpoD(o,_vpv[3],lerp(0.6,-0.05,s),lerp(-0.6,-0.5,s),lerp(-0.4,0.72,s)),nn=vpoD(o,_vpv[4],lerp(-0.4,-0.9,s),-0.35,lerp(-0.8,0.1,s));
-    vpoHerramienta(o,1,C,P,g,0.12,fd,nn,"pinza",w3,_vpS(0.5,0.75,m));if(w3<=0&&C.parent!==T)vobCucharaEn(i);
+    vpoHerramienta(o,1,C,P,g,0.12,fd,nn,"pinza",gr>0.35?0:w3,_vpS(0.5,0.75,m)*(1-gr));if(gr>0){if(gr>0.35)vobCucharaEn(i);vpoGracias(o,gr);}if(w3<=0&&C.parent!==T)vobCucharaEn(i);
   },
   naipes(o){
     const i=o.k,N=VOB.naipes[i],D=N.userData,al=o.al,m=o.m,w=_vpS(0,0.4,m),sube=_vpS(0.45,1,m),ch=N.children;
