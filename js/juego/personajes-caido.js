@@ -39,7 +39,7 @@ function yaceAnda(s,hv,dt,K){
   if(K.tiende||s.trepa!=null||K.esc){K.yace=null;K.vira=0;return;}
   if(s.inmovil){
     if(!Y){K.vira=0;return;}
-    if(!Y.on){Y.on=true;if(S){S.p.y-=CAI_.espalda;S.p.x-=Y.x-P.x;S.p.z-=Y.z-P.z;}}
+    if(!Y.on){Y.on=true;if(S){S.p.y-=CAI_.espalda;S.yace=true;S.p.x-=Y.x-P.x;S.p.z-=Y.z-P.z;}}
     if(!K.ayuda&&hv>0.2){const k=1-Math.exp(-4*dt);Y.x+=(P.x-Y.x)*k;Y.z+=(P.z-Y.z)*k;Y.face+=giroCorto(s.face-Y.face)*k;} // lo dejaron y se arrastra: vuelve de a poco a su lugar
     P.x=Y.x;P.z=Y.z;K.vira=giroCorto(Y.face-s.face);
   }else if(K.vira){ // ya de pie, se da vuelta con pasos hacia donde mira el jugador; si corre o apunta, altiro

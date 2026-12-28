@@ -45,11 +45,18 @@ const path = require("path"), { chromium } = require("playwright");
           enemies.splice(enemies.indexOf(e), 1); S.remove(g); for (let i = 0; i < 90; i++) paso(K, s, 0, { agT: 0 }); ok("preso.seAferra", Math.max(...D) < 0.2 && lejos === 0 && enemies.length === de.length, [r2(Math.max(...D)), r2(lejos)]); }
         // abatido con el arma en la mano: ni al caer salta a la espalda; al darse vuelta para arrastrarse nunca se para ni se entierra
         { const V = {}, w = new THREE.Vector3(), u = new THREE.Vector3(); for (let n = 0; n < 4; n++) { const s = nuevo(), C = K; C.golpe = C.preso = null; C.lleva = { principal: "fusil" }; try { accCuelga(C, C.lleva); } catch (e) {} for (let i = 0; i < 180; i++) paso(C, s, 0); s.face = s.pface = 0;
-          let salto = 0, alto = 0, hondo = 9, antes = null, ca = 0, h0 = null; for (let i = 0; i < 420; i++) { s.inmovil = true; if (i >= 200) s.arrastra = true; paso(C, s, i >= 200 ? -0.3 : 0); C.player.updateMatrixWorld(true);
+          let salto = 0, alto = 0, hondo = 9, tendido = 0, antes = null, ca = 0, h0 = null; for (let i = 0; i < 420; i++) { s.inmovil = true; if (i >= 200) s.arrastra = true; paso(C, s, i >= 200 ? -0.3 : 0); C.player.updateMatrixWorld(true);
             if (i < 60) { const g = C.colgadas?.principal?.g; const q = g && g.visible ? g : C.gunM; q.getWorldPosition(w); if (antes) salto = Math.max(salto, w.distanceTo(u)); u.copy(w); antes = 1; }
-            if (i >= 200) { C.head.getWorldPosition(w); alto = Math.max(alto, w.y); const y = C.hips.getWorldPosition(w).y; if (h0 !== null) ca = Math.max(ca, Math.abs(y - h0)); h0 = y; if (i > 215) hondo = Math.min(hondo, cuerpoBajo(C)); } }
-          V[n] = [r2(salto), r2(alto), r2(hondo), r2(ca)]; s.inmovil = s.arrastra = false; for (let i = 0; i < 260; i++) paso(C, s, 0); C.sinArma = false; }
-          ok("abatido.seDaVuelta", Object.values(V).every(v => v[0] < 0.2 && v[1] < 0.75 && v[2] > -0.09), V); }
+            if (i >= 200) { C.head.getWorldPosition(w); alto = Math.max(alto, w.y); const y = C.hips.getWorldPosition(w).y; if (h0 !== null) ca = Math.max(ca, Math.abs(y - h0)); h0 = y; if (i > 215) hondo = Math.min(hondo, cuerpoBajo(C)); } else if (i === 199) tendido = cuerpoBajo(C); }
+          V[n] = [r2(salto), r2(alto), r2(hondo - Math.min(tendido, -0.06)), r2(ca)]; // hondo: cuánto más abajo que tendido y quieto (la espalda apoyada ya mide 17 cm bajo el piso: el radio del pecho es mayor que el pecho)
+          s.inmovil = s.arrastra = false; for (let i = 0; i < 260; i++) paso(C, s, 0); C.sinArma = false; }
+          // al empezar a arrastrarse no salta al aire (subía 15 cm en dos cuadros) ni entierra los pies; con caídas repetibles, porque cada una deja otra postura
+          const Q = [0, 0, 9], azar = Math.random; for (let n = 0; n < 24; n++) { let sm = 1000 + n * 77; Math.random = () => { sm = sm * 16807 % 2147483647; return sm / 2147483647; }; const s = nuevo(), C = K; C.golpe = C.preso = null; for (let i = 0; i < 60; i++) paso(C, s, 0); s.face = s.pface = 0;
+            let h0 = 0; for (let i = 0; i < 262; i++) { s.inmovil = true; if (i >= 200) s.arrastra = true; paso(C, s, i >= 200 ? -0.3 : 0); if (i < 199) continue; C.player.updateMatrixWorld(true); const h = C.hips.getWorldPosition(w).y; if (i === 199) h0 = h; else if (i <= 206) Q[0] = Math.max(Q[0], h - h0);
+              if (i >= 200) { const b = Math.min(...[C.legL, C.legR].flatMap(l => [l.an.getWorldPosition(w).y, l.to.getWorldPosition(w).y])); Q[2] = Math.min(Q[2], b); if (b < 0) Q[1]++; } }
+            s.inmovil = s.arrastra = false; for (let i = 0; i < 260; i++) paso(C, s, 0); C.sinArma = false; } Math.random = azar;
+          ok("abatido.noSaltaAlArrastrarse", Q[0] < 0.05 && Q[1] === 0, Q.map(r2));
+          ok("abatido.seDaVuelta", Object.values(V).every(v => v[0] < 0.2 && v[1] < 0.75 && v[2] > -0.03), V); }
         // en el suelo ni el arma larga ni el fierro quedan enterrados, y al pararse de espaldas la mano izquierda carga el peso
         { const C = K, s = nuevo(), w = new THREE.Vector3(), q = new THREE.Quaternion(); C.golpe = C.preso = null; C.lleva = { principal: "fusil", cuerpo: "tubo" }; accCuelga(C, C.lleva); for (let i = 0; i < 180; i++) paso(C, s, 0); const H = { cae: 9, vuelta: 9 };
           for (let i = 0; i < 420; i++) { s.inmovil = true; s.arrastra = i >= 200; paso(C, s, i >= 200 ? -0.3 : 0); C.player.updateMatrixWorld(true); if (i < 80) continue;
