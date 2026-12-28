@@ -13,7 +13,7 @@ function recibeAnimo(v,dt){
 // la luz tibia de la entrada, a lo que quedó de ánimo. La fría de la compuerta no cambia
 function updAnimo(dt=0){
   if(ciclo.fuera)SAL.luto=SAL.bien=false;updVecinoEspera(dt);
-  const [mal,bien]=RCB_.animo.luz,a=SAL.luto?mal:SAL.bien?bien:1;if(RCA.k===a)return;RCA.k=a;RCA.farol?.userData.prende(!SAL.luto);for(const [m,c] of RCA.luces)if(m.userData.tibia)m.material.color.copy(c).multiplyScalar(a);
+  const [mal,bien]=RCB_.animo.luz,a=SAL.luto?mal:SAL.bien?bien:1;const c=+RCM.k.toFixed(2);if(RCA.k===a&&RCA.mk===c)return;RCA.k=a;RCA.mk=c;RCA.farol?.userData.prende(!SAL.luto);for(const [m,q] of RCA.luces)if(m.userData.tibia)m.material.color.copy(q).multiplyScalar(a*(m.position.x===RCB_.comida.mesa?m.position.y<-6.5?Math.min(1,RCM.k):RCM.k:1));
 }
 /* ---- el vecino que sale a esperarte ---- uno distinto cada vez: quien se mejoró o, si no hay novedad, el que siga de los que están despiertos y sanos. Con alguien grave, quien más lo quiere, con las manos juntas.
    Solo se ve aquí: las reglas (vecinos.js) no se enteran, y al irse vuelve caminando a lo suyo. g: genteAhora() */

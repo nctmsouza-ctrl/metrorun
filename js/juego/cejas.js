@@ -199,11 +199,11 @@ function sienesPelos(g,id){
     const d=f.clone().cross(n).multiplyScalar(r[1]-r[0]).add(n.clone().cross(e).multiplyScalar(r[2]-r[0])).divideScalar(-dos);if(d.length()<0.2)continue;T.push({a,e,f,n,r,d:d.normalize()});S+=dos/2;ar.push(S);}
   if(!T.length)return;for(let t=0;t<J.length;t+=3)pinta(pelo,[0,1,2].map(k=>v(HP.array,J[t+k])),J[t]);
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
-  const lee=(M,s,y,z)=>{const c=Math.floor((y-y0)/A)*NZ+Math.floor((z+0.12)/A);return M[s][c]||0;},pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),lleno=peloLleno(),PA=4;let hechas=0;
+  const lee=(M,s,y,z)=>{const c=Math.floor((y-y0)/A)*NZ+Math.floor((z+0.12)/A);return M[s][c]||0;},pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),lleno=peloLleno(),PA=4,PEI=new THREE.Vector3(0,-0.45,0.9);let hechas=0; // PEI: hacia dónde se peina la sien entera; siguiendo solo la malla, cada triángulo las apuntaba a un lado y se cruzaban en cuadrícula
   for(let m=0;m<B.hebras*30&&hechas<B.hebras;m++){
     const w=az()*S;let k=0,hi=ar.length-1;while(k<hi){const e=k+hi>>1;ar[e]<w?k=e+1:hi=e;}
     const t=T[k];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const r=t.r[0]*(1-e-f)+t.r[1]*e+t.r[2]*f;if(r>B.hasta||az()>Math.pow(1-r/B.hasta,1.5))continue;
-    const p=t.a.clone().addScaledVector(t.e,e).addScaledVector(t.f,f),l=p.x>0?1:0,d=t.d.clone();d.x=0;d.y+=B.cae;d.normalize();const gi=(az()-0.5)*0.35,dy=d.y*Math.cos(gi)-d.z*Math.sin(gi);d.z=d.y*Math.sin(gi)+d.z*Math.cos(gi);d.y=dy;
+    const p=t.a.clone().addScaledVector(t.e,e).addScaledVector(t.f,f),l=p.x>0?1:0,d=t.d.clone();d.x=0;d.y+=B.cae;d.normalize();d.lerp(PEI,B.peina).normalize();const gi=(az()-0.5)*0.12+0.13*Math.sin(p.y*420+p.z*260),dy=d.y*Math.cos(gi)-d.z*Math.sin(gi);d.z=d.y*Math.sin(gi)+d.z*Math.cos(gi);d.y=dy;
     const lar=r+B.largo[0]+az()*(B.largo[1]-B.largo[0]),an=B.ancho*(0.7+0.6*az())/2,fila=[];let c=-1;
     for(let j=0;j<=PA;j++){const h=j/PA,y=p.y+d.y*lar*h,z=p.z+d.z*lar*h+0.0015*Math.sin(h*3.14),a=lee(piel,l,y,z),b=lee(pelo,l,y,z);if(b)c=de[l][Math.floor((y-y0)/A)*NZ+Math.floor((z+0.12)/A)];fila.push([y,z,a,b]);}
     if(c<0||fila.some(q=>!q[2]&&!q[3])||!fila[PA][3])continue;
