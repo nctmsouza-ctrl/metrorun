@@ -12,7 +12,7 @@ function pzQuitasol(x,z,o){
   for(let i=0;i<4;i++){const p=e[i],q=e[(i+1)%4],roto=R()<0.3||o.cae&&i===1,col=i===1?0x66352b:[0x62666a,0,0x585c5f,0x6a6e70][i];
     const A=T(p[0]*b,h,p[1]*b),B=T(q[0]*b,h,q[1]*b),C=T(q[0]*W,H,q[1]*W),D=T(p[0]*W,H,p[1]*W),m=(u,v,t)=>u.map((n,j)=>n+(v[j]-n)*t);
     if(roto){pzQ("PZ_LON",A,m(A,B,0.5),m(D,C,0.36),D,col);const f=m(D,C,0.62),F=[f[0],f[1]-0.9-R()*0.8,f[2]];pzP("PZ_LON",[B,C,m(D,C,0.7)],col);pzP("PZ_LON",[m(D,C,0.36),m(A,D,0.8),F],dimc(col,0.8));}
-    else if(!SIN_DIBUJO)estEn("@fe",0,0,0,()=>feCuadro(A,B,C,D,C3(col),x+z*0.7+i));
+    else pzQ("PZ_LON",A,B,C,D,col);
     if(o.cae)for(let a=0.25;a<1;a+=0.25)for(let t=0.2;t<1;t+=0.2){const q=m(m(A,D,a),m(B,C,a),t);if(q[1]<Y+2.4)pzChoca(q[0],Math.max(Y,q[1]-0.3),q[2],0.8,q[1]-Math.max(Y,q[1]-0.3)+0.05,0.8);} // la lona tumbada también estorba
     pzBarra("PZ_MET",A,D,0.035,g,6);pzBarra("PZ_MET",D,C,0.04,g,6);pzBarra("PZ_MET",m(A,B,0.5),m(D,C,0.5),0.022,g,6);}
   if(o.cae){for(let i=0;i<7;i++){const p=T(0,0.4+i*0.5,0);pzChoca(p[0],Y,p[2],1,Math.max(0.5,p[1]-Y+0.4),1);}}else pzChoca(x,Y,z,0.95,3.4,0.95);
