@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 224 KB, 1795 líneas
+## js/config.js — 225 KB, 1799 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -1070,7 +1070,7 @@ _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada comp
 _---- pose del esqueleto (ángulos suavizados) ----_
 `PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:289` `actitud:309` `SOSTEN:332` `correBrazos:334` `apuntaAnda:336` `brazosArma:344` `poseArma:379` `_ikFK:423` `manoIzqIK:428` `piernaIK:470` `footIK:478`
 
-## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
+## js/juego/personajes-rumbo.js — 5 KB, 57 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
 `rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
 
@@ -1231,9 +1231,9 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:10` `ARMI:19` `TRAJES_:21` `armUsa:26` `armaCon:34` `armGuarda:46` `armSaca:51` `armGuardado:60` `tallerGuardado:67` `armVer:79` `armTiro:81` `armTope:87` `reparaDesarma:99` `cartGastado:109` `tallerUsar:112` `sobrevivienteRescata:143`
 
-## js/juego/armas.js — 28 KB, 432 líneas
+## js/juego/armas.js — 28 KB, 433 líneas
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
-`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `HERIDA:221` `impacto:223` `updVuelo:235` `encarar:283` `dispararArma:294` `disparar:328` `K_ALZA:353` `armasEntrada:355` `pintaMarcas:375` `updArmas:389` `jefeSuelta:419` `sueltaMunicion:424`
+`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `HERIDA:221` `impacto:223` `updVuelo:235` `encarar:283` `dispararArma:294` `disparar:328` `K_ALZA:353` `armasEntrada:355` `pintaMarcas:375` `updArmas:389` `jefeSuelta:420` `sueltaMunicion:425`
 
 ## js/juego/cuerpo-cuerpo.js — 14 KB, 139 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
@@ -1319,9 +1319,9 @@ _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0
 _llamarada: dos planos cruzados a lo largo del cañón_
 `FXT:5` `humo:26` `CAL:30` `tiro:33` `boca:49` `vaina:60` `chispa:69` `toma:76` `alumbra:80` `relampago:87` `upd:91`
 
-## js/juego/efectos-impacto.js — 3 KB, 47 líneas
-_borde picado y claro, hoyo oscuro_
-`IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:40`
+## js/juego/efectos-impacto.js — 7 KB, 68 líneas
+_el desconche: el muro saltado alrededor, más claro que la pintura y con trizaduras, y al centro el hoyo hondo._
+`IMPACTO:5` `cara:25` `marca:35` `linterna:41` `polvo:46` `bala:53` `upd:61`
 
 ## js/juego/efectos-sangre.js — 20 KB, 138 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_

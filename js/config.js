@@ -76,7 +76,9 @@ const CONFIG = {
     talon: 1.22,           // rad: cuánto gira el pie sobre la punta al despegar
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
     brazos: [5, 6.8],      // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
-    caderaLado: 0.95,      // rad: cuánto gira como mucho la cadera hacia donde se corre al apuntar a otro lado (lo demás lo cruzan las piernas)
+    caderaLado: [1.2, 0.9], // rad: cuánto gira como mucho la cadera hacia donde se corre al apuntar a otro lado (lo demás lo cruzan las piernas) · qué parte del giro sigue
+    juntaLado: 0.35,       // cuánto se acerca al cuerpo la pierna que va en el aire al correr de lado (0: abre como corriendo de frente)
+    ladeaLado: 0.16,       // rad que el tronco se echa hacia donde corre, apuntando a un lado y a toda carrera
     camaraGolpe: 1,        // golpe de la cámara al caer de un salto o de altura (0: nada)
     camaraCaida: 0.6,      // cuánto acompaña la cámara al cuerpo al caer corriendo (tercera persona)
     camaraTira: 0.6,       // m que se queda atrás la cámara al arrancar fuerte
@@ -1362,6 +1364,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
   },
 
   /* ---- Sangre de los golpes y balazos, y señal de tiro a la cabeza (js/juego/efectos-sangre.js). Solo dibujo ---- */
+  // la bala que da en un muro o en el suelo (efectos-impacto.js). tam: m del desconche según el cartucho · polvo: cuánto sale, m/s, tamaño y s · linterna: cuánto lo aclara la linterna · lascas: pedacitos que saltan · calle: cuánto más oscuro es el polvo del asfalto · tono: qué tan claro queda el desconche en un muro, en la vereda y en la calle
+  impacto: { max: 64, dura: 45, tam: { b22: 0.1, b9: 0.14, b38: 0.17, b556: 0.18, b308: 0.27, c12: 0.105 }, polvo: { n: 9, color: 0xb8b1a3, vel: [0.5, 2.6], tam: [0.05, 0.115], vida: [0.55, 1.2] }, linterna: 0.6, lascas: 7, calle: 0.62, tono: [0.88, 0.7, 0.36] },
   sangre: {
     activa: true,
     color: 0x6d0d10, oscura: 0x3a0a0c, // personas · infectados y jefes
