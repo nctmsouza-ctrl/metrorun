@@ -329,8 +329,21 @@ function _brazosAngosta(mallas,voc){
   R.sort((a,b)=>a-b);const M=AGARRE.FP.mangas[voc]||AGARRE.FP.manga,f=Math.min(1,M/(R[Math.floor(R.length*0.9)]||1));
   for(const [m,g,P,e,I] of L){for(const i of I){const [x,z]=e[P.getX(i)>0?0:1];const r=Math.hypot(P.getX(i)-x,P.getZ(i)-z)*f,u=clamp((PR.ORI.elR[1]-0.05-P.getY(i))/0.15,0,1),k=lerp(1,AGARRE.FP.puno/M,u*u*(3-2*u))*f*(r>M?(M+(r-M)*0.3)/r:1); // lo que sobresale (aros, rieles) se recoge más; hacia el puño se afina, como un antebrazo
       P.setX(i,x+(P.getX(i)-x)*k);P.setZ(i,z+(P.getZ(i)-z)*k);}
-    V3.setFromMatrixPosition(m.skeleton.boneInverses[g.userData.huesos.indexOf("wrR")]);_brazosHolgura(voc,P,I,-V3.x,-V3.z);
+    if(g.userData.extras&&g.userData.extras.puno)_brazosPuno(voc,g,P,I);else{V3.setFromMatrixPosition(m.skeleton.boneInverses[g.userData.huesos.indexOf("wrR")]);_brazosHolgura(voc,P,I,-V3.x,-V3.z);}
     g.setAttribute("position",P);g.userData={...g.userData,fpManga:f};}
+}
+// las chaquetas con puño tejido (tools/blender/trajes/puno.py): el puño ya ciñe el guante y no se angosta; la tela que cae encima nunca queda más adentro que él, y la que va guardada adentro sigue adentro
+function _brazosPuno(voc,g,P,I){
+  const G=geoPiel(voc).attributes.position,A=g.attributes.position,R=_trajePartes(g),Z=new Map(),dentro=new Set(),puno=k=>Z.get(k)[0]>0.71&&Z.get(k)[1]<0.765;let d=0,n=0; // G: el cuerpo sin traje. Cada traje lo ensancha y corre el brazo hacia afuera (d)
+  for(const i of I){const k=R(i),y=G.getY(i);let z=Z.get(k);if(!z)Z.set(k,z=[9,0]);z[0]=Math.min(z[0],y);z[1]=Math.max(z[1],y);}
+  for(const i of I)if(puno(R(i))){d+=Math.abs(A.getX(i))-Math.abs(G.getX(i));n++;}
+  d/=n||1;
+  for(const i of I){const y=G.getY(i),s=Math.sign(G.getX(i)),l=s*(0.2045+d),k=R(i);
+    if(puno(k)){const c=1-0.13*clamp((y-0.735)/0.02,0,1);P.setXYZ(i,l+(G.getX(i)-s*0.2045)*c,0.766-(0.758-y)*0.78,(G.getZ(i)+0.007)*0.86*c-0.003);continue;} // de cerca la mano entra más en la manga: el puño va más corto, para no tapar el guante
+    if(y>0.8||Z.get(k)[1]<1)continue;if(voc==="veterinario"&&s<0){dentro.add(i);continue;} // su manga izquierda termina debajo del brazal de cuero
+    const q=Math.hypot((P.getX(i)-l)/0.0325,(P.getZ(i)+0.003)/0.0314),b=y<0.7505,t=b?0.5:y<0.785?clamp(q,1.08,1.14+Math.max(0,y-0.755)*18):q;if(q!==t){const f=t/Math.max(0.05,q);if(b)P.setY(i,0.75);P.setX(i,l+(P.getX(i)-l)*f);P.setZ(i,-0.003+(P.getZ(i)+0.003)*f);}}
+  const a=g.index.array,o=[];for(let i=0;i<a.length;i+=3)if(!dentro.has(a[i])&&!dentro.has(a[i+1])&&!dentro.has(a[i+2]))o.push(a[i],a[i+1],a[i+2]);
+  g.setIndex(new THREE.BufferAttribute(new a.constructor(o),1));
 }
 // el puño de los trajes se cierra en punta por dentro de la mano, y el guante cortaba esa punta en zigzag: lo que quede más adentro que el guante sale a ceñirlo, 4 a 7 mm afuera. mx, mz: la muñeca derecha en el origen de la ropa, que no es el de las manos
 function _brazosHolgura(voc,P,I,mx,mz){
