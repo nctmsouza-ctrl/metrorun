@@ -63,8 +63,8 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 29 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 20 KB, 164 líneas
-_vuelta: a quién le falta el doblez del gorro de lana, con su alto, cuánto sale y cuánto se sube (m)_
+## js/config-caras.js — 20 KB, 165 líneas
+_cae: a quién se le baja la vuelta del gorro para tapar el borde que asomaba debajo (m)_
 
 ## js/config-voces.js — 2 KB, 22 líneas
 _la voz grabada (modelos/voces/, no va en el repositorio). false: solo texto, y la boca y los gestos siguen igu_
@@ -211,9 +211,9 @@ _qué forma le toca a cada uno: solo se modelan las que se usan_
 _mueble largo hecho de varios iguales, uno al lado del otro: de 0 a w, fondo f y alto a. t: medidas del modelo_
 `utPon:10` `utFila:14` `utCaja:18` `UT_VENT:23` `utLocal:24` `UT_SUELTO:26` `utSuelta:27` `utFoto:32` `UT_CLARO:38` `UT_CUPO:39` `utileriaArma:40` `utEntra:48` `utSale:54` `utileriaPaso:55`
 
-## js/mundo/muros-locales.js — 5 KB, 33 líneas
-_¿queda a la vista ese pedazo de muro? No, si hay un mueble delante o le pasa una bajada de cañería_
-`muroLocal:5`
+## js/mundo/muros-locales.js — 5 KB, 36 líneas
+_qué afiches van en cada local (AFIC.D, vitrinas.js): el del plato solo donde se vende comida y el de la polera_
+`MURO_COMIDA:6` `muroLocal:8`
 
 ## js/mundo/agua.js — 5 KB, 46 líneas
 _anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
@@ -386,9 +386,9 @@ _un libro parado o acostado_
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
 `B_G:7` `bCortina:10` `bFrente:16` `bVano:35` `bEdificio:38` `muTri:45` `bFuera:46` `bLimas:59` `bLocal:64`
 
-## js/mundo/maipu-b-rubros.js — 14 KB, 57 líneas
+## js/mundo/maipu-b-rubros.js — 16 KB, 65 líneas
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
-`rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:20` `rbEscritorio:23` `rbRepisa:24` `B_RUBROS:26`
+`rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:16` `rbSilla:25` `rbMesa:28` `rbEscritorio:31` `rbRepisa:32` `B_RUBROS:34`
 
 ## js/mundo/maipu-interior-base.js — 9 KB, 61 líneas
 _marco de un mueble: x a lo largo de la pared, z hacia adentro_
@@ -959,9 +959,9 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 87 KB, 560 líneas
+## js/juego/cortes.js — 88 KB, 561 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `lentesVidrio:335` `lentesMat:343` `gorroFino:349` `corteGorro:439` `COLETA:470` `coletaViste:471` `corteRedondea:477` `CORTE_FLECO:500` `cortePone:501`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:97` `gorroVuelta:107` `cascoMete:124` `vidrioHunde:145` `viseraSube:150` `CAP:161` `capuchaBusca:162` `capuchaCraneo:169` `capuchaAlisa:175` `capuchaPelo:186` `capuchaRuedo:193` `capuchaCinta:213` `capuchaCose:220` `filtrosBusca:228` `filtroRejilla:246` `gomaBusca:264` `gomaParche:270` `gomaLabio:276` `valvulaBusca:288` `valvulaArma:296` `lentesBusca:306` `lentesArma:315` `lentesVidrio:336` `lentesMat:344` `gorroFino:350` `corteGorro:440` `COLETA:471` `coletaViste:472` `corteRedondea:478` `CORTE_FLECO:501` `cortePone:502`
 
 ## js/juego/correas-mascara.js — 14 KB, 93 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_

@@ -17,4 +17,5 @@ for k,n,q in (("diff","color",86),("nor_gl","relieve",88),("arm","arm",84)):
     for i,(m,_,_,_,*q2) in enumerate(L):
         F=[f for f in glob.glob(f"{sys.argv[1]}/{m}/textures/*{q2[1] if len(q2)>1 else ""}_{k}_1k.jpg") if "glass" not in f]
         I=tapa(Image.open(F[0]).convert("RGB"),m);A.paste((apaga(I,m) if k=="diff" else I).resize((512,512),Image.LANCZOS),(i%4*512,i//4*512))
+    if k=="arm":A=A.resize((A.width//2,A.height//2),Image.LANCZOS) # aspereza y metal no necesitan más, y la tarjeta lo agradece
     A.save(f"{sale}/{n}.webp",quality=q,method=6);print(n,os.path.getsize(f"{sale}/{n}.webp")//1024,"KB")
