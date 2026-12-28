@@ -758,7 +758,7 @@ const CONFIG = {
     lado: [1.5, 0.95], // m adelante y al lado de su dueño
     vel: 15, trote: 9, // m/s yendo a una orden y, a lo menos, siguiendo
     lejos: 45,         // m: más lejos que eso, o sin camino, aparece junto a su dueño
-    salto: 8,          // m: si su dueño cambia de lugar así de lejos de una vez (la compuerta de PM-01), aparece con él apenas pisa
+    salto: 3,          // m: si su dueño cambia de lugar así de lejos de una vez (la compuerta de PM-01), aparece con él apenas pisa
     ruta: 6000,        // celdas que revisa al buscar un camino
     olfato: { cada: 34, dura: 14, lejos: 12, busca: 3500 }, // en una cacería guía solo hacia la huella o la guarida. cada: s entre una vez y otra · dura: s que va adelante · lejos: más cerca que esto ya no guía · busca: cuadros de calle que revisa
     guardia: { cada: 12, cerca: 3.4, dano: 10, aturde: 1.3 } // frena solo a la que entra por la espalda. cada: s entre una y otra
