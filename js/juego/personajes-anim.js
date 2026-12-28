@@ -197,28 +197,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.hdRY+=clamp(s.turnV*0.1,-0.5,0.5);
     TJ.chRY+=clamp(s.turnV*0.06,-0.4,0.4);
   }
-  if(s.skidT>0&&!air&&!s.sliding){
-    R.on=false;
-    TJ.chRX=0.17;
-    TJ.spRX=0.07;
-    TJ.hdRX=-0.05;
-    TJ.hipsRX=0.06;
-    TJ.thLX=1.0;
-    TJ.knL=0.35;
-    TJ.anL=0.5;
-    TJ.toL=0.2;
-    TJ.thRX=0.15;
-    TJ.knR=1.5;
-    TJ.anR=-0.2;
-    TJ.thLZ=-0.12;
-    TJ.thRZ=0.2;
-    TJ.shLX=0.5;
-    TJ.shRX=0.6;
-    TJ.shLZ=-1.15;
-    TJ.shRZ=1.15;
-    TJ.elL=TJ.elR=0.5;
-    TJ.hair=0.5;
-  }
+  if(s.skidT>0&&!air&&!s.sliding&&K.qb){R.on=false;quiebreDerrapa(s,K,TJ);} // personajes-quiebre.js
   if(!air&&!s.sliding&&crouch>0){
     TJ.thLX+=0.95*crouch;
     TJ.thRX+=0.95*crouch;
