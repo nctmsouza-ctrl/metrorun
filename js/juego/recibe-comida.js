@@ -8,21 +8,20 @@ const comidaDias=(v,A)=>{const n=v?vecVivos(v).length:0;return n?(v.comida+(A.st
 // lo que dice la pizarra: días que hay y, si Rubén marcó algo, qué y dónde
 function comidaTexto(v,A){
   const S=VOL_.gente.semana,d=Math.min(S,Math.floor(comidaDias(v,A))),i=datoHay(),q=i>=0&&["conservas","reserva"].includes(A.dat?.q)?CAJAS[i]:null;
-  return{d,S,pie:d>=S?"Alcanza para la semana":d<1?"No alcanza para hoy":d===1?"Alcanza para un día":"Alcanza para "+d+" días",va:q?"Hay más en "+q.rotulo[0]+q.rotulo.slice(1).toLowerCase()+", a "+datoMetros(q)+" m":""};
+  return{d,S,pie:d>=S?"Comida para la semana":d<1?"No hay comida para hoy":d===1?"Comida para un día":"Comida para "+d+" días",va:q?"Más en "+q.rotulo[0]+q.rotulo.slice(1).toLowerCase()+", a "+datoMetros(q)+" m":""};
 }
 // con tiza, a mano: una lata llena por día que hay y una vacía por día que falta
 function comidaPinta({d,S,pie,va}){
   const c=RCM.cv.getContext("2d"),W=RCM.cv.width,H=RCM.cv.height,az=azarDe(d*31+7),t=()=>(az()-0.5)*5,tiza="#e9e4d2";
   c.fillStyle="#26302b";c.fillRect(0,0,W,H);for(let i=0;i<90;i++){c.fillStyle="rgba(220,225,210,"+(0.01+0.025*az())+")";c.beginPath();c.ellipse(az()*W,az()*H,40+az()*120,8+az()*26,az()-0.5,0,6.3);c.fill();}
-  c.lineCap=c.lineJoin="round";c.fillStyle=c.strokeStyle=tiza;c.font="700 92px "+RAV.letra;c.fillText("COMIDA",44,104);
-  c.font="600 56px "+RAV.letra;c.fillStyle=d<VOL_.gente.pocos?"#ff9a7a":tiza;c.textAlign="right";c.fillText(pie,W-44,100,480);c.textAlign="left";
+  c.lineCap=c.lineJoin="round";c.fillStyle=c.strokeStyle=tiza;c.font="700 100px "+RAV.letra;if(d<VOL_.gente.pocos)c.fillStyle="#ff9a7a";c.fillText(pie,44,106,W-88);
   const a=(W-88)/S;for(let i=0;i<S;i++){
     const x=44+a*i+a*0.14+t(),y=146+t(),w=a*0.7,h=150,si=i<d;c.lineWidth=7;c.globalAlpha=si?1:0.85;c.strokeStyle=si?tiza:d<VOL_.gente.pocos?"#ff9a7a":"#9aa79c";
     c.beginPath();c.ellipse(x+w/2,y+14,w/2,13,0,0,6.3);c.moveTo(x,y+14);c.lineTo(x+t()*0.4,y+h);c.quadraticCurveTo(x+w/2,y+h+22,x+w,y+h);c.lineTo(x+w,y+14);c.stroke();
     if(si){c.lineWidth=9;for(let k=0;k<7;k++){c.globalAlpha=0.75;c.beginPath();c.moveTo(x+9,y+48+k*13+t());c.lineTo(x+w-9,y+40+k*13+t());c.stroke();}}
     else{c.beginPath();c.moveTo(x+14,y+44);c.lineTo(x+w-14,y+h-10);c.moveTo(x+w-14,y+44);c.lineTo(x+14,y+h-10);c.stroke();}
   }
-  c.globalAlpha=1;if(va){c.fillStyle=c.strokeStyle="#ffcf5c";c.lineWidth=8;c.beginPath();c.moveTo(46,382);c.lineTo(100,382);c.moveTo(80,362);c.lineTo(102,382);c.lineTo(80,402);c.stroke();c.font="700 66px "+RAV.letra;c.fillText(va,124,402,W-160);}
+  c.globalAlpha=1;if(va){c.fillStyle=c.strokeStyle="#ffcf5c";c.lineWidth=8;c.beginPath();c.moveTo(46,382);c.lineTo(100,382);c.moveTo(80,362);c.lineTo(102,382);c.lineTo(80,402);c.stroke();c.font="700 82px "+RAV.letra;c.fillText(va,124,408,W-164);}
   RCM.tex.needsUpdate=true;
 }
 function comidaInstalar(){
@@ -34,12 +33,26 @@ function comidaInstalar(){
   g.position.set(...P.sitio);g.rotation.set(P.cae,P.giro,0,"YXZ");g.name="pizarra_comida";escenas.metroScene.add(g);
   const V=RCB_.comida.vapor;for(const [x,y,z,s] of V.sitios)for(let i=0;i<V.nubes;i++){const o=new THREE.Sprite(new THREE.SpriteMaterial({map:TX_HUMO,color:0xffe2ba,transparent:true,opacity:0,depthWrite:false}));o.userData={x,y,z,s,f:i/V.nubes+x};o.visible=false;escenas.metroScene.add(o);RCM.vapor.push(o);}
 }
+// los que comen lo que trajiste, cuando llegas a la mesa: te miran, levantan el tazón y siguen comiendo. Una vez por comida, cada uno a su tiempo y con la cuchara abajo
+function comidaBrinda(dt){
+  const B=RCB_.comida.brinda,m=RCA.mesa,x=RCB_.mesa.caja[0]-st.x,z=RCB_.mesa.caja[2]-st.z;
+  if(m&&!m.brindo&&Math.hypot(x,z)<B.cerca&&-(x*Math.sin(cam.yaw)+z*Math.cos(cam.yaw))>0){
+    const L=Object.values(VECV.o).filter(o=>o.en==="mesa"&&o.fase==="hace"&&o.m>=1&&!o.sale&&!o.cha&&!o.tos).sort((a,b)=>Math.hypot(a.x-st.x,a.z-st.z)-Math.hypot(b.x-st.x,b.z-st.z));
+    if(L.length>=Math.min(2,Object.keys(m.L).length||1)){m.brindo=true;L.forEach((o,i)=>{o.br=-B.sigue*i;});}
+  }
+  for(const id in VECV.o){const o=VECV.o[id];if(o.br==null)continue;
+    if(o.br<0||o.br>0||vecQuieta(o))o.br+=dt;if(o.br>0&&o.br<dt*1.5&&!vecQuieta(o))o.br=0; // espera a que la cuchara baje
+    o.brinda=_vpS(0,B.sube,o.br)*(1-_vpS(B.sube+B.queda,B.sube*2+B.queda,o.br));
+    if(o.br>B.mira||o.sale||o.fase!=="hace"||o.en!=="mesa"){o.br=null;o.brinda=0;}}
+}
+const comidaMira=o=>o.br!=null&&o.br>-0.5&&!CHA.d; // mientras dura, los ojos en ti
 // un cuadro (lo llama updSalida)
 function updComida(dt){
   const v=VECV.v;if(ciclo.fuera||!v||red.duelo){if(RCM.g)RCM.g.visible=false;for(const o of RCM.vapor)o.visible=false;return;}
   if(!RCM.g)comidaInstalar();RCM.g.visible=true;
   const C=RCB_.comida,A=ciclo.alijo,come=!!RCA.mesa;RCM.hambre=comidaDias(v,A)<VOL_.gente.pocos&&!come;
   const T=comidaTexto(v,A),k=JSON.stringify(T);if(k!==RCM.clave){RCM.clave=k;comidaPinta(T);}
+  comidaBrinda(dt);
   // las caras: de pena con hambre; contentos los que comen lo que trajiste. A quien te espera en la compuerta lo lleva recibe-animo.js
   for(const id in VECV.o){const o=VECV.o[id],s=RCM.hambre?-C.cara[0]:come&&o.en==="mesa"?C.cara[1]:0;if(RCA.vec?.id!==id&&(s||RCM.caras[id])){o.K.sonrie=s;RCM.caras[id]=!!s;}}
   const meta=C.luz[RCM.hambre?0:come?2:1];RCM.k+=clamp(meta-RCM.k,-dt*0.4,dt*0.4);
