@@ -2103,17 +2103,17 @@ _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
 `recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `recibeMesa:44` `updMesaCome:49` `recibeMiraCajon:58` `updVecinoEspera:62` `recibeSaludo:70` `recibeGesto:76`
 
-## js/juego/recibe-comida.js — 7 KB, 63 líneas
+## js/juego/recibe-comida.js — 8 KB, 72 líneas
 _para cuántos días alcanza lo que hay, con lo guardado en el alijo_
-`RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `updComida:50`
+`RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `comidaLuz:52` `updComida:59`
 
 ## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
 `VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `vobAlmohada:65` `VOB_BULTO:72` `VOB_TAPADO:74` `vobFrazada:76` `vobRopa:91` `vobCucharaEn:101` `vobPalo:102` `vobSuelta:104` `vobLejos:106` `vobVentilador:112` `vobElastico:116`
 
-## js/juego/vecinos-poses.js — 19 KB, 174 líneas
+## js/juego/vecinos-poses.js — 19 KB, 180 líneas
 _un punto respecto de su cadera sentada: fw adelante, r a la derecha, y sobre el piso (m)_
-`vpoMano:14` `vpoHerramienta:21` `vpoGesto:29` `vpoPiernas:46` `vpoCadera:53` `vpoAcuesta:55` `vpoMira:68` `VPO_HACE:76` `VPO_LUCHE:149` `vpoLuche:150` `vpoDespues:165`
+`vpoMano:14` `vpoHerramienta:21` `vpoGesto:29` `vpoPiernas:46` `vpoCadera:53` `vpoAcuesta:55` `vpoMira:68` `vpoGracias:77` `VPO_HACE:82` `VPO_LUCHE:155` `vpoLuche:156` `vpoDespues:171`
 
 ## js/juego/vecinos-falta.js — 9 KB, 102 líneas
 _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó derecha_
