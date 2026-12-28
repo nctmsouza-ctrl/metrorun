@@ -6,7 +6,7 @@
 import bpy, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from niveles import *
-import grafitera2
+import grafitera2, sisa
 VOC["grafitera"] = grafitera2.grafitera
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")); SAL = os.path.join(RAIZ, "modelos", "trajes")
 GRUPO = {1: "1", 2: "2", 3: "3", 4: "4"}
@@ -19,7 +19,7 @@ def piezas(v, n):
         import hacer_cantante; return hacer_cantante.piezas(n)
     bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(RAIZ, "modelos", "p_%s.glb" % v))
     L.TEXTURA = 0 if os.environ.get("CV_SIN_HORNEAR") else int(os.environ.get("CV_TEXTURA", "2048")); L.LADOS = {"color": L.TEXTURA, "relieve": L.TEXTURA, "material": L.TEXTURA // 2}; L.SEM, L.LADO = (3.0, 1.0, 7.0), 0.0
-    empieza(v, n, G); e.G = G; mas(v); VOC[v](n)
+    empieza(v, n, G); e.G = G; mas(v); VOC[v](n); sisa.pon(v, n)
     ex = {"cuerpo": e.M, "cuelgan": e.cuelgan, "nivel": n, "color": "c_%s_%s" % (v, GRUPO[n])}
     if e.espalda: ex["espalda"] = e.espalda
     if v == "atleta": ex["sinHueso"] = ["arcoE"]   # el arco viejo de la espalda: esa arma ya no existe
