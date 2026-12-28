@@ -114,7 +114,7 @@ function caraLuz(dt){
 // antes de dibujar la malla m del cuerpo K le dice a la tarjeta si tiene los ojos cerrados. Después lo borra: Three usa esa matriz para saber dónde cae un disparo
 function ojosMalla(m,K){
   const antes=m.onBeforeRender,luego=m.onAfterRender,s=K.ojS??(K.ojS=Math.random());let c=0,t0=0,sr=0;
-  m.onBeforeRender=function(...a){antes.apply(this,a);if(a[2]===camera)caraCerca(K);const t=performance.now(),q=K.duerme||K.rag&&!K.ragArr?1:0,e=m.bindMatrixInverse.elements;c+=(q-c)*Math.min(1,(t-t0)/180);sr+=((K.sonrie||0)*(1-q)-sr)*Math.min(1,(t-t0)/280);t0=t;if(Math.abs(q-c)<0.01)c=q;
+  m.onBeforeRender=function(...a){antes.apply(this,a);if(a[2]===camera)caraCerca(K);const t=performance.now(),q=K.duerme||K.rag&&!K.ragArr?1:0,e=m.bindMatrixInverse.elements;c+=(q-c)*Math.min(1,(t-t0)/180);sr+=((K.sonrie||0)*(1-q)-sr)*Math.min(1,(t-t0)/280);t0=t;if(Math.abs(q-c)<0.01)c=q;if(sr<-0.025||K.cejaK)cejasMueve(K,Math.round(clamp(-sr,0,1)*20)/20);
     e[3]=c;e[7]=s;e[11]=(introCine()?0:CARAL.de===K?1+CONFIG.caras.charla.ojos*CARAL.k:1)+2*(sr<0?20*(sr<-0.025)+Math.round(clamp(-sr,0,1)*20):Math.round(Math.min(sr,1)*20));const h=K.habla;if(h&&h.a>0.004)e[15]=1+Math.round(clamp(h.a,0,1)*63)+0.01+0.49*(1+clamp(h.r,-1,1));};
   m.onAfterRender=function(...a){luego.apply(this,a);const e=m.bindMatrixInverse.elements;e[3]=e[7]=e[11]=0;e[15]=1;};
 }
