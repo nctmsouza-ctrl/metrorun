@@ -1474,7 +1474,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     cabeza: 40,       // lo mismo, en la cabeza
     suerte: 0.85,     // probabilidad de que se suelte (0 = nunca se despedazan)
     brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
-    vuelve: { dura: 1.1, k: 34, c: 11.5, pisa: 0.3 }, // enderezarse después de un fierrazo: s que dura el efecto · fuerza y freno con que vuelve (menos fuerza: más lento) · s en que los pies se quedan plantados
+    vuelve: { dura: 1.1, k: 34, c: 11.5, pisa: 0.3, bala: 0.9 }, // bala: s con un tiro fuerte · enderezarse después de un fierrazo: s que dura el efecto · fuerza y freno con que vuelve (menos fuerza: más lento) · s en que los pies se quedan plantados
     pesaFierro: { tubo: 1.3, machete: 0.95, hacha: 1.2 }, // de eso, cuánto se lo lleva cada arma: el tubo no corta, empuja; el machete pasa de largo
     fierro: 1.7,      // cuánto más se dobla la criatura con un fierro que con una bala de la misma fuerza
     apoya: 0.1,       // parte del golpe que el tubo queda apoyado en el cuerpo antes de rebotar (0,1 son unos 3 cuadros)
@@ -1630,7 +1630,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       radio: 1.4,           // m: hasta dónde oscurece un objeto a lo que tiene al lado
       fuerza: 1.15,         // 1 = la oclusión medida; más alto, rincones más hondos
       lejos: [60, 130],     // m: entre estas distancias se apaga
-      cerca: [0.6, 1.2, 3.5], // qué parte de la fuerza queda pegado a la cámara, y entre qué distancias (m) llega a la entera: que no tizne las caras
+      cerca: [0.6, 1.2, 3.5, 0.5], // qué parte de la fuerza queda pegado a la cámara, y entre qué distancias (m) llega a la entera: que no tizne las caras · el cuarto: a menos de 1 m (la distancia de una cara), lo que está menos tapado que esto queda limpio
       cuerpos: 12, verCuerpos: 30, cuerpo: 0.9, // cuántas personas a la vez, hasta qué distancia (m) y cuánto oscurecen el piso
       radios: [0.12, 0.12, 0.19, 0.21, 0.13],     // m: pie, pie, cadera, pecho y cabeza
       lampara: 0.55, lamparaPlena: 0.12         // sombra que cada persona le hace a la lámpara más fuerte: cuánto oscurece y con qué fuerza de luz llega a eso

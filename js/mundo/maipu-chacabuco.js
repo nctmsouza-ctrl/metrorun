@@ -39,7 +39,7 @@ function cjCalle(){const R=aRand(6901),Y=0.15,N=C3(0x24262a),k=C3(0x9c9a90);
   for(let i=0;i<31;i++){const a=9+i*3.62;if(a>119)break;orPlano("conc",a,a>34?(a>68?86.6:88.1):89.5,a+3.58,a>102?94.8:95.2,Y+0.013,true,cmul(k,0.84+R()*0.18));}
   for(let i=0;i<20;i++)orPlano("conc",4,2+i*4.4,i<6?8.2:6.3,6.36+i*4.4,Y+0.013,true,cmul(k,0.84+R()*0.18));
   // quitasoles del bar con sus mesas
-  for(const [a,e] of [[46.8,0],[49.6,0.16],[52.4,0]]){acylL("met",a,Y,91,0.035,2.5,8,BC.metal,false);orCol(a-0.2,90.8,a+0.2,91.2,Y,Y+2.4);for(let i=0;i<8;i++){if(e&&i%3===1)continue;const p=i/8*6.2832,q=(i+1)/8*6.2832,P=[[a+Math.cos(p)*1.35,Y+2.15-e,91+Math.sin(p)*1.35],[a,Y+2.75,91],[a,Y+2.75,91],[a+Math.cos(q)*1.35,Y+2.15-e,91+Math.sin(q)*1.35]];lq("fab",P[0],P[1],P[3],P[3],cmul(C3(0xb09a68),0.85+R()*0.25));lq("fab",P[3],P[1],P[0],P[0],C3(0x6a5c40));}rbSilla(a+0.9,91.3,1.4,Y,0x5a3c2c,R()<0.4);rbSilla(a-0.8,90.6,-1.6,Y,0x5a3c2c,R()<0.4);}
+  for(const [a,e] of [[46.8,0],[49.6,0.16],[52.4,0]]){acylL("met",a,Y,91,0.035,2.5,8,BC.metal,false);orCol(a-0.2,90.8,a+0.2,91.2,Y,Y+2.4);{const K=[];for(let i=0;i<8;i++)K.push(e&&i%3===1?0:0.85+R()*0.25);feSombrilla(a,91,Y+2.75,0.6+e,1.35,C3(0x9c8a62),K);}rbSilla(a+0.9,91.3,1.4,Y,0x5a3c2c,R()<0.4);rbSilla(a-0.8,90.6,-1.6,Y,0x5a3c2c,R()<0.4);}
   // reja y portón del pasaje
   orEn(33,88.4,0.3,0,()=>suRejaB(0,0,2,0,Y,2.4,N,0.15));suRejaB(36.2,88.4,37.4,88.4,Y,2.4,N,0.15);
   // reja de la escalinata y de la oficina

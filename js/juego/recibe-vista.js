@@ -17,7 +17,7 @@ function recibeInstalar(){const [x,y,z]=RCB_.farol,f=rubenFarol();f.position.set
   // de afuera entra frío por la junta de la compuerta; las reservas y la gente, en luz tibia. Resplandores pintados, sin sumar luces
   for(const [c,w,h,k,p,r] of RCB_.luces){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:glowTex,color:c,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:!r[1],polygonOffsetFactor:-4}));m.position.set(...p);m.rotation.set(...r);m.material.color.multiplyScalar(2*k);m.name="luz_entrada";escenas.metroScene.add(m);}
   for(const [id,rx,,,dy,t] of RES_.hay)if(hasModel("prop_"+id)){const m=RESV[id]=new THREE.Mesh(...muebleGLB("prop_"+id));m.position.set(rx,RES_.y+dy,RES_.z);m.scale.setScalar(t);m.rotation.y=Math.PI;m.name="reserva_"+id;m.castShadow=m.receiveShadow=true;m.visible=false;escenas.metroScene.add(conLOD(m));}
-  const ia=escenas.get("metro-pm01").interactables.find(q=>q.id==="salir"),txt=ia?.txt;if(ia)Object.defineProperty(ia,"txt",{get:()=>perdidaHay()?"COMPUERTA · Salir a buscar tu mochila":datoHay()>=0?"COMPUERTA · Salir a buscar: "+datoPremio():txt}); // la puerta nombra el premio
+  const ia=escenas.get("metro-pm01").interactables.find(q=>q.id==="salir"),txt=ia?.txt;if(ia)Object.defineProperty(ia,"txt",{get:()=>perdidaHay()?"COMPUERTA · Salir a buscar tu mochila":datoHay()>=0&&!(SAL.t>0&&SAL.luto&&!datoPara())?"COMPUERTA · Salir a buscar: "+datoPremio():txt}); // la puerta nombra el premio
   hazInstalar();hojaInstalar();mesaInstalar();
 } // una vez, al crear las escenas
 // la franja en el piso, que se abre y se apaga al alejarse, y tres hojas de aire iluminado que salen de la junta
@@ -87,13 +87,31 @@ function recibeFrase(o,d){
 // d: lo mismo que muestra el cierre (salidaCierra). Se turnan los que ya viven en la base
 function recibeLlega(d){
   d.gente=genteAhora();const luto=d.gente?.que==="luto"||d.gente?.que==="grave";
-  const L=Object.keys(RCB_.quienes).filter(recibePuede);for(const o in RECV)delete RECV[o];
+  const L=Object.keys(RCB_.quienes).filter(recibePuede);for(const o in RECV)delete RECV[o];recibeLuz("",null,null);
   const n=prog.sal.n%(L.length||1),sube=prog.lvl>d.lvl&&!luto;
-  [...L.slice(n),...L.slice(0,n)].slice(0,sube?2:1).forEach((o,k)=>{const [x,z]=k?RCB_.sitio2:RCB_.sitio; // si se subió de nivel, vienen los dos; habla uno solo
-    RECV[o]={va:RCB_.espera+k,C:recibeCamino(o,k),mesa:null,k,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7,g:luto?"asiente":d.cae?"saluda":RCB_.quienes[o].gesto,sonrie:d.cae||luto?0:RCB_.sonrie};OFIV.dicho.add(o);if(!k)recibeCarga(o,d.trae);}); // ya se saludaron
+  [...L.slice(n),...L.slice(0,n)].slice(0,sube?2:1).forEach((o,k)=>{const [x,z]=k?RCB_.sitio2:RCB_.sitio,G=k||!luto?null:recibeLleva(o,d.gente.id,x,z); // si se subió de nivel, vienen los dos; habla uno solo
+    RECV[o]={va:G?RCB_.lleva.espera:RCB_.espera+k,C:G||recibeCamino(o,k),guia:!!G,falta:RCB_.lleva.aguanta,mesa:null,k,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7,g:luto?"asiente":d.cae?"saluda":RCB_.quienes[o].gesto,sonrie:d.cae||luto?0:RCB_.sonrie};OFIV.dicho.add(o);if(!k)recibeCarga(o,G?[]:d.trae);}); // ya se saludaron
 }
 // de la compuerta a la mesa del comedor y de ahí a su puesto. El tercer número: s que se queda, mirando la mesa
 function recibeCamino(o,k){const M=RCB_.mesa,[x,z]=M.sitios[k];return[...M.camino,[x,M.antes],[x,z,M.queda],[x,M.antes],...M.camino.slice(1).reverse(),...RCB_.quienes[o].camino.slice(1)];}
+// el farol que le dejan prendido a quien está grave: se ve desde el pasillo. L: null lo apaga (quien murió ya tiene su vela)
+function recibeLuz(id,q,L){
+  let g=RECL.g;if(!L){if(g)g.visible=false;return;}
+  if(!g){g=RECL.g=new THREE.Group();const f=rubenFarol(),h=RECL.h=glow(0xff9238,2.4,1.7,L[2]);f.userData.prende(true);h.position.set(0,0.45,0);g.add(f,h);g.name="farol_grave";escenas.metroScene.add(g);}
+  g.position.set(q[0]-Math.sin(q[2])*L[0],VEV_.piso,q[1]+q[5]*L[1]);g.visible=true;RECL.id=id;
+}
+// de la compuerta al lado de la cama de id y de ahí a su puesto; null si no hay por dónde. El cuarto número: hacia dónde mira
+const RECL={g:null,h:null,id:""};
+function recibeLleva(o,id,x,z){
+  const k=VEC_.gente[id].cama*2,q=VEC_.sitios.cama[k/2],G=VCAM.g||vcamArma(PMR.cajas),ronda=RCB_.quienes[o].camino.slice(2),L=RCB_.lleva,muerto=!!VECV.v.g[id].muere;
+  let [X,Z,giro]=VEC_.sitios.velar[k],va=vcamBusca(G,[x,z],[X,Z]);if(!va)return null;recibeLuz(id,q,muerto?null:L.luz);
+  if(muerto){ // te deja entrar solo
+    const P=[[x,z],...va];let n=P.length-1;while(n>1&&Math.hypot(P[n-1][0]-X,P[n-1][1]-Z)<L.afuera)n--;
+    const [a,b]=P[n-1],[c,d]=P[n],l=Math.hypot(c-a,d-b)||1,ux=(c-a)/l,uz=(d-b)/l;let t=l;while(t>0&&Math.hypot(a+ux*t-X,b+uz*t-Z)<L.afuera)t-=0.1;
+    const e=[0.85,-0.85,0].map(m=>[a+ux*t-uz*m,b+uz*t+ux*m]).find(p=>vcamLibre(G,...p))||[a,b];va=[...P.slice(1,n),e];giro=Math.atan2(e[0]-q[0],e[1]-q[1]);[X,Z]=e;
+  }
+  const vuelve=vcamBusca(G,[X,Z],ronda[0]);return vuelve&&[...va.slice(0,-1),[X,Z,L.queda,giro],...vuelve,...ronda.slice(1)];
+}
 // un paso del que recibe; r: dónde estaría por su ronda, que es donde termina
 function recibePaso(o,t,r){
   const R=RECV[o];if(!R)return r;
@@ -102,13 +120,17 @@ function recibePaso(o,t,r){
   const dt=clamp(t-(R.t||t),0,0.1);R.t=t;
   if(R.va>0){
     const V=K?.vivo;if(V){V.ve=true;V.tM=1;if(RCJ.o===o&&RCJ.puesto)recibeMiraCaja(V,R.va);if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:R.g,u:0,d:RCB_.saluda,l:1});}else if(R.saluda==null&&!R.asiente&&!V.g){R.asiente=true;Object.assign(V,{g:"asiente",u:0,d:1.5});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
-    if(R.dice&&R.va<RCB_.espera-RCB_.habla){oficioDice(o,R.dice,true);R.dice="";}
+    if(R.dice&&R.va<(R.guia?RCB_.lleva.espera:RCB_.espera)-RCB_.habla){oficioDice(o,R.dice,true);R.dice="";}
     R.va=!R.dice&&Math.hypot(st.x-R.x,st.z-R.z)>RCB_.lejos?0:R.va-dt;
     return{x:R.x,z:R.z,face:Math.atan2(R.x-st.x,R.z-st.z),vel:0};
   }
-  const C=R.C,[x,z,queda]=C[R.i]||[r.x,r.z],dx=x-R.x,dz=z-R.z,d=Math.hypot(dx,dz),p=RCB_.vel*dt;
-  if(d<=0.02&&queda&&(R.mesa=(R.mesa||0)+dt)<queda){const V=K?.vivo;if(V)V.ve=R.mesa>3;return{x,z,face:RCB_.mesa.mira,vel:0};} // en la mesa: primero lo que deja, después te sigue con la vista
-  if(d<=Math.max(p,0.02)){R.x=x;R.z=z;if(queda&&!(R.mesa>=queda))return{x,z,face:RCB_.mesa.mira,vel:0};if(R.i++>=C.length){delete RECV[o];return r;}}
+  if(R.guia&&!R.mesa&&R.falta>0){ // te va mostrando el camino: si te quedas atrás, se da vuelta y te espera
+    const l=Math.hypot(st.x-R.x,st.z-R.z);R.para=l>RCB_.lleva.lejos-(R.para?2:0);
+    if(R.para){R.falta-=dt;const V=K?.vivo;if(V){V.ve=true;V.tM=1;}return{x:R.x,z:R.z,face:Math.atan2(R.x-st.x,R.z-st.z),vel:0};}
+  }
+  const C=R.C,[x,z,queda,mira=RCB_.mesa.mira]=C[R.i]||[r.x,r.z],dx=x-R.x,dz=z-R.z,d=Math.hypot(dx,dz),p=RCB_.vel*dt;
+  if(d<=0.02&&queda&&(R.mesa=(R.mesa||0)+dt)<queda){const V=K?.vivo;if(V){V.ve=R.guia?R.mesa%14>10:R.mesa>3;V.tM=1;if(!V.ve&&R.guia){V.tx=0;V.ty=-0.5;V.tG=9;}}return{x,z,face:mira,vel:0};} // en la mesa: primero lo que deja, después te sigue con la vista
+  if(d<=Math.max(p,0.02)){R.x=x;R.z=z;if(queda&&!(R.mesa>=queda))return{x,z,face:mira,vel:0};if(R.i++>=C.length){delete RECV[o];return r;}}
   else{R.x+=dx/d*p;R.z+=dz/d*p;}
   return{x:R.x,z:R.z,face:d>0.02?Math.atan2(-dx,-dz):r.face,vel:RCB_.vel};
 }
