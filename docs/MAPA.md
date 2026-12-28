@@ -1834,13 +1834,13 @@ _dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carn
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los escribe el taller en tools_
 `AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:11` `ahogadoTrae:14` `ahogadoViste:23` `ahoBoca2:35` `ahoOye:43` `ahogadoSuena:44` `ahoSalpica:81` `ahogadoImpacto:82` `ahogadoRevienta:90` `ahogadoBorra:96` `ahogadoCae:99` `ahogadoCaidos:104` `AHO_TAPAS:114` `ahogadoTapas:115` `ahogadoProbar:127`
 
-## js/juego/jefe-ahogado-anim.js — 27 KB, 206 líneas
+## js/juego/jefe-ahogado-anim.js — 27 KB, 207 líneas
 _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae derecho, con un vaivén (x, z) de m_
-`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:157` `ahoCola:167` `ahoApoyos:184` `ahoPisa:202`
+`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:158` `ahoCola:168` `ahoApoyos:185` `ahoPisa:203`
 
-## js/juego/montar-vista.js — 18 KB, 203 líneas
+## js/juego/montar-vista.js — 20 KB, 209 líneas
 _un punto del lomo (m, con la criatura quieta y mirando a -z) llevado al mundo por los huesos de verdad_
-`MOV_:5` `VOX_:14` `MONV:16` `montaCuero:19` `montaLado:24` `montaCuadro:28` `montaChispa:60` `montaCadera:65` `montaPone:73` `montaPuno:123` `montaEnMano:125` `montaRaiz:135` `montaToma:140` `montaBrazo:146` `montaFierro:157` `montaCae:159` `montaPatalea:169` `montaManoOye:177` `montaArma:185` `montaManda:188` `montaEntrada:190` `MONTA_USO:195` `montaPista:198`
+`MOV_:5` `VOX_:14` `MONV:16` `montaCuero:19` `montaLado:24` `montaCuadro:28` `montaChispa:60` `montaCadera:65` `montaPone:73` `montaPuno:124` `montaEnMano:126` `montaRaiz:138` `montaToma:143` `montaBrazo:149` `montaFierro:160` `montaCae:162` `montaPatalea:175` `montaManoOye:183` `montaArma:191` `montaManda:194` `montaEntrada:196` `MONTA_USO:201` `montaPista:204`
 
 ## js/juego/pesadillas-peso.js — 3 KB, 34 líneas
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
