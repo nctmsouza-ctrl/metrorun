@@ -159,7 +159,7 @@ class Bestia{
       // orientación de la mano: suelo, rumbo y talón
       const qs=q[5].setFromUnitVectors(up,P.nor),qy=q[6].setFromAxisAngle(up,P.rum);P.qm=(P.qm||new T.Quaternion()).copy(qs).multiply(qy);P.qt=(P.qt||new T.Quaternion()).setFromAxisAngle(u[3].set(1,0,0),-P.th).premultiply(P.qm);
       P.mun.copy(P.wr);P.mun.y-=P.piv;P.mun.applyQuaternion(P.qt);u[4].set(0,P.piv,0).applyQuaternion(P.qm);P.mun.add(u[4]).add(P.pos);
-      const d=P.mun.distanceTo(P.h0.P),ex=d-P.L*S.estira;if(P.man)P.falta=Math.max(0,d-P.L*.9995);else pide=Math.max(pide,ex*1.1-(P.aire?S.suelta*sua(P.s_/.2)*(1-sua((P.s_-.5)/.4)):0));P.falta=Math.max(0,d-P.L*.9995);}pide=Math.min(pide,30-(this.bajaX||0));
+      const d=P.mun.distanceTo(P.h0.P),ex=d-P.L*S.estira;if(P.man)P.falta=Math.max(0,d-P.L*.9995);else pide=Math.max(pide,ex*1.1-(P.aire?S.suelta*sua(P.s_/.2)*(1-sua((P.s_-.5)/.4)):0));P.falta=Math.max(0,d-P.L*.9995);}pide=Math.min(pide,(S.hunde||30)-(this.bajaX||0)); // hunde: lo más que se agacha para que una pata alcance; en las chicas de City Point, 30 era echarse de guata
     // si una pata no alcanza, baja el cuerpo entero (continuo: sin saltos)
     this.rB=this.rB||new Resorte(S.sube,1);const b=this.bajaX||0,su=.8,me=b+pide;this.bajaX=this.rB.a(me>0?me*me/(me+su):0,dt);if(this.bajaX<0)this.bajaX=0;
     for(const P of this.pat){

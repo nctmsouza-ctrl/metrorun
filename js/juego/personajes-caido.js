@@ -5,7 +5,7 @@
    K.rea: a quién está levantando {p: dónde está, face}; lo pone quien llama a animarCuerpo.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const CAI_={espalda:0.2,boca:0.13,tender:0.45,pararse:0.8,gira:0.65,rodilla:0.42,paso:0.37,lado:0.6,corre:2.2}; // m, m: alto del cuerpo tendido · s, s, s, s · m por brazada · m entre el cuerpo y quien lo levanta · m que se puede acomodar el dibujo
+const CAI_={espalda:0.2,boca:0.13,tender:0.45,pararse:0.8,gira:1.05,rodilla:0.42,paso:0.37,lado:0.6,corre:2.2}; // m, m: alto del cuerpo tendido · s, s, s, s · m por brazada · m entre el cuerpo y quien lo levanta · m que se puede acomodar el dibujo
 const _caiQ=new THREE.Quaternion(),_caiY=new THREE.Vector3(0,1,0);
 // tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 a 1)
 function caidoCuerpo(s,hv,dt,K){

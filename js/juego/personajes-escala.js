@@ -186,7 +186,7 @@ function cuerpoDesde(K,S,m,mi=m){
 function alzaAnda(s,hv,dt,K){
   const A=K.para;if(A||K.esc)ragLimpia(K);if(!A)return;
   if(s.inmovil||K.boca||s.flipT>0||s.sliding||!s.onGround&&(!K.tumba||s.vy<-3)&&A.u>0.3){K.para=null;return;}
-  A.u+=dt/ALZ_.dura*(A.v||1)*(1+clamp(hv/4,0,1)+(s.aimT>0?1:0)); // si ya corre o apunta, se para más rápido
+  A.u+=dt/ALZ_.dura*(A.v||1)*(K.tumba||A.tumba?1:lerp(ALZ_.parte[0],1,suave(A.u/ALZ_.parte[1])))*(1+clamp(hv/4,0,1)+(s.aimT>0?1:0)); // si ya corre o apunta, se para más rápido
   if(A.u>=1){K.para=null;K.caeU=K.caeW=0;return;}
   K.caeU=1-A.u;K.caeW=1-suave(A.u);
 }
@@ -222,6 +222,31 @@ function alzaToma(K,k){
   for(let z=0;z<=ALZ_.corre&&d>0.45;z+=0.02)d=W.set(A.c[0],A.c[1],A.c[2]+z).applyMatrix4(g.matrixWorld).sub(h).distanceTo(S); // si el guardamano queda lejos, la toma más atrás
   tirAlcanza(K,-1,W,q,[0.8,-0.6,0.2],k*(1-suave((d-0.47)/0.1)));
 }
+/* el arma larga que quedó en el suelo no vuela a la espalda: sigue ahí hasta que la derecha llega a la empuñadura, y de ahí sube con la mano y se para con ella.
+   A.rec: {p, q: dónde quedó en el mundo · P, G: dónde se dibuja · k: cuánto va ya con la mano}. La dibuja recogePone, al final del cuadro */
+const _reM=new THREE.Matrix4(),_reN=new THREE.Matrix4(),_reP=new THREE.Vector3(),_reQ=new THREE.Quaternion(),_reE=new THREE.Vector3();
+function alzaRecoge(s,K,A,dt){
+  const u=A.u,R=ALZ_.recoge,q=K.colgadas?.principal,g=K.gunM;
+  if(A.rec===undefined){A.rec=null;if(q&&q.g.visible&&q.id===K.arma&&K.fuPiso>0.5&&g&&!K.tumba&&!K.bulto&&!K.libre){q.g.updateWorldMatrix(true,false);A.rec={p:q.g.getWorldPosition(new THREE.Vector3()),q:q.g.getWorldQuaternion(new THREE.Quaternion()),P:new THREE.Vector3(),G:new THREE.Quaternion(),k:0,id:q.id};}}
+  const r=A.rec;if(!r)return;if(r.k>=1||K.arma!==r.id||K.cambio){if(r.k<1)A.rec=null;return;}
+  if(u>=R.toma)A.mano=true; // desde aquí poseArma ya la lleva en la mano (personajes-anim.js)
+  const k=r.k=suave((u-R.toma)/R.sube),w=suave((u-R.parte)/(R.toma-R.parte)),W=K.armR.wr;K.player.updateMatrixWorld(true);
+  _reN.copy(W.matrixWorld).invert().multiply(g.matrixWorld); // el arma vista desde la muñeca
+  g.matrixWorld.decompose(r.P,r.G,_reE);if(k<1){r.P.lerp(r.p,1-k);r.G.slerp(r.q,1-k);}
+  _reM.compose(r.P,r.G,_reE).multiply(_reN.invert()).decompose(_reP,_reQ,_reE);
+  tirAlcanza(K,1,_reP,_reQ,[0.7,-0.5,0.5],w,null,0.7);MANOS.pide(K,1,k>0||w>0.8?"rollo":"abierta",w*(1-k));
+  K.player.updateMatrixWorld(true);
+  if(k>0){g.matrixWorld.decompose(_reP,_reQ,_reE);const P=_esV[0].copy(r.P).lerp(_reP,suave(k*2)),G=_esQ[4].copy(r.G).slerp(_reQ,suave(k*2)),L=r.ult||(r.ult={p:r.p.clone(),q:r.q.clone()}),d=P.distanceTo(L.p),t=R.rapidez*dt; // nunca salta, aunque el brazo cambie de golpe
+    if(d>t)P.lerpVectors(L.p,_esV[1].copy(P),t/d);G.copy(_esQ[5].copy(L.q).rotateTowards(G,R.giro*dt));L.p.copy(P);L.q.copy(G);r.P.copy(P);r.G.copy(G);
+    if(P.distanceTo(_reP)>0.03||G.angleTo(_reQ)>0.15)r.k=Math.min(k,0.999);} // recién cuando la alcanza queda en la mano
+}
+// el arma que está recogiendo se dibuja donde dijo alzaRecoge; cuando ya va con la mano, queda la de la mano
+function recogePone(K){
+  const r=K.para?.rec,q=K.colgadas?.principal;if(!r||!q)return false;if(r.k>=1){if(K.armaG)K.armaG.visible=true;q.g.visible=false;return false;}
+  if(K.armaG)K.armaG.visible=false;q.g.visible=true;const o=q.g.parent;o.updateWorldMatrix(true,false);q.g.position.copy(o.worldToLocal(_reP.copy(r.P)));q.g.quaternion.copy(o.getWorldQuaternion(_reQ).invert().multiply(r.G));
+  const u=accLugar(K,q.id),H=K.fusilH;if(H&&u){H.quaternion.copy(q.g.quaternion).multiply(_reQ.copy(u.q).invert());H.position.copy(q.g.position).sub(_reP.copy(u.p).applyQuaternion(H.quaternion));}
+  return true;
+}
 // lo que haya quedado bajo el suelo después de frenar los giros, sale
 function alzaSaca(K,sale){K.player.updateMatrixWorld(true);const f=(K.player.position.y-cuerpoBajo(K))/(K.alto||1);if(f>0.02)K.hips.position.y+=(f-0.02)*sale;}
 // carga el peso en la mano: la cintura se ladea hasta que el hombro izquierdo le alcanza
@@ -256,7 +281,7 @@ function alzaPone(s,K,dt){
   {const f=(K.player.position.y-cuerpoBajo(K))/(K.alto||1);K.hips.position.y+=f*(f>0?suave(u/0.05):suave(u/0.1))*sale;} // enterrado no queda ni un momento; de lo que flota baja de a poco
   alzaPaso(K,A,u);
   // la mano izquierda al suelo: atrás si estaba de espaldas, adelante si estaba boca abajo
-  const fin=atras?ALZ_.espalda.suelta:0.5,m=suave(u/0.12)*(1-suave((u-fin)/0.16));const arma=suave(u/0.2)*sale;if(m<=0){alzaArma(K,arma);alzaRodilla(K,u);alzaToma(K,suave((u-ALZ_.rodilla.va[2])/ALZ_.toma)*sale);tirFrena(K,dt);alzaSaca(K,suave(u/0.1)*sale);return;}
+  const fin=atras?ALZ_.espalda.suelta:0.5,m=suave(u/0.12)*(1-suave((u-fin)/0.16));const arma=suave(u/0.2)*sale;if(m<=0){alzaArma(K,arma);alzaRodilla(K,u);alzaToma(K,suave((u-ALZ_.rodilla.va[2])/ALZ_.toma)*sale);tirFrena(K,dt);alzaSaca(K,suave(u/0.1)*sale);alzaRecoge(s,K,A,dt);return;}
   if(A.de===undefined)A.de=atras?ALZ_.mano[1]:ALZ_.mano[2];
   K.player.updateMatrixWorld(true);const h=K.hips.getWorldPosition(_esV[5]),fx=-Math.sin(yaw),fz=-Math.cos(yaw),W=_esV[6].set(h.x+fx*A.de+fz*ALZ_.mano[0],K.player.position.y+TIR_.muneca,h.z+fz*A.de-fx*ALZ_.mano[0]);
   for(let i=0;i<2;i++)alzaCarga(K,W,m);
@@ -264,5 +289,5 @@ function alzaPone(s,K,dt){
   const lejos=W.distanceTo(K.armL.sh.getWorldPosition(_esV[4])),k=m*(1-suave((lejos-0.46)/0.12));
   if(k>0){tirAlcanza(K,-1,W,tirPlana(_esQ[4],_esV[3].set(fx+fz*0.4,0,fz-fx*0.4),-1),[0.8,-0.3,0.3],k);MANOS.pide(K,-1,"palma",k);}
   alzaRodilla(K,u);tirFrena(K,dt); // ningún brazo da un latigazo al buscar o dejar el suelo
-  alzaSaca(K,suave(u/0.1)*sale);
+  alzaSaca(K,suave(u/0.1)*sale);alzaRecoge(s,K,A,dt);
 }

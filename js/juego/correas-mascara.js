@@ -33,7 +33,10 @@ function mcorArma(g,u,id,L,z,X,T,mas,n0,fin,gorro,capucha,pt){
   const papada=()=>{let m=null;for(let i=u.desde;i<u.desde+CABEZA.d.nv;i++){const p=pun(P,i);if(Math.abs(p[0])<0.006&&p[2]<-0.038&&p[2]>-0.06&&p[1]>1.3&&p[1]<1.38&&(!m||p[1]<m[1]))m=p;}return m?[[0,m[1],m[2]]]:[];}; // debajo del mentón
   const go=[];for(const t of T)if(gorro(t))go.push([0,1,2].map(k=>X[fin(t[k])]));
   const bajo=go.reduce((m,p)=>p.reduce((n,q)=>q[2]>0.05?Math.min(n,q[1]):n,m),9); // el borde del gorro por atrás
-  for(const {V,luz,cintillo} of L)if(luz)mcorLuz(g,u,V,z,cintillo?piel:S,pt,T.filter(t=>gorro(t,1)).map(t=>[0,1,2].map(k=>X[fin(t[k])])),X,T,mas,n0,tono(V),cintillo); // el gorro sin la linterna misma
+  // la linterna misma no aprieta la cinta: es de piezas chicas, y el gorro no. Descartar todo el medio de la frente hundía la cinta en el gorro de Boris
+  const R=_trajePartes(g),anc=new Map();for(const i of new Set(I)){if(i>=u.desde)continue;const k=R(i),q=anc.get(k)||anc.set(k,[9,-9]).get(k);q[0]=Math.min(q[0],P[i*3]);q[1]=Math.max(q[1],P[i*3]);}
+  const chica=i=>{const q=i<u.desde&&anc.get(R(i));return !q||q[1]-q[0]<0.09;};
+  for(const {V,luz,cintillo} of L)if(luz)mcorLuz(g,u,V,z,cintillo?piel:S,pt,T.filter(t=>gorro(t)&&!(gorro(t,1)===false&&chica(t[4]??t[0]))).map(t=>[0,1,2].map(k=>X[fin(t[k])])),X,T,mas,n0,tono(V),cintillo); // el gorro sin la linterna misma
   for(const {V,lente,alta,luz,barba} of L){if(luz)continue;
     const uv=lente&&!(uvM&&MCOR.negra.split(" ").includes(id))?tinta(V):uvM,SS=lente&&(capucha||V.reduce((m,i)=>P[i*3+2]>0.05?Math.max(m,P[i*3+1]):m,-9)-0.014>bajo)?S.concat(go):conCola&&!lente&&!alta&&!barba?piel:S; // las antiparras van por encima del gorro o del casco si se cruzan con él; si pasan por debajo de su borde, y siempre las de la máscara, aprietan el pelo
     const Q=V.map(i=>pun(P,i)),med=F=>[0,1,2].map(k=>F.reduce((s,p)=>s+p[k],0)/F.length),pta=s=>{const F=Q.filter(p=>p[0]*s>0.03),m=Math.min(...F.map(p=>p[2]));return med(F.filter(p=>p[2]<m+0.008));};
@@ -68,7 +71,7 @@ function mcorLuz(g,u,V,z,S,de,go,X,T,mas,n0,o,cintillo){
     C.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const lado=L=>{const B=[];for(const p of L){while(B.length>1){const [a,b]=B.slice(-2);if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0)break;B.pop();}B.push(p);}B.pop();return B;},G=[...lado(C),...lado(C.slice().reverse())];
     // siempre desde el medio de la frente, para que los dos cantos calcen
     const R=Array.from({length:N},(_,i)=>{const t=i/N*6.28319,x=Math.sin(t),y=-Math.cos(t);let r=0;for(let k=0;k<G.length;k++){const p=G[k],q=G[(k+1)%G.length],dx=q[0]-p[0],dy=q[1]-p[1],d=x*dy-y*dx;if(Math.abs(d)<1e-9)continue;const e=(p[0]*dy-p[1]*dx)/d,f=(p[0]*y-p[1]*x)/d;if(e>0&&f>=-1e-6&&f<=1+1e-6)r=Math.max(r,e);}return [x*r,y*r];});
-    return R.map((p,i)=>{const a=R[(i+N-1)%N],b=R[(i+1)%N],x=b[1]-a[1],y=a[0]-b[0],r=Math.hypot(x,y)||1,n=[x/r,y/r],q=e=>[p[0]+n[0]*e,c[0]+ey*(p[1]+n[1]*e)+ez*h,c[1]+ez*(p[1]+n[1]*e)-ey*h];const s=cintillo?lerp(0.0035,0.0125,_ctxS(-0.1,-0.055,q(0)[2])):MCOR.sale;return [q(s),q(s-MCOR.grueso)];});};
+    return R.map((p,i)=>{const a=R[(i+N-1)%N],b=R[(i+1)%N],x=b[1]-a[1],y=a[0]-b[0],r=Math.hypot(x,y)||1,n=[x/r,y/r],q=e=>[p[0]+n[0]*e,c[0]+ey*(p[1]+n[1]*e)+ez*h,c[1]+ez*(p[1]+n[1]*e)-ey*h];const s=cintillo?lerp(0.0035,0.0125,_ctxS(-0.075,-0.02,q(0)[2])):MCOR.sale;return [q(s),q(s-MCOR.grueso)];});};
   const A=canto(-an),B=canto(an);
   // la linterna quedaba unos centímetros delante de la cinta: se corre hasta apoyarse en ella
   if(!cintillo){const R=_trajePartes(g),M=new Map(),zf=(A[0][0][2]+B[0][0][2])/2;for(const i of new Set(I)){if(i>=u.desde||Math.abs(P[i*3+1]-a[0])>0.06)continue;const k=R(i);(M.get(k)||M.set(k,[]).get(k)).push(i);}
