@@ -7,7 +7,7 @@
 CONFIG.caras={
   bigote:{hebras:2300,medio:0.034,largo:[0.010,0.017],ancho:0.00048,alza:0.0034,suelta:0.42,mechon:1300,sombra:0.35}, // hebras, hasta dónde llega a cada lado y medidas (m), cuánto se levanta de la piel, cuánto se cruzan, mechones y cuánto se aclara bajo la nariz
   nace:{hebras:900,hasta:0.011,largo:[0.004,0.009],ancho:0.00028}, // pelitos del nacimiento del pelo: cuántos, a cuánto del corte nacen los últimos, cuánto se meten bajo él y ancho (m)
-  fleco:{de:["short02"],hebras:700,junta:7,mechon:0.005,alto:[1.533,1.572],largo:[0.012,0.028],ancho:0.0005}, // hebras sueltas del flequillo: en qué cortes, cuántas, de a cuántas se juntan y en qué ancho, a qué altura nacen y medidas (m)
+  fleco:{de:["short02"],hebras:2300,junta:3,mechon:0.006,punta:0.3,alto:[1.512,1.6],largo:[0.014,0.031],ancho:0.0004,baja:0.0009,tono:[0.6,1.2]}, // hebras sueltas del flequillo: en qué cortes, cuántas, de a cuántas se juntan y en qué ancho, a qué altura nacen y medidas (m)
   sienes:{de:["short02","short01"],hebras:1500,hasta:0.0085,cae:0.85,largo:[0.007,0.015],ancho:0.00034}, // las mismas en sienes y patillas: en qué cortes, hasta dónde pasan del filo, cuánto caen y medidas (m)
   cejas:{hebras:520,largo:[0.0055,0.0100],ancho:0.00036,alza:0.0007}, // hebras de las dos cejas, largo y ancho (m) y cuánto se despegan de la piel
   pestanas:{hebras:30,largo:1,ancho:0.0004,raiz:0.07,tramos:10}, // hebras por ojo, largo (1: toda la lámina, unos 6 mm), ancho en la raíz (m) y alto de la línea oscura
