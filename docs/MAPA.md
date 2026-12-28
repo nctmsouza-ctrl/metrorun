@@ -65,7 +65,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 29 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 21 KB, 167 líneas
+## js/config-caras.js — 22 KB, 168 líneas
 _cae: a quién se le baja la vuelta del gorro para tapar el borde que asomaba debajo (m)_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -626,7 +626,7 @@ _mugre de la lona, de 0 a 1: chorreras que bajan de la punta, y barro y verdín 
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
 `PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
 
-## js/mundo/veredas-rotas.js — 9 KB, 56 líneas
+## js/mundo/veredas-rotas.js — 8 KB, 52 líneas
 _un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_
 `VROT:5` `VROT_L:6` `vrotAnota:8` `vrotCubre:11` `vrotPiso:14` `vrotLibre:17` `vrotLosa:20` `veredasRotas:31`
 
@@ -737,9 +737,13 @@ _lo que choca a una Pesadilla: lo de todos, más el recinto entero_
 _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hacia +x local_
 `pzQuitasol:7` `pzFarol:21` `pzFarolito:29` `pzBanca:36` `pzMacetero:42` `pzParadero:50` `pzToldo:59` `plazaMobiliario:67` `pzVallas:95` `pzRespiradero:100` `pzPlazoleta:107` `pzGlorieta:115`
 
-## js/mundo/arboles-taza.js — 4 KB, 27 líneas
+## js/mundo/raices.js — 4 KB, 31 líneas
+_Q: puntos [x, y, z, radio] del eje; col: color [r,g,b]; W: azar. Tubo aplastado de 8 lados con vetas a lo larg_
+`raizTubo:6` `raicesArbol:16` `hojasContra:26`
+
+## js/mundo/arboles-taza.js — 4 KB, 31 líneas
 _x, z: tronco; y: suelo; w, d: medidas de la taza; seca: tierra más clara_
-`ARB_TAZAS:4` `arbolTaza:6` `arbolTazaArma:8` `arbolesTazas:19`
+`ARB_TAZAS:4` `arbolTaza:6` `arbolTazaArma:8` `arbolesTazas:23`
 
 ## js/mundo/maipu-plaza-metro-arboles.js — 9 KB, 81 líneas
 _árbol de copa (el dibujo, en arboles.js). tipo: 0 plátano (ancho), 1 quillay (cerrado y oscuro), 2 seco_
@@ -874,7 +878,7 @@ _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin
 _agua empozada: cuatro siluetas de borde irregular y espejo oscuro. Sin relieve propio: three (empaquetar-three_
 `CDET:5` `cdetAgua:7` `calleDetalle:12` `CUN:19`
 
-## js/mundo/hojarasca.js — 5 KB, 39 líneas
+## js/mundo/hojarasca.js — 5 KB, 42 líneas
 _alto del suelo justo en el punto (comSuelo toma todo el cuadro de la grilla, y junto a una solera ya da el alt_
 `HJR:5` `HJR_ARB:6` `hojarascaMaterial:7` `hjSuelo:12` `hojarascaPone:14` `hojarascaMonton:21` `hojarasca:22`
 
@@ -1003,6 +1007,10 @@ _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
 
 ## js/juego/pestanas.js — 5 KB, 40 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
+
+## js/juego/orejas.js — 4 KB, 30 líneas
+_los puntos repetidos por las costuras de la foto cuentan como uno; la normal, por área_
+`orejasFinas:4`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
