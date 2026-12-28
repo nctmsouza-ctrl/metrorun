@@ -2003,9 +2003,9 @@ _a qué z está el frente de un mueble en ese punto; si no hay nada ahí, z0_
 _el tablero: chapa esmaltada con la línea y sus estaciones, saltada en los bordes, y lo que él anota encima_
 `NV_LINEA:6` `nvLinea:8` `nvCajon:25` `nvLampara:31` `nvRadio:40` `nivelesCosas:48` `nvBrillo:54` `nvAnda:55`
 
-## js/juego/piezas-pone.js — 7 KB, 78 líneas
+## js/juego/piezas-pone.js — 7 KB, 79 líneas
 _en el suelo o en alto: hay que agacharse para dejarla_
-`PZP:4` `pzpMesa:11` `pzpMarca:17` `pzpInstalar:29` `pzPone:34` `pzpFin:41` `pzpOjo:52` `updPone:58`
+`PZP:4` `pzpMesa:11` `pzpMarca:17` `pzpInstalar:29` `pzPone:34` `pzpFin:42` `pzpOjo:53` `updPone:59`
 
 ## js/juego/piezas-alza.js — 5 KB, 58 líneas
 _dónde está apoyado un bulto ahora: {x,y,z,g: su giro,pm}, o null si nadie lo ve apoyado_
