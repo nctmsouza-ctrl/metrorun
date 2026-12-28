@@ -34,7 +34,7 @@ function caidoPano(R,x,y,z,L,W,yaw,tilt,col){const B=panoLote(x,z),T=.14,HI=.105
   const b0=B.n,up=P(0,1,0).map((v,i)=>v-P(0,0,0)[i]);[[0,H+.002,0],...A].forEach((q,i)=>pzV(B,P(...q),up,.5+q[0]/UE,.235+q[2]/VE,pi.map(v=>v*(i?.86+.14*Math.sin(i*1.2+g0):.85))));
   for(let i=0;i<n;i++)B.idx.p3(b0,b0+1+(i+1)%n,b0+1+i);B.n+=n+1;}
 // ladrillo suelto, entero o partido
-function caidoLadrillo(R,x,y,z){const w=R()<.45?.29:.1+R()*.12,p=R()<.3?[.07,.14]:[.14,.07];pzCaja("PZ_HOR",x,y-.012,z,w,p[1],p[0],R()*6.283,panoLad(R),{cab:(R()-.5)*.35,rol:(R()-.5)*.35});}
+function caidoLadrillo(R,x,y,z){const w=R()<.45?.29:.1+R()*.12,p=R()<.3?[.07,.14]:[.14,.07];pzCaja("PZ_HOR",x,y-.022,z,w,p[1],p[0],R()*6.283,panoLad(R),{cab:(R()-.5)*.35,rol:(R()-.5)*.35});}
 // pedazo de cadena de hormigón, con los cuatro fierros saliendo doblados por las dos puntas
 function caidoCadena(R,P,Q){const r=(a,b)=>a+(b-a)*R(),d=[Q[0]-P[0],Q[1]-P[1],Q[2]-P[2]],L=Math.hypot(...d),e=d.map(v=>v/L),l=Math.hypot(e[0],e[2])||1,s=[-e[2]/l,0,e[0]/l],n=[s[1]*e[2]-s[2]*e[1],s[2]*e[0]-s[0]*e[2],s[0]*e[1]-s[1]*e[0]].map(v=>-v),B=panoLote(P[0],P[2]),A=.1,N=7,m=8,G=[];
   if(n[1]<0)for(let i=0;i<3;i++)n[i]=-n[i];
@@ -46,11 +46,24 @@ function caidoCadena(R,P,Q){const r=(a,b)=>a+(b-a)*R(),d=[Q[0]-P[0],Q[1]-P[1],Q[
   const eje=t=>[0,1,2].map(k=>P[k]+d[k]*t+(k===1?A:0));
   for(let j=0;j<N;j++)for(let i=0;i<m;i++){const k=(i+1)%m,f=.6+.45*(K[i][1]+K[k][1]+2)/4+r(-.05,.05),o=eje((j+.5)/N);tri(G[j][i],G[j+1][i],G[j+1][k],f,o);tri(G[j][i],G[j+1][k],G[j][k],f,o);}
   for(const [g,w] of [[G[0],1],[G[N],-1]]){const c=[0,1,2].map(k=>g.reduce((a,p)=>a+p[k],0)/m+e[k]*w*.03);for(let i=0;i<m;i++)tri(c,g[i],g[(i+1)%m],1.05,eje(.5));}
-  for(const [O,w] of [[P,-1],[Q,1]])for(const [a,b] of [[-.06,-.06],[.06,-.06],[.06,.06],[-.06,.06]]){if(R()<.2)continue;let p=[0,1,2].map(k=>O[k]+s[k]*a+n[k]*b+(k===1?A:0)-e[k]*w*.08),v=e.map(q=>q*w);const t=r(.3,.75);for(let i=0;i<4;i++){v=[v[0]+r(-.22,.22),v[1]+r(-.2,.12),v[2]+r(-.22,.22)];const q=p.map((o,k)=>o+v[k]*t/4);q[1]=Math.max(q[1],Math.min(P[1],Q[1])+.012);pzBarra("PZ_MET",p,q,.009,0x6a3d27,5);p=q;}}}
-// el montón de mortero molido y tierra sobre el que cayó todo: loma despareja que se pierde en el suelo. Devuelve su alto en (a,b), para posar encima lo demás
-function caidoLoma(R,M,ra,rf,alto){const g=[R()*6.283,R()*6.283,R()*6.283],h=(a,b)=>{const x=a/ra,z=(b-.55)/rf,t=Math.atan2(z,x),d=Math.hypot(x,z)/(1+.16*Math.sin(t*3+g[0])+.1*Math.sin(t*5+g[1])),k=Math.max(0,1-d),H=k*k*(3-2*k)*alto*(1+.28*Math.sin(a*4.1+g[2])*Math.sin(b*4.7+g[0]))+.016*Math.sin(a*11+g[1])*Math.sin(b*13+g[2])-.034;return H;},hunde=H=>H<.022?H-.06:H; // la orilla se hunde de golpe, bajo las manchas de mugre: si no, asoma como una franja;
+  for(const [O,w] of [[P,-1],[Q,1]])for(const [a,b] of [[-.06,-.06],[.06,-.06],[.06,.06],[-.06,.06]]){if(R()<.2)continue;let p=[0,1,2].map(k=>O[k]+s[k]*a+n[k]*b+(k===1?A:0)-e[k]*w*.08),v=e.map(q=>q*w);const t=r(.3,.75);for(let i=0;i<4;i++){v=[v[0]+r(-.22,.22),v[1]+r(-.2,.12),v[2]+r(-.22,.22)];const q=p.map((o,k)=>o+v[k]*t/4);q[1]=Math.max(q[1],Math.min(P[1],Q[1])+.012);pzBarra("PZ_MET",p,q,.009,0x4e3226,5);p=q;}}}
+// el montón de mortero molido y tierra sobre el que cayó todo: loma despareja que se pierde en el suelo. apoyo(a,b): alto que piden los paños por debajo, para que ninguno quede en el aire. Devuelve su alto en (a,b), para posar encima lo demás
+function caidoLoma(R,M,ra,rf,alto,apoyo){const g=[R()*6.283,R()*6.283,R()*6.283],h=(a,b)=>{const x=a/ra,z=(b-.55)/rf,t=Math.atan2(z,x),d=Math.hypot(x,z)/(1+.08*Math.sin(t*3+g[0])+.05*Math.sin(t*5+g[1])),k=Math.max(0,1-d),H=k*k*(3-2*k)*alto*(1+.28*Math.sin(a*4.1+g[2])*Math.sin(b*4.7+g[0]))+.016*Math.sin(a*11+g[1])*Math.sin(b*13+g[2])-.034;return apoyo?Math.max(H,apoyo(a,b)):H;},hunde=H=>H<.022?H-.06:H; // la orilla se hunde de golpe, bajo las manchas de mugre: si no, asoma como una franja;
   // con la tierra de la plaza: el hormigón muestra sus juntas y la gravilla se ve mojada en lo plano
-  const c0=M.P(0,0,0),B=bat("VR_TIE@v"+Math.floor((c0[0]+1200)/250)+"."+Math.floor((c0[2]+800)/250)),n=26,m=18,b0=B.n,V=[],k=M.k,s=.05;for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const a=(i/n*2-1)*ra*1.25,b=.55+(j/m*2-1)*rf*1.25,p=M.P(a,h(a,b),b),px=M.P(a+s,h(a+s,b),b),pz=M.P(a,h(a,b+s),b+s),u=px.map((v,q)=>v-p[q]),w=pz.map((v,q)=>v-p[q]);let N=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...N)*(N[1]<0?-1:1);N=N.map(v=>v/l);
-    const t=.62+R()*.3,q=R()<.25?[.67,.5,.43]:[.7,.61,.55];const e=hunde(h(a,b))-h(a,b);p[1]+=e*k;pzV(B,p,N,p[0]/2.4,p[2]/2.4,q.map(v=>v*t*clamp(.75+h(a,b)*3,.75,1)));V.push(p);}
+  const c0=M.P(0,0,0),B=bat("VR_TIE@v"+Math.floor((c0[0]+1200)/250)+"."+Math.floor((c0[2]+800)/250)),n=44,m=32,b0=B.n,V=[],k=M.k,s=.05;for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const a=(i/n*2-1)*ra*1.25,b=.55+(j/m*2-1)*rf*1.25,p=M.P(a,h(a,b),b),px=M.P(a+s,h(a+s,b),b),pz=M.P(a,h(a,b+s),b+s),u=px.map((v,q)=>v-p[q]),w=pz.map((v,q)=>v-p[q]);let N=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...N)*(N[1]<0?-1:1);N=N.map(v=>v/l);
+    const t=.62+R()*.3,q=R()<.25?[.71,.53,.45]:[.74,.6,.53];const e=hunde(h(a,b))-h(a,b);p[1]+=e*k;pzV(B,p,N,p[0]/2.4,p[2]/2.4,q.map(v=>v*t*clamp(.75+h(a,b)*3,.75,1)));V.push(p);}
   for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=b0+j*(n+1)+i,c=a+n+1,P=V[a-b0],Q=V[a+1-b0],W=V[c-b0];if(Math.max(P[1],Q[1],W[1],V[c+1-b0][1])<M.y-.012)continue;const y=(Q[2]-P[2])*(W[0]-P[0])-(Q[0]-P[0])*(W[2]-P[2]);y>0?B.idx.p3(a,a+1,c):B.idx.p3(a,c,a+1);y>0?B.idx.p3(a+1,c+1,c):B.idx.p3(a+1,c,c+1);}
-  B.n+=(n+1)*(m+1);return (a,b)=>Math.max(0,h(a,b));}
+  B.n+=(n+1)*(m+1);return (a,b)=>Math.max(0,h(a,b),apoyo?apoyo(a,b,.17):0);}
+
+// trozo de hormigón o de muro quebrado: un bloque al que se le sacan lascas con cortes planos al azar. Caras planas y cantos vivos, la de arriba con el color del muro y las del quiebre más ásperas y claras
+function caidoPiedra(R,x,y,z,w,h,d,col,gi,cab,rol){const r=(a,b)=>a+(b-a)*R(),W=w/2,H=h/2,D=d/2,V=[[-W,-H,D],[W,-H,D],[W,H,D],[-W,H,D],[-W,-H,-D],[W,-H,-D],[W,H,-D],[-W,H,-D]];
+  let F=[[0,1,2,3],[5,4,7,6],[1,5,6,2],[4,0,3,7],[3,2,6,7],[4,5,1,0]].map((q,i)=>({P:q.map(j=>V[j]),e:i===4}));const nc=w>.16?9:5;
+  for(let c=0;c<nc;c++){const g=c/nc*6.283+r(-.5,.5),i=r(-.55,.8),N=[Math.cos(g)*Math.cos(i),Math.sin(i),Math.sin(g)*Math.cos(i)],q=Math.abs(N[0])*W+Math.abs(N[1])*H+Math.abs(N[2])*D,t=q*r(.58,.8),f=p=>p[0]*N[0]+p[1]*N[1]+p[2]*N[2]-t,cor=[],G=[];
+    for(const A of F){const o=[];for(let k=0,j=A.P.length-1;k<A.P.length;j=k++){const a=A.P[j],b=A.P[k],u=f(a),v=f(b);if((u<=0)!==(v<=0)){const s=u/(u-v),m=a.map((e,n)=>e+(b[n]-e)*s);o.push(m);cor.push(m);}if(v<=0)o.push(b);}if(o.length>2)G.push({P:o,e:A.e});}
+    if(cor.length>2){const m=[0,1,2].map(k=>cor.reduce((a,p)=>a+p[k],0)/cor.length),A=Math.abs(N[1])<.9?[0,1,0]:[1,0,0],U=[A[1]*N[2]-A[2]*N[1],A[2]*N[0]-A[0]*N[2],A[0]*N[1]-A[1]*N[0]],l=Math.hypot(...U),X=U.map(e=>e/l),Y=[N[1]*X[2]-N[2]*X[1],N[2]*X[0]-N[0]*X[2],N[0]*X[1]-N[1]*X[0]],an=p=>{const v=p.map((e,k)=>e-m[k]);return Math.atan2(v[0]*Y[0]+v[1]*Y[1]+v[2]*Y[2],v[0]*X[0]+v[1]*X[1]+v[2]*X[2]);};G.push({P:cor.sort((a,b)=>an(a)-an(b)),e:false});}
+    F=G;}
+  const ct=Math.cos(gi),st=Math.sin(gi),ca=Math.cos(cab),sa=Math.sin(cab),co=Math.cos(rol),so=Math.sin(rol),T=p=>{const a=p[0]*co-p[1]*so,b=p[0]*so+p[1]*co,q=b*ca-p[2]*sa,e=b*sa+p[2]*ca;return [a*ct+e*st,q,e*ct-a*st];};
+  let lo=9;for(const A of F){A.P=A.P.map(T);for(const p of A.P)lo=Math.min(lo,p[1]);}
+  const c0=pzCol(col),cr=[.66,.6,.52],B=bat(_cellKey("R",x,z));
+  for(const A of F){const mx=Math.max(...A.P.map(p=>p[1]));if(mx-lo<.01)continue;const t=r(.85,1.12),c=A.e?c0.map(v=>v*t):c0.map((v,k)=>(v*.45+cr[k]*.55)*t),P=A.P.map(p=>[x+p[0],y+p[1]-lo,z+p[2]]),C=A.P.map(p=>{const s=.6+.4*Math.min(1,(p[1]-lo)/(h*.6));return c.map(v=>v*s);});
+    for(let i=1;i+1<P.length;i++)triV(B,P[0],P[i],P[i+1],C[0],C[i],C[i+1],3);}}
