@@ -1,5 +1,5 @@
 // Pruebas de los trajes por nivel (js/juego/trajes.js, trajes-fisica.js y probador.js). Abre el juego como archivo, sin servidor.
-// Uso: node tests/trajes.js [carga color agarre figura brazos cuelga reparte primera nivel probador]
+// Uso: node tests/trajes.js [carga color agarre culata figura brazos cuelga reparte primera nivel probador]
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 const RAIZ = path.join(__dirname, '..'), URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?prueba';
 const VOC = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'];
@@ -53,6 +53,23 @@ const PRUEBAS = {
       } return d;
     }, VOC); await p.close();
     return { ok: !errs.length && r.casos > 300 && r.dentro === 0 && r.palma < 3 && r.muneca < 1.5, ...r, errores: errs };
+  },
+  // la culata del arma larga pasa por sobre el antebrazo derecho, no a través: parado y caminando, con el primer traje y el último
+  async culata(b) {
+    const { p, errs } = await abrir(b), r = await p.evaluate(async V => {
+      const d = { casos: 0, entra: -99, cual: '' }, e = new THREE.Scene(), v = new THREE.Vector3(), a = new THREE.Vector3(), c = new THREE.Vector3(), q = new THREE.Vector3(), inv = new THREE.Matrix4(), N = 6;
+      for (const voc of V) for (const n of [1, 4]) for (const id of armasDe(voc).filter(x => /largo|corto/.test(ARMAS3D.agarre(x).porte))) for (const vel of [0, 3]) {
+        const K = iniciarPose(crearCuerpo(voc)), s = nuevoEstado(); await trajePone(K, n); vestirArma(K, id); e.add(K.player); Object.assign(s, { onGround: true, face: 0, pface: 0, x: 0, y: 0, z: 0, vz: -vel, phv: vel });
+        for (let k = 0; k < 80; k++) animarCuerpo(s, K, 1 / 60, { ix: 0, iz: vel ? 1 : 0 }, { x: 0, y: 0, z: 0 }, false);
+        K.player.updateMatrixWorld(true); K.armR.el.getWorldPosition(a); K.armR.wr.getWorldPosition(c); const eje = c.sub(a), L = eje.length(), m = K.piel[0], g = m.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, hu = g.userData.huesos.indexOf('elR'), R = Array.from({ length: N }, () => []); eje.normalize(); m.skeleton.update();
+        const lugar = () => { v.sub(a); const u = v.dot(eje); return [Math.floor(u / L * N), Math.sqrt(Math.max(0, v.lengthSq() - u * u))]; }; // tramo del antebrazo y distancia a su eje
+        for (let i = 0; i < g.attributes.position.count; i++) { let w = 0, t = 1e-9; for (let k = 0; k < 4; k++) { t += sw.array[i * 4 + k]; if (si.array[i * 4 + k] === hu) w += sw.array[i * 4 + k]; } if (w / t < 0.8) continue; v.fromBufferAttribute(g.attributes.position, i); m.applyBoneTransform(i, v); v.applyMatrix4(m.matrixWorld); const [j, x] = lugar(); if (R[j]) R[j].push(x); }
+        const medio = R.map(x => x.sort((x, y) => x - y)[x.length >> 1] || 0.05); inv.copy(K.armaG.matrixWorld).invert(); d.casos++;
+        K.armaG.traverse(o => { const P = o.isMesh && o.visible && o.geometry.attributes.position; if (P) for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (q.copy(v).applyMatrix4(inv).z < 0.07) continue; const [j, x] = lugar(), h = j >= 0 && j < N ? (medio[j] - x) * 100 : -99; if (h > d.entra) { d.entra = +h.toFixed(1); d.cual = [voc, n, id, vel ? 'camina' : 'parado'].join(' '); } } });
+        e.remove(K.player);
+      } return d;
+    }, VOC); await p.close();
+    return { ok: !errs.length && r.casos >= 24 && r.entra < 1.5, ...r, errores: errs };
   },
   // cada traje en el otro cuerpo (hombre o mujer): ningún punto inválido. Con uno solo, la pieza entera deja de dibujarse: los brazos desaparecieron así
   async figura(b) {
