@@ -79,12 +79,12 @@ function reposoAgachado(s,hv,K,T,q){
 /* ---- los pies ---- */
 const _rG=[0,0],_rP=[new THREE.Vector3(),new THREE.Vector3()],_rJ=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rQ2=new THREE.Quaternion(),_rE=new THREE.Euler(),_rW=new THREE.Vector3();
 // ¿va a quedar parado? Los pies ya se plantan mientras frena. De los demás no se saben las teclas: el que baja de correr a agachado o a caminar no se detiene hasta que va más lento que ese paso, y el que deja la carrera a fondo puede estar pasando a trotar (se plantaba con el cuerpo andando y se abría hasta el suelo)
-const reposoFrena=(s,hv,inp,propio,K)=>hv<(propio?K.qb?.sale>0?99:REP_.frena:Math.min(REP_.frena,P.runSpeed*0.95))&&(s.acc<-5||K.qb?.sale>0&&!K.qb.on)&&(Math.abs(s.turnV)<4||propio&&K.qb?.sale>0)&&(propio?Math.hypot(inp.ix,inp.iz)<0.1:!(s.sigilo||s.camina)||hv<0.7*(s.sigilo?CONFIG.sigilo.vel:CONFIG.sigilo.camina.vel));
+const reposoFrena=(s,hv,inp,propio,K)=>hv<(propio?K.qb?.sale>0?99:REP_.frena:Math.min(REP_.frena,P.runSpeed*0.95))&&(s.acc<-5||propio&&K.hvA>hv+0.05||K.qb?.sale>0&&!K.qb.on)&&(Math.abs(s.turnV)<4||propio&&(K.qb?.sale>0||hv>3))&&(propio?Math.hypot(inp.ix,inp.iz)<0.1:!(s.sigilo||s.camina)||hv<0.7*(s.sigilo?CONFIG.sigilo.vel:CONFIG.sigilo.camina.vel));
 // antes de armar la postura de este cuadro: ¿le toca estar de pie? Si recién empieza, parte con cada pie donde venía (los huesos todavía tienen el cuadro anterior):
 // el que está en el suelo se queda ahí y el que viene por el aire termina su paso
 function reposoAntes(dt,hv,s,K,frena){
   if(hv>(K.hvA??hv)+0.01)frena=false;K.hvA=hv; // s.acc llega tarde: al devolverse todavía marca que frena cuando ya va para el otro lado
-  const ok=K.repOk=s.onGround&&(hv<0.3||frena&&!(deslizaSale(K)>0))&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!(s.dashT>0)&&!s.inmovil&&!(K.caeW>0&&!alzaFirme(s,K)||K.reW>0);
+  const ok=K.repOk=s.onGround&&(hv<0.3&&!(s.aimT>0&&K.qb?.tras>0&&K.qb.carga>0)||frena&&!(deslizaSale(K)>0))&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!(s.dashT>0)&&!s.inmovil&&!(K.caeW>0&&!alzaFirme(s,K)||K.reW>0);
   if(!ok||K.rep||K===CUERPO&&FPC.on)return;
   if(frena){const a=K.asi||(K.asi=muelle(8.5,0.38));muelleGolpe(a,REP_.asienta*Math.min(1.2,hv/REP_.frena));} // el envión que traía se lo comen las rodillas y el tronco
   K.player.updateMatrixWorld(true);const y0=K.player.position.y,e=K.alto||1;K.fren=frena?frenaParte(s,hv,K):K.acc&&K.acc.aire?frenaCae(K.acc.vy,K.vivo&&K.vivo.lado<0?1:0):null;
@@ -137,7 +137,7 @@ function pieReposo(dt,s,K){
   let y=hips.position.y;const su=[0.5+0.5*lado,0.5-0.5*lado]; // cuánto está suelta cada pierna
   [legL,legR].forEach((l,i)=>{const g=i?1:-1,q=su[i];
     _rP[i].set(g*((K.lx||3.5*V)+0.02+A.ancho*0.6+0.02*q),4*V,lerp(lerp(0.03,-0.07,q),lerp(0.1,-0.24,q),ag)); // agachado, un pie bien adelante y el de atrás apoyado en la punta
-    const fi=fp?0:peleaPie(K,i,_rP[i]);if(!fp){golpePie(K,i,_rP[i]);frenaPie(K,i,_rP[i],fw);} // apuntando o pegando, plantado (personajes-pelea.js)
+    const fi=fp?0:peleaPie(K,i,_rP[i]);if(!fp){golpePie(K,i,_rP[i]);frenaPie(K,i,_rP[i],fw*(1-REP_.clava.pelea*fi*(1-(K.fir?.ap||0))));} // apuntando o pegando, plantado (personajes-pelea.js). Pegando ya tiene los pies separados: si además clava uno lejos, cae de rodillas
     if(ag){_rP[i].y+=V*(cp-1-5*sp)*(1-q);_rP[i].z-=V*(5-5*cp-sp)*(1-q);}
     const ab=lerp(-g*lerp(0.12,0.26,q),PLA_.pies[i][2],fi);_rG[i]=ab+(fp?fpPlanta(K,i,_rP[i],dt):reposoPlanta(K,i,_rP[i],ab,dt,s)); // el pie queda donde pisó aunque el cuerpo gire
     {const o=peleaPivota(K,i,_rP[i],_rG[i],fi);_rG[i]+=o[0];_rT[i]=o[1];}

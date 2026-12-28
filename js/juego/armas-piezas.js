@@ -14,6 +14,7 @@ const PIEZAS={
   carabina:[["palanca",(x,y,z)=>x>0.017&&y>0.05&&y<0.056&&z<-0.08&&z>-0.09]],
   clavadora:[["punta",(x,y,z)=>z<-0.255]]
 };
+const PAL_PEGA={subfusil:0.0055,carabina:0.0025}; // cuánto se acerca la palanca al arma en el lado izquierdo (m): ahí el costado cae más hacia adentro y quedaba en el aire
 const PZ={geo:{},BOMBEO:0.085,CERROJO:0.078,bombeo:0,mano:new THREE.Vector3(),vacia:0};
 if(!SIN_DIBUJO)(()=>{
   // separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija
@@ -38,7 +39,7 @@ if(!SIN_DIBUJO)(()=>{
     const g=malla(id),m=g.children[0];if(!conPiezas(id,m.geometry))return g; // las armas de respaldo, por código, no traen piezas sueltas
     const G=parte(id,m.geometry);if(!G.piezas.length)return g;
     m.geometry=G.base;g.userData.piezas={};
-    for(const [k,q] of G.piezas){const p=new THREE.Mesh(q,m.material);p.castShadow=true;if(k==="palanca")p.scale.x=-1;g.add(p);g.userData.piezas[k]=p;} // la palanca pasa al lado izquierdo: ahí la alcanza la mano que recarga, sin cruzar el brazo por encima del arma
+    for(const [k,q] of G.piezas){const p=new THREE.Mesh(q,m.material);p.castShadow=true;if(k==="palanca"){p.scale.x=-1;p.position.x=PAL_PEGA[id]||0;}g.add(p);g.userData.piezas[k]=p;} // la palanca pasa al lado izquierdo: ahí la alcanza la mano que recarga, sin cruzar el brazo por encima del arma
     if(DENTRO[id]){const c=new THREE.Mesh(G.dentro||(G.dentro=DENTRO[id]()),mFierro);g.add(c);if(id==="cerrojo"){g.userData.piezas.cuerpo=c;c.visible=false;}}
     return g;
   };

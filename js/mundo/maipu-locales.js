@@ -85,10 +85,14 @@ function mlProductos(x0,x1,y,z0,z1,tipo,R,huecos){let x=x0;const dz=z1-z0,hh=1-(
     else if(tipo==="doblada"){if(x+0.3>x1)break;const w=0.3,c=mlRGB(mlPick(R,ML.pal)),n=3+Math.floor(R()*4),zf=z0+Math.min(dz,0.32);pb("fab",x,y,z0+0.02,x+w,y+n*0.035,zf,mlVar(c,R,0.1),8);
       for(let i=1;i<n;i+=2)mlCara("fab",x,y+i*0.035,x+w,y+i*0.035+0.035,zf+0.002,mlVar(c,R,0.15));x+=w+0.05;}
     else{const w=Math.min(0.1+R()*0.12,x1-x),h=0.1+R()*0.15;pb("plas",x,y,z0,x+w,y+h,z0+Math.min(dz,0.2),mlRGB(mlPick(R,[0xe8e4dc,0xc8b898,0x8a6a4a,0x3a5a7a])),8);x+=w+0.02;}}}
-// ropa colgada en una barra (prendas planas con su colgador)
-function mlColgadas(x0,x1,y,z,R,largo){let x=x0;const L=largo||0.9; // cada prenda es un plano de dos caras de canto a la barra
-  while(x<x1-0.05){if(R()<0.3){x+=0.15;continue;}const c=mlVar(mlRGB(mlPick(R,ML.pal)),R,0.12),y0=y-0.06-L*(0.8+R()*0.3),p=pmap(x,z-0.24),q=pmap(x,z+0.24),
-    A=[p[0],PY+y0,p[1]],B=[q[0],PY+y0,q[1]],C=[q[0],PY+y-0.04,q[1]],D=[p[0],PY+y-0.04,p[1]];lq("fab",A,B,C,D,c);lq("fab",B,A,D,C,c);x+=0.06+R()*0.03;}}
+// una prenda con cuerpo y mangas en su colgador, bajo la barra (rubros-reales.js); en el servidor no hace falta
+const mlPrenda=(x,y,z,l,c)=>{if(!SIN_DIBUJO)rrPrenda(x,y,l,c,p=>WPd(p[0],p[1],z+p[2]));};
+// cortina de probador que cuelga de su barra, con pliegues y el ruedo disparejo
+const mlCortina=(x0,x1,y0,y1,z,c,q)=>{const W=x1-x0,k=Math.max(3,Math.round(W/0.09));gasMalla("lino",k*4,5,W*1.6,y1-y0,(u,v)=>WPd(x0+W*u,y1-(y1-y0)*v+0.03*v*v*Math.sin(u*9+q),z+(0.022+0.014*v)*Math.sin(u*k*6.283+q)+0.02*v*Math.sin(u*4+q*2)),(u,v)=>cmul(c,(0.72+0.24*Math.sin(u*k*6.283+q))*(1-0.3*Math.pow(v,4))));};
+// ropa colgada en una barra
+function mlColgadas(x0,x1,y,z,R,largo){let x=x0;const L=largo||0.9;
+  while(x<x1-0.05){if(R()<0.3){x+=0.15;continue;}const c=mlVar(mlRGB(mlPick(R,ML.pal)),R,0.12),y0=y-0.06-L*(0.8+R()*0.3);
+    mlPrenda(x,y-0.09,z,Math.max(0.42,y-0.09-y0),c);x+=0.06+R()*0.03;}}
 // muro de exhibición con barra y prendas (slatwall)
 function mlMuroRopa(w,d,R){pb("lac",0,0,0,w,2.6,0.04,mlVar(ML.muro,R,0.05));for(let x=0.1;x<w;x+=1.2)pb("cromo",x,1.0,0.04,x+0.03,2.2,0.08,MLM);
   for(const y of [1.95,1.15]){pb("cromo",0.05,y,0.32,w-0.05,y+0.025,0.345,MLM);mlColgadas(0.08,w-0.08,y,0.32,R,y>1.5?0.7:0.85);}pcol(0,0,w,d,2.6);}
@@ -96,8 +100,7 @@ function mlMuroRopa(w,d,R){pb("lac",0,0,0,w,2.6,0.04,mlVar(ML.muro,R,0.05));for(
 function mlRackRedondo(R){const r=0.55;CY("cromo",0.6,0,0.6,0.25,0.03,MLM,12);CY("cromo",0.6,0.03,0.6,0.02,1.3,MLM,6);
   const pts=[];for(let i=0;i<=16;i++){const a=i/16*6.283;pts.push([0.6+Math.cos(a)*r,1.32,0.6+Math.sin(a)*r]);}TB("cromo",pts,0.012,MLM,{seg:5});
   for(let i=0;i<14;i++){if(R()<0.15)continue;const a=i/14*6.283,c=mlRGB(mlPick(R,ML.pal)),x=0.6+Math.cos(a)*r,z=0.6+Math.sin(a)*r;
-    const tx=-Math.sin(a)*0.2,tz=Math.cos(a)*0.2,y0=0.45+R()*0.15,p=pmap(x-tx,z-tz),q=pmap(x+tx,z+tz),A=[p[0],PY+y0,p[1]],B=[q[0],PY+y0,q[1]],C=[q[0],PY+1.28,q[1]],D=[p[0],PY+1.28,p[1]],col=mlVar(c,R,0.1);
-    lq("fab",A,B,C,D,col);lq("fab",B,A,D,C,col);} // prenda plana colgada, de dos caras
+    const l=0.8-R()*0.15,g=Math.cos(a),e=Math.sin(a),k=mlVar(c,R,0.1);if(!SIN_DIBUJO)rrPrenda(0,1.23,l,k,p=>WPd(x-e*p[0]-g*p[2],p[1],z+g*p[0]-e*p[2]));}
   pcol(0,0,1.2,1.2,1.32);}
 // mesa de ropa doblada
 function mlMesaDoblada(w,d,R){pb("wood",0,0.72,0,w,0.76,d,mlRGB(0xd8c8a8));for(const x of [0.04,w-0.08])for(const z of [0.04,d-0.08])pb("met",x,0,z,x+0.04,0.72,z+0.04,MLV);

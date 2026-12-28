@@ -32,13 +32,13 @@ function feMeson(a,b,y,w,R,caido){
 }
 // un puesto entero, centrado en 0,0. est: 0 en pie, 1 con una esquina vencida, 2 en el suelo
 function feCarpa(col,est,R,falta,y,w=1.45,wz=w){
-  if(SIN_DIBUJO)return;const e=[[-w,-wz],[w,-wz],[w,wz],[-w,wz]],H=est===2?[0.03,0.2,0.03,0.6]:est===1?[2.2,2.2,0.5,1.7]:[2.2,2.2,2.2,2.2],T=[est?0.4:0,y+(est===2?0.5:est===1?1.9:2.95),est?0.3:0],P=e.map(([a,b],i)=>[a,y+H[i],b]),k=C3(col),q=R()*6,m=C3(0x9aa0a0);
+  if(SIN_DIBUJO)return;if(est===2)return void feLona(col,R,y,w,wz);const e=[[-w,-wz],[w,-wz],[w,wz],[-w,wz]],H=est===1?[2.2,2.2,0.5,1.7]:[2.2,2.2,2.2,2.2],T=[est?0.4:0,y+(est?1.9:2.95),est?0.3:0],P=e.map(([a,b],i)=>[a,y+H[i],b]),k=C3(col),q=R()*6,m=C3(0x9aa0a0);
   for(let i=0;i<4;i++){const A=P[i],B=P[(i+1)%4],s=0.25+R()*0.2,roto=i===falta?[s,s+0.4]:null;
-    fePano(A,B,T,cmul(k,0.88+i*0.05),q+i*1.7,roto,est===2?0.34:est?0.17:0.075,est===2?y+0.015:-99);
-    if(est<2){feFaldon(A,B,cmul(k,0.86),q+i,0.2+R()*0.07,roto);aseg("met",A,B,0.017,m);}
-    const pie=[A[0]+(est?(R()-0.5)*0.6:0),y,A[2]];if(est<2)aseg("met",pie,A,0.021,m);
+    fePano(A,B,T,cmul(k,0.88+i*0.05),q+i*1.7,roto,est?0.17:0.075);
+    feFaldon(A,B,cmul(k,0.86),q+i,0.2+R()*0.07,roto);aseg("met",A,B,0.017,m);
+    const pie=[A[0]+(est?(R()-0.5)*0.6:0),y,A[2]];aseg("met",pie,A,0.021,m);
     aseg("met",A,[lerp(A[0],T[0],0.97),lerp(A[1],T[1],0.97)-0.03,lerp(A[2],T[2],0.97)],0.013,m); // las cuatro varillas que sostienen la punta
-    if(est<2){acylL("met",pie[0],y,pie[2],0.06,0.012,8,m,true);for(const [o,z] of [[(i+1)%4,0.16],[(i+3)%4,0.16]])aseg("met",[lerp(pie[0],A[0],0.8),lerp(y,A[1],0.8),lerp(pie[2],A[2],0.8)],[lerp(A[0],P[o][0],z),lerp(A[1],P[o][1],z),lerp(A[2],P[o][2],z)],0.01,m);}}
+    acylL("met",pie[0],y,pie[2],0.06,0.012,8,m,true);for(const [o,z] of [[(i+1)%4,0.16],[(i+3)%4,0.16]])aseg("met",[lerp(pie[0],A[0],0.8),lerp(y,A[1],0.8),lerp(pie[2],A[2],0.8)],[lerp(A[0],P[o][0],z),lerp(A[1],P[o][1],z),lerp(A[2],P[o][2],z)],0.01,m);}
 }
 /* quitasol de terraza: gajos de tela tensos entre varillas, con la orilla en ondas y su faldón. (a,b): el poste; y: la punta; cae: cuánto baja la orilla; r: radio; K: tono de cada gajo, 0 si falta */
 function feSombrilla(a,b,y,cae,r,col,K){
