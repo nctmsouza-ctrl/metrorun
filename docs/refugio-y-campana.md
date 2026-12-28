@@ -116,6 +116,13 @@ Números en `CONFIG.avanzadas.luz`; reglas en `js/juego/avanzadas.js`, pantalla 
 
 **Orden de la campaña (Matías, 2026-12-25):** Corriente, Agua, La línea, El filtro prestado, Último turno, La señal. Nadie habla del tren ni de irse antes de «Último turno». Guion aprobado: https://claude.ai/artifact/3J7xhZxpTRtxHg9qbD2ytL
 
+### Las largas, en dos salidas (2026-12-28, por jugar)
+Matías pidió salidas de 10 a 15 minutos como máximo; partirlas lo decidió el coordinador y él puede cambiarlo. `js/juego/tramos.js`, textos y **la llave para deshacerlo** en `js/config-tramos.js` (`CONFIG.tramos.on`). Con la primera mitad hecha, la orden ofrece volver a PM-01 o seguir de largo; no quita escenas ni guarda nada propio.
+- **Agua:** la bomba armada / la palanca, la pelea y el desagüe.
+- **Último turno:** la boca, el túnel y don Washington en PM-01 / el derrumbe, el andén y la zapata.
+- **Señal:** La Prometida y su anillo / el mirador, El Portón, la antena y la vuelta.
+Duración estimada, sin cronometrar: 8 a 12 minutos cada mitad; la segunda de «Señal», unos 16. «El filtro prestado» queda entera (14 a 17). Verlo: `?mision=bombeo-palanca`, `senal-techo`. Prueba: `node tests/tramos.js`.
+
 ### «Último turno» (rehecha 2026-12-25, por jugar)
 Es la **quinta**: se abre al cerrar «El filtro prestado». Todo lo nuevo está solo escrito, sin voz.
 - **Antes del túnel** (`conductor-boca.js`, `conductor-boca-vista.js`, `CONFIG.boca`; se guarda en `bo`): el aire de PM-01 entra por la boca sur del metro, en la plaza, y La Hora Punta la tapa. La misión pone la hora. Un timbre de cierre de puertas junto a la entrada le abre el pecho 5,5 s, cada 26 s: uno toca y los demás le dan a las luces. No muere: al 8 % vuelve a la entrada y la sujeta con las dos manos; el mismo timbre le dice que ya puede soltar. Vuelve el aire, hay silencio (tampoco entra la radio) y recién ahí se oyen los golpes en los rieles. Antes de la misión solo se la ve de lejos; después sigue saliendo a las horas punta.
