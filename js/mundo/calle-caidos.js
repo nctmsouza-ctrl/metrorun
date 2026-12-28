@@ -13,17 +13,22 @@ function caidoMarco(x,y,z,u,v,es){const yaw=Math.atan2(-v,u),P=(a,h,b)=>[x+u*a*e
 const caidoEscala=(M,k)=>({...M,k,P:(a,h,b)=>M.P(a*k,h*k,b*k),choca:(a,b,w,h,d)=>M.choca(a*k,b*k,w*k,h*k,d*k)});
 const CAIDO_GRIS=[0x8b867b,0x7d786d,0x979184,0x6f6b62];
 // trozos irregulares: grandes al centro, chicos en la orilla
-function caidoTrozos(M,R,n,a0,b0,ra,rb,k0,col){for(let i=0;i<n;i++){const g=R()*6.283,q=Math.pow(R(),.6),t=((1-q*.72)*k0*(.55+R()*.75)+.03)*Math.sqrt(M.k),a=a0+Math.cos(g)*q*ra,b=b0+Math.abs(Math.sin(g))*q*rb*(R()<.8?1:-.25),p=M.P(a,M.alto?M.alto(a,b):0,b);
-  debrisChunk(R,p[0],p[1]-.02,p[2],t,t*(.6+R()*.4),t*(.5+R()*.6),dimc(col||CAIDO_GRIS[R()*4|0],.72+R()*.4));}}
+function caidoTrozos(M,R,n,a0,b0,ra,rb,k0,col){for(let i=0;i<n;i++){const g=R()*6.283,q=Math.pow(R(),.6),t=((1-q*.72)*k0*(.55+R()*.75)+.02)*Math.sqrt(M.k),a=a0+Math.cos(g)*q*ra,b=b0+Math.abs(Math.sin(g))*q*rb*(R()<.8?1:-.25),p=M.P(a,M.alto?M.alto(a,b):0,b);
+  caidoPiedra(R,p[0],p[1]-t*.32,p[2],t*1.7,t*(.6+R()*.55),t*(1+R()*.6),dimc(col||CAIDO_GRIS[R()*4|0],.85+R()*.4),R()*6.283,(R()-.5)*.8,(R()-.5)*.8);}}
+// paños de un muro caído: [a, b, largo, ancho, giro, inclinación, alto de la punta baja], en el marco de la escena
+const CAIDO_PANOS=[[-.62,.5,1.35,1.1,.12,.27,-.05],[.6,.62,1.2,1.05,Math.PI-.16,.3,-.05],[.1,1.3,.95,.8,-1.45,.2,-.04]];
+// alto del suelo que pide un paño por debajo: su cara de abajo, y desde la orilla cae en talud. Con grueso, el alto de su cara de arriba, solo encima del paño
+function caidoApoyo(L,es){return (a,b,grueso)=>{let m=-9;for(const [a0,b0,l,w,g,t,h] of L){const c=Math.cos(g),s=Math.sin(g),da=(a-a0)*es,db=b-b0,p=da*c+db*s,q=-da*s+db*c,P=clamp(p,-l/2,l/2*.93),Q=clamp(q,-w/2*.9,w/2*.9),d=Math.hypot(p-P,q-Q);
+  if(!grueso||d<.02)m=Math.max(m,h+l/2*Math.sin(t)+P*Math.sin(t)+(grueso||-.012)-d*(.8+.12*Math.sin(a*7+b*5)));}return m;};}
 // tipo: medio largo, fondo, dibujo(marco, azar)
 const CAIDO_T={
   // se desprendió un paño de fachada: losas con fierros, trozos y polvo que se corrió hacia la calle
   muro:[1.9,1.7,(M,R)=>{M.choca(0,.6,2.5,.38,1.1);if(SIN_DIBUJO)return;
     const p=M.P(0,0,.75);pzMancha(1,p[0],M.y+.002,p[2],5.4*M.k,3.9*M.k,M.yaw+(R()-.5)*.4,0x5a544a);
-    const c=CAIDO_GRIS[R()*4|0],es=PANO_ESTUCO[R()*5|0],r=(a,b)=>a+(b-a)*R(),g=M.k>1;M={...M,alto:caidoLoma(R,M,1.75,1.15,.27)};
-    for(const [a,h,b,L,W,gi,t] of [[-.5,.1,.55,1.7,1.05,.2,.16],[.65,.08,.85,1.25,.85,-.5,.24],[.05,.24,.4,1.15,.75,1.1,.28]].slice(0,g?3:2)){const q=M.P(a+r(-.15,.15),h,b);caidoPano(R,q[0],q[1],q[2],L*M.k,W*M.k,-M.yaw+gi+r(-.3,.3)+(R()<.5?3.1416:0),t+R()*.07,es);}
+    const c=CAIDO_GRIS[R()*4|0],es=PANO_ESTUCO[R()*5|0],r=(a,b)=>a+(b-a)*R(),g=M.k>1,L=CAIDO_PANOS.slice(0,g?3:2).map(q=>[q[0]+r(-.08,.08),q[1]+r(-.08,.08),q[2]*r(.92,1.08),q[3]*r(.92,1.08),q[4]+r(-.2,.2),q[5]+r(-.05,.05),q[6]]).filter((q,i)=>{const p=M.P(q[0],0,q[1]),t=-M.yaw+q[4],e=[p[0],p[2],Math.cos(t),Math.sin(t),q[2]*M.k/2,q[3]*M.k/2];if(i>1&&MATAS_YA.some(m=>caidoTapa(m[0],m[1],[e],.1)))return false;CAIDO_SOBRE.push(e);return true;});M={...M,alto:caidoLoma(R,M,1.75,1.15,.2,caidoApoyo(L,M.es))};
+    for(const q of L){const p=M.P(q[0],q[6],q[1]);caidoPano(R,p[0],p[1],p[2],q[2]*M.k,q[3]*M.k,-M.yaw+q[4],q[5],es);}
     if(g){const s=R()<.5?-1:1;caidoCadena(R,M.P(s*1.5,.03,.75),M.P(s*.75,.05,1.45));}else caidoCadena(R,M.P(-1.15,.03,.85),M.P(-.75,.05,1.5));
-    const m=g?1.7:1;caidoTrozos(M,R,16*m,0,.45,1.6,1.1,.34,c);caidoTrozos(M,R,22*m,0,.6,1.8,1.4,.17,c);caidoTrozos(M,R,40*m,0,.7,2.1,1.7,.07,c);
+    const m=g?1.7:1;caidoTrozos(M,R,7*m,0,.6,1.6,1.1,.2,c);caidoTrozos(M,R,24*m,0,.6,1.8,1.4,.11,c);caidoTrozos(M,R,60*m,0,.7,2.1,1.7,.045,c);
     for(let i=0;i<16*m;i++){const q=R()*6.283,l=Math.pow(R(),.7),a=Math.cos(q)*l*2.1,b=.6+Math.abs(Math.sin(q))*l*1.5,p=M.P(a,M.alto(a,b),b);caidoLadrillo(R,p[0],p[1],p[2]);}}],
   // poste de hormigón partido en la base, con la cruceta y los cables en el suelo
   poste:[3.9,1.25,(M,R)=>{M.choca(.2,.45,6.8,.27,.32);if(SIN_DIBUJO)return;const H=0x8a867c,b=t=>.42+t*.12,S=[-3.2,-1.1,1.2,3.6];
