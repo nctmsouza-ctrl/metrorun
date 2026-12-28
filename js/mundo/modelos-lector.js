@@ -93,7 +93,7 @@ function glbGeometry(name){
   const M=ya||cvmAbre(cvmBytes(window.MODELOS_GLB[name])),J=M.J,g=new THREE.BufferGeometry(),A=(a,n,z)=>new THREE.BufferAttribute(a,n,z),IX=a=>A(M.pos.length/3>65535?a:new Uint16Array(a),1);
   g.setAttribute("position",A(M.pos,3));g.setAttribute("normal",A(M.nor,3));g.setAttribute("uv",A(M.uv,2,true));g.setAttribute("color",A(M.col,4,true));
   // el número de hueso va con decimales en todas las mallas: con enteros, Direct3D armaba otra vez el programa en el primer dibujo (40 a 80 ms cada uno)
-  if(J.huesos){g.setAttribute("skinIndex",A(new Float32Array(M.si),4));g.setAttribute("skinWeight",A(M.sw,4,true));g.userData.huesos=J.huesos;g.userData.extras=J.extras||{};}
+  if(J.huesos){g.setAttribute("skinIndex",A(M.si,4));g.setAttribute("skinWeight",A(M.sw,4,true));g.userData.huesos=J.huesos;g.userData.extras=J.extras||{};}
   g.setIndex(IX(M.ix));if(M.img.length)g.userData.img=M.img; // textura horneada: [color, relieve, material] como bytes de imagen
   g.computeBoundingSphere();
   if(M.lods.length)g.userData.lods=M.lods.map(l=>({ix:IX(l.ix),cristal:l.cristal}));

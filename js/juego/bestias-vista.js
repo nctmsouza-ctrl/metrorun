@@ -42,7 +42,7 @@ async function besAbre(k){
   const col=async(n,f,dif=true)=>{let a=0;const lo=o,hi=o+n;o+=n*2;for(let i=0;i<n;){const m=Math.min(n,i+20000);for(;i<m;i++){const v=geo[lo+i]|geo[hi+i]<<8;f(i,dif?a=a+v&65535:v);}await cede();}};
   const mallas=[];
   for(const M of H.mallas){
-    const n=M.v,P=new Float32Array(n*3),N=new Int16Array(n*4),U=new Uint16Array(n*2),S=new Float32Array(n*4),W=new Uint16Array(n*4);
+    const n=M.v,P=new Float32Array(n*3),N=new Int16Array(n*4),U=new Uint16Array(n*2),S=new Uint16Array(n*4),W=new Uint16Array(n*4);
     for(let c=0;c<3;c++){const a=M.min[c],e=(M.max[c]-a)/65535;await col(n,(i,v)=>{P[i*3+c]=a+v*e;});}
     const X=new Float32Array(n);await col(n,(i,v)=>{X[i]=(v<<16>>16)/2047;});
     await col(n,(i,v)=>{const y0=(v<<16>>16)/2047,x0=X[i],z=1-Math.abs(x0)-Math.abs(y0);let x=x0,y=y0;if(z<0){x=(1-Math.abs(y0))*(x0<0?-1:1);y=(1-Math.abs(x0))*(y0<0?-1:1);}const l=32767/(Math.hypot(x,y,z)||1);N[i*4]=x*l;N[i*4+1]=y*l;N[i*4+2]=z*l;});
