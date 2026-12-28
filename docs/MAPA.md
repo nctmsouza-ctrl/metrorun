@@ -18,8 +18,8 @@ _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 ## js/config-zonas.js — 5 KB, 50 líneas
 _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m entre ganchos · alto: el riel · r: _
 
-## js/config-piezas.js — 22 KB, 135 líneas
-_dónde se instalan las de cada zona, y cómo se dice_
+## js/config-piezas.js — 23 KB, 136 líneas
+_en qué zona se instala cada una, y cómo se dice. El punto justo es su puesta (pzDonde)_
 
 ## js/config-volver.js — 20 KB, 131 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
@@ -946,9 +946,9 @@ _el hueso de ayuda de un brazo (K.armL o K.armR)_
 _el guante terminaba justo en la manga: con las de boca ancha (atleta) quedaba un hueco y se veía a través del _
 `MANOS:11` `alarga:31` `geo:45` `mat:65` `quita:73` `saca:83` `viste:85` `calza:102` `calzaI:103` `arma:106` `pide:108` `mueve:112` `pone:138`
 
-## js/juego/personajes-carga.js — 8 KB, 99 líneas
+## js/juego/personajes-carga.js — 9 KB, 102 líneas
 _los dedos cerrados hasta tocar la barra del asa: una vez por bulto y toma. Con la mano de sesgo el índice qued_
-`CARGA:6` `_cargaTomas:11` `_cargaDedos:17` `cargarBulto:27` `cargaSuelta:35` `_cargaPlomo:37` `_cargaMano:46` `_cargaPose:59` `poseBulto:69` `poseBultoFP:78` `cargaMide:91`
+`CARGA:6` `_cargaTomas:11` `_cargaDedos:17` `cargarBulto:27` `cargaSuelta:35` `_cargaPlomo:37` `_cargaMano:47` `_cargaPose:60` `poseBulto:70` `poseBultoFP:80` `cargaMide:94`
 
 ## js/juego/contextura.js — 7 KB, 69 líneas
 _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y otra_
@@ -1645,9 +1645,9 @@ _cápsulas en metros, mirando a -z: [x, z, x2, z2, radio, desde, hasta]. libre: 
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:101` `redVer:113` `ZR_PASO:133` `redGolpe:135` `redRuido:143` `redTiro:145` `redAdjuntar:152` `redVida:166` `redEnemigosEstado:176` `redQuitar:234` `redAtaque:236` `updZombisRed:251`
 
-## js/core/camara.js — 28 KB, 353 líneas
+## js/core/camara.js — 28 KB, 354 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`miraMuro:6` `animarCuerpo:8` `cuerpoAnima:15` `animate:51` `updFpArma:65` `setFP:90` `bajoTecho:102` `inInterior:107` `CARR:115` `carreraCamara:116` `orbita:136` `updCamera:141` `updUse:213` `SMK:237` `mkSmoke:238` `SPL:248` `mkSplash:249` `MST:263` `mkMist:264` `updFX:278` `updAmbient:289`
+`miraMuro:6` `animarCuerpo:8` `cuerpoAnima:15` `animate:51` `updFpArma:65` `setFP:91` `bajoTecho:103` `inInterior:108` `CARR:116` `carreraCamara:117` `orbita:137` `updCamera:142` `updUse:214` `SMK:238` `mkSmoke:239` `SPL:249` `mkSplash:250` `MST:264` `mkMist:265` `updFX:279` `updAmbient:290`
 
 ## js/juego/puertas-vista.js — 22 KB, 352 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -1918,13 +1918,13 @@ _un letrero de estación de la Línea 5_
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conRugen:124` `conSuceso:128` `conPaga:151` `conCuerpo:159` `conPon:163` `conGente:169` `conBoca:189` `updConductor:201` `conTren:229`
 
-## js/juego/zonas-vista.js — 9 KB, 112 líneas
+## js/juego/zonas-vista.js — 9 KB, 113 líneas
 _lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta que toque. El farol que lo señala,_
-`ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:23` `zonaDuerme:39` `zonaSuceso:44` `zonaEntrega:66` `zonaLinea:68` `zonaLineas:73` `zonaFaltan:83` `zonaMapa:87` `updZonasPM:95`
+`ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:23` `zonaDuerme:39` `zonaSuceso:44` `zonaEntrega:67` `zonaLinea:69` `zonaLineas:74` `zonaFaltan:84` `zonaMapa:88` `updZonasPM:96`
 
-## js/juego/piezas-vista.js — 7 KB, 81 líneas
+## js/juego/piezas-vista.js — 6 KB, 81 líneas
 _instalada: sola, sobre su mesita o colgada del techo_
-`PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:23` `pzBulto:27` `pzSoltar:29` `pzToma:30` `piezasInstalar:31` `pzSuceso:52` `pzMarcas:62` `updTraidas:70`
+`PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:22` `pzBulto:26` `pzSoltar:28` `pzToma:29` `piezasInstalar:30` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
 
 ## js/juego/zonas-modos-vista.js — 5 KB, 54 líneas
 _lo que pasó; true si era de aquí (la llama zonaSuceso)_
@@ -1978,9 +1978,13 @@ _antena de techo sobre un trípode, con su barra para girarla. Devuelve lo que g
 _a qué z está el frente de un mueble en ese punto; si no hay nada ahí, z0_
 `zvFrente:6` `ZV_CAJA:10` `zvCaja:11` `zvCajaVa:45` `zvGenerador:57` `zvGeneradorVa:58` `zvFrio:63` `zvGrados:69` `zvTablero:75` `zvTableroVa:84` `ZV_HACE:85` `zvPon:87` `updVivas:89`
 
-## js/juego/niveles-cosas.js — 8 KB, 61 líneas
+## js/juego/niveles-cosas.js — 8 KB, 63 líneas
 _el tablero: chapa esmaltada con la línea y sus estaciones, saltada en los bordes, y lo que él anota encima_
 `NV_LINEA:6` `nvLinea:8` `nvCajon:25` `nvLampara:31` `nvRadio:40` `nivelesCosas:48` `nvBrillo:54` `nvAnda:55`
+
+## js/juego/piezas-pone.js — 7 KB, 77 líneas
+_en el suelo o en alto: hay que agacharse para dejarla_
+`PZP:4` `pzpMesa:11` `pzpMarca:17` `pzpInstalar:29` `pzPone:34` `pzpFin:41` `pzpOjo:52` `updPone:58`
 
 ## js/juego/encargos-vista.js — 15 KB, 153 líneas
 _lo que llega del servidor_

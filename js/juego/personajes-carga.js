@@ -23,7 +23,7 @@ function _cargaDedos(K){
   return B.dedos;
 }
 const _espejo=q=>q.set(q.x,-q.y,-q.z,q.w); // la misma mano del otro lado del cuerpo
-/* pone o saca el bulto. m: {malla (base en el origen), asa:[x,y,z] del asa derecha, largas hacia el frente o, con parada:true, hacia arriba; radio de la barra, en m; sube: Vector3 que lo aparta de su lugar y vuelca: rad que se inclina, para mostrar lo de adentro (recibe-caja.js); donde: Vector3 del mundo al que lo baja y baja: cuánto va, de 0 a 1; suelta: ya quedó ahí y las manos se apartan (cargaSuelta), o van hacia él si además toma; una:1, solo la mano derecha; de: Vector3 del pecho donde va, en vez del de siempre; cede: lo que la mano sigue al inclinarlo; pose: f(K), si pone las manos por su cuenta (hernan-vista.js)} o null */
+/* pone o saca el bulto. m: {malla (base en el origen), asa:[x,y,z] del asa derecha, largas hacia el frente o, con parada:true, hacia arriba; radio de la barra, en m; sube: Vector3 que lo aparta de su lugar y vuelca: rad que se inclina, para mostrar lo de adentro (recibe-caja.js); donde: Vector3 del mundo al que lo baja y baja: cuánto va, de 0 a 1; hacia: Quaternion del mundo hacia el que gira mientras baja; echa: rad que el tronco se inclina para alcanzarlo; suelta: ya quedó ahí y las manos se apartan (cargaSuelta), o van hacia él si además toma; una:1, solo la mano derecha; de: Vector3 del pecho donde va, en vez del de siempre; cede: lo que la mano sigue al inclinarlo; pose: f(K), si pone las manos por su cuenta (hernan-vista.js)} o null */
 function cargarBulto(K,m){
   if(K.bulto===m)return;
   if(K.bulto&&!K.bulto.suelta)K.bulto.malla.parent?.remove(K.bulto.malla); // el que se dejó en algún lado se queda ahí
@@ -40,6 +40,7 @@ function _cargaPlomo(K){
   const p=B.suelta?B.p:B.malla.position;if(B.de)p.copy(B.de);else{p.set(...CARGA.p);if(B.sube)p.add(B.sube);p.applyQuaternion(q.setFromAxisAngle(_cg.X,-t));}
   if(B.baja>0){K.chest.updateWorldMatrix(true,false);p.lerp(K.chest.worldToLocal(_cg.S.copy(B.donde)),B.baja);}
   if(B.suelta)q.setFromAxisAngle(_cg.X,-t);else B.malla.quaternion.setFromAxisAngle(_cg.Y,Math.PI).premultiply(q.setFromAxisAngle(_cg.X,(B.vuelca||0)-t));
+  if(B.baja>0&&B.hacia&&!B.suelta)B.malla.quaternion.slerp(K.chest.getWorldQuaternion(_cg.q2||(_cg.q2=new THREE.Quaternion())).invert().multiply(B.hacia),B.baja);
   (B.muneca||(B.muneca=new THREE.Quaternion())).setFromAxisAngle(_cg.X,(B.vuelca||0)*(B.cede??CARGA.cede)-t);
 }
 // resuelve una mano: lado 1 derecha, -1 izquierda. base: posición del bulto en el marco del pecho
@@ -70,6 +71,7 @@ function poseBulto(K,k){
   if(!K.bulto)return false;
   if(K.armR.sh0){K.armR.sh.position.copy(K.armR.sh0);K.armL.sh.position.copy(K.armL.sh0);}
   if(K.bulto.pose){K.bulto.pose(K);return true;}
+  if(K.bulto.echa>0){K.spine.rotation.x-=K.bulto.echa*0.5;K.chest.rotation.x-=K.bulto.echa*0.5;} // se echa sobre lo que está dejando
   _cargaPlomo(K);_cargaPose(K,K.bulto.suelta?K.bulto.p:K.bulto.malla.position,k,false);
   return true;
 }
@@ -77,11 +79,12 @@ function poseBulto(K,k){
 const cargaFp={t:0};
 function poseBultoFP(m,ver,hv,dt){
   const K=fpBrazos.K;if(!K)return;
-  K.fpCam=camera;cargarBulto(K,ver?m:null);
+  K.fpCam=camera;ver=ver&&!!m;cargarBulto(K,ver?m:null); // sin m: ya la dejó y las manos bajan fuera de la vista
   if(!ver)return;
   K.player.visible=true;cargaFp.t+=dt*Math.min(hv,9)*1.1;
   const b=K.bulto.malla.position,p=AGARRE.FP.pecho,f=CARGA.fp,v=Math.min(1,hv/5);
   b.set(f[0]+Math.sin(cargaFp.t)*0.012*v,f[1]+Math.abs(Math.cos(cargaFp.t))*0.016*v,f[2]);
+  if(m.hacia){camera.updateMatrixWorld();b.lerp(camera.worldToLocal(_cg.S.copy(m.donde)),m.baja);m.malla.quaternion.setFromAxisAngle(_cg.Y,Math.PI).slerp(camera.getWorldQuaternion(_cg.q2||(_cg.q2=new THREE.Quaternion())).invert().multiply(m.hacia),m.baja);}
   for(const a of [K.armL,K.armR]){a.sh.quaternion.set(0,0,0,1);a.el.quaternion.set(0,0,0,1);a.wr.quaternion.set(0,0,0,1);}
   if(K.bulto.pose){K.bulto.pose(K);return;}
   _cg.base=(_cg.base||new THREE.Vector3()).set(b.x-p[0],b.y-p[1],b.z-p[2]);

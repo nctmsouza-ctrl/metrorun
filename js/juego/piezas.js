@@ -8,7 +8,7 @@
 const PZA_=CONFIG.piezas;
 // en qué zona se instala cada una, y dónde
 const PZ_ZONA={};for(const z in ZON_.misiones)for(const M of ZON_.misiones[z])for(const s of M.pasos)if(s.pieza)PZ_ZONA[s.pieza]=z;
-const pzDonde=id=>PZA_.donde[PZ_ZONA[id]];
+const pzDonde=id=>{const D=PZA_.donde[PZ_ZONA[id]],[x,,z]=PZA_.lista[id].puesta;return{...D,x,z,r:PZA_.pone.r};}; // al lado de su lugar, no en cualquier parte de la sala
 const pzPaso=p=>{const s=zonaPasoDe(p);return s&&s.t==="trae"?s:null;};
 // la pieza del paso en curso, con su estado; null si el paso no es de traer
 const pzDe=p=>pzPaso(p)&&p.z?{...PZA_.lista[p.z.id],s:p.z}:null;
@@ -78,8 +78,8 @@ function pzFaltan(A,z){const M=zonaFalta(A,z,zonaNivel(A,z));return M&&M.sube?M.
 function pzAhora(p){
   const D=pzDe(p);if(!D)return"Miren el mapa.";
   const z=D.s,L=D.lugares;
-  if(z.e===1)return"Lleven "+D.la+" a "+pzDonde(z.id).en+", en PM-01. Uno carga y los demás lo cubren.";
-  if(z.e===2)return z.pm?"Ya está en el refugio. Falta instalar "+D.la+" en "+pzDonde(z.id).en+".":"Quedó botada en el camino: "+D.la+" está en el mapa.";
+  if(z.e===1)return"Lleven "+D.la+" a "+pzDonde(z.id).en+", en PM-01: su lugar está marcado con cinta. Uno carga y los demás lo cubren.";
+  if(z.e===2)return z.pm?"Ya está en el refugio. Falta instalar "+D.la+" en "+pzDonde(z.id).en+", donde está la cinta con su nombre.":"Quedó botada en el camino: "+D.la+" está en el mapa.";
   return z.v?"Traigan "+D.la+": está en "+L[z.l].en+tabRumbo({...L[z.l],lugar:L[z.l].en})+".":"Busquen "+D.la+". Está en uno de estos lugares: "+L.map(pzCorto).map((t,i,T)=>{const [a,b,...r]=t.split(" ");return r.length&&T.slice(0,i).some(q=>q.startsWith(a+" "+b+" de"))?a+" "+r.join(" "):t;}).join(", ").replace(/, ([^,]*)$/," o $1")+".";
 }
 const pzCorto=q=>q.en.split(/,|:/)[0]; // «la bóveda del banco», sin la explicación

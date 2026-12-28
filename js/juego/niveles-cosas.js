@@ -50,11 +50,13 @@ function nivelesCosas(){ // una vez (la llama piezasInstalar)
   for(const [f,...d] of [[nvLinea,"anden",0,1.86,P+1.7,-101.8,Q],[nvCajon,"anden",0,2.3,P+0.45,-100.6,Q+0.12],[nvLampara,"taller",1,56,F,-44.6,-Q],[nvRadio,"habitaciones",1,51.5,F+0.822,-95.6,0.12]]){const g=nvGrupo(...d);f(g);junta(g);}
   for(const [x,z,r] of [[52.12,-95.98,0.6],[51.95,-95.36,-2.1]]){const g=nvGrupo("habitaciones",1,x,F+0.822,z,r);g.add(tazaMalla());junta(g);}
 }
-/* lo instalado queda andando. o: la malla de la pieza */
+/* lo instalado queda andando. o: la malla de la pieza. Devuelve lo que la prende y la apaga, o nada si no alumbra */
 function nvBrillo(o,w,h,x,y,z,c,op,mapa){const m=pcPlano(o,w,h,x,y,z,new THREE.MeshBasicMaterial({map:mapa||null,color:c,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}),0);m.castShadow=m.receiveShadow=false;return m;}
 function nvAnda(o,prop){
-  if(prop==="genchico")zvGenerador(null,o).luz.emissiveIntensity=1.6;
-  else if(prop==="radiobase"){nvBrillo(o,0.24,0.046,-0.069,0.257,zvFrente(o,-0.069,0.257,0.21)+0.003,0xd8862c,0.6);nvBrillo(o,0.09,0.046,0.196,0.262,zvFrente(o,0.196,0.262,0.21)+0.003,0xd8862c,0.5);}
-  else if(prop==="estufapar"){nvBrillo(o,0.4,0.42,-0.03,0.27,0.1,0xff7a26,1,glowTex);nvBrillo(o,0.15,0.24,-0.03,0.27,0.09,0xffb45a,0.8,glowTex);
-    const p=nvBrillo(o,1.5,1.1,0,0.034,0.45,0xff7a2a,0.6,glowTex);p.rotation.x=-Math.PI/2;}
+  const L=[],pon=(...a)=>{const m=nvBrillo(o,...a);L.push(m);return m;};
+  if(prop==="genchico"){const m=zvGenerador(null,o).luz,f=si=>{m.emissiveIntensity=si?1.6:0;};f(true);return f;}
+  if(prop==="radiobase"){pon(0.24,0.046,-0.069,0.257,zvFrente(o,-0.069,0.257,0.21)+0.003,0xd8862c,0.6);pon(0.09,0.046,0.196,0.262,zvFrente(o,0.196,0.262,0.21)+0.003,0xd8862c,0.5);}
+  else if(prop==="estufapar"){pon(0.4,0.42,-0.03,0.27,0.1,0xff7a26,1,glowTex);pon(0.15,0.24,-0.03,0.27,0.09,0xffb45a,0.8,glowTex);
+    const p=pon(1.5,1.1,0,0.034,0.45,0xff7a2a,0.6,glowTex);p.rotation.x=-Math.PI/2;}
+  return L.length?si=>{for(const m of L)m.visible=si;}:null;
 }
