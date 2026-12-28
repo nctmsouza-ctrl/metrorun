@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 214 KB, 1753 líneas
+## js/config.js — 214 KB, 1754 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -713,6 +713,10 @@ _frontón de otro color: triángulo pegado al hastial, por tramos_
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
 `MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128` `maipuArboles:197`
 
+## js/mundo/matas.js — 2 KB, 15 líneas
+_k: celda de follaje; w: ancho; H: alto; a: giro; q: azar 0 a 1 de esta mata; t: color_
+`mataForma:5`
+
 ## js/mundo/maipu-plaza-metro-base.js — 17 KB, 182 líneas
 _textura repetible pintada a mano, con su relieve y rugosidad_
 `PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:93` `pzV:95` `pzP:97` `pzPiso:111` `pzCorta:120` `pzDentro:123` `pzCaja:125` `pzBarra:135` `PZ_UV:144` `pzMancha:145` `pzHoja:150` `pzMata:152` `pzBaranda:157`
@@ -866,9 +870,9 @@ _el tono es del edificio: cambia cada 16 m de mapa_
 _paño de muro caído, con el estuco hacia arriba: hiladas de ladrillo con traba que asoman en el canto quebrado _
 `PANO_ESTUCO:6` `caidoPano:9` `caidoLadrillo:37` `caidoCadena:39` `caidoLoma:51`
 
-## js/mundo/calle-caidos.js — 9 KB, 66 líneas
-_marco de una escena: a, a lo largo; b, desde el respaldo hacia el frente; h, alto_
-`caidoMarco:6` `CAIDO_GRIS:10` `caidoTrozos:12` `CAIDO_T:15` `caidoTronco:48` `caidosReparte:54`
+## js/mundo/calle-caidos.js — 9 KB, 71 líneas
+_cable suelto: curva lisa por los puntos Q [a, alto, b] y, en la punta, los hilos de cobre abiertos_
+`caidoCable:6` `caidoMarco:10` `CAIDO_GRIS:14` `caidoTrozos:16` `CAIDO_T:19` `caidoTronco:53` `caidosReparte:59`
 
 ## js/mundo/escenas-calle.js — 10 KB, 89 líneas
 _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin adornos)_
@@ -1001,9 +1005,9 @@ _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
 `MCOR:5` `mcorBusca:7` `mcorArma:24` `mcorLuz:64` `mcorEtiqueta:90`
 
-## js/juego/cejas.js — 28 KB, 215 líneas
+## js/juego/cejas.js — 28 KB, 217 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
-`cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:150` `flequilloPelos:156` `sienesPelos:188`
+`cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:150` `flequilloPelos:156` `sienesPelos:190`
 
 ## js/juego/pestanas.js — 5 KB, 40 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
