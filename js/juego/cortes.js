@@ -243,8 +243,8 @@ function filtrosBusca(g,u){
   return L;
 }
 function filtroRejilla(g,f,id,X,T,mas,n0){
-  const C=CONFIG.caras.rejilla,uv=REJILLA_UV[id];if(!uv)return;const pano=uv[4]; // de paño: un disco apenas abombado, sin rejilla
-  f.negro=uv.slice(0,2);f.claro=uv.slice(2,4);
+  const C=CONFIG.caras.rejilla,uv=REJILLA_UV[id];if(!uv)return;const vn=uv[4]&&VALVULA_UV[id],pano=uv[4]&&!vn; // de paño: un disco apenas abombado, sin rejilla. Con válvula, llevan rejilla sobre el negro de sus ranuras: el disco pelado se veía como una tapa blanca
+  f.negro=vn?vn.slice(2,4):uv.slice(0,2);f.claro=uv.slice(2,4);
   const {a,c,r,x,y}=f,o=f.V[0],fin=i=>i<n0?X[f.de.get(i)]:X[mas[i-n0].q],tapa=new Set();
   T.forEach((t,i)=>{if(filtroDe(f,t)&&[0,1,2].every(k=>{const [h,d]=filtroEje(f,fin(t[k]));return h>-0.0013&&d<r+0.0012;}))tapa.add(i);});
   const pun=(u,v,h,col)=>{X.push([0,1,2].map(k=>c[k]+x[k]*u+y[k]*v+a[k]*h));mas.push({a:f.V[0],b:f.V[0],c:5,q:X.length-1,uv:col});return n0+mas.length-1;},cara=(p,q,s,t)=>T.push([p,q,s,f.z,o],[p,s,t,f.z,o]),pol=(q,w)=>[Math.cos(w)*q,Math.sin(w)*q];
@@ -519,7 +519,7 @@ function cortePone(g,id,Q,cascos){
   for(let i=0;i<nv;i++){const k=vp[i]*3;pos.set([P[k],P[k+1],P[k+2]],i*3);v.set(N[k],N[k+1],N[k+2]).normalize();w.set(P[k]-O.x,Math.max(-0.03,P[k+1]-O.y),P[k+2]-O.z).normalize();const y=P[k+1]+baja;v.lerp(w,0.55).normalize();nor.set([v.x,v.y,v.z],i*3);
     d.set(P[k],P[k+1]-O.y-0.12,P[k+2]-0.03);d.addScaledVector(v,-d.dot(v)).normalize();heb.set([d.x,d.y,d.z],i*3);uv[i*2]=C.uv[i*2]/65535;uv[i*2+1]=1-C.uv[i*2+1]/65535;
     if(fuera){const h=y-corte(P[k],P[k+2],vp[i]),q=uv[i*2+1];uv[i*2+1]=lerp(q,CORTE_FLECO[uv[i*2]>0.61?1:0]-h*1.7,_ctxS(0.055,0.025,h));}
-    const so=(1.5-0.75*clamp(p.x*1.6,0,1))*(0.55+0.45*_ctxS(1.40,1.56,y)),g1=cano*_ctxS(0.05,0.085,Math.abs(P[k]))*_ctxS(1.54,1.47,y);col.set([(p.x+(0.5-p.x)*g1)*so,(p.y+(0.48-p.y)*g1)*so,(p.z+(0.45-p.z)*g1)*so],i*3);
+    const so=(1.5-0.75*clamp(p.x*1.6,0,1))*(fuera?0.85+0.15*_ctxS(1.36,1.5,y):0.55+0.45*_ctxS(1.40,1.56,y)),g1=cano*_ctxS(0.05,0.085,Math.abs(P[k]))*_ctxS(1.54,1.47,y);col.set([(p.x+(0.5-p.x)*g1)*so,(p.y+(0.48-p.y)*g1)*so,(p.z+(0.45-p.z)*g1)*so],i*3);
     if(co){const c=_ctxS(0.10,0.125,P[k+2])*_ctxS(COLETA[0][1]+0.005,COLETA[0][1]-0.06,y),e=_ctxS(COLETA[1][1]+0.045,COLETA[1][1]-0.05,y);si.set([hc,co[0],co[0]+1,0],i*4);sw.set([1-c,c*(1-e),c*e,0],i*4);continue;}
     const c=hp<0?0:_ctxS(0.10,0.15,P[k+2])*_ctxS(1.5,1.44,y);si.set([hc,Math.max(0,hp),0,0],i*4);sw.set([1-c,c,0,0],i*4);}
   const G=new THREE.BufferGeometry(),B=(a,k)=>new THREE.BufferAttribute(a,k);G.setAttribute("position",B(pos,3));G.setAttribute("normal",B(nor,3));G.setAttribute("cvHebra",B(heb,3));G.setAttribute("uv",B(uv,2));G.setAttribute("color",B(col,3));G.setAttribute("skinIndex",B(si,4));G.setAttribute("skinWeight",B(sw,4));G.setIndex(B(guarda?I.filter((_,t)=>{t-=t%3;const s=guarda[vp[I[t]]]+guarda[vp[I[t+1]]]+guarda[vp[I[t+2]]];return guarda===fuera?s<3:!s;}):I,1));G.computeBoundingSphere();g.userData.corte={g:G,n:q[0]};

@@ -116,7 +116,7 @@ def tela(nombre, padre, pt, nu, nv, ncad, nh, col, mat="ripstop", grosor=0.0035,
 # ------------------------------------------------------------------ piezas de la médica
 def tanque(n):
     """tanque de oxígeno a la espalda: cuerpo, cuello, llave con volante, regulador con manómetro, dos zunchos y base de goma"""
-    col = W if n == 4 else "#7c9686"; tb = (0, math.radians(-8), 0); c = Vector(mv("chest", (0.11, -0.20, 1.22))); s8 = math.sin(math.radians(8))
+    col = W if n == 4 else "#7c9686"; tb = (0, math.radians(-8), 0); c = Vector(mv("chest", (0.11, -0.25, 1.22))); s8 = math.sin(math.radians(8))
     cy2(0.072, 0.52, tuple(c), col, "pack", rot=tb, bev=0.03, mat="esmalte" if n == 4 else "pintura", prio=1.1)
     for dz, cc in ((-0.15, GR), (0.13, GR)) + (((0.02, G),) if n == 4 else ()): tor(0.074, 0.006 if cc == GR else 0.012, (c.x - s8 * dz, c.y, c.z + dz), cc, "pack", rot=tb, mat="goma" if cc == GR else "esmalte")
     cy2(0.076, 0.05, (c.x + s8 * 0.245, c.y, c.z - 0.245), "#1d1d1f", "pack", rot=tb, bev=0.012, mat="goma")
@@ -161,12 +161,12 @@ def hombrera(side, col=W, vivo=G, s=1.0, mat="esmalte", luz=False, cruz=False, l
 def manga_tunica(sd, n):
     """manga corta y ancha de la túnica: gira entera con el hombro, así la tela no se estira ni se cruza al mover el brazo. Arriba cierra como un domo
     alrededor de la articulación (al girar queda en su sitio) y por dentro se pierde bajo la túnica del cuerpo, que ya no se deforma"""
-    bn = "sh" + lado(sd); T = R.arbol_de((bn, "el" + bn[-1])); cx, cy, ra = eje(bn, 1.1, 0.04); zc, z0, NA, gr = 1.178, 1.04, 28, 0.0035
+    bn = "sh" + lado(sd); T = R.arbol_de((bn, "el" + bn[-1])); cx, cy, ra = eje(bn, 1.1, 0.04); zc, z0, NA, gr = 1.158, 1.04, 28, 0.0035
     ang = [PI2 * i / NA for i in range(NA)]; filas = [("t", v) for v in (0.0, 0.07, 0.2, 0.36, 0.52, 0.68, 0.84, 1.0)] + [("d", b) for b in (0.22, 0.45, 0.68, 0.92, 1.18)]
     def base(a, k, t):
         ca, sa = math.cos(a), math.sin(a)
-        if k == "t": o, d = Vector((cx, cy, z0 + (zc - z0) * t)), Vector((sa, ca, 0)); r = ra + 0.012 + (0.016 if n == 1 else 0.011) * (1 - t) ** 1.4
-        else: o, d = Vector((cx, cy, zc)), Vector((sa * math.cos(t), ca * math.cos(t), math.sin(t))); r = (ra + 0.012) * (1 + 0.14 * math.sin(t))
+        if k == "t": o, d = Vector((cx, cy, z0 + (zc - z0) * t)), Vector((sa, ca, 0)); r = ra + 0.008 + (0.012 if n == 1 else 0.009) * (1 - t) ** 1.4
+        else: o, d = Vector((cx, cy, zc)), Vector((sa * math.cos(t), ca * math.cos(t), math.sin(t))); r = (ra + 0.008) * (1 - 0.04 * math.sin(t))
         h = T.ray_cast(o + d * 0.2, -d, 0.2); q = 0.2 - h[3] + 0.007 if h[0] is not None else 0.0; return o, d, max(r, min(q, r + 0.014))
     def pliegue(a, z): w = ss(zc + 0.03, z0, z); return w * (0.006 * math.sin(a * 5 + sd * 0.7 + 9 * (z - z0)) + 0.0035 * math.sin(a * 8 + 2.0 - 14 * z)) + 0.0035 * nz(Vector((a * 1.5, z * 30, sd * 4)))
     RR = np.array([[base(a, k, t)[2] for a in ang] for k, t in filas])
@@ -176,7 +176,7 @@ def manga_tunica(sd, n):
     G_ = [anillo(3, gr), anillo(1, gr)] + [anillo(i) for i in range(len(filas))]   # el ruedo da la vuelta hacia adentro: tiene grosor y no se ve hueco
     for A, B in zip(G_, G_[1:]):
         for m in range(NA): m2 = (m + 1) % NA; bm.faces.new((A[m], A[m2], B[m2], B[m]))
-    p = Vector((cx, cy, zc + (ra + 0.012) * 1.14)); h = T.ray_cast(p + Vector((0, 0, 0.1)), Vector((0, 0, -1)), 0.2); c = bm.verts.new((p.x, p.y, max(p.z, (h[0].z if h[0] is not None else 0) + 0.007)))
+    p = Vector((cx, cy, zc + (ra + 0.008) * 0.96)); h = T.ray_cast(p + Vector((0, 0, 0.1)), Vector((0, 0, -1)), 0.2); c = bm.verts.new((p.x, p.y, max(p.z, (h[0].z if h[0] is not None else 0) + 0.007)))
     for m in range(NA): bm.faces.new((G_[-1][m], G_[-1][(m + 1) % NA], c))
     def col(q, nn):
         k = hexc(TUNICA[n]); a = math.atan2(q.x - cx, q.y - cy)

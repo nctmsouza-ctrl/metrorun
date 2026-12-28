@@ -9,8 +9,15 @@ const tabFaltan=(c,A)=>Object.fromEntries(Object.entries(c).map(([id,n])=>[id,n-
 // aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista.js). Vacía si no cambia nada
 const tabJunto=(j,q,r)=>Math.hypot(j.x-q.x,j.z-q.z)<r;
 const tabA=l=>("a "+l).replace(/^a el /,"al "); // «al taller», «a la farmacia»
+// hacia qué lado de la plaza queda algo, sacado de su punto para que la orden no mienta. Vacío si está en la plaza o si el nombre ya lo dice. Con j, desde donde está parado: calza con la flecha del minimapa
+const TAB_RUMBO=["norte","nororiente","oriente","suroriente","sur","surponiente","poniente","norponiente"],TAB_PLAZA=CONFIG.plazaMetro.hoyo;
+const tabRumbo=(q,j)=>{const x=q.x-(j?j.x:(TAB_PLAZA.x0+TAB_PLAZA.x1)/2),z=q.z-(j?j.z:(TAB_PLAZA.z0+TAB_PLAZA.z1)/2);return !j&&Math.hypot(x,z)<60||/\b(sur|norte|oriente|poniente)/.test(q.lugar)?"":", al "+TAB_RUMBO[(Math.round(Math.atan2(x,-z)/Math.PI*4)+8)%8]+(j?"":" de la plaza");};
 // afuera y cerca de la entrada (puerta: [x, z, cómo se ve]), cuál es; ya adentro, nada: ahí toca decir qué hacer
 const tabPuerta=(j,q)=>q&&q.puerta&&!tabJunto(j,q,7)&&(tabJunto(j,{x:q.puerta[0],z:q.puerta[1]},TAB_.llego)||tabJunto(j,q,TAB_.llego))&&!MAIPU_MAP.interiorAt(j.x,(j.y||0)+0.5,j.z)?q.puerta[2]:"";
+// con el nombre del lugar delante, para quien no leyó la orden de antes: «La bóveda del banco: es el edificio blanco…»
+const tabLlega=(j,q)=>{const t=tabPuerta(j,q);return t&&q.lugar[0].toUpperCase()+q.lugar.slice(1)+": "+t[0].toLowerCase()+t.slice(1);};
+// lo mismo en una línea, para el cuadro del pendiente que queda a la vista todo el camino: hacia dónde, cómo es la entrada al llegar, y adentro lo que toca hacer
+const tabRuta=(j,q,va,ahi)=>tabLlega(j,q)||(tabJunto(j,q,TAB_.llego)?ahi:tabA(q.lugar).replace("a","A")+tabRumbo(q,j)+". "+va);
 const tabPm=()=>({x:RESC_PM.x,z:RESC_PM.z}); // lo que se hace en el refugio se marca en su entrada
 function tabTorre(A,m){
   const a=m.torre,C=AVZ_.torre,f=C.fusibles.length-avzHechos(a,C.fusibles),b=C.baterias.length-avzHechos(a,C.baterias),n=f+b,llevan=a.cargas?a.cargas.size:0,
@@ -108,10 +115,11 @@ function tabCaceria(m,q){
 }
 // «Lo pendiente»: uno a la vez (pendientes.js). Su marca en el mapa es propia (pendMapa): se puede hacer sin elegirlo
 function tabPend(A,m){
-  const q=pendCual(A),n=A.pend?.length||0,va=!!q&&m.pend.id===q.id&&m.pend.f===1,L=q&&pendMetas(m.pend,q)[0];
+  const q=pendCual(A),n=A.pend?.length||0,va=!!q&&m.pend.id===q.id&&m.pend.f===1,L=q&&pendMetas(m.pend,q)[0],
+    solo=!!q&&(!q.sinLugar||!!q.alFinal&&L===q.iba),regla=q&&(q.sinLugar&&q.alFinal||q.regla); // con los puntos de ronda o los fajos listos, la orden ya es una sola: a dónde llevarlo
   return{id:"pend",de:"Rubén",nombre:q?"Lo pendiente de "+q.nombre:"Lo pendiente",donde:L&&{x:L.x,z:L.z,r:L.r},pide:q?q.pide:"",
     estado:q?va?"va":"hay":n>=PEN_.lista.length?"hecha":"falta",antes:"Primero, rescatar a "+OFI_.medica.nombre+".",
-    ahora:()=>!q?"":!va?"Busquen "+q.la+" en "+q.deja.lugar+".":q.sinLugar?q.regla:"Lleven "+q.la+" "+tabA(q.iba.lugar)+". "+q.regla,aca:j=>!q||va&&q.sinLugar?"":va?tabPuerta(j,q.iba)||(tabJunto(j,q.iba,TAB_.llego)?"Es por aquí. "+q.regla:""):tabPuerta(j,q.deja),paga:()=>q?"+"+PEN_.xp+" XP y "+nombreDe(q.da):""};
+    ahora:()=>!q?"":!va?"Busquen "+q.la+" en "+q.deja.lugar+tabRumbo(q.deja)+".":!solo?q.regla:"Lleven "+q.la+" "+tabA(q.iba.lugar)+tabRumbo(q.iba)+". "+regla,aca:j=>!q||va&&!solo?"":va?tabLlega(j,q.iba)||(tabJunto(j,q.iba,TAB_.llego)?"Es por aquí. "+regla:""):tabLlega(j,q.deja),paga:()=>q?"+"+PEN_.xp+" XP y "+nombreDe(q.da):""};
 }
 // en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Con la torre ganada siguen «Agua», «La línea», «El filtro prestado», «Último turno» y «Señal», y cada una aparece al cumplir la anterior: del tren no se sabe nada antes
 const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o)),L=[T];if(T.estado!=="hecha")return[R[0],T,...R.slice(1)];

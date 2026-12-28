@@ -128,7 +128,7 @@ const CONFIG = {
     cadera: { p: [0.02, 0.03], giro: 0.12 },   // la corta, en la cadera derecha: alto y atrás de la empuñadura (m), y cuánto va echada atrás (rad)
     // el arma larga cuelga de la correa (personajes-fusil.js) · cae: qué parte de lo que se ladea la espalda corrige para seguir hacia el suelo (negativo: se acuesta, y la culata se aleja de la cabeza) · atrasa: cuánto le cuesta seguir un giro · resorte: [rapidez, cuánto se pasa: menos es más] · tope: rad de cada giro · separa: cuánto se despega de la ropa al atrasarse · baja: m que resbala hacia el cañón cuando el tronco se dobla, para que la culata no llegue a la cara
     fusil: { cae: -0.12, atrasa: 5, resorte: [9, 0.5], tope: [0.4, 0.1], separa: 0.08, baja: 0.17,
-      piso: { vuelve: 0.2, lado: 0.33, baja: 0.08, alto: 0.045, pasa: 0.3, giro: 11, rapidez: 4.5 } }, // tendido de espaldas queda a su lado, y demora «pasa» s en llegar o volver, sin pasar de «giro» rad/s ni «rapidez» m/s: qué tan de costado vuelve a la espalda · m del pecho hacia afuera y hacia la cabeza · m sobre el suelo
+      piso: { vuelve: 0.2, cae: [0.4, 0.35], rastra: [0.4, -0.34], sube: 0.9, lado: 0.33, baja: 0.08, alto: 0.045, pasa: 0.3, giro: 11, rapidez: 4.5 } }, // tendido de espaldas queda a su lado, y demora «pasa» s en llegar o volver (rastra: «lado» y «baja» cuando se arrastra; sube: s en volver a la espalda al pararse desde ahí), sin pasar de «giro» rad/s ni «rapidez» m/s: qué tan de costado vuelve a la espalda · m del pecho hacia afuera y hacia la cabeza · m sobre el suelo
     fierro: { p: [0.05, -0.04], giro: 1.05,    // el fierro, en la cadera izquierda; se mece y la pierna lo empuja (personajes-fierro.js)
       radio: [0.1, 0.1, 0.11, 0.11], abre: 0.5, sale: 40, vuelve: 7, // m que ocupan rodilla, canilla, tobillo y pie · rad que se abre como mucho · qué tan rápido lo empuja la pierna y qué tan rápido vuelve
       piso: 0.04, // m que deja entre la punta y el suelo
@@ -965,6 +965,8 @@ const CONFIG = {
   /* ---- La noche vuelve todo más difícil (js/juego/noche.js) ----
      Los multiplicadores valen de noche cerrada; al anochecer y al amanecer suben y bajan de a poco. ?hora=noche la deja fija */
   noche: {
+    luzPes: { cerca: 0.9, lejos: 0.3, de: 4, a: 13, modera: 0.8, pareja: 0.6, contorno: 0.16 }, // cuánta luz les llega a las Pesadillas de noche: a «de» metros y a «a» metros · cuánto se modera la muy fuerte, para que la linterna no las queme · luz pareja · luz fría del contorno de lejos
+    pantalla: 0.78,       // brillo del minimapa y las barras de noche (1: como de día)
     ciega: 0.5,           // desde qué parte de la noche (0 a 1) el minimapa no muestra a las Pesadillas y Rubén no dice a cuántos metros están
     cantidad: 1.6,        // Pesadillas por foco
     tope: 1.4,            // enemigos vivos a la vez (director.maxActivos)
@@ -1087,7 +1089,7 @@ const CONFIG = {
     rieles: { abre: 0.3, largo: 13, ancho: 0.95, aviso: 1.02, entre: 0.6, dano: 22 }, puertas: { largo: 7, sep: 4.2, aviso: 0.86, cierra: 0.45, adelanta: 0.35, dano: 28 },
     prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: con qué se parte. Dónde aparece, en maipu-pajaritos-mision.js
 
-  linterna: { alcance: 34, abertura: 0.62, fuerza: 5.4, cerca: 16 }, // m, radianes, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
+  linterna: { alcance: 34, abertura: 0.56, orilla: 0.4, fuerza: 5.4, cerca: 16 }, // m, radianes, qué parte del haz es orilla suave, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
 
   /* ---- Lo que se dibuja encima del juego (true = vuelve a verse) ---- */
   ahora: {                 // qué toca hacer, dicho en la calle (js/juego/ahora-vista.js)
@@ -1457,6 +1459,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     cabeza: 40,       // lo mismo, en la cabeza
     suerte: 0.85,     // probabilidad de que se suelte (0 = nunca se despedazan)
     brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
+    vuelve: { dura: 1.1, k: 34, c: 11.5, pisa: 0.3 }, // enderezarse después de un fierrazo: s que dura el efecto · fuerza y freno con que vuelve (menos fuerza: más lento) · s en que los pies se quedan plantados
     pesaFierro: { tubo: 1.3, machete: 0.95, hacha: 1.2 }, // de eso, cuánto se lo lleva cada arma: el tubo no corta, empuja; el machete pasa de largo
     fierro: 1.7,      // cuánto más se dobla la criatura con un fierro que con una bala de la misma fuerza
     apoya: 0.1,       // parte del golpe que el tubo queda apoyado en el cuerpo antes de rebotar (0,1 son unos 3 cuadros)
@@ -1468,8 +1471,10 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     cara: { boca: 0.72, tope: 0.8, dedos: 0.6, abre: 0.16, cierra: 0.5, tirita: 75, enAtaque: 0.35 }, // la cara de las chicas al recibir: rad que se abre la boca y lo más que llega (con más se le rompe la mejilla) · rad que se le estiran los dedos · s abierta y s en cerrarse · rapidez con que tirita · parte que queda si ataca
     alcanzaFierro: 5, // m: más lejos que esto un fierro no hiere a un jefe
     // el muerto. pliega y estira: cuánto se cierra y se abre una rodilla o un codo (parte del largo del brazo o la pierna) · cadera: cuánto sube la rodilla hacia el pecho · tuerce: entre hombros y cadera · cruza y junta: que una pierna no atraviese a la otra
+    // sombra de contacto de las vivas · tronco: qué tan oscura bajo el cuerpo · ancho: cuánto del ancho de la criatura toma · pie: m de la mancha de cada pie o mano · mano: m del suelo a la muñeca de un brazo libre que se apoya · punta: cuánto hacia adelante del tobillo, en partes de su altura · alto: m que se levanta el pie para que la mancha se pierda
+    sombra: { tronco: 0.42, ancho: 0.8, pie: 0.26, mano: 0.1, punta: 0.5, alto: 0.22 },
     // entra: s en que los topes toman fuerza · vuelca: m/s² con que cae una rodilla parada en punta · sombra: fuerza de cada mancha, ancho por grosor del hueso, m de borde y cuántas caben
-    muerto: { pliega: 0.55, estira: 0.985, cadera: 0.78, tuerce: [0.85, 1.12], cruza: 0.8, junta: 0.14, entra: 0.5, vuelca: 2.5, sombra: { fuerza: 0.42, ancho: 1.5, borde: 0.1, max: 420 } },
+    muerto: { pliega: 0.55, estira: 0.985, cadera: 0.78, tuerce: [0.85, 1.12], cruza: 0.8, junta: 0.14, entra: 0.5, vuelca: 2.5, sombra: { fuerza: 0.42, ancho: 1.5, borde: 0.1, max: 600 } },
     // qué hoyo deja cada arma (1: el que toca por su daño). abre: m alrededor en que se reparten los perdigones · perdigon: m de cada uno, y cuántos se dibujan como mucho
     herida: { clavadora: 0.42, ballesta: 0.5, subfusil: 0.66, carabina: 0.5, pistol: 0.75, fusil: 0.85, revolver: 1, cerrojo: 1.1, bombeo: 0.62, perdigones: { abre: [0.06, 0.24], perdigon: [0.03, 0.05], max: 5 } },
     // lo que queda clavado en el cuerpo. sale: m que asoman · chueco: cuánto se tuerce al entrar · grosor y largo: agrandado, para que se vea a diez metros · quiebra: largo del virote que no se recupera · tirita: rad · sujeta: s antes de soltarse de una viva
@@ -1513,7 +1518,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     volver: 0.55,     // s en pasar a arrastrarse o pararse
     vuelta: 1.4,      // s en darse vuelta en el suelo si quedó de espaldas o mirando al otro lado
     estira: 0.27,     // m más que se separa el tobillo de la cadera, ya caído
-    tiende: 0.42, tiendeDura: 0.7, // m más que se separa la rodilla del cuello, y s que tarda: el cuerpo se abre en vez de quedar plegado
+    tiende: 0.42, tiendeDesde: 0.42, tiendeDura: 0.7, // m más que se separa la rodilla del cuello, y s en que empieza y que tarda: el cuerpo se abre en vez de quedar plegado
+    // el herido que espera ayuda. desde, cada: s en que empieza y que dura cada encogida · recoge, suelta: en qué parte de ella termina de recoger la pierna y empieza a estirarla · pierna: cuánto la recoge · mano: m a los que la mano queda del vientre · cabeza, pecho: rad que la levanta y que respira · jadeo: rad/s
+    vive: { desde: 1.1, cada: 3.6, recoge: 0.35, suelta: 0.55, pierna: 0.3, fuerza: 0.05, mano: 0.21, cabeza: 0.75, pecho: 0.035, jadeo: 4.2 },
     arma: 0.42, armaCae: 0.2, armaLado: 0.28 // s en que el arma pasa de la mano a colgar de la correa · m que baja y se aparta del cuerpo en el camino
   },
 
@@ -1608,7 +1615,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       alcance: 80,          // m: hasta dónde se siguen los rayos del sol y la luna
       calle: 1, interior: 0.8, metro: 0.5, // cuánto polvo hay en cada lugar
       sol: 0.0022, luna: 0.0018, ventana: 2,  // sol de día, luna de noche y cuánto del sol de afuera entra por las ventanas
-      linterna: 0.008, linternaNoche: 0.004, linternaLargo: 24, // fuerza del haz (de noche, menos: que se vea lo alumbrado y no el polvo) y largo (m)
+      linterna: 0.008, linternaNoche: 0.0025, linternaLargo: 24, // fuerza del haz (de noche, menos: que se vea lo alumbrado y no el polvo) y largo (m)
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },
     // reflector de PM-01 (ciclo-aire.js): m, opacidad de noche y de día, cuánto se inclina (radianes) y qué tan rápido · engorda: m desde donde se ensancha para no perderse de lejos · nace: en qué parte del alto termina de aparecer (de cerca no se le ve el corte de abajo)
