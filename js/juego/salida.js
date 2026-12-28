@@ -72,7 +72,7 @@ function genteDice(v,antes,trae=0,med=false){
   const g=peor(V.filter(id=>vecEtapa(v.g[id])>=3));const hs=g&&[G.hambre,G.aire].includes(por(g))&&genteHoras(v,g);if(g)return{id:g,t:N(g)+" está grave",n:hs?(por(g)===G.hambre?"Sin comida":"Con este aire")+(hs>1?" le quedan unas "+hs+" horas":" le queda una hora"):por(g),mal:2,que:"grave"};
   const e=antes&&peor(V.filter(id=>vecEtapa(v.g[id])>antes[id]));if(e)return{id:e,t:N(e)+" empeoró mientras no estabas",n:por(e),mal:1};
   if(v.comida<V.length*G.pocos)return{id:v.g.norma.muere?V[0]:"norma",t:v.comida<1?"No queda comida":"Comida para "+dias(v.comida),n:come||G.hambre,mal:1,que:trae?"":"poca"};
-  const s=antes&&V.find(id=>vecEtapa(v.g[id])<antes[id]);if(s)return{id:s,t:N(s)+" está mejor",n:come||G.mejor,mal:0};
+  const s=antes&&V.find(id=>vecEtapa(v.g[id])<antes[id]);if(s)return{id:s,t:N(s)+" está mejor",n:come||G.mejor,mal:0,que:"mejor"};
   const x=peor(V.filter(id=>vecEtapa(v.g[id])>=1));if(x)return{id:x,t:N(x)+(vecEtapa(v.g[x])>1?" sigue mal":" anda decaído".replace("decaído",G.ella.includes(x)?"decaída":"decaído")),n:por(x),mal:1};
   return{id:V.includes("norma")?"norma":V[0],t:"Están todos bien",n:come||"Hay comida para "+dias(v.comida),mal:0};
 }
@@ -80,7 +80,7 @@ const genteLuto=()=>!!VECV.v&&!!ciclo.salida?.gente&&vecMuertos(VECV.v).some(id=
 const genteAhora=()=>introActiva(INT.p)?null:genteDice(VECV.v,ciclo.salida?.gente,backpack.quantity("conservas"),oficioEsta("medica"));
 function genteFila(){
   const q=genteAhora();if(!q||!q.id)return[];
-  const g=salEl("section","","gente"),c=salEl("i"),t=salEl("div");g.dataset.mal=q.mal;c.style.backgroundImage="url(img/retratos/vec-"+q.id+".webp)";t.append(salEl("strong",q.t),salEl("small",q.n));g.append(c,t);return[g];
+  const g=salEl("section","","gente"),c=salEl("i"),t=salEl("div");g.dataset.mal=q.mal;if(q.que)g.dataset.que=q.que;c.style.backgroundImage="url(img/retratos/vec-"+q.id+".webp)";t.append(salEl("strong",q.t),salEl("small",q.n));g.append(c,t);return[g];
 }
 
 /* ---- el cierre ---- s: con qué se salió (nuevaSalida) */
@@ -146,7 +146,7 @@ function salidaMuestra(d){
   const pal=n("p","","palotes"),q=n("span",d.r>1?d.r+" salidas seguidas":"Volviste entero");
   for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));{const g=n("small","Al salir, en el baúl: ");g.append(n("strong",nombreDe(rachaDa(d.r)||{})));q.append(g);};pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));
   if(ya)L.push(n("p","Ya alcanza: "+ya.nombre));
-  else if(m&&!d.trae.some(([id])=>M.some(m=>m.pide[id]))){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":"")));}
+  else if(m&&!d.trae.some(([id])=>M.some(m=>m.pide[id]))){const id=Object.keys(m.falta).sort((a,b)=>m.falta[b]*salCuesta(b)-m.falta[a]*salCuesta(a));L.push(n("p","Falta poco para "+m.nombre+": "+id.slice(0,2).map(k=>m.falta[k]+" de "+backpack.items[k].name.toLowerCase()).join(" y ")+(id.length>2?" y algo más":""),"poco"));}
   L.push(pal);
   const luto=SAL.luto=genteLuto();SALIDA.replaceChildren(...genteFila(),...(luto&&!datoPara()?[]:L));SALIDA.hidden=!luto;TRIUNFO.hidden=luto;SAL.t=VOL_.cierre.dura-(luto?VOL_.cierre.dato:0); // si murió alguien mientras no estabas, no se festeja: primero, eso
 }
@@ -162,7 +162,7 @@ function salidaCuenta(){
   wT(TRIUNFO.querySelector("h2"),"+"+Math.round(SAL.sube*(1-Math.pow(1-k,3)))+" XP");if(k===1)SAL.sube=0;
 }
 function updSalida(dt){
-  if(!started||!ciclo.on)return;updReservas();updHoja();updPorton();updTorreLejos();updAnimita();updGuirnalda();updLetrero();updPatio();updLlegada();updAcopio();updCamino();updCaja();updMesa();
+  if(!started||!ciclo.on)return;updReservas();updHoja();updAnimo();updPorton();updTorreLejos();updAnimita();updGuirnalda();updLetrero();updPatio();updLlegada();updAcopio();updCamino();updCaja();updMesa();
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
   if(!TRIUNFO.hidden&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){TRIUNFO.hidden=true;SALIDA.hidden=false;datoDice();} // Rubén habla del dato justo cuando aparece
   salidaCuenta();hintEl.classList.toggle("buscar",/Salir a buscar/.test(hintEl._p||"")); // salir de nuevo es lo que más importa: su aviso pesa como el panel

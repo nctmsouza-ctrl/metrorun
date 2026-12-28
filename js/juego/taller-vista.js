@@ -137,5 +137,5 @@ function oficiosMueve(dt){
 function oficioPon(v,p,y,dt){
   const {K,s}=v;let d=p.face-s.face;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;s.face+=d*Math.min(1,6*dt);s.pface=s.face;
   s.x=p.x;s.y=y;s.z=p.z;s.vx=-Math.sin(p.face)*p.vel;s.vz=-Math.cos(p.face)*p.vel;s.camina=p.vel>0;
-  animarCuerpo(s,K,Math.min(dt,0.1),{ix:0,iz:0},s,false);
+  animarCuerpo(s,K,Math.min(dt,0.1),{ix:0,iz:0},s,false);recibeAnimo(v,dt);
 }
