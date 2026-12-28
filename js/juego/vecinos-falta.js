@@ -43,7 +43,7 @@ const vefPulmon=p=>VEC_.etapas.filter(e=>p.d[2]>=e).length; // cuánto tose: lo 
 // lo que le pasa, de a poco: e es su etapa y tos, si está tosiendo {t, n: cuántas, va: las que ya sonaron}
 function vefSiente(o,p,dt){
   const e=vecEtapa(p),n=vefPulmon(p);o.e=o.e==null?e:o.e+clamp(e-o.e,-dt*0.25,dt*0.25);
-  o.pena=clamp((o.pena||0)+(p.pena>0?dt:-dt)*0.2,0,1);
+  o.ham=clamp((o.ham||0)+(RCM.hambre?dt:-dt)*0.3,0,1);o.pena=clamp((o.pena||0)+(p.pena>0?dt:-dt)*0.2,0,1);
   if(o.tos){
     const T=o.tos;T.t+=dt;const k=Math.floor((T.t-VEF_.sube)/VEF_.cada);
     if(k>=T.va&&k<T.n){T.va=k+1;const f=VEF_.voz[o.edad],u=0.85+0.3*Math.random();audEn({x:o.x,y:VEV_.piso+1.3,z:o.z},VEF_.oye,q=>{_noiseBurst(0.13,f*u,"bandpass",1.2,0.12*q,f*0.45);_noiseBurst(0.22,f*2.6*u,"bandpass",0.8,0.035*q,f*1.3);});}
@@ -53,18 +53,26 @@ function vefSiente(o,p,dt){
 const vefTose=o=>{const T=o.tos;if(!T)return[0,0];const fin=VEF_.sube+T.n*VEF_.cada,x=T.t-VEF_.sube,f=x%VEF_.cada;return[_vpS(0,VEF_.sube,T.t)*(1-_vpS(fin+0.1,fin+0.7,T.t)),x>0&&T.t<fin?Math.min(1,f/0.06)*Math.exp(-Math.max(0,f-0.06)*7):0];}; // [cuánto está en eso, el golpe de cada tos]
 // el tronco: antes de poner las manos, para que lleguen igual a donde van
 function vefTronco(o){
-  const K=o.K,[w0,g0]=vefTose(o),k=vefLibre(o)?1:0.25,w=w0*k,g=g0*k,de=1-suave(o.a),c=Math.max(lerp(0,VEF_.encorva,clamp((o.e||0)/3,0,1)),VED_.pena*(o.pena||0))*de;
+  const K=o.K,[w0,g0]=vefTose(o),k=vefLibre(o)?1:0.25,w=w0*k,g=g0*k,de=1-suave(o.a),c=Math.max(lerp(0,VEF_.encorva,clamp((o.e||0)/3,0,1)),VEF_.hambre*(o.ham||0),VED_.pena*(o.pena||0))*de;
   K.spine.rotation.x-=c*0.45+0.03*w*de;K.chest.rotation.x-=c*0.55+0.07*w*de+0.13*g*(0.4+0.6*de);K.neck.rotation.x-=c*0.35;K.player.updateMatrixWorld(true);
 }
 const VEF_LIBRE=["sentado","mira","vigila"],vefLibre=o=>o.a<=0&&!o.salta&&(o.fase!=="hace"||VEF_LIBRE.includes(o.q[3])||o.m<=0&&o.u>=1); // tiene la derecha desocupada
 // la cabeza y, si la tiene desocupada, el puño a la boca; con las manos ocupadas o acostado tose hacia el hombro
 function vefCara(o){
+  vefGuata(o);
   const K=o.K,H=K.head,[w,g]=vefTose(o);if(w<=0)return;
   const libre=vefLibre(o),l=libre?0:1;
   H.rotation.y=lerp(H.rotation.y,l?0.8:0,w*(l?1:0.7));H.rotation.x-=(l?0.12:0.08)*w+0.14*g;H.updateMatrixWorld(true);
   if(!libre)return;
   const a=o.face,s=Math.sin(a),c=Math.cos(a),d=(v,fw,r,y)=>v.set(-s*fw+c*r,y,-c*fw-s*r).normalize(),B=H.localToWorld(_vpv[6].set(-0.02,0.1,-0.138));
   vpoMano(o,1,B,d(_vpv[3],0.3,-0.86,0.42),d(_vpv[4],0.42,-0.1,-0.9),"puno",w,1,[0.3,-0.95,0.1]);
+}
+
+// con hambre, cada tanto, la mano a la guata y la mirada al suelo. Cada uno a su ritmo, y solo con la derecha desocupada
+function vefGuata(o){
+  const G=VEF_.guata,t=(o.t+o.sem*7)%G.cada,w=(o.ham||0)*_vpS(0,0.8,t)*(1-_vpS(G.dura-0.8,G.dura,t));if(w<0.01||!vefLibre(o)||o.tos||RCA.vec?.id===o.id||o.cha)return;
+  const K=o.K,a=o.face,s=Math.sin(a),c=Math.cos(a),d=(v,fw,r,y)=>v.set(-s*fw+c*r,y,-c*fw-s*r).normalize(),B=K.chest.localToWorld(_vpv[6].set(0.02,G.alto+0.012*Math.sin(t*3),G.saca));
+  K.head.rotation.x-=0.22*w;K.head.updateMatrixWorld(true);vpoMano(o,1,B,d(_vpv[3],0.1,-1,0.1),d(_vpv[4],-1,-0.1,0),"palma",w,0.8,[0.5,-0.85,0]);
 }
 
 /* ---- lo que dicen ---- al pasar cerca, y no más de una vez cada medio día del juego */

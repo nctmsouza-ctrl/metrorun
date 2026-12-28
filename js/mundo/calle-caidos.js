@@ -2,6 +2,10 @@
    Llena lo que dejaron vacío las escenas de calle, con las mismas reglas de espacio (escenas-calle.js). Lo que choca no pasa de 60 cm de alto: se salta o se rodea, y no tapa la vista.
    Los paños de muro están en muro-caido.js. Va antes de escenas-calle.js. CONFIG.mundo.escenas.caidos. Script clásico. */
 "use strict";
+// cable suelto: curva lisa por los puntos Q [a, alto, b] y, en la punta, los hilos de cobre abiertos
+function caidoCable(M,Q,r){const n=Q.length,c=(a,b,d,e,t)=>0.5*(2*b+(d-a)*t+(2*a-5*b+4*d-e)*t*t+(3*b-a-3*d+e)*t*t*t);let o=M.P(...Q[0]);
+  for(let i=0;i<n-1;i++)for(let k=1;k<4;k++){const p=[0,1,2].map(e=>c(Q[Math.max(0,i-1)][e],Q[i][e],Q[i+1][e],Q[Math.min(n-1,i+2)][e],k/3));p[1]=Math.max(r*0.8,p[1]);const e=M.P(...p);pzBarra("PZ_MET",o,e,r,0x1b1b1a,4);o=e;}
+  const u=Q[n-1],w=Q[n-2],g=Math.atan2(u[2]-w[2],u[0]-w[0]);for(let i=0;i<4;i++){const a=g+(i-1.5)*.35;pzBarra("PZ_MET",o,M.P(u[0]+Math.cos(a)*.07,.012+.012*i,u[2]+Math.sin(a)*.07),.003,0x8a4f2c,3);}}
 // marco de una escena: a, a lo largo; b, desde el respaldo hacia el frente; h, alto
 function caidoMarco(x,y,z,u,v,es){const yaw=Math.atan2(-v,u),P=(a,h,b)=>[x+u*a*es-v*b,y+h,z+v*a*es+u*b];
   return{P,yaw,y,es,k:1,choca:(a,b,w,h,d)=>{const p=P(a,0,b),q=Math.abs(u),s=Math.abs(v);pzChoca(p[0],y,p[2],q*w+s*d,h,s*w+q*d);}};}
@@ -29,7 +33,8 @@ const CAIDO_T={
     // cruceta de fierro con sus aisladores, enterrada de punta
     pzBarra("PZ_MET",M.P(3.0,.05,-.1),M.P(3.15,.5,1.15),.045,0x4c4a45);for(const t of [.12,.5,.88]){const A=M.P(3+.15*t,.1+.45*t,-.1+1.25*t),B=[A[0],A[1]+.17,A[2]];pzBarra("PZ_HOR",A,B,.045,0x6e4a34,7,.03);}
     // cables: caen de la cruceta y serpentean por el suelo
-    for(let k=0;k<3;k++){let a=3.05+k*.04,z=.1+k*.4,h=.35,g=2.6+R()*.9,o=M.P(a,h,z);for(let i=0;i<13;i++){g+=(R()-.5)*.8;a+=Math.cos(g)*.42;z=clamp(z+Math.sin(g)*.2,-.1,1.6);h=Math.max(.018,h*.45);const e=M.P(a,h,z);pzBarra("PZ_MET",o,e,.013,0x141413,4);o=e;}}
+    for(let k=0;k<3;k++){let a=3.05+k*.04,z=.1+k*.4,h=.35,g=2.6+R()*.9;const Q=[[a,h,z]];for(let i=0;i<13;i++){g+=(R()-.5)*1.5;const u=2.95+Math.sin(i*.95+g+k*2)*1.45;a+=Math.cos(u)*.4;z=clamp(z+Math.sin(u)*.36,-.1,1.7);h=Math.max(.012,h*.3);Q.push([a,h,z]);}
+      caidoCable(M,Q,.012);}
     const c=M.P(.2,0,.5);pzMancha(1,c[0],M.y+.003,c[2],7.6,1,M.yaw,0x24211c);}],
   // rama gruesa que botó el viento, con las hojas todavía puestas, secándose
   rama:[2.1,1.5,(M,R)=>{M.choca(-.3,.7,3,.24,.5);if(SIN_DIBUJO)return;const C=0x473a2d,r=(a,b)=>a+(b-a)*R(),J=[[-2,.1,.5],[-1.1,.16,.72],[-.2,.14,.66],[.7,.2,.85],[1.6,.16,.7]].map(p=>[p[0]+r(-.1,.1),p[1],p[2]+r(-.1,.1)]);

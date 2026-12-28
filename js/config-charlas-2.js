@@ -46,11 +46,11 @@ Object.assign(CONFIG.charlas.gente,{
     ]
   },
   renata:{
-    quien:"Doce años. Su mamá, Pamela Cifuentes, era la doctora de los primeros runners y no volvió hace tres meses. Cuida a Julieta y quiere salir. Mira de frente, y no perdona que le adornen las cosas.",
+    quien:"Doce años. Su mamá era peluquera: salió a buscar remedios y no volvió. No tiene relación con los runners ni con los jefes. Cuida a Julieta y quiere salir. Mira de frente, y no perdona que le adornen las cosas.",
     temas:[
       ["rutas","",["Me sé las rutas de los cinco. Y dónde se devolvieron cada vez.","¿Cuánto se demora uno en ser runner? Elisa no me quiso decir."],
         [["Eres muy chica.","Usted llegó hace un mes y no sabía ponerse la máscara. Yo l{o} vi."],["¿Qué te enseñó Elisa?","A mirar la salida antes que la entrada. Es fácil de decir."]]],
-      ["mama","medica",["La enfermería era de mi mamá. Pamela Cifuentes. Catalina guardó sus tijeras y me preguntó si las quería.","Salió hace tres meses con otros cuatro. Rubén dijo que volvían al tercer día. Al cuarto dejó de mirarme."],
+      ["mama","medica",["Catalina corta las vendas con las tijeras de mi mamá. Era peluquera. Las encontró en un cajón y me preguntó si las quería de vuelta.","Mi mamá salió a buscar remedios, porque la Julieta tenía fiebre. Dijo tres días. La fiebre se pasó sola al segundo."],
         [["¿Quieres esas tijeras?","Le dije que las usara. Mi mamá se enojaba si algo que servía estaba guardado."],["¿Le has preguntado a Rubén?","Me dijo que le recuerdo a alguien. Y después estuvo dos días sin salir de la guardia."]]],
       ["notas","luz",["Con luz se lee todo el tablero. Las notas también.","Cada uno dejó algo a medias. Las copié. Si usted no alcanza, alguien tiene que saber cuáles eran."],
         [["Las voy a terminar.","Bueno. Igual me quedo con la copia."],["Guárdala bien.","Está debajo del colchón de la Julieta. Ahí nadie busca."]]],
@@ -58,8 +58,8 @@ Object.assign(CONFIG.charlas.gente,{
         [["Por ti.","No me sirvió."],["Por mí.","Ya. Eso sí se lo creo."]]],
       ["elisaq","filtro&marca:renata.quedo",["Usted fue la única persona que no me adornó lo de Elisa. Por eso le voy a preguntar a usted.","¿Uno se da cuenta de que se va a quedar, o lo decide?"],
         [["Ella lo decidió.","Entonces no fue mala suerte. ... Prefiero eso."],["No lo sé.","Se nota que no lo sabe. También prefiero eso."]]],
-      ["lista","filtro",["Rubén me fue a buscar. Me habló mirándome, por primera vez en meses.","Me dijo que ustedes encontraron una lista con la letra de mi mamá. Los que acompañó para que no se fueran solos.","Yo ya sabía que hacía eso. Llegaba tarde y olía a vela."],
-        [["Ella estaba al final de la lista.","Sí. Y al lado no había nadie. Yo quería escribirme ahí, pero no sería verdad."],["¿Se lo vas a decir a la Julieta?","Le dije que la mamá trabajó hasta el final. Eso no es adornar."]]],
+      ["pelo","filtro",["Anoche le corté las puntas a la Julieta. Mi mamá se lo cortaba agachada, para que no se asustara con las tijeras.","Yo me agaché igual. Me salió solo."],
+        [["Te quedó bien.","Quedó más corto de un lado. Ella dice que así oye mejor."],["¿Te acordaste de ella?","No me acordé. La imité. Es distinto, y duele en otra parte."]]],
       ["salir","turno",["Ya no le voy a pedir que me lleve.","Le voy a pedir que me enseñe. No es lo mismo. Lo pensé harto."],
         [["Mañana partimos.","Mañana a las siete. Yo voy a estar a las seis y media."],["Tengo que hablarlo con Rubén.","Ya hablé yo. Dijo que sí y se le quebró la voz, así que mejor no le pregunte de nuevo."]]]
     ],

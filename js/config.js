@@ -54,8 +54,9 @@ const CONFIG = {
   },
 
   deltoides: { // el hombro de la manga (personajes-deltoides.js). Solo dibujo
-    gira: { atleta: 0.6, ingeniero: 0.6, grafitera: 0.6, cantante: 0.6 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. La médica y el veterinario quedan con la manga de siempre: girando a medias se les hacía una bola
+    gira: { atleta: 0.6, ingeniero: 0.6, grafitera: 0.6, cantante: 0.6, medica: 0.99 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. El veterinario queda con la manga de siempre: girando a medias se le hacía una bola. La de la médica es una pieza suelta: sube entera con el brazo (0,99) y no se da vuelta con él
     placas: ["atleta", "cantante"], // en cuáles las hombreras duras también giran a medias; en las otras las láminas se separaban
+    enteras: ["medica"], // en cuáles toda pieza rígida del brazo (manga de la túnica, hombrera, brazal) sigue al hueso de ayuda completa: con el brazo cruzado, la manga mostraba su cara de adentro, que es oscura, y la hombrera quedaba bajo la túnica
     tuerce: 0.15,        // cuánto lo acompaña cuando el brazo gira sobre sí mismo (al cruzarlo por delante)
     pieza: -0.15,        // m respecto de la articulación: una pieza suelta que no baja de aquí (una lámina de la hombrera) gira entera, sin torcerse
     alto: [-0.12, 0.02],  // m respecto de la articulación: desde dónde empieza a ser hombro y desde dónde lo es entero
@@ -88,6 +89,21 @@ const CONFIG = {
   },
 
   /* ---- La carrera propia, por vocación (solo dibujo). Qué es cada número, en la atleta ---- */
+  quiebre: { // doblar en seco corriendo y el quiebre de la atleta (personajes-quiebre.js). Solo dibujo
+    yaPisa: 0.7, apura: 50, // rad de fase: si el pie de afuera recién pisó, sirve ese · rad/s con que se adelanta el paso para pisar con él
+    // dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto se abre la pierna de afuera, doblando y en el pisotón · cruza, recoge, rodilla: la de adentro · tronco: hacia adelante · mira: el pecho hacia donde dobla · ladea: en el pisotón · tope: lo más que se ladea la cadera · m: baja, y hondo: lo más que baja en total; frena: y cuánto más al devolverse
+    dobla: { dura: [0.26, 0.34], aguanta: 0.55, abre: 0.18, clava: 0.3, cruza: 0.05, recoge: 0.3, rodilla: 0.25, tronco: 0.1, mira: 0.28, ladea: 0.12, tope: 0.36, baja: 0.03, hondo: 0.13, frena: 0.09 },
+    // media vuelta corriendo · dura: s del derrape · gira: rad que ya giró al detenerse · rapido: rad/s con que termina la vuelta · estira, dobla: rad de la pierna que frena, y muslo y rodilla de la otra · echa: tronco contra el envión · mira: el pecho hacia donde va a salir · sale: fase del paso con que parte · asienta: s que demora en quedar corriendo, y carga: m que sale agachado
+    media: { dura: 0.28, gira: 1.45, rapido: 15, estira: 0.78, dobla: [0.95, 1.75], echa: 0.34, mira: 0.35, sale: 0.7, asienta: 0.3, carga: 0.16 },
+    // saltar de lado · desde: momento del salto en que empieza a darse vuelta, y gira: cuánto de la vuelta alcanza a dar en el aire · diagonal: cuánto de esta postura lleva el salto en diagonal
+    // pose, por momento: pierna que va adelante y la que empuja (muslo, rodilla, tobillo, abierta hacia donde salta) · ladeo hacia allá · tronco (+ atrás)
+    lado: { desde: 0.5, gira: 0.7, diagonal: 0.6, pose: [[0, 0.5, 1, -0.2, 0.15, -0.05, 0.1, -0.8, -0.35, 0.3, -0.2], [0.16, 1.2, 1.7, -0.4, 0.4, -0.1, 0.12, -0.85, -0.42, 0.36, -0.1], [0.4, 1.25, 1.75, -0.4, 0.3, 0.7, 1.7, -0.5, -0.05, 0.14, -0.5], [0.64, 0.95, 0.95, -0.1, 0.5, 1, 1.9, -0.4, 0.05, -0.02, -0.55], [0.9, 0.5, 0.25, 0.15, 0.6, 0.55, 1.4, -0.3, -0.05, -0.16, -0.2], [1.15, 0.4, 0.4, 0.15, 0.4, 0.3, 1.1, -0.2, -0.05, -0.08, -0.15]] },
+    // [momento de 0 a 1, valor]. va: rad que se abre hacia donde salta la pierna que recibe · empuja: la otra (el ladeo de la cadera ya la abre) · Alza: rodilla que sube al empujar · Rod: rodillas · ladea: tronco hacia donde va, y al recibir se echa atrás · alto: m de los pies al suelo
+    salta: { agacha: 0.45, tronco: 0.2,
+      va: [[0, 0.15], [0.4, 0.55], [0.72, 0.72], [1, 0.45]], vaAlza: [[0, 0.3], [0.28, 0.5], [0.7, 0], [1, 0]], vaRod: [[0, 1.2], [0.25, 1.35], [0.7, 0.3], [0.88, 1.2], [1, 1.25]],
+      empuja: [[0, 0.05], [0.28, -0.08], [0.6, -0.35], [1, 0]], empujaRod: [[0, 1], [0.28, 0.12], [0.6, 1.3], [1, 1.5]],
+      ladea: [[0, 0.3], [0.25, 0.68], [0.62, 0.34], [0.85, -0.24], [1, -0.05]], alto: [[0, 0], [0.28, 0], [0.5, 0.04], [0.74, 0], [1, 0]] }
+  },
   parkour: {
     atleta: {
       tronco: 0.85,        // rad: lo más que se echa adelante el tronco, en el arranque más fuerte
@@ -157,7 +173,7 @@ const CONFIG = {
       arma: [0.07, 0.016, 0.1, 0.17], ladea: 1.7, v: 11.5, patalea: 0.35,
       parado: [[0, 0.6, 1.1, -0.2, 0.55, 1.05, -0.2, 0.2, 0.35, 0.08, -0.5, 0.1, 0], [0.14, 0.0, 0.12, -0.78, -0.05, 0.1, -0.78, 1.35, 0.6, 0.12, 0.24, 0.16, 0.06], [0.32, 1.15, 1.6, -0.4, 0.75, 1.2, -0.5, 0.85, 1.0, 0.3, -0.5, 0.1, 0.14], [0.5, 1.65, 2.15, -0.1, 1.35, 2.0, -0.2, 0.5, 0.85, 0.65, -1.0, 0.1, 0.08], [0.7, 0.95, 1.3, 0.1, 0.85, 1.4, 0, 0.45, 0.6, 1.0, -0.45, -0.12, -0.06], [0.88, 0.45, 0.6, 0.16, 0.35, 0.65, 0.1, 0.4, 0.5, 0.85, -0.02, -0.28, -0.04], [1, 0.36, 0.45, 0.1, 0.24, 0.4, 0.06, 0.3, 0.6, 0.6, -0.22, -0.3, 0], [1.5, 0.5, 0.65, 0.12, 0.2, 0.5, 0.08, 0.5, 0.5, 1.3, -0.1, -0.36, 0.05]],
       corre: [[0, 0.95, 1.35, -0.2, -0.6, 0.12, -0.8, 0, 0.7, 0.08, 0.1, 0, 0.3], [0.14, 1.3, 1.75, -0.3, -0.75, 0.4, -0.75, 0, 0.9, 0.12, -0.15, 0.05, 0.32], [0.32, 1.45, 1.6, -0.3, -0.5, 1.0, -0.5, 0, 1.0, 0.25, -0.48, 0.1, 0.2], [0.5, 1.3, 1.15, -0.1, -0.1, 1.4, -0.3, 0.15, 0.8, 0.5, -0.42, 0.05, 0], [0.7, 1.0, 0.65, 0.16, 0.15, 1.35, -0.1, 0.35, 0.55, 0.8, -0.02, -0.14, -0.18], [0.88, 0.68, 0.35, 0.2, 0.05, 1.0, 0, 0.35, 0.5, 0.75, -0.14, -0.26, -0.2], [1, 0.52, 0.36, 0.12, -0.12, 0.7, 0, 0.3, 0.6, 0.55, -0.4, -0.28, -0.1], [1.5, 0.6, 0.6, 0.12, 0.1, 0.6, 0.05, 0.5, 0.5, 1.2, -0.1, -0.36, 0.05]],
-      largo: [[0, 0.95, 1.35, -0.2, -0.6, 0.1, -0.8, 0.2, 0.7, 0.1, 0.16, 0.05, 0.3], [0.14, 1.5, 1.55, -0.2, -0.85, 0.2, -0.85, 0.9, 0.8, 0.2, 0.1, 0.08, 0.42], [0.32, 1.6, 0.8, 0.1, -1.0, 0.55, -0.7, 1.1, 0.7, 0.45, -0.3, 0.1, 0.34], [0.52, 1.4, 0.4, 0.25, -0.7, 1.0, -0.5, 0.8, 0.6, 0.7, -0.42, 0.05, 0.05], [0.72, 1.1, 0.25, 0.25, -0.1, 1.35, -0.3, 0.5, 0.5, 0.85, -0.2, -0.1, -0.25], [0.88, 0.8, 0.35, 0.2, 0.15, 1.1, 0, 0.4, 0.5, 0.75, -0.25, -0.25, -0.25], [1, 0.6, 0.5, 0.1, 0.2, 0.9, 0, 0.5, 0.7, 0.5, -0.5, -0.3, -0.1], [1.5, 0.6, 0.6, 0.12, 0.1, 0.6, 0.05, 0.5, 0.5, 1.2, -0.1, -0.36, 0.05]] },
+      largo: [[0, 0.95, 1.35, -0.2, -0.6, 0.1, -0.8, 0.2, 0.7, 0.1, 0.16, 0.05, 0.3], [0.14, 1.5, 1.45, -0.2, -0.85, 0.2, -0.85, 0.9, 0.8, 0.2, 0.08, 0.08, 0.42], [0.3, 1.5, 0.75, 0.1, -0.85, 1.0, -0.7, 1.1, 0.7, 0.45, -0.28, 0.1, 0.32], [0.5, 1.3, 0.6, 0.25, -0.1, 1.8, -0.5, 0.8, 0.6, 0.7, -0.5, 0.05, 0.02], [0.7, 1.1, 0.35, 0.25, 0.6, 1.75, -0.3, 0.5, 0.5, 0.85, -0.6, -0.1, -0.2], [0.88, 0.7, 0.5, 0.15, 0.4, 1.25, 0, 0.7, 0.5, 0.75, -0.95, -0.15, -0.12], [1, 0.5, 0.75, 0.1, 0.25, 0.95, 0, 0.9, 0.7, 0.5, -1.2, -0.1, 0], [1.5, 0.6, 0.6, 0.12, 0.1, 0.6, 0.05, 0.5, 0.5, 1.2, -0.1, -0.36, 0.05]] },
     /* deslizarse. entra, sale: s que demora en tirarse y en pararse · apoya: s hasta buscar el suelo con la palma · alto, sube: cadera sobre el suelo (m) y cuánto sube al frenarse · endereza: rad que se levanta el tronco al
        frenarse · remece, vaiven: rad que lo sacude el suelo y que se mece buscando el equilibrio · baja, agacha: cuánto sale agachado corriendo (m) y parado · empuja: el tronco se va adelante al pararse · palma: dónde apoya (m, desde los pies: + derecha, alto, + atrás)
        pose, por momento (s): pierna de adelante (muslo, rodilla, tobillo) · la doblada (muslo, rodilla, tobillo, abierta) · tronco (+ atrás) · cadera: atrás, ladeo, giro · cara · brazo izquierdo: adelante, codo, abierto */
@@ -1328,9 +1344,11 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     color: 0x6d0d10, oscura: 0x3a0a0c, // personas · infectados y jefes
     gotas: 9, cabeza: 2.2, // gotas por balazo, y cuánto más en la cabeza
     rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
-    pegado: [0.12, 0.45], // parte de su velocidad que lleva el chorro antes y después de cortarse en gotas: con 1, se despega entero de la herida
-    vive: [0.32, 0.46], vivo: 1.7, chico: 1, // s que dura cada chorro, cuánto más claro va que el rocío, y cuánto más grande sale en las criaturas de porte humano
-    rompe: 0.55, trozos: 18, // a qué parte de su vida (0 a 1) el chorro se corta en gotas que caen, y cuántas por cada uno
+    pegado: [0.12, 0.7], // parte de su velocidad que lleva el chorro antes y después de cortarse en gotas: con 1, se despega entero de la herida
+    vive: [0.45, 0.65], vivo: 1.7, chico: 1, // s que dura cada chorro, cuánto más claro va que el rocío, y cuánto más grande sale en las criaturas de porte humano
+    forma: { bala: { abre: 0.22, largo: 1.2, ancho: 0.62, junto: 0 }, perdigones: { abre: 1.3, largo: 0.7, ancho: 0.75, junto: 0.13 }, fuerza: [0.85, 0.22] }, // fuerza: cuánto más lejos llega según el golpe · el chorro según lo que entró. abre: rad entre chorros · largo y ancho: cuánto se estira y se angosta el dibujo · junto: m a la redonda en que se reparten
+    rompe: 0.38, trozos: 18, // a qué parte de su vida (0 a 1) el chorro se corta en gotas que caen, y cuántas por cada uno
+    cae: { dura: [0.35, 0.9], jefe: 1.9 }, // s que siguen cayendo esas gotas, y cuánto más gruesas en un chorro grande: en un jefe no se veían
     estira: 2.2,      // cuánto se alarga una gota que va rápido: con 5 parecían palitos
     fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
     jefe: 2.2,        // cuánto más grande sale en los jefes y las grandes
@@ -1482,7 +1500,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     jefeCede: { remate: { fuerza: 5, leve: 0.5, llena: 5, cuerpo: 0.35 }, // el tiro que lo mata: cuánto lo remece · lo menos, con un arma chica · empujón del arma con que va entero · cuánto se le va el cuerpo entero
       fuerza: 1.3, cansa: 0.6, olvida: 1.6, enAtaque: 0.45, hunde: 0.25, cuerpo: 0.5, tope: 0.12, parte: 1.3, giro: 0.24, pesa: { ahogado: 0.55 }, frente: { fuerza: 0.45, cuerpo: 0.1, ladea: 1.6, gira: 1.3, pesa: { ahogado: 2.6, tendido: 2.8 } },
       vence: { fierro: 1.5, pierna: { ariete: { baja: 0.045, corre: 0.11, ladea: 0.09, pecho: -0.06, dobla: 0.1, gira: 0.2 }, sudario: { baja: 0.05, corre: 0.1, ladea: 0.08, pecho: -0.05, dobla: 0.1, gira: 0.18 } }, fuerte: 1.8, leve: 0.9, poco: 0.5, pocoFierro: 1, cae: 0.09, dura: 0.38, vuelve: 0.75, espera: 3, tendido: { baja: 0.24, corre: 0.1, ladea: 0.09, clava: 0.1, hombro: 0.16, gira: 0.12, cabeza: 0.1, abre: 0.15 }, ahogado: { baja: 0.2, corre: 0.06, ladea: 0.13, gira: 0.16, cabeza: 0.05 } } }, // vence: a los dos que andan parados (Ariete y Sudario) se les dobla la pierna, solo con fierro (cuánto más pesa el fierro; cuánto bajan, se corren, se ladean, ladean el pecho, lo doblan y lo giran); los dos que se apoyan en los brazos ceden con un tiro fuerte o con harto daño seguido, solo si no atacan: desde qué fuerza entero, desde cuál un poco y cuánto es ese poco (con un tiro y con un fierro) · s que caen, quedan abajo y se demoran en volver · s mínimos entre uno y otro · cuánto bajan, se corren, se ladean, giran y tiran la cabeza (Tendido: clava el pecho hacia adelante, ladea el hombro y abre la mano que iba en el aire). // cómo acusan los jefes: fuerza del remezón · cuánto menos se mueven con cada golpe seguido, y cuánto se les olvida por s · qué parte queda mientras atacan · cuánto se hunden · cuánto se va el cuerpo entero y hasta dónde (rad) · parte y giro: lo mismo para el hueso golpeado · pesa: el que por su cuerpo ancho se tiene que mover menos · frente: lo que se ve desde donde se dispara (cuánto en total, del cuerpo entero, y cuánto se ladea y gira la parte golpeada; pesa: los que, apoyados en los brazos, lo muestran menos)
-    mana: { dura: 0.9, tope: 4, desde: 0.6, pes: 0.6 }, // s que sigue botando sangre la herida de un jefe por cada golpe, y lo más que junta
+    empapa: [0.7, 1.25, 1.2], // la herida nueva de un jefe: tamaño con que parte, con que termina, y s que tarda en empaparse
+    mana: { dura: 0.9, tope: 4, desde: 0.6, pes: 0.6, cada: 0.5, grueso: 1.9 }, // cada y grueso: en un jefe, cuánto más seguidas y más gruesas las gotas · // s que sigue botando sangre la herida de un jefe por cada golpe, y lo más que junta
     jefe: 0.04,       // parte de la vida del jefe, seguida, para que se le vaya el cuerpo y suelte pedazos
     corta: 45,        // daño del golpe mortal desde el que se suelta la parte que lo recibió
     cabeza: 40,       // lo mismo, en la cabeza
@@ -1622,6 +1641,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     fondo:{boca:0.45,queda:0.55,cae:1.1,largo:6.5,cielo:0.25,merca:0.8}, // locales vistos desde la vereda (interior-fondo.js): boca, cuánta luz de más le entra al borde de la calle; merca, montones de mercadería botada por metro de frente; cuánta luz queda al fondo, qué tan pronto cae, en cuántos metros, y cuánto más oscuro es el cielo
     vidrioRoto: false, // grietas finas y rectas en las ventanas rotas (vidrio-roto.js). Apagado hasta pasar la cinemática en el PC con ?vidrio
     radier: false, // veredas de hormigón gastadas (veredas-radier.js). Apagado hasta pasar la cinemática en el PC con ?radier
+    veredasQuebradas:{cada:45,tono:1}, // hormigón corrido partido y levantado (veredas-quebradas.js): m² de vereda por quiebre, y claridad de los pedazos
     veredasRotas:{arboles:0.8,alto:0.07,cada:42,taza:1.12}, // pastelones levantados (veredas-rotas.js): parte de los árboles que los empujan con sus raíces, m que suben junto al tronco, m² de vereda por cada grupo que cedió, y medio lado de la taza del árbol, que queda despejada
     pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza
     remates:{falta:0.06}, // tapas de muro y zócalos: parte de las piezas que se perdió

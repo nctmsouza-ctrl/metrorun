@@ -29,7 +29,7 @@ function orBC(k,a0,b0,a1,b1,y0,y1,col,skip){orB(k,a0,b0,a1,b1,y0,y1,col,skip);ga
 function orCara(k,s,c,t0,t1,y0,y1,col,X){
   const q=s==="s"?[[t0,c],[t1,c]]:s==="n"?[[t1,c],[t0,c]]:s==="e"?[[c,t1],[c,t0]]:[[c,t0],[c,t1]];
   lq(k,[q[0][0],y0,q[0][1]],[q[1][0],y0,q[1][1]],[q[1][0],y1,q[1][1]],[q[0][0],y1,q[0][1]],col,X);}
-function orPlano(k,a0,b0,a1,b1,y,arriba,col){if(arriba&&k==="conc"){const P=[WP(a0,y,b1),WP(a1,y,b1),WP(a1,y,b0),WP(a0,y,b0)];vrotCubre(P);if(radPano(P,P[3][1],col))return;} // vereda de hormigón: veredas-radier.js
+function orPlano(k,a0,b0,a1,b1,y,arriba,col){if(arriba&&k==="conc"){const P=[WP(a0,y,b1),WP(a1,y,b1),WP(a1,y,b0),WP(a0,y,b0)];vrotCubre(P,col);if(radPano(P,P[3][1],col))return;} // vereda de hormigón: veredas-radier.js
   if(arriba)lq(k,[a0,y,b1],[a1,y,b1],[a1,y,b0],[a0,y,b0],col);else lq(k,[a0,y,b0],[a1,y,b0],[a1,y,b1],[a0,y,b1],col);}
 // vidrio de lejos con interior simulado: se oculta al cargar el detalle
 function orFalso(s,c,t0,t1,y0,y1,dep,sd){const w=t1-t0,h=y1-y0+0.5,V=(t,y)=>[t-t0,y-y0+0.2,w,h,dep,sd,0,(t-t0)/w,(y-y0)/(y1-y0)];orCara("gfake",s,c,t0,t1,y0,y1,AWHT,[V(t0,y0),V(t1,y0),V(t1,y1),V(t0,y1)]);}
