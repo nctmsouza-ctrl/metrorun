@@ -1985,9 +1985,9 @@ _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó dere
 _en todo momento, estés donde estés_
 `VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:13` `vecSitioDe:20` `vecPlanta:22` `vecRumbo:23` `vecEstorbos:25` `vecAnda:31` `vecTurno:48` `vecGira:59` `vecOjos:61` `vecPaso1:70` `vecinosMueve:89` `vecDibuja:113`
 
-## js/juego/perdida-vista.js — 3 KB, 37 líneas
+## js/juego/perdida-vista.js — 5 KB, 49 líneas
 _las armas primero, después lo más valioso; las balas, al final_
-`MOP_:5` `perdidaLugar:10` `perdidaCae:17` `perdidaVuelve:23` `perdidaMapa:31`
+`MOP_:5` `perdidaLugar:10` `perdidaSigno:17` `perdidaPlano:21` `perdidaCae:28` `perdidaVuelve:35` `perdidaMapa:44`
 
 ## js/juego/dato-vista.js — 4 KB, 46 líneas
 _el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_
