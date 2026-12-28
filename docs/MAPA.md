@@ -1018,9 +1018,9 @@ _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
 ## js/juego/pestanas.js — 5 KB, 40 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
 
-## js/juego/orejas.js — 4 KB, 30 líneas
+## js/juego/orejas.js — 7 KB, 56 líneas
 _los puntos repetidos por las costuras de la foto cuentan como uno; la normal, por área_
-`orejasFinas:4`
+`orejasFinas:5` `linternaRedonda:32`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
