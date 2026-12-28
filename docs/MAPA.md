@@ -632,9 +632,9 @@ _tinta que se lee sobre ese fondo ya sucio_
 _el armazón caído: [desde, hasta, alto en cada punta]. La lona descansa encima y cae a los lados_
 `feLona:4`
 
-## js/mundo/carpas-feria.js — 7 KB, 54 líneas
+## js/mundo/carpas-feria.js — 7 KB, 55 líneas
 _mugre de la lona, de 0 a 1: chorreras que bajan de la punta, y barro y verdín donde se junta el agua, cerca de_
-`fePano:10` `feFaldon:19` `feMeson:25` `feCarpa:34` `feSombrilla:44` `feCosas:53`
+`fePano:10` `feFaldon:19` `feMeson:26` `feCarpa:35` `feSombrilla:45` `feCosas:54`
 
 ## js/mundo/pie-muros.js — 4 KB, 37 líneas
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
@@ -660,7 +660,7 @@ _[palabras por renglón, letra, fondo, tinta, dibujo]_
 _[palabra, letra, fondo, franja, tinta, dibujo]_
 `ENV:5` `envTextura:11` `envCara:39`
 
-## js/mundo/maipu-citypoint.js — 23 KB, 186 líneas
+## js/mundo/maipu-citypoint.js — 22 KB, 186 líneas
 _vinilo pegado por dentro de una vitrina que da al oriente: desteñido y soplado, se fue arrancando en tiras des_
 `cpVinilo:9` `CP_W:17` `CP_F:18` `CP_TW:19` `CP_FOSO:20` `CP_SUB:21` `CP_MEC:22` `CPC:23` `CITYPOINT:26` `cpRec:28` `mrCityPoint:30` `cpVer:42` `cpSuelo:47` `cpLosa:53` `cpSuelos:54` `cpPlacas:67` `cpVentanal:69` `cpAcceso:72` `CP_RUBROS:76` `cpLetra:77` `cpDisco:82` `cpPlaca:84` `cpPatio:123` `cpBajada:139` `cpTorre:150` `cpTechos:166` `cpLejos:179`
 

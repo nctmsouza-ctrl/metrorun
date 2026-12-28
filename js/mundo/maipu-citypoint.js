@@ -12,7 +12,7 @@ function cpVinilo(x,z0,z1,h0,h1,c,papel){
     linde=(k,v)=>k===0||k===n?B[k]:B[k]+0.018*Math.sin(v*19+k*2.3)+0.008*Math.sin(v*47+k);
   for(let k=0;k<n;k++){const l=R()<0.3?1:0.35+R()*0.6,suelta=l<1&&R()<0.6,m=Math.round(l*26)+3; // cada tira llega hasta l y termina en punta; las sueltas se despegan del vidrio
     gasMalla("lino",3,m,W/n,H*l,(u,v)=>{const y=v*l,f=l<1?Math.pow(v,5)*0.85:0,g=lerp(linde(k,y),linde(k+1,y),0.5+(u-0.5)*(1-f)+(k%2?0.3:-0.3)*f),d=suelta?Math.pow(clamp((v-0.55)/0.45,0,1),2):0;return pyP3(x+0.004*Math.sin(g*21+y*9+q)*Math.sin(y*14+q)-0.16*d,h1-H*y+0.1*d,z0+W*g+0.03*d);},(u,v)=>cmul(K(lerp(B[k],B[k+1],u),v*l),suelta?1-0.12*v:1));}
-  if(papel)gasMalla("lino",8,10,0.62,0.86,(u,v)=>{const e=Math.pow(u*v,4);return pyP3(x+0.014+0.12*e,h1-H*0.25-(0.86-0.1*u*u-0.03*Math.sin(u*9))*v-0.05*u+0.1*e,z0+W*0.18+0.62*u-0.06*e);},(u,v)=>{const b=0.3+0.4*Math.abs(Math.sin(u*5+v*3+q));return [0.5,0.45,0.36].map(d=>d*(1-0.3*b-0.25*v*v));});
+  if(papel)pyAfic("e",x-0.004,z0+W*0.17,h1-H*0.25-0.86,0.64,0.86,0.02);
 }
 const CP_W=-111.4,CP_E=-37.2,CP_S=104.7,CP_N=141.2,CP_P=-49.8,CP_A=112.2,CP_B=132.2; // lote · fondo del patio · patio de CP_A a CP_B
 const CP_F=[-4.6,0.15,4.9,9.4,12.9,16.4,19.9],CP_T=23.4,CP_LOSA=0.35,CP_PAR=10.1;      // niveles: súper, calle, comidas y cuatro de centro médico
