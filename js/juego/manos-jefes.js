@@ -106,11 +106,11 @@ const MANOJ=(()=>{
 
   /* ---- agarrar ---- */
   const G=v3(),u=v3(),f=v3(),d0=v3(),n=v3(),d=v3(),W=v3(),T=v3(),Te=v3(),cP=v3(),cQ=new THREE.Quaternion(),rQ=new THREE.Quaternion(),hQ=new THREE.Quaternion(),gQ=new THREE.Quaternion(),tw=new THREE.Quaternion(),A_=v3(),B_=v3(),pol=v3(),eje=v3(),falta=v3();
-  /* la mano s del jefe toma el cuerpo que va de A a B (m, en el mundo). w: cuánto manda · alto: en qué parte del tronco (0 cadera, 1 cuello). Devuelve cuánto le faltó llegar a la muñeca */
-  function toma(M,s,A,B,{w=1,r=0.2,alto=0.6,gira=0.85,cruza=0.22}={}){
+  /* la mano s del jefe toma el cuerpo que va de A a B (m, en el mundo). w: cuánto manda · alto: en qué parte del tronco (0 cadera, 1 cuello). desde: hacia dónde empuja la mano (mundo); si no, desde el codo. Devuelve cuánto le faltó llegar a la muñeca */
+  function toma(M,s,A,B,{w=1,r=0.2,alto=0.6,gira=0.85,cruza=0.22,desde}={}){
     const E=M.E,l=M.l[s],D=DE[M.jefe],sh=E.sh[s],el=E.el[s],wr=E.wr[s];if(!l)return null;
     E.raiz.updateWorldMatrix(true,true);const z=l.mu.getWorldScale(sg).x;
-    G.copy(A).lerp(B,alto);u.copy(B).sub(A).normalize();el.getWorldPosition(f).sub(G).negate();f.addScaledVector(u,-f.dot(u));if(f.lengthSq()<1e-4)f.set(0,0,-1).applyQuaternion(E.raiz.getWorldQuaternion(rQ));f.normalize();
+    G.copy(A).lerp(B,alto);u.copy(B).sub(A).normalize();el.getWorldPosition(f).sub(G).negate();if(desde)f.copy(desde);f.addScaledVector(u,-f.dot(u));if(f.lengthSq()<1e-4)f.set(0,0,-1).applyQuaternion(E.raiz.getWorldQuaternion(rQ));f.normalize();
     d0.crossVectors(u,f).multiplyScalar(-s);const c=Math.cos(gira),q=Math.sin(gira);n.copy(f).multiplyScalar(c).addScaledVector(d0,-q);d.copy(d0).multiplyScalar(c).addScaledVector(f,q);
     d.addScaledVector(u,cruza).normalize(); // los dedos suben un poco al rodearlo: nunca derechos
     marco(s,d,nn.copy(n).negate(),hQ);
@@ -127,7 +127,8 @@ const MANOJ=(()=>{
     l.ocupa=2;return wr.getWorldPosition(falta).sub(W);
   }
   const tronco=(K,A,B)=>{K.player.updateWorldMatrix(true,true);K.hips.getWorldPosition(A);K.neck.getWorldPosition(B);};
-  function agarra(e,K,o){const M=e.zm.manoJ;if(!M)return null;tronco(K,A_,B_);return toma(M,(o&&o.s)||(M.jefe==="ariete"?-1:1),A_,B_,o);}
+  // reves: con el pulgar hacia la cadera, como la mano que uno se echa a la espalda
+  function agarra(e,K,o){const M=e.zm.manoJ;if(!M)return null;tronco(K,A_,B_);if(o&&o.reves){falta.copy(A_);A_.copy(B_);B_.copy(falta);}return toma(M,(o&&o.s)||(M.jefe==="ariete"?-1:1),A_,B_,o);}
 
   /* ---- cada cuadro ---- después de que el jefe ya está en su postura */
   const cuerpoDe=j=>{if(j===players[0])return CUERPO;if(j.K)return j.K;for(const o of otros.values())if(o.s===j.st||o.j===j)return o.K;return null;};
@@ -135,7 +136,7 @@ const MANOJ=(()=>{
   function postura(e,s){
     const a=e.ari||e.aho||e.sud,t=a.t,c=a.acc;
     if(e.ari){if(c==="agarre")return t*ariRitmo(a)<ARI.agarre.aviso*0.8?P.abre:P.zarpa;if(c==="sostiene"||c==="azota")return P.abre;if(c==="arranca")return t*ariRitmo(a)>ARI.escombro.aviso*0.3?P.roca:P.zarpa;return["muro","combo","carga","planta","apunta","martinete","remata"].includes(c)?P.puno:["entra","furia","cornea","rieles","puertas"].includes(c)?P.zarpa:P.cuelga;}
-    return["agarra","recoge","barre","gira","inhala","abre","succiona","alza","dolor","duele","sale","surge"].includes(c)?P.abre:["zarpa","zarpazo","reves","palma","grieta","suelta"].includes(c)?P.zarpa:P.cuelga;
+    return["agarra","recoge","barre","gira","inhala","abre","succiona","alza","dolor","duele","sale","surge","manoI","manoD"].includes(c)?P.abre:["zarpa","zarpazo","reves","palma","grieta","suelta"].includes(c)?P.zarpa:P.cuelga;
   }
   function mueve(e,dt){
     const M=e.zm.manoJ;if(!M)return;const E=M.E,m=e.zm;
