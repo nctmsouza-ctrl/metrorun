@@ -132,6 +132,7 @@ const CONFIG = {
     fierro: { p: [0.05, -0.04], giro: 1.05,    // el fierro, en la cadera izquierda; se mece y la pierna lo empuja (personajes-fierro.js)
       radio: [0.1, 0.1, 0.11, 0.11], abre: 0.5, sale: 40, vuelve: 7, // m que ocupan rodilla, canilla, tobillo y pie · rad que se abre como mucho · qué tan rápido lo empuja la pierna y qué tan rápido vuelve
       piso: 0.04, // m que deja entre la punta y el suelo
+      pesa: 0.45, aparta: 0.25, // caído el cuerpo: s en que la punta baja hasta el suelo y cuánto se abre hacia afuera (0 = pegado a la pierna)
       mece: [1.2, 8, 0.3] }, // cuánto acusa cada paso · rad/s del vaivén · rad de tope
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
     // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad); peso a la derecha (m) y giro de la cadera (rad) · tiron: al soltar y al recibir el arma [baja, dobla, baja, dobla] · espera: hombro y codo de la izquierda mientras espera el arma (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho) · apunta: hacia dónde mira el cañón a medio camino · codo: lo más rápido que gira (rad/s)
@@ -198,7 +199,7 @@ const CONFIG = {
     mira: [0.9, 3.6],      // cuánto deja la vista en un punto antes de mirar a otro
     gira: 0.65,            // rad: hasta dónde mira a cada lado
     cabeza: 7,             // qué tan rápido gira la cabeza
-    atiende: 0.75,         // parte del tiempo que la gente mira al jugador si lo tiene cerca
+    atiende: 0.42,         // parte del tiempo que la gente mira al jugador si lo tiene cerca
     cerca: 4,              // m: desde qué distancia lo mira
     gesto: [6, 15],        // cada cuánto hace un gesto (mirar atrás, soltar el cuello, suspirar…)
     dura: [1.6, 2.8],      // cuánto dura
@@ -353,6 +354,8 @@ const CONFIG = {
     bolsillo: [3, 2],         // casillas de la esquina de abajo a la derecha: lo que está entero ahí es lo único que se conserva al morir
     chalecoSobra: 6,          // chatarra que queda por cada chaleco de más en una mochila guardada cuando había dos tipos
     bandeja: 6,               // casillas de ancho de lo que se abre al lado (mueble, bulto o alijo)
+    corre: 6,                 // filas por segundo que se corre esa parte al arrastrar algo cerca de su borde
+    avisoMs: 2600,            // cuánto dura el aviso de por qué no se pudo, si nadie hace nada
     // lo que solo sirve en PM-01: vale = XP al guardarlo en el alijo. Cuáles pide cada mejora: "mochilas" aquí y "alijoCuesta" en base
     valor: {
       conservas: { nombre: "Caja de conservas", peso: 5, vale: 45 },
@@ -1513,6 +1516,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     volver: 0.55,     // s en pasar a arrastrarse o pararse
     vuelta: 1.4,      // s en darse vuelta en el suelo si quedó de espaldas o mirando al otro lado
     estira: 0.27,     // m más que se separa el tobillo de la cadera, ya caído
+    tiende: 0.42, tiendeDura: 0.7, // m más que se separa la rodilla del cuello, y s que tarda: el cuerpo se abre en vez de quedar plegado
     arma: 0.42, armaCae: 0.2, armaLado: 0.28 // s en que el arma pasa de la mano a colgar de la correa · m que baja y se aparta del cuerpo en el camino
   },
 
@@ -1567,11 +1571,12 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     calle: { basura: 13, charco: 24, ve: 110, celda: 60 }, // cada cuántos m de calle hay un montón de basura y un charco · m hasta donde se dibuja la basura · m del cuadro en que se junta (calle-detalle.js)
     arboles: { detalle: [26, 85], trasluz: 0.9 }, // m hasta donde un árbol va con todo el detalle y con la mitad · cuánta luz deja pasar la hoja a contraluz (arboles.js, follaje.js)
     pasto: { cada: 0.2, lejos: 30, cuadro: 12, claro: 1.15 }, // m² por mata (0: sin pasto con altura) · m hasta donde se ve · m del cuadro en que se planta · claridad (pasto.js)
-    fondo:{queda:0.55,cae:1.1,largo:6.5,cielo:0.25,merca:0.8}, // locales vistos desde la vereda (interior-fondo.js): merca, montones de mercadería botada por metro de frente; cuánta luz queda al fondo, qué tan pronto cae, en cuántos metros, y cuánto más oscuro es el cielo
+    fondo:{boca:0.45,queda:0.55,cae:1.1,largo:6.5,cielo:0.25,merca:0.8}, // locales vistos desde la vereda (interior-fondo.js): boca, cuánta luz de más le entra al borde de la calle; merca, montones de mercadería botada por metro de frente; cuánta luz queda al fondo, qué tan pronto cae, en cuántos metros, y cuánto más oscuro es el cielo
     veredasRotas:{arboles:0.8,alto:0.07,cada:42,taza:1.12}, // pastelones levantados (veredas-rotas.js): parte de los árboles que los empujan con sus raíces, m que suben junto al tronco, m² de vereda por cada grupo que cedió, y medio lado de la taza del árbol, que queda despejada
     pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza
     remates:{falta:0.06}, // tapas de muro y zócalos: parte de las piezas que se perdió
     fachadas:{ ve: [75, 190] }, // m a los que se dejan de ver las cosas de los muros y las de los techos (fachadas.js)
+    utileria: { ve: 46 }, // m a los que se ven los objetos escaneados de los locales (utileria.js); sin esta línea vuelven los de antes
     hojarasca: { cada: 2.6, minimo: 0.3, lejos: 14, llena: 12 }, // cada cuántos m de solera puede haber hojas · probabilidad sin árboles cerca · m del cuadro en que se buscan árboles · láminas de árbol que llenan la cuneta (hojarasca.js)
     pasillo: { cada: 3.2, faltan: 1.35, luz: 0.95, hall: 1.3 }, // m entre las cosas colgadas en los muros · más bajo: faltan más placas del cielo · fuerza de cada luz de emergencia, en pasillos y en el hall del mall (pasillo-acabado.js)
     cruce: { centro: [0.5, 5], fuegos: [[-1.1, 3.6], [3.4, -2.4]], luz: 1.15 }, // el puesto de control abandonado del cruce (cruce-control.js): dónde va · tambores con fuego · fuerza de su luz

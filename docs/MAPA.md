@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 195 KB, 1678 líneas
+## js/config.js — 195 KB, 1683 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -21,7 +21,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 19 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 16 KB, 105 líneas
+## js/config-volver.js — 16 KB, 109 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -91,9 +91,9 @@ _el que ya ayudaron se va: m/s tranquilo y perseguido · m a los que una criatur
 _comida y bebida: cocinas, almacenes, cafeterías_
 `LOOT_TABLES:5` `LOOT_BY_KIND:114` `lootTableFor:138` `rollLoot:144`
 
-## js/juego/cuadricula.js — 6 KB, 118 líneas
+## js/juego/cuadricula.js — 8 KB, 140 líneas
 _[[id,cantidad]…] guardadas en otra versión → las de hoy: lo que ya no existe se convierte o desaparece (CONFIG_
-`cosasDeHoy:7` `crearCuadricula:14` `hueco:20` `repartir:28`
+`cosasDeHoy:7` `crearCuadricula:14` `hueco:21` `repartir:29` `entrar:36`
 
 ## js/backpack.js — 19 KB, 352 líneas
 _armas y munición: los números están en CONFIG (js/config.js)_
@@ -191,17 +191,29 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _fuerza de la ráfaga en un punto, de 0 a 1: en promedio 0,4_
 `VIENTO:5` `vientoEn:7` `VIENTO_GL:8` `vientoPone:11` `cableMaterial:15` `cableVivo:23`
 
-## js/mundo/follaje.js — 8 KB, 84 líneas
+## js/mundo/follaje.js — 8 KB, 89 líneas
 _celdas de la lámina; la hoja de palma ocupa dos_
-`FOL_C:6` `FOL_UV:7` `FOL:8` `follajeImagen:9` `FOL_VERT:16` `FOL_CORTE:34` `FOL_MADERA:37` `FOL_MAPA:44` `follajeMaterial:47` `follajeSombra:67` `follajeBajo:74`
+`FOL_C:6` `FOL_UV:7` `FOL:8` `follajeImagen:9` `FOL_VERT:16` `FOL_CORTE:39` `FOL_MADERA:42` `FOL_MAPA:49` `follajeMaterial:52` `follajeSombra:72` `follajeBajo:79`
 
 ## js/mundo/arbol-formas.js — 17 KB, 136 líneas
 _puntos del eje, suavizados y más juntos abajo_
 `arbPunto:8` `arbTubo:10` `arbSuave:19` `arbTronco:25` `arbMatas:50` `arbHoja:55` `arbCopa:63` `arbCedro:97` `arbPalma:112` `ARB_CAT:125`
 
-## js/mundo/arboles.js — 3 KB, 27 líneas
+## js/mundo/repetidas.js — 5 KB, 50 líneas
+_las formas van en el orden en que llegan: primero lo de cerca, que tapa a lo demás_
+`RPT:6` `repetidas:8` `rptPone:18` `rptEntra:20` `rptPaso:38`
+
+## js/mundo/arboles.js — 3 KB, 28 líneas
 _qué forma le toca a cada uno: solo se modelan las que se usan_
-`ARB:5` `arbolesPlanta:7` `arbolesPaso:23`
+`ARB:5` `arbolesPlanta:7` `arbolesPaso:24`
+
+## js/mundo/utileria.js — 7 KB, 57 líneas
+_silla plástica: el color pedido, pero desteñido. Las que se pedían negras van blancas, que es como son_
+`utPon:10` `utCaja:16` `UT_VENT:21` `utLocal:22` `UT_SUELTO:24` `utSuelta:25` `utFoto:30` `UT_CLARO:36` `UT_CUPO:37` `utileriaArma:38` `utEntra:46` `utSale:52` `utileriaPaso:53`
+
+## js/mundo/muros-locales.js — 4 KB, 29 líneas
+_caja sobre el muro izquierdo (l=0) o el derecho (l=1): v a lo largo, alto, y cuánto sobresale_
+`muroLocal:5`
 
 ## js/mundo/agua.js — 5 KB, 46 líneas
 _anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
@@ -215,9 +227,9 @@ _«E · Abrir»: la tecla va en su estación. El texto queda entero, con su punt
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:250` `aStore:305` `ALISO:307` `alisoDe:308` `alisar:310` `ALI:315` `abat:316` `aq:326` `abx:346` `FRM:355` `setFr:356` `WP:366` `lq:367` `alb:370` `fq:376` `hq:379` `lrb:384` `aseg:390` `acylL:397` `ivMinus:403` `rectMinus:413` `wallF:436` `floorF:437` `acolW:442` `acol:449` `alit:455` `gridDel:456` `ALODM:466` `aflush:494` `juntarChicos:496`
 
-## js/mundo/edificios-fotos.js — 13 KB, 101 líneas
+## js/mundo/edificios-fotos.js — 13 KB, 104 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
-`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `OXI:16` `oxidoTex:17` `OXI_GL:20` `CASC:26` `edificioFoto:32` `EDF_GL:38` `metalViejo:84` `edificioDesgaste:85` `edificioGrano:99`
+`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `OXI:16` `oxidoTex:17` `OXI_GL:20` `CASC:26` `edificioFoto:32` `EDF_GL:38` `metalViejo:84` `edificioDesgaste:85` `edificioGrano:102`
 
 ## js/mundo/arquitectura-unidades.js — 14 KB, 226 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -374,9 +386,9 @@ _un libro parado o acostado_
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
 `B_G:7` `bCortina:10` `bFrente:16` `bVano:35` `bEdificio:38` `muTri:45` `bFuera:46` `bLimas:59` `bLocal:64`
 
-## js/mundo/maipu-b-rubros.js — 13 KB, 55 líneas
+## js/mundo/maipu-b-rubros.js — 14 KB, 56 líneas
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
-`rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:19` `rbEscritorio:21` `rbRepisa:22` `B_RUBROS:24`
+`rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:20` `rbEscritorio:22` `rbRepisa:23` `B_RUBROS:25`
 
 ## js/mundo/maipu-interior-base.js — 9 KB, 61 líneas
 _marco de un mueble: x a lo largo de la pared, z hacia adentro_
@@ -584,9 +596,9 @@ _los que salen de lo que hay de verdad en ese punto (letreros-datos.js); sin K, 
 _[x, z del letrero, rubro que tenía, rubro real]_
 `RUB_REAL:5` `RUB_PUESTOS:9` `rubroReal:10` `RR_IZQ:12` `rrBotella:13` `rrBotellero:15` `rrRueda:17` `rrCamilla:19` `rrBiombo:20` `rrTambor:21` `RR_SILLAS:22` `rrIslas:24` `rrPool:26` `rrPrenda:32` `rrManiqui:40` `rrVentanilla:48`
 
-## js/mundo/interior-fondo.js — 6 KB, 54 líneas
+## js/mundo/interior-fondo.js — 7 KB, 55 líneas
 _antes de armar: hasta dónde llegaba cada lote. Después se le pasa a fondoPinta_
-`fondoMarca:7` `FONDO_NO:8` `fondoPinta:9` `FONDO_MERCA:16` `fondoAnota:20` `fondoLuz:22` `fondoMerca:28` `fondoSaqueado:35` `fondoGaleria:47`
+`fondoMarca:7` `FONDO_NO:8` `fondoPinta:9` `FONDO_MERCA:17` `fondoAnota:21` `fondoLuz:23` `fondoMerca:29` `fondoSaqueado:36` `fondoGaleria:48`
 
 ## js/mundo/piezas-gastadas.js — 12 KB, 99 líneas
 _casi rectangular por un lado y mordida por otro; el canto cae a plomo, con dientes, sin bisel parejo_
@@ -796,9 +808,9 @@ _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 _marco local: u a lo largo, v a lo ancho_
 `COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpBlando:13` `clpSuero:23` `clpZapatos:24` `clpSuelo:26` `CLP:34` `clpCabe:58` `colapsoConstruir:64`
 
-## js/mundo/menudencias.js — 20 KB, 143 líneas
+## js/mundo/menudencias.js — 20 KB, 145 líneas
 _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se_
-`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:98` `mndMonton:135` `mndGeo:142`
+`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:98` `mndMonton:137` `mndGeo:144`
 
 ## js/mundo/fachadas-muros-datos.js — 48 KB, 36 líneas
 `FACH_MUROS:3`
@@ -872,9 +884,9 @@ _muros, techo y cierres_
 
 ## js/mundo/metro-niveles.js — 5 KB, 57 líneas
 
-## js/mundo/metro-zonas.js — 21 KB, 193 líneas
+## js/mundo/metro-zonas.js — 22 KB, 203 líneas
 _piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado_
-`piso:9` `letrero:16` `cortina:28` `calco:35` `franja:37` `uso:44` `estar:58` `esclusa:65` `comedor:88` `AMP:121` `mando:123` `enfermeria:131` `taller:144` `habitaciones:153` `vestidor:166` `ventilador:179`
+`piso:9` `letrero:16` `cortina:28` `calco:35` `franja:37` `uso:44` `estar:58` `esclusa:65` `alijo:86` `comedor:98` `AMP:131` `mando:133` `enfermeria:141` `taller:154` `habitaciones:163` `vestidor:176` `ventilador:189`
 
 ## js/mundo/metro-real.js — 59 KB, 670 líneas
 _---- cotas (y = cara superior del piso) ----_
@@ -947,7 +959,7 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 83 KB, 530 líneas
+## js/juego/cortes.js — 84 KB, 534 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
 `CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `lentesVidrio:335` `lentesMat:343` `gorroFino:349` `corteGorro:439` `COLETA:470` `coletaViste:471` `CORTE_FLECO:476` `cortePone:477`
 
@@ -1015,9 +1027,9 @@ _fase por segundo. K.sigK elige la medida de cada paso_
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
 `CAI_:8` `caidoCuerpo:11` `reaVa:28` `poseCaido:50`
 
-## js/juego/personajes-ragdoll.js — 15 KB, 149 líneas
+## js/juego/personajes-ragdoll.js — 15 KB, 150 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
-`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragChoca:32` `ragUne:40` `ragPaso:41` `ragMarco:57` `ragHuesos:59` `ragCuerpo:79` `ragVuelve:97` `ragGira:103` `RAG_TRONCO:109` `ragRueda:110` `ragBrazos:126` `ragPosa:131` `ragArma:139` `ragArmaDe:145`
+`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragChoca:32` `ragUne:40` `ragPaso:41` `ragMarco:58` `ragHuesos:60` `ragCuerpo:80` `ragVuelve:98` `ragGira:104` `RAG_TRONCO:110` `ragRueda:111` `ragBrazos:127` `ragPosa:132` `ragArma:140` `ragArmaDe:146`
 
 ## js/juego/personajes-tirado.js — 9 KB, 101 líneas
 _cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a ver si respira: 0 empuja, 1 escu_
@@ -1673,9 +1685,9 @@ _entrega de la mochila lo que cuesta y pide el cambio; si no se puede, vuelve (c
 _d: lo que se ve {j, e, ci, de, n, op, texto, T: s que quedan en pantalla} · voto: {k, ci, j, si, no, n, t, mio_
 `DLGV:7` `DLG_TECLA:8` `DLG_AVISO:19` `dlgTexto:25` `dlgSuceso:29` `dlgCierra:53` `dlgDibuja:54` `DLG_VOTO:65` `dlgVotoDibuja:66` `dlgContesta:75` `dlgAprieta:82` `dlgSuelta:87` `dlgAvance:88` `dlgEntrada:96` `dlgTijeraArma:108` `dlgMapa:121` `updDialogos:127`
 
-## js/juego/ciclo-base.js — 5 KB, 82 líneas
+## js/juego/ciclo-base.js — 5 KB, 85 líneas
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
-`alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:55` `alijoAbrir:67` `alijoInstalar:70`
+`alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:55` `alijoAcomoda:70` `alijoRecuerda:75` `alijoAbrir:76` `alijoInstalar:79`
 
 ## js/juego/taller-vista.js — 11 KB, 142 líneas
 _una línea de la lista: qué cuesta (del alijo) y qué hace_
@@ -1951,7 +1963,7 @@ _los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no e
 `FMV:5` `farolPuntos:7` `farolSitio:22` `farolPrende:29` `updFarolMision:31`
 
 ## js/juego/recibe-vista.js — 12 KB, 113 líneas
-_cambia solo cuando no se está mirando: nada aparece de golpe_
+_cambia solo cuando no se está mirando: nada aparece de golpe. ya: con el alijo abierto, que tapa la vista_
 `RCB_:5` `RECV:6` `RES_:7` `updReservas:11` `recibeInstalar:16` `hazInstalar:24` `HOJ:37` `hojaInstalar:38` `updHoja:47` `hojaPlano:56` `hojaPinta:64` `recibeFrase:77` `recibeLlega:87` `recibeCamino:94` `recibePaso:96`
 
 ## js/juego/porton-vista.js — 10 KB, 88 líneas
@@ -2221,9 +2233,9 @@ _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el
 _una misión grande que está aquí mismo manda sobre la que se sigue, si esa queda en otra parte. Una a medias (H_
 `AHV:5` `ahoraAqui:10` `ahoraCual:16` `AHORA_ATAJO:22` `ahoraGuarda:23` `updAhora:24` `ahoraMapa:38`
 
-## js/juego/inventario-vista.js — 27 KB, 435 líneas
+## js/juego/inventario-vista.js — 30 KB, 486 líneas
 _las filas que faltan se ven apagadas; el bolsillo, en la esquina de abajo_
-`RAN:8` `icono:24` `caja:33` `pieza:34` `piezaOtra:44` `dibujarBandeja:54` `ranura:67` `dibujar:78` `marcar:110` `DATOS:126` `DATOS_CH:127` `comparar:128` `fichar:146` `ayuda:173` `avisar:184` `pasar:188` `tomarTodo:201` `usar:208` `dejar:215` `ordenar:222` `tomar:223` `suelta:224` `girar:225` `poner:233` `arrastrar:266` `fabricar:314` `cursorEn:317` `mover:325` `aceptar:357` `FLECHAS:370` `mando:389`
+`RAN:8` `icono:25` `caja:34` `pieza:35` `piezaOtra:45` `dibujarBandeja:55` `ranura:68` `dibujar:79` `marcar:112` `cae:126` `llego:135` `olvida:144` `DATOS:149` `DATOS_CH:150` `comparar:151` `fichar:169` `ayuda:196` `avisar:207` `cambio:209` `pasar:219` `tomarTodo:234` `usar:241` `dejar:248` `ordenar:256` `tomar:257` `suelta:258` `conCur:260` `girar:265` `poner:273` `arrastrar:310` `fabricar:362` `cursorEn:365` `mover:373` `aceptar:401` `FLECHAS:414` `mando:433`
 
 ## js/core/bucle.js — 9 KB, 149 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_

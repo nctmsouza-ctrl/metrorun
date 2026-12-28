@@ -1,13 +1,13 @@
 // Cuánto demora cada parte del cuadro en la tarjeta gráfica y en el procesador, en el Maipú real. Solo sirve en un PC con tarjeta; no saca fotos.
 // Uso: node tests/tiempos.js [lugar...] [--pruebas] [--perfil] [--chica]
-//   lugares: plaza, calle, templo, pm01, noche (la plaza a las 23) · --pruebas: apaga las partes de a una y dice cuánto baja la escena
+//   lugares: plaza, calle (5 de Abril), chacabuco, templo, pm01, noche (la plaza a las 23) · --pruebas: apaga las partes de a una y dice cuánto baja la escena
 //   --prof: compara formatos de profundidad con suavizado: cuánto demoran y si la imagen queda igual
 //   --tirones: 20 s por lugar; cuántos cuadros se demoran y qué pasaba en los peores · --alterna: con y sin lotes juntos, turnándose sobre la misma escena
 //   --perfil: qué funciones ocupan el procesador · --chica: 640×360, para revisar que la prueba corra
 "use strict";
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs'), { execSync } = require('child_process');
 const dir = path.resolve(__dirname, '..'), args = process.argv.slice(2), va = k => args.includes('--' + k);
-const LUGARES = { plaza: [92, -20, 0, 13], calle: [-81, 40, 0.8, 13], templo: [-560, 20, Math.PI / 2, 13], noche: [92, -20, 0, 23], pm01: null };
+const LUGARES = { plaza: [92, -20, 0, 13], calle: [-237, -40, -1.835, 13], chacabuco: [-15, -169, 1.504, 13], templo: [-560, 20, Math.PI / 2, 13], noche: [92, -20, 0, 23], pm01: null };
 const pide = args.filter(k => k in LUGARES), t0 = Date.now(), paso = t => console.error(((Date.now() - t0) / 1000).toFixed(1) + ' s · ' + t);
 const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSync('nvidia-smi --query-gpu=utilization.gpu,clocks.gr,memory.used,memory.total,power.draw --format=csv,noheader', { encoding: 'utf8' }).trim(); } catch (e) { return 'sin nvidia-smi'; } };
 (async () => {
