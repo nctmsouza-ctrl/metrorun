@@ -103,6 +103,7 @@ function cicloSuceso(e){
   if(DUS_.includes(e.t)){dueloSuceso(e);return;}
   if(enfermeriaSuceso(e,mio)||tallerSuceso(e,mio)||pasaSuceso(e))return;
   if(e.t==="correa"){vecinosSuceso();return;}
+  if(e.t==="vecino"){vecinosAviso(e);return;}
   if(e.t==="noche"){nocheVe(e);return;}
   if(e.t==="com"){comSuceso(e);return;}
   if(e.t==="sigue"){tableroSuceso(e);return;}
