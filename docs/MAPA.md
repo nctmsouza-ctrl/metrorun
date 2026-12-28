@@ -1078,9 +1078,9 @@ _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · c
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `PKC_:6` `parkourAnda:8` `parkourRitmo:28` `parkourPose:30` `parkourSuelo:42`
 
-## js/juego/personajes-quiebre.js — 12 KB, 108 líneas
+## js/juego/personajes-quiebre.js — 13 KB, 114 líneas
 _cuánto manda el resbalón con que se detiene al caer del quiebre (1 recién caído, 0 ya parado)_
-`QUI_:5` `quiebreAnda:7` `quiebreDobla:30` `quiebreTope:43` `quiebreAlto:44` `quiebrePose:49` `quiebreSuelo:60` `quiebreGira:68` `quiebreDerrapa:90` `saltaLado:100`
+`QUI_:5` `quiebreAnda:7` `quiebreDobla:30` `quiebreTope:45` `quiebreAlto:46` `quiebrePose:51` `quiebreSuelo:62` `quiebreGira:70` `quiebreDerrapa:96` `saltaLado:106`
 
 ## js/juego/personajes-muro.js — 4 KB, 48 líneas
 _el pie en la pared: a "alto" m de la cadera y pegado al muro. La rodilla sale sola_
