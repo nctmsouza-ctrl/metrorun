@@ -97,7 +97,7 @@ Object.assign(ENC_M,{
     usa(p,q,j,que){
       const k=p.k;
       if(que==="llena"){k.l=1;return{t:"llena"};}
-      if(que==="deja"){k.e=2;k.j=null;return{t:"deja"};}
+      if(que==="deja"){k.e=2;k.j=null;Object.assign(k,pzDelante(j,Math.PI));return{t:"deja"};}
       if(misionCarga(j)||pzOcupado(j))return null;
       const primera=k.e===0;Object.assign(k,{e:1,j:misId(j),x:j.st.x,y:j.st.y,z:j.st.z,pm:enMetro(j),_aire:false});return{t:"levanta",primera};
     },
