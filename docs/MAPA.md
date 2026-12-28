@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 202 KB, 1710 líneas
+## js/config.js — 202 KB, 1711 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -350,9 +350,9 @@ _caja apoyada en y, de w × h × f, con su centro en (t, d) y volcada "rol" radi
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
 `PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:89` `pjAviso:126` `pjOvalo:128` `pjEsquina:133` `pjCuerpoVidrio:158` `pjTorre:164` `pjClima:181` `pjLosa:183` `pjPoligono:186` `pjPisoOchavo:187` `pjTechos:188` `PJ_SIN_ARBOL:215` `pjVereda:216` `pjLejos:221`
 
-## js/mundo/maipu-oriente-base.js — 12 KB, 101 líneas
+## js/mundo/maipu-oriente-base.js — 12 KB, 102 líneas
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
-`OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:34` `orMuro:36` `orRelleno:43` `orArcos:46` `orVentana:51` `orTecho:60` `orLosa:67` `orEn:69` `orTramo:72` `orBaranda:77` `orEscombro:81` `orPapeles:89` `OR_PLANTAS:91` `orEdificio:92` `mrOriente:100`
+`OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:35` `orMuro:37` `orRelleno:44` `orArcos:47` `orVentana:52` `orTecho:61` `orLosa:68` `orEn:70` `orTramo:73` `orBaranda:78` `orEscombro:82` `orPapeles:90` `OR_PLANTAS:92` `orEdificio:93` `mrOriente:101`
 
 ## js/mundo/maipu-smapa.js — 11 KB, 98 líneas
 _vanos de los pisos altos: cada 6,3 m, cinco paños entre machones_
@@ -608,6 +608,10 @@ _antes de armar: hasta dónde llegaba cada lote. Después se le pasa a fondoPint
 _casi rectangular por un lado y mordida por otro; el canto cae a plomo, con dientes, sin bisel parejo_
 `gasMalla:7` `gasCascote:17` `gasCascajo:26` `gasToldo:31` `gasLona:43` `gasQuiosco:55` `gasMoho:75` `GAS_POSTE:79` `gasPoste:80`
 
+## js/mundo/carpas-feria.js — 5 KB, 41 líneas
+_paño triangular A-B-cima, con la tela colgando entre los fierros, arrugas que bajan de la punta y mugre donde _
+`fePano:6` `feFaldon:15` `feMeson:21` `feCarpa:30` `feCosas:40`
+
 ## js/mundo/pie-muros.js — 4 KB, 37 líneas
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
 `PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
@@ -719,9 +723,9 @@ _pabellón: nave de 9 x 14,8 m. reja: lado abierto, "n" o "s"_
 _lo que choca a una Pesadilla: lo de todos, más el recinto entero_
 `CIERRE:6` `qMob:16` `cierreEcha:22` `CIE:30` `cierreTramo:32` `cierreOfrece:51` `cierreSacos:55` `cierreInstalar:59` `cierreCompuerta:64` `cierreTecho:83` `cierreHoja:90` `cierreMueve:99` `cierreAcopio:106` `cierrePM01:110`
 
-## js/mundo/maipu-plaza-metro-mobiliario.js — 15 KB, 125 líneas
+## js/mundo/maipu-plaza-metro-mobiliario.js — 14 KB, 124 líneas
 _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hacia +x local_
-`pzQuitasol:7` `pzFarol:21` `pzFarolito:29` `pzBanca:36` `pzMacetero:42` `pzParadero:50` `pzToldo:59` `plazaMobiliario:68` `pzVallas:96` `pzRespiradero:101` `pzPlazoleta:108` `pzGlorieta:116`
+`pzQuitasol:7` `pzFarol:21` `pzFarolito:29` `pzBanca:36` `pzMacetero:42` `pzParadero:50` `pzToldo:59` `plazaMobiliario:67` `pzVallas:95` `pzRespiradero:100` `pzPlazoleta:107` `pzGlorieta:115`
 
 ## js/mundo/maipu-plaza-metro-arboles.js — 9 KB, 81 líneas
 _árbol de copa (el dibujo, en arboles.js). tipo: 0 plátano (ancho), 1 quillay (cerrado y oscuro), 2 seco_
@@ -750,6 +754,10 @@ _la imagen es gris medio y el color del material la oscurece. Sin nada de aspere
 ## js/mundo/veredas-acabado.js — 29 KB, 209 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
 `VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:47` `VR_GL_TIE:50` `VR_GL_SOL:54` `VR_GL_ASF:69` `VR_GL_PLA:88` `vrMateriales:95` `vrCorta:128` `vrBorde:131` `vrAdentro:134` `vrPerfil:136` `VR_Y:138` `vrSolera:139` `vrBandejones:143` `vrBarrios:151` `BAL:157` `vrSector:169` `vrParche:181` `vrDesgaste:186` `vrSumideros:202` `veredasAcabado:208`
+
+## js/mundo/veredas-radier.js — 4 KB, 41 líneas
+_escobillado y arena, solo de cerca_
+`RAD:5` `RAD_GL:6` `radMaterial:23` `radPano:28`
 
 ## js/mundo/maipu-pajaritos-mision.js — 6 KB, 61 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
@@ -812,9 +820,9 @@ _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 _marco local: u a lo largo, v a lo ancho_
 `COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpBlando:13` `clpSuero:23` `clpZapatos:24` `clpSuelo:26` `CLP:34` `clpCabe:58` `colapsoConstruir:64`
 
-## js/mundo/menudencias.js — 20 KB, 145 líneas
+## js/mundo/menudencias.js — 20 KB, 148 líneas
 _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se_
-`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:98` `mndMonton:137` `mndGeo:144`
+`MND:5` `mndMaterial:6` `mndMalla:41` `MNDP:50` `MND_MONTON:98` `mndMonton:140` `mndGeo:147`
 
 ## js/mundo/fachadas-muros-datos.js — 48 KB, 36 líneas
 `FACH_MUROS:3`
@@ -848,9 +856,9 @@ _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin
 _agua empozada: cuatro siluetas de borde irregular y espejo oscuro. Sin relieve propio: three (empaquetar-three_
 `CDET:5` `cdetAgua:7` `calleDetalle:12` `CUN:19`
 
-## js/mundo/hojarasca.js — 5 KB, 37 líneas
+## js/mundo/hojarasca.js — 5 KB, 39 líneas
 _alto del suelo justo en el punto (comSuelo toma todo el cuadro de la grilla, y junto a una solera ya da el alt_
-`HJR:5` `HJR_ARB:6` `hojarascaMaterial:7` `hjSuelo:12` `hojarascaPone:14` `hojarasca:20`
+`HJR:5` `HJR_ARB:6` `hojarascaMaterial:7` `hjSuelo:12` `hojarascaPone:14` `hojarascaMonton:21` `hojarasca:22`
 
 ## js/mundo/pasto.js — 8 KB, 59 líneas
 _alto del triángulo t en (x,z), o null si cae fuera; o: si viene, recibe el color del suelo ahí_
@@ -1448,9 +1456,9 @@ _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se ten
 _en qué zona se instala cada una, y dónde_
 `PZA_:8` `PZ_ZONA:10` `pzNace:18` `pzLugar:24` `pzCae:31` `pzUsar:33` `pzAnda:50` `pzGuardado:66` `pzFaltan:76` `pzAhora:78` `pzAca:87` `PZ_PRUEBA:97`
 
-## js/juego/zonas-modos.js — 6 KB, 84 líneas
+## js/juego/zonas-modos.js — 7 KB, 97 líneas
 _lo que hay al lado de lo que se defiende y no se mueve (junto: la antena, la bomba, la mesa): choca igual juga_
-`ZMO_:9` `zmParte:14` `zmLugar:20` `zmUsar:28` `zmPaso:36` `pzLimpio:61` `_zmFrente:69`
+`ZMO_:9` `zmParte:14` `zmLugar:20` `zmUsar:28` `zmPaso:36` `zmTexto:59` `pzLimpio:74` `_zmFrente:82`
 
 ## js/juego/zonas-uso.js — 3 KB, 43 líneas
 _lo guardado con el alijo, sin nada que no valga_
@@ -1910,9 +1918,9 @@ _lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta q
 _instalada: sola, sobre su mesita o colgada del techo_
 `PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:23` `pzBulto:27` `pzSoltar:29` `pzToma:30` `piezasInstalar:31` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
 
-## js/juego/zonas-modos-vista.js — 5 KB, 61 líneas
+## js/juego/zonas-modos-vista.js — 5 KB, 54 líneas
 _lo que pasó; true si era de aquí (la llama zonaSuceso)_
-`ZMV:5` `zmInstalar:10` `ZM_DICE:20` `zmSuceso:21` `zmTexto:28` `updModos:36`
+`ZMV:5` `zmInstalar:9` `ZM_DICE:19` `zmSuceso:20` `updModos:29`
 
 ## js/juego/pendientes-cosas.js — 23 KB, 162 líneas
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_

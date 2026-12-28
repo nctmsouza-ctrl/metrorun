@@ -117,7 +117,10 @@ class Zonas:
                 if m is None or e < m[0]: m = (e, d, f, t, q, ab)
         e, d, f, t, q, ab = m; ab = ab.normalized(); pal = s.E[d, f].cross(ab); n = max(q.length, 1e-6)
         resta = s.lar[d][f - 1] * (1 - t) + sum(s.lar[d][f:]) + (0.0 if f < 3 or t < 1 else -max(0.0, q.dot(ab)))
-        return d, f - 1 + min(t, 0.999), resta, q.dot(pal) / n, q.dot(s.E[d, f]) / n, e
+        k = f - 1 + min(t, 0.999); j = round(k)
+        if 1 <= j <= 2:   # por fuera del codo de un dedo doblado, el punto más cercano es siempre la articulación: ahí se mide a lo largo de la bisectriz, o el pliegue sale como una franja pareja de borde duro
+            J = s.JN[d, j + 1]; u = (J - s.JN[d, j]).normalized(); v = (s.JN[d, j + 2] - J).normalized(); k += (j + (p - J).dot((u + v).normalized()) / s.lar[d][f - 1] - k) * (1 - ss(0.2, 0.4, abs(k - j)))
+        return d, k, resta, q.dot(pal) / n, q.dot(s.E[d, f]) / n, e
 
 
 def hacer(estilo, salida):
