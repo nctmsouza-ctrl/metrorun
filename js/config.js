@@ -173,7 +173,8 @@ const CONFIG = {
     /* pararse del suelo. dura: s · vuelve, junta: parte de eso en que la cadera y los miembros dejan la postura de tendido · mano: dónde apoya la izquierda (al lado, y adelante según si estaba de espaldas o boca abajo) · pose, por momento: pierna izq (muslo, rodilla, tobillo, punta), der (muslo, rodilla, tobillo), tronco,
        giro del pecho, brazo izq (hombro, codo, abierto), der (hombro, codo), cara */
     // parte: qué tan lento se despega del suelo (parte de la rapidez, y hasta cuándo; parteEspalda: rapidez, desde y hasta cuándo se apura) · recoge: el arma larga del suelo. En qué parte de lo que dura sale la mano a buscarla, la toma, cuánto tarda en subirla, y sus topes (m/s y rad/s)
-    alza: { parte: [0.5, 0.32], parteEspalda: [0.5, 0.28, 0.5], recoge: { parte: 0.04, toma: 0.18, sube: 0.38, rapidez: 5, giro: 12 }, dura: 1.35, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, toma: 0.16, corre: 0.24,
+    // vira: si se paró mirando hacia otro lado, desde qué parte se da vuelta, a qué rapidez (rad/s), a cuál si corre o apunta, y cuánto acelera
+    alza: { vira: { desde: 0.8, gira: 4.2, corre: 14, parte: 16 }, parte: [0.5, 0.32], parteEspalda: [0.5, 0.28, 0.5], recoge: { parte: 0.04, toma: 0.18, sube: 0.38, rapidez: 5, giro: 12 }, dura: 1.35, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, toma: 0.16, corre: 0.24,
       rodilla: { va: [0.5, 0.61, 0.71, 0.82], espalda: [0.3, 0.37], sube: 0.07, alto: 0.1 }, // la izquierda empuja en la rodilla: en qué parte de lo que dura llega y suelta · m sobre la rótula, hacia la cadera, y desde el hueso a la muñeca
       paso: { va: [0.66, 0.7, 0.96], alza: 0.055 }, // la pierna de atrás: desde cuándo la lleva, cuándo parte y cuándo llega · alza: m
       // toma: en qué parte de lo que dura lleva la izquierda al arma · corre: m que la puede tomar más atrás · pierna: rad/s que gira como mucho
@@ -187,9 +188,11 @@ const CONFIG = {
       voltea: { parte: [0.1, -0.15, 0.25, 0.35], cae: [0.55, 0.35, 0.7, 0.75], hombro: [0.9, 0.6, 0, 0.4] } },
     // caída: desde qué rapidez (m/s) cuenta y cuánto más es la más fuerte · dobla: rad que se va adelante el tronco por cada unidad de hondo · hondo, sube y arma: de la suave a la fuerte
     /* reanima: anda, corre: m/s hasta el caído, y lejos: m desde donde corre · mira: m desde donde va mirando el camino · parte, frena: m/s² · gira: qué tan rápido se da vuelta */
-    reanima: { mira: 0.9, anda: 2.2, corre: 3.6, lejos: 1.2, parte: 14, frena: 7, gira: 9, tronco: [0.33, 0.2], baja: 1.4,
-      // vuelta: s que el caído espera a que lleguen a tocarlo · empuja: s arrodillado antes de la primera compresión · abre, tira: m que separa las manos (hombro y cadera) y que lo trae hacia él · tarde: cuánto se atrasa cada hueso al rodar (cadera, espalda, pecho, cuello, cabeza, brazos y piernas)
-      vuelta: { espera: 0.5, empuja: 1, abre: 0.2, tira: 0.12, tarde: [0, 0.02, 0.04, 0.08, 0.12, 0.06, 0.1, 0.1, 0.06, 0.1, 0.1, 0.05, 0.1, 0.1, 0.1, 0.07, 0.13, 0.13, 0.13] },
+    reanima: { mira: 0.9, anda: 2.2, corre: 3.6, lejos: 1.2, parte: 14, frena: 7, gira: 9, tronco: [0.22, 0.2], baja: 1.4,
+      // sube: mientras el otro se para, desde y hasta qué parte se levanta quien ayuda, cuándo lo suelta, a cuántos m se pone, y cuánto más se aparta cuando ya está casi de pie
+      sube: { va: [0.22, 0.62, 0.86], lado: 0.6, aparta: 0.16 },
+      // vuelta: s que el caído espera a que lleguen a tocarlo · empuja: s arrodillado antes de la primera compresión · abre, tira: m que separa las manos (hombro y cadera) y que lo trae hacia él · sobre: m de la muñeca sobre el hombro · echa: rad que se echa encima para alcanzarlo · tarde: cuánto se atrasa cada hueso al rodar (cadera, espalda, pecho, cuello, cabeza, brazos y piernas)
+      vuelta: { espera: 0.65, empuja: 1, abre: 0.2, tira: 0.12, sobre: 0.04, echa: 0.3, tarde: [0, 0.02, 0.04, 0.08, 0.12, 0.06, 0.1, 0.1, 0.06, 0.1, 0.1, 0.05, 0.1, 0.1, 0.1, 0.07, 0.13, 0.13, 0.13] },
       escucha: { cada: 2.9, dura: 0.95, pasa: 0.26, cuello: 0.27, apoya: 0.42, alza: 0.3, dobla: 0.2, gira: 0.4, ladea: 0.3, cara: 0.75 } }, // tronco: rad doblado y cuánto más en cada empujón · baja: lo que baja la cadera (en 1/22 de pierna) · escucha: cada cuántos s deja de empujar para buscarle el pulso y ver si respira, cuánto dura, m de la mano al cuello y cuánto baja por cada uno, y rad del tronco y la cara (alza: la levanta, para que el pelo no le caiga encima)
     cae: { canon: 1, desde: 5, hasta: 11, hondo: [0.75, 1.35], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
       brazos: { resorte: [9, 0.42], flota: 0.045, golpe: [0.45, 0.85], abre: 0.75, codo: 0.9, libre: [0.55, 0.75], fierro: 0.75, suelta: 1.6 }, // los brazos que no sostienen un arma larga: en el aire se abren solos (rad por m/s de caída) y al llegar siguen de largo (rad, caída suave y fuerte) · cuánto de eso los abre y les estira el codo · la mano vacía además se va adelante y afuera, para equilibrar · fierro: rad que se cae el tubo hacia adelante · suelta: qué tan rápido lo deja la izquierda
@@ -1308,6 +1311,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     color: 0x6d0d10, oscura: 0x3a0a0c, // personas · infectados y jefes
     gotas: 9, cabeza: 2.2, // gotas por balazo, y cuánto más en la cabeza
     rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
+    pegado: [0.12, 0.45], // parte de su velocidad que lleva el chorro antes y después de cortarse en gotas: con 1, se despega entero de la herida
     rompe: 0.55, trozos: 12, // a qué parte de su vida (0 a 1) el chorro se corta en gotas que caen, y cuántas por cada uno
     fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
     jefe: 2.2,        // cuánto más grande sale en los jefes y las grandes
@@ -1488,6 +1492,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     grande: { horapunta: 0.3, camilla: 0.3, abrazo: 0.85, tabique: 0.8 }, // cuánto del golpe acusa cada grande. Antes todas 0.3, pensado para La Hora Punta (13 m): El Abrazo y El Tabique son del porte de uno y no se movían
     duro: 0.8, // m: si detrás de una baranda o una manguera hay carne así de cerca, el golpe entra en la carne; si no, chispas y nada de sangre
     sale: { horapunta: 0.4 }, // m hacia quien pega desde donde salta la sangre: con menos, sus raíces la tapaban
+    raices: { dura: 1.2, entra: 0.06, vuelve: 2.6, radio: 4, gira: 0.24, tirita: 0.1, recoge: 0.1, empuja: 0.38, tiembla: 0.1 }, // La Hora Punta: s, m a la redonda, rad que se recogen y tiritan, cuánto se achican, y m que la falda se corre y tiembla
     catre: { dura: 1.6, entra: 0.07, vuelve: 3, tarde: 0.09, otros: 0.45, todos: 0.85, arquea: 0.34, cabeza: 0.6, tirita: 0.09, cuelga: 11 }, // los tres de La Camilla: s, y rad que se arquean, se les va la cabeza y tiritan · todos: si el golpe dio en el colchón, lo acusan los tres · cuelga: qué tan rápido se menean las bolsas
     motor: { // las cinco de City Point (golpes-motor.js) · fierro: lo mínimo que empuja un fierro · dura y vuelve: s doblada y s que tarda en enderezarse · pose: grados, y en largo 40 = 1 m
       fierro: 1.1, tope: 1.8, enAtaque: 0.35, entra: 0.03, dura: 0.2, bala: 0.5, vuelve: 0.6, cabezaTarde: 0.05, pesa: { tabique: 0.85, cortina: 1.3 }, cabeza: { ovillo: 0.4, pliegue: 0.6, tabique: 0.6 }, hunde: { tabique: -0.6 }, // cabeza y hunde: qué parte de esa pose le toca a cada una
@@ -1616,6 +1621,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       radio: 1.4,           // m: hasta dónde oscurece un objeto a lo que tiene al lado
       fuerza: 1.15,         // 1 = la oclusión medida; más alto, rincones más hondos
       lejos: [60, 130],     // m: entre estas distancias se apaga
+      cerca: [0.6, 1.2, 3.5], // qué parte de la fuerza queda pegado a la cámara, y entre qué distancias (m) llega a la entera: que no tizne las caras
       cuerpos: 12, verCuerpos: 30, cuerpo: 0.9, // cuántas personas a la vez, hasta qué distancia (m) y cuánto oscurecen el piso
       radios: [0.12, 0.12, 0.19, 0.21, 0.13],     // m: pie, pie, cadera, pecho y cabeza
       lampara: 0.55, lamparaPlena: 0.12         // sombra que cada persona le hace a la lámpara más fuerte: cuánto oscurece y con qué fuerza de luz llega a eso

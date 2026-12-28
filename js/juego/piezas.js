@@ -80,7 +80,15 @@ function pzAhora(p){
   const z=D.s,L=D.lugares;
   if(z.e===1)return"Lleven "+D.la+" a "+pzDonde(z.id).en+", en PM-01. Uno carga y los demás lo cubren.";
   if(z.e===2)return z.pm?"Ya está en el refugio. Falta instalar "+D.la+" en "+pzDonde(z.id).en+".":"Quedó botada en el camino: "+D.la+" está en el mapa.";
-  return z.v?"Traigan "+D.la+": está en "+L[z.l].en+".":"Busquen "+D.la+". Hay "+L.length+" lugares marcados en el mapa y está en uno.";
+  return z.v?"Traigan "+D.la+": está en "+L[z.l].en+tabRumbo({...L[z.l],lugar:L[z.l].en})+".":"Busquen "+D.la+". Está en uno de estos lugares: "+L.map(pzCorto).map((t,i,T)=>{const [a,b,...r]=t.split(" ");return r.length&&T.slice(0,i).some(q=>q.startsWith(a+" "+b+" de"))?a+" "+r.join(" "):t;}).join(", ").replace(/, ([^,]*)$/," o $1")+".";
+}
+const pzCorto=q=>q.en.split(/,|:/)[0]; // «la bóveda del banco», sin la explicación
+// ya cerca de uno de los lugares: cómo es la entrada y, adentro, qué se busca. Los que ya se revisaron no cuentan
+function pzAca(p,j){
+  const D=pzDe(p),z=D&&D.s;if(!D||z.e)return"";
+  const L=D.lugares.filter((q,i)=>z.v?i===z.l:!z.no.includes(i)).sort((a,b)=>Math.hypot(a.x-j.x,a.z-j.z)-Math.hypot(b.x-j.x,b.z-j.z));
+  for(const q of L){const t=tabLlega(j,{...q,lugar:pzCorto(q)});if(t)return t;}
+  return L[0]&&tabJunto(j,L[0],TAB_.llego)?"Es por aquí. Busquen "+D.la+(z.v?".":", o el papel que dice dónde quedó."):"";
 }
 // para probarlas sin jugar lo anterior: ?mision=taller parte al lado de quien las pide; con el nombre largo, lo mismo con el nivel 2 ya puesto (los usa dialogos.js). No guardan
 const _pzPrueba=(z,n)=>[()=>{const o=OFI_[ZON_.misiones[z][n].de];return[o.x-2*Math.sin(o.giro),o.y+0.05,o.z-2*Math.cos(o.giro),o.giro+Math.PI];},A=>{

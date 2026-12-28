@@ -558,5 +558,7 @@ function cortePone(g,id,Q,cascos){
   if(cascos.size){const J=g.index.array,e=g.userData.extras,nue=[];let cr=e.cristal;for(let t=0;t<J.length;t+=3){if(cascos.has(J[t])){if(cr!=null&&t<e.cristal)cr-=3;}else nue.push(J[t],J[t+1],J[t+2]);}if(cr!=null)g.userData.extras={...e,cristal:cr};g.setIndex(new THREE.BufferAttribute(new J.constructor(nue),1));}
   // con el pelo tomado atrás el casco es delgado y se asomaba el cráneo al lado de la cola: ahí se mete un poco
   if(/^ponytail/.test(q[0]))for(let i=u.desde,Y=g.attributes.cvCara;i<u.desde+D.nv;i++){if(D.tipo[i-u.desde])continue;const z=A[i*3+2],w=suave((z-0.03)/0.03)*suave((Y.getY(i)-1.432)/0.022);if(w>0){A[i*3]*=1-0.05*w;A[i*3+2]=z-0.0055*w;}}
+  // bajo un gorro el pelo queda apretado contra el cráneo y la piel lo atravesaba en triángulos sobre la oreja: ahí la piel se mete un poco
+  if(u.gorro?.gor.length)for(let i=u.desde,Y=g.attributes.cvCara;i<u.desde+D.nv;i++){if(D.tipo[i-u.desde])continue;const w=_ctxS(1.482,1.496,Y.getY(i))*_ctxS(0.03,0.005,Y.getZ(i));if(w<=0)continue;const x=A[i*3]-O.x,y=A[i*3+1]-O.y,z=A[i*3+2]-O.z,f=1-0.010*w/(Math.hypot(x,y,z)||1);A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
   return true;
 }

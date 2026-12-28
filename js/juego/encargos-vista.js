@@ -83,7 +83,7 @@ const encCerca=(s,r)=>!st.pm&&pmCerca(s,r);
 const ENC_DICE={
   rastro:(k,q)=>[k.v?clamp(1-Math.hypot(st.x-q.iba.x,st.z-q.iba.z)/48,0.05,1):0,"Las cajas",k.v?"Se las llevaron":"Revisa la caja",k.v&&Math.hypot(st.x-q.iba.x,st.z-q.iba.z)<7?"Está en la mesita, al lado de la cuna":"Sigue las que se le cayeron",k.v&&q.cajas.some(([x,z])=>Math.hypot(st.x-x,st.z-z)<22)],
   letras:(k,q)=>[k.h/3,"Falta",ENC_M.letras.cual(k,q),k.t?"Se trabó y chirrió. Espera":"Abre el cajón de esa letra · "+zmCero(k.h,3),encCerca(q.muebles[1],16)],
-  derrama:(k,q)=>[k.l,"Bidón",Math.round(k.l*20)+" de 20 litros",k.e===2?"Quedó en el suelo":k.j!==0?"Lo lleva "+misNombre(k.j)+". Cúbrelo":pendVa(players[0])>EMO_.derrama.desde?"¡Se está derramando! Más lento":"Camina con Z: así no se derrama",k.e===1||k.e===2&&!!k.pm===!!st.pm&&pmCerca(k,30)],
+  derrama:(k,q)=>[k.l,"Bidón",Math.round(k.l*20)+" de 20 litros",k.e===2?"Quedó en el suelo":k.j!==0?"Lo lleva "+misNombre(k.j)+". Cúbrelo":pendVa(players[0])>EMO_.derrama.desde?"¡Se está derramando! Más lento":st.pm?"Llévaselo a Nacho, al taller":tabRuta(st,{...tabPm(),lugar:"el refugio"},"Toca Z para caminar: así no se derrama","Baja por la boca del metro, sin correr"),k.e===1||k.e===2&&!!k.pm===!!st.pm&&pmCerca(k,30)],
   corriente:(k,q)=>[Object.keys(k.h).length/q.tableros.length,"Circuitos",zmCero(Object.keys(k.h).length,q.tableros.length),"Mete la mano cuando se apague",encCerca(q.tableros[2],17)],
   clavadas:(k,q)=>[k.a.filter(a=>a.s===2).length/k.a.length,"Armas",zmCero(k.a.filter(a=>a.s===2).length,k.a.length),k.a.some(a=>a.s===1)?"Recoge la que cayó":"Busca a las que llevan un arma clavada",encCerca(q.deja,EMO_.clavadas.zona+12)]
 };
