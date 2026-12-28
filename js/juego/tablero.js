@@ -32,10 +32,10 @@ function tabTorre(A,m){
 }
 function tabConductor(A,m){
   const p=m.conductor,F=CON_FASE,D=p.derr.filter(v=>v>=1).length;
-  return{id:"conductor",de:"Rubén",nombre:"Último turno",donde:p.bo<CON_B.pasa?{x:BTU.lugar.x,z:BTU.lugar.z}:tabPm(),
-    pide:p.bo<CON_B.pasa?"El aire de PM-01 entra por la boca del metro de la plaza, y algo la está tapando.":"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado.",
+  return{id:"conductor",de:"Rubén",nombre:tramoNombre("conductor",m,"Último turno"),donde:p.bo<CON_B.pasa?{x:BTU.lugar.x,z:BTU.lugar.z}:tabPm(),
+    pide:p.fase>=F.refugio&&TRM_.on?TRM_.de.conductor.pide:p.bo<CON_B.pasa?"El aire de PM-01 entra por la boca del metro de la plaza, y algo la está tapando.":"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado.",
     estado:p.fase===F.hecha?"hecha":p.fase||p.bo&&p.abierta?"va":p.abierta?"hay":"falta",antes:"Primero, «El filtro prestado».",
-    ahora:()=>p.bo<CON_B.porton?"Vayan a la boca del metro, en la plaza, y destápenla. El timbre de la entrada le abre el pecho.":p.bo<CON_B.pasa?"Está sujetando la entrada. Tóquenle el timbre de cierre de puertas.":p.fase<=F.tunel?"En PM-01, entren al túnel poniente por la vía o por el final del andén. El tren está 150 m adentro; el derrumbe se pasa por la derecha.":p.fase===F.sitio?"Saquen a Los Topos que tienen cercada la cabina."
+    ahora:()=>tramoDice("conductor",m)?tramoDice("conductor",m):p.bo<CON_B.porton?"Vayan a la boca del metro, en la plaza, y destápenla. El timbre de la entrada le abre el pecho.":p.bo<CON_B.pasa?"Está sujetando la entrada. Tóquenle el timbre de cierre de puertas.":p.fase<=F.tunel?"En PM-01, entren al túnel poniente por la vía o por el final del andén. El tren está 150 m adentro; el derrumbe se pasa por la derecha.":p.fase===F.sitio?"Saquen a Los Topos que tienen cercada la cabina."
       :p.fase===F.cabina?"Abran la cabina del tren.":p.fase===F.escolta?"Traigan a don Washington a PM-01 sin dejarlo solo.":p.fase===F.prueba?"Don Washington está probando el tren."
       :conListo(p)&&!p.ver?"Rubén pidió que vayan a verlo antes de prender el tren.":conListo(p)?"Hablen con don Washington en el andén: quiere probar el tren.":p.an===AND.pelea||p.an===AND.van?"Los Topos quieren tomarse el andén. Desvíen su carro con el cambio de vía, y a los que se rindan pueden dejarlos ir.":D<1||p.an!==AND.listo?"Despejen el derrumbe que tapa la vía, al final del andén de PM-01. La zapata viene después.":"En el túnel: "+[!p.puesta&&(p.trato==="cambio"?"saquen la zapata del mesón de Los Topos, que ya es de ustedes":"traigan la zapata colectora")].filter(Boolean).join(" y ")+".",
     aca:j=>p.bo>=CON_B.pasa&&p.fase<=F.tunel&&conDentro(j)?"El tren está 150 m adentro. El derrumbe se pasa por la derecha.":"",
@@ -70,9 +70,9 @@ function tabEncargo(A,m,o){
 }
 function tabEstanque(A,m){
   const e=m.estanque;
-  return{id:"estanque",de:"Catalina",nombre:"Agua",donde:TAB_EV,pide:"Queda agua para un día. Marín dejó la bomba de la Cámara 3 a medio armar, en La Colonia.",
+  return{id:"estanque",de:"Catalina",nombre:tramoNombre("estanque",m,"Agua"),donde:tramoOfrece("estanque",m)?tabPm():TAB_EV,pide:tramoPide("estanque",m,"Queda agua para un día. Marín dejó la bomba de la Cámara 3 a medio armar, en La Colonia."),
     estado:e.fase===3?"hecha":e.fase||e.sello||e.leida?"va":"hay",
-    ahora:()=>e.fase===4?"Cierren el desagüe con la tapa: cuélguenla de la grúa y calmen la corriente con los volantes.":e.fase===2?"Con el agua alta casi no se le ve. Cuando la cámara se seca queda tirado: denle en la cara.":e.fase===1?"La bomba está armada. Lleguen a la palanca sin correr ni disparar.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
+    ahora:()=>tramoDice("estanque",m)?tramoDice("estanque",m):e.fase===4?"Cierren el desagüe con la tapa: cuélguenla de la grúa y calmen la corriente con los volantes.":e.fase===2?"Con el agua alta casi no se le ve. Cuando la cámara se seca queda tirado: denle en la cara.":e.fase===1?"La bomba está armada. Lleguen a la palanca sin correr ni disparar.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
     paga:()=>"+"+EQ_.xp+" XP y agua en la llave"};
 }
 function tabLinea(A,m){
@@ -98,10 +98,10 @@ function tabFiltro(m){
 }
 function tabSenal(m){
   const p=m.senal,F=SEN_F,T={x:SEN_.portal.x,z:SEN_.portal.z};
-  return{id:"senal",de:"Rubén",nombre:"Señal",donde:p.fase>F.novia&&Array.isArray(p.ani)?{x:p.ani[0],z:p.ani[2]}:p.fase<F.corre?T:tabPm(),
-    pide:"El tren tiene corriente, vía y la reja abierta, y nadie sabe a dónde ir. Ariel estaba terminando una antena en lo alto del Templo. Hay que terminarla.",
+  return{id:"senal",de:"Rubén",nombre:tramoNombre("senal",m,"Señal"),donde:tramoOfrece("senal",m)?tabPm():p.fase>F.novia&&Array.isArray(p.ani)?{x:p.ani[0],z:p.ani[2]}:p.fase<F.corre?T:tabPm(),
+    pide:tramoPide("senal",m,"El tren tiene corriente, vía y la reja abierta, y nadie sabe a dónde ir. Ariel estaba terminando una antena en lo alto del Templo. Hay que terminarla."),
     estado:p.fase===F.hecha?"hecha":p.fase||p.vista?"va":p.abierta?"hay":"falta",antes:"Primero, «Último turno».",
-    ahora:()=>p.fase===F.cuenta?"Rubén quiere saber qué pasó arriba. Decidan si se lo cuentan.":p.fase===F.cuelga?"Cuelguen su credencial en el tablero de los runners.":p.fase===F.carga?"El tren tiene poco espacio. Decidan en el andén qué se sube.":p.fase===F.corre?"Vuelvan a PM-01. Las flechas de Ariel marcan el camino.":p.fase===F.conecta?"Sostengan la conexión de la antena, en el mirador."
+    ahora:()=>tramoDice("senal",m)?tramoDice("senal",m):p.fase===F.cuenta?"Rubén quiere saber qué pasó arriba. Decidan si se lo cuentan.":p.fase===F.cuelga?"Cuelguen su credencial en el tablero de los runners.":p.fase===F.carga?"El tren tiene poco espacio. Decidan en el andén qué se sube.":p.fase===F.corre?"Vuelvan a PM-01. Las flechas de Ariel marcan el camino.":p.fase===F.conecta?"Sostengan la conexión de la antena, en el mirador."
       :p.fase===F.porton?"Peleen en el mirador. Las terrazas se le ponen a tiro; la sala, no tanto.":p.fase===F.sube?Array.isArray(p.ani)?"Quedó algo en el suelo, donde cayó.":"Suban al mirador del Templo. Sigan el cable de Ariel.":"Una criatura cuida la entrada del Templo. Enfréntenla en la explanada, frente a la puerta.",
     paga:()=>"+"+SEN_.xp+" XP y el tren cargado"};
 }

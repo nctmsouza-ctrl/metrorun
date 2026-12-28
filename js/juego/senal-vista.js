@@ -40,7 +40,7 @@ function senSuceso(e){
     case"enciende":sfx("chispa",{v:0.8});D("enciende",true);break;
     case"nota":D("nota",true);break;
     case"novia":SEN.anT=0;setTimeout(()=>{if(SEN.p.fase===SEN_F.sube)D("novia",true);},9000);conductorGuardar();break;
-    case"anillo":sfx("recoge");if(e.mio)toast("ES EL ANILLO QUE LE DISTE A MILLARAY","#ffe2a8",true);D("anillo",true);conductorGuardar();break;
+    case"anillo":sfx("recoge");if(e.mio)toast("ES EL ANILLO QUE LE DISTE A MILLARAY","#ffe2a8",true);D("anillo",true);if(TRM_.on)setTimeout(()=>{if(SEN.p.fase===SEN_F.sube)D("vuelvan");},14000);conductorGuardar();break;
     case"despierta":D("despierta",true);break;
     case"porton":setTimeout(()=>D("porton",true),4000);conductorGuardar();break;
     case"kim":senKim();conductorGuardar();break;

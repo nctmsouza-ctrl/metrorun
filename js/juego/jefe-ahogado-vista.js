@@ -62,6 +62,7 @@ function ahogadoSuena(e){
     case"ahoga":ahoOye(e,"burbujas",2);ahoOye(e,"chapoteo",1.6);break;
     case"hunde":ahoOye(e,"chapoteo",1.6);ahoOye(e,"burbujas",1.4);break;
     case"revienta":ahoOye(e,"pistonazo",1.6);ahoOye(e,"gas",1.4);ahoOye(e,"ruge",0.8);break;
+    case"manoI":case"manoD":ahoOye(e,"gorgoteo",1.3);ahoOye(e,"arrastra",1);break;
     case"sacude":ahoOye(e,"gorgoteo",1.6);ahoOye(e,"tapa",1);break;
     case"seva":ahoOye(e,"burbujas",1.2);break;
     case"nada":ahoOye(e,"burbujas",2);break;

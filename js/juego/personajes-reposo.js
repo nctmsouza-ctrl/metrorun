@@ -78,8 +78,8 @@ function reposoAgachado(s,hv,K,T,q){
 
 /* ---- los pies ---- */
 const _rG=[0,0],_rP=[new THREE.Vector3(),new THREE.Vector3()],_rJ=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rQ2=new THREE.Quaternion(),_rE=new THREE.Euler(),_rW=new THREE.Vector3();
-// ¿va a quedar parado? Los pies ya se plantan mientras frena
-const reposoFrena=(s,hv,inp,propio)=>hv<REP_.frena&&s.acc<-5&&Math.abs(s.turnV)<4&&(!propio||Math.hypot(inp.ix,inp.iz)<0.1);
+// ¿va a quedar parado? Los pies ya se plantan mientras frena. De los demás no se saben las teclas: el que baja de correr a agachado o a caminar no se detiene hasta que va más lento que ese paso (se plantaba con el cuerpo andando y se abría hasta el suelo)
+const reposoFrena=(s,hv,inp,propio)=>hv<REP_.frena&&s.acc<-5&&Math.abs(s.turnV)<4&&(propio?Math.hypot(inp.ix,inp.iz)<0.1:!(s.sigilo||s.camina)||hv<0.7*(s.sigilo?CONFIG.sigilo.vel:CONFIG.sigilo.camina.vel));
 // antes de armar la postura de este cuadro: ¿le toca estar de pie? Si recién empieza, parte con cada pie donde venía (los huesos todavía tienen el cuadro anterior):
 // el que está en el suelo se queda ahí y el que viene por el aire termina su paso
 function reposoAntes(dt,hv,s,K,frena){

@@ -24,7 +24,8 @@ function _delHueso(A){
 }
 const deltoidesEntero=K=>{for(const A of [K.armL,K.armR])deltoides(A).userData.entero=A.sh3.userData.entero=true;};
 // al vestir a K como voc: deja listos sus dos huesos y devuelve la malla g, repartida
-function deltoidesViste(K,voc,g){const u=DEL_.gira[voc];for(const A of [K.armL,K.armR])deltoides(A).userData.gira=u||1;return deltoidesPone(g,!!u,DEL_.enteras.includes(voc),DEL_.sueltas.includes(voc));}
+function deltoidesViste(K,voc,g){const u=DEL_.gira[voc];for(const A of [K.armL,K.armR])deltoides(A).userData.gira=u||1;if(!u&&cuerpoEntero(voc))return g; // la gente no lleva hombreras, y su cuerpo se comparte con quien no tiene estos huesos
+  return deltoidesPone(g,!!u,DEL_.enteras.includes(voc),DEL_.sueltas.includes(voc));}
 // reparte la malla g (cuerpo o piezas de un traje) entre el brazo y sus huesos de ayuda. Una vez por malla
 // Una pieza dura que cabe entera en el hombro es una lámina de la hombrera y gira con las demás; si está bajo DEL_.correa es la correa que abraza el brazo, y se queda con él. tela: la manga gira a medias, según su altura
 function deltoidesPone(g,tela,enteras,sueltas){
