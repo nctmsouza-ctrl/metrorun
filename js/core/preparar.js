@@ -4,9 +4,23 @@
      armar los programas  en paralelo y solo los de lo que llega (prepara), no los de toda la ciudad
    Lo que se prepara no se dibuja hasta que esté: quien llama espera la promesa. Script clásico: va después de render.js. */
 "use strict";
-const PREP={tx:[],n:0,reloj:0,W:null,pide:{},id:0,mundo:0,post:false}; // tx: texturas por subir · W: los hilos · mundo: 0 sin empezar, 1 preparando, 2 listo · post: ya están los programas del postproceso
+const PREP={tx:[],n:0,reloj:0,W:null,pide:{},id:0,mundo:0,post:false,turno:[],enTurno:false}; // tx: texturas por subir · W: los hilos · mundo: 0 sin empezar, 1 preparando, 2 listo · post: ya están los programas del postproceso
 let paused=false,started=false; // en pausa · ya se entró a jugar. Van aquí, y no con el menú: hay mallas que terminan de cargar antes que el resto de los archivos, y preguntan por esto
 const espera_=ms=>new Promise(f=>setTimeout(f,ms));
+
+/* ---- trabajo pesado por pedazos ---- */
+// Se cumple cuando le toca seguir a quien la espera. Hay un solo turno para todos: con setTimeout de 0, los pasos de tres personas a la vez caían en el mismo cuadro y sumaban más de 1 s.
+// En cada cuadro caben los pedazos que quepan en CONFIG.mundo.turnoMs; en negro o con la pestaña escondida, más
+const turno_=()=>new Promise(f=>{PREP.turno.push(f);if(PREP.turno.length===1&&!PREP.enTurno)turnoSigue();});
+async function turnoSigue(){
+  PREP.enTurno=true;const T=CONFIG.mundo.turnoMs;
+  while(PREP.turno.length){
+    await new Promise(f=>{let r=0;const c=setTimeout(()=>{cancelAnimationFrame(r);f();},document.hidden||SIN_DIBUJO?0:100);r=requestAnimationFrame(()=>{clearTimeout(c);f();});});
+    const t=performance.now(),ms=document.hidden||SIN_DIBUJO?200:!started||introEspera()||PUERTA.entra?T[1]:T[0];
+    do{PREP.turno.shift()();await null;}while(PREP.turno.length&&performance.now()-t<ms); // el que recibió el turno corre aquí, antes de seguir
+  }
+  PREP.enTurno=false;
+}
 
 /* ---- mallas ---- */
 const GLB_LISTO={}; // por nombre: el modelo ya abierto, hasta que glbGeometry lo tome
@@ -16,8 +30,8 @@ function prepHilos(){
   try{ // el mismo lector del juego, copiado al hilo: un solo código para los dos
     const cvm="{"+Object.entries(CVM).map(([k,v])=>typeof v==="function"?v.toString():k+":"+JSON.stringify(v)).join(",")+"}";
     const u=URL.createObjectURL(new Blob([`"use strict";const CVM=${cvm},cvmCtx=${cvmCtx};${cvmLector}\n${cvmTriangulos}\n${cvmAbre}\n${cvmBytes}
-const chica=${fotoChicaHilo};
-onmessage=e=>{const [id,t,lado]=e.data;if(lado){chica(t,lado).then(b=>postMessage([id,b]),()=>postMessage([id,null]));return;}try{const M=cvmAbre(cvmBytes(t)),L=[M.pos,M.nor,M.uv,M.col,M.si,M.sw,M.ix,...M.lods.map(l=>l.ix),...M.img.map(i=>i.bytes)].filter(Boolean).map(a=>a.buffer);postMessage([id,M],[...new Set(L)]);}catch(q){postMessage([id,null]);}};`],{type:"text/javascript"}));
+const chica=${fotoChicaHilo},copia=${fotoCopiaHilo};
+onmessage=e=>{const [id,t,lado,alto]=e.data;if(alto){copia(t,lado,alto).then(b=>postMessage([id,b],[b]),()=>postMessage([id,null]));return;}if(lado){chica(t,lado).then(b=>postMessage([id,b]),()=>postMessage([id,null]));return;}try{const M=cvmAbre(cvmBytes(t)),L=[M.pos,M.nor,M.uv,M.col,M.si,M.sw,M.ix,...M.lods.map(l=>l.ix),...M.img.map(i=>i.bytes)].filter(Boolean).map(a=>a.buffer);postMessage([id,M],[...new Set(L)]);}catch(q){postMessage([id,null]);}};`],{type:"text/javascript"}));
     for(let i=0;i<2;i++){const w=new Worker(u);w.onmessage=e=>{const f=PREP.pide[e.data[0]];delete PREP.pide[e.data[0]];if(f)f(e.data[1]);};
       w.onerror=()=>{for(const k in PREP.pide){PREP.pide[k](null);delete PREP.pide[k];}PREP.W=[];};PREP.W.push(w);}
   }catch(e){PREP.W=[];}
@@ -25,6 +39,9 @@ onmessage=e=>{const [id,t,lado]=e.data;if(lado){chica(t,lado).then(b=>postMessag
 }
 // en el hilo: los colores de una imagen achicada a lado × lado. Leerlos de vuelta espera a la tarjeta; en el juego eran 0,4 s detenidos al entrar
 const fotoChicaHilo=async(url,lado)=>{const b=await createImageBitmap(await(await fetch(url)).blob(),{resizeWidth:lado,resizeHeight:lado,resizeQuality:"high"}),x=new OffscreenCanvas(lado,lado).getContext("2d",{willReadFrequently:true});x.drawImage(b,0,0);b.close();return new Uint8Array(x.getImageData(0,0,lado,lado).data);};
+// en el hilo: la misma imagen en otro tamaño, lista para la tarjeta (duerme.js). Achicarla en el hilo del juego se notaba en los cuadros
+const fotoCopiaHilo=async(url,ancho,alto)=>createImageBitmap(await(await fetch(url)).blob(),{premultiplyAlpha:"none",colorSpaceConversion:"none",resizeWidth:ancho,resizeHeight:alto,resizeQuality:"high"});
+function fotoCopia(url,ancho,alto){const W=prepHilos();if(!W.length)return Promise.resolve(null);return new Promise(f=>{const id=++PREP.id;PREP.pide[id]=f;W[id%W.length].postMessage([id,url,ancho,alto]);});}
 // null: no se pudo
 function fotoChica(url,lado){const W=prepHilos();if(!W.length||typeof OffscreenCanvas==="undefined")return Promise.resolve(null);return new Promise(f=>{const id=++PREP.id;PREP.pide[id]=f;W[id%W.length].postMessage([id,new URL(url,location.href).href,lado]);});}
 // abre el modelo n fuera del juego. Si no se puede, no pasa nada: glbGeometry lo abre como siempre
@@ -45,12 +62,14 @@ async function fotoAbre(t,bytes,mime){
 function texturaSube(t,ya=false){return SIN_DIBUJO?Promise.resolve():new Promise(ok=>{const q=[t,ok,ya],i=ya?PREP.tx.findIndex(x=>!x[2]):-1;if(i<0)PREP.tx.push(q);else PREP.tx.splice(i,0,q);prepReloj();});}
 // con la pestaña escondida no hay cuadros: la cola sigue con un reloj
 function prepReloj(){if(PREP.reloj)return;const n=PREP.n;PREP.reloj=setTimeout(()=>{PREP.reloj=0;if(PREP.n===n)prepPaso();if(PREP.tx.length)prepReloj();},200);}
+// t.cvPone: otra imagen, quizás de otro tamaño, para una textura que ya está en la tarjeta (duerme.js). Se cambia aquí y no antes: entremedio se sigue dibujando la que había
+function texturaPone(t){const b=t.cvPone,im=t.image;t.cvPone=null;t.dispose();t.image=b;t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null;t.source.data=im;b.close();};} // con t.image Three botaría la recién subida, porque cambia el tamaño
 // una vez por cuadro (bucle.js). Siempre entra al menos una; mientras nada se mueve en pantalla, más
 const introEspera=()=>started&&INT.p.fase===INT_F.espera; // en negro, antes de la cinemática
 function prepPaso(){
   const t0=performance.now(),ms=!started||introEspera()?12:2;PREP.n++;
-  while(PREP.tx.length){const [t,ok]=PREP.tx.shift();try{renderer.initTexture(t);}catch(e){console.warn("textura: "+e.message);}ok();if(performance.now()-t0>ms)break;}
-  puertaPaso(ms);programasQuedan();
+  while(PREP.tx.length){const [t,ok]=PREP.tx.shift();try{if(t.cvPone)texturaPone(t);renderer.initTexture(t);}catch(e){console.warn("textura: "+e.message);}ok();if(performance.now()-t0>ms)break;}
+  duermePaso();puertaPaso(ms);programasQuedan();
 }
 
 /* ---- programas ---- */

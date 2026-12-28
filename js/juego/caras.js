@@ -223,9 +223,9 @@ function trenzaVieja(g,fuera){
   if(va.length>2)for(const o of va)for(const i of o.v)fuera.add(i);
 }
 // arma los mechones de la persona id sobre su malla g. Deja la malla nueva en g.userData.pelo
-function peloPone(g,id){
+function* peloPone(g,id){ // por tramos, como gorroFino
   const Q=peloPartes(g,id),bi=V=>{let y=0,z=0;for(const i of V){y+=g.attributes.position.array[i*3+1];z+=g.attributes.position.array[i*3+2];}return z/V.length<-0.06&&V.length<400&&caraLugar(id).y(y/V.length)<1.45;};
-  if(corteDe(id)){const c=new Set();const nb=Q&&g.userData.cabeza?Q.partes.findIndex(bi):-1;for(const V of Q?Q.partes:[])if(nb>=0||!bi(V))for(const i of V){c.add(i);g.attributes.cvCara.setW(i,2);}trenzaVieja(g,c);if(cortePone(g,id,Q||peloPartes(g,id,true),c)&&Q){if(nb>=0){peloArma(g,bigoteNace(g,id,CARAS_TABLA[id][2][nb]));return;}Q.partes=Q.partes.filter(bi);}}
+  if(corteDe(id)){const c=new Set();const nb=Q&&g.userData.cabeza?Q.partes.findIndex(bi):-1;for(const V of Q?Q.partes:[])if(nb>=0||!bi(V))for(const i of V){c.add(i);g.attributes.cvCara.setW(i,2);}yield;trenzaVieja(g,c);yield;if((yield* cortePone(g,id,Q||peloPartes(g,id,true),c))&&Q){if(nb>=0){peloArma(g,bigoteNace(g,id,CARAS_TABLA[id][2][nb]));return;}Q.partes=Q.partes.filter(bi);}}
   else if(g.userData.cabeza){const q=Q||peloPartes(g,id,true);if(q)corteGorro(g,q.encima,corteCentro(id),g.userData.cabeza);} // sin corte (pelados): igual hay que calzar el gorro
   if(!Q||!Q.partes.length)return;const F=CONFIG.caras.pelo,L=caraLugar(id),A=g.attributes.position.array,si=g.attributes.skinIndex.array;
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
@@ -234,7 +234,7 @@ function peloPone(g,id){
   const NA=48,NB=24,tapa=new Float32Array(NA*NB),cas=p=>{const x=p.x-centro.x,y=p.y-centro.y,z=p.z-centro.z,r=Math.hypot(x,y,z)||1e-6;return [clamp((Math.atan2(x,z)/6.2832+0.5)*NA|0,0,NA-1)+clamp((Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,0,NB-1)*NA,r];};
   const t=v();for(const i of Q.encima){t.fromArray(A,i*3);const [k,r]=cas(t),a=k%NA,b=k/NA|0;for(let j=-1;j<2;j++)for(let e=-1;e<2;e++){const y=b+j;if(y<0||y>=NB)continue;const q=(a+e+NA)%NA+y*NA;tapa[q]=Math.max(tapa[q],r);}}
   const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],total=Q.partes.reduce((a,V)=>a+V.length,0);
-  for(const [iV,V] of Q.partes.entries()){
+  for(const [iV,V] of Q.partes.entries()){yield;
     for(const i of V)g.attributes.cvCara.setW(i,2);
     let cy=0,cz=0;for(const i of V){cy+=A[i*3+1];cz+=A[i*3+2];}cy=L.y(cy/V.length);cz/=V.length;
     const bigote=cz<-0.06&&V.length<400&&cy<1.45,cuelga=!bigote&&cy<1.42,{O,T}=peloAlisa(g,V,Q.ig,bigote?1:F.alisa,bigote?0.0006:F.hunde,bigote||cuelga?null:centro);

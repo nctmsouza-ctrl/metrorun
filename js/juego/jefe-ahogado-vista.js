@@ -13,7 +13,7 @@ for(const h in AHO_HUESOS)AHO_ORI[h]=AHO_HUESOS[h].slice(1);
 
 function ahogadoTrae(){
   return AHOV.pide||(AHOV.pide=Promise.all(AHO_MALLAS.map(_trajeArchivo)).then(()=>{
-    const L=AHO_MALLAS.map(n=>glbGeometry(n)),M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,AHO_PIEL);return mt;});
+    const L=AHO_MALLAS.map(n=>glbGeometry(n)),M=L.map(g=>{const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,AHO_PIEL);duermeCuida(g,"ahogado");return mt;});
     return Promise.all(L.map(g=>g.userData.lista)).then(()=>{
       const q=new THREE.Group();q.visible=false;AHOV.geo=L;
       L.forEach((g,i)=>{const m=new THREE.SkinnedMesh(g,M[i]);m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);});scene.add(q);

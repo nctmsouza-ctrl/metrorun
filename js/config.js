@@ -178,6 +178,7 @@ const CONFIG = {
     inercia: { gira: 0.6, corre: 0.14, punta: [0.16, 0.09], sigue: 2, saca: 3, rueda: 13, dura: [0.1, 0.22] },
     // vira: si se paró mirando hacia otro lado, desde qué parte se da vuelta, a qué rapidez (rad/s), a cuál si corre o apunta, y cuánto acelera
     alza: { vira: { desde: 0.8, gira: 4.2, corre: 14, parte: 16 }, parte: [0.5, 0.32], parteEspalda: [0.5, 0.28, 0.5], recoge: { parte: 0.04, toma: 0.18, sube: 0.38, rapidez: 5, giro: 12 }, dura: 1.35, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, toma: 0.16, corre: 0.24,
+      prisa: { tope: 2, pasa: [0.5, 0.8], vuelve: 0.42, suelta: 0.1, tronco: 0.4, antes: 0.14, firme: 0.66 }, // tope: cuántas veces más rápido que tranquilo, como mucho · si corre: desde y hasta cuándo pasa a la carrera, hasta qué parte endereza la cadera, y cuánto menos se dobla (la carrera ya lo echa adelante) · antes: si apunta, cuánto antes toma el arma la izquierda, y desde cuándo afirma los pies en guardia · cuánto más tarde suelta la rodilla
       rodilla: { va: [0.5, 0.61, 0.71, 0.82], espalda: [0.3, 0.37], sube: 0.07, alto: 0.1 }, // la izquierda empuja en la rodilla: en qué parte de lo que dura llega y suelta · m sobre la rótula, hacia la cadera, y desde el hueso a la muñeca
       paso: { va: [0.66, 0.7, 0.96], alza: 0.055 }, // la pierna de atrás: desde cuándo la lleva, cuándo parte y cuándo llega · alza: m
       // toma: en qué parte de lo que dura lleva la izquierda al arma · corre: m que la puede tomar más atrás · pierna: rad/s que gira como mucho
@@ -810,8 +811,9 @@ const CONFIG = {
      PERILLAS: camara, modelo, dispersion y balanceo valen 1; 0 lo apaga, 1.5 es una vez y media. Se pueden cambiar jugando, en la consola (F12): CONFIG.retroceso.camara = 1.3
      Cómo se calcula: impulso = bala x velocidad + pólvora x velocidad de los gases; energía = impulso² / (2 x peso del arma). De esa energía sale todo lo demás,
      así que cambiar el peso de un arma o su cartucho cambia su retroceso, y el orden entre armas se mantiene solo. */
-  // el fogonazo de cada arma, para que se distingan de un vistazo y no tapen a la criatura. tam: m de la bola · largo: m de la lengua hacia adelante · dura: s, apagándose · ancho: cuánto se abre hacia los lados (la escopeta) · brillo: menos de 1 y no se quema el centro · lados: si además salen gases por los costados · humo: cuánto se ve el humo del arma propia
+  // el fogonazo de cada arma, para que se distingan de un vistazo y no tapen a la criatura. tam: m de la bola · largo: m de la lengua hacia adelante · dura: s, apagándose · ancho: cuánto se abre hacia los lados (la escopeta) · brillo: menos de 1 y no se quema el centro · lados: si además salen gases por los costados · humo: cuánto se ve el humo del arma propia · apuntando: tam y brillo que queda del propio con el arma en la cara, donde el cañón está justo delante de la criatura
   fogonazo: {
+    apuntando: { tam: 0.9, brillo: 0.8 },
     pistol: { tam: 0.42, largo: 0.45, dura: 0.042, humo: 0.3 }, revolver: { tam: 0.66, largo: 0.8, dura: 0.065, lados: true, brillo: 0.88, humo: 0.7 },
     bombeo: { tam: 1, largo: 1.2, dura: 0.08, ancho: 1.45, brillo: 0.85, humo: 1 }, cerrojo: { tam: 0.66, largo: 2, dura: 0.07, lados: true, brillo: 0.9, humo: 0.8 },
     subfusil: { tam: 0.42, largo: 0.5, dura: 0.036, humo: 0.2 }, carabina: { tam: 0.28, largo: 0.32, dura: 0.034, humo: 0.2 }, fusil: { tam: 0.5, largo: 0.8, dura: 0.042, lados: true, humo: 0.3 },
@@ -846,8 +848,9 @@ const CONFIG = {
       fusil: [0, 0.1, 0.3, 0.6, 0.9, 1, 0.7, 0.1, -0.5, -1, -1.1, -0.7, 0, 0.6, 0.9, 0.4, -0.4, -0.8], bombeo: [0.4, -0.3], cerrojo: [0.35]
     },
     sinCulata: 2.1,  // las de una mano levantan más la boca
-    arma: { atras: 0.017, alza: 0.026, cuerpo: 0.022, seco: 0.4 }, // m, rad y rad por cada raíz de J · seco: parte del golpe que llega en el mismo cuadro del tiro, el resto lo pone el resorte
-    vista: { clavadora: 2.4, subfusil: 1.9 }, // cuánto más se mueve el arma en las manos de lo que da su energía: no cambia la mira ni el abanico
+    arma: { atras: 0.017, alza: 0.026, cuerpo: 0.022, seco: 0.4, apuntando: 0.35, agacha: 0.36 }, // m, rad y rad por cada raíz de J · apuntando: parte de alza que queda con el arma en la cara, y agacha: m que baja por cada m hacia atrás, para que no tape a la criatura; el culatazo hacia atrás queda igual · seco: parte del golpe que llega en el mismo cuadro del tiro, el resto lo pone el resorte
+    vista: { clavadora: 2.4, subfusil: 1.9, carabina: 5, ballesta: 2.7 }, // cuánto más se mueve el arma en las manos de lo que da su energía: no cambia la mira ni el abanico
+    cuerda: 5, // la cuerda de la ballesta tirita al soltarse: m por cada m del arma
     abre: { tiro: 0.0021, tope: 0.035, cierra: 3.2, apuntando: 0.55, deslizar: 0.006 }, // dispersión por tiro, máximo, 1/s en que se cierra, cuánto menos apuntando, castigo al deslizarse
     respira: { fuerza: 1, sinMira: 0.001, conMira: 0.0021, cansado: 1.3, andando: 1.5 }, // radianes; cansado: recién esprintado
     vaiven: { giro: 0.011, caer: 0.0062, cansa: 6, descansa: 4.5 }
@@ -1574,6 +1577,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     lodPantalla: [0.13, 0.05],
     entradaMs: 8000, // tope del fundido negro al entrar antes de que la calle esté preparada (puertaEntrada)
     entradaPaso: 40, // ms por cuadro para estrenar piezas detrás de ese fundido: ahí nada se mueve
+    turnoMs: [5, 30], // ms por cuadro para armar gente por pedazos (turno_, js/core/preparar.js): jugando y en negro
     estrenoMs: 8, // ms por cuadro para estrenar piezas en la tarjeta mientras el menú o el negro tapan la calle (js/core/puerta.js)
     programas: { enFila: 6, topeMs: 3000, genteMs: 60000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera, y cuánto se espera a que esté entera la gente (js/core/preparar.js)
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
@@ -1666,6 +1670,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       sol: 0.8,               // de día, cuánto del sol que entra por la ventana queda cuando se está adentro
       ms: 1.2, msInicio: 5    // ms por cuadro para leer el lugar: jugando y al aparecer
     },
+    // imágenes de criaturas que dejan la tarjeta (js/core/duerme.js) · seg: sin verse ninguna · lado: el de la copia chica que queda · desde: las de menos de ese lado no se tocan
+    duerme: { seg: 90, pausa: 1.5, lado: 256, desde: 1024 },
     calidades: { // muestras: suavizado de bordes por hardware · ao: sombra de contacto · aire: aire con volumen (2 fino, 1 liviano, 0 nada) · rebote: luz que rebota
       alto:  { sombras: true,  mapaSombras: 2048, sombraLejos: 4096, muestras: 4, suavizado: true,  bloom: true,  lluvia: 700, ao: 2, aire: 2, reflejo: 1, rebote: 1 },
       medio: { sombras: true,  mapaSombras: 1024, sombraLejos: 2048, muestras: 2, suavizado: true,  bloom: true,  lluvia: 520, ao: 1, aire: 1, reflejo: 1, rebote: 1 },
