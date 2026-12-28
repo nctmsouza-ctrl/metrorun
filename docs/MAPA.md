@@ -67,7 +67,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 29 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 23 KB, 170 líneas
+## js/config-caras.js — 24 KB, 170 líneas
 _cae: a quién se le baja la vuelta del gorro para tapar el borde que asomaba debajo (m)_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -1026,7 +1026,7 @@ _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de l
 _los puntos repetidos por las costuras de la foto cuentan como uno; la normal, por área_
 `orejasFinas:5` `linternaRedonda:32`
 
-## js/juego/pelo-jugables.js — 7 KB, 55 líneas
+## js/juego/pelo-jugables.js — 7 KB, 58 líneas
 _cola: false si esa figura no la lleva (trajes-figura.js)_
 `jugablePelos:15`
 
