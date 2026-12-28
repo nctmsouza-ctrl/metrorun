@@ -46,7 +46,7 @@ const PES_POSE={
       }else{g("cu"+l,-0.75,0,q*0.35||0.2);g("ca"+l,-0.7+on*0.1,0.3,on*0.12);if(cab)g("x_m"+cab[l],-0.35);} // muerta: la cabeza cuelga y se bambolea
     }
     for(const [l,q] of [["L",1],["R",-1]]){const w=Math.sin(t*2.3+q)*0.12,v=de+w;g("xd"+l,0,0,q*v);g("xe"+l,0,0,q*(v*1.3+0.1));g("xp"+l,-v*0.5,0,q*v*0.3);}
-    if(mi){const l=mi===1?-1:1;m.o[0]=-l*0.32;g("hips",-0.12,0,l*(0.1+0.16*s));m.o[1]-=0.07*Math.abs(s);} // la mitad cojea
+    if(mi){const l=mi===1?-1:1;m.o[0]=-l*MITAD_X;m.pieX=m.oc[0]; /* los pies se corren con el cuerpo: si no, caminaba inclinado como una tabla */ g("hips",-0.12,0,l*(0.1+0.16*s));m.o[1]-=0.07*Math.abs(s);} // la mitad cojea
     m.man[4]=[br,-ab-baj*0.65,alt+re*0.05-baj*0.35,lej+baj*0.7+Math.sin(t*3.1)*0.04];m.man[5]=[br,ab+baj*0.55,alt-re*0.05+baj*0.45,lej-baj*0.1+Math.cos(t*2.7)*0.04];
   },
   atrasado(e,a,m,g,t,u,k,f){
@@ -175,13 +175,16 @@ function pesNuevo(m,K,P,e){
   m.ini=1;m.gAnt=e.g.rotation.y;m.ax=e.x;m.az=e.z;m.va=m.vx=m.vz=0;m.fase=Math.random();m.R={};m.T={};for(const b in K.h){m.R[b]=[0,0,0];m.T[b]=[0,0,0];}
   m.oc=[0,0,0];m.o=[0,0,0];m.mc=P.L.map(()=>[0,0,0,0]);m.pies=P.L.map(()=>({w:new THREE.Vector3(),de:new THREE.Vector3(),s:-1,ya:false}));m.libc=0;m.tec=e.pes.acc==="techo"?1:0;m.infla=m.inflac=1;m.est=m.estc=0;m.gp=m.gp||0;m.trepc=0;
 }
+// la mitad de los Apretados anda más al centro que cuando eran tres; el cuerpo y los pies parten ahí mismo, sin arrastrarse ni ladearse
+const MITAD_X=0.32;
+function pesMitad(a,m){if(!a.x[0])return;m.oc[0]=m.pieX=a.x[0]===1?MITAD_X:-MITAD_X;for(const f of m.pies){f.ya=false;f.tr=null;}if(m.gol)m.gol.paso=null;}
 function pesAnima(e,dt){
   const m=e.zm,a=e.pes;if(enRed)a.t+=dt;
   if(a.k==="polillas"){polAnima(e,dt);return;}
   if(!m.K){if(!pesMonta(m))return;pesPinta(e);}
   if(pesSeVe(e.x,e.z,18,PES_T[a.k].seVe)<0){m.ini=0;return;}
-  const K=m.K,h=K.h,V=K.V,ori=V.ori,P=PESP[a.k],t=performance.now()/1000+e.id*1.7,sc=e.sc||1;if(!m.ini){pesNuevo(m,K,P,e);if(a.k==="apretados")m.mitad=a.x[0];} // si se partieron sin que nadie los viera, el cuerpo no aparece de golpe
-  if(m.mitad===0&&a.x[0]){m.mitad=a.x[0];pesSeParte(e,m);}
+  const K=m.K,h=K.h,V=K.V,ori=V.ori,P=PESP[a.k],t=performance.now()/1000+e.id*1.7,sc=e.sc||1;if(!m.ini){pesNuevo(m,K,P,e);if(a.k==="apretados"){m.mitad=a.x[0];pesMitad(a,m);}} // si se partieron sin que nadie los viera, el cuerpo no aparece de golpe
+  if(m.mitad===0&&a.x[0]){m.mitad=a.x[0];pesSeParte(e,m);pesMitad(a,m);}
   // velocidad de verdad
   const dx=e.x-m.ax,dz=e.z-m.az,q=1-Math.exp(-12*dt);m.ax=e.x;m.az=e.z;if(Math.hypot(dx,dz)>3){m.ini=0;return;}
   if(dt>0){m.vx+=(dx/dt-m.vx)*q;m.vz+=(dz/dt-m.vz)*q;}m.va=Math.hypot(m.vx,m.vz);
@@ -230,7 +233,7 @@ function pesDesdeRaiz(b,raiz){_paM.identity();while(b&&b!==raiz){b.updateMatrix(
 // un pie: clavado donde pisó hasta que le toca el paso; entonces viaja a donde va a hacer falta
 const P_ABRE=0.24; // parte de la zancada que una pata puede quedar abierta hacia el lado
 function pesPie(e,m,P,f,J,fa,fr,dt,alguno,co=0,tr=null){ // co: cuánto cojea de esta (golpes-vista.js): la apoya menos rato y la adelanta menos
-  _paN.set(J[0],0,J[2]).applyMatrix4(_paR);const an=fr>0,C=CONFIG.golpes.cojea,ap=P.apoya*(1-co*C.apoyo),du=an?(1-ap)/fr:0.2,ad=an?P.apoya/fr*0.5*(1-co*C.apoyo):0;
+  _paN.set(J[0]+(m.pieX||0),0,J[2]).applyMatrix4(_paR);const an=fr>0,C=CONFIG.golpes.cojea,ap=P.apoya*(1-co*C.apoyo),du=an?(1-ap)/fr:0.2,ad=an?P.apoya/fr*0.5*(1-co*C.apoyo):0;
   _paW.set(_paN.x+m.vx*ad,_paN.y,_paN.z+m.vz*ad); // donde conviene pisar
   if(!f.ya||m.libc>0.6){f.ya=true;f.s=-1;f.w.copy(_paN);f.de.copy(_paN);return;}
   if(m.gira>0.1){f.w.lerp(_paN,1-Math.exp(-32*dt));f.de.copy(f.w);f.tr=null;f.s=(performance.now()/160+fa)%1;return;} // gira muy rápido: los pies van con el cuerpo, a pasitos, en vez de quedarse atrás y cruzarse
@@ -241,13 +244,14 @@ function pesPie(e,m,P,f,J,fa,fr,dt,alguno,co=0,tr=null){ // co: cuánto cojea de
     if(!f.tr.ya){f.tr.ya=1;charcoPie(f.w.x,f.w.y,f.w.z,m.vx,m.vz,0.4+P.peso*0.5);}
     f.w.y=_paN.y;if(f.s<1+D.aguanta/D.paso&&Math.hypot(f.w.x-_paN.x,f.w.z-_paN.z)<P.zanc*0.9&&!abre)return;f.tr=null;f.s=-1;
   }
+  const baja=m.gol&&m.gol.baja>0; // recién baleada: la que iba en el aire baja al tiro y la que quedó lejos del cuerpo lo alcanza
   const pisa=m.gol&&m.gol.pisa>0; // recién golpeada: el pie que iba en el aire baja al tiro y ninguno parte
   if(f.s<0){
     const er=Math.hypot(f.w.x-_paN.x,f.w.z-_paN.z),u=((m.fase+fa)%1+1)%1;f.w.y=_paN.y;
     if(er>1.6*P.zanc){f.w.copy(_paW);return;}
-    if(abre||!pisa&&(an?u>ap&&u<ap+0.3||er>P.zanc*0.75||m.gol&&m.gol.du&&er>P.zanc*0.3&&!alguno:er>0.13*P.zanc&&!alguno)){f.s=0;f.ab=abre;f.de.copy(f.w);}
+    if(abre||baja&&er>0.3&&!alguno||!pisa&&(an?u>ap&&u<ap+0.3||er>P.zanc*0.75||m.gol&&m.gol.du&&er>P.zanc*0.3&&!alguno:er>0.13*P.zanc&&!alguno)){f.s=0;f.ab=abre;f.de.copy(f.w);}
   }
-  if(f.s>=0){f.s+=dt/Math.max(0.05,pisa?Math.min(du,0.09):f.ab?Math.min(du,0.16):du);const s=Math.min(1,f.s),q=s*s*(3-2*s);f.w.lerpVectors(f.de,_paW,q);if(f.s>=1){f.s=-1;charcoPie(f.w.x,f.w.y,f.w.z,m.vx,m.vz,0.4+P.peso*0.5);if(P.peso&&pesSeVe(e.x,e.z,18)<22)pesOye(e,"pisada",P.peso*0.5);}}
+  if(f.s>=0){f.s+=dt/Math.max(0.05,pisa||baja?Math.min(du,0.09):f.ab?Math.min(du,0.16):du);const s=Math.min(1,f.s),q=s*s*(3-2*s);f.w.lerpVectors(f.de,_paW,q);if(f.s>=1){f.s=-1;charcoPie(f.w.x,f.w.y,f.w.z,m.vx,m.vz,0.4+P.peso*0.5);if(P.peso&&pesSeVe(e.x,e.z,18)<22)pesOye(e,"pisada",P.peso*0.5);}}
 }
 // lo que cambia de tamaño: mitades, globo, cuello que se estira, cadena y maletín
 function pesFormas(a,m,h,c,e){
