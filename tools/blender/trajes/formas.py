@@ -236,6 +236,38 @@ def cinta_inclinada(c, eje_, ancho, col, bn="chest", mat="nailon", a0=0.0, a1=PI
     f = banda(arb(bn, sin, piso), c, eje_, (0, 1, 0), a0, a1, ancho, grosor, sep, n=n, rmax=rmax, alisa=3); return pieza(f, col, bn, mat, liso=True, prio=0.9, regla=regla or (lambda p: L.cadena(p.z, [("spine"), ("chest", 1.0125, 0.07)])))
 
 
+def r_hombro(sin=("pack", "kit")):
+    """como r_ropa, pero también con el hombro: lo que pasa por encima se levanta con la ropa cuando sube el brazo"""
+    H = e.G["huesos"]; I = np.unique(e.T[~np.isin(e.dom[e.T], list(sin) + ["coat", "head", "hair", "elL", "elR"]).any(1)]); kd = kdtree.KDTree(len(I))
+    for i in I: kd.insert(e.P[i], int(i))
+    kd.balance()
+    def f(p):
+        w = {}
+        for _, i, d in kd.find_n(p, 14):
+            for j, x in zip(e.G["J"][i], e.G["W"][i]):
+                if x > 0 and H[j] in ("hips", "spine", "chest", "shL", "shR"): w[H[j]] = w.get(H[j], 0) + float(x) / (d + 0.01)
+        t = sum(w.values()); return _lim({k: v / t for k, v in w.items()}) if t else {"chest": 1.0}
+    return f
+
+
+def _hombros(alto=1.31):
+    """la ropa del tronco y la raíz de los brazos, sin capucha, mangueras ni nada que pase del alto dado"""
+    q = np.isin(e.dom[e.T], ["hips", "spine", "chest", "shL", "shR"]).all(1) & (e.P[e.T][:, :, 2] < alto).all(1); return BVHTree.FromPolygons([tuple(p) for p in e.P], [tuple(int(i) for i in t) for t in e.T[q]], all_triangles=True)
+
+
+def tirantes_bolso(col, mat="nailon", x=0.11, ancho=0.036, gf=-28, gb=165, z=1.13, tree=None, cinta=None, hebilla="#9a9ea2", gira=0.0, lados=(-1, 1), regla=None, alisa=2):
+    """los dos tirantes de lo que se lleva a la espalda: nacen del bolso, pasan sobre el hombro pegados a la ropa y bajan por el pecho.
+    x: a cuánto del centro van a la altura z · gira: cuánto se abren hacia arriba; así apoyan planos en la caída del hombro (con 0 quedan parados como asa).
+    gf, gb: dónde terminan adelante y atrás (grados: 0 al frente, 90 arriba, 180 atrás) · cinta: alto de la cincha que los une y da la vuelta al torso"""
+    t = tree or _hombros(); reg = regla or r_hombro()
+    for sd in lados:
+        c = (sd * x, 0, z); pieza(banda(t, c, (1, 0, sd * gira), (0, 1, 0), RAD(gf), RAD(gb), ancho, 0.006, 0.002 * alisa, n=34, rmax=0.36, alisa=alisa), col, "chest", mat, liso=True, prio=0.95, regla=reg)
+        if not hebilla: continue
+        d = Vector((0, math.cos(RAD(gf + 16)), math.sin(RAD(gf + 16)))); h = t.ray_cast(Vector(c) + d * 0.36, -d, 0.36)
+        if h[0] is not None: p = h[0] + d * 0.013; box(tuple(p), (ancho * 1.25, 0.007, 0.03), hebilla, "chest", rot=(RAD(gf + 16), 0, 0), bev=0.002, mat="cromo")
+    if cinta: pieza(banda(t, (0, 0, cinta), (0, 0, 1), (0, 1, 0), 0.0, PI2, ancho * 0.85, 0.005, 0.003, n=52, rmax=0.4, alisa=3), col, "chest", mat, liso=True, prio=0.9, regla=reg)
+
+
 def lomo(x, g, sep=0.007, z=1.15):
     """punto sobre la ropa del torso a g grados: 0 al frente, 90 arriba del hombro, 180 atrás. Para cables y mangueras que pasan sobre el hombro"""
     o = Vector((x, 0, z)); d = Vector((0, math.cos(math.radians(g)), math.sin(math.radians(g)))); h = arb("chest").ray_cast(o + d * 0.3, -d, 0.3); return tuple(o + d * ((0.3 - h[3] if h[0] is not None else 0.12) + sep))
