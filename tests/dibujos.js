@@ -3,6 +3,8 @@
 "use strict";
 const { chromium } = require('playwright');
 const path = require('path');
+// lo más que puede pedir cada lugar, vista y sombra. Son 10 ms por cuadro para los 100 fps que pidió Matías: si una pieza nueva se pasa, se junta con juntarGrupo (js/mundo/lotes-juntos.js), no se sube el tope
+const TOPE = {};
 const LUGARES = { plaza: [92, -20, 0], calle: [-81, 40, 0.8], templo: [-560, 20, Math.PI / 2], pm01: null };
 let igual = null;
 const pide = process.argv.slice(2);
@@ -35,14 +37,15 @@ function compara() {
     await p.evaluate(() => {
       const r = __cv.renderer, o = r.renderBufferDirect; window.__d = null;
       r.renderBufferDirect = function (cam, esc, geo, mat, obj, gr) {
-        if (__d && mat !== qMesh.material) {
+        const c0 = r.info.render.calls, r1 = o.apply(this, arguments);
+        if (__d && mat !== qMesh.material && r.info.render.calls > c0) {
           const paso = cam === sunL.shadow.camera ? 'sombra' : 'vista', q = __d[paso] || (__d[paso] = { ll: 0, tri: 0, por: {} });
           const n = Math.min(gr ? gr.count : Infinity, geo.index ? geo.index.count : geo.attributes.position.count) / 3 * (obj.isInstancedMesh ? obj.count : 1);
           let raiz = obj; while (raiz.parent && raiz.parent.parent) raiz = raiz.parent;
           const k = (obj.name || obj.userData.ch || raiz.name || obj.type) + ' · ' + (obj.material.name || obj.material.type || 'varios') + (obj.isInstancedMesh ? ' · inst' : '');
           const e = q.por[k] || (q.por[k] = [0, 0]); q.ll++; q.tri += n; e[0]++; e[1] += n;
         }
-        return o.apply(this, arguments);
+        return r1;
       };
     });
     paso('mapa listo'); const R = {};
@@ -63,6 +66,7 @@ function compara() {
           fin({ ...s, lugar: [st.x, st.y, st.z].map(Math.round), geometrias: m.geometries, texturas: m.textures, programas: renderer.info.programs.length, heapMB: Math.round(performance.memory.usedJSHeapSize / 1048576) });
         }; requestAnimationFrame(f);
       })); paso(k);
+      const van = (R[k].vista?.llamadas || 0) + (R[k].sombra?.llamadas || 0); if (van > TOPE[k]) errs.push(`${k}: ${van} órdenes de dibujo por cuadro y el tope es ${TOPE[k]}`);
       if (k === 'plaza') igual = await p.evaluate(compara);
     }
     console.log(JSON.stringify(R, null, 1));

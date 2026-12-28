@@ -9,7 +9,7 @@ function juntarAspecto(m){
     if(v===null||typeof v!=="object")r.push(k+v);else if(v.isTexture)r.push(k+v.uuid);else if(v.isColor||v.isVector2||v.isEuler)r.push(k+v.toArray());else if(k==="userData"||k==="defines")r.push(k+JSON.stringify(v));else return m.uuid;}
   return r.join();
 }
-// lo transparente se ordena por distancia y no se junta; el resplandor sí, porque sumar luz da lo mismo en cualquier orden
+// lo transparente se ordena por distancia y no se junta; el resplandor sí, porque sumar luz da lo mismo en cualquier orden (entre resplandores: el que cae sobre una pintura transparente va en mueve, para que siga encima)
 const juntarSuma=m=>m.blending===THREE.AdditiveBlending&&!m.depthWrite;
 /* Las piezas quietas de un grupo armado de a una pasan a una sola malla por material: se ven igual y cuestan una orden de dibujo en vez de decenas.
    mueve: las que se animan, cambian o se esconden; quedan como están, con todo lo que llevan adentro.

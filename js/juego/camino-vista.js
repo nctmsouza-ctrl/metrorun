@@ -34,7 +34,7 @@ function caminoInstalar(){
   // al pie, los pedazos de vereda con que lo afirmaron y la tierra que sacaron
   const a=azarDe(977),piedra=new THREE.MeshStandardMaterial({color:0x4d483f,roughness:1,flatShading:true}),tierra=new THREE.Mesh(new THREE.SphereGeometry(0.42,18,8),new THREE.MeshStandardMaterial({color:0x3a2f24,roughness:1}));tierra.scale.set(1,0.17,0.9);tierra.position.set(x,Y,z);tierra.receiveShadow=true;g.add(tierra);
   for(let i=0;i<11;i++){const t=i/11*6.283+a()*0.4,d=0.13+a()*0.24,s=0.07+a()*0.09,k=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),piedra);k.scale.set(1+a()*0.7,0.5+a()*0.35,1);k.position.set(x+Math.cos(t)*d,Y+0.03+(0.37-d)*0.18+s*0.12,z+Math.sin(t)*d);k.rotation.set(a()*0.5,a()*3,a()*0.5);k.castShadow=k.receiveShadow=true;g.add(k);}
-  g.add(portonCharco(x,Y+0.2,z,2.8,1.6));juntarGrupo(g,[],true);scene.add(g);
+  g.add(portonCharco(x,Y+0.2,z,2.8,1.6));juntarGrupo(g,[lava],true);scene.add(g);
 }
 function updCamino(){
   const [x,z]=CONFIG.volver.camino.sitio,ver=ciclo.on&&CIERRE.on&&!st.pm&&Math.hypot(x-st.x,z-st.z)<90;if(ver&&!CMN.g&&ciclo.fuera)caminoInstalar();if(CMN.g)CMN.g.visible=ver;
