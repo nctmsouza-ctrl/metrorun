@@ -450,9 +450,9 @@ const _qA=new THREE.Quaternion(),_qB=new THREE.Quaternion(),_qE=new THREE.Euler(
 function poseArma(s,hv,dt,K){
   const I=K.arma&&ARMAS3D.INFO[K.arma],g=K.gunM;
   const k=1-Math.exp(-18*dt);
-  if(s.trepa!=null&&!escalaGuardando(K)||!K.bulto&&(K.caeW>0.2&&!K.tumba||K.reW>0.2)){if(K.gunM)K.gunM.visible=false;K.sinArma=true;if(s.trepa!=null)MANOS.pide(K,0,"puno",0.8);else if(!K.para)tirMiembros(s,hv,dt,K);return;} // trepando, las manos van en la escala
+  if(s.trepa!=null&&!escalaGuardando(K)||!K.bulto&&(K.caeW>0.2&&!K.tumba&&!K.para?.mano||K.reW>0.2)){if(K.gunM)K.gunM.visible=false;K.sinArma=true;if(s.trepa!=null)MANOS.pide(K,0,"puno",0.8);else if(!K.para)tirMiembros(s,hv,dt,K);return;} // trepando, las manos van en la escala
   if(K.libre){if(K.gunM)K.gunM.visible=false;K.sinArma=true;return;} // las manos sueltas, sin arma: escenas
-  if(K.sinArma){K.sinArma=false;if(K.gunM)K.gunM.visible=!K.bulto;armaSaca(K);}
+  if(K.sinArma){K.sinArma=false;if(K.gunM)K.gunM.visible=!K.bulto;if(!K.para?.mano)armaSaca(K);}
   if(poseBulto(K,k)||!I)return;
   { // el arma parte y llega con suavidad: antes hacía medio camino en el primer instante. Disparando, sube ya; al bajarla, pesa
     const T=K.apuntaT||0,S=ACC_.subeArma,w=K.patada>0.02||K.carga?S.dispara:T?S.sube:S.baja,e=(K.apuntaW||0)-T,v=K.apuntaV||0,E=Math.exp(-w*dt),a=(v+w*e)*dt;
