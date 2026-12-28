@@ -36,7 +36,7 @@ const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?p
       K.recargando = 0.5; const ocupada = tocaCosa(K, 0, 1, -0.6); K.recargando = 0; ok('nada', !ocupada && !tocaCosa(K, 0, 1, -3), 0);
       // un compañero recarga: la mano va con el cargador y todo queda en su lugar al terminar
       { const D = {}; let peor = 0; for (const id of ['fusil', 'pistol', 'subfusil', 'bombeo', 'cerrojo', 'revolver', 'carabina', 'ballesta', 'clavadora']) { const a = ARMAS[id], A = ARMAS3D.agarre(id); vestirArma(K, id); paso(q, 40); q.rec = 0.001; let m = 0;
-        paso(q, Math.round(a.recarga * 60) - 1, () => { if (K.rv.mano > 0.95 && K.rv.baja < 0.05 && K.rv.pal < 0.05) { const c = _apoyoIzq(A, K.rv.mano, K.rv); if (c) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.gunM.localToWorld(c.clone()))); } });
+        paso(q, Math.round(a.recarga * (id === 'cerrojo' ? 2 : 1) * 60) - 1, () => { if (K.rv.mano > 0.95 && K.rv.baja < 0.05 && K.rv.pal < 0.05) { const c = _apoyoIzq(A, K.rv.mano, K.rv); if (c) m = Math.max(m, K.armL.wr.localToWorld(w.copy(K.agI)).distanceTo(K.gunM.localToWorld(c.clone()))); } });
         q.rec = 0; paso(q, 60); D[id] = cm(m); peor = Math.max(peor, m); if (K.rv.mano > 0.02 || K.recargando) { D[id] += ' no termina'; peor = 9; } }
         ok('recarga', peor < 0.09, D); }
       // lo que trae la mano va en la mano: abajo, el cargador nunca queda suelto en el aire
@@ -49,7 +49,7 @@ const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?p
         ok('ballesta', traida > 0.14 && cuerda < 0.03 && enMano > 5 && puesto, { traida: cm(traida), cuerda: cm(cuerda), enMano, puesto }); }
       // las balas y cartuchos van entre las yemas del pulgar y el índice; el que ya va entrando al arma no cuenta: lo empuja el pulgar
       { const D = {}, y = new THREE.Vector3(), z = new THREE.Vector3(); let peor = 0; for (const id of ['bombeo', 'revolver', 'cerrojo']) { vestirArma(K, id); paso(q, 40); q.rec = 0.001; let m = 0;
-        paso(q, Math.round(ARMAS[id].recarga * 60) - 1, () => { const t = K.armaG.userData.cart, L = K.mano.L; if (!t || !t.visible || K.rv.mano < 0.9 || K.rv.entra > 0.4) return; K.player.updateMatrixWorld(true); y.set(0, 0, 0); for (const f of [0, 1]) y.addScaledVector(L.b[f * 3 + 2].localToWorld(z.copy(L.pos[f * 4 + 3])), 0.5); m = Math.max(m, K.armaG.localToWorld(z.copy(t.position)).distanceTo(y)); }); q.rec = 0; paso(q, 60); D[id] = cm(m); peor = Math.max(peor, m || 9); }
+        paso(q, Math.round(ARMAS[id].recarga * (id === 'cerrojo' ? 2 : 1) * 60) - 1, () => { const t = K.armaG.userData.cart, L = K.mano.L; if (!t || !t.visible || K.rv.mano < 0.9 || K.rv.entra > 0.4) return; K.player.updateMatrixWorld(true); y.set(0, 0, 0); for (const f of [0, 1]) y.addScaledVector(L.b[f * 3 + 2].localToWorld(z.copy(L.pos[f * 4 + 3])), 0.5); m = Math.max(m, K.armaG.localToWorld(z.copy(t.position)).distanceTo(y)); }); q.rec = 0; paso(q, 60); D[id] = cm(m); peor = Math.max(peor, m || 9); }
         ok('balaEntreLasYemas', peor < 0.035, D); }
       // después del tiro, otro acciona el cerrojo con la derecha sin que el arma dé un tirón, y la bomba con la izquierda
       { const y = new THREE.Vector3(), z = new THREE.Vector3(), g0 = new THREE.Vector3(); let lejos = 0, mueve = 0, corre = 0, abre = 0; vestirArma(K, 'cerrojo'); q.s.aimT = 0.3; paso(q, 60, () => { q.s.aimT = 0.3; }); K.player.updateMatrixWorld(true); K.armaG.getWorldPosition(g0); cargaTiro(K, 'cerrojo');

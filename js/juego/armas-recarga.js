@@ -109,6 +109,7 @@ function recEstado(RV,dt,id,a,r,voc,desde,K){
   RV.pal=Math.max(pal,RV.pal-RV.pal*k(14));if(RV.pal<0.004)RV.pal=0;
   if(id==="cerrojo"){ // la derecha toma la manija (der), abre, la sujeta mientras entran las balas y al final la empuja, la baja y vuelve a empuñar. Un tiro lo corta todo
     const va=!!(r&&uno),corta=!va&&desde<0.1,cerca=mio&&FPC.on; // en el cuerpo, la derecha vuelve a la empuñadura mientras entran las balas, para sostener el arma (armas-carga.js)
+    if(!cerca&&va&&(RV.abre<1||RV.der>0.3))mano=0; // y la izquierda no suelta el arma hasta que la derecha vuelve: nunca queda en el aire
     RV.der=corta?0:clamp((RV.der||0)+((cerca?va||RV.abre>0:va?RV.abre<1:RV.abre>0)?dt/0.15:-dt/0.17),0,1);
     RV.abre=corta?0:va?Math.min(1,RV.abre+(RV.der>0.85?dt/0.13:0)):Math.max(0,RV.abre-(cerca||RV.der>0.85?dt/0.3:0));
   }else{RV.der=0;RV.abre+=((r&&uno?1:0)-RV.abre)*k(16);}
