@@ -7,7 +7,7 @@
 "use strict";
 const CABEZA={d:null,pide:null,pieles:{},espera:{},foto:[0.64,0.146,0.356,0.676],globo:[22,13]};
 const CABEZA_ARCO=0.05; // centro del arco de los dientes, hacia adelante (m)
-const CABEZA_BAJA={3:0.0055,4:-0.0028,5:-0.0015}; // cuánto bajan (m) los dientes de arriba, los de abajo (suben) y la lengua, para que se vean al hablar
+const CABEZA_BAJA={3:0.0055,4:-0.0012,5:-0.0015}; // cuánto bajan (m) los dientes de arriba, los de abajo (suben) y la lengua, para que se vean al hablar
 const CABEZA_TIPO=[3,4,5,6,6,7,10,5];
 const _cabScript=n=>new Promise((ok,mal)=>{const s=document.createElement("script");s.src="modelos/trajes/"+n+".js";s.onload=()=>{s.remove();ok();};s.onerror=()=>{s.remove();mal(new Error("falta modelos/trajes/"+n+".js"));};document.head.appendChild(s);});
 function cabezaAbre(){
