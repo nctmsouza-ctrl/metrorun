@@ -10,9 +10,10 @@ import cuerpo as C
 from cubrenuca import RAIZ, orden, sueltas, tapa_guarda, tapa_lee
 
 # un punto (Blender, m) de cada pieza
-PIEZAS = {"medica": [15310], "grafitera": [14876, 15109], "ingeniero": [15672, 15825]}
+PIEZAS = {"medica": [15310], "grafitera": [14876, 15109], "ingeniero": [15672, 15825, 15895]}
 # lo mismo en las piezas de un traje (t_*.glb, sin .tapa): la caja de cada una
-CAJAS = {"t_veterinario": [([-0.132, -0.195, 1.195], [0.131, 0.084, 1.639]), ([-0.098, -0.117, 1.529], [0.098, 0.097, 1.610])]}   # capucha y copa del gorro
+CAJAS = {"t_ingeniero": [([-0.027, 0.137, 1.537], [0.027, 0.157, 1.593]), ([-0.02, 0.135, 1.544], [0.02, 0.177, 1.586])],   # foco del casco
+         "t_veterinario": [([-0.132, -0.195, 1.195], [0.131, 0.084, 1.639]), ([-0.098, -0.117, 1.529], [0.098, 0.097, 1.610])]}   # capucha y copa del gorro
 CURVA = 0.75
 NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}; TIPO = {5120: np.int8, 5121: np.uint8, 5123: np.uint16, 5125: np.uint32}
 
