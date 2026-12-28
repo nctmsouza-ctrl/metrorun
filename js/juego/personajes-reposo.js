@@ -128,7 +128,7 @@ const _rT=[0,0]; // rad que levanta cada talón al pegar
 function pieReposo(dt,s,K){
   const {hips,legL,legR}=K,L=31*V,fp=K===CUERPO&&FPC.on;
   K.rep=clamp((K.rep||0)+(K.repOk?dt/0.14:-dt/0.1),0,1);
-  if(!K.rep){if(K===CUERPO)FPC.pie[0].ok=FPC.pie[1].ok=false;return;}
+  if(!K.rep){K.repY=null;if(K===CUERPO)FPC.pie[0].ok=FPC.pie[1].ok=false;return;}
   const u=suave(K.rep),up=K.repOk&&!fp?1:u,A=ACTITUD[K.voc]||ACTITUD.veterinario,alc=L*(0.998-A.rod*0.12),ag=K.agaW||0,talon=-0.85*ag,cp=Math.cos(talon),sp=Math.sin(talon),lado=ag>0.05||!K.vivo?A.peso<0?-1:1:K.vivo.lado;
   if(fp)K.pie=null;else if(!K.pie)K.pie=[0,1].map(()=>({x:1e9,z:0,y:0,h:0,t:1,err:0})); // sale de la primera persona: derecho a su lugar
   hips.updateMatrix();_rQ.copy(hips.quaternion).invert();
@@ -144,7 +144,8 @@ function pieReposo(dt,s,K){
     _rJ.copy(l.th.position).applyQuaternion(hips.quaternion); // cadera de esa pierna, medida desde el centro
     const dx=_rP[i].x-hips.position.x-_rJ.x,dz=_rP[i].z-hips.position.z-_rJ.z;
     y=Math.min(y,_rP[i].y+Math.sqrt(Math.max(0.01,alc*alc-dx*dx-dz*dz))-_rJ.y);});
-  hips.position.y=lerp(hips.position.y,y,u); // que las dos piernas alcancen el suelo
+  if(!K.repOk&&K.repY!=null&&s.onGround)y=Math.max(y,K.repY); // si sigue corriendo no se hunde para alcanzar el pie que quedó atrás: ese talón se levanta
+  hips.position.y=lerp(hips.position.y,y,u);K.repY=K.repOk&&!fp?hips.position.y:K.repY; // que las dos piernas alcancen el suelo
   [legL,legR].forEach((l,i)=>{const q=su[i];
     _rJ.copy(_rP[i]).sub(hips.position).applyQuaternion(_rQ).sub(l.th.position);
     const {X,Z,kn}=piernaIK(_rJ.x,_rJ.y,_rJ.z,Math.min(_rJ.length(),L*0.9995),l.th.rotation.x);
