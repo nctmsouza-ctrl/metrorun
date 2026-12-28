@@ -1361,6 +1361,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
   },
 
   /* ---- Sangre de los golpes y balazos, y señal de tiro a la cabeza (js/juego/efectos-sangre.js). Solo dibujo ---- */
+  // la bala que da en un muro o en el suelo (efectos-impacto.js). tam: m del desconche según el cartucho · polvo: cuánto sale, m/s, tamaño y s · linterna: cuánto lo aclara la linterna · lascas: pedacitos que saltan · calle: cuánto más oscuro es el polvo del asfalto · tono: qué tan claro queda el desconche en un muro, en la vereda y en la calle
+  impacto: { max: 64, dura: 45, tam: { b22: 0.1, b9: 0.14, b38: 0.17, b556: 0.18, b308: 0.27, c12: 0.105 }, polvo: { n: 9, color: 0xb8b1a3, vel: [0.5, 2.6], tam: [0.05, 0.115], vida: [0.55, 1.2] }, linterna: 0.6, lascas: 7, calle: 0.62, tono: [0.88, 0.7, 0.36] },
   sangre: {
     activa: true,
     color: 0x6d0d10, oscura: 0x3a0a0c, // personas · infectados y jefes
