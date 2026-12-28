@@ -243,8 +243,8 @@ function filtrosBusca(g,u){
   return L;
 }
 function filtroRejilla(g,f,id,X,T,mas,n0){
-  const C=CONFIG.caras.rejilla,uv=REJILLA_UV[id];if(!uv)return;const pano=uv[4]; // de paño: un disco apenas abombado, sin rejilla
-  f.negro=uv.slice(0,2);f.claro=uv.slice(2,4);
+  const C=CONFIG.caras.rejilla,uv=REJILLA_UV[id];if(!uv)return;const vn=uv[4]&&VALVULA_UV[id],pano=uv[4]&&!vn; // de paño: un disco apenas abombado, sin rejilla. Con válvula, llevan rejilla sobre el negro de sus ranuras: el disco pelado se veía como una tapa blanca
+  f.negro=vn?vn.slice(2,4):uv.slice(0,2);f.claro=uv.slice(2,4);
   const {a,c,r,x,y}=f,o=f.V[0],fin=i=>i<n0?X[f.de.get(i)]:X[mas[i-n0].q],tapa=new Set();
   T.forEach((t,i)=>{if(filtroDe(f,t)&&[0,1,2].every(k=>{const [h,d]=filtroEje(f,fin(t[k]));return h>-0.0013&&d<r+0.0012;}))tapa.add(i);});
   const pun=(u,v,h,col)=>{X.push([0,1,2].map(k=>c[k]+x[k]*u+y[k]*v+a[k]*h));mas.push({a:f.V[0],b:f.V[0],c:5,q:X.length-1,uv:col});return n0+mas.length-1;},cara=(p,q,s,t)=>T.push([p,q,s,f.z,o],[p,s,t,f.z,o]),pol=(q,w)=>[Math.cos(w)*q,Math.sin(w)*q];

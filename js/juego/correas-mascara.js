@@ -14,7 +14,7 @@ function mcorBusca(g,u){
   for(const V of M.values()){
     if(V.length<70||V.length>400)continue;const a=[9,9,9],b=[-9,-9,-9];for(const i of V)for(let k=0;k<3;k++){a[k]=Math.min(a[k],P[i*3+k]);b[k]=Math.max(b[k],P[i*3+k]);}
     const an=b[0]-a[0],al=b[1]-a[1],la=b[2]-a[2];if(V.length===364&&a[1]>1.47&&al<0.032&&a[2]<-0.09&&b[2]>0.1){L.push({V,luz:true});continue;} // la cinta de la linterna de frente
-    if(V.length===258&&a[1]>1.48&&al<0.06&&a[2]<-0.07&&b[2]>0.1){L.push({V,luz:true,cintillo:true});continue;} // el de Elisa: era un aro que flotaba alrededor de la cabeza
+    if((V.length===258||V.length===364)&&a[1]>1.48&&al<0.06&&a[2]<-0.07&&b[2]>0.1){L.push({V,luz:true,cintillo:true});continue;} // el de Elisa y el de Camila: eran un aro que flotaba alrededor de la cabeza
     if(an<0.12||a[2]>-0.02||a[2]<-0.085||la<0.09)continue;
     if(a[1]>1.39&&a[1]<1.43&&al>0.09)L.push({V,alta:true});else if(a[1]>1.33&&b[1]<1.43&&al<0.06)L.push({V,alta:false});
     else if(a[1]>1.42&&al<0.055&&an>0.17&&b[2]>0.08)L.push({V,lente:true}); // el elástico de las antiparras
@@ -68,7 +68,7 @@ function mcorLuz(g,u,V,z,S,de,go,X,T,mas,n0,o,cintillo){
     C.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const lado=L=>{const B=[];for(const p of L){while(B.length>1){const [a,b]=B.slice(-2);if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0)break;B.pop();}B.push(p);}B.pop();return B;},G=[...lado(C),...lado(C.slice().reverse())];
     // siempre desde el medio de la frente, para que los dos cantos calcen
     const R=Array.from({length:N},(_,i)=>{const t=i/N*6.28319,x=Math.sin(t),y=-Math.cos(t);let r=0;for(let k=0;k<G.length;k++){const p=G[k],q=G[(k+1)%G.length],dx=q[0]-p[0],dy=q[1]-p[1],d=x*dy-y*dx;if(Math.abs(d)<1e-9)continue;const e=(p[0]*dy-p[1]*dx)/d,f=(p[0]*y-p[1]*x)/d;if(e>0&&f>=-1e-6&&f<=1+1e-6)r=Math.max(r,e);}return [x*r,y*r];});
-    return R.map((p,i)=>{const a=R[(i+N-1)%N],b=R[(i+1)%N],x=b[1]-a[1],y=a[0]-b[0],r=Math.hypot(x,y)||1,n=[x/r,y/r],q=e=>[p[0]+n[0]*e,c[0]+ey*(p[1]+n[1]*e)+ez*h,c[1]+ez*(p[1]+n[1]*e)-ey*h];const s=cintillo?lerp(0.0035,0.0135,_ctxS(-0.1,-0.055,q(0)[2])):MCOR.sale;return [q(s),q(s-MCOR.grueso)];});};
+    return R.map((p,i)=>{const a=R[(i+N-1)%N],b=R[(i+1)%N],x=b[1]-a[1],y=a[0]-b[0],r=Math.hypot(x,y)||1,n=[x/r,y/r],q=e=>[p[0]+n[0]*e,c[0]+ey*(p[1]+n[1]*e)+ez*h,c[1]+ez*(p[1]+n[1]*e)-ey*h];const s=cintillo?lerp(0.0035,0.0125,_ctxS(-0.1,-0.055,q(0)[2])):MCOR.sale;return [q(s),q(s-MCOR.grueso)];});};
   const A=canto(-an),B=canto(an);
   // la linterna quedaba unos centímetros delante de la cinta: se corre hasta apoyarse en ella
   if(!cintillo){const R=_trajePartes(g),M=new Map(),zf=(A[0][0][2]+B[0][0][2])/2;for(const i of new Set(I)){if(i>=u.desde||Math.abs(P[i*3+1]-a[0])>0.06)continue;const k=R(i);(M.get(k)||M.set(k,[]).get(k)).push(i);}
