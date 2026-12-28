@@ -7,11 +7,13 @@ function miraMuro(s,dt){if(s.wallTouch&&!s.onGround&&!enRed)s.face+=giroCorto(Ma
 // mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (suena y respeta la 1.ª persona)
 function animarCuerpo(s,K,dt,inp,pos,propio){
   cargaAnda(K,dt);
-  const G=reaVa(s,K,dt,pos);if(!G)return cuerpoAnima(s,K,dt,inp,pos,propio);
+  const rueda=caeApuntando(s,K);if(rueda)s.flipT=0; // solo mientras se dibuja (personajes-desliza.js)
+  const G=reaVa(s,K,dt,pos);if(!G){cuerpoAnima(s,K,dt,inp,pos,propio);if(rueda)s.flipT=enRed?rueda:rueda-dt;return;}
   const f=s.face,vx=s.vx,vz=s.vz; // camino al que va a levantar: se le presta el lugar, la rapidez y el giro (personajes-caido.js)
   s.pface=K.reF??f;s.face=K.reF=G.face;s.vx=G.vx;s.vz=G.vz;
   cuerpoAnima(s,K,dt,inp,{x:pos.x+G.x,y:pos.y,z:pos.z+G.z},propio);
   s.face=s.pface=f;s.vx=vx;s.vz=vz;if(!G.on)K.reF=undefined;
+  if(rueda)s.flipT=enRed?rueda:rueda-dt; // sin red, la voltereta se descuenta al dibujar
 }
 function cuerpoAnima(s,K,dt,inp,pos,propio){
   const hv=Math.hypot(s.vx,s.vz),player=K.player;K.animT+=dt;inerciaQuita(K);
