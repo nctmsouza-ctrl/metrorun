@@ -131,7 +131,7 @@ const GOLPE=(function(){
     const junto=lim<0&&e.pes.k==="apretados"?tres(g,V.nom[i],lx,lz,F,seco):1; // de los tres, se dobla el que recibió y a los otros los arrastra
     g.c[3]+=lz*F*0.55*junto;g.c[4]-=lx*F*0.55*junto;
     if(lim<0||!bala||/^th/.test(V.nom[i])){const f=bala?F:F/S.fierro*S.frente.fierro*(S.frente.pesado[e.pes.k]??1);frente(e,m,g,K,P,V.nom[i],bala||Math.abs(lx)<0.25?lado:Math.sign(lx),lim<0?f:f*S.frente[/^th/.test(V.nom[i])?"muslo":"brazo"],lim>=0);} // con un fierro se va para donde cruzó el golpe
-    if(GOLMOT.tiene(m))GOLMOT.da(e,m,g,lx,lz,F,bala?null:GOLPE.arma);
+    if(GOLMOT.tiene(m))GOLMOT.da(e,m,g,lx,lz,F,bala?null:GOLPE.arma,lado);
     if(!bala&&!e.grande&&e.pes.acc==="anda"){g.vu=S.vuelve.dura;g.pisa=S.vuelve.pisa;}
     else if(bala&&seco&&!e.grande&&e.pes.acc==="anda")g.vu=S.vuelve.bala; // tras un escopetazo también se endereza con esfuerzo: a los 0,4 s ya estaba de pie como si nada
     if(bala&&e.pes.acc==="anda")g.baja=S.chica.baja; // la pata que iba en el aire baja al tiro: a medio paso, el balazo lo dejaba flotando
@@ -207,7 +207,7 @@ const GOLPE=(function(){
   const tarda=(g,b,r,n,k)=>{const G=g.len||(g.len={}),v=G[b]||(G[b]=[0,0,0]),q=1-Math.exp(-k);for(let j=0;j<n;j++)v[j]+=(r[j]-v[j])*q;return v;};
   // lo llama pesAnima después de la postura y antes de poner las extremidades
   function pose(e,m,h,P,dt){
-    const g=m.gol;if(!g)return;dt=Math.min(dt,1/30);if(g.mo)GOLMOT.paso(e.pes.k,m,g,dt);const len=S.lento[e.pes.k],Z=S.panzon[e.pes.k],at=x=>Z?x*(x>0?Z.atras:Z.vuelve):x;
+    const g=m.gol;if(!g)return;dt=Math.min(dt,1/30);if(g.mo||g.ti)GOLMOT.paso(e.pes.k,m,g,dt);const len=S.lento[e.pes.k],Z=S.panzon[e.pes.k],at=x=>Z?x*(x>0?Z.atras:Z.vuelve):x;
     for(let i=g.tarde.length-1;i>=0;i--){const d=g.tarde[i];if((d.t-=dt)>0)continue;const r=g.s[d.b]||(g.s[d.b]=[0,0,0,0,0,0]);for(let j=0;j<3;j++)r[j+3]+=d.v[j];g.tarde.splice(i,1);}
     if(g.bl>0)g.bl-=dt;if(g.pisa>0)g.pisa-=dt;if(g.baja>0)g.baja-=dt;if(g.vu>0&&(g.vu-=dt)>0&&e.pes.acc!=="anda")g.vu=0;if(g.du)encoge(e,m,g,h,P,dt);if(g.coj)renguea(e,m,g,h,P,dt);if(g.qu)secuela(e,m,g,h,P,dt);if(m.cara)cara(m,h,dt);
     for(const b in g.s){const r=g.s[b];for(let j=0;j<3;j++){const l=g.vu>0,q=l&&r[j]*r[j+3]<=0;paso(r,j,q?S.vuelve.k:g.bl>0||l?95:190,q?S.vuelve.c:g.bl>0||l?12:15,dt,g.bl>0||l?S.fuerte:0.6);} // con un fierro se va rápido y se endereza con esfuerzo; si se pone a atacar, vuelve al tiro

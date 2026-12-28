@@ -38,7 +38,7 @@ class CorCuerpo{
   empuja(t){const R=this.R;R.iy.v-=(t.y||0);R.ip.v+=(t.pit||0);R.ir.v+=(t.lado||0);}
   mueve(dt,m){
     if(!(dt>0))return;this.t+=dt;const O=this.o,R=this.R,t=this.t,r=k=>R[k].a(O[k],dt),r0=(k)=>R[k].a(0,dt);
-    const pit=r("pit")+r0("ip"),sube=r("sube")+r0("iy"),ade=r("ade"),lado=r("lado"),rol=r("rol")+r0("ir"),tu=r("tuerce"),cue=r("cue"),cab=r("cab"),lad=r("ladea"),aro=[R.ax.a(O.aro[0],dt),R.az.a(O.aro[1],dt)],baja=r("baja");
+    const G=this.tiro,GP=Math.PI/180,pit=r("pit")+r0("ip")-(G?G.pit*GP:0),sube=r("sube")+r0("iy")-(G?G.agacha/40:0),ade=r("ade")-(G?G.lar/40:0),lado=r("lado")+(G?G.lado/40:0),rol=r("rol")+r0("ir")+(G?G.rol*GP:0),tu=r("tuerce")+(G?G.tuerce*GP:0),cue=r("cue")+(G?G.cuello*GP:0),cab=r("cab"),lad=r("ladea")+(G?G.cabR*GP:0),aro=[R.ax.a(O.aro[0],dt),R.az.a(O.aro[1],dt)],baja=r("baja");
     this.rumbo=this.ru+O.vu;const wr=giroCorto(this.rumbo-(this.ruA??this.rumbo))/dt;this.ruA=this.rumbo;
     const y0=this.suelo(this.x,this.z),fl=0.075+0.035*Math.sin(t*1.25)+sube,co=Math.cos(this.rumbo),si=Math.sin(this.rumbo),al=(x,y,z,o)=>o.set(x*co+z*si,y,-x*si+z*co);
     const ra=this.H[0],yaw=ra.Q.setFromAxisAngle(EY,this.rumbo);al(lado+0.02*Math.sin(t*0.9),y0,-ade,ra.P);ra.P.x+=this.x;ra.P.z+=this.z;
