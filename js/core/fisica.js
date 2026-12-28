@@ -27,7 +27,7 @@ const INP_NADA={ix:0,iz:0};
 // j: jugador de la lista players[] (por defecto el de este PC). Solo usa su estado, su cámara y su vista.
 function physics(dt,inp,j=players[0]){
   const s=j.st,cam=j.cam,FP=j.fp;s.wallTouch=false;
-  if(s.agT>0){s.agT-=dt;if(inp.jumpPressed||inp.slidePressed)s.zafa=true;s.aferra=!!inp.sprintHeld;s.vx=s.vz=s.dashT=s.flipT=0;s.sliding=s.onGround=false;
+  if(s.agT>0){s.agT-=dt;if(inp.jumpPressed||inp.slidePressed)s.zafa=true;s.aferra=!!inp.sprintHeld;s.monX=inp.ix>0.4?1:inp.ix<-0.4?-1:0;s.vx=s.vz=s.dashT=s.flipT=0;s.sliding=s.onGround=false;
     if(s.agT>0.13){const p=Math.min(s.y,groundYAt(s.x,s.z,s.y)),v=Math.min(0,s.vy)-P.gravity*dt;s.y=Math.max(p,s.y+v*dt);s.vy=s.y>p?v:0;}else s.vy=0; // nadie lo sostiene (pesBota): cae al suelo en vez de quedar colgado en el aire
     return;} // en el puño del Ariete: lo mueve él (jefe-ariete-ataques.js)
   if(inp.reset)respawn(j);

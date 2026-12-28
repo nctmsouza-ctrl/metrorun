@@ -281,7 +281,7 @@ def exogrua():
 
 
 def detalle(sd):
-    b = lado(sd); x = sd * (e.SX + 0.006); hazard((x - 0.07, 0.106, 1.215 + sd * 0.016), (x + 0.07, 0.106, 1.215 - sd * 0.016), 6, 0.024, "sh" + b, 0.008)
+    b = lado(sd); x = sd * (e.SX + 0.006); hazard((x - 0.07, 0.094, 1.183 + sd * 0.016), (x + 0.07, 0.094, 1.183 - sd * 0.016), 6, 0.024, "sh" + b, 0.008)
     cy2(0.03, 0.05, (sd * (e.SX + 0.0), -0.115, 1.235), GRIS, "sh" + b, rot=(R90, 0, 0), bev=0.006); cy2(0.012, 0.06, (sd * (e.SX + 0.0), -0.115, 1.235), CROMO, "sh" + b, rot=(R90, 0, 0), metal=1)   # actuador del hombro, por detrás
 
 

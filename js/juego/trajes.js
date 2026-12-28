@@ -37,7 +37,7 @@ const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
 async function cuerpoArma(g,voc){
   const u=g.userData;u.arma=true;
   try{for(const f of [()=>cabezaPone(g,voc),()=>{const M=u.extras.cuerpo,P=_trajeEnsancha(g,M),C=CONFIG.contextura[voc];if(C)u.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));u.cuerpo=M;}},
-    caraPone,cabezaCierra,cabezaFosas,cabezaAros,cabezaPanuelo,peloPone,gorroFino,cejasNacen,nacimientoPelos,melenaBorde,patillaPelos,flequilloPelos,nucaPelos,sienesPelos,pestanasNacen,orejasFinas,()=>g.computeBoundingSphere(),cabezaParte,()=>matPiel(g)]){await turno_();const r=f(g,voc);if(r?.next)while(!r.next().done)await turno_();}}
+    caraPone,cabezaCierra,cabezaFosas,cabezaAros,cabezaPanuelo,peloPone,gorroFino,cejasNacen,nacimientoPelos,melenaBorde,patillaPelos,flequilloPelos,nucaPelos,sienesPelos,pestanasNacen,orejasFinas,linternaRedonda,()=>g.computeBoundingSphere(),cabezaParte,()=>matPiel(g)]){await turno_();const r=f(g,voc);if(r?.next)while(!r.next().done)await turno_();}}
   finally{u.arma=false;u.lodG=null; // quien nació mientras tanto dejó guardadas las versiones de lejos y las partes de vidrio a medio hacer
     if(g.groups.length){const c=u.extras.cristal??Infinity,n=g.index.count;g.clearGroups();g.addGroup(0,Math.min(c,n),0);if(c<n)g.addGroup(c,n-c,1);}}
   return g;
@@ -63,7 +63,7 @@ function _trajeEnsancha(g,M){
   const H=g.userData.huesos,si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array,P=g.attributes.position.array,o=new Float32Array(P.length),SX=8.2*V,LX=PR.LX;
   const F=H.map(h=>{const d=/^d([LR])/.exec(h),n=d?"wr"+d[1]:h,k=n.slice(0,2);if(M.t[n])return {t:M.t[n]};if(!M.m[k]||!/[LR]$/.test(n))return null;
     const s=n.endsWith("L")?-1:1,br=k==="sh"||k==="el"||k==="wr";return {e:M.m[k],b:s*(br?SX:LX),d:s*(br?M.sh:M.lg),mano:k==="el"||k==="wr",pie:k==="an"||k==="to"};});
-  const ss=x=>{const t=clamp((x-0.655)/0.06,0,1);return t*t*(3-2*t);};
+  const [y0,yl]=g.userData.extras&&g.userData.extras.puno?[0.742,0.035]:[0.655,0.06],ss=x=>{const t=clamp((x-y0)/yl,0,1);return t*t*(3-2*t);}; // el puño tejido ciñe el guante, que no crece con el traje
   for(let i=0;i<P.length/3;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];let X=0,Y=0,Z=0,T=0;
     for(let k=0;k<4;k++){const w=sw[i*4+k];if(!w)continue;const f=F[si[i*4+k]];T+=w;
       if(!f){X+=x*w;Y+=y*w;Z+=z*w;}else if(f.t){X+=x*f.t[0]*w;Y+=y*w;Z+=z*f.t[1]*w;}
