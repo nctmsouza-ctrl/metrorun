@@ -58,9 +58,11 @@ function contexturaSisa(g,o,j){
 }
 // el cuello de un niño: la cabeza va agrandada y arrastraba la nuca, que salía más ancha que la quijada. o: puntos ya con su contextura · P: los de antes · r: medio ancho
 function contexturaCuello(g,o,P,r){
-  const c=g.userData.cabeza?.desde;if(c==null)return;const {eje,hondo,deja}=CONFIG.contexturaSisa.cuello;
+  const c=g.userData.cabeza?.desde;if(c==null)return;const {eje,hondo,deja,sube,base}=CONFIG.contexturaSisa.cuello,H=g.userData.huesos,nk=H.indexOf("neck"),si=g.attributes.skinIndex,sw=g.attributes.skinWeight;
+  for(let i=0;i<c;i++)for(let k=0;k<4;k++)if(si.getComponent(i,k)===nk)o[i*3+1]+=sube*V*sw.getComponent(i,k); // el cuello se acorta bajando su hueso (vecinosVista.cuello): el de la ropa se queda donde estaba
   for(let i=c,n=o.length/3;i<n;i++){
-    const e=i*3,y=P[e+1],w=_ctxS(1.225,1.265,y)*(1-_ctxS(1.362,1.392,y));if(w<=0)continue;
+    const e=i*3,y=P[e+1],b=1-_ctxS(1.215,1.255,y);if(b>0){const q=Math.hypot(o[e],o[e+2]-eje);if(q>base){const k=lerp(1,base/q,b);o[e]*=k;o[e+2]=eje+(o[e+2]-eje)*k;}o[e+1]-=0.03*b;} // la base, adentro de la ropa
+    const w=_ctxS(1.225,1.265,y)*(1-_ctxS(1.362,1.392,y));if(w<=0)continue;
     const x=o[e],z=o[e+2]-eje,q=Math.hypot(x/r,z/(r*hondo));if(q<=1)continue;const k=lerp(1,(1+(q-1)*deja)/q,w);o[e]=x*k;o[e+2]=eje+z*k;
   }
 }
