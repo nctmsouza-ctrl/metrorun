@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 192 KB, 1666 líneas
+## js/config.js — 193 KB, 1669 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -155,7 +155,7 @@ _la linterna es el foco con cvCanal 1 (minijuegos-vista.js): a 2 m de un muro no
 _rt: donde queda; de: la escena recién dibujada, con su profundidad_
 `reflejoPasa:22`
 
-## js/core/haces.js — 10 KB, 86 líneas
+## js/core/haces.js — 10 KB, 87 líneas
 _¿llega el sol a este punto? La sombra fina manda en su recuadro y, al borde, la toma la de la ciudad; más allá_
 `AIRE:9` `SUBE_GLSL:48` `AIRE_L:55` `airePuntos:56` `AIRE_V:57` `airePrepara:61`
 
@@ -883,9 +883,9 @@ _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le rest
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
 
-## js/juego/personajes-armas.js — 14 KB, 151 líneas
+## js/juego/personajes-armas.js — 14 KB, 152 líneas
 _empuñadura inclinada y guardamonte, comunes a casi todas_
-`ARMAS3D:6` `delTaller:36` `INFO:46` `AG_DEF:67` `AG_TIPO:74` `agarre:76` `GEO:83` `MATG:85` `geo:86` `malla:94` `PIEL:101` `IZQ:102` `MFP:105` `manosGLB:106` `manos:114` `vestirArma:143`
+`ARMAS3D:6` `delTaller:37` `INFO:47` `AG_DEF:68` `AG_TIPO:75` `agarre:77` `GEO:84` `MATG:86` `geo:87` `malla:95` `PIEL:102` `IZQ:103` `MFP:106` `manosGLB:107` `manos:115` `vestirArma:144`
 
 ## js/juego/personajes-armas2.js — 6 KB, 71 líneas
 _lanzables: se toman del cuerpo y asoman del puño_
@@ -935,17 +935,17 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 81 KB, 516 líneas
+## js/juego/cortes.js — 83 KB, 530 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `gorroFino:335` `corteGorro:425` `COLETA:456` `coletaViste:457` `CORTE_FLECO:462` `cortePone:463`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `lentesVidrio:335` `lentesMat:343` `gorroFino:349` `corteGorro:439` `COLETA:470` `coletaViste:471` `CORTE_FLECO:476` `cortePone:477`
 
 ## js/juego/correas-mascara.js — 13 KB, 88 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
 `MCOR:5` `mcorBusca:7` `mcorArma:23` `mcorLuz:58` `mcorEtiqueta:79`
 
-## js/juego/cejas.js — 14 KB, 124 líneas
+## js/juego/cejas.js — 15 KB, 125 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
-`cejasNacen:5` `peloSuma:40` `nacimientoPelos:47` `peloLleno:70` `flequilloPelos:76` `sienesPelos:97`
+`cejasNacen:5` `peloSuma:40` `nacimientoPelos:47` `peloLleno:71` `flequilloPelos:77` `sienesPelos:98`
 
 ## js/juego/pestanas.js — 5 KB, 39 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
@@ -1172,7 +1172,7 @@ _¿este golpe va a dos manos? Devuelve su ficha o null_
 _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: la cabeza, más lenta · y: cuánto se_
 `GOLC:6` `GOL_W:9` `golpeTambalea:11` `golpeCuerpo:16` `golpeAnda:23` `golpePie:43` `golpePone:48`
 
-## js/juego/armas-piezas.js — 10 KB, 108 líneas
+## js/juego/armas-piezas.js — 10 KB, 113 líneas
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:48` `_giraX:49` `cerrojoEn:52` `cerrojoYa:57` `VAINA_TARDA:58` `piezasMueve:62` `updPiezas:83` `conBombeo:92` `cargaVista:94` `manoCerrojo:100`
 
@@ -1368,9 +1368,9 @@ _[piso, criatura, e, n, 1 si sale solo de noche] en ejes reales (e = este, n = n
 _margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda_
 `HUM_SOLO:15` `humW:16` `HUM_ZOMBI:18` `HN_C:23` `navDe:24` `navCeldaLibre:30` `navConstruir:35` `navComp:44` `navZona:52` `navCerca:61` `navLinea:72` `NAV_V:78` `NAV_MAX:79` `navRuta:80` `HUM_FORM:115` `humComunidad:116` `humRonda:135` `humAparece:151` `humanosNoche:164` `humGrupos:194` `humSt:206` `humMira:211` `humContacto:227` `humDispara:239` `humVoz:271` `humCubre:278` `humIr:303` `humMirarA:322` `humanoPiensa:325` `humanoModeloDatos:451` `humanoPrepara:452` `humanoGolpe:461` `humanoApunta:474`
 
-## js/juego/noche.js — 9 KB, 142 líneas
+## js/juego/noche.js — 9 KB, 143 líneas
 _un lugar libre en la calle, entre r0 y r1 m de (x,z) y a más de "lejos" de los jugadores; null si no hay_
-`NOC:6` `NOC_SOLO:7` `vaciaFoco:16` `reponeFocos:17` `nocheRecoge:20` `nocheTira:37` `nocheCaja:47` `nocheSitio:56` `nocheSaca:67` `NOC_EV:75` `nocheAvisa:102` `nocheEvento:103` `nocheCierra:113` `nochePaso:119`
+`NOC:6` `NOC_SOLO:7` `vaciaFoco:17` `reponeFocos:18` `nocheRecoge:21` `nocheTira:38` `nocheCaja:48` `nocheSitio:57` `nocheSaca:68` `NOC_EV:76` `nocheAvisa:103` `nocheEvento:104` `nocheCierra:114` `nochePaso:120`
 
 ## js/juego/sueltas.js — 2 KB, 34 líneas
 _¿se vería aparecer ahí? De noche, más allá de SUE_.noVe metros no se distingue_
@@ -1597,9 +1597,9 @@ _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:261` `puSuena:273` `puertaCerca:330`
 
-## js/juego/mapa.js — 16 KB, 227 líneas
+## js/juego/mapa.js — 16 KB, 228 líneas
 _colores de los dos mapas: los mismos de css/estilo.css_
-`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `mapaMeta:36` `mapaOtra:37` `mapaCriaturas:40` `mapaTu:45` `mapaPm:46` `drawMM:55` `MAPA_CALLES:101` `mapaSigue:105` `MAPA_TRAZOS:110` `mapaNombres:112` `bmScale:125` `bmX:126` `drawBigMap:127` `toggleBigMap:185`
+`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `mapaMeta:36` `mapaOtra:37` `mapaCriaturas:40` `mapaTu:45` `mapaPm:46` `drawMM:55` `MAPA_CALLES:102` `mapaSigue:106` `MAPA_TRAZOS:111` `mapaNombres:113` `bmScale:126` `bmX:127` `drawBigMap:128` `toggleBigMap:186`
 
 ## js/juego/hud.js — 17 KB, 308 líneas
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._

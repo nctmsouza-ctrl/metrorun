@@ -505,9 +505,9 @@ const PRUEBAS = {
       l.src = s0; l.l.intensity = i0; const c = camera.position, u = Math.atan2(BALIZA.position.x - c.x, BALIZA.position.z - c.z) - Math.atan2(BALIZA_XZ.x - c.x, BALIZA_XZ.z - c.z);
       return { ventana: a, apunta: Math.abs(Math.sin(u)) < 0.01 };
     }));
-    Object.assign(r, await p.evaluate(() => ({ luna: 0.72 * (1 + CONFIG.cielo.luz.lunaExtra), bruma: CONFIG.mundo.densidadNiebla })));
+    Object.assign(r, await p.evaluate(() => ({ luna: 0.72 * (1 + CONFIG.cielo.luz.lunaExtra), bruma: CONFIG.mundo.densidadNiebla + CONFIG.cielo.luz.brumaNoche })));
     await p.close();
-    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - r.luna) < 0.02 && r[1].niebla === r.bruma && r[13].niebla < r[1].niebla && r[19.5].sol < r[13].sol && r.ventana.noche > 0.9 && r.ventana.dia < 0.05 && r.ventana.foco_noche > r.ventana.foco_dia && r.apunta;
+    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - r.luna) < 0.02 && Math.abs(r[1].niebla - r.bruma) < 0.0002 && r[13].niebla < r[1].niebla && r[19.5].sol < r[13].sol && r.ventana.noche > 0.9 && r.ventana.dia < 0.05 && r.ventana.foco_noche > r.ventana.foco_dia && r.apunta;
     return { ok, r, errores: errs };
   },
   // dirección del WebSocket: cifrada y sin puerto por https (túnel de Cloudflare), y con el puerto de npm start para una IP a secas
