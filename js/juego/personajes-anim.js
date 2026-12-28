@@ -113,17 +113,10 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.chRX=0.1;TJ.hdRX=0.35;TJ.shLX=TJ.shRX=2.55;TJ.elL=TJ.elR=0.35;TJ.shLZ=-0.3;TJ.shRZ=0.3;
     TJ.thLX=0.7;TJ.knL=1.2;TJ.anL=0.6;TJ.thRX=1.0;TJ.knR=1.4;TJ.anR=0.7;TJ.hair=-0.1;
   }else if(air&&s.jt>=2){
-    const rise=1-suave((11.5-s.vy)/23*1.35-0.17),fall=1-rise,sd=s.jside,jt=s.jt;
+    const rise=1-suave((11.5-s.vy)/23*1.35-0.17),fall=1-rise,jt=s.jt;
     const setLeg=(isL,th,kn,an,z)=>{if(isL){TJ.thLX=th;TJ.knL=kn;TJ.anL=an;TJ.thLZ=z;}else{TJ.thRX=th;TJ.knR=kn;TJ.anR=an;TJ.thRZ=z;}};
-    if(jt===2||jt===3){ // diagonal / lateral
-      const w3=jt===3?1:0.55,ls=sd>0?false:true; // ls: la pierna guía es la izquierda (se mueve a la izquierda)
-      setLeg(ls,(0.5+0.4*w3)*rise+0.35*fall,0.9*rise+0.5*fall,-0.2,sd*0.6*w3);
-      setLeg(!ls,(0.1+0.1*w3)*rise,1.5*rise+0.6*fall,-0.3,sd*0.15*w3);
-      TJ.shLX=TJ.shRX=0.5;TJ.elL=TJ.elR=0.6;
-      TJ.shLZ=-0.3+sd*0.9*w3*(sd>0?0.6:1.2);TJ.shRZ=0.3+sd*0.9*w3*(sd>0?1.2:0.6);
-      TJ.spRZ=-sd*0.28*w3;TJ.chRZ=-sd*0.14*w3;TJ.hipsRZ=-sd*0.1*w3;TJ.hdRZ=sd*0.3*w3;
-      TJ.chRY=sd*(jt===2?0.45:0.15);TJ.hipsRY=-sd*(jt===2?0.25:0.08);TJ.spRX=-0.08;TJ.chRX=-0.1;TJ.hdRX=0.1;TJ.hair=-0.3;
-    }else{ // atrás
+    if(jt===2||jt===3)saltaLado(s,hv,K,TJ); // personajes-quiebre.js
+    else{ // atrás
       setLeg(true,0.9*rise+0.4*fall,1.5*rise+0.8*fall,-0.2,-0.05);setLeg(false,0.9*rise+0.3*fall,1.5*rise+0.8*fall,-0.2,0.05);
       TJ.shLX=TJ.shRX=1.7*rise+0.7*fall;
       TJ.elL=TJ.elR=0.5;

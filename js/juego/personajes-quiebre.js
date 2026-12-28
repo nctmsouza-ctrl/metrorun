@@ -3,7 +3,7 @@
    Solo dibujo: no cambia velocidad ni red. Los números, en CONFIG.quiebre. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const QUI_=CONFIG.quiebre;
-const quiNuevo=K=>K.qb||(K.qb={on:false,t:0,u:0,dura:0.3,la:0,ad:0,w:0,c:0,k:0,sg:1,pl:0,cool:0,duro:0,dura2:0.26,falta:0,der:0,vis:0,cara:0,lado:1,off:0,tras:0});
+const quiNuevo=K=>K.qb||(K.qb={on:false,t:0,u:0,dura:0.3,la:0,ad:0,w:0,c:0,k:0,sg:1,pl:0,cool:0,duro:0,dura2:0.26,falta:0,der:0,vis:0,cara:0,lado:1,off:0,tras:0,carga:0,sal:false});
 function quiebreAnda(s,hv,dt,K){
   const q=quiNuevo(K),dash=s.dashT>0&&!(s.viT>0.3)&&s.onGround&&!s.sliding&&!(s.flipT>0)&&!s.inmovil; // la carga de hombro (viT) tiene su propio gesto
   if(dash){
@@ -35,7 +35,7 @@ function quiebreDobla(s,K,TJ){
 }
 // el ladeo entero tiene un tope suave: se sumaban cuatro y el cuerpo quedaba acostado
 function quiebreTope(s,K,TJ){const q=K.qb;if(!q||q.c<0.01)return;const T=QUI_.dobla.tope,z=T*Math.tanh(TJ.hipsRZ/T);TJ.hipsRZ=lerp(TJ.hipsRZ,z,Math.min(1,q.c*1.5));}
-function quiebreAlto(K,y){const q=K.qb;if(q?.tras>0)y-=QUI_.media.carga*suave(q.tras/QUI_.media.asienta); // sale agachado de la media vuelta, y se levanta corriendo
+function quiebreAlto(K,y){const q=K.qb;if(q?.tras>0)y-=q.carga*suave(q.tras/QUI_.media.asienta); // sale agachado de la media vuelta, y se levanta corriendo
   return q&&q.c>0.01?lerp(y,Math.max(y,H0-QUI_.dobla.hondo-QUI_.dobla.frena*q.duro*q.k),Math.min(1,q.c*2)):y;} // cuánto puede bajar la cadera, a lo más
 // el quiebre: empuja con la pierna de atrás, va por el aire a ras de suelo, y recibe con la de adelante
 const _quC=(u,L)=>{let i=0;while(i<L.length-2&&u>L[i+1][0])i++;const [a,x]=L[i],[b,y]=L[i+1];return lerp(x,y,suave(clamp((u-a)/(b-a),0,1)));};
@@ -56,11 +56,17 @@ function quiebreSuelo(s,K){
 // q.der: s derrapando · vis: hacia dónde se ve el cuerpo · cara: hacia dónde miraba al empezar · lado: 1 gira a la izquierda
 function quiebreGira(s,hv,dt,K){
   const q=quiNuevo(K),M=QUI_.media,der=s.skidT>0&&s.onGround&&!s.sliding&&!s.inmovil;
+  if(K===CUERPO&&FPC.on){q.off=q.der=q.tras=0;q.sal=false;return 0;}
+  if(!s.onGround&&(s.jt===2||s.jt===3)&&!(s.flipT>0)&&s.trepa==null&&!s.sliding&&!s.inmovil&&!s.wallTouch&&hv>2){ // saltando de lado: antes de caer ya se va dando vuelta hacia donde va a seguir corriendo
+    const L=QUI_.lado;if(s.aimT>0){q.off*=Math.exp(-12*dt);q.sal=false;return q.off;}
+    const d=giroCorto(Math.atan2(-s.vx,-s.vz)-s.face)*L.gira*suave(clamp((saltaU(s)-L.desde)/(1-L.desde),0,1)),m=M.rapido*dt;q.off+=clamp(d-q.off,-m,m);q.vis=s.face+q.off;q.sal=true;return q.off;
+  }
+  if(q.sal){q.sal=false;if(s.onGround&&!s.sliding){q.tras=0.2;q.cara=s.face;q.lado=q.off<0?-1:1;q.carga=0;}}
   if(der){
     if(!q.der){q.cara=q.vis=s.face+q.off;q.lado=giroCorto(s.skidDir-s.face)>=0?1:-1;if(Math.abs(giroCorto(s.skidDir-s.face))>3)q.lado=vuelta(s.phase-PASO0)<Math.PI?1:-1;} // justo para atrás: gira sobre el pie que tiene en el suelo
     q.der+=dt;q.vis=q.cara+q.lado*M.gira*suave(clamp(q.der/M.dura,0,1));q.off=giroCorto(q.vis-s.face);
   }else{
-    if(q.der){q.der=0;q.tras=M.asienta;s.phase=PASO0+(q.lado>0?Math.PI:0)+M.sale;s.pasoN=Math.floor((s.phase-PASO0)/Math.PI);} // la pierna que frenó queda atrás y es la que empuja
+    if(q.der){q.der=0;q.tras=M.asienta;q.carga=M.carga;s.phase=PASO0+(q.lado>0?Math.PI:0)+M.sale;s.pasoN=Math.floor((s.phase-PASO0)/Math.PI);} // la pierna que frenó queda atrás y es la que empuja
     if(q.off){if(!s.onGround||s.sliding||s.inmovil||s.flipT>0||s.dashT>0)q.off=0;
       else{q.tras=Math.max(0,q.tras-dt);const va=Math.atan2(-s.vx,-s.vz);let d=giroCorto((q.tras>0?hv>0.3&&Math.abs(giroCorto(va-q.cara))>1.5?va:q.cara+q.lado*Math.PI:s.face)-q.vis);if(q.tras>0&&d*q.lado<-2)d+=q.lado*Math.PI*2;const m=M.rapido*dt; // detenido un instante, s.face todavía mira hacia atrás
         q.vis+=clamp(d,-m,m);q.off=Math.abs(d)<=m&&!q.tras?0:giroCorto(q.vis-s.face);}}
@@ -76,4 +82,14 @@ function quiebreDerrapa(s,K,TJ){
   TJ.hipsRX=L*c*0.6;TJ.hipsRZ=L*e;TJ.spRZ=L*e*0.8;TJ.chRZ=L*e*0.4;TJ.spRX=L*c*0.4-0.14*h;TJ.chRX=L*c*0.3-0.16*h;TJ.hdRX=-0.1*h;
   TJ.chRY=q.lado*M.mira*u;TJ.hdRY=q.lado*M.mira*1.4*u;TJ.hipsRY=0;
   TJ.shLX=0.5;TJ.shRX=0.6;TJ.shLZ=-1.05;TJ.shRZ=1.05;TJ.elL=TJ.elR=0.5;TJ.hair=0.5*c;TJ.hairZ=-0.5*e;
+}
+// saltar de lado o en diagonal: empuja la pierna de afuera, recoge las dos, y la que va adelante se estira para recibir. Los momentos, en CONFIG.quiebre.lado.pose
+const saltaU=s=>clamp((ACC_.salto.v-s.vy)/(2*ACC_.salto.v),0,1.4);
+function saltaLado(s,hv,K,TJ){
+  const L=QUI_.lado,sd=s.jside>=0?1:-1,k=s.jt===3?1:L.diagonal,g=sd>0?"R":"L",e=sd>0?"L":"R",u=saltaU(s),off=K.qb?.off||0,c=Math.cos(off),n=Math.abs(Math.sin(off)),v=i=>_aireEn(L.pose,u,i);
+  airePose(s,hv,K,TJ,sd<0);const m=(a,b)=>{TJ[a]=lerp(TJ[a]||0,b,k);};
+  const pone=(l,i)=>{const z=v(i+3);m("th"+l+"X",v(i)+z*n*0.8);m("kn"+l,v(i+1));m("an"+l,v(i+2));m("th"+l+"Z",sd*z*c+(l==="R"?0.05:-0.05));}; // z: hacia donde salta. Lo que ya giró el cuerpo pasa de costado a adelante
+  pone(g,1);pone(e,5);
+  const l=v(9);m("hipsRZ",-sd*l*c);m("spRZ",-sd*l*0.42*c);m("chRZ",-sd*l*0.42*c);m("spRX",v(10)*0.45);m("chRX",v(10)*0.55);m("hdRX",-v(10)*0.6);
+  m("chRY",sd*0.22);m("hdRY",sd*0.3);m("hipsRY",-sd*0.1);m("shLX",0.5);m("shRX",0.5);m("elL",0.7);m("elR",0.7);m("shLZ",sd>0?-0.9:-1.3);m("shRZ",sd>0?1.3:0.9);TJ.hair=-0.3;
 }
