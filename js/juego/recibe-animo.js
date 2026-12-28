@@ -25,7 +25,7 @@ function recibeVecino(g,trae=[]){
   RCA.vec={id,en:"recibe",k:grave?1:0,t:E.dura,dice:recibeVecinoFrase(id,g,trae),gesto:RCB_.animo.espera.gesto[recibeVecinoCaso(id,g,trae)]};const o=VECV.o[id];if(o)o.fase="nada"; // ya estaba ahí cuando se abrió la compuerta
 }
 // lo primero que calce: a quién quiere y está grave, que se mejoró, la comida que traes, lo que falta y trae el dato de Rubén, o que volviste
-const recibeVecinoCaso=(id,g,trae)=>{const q=ciclo.alijo.dat?.q;return g.que==="grave"?"grave":g.que==="mejor"&&g.id===id?"mejor":trae.some(([c])=>c==="conservas")?"trajo":q==="conservas"||g.que==="poca"?"comida":q==="scrap"?"aire":"vuelve";};
+const recibeVecinoCaso=(id,g,trae=[])=>{const q=ciclo.alijo.dat?.q;return g.que==="grave"?"grave":g.que==="mejor"&&g.id===id?"mejor":trae.some(([c])=>c==="conservas")?"trajo":q==="conservas"||g.que==="poca"?"comida":q==="scrap"?"aire":"vuelve";};
 function recibeVecinoFrase(id,g,trae){
   const D=RCB_.animo.espera.dice[id],k=recibeVecinoCaso(id,g,trae);if(!D)return"";
   return(D[k]||"").replace("%",g.id?VEC_.gente[g.id].nombre.split(" ")[0]:"");
@@ -42,7 +42,8 @@ function recibeMiraVecino(V,s){
 }
 function updVecinoEspera(dt){
   const w=RCA.vec;if(!w)return;const o=VECV.o[w.id],E=RCB_.animo;
-  w.t-=dt;if(w.habla>0)w.habla-=dt;if(ciclo.fuera||w.t<0||VECV.v?.g[w.id].muere){if(o)o.K.sonrie=0;RCA.vec=null;return;}
+  w.t-=dt;if(w.habla>0)w.habla-=dt;else if(w.dice&&TRIUNFO.hidden&&SALIDA.hidden&&E.espera.dura-w.t>VOL_.cierre.dato)recibeVecinoDice(); // sin cierre en pantalla, habla igual
+  if(ciclo.fuera||w.t<0||VECV.v?.g[w.id].muere){if(o)o.K.sonrie=0;RCA.vec=null;return;}
   if(o)o.K.sonrie=w.k?-E.cara:E.espera.sonrie;
 }
 // de pie y contento: al verte levanta la mano y la mueve; después la baja

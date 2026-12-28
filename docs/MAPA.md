@@ -978,9 +978,9 @@ _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
 `CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:132` `peloPartes:140` `peloAlisa:150` `peloHebras:162` `peloMat:169` `bigoteNace:178` `bigotePega:200` `peloArma:205` `trenzaVieja:212` `peloViste:267`
 
-## js/juego/cabeza.js — 38 KB, 267 líneas
+## js/juego/cabeza.js — 38 KB, 268 líneas
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
-`CABEZA:8` `CABEZA_ARCO:9` `CABEZA_BAJA:10` `CABEZA_TIPO:11` `cabezaAbre:13` `CABEZA_PIEL:19` `cabezaPide:20` `cabezaPiel:27` `cabezaRasgos:30` `cabezaForma:35` `cabezaJunta:49` `cabezaAros:61` `cabezaPanuelo:69` `cabezaRef:145` `CABEZA_PLIEGUE:147` `cabezaCierra:148` `cabezaRaices:159` `cabezaDe:166` `CAB_V:167` `cabezaParte:236` `cabezaMat:242` `cabezaViste:264`
+`CABEZA:8` `CABEZA_ARCO:9` `CABEZA_BAJA:10` `CABEZA_TIPO:11` `cabezaAbre:13` `CABEZA_PIEL:19` `cabezaPide:20` `cabezaPiel:27` `cabezaRasgos:30` `cabezaForma:35` `cabezaJunta:49` `cabezaAros:61` `cabezaPanuelo:69` `cabezaRef:145` `CABEZA_PLIEGUE:147` `cabezaCierra:148` `cabezaRaices:159` `cabezaDe:166` `CAB_V:167` `cabezaParte:237` `cabezaMat:243` `cabezaViste:265`
 
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
@@ -993,9 +993,9 @@ _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
 `MCOR:5` `mcorBusca:7` `mcorArma:24` `mcorLuz:64` `mcorEtiqueta:90`
 
-## js/juego/cejas.js — 24 KB, 193 líneas
+## js/juego/cejas.js — 25 KB, 203 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
-`cejasNacen:5` `peloSuma:41` `nacimientoPelos:48` `patillaPelos:72` `peloLleno:136` `flequilloPelos:142` `sienesPelos:166`
+`cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:146` `flequilloPelos:152` `sienesPelos:176`
 
 ## js/juego/pestanas.js — 5 KB, 40 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
@@ -1995,9 +1995,9 @@ _el tablero: chapa esmaltada con la línea y sus estaciones, saltada en los bord
 _lo que llega del servidor_
 `ENCV:5` `encHace:8` `encRed:13` `encEntregaA:16` `encLineas:18` `encInstalar:22` `encMalla:40` `encMonta:41` `encClava:56` `encDibuja:61` `ENC_DICE:83` `ENC_AVISO:90` `encSuceso:102` `encMapa:118` `updEnc:133`
 
-## js/juego/salida.js — 19 KB, 179 líneas
+## js/juego/salida.js — 19 KB, 184 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
-`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `genteHoras:62` `genteDice:67` `genteSemana:83` `genteFila:87` `salidaCierra:93` `salTrae:104` `salMod:110` `salSirve:114` `salidaMuestra:128` `salToma:160` `salidaCuenta:166` `updSalida:170`
+`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `genteHoras:62` `genteDice:67` `genteSemana:83` `genteFila:87` `salidaCierra:93` `salidaCorta:103` `salTrae:109` `salMod:115` `salSirve:119` `salidaMuestra:133` `salToma:165` `salidaCuenta:171` `updSalida:175`
 
 ## js/juego/racha-vista.js — 22 KB, 201 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
@@ -2055,9 +2055,9 @@ _cajón de tablas con dos asas de cuerda, la base en el origen_
 _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 `TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `updMesa:29`
 
-## js/juego/recibe-animo.js — 6 KB, 60 líneas
+## js/juego/recibe-animo.js — 6 KB, 61 líneas
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
-`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `updVecinoEspera:43` `recibeSaludo:49` `recibeGesto:55`
+`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `updVecinoEspera:43` `recibeSaludo:50` `recibeGesto:56`
 
 ## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_

@@ -96,8 +96,13 @@ function salidaCierra(s){
   if(cuenta)rachaPone(Math.min(rachaTope(A),r+1),1);
   if(bono){if(enRed)misionPide("ciclo","bono",bono);else addXP(bono);} // en red lo suma el servidor y contesta "guarda": si lo sumara solo este navegador, el nivel de acá y el de allá se separan y al subir la vida se llena de mentira
   metaRevisa();
-  if(!cuenta){toast("DE VUELTA EN PM-01","#83ffd7");return;}
+  if(!cuenta){toast("DE VUELTA EN PM-01","#83ffd7");salidaCorta();return;}
   const d={lvl:salNivel(s.xp),seg:s.t,xp,bono,kg,r:prog.sal.r,sube:prog.sal.r>r,bajas:prog.kills-(s.k??prog.kills),pend:(A.pend||[]).length-(s.p??0),trae:salTrae(s.stock)};salidaMuestra(d);recibeLlega(d);
+}
+// una salida demasiado corta no tiene cierre; pero si alguien murió o está grave salen a buscarte igual, una vez por noticia
+function salidaCorta(){
+  const g=genteAhora();if(!["luto","grave"].includes(g?.que)||SAL.aviso===g.que+g.id)return;
+  SAL.luto=genteLuto();recibeLlega({lvl:prog.lvl,r:prog.sal.r,trae:[]});
 }
 const salVale=id=>CONFIG.inventario.valor[id]?.vale||(CONFIG.inventario.rareza[id]||0)*20,salOrden=(a,b)=>salVale(b[0])-salVale(a[0]); // [id, cuántos], lo mejor primero
 // lo mejor de lo que se trae y no se llevaba al salir; primero la comida, que es de todos

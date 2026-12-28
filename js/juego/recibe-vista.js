@@ -87,7 +87,7 @@ function recibeFrase(o,d){
 }
 // d: lo mismo que muestra el cierre (salidaCierra). Se turnan los que ya viven en la base
 function recibeLlega(d){
-  d.gente=genteAhora();const luto=d.gente?.que==="luto"||d.gente?.que==="grave";
+  d.gente=genteAhora();SAL.aviso=d.gente?.que?d.gente.que+d.gente.id:"";const luto=d.gente?.que==="luto"||d.gente?.que==="grave";
   const L=Object.keys(RCB_.quienes).filter(recibePuede);for(const o in RECV)delete RECV[o];recibeLuz("",null,null);
   const n=prog.sal.n%(L.length||1),bien=d.gente?.que==="mejor",sube=(prog.lvl>d.lvl||bien)&&!luto;SAL.bien=bien;recibeVecino(d.gente,d.trae);
   [...L.slice(n),...L.slice(0,n)].slice(0,sube?2:1).forEach((o,k)=>{const [x,z]=k?RCB_.sitio2:RCB_.sitio,G=k||!luto?null:recibeLleva(o,d.gente.id,x,z); // si se subió de nivel o alguien se mejoró, vienen los dos; habla uno solo
