@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 222 KB, 1789 líneas
+## js/config.js — 223 KB, 1791 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -1054,9 +1054,9 @@ _las piezas que cuelgan se corren con el hueso del que nacen: a cada hueso nuevo
 _¿con ese sexo ("f", "m" o nada: el de siempre) toca el otro cuerpo?_
 `TRAJE_OTRO:6` `TONO_GLSL:18` `matTono:25` `trajePinta:40` `TRAJE_ALTO:46` `trajeAlto:47` `trajeMira:53` `tonoTira:56` `tonoElige:67`
 
-## js/juego/trajes-fisica.js — 17 KB, 179 líneas
+## js/juego/trajes-fisica.js — 19 KB, 198 líneas
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
-`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `PIERNAS:48` `_trajePano:49` `_trajeEn:57` `trajeViento:60` `_trajeCulata:65` `trajeFisica:72` `_trajeAire:91` `_trajeUne:108` `_trajeCubre:113` `_trajeAquieta:125` `_trajeAta:131` `_trajeDobla:149` `_trajeLargo:157` `_trajeGira:158` `trajeOnda:166` `TRAJE_ONDA_GLSL:173`
+`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeBultoDe:47` `BULTO_AIRE:52` `_trajeBulto:53` `PIERNAS:67` `_trajePano:68` `_trajeEn:76` `trajeViento:79` `_trajeCulata:84` `trajeFisica:91` `_trajeAire:110` `_trajeUne:127` `_trajeCubre:132` `_trajeAquieta:144` `_trajeAta:150` `_trajeDobla:168` `_trajeLargo:176` `_trajeGira:177` `trajeOnda:185` `TRAJE_ONDA_GLSL:192`
 
 ## js/juego/personajes.js — 4 KB, 45 líneas
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
