@@ -283,6 +283,13 @@ function gomaLabio(g,X,T,mas,n0,fin,go,z,[N,gr]){
   for(const p of L){const r=Math.hypot(p[0],p[1]-cy),d=Math.floor((Math.atan2(p[0],p[1]-cy)/6.2832+1)*N)%N;if(!B[d]||r>B[d][0])B[d]=[r,p[2]];}
   if(B.filter(b=>!b).length>N/4)return;for(let d=0;d<N;d++)if(!B[d])for(let e=1;e<N;e++){const b=B[(d+e)%N];if(b){B[d]=[...b];break;}}
   let H=B;for(let q=0;q<5;q++)H=H.map((b,d)=>b.map((x,k)=>(H[(d+N-1)%N][k]+2*x+H[(d+1)%N][k])/4));
+  // se apoya en la piel: hundido en la mejilla quedaba cortado a medio camino, en puntas
+  const u=g.userData.cabeza;if(u){const D=CABEZA.d,I=g.index.array,W=0.002,M=new Map(),k=(x,y)=>Math.round(x/W)*1000+Math.round(y/W);
+    for(let t=0;t<I.length;t+=3){const q=[I[t],I[t+1],I[t+2]];if(q.some(i=>i<u.desde||i>=u.desde+D.nv||D.tipo[i-u.desde]||P[i*3+2]>-0.02||Math.abs(P[i*3])>0.09||P[i*3+1]<y0-0.02||P[i*3+1]>y1+0.02))continue;
+      const [a,b,c]=q.map(i=>[P[i*3],P[i*3+1],P[i*3+2]]),n=Math.ceil(Math.max(Math.hypot(a[0]-b[0],a[1]-b[1]),Math.hypot(b[0]-c[0],b[1]-c[1]),Math.hypot(c[0]-a[0],c[1]-a[1]))/W*1.5)||1;
+      for(let e=0;e<=n;e++)for(let f=0;f<=n-e;f++){const o=n-e-f,z=(a[2]*o+b[2]*e+c[2]*f)/n,h=k((a[0]*o+b[0]*e+c[0]*f)/n,(a[1]*o+b[1]*e+c[1]*f)/n);if(!(M.get(h)<z))M.set(h,z);}}
+    const falta=()=>H.map(([r,w],d)=>{const a=(d+0.5)/N*6.2832;let z=0;for(const e of [r-gr*1.2,r,r+gr*0.5]){const h=M.get(k(Math.sin(a)*e,cy+Math.cos(a)*e));if(h<z)z=h;}return z?Math.max(0,Math.min(0.012,w-z+gr*0.15)):0;});
+    let F=falta();const F0=F;for(let q=0;q<4;q++)F=F.map((f,d)=>Math.max(F0[d],(F[(d+N-1)%N]+2*f+F[(d+1)%N])/4));H=H.map(([r,w],d)=>[r,w-F[d]]);}
   const A=H.map(([r,w],d)=>{const a=(d+0.5)/N*6.2832;return Array.from({length:S},(_,k)=>{const o=k/S*6.2832,e=r-gr*0.35+Math.cos(o)*gr;X.push([Math.sin(a)*e,cy+Math.cos(a)*e,w+Math.sin(o)*gr*1.25]);mas.push({a:v,b:v,c:3,q:X.length-1,uv:[U.getX(v)+(d%9)*1e-4,U.getY(v)+k*1e-4]});return n0+mas.length-1;});});
   for(let d=0;d<N;d++)for(let k=0;k<S;k++){const a=A[d],b=A[(d+1)%N],j=(k+1)%S;T.push([a[k],b[j],b[k],z,v],[a[k],a[j],b[j],z,v]);}
 }
