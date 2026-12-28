@@ -191,6 +191,11 @@ const GOLPE=(function(){
       else{const a="LCR".indexOf(l)<"LCR".indexOf(de[0])?1:-1,r=0.7+0.6*Math.random();g.tarde.push({t:0.02+0.05*Math.random(),b:"ab"+l,v:[lz*f*O*r,a*f*O*0.7,-a*f*O*r]},{t:0.07+0.06*Math.random(),b:"ca"+l,v:[-lz*f*O*r,a*f*O*1.5,a*f*O*0.8]});}}
     return T.junto;
   }
+  // cada mitad de los Apretados, al soltarse del que murió: el tirón la echa hacia afuera, la cabeza le llega tarde y se hunde un poco. Antes una reaccionaba al tiro y la otra seguía parada como si nada
+  function desgarra(m,l){
+    const q=l<0?"L":"R",T=S.tres.desgarra,g=m.gol||(m.gol={s:{},L:{},c:[0,0,0,0,0,0],tarde:[],ac:0,t:0,sig:0}),r=g.s["ab"+q]||(g.s["ab"+q]=[0,0,0,0,0,0]);
+    r[2]-=l*T*0.03;r[3]+=T*0.35;r[4]+=l*T*0.5;r[5]-=l*T;g.c[4]-=l*T*0.2;g.c[5]-=T*0.3;g.bl=0.5;g.tarde.push({t:0.07,b:"ca"+q,v:[-T*0.6,0,l*T*1.4]});
+  }
   const paso=(r,j,k,c,dt,tope)=>{r[j+3]+=(-k*r[j]-c*r[j+3])*dt;r[j]=clamp(r[j]+r[j+3]*dt,-tope,tope);};
   // al que pesa mucho el golpe le entra igual, pero su cuerpo se demora en irse y en volver
   const tarda=(g,b,r,n,k)=>{const G=g.len||(g.len={}),v=G[b]||(G[b]=[0,0,0]),q=1-Math.exp(-k);for(let j=0;j<n;j++)v[j]+=(r[j]-v[j])*q;return v;};
@@ -350,5 +355,5 @@ const GOLPE=(function(){
         const k=clamp(b.t/0.8,0,1)*clamp((b.p.distanceTo(camera.position)-0.5)/1.2,0,1);mP.setMatrixAt(i,k>0?_M.compose(b.p,b.q,_p.copy(b.s).multiplyScalar(k)):_0);}
       mP.instanceMatrix.needsUpdate=true;}
   }
-  return {da,rebota,empuja,vence,flaquea,repone,endereza,pose,mano,coja,traspie,muere,arranca,mocho,mochoCaido,upd,trozos,pedazos,_:{PZ,CORTE,RES,suelta,corteDe}};
+  return {da,desgarra,rebota,empuja,vence,flaquea,repone,endereza,pose,mano,coja,traspie,muere,arranca,mocho,mochoCaido,upd,trozos,pedazos,_:{PZ,CORTE,RES,suelta,corteDe}};
 })();
