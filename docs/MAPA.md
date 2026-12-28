@@ -1207,9 +1207,9 @@ _llamarada: dos planos cruzados a lo largo del cañón_
 _borde picado y claro, hoyo oscuro_
 `IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:40`
 
-## js/juego/efectos-sangre.js — 16 KB, 115 líneas
+## js/juego/efectos-sangre.js — 17 KB, 122 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
-`SANGRE:7` `TXR:16` `charcoDibujo:29` `piso:57` `mancha:58` `muro:62` `salpica:67` `rompe:82` `chorrea:90` `gotea:94` `charco:96` `tiro:99` `marca:102` `upd:103`
+`SANGRE:7` `TXR:16` `liquido:29` `charcoDibujo:37` `gotasDibujo:45` `piso:64` `mancha:65` `muro:69` `salpica:74` `rompe:89` `chorrea:97` `gotea:101` `charco:103` `tiro:106` `marca:109` `upd:110`
 
 ## js/juego/charcos.js — 4 KB, 43 líneas
 _gotas que saltan de (x,y,z) empujadas por (vx,vz). k: 0,3 paso lento, 1 carrera, 2 caída o jefe_
