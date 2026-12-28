@@ -20,6 +20,8 @@ Z0, CY = 0.893, -0.012
 RUEDO_RODILLA = 0.565   # altura mínima del ruedo por delante en los niveles con rodilleras
 
 
+from formas import cinta_inclinada, r_ropa
+
 def _h(i, j, k):
     x = math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return x - math.floor(x)
 
@@ -232,6 +234,15 @@ def latas_cinto(xs, cols, z=0.842, r=0.026):
         y = frente(x, z, 0.04, 0.1) + r + 0.012; lata((x, y, z), c, "hips", r); cy2(r + 0.004, 0.02, (x, y, z + 0.012), "#26211d", "hips", bev=0.002, mat="cuero"); box((x, y - r * 0.6, z + 0.045), (0.022, r, 0.04), "#26211d", "hips", bev=0.002, mat="cuero")
 
 
+def cruzada(a, b, w, col, mat="cuero", hebilla=False):
+    """bandolera que da la vuelta entera al torso (antes era una tabla al frente, cortada en la cintura). `piso` deja fuera el cinturón: si la correa lo mide, queda abierta en la cadera. Devuelve los puntos de adelante, para lo que cuelga de ella"""
+    a, b = Vector(a), Vector(b); d = (b - a).normalized(); cinta_inclinada(tuple((a + b) / 2), (-d.z, 0, d.x), w, col, mat=mat, n=56, sep=0.005, rmax=0.45, sin=("pack", "kit"), piso=0.935, regla=r_ropa(("pack", "kit")))
+    Q = [a.lerp(b, i / 8) for i in range(9)]; Q = [Vector((p.x, frente(p.x, p.z, 0.02, 0.02) + 0.006, p.z)) for p in Q]
+    for _ in range(3): Q = [Q[0]] + [Vector((Q[i].x, max(Q[i].y, (Q[i - 1].y + Q[i].y + Q[i + 1].y) / 3), Q[i].z)) for i in range(1, 8)] + [Q[-1]]
+    if hebilla: m = Q[5]; box((m.x, m.y + 0.011, m.z), (w * 1.25, 0.007, 0.03), "#9a9ea2", "chest", rot=(0, math.atan2(d.x, d.z), 0), bev=0.002, mat="cromo")
+    return Q
+
+
 def marcadores(Q, cols, bn="chest", t0=0.28, dt=0.085):
     """plumones en las trabillas de la correa"""
     for i, c in enumerate(cols):
@@ -247,12 +258,12 @@ def grafitera(n, G=None):
     if n == 1:   # Rayadora: liviana. Dos latas amarradas al tanque, plumones en la bandolera, trapo al cinto
         for sd, c in ((1, A), (-1, T_)): lata((sd * 0.126, TY + 0.012, 1.0), c, "pack")
         tor(0.158, 0.0055, (0, TY + 0.012, 1.012), "#1f2124", "pack", esc=(1, 0.66, 2.2), mat="nailon")
-        Q = correa((0.135, 0, 1.275), (-0.165, 0, 0.93), 0.036, "#26282c", "chest", mat="nailon", hebilla=True); marcadores(Q, [A, T_, AMA]); trapo(Fd)
+        Q = cruzada((0.135, 0, 1.275), (-0.122, 0, 0.975), 0.036, "#26282c", "nailon", True); marcadores(Q, [A, T_, AMA]); trapo(Fd)
     if n == 2:   # Brigadista: una hombrera, antebrazo, rodilleras, latas al cinto, bandolera con bolsillo
         P = lambda sd: dict(a="#33363d", b=DK, v=A if sd > 0 else T_, mat="espuma", matb="polimero", mv="plastico", em="gota"); t = R_.cabeza_arbol(); R_.conjunto(P, 2, "hombro codo brazo pierna bota", s=1.02); R_.diadema("#1b1c1f", ancho=0.034)
         for sd in LADOS_: R_.orejera(sd, 0.036, "#1b1c1f", A if sd > 0 else T_, t, sale=0.004)
         latas_cinto([-0.095, -0.03, 0.035], C5)
-        Q = correa((0.135, 0, 1.275), (-0.165, 0, 0.93), 0.042, "#26282c", "chest", mat="nailon", hebilla=False); marcadores(Q, [A, T_, AMA, CREMA], t0=0.2, dt=0.075)
+        Q = cruzada((0.135, 0, 1.275), (-0.122, 0, 0.975), 0.042, "#26282c", "nailon"); marcadores(Q, [A, T_, AMA, CREMA], t0=0.2, dt=0.075)
         p = Q[6]; box((p.x, p.y + 0.02, p.z), (0.075, 0.035, 0.09), "#2a2b2e", "chest", rot=(0, rad(-38), 0), bev=0.008, panel=True); trapo(Fd)
     if n == 3:   # Muralista: acero recuperado, rodillo y balde
         P = lambda sd: dict(a=STEEL if sd > 0 else A, b=A if sd > 0 else STEEL, v="#1b1c1f", mat="chapa" if sd > 0 else "pintura", matb="pintura" if sd > 0 else "chapa", mv="goma", em="gota"); t = R_.cabeza_arbol(); R_.conjunto(P, 3, "hombro codo brazo pierna bota", s=1.14)
@@ -281,7 +292,7 @@ def grafitera(n, G=None):
             for zz in (0.99, 1.2): box((sd * 0.118, y + 0.02, zz), (0.07, 0.03, 0.026), "#1f2124", "pack", bev=0.004, mat="nailon")
         x, y, r = eje("elR", 0.88, 0.02)
         hose([(0.172, TY + 0.03, 1.35), (0.25, -0.2, 1.40), (0.35, -0.11, 1.2), (x + 0.09, -0.02, 0.98), (x + r + 0.012, 0.0, 0.87)], 0.008, RUB, "pack", fin="elR", tope=3.0); box((x + r + 0.012, 0, 0.86), (0.022, 0.03, 0.03), "#b9bcc0", "elR", bev=0.004, mat="cromo")
-        Q = correa((-0.14, 0, 1.25), (0.15, 0, 0.92), 0.06, "#3a2a1c", "chest", hebilla=False)
+        Q = cruzada((-0.14, 0, 1.25), (0.118, 0, 0.995), 0.06, "#3a2a1c")
         for i, c in enumerate(C5):
             t = (i + 0.9) / 5.9 * 8; k = min(7, int(t)); p = Q[k].lerp(Q[k + 1], t - k); d = (Q[k + 1] - Q[k]).normalized(); a = math.atan2(d.x, d.z) + R90
             lata((p.x, p.y + 0.024, p.z), c, "chest", r=0.02, h=0.07, rot=(0, a, 0)); cy2(0.0235, 0.012, (p.x, p.y + 0.024, p.z), "#2a211b", "chest", rot=(0, a, 0), bev=0, mat="cuero")

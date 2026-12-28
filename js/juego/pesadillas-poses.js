@@ -177,7 +177,7 @@ function pesNuevo(m,K,P,e){
 }
 // la mitad de los Apretados anda más al centro que cuando eran tres; el cuerpo y los pies parten ahí mismo, sin arrastrarse ni ladearse
 const MITAD_X=0.32;
-function pesMitad(a,m){if(!a.x[0])return;m.oc[0]=m.pieX=a.x[0]===1?MITAD_X:-MITAD_X;for(const f of m.pies){f.ya=false;f.tr=null;}if(m.gol)m.gol.paso=null;}
+function pesMitad(a,m){if(!a.x[0])return;m.oc[0]=m.pieX=a.x[0]===1?MITAD_X:-MITAD_X;for(const f of m.pies){f.ya=false;f.tr=null;}if(m.gol)m.gol.paso=null;if(a.acc==="recupera"&&a.t<0.3)GOLPE.desgarra(m,a.x[0]===1?-1:1);}
 function pesAnima(e,dt){
   const m=e.zm,a=e.pes;if(enRed)a.t+=dt;
   if(a.k==="polillas"){polAnima(e,dt);return;}
@@ -214,7 +214,7 @@ function pesAnima(e,dt){
       const p=ori[pa];_paT.set(J[0]-p[0],J[1]-p[1],J[2]-p[2]).applyQuaternion(_paQ).add(_paP);_paT.z+=Math.sin(m.fase*6.283+(i%2)*Math.PI)*0.22*k;
     }else{
       const co=GOLPE.coja(m,i);pesPie(e,m,P,f,J,fa,fr,dt,alguno,co,GOLPE.traspie(m,i,dt));if(f.s>=0)alguno=true;
-      _paT.copy(f.w).applyMatrix4(_paI);const al=f.s>=0?Math.sin(Math.min(1,f.s)*Math.PI):0;_paT.y+=J[1]+al*P.sube*(0.5+0.5*k)*(1-co*CONFIG.golpes.cojea.arrastra);pit=f.s>=0&&f.s<1?-0.5*Math.sin(f.s*6.283)*k:0;
+      _paT.copy(f.w).applyMatrix4(_paI);const al=f.s>=0?Math.sin(Math.min(1,f.s)*Math.PI):0;_paT.y+=J[1]-clamp(pesSuela(V,b3).y,0,0.08)+al*P.sube*(0.5+0.5*k)*(1-co*CONFIG.golpes.cojea.arrastra);pit=f.s>=0&&f.s<1?-0.5*Math.sin(f.s*6.283)*k:0;
       if(m.libc>0.01){const w=m.trepc>0.4||a.acc==="sube"?Math.sin(m.fase*6.283+t*9+i*2.4)*0.16:0;_paT.lerp(_paN.set(J[0]+m.oc[0],J[1]+m.oc[1]+w,J[2]+m.oc[2]),m.libc);}
     }
     for(let j=0;j<4;j++){const w=mt?mt[j]:j?mc[j]:0;mc[j]=mc[0]<0.02&&j&&mt?mt[j]:mc[j]+(w-mc[j])*c;}
@@ -249,7 +249,7 @@ function pesPie(e,m,P,f,J,fa,fr,dt,alguno,co=0,tr=null){ // co: cuánto cojea de
   if(f.s<0){
     const er=Math.hypot(f.w.x-_paN.x,f.w.z-_paN.z),u=((m.fase+fa)%1+1)%1;f.w.y=_paN.y;
     if(er>1.6*P.zanc){f.w.copy(_paW);return;}
-    if(abre||baja&&er>0.3&&!alguno||!pisa&&(an?u>ap&&u<ap+0.3||er>P.zanc*0.75||m.gol&&m.gol.du&&er>P.zanc*0.3&&!alguno:er>0.13*P.zanc&&!alguno)){f.s=0;f.ab=abre;f.de.copy(f.w);}
+    if(abre&&!(baja&&alguno)||baja&&er>0.3&&!alguno||!pisa&&(an?u>ap&&u<ap+0.3||er>P.zanc*0.75||m.gol&&m.gol.du&&er>P.zanc*0.3&&!alguno:er>0.13*P.zanc&&!alguno)){f.s=0;f.ab=abre;f.de.copy(f.w);}
   }
   if(f.s>=0){f.s+=dt/Math.max(0.05,pisa||baja?Math.min(du,0.09):f.ab?Math.min(du,0.16):du);const s=Math.min(1,f.s),q=s*s*(3-2*s);f.w.lerpVectors(f.de,_paW,q);if(f.s>=1){f.s=-1;charcoPie(f.w.x,f.w.y,f.w.z,m.vx,m.vz,0.4+P.peso*0.5);if(P.peso&&pesSeVe(e.x,e.z,18)<22)pesOye(e,"pisada",P.peso*0.5);}}
 }

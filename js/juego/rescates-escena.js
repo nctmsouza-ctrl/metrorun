@@ -134,7 +134,7 @@ function resePose(q,s,K){
   const rod=q.f===F_.espera||q.f===F_.ola||q.f===F_.adios&&(tr!=="deja"||q.t2<12)||q.f===F_.sigue&&h.e===E.queda&&tr==="carga"||suelo;
   if(!rod){K.rea=null;K.gesto=null;return;}
   const F=s.face,fx=-Math.sin(F),fz=-Math.cos(F),g=F+Math.PI/2,pie=q.f===F_.ola?0.46:0,c=CAI_.lado+(suelo?0:0.24); // en la oleada está a la altura de la canilla
-  K.rea={p:suelo?{x:h.x+Math.sin(g)*1.05,z:h.z+Math.cos(g)*1.05}:{x:s.x+fx*c+Math.sin(g)*(1.05+pie),z:s.z+fz*c+Math.cos(g)*(1.05+pie)},face:g};
+  K.rea={p:suelo?{x:h.x+Math.sin(g)*CAI_.pecho,z:h.z+Math.cos(g)*CAI_.pecho}:{x:s.x+fx*c+Math.sin(g)*(CAI_.pecho+pie),z:s.z+fz*c+Math.cos(g)*(CAI_.pecho+pie)},face:g};
   // el tronco; las manos las pone reseManos. Mira lo que hace, a los que la cuidan mientras amarra, y a la sala cuando pregunta
   const tira=reseTira(q),deja=q.f===F_.adios&&tr==="deja",tapa=deja?suave(clamp((q.t2-RESE_SUBE+0.6)/0.8,0,1)):0,pide=q.f===F_.adios&&!tr||q.f===F_.sigue&&h.e===E.queda?1:0;
   const ojea=q.f===F_.ola&&!tira?suave(clamp((Math.sin(t*0.6)-0.75)/0.15,0,1)):0,b=0.02*Math.sin(t*1.6),baja=q.f===F_.ola?1:0;

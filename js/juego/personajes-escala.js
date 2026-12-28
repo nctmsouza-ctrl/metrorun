@@ -160,7 +160,7 @@ function reanimaFP(ver,dt){
   const G=CONFIG.primera.reanima,O=camera.position,C=reaPecho(_efV[3]),g=Math.atan2(O.x-C.x,O.z-C.z),d=giroCorto(g-cam.yaw);
   if(E.rea&&E.reU<1){const k=1-Math.exp(-G.vuelve*dt);cam.yaw+=d*k;cam.pitch+=(G.baja-cam.pitch)*k;}
   const w=E.reW*(1-suave(clamp((Math.abs(d)-0.35)/0.35,0,1)));if(w<0.02)return;
-  const fx=-Math.sin(g),fz=-Math.cos(g),rx=Math.cos(g),rz=-Math.sin(g),e=TIR_.hunde*tirRitmo()*(E.reP??1),x=C.x-O.x,y=C.y-O.y-e*G.hunde-(1-w)*0.3,z=C.z-O.z;
+  const fx=-Math.sin(g),fz=-Math.cos(g),rx=Math.cos(g),rz=-Math.sin(g),e=ACC_.reanima.hunde[0]*tirRitmo()*(E.reP??1),x=C.x-O.x,y=C.y-O.y-e*G.hunde-(1-w)*0.3,z=C.z-O.z;
   K.player.visible=true;
   for(const l of [-1,1]){
     const c=tirCuello(g,E.reaU.face,l)*(E.reP??1),W=_efV[0].set(x-fx*(l>0?0.105:0.07)+rx*l*0.02-Math.sin(E.reaU.face)*c,y+0.045+G.sobre+(l>0?0.03:0)-c*G.cuello,z-fz*(l>0?0.105:0.07)+rz*l*0.02-Math.cos(E.reaU.face)*c),S=_efV[1].set(rx*l*G.hombro[0]-fx*G.hombro[2],G.hombro[1],rz*l*G.hombro[0]-fz*G.hombro[2]);
@@ -191,7 +191,7 @@ function alzaAnda(s,hv,dt,K){
   K.caeU=1-A.u;K.caeW=1-suave(A.u);
 }
 function alzaPose(s,hv,K){
-  const T=ALZ_.pose,u=K.para.u,TJ=K.TJ;let i=0;while(i<T.length-2&&u>T[i+1][0])i++;const A=T[i],B=T[i+1],k=suave((u-A[0])/(B[0]-A[0])),w=(1-suave((u-0.76)/0.24))*(1-0.7*suave((hv-1.5)/3));
+  const T=K.para.ayu?ALZ_.ayuda.pose:ALZ_.pose,u=K.para.u,TJ=K.TJ;let i=0;while(i<T.length-2&&u>T[i+1][0])i++;const A=T[i],B=T[i+1],k=suave((u-A[0])/(B[0]-A[0])),w=(1-suave((u-0.76)/0.24))*(1-0.7*suave((hv-1.5)/3));
   K.paso.on=false;if(K.sigPaso)K.sigPaso.on=false;
   _alC.forEach((n,j)=>{const v=lerp(A[j+1],B[j+1],k);if(n==="tr"){TJ.hipsRX=lerp(TJ.hipsRX,0.3*v,w);TJ.spRX=lerp(TJ.spRX,0.35*v,w);TJ.chRX=lerp(TJ.chRX,0.35*v,w);}else TJ[n]=lerp(TJ[n],v,w);});
 }
@@ -276,11 +276,11 @@ function alzaPaso(K,A,u){
 function alzaPone(s,K,dt){
   const A=K.para;if(!A||K===CUERPO&&FPC.on)return;
   const u=A.u,sale=1-suave((u-0.8)/0.2),yaw=K.player.rotation.y,atras=A.atras??(A.atras=_esV[1].set(0,0,-1).applyQuaternion(A.S.h).y>0); // de espaldas
-  cuerpoDesde(K,A.S,atras?suave((u-0.04)/ALZ_.espalda.vuelve):suave(u/ALZ_.vuelve),suave(u/ALZ_.junta));K.player.updateMatrixWorld(true);if(atras)alzaPiernas(K,suave((u-0.14)/0.2));alzaFrena(K,A,dt);
+  cuerpoDesde(K,A.S,atras?suave((u-0.04)/ALZ_.espalda.vuelve):suave(u/ALZ_.vuelve),suave(u/ALZ_.junta));K.player.updateMatrixWorld(true);if(A.ayu)levPone(s,K,A);else if(atras)alzaPiernas(K,suave((u-0.14)/0.2));alzaFrena(K,A,dt);
   // el pie de adelante queda plano: si no, se para en la punta de los pies mientras la cadera sigue echada
-  {const L=K.legR,w=suave((u-0.08)/0.2)*sale;L.an.quaternion.slerp(L.kn.getWorldQuaternion(_esQ[1]).invert().multiply(_esQ[2].setFromAxisAngle(TIR_Y,yaw)),w);L.an.updateMatrixWorld(true);}
-  {const f=(K.player.position.y-cuerpoBajo(K))/(K.alto||1);K.hips.position.y+=f*(f>0?suave(u/0.05):suave(u/0.1))*sale;} // enterrado no queda ni un momento; de lo que flota baja de a poco
-  alzaPaso(K,A,u);
+  if(!A.ayu){const L=K.legR,w=suave((u-0.08)/0.2)*sale;L.an.quaternion.slerp(L.kn.getWorldQuaternion(_esQ[1]).invert().multiply(_esQ[2].setFromAxisAngle(TIR_Y,yaw)),w);L.an.updateMatrixWorld(true);}
+  if(!A.ayu){const f=(K.player.position.y-cuerpoBajo(K))/(K.alto||1);K.hips.position.y+=f*(f>0?suave(u/0.05):suave(u/0.1))*sale;} // enterrado no queda ni un momento; de lo que flota baja de a poco
+  if(!A.ayu)alzaPaso(K,A,u);
   // la mano izquierda al suelo: atrás si estaba de espaldas, adelante si estaba boca abajo
   const fin=atras?ALZ_.espalda.suelta:0.5,m=suave(u/0.12)*(1-suave((u-fin)/0.16));const arma=suave(u/0.2)*sale;if(m<=0){alzaArma(K,arma);alzaRodilla(K,u);alzaToma(K,suave((u-ALZ_.rodilla.va[2])/ALZ_.toma)*sale);tirFrena(K,dt);alzaSaca(K,suave(u/0.1)*sale);alzaRecoge(s,K,A,dt);return;}
   if(A.de===undefined)A.de=atras?ALZ_.mano[1]:ALZ_.mano[2];

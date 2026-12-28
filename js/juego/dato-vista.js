@@ -36,7 +36,8 @@ const datoClave=()=>ciclo.alijo.dat.s+":"+ciclo.alijo.dat.n+(ciclo.alijo.dat.q||
 const datoPara=()=>DAT_.gente[ciclo.alijo.dat?.q]; // lo que pide la gente: {n, t, para, dice}, si algo
 const datoFrase=()=>(datoPara()||datoDe(ciclo.alijo)).dice;
 // lo dice Rubén al volver, cuando aparece en el cierre; ya no lo repite afuera
-function datoDice(){if(datoHay()<0)return;DATV.dicho=datoClave();radioContesta(datoFrase(),"#ffcf8a","RUBÉN");}
+function datoDice(){if(datoHay()<0||SAL.luto&&!datoPara())return; // si acaba de morir alguien, el botín espera: lo dice afuera
+  DATV.dicho=datoClave();radioContesta(datoFrase(),"#ffcf8a","RUBÉN");}
 // un cuadro (lo llama updPend)
 function updDato(){
   if(!enRed&&!paused)for(const e of datoPaso(SUE_SOLO,ciclo.alijo,players,VECV.v))datoSuceso({...e,mio:true});

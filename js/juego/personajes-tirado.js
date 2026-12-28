@@ -9,7 +9,7 @@
 const TIR_={apoyo:0.54,        // parte del ciclo en que la mano está plantada
   alcance:0.34,ancho:0.13,sube:0.08, // m: adelante del hombro, hacia afuera y alto del brazo al buscar el siguiente apoyo
   muneca:0.05,                 // m: alto de la muñeca con la mano plana
-  pecho:0.335,hunde:0.04,       // m: alto del pecho de quien está de espaldas y cuánto baja en cada compresión
+  pecho:0.345,                 // m: alto del pecho de quien está de espaldas
   giro:720};                   // grados por segundo: lo más rápido que gira un brazo o una pierna al cambiar de postura; cuello y cabeza, la mitad
 const _tirV=Array.from({length:9},()=>new THREE.Vector3()),_tirQ=Array.from({length:7},()=>new THREE.Quaternion()),TIR_Y=new THREE.Vector3(0,1,0);
 const tirRitmo=()=>{const e=0.5+0.5*Math.sin(performance.now()/1000*10.5);return e*e*(3-2*e)*(1-tirEscucha());}; // compresiones: el mismo reloj para quien empuja y quien las recibe
@@ -85,13 +85,24 @@ function tirToma(K,O,l,arriba,W,f,ya){
   if(!K.reaLa)K.reaLa={};const T=K.reaLa,i=T[l]??(T[l]=a[0].distanceTo(P)>a[1].distanceTo(P)?0:1);
   a[i].y+=ACC_.reanima.vuelta.sobre;a[i].addScaledVector(f,-0.05);W.lerpVectors(a[i],_tirV[7].copy(W),ya);
 }
+// el pecho cede d m bajo las manos; la cabeza y los hombros se quedan casi donde estaban, apoyados en el suelo
+function tirHunde(K,d){
+  const m=d-(K.hunde||0);if(!m)return;K.hunde=d;K.chest.position.z+=m;K.neck.position.z-=m*0.9;K.armL.sh.position.z-=m*0.7;K.armR.sh.position.z-=m*0.7;
+}
+// los codos no se doblan al empujar: es el tronco el que se inclina hasta que los brazos quedan derechos, y baja con las manos
+function tirPeso(K,x,y,z,w){
+  if(w<=0)return;const S=K.spine,x0=S.rotation.x,a=K.player.rotation.y,W=_tirV[8].set(x+Math.sin(a)*0.09,y,z+Math.cos(a)*0.09);let g=0;
+  for(let i=0;i<4;i++){const d=(W.distanceTo(K.armL.sh.getWorldPosition(_tirV[7]))+W.distanceTo(K.armR.sh.getWorldPosition(_tirV[7])))/2;g=clamp(g-(d-ACC_.reanima.brazo*(K.alto||1))*1.8,-0.45,0.45);S.rotation.x=x0+g*w;S.updateMatrixWorld(true);}
+}
 // las dos manos, una sobre otra, en el pecho de quien está tendido. Primero lo da vuelta: una en el hombro y otra en la cadera, y tira hacia él
 function tirReanima(K,w){
   const {p,face,K:O}=K.rea||K.reaU||{};if(!p)return;K.reaU={p,face,K:O};
-  const a=K.player.rotation.y,ya=tirYa(K),V_=ACC_.reanima.vuelta,e=TIR_.hunde*tirRitmo()*(K.reP??1)*ya,lado=tirLado(a,face),x0=p.x-Math.sin(face)*1.1,z0=p.z-Math.cos(face)*1.1;
+  const a=K.player.rotation.y,ya=tirYa(K),V_=ACC_.reanima.vuelta,e=ACC_.reanima.hunde[0]*tirRitmo()*(K.reP??1)*ya,lado=tirLado(a,face),x0=p.x-Math.sin(face)*1.1,z0=p.z-Math.cos(face)*1.1;
+  if(O&&K.rea&&K.reT>V_.toma)O.tocado=true; // ya lo tiene agarrado: recién ahí el otro rueda
+  tirPeso(K,x0,K.caeY+TIR_.pecho+0.06-e,z0,ya*(1-tirEscucha())*w);
   for(const l of [-1,1]){const g=a+l*0.2,f=_tirV[1].set(-Math.sin(g),-0.12,-Math.cos(g)).normalize(),q=tirPlana(_tirQ[5],f,l),c=tirCuello(a,face,l)*(K.reP??1)*ya,o=c+(l===lado?1:-1)*V_.abre*(1-ya),r=V_.tira*(1-suave(((K.reT||0)-0.1)/V_.empuja))*(1-ya),x=x0-Math.sin(face)*o+f.x*r,z=z0-Math.cos(face)*o+f.z*r,y=K.caeY+TIR_.pecho-e+(l>0?0.03:0)-c*CONFIG.acciones.reanima.escucha.apoya;
     const W=_tirV[2].set(x-f.x*0.08,y+0.045,z-f.z*0.08);tirToma(K,O,l,l===lado,W,f,ya);
-    tirAlcanza(K,l,W,q,[0.75,-0.5,0.3],w,null,1,null,0.95);MANOS.pide(K,l,l>0?"entre":"palma",w);}
+    tirAlcanza(K,l,W,q,[0.75,-0.5,0.3],w,null,1,null,0.95+0.06*ya);MANOS.pide(K,l,l>0?"entre":"palma",w);}
 }
 // 1 mientras lo sujeta, 0 al final
 const tirSube=K=>K.sube?1-suave((K.sube.para.u-ACC_.reanima.sube.va[2]+0.14)/0.14):0;
@@ -100,7 +111,7 @@ function tirSujeta(K,w){
   const O=K.sube,P=K.player.position,a=[O.armL,O.armR].map(A=>A.sh.getWorldPosition(new THREE.Vector3())),B=K.sujeta?.O===O?K.sujeta:(K.sujeta={O,i:a[0].distanceTo(P)<a[1].distanceTo(P)?0:1,l:0});
   const A=B.i?O.armR:O.armL,h=a[B.i],c=A.el.getWorldPosition(new THREE.Vector3()),g=K.player.rotation.y,rx=Math.cos(g),rz=-Math.sin(g);if(!B.l)B.l=(h.x-c.x)*rx+(h.z-c.z)*rz>0?1:-1;
   const f=_tirV[1].set(-Math.sin(g),0.1,-Math.cos(g)).normalize();
-  for(const l of [-1,1]){const W=_tirV[2].copy(l===B.l?h:c);W.addScaledVector(f,-0.1);W.y+=l===B.l?-0.02:0;const lejos=W.distanceTo((l>0?K.armR:K.armL).sh.getWorldPosition(_tirV[8])),k=w*(1-suave((lejos-0.5)/0.25));
+  for(const l of [-1,1]){const W=_tirV[2].copy(l===B.l?h:c);W.addScaledVector(f,-0.1);W.y+=l===B.l?-0.02:0;const lejos=W.distanceTo((l>0?K.armR:K.armL).sh.getWorldPosition(_tirV[8])),k=w*(1-suave((lejos-0.58)/0.25));
     if(k>0){tirAlcanza(K,l,W,tirPlana(_tirQ[5],f,l),[0.7,-0.6,0.3],k);MANOS.pide(K,l,"garra",k*0.8);}}
 }
 // la llama poseArma cuando el cuerpo está en el suelo o arrodillado, ya con el tronco puesto

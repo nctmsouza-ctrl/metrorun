@@ -136,9 +136,9 @@ def corredor():
     for sd in LADOS: cinta("kn" + lado(sd), 0.215, BONE, ancho=0.012, mat="reflejo", grosor=0.003)
     for k in range(4): cinta("elR", 0.775 + k * 0.034, BONE if k % 2 else "#cfc8b4", ancho=0.03, mat="lona", grosor=0.0028)   # venda del antebrazo de la cuerda
     cinta("thR", 0.66, GRIS, ancho=0.05, mat="lona", grosor=0.003); cinta("thR", 0.66, BONE, ancho=0.01, mat="reflejo", grosor=0.0045)
-    # manguera de hidratación: del bidón izquierdo al hombro
-    yb = frente(-0.07, 1.2, 0.02, 0.02); tube([(-0.07, yb + 0.012, 1.215), (-0.085, frente(-0.085, 1.27, 0.02, 0.02) + 0.014, 1.27), (-0.1, frente(-0.1, 1.31, 0.02, 0.02) * 0.8 + 0.014, 1.318), (-0.105, 0.01, 1.345)], 0.0045, "#9fb4bd", "chest", mat="silicona", lados=6)
-    sph((-0.07, yb + 0.014, 1.212), (0.007, 0.007, 0.009), e.A, "chest", seg=8, mat="polimero")
+    # manguera de hidratación: del bidón izquierdo a la mochila, por encima del hombro
+    M = [lomo(x, g, 0.0095) for x, g in ((-0.066, 30), (-0.070, 38), (-0.074, 48), (-0.080, 60), (-0.085, 72), (-0.088, 86), (-0.088, 100), (-0.086, 114), (-0.082, 126))]
+    tube(M + [(-0.075, -0.135, 1.215), (-0.07, -0.16, 1.19)], 0.0045, "#9fb4bd", "chest", mat="silicona", lados=6); sph(M[0], (0.007, 0.007, 0.009), e.A, "chest", seg=8, mat="polimero")
 
 
 # ------------------------------------------------------------------ 2 · MENSAJERO
