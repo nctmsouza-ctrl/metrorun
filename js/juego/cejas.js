@@ -185,6 +185,24 @@ function flequilloPelos(g,id){
       }}}
   peloSuma(g,{pos,nor,uv,col,ski,ix});
 }
+/* melenas por la nuca: la capa de afuera se abre al medio y se veía la de adentro, estirada, con un corte recto a cada lado. Mechones que caen por encima desde arriba de la abertura.
+   Un mapa de atrás (cada 3 mm) dice hasta dónde sale el pelo, para que lo sigan sin hundirse */
+function nucaPelos(g,id){
+  const K=g.userData.corte,B=CONFIG.caras.nuca;if(!K||!B.de.includes(K.n))return;
+  const {position:P,normal:N,color:C,skinWeight:SW}=K.g.attributes,I=K.g.index.array,A=0.003,NX=48,NY=90,L=caraLugar(id),y0=L.vuelve(1.30),M=new Float32Array(NX*NY),de=new Int32Array(NX*NY).fill(-1),v=()=>new THREE.Vector3();
+  for(let t=0;t<I.length;t+=3){const [a,b,c]=[0,1,2].map(k=>v().fromBufferAttribute(P,I[t+k]));if(a.z<0.04||Math.abs(a.x)>0.075)continue;const n=Math.ceil(Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))/A*1.5)||1;
+    for(let j=0;j<=n;j++)for(let k=0;j+k<=n;k++){const e=(n-j-k)/n,f=j/n,h=k/n,x=Math.floor((a.x*e+b.x*f+c.x*h)/A)+NX/2,y=Math.floor((a.y*e+b.y*f+c.y*h-y0)/A),z=a.z*e+b.z*f+c.z*h;if(x<0||x>=NX||y<0||y>=NY)continue;const q=y*NX+x;if(z>M[q]){M[q]=z;de[q]=I[t];}}}
+  const lee=(x,y)=>{let s=0,w=0,X=Math.floor(x/A)+NX/2,Y=Math.floor((y-y0)/A);for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){const z=X+k<0||X+k>=NX||Y+j<0||Y+j>=NY?0:M[(Y+j)*NX+X+k];if(z){s+=z;w++;}}return w?s/w:0;};
+  let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,61)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647,H=g.userData.huesos,hu=H.indexOf("head"),hp=H.indexOf("hair"),lleno=peloLleno(),pos=[],nor=[],uv=[],col=[],ski=[],ix=[],PA=6,fin=L.vuelve(corteArreglos(corteDe(id)).largo);
+  for(let m=0,Q=null;m<B.hebras;m++){
+    if(m%B.junta===0){const x=(az()+az()-1)*B.ancho;Q={x,y:L.vuelve(B.alto[0]+az()*(B.alto[1]-B.alto[0])),cae:fin+0.016-az()**1.5*B.baja,ab:x*0.12+(az()-0.5)*0.008,va:0.75+az()*0.4};}
+    const x0=Q.x+(az()-0.5)*0.009,y1=Q.y+(az()-0.5)*0.008,an=B.grueso*(0.7+0.6*az())/2,va=Q.va*(0.85+az()*0.3),fila=[];let zz=0;
+    for(let j=0;j<=PA;j++){const w=j/PA,x=x0+Q.ab*w-(x0-Q.x)*0.6*w*w,y=y1+(Q.cae-y1)*w,z=lee(x,y)||zz;if(!z)break;zz=z;fila.push([x,y,z+(j?0.0006+0.0012*Math.sin(w*3.14):-0.0015)]);}
+    if(fila.length<=PA)continue;const X=Math.floor(x0/A)+NX/2,Y=Math.floor((y1-y0)/A),i=de[Y*NX+X];if(!(i>=0))continue;
+    const i0=pos.length/3,h=hp>=0&&SW.getY(i)>0.5?hp:hu;fila.forEach(([x,y,z],j)=>{const w=j/PA,a2=an*(j?1-0.75*w**3:0.4);for(const k of [-1,1]){pos.push(x+a2*k,y,z);nor.push(N.getX(i),N.getY(i),N.getZ(i));uv.push(lleno[0],lleno[1]);col.push(C.getX(i)*va,C.getY(i)*va,C.getZ(i)*va);ski.push(h,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q,q-1,q-1,q,q+1);}});
+  }
+  if(pos.length)peloSuma(g,{pos,nor,uv,col,ski,ix});
+}
 /* las sienes y patillas de esos mismos cortes: la lámina termina en un filo levantado de la piel. Hebras que nacen encima de ella, más atrás, y se posan en la piel cada una a su largo.
    Dos mapas de costado (alto y fondo, cada 2 mm) dicen cuánto sale la piel y cuánto el pelo */
 function sienesPelos(g,id){
