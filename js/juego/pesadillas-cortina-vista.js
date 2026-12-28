@@ -161,6 +161,8 @@ Object.assign(PES_POSE,{cortina(e,a,m){m.rap=10;m.e_=e;}});
 Object.assign(PES_FORMA,{cortina(a,m,h,c,e){
   const dt=-Math.log(1-Math.min(0.9,c))/10;let B=m.cue;if(!B||m.cueR!==m.R){B=m.cue=arma(e,m,CorCuerpo,1);m.cueR=m.R;}
   corPide_(e,a,m,B);if(m.golMo){const g=m.golMo,O=B.o,r=Math.PI/180;O.pit-=g.pit*r*1.6;O.rol+=g.rol*r*1.4;O.lado+=g.lado/40;O.ade-=g.lar/40;O.tuerce+=g.tuerce*r;O.cue+=g.cuello*r;O.ladea+=g.cabR*r;}
+  if(m.golTi&&a.acc==="anda"&&B.o.manos){const G=m.golTi,C=CONFIG.golpes.motor.tiro.velo,O=B.o; // el balazo le suelta las manos con que se cierra el velo
+    O.manos=O.manos.map((M,i)=>{const su=(i?-1:1)===G.s,q=Math.min(1,G.suelta*C.abre)*(su?1:0.65*G.gr);return M.map((v,j)=>lerp(v,C.mano[j]+(j===1?su?0.3:-0.2:0),q));});O.rap=C.rap;}
   if(m.gp>(m.gpA||0)+0.1)B.empuja({y:0.5*m.gp,pit:-1.6*m.gp,lado:1.2*(m.gl||0)*m.gp});m.gpA=m.gp;
   const mi=pesMiraA(e,e.prov>0?26:7);B.mira=mi?{x:mi.x,y:mi.y+1.5,z:mi.z}:null;if(dt>0){B.x=e.x;B.z=e.z;B.ru=e.g.rotation.y;B.mueve(dt);}
 }});
