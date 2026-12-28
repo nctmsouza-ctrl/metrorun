@@ -17,6 +17,7 @@ function chaPasa(id){
     cartas:en==="cartas",cocina:en==="cocina",costura:en==="costura",mesa:en==="mesa",luche:en==="luche",tablero:en==="tablero",manivela:en==="manivela",
     ninos:!!v&&vecVivos(v).some(o=>o!==id&&v.g[o].en==="luche"),
     herido:st.hp<hpMax()*0.5,vuelve:rec&&S.r>0,cayo:rec&&S.r<1,grupo:enRed&&red.jugadores.length>1,
+    trajo:!!RCA.mesa,poca:RCM.hambre, // comen lo que trajiste · queda para menos de dos días (recibe-comida.js)
     hambre:v.comida<VEC_.abre,nada:v.comida<=0,abrio:v.abrio!=null&&v.dia-v.abrio<0.35,sed:v.agua<VEF_.seca&&!A.agua,aire:v.aire<0.5,correa:v.fan<VEC_.gastada*0.75,
     murio:Object.values(v.g).some(p=>p.muere),enfermo:!!id&&vecEtapa(v.g[id])>0,sano:!!v.g.moises.sano&&!v.g.moises.muere
   };
@@ -61,6 +62,7 @@ const chaClaveEntre=e=>chaClave("",e[2][0][1]+e[2].length);
 function chaEntre(gente){
   const P=chaPasa(""),por=Object.fromEntries(gente.map(o=>[o.id,o]));
   const L=CHA_.entre.filter(e=>{const Q=[...new Set(e[2].map(l=>l[0]))],a=por[Q[0]];return Q.every(q=>por[q]&&(!e[1]||por[q].en===e[1])&&Math.hypot(por[q].x-a.x,por[q].z-a.z)<CHA_.junto)&&chaVale(e[0],P)&&e[2].every(l=>chaVivo(e[0],[l[1]],l[0]));});
-  const e=L.length?chaElige(L,chaClaveEntre,e=>e[0]||e[1]?CHA_.peso:1):null,t=e&&CHA.oido[chaClaveEntre(e)];
+  const s=chaMia().s,H=L.filter(e=>/(^|&)(trajo|poca)(&|$)/.test(e[0])&&!s.includes(chaClaveEntre(e))),Q=H.length?H:L; // la comida que trajiste, o la que falta, va antes que lo de siempre
+  const e=Q.length?chaElige(Q,chaClaveEntre,e=>e[0]||e[1]?CHA_.peso:1):null,t=e&&CHA.oido[chaClaveEntre(e)];
   return t&&chaAhora()-t<CHA_.repite?null:e; // ya las oyó todas hace poco: mejor callados
 }

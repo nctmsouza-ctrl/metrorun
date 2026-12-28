@@ -49,7 +49,7 @@ _r: m a los que se le puede hablar · lejos: m a los que se corta · letras y pi
 
 ## js/config-charlas-3.js — 14 KB, 67 líneas
 
-## js/config-charlas-entre.js — 8 KB, 59 líneas
+## js/config-charlas-entre.js — 10 KB, 77 líneas
 _las cartas_
 
 ## js/config-charlas-duelo.js — 9 KB, 42 líneas
@@ -2113,15 +2113,15 @@ _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
 `recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `recibeMesa:44` `updMesaCome:49` `recibeMiraCajon:58` `updVecinoEspera:62` `recibeSaludo:70` `recibeGesto:76`
 
-## js/juego/recibe-comida.js — 8 KB, 72 líneas
+## js/juego/recibe-comida.js — 9 KB, 75 líneas
 _para cuántos días alcanza lo que hay, con lo guardado en el alijo_
-`RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `comidaLuz:52` `updComida:59`
+`RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `comidaLuz:53` `updComida:62`
 
 ## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
 `VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `vobAlmohada:65` `VOB_BULTO:72` `VOB_TAPADO:74` `vobFrazada:76` `vobRopa:91` `vobCucharaEn:101` `vobPalo:102` `vobSuelta:104` `vobLejos:106` `vobVentilador:112` `vobElastico:116`
 
-## js/juego/vecinos-poses.js — 19 KB, 180 líneas
+## js/juego/vecinos-poses.js — 20 KB, 180 líneas
 _un punto respecto de su cadera sentada: fw adelante, r a la derecha, y sobre el piso (m)_
 `vpoMano:14` `vpoHerramienta:21` `vpoGesto:29` `vpoPiernas:46` `vpoCadera:53` `vpoAcuesta:55` `vpoMira:68` `vpoGracias:77` `VPO_HACE:82` `VPO_LUCHE:155` `vpoLuche:156` `vpoDespues:171`
 
@@ -2137,9 +2137,9 @@ _¿alguien vería el cambio? Cerca y dentro del cuadro_
 _en todo momento, estés donde estés_
 `VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecDeja:23` `vecPlanta:28` `vecRumbo:29` `vecEstorbos:31` `vecAnda:37` `vecTurno:54` `vecGira:65` `vecOjos:67` `vecOye:82` `vecPaso1:86` `vecinosMueve:107` `vecDibuja:132`
 
-## js/juego/charlas.js — 6 KB, 67 líneas
+## js/juego/charlas.js — 6 KB, 69 líneas
 _lo que está pasando, para las condiciones. id: la persona que habla, o "" si es entre varios_
-`CHA_:7` `chaPasa:12` `chaVale:24` `CHA_NOM:31` `chaVivo:32` `chaElige:39` `chaAnota:45` `chaToca:47` `chaTemaDicho:58` `chaEntre:61`
+`CHA_:7` `chaPasa:12` `chaVale:25` `CHA_NOM:32` `chaVivo:33` `chaElige:40` `chaAnota:46` `chaToca:48` `chaTemaDicho:59` `chaEntre:62`
 
 ## js/juego/recibe-pm01.js — 15 KB, 177 líneas
 _g: la repisa con lo suyo · cola: lo que falta decir, [s de pausa, quién, qué] o [s, función] · lleg y cred: lo_
