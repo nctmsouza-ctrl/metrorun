@@ -13,7 +13,7 @@ CONFIG.caras={
   sienes:{de:["short02","short01"],hebras:1500,hasta:0.0085,cae:0.85,largo:[0.007,0.015],ancho:0.00034}, // las mismas en sienes y patillas: en qué cortes, hasta dónde pasan del filo, cuánto caen y medidas (m)
   coronilla:{veces:2,arista:0.009,desde:1.44,tope:0.012}, // melenas y colas: cuántas veces se parten las aristas largas de arriba, desde qué largo, desde qué altura y cuánto puede salir el punto nuevo (m)
   cejas:{hebras:520,fina:0.82,largo:[0.0055,0.0100],ancho:0.00036,alza:0.0007}, // hebras de las dos cejas, qué tan delgada puede ser la banda en que nacen (veces la normal), largo y ancho (m) y cuánto se despegan de la piel
-  pestanas:{hebras:30,largo:1,ancho:0.0004,raiz:0.07,tramos:10}, // hebras por ojo, largo (1: toda la lámina, unos 6 mm), ancho en la raíz (m) y alto de la línea oscura
+  pestanas:{hebras:46,borde:[0.0016,0.0006],largo:1.15,ancho:0.0003,raiz:0.07,tramos:10}, // hebras por ojo, cuánto se adelantan y bajan para nacer en el filo del párpado (m), largo (1: toda la lámina, unos 6 mm), ancho en la raíz (m) y alto de la línea oscura
   pelo:{mechones:1000,ancho:[0.007,0.013],largo:[0.024,0.048],alza:0.0024,hunde:0.0010,alisa:4}, // hebras que cubren el pelo del modelo: cuántas, medidas (m), cuánto se despegan, y cuánto se achica y alisa el casco de abajo
   junta:0.92, // cuánto se cierran los labios en reposo
   pano:{sube:0.012,ancho:0.45,aire:0.007,cae:0.085,baja:0.007,ruedo:0.0024}, // pañuelo sobre la nariz: cuánto pasa de la punta (m), ancho de esa subida (rad), separación de la piel y hasta qué distancia del borde va pegado (más abajo cuelga suelto) · baja: cuánto cae el borde en los pómulos · ruedo: grueso del doblez del borde
