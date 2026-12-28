@@ -34,7 +34,7 @@ const HUV=(function(){
   const oye=(x,z,alc)=>clamp(1.1-Math.hypot(x-camera.position.x,z-camera.position.z)/alc,0,1);
   function disparo(e,x,y,z,arma,pega){
     if(!e||!e.g)return;
-    if(e.zm){const m=e.zm;m.tiro=0.8;m.pat=1;m.alza=Math.atan2(y-(e.y+(e.agacha?1.05:1.45)),Math.hypot(x-e.x,z-e.z)||1);} // sostiene el arma arriba, con el alza del tiro y su patada
+    if(e.zm){const m=e.zm;m.tiro=0.8;m.pat=1;if(m.K)cargaTiro(m.K,arma);m.alza=Math.atan2(y-(e.y+(e.agacha?1.05:1.45)),Math.hypot(x-e.x,z-e.z)||1);} // sostiene el arma arriba, con el alza del tiro y su patada
     const a=boca(e),v=oye(e.x,e.z,arma==="cerrojo"?260:180);
     if(v>0.02)audDesde(e,()=>sfxArma(HUM_SFX[arma]||arma,"tiro",1,v*0.85));
     if(!e.g.visible&&!(e.zm&&e.zm.K&&e.zm.K.player.visible))return;

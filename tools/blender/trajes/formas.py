@@ -256,12 +256,13 @@ def _hombros(alto=1.31, mas=()):
     q = np.isin(e.dom[e.T], ["hips", "spine", "chest", "shL", "shR", *mas]).all(1) & (e.G["P"][e.T][:, :, 2] < alto).all(1); return BVHTree.FromPolygons([tuple(p) for p in e.P], [tuple(int(i) for i in t) for t in e.T[q]], all_triangles=True)
 
 
-def tirantes_bolso(col, mat="nailon", x=0.11, ancho=0.036, gf=-28, gb=165, z=1.13, tree=None, cinta=None, hebilla="#9a9ea2", gira=0.0, lados=(-1, 1), regla=None, alisa=2, ancla=None, talle=None, sep=None, remate=None):
+def tirantes_bolso(col, mat="nailon", x=0.11, ancho=0.036, gf=-28, gb=165, z=1.13, tree=None, cinta=None, hebilla="#9a9ea2", gira=0.0, lados=(-1, 1), regla=None, alisa=2, ancla=None, talle=None, sep=None, remate=None, paso=()):
     """los dos tirantes de lo que se lleva a la espalda: nacen del bolso, pasan sobre el hombro pegados a la ropa y bajan por el pecho.
     x: a cuánto del centro van a la altura z · gira: cuánto se abren hacia arriba; así apoyan planos en la caída del hombro (con 0 quedan parados como asa).
     gf, gb: dónde terminan adelante y atrás (grados: 0 al frente, 90 arriba, 180 atrás) · cinta: alto de la cincha que los une y da la vuelta al torso
     talle: (árbol, pesos) de la cincha si no son los de los tirantes: sin los brazos, para que no los abrace ni se mueva con ellos
     remate: color de la placa que cose la punta de cada tirante a la cincha
+    paso: [(x, z), ...] por donde baja pegado a la espalda antes de llegar al bolso; sirve para rodear una capucha
     ancla: (x, y, z) donde se cosen al bolso; sin ella terminan pegados a la espalda"""
     t = tree or _hombros(); reg = regla or r_hombro(); sep = sep or 0.002 * alisa
     x0 = x
@@ -271,7 +272,9 @@ def tirantes_bolso(col, mat="nailon", x=0.11, ancho=0.036, gf=-28, gb=165, z=1.1
             Q = []
             for g in (gb - 9, gb - 4, gb):
                 d = Vector((-sd * gira * math.sin(RAD(g)), math.cos(RAD(g)), math.sin(RAD(g)))); h = t.ray_cast(Vector(c) + d * 0.36, -d, 0.36); Q.append(tuple((h[0] if h[0] is not None else Vector(c) + d * 0.1) + d * (0.003 + sep)))
-            pieza(F().loft(curva(Q[:2] + [(sd * ancla[0], ancla[1], ancla[2])], 4), (ancho, 0.006), 0.002, arriba=(0, -1, 0.4)), col, "chest", mat, prio=0.9)
+            for px, pz in paso: h = t.ray_cast(Vector((sd * px, -0.4, pz)), Vector((0, 1, 0)), 0.4); Q.insert(-1, (sd * px, (h[0].y if h[0] is not None else -0.1) - 0.004 - sep, pz))
+            pieza(F().loft(curva(Q[:-1] + [(sd * ancla[0], ancla[1], ancla[2])], 4), (ancho, 0.006), 0.002, arriba=(0, -1, 1.1 if paso else 0.4)), col, "chest", mat, prio=0.9, **(dict(regla=reg) if paso else {}))
+            if paso and hebilla: a, b = Vector(Q[0]), Vector(Q[1]); u = (b - a).normalized(); m = u.to_track_quat("Y", "Z").to_euler(); box(tuple(b + (u.cross(Vector((1, 0, 0))) * -0.004)), (ancho * 1.3, 0.03, 0.009), hebilla, "chest", rot=tuple(m), bev=0.003, mat="cromo", regla=reg)   # el pasador tapa la unión
         if remate and cinta:   # donde el eje del tirante cruza la cincha, por fuera de los dos
             x = sd * (x0 + gira * (z - cinta)); h = t.ray_cast(Vector((x, 0.36, cinta)), Vector((0, -1, 0)), 0.36)
             if h[0] is not None: box((x, h[0].y + sep + 0.0085, cinta), (ancho * 1.35, 0.009, ancho * 1.15), remate, "chest", rot=(0, 0, -math.atan2(h[1].x, max(0.2, h[1].y))), bev=0.003, mat="polimero", regla=reg)

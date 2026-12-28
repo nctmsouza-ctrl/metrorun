@@ -96,7 +96,7 @@ function pesDibuja(){
   }
   for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,12);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o),c.her);}
   for(const c of GOLPE.trozos){const d=pesSeVe(c.A.x,c.A.z,5);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o),c.her);}
-  if(PESV.extra)PESV.extra();pesPegados();
+  if(PESV.extra)PESV.extra();pesPegados();METAL.upd();
   for(const k in PESV.L){const V=PESV.L[k];if(!V.listo)continue;if(V.usa)V.tex.needsUpdate=true;
     for(const m of V.mallas)if(m.visible=m.geometry.instanceCount>0){m.userData.fila.needsUpdate=true;}}
   pesSombras();

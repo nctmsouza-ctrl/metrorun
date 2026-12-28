@@ -18,15 +18,15 @@ function inerciaPone(s,K,dt,pos,suelto){ // suelto: yace, cae con física propia
   // la cadera se mide en el mundo, desde el lugar y el giro con que se dibuja (qb.off: personajes-quiebre.js): ahí se juntan la voltereta, el tendido y la altura
   const H=K.hips,yaw=_inQ[0].setFromAxisAngle(TIR_Y,s.face+(K.qb?.off||0)),noYaw=_inQ[1].copy(yaw).invert(),P=_inV[0],h=_inQ[2];
   H.updateWorldMatrix(true,false);H.matrixWorld.decompose(P,h,_inV[1]);P.sub(pos).applyQuaternion(noYaw);h.premultiply(noYaw);
-  // pi: al despegar las piernas y la cadera se recogen de golpe a propósito · br: recogiendo el arma del suelo la mano va pegada a ella. Cambiando de arma los brazos no cuentan: la trae la mano (personajes-acciones.js) · lleva: con algo en las manos (personajes-carga.js) tampoco se atrasan, o lo que lleva se despega
-  const c=Math.min(dt,0.05)*60,pi=K.imp?.w>0?3:1,lleva=K.bulto||K.bultoW>0,br=lleva||K.cambio||K.guardo?99:K.para?.rec?4:1,q=i=>i?L[i].quaternion:h;let salta=false,mayor=0;
+  // iz: recargando, el brazo izquierdo va y viene rápido a propósito y lleva la bala o el cargador: si se atrasa, se le despegan hasta 16 cm · pi: al despegar las piernas y la cadera se recogen de golpe a propósito · br: recogiendo el arma del suelo la mano va pegada a ella. Cambiando de arma los brazos no cuentan: la trae la mano (personajes-acciones.js) · lleva: con algo en las manos (personajes-carga.js) tampoco se atrasan, o lo que lleva se despega
+  const c=Math.min(dt,0.05)*60,pi=K.imp?.w>0?3:1,lleva=K.bulto||K.bultoW>0,br=lleva||K.cambio||K.guardo?99:K.para?.rec?4:1,q=i=>i?L[i].quaternion:h,iz=K.recargando>0&&K.rv?suave((K.rv.mano-0.5)/0.4):0;let salta=false,mayor=0;
   if(suelto){I.t=9;I.v.fill(0);I.pv=0;I.xv.fill(0);}
   else if(I.on){
-    for(let i=0;i<n;i++){const d=I.crudo[i].angleTo(q(i)),m=INE_.gira*c*(i===13||i===17?1.6:1)*(i>10||!i?pi:i>4?br:1)+I.v[i]*INE_.sigue;if(d>m&&!(i===7||i===10))salta=true; // las muñecas giran rápido de verdad al pegar
+    for(let i=0;i<n;i++){const d=I.crudo[i].angleTo(q(i)),m=INE_.gira*c*(i===13||i===17?1.6:1)*(i>10||!i?pi:i>4?br:1)+I.v[i]*INE_.sigue;if(d>m&&!(i===7||i===10)&&!(iz&&i>4&&i<8))salta=true; // las muñecas giran rápido de verdad al pegar
       mayor=Math.max(mayor,d);I.v[i]=d;}
     const d=I.p.distanceTo(P);if(d>INE_.corre*c*pi+I.pv*INE_.sigue)salta=true;mayor=Math.max(mayor,d*2);I.pv=d;
   }else{I.t=9;I.v.fill(0);I.pv=0;I.xv.fill(0);}
-  for(let k=0;k<4;k++){const e=inerciaPunta(K,k,P,h,_inV[3]),d=I.x[k].distanceTo(e);if(I.on&&!suelto){if(d>INE_.punta[k>>1]*c*(k>1?pi:br)+I.xv[k]*INE_.sigue)salta=true;mayor=Math.max(mayor,d*2);I.xv[k]=d;}I.x[k].copy(e);}
+  for(let k=0;k<4;k++){const e=inerciaPunta(K,k,P,h,_inV[3]),d=I.x[k].distanceTo(e);if(I.on&&!suelto){if(!(iz&&!k)&&d>INE_.punta[k>>1]*c*(k>1?pi:br)+I.xv[k]*INE_.sigue)salta=true;mayor=Math.max(mayor,d*2);I.xv[k]=d;}I.x[k].copy(e);}
   for(let i=0;i<n;i++)I.crudo[i].copy(q(i));I.p.copy(P);
   if(salta&&I.on){I.t=0;I.dura=lerp(INE_.dura[0],INE_.dura[1],Math.min(1,mayor/2));I.veces++;for(let i=0;i<n;i++)I.falta[i].copy(I.sale[i]).multiply(_inQ[3].copy(q(i)).invert());I.pf.copy(I.ps).sub(P);
     const V=I.vol;I.gira=0;if(V&&!(s.flipT>0)&&V.k>0.2&&V.k<0.97){ // tocó el suelo a media voltereta: la termina para el mismo lado, no se devuelve
@@ -37,7 +37,7 @@ function inerciaPone(s,K,dt,pos,suelto){ // suelto: yace, cae con física propia
   if(x<1){
     const w=(1-x)*(1-x)*(1+2*x);
     for(let i=0;i<n;i++)I.loc[i].copy(L[i].quaternion);I.lp.copy(H.position);I.mod=true;
-    for(let i=1;i<n;i++)if(!lleva||i<5||i>10)L[i].quaternion.premultiply(_inQ[3].copy(_inN).slerp(I.falta[i],w));
+    for(let i=1;i<n;i++)if(!lleva||i<5||i>10)L[i].quaternion.premultiply(_inQ[3].copy(_inN).slerp(I.falta[i],i>4&&i<8?w*(1-iz):w));
     P.addScaledVector(I.pf,w);if(I.gira)h.premultiply(_inQ[3].setFromAxisAngle(I.lado?_inZ:_inX,I.gira*Math.pow(1-x,1.3)));h.premultiply(_inQ[3].copy(_inN).slerp(I.falta[0],w));
     _inQ[4].copy(yaw).multiply(h);_inV[2].copy(P).applyQuaternion(yaw).add(pos);
     H.position.copy(_inV[2].applyMatrix4(_inM.copy(H.parent.matrixWorld).invert()));H.quaternion.copy(H.parent.getWorldQuaternion(_inQ[3]).invert().multiply(_inQ[4]));
