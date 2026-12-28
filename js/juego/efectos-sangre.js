@@ -103,9 +103,9 @@ const SANGRE=(function(){
   // el dibujo del chorro se corta en gotas de verdad, que siguen de largo y caen: antes se quedaba transparentando en el aire
   function rompe(r){
     r.roto=true;const m=camera.matrixWorld.elements,L=r.s.scale.x,o=r.s.position;
-    for(let i=0;i<S.trozos;i++){const g=G[ig++%NG],A=r.s.material.rotation+al(-0.55,0.55),u=al(0.05,0.65)*L,c=Math.cos(A),n=Math.sin(A),f=al(0.3,1.7);g.t=1.4;g.r=(0.005+0.016*Math.random()**2)*(0.6+Math.min(r.k,0.8)*0.7);g.col=S.oscura;g.deja=i===0;g.piso=r.p0;g.e=al(0.15,0.75);
+    for(let i=0;i<S.trozos;i++){const g=G[ig++%NG],A=r.s.material.rotation+al(-0.55,0.55),u=al(0.05,0.65)*L,c=Math.cos(A),n=Math.sin(A),f=al(0.3,1.7);g.t=1.4;g.r=(0.0025+0.013*Math.random()**4)*(0.6+Math.min(r.k,0.8)*0.7);g.col=S.oscura;g.deja=i===0;g.piso=r.p0;g.e=al(0.15,0.75);
       for(let a=0;a<3;a++){const d=m[a]*c+m[4+a]*n;g.p[a]=o.getComponent(a)+d*u;g.v[a]=r.v[a]*0.5+d*f;}
-      mG.setColorAt((ig-1)%NG,_c.setHex(r.col).multiplyScalar(0.62));}
+      mG.setColorAt((ig-1)%NG,_c.setHex(r.col).multiplyScalar(0.42));}
     mG.instanceColor.needsUpdate=true;vivas=1;
   }
   // hilo que sale de una herida abierta: gotas pesadas, sin nube

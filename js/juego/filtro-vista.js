@@ -128,7 +128,7 @@ function filAnima(e,dt){
   s.vx+=(clamp(vx,-5,5)-s.vx)*k;s.vz+=(clamp(vz,-5,5)-s.vz)*k;s.x=p.x=e.x;s.y=p.y=e.y;s.z=p.z=e.z;s.face=e.g.rotation.y;const hv=Math.hypot(s.vx,s.vz);s.camina=hv<2.4;_filIn.iz=hv>0.3?1:0;
   // de rodillas: al prender una y cuando la detienen. K.rea la acomoda junto a alguien tendido; con este punto queda donde está
   const F=s.face,rod=acc==="prende"||acc==="parar",fx=-Math.sin(F),fz=-Math.cos(F),h=F+Math.PI/2;
-  K.rea=rod?{p:{x:e.x+fx*CAI_.lado+Math.sin(h)*1.05,z:e.z+fz*CAI_.lado+Math.cos(h)*1.05},face:h}:null;
+  K.rea=rod?{p:{x:e.x+fx*CAI_.lado+Math.sin(h)*CAI_.pecho,z:e.z+fz*CAI_.lado+Math.cos(h)*CAI_.pecho},face:h}:null;
   const cal=FIL.p.calma,oye=acc==="mira"&&FIL.p.hay,Q=FIL_POSE[oye?FIL.p.brusco?"brusco":cal>0.7?"mano":cal>0.3?"oye":"mira":acc==="quieta"&&FIL.acT<5?"mano":FIL_ACC[acc]||"anda"],t=performance.now()/1000,G=K.gesto||(K.gesto={para:true,w:1,P:m.P});
   for(const n in Q)m.P[n]=(m.P[n]??Q[n])+(Q[n]-(m.P[n]??Q[n]))*Math.min(1,(acc==="zarpa"?9:3.5)*dt);G.P={...m.P,chRX:m.P.chRX+0.035*Math.sin(t*2.1),hdRZ:m.P.hdRZ+0.04*Math.sin(t*0.7)};
   animarCuerpo(s,K,dt,_filIn,p,false);
