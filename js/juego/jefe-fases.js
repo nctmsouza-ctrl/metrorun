@@ -22,9 +22,26 @@ CONFIG.jefes={
   corta:["combo","suelta","sostiene","aturdido","tambalea","duele","traga","arrastra","ahoga","revienta","iza","muerde","chispazo","derribado"], // después de esto siempre descansa: es la ventana del jugador
   expuesto:1.5,             // después de encadenar, el descanso dura esto
   racimo:{radio:3.4,aviso:1.05,dano:20,junta:0.5,tope:2.5,cada:0.8,alcance:34}, // junta: daño de más por cada círculo de más que lo cubre
-  suelo:{radio:10,aviso:1.7,dura:2.6,cada:0.65,dano:11,alto:0.9,espera:14} // espera: s entre uno y otro
+  suelo:{radio:10,aviso:1.7,dura:2.6,cada:0.65,dano:11,alto:0.9,espera:14}, // espera: s entre uno y otro
+  /* pelear de cerca. parte: cuánto entra con un fierro donde el fierro alcanza (con balas ahí entra menos: la gracia de las balas es llegar al punto débil). El Ariete no: su dificultad está aprobada
+     vence: parte de su vida en golpes de fierro que lo hace trastabillar · crece: cuánto más cuesta cada vez · olvida: parte de su vida por segundo que se le pasa si no le pegan, después de «aguanta» s */
+  fierro:{parte:{tendido:{carcasa:1.15,pata:1.15},ahogado:{cuerpo:1.3,tapa:0.9},sudario:{plastico:1.25,cuerpo:1.35}},vence:0.055,crece:1.3,olvida:0.01,aguanta:3}
 };
 const JEF=CONFIG.jefes;
+const jefFi={si:false}; // el golpe que se está contando es de un fierro (tubazo en cuerpo-cuerpo.js; en red, red-enemigos.js)
+// cuánto entra en esa parte: con un fierro, lo de JEF.fierro.parte
+const jefEntra=(e,quien,parte,dano)=>jefFi.si?Math.max(dano,JEF.fierro.parte[quien]?.[parte]??0):dano;
+// golpes de fierro seguidos: lo dejan por caer (a.fiP). a: su estado. No le corta un ataque ya avisado: cae apenas lo termina. Se le pasa si lo dejan tranquilo
+function jefVence(e,a,dmg){
+  if(!jefFi.si||a.huye||a.fin||a.fiP||!(dmg>0))return;const F=JEF.fierro;
+  a.fi=(a.fi||0)+dmg;a.fiT=F.aguanta;
+  if(a.fi<e.max*F.vence*Math.pow(F.crece,a.fiN||0))return;
+  a.fi=0;a.fiN=(a.fiN||0)+1;a.fiP=true;
+}
+// ¿está trastabillando por los fierrazos? (solo cae así desde estas dos). Lo usan las poses
+const jefFlaquea=a=>a.antes==="anda"||a.antes==="recupera";
+// al pensar: true si le toca trastabillar ahora
+function jefCae(e,a,dt){if(a.fi>0&&(a.fiT=(a.fiT||0)-dt)<=0)a.fi=Math.max(0,a.fi-e.max*JEF.fierro.olvida*dt);if(!a.fiP||a.acc!=="anda"&&a.acc!=="recupera")return false;a.fiP=false;return!a.huye&&!a.fin;}
 // en qué fase va según su vida: 1, 2 o 3
 const jefFase=e=>{const k=e.hp/e.max;return k<=JEF.fases[1]?3:k<=JEF.fases[0]?2:1;};
 const jefSirve=j=>j.st.hp>0&&!j.st.inmovil&&!j.st.pm;

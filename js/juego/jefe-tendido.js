@@ -198,7 +198,8 @@ function tendidoGolpe(e,dmg,kb,zona,j){
   }
   if(p==="cabeza"&&["carga","rueda","postes","pisa"].includes(a.acc)&&(a.cara+=dmg)>=e.max*TEN.cortaVida){const k=TEN.dano.cara;tenPoner(e,"chispazo");return cazTope(e,dmg*k);}
   if(p==="cabeza"&&a.preso&&a.preso!==j&&(a.cabeza+=dmg)>=e.max*TEN.sueltaVida)tenSuelta(e,"chispazo");
-  const da=cazTope(e,dmg*(p==="cabeza"?lerp(TEN.dano.cabeza,TEN.dano.cara,a.linea&&a.linea.cortada?1:tenCarga(a)):TEN.dano[p])*(a.acc==="derribado"?TEN.derribadoMul:1));
+  const da=cazTope(e,dmg*(p==="cabeza"?lerp(TEN.dano.cabeza,TEN.dano.cara,a.linea&&a.linea.cortada?1:tenCarga(a)):jefEntra(e,"tendido",p,TEN.dano[p]))*(a.acc==="derribado"?TEN.derribadoMul:1));
+  if(!a.linea)jefVence(e,a,da);
   return a.linea?linGolpe(e,da):da;
 }
 // recupera los aisladores; en su cacería, si ya le reventaron los tres, no
@@ -380,7 +381,7 @@ function tenDePared(e,dt,j,d){
 }
 function tendidoPiensa(e,dt){
   const a=e.ten,G=a.lugar,Z=G?G.zona:TEN.zona,m=G?12:40,T=tenTechos();a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;a.v*=a.acc==="anda"?1:0;const bx0=a.B.x,bz0=a.B.z;
-  a.fase=Math.max(a.fase,jefFase(e));a.sueloT-=dt;
+  a.fase=Math.max(a.fase,jefFase(e));a.sueloT-=dt;if(jefCae(e,a,dt)&&a.sup<2&&!a.tr){a.ruta.length=0;tenPoner(e,"chispazo");} // a fierrazos en las patas pierde el pie
   if(!a.furia&&e.hp<e.max*TEN.furia){a.furia=true;tenRecarga(e);} // en la segunda fase se recarga entero
   if(a.huye&&cazCorre(e,dt)||a.linea&&linLleva(e,dt)){if(enemies.includes(e)){tenCuerpo(e);zAnimate(e,dt,a.v);if(!SIN_DIBUJO)dibujarEnemigo(e);}return;} // en su cacería, escapa (caceria.js)
   const L=players.filter(j=>tenSirve(j)&&j.st.x>Z.x0-m&&j.st.x<Z.x1+m&&j.st.z>Z.z0-m&&j.st.z<Z.z1+m);
