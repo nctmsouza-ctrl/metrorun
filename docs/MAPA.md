@@ -1898,17 +1898,21 @@ _un mueble de los del juego, o los hechos aquí_
 _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
 `PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
 
-## js/juego/encargos-cosas.js — 12 KB, 95 líneas
+## js/juego/encargos-cosas.js — 19 KB, 125 líneas
 _sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso_
-`ecSombra:10` `ecVacia:15` `ecCajita:23` `ecReguero:30` `ecCaja:36` `ecArchivador:43` `ecBidon:55` `ecSangre:71` `ecTablero:79`
+`ecSombra:10` `ecVacia:15` `ecCajita:23` `ecReguero:30` `ecCaja:36` `ecArchivador:43` `ecBidon:55` `ecSangre:86` `ecTablero:95`
+
+## js/juego/encargos-lugares.js — 8 KB, 79 líneas
+_frazada tirada: w por l, con pliegues que corren hacia un lado y orillas que no son rectas. alto(u, v): cuánto_
+`euFrazada:12` `euMamadera:22` `euLavatorio:31` `euCuna:38` `euTaller:57`
 
 ## js/juego/zonas-cosas.js — 11 KB, 99 líneas
 _antena de techo sobre un trípode, con su barra para girarla. Devuelve lo que gira_
 `ZCO:6` `zcAntena:9` `zcCable:27` `zcBomba:29` `zcMesa:51` `ZC_ARCO:58` `zcManometro:60` `ZC_HACE:76` `zcInstalar:77` `updCosasZona:81`
 
-## js/juego/encargos-vista.js — 15 KB, 152 líneas
+## js/juego/encargos-vista.js — 15 KB, 153 líneas
 _lo que llega del servidor_
-`ENCV:5` `encHace:8` `encRed:13` `encEntregaA:16` `encLineas:18` `encInstalar:22` `encMalla:40` `encMonta:41` `encClava:56` `encDibuja:61` `ENC_DICE:82` `ENC_AVISO:89` `encSuceso:101` `encMapa:117` `updEnc:132`
+`ENCV:5` `encHace:8` `encRed:13` `encEntregaA:16` `encLineas:18` `encInstalar:22` `encMalla:40` `encMonta:41` `encClava:56` `encDibuja:61` `ENC_DICE:83` `ENC_AVISO:90` `encSuceso:102` `encMapa:118` `updEnc:133`
 
 ## js/juego/salida.js — 14 KB, 146 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
