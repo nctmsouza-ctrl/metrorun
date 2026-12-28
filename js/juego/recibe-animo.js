@@ -43,12 +43,15 @@ function recibeMiraVecino(V,s){
 /* ---- a comer lo que trajiste ---- con conservas, los que estén despiertos y con más hambre van al comedor detrás del cajón, y quien te esperaba también. L: id -> {en, k: su silla}. Solo se ve aquí, como lo de arriba */
 function recibeMesa(v){
   const E=RCB_.animo.espera.come,no=vecSillas(v),toma=new Set(vecVivos(v).filter(id=>v.g[id].en==="mesa").map(id=>v.g[id].k)),K=VEC_.sitios.mesa.map((q,k)=>k).filter(k=>!no.includes(k)&&!toma.has(k));
-  RCA.mesa={K,L:{},t:E.dura,va:E.va,Q:vecVivos(v).filter(id=>!["cama","velar","manivela","mesa"].includes(v.g[id].en)&&vecEtapa(v.g[id])<3).sort((a,b)=>v.g[b].d[0]-v.g[a].d[0])};
+  RCA.mesa={K,L:{},pone:K.slice(0,E.van+1),t:E.dura,va:E.va,Q:vecVivos(v).filter(id=>!["cama","velar","manivela","mesa"].includes(v.g[id].en)&&vecEtapa(v.g[id])<3).sort((a,b)=>v.g[b].d[0]-v.g[a].d[0])};
 }
 const recibeSienta=id=>{const m=RCA.mesa;if(m&&m.K.length&&!m.L[id])m.L[id]={en:"mesa",k:m.K.shift()};};
 function updMesaCome(dt){
   const m=RCA.mesa,v=VECV.v;if(!m)return;m.t-=dt;if(ciclo.fuera||m.t<0||!v){RCA.mesa=null;return;}
   if(m.va>0&&(m.va-=dt)<=0)m.Q.filter(id=>id!==RCA.vec?.id).slice(0,RCB_.animo.espera.come.van).forEach(recibeSienta);
+  // ya comiendo, si te acercas, uno te habla: el que empezó primero
+  const c=m.dijo||RADIO.va||charlaMuda()?null:Object.keys(m.L).find(id=>{const o=VECV.o[id];return o?.listo&&o.fase==="hace"&&o.m>=1&&Math.hypot(st.x-o.x,st.z-o.z)<RCB_.animo.espera.come.oye&&RCB_.animo.espera.dice[id]?.mesa;});
+  if(c){m.dijo=c;radio("",RCB_.animo.espera.dice[c].mesa,"#d8cfae",VEC_.gente[c].nombre.toUpperCase());}
   for(const id in m.L)if(v.g[id].muere||vecVivos(v).some(o=>o!==id&&v.g[o].en==="mesa"&&v.g[o].k===m.L[id].k))delete m.L[id]; // las reglas sentaron a otro ahí: la silla es de él
 }
 // el vecino, al hablar de la comida, primero mira el cajón y después a ti
