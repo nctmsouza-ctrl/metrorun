@@ -2085,9 +2085,9 @@ _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de me
 _los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no es el del mueble}_
 `FMV:5` `farolPuntos:7` `farolSitio:22` `farolPrende:30` `updFarolMision:32`
 
-## js/juego/recibe-vista.js — 18 KB, 152 líneas
+## js/juego/recibe-vista.js — 18 KB, 153 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe. ya: con el alijo abierto, que tapa la vista_
-`RCB_:5` `RCA:6` `RECV:7` `RES_:8` `updReservas:12` `recibeInstalar:17` `hazInstalar:25` `HOJ:38` `hojaInstalar:39` `updHoja:48` `hojaPlano:57` `hojaPinta:69` `recibeFrase:92` `recibeLlega:103` `recibeCamino:111` `recibeLuz:113` `RECL:119` `recibeLleva:120` `recibePaso:131`
+`RCB_:5` `RCA:6` `RECV:7` `RES_:8` `updReservas:12` `recibeInstalar:18` `hazInstalar:26` `HOJ:39` `hojaInstalar:40` `updHoja:49` `hojaPlano:58` `hojaPinta:70` `recibeFrase:93` `recibeLlega:104` `recibeCamino:112` `recibeLuz:114` `RECL:120` `recibeLleva:121` `recibePaso:132`
 
 ## js/juego/porton-vista.js — 10 KB, 88 líneas
 _resplandor pintado sobre una superficie_
@@ -2141,9 +2141,9 @@ _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se l
 _para cuántos días alcanza lo que hay, con lo guardado en el alijo_
 `RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `comidaLuz:54` `updComida:63`
 
-## js/juego/recibe-despensa.js — 5 KB, 45 líneas
+## js/juego/recibe-despensa.js — 10 KB, 78 líneas
 _la misma lámina, partida: arriba el tablón de atrás, abajo el cartón que cuelga del canto_
-`DSP:5` `despensaInstalar:7` `despensaCajas:21` `despensaPinta:29` `updDespensa:40`
+`DSP:5` `despensaInstalar:7` `despensaCajas:21` `despensaPuesto:33` `despensaPinta:35` `despensaCuenta:51` `despensaPone:56` `updDespensa:68`
 
 ## js/juego/vecinos-objetos.js — 16 KB, 142 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
