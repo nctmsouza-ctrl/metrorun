@@ -107,7 +107,10 @@ function recEstado(RV,dt,id,a,r,voc,desde,K){
   }else{RV.cuerda=0;RV.virote=false;RV.palma=0;}
   RV.gol=mano?gol:Math.max(0,RV.gol-dt*8);
   RV.pal=Math.max(pal,RV.pal-RV.pal*k(14));if(RV.pal<0.004)RV.pal=0;
-  RV.abre+=((r&&uno?1:0)-RV.abre)*k(16);
+  if(id==="cerrojo"){ // la derecha toma la manija (der), abre, la sujeta mientras entran las balas y al final la empuja, la baja y vuelve a empuñar. Un tiro lo corta todo
+    const va=!!(r&&uno),corta=!va&&desde<0.1;RV.der=corta?0:clamp((RV.der||0)+(va||RV.abre>0?dt/0.1:-dt/0.17),0,1);
+    RV.abre=corta?0:va?Math.min(1,RV.abre+(RV.der>0.7?dt/0.16:0)):Math.max(0,RV.abre-dt/0.3);
+  }else{RV.der=0;RV.abre+=((r&&uno?1:0)-RV.abre)*k(16);}
   if(RV.abre<0.002)RV.abre=0;
   RV.v+=(alza-RV.v)*k(11);if(RV.v<0.002)RV.v=0;
   RV.mano+=(mano-RV.mano)*k(mano?22:14);if(RV.mano<0.004)RV.mano=0;
@@ -202,7 +205,7 @@ function recPiezas(g,RV,rec){
 // la bala entre las yemas, donde de verdad quedaron
 function recBala(K,g,R){
   const t=g&&g.userData.cart;if(!t||!t.visible||!R.toma?.bala||!K||!K.yemas&&!_recYemas(K))return;
-  g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);g.worldToLocal(K.armL.wr.localToWorld(t.position.copy(K.yemas)));if(R.id==="ballesta")t.position.z+=VIR_TOMA+0.025;if(R.entra){t.position.x*=1-R.entra;t.position.y=lerp(t.position.y,0.058,R.entra);}
+  g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);g.worldToLocal(K.armL.wr.localToWorld(t.position.copy(K.yemas)));if(R.id==="ballesta")t.position.z+=VIR_TOMA+0.025;if(R.entra){const u=R.entra,a=Math.min(1,u*2),b=Math.max(0,u*2-1),o=t.position;o.set(lerp(o.x,0.007,a),lerp(lerp(o.y,Math.max(o.y,0.079),a),0.056,b),lerp(o.z,-0.036,u));} // la ventana está arriba y a la derecha: pasa por encima del tubo y cae adentro
 }
 const _pegA=new THREE.Vector3(),_pegB=new THREE.Vector3();
 function recPega(K){

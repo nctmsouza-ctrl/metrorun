@@ -3,8 +3,10 @@
 "use strict";
 /* ================= Progreso (se guarda) ================= */
 // voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ruben.js)
-const prog={lvl:1,xp:0,kills:0,voc:PR.vocLocal(),nombre:"",traje:null,tonos:null,sal:{r:0,m:0,n:0,g:0},sexo:null,base:null,trajes:{}}; // sal: salidas (salida.js), r seguidas con vida · m la mejor racha · n en total · g: hasta cuál ya se recibió lo de la compuerta; se cambia entero, nunca por dentro · tonos: el color elegido para cada traje (trajes-color.js) · traje: el elegido (1 a 4, js/juego/trajes.js); null: siempre el último ganado · sexo, base y trajes: trajes-progreso.js
+const prog={lvl:1,xp:0,kills:0,voc:PR.vocLocal(),nombre:"",traje:null,tonos:null,sal:{r:0,m:0,n:0,g:0},sexo:null,base:null,trajes:{},cha:null}; // cha: lo que ya conversó con la gente de PM-01 (charlas.js) · sal: salidas (salida.js), r seguidas con vida · m la mejor racha · n en total · g: hasta cuál ya se recibió lo de la compuerta; se cambia entero, nunca por dentro · tonos: el color elegido para cada traje (trajes-color.js) · traje: el elegido (1 a 4, js/juego/trajes.js); null: siempre el último ganado · sexo, base y trajes: trajes-progreso.js
 const salLimpia=v=>{const n=k=>Number.isInteger(v?.[k])?Math.max(0,Math.min(v[k],1e6)):0;return{r:Math.min(n("r"),CONFIG.volver.racha.topeMax),m:n("m"),n:n("n"),g:n("g")};};
+// v: {s: frases ya dichas, de la más vieja a la más nueva · t: {persona: [cuántos temas, en qué salida fue el último]} · m: lo que le contestó a alguien y se recuerda}
+const chaLimpia=v=>{const T={};for(const [k,q] of Object.entries(v?.t||{}))if(Array.isArray(q)&&Number.isInteger(q[0])&&Number.isInteger(q[1]))T[k]=[Math.max(0,Math.min(q[0],99)),q[1]];const L=x=>Array.isArray(x)?x.filter(q=>typeof q==="string"&&q.length<40).slice(-900):[];return{s:L(v?.s),t:T,m:L(v?.m)};};
 const PROBADOR={on:false,n:0}; // js/juego/probador.js: mientras está encendido no se guarda nada
 try{
   const s=JSON.parse(localStorage.getItem("cv_prog")||"null");
@@ -16,7 +18,7 @@ try{
     if(Number.isInteger(s.traje)&&s.traje>=1&&s.traje<=4)prog.traje=s.traje;
     prog.tonos=tonosLimpio(s.tonos);
     prog.sal=salLimpia(s.sal);
-    Object.assign(prog,{sexo:s.sexo,base:s.base,trajes:s.trajes});
+    Object.assign(prog,{sexo:s.sexo,base:s.base,trajes:s.trajes,cha:chaLimpia(s.cha)});
   }
 }catch(e){}
 trajesMigra(prog);
@@ -29,7 +31,7 @@ function progVolver(){if(!progAparte)return;Object.assign(prog,progAparte);progA
 // partida nueva: reemplaza a la guardada, que queda copiada en cv_gs_antes. El personaje es aparte (personajes-guardados.js)
 function partidaNueva(){
   try{const g=localStorage.getItem(GS.key);if(g)localStorage.setItem("cv_gs_antes",g);}catch(e){}
-  progAparte=null;GS.clear();saveProg();
+  progAparte=null;prog.cha=null;GS.clear();saveProg(); // y la gente de PM-01 vuelve a presentarse
 }
 const GS={version:1,key:"cv_gs_v1",
   save(d){if(PROBADOR.on||introNoGuarda()||luzPide()||conPide()||calPide())return false;try{localStorage.setItem(this.key,JSON.stringify(Object.assign({v:this.version},d)));return true;}catch(e){return false;}},
