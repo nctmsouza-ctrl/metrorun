@@ -2,12 +2,13 @@
    panel y guardado. Las reglas están en estanque.js; en red las corre el servidor (js/core/red-misiones.js).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const EV={via:null,ruido:0,on:false,listo:false,e:nuevoEstanque(),g:null,p:null,usos:[],bulto:null,manos:null,fpBase:null,t:0,acum:0};
+const EV={via:null,ruido:0,on:false,listo:false,e:nuevoEstanque(),g:null,p:null,usos:[],manos:null,t:0,acum:0};
 const EV_NO={ocupado:"TERMINA LO QUE ESTÁS HACIENDO",reventada:"EL DESAGÜE ESTÁ ABIERTO · ESTO YA NO CAMBIA EL AGUA DE LADO",tope:"ESA PISCINA YA ESTÁ LLENA",ya:"YA ESTÁ LISTO",alguien:"UN COMPAÑERO YA ESTÁ EN ESO",agua:"ESTÁ BAJO EL AGUA · VACÍA LA PISCINA",
   rodete:"LE FALTA EL RODETE",manos:"TIENES LAS MANOS OCUPADAS",sello:"LE FALTA EL SELLO",falta:"LA BOMBA ESTÁ DESARMADA · ESTÁ EN EL FONDO DE LA PISCINA A"};
-// lo que se lleva en las manos va por el mismo camino que las baterías de la Torre
+// lo que se lleva en las manos va por el mismo camino que las piezas (piezas-alza.js). baja: con el rodete acostado, lo que su centro queda sobre el piso · piso: dónde se toma acostado
+const EV_RODETE={id:"rodete",kg:EQ_.rodetePeso,baja:0.05,piso:[0.29,0.13,0.17]};
 const _cargarBultoBase=cargarBulto;
-cargarBulto=(K,m)=>_cargarBultoBase(K,m||(K===CUERPO?EV.bulto||PZV.bulto:null));
+cargarBulto=(K,m)=>_cargarBultoBase(K,m||(K===CUERPO?PZV.bulto:null));
 const estanqueKilos=()=>EV.on&&EV.e.lleva.has(0)?EQ_.rodetePeso:0;
 function estanqueGuardar(){if(EV.on&&!redAjena()){saveSession();GS.save({...(GS.load()||{}),estanque:estanqueGuardado(EV.e)});}}
 
@@ -125,7 +126,7 @@ function evMalla(){
     caja(o,0.44,0.02,0.07,fierro,0.62,0.012,0.12,0.7);cil(o,0.06,0.06,0.03,fierro,0.79,0.015,-0.02);
     cil(o,0.34,0.34,0.02,goma,0.5,0.012,0.72,0,0,24);const a=pon(o,new THREE.TorusGeometry(0.17,0.012,6,20,3.5),tabla,0.5,0.026,0.72,Math.PI/2);a.castShadow=false; // el corte llega hasta la mitad
     caja(o,0.2,0.012,0.03,bronce,0.6,0.04,0.86,0.9);caja(o,0.13,0.03,0.035,tabla,0.71,0.04,0.99,0.9);}
-  {const mano=()=>{const m=new THREE.Group(),o=rodete(m);o.rotation.x=-Math.PI/2;o.position.z=0.05;return{malla:m,asa:[0.34,0,0.13],radio:0.025,parada:true};};EV.mano=mano;EV.manos={tp:mano(),fp:mano()};}
+  {const mano=()=>{const m=new THREE.Group(),o=rodete(m);o.rotation.x=-Math.PI/2;o.position.z=0.05;return{malla:m,asa:[0.3,0.15,0.13],radio:0.025,parada:true};};EV.mano=mano;EV.manos={tp:mano(),fp:mano()};}
   evFundir(g);camArma(g);scene.add(g);return g;
 }
 
@@ -183,7 +184,7 @@ function evContar(L){
     if(camSuceso(ev))continue;const mio=aguaSuceso(ev);if(mio&&ev.t!=="revienta"&&ev.t!=="compuerta")continue;
     if(ev.t==="compuerta"){toast("LA COMPUERTA CRUJE · EL AGUA CAMBIA DE PISCINA","#83ffd7");sfxEn("cruje",EV_P[ev.cual]||EV_P.compuertaA,50,1.2);sfxEn("chapoteo",EV_P[ev.cual]||EV_P.compuertaA,50,1.2);}
     else if(ev.t==="sello"){toast("SELLO DE LA BOMBA","#9dffc9");sfx("recoge");estanqueGuardar();}
-    else if(ev.t==="carga"){toast("RODETE · LLÉVALO A LA BOMBA DE LA PISCINA A","#e8dcc0",true);sfx("recoge");}
+    else if(ev.t==="carga"){pzpDice("RODETE · LLÉVALO A LA BOMBA DE LA PISCINA A","#e8dcc0");}
     else if(ev.t==="armada"){radio("BOMBA ARMADA · LA PARTIDA ESTÁ EN EL PILAR DE LA B","Bomba armada. La palanca está en el pilar de la B, a unos metros de él. No vayan a...","#83ffd7");sfx("interact");estanqueGuardar();}
     else if(ev.t==="falla"){toast("SE TE ZAFÓ · EL GOLPE SE OYÓ ARRIBA","#ff8a5a",true);sfx("plaf");}
     else if(ev.t==="corta")toast(estanqueCorre(EV.e)?"LA BOMBA YA PARTIÓ":"LO DEJASTE A MEDIAS","#ffb347",true);
@@ -226,11 +227,7 @@ function updEstanque(dt,inp){
     if(MJ.g&&MJ.dueno==="estanque"&&!e.trabajos.has(0))minijuegoCerrar();
   }
   if(!paused&&cerca&&!enRed)estanqueNada(e,st,dt); // en red, el agua es parte de redPaso
-  const lleva=EV.on&&e.lleva.has(0)&&!st.inmovil;
-  EV.bulto=lleva?EV.manos.tp:null;
-  if(lleva){if(!enRed)st.peso=(backpack.weight()+avanzadaKilos()+estanqueKilos())/backpack.maxWeight();if(!CUERPO.bulto)cargarBulto(CUERPO,null);
-    if(AVZ.enManos){if(AVZ.enManos.fp!==EV.manos.fp)EV.fpBase=AVZ.enManos.fp;AVZ.enManos.fp=EV.manos.fp;}}
-  else{if(CUERPO.bulto===EV.manos.tp)_cargarBultoBase(CUERPO,null);if(AVZ.enManos&&AVZ.enManos.fp===EV.manos.fp)AVZ.enManos.fp=EV.fpBase;}
+  if(EV.on&&e.lleva.has(0)&&!st.inmovil&&!enRed)st.peso=(backpack.weight()+avanzadaKilos()+estanqueKilos())/backpack.maxWeight();
   evPanel();
   if(!cerca)return;
   EV.t+=dt;const P=EV.p;
@@ -242,7 +239,7 @@ function updEstanque(dt,inp){
   P.balsa.forEach((o,i)=>o.position.y=e.balsa[i]);
   for(const [id,i] of [["compuertaA",0],["compuertaB",1]]){const m=EQ_.balsa[i?2-e.nivel:e.nivel];if(Math.abs(m-e.balsa[i])>0.02&&e.fase<2)P.volante[id].rotation.y+=dt*3;}
   P.rodete.visible=estanqueRodete(e);P.rodeteLuz.visible=estanqueVacia(e,1);
-  P.puesto.visible=e.fase>0;P.tapa.visible=e.fase===0;if(e.fase>1)P.giro.rotation.z+=dt*9;
+  P.tapa.visible=e.fase===0;if(e.fase>1)P.giro.rotation.z+=dt*9;
   P.luzBomba.visible=e.fase>1;P.sello.visible=!e.sello;
   P.palanca.rotation.z=e.fase>1?2.2:0.3;P.luzNo.visible=e.fase===1;P.luzSi.visible=e.fase>1;
   camPinta(e,dt);

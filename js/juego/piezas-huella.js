@@ -53,19 +53,28 @@ function pzhLado(q,w,r=0.26){
   const c=Math.cos(q.giro||0),s=Math.sin(q.giro||0),va=([x,z])=>{const X=q.x+x*c+z*s,Z=q.z-x*s+z*c;return ![r+0.04,0.6,0.95].some(h=>pointInBox(X,q.y+h,Z,r))&&qBoxes(X-0.05,X+0.05,Z-0.05,Z+0.05).some(b=>X>b.x0&&X<b.x1&&Z>b.z0&&Z<b.z1&&Math.abs(b.y1-q.y)<0.08)&&pzhSeVe(q,x,z,0.6);};
   const a=w/2+0.36+r;return [[a,-0.08],[-a,-0.08],[a,0.3],[-a,0.3],[a+0.3,0],[-a-0.3,0],[a-0.2,0.1],[0.2-a,0.1],[a,0.7],[-a,0.7],[a+0.6,0.2],[-a-0.6,0.2],[a,1.1],[-a,1.1],[a+0.6,0.9],[-a-0.6,0.9]].find(va)||null;
 }
-// ¿se ve desde todos los sitios donde uno se para a mirar el lugar? (x, z, en su marco; h: a qué altura está el aviso)
-function pzhSeVe(q,x,z,h){
+// ¿se ve desde todos los sitios donde uno se para a mirar el lugar? (x, z, en su marco; h: a qué altura está el aviso · r: m que nada se le acerca al camino de la vista · lado: hasta cuánto se corre quien mira)
+function pzhSeVe(q,x,z,h,r=0.02,lado=0.9){
   const c=Math.cos(q.giro||0),s=Math.sin(q.giro||0),da=(x,z,h,r)=>pointInBox(q.x+x*c+z*s,q.y+h,q.z-x*s+z*c,r);
-  return [[0,2.1],[0,1.4],[0.9,1.2],[-0.9,1.2],[0,1]].filter(([u,v])=>!da(u,v,0.6,0.25)&&!da(u,v,1.2,0.25)).every(([u,v])=>{for(let t=0.05;t<0.93;t+=0.03)if(da(u+(x-u)*t,v+(z-v)*t,1.5+(h-1.5)*t,0.02))return false;return true;});
+  return [[0,2.1],[0,1.4],[lado,1.2],[-lado,1.2],[0,1]].filter(([u,v])=>!da(u,v,0.6,0.25)&&!da(u,v,1.2,0.25)).every(([u,v])=>{for(let t=0.05;t<0.93;t+=0.03)if(da(u+(x-u)*t,v+(z-v)*t,1.5+(h-1.5)*t,r))return false;return true;});
 }
-// un pedazo de muro parejo, a la vista y sin muebles delante, donde pegar el papel: [x, z, giro] en el marco del lugar. null: no hay
+// un pedazo de muro parejo, a la vista y sin muebles delante, donde pegar el papel: [x, z, giro] en el marco del lugar. null: no hay. Entre los que sirven, el más holgado: con muro de sobra a los
+// lados (un pilar o una puerta tapan más que su choque) y lejos de lo que se cruza al mirarlo
 function pzhMuro(q){
-  const c=Math.cos(q.giro||0),s=Math.sin(q.giro||0),da=(x,z,h)=>pointInBox(q.x+x*c+z*s,q.y+h,q.z-x*s+z*c,0.001);
-  for(const [u,v,E] of [[0,-1,[0.5,-0.5,0,0.9,-0.9]],[1,0,[-0.5,-0.2]],[-1,0,[-0.5,-0.2]]])for(const e of E){ // hasta 2,15 m: un camarote o un estante no son muro · el muro de atrás, y los de los lados solo hacia el fondo, donde caen a la vista; e: corrido del centro
-    const mide=(l,h)=>{for(let t=0.3;t<2.2;t+=0.01)if(da(u*t+v*(e+l),v*t+u*u*(e+l),h))return t;return 9;},t=mide(0,1.35);if(t>2||t<(u?1.4:0.45))continue; // de lado y muy cerca se vería de canto
-    if([-0.6,-0.3,0.3,0.6].every(l=>[1.1,1.35,1.68,2.15].every(h=>Math.abs(mide(l,h)-t)<0.015))&&[-0.3,0,0.3].every(l=>[0.2,0.5,0.8].every(f=>![0.35,0.8].some(h=>pointInBox(q.x+(u*(t-f)+v*(e+l))*c+(v*(t-f)+u*u*(e+l))*s,q.y+h,q.z-(u*(t-f)+v*(e+l))*s+(v*(t-f)+u*u*(e+l))*c,0.02))))&&pzhSeVe(q,u*(t-0.05)+v*e,v*(t-0.05)+u*u*e,1.35))return [u*t+v*e,v*t+u*u*e,Math.atan2(-u,-v)];
+  const c=Math.cos(q.giro||0),s=Math.sin(q.giro||0),da=(x,z,h,r=0.001)=>pointInBox(q.x+x*c+z*s,q.y+h,q.z-x*s+z*c,r);let va=null,mejor=0;
+  for(const [u,v,E] of q.papel?[[0,-1,[-q.papel]]]:[[0,-1,[0,0.15,-0.15,0.3,-0.3,0.45,-0.45,0.6,-0.6,0.75,-0.75,0.9,-0.9]],[1,0,[-0.2,-0.35,-0.5]],[-1,0,[-0.2,-0.35,-0.5]]]){ // el muro de atrás, y los de los lados solo hacia el fondo, donde caen a la vista; e: corrido del centro · papel (config-piezas.js): cuánto a la derecha, donde un mueble sin choque obliga a elegirlo a mano
+    const P=(t,l)=>[u*t+v*l,v*t+u*u*l],mide=(l,h,m=2.2)=>{for(let t=0.3;t<m;t+=0.05)if(da(...P(t,l),h)){while(t>0.3&&da(...P(t-0.01,l),h))t-=0.01;return t;}return 9;};
+    for(const e of E){
+      const t=mide(e,1.35);if(t>2||t<(u?1.4:0.45))continue; // de lado y muy cerca se vería de canto
+      const liso=l=>[1.1,1.35,1.68,2.15].every(h=>Math.abs(mide(e+l,h,t+0.05)-t)<0.015); // hasta 2,15 m: un camarote o un estante no son muro
+      if(![-0.2,0.2].every(liso)||![-0.3,0,0.3].every(l=>[0.2,0.5,0.8].every(f=>![0.35,0.8].some(h=>da(...P(t-f,e+l),h,0.02)))))continue;
+      const libre=[0.32,0.4,0.5,0.6].filter((w,i,L)=>L.slice(0,i+1).every(w=>liso(w)&&liso(-w))).at(-1);if(!libre)continue;
+      if(libre+0.36-Math.abs(e)*0.1-(u?0.2:0)<=mejor)continue; // ni con la mejor vista le gana
+      const ve=q.papel?0.02:[0.02,0.1,0.18].filter(r=>pzhSeVe(q,...P(t-0.05,e),1.35)&&[-0.24,0.24].every(l=>pzhSeVe(q,...P(t-0.05-r,e+l),1.35,r,0.4))).at(-1);if(!ve)continue;
+      const [X,Z]=P(t,e),k=libre+ve*2-Math.abs(e)*0.1-(u?0.2:0)-(USE.some(o=>Math.hypot(o.x-q.x-X*c-Z*s,o.z-q.z+X*s-Z*c)<0.8&&Math.abs(o.y-q.y)<1.5)?0.4:0);if(k>mejor){mejor=k;va=[...P(t,e),Math.atan2(-u,-v)];}
+    }
   }
-  return null;
+  return va;
 }
 /* qué lo sostiene. En cada búsqueda se ven a lo más dos de estos avisos.
    m: el mueble y su escala · r: medio ancho · en: dónde va el aviso [y, z, inclinación, escala] */

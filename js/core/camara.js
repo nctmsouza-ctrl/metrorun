@@ -63,7 +63,7 @@ let FP=false,fpG=true,fpVy=0,fpDip=0,fpEye=1.48,fpRoll=0;const PMIN=()=>-1.45,PM
 // arma en primera persona: el mismo modelo que lleva el cuerpo (personajes-armas.js), pegado a la cámara
 const fpArma={g:null,id:""},_manOjo={x:0,y:0,z:0};
 function updFpArma(dt,hv){
-  const cine=introCine(),sube=FP&&st.trepa!=null&&!cine,cae=FP&&!!st.inmovil&&!cine,ayuda=FP&&!cine&&!cae&&(!!CUERPO.reG?.on||CUERPO.reW>0),sin=sube||cae||ayuda,guarda=fpArma.guarda=clamp((fpArma.guarda||0)+(sin?dt:-dt)/CONFIG.acciones.escala.fp.guarda,0,1), // trepando, abatido o levantando a otro, el arma se guarda y las manos trabajan (personajes-escala.js)
+  const cine=introCine(),sube=FP&&st.trepa!=null&&!cine,cae=FP&&!!st.inmovil&&!cine,ayuda=FP&&!cine&&!cae&&(!!CUERPO.reG?.on||CUERPO.reW>0),sin=sube||cae||ayuda||!!CUERPO.bulto||!!CUERPO.toma,guarda=fpArma.guarda=clamp((fpArma.guarda||0)+(sin?dt:-dt)/CONFIG.acciones.escala.fp.guarda,0,1), // trepando, abatido, levantando a otro o con un bulto (toma: va a tomarlo), el arma se guarda y las manos trabajan (personajes-escala.js)
     ver=FP&&!(sin&&guarda>=1)&&!AR.mira&&!CUERPO.bulto&&!CUERPO.libre&&!cine&&!!(CUERPO.traje||!CUERPO.trajeQ); // sin los brazos, que vienen con el traje, el arma tampoco: flotaba. En la cinemática se ve el cuerpo entero: los brazos de la vista sobran
   if(fpArma.id!==AR.id+prog.voc){
     if(fpArma.g)camera.remove(fpArma.g);

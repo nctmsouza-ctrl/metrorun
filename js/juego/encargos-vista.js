@@ -112,7 +112,7 @@ function encSuceso(e){
   if(e.t==="traba")audDesde({...q.muebles[e.c],y:1.2},()=>{tone(420,690,0.5,"sawtooth",0.07);tone(655,1010,0.42,"sawtooth",0.04);_noiseBurst(0.4,1900,"bandpass",3,0.12,2600);});
   if(e.t==="patada"){encChispa(q.tableros[e.i]);puff(q.tableros[e.i].x,1.5,q.tableros[e.i].z,14,0x9fd4ff,1.4,0.5);}
   ENCV.nuevo=12;const a=ENC_AVISO[e.t]?.(e,q);if(!a)return;
-  if(a[0]&&!pzpSuena(e))sfx(a[0]);if(a[1])toast(a[1],a[2]||"#83ffd7",true);
+  if(a[0]&&!pzpSuena(e))sfx(a[0]);if(a[1])(e.mio&&(e.t==="levanta"||e.t==="deja")?pzpDice:toast)(a[1],a[2]||"#83ffd7",true);
 }
 // en el mapa grande, siempre; en el chico, solo el que se sigue o el que está cerca
 function encMapa(c,X,Z,grande){

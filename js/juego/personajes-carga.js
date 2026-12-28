@@ -27,8 +27,8 @@ const _espejo=q=>q.set(q.x,-q.y,-q.z,q.w); // la misma mano del otro lado del cu
 function cargarBulto(K,m){
   if(K.bulto===m)return;
   if(K.bulto&&!K.bulto.suelta)K.bulto.malla.parent?.remove(K.bulto.malla); // el que se dejó en algún lado se queda ahí
-  K.bulto=m;K.bultoW=0;K.bultoT=undefined;K.fiR=K.fiL=undefined;K.qI=null;
-  if(K.gunM)K.gunM.visible=!m;
+  const llevaba=!!K.bulto;K.bulto=m;K.bultoW=0;K.bultoT=undefined;K.fiR=K.fiL=undefined;K.qI=null;
+  if(K.gunM)K.gunM.visible=!m;if(!m&&llevaba&&!K.fpCam&&!K.sinArma)armaSaca(K); // las manos quedan libres: el arma sale de donde colgaba, no aparece
   if(m&&!m.suelta){(K.fpCam||K.chest).add(m.malla);m.malla.position.set(...(K.fpCam?CARGA.fp:CARGA.p));m.malla.rotation.set(0,Math.PI,0);}
 }
 // lo deja apoyado donde está: el bulto pasa a la escena y las manos lo sueltan de a poco
@@ -43,9 +43,12 @@ function _cargaPlomo(K){
   if(B.baja>0&&B.hacia&&!B.suelta)B.malla.quaternion.slerp(K.chest.getWorldQuaternion(_cg.q2||(_cg.q2=new THREE.Quaternion())).invert().multiply(B.hacia),B.baja);
   (B.muneca||(B.muneca=new THREE.Quaternion())).setFromAxisAngle(_cg.X,(B.vuelca||0)*(B.cede??CARGA.cede)-t);
 }
+// de dónde se toma ahora: lo que se levanta acostado cambia de asa mientras sube (asaBaja: el asa cuando está abajo del todo)
+const _cgA=[0,0,0];
+function _cargaAsa(B){if(!B.asaBaja||!(B.baja>0))return B.asa;for(let i=0;i<3;i++)_cgA[i]=lerp(B.asa[i],B.asaBaja[i],B.baja);return _cgA;}
 // resuelve una mano: lado 1 derecha, -1 izquierda. base: posición del bulto en el marco del pecho
 function _cargaMano(K,lado,base,t,peso,fp){
-  const Q=_aq,C=_cg,A=lado>0?K.armR:K.armL,a=K.bulto.asa,h=C.q.copy(_cargaTomas(K.bulto)[t]);
+  const Q=_aq,C=_cg,A=lado>0?K.armR:K.armL,a=_cargaAsa(K.bulto),h=C.q.copy(_cargaTomas(K.bulto)[t]);
   C.g.copy(K.agI||C.g.set(0.01,-0.085,0));C.g.x-=CARGA.palma(K.bulto.radio||0.012);
   if(lado>0){_espejo(h);C.g.x*=-1;}
   C.asa.set(lado*a[0],a[1],a[2]);if(!fp){C.asa.applyQuaternion(K.bulto.inc);h.premultiply(K.bulto.muneca);}C.asa.add(base);
