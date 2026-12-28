@@ -28,6 +28,27 @@ function rrPool(x,z,y,R){const m=C3(0x5e3a26),v=C3(0x2f6a48),a=0.66,b=1.16;for(c
   for(let i=0;i<7;i++){const c=C3([0xb8b0a0,0xa88a2c,0x8a2c26,0x2c4a7a,0x26262a,0x6a3a5a,0xa8582c][i]),u=x+(R()-0.5)*0.9,w=z+(R()-0.5)*1.8;for(const [r,h,g] of [[0.019,0,0.012],[0.028,0.012,0.032],[0.019,0.044,0.012]])acylL("plas",u,y+0.79+h,w,r,g,10,c,true);}
   aseg("wood",[x-0.5,y+0.87,z-0.5],[x+0.72,y+0.86,z+0.35],0.024,C3(0x9a7848));orCol(x-a,z-b,x+a,z+b,y,y+0.85);
   for(const t of [-0.7,0.7])aseg("met",[x,y+1.95,z+t],[x,y+B_ALTO,z+t],0.012,BC.grisO);for(const s of [-1,1]){lq("met",[x+s*0.06,y+1.95,z-0.8],[x+s*0.06,y+1.95,z+0.8],[x+s*0.24,y+1.76,z+0.8],[x+s*0.24,y+1.76,z-0.8],v);lq("met",[x+s*0.24,y+1.76,z-0.8],[x+s*0.24,y+1.76,z+0.8],[x+s*0.06,y+1.95,z+0.8],[x+s*0.06,y+1.95,z-0.8],v);}orB("met",x-0.06,z-0.8,x+0.06,z+0.8,y+1.94,y+1.96,v);}
+// prenda en su colgador, colgada de la barra en (u, alto): hombros caídos, mangas y ruedo con ondas; l: largo
+function rrPrenda(u,h,l,c){const f=u*37,e=0.028,m=[[0.195,-0.075],[0.255,-0.4],[0.185,-0.42],[0.145,-0.2]],p=(o,z,v,k)=>[u+o*e*k+0.012*Math.sin(z*19+f)*(-v/l),h+v,z],osc=cmul(c,0.6);
+  for(const o of [-1,1]){const q=(a,b,d,g)=>o>0?lq("fab",a,b,d,g,c):lq("fab",g,d,b,a,cmul(c,0.86));
+    // cuerpo por paños de arriba abajo; el ancho se angosta en la cintura y abre en el ruedo
+    const Z=[-1,-0.6,-0.2,0.2,0.6,1],A=v=>v>-0.2?0.15:0.142+0.035*Math.min(1,(-v-0.2)/(l-0.2)),T=z=>{const a=Math.abs(z)*0.15;return a<0.05?-0.035:-0.02-(a-0.05)*0.35;},V=[null,-0.2,-0.2-(l-0.2)*0.5,-l];
+    for(let i=0;i<5;i++)for(let j=0;j<3;j++){const P=(z,k)=>{const v=V[k]==null?T(z):V[k]+(k===3?0.012*Math.sin(z*7+f):0);return p(o,z*A(v),v,k===0?0.5:1+(k>1?0.5*Math.sin(z*8+f+k):0));};q(P(Z[i],j+1),P(Z[i+1],j+1),P(Z[i+1],j),P(Z[i],j));}
+    for(const s of [-1,1]){const w=m.map(([z,v],k)=>p(o,z*s,v,k===1||k===2?0.7:0.9)),r=p(o,0.13*s,-0.045,0.8);if(s>0){q(w[2],w[1],w[0],w[3]);q(w[3],w[0],r,r);}else{q(w[1],w[2],w[3],w[0]);q(w[0],w[3],r,r);}}}
+  aseg("met",[u,h+0.09,0],[u,h-0.02,0],0.008,BC.metal);for(const s of [-1,1])aseg("wood",[u,h-0.015,0],[u,h-0.07,s*0.17],0.016,osc);}
+// maniquí de tienda sobre su pie, con vestido o sin nada; caido: tirado en el suelo, de lado
+function rrManiqui(x,z,g,y,R,caido){const n=14,pl=C3([0xcfc0a8,0xb8b4ac,0x8a7a68][R()*3|0]),te=C3([0x7a2c30,0x2f4a5c,0x8a7038,0x54603c,0x6a4860][R()*5|0]),ves=R()<0.7,gira=caido?(a,h,b)=>[h-0.2,y+0.17+b,a]:(a,h,b)=>[a,y+h,b];
+  // [alto, medio ancho, medio fondo]: cadera, cintura, pecho, hombros, cuello y cabeza
+  const C=[[0.78,0.13,0.1],[0.9,0.165,0.115],[1.0,0.15,0.105],[1.12,0.115,0.085],[1.26,0.15,0.11],[1.36,0.175,0.105],[1.43,0.15,0.075],[1.48,0.055,0.055],[1.55,0.045,0.05],[1.6,0.062,0.075],[1.68,0.078,0.095],[1.76,0.07,0.085],[1.81,0.03,0.04]],V=[[0.42,0.27,0.24],[0.6,0.235,0.2],[0.86,0.185,0.135],[1.0,0.162,0.118],[1.12,0.128,0.098],[1.26,0.162,0.122],[1.36,0.178,0.115]];
+  orEn(x,z,g,y,()=>{const cuerpo=(k,S,c,ond)=>{const p=(i,j)=>{const t=i/n*6.2832,s=S[j],q=1+(ond&&j<2?0.09*Math.sin(t*5):0);return gira(Math.cos(t)*s[1]*q,s[0],Math.sin(t)*s[2]*q);};for(let j=0;j<S.length-1;j++)for(let i=0;i<n;i++){const u=(i+1)%n;if(caido)lq(k,p(i,j),p(u,j),p(u,j+1),p(i,j+1),c);else lq(k,p(u,j),p(i,j),p(i,j+1),p(u,j+1),c);if(ond&&!j)lq(k,p(i,j),p(u,j),p(u,j+1),p(i,j+1),cmul(c,0.5));}};
+    cuerpo("plas",C,pl);if(ves)cuerpo("fab",V,te,true);
+    if(!caido){for(const s of [-1,1])if(R()<0.8){aseg("plas",[s*0.17,y+1.36,0],[s*0.225,y+1.08,0.02],0.06,pl);aseg("plas",[s*0.225,y+1.08,0.02],[s*0.2,y+0.84,0.09],0.048,pl);}
+      aseg("cromo",[0,y+0.02,0],[0,y+0.8,0],0.03,BC.metal);acylL("cromo",0,y,0,0.19,0.02,18,BC.metal,true);orCol(-0.2,-0.2,0.2,0.2,y,y+1.8);}});}
+// vidrio de atención sobre un mesón, con el hueco para pasar papeles, y el tablero del número que toca colgando encima
+function rrVentanilla(x0,z,w,y){const n=Math.max(1,Math.round(w/1.3)),p=w/n;for(let i=0;i<=n;i++)orB("met",x0+i*p-0.02,z-0.02,x0+i*p+0.02,z+0.02,y+0.98,y+2,BC.grisO);orB("met",x0,z-0.02,x0+w,z+0.02,y+1.96,y+2.01,BC.grisO);
+  for(let i=0;i<n;i++){const a=x0+i*p+0.02,b=a+p-0.04;for(const [u0,u1,v0,v1] of [[a,b,1.26,1.96],[a,a+0.3,1,1.26],[b-0.3,b,1,1.26]])orB("glass",u0,z-0.004,u1,z+0.004,y+v0,y+v1,BC.vidrio);}
+  const c=x0+w/2,h=y+2.12,r=C3(0x7a1c18),D=[[1,1,1,0,1,1,1],[0,0,1,0,0,1,0],[1,1,0,1,0,1,1]];orB("plas",c-0.42,z-0.06,c+0.42,z+0.06,h,h+0.36,BC.negro);for(const s of [-0.3,0.3])aseg("met",[c+s,h+0.36,z],[c+s,y+B_ALTO,z],0.014,BC.grisO);
+  D.forEach((d,k)=>{const q=c+0.25-k*0.22,S=[[0,0.2,0.12,0.022],[0,0.1,0.022,0.1,1],[0.1,0.1,0.022,0.1,1],[0,0.1,0.12,0.022],[0,0,0.022,0.1,1],[0.1,0,0.022,0.1,1],[0,0,0.12,0.022]];S.forEach((s,i)=>orB("lac",q-s[0]-s[2],z-0.066,q-s[0],z-0.061,h+0.06+s[1],h+0.06+s[1]+s[3],d[i]?r:C3(0x1c1512),0));});}
 /* ---- interiores ---- */
 Object.assign(B_RUBROS,{
   // taller mecánico: elevador de dos columnas, banco con prensa, tablero de herramientas, neumáticos y tambores. Sin autos
@@ -84,5 +105,9 @@ Object.assign(B_RUBROS,{
     // tachos en gradas con los tallos secos
     const L=Math.min(3.4,d-2.8);for(const [x,z,g] of [[0.08,0.6+L,RR_IZQ],[w-0.08,0.6,RR_DER],...(w>5.6&&d>8?[[w/2,2+L,RR_IZQ],[w/2,2,RR_DER]]:[])]){if(L<0.8||g>0&&w<3)continue;orEn(x,z,g,y,()=>{for(const [v,h] of [[0,0.5],[0.36,0.22]])orB("wood",0,v,L,v+0.36,y,y+h,C3(0x6e5a40));orCol(0,0,L,0.72,y,y+0.5);for(let u=0.2;u<L-0.1;u+=0.34)for(const [v,h] of [[0.18,0.5],[0.54,0.22]]){if(R()<0.25)continue;const c=C3([0x4a5a62,0x7a3a30,0x2f5a4a,0x8a8a80][R()*4|0]);acylL("plas",u,y+h,v,0.12,0.26,10,c,false);acylL("plas",u,y+h+0.2,v,0.115,0.005,10,C3(0x2a2620),true);for(let i=0,n=3+R()*5|0;i<n;i++){const a=R()*6.28,l=0.3+R()*0.3,q=[u+Math.cos(a)*0.16,y+h+0.2+l,v+Math.sin(a)*0.13+0.03];aseg("wood",[u+Math.cos(a)*0.05,y+h+0.2,v+Math.sin(a)*0.05],q,0.008,C3(0x5a5230));if(R()<0.6)for(const s of [0,1.57])orEn(q[0],q[2],s,0,()=>{for(const o of [1,-1])lq("fab",[-0.03*o,q[1]-0.04,0],[0.03*o,q[1]-0.04,0],[0.04*o,q[1]+0.03,0.01],[-0.04*o,q[1]+0.03,0.01],C3([0x6a3a30,0x7a6238,0x5a4650][i%3]));});}}});}}}
 });
+// la tienda de ropa muestra maniquíes junto a la entrada, y la oficina atiende detrás de un vidrio
+{const suma=(k,f)=>{const a=B_RUBROS[k].arma;B_RUBROS[k].arma=function(w,d,y,R,F){a.call(this,w,d,y,R,F);f(w,d,y,R);};};
+  suma("ropa",(w,d,y,R)=>{if(d<4)return;rrManiqui(w-0.55,0.75,(R()-0.5)*0.8,y,R);if(w>4.4)rrManiqui(w-1.35,0.95,(R()-0.5)*0.9,y,R);if(w>7)for(let i=0;i<2;i++)rrManiqui(w*0.45+i*0.95,2.4+i*0.35,(R()-0.5)*2,y,R);if(d>5.5)rrManiqui(w-1.7,d*0.55,R()*3,y,R,true);});
+  suma("tramites",(w,d,y)=>rrVentanilla(0.1,2.25,Math.max(1.4,w-2.2),y));}
 // los que se arman igual que otro que ya existe
 for(const [k,b,r] of [["belleza","peluqueria","SALÓN"],["restaurante","soda","COCINA"],["pizza","soda","COCINA"],["conductores","tramites","ESCUELA DE MANEJO"],["copias","libreria","COPIAS"],["fiestas","bazar2","ARTÍCULOS DE FIESTA"],["jardin","flores","VIVERO"]])B_RUBROS[k]={...B_RUBROS[b],rotulo:r};
