@@ -96,12 +96,17 @@ function cargaVista(g,q){
   if(AR.id==="cerrojo"&&RT.id==="cerrojo"&&RT.desde<1.4){const c=cerrojoEn(RT.desde),v=c.gira*q;g.rotation.z+=0.13*v;g.rotation.x+=0.02*v+0.03*c.atras*q;g.position.x-=0.012*v;g.position.z+=0.014*c.atras*q;}
 }
 /* primera persona: la mano derecha deja la empuñadura, toma la manija, la levanta, la trae, la empuja y vuelve. El brazo entero se traslada (el hombro no se ve) */
-const _mD=new THREE.Vector3(),_mE=new THREE.Vector3();
+const _mD=new THREE.Vector3(),_mE=new THREE.Vector3(),_mP=new THREE.Vector3(),_mQ=new THREE.Vector3();
 function manoCerrojo(g){
   const K=fpBrazos.K;if(!K||AR.id!=="cerrojo")return;const tira=RT.id==="cerrojo"&&RT.desde<1.4?RT.desde:9;
   const k=Math.min(1,ARMAS.cerrojo.cad*(esAfin(ARMAS.cerrojo)&&ARMAS.cerrojo.cadAfin||1)/1.1),t=tira/k,c=cerrojoYa(tira),w=Math.max(_suave((t-0.3)/0.15)*(1-_suave((t-1.0)/0.18)),_suave(RV.der||0));
   if(w<=0)return;
   const an=1.08*c.gira,x=0.06,y=-0.025; // la bolita de la manija respecto del eje del cerrojo
-  _mE.set(x*Math.cos(an)-y*Math.sin(an)+0.017,0.052+x*Math.sin(an)+y*Math.cos(an)+0.005,0.042+PZ.CERROJO*c.atras+0.02);
-  K.armR.sh.position.add(_mD.copy(_mE).multiplyScalar(w).applyQuaternion(g.quaternion));
+  _mE.set(x*Math.cos(an)-y*Math.sin(an),0.052+x*Math.sin(an)+y*Math.cos(an),0.042+PZ.CERROJO*c.atras);
+  const R=K.mano&&K.mano.R,sh=K.armR.sh;
+  if(!R){sh.position.add(_mE.add(_mD.set(0.017,0.005,0.02)).multiplyScalar(w).applyQuaternion(g.quaternion));return;}
+  // el pulgar y el índice la pellizcan: se mide dónde quedan sus yemas y se lleva ese punto a la bolita
+  MANOS.pide(K,1,"bala",w);g.updateWorldMatrix(true,false);sh.updateWorldMatrix(true,true);
+  _mD.set(0,0,0);for(const f of [0,1])_mD.add(_mP.setFromMatrixPosition(R.b[f*3+2].matrixWorld)).add(_mP.sub(_mQ.setFromMatrixPosition(R.b[f*3+1].matrixWorld)).multiplyScalar(0.8));
+  _mD.multiplyScalar(0.5);_mE.applyMatrix4(g.matrixWorld);sh.parent.worldToLocal(_mE);sh.parent.worldToLocal(_mD);sh.position.addScaledVector(_mE.sub(_mD),w);
 }
