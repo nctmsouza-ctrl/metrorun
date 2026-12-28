@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 206 KB, 1719 líneas
+## js/config.js — 207 KB, 1721 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -21,7 +21,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 22 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 20 KB, 129 líneas
+## js/config-volver.js — 20 KB, 131 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -616,9 +616,9 @@ _mugre de la lona, de 0 a 1: chorreras que bajan de la punta, y barro y verdín 
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
 `PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
 
-## js/mundo/veredas-rotas.js — 7 KB, 42 líneas
+## js/mundo/veredas-rotas.js — 9 KB, 54 líneas
 _un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_
-`VROT:5` `VROT_L:6` `vrotAnota:8` `vrotLibre:12` `vrotLosa:14` `veredasRotas:17`
+`VROT:5` `VROT_L:6` `vrotAnota:8` `vrotCubre:11` `vrotLibre:15` `vrotLosa:18` `veredasRotas:29`
 
 ## js/mundo/vitrinas.js — 10 KB, 71 líneas
 _[palabras por renglón, letra, fondo, tinta, dibujo]_
@@ -844,9 +844,13 @@ _el tono es del edificio: cambia cada 16 m de mapa_
 ## js/mundo/escenas-calle-libres.js — 18 KB, 97 líneas
 `ECA_LIBRES:3`
 
-## js/mundo/calle-caidos.js — 8 KB, 63 líneas
+## js/mundo/muro-caido.js — 9 KB, 54 líneas
+_paño de muro caído, con el estuco hacia arriba: hiladas de ladrillo con traba que asoman en el canto quebrado _
+`PANO_ESTUCO:6` `caidoPano:9` `caidoLadrillo:34` `caidoCadena:36` `caidoLoma:48`
+
+## js/mundo/calle-caidos.js — 9 KB, 66 líneas
 _marco de una escena: a, a lo largo; b, desde el respaldo hacia el frente; h, alto_
-`caidoMarco:6` `CAIDO_GRIS:10` `caidoTrozos:12` `CAIDO_T:15` `caidoTronco:45` `caidosReparte:51`
+`caidoMarco:6` `CAIDO_GRIS:10` `caidoTrozos:12` `CAIDO_T:15` `caidoTronco:48` `caidosReparte:54`
 
 ## js/mundo/escenas-calle.js — 10 KB, 89 líneas
 _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin adornos)_
@@ -894,7 +898,7 @@ _desde aquí, coordenadas respecto del centro_
 _muros, techo y cierres_
 `CN_:6` `tunelArma:10` `TELA:52` `tunelAnden:79` `tunelVia:89`
 
-## js/mundo/metro-niveles.js — 5 KB, 57 líneas
+## js/mundo/metro-niveles.js — 4 KB, 49 líneas
 
 ## js/mundo/metro-zonas.js — 22 KB, 203 líneas
 _piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado_
@@ -1232,9 +1236,9 @@ _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
 `escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:193` `alzaPiernas:200` `alzaFrena:205` `alzaArma:210` `alzaToma:218` `alzaRecoge:228` `recogePone:245` `alzaSaca:252` `alzaCarga:254` `alzaRodilla:260` `alzaPaso:267` `alzaPone:276`
 
-## js/juego/personajes-levanta.js — 7 KB, 57 líneas
+## js/juego/personajes-levanta.js — 9 KB, 83 líneas
 _el valor de una tabla [[u, v], …] en u, suave entre una fila y la otra_
-`LEV_:5` `levEn:7` `levLugar:9` `levPone:16` `levFrente:30` `levJunta:35` `levDa:39` `levToma:47` `levTira:53`
+`LEV_:5` `levEn:7` `levLugar:9` `levPone:16` `levFrente:30` `levJunta:35` `levDa:39` `levToma:47` `levTira:53` `levFusil:59` `levPunta:68` `levPisa:73`
 
 ## js/juego/personajes-inercia.js — 6 KB, 52 líneas
 _dónde quedan manos y pies desde el lugar del jugador, sin tocar las matrices. P, h: la cadera, en ese mismo ma_
@@ -1918,9 +1922,9 @@ _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del p
 _lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta que toque. El farol que lo señala,_
 `ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:23` `zonaDuerme:39` `zonaSuceso:44` `zonaEntrega:66` `zonaLinea:68` `zonaLineas:73` `zonaFaltan:83` `zonaMapa:87` `updZonasPM:95`
 
-## js/juego/piezas-vista.js — 7 KB, 80 líneas
+## js/juego/piezas-vista.js — 7 KB, 81 líneas
 _instalada: sola, sobre su mesita o colgada del techo_
-`PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:23` `pzBulto:27` `pzSoltar:29` `pzToma:30` `piezasInstalar:31` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
+`PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:23` `pzBulto:27` `pzSoltar:29` `pzToma:30` `piezasInstalar:31` `pzSuceso:52` `pzMarcas:62` `updTraidas:70`
 
 ## js/juego/zonas-modos-vista.js — 5 KB, 54 líneas
 _lo que pasó; true si era de aquí (la llama zonaSuceso)_
@@ -1973,6 +1977,10 @@ _antena de techo sobre un trípode, con su barra para girarla. Devuelve lo que g
 ## js/juego/zonas-vivas.js — 11 KB, 94 líneas
 _a qué z está el frente de un mueble en ese punto; si no hay nada ahí, z0_
 `zvFrente:6` `ZV_CAJA:10` `zvCaja:11` `zvCajaVa:45` `zvGenerador:57` `zvGeneradorVa:58` `zvFrio:63` `zvGrados:69` `zvTablero:75` `zvTableroVa:84` `ZV_HACE:85` `zvPon:87` `updVivas:89`
+
+## js/juego/niveles-cosas.js — 8 KB, 61 líneas
+_el tablero: chapa esmaltada con la línea y sus estaciones, saltada en los bordes, y lo que él anota encima_
+`NV_LINEA:6` `nvLinea:8` `nvCajon:25` `nvLampara:31` `nvRadio:40` `nivelesCosas:48` `nvBrillo:54` `nvAnda:55`
 
 ## js/juego/encargos-vista.js — 15 KB, 153 líneas
 _lo que llega del servidor_
@@ -2038,9 +2046,9 @@ _cajón de tablas con dos asas de cuerda, la base en el origen_
 _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 `TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `updMesa:29`
 
-## js/juego/recibe-animo.js — 2 KB, 18 líneas
+## js/juego/recibe-animo.js — 4 KB, 37 líneas
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
-`recibeAnimo:6` `updAnimo:14`
+`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `updVecinoEspera:27` `recibeSaludo:33`
 
 ## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
@@ -2058,9 +2066,9 @@ _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó dere
 _¿alguien vería el cambio? Cerca y dentro del cuadro_
 `VED_:5` `vedSeVe:7` `vedVela:11` `vedMueve:18` `vedDe:41` `vecinosAviso:42`
 
-## js/juego/vecinos-vista.js — 11 KB, 135 líneas
+## js/juego/vecinos-vista.js — 11 KB, 136 líneas
 _en todo momento, estés donde estés_
-`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecPlanta:23` `vecRumbo:24` `vecEstorbos:26` `vecAnda:32` `vecTurno:49` `vecGira:60` `vecOjos:62` `vecOye:76` `vecPaso1:80` `vecinosMueve:101` `vecDibuja:125`
+`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecPlanta:23` `vecRumbo:24` `vecEstorbos:26` `vecAnda:32` `vecTurno:49` `vecGira:60` `vecOjos:62` `vecOye:76` `vecPaso1:80` `vecinosMueve:101` `vecDibuja:126`
 
 ## js/juego/charlas.js — 6 KB, 67 líneas
 _lo que está pasando, para las condiciones. id: la persona que habla, o "" si es entre varios_
