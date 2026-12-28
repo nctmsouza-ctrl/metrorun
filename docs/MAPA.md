@@ -21,7 +21,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 22 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 20 KB, 129 líneas
+## js/config-volver.js — 20 KB, 131 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -2038,9 +2038,9 @@ _cajón de tablas con dos asas de cuerda, la base en el origen_
 _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 `TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `updMesa:29`
 
-## js/juego/recibe-animo.js — 2 KB, 18 líneas
+## js/juego/recibe-animo.js — 4 KB, 37 líneas
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
-`recibeAnimo:6` `updAnimo:14`
+`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `updVecinoEspera:27` `recibeSaludo:33`
 
 ## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
@@ -2058,9 +2058,9 @@ _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó dere
 _¿alguien vería el cambio? Cerca y dentro del cuadro_
 `VED_:5` `vedSeVe:7` `vedVela:11` `vedMueve:18` `vedDe:41` `vecinosAviso:42`
 
-## js/juego/vecinos-vista.js — 11 KB, 135 líneas
+## js/juego/vecinos-vista.js — 11 KB, 136 líneas
 _en todo momento, estés donde estés_
-`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecPlanta:23` `vecRumbo:24` `vecEstorbos:26` `vecAnda:32` `vecTurno:49` `vecGira:60` `vecOjos:62` `vecOye:76` `vecPaso1:80` `vecinosMueve:101` `vecDibuja:125`
+`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecPlanta:23` `vecRumbo:24` `vecEstorbos:26` `vecAnda:32` `vecTurno:49` `vecGira:60` `vecOjos:62` `vecOye:76` `vecPaso1:80` `vecinosMueve:101` `vecDibuja:126`
 
 ## js/juego/charlas.js — 6 KB, 67 líneas
 _lo que está pasando, para las condiciones. id: la persona que habla, o "" si es entre varios_
