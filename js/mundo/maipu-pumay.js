@@ -17,7 +17,7 @@ const PYC={
 /* ---- texturas propias, según las fotos: terrazo blanco de grano fino, granito gris moteado, baldosa crema de 40 cm, chapa y cortina de tablillas ---- */
 (function(){const R=aRand(1177),C=(al,i,v,r,g,b)=>{al[i*4]=r*v;al[i*4+1]=g*v;al[i*4+2]=b*v;};
   ATS.pyter=1.2;ATX.pyter=mkTS(256,0.6,(S,al,hh,ro)=>{const n=tnoise(S,64,2,R);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,w=R(),j=x<1||y<1,v=j?0.82:(n[i]>0.7?0.86:0.95)+(w-0.5)*0.07;C(al,i,v,240,239,234);hh[i]=j?0.3:0.5;ro[i]=0.2+w*0.06;}});
-  ATS.pygra=0.8;ATX.pygra=mkTS(256,0.6,(S,al,hh,ro)=>{const n=tnoise(S,48,2,R),m=tnoise(S,96,1,R),f=tnoise(S,128,1,aRand(1178));for(let i=0;i<S*S;i++){const w=R(),v=f[i]>0.66?0.5:m[i]>0.64?1.04:0.76+0.12*n[i];C(al,i,v+(w-0.5)*0.2,214,210,204);hh[i]=0.5;ro[i]=0.28+w*0.08;}});
+  ATS.pygra=0.8;ATX.pygra=mkTS(256,0.6,(S,al,hh,ro)=>{const n=tnoise(S,48,2,R),m=tnoise(S,96,1,R),f=tnoise(S,128,1,aRand(1178));for(let i=0;i<S*S;i++){const w=R(),v=f[i]>0.66?0.62:m[i]>0.64?1:0.78+0.12*n[i];C(al,i,v+(w-0.5)*0.14,214,210,204);hh[i]=0.5;ro[i]=0.28+w*0.08;}});
   ATS.pybal=1.6;ATX.pybal=mkTS(256,2,(S,al,hh,ro)=>{const n=tnoise(S,10,3,R),T=[];for(let k=0;k<16;k++)T.push(R());for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,j=(x&63)<1||(y&63)<1,w=R(),v=j?0.66:0.92+T[(y>>6)*4+(x>>6)]*0.05+(n[i]-0.5)*0.05+(w-0.5)*0.02;C(al,i,v,238,232,220);hh[i]=j?0.2:0.6;ro[i]=j?0.8:0.26;}});
   // tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "pycor" (cortina metálica enrollable, 8 cm)
   const tab=n=>(S,al,hh,ro)=>{const P=S/n,m=tnoise(S,6,3,R);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,q=(y%P)/P,v=(q<0.1?0.5:0.86+0.12*Math.sin(q*Math.PI))+(m[i]-0.5)*0.12;C(al,i,v,232,232,232);hh[i]=q<0.1?0:0.4+0.6*Math.sin(q*Math.PI);ro[i]=0.5;}};
@@ -294,7 +294,7 @@ function pumayPajaritos(){const C=PYC,S=PY_S,E=PY_E,cr=PYC.crema,ne=C3(0x17181a)
   F(77.8,82.4,3.65,7.5,0,0.2,"lac",bl,true);F(78.9,81.3,5.1,7.15,0.2,0.4,"lac",C3(0x2a6ac0),true);F(78.9,81.3,4.4,5.05,0.2,0.4,"lac",C3(0x4a9a3a),true);
   // volumen café salido 1,2 m sobre el acceso norte
   pyBC("stuc",E,82.4,E+1.1,95.8,4.7,12.8,C3(0x2c1f18));pyCafe("e",E+1.1,82.4,95.8,4.7,12.8,5401);{const R=aRand(77);for(const [sd,c] of [["s",82.4],["n",95.8]])pyCara("stuc",sd,c+(sd==="s"?-0.01:0.01),E,E+1.1,4.7,12.8,cmul(C3(0x4a3428),0.9+R()*0.2));}
-  for(const [dx,dy,col] of [[-0.55,0.5,0x5a8a4a],[0.55,0.5,0xb08a3a],[-0.55,-0.6,0x3a5a9a],[0.55,-0.6,0xa04a3a]])pyB("lac",E+1.24,91+dx-0.45,E+1.3,91+dx+0.45,9+dy-0.45,9+dy+0.45,C3(col)); // cuatro placas desteñidas, sin nombre
+  if(!SIN_DIBUJO)["COMERCIAL","CENTRO"].forEach((t,i)=>letrasPone(2971+i*6,6.6,0.95,C3(0xd6d0c2),null,[t],(x,v,k)=>pyP3(E+1.13+k,8.1+i*1.3+v,85.8+x))); // letras de volumen con lo que es el edificio, sin nombre
   for(const n of [86.15,91.1,95.8])pyBC("conc",E-0.05,n-0.2,E+0.2,n+0.2,0.15,4.7,bl);F(80.7,95.8,3.8,4.7,0,0.1,"lac",ne);
   pyVidriera("e",E,86.3,90.9,{p:[87.9,89.5],let:[2.85,3.6],col:0x3f8a52,marca:0xe8e6e0,afi:[0xe0d8c8]});pyVidriera("e",E,91.3,95.5,{p:[92.6,94.2],let:[2.85,3.6],col:0x24262a,afi:[0x2a5fc0]});
   // remate norte: local blanco con ventana arriba y paño negro
@@ -302,7 +302,7 @@ function pumayPajaritos(){const C=PYC,S=PY_S,E=PY_E,cr=PYC.crema,ne=C3(0x17181a)
   F(95.8,99.5,3.7,4.6,0,0.12,"lac",C3(0x2a5aa8));F(95.8,99.5,8,12.5,0,0.12,"lac",ne);
   // estructura del letrero del techo, sin letras, y fuste crema con antena detrás
   const L=(a,b,g)=>aseg("met",a,b,g||0.09,C3(0x2f4f8a)),q=(n,y,d)=>pyP3(E+0.4-(d||0),y,n);for(const y of [13.4,14.5,15.6])L(q(86,y),q(94.6,y));for(let n=86;n<94.7;n+=1.43){L(q(n,12.8),q(n,15.7));L(q(n,15,0),q(n,12.8,1.5),0.07);}
-  pyBC("stuc",-61.5,71.4,-59.1,73.8,PY_PAR-1,26,cr);pyB("met",-61.6,71.3,-59,73.9,26,26.15,al);aseg("met",pyP3(-60.3,26,72.6),pyP3(-60.3,32,72.6),0.07,al);for(const [x,n] of [[-59.07,72.2],[-59.07,73]])for(const [dy,col] of [[0,0x3a5a9a],[0.9,0x5a8a4a]])pyB("lac",x,n-0.32,x+0.05,n+0.32,23+dy-0.32,23+dy+0.32,C3(col));
+  pyBC("stuc",-61.5,71.4,-59.1,73.8,PY_PAR-1,26,cr);pyB("met",-61.6,71.3,-59,73.9,26,26.15,al);aseg("met",pyP3(-60.3,26,72.6),pyP3(-60.3,32,72.6),0.07,al);pyB("lac",-59.07,71.9,-59.02,73.3,22.7,24.2,C3(0x9a9488));
   for(const [e,n] of [[-48,38.5],[-44.5,38.5],[-41,38.5],[-48,36],[-44.5,36]])pumayMesaTerraza(e,n);
 }
 // mesa de fierro apernada: pata con base en cruz, viga que lleva los dos asientos en voladizo y respaldo curvo hacia afuera. A alguna le falta un asiento

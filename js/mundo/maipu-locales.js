@@ -106,12 +106,9 @@ function mlRackRedondo(R){const r=0.55;CY("cromo",0.6,0,0.6,0.25,0.03,MLM,12);CY
 function mlMesaDoblada(w,d,R){pb("wood",0,0.72,0,w,0.76,d,mlRGB(0xd8c8a8));for(const x of [0.04,w-0.08])for(const z of [0.04,d-0.08])pb("met",x,0,z,x+0.04,0.72,z+0.04,MLV);
   for(let z=0.05;z<d-0.3;z+=0.38)mlProductos(0.05,w-0.05,0.76,z,z+0.34,"doblada",R,0.2);pcol(0,0,w,d,0.8);}
 // maniquí estilizado (sin cara), con la prenda del color de la tienda
-function mlManiqui(R,mujer){const c=mlRGB(mlPick(R,ML.pal)),P=mlRGB(0xe4e0da),b=mlRGB(mlPick(R,[0x1a2a4a,0x2a2a2a,0x8a7a6a])),q=0.25;CY("cromo",q,0,q,0.18,0.02,MLM,12);
-  if(mujer){for(const x of [-0.06,0.06])CY("porc",q+x,0.02,q,0.04,0.62,P,8);LT("fab",q,0.55,q,[[0.19,0],[0.15,0.22],[0.11,0.42]],b,{seg:12});} // falda
-  else for(const x of [-0.075,0.075])CY("fab",q+x,0.04,q,0.07,0.9,b,8);
-  LT("fab",q,0.88,q,mujer?[[0.14,0],[0.1,0.18],[0.14,0.38],[0.12,0.52],[0.045,0.57]]:[[0.14,0],[0.13,0.18],[0.165,0.4],[0.14,0.54],[0.05,0.59]],c,{seg:12});
-  for(const x of [-1,1]){const h=mujer?0.14:0.165;TB("fab",[[q+x*h*0.85,1.38,q],[q+x*(h+0.05),1.2,q],[q+x*(h+0.06),1.1,q]],0.042,c,{seg:6});TB("porc",[[q+x*(h+0.06),1.1,q],[q+x*(h+0.05),0.86,q+0.03]],0.028,P,{seg:6});}
-  LT("porc",q,1.43,q,[[0.045,0],[0.04,0.1],[0.07,0.15],[0.088,0.24],[0.075,0.33],[0.03,0.38],[0.001,0.385]],P,{seg:12});pcol(0.05,0.05,0.45,0.45,1.8);}
+function mlManiqui(R,mujer){const c=mlRGB(mlPick(R,ML.pal)),P=mlRGB(0xd2cdc4),b=mlRGB(mlPick(R,[0x1a2a4a,0x2a2a2a,0x8a7a6a])),q=0.25;CY("cromo",q,0,q,0.18,0.02,MLM,12);
+  if(!SIN_DIBUJO){const w=WPd(q,0,q),f=w[0]*5.1+w[2]*3.7,T=(x,h,z)=>WPd(q+x,h,q+z);mnCuerpo("porc",T,P,f,[1,1]);mnRopa("polera",T,c,f);if(mujer){mnPiernas("porc",T,P,f);mnRopa("falda",T,b,f+1);}else mnRopa("pantalon",T,b,f+1);} // maniquies.js
+  pcol(0.05,0.05,0.45,0.45,1.8);}
 // probador con cortina
 function mlProbador(w,d,R){const c=mlRGB(mlPick(R,[0x5a4a3a,0x2a2a30,0x7a2a2a,0x3a4a5a]));for(const x of [0,w-0.06])pb("lac",x,0,0,x+0.06,2.3,d,MLB);pb("lac",0,0,0,w,2.3,0.06,MLB);
   pb("cromo",0,2.25,d-0.06,w,2.27,d-0.04,MLM);SH("fab",12,2,(u,v)=>[0.06+u*(w*0.75),0.12+v*2.1,d-0.05+Math.sin(u*31)*0.04],c,{});pb("espejo",0.1,0.4,0.065,w-0.1,2.0,0.07,mlRGB(0xc8d0d4));

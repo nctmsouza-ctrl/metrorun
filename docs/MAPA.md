@@ -322,9 +322,9 @@ _une las piezas quietas (userData.une) del mismo material y nivel: cientos de ma
 _[id, categoría, alto en m, pisos, [x,z, x,z, ...], [[x0,x1,z0,z1], ...] rectángulos con fachada e interior]_
 `MAIPU_REAL:5`
 
-## js/mundo/maipu-locales.js — 78 KB, 575 líneas
+## js/mundo/maipu-locales.js — 77 KB, 572 líneas
 _marco del local: x a lo largo del muro del fondo, z desde el fondo hacia el frente (la vitrina queda en z=D)_
-`mlMarco:11` `mlAt:22` `mlLibre:24` `mlToma:26` `mlMuro:28` `mlTramo:34` `mlSuelta:37` `MLB:42` `mlCaja:44` `mlMeson:48` `mlGondolaBaja:51` `mlCara:58` `mlProductos:60` `mlColgadas:93` `mlMuroRopa:97` `mlRackRedondo:100` `mlMesaDoblada:106` `mlManiqui:109` `mlProbador:116` `mlLuminoso:120` `mlBancada:122` `mlVitrina:125` `mlJoyas:130` `mlSilla:136` `mlMesaRedonda:139` `ML_PAL:141` `mlPiso:148` `mlCorre:150` `mlDisco:152` `mlMostrador:154` `mlRepisas:156` `mlListones:160` `mlMesaCuad:161` `mlMesaDos:163` `mlRopa:165` `mlLenceria:172` `mlFarmacia:182` `mlPisoTramo:216` `mlJoyeria:217` `mlOptica:223` `mlCalzado:236` `mlDeportes:249` `mlSucursal:261` `mlTelefonia:270` `mlVitrinaFundas:280` `mlElectronica:282` `mlBelleza:289` `mlPeluqueria:296` `mlLibreria:305` `mlPasteleria:312` `mlDonas:325` `mlCafeteria:338` `mlComidaRapida:349` `mlJugueteria:365` `mlCambio:370` `mlSalud:376` `mlDental:383` `mlCajaCompensacion:391` `mlBanos:399` `mlBodega:441` `mlMuroPerfume:449` `mlIslaCosmetica:452` `mlBarraDoble:457` `mlTarima:460` `mlMuroSeccion:462` `mlMuroZapatos:463` `ML_DIB:465` `mlCartel:467` `mlSeccion:470` `mlPasillo:473` `mlMultiEntrada:475` `mlMultiPiso1:482` `mlMultitienda:502` `mlLavadora:522` `mlSofa:524` `mlAmbiente:526` `mlCama:532` `mlComedor:535` `mlModulo:539` `mlVacio:551` `mlLocal:554` `ML_BOTIN:571`
+`mlMarco:11` `mlAt:22` `mlLibre:24` `mlToma:26` `mlMuro:28` `mlTramo:34` `mlSuelta:37` `MLB:42` `mlCaja:44` `mlMeson:48` `mlGondolaBaja:51` `mlCara:58` `mlProductos:60` `mlColgadas:93` `mlMuroRopa:97` `mlRackRedondo:100` `mlMesaDoblada:106` `mlManiqui:109` `mlProbador:113` `mlLuminoso:117` `mlBancada:119` `mlVitrina:122` `mlJoyas:127` `mlSilla:133` `mlMesaRedonda:136` `ML_PAL:138` `mlPiso:145` `mlCorre:147` `mlDisco:149` `mlMostrador:151` `mlRepisas:153` `mlListones:157` `mlMesaCuad:158` `mlMesaDos:160` `mlRopa:162` `mlLenceria:169` `mlFarmacia:179` `mlPisoTramo:213` `mlJoyeria:214` `mlOptica:220` `mlCalzado:233` `mlDeportes:246` `mlSucursal:258` `mlTelefonia:267` `mlVitrinaFundas:277` `mlElectronica:279` `mlBelleza:286` `mlPeluqueria:293` `mlLibreria:302` `mlPasteleria:309` `mlDonas:322` `mlCafeteria:335` `mlComidaRapida:346` `mlJugueteria:362` `mlCambio:367` `mlSalud:373` `mlDental:380` `mlCajaCompensacion:388` `mlBanos:396` `mlBodega:438` `mlMuroPerfume:446` `mlIslaCosmetica:449` `mlBarraDoble:454` `mlTarima:457` `mlMuroSeccion:459` `mlMuroZapatos:460` `ML_DIB:462` `mlCartel:464` `mlSeccion:467` `mlPasillo:470` `mlMultiEntrada:472` `mlMultiPiso1:479` `mlMultitienda:499` `mlLavadora:519` `mlSofa:521` `mlAmbiente:523` `mlCama:529` `mlComedor:532` `mlModulo:536` `mlVacio:548` `mlLocal:551` `ML_BOTIN:568`
 
 ## js/mundo/maipu-pumay.js — 65 KB, 557 líneas
 _tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "pycor" (cortina metálica enrollab_
@@ -612,9 +612,13 @@ _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cad
 _los que salen de lo que hay de verdad en ese punto (letreros-datos.js); sin K, W, X ni Ñ, que no están en letr_
 `LET_RUBRO:5` `LET_FAMILIA:19` `LET_FIJAS:21` `LET_PUESTAS:22` `LET_CERCA:25` `letReal:27` `letLista:33` `avisoPone:45` `LET_ESTILO:69` `letForma:71` `letrasPone:79`
 
-## js/mundo/rubros-reales.js — 23 KB, 117 líneas
+## js/mundo/maniquies.js — 6 KB, 46 líneas
+_S: anillos [alto, centro a, centro b, medio ancho, medio fondo], unidos en curva; o: {n lados, m filas por tra_
+`mnTubo:6` `MN_CUERPO:12` `mnCuerpo:27` `mnRopa:34` `mnBotada:42`
+
+## js/mundo/rubros-reales.js — 22 KB, 113 líneas
 _[x, z del letrero, rubro que tenía, rubro real]_
-`RUB_REAL:5` `RUB_PUESTOS:9` `rubroReal:10` `RR_IZQ:12` `rrBotella:13` `rrBotellero:15` `rrRueda:17` `rrCamilla:19` `rrBiombo:20` `rrTambor:21` `RR_SILLAS:22` `rrIslas:24` `rrPool:26` `rrPrenda:32` `rrManiqui:41` `rrVentanilla:49`
+`RUB_REAL:5` `RUB_PUESTOS:9` `rubroReal:10` `RR_IZQ:12` `rrBotella:13` `rrBotellero:15` `rrRueda:17` `rrCamilla:19` `rrBiombo:20` `rrTambor:21` `RR_SILLAS:22` `rrIslas:24` `rrPool:26` `rrPrenda:32` `rrManiqui:41` `rrVentanilla:45`
 
 ## js/mundo/interior-fondo.js — 7 KB, 55 líneas
 _antes de armar: hasta dónde llegaba cada lote. Después se le pasa a fondoPinta_
@@ -695,9 +699,9 @@ _muros: zócalo, franja roja y blanca a media altura, hormigón gris con juntas_
 _portal rojo de la óptica, con la cortina a medio subir_
 `SC_LOTE:6` `SC_E:7` `suClinica:30`
 
-## js/mundo/maipu-sur-galeria.js — 17 KB, 108 líneas
+## js/mundo/maipu-sur-galeria.js — 17 KB, 110 líneas
 _a = x - 30 a la altura de cada bloque_
-`SG_A:8` `SG_TIPOS:10` `SG_HONDO:22` `SG_LETRA:23` `sgHilera:24` `SG_N:32` `SG_ISLAS:53` `sgLucarnas:56` `sgCerchas:58` `sgCampana:60` `sgIsla:62` `sgManiqui:68` `sgLona:70` `SG_PASAJE:74` `sgFuera:75` `SG_OESTE:96` `sgOeste:97` `SG_ESTE:101` `sgEste:102` `suGaleriaPH:105`
+`SG_A:8` `SG_TIPOS:10` `SG_HONDO:22` `SG_LETRA:23` `sgHilera:24` `SG_N:32` `SG_ISLAS:53` `sgLucarnas:56` `sgCerchas:58` `sgCampana:60` `sgIsla:62` `sgManiqui:68` `sgLona:70` `SG_PASAJE:76` `sgFuera:77` `SG_OESTE:98` `sgOeste:99` `SG_ESTE:103` `sgEste:104` `suGaleriaPH:107`
 
 ## js/mundo/maipu-sur-5abril.js — 15 KB, 77 líneas
 _galpón de hormigón rayado, al sur del paso de autos_

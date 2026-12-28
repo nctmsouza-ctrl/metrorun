@@ -38,13 +38,9 @@ function rrPrenda(u,h,l,c,T=a=>a){const f=u*37,e=0.028,m=[[0.195,-0.075],[0.255,
     for(const s of [-1,1]){const w=m.map(([z,v],k)=>p(o,z*s,v,k===1||k===2?0.7:k?0.4:0.9)),r=p(o,0.1*s,-0.04,0.45);if(s>0){q(w[2],w[1],w[0],w[3]);q(w[3],w[0],r,r);}else{q(w[1],w[2],w[3],w[0]);q(w[0],w[3],r,r);}}}
   aseg("met",T([u,h+0.09,0]),T([u,h-0.02,0]),0.008,BC.metal);for(const s of [-1,1])aseg("wood",T([u,h-0.015,0]),T([u,h-0.07,s*0.17]),0.016,osc);}
 // maniquí de tienda sobre su pie, con vestido o sin nada; caido: tirado en el suelo, de lado; libre: sin choque, dentro de una vitrina
-function rrManiqui(x,z,g,y,R,caido,libre){const n=14,pl=C3([0xcfc0a8,0xb8b4ac,0x8a7a68][R()*3|0]),te=C3([0x7a2c30,0x2f4a5c,0x8a7038,0x54603c,0x6a4860][R()*5|0]),ves=R()<0.7,gira=caido?(a,h,b)=>[h-0.2,y+0.17+b,a]:(a,h,b)=>[a,y+h,b];
-  // [alto, medio ancho, medio fondo]: cadera, cintura, pecho, hombros, cuello y cabeza
-  const C=[[0.78,0.13,0.1],[0.9,0.165,0.115],[1.0,0.15,0.105],[1.12,0.115,0.085],[1.26,0.15,0.11],[1.36,0.175,0.105],[1.43,0.15,0.075],[1.48,0.055,0.055],[1.55,0.045,0.05],[1.6,0.062,0.075],[1.68,0.078,0.095],[1.76,0.07,0.085],[1.81,0.03,0.04]],V=[[0.42,0.27,0.24],[0.6,0.235,0.2],[0.86,0.185,0.135],[1.0,0.162,0.118],[1.12,0.128,0.098],[1.26,0.162,0.122],[1.36,0.178,0.115]];
-  orEn(x,z,g,y,()=>{const cuerpo=(k,S,c,ond)=>{const p=(i,j)=>{const t=i/n*6.2832,s=S[j],q=1+(ond&&j<2?0.09*Math.sin(t*5):0);return gira(Math.cos(t)*s[1]*q,s[0],Math.sin(t)*s[2]*q);};for(let j=0;j<S.length-1;j++)for(let i=0;i<n;i++){const u=(i+1)%n;if(caido)lq(k,p(i,j),p(u,j),p(u,j+1),p(i,j+1),c);else lq(k,p(u,j),p(i,j),p(i,j+1),p(u,j+1),c);if(ond&&!j)lq(k,p(i,j),p(u,j),p(u,j+1),p(i,j+1),cmul(c,0.5));}};
-    cuerpo("plas",C,pl);if(ves)cuerpo("lino",V,te,true);
-    if(!caido){for(const s of [-1,1])if(R()<0.8){aseg("plas",[s*0.17,y+1.36,0],[s*0.225,y+1.08,0.02],0.06,pl);aseg("plas",[s*0.225,y+1.08,0.02],[s*0.2,y+0.84,0.09],0.048,pl);}
-      aseg("cromo",[0,y+0.02,0],[0,y+0.8,0],0.03,BC.metal);acylL("cromo",0,y,0,0.19,0.02,18,BC.metal,true);if(!libre)orCol(-0.2,-0.2,0.2,0.2,y,y+1.8);}});}
+function rrManiqui(x,z,g,y,R,caido,libre){const pl=C3([0xcfc0a8,0xb8b4ac,0x8a7a68][R()*3|0]),te=C3([0x7a2c30,0x2f4a5c,0x8a7038,0x54603c,0x6a4860][R()*5|0]),ves=R()<0.7,T=caido?(a,h,b)=>[h-0.2,y+0.17+b,a]:(a,h,b)=>[a,y+h,b],q=x*7.3+z*3.1;
+  orEn(x,z,g,y,()=>{mnCuerpo("plas",T,pl,q,caido?[0,0]:[R()<0.8,R()<0.8]);if(ves)mnRopa("vestido",T,te,q); // maniquies.js
+    if(!caido){aseg("cromo",[0,y+0.02,0],[0,y+0.8,0],0.03,BC.metal);acylL("cromo",0,y,0,0.19,0.02,18,BC.metal,true);if(!libre)orCol(-0.2,-0.2,0.2,0.2,y,y+1.8);}});}
 // vidrio de atención sobre un mesón, con el hueco para pasar papeles, y el tablero del número que toca colgando encima
 function rrVentanilla(x0,z,w,y){const n=Math.max(1,Math.round(w/1.3)),p=w/n;for(let i=0;i<=n;i++)orB("met",x0+i*p-0.02,z-0.02,x0+i*p+0.02,z+0.02,y+0.98,y+2,BC.grisO);orB("met",x0,z-0.02,x0+w,z+0.02,y+1.96,y+2.01,BC.grisO);
   for(let i=0;i<n;i++){const a=x0+i*p+0.02,b=a+p-0.04;for(const [u0,u1,v0,v1] of [[a,b,1.26,1.96],[a,a+0.3,1,1.26],[b-0.3,b,1,1.26]])orB("glass",u0,z-0.004,u1,z+0.004,y+v0,y+v1,BC.vidrio);}

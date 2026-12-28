@@ -65,11 +65,13 @@ function sgIsla(a,b,w,l,y,R,i){const V=C3(0x23483a),B=BC.blanco,k=C3(SG_LETRA[i%
   if(i%3!==1)orCara("pytab","w",0.03,0.1,l-0.1,y+1.25+(i%2)*0.3,y+2.2,C3(0x7c8488));orCara("pytab","e",w-0.03,0.1,l-0.1,y+1.5-(i%2)*0.4,y+2.2,C3(0x7c8488));
   for(const h of [0.45,0.83]){orB("lac",0.08,l-0.5,w-0.08,l-0.08,y+h,y+h+0.025,B);for(let x=0.15;x<w-0.4;x+=0.24)if(R()<0.4)rbCosa(x,y+h+0.025,l-0.35,R);}for(let x=0.2;x<w-0.4;x+=0.19)if(R()<0.5)orB("fab",x,l-0.14,x+0.15,l-0.1,y+1.35+R()*0.2,y+2.1,BC.cosas[Math.floor(R()*7)%7]);rbSilla(w*0.6,l*0.45,R()*6,y,0x24262a,R()<0.4);});}
 // mitad de un maniquí con pantalón, sobre tarima
-function sgManiqui(a,b,y,c,caido){orEn(a,b,caido?1.2:0,y,()=>{if(caido){orB("fab",0,-0.1,0.95,0.14,y+0.02,y+0.2,c);return;}for(const u of [-0.15,0.03])orB("fab",u,-0.07,u+0.12,0.07,y+0.08,y+0.85,c);orB("fab",-0.16,-0.09,0.16,0.09,y+0.8,y+1.02,c);acylL("plas",0,y+1.02,0,0.12,0.04,10,BC.blanco,true);});}
-// lona tendida entre cuatro orillas, con comba
-function sgLona(a0,b0,a1,b1,y,col,sd){const R=aRand(sd),n=Math.ceil((a1-a0)/2.6),m=Math.ceil((b1-b0)/2.6),H=[];for(let i=0;i<=n;i++){H.push([]);for(let j=0;j<=m;j++)H[i].push(y-(i%3&&i<n&&j&&j<m?0.25+R()*0.3:0.05));}
-  for(let i=0;i<n;i++)for(let j=0;j<m;j++){if(R()<0.1)continue;const x=a0+(a1-a0)*i/n,X=a0+(a1-a0)*(i+1)/n,z=b0+(b1-b0)*j/m,Z=b0+(b1-b0)*(j+1)/m,P=[[x,H[i][j+1],Z],[X,H[i+1][j+1],Z],[X,H[i+1][j],z],[x,H[i][j],z]];lq("fab",...P,col);lq("fab",...P.slice().reverse(),cmul(col,0.8));}
-  for(let i=0;i<=n;i+=3){const x=a0+(a1-a0)*i/n;aseg("met",[x,y+0.03,b0],[x,y+0.03,b1],0.05,BC.grisO);}}
+function sgManiqui(a,b,y,c,caido){orEn(a,b,caido?1.2:0,y,()=>{const T=caido?(p,h,q)=>[h,y+0.13+q,p]:(p,h,q)=>[p,y+h,q];mnRopa("pantalon",T,c,a*5+b);mnTubo("plas",[[1.0,0,0,0.14,0.1],[1.05,0,0,0.136,0.097],[1.06,0,0,0.12,0.08],[1.062,0,0,0.002,0.002]],T,BC.blanco,{n:18});if(!caido){for(const s of [-1,1])acylL("plas",0.087*s,y,0,0.03,0.09,8,BC.blanco,true);}});} // medio cuerpo con pantalón: maniquies.js
+// lona tendida entre cuatro orillas: hace bolsa entre un tubo y otro, con arrugas que tiran hacia las amarras, agua marcada en el fondo y la orilla deshilachada
+function sgLona(a0,b0,a1,b1,y,col,sd){const L=a1-a0,A=b1-b0,p=3*L/Math.ceil(L/2.6),tubos=Math.max(1,Math.round(L/p)),paso=L/tubos,bolsa=i=>0.32+0.3*Math.abs(Math.sin(i*2.7+sd));
+  const alto=(u,v)=>{const x=u*tubos,i=Math.min(tubos-1,Math.floor(x)),f=x-i,k=Math.sin(f*Math.PI)*(0.35+0.65*Math.sin(v*Math.PI));return [y-bolsa(i)*k-0.03*Math.sin(v*A*2.6+f*5+sd)*k-0.02*Math.sin((v*A+f*2)*7+i),f,k];};
+  gasMalla("fab",tubos*12,Math.max(8,Math.round(A*2.2)),L,A,(u,v)=>{const o=(Math.abs(v-0.5)*2)**12,x=u*L;return [a0+x,alto(u,v)[0]-0.09*o*(1+Math.sin(x*3.1+sd)),b0+v*A+o*Math.sign(0.5-v)*(0.12+0.12*Math.sin(x*1.9+sd)+0.05*Math.sin(x*7.3))];},
+    (u,v)=>{const [,f,k]=alto(u,v);return cmul(col,(1.02-0.34*k*k+0.07*Math.sin((v*A+f*2)*7)+0.06*Math.sin(u*L*2.3+v*A*1.7+sd))*(Math.min(f,1-f)<0.05?0.72:1));});
+  for(let i=0;i<=tubos;i++)aseg("met",[a0+i*paso,y+0.03,b0],[a0+i*paso,y+0.03,b1],0.05,BC.grisO);}
 /* ---- los pasajes y los patios: suelo, techos, lonas, muros de las dos bocas y muebles. Marco: a desde x 30, b desde z 68,6 ---- */
 const SG_PASAJE={id:1129,x:SG_O[0]-12.9,z:SG_O[1],ang:SG_A,W:130,L:15};
 function sgFuera(){const A=12.9,N=C3(0x26292a),Z=C3(0x9a9c98),R=aRand(1129); // A: la a=0 del conjunto dentro de este marco
@@ -81,7 +83,7 @@ function sgFuera(){const A=12.9,N=C3(0x26292a),Z=C3(0x9a9c98),R=aRand(1129); // 
   // malla negra del pasaje sur, rota a tramos
   for(let a=A+9;a<A+106;a+=3.7){const q=aRand(Math.round(a*7));if(q()<0.2){if(q()<0.7)lq("fab",[a,3.3,11.6],[a+3,3.4,11.5],[a+2.6,2.3+q()*0.4,11.9],[a+0.6,2.5,12],N);continue;}const h=3.1+q()*0.15,e=a+3.7;for(const P of [[[a,h,13.2],[e,h,13.2],[e,3.4,11.4],[a,3.4,11.4]],[[a,3.4,15],[e,3.4,15],[e,h,13.2],[a,h,13.2]]]){lq("fab",...P,N);lq("fab",...P.slice().reverse(),cmul(N,0.8));}aseg("met",[a,3.45,11.2],[a,3.45,15.1],0.05,BC.grisO);}
   // patios: lona clara en las dos puntas y malla oscura en la entrada de Pajaritos
-  sgLona(A-1.5,1.6,A+7.4,14.6,4.6,C3(0xb9ab92),31);sgLona(A+109,5.2,A+116.6,14.8,4.4,C3(0x4a4c4c),32);sgLona(0.6,2.6,A-1.5,10.2,3.9,N,33);
+  sgLona(A-1.5,1.6,A+7.4,14.6,4.6,C3(0xb9ab92),31);sgLona(A+109,5.2,A+116.6,14.8,4.4,C3(0x4a4c4c),32);sgLona(0.6,2.6,A-1.5,10.2,3.9,C3(0x8f968c),33);
   for(const [a,b] of [[A-1.4,5.6],[A+5.6,12.4],[A+109.6,13.6]])orBC("met",a-0.06,b-0.06,a+0.06,b+0.06,0.15,4.6,BC.grisO);
   // reloj en la cabeza del primer bloque y postes con flechas
   orB("wood",A+7.2,7.2,A+7.34,8.5,2.7,3.95,C3(0x6a4628));{const S=24,p=t=>[A+7.19,3.32+Math.cos(t)*0.52,7.85+Math.sin(t)*0.52];const c=[A+7.19,3.32,7.85];for(let i=0;i<S;i+=2){const u=p(i*Math.PI*2/S),m=p((i+1)*Math.PI*2/S),v=p((i+2)*Math.PI*2/S);lq("lac",c,u,m,v,BC.blanco);lq("lac",c,v,m,u,BC.blanco);}aseg("lac",[A+7.17,3.32,7.85],[A+7.17,3.62,7.95],0.035,BC.negro);aseg("lac",[A+7.17,3.32,7.85],[A+7.17,3.12,8.22],0.028,BC.negro);}
