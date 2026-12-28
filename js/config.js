@@ -116,7 +116,7 @@ const CONFIG = {
     // pose, por momento: pierna que va adelante y la que empuja (muslo, rodilla, tobillo, abierta hacia donde salta) · ladeo hacia allá · tronco (+ atrás)
     lado: { desde: 0.5, gira: 0.7, diagonal: 0.6, pose: [[0, 0.5, 1, -0.2, 0.15, -0.05, 0.1, -0.8, -0.35, 0.3, -0.2], [0.16, 1.2, 1.7, -0.4, 0.4, -0.1, 0.12, -0.85, -0.42, 0.36, -0.1], [0.4, 1.25, 1.75, -0.4, 0.3, 0.7, 1.7, -0.5, -0.05, 0.14, -0.5], [0.64, 0.95, 0.95, -0.1, 0.5, 1, 1.9, -0.4, 0.05, -0.02, -0.55], [0.9, 0.5, 0.25, 0.15, 0.6, 0.55, 1.4, -0.3, -0.05, -0.16, -0.2], [1.15, 0.4, 0.4, 0.15, 0.4, 0.3, 1.1, -0.2, -0.05, -0.08, -0.15]] },
     // [momento de 0 a 1, valor]. va: rad que se abre hacia donde salta la pierna que recibe · empuja: la otra (el ladeo de la cadera ya la abre) · Alza: rodilla que sube al empujar · Rod: rodillas · ladea: tronco hacia donde va, y al recibir se echa atrás · alto: m de los pies al suelo
-    salta: { agacha: 0.45, tronco: 0.2,
+    salta: { agacha: 0.45, tronco: 0.2, sale: 0.62, resbala: [0.17, 0.22], // sale: s después de caer en que, si no camina, se detiene resbalando · resbala: m que sigue agachado, y rad que se echa contra el envión
       va: [[0, 0.15], [0.4, 0.55], [0.72, 0.72], [1, 0.45]], vaAlza: [[0, 0.3], [0.28, 0.5], [0.7, 0], [1, 0]], vaRod: [[0, 1.2], [0.25, 1.35], [0.7, 0.3], [0.88, 1.2], [1, 1.25]],
       empuja: [[0, 0.05], [0.28, -0.08], [0.6, -0.35], [1, 0]], empujaRod: [[0, 1], [0.28, 0.12], [0.6, 1.3], [1, 1.5]],
       ladea: [[0, 0.3], [0.25, 0.68], [0.62, 0.34], [0.85, -0.24], [1, -0.05]], alto: [[0, 0], [0.28, 0], [0.5, 0.04], [0.74, 0], [1, 0]] }

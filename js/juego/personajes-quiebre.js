@@ -10,6 +10,7 @@ function quiebreAnda(s,hv,dt,K){
     if(!q.on||s.dashT>q.dash+0.05){q.t=0;q.dura=Math.max(0.12,s.dashT);}
     q.t+=dt;q.u=clamp(1-s.dashT/q.dura,0,1);const n=Math.max(hv,0.01),c=Math.cos(s.face),e=Math.sin(s.face);q.la=(s.vx*c-s.vz*e)/n;q.ad=(-s.vx*e-s.vz*c)/n;q.dash=s.dashT;
   }
+  if(dash)q.sale=QUI_.salta.sale;else q.sale=Math.max(0,(q.sale||0)-dt); // recién cayó del quiebre: si no sigue caminando, resbala con los dos pies plantados (reposoFrena)
   q.on=dash;const pisa=dash||s.skidT>0&&s.onGround;q.w+=((pisa?1:0)-q.w)*(1-Math.exp(-(pisa?40:14)*dt)); // derrapando tampoco se hunden los piesif(q.w<0.01)q.w=0;
   const piso=s.onGround&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!dash&&!s.inmovil,dA=piso?s.cutA||0:0,D=QUI_.dobla;q.pl=Math.max(0,q.pl-dt);q.cool=Math.max(0,q.cool-dt);
   if(piso&&hv>4&&Math.abs(dA)>0.85&&!q.cool){ // dobla: el pie de afuera es el que tiene que pisar ahora. Lo que le falte al paso se adelanta en unos cuadros. Devolverse pide más: aguanta más y se hunde más
@@ -22,8 +23,11 @@ function quiebreAnda(s,hv,dt,K){
   q.k=q.pl?Math.sin(Math.PI*Math.pow(clamp(1-q.pl/q.dura2,0,1),0.7)):0;
   const giro=piso&&hv>3.5?Math.max(clamp(Math.abs(s.cutS||0)/1.1,0,1)*clamp(hv/7,0.4,1.2),clamp(Math.abs(s.bank)/0.45,0,1)):0;q.c+=(Math.max(giro,q.k)-q.c)*(1-Math.exp(-(giro>q.c?20:7)*dt));
 }
+// cuánto manda el resbalón con que se detiene al caer del quiebre (1 recién caído, 0 ya parado)
+const quiebreResbala=K=>{const q=K.qb;return q&&!q.on&&q.sale>0&&K.repOk?suave(Math.min(1,q.sale/QUI_.salta.sale*1.4)):0;};
 // doblando: la pierna de afuera queda larga y empuja hacia el lado; la de adentro recoge
 function quiebreDobla(s,K,TJ){
+  {const f=quiebreResbala(K)*QUI_.salta.resbala[1],q=K.qb;if(f){TJ.hipsRZ+=q.la*f;TJ.spRZ+=q.la*f*0.6;TJ.spRX+=q.ad*f*0.6;TJ.chRX+=q.ad*f*0.4;TJ.hdRX-=q.ad*f*0.8;}} // se echa contra el envión
   const q=K.qb,C=QUI_.dobla,cs=s.cutS||0,k=clamp(Math.abs(cs)/1.1,0,1)*Math.min(1,q.c),sg=cs>=0?1:-1,p=q.k;
   if(k>0.01){const F=sg>0?"R":"L",D=sg>0?"L":"R";
     TJ["th"+F+"Z"]+=sg*C.abre*k;TJ["th"+D+"Z"]+=sg*C.cruza*k;TJ["kn"+D]+=C.recoge*k;TJ["an"+D]+=0.1*k;
@@ -35,7 +39,8 @@ function quiebreDobla(s,K,TJ){
 }
 // el ladeo entero tiene un tope suave: se sumaban cuatro y el cuerpo quedaba acostado
 function quiebreTope(s,K,TJ){const q=K.qb;if(!q||q.c<0.01)return;const T=QUI_.dobla.tope,z=T*Math.tanh(TJ.hipsRZ/T);TJ.hipsRZ=lerp(TJ.hipsRZ,z,Math.min(1,q.c*1.5));}
-function quiebreAlto(K,y){const q=K.qb;if(q?.tras>0)y-=q.carga*suave(q.tras/QUI_.media.asienta); // sale agachado de la media vuelta, y se levanta corriendo
+function quiebreAlto(K,y){const q=K.qb;{const f=quiebreResbala(K);if(f)y=Math.min(y,H0-QUI_.salta.resbala[0]*(0.5+0.5*f));}
+  if(q?.tras>0)y-=q.carga*suave(q.tras/QUI_.media.asienta); // sale agachado de la media vuelta, y se levanta corriendo
   return q&&q.c>0.01?lerp(y,Math.max(y,H0-QUI_.dobla.hondo-QUI_.dobla.frena*q.duro*q.k),Math.min(1,q.c*2)):y;} // cuánto puede bajar la cadera, a lo más
 // el quiebre: empuja con la pierna de atrás, va por el aire a ras de suelo, y recibe con la de adelante
 const _quC=(u,L)=>{let i=0;while(i<L.length-2&&u>L[i+1][0])i++;const [a,x]=L[i],[b,y]=L[i+1];return lerp(x,y,suave(clamp((u-a)/(b-a),0,1)));};
