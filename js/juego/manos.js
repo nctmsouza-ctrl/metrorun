@@ -20,6 +20,7 @@ const MANOS=(()=>{
     palma:[0, -22,0,2,2, -8,-6,4,3, 0,-7,3,3, 7,-6,4,3, 14,-4,6,4],              // apoyada plana
     entre:[0, -6,10,14,12, -2,12,34,16, 1,14,38,18, 4,14,38,18, 8,14,36,18]};    // la de arriba al reanimar: abraza a la de abajo
   P.rollo=[0, -10,14,20,18, -3,26,38,22, 1,30,40,24, 5,32,40,24, 9,32,38,24];     // rodeando un rollo de venda o un cargador
+  P.peldano=[0, -14,34,34,26, -2,64,74,40, 1,66,76,42, 4,66,76,42, 7,64,72,40];   // agarrado de un peldaño: los dedos pasan por encima y bajan por el otro lado
   P.pinza=[0, 4,24,24,18, -2,38,42,24, 1,44,46,28, 5,58,60,34, 9,62,60,34];      // un cartucho entre el pulgar y dos dedos
   P.bala=[0, -4,24,31,25, 8,46,44,19, -4,52,33,13, 6,58,60,34, 10,62,60,34];     // al recargar: yemas enfrentadas a 23 mm, con la bala apretada entre ellas (la cinemática cambia «pinza», que deja 39)
   P.indice=[0, 2,22,30,24, -4,4,6,5, 2,52,66,40, 6,58,70,42, 10,60,70,42];     // apretando un botón: el índice estirado y los demás recogidos

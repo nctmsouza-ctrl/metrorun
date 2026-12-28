@@ -31,6 +31,9 @@ const C = evaluar(`(()=>{const [a,b]=js,paso=s=>{for(let i=0;i<s*20;i++)redPasoC
   const bota=()=>redEnMundo(w,js,()=>{a.st.invuln=0;hurt(1e4,a);});bota();paso(0.1);const r={cae:a.caida&&a.caida.k,vida:a.st.hp,quieto:a.st.inmovil};
   b.ciclo=[0,0,1,0];paso(1.5);r.antes=!!a.caida;paso(1);r.pie=!a.caida&&!a.st.inmovil&&a.st.hp>0;b.ciclo=[0,0,0,0];
   bota();paso(CAIDA_.caidoCombate+0.2);r.muere=a.caida.k;paso(CAIDA_.reaparecer+0.2);r.vuelve=!a.caida&&a.st.pm&&a.st.hp===hpMax(a.prog);r.veces=a.caidas;return r;})()`);
+// solo en la sala y sin querer esperar: de caído a PM-01 al tiro. Con compañeros, la espera corre igual
+const Y = evaluar(`(()=>{const [a]=js,L=[a],r={};const prueba=(L)=>{pon(a,0,0.1,0);a.caida=null;a.st.pm=false;a.ciclo=[0,0,0,0,0,1];redEnMundo(w,L,()=>{a.st.invuln=0;hurt(1e4,a);});for(let i=0;i<8;i++)redPasoCiclo(w,L,0.05);const v=!a.caida&&a.st.pm&&a.st.hp>0;a.ciclo=[0,0,0,0,0,0];return v;};r.solo=prueba(L);r.grupo=prueba(js);a.caida=null;return r;})()`);
+prueba('volverYa', Y.solo && !Y.grupo, Y);
 prueba('caer', C.cae === 'caido' && C.vida === 0 && C.quieto && C.antes && C.pie && C.muere === 'muerto' && C.vuelve && C.veces === 1, C);
 // un muro de por medio: ni la mordida ni la onda llegan; sin el muro, sí
 const G = evaluar(`(()=>{const [a]=js,r={};for(const con of [true,false]){redEnMundo(w,js,()=>{

@@ -2,7 +2,7 @@
    avisa si sirve para eso y el mapa grande marca dónde buscarlo. Reglas de la racha en pendientes.js; números en CONFIG.volver.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const SAL={t:0,metas:[],pide:0,lugares:[],lugT:0};
+const SAL={t:0,sube:0,metas:[],pide:0,lugares:[],lugT:0};
 const SALIDA=(()=>{const el=document.createElement("section");el.id="salida";el.hidden=true;el.setAttribute("aria-live","polite");stage.append(el);return el;})();
 const TRIUNFO=(()=>{const el=document.createElement("section");el.id="triunfo";el.hidden=true;stage.append(el);return el;})();
 function salidaNueva(){SAL.t=0;SALIDA.hidden=TRIUNFO.hidden=true;SAL.metas=[];SAL.pide=0;}
@@ -97,10 +97,12 @@ function salidaMuestra(d){
   const min=Math.max(1,Math.round(d.seg/60)),falta=need(prog.lvl)-prog.xp,subio=prog.lvl>d.lvl,gana="+"+(d.xp+d.bono)+" XP";
   // la línea va de un nivel al otro, como el recorrido del letrero del lugar, y se llena con lo de esta salida
   const via=n("div","","via"),i=n("i"),pc=x=>clamp(x*100,0,100)+"%",va=pc(prog.xp/need(prog.lvl));i.style.width=va;via.append(i,n("b",prog.lvl),n("b",prog.lvl+1));
-  i.animate([{width:subio?"0%":pc((prog.xp-d.xp-d.bono)/need(prog.lvl))},{width:va}],{duration:1300,delay:500,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"});
+  // si se subió, primero se completa el nivel de antes y parte de nuevo
+  i.animate(subio?[{width:"55%",easing:"ease-in"},{width:"100%",offset:0.42},{width:"0%",offset:0.421,easing:"cubic-bezier(.2,.7,.2,1)"},{width:va}]:[{width:pc((prog.xp-d.xp-d.bono)/need(prog.lvl))},{width:va}],{duration:subio?1700:1300,delay:400,easing:subio?"linear":"cubic-bezier(.2,.7,.2,1)",fill:"backwards"});
   if(subio&&/^NIVEL/.test(toastEl.textContent))toastT=Math.min(toastT,0.1); // ya lo dice el cierre, en grande
-  const prox=n("small","","prox"),cerca=falta/need(prog.lvl)<=VOL_.cierre.casi;prox.append(n(cerca?"mark":"span",(cerca?"Te faltan solo ":"A ")+falta+" XP para el nivel "+(prog.lvl+1)),": +"+CJ_.vidaPorNivel+" de vida y golpeas más fuerte");
-  TRIUNFO.replaceChildren(n("small","De vuelta en PM-01 · "+min+" min"+(subio?" · "+gana:"")),n("h2",subio?"Nivel "+prog.lvl:gana),via,...(subio?[n("strong","+"+CJ_.vidaPorNivel*(prog.lvl-d.lvl)+" de vida")]:[]),prox); // un solo premio en grande; el que sigue, más chico
+  const prox=n("small","","prox"),cerca=falta/need(prog.lvl)<=VOL_.cierre.casi;prox.append(n(cerca?"mark":"span",(cerca?"Te faltan solo ":"A ")+falta+" XP para el nivel "+(prog.lvl+1)),n("span","+"+CJ_.vidaPorNivel+" de vida y golpeas más fuerte","da"));
+  TRIUNFO.replaceChildren(n("small","De vuelta en PM-01 · "+min+" min"+(subio?" · "+gana:"")),n("h2",subio?"Nivel "+prog.lvl:gana,subio?"nivel":""),via,...(subio?[n("strong","+"+CJ_.vidaPorNivel*(prog.lvl-d.lvl)+" de vida")]:[]),prox); // un solo premio en grande; el que sigue, más chico
+  SAL.sube=subio?0:d.xp+d.bono;
   if(salTraje())TRIUNFO.append(n("small",salTraje()));
   if(d.trae.length)TRIUNFO.append(cosas(d.trae,"",salSirve));
   if(subio)[392,494,588,784].forEach((f,k)=>audLuego(()=>tone(f,f,0.5+k*0.15,"triangle",0.045),k*130));
@@ -111,6 +113,8 @@ function salidaMuestra(d){
     const D=datoDe(ciclo.alijo),[p,...L2]=Object.entries(da),f=n("div","","foto");f.style.backgroundImage="url(img/datos/"+D.id+".webp)";f.append(n("small","El dato de Rubén"),n("h4",datoPremio()),cosas([p])); // el lugar y, encima, el premio
     g.append(f,cosas(L2),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+datoMetros(CAJAS[dt])+" m"),n("small",D.cuida?"Lo cuidan "+D.cuida+" Pesadillas":"Nadie sabe qué lo cuida"));L.push(g);
   }
+  // y, para cerrar lo ganado, adónde ir ahora: la foto del lugar, el premio y a cuántos metros
+  if(dt>=0){const D=datoDe(ciclo.alijo),f=n("footer"),t=n("div");f.style.backgroundImage="linear-gradient(90deg,rgb(12 13 12/.86) 30%,rgb(12 13 12/.25)),url(img/datos/"+D.id+".webp)";t.append(n("small","Ahora, a buscar"),n("h4",datoPremio()),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+datoMetros(CAJAS[dt])+" m"));f.append(t,cosas([Object.entries(datoDa(ciclo.alijo,d.r))[0]]));TRIUNFO.append(f);}
   // la racha, a palotes como en el muro del baúl: cuántas van y qué dan
   const pal=n("p","","palotes"),q=n("span",d.r>1?d.r+" salidas seguidas":"Volviste entero");
   for(let i=0;i<tope;i++)pal.append(n("s","",i<d.r?"si":""));{const g=n("small","Al salir, en el baúl: ");g.append(n("strong",nombreDe(rachaDa(d.r)||{})));q.append(g);};pal.append(q,cosas(Object.entries(rachaDa(d.r)||{}),"baul"));
@@ -125,10 +129,16 @@ function salToma(titulo,L,pie,r=0){ // r: la racha, si viene del baúl
   $("trae")?.remove();e.addEventListener("animationend",q=>{if(q.target===e)e.remove();});stage.append(e);
 }
 // un cuadro (lo llama el bucle)
+// la XP ganada sube desde cero hasta su número
+function salidaCuenta(){
+  if(TRIUNFO.hidden||!SAL.sube)return;const k=clamp((VOL_.cierre.dura-SAL.t-0.3)/VOL_.cierre.cuenta,0,1);
+  wT(TRIUNFO.querySelector("h2"),"+"+Math.round(SAL.sube*(1-Math.pow(1-k,3)))+" XP");if(k===1)SAL.sube=0;
+}
 function updSalida(dt){
   if(!started||!ciclo.on)return;updReservas();updHoja();updPorton();updTorreLejos();updAnimita();updGuirnalda();updLetrero();updPatio();updLlegada();updAcopio();updCamino();updCaja();updMesa();
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
   if(!TRIUNFO.hidden&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){TRIUNFO.hidden=true;SALIDA.hidden=false;datoDice();} // Rubén habla del dato justo cuando aparece
+  salidaCuenta();hintEl.classList.toggle("buscar",/Salir a buscar/.test(hintEl._p||"")); // salir de nuevo es lo que más importa: su aviso pesa como el panel
   // una cosa a la vez: de espaldas a la compuerta manda el panel; de frente, el cartón que ya dice lo mismo
   stage.classList.toggle("antePuerta",!SALIDA.hidden&&hojaMira());
   if(SAL.t>0&&!paused&&((SAL.t-=dt)<=0||ciclo.fuera)){SAL.t=0;SALIDA.hidden=TRIUNFO.hidden=true;}

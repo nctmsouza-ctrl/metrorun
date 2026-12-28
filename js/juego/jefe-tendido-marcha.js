@@ -69,15 +69,16 @@ function tenPies(e,dt,v,K){
     if(del&&!vuela){ // los brazos: la estacada, los postes y el pisotón
       const q=est.find(q=>q.o.pata<0||q.o.pata===k);let g=null;
       if(q){_tB.set(q.o.x,q.o.y||0,q.o.z);if(q.o.pata<0)_tB.addScaledVector(_tC.set(1,0,0).transformDirection(raiz.matrixWorld),lado*1.6);g=q.t/q.o.wind;}
-      else if(!muro&&(a.acc==="postes"||a.acc==="pisa")){_tB.set(TEN_PIE[k][0]*0.8,0,TEN_PIE[k][2]*1.12);raiz.localToWorld(_tB);tenPega(a,_tB,_tN);g=a.t/(a.acc==="pisa"?TEN.descarga.aviso:TEN.postes.junta+TEN.postes.cae);}
+      else if(!muro&&(a.acc==="postes"||a.acc==="pisa"||a.acc==="latigo"&&k===1)){const la=a.acc==="latigo";_tB.set(TEN_PIE[k][0]*(la?1:0.8),0,TEN_PIE[k][2]*1.12);raiz.localToWorld(_tB);tenPega(a,_tB,_tN);g=a.t/(la?TEN.latigazo.aviso:a.acc==="pisa"?TEN.descarga.aviso:TEN.postes.junta+TEN.postes.cae);}
       if(g!==null&&g<1.6){
         if(!f.alza){f.alza=true;f.de.copy(f.p);}
-        const w=ariSuave(g/0.55),z=clamp((g-0.8)/0.2,0,1),al=(q?1.5:1.85)*s*(1-z*z);
+        const w=ariSuave(g/0.55),z=clamp((g-0.8)/0.2,0,1),al=(q?1.5:a.acc==="latigo"?1.25:1.85)*s*(1-z*z);
         f.p.lerpVectors(f.de,_tB,w);f.p.y=lerp(f.de.y,_tB.y+al,w)+(g>0.55&&g<0.8?Math.sin(a.t*60)*0.04:0);f.n.set(0,1,0);f.on=false;f.u=1;
         if(g>=1&&!f.clava){f.clava=true;ariRetumba(e,a.acc==="postes"?0.6:0.35,30);ariEmpuje(m,"peso",1.6);}if(g<1)f.clava=false;
         f.ta=g>=1?0:0.75*w*(1-z)-0.2*z*(1-z)*4;f.ci=g>=1?0:tenCurva(g,[0,0.3,0.6,0.95,1],[0,0.9,-0.5,-0.55,0]);f.err=0;f.obj.copy(_tB);continue;
       }
     }
+    if(f.alza&&(m.laT??9)<0.15&&!muro){f.alza=f.clava=false;f.on=true;f.u=1;f.n.set(0,1,0);f.p.y=tenPega(a,_tB.copy(f.p),_tN).y;ariRetumba(e,0.3,26);ariEmpuje(m,"peso",1.4);} // la mano que lanzó el cable queda plantada: de ahí tira
     if(f.alza){f.alza=f.clava=false;f.de.copy(f.p);f.dn.copy(f.n);f.u=0;f.T=0.4;f.alto=0.9;f.on=false;}
     if(vuela){ // en el aire: las piernas empujan y quedan atrás, los brazos se estiran buscando dónde agarrarse; al final baja todo
       const u=clamp(a.t/(a.T||1),0,1),q=TEN_PIE[k],cae=a.acc!=="vuela";
