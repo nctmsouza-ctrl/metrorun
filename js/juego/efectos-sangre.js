@@ -11,7 +11,7 @@ const SANGRE=(function(){
   // gotas: hilos finos que se alargan hacia donde van; pegadas a la cámara se achican, si no parecen aceitunas
   const NG=340,G=[],mG=malla(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.28,metalness:0}),NG);let ig=0,vivas=0;
   for(let i=0;i<NG;i++)G.push({t:0,p:[0,0,0],v:[0,0,0],r:0,col:0,piso:0,deja:false,e:1});
-  const TINTE=0.3; // el verde y el azul van bajos en el dibujo y altos en el color: así el brillo sale casi blanco y no rojo
+  const TINTE=0.2,BRILLO=2; // BRILLO: cuánto más claro que la sangre puede ser un reflejo; con 1 el punto de luz salía rojo opaco · el verde y el azul van bajos en el dibujo y altos en el color: así el brillo sale casi blanco y no rojo
   // reventón: un abanico disparejo que nace del corte y va hacia donde cruza el golpe: hilos torcidos que se cortan en gotas; parejo para todos lados parecía una estrella
   // tres momentos de cada uno: chorro entero, hilos que se cortan y gotas sueltas. Así se deshace en vez de ponerse transparente, que se veía rosado
   // en un cuerpo chico va el dibujo de la mitad: los mismos hilos salen el doble de gruesos; achicando el grande se perdían y quedaba una nube oscura
@@ -30,13 +30,13 @@ const SANGRE=(function(){
   // el lienzo deja negro lo transparente y, de lejos, ese negro se mezclaba en la orilla y la sangre parecía hollín
   function moja(A,n){
     // lo vacío, que es casi todo, se salta entero; de borde a borde el dibujo no llega a la orilla
-    const N=n*n,H=new Float32Array(N),B=new Float32Array(N),D=new Uint8Array(N*4),liso=255*0.4*TINTE;
-    for(let i=0;i<N;i++){const a=A[i*4+3];if(a)H[i]=a/255*(0.25+0.75*A[i*4]/255);D[i*4]=255*0.4;D[i*4+1]=D[i*4+2]=liso;}
+    const N=n*n,H=new Float32Array(N),B=new Float32Array(N),D=new Uint8Array(N*4),liso=255*0.4*TINTE/BRILLO;
+    for(let i=0;i<N;i++){const a=A[i*4+3];if(a)H[i]=a/255*(0.25+0.75*A[i*4]/255);D[i*4]=255*0.4/BRILLO;D[i*4+1]=D[i*4+2]=liso;}
     for(let i=2;i<N-2;i++)B[i]=(H[i-2]+H[i-1]+H[i]+H[i+1]+H[i+2])/5;
     for(let i=2*n;i<N-2*n;i++)H[i]=(B[i-2*n]+B[i-n]+B[i]+B[i+n]+B[i+2*n])/5;
     for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){const p=j*n+i,t=H[p];if(!t)continue;
-      const x=(H[p-1]-H[p+1])*3.2,y=(H[p+n]-H[p-n])*3.2,l=Math.sqrt(x*x+y*y+1),luz=Math.max(0,(-0.35*x+0.75*y+0.56)/l),b=(-0.25*x+0.62*y+0.74)/l,br=b>0.85&&t>0.17?b**45*Math.min(1,t*3-0.5):0,v=(0.14+0.72*luz*luz)*(0.8+0.6*t),o=((n-1-j)*n+i)*4;
-      D[o]=255*Math.min(1,v+br*0.55);D[o+1]=255*Math.min(1,v*TINTE+br*0.8);D[o+2]=255*Math.min(1,v*TINTE+br*0.6);D[o+3]=A[p*4+3];}
+      const x=(H[p-1]-H[p+1])*3.2,y=(H[p+n]-H[p-n])*3.2,l=Math.sqrt(x*x+y*y+1),luz=Math.max(0,(-0.35*x+0.75*y+0.56)/l),b=(-0.25*x+0.62*y+0.74)/l,br=b>0.9&&t>0.2?b**70*Math.min(1,t*3-0.6):0,v=(0.07+0.95*luz*luz)*(1.25-0.62*t)/BRILLO,o=((n-1-j)*n+i)*4;
+      D[o]=255*Math.min(1,v+br*0.9);D[o+1]=255*Math.min(1,v*TINTE*(1.1-0.6*t)+br*0.7);D[o+2]=255*Math.min(1,v*TINTE*(1.1-0.6*t)+br*0.5);D[o+3]=A[p*4+3];}
     const T=new THREE.DataTexture(D,n,n);T.magFilter=THREE.LinearFilter;T.minFilter=THREE.LinearMipmapLinearFilter;T.generateMipmaps=true;T.needsUpdate=true;return T;
   }
   // rocío: nube corta en el punto del impacto
@@ -96,7 +96,7 @@ const SANGRE=(function(){
     // el reventón: una nube sale hacia quien disparó, donde se ve, y las demás siguen la bala
     const mx=camera.matrixWorld.elements,de=d[0]*mx[0]+d[2]*mx[2],cruza=Math.abs(de)>0.45,giro=cruza?Math.atan2(0.25,de):Math.random()*6.283,cx=camera.position.x-x,cz=camera.position.z-z,cl=Math.hypot(cx,cz)||1; // hacia dónde va el golpe visto en la pantalla · cruza: pasó de lado (un fierro), y la sangre se va con él
     const F=forma&&S.forma[forma]||{abre:0.5,largo:1,ancho:1,junto:0},da=0.03*Math.min(1.2,k)+F.junto*Math.sqrt(esc),vuelta=F.junto>0&&!cruza,mayor=esc>1.3?1.45:1.15,lejos=forma?S.forma.fuerza[0]+S.forma.fuerza[1]*k:1;const roc=col===S.color?S.rocio[0]:col===S.oscura?S.rocio[1]:col,nr=k>1.3?6:4;
-    for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%3===1?1:-1,ab=h<0?al(0.55,1.15):1,q=h<0?(an?an.q||0.05:0.16):-0.1*i;r.s.material.color.setHex(roc);if(h<0){const c=r.s.material.color.multiplyScalar(S.vivo);c.g/=TINTE;c.b/=TINTE;}r.tx=h<0?(esc>1.3?TXR:TXC)[Math.random()*3|0]:null;r.s.material.map=r.tx?r.tx[0]:TX_HUMO;r.o=h<0?1:cruza?0.12:0.2;r.roto=h>=0;r.col=roc;r.p0=p0;r.an=r.tx&&an||null;if(r.an)r.u=(r.u||new THREE.Vector3()).copy(an.r).applyMatrix4(an.b.matrixWorld);r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-F.abre,F.abre)*(vuelta&&!i?0.2:1):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-da,da),y+al(-da,da),z+cz/cl*q+al(-da,da));
+    for(let i=0;i<nr;i++){const r=R[ir++%R.length],h=i%3===1?1:-1,ab=h<0?al(0.55,1.15):1,q=h<0?(an?an.q||0.05:0.16):-0.1*i;r.s.material.color.setHex(roc);if(h<0){const c=r.s.material.color.multiplyScalar(S.vivo*BRILLO);c.g/=TINTE;c.b/=TINTE;}r.tx=h<0?(esc>1.3?TXR:TXC)[Math.random()*3|0]:null;r.s.material.map=r.tx?r.tx[0]:TX_HUMO;r.o=h<0?1:cruza?0.12:0.2;r.roto=h>=0;r.col=roc;r.p0=p0;r.an=r.tx&&an||null;if(r.an)r.u=(r.u||new THREE.Vector3()).copy(an.r).applyMatrix4(an.b.matrixWorld);r.s.center.set(h<0?0.22:0.5,0.5);r.s.material.rotation=h<0?giro+al(-F.abre,F.abre)*(vuelta&&!i?0.2:1):Math.random()*6.283;r.s.position.set(x+cx/cl*q+al(-da,da),y+al(-da,da),z+cz/cl*q+al(-da,da));
       r.ax=h<0?F.largo*lejos*(vuelta&&!i?mayor:1):1;r.ay=h<0?F.ancho*(vuelta&&!i?mayor:1)*(Math.random()<0.5?-1:1):1;r.t=r.d=h<0?al(...S.vive):al(0.1,0.16);r.k=al(0.2,0.3)*Math.min(2,0.6+k*0.4)*(h<0?cruza?2:1.35:0.8)*(h<0&&esc<=1.3?S.chico*esc:esc)*ab;{const s=cruza&&h<0?1:h;const f=h<0&&!cruza?(an?0.12:0.4):1;const la=h<0?al(-0.9,0.9):0;r.v=[d[0]*al(0.5,1.6)*s*f-d[2]*la,al(-0.2,0.9),d[2]*al(0.5,1.6)*s*f+d[0]*la];};r.s.visible=true;}
     muro(x+d[0]*0.3,y,z+d[2]*0.3,d,col,Math.min(1.5,k));
     if(k>=S.reguero.desde&&performance.now()-tAb>250&&p0>-50&&y-p0<3.2&&Math.hypot(d[0],d[2])>0.3){const L=S.reguero.largo*(0.7+0.3*Math.min(3,k))*Math.min(1.8,esc)*al(0.85,1.15),h=Math.hypot(d[0],d[2]),a=Math.atan2(-d[2],d[0])+al(-0.15,0.15),X=x+d[0]/h*L*0.45,Z=z+d[2]/h*L*0.45,q=piso(X,Z,p0+0.3);if(q>-50){tAb=performance.now();mancha(X,q,Z,0,1,0,L,col,0.45,a);}} // en el suelo queda el abanico, hacia donde cruzó el golpe; uno por golpe, que dos cruzados forman una V
@@ -110,8 +110,8 @@ const SANGRE=(function(){
     mG.instanceColor.needsUpdate=true;vivas=1;
   }
   // hilo que sale de una herida abierta: gotas pesadas, sin nube
-  function chorrea(x,y,z,vx,vz,esc){if(efectosMudos||!S.activa||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos*0.5)return;const p0=piso(x+vx*0.4,z+vz*0.4,y);
-    for(let i=0;i<4;i++){const g=G[ig++%NG];g.t=1.6;g.e=1;g.r=(0.0035+0.008*Math.random()**3)*esc;g.col=S.oscura;g.deja=i===0;g.piso=p0;g.p[0]=x+al(-0.05,0.05)*esc;g.p[1]=y;g.p[2]=z+al(-0.05,0.05)*esc;g.v[0]=vx+al(-0.25,0.25);g.v[1]=al(-0.2,0.6);g.v[2]=vz+al(-0.25,0.25);mG.setColorAt((ig-1)%NG,_c.setHex(S.oscura));}
+  function chorrea(x,y,z,vx,vz,esc,grueso=1){if(efectosMudos||!S.activa||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos*0.5)return;const p0=piso(x+vx*0.4,z+vz*0.4,y);
+    for(let i=0;i<4;i++){const g=G[ig++%NG];g.t=1.6;g.e=1;g.r=(0.0035+0.008*Math.random()**3)*esc*grueso;g.col=S.oscura;g.deja=i===0;g.piso=p0;g.p[0]=x+al(-0.05,0.05)*esc;g.p[1]=y;g.p[2]=z+al(-0.05,0.05)*esc;g.v[0]=vx+al(-0.25,0.25);g.v[1]=al(-0.2,0.6);g.v[2]=vz+al(-0.25,0.25);mG.setColorAt((ig-1)%NG,_c.setHex(S.oscura).multiplyScalar(grueso>1?0.5:1));}
     mG.instanceColor.needsUpdate=true;vivas=1;}
   // una gota sola en el suelo que hay bajo (x,y,z)
   function gotea(x,y,z,tam,col){const p=piso(x,z,y);if(p>-50&&y-p<1.5)mancha(x,p,z,0,1,0,tam,col);}
@@ -125,7 +125,7 @@ const SANGRE=(function(){
   function marca(){mT=S.marca;mk.style.opacity=1;if(typeof _noiseBurst==="function"){_noiseBurst(0.05,2600,"bandpass",2.4,0.07,900);tone(1480,620,0.07,"triangle",0.05);}}
   function upd(dt){
     if(mT>0){mT-=dt;mk.style.opacity=clamp(mT/(S.marca*0.6),0,1);mk.style.setProperty("--a",(0.45+0.55*clamp(1-(S.marca-mT)/0.07,0,1)).toFixed(2)+"em");}
-    for(const r of R)if(r.t>0){r.t-=dt;const f=1-r.t/r.d;if(r.t<=0){r.s.visible=false;continue;}const va=!r.tx?1:S.pegado[f<S.rompe?0:1];if(r.tx){r.s.material.map=r.tx[f<0.3?0:f<S.rompe?1:2];r.v[1]-=7*dt*va;if(!r.roto&&f>=S.rompe)rompe(r);}if(r.an){r.an.b.updateWorldMatrix(true,false);_n.copy(r.an.r).applyMatrix4(r.an.b.matrixWorld);r.s.position.add(_n).sub(r.u);r.u.copy(_n);}for(let a=0;a<3;a++)r.s.position.setComponent(a,r.s.position.getComponent(a)+r.v[a]*dt*va); /* mientras es un chorro entero no se separa de la herida: crece desde ella; antes el abanico completo salía volando */{const q=r.k*(0.5+1.1*(1-(1-f)*(1-f)));r.s.scale.set(q*r.ax,q*r.ay,1);}r.s.material.opacity=r.o*(r.tx?clamp(1-(f-S.rompe)/0.2,0,1):1-f*f);}
+    for(const r of R)if(r.t>0){r.t-=dt;const f=1-r.t/r.d;if(r.t<=0){r.s.visible=false;continue;}const va=!r.tx?1:S.pegado[f<S.rompe?0:1];if(r.tx){r.s.material.map=r.tx[f<S.rompe*0.5?0:f<S.rompe?1:2];r.v[1]-=(f<S.rompe?7:16)*dt*va;if(!r.roto&&f>=S.rompe)rompe(r);}if(r.an){r.an.b.updateWorldMatrix(true,false);_n.copy(r.an.r).applyMatrix4(r.an.b.matrixWorld);r.s.position.add(_n).sub(r.u);r.u.copy(_n);}for(let a=0;a<3;a++)r.s.position.setComponent(a,r.s.position.getComponent(a)+r.v[a]*dt*va); /* mientras es un chorro entero no se separa de la herida: crece desde ella; antes el abanico completo salía volando */{const q=r.k*(0.5+1.1*(1-(1-f)*(1-f)));r.s.scale.set(q*r.ax,q*r.ay*(r.tx?1-0.35*clamp((f-S.rompe)/(1-S.rompe),0,1):1),1);}r.s.material.opacity=r.o*(r.tx?clamp((1-f)/(1-S.rompe)*2.8,0,1):1-f*f);}
     if(vivas){vivas=0;for(let i=0;i<NG;i++){const g=G[i];if(!(g.t>0))continue;g.t-=dt;g.v[1]-=9.8*dt;for(let a=0;a<3;a++)g.p[a]+=g.v[a]*dt;
         if(g.p[1]<=g.piso+0.01){if(g.deja){const y=piso(g.p[0],g.p[2],g.piso+0.3);if(y>-50)mancha(g.p[0],y,g.p[2],0,1,0,al(...S.gota),g.col);}g.t=0;}
         if(g.t<=0){mG.setMatrixAt(i,_0);continue;}
