@@ -30,7 +30,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
     const url = `http://127.0.0.1:${PORT}/`, [A, B] = await Promise.all([0, 1].map(() => pagina(b, url + '?vocacion&prueba=real&intro=no')));
     await entra(A, url, '#redCrear'); await entra(B, url, '#redUnirse');
-    const sala = [...partidas.salas.values()][0], [ja, jb] = sala.jugadores, w = sala.mundo, z = w.mis.zona, P = await A.evaluate(() => ({ L: PZA_.lista.prensa.lugares, T: { x: TAL_.x - 0.6, y: -6.85, z: TAL_.z } }));
+    const sala = [...partidas.salas.values()][0], [ja, jb] = sala.jugadores, w = sala.mundo, z = w.mis.zona, P = await A.evaluate(() => ({ L: PZA_.lista.prensa.lugares, T: Object.fromEntries(['prensa', 'generador'].map(k => { const q = pzDonde(k); return [k, { x: q.x, y: -6.85, z: q.z }]; })) }));
     const va = (j, q, pm = false) => { j.cola.length = 0; Object.assign(j.st, { x: q.x, y: q.y + 0.1, z: q.z, vx: 0, vy: 0, vz: 0, pm, hp: 1e5 }); }, limpia = () => { w.enemigos.length = 0; };
     const usa = async (p, txt) => { await hasta('usar ' + txt, () => p.evaluate(t => !!useCur && useCur.txt.startsWith(t), txt), 40000); await p.evaluate(() => doUse()); };
     w.alijo.gente.push('mecanico'); w.alijo.pzl = { prensa: 1 }; z.m = 'taller:0';
@@ -51,7 +51,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     await usa(B, 'LEVANTAR'); await hasta('la lleva B', () => z.z.e === 1 && z.z.j === jb.id); await hasta('A la ve en B', () => A.evaluate(id => !!otros.get(id).K.bulto, jb.id));
 
     // ---- en el refugio: B la instala y queda a la vista para los dos; con la última, el taller sube solo
-    va(ja, P.T, true); va(jb, P.T, true); await usa(B, 'INSTALAR LA PRENSA'); for (const p of [A, B]) await hasta('puesta', () => p.evaluate(() => ciclo.alijo.pz.prensa === 1 && PZV.puestas.prensa.visible && ZONV.p.paso === 1 && !CUERPO.bulto));
+    va(ja, P.T.generador, true); va(jb, P.T.prensa, true); await usa(B, 'INSTALAR LA PRENSA'); for (const p of [A, B]) await hasta('puesta', () => p.evaluate(() => ciclo.alijo.pz.prensa === 1 && PZV.puestas.prensa.visible && ZONV.p.paso === 1 && !CUERPO.bulto));
     z.paso = 2; await hasta('sale el generador', () => z.z?.id === 'generador'); Object.assign(z.z, { e: 1, j: ja.id }); await usa(A, 'INSTALAR EL GENERADOR');
     for (const p of [A, B]) { await hasta('nivel 2', () => p.evaluate(() => ciclo.alijo.taller === 1 && PZV.puestas.generador.visible && tallerLista().some(q => q.id === 'b9'))); await hasta('lo dice', () => dijo(p, 'SUBIÓ EL TALLER A NIVEL 2')); }
     const g = await A.evaluate(() => { cicloGuardar(); return redGuardado().alijo; }); prueba('subeSolo', g.taller === 1 && g.pz.prensa === 1 && g.pz.generador === 1 && g.abre.taller === 1, { pz: g.pz, abre: g.abre });

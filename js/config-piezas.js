@@ -9,21 +9,22 @@
 CONFIG.piezas={
   r:2, vacio:"bitacora",                      // m para tomarla · lo que hay donde no estaba
   ruido:16, cadaRuido:5,                   // al caminar con una pieza algo suena: a cuántos m se oye y cada cuántos s
-  // dónde se instalan las de cada zona, y cómo se dice
+  pone:{r:1.35,baja:0.7,suelta:0.4,echa:[0.35,0.7],ojo:[0.62,0.65]}, // al instalar: a cuántos m de su lugar hay que estar · s que tarda en bajarla y s que las manos tardan en soltarla · rad que el cuerpo se echa encima, si va en alto y si va en el suelo · en primera persona: a cuántos m queda la vista y cuánto se adelanta como mucho
+  // en qué zona se instala cada una, y cómo se dice. El punto justo es su puesta (pzDonde)
   donde:{taller:{...CONFIG.taller,en:"el banco del taller",a:"AL TALLER"},enfermeria:{...CONFIG.enfermeria,en:"la enfermería",a:"A LA ENFERMERÍA"},
     anden:{x:3.2,y:-21.3,z:-99,r:3,en:"el andén de don Washington",a:"AL ANDÉN"},habitaciones:{x:52,y:-6.85,z:-98.5,r:3,en:"las habitaciones",a:"A LAS HABITACIONES"}},
   lista:{
-    prensa:{nombre:"PRENSA",la:"la prensa",prop:"prensa",kg:38,vel:0.62,asa:[0.21,0.3,-0.03],baja:0.2,puesta:[56,-5.95,-45.45,-Math.PI/2],lugares:[
+    prensa:{nombre:"PRENSA",la:"la prensa",prop:"prensa",kg:38,vel:0.62,asa:[0.21,0.3,-0.03],baja:0.2,cinta:0.026,puesta:[56,-5.95,-45.45,-Math.PI/2],lugares:[
       {nombre:"TALLER DEL SUR",en:"el taller del sur, donde trabajaba Nacho",puerta:[39,92,"Es el local de marcos verdes, sin vidrios, en el pasaje de locales."],x:44.05,y:0.2,z:95.55,giro:1.57,ola:5,tipos:["apretados","atrasado","atrasado"],sale:[[66.2,93.4],[13.8,90.6],[61.8,101.4]]},
       {nombre:"FERRETERÍA DEL PONIENTE",en:"la ferretería del poniente",puerta:[-121.5,-87.5,"Es el local abierto donde dice PINTURA, al lado de la farmacia."],x:-118.4,y:0.15,z:-86,giro:3.14,ola:5,tipos:["atrasado","apretados","atrasado"],sale:[[-136.5,-80.6],[-127.3,-71.4],[-130.1,-90.2]]},
       {nombre:"FERRETERÍA DEL ORIENTE",en:"la ferretería del oriente",puerta:[200.5,-101.8,"Es la cortina a medio subir, en la casa de techo rojo, frente al resbalín."],x:198.2,y:0.2,z:-103.5,giro:0,ola:5,tipos:["apretados","atrasado","atrasado"],sale:[[211,-98.5],[206,-88],[207,-117]]}]},
-    generador:{nombre:"GENERADOR",la:"el generador",prop:"genchico",kg:32,vel:0.66,asa:[0.31,0.46,0,0.016],baja:0.33,puesta:[51.35,-6.85,-45.1,Math.PI/2],lugares:[
+    generador:{nombre:"GENERADOR",la:"el generador",prop:"genchico",kg:32,vel:0.66,asa:[0.31,0.46,0,0.016],baja:0.33,cinta:0.034,puesta:[51.35,-6.85,-45.1,Math.PI/2],lugares:[
       {nombre:"TEATRO",en:"la boletería del teatro",puerta:[33.4,-190.8,"Es el teatro. La puerta está entre los paneles de madera."],x:47.4,y:0.2,z:-186.15,giro:0,ola:0}]},
-    torno:{nombre:"TORNO",la:"el torno",prop:"torno",kg:35,vel:0.64,asa:[0.35,0.1],baja:0,puesta:[56.05,-5.95,-44.72,-Math.PI/2],lugares:[
+    torno:{nombre:"TORNO",la:"el torno",prop:"torno",kg:35,vel:0.64,asa:[0.35,0.1],baja:0,cinta:0.026,puesta:[56.05,-5.95,-44.72,-Math.PI/2],lugares:[
       {nombre:"BANCO",en:"la bóveda del banco: lo tenían embargado",puerta:[209.6,-145.4,"Es la puerta en arco del edificio blanco, junto al toro negro."],x:212.04,y:0.15,z:-131.53,giro:3.14,ola:4,sale:[[203,-151.4],[222.2,-143],[197.4,-147]]},
       {nombre:"FERRETERÍA DEL NORPONIENTE",en:"la ferretería del norponiente",puerta:[-153.6,-158.6,"Es la cortina abierta, donde dice PINTURA."],x:-155.3,y:0.15,z:-154.6,giro:1.57,ola:5,sale:[[-138.8,-159.4],[-146.8,-167.4],[-170,-159.4]]},
       {nombre:"FERRETERÍA DEL SURPONIENTE",en:"la ferretería del surponiente",puerta:[-83.1,65.2,"Es el galpón con la cortina a medio subir y tarros de pintura en la entrada."],x:-83.1,y:0.15,z:64.7,giro:0,ola:5,sale:[[-77.9,80.8],[-102.7,66.4],[-89.1,52]]}]},
-    miras:{nombre:"CAJA DE MIRAS",la:"la caja de miras",prop:"miras",kg:18,vel:0.78,asa:[0.29,0.17],baja:0,puesta:[55.95,-5.95,-43.39,Math.PI],lugares:[
+    miras:{nombre:"CAJA DE MIRAS",la:"la caja de miras",prop:"miras",kg:18,vel:0.78,asa:[0.29,0.17],baja:0,cinta:0.026,puesta:[55.95,-5.95,-43.39,Math.PI],lugares:[
       {nombre:"JUZGADO",en:"el juzgado",puerta:[390,-172.3,"Es la casona de techo rojo, con reja al frente."],x:370.95,y:0.2,z:-179.05,giro:3.14,sobre:0.11,an:0.62,ola:0,ahi:"La caja quedó abierta. Saquen la caja de miras"}]},
     // enfermería
     lampara:{nombre:"LÁMPARA DE PABELLÓN",la:"la lámpara de pabellón",prop:"quirofano",kg:22,vel:0.74,asa:[0.31,0.12],baja:0.05,cuelga:0.8,puesta:[52.4,-4.9,-65.2,0],lugares:[
@@ -52,11 +53,11 @@ CONFIG.piezas={
     repetidora:{nombre:"REPETIDORA",la:"la repetidora",prop:"repetidor",kg:26,vel:0.7,asa:[0.32,0.22,-0.02],baja:0.15,puesta:[2.2,-21.3,-104,Math.PI/2],lugares:[
       {nombre:"MERCADO",en:"los altos del Mercado",puerta:[344,-279,"Es el edificio de tablas color ladrillo."],x:331.27,y:0.2,z:-272.71,giro:1.57,ola:0}]},
     // habitaciones
-    estufa:{nombre:"ESTUFA A PARAFINA",la:"la estufa",prop:"estufapar",kg:20,vel:0.76,asa:[0.29,0.3],baja:0.2,puesta:[47.05,-6.85,-97.6,Math.PI/2],lugares:[
+    estufa:{nombre:"ESTUFA A PARAFINA",la:"la estufa",prop:"estufapar",kg:20,vel:0.76,asa:[0.29,0.3],baja:0.2,cinta:0.036,puesta:[47.05,-6.85,-97.6,Math.PI/2],lugares:[
       {nombre:"JARDÍN INFANTIL",en:"el jardín infantil",puerta:[244,-86.3,"Es la casa larga de techo rojo. La puerta café está abierta, en el muro descascarado."],x:232.2,y:0.15,z:-88.4,giro:1.57,ola:4,sale:[[251.1,-86],[243.1,-78],[224.3,-76.8]]},
       {nombre:"PENSIÓN",en:"la pensión del sur",puerta:[200.9,120.3,"Es la puerta clara al lado de la ventana, en la casa larga de muro descascarado."],x:189.9,y:0.15,z:121.8,giro:3.14,ola:4,sale:[[207.1,120.1],[200.3,131.3],[201.5,110.5]]},
       {nombre:"SEDE VECINAL",en:"la sede vecinal",puerta:[-43.8,113,"Es la entrada sin puerta en la esquina de la casa baja, junto al árbol."],x:-46.3,y:0.15,z:104,giro:1.57,ola:4,sale:[[-35.4,114.4],[-49.8,117.6],[-60.2,114]]}]},
-    purificador:{nombre:"PURIFICADOR DE AIRE",la:"el purificador de aire",prop:"purificador",kg:28,vel:0.69,aire:7,ruido:24,asa:[0.27,0.3],baja:0.2,puesta:[57.2,-6.85,-95.8,-Math.PI/2],lugares:[
+    purificador:{nombre:"PURIFICADOR DE AIRE",la:"el purificador de aire",prop:"purificador",kg:28,vel:0.69,aire:7,ruido:24,asa:[0.27,0.3],baja:0.2,cinta:0.036,puesta:[57.2,-6.85,-95.8,-Math.PI/2],lugares:[
       {nombre:"LABORATORIO",en:"el laboratorio, cerca de las urgencias del sur",puerta:[147.2,152,"Se entra por donde dice URGENCIAS, entre los pilares celestes."],x:96.3,y:0.2,z:141.9,giro:0,ola:5,sale:[[111.5,148],[103.5,156],[109.9,136.4]]},
       {nombre:"OFICINAS MUNICIPALES",en:"las oficinas municipales",puerta:[258,-92.9,"Es la cortina a medio subir del rincón, entre las dos casas."],x:257.5,y:0.2,z:-93.5,giro:1.57,ola:5,sale:[[251.4,-112.2],[251,-71],[236.2,-99.4]]},
       {nombre:"BODEGA DE REMEDIOS",en:"la bodega de remedios, al poniente de Chacabuco",puerta:[-71,-158.2,"Es la puerta abierta detrás del mesón de toldo rojo."],x:-71,y:0.2,z:-144.2,giro:3.14,ola:5,sale:[[-64.2,-158.7],[-75,-161.9],[-86.2,-161.9]]}]}
