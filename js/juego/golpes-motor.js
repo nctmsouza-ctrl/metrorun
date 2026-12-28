@@ -54,13 +54,15 @@ const GOLMOT={
     if(k==="camilla")return(i,x,y,z)=>{const h=nom[i];return /^([ft]\d|por|s[abc]\d)/.test(h)||h==="cuerpo"&&!(Math.abs(x)<0.47&&y>1.5&&Math.abs(z)<2.7);}; // del catre solo es blando el colchón, que está empapado
     if(k==="apretados")return i=>nom[i]==="barra"||nom[i]==="xba";
     if(k==="jauria")return i=>nom[i]==="cad";
-    if(k==="horapunta")return i=>/^pu/.test(nom[i]); // las puertas de tren del pecho
+    if(k==="horapunta")return Object.assign(i=>/^(pu|cab$|hal)/.test(nom[i]),{macizo:true}); // la cabina de tren del pecho, sus puertas y el halo. macizo: lo de atrás no se alcanza
     return null;
   },
   // si el golpe cayó en algo duro, saltan chispas y suena a metal. Deja e.zm.enDuro para que no sangre
   suena(e,R,fierro){
     e.zm.enDuro=R.duro;if(!R.duro)return false;
-    FXT.chispa(R.w.x,R.w.y,R.w.z,!fierro);sfxPegaBala("metal",R.w.x,R.w.y,R.w.z,fierro?1:0.7);return true;
+    if(e.pes.k==="horapunta"&&!fierro){const c=camera.position,k=0.45/(c.distanceTo(R.w)||1),x=R.w.x+(c.x-R.w.x)*k,y=R.w.y+(c.y-R.w.y)*k,z=R.w.z+(c.z-R.w.z)*k;puff(x,y,z,24,0xffb45e,6,4.5,12,0.36,CHISPA);FXT.relampago(x,y,z,0xffa04a,1.1,0.12);} // en una mole se mira de lejos: con una sola chispa no se veía
+    else FXT.chispa(R.w.x,R.w.y,R.w.z,!fierro);
+    sfxPegaBala("metal",R.w.x,R.w.y,R.w.z,fierro?1:0.7);return true;
   },
   /* ---- La Camilla ---- el catre no se dobla: lo que acusa son los tres que lleva encima, y se menea lo que cuelga. El golpeado se arquea entero y los otros dos, menos y después */
   catre(m,hueso,F){const d=/[FVM]$/.exec(hueso),o=m.catre;m.catre={t:0,k:Math.min(1.4,Math.max(F,0.8)+(o?o.k*Math.exp(-o.t*3)*0.4:0)),d:d?d[0]:"",p:o?o.p:{F:0,V:0,M:0}};}, // p: cuánto está arqueado cada uno ahora; en una ráfaga sigue desde ahí y no vuelve a acostarse con cada bala

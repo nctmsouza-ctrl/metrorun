@@ -52,7 +52,9 @@ function genteEnOla(Vo,D,o){
     const a=o+s.a,b=o+s.b,w=s.w,u=1-w;for(let i=0;i<16;i++)E[i]=(i&3)===3?(i===15?1:0):D[a+i]*w+D[b+i]*u;
     _geM.multiplyMatrices(_geA,s.M);const e=_geM.elements,x=c.x-e[12],y=c.y-e[13],z=c.z-e[14],d=Math.hypot(x,y,z),n=s.n;
     if((E[0]*n[0]+E[4]*n[1]+E[8]*n[2])*x+(E[1]*n[0]+E[5]*n[1]+E[9]*n[2])*y+(E[2]*n[0]+E[6]*n[1]+E[10]*n[2])*z<-0.45*d)continue; // del otro lado de la ola no se ve
-    if(d>4&&-x*PESV.dir.x-z*PESV.dir.z<-2)continue;genteUna(s.p,_geM,s.f,t,s.q,d,s.T,genteSusto(e,t));
+    if(d>4&&-x*PESV.dir.x-z*PESV.dir.z<-2)continue;const su=genteSusto(e,t);
+    if(su>0){const g=GENTE.susto,G=CONFIG.golpes.gente,X=e[12]-g.x,Y=e[13]-g.y,Z=e[14]-g.z,l=G.empuja*su/(Math.hypot(X,Y,Z)||1);e[12]+=X*l;e[13]+=Y*l;e[14]+=Z*l;_geM.multiply(_geB.makeRotationX(-G.dobla*su*s.q));} // se aparta de donde entró y se le dobla la cintura
+    genteUna(s.p,_geM,s.f,t,s.q,d,s.T,su);
   }
 }
 PESV.extra=()=>{if(!GENTE.V)return;const t=performance.now()/1000,c=camera.position;GENTE.ola.forEach((M,i)=>{const e=M.elements;genteUna(i%GENTE.n,M,(i*0.618034%1)*9+0.1,t*2.4,1.5,Math.hypot(e[12]-c.x,e[13]-c.y,e[14]-c.z));});};
