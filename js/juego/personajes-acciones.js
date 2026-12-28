@@ -154,7 +154,7 @@ function accionAnda(s,hv,dt,K,propio){
   if(K.armaG){const v=!_accVacia(K);if(K.armaG.visible!==v){K.armaG.visible=v;if(K.lleva)accCuelga(K,K.lleva);}}
   // saltar y caer
   const vuela=!s.onGround&&!s.inmovil&&s.trepa==null&&!(s.agT>0);
-  if(vuela){if(!A.aire){A.t=0;A.y0=A.yPiso??s.y;A.salto=s.vy>2;if(A.salto)muelleGolpe(A.flota,-ACC_.salto.arma[0]*(hv<1.5?ACC_.salto.impulso.arma:1));}A.t+=dt;A.vy=s.vy;}
+  if(vuela){if(!A.aire){A.t=0;A.parado=undefined;A.y0=A.yPiso??s.y;A.salto=s.vy>2;if(A.salto)muelleGolpe(A.flota,-ACC_.salto.arma[0]*(hv<1.5?ACC_.salto.impulso.arma:1));}A.t+=dt;A.vy=s.vy;}
   else if(A.aire&&s.onGround){A.k=clamp((-A.vy-ACC_.cae.desde)/ACC_.cae.hasta,0,1);A.tl=A.vy<-3&&!s.sliding&&!(s.flipT>0)?0:9;if(A.tl===0){muelleGolpe(A.flota,-lerp(ACC_.cae.arma[0],ACC_.cae.arma[1],A.k));muelleGolpe(A.x,-lerp(0.05,0.16,A.k));}}
   A.aire=vuela;if(s.onGround)A.yPiso=s.y;if(!vuela&&K.imp)K.imp.w=K.imp.piso=0;A.tl+=dt;
   const F=ACC_.cae,q=A.tl,baja=F.baja,queda=baja+F.queda*A.k,sube=lerp(F.sube[0],F.sube[1],A.k);
@@ -216,7 +216,8 @@ function airePose(s,hv,K,TJ,guia){
 }
 /* despegue parado: la física sube al tiro, el cuerpo se agacha con los pies en el piso, empuja y alcanza a la física. K.imp: {w: cuánto manda, piso: cuánto pisa todavía, baja: m que va detrás} */
 function impulsoPose(K,TJ,c){
-  const A=K.acc,I=ACC_.salto.impulso,t=A.t,o=K.imp||(K.imp={}),w=A.salto?c*(1-suave((t-I.empuja)/(I.alcanza-I.empuja))):0;o.w=w;if(w<=0)return;
+  const A=K.acc,I=ACC_.salto.impulso,t=A.t,o=K.imp||(K.imp={});c=A.parado??(A.parado=c); // parado o corriendo se decide al despegar: si frenaba en el aire, el cuerpo volvía a bajar al suelo
+  const w=A.salto?c*(1-suave((t-I.empuja)/(I.alcanza-I.empuja))):0;o.w=w;if(w<=0)return;
   const e=suave((t-I.junta)/(I.empuja-I.junta)),m=(n,i)=>lerp(TJ[n],lerp(I.hondo[i],I.estira[i],e),w);
   TJ.thLX=m("thLX",0);TJ.thRX=m("thRX",0)-0.12*e*w;TJ.knL=m("knL",1);TJ.knR=m("knR",1);TJ.anL=m("anL",2);TJ.anR=m("anR",2);TJ.spRX=m("spRX",3);TJ.chRX=m("chRX",4);TJ.hdRX=m("hdRX",5);
   o.piso=w*(1-e);
