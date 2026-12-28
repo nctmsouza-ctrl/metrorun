@@ -267,7 +267,8 @@ function pesCae(e,fuerza=1,solo){
   PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();
   if(solo){const de=new Set();K.h[solo].traverse(o=>de.add(o));const r=V.idx[PESP[e.pes.k].raiz];c.her=m.her&&m.her.slice();c.sin=new Map();for(let i=0;i<n;i++)if(!de.has(K.B[i])&&i!==r)c.sin.set(i,r);GOLPE.arranca(c,K,solo);pesHuesosCaidos(c);}
   else{GOLPE.muere(e,c);pesHuesosCaidos(c);pegaMuere(e,c);CLAVO.muere(e,c);}
-  SANGRE.salpica(e.x,e.y+(e.air||0)+e.h*0.55,e.z,hx,0.4,hz,1.3,CONFIG.sangre.oscura);
+  {const A=m.golAn,i=A?K.B.indexOf(A.b):-1;if(i>=0&&!(c.sin&&c.sin.has(i))){const q=GOLPE.caido(c,i,A.r);A.b=q.b;A.r.copy(q.r);}} // el chorro del balazo que lo mató cae con él: seguía atado al esqueleto escondido, y quedaba en el aire
+  {const i=solo?V.idx[solo]:c.pe,o=i*3;SANGRE.salpica(c.P[o],c.P[o+1],c.P[o+2],hx,0.4,hz,1.3,CONFIG.sangre.oscura,1,GOLPE.caido(c,i));} // sale del pecho del que cae y se va con él
 }
 // los Apretados se parten: el del medio cae muerto donde estaba (las mitades ya se corrieron a los lados). Lo llama pesAnima antes de esconderlo
 function pesSeParte(e,m){

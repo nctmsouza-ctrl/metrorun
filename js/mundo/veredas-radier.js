@@ -16,7 +16,8 @@ float ma=smoothstep(.5,.6,vrN(vrM*.16+90.)),gr=clamp(t1.r*ma*1.4+smoothstep(.2,.
 // donde está partido se soltó la capa de arriba: queda la gravilla, hundida, con el canto en sombra
 float sq=vrN(vrM*.42+130.)*.6+vrN(vrM*1.9+11.)*.27+vrN(vrM*7.)*.13+ma*.03+(vrN(vrM*16.)-.5)*.045+(vrN(vrM*41.)-.5)*.03,sf=smoothstep(.7,.706,sq),sb=smoothstep(.694,.701,sq)-smoothstep(.703,.72,sq);
 float pi=mix(vrN(vrM*71.)*.55+vrN(vrM*163.)*.45,.52,smoothstep(.004,.016,fw));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.2,.175,.14),vec3(.4,.37,.32),smoothstep(.4,.7,pi))*(.7+.5*vrN(vrM*3.)),sf*.93);
-diffuseColor.rgb*=1.-.5*max(sb,0.);diffuseColor.rgb*=1.-.74*gr*(1.-sf);
+float sw=smoothstep(.6,.7,sq)*(1.-sf);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(.62,1.08,smoothstep(.35,.7,pi+.1*vrN(vrM*29.))),sw*.85);// alrededor, la superficie ya gastada: se le ve la arena antes de soltarse
+diffuseColor.rgb*=1.-.32*max(sb,0.);diffuseColor.rgb*=1.-.74*gr*(1.-sf);
 float pz=vrN(vrM*.21+140.)*.55+vrN(vrM*.75+33.)*.3+vrN(vrM*2.7+9.)*.15+sf*.03+gr*.02,pl=smoothstep(.994,.9992,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
 vrAg=smoothstep(VR_AGUA,VR_AGUA+.03,pz)*pl;float hum=smoothstep(VR_AGUA-.12,VR_AGUA,pz)*pl;diffuseColor.rgb*=1.-.38*hum-.2*vrAg;
 vrMoja=hum*.4-.1*(1.-hum);vrInc=sf*(vec2(vrN(vrM*38.),vrN(vrM*38.+31.))-.5)*.5;`;
