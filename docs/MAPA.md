@@ -207,12 +207,12 @@ _las formas van en el orden en que llegan: primero lo de cerca, que tapa a lo de
 _qué forma le toca a cada uno: solo se modelan las que se usan_
 `ARB:5` `arbolesPlanta:7` `arbolesPaso:24`
 
-## js/mundo/utileria.js — 7 KB, 57 líneas
-_silla plástica: el color pedido, pero desteñido. Las que se pedían negras van blancas, que es como son_
-`utPon:10` `utCaja:16` `UT_VENT:21` `utLocal:22` `UT_SUELTO:24` `utSuelta:25` `utFoto:30` `UT_CLARO:36` `UT_CUPO:37` `utileriaArma:38` `utEntra:46` `utSale:52` `utileriaPaso:53`
+## js/mundo/utileria.js — 7 KB, 59 líneas
+_mueble largo hecho de varios iguales, uno al lado del otro: de 0 a w, fondo f y alto a. t: medidas del modelo_
+`utPon:10` `utFila:14` `utCaja:18` `UT_VENT:23` `utLocal:24` `UT_SUELTO:26` `utSuelta:27` `utFoto:32` `UT_CLARO:38` `UT_CUPO:39` `utileriaArma:40` `utEntra:48` `utSale:54` `utileriaPaso:55`
 
-## js/mundo/muros-locales.js — 4 KB, 29 líneas
-_caja sobre el muro izquierdo (l=0) o el derecho (l=1): v a lo largo, alto, y cuánto sobresale_
+## js/mundo/muros-locales.js — 5 KB, 33 líneas
+_¿queda a la vista ese pedazo de muro? No, si hay un mueble delante o le pasa una bajada de cañería_
 `muroLocal:5`
 
 ## js/mundo/agua.js — 5 KB, 46 líneas
@@ -386,9 +386,9 @@ _un libro parado o acostado_
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
 `B_G:7` `bCortina:10` `bFrente:16` `bVano:35` `bEdificio:38` `muTri:45` `bFuera:46` `bLimas:59` `bLocal:64`
 
-## js/mundo/maipu-b-rubros.js — 14 KB, 56 líneas
+## js/mundo/maipu-b-rubros.js — 14 KB, 57 líneas
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
-`rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:20` `rbEscritorio:22` `rbRepisa:23` `B_RUBROS:25`
+`rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:20` `rbEscritorio:23` `rbRepisa:24` `B_RUBROS:26`
 
 ## js/mundo/maipu-interior-base.js — 9 KB, 61 líneas
 _marco de un mueble: x a lo largo de la pared, z hacia adentro_
