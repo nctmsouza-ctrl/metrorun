@@ -130,12 +130,13 @@ function* melenaBorde(g,id){ // por tramos, como gorroFino (cortes.js)
     const x=p.x-O.x,la=Math.min(1,Math.abs(x)/0.06),si=az()<0.5+x/0.012?1:-1;
     // cerca de la partidura sube y se abre; hacia la sien va cayendo a lo largo del borde
     const cos=_ctxS(0.055,0.08,Math.abs(x)),atr=_ctxS(0.02,0.09,p.z);
-    const PA=t.r?4:p.z<0?3:2,d=v().set(si*(1-0.8*Math.max(cos,atr)),B.cae[0]+la*(B.cae[1]-B.cae[0])-1.6*Math.max(cos,atr),0.5*(1-atr));d.addScaledVector(t.n,-d.dot(t.n)).normalize().applyAxisAngle(t.n,(az()-0.5)*B.abre);const lar=B.largo[0]+az()*(B.largo[1]-B.largo[0]),W=[p.clone()];
-    for(let j=1;j<=PA;j++)W.push(W[j-1].clone().addScaledVector(d,lar/PA)); // en recta, y luego cada punto se lleva a su altura
+    const PA=t.r?4:p.z<0?3:2,d=v().set(si*(1-0.8*Math.max(cos,atr)),B.cae[0]+(t.r?0.35:0)+la*(B.cae[1]-B.cae[0])-1.6*Math.max(cos,atr),0.5*(1-atr));d.addScaledVector(t.n,-d.dot(t.n)).normalize().applyAxisAngle(t.n,(az()-0.5)*B.abre);const lar=(B.largo[0]+az()*(B.largo[1]-B.largo[0]))*(t.r?0.55+0.45*la:1),W=[p.clone()];
+    const dd=[d.clone()],cur=t.r?(0.35+0.45*az())*la+(az()-0.5)*0.25:0; // las de la piel suben desde la raíz y se doblan hacia la sien: rectas parecían bigotes
+    for(let j=1;j<=PA;j++){W.push(W[j-1].clone().addScaledVector(d,lar/PA));if(cur){d.y-=cur/PA*2;d.addScaledVector(t.n,-d.dot(t.n)).normalize();}dd.push(d.clone());} // y luego cada punto se lleva a su altura
     const R=W.map(w=>{const x=[0,0.0016,-0.0016].map(k=>alto(celda(w.clone().addScaledVector(d,k))));return Math.max(...x);});if(R.some(x=>!x))continue;
     let h=-1;for(let j=PA;j>0&&h<0;j--){const q=celda(W[j]);if(q>=0)h=de[q];}if(h<0)continue;
     const an=B.ancho*(0.7+0.6*az())/2,va=B.tono[0]+az()*(B.tono[1]-B.tono[0]),al=0.0004+az()*B.alza,i0=pos.length/3;
-    for(let j=0;j<=PA;j++){const w=j/PA,o=W[j].clone().sub(O).normalize(),su=j&&j<PA?Math.max(R[j],(R[j-1]+R[j+1])/2):R[j],ra=j?su+al*Math.sin(Math.PI*Math.min(1,w*1.1)):W[0].distanceTo(O)+0.0002,l=o.clone().cross(d).normalize(),a2=an*(j?1-0.75*w*w:0.4);
+    for(let j=0;j<=PA;j++){const w=j/PA,o=W[j].clone().sub(O).normalize(),su=j&&j<PA?Math.max(R[j],(R[j-1]+R[j+1])/2):R[j],ra=j?su+al*Math.sin(Math.PI*Math.min(1,w*1.1)):W[0].distanceTo(O)+0.0002,l=o.clone().cross(dd[j]).normalize(),a2=an*(j?1-0.75*w*w:0.4);
       for(const z of [-1,1]){pos.push(O.x+o.x*ra+l.x*a2*z,O.y+o.y*ra+l.y*a2*z,O.z+o.z*ra+l.z*a2*z);nor.push(o.x,o.y,o.z);uv.push(lleno[0],lleno[1]);col.push(HC.getX(h)*va,HC.getY(h)*va,HC.getZ(h)*va);ski.push(hu,0,0,0);}
       if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}}
     hechas++;
@@ -158,14 +159,14 @@ function flequilloPelos(g,id){
     let g2=null;if(la){const j=I[t+1],k=I[t+2],u1=V.getX(j)-V.getX(i),v1=V.getY(j)-V.getY(i),u2=V.getX(k)-V.getX(i),v2=V.getY(k)-V.getY(i),D=u1*v2-u2*v1;if(Math.abs(D)>1e-9){g2=c.clone().sub(a).multiplyScalar(u1/D).addScaledVector(b.clone().sub(a),-u2/D).normalize();if(g2.y>0)g2.negate();}}
     T.push([a,b,c,i,g2]);} // más tupido en el borde: ahí se veía el canto de la lámina
   if(!T.length)return;
-  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),lleno=peloLleno(),PA=3;
+  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),lleno=peloLleno();
   for(let m=0,M=null,NH=Z.n||B.hebras;m<NH;m++){
-    if(m%B.junta===0){ // mechones: las hebras vecinas se juntan en la punta y llegan casi al mismo largo
+    if(m%(la?3:B.junta)===0){ // mechones: las hebras vecinas se juntan en la punta y llegan casi al mismo largo
       const q=az()*S;let k=0,hi=ar.length-1;while(k<hi){const e=k+hi>>1;ar[e]<q?k=e+1:hi=e;}
-      const [a,b,c,i]=T[k];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const n=v().fromBufferAttribute(N,i),d=v().fromBufferAttribute(H,i);if(T[k][4])d.copy(T[k][4]);else{if(d.y>0)d.negate();d.y-=0.5;}d.addScaledVector(n,-d.dot(n)).normalize().applyAxisAngle(n,(az()-0.5)*0.4);
-      M={i,p:a.clone().multiplyScalar(1-e-f).addScaledVector(b,e).addScaledVector(c,f),n,d,l:n.clone().cross(d),lar:B.largo[0]+Math.pow(az(),1.6)*(B.largo[1]-B.largo[0]),cu:(az()-0.5)*0.3};
+      const [a,b,c,i]=T[k];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const n=v().fromBufferAttribute(N,i),d=v().fromBufferAttribute(H,i);if(T[k][4])d.copy(T[k][4]);else{if(d.y>0)d.negate();d.y-=0.5;}d.addScaledVector(n,-d.dot(n)).normalize().applyAxisAngle(n,(az()-0.5)*(la?0.2:0.4));
+      M={i,p:a.clone().multiplyScalar(1-e-f).addScaledVector(b,e).addScaledVector(c,f),n,d,l:n.clone().cross(d),lar:B.largo[0]+Math.pow(az(),1.6)*(B.largo[1]-B.largo[0]),cu:la?(az()-0.5)*0.7:B.barre*(0.5+az())+(az()-0.5)*0.5};
     }
-    const i=M.i,co=(az()-0.5)*B.mechon,lar=M.lar*cor*(0.8+0.3*az()),p=M.p.clone().addScaledVector(M.l,co),n=M.n.clone(),d=M.d.clone().addScaledVector(M.l,-co*B.punta/lar).normalize(),an=B.ancho*(0.7+0.6*az())/2,va=to[0]+az()*(to[1]-to[0]),cu=M.cu+(az()-0.5)*0.3,i0=pos.length/3;p.addScaledVector(n,0.0006+az()*0.0012);let r=p.distanceTo(O);
+    const PA=la?3:4,i=M.i,co=(az()-0.5)*(la?0.006:B.mechon),atr=la?0:B.entra*az(),lar=M.lar*cor*(0.8+0.3*az())+atr,p=M.p.clone().addScaledVector(M.l,co).addScaledVector(M.d,-atr),n=M.n.clone(),d=M.d.clone().addScaledVector(M.l,-co*(la?0.3:B.punta)/lar).normalize(),an=B.ancho*(0.7+0.6*az())/2,va=to[0]+az()*(to[1]-to[0]),cu=M.cu+(az()-0.5)*0.3,i0=pos.length/3;p.addScaledVector(n,0.0006+az()*0.0012);let r=p.distanceTo(O);
     for(let j=0;j<=PA;j++){const w=j/PA,l=n.clone().cross(d).normalize(),a2=an*(1-0.8*w*w);for(const z of [-1,1]){pos.push(p.x+l.x*a2*z,p.y+l.y*a2*z,p.z+l.z*a2*z);nor.push(n.x,n.y,n.z);uv.push(lleno[0],lleno[1]);col.push(C.getX(i)*va,C.getY(i)*va,C.getZ(i)*va);ski.push(hu,0,0,0);}
       if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}p.addScaledVector(d,lar/PA);const o=p.clone().sub(O);r-=B.baja*w;p.copy(O).addScaledVector(o.normalize(),r);n.lerp(o,0.3).normalize();d.applyAxisAngle(n,cu/PA).addScaledVector(n,-d.dot(n)).normalize();}
   }
