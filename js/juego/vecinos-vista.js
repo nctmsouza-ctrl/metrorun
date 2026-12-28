@@ -71,7 +71,7 @@ function vecOjos(o,dt){
 }
 // conversando no se lleva la cuchara a la boca ni baja una carta: termina la vuelta y espera
 const vecQuieta=o=>{if(o.fase!=="hace")return false;const q=o.q[3],c=q==="come"?(o.t+o.sem)%5.4:q==="naipes"?(o.t+o.sem*2.3)%11:-1;return q==="come"?c<0.7||c>2.6:q==="naipes"&&(c<1||c>8.7);};
-const vecParado=o=>["mira","vigila"].includes(o.q[3]);
+const vecParado=o=>["mira","vigila","recibe"].includes(o.q[3]);
 // alguien le habla (charlas-vista.js): se detiene y se vuelve hacia ti. Sonia suelta lo que tenga en las manos, para escribir
 function vecOye(o,dt,T){
   if(o.fase!=="hace"||vecParado(o)){o.vel=Math.max(0,o.vel-3.5*dt);if(o.fase==="anda"&&o.vel>0){const X=o.x-Math.sin(o.face)*o.vel*dt,Z=o.z-Math.cos(o.face)*o.vel*dt;if(vcamLibre(VCAM.g,X,Z)){o.x=X;o.z=Z;}}vecGira(o,Math.atan2(o.x-st.x,o.z-st.z),dt*0.8);return;}
@@ -106,8 +106,9 @@ function vecinosMueve(dt){
   for(const id in VEC_.gente){
     const p=v.g[id];let o=VECV.o[id];if(p.muere||!p.en){if(o&&!vedQuieto(v,id))o.K.player.visible=false;continue;}
     if(!o){if(nuevo)continue;nuevo=true;o=VECV.o[id]=vecCuerpo(id);} // uno por cuadro: armar un cuerpo cuesta
-    if(o.fase==="nada")vecPlanta(o,p);o.K.player.visible=!!o.listo;
-    vecPaso1(o,p,dt,E);vefSiente(o,p,dt);
+    const va=RCA.vec?.id===id?RCA.vec:p; // salió a esperarte a la compuerta (recibe-animo.js)
+    if(o.fase==="nada")vecPlanta(o,va);o.K.player.visible=!!o.listo;
+    vecPaso1(o,va,dt,E);vefSiente(o,p,dt);
   }
   vedMueve(v,ahora,entra);vecTurno(dt);
   for(const id in VECV.o){

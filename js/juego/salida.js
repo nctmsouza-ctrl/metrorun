@@ -162,7 +162,7 @@ function salidaCuenta(){
   wT(TRIUNFO.querySelector("h2"),"+"+Math.round(SAL.sube*(1-Math.pow(1-k,3)))+" XP");if(k===1)SAL.sube=0;
 }
 function updSalida(dt){
-  if(!started||!ciclo.on)return;updReservas();updHoja();updAnimo();updPorton();updTorreLejos();updAnimita();updGuirnalda();updLetrero();updPatio();updLlegada();updAcopio();updCamino();updCaja();updMesa();
+  if(!started||!ciclo.on)return;updReservas();updHoja();updAnimo(dt);updPorton();updTorreLejos();updAnimita();updGuirnalda();updLetrero();updPatio();updLlegada();updAcopio();updCamino();updCaja();updMesa();
   if(ciclo.fuera&&ciclo.salida&&!paused&&!introActiva(INT.p)){ciclo.salida.t=(ciclo.salida.t||0)+dt;if((SAL.pide-=dt)<0){SAL.pide=4;metaRevisa();}}
   if(!TRIUNFO.hidden&&SAL.t<VOL_.cierre.dura-VOL_.cierre.dato){TRIUNFO.hidden=true;SALIDA.hidden=false;datoDice();} // Rubén habla del dato justo cuando aparece
   salidaCuenta();hintEl.classList.toggle("buscar",/Salir a buscar/.test(hintEl._p||"")); // salir de nuevo es lo que más importa: su aviso pesa como el panel
