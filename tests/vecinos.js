@@ -6,7 +6,7 @@ let s = 1; const siembra = n => { s = n; };
 const azar = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 for (const f of ['js/config-vecinos.js', 'js/juego/vecinos.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), g, f);
 g.azar = azar; vm.runInContext('Math.random = azar', g);
-const E = c => vm.runInContext(c, g), F = Object.fromEntries(['vecNuevo', 'vecPaso', 'vecTrae', 'vecGuardado', 'vecVivos', 'vecEtapa'].map(k => [k, E(k)])), V_ = E('VEC_');
+const E = c => vm.runInContext(c, g), F = Object.fromEntries(['vecNuevo', 'vecPaso', 'vecTrae', 'vecGuardado', 'vecVivos', 'vecEtapa'].map(k => [k, E(k)])), V_ = E('VEC_'); V_.mueren = true;
 // juega "dias" días; plan(v, dia, hechos, cada) se llama una vez por hora del juego
 function corre(semilla, dias, plan, cada) {
   siembra(semilla); const v = F.vecNuevo(), H = {}, ev = [], dt = 5, dia = 1800; let hora = -1;

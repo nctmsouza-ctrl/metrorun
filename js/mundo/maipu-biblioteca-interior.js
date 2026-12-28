@@ -58,10 +58,8 @@ function* bbDentro(){const C=TSC,{W,L,Y:y,techo:T,LECT:A1,HALL:A2}=BB,R=aRand(11
   LT("cuero",8.6,y,5.4,[[0.2,0],[0.36,0.08],[0.42,0.22],[0.37,0.38],[0.2,0.46],[0,0.47]],C3(0x3a3d40),{seg:18});orCol(8.25,5.05,8.95,5.75,y,y+0.45);
   bbSofa(2.3,2.7,0.1,y);
   yield;
-  // sala infantil: mural sin letras, mesas bajas de colores, cojines, cajones de cuentos, diario mural
-  const M=A2-0.066,U=(b0,b1,y0,y1,c)=>orCara("pint","w",M,b0,b1,y0,y1,C3(c));U(0.4,4.4,1,2.7,0x3f7f95);U(0.4,4.4,0.6,1,0x3d7a4a);U(8.3,L-g,1,2.7,0x3f7f95);U(8.3,L-g,0.6,1,0x3d7a4a);
-  const disco=(b,yy,r,c,s)=>{for(let i=0;i<10;i++){const p=i/10*6.283,q=(i+0.5)/10*6.283,e=(i+1)/10*6.283,D=t=>[M-(s||0.004),yy+Math.sin(t)*r,b+Math.cos(t)*r];lq("pint",[M-(s||0.004),yy,b],D(p),D(q),D(e),C3(c));}};
-  disco(1.4,2.2,0.32,0xd9a72a);disco(3.2,1.9,0.42,0x4d8f4f);disco(3.6,1.7,0.34,0x5fa05a,0.006);orCara("pint","w",M-0.003,3.15,3.3,0.9,1.6,C3(0x6a4a30));disco(9.4,2,0.4,0xb9503a);disco(11,1.75,0.46,0x4d8f4f);orCara("pint","w",M-0.003,10.93,11.07,0.9,1.4,C3(0x6a4a30));disco(12.6,2.3,0.22,0xdedbd2);disco(12.9,2.25,0.26,0xdedbd2,0.006);
+  // sala infantil: el mural (maipu-biblioteca-mural.js), mesas bajas de colores, cojines, cajones de cuentos, diario mural
+  bbMural(A2-0.066,0.4,4.4);bbMural(A2-0.066,8.3,L-g);
   for(const [a,b,c] of [[20,5.4,0xb9503a],[23.4,4.2,0x3d7a86],[22.6,9,0xc79a34]]){bbMesa(a,b,0,y,0.6,0.6,0.5,C3(c));for(let i=0;i<3;i++){const t=i*2.1+a,q=a+Math.cos(t)*0.95,z=b+Math.sin(t)*0.95;if(i===1)orEn(q,z,t,0,()=>{RB("plas",-0.16,y+0.02,0,0.16,y+0.32,0.3,0.03,C3(c));});else{acylL("plas",q,y,z,0.16,0.3,12,cmul(C3(c),0.85),true);orCol(q-0.14,z-0.14,q+0.14,z+0.14,y,y+0.3);}}}
   for(const [a,b,q,c] of [[25.2,3.4,0.3,0x8a4a6a],[24.4,10.8,1,0x3d7a4a],[25.6,11.4,0.2,0xb9503a]])orEn(a,b,q,y,()=>RB("fab",0,0.01,0,0.6,0.16,0.6,0.07,C3(c)));
   for(const a of [17,18.3])orEn(a,g+0.02,0,y,()=>{for(const x of [0,1.16])orB("wood",x,0,x+0.04,0.45,y,y+0.8,C.madera);orB("wood",0.04,0,1.16,0.02,y,y+0.8,C.maderaO);for(const h of [0.05,0.42])orB("wood",0.04,0.02,1.16,0.43,y+h,y+h+0.025,C.madera);for(let i=0;i<3;i++)if(R()<0.6)bbLibro(0.15+i*0.3,y+0.445,0.1,0.03+R()*0.03,0.26,0.22,R);orCol(0,0,1.2,0.45,y,y+0.8);});

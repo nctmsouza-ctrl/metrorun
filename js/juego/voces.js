@@ -35,7 +35,7 @@ const VOZ_V=new THREE.Vector3();
 function vozCuerpo(quien){
   if(quien==="RUBÉN")return rubenAqui()&&RUBEN.raiz?{o:"ruben",ruben:true}:null;
   if(quien===HER_NOMBRE)return HERV.K&&HERV.K.player.visible?{o:"hernan",K:HERV.K}:null;
-  const o=Object.keys(OFI_).find(k=>OFI_[k].nombre.toUpperCase()===quien);if(!o)return null;
+  const o=Object.keys(OFI_).find(k=>OFI_[k].nombre.toUpperCase()===quien);if(!o){const v=vecinoDe(quien);return v&&{o:v.id,K:v.K};}
   const v=enMetro(players[0])?OFIV[o]:RESCV.c[o];return v&&v.K&&v.K.player.visible&&Math.hypot(v.s.x-st.x,v.s.z-st.z)<40?{o,K:v.K}:null;
 }
 function vozDonde(c){return c.ruben?RUBEN.raiz.getWorldPosition(VOZ_V):c.K.player.getWorldPosition(VOZ_V);}
