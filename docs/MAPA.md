@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 211 KB, 1737 líneas
+## js/config.js — 211 KB, 1739 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -21,10 +21,10 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 23 KB, 136 líneas
 _en qué zona se instala cada una, y cómo se dice. El punto justo es su puesta (pzDonde)_
 
-## js/config-volver.js — 20 KB, 131 líneas
+## js/config-volver.js — 21 KB, 133 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
-## js/config-volver-gente.js — 4 KB, 25 líneas
+## js/config-volver-gente.js — 5 KB, 34 líneas
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
 _números de cada modo_
@@ -986,9 +986,9 @@ _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
 `CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:132` `peloPartes:140` `peloAlisa:150` `peloHebras:162` `peloMat:169` `bigoteNace:178` `bigotePega:200` `peloArma:205` `trenzaVieja:212` `peloViste:267`
 
-## js/juego/cabeza.js — 39 KB, 268 líneas
+## js/juego/cabeza.js — 40 KB, 279 líneas
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
-`CABEZA:8` `CABEZA_ARCO:9` `CABEZA_BAJA:10` `CABEZA_TIPO:11` `cabezaAbre:13` `CABEZA_PIEL:19` `cabezaPide:20` `cabezaPiel:27` `cabezaRasgos:30` `cabezaForma:35` `cabezaJunta:49` `cabezaAros:61` `cabezaPanuelo:69` `cabezaRef:145` `CABEZA_PLIEGUE:147` `cabezaCierra:148` `cabezaRaices:159` `cabezaDe:166` `CAB_V:167` `cabezaParte:237` `cabezaMat:243` `cabezaViste:265`
+`CABEZA:8` `CABEZA_ARCO:9` `CABEZA_BAJA:10` `CABEZA_TIPO:11` `cabezaAbre:13` `CABEZA_PIEL:19` `cabezaPide:20` `cabezaPiel:27` `cabezaRasgos:30` `cabezaForma:35` `cabezaJunta:49` `cabezaAros:61` `cabezaPanuelo:69` `cabezaRef:145` `CABEZA_PLIEGUE:147` `cabezaCierra:148` `cabezaFosas:159` `cabezaRaices:170` `cabezaDe:177` `CAB_V:178` `cabezaParte:248` `cabezaMat:254` `cabezaViste:276`
 
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
@@ -1189,7 +1189,7 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:10` `ARMI:19` `TRAJES_:21` `armUsa:26` `armaCon:34` `armGuarda:46` `armSaca:51` `armGuardado:60` `tallerGuardado:67` `armVer:79` `armTiro:81` `armTope:87` `reparaDesarma:99` `cartGastado:109` `tallerUsar:112` `sobrevivienteRescata:143`
 
-## js/juego/armas.js — 27 KB, 432 líneas
+## js/juego/armas.js — 28 KB, 432 líneas
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
 `DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `HERIDA:221` `impacto:223` `updVuelo:235` `encarar:283` `dispararArma:294` `disparar:328` `K_ALZA:353` `armasEntrada:355` `pintaMarcas:375` `updArmas:389` `jefeSuelta:419` `sueltaMunicion:424`
 
@@ -1269,9 +1269,9 @@ _dónde quedan manos y pies desde el lugar del jugador, sin tocar las matrices. 
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
 `PRE_:6` `presoArma:17` `presoHacia:22` `presoBrazos:27` `presoToca:36` `presoAnda:52` `presoPose:79` `presoBrazo:101` `presoPone:106`
 
-## js/juego/efectos-tiro.js — 9 KB, 102 líneas
+## js/juego/efectos-tiro.js — 11 KB, 116 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
-`FXT:5` `humo:26` `CAL:30` `tiro:33` `vaina:46` `chispa:55` `toma:62` `alumbra:66` `relampago:73` `upd:77`
+`FXT:5` `humo:26` `CAL:30` `tiro:33` `boca:49` `vaina:60` `chispa:69` `toma:76` `alumbra:80` `relampago:87` `upd:91`
 
 ## js/juego/efectos-impacto.js — 3 KB, 47 líneas
 _borde picado y claro, hoyo oscuro_
@@ -2067,13 +2067,13 @@ _dónde va cada mano en el muro, en m desde el centro: [x, y, giro, tamaño, zur
 _cajón de tablas con dos asas de cuerda, la base en el origen_
 `RCJ:5` `recibeCajon:7` `recibeLlena:17` `recibeSuelta:38` `updCaja:40` `recibeDeja:50` `recibeMuestra:55` `recibeMiraCaja:60`
 
-## js/juego/recibe-mesa.js — 3 KB, 37 líneas
+## js/juego/recibe-mesa.js — 6 KB, 62 líneas
 _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
-`TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `updMesa:29`
+`TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `LATAS:29` `lataMalla:30` `updLatas:40` `updMesa:53`
 
-## js/juego/recibe-animo.js — 8 KB, 80 líneas
+## js/juego/recibe-animo.js — 8 KB, 83 líneas
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
-`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `recibeMesa:44` `updMesaCome:49` `recibeMiraCajon:55` `updVecinoEspera:59` `recibeSaludo:67` `recibeGesto:73`
+`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `recibeMesa:44` `updMesaCome:49` `recibeMiraCajon:58` `updVecinoEspera:62` `recibeSaludo:70` `recibeGesto:76`
 
 ## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
