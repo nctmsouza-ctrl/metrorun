@@ -1,5 +1,5 @@
 /* Metrorunners · js/mundo/arboles-taza.js — la taza de cada árbol de calle: tierra que se levanta hacia el tronco, hundida y revuelta a los lados, con solera de hormigón en trozos
-   (unos hundidos, otros ladeados, alguno que ya no está). La usan tree (maipu.js) y pzAlcorque (maipu-plaza-metro-arboles.js). Solo dibujo; azar propio por árbol. Script clásico. */
+   (unos hundidos, otros ladeados, otros gastados). La usan tree (maipu.js) y pzAlcorque (maipu-plaza-metro-arboles.js). Solo dibujo; azar propio por árbol. Script clásico. */
 "use strict";
 const ARB_TAZAS=new Map(); // las que pidió cada árbol: "x,z" y sus medidas. Se arman al final, cuando ya se sabe hasta dónde llega la vereda
 // x, z: tronco; y: suelo; w, d: medidas de la taza; seca: tierra más clara
@@ -11,7 +11,7 @@ function arbolTazaArma(X,Z,x,z,y,w,d,seca){
   for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const a=(i/n-0.5)*w,b=(j/n-0.5)*d,e=0.05,nx=h(a-e,b)-h(a+e,b),nz=h(a,b-e)-h(a,b+e),l=Math.hypot(nx,2*e,nz),t=(0.72+0.4*R())*(0.7+0.3*clamp(Math.hypot(a-tx,b-tz)*2.2,0,1));pzV(B,[x+a,y+h(a,b),z+b],[nx/l,2*e/l,nz/l],(x+a)/2.4,-(z+b)/2.4,c.map(v=>v*t));}
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=b0+j*(n+1)+i,k=a+n+1;B.idx.p3(a,k,a+1);B.idx.p3(k,k+1,a+1);}B.n+=(n+1)*(n+1);
   // la solera, lado por lado
-  for(const [L,o,yaw] of [[w,d/2,0],[w,-d/2,0],[d,w/2,1],[d,-w/2,1]]){const m=R()<0.5?2:3;let t=-L/2-0.05;const T=L/2+0.05;for(let i=0;i<m;i++){const f=i===m-1?T:Math.min(T-0.2,t+(T-t)/(m-i)*r(0.75,1.25)),l=f-t-0.012,q=(t+f)/2;t=f;if(R()<0.1)continue;
+  for(const [L,o,yaw] of [[w,d/2,0],[w,-d/2,0],[d,w/2,1],[d,-w/2,1]]){const m=R()<0.5?2:3;let t=-L/2-0.05;const T=L/2+0.05;for(let i=0;i<m;i++){const f=i===m-1?T:Math.min(T-0.2,t+(T-t)/(m-i)*r(0.75,1.25)),l=f-t-0.012,q=(t+f)/2;t=f;
     const mal=R()<0.3,s=o+(mal?r(-0.03,0.03):0),k=r(0.6,0.98);pzCaja("PZ_HOR",x+(yaw?s:q),y+(mal?r(-0.02,0.005):0),z+(yaw?q:s),yaw?0.1:l,0.088,yaw?l:0.1,mal?r(-0.05,0.05):0,dimc(0x85817a,k),{sinBase:1,rol:mal?r(-0.05,0.05):0,cab:mal?r(-0.05,0.05):0,arriba:pzCol(dimc(0x98938a,k))});}}
   // hojas que el viento juntó contra la solera, por dentro y por fuera
   if(!seca){const E=[[-w/2+0.06,d/2-0.06,w/2-0.06,d/2-0.06,0,-1],[-w/2+0.06,-d/2+0.06,w/2-0.06,-d/2+0.06,0,1],[w/2-0.06,-d/2+0.06,w/2-0.06,d/2-0.06,-1,0],[-w/2+0.06,-d/2+0.06,-w/2+0.06,d/2-0.06,1,0]],o=R()*4|0;

@@ -17,8 +17,8 @@ function raicesArbol(a,y,g0,Rr,taza){
   const W=aRand(Math.round(Math.abs(a.x*19+a.z*23))+1),b=clamp(a.h*0.032,0.12,0.42),col=pzCol({platano:0xa39880,otono:0x8c7d68,seco:0x8f8778}[a.esp]||0x75634f).map((v,i)=>v*[1.12,0.88,0.92][i]),n=9; // el sombreado de la tierra tira a verde
   for(let k=0;k<4;k++){const lejos=k<3,l=(lejos?Rr*0.98:0.75)/n;let g=(lejos?(k*6.283-g0)/3:g0+W()*6.283)+(W()-0.5)*0.4,x=a.x,z=a.z,w=b*(0.34+W()*0.16)*(lejos?1:0.7);const Q=[[x,y+0.24,z,w*1.3]];
     for(let i=1;i<=n;i++){g+=(W()-0.5)*0.7;const X0=x,Z0=z;x+=Math.cos(g)*l;z+=Math.sin(g)*l;const t=i/n,fuera=vrotPiso(x+Math.cos(g)*0.14,z+Math.sin(g)*0.14)===null||Math.max(Math.abs(x-a.x),Math.abs(z-a.z))>taza*0.5&&!vrotEn(x,z)||vrotBajo(x,z,y)&&i*l>taza*0.55,r=w*(1-t*0.82)*(0.85+W()*0.35);
-      if(fuera){Q.push([X0+(x-X0)*0.3,y-0.07,Z0+(z-Z0)*0.3,r*0.6]);break;} // se entierra antes de llegar a la solera o al hormigón
-      Q.push([x,y+Math.max(0.02,0.1*(1-t)*(1-t)+0.02)+(W()-0.5)*0.03*(1-t),z,r]);
+      if(fuera){const u=Q[Q.length-1];if(i>1){u[1]-=u[3]*0.45;u[3]*=0.75;}Q.push([X0+(x-X0)*0.55,y-0.05,Z0+(z-Z0)*0.55,r*0.35]);break;} // se entierra antes de llegar a la solera o al hormigón
+      Q.push([x,y+(i*l>taza?0.012-r*0.4:Math.max(0.02,0.1*(1-t)*(1-t)+0.02))+(W()-0.5)*0.03*(1-t),z,r]);
       if((i===3||i===5)&&lejos){let G=g+(k%2?1:-1)*(i===3?0.7:-0.8),X=x,Z=z,o=r*0.6;const H=[[X,Q[i][1],Z,o]];for(let m=1;m<4;m++){G+=(W()-0.5)*0.8;X+=Math.cos(G)*l*0.8;Z+=Math.sin(G)*l*0.8;o*=0.65;if(vrotPiso(X,Z)===null||!vrotEn(X,Z)&&Math.max(Math.abs(X-a.x),Math.abs(Z-a.z))>taza*0.5)break;H.push([X,y+0.045-m*0.022,Z,o]);}if(H.length>1){const u=H[H.length-1];H.push([u[0]+Math.cos(G)*0.05,y-0.05,u[2]+Math.sin(G)*0.05,0.006]);raizTubo(H,col,W);}}}
     raizTubo(Q,col,W);}
 }
