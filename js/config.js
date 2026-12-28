@@ -260,13 +260,13 @@ const CONFIG = {
     dura: [1.6, 2.8],      // cuánto dura
     respira: 0.028,        // rad: cuánto se mueve el pecho al respirar
     hondo: 0.085,            // m que baja como mucho la cadera al frenar de una carrera (después, lo que ceden las rodillas al plantarse)
-    frena: 5,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
+    frena: 9,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
     // al frenar corriendo: m/s desde los que clava un pie adelante (nada y del todo) · m que lo adelanta y que deja atrás el otro · m que baja la cadera · s que aguanta ya detenido y que tarda en soltar · m de más que levanta el pie al juntarlos
     clava: { desde: [2.5, 4.5], largo: 0.3, atras: 0.13, baja: 0.02, queda: 0.12, sale: 0.14, alza: 0.05,
       cae: { k: [0.55, 0.85], abre: 0.09, mas: 0.12 } }, // al caer de un salto parado: cuánto de lo anterior, de la caída suave a la fuerte · m que abre cada pie · s que aguanta de más
     asienta: 0.09,         // cuánto se mece el cuerpo al terminar de frenar (0: queda tieso)
     // un paso para acomodarse: con cuánto giro (rad) o distancia (m) lo da, cuánto espera quieto para acomodarse por menos (acomoda), cuánto dura (s; frena: mientras frena fuerte) y cuánto se levanta (m)
-    paso: { giro: 0.6, lejos: 0.16, acomoda: 0.35, espera: 0.25, dura: 0.24, frena: 0.13, alza: 0.06, maxGiro: 0.95, max: 0.5 }
+    paso: { giro: 0.6, lejos: 0.16, acomoda: 0.35, espera: 0.25, dura: 0.24, frena: 0.13, alza: 0.06, maxGiro: 0.95, max: 0.5, rapido: 0.36 } // max, rapido: m que se aleja un pie de la cadera, casi detenido y frenando a toda carrera
   },
 
   /* ---- Sigilo: la tecla va por toques: caminar → agachado → normal. Sprint, salto y deslizar lo cancelan (mando: B, quieto o a paso lento) ---- */
@@ -1668,6 +1668,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     fondo:{boca:0.45,queda:0.55,cae:1.1,largo:6.5,cielo:0.25,merca:0.8}, // locales vistos desde la vereda (interior-fondo.js): boca, cuánta luz de más le entra al borde de la calle; merca, montones de mercadería botada por metro de frente; cuánta luz queda al fondo, qué tan pronto cae, en cuántos metros, y cuánto más oscuro es el cielo
     vidrioRoto: false, // grietas finas y rectas en las ventanas rotas (vidrio-roto.js). Apagado hasta pasar la cinemática en el PC con ?vidrio
     radier: false, // veredas de hormigón gastadas (veredas-radier.js). Apagado hasta pasar la cinemática en el PC con ?radier
+    calzadaQuebrada:{cada:26,lejos:4,color:0x4e5054}, // baches y grietas de la calzada (calzada-quebrada.js): metros de calle entre uno y otro, cuántas veces más ralos fuera del centro, y color de las costras
     veredasQuebradas:{cada:45,tono:1}, // hormigón corrido partido y levantado (veredas-quebradas.js): m² de vereda por quiebre, y claridad de los pedazos
     veredasRotas:{arboles:0.8,alto:0.07,cada:42,taza:1.12}, // pastelones levantados (veredas-rotas.js): parte de los árboles que los empujan con sus raíces, m que suben junto al tronco, m² de vereda por cada grupo que cedió, y medio lado de la taza del árbol, que queda despejada
     pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza
