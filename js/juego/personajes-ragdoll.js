@@ -26,7 +26,24 @@ function ragEmpieza(s,K,pos){
   for(let i=0;i<15;i++){const alto=i<8?1:i===14?0.5:0,ro=(i===10||i===11)&&em>0.5?0.9+Math.random()*0.5:0;
     q[i*3]-=(V[0]+bx*alto+fx*ro)*h;q[i*3+1]-=Math.min(2,V[1])*h;q[i*3+2]-=(V[2]+bz*alto+fz*ro)*h;}
   const L=RAG_U.map(([i,j])=>Math.hypot(p[i*3]-p[j*3],p[i*3+1]-p[j*3+1],p[i*3+2]-p[j*3+2]));
-  K.rag={p,q,L,t:0,acc:0,calma:0,fin:false,de:ragFoto(K),pos:{x:pos.x,y:pos.y,z:pos.z},giro:s.face,lado:Math.random()<0.5?1:-1,pie:[0.6+Math.random()*0.8,0.6+Math.random()*0.8]};K.armL.palma=K.armR.palma=0;K.ragSal=null;K.fuPiso=0;K.fuAnt=null;
+  K.rag={p,q,L,t:0,acc:0,calma:0,fin:false,de:ragFoto(K),pos:{x:pos.x,y:pos.y,z:pos.z},giro:s.face,lado:Math.random()<0.5?1:-1,pie:[0.6+Math.random()*0.8,0.6+Math.random()*0.8]};K.armL.palma=K.armR.palma=0;K.ragSal=null;K.fuPiso=K.fuArr=0;K.fuAnt=K.fuR=null;
+}
+/* el herido no yace como un muerto: se encoge de dolor. Son músculos que tiran de los mismos puntos de la caída, así todo sigue apoyado en el suelo:
+   una mano va a la herida y se queda, una pierna se recoge y se vuelve a estirar, y a ratos intenta levantar la cabeza (ragCabeza). R.vive: s desde que quedó en el suelo */
+function ragVive(R,h){
+  const C=RAG_.vive,p=R.p,d=(i,j)=>Math.hypot(p[j*3]-p[i*3],p[j*3+1]-p[i*3+1],p[j*3+2]-p[i*3+2]);
+  if(R.t<C.desde)return;if(!R.viv)R.viv={t:0,l:Math.random()<0.5?0:1,d:0,n:-1};
+  const M=R.viv;M.t+=h;const n=Math.floor(M.t/C.cada),u=M.t/C.cada-n;
+  if(n!==M.n){M.n=n;M.l=1-M.l;M.d=d(12+M.l,8+M.l);} // cada vez, la otra pierna
+  const e=suave(clamp(u/C.recoge,0,1))*(1-suave(clamp((u-C.suelta)/(1-C.suelta),0,1))),w=suave(clamp(M.t/0.8,0,1));
+  ragUne(p,12+M.l,8+M.l,M.d*(1-C.pierna*e),C.fuerza*w);
+  const m=R.lado>0?7:6,k=d(m,14);if(k>C.mano)ragUne(p,m,14,C.mano,C.fuerza*0.6*w);
+  R.alza=w*suave(clamp((u-0.2)/0.22,0,1))*(1-suave(clamp((u-0.6)/0.3,0,1)));
+}
+// levanta la cabeza hacia donde puede: boca abajo la echa atrás; de espaldas, mira hacia su pecho. Respira a tirones, con todo el tronco
+function ragCabeza(K,R,qT){
+  const C=RAG_.vive,y=_rv[5].set(0,0,-1).applyQuaternion(qT).y,a=(R.alza||0)*C.cabeza*(y<0?1:-1)*suave(Math.abs(y)/0.4),r=K.animT*C.jadeo,b=C.pecho*(Math.sin(r)+0.35*Math.sin(2*r+0.6));
+  K.spine.rotateX(b*0.6+a*0.18);K.chest.rotateX(b*0.4+a*0.24);K.neck.rotateX(a*0.35-b);K.head.rotateX(a*0.45);
 }
 // un punto contra el suelo y las cajas: sube lo que es piso, vereda o peldaño; de lo demás sale por el lado más corto
 function ragChoca(R,i,B,base){
@@ -40,7 +57,7 @@ function ragChoca(R,i,B,base){
 function ragUne(p,i,j,L,f){const a=i*3,b=j*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],d=Math.hypot(x,y,z)||1e-6,k=(d-L)/d*0.5*f;p[a]+=x*k;p[a+1]+=y*k;p[a+2]+=z*k;p[b]-=x*k;p[b+1]-=y*k;p[b+2]-=z*k;}
 function ragPaso(R,h,B,base){
   R.abre=RAG_.estira*suave(clamp((R.t-0.22)/0.45,0,1)); // ya en el suelo las piernas se estiran: no queda sentado sobre sus talones
-  R.tiende=RAG_.tiende*suave(clamp((R.t-0.2)/RAG_.tiendeDura,0,1)); // y las rodillas se alejan del pecho: no queda plegado en dos, con los pies junto a la cara
+  R.tiende=RAG_.tiende*suave(clamp((R.t-RAG_.tiendeDesde)/RAG_.tiendeDura,0,1)); // y las rodillas se alejan del pecho: no queda plegado en dos, con los pies junto a la cara
   const p=R.p,q=R.q,fr=1-RAG_.aire*h,g=RAG_.gravedad*h*h;
   for(let k=0;k<45;k++){const v=(p[k]-q[k])*fr,n=p[k]+clamp(v,-0.12,k%3===1?0.03:0.12)-(k%3===1?g:0);q[k]=p[k];p[k]=n;}
   for(let it=0;it<8;it++){
@@ -73,7 +90,7 @@ function ragHuesos(K,s,pos){
     ragMarco(qA,u,der);ragMarco(qB,w,der);loc(A[x],q,qA);loc(A[y],qA,qB);
     const l=A===K.armL||A===K.legL?-1:1;if(sg<0)tirPie(A,l,R.pie[l<0?0:1],1);else tirFloja(K,A,l,qB,p[c*3+1]-R.piso);}
   MANOS.pide(K,0,"floja",suave(R.t/0.5));
-  if(s.arrastra){const b=0.022*Math.sin(K.animT*1.7);K.spine.rotateX(b);K.neck.rotateX(-b);} // sigue vivo: respira
+  if(s.arrastra)ragCabeza(K,R,qT);
   const m=suave(clamp(R.t/0.14,0,1));if(m<1)ragGrupos(K).forEach((g,i)=>{const t=_rp.copy(g.quaternion);g.quaternion.copy(R.de[i]).slerp(t,m);});
 }
 // la llama animarCuerpo antes de las posturas. Devuelve true mientras el cuerpo cae o yace suelto: entonces nadie más lo mueve
@@ -87,9 +104,9 @@ function ragCuerpo(s,hv,dt,K,pos){
   if(!va){if(K.ragSal)ragLimpia(K);return false;}
   if(!K.rag)ragEmpieza(s,K,pos);
   const r=K.rag;r.pos.x=pos.x;r.pos.y=pos.y;r.pos.z=pos.z;K.caeU=K.caeW=1;if(!K.sinArma){K.armaVa=ragArmaDe(K);armaDeja(K);}
-  if(!r.fin){r.t+=dt;r.acc=Math.min(r.acc+dt,0.06);const p=r.p,cx=p[42],cz=p[44],h=RAG_.paso;
+  if(!r.fin||s.arrastra){r.t+=dt;r.acc=Math.min(r.acc+dt,0.06);const p=r.p,cx=p[42],cz=p[44],h=RAG_.paso;
     const B=s.pm?[]:[...qBoxes(cx-1.6,cx+1.6,cz-1.6,cz+1.6)],base=s.pm?pos.y:enHondo(cx,cz)?-60:0;r.piso=Math.min(p[19],p[22],p[31],p[34],p[43])-0.05;
-    while(r.acc>=h){r.acc-=h;ragPaso(r,h,B,base);let m=0;for(let k=0;k<45;k++)m=Math.max(m,Math.abs(p[k]-r.q[k]));r.calma=m<RAG_.quieto*h?r.calma+h:0;}
+    while(r.acc>=h){r.acc-=h;if(s.arrastra)ragVive(r,h);ragPaso(r,h,B,base);let m=0;for(let k=0;k<45;k++)m=Math.max(m,Math.abs(p[k]-r.q[k]));r.calma=m<RAG_.quieto*h?r.calma+h:0;}
     const dx=pos.x-p[42],dz=pos.z-p[44],d=Math.hypot(dx,dz);if(d>RAG_.correa){const k=(d-RAG_.correa)/d*Math.min(1,6*dt);for(let i=0;i<15;i++)for(const Q of [p,r.q]){Q[i*3]+=dx*k;Q[i*3+2]+=dz*k;}} // no se aleja de donde el juego dice que está
     if(r.calma>0.3||r.t>RAG_.maximo)r.fin=true;}
   ragHuesos(K,s,pos);K.caeY=pos.y;ragArma(K,dt);K.player.updateMatrixWorld(true);armasPiso(K,true,dt);return true;
