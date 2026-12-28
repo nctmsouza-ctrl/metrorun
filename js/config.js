@@ -89,6 +89,14 @@ const CONFIG = {
   },
 
   /* ---- La carrera propia, por vocación (solo dibujo). Qué es cada número, en la atleta ---- */
+  vacio: { // caer desde un borde o de más alto que un salto (personajes-vacio.js). Solo dibujo
+    alto: 1.2, salto: 13, // m que tiene que quedar por caer · si venía de un salto, m/s de bajada desde los que ya es una caída
+    entra: 12, suelta: 14, estira: 0.16, // qué tan rápido entra y sale (1/s) · s antes de tocar en que estira las piernas
+    ritmo: 11, patea: [0.22, 0.8, 0.32], cansa: 0.7, // rad/s del pataleo · rad si cayó quieto, si venía corriendo, y lo que nunca se apaga · s en que se cansa
+    muslo: 0.75, rodilla: 1.2, tronco: [0.3, -0.32], susto: 0.18, mira: -0.4, ladea: 0.2, // rad · el tronco: al sobresaltarse y después · s que dura el susto · la cara, hacia el piso · cuánto se va de lado
+    brazo: { sube: 1.2, abre: 1.45, vuelta: 0.7, codo: 0.4 }, // rad: el brazo libre y el tamaño de las vueltas
+    piso: { muslo: [0.95, 0.5], rodilla: [1.05, 0.95], pie: -0.2, tronco: [-0.14, -0.38] } // rad justo antes de tocar · tronco: si va a caer de pie, y si viene corriendo y va a rodar
+  },
   muro: { // tocar una pared en el aire y saltar desde ella (personajes-muro.js). Solo dibujo
     radio: 0.26, aparta: 0.34, // m del centro del jugador a la pared (fisica.js), y lo que el dibujo se separa más para que quepan las piernas
     pies: [-0.32, -0.6], separa: 0.1, sube: 0.2, ritmo: 9, // m bajo la cadera: el pie de apoyo alto y el bajo · m a cada lado · m que sube el pie que se acomoda, y qué tan seguido (rad/s)

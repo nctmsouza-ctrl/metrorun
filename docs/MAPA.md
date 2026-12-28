@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 216 KB, 1766 líneas
+## js/config.js — 217 KB, 1774 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -1071,6 +1071,10 @@ _doblando: la pierna de afuera queda larga y empuja hacia el lado; la de adentro
 ## js/juego/personajes-muro.js — 4 KB, 48 líneas
 _el pie en la pared: a "alto" m de la cadera y pegado al muro. La rodilla sale sola_
 `MUR_:5` `muroPie:8` `muroPose:12` `muroGira:19` `muroSale:34` `muroMano:41`
+
+## js/juego/personajes-vacio.js — 3 KB, 34 líneas
+_después de que el arma pidió sus brazos: la izquierda la suelta y busca equilibrio dando vueltas; sin arma lar_
+`VAC_:5` `vacioAnda:7` `vacioPose:18` `vacioBrazos:28`
 
 ## js/juego/personajes-sigilo.js — 6 KB, 58 líneas
 _fase por segundo. K.sigK elige la medida de cada paso_
