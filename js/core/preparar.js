@@ -16,8 +16,8 @@ function prepHilos(){
   try{ // el mismo lector del juego, copiado al hilo: un solo código para los dos
     const cvm="{"+Object.entries(CVM).map(([k,v])=>typeof v==="function"?v.toString():k+":"+JSON.stringify(v)).join(",")+"}";
     const u=URL.createObjectURL(new Blob([`"use strict";const CVM=${cvm},cvmCtx=${cvmCtx};${cvmLector}\n${cvmTriangulos}\n${cvmAbre}\n${cvmBytes}
-const chica=${fotoChicaHilo};
-onmessage=e=>{const [id,t,lado]=e.data;if(lado){chica(t,lado).then(b=>postMessage([id,b]),()=>postMessage([id,null]));return;}try{const M=cvmAbre(cvmBytes(t)),L=[M.pos,M.nor,M.uv,M.col,M.si,M.sw,M.ix,...M.lods.map(l=>l.ix),...M.img.map(i=>i.bytes)].filter(Boolean).map(a=>a.buffer);postMessage([id,M],[...new Set(L)]);}catch(q){postMessage([id,null]);}};`],{type:"text/javascript"}));
+const chica=${fotoChicaHilo},copia=${fotoCopiaHilo};
+onmessage=e=>{const [id,t,lado,alto]=e.data;if(alto){copia(t,lado,alto).then(b=>postMessage([id,b],[b]),()=>postMessage([id,null]));return;}if(lado){chica(t,lado).then(b=>postMessage([id,b]),()=>postMessage([id,null]));return;}try{const M=cvmAbre(cvmBytes(t)),L=[M.pos,M.nor,M.uv,M.col,M.si,M.sw,M.ix,...M.lods.map(l=>l.ix),...M.img.map(i=>i.bytes)].filter(Boolean).map(a=>a.buffer);postMessage([id,M],[...new Set(L)]);}catch(q){postMessage([id,null]);}};`],{type:"text/javascript"}));
     for(let i=0;i<2;i++){const w=new Worker(u);w.onmessage=e=>{const f=PREP.pide[e.data[0]];delete PREP.pide[e.data[0]];if(f)f(e.data[1]);};
       w.onerror=()=>{for(const k in PREP.pide){PREP.pide[k](null);delete PREP.pide[k];}PREP.W=[];};PREP.W.push(w);}
   }catch(e){PREP.W=[];}
@@ -25,6 +25,9 @@ onmessage=e=>{const [id,t,lado]=e.data;if(lado){chica(t,lado).then(b=>postMessag
 }
 // en el hilo: los colores de una imagen achicada a lado × lado. Leerlos de vuelta espera a la tarjeta; en el juego eran 0,4 s detenidos al entrar
 const fotoChicaHilo=async(url,lado)=>{const b=await createImageBitmap(await(await fetch(url)).blob(),{resizeWidth:lado,resizeHeight:lado,resizeQuality:"high"}),x=new OffscreenCanvas(lado,lado).getContext("2d",{willReadFrequently:true});x.drawImage(b,0,0);b.close();return new Uint8Array(x.getImageData(0,0,lado,lado).data);};
+// en el hilo: la misma imagen en otro tamaño, lista para la tarjeta (duerme.js). Achicarla en el hilo del juego se notaba en los cuadros
+const fotoCopiaHilo=async(url,ancho,alto)=>createImageBitmap(await(await fetch(url)).blob(),{premultiplyAlpha:"none",colorSpaceConversion:"none",resizeWidth:ancho,resizeHeight:alto,resizeQuality:"high"});
+function fotoCopia(url,ancho,alto){const W=prepHilos();if(!W.length)return Promise.resolve(null);return new Promise(f=>{const id=++PREP.id;PREP.pide[id]=f;W[id%W.length].postMessage([id,url,ancho,alto]);});}
 // null: no se pudo
 function fotoChica(url,lado){const W=prepHilos();if(!W.length||typeof OffscreenCanvas==="undefined")return Promise.resolve(null);return new Promise(f=>{const id=++PREP.id;PREP.pide[id]=f;W[id%W.length].postMessage([id,new URL(url,location.href).href,lado]);});}
 // abre el modelo n fuera del juego. Si no se puede, no pasa nada: glbGeometry lo abre como siempre
