@@ -867,6 +867,7 @@ const CONFIG = {
   botin: {
     enemigoProb: 0.3,   // probabilidad de que un enemigo deje material (los jefes, siempre)
     jefeTiradas: 3,
+    halla: 0.8,         // parte de las balas que se encuentran en muebles, armarios y criaturas (Matías: «sobran, un 20 % menos»). No toca con cuántas partes, lo que da la base ni lo que suelta un jefe
     armarioTiradas: 2,  // lo que suma cada armario de armas
     // además, cada armario trae balas para un arma que lleves (la que tenga menos): veces lo que suelta un enemigo (municion.suelta)
     armarioMunicion: 7,
