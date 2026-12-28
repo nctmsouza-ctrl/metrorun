@@ -21,7 +21,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 21 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 18 KB, 120 líneas
+## js/config-volver.js — 18 KB, 125 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -975,7 +975,7 @@ _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nu
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
 `cejasNacen:5` `peloSuma:41` `nacimientoPelos:48` `patillaPelos:72` `melenaBorde:95` `peloLleno:135` `flequilloPelos:141` `sienesPelos:165`
 
-## js/juego/pestanas.js — 5 KB, 39 líneas
+## js/juego/pestanas.js — 5 KB, 40 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
 `pestanasNacen:5`
 
@@ -1492,9 +1492,9 @@ _una quieta mirando hacia g (rad, como e.g.rotation.y se calcula desde el rumbo)
 _el que pide o ahora; null si no está en PM-01 o ya no le falta nada_
 `ENC_:9` `encLugar:19` `encTodo:23` `encUsar:25` `encEntrega:35` `encPaso:44` `encCarga:158` `encMetas:163`
 
-## js/juego/dato.js — 3 KB, 53 líneas
+## js/juego/dato.js — 4 KB, 60 líneas
 _el número en CAJAS del n-ésimo; prev: el anterior, para que no quede al lado_
-`DAT_:7` `datoLugares:11` `datoElige:18` `datoCual:24` `datoPaso:32`
+`DAT_:7` `datoLugares:11` `datoElige:18` `datoCual:24` `datoPaso:35`
 
 ## js/juego/tablero.js — 19 KB, 144 líneas
 _aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista_
@@ -2058,9 +2058,9 @@ _CHA.d = {id, o: su cuerpo, L: frases, i, op: respuestas, tema, k: clave de lo s
 _las armas primero, después lo más valioso; las balas, al final_
 `MOP_:5` `perdidaLugar:10` `perdidaSigno:17` `perdidaPlano:21` `perdidaCae:29` `perdidaVuelve:36` `perdidaMapa:45`
 
-## js/juego/dato-vista.js — 4 KB, 46 líneas
+## js/juego/dato-vista.js — 4 KB, 48 líneas
 _el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_
-`DATV:4` `datoSuceso:6` `datoSigno:12` `datoMapa:16` `datoMarca:21` `datoDice:37` `updDato:39`
+`DATV:4` `datoSuceso:6` `datoSigno:12` `datoMapa:16` `datoMarca:21` `datoDice:39` `updDato:41`
 
 ## js/juego/intro-vista.js — 18 KB, 225 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_

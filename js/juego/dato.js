@@ -1,11 +1,11 @@
 /* Metrorunners · js/juego/dato.js — reglas de «El dato de Rubén»: un mueble de saqueo de verdad que trae algo bueno. Uno a la vez para toda la sala; al tomarlo sale otro, en otro lugar y de otra clase.
-     A.dat = {n: cuántos van, s: semilla de la partida}: va con el alijo, así viaja y se guarda solo, y todos calculan el mismo lugar (datoCual)
+     A.dat = {n: cuántos van, s: semilla de la partida, q: lo que le falta a la gente de PM-01, si algo (datoPide)}: va con el alijo, así viaja y se guarda solo, y todos calculan el mismo lugar (datoCual)
      S.dat = {n, i, puesto: ¿ya se puso en el mueble?, sale: ¿ya salieron las que lo cuidan?}: del botín (botin-suelo.js), no se guarda
    Parte desde que Catalina está en PM-01. Números y frases en CONFIG.volver.dato; lo que se ve, en dato-vista.js. Corre igual jugando solo y en el servidor.
    Script clásico: va después de pendientes.js. */
 "use strict";
 const DAT_=CONFIG.volver.dato;
-const datoGuardado=g=>g&&Number.isInteger(g.n)&&Number.isInteger(g.s)?{n:clamp(g.n,0,999),s:clamp(g.s,1,1e9)}:null;
+const datoGuardado=g=>g&&Number.isInteger(g.n)&&Number.isInteger(g.s)?{n:clamp(g.n,0,999),s:clamp(g.s,1,1e9),...(Object.hasOwn(DAT_.gente,g.q||"")&&{q:g.q})}:null;
 const datoDe=A=>DAT_.lista[(A.dat?.n||0)%DAT_.lista.length];
 const _dat={}; // los lugares que valen de cada clase, y el último que se calculó
 function datoLugares(k){
@@ -27,9 +27,12 @@ function datoCual(A){
   let p=null,i=-1;for(let k=0;k<=n;k++){i=datoElige(k,s,p);p=CAJAS[i];} // cada uno depende del anterior; se calcula una vez por dato
   Object.assign(_dat,{n,s,i});return i;
 }
-const datoDa=(A,r)=>{const D=datoDe(A),da={...D.da};if(r>=DAT_.desde)for(const id in D.mas)da[id]=(da[id]||0)+D.mas[id];return da;};
-// un paso, después de sueloPaso. Devuelve lo que pasó: dato (lo encontraron)
-function datoPaso(S,A,js){
+// lo que más le falta a la gente (v: vecinos.js) y no está en el alijo: "conservas", "scrap" para el ventilador, o ""
+const datoPide=(v,A)=>!v||!vecVivos(v).length?"":v.comida+(A.stock.conservas||0)*VEC_.caja<vecVivos(v).length*VOL_.gente.pocos?"conservas":v.fan<VEC_.gastada&&!vecCorrea(v,A)?"scrap":"";
+// lo que trae: primero lo que pide la gente, después lo propio de ese dato
+const datoDa=(A,r)=>{const D=datoDe(A),q=A.dat?.q,da=q?{[q]:DAT_.gente[q].n}:{};for(const id in D.da)da[id]=(da[id]||0)+D.da[id];if(r>=DAT_.desde)for(const id in D.mas)da[id]=(da[id]||0)+D.mas[id];return da;};
+// v: los vecinos. un paso, después de sueloPaso. Devuelve lo que pasó: dato (lo encontraron)
+function datoPaso(S,A,js,v){
   if(!hayOficio(A,"medica"))return[];
   if(!A.dat)A.dat={n:0,s:1+Math.floor(simRnd()*1e6)};
   if(S.dat?.hallo){
@@ -39,6 +42,10 @@ function datoPaso(S,A,js){
   const i=datoCual(A),c=CAJAS[i];
   if(!S.dat||S.dat.n!==A.dat.n||S.dat.i!==i)S.dat={n:A.dat.n,i,puesto:false,sale:false,hallo:null};
   const T=S.dat,D=datoDe(A),fuera=js.filter(j=>!enMetro(j)&&j.st.hp>0),d=Math.min(1e9,...fuera.map(j=>sueloLejos(c,j)));
+  const pide=datoPide(v,A);
+  if(pide!==(A.dat.q||"")&&d>SUE.repone){ // cambió lo que falta: si no hay nadie cerca, el mueble se arma de nuevo
+    const {q,...o}=A.dat;A.dat=pide?{...o,q:pide}:o;if(T.puesto){delete S.P[i];S.n++;T.puesto=false;}
+  }
   const p=S.P[i];
   if(!T.puesto&&p&&d<SUE.llega){ // arriba de lo que ya había; lo que no cabe a la vista, no va
     const L=sueloParte(datoDa(A,Math.max(...js.map(j=>j.prog?.sal?.r||0))));
