@@ -21,7 +21,7 @@ _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m ent
 ## js/config-piezas.js — 22 KB, 135 líneas
 _dónde se instalan las de cada zona, y cómo se dice_
 
-## js/config-volver.js — 18 KB, 125 líneas
+## js/config-volver.js — 19 KB, 126 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
@@ -1970,9 +1970,9 @@ _antena de techo sobre un trípode, con su barra para girarla. Devuelve lo que g
 _lo que llega del servidor_
 `ENCV:5` `encHace:8` `encRed:13` `encEntregaA:16` `encLineas:18` `encInstalar:22` `encMalla:40` `encMonta:41` `encClava:56` `encDibuja:61` `ENC_DICE:83` `ENC_AVISO:90` `encSuceso:102` `encMapa:118` `updEnc:133`
 
-## js/juego/salida.js — 17 KB, 168 líneas
+## js/juego/salida.js — 18 KB, 173 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
-`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `genteDice:62` `genteFila:76` `salidaCierra:82` `salTrae:93` `salMod:99` `salSirve:103` `salidaMuestra:117` `salToma:149` `salidaCuenta:155` `updSalida:159`
+`SAL:5` `SALIDA:6` `TRIUNFO:7` `salidaNueva:8` `metasLista:15` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `genteHoras:62` `genteDice:67` `genteFila:81` `salidaCierra:87` `salTrae:98` `salMod:104` `salSirve:108` `salidaMuestra:122` `salToma:154` `salidaCuenta:160` `updSalida:164`
 
 ## js/juego/racha-vista.js — 22 KB, 201 líneas
 _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de mentira: un resplandor y una manc_
@@ -1982,9 +1982,9 @@ _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de me
 _los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no es el del mueble}_
 `FMV:5` `farolPuntos:7` `farolSitio:22` `farolPrende:29` `updFarolMision:31`
 
-## js/juego/recibe-vista.js — 12 KB, 115 líneas
+## js/juego/recibe-vista.js — 15 KB, 137 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe. ya: con el alijo abierto, que tapa la vista_
-`RCB_:5` `RECV:6` `RES_:7` `updReservas:11` `recibeInstalar:16` `hazInstalar:24` `HOJ:37` `hojaInstalar:38` `updHoja:47` `hojaPlano:56` `hojaPinta:64` `recibeFrase:77` `recibeLlega:88` `recibeCamino:96` `recibePaso:98`
+`RCB_:5` `RECV:6` `RES_:7` `updReservas:11` `recibeInstalar:16` `hazInstalar:24` `HOJ:37` `hojaInstalar:38` `updHoja:47` `hojaPlano:56` `hojaPinta:64` `recibeFrase:77` `recibeLlega:88` `recibeCamino:96` `recibeLuz:98` `RECL:104` `recibeLleva:105` `recibePaso:116`
 
 ## js/juego/porton-vista.js — 10 KB, 88 líneas
 _resplandor pintado sobre una superficie_
@@ -2066,9 +2066,9 @@ _CHA.d = {id, o: su cuerpo, L: frases, i, op: respuestas, tema, k: clave de lo s
 _las armas primero, después lo más valioso; las balas, al final_
 `MOP_:5` `perdidaLugar:10` `perdidaSigno:17` `perdidaPlano:21` `perdidaCae:29` `perdidaVuelve:36` `perdidaMapa:45`
 
-## js/juego/dato-vista.js — 4 KB, 48 líneas
+## js/juego/dato-vista.js — 4 KB, 49 líneas
 _el mismo farol que se ve al lado del mueble; en el mapa grande, con el nombre_
-`DATV:4` `datoSuceso:6` `datoSigno:12` `datoMapa:16` `datoMarca:21` `datoDice:39` `updDato:41`
+`DATV:4` `datoSuceso:6` `datoSigno:12` `datoMapa:16` `datoMarca:21` `datoDice:39` `updDato:42`
 
 ## js/juego/intro-vista.js — 18 KB, 225 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
