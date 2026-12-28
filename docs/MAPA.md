@@ -957,9 +957,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 47 KB, 475 líneas
+## js/juego/personajes-agarre.js — 49 KB, 488 líneas
 _giro de la mano derecha respecto del cañón, en las armas con gatillo_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:63` `_dentro:84` `_saca:92` `_brazoIK:104` `_cruza:153` `_brazoPone:156` `_hombro:158` `agarreManos:170` `_recargaMano:227` `_apoyoIzq:235` `_porte:243` `poseArmaIK:244` `_brazosRetazos:303` `_brazosGeo:309` `_brazosAngosta:323` `_brazosHolgura:336` `_fpMarco:349` `_hombroIzqFP:363` `agarreFP:369` `agarreMide:420` `dedosPrepara:444` `_dedos:468`
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:63` `_dentro:84` `_saca:92` `_brazoIK:104` `_cruza:153` `_brazoPone:156` `_hombro:158` `agarreManos:170` `_recargaMano:227` `_apoyoIzq:235` `_porte:243` `poseArmaIK:244` `_brazosRetazos:303` `_brazosGeo:309` `_brazosAngosta:323` `_brazosPuno:336` `_brazosHolgura:349` `_fpMarco:362` `_hombroIzqFP:376` `agarreFP:382` `agarreMide:433` `dedosPrepara:457` `_dedos:481`
 
 ## js/juego/personajes-deltoides.js — 5 KB, 49 líneas
 _el hueso de ayuda de un brazo (K.armL o K.armR)_
