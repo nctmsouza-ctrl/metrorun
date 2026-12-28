@@ -7,8 +7,9 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/core/fallas.js — 3 KB, 27 líneas
-`FALLAS:6` `fallaAvisa:7` `cuida:17`
+## js/core/fallas.js — 3 KB, 36 líneas
+_una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
+`FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
 ## js/config.js — 190 KB, 1658 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
