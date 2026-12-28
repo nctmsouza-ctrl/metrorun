@@ -152,19 +152,7 @@ function desviar(d,k){
   return [x/l,y/l,z/l];
 }
 
-/* ---- efectos: estela de bala, fogonazo, proyectiles ---- */
-const ESTELAS=[],_esGeo=new THREE.BoxGeometry(0.018,0.018,1);
-for(let i=0;i<14;i++){
-  const m=new THREE.Mesh(_esGeo,new THREE.MeshBasicMaterial({color:0xffe2ad,transparent:true,opacity:0.7,depthWrite:false}));
-  m.visible=false;m.frustumCulled=false;scene.add(m);ESTELAS.push({m,t:0});
-}
-let _es=0;
-function estela(x,y,z,d,L,e=ESTELAS[_es++%ESTELAS.length],fin=null){ // fin: hasta dónde llegó, en las del arma propia, para volver a trazarla desde la boca (FXT.boca)
-  e.fin=fin;if(L<1)return;
-  const l=Math.min(L,14),c=L-l/2;
-  e.m.position.set(x+d[0]*c,y+d[1]*c,z+d[2]*c);e.m.lookAt(x+d[0]*(c+9),y+d[1]*(c+9),z+d[2]*(c+9));
-  e.m.scale.set(1,1,l);e.m.visible=true;e.t=0.06;
-}
+/* ---- efectos: fogonazo, proyectiles (la estela de la bala, en estelas.js) ---- */
 const fogon=glow(0xffa860,0.8,0.8,1);fogon.material.map=TX_FOGON;fogon.visible=false;scene.add(fogon);let fogonT=0,fogonD=1,fogonB=1;
 const fogonBrilla=q=>Math.min(1,q*1.5)**1.5; // parte lleno y se apaga
 const fogonDe=id=>CONFIG.fogonazo[id]||CONFIG.fogonazo.otra;
@@ -407,7 +395,7 @@ function updArmas(dt){
     K_ALZA=-cam.pitch*(FP||cam.pitch<0?1:0.9);
   }
   updVuelo(dt);updClavadas();updLanzable(dt,a);updZonas(dt);updArmarios(dt);if(!SIN_DIBUJO){updNoche(dt);updSuelo(dt);}
-  for(const e of ESTELAS)if(e.t>0){e.t-=dt;e.m.material.opacity=Math.max(0,e.t/0.06)*0.7;if(e.t<=0)e.m.visible=false;}
+  updEstelas(dt);
   if(fogonT>0){fogonT-=dt;if(fogonT<=0)fogon.visible=false;else fogon.material.opacity=fogonB*fogonBrilla(fogonT/fogonD);} // se apaga, no desaparece: así no tapa lo que le pasó a la criatura
   if(typeof FXT!=="undefined"){FXT.upd(dt);SANGRE.upd(dt);if(!SIN_DIBUJO){GOLPE.upd(dt);FIERRO.upd(dt);}IMPACTO.upd(dt);} // llamarada, vainas, humo, chispas, sangre y marcas
   for(const e of enemies)if(e.pint>0)e.pint-=dt;

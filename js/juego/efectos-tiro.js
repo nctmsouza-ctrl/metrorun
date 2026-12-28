@@ -51,7 +51,7 @@ const FXT = (function () {
     g.localToWorld(_bo.set(0, 0.055, -L)); g.localToWorld(_ad.set(0, 0.055, -L - 1)).sub(_bo).normalize();
     if (llamaT > 0) { llama.position.copy(_bo); llama.lookAt(_bo.x + _ad.x, _bo.y + _ad.y, _bo.z + _ad.z); llama.rotateZ(p.vuelta); fogon.position.copy(_bo).addScaledVector(_ad, p.f.tam * 0.2); }
     const H = CONFIG.fogonazo.propio, ve = lerp(1, CONFIG.fogonazo.apuntando.humo, AR.ap), d = [_ad.x, _ad.y, _ad.z];
-    if (p.nube) for (const e of ESTELAS) if (e.fin && e.t > 0) { const x = e.fin[0] - _bo.x, y = e.fin[1] - _bo.y, z = e.fin[2] - _bo.z, l = Math.hypot(x, y, z) || 1; estela(_bo.x, _bo.y, _bo.z, [x / l, y / l, z / l], l, e); }
+    if (p.nube) for (const e of ESTELAS) if (e.fin && e.on) { const x = e.fin[0] - _bo.x, y = e.fin[1] - _bo.y, z = e.fin[2] - _bo.z, l = Math.hypot(x, y, z) || 1; estela(_bo.x, _bo.y, _bo.z, [x / l, y / l, z / l], l, e); }
     if (p.nube) { p.nube = false; for (let i = 0; i < (p.f.humo > 0.5 ? 2 : 1); i++) humo(_bo.x + d[0] * (0.2 + i * 0.35), _bo.y + d[1] * (0.2 + i * 0.35), _bo.z + d[2] * (0.2 + i * 0.35), d, p.k * (1 - 0.2 * i), p.f.humo * H.nube * ve); }
     if ((p.hebra -= dt) > 0) { if ((p.sig -= dt) <= 0) { p.sig = H.cada; humo(_bo.x, _bo.y + 0.01, _bo.z, [d[0] * 0.15, 0, d[2] * 0.15], H.grosor, H.hebra * ve); } } // el hilo que sigue saliendo del cañón caliente
     else if (llamaT <= 0) propio = null;

@@ -45,7 +45,7 @@ const IMPACTO=(function(){
   // sale en la dirección en que mira la pared y se abre mientras se aleja: naciendo pegado a ella, el muro lo cortaba en líneas rectas
   function polvo(x,y,z,n,muchos,i){
     const luz=linterna(x,y,z)*(n[1]>0.5&&y<0.1?C.calle:1),una=(k,col,tipo,pone)=>{const i0=pIdx;puff(x,y,z,k,col,1,1,9,0.4,tipo);for(let j=0;j<k;j++)pone(parts[(i0+j)%PARTN]);},va=(p,v,ab)=>{p.vx=n[0]*v+al(-ab,ab);p.vy=n[1]*v+al(-ab*0.6,ab);p.vz=n[2]*v+al(-ab,ab);p.luz=luz;};
-    una(muchos?i%2?1:2:C.polvo.n,C.polvo.color,POLVO,p=>{const f=al(0,1);p.x=x+n[0]*0.05;p.y=y+n[1]*0.05;p.z=z+n[2]*0.05;va(p,lerp(...C.polvo.vel,f)*(muchos?0.75:1),0.35);p.tam=lerp(...C.polvo.tam,f)*(muchos?0.8:1);p.g=0.5;p.life=p.max=al(...C.polvo.vida);});
+    una(muchos?i%2?1:2:C.polvo.n,C.polvo.color,POLVO,p=>{const f=al(0,1);p.x=x+n[0]*0.05;p.y=y+n[1]*0.05;p.z=z+n[2]*0.05;va(p,lerp(...C.polvo.vel,f)*(muchos?0.75:1),lerp(C.polvo.abre,0.25,f));p.tam=lerp(...C.polvo.tam,f)*al(0.6,1.25)*(muchos?0.8:1);p.luz=luz*al(0.75,1.1);p.g=0.5;p.life=p.max=al(...C.polvo.vida);});
     una(muchos?1:C.lascas,0x625c52,GOTA,p=>{va(p,al(0.8,3),1.1);p.vy+=al(0.2,1.4);p.tam=al(0.0025,0.0065);p.g=9.8;p.life=p.max=al(0.35,0.7);});
     if(!muchos||Math.random()<0.6)una(muchos?1:2,0xffcf8a,CHISPA,p=>{va(p,al(2,5),2.2);p.luz=1;p.tam*=0.45;p.life=p.max=al(0.07,0.14);});
   }
