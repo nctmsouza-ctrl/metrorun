@@ -37,6 +37,7 @@ function zvCaja(g){
   const F=new THREE.Group();g.add(F);for(let k=0;k<3;k++){const y=yB+0.2+k*0.25;pcTubo(F,0.0145,0.05,w/2-e-0.022,y,z-0.045,a,0,0,Math.PI/2);pcTubo(F,0.0148,0.004,w/2-e-0.048,y,z-0.045,re,0,0,Math.PI/2);}
   const br=zvLuz(0xff6a1c,0x3a2018),T=pcCaja(P,0.011,0.05,0.004,pw-0.052,0,0.0305,br);T.castShadow=false;
   const h2=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffa24a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0.8,fog:false}));h2.position.set(pw-0.052,0,0.05);P.add(h2);
+  juntarGrupo(P,[C,T,h2,R],true);for(const q of [C,R])juntarGrupo(q,[],false);juntarGrupo(g,[P,F],true);juntarGrupo(F,[]);
   return{puerta:P,corte:C,punta:T,brasa:br,halo:h2,resto:[R,F],y0:Y+corte/2,k:-1,a:null,calor:0,t:0};
 }
 const zvBola=(g,r,x,y,z,m)=>pcPone(g,new THREE.SphereGeometry(r,14,10),m,x,y,z);
@@ -77,6 +78,7 @@ function zvTablero(g,o){
   const P=new THREE.Group();P.position.set(0,-0.035,0.05);G.add(P);pcCaja(P,0.03,0.022,0.07,0,0,0.035,n);pcCaja(P,0.075,0.03,0.026,0,0,0.075,r);
   for(const [X,col] of [[-0.03,0x1c1f1e],[0.03,0x8a2f26]])poLinea(G,[[X,-0.11,0.03],[X,-0.135,0.03],[X*1.3-0.02,-0.16,0.012],[X*1.3-0.03,-0.19,0.008]],0.0075,pcMat(col,0.65),16);
   const mal=zvLuz(0xff3a20,0x5a1c14),bien=zvLuz(0x5dff7a,0x1f4a28);for(const [X,m] of [[-0.035,mal],[0.035,bien]]){pcTubo(G,0.02,0.014,X,0.085,0.016,pcMat(0x9b9d96,0.45,0.25),Math.PI/2,0,0,20);zvAmpolla(G,0.0155,X,0.085,0.022,m);}
+  juntarGrupo(P,[],true);juntarGrupo(G,[P,...G.children.filter(q=>q.material===mal||q.material===bien)],true);
   return{P,mal,bien,a:-0.62};
 }
 function zvTableroVa(c,o,s,E,dt){const f=E.on&&!!E.q?.f;c.a+=((f?0.62:-0.62)-c.a)*Math.min(1,dt*16);c.P.rotation.x=c.a;c.mal.emissiveIntensity=f?(performance.now()%800<520?2.2:0.4):0;c.bien.emissiveIntensity=E.on&&!f?1.6:0;}
