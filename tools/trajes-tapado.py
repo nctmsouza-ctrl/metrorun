@@ -53,6 +53,11 @@ def brazo_entero(J, c):
     H = np.array(J["hc"])[lee(J["dc"], np.uint8)]; y = lee(J["out"][0], np.float32).reshape(-1, 3)[:, 1]; hombro = np.isin(H, ("shL", "shR"))
     c = c.copy(); c[(hombro | np.isin(H, ("elL", "elR"))) & (y < 1.1)] &= 8; c[hombro & (y < 1.07)] = 0; return c
 
+def puno(J):
+    """vértices del puño tejido (tools/blender/trajes/puno.py): piezas sueltas que caben enteras en la muñeca. Ciñe el guante: no se hunde ni se quita"""
+    ic, C, k = sueltas(J); y = C[ic][:, :, 1]; r = np.arange(k.max() + 1); lo, hi = np.full(len(r), 9.), np.zeros(len(r)); np.minimum.at(lo, k, y.min(1)); np.maximum.at(hi, k, y.max(1))
+    return np.unique(ic[(lo[k] > .71) & (hi[k] < .765) & (np.bincount(k)[k] > 300)])
+
 def mide(J, tela=None):
     """tela: triángulos del cuerpo que cuentan como pieza. Devuelve vis, asoma y hondo (cuánto asoma, m) por postura y triángulo del cuerpo; area en reposo; cubre: una pieza lo tapa entero en reposo"""
     ic = lee(J["ic"], np.uint32).reshape(-1, 3).astype(int); it = lee(J["it"], np.uint32).reshape(-1, 3).astype(int)
@@ -113,5 +118,5 @@ if __name__ == "__main__":
             m, chico = m; c2, p2, _, _ = tapado(J, b, m); ic = lee(J["ic"], np.uint32).reshape(-1, 3).astype(int); q = np.ones(nv, bool); q[ic[m | chico].ravel()] = False; c[q] = (c[q] | c2[q]) & 8 | np.maximum(c[q] & 7, c2[q] & 7); c[ic[m].ravel()] = 0; p = max(p, p2)
             c[encima(J, ic, m, chico)] |= 8
             c = brazo_entero(J, c)
-        c = np.r_[c, np.zeros(nv % 2, np.uint8)]
+        c[puno(J)] = 0; c = np.r_[c, np.zeros(nv % 2, np.uint8)]
         (c[::2] | c[1::2] << 4).astype(np.uint8).tofile(ruta); print(f"{f}: asomaban {p:.0f} cm² · se quitan {n} de {t} triángulos")

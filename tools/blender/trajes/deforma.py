@@ -54,7 +54,24 @@ class Cuerpo:
     def gira(s, m, antes):   # lo que se corrió poco conserva los cantos de su dibujo: solo se le suma lo que giró la superficie
         i = np.nonzero(m)[0]; v = s.NN[i, :3] / 127.0 + s._suma(s.P)[i] - s._suma(antes)[i]; s.NN[i, :3] = np.round(v / np.maximum(np.linalg.norm(v, axis=1), 1e-9)[:, None] * 127)
 
-    def guarda(s):
+    def agrega(s, P, N, uv, T, pesos):   # malla nueva al final del mismo cuerpo: P puntos, N normales, uv en la textura que ya hay, T triángulos, pesos {hueso: por punto}. Color de carga: gris de tela
+        n0 = len(s.P); n = len(P); s.guarda(callado=True); A = s.j["meshes"][0]["primitives"][0]["attributes"]; K = list(pesos); W = np.stack([pesos[k] for k in K] + [np.zeros(n)] * (4 - len(K)), 1); W = np.round(W / W.sum(1)[:, None] * 255).astype(int); W[:, 0] += 255 - W.sum(1)
+        J = np.where(W > 0, np.array([s.H.index(k) for k in K] + [0] * (4 - len(K))), 0); G = np.c_[P[:, 0], P[:, 2], -P[:, 1]]; Gn = np.c_[N[:, 0], N[:, 2], -N[:, 1]]
+        nuevo = {"POSITION": np.round((G - s.lo) / (s.hi - s.lo) * 65535), "NORMAL": np.round(Gn * 127), "COLOR_0": np.full((n, 4), (90, 90, 90, 255)), "JOINTS_0": J, "WEIGHTS_0": W, "TEXCOORD_0": np.round(uv * 65535)}
+        k = s.j["meshes"][0]["primitives"][0]["indices"]; ex = s.j["meshes"][0]["extras"]; ix = np.array(s.vista(k)); q = ex.get("cristal", len(ix)); nt = np.asarray(T).reshape(-1, 1) + n0; todo = {v: np.r_[np.array(s.vista(v)), nuevo[a]] for a, v in A.items()}
+        todo[k] = np.r_[ix[:q], nt, ix[q:]]; c = bytes(s.b[s.o:]); c += b"\0" * (-len(c) % 4)   # el vidrio va siempre al final
+        if "cristal" in ex: ex["cristal"] = q + len(nt)
+        for v, d in todo.items():   # lo nuevo va al final y el trozo viejo se saca después
+            a = s.j["accessors"][v]; e = d.astype(T_[a["componentType"]]).tobytes(); s.j["bufferViews"].append({"buffer": 0, "byteOffset": len(c), "byteLength": len(e)}); a.update(bufferView=len(s.j["bufferViews"]) - 1, count=len(d)); a.pop("byteOffset", None); c += e + b"\0" * (-len(e) % 4)
+        usa = sorted({a["bufferView"] for a in s.j["accessors"]} | {i["bufferView"] for i in s.j.get("images", [])}); fin = b""; vs = []
+        for q in usa: v = dict(s.j["bufferViews"][q]); o = v.get("byteOffset", 0); v["byteOffset"] = len(fin); fin += c[o:o + v["byteLength"]]; fin += b"\0" * (-len(fin) % 4); vs.append(v)
+        for a in s.j["accessors"] + s.j.get("images", []): a["bufferView"] = usa.index(a["bufferView"])
+        s.j["bufferViews"] = vs; s.j["buffers"][0]["byteLength"] = len(fin); s.escribe(struct.pack("<II", len(fin), 0x004E4942) + fin)
+
+    def guarda(s, callado=False):
         G = np.c_[s.P[:, 0], s.P[:, 2], -s.P[:, 1]]; s.Q[:] = np.round(np.clip((G - s.lo) / (s.hi - s.lo), 0, 1) * 65535); s.j["meshes"][0].setdefault("extras", {})[s.marca] = 1
-        js = json.dumps(s.j, separators=(",", ":"), ensure_ascii=False).encode(); js += b" " * (-len(js) % 4); c = bytes(s.b[20 + s.n:])
+        if not callado: s.escribe(bytes(s.b[20 + s.n:]))
+
+    def escribe(s, c):
+        js = json.dumps(s.j, separators=(",", ":"), ensure_ascii=False).encode(); js += b" " * (-len(js) % 4)
         open(s.sal, "wb").write(struct.pack("<III", 0x46546C67, 2, 20 + len(js) + len(c)) + struct.pack("<II", len(js), 0x4E4F534A) + js + c); print(s.marca, "nuevo en", s.sal)
