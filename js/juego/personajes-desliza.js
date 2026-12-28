@@ -95,7 +95,7 @@ function voltereta(s,TJ){
 const _ruW=new THREE.Vector3(),_ruF=new THREE.Vector3(),_ruM=new THREE.Quaternion();
 function ruedaMano(s,K){
   const k=s.flipT>0&&s.onGround&&s.flipAxis===0&&s.flipDir>0?_volK(s):1,R=DES_.voltea.piso,M=R.mano;if(k>=M[2]||K===CUERPO&&FPC.on||K.bulto){K.ruM=null;return;}
-  const P=K.player.position,v=Math.hypot(s.vx,s.vz),a=K.player.rotation.y,fx=v>1?s.vx/v:-Math.sin(a),fz=v>1?s.vz/v:-Math.cos(a),e=K.alto||1,H=K.ruM||(K.ruM={x:0,z:0,ya:false});
+  const P=K.player.position,v=Math.hypot(s.vx,s.vz),a=K.player.rotation.y,fx=v>1?s.vx/v:-Math.sin(a),fz=v>1?s.vz/v:-Math.cos(a),e=K.alto||1,H=K.ruM||(K.ruM={x:0,z:0,ya:false});if(H.no)return; // no: se estaba parando y rodó (alzaAnda); ya viene del suelo y la mano saltaría
   if(!H.ya){H.x=P.x+(fx*R.va[0]+fz*R.va[1])*e;H.z=P.z+(fz*R.va[0]-fx*R.va[1])*e;H.ya=k>=M[0];}
   K.player.updateMatrixWorld(true);_ruW.set(H.x,P.y+TIR_.muneca+0.16*(1-suave(k/M[0])),H.z);const d=_ruW.distanceTo(K.armL.sh.getWorldPosition(_ruF))/e,w=suave(k/M[0]*1.5)*(1-suave((k-M[1])/(M[2]-M[1])))*(1-suave((d-0.75)/0.2));
   if(w<=0)return;_ruF.set(fx+fz*0.5,-0.05,fz-fx*0.5).normalize();tirAlcanza(K,-1,_ruW,tirPlana(_ruM,_ruF,-1),[0.8,0.2,0.3],w,null,1,null,0.97);MANOS.pide(K,-1,"palma",w);
