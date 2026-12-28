@@ -59,7 +59,7 @@ function pzParadero(z0,z1,est){
 function pzToldo(x,z,col,yaw,est){
   const Y=PZM.Y,w=1.45,R=aRand((x*13+z*7)|0),falta=R()*7|0,T=(a,h,b)=>[x+a*Math.cos(yaw)+b*Math.sin(yaw),Y+h,z-a*Math.sin(yaw)+b*Math.cos(yaw)],e=[[-w,-w],[w,-w],[w,w],[-w,w]],H=est===2?[0.12,0.3,0.1,0.75]:est===1?[2.2,2.2,0.5,1.7]:[2.2,2.2,2.2,2.2];
   for(let i=0;i<4;i++){const [a,b]=e[i],p=T(a,0,b);if(H[i]>1)pzChoca(p[0],Y,p[2],0.1,H[i],0.1);}
-  if(est===2)pzChoca(x,Y,z,1.7,0.5,1.7);else if(est===1)pzChoca(T(1,0,1)[0],Y,T(1,0,1)[2],1,1,1); // la lona en el suelo se pisa; la esquina vencida no se atraviesa
+  if(est===2){pzChoca(x,Y,z,1.7,0.5,1.7);CAIDO_SOBRE.push([x,z,Math.cos(yaw),-Math.sin(yaw),1.5,1.5]);}else if(est===1)pzChoca(T(1,0,1)[0],Y,T(1,0,1)[2],1,1,1); // la lona en el suelo se pisa; la esquina vencida no se atraviesa
   if(est<2){const p=T(0.2,0,0.7),[c,s]=pzGira(yaw);pzChoca(p[0],Y,p[2],2*c+0.7*s,0.74,2*s+0.7*c);}
   if(SIN_DIBUJO)return;estEn("@fe",x,z,-yaw,()=>{feCarpa(col,est,R,falta,Y);if(est<2)feMeson(0.2,0.7,Y,2,R,est===1);}); // carpas-feria.js
   if(est<2){const p=T(-0.25,0,-0.55),g=T(-0.3,0,0.62);feCosas(p[0],Y,p[2],yaw+R()*0.6-0.3,R);feCosas(g[0],Y,g[2],yaw+3.1,R);}

@@ -5,6 +5,15 @@
    Ejes reales: e = este, n = norte (m). Juego: x = e+25, z = 12-n. Usa las utilidades de maipu-pumay.js. Nada de marcas: letreros en blanco.
    Script clásico: el orden de carga de index.html importa. */
 "use strict";
+// vinilo pegado por dentro de una vitrina que da al oriente: desteñido y soplado, se fue arrancando en tiras desde abajo; y lo que quedó del afiche
+function cpVinilo(x,z0,z1,h0,h1,c,papel){
+  const W=z1-z0,H=h1-h0,q=z0*3.1,R=aRand((z0*97)|0),n=Math.max(4,Math.round(W/0.13)),B=[0];for(let i=1;i<n;i++)B.push((i+(R()-0.5)*0.7)/n);B.push(1);
+  const K=(u,v)=>{const w=clamp(0.5+0.35*Math.sin(u*5+q)*Math.sin(v*4+q)+0.25*v,0,1);return [0.4,0.33,0.35].map((d,i)=>lerp(c[i],d,0.15+0.4*w)*(0.84+0.1*Math.sin(v*31+u*7)));},
+    linde=(k,v)=>k===0||k===n?B[k]:B[k]+0.018*Math.sin(v*19+k*2.3)+0.008*Math.sin(v*47+k);
+  for(let k=0;k<n;k++){const l=R()<0.3?1:0.35+R()*0.6,suelta=l<1&&R()<0.6,m=Math.round(l*26)+3; // cada tira llega hasta l y termina en punta; las sueltas se despegan del vidrio
+    gasMalla("lino",3,m,W/n,H*l,(u,v)=>{const y=v*l,f=l<1?Math.pow(v,5)*0.85:0,g=lerp(linde(k,y),linde(k+1,y),0.5+(u-0.5)*(1-f)+(k%2?0.3:-0.3)*f),d=suelta?Math.pow(clamp((v-0.55)/0.45,0,1),2):0;return pyP3(x+0.004*Math.sin(g*21+y*9+q)*Math.sin(y*14+q)-0.16*d,h1-H*y+0.1*d,z0+W*g+0.03*d);},(u,v)=>cmul(K(lerp(B[k],B[k+1],u),v*l),suelta?1-0.12*v:1));}
+  if(papel)gasMalla("lino",8,10,0.62,0.86,(u,v)=>{const e=Math.pow(u*v,4);return pyP3(x+0.014+0.12*e,h1-H*0.25-(0.86-0.1*u*u-0.03*Math.sin(u*9))*v-0.05*u+0.1*e,z0+W*0.18+0.62*u-0.06*e);},(u,v)=>{const b=0.3+0.4*Math.abs(Math.sin(u*5+v*3+q));return [0.5,0.45,0.36].map(d=>d*(1-0.3*b-0.25*v*v));});
+}
 const CP_W=-111.4,CP_E=-37.2,CP_S=104.7,CP_N=141.2,CP_P=-49.8,CP_A=112.2,CP_B=132.2; // lote · fondo del patio · patio de CP_A a CP_B
 const CP_F=[-4.6,0.15,4.9,9.4,12.9,16.4,19.9],CP_T=23.4,CP_LOSA=0.35,CP_PAR=10.1;      // niveles: súper, calle, comidas y cuatro de centro médico
 const CP_TW=-102.3,CP_TE=-50.6,CP_TS=108,CP_TN=138.4,CP_TP=24.4;                       // torre y su antepecho
@@ -13,7 +22,7 @@ const CP_SUB=[-102.6,108.2,-50,138.2],CP_PASO=[-50,127.4,-46.6,131.4];          
 const CP_MEC=[-74,129.25,-64,130.55],CP_ESC=[-62.2,108.5,-56.4,111.7],CP_ASC=[-62.2,111.7,-56.4,113.5]; // mecánica a las comidas, escala y ascensores
 const CPC={panel:C3(0xb4bac0),junta:C3(0x4a4f55),claro:C3(0xdcdcd8),pilar:C3(0xd4d2cc),lama:C3(0x6c7075),oscuro:C3(0x26292d),negro:C3(0x17181b),alum:C3(0x8f959a),
   horm:C3(0xa9a69e),blanco:C3(0xeeedea),vidrio:C3(0xa8c0cc),zinc:C3(0x9aa0a4),techo:C3(0xa39b90),granito:C3(0x7c7a78),granitoC:C3(0xb8b4ac),
-  verde:C3(0x2f8f5a),azul:C3(0x27408f),rojo:C3(0xc8202c),naranjo:C3(0xe2552c),magenta:C3(0xc8207a),luz:C3(0xf4f2ea)};
+  verde:C3(0x2f8f5a),azul:C3(0x27408f),rojo:C3(0xc8202c),naranjo:C3(0xe2552c),magenta:C3(0xa83a70),luz:C3(0xf4f2ea)};
 let CITYPOINT=null;
 const cpEn=(e,n,r)=>e>r[0]&&e<r[2]&&n>r[1]&&n<r[3];
 function cpRec(r,y0,y1){const rec={x0:pyX(r[0]),x1:pyX(r[2]),z0:pyZ(r[3]),z1:pyZ(r[1]),y0,y1,kind:"hosp"};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(rec);else INTR.push(rec);}
@@ -105,7 +114,7 @@ function cpPlaca(){const C=CPC,E=CP_E,A=CP_A,B=CP_B,P=CP_P,top=CP_PAR,y1=CP_F[1]
   {const F=pySal("e",P);F(117.4,118.6,8.4,9.1,0.02,0.1,"lac",C.rojo);F(119.2,120.9,8.5,9.0,0.02,0.1,"lac",C3(0xb03028));F(121.6,122.7,8.15,9.25,0.02,0.1,"lac",C.rojo);F(121.8,122.5,8.45,9.1,0.1,0.12,"lac",C.blanco);cpDisco("e",P,124,8.7,0.5,C3(0x3a2a22),0.06);cpDisco("e",P,124,8.7,0.38,C3(0xd8c8a8),0.08);
     F(125.2,127.2,8.5,8.95,0.02,0.1,"lac",C3(0x2a2c30));cpDisco("e",P,128.3,8.7,0.45,C3(0x2a6ab8),0.06);F(127.95,128.65,8.6,8.8,0.07,0.09,"lac",C.blanco);F(129.8,131,8.45,8.95,0.02,0.1,"lac",C3(0x2a6ab8));}
   // paño magenta de la vitrina norte y afiches de la sur
-  {const F=pySal("e",E);F(134.4,135.4,0.2,3.1,-0.14,-0.1,"lac",C.magenta);F(134.55,135.25,1.5,2.4,-0.1,-0.09,"lac",C.blanco);F(105.9,106.5,0.3,2.9,-0.14,-0.1,"lac",C.magenta);F(110.7,111.2,0.3,2.9,-0.14,-0.1,"lac",C.magenta);}
+  if(!SIN_DIBUJO)for(const [a,b,h0,h1,papel] of [[134.4,135.4,0.2,3.1,1],[105.9,106.5,0.3,2.9,0],[110.7,111.2,0.3,2.9,0]])cpVinilo(E-0.12,a,b,h0,h1,C.magenta,papel);
   // medianeras de hormigón: sur, poniente (con el portón de carga) y norte
   pyMuro("conc","s",CP_S,CP_W,E,0,top,[],C.horm,0.3);pyMuro("conc","n",CP_N,CP_W,E,0,top,[],C.horm,0.3);pyMuro("conc","w",CP_W,CP_S,CP_N,0,top,[[106,110,y1,3.8],[129.6,131.8,y1,2.4]],C.horm,0.3);
   pyBC("pycor",CP_W+0.1,106,CP_W+0.16,110,2.5,3.8,C.zinc);pyB("met",CP_W+0.06,106,CP_W+0.2,110,2.42,2.5,C.alum);for(const n of [129.6,131.72])pyB("met",CP_W-0.03,n,CP_W+0.33,n+0.08,y1,2.4,C.alum);
