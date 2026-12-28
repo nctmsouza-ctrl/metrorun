@@ -107,9 +107,10 @@ const CONFIG = {
     gira: 13, empuja: [0.95, 0.76], dobla: 0.2, echa: 0.12 // al saltar: rad/s con que se da vuelta · rad de los muslos (izquierda y derecha) y de las rodillas, casi estiradas contra el muro · rad que el tronco se lanza lejos del muro
   },
   quiebre: { // doblar en seco corriendo y el quiebre de la atleta (personajes-quiebre.js). Solo dibujo
-    yaPisa: 0.7, apura: 50, // rad de fase: si el pie de afuera recién pisó, sirve ese · rad/s con que se adelanta el paso para pisar con él
+    yaPisa: 0.7, apura: [400, 125], // rad de fase: si el pie de afuera recién pisó, sirve ese · rad/s con que se adelanta el paso para pisar con él, doblando y devolviéndose
     // dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto se abre la pierna de afuera, doblando y en el pisotón · cruza, recoge, rodilla: la de adentro · tronco: hacia adelante · mira: el pecho hacia donde dobla · ladea: en el pisotón · tope: lo más que se ladea la cadera · m: baja, y hondo: lo más que baja en total; frena: y cuánto más al devolverse
-    dobla: { dura: [0.26, 0.34], aguanta: 0.55, abre: 0.18, clava: 0.3, cruza: 0.05, recoge: 0.3, rodilla: 0.25, tronco: 0.1, mira: 0.28, ladea: 0.12, tope: 0.36, baja: 0.03, hondo: 0.13, frena: 0.09 },
+    dobla: { dura: [0.26, 0.34], aguanta: 0.55, abre: 0.18, clava: 0.3, cruza: 0.05, recoge: 0.3, rodilla: 0.25, tronco: 0.1, mira: 0.28, ladea: 0.12, tope: 0.36, baja: 0.03, hondo: 0.13, frena: 0.09,
+      toca: [0.08, 0.18, 0.8, 0.09], pisa: [0.2, 0.35, 0.16] }, // toca: s en que el pie de afuera baja a pisar y en que se suelta, cuánto manda, y m que baja la cadera para alcanzar · pisa: muslo y rodilla de esa pierna, y lo más que se abre
     // media vuelta corriendo · dura: s del derrape · gira: rad que ya giró al detenerse · rapido: rad/s con que termina la vuelta · estira, dobla: rad de la pierna que frena, y muslo y rodilla de la otra · echa: tronco contra el envión · mira: el pecho hacia donde va a salir · sale: fase del paso con que parte · asienta: s que demora en quedar corriendo, y carga: m que sale agachado
     media: { dura: 0.28, gira: 1.45, rapido: 15, estira: 0.78, dobla: [0.95, 1.75], echa: 0.34, mira: 0.35, sale: 0.7, asienta: 0.3, carga: 0.16 },
     // saltar de lado · desde: momento del salto en que empieza a darse vuelta, y gira: cuánto de la vuelta alcanza a dar en el aire · diagonal: cuánto de esta postura lleva el salto en diagonal

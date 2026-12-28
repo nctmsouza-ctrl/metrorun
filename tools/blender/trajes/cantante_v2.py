@@ -9,8 +9,9 @@ import niveles as NV
 import realce as R
 from mathutils.bvhtree import BVHTree
 import numpy as np
+from formas import _hombros, arb, r_ropa, tirantes_bolso
 MG, MG2, K, HUESO, GR = "#c63f9e", "#7d2a66", "#1b1c1f", "#e6e1d6", "#3a3d42"
-BORRA = [[-0.24, -0.33, 0.84], [0.24, -0.128, 1.36]]   # caja (x, fondo, alto) donde está el parlante del cuerpo base
+BORRA = {"cajas": [[[-0.24, -0.33, 0.84], [0.24, -0.128, 1.36]]] + [[[a, -0.125, 1.06], [b, 0.112, 1.33]] for a, b in ((-0.115, -0.066), (0.066, 0.115))], "salva": []}   # cajas (x, fondo, alto) del parlante del cuerpo base y de sus dos tirantes, que hacían un arco en el aire
 RX = lambda a=90: (math.radians(a), 0, 0)
 
 
@@ -124,6 +125,13 @@ def arnes(yb, z0, z1, bn="pack", ancho=0.26):
     box((0, yb - 0.014, z0 + 0.02), (ancho * 1.02, 0.026, 0.05), "#232428", bn, bev=0.012, mat="espuma", prio=0.6)
 
 
+def carga(n):
+    """los tirantes del equipo: en el 1 bajan a una cincha; en los demás terminan en el arnés cruzado o en el borde del peto"""
+    K = dict(x=0.09, gira=-0.3, alisa=2, sep=0.0045, tree=_hombros(mas=("neck",)), ancho=0.034, gb=132, ancla=(0.1, min(atras(0, 1.2, 0.2, 0.2), atras(0, 1.0, 0.2, 0.1)) - 0.028, 1.262))
+    if n == 1: tirantes_bolso("#26282c", gf=-36, cinta=1.045, remate="#1b1c1f", talle=(arb("chest", ("pack",)), r_ropa(("pack",))), **K)
+    else: tirantes_bolso("#1c130d", "cuero", gf=62 if n == 2 else 40, hebilla=None, **K)
+
+
 def combo(n):
     """amplificador combo a la espalda (niveles 1 y 2): caja de tolex con ribete, un parlante grande y dos chicos, esquineros, asa y perillas"""
     yb = min(atras(0, 1.2, 0.2, 0.2), atras(0, 1.0, 0.2, 0.1)); w, dp, h = 0.31, 0.125, 0.37; c = (0, yb - 0.03 - dp / 2, 1.135); yf = c[1] - dp / 2
@@ -230,7 +238,7 @@ def base_comun(n):
 
 # ------------------------------------------------------------------ nivel 1 · Telonera (traje inicial)
 def telonera():
-    combo(1); cinturon("disco"); emisor(1); brazal(-1); munequera(1); munequera(-1, tachas=False); rodillera(-1, DK, MG); thigh(1, DK)
+    carga(1); combo(1); cinturon("disco"); emisor(1); brazal(-1); munequera(1); munequera(-1, tachas=False); rodillera(-1, DK, MG); thigh(1, DK)
     pouch(0.105, 0.79, "#2a211b", size=(0.07, 0.04, 0.085))
 
 
@@ -291,7 +299,7 @@ def cadera(sd, col, trim):
 
 def vocalista():
     P = dict(a=e.V, b=DK, v=MG, mat="espuma", matb="polimero", mv="plastico", em="onda"); t = R.cabeza_arbol()
-    combo(2); cinturon("disco"); emisor(1); munequera(1, z=0.752, ancho=0.024); munequera(-1, False, z=0.752, ancho=0.024)
+    carga(2); combo(2); cinturon("disco"); emisor(1); munequera(1, z=0.752, ancho=0.024); munequera(-1, False, z=0.752, ancho=0.024)
     for sd in LADOS: R.orejera(sd, 0.042, K, MG, t, sale=0.012); cadera(sd, e.V, MG)
     R.conjunto(P, 2, "hombro codo brazo pierna bota"); R.peto(P, 2, z0=1.12, dibujo=dict(rejilla=None, galon=[(-0.035, 0.012, 0.4, MG)])); R.diadema(e.V, ancho=0.036); R.apoya()
     Q = correa((-0.13, 0, 1.27), (0.12, 0, 0.93), 0.034, col="#1c130d", hebilla=False); correa((0.13, 0, 1.27), (-0.12, 0, 0.93), 0.034, col="#1c130d", hebilla=False)   # arnés cruzado con argolla
@@ -300,7 +308,7 @@ def vocalista():
 
 # ------------------------------------------------------------------ nivel 3 · Gira (cajas de gira: negro con perfil de aluminio)
 def gira_traje():
-    P = dict(a=K, b="#33363c", v="#c6cacf", mat="polimero", matb="polimero", mv="cromo", em="onda", ec=MG); t = R.cabeza_arbol(); R.diadema("#c6cacf", ancho=0.04, mat="cromo"); R.cinto(dict(P, ec=MG), 3, frente_=False)
+    carga(3); P = dict(a=K, b="#33363c", v="#c6cacf", mat="polimero", matb="polimero", mv="cromo", em="onda", ec=MG); t = R.cabeza_arbol(); R.diadema("#c6cacf", ancho=0.04, mat="cromo"); R.cinto(dict(P, ec=MG), 3, frente_=False)
     fr = R.gorra(-62, 62, 22, 40, R.dis(K, "#c6cacf", mv="cromo", borde=0.005, surco=0, pernos=False, linea=(0.012, MG)), t, mat="polimero", g=0.010, nu=13, nv=5); R.luces(fr, [(0.2, 0.5), (0.35, 0.5), (0.65, 0.5), (0.8, 0.5)], "head", 0.008)   # frontal con focos de escenario
     yb = min(atras(0, 1.2, 0.2, 0.2), atras(0, 1.0, 0.2, 0.1)); S = (0.33, 0.14, 0.44); c = (0, yb - 0.03 - S[1] / 2, 1.15); yf = c[1] - S[1] / 2
     caja_p(c, S, "pack", gira(S), bev=0.008, prio=1.3); esquinas(c, S, r=0.021, bola=True); arnes(yb, 0.965, 1.33)
@@ -319,7 +327,7 @@ def gira_traje():
     Sc = (0.27, 0.05, 0.16); yp = max(e.FY - 0.004, frente(0, 1.17, 0.2, 0.12, q=0.9) + 0.012); g0 = gira(Sc, canto=0.012)
     caja_p((0, yp, 1.17), Sc, "chest", lambda q: hexc(MG) if abs(q.x * 0.6 + q.z - 0.02) < 0.011 and abs(q.x) < 0.11 and abs(q.z) < 0.062 else g0(q), bev=0.008, curva=0.9, prio=1.3)
     for sd in LADOS:
-        correa((sd * 0.1, 0, 1.32), (sd * 0.1, 0, 1.245), 0.036, col="#1c130d", hebilla=False); box((sd * 0.1, yp + 0.012, 1.248), (0.042, 0.012, 0.024), "#b9bcc0", "chest", bev=0.003, mat="cromo")
+        box((sd * 0.1, yp + 0.012, 1.248), (0.042, 0.012, 0.024), "#b9bcc0", "chest", bev=0.003, mat="cromo")
         box((sd * 0.139, yp - 0.012, 1.17), (0.008, 0.03, 0.05), "#b9bcc0", "chest", bev=0.002, mat="cromo")   # cierre de mariposa
         for dz in (-1, 1): sph((sd * 0.127, yp + 0.012 - 0.014, 1.17 + dz * 0.072), (0.014, 0.014, 0.014), "#b9bcc0", "chest", mat="cromo", seg=8)
     for zz in (1.2, 1.14): cinta("chest", zz, ancho=0.026, mat="nailon", a0=0.9, a1=PI2 - 0.9, cx=0.0, rmax=0.3)
@@ -385,7 +393,7 @@ def coraza():
         return hexc(HUESO)
     caja_p((0, yp, 1.2), S, "chest", pinta, bev=0.022, curva=0.9, prio=1.3)
     for sd in LADOS:
-        correa((sd * 0.1, 0, 1.32), (sd * 0.1, 0, 1.265), 0.036, col="#1c130d", hebilla=False); box((sd * 0.1, yp + 0.012, 1.268), (0.042, 0.012, 0.024), "#b9bcc0", "chest", bev=0.003, mat="cromo"); rv([(sd * 0.105, yp + 0.012, 1.25), (sd * 0.105, yp + 0.012, 1.15)], "chest")
+        box((sd * 0.1, yp + 0.012, 1.268), (0.042, 0.012, 0.024), "#b9bcc0", "chest", bev=0.003, mat="cromo"); rv([(sd * 0.105, yp + 0.012, 1.25), (sd * 0.105, yp + 0.012, 1.15)], "chest")
     for zz in (1.215, 1.16): cinta("chest", zz, ancho=0.026, mat="nailon", a0=0.9, a1=PI2 - 0.9, cx=0.0, rmax=0.3)
     y = yp + 0.03   # emblema: parlante mirando al frente, con aro de luz blanca
     cy2(0.046, 0.022, (0, y - 0.006, 1.2), "#b9bcc0", "chest", rot=RX(90), bev=0.005, metal=1, prio=1.3); cy2(0.035, 0.012, (0, y + 0.006, 1.2), "#1a1b1e", "chest", rot=RX(90), bev=0.003, mat="polimero")
@@ -422,7 +430,7 @@ def tiara(t):
 
 
 def _estelar():
-    P = dict(a=HUESO, b="#2b2830", v=MG, mat="esmalte", matb="polimero", mv="esmalte", em="onda"); t = R.cabeza_arbol(); R.cinto(P, 4, frente_=False)
+    carga(4); P = dict(a=HUESO, b="#2b2830", v=MG, mat="esmalte", matb="polimero", mv="esmalte", em="onda"); t = R.cabeza_arbol(); R.cinto(P, 4, frente_=False)
     yb = min(atras(0, 1.2, 0.2, 0.2), atras(0, 1.0, 0.2, 0.1)); S = (0.25, 0.115, 0.42); c = (0, yb - 0.028 - S[1] / 2, 1.16); yf = c[1] - S[1] / 2
     def pinta(q):
         if q.y < -S[1] / 2 + 0.004:

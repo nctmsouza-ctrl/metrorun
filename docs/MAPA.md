@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 222 KB, 1788 líneas
+## js/config.js — 222 KB, 1789 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -23,10 +23,10 @@ _lo que dejó escrito el que se la llevó, en el cartón que hay donde ya no est
 
 ## js/config-tramos.js — 1 KB, 12 líneas
 
-## js/config-volver.js — 22 KB, 136 líneas
+## js/config-volver.js — 22 KB, 137 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
-## js/config-volver-gente.js — 5 KB, 34 líneas
+## js/config-volver-gente.js — 6 KB, 43 líneas
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
 _números de cada modo_
@@ -1066,7 +1066,7 @@ _---- pose del esqueleto (ángulos suavizados) ----_
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
 `rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
 
-## js/juego/personajes-reposo.js — 16 KB, 157 líneas
+## js/juego/personajes-reposo.js — 16 KB, 158 líneas
 _postura base sin moverse: brazos sueltos, rodillas casi rectas y respiración_
 `REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_PALMA:32` `reposoPalma:33` `REP_CON:38` `reposoVive:40` `reposoMira:62` `reposoAgachado:69` `reposoAntes:85` `frenaParte:95` `frenaCae:100` `frenaVa:102` `frenaPie:107` `reposoPlanta:109` `pieReposo:128`
 
@@ -1078,9 +1078,9 @@ _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · c
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `PKC_:6` `parkourAnda:8` `parkourRitmo:28` `parkourPose:30` `parkourSuelo:42`
 
-## js/juego/personajes-quiebre.js — 10 KB, 102 líneas
+## js/juego/personajes-quiebre.js — 12 KB, 108 líneas
 _cuánto manda el resbalón con que se detiene al caer del quiebre (1 recién caído, 0 ya parado)_
-`QUI_:5` `quiebreAnda:7` `quiebreDobla:29` `quiebreTope:41` `quiebreAlto:42` `quiebrePose:47` `quiebreSuelo:56` `quiebreGira:62` `quiebreDerrapa:84` `saltaLado:94`
+`QUI_:5` `quiebreAnda:7` `quiebreDobla:30` `quiebreTope:43` `quiebreAlto:44` `quiebrePose:49` `quiebreSuelo:60` `quiebreGira:68` `quiebreDerrapa:90` `saltaLado:100`
 
 ## js/juego/personajes-muro.js — 4 KB, 48 líneas
 _el pie en la pared: a "alto" m de la cadera y pegado al muro. La rodilla sale sola_
@@ -1295,9 +1295,9 @@ _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno,
 _el valor de una tabla [[u, v], …] en u, suave entre una fila y la otra_
 `LEV_:5` `levEn:7` `levLugar:9` `levPone:16` `levFrente:30` `levJunta:35` `levDa:39` `levToma:47` `levTira:53` `levFusil:59` `levPunta:69` `levPisa:74`
 
-## js/juego/personajes-inercia.js — 6 KB, 52 líneas
+## js/juego/personajes-inercia.js — 7 KB, 53 líneas
 _dónde quedan manos y pies desde el lugar del jugador, sin tocar las matrices. P, h: la cadera, en ese mismo ma_
-`INE_:6` `inerciaPunta:9` `inerciaPone:15` `inerciaQuita:49` `inerciaCorre:51`
+`INE_:6` `inerciaPunta:9` `inerciaPone:15` `inerciaQuita:50` `inerciaCorre:52`
 
 ## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
@@ -2069,9 +2069,9 @@ _a pilas, de camping: base, vidrio con la luz adentro, tapa y asa. Alumbra de me
 _los puntos que se usan ahora: {k, x, y, z, giro, prop, an: medio ancho, si no es el del mueble}_
 `FMV:5` `farolPuntos:7` `farolSitio:22` `farolPrende:30` `updFarolMision:32`
 
-## js/juego/recibe-vista.js — 15 KB, 138 líneas
+## js/juego/recibe-vista.js — 16 KB, 142 líneas
 _cambia solo cuando no se está mirando: nada aparece de golpe. ya: con el alijo abierto, que tapa la vista_
-`RCB_:5` `RCA:6` `RECV:7` `RES_:8` `updReservas:12` `recibeInstalar:17` `hazInstalar:25` `HOJ:38` `hojaInstalar:39` `updHoja:48` `hojaPlano:57` `hojaPinta:65` `recibeFrase:78` `recibeLlega:89` `recibeCamino:97` `recibeLuz:99` `RECL:105` `recibeLleva:106` `recibePaso:117`
+`RCB_:5` `RCA:6` `RECV:7` `RES_:8` `updReservas:12` `recibeInstalar:17` `hazInstalar:25` `HOJ:38` `hojaInstalar:39` `updHoja:48` `hojaPlano:57` `hojaPinta:67` `recibeFrase:82` `recibeLlega:93` `recibeCamino:101` `recibeLuz:103` `RECL:109` `recibeLleva:110` `recibePaso:121`
 
 ## js/juego/porton-vista.js — 10 KB, 88 líneas
 _resplandor pintado sobre una superficie_
@@ -2117,9 +2117,9 @@ _cajón de tablas con dos asas de cuerda, la base en el origen_
 _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 `TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `LATAS:29` `lataMalla:30` `updLatas:40` `updMesa:53`
 
-## js/juego/recibe-animo.js — 8 KB, 83 líneas
+## js/juego/recibe-animo.js — 10 KB, 93 líneas
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
-`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `recibeMesa:44` `updMesaCome:49` `recibeMiraCajon:58` `updVecinoEspera:62` `recibeSaludo:70` `recibeGesto:76`
+`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeDespide:29` `recibeDespideLlega:36` `recibeVecinoFrase:39` `recibeVecinoDice:44` `recibeMiraVecino:49` `recibeMesa:54` `updMesaCome:59` `recibeMiraCajon:68` `updVecinoEspera:72` `recibeSaludo:80` `recibeGesto:86`
 
 ## js/juego/recibe-comida.js — 9 KB, 75 líneas
 _para cuántos días alcanza lo que hay, con lo guardado en el alijo_
@@ -2141,9 +2141,9 @@ _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó dere
 _¿alguien vería el cambio? Cerca y dentro del cuadro_
 `VED_:5` `vedSeVe:7` `vedVela:11` `vedMueve:18` `vedDe:41` `vecinosAviso:42`
 
-## js/juego/vecinos-vista.js — 11 KB, 142 líneas
+## js/juego/vecinos-vista.js — 11 KB, 143 líneas
 _en todo momento, estés donde estés_
-`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecDeja:23` `vecPlanta:28` `vecRumbo:29` `vecEstorbos:31` `vecAnda:37` `vecTurno:54` `vecGira:65` `vecOjos:67` `vecOye:82` `vecPaso1:86` `vecinosMueve:107` `vecDibuja:132`
+`VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecDeja:23` `vecPlanta:28` `vecRumbo:29` `vecEstorbos:31` `vecAnda:37` `vecTurno:55` `vecGira:66` `vecOjos:68` `vecOye:83` `vecPaso1:87` `vecinosMueve:108` `vecDibuja:133`
 
 ## js/juego/charlas.js — 6 KB, 69 líneas
 _lo que está pasando, para las condiciones. id: la persona que habla, o "" si es entre varios_
