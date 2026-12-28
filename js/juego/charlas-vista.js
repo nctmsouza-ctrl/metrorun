@@ -30,7 +30,7 @@ function chaSigue(){
 }
 function chaContesta(k){
   const d=CHA.d,q=chaOp()?.[k];if(!q)return;
-  sfx("interact");chaTemaDicho(d.id,d.tema[0],q[2]);d.fin=true;d.tema=null;d.L=[...d.L.slice(0,d.i+1),q[1]];d.i++;
+  sfx("interact");if(d.guion){if(!chaMia().m.includes(q[2]))chaMia().m.push(q[2]);saveProg();}else chaTemaDicho(d.id,d.tema[0],q[2]);d.fin=true;d.tema=null;d.L=[...d.L.slice(0,d.i+1),q[1]];d.i++;
   if(d.id==="sonia"){d.texto="";d.t=0;d.o.pag=0;charlaEl.hidden=true;}else chaDice();
 }
 function charlaCorta(){

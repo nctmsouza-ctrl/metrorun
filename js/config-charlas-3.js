@@ -51,7 +51,7 @@ for(const [id,L] of Object.entries({
     ["medica","Catalina me dejó mirar mientras cosía. No me mareé. Le pregunté si mi mamá se mareaba, y me dijo que la primera vez, sí."],["agua","Marín tenía anotada la bomba con tres signos de pregunta. Borré dos. El otro se lo dejé."]
   ],
   julieta:[
-    ["","..."],["","(Le muestra una tuerca. La guarda antes de que diga algo.)"],["","(Se esconde detrás del brazo y lo mira por el hueco del codo.)"],["","(Le hace chao con la mano, aunque todavía no se va.)"],
+    ["","..."],["","(Te muestra una tuerca. La guarda antes de que digas algo.)"],["","(Se esconde detrás del brazo y te mira por el hueco del codo.)"],["","(Te hace chao con la mano, aunque todavía no te vas.)"],
     ["medica","La Renata ronca despacito. No le diga."],["medica","¿Las hormigas saben?"],["medica","Me gusta su mochila. ¿Cabe alguien?"],["medica","El Amaro perdió un diente y lo encontró. No era el suyo."],["medica","La Herminia huele a cajón."],
     ["medica","Cuando sea grande voy a ser grande."],["medica","Ese hombre triste me dio un tornillo. Lo tengo en los importantes."],["medica","¿Usted tiene mamá? ... ¿Dónde la tiene?"],["medica","Yo sé dónde está todo lo que se perdió. Pero no pregunto de quién es."],["medica","Hoy hablé cuatro veces. Con esta, cinco."],["agua","El agua suena cuando se ríe. Vaya a oír."]
   ],

@@ -60,7 +60,7 @@ function vecTurno(dt){
 function vecGira(o,g,dt){const d=giroCorto(g-o.face);o.face+=clamp(d,-VEV_.gira*dt,VEV_.gira*dt);return Math.abs(d)<0.03;}
 // a quién o qué mira: a ti si estás cerca; si no, a quien salta, a su compañía o a ninguna parte
 function vecOjos(o,dt){
-  const ju=Math.abs(st.y-VEV_.piso)<1.5&&Math.hypot(st.x-o.x,st.z-o.z)<VEV_.mira&&(o.cha||!["come","cose"].includes(o.q?.[3]))&&!(CHA.e&&o.con),M=o.ojos||(o.ojos=new THREE.Vector3());
+  const ju=Math.abs(st.y-VEV_.piso)<1.5&&Math.hypot(st.x-o.x,st.z-o.z)<(introLlegando()?VEV_.miraTodos:VEV_.mira)&&(o.cha||!["come","cose"].includes(o.q?.[3]))&&!(CHA.e&&o.con),M=o.ojos||(o.ojos=new THREE.Vector3());
   if(o.id==="sonia"&&o.cha&&o.lib>0.3&&CHA.d&&!CHA.d.texto){o.mira=M.copy(LIB.g.position);return;} // escribiendo, mira la hoja
   if(ju){o.mira=M.set(st.x,st.y+1.5,st.z);o.tm=0.6;return;}
   const l=VECV.luc.id&&VECV.o[VECV.luc.id];if(o.en==="luche"&&l&&l!==o&&l.salta==="salta"){o.mira=M.set(l.s.x,VEV_.piso+0.8,l.s.z);o.tm=0.2;return;}
@@ -102,7 +102,7 @@ function vecinosMueve(dt){
   const v=VECV.v;if(!v||red.duelo)return;
   const ahora=performance.now()/1000;if(!VCAM.g)vcamArma(PMR.cajas);vecObjetos();
   if(ahora-VECV.visto>4)for(const id in VECV.o)VECV.o[id].fase="nada";
-  VECV.visto=ahora;const E=vecEstorbos();let fuerza=pmLuz()?0.8:0,nuevo=false;
+  VECV.visto=ahora;const E=vecEstorbos();let fuerza=Math.max(pmLuz()?0.8:0,recFuerza()),nuevo=false;
   for(const id in VEC_.gente){
     const p=v.g[id];let o=VECV.o[id];if(p.muere||!p.en){if(o)o.K.player.visible=false;continue;}
     if(!o){if(nuevo)continue;nuevo=true;o=VECV.o[id]=vecCuerpo(id);} // uno por cuadro: armar un cuerpo cuesta

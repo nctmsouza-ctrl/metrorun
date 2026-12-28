@@ -56,7 +56,7 @@ Object.assign(CONFIG.charlas.gente,{
         [["Las voy a terminar.","Bueno. Igual me quedo con la copia."],["Guárdala bien.","Está debajo del colchón de la Julieta. Ahí nadie busca."]]],
       ["elisac","filtro&marca:renata.corrio",["Usted me dijo que Elisa alcanzó a correr.","No corrió. Me enteré por los grandes, que hablan bajo, pero no tanto.","Dígame una cosa: ¿me mintió por mí o por usted?"],
         [["Por ti.","No me sirvió."],["Por mí.","Ya. Eso sí se lo creo."]]],
-      ["elisaq","filtro&!marca:renata.corrio",["Usted fue la única persona que no me adornó lo de Elisa. Por eso le voy a preguntar a usted.","¿Uno se da cuenta de que se va a quedar, o lo decide?"],
+      ["elisaq","filtro&marca:renata.quedo",["Usted fue la única persona que no me adornó lo de Elisa. Por eso le voy a preguntar a usted.","¿Uno se da cuenta de que se va a quedar, o lo decide?"],
         [["Ella lo decidió.","Entonces no fue mala suerte. ... Prefiero eso."],["No lo sé.","Se nota que no lo sabe. También prefiero eso."]]],
       ["lista","filtro",["Rubén me fue a buscar. Me habló mirándome, por primera vez en meses.","Me dijo que ustedes encontraron una lista con la letra de mi mamá. Los que acompañó para que no se fueran solos.","Yo ya sabía que hacía eso. Llegaba tarde y olía a vela."],
         [["Ella estaba al final de la lista.","Sí. Y al lado no había nadie. Yo quería escribirme ahí, pero no sería verdad."],["¿Se lo vas a decir a la Julieta?","Le dije que la mamá trabajó hasta el final. Eso no es adornar."]]],
