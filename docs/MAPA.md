@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 197 KB, 1688 líneas
+## js/config.js — 197 KB, 1690 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1673,7 +1673,7 @@ _cosas: {id: cantidad}. busca: parte tapado y se descubre de a una_
 _la malla de un modelo: null mientras no está. Se abre uno por cuadro, para que llegar a una tienda no dé un ti_
 `SUV:5` `sueloRed:13` `SUE_LUGARES:18` `sueloArchivo:23` `sueloForma:30` `sueloAbre:35` `sueloAcuesta:44` `sueloMalla:49` `sueloReparte:61` `SUE_VE:92` `sueloUbica:94` `updSuelo:99` `sueloCerca:132` `sueloPide:149` `sueloLlega:158` `sueloSeguido:165` `SUE_BORDE:177` `sueloMarca:181` `sueloSale:187` `sueloCopia:196` `sueloEnMano:200` `sueloVuela:206`
 
-## js/juego/noche-vista.js — 3 KB, 45 líneas
+## js/juego/noche-vista.js — 3 KB, 46 líneas
 _callado: se entró con el evento ya andando_
 `NOCV:4` `NOCHE_DICE:5` `nocheVe:11` `nocheCajaPone:18` `nocheCajaQuita:33` `updNoche:34`
 
@@ -1785,9 +1785,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 34 KB, 314 líneas
+## js/juego/pesadillas-vista.js — 35 KB, 321 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `pesTrae:29` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesPegados:70` `pesDibuja:77` `pesSombras:95` `pesApunta:119` `pesOye:130` `pesVoz:134` `pesVoces:141` `PES_SON:149` `pesSuena:159` `pesTic:164` `pesGas:168` `pesImpacto:173` `pesEstalla:179` `PES_EXT:186` `pesUniones:187` `pesTopes:199` `pesGrosor:209` `pesBase:219` `pesCae:225` `pesSeParte:253` `pesPasoCaido:256` `pesHuesosCaidos:278` `pesCaidos:298` `pesProbar:309`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `PES_NOCHE:30` `pesNocheLuz:31` `pesTrae:35` `pesViste:55` `pesPrecarga:57` `pesMonta:58` `pesTinte:66` `pesFila:67` `pesHuesoEn:72` `pesPegados:76` `pesDibuja:83` `pesSombras:102` `pesApunta:126` `pesOye:137` `pesVoz:141` `pesVoces:148` `PES_SON:156` `pesSuena:166` `pesTic:171` `pesGas:175` `pesImpacto:180` `pesEstalla:186` `PES_EXT:193` `pesUniones:194` `pesTopes:206` `pesGrosor:216` `pesBase:226` `pesCae:232` `pesSeParte:260` `pesPasoCaido:263` `pesHuesosCaidos:285` `pesCaidos:305` `pesProbar:316`
 
 ## js/juego/clavado-vista.js — 4 KB, 43 líneas
 _recién después de GOLPE.da, que deja en RES el hueso y el punto. id: el arma · v: hacia dónde volaba · mun: mu_
