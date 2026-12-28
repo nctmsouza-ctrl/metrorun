@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 207 KB, 1721 líneas
+## js/config.js — 207 KB, 1722 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -968,14 +968,14 @@ _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
 `CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:132` `peloPartes:140` `peloAlisa:150` `peloHebras:162` `peloMat:169` `bigoteNace:178` `bigotePega:200` `peloArma:205` `trenzaVieja:212` `peloPone:226` `peloViste:267`
 
-## js/juego/cabeza.js — 37 KB, 267 líneas
+## js/juego/cabeza.js — 38 KB, 267 líneas
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 `CABEZA:8` `CABEZA_ARCO:9` `CABEZA_BAJA:10` `CABEZA_TIPO:11` `cabezaAbre:13` `CABEZA_PIEL:19` `cabezaPide:20` `cabezaPiel:27` `cabezaRasgos:30` `cabezaForma:35` `cabezaJunta:49` `cabezaAros:61` `cabezaPanuelo:69` `cabezaPone:107` `cabezaRef:145` `CABEZA_PLIEGUE:147` `cabezaCierra:148` `cabezaRaices:159` `cabezaDe:166` `CAB_V:167` `cabezaParte:236` `cabezaMat:242` `cabezaViste:264`
 
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 90 KB, 575 líneas
+## js/juego/cortes.js — 91 KB, 575 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
 `CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:97` `gorroVuelta:107` `cascoMete:126` `vidrioHunde:147` `viseraSube:152` `CAP:163` `capuchaBusca:164` `capuchaCraneo:171` `capuchaAlisa:177` `capuchaPelo:188` `capuchaRuedo:195` `capuchaCinta:215` `capuchaCose:222` `filtrosBusca:230` `filtroRejilla:248` `gomaBusca:266` `gomaParche:272` `gomaLabio:278` `valvulaBusca:297` `valvulaArma:305` `lentesBusca:315` `lentesArma:324` `lentesVidrio:345` `lentesMat:353` `gorroFino:359` `corteGorro:449` `COLETA:480` `coletaViste:481` `corteRedondea:487` `CORTE_FLECO:510` `cortePone:511`
 
@@ -1737,9 +1737,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 43 KB, 363 líneas
+## js/juego/golpes-vista.js — 44 KB, 372 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:111` `jefeHiere:115` `dobla:118` `latigo:139` `frente:144` `acusa:154` `secuela:159` `miembro:168` `duele:173` `encoge:178` `tres:188` `desgarra:196` `pose:204` `cara:214` `rebota:223` `renguea:225` `jefeDobla:233` `cede:250` `repone:259` `cediendo:260` `empuja:266` `flaquea:271` `vence:273` `endereza:278` `corteDe:282` `vivo:283` `suelta:289` `arranca:304` `mocho:312` `trozoHuesos:313` `muere:319` `mochoCaido:326` `pedazos:333` `trozoPaso:341` `upd:349`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:111` `jefeHiere:115` `dobla:118` `latigo:139` `frente:144` `acusa:154` `secuela:159` `miembro:168` `duele:173` `encoge:178` `tres:188` `desgarra:196` `pose:204` `cara:214` `rebota:223` `renguea:225` `jefeDobla:233` `cede:250` `repone:259` `cediendo:260` `empuja:266` `flaquea:271` `vence:273` `endereza:278` `remata:281` `corteDe:291` `vivo:292` `suelta:298` `arranca:313` `mocho:321` `trozoHuesos:322` `muere:328` `mochoCaido:335` `pedazos:342` `trozoPaso:350` `upd:358`
 
 ## js/juego/golpes-motor.js — 6 KB, 61 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
@@ -1785,17 +1785,17 @@ _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z].
 _raíces en el codo y el antebrazo derechos, y adónde llega cada una en el lomo (el otro lado es el espejo)_
 `TENC:8` `TEN_RAIZ:10` `TEN_LOZA:12` `TEN_CABLES:13` `tenCablesHaz:25` `tenCables:36` `tenCorriente:62` `tenArco:71`
 
-## js/juego/jefe-tendido-vista.js — 30 KB, 313 líneas
+## js/juego/jefe-tendido-vista.js — 31 KB, 315 líneas
 _dos archivos con el mismo esqueleto: la carne (tools/blender/jefes/tendido-carne) y lo duro: crucetas, loza, p_
-`TEN_PIEL:9` `TEN_LUZ:10` `TENV:11` `TEN_MALLAS:13` `tendidoTrae:14` `tendidoViste:24` `jefxEsqueleto:38` `tenLuces:43` `tenHilo:53` `tenOye:64` `tendidoSuena:65` `tendidoImpacto:96` `tendidoRevienta:106` `tendidoRayo:113` `tendidoAnima:124` `tenChispas:226` `tenCuelga:237` `tenLatigo:240` `tendidoBorra:261` `tendidoCae:264` `tenDespena:270` `tendidoQuema:282` `tendidoQuemaFuera:286` `tendidoCaidos:287` `tendidoProbar:302` `tendidoPrecarga:311`
+`TEN_PIEL:9` `TEN_LUZ:10` `TENV:11` `TEN_MALLAS:13` `tendidoTrae:14` `tendidoViste:24` `jefxEsqueleto:38` `tenLuces:43` `tenHilo:53` `tenOye:64` `tendidoSuena:65` `tendidoImpacto:96` `tendidoRevienta:106` `tendidoRayo:113` `tendidoAnima:124` `tenChispas:228` `tenCuelga:239` `tenLatigo:242` `tendidoBorra:263` `tendidoCae:266` `tenDespena:272` `tendidoQuema:284` `tendidoQuemaFuera:288` `tendidoCaidos:289` `tendidoProbar:304` `tendidoPrecarga:313`
 
 ## js/juego/jefe-ahogado-vista.js — 11 KB, 135 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los escribe el taller en tools_
 `AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:11` `ahogadoTrae:14` `ahogadoViste:23` `ahoBoca2:35` `ahoOye:43` `ahogadoSuena:44` `ahoSalpica:80` `ahogadoImpacto:81` `ahogadoRevienta:89` `ahogadoBorra:95` `ahogadoCae:98` `ahogadoCaidos:103` `AHO_TAPAS:113` `ahogadoTapas:114` `ahogadoProbar:126`
 
-## js/juego/jefe-ahogado-anim.js — 25 KB, 200 líneas
+## js/juego/jefe-ahogado-anim.js — 26 KB, 202 líneas
 _lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae derecho, con un vaivén (x, z) de m_
-`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:151` `ahoCola:161` `ahoApoyos:178` `ahoPisa:196`
+`AHO_RES:5` `AHO_APOYO:6` `AHO_LIBRE:11` `ahoCuelga:13` `ahogadoAnima:14` `ahoVelo:153` `ahoCola:163` `ahoApoyos:180` `ahoPisa:198`
 
 ## js/juego/montar-vista.js — 15 KB, 170 líneas
 _un punto del lomo (m, con la criatura quieta y mirando a -z) llevado al mundo por los huesos de verdad_
@@ -1813,9 +1813,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 38 KB, 340 líneas
+## js/juego/pesadillas-vista.js — 39 KB, 348 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `PES_NOCHE:30` `pesNocheLuz:31` `pesTrae:40` `pesViste:60` `pesPrecarga:62` `pesMonta:63` `pesTinte:71` `pesFila:72` `pesHuesoEn:77` `pesPegados:81` `pesDibuja:88` `pesSuela:108` `pesSombras:113` `pesApunta:139` `pesOye:150` `pesVoz:154` `pesVoces:161` `PES_SON:169` `pesSuena:179` `pesTic:184` `pesGas:188` `pesImpacto:193` `pesEstalla:199` `PES_EXT:206` `pesUniones:207` `pesTopes:219` `pesGrosor:229` `pesBase:239` `pesCae:245` `pesSeParte:279` `pesPasoCaido:282` `pesHuesosCaidos:304` `pesCaidos:324` `pesProbar:335`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `PES_NOCHE:30` `pesNocheLuz:31` `pesTrae:40` `pesViste:60` `pesPrecarga:62` `pesMonta:63` `pesTinte:71` `pesFila:72` `pesHuesoEn:77` `pesPegados:81` `pesDibuja:88` `pesSuela:108` `pesSombras:113` `pesApunta:139` `pesOye:150` `pesVoz:154` `pesVoces:161` `PES_SON:169` `pesSuena:179` `pesTic:184` `pesGas:188` `pesImpacto:193` `pesEstalla:199` `PES_EXT:206` `pesUniones:207` `pesTopes:219` `pesGrosor:229` `pesBase:239` `pesCae:245` `pesSeParte:279` `pesTela:283` `pesPasoCaido:289` `pesHuesosCaidos:312` `pesCaidos:332` `pesProbar:343`
 
 ## js/juego/clavado-vista.js — 4 KB, 43 líneas
 _recién después de GOLPE.da, que deja en RES el hueso y el punto. id: el arma · v: hacia dónde volaba · mun: mu_
@@ -1847,9 +1847,9 @@ _el pie que quedó muy atrás da el paso ya: no arrastra el cuerpo_
 _lo calculan ov.py y pliega_o.py: cuánto gira cada vértebra respecto de la anterior para cerrar la rueda (grado_
 `REL:10` `PLIEGA:11` `CARA:12` `COLA:24` `CUBRE:79` `PANZA:80` `oviPide:82` `oviAvisos:112`
 
-## js/juego/pesadillas-cortina-vista.js — 24 KB, 193 líneas
+## js/juego/pesadillas-cortina-vista.js — 24 KB, 199 líneas
 _postura · manos: [derecha, izquierda] y cada una [afuera, arriba, atrás] desde el eje del cuerpo (m) · aro: [a_
-`viste:108` `corPide_:139` `LUZ:171` `luzPaso:173` `luzDe:179` `avisos:184`
+`viste:108` `corPide_:139` `LUZ:171` `luzPaso:173` `luzDe:179` `tapa:184` `avisos:190`
 
 ## js/juego/pesadillas-abrazo-vista.js — 14 KB, 112 líneas
 _la muñeca, desde el pecho; el hombro acompaña_
