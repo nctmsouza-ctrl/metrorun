@@ -62,6 +62,7 @@ function vecGira(o,g,dt){const d=giroCorto(g-o.face);o.face+=clamp(d,-VEV_.gira*
 function vecOjos(o,dt){
   const ju=Math.abs(st.y-VEV_.piso)<1.5&&Math.hypot(st.x-o.x,st.z-o.z)<(introLlegando()?VEV_.miraTodos:VEV_.mira)&&(o.cha||!["come","cose"].includes(o.q?.[3])&&(o.q?.[3]!=="vela"||introLlegando()))&&!(CHA.e&&o.con),M=o.ojos||(o.ojos=new THREE.Vector3());
   if(o.id==="sonia"&&o.cha&&o.lib>0.3&&CHA.d&&!CHA.d.texto){o.mira=M.copy(LIB.g.position);return;} // escribiendo, mira la hoja
+  if(recibeMiraCajon(o,M)){o.mira=M;o.tm=0.4;return;} // lo que trajiste (recibe-animo.js)
   if(ju){o.mira=M.set(st.x,st.y+1.5,st.z);o.tm=0.6;return;}
   const l=VECV.luc.id&&VECV.o[VECV.luc.id];if(o.en==="luche"&&l&&l!==o&&l.salta==="salta"){o.mira=M.set(l.s.x,VEV_.piso+0.8,l.s.z);o.tm=0.2;return;}
   if((o.tm-=dt)>0){const c=o.con&&VECV.o[o.con];if(c&&o.mira)c.K.head.getWorldPosition(M);return;}
@@ -106,7 +107,7 @@ function vecinosMueve(dt){
   for(const id in VEC_.gente){
     const p=v.g[id];let o=VECV.o[id];if(p.muere||!p.en){if(o&&!vedQuieto(v,id))o.K.player.visible=false;continue;}
     if(!o){if(nuevo)continue;nuevo=true;o=VECV.o[id]=vecCuerpo(id);} // uno por cuadro: armar un cuerpo cuesta
-    const va=RCA.vec?.id===id?RCA.vec:p; // salió a esperarte a la compuerta (recibe-animo.js)
+    const va=RCA.vec?.id===id?RCA.vec:RCA.mesa?.L[id]||p; // salió a esperarte a la compuerta, o va a comer lo que trajiste (recibe-animo.js)
     if(o.fase==="nada")vecPlanta(o,va);o.K.player.visible=!!o.listo;
     vecPaso1(o,va,dt,E);vefSiente(o,p,dt);
   }

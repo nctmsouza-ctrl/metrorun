@@ -98,9 +98,9 @@ function tendidoImpacto(e,zona){
   const B=tenBase(e),y=e.ten.sup===2?B.y:B.y+TEN_CUERPO*TEN.esc,x=e.x,z=e.z;
   if(p==="borne"){puff(x,y+1.6,z,8,0xcfeaff,5,3,12,0.3);tenOye(e,"chispa",1);ariEmpuje(e.zm,"cue",0.8);return"clang";}
   if(p==="cabeza"){const c=tenCarga(e.ten)>0.5,K=e.zm.K;if(K)K.h.cabeza.getWorldPosition(_tiD);else _tiD.set(x,y+2.6,z);puff(_tiD.x,_tiD.y,_tiD.z,c?14:5,c?0x8a1a12:0x2a2426,c?5:3,3,10,0.4);if(c)tenOye(e,"chispa",0.8);ariEmpuje(e.zm,"cab",c?3:1);return"hit";}
-  if(p==="vientre"){puff(x,y-1,z,8,0x3a1a12,3,2,10,0.4);ariEmpuje(e.zm,"cue",1);return"hit";}
-  if(p==="fuego")return"hit";
-  puff(x,y,z,3,0x8a8a80,2,1,4,0.3);return p==="pata"?"hit":"clang";
+  if(p==="vientre"){ariEmpuje(e.zm,"cue",1);return"hit";} // en la carne va solo la sangre (efectos-sangre.js): la nube salía del centro del cuerpo, no de la herida
+  if(p==="fuego"||p==="pata")return"hit";
+  puff(x,y,z,3,0x8a8a80,2,1,4,0.3);return"clang";
 }
 // un borne reventado: chispazo, humo y se apaga su luz
 function tendidoRevienta(e,i){

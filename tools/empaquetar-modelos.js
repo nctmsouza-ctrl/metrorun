@@ -38,7 +38,7 @@ function clases(jpg, G) {
     for (let y = Math.max(0, Math.floor(Math.min(ay, by, cy))); y <= Math.min(H - 1, Math.max(ay, by, cy)); y++) for (let x = Math.max(0, Math.floor(Math.min(ax, bx, cx))); x <= Math.min(W - 1, Math.max(ax, bx, cx)); x++) { const p = ((x + .5 - ax) * (cy - ay) - (cx - ax) * (y + .5 - ay)) / D, q = ((bx - ax) * (y + .5 - ay) - (x + .5 - ax) * (by - ay)) / D; if (p >= -.05 && q >= -.05 && p + q <= 1.05) de[y * W + x] = r; } }
   for (let i = 0; i < W * H; i++) if (de[i] >= 0) { let v = voto.get(de[i]); if (!v) voto.set(de[i], v = new Uint32Array(14)); v[Math.round(b[o + i * 3 + 2] / P)]++; }
   // lo mismo por pieza entera, juntando sus costuras: las islas chicas (el aro de unos anteojos) no alcanzan a votar bien solas
-  const lug = new Map(), pz = pa.slice(), cab = i => { while (pz[i] !== i) i = pz[i] = pz[pz[i]]; return i; }, vp = new Map(), elige = v => { const n = v.reduce((a, c) => a + c, 0), k = v.indexOf(Math.max(...v)); return k < 7 && v[k] > n * 0.75 ? k : -1; };
+  const lug = new Map(), pz = pa.slice(), cab = i => { while (pz[i] !== i) i = pz[i] = pz[pz[i]]; return i; }, vp = new Map(), elige = v => { const n = v.reduce((a, c) => a + c, 0), k = v.indexOf(Math.max(...v)); if (k < 7 && v[k] > n * 0.75) return k; const b = v.slice(0, 7); return G.voc && b.reduce((a, c) => a + c, 0) > n * 0.6 ? b.indexOf(Math.max(...b)) : -1; };   // trajes de oficio: una placa repartida entre clases va entera a la que más tiene; si no, salía con pintas
   for (let i = 0; i < pz.length; i++) { const c = G.pos[i * 3] + '_' + G.pos[i * 3 + 1] + '_' + G.pos[i * 3 + 2], q = lug.get(c); if (q === undefined) lug.set(c, i); else pz[cab(i)] = cab(q); }
   for (const [r, v] of voto) { const c = cab(r), t = vp.get(c); if (t) v.forEach((x, e) => t[e] += x); else vp.set(c, v.slice()); }
   for (const [r, v] of voto) { const k = elige(vp.get(cab(r))); voto.set(r, k >= 0 ? k : elige(v)); }
@@ -47,7 +47,7 @@ function clases(jpg, G) {
   fs.writeFileSync(jpg, b);
 }
 function avif(im, k, crf = CRF[k], clase = false) {
-  const h = crypto.createHash('sha1').update(im.bytes).update('v1-' + crf + (clase ? '-clase4' : '')).update(clase ? clase.uv : '').digest('hex'), f = path.join(cache, h + '.avif');
+  const h = crypto.createHash('sha1').update(im.bytes).update('v1-' + crf + (clase ? '-clase4' + (clase.voc ? 'w' : '') : '')).update(clase ? clase.uv : '').digest('hex'), f = path.join(cache, h + '.avif');
   if (!fs.existsSync(f)) {
     fs.mkdirSync(cache, { recursive: true });
     const t = path.join(os.tmpdir(), h + (({ 'image/webp': '.webp', 'image/png': '.png' })[im.mime] || '.jpg')); fs.writeFileSync(t, im.bytes); if (clase) clases(t, clase);
@@ -81,6 +81,7 @@ function limpia(im, G, listas) {
 function empaca(nombre, carpeta = dir, liviano = /^(p_|prop_|mano_)/.test(nombre), afina = {}) {
   let G = leeGlb(path.join(carpeta, nombre + '.glb')), imgs = G.img; const G0 = G; if (afina.tri) G = menos(G, afina.tri, afina.error, afina.giro);
   if (afina.crf) imgs = imgs.map(im => limpia(im, G0, [G0.ix, ...(afina.tri ? [G.junta] : [])]));
+  G.voc = afina.voc;
   const n = G.pos.length / 3, img = imgs.map((im, k) => avif(im, k, afina.crf?.[k], k === 2 && afina.clase && G)), mP = (1 << BITS.pos) - 1, q = [0, 1, 2].map(k => (G.max[k] - G.min[k]) / mP);
   const bu = G.img.length ? Math.ceil(Math.log2(Math.max(...G.img.map(i => ancho(i.bytes))))) + 2 : 12, bk = G.img.length >= 3 ? BITS.color : 8, mU = (1 << bu) - 1, mK = (1 << bk) - 1;
   const M = { wp: new Int32Array(n), U: Array.from(G.uv, x => Math.round(x * mU / 65535)), N: new Int32Array(n * 2), K: Array.from(G.col, x => Math.round(x * mK / 255)), Si: G.si, Sw: G.sw, q, bn: BITS.normal, bj: G.huesos?.length > 128 ? 8 : G.huesos?.length > 64 ? 7 : 6, lods: [] }, ids = new Map(), P = [], o = [0, 0];
