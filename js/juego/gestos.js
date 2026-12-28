@@ -30,7 +30,7 @@ function gesAvanza(GES,dt,corta,K,apura){
     v=t<T.fin-0.3?1:0;
     GES.lleva=_gesTramo(t,T.saca,T.llega)*(1-_gesTramo(t,T.suelta,T.fin));
     if(venda){if(!GES.boto&&t>T.suelta-0.12&&!corta&&K.acc){GES.boto=1;const Q=ACC_.cura.aprieta;muelleGolpe(K.acc.y,Q[0]);muelleGolpe(K.acc.x,-Q[1]);} // al final la aprieta de un tirón
-      GES.gira=T.vueltas*_gesTramo(t,T.llega-0.05,T.suelta);if(t>T.llega&&!corta){GES.venda=GES_.dura;GES.puesta=clamp(GES.gira/0.9,0.02,1);}}
+      GES.gira=T.vueltas*_gesTramo(t,T.llega-0.05,T.suelta);if(t>T.llega&&!corta){GES.venda=GES_.dura;GES.puesta=clamp(GES.gira/T.vueltas,0.02,1);}}
     else GES.hunde=_gesTramo(t,T.llega,T.llega+0.09)*(1-_gesTramo(t,T.suelta-0.05,T.suelta+0.1));
     if(!GES.hizo&&t>=T.llega+0.05&&!corta){GES.hizo=1;if(K===CUERPO)sfx("botiquin",{v:0.8});if(GES.pierna&&K.acc){const Q=ACC_.cura.tiron;muelleGolpe(K.acc.y,Q[0]);muelleGolpe(K.acc.x,-Q[1]);}
       if(!venda&&K===CUERPO){const M=RCFG.modelo;muelleGolpe(RT.y,-0.006*M);muelleGolpe(RT.rx,-0.02*M);}}
@@ -50,7 +50,7 @@ const _gesG={};
 function _gesMalla(que){ // inyector: a lo largo de z, con la punta hacia el meñique (+z). venda: el rollo
   const G=_gesG[que]||(_gesG[que]=(()=>{
     const M=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m||0}),cil=(r0,r1,l,z)=>new THREE.CylinderGeometry(r1,r0,l,14).rotateX(Math.PI/2).translate(0,0,z);
-    if(que==="venda")return [[new THREE.CylinderGeometry(0.024,0.024,0.055,18).rotateX(Math.PI/2),M(0xc9bfa6,0.95)],[new THREE.CylinderGeometry(0.007,0.007,0.0565,10).rotateX(Math.PI/2),M(0x6d6557,1)]];
+    if(que==="venda")return [[new THREE.CylinderGeometry(0.024,0.024,0.055,18).rotateX(Math.PI/2),_gesTela()],[new THREE.CylinderGeometry(0.007,0.007,0.0565,10).rotateX(Math.PI/2),M(0x6d6557,1)]];
     const c=que==="antidoto"?0xb98a35:0x4f7a5c;
     return [[cil(0.0125,0.0125,0.1,0),M(0xd6d3c8,0.5)],[cil(0.0131,0.0131,0.034,-0.006),M(c,0.6)],[cil(0.0095,0.012,0.018,0.058),M(c,0.55)],[cil(0.0085,0.0085,0.016,-0.057),M(0x3a3d40,0.5)]];})());
   const g=new THREE.Group();for(const [q,m] of G)g.add(new THREE.Mesh(q,m));g.userData.gesto=que;return g;
@@ -58,34 +58,43 @@ function _gesMalla(que){ // inyector: a lo largo de z, con la punta hacia el me�
 function _gesObjeto(K,ver,fp){
   const GES=fp?RGES:K.ges;  const L=K.gesObj||(K.gesObj={}),que=GES.id||K.gesQue;K.gesQue=que;
   if(que&&!L[que]){const m=L[que]=_gesMalla(que);m.position.copy(K.agI);m.traverse(o=>{o.castShadow=!fp;});K.armL.wr.add(m);}
-  for(const k in L){L[k].visible=ver&&k===que;L[k].scale.setScalar(fp?1:1.35);} // desde lejos, algo más grande: si no, no se ve
+  for(const k in L){L[k].visible=ver&&k===que;L[k].scale.setScalar(fp?1:k==="venda"?1.15:1.35);} // desde lejos, algo más grande: si no, no se ve
 }
+const _gesTela=()=>_gesG.tela||(_gesG.tela=new THREE.MeshStandardMaterial({color:0xa99d82,roughness:0.95,side:THREE.DoubleSide}));
 /* venda puesta: una faja que copia el contorno de la manga (o del protector) a esa altura del antebrazo, en el marco del codo */
 function _gesFaja(K,fp){
   const GES=fp?RGES:K.ges;
   const clave=K.piel.map(m=>m?.geometry.uuid).join();
   if(K.fajaDe!==clave){
     K.fajaDe=clave;if(K.faja)K.faja.parent?.remove(K.faja),K.faja.geometry.dispose();
-    const N=28,O=PR.ORI.elR,y0=O[1]-11*V*GES_.donde,h=GES_.ancho/2,R=Array.from({length:N},()=>[]);
-    for(const m of K.piel){if(!m?.isSkinnedMesh)continue;const g=!fp&&m.geometry.userData.lodG?.[0]||m.geometry,H=g.userData.huesos,P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight,e=H.indexOf("elR");
-      for(const i of new Set(g.index.array)){const y=P.getY(i);if(P.getX(i)<0||Math.abs(y-y0)>h+0.012)continue;let w=0,t=1e-9;for(let k=0;k<4;k++){const p=W.getComponent(i,k);t+=p;if(S.getComponent(i,k)===e)w+=p;}
-        if(w/t<0.5)continue;const x=P.getX(i)-O[0],z=P.getZ(i)-O[2],r=Math.hypot(x,z),s=Math.floor((Math.atan2(z,x)/6.28319+1)*N)%N;if(r<0.12)R[s].push(r);}}
-    // por sector, casi lo más salido; lo que sobresale mucho del resto (una hebilla, un riel) asoma entre las vueltas en vez de inflar la faja
-    const D=R.map(L=>L.sort((a,b)=>a-b)[Math.floor(L.length*0.9)]||0),R0=D.filter(r=>r>0).sort((a,b)=>a-b),med=R0[R0.length>>1]||0.045,V0=D.map(r=>clamp(r||med,med*0.7,med*1.25)),U=V0.map((r,i)=>Math.max(r,V0[(i+1)%N]*0.985,V0[(i+N-1)%N]*0.985));K.fajaR=Math.max(...U);
-    // tres vueltas que se pisan, cada una un poco corrida; los triángulos van por ángulo, así la faja crece a medida que la mano gira
-    const p=[],ix=[],A=3;for(let i=0;i<=N;i++){const a=(i+0.5)/N*6.28319,r=(U[i%N]+U[(i+1)%N])/2;for(let j=0;j<=A*2;j++){const u=j/(A*2),b=r+(fp?0.003:0.007)+(j%2?0.0025:0)-(j===0||j===A*2?0.003:0);p.push(Math.cos(a)*b,y0-O[1]+(u-0.5)*GES_.ancho+0.003*Math.sin(a+j),Math.sin(a)*b);}}
-    const n=A*2+1;for(let i=0;i<N;i++)for(let j=0;j<A*2;j++){const a=i*n+j,b=a+n;ix.push(a,a+1,b,b,a+1,b+1);}
-    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();g.userData.n=A*12;
-    K.faja=new THREE.Mesh(g,_gesG.tela||(_gesG.tela=new THREE.MeshStandardMaterial({color:0xc9bfa6,roughness:0.95,side:THREE.DoubleSide})));K.faja.userData.gesto="faja";K.faja.castShadow=false;K.faja.receiveShadow=!fp;K.armR.el.add(K.faja);
+    // cuánto sale la manga del eje del antebrazo, por altura y por ángulo. Se mide desde el codo de la propia ropa, que no es el de las manos: con el otro la faja quedaba corrida y suelta
+    const N=24,h=GES_.ancho/2,F=8,yc=-11*V*GES_.donde,R=Array.from({length:F*N},()=>[]),o=new THREE.Vector3();
+    for(const m of K.piel){if(!m?.isSkinnedMesh)continue;const g=!fp&&m.geometry.userData.lodG?.[0]||m.geometry,H=g.userData.huesos,P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight,e=H.indexOf("elR");if(e<0)continue;
+      o.setFromMatrixPosition(m.skeleton.boneInverses[e]);
+      for(const i of new Set(g.index.array)){const y=P.getY(i)+o.y-yc;if(P.getX(i)<0||Math.abs(y)>h+0.02)continue;let w=0,t=1e-9;for(let k=0;k<4;k++){const p=W.getComponent(i,k);t+=p;if(S.getComponent(i,k)===e)w+=p;}
+        if(w/t<0.5)continue;const x=P.getX(i)+o.x,z=P.getZ(i)+o.z,r=Math.hypot(x,z),s=Math.floor((Math.atan2(z,x)/6.28319+1)*N)%N,q=clamp((y/h+1)/2*F-0.5,0,F-1);if(r<0.12)for(const f of new Set([Math.floor(q),Math.ceil(q)]))R[f*N+s].push(r);}}
+    // por casilla, casi lo más salido; lo que sobresale mucho del resto (una hebilla, un riel) asoma entre las vueltas en vez de inflar la faja
+    const D=R.map(L=>L.sort((a,b)=>a-b)[Math.floor(L.length*(fp?0.92:0.99))]||0),R0=D.filter(r=>r>0).sort((a,b)=>a-b),med=R0[R0.length>>1]||0.045;
+    for(let f=0;f<F;f++){const L=D.slice(f*N,f*N+N).filter(r=>r>0).sort((a,b)=>a-b),m=L[L.length>>1]||med;for(let i=0;i<N;i++)D[f*N+i]=clamp(D[f*N+i]||m,m*0.75,m*(fp?1.2:1.35));}
+    for(let v=0;v<4;v++){const U=D.slice();for(let f=0;f<F;f++)for(let i=0;i<N;i++)D[f*N+i]=Math.max(U[f*N+i],(U[f*N+(i+1)%N]+U[f*N+(i+N-1)%N])/2*1.004);} // tirante: pasa derecha sobre los hundidos
+    K.fajaR=Math.max(...D);
+    const rad=(a,y)=>{const u=((a/6.28319%1)+1)%1*N-0.5,q=clamp((y/h+1)/2*F-0.5,0,F-1.001),f=Math.floor(q),i=Math.floor(u),v=u-i,l=f=>lerp(D[f*N+(i+N)%N],D[f*N+(i+1)%N],v);return lerp(l(f),l(f+1),q-f);};
+    // una sola tira en espiral que se pisa a sí misma. Los triángulos van en el orden en que se enrolla: crece a medida que la mano gira
+    const {tira:A,capas:C}=GES_,T=Math.round(C*30),J=6,p=[],uv=[],ix=[];
+    for(let i=0;i<=T;i++){const t=i/T,a=t*C*6.28319+0.6,sube=lerp(h-A/2,-h+A/2,t);for(let j=0;j<=J;j++){const v=j/J-0.5,y=sube+v*A+0.0016*Math.sin(a*2.3+1),pl=0.0007*Math.sin(v*21+Math.sin(a*1.7)*1.6); // pliegues a lo largo
+        const b=rad(a,y)+(fp?0.0022:0.006)+t*C*0.0015+pl+(v<0?0.0012:0)-(j===0||j===J?0.0006:0);p.push(Math.cos(a)*b,yc+y,Math.sin(a)*b);uv.push(t*C*11,j/J);}}
+    const n=J+1;for(let i=0;i<T;i++)for(let j=0;j<J;j++){const a=i*n+j,b=a+n;ix.push(a,b,a+1,b,b+1,a+1);}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();g.userData.n=J*6;g.userData.t=T;
+    K.faja=new THREE.Mesh(g,_gesTela());K.faja.userData.gesto="faja";K.faja.castShadow=false;K.faja.receiveShadow=true;K.armR.el.add(K.faja);
   }
   K.faja.visible=GES.venda>0;
-  if(K.faja.visible)K.faja.geometry.setDrawRange(0,Math.ceil(28*GES.puesta)*K.faja.geometry.userData.n);
+  if(K.faja.visible)K.faja.geometry.setDrawRange(0,Math.ceil(K.faja.geometry.userData.t*GES.puesta)*K.faja.geometry.userData.n);
 }
 
 // la tira tensa entre el brazo y el rollo mientras lo rodea. Usa lo que dejó puesto gestoManos en _ge: E codo, f antebrazo, P el rollo, n y b el corte del brazo
 function _gesTira(K,ver,r){
   let m=K.gesTi;if(!ver){if(m)m.visible=false;return;}
-  if(!m){m=K.gesTi=new THREE.Mesh(new THREE.BoxGeometry(0.0025,1,GES_.ancho*0.62),_gesG.tela);m.userData.gesto="tira";m.castShadow=true;K.chest.add(m);}
+  if(!m){m=K.gesTi=new THREE.Mesh(new THREE.BoxGeometry(0.0025,1,GES_.tira),_gesTela());m.userData.gesto="tira";m.castShadow=true;K.chest.add(m);}
   const G=_ge;G.x.copy(G.E).addScaledVector(G.f,11*V*GES_.donde);G.y.copy(G.P).sub(G.x);G.y.addScaledVector(G.f,-G.y.dot(G.f)).normalize();G.z.crossVectors(G.f,G.y).multiplyScalar(-1);
   G.x.addScaledVector(G.y,r*0.35).addScaledVector(G.z,r*0.9); // sale por el costado del brazo, no por el frente
   G.y.copy(G.P).sub(G.x);const l=G.y.length();m.position.copy(G.x).addScaledVector(G.y,0.5);G.y.normalize();G.z.copy(G.f);_gesOrto(G.z,G.y);G.x.crossVectors(G.y,G.z);
@@ -117,7 +126,7 @@ function gestoManos(K,fp){
   G.n.set(...F.lado);_gesOrto(G.n,G.f);G.b.crossVectors(G.f,G.n);
   const r=K.fajaR||(fp?AGARRE.FP.manga:0.06);G.P.copy(G.E).addScaledVector(G.f,L*GES_.donde);
   G.d.set(...F.dedos);_gesOrto(G.d,G.n);
-  if(venda){const a=GES.gira*6.28319,e=r+(fp?0.03:F.tira*Math.min(1,GES.gira*3)*(1-_gesTramo(GES.gira,GES_.venda.vueltas-0.25,GES_.venda.vueltas))+0.03);let c=Math.cos(a),s=Math.sin(a);if(!fp){c=0.3+0.7*c;s=Math.abs(s)*(G.b.z>0?-1:1);} // en el cuerpo va y viene por delante: por detrás está la guata
+  if(venda){const a=GES.gira*6.28319,e=r+(fp?0.03:F.tira*Math.min(1,GES.gira*3)*(1-_gesTramo(GES.gira,GES_.venda.vueltas-0.25,GES_.venda.vueltas))+0.03);let c=Math.cos(a),s=Math.sin(a);if(!fp){c=F.va[0]+F.va[1]*c;s=Math.abs(s)*(G.b.z>0?-1:1);} // en el cuerpo va y viene por delante: por detrás está la guata
     G.P.addScaledVector(G.n,c*e).addScaledVector(G.b,s*e*F.ancho).addScaledVector(G.f,0.012*(GES.gira-1));
     _gesMano(G.q,G.d,G.n,true);G.q.premultiply(G.t.setFromAxisAngle(G.f,(fp?0.55:0.3)*s));}
   else{G.P.addScaledVector(G.n,r+0.068+0.05*(1-GES.hunde));_gesMano(G.q,G.d,G.n,false);}
