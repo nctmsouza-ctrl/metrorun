@@ -965,7 +965,7 @@ const CONFIG = {
   /* ---- La noche vuelve todo más difícil (js/juego/noche.js) ----
      Los multiplicadores valen de noche cerrada; al anochecer y al amanecer suben y bajan de a poco. ?hora=noche la deja fija */
   noche: {
-    luzPes: { cerca: 0.9, lejos: 0.3, de: 4, a: 13, modera: 0.8, pareja: 0.6, contorno: 0.16 }, // cuánta luz les llega a las Pesadillas de noche: a «de» metros y a «a» metros · cuánto se modera la muy fuerte, para que la linterna no las queme · luz pareja · luz fría del contorno de lejos
+    luzPes: { cerca: 0.9, lejos: 0.3, de: 4, a: 13, modera: 0.8, pareja: 0.6, contorno: 0.16, mojada: 0.4 }, // cuánta luz les llega a las Pesadillas de noche: a «de» metros y a «a» metros · cuánto se modera la muy fuerte, para que la linterna no las queme · luz pareja · luz fría del contorno de lejos · aspereza que les queda con la piel mojada
     pantalla: 0.78,       // brillo del minimapa y las barras de noche (1: como de día)
     ciega: 0.5,           // desde qué parte de la noche (0 a 1) el minimapa no muestra a las Pesadillas y Rubén no dice a cuántos metros están
     cantidad: 1.6,        // Pesadillas por foco
