@@ -100,6 +100,11 @@ CONFIG.volver={
     lejos:[60,130], suma:20, tope:330, junto:60, // m desde PM-01: el primero sale entre estos dos, cada uno suma y hasta el tope · m entre uno y el que sigue
     desde:2, sale:34,           // con esta racha trae además lo de "mas" · a cuántos m salen las que lo cuidan (cuida)
     comunidad:40,               // m más allá de cada comunidad donde no sale ninguno
+    // si a la gente de PM-01 le falta algo (datoPide), el dato lo trae además de lo suyo y eso es lo que se nombra. n: cuánto · t: nombre · para: qué cambia · dice: Rubén
+    gente:{
+      conservas:{n:2,t:"Conservas",para:"Dos días más de comida para todos",dice:"Queda poca comida acá abajo. Donde les marqué, alguien guardó conservas y no volvió por ellas. Tráiganlas."},
+      scrap:{n:8,t:"Chatarra",para:"Alcanza para arreglar el ventilador",dice:"El ventilador no aguanta mucho más, y ese es el aire de todos. Donde les marqué hay fierros que sirven. Tráiganlos."}
+    },
     // van en este orden y vuelven a empezar, siempre en otro lugar. lugar: clase (CONFIG.botin.lugares)
     // la primera cosa de "da" es el premio que se nombra al volver
     lista:[
