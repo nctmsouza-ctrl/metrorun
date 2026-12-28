@@ -61,7 +61,7 @@ function tunelArma(){
   // derrumbes: solo el choque; el cascote lo dibuja conductor-vista.js
   const D=T.derrumbe;
   TUNEL.cajas=T.derrumbes.map(d=>Object.assign(addBox(conX((D.lado[0]+D.lado[1])/2),0,conZ(d),D.lado[1]-D.lado[0],D.alto,D.fondo,"b"),{movil:true,sinNav:true})); // movil: no cuenta en redHuella
-  for(const d of T.derrumbes){ve(M-0.15,2.5,d,0.14,0.2,0.7,"e|"+hx(0xffc070));lightAt(0xffc070,conX(M-0.9),2.4,conZ(d),0.9);} // una lámpara marca el lado por donde se pasa
+  for(const d of T.derrumbes){ve(M-0.15,2.5,d,0.14,0.2,0.7,"e|"+hx(0xffc070));lightAt(0xffc070,conX(M-0.9),2.4,conZ(d),1.5);} // una lámpara marca el lado por donde se pasa
   tunelAnden(caja,ve,{SUCIO,FIERRO});
   const Q=T.pelea.carro;TUNEL.carro=Object.assign(addBox(conX(0),-60,conZ((Q.d+Q.llega)/2),9,1,Q.d+4,"b"),{movil:true,sinNav:true}); // el carro de Los Topos: nace del largo de su recorrido para quedar anotado en todos los cuadros por donde pasa (andCajas)
   // adentro no llueve ni entra el día

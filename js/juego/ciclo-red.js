@@ -54,6 +54,7 @@ function curables(j){
 }
 // a quién está levantando el jugador id: dónde está tendido, para la pose (personajes-caido.js)
 function reanimaA(id){
+  const d=conLevanta(id);if(d)return d;
   const q=enRed&&CIC.caidos.find(q=>q[4]===id&&q[0]!==id);if(!q)return null;
   if(q[0]===red.id)return yaceEn(CUERPO,IP,st.face);
   const o=otros.get(q[0]);return o?yaceEn(o.K,o.pos,o.s.face):null;

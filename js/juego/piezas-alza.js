@@ -8,6 +8,7 @@ const _pzlV=new THREE.Vector3();
 function pzpSitio(id){
   const de=(q,g)=>({x:q.x,y:q.y,z:q.z,g:g||0,pm:!!q.pm});
   if(id===EV_RODETE.id){const o=!EV.on||!EV.p?null:EV.e.fase?EV.p.puesto:estanqueRodete(EV.e)?EV.p.rodete:null;if(!o)return null;const s=de(o.getWorldPosition(_pzlV));return EV.e.fase?{...s,y:s.y-0.05,z:s.z+0.05,de:Math.PI}:{...s,de:Math.PI/2};} // en el fondo de la piscina B, acostado; en la bomba, de canto (de: cuánto gira hacia allá)
+  if(id===ZAP_.id)return zapataSitio();
   if(PZA_.lista[id]){const z=pzPaso(ZONV.p)?ZONV.p.z:null;if(!z||z.id!==id||z.e===1)return null;const q=PZA_.lista[id].lugares[z.l];return z.e?de(z,z.g):de(q,q.giro);}
   const q=pendDe(id);
   if(q){const p=PENV.p,c=PENV.g[id]?.deja.c;if(p.id!==id)return null;if(p.f===1)return p.k?.e===2?de(p.k,p.k.g):null;return c&&c.visible?de(c.getWorldPosition(_pzlV),(q.deja.giro||0)+c.rotation.y):null;}
@@ -17,13 +18,13 @@ function pzpSitio(id){
 // un cuadro: anota dónde está lo que se puede levantar, para saber de dónde salió cuando ya esté en las manos
 function pzpAnota(){
   const z=pzPaso(ZONV.p)?ZONV.p.z:null,L=[z?.id,PENV.p.id];for(const o in ENC_.lista)for(const q of ENC_.lista[o])if(q.peso)L.push(q.id);
-  if(EV.on)L.push(EV_RODETE.id);
+  if(EV.on)L.push(EV_RODETE.id);if(CON.p.fase===CON_FASE.refugio)L.push(ZAP_.id);
   for(const id of L)if(id){const s=pzpSitio(id);if(s)PZL.sitio[id]=s;}
 }
 // en el suelo, todavía en las manos del que la está dejando
 const pzpAire=id=>!!pzpDe(v=>v.suelo&&v.id===id&&!v.da);
 // lo mío suena cuando de verdad lo tomo o toca el piso, no al apretar la tecla
-const pzpSuena=e=>!!e.mio&&!st.inmovil&&["levanta","deja","suelta"].includes(e.t);
+const pzpSuena=e=>!!e.mio&&!st.inmovil&&["levanta","deja","suelta","toma"].includes(e.t);
 // o: el compañero, o null si soy yo. D: lo que lleva ahora (pzLleva). Si cambió, empieza a levantarlo o a dejarlo
 function pzpCambia(o,D){
   const id=D&&D!==HER_.peso?pzId(D):null,k=o?.id??null,era=PZL.de.get(k);if(era===undefined){PZL.de.set(k,id);return;}if(era===id)return;
@@ -34,7 +35,7 @@ function pzpCambia(o,D){
   if(q.pm!==pm&&!(q.pm===undefined)||Math.hypot(q.x-x,q.z-z)>2.6||Math.abs(q.y-y)>1.6)return;
   const M=o?(o.piezas||(o.piezas={})):null,B=o?M[cual]||(M[cual]=pzMano(cual)):pzMio(cual).tp;if(!id&&K.bulto!==B)return;
   const bajo=q.y-y<0.3,v={id:cual,K,B,o:o||null,P:[q.x,q.y,q.z],C:{...C,sube:C.sube*(1+pzFicha(cual).kg*C.kilo)},yo:!o,bajo,echa:bajo?PZA_.pone.echa[1]:PZA_.pone.echa[0],t:0,esp:0,da:false,pm,[id?"sube":"suelo"]:true,nuevo:!!id};
-  const p=new THREE.Vector3(q.x,q.y+pzFicha(cual).baja,q.z),h=q.de?new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),q.de):new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),q.g+(PZA_.lista[cual]?Math.PI:0));
+  const p=new THREE.Vector3(q.x,q.y+pzFicha(cual).baja,q.z),h=q.de?new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),q.de):new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),q.g+(PZA_.lista[cual]||cual===ZAP_.id?Math.PI:0));
   for(const b of v.yo?[B,pzMio(cual).fp]:[B])Object.assign(b,{donde:p.clone(),hacia:h,baja:id?1:0,w:id?0:undefined,suelta:false,asaBaja:q.de===Math.PI/2?pzFicha(cual).piso:null});
   if(id){v.espera=true;(pm?escenas.metroScene:scene).add(B.malla);B.malla.position.copy(p);B.malla.quaternion.copy(h);K.toma=true;armaGuarda(K);} // sigue en el suelo hasta que el arma está guardada
   PZP.va.push(v);

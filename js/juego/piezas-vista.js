@@ -4,8 +4,8 @@
 "use strict";
 const PZV={bulto:null,manos:{},L:[],suelo:null,puestas:{}};
 const pzKilos=()=>pzLleva(players[0])?.kg||0;
-const pzId=D=>D&&(D===EV_RODETE?D.id:Object.keys(PZA_.lista).find(id=>PZA_.lista[id]===D)||[...PEN_.lista,...Object.values(ENC_.lista).flat()].find(q=>q.peso===D)?.id); // el cajón de un pendiente se llama como su dueño, y el bidón, como su encargo
-const pzFicha=id=>id===EV_RODETE.id?EV_RODETE:PZA_.lista[id]||(pendDe(id)||encPorId(id)).peso;
+const pzId=D=>D&&(D===EV_RODETE?D.id:D===CN_.zapata.peso?ZAP_.id:Object.keys(PZA_.lista).find(id=>PZA_.lista[id]===D)||[...PEN_.lista,...Object.values(ENC_.lista).flat()].find(q=>q.peso===D)?.id); // el cajón de un pendiente se llama como su dueño, y el bidón, como su encargo
+const pzFicha=id=>id===EV_RODETE.id?EV_RODETE:id===ZAP_.id?ZAP_:PZA_.lista[id]||(pendDe(id)||encPorId(id)).peso;
 function piezaMalla(id,manos){
   if(!PZA_.lista[id])return pendDe(id)?pendMalla(pendDe(id).cosa):encMalla(id);
   const D=PZA_.lista[id],n="prop_"+D.prop,o=new THREE.Mesh(...(hasModel(n)?muebleGLB(n):[new THREE.BoxGeometry(0.6,0.4,0.4).translate(0,0.2,0),matPiel()]));
@@ -19,15 +19,15 @@ function pzPuesta(id,D){
   return g;
 }
 // lo que va en las manos, con su frente hacia quien la lleva (así, al dejarla contra el muro, no hay que darla vuelta): la malla cuelga "baja" m más abajo para que no tape la cara
-function pzMano(id){if(id===EV_RODETE.id)return EV.mano();const D=pzFicha(id),m=new THREE.Group(),o=piezaMalla(id,true);const g=PZA_.lista[id]?1:-1;o.position.y=-D.baja;if(g>0)o.rotation.y=Math.PI;m.add(o);return{malla:m,asa:[D.asa[0],D.asa[1]-D.baja,g*(D.asa[2]||0)],radio:D.asa[3]};}
-const pzMio=id=>id===EV_RODETE.id?EV.manos:PZV.manos[id]||(PZV.manos[id]={tp:pzMano(id),fp:pzMano(id)});
+function pzMano(id){if(id===EV_RODETE.id)return EV.mano();if(id===ZAP_.id)return zapataMano();const D=pzFicha(id),m=new THREE.Group(),o=piezaMalla(id,true);const g=PZA_.lista[id]?1:-1;o.position.y=-D.baja;if(g>0)o.rotation.y=Math.PI;m.add(o);return{malla:m,asa:[D.asa[0],D.asa[1]-D.baja,g*(D.asa[2]||0)],radio:D.asa[3]};}
+const pzMio=id=>id===EV_RODETE.id?EV.manos:id===ZAP_.id?zapataMia():PZV.manos[id]||(PZV.manos[id]={tp:pzMano(id),fp:pzMano(id)});
 // lo que alguien lleva y se levanta con las manos: además de lo de pzLleva, el rodete de la Cámara 3 (estanque-vista.js)
 const pzCarga=(j,id)=>pzLleva(j)||(EV.on&&EV.e.lleva.has(id)?EV_RODETE:null);
-const pzFP=()=>{const D=pzCarga(players[0],0);return D===HER_.peso?herFP():D?pzMio(pzId(D)).fp:pzpFP();};
+const pzFP=()=>{const D=pzCarga(players[0],0);return D===HER_.peso?herFP():D?pzMio(pzId(D)).fp:pzpFP()||derFP();};
 // la que lleva un compañero (misiones-red.js)
-function pzBulto(o){const D=pzCarga(o,o.id);pzpCambia(o,D);if(pzpDe(v=>v.o===o&&v.espera))return null;if(!D)return pzpBulto(o);if(D===HER_.peso)return herBulto(o);const id=pzId(D),M=o.piezas||(o.piezas={});return M[id]||(M[id]=pzMano(id));}
+function pzBulto(o){const D=pzCarga(o,o.id);pzpCambia(o,D);if(pzpDe(v=>v.o===o&&v.espera))return null;if(!D)return pzpBulto(o)||derTP(DEV.va.get(o.K));if(D===HER_.peso)return herBulto(o);const id=pzId(D),M=o.piezas||(o.piezas={});return M[id]||(M[id]=pzMano(id));}
 // E sin nada cerca: la deja en el suelo (doUse)
-function pzSoltar(){if(herSuelta())return true;if(!pzLleva(players[0]))return false;if(pendCarga(players[0]))pendHace("deja");else if(encCarga(players[0]))encHace("deja","mecanico");else zonaHace("deja");return true;}
+function pzSoltar(){if(herSuelta())return true;if(!pzLleva(players[0]))return false;if(pendCarga(players[0]))pendHace("deja");else if(encCarga(players[0]))encHace("deja","mecanico");else if(zapLleva(players[0]))conHace("deja");else zonaHace("deja");return true;}
 function pzToma(id){if(pzOcupado(players[0])){toast("TIENES LAS MANOS OCUPADAS","#ffb347",true);return;}zonaHace("toma",id);}
 function piezasInstalar(){ // una vez, después de zonasInstalar
   const p=()=>ZONV.p,A=()=>ciclo.alijo,D0=escenas.get("metro-pm01").interactables,en=(que,id)=>!!pzLugar(p(),que,id);
@@ -71,8 +71,8 @@ function pzMarcas(){
 function updTraidas(dt){
   pzpCambia(null,pzCarga(players[0],0));updPone(dt);pzpAnota();pzpAvisa();
   const p=ZONV.p,z=pzPaso(p)?p.z:null,D=pzCarga(players[0],0),pz=ciclo.alijo.pz||{};
-  PZV.bulto=pzpMio()?.espera?null:!D||st.inmovil?pzpMio()?.B||null:D===HER_.peso?herBulto():pzMio(pzId(D)).tp;
-  if(PZV.bulto&&CUERPO.bulto!==PZV.bulto||!PZV.bulto&&(CUERPO.bulto===HERV.manos.yo||CUERPO.bulto===EV.manos?.tp||Object.values(PZV.manos).some(q=>q.tp===CUERPO.bulto)))cargarBulto(CUERPO,null);
+  PZV.bulto=pzpMio()?.espera?null:!D||st.inmovil?pzpMio()?.B||derTP(derMia()):D===HER_.peso?herBulto():pzMio(pzId(D)).tp;
+  if(PZV.bulto&&CUERPO.bulto!==PZV.bulto||!PZV.bulto&&(CUERPO.bulto?.barra||CUERPO.bulto===HERV.manos.yo||CUERPO.bulto===EV.manos?.tp||CUERPO.bulto&&CUERPO.bulto===ZAPV.manos?.tp||Object.values(PZV.manos).some(q=>q.tp===CUERPO.bulto)))cargarBulto(CUERPO,null);
   for(const q of PZV.L){
     const mia=!!z&&z.id===q.id&&z.e===0;
     q.v.g.visible=mia&&z.l===q.i;if(q.n)pzhVe(q.n,q.id,q.i,z);
