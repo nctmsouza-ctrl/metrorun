@@ -61,9 +61,9 @@ function bLimas(E){const {W,L,ye,yc}=E,v=E.vuelo||0.35,m=W/2,y=ye-(yc-ye)*v/m,A=
   for(const [p,q] of [[A,P],[B,P],[C,Q],[D,Q],[P,Q]])aseg("zinc",p,q,0.14,cmul(k,0.8));
   for(let i=0;i<4;i++){const t=(i+0.5)/4*m,h=lerp(ye,yc,t/m);orCol(t-m/8,t-m/8,W-t+m/8,L-t+m/8,h-0.35,h);}}
 // interior común de un local: piso, muros de los lados y del fondo, cielo con planchas caídas, tubos; después, el rubro
-function bLocal(w,d,y,F,R){const B=B_RUBROS[F.rubro],h=y+B_ALTO+0.1,FM=fondoMarca(),K=C3(F.muro||B.muro);orPlano(B.piso[0],0,0,w,d,y+0.004,true,C3(B.piso[1]));
+function bLocal(w,d,y,F,R){const B=B_RUBROS[F.rubro],h=y+B_ALTO+0.1,FM=fondoMarca(),LM=luzMarca(),K=C3(F.muro||B.muro);orPlano(B.piso[0],0,0,w,d,y+0.004,true,C3(B.piso[1]));
   orBC("pint",0,0,0.06,d,y,h,K);orBC("pint",w-0.06,0,w,d,y,h,K);orBC("pint",0.06,d-0.1,w-0.06,d,y,h,K);
   const nx=Math.max(2,Math.round(w/1.2)),nz=Math.max(2,Math.round(d/1.2)),roto=[R()*nx,1+R()*(nz-1)];
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a=w*i/nx,b=d*j/nz;if(Math.hypot(i+0.5-roto[0],j+0.5-roto[1])<0.9||R()<0.06){if(R()<0.6)aseg("goma",[a+0.5,h+0.4,b+0.5],[a+0.4+R()*0.3,h-0.5-R()*0.5,b+0.5],0.016,BC.negro);orEn(a+0.2+R()*0.3,b+0.2+R()*0.3,R()*0.6,0,()=>lq("pint",[0,y+0.02,0.5],[0.6,y+0.03,0.5],[0.6,y+0.07,0],[0,y+0.02,0],BC.gris));continue;}orPlano("pint",a+0.01,b+0.01,a+w/nx-0.01,b+d/nz-0.01,h,false,cmul(BC.blanco,0.8+R()*0.1));}
   orCol(0,0,w,d,h,h+0.1);for(let j=0;j<Math.max(1,Math.floor(d/2.6));j++){const z=1.4+j*2.4,v=j===1&&F.luz;orB("met",w/2-0.6,z-0.07,w/2+0.6,z+0.07,h-0.05,h-0.005,BC.blanco);orB(v?"lamp":"lac",w/2-0.55,z-0.03,w/2+0.55,z+0.03,h-0.08,h-0.05,v?C3(0xdde6e4):C3(0x8c9090));if(v)alit(0x98a4a6,w/2,B_ALTO-0.5,z);}
-  B.arma(w,d,y,R,F);utLocal(w,d,y,h,F.rubro);muroLocal(w,d,y,h);orPapeles(0.4,0.4,w-0.5,d-0.6,y,Math.round(w*d*0.35),R);fondoPinta(FM,w,d,y,h-y);fondoAnota(w,d,y,F.rubro);}
+  B.arma(w,d,y,R,F);utLocal(w,d,y,h,F.rubro);muroLocal(w,d,y,h);orPapeles(0.4,0.4,w-0.5,d-0.6,y,Math.round(w*d*0.35),R);luzLocal(FM,LM,w,d,y,h-y);fondoPinta(FM,w,d,y,h-y);fondoAnota(w,d,y,F.rubro);}

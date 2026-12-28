@@ -1573,6 +1573,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza
     remates:{falta:0.06}, // tapas de muro y zócalos: parte de las piezas que se perdió
     fachadas:{ ve: [75, 190] }, // m a los que se dejan de ver las cosas de los muros y las de los techos (fachadas.js)
+    luzLocal: { paso: 0.3, puntos: 700, area: 0.8, sombra: 0.42, toca: 0.42, cerca: 0.5, base: 1.1, gana: 0.55 }, // luz del frente punto por punto en los locales (luz-locales.js): paso de la rejilla (m), cuántos puntos a lo más en el piso, desde qué porte se parte un paño (m2), cuánto oscurece un mueble que tapa la entrada, cuánto oscurece lo que toca y hasta dónde (m), luz pareja y cuánta más llega junto a la entrada
     utileria: { ve: 46 }, // m a los que se ven los objetos escaneados de los locales (utileria.js); sin esta línea vuelven los de antes
     hojarasca: { cada: 2.6, minimo: 0.3, lejos: 14, llena: 12 }, // cada cuántos m de solera puede haber hojas · probabilidad sin árboles cerca · m del cuadro en que se buscan árboles · láminas de árbol que llenan la cuneta (hojarasca.js)
     pasillo: { cada: 3.2, faltan: 1.35, luz: 0.95, hall: 1.3 }, // m entre las cosas colgadas en los muros · más bajo: faltan más placas del cielo · fuerza de cada luz de emergencia, en pasillos y en el hall del mall (pasillo-acabado.js)
