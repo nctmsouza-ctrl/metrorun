@@ -2037,9 +2037,9 @@ _en el suelo o en alto: hay que agacharse para dejarla_
 _dónde está apoyado un bulto ahora: {x,y,z,g: su giro,pm}, o null si nadie lo ve apoyado_
 `PZL:5` `pzpSitio:8` `pzpAnota:17` `pzpCambia:26` `pzpSube:44` `pzpGuia:54`
 
-## js/juego/piezas-huella.js — 6 KB, 59 líneas
-_el polvo de años alrededor, el piso limpio donde estuvo y las dos rayas del arrastre_
-`pzhHuella:7` `pzhCarton:25` `pzhLado:40` `pzhArma:44` `pzhVe:54`
+## js/juego/piezas-huella.js — 13 KB, 103 líneas
+_el polvo de años alrededor y el piso limpio donde estuvo, con la forma de cada cosa: patas, ruedas o tizne. Lo_
+`pzhHuella:7` `PZH_LETRA:30` `PZH_FONDO:31` `pzhCarton:32` `pzhLado:52` `pzhSeVe:57` `pzhMuro:62` `PZH_EN:72` `pzhComo:75` `pzhArma:83` `pzhVe:97`
 
 ## js/juego/encargos-vista.js — 15 KB, 153 líneas
 _lo que llega del servidor_

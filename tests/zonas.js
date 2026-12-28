@@ -51,10 +51,13 @@ prueba('laPiezaEstaDondeDice', `const mal = [], CON = { 'FERRETERÍA': 5.5, ENFE
 prueba('nadaQuedaHundido', `const mal = []; let n = 0; const ve = (id, q) => { if (!q || q.y === undefined || q.y < 0 || q.y > 1) return; n++; let t = 0; for (const b of qBoxes(q.x - 0.05, q.x + 0.05, q.z - 0.05, q.z + 0.05)) if (q.x > b.x0 && q.x < b.x1 && q.z > b.z0 && q.z < b.z1 && b.y1 <= q.y + 0.13) t = Math.max(t, b.y1); if (t > q.y + 0.012) mal.push([id, q.nombre, q.y, t]); };
   for (const id in PZA_.lista) for (const q of PZA_.lista[id].lugares) ve(id, q); for (const P of PEN_.lista) { ve(P.id, P.deja); ve(P.id, P.iba); }
   return { ok: n > 30 && !mal.length, n, mal };`);
-// en el lugar vacío, la silla del cartón cabe al lado de la huella y no encima (pzhLado, js/juego/piezas-huella.js, que es de dibujo y aquí se toma suelta)
-const LADO = /function pzhLado[\s\S]*?\n}/.exec(require('fs').readFileSync(require('path').join(__dirname, '../js/juego/piezas-huella.js'), 'utf8'))[0];
-prueba('laSillaCabeAlLado', `${LADO}; const mal = []; let n = 0; for (const id in PZA_.lista) if (PZA_.lista[id].lugares.length > 1) for (const q of PZA_.lista[id].lugares) { n++; if (!pzhLado(q, 0.8)[0]) mal.push([id, q.nombre]); }
-  return { ok: n > 20 && !mal.length, n, mal };`);
+// en el lugar vacío, lo que sostiene el aviso cabe al lado de la huella, se ve al llegar, y en una misma búsqueda no se repite (js/juego/piezas-huella.js, que es de dibujo y aquí se toma suelto)
+const HUELLA = require('fs').readFileSync(require('path').join(__dirname, '../js/juego/piezas-huella.js'), 'utf8'), TROZO = r => r.exec(HUELLA)[0];
+evaluar(`var hasModel = () => true; var ${TROZO(/PZH_EN=[\s\S]*?\]\};\n?/).replace(/,\s*PZH_USA=/, '; var PZH_USA=')}
+${TROZO(/function pzhSeVe[\s\S]*?\n}/)} ${TROZO(/function pzhLado[\s\S]*?\n}/)} ${TROZO(/function pzhMuro[\s\S]*?\n}/)} ${TROZO(/function pzhComo[\s\S]*?\n}/)}`);
+prueba('elAvisoCabeAlLado', `const mal = [], usa = {}; let n = 0, iguales = 0; for (const id in PZA_.lista) { const Q = PZA_.lista[id].lugares; if (Q.length < 2) continue; const T = pzhComo(id, 0.8);
+  T.forEach((t, i) => { n++; usa[t[0]] = (usa[t[0]] || 0) + 1; if (!t[1] && t[2] === -0.1) mal.push([id, Q[i].nombre]); }); if (new Set(T.map(t => t[0])).size < T.length) { iguales++; mal.push([id, T.map(t => t[0]).join()]); } }
+  return { ok: n > 20 && !mal.length, n, usa, mal };`);
 // lo que se nombra está ahí y ocupa lugar: la antena, la bomba y la mesa chocan, no se cruzan con otro mueble y dejan dónde pararse para usarlas
 prueba('loQueSeNombraEstaAhi', `const mal = []; let n = 0; for (const z in ZON_.misiones) for (const M of ZON_.misiones[z]) for (const s of M.pasos) { if (!s.junto) continue; n++; const [x, w] = zmJunto(s), en = qBoxes(x - 0.1, x + 0.1, w - 0.1, w + 0.1).filter(b => b.x0 < x + 0.1 && b.x1 > x - 0.1 && b.z0 < w + 0.1 && b.z1 > w - 0.1 && b.y1 > s.y + 0.1 && b.y0 < s.y + 1.7);
   if (en.length !== 1) mal.push([s.nombre, 'cajas', en.length]); let pie = 0; for (let a = 0; a < 6.28; a += 0.3) for (const r of [0.8, 1.2, 1.6]) { const X = s.x + Math.sin(a) * r, Z = s.z + Math.cos(a) * r; if (!eOverlap({ r: 0.26, h: 1.56, y: s.y + 0.02 }, X, Z)) pie++; } if (pie < 8) mal.push([s.nombre, 'sin lugar', pie]); }
