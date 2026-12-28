@@ -31,17 +31,17 @@ function recVista(dt){
   if(RV.mano>0.4)for(const K of [CUERPO,fpBrazos.K])if(K)recMano(K,RV);
   recCaen(dt);
 }
-const recMano=(K,RV)=>MANOS.pide(K,-1,RV.pal>0.05?RV.pal>0.7?"pinza":"abierta":RV.gol>0.3?"palma":RV.toma?.bala?"pinza":RV.sola||RV.toma&&RV.mano<0.75?"abierta":RV.toma&&_recDedos(K,RV)||"rollo",Math.min(1,RV.mano*1.2));
+const recMano=(K,RV)=>MANOS.pide(K,-1,RV.pal>0.05?RV.pal>0.7?"bala":"abierta":RV.gol>0.3?"palma":RV.toma?.bala?"bala":RV.sola||RV.toma&&RV.mano<0.75?"abierta":RV.toma&&_recDedos(K,RV)||"rollo",Math.min(1,RV.mano*1.2));
 /* cómo toma la mano el cargador de cada arma: la palma contra su costado y los dedos por delante, medido en la pieza misma. En el arma: p, q: la barra de la mano y su giro ·
    b, qb: con la palma por debajo, para el golpe que lo asegura · forma: la caja donde se cierran los dedos (tocaDedos). REC_DEDOS: hacia dónde van los dedos y hacia dónde mira la palma */
 const REC_DEDOS={otra:[[0.35,-0.25,-1],[1,0.1,0.35]],pistol:[[0.45,-0.1,-1],[1,0.25,0.45]]},_recTomas={};
 /* balas y cartuchos: van entre las yemas del pulgar y el índice, y son las yemas las que llegan a la boca de carga. boca: dónde entra · d, n: como REC_DEDOS */
 const REC_BOCA={bombeo:{boca:[0,-0.012,-0.1],d:[0.35,0.3,-1],n:[-0.35,-1,0]},revolver:{boca:[-0.052,0.05,0.012],d:[0.25,-0.1,-1],n:[-1,0.35,0]},cerrojo:{boca:[0,0.07,-0.02],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[-0.022,0.09,-0.012],d:[0.8,-0.2,-0.6],n:[-1,-0.2,0]}},
   ballesta:{boca:[0,0.054,-0.1],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[0,0.054,-0.1],d:[0.7,0.35,-0.6],n:[-0.6,1,0]}}}; // la cuerda, y después el virote en su canal (RV.z los recorre). // fp: en primera persona, para que el brazo entre por abajo
-// punto entre las yemas con la postura P.pinza, en la muñeca izquierda
+// punto entre las yemas con la postura P.bala, en la muñeca izquierda
 function _recYemas(K){
   if(K.yemas)return K.yemas;const L=manoHuesos(K);if(!L)return null;
-  const G=Math.PI/180,o=MANOS.P.pinza,q=new THREE.Quaternion(),r=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0),v=new THREE.Vector3(),S=new THREE.Vector3();
+  const G=Math.PI/180,o=MANOS.P.bala,q=new THREE.Quaternion(),r=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0),v=new THREE.Vector3(),S=new THREE.Vector3();
   for(const f of [0,1]){const p=new THREE.Vector3().copy(L.pos[f*4]),j=1+f*4;q.setFromAxisAngle(X,o[j]*G);
     for(let k=0;k<3;k++){q.multiply(r.setFromAxisAngle(L.eje[f*3+k],o[j+1+k]*G));p.add(v.copy(L.pos[f*4+k+1]).applyQuaternion(q));}S.add(p);}
   return K.yemas=S.multiplyScalar(0.5);
@@ -101,7 +101,7 @@ function recEstado(RV,dt,id,a,r,voc,desde,K){
     const em=REC_EMPUJA[id]||0,h=em?0.05:0; // el cartucho se arrima a la boca y el pulgar lo empuja hacia adelante
     RV.baja=uno?1-_tram(t,M-0.17-h/2,0.17-h/2)+_tram(t,M+0.03+h,D-M-0.03-h):_tram(t,S,0.2)*(1-_tram(t,M-0.2,0.2));
     RV.trae=t<M+h&&t>(uno?0.02:(S+M)/2); // sube con la munición nueva en la mano
-    if(em)RV.z=em*(0.5-1.5*_tram(t,M-h,h*2));RV.entra=id==="cerrojo"?_tram(t,M-h,h*2):0; // la del cerrojo cae de los dedos a la recámara
+    if(em)RV.z=em*(0.5-1.5*_tram(t,M-h,h*2));if(id==="cerrojo"){RV.entra=_tram(t,M-h,h*2);const u=(t-M+0.01)/0.15;RV.palma=u>0&&u<1?0.24*Math.sin(Math.PI*u):0;}else RV.entra=0; // la del cerrojo cae de los dedos a la recámara y la mano baja a empujarla
     if(id==="ballesta"){RV.cuerda=_tram(t,0.2,0.95);RV.virote=t>=M;RV.z=t<S+0.1?lerp(-0.145,0.025,RV.cuerda)*(1-_tram(t,S-0.1,0.2)):0;RV.z-=VIR_TOMA*_tram(t,S,0.2);} // tira de la cuerda, y vuelve con el virote tomado por el medio
     if(P[2]&&!r.conBala&&t>=C)RV.cierra=_vaiven(t-C,clamp(D-C-0.06,0.17,0.28)); // más lento se alcanza a leer
   }else{RV.cuerda=0;RV.virote=false;RV.palma=0;}
@@ -154,21 +154,21 @@ function recCaen(dt){
   }
 }
 // cartucho o bala que trae la mano: [radio, largo, color]
-const REC_CART={bombeo:[0.0098,0.062,0x7a1712],cerrojo:[0.006,0.068,0xc9a24a],revolver:[0.0055,0.036,0xc9a24a]};
+const REC_CART={bombeo:[0.0098,0.062,0x7a1712],cerrojo:[0.006,0.068,0xa9803a],revolver:[0.0055,0.036,0xa9803a]};
 const REC_EMPUJA={bombeo:0.03,cerrojo:0.012}; // m que avanza el cartucho al entrar al tubo
 const VIR_TOMA=0.1,_cartG={};
 function _cartucho(g,id){
   let m=g.userData.cart;if(m)return m;
   if(id==="ballesta"){m=g.userData.cart=new THREE.Mesh(ARMAS3D.geoVirote(),PR.mat);m.visible=false;g.add(m);return m;}
   if(!REC_CART[id])return m;
-  const [r,l,c]=REC_CART[id],G=_cartG[id]||(_cartG[id]=[new THREE.CylinderGeometry(r,r,l,10).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:c,roughness:0.5,metalness:c===0xc9a24a?0.7:0})]);
+  const [r,l,c]=REC_CART[id],G=_cartG[id]||(_cartG[id]=[new THREE.CylinderGeometry(r,r,l,10).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:c,roughness:c===0xa9803a?0.3:0.5,metalness:c===0xa9803a?0.75:0})]);
   m=g.userData.cart=new THREE.Mesh(G[0],G[1]);
   if(id==="bombeo"){ // el culote de bronce, atrás
     const B=_cartG.culote||(_cartG.culote=[new THREE.CylinderGeometry(r*1.03,r*1.03,l*0.28,10).rotateX(Math.PI/2).translate(0,0,l*0.37),new THREE.CylinderGeometry(r*1.16,r*1.16,0.0022,10).rotateX(Math.PI/2).translate(0,0,l/2),new THREE.MeshStandardMaterial({color:0xb08a3a,roughness:0.42,metalness:0.7})]);
     m.add(new THREE.Mesh(B[0],B[2]),new THREE.Mesh(B[1],B[2]));
   }
-  if(c===0xc9a24a){ // vaina de bronce y punta de cobre: era un cilindro parejo, como un trozo de tubo
-    if(!G[2])G.push(new THREE.CylinderGeometry(r,r,l*0.68,12).rotateX(Math.PI/2).translate(0,0,l*0.16),new THREE.LatheGeometry([[0,0.32],[0.3,0.3],[0.62,0.2],[0.82,0.06],[0.84,-0.06],[1,-0.18]].map(([a,b])=>new THREE.Vector2(a*r,b*l+l*0.18)).reverse(),12).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xa5623a,roughness:0.42,metalness:0.7}));
+  if(c===0xa9803a){ // vaina de bronce y punta de cobre: con ranura y culote atrás y cuello adelante
+    if(!G[2])G.push(new THREE.LatheGeometry([[0,-0.5],[0.42,-0.5],[0.45,-0.488],[0.94,-0.5],[1.03,-0.485],[1.03,-0.462],[0.86,-0.452],[0.86,-0.43],[1,-0.415],[1,id==="cerrojo"?0.06:0.18],[id==="cerrojo"?0.86:1,0.11],[0.86,0.19]].map(([a,b])=>new THREE.Vector2(a*r,b*l)),14).rotateX(-Math.PI/2),new THREE.LatheGeometry([[0,0.32],[0.3,0.3],[0.62,0.2],[0.82,0.06],[0.84,-0.06],[1,-0.18]].map(([a,b])=>new THREE.Vector2(a*r,b*l+l*0.18)).reverse(),12).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xa5623a,roughness:0.42,metalness:0.7}));
     m.geometry=G[2];m.add(new THREE.Mesh(G[3],G[4]));
   }
   g.add(m);return m;

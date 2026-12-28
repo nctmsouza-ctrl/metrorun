@@ -1,7 +1,7 @@
 /* Metrorunners · js/juego/vecinos.js — la vida de la gente de PM-01 (reglas). Dos capas:
      vida         cada persona tiene necesidades que crecen solas; los lugares ofrecen calmarlas y ella elige (vecElige). Nadie la maneja: es lo que se ve al entrar
      condiciones  comida, agua y aire de todos. Lo que falta hace daño de a poco, en etapas que se ven, y al final mata. Lo que hacen los jugadores lo cambia (vecTrae, y los hechos de vecPaso)
-   A.vec = {dia, comida, agua, aire, fan, ult: día de la última muerte, g: {id: {d: [hambre, sed, aire], n: {necesidades}, en: lugar, k: casilla (CONFIG.vecinos.sitios), sale: día en que termina, pena, muere: {dia, causa}}}}
+   A.vec = {dia, comida, agua, aire, fan, ult: día de la última muerte, abrio: día en que Norma abrió la última caja del alijo, g: {id: {d: [hambre, sed, aire], n: {necesidades}, en: lugar, k: casilla (CONFIG.vecinos.sitios), sale: día en que termina, pena, muere: {dia, causa}}}}
    Corre igual jugando solo y en el servidor. Su azar es aparte (Math.random): con simRnd movería también la suerte de los enemigos. Script clásico: va después de zonas-uso.js. */
 "use strict";
 const VEC_=CONFIG.vecinos,VEC_NEC=Object.keys(VEC_.sube),VEC_CAUSA=["hambre","sed","aire"];
@@ -21,12 +21,14 @@ function vecElige(v,id,h,luz){
   const p=v.g[id],Q=VEC_.gente[id],e=vecEtapa(p),L=[];
   if(e>=3)return"cama";
   for(const k in VEC_.lugares){
-    const q=VEC_.lugares[k];if(!vecAbierto(q,h)||q.quien&&!q.quien.includes(Q.edad)||k==="manivela"&&luz||k==="mesa"&&v.comida<=0)continue;
+    const q=VEC_.lugares[k];if(!vecAbierto(q,h)||q.quien&&!q.quien.includes(Q.edad)||k==="manivela"&&luz||(k==="mesa"||k==="cocina")&&v.comida<=0)continue;
     if(e<2&&(k==="cama"&&!vecNoche(h)&&p.n.sueno<0.7||k==="mesa"&&p.n.hambre<0.35))continue; // ni siesta sin sueño ni mesa sin hambre
-    if(e>=2&&!["cama","mesa","cartas"].includes(k))continue; // enfermo: descansa, come y conversa
+    if(e>=2&&!["cama","mesa","cartas","rincon"].includes(k))continue; // enfermo: descansa, come y conversa
+    if(e>=1&&k==="luche")continue; // con hambre o sin aire, los niños no juegan
     const ahi=vecVivos(v).filter(o=>o!==id&&v.g[o].en===k);if(ahi.length>=q.cupo)continue;
     let s=0;for(const n in q.da)s+=(p.n[n]**2+(n==="sueno"&&vecNoche(h)?0.15:0))*q.da[n]*(n==="hambre"?2.2:n==="sueno"?(vecNoche(h)?16:0.35):1);
     if(k==="manivela"&&!v.g[Object.keys(v.g).find(o=>v.g[o].en===k)]?.en)s+=0.55; // si nadie la gira, alguien va
+    if(e>=1&&(k==="rincon"||k==="cama"))s=(s+0.12*e)*1.5; // decaído, se sienta o se acuesta más
     s*=(Q.gusta[k]||1)*(1+0.35*ahi.filter(o=>Q.de.includes(o)).length)*(p.pena>0&&k==="luche"?0.2:1);
     L.push([k,s]);
   }
@@ -54,13 +56,22 @@ function vecVive(v,dias,h,luz){
   }
   return cambia;
 }
-// lo que corre hoy en el juego: solo la vida diaria. Nadie pasa hambre ni muere hasta que vecPaso lo reemplace
-function vecDia(v,dt,h,luz){
-  const dias=dt/(CONFIG.cielo.diaMinutos*60);v.dia+=dias;
-  if(vecVive(v,dias,h,luz)||!v.foto)v.foto=JSON.stringify(vecFoto(v));
+// lo que ya consiguieron los jugadores, según el alijo A y si la torre le dio corriente a la base
+const vecHechos=(A,luz)=>({medica:!!A.gente?.includes("medica"),agua:!!A.agua,luz:!!luz});
+// lo que corre en el juego, por medio segundo: Norma abre lo que haya en el alijo A y pasa el tiempo para todos
+function vecDia(v,dt,h,A,luz){
+  if((v.junta=(v.junta||0)+dt)<0.5&&v.foto)return;const t=v.junta;v.junta=0;
+  if(v.comida<VEC_.abre&&A.stock.conservas>0&&alijoGasta(A,{conservas:1})){vecTrae(v,"conservas");v.abrio=_vecR(v.dia);}
+  vecPaso(v,t,h,vecHechos(A,luz));
+  const c=vecCambio(v);if(c!==v.visto||!v.foto){v.visto=c;v.foto=JSON.stringify(vecFoto(v));}
 }
-// lo que viaja y se guarda: solo cambia cuando alguien se mueve de lugar. En el servidor, v.foto es ese texto
-const vecFoto=v=>({dia:_vecR(v.dia),g:Object.fromEntries(vecVivos(v).map(id=>{const p=v.g[id];return[id,{en:p.en,k:p.k,sale:_vecR(p.sale),n:Object.fromEntries(VEC_NEC.map(n=>[n,_vecR(p.n[n])]))}];}))});
+const vecCorrea=(v,A)=>v.fan<VEC_.gastada&&Object.entries(VEC_.correa).every(([id,q])=>(A.stock[id]||0)>=q);
+function vecArregla(v,A){if(!vecCorrea(v,A)||!alijoGasta(A,VEC_.correa))return false;vecTrae(v,"correa");v.foto=null;return true;}
+// lo que se nota desde afuera, a saltos: solo cuando esto cambia, o alguien se mueve, se manda de nuevo
+const vecCambio=v=>[Math.ceil(v.comida/2),Math.ceil(v.agua/4),Math.round(v.aire*8),Math.round(v.fan*8),v.abrio,...Object.values(v.g).map(vecEtapa)].join();
+// lo que viaja y se guarda. En el servidor, v.foto es ese texto
+const vecFoto=v=>({dia:_vecR(v.dia),comida:_vecR(v.comida),agua:_vecR(v.agua),aire:_vecR(v.aire),fan:_vecR(v.fan),ult:_vecR(v.ult),abrio:v.abrio,g:Object.fromEntries(Object.keys(v.g).map(id=>{const p=v.g[id];
+  return[id,p.muere?{muere:p.muere}:{en:p.en,k:p.k,sale:_vecR(p.sale),n:Object.fromEntries(VEC_NEC.map(n=>[n,_vecR(p.n[n])])),d:p.d.map(_vecR),...(p.pena>0&&{pena:_vecR(p.pena)}),...(p.sano&&{sano:true})}];}))});
 const _vecR=x=>Math.round(x*100)/100;
 
 /* ---- condiciones ---- */
@@ -73,7 +84,7 @@ function vecReparte(v,hay,dias){
 // un paso. h: la hora · hechos: {medica, agua, luz}, lo que ya consiguieron los jugadores. Devuelve lo que pasó: {t:"etapa"|"muere", id, e, causa}
 function vecPaso(v,dt,h,hechos){
   const dias=dt/(CONFIG.cielo.diaMinutos*60),ev=[],F=VEC_.ventilador;v.dia+=dias;
-  vecVive(v,dias,h,hechos.luz);
+  if(vecVive(v,dias,h,hechos.luz)&&v.foto)v.foto=null; // alguien se movió: hay que mandarlo
   v.agua=Math.min(VEC_.agua,v.agua+dias*(hechos.agua?30:VEC_.goteo));
   let come,bebe;[come,v.comida]=vecReparte(v,v.comida,dias);[bebe,v.agua]=vecReparte(v,v.agua,dias);
   v.fan=Math.max(0,v.fan-dias*F.gasta);
@@ -87,7 +98,7 @@ function vecPaso(v,dt,h,hechos){
     }
     if(Q.enfermo&&hechos.medica&&p.d[2]<0.1)p.sano=true;
     if(vecDano(p)>=1){
-      if(v.dia-v.ult<VEC_.entre){for(let i=0;i<3;i++)p.d[i]=Math.min(p.d[i],0.995);continue;}
+      if(!VEC_.mueren||v.dia-v.ult<VEC_.entre){for(let i=0;i<3;i++)p.d[i]=Math.min(p.d[i],0.995);continue;}
       p.muere={dia:v.dia,causa:vecCausa(p)};p.en="";p.k=0;v.ult=v.dia;
       for(const o of vecVivos(v))v.g[o].pena=Math.max(v.g[o].pena,VEC_.duelo*(VEC_.gente[o].de.includes(id)?2:1));
       ev.push({t:"muere",id,causa:p.muere.causa});
@@ -103,7 +114,7 @@ function vecTrae(v,que,n=1){
 // lo guardado, completo aunque falte algo o venga roto; una partida de antes parte con todos vivos
 function vecGuardado(g){
   const v=vecNuevo(),num=(x,a,b,d)=>Number.isFinite(x)?clamp(x,a,b):d;if(!g||typeof g!=="object")return v;
-  v.dia=num(g.dia,0,1e5,0);v.comida=num(g.comida,0,1e4,v.comida);v.agua=num(g.agua,0,VEC_.agua,v.agua);v.aire=num(g.aire,0,1,1);v.fan=num(g.fan,0,1,1);v.ult=num(g.ult,-9,1e5,-9);
+  v.dia=num(g.dia,0,1e5,0);v.comida=num(g.comida,0,1e4,v.comida);v.agua=num(g.agua,0,VEC_.agua,v.agua);v.aire=num(g.aire,0,1,1);v.fan=num(g.fan,0,1,1);v.ult=num(g.ult,-9,1e5,-9);if(Number.isFinite(g.abrio))v.abrio=g.abrio;
   for(const id in v.g){
     const p=v.g[id],o=g.g?.[id];if(!o)continue;
     p.d=p.d.map((x,i)=>num(o.d?.[i],0,1,x));for(const n of VEC_NEC)p.n[n]=num(o.n?.[n],0,1,p.n[n]);

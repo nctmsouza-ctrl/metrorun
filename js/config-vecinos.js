@@ -41,6 +41,10 @@ CONFIG.vecinos={
   medica:2.2,     // con Catalina en la base se recupera así de más rápido
   sola:0.17,      // lo que empeora por día quien llegó enfermo, mientras no hay médica
   etapas:[0.3,0.6,0.85,1], // decaído, enfermo, grave, muere
+  mueren:false,   // todavía no: lo peor que les pasa es quedar graves, en cama. Lo que falta para prenderlo es cómo se muestra (docs/refugio-y-campana.md)
+  abre:6,         // Norma saca una caja de conservas del alijo cuando quedan menos raciones que estas
+  correa:{scrap:8}, // lo que se gasta del alijo en arreglar el ventilador, y hasta cuánto de gastado no hace falta
+  gastada:0.7,
   entre:0.7,      // días, por lo menos, entre una muerte y la siguiente: siempre queda tiempo de hacer algo
   duelo:2         // días que dura la pena
 };
@@ -70,12 +74,37 @@ CONFIG.vecinosVista={
   cede:0.75,          // m: si te paras en su camino, espera; después busca por dónde pasar
   mira:2.6,           // m: a esta distancia te mira
   lejos:13,           // m: más allá se mueven a menos cuadros por segundo
+  detalle:0.5,        // hasta el doble de lejos se ven con su cara completa: con la liviana, un niño parecía un adulto chico
   almohada:-0.36,   // rad que le levanta la cabeza al acostado
   colchon:[0.72,1.86,0.13],ventilador:[57.2,-86.2], // [ancho, largo, alto] · [x, z]
-  cuello:{renata:0.6,isidora:1.1,amaro:1.3,julieta:1.5}, // cuánto se les acorta (en unidades del cuerpo): con el de un adulto parecían muñecos
+  elastico:{en:[-0.224,0.742,-0.0055],mide:[1.05,0.02,0.0245],color:0x4a1c1e}, // el del alfiletero de Sonia, en la muñeca izquierda (m): dónde · ovalado, alto y radio
+  cuello:{eladio:1.7,norma:1.2,sonia:1.8,moises:1.3,herminia:2,cristian:1.5,renata:1.9,isidora:1.8,amaro:2.1,julieta:2.1}, // cuánto se les acorta (en unidades del cuerpo): con el de un adulto parecían muñecos
   luche:{inicio:[54.6,-74.23],cuadros:[[54.06,-74.23,1],[53.65,-74.28,1],[53.23,-74.33,1],[52.81,-74.38,2],[52.4,-74.43,1],[51.98,-74.48,2],[51.55,-74.53,2]],salto:0.52,alto:0.15,pausa:1.4}, // los cuadros dibujados en el piso (metro-zonas.js) y con cuántos pies se pisan · s por salto · m · s entre turnos
   olla:[53.32,-6.024,-80.97],lata:[52.1,-6.24,-83.1],rueda:[56.15,-5.97,-85.76], // la olla abierta sobre la mesa, la conserva que revisan y el centro de la rueda del ventilador
   platos:[[50,-81.02],[52.3,-81.02],[50.4,-80.18],[51.7,-80.18],[53,-80.18],[49.58,-80.6]], // dónde está el tazón de cada puesto de la mesa
   costura:[[52.55,-95.42],[52.87,-95.95]],         // y la prenda de cada silla en que se cose
-  niega:0.13          // m que se separan de un colchón en el piso, para no pisarlo
+  niega:0.13,         // m que se separan de un colchón en el piso, para no pisarlo
+  // lo que se nota cuando falta algo (js/juego/vecinos-falta.js)
+  falta:{
+    cajon:[51.03,-83.24],latas:45,             // [x, z] del cajón de conservas (metro-zonas.js) y las que caben: una por ración
+    bidones:[[54.38,-83.42],[54.38,-83.14],[54.38,-82.86]], // [x, z] de cada bidón, sobre su tarima
+    sobra:14,poco:0.3,                         // con menos raciones que estas el caldo baja, hasta esta parte
+    seca:9,                                    // con menos agua que esta, Norma mide los tazones
+    lento:[1,0.84,0.66,0.55],encorva:0.3,     // cuánto camina de rápido según la etapa · rad que se le cae la espalda estando grave
+    tos:[0,24,13,9],sube:0.42,cada:0.44,       // s entre un acceso y otro según cómo están los pulmones · s en llevarse la mano a la boca · s entre toses
+    voz:{nino:980,adulto:600,mayor:520},oye:13,chirrido:9, // tono de la tos, y a cuántos m se oyen la tos y la correa
+    usa:[56.75,-85.35],                        // desde dónde se arregla el ventilador
+    oido:3.2,entre:22,repite:0.5,              // m a los que te hablan · s entre una frase y otra · días antes de repetir la misma
+    // de: quién · si: qué pasa (vefDice) · una: se dice una sola vez
+    frases:[
+      {de:"isidora",si:"papa",dice:["Mi papá tose toda la noche. Yo me hago la dormida para que no se preocupe.","¿Usted conoce a alguien que sepa de pulmones? Es por mi papá."]},
+      {de:"isidora",si:"alivio",una:true,dice:["Mi papá ya no tose. Anoche dormí de corrido."]},
+      {de:"norma",si:"nada",dice:["No queda qué echarle a la olla. Si encuentran conservas allá afuera, tráiganlas al alijo.","Hoy no hay almuerzo. A los niños les dije que mañana. Tráiganme algo para que sea verdad."]},
+      {de:"norma",si:"poco",dice:["Queda poco en la despensa. Estoy sirviendo menos, y los niños ya se dieron cuenta.","Con lo que hay, alcanza para hoy. Mañana no sé."]},
+      {de:"norma",si:"agua",dice:["La cañería no da para todos. Estoy midiendo el agua tazón por tazón.","Los bidones se están vaciando más rápido de lo que gotea esa cañería."]},
+      {de:"norma",si:"abrio",dice:["Abrí una caja de las que trajeron. Hoy comen todos.","Saqué conservas del alijo. Se notó en la mesa, gracias."]},
+      {de:"eladio",si:"correa",dice:["¿Siente ese chirrido? La correa del ventilador se está cortando. Con un poco de chatarra aguanta.","Ese ventilador es el aire de todos. Hay que arreglarlo antes de que se pare."]},
+      {de:"eladio",si:"aire",dice:["Está pesado el aire aquí abajo. Que alguien le dé a la rueda, aunque sea un rato.","Cuesta respirar. Yo ya no tengo fuerza para la rueda."]}
+    ]
+  }
 };

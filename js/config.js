@@ -167,11 +167,11 @@ const CONFIG = {
         [0.8, 0.7, 0.8, 0.3, 0.3, -0.25, -0.15, 0.5, 0.6, 0.6, 0.7, 0.1], [1, 0.75, 1.1, 0.5, 0.95, -0.35, -0.2, 0.3, 0.7, 0.4, 0.8, 0.2]] },
     /* pararse del suelo. dura: s · vuelve, junta: parte de eso en que la cadera y los miembros dejan la postura de tendido · mano: dónde apoya la izquierda (al lado, y adelante según si estaba de espaldas o boca abajo) · pose, por momento: pierna izq (muslo, rodilla, tobillo, punta), der (muslo, rodilla, tobillo), tronco,
        giro del pecho, brazo izq (hombro, codo, abierto), der (hombro, codo), cara */
-    alza: { dura: 1.2, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, // pierna: rad/s que gira como mucho
-      espalda: { vuelve: 0.72, suelta: 0.52, brazo: 0.42, ladea: 0.42 }, punta: 0.24, cae: 0.64, frente: 0.45, quiebra: 1.15, // cae: lo más que apunta al suelo (1: vertical) · frente: cuánto se endereza hacia adelante · desde de espaldas: hasta qué parte endereza la cadera y se apoya en la mano · m a los que el brazo ya carga · rad que se ladea la cintura para cargarlo · punta, quiebra: m sobre el suelo a los que queda la punta del arma, y rad que dobla la muñeca para eso
+    alza: { dura: 1.35, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, toma: 0.16, corre: 0.24, // toma: en qué parte de lo que dura lleva la izquierda al arma · corre: m que la puede tomar más atrás · pierna: rad/s que gira como mucho
+      espalda: { vuelve: 0.64, suelta: 0.48, brazo: 0.42, ladea: 0.42 }, punta: 0.24, cae: 0.64, frente: 0.45, quiebra: 1.15, // cae: lo más que apunta al suelo (1: vertical) · frente: cuánto se endereza hacia adelante · desde de espaldas: hasta qué parte endereza la cadera y se apoya en la mano · m a los que el brazo ya carga · rad que se ladea la cintura para cargarlo · punta, quiebra: m sobre el suelo a los que queda la punta del arma, y rad que dobla la muñeca para eso
       pose: [[0, 1.6, 2.45, 0.3, 0.3, 1.9, 2.45, 0.35, -0.75, 0.45, 1.15, 0.3, -0.45, 0.9, 0.9, 0.35], [0.22, 1.45, 2.4, 0.2, 0.4, 1.85, 2.35, 0.35, -0.85, 0.4, 1.3, 0.15, -0.4, 0.95, 0.8, 0.5],
-        [0.42, 0.1, 1.62, -0.4, 0.6, 1.5, 1.6, 0.1, -0.95, 0.2, 1.15, 0.15, -0.25, 1.0, 0.7, 0.6], [0.7, 0.45, 1.35, -0.3, 0.7, 1.4, 1.42, 0, -0.85, 0, 0.75, 0.5, -0.2, 0.85, 0.75, 0.55],
-        [0.86, 0.35, 0.8, 0.1, 0.4, 0.75, 0.85, 0.1, -0.45, -0.1, 0.35, 0.5, -0.15, 0.5, 0.7, 0.35], [1, 0, 0.05, 0, 0, 0.05, 0.1, 0, 0, 0, 0.1, 0.3, -0.1, 0.1, 0.3, 0]] },
+        [0.36, 0.1, 1.62, -0.4, 0.6, 1.5, 1.6, 0.1, -0.95, 0.2, 1.15, 0.15, -0.25, 1.0, 0.7, 0.6], [0.54, 0.45, 1.35, -0.3, 0.7, 1.4, 1.42, 0, -1.0, 0, 0.75, 0.5, -0.2, 0.85, 0.75, 0.55],
+        [0.66, -0.12, 0.95, -0.15, 0.6, 1.3, 1.3, 0.05, -1.05, 0.08, 0.85, 0.5, -0.05, 0.85, 0.75, 0.6], [0.84, 0.05, 0.75, 0, 0.45, 0.85, 0.85, 0.08, -0.8, 0.04, 0.5, 0.45, -0.12, 0.6, 0.6, 0.45], [1, 0, 0.05, 0, 0, 0.05, 0.1, 0, 0, 0, 0.1, 0.3, -0.1, 0.1, 0.3, 0]] },
     desliza: { entra: 0.16, sale: 0.34, apoya: 0.07, alto: 0.25, sube: 0.07, endereza: 0.4, remece: 0.03, vaiven: 0.09, baja: 0.3, agacha: 0.9, empuja: 0.2, palma: [-0.36, 0.035, 0.24],
       pose: [[0, 0.7, 0.9, 0, 0.1, 1.2, -0.3, 0.05, -0.35, 0, 0, 0, 0, -0.4, 0.5, 0.2], [0.1, 1.35, 0.35, 0.2, 0.7, 2.6, -1.1, 0.345, 0.25, 0.1, 0.1, 0.15, 0.05, -0.9, 0.3, 0.45], [0.24, 1.42, 0.06, 0.35, 0.92, 2.6, -1.1, 0.632, 0.85, 0.16, 0.2, 0.3, 0.1, -1.0, 0.2, 0.5], [0.45, 1.36, 0.14, 0.4, 0.92, 2.6, -1.1, 0.575, 0.66, 0.12, 0.16, 0.26, 0.05, -1.0, 0.25, 0.5], [0.75, 1.32, 0.24, 0.3, 0.9, 2.6, -1.1, 0.517, 0.6, 0.1, 0.13, 0.2, 0.02, -0.9, 0.3, 0.45], [1, 1.2, 0.6, 0.1, 0.7, 2.6, -1.1, 0.345, 0.3, 0.05, 0.06, 0.1, 0, -0.6, 0.5, 0.35]],
     // voltereta estirada (rad: muslo izquierdo y derecho, rodilla izquierda y derecha): al partir y justo antes de caer. Al medio va hecho un ovillo
@@ -224,6 +224,7 @@ const CONFIG = {
     caderaAnda: 0.525,     // m: lo mismo al moverse (más baja, la rodilla de atrás arrastra por el suelo)
     tronco: 0.62,          // rad: cuánto se echa adelante el tronco
     levanta: 0.06,         // m: cuánto sube el pie en cada paso
+    vive: { pisa: [0.022, 0.075], cadera: 0.11, pecho: 0.12, ladea: 0.07, corre: 0.03 }, // cuánto acompaña el tronco · pisa: rad que cede en cada pisada, caminando y agachado · agachado: rad que giran cadera y pecho, rad que se ladea y m que pasa el peso de un pie al otro
     sonido: 0.2,           // volumen de la pisada
     alto: 1.2,             // m: lo que ocupa el cuerpo agachado (de pie, 1,56): pasa bajo cosas, y no se para si no cabe
     altura: 0.6,           // m: a qué altura te buscan los ojos de los enemigos (de pie, 1). Más baja que el muro: no te ven
@@ -374,7 +375,7 @@ const CONFIG = {
       tubo: [3, 1, 1], machete: [3, 1, 1], hacha: [4, 2, 1],
       molotov: [1, 1, 2], bengalaMano: [1, 1, 5],
       vest: [2, 2, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11], polvora: [1, 1, 10], rota: [2, 1, 1],
-      b9: [1, 1, 90], c12: [1, 1, 25], b556: [1, 1, 75], b308: [1, 1, 24], clavos: [1, 1, 150],
+      b9: [1, 1, 100], c12: [1, 1, 25], b556: [1, 1, 75], b308: [1, 1, 24], clavos: [1, 1, 150],
       b38: [1, 1, 40], b22: [1, 1, 100], virotes: [1, 2, 14],
       conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1], pieza: [2, 2, 1], goma: [1, 1, 4], valvula: [2, 1, 1], hueso: [2, 1, 4], saco: [2, 2, 1], cobre: [2, 1, 4], aislador: [1, 2, 1], plastico: [2, 1, 4], careta: [2, 2, 1]
     }
@@ -812,7 +813,7 @@ const CONFIG = {
     },
     sinCulata: 2.1,  // las de una mano levantan más la boca
     arma: { atras: 0.017, alza: 0.026, cuerpo: 0.022, seco: 0.4 }, // m, rad y rad por cada raíz de J · seco: parte del golpe que llega en el mismo cuadro del tiro, el resto lo pone el resorte
-    vista: { clavadora: 2.4 }, // cuánto más se mueve el arma en las manos de lo que da su energía: no cambia la mira ni el abanico
+    vista: { clavadora: 2.4, subfusil: 1.9 }, // cuánto más se mueve el arma en las manos de lo que da su energía: no cambia la mira ni el abanico
     abre: { tiro: 0.0021, tope: 0.035, cierra: 3.2, apuntando: 0.55, deslizar: 0.006 }, // dispersión por tiro, máximo, 1/s en que se cierra, cuánto menos apuntando, castigo al deslizarse
     respira: { fuerza: 1, sinMira: 0.001, conMira: 0.0021, cansado: 1.3, andando: 1.5 }, // radianes; cansado: recién esprintado
     vaiven: { giro: 0.011, caer: 0.0062, cansa: 6, descansa: 4.5 }
@@ -821,7 +822,7 @@ const CONFIG = {
   pasar: { alcance: 3, veces: 2 },
   // inicio: con cuánta partes si tienes un arma que la usa · suelta: cuánta deja un enemigo · limite: cuánta cabe · peso: kg por unidad
   municion: {
-    b9:      { nombre: "Balas 9 mm", inicio: 120, suelta: 16, limite: 450, peso: 0.008 },
+    b9:      { nombre: "Balas 9 mm", inicio: 120, suelta: 16, limite: 480, peso: 0.008 },
     c12:     { nombre: "Cartuchos cal. 12", inicio: 32, suelta: 5, limite: 120, peso: 0.03 },
     b556:    { nombre: "Balas 5,56 mm", inicio: 120, suelta: 14, limite: 360, peso: 0.008 },
     b308:    { nombre: "Balas .308", inicio: 28, suelta: 4, limite: 80, peso: 0.018 },
@@ -1321,7 +1322,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
        largo: m extra de alcance · pesa: cuánto se queda clavado y suena · lado: hacia dónde cruza (-1 izquierda) · da: parte del recorrido en que toca el cuerpo · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] · cp: la cadera [giro, m adelante, m que baja] */
     golpes: {
       derecha: { dano: 1, lado: -1, da: 0.52, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.92, 1.05, 0.35, -0.2, -0.07, -0.26] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] }, cp: { alza: [-0.5, -0.07, 0.03], pega: [0.45, 0.15, 0.07] } },
-      reves:   { dano: 1, lado: 1, da: 0.52, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.85, -1.05, -0.45, 0, -0.07, -0.24] }, tp: { alza: [1.85, 1.75, -0.6, 0.65, -0.1], pega: [1.05, 0.15, 0.85, -0.8, -0.3] }, cp: { alza: [0.6, -0.08, 0.07], pega: [-0.6, 0.17, 0.09] } },
+      reves:   { dano: 1, lado: 1, da: 0.52, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.85, -1.05, -0.45, 0, -0.07, -0.24] }, tp: { alza: [1.85, 1.75, -0.6, 0.65, -0.1], pega: [1.05, 0.15, 0.85, -0.8, -0.3] }, cp: { alza: [0.75, -0.1, 0.07], pega: [-0.72, 0.17, 0.11] } },
       punta:   { dano: 1.25, lado: 0, da: 0.95, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] }, cp: { alza: [-0.4, -0.09, 0.05], pega: [0.3, 0.22, 0.08] } },
       remate:  { dano: 1.6, lado: 0, da: 0.72, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-1.12, 0.5, 0.1, -0.1, 0.06, -0.2] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
     },
@@ -1339,6 +1340,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       pisada: [0.1, 0.022, -0.8], // avanzando apuntando, en cada pisada: rad que cede el tronco · m que baja el arma · parte del vaivén de la cadera que los hombros llevan al revés
       mira: [0.5, 0.26, 0.45], // rad: cuánto baja y ladea la cara hacia la mira de un arma larga · parte de eso que baja, sin ladear, con la pistola
       // la cadera y las piernas siguen al arma: resorte [rapidez, cuánto se pasa: menos es más] · con el arma abajo, qué parte queda de lado, baja e inclina · m que el peso va adelante en la mira · m que descansa en la pierna derecha con el arma abajo · qué parte de la separación de los pies queda
+      remata: { dura: 0.26, brazo: [-0.12, -0.5, 0.6], tronco: [0.3, 0.05, 0.1], libre: [-0.25, 0.15, -0.4], cadera: 0.95, pasa: 0.1, cruzado: 0.25, antes: 0.12 }, // cadera: cuánto siguen la cadera y las rodillas (como con un arma pesada) · pasa: m que se va el peso a la pierna derecha · antes: cuánto antes empieza a volver, para no quedar congelado · cruzado: cuánto en el que va hacia el otro lado, que ya se dobla solo · golpe de lado con una mano, después de pasar: hasta cuándo sigue · rad del brazo (abre, baja, dobla el codo), del tronco (gira, ladea, se dobla) y de la mano libre
       arrastra: { dura: 0.36, tarda: 0.03, carga: 0.7, cadera: [0.35, 0.3, 0.55], brazo: [0.05, -0.22], cruza: 0.35, muneca: [-0.45, -0.6], tronco: 0.16, brazoTarda: 0.1 }, // un arma pesada se lleva el cuerpo después de pegar: parte del golpe que dura · cuánto más tarde se para la cadera · cuánto más carga atrás · cuánto más gira, avanza y baja · rad que sigue cayendo el brazo en un golpe de lado y en el de arriba · rad que un golpe de lado sigue girando, para pasar junto a la pierna · muneca: rad que la quiebra el arma al caer, de lado y de arriba · rad que se dobla el tronco · cuánto más tarde vuelve el brazo
       libre: [-0.55, 1.3, -0.5], // la mano izquierda al pegar con un arma de una mano: rad del hombro adelante, del codo y hacia afuera
       pivota: { lleno: 0.16, gira: 0.35, talon: 0.22 }, // el pie de atrás empuja el golpe: con cuántos m de cadera adelante es completo · rad que gira sobre la punta · rad que levanta el talón
@@ -1439,6 +1441,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     lento: { balon: 8 }, // qué tan rápido sigue el cuerpo al golpe en los muy pesados (menos es más lento; los que no están, al tiro)
     cara: { boca: 0.72, tope: 0.8, dedos: 0.6, abre: 0.16, cierra: 0.5, tirita: 75, enAtaque: 0.35 }, // la cara de las chicas al recibir: rad que se abre la boca y lo más que llega (con más se le rompe la mejilla) · rad que se le estiran los dedos · s abierta y s en cerrarse · rapidez con que tirita · parte que queda si ataca
     alcanzaFierro: 5, // m: más lejos que esto un fierro no hiere a un jefe
+    // lo que queda clavado en el cuerpo. sale: m que asoman · chueco: cuánto se tuerce al entrar · grosor y largo: agrandado, para que se vea a diez metros · quiebra: largo del virote que no se recupera · tirita: rad · sujeta: s antes de soltarse de una viva
+    clavado: { ballesta: { sale: 0.36, grosor: 1.8, largo: 1.35, quiebra: 0.75, tirita: 0.16, chueco: 0.3 }, clavadora: { sale: 0.065, grosor: 0.95, largo: 2.1, tirita: 0.1, chueco: 0.5 }, porCuerpo: 18, total: 90, sujeta: 8 },
     alLado: 3, // cuánto pesa que un pedazo quede al costado de la punta del fierro: más alto, la herida cae más justo donde pega, aunque ese pedazo esté más atrás
     panzon: { balon: { atras: 0.3, vuelve: 0.35, lado: 1.35, hunde: 1.1, gas: 0.6 } }, // el que es pura panza: parte que se echa para atrás y parte del vaivén hacia adelante, cuánto más se va de lado, con cuánta fuerza se le hunde la panza y rebota, y s que bota gas si le dan en la válvula
     plantada: 0.2, // cuánto se inclina desde el suelo una criatura grande (La Hora Punta): poco, para que la base no se le levante

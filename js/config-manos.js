@@ -7,7 +7,7 @@ CONFIG.manos={
   agI:[0.161,0.612,-0.012],  // y la barra que toma la izquierda (en espejo)
   cerca:0.6,                 // tamaño (m) con que se decide pasar a la mano liviana: más grande, aguanta detallada desde más lejos
   de:{
-    eladio:["piel","#a88063"],norma:["piel","#b0846a"],sonia:["piel","#966448"],moises:["piel","#8f6243"],herminia:["piel","#94694d"],cristian:["tecnico","#3a3d3f"],renata:["piel","#a87a5c"],isidora:["piel","#a87a5c"],amaro:["piel","#8f6243"],julieta:["piel","#b88d70"],
+    eladio:["piel","#a88063"],norma:["piel","#b0846a"],sonia:["piel","#c98a67"],moises:["piel","#b98056"],herminia:["piel","#94694d"],cristian:["tecnico","#3a3d3f"],renata:["piel","#a87a5c"],isidora:["piel","#a87a5c"],amaro:["piel","#8f6243"],julieta:["piel","#b88d70"],
     veterinario:["cuero","#6b4a30"],atleta:["tecnico","#3a3f45"],ingeniero:["obra","#8a6540"],medica:["nitrilo","#8fb7d6"],grafitera:["pintor","#3c4046"],cantante:["fino","#2c2e33"],
     vecina:["fino","#4a4642"],trabajador:["obra","#8a6a45"],
     catalina:["piel","#704d37"],nacho:["obra","#8a6a45"],rosa:["piel","#c49272"],elba:["obra","#8c7a56"],washington:["piel","#be9877"],herido:["piel","#b58a6b"],

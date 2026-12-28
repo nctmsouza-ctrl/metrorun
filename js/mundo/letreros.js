@@ -83,7 +83,8 @@ function letrasPone(sem,w,h,col,col2,L,P){
   // si no cabe, se angosta un poco y después se achica
   const fx=Math.max(0.8,Math.min(1,w/(S*h))),H=Math.min(f==="lobster"?h*1.25:h,w/(S*fx)),sx=H*fx*anc,y0=(h-H)/2;let x=(w-S*H*fx)/2;
   for(let i=0;i<n;i++){const q=F[i],suerte=az(),A=q.a*sx,X=x,cc=col2&&i>=n*0.38?col2:col;x+=A+sep*H*fx;if(n>3&&suerte<0.075&&!sana)continue;
-    const gi=suerte>0.9&&alto&&!sana?(az()-0.5)*0.55:0,co=Math.cos(gi),si=Math.sin(gi),z=alto?alto*Math.min(1,0.5+H*0.6):0.034,M=(p,d)=>{const u=p.x*sx,v=p.y*H;return P(X+u*co-(v-H)*si+(v-H/2)*inc,y0+H+u*si+(v-H)*co,d);},B=cmul(cc,0.6);
+    const suelta=suerte>0.9&&alto&&!sana,gi=suelta?(az()-0.5)*0.26:0,co=Math.cos(gi),si=Math.sin(gi),cx=A/2,cae=suelta?H*0.13:0, // la que se soltó cuelga un poco más abajo, girada sobre su clavo de arriba, sin meterse en la vecina
+     z=alto?alto*Math.min(1,0.5+H*0.6):0.034,M=(p,d)=>{const u=p.x*sx,v=p.y*H;return P(X+cx+(u-cx)*co-(v-H)*si+(v-H/2)*inc,y0+H-cae+(u-cx)*si+(v-H)*co,d);},B=cmul(cc,0.6);
     for(const [a,b,c,d] of q.Q)lq("lac",M(q.P[a],z),M(q.P[b],z),M(q.P[c],z),M(q.P[d],z),cc);
     if(alto)for(const K of q.K)for(let e=0;e<K.length;e++){const a=K[e],b=K[(e+1)%K.length];lq("lac",M(a,0.02),M(b,0.02),M(b,z),M(a,z),B);}}
   return pal;
