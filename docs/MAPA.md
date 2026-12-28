@@ -1721,9 +1721,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 41 KB, 353 líneas
+## js/juego/golpes-vista.js — 41 KB, 355 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `perdigona:67` `da:75` `mana:110` `jefeHiere:114` `dobla:117` `latigo:136` `frente:141` `acusa:151` `secuela:156` `miembro:165` `duele:170` `encoge:175` `tres:185` `pose:196` `cara:206` `rebota:215` `renguea:217` `jefeDobla:225` `cede:242` `repone:251` `cediendo:252` `empuja:258` `flaquea:263` `vence:265` `endereza:270` `corteDe:274` `vivo:275` `suelta:281` `arranca:296` `mocho:302` `trozoHuesos:303` `muere:309` `mochoCaido:316` `pedazos:323` `trozoPaso:331` `upd:339`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:111` `jefeHiere:115` `dobla:118` `latigo:138` `frente:143` `acusa:153` `secuela:158` `miembro:167` `duele:172` `encoge:177` `tres:187` `pose:198` `cara:208` `rebota:217` `renguea:219` `jefeDobla:227` `cede:244` `repone:253` `cediendo:254` `empuja:260` `flaquea:265` `vence:267` `endereza:272` `corteDe:276` `vivo:277` `suelta:283` `arranca:298` `mocho:304` `trozoHuesos:305` `muere:311` `mochoCaido:318` `pedazos:325` `trozoPaso:333` `upd:341`
 
 ## js/juego/golpes-motor.js — 6 KB, 61 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
@@ -1789,9 +1789,9 @@ _un punto del lomo (m, con la criatura quieta y mirando a -z) llevado al mundo p
 _cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
 `PES_PESO:6` `pesMiraA:16` `pesPeso:18`
 
-## js/juego/pesadillas-poses.js — 31 KB, 261 líneas
+## js/juego/pesadillas-poses.js — 31 KB, 265 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_
-`PESP:7` `PES_BOCA:25` `PES_POSE:26` `PES_CARGA:163` `pesTensa:164` `pesNuevo:174` `pesAnima:178` `pesPosaSube:224` `pesDesdeRaiz:229` `P_ABRE:231` `pesPie:232` `pesFormas:253`
+`PESP:7` `PES_BOCA:25` `PES_POSE:26` `PES_CARGA:163` `pesTensa:164` `pesNuevo:174` `MITAD_X:179` `pesMitad:180` `pesAnima:181` `pesPosaSube:227` `pesDesdeRaiz:232` `P_ABRE:234` `pesPie:235` `pesFormas:257`
 
 ## js/juego/pesadillas-polillas.js — 13 KB, 96 líneas
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
