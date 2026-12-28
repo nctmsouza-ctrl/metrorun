@@ -47,8 +47,8 @@ CONFIG.volver={
   },
   trae:5.5, // s que se ve lo que se tomó del baúl o de la mochila perdida (salToma)
   cierre:{ dura:26, dato:6, marcas:3, cerca:5, casi:0.25, cuenta:1.1 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva · con qué parte del nivel por delante se dice que falta poco · s en que la XP sube hasta su número
-  // lo primero al volver: cómo está la gente (genteDice, salida.js). pocos: con menos días de comida que estos se avisa · semana: días que se muestran en la cuenta de la comida · ella: para decir «decaída» · lo demás, qué hacer según lo que falta
-  gente:{ pocos:2, semana:7, horas:72, ella:["norma","sonia","isidora","renata","julieta","herminia"],
+  // lo primero al volver: cómo está la gente (genteDice, salida.js). pocos: con menos días de comida que estos se avisa · reserva: con menos que estos el dato todavía trae algo de comida · semana: días que se muestran en la cuenta de la comida · ella: para decir «decaída» · lo demás, qué hacer según lo que falta
+  gente:{ pocos:2, reserva:4, semana:7, horas:72, ella:["norma","sonia","isidora","renata","julieta","herminia"],
     muere:"Está en su cama, con una vela. Puedes ir a despedirte", mejor:"Lo que haces allá arriba se nota acá",
     hambre:"Falta comida: busca conservas", sed:"Falta agua: la cañería sigue rota", aire:"Falta aire: hay que arreglar el ventilador", pulmones:"Son los pulmones: necesita una médica",
     cuidan:"En tratamiento con Catalina", sana:"Se recupera, si no vuelve a faltar nada" },
@@ -63,10 +63,11 @@ CONFIG.volver={
     hoja:{sitio:[61.93,-5.12,-78.36],giro:-1.5708,ancho:1.24,farol:[61.35,-6.84,-78.95]}, // el cartón del dato, pegado en la compuerta, y su farol
     caja:{mide:[0.4,0.17,0.28],cosas:5,iguales:2,mira:[1.1,1.9],muestra:[1.9,4.3],alza:[0.11,0.03,-0.42],lejos:7},
     animo:{cara:0.75,cabeza:0.2,espalda:0.12,mira:0.42,entra:1.6,luz:[0.2,2],
-      espera:{sitio:[59.3,-75.1],mira:[60,-77.2],dura:22,sonrie:1,mano:[0.6,4.2,7,1.31],oye:6,gesto:{trajo:"recibe",comida:"guata",aire:"pecho",mejor:"pecho"},come:{sale:15,va:5,van:2,dura:75}}}, // oye: a cuántos m se le oye · come: si traes conservas, a los cuántos s se va al comedor, a los cuántos parten otros, cuántos son y s que dura · gesto: qué hace con las manos al hablar, según el caso · espera, el vecino que sale a recibirte: dónde se para y hacia dónde [x, z] · s que se queda · cuánto sonríe · mano en alto: a los cuántos s, cuántos s, rad/s y altura (1 es su estatura en m entre 1,7)
+      espera:{sitio:[59.3,-75.1],mira:[60,-77.2],dura:22,sonrie:1,mano:[0.6,4.2,7,1.31],oye:6,gesto:{trajo:"recibe",comida:"guata",aire:"pecho",mejor:"pecho"},come:{sale:15,va:5,van:2,dura:75,oye:5.5}}}, // oye: a cuántos m se le oye · come: si traes conservas, a los cuántos s se va al comedor, a los cuántos parten otros, cuántos son, s que dura y a cuántos m te habla uno de ellos · gesto: qué hace con las manos al hablar, según el caso · espera, el vecino que sale a recibirte: dónde se para y hacia dónde [x, z] · s que se queda · cuánto sonríe · mano en alto: a los cuántos s, cuántos s, rad/s y altura (1 es su estatura en m entre 1,7)
     // con alguien grave o muerto: cuánta pena en la cara (0 a 1) · rad que bajan la cabeza y la espalda, y lo que más baja la cabeza al lado de la cama · qué tan rápido entra (1/s) · cuánta luz tibia queda en la entrada si alguien murió y si alguien se mejoró
     lleva:{espera:7.5,queda:45,lejos:6.5,aguanta:12,afuera:2.5,luz:[0.62,-0.5,0.42]}, // si alguien murió o está grave no trae el cajón: habla, y te lleva hasta su cama. afuera: si murió, a cuántos m de la cama se queda, a un lado de la entrada: adentro están los que lo querían · luz: el farol que le dejan a quien está grave, m del centro al costado y a lo largo, y fuerza de su resplandor. s que espera en la compuerta y al lado de la cama · a cuántos m se para a esperarte, y cuántos s en total
     mesa:{camino:[[58,-77],[55.1,-78],[55.1,-82.15]],sitios:[[51.5,-81.5],[50.8,-81.5]],antes:-82.15,mira:Math.PI,queda:28,caja:[51.5,-6.02,-81.04],baja:[0.35,1.15],
+      latas:{lejos:7,medio:[51.5,-80.55],sep:[0.15,-0.19],otra:[0.1,0,0.035],talla:1.2,color:[0xc23a28,0x3f8a50,0xd99a28,0x3566a8]}, // conservas abiertas (updLatas): m desde los que se ponen aunque mires · [x, z] del centro de la mesa · m desde cada tazón, hacia el centro y al lado · otra: dónde queda la que sigue cerrada
       taza:{sitios:[[51.18,-6.024,-81.08],[50.52,-6.024,-81.08]],boca:[0,-0.005,-0.125],desde:[4.6,1.4],cada:9,va:[0.6,0.85,1.5,0.85],vuelca:0.85}}, // después de saludarte pasan por el comedor (metro-zonas.js): por dónde, detrás de qué lugar de la mesa se para cada uno, de cara a la entrada, z desde donde se arriman y s que se quedan · dónde queda el cajón, y desde qué s y en cuántos lo baja · taza (recibe-mesa.js): la de cada uno, dónde queda la boca respecto de la cabeza, a los cuántos s toma el primer sorbo y cada cuántos · s en estirar la mano, subirla, beber y bajarla · rad que la inclina, // el cajón con lo mejor que trajiste, en manos del que habla (recibe-caja.js): m · cuántas cosas y cuántas de cada una · entre qué s la mira, y después la levanta para que la veas: m arriba, m hacia el cuerpo y rad que la inclina · a cuántos m de ti la guarda
     racha:3,                    // desde cuántas salidas seguidas las cuenta en voz alta
     // camino: [x, z] desde la compuerta hasta su puesto. %: lo mejor que traes, o cuántas salidas van
@@ -106,10 +107,11 @@ CONFIG.volver={
     lejos:[60,130], suma:20, tope:330, junto:60, // m desde PM-01: el primero sale entre estos dos, cada uno suma y hasta el tope · m entre uno y el que sigue
     desde:2, sale:34,           // con esta racha trae además lo de "mas" · a cuántos m salen las que lo cuidan (cuida)
     comunidad:40,               // m más allá de cada comunidad donde no sale ninguno
-    // si a la gente de PM-01 le falta algo (datoPide), el dato lo trae además de lo suyo y eso es lo que se nombra. n: cuánto · t: nombre · para: qué cambia · dice: Rubén
+    // si a la gente de PM-01 le falta algo (datoPide), el dato lo trae además de lo suyo y eso es lo que se nombra. n: cuánto · cosa: qué, si no es la clave · t: nombre · para: qué cambia · dice: Rubén
     gente:{
       conservas:{n:2,t:"Conservas",para:"Dos días más de comida para todos",dice:"Queda poca comida acá abajo. Donde les marqué, alguien guardó conservas y no volvió por ellas. Tráiganlas."},
-      scrap:{n:8,t:"Chatarra",para:"Alcanza para arreglar el ventilador",dice:"El ventilador no aguanta mucho más, y ese es el aire de todos. Donde les marqué hay fierros que sirven. Tráiganlos."}
+      scrap:{n:8,t:"Chatarra",para:"Alcanza para arreglar el ventilador",dice:"El ventilador no aguanta mucho más, y ese es el aire de todos. Donde les marqué hay fierros que sirven. Tráiganlos."},
+      reserva:{cosa:"conservas",n:1,t:"Conservas",para:"Un día más de comida para todos",dice:"Hoy se come. Para la semana no alcanza. Donde les marqué quedó una caja de conservas, y al lado algo para ustedes."}
     },
     // van en este orden y vuelven a empezar, siempre en otro lugar. lugar: clase (CONFIG.botin.lugares)
     // la primera cosa de "da" es el premio que se nombra al volver

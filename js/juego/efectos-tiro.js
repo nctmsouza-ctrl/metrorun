@@ -3,7 +3,7 @@
    (nunca simRnd) para no alterar la simulación compartida en red. */
 "use strict";
 const FXT = (function () {
-  if (SIN_DIBUJO) return { tiro() {}, chispa() {}, humo() {}, upd() {}, alumbra() {}, relampago() {} };
+  if (SIN_DIBUJO) return { tiro() {}, chispa() {}, humo() {}, upd() {}, alumbra() {}, relampago() {}, boca() {} };
   // llamarada: dos planos cruzados a lo largo del cañón
   const gl = new THREE.PlaneGeometry(0.34, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.42), gl2 = gl.clone().rotateZ(Math.PI / 2);
   const mLl = new THREE.MeshBasicMaterial({ map: TX_LLAMA, color: 0xff9a48, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
@@ -37,10 +37,24 @@ const FXT = (function () {
     llama.position.set(bx, by, bz); llama.lookAt(bx + d[0], by + d[1], bz + d[2]); llama.rotateZ(Math.random() * 3.1416);
     llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), 1.5 * f.largo * (a.sordo ? 0.3 : 1) * (0.8 + Math.random() * 0.4)); for (const m of lados) m.visible = !!f.lados; mLl.opacity = brillo = (f.brillo || 1) * 0.62 * lerp(1, q.brillo, A); llama.visible = true; llamaT = llamaD = f.dura; fuerzaL = k * lerp(1, q.luz, A); luzP.set(bx + d[0] * q.lejos, by + d[1] * q.lejos, bz + d[2] * q.lejos); // un poco adelante del cañón: pegada a la boca quemaba de blanco la mira del arma
     pDirty = true;
-    humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k, mio ? f.humo : 1); if (f.humo > 0.5) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8, mio ? f.humo : 1);
+    propio = mio && (FP || AR.mira) ? { f, d: [...d], k, vuelta: Math.random() * 3.1416, nube: true, hebra: a.sordo ? 0 : f.hebra || 0, sig: 0.05 } : null;
+    if (!propio) humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k, mio ? f.humo : 1); if (!propio && f.humo > 0.5) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8, mio ? f.humo : 1);
     if (!c[0]) return;
     const tarda = VAINA_TARDA[id]; if (tarda) { if (mio) espera = { a, id, t: tarda() }; return; } // bombeo y cerrojo: sale cuando se abre el arma
     vaina(c, bx, by, bz, d, id);
+  }
+  // el arma propia salta con el tiro en ese mismo cuadro: el fogonazo y el humo van con la boca y no donde estaba antes (la llama quedaba colgando bajo el cañón).
+  // La llama ponArma en camara.js, con el arma ya en su sitio · g: el arma · L: m hasta la boca
+  let propio = null; const _bo = new THREE.Vector3(), _ad = new THREE.Vector3();
+  function boca(g, L, dt) {
+    const p = propio; if (!p || !g.visible) return;
+    g.localToWorld(_bo.set(0, 0.055, -L)); g.localToWorld(_ad.set(0, 0.055, -L - 1)).sub(_bo).normalize();
+    if (llamaT > 0) { llama.position.copy(_bo); llama.lookAt(_bo.x + _ad.x, _bo.y + _ad.y, _bo.z + _ad.z); llama.rotateZ(p.vuelta); fogon.position.copy(_bo).addScaledVector(_ad, p.f.tam * 0.2); }
+    const H = CONFIG.fogonazo.propio, ve = lerp(1, CONFIG.fogonazo.apuntando.humo, AR.ap), d = [_ad.x, _ad.y, _ad.z];
+    if (p.nube) for (const e of ESTELAS) if (e.fin && e.t > 0) { const x = e.fin[0] - _bo.x, y = e.fin[1] - _bo.y, z = e.fin[2] - _bo.z, l = Math.hypot(x, y, z) || 1; estela(_bo.x, _bo.y, _bo.z, [x / l, y / l, z / l], l, e); }
+    if (p.nube) { p.nube = false; for (let i = 0; i < (p.f.humo > 0.5 ? 2 : 1); i++) humo(_bo.x + d[0] * (0.2 + i * 0.35), _bo.y + d[1] * (0.2 + i * 0.35), _bo.z + d[2] * (0.2 + i * 0.35), d, p.k * (1 - 0.2 * i), p.f.humo * H.nube * ve); }
+    if ((p.hebra -= dt) > 0) { if ((p.sig -= dt) <= 0) { p.sig = H.cada; humo(_bo.x, _bo.y + 0.01, _bo.z, [d[0] * 0.15, 0, d[2] * 0.15], H.grosor, H.hebra * ve); } } // el hilo que sigue saliendo del cañón caliente
+    else if (llamaT <= 0) propio = null;
   }
   let espera = null; const _vd = new THREE.Vector3();
   function vaina(c, bx, by, bz, d, id) {
@@ -97,5 +111,5 @@ const FXT = (function () {
     }
     vM.instanceMatrix.needsUpdate = true;
   }
-  return { tiro, chispa, humo, upd, alumbra, relampago };
+  return { tiro, chispa, humo, upd, alumbra, relampago, boca };
 })();
