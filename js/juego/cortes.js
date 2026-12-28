@@ -115,9 +115,11 @@ function gorroVuelta(X,T,mas,n0,fin,O,z,es,U,[alto,sale,sube]){
   for(let d=0;d<NB;d++)if(B[d][0]>8||!B[d][1])for(let e=1;e<NB;e++){const b=B[(d+e)%NB];if(b[0]<8&&b[1]){B[d]=[...b];break;}}
   // el canto venía ondulado y con dos bultos en las sienes: la vuelta va pareja
   let H=B;for(let v=0;v<14;v++)H=H.map((b,d)=>b.map((x,k)=>(H[(d+NB-1)%NB][k]+2*x+H[(d+1)%NB][k])/4));
+  {let y=H.map(b=>b[0]);for(let v=0;v<110;v++)y=y.map((x,d)=>(y[(d+NB-1)%NB]+2*x+y[(d+1)%NB])/4);H=H.map((b,d)=>[y[d],...b.slice(1)]);} // el canto, más parejo que el ancho: sobre la sien se hundía en una ola
   const en=a=>{const f=a/6.2832*NB-0.5,k=Math.floor(f),u=H[(k+NB)%NB],w=H[(k+1)%NB];return u.map((x,i)=>lerp(x,w[i],f-k));};
+  {const ya=new Set();for(const t of T)if(es.get(t[4]??t[0])===2)for(let k=0;k<3;k++)ya.add(fin(t[k]));for(const j of ya){const p=X[j],y=en((Math.atan2(p[0]-o[0],p[2]-o[2])+6.2832)%6.2832)[0]+sube+0.003;if(p[1]<y)p[1]=y;}} // lo que el gorro bajaba de más queda dentro de la vuelta
   const perf=[[-0.004,0.10,0],[0,-0.03,0.4],[0.75,-0.035,0.8],[1,0.04,1],[1.05,0.5,1],[1,0.95,1],[0.6,1.04,0.7],[-4.5,1.03,0]]; // cuánto sale, a qué altura y cuánto se marca la canaleta: cuatro puntos por canaleta, con dos la luz de frente no veía la pendiente
-  const V=Array.from({length:NG},(_,d)=>{const a=(d+0.5)/NG*6.2832,E=en(a),y=E[0]+sube;return perf.map(([s,h,c],k)=>{const f=clamp(h,0,1)*(NF-1),i=Math.min(NF-2,Math.floor(f)),e=lerp(E[1+i],E[2+i],f-i)+s*sale+[0,0.0011,0,-0.0014][d%4]*c;X.push([o[0]+Math.sin(a)*e,y+h*alto,o[2]+Math.cos(a)*e]);mas.push({a:ve,b:ve,c:3,q:X.length-1,uv:[U.getX(ve)+(d%16)*5e-5,U.getY(ve)+k*2e-4]});return n0+mas.length-1;});});
+  const V=Array.from({length:NG},(_,d)=>{const a=(d+0.5)/NG*6.2832,E=en(a),y=E[0]+sube;return perf.map(([s,h,c],k)=>{const f=clamp(h,0,1)*(NF-1),i=Math.min(NF-2,Math.floor(f)),e=lerp(E[1+i],E[2+i],f-i)+s*sale+[0.0004,0.0014,0.0004,-0.0034][d%4]*c;X.push([o[0]+Math.sin(a)*e,y+h*alto,o[2]+Math.cos(a)*e]);mas.push({a:ve,b:ve,c:3,q:X.length-1,uv:[U.getX(ve)+(d%16)*5e-5,U.getY(ve)+k*2e-4]});return n0+mas.length-1;});});
   for(let d=0;d<NG;d++)for(let k=1;k<perf.length;k++){const a=V[d],b=V[(d+1)%NG];T.push([a[k-1],b[k-1],b[k],z,ve],[a[k-1],b[k],a[k],z,ve]);}
 }
 /* cascos de bombero: la tela de la nuca y el elástico de las antiparras eran más anchos que el ala a los lados y salían a través de ella. Lo que está a la altura del casco se mete por dentro */
@@ -556,5 +558,7 @@ function cortePone(g,id,Q,cascos){
   if(cascos.size){const J=g.index.array,e=g.userData.extras,nue=[];let cr=e.cristal;for(let t=0;t<J.length;t+=3){if(cascos.has(J[t])){if(cr!=null&&t<e.cristal)cr-=3;}else nue.push(J[t],J[t+1],J[t+2]);}if(cr!=null)g.userData.extras={...e,cristal:cr};g.setIndex(new THREE.BufferAttribute(new J.constructor(nue),1));}
   // con el pelo tomado atrás el casco es delgado y se asomaba el cráneo al lado de la cola: ahí se mete un poco
   if(/^ponytail/.test(q[0]))for(let i=u.desde,Y=g.attributes.cvCara;i<u.desde+D.nv;i++){if(D.tipo[i-u.desde])continue;const z=A[i*3+2],w=suave((z-0.03)/0.03)*suave((Y.getY(i)-1.432)/0.022);if(w>0){A[i*3]*=1-0.05*w;A[i*3+2]=z-0.0055*w;}}
+  // bajo un gorro el pelo queda apretado contra el cráneo y la piel lo atravesaba en triángulos sobre la oreja: ahí la piel se mete un poco
+  if(u.gorro?.gor.length)for(let i=u.desde,Y=g.attributes.cvCara;i<u.desde+D.nv;i++){if(D.tipo[i-u.desde])continue;const w=_ctxS(1.482,1.496,Y.getY(i))*_ctxS(0.03,0.005,Y.getZ(i));if(w<=0)continue;const x=A[i*3]-O.x,y=A[i*3+1]-O.y,z=A[i*3+2]-O.z,f=1-0.010*w/(Math.hypot(x,y,z)||1);A[i*3]=O.x+x*f;A[i*3+1]=O.y+y*f;A[i*3+2]=O.z+z*f;}
   return true;
 }

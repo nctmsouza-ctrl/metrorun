@@ -142,6 +142,10 @@ function introJefe(e,p,dt){
     if(cor){const h=Math.atan2(vz,vx),g=Math.atan2(Math.sin(mira-h),Math.cos(mira-h)),m=lerp(Math.PI,a.acc==="anda"?0.2:0.9,cor);mira=h+clamp(g,-m,m);}
   }
   if(!lejos&&!e.vu&&!(e.yo>3))[x,z]=introAparta(e,p,x,z,e.air||0,dt);
+  if(p.fase===INT_F.huida&&!lejos&&!e.vu&&!(e.yo>3)){ // la boca de una escalera del metro es un hoyo: al cortar la esquina se caían dentro y salían de un brinco atravesando el vidrio. Ahora le dan la vuelta por el borde
+    const y0=groundYAt(e.x,e.z,1),cae=(X,Z)=>groundYAt(X,Z,1)<y0-1.5;
+    if(cae(x,z)){if(!cae(e.x,z))x=e.x;else if(!cae(x,e.z))z=e.z;else{x=e.x;z=e.z;}}
+  }
   v=Math.hypot(x-e.x,z-e.z)/Math.max(dt,1e-3);a.v=Math.min(v,12);e.x=x;e.z=z;if(cierreEcha(e)){x=e.x;z=e.z;} if(mira!==undefined)ariEncara(e,mira,4,dt);
   if(lejos||p.fase!==INT_F.huida)e.vu=null;
   let y=groundYAt(x,z,1);if(J.techo&&p.fase===INT_F.huida&&!lejos&&(e.vu||e.yo-y>1))y=e.yo;

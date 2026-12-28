@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 199 KB, 1698 líneas
+## js/config.js — 200 KB, 1700 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1027,13 +1027,13 @@ _fase por segundo. K.sigK elige la medida de cada paso_
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
 `CAI_:8` `caidoCuerpo:11` `reaVa:28` `poseCaido:50`
 
-## js/juego/personajes-ragdoll.js — 17 KB, 167 líneas
+## js/juego/personajes-ragdoll.js — 17 KB, 169 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
-`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragVive:33` `ragCabeza:44` `ragChoca:49` `ragUne:57` `ragPaso:58` `ragMarco:75` `ragHuesos:77` `ragCuerpo:97` `ragVuelve:115` `ragGira:121` `RAG_TRONCO:127` `ragRueda:128` `ragBrazos:144` `ragPosa:149` `ragArma:157` `ragArmaDe:163`
+`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `RAG_PUNTA:16` `ragLimpia:19` `ragEmpieza:20` `ragVive:33` `ragCabeza:44` `ragChoca:49` `ragUne:57` `ragPaso:58` `ragMarco:75` `ragHuesos:77` `ragCuerpo:97` `ragVuelve:116` `ragGira:122` `RAG_TRONCO:128` `ragRueda:129` `ragBrazos:146` `ragPosa:151` `ragArma:159` `ragArmaDe:165`
 
-## js/juego/personajes-tirado.js — 9 KB, 101 líneas
+## js/juego/personajes-tirado.js — 9 KB, 103 líneas
 _cada tanto deja de empujar, le busca el pulso en el cuello y acerca la cara a ver si respira: 0 empuja, 1 escu_
-`TIR_:9` `tirMiembro:23` `tirAlcanza:31` `tirFloja:38` `tirArrastre:47` `tirPie:70` `tirEspalda:72` `tirReanima:80` `tirMiembros:87` `tirFrena:97`
+`TIR_:9` `tirMiembro:23` `tirAlcanza:31` `tirFloja:38` `tirArrastre:47` `tirPie:70` `tirEspalda:72` `tirReanima:82` `tirMiembros:89` `tirFrena:99`
 
 ## js/juego/enemigos-motor.js — 1 KB, 24 líneas
 `Z_MEDIDA:5` `zAnimate:9` `zCorpse:18` `updCorpses:23`
@@ -1216,7 +1216,7 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
-## js/juego/personajes-escala.js — 31 KB, 294 líneas
+## js/juego/personajes-escala.js — 31 KB, 295 líneas
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
 `escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:193` `alzaPiernas:200` `alzaFrena:205` `alzaArma:210` `alzaToma:218` `alzaRecoge:228` `recogePone:244` `alzaSaca:251` `alzaCarga:253` `alzaRodilla:259` `alzaPaso:266` `alzaPone:275`
 
@@ -1308,9 +1308,9 @@ _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, g
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
 `SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:57` `sudCabe:59` `sudLugar:61` `sudarioLlega:67` `sudarioNace:70` `sudarioModelo:76` `sudarioPrepara:77` `sudPoner:81` `SUD_CARA:86` `SUD_PUNTOS:87` `sudFrente:89` `sudarioApunta:90` `sudarioParte:103` `sudarioGolpe:111` `sudAislado:149` `sudElige:152` `sudEmpieza:162` `sudCoro:170` `sudAgarra:171` `sudLleva:178` `sudSuelta:182` `sudReaparece:191` `sudarioPiensa:196` `sudarioVer:257` `sudarioRecibe:267`
 
-## js/juego/jefe-tendido.js — 37 KB, 477 líneas
+## js/juego/jefe-tendido.js — 38 KB, 479 líneas
 _el poniente es de casas bajas sin azotea: ronda los edificios al norte de la plaza y de la torre médica_
-`JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:21` `TEN:43` `TEN_ACC:44` `TEN_SOLO:45` `TEN_CUERPO:48` `TEN_PEGADO:49` `TEN_T:52` `tenTechos:53` `TEN_N:71` `tenLado:74` `tenLadoLibre:76` `tenEnMuro:82` `tenCuerpo:87` `tenBase:94` `tendidoNoche:102` `tendidoLlega:115` `tendidoNace:130` `tendidoModelo:135` `tendidoPrepara:136` `tenPoner:141` `tenTramo:143` `tenAvanzaTramo:144` `tenInclina:152` `TEN_PUNTOS:162` `tenArriba:165` `tendidoApunta:166` `tendidoParte:182` `tendidoGolpe:191` `tenRecarga:206` `tenDerriba:208` `tenCamino:244` `tenSaltoEntre:250` `tenRutaA:251` `tenTechoCerca:262` `tenTechoSalto:269` `tenGira:275` `tenInercia:282` `tenSigue:291` `tenVe:330` `tenElige:331` `tenEmpieza:347` `tenAgarra:354` `tenBoca:361` `tenLleva:364` `tenSuelta:368` `tenBlanco:374` `tenVeDesde:376` `tenDePared:378` `tendidoPiensa:382` `tendidoVer:456` `tendidoRecibe:466`
+`JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:21` `TEN:43` `TEN_ACC:44` `TEN_SOLO:45` `TEN_CUERPO:48` `TEN_PEGADO:49` `TEN_T:52` `tenTechos:53` `TEN_N:71` `tenLado:74` `tenLadoLibre:76` `tenEnMuro:82` `tenCuerpo:87` `tenBase:94` `tendidoNoche:102` `tendidoLlega:115` `tendidoNace:130` `tendidoModelo:135` `tendidoPrepara:136` `tenPoner:141` `tenTramo:143` `tenAvanzaTramo:144` `tenInclina:154` `TEN_PUNTOS:164` `tenArriba:167` `tendidoApunta:168` `tendidoParte:184` `tendidoGolpe:193` `tenRecarga:208` `tenDerriba:210` `tenCamino:246` `tenSaltoEntre:252` `tenRutaA:253` `tenTechoCerca:264` `tenTechoSalto:271` `tenGira:277` `tenInercia:284` `tenSigue:293` `tenVe:332` `tenElige:333` `tenEmpieza:349` `tenAgarra:356` `tenBoca:363` `tenLleva:366` `tenSuelta:370` `tenBlanco:376` `tenVeDesde:378` `tenDePared:380` `tendidoPiensa:384` `tendidoVer:458` `tendidoRecibe:468`
 
 ## js/juego/jefe-tendido-rayos.js — 15 KB, 177 líneas
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
@@ -1496,9 +1496,9 @@ _aca(j): la misma línea cuando quien la lee ya está en el lugar, para no manda
 _g: lo guardado. Una partida de antes, que ya pasó la intro, no vuelve a hacer la llegada_
 `INT_:12` `INT_RELOJ:18` `INT_DURA:19` `introAbre:24` `introLugar:26` `INT_LARGO:30` `introVa_m:32` `introEn:38` `INT_TRAMO:43` `introCaeEn:45` `introElias:50` `introCae:56` `introUsar:63` `introLimpia:71` `introTermina:72` `introCerco:74` `introLlegaPaso:84` `introPaso:99` `INT_COME:118` `introPiensa:120`
 
-## js/juego/intro-jefes.js — 19 KB, 230 líneas
+## js/juego/intro-jefes.js — 20 KB, 234 líneas
 _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
-`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTope:30` `introTecho:31` `INT_CARRIL:33` `introAl:35` `introCarril:36` `introArco:52` `introVuela:57` `introAzotea:59` `INT_GIRA:79` `introPuesto:80` `introAparta:89` `INT_GRITA:97` `INT_MATA:99` `introJefe:102` `INT_ATACA:162` `C_HOR:190` `INT_ZARPA:192` `introZarpa:193` `introDirige:202` `introGrupos:211`
+`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTope:30` `introTecho:31` `INT_CARRIL:33` `introAl:35` `introCarril:36` `introArco:52` `introVuela:57` `introAzotea:59` `INT_GIRA:79` `introPuesto:80` `introAparta:89` `INT_GRITA:97` `INT_MATA:99` `introJefe:102` `INT_ATACA:166` `C_HOR:194` `INT_ZARPA:196` `introZarpa:197` `introDirige:206` `introGrupos:215`
 
 ## js/juego/intro-lanza.js — 9 KB, 83 líneas
 _para que nada se trabe la primera vez: se preparan durante la cinemática, bajo el suelo_
@@ -1789,9 +1789,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 35 KB, 323 líneas
+## js/juego/pesadillas-vista.js — 36 KB, 328 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `PES_NOCHE:30` `pesNocheLuz:31` `pesTrae:35` `pesViste:55` `pesPrecarga:57` `pesMonta:58` `pesTinte:66` `pesFila:67` `pesHuesoEn:72` `pesPegados:76` `pesDibuja:83` `pesSombras:102` `pesApunta:128` `pesOye:139` `pesVoz:143` `pesVoces:150` `PES_SON:158` `pesSuena:168` `pesTic:173` `pesGas:177` `pesImpacto:182` `pesEstalla:188` `PES_EXT:195` `pesUniones:196` `pesTopes:208` `pesGrosor:218` `pesBase:228` `pesCae:234` `pesSeParte:262` `pesPasoCaido:265` `pesHuesosCaidos:287` `pesCaidos:307` `pesProbar:318`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `PES_NOCHE:30` `pesNocheLuz:31` `pesTrae:40` `pesViste:60` `pesPrecarga:62` `pesMonta:63` `pesTinte:71` `pesFila:72` `pesHuesoEn:77` `pesPegados:81` `pesDibuja:88` `pesSombras:107` `pesApunta:133` `pesOye:144` `pesVoz:148` `pesVoces:155` `PES_SON:163` `pesSuena:173` `pesTic:178` `pesGas:182` `pesImpacto:187` `pesEstalla:193` `PES_EXT:200` `pesUniones:201` `pesTopes:213` `pesGrosor:223` `pesBase:233` `pesCae:239` `pesSeParte:267` `pesPasoCaido:270` `pesHuesosCaidos:292` `pesCaidos:312` `pesProbar:323`
 
 ## js/juego/clavado-vista.js — 4 KB, 43 líneas
 _recién después de GOLPE.da, que deja en RES el hueso y el punto. id: el arma · v: hacia dónde volaba · mun: mu_

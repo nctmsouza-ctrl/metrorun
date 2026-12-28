@@ -76,11 +76,13 @@ function tirEspalda(K,w){
   if(w>0.6)for(const [A,l] of [[K.armL,-1],[K.armR,1]]){A.el.getWorldQuaternion(_tirQ[3]);const y=A.wr.getWorldPosition(_tirV[0]).y-K.caeY;const q=_tirP.copy(A.wr.quaternion);tirFloja(K,A,l,_tirQ[3],y);A.wr.quaternion.slerp(q,1-(w-0.6)/0.4);}
   MANOS.pide(K,0,"floja",w);
 }
-// las dos manos, una sobre otra, en el pecho de quien está tendido
+// 0 mientras lo está dando vuelta, 1 cuando ya puede empujarle el pecho
+const tirYa=K=>suave(((K.reT||0)-ACC_.reanima.vuelta.empuja)/0.3);
+// las dos manos, una sobre otra, en el pecho de quien está tendido. Primero lo da vuelta: una en el hombro y otra en la cadera, y tira hacia él
 function tirReanima(K,w){
   const {p,face}=K.rea||K.reaU||{};if(!p)return;K.reaU={p,face};
-  const a=K.player.rotation.y,e=TIR_.hunde*tirRitmo()*(K.reP??1),x0=p.x-Math.sin(face)*1.1,z0=p.z-Math.cos(face)*1.1;
-  for(const l of [-1,1]){const g=a+l*0.2,f=_tirV[1].set(-Math.sin(g),-0.12,-Math.cos(g)).normalize(),q=tirPlana(_tirQ[5],f,l),c=tirCuello(a,face,l)*(K.reP??1),x=x0-Math.sin(face)*c,z=z0-Math.cos(face)*c,y=K.caeY+TIR_.pecho-e+(l>0?0.03:0)-c*CONFIG.acciones.reanima.escucha.apoya;
+  const a=K.player.rotation.y,ya=tirYa(K),V_=ACC_.reanima.vuelta,e=TIR_.hunde*tirRitmo()*(K.reP??1)*ya,lado=tirLado(a,face),x0=p.x-Math.sin(face)*1.1,z0=p.z-Math.cos(face)*1.1;
+  for(const l of [-1,1]){const g=a+l*0.2,f=_tirV[1].set(-Math.sin(g),-0.12,-Math.cos(g)).normalize(),q=tirPlana(_tirQ[5],f,l),c=tirCuello(a,face,l)*(K.reP??1)*ya,o=c+(l===lado?1:-1)*V_.abre*(1-ya),r=V_.tira*(1-suave(((K.reT||0)-0.1)/V_.empuja))*(1-ya),x=x0-Math.sin(face)*o+f.x*r,z=z0-Math.cos(face)*o+f.z*r,y=K.caeY+TIR_.pecho-e+(l>0?0.03:0)-c*CONFIG.acciones.reanima.escucha.apoya;
     tirAlcanza(K,l,_tirV[2].set(x-f.x*0.08,y+0.045,z-f.z*0.08),q,[0.75,-0.5,0.3],w);MANOS.pide(K,l,l>0?"entre":"palma",w);}
 }
 // la llama poseArma cuando el cuerpo está en el suelo o arrodillado, ya con el tronco puesto
