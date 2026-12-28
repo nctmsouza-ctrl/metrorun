@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 209 KB, 1731 líneas
+## js/config.js — 209 KB, 1733 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1257,9 +1257,9 @@ _dónde quedan manos y pies desde el lugar del jugador, sin tocar las matrices. 
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
 `PRE_:6` `presoArma:17` `presoHacia:22` `presoBrazos:27` `presoToca:36` `presoAnda:52` `presoPose:79` `presoBrazo:101` `presoPone:106`
 
-## js/juego/efectos-tiro.js — 9 KB, 101 líneas
+## js/juego/efectos-tiro.js — 9 KB, 102 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
-`FXT:5` `humo:26` `CAL:30` `tiro:33` `vaina:45` `chispa:54` `toma:61` `alumbra:65` `relampago:72` `upd:76`
+`FXT:5` `humo:26` `CAL:30` `tiro:33` `vaina:46` `chispa:55` `toma:62` `alumbra:66` `relampago:73` `upd:77`
 
 ## js/juego/efectos-impacto.js — 3 KB, 47 líneas
 _borde picado y claro, hoyo oscuro_
