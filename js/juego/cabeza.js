@@ -166,7 +166,7 @@ CAB_V2=`
  #ifdef USE_SKINNING
  if(cvCara.w>2.5){float so=floor(bindMatrixInverse[2].w*.5+.01)/20.,ci=max(max(ojU.x,ojParpado(ojT,ojU.y)),.16*so);caCi=ci;caPl=ci*min(1.,length(cvPar)*400.);
   if(cvCara.w<5.5||cvCara.w>9.5){transformed+=cvPar*ci*1.04;vec3 c=position.x>0.?cabCd:cabCi,e=(transformed-c)/cabR;float l=length(e),q=min(1.,dot(cvPar,cvPar)*3e5);if(l<1.045&&ci>.02)transformed=mix(transformed,c+e/l*1.045*cabR,q);
-   vNormal=normalize(mix(vNormal,trM*normalize(e/cabR),caPl*smoothstep(.0006,.0025,length(cvPar))));transformedNormal=vNormal;} // el párpado abierto está doblado hacia adentro: cerrado, mira hacia afuera
+   vNormal=normalize(mix(vNormal,trM*normalize(e/cabR),ci*smoothstep(.0002,.0011,length(cvPar))));transformedNormal=vNormal;} // el párpado abierto está doblado hacia adentro: cerrado, mira hacia afuera
   // sonrisa leve (K.sonrie): las comisuras suben y se abren pegadas a los dientes, la mejilla se levanta y el párpado de abajo la sigue
   if(so>0.&&cvCara.w<4.5){vec3 p=cvCara.xyz;float a=abs(p.x),s=sign(p.x),f=smoothstep(.03,.055,p.z),k=(a-.026)/.0125,y=(p.y-caB.y)/.0125,m=exp(-k*k-y*y)*f,l=(a-.040)/.017,h=(p.y-1.443)/.015,g=exp(-l*l-h*h)*f,b=smoothstep(.0,.026,a)*exp(-y*y)*smoothstep(.060,.030,a)*f;
    transformed+=so*vec3(s*(.0042*m+.0016*b+.0010*g),.0052*m+.0026*g,.0026*m-.0030*g);
@@ -190,7 +190,7 @@ float cabL(vec2 u){return dot(textureLod(cabT,u,1.).rgb,vec3(.35,.5,.15));}
 vec2 cabG(vec2 u){vec2 e=1./cabS;float x=cabL(u+e*vec2(1.,.333))-cabL(u-e*vec2(1.,.333)),y=cabL(u+e*vec2(-.333,1.))-cabL(u-e*vec2(-.333,1.));return cabS*.45*vec2(x-.333*y,y+.333*x);}
 // piel de foto pasada al tono de la persona, con el relieve de sus propios poros y arrugas
 void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){
- vec3 t=cabTx/cabM;float l=dot(t,vec3(.35,.5,.15));t=mix(t,vec3(.92,.85,.84)*(.94+.12*caN(caP.xy*900.)),smoothstep(.15,.6,caPl)*smoothstep(1.02,.8,l));vec3 p=caP.xyz; // párpado cerrado: la foto trae ahí el ojo abierto
+ vec3 t=cabTx/cabM;float l=dot(t,vec3(.35,.5,.15));float pc=smoothstep(.1,.55,caPl);t=mix(t,min(t,vec3(.93,.85,.83)),smoothstep(.02,.2,caPl));t=mix(t,vec3(.90,.83,.81)*(1.-.10*smoothstep(.55,1.,caPl)),pc);vec3 p=caP.xyz; // párpado cerrado: la foto trae ahí el ojo abierto
  float cu=smoothstep(1.352,1.325,p.y);t=mix(t,vec3(1.),cu*.85);
  float pe=smoothstep(1.525,1.555,p.y+.55*max(0.,.055-p.z)*smoothstep(1.42,1.57,p.y))*smoothstep(1.,.72,l);c=ojP*t;c=mix(c,cabH*(.55+.6*l),pe*.8); // raíces del color de su pelo
  if(caRz<.026){vec2 q=vec2(atan(p.x,max(p.z,.001))*.085,p.y);float oj=step(0.,p.z)*smoothstep(.064,.034,abs(p.x))*smoothstep(1.538,1.505,p.y)+smoothstep(.070,.077,abs(p.x))*smoothstep(1.505,1.485,p.y),ra=caRz+.004*(caN(q*300.)-.5)+.026*oj;
@@ -200,7 +200,7 @@ void cabPiel(inout vec3 c,inout vec3 n,vec3 vp){
  {float o=clamp(caRz-1.,0.,1.);c*=1.-.62*o;trE*=1.-.9*o;cabPe*=1.-o;} // donde se juntan los labios casi no entra luz
  vec2 dx=cabDx,dy=cabDy;float de=1.-smoothstep(.0008,.004,max(length(dx),length(dy)));
  if(de>0.){vec3 sx=cabSx,sy=cabSy,r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec2 g=cabG(caF);
-  vec3 G=sign(d)*(dot(g,dx)*r1+dot(g,dy)*r2)*_RF_*de*(1.-cu);vec3 nu=abs(d)*n-G;float l2=dot(nu,nu);if(l2>1e-30)n=nu*inversesqrt(l2);}
+  vec3 G=sign(d)*(dot(g,dx)*r1+dot(g,dy)*r2)*_RF_*de*(1.-cu)*(1.-pc);vec3 nu=abs(d)*n-G;float l2=dot(nu,nu);if(l2>1e-30)n=nu*inversesqrt(l2);}
 }
 // globo: caP.xyz es la dirección desde su centro (derecha, arriba, adelante)
 void cabOjo(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
@@ -218,9 +218,9 @@ void cabOjo(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
 // todo lo que no es piel de foto. Devuelve si ya está listo
 bool cabResto(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
  float w=caP.w;if(w<3.5||w>9.5)return false;
- if(w<4.5){float a=smoothstep(.086,.060,caP.z);c=mix(ojP*vec3(.80,.52,.52),vec3(.10,.03,.028),a);ru=.6;trE=.1;}
+ if(w<4.5){float a=smoothstep(.086,.060,caP.z);c=mix(ojP*vec3(.80,.52,.52),vec3(.085,.014,.012),a);ru=mix(.6,1.,a);trE=.1*(1.-a);} // el fondo no refleja: de costado se veía como una placa gris
  else if(w<5.5){if(cabPestana(caF)<.5)discard;c=caC*.35;ru=.7;}
- else if(w<6.5){float x=caP.x,u=fract(x/.0076+.5)-.5,k=abs(u)*2.,lj=smoothstep(.012,.029,abs(x));c=vec3(.80,.72,.60)*mix(.5,1.,smoothstep(1.,.86,k))*(1.-.12*k*k)*(1.-.85*lj)*mix(1.,.12,smoothstep(-.4,.1,trN.z));n=normalize(n+M*vec3(u*.3*(1.-lj),0.,0.));ru=.45;trE=.12*(1.-lj);} // cada diente es redondo de lado a lado
+ else if(w<6.5){float x=caP.x,u=fract(x/.0076+.5)-.5,k=abs(u)*2.,lj=smoothstep(.012,.029,abs(x));c=vec3(.96,.86,.73)*mix(.55,1.,smoothstep(1.,.86,k))*(1.-.12*k*k)*(1.-.85*lj)*mix(1.,.12,smoothstep(-.4,.1,trN.z));n=normalize(n+M*vec3(u*.3*(1.-lj),0.,0.));ru=.45;trE=.12*(1.-lj);} // cada diente es redondo de lado a lado
  else if(w<7.5){c=vec3(.33,.13,.12)*smoothstep(.02,.075,caP.z);ru=.95;trE=0.;}
  else cabOjo(c,ru,n,M,ve);
  return true;}
