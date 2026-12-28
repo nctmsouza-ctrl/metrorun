@@ -350,9 +350,9 @@ _tándem de sillas negras sobre una viga metálica_
 _arcos: [centro, ancho, abajo, arriba]_
 `TSC:11` `tesoreriaConstruir:13` `tsFronton:18` `tsFuera:25` `tsLejos:60`
 
-## js/mundo/maipu-tesoreria-interior.js — 11 KB, 73 líneas
+## js/mundo/maipu-tesoreria-interior.js — 14 KB, 92 líneas
 _escritorio de madera con cajonera de fierro: cajones abiertos a distinta medida_
-`tsBanca:4` `tsSilla:9` `tsMesa:13` `tsKardex:17` `tsTubo:18` `tsCercha:20`
+`tsBanca:4` `tsSilla:9` `tsMesa:13` `tsKardex:17` `tsTubo:18` `tsCercha:20` `TS_CIFRA:23` `tsGaveta:26` `tsCofre:31`
 
 ## js/mundo/maipu-patio.js — 9 KB, 60 líneas
 _toro de fierro negro sobre su pedestal, de 2,3 m de largo_
@@ -1472,9 +1472,9 @@ _el que pide o ahora; null si no está en PM-01 o ya no le falta nada_
 _el número en CAJAS del n-ésimo; prev: el anterior, para que no quede al lado_
 `DAT_:7` `datoLugares:11` `datoElige:18` `datoCual:24` `datoPaso:32`
 
-## js/juego/tablero.js — 18 KB, 136 líneas
+## js/juego/tablero.js — 19 KB, 144 líneas
 _aca(j): la misma línea cuando quien la lee ya está en el lugar, para no mandarlo a donde ya llegó (ahora-vista_
-`TAB_:7` `tabTorre:15` `tabConductor:26` `tabRescate:37` `TAB_ZONA:45` `tabZona:46` `tabEncargo:59` `tabEstanque:64` `tabLinea:71` `tabFiltro:81` `tabSenal:92` `tabCaceria:102` `tabPend:110` `tableroUsar:129`
+`TAB_:7` `TAB_RUMBO:13` `tabTorre:22` `tabConductor:33` `tabRescate:44` `TAB_ZONA:52` `tabZona:53` `tabEncargo:66` `tabEstanque:71` `tabLinea:78` `tabFiltro:88` `tabSenal:99` `tabCaceria:109` `tabPend:117` `tableroUsar:137`
 
 ## js/juego/intro.js — 12 KB, 135 líneas
 _g: lo guardado. Una partida de antes, que ya pasó la intro, no vuelve a hacer la llegada_
@@ -1906,9 +1906,9 @@ _un gancho de perchero: placa y doblez_
 _un mueble de los del juego, o los hechos aquí_
 `PENV:5` `pendHace:7` `pendInstalar:12` `pendMueble:29` `pendEncima:37` `pendMonta:45` `pendEspejos:57` `PEN_VE:61` `pendDibuja:62` `pendSuceso:78` `pendMapa:91` `updPend:102` `pendPizarra:113` `pendPinta:122`
 
-## js/juego/pendientes-modos-vista.js — 7 KB, 62 líneas
-_lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
-`PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
+## js/juego/pendientes-modos-vista.js — 7 KB, 63 líneas
+_con todo junto o marcado, el cuadro se va: la orden que sigue la dice ahora-vista.js_
+`PMV:5` `PM_DICE:12` `PM_AVISO:26` `pmSuceso:36` `pmSuena:43` `updPendModo:53`
 
 ## js/juego/encargos-cosas.js — 23 KB, 148 líneas
 _sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso_
