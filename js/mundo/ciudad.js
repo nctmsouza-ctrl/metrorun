@@ -178,7 +178,7 @@ for(const k in BATCH){const B=BATCH[k];if(!B.n)continue;const g=new THREE.Buffer
     m.receiveShadow=true;
     m.castShadow=!/^(VR_|PZ_AGU|PZ_HJR|(P|G|D|PROP|PROP2)(\||$))/.test(base);
   }
-  g.computeBoundingSphere();if(k.includes("@c")||k.includes("@f"))m.userData.cerca=CONFIG.mundo.radioMenudo; // detalle chico: solo de cerca
+  if(k.includes("@c")||k.includes("@f"))m.userData.cerca=CONFIG.mundo.radioMenudo; // detalle chico: solo de cerca
   if(k.startsWith("X"))m.renderOrder=3;
   if(ORDEN_PISO[base])m.renderOrder=ORDEN_PISO[base];
   m.name=base;

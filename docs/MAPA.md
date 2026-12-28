@@ -195,9 +195,9 @@ _límite poniente del campus, al sur de 5 de Abril_
 _la compuerta de PM-01, vista desde afuera_
 `MAIPU_DATA:6` `_inRect:67` `MAIPU_MAP:72`
 
-## js/mundo/ciudad.js — 16 KB, 309 líneas
+## js/mundo/ciudad.js — 17 KB, 312 líneas
 _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio de ese edificio, para poder apagar_
-`LOTE:6` `BATCH:7` `WIND_U:16` `mkMat:17` `bat:89` `VCK:95` `vcOf:96` `QFINO:102` `quad:103` `box:134` `flat:143` `glowAt:144` `BATM:149` `LOTE_MAX:153` `partirLote:154` `ORDEN_PISO:163` `flushBatches:164` `MATB:185` `winTex:188`
+`LOTE:6` `BATCH:7` `WIND_U:16` `mkMat:17` `bat:89` `VCK:95` `vcOf:96` `QFINO:102` `quad:103` `box:134` `flat:143` `glowAt:144` `BATM:149` `LOTE_MAX:153` `partirLote:154` `ORDEN_PISO:166` `flushBatches:167` `MATB:188` `winTex:191`
 
 ## js/mundo/viento.js — 3 KB, 33 líneas
 _fuerza de la ráfaga en un punto, de 0 a 1: en promedio 0,4_
@@ -930,9 +930,19 @@ _1. caras que miran hacia arriba, en una grilla de 25 cm: por celda, sus alturas
 
 ## js/mundo/ensambla-barrios.js — 0 KB, 4 líneas
 
-## js/mundo/maipu-ensamblado.js — 7 KB, 91 líneas
+## js/mundo/maipu-ensamblado.js — 6 KB, 58 líneas
 _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su miedo (jaurías al sur y poniente, b_
-`ZCAMPS:7` `RAIN:84`
+`ZCAMPS:7`
+
+## js/mundo/ensambla-calle.js — 0 KB, 5 líneas
+
+## js/mundo/ensambla-detalle.js — 1 KB, 5 líneas
+
+## js/mundo/ensambla-veredas.js — 0 KB, 5 líneas
+
+## js/mundo/ensambla-lotes.js — 2 KB, 37 líneas
+_respiraderos de vapor_
+`RAIN:30`
 
 ## js/mundo/duelo-arena.js — 7 KB, 104 líneas
 _desde aquí, coordenadas respecto del centro_
