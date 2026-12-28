@@ -36,7 +36,7 @@ const recMano=(K,RV)=>MANOS.pide(K,-1,RV.pal>0.05?RV.pal>0.7?"bala":"abierta":RV
    b, qb: con la palma por debajo, para el golpe que lo asegura · forma: la caja donde se cierran los dedos (tocaDedos). REC_DEDOS: hacia dónde van los dedos y hacia dónde mira la palma */
 const REC_DEDOS={otra:[[0.35,-0.25,-1],[1,0.1,0.35]],pistol:[[0.45,-0.1,-1],[1,0.25,0.45]]},_recTomas={};
 /* balas y cartuchos: van entre las yemas del pulgar y el índice, y son las yemas las que llegan a la boca de carga. boca: dónde entra · d, n: como REC_DEDOS */
-const REC_BOCA={bombeo:{boca:[0,0.007,-0.1],d:[1.4,-0.2,-0.5],n:[0,-1,0],fp:{boca:[0,0.007,-0.1],d:[0.35,0.3,-1],n:[-0.35,-1,0]}},revolver:{boca:[-0.052,0.05,0.012],d:[0.25,-0.1,-1],n:[-1,0.35,0]},cerrojo:{boca:[0,0.07,-0.02],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[-0.022,0.09,-0.012],d:[0.8,-0.2,-0.6],n:[-1,-0.2,0]}},
+const REC_BOCA={bombeo:{boca:[0,0.007,-0.1],d:[1.4,-0.2,-0.5],n:[0,-1,0],fp:{boca:[0,0.007,-0.1],d:[0.35,0.3,-1],n:[-0.35,-1,0]}},revolver:{boca:[-0.052,0.05,0.012],d:[0.25,-0.1,-1],n:[-1,0.35,0]},cerrojo:{boca:[-0.022,0.08,-0.018],d:[0.8,0.3,-0.6],n:[-1,-0.2,0],fp:{boca:[-0.022,0.09,-0.012],d:[0.8,-0.2,-0.6],n:[-1,-0.2,0]}},
   ballesta:{boca:[0,0.054,-0.1],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[0,0.054,-0.1],d:[0.7,0.35,-0.6],n:[-0.6,1,0]}}}; // la cuerda, y después el virote en su canal (RV.z los recorre). // fp: en primera persona, para que el brazo entre por abajo
 // punto entre las yemas con la postura P.bala, en la muñeca izquierda
 function _recYemas(K){

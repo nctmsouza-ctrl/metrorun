@@ -72,9 +72,8 @@ function misionJuego(m,e){
 function updMisionesRed(){
   if(!enRed)return;
   for(const o of otros.values()){
-    const b=AVZ.a.cargas.has(o.id),r=EV.e.lleva.has(o.id);
+    const b=AVZ.a.cargas.has(o.id);
     if(b&&!o.bateria)o.bateria=AVZ.mano();
-    if(r&&!o.rodete)o.rodete=EV.mano();
-    cargarBulto(o.K,b?o.bateria:r?o.rodete:pzBulto(o));
+    cargarBulto(o.K,b?o.bateria:pzBulto(o));
   }
 }
