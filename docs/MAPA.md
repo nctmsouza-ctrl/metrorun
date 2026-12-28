@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 220 KB, 1780 líneas
+## js/config.js — 220 KB, 1781 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -49,7 +49,7 @@ _r: m a los que se le puede hablar · lejos: m a los que se corta · letras y pi
 
 ## js/config-charlas-3.js — 14 KB, 67 líneas
 
-## js/config-charlas-entre.js — 8 KB, 59 líneas
+## js/config-charlas-entre.js — 10 KB, 77 líneas
 _las cartas_
 
 ## js/config-charlas-duelo.js — 9 KB, 42 líneas
@@ -1066,7 +1066,7 @@ _postura base sin moverse: brazos sueltos, rodillas casi rectas y respiración_
 _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · capa: qué se mandó a la capa de la_
 `FPC_:10` `FPC:12` `FPC_QUITA:13` `fpCorta:15` `fpArma3:27` `fpCapas:36` `fpAntes:42` `fpDespues:50` `fpPlanta:67`
 
-## js/juego/personajes-parkour.js — 5 KB, 51 líneas
+## js/juego/personajes-parkour.js — 5 KB, 52 líneas
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `PKC_:6` `parkourAnda:8` `parkourRitmo:28` `parkourPose:30` `parkourSuelo:42`
 
@@ -1275,9 +1275,9 @@ _la llama la mochila al gastar algo (backpack.js, view.usado)_
 _cada cuadro, antes de la postura_
 `TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `manoHuesos:58` `tocaDedos:63` `tocaManos:77` `tocaPalma:99` `tocaCosa:104` `tocaForma:118` `_tocaMallas:126` `tocaBusca:139` `tocaAparato:154` `tocaApoya:168` `tocaPuerta:179` `TOCA:194` `tocaUso:195` `tocaOtroPuerta:197` `_tocaQuien:201`
 
-## js/juego/personajes-desliza.js — 10 KB, 105 líneas
+## js/juego/personajes-desliza.js — 11 KB, 119 líneas
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
-`DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:86` `ruedaMano:98`
+`DES_:7` `deslizaAnda:9` `deslizaPose:23` `deslizaEmpuja:38` `cuerpoBajo:42` `hombroRueda:50` `deslizaSuelo:51` `deslizaPisa:64` `deslizaCuelga:74` `deslizaMano:82` `voltereta:100` `ruedaMano:112`
 
 ## js/juego/personajes-escala.js — 33 KB, 301 líneas
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
@@ -2113,15 +2113,15 @@ _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
 `recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `recibeMesa:44` `updMesaCome:49` `recibeMiraCajon:58` `updVecinoEspera:62` `recibeSaludo:70` `recibeGesto:76`
 
-## js/juego/recibe-comida.js — 8 KB, 72 líneas
+## js/juego/recibe-comida.js — 9 KB, 75 líneas
 _para cuántos días alcanza lo que hay, con lo guardado en el alijo_
-`RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `comidaLuz:52` `updComida:59`
+`RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `comidaLuz:53` `updComida:62`
 
 ## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
 `VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `vobAlmohada:65` `VOB_BULTO:72` `VOB_TAPADO:74` `vobFrazada:76` `vobRopa:91` `vobCucharaEn:101` `vobPalo:102` `vobSuelta:104` `vobLejos:106` `vobVentilador:112` `vobElastico:116`
 
-## js/juego/vecinos-poses.js — 19 KB, 180 líneas
+## js/juego/vecinos-poses.js — 20 KB, 180 líneas
 _un punto respecto de su cadera sentada: fw adelante, r a la derecha, y sobre el piso (m)_
 `vpoMano:14` `vpoHerramienta:21` `vpoGesto:29` `vpoPiernas:46` `vpoCadera:53` `vpoAcuesta:55` `vpoMira:68` `vpoGracias:77` `VPO_HACE:82` `VPO_LUCHE:155` `vpoLuche:156` `vpoDespues:171`
 
@@ -2137,9 +2137,9 @@ _¿alguien vería el cambio? Cerca y dentro del cuadro_
 _en todo momento, estés donde estés_
 `VECV:4` `vecRed:5` `updVecinos:8` `vecCuerpo:14` `vecSitioDe:21` `vecDeja:23` `vecPlanta:28` `vecRumbo:29` `vecEstorbos:31` `vecAnda:37` `vecTurno:54` `vecGira:65` `vecOjos:67` `vecOye:82` `vecPaso1:86` `vecinosMueve:107` `vecDibuja:132`
 
-## js/juego/charlas.js — 6 KB, 67 líneas
+## js/juego/charlas.js — 6 KB, 69 líneas
 _lo que está pasando, para las condiciones. id: la persona que habla, o "" si es entre varios_
-`CHA_:7` `chaPasa:12` `chaVale:24` `CHA_NOM:31` `chaVivo:32` `chaElige:39` `chaAnota:45` `chaToca:47` `chaTemaDicho:58` `chaEntre:61`
+`CHA_:7` `chaPasa:12` `chaVale:25` `CHA_NOM:32` `chaVivo:33` `chaElige:40` `chaAnota:46` `chaToca:48` `chaTemaDicho:59` `chaEntre:62`
 
 ## js/juego/recibe-pm01.js — 15 KB, 177 líneas
 _g: la repisa con lo suyo · cola: lo que falta decir, [s de pausa, quién, qué] o [s, función] · lleg y cred: lo_
