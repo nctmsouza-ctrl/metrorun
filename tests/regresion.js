@@ -505,9 +505,9 @@ const PRUEBAS = {
       l.src = s0; l.l.intensity = i0; const c = camera.position, u = Math.atan2(BALIZA.position.x - c.x, BALIZA.position.z - c.z) - Math.atan2(BALIZA_XZ.x - c.x, BALIZA_XZ.z - c.z);
       return { ventana: a, apunta: Math.abs(Math.sin(u)) < 0.01 };
     }));
-    Object.assign(r, await p.evaluate(() => ({ luna: 0.72 * (1 + CONFIG.cielo.luz.lunaExtra), bruma: CONFIG.mundo.densidadNiebla })));
+    Object.assign(r, await p.evaluate(() => ({ luna: 0.72 * (1 + CONFIG.cielo.luz.lunaExtra), bruma: CONFIG.mundo.densidadNiebla + CONFIG.cielo.luz.brumaNoche })));
     await p.close();
-    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - r.luna) < 0.02 && r[1].niebla === r.bruma && r[13].niebla < r[1].niebla && r[19.5].sol < r[13].sol && r.ventana.noche > 0.9 && r.ventana.dia < 0.05 && r.ventana.foco_noche > r.ventana.foco_dia && r.apunta;
+    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - r.luna) < 0.02 && Math.abs(r[1].niebla - r.bruma) < 0.0002 && r[13].niebla < r[1].niebla && r[19.5].sol < r[13].sol && r.ventana.noche > 0.9 && r.ventana.dia < 0.05 && r.ventana.foco_noche > r.ventana.foco_dia && r.apunta;
     return { ok, r, errores: errs };
   },
   // dirección del WebSocket: cifrada y sin puerto por https (túnel de Cloudflare), y con el puerto de npm start para una IP a secas
@@ -1184,6 +1184,9 @@ const PRUEBAS = {
       const jefe = { isBoss: true, sud: { acc: 'anda' }, hp: 10, max: 10, x: s.x, z: s.z - 90, prov: 0 }; enemies.push(jefe);
       rubenPaso(0.1); pruebas.viene = RADIO.va?.urge && /Sudario.*|.*Sudario/.test(dice()) && dice().includes('al norte, a 90 metros') && !RUBEN_RADIO.va; toma(); rubenPaso(0.1); pruebas.unaVez = !toma();
       jefe.z = s.z - 40; rubenPaso(0.1); pruebas.tregua = !toma(); rubenPaso(A.tregua + 1); rubenPaso(0.1); pruebas.deCerca = toma() === RUBEN_GUION.jefe_sudario1.txt;
+      // de noche: Rubén da el rumbo pero no los metros, y el minimapa no muestra a la criatura
+      const foto = (k, con) => { NOC.k = k; jefe.z = s.z - 40; enemies.length = 0; if (con) enemies.push(jefe); drawMM(); return mmc.getImageData(0, 0, mmc.canvas.width, mmc.canvas.height).data.join(); };
+      pruebas.nocheMapa = foto(0, true) !== foto(0, false) && foto(1, true) === foto(1, false); enemies.push(jefe); jefe.avisada = 0; jefe.z = s.z - 90; RUBAT.vino = {}; vacia(); rubenPaso(0.1); { const t = toma(); pruebas.nocheSinMetros = t.includes('al norte, no sé a cuánto') && !/\d+ metros/.test(t); } NOC.k = 0;
       jefe.avisada = 0; jefe.z = s.z - 90; jefe.sud.acc = 'oculto'; RUBAT.vino = {}; rubenPaso(0.1); pruebas.oculto = !toma(); enemies.length = 0;
       pruebas.rumbos = [[90, 0], [0, 90], [-90, 0], [70, -70], [3, 3]].map(([x, z]) => rubenDonde(s.x + x, s.z + z).split(',')[0]).join() === 'al oriente,al sur,al poniente,al nororiente,al lado tuyo';
       // filtro: el 25 % lo dice él; si no vuelve, reta hasta tres veces; si vuelve, se calla

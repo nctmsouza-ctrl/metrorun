@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 193 KB, 1672 líneas
+## js/config.js — 194 KB, 1675 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -165,7 +165,7 @@ _la linterna es el foco con cvCanal 1 (minijuegos-vista.js): a 2 m de un muro no
 _rt: donde queda; de: la escena recién dibujada, con su profundidad_
 `reflejoPasa:22`
 
-## js/core/haces.js — 10 KB, 86 líneas
+## js/core/haces.js — 10 KB, 87 líneas
 _¿llega el sol a este punto? La sombra fina manda en su recuadro y, al borde, la toma la de la ciudad; más allá_
 `AIRE:9` `SUBE_GLSL:48` `AIRE_L:55` `airePuntos:56` `AIRE_V:57` `airePrepara:61`
 
@@ -949,9 +949,9 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
 `CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `lentesVidrio:335` `lentesMat:343` `gorroFino:349` `corteGorro:439` `COLETA:470` `coletaViste:471` `CORTE_FLECO:476` `cortePone:477`
 
-## js/juego/correas-mascara.js — 13 KB, 88 líneas
+## js/juego/correas-mascara.js — 14 KB, 90 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
-`MCOR:5` `mcorBusca:7` `mcorArma:23` `mcorLuz:58` `mcorEtiqueta:79`
+`MCOR:5` `mcorBusca:7` `mcorArma:24` `mcorLuz:60` `mcorEtiqueta:81`
 
 ## js/juego/cejas.js — 15 KB, 125 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
@@ -1378,9 +1378,9 @@ _[piso, criatura, e, n, 1 si sale solo de noche] en ejes reales (e = este, n = n
 _margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda_
 `HUM_SOLO:15` `humW:16` `HUM_ZOMBI:18` `HN_C:23` `navDe:24` `navCeldaLibre:30` `navConstruir:35` `navComp:44` `navZona:52` `navCerca:61` `navLinea:72` `NAV_V:78` `NAV_MAX:79` `navRuta:80` `HUM_FORM:115` `humComunidad:116` `humRonda:135` `humAparece:151` `humanosNoche:164` `humGrupos:194` `humSt:206` `humMira:211` `humContacto:227` `humDispara:239` `humVoz:271` `humCubre:278` `humIr:303` `humMirarA:322` `humanoPiensa:325` `humanoModeloDatos:451` `humanoPrepara:452` `humanoGolpe:461` `humanoApunta:474`
 
-## js/juego/noche.js — 9 KB, 142 líneas
+## js/juego/noche.js — 9 KB, 143 líneas
 _un lugar libre en la calle, entre r0 y r1 m de (x,z) y a más de "lejos" de los jugadores; null si no hay_
-`NOC:6` `NOC_SOLO:7` `vaciaFoco:16` `reponeFocos:17` `nocheRecoge:20` `nocheTira:37` `nocheCaja:47` `nocheSitio:56` `nocheSaca:67` `NOC_EV:75` `nocheAvisa:102` `nocheEvento:103` `nocheCierra:113` `nochePaso:119`
+`NOC:6` `NOC_SOLO:7` `vaciaFoco:17` `reponeFocos:18` `nocheRecoge:21` `nocheTira:38` `nocheCaja:48` `nocheSitio:57` `nocheSaca:68` `NOC_EV:76` `nocheAvisa:103` `nocheEvento:104` `nocheCierra:114` `nochePaso:120`
 
 ## js/juego/sueltas.js — 2 KB, 34 líneas
 _¿se vería aparecer ahí? De noche, más allá de SUE_.noVe metros no se distingue_
@@ -1607,9 +1607,9 @@ _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:261` `puSuena:273` `puertaCerca:330`
 
-## js/juego/mapa.js — 16 KB, 227 líneas
+## js/juego/mapa.js — 16 KB, 228 líneas
 _colores de los dos mapas: los mismos de css/estilo.css_
-`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `mapaMeta:36` `mapaOtra:37` `mapaCriaturas:40` `mapaTu:45` `mapaPm:46` `drawMM:55` `MAPA_CALLES:101` `mapaSigue:105` `MAPA_TRAZOS:110` `mapaNombres:112` `bmScale:125` `bmX:126` `drawBigMap:127` `toggleBigMap:185`
+`MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `mapaMeta:36` `mapaOtra:37` `mapaCriaturas:40` `mapaTu:45` `mapaPm:46` `drawMM:55` `MAPA_CALLES:102` `mapaSigue:106` `MAPA_TRAZOS:111` `mapaNombres:113` `bmScale:126` `bmX:127` `drawBigMap:128` `toggleBigMap:186`
 
 ## js/juego/hud.js — 17 KB, 308 líneas
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._

@@ -323,7 +323,8 @@ const CONFIG = {
     distanciaTope: 1.4,
     esfuerzo: { quieto: 0.8, trote: 1.0, sprint: 1.25, dash: 1, dobleSalto: 0.5 }, // dash y doble salto: s fijos
     altura: { techoDesde: 8, techo: 0.85, calle: -0.3, bajoCalle: 1.3 }, // metros y multiplicadores
-    interior: 0.6,
+    interior: 0.7,            // bajo techo: con 0,6 una misión en un edificio daba para 16 min y el aire no apuraba
+    tunel: 0.6,               // el túnel de la Línea 5: ese viaje es largo y no hay dónde llenar
     templo: 0.4,              // refugio dañado: reduce, no elimina
     ahogo: { duracion: 10, radioTos: 12, cadaTos: 2, estamina: 0.5 }, // filtro en 0 antes del desmayo
     velocidadRetorno: 6.5,    // m/s con que se calcula el costo de volver (trote)
@@ -960,6 +961,7 @@ const CONFIG = {
   /* ---- La noche vuelve todo más difícil (js/juego/noche.js) ----
      Los multiplicadores valen de noche cerrada; al anochecer y al amanecer suben y bajan de a poco. ?hora=noche la deja fija */
   noche: {
+    ciega: 0.5,           // desde qué parte de la noche (0 a 1) el minimapa no muestra a las Pesadillas y Rubén no dice a cuántos metros están
     cantidad: 1.6,        // Pesadillas por foco
     tope: 1.4,            // enemigos vivos a la vez (director.maxActivos)
     ritmo: 1.6,           // qué tan rápido reaparecen
@@ -1102,7 +1104,7 @@ const CONFIG = {
     atento: {              // lo que Rubén dice por lo que pasa (js/juego/ruben-atento.js)
       viene: 130, vieneCada: 600, tregua: 10,    // m a los que avisa de un jefe (más cerca que jefes.cerca habla la otra pista) · s hasta volver a avisar del mismo · s entre ese aviso y la pista de cerca
       aireCada: 50, aireCasa: 60, aireAvance: 40, // con poco filtro: s entre retos · m del refugio en que ya no reta · m que hay que acercarse entre uno y otro para que se calle
-      caidoCada: 20, alLado: 12,                 // s sin repetir al mismo caído · m
+      caidoCada: 20, alLado: 12, cerca: 60,      // s sin repetir al mismo caído · m para decir «al lado tuyo», y «cerca» de noche
       ambiente: 270, primero: 90, calla: 40, quieto: 6, // comentarios: s entre uno y otro · s del primero · s de radio callada antes · s en el lugar
       susto: 15, pelea: 40                       // m: con una criatura así de cerca, o peleando así de cerca, no comenta
     }
@@ -1274,16 +1276,17 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     nubes: { ancho: 46, borde: [0.42, 0.57], tapa: 0.85, viento: [2.6, 1.1] }, // sombras de nubes en la calle: m de cada mancha · cuán suave es su orilla · cuánto sol quitan (0: nada) · m/s
     luz: {
       ambienteDia: 0.7, cieloDia: 0.8, solDia: 2.05, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
-      lunaExtra: 0.15,         // cuánto más fuerte alumbra la luna en plena noche
+      lunaExtra: -0.25,        // cuánto cambia la luna en plena noche
+      brumaNoche: 0.0045,      // niebla de más en plena noche, afuera: lo que está a más de una cuadra se pierde
       nocheAdentro: 0.8,       // de noche, lo que entra por ventanales y lucarnas: sin esto un piso quemado se ve negro entero
-      ambienteNoche: 0.08,     // luz pareja de más en plena noche: que lo oscuro se alcance a leer
+      ambienteNoche: -0.3,     // cuánto cambia la luz pareja en plena noche: menos, para que manden la linterna y los fuegos
       farolNoche: 1.15,        // cuánto más calientan faroles y fuegos en plena noche
       ambienteAdentro: 0.78, cieloAdentro: 0.45, // de más, bajo techo con lucarna o ventanales
       nieblaDia: 0.0010,       // de noche se usa mundo.densidadNiebla
       brumaAmanecer: 0.001     // niebla de más al amanecer
     },
     color: { // rojo, verde, azul (0 a 1)
-      nieblaDia: [0.42, 0.42, 0.405], nieblaTarde: [0.33, 0.20, 0.14], nieblaNoche: [0.062, 0.094, 0.146],
+      nieblaDia: [0.42, 0.42, 0.405], nieblaTarde: [0.33, 0.20, 0.14], nieblaNoche: [0.030, 0.046, 0.072],
       ambienteDia: [0.54, 0.60, 0.67], ambienteTarde: [0.52, 0.38, 0.40], ambienteNoche: [0.36, 0.45, 0.57],
       hemiCieloDia: [0.68, 0.76, 0.85], hemiSueloDia: [0.24, 0.22, 0.185],
       solDia: [1.0, 0.91, 0.76], solTarde: [1.0, 0.52, 0.22], luna: [0.60, 0.75, 1.0]
@@ -1597,7 +1600,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       alcance: 80,          // m: hasta dónde se siguen los rayos del sol y la luna
       calle: 1, interior: 0.8, metro: 0.5, // cuánto polvo hay en cada lugar
       sol: 0.0022, luna: 0.0018, ventana: 2,  // sol de día, luna de noche y cuánto del sol de afuera entra por las ventanas
-      linterna: 0.008, linternaLargo: 24,   // fuerza y largo del haz (m)
+      linterna: 0.008, linternaNoche: 0.004, linternaLargo: 24, // fuerza del haz (de noche, menos: que se vea lo alumbrado y no el polvo) y largo (m)
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },
     // reflector de PM-01 (ciclo-aire.js): m, opacidad de noche y de día, cuánto se inclina (radianes) y qué tan rápido · engorda: m desde donde se ensancha para no perderse de lejos · nace: en qué parte del alto termina de aparecer (de cerca no se le ve el corte de abajo)
