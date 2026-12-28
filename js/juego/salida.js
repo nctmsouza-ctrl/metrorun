@@ -148,8 +148,8 @@ function salidaMuestra(d){
   const L=[],dt=datoCual(ciclo.alijo),tope=rachaTope(ciclo.alijo),M=SAL.metas,ya=M.find(m=>!m.k),m=M.find(m=>m.k>0);
   if(dt>=0){
     const g=n("article"),da=datoDa(ciclo.alijo,d.r);
-    const D=datoDe(ciclo.alijo),[p,...L2]=Object.entries(da),f=n("div","","foto");f.style.backgroundImage="url(img/datos/"+D.id+".webp)";f.append(n("small","El dato de Rubén"),n("h4",datoPremio()),cosas([p]));if(datoPara()){g.className="ayuda";f.append(n("b",datoPara().para));} // el lugar y, encima, el premio
-    g.append(f,cosas(L2),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+datoMetros(CAJAS[dt])+" m"),n("small",D.cuida?"Lo cuidan "+D.cuida+" Pesadillas":"Nadie sabe qué lo cuida"));L.push(g);
+    const D=datoDe(ciclo.alijo),[p,...L2]=Object.entries(da),f=n("div","","foto");f.style.backgroundImage="url(img/datos/"+D.id+".webp)";f.append(n("small","El dato de Rubén"),n("h4",datoPremio()),cosas([p]));if(datoPara()){g.className="ayuda";f.append(n("b",datoPara().para));if(L2.length){const q=n("div","","tuyo");q.append(n("small","Y para ti"),n("strong",nombreDe({[L2[0][0]]:1})),cosas([L2.shift()]));f.append(q);}} // el lugar y, encima, el premio
+    g.append(f,...(datoPara()?[]:[cosas(L2)]),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+datoMetros(CAJAS[dt])+" m"),n("small",D.cuida?"Lo cuidan "+D.cuida+" Pesadillas":"Nadie sabe qué lo cuida",D.cuida?"ojo":""));L.push(g);
   }
   // y, para cerrar lo ganado, adónde ir ahora: la foto del lugar, el premio y a cuántos metros
   if(dt>=0){const D=datoDe(ciclo.alijo),f=n("footer"),t=n("div");f.style.backgroundImage="linear-gradient(90deg,rgb(12 13 12/.86) 30%,rgb(12 13 12/.25)),url(img/datos/"+D.id+".webp)";t.append(n("small","Ahora, a buscar"),n("h4",datoPremio()),n("span",CAJAS[dt].rotulo[0]+CAJAS[dt].rotulo.slice(1).toLowerCase()+", a "+datoMetros(CAJAS[dt])+" m"));f.append(t,cosas([Object.entries(datoDa(ciclo.alijo,d.r))[0]]));TRIUNFO.append(f);}
