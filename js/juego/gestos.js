@@ -60,7 +60,14 @@ function _gesObjeto(K,ver,fp){
   if(que&&!L[que]){const m=L[que]=_gesMalla(que);m.position.copy(K.agI);m.traverse(o=>{o.castShadow=!fp;});K.armL.wr.add(m);}
   for(const k in L){L[k].visible=ver&&k===que;L[k].scale.setScalar(fp?1:k==="venda"?1.15:1.35);} // desde lejos, algo más grande: si no, no se ve
 }
-const _gesTela=()=>_gesG.tela||(_gesG.tela=new THREE.MeshStandardMaterial({color:0xa99d82,roughness:0.95,side:THREE.DoubleSide}));
+// gasa: hilos cruzados con huecos y las orillas más oscuras, para que se cuenten las vueltas. Se dibuja una vez
+function _gesTela(){
+  if(_gesG.tela)return _gesG.tela;
+  const n=64,N=96,c=document.createElement("canvas");c.width=n;c.height=N;const x=c.getContext("2d"),I=x.createImageData(n,N);
+  for(let j=0;j<N;j++)for(let i=0;i<n;i++){const u=i%4,v=j%4,h=u<2.5?1:0,k=v<2.5?1:0,e=(h&&k?1:h||k?0.86:0.6)*(0.93+0.07*Math.sin(i*12.9+j*78.2))*(1-0.5*Math.exp(-Math.min(j,N-1-j)/3.5)),q=(j*n+i)*4;I.data[q]=I.data[q+1]=I.data[q+2]=255*e;I.data[q+3]=255;}
+  x.putImageData(I,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  return _gesG.tela=new THREE.MeshStandardMaterial({color:0xa99d82,map:t,roughness:0.97,side:THREE.DoubleSide});
+}
 /* venda puesta: una faja que copia el contorno de la manga (o del protector) a esa altura del antebrazo, en el marco del codo */
 function _gesFaja(K,fp){
   const GES=fp?RGES:K.ges;
