@@ -1340,7 +1340,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
     pegado: [0.12, 0.45], // parte de su velocidad que lleva el chorro antes y después de cortarse en gotas: con 1, se despega entero de la herida
     vive: [0.32, 0.46], vivo: 1.7, chico: 1, // s que dura cada chorro, cuánto más claro va que el rocío, y cuánto más grande sale en las criaturas de porte humano
+    forma: { bala: { abre: 0.22, largo: 1.2, ancho: 0.62, junto: 0 }, perdigones: { abre: 1.3, largo: 0.8, ancho: 0.85, junto: 0.13 }, fuerza: [0.85, 0.22] }, // fuerza: cuánto más lejos llega según el golpe · el chorro según lo que entró. abre: rad entre chorros · largo y ancho: cuánto se estira y se angosta el dibujo · junto: m a la redonda en que se reparten
     rompe: 0.55, trozos: 18, // a qué parte de su vida (0 a 1) el chorro se corta en gotas que caen, y cuántas por cada uno
+    cae: { dura: [0.35, 0.9], jefe: 1.9 }, // s que siguen cayendo esas gotas, y cuánto más gruesas en un chorro grande: en un jefe no se veían
     estira: 2.2,      // cuánto se alarga una gota que va rápido: con 5 parecían palitos
     fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
     jefe: 2.2,        // cuánto más grande sale en los jefes y las grandes
