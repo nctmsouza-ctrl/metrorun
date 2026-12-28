@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 211 KB, 1739 líneas
+## js/config.js — 211 KB, 1741 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -2298,9 +2298,9 @@ _copia de la malla sin los triángulos que cuelgan de esos huesos_
 _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el renglón que cuenta las demás_
 `TABV:5` `TAB_DICE:8` `TABLERO:13` `ficha:19` `dibuja:28` `abrir:38` `cerrar:44` `tabPlano:58` `tableroElige:79` `tableroSuceso:83` `tableroInstalar:89` `tabRenglones:99` `tableroPinta:100` `tabPunta:115` `tableroMapa:121` `updTablero:136`
 
-## js/juego/ahora-vista.js — 4 KB, 44 líneas
+## js/juego/ahora-vista.js — 4 KB, 45 líneas
 _una misión grande que está aquí mismo manda sobre la que se sigue, si esa queda en otra parte. Una a medias (H_
-`AHV:5` `ahoraAqui:10` `ahoraCual:16` `AHORA_ATAJO:22` `ahoraGuarda:23` `updAhora:24` `ahoraMapa:38`
+`AHV:5` `ahoraAqui:10` `ahoraCual:16` `AHORA_ATAJO:22` `ahoraGuarda:23` `updAhora:24` `ahoraMapa:39`
 
 ## js/juego/inventario-vista.js — 30 KB, 486 líneas
 _las filas que faltan se ven apagadas; el bolsillo, en la esquina de abajo_

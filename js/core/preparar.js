@@ -102,7 +102,7 @@ async function progCupo(aparte){const t=performance.now();while((progFila(aparte
 // los de o (una malla o una escena entera) para dibujarlo en S, unos pocos por cuadro y sin dejar más de enFila esperando, contando los de todos (progTope). en(f): corre f con las luces y la cámara con que se va a dibujar
 async function compilaTramos(o,en,S=o,aparte=false,tope=Infinity){ // tope: ms que espera a que estén, desde que ya los pidió todos
   const L=[],v=new Map(),nada={traverse(){},traverseVisible(){}},luces=o===S?nada.traverseVisible:f=>o.traverseVisible(f);
-  o.traverse(q=>{if(!q.geometry)return;for(const m of [].concat(q.material||[])){const k=puertaFirma(q.geometry,m,q,false,S),s=v.get(m)||v.set(m,new Set()).get(m);if(s.has(k))continue;s.add(k);L.push(Object.create(q,{material:{value:m}}));}});
+  en(()=>o.traverse(q=>{if(!q.geometry)return;for(const m of [].concat(q.material||[])){const k=puertaFirma(q.geometry,m,q,false,S),s=v.get(m)||v.set(m,new Set()).get(m);if(s.has(k))continue;s.add(k);L.push(Object.create(q,{material:{value:m}}));}})); // con en: el jugador va adentro. Sin él llegaba invisible a PM-01
   while(L.length){
     await progCupo(aparte);const t=performance.now(),de=aparte&&new Set(renderer.info.programs);
     do{const q=L.splice(0,3);en(()=>renderer.compile({traverse:f=>q.forEach(f),traverseVisible:luces},camera,S));}while(L.length&&performance.now()-t<CONFIG.mundo.estrenoMs&&progFila(aparte)<progTope());
