@@ -18,7 +18,7 @@ const INT_LISTA={ingeniero:()=>rubenTorreGanada(),medica:()=>EV.e.fase===3,canta
 // quiénes vienen: siempre los mismos cinco, porque el jugador todavía no tiene vocación. Así el tablero de PM-01 no cambia cuando elige una
 // cada uno tiene su cuerpo (CONFIG.gente.runners); la vocación dice su oficio, su arma y el color de su credencial
 const INT_CUERPO={atleta:"elisa",ingeniero:"manuel",medica:"marin",grafitera:"ariel",cantante:"giuliano"};
-const introElenco=()=>({lider:"atleta",cuatro:["ingeniero","medica","grafitera","cantante"]});
+const INT_ELENCO={lider:"atleta",cuatro:["ingeniero","medica","grafitera","cantante"]},introElenco=()=>INT_ELENCO; // siempre el mismo: con uno nuevo cada vez, el tablero de PM-01 se rehacía en cada cuadro
 
 // la postura de siempre solo mueve un eje del codo y la muñeca: hay que devolver los otros a cero antes de cada cuadro
 const introSuelta=K=>{for(const A of [K.armL,K.armR]){A.el.rotation.set(0,0,0);A.wr.rotation.set(0,0,0);}};
@@ -59,7 +59,7 @@ function introListos(){
   if(L.i<5){if(L.i)introCuaUno(L.i-1);else introCuerpo("el",introElenco().lider,2);L.i++;return false;}
   const G=INT.g,van=[G.el,G.cua0,G.cua1,G.cua2,G.cua3].every(c=>c&&c.K.traje===c.K.trajeQ&&!c.K.piel[0]?.geometry.userData.espera?.(scene));if(van&&INT.pre.ok&&!L.prog){L.prog=1;Promise.race([compilaTramos(scene,f=>conJugador(scene,f)),espera_(15000)]).then(()=>Promise.all([G.el,G.cua0,G.cua1,G.cua2,G.cua3].map(c=>programas(c.K.player)))).then(()=>{L.prog=2;});} // ya están todos: sus armas y los haces, antes del primer cuadro
   L.ok=L.ensayado&&!PUERTA.falta&&puertaVacia()&&d<120?L.ok+1:0;
-  const pasa=t-L.de-INT_.esperaTope*1000;return L.ok>8||pasa>0&&PREP.mundo===2&&(puertaVacia()&&!PUERTA.falta||pasa>INT_.esperaMas*1000); // la calle a medio preparar saldría incompleta; esa espera también tiene tope (mundoListo)
+  const pasa=t-L.de-INT_.esperaTope*1000;L.libre=PREP.mundo===2&&puertaVacia()&&!PUERTA.falta?(L.libre||0)+1:0;return L.ok>8||pasa>0&&PREP.mundo===2&&(L.libre>8||pasa>INT_.esperaMas*1000); // la calle a medio preparar saldría incompleta; esa espera también tiene tope (mundoListo)
 }
 // en la espera, todavía en negro, dibuja también lo que la cámara no mira: el Templo y las calles que muestra la intro, los jefes y la cuadrilla. Si no, todo eso subía a la tarjeta en el primer cuadro y la trababa
 function introEnsaya(dibuja){
