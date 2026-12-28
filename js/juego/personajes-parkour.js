@@ -15,14 +15,14 @@ function parkourAnda(s,hv,dt,K){
   va("entra",hv>0.8?1:0,hv>0.8?16:30); // de quieto a inclinado en una décima, no de un cuadro a otro
   va("dobla",piso?clamp(s.turnV*hv*0.03,-0.5,0.5)*2:0,10);
   if(p.aire&&s.onGround&&libre){ // cae corriendo: recibe la pierna que venía adelante y el paso sigue desde ahí
-    const g=clamp(-p.vy/11,0,1);muelleGolpe(p.cae,E.caida*g*PKC_.caida);
+    const g=clamp(-p.vy/11,0,1);muelleGolpe(p.cae,E.caida*g*(K.sinRueda?PKC_.sinRodar[0]:PKC_.caida));
     if(hv>3){const f=PASO0+(s.lead>0?0:Math.PI);s.phase+=vuelta(f-s.phase);s.pasoN=Math.floor((s.phase+1e-6-PASO0)/Math.PI);p.corre=1;}
   }
   p.aire=!s.onGround;if(!s.onGround)p.vy=s.vy;
   // el tronco va atrasado respecto de los pies: se echa adelante al acelerar, atrás al frenar, y se pasa un poco antes de asentarse
   const meta=piso?clamp(s.acc*0.011,-E.frena,0.2)*(1-1.6*at):0;p.tr.x-=meta;muelleAnda(p.tr,dt);p.tr.x+=meta;muelleAnda(p.cae,dt);
   const freno=piso?clamp(-s.acc/20,0,1)*clamp(hv/3,0,1):0;va("freno",freno,freno>p.freno?22:9);
-  p.baja=p.w*clamp(E.bajaArranque*p.arr+E.bajaGiro*Math.abs(p.dobla)+E.bajaFreno*freno+Math.max(-0.02,p.cae.x),-0.02,PKC_.hondo);
+  p.baja=p.w*clamp(E.bajaArranque*p.arr+E.bajaGiro*Math.abs(p.dobla)+E.bajaFreno*freno+Math.max(-0.02,p.cae.x),-0.02,K.sinRueda?PKC_.sinRodar[1]:PKC_.hondo);
 }
 // pasos por segundo: más cortos y seguidos al arrancar, más largos y con más vuelo en sprint
 function parkourRitmo(om,hv,K){const p=K.pk;if(!p)return om;

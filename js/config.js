@@ -246,7 +246,7 @@ const CONFIG = {
       escucha: { cada: 2.9, dura: 0.95, pasa: 0.26, cuello: 0.27, apoya: 0.42, alza: 0.3, dobla: 0.2, gira: 0.4, ladea: 0.3, cara: 0.75 } }, // tronco: rad doblado y cuánto más en cada empujón · hunde: m que bajan las manos y el pecho del otro · brazo: m del hombro a la muñeca al empujar · baja: lo que baja la cadera (en 1/22 de pierna) · escucha: cada cuántos s deja de empujar para buscarle el pulso y ver si respira, cuánto dura, m de la mano al cuello y cuánto baja por cada uno, y rad del tronco y la cara (alza: la levanta, para que el pelo no le caiga encima)
     cae: { canon: 1, desde: 5, hasta: 11, hondo: [0.75, 1.35], dobla: 0.58, baja: 0.08, queda: 0.12, sube: [0.26, 0.6], arma: [0.05, 0.14],
       brazos: { resorte: [9, 0.42], flota: 0.045, golpe: [0.45, 0.85], abre: 0.75, codo: 0.9, libre: [0.55, 0.75], fierro: 0.75, suelta: 1.6 }, // los brazos que no sostienen un arma larga: en el aire se abren solos (rad por m/s de caída) y al llegar siguen de largo (rad, caída suave y fuerte) · cuánto de eso los abre y les estira el codo · la mano vacía además se va adelante y afuera, para equilibrar · fierro: rad que se cae el tubo hacia adelante · suelta: qué tan rápido lo deja la izquierda
-      corriendo: { caida: 1.5, hondo: 0.085, dobla: 3 } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja
+      corriendo: { caida: 1.5, hondo: 0.085, dobla: 3, sinRodar: [3, 0.17] } } // cuánto más hunde que la caída de su vocación, tope (m) y rad que se dobla por m que baja · sinRodar: los dos primeros, cuando cae fuerte apuntando y por eso no rueda
   },
 
   reposo: {
@@ -1687,7 +1687,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     pasillo: { cada: 3.2, faltan: 1.35, luz: 0.95, hall: 1.3 }, // m entre las cosas colgadas en los muros · más bajo: faltan más placas del cielo · fuerza de cada luz de emergencia, en pasillos y en el hall del mall (pasillo-acabado.js)
     cruce: { centro: [0.5, 5], fuegos: [[-1.1, 3.6], [3.4, -2.4]], luz: 1.15 }, // el puesto de control abandonado del cruce (cruce-control.js): dónde va · tambores con fuego · fuerza de su luz
     explanada: { filas: [[-706, -668, 42, 57], [-700, -672, 14, 27.5]], fila: [1.7, 0.8], faltan: 0.3, libre: 5.5, arena: { n: 46, zona: [-716, -590, 16, 62] }, panos: 90 }, // la misa abandonada del comienzo de la huida (huida-explanada.js): [x0, x1, z0, z1] de cada grupo de sillas · m entre filas y entre sillas · parte que falta · m libres a cada lado del camino · lenguas de arena y dónde · pañuelos
-    interior: { bloque: 2, piso: 0.62, mesa: 0.5, tope: 200000 }, // m del cuadro de piso que se mira · parte de los cuadros vacíos y de las cubiertas despejadas que reciben algo · triángulos por edificio (interior-detalle.js)
+    interior: { bloque: 2, piso: 0.62, mesa: 0.5, tope: 200000, huella: [1.25, 0.35] }, // huella: m sin nada botado alrededor de donde estuvo una pieza de misión, y cuánto corrido hacia el frente · m del cuadro de piso que se mira · parte de los cuadros vacíos y de las cubiertas despejadas que reciben algo · triángulos por edificio (interior-detalle.js)
     radioMenudo: 420,        // m: fierros, marcos y piezas de menos de 30 cm; más lejos miden menos de un punto de pantalla. Lo demás de un edificio se dibuja siempre
     radioTemplo: 220,        // m: el interior del Templo se dibuja hasta aquí; por fuera se ve entero desde cualquier parte
     radioArmar: 85,          // m: a esta distancia se empieza a armar el interior de un edificio

@@ -17,7 +17,7 @@ const PYC={
 /* ---- texturas propias, según las fotos: terrazo blanco de grano fino, granito gris moteado, baldosa crema de 40 cm, chapa y cortina de tablillas ---- */
 (function(){const R=aRand(1177),C=(al,i,v,r,g,b)=>{al[i*4]=r*v;al[i*4+1]=g*v;al[i*4+2]=b*v;};
   ATS.pyter=1.2;ATX.pyter=mkTS(256,0.6,(S,al,hh,ro)=>{const n=tnoise(S,64,2,R);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,w=R(),j=x<1||y<1,v=j?0.82:(n[i]>0.7?0.86:0.95)+(w-0.5)*0.07;C(al,i,v,240,239,234);hh[i]=j?0.3:0.5;ro[i]=0.2+w*0.06;}});
-  ATS.pygra=0.8;ATX.pygra=mkTS(256,0.6,(S,al,hh,ro)=>{const n=tnoise(S,48,2,R),m=tnoise(S,96,1,R);for(let i=0;i<S*S;i++){const w=R(),v=n[i]>0.6?0.45:m[i]>0.62?1.1:0.82;C(al,i,v+(w-0.5)*0.16,214,210,204);hh[i]=0.5;ro[i]=0.28+w*0.08;}});
+  ATS.pygra=0.8;ATX.pygra=mkTS(256,0.6,(S,al,hh,ro)=>{const n=tnoise(S,48,2,R),m=tnoise(S,96,1,R),f=tnoise(S,128,1,aRand(1178));for(let i=0;i<S*S;i++){const w=R(),v=f[i]>0.66?0.5:m[i]>0.64?1.04:0.76+0.12*n[i];C(al,i,v+(w-0.5)*0.2,214,210,204);hh[i]=0.5;ro[i]=0.28+w*0.08;}});
   ATS.pybal=1.6;ATX.pybal=mkTS(256,2,(S,al,hh,ro)=>{const n=tnoise(S,10,3,R),T=[];for(let k=0;k<16;k++)T.push(R());for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,j=(x&63)<1||(y&63)<1,w=R(),v=j?0.66:0.92+T[(y>>6)*4+(x>>6)]*0.05+(n[i]-0.5)*0.05+(w-0.5)*0.02;C(al,i,v,238,232,220);hh[i]=j?0.2:0.6;ro[i]=j?0.8:0.26;}});
   // tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "pycor" (cortina metálica enrollable, 8 cm)
   const tab=n=>(S,al,hh,ro)=>{const P=S/n,m=tnoise(S,6,3,R);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,q=(y%P)/P,v=(q<0.1?0.5:0.86+0.12*Math.sin(q*Math.PI))+(m[i]-0.5)*0.12;C(al,i,v,232,232,232);hh[i]=q<0.1?0:0.4+0.6*Math.sin(q*Math.PI);ro[i]=0.5;}};
