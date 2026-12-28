@@ -13,7 +13,7 @@ const t0 = Date.now(), paso = t => console.error(((Date.now() - t0) / 1000).toFi
 function compara() {
   const W = 640, H = 360, rt = new THREE.WebGLRenderTarget(W, H), cam = camera.clone(), foto = () => { renderer.setRenderTarget(rt); renderer.render(scene, cam); const d = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, d); renderer.setRenderTarget(null); return d; };
   const dif = (a, b) => { let n = 0, s = 0, peor = 0; for (let i = 0; i < a.length; i += 4) { const q = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (q) { n++; s += q; peor = Math.max(peor, q); } } return { puntos: n, media: n ? +(s / n).toFixed(2) : 0, peor }; };
-  const R = {}; cam.updateMatrixWorld(); foto();
+  const R = {}; cam.updateMatrixWorld(); SOMBRAS.clave = LEJOS.clave = ''; foto(); // la sombra guardada se hizo sin pintar
   const a = foto(); SOMBRAS.activa = false; const b = foto(); sunL.castShadow = false; const nada = foto(); sunL.castShadow = true; SOMBRAS.activa = true; foto(); const c = foto();
   R.sombra = dif(a, b); R.sombraVuelta = dif(a, c); R.sombraSeNota = dif(b, nada);
   let cr = null, malla = null; player.traverse(o => { if (Array.isArray(o.material)) { cr = o.material[1]; malla = o; } });
@@ -29,7 +29,7 @@ function compara() {
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--js-flags=--expose-gc', '--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 640, height: 360 } }), errs = [];
-  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/\.(mp3|ogg|wav|m4a|webm)$/.test(m.location().url)) errs.push(m.text() + ' ' + m.location().url); }); // los audios no están en GitHub
   // contar no necesita pintar: así corre igual de rápido sin tarjeta de video. Solo pinta para comparar imágenes
   await p.addInitScript(() => { window.__mudo = true; const G = WebGL2RenderingContext.prototype; for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) { const o = G[k]; G[k] = function () { if (!window.__mudo) o.apply(this, arguments); }; }
     const e = G.getExtension; G.getExtension = function (n) { const x = e.call(this, n); if (n === 'WEBGL_multi_draw' && x && !x.__mudo) { x.__mudo = true; for (const k of ['multiDrawElementsWEBGL', 'multiDrawArraysWEBGL']) { const o = x[k].bind(x); x[k] = (...a) => { if (!window.__mudo) o(...a); }; } } return x; }; });

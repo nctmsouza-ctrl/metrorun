@@ -20,6 +20,7 @@ const puertaPone=(W,m,k)=>{const s=W.get(m);if(s)s.add(k);else W.set(m,new Set([
 function puertaCierra(S,g,m,o){
   const som=S===null;
   if(som?!m.isMeshDepthMaterial:S!==scene&&S!==escenas?.metroScene||renderer.getRenderTarget()!==rtS)return false; // mapas, retratos y fotos se dibujan una sola vez: esos no esperan
+  if(g.userData.arma)return true; // cuerpoArma
   const k=puertaFirma(g,m,o,som,S);if(PUERTA.ya.get(m)?.has(k))return false;
   if(PREP.mundo!==2&&!started||PRUEBA){puertaPone(PUERTA.ya,m,k);return false;}
   if(!PUERTA.va.get(m)?.has(k)){puertaPone(PUERTA.va,m,k);PUERTA.cola.push({S:som?escenas?.renderScene||scene:S,som,m,k,o:Object.create(o,{material:{value:som&&m!==o.customDepthMaterial?m.clone():m}})});}
