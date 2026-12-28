@@ -1504,11 +1504,12 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     sombra: { tronco: 0.42, ancho: 0.8, pie: 0.26, mano: 0.1, punta: 0.5, alto: 0.22 },
     // entra: s en que los topes toman fuerza · vuelca: m/s² con que cae una rodilla parada en punta · sombra: fuerza de cada mancha, ancho por grosor del hueso, m de borde y cuántas caben
     muerto: { pliega: 0.55, estira: 0.985, cadera: 0.78, tuerce: [0.85, 1.12], cruza: 0.8, junta: 0.14, entra: 0.5, vuelca: 2.5, sombra: { fuerza: 0.42, ancho: 1.5, borde: 0.1, max: 600 } },
-    // qué hoyo deja cada arma (1: el que toca por su daño). abre: m alrededor en que se reparten los perdigones · perdigon: m de cada uno, y cuántos se dibujan como mucho
-    herida: { clavadora: 0.42, ballesta: 0.5, subfusil: 0.66, carabina: 0.5, pistol: 0.75, fusil: 0.85, revolver: 1, cerrojo: 1.1, bombeo: 0.62, perdigones: { abre: [0.06, 0.24], perdigon: [0.03, 0.05], max: 5 } },
+    // qué hoyo deja cada arma (1: el que toca por su daño). abre: m alrededor en que se reparten los perdigones · perdigon: m de cada uno, y cuántos se dibujan como mucho · jefe: lo mismo en un cuerpo de ocho metros
+    herida: { clavadora: 0.42, ballesta: 0.5, subfusil: 0.66, carabina: 0.5, pistol: 0.75, fusil: 0.85, revolver: 1, cerrojo: 1.1, bombeo: 0.62, perdigones: { abre: [0.06, 0.24], perdigon: [0.03, 0.05], max: 5, jefe: { abre: [0.45, 1.3], perdigon: [0.2, 0.32], max: 3 } } },
     // lo que queda clavado en el cuerpo. sale: m que asoman · chueco: cuánto se tuerce al entrar · grosor y largo: agrandado, para que se vea a diez metros · quiebra: largo del virote que no se recupera · tirita: rad · sujeta: s antes de soltarse de una viva
     clavado: { ballesta: { sale: 0.36, grosor: 1.8, largo: 1.35, quiebra: 0.75, tirita: 0.16, chueco: 0.3 }, clavadora: { sale: 0.065, grosor: 0.95, largo: 2.1, tirita: 0.1, chueco: 0.5 }, porCuerpo: 18, total: 90, sujeta: 8 },
     entrePatas: 0.4, // parte del alto de un jefe a la que un tiro que pasó de largo todavía encuentra carne: la herida y la sangre van a la pata o la panza más cercana
+    canilla: 0.2, // y en ese caso, cuánto más arriba se busca, en partes de su alto: a ras de suelo quedaba en la punta de un dedo; así va a la canilla o al bajo vientre
     alLado: 3, // cuánto pesa que un pedazo quede al costado de la punta del fierro: más alto, la herida cae más justo donde pega, aunque ese pedazo esté más atrás
     panzon: { balon: { atras: 0.3, vuelve: 0.35, lado: 1.35, hunde: 1.1, gas: 0.6 } }, // el que es pura panza: parte que se echa para atrás y parte del vaivén hacia adelante, cuánto más se va de lado, con cuánta fuerza se le hunde la panza y rebota, y s que bota gas si le dan en la válvula
     plantada: { horapunta: 0.2, camilla: 0.2 }, // cuánto se inclina desde el suelo una criatura grande: La Hora Punta poco, para que la base no se le levante. A La Camilla se le probó 1.8 y se iba entera como una tabla
@@ -1559,7 +1560,10 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     tiende: 0.42, tiendeDesde: 0.42, tiendeDura: 0.7, // m más que se separa la rodilla del cuello, y s en que empieza y que tarda: el cuerpo se abre en vez de quedar plegado
     // el herido que espera ayuda. desde, cada: s en que empieza y que dura cada encogida · recoge, suelta: en qué parte de ella termina de recoger la pierna y empieza a estirarla · pierna: cuánto la recoge · mano: m a los que la mano queda del vientre · cabeza, pecho: rad que la levanta y que respira · jadeo: rad/s
     vive: { desde: 1.1, cada: 3.6, recoge: 0.35, suelta: 0.55, pierna: 0.3, fuerza: 0.05, mano: 0.21, cabeza: 0.75, pecho: 0.035, jadeo: 4.2 },
-    arma: 0.42, armaCae: 0.2, armaLado: 0.28 // s en que el arma pasa de la mano a colgar de la correa · m que baja y se aparta del cuerpo en el camino
+    // lo abaten corriendo. desde: m/s en que empieza y en que es entero · cadera, rodilla: m/s con que se hunden · gira: m/s que un hombro se adelanta al otro · vuelca: m/s de más del tronco: se va de cabeza · adelante, pie: m/s de más de la rodilla y de menos del pie · roce, resbala: como roce, al principio, y s en que vuelve al normal · estira: s más con las piernas recogidas · correa: m más · dura: s antes de poder pasar a arrastrarse, si todavía no se detiene · sube: m/s a los que rebota, como mucho: si no, quedaba parado de cabeza
+    corre: { desde: [2, 6], cadera: 0.9, rodilla: 0.6, gira: 1.2, vuelca: 1.6, adelante: 1.4, pie: 1.2, roce: 0.93, resbala: 0.9, estira: 0.3, correa: 0.5, dura: 0.9, sube: 0.6 },
+    suelta: { cae: 0.8, pica: 3, roce: 6, correa: 0.75, acuesta: 0.3, dura: 0.8 }, // el arma larga que se le va de las manos: m/s con que parte hacia abajo · rad/s que baja la punta · freno en el suelo (1/s) · m del pecho, lo que da la correa · s en acostarse, y en quedar a su lado
+    arma: 0.42, armaCae: 0.2, armaLado: 0.28 // las cortas: s en que el arma pasa de la mano a colgar de la correa · m que baja y se aparta del cuerpo en el camino
   },
 
   /* ---- Tormenta de arena alrededor del Templo Votivo (js/mundo/tormenta.js) ---- */

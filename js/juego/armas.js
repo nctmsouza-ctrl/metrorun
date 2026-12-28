@@ -165,7 +165,7 @@ function estela(x,y,z,d,L){
   e.m.position.set(x+d[0]*c,y+d[1]*c,z+d[2]*c);e.m.lookAt(x+d[0]*(c+9),y+d[1]*(c+9),z+d[2]*(c+9));
   e.m.scale.set(1,1,l);e.m.visible=true;e.t=0.06;
 }
-const fogon=glow(0xffd9a4,0.8,0.8,1);fogon.material.map=TX_FOGON;fogon.visible=false;scene.add(fogon);let fogonT=0,fogonD=1,fogonB=1;
+const fogon=glow(0xffa860,0.8,0.8,1);fogon.material.map=TX_FOGON;fogon.visible=false;scene.add(fogon);let fogonT=0,fogonD=1,fogonB=1;
 const fogonBrilla=q=>Math.min(1,q*1.5)**1.5; // parte lleno y se apaga
 const fogonDe=id=>CONFIG.fogonazo[id]||CONFIG.fogonazo.otra;
 const _bp=new THREE.Vector3();
