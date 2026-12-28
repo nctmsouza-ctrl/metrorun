@@ -23,7 +23,7 @@ function _cargaDedos(K){
   return B.dedos;
 }
 const _espejo=q=>q.set(q.x,-q.y,-q.z,q.w); // la misma mano del otro lado del cuerpo
-/* pone o saca el bulto. m: {malla (base en el origen), asa:[x,y,z] del asa derecha, largas hacia el frente o, con parada:true, hacia arriba; radio de la barra, en m; sube: Vector3 que lo aparta de su lugar y vuelca: rad que se inclina, para mostrar lo de adentro (recibe-caja.js); donde: Vector3 del mundo al que lo baja y baja: cuánto va, de 0 a 1; hacia: Quaternion del mundo hacia el que gira mientras baja; echa: rad que el tronco se inclina para alcanzarlo; suelta: ya quedó ahí y las manos se apartan (cargaSuelta), o van hacia él si además toma; una:1, solo la mano derecha; de: Vector3 del pecho donde va, en vez del de siempre; cede: lo que la mano sigue al inclinarlo; pose: f(K), si pone las manos por su cuenta (hernan-vista.js)} o null */
+/* pone o saca el bulto. m: {malla (base en el origen), asa:[x,y,z] del asa derecha, largas hacia el frente o, con parada:true, hacia arriba; radio de la barra, en m; sube: Vector3 que lo aparta de su lugar y vuelca: rad que se inclina, para mostrar lo de adentro (recibe-caja.js); donde: Vector3 del mundo al que lo baja y baja: cuánto va, de 0 a 1; hacia: Quaternion del mundo hacia el que gira mientras baja; w: cuánto la agarran las manos, de 0 a 1, si lo manda otro (piezas-alza.js); echa: rad que el tronco se inclina para alcanzarlo; suelta: ya quedó ahí y las manos se apartan (cargaSuelta), o van hacia él si además toma; una:1, solo la mano derecha; de: Vector3 del pecho donde va, en vez del de siempre; cede: lo que la mano sigue al inclinarlo; pose: f(K), si pone las manos por su cuenta (hernan-vista.js)} o null */
 function cargarBulto(K,m){
   if(K.bulto===m)return;
   if(K.bulto&&!K.bulto.suelta)K.bulto.malla.parent?.remove(K.bulto.malla); // el que se dejó en algún lado se queda ahí
@@ -61,7 +61,7 @@ function _cargaPose(K,base,k,fp){
   if(K.bultoT===undefined){ // la toma más cómoda se elige una vez, al levantar: así las manos no cambian de agarre al caminar
     let mc=1e9;_cargaTomas(K.bulto).forEach((q,i)=>{const c=_cargaMano(K,K.bulto.una||-1,base,i,0,fp)[2];if(c<mc){mc=c;K.bultoT=i;}});
   }
-  K.bultoW+=((K.bulto.suelta&&!K.bulto.toma?0:1)-K.bultoW)*Math.min(1,k*0.7);if(K.bultoW>0.995)K.bultoW=1;
+  if(K.bulto.w>=0)K.bultoW=K.bulto.w;else{K.bultoW+=((K.bulto.suelta&&!K.bulto.toma?0:1)-K.bultoW)*Math.min(1,k*0.7);if(K.bultoW>0.995)K.bultoW=1;}
   if(K.bulto.una){K.munR=_cargaMano(K,1,base,K.bultoT,K.bultoW,fp)[1];if(K.mano)MANOS.pide(K,1,_cargaDedos(K),K.bultoW);return;}
   const r=_cargaMano(K,1,base,K.bultoT,K.bultoW,fp),l=_cargaMano(K,-1,base,K.bultoT,K.bultoW,fp);
   K.munR=r[1];K.munL=l[1];if(K.mano)MANOS.pide(K,0,_cargaDedos(K),K.bultoW);else _dedos(K,CARGA.ded,K.bultoW,K.bultoW,0);

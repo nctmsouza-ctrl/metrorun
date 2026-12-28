@@ -23,7 +23,7 @@ function pzMano(id){const D=pzFicha(id),m=new THREE.Group(),o=piezaMalla(id,true
 const pzMio=id=>PZV.manos[id]||(PZV.manos[id]={tp:pzMano(id),fp:pzMano(id)});
 const pzFP=()=>{const D=pzLleva(players[0]);return D===HER_.peso?herFP():D?pzMio(pzId(D)).fp:pzpFP();};
 // la que lleva un compañero (misiones-red.js)
-function pzBulto(o){const D=pzLleva(o);if(!D)return pzpBulto(o);if(D===HER_.peso)return herBulto(o);const id=pzId(D),M=o.piezas||(o.piezas={});return M[id]||(M[id]=pzMano(id));}
+function pzBulto(o){const D=pzLleva(o);pzpCambia(o,D);if(!D)return pzpBulto(o);if(D===HER_.peso)return herBulto(o);const id=pzId(D),M=o.piezas||(o.piezas={});return M[id]||(M[id]=pzMano(id));}
 // E sin nada cerca: la deja en el suelo (doUse)
 function pzSoltar(){if(herSuelta())return true;if(!pzLleva(players[0]))return false;if(pendCarga(players[0]))pendHace("deja");else if(encCarga(players[0]))encHace("deja","mecanico");else zonaHace("deja");return true;}
 function pzToma(id){if(pzOcupado(players[0])){toast("TIENES LAS MANOS OCUPADAS","#ffb347",true);return;}zonaHace("toma",id);}
@@ -51,8 +51,8 @@ function piezasInstalar(){ // una vez, después de zonasInstalar
 function pzSuceso(e,M){
   if(!["levanta","suelta","mira","instala"].includes(e.t))return false;
   const D=PZA_.lista[e.id],s=M.pasos.find(q=>q.pieza===e.id);
-  if(e.t==="levanta"){sfx("clang");if(e.mio)toast("LLEVAS "+D.la.toUpperCase()+(D.aire?" · A SU LADO NO GASTAS FILTRO":"")+" · E PARA SOLTARLA","#83ffd7",true);if(e.primera)zonaDice(M,s.dice);}
-  else if(e.t==="suelta"){sfx("clava");toast((e.mio?"DEJASTE ":"QUEDÓ EN EL SUELO: ")+(e.mio?D.la.toUpperCase()+" EN EL SUELO":D.nombre),e.mio?"#e8dcc0":"#ffb347",true);}
+  if(e.t==="levanta"){if(!pzpSuena(e))sfx("clang");if(e.mio)toast("LLEVAS "+D.la.toUpperCase()+(D.aire?" · A SU LADO NO GASTAS FILTRO":"")+" · E PARA SOLTARLA","#83ffd7",true);if(e.primera)zonaDice(M,s.dice);}
+  else if(e.t==="suelta"){if(!pzpSuena(e))sfx("clava");toast((e.mio?"DEJASTE ":"QUEDÓ EN EL SUELO: ")+(e.mio?D.la.toUpperCase()+" EN EL SUELO":D.nombre),e.mio?"#e8dcc0":"#ffb347",true);}
   else if(e.t==="mira"){sfx("radio");zonaDice(M,s.nada+D.lugares[e.l].en+".");toast("ESTÁ EN: "+D.lugares[e.l].nombre,"#83ffd7",true);}
   else{sfx("recoge");if(s.puesta)enMetro(players[0])?radioContesta(s.puesta,"#d8cfae",OFI_[M.de].nombre.toUpperCase()):zonaDice(M,s.puesta);toast(e.fria?"LLEGÓ FRÍA · AL ALIJO: "+nombreDe(D.fria.da).toUpperCase():e.fria===false?"INSTALADO: "+D.nombre+" · LLEGÓ TIBIA":"INSTALADO: "+D.nombre,"#83ffd7",true);if(!enRed){inventario.refrescar();cicloGuardar();}}
   return true;
@@ -67,7 +67,7 @@ function pzMarcas(){
 }
 // un cuadro (la llama updZonasPM)
 function updTraidas(dt){
-  updPone(dt);
+  pzpCambia(null,pzLleva(players[0]));updPone(dt);pzpAnota();
   const p=ZONV.p,z=pzPaso(p)?p.z:null,D=pzLleva(players[0]),pz=ciclo.alijo.pz||{};
   PZV.bulto=!D||st.inmovil?pzpMio()?.B||null:D===HER_.peso?herBulto():pzMio(pzId(D)).tp;
   if(PZV.bulto&&CUERPO.bulto!==PZV.bulto||!PZV.bulto&&(CUERPO.bulto===HERV.manos.yo||Object.values(PZV.manos).some(q=>q.tp===CUERPO.bulto)))cargarBulto(CUERPO,null);
@@ -75,6 +75,6 @@ function updTraidas(dt){
     const mia=!!z&&z.id===q.id&&z.e===0;
     q.v.g.visible=mia&&z.l===q.i;if(q.n){q.n.g.visible=mia&&z.l!==q.i&&!z.v;}
   }
-  for(const id in PZV.suelo)PZV.suelo[id].forEach((o,k)=>{o.visible=!!z&&z.id===id&&z.e===2&&!!z.pm===!!k;if(o.visible)o.position.set(z.x,z.y,z.z);});
+  for(const id in PZV.suelo)PZV.suelo[id].forEach((o,k)=>{o.visible=!!z&&z.id===id&&z.e===2&&!!z.pm===!!k&&!pzpAire(id);if(o.visible){o.position.set(z.x,z.y,z.z);o.rotation.y=z.g||0;}});
   for(const id in PZV.puestas)PZV.puestas[id].visible=pzpLista(id);
 }

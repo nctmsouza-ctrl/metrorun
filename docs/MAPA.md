@@ -11,20 +11,20 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 211 KB, 1737 líneas
-_pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
+## js/config.js — 213 KB, 1751 líneas
+_dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
 ## js/config-zonas.js — 5 KB, 50 líneas
 _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m entre ganchos · alto: el riel · r: _
 
-## js/config-piezas.js — 23 KB, 136 líneas
+## js/config-piezas.js — 23 KB, 137 líneas
 _en qué zona se instala cada una, y cómo se dice. El punto justo es su puesta (pzDonde)_
 
-## js/config-volver.js — 20 KB, 131 líneas
+## js/config-volver.js — 21 KB, 133 líneas
 _lo que espera en la compuerta al volver a salir, por racha (1, 2, 3…). Una vez por cada salida que contó_
 
-## js/config-volver-gente.js — 4 KB, 25 líneas
+## js/config-volver-gente.js — 5 KB, 34 líneas
 
 ## js/config-pendientes.js — 16 KB, 127 líneas
 _números de cada modo_
@@ -945,7 +945,7 @@ _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le rest
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
 
-## js/juego/personajes-armas.js — 14 KB, 152 líneas
+## js/juego/personajes-armas.js — 15 KB, 152 líneas
 _empuñadura inclinada y guardamonte, comunes a casi todas_
 `ARMAS3D:6` `delTaller:37` `INFO:47` `AG_DEF:68` `AG_TIPO:75` `agarre:77` `GEO:84` `MATG:86` `geo:87` `malla:95` `PIEL:102` `IZQ:103` `MFP:106` `manosGLB:107` `manos:115` `vestirArma:144`
 
@@ -953,9 +953,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:51` `EJE:52` `jala:53`
 
-## js/juego/personajes-agarre.js — 47 KB, 473 líneas
+## js/juego/personajes-agarre.js — 47 KB, 475 líneas
 _giro de la mano derecha respecto del cañón, en las armas con gatillo_
-`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:62` `_dentro:83` `_saca:91` `_brazoIK:103` `_cruza:152` `_brazoPone:155` `_hombro:157` `agarreManos:169` `_recargaMano:226` `_apoyoIzq:234` `_porte:242` `poseArmaIK:243` `_brazosRetazos:301` `_brazosGeo:307` `_brazosAngosta:321` `_brazosHolgura:334` `_fpMarco:347` `_hombroIzqFP:361` `agarreFP:367` `agarreMide:418` `dedosPrepara:442` `_dedos:466`
+`AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:63` `_dentro:84` `_saca:92` `_brazoIK:104` `_cruza:153` `_brazoPone:156` `_hombro:158` `agarreManos:170` `_recargaMano:227` `_apoyoIzq:235` `_porte:243` `poseArmaIK:244` `_brazosRetazos:303` `_brazosGeo:309` `_brazosAngosta:323` `_brazosHolgura:336` `_fpMarco:349` `_hombroIzqFP:363` `agarreFP:369` `agarreMide:420` `dedosPrepara:444` `_dedos:468`
 
 ## js/juego/personajes-deltoides.js — 5 KB, 49 líneas
 _el hueso de ayuda de un brazo (K.armL o K.armR)_
@@ -990,9 +990,9 @@ _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
 `CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:48` `caraDe:132` `peloPartes:140` `peloAlisa:150` `peloHebras:162` `peloMat:169` `bigoteNace:178` `bigotePega:200` `peloArma:205` `trenzaVieja:212` `peloViste:267`
 
-## js/juego/cabeza.js — 39 KB, 268 líneas
+## js/juego/cabeza.js — 40 KB, 279 líneas
 _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
-`CABEZA:8` `CABEZA_ARCO:9` `CABEZA_BAJA:10` `CABEZA_TIPO:11` `cabezaAbre:13` `CABEZA_PIEL:19` `cabezaPide:20` `cabezaPiel:27` `cabezaRasgos:30` `cabezaForma:35` `cabezaJunta:49` `cabezaAros:61` `cabezaPanuelo:69` `cabezaRef:145` `CABEZA_PLIEGUE:147` `cabezaCierra:148` `cabezaRaices:159` `cabezaDe:166` `CAB_V:167` `cabezaParte:237` `cabezaMat:243` `cabezaViste:265`
+`CABEZA:8` `CABEZA_ARCO:9` `CABEZA_BAJA:10` `CABEZA_TIPO:11` `cabezaAbre:13` `CABEZA_PIEL:19` `cabezaPide:20` `cabezaPiel:27` `cabezaRasgos:30` `cabezaForma:35` `cabezaJunta:49` `cabezaAros:61` `cabezaPanuelo:69` `cabezaRef:145` `CABEZA_PLIEGUE:147` `cabezaCierra:148` `cabezaFosas:159` `cabezaRaices:170` `cabezaDe:177` `CAB_V:178` `cabezaParte:248` `cabezaMat:254` `cabezaViste:276`
 
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
@@ -1005,9 +1005,9 @@ _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
 `MCOR:5` `mcorBusca:7` `mcorArma:24` `mcorLuz:64` `mcorEtiqueta:90`
 
-## js/juego/cejas.js — 27 KB, 212 líneas
+## js/juego/cejas.js — 28 KB, 215 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
-`cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:147` `flequilloPelos:153` `sienesPelos:185`
+`cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:150` `flequilloPelos:156` `sienesPelos:188`
 
 ## js/juego/pestanas.js — 5 KB, 40 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
@@ -1040,9 +1040,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 39 KB, 577 líneas
+## js/juego/personajes-anim.js — 37 KB, 532 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:363` `actitud:383` `SOSTEN:406` `correBrazos:408` `apuntaAnda:410` `brazosArma:418` `poseArma:452` `_ikFK:496` `manoIzqIK:501` `piernaIK:543` `footIK:551`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:318` `actitud:338` `SOSTEN:361` `correBrazos:363` `apuntaAnda:365` `brazosArma:373` `poseArma:407` `_ikFK:451` `manoIzqIK:456` `piernaIK:498` `footIK:506`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -1059,6 +1059,10 @@ _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · c
 ## js/juego/personajes-parkour.js — 5 KB, 51 líneas
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `PKC_:6` `parkourAnda:8` `parkourRitmo:28` `parkourPose:30` `parkourSuelo:42`
+
+## js/juego/personajes-quiebre.js — 5 KB, 53 líneas
+_doblando: la pierna de afuera queda larga y empuja hacia el lado; la de adentro recoge_
+`QUI_:5` `quiebreAnda:6` `quiebreDobla:25` `quiebreTope:36` `quiebreAlto:37` `quiebrePose:40` `quiebreSuelo:49`
 
 ## js/juego/personajes-sigilo.js — 6 KB, 58 líneas
 _fase por segundo. K.sigK elige la medida de cada paso_
@@ -1193,7 +1197,7 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:10` `ARMI:19` `TRAJES_:21` `armUsa:26` `armaCon:34` `armGuarda:46` `armSaca:51` `armGuardado:60` `tallerGuardado:67` `armVer:79` `armTiro:81` `armTope:87` `reparaDesarma:99` `cartGastado:109` `tallerUsar:112` `sobrevivienteRescata:143`
 
-## js/juego/armas.js — 27 KB, 432 líneas
+## js/juego/armas.js — 28 KB, 432 líneas
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
 `DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `HERIDA:221` `impacto:223` `updVuelo:235` `encarar:283` `dispararArma:294` `disparar:328` `K_ALZA:353` `armasEntrada:355` `pintaMarcas:375` `updArmas:389` `jefeSuelta:419` `sueltaMunicion:424`
 
@@ -1261,9 +1265,9 @@ _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
 `escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:196` `alzaPiernas:203` `alzaFrena:208` `alzaArma:213` `alzaToma:221` `alzaRecoge:231` `recogePone:250` `alzaSaca:257` `alzaCarga:259` `alzaRodilla:265` `alzaPaso:272` `alzaPone:281`
 
-## js/juego/personajes-levanta.js — 9 KB, 83 líneas
+## js/juego/personajes-levanta.js — 10 KB, 84 líneas
 _el valor de una tabla [[u, v], …] en u, suave entre una fila y la otra_
-`LEV_:5` `levEn:7` `levLugar:9` `levPone:16` `levFrente:30` `levJunta:35` `levDa:39` `levToma:47` `levTira:53` `levFusil:59` `levPunta:68` `levPisa:73`
+`LEV_:5` `levEn:7` `levLugar:9` `levPone:16` `levFrente:30` `levJunta:35` `levDa:39` `levToma:47` `levTira:53` `levFusil:59` `levPunta:69` `levPisa:74`
 
 ## js/juego/personajes-inercia.js — 6 KB, 52 líneas
 _dónde quedan manos y pies desde el lugar del jugador, sin tocar las matrices. P, h: la cadera, en ese mismo ma_
@@ -1273,17 +1277,17 @@ _dónde quedan manos y pies desde el lugar del jugador, sin tocar las matrices. 
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
 `PRE_:6` `presoArma:17` `presoHacia:22` `presoBrazos:27` `presoToca:36` `presoAnda:52` `presoPose:79` `presoBrazo:101` `presoPone:106`
 
-## js/juego/efectos-tiro.js — 9 KB, 102 líneas
+## js/juego/efectos-tiro.js — 11 KB, 116 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
-`FXT:5` `humo:26` `CAL:30` `tiro:33` `vaina:46` `chispa:55` `toma:62` `alumbra:66` `relampago:73` `upd:77`
+`FXT:5` `humo:26` `CAL:30` `tiro:33` `boca:49` `vaina:60` `chispa:69` `toma:76` `alumbra:80` `relampago:87` `upd:91`
 
 ## js/juego/efectos-impacto.js — 3 KB, 47 líneas
 _borde picado y claro, hoyo oscuro_
 `IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:40`
 
-## js/juego/efectos-sangre.js — 19 KB, 137 líneas
+## js/juego/efectos-sangre.js — 20 KB, 138 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
-`SANGRE:7` `TINTE:14` `moja:30` `liquido:44` `charcoDibujo:52` `gotasDibujo:60` `piso:79` `mancha:80` `muro:84` `salpica:89` `rompe:104` `chorrea:112` `gotea:116` `charco:118` `tiro:121` `marca:124` `upd:125`
+`SANGRE:7` `TINTE:14` `moja:31` `liquido:45` `charcoDibujo:53` `gotasDibujo:61` `piso:80` `mancha:81` `muro:85` `salpica:90` `rompe:105` `chorrea:113` `gotea:117` `charco:119` `tiro:122` `marca:125` `upd:126`
 
 ## js/juego/charcos.js — 4 KB, 43 líneas
 _gotas que saltan de (x,y,z) empujadas por (vx,vz). k: 0,3 paso lento, 1 carrera, 2 caída o jefe_
@@ -1485,9 +1489,9 @@ _¿todavía hay que llevarlo? Mientras tanto Catalina no se separa de él_
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
 `ZON_:8` `zonasPide:17` `zonaLugar:24` `zonaOla:37` `zonaSigue:41` `zonaLlama:43` `zonaUsar:48` `zonaCumplida:67` `zonaPaso:74` `zonasGuardadas:92`
 
-## js/juego/piezas.js — 8 KB, 98 líneas
+## js/juego/piezas.js — 9 KB, 109 líneas
 _en qué zona se instala cada una, y dónde_
-`PZA_:8` `PZ_ZONA:10` `pzNace:18` `pzLugar:24` `pzCae:31` `pzUsar:33` `pzAnda:50` `pzGuardado:66` `pzFaltan:76` `pzAhora:78` `pzAca:87` `PZ_PRUEBA:97`
+`PZA_:8` `PZ_ZONA:10` `pzNace:18` `pzLugar:24` `pzDelante:32` `pzCae:42` `pzUsar:44` `pzAnda:61` `pzGuardado:77` `pzFaltan:87` `pzAhora:89` `pzAca:98` `PZ_PRUEBA:108`
 
 ## js/juego/zonas-modos.js — 7 KB, 97 líneas
 _lo que hay al lado de lo que se defiende y no se mueve (junto: la antena, la bomba, la mesa): choca igual juga_
@@ -1947,7 +1951,7 @@ _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del p
 _lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta que toque. El farol que lo señala,_
 `ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:23` `zonaDuerme:39` `zonaSuceso:44` `zonaEntrega:67` `zonaLinea:69` `zonaLineas:74` `zonaFaltan:84` `zonaMapa:88` `updZonasPM:96`
 
-## js/juego/piezas-vista.js — 6 KB, 81 líneas
+## js/juego/piezas-vista.js — 7 KB, 81 líneas
 _instalada: sola, sobre su mesita o colgada del techo_
 `PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:22` `pzBulto:26` `pzSoltar:28` `pzToma:29` `piezasInstalar:30` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
 
@@ -2007,9 +2011,13 @@ _a qué z está el frente de un mueble en ese punto; si no hay nada ahí, z0_
 _el tablero: chapa esmaltada con la línea y sus estaciones, saltada en los bordes, y lo que él anota encima_
 `NV_LINEA:6` `nvLinea:8` `nvCajon:25` `nvLampara:31` `nvRadio:40` `nivelesCosas:48` `nvBrillo:54` `nvAnda:55`
 
-## js/juego/piezas-pone.js — 7 KB, 77 líneas
+## js/juego/piezas-pone.js — 7 KB, 79 líneas
 _en el suelo o en alto: hay que agacharse para dejarla_
-`PZP:4` `pzpMesa:11` `pzpMarca:17` `pzpInstalar:29` `pzPone:34` `pzpFin:41` `pzpOjo:52` `updPone:58`
+`PZP:4` `pzpMesa:11` `pzpMarca:17` `pzpInstalar:29` `pzPone:34` `pzpFin:42` `pzpOjo:53` `updPone:59`
+
+## js/juego/piezas-alza.js — 5 KB, 58 líneas
+_dónde está apoyado un bulto ahora: {x,y,z,g: su giro,pm}, o null si nadie lo ve apoyado_
+`PZL:5` `pzpSitio:8` `pzpAnota:17` `pzpCambia:26` `pzpSube:44` `pzpGuia:54`
 
 ## js/juego/encargos-vista.js — 15 KB, 153 líneas
 _lo que llega del servidor_
@@ -2071,13 +2079,13 @@ _dónde va cada mano en el muro, en m desde el centro: [x, y, giro, tamaño, zur
 _cajón de tablas con dos asas de cuerda, la base en el origen_
 `RCJ:5` `recibeCajon:7` `recibeLlena:17` `recibeSuelta:38` `updCaja:40` `recibeDeja:50` `recibeMuestra:55` `recibeMiraCaja:60`
 
-## js/juego/recibe-mesa.js — 3 KB, 37 líneas
+## js/juego/recibe-mesa.js — 6 KB, 62 líneas
 _de lata enlozada, con el asa hacia afuera y té adentro. La base en el origen_
-`TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `updMesa:29`
+`TAZA:4` `tazaMalla:6` `mesaInstalar:14` `tazaDeja:17` `tazaSorbo:19` `LATAS:29` `lataMalla:30` `updLatas:40` `updMesa:53`
 
-## js/juego/recibe-animo.js — 8 KB, 80 líneas
+## js/juego/recibe-animo.js — 8 KB, 83 líneas
 _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se le ve (0 a 1) · v.am: cuánto tiene_
-`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `recibeMesa:44` `updMesaCome:49` `recibeMiraCajon:55` `updVecinoEspera:59` `recibeSaludo:67` `recibeGesto:73`
+`recibeAnimo:6` `updAnimo:14` `recibeVecino:20` `recibeVecinoFrase:29` `recibeVecinoDice:34` `recibeMiraVecino:39` `recibeMesa:44` `updMesaCome:49` `recibeMiraCajon:58` `updVecinoEspera:62` `recibeSaludo:70` `recibeGesto:76`
 
 ## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_

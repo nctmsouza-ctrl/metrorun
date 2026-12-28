@@ -54,8 +54,9 @@ const CONFIG = {
   },
 
   deltoides: { // el hombro de la manga (personajes-deltoides.js). Solo dibujo
-    gira: { atleta: 0.6, ingeniero: 0.6, grafitera: 0.6, cantante: 0.6 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. La médica y el veterinario quedan con la manga de siempre: girando a medias se les hacía una bola
+    gira: { atleta: 0.6, ingeniero: 0.6, grafitera: 0.6, cantante: 0.6, medica: 0.99 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. El veterinario queda con la manga de siempre: girando a medias se le hacía una bola. La de la médica es una pieza suelta: sube entera con el brazo (0,99) y no se da vuelta con él
     placas: ["atleta", "cantante"], // en cuáles las hombreras duras también giran a medias; en las otras las láminas se separaban
+    enteras: ["medica"], // en cuáles toda pieza rígida del brazo (manga de la túnica, hombrera, brazal) sigue al hueso de ayuda completa: con el brazo cruzado, la manga mostraba su cara de adentro, que es oscura, y la hombrera quedaba bajo la túnica
     tuerce: 0.15,        // cuánto lo acompaña cuando el brazo gira sobre sí mismo (al cruzarlo por delante)
     pieza: -0.15,        // m respecto de la articulación: una pieza suelta que no baja de aquí (una lámina de la hombrera) gira entera, sin torcerse
     alto: [-0.12, 0.02],  // m respecto de la articulación: desde dónde empieza a ser hombro y desde dónde lo es entero
@@ -88,6 +89,16 @@ const CONFIG = {
   },
 
   /* ---- La carrera propia, por vocación (solo dibujo). Qué es cada número, en la atleta ---- */
+  quiebre: { // doblar en seco corriendo y el quiebre de la atleta (personajes-quiebre.js). Solo dibujo
+    yaPisa: 0.7, apura: 50, // rad de fase: si el pie de afuera recién pisó, sirve ese · rad/s con que se adelanta el paso para pisar con él
+    // dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto se abre la pierna de afuera, doblando y en el pisotón · cruza, recoge, rodilla: la de adentro · tronco: hacia adelante · mira: el pecho hacia donde dobla · ladea: en el pisotón · tope: lo más que se ladea la cadera · m: baja, y hondo: lo más que baja en total; frena: y cuánto más al devolverse
+    dobla: { dura: [0.26, 0.34], aguanta: 0.55, abre: 0.18, clava: 0.3, cruza: 0.05, recoge: 0.3, rodilla: 0.25, tronco: 0.1, mira: 0.28, ladea: 0.12, tope: 0.36, baja: 0.03, hondo: 0.13, frena: 0.09 },
+    // [momento de 0 a 1, valor]. va: rad que se abre hacia donde salta la pierna que recibe · empuja: la otra (el ladeo de la cadera ya la abre) · Alza: rodilla que sube al empujar · Rod: rodillas · ladea: tronco hacia donde va, y al recibir se echa atrás · alto: m de los pies al suelo
+    salta: { agacha: 0.45, tronco: 0.2,
+      va: [[0, 0.15], [0.4, 0.55], [0.72, 0.72], [1, 0.45]], vaAlza: [[0, 0.3], [0.28, 0.5], [0.7, 0], [1, 0]], vaRod: [[0, 1.2], [0.25, 1.35], [0.7, 0.3], [0.88, 1.2], [1, 1.25]],
+      empuja: [[0, 0.05], [0.28, -0.08], [0.6, -0.35], [1, 0]], empujaRod: [[0, 1], [0.28, 0.12], [0.6, 1.3], [1, 1.5]],
+      ladea: [[0, 0.3], [0.25, 0.68], [0.62, 0.34], [0.85, -0.24], [1, -0.05]], alto: [[0, 0], [0.28, 0], [0.5, 0.04], [0.74, 0], [1, 0]] }
+  },
   parkour: {
     atleta: {
       tronco: 0.85,        // rad: lo más que se echa adelante el tronco, en el arranque más fuerte
@@ -811,11 +822,12 @@ const CONFIG = {
      PERILLAS: camara, modelo, dispersion y balanceo valen 1; 0 lo apaga, 1.5 es una vez y media. Se pueden cambiar jugando, en la consola (F12): CONFIG.retroceso.camara = 1.3
      Cómo se calcula: impulso = bala x velocidad + pólvora x velocidad de los gases; energía = impulso² / (2 x peso del arma). De esa energía sale todo lo demás,
      así que cambiar el peso de un arma o su cartucho cambia su retroceso, y el orden entre armas se mantiene solo. */
-  // el fogonazo de cada arma, para que se distingan de un vistazo y no tapen a la criatura. tam: m de la bola · largo: m de la lengua hacia adelante · dura: s, apagándose · ancho: cuánto se abre hacia los lados (la escopeta) · brillo: menos de 1 y no se quema el centro · lados: si además salen gases por los costados · humo: cuánto se ve el humo del arma propia · apuntando: tam, brillo y luz sobre lo de alrededor que queda del propio con el arma en la cara, donde el cañón está justo delante de la criatura · lejos: m delante del cañón desde donde alumbra (siempre)
+  // el fogonazo de cada arma, para que se distingan de un vistazo y no tapen a la criatura. tam: m de la bola · largo: m de la lengua hacia adelante · dura: s, apagándose · ancho: cuánto se abre hacia los lados (la escopeta) · brillo: menos de 1 y no se quema el centro · lados: si además salen gases por los costados · humo: cuánto se ve el humo del arma propia · apuntando: tam, brillo, humo y luz sobre lo de alrededor que queda del propio con el arma en la cara, donde el cañón está justo delante de la criatura · lejos: m delante del cañón desde donde alumbra (siempre)
   fogonazo: {
-    apuntando: { tam: 0.9, brillo: 0.8, luz: 0.7, lejos: 0.8 },
-    pistol: { tam: 0.42, largo: 0.45, dura: 0.042, humo: 0.3 }, revolver: { tam: 0.66, largo: 0.8, dura: 0.065, lados: true, brillo: 0.88, humo: 0.7 },
-    bombeo: { tam: 1, largo: 1.2, dura: 0.08, ancho: 1.45, brillo: 0.85, humo: 1 }, cerrojo: { tam: 0.66, largo: 2, dura: 0.07, lados: true, brillo: 0.9, humo: 0.8 },
+    apuntando: { tam: 0.9, brillo: 0.8, luz: 0.7, lejos: 0.8, humo: 0.35 },
+    propio: { nube: 1.7, hebra: 1.1, grosor: 0.3, cada: 0.07 }, // el humo del arma de uno: cuánto se ve la nube del tiro y el hilo que sale después del cañón, m de ese hilo, y s entre cada bocanada. hebra, en cada arma: s que sigue saliendo
+    pistol: { tam: 0.42, largo: 0.45, dura: 0.042, humo: 0.3, hebra: 0.1 }, revolver: { tam: 0.5, largo: 0.7, dura: 0.06, lados: true, brillo: 0.88, humo: 0.7, hebra: 0.4 },
+    bombeo: { tam: 1, largo: 1.2, dura: 0.08, ancho: 1.45, brillo: 0.85, humo: 1, hebra: 0.45 }, cerrojo: { tam: 0.66, largo: 2, dura: 0.07, lados: true, brillo: 0.9, humo: 0.8, hebra: 0.5 },
     subfusil: { tam: 0.42, largo: 0.5, dura: 0.036, humo: 0.2 }, carabina: { tam: 0.28, largo: 0.32, dura: 0.034, humo: 0.2 }, fusil: { tam: 0.5, largo: 0.8, dura: 0.042, lados: true, humo: 0.3 },
     otra: { tam: 0.5, largo: 0.6, dura: 0.045, humo: 0.4 }
   },
@@ -1329,7 +1341,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
     pegado: [0.12, 0.45], // parte de su velocidad que lleva el chorro antes y después de cortarse en gotas: con 1, se despega entero de la herida
     vive: [0.32, 0.46], vivo: 1.7, chico: 1, // s que dura cada chorro, cuánto más claro va que el rocío, y cuánto más grande sale en las criaturas de porte humano
+    forma: { bala: { abre: 0.22, largo: 1.2, ancho: 0.62, junto: 0 }, perdigones: { abre: 1.3, largo: 0.8, ancho: 0.85, junto: 0.13 }, fuerza: [0.85, 0.22] }, // fuerza: cuánto más lejos llega según el golpe · el chorro según lo que entró. abre: rad entre chorros · largo y ancho: cuánto se estira y se angosta el dibujo · junto: m a la redonda en que se reparten
     rompe: 0.55, trozos: 18, // a qué parte de su vida (0 a 1) el chorro se corta en gotas que caen, y cuántas por cada uno
+    cae: { dura: [0.35, 0.9], jefe: 1.9 }, // s que siguen cayendo esas gotas, y cuánto más gruesas en un chorro grande: en un jefe no se veían
     estira: 2.2,      // cuánto se alarga una gota que va rápido: con 5 parecían palitos
     fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
     jefe: 2.2,        // cuánto más grande sale en los jefes y las grandes
@@ -1507,6 +1521,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     herida: { clavadora: 0.42, ballesta: 0.5, subfusil: 0.66, carabina: 0.5, pistol: 0.75, fusil: 0.85, revolver: 1, cerrojo: 1.1, bombeo: 0.62, perdigones: { abre: [0.06, 0.24], perdigon: [0.03, 0.05], max: 5, jefe: { abre: [0.45, 1.3], perdigon: [0.2, 0.32], max: 3 } } },
     // lo que queda clavado en el cuerpo. sale: m que asoman · chueco: cuánto se tuerce al entrar · grosor y largo: agrandado, para que se vea a diez metros · quiebra: largo del virote que no se recupera · tirita: rad · sujeta: s antes de soltarse de una viva
     clavado: { ballesta: { sale: 0.36, grosor: 1.8, largo: 1.35, quiebra: 0.75, tirita: 0.16, chueco: 0.3 }, clavadora: { sale: 0.065, grosor: 0.95, largo: 2.1, tirita: 0.1, chueco: 0.5 }, porCuerpo: 18, total: 90, sujeta: 8 },
+    heridaJefe: [0.1, 1.2], // en un jefe, cuánto cambia el hoyo según el arma (fijo + parte de «herida»): el revólver y el cerrojo abren uno grande, la pistola uno mediano
     entrePatas: 0.4, // parte del alto de un jefe a la que un tiro que pasó de largo todavía encuentra carne: la herida y la sangre van a la pata o la panza más cercana
     canilla: 0.2, // y en ese caso, cuánto más arriba se busca, en partes de su alto: a ras de suelo quedaba en la punta de un dedo; así va a la canilla o al bajo vientre
     alLado: 3, // cuánto pesa que un pedazo quede al costado de la punta del fierro: más alto, la herida cae más justo donde pega, aunque ese pedazo esté más atrás

@@ -94,12 +94,8 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     voltereta(s,TJ); // personajes-desliza.js
   }else if(s.sliding){
     deslizaPose(s,K,TJ); // personajes-desliza.js
-  }else if(dashing&&s.vx*-Math.sin(s.face)+s.vz*-Math.cos(s.face)<Math.hypot(s.vx,s.vz)*0.6){ // quiebre de lado o hacia atrás: agachado y echado hacia donde va, sin dejar de mirar al frente
-    const d=Math.hypot(s.vx,s.vz)||1,la=(s.vx*Math.cos(s.face)-s.vz*Math.sin(s.face))/d,at=-(s.vx*-Math.sin(s.face)+s.vz*-Math.cos(s.face))/d,i=Math.max(0,-la),r=Math.max(0,la),b=Math.max(0,at); // la: a la derecha · at: hacia atrás
-    TJ.hipsRZ=-la*0.42;TJ.spRZ=la*0.12;TJ.chRZ=la*0.14;TJ.hdRZ=la*0.12;TJ.spRX=-0.3-0.1*b;TJ.chRX=-0.22;TJ.hdRX=0.42;
-    TJ.thLX=0.75+0.3*b;TJ.knL=1.25-0.5*r+0.1*b;TJ.anL=0.35;TJ.thLZ=-0.12-0.3*i+0.2*r;
-    TJ.thRX=0.75-0.9*b;TJ.knR=1.25-0.5*i-0.5*b;TJ.anR=0.35;TJ.thRZ=0.12+0.3*r-0.2*i;
-    TJ.shLX=0.5;TJ.elL=1.1;TJ.shLZ=-0.5-0.3*r;TJ.shRX=0.5;TJ.elR=1.1;TJ.shRZ=0.5+0.3*i;TJ.hair=0.5;
+  }else if(dashing&&K.qb?.on){
+    quiebrePose(s,K,TJ); // personajes-quiebre.js
   }else if(dashing){
     TJ.spRX=-0.5;
     TJ.chRX=-0.5;
@@ -191,50 +187,8 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   {const on=!air&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&hv>3.5&&s.dashT<=0;
   const tgt=on?clamp(s.cutA||0,-1.9,1.9):0;
   s.cutS=(s.cutS||0)+(tgt-(s.cutS||0))*Math.min(1,9*dt);
-   const cs=s.cutS,k=clamp(Math.abs(cs)/1.1,0,1)*clamp(hv/7,0.4,1.2),sg=cs>=0?1:-1;
-   if(k>0.01){const out=sg>0;
-     TJ.thLX+=0.2*k;TJ.thRX+=0.2*k;TJ.knL+=0.32*k;TJ.knR+=0.32*k;TJ.anL+=0.1*k;TJ.anR+=0.1*k;
-     TJ.chRX-=0.16*k;TJ.spRX-=0.08*k;TJ.hdRX+=0.1*k;
-     if(out){TJ.thRZ+=0.42*k;TJ.knR+=0.12*k;TJ.thLZ+=0.12*k;}else{TJ.thLZ-=0.42*k;TJ.knL+=0.12*k;TJ.thRZ-=0.12*k;}
-     TJ.chRY+=sg*0.3*k;TJ.hdRY+=sg*0.45*k;TJ.hipsRY-=sg*0.12*k;
-     if(out){
-       TJ.shRZ+=0.7*k;
-       TJ.shRX-=0.3*k;
-       TJ.shLX+=0.5*k;
-       TJ.shLZ+=0.15*k;
-     }else{
-       TJ.shLZ-=0.7*k;
-       TJ.shLX-=0.3*k;
-       TJ.shRX+=0.5*k;
-       TJ.shRZ-=0.15*k;
-     }
-     TJ.bob-=0.05*k;}
    TJ.hipsRZ+=-s.bank*0.45;}
-  // PASO LATERAL de corte
-  if(s.plantT>0&&!air&&!s.sliding&&s.flipT<=0){const kp=Math.sin(Math.PI*(1-s.plantT/0.26)),sg=s.plantDir||1,out=sg>0;
-    if(out){
-      TJ.thRZ+=0.62*kp;
-      TJ.thRX+=0.15*kp;
-      TJ.knR+=0.8*kp;
-      TJ.thLX-=0.45*kp;
-      TJ.knL+=1.1*kp;
-      TJ.thLZ+=0.1*kp;
-      TJ.shRZ+=0.5*kp;
-      TJ.shLX+=0.4*kp;
-      TJ.shRX-=0.3*kp;
-    }
-    else{
-      TJ.thLZ-=0.62*kp;
-      TJ.thLX+=0.15*kp;
-      TJ.knL+=0.8*kp;
-      TJ.thRX-=0.45*kp;
-      TJ.knR+=1.1*kp;
-      TJ.thRZ-=0.1*kp;
-      TJ.shLZ-=0.5*kp;
-      TJ.shRX+=0.4*kp;
-      TJ.shLX-=0.3*kp;
-    }
-    TJ.bob-=0.1*kp;TJ.hipsRZ+=sg*0.25*kp;TJ.spRZ+=sg*0.2*kp;TJ.chRY+=sg*0.55*kp;TJ.hdRY+=sg*0.5*kp;TJ.chRX-=0.1*kp;}
+  if(!air&&!s.sliding&&s.flipT<=0&&K.qb)quiebreDobla(s,K,TJ); // personajes-quiebre.js
   if(!air&&!s.sliding&&s.flipT<=0){
     const ac=clamp(s.acc*0.011,-0.22,0.34)*(1-1.5*at);
     TJ.chRX-=ac*0.55;
@@ -281,6 +235,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   poseSigilo(s,hv,dt,K,air);
   actitud(s,hv,K);parkourPose(s,hv,K);
   presoBrazo(K,TJ,true);brazosArma(s,hv,K);presoBrazo(K,TJ,false);
+  quiebreTope(s,K,TJ);
   TJ.spRZ+=-s.bank*0.8-TJ.hipsRZ*0.6;TJ.chRZ+=-s.bank*0.4-TJ.hipsRZ*0.3;TJ.hdRZ=s.bank*0.5;
   TJ.wrL=-0.2*TJ.elL;TJ.wrR=TJ.wrR||-0.2*TJ.elR;TJ.nkRX=-TJ.hdRX*0.3-cuelloRueda(s);
   // balanceo secundario (mochila, botiquín de cadera, abrigo/falda y antena con inercia de zancada, giro y salto)
@@ -338,7 +293,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   if(K.reW>0){ // al arrodillarse la cadera baja lo que doblan las piernas: apoya el pie o la rodilla, lo que llegue primero
     const pie=(th,kn)=>{const a=Math.cos(th),b=Math.cos(th-kn);return Math.max(16*a+15*b+4*Math.max(0,b),16*a+4.1)*V;},ya=suave((K.reW-0.9)/0.1);
     target=lerp(lerp(target,Math.max(pie(C.thLX,C.knL),pie(C.thRX,C.knR)),suave(K.reW/0.15)),(20.1-CONFIG.acciones.reanima.baja*tirRitmo()*(K.reP??1))*V,ya);}
-  target=deslizaAlto(K,target);
+  target=quiebreAlto(K,deslizaAlto(K,target));
   K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):K.imp?.w>0?90:lerp(30,90,sg))*dt));hips.position.y=K.hipY;
   const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv-impulsoBaja(s,K)-habBaja(s,K,dt);
   if(s.flipT>0){
@@ -419,7 +374,7 @@ function brazosArma(s,hv,K){
   const TJ=K.TJ,I=K.arma&&ARMAS3D.INFO[K.arma];
   if(K.bulto){K.apuntaT=K.llevaT=0;TJ.chRY*=0.3;TJ.hipsRX*=0.35;TJ.spRX*=0.35;TJ.chRX=TJ.chRX*0.35+0.06;return;} // con un bulto en las manos: el tronco firme y algo hacia atrás (personajes-carga.js)
   K.ruedaT=I&&I.tipo==="dos"&&!K.libre&&s.flipT>0&&s.onGround?1:0;if(K.ruedaT){K.apuntaT=0;K.llevaT=1;return;} // rodando no suelta el arma larga: la abraza
-  if(!I||K.libre||s.trepa!=null||s.flipT>0||s.dashT>0||(s.wallTouch&&!s.onGround)){K.apuntaT=0;K.llevaT=0;return;}
+  if(!I||K.libre||s.trepa!=null||s.flipT>0||s.dashT>0&&!K.qb?.on||(s.wallTouch&&!s.onGround)){K.apuntaT=0;K.llevaT=0;return;}
   const alza=clamp(K.alza||0,-0.9,0.9),r=K.recargando||0;
   K.apuntaT=(s.aimT>0||K.carga)&&I.tipo!=="golpe"&&!r?1:0;
   K.llevaT=1;
@@ -465,7 +420,7 @@ function poseArma(s,hv,dt,K){
     .multiply(K.armR.el.quaternion).multiply(K.armR.wr.quaternion).conjugate();
   if(K.ag){ // poseArmaIK cruza el arma al pecho entre 7,5 y 9,5 m/s: se le pasa esa rapidez según correBrazos
     K.ruedaW=(K.ruedaW||0)+((K.ruedaT||0)-(K.ruedaW||0))*(1-Math.exp(-(K.ruedaT?30:12)*dt));const c=s.onGround?correBrazos(hv,s,K)*(1-K.ruedaW):0,A=K.armL,q=_izq;q[0].copy(A.sh.quaternion);q[1].copy(A.el.quaternion);q[2].copy(A.wr.quaternion);
-    poseArmaIK(s,7.5+2*c,dt,K,I,k);
+    K.andV=K.para?K.para.ayu?0:9:K.acc&&(K.acc.aire||K.acc.tl<1)?9:hv;poseArmaIK(s,7.5+2*c,dt,K,I,k);
     // arma larga corriendo (menos la ballesta, cuyas palas estorban): la izquierda suelta el guardamano y vuelve a su braceo; al apuntar o recargar, la toma de inmediato
     _izq[0].premultiply(_qB.setFromAxisAngle(_ejeZ,-0.16*c)); // el brazo que bracea, algo más abierto
     K.suelta=I.tipo==="dos"&&K.arma!=="ballesta"?(K.corW||0)*(1-K.apuntaW)*(1-(K.recW||0))*K.llevaW:0;K.suelta=Math.max(K.suelta,golpeTambalea(K)*(1-(K.recW||0)),presoSuelta(K),I.tipo==="golpe"&&K.acc&&!(K.golpeK>0)&&!dosManosDe(K)?Math.min(1,K.acc.brA*ACC_.cae.brazos.suelta):0);

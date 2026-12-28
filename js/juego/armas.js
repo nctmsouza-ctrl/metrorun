@@ -159,9 +159,9 @@ for(let i=0;i<14;i++){
   m.visible=false;m.frustumCulled=false;scene.add(m);ESTELAS.push({m,t:0});
 }
 let _es=0;
-function estela(x,y,z,d,L){
-  if(L<1)return;
-  const e=ESTELAS[_es++%ESTELAS.length],l=Math.min(L,14),c=L-l/2;
+function estela(x,y,z,d,L,e=ESTELAS[_es++%ESTELAS.length],fin=null){ // fin: hasta dónde llegó, en las del arma propia, para volver a trazarla desde la boca (FXT.boca)
+  e.fin=fin;if(L<1)return;
+  const l=Math.min(L,14),c=L-l/2;
   e.m.position.set(x+d[0]*c,y+d[1]*c,z+d[2]*c);e.m.lookAt(x+d[0]*(c+9),y+d[1]*(c+9),z+d[2]*(c+9));
   e.m.scale.set(1,1,l);e.m.visible=true;e.t=0.06;
 }
@@ -228,7 +228,7 @@ function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,zona,cab,ky=0,parte=1){
   const suenio=a.duerme||0;
   if(suenio&&e.stun<=0)popup(e.isBoss?"ATURDIDO":"DORMIDO",e.x,e.y+e.h+1.1,e.z,"#bfe3d0");
   if(cabeza&&!a.duerme)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
-  if(!SIN_DIBUJO&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);const da=GOLPE.da(e,x,y,z,kx,ky,kz,dmg,c,undefined,undefined,undefined,0,HERIDA.get(a),a.perdigones?Math.round(parte*a.perdigones):0),p=da||{x,y,z};_clavaR=!!da;SANGRE.tiro(e,p.x,p.y,p.z,kx,0,kz,c,zona,clamp(0.7+dmg/(a.mun?52:70),0.8,CONFIG.sangre.fuerte));if(c&&j.local&&!ZR.ajeno)SANGRE.marca();if(!e.ari&&!(e.jx==="balon"&&zona))sfxPegaBala("carne",x,y,z);}
+  if(!SIN_DIBUJO&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);const da=GOLPE.da(e,x,y,z,kx,ky,kz,dmg,c,undefined,undefined,undefined,0,HERIDA.get(a),a.perdigones?Math.round(parte*a.perdigones):0),p=da||{x,y,z};_clavaR=!!da;SANGRE.tiro(e,p.x,p.y,p.z,kx,0,kz,c,zona,clamp(0.7+dmg/(a.mun?52:70),0.8,CONFIG.sangre.fuerte),a.perdigones?"perdigones":"bala");if(c&&j.local&&!ZR.ajeno)SANGRE.marca();if(!e.ari&&!(e.jx==="balon"&&zona))sfxPegaBala("carne",x,y,z);}
   if(e.ari&&!SIN_DIBUJO)FXT.chispa(x,y,z,zona>0);
   ZR.punto=[x,y,z];hitEnemy(e,dmg,kx,kz,a.empuje*parte,suenio||(a.aturde||0.12)*parte,j,zona);ZR.punto=null;
 }
@@ -310,7 +310,7 @@ function dispararArma(j,id,dir,op={}){
       else if(h.e){ // los perdigones que dan en el mismo enemigo se suman en un solo golpe
         const s=suma.get(h.e)||{n:0,cab:0,d,x,y,z,zona:h.zona};s.n++;if(h.cabeza)s.cab++;suma.set(h.e,s);
       }else if(T<lim&&!SIN_DIBUJO)IMPACTO.bala(x,y,z,d,a,i);
-      if(i<4){const ex=x-bx,ey=y-by,ez=z-bz,l=Math.hypot(ex,ey,ez)||1;estela(bx,by,bz,[ex/l,ey/l,ez/l],l);}
+      if(i<4){const ex=x-bx,ey=y-by,ez=z-bz,l=Math.hypot(ex,ey,ez)||1;estela(bx,by,bz,[ex/l,ey/l,ez/l],l,undefined,j.local?[x,y,z]:null);}
     }
     for(const [e,s] of suma){
       // escopeta: de lejos cada perdigón llega con menos fuerza

@@ -125,7 +125,7 @@ function* cabezaPone(g,id){ // por tramos, como gorroFino (cortes.js)
   const pon=(i,x,h,d,nx,nh,nd,tipo,cx,ch,cd)=>{q.position.set([x,h-baja,-d],i*3);const l=Math.hypot(nx,nh,nd)||1;q.normal.set([nx/l,nh/l,-nd/l],i*3);cara.set([cx,ch,cd,tipo],i*4);
     const y=h-baja+0.25*Math.max(0,d),a=tipo===3||tipo===10?_ctxS(1.32,1.358,y):1,b=(1-a)*_ctxS(1.262,1.285,y),w=[Math.round(a*255),Math.round(b*255)];S.set([...IX,0],i*4);W.set([w[0],w[1],255-w[0]-w[1],0],i*4);};
   for(let i=0;i<D.nv;i++){const j=D.vp[i],o=n0+i;const t=D.tipo[i];pon(o,v(j,0)*(t===5?0.95:1),v(j,2)-(CABEZA_BAJA[t]||0),v(j,1)+(t===3?0.0035:t===4?0.001:0),no[j*3],no[j*3+2],no[j*3+1]+(t===5?0.9*Math.hypot(no[j*3],no[j*3+1],no[j*3+2]):0),CABEZA_TIPO[D.tipo[i]],N0[j*3],N0[j*3+2],N0[j*3+1]+(t===5?0.028:0));
-    foto[o*3]=(D.uv[i*2]/65535-fu)/fw;foto[o*3+1]=1-(D.uv[i*2+1]/65535-fv)/fh;if(D.tipo[i]===2||D.tipo[i]===7){foto[o*3]=D.uv[i*2]/65535;foto[o*3+1]=D.uv[i*2+1]/65535*(D.tipo[i]===7?1.7:1);}par.set([ci[j*3],ci[j*3+2],-ci[j*3+1]],o*3);{const lb=CONFIG.caras.de[id].sexo==="f"?1.412:1.418,pp=CABEZA_TIPO[t]===10||CABEZA_TIPO[t]===3?1-0.75*(1-_ctxS(0.03,0.062,N0[j*3+1]))*(1-_ctxS(1.372,1.392,N0[j*3+2])):1,k=pp-0.78*pp*Math.min(1,Math.abs(N0[j*3])/0.0245)**2.6*Math.exp(-(((N0[j*3+2]-lb)/0.0075)**2))*(t===3||t===4?0:1);boca.set([ab[j*3]*k,ab[j*3+2]*k,-ab[j*3+1]*k],o*3);}if(t===5){const w=_ctxS(0,0.045,v(j,1));boca.set([0,-0.0225*w,0.010*w],o*3);}} // la lengua baja con la mandíbula; la piel de bajo el mentón se queda en la garganta (pp), si no hace un pliegue café
+    foto[o*3]=(D.uv[i*2]/65535-fu)/fw;foto[o*3+1]=1-(D.uv[i*2+1]/65535-fv)/fh;if(D.tipo[i]===2||D.tipo[i]===7){foto[o*3]=D.uv[i*2]/65535;foto[o*3+1]=D.uv[i*2+1]/65535*(D.tipo[i]===7?1.7:1);}par.set([ci[j*3],ci[j*3+2],-ci[j*3+1]],o*3);{const lb=CONFIG.caras.de[id].sexo==="f"?1.412:1.418,pp=CABEZA_TIPO[t]===10||CABEZA_TIPO[t]===3?1-0.75*(1-_ctxS(0.03,0.062,N0[j*3+1]))*(1-_ctxS(1.372,1.392,N0[j*3+2])):1,k=pp-0.78*pp*Math.min(1,Math.abs(N0[j*3])/0.0245)**2.6*Math.exp(-(((N0[j*3+2]-lb)/0.0075)**2))*(t===3||t===4?0:1);boca.set([ab[j*3]*k,ab[j*3+2]*k,-ab[j*3+1]*k],o*3);}if(t===5){const w=_ctxS(0,0.045,v(j,1));boca.set([0,-0.0225*w-1.1*w**0.6*Math.max(0,N0[j*3+2]-1.400),0.017*w],o*3);}} // la lengua baja con la mandíbula y se aplana detrás de los dientes de abajo (quedaba 1 cm más alta, como un bloque); la piel de bajo el mentón se queda en la garganta (pp), si no hace un pliegue café
   yield;const I=[];let o=n0+D.nv;
   for(let e=0;e<2;e++){const lo=[9,9,9],hi=[-9,-9,-9];for(const j of D.ojos[e])for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],v(j,k));hi[k]=Math.max(hi[k],v(j,k));}
     const c=[0,1,2].map(k=>(lo[k]+hi[k])/2),r=[0,1,2].map(k=>(hi[k]-lo[k])/2*CONFIG.caras.globo),t=e?8:9; // e 0: el de la derecha de la persona
@@ -154,6 +154,17 @@ function cabezaCierra(g){
     const Q=g.attributes.cvPar;for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const k=u.desde+i,j=k*3,x=(P[j]-c[0])/r[0],y=(P[j+1]-c[1])/r[1],z=(P[j+2]-c[2])/r[2],l=Math.hypot(x,y,z),w=Math.sqrt(Math.max(0,1-x*x)),pl=l<1.15&&CABEZA_PLIEGUE.has(D.vp[i]);if(!pl&&(z>0||l>1.04||l<0.9||Math.abs(x)>0.75||y<B*w+0.05||y>T*w+0.1||Math.hypot(Q.getX(k),Q.getY(k),Q.getZ(k))>0.0006))continue;
       for(let e=0;e<3;e++)P[j+e]=c[e]+[x,y,z][e]*r[e]*0.88/l;}
     E.push({c:new THREE.Vector3(...c),r:new THREE.Vector3(...r),T,B});}
+}
+// adentro de la nariz casi no entra luz y la piel brillaba naranja. Se mide una vez en la cabeza de base, tirando rayos desde cada punto (la malla es la misma para todos), y va en cvFoto.z como entre los labios
+function cabezaFosas(g){
+  const u=g.userData.cabeza;if(!u)return;const D=CABEZA.d,F=g.attributes.cvFoto;
+  if(!D.fosas){const C=g.attributes.cvCara.array,v=i=>{const j=D.vp[i]*3;return new THREE.Vector3(D.f[j],D.f[j+2],-D.f[j+1]);},en=i=>!D.tipo[i]&&Math.abs(C[(u.desde+i)*4])<0.0165&&C[(u.desde+i)*4+1]>1.42&&C[(u.desde+i)*4+1]<1.460&&C[(u.desde+i)*4+2]>0.05,T=[],N=new Map(),L=D.fosas=[],R=new THREE.Ray(),h=new THREE.Vector3();
+    for(let t=0;t<D.I.length;t+=3){const I=[D.I[t],D.I[t+1],D.I[t+2]];if(!I.every(en))continue;const V=I.map(v),n=V[1].clone().sub(V[0]).cross(V[2].clone().sub(V[0]));T.push(V);for(const i of I){const k=D.vp[i],m=N.get(k);m?m.add(n):N.set(k,n.clone());}}
+    const hecho=new Map();for(let i=0;i<D.nv;i++){const n=N.get(D.vp[i]);if(!n||!en(i))continue;let o=hecho.get(D.vp[i]);
+      if(o===undefined){n.normalize();const e=new THREE.Vector3(Math.abs(n.x)<0.8?1:0,Math.abs(n.x)<0.8?0:1,0).cross(n).normalize(),f=n.clone().cross(e);let c=0;for(let k=0;k<16;k++){const s=Math.sqrt((k+0.5)/16)*0.95,a=k*2.4;R.direction.copy(n).multiplyScalar(Math.sqrt(1-s*s)).addScaledVector(e,s*Math.cos(a)).addScaledVector(f,s*Math.sin(a));R.origin.copy(v(i)).addScaledVector(n,0.0003);if(T.some(t=>R.intersectTriangle(t[0],t[1],t[2],false,h)&&h.distanceTo(R.origin)<0.03))c++;}hecho.set(D.vp[i],o=_ctxS(0.06,0.34,c/16));}
+      if(o>0)L.push([i,o]);}
+  }
+  for(const [i,o] of D.fosas)F.setZ(u.desde+i,Math.max(F.getZ(u.desde+i),1+o));
 }
 // a qué distancia del pelo queda cada punto de la frente y las sienes (cvFoto.z, en metros): ahí la piel lleva las raíces. T: triángulos del casco de pelo
 function cabezaRaices(g,T){

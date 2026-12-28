@@ -62,7 +62,8 @@ function levFusil(K,A){
   const L=fierroLargo(K.arma)*e,y=-Math.min(F.baja,(p.y-K.player.position.y-0.06)/L),c=Math.sqrt(1-y*y),a=yaw-F.abre[A.ayu.l>0?1:0];_leD.set(-Math.sin(a)*c,y,-Math.cos(a)*c);
   _leN.copy(K.armR.wr.matrixWorld).invert().multiply(g.matrixWorld);g.matrixWorld.decompose(_leV[1],_leQ[0],_leE);
   _leM.lookAt(_leV[2].set(0,0,0),_leD,TIR_Y);_leQ[1].setFromRotationMatrix(_leM);_leM.compose(p,_leQ[1],_leE).multiply(_leN.invert()).decompose(_leV[1],_leQ[2],_leE);
-  tirAlcanza(K,1,_leV[1],_leQ[2],[0.8,-0.4,0.5],w,null,1,null,0.97);K.player.updateMatrixWorld(true);
+  const fi=K.fiR;K.fiR=A.fiF??fi;tirAlcanza(K,1,_leV[1],_leQ[2],[0.8,-0.4,0.5],w,null,1,null,0.97);A.fiF=K.fiR;K.fiR=fi; // con su propia memoria del codo: compartida con la del porte, se peleaban y el arma saltaba en la mano
+  K.player.updateMatrixWorld(true);
 }
 // al levantarla del suelo la punta no pasa por debajo del piso
 function levPunta(K,r){
