@@ -41,7 +41,7 @@ const SANGRE=(function(){
       }
       x.globalCompositeOperation="source-atop";for(let i=0;i<60;i++){const v=70+r()*150|0,q=n*(0.02+0.06*r());x.globalAlpha=0.35;x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.ellipse(r()*n,r()*n,q*1.6,q,r()*6,0,7);x.fill();}x.globalAlpha=1; // más espesa en unas partes que en otras: de un solo color parecía una ficha
     }
-    const t=new THREE.CanvasTexture(c);return {M:malla(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:0.06,depthWrite:false,roughness:0.34,metalness:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),ND),L:Array.from({length:ND},()=>({t:0,e:0,T:0,p:new THREE.Vector3(),q:new THREE.Quaternion(),d:0})),i:0};});
+    const t=new THREE.CanvasTexture(c);return {M:malla(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:0.06,depthWrite:false,roughness:0.34,envMapIntensity:k===3?0.45:1,metalness:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),ND),L:Array.from({length:ND},()=>({t:0,e:0,T:0,p:new THREE.Vector3(),q:new THREE.Quaternion(),d:0})),i:0};});
   // techo de lo que hay bajo (x,z), sin pasar de y
   function piso(x,z,y){let m=enHondo(x,z)?(y>-2&&y<1.5?pisoHondo(x,z,y+0.1):-99):0;for(const b of qBoxes(x-0.02,x+0.02,z-0.02,z+0.02))if(b.x0<=x&&b.x1>=x&&b.z0<=z&&b.z1>=z&&b.y1<=y+0.1&&b.y1>m)m=b.y1;return m;}
   function mancha(x,y,z,nx,ny,nz,tam,col,crece=0,ang){const abanico=ang!==undefined,d=D[abanico?Math.random()<0.5?2:4:crece?3:Math.random()*2|0],i=d.i++%ND,m=d.L[i];
