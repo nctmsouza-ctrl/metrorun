@@ -1,6 +1,7 @@
 /* Metrorunners · js/juego/cuerpo-cuerpo.js — pelear con lo que se tiene en la mano: golpes que se encadenan, golpe cargado y a quién alcanzan.
      serie     cada arma encadena sus propios golpes (CONFIG.armas.*.serie, con los tipos de CONFIG.pelea.golpes); si se deja de pegar un momento, parte de nuevo
      cargado   clic derecho sostenido levanta el arma y al soltar cae: pega más mientras más se sostuvo, y a tope bota
+     paso      si la criatura que se mira quedó un poco más allá de donde llega el arma, el golpe entra con un paso hacia ella (CONFIG.pelea.paso)
      puntería  el golpe duele más donde se está mirando: punto débil de la criatura, o cabeza de una persona
    En red el daño lo calcula quien pega y el servidor lo limita (red-tiros.js). Las poses, en camara.js (primera persona) y personajes-anim.js.
    Script clásico: el orden de carga de index.html importa. */
@@ -15,8 +16,22 @@ function golpear(a,carga=0){
   AR.cd=AR.golpeT=AR.golpeD=golpeCad(a)*q.cad;AR.golpe=carga?PEGC.cae:a.golpe*q.cad;AR.golpeP=AR.golpe/AR.golpeD;AR.atras=0;AR.derriba=AR.sprint<0.45;
   camera.getWorldDirection(_d);
   if(Math.hypot(_d.x,_d.z)>0.05)encarar(Math.atan2(-_d.x,-_d.z),0);
-  sfxArma(AR.id,"tiro");retroGolpe(a);
+  sfxArma(AR.id,"tiro");retroGolpe(a);AR.pasoE=golpeBusca(a);
   return true;
+}
+// a quién se le entra con un paso: la criatura más al centro de la vista que esté apenas fuera de alcance. Al Ariete no: su pelea está aprobada como es
+function golpeBusca(a){
+  const C=CONFIG.pelea.paso,fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw);let m=C.abre,b=null;if(!st.onGround||st.pm)return null;
+  for(const e of enemies){if(e.hp<=0||e.ari||e.ver||Math.abs(e.y+(e.air||0)-st.y)>C.alto)continue;const dx=e.x-st.x,dz=e.z-st.z,d=Math.hypot(dx,dz)||0.01,c=(dx*fx+dz*fz)/d;if(d-e.r>a.alcance+C.lejos||c<m)continue;m=c;b=e;}
+  return b;
+}
+// mientras el arma viene cayendo, camina hacia ella hasta tenerla a tiro. Va por las teclas, así en red el servidor lo da igual; el que se está moviendo para otro lado manda
+function golpePaso(inp){
+  const e=AR.pasoE;if(!e)return;if(AR.golpe<=0||e.hp<=0||!st.onGround||st.inmovil){AR.pasoE=null;return;}
+  if(inp.iz<-0.1||Math.abs(inp.ix)>0.1||inp.sigilo)return;
+  const dx=e.x-st.x,dz=e.z-st.z,d=Math.hypot(dx,dz)||0.01,falta=d-e.r-armaInfo().alcance*CONFIG.pelea.paso.hasta;if(falta<=0)return;
+  if(Math.abs(cuerpoSuelo(st.x+dx/d*0.8,st.z+dz/d*0.8,st.y,0.3,0.5)-st.y)>0.6)return; // no se tira de una azotea por pegar
+  const s=Math.sin(cam.yaw),c=Math.cos(cam.yaw);inp.ix=(dx*c-dz*s)/d;inp.iz=(-dx*s-dz*c)/d;inp.camina=false;
 }
 // clic derecho: true mientras el arma está en alto (el clic izquierdo espera)
 function golpeCarga(ap){
@@ -55,7 +70,7 @@ function tubazo(j,id,a,dir,op){
     if(E===e&&tapado(st.x,oy,st.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
     const ve=M&&M.e===e,zona=ve?M.zona:E===e?0:JEFX[e.jx].zonaMano,cab=ve&&M.cabeza,dm=dano*(cab?CMB.cabeza:1);
     n++;const lado=(op.golpe&&q.lado||0)*(k?0:1)*d*0.9,gx=dx-dz/d*lado,gz=dz+dx/d*lado; // hacia dónde se va lo golpeado: el fierro cruza de un lado al otro
-    if(!SIN_DIBUJO){const s=Math.max(0,d-E.r-0.5),y=Math.min(oy+0.22,e.y+(e.air||0)+e.h*0.7),f=CONFIG.golpes.filo.includes(id),T=j.local&&!ZR.ajeno&&op.golpe&&n===1?FIERRO.toca(id):null,p=T&&GOLPE.da(e,T.o.x,T.o.y,T.o.z,T.d.x,T.d.y,T.d.z,dm,cab||zona>0,f,gx,gz)||GOLPE.da(e,st.x+dx/d*s,y,st.z+dz/d*s,dx,0,dz,dm,cab||zona>0,f,gx,gz)||e.isBoss&&(T?GOLPE.da(e,T.o.x,T.o.y,T.o.z,T.d.x,T.d.y,T.d.z,dm,cab||zona>0,f,gx,gz,3):GOLPE.da(e,st.x+dx/d*s,y,st.z+dz/d*s,dx,0,dz,dm,cab||zona>0,f,gx,gz,3))||{x:st.x+dx/d*Math.min(d,1.3),y:oy,z:st.z+dz/d*Math.min(d,1.3)};SANGRE.tiro(e,p.x,p.y,p.z,gx,0,gz,cab||zona>0,zona,clamp(0.7+dm/70,0.8,1.7));if(j.local&&!ZR.ajeno&&!e.ari&&e.jx!=="polillas")FIERRO.pega(id,CONFIG.golpes.filo.includes(id)?1.3:0.8);}
+    if(!SIN_DIBUJO){GOLPE.arma=id;const s=Math.max(0,d-E.r-0.5),y=Math.min(oy+0.22,e.y+(e.air||0)+e.h*0.7),f=CONFIG.golpes.filo.includes(id),T=j.local&&!ZR.ajeno&&op.golpe&&n===1?FIERRO.toca(id):null,p=T&&GOLPE.da(e,T.o.x,T.o.y,T.o.z,T.d.x,T.d.y,T.d.z,dm,cab||zona>0,f,gx,gz)||GOLPE.da(e,st.x+dx/d*s,y,st.z+dz/d*s,dx,0,dz,dm,cab||zona>0,f,gx,gz)||e.isBoss&&(T?GOLPE.da(e,T.o.x,T.o.y,T.o.z,T.d.x,T.d.y,T.d.z,dm,cab||zona>0,f,gx,gz,3):GOLPE.da(e,st.x+dx/d*s,y,st.z+dz/d*s,dx,0,dz,dm,cab||zona>0,f,gx,gz,3))||{x:st.x+dx/d*Math.min(d,1.3),y:oy,z:st.z+dz/d*Math.min(d,1.3)};SANGRE.tiro(e,p.x,p.y,p.z,gx,0,gz,cab||zona>0,zona,clamp(0.7+dm/70,0.8,1.7));if(j.local&&!ZR.ajeno&&!e.ari&&e.jx!=="polillas")FIERRO.pega(id,CONFIG.golpes.filo.includes(id)?1.3:0.8);}
     ZR.punto=[E.x,Math.min(oy,e.y+(e.air||0)+e.h*0.7),E.z];if(!SIN_DIBUJO)GOLPE.lado=[gx,gz];jefFi.si=true;hitEnemy(e,dm,dx,dz,empuje,aturde,j,zona);jefFi.si=false;ZR.punto=null;if(!SIN_DIBUJO)GOLPE.lado=null;
     if(op.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
   }
