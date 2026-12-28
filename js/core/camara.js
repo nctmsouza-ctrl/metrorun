@@ -70,7 +70,8 @@ function updFpArma(dt,hv){
     fpArma.id=AR.id+prog.voc;fpArma.g=ARMAS3D.malla(AR.id);fpArma.manos=ARMAS3D.manos(AR.id,prog.voc);fpArma.g.add(fpArma.manos);fpArma.g.children.forEach(m=>{m.castShadow=false;});camera.add(fpArma.g);
   }
   const g=fpArma.g,I=ARMAS3D.INFO[AR.id],F=ARMAS3D.agarre(AR.id).fp;
-  g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0);poseBultoFP(pzFP()||AVZ.enManos?.fp,FP&&!!CUERPO.bulto&&!cine,hv,dt);escalaFP(sube);caidoFP(cae,hv);reanimaFP(ayuda,dt);return;}
+  g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0);poseBultoFP(pzFP()||!pzpMio()&&AVZ.enManos?.fp,FP&&!!CUERPO.bulto&&!cine,hv,dt);escalaFP(sube);caidoFP(cae,hv);reanimaFP(ayuda,dt);return;}
+  if(fpBrazos.K?.bulto)cargarBulto(fpBrazos.K,null); // lo que llevaba ya no está en las manos: si no, se quedaba en pantalla junto al arma
   const a=AR.ap,r=RV.v,mi=I.mira||F,E=RV.est||REC_.voc.otra; // E: cada vocación recarga a su manera
   g.position.set(lerp(F[0],mi[0],a),lerp(F[1],mi[1],a)-r*(0.015-E.alza),lerp(F[2],mi===F||mi[2]==null?F[2]-0.04:mi[2],a));
   g.rotation.set(r*0.3+RV.sale*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)-r*0.5*E.ladeo-RV.sale); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
@@ -182,7 +183,7 @@ function updCamera(dt,inp){
   if(FP||AR.mira){
     if(s.onGround&&!fpG&&fpVy<-4)fpDip=Math.min(0.28,-fpVy*0.014);fpG=s.onGround;fpVy=s.vy;fpDip*=Math.exp(-9*dt);
     fpEye+=((s.inmovil||presoTumbado(CUERPO)?0.4:s.sliding?0.82:s.sigilo?CONFIG.sigilo.ojos:1.48)-fpEye)*Math.min(1,(s.sliding?14:10)*dt);
-    const eo=manosOjo(_manOjo),ox=Math.cos(cam.yaw)*CARR.x+eo.x,oz=-Math.sin(cam.yaw)*CARR.x+eo.z;
+    const eo=manosOjo(_manOjo),pe=pzpOjo(),ox=Math.cos(cam.yaw)*CARR.x+eo.x+pe[0],oz=-Math.sin(cam.yaw)*CARR.x+eo.z+pe[1];
     camera.position.set(IP.x+ox,IP.y+fpEye+eo.y+CARR.y-fpDip-habOjo(dt)+tiembla(1)*sh,IP.z+oz);
     camera.lookAt(IP.x+ox-dx,camera.position.y-dy,IP.z+oz-dz);
     {

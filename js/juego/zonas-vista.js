@@ -49,6 +49,7 @@ function zonaSuceso(e){
     if(!enRed){inventario.refrescar();cicloGuardar();}
     return;
   }
+  if(e.pieza||e.t==="instala")pzPone(e.pieza||e.id,e);
   const M=zonaMis(e.m),s=M.pasos;if(pzSuceso(e,M)||zmSuceso(e))return;
   if(e.t==="acepta"){sfx("radio");enMetro(players[0])?radioContesta(M.pide,"#d8cfae",OFI_[M.de].nombre.toUpperCase()):zonaDice(M,M.pide);toast("MISIÓN · "+M.nombre.toUpperCase(),"#83ffd7",true);}
   else if(e.t==="toma"){
@@ -100,7 +101,7 @@ function updZonasPM(dt){
     const o=ZONV.g[k],ve=o.m===p.m&&(o.paso===p.paso||o.fin&&(p.paso<o.paso||o.queda&&p.paso===o.paso+1))&&!(o.id&&p.h[o.id]);o.g.visible=ve;
     if(ve)o.luz.visible=o.paso===p.paso&&(!p.on||t%0.4<0.2);
   }
-  updTraidas();updModos(dt,t);updFarolMision(dt);
+  updTraidas(dt);updModos(dt,t);updFarolMision(dt);
   const s=zonaPasoDe(p);
   if(s&&p.on&&!st.pm&&(ZONV.pita-=dt)<0){ZONV.pita=1.6;audEn(s,45,v=>tone(70,58,1.2,"sawtooth",0.035*v));}
   const G=window.ZONAS_NIVEL;if(!G)return;
