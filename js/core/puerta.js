@@ -55,8 +55,10 @@ function puertaEntrada(){
   if(!enRed)st.invuln=Math.max(st.invuln||0,1); // nadie pega a quien todavía no ve. En red lo cuida el servidor (RED_BOT.tapado)
   if(!E){E=PUERTA.entra={de:performance.now(),ok:0};tapa(true);return true;}
   if(!PREP.post&&PREP.mundo!==2)E.de=performance.now(); // sin el postproceso no se dibuja nada: el tope corre desde que está
-  E.ok=PREP.post&&puertaVacia()&&!PUERTA.falta?E.ok+1:0;
-  if(E.ok<4&&performance.now()-E.de<CONFIG.mundo.entradaMs)return true;
+  // entera: nada de lo que mira la cámara espera en la puerta y el jugador ya está vestido. Sin eso se veía un rato la plaza sin árboles y sin él
+  const entera=puertaVacia()&&!PUERTA.falta&&CUERPO.traje===CUERPO.trajeQ,va=performance.now()-E.de,[tope,mas]=CONFIG.mundo.entradaMs;
+  E.ok=PREP.post&&entera?E.ok+1:0;
+  if(E.ok<4&&va<(entera?tope:tope+mas))return true;
   PUERTA.entra=false;tapa(false);return false;
 }
 // humo, vapor y resplandores apagados del todo: no cambian ningún punto y se dibujaban igual (en PM-01, las 50 nubes del cigarro de Rubén en cada cuadro)

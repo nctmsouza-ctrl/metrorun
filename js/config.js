@@ -1582,12 +1582,12 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     modelosPiloto: true,
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
-    entradaMs: 8000, // tope del fundido negro al entrar antes de que la calle esté preparada (puertaEntrada)
+    entradaMs: [8000, 3000], // tope del fundido negro al entrar antes de que la calle esté preparada (puertaEntrada), y cuánto más si a lo que se mira le falta algo
     entradaPaso: 40, // ms por cuadro para estrenar piezas detrás de ese fundido: ahí nada se mueve
     turnoMs: [5, 30], // ms por cuadro para armar gente por pedazos (turno_, js/core/preparar.js): jugando y en negro
     estrenoMs: 8, // ms por cuadro para estrenar piezas en la tarjeta mientras el menú o el negro tapan la calle (js/core/puerta.js)
-    // cuántos programas arma la tarjeta a la vez: jugando (en el PC de Matías, entrada a la calle: con 3, 6 s detenidos en total; con 6, 7,3; con 12, 15), en el menú y en el negro de antes de la cinemática. genteMs: cuánto se espera a que esté entera la gente (js/core/preparar.js)
-    programas: { enFila: 3, menu: 6, negro: 16, topeMs: 3000, genteMs: 60000 },
+    // cuántos programas arma la tarjeta a la vez: jugando (en el PC de Matías, entrada a la calle: con 3, 6 s detenidos en total; con 6, 7,3; con 12, 15), en el menú, en el negro al entrar a la calle y en el de antes de la cinemática. genteMs: cuánto se espera a que esté entera la gente (js/core/preparar.js)
+    programas: { enFila: 3, menu: 6, entrada: 8, negro: 16, topeMs: 3000, genteMs: 60000 },
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
     destelloSol: 1.6, // cuánto se frena el destello del sol y la luna en lo mojado (0 = nada)
     luzLineal: { aire: 1.5, luces: { relleno: 0.75, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8 },

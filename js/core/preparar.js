@@ -96,7 +96,7 @@ function compila(o,S=null,aparte=false){
 // Los aparte (caras nuevas, hasta 40 s la primera vez) llevan su propia cuenta: con una sola, tres caras dejaban invisible todo lo que esperaba en la puerta
 const progFila=(aparte=false)=>renderer.info.programs.filter(p=>p.program&&!p.visto&&!!p.aparte===aparte&&!p.isReady()).length;
 // en el negro de antes de la cinemática los tirones no se ven, y con pocos a la vez partía sin suelo
-const progTope=()=>{const Q=CONFIG.mundo.programas;return introEspera()?Q.negro:started?Q.enFila:Q.menu;};
+const progTope=()=>{const Q=CONFIG.mundo.programas;return introEspera()?Q.negro:PUERTA.entra?Q.entrada:started?Q.enFila:Q.menu;};
 // lo que espera en la puerta ya se está mirando: pasa delante. topeMs: si la tarjeta no avisa, sigue igual
 async function progCupo(aparte){const t=performance.now();while((progFila(aparte)>=progTope()||PUERTA.cola.length)&&performance.now()-t<CONFIG.mundo.programas.topeMs)await espera_(12);}
 // los de o (una malla o una escena entera) para dibujarlo en S, unos pocos por cuadro y sin dejar más de enFila esperando, contando los de todos (progTope). en(f): corre f con las luces y la cámara con que se va a dibujar

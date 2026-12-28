@@ -137,7 +137,7 @@ _Se cumple cuando le toca seguir a quien la espera. Hay un solo turno para todos
 _cambia todas las imágenes de d por las de otro lado (0: completas)_
 `DUE:5` `duermeCuida:6` `duermeCambia:13` `duermePaso:25`
 
-## js/core/puerta.js — 7 KB, 69 líneas
+## js/core/puerta.js — 7 KB, 71 líneas
 _ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de c_
 `PUERTA:6` `puertaFirma:9` `puertaAbre:17` `puertaCierra:20` `puertaPaso:34` `puertaDeAPocos:45` `puertaEntrada:50`
 
