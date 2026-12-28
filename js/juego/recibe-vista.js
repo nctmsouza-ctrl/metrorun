@@ -89,7 +89,7 @@ function recibeFrase(o,d){
 function recibeLlega(d){
   d.gente=genteAhora();const luto=d.gente?.que==="luto"||d.gente?.que==="grave";
   const L=Object.keys(RCB_.quienes).filter(recibePuede);for(const o in RECV)delete RECV[o];recibeLuz("",null,null);
-  const n=prog.sal.n%(L.length||1),bien=d.gente?.que==="mejor",sube=(prog.lvl>d.lvl||bien)&&!luto;SAL.bien=bien;recibeVecino(d.gente);
+  const n=prog.sal.n%(L.length||1),bien=d.gente?.que==="mejor",sube=(prog.lvl>d.lvl||bien)&&!luto;SAL.bien=bien;recibeVecino(d.gente,d.trae);
   [...L.slice(n),...L.slice(0,n)].slice(0,sube?2:1).forEach((o,k)=>{const [x,z]=k?RCB_.sitio2:RCB_.sitio,G=k||!luto?null:recibeLleva(o,d.gente.id,x,z); // si se subió de nivel o alguien se mejoró, vienen los dos; habla uno solo
     RECV[o]={va:G?RCB_.lleva.espera:RCB_.espera+k,C:G||recibeCamino(o,k),guia:!!G,falta:RCB_.lleva.aguanta,mesa:null,k,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7,g:luto?"asiente":d.gente?.que==="mejor"?"celebra":d.cae?"saluda":RCB_.quienes[o].gesto,pena:luto,sonrie:luto?-RCB_.animo.cara:d.cae?0:d.gente?.que==="mejor"?1:RCB_.sonrie};OFIV.dicho.add(o);if(!k)recibeCarga(o,G?[]:d.trae);}); // ya se saludaron
 }
@@ -120,7 +120,7 @@ function recibePaso(o,t,r){
   if(ciclo.fuera){delete RECV[o];return r;}
   const dt=clamp(t-(R.t||t),0,0.1);R.t=t;
   if(R.va>0){
-    const V=K?.vivo;if(V){V.ve=true;V.tM=1;if(RCJ.o===o&&RCJ.puesto)recibeMiraCaja(V,R.va);if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:R.g,u:0,d:RCB_.saluda,l:1});}else if(R.saluda==null&&!R.asiente&&!V.g){R.asiente=true;Object.assign(V,{g:"asiente",u:0,d:1.5});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
+    const V=K?.vivo;if(V){V.ve=true;V.tM=1;if(recibeMiraVecino(V,OFIV[o].s));else if(RCJ.o===o&&RCJ.puesto)recibeMiraCaja(V,R.va);if(R.saluda!=null&&(R.saluda-=dt)<0){R.saluda=null;Object.assign(V,{g:R.g,u:0,d:RCB_.saluda,l:1});}else if(R.saluda==null&&!R.asiente&&!V.g){R.asiente=true;Object.assign(V,{g:"asiente",u:0,d:1.5});}} // no te quita la vista de encima, y al hablar levanta la mano (personajes-reposo.js)
     if(R.dice&&R.va<(R.guia?RCB_.lleva.espera:RCB_.espera)-RCB_.habla){oficioDice(o,R.dice,true);R.dice="";}
     R.va=!R.dice&&Math.hypot(st.x-R.x,st.z-R.z)>RCB_.lejos?0:R.va-dt;
     return{x:R.x,z:R.z,face:Math.atan2(R.x-st.x,R.z-st.z),vel:0};

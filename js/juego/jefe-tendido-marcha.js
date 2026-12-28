@@ -60,7 +60,7 @@ const [_tH,_tA,_tB,_tC,_tT,_tPo,_tR,_tD,_tE]=Array.from({length:9},()=>new THREE
 function tenPies(e,dt,v,K){
   const a=e.ten,m=e.zm,raiz=K.player,s=TEN.esc,vuela=a.sup===3||a.acc==="vuela"||a.acc==="cae"||a.acc==="derriba",muerto=a.acc==="muere",muro=a.sup===2;
   raiz.updateMatrixWorld(true);
-  const casa=(k,o)=>{const q=TEN_PIE[k],ancho=muro?(k&1?1.2:1.15):1,largo=muro&&k&1?2:1,y=muerto?ariSuave((a.t-TEN_YACE_T[k])/0.9):(m.yace||0),Y=TEN_YACE[k];o.set(q[0]*lerp(ancho,Y[0],y),0,q[2]*lerp(largo,Y[1],y));raiz.localToWorld(o);return o;};
+  const casa=(k,o)=>{const q=TEN_PIE[k],ancho=muro?(k&1?1.2:1.15):1,largo=muro&&k&1?2:1,y=muerto?Math.max(m.de?m.de.yace:0,ariSuave((a.t-TEN_YACE_T[k])/0.9)):(m.yace||0),Y=TEN_YACE[k];o.set(q[0]*lerp(ancho,Y[0],y),0,q[2]*lerp(largo,Y[1],y));raiz.localToWorld(o);return o;};
   if(!m.ap){m.ap=[];for(let k=0;k<4;k++){const p=casa(k,new THREE.Vector3()),n=new THREE.Vector3();tenPega(a,p,n);m.ap.push({p,n,on:true,de:p.clone(),dn:n.clone(),obj:p.clone(),u:1,T:0.3,alto:0,ta:0,ci:0,err:0});}}
   const F=m.ap,marcha=TEN_ANDA[a.acc]&&v>0.6&&!vuela,ra=clamp((v-3)/6,0,1),ga=clamp((v-7)/4,0,1),largo=Math.max(4.4,v*0.92),duty=lerp(lerp(0.7,0.57,ra),0.42,ga); // ga: a toda carrera galopa, los dos brazos casi juntos y después las dos piernas
   if(marcha)m.fase=((m.fase||0)+v*dt/largo)%1;

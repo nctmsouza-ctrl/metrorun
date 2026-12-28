@@ -104,8 +104,8 @@ function ahogadoCaidos(dt){
   for(const c of AHOV.caidos.slice()){
     const e=c.e,ta=c.t;c.t+=dt;
     if(c.t>16){AHOV.caidos.splice(AHOV.caidos.indexOf(c),1);ahogadoBorra(e);continue;}
-    if(ta<1.4&&c.t>=1.4){arieteOye("pisada",e.x,e.z,1.6);ariRetumba(e,0.4,35);puff(e.x,0.3,e.z,40,0x2a3420,7,2);}
-    e.aho.t=c.t-(enRed?dt:0);ahogadoAnima(e,dt);
+    const G=e.zm.de&&e.zm.de.baja>0.5?0.75:1.4;if(ta<G&&c.t>=G){arieteOye("pisada",e.x,e.z,1.6);ariRetumba(e,0.4,35);puff(e.x,0.3,e.z,40,0x2a3420,7,2);}
+    e.aho.t=c.t-(enRed?dt:0);GOLPE.repone(e);ahogadoAnima(e,dt);GOLPE.empuja(e,dt);
   }
   if(started&&!AHOV.pide&&(jefePide()==="ahogado"||[AHO,AHO_POZO].some(G=>Math.hypot(st.x-G.centro.x,st.z-G.centro.z)<G.despierta+80)))ahogadoTrae().catch(()=>{}); // se pide al acercarse
 }

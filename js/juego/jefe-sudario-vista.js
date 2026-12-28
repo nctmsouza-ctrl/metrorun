@@ -144,7 +144,7 @@ function sudarioCaidos(dt){
     if(ta<1.5&&c.t>=1.5){arieteOye("pisada",e.x,e.z,1.6);ariRetumba(e,0.5,45);puff(e.x,0.4,e.z,40,0x8d948a,7,2);}
     if(ta<2.7&&c.t>=2.7){arieteOye("plastico",e.x,e.z,2);arieteOye("mascaras",e.x,e.z,2);ariRetumba(e,0.3,40);puff(e.x,0.5,e.z,60,0x9aa296,9,2,2,1.1);}
     if(c.t>11)e.zm.piso-=dt*0.3;
-    e.sud.t=c.t-(enRed?dt:0);sudarioAnima(e,dt);
+    e.sud.t=c.t-(enRed?dt:0);GOLPE.repone(e);sudarioAnima(e,dt);GOLPE.empuja(e,dt);
   }
 }
 

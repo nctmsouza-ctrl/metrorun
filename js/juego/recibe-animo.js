@@ -17,20 +17,35 @@ function updAnimo(dt=0){
 }
 /* ---- el vecino que sale a esperarte ---- uno distinto cada vez: quien se mejoró o, si no hay novedad, el que siga de los que están despiertos y sanos. Con alguien grave, quien más lo quiere, con las manos juntas.
    Solo se ve aquí: las reglas (vecinos.js) no se enteran, y al irse vuelve caminando a lo suyo. g: genteAhora() */
-function recibeVecino(g){
+function recibeVecino(g,trae=[]){
   const v=VECV.v,E=RCB_.animo.espera;RCA.vec=null;if(!v||!g||g.que==="luto")return;
   VPO_HACE.recibe=recibeSaludo;VEC_.sitios.recibe=VEC_.sitios.recibe||["recibe","vela"].map(como=>[...E.sitio,Math.atan2(E.sitio[0]-E.mira[0],E.sitio[1]-E.mira[1]),como]);
   const grave=g.que==="grave",puede=id=>!["cama","velar","manivela"].includes(v.g[id].en)&&vecEtapa(v.g[id])<2,L=vecVivos(v).filter(id=>id!==g.id&&puede(id));
-  const id=grave?L.find(o=>VEC_.gente[o].de.includes(g.id)):g.que==="mejor"&&vecEtapa(v.g[g.id])<3?g.id:L[prog.sal.n%(L.length||1)];if(!id)return;
-  RCA.vec={id,en:"recibe",k:grave?1:0,t:E.dura};const o=VECV.o[id];if(o)o.fase="nada"; // ya estaba ahí cuando se abrió la compuerta
+  const id=grave?VEC_.gente[g.id].de.find(o=>L.includes(o))||L.find(o=>VEC_.gente[o].de.includes(g.id)):g.que==="mejor"&&vecEtapa(v.g[g.id])<3?g.id:L[prog.sal.n%(L.length||1)];if(!id)return;
+  RCA.vec={id,en:"recibe",k:grave?1:0,t:E.dura,dice:recibeVecinoFrase(id,g,trae)};const o=VECV.o[id];if(o)o.fase="nada"; // ya estaba ahí cuando se abrió la compuerta
+}
+// lo primero que calce: a quién quiere y está grave, que se mejoró, la comida que traes, lo que falta y trae el dato de Rubén, o que volviste
+function recibeVecinoFrase(id,g,trae){
+  const D=RCB_.animo.espera.dice[id];if(!D)return"";const q=ciclo.alijo.dat?.q,k=g.que==="grave"?"grave":g.que==="mejor"&&g.id===id?"mejor":trae.some(([c])=>c==="conservas")?"trajo":q==="conservas"||g.que==="poca"?"comida":q==="scrap"?"aire":"vuelve";
+  return(D[k]||"").replace("%",g.id?VEC_.gente[g.id].nombre.split(" ")[0]:"");
+}
+// cuando el cierre pasa al dato, habla el vecino y no Rubén: él lo dice afuera (updDato). true si habló
+function recibeVecinoDice(){
+  const w=RCA.vec,o=w&&VECV.o[w.id];if(!w?.dice||!o?.listo||Math.hypot(st.x-o.x,st.z-o.z)>RCB_.animo.espera.oye)return false;
+  radioContesta(w.dice,"#d8cfae",VEC_.gente[w.id].nombre.toUpperCase());w.habla=chaDura(w.dice);w.dice="";return true;
+}
+// mientras habla el vecino, quien te recibe lo mira a él. V: K.vivo de Catalina o Nacho · s: su estado
+function recibeMiraVecino(V,s){
+  const w=RCA.vec,o=w?.habla>0&&VECV.o[w.id];if(!o)return false;const h=(o.K.head.getWorldPosition(_vecV)).y-(s.y+1.55);
+  V.ve=false;V.tx=clamp(giroCorto(Math.atan2(s.x-o.x,s.z-o.z)-s.face),-1,1);V.ty=clamp(h/1.6,-0.5,0.2);V.tG=1;return true;
 }
 function updVecinoEspera(dt){
   const w=RCA.vec;if(!w)return;const o=VECV.o[w.id],E=RCB_.animo;
-  w.t-=dt;if(ciclo.fuera||w.t<0||VECV.v?.g[w.id].muere){if(o)o.K.sonrie=0;RCA.vec=null;return;}
+  w.t-=dt;if(w.habla>0)w.habla-=dt;if(ciclo.fuera||w.t<0||VECV.v?.g[w.id].muere){if(o)o.K.sonrie=0;RCA.vec=null;return;}
   if(o)o.K.sonrie=w.k?-E.cara:E.espera.sonrie;
 }
 // de pie y contento: al verte levanta la mano y la mueve; después la baja
 function recibeSaludo(o){
   const w=RCA.vec,E=RCB_.animo.espera,t=w?E.dura-w.t-E.mano[0]:-1,k=_vpS(0,0.5,t)*(1-_vpS(E.mano[1]-0.6,E.mano[1],t))*o.m;if(k<=0)return;
-  const al=o.al,b=Math.sin(t*E.mano[2]);vpoMano(o,1,vpoP(o,_vpv[6],0.24*al,(0.37+0.045*b)*al,(E.mano[3]-0.01*b*b)*al),vpoD(o,_vpv[5],0.05,0.28*b+0.08,1),vpoD(o,_vpv[4],0.9,-0.4,0.05),"abierta",k,1,[0.1,-1,0.6]);
+  const al=o.al,b=Math.sin(t*E.mano[2]);vpoMano(o,1,vpoP(o,_vpv[6],0.18*al,(0.3+0.045*b)*al,(E.mano[3]-0.01*b*b)*al),vpoD(o,_vpv[5],0.05,0.28*b+0.08,1),vpoD(o,_vpv[4],0.8,-0.6,0.05),"abierta",k,1,[0.1,-1,0.6]);
 }
