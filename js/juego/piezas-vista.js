@@ -14,7 +14,7 @@ function piezaMalla(id,manos){
 // instalada: sola, sobre su mesita o colgada del techo
 function pzPuesta(id,D){
   const g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:0x8f979b,metalness:0.55,roughness:0.5}),fierro=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);};
-  const o=piezaMalla(id);g.add(o);zvPon(g,o,{prop:D.prop,lista:true}); // el refrigerador queda andando
+  const o=piezaMalla(id);g.add(o);zvPon(g,o,{prop:D.prop,lista:true});nvAnda(o,D.prop); // queda andando
   if(D.mesa){fierro(0.72,0.03,0.52,0,-0.015,0);fierro(0.66,0.02,0.46,0,-D.mesa+0.2,0);for(const x of[-0.33,0.33])for(const z of[-0.23,0.23])fierro(0.03,D.mesa,0.03,x,-D.mesa/2,z);}
   if(D.cuelga)fierro(0.04,D.cuelga,0.04,-0.17,0.49+D.cuelga/2,0);
   return g;
@@ -45,6 +45,7 @@ function piezasInstalar(){ // una vez, después de zonasInstalar
     // puesta en su zona
     const o=PZV.puestas[id]=pzPuesta(id,D),[x,y,z,g]=D.puesta;o.position.set(x,y,z);o.rotation.y=g;o.visible=false;escenas.metroScene.add(o);
   }
+  nivelesCosas();
   PZV.suelo=Object.fromEntries(Object.keys(PZA_.lista).map(id=>[id,[scene,escenas.metroScene].map(S=>{const o=piezaMalla(id);o.visible=false;S.add(o);return o;})]));
 }
 // lo que pasó con una pieza; true si era de aquí (la llama zonaSuceso)
