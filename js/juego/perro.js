@@ -126,7 +126,12 @@ function perroPaso(j,c,dt){
   // las huellas de su dueño, solo donde pisa
   if(s.onGround){const u=c.hu[c.hu.length-1];if(!u||Math.hypot(u[0]-s.x,u[1]-s.y,u[2]-s.z)>0.55){c.hu.push([s.x,s.y,s.z]);if(c.hu.length>90)c.hu.shift();}}
   const d=Math.hypot(s.x-c.x,s.z-c.z);
-  if(!!s.pm!==c.pm||d>PER_.lejos&&(c.que===PQ.sigue||c.que===PQ.vuelve))perroAparece(c,s);
+  // su dueño cambió de lugar de golpe (la compuerta de PM-01, un ascensor): apenas pisa, el perro ya está con él y no se queda subiendo donde estaba
+  if(c.dx!==undefined&&Math.hypot(s.x-c.dx,s.y-c.dy,s.z-c.dz)>PER_.salto)c.salto=true;
+  c.dx=s.x;c.dy=s.y;c.dz=s.z;
+  const suelto=c.que===PQ.sigue||c.que===PQ.vuelve;
+  if(!!s.pm!==c.pm||d>PER_.lejos&&suelto||c.salto&&suelto&&s.onGround)perroAparece(c,s);
+  if(s.onGround)c.salto=false;
   PERRO_HACE[c.que](j,c,dt);
   Object.assign(c.px.st,{x:c.x,y:c.y,z:c.z,face:c.f});
 }

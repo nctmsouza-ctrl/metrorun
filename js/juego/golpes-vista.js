@@ -4,7 +4,7 @@
    con todos sus huesos recogidos en el corte menos los suyos. Solo se ve: el daño y el tropiezo de verdad están en combate.js. Usa Math.random, nunca simRnd.
    Números en CONFIG.golpes. Se carga antes de jefes-piel.js y pesadillas-vista.js, que usan GOLPE_GLSL. Solo navegador. Script clásico. */
 "use strict";
-const GOLPE_N=4,GOLPE_NJ=8; // heridas que recuerda cada criatura y cada jefe
+const GOLPE_N=6,GOLPE_NJ=8; // heridas que recuerda cada criatura y cada jefe
 // herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: piel abierta · z: orilla rota (+) o hueco (-) · w: relieve en unidades del modelo
 const GOLPE_GLSL=`vec4 golUna(vec3 p,vec4 w){if(w.w<=0.)return vec4(0.);vec3 q=(p-w.xyz)/w.w,s=q;if(s.y<0.)s.y*=.45;float e=length(q),d=length(s);if(d>1.4)return vec4(0.);
  float n=sin(q.x*7.+q.y*3.)*sin(q.y*6.-q.z*4.)*sin(q.z*7.+q.x*2.),m=sin(q.x*17.-q.y*11.)*sin(q.y*19.+q.z*13.)*sin(q.z*15.-q.x*9.);d+=n*.3+m*.1;float t=e+n*.2;e=t+m*.1;
@@ -63,15 +63,24 @@ const GOLPE=(function(){
     let k=0;for(let i=0;i<n;i++){if(!(H[i*4+3]>0)){k=i;break;}if(H[i*4+3]<H[k*4+3])k=i;}H[k*4]=p.x;H[k*4+1]=p.y;H[k*4+2]=p.z;H[k*4+3]=r;
   }
 
+  // los perdigones entran repartidos alrededor: hoyos chicos en vértices de la misma parte del cuerpo, los que miran hacia quien disparó
+  function perdigona(H,g,n){
+    const P=S.herida.perdigones,L=porHueso(g)[RES.i]||[],A=g.attributes.position,N=g.attributes.normal,ya=[];_d.copy(_c).transformDirection(_I.copy(_M).invert()); // _M viene de busca: la parte que recibió
+    for(let k=0;k<Math.min(n-1,P.max);k++)for(let q=0;q<24;q++){
+      const i=L[Math.random()*L.length|0];_p.fromBufferAttribute(A,i);const d=_p.distanceTo(RES.r)*RES.k;if(d<P.abre[0]||d>P.abre[1]||N&&N.getX(i)*_d.x+N.getY(i)*_d.y+N.getZ(i)*_d.z>-0.2||ya.some(v=>v.distanceTo(_p)*RES.k<0.05))continue;
+      ya.push(_p.clone());let o=-1;for(let j=0;j<GOLPE_N;j++)if(!(H[j*4+3]>0)){o=j;break;}if(o<0)o=1+(k+ya.length)%(GOLPE_N-1);H[o*4]=_p.x;H[o*4+1]=_p.y;H[o*4+2]=_p.z;H[o*4+3]=lerp(...P.perdigon,Math.random())/RES.k;break;}
+  }
+
   /* ---- el golpe ---- x,y,z: donde el tiro tocó su contorno · dx,dy,dz: hacia dónde iba · filo: machete o hacha · gx,gz: hacia dónde se va el cuerpo si no es lo mismo (los golpes cruzan de lado). Devuelve el punto donde entró, o null ---- */
-  function da(e,x,y,z,dx,dy,dz,dmg,cab,filo,gx,gz,ancho=0){ // ancho: m a los lados en que un fierro igual encuentra un brazo o una pierna; si no, entre los brazos del Tendido no tocaba nada
+  function da(e,x,y,z,dx,dy,dz,dmg,cab,filo,gx,gz,ancho=0,he=1,perd=0){ // he: tamaño de la herida según el arma · perd: perdigones que le dieron · ancho: m a los lados en que un fierro igual encuentra un brazo o una pierna; si no, entre los brazos del Tendido no tocaba nada
     const m=e.zm;if(!S.activo||efectosMudos||!m||e.hu||e.eli||e.hp<=0||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos)return null;
     const l=Math.hypot(dx,dy,dz)||1,F=clamp(0.35+dmg/45,0.4,2.2),w=dmg/(e.max||1),t=performance.now()/1000;_q.set(x,y,z);_c.set(dx/l,dy/l,dz/l);
     if(e.pes){
       const K=m.K;if(!K||!K.V||!m.ini)return null;const V=K.V;e.g.updateMatrixWorld(true);
       if(!busca(V.geo,matPes(K),_q,_c,0.14))return null;if(gx!==undefined)_c.set(gx,0,gz).normalize();
-      if(V.piel)jefeHiere(m,V.piel,RES,(0.12+0.08*F)/RES.k);
-      else hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.035+0.075*F)/RES.k,0.26);
+      if(V.piel)jefeHiere(m,V.piel,RES,(0.12+0.08*F)*(0.5+0.5*he)/RES.k);
+      else hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.035+0.075*F)*he/RES.k,0.26);
+      if(perd>1&&!V.piel)perdigona(m.her,V.geo,perd);
       if(filo&&!V.piel){_I.copy(K.B[RES.i].matrixWorld).invert();_d.copy(_c).addScaledVector(_q.copy(RES.w).sub(camera.position).normalize(),-_c.dot(_q)).normalize().transformDirection(_I);const L=0.05+0.035*F; // el filo deja un tajo, no un hoyo: la herida se alarga por donde pasó
         for(const k of [-1,1])hiere(m.her,GOLPE_N,_p.copy(RES.r).addScaledVector(_d,k*L/RES.k),(0.04+0.028*F)/RES.k,0.15);}
       dobla(e,m,K,RES.i,F*(e.grande?0.3:1)*(gx!==undefined?S.fierro:1),w,t,gx!==undefined||F>1.4,gx===undefined);
@@ -87,7 +96,7 @@ const GOLPE=(function(){
       if(gx!==undefined)_c.set(gx,0,gz).normalize();
       const b=M.skeleton.bones[RES.i];m.golAn=cuelga?{b,r:b.worldToLocal((sale||RES.w).clone()),q:P.size?0.32:0.16}:null; // el chorro se va con la herida: si no, el jefe se movía y la sangre quedaba sola en el aire
       const sangra=!e.ari||cab||arieteParte(e,0,0,{st:{x:e.x-_c.x*5,z:e.z-_c.z*5}})[0]!=="frente"||gx!==undefined&&RES.w.y<e.y+(e.air||0)+e.h*0.4; // de frente lo cubre la plancha, pero las piernas no: ahí el fierro siempre saca sangre
-      if(sangra&&m.piel){const tela=e.sud&&Object.keys(m.K.h).some(k=>k.startsWith("lona")&&m.K.h[k]===M.skeleton.bones[RES.i]);jefeHiere(m,m.piel,RES,(0.14+0.08*F)*clamp(e.h/5.5,0.8,1.6)*(tela?0.55:1)/RES.k);mana(e,m,M,F); // en el plástico, menos: el hueco alcanzaba el tobillo y el pie quedaba suelto
+      if(sangra&&m.piel){const tela=e.sud&&Object.keys(m.K.h).some(k=>k.startsWith("lona")&&m.K.h[k]===M.skeleton.bones[RES.i]);jefeHiere(m,m.piel,RES,(0.14+0.08*F)*(0.5+0.5*he)*clamp(e.h/5.5,0.8,1.6)*(tela?0.55:1)/RES.k);mana(e,m,M,F); // en el plástico, menos: el hueco alcanzaba el tobillo y el pie quedaba suelto
      }
       jefeDobla(e,m,F,w,M.skeleton.bones[RES.i],gx!==undefined);
       if(e.ari&&sangra&&!cab)SANGRE.salpica(RES.w.x,RES.w.y,RES.w.z,_c.x,0.1,_c.z,0.8+0.4*F,CONFIG.sangre.oscura,gx!==undefined?CONFIG.sangre.jefe:1);

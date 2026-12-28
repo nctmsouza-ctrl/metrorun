@@ -30,7 +30,7 @@ function rrPool(x,z,y,R){const m=C3(0x5e3a26),v=C3(0x2f6a48),a=0.66,b=1.16;for(c
   for(const t of [-0.7,0.7])aseg("met",[x,y+1.95,z+t],[x,y+B_ALTO,z+t],0.012,BC.grisO);for(const s of [-1,1]){lq("met",[x+s*0.06,y+1.95,z-0.8],[x+s*0.06,y+1.95,z+0.8],[x+s*0.24,y+1.76,z+0.8],[x+s*0.24,y+1.76,z-0.8],v);lq("met",[x+s*0.24,y+1.76,z-0.8],[x+s*0.24,y+1.76,z+0.8],[x+s*0.06,y+1.95,z+0.8],[x+s*0.06,y+1.95,z-0.8],v);}orB("met",x-0.06,z-0.8,x+0.06,z+0.8,y+1.94,y+1.96,v);}
 // prenda en su colgador, colgada de la barra en (u, alto): hombros caídos, mangas y ruedo con ondas; l: largo
 function rrPrenda(u,h,l,c){const f=u*37,e=0.028,m=[[0.195,-0.075],[0.255,-0.4],[0.185,-0.42],[0.145,-0.2]],p=(o,z,v,k)=>[u+o*e*k+0.012*Math.sin(z*19+f)*(-v/l),h+v,z],osc=cmul(c,0.6);
-  for(const o of [-1,1]){const q=(a,b,d,g)=>o>0?lq("fab",a,b,d,g,c):lq("fab",g,d,b,a,cmul(c,0.86));
+  for(const o of [-1,1]){const q=(a,b,d,g)=>o>0?lq("lino",a,b,d,g,c):lq("lino",g,d,b,a,cmul(c,0.86));
     // cuerpo por paños de arriba abajo; el ancho se angosta en la cintura y abre en el ruedo
     const Z=[-1,-0.6,-0.2,0.2,0.6,1],A=v=>v>-0.2?0.15:0.142+0.035*Math.min(1,(-v-0.2)/(l-0.2)),T=z=>{const a=Math.abs(z)*0.15;return a<0.05?-0.035:-0.02-(a-0.05)*0.35;},V=[null,-0.2,-0.2-(l-0.2)*0.5,-l];
     for(let i=0;i<5;i++)for(let j=0;j<3;j++){const P=(z,k)=>{const v=V[k]==null?T(z):V[k]+(k===3?0.012*Math.sin(z*7+f):0);return p(o,z*A(v),v,k===0?0.5:1+(k>1?0.5*Math.sin(z*8+f+k):0));};q(P(Z[i],j+1),P(Z[i+1],j+1),P(Z[i+1],j),P(Z[i],j));}
@@ -41,7 +41,7 @@ function rrManiqui(x,z,g,y,R,caido){const n=14,pl=C3([0xcfc0a8,0xb8b4ac,0x8a7a68
   // [alto, medio ancho, medio fondo]: cadera, cintura, pecho, hombros, cuello y cabeza
   const C=[[0.78,0.13,0.1],[0.9,0.165,0.115],[1.0,0.15,0.105],[1.12,0.115,0.085],[1.26,0.15,0.11],[1.36,0.175,0.105],[1.43,0.15,0.075],[1.48,0.055,0.055],[1.55,0.045,0.05],[1.6,0.062,0.075],[1.68,0.078,0.095],[1.76,0.07,0.085],[1.81,0.03,0.04]],V=[[0.42,0.27,0.24],[0.6,0.235,0.2],[0.86,0.185,0.135],[1.0,0.162,0.118],[1.12,0.128,0.098],[1.26,0.162,0.122],[1.36,0.178,0.115]];
   orEn(x,z,g,y,()=>{const cuerpo=(k,S,c,ond)=>{const p=(i,j)=>{const t=i/n*6.2832,s=S[j],q=1+(ond&&j<2?0.09*Math.sin(t*5):0);return gira(Math.cos(t)*s[1]*q,s[0],Math.sin(t)*s[2]*q);};for(let j=0;j<S.length-1;j++)for(let i=0;i<n;i++){const u=(i+1)%n;if(caido)lq(k,p(i,j),p(u,j),p(u,j+1),p(i,j+1),c);else lq(k,p(u,j),p(i,j),p(i,j+1),p(u,j+1),c);if(ond&&!j)lq(k,p(i,j),p(u,j),p(u,j+1),p(i,j+1),cmul(c,0.5));}};
-    cuerpo("plas",C,pl);if(ves)cuerpo("fab",V,te,true);
+    cuerpo("plas",C,pl);if(ves)cuerpo("lino",V,te,true);
     if(!caido){for(const s of [-1,1])if(R()<0.8){aseg("plas",[s*0.17,y+1.36,0],[s*0.225,y+1.08,0.02],0.06,pl);aseg("plas",[s*0.225,y+1.08,0.02],[s*0.2,y+0.84,0.09],0.048,pl);}
       aseg("cromo",[0,y+0.02,0],[0,y+0.8,0],0.03,BC.metal);acylL("cromo",0,y,0,0.19,0.02,18,BC.metal,true);orCol(-0.2,-0.2,0.2,0.2,y,y+1.8);}});}
 // vidrio de atención sobre un mesón, con el hueco para pasar papeles, y el tablero del número que toca colgando encima
@@ -78,7 +78,7 @@ Object.assign(B_RUBROS,{
     rbRepisa(0.1,d-0.45,0,Math.min(1.5,w-1),y,R,0.35,0xc8ccc8);if(w>3.4)orEn(1.8,d-0.1,Math.PI,y,()=>{RB("porc",-0.5,0.78,0,0.05,0.96,0.45,0.05,BC.blanco);orB("lac",-0.42,0.08,-0.03,0.36,y,y+0.78,BC.grisO);aseg("cromo",[-0.22,y+0.96,0.06],[-0.22,y+1.12,0.16],0.022,BC.metal);orCol(-0.5,0,0.05,0.45,y,y+0.96);});
     // porta suero
     const x=w*0.55,z=Math.min(d-0.9,d*0.62);aseg("cromo",[x,y+0.05,z],[x+0.05,y+1.7,z],0.022,BC.metal);for(let i=0;i<4;i++)aseg("cromo",[x,y+0.05,z],[x+Math.cos(i*1.57)*0.22,y+0.03,z+Math.sin(i*1.57)*0.22],0.02,BC.metal);lq("plas",[x+0.03,y+1.4,z+0.01],[x+0.15,y+1.4,z+0.01],[x+0.14,y+1.64,z+0.01],[x+0.04,y+1.64,z+0.01],C3(0xb8c4c0));}},
-  bar:{rotulo:"BAR",muro:0xb8956c,piso:["parq",0x86684c],arma(w,d,y,R){
+  bar:{rotulo:"BAR",muro:0xd8b890,piso:["parq",0xa88460],arma(w,d,y,R){
     const L=Math.max(1.6,w-1.2);orB("wood",0.1,d-2.05,0.1+L,d-1.5,y,y+1.02,C3(0x54382a));orB("wood",0.05,d-2.18,0.15+L,d-1.45,y+1.02,y+1.08,C3(0x6e4a34));for(let u=0.3;u<L;u+=0.55)orB("wood",u,d-2.07,u+0.4,d-2.05,y+0.18,y+0.88,C3(0x452d22));aseg("cromo",[0.15,y+0.2,d-2.25],[L,y+0.2,d-2.25],0.035,BC.metal);orCol(0.1,d-2.18,0.1+L,d-1.45,y,y+1.08);
     rrBotellero(0.12,d-0.45,0,Math.min(4,w-0.3),y,R,0.42);for(let i=0;i<5;i++)rrBotella(0.4+R()*(L-0.5),y+1.08,d-1.95+R()*0.35,R);
     // taburetes
@@ -108,6 +108,8 @@ Object.assign(B_RUBROS,{
 // la tienda de ropa muestra maniquíes junto a la entrada, y la oficina atiende detrás de un vidrio
 {const suma=(k,f)=>{const a=B_RUBROS[k].arma;B_RUBROS[k].arma=function(w,d,y,R,F){a.call(this,w,d,y,R,F);f(w,d,y,R);};};
   suma("ropa",(w,d,y,R)=>{if(d<4)return;rrManiqui(w-0.55,0.75,(R()-0.5)*0.8,y,R);if(w>4.4)rrManiqui(w-1.35,0.95,(R()-0.5)*0.9,y,R);if(w>7)for(let i=0;i<2;i++)rrManiqui(w*0.45+i*0.95,2.4+i*0.35,(R()-0.5)*2,y,R);if(d>5.5)rrManiqui(w-1.7,d*0.55,R()*3,y,R,true);});
+  // el bazar grande: pasillos de góndolas casi vacías
+  suma("bazar2",(w,d,y,R)=>{if(w<8||d<13)return;const n=Math.min(6,Math.floor((d-10)/1.8)),m=Math.floor((w-3.4)/2.9);for(let i=0;i<m;i++)for(let j=0;j<2;j++){if(R()<0.12)continue;rbGondola(2.4+i*(w-4.6)/Math.max(1,m-1)+(R()-0.5)*0.15,3.2+j*(n*0.9+1.7),Math.PI/2,Math.max(2,n),y,R,0.22,1.5);}});
   suma("tramites",(w,d,y)=>rrVentanilla(0.1,2.25,Math.max(1.4,w-2.2),y));}
 // los que se arman igual que otro que ya existe
 for(const [k,b,r] of [["belleza","peluqueria","SALÓN"],["restaurante","soda","COCINA"],["pizza","soda","COCINA"],["conductores","tramites","ESCUELA DE MANEJO"],["copias","libreria","COPIAS"],["fiestas","bazar2","ARTÍCULOS DE FIESTA"],["jardin","flores","VIVERO"]])B_RUBROS[k]={...B_RUBROS[b],rotulo:r};
