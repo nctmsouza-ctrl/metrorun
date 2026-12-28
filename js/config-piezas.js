@@ -16,7 +16,7 @@ CONFIG.piezas={
     prensa:{nombre:"PRENSA",la:"la prensa",prop:"prensa",kg:38,vel:0.62,asa:[0.21,0.3,-0.03],baja:0.2,puesta:[56,-5.95,-45.45,-Math.PI/2],lugares:[
       {nombre:"TALLER DEL SUR",en:"el taller del sur, donde trabajaba Nacho",puerta:[39,92,"Es el local de marcos verdes, sin vidrios, en el pasaje de locales."],x:44.05,y:0.2,z:95.55,giro:1.57,ola:5,tipos:["apretados","atrasado","atrasado"],sale:[[66.2,93.4],[13.8,90.6],[61.8,101.4]]},
       {nombre:"FERRETERÍA DEL PONIENTE",en:"la ferretería del poniente",puerta:[-121.5,-87.5,"Es el local abierto donde dice PINTURA, al lado de la farmacia."],x:-118.4,y:0.15,z:-86,giro:3.14,ola:5,tipos:["atrasado","apretados","atrasado"],sale:[[-136.5,-80.6],[-127.3,-71.4],[-130.1,-90.2]]},
-      {nombre:"FERRETERÍA DEL ORIENTE",en:"la ferretería del oriente",puerta:[200.5,-101.8,"Es la cortina azul a medio subir, en la casa de techo rojo, frente al resbalín."],x:198.2,y:0.2,z:-103.5,giro:0,ola:5,tipos:["apretados","atrasado","atrasado"],sale:[[211,-98.5],[206,-88],[207,-117]]}]},
+      {nombre:"FERRETERÍA DEL ORIENTE",en:"la ferretería del oriente",puerta:[200.5,-101.8,"Es la cortina a medio subir, en la casa de techo rojo, frente al resbalín."],x:198.2,y:0.2,z:-103.5,giro:0,ola:5,tipos:["apretados","atrasado","atrasado"],sale:[[211,-98.5],[206,-88],[207,-117]]}]},
     generador:{nombre:"GENERADOR",la:"el generador",prop:"genchico",kg:32,vel:0.66,asa:[0.31,0.46,0,0.016],baja:0.33,puesta:[51.35,-6.85,-45.1,Math.PI/2],lugares:[
       {nombre:"TEATRO",en:"la boletería del teatro",puerta:[33.4,-190.8,"Es el teatro. La puerta está entre los paneles de madera."],x:47.4,y:0.2,z:-186.15,giro:0,ola:0}]},
     torno:{nombre:"TORNO",la:"el torno",prop:"torno",kg:35,vel:0.64,asa:[0.35,0.1],baja:0,puesta:[56.05,-5.95,-44.72,-Math.PI/2],lugares:[
@@ -34,21 +34,21 @@ CONFIG.piezas={
       {nombre:"PROCEDIMIENTOS",en:"la sala de Procedimientos, en la clínica de 5 de Abril",puerta:[96,28,"Es la puerta bajo el letrero rojo que dice SALUD."],x:97.47,y:0.2,z:38.45,giro:-1.57,sobre:0.78,ola:0}]},
     sueros:{nombre:"CAJA DE SUEROS",la:"la caja de sueros",prop:"hielera",kg:16,vel:0.8,fria:{seg:110,da:{antidoto:1,antibiot:2}},asa:[0.29,0.2],baja:0.1,puesta:[56.1,-6.25,-61.9,Math.PI],lugares:[
       {nombre:"FARMACIA DE CHACABUCO",en:"la farmacia de Chacabuco",puerta:[-9.6,-161.6,"Es el local vidriado de la esquina, bajo el letrero azul que dice FARMACIA."],x:-14.2,y:0.15,z:-163.6,giro:0,ola:4,sale:[[5.4,-168.6],[-7,-135.8],[-20.6,-176.2]]},
-      {nombre:"BODEGA DE REMEDIOS",en:"la bodega de remedios, al poniente de Chacabuco",puerta:[-71,-158.2,"Es la puerta abierta detrás del mesón de toldo rojo."],x:-66.4,y:0.2,z:-143.75,giro:3.14,ola:5,sale:[[-64.2,-158.7],[-62.8,-166.6],[-83.2,-162.2]]},
+      {nombre:"BODEGA DE REMEDIOS",en:"la bodega de remedios, al poniente de Chacabuco",puerta:[-71,-158.2,"Es la puerta abierta detrás del mesón de toldo rojo."],x:-64.4,y:0.2,z:-149.2,giro:0,ola:5,sale:[[-64.2,-158.7],[-62.8,-166.6],[-83.2,-162.2]]},
       {nombre:"CLÍNICA DE 5 DE ABRIL",en:"la clínica de 5 de Abril",puerta:[96,28,"Es la puerta bajo el letrero rojo que dice SALUD."],x:96.4,y:0.2,z:30.3,giro:0,ola:4,sale:[[115.4,27.4],[72.6,11.4],[97.8,47.4]]}]},
     refrigerador:{nombre:"REFRIGERADOR",la:"el refrigerador",prop:"friosuero",kg:36,vel:0.63,asa:[0.29,0.34,-0.02],baja:0.25,puesta:[56.6,-6.85,-63.35,-Math.PI/2],lugares:[
       {nombre:"ENFERMERÍA DEL SUR",en:"la enfermería de las urgencias del sur",puerta:[147.2,152,"Es donde dice URGENCIAS, entre los pilares celestes."],x:135.9,y:0.2,z:156.6,giro:-1.57,ola:0}]},
     // el tren
     cambio:{nombre:"PALANCA DE CAMBIO",la:"la palanca de cambio",prop:"cambiovia",kg:30,vel:0.67,asa:[0.335,0.13],baja:0.05,puesta:[2.25,-21.3,-98.6,Math.PI/2],lugares:[
-      {nombre:"BODEGA MUNICIPAL",en:"la bodega municipal",puerta:[306.1,-137.3,"Es la casa larga de techo rojo. La cortina azul está a medio subir."],x:300.8,y:0.15,z:-140,giro:1.57,ola:5,sale:[[320.5,-138.4],[314.1,-148],[312.5,-130.4]]},
+      {nombre:"BODEGA MUNICIPAL",en:"la bodega municipal",puerta:[306.1,-137.3,"Es la casa larga de techo rojo. La cortina está a medio subir."],x:300.8,y:0.15,z:-140,giro:1.57,ola:5,sale:[[320.5,-138.4],[314.1,-148],[312.5,-130.4]]},
       {nombre:"FERRETERÍA DEL SUR",en:"la ferretería del sur",puerta:[23,61.8,"Es la cortina a medio subir, con tarros de pintura en la entrada."],x:25.1,y:0.2,z:62.2,giro:1.57,ola:5,sale:[[8,64.6],[17.2,73.8],[13.2,54.6]]},
       {nombre:"FERRETERÍA DEL PONIENTE",en:"la ferretería del poniente",puerta:[-121.5,-87.5,"Es el local abierto donde dice PINTURA, al lado de la farmacia."],x:-118.4,y:0.15,z:-86,giro:3.14,ola:5,tipos:["atrasado","apretados","atrasado"],sale:[[-136.5,-80.6],[-127.3,-71.4],[-130.1,-90.2]]}]},
     tambor:{nombre:"TAMBOR DE BENCINA",la:"el tambor de bencina",prop:"tambor",kg:34,vel:0.65,asa:[0.24,0.24],baja:0.2,puesta:[2.2,-21.3,-97.7,Math.PI/2],lugares:[
       {nombre:"BOMBA DE BENCINA",en:"la bodega de la bencina",puerta:[200.4,-79.6,"Es el cuarto blanco de techo plano, con la cortina a medio subir, en el patio."],x:196.6,y:0.2,z:-77.9,giro:3.14,ola:0}]},
     radiobase:{nombre:"RADIO DE LARGO ALCANCE",la:"la radio de largo alcance",prop:"radiobase",kg:20,vel:0.76,oye:32,asa:[0.32,0.2],baja:0.1,puesta:[2.12,-20.8,-102.9,Math.PI/2],lugares:[
       {nombre:"JUZGADO",en:"la custodia del juzgado",puerta:[390,-172.3,"Es la casona de techo rojo, con reja al frente."],x:386.64,y:0.2,z:-182.15,giro:0,ola:4,sale:[[398.2,-165.4],[371,-168.2],[399.4,-173.8]]},
-      {nombre:"PUESTO DE MANDO",en:"el puesto de mando de los militares",puerta:[306.1,-137.3,"Es la casa larga de techo rojo. La cortina azul está a medio subir."],x:305.3,y:0.15,z:-137.3,giro:3.14,ola:5,sale:[[324.9,-139],[312.9,-125.4],[312.9,-151]]},
-      {nombre:"CENTRO DE ACOPIO",en:"el centro de acopio",puerta:[339.6,-159.2,"Es la cortina azul a medio subir, en el pasaje de tierra entre las dos casas."],x:336.7,y:0.15,z:-163.5,giro:1.57,ola:4,sale:[[352.8,-158.3],[336,-149.5],[351.2,-173.5]]}]},
+      {nombre:"PUESTO DE MANDO",en:"el puesto de mando de los militares",puerta:[306.1,-137.3,"Es la casa larga de techo rojo. La cortina está a medio subir."],x:305.3,y:0.15,z:-137.3,giro:3.14,ola:5,sale:[[324.9,-139],[312.9,-125.4],[312.9,-151]]},
+      {nombre:"CENTRO DE ACOPIO",en:"el centro de acopio",puerta:[339.6,-159.2,"Es la cortina a medio subir, en el pasaje de tierra entre las dos casas."],x:336.7,y:0.15,z:-163.5,giro:1.57,ola:4,sale:[[352.8,-158.3],[336,-149.5],[351.2,-173.5]]}]},
     repetidora:{nombre:"REPETIDORA",la:"la repetidora",prop:"repetidor",kg:26,vel:0.7,asa:[0.32,0.22,-0.02],baja:0.15,puesta:[2.2,-21.3,-104,Math.PI/2],lugares:[
       {nombre:"MERCADO",en:"los altos del Mercado",puerta:[344,-279,"Es el edificio de tablas color ladrillo."],x:331.27,y:0.2,z:-272.71,giro:1.57,ola:0}]},
     // habitaciones
