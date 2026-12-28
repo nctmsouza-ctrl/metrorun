@@ -61,3 +61,12 @@ for voc in sys.argv[1:]:
         v["byteOffset"] = len(b) - 28 - l; v["byteLength"] = len(f.getvalue()); b += f.getvalue(); b += b"\0" * (-len(b) % 4); j["buffers"][0]["byteLength"] = len(b) - 28 - l
         e["frente"] = 1; t = json.dumps(j, separators=(",", ":"), ensure_ascii=False).encode(); t += b" " * (-len(t) % 4); z = b[28 + l:]
         open(ruta, "wb").write(struct.pack("<III", 0x46546C67, 2, 28 + len(t) + len(z)) + struct.pack("<II", len(t), 0x4E4F534A) + t + struct.pack("<II", len(z), 0x004E4942) + bytes(z)); print(ruta, "listo")
+
+    # la aspereza de la cara, pareja: donde bajaba apenas (139 en vez de 148), el dibujo dejaba de tomarla por piel y quedaba una gota café (la frente de la atleta)
+    b = bytearray(open(ruta, "rb").read()); l = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + l]); k = j["materials"][0]["pbrMetallicRoughness"]["metallicRoughnessTexture"]["index"]; im = j["images"][j["textures"][k].get("source", k)]; v = j["bufferViews"][im["bufferView"]]; s = 28 + l + v.get("byteOffset", 0)
+    A = np.asarray(Image.open(io.BytesIO(bytes(b[s:s + v["byteLength"]]))).convert("RGB")).copy(); m = cubre(A.shape[0], (r[T[:, 0]] == piel) & (P[T, 2].min(1) > 1.42)); med = int(np.median(A[m][:, 1])); malos = m & ((A[..., 1] < med - 3) | (A[..., 2] > 4)); print(voc, "aspereza", med, "fuera de lugar", int(malos.sum()), "de", int(m.sum()), "mínima", int(A[m][:, 1].min()))
+    if malos.sum() > 0.002 * m.sum() and not j["meshes"][0]["extras"].get("aspera"):
+        A[..., 1][m] = np.maximum(A[..., 1][m], med - 2); A[..., 0][m] = 0; A[..., 2][m] = 0; f = io.BytesIO(); Image.fromarray(A).save(f, "WEBP" if "webp" in im["mimeType"] else "JPEG", quality=93)
+        while len(b) % 4: b += b"\0"
+        v["byteOffset"] = len(b) - 28 - l; v["byteLength"] = len(f.getvalue()); b += f.getvalue(); b += b"\0" * (-len(b) % 4); j["buffers"][0]["byteLength"] = len(b) - 28 - l; j["meshes"][0]["extras"]["aspera"] = 1
+        t = json.dumps(j, separators=(",", ":"), ensure_ascii=False).encode(); t += b" " * (-len(t) % 4); z = b[28 + l:]; open(ruta, "wb").write(struct.pack("<III", 0x46546C67, 2, 28 + len(t) + len(z)) + struct.pack("<II", len(t), 0x4E4F534A) + t + struct.pack("<II", len(z), 0x004E4942) + bytes(z)); print(ruta, "aspereza pareja")
