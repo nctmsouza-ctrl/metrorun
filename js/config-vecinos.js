@@ -28,7 +28,8 @@ CONFIG.vecinos={
     tablero:  {cupo:3, da:{oficio:0.4},hora:[6.5,23],dura:[0.4,1]},
     rincon:   {cupo:10,da:{gente:0.15,oficio:0.1},hora:[6.5,24],dura:[0.3,0.8]}, // sentarse a mirar pasar el rato
     manivela: {cupo:1, da:{oficio:0.4},quien:["adulto","mayor"],dura:[0.8,1.5]},
-    velar:    {cupo:20,da:{gente:0.15},dura:[0.5,1.2]} // de pie junto a la cama de quien murió
+    velar:    {cupo:20,da:{gente:0.15},dura:[0.5,1.2]}, // de pie junto a la cama de quien murió
+    reunion:  {cupo:0, da:{},dura:[0.3,0.8]} // la llegada (CONFIG.intro.llega): aquí nadie va por su cuenta
   },
   sube:{sueno:0.052,hambre:0.075,gente:0.09,oficio:0.14}, // cuánto crece cada necesidad por hora
   elige:3,        // elige al azar, con peso, entre las tantas mejores opciones: así no parecen relojes
@@ -66,7 +67,11 @@ CONFIG.vecinos.sitios=(()=>{
     compuerta:[[60.95,-75.3,Q+0.35,"vigila"]],
     tablero:[[52.95,-54.35,P-0.55,"mira"],[50.4,-54.5,P+0.2,"mira"],[49.35,-54.3,P,"mira"]],
     rincon:[[47.85,-95.95,-Q,"sentado",0.48],[47.85,-94.45,-Q,"sentado",0.48],[54.35,-80.7,1.37,"sentado",0.46],[48.72,-64.75,-Q,"sentado",0.45],[48.72,-63.65,-Q,"sentado",0.45],[51.4,-96.9,P+0.2,"sentado",0.46],[45.2,-78.05,-Q,"sentado",0.48],[47.85,-95.2,-Q,"sentado",0.48],[50.2,-85.1,0.7,"mira"],[56.2,-79.3,1.2,"mira"]],
-    manivela:[[56.05,-85.18,0.05,"gira"]]
+    manivela:[[56.05,-85.18,0.05,"gira"]],
+    // de pie a los lados de las credenciales (0 a 7; al medio, libre: ahí va la cámara de quien las cuelga), junto al ventilador (8 a 10) y entre el vestidor y la compuerta (11 a 20), cada uno mirando a [x, z]
+    reunion:[...[[48.15,-58.1],[48.2,-57.35],[48.6,-56.6],[51.85,-55.15],[51.95,-55.95],[51.95,-56.75],[52.0,-57.45],[47.35,-57.0]].map(q=>[...q,50.6,-58.6,"vela"]),
+      ...[[58.35,-85.15],[57.35,-84.45],[55.7,-83.95]].map(q=>[...q,56.3,-86,"mira"]),
+      ...[[59.55,-88.75],[59.35,-83.5],[59.45,-82.2],[59.3,-84.9],[58.85,-85.75],[59.6,-81.0],[60.05,-80.45],[58.9,-79.2],[59.7,-79.15],[59.3,-79.75]].map(q=>[...q,61,-88,"mira"])].map(([x,z,X,Z,como])=>[x,z,Math.atan2(x-X,z-Z),como])
   };
   S.velar=S.cama.flatMap(([x,z,g,,al,d])=>[0.42,-0.2].map(m=>[x-Math.sin(g)*(al>0.3?0.83:0.7),z+d*m,g+P,"vela"])); // dos por cama, en el mismo orden
   return S;
@@ -79,6 +84,7 @@ CONFIG.vecinosVista={
   sienta:{nino:0.9,adulto:1.15,mayor:1.7},acuesta:2.6,   // s en sentarse o pararse, y en acostarse o levantarse
   cede:0.75,          // m: si te paras en su camino, espera; después busca por dónde pasar
   mira:2.6,           // m: a esta distancia te mira
+  miraTodos:9,        // y a esta, recién llegado de la calle o con el traje puesto
   lejos:13,           // m: más allá se mueven a menos cuadros por segundo
   detalle:0.5,        // hasta el doble de lejos se ven con su cara completa: con la liviana, un niño parecía un adulto chico
   almohada:-0.36,   // rad que le levanta la cabeza al acostado

@@ -1,5 +1,5 @@
 // Pruebas de los trajes por nivel (js/juego/trajes.js, trajes-fisica.js y probador.js). Abre el juego como archivo, sin servidor.
-// Uso: node tests/trajes.js [carga color agarre brazos cuelga reparte primera nivel probador]
+// Uso: node tests/trajes.js [carga color agarre figura brazos cuelga reparte primera nivel probador]
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 const RAIZ = path.join(__dirname, '..'), URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?prueba';
 const VOC = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'];
@@ -53,6 +53,15 @@ const PRUEBAS = {
       } return d;
     }, VOC); await p.close();
     return { ok: !errs.length && r.casos > 300 && r.dentro === 0 && r.palma < 3 && r.muneca < 1.5, ...r, errores: errs };
+  },
+  // cada traje en el otro cuerpo (hombre o mujer): ningún punto inválido. Con uno solo, la pieza entera deja de dibujarse: los brazos desaparecieron así
+  async figura(b) {
+    const { p, errs } = await abrir(b), r = await p.evaluate(async V => {
+      const d = { cuerpos: 0, malos: [] };
+      for (const v of V) { const K = iniciarPose(crearCuerpo(v)); await trajePone(K, TRAJE_OTRO + 1); d.cuerpos++; for (const [i, m] of K.piel.entries()) for (const k of ['position', 'normal']) if (!m.geometry.attributes[k].array.every(Number.isFinite)) d.malos.push(v + (i ? ' piezas ' : ' cuerpo ') + k); }
+      return d;
+    }, VOC); await p.close();
+    return { ok: !errs.length && r.cuerpos === 6 && !r.malos.length, ...r, errores: errs };
   },
   // los brazos de la médica, enteros del ruedo de la manga al codo: el recorte de lo tapado los hundía casi 3 cm y se veían flacos y rotos
   async brazos(b) {

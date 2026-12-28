@@ -39,22 +39,22 @@ function introEmpezar(resume){ // la llama startGame
   const va=enRed?red.intro:introVa(resume);
   INT.p=nuevaIntro(redAjena()||!resume?null:GS.load()?.intro);
   Object.assign(INT,{fase:0,t:0,T:0,lento:0,seg:-1,corre:0,tecla:0,voto:"",pide:0,corrio:false,corte:0,caidas:0,lleg:-1,listo:null,prueba:va&&introPide()==="prueba"});INT.dichas.clear();
-  MISR.intro=INT.p;
+  MISR.intro=INT.p;RCB.lleg=-1;
   if(!va)return;
   introAbre(INT.p);RUBEN_RADIO.inicio=0; // Rubén espera a que termine
   if(!enRed){const q=introLugar(0);respawnAt(q.x,q.y,q.z,q.giro);cam.fx=q.x;cam.fy=q.y+1.3;cam.fz=q.z;}
 }
 function introRed(r){
-  const p=INT.p;p.fase=r.fase;p.unico=r.unico;INT.pidieron=r.votos;p.caidas=new Map(r.caidas);
+  const p=INT.p;p.fase=r.fase;p.unico=r.unico;INT.pidieron=r.votos;p.caidas=new Map(r.caidas);for(const k of["lleg","cred","gira","quien","habla","salto","votan"])p[k]=r[k];
   if(r.fase!==INT_F.cine)INT.seg=-1;
   else if(r.t!==INT.seg){INT.seg=r.t;INT.corre=r.t-CONFIG.red.retraso-(INT.fase===INT_F.cine?INT.T:0);} // recién cambió de segundo: a esa hora van los jefes que se ven aquí
   if(introActiva(p))RUBEN_RADIO.inicio=0;
 }
 function introCierra(){ // terminó: se guarda y la campaña sigue como siempre
   introFuera3D();introPantalla(false);introSordo(0);
-  RUBEN_RADIO.inicio=INT.corrio?INT_LLEGA_FIN+3:3; // primero lo recibe; después, la misión
+  RUBEN_RADIO.inicio=3; // cuando salga, la misión
   if(!enRed&&escenas.current==="superficie")escenas.go("metro-pm01",{zone:"base",instant:true});
-  if(!introNoGuarda()&&!redAjena()){cicloGuardar();GS.save({...(GS.load()||{}),intro:{unico:true}});}
+  if(!introNoGuarda()&&!redAjena()){cicloGuardar();GS.save({...(GS.load()||{}),intro:{unico:true,...introLlegaFoto(INT.p)}});}
 }
 
 /* ---- teclas: en la cinemática no se juega ---- E: salta la escena · mantenida: salta todo ---- */
@@ -77,7 +77,8 @@ function introSalta(que){INT.voto=que;INT.tecla=0;if(enRed)misionPide("intro","s
 function introInstalar(){ // una vez, al crear las escenas
   if(!TUNEL.on)return;
   const A=escenas.get("metro-pm01").interactables;
-  const q=INT_.tablero;A.push({x:q.x,y:q.y+0.3,z:q.z,r:1.9,height:2.5,propia:true,txt:"VER LAS CREDENCIALES",si:()=>INT.p.unico&&!introActiva(INT.p)&&!(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN),fn:introCredencial});
+  const q=INT_.tablero;A.push({x:q.x,y:q.y+0.3,z:q.z,r:1.9,height:2.5,propia:true,txt:"VER LAS CREDENCIALES",si:()=>INT.p.unico&&!introActiva(INT.p)&&!recAhi(),fn:introCredencial});
+  recInstala();
 }
 function introArma(){
   if(INT.g)return INT.g;
@@ -172,14 +173,21 @@ introRadio(f(),"#ffcf8a","RUBÉN");
 }
 
 /* ---- la llegada ---- [segundo, qué dice Rubén]. Ya sabe lo que pasó, porque los oyó por la radio de Elisa y los vio con el dron: no pregunta por nadie (Matías, 2026-12-25) */
-const INT_LLEGA=[[1.2,()=>"Llegaste. ... No tení que contarme nada. Los escuché por la radio y los vi por el dron."],[8.8,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Elisa te puso su filtro. Y "+n.slice(0,3).join(", ")+" y "+n[3]+" aguantaron para que alcanzarai a correr.";}],[17.4,()=>"..."],[18.8,()=>"Cierren la compuerta."],[22.4,()=>"Eran los últimos que me quedaban. "+(enRed&&red.jugadores.length>1?"Ahora están ustedes, y Catalina, que anda afuera.":"Ahora estái tú, y Catalina, que anda afuera.")],[28.6,()=>enRed&&red.jugadores.length>1?"Yo les dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla.":"Yo te dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla."]],INT_LLEGA_FIN=35.2;
+const INT_LLEGA=[[1.2,()=>"Llegaste. ... No tení que contarme nada. Los escuché por la radio y los vi por el dron."],[8.8,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Elisa te puso su filtro. Y "+n.slice(0,3).join(", ")+" y "+n[3]+" aguantaron para que alcanzarai a correr.";}],[17.4,()=>"..."],[18.8,()=>"Cierren la compuerta."]],INT_LLEGA_FIN=47;
+// y lo que le dice cuando ya tiene el traje puesto (recibe-pm01.js)
+const INT_DESPIDE=[()=>"Eran los últimos que me quedaban. "+(recVarios()?"Ahora están ustedes, y Catalina, que anda afuera.":"Ahora estái tú, y Catalina, que anda afuera."),()=>recVarios()?"Yo les dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla.":"Yo te dije que era una vuelta corta... Después hablamos de eso. Ahora hay que traerla."];
+// lo de los demás, y los golpes, en la misma cuenta. Rubén parte a los INT_LLEGA_RUB s
+const INT_LLEGA_RUB=5.2,INT_LLEGA_MAS=[[0.7,()=>recDice("eladio",REC_CUENTA[enRed?Math.min(6,red.jugadores.length):1]+".")],[3.1,()=>recDice("eladio","...¿Y los otros?")],
+  [26.6,()=>recPortazo(0.8)],[27.5,()=>recPortazo(1)],[29.1,()=>recPortazo(1.25)],[30.4,()=>recDice("eladio","Nadie hable.")],[34.2,()=>recDice("eladio","... Se fue. No les gusta el fierro.")],
+  [37.6,()=>recDice("norma","Al salir dejan la credencial en esa repisa. El que vuelve, la saca. El que no vuelve... la cuelga otro.")],[43.4,()=>{recDice("norma",recVarios()?"Les toca a ustedes. Fueron los que los vieron.":"Le toca a usted, que fue quien los vio.");toast("CUELGA SUS CREDENCIALES EN EL TABLERO","#e8d9b0",true);}]];
 function introLlegada(dt){
   const t=INT.lleg;
-  if(INT.corrio&&t<0){INT.lleg=0;RADIO.cola.length=0;RADIO.va=null;radioAbrir(null);}
+  if(INT.p.lleg===INT_LL.cuelga&&t<0){INT.lleg=INT.p.cred?INT_LLEGA_FIN:0;RADIO.cola.length=0;RADIO.va=null;radioAbrir(null);} // si siguió una partida a medias, ya lo oyó
   if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN&&!paused){
-    const a=INT.lleg,b=INT.lleg+=dt;for(const [s,f] of INT_LLEGA)if(a<s&&b>=s)introRadio(f(),"#ffcf8a","RUBÉN");
+    const a=INT.lleg,b=INT.lleg+=dt;for(const [s,f] of INT_LLEGA)if(a<s+INT_LLEGA_RUB&&b>=s+INT_LLEGA_RUB)introRadio(f(),"#ffcf8a","RUBÉN");for(const [s,f] of INT_LLEGA_MAS)if(a<s&&b>=s)f();
   }
   const G=INT.g;if(INT.p.unico||INT.corrio||SEN.p.fase>=SEN_F.cuelga)introTablero().visible=true;else if(G&&G.tablero)G.tablero.visible=false;
+  updRecibe(dt);
 }
 
 /* ---- un cuadro (lo llama el bucle, después de la cámara) ---- */
@@ -210,6 +218,7 @@ function updIntro(dt){
   else if(!introEl.hidden)introPantalla(false);
   if(DRON.on&&(metro||!cine&&p.fase!==F.huida))dronFuera();else if(DRON.on&&paused)dronCalla();
   introFiltros(cine);
-  if(metro)introLlegada(dt);else if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN)INT.lleg=INT_LLEGA_FIN; // salió antes de que terminara de hablar
+  if(!enRed&&!paused&&!red.duelo&&p.lleg)introLlegaPaso(p,dt,players,VECV.v);
+  if(metro)introLlegada(dt);else{if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN)INT.lleg=INT_LLEGA_FIN;recFuera();} // salió antes de que terminaran de hablar
 }
 const introPrimero=()=>red.jugadores.reduce((m,j)=>Math.min(m,j.id),Infinity);

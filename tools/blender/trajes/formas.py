@@ -127,9 +127,9 @@ def domo(c, rx, ry, h, col, bn, rot=(0, 0, 0), cresta=0.0, cola=0.0, n=20, mat=N
     return pieza(F().torno(perf, c=c, n=n, rot=Euler(rot), deforma=df), col, bn, mat, liso=True, prio=prio)
 
 
-def neumatico(side, col="#17171a", s=1.0, a0=-108, a1=108, tilt=30):
+def neumatico(side, col="#17171a", s=1.0, a0=-108, a1=108, tilt=30, dentro=0.0):
     """medio neumático sobre el hombro: banda de rodado con tacos en espiga, flancos y talón; va abulonado a una base de acero"""
-    bn = "sh" + lado(side); c = Vector((side * (e.SX + 0.02), 0, 1.172)); Rm = Euler((0, side * RAD(tilt), 0)).to_matrix(); Rr, w, t = 0.102 * s, 0.07 * s, 0.046 * s
+    bn = "sh" + lado(side); c = Vector((side * (e.SX + 0.02 - dentro), 0, 1.172)); Rm = Euler((0, side * RAD(tilt), 0)).to_matrix(); Rr, w, t = 0.102 * s, 0.07 * s, 0.046 * s
     sec = [(-1.0, 0.0), (-1.0, 0.45), (-0.93, 0.8), (-0.72, 1.0), (-0.36, 1.0), (0.0, 1.0), (0.36, 1.0), (0.72, 1.0), (0.93, 0.8), (1.0, 0.45), (1.0, 0.0), (0.55, -0.12), (-0.55, -0.12)]   # (a lo ancho, radial)
     nb = 13; pasos = nb * 4; f = F(); bm = f.bm; rings = []
     for k in range(pasos + 1):

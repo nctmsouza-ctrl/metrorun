@@ -69,7 +69,7 @@ function vefCara(o){
 
 /* ---- lo que dicen ---- al pasar cerca, y no más de una vez cada medio día del juego */
 function vefDice(v,dt){
-  if((VEF.calla-=dt)>0||RADIO.va||paused&&!enRed||Math.abs(st.y-VEV_.piso)>1.5)return;VEF.calla=0.7;
+  if((VEF.calla-=dt)>0||RADIO.va||charlaMuda()||introLlegando()||paused&&!enRed||Math.abs(st.y-VEV_.piso)>1.5)return;VEF.calla=0.7;
   const murio=id=>!!v.g[id].muere&&v.dia-v.g[id].muere.dia<VEC_.duelo,falta={
     abrio:v.abrio!=null&&v.dia-v.abrio<0.35,nada:v.comida<=0,poco:v.comida>0&&v.comida<VEC_.abre&&!(v.dia-v.abrio<0.35),
     agua:v.agua<VEF_.seca&&!ciclo.alijo.agua,correa:v.fan<VEC_.gastada*0.75,aire:v.aire<0.5,

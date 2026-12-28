@@ -2,13 +2,17 @@
    los dardos que curan y el alijo de la sala. Las cuentas las lleva el servidor (js/core/red-ciclo.js).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const CIC={pide:false,caidos:[],mandado:"",carga:0,cerca:false}; // pide: me desmayé y el servidor todavía no contesta
+const CIC={vuelve:0,como:"",pide:false,caidos:[],mandado:"",carga:0,cerca:false}; // pide: me desmayé y el servidor todavía no contesta
 // la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar
 const cicloTecla=()=>started&&!paused&&(!!keys[CONFIG.aire.teclaCartucho]||CIC.cerca&&(!!keys.KeyE||!!gpPrev[12]));
+// jugando solo, muerto o tirado: con ESPACIO (o A en el mando) mantenido no se espera. vuelve: s que lleva; parte de cero al pasar de tirado a muerto
+const cicloSolo=()=>(!enRed||redSolo())&&!red.duelo&&!introActiva(INT.p)&&aireTirado(ciclo.aire);
+const cicloVuelve=()=>CIC.vuelve>=CAIDA_.volver;
+function cicloVolver(dt){const a=ciclo.aire,k=a.muerto>0?"muerto":"tirado";if(!cicloSolo()||paused||CIC.como!==k||!keys.Space&&!gpPrev[0])CIC.vuelve=0;else CIC.vuelve=Math.min(CIC.vuelve+dt,CAIDA_.volver);CIC.como=k;}
 // lo que el servidor necesita saber de mí; viaja con los comandos (redAdjuntar) solo cuando cambia
 function cicloAvisa(){CIC.carga=Math.ceil((backpack.weight()+avanzadaKilos()+estanqueKilos()+pzKilos())/backpack.maxWeight()*100)/100;}
 function cicloAdjuntar(m){
-  const solo=redSolo(),v=[CIC.carga,ciclo.aire.ahogo>0?1:0,cicloTecla()&&(solo?puedeLevantarse():!st.inmovil)?1:0,CIC.pide?1:0,clamp(backpack.armor,0,12)],k=v.join();
+  const solo=redSolo(),v=[CIC.carga,ciclo.aire.ahogo>0?1:0,cicloTecla()&&(solo?puedeLevantarse():!st.inmovil)?1:0,CIC.pide?1:0,clamp(backpack.armor,0,12),cicloVuelve()?1:0],k=v.join();
   if(k!==CIC.mandado){CIC.mandado=k;m.v=v;}
 }
 // la escena que se dibuja sigue a donde dice la física que estoy

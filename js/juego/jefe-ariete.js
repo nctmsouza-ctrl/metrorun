@@ -190,7 +190,7 @@ function ariCamina(e,x,z,vel,dt){
     if(!a.lado)a.lado=simRnd()<0.5?1:-1;
     busca:for(const g of [0.6,1.2,1.8,2.4])for(const l of [a.lado,-a.lado])if(libre(ang+g*l)){va=ang+g*l;a.lado=l;break busca;}
   }else a.lado=0;
-  const f=ariEncara(e,va,e.giro??ARI.giro,dt),k=Math.max(0,Math.cos(Math.min(f,Math.PI/2)));
+  const f=(e.ten?tenGira:ariEncara)(e,va,e.giro??ARI.giro,dt),k=Math.max(0,Math.cos(Math.min(f,Math.PI/2)));
   vel=a.v=Math.min(vel,a.v+(e.arranque??ARI.arranque)*dt); // pesa: agarra velocidad de a poco
   return ariPaso(e,Math.cos(va)*vel*k*dt,Math.sin(va)*vel*k*dt)/dt;
 }

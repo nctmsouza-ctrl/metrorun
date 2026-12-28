@@ -19,6 +19,7 @@
 #oficio .ficha{align-self:center}
 #oficio h3{font:700 3.6em/1 var(--letrero)}
 #oficio .nivel{margin-top:.25em;font-size:1.35em;font-weight:600;color:var(--ocre)}#oficio .nivel:empty,#oficio .aviso:empty{display:none}
+#oficio .de{margin-top:.3em;font-size:1.35em;font-style:italic;opacity:.85}
 #oficio .desc{margin-top:.35em;font-size:1.5em;line-height:1.25}
 #oficio .armas{margin:.5em 0 0;font-size:1.25em;color:#a39d8d}
 #oficio .opciones{display:flex;align-items:center;gap:2.4em;margin-top:1.1em}

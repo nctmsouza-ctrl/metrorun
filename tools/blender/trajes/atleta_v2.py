@@ -14,6 +14,7 @@ LADOS = (1, -1)
 import cuerpo
 # brazos menos inflados que el ensanchado común (como el ingeniero): con 1,30 los hombros del Corredor se veían hinchados y quebrados
 cuerpo.PROPIO["atleta"] = {"t": cuerpo.TRONCO, "m": dict(cuerpo.MIEMBRO, sh=1.12, el=1.08, wr=1.05)}
+PESO = (0.52, 0.72, 0.95)   # cuánto sigue al brazo cada lámina de la hombrera, de arriba abajo
 CB, OLIVA, GRIS = "#1c1d20", "#4a4d45", "#3a3d42"
 
 
@@ -176,11 +177,9 @@ def mensajero():
     for sd in LADOS: R.codo(sd, P, 2)
     A = e.A; colas(2, 0.4); cuello(GRIS, z=1.3, R=0.092, h=0.07, ribete=A)
     c, n, d = bandolera(); radio_(c, n, d); x = costado(1, 0.78) + 0.05; bolso(x, -0.035, 0.775, RAD(-12))
-    # hombrera del lado de la correa: dos láminas
+    # hombreras de láminas que abrazan el hombro (antes eran platos: al mover el brazo se despegaban y se les veía el fondo). La del lado de la correa es la grande
     for sd in LADOS:
-        b = "sh" + lado(sd); k = 1.06 if sd < 0 else 0.94; x = sd * (e.SX + 0.012)   # la del lado de la correa es la grande
-        domo((x + sd * 0.016, 0, 1.165), 0.098 * k, 0.112 * k, 0.062, A if sd < 0 else DK, b, rot=(0, sg(sd, 34), 0), mat="espuma", prio=1.0); domo((x, 0, 1.205), 0.092 * k, 0.106 * k, 0.058, DK if sd < 0 else A, b, rot=(0, sg(sd, 20), 0), cresta=0.006, prio=1.2)
-        rv([(x + sd * 0.045, s * 0.088 * k, 1.212) for s in (1, -1)], b, 0.006, d=(sd * 0.5, 0, 0.6)); cinta(b, 1.105, ancho=0.022, mat="nailon", hebilla=0.4 * sd)
+        R.hombro(sd, dict(P, a=A if sd < 0 else DK, b=DK if sd < 0 else GRIS, v=DK if sd < 0 else A, mv="polimero" if sd < 0 else "plastico"), 2, lam=2, s=0.82 if sd < 0 else 0.78, peso=PESO)
         m = concha("th" + lado(sd), lambda u: 0.57 + 0.025 * abs(2 * u - 1) ** 2, lambda u: 0.735 - 0.012 * abs(2 * u - 1) ** 2, sg(sd, -38), sg(sd, 52), DK, g=0.010, sep=0.004, nu=10, nv=7, mat="espuma", recto=True)   # muslera acolchada
         franja(m, 0.632, 0.652, A, 0.05, 0.95, g=0.003, nu=11, mat="plastico"); cinta("th" + lado(sd), 0.7, ancho=0.018, mat="nailon", grosor=0.003); cinta("th" + lado(sd), 0.6, ancho=0.018, mat="nailon", grosor=0.003)
 
@@ -240,8 +239,8 @@ def faldon(side, col, mat, placa=None):
 def rompefilas():
     A, T = e.A, "#17171a"; colas(3, 0.42)
     for sd in LADOS:
-        b = lado(sd); pt, Rm, c = neumatico(sd, T, 1.08)
-        domo((sd * (e.SX + 0.034), 0, 1.142), 0.094, 0.118, 0.046, STEEL, "sh" + b, rot=(0, sg(sd, 38), 0), mat="chapa", prio=1.1)   # base de acero que asoma bajo el neumático
+        b = lado(sd); pt, Rm, c = neumatico(sd, T, 0.94, dentro=0.014)
+        domo((sd * (e.SX + 0.02), 0, 1.142), 0.082, 0.104, 0.044, STEEL, "sh" + b, rot=(0, sg(sd, 38), 0), mat="chapa", prio=1.1)   # base de acero que asoma bajo el neumático
         for deg in (-78, -38, 38, 78): rv([tuple(pt(deg, sd * 1.02, -0.022))], "sh" + b, 0.0075, d=tuple(Rm @ Vector((sd, 0, 0))))
         for deg in (-40, 0, 40):   # púas: pernos con punta atornillados a la banda de rodado
             p = pt(deg, 0.0, 0.004); d = (p - c).normalized(); q = d.to_track_quat("Z", "Y")
@@ -286,9 +285,7 @@ def relampago():
     for sd in LADOS: R.orejera(sd, 0.032, CB, A, t, mat="polimero", luz=True, sale=0.014)
     for sd in LADOS:
         b = lado(sd); x = sd * (e.SX + 0.016)
-        domo((x + sd * 0.02, -0.006, 1.168), 0.112, 0.122, 0.066, BONE, "sh" + b, rot=(0, sg(sd, 34), 0), cola=0.28, mat="plastico", prio=1.0)
-        domo((x, -0.004, 1.208), 0.106, 0.116, 0.066, A, "sh" + b, rot=(0, sg(sd, 20), 0), cresta=0.008, cola=0.4, mat="plastico", prio=1.25)
-        lbind((x - sd * 0.01, 0.097, 1.223), "sh" + b, 0.007); cinta("sh" + b, 1.1, ancho=0.022, mat="nailon", hebilla=0.35 * sd)
+        R.hombro(sd, dict(PE, b=BONE, matb="plastico"), 4, lam=3, s=0.86, peso=PESO)
         R.conjunto(PE, 4, "brazo codo pierna bota", (sd,)); o = R.tubo("kn" + b, 0.36, 0.382, -14, 14, CB, g=0.004, sep=0.014, nu=6, nv=4); p_, d_ = o.pt(0.5, 0.5, 0.002); lbind(tuple(p_), "kn" + b, 0.006, d=tuple(d_))
         # muslera delantera
         bn = "th" + b; fu = (lambda u: u) if sd > 0 else (lambda u: 1 - u); V_ = lambda u: 0.085 * abs(fu(u) - 0.4) / 0.6
@@ -338,7 +335,7 @@ GRUPO = {1: "1", 2: "2", 3: "3", 4: "4"}
 def hace(n, SAL):
     v = "atleta"; bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(REPO, "modelos", "p_%s.glb" % v)); empieza(v, n, G); niveles.mas(v); atleta(n)
     L.TEXTURA = 0 if os.environ.get("CV_SIN_HORNEAR") else int(os.environ.get("CV_TEXTURA", "2048")); L.LADOS = {"color": L.TEXTURA, "relieve": L.TEXTURA, "material": L.TEXTURA // 2}; L.SEM, L.LADO = (3.0, 1.0, 7.0), 0.0
-    ex = {"cuerpo": e.M, "cuelgan": e.cuelgan, "nivel": n, "color": "c_%s_%s" % (v, GRUPO[n])}
+    ex = {"cuerpo": e.M, "cuelgan": e.cuelgan, "nivel": n, "color": "c_%s_%s" % (v, GRUPO[n]), "sinHueso": ["arcoE"]}   # el arco viejo de la espalda: esa arma ya no existe
     L.terminar(os.path.join(SAL, "t_%s_%d.glb" % (v, n)), extras=ex, mugre=0.3 if n < 4 else 0.12); print("## atleta %d · %d triángulos · %d huesos · cuelgan %s" % (n, sum(len(p.bm.faces) for p in L.PARTES), len(L.ORDEN), [c["h"][0] for c in e.cuelgan]))
 
 

@@ -73,7 +73,7 @@ const F = evaluar(`(()=>{const [a,b]=sala(2),A=w.alijo,r={};a.arm={g:{fusil:50},
 prueba('guardado', F.queda === '{"g":{},"m":{}}' && F.va === '{"fusil":[[50,["mira"]]]}' && F.igual && F.mismo && F.llega === '{"g":{"fusil":50},"m":{"fusil":["mira"]}}' && F.limpio === 0 && F.malo.join('|') === '2|0||0' && F.arm === `{"g":{"fusil":${evaluar('TAL_.dura.fusil')}},"m":{"pistol":["mira"]}}` && F.vacio, F);
 
 // (g) el chaleco protege también en red; y hay lugar para pararse frente al banco y a cada sobreviviente
-const G = evaluar(`(()=>{const [j]=sala(),r={mal:[[0,0,0,0],[0,0,0,0,99],[0,0,0,0,-1]].some(cicloValido),bien:cicloValido([0,0,0,0,8])};j.ciclo=[0,0,0,0,8];redPasoCiclo(w,js,0.05);r.arm=armaduraDe(j);
+const G = evaluar(`(()=>{const [j]=sala(),r={mal:[[0,0,0,0],[0,0,0,0,99],[0,0,0,0,-1]].some(cicloValido),bien:cicloValido([0,0,0,0,8,0])};j.ciclo=[0,0,0,0,8];redPasoCiclo(w,js,0.05);r.arm=armaduraDe(j);
   const libre=(x,z)=>!PMR.cajas.some(b=>b.x1>x-0.35&&b.x0<x+0.35&&b.z1>z-0.35&&b.z0<z+0.35&&b.y1>-6.35&&b.y0<-5.2);r.sitio=Object.entries(OFI_).filter(([,q])=>!libre(q.x-Math.sin(q.giro),q.z-Math.cos(q.giro))).map(q=>q[0]);r.banco=libre(TAL_.x-0.3,TAL_.z);return r;})()`);
 prueba('chalecoYSitio', !G.mal && G.bien && G.arm === 8 && !G.sitio.length && G.banco, G);
 console.log(fallas ? fallas + ' fallaron' : 'taller OK'); process.exit(fallas ? 1 : 0);

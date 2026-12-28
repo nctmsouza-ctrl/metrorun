@@ -161,7 +161,7 @@ function avzMalla(){
    C.tubos.forEach((p,i)=>M.setMatrixAt(i,m4.makeTranslation(...p)));M.count=0;M.frustumCulled=false;g.add(M);}
   {const p=grupo(C.premio.x,T,C.premio.z);modelo(p,"cajon",[1.3,0.6,0.75]);foco(p,0x8fe0a0,1,1.6);AVZ.p.premio=p;}
   {// escala de mantenimiento por la fachada de atrás
-    const e=grupo(C.trepa.x,0,C.trepa.z),z=0.45,alto=T+1.3,n=Math.floor(alto/0.4),M=new THREE.InstancedMesh(new THREE.BoxGeometry(0.62,0.05,0.05),fierro,n),m4=new THREE.Matrix4();
+    const e=grupo(C.trepa.x,0,C.trepa.z),z=0.45,alto=T+1.3,n=Math.floor((T+0.1)/0.4),M=new THREE.InstancedMesh(new THREE.BoxGeometry(0.62,0.05,0.05),fierro,n),m4=new THREE.Matrix4();
     e.rotation.y=(C.trepa.giro??Math.PI)-Math.PI;for(const s of [-1,1])pieza(e,0.06,alto,0.08,fierro,s*0.33,alto/2,z);
     for(let i=0;i<n;i++)M.setMatrixAt(i,m4.makeTranslation(0,0.3+i*0.4,z));
     M.frustumCulled=false;e.add(M);
