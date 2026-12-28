@@ -172,7 +172,8 @@ const CONFIG = {
         [0.8, 0.7, 0.8, 0.3, 0.3, -0.25, -0.15, 0.5, 0.6, 0.6, 0.7, 0.1], [1, 0.75, 1.1, 0.5, 0.95, -0.35, -0.2, 0.3, 0.7, 0.4, 0.8, 0.2]] },
     /* pararse del suelo. dura: s · vuelve, junta: parte de eso en que la cadera y los miembros dejan la postura de tendido · mano: dónde apoya la izquierda (al lado, y adelante según si estaba de espaldas o boca abajo) · pose, por momento: pierna izq (muslo, rodilla, tobillo, punta), der (muslo, rodilla, tobillo), tronco,
        giro del pecho, brazo izq (hombro, codo, abierto), der (hombro, codo), cara */
-    alza: { dura: 1.35, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, toma: 0.16, corre: 0.24,
+    // parte: qué tan lento se despega del suelo (parte de la rapidez, y hasta cuándo) · recoge: el arma larga del suelo. En qué parte de lo que dura sale la mano a buscarla, la toma, cuánto tarda en subirla, y sus topes (m/s y rad/s)
+    alza: { parte: [0.5, 0.32], recoge: { parte: 0.04, toma: 0.18, sube: 0.38, rapidez: 5, giro: 12 }, dura: 1.35, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, toma: 0.16, corre: 0.24,
       rodilla: { va: [0.5, 0.61, 0.71, 0.82], sube: 0.07, alto: 0.1 }, // la izquierda empuja en la rodilla: en qué parte de lo que dura llega y suelta · m sobre la rótula, hacia la cadera, y desde el hueso a la muñeca
       paso: { va: [0.66, 0.7, 0.96], alza: 0.055 }, // la pierna de atrás: desde cuándo la lleva, cuándo parte y cuándo llega · alza: m
       // toma: en qué parte de lo que dura lleva la izquierda al arma · corre: m que la puede tomar más atrás · pierna: rad/s que gira como mucho
