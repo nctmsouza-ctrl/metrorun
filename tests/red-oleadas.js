@@ -19,8 +19,8 @@ const T = evaluar(`(()=>{const C=AVZ_.torre,t=w.mis.torre;for(const j of js){pon
   for(const c of t.accesos)c.vida=1e5;t.arranque=0.01;const b=corre(C.arranque+30,true),z=t.jefe,llega=!!z&&w.enemigos.includes(z)&&!t.vencido;
   pon(js[0],z.x,0.1,z.z+5);z.hp=1;js[0].golpes.push([z.id,50,0,0,0,0]);const c=corre(6,false); // no cae: se hunde y se va herido, y eso toma unos segundos
  
-  return{ola:a.ev.filter(e=>e[1].t==="ola").map(e=>e[1].n),vivos:vivos.length,cerca,vida,fase:t.fase,olas2:b.ev.filter(e=>e[1].t==="ola").length,llega,vencido:t.vencido,puerta:c.ev.filter(e=>e[1].t==="puerta").length,siguen:w.enemigos.filter(e=>e.ola==="torre").length,msPeor:Math.round(Math.max(a.peor,b.peor))};})()`);
-prueba('torre', T.ola.length > 0 && T.vivos > 0 && T.cerca < 12 && T.fase === 2 && T.llega && T.vencido && T.puerta === 1 && T.siguen === 0, T);
+  return{ola:a.ev.filter(e=>e[1].t==="ola").map(e=>e[1].n),vivos:vivos.length,cerca,vida,fase:t.fase,olas2:b.ev.filter(e=>e[1].t==="ola").length,llega,vencido:t.vencido,avisa:c.ev.filter(e=>e[1].t==="vencido").length,siguen:w.enemigos.filter(e=>e.ola==="torre").length,msPeor:Math.round(Math.max(a.peor,b.peor))};})()`);
+prueba('torre', T.ola.length > 0 && T.vivos > 0 && T.cerca < 12 && T.fase === 2 && T.llega && T.vencido && T.avisa === 1 && T.siguen === 0, T);
 // la pelea de «Agua» con la sala llena: él sale del desagüe, el agua sube y todos siguen dentro del tope de tiempo
 const E = evaluar(`(()=>{const m=w.mis,e=m.estanque;for(const z of w.enemigos.slice())redEnMundo(w,js,()=>removeEnemy(z));for(const j of js){j.st.invuln=1e9;pon(j,esqX(20+j.id),EQ_.pasillo+0.1,esqZ(8));}
   e.fase=1;corre(1,false);redEnMundo(w,js,()=>{e.bomba=true;camParte(e);});const a=corre(14,false),z=w.enemigos.find(q=>q.aho);
@@ -31,6 +31,9 @@ const C = evaluar(`(()=>{const [a,b]=js,paso=s=>{for(let i=0;i<s*20;i++)redPasoC
   const bota=()=>redEnMundo(w,js,()=>{a.st.invuln=0;hurt(1e4,a);});bota();paso(0.1);const r={cae:a.caida&&a.caida.k,vida:a.st.hp,quieto:a.st.inmovil};
   b.ciclo=[0,0,1,0];paso(1.5);r.antes=!!a.caida;paso(1);r.pie=!a.caida&&!a.st.inmovil&&a.st.hp>0;b.ciclo=[0,0,0,0];
   bota();paso(CAIDA_.caidoCombate+0.2);r.muere=a.caida.k;paso(CAIDA_.reaparecer+0.2);r.vuelve=!a.caida&&a.st.pm&&a.st.hp===hpMax(a.prog);r.veces=a.caidas;return r;})()`);
+// solo en la sala y sin querer esperar: de caído a PM-01 al tiro. Con compañeros, la espera corre igual
+const Y = evaluar(`(()=>{const [a]=js,L=[a],r={};const prueba=(L)=>{pon(a,0,0.1,0);a.caida=null;a.st.pm=false;a.ciclo=[0,0,0,0,0,1];redEnMundo(w,L,()=>{a.st.invuln=0;hurt(1e4,a);});for(let i=0;i<8;i++)redPasoCiclo(w,L,0.05);const v=!a.caida&&a.st.pm&&a.st.hp>0;a.ciclo=[0,0,0,0,0,0];return v;};r.solo=prueba(L);r.grupo=prueba(js);a.caida=null;return r;})()`);
+prueba('volverYa', Y.solo && !Y.grupo, Y);
 prueba('caer', C.cae === 'caido' && C.vida === 0 && C.quieto && C.antes && C.pie && C.muere === 'muerto' && C.vuelve && C.veces === 1, C);
 // un muro de por medio: ni la mordida ni la onda llegan; sin el muro, sí
 const G = evaluar(`(()=>{const [a]=js,r={};for(const con of [true,false]){redEnMundo(w,js,()=>{

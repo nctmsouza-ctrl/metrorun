@@ -59,19 +59,19 @@ const aireVolver=(a,dist)=>dist*AIRE_.factorRuta/AIRE_.velocidadRetorno*a.medio*
 const aireNivel=(total,costo)=>total<costo?2:total<costo*AIRE_.ambar?1:0;
 
 /* ---- un paso ----
-   a: aire · s: estado del jugador · e: aireEntorno · o: {mantiene: tiene apretada la tecla, puedeLevantarse: lleva cartucho o botiquín}
+   a: aire · s: estado del jugador · e: aireEntorno · o: {mantiene: tiene apretada la tecla, puedeLevantarse: lleva cartucho o botiquín, vuelve: no quiere esperar más tirado}
    Cambia "a" y devuelve lo que pasó: "ahogo", "tos", "desmayo", "muerte", "cambio", "aliento", "reaparece". */
 function airePaso(a,s,e,dt,o){
   const ev=[];
   if(a.muerto>0){
-    a.muerto=Math.max(0,a.muerto-dt);
+    a.muerto=o.vuelve?0:Math.max(0,a.muerto-dt);
     if(!a.muerto)ev.push("reaparece");
     return ev;
   }
   if(aireTirado(a)){
     const k=a.desmayo>0?"desmayo":"caido";
-    a[k]=Math.max(0,a[k]-dt);
-    a.levantar=o.mantiene&&o.puedeLevantarse&&!a.aliento?a.levantar+dt:0;
+    a[k]=o.vuelve?0:Math.max(0,a[k]-dt);
+    a.levantar=!o.vuelve&&o.mantiene&&o.puedeLevantarse&&!a.aliento?a.levantar+dt:0;
     if(a.levantar>=CAIDA_.segundoAliento){a.desmayo=a.caido=a.levantar=0;a.aliento=true;ev.push("aliento");}
     else if(!a[k]){a.levantar=0;a.muerto=CAIDA_.reaparecer;ev.push("muerte");}
     return ev;

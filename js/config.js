@@ -400,6 +400,7 @@ const CONFIG = {
     vidaAlRevivir: 0.3,
     aireCompartido: 60,       // s de aire que recibe quien se levanta sin cartucho
     reaparecer: 30,           // s tras morir
+    volver: 0.8,              // s manteniendo ESPACIO para volver ya a PM-01, muerto o tirado: solo si no hay compañeros
     bolsaVisible: 240, bolsaLuz: 26, // m desde donde se ve la mochila perdida · alto de su luz
     segundoAliento: 8,        // s manteniendo la tecla, una vez por salida (jugando solo)
     arrastre: 1.1,            // m/s arrastrándose en el suelo
