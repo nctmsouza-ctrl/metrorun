@@ -76,7 +76,9 @@ const CONFIG = {
     talon: 1.22,           // rad: cuánto gira el pie sobre la punta al despegar
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
     brazos: [5, 6.8],      // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
-    caderaLado: 0.95,      // rad: cuánto gira como mucho la cadera hacia donde se corre al apuntar a otro lado (lo demás lo cruzan las piernas)
+    caderaLado: [1.2, 0.9], // rad: cuánto gira como mucho la cadera hacia donde se corre al apuntar a otro lado (lo demás lo cruzan las piernas) · qué parte del giro sigue
+    juntaLado: 0.35,       // cuánto se acerca al cuerpo la pierna que va en el aire al correr de lado (0: abre como corriendo de frente)
+    ladeaLado: 0.16,       // rad que el tronco se echa hacia donde corre, apuntando a un lado y a toda carrera
     camaraGolpe: 1,        // golpe de la cámara al caer de un salto o de altura (0: nada)
     camaraCaida: 0.6,      // cuánto acompaña la cámara al cuerpo al caer corriendo (tercera persona)
     camaraTira: 0.6,       // m que se queda atrás la cámara al arrancar fuerte
