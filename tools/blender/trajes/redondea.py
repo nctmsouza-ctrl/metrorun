@@ -1,7 +1,7 @@
 # Metrorunners · tools/blender/trajes/redondea.py — gorro, capucha y casco del modelo base tenían pocas caras y de cerca la silueta salía con esquinas.
 # Parte en cuatro cada triángulo de esas piezas y lleva los puntos nuevos a una superficie curva (teselado de Phong con las normales juntadas). Los puntos nuevos van al final,
 # y los .tapa se ponen al día. Se corre UNA vez por modelo recién horneado; si ya está hecho, avisa y no toca nada.
-# Uso: python tools/blender/trajes/redondea.py medica|grafitera|ingeniero   y luego npm run modelos p_<voc> y npm run trajes c_<voc>
+# Uso: python tools/blender/trajes/redondea.py medica|grafitera|ingeniero|cantante   y luego npm run modelos p_<voc> y npm run trajes c_<voc>
 #      python tools/blender/trajes/redondea.py t_veterinario_1   y luego npm run trajes t_veterinario
 import json, os, struct, sys
 import numpy as np
@@ -10,9 +10,11 @@ import cuerpo as C
 from cubrenuca import RAIZ, orden, sueltas, tapa_guarda, tapa_lee
 
 # un punto (Blender, m) de cada pieza
-PIEZAS = {"medica": [15310], "grafitera": [14876, 15109], "ingeniero": [15672, 15825, 15895]}
+PIEZAS = {"cantante": [14191, 14305, 14420, 14539, 15109, 15110, 15152, 15916, 15981], "medica": [15310], "grafitera": [14876, 15109], "ingeniero": [15672, 15825, 15895]}
 # lo mismo en las piezas de un traje (t_*.glb, sin .tapa): la caja de cada una
-CAJAS = {"t_ingeniero": [([-0.027, 0.137, 1.537], [0.027, 0.157, 1.593]), ([-0.02, 0.135, 1.544], [0.02, 0.177, 1.586])],   # foco del casco
+CAJAS = {"t_cantante": [([-0.066, 0.148, 1.371], [-0.038, 0.174, 1.397])] + [c for d in (1, -1) for c in [([min(d * x, d * y), z0, h0], [max(d * x, d * y), z1, h1]) for x, y, z0, z1, h0, h1 in
+             ((0.123, 0.149, -0.0465, 0.0385, 1.4155, 1.5025), (0.146, 0.152, -0.0445, 0.0365, 1.4175, 1.5005), (0.146, 0.158, -0.028, 0.02, 1.435, 1.483))]],   # micrófono y aros del audífono
+         "t_ingeniero": [([-0.027, 0.137, 1.537], [0.027, 0.157, 1.593]), ([-0.02, 0.135, 1.544], [0.02, 0.177, 1.586])],   # foco del casco
          "t_veterinario": [([-0.132, -0.195, 1.195], [0.131, 0.084, 1.639]), ([-0.098, -0.117, 1.529], [0.098, 0.097, 1.610])]}   # capucha y copa del gorro
 CURVA = 0.75
 NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}; TIPO = {5120: np.int8, 5121: np.uint8, 5123: np.uint16, 5125: np.uint32}
