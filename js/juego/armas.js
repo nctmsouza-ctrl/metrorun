@@ -159,9 +159,9 @@ for(let i=0;i<14;i++){
   m.visible=false;m.frustumCulled=false;scene.add(m);ESTELAS.push({m,t:0});
 }
 let _es=0;
-function estela(x,y,z,d,L){
-  if(L<1)return;
-  const e=ESTELAS[_es++%ESTELAS.length],l=Math.min(L,14),c=L-l/2;
+function estela(x,y,z,d,L,e=ESTELAS[_es++%ESTELAS.length],fin=null){ // fin: hasta dónde llegó, en las del arma propia, para volver a trazarla desde la boca (FXT.boca)
+  e.fin=fin;if(L<1)return;
+  const l=Math.min(L,14),c=L-l/2;
   e.m.position.set(x+d[0]*c,y+d[1]*c,z+d[2]*c);e.m.lookAt(x+d[0]*(c+9),y+d[1]*(c+9),z+d[2]*(c+9));
   e.m.scale.set(1,1,l);e.m.visible=true;e.t=0.06;
 }
@@ -310,7 +310,7 @@ function dispararArma(j,id,dir,op={}){
       else if(h.e){ // los perdigones que dan en el mismo enemigo se suman en un solo golpe
         const s=suma.get(h.e)||{n:0,cab:0,d,x,y,z,zona:h.zona};s.n++;if(h.cabeza)s.cab++;suma.set(h.e,s);
       }else if(T<lim&&!SIN_DIBUJO)IMPACTO.bala(x,y,z,d,a,i);
-      if(i<4){const ex=x-bx,ey=y-by,ez=z-bz,l=Math.hypot(ex,ey,ez)||1;estela(bx,by,bz,[ex/l,ey/l,ez/l],l);}
+      if(i<4){const ex=x-bx,ey=y-by,ez=z-bz,l=Math.hypot(ex,ey,ez)||1;estela(bx,by,bz,[ex/l,ey/l,ez/l],l,undefined,j.local?[x,y,z]:null);}
     }
     for(const [e,s] of suma){
       // escopeta: de lejos cada perdigón llega con menos fuerza

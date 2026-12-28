@@ -811,11 +811,12 @@ const CONFIG = {
      PERILLAS: camara, modelo, dispersion y balanceo valen 1; 0 lo apaga, 1.5 es una vez y media. Se pueden cambiar jugando, en la consola (F12): CONFIG.retroceso.camara = 1.3
      Cómo se calcula: impulso = bala x velocidad + pólvora x velocidad de los gases; energía = impulso² / (2 x peso del arma). De esa energía sale todo lo demás,
      así que cambiar el peso de un arma o su cartucho cambia su retroceso, y el orden entre armas se mantiene solo. */
-  // el fogonazo de cada arma, para que se distingan de un vistazo y no tapen a la criatura. tam: m de la bola · largo: m de la lengua hacia adelante · dura: s, apagándose · ancho: cuánto se abre hacia los lados (la escopeta) · brillo: menos de 1 y no se quema el centro · lados: si además salen gases por los costados · humo: cuánto se ve el humo del arma propia · apuntando: tam, brillo y luz sobre lo de alrededor que queda del propio con el arma en la cara, donde el cañón está justo delante de la criatura · lejos: m delante del cañón desde donde alumbra (siempre)
+  // el fogonazo de cada arma, para que se distingan de un vistazo y no tapen a la criatura. tam: m de la bola · largo: m de la lengua hacia adelante · dura: s, apagándose · ancho: cuánto se abre hacia los lados (la escopeta) · brillo: menos de 1 y no se quema el centro · lados: si además salen gases por los costados · humo: cuánto se ve el humo del arma propia · apuntando: tam, brillo, humo y luz sobre lo de alrededor que queda del propio con el arma en la cara, donde el cañón está justo delante de la criatura · lejos: m delante del cañón desde donde alumbra (siempre)
   fogonazo: {
-    apuntando: { tam: 0.9, brillo: 0.8, luz: 0.7, lejos: 0.8 },
-    pistol: { tam: 0.42, largo: 0.45, dura: 0.042, humo: 0.3 }, revolver: { tam: 0.66, largo: 0.8, dura: 0.065, lados: true, brillo: 0.88, humo: 0.7 },
-    bombeo: { tam: 1, largo: 1.2, dura: 0.08, ancho: 1.45, brillo: 0.85, humo: 1 }, cerrojo: { tam: 0.66, largo: 2, dura: 0.07, lados: true, brillo: 0.9, humo: 0.8 },
+    apuntando: { tam: 0.9, brillo: 0.8, luz: 0.7, lejos: 0.8, humo: 0.35 },
+    propio: { nube: 1.7, hebra: 1.1, grosor: 0.3, cada: 0.07 }, // el humo del arma de uno: cuánto se ve la nube del tiro y el hilo que sale después del cañón, m de ese hilo, y s entre cada bocanada. hebra, en cada arma: s que sigue saliendo
+    pistol: { tam: 0.42, largo: 0.45, dura: 0.042, humo: 0.3, hebra: 0.1 }, revolver: { tam: 0.5, largo: 0.7, dura: 0.06, lados: true, brillo: 0.88, humo: 0.7, hebra: 0.4 },
+    bombeo: { tam: 1, largo: 1.2, dura: 0.08, ancho: 1.45, brillo: 0.85, humo: 1, hebra: 0.45 }, cerrojo: { tam: 0.66, largo: 2, dura: 0.07, lados: true, brillo: 0.9, humo: 0.8, hebra: 0.5 },
     subfusil: { tam: 0.42, largo: 0.5, dura: 0.036, humo: 0.2 }, carabina: { tam: 0.28, largo: 0.32, dura: 0.034, humo: 0.2 }, fusil: { tam: 0.5, largo: 0.8, dura: 0.042, lados: true, humo: 0.3 },
     otra: { tam: 0.5, largo: 0.6, dura: 0.045, humo: 0.4 }
   },
@@ -1507,6 +1508,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     herida: { clavadora: 0.42, ballesta: 0.5, subfusil: 0.66, carabina: 0.5, pistol: 0.75, fusil: 0.85, revolver: 1, cerrojo: 1.1, bombeo: 0.62, perdigones: { abre: [0.06, 0.24], perdigon: [0.03, 0.05], max: 5, jefe: { abre: [0.45, 1.3], perdigon: [0.2, 0.32], max: 3 } } },
     // lo que queda clavado en el cuerpo. sale: m que asoman · chueco: cuánto se tuerce al entrar · grosor y largo: agrandado, para que se vea a diez metros · quiebra: largo del virote que no se recupera · tirita: rad · sujeta: s antes de soltarse de una viva
     clavado: { ballesta: { sale: 0.36, grosor: 1.8, largo: 1.35, quiebra: 0.75, tirita: 0.16, chueco: 0.3 }, clavadora: { sale: 0.065, grosor: 0.95, largo: 2.1, tirita: 0.1, chueco: 0.5 }, porCuerpo: 18, total: 90, sujeta: 8 },
+    heridaJefe: [0.1, 1.2], // en un jefe, cuánto cambia el hoyo según el arma (fijo + parte de «herida»): el revólver y el cerrojo abren uno grande, la pistola uno mediano
     entrePatas: 0.4, // parte del alto de un jefe a la que un tiro que pasó de largo todavía encuentra carne: la herida y la sangre van a la pata o la panza más cercana
     canilla: 0.2, // y en ese caso, cuánto más arriba se busca, en partes de su alto: a ras de suelo quedaba en la punta de un dedo; así va a la canilla o al bajo vientre
     alLado: 3, // cuánto pesa que un pedazo quede al costado de la punta del fierro: más alto, la herida cae más justo donde pega, aunque ese pedazo esté más atrás
