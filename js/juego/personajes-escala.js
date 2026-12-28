@@ -226,19 +226,19 @@ function alzaToma(K,k){
    A.rec: {p, q: dónde quedó en el mundo · P, G: dónde se dibuja · k: cuánto va ya con la mano}. La dibuja recogePone, al final del cuadro */
 const _reM=new THREE.Matrix4(),_reN=new THREE.Matrix4(),_reP=new THREE.Vector3(),_reQ=new THREE.Quaternion(),_reE=new THREE.Vector3();
 function alzaRecoge(s,K,A,dt){
-  const u=A.u,R=ALZ_.recoge,q=K.colgadas?.principal,g=K.gunM;
+  const u=A.u,R=A.ayu?LEV_.fusil:ALZ_.recoge,q=K.colgadas?.principal,g=K.gunM;
   if(A.rec===undefined){A.rec=null;if(q&&q.g.visible&&q.id===K.arma&&K.fuPiso>0.5&&g&&!K.tumba&&!K.bulto&&!K.libre){q.g.updateWorldMatrix(true,false);A.rec={p:q.g.getWorldPosition(new THREE.Vector3()),q:q.g.getWorldQuaternion(new THREE.Quaternion()),P:new THREE.Vector3(),G:new THREE.Quaternion(),k:0,id:q.id};}}
-  const r=A.rec;if(!r)return;if(r.k>=1||K.arma!==r.id||K.cambio){if(r.k<1)A.rec=null;return;}
+  const r=A.rec;if(!r)return;if(r.k>=1||K.arma!==r.id||K.cambio){if(r.k<1)A.rec=null;else if(A.ayu&&K.arma===r.id&&!K.cambio){K.player.updateMatrixWorld(true);levFusil(K,A);}return;}
   if(u>=R.toma)A.mano=true; // desde aquí poseArma ya la lleva en la mano (personajes-anim.js)
   const k=r.k=suave((u-R.toma)/R.sube),w=suave((u-R.parte)/(R.toma-R.parte)),W=K.armR.wr;K.player.updateMatrixWorld(true);
-  _reN.copy(W.matrixWorld).invert().multiply(g.matrixWorld); // el arma vista desde la muñeca
-  g.matrixWorld.decompose(r.P,r.G,_reE);if(k<1){r.P.lerp(r.p,1-k);r.G.slerp(r.q,1-k);}
+  if(A.ayu)levFusil(K,A);_reN.copy(W.matrixWorld).invert().multiply(g.matrixWorld); // el arma vista desde la muñeca
+  g.matrixWorld.decompose(r.P,r.G,_reE);if(k<1){r.P.lerp(r.p,1-k);r.G.slerp(r.q,1-k);if(A.ayu)levPunta(K,r);}
   _reM.compose(r.P,r.G,_reE).multiply(_reN.invert()).decompose(_reP,_reQ,_reE);
   const c=r.codo||(r.codo={e:new THREE.Vector3(),va:new THREE.Vector3(),max:0});c.e.copy(c.va);c.max=ACC_.cambio.codo*dt; // el codo no cambia de lado en un cuadro
   tirAlcanza(K,1,_reP,_reQ,[0.7,-0.5,0.5],w,null,0.7,c);MANOS.pide(K,1,k>0||w>0.8?"rollo":"abierta",w*(1-k));
   K.player.updateMatrixWorld(true);
   if(k>0){g.matrixWorld.decompose(_reP,_reQ,_reE);const P=_esV[0].copy(r.P).lerp(_reP,suave(k*2)),G=_esQ[4].copy(r.G).slerp(_reQ,suave(k*2)),L=r.ult||(r.ult={p:r.p.clone(),q:r.q.clone()}),d=P.distanceTo(L.p),t=R.rapidez*dt; // nunca salta, aunque el brazo cambie de golpe
-    if(d>t)P.lerpVectors(L.p,_esV[1].copy(P),t/d);G.copy(_esQ[5].copy(L.q).rotateTowards(G,R.giro*dt));L.p.copy(P);L.q.copy(G);r.P.copy(P);r.G.copy(G);
+    if(d>t)P.lerpVectors(L.p,_esV[1].copy(P),t/d);G.copy(_esQ[5].copy(L.q).rotateTowards(G,R.giro*dt));L.p.copy(P);L.q.copy(G);r.P.copy(P);r.G.copy(G);if(A.ayu){levPunta(K,r);L.q.copy(r.G);}
     if(P.distanceTo(_reP)>0.03||G.angleTo(_reQ)>0.15)r.k=Math.min(k,0.999);} // recién cuando la alcanza queda en la mano
 }
 // el arma que está recogiendo se dibuja donde dijo alzaRecoge; cuando ya va con la mano, queda la de la mano
@@ -274,7 +274,7 @@ function alzaPaso(K,A,u){
   L.an.quaternion.slerp(L.kn.getWorldQuaternion(_esQ[3]).invert().multiply(g),k*(1-suave((u-R.va[2])/(1-R.va[2]))));K.hips.updateMatrixWorld(true);
 }
 function alzaPone(s,K,dt){
-  const A=K.para;if(!A||K===CUERPO&&FPC.on)return;
+  levPisa(s,K,dt);const A=K.para;if(!A||K===CUERPO&&FPC.on)return;
   const u=A.u,sale=1-suave((u-0.8)/0.2),yaw=K.player.rotation.y,atras=A.atras??(A.atras=_esV[1].set(0,0,-1).applyQuaternion(A.S.h).y>0); // de espaldas
   cuerpoDesde(K,A.S,atras?suave((u-0.04)/ALZ_.espalda.vuelve):suave(u/ALZ_.vuelve),suave(u/ALZ_.junta));K.player.updateMatrixWorld(true);if(A.ayu)levPone(s,K,A);else if(atras)alzaPiernas(K,suave((u-0.14)/0.2));alzaFrena(K,A,dt);
   // el pie de adelante queda plano: si no, se para en la punta de los pies mientras la cadera sigue echada
@@ -282,12 +282,12 @@ function alzaPone(s,K,dt){
   if(!A.ayu){const f=(K.player.position.y-cuerpoBajo(K))/(K.alto||1);K.hips.position.y+=f*(f>0?suave(u/0.05):suave(u/0.1))*sale;} // enterrado no queda ni un momento; de lo que flota baja de a poco
   if(!A.ayu)alzaPaso(K,A,u);
   // la mano izquierda al suelo: atrás si estaba de espaldas, adelante si estaba boca abajo
-  const fin=A.ayu?LEV_.da[0]-0.12:atras?ALZ_.espalda.suelta:0.5,m=suave(u/0.12)*(1-suave((u-fin)/0.16));const arma=suave(u/0.2)*sale;if(m<=0){alzaArma(K,arma);if(A.ayu)levDa(K,A,dt);else alzaRodilla(K,u);alzaToma(K,suave((u-ALZ_.rodilla.va[2])/ALZ_.toma)*sale*(1-(A.ayu?.w||0)));tirFrena(K,dt);alzaSaca(K,suave(u/0.1)*sale);alzaRecoge(s,K,A,dt);return;}
+  const fin=A.ayu?LEV_.da[0]-0.12:atras?ALZ_.espalda.suelta:0.5,m=suave(u/0.12)*(1-suave((u-fin)/0.16));const arma=suave(u/0.2)*sale;if(m<=0){if(!A.ayu)alzaArma(K,arma);if(A.ayu)levDa(K,A,dt);else alzaRodilla(K,u);alzaToma(K,suave((u-ALZ_.rodilla.va[2])/ALZ_.toma)*sale*(1-(A.ayu?.w||0)));tirFrena(K,dt);alzaSaca(K,suave(u/0.1)*sale);alzaRecoge(s,K,A,dt);return;}
   if(A.de===undefined)A.de=atras?ALZ_.mano[1]:ALZ_.mano[2];
   K.player.updateMatrixWorld(true);const h=K.hips.getWorldPosition(_esV[5]),fx=-Math.sin(yaw),fz=-Math.cos(yaw),W=_esV[6].set(h.x+fx*A.de+fz*ALZ_.mano[0],K.player.position.y+TIR_.muneca,h.z+fz*A.de-fx*ALZ_.mano[0]);
   if(atras&&!K.tumba){if(!A.W0&&u>0.1)A.W0=W.clone();if(A.W0)W.copy(A.W0);} // clavada: el cuerpo pasa sobre ella y no al revés
   for(let i=0;i<2;i++)alzaCarga(K,W,m);
-  alzaArma(K,arma); // ya ladeada la cintura: antes la inclinaba después y el rifle quedaba parado de punta
+  if(!A.ayu)alzaArma(K,arma); // ya ladeada la cintura: antes la inclinaba después y el rifle quedaba parado de punta
   const lejos=W.distanceTo(K.armL.sh.getWorldPosition(_esV[4])),k=m*(1-suave((lejos-0.46)/0.12));
   if(k>0){tirAlcanza(K,-1,W,tirPlana(_esQ[4],_esV[3].set(fx+fz*0.4,0,fz-fx*0.4),-1),[0.8,-0.3,0.3],k);MANOS.pide(K,-1,"palma",k);}
   if(A.ayu)levDa(K,A,dt);else alzaRodilla(K,u);tirFrena(K,dt); // ningún brazo da un latigazo al buscar o dejar el suelo
