@@ -89,7 +89,7 @@ const SANGRE=(function(){
   function salpica(x,y,z,dx,dy,dz,k,col=S.color,esc=1,an){ // esc: tamaño, para que en un cuerpo de seis metros no se vea chica · an: {b, r}, hueso y lugar de la herida: el chorro se va con ella, que si no quedaba solo en el aire; q: m que sale hacia la cámara (jefes)
     if(efectosMudos||!S.activa||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos)return;
     const l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l],n=Math.round(S.gotas*k*1.6),p0=piso(x+d[0]*0.6,z+d[2]*0.6,y);
-    for(let i=0;i<n;i++){const g=G[ig++%NG],atras=i%4===0?-0.45:1,f=al(0.8,4.2)*atras;g.t=al(0.6,1.5);g.e=1;g.r=al(0.003,0.0065)*(i%5?1:1.5)*esc;g.col=col;g.deja=i%4===1;g.piso=p0;
+    for(let i=0;i<n;i++){const g=G[ig++%NG],atras=i%4===0?-0.45:1,f=al(0.8,4.2)*atras;g.t=i%4===1?1.5:al(0.3,0.7);g.e=1;g.r=al(0.003,0.0065)*(i%5?1:1.5)*esc;g.col=col;g.deja=i%4===1;g.piso=p0;
       g.p[0]=x+d[0]*0.1*atras;g.p[1]=y;g.p[2]=z+d[2]*0.1*atras;g.v[0]=d[0]*f+al(-1,1);g.v[1]=d[1]*f+al(0,2.1)*(0.7+k*0.3);g.v[2]=d[2]*f+al(-1,1);mG.setColorAt((ig-1)%NG,_c.setHex(col));}
     mG.instanceColor.needsUpdate=true;vivas=1;
     // el reventón: una nube sale hacia quien disparó, donde se ve, y las demás siguen la bala
@@ -103,7 +103,7 @@ const SANGRE=(function(){
   // el dibujo del chorro se corta en gotas de verdad, que siguen de largo y caen: antes se quedaba transparentando en el aire
   function rompe(r){
     r.roto=true;const m=camera.matrixWorld.elements,L=r.s.scale.x,o=r.s.position;
-    for(let i=0;i<S.trozos;i++){const g=G[ig++%NG],A=r.s.material.rotation+al(-0.55,0.55),u=al(0.05,0.65)*L,c=Math.cos(A),n=Math.sin(A),f=al(0.3,1.7);g.t=1.4;g.r=(0.0025+0.013*Math.random()**4)*(0.6+Math.min(r.k,0.8)*0.7);g.col=S.oscura;g.deja=i===0;g.piso=r.p0;g.e=al(0.15,0.75);
+    for(let i=0;i<S.trozos;i++){const g=G[ig++%NG],A=r.s.material.rotation+al(-0.55,0.55),u=al(0.05,0.65)*L,c=Math.cos(A),n=Math.sin(A),f=al(0.3,1.7);g.t=i<2?1.4:al(0.18,0.5);g.deja=i<2;g.r=(0.0025+0.013*Math.random()**4)*(0.6+Math.min(r.k,0.8)*0.7);g.col=S.oscura;g.piso=r.p0;g.e=al(0.15,0.75);
       for(let a=0;a<3;a++){const d=m[a]*c+m[4+a]*n;g.p[a]=o.getComponent(a)+d*u;g.v[a]=r.v[a]*0.5+d*f;}
       mG.setColorAt((ig-1)%NG,_c.setHex(r.col).multiplyScalar(0.42));}
     mG.instanceColor.needsUpdate=true;vivas=1;
@@ -128,7 +128,7 @@ const SANGRE=(function(){
     if(vivas){vivas=0;for(let i=0;i<NG;i++){const g=G[i];if(!(g.t>0))continue;g.t-=dt;g.v[1]-=9.8*dt;for(let a=0;a<3;a++)g.p[a]+=g.v[a]*dt;
         if(g.p[1]<=g.piso+0.01){if(g.deja){const y=piso(g.p[0],g.p[2],g.piso+0.3);if(y>-50)mancha(g.p[0],y,g.p[2],0,1,0,al(...S.gota),g.col);}g.t=0;}
         if(g.t<=0){mG.setMatrixAt(i,_0);continue;}
-        vivas=1;const v=Math.hypot(...g.v);const c=g.r*clamp((Math.hypot(g.p[0]-camera.position.x,g.p[1]-camera.position.y,g.p[2]-camera.position.z)-0.25)/1.1,0,1);_q.setFromUnitVectors(_Z,_n.set(g.v[0]/v,g.v[1]/v,g.v[2]/v));mG.setMatrixAt(i,_m.compose(_p.set(g.p[0],g.p[1],g.p[2]),_q,_s.set(c,c,c*(1+Math.min(5,v*1.3)*g.e))));}
+        vivas=1;const v=Math.hypot(...g.v);const c=g.r*Math.min(1,g.t/0.12)*clamp((Math.hypot(g.p[0]-camera.position.x,g.p[1]-camera.position.y,g.p[2]-camera.position.z)-0.25)/1.1,0,1);_q.setFromUnitVectors(_Z,_n.set(g.v[0]/v,g.v[1]/v,g.v[2]/v));mG.setMatrixAt(i,_m.compose(_p.set(g.p[0],g.p[1],g.p[2]),_q,_s.set(c,c,c*(1+Math.min(S.estira,v*0.8)*g.e))));}
       mG.instanceMatrix.needsUpdate=true;}mG.visible=!!vivas;
     for(const d of D){let c=false,hay=false;for(let i=0;i<ND;i++){const m=d.L[i];if(!(m.t>0))continue;hay=true;m.t-=dt;const e=m.t<=0?0:m.e*(m.c?1-0.8*Math.max(0,1-(m.d-m.t)/m.c)**2:Math.min(1,0.55+(m.d-m.t)*5))*Math.min(1,m.t/1.5);if(Math.abs(e-m.T)<1e-4&&m.t>0)continue;m.T=e;c=true;d.M.setMatrixAt(i,e?_m.compose(m.p,m.q,_s.set(e,e*(m.a||1),1)):_0);}if(c)d.M.instanceMatrix.needsUpdate=true;d.M.visible=hay;}
   }
