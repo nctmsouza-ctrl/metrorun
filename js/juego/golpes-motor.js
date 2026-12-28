@@ -8,7 +8,7 @@ const GOLMOT={
   // lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma si fue cuerpo a cuerpo
   da(e,m,g,lx,lz,F,fierro,lado=0){
     const C=CONFIG.golpes.motor,k=e.pes.k,at=e.pes.acc==="anda"?1:C.enAtaque;
-    if(!fierro)this.tira(k,g,lx,lz,F,lado,at);
+    if(!fierro){this.tira(k,g,lx,lz,F,lado,at);if(at===1&&!(m.tec>0.4||m.trepc>0.4))this.resbala(k,m,g,lx,lz);}
     if(fierro)F=Math.max(F,C.fierro*(CONFIG.golpes.pesaFierro[fierro]??1)); // aunque los brazos paren el daño, el peso del fierro le llega igual
     const f=Math.min(C.tope,F)*(C.pesa[k]??1)*at,o=g.mo,q=o?o.a:0,s=Math.abs(lx)>0.2?Math.sign(lx):Math.random()<0.5?-1:1;
     const x=[lz*f,(lx*0.7+s*0.5)*f,f];if(q>0.05)for(let i=0;i<3;i++)x[i]=clamp(x[i]+o.x[i]*q*0.5,-C.tope,C.tope); // si venía doblada de otro golpe, se suma
@@ -18,18 +18,32 @@ const GOLMOT={
   tira(k,g,lx,lz,F,lado,at){
     const C=CONFIG.golpes.motor.tiro,f=clamp(F,C.fuerza[0],C.hasta[k]??C.fuerza[1])*(C.pesa[k]??1)*(at<1?C.enAtaque:1),o=g.ti,s=Math.abs(lado)>0.15?Math.sign(lado):o?-o.s:Math.random()<0.5?-1:1;
     const x=[lz*f,lx*f,s*f,f],gr=C.hasta[k]?0:clamp((F-C.grueso[0])/(C.grueso[1]-C.grueso[0]),0,1);if(o)for(let i=0;i<4;i++)x[i]=clamp(x[i]+o.v[i]*C.junta,-C.tope,C.tope);
-    g.ti={t:0,x,s,gr:Math.max(gr,o?o.gr*Math.exp(-o.t*3):0),de:o?o.v:[0,0,0,0],v:o?o.v:[0,0,0,0]};
+    g.ti={t:0,x,s,c0:o?o.ce:0,gr:Math.max(gr,o?o.gr*Math.exp(-o.t*3):0),de:o?o.v:[0,0,0,0],v:o?o.v:[0,0,0,0]};
+  },
+  // el pie que carga ese lado patina para atrás con el tiro. El motor de la marcha ve que quedó lejos de su lugar y da solo el paso para recuperarlo: así las piernas también acusan
+  resbala(k,m,g,lx,lz){
+    const B=m.cue,C=CONFIG.golpes.motor.tiro.pie,o=g.ti,c=Math.cos(B.rumbo||0),s=Math.sin(B.rumbo||0),d=C.largo*Math.min(o.x[3],C.tope),x=(lx*c+lz*s)*d,z=(-lx*s+lz*c)*d;
+    if(!B.pat){if(B.he)for(const H of B.he)for(let i=1;i<4;i++){H.q[i].x-=x*C.falda*i/3;H.q[i].z-=z*C.falda*i/3;}return;} // La Cortina no tiene pies: se le corre la falda
+    if(g.pieT>0&&o.gr<0.5)return;g.pieT=C.cada; // en una ráfaga no patina con cada bala: la pierna iba y venía a tirones
+    const L=B.pat.filter(P=>!P.man&&!(C.solo[k]&&P.k[1]!==C.solo[k])),su=L.filter(P=>P.s===o.s).sort((a,b)=>b.car-a.car);if(!su.length)return;
+    g.pies=(g.pies||[]).filter(p=>p.t<C.dura);const E=40;
+    for(const [P,q] of [[su[0],1],...(o.gr>0.5?L.filter(P=>P!==su[0]).map(P=>[P,C.otros]):[])]){const a=C.abre*d*P.s*q;g.pies.push({P,t:0,x:(x*q+a*c)*E,z:(z*q-a*s)*E});} // y se abre hacia afuera: de frente, patinar solo para atrás no se veía
+  },
+  piesPaso(m,g,dt){
+    const B=m.cue,C=CONFIG.golpes.motor.tiro.pie;
+    for(const p of g.pies){const a=Math.min(1,p.t/C.dura);p.t+=dt;const b=Math.min(1,p.t/C.dura),u=(1-(1-b)**2)-(1-(1-a)**2),P=p.P;if(P.man)continue;const v=P.aire?P.a_:P.pos;v.x+=p.x*u;v.z+=p.z*u;if(!P.aire)B._asienta(P);}
+    if(g.pies.every(p=>p.t>=C.dura))g.pies=null;
   },
   tiraPaso(k,m,g,dt){
-    const o=g.ti,C=CONFIG.golpes.motor.tiro;o.t+=m.frena>0&&o.t<C.entra?dt/0.06:dt; // un golpe fuerte la congela un instante (pegaTiempo): que se quede pegada ya echada atrás, no en la pose de antes
+    const o=g.ti,C=CONFIG.golpes.motor.tiro;g.pieT-=dt;o.t+=m.frena>0&&o.t<C.entra?dt/0.06:dt; // un golpe fuerte la congela un instante (pegaTiempo): que se quede pegada ya echada atrás, no en la pose de antes
     const P=C.pose,r=Math.min(1,o.t/C.entra),b=Math.exp(-Math.max(0,o.t-C.entra)*C.vuelve/(1+C.pesado*o.gr)); // el tiro grueso la deja echada más rato
     if(b<0.01){g.ti=null;m.golTi=m.cue.tiro=null;return;}
-    const [ad,la,tu,f]=o.v=o.x.map((x,i)=>r<1?lerp(o.de[i],x,r):x*b),cz=C.cabeza[k]??1,ho=C.hombro[k]??1;
-    m.golTi=m.cue.tiro={pit:P.pit*ad,rol:-P.rol*(la+tu*0.5*ho),lado:P.lado*(la-(ho-1)*tu*0.6),lar:P.lar*ad,agacha:P.agacha*f*ho,tuerce:-P.tuerce*tu,cuello:P.cuello*cz*ad,cabR:-P.cabR*cz*tu,s:o.s,gr:o.gr,suelta:r*o.x[3]*Math.exp(-Math.max(0,o.t-C.velo.queda)*C.velo.vuelve)};
+    const [ad,la,tu,f]=o.v=o.x.map((x,i)=>r<1?lerp(o.de[i],x,r):x*b),cz=C.cabeza[k]??1,ho=C.hombro[k]??1,D=C.pie,ba=Math.min(1,o.t/D.baja),ro=o.ce=(D.cede[k]??D.cede.otra)*o.x[3]*(1+o.gr*0.5)*ba*ba*(3-2*ba)*Math.exp(-Math.max(0,o.t-D.baja)*D.sube)+(o.c0||0)*Math.exp(-o.t*14); // se le doblan las rodillas, un poco después que el hombro
+    m.golTi=m.cue.tiro={pit:P.pit*ad,rol:-P.rol*(la+tu*0.5*ho)-o.s*ro*D.ladea,lado:P.lado*(la-(ho-1)*tu*0.6),lar:P.lar*ad,agacha:P.agacha*f*ho+ro*40,tuerce:-P.tuerce*tu,cuello:P.cuello*cz*ad,cabR:-P.cabR*cz*tu,s:o.s,gr:o.gr,suelta:r*o.x[3]*Math.exp(-Math.max(0,o.t-C.velo.queda)*C.velo.vuelve)};
   },
   // cada cuadro, antes de que el motor ponga los huesos
   paso(k,m,g,dt){
-    if(g.ti)this.tiraPaso(k,m,g,dt);const o=g.mo,B=m.cue;if(!o)return;const C=CONFIG.golpes.motor;o.t+=dt;
+    if(g.ti)this.tiraPaso(k,m,g,dt);if(g.pies)this.piesPaso(m,g,dt);const o=g.mo,B=m.cue;if(!o)return;const C=CONFIG.golpes.motor;o.t+=dt;
     const v=clamp((o.t-o.dura)/C.vuelve,0,1);o.a=o.t<o.dura?Math.min(1,o.a+dt/C.entra):1-v*v*(3-2*v);
     const [ad,la,f]=o.x,a=o.a,P=C.pose,cz=C.cabeza[k]??1,ca=clamp((o.t-C.cabezaTarde)/0.05,0,1)*a;
     m.golMo=B.base={pit:P.pit*ad*a,rol:-P.rol*la*a,lado:P.lado*la*a,lar:P.lar*ad*a,agacha:P.agacha*(C.hunde[k]??1)*f*a,tuerce:P.tuerce*o.s*f*a,pecho:P.pecho*ad*a,cuello:P.cuello*cz*ad*ca*o.cu,cabR:-P.cabR*cz*la*ca};

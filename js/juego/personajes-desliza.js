@@ -9,7 +9,7 @@ const DES_=CONFIG.acciones.desliza;
 function deslizaAnda(s,hv,dt,K){
   if(SIN_DIBUJO)return;
   let D=K.des;if(!s.sliding&&!D)return;if(!D)D=K.des={t:0,w:0,sale:0,v:0,mano:0,fi:0,on:false};
-  if(s.sliding){if(!D.on){D.on=true;D.t=0;D.sale=0;}D.t+=dt;D.v=clamp((hv-2.5)/8,0,1);}
+  if(s.sliding){if(!D.on){D.on=true;D.t=0;D.sale=0;D.y=0;}D.t+=dt;D.v=clamp((hv-2.5)/8,0,1);}
   else if(D.on){ // termina: si saltó o cayó de un borde no hay salida
     D.on=false;D.sale=s.onGround&&!s.inmovil?1:0;
     if(D.sale&&hv>2.2&&K.pk){K.pk.w=K.pk.corre=K.pk.entra=1;s.phase+=vuelta(PASO0-s.phase);s.pasoN=Math.floor((s.phase+1e-6-PASO0)/Math.PI);muelleGolpe(K.pk.tr,DES_.empuja);} // el paso parte desde la pierna que iba adelante
@@ -31,7 +31,11 @@ function deslizaPose(s,K,TJ){
   TJ.shLX=v(13);TJ.elL=v(14);TJ.shLZ=-v(15);TJ.shRX=0.6+0.8*r(31,43);TJ.elR=1.0;TJ.shRZ=0.4;TJ.hair=-0.9*D.v+2*r(27,51);
 }
 // altura de la cadera mientras va por el suelo; al irse frenando sube un poco
-const deslizaAlto=(K,y)=>{const D=K.des;return D&&D.w>0?lerp(y,DES_.alto+DES_.sube*(1-D.v),suave(D.w)):y;};
+const deslizaAlto=(K,y)=>{const D=K.des;if(!D||!(D.w>0||D.sale>0))return y;const z=lerp(y,Math.min(y,DES_.alto+DES_.sube*(1-D.v)),Math.max(D.on?suave(D.w):0,deslizaSale(K)));return D.on?z:Math.max(z,Math.min(y,D.y||0));}; // D.y: hasta dónde ya se levantó, para que no vuelva a bajar
+// al pararse, cuánto le falta a la cadera para llegar arriba (1 a 0): sube empujada por las piernas, no de un salto
+const deslizaSale=K=>K.des?suave(K.des.sale):0;
+// y el pecho se va adelante, sobre el pie que empuja: sin eso se paraba echado atrás, como si lo tiraran de un hilo
+function deslizaEmpuja(K,TJ){const D=K.des;if(!D||D.on||D.sale<=0)return;const e=DES_.echa*Math.sin(Math.PI*Math.pow(1-D.sale,0.7))*(1-0.5*(K.apuntaW||0));TJ.spRX-=0.5*e;TJ.chRX-=0.5*e;TJ.hdRX+=0.8*e;}
 /* el suelo manda, con el cuerpo ya puesto: deslizándose ninguna bota queda enterrada (sube el muslo lo que falte), y rodando el cuerpo baja o sube hasta que lo más bajo (nuca, espalda, cadera, pies) lo toca */
 const _DE_RADIO=[["head",0,3,1,0.17],["chest",0,6,7,0.1],["chest",0,0,7,0.12],["hips",0,0,3,0.12]]; // hueso, punto (en V) y radio (m)
 // altura de lo más bajo del cuerpo, con las matrices al día
@@ -50,11 +54,21 @@ function deslizaSuelo(s,K){
   if(rueda){
     const y=cuerpoBajo(K),k=_volK(s);K.flipG.position.y+=(y0-y)*suave(k/0.12)*(1-suave((k-0.94)/0.06));deslizaCuelga(K);return;
   }
-  deslizaCuelga(K);if(!D||D.w<0.02)return;
+  const m=D?Math.max(D.w,Math.min(1,D.sale*3)):0;deslizaCuelga(K);if(m<0.02)return;
   for(let n=0;n<2;n++)for(const l of [K.legL,K.legR]){ // talón y punta
     const c=l.th.getWorldPosition(_deW),t=l.to.getWorldPosition(_deP),ft=y0+0.05-t.y,a=l.an.getWorldPosition(_deS),fa=y0+0.09-a.y,f=Math.max(ft,fa);if(f<=0.002)continue;
-    l.th.rotation.x+=Math.min(0.35,f/Math.max(0.25,Math.hypot(a.x-c.x,a.z-c.z)))*D.w;l.th.updateMatrixWorld(true);
+    l.th.rotation.x+=Math.min(0.35,f/Math.max(0.25,Math.hypot(a.x-c.x,a.z-c.z)))*m;l.th.updateMatrixWorld(true);
   }
+}
+// parándose de una barrida: el pie que quedaría bajo el suelo se posa doblando más la pierna, sin alzar la cadera (la botaba hacia arriba y volvía a caer). Va después de clavar los pies
+function deslizaPisa(K){
+  const y0=K.player.position.y;K.player.updateMatrixWorld(true);
+  for(const l of [K.legL,K.legR]){
+    const f=Math.max(y0+3*V-l.to.getWorldPosition(_deP).y,y0+4*V-l.an.getWorldPosition(_deW).y);if(f<=0.002)continue;
+    _deW.y+=f;K.hips.worldToLocal(_deW);const p=l.th.position,dx=_deW.x-p.x,dy=_deW.y-p.y,dz=_deW.z-p.z,d=clamp(Math.hypot(dx,dy,dz),0.12,31*V*0.9985),k=d/Math.max(1e-4,Math.hypot(dx,dy,dz)),{X,Z,kn}=piernaIK(dx*k,dy*k,dz*k,d,l.th.rotation.x),g=l.th.rotation.x+l.kn.rotation.x+l.an.rotation.x;
+    l.th.rotation.set(X,0,Z);l.kn.rotation.x=-kn;l.an.rotation.x=g-(X-kn);
+  }
+  K.player.updateMatrixWorld(true);K.hips.position.y+=Math.max(0,y0-cuerpoBajo(K)-0.01);K.des.y=Math.max(K.des.y||0,K.hips.position.y);
 }
 // el fierro cuelga de la cadera por su peso; si la punta llega al suelo, se echa solo lo justo para ir rozándolo
 function deslizaCuelga(K){

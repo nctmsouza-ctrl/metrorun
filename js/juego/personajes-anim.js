@@ -204,7 +204,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.hdRX+=0.3*crouch;
   }
   poseSigilo(s,hv,dt,K,air);
-  actitud(s,hv,K);parkourPose(s,hv,K);
+  actitud(s,hv,K);parkourPose(s,hv,K);deslizaEmpuja(K,TJ);
   presoBrazo(K,TJ,true);brazosArma(s,hv,K);vacioBrazos(s,K,TJ);presoBrazo(K,TJ,false);
   quiebreTope(s,K,TJ);
   TJ.spRZ+=-s.bank*0.8-TJ.hipsRZ*0.6;TJ.chRZ+=-s.bank*0.4-TJ.hipsRZ*0.3;TJ.hdRZ=s.bank*0.5;
@@ -223,11 +223,11 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
    TJ.antZ=-s.bank*0.75+turnLag*0.95+0.12*spW*Math.cos(s.phase-0.85)+0.05*Math.cos(t*2.7);}
   hablaPose(s,hv,K);poseCaido(s,hv,dt,K);
   TJ.knL=Math.min(TJ.knL,2.6);TJ.knR=Math.min(TJ.knR,2.6); // lo que suma un corte no dobla la rodilla más allá del talón contra el muslo
-  const k=1-Math.exp(-(air?22:(hv>0.8&&!s.sliding&&s.skidT<=0?48:24))*dt);
+  const lz=1-DES_.pesa*deslizaSale(K),k=1-Math.exp(-(air?22:(hv>0.8&&!s.sliding&&s.skidT<=0?48*lz:24))*dt);
   const ks=1-Math.exp(-10*dt);
   // corriendo, las piernas casi no se suavizan (el golpe del pie y el empuje se redondeaban); al entrar en carrera, de a poco para no saltar
   K.seco=R.on?Math.min(1,(K.seco||0)+dt/0.18):0;
-  const sg=K.sigW||0,kl=R.on||!sg?1-Math.exp(-lerp(48,400,K.seco*K.seco*(R.g||0))*dt):1-Math.exp(-160*sg*dt-24*dt),kb=1-Math.exp(-lerp(48,90,K.seco)*dt);
+  const sg=K.sigW||0,kl=R.on||!sg?1-Math.exp(-lerp(48,400,K.seco*K.seco*(R.g||0))*lz*dt):1-Math.exp(-160*sg*dt-24*dt),kb=1-Math.exp(-lerp(48,90,K.seco)*dt);
   for(const n of JN){
     const kk=K.imp?.w>0.02&&(PIERNA.has(n)||n==="spRX"||n==="chRX"||n==="hdRX")?Math.max(k,1-Math.exp(-90*K.imp.w*dt)):(R.on||sg>0.5)&&PIERNA.has(n)?kl:R.on&&BRAZO.has(n)?kb:(n==="packX"||n==="packZ"||n==="kitX"||n==="kitZ"||n==="coatX"||n==="coatZ"||n==="antX"||n==="antZ")?ks:k;
     CJ[n]+=(TJ[n]-CJ[n])*kk;
@@ -260,7 +260,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     target=lerp(target,altoPaso(R.fL,R)+K.baja+C.bob,R.g);
   }else K.baja=0;
   if(sg>0)target=lerp(target,K.sigPaso.y-0.15*crouch,sg);
-  if(s.brS>0.02&&!air&&!(K.agaW>0.05))target+=Math.max(0,H0-CONFIG.reposo.hondo-target)*suave(Math.min(1,s.brS*2.2))*(1-0.25*suave(clamp((5-hv)/3,0,1))); // frenando fuerte las rodillas ceden, pero no cae arrodillado
+  if(s.brS>0.02&&!air&&!(K.agaW>0.05))target+=Math.max(0,H0-CONFIG.reposo.hondo-target)*suave(Math.min(1,s.brS*2.2))*(1-Math.min(1,3*deslizaSale(K)))*(1-0.25*suave(clamp((5-hv)/3,0,1))); // frenando fuerte las rodillas ceden, pero no cae arrodillado
   if(K.reW>0){ // al arrodillarse la cadera baja lo que doblan las piernas: apoya el pie o la rodilla, lo que llegue primero
     const pie=(th,kn)=>{const a=Math.cos(th),b=Math.cos(th-kn);return Math.max(16*a+15*b+4*Math.max(0,b),16*a+4.1)*V;},ya=suave((K.reW-0.9)/0.1);
     target=lerp(lerp(target,Math.max(pie(C.thLX,C.knL),pie(C.thRX,C.knR)),suave(K.reW/0.15)),(20.1-CONFIG.acciones.reanima.baja*tirRitmo()*(K.reP??1))*V,ya);}
