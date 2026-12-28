@@ -25,7 +25,7 @@ function cenizaCrea(){
   g.setAttribute("position",new THREE.BufferAttribute(new Float32Array([1,0.1,0, 0.35,0.8,0, -0.6,0.65,0, -1,-0.15,0, -0.25,-0.75,0, 0.6,-0.6,0]),3));g.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(18).map((v,i)=>i%3===2?1:0),3));
   g.setIndex([0,1,2,0,2,3,0,3,4,0,4,5]);g.setAttribute("aSem",new THREE.InstancedBufferAttribute(S,4));
   const U=CENIZA.U={uCam:{value:new THREE.Vector3()},uDer:{value:new THREE.Vector3()},uCaja:{value:new THREE.Vector3(...C.caja)},uTecho:{value:TECHO.tex},uCuanta:{value:C.base},uPx:{value:0.001},uRad:{value:new THREE.Vector2(...C.radio)},uCT:WIND_U.uTime};
-  const m=new THREE.MeshLambertMaterial({color:0xa29c93,transparent:true,opacity:0.92,depthWrite:false,side:THREE.DoubleSide});
+  const m=new THREE.MeshLambertMaterial({color:0xa29c93,transparent:true,opacity:0.92,depthWrite:false,forceSinglePass:true,side:THREE.DoubleSide});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader=`attribute vec4 aSem;uniform vec3 uCam,uDer,uCaja;uniform sampler2D uTecho;uniform float uCuanta,uPx,uCT;uniform vec2 uRad;
 `+s.vertexShader.replace("#include <beginnormal_vertex>",`float cB=fract(aSem.w*57.3),cC=fract(aSem.w*191.7),cR=uCT*(.8+2.2*cB)+aSem.w*40.,cQ=uCT*(.5+1.7*cC)+aSem.x*30.;
