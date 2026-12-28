@@ -79,7 +79,7 @@ function reposoAgachado(s,hv,K,T,q){
 /* ---- los pies ---- */
 const _rG=[0,0],_rP=[new THREE.Vector3(),new THREE.Vector3()],_rJ=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rQ2=new THREE.Quaternion(),_rE=new THREE.Euler(),_rW=new THREE.Vector3();
 // ¿va a quedar parado? Los pies ya se plantan mientras frena. De los demás no se saben las teclas: el que baja de correr a agachado o a caminar no se detiene hasta que va más lento que ese paso, y el que deja la carrera a fondo puede estar pasando a trotar (se plantaba con el cuerpo andando y se abría hasta el suelo)
-const reposoFrena=(s,hv,inp,propio)=>hv<(propio?REP_.frena:Math.min(REP_.frena,P.runSpeed*0.95))&&s.acc<-5&&Math.abs(s.turnV)<4&&(propio?Math.hypot(inp.ix,inp.iz)<0.1:!(s.sigilo||s.camina)||hv<0.7*(s.sigilo?CONFIG.sigilo.vel:CONFIG.sigilo.camina.vel));
+const reposoFrena=(s,hv,inp,propio,K)=>hv<(propio?K.qb?.sale>0?99:REP_.frena:Math.min(REP_.frena,P.runSpeed*0.95))&&(s.acc<-5||K.qb?.sale>0&&!K.qb.on)&&(Math.abs(s.turnV)<4||propio&&K.qb?.sale>0)&&(propio?Math.hypot(inp.ix,inp.iz)<0.1:!(s.sigilo||s.camina)||hv<0.7*(s.sigilo?CONFIG.sigilo.vel:CONFIG.sigilo.camina.vel));
 // antes de armar la postura de este cuadro: ¿le toca estar de pie? Si recién empieza, parte con cada pie donde venía (los huesos todavía tienen el cuadro anterior):
 // el que está en el suelo se queda ahí y el que viene por el aire termina su paso
 function reposoAntes(dt,hv,s,K,frena){
@@ -114,7 +114,7 @@ function reposoPlanta(K,i,p,ab,dt,s){
   if(F.t<1){F.t=Math.min(1,F.t+dt/(pr?PLA_.paso:F.dur||G.dura));const u=suave(F.t);F.x=lerp(F.x0,nx,u);F.z=lerp(F.z0,nz,u);F.y=F.y0+giroCorto(ny-F.y0)*u;p.y+=F.h*(1-u)+(G.alza*clamp(F.err0??1,0.4,1)+(K.fren&&K.fren.t>0.05?REP_.clava.alza:0))*Math.sin(Math.PI*F.t);}
   else{
     F.err=Math.max(Math.abs(giroCorto(F.y-ny))/G.giro,Math.hypot(F.x-nx,F.z-nz)/G.lejos);F.q=Math.abs(giroCorto(y-(F.ya??y)))<0.4*dt&&fr<0.3?(F.q||0)+dt:0;F.ya=y;
-    if(F.err>(pr||F.q>G.espera?G.acomoda:1)&&(!(O.t<(pr?PLA_.sigue:1))&&F.err>=(O.err||0)||fr>2&&Math.hypot(F.x-P.x,F.z-P.z)>0.42)){F.err0=F.err;Object.assign(F,{t:0,dur:fr>1.5?G.frena:G.dura,x0:F.x,z0:F.z,y0:F.y,h:0,err:0});}
+    if(F.err>(pr||F.q>G.espera?G.acomoda:1)&&!(fr>REP_.frena)&&(!(O.t<(pr?PLA_.sigue:1))&&F.err>=(O.err||0)||fr>2&&Math.hypot(F.x-P.x,F.z-P.z)>0.42)){F.err0=F.err;Object.assign(F,{t:0,dur:fr>1.5?G.frena:G.dura,x0:F.x,z0:F.z,y0:F.y,h:0,err:0});}
   }
   if(F.cae>0.0005){p.y+=F.cae;F.cae*=Math.exp(-14*dt);} // si al clavarse estaba unos centímetros sobre el suelo, baja; no salta
   F.y=ny+clamp(giroCorto(F.y-ny),-G.maxGiro,G.maxGiro); // giro de golpe: el pie no se queda atrás más de lo que da la pierna
