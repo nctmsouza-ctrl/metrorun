@@ -119,6 +119,12 @@ const path = require("path"), { chromium } = require("playwright");
           [K.legL, K.legR].forEach((L, j) => L.an.getWorldPosition(N[j])); const h = K.hips.getWorldPosition(v1).y; if (i > 1 && t < 0.9) { const v = N.map((a, j) => a.distanceTo(A[j]) / dt); aire = Math.max(aire, Math.min(...v)); salto = Math.max(salto, Math.abs(h - y0) / dt); } junta = Math.max(junta, N[0].distanceTo(N[1])); y0 = h; A[0].copy(N[0]); A[1].copy(N[1]); }
         D[voc] = [r2(aire), r2(salto), r2(junta)]; if (!(aire < 2.5 && salto < 5 && junta > 0.4)) mal++; S.remove(K.player); }
       ok("escala.pasaElBorde", !mal, D); }
+    { const T = TREPAS[0], M = trepaDe(T.q), D = {}; let mal = 0; // arriba de la escala las dos manos quedan en los fierros (antes una se quedaba en el aire a 28 cm) y los pies en peldaños distintos
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); s.x = T.q.x + M.fx * 0.22; s.z = T.q.z + M.fz * 0.22; s.face = s.pface = M.g; s.trF = 2; s.y = T.techo - 1.5; s.onGround = false;
+        for (let i = 0; i < 130; i++) { s.y = Math.min(T.techo + 0.3, s.y + 1.8 * dt); s.trepa = i * dt; paso(K, s, 0); }
+        const E = escalaDe(s), rx = Math.cos(E.g), rz = -Math.sin(E.g), m = [[-1, K.armL], [1, K.armR]].map(([l, A]) => { A.wr.getWorldPosition(v1); return Math.hypot(v1.x - E.x - rx * l * E.P.lados, v1.z - E.z - rz * l * E.P.lados); }), p = Math.abs(K.legL.an.getWorldPosition(v1).y - K.legR.an.getWorldPosition(v2).y);
+        D[voc] = [...m.map(r2), r2(p)]; if (!(Math.max(...m) < 0.16 && p > 0.2)) mal++; S.remove(K.player); }
+      ok("escala.manosEnLosFierros", !mal, D); }
     { const D = {}; let mal = 0; // al terminar de pararse la izquierda vuelve al arma de a poco: antes saltaba en un cuadro
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), h = new THREE.Vector3(), a = new THREE.Vector3(); for (let i = 0; i < 90; i++) paso(K, s, 0); s.inmovil = true; for (let i = 0; i < 300; i++) paso(K, s, 0); s.inmovil = false; let salto = 0, va = 0;
         for (let i = 0; i < 240; i++) { paso(K, s, 0); K.gunM.worldToLocal(K.armL.wr.getWorldPosition(h)); if (K.para && K.para.u > 0.8) va = 1; if (va && i) salto = Math.max(salto, h.distanceTo(a)); a.copy(h); } D[voc] = r2(salto); if (!(va && salto < 0.065)) mal++; S.remove(K.player); }

@@ -118,12 +118,12 @@ body:has(#triunfo:not([hidden])) #keys{opacity:0}#stage:has(>#triunfo:not([hidde
 #minijuego .tiempo i{display:block;height:100%;background:var(--ocre)}
 #minijuego small{font-size:.85em;color:var(--polvo)}
 /* conversaciones con respuestas (dialogos-vista.js) */
-#charla:not([hidden]){position:absolute;left:50%;bottom:7em;transform:translateX(-50%);z-index:5;width:34em;padding:.8em 1.1em .7em;background:var(--placa);color:var(--papel);pointer-events:none}
+#charla:not([hidden]){position:absolute;left:50%;bottom:7em;transform:translateX(-50%);z-index:5;width:34em;padding:.8em 1.1em .7em;background:var(--placa);color:var(--papel);font-family:var(--letrero);pointer-events:none}
 #charla>b{color:var(--ocre);letter-spacing:.06em}
-#charla p{margin:.3em 0 0;font-size:1.25em;line-height:1.35}
+#charla p{margin:.3em 0 0;font-size:1.55em;line-height:1.3}
 #charla ol{list-style:none;margin:.6em 0 0;padding:0}
 #charla ol:empty{display:none}
-#charla li{position:relative;display:flex;gap:.7em;align-items:baseline;padding:.32em .4em;font-size:1.1em}
+#charla li{position:relative;display:flex;gap:.7em;align-items:baseline;padding:.32em .4em;font-size:1.35em}
 #charla li i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ocre);opacity:.28}
 #charla kbd{position:relative;flex:none;min-width:1.5em;text-align:center;font:inherit;background:var(--acero);color:var(--ocre)}
 #charla li span{position:relative}

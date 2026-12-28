@@ -205,7 +205,7 @@ function recPiezas(g,RV,rec){
 // la bala entre las yemas, donde de verdad quedaron
 function recBala(K,g,R){
   const t=g&&g.userData.cart;if(!t||!t.visible||!R.toma?.bala||!K||!K.yemas&&!_recYemas(K))return;
-  g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);g.worldToLocal(K.armL.wr.localToWorld(t.position.copy(K.yemas)));if(R.id==="ballesta")t.position.z+=VIR_TOMA+0.025;if(R.entra){t.position.x*=1-R.entra;t.position.y=lerp(t.position.y,0.058,R.entra);}
+  g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);g.worldToLocal(K.armL.wr.localToWorld(t.position.copy(K.yemas)));if(R.id==="ballesta")t.position.z+=VIR_TOMA+0.025;if(R.entra){const u=R.entra,a=Math.min(1,u*2),b=Math.max(0,u*2-1),o=t.position;o.set(lerp(o.x,0.007,a),lerp(lerp(o.y,Math.max(o.y,0.079),a),0.056,b),lerp(o.z,-0.036,u));} // la ventana está arriba y a la derecha: pasa por encima del tubo y cae adentro
 }
 const _pegA=new THREE.Vector3(),_pegB=new THREE.Vector3();
 function recPega(K){

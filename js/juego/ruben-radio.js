@@ -8,9 +8,8 @@
 const RUBEN_GUION={
   // la vocación, en PM-01 (vocacion-ruben.js). Solo escritas
   oficio_aqui:{txt:"Y tú andái con el filtro de Elisa puesto. Mira: ahí hay trajes esperando, y falta quien se los ponga. Escoge uno."},
-  oficio_ven:{txt:"Tú, con el filtro de Elisa. Acércate, estoy en la guardia, al lado de la radio. Hay trajes esperando, y falta quien se los ponga."},
   oficio_listo:{txt:"Te queda. Ese traje ya sabe volver a la casa: hazle caso."},
-  oficio_afuera:{txt:"Oye, sin oficio ahí afuera no durái ni una cuadra. Baja a PM-01 y habla conmigo: te paso un traje."},
+  oficio_afuera:{txt:"Oye, sin oficio ahí afuera no durái ni una cuadra. Baja a PM-01 y saca un traje del vestidor."},
   tablero:{txt:"Y ahora qué, me vai a decir. Al otro lado de la mesa está el tablero, con todo lo que falta por hacer. Elige una y te la marco en el mapa."},
   notas:{txt:"Cada uno dejó algo a medias. Aquí nadie se muere con todo listo, fíjate."},
   // primero Catalina (rescates.js), después la torre médica

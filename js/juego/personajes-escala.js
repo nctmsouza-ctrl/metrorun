@@ -9,7 +9,7 @@ const _esX=new THREE.Vector3(1,0,0),ESC_=CONFIG.acciones.escala,ALZ_=CONFIG.acci
 const _esT=[],escalaTranco=n=>{const P=ESC_.peldanos[n]||ESC_.peldanos[0];return _esT[n]||(_esT[n]={...P,paso:P.paso*ESC_.salta});};
 // la escala que tiene más cerca: {g: hacia dónde mira, x, z: su plano, P: peldaños}, y a cuántos metros del cuerpo queda
 function escalaDe(s){
-  let m=null,d0=2.5;TREPAS.forEach((T,n)=>{const q=T.q,D=trepaDe(q),d=Math.hypot(s.x-q.x,s.z-q.z);if(d<d0){d0=d;const P=escalaTranco(n);m={n:Math.floor((T.techo+P.sobra-P.y0)/P.paso),g:D.g,fx:D.fx,fz:D.fz,x:q.x+D.fx*P.lejos,z:q.z+D.fz*P.lejos,P,techo:T.techo,ult:0};{const f=ESC_.peldanos[n]||ESC_.peldanos[0];m.ult=f.y0+f.paso*Math.floor((T.techo+0.03-f.y0)/f.paso);} // ult: altura del último peldaño, bajo el techo
+  let m=null,d0=2.5;TREPAS.forEach((T,n)=>{const q=T.q,D=trepaDe(q),d=Math.hypot(s.x-q.x,s.z-q.z);if(d<d0){d0=d;const P=escalaTranco(n);m={n:Math.floor((T.techo+P.sobra-P.y0)/P.paso),g:D.g,fx:D.fx,fz:D.fz,x:q.x+D.fx*P.lejos,z:q.z+D.fz*P.lejos,P,techo:T.techo,ult:0};{const f=ESC_.peldanos[n]||ESC_.peldanos[0];m.ult=f.y0+f.paso*Math.floor((T.techo+0.03-f.y0)/f.paso);m.bajo=m.ult-f.paso;} // ult: altura del último peldaño, bajo el techo
     m.D=(D.xT-m.x)*D.fx+(q.zTecho-m.z)*D.fz;}});return m;
 }
 // toma la escala con la izquierda mientras la derecha guarda el arma en su lugar; antes el arma saltaba a la espalda. Reusa el cambio de arma (personajes-acciones.js)
@@ -38,11 +38,11 @@ function escalaPose(s,K,TJ){
 // en el aire los dedos van a medio abrir y se cierran antes de llegar: tan rápido como trepa, si esperaban el peldaño nunca alcanzaban a agarrarlo
 const escalaDedos=A=>A.t>0.05&&A.t<0.4?"rollo":"peldano";
 // altura del dibujo: al final de la escala el cuerpo deja de subir, porque las botas no pasan del último peldaño (la física llega 30 cm sobre el techo)
-const escalaY=(y,M)=>{const a=M.techo-0.6;return y<=a?y:a+(y-a)-0.4*Math.pow(Math.min(1,(y-a)/(0.6+TREPA_TOPE)),2);};
+const escalaY=(y,M)=>{const a=M.techo-1.2;return y<=a?y:a+(y-a)-ESC_.cruza.agacha*Math.pow(Math.min(1,(y-a)/(1.2+TREPA_TOPE)),2);};
 /* dónde va una mano. Hasta el techo toma peldaños; más arriba la escala no tiene (se pasa entre los largueros) y toma el larguero de su lado.
    k: cuánto es larguero · y: altura · ad, la: m hacia adelante desde el plano de la escala y al lado · d: dedos [adelante, arriba] */
 function escalaMano(M,A,o={}){
-  const k=o.k=suave(clamp((A.y-M.techo-0.05)/0.2,0,1));o.y=A.y-ESC_.muneca*(1-k);o.ad=lerp(-ESC_.palma-0.09*A.aire,-0.09-0.08*A.aire,k);o.la=lerp(ESC_.ancho[0],M.P.lados-ESC_.palma-0.03*A.aire,k);o.d=[lerp(0.5,0.95,k),lerp(0.87,0.3,k)];return o;
+  const k=o.k=suave(clamp((A.y-M.ult-0.05)/0.15,0,1));o.y=A.y-ESC_.muneca*(1-k);o.ad=lerp(-ESC_.palma-0.09*A.aire,-0.09-0.08*A.aire,k);o.la=lerp(ESC_.ancho[0],M.P.lados-ESC_.palma-0.03*A.aire,k);o.d=[lerp(0.5,0.95,k),lerp(0.87,0.3,k)];return o;
 }
 const _escM={d:[0,0]},escalaPalma=(v,M,l,k,rx,rz)=>v.set(-l*M.fx*(1-k)-rx*k,0,-l*M.fz*(1-k)-rz*k); // la palma: de frente al peldaño, o hacia afuera contra el larguero
 /* pasar el borde: una bota al techo, el cuerpo encima, la otra, y se juntan, con las manos en los largueros. Antes se deslizaba por el aire con los pies juntos.
@@ -50,7 +50,7 @@ const _escM={d:[0,0]},escalaPalma=(v,M,l,k,rx,rz)=>v.set(-l*M.fx*(1-k)-rx*k,0,-l
 const _escF=[{},{}];
 function escalaCruza(K,M,t,w,dt){
   const C=ESC_.cruza,P=M.P,p=K.player.position,y0=escalaY(M.techo+TREPA_TOPE,M),en=(a,b)=>suave(clamp((t-a)/(b-a),0,1)),pie=ESC_.suela,F=_escF;
-  for(let o=0;o<2;o++)F[o].y0=Math.min(escalaPaso(y0,ESC_.pie,o,P,M.n,ESC_.pisa).y,M.ult)+pie;
+  for(let o=0;o<2;o++)F[o].y0=Math.min(escalaPaso(y0,ESC_.pie,o,P,M.n,ESC_.pisa).y,o?M.bajo:M.ult)+pie;
   const g=F[1].y0<F[0].y0?1:0,A=F[g],B=F[1-g],techo=M.techo+0.02+pie,a=en(C.pisa[0],C.pisa[1]),j=en(C.junta[0],C.junta[1]),b=en(C.sigue[0],C.sigue[1]),pu=-ESC_.punta,m=C.pisa[2]*M.D;
   A.d=lerp(lerp(pu,m,a),M.D,j);A.y=lerp(A.y0,techo,a)+C.alza*Math.sin(Math.PI*a)+0.4*C.alza*Math.sin(Math.PI*j);A.s=a>=1?1-j:0; // parte la de más abajo, y la del último peldaño aguanta
   B.d=lerp(pu,M.D,b);B.y=lerp(B.y0,techo,b)+C.alza*Math.sin(Math.PI*b);B.s=b>=1?1:1-Math.min(1,b*3);
@@ -72,9 +72,9 @@ function escalaPierna(K,L,l,W,yaw,w){
 // con el cuerpo ya puesto: lo aleja lo que miden sus piernas y lleva cada mano y cada bota a su peldaño
 function escalaPone(s,K,dt){
   const E=K.esc;if(!E)return;const M=s.trepa!=null?escalaDe(s):null,mio=K===CUERPO&&FPC.on;
-  const cerca=M?Math.abs((s.x-M.x)*M.fx+(s.z-M.z)*M.fz):9,f=s.trF|0,borde=M&&(f===3||f===4&&E.t<0.5),pies=M&&(cerca<0.5&&(f===2||f===1)||borde),ok=M&&(cerca<0.8&&(f===2||f===1)||borde&&E.t<ESC_.cruza[f===4?"toma":"suelta"][1]); // las manos toman antes y sueltan después que los pies
+  const cerca=M?Math.abs((s.x-M.x)*M.fx+(s.z-M.z)*M.fz):9,f=s.trF|0,borde=M&&(f===3||f===4&&E.t<ESC_.cruza.gira),pies=M&&(cerca<0.5&&(f===2||f===1)||borde),ok=M&&(cerca<0.8&&(f===2||f===1)||borde&&E.t<ESC_.cruza[f===4?"toma":"suelta"][1]); // las manos toman antes y sueltan después que los pies
   if(escalaGuardando(K)){E.d=0;const b=E.br||(E.br={p:new THREE.Vector3(),q:new THREE.Quaternion()}),R=K.armR.wr;R.updateWorldMatrix(true,false);K.chest.worldToLocal(R.getWorldPosition(b.p));R.getWorldQuaternion(b.q).premultiply(K.chest.getWorldQuaternion(_esQ[4]).invert());} // dónde va la mano que guarda el arma, en el marco del pecho
-  else{E.d=Math.min(1,(E.d??1)+dt/ESC_.llega);if(E.br&&E.d>=1)E.br=null;} // la derecha toma el peldaño después, desde donde quedó
+  else{E.d=Math.min(1,(E.d??1)+dt/(ESC_.llega*(s.trF===4?0.5:1)));if(E.br&&E.d>=1)E.br=null;} // la derecha toma el peldaño después, desde donde quedó
   E.w=clamp(E.w+(ok?dt:-dt)/ESC_.toma,0,1);E.wp=clamp((E.wp||0)+(pies?dt:-dt)/ESC_.toma,0,1);
   if(s.trepa==null){K.esc=null;for(const B of [K.armL,K.armR])if(B.sh0)B.sh.position.copy(B.sh0);return;}
   const w=suave(E.w),tc=borde?E.t:0;if(!(w||E.wp)||!M||mio)return;
@@ -84,21 +84,23 @@ function escalaPone(s,K,dt){
   {const G=ESC_.vive,a=Math.PI*(s.y+ESC_.mano-M.P.y0)/M.P.paso,c=Math.cos(a),m=suave(E.wp)*(1-suave(E.t||0)),q=1-0.6*suave(E.q||0),v=m*q,z=Math.cos(a-0.8),n=1-c*c;
     K.hips.position.x+=G.corre*z*v;K.hips.rotation.y+=G.cadera*c*v;K.hips.rotation.z+=G.ladea*0.6*c*v;K.spine.rotation.x-=G.tira*0.5*n*v;K.chest.rotation.x-=G.tira*0.5*n*v;K.chest.rotation.y-=G.pecho*c*v;K.chest.rotation.z-=G.ladea*c*v;K.head.rotation.x+=G.tira*0.6*n*v;K.head.rotation.y+=(G.pecho-G.cadera)*0.7*c*v;K.head.rotation.z+=G.ladea*0.4*c*v;
     for(const [l,B] of [[-1,K.armL],[1,K.armR]])if(B.sh0){B.sh.position.copy(B.sh0);B.sh.position.y+=G.hombro*(0.5+0.5*l*Math.sin(a))*m;}} // la clavícula sube cuando la mano llega arriba
-  const P=M.P,p=K.player.position,wc=borde?suave(clamp((1-tc)/0.1,0,1))*(f===4?suave(clamp((0.5-tc)/0.15,0,1)):1):0,k=ESC_.separa*suave(E.wp)*(borde?0:1);p.x-=M.fx*k;p.z-=M.fz*k;K.player.updateMatrixWorld(true);
+  const P=M.P,p=K.player.position,wc=borde?suave(clamp((1-tc)/0.1,0,1))*(f===4?suave(clamp((ESC_.cruza.gira-tc)/0.26,0,1)):1):0,k=ESC_.separa*suave(E.wp)*(borde?0:1);p.x-=M.fx*k;p.z-=M.fz*k;K.player.updateMatrixWorld(true);
   const sy=escalaY(borde?M.techo+TREPA_TOPE:s.y,M);if(!borde){p.y+=(sy-s.y)*suave(E.wp);K.player.updateMatrixWorld(true);}
   if(!borde)E.bj=null;const cru=borde?escalaCruza(K,M,tc,wc,dt):null;
   const rx=Math.cos(M.g),rz=-Math.sin(M.g),q=suave(E.q);
   for(const l of [-1,1]){
-    const o=l<0?0:1,L=l<0?K.legL:K.legR,F=escalaPaso(sy,ESC_.pie,o,P,M.n,ESC_.pisa),A=escalaPaso(sy,ESC_.mano,o,P,M.n),fin=(X)=>{if(X.t>0&&q>0){const r=P.y0+P.paso*(2*Math.round((X.y-P.y0)/P.paso/2-o/2)+o);X.y=lerp(X.y,r,q);X.aire*=1-q;}};fin(F);fin(A);F.y=Math.min(F.y,M.ult);
+    const o=l<0?0:1,L=l<0?K.legL:K.legR,F=escalaPaso(sy,ESC_.pie,o,P,M.n,ESC_.pisa),A=escalaPaso(sy,ESC_.mano,o,P,M.n+2),fin=(X)=>{if(X.t>0&&q>0){const r=P.y0+P.paso*(2*Math.round((X.y-P.y0)/P.paso/2-o/2)+o);X.y=lerp(X.y,r,q);X.aire*=1-q;}};fin(F);fin(A);F.y=Math.min(F.y,o?M.bajo:M.ult);
     if(cru)escalaPierna(K,L,l,_esV[5].set(M.x+M.fx*cru[o].d+rx*l*ESC_.ancho[1],cru[o].y,M.z+M.fz*cru[o].d+rz*l*ESC_.ancho[1]),M.g,wc);
     else{const by=Math.max(F.y+ESC_.suela,p.y+0.09),bd=-ESC_.punta-0.13*F.aire;escalaPierna(K,L,l,_esV[5].set(M.x+M.fx*bd+rx*l*ESC_.ancho[1],by+0.05*F.aire,M.z+M.fz*bd+rz*l*ESC_.ancho[1]),M.g,suave(E.wp));}
-    if(borde)A.y=lerp(A.y,M.techo+lerp(ESC_.cruza.asa[0],ESC_.cruza.asa[1],suave(clamp((tc-0.15)/0.5,0,1))),suave(clamp(tc/0.2,0,1)));const H=escalaMano(M,A,_escM);
+    if(borde)A.y=lerp(A.y,M.techo+lerp(ESC_.cruza.asa[0],ESC_.cruza.asa[1],suave(clamp((tc-0.15)/0.5,0,1))),suave(clamp(tc/ESC_.cruza.pasa,0,1)));const H=escalaMano(M,A,_escM);
+    if(H.k>0){ // el fierro se toma a la altura que el brazo alcanza: antes la mano quedaba a 28 cm de él, en el aire
+      const S=(l<0?K.armL:K.armR).sh.getWorldPosition(_esV[1]),e=20.6*V*(K.alto||1)*0.88,x=S.x-(M.x+M.fx*H.ad+rx*l*H.la),z=S.z-(M.z+M.fz*H.ad+rz*l*H.la),dy=Math.sqrt(Math.max(0,e*e-x*x-z*z));H.y=lerp(H.y,Math.min(clamp(H.y,S.y-dy,S.y+dy),M.techo+P.sobra-0.1),H.k);}
     const fd=_esV[1].set(M.fx*H.d[0],H.d[1],M.fz*H.d[0]),qm=ragMarco(_esQ[3],_esV[2].copy(fd).negate(),escalaPalma(_esV[3],M,l,H.k,rx,rz)); // dedos arriba, palma al peldaño
-    const mu=_esV[6].set(M.x+M.fx*H.ad+rx*l*H.la,H.y,M.z+M.fz*H.ad+rz*l*H.la),codo=[lerp(0.75,0.55,H.k),lerp(-0.6,-0.3,H.k),lerp(0.25,0.9,H.k)]; // en el larguero el codo va hacia atrás, empujando
+    const mu=_esV[6].set(M.x+M.fx*H.ad+rx*l*H.la,H.y,M.z+M.fz*H.ad+rz*l*H.la),kc=H.k*(borde?suave(clamp(tc/0.3,0,1)):0),codo=[lerp(0.75,0.55,H.k),lerp(-0.6-0.5*H.k,-0.3,kc),lerp(0.25,0.9,kc)]; // en el larguero el codo va hacia atrás, empujando
     if(l>0&&E.br){if(E.d<=0)continue;const e=suave(E.d),C=ESC_.rodea,S=_acPolo.principal; // de la espalda al peldaño, la mano rodea el costado
       K.chest.worldToLocal(mu);_esV[4].copy(E.br.p).multiplyScalar((1-e)*(1-e)).addScaledVector(_esV[3].set(...C),2*e*(1-e)).addScaledVector(mu,e*e);K.chest.localToWorld(mu.copy(_esV[4]));
       qm.slerp(_esQ[4].copy(E.br.q).premultiply(K.chest.getWorldQuaternion(_esQ[0])),1-e);codo.forEach((v,i)=>codo[i]=lerp(S.getComponent(i),v,e));}
-    const S2=ESC_.cruza[f===4?"toma":"suelta"];tirAlcanza(K,l,mu,qm,codo,borde?w*(1-suave(clamp((tc-S2[0])/(S2[1]-S2[0]),0,1))):w);
+    const S2=ESC_.cruza[f===4?"toma":"suelta"];tirAlcanza(K,l,mu,qm,codo,borde?w*(1-suave(clamp((tc-S2[0])/(S2[1]-S2[0]),0,1))):w,null,1-0.7*H.k);
     MANOS.pide(K,l,l>0&&E.d<0.6?"abierta":borde?"peldano":escalaDedos(A),w);
   }
 }

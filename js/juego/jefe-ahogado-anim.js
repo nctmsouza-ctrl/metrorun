@@ -64,7 +64,9 @@ function ahogadoAnima(e,dt){
     case"apunta":{const T=AHO.embiste.aviso,k=ariSuave(u/(T*0.5)),q=ariSuave((u-T*0.62)/(T*0.38)); // se echa atrás con los brazos recogidos y se agazapa justo antes de salir
       rear=0.6*k*(1-q);atras=0.35*k;baja=0.55*q;pec=-0.2*k+0.4*q;cad=0.25*q;cab=0.2*k-0.8*q;cue=-0.5*q;boca=0.4*k;suelta=[k,k];real=true;man=[-1,1].map(l=>[l*lerp(1.15,1.0,q),lerp(1.35*k,0.3,q),lerp(-0.15,-0.7,q)]);break;}
     case"embiste":{const k=ariSuave(u/0.16),z=Math.sin(u*17);tum=-0.42*k;baja=0.3;pec=0.25+0.08*z;cab=-0.95*k;cue=-0.75*k;boca=0.9;suelta=[1,1];real=true;man=[-1,1].map(l=>[l*lerp(1.0,0.72,k),lerp(0.4,(l>0?1.35:0.95)+0.1*z*l,k),lerp(-0.7,l>0?-1.85:-1.45,k)]);break;} // se tira entero, con las dos manos adelante
-    case"aturdido":rear=0.25;cab=-0.3+Math.sin(t*4)*0.25;cue=Math.sin(t*3)*0.2;tapa=0.3;break;
+    case"aturdido":if(jefFlaquea(a)){ // lo vencieron a fierrazos: se le dobla un brazo, cae de pecho sobre ese lado con la cara al suelo, y se vuelve a parar
+        const l=a.n&1,k=ariSuave(u/0.24),z=ariSuave((u-1.05)/0.6),w=k*(1-z),y=Math.sin(u*7)*w;baja=0.9*w;pec=0.15*w;gira=(l?-0.4:0.4)*w;cue=-0.45*w;cab=(-0.45+0.1*y)*w;tapa=0.95*w;boca=0.6*w;suelta=l?[0,w]:[w,0];real=true;man=[null,null];man[l]=[(l?1:-1)*1.55,0.17,-0.35];break;}
+      rear=0.25;cab=-0.3+Math.sin(t*4)*0.25;cue=Math.sin(t*3)*0.2;tapa=0.3;break;
     case"abre":{const k=ariSuave(u/AHO.succion.aviso);rear=0.75*k;tapa=k;suelta=[k,k];man=[[-0.95,1.15,-0.25],[0.95,1.15,-0.25]];boca=0.6*k;break;}
     case"sacude":{const T=MON_.tensa,D=MON_.sacude,k=ariSuave(u/(T*0.7)),q=clamp((u-T)/0.12,0,1)*(1-ariSuave((u-T-D+0.35)/0.35)),z=Math.sin((u-T)*13.5),b=Math.abs(Math.sin((u-T)*6.75)); // se agazapa y junta fuerza; después corcovea: se alza a tirones y tuerce el lomo a cada lado
       baja=0.6*k*(1-q)+0.25*q*(1-b);cue=-0.3*k*(1-q)+0.25*q;cab=-0.45*k*(1-q)+0.35*z*q;rear=0.75*b*q;pec=0.2*k*(1-q)-0.25*b*q;gira=0.62*z*q;tapa=0.3*k+0.3*q;boca=0.7*q;if(q>0&&!m.sac)ahoOye(e,"ruge",0.9),ariRetumba(e,0.3,20);m.sac=q>0;break;}
