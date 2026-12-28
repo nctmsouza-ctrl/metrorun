@@ -78,7 +78,7 @@ function portonInstalar(){ // una vez, al crear las escenas
   k.add(m,f);k.position.set(x,y,z);k.rotation.y=Math.PI;k.visible=false;g.add(k);
   // la lámpara del dintel, con su halo y lo que alumbra en el piso
   const L=P.lampara,halo=glow(0xffc98a,L.halo,L.halo,0.5),piso=portonLava(L.piso,L.piso,1.3);halo.position.set(...L.sitio);piso.rotation.x=-Math.PI/2;piso.position.set(L.sitio[0],L.suelo,L.sitio[2]+0.9);g.add(halo,piso);
-  const pl=portonPlaca(),[px,py,pz]=P.placa;pl.position.set(px,py,pz);g.add(pl);if(hasModel("prop_silla")&&hasModel("prop_radiobase"))portonGuardia(g);scene.add(g);
+  const pl=portonPlaca(),[px,py,pz]=P.placa;pl.position.set(px,py,pz);g.add(pl);if(hasModel("prop_silla")&&hasModel("prop_radiobase"))portonGuardia(g);juntarGrupo(g,[k],true);scene.add(g);
 }
 function updPorton(){
   const g=PTN.g;if(!g)return;const L=PTN_().lampara.sitio;g.visible=!st.pm&&!red.duelo&&Math.hypot(L[0]-st.x,L[2]-st.z)<60;if(!g.visible)return;portonVapor();

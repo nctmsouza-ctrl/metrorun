@@ -39,7 +39,7 @@ function perdidaVuelve(){
   const f=salEl("div","","plano");f.append(perdidaPlano(b,330,128));
   g.append(salEl("h4","Tu mochila quedó arriba"),f,salEl("span",perdidaDonde(b)),salCosas(perdidaCosas(b),"grande"),salEl("small","Si mueres antes de recogerla, se pierde","ojo"));
   for(let i=0;i<b.racha;i++)p.append(salEl("s","","si"));p.append(q);
-  SALIDA.replaceChildren(g,...(b.racha?[p]:[]));SALIDA.hidden=false;TRIUNFO.hidden=true;SAL.t=VOL_.cierre.dura;
+  SALIDA.replaceChildren(...(genteAhora()?.mal===2?genteFila():[]),g,...(b.racha?[p]:[]));SALIDA.hidden=false;TRIUNFO.hidden=true;SAL.t=VOL_.cierre.dura;
 }
 // una mochila roja, pegada al borde si está lejos; en el mapa grande, con su nombre
 function perdidaMapa(c,X,Z,grande){

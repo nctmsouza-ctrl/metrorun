@@ -21,7 +21,7 @@ function torreLejosInstalar(){ // una vez, al salir por primera vez
   const palo=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.06,T.palo,8),fierro),caja=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.3,0.3),fierro);palo.position.set(x,y+T.palo/2,z);caja.position.set(x+0.3,y+0.15,z);
   const foco=TLJ.foco=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.13,0.26,12),new THREE.MeshBasicMaterial({color:0x5a0f08})),halo=TLJ.halo=glow(0xff3a20,T.halo,T.halo,0),nucleo=TLJ.nucleo=glow(0xff5030,T.halo*0.16,T.halo*0.16,0);foco.position.set(x,y+T.palo+0.13,z);halo.position.copy(foco.position);halo.material.fog=false;halo.material.color.multiplyScalar(1.6);nucleo.material.fog=false;nucleo.material.color.multiplyScalar(4);nucleo.position.copy(foco.position);
   TLJ.lista=torreVentanas();TLJ.vent=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:glowTex,vertexColors:true,side:THREE.DoubleSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
-  g.add(palo,caja,foco,halo,nucleo,TLJ.vent);torrePinta("");scene.add(g);
+  g.add(palo,caja,foco,halo,nucleo,TLJ.vent);torrePinta("");juntarGrupo(g,[foco,TLJ.vent],true);scene.add(g);
 }
 function updTorreLejos(){
   const ver=AVZ.on&&!st.pm&&!red.duelo;if(ver&&!TLJ.g)torreLejosInstalar();const g=TLJ.g;if(!g)return;g.visible=ver;if(!ver)return;
