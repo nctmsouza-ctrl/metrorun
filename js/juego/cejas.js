@@ -75,7 +75,7 @@ function peloLleno(){
 }
 /* flequillo: la lámina del corte termina en un tajo parejo sobre la frente, como un casco. Hebras que nacen más arriba, sobre la lámina, y la pasan cada una a su largo */
 function flequilloPelos(g,id){
-  const u=g.userData.cabeza,K=g.userData.corte,B=CONFIG.caras.fleco;if(!u||!K||!(K.n in B.de)||u.gorro)return;const Z=B.de[K.n],cor=Z.l||Z,alt=Z.alto||B.alto,la=Z.lado,to=Z.tono||B.tono; // lado: en la melena, el borde que enmarca la cara, en vez de la frente
+  const u=g.userData.cabeza,K=g.userData.corte,B=CONFIG.caras.fleco;if(!u||!K||!(K.n in B.de)||u.gorro||B.sin.includes(id))return;const Z=B.de[K.n],cor=Z.l||Z,alt=Z.alto||B.alto,la=Z.lado,to=Z.tono||B.tono; // lado: en la melena, el borde que enmarca la cara, en vez de la frente
   const {position:P,normal:N,cvHebra:H,color:C}=K.g.attributes,I=K.g.index.array,L=caraLugar(id),O=corteCentro(id),ar=[],T=[],v=()=>new THREE.Vector3();let S=0;
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,3)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
   for(let t=0;t<I.length;t+=3){const i=I[t],y=L.y(P.getY(i)),x=P.getX(i);if(y<alt[0]||y>alt[1]||(la?P.getZ(i)>la[2]||Math.abs(x)<la[0]||Math.abs(x)>la[1]:P.getZ(i)>-0.05||Math.abs(x)>0.068))continue;const a=v().fromBufferAttribute(P,i),b=v().fromBufferAttribute(P,I[t+1]),c=v().fromBufferAttribute(P,I[t+2]);S+=b.clone().sub(a).cross(c.clone().sub(a)).length()/2*(la?(1-_ctxS(alt[1]-0.045,alt[1],y))*(1-_ctxS(la[2]-0.03,la[2],P.getZ(i))):1+(B.borde-1)*(1-_ctxS(1.525,1.55,y)));ar.push(S);T.push([a,b,c,i]);} // más tupido en el borde: ahí se veía el canto de la lámina
