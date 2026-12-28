@@ -717,9 +717,9 @@ _frontón de otro color: triángulo pegado al hastial, por tramos_
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
 `MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128` `maipuArboles:197`
 
-## js/mundo/matas.js — 2 KB, 15 líneas
-_k: celda de follaje; w: ancho; H: alto; a: giro; q: azar 0 a 1 de esta mata; t: color_
-`mataForma:5`
+## js/mundo/matas.js — 2 KB, 19 líneas
+_lo que tapa el suelo donde podría salir pasto: [x, z, coseno, seno, medio largo, medio ancho] de cada paño de _
+`CAIDO_SOBRE:5` `mataForma:8`
 
 ## js/mundo/maipu-plaza-metro-base.js — 17 KB, 182 líneas
 _textura repetible pintada a mano, con su relieve y rugosidad_
@@ -870,13 +870,13 @@ _el tono es del edificio: cambia cada 16 m de mapa_
 ## js/mundo/escenas-calle-libres.js — 18 KB, 97 líneas
 `ECA_LIBRES:3`
 
-## js/mundo/muro-caido.js — 9 KB, 57 líneas
+## js/mundo/muro-caido.js — 11 KB, 70 líneas
 _paño de muro caído, con el estuco hacia arriba: hiladas de ladrillo con traba que asoman en el canto quebrado _
-`PANO_ESTUCO:6` `caidoPano:9` `caidoLadrillo:37` `caidoCadena:39` `caidoLoma:51`
+`PANO_ESTUCO:6` `caidoPano:9` `caidoLadrillo:37` `caidoCadena:39` `caidoLoma:51` `caidoPiedra:59`
 
-## js/mundo/calle-caidos.js — 9 KB, 71 líneas
+## js/mundo/calle-caidos.js — 10 KB, 76 líneas
 _cable suelto: curva lisa por los puntos Q [a, alto, b] y, en la punta, los hilos de cobre abiertos_
-`caidoCable:6` `caidoMarco:10` `CAIDO_GRIS:14` `caidoTrozos:16` `CAIDO_T:19` `caidoTronco:53` `caidosReparte:59`
+`caidoCable:6` `caidoMarco:10` `CAIDO_GRIS:14` `caidoTrozos:16` `CAIDO_PANOS:19` `caidoApoyo:21` `CAIDO_T:24` `caidoTronco:58` `caidosReparte:64`
 
 ## js/mundo/escenas-calle.js — 10 KB, 89 líneas
 _medio largo, alto y medio fondo de lo que choca de cada mueble (del modelo, sin adornos)_
