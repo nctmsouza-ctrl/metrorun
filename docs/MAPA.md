@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 225 KB, 1797 líneas
+## js/config.js — 225 KB, 1799 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -1319,9 +1319,9 @@ _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0
 _llamarada: dos planos cruzados a lo largo del cañón_
 `FXT:5` `humo:26` `CAL:30` `tiro:33` `boca:49` `vaina:60` `chispa:69` `toma:76` `alumbra:80` `relampago:87` `upd:91`
 
-## js/juego/efectos-impacto.js — 3 KB, 47 líneas
-_borde picado y claro, hoyo oscuro_
-`IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:40`
+## js/juego/efectos-impacto.js — 7 KB, 68 líneas
+_el desconche: el muro saltado alrededor, más claro que la pintura y con trizaduras, y al centro el hoyo hondo._
+`IMPACTO:5` `cara:25` `marca:35` `linterna:41` `polvo:46` `bala:53` `upd:61`
 
 ## js/juego/efectos-sangre.js — 20 KB, 138 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
