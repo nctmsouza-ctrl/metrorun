@@ -41,7 +41,7 @@ const AGARRE=(()=>{
   const guina=A=>A.dedG?0:CONFIG.manos.guina;
   // q: giro del arma; queda el de la mano derecha que la toma
   const mano=(q,A)=>{const y=guina(A);if(y)q.multiply(qm.setFromAxisAngle(EJY,y));if(A.giro)q.multiply(qm.setFromAxisAngle(EJX,-A.giro));return q.multiply(Di);};
-  return {D,Di,mano,guina,TOMAS,PORTE,PORTE_RUEDA:{p:[0.12,-0.05,-0.24],r:[-0.12,1.35,0]},munMax:1.05,pron:1.57,
+  return {D,Di,mano,guina,TOMAS,PORTE,PORTE_RUEDA:{p:[0.12,-0.05,-0.24],r:[-0.12,1.35,0]},PORTE_RODAR:{p:[0.13,-0.02,-0.19],r:[0.95,0.95,0]},munMax:1.05,pron:1.57,
     // reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del brazo izquierdo del Veterinario mide 9 cm de grueso; con @ es solo ese nivel de traje
     afuera:{veterinario:[-0.05,0,-0.09],ingeniero:[-0.02,0,-0.04],grafitera:[-0.02,0,-0.04],cantante:[-0.02,0,-0.06],'atleta@3':[0,0,-0.04]},
     hombro:0.045, // cuánto puede adelantarse el hombro para alcanzar
@@ -264,7 +264,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
   if(P.cor){ // el tronco se echa adelante al correr y atrás al frenar: el arma lo compensa en parte, si no apunta al suelo o pasa sobre la cabeza
     const N=CONFIG.carrera.nivel,q=N.cuanto*(1-w)*(1-(K.agaW||0))*(1-K.recW)*(1-(K.ruedaW||0))*(K.acc&&K.acc.aire?0:1);K.nivW=(K.nivW||0)+(q-(K.nivW||0))*k;
     if(K.nivW>0.01)W.q.premultiply(W.qa.setFromAxisAngle(Q.X,clamp((N.corre*K.corW-Math.asin(clamp(W.v.set(0,0,-1).applyQuaternion(Q.c).y,-1,1)))*K.nivW,-N.tope,N.tope)));}
-  if(K.ruedaW>0.01&&I.tipo==="dos"){_porte(AGARRE.PORTE_RUEDA,W.qa,W.v);W.q.slerp(W.qa,K.ruedaW);W.G.lerp(W.v,K.ruedaW);} // rodando: atravesada contra la guata
+  if(K.ruedaW>0.01&&I.tipo==="dos"){_porte(AGARRE.PORTE_RODAR,W.qa,W.v);W.q.slerp(W.qa,K.ruedaW);W.G.lerp(W.v,K.ruedaW);} // rodando: en diagonal contra el pecho, con el cañón hacia el hombro que queda arriba; más abajo se metía entre las piernas
   {const q=presoCruza(K);K.tumW=(K.tumW||0)+(q-(K.tumW||0))*k*0.8;if(K.tumW>0.01&&I.tipo==="dos"){_porte(AGARRE.PORTE_RUEDA,W.qa,W.v);W.q.slerp(W.qa,K.tumW);W.G.lerp(W.v,K.tumW);}} // de boca y al pararse también: si no, el cañón entraba al suelo
   {const q=presoArma(K);if(q&&I.tipo==="dos")W.q.premultiply(W.qa.setFromAxisAngle(Q.X,q[0])).premultiply(W.qa.setFromAxisAngle(Q.Y,q[1]));}
   if(P.rec&&K.recW>0.01){if(P.rec!==P0){_porte(P.rec,W.qa,W.v);W.q.slerp(W.qa,K.recW);W.G.lerp(W.v,K.recW);}

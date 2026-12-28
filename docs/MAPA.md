@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 207 KB, 1721 líneas
+## js/config.js — 207 KB, 1723 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1188,9 +1188,9 @@ _cómo pegó (corta, tira, aplasta, levanta, grito o empuja), por lo que estaba 
 _K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · al: _
 `PLA_:7` `peleaGolpe:14` `peleaAnda:18` `peleaPone:31` `peleaPie:54` `peleaPivota:61`
 
-## js/juego/personajes-acciones.js — 22 KB, 230 líneas
+## js/juego/personajes-acciones.js — 22 KB, 231 líneas
 _puntos de la ropa que no son de los brazos, en reposo_
-`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaGuarda:55` `armaSaca:57` `accCuelga:59` `accEquipo:70` `armaCambia:78` `accTermina:85` `_accEnPecho:89` `_accCambio:95` `_accBrazoA:103` `accSostiene:111` `accionManos:119` `accionAnda:142` `accRecarga:175` `accionPone:178` `_aireEn:199` `airePose:205` `impulsoPose:218` `impulsoBaja:226`
+`ACC_:7` `_accPuntos:15` `accLugar:24` `armaDeja:53` `armaGuarda:55` `armaSaca:57` `accCuelga:59` `accEquipo:70` `armaCambia:78` `accTermina:85` `_accEnPecho:89` `_accCambio:95` `_accBrazoA:103` `accSostiene:111` `accionManos:119` `accionAnda:142` `accRecarga:176` `accionPone:179` `_aireEn:200` `airePose:206` `impulsoPose:219` `impulsoBaja:227`
 
 ## js/juego/personajes-correa.js — 9 KB, 84 líneas
 _contorno de afuera de unos puntos [a, b, ...], en orden_
@@ -1228,9 +1228,9 @@ _la llama la mochila al gastar algo (backpack.js, view.usado)_
 _cada cuadro, antes de la postura_
 `TOC_:6` `tocaPide:12` `_tocaCorta:19` `tocaAnda:24` `tocaPone:42` `tocaArma:51` `manoHuesos:58` `tocaDedos:63` `tocaManos:77` `tocaPalma:99` `tocaCosa:104` `tocaForma:118` `_tocaMallas:126` `tocaBusca:139` `tocaAparato:154` `tocaApoya:168` `tocaPuerta:179` `TOCA:194` `tocaUso:195` `tocaOtroPuerta:197` `_tocaQuien:201`
 
-## js/juego/personajes-desliza.js — 8 KB, 93 líneas
+## js/juego/personajes-desliza.js — 9 KB, 103 líneas
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
-`DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
+`DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84` `ruedaMano:96`
 
 ## js/juego/personajes-escala.js — 32 KB, 296 líneas
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_

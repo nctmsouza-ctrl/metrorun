@@ -196,7 +196,9 @@ const CONFIG = {
     desliza: { entra: 0.16, sale: 0.34, apoya: 0.07, alto: 0.25, sube: 0.07, endereza: 0.4, remece: 0.03, vaiven: 0.09, baja: 0.3, agacha: 0.9, empuja: 0.2, palma: [-0.36, 0.035, 0.24],
       pose: [[0, 0.7, 0.9, 0, 0.1, 1.2, -0.3, 0.05, -0.35, 0, 0, 0, 0, -0.4, 0.5, 0.2], [0.1, 1.35, 0.35, 0.2, 0.7, 2.6, -1.1, 0.345, 0.25, 0.1, 0.1, 0.15, 0.05, -0.9, 0.3, 0.45], [0.24, 1.42, 0.06, 0.35, 0.92, 2.6, -1.1, 0.632, 0.85, 0.16, 0.2, 0.3, 0.1, -1.0, 0.2, 0.5], [0.45, 1.36, 0.14, 0.4, 0.92, 2.6, -1.1, 0.575, 0.66, 0.12, 0.16, 0.26, 0.05, -1.0, 0.25, 0.5], [0.75, 1.32, 0.24, 0.3, 0.9, 2.6, -1.1, 0.517, 0.6, 0.1, 0.13, 0.2, 0.02, -0.9, 0.3, 0.45], [1, 1.2, 0.6, 0.1, 0.7, 2.6, -1.1, 0.345, 0.3, 0.05, 0.06, 0.1, 0, -0.6, 0.5, 0.35]],
     // voltereta estirada (rad: muslo izquierdo y derecho, rodilla izquierda y derecha): al partir y justo antes de caer. Al medio va hecho un ovillo
-      voltea: { parte: [0.1, -0.15, 0.25, 0.35], cae: [0.55, 0.35, 0.7, 0.75], hombro: [0.9, 0.6, 0, 0.4] } },
+      voltea: { parte: [0.1, -0.15, 0.25, 0.35], cae: [0.55, 0.35, 0.7, 0.75], ovillo: [1.95, 1.75, 2.35, 2.2],
+        // en el piso: ovillo y cae, como arriba · tronco: rad que va echado al salir · mano: parte de la voltereta en que la izquierda llega al suelo, desde y hasta cuándo lo suelta · va: m adelante y hacia afuera donde la pone · agacha: cuánto sigue agachado al salir (0 a 1)
+        piso: { ovillo: [2.1, 1.5, 2.45, 1.95], cae: [1.35, 0.1, 1.6, 1.1], tronco: -0.75, mano: [0.27, 0.42, 0.56], va: [0.24, 0.1], agacha: 0.45 }, hombro: [0.9, 0.6, 0, 0.4] } },
     // caída: desde qué rapidez (m/s) cuenta y cuánto más es la más fuerte · dobla: rad que se va adelante el tronco por cada unidad de hondo · hondo, sube y arma: de la suave a la fuerte
     /* reanima: anda, corre: m/s hasta el caído, y lejos: m desde donde corre · mira: m desde donde va mirando el camino · parte, frena: m/s² · gira: qué tan rápido se da vuelta */
     reanima: { mira: 0.9, anda: 2.2, corre: 3.6, lejos: 1.2, parte: 14, frena: 7, gira: 9, tronco: [0.3, 0.12], baja: 0.6, hunde: [0.085, 0.09], brazo: 0.482,

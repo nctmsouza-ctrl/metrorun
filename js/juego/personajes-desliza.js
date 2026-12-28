@@ -83,10 +83,20 @@ const _volK=s=>1-Math.max(0,s.flipT)/(s.flipDur||0.55);
 const vueltaVa=s=>{const k=_volK(s);return lerp(k,suave(k),s.onGround?0.35:0.6);};
 function voltereta(s,TJ){
   const k=_volK(s),V=DES_.voltea,p=s.onGround,o=p?Math.max(0.55,suave(k/0.15))*(1-suave((k-0.72)/0.28)*0.55):suave(k/0.3)*(1-suave((k-0.62)/0.34)),e=1-o,atras=s.flipDir<0?1:0,sale=k>0.5?1:0; // o: qué tan hecho un ovillo
-  const m=(a,b)=>lerp(a,b,o);
-  TJ.thLX=m(sale?V.cae[0]:V.parte[0],1.95);TJ.thRX=m(sale?V.cae[1]:V.parte[1],1.75);TJ.knL=m(sale?V.cae[2]:V.parte[2],2.35);TJ.knR=m(sale?V.cae[3]:V.parte[3],2.2);
+  const m=(a,b)=>lerp(a,b,o),f=p&&!atras,O=f?V.piso.ovillo:V.ovillo,Z=f?V.piso.cae:V.cae; // en el piso las piernas van desparejas: sale pisando con una y empujando con la otra
+  TJ.thLX=m(sale?Z[0]:V.parte[0],O[0]);TJ.thRX=m(sale?Z[1]:V.parte[1],O[1]);TJ.knL=m(sale?Z[2]:V.parte[2],O[2]);TJ.knR=m(sale?Z[3]:V.parte[3],O[3]);
   TJ.anL=TJ.anR=m(sale?0.12:-0.7,0.3);TJ.thLZ=-0.05-0.06*e;TJ.thRZ=0.05+0.06*e;
   TJ.shLX=TJ.shRX=m(sale?0.7:1.9,1.25);TJ.elL=TJ.elR=m(0.5,2.05);TJ.shLZ=-0.15-0.6*e;TJ.shRZ=0.15+0.6*e;
-  const t=m(sale?-0.25:atras?0.3:-0.15,-1.1);TJ.spRX=0.45*t;TJ.chRX=0.55*t;TJ.hdRX=m(atras?0.3:0,-0.85);TJ.hair=0.6;
+  const t=m(sale?(f?V.piso.tronco:-0.25):atras?0.3:-0.15,-1.1);TJ.spRX=0.45*t;TJ.chRX=0.55*t;TJ.hdRX=m(atras?0.3:0,-0.85);TJ.hair=0.6;
   if(p){const w=_ruedaW(s),h=V.hombro[2]*w;TJ.hdRZ+=h;TJ.hdRY+=0.6*h;TJ.chRY+=0.8*h;TJ.chRZ+=0.4*h;}
+}
+
+// al entrar a rodar la izquierda suelta el arma y busca el suelo; se queda ahí mientras el cuerpo le pasa por encima, y vuelve al arma
+const _ruW=new THREE.Vector3(),_ruF=new THREE.Vector3(),_ruM=new THREE.Quaternion();
+function ruedaMano(s,K){
+  const k=s.flipT>0&&s.onGround&&s.flipAxis===0&&s.flipDir>0?_volK(s):1,R=DES_.voltea.piso,M=R.mano;if(k>=M[2]||K===CUERPO&&FPC.on||K.bulto){K.ruM=null;return;}
+  const P=K.player.position,v=Math.hypot(s.vx,s.vz),a=K.player.rotation.y,fx=v>1?s.vx/v:-Math.sin(a),fz=v>1?s.vz/v:-Math.cos(a),e=K.alto||1,H=K.ruM||(K.ruM={x:0,z:0,ya:false});
+  if(!H.ya){H.x=P.x+(fx*R.va[0]+fz*R.va[1])*e;H.z=P.z+(fz*R.va[0]-fx*R.va[1])*e;H.ya=k>=M[0];}
+  K.player.updateMatrixWorld(true);_ruW.set(H.x,P.y+TIR_.muneca+0.16*(1-suave(k/M[0])),H.z);const d=_ruW.distanceTo(K.armL.sh.getWorldPosition(_ruF))/e,w=suave(k/M[0]*1.5)*(1-suave((k-M[1])/(M[2]-M[1])))*(1-suave((d-0.75)/0.2));
+  if(w<=0)return;_ruF.set(fx+fz*0.5,-0.05,fz-fx*0.5).normalize();tirAlcanza(K,-1,_ruW,tirPlana(_ruM,_ruF,-1),[0.8,0.2,0.3],w,null,1,null,0.97);MANOS.pide(K,-1,"palma",w);
 }
