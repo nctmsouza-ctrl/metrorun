@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 214 KB, 1755 líneas
+## js/config.js — 214 KB, 1756 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -625,6 +625,10 @@ _mugre de la lona, de 0 a 1: chorreras que bajan de la punta, y barro y verdín 
 ## js/mundo/pie-muros.js — 4 KB, 37 líneas
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
 `PIEM:6` `pieLocal:8` `pieMuros:11` `cielo:35`
+
+## js/mundo/veredas-quebradas.js — 6 KB, 52 líneas
+_recorta el polígono P [[x,z]…] dejando el lado donde (p-o)·n < 0_
+`quebCorta:6` `quebrada:11` `quebGrieta:32` `veredasQuebradas:39`
 
 ## js/mundo/veredas-rotas.js — 8 KB, 52 líneas
 _un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_
