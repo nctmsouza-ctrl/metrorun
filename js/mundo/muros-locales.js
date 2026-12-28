@@ -23,6 +23,8 @@ function muroLocal(w,d,y,h){
   // extintor colgado junto a la entrada, con su letrero
   const le=1-lt,xe=le?w-g-0.085:g+0.085,ve=0.3;if(R()<0.6){acylL("lac",xe,y+0.86,ve,0.068,0.4,12,C3(0x8e2b22),true);acylL("met",xe,y+1.26,ve,0.03,0.06,8,OS,true);aseg("goma",[xe,y+1.28,ve+0.03],[xe,y+0.95,ve+0.085],0.014,OS);}
   en(le,"lac",ve-0.1,ve+0.1,1.52,1.78,0,0.004,C3(0x8e2b22));en(le,"lac",ve-0.082,ve+0.082,1.54,1.6,0.004,0.0055,C3(0xc9c4b6));
+  // reloj parado, alto en el muro
+  if(R()<0.55)utPon("relojph",lt?g+0.018:w-g-0.018,y+2.16,Math.min(d-0.8,1.6+R()*2),{g:lt?Math.PI/2:-Math.PI/2,c:[0.85,0.82,0.72]});
   // afiches: de uno a tres, a la altura de los ojos, despegándose
   for(let i=0,m=1+(R()*(d>6?3:2)|0);i<m;i++){const l=(i+lt)%2,a=0.42+R()*0.16,b=a*1.33,v=0.75+(d-2.6)*((i+R()*0.8)/m),u=1.3+R()*0.2,X=l?w-g-0.006:g+0.006;aficPone((R()*1e6)|0,a,b,(p,t,s)=>[X+(l?-s:s),y+u+t,l?v+p:v+a-p]);}
 }
