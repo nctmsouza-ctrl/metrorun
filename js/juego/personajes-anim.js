@@ -335,7 +335,9 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   }else K.baja=0;
   if(sg>0)target=lerp(target,K.sigPaso.y-0.15*crouch,sg);
   if(s.brS>0.02&&!air&&!(K.agaW>0.05))target+=Math.max(0,H0-CONFIG.reposo.hondo-target)*suave(Math.min(1,s.brS*2.2))*(1-0.25*suave(clamp((5-hv)/3,0,1))); // frenando fuerte las rodillas ceden, pero no cae arrodillado
-  if(K.reW>0)target=lerp(target,(20.1-CONFIG.acciones.reanima.baja*tirRitmo()*(K.reP??1))*V,K.reW);
+  if(K.reW>0){ // al arrodillarse la cadera baja lo que doblan las piernas: apoya el pie o la rodilla, lo que llegue primero
+    const pie=(th,kn)=>{const a=Math.cos(th),b=Math.cos(th-kn);return Math.max(16*a+15*b+4*Math.max(0,b),16*a+4.1)*V;},ya=suave((K.reW-0.9)/0.1);
+    target=lerp(lerp(target,Math.max(pie(C.thLX,C.knL),pie(C.thRX,C.knR)),suave(K.reW/0.15)),(20.1-CONFIG.acciones.reanima.baja*tirRitmo()*(K.reP??1))*V,ya);}
   target=deslizaAlto(K,target);
   K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):K.imp?.w>0?90:lerp(30,90,sg))*dt));hips.position.y=K.hipY;
   const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv-impulsoBaja(s,K)-habBaja(s,K,dt);

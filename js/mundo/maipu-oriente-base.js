@@ -87,7 +87,13 @@ function orEscombro(a,b,ra,rb,y,h,n,R,cols){const pal=cols||[0x9a948a,0x86807a,0
   gasCascajo(a,b,ra,rb,y,Math.round(n*2.5),pal,gasAzar(a,b,3));
   for(const f of [1,0.62,0.32])orCol(a-ra*f,b-rb*f,a+ra*f,b+rb*f,y,y+h*(1.02-f)*0.9+0.08);}
 // papeles y basura chica en el suelo
-function orPapeles(a0,b0,a1,b1,y,n,R){for(let i=0;i<n;i++){const a=a0+R()*(a1-a0),b=b0+R()*(b1-b0),g=R()*3.14,yy=y+0.016+i%7*0.0015;orEn(a,b,g,0,()=>lq("lac",[0,yy,0.297],[0.21,yy,0.297],[0.21,yy,0],[0,yy,0],C3([0xe6e3da,0xd6d1c2,0xc9d4da,0xb8b09c][i%4])));}}
+function orPapeles(a0,b0,a1,b1,y,n,R){for(let i=0;i<n;i++){const a=a0+R()*(a1-a0),b=b0+R()*(b1-b0),g=R()*3.14,yy=y+0.016+i%7*0.0015;if(!SIN_DIBUJO)orEn(a,b,g,0,()=>orHoja(yy,i,a*7.3+b*3.1));}}
+// una hoja mojada y vuelta a secar: tres franjas dobladas, una punta levantada, mugre despareja y a veces rota
+function orHoja(y,i,q){
+  const s=n=>Math.abs(Math.sin(q*12.9+n*78.2)*43758.5)%1,c=C3([0xc2bba8,0xb0a88f,0xa9aca4,0x968a70][i%4]),w=0.21,l=0.297,p=s(1)<0.35?1:0,h=[0.002+s(2)*s(2)*0.05,0,s(3)*0.007,s(4)*s(4)*0.035],x=[[0,w],[0,w],[0,w],[0,w]];
+  x[3][1]=w*(0.45+0.55*s(5));if(p)x[0][0]=w*0.35*s(6);
+  for(let j=0;j<3;j++){const z0=l*j/3,z1=l*(j+1)/3,[a0,a1]=x[j],[b0,b1]=x[j+1],k=0.62+0.38*s(7+j),e=j===2?0.012*s(11):0;lq("lac",[b0,y+h[j+1],z1+e],[b1,y+h[j+1]*0.4,z1],[a1,y+h[j]*0.5,z0],[a0,y+h[j],z0],cmul(c,k));}
+}
 /* ---- registro de un edificio de la hilera: parte fija, versión de lejos y detalle ---- */
 const OR_PLANTAS=[]; // esquinas de todo edificio hecho con este kit: maipu-barrios.js no construye encima
 function orEdificio(o){const c=o.W/2,d=o.L/2;orFr(o.x,o.z,o.ang);OR_PLANTAS.push([[0,0],[o.W,0],[o.W,o.L],[0,o.L]].map(([a,b])=>{const p=WP(a,0,b);return [p[0],p[2]];}));const p=WP(c,0,d),hx=c*OR_C+d*OR_S,hz=d*OR_C+c*OR_S;
