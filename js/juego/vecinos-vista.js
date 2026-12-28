@@ -7,6 +7,7 @@ const vecParaGuardar=()=>VECV.v?vecFoto(VECV.v):GS.load()?.ciclo?.vec;
 // en todo momento, estés donde estés
 function updVecinos(dt){
   const v=VECV.v;if(!started||!ciclo.on||!v||red.duelo)return;
+  updCharlas(dt);
   if(!enRed&&!paused)vecDia(v,dt,CICLO.ahora(),ciclo.alijo,pmLuz());
   if((VECV.carga+=dt)>1.5&&VECV.n<10){VECV.carga=0;trajeCarga(Object.keys(VEC_.gente)[VECV.n++],1).catch(()=>{});} // su ropa y su cara se bajan de a uno, antes de que llegues
 }
@@ -53,13 +54,14 @@ function vecTurno(dt){
     else if(vecAnda(o,dt,[])&&vecGira(o,o.A.giro,dt)){o.salta=null;L.t=0;}
     return;
   }
-  if((L.t+=dt)<C.pausa||!V.length)return;const S=V.filter(q=>!q.sale).sort((a,b)=>a.k-b.k);if(!S.length)return;
+  if((L.t+=dt)<C.pausa||!V.length)return;const S=V.filter(q=>!q.sale&&!q.cha).sort((a,b)=>a.k-b.k);if(!S.length)return;
   const n=S.find(q=>q.k>(L.k??-1))||S[0];L.id=n.id;L.k=n.k;n.salta="va";n.P=[...(vcamBusca(VCAM.g,[n.x,n.z],C.inicio)||[]),C.inicio];
 }
 function vecGira(o,g,dt){const d=giroCorto(g-o.face);o.face+=clamp(d,-VEV_.gira*dt,VEV_.gira*dt);return Math.abs(d)<0.03;}
 // a quién o qué mira: a ti si estás cerca; si no, a quien salta, a su compañía o a ninguna parte
 function vecOjos(o,dt){
-  const ju=Math.abs(st.y-VEV_.piso)<1.5&&Math.hypot(st.x-o.x,st.z-o.z)<VEV_.mira&&!["come","cose"].includes(o.q?.[3]),M=o.ojos||(o.ojos=new THREE.Vector3());
+  const ju=Math.abs(st.y-VEV_.piso)<1.5&&Math.hypot(st.x-o.x,st.z-o.z)<VEV_.mira&&(o.cha||!["come","cose"].includes(o.q?.[3]))&&!(CHA.e&&o.con),M=o.ojos||(o.ojos=new THREE.Vector3());
+  if(o.id==="sonia"&&o.cha&&o.lib>0.3&&CHA.d&&!CHA.d.texto){o.mira=M.copy(LIB.g.position);return;} // escribiendo, mira la hoja
   if(ju){o.mira=M.set(st.x,st.y+1.5,st.z);o.tm=0.6;return;}
   const l=VECV.luc.id&&VECV.o[VECV.luc.id];if(o.en==="luche"&&l&&l!==o&&l.salta==="salta"){o.mira=M.set(l.s.x,VEV_.piso+0.8,l.s.z);o.tm=0.2;return;}
   if((o.tm-=dt)>0){const c=o.con&&VECV.o[o.con];if(c&&o.mira)c.K.head.getWorldPosition(M);return;}
@@ -67,9 +69,19 @@ function vecOjos(o,dt){
   if(o.fase==="anda"||o.a>0||["come","cose","cuenta","revuelve"].includes(o.q?.[3])&&Math.random()<0.65)return;
   const C=Object.values(VECV.o).filter(c=>c!==o&&c.a<=0&&Math.hypot(c.x-o.x,c.z-o.z)<2.6);if(C.length&&Math.random()<0.7){o.con=C[Math.floor(Math.random()*C.length)].id;o.mira=M;VECV.o[o.con].K.head.getWorldPosition(M);}
 }
+// conversando no se lleva la cuchara a la boca ni baja una carta: termina la vuelta y espera
+const vecQuieta=o=>{if(o.fase!=="hace")return false;const q=o.q[3],c=q==="come"?(o.t+o.sem)%5.4:q==="naipes"?(o.t+o.sem*2.3)%11:-1;return q==="come"?c<0.7||c>2.6:q==="naipes"&&(c<1||c>8.7);};
+const vecParado=o=>["mira","vigila"].includes(o.q[3]);
+// alguien le habla (charlas-vista.js): se detiene y se vuelve hacia ti. Sonia suelta lo que tenga en las manos, para escribir
+function vecOye(o,dt,T){
+  if(o.fase!=="hace"||vecParado(o)){o.vel=Math.max(0,o.vel-3.5*dt);if(o.fase==="anda"&&o.vel>0){const X=o.x-Math.sin(o.face)*o.vel*dt,Z=o.z-Math.cos(o.face)*o.vel*dt;if(vcamLibre(VCAM.g,X,Z)){o.x=X;o.z=Z;}}vecGira(o,Math.atan2(o.x-st.x,o.z-st.z),dt*0.8);return;}
+  if(o.id==="sonia"&&!o.ocupa&&o.m>0)o.m=Math.max(0,o.m-dt/1.5);else if(o.A.sienta&&o.u<1)o.u=Math.min(1,o.u+dt/T);else if(o.id!=="sonia"&&o.m<1&&o.u%1===0)o.m=Math.min(1,o.m+dt/1.7);
+}
 function vecPaso1(o,p,dt,E){ // un cuadro de una persona: en qué va
-  const T=VEV_.sienta[o.edad],cama=o.q[3]==="cama";o.t+=dt;
+  const T=VEV_.sienta[o.edad],cama=o.q[3]==="cama";if(!o.cha||!vecQuieta(o))o.t+=dt;
+  if(o.cha){vecOye(o,dt,T);return;}
   if(o.fase==="hace"){
+    if(vecParado(o)&&!vecGira(o,o.A.giro,dt))return; // vuelve a lo que miraba
     if(!vecQuiere(o,p)&&!o.sale)o.sale=true;
     if(o.sale){
       if(o.salta||o.ocupa)return; // termina lo que estaba haciendo
@@ -116,6 +128,7 @@ function vecDibuja(o,h){
   Object.assign(s,{x:o.x,y:VEV_.piso,z:o.z,face:o.face,vx:anda?-Math.sin(o.face)*o.vel:0,vz:anda?-Math.cos(o.face)*o.vel:0,camina:anda});
   const q=o.fase==="hace"&&!o.salta||o.luc!=null;vpoGesto(q?o:{...o,q:null});animarCuerpo(s,K,h,{ix:0,iz:0},s,false);vefTronco(o);
   if(q)vpoDespues(o,h);else vpoMira(o,h);
+  if(o.id==="sonia"&&(o.lib>0||o.cha))chaSonia(o,h);
   vefCara(o);
   K.player.updateMatrixWorld(true);
 }

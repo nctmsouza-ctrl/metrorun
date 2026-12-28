@@ -5,7 +5,14 @@
    suelto: lo demás, [si, frase]: sale lo que calza con el momento, y ninguna se repite mientras quede otra sin decir
    si: condiciones unidas con & (! al revés), en CHA_SI de charlas.js · {o}: o/a según el cuerpo de quien juega. Script clásico: va después de config-vecinos.js. */
 "use strict";
-CONFIG.charlas={gente:{
+CONFIG.charlas={
+  // r: m a los que se le puede hablar · lejos: m a los que se corta · letras y piso: s que queda cada frase, por letra y como mínimo · reciente: s que dura lo de «recién llegaste»
+  r:1.75,lejos:3.6,letras:17,piso:2.4,reciente:240,peso:3.5, // peso: cuánto más sale lo que calza con el momento que lo de siempre
+  // lo que conversan entre ellos: m a los que tienes que estar · m a los que se corta · m entre uno y otro · s entre una conversación y la siguiente [mín, máx]
+  oido:5.2,corta:8,junto:3.4,entreT:[16,38],repite:1500, // repite: s antes de volver a oír la misma, cuando ya no quedan nuevas
+  // la libreta de Sonia: s en sacarla, s que escribe y tamaño (m)
+  libreta:{saca:0.7,escribe:1.6,mide:[0.105,0.15,0.012]},
+  gente:{
   eladio:{
     quien:"Manejó micros 41 años y ya casi no ve: conoce a la gente por los pasos. Cría a su nieto Amaro. Habla corto, de usted, y se ríe de sí mismo antes de que lo compadezcan.",
     temas:[
