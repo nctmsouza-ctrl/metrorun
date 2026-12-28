@@ -9,7 +9,7 @@
 "use strict";
 CONFIG.montar={
   sube:1.25,            // s que demora en llegar arriba
-  llega:2.6,            // m a los que se puede tomar
+  llega:2.9,            // m a los que se puede tomar
   cada:[3.2,5],primera:2.6, // s entre corcoveos, y hasta el primero
   tensa:0.75,sacude:1.5,gracia:0.18, // s de aviso, de sacudida y lo que tarda en botar al que no se aferra
   gasta:27,vuelve:6,    // estamina por s aferrado en la sacudida, y la que recupera colgado
@@ -77,10 +77,10 @@ function montaAnda(e,dt,hay){
   const {zona:Z}=ahoLugar(e);if(!a.vaga||(a.vagaT-=dt)<=0||Math.hypot(a.vaga.x-e.x,a.vaga.z-e.z)<3){const g=e.g.rotation.y+simRR(-1.5,1.5);a.vagaT=2.5;a.vaga={x:clamp(e.x-Math.sin(g)*14,Z.x0+4,Z.x1-4),z:clamp(e.z-Math.cos(g)*14,Z.z0+4,Z.z1-4)};}
   return ariCamina(e,a.vaga.x,a.vaga.z,MON_.vaga,dt)||0.01;
 }
-// red: [id, lado, golpes, aferrado] de cada uno que va arriba. El PC lleva su propio reloj
+// red: [id, lado, golpes, aferrado] de cada uno que va arriba. El PC lleva su propio reloj. pre: el golpe propio ya se está viendo
 function montaRecibe(e,L){
   const a=e.aho,V=a.mon||[];
-  a.mon=L.map(([id,l,n,f])=>{let m=V.find(q=>q.id===id);if(!m){const j=id===red.id?players[0]:null,o=j?st:(otros.get(id)||{}).pos||e,[dx,dz]=montaLocal(e,o.x,o.z);m={j,id,t:0,n,pg:9,dx,dy:clamp((o.y??e.y)-e.y,-1,3),dz};}else if(m.n!==n){m.n=n;m.pg=0;}m.l=l;m.f=f;return m;});
+  a.mon=L.map(([id,l,n,f])=>{let m=V.find(q=>q.id===id);if(!m){const j=id===red.id?players[0]:null,o=j?st:(otros.get(id)||{}).pos||e,[dx,dz]=montaLocal(e,o.x,o.z);m={j,id,t:0,n,pg:9,dx,dy:clamp((o.y??e.y)-e.y,-1,3),dz};}else if(m.n!==n){m.n=n;if(m.pre)m.pre=false;else m.pg=0;}m.l=l;m.f=f;return m;});
 }
 AHO_ACC.push("sacude");
 AHO_SIGUE.sacude=(e,dt)=>{
