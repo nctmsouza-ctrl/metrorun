@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 198 KB, 1694 líneas
+## js/config.js — 198 KB, 1695 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -63,7 +63,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 29 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 19 KB, 163 líneas
+## js/config-caras.js — 20 KB, 164 líneas
 _vuelta: a quién le falta el doblez del gorro de lana, con su alto, cuánto sale y cuánto se sube (m)_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -959,9 +959,9 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 84 KB, 534 líneas
+## js/juego/cortes.js — 86 KB, 559 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `lentesVidrio:335` `lentesMat:343` `gorroFino:349` `corteGorro:439` `COLETA:470` `coletaViste:471` `CORTE_FLECO:476` `cortePone:477`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:96` `gorroVuelta:106` `cascoMete:123` `vidrioHunde:144` `viseraSube:149` `CAP:160` `capuchaBusca:161` `capuchaCraneo:168` `capuchaAlisa:174` `capuchaPelo:185` `capuchaRuedo:192` `capuchaCinta:212` `capuchaCose:219` `filtrosBusca:227` `filtroRejilla:245` `gomaBusca:263` `gomaParche:269` `gomaLabio:275` `valvulaBusca:287` `valvulaArma:295` `lentesBusca:305` `lentesArma:314` `lentesVidrio:335` `lentesMat:343` `gorroFino:349` `corteGorro:439` `COLETA:470` `coletaViste:471` `corteRedondea:477` `CORTE_FLECO:500` `cortePone:501`
 
 ## js/juego/correas-mascara.js — 14 KB, 90 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
@@ -1184,7 +1184,7 @@ _contorno de afuera de unos puntos [a, b, ...], en orden_
 _rodilla, media canilla, tobillo y punta del pie izquierdo, en el marco de la cadera_
 `FIE_:6` `fierroPierna:9` `fierroAbre:15` `fierroCuelga:22` `fierroPiso:39`
 
-## js/juego/personajes-fusil.js — 6 KB, 55 líneas
+## js/juego/personajes-fusil.js — 7 KB, 56 líneas
 _hacia dónde queda el suelo visto desde la espalda, y cuánto giró el tronco desde el cuadro pasado_
 `FUS_:7` `fusilCuelga:8` `armasPiso:32`
 
@@ -1216,9 +1216,9 @@ _cada cuadro, antes de la postura_
 _altura de la cadera mientras va por el suelo; al irse frenando sube un poco_
 `DES_:7` `deslizaAnda:9` `deslizaPose:23` `cuerpoBajo:38` `hombroRueda:46` `deslizaSuelo:47` `deslizaCuelga:60` `deslizaMano:68` `voltereta:84`
 
-## js/juego/personajes-escala.js — 28 KB, 269 líneas
+## js/juego/personajes-escala.js — 31 KB, 294 líneas
 _los peldaños que se usan: trepa rápido, así que salta de a varios; de a uno, manos y piernas iban a cinco vuel_
-`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:193` `alzaPiernas:200` `alzaFrena:205` `alzaArma:210` `alzaToma:218` `alzaSaca:226` `alzaCarga:228` `alzaRodilla:234` `alzaPaso:241` `alzaPone:250`
+`escalaDe:11` `escalaGuarda:16` `escalaPaso:20` `escalaPose:25` `escalaMano:44` `escalaCruza:51` `escalaPierna:65` `escalaPone:73` `manosOjo:112` `escalaFP:121` `_manoFP:136` `caidoFP:144` `reanimaFP:158` `cuerpoFoto:175` `cuerpoDesde:179` `alzaAnda:186` `alzaPose:193` `alzaPiernas:200` `alzaFrena:205` `alzaArma:210` `alzaToma:218` `alzaRecoge:228` `recogePone:244` `alzaSaca:251` `alzaCarga:253` `alzaRodilla:259` `alzaPaso:266` `alzaPone:275`
 
 ## js/juego/personajes-preso.js — 10 KB, 114 líneas
 _w: cuánto manda · aire, lleva: cuánto está alzado y cuánto lo arrastran (0 a 1) · mira: hacia dónde está quien_
