@@ -138,6 +138,8 @@ function introJefe(e,p,dt){
     }
     }
     mira=Math.atan2(s.z-z,s.x-x);
+    const vx=x-e.x,vz=z-e.z,cor=clamp((Math.hypot(vx,vz)/Math.max(dt,1e-3)-3)/3,0,1); // corriendo va de frente hacia donde corre y busca al jugador con la cabeza; mirándolo siempre, iba de lado como cangrejo
+    if(cor){const h=Math.atan2(vz,vx),g=Math.atan2(Math.sin(mira-h),Math.cos(mira-h)),m=lerp(Math.PI,a.acc==="anda"?0.2:0.9,cor);mira=h+clamp(g,-m,m);}
   }
   if(!lejos&&!e.vu&&!(e.yo>3))[x,z]=introAparta(e,p,x,z,e.air||0,dt);
   v=Math.hypot(x-e.x,z-e.z)/Math.max(dt,1e-3);a.v=Math.min(v,12);e.x=x;e.z=z;if(cierreEcha(e)){x=e.x;z=e.z;} if(mira!==undefined)ariEncara(e,mira,4,dt);

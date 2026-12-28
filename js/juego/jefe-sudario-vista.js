@@ -105,7 +105,9 @@ function sudarioAnima(e,dt){
   sudMueve(e,dt);MANOJ.mueve(e,dt);m.aire=(m.aire||0)+((a.acc==="muere"?-1:a.acc==="inhala"?1.8:a.acc==="grita"?-1:m.sale?-1:1)-(m.aire||0))*(1-Math.exp(-2.2*dt));if(m.piel)m.piel.mueve(e,m.aire,a.acc==="muere"?Math.max(0,1-a.t/1.5):0.75+0.45*m.aire);
   const h=K.h;for(let i=0;i<SUD_MASC;i++){const v=a.masc&1<<i?1:0.001;h["m"+i].scale.setScalar(v);h["pelo"+i+"0"]?.scale.setScalar(v);}
   // telas: la física de los trajes está hecha para un cuerpo de 2 m; se calcula en chico y más lenta, que es como se mueve algo grande
-  const g=e.g,q=g.scale.x;_svP.copy(g.position);g.scale.setScalar(1);g.position.divideScalar(q);K.piso=m.cae?(m.piso||0)/q:g.position.y;trajeFisica(K,dt*0.5);g.position.copy(_svP);g.scale.setScalar(q);
+  const g=e.g,q=g.scale.x;_svP.copy(g.position);g.scale.setScalar(1);g.position.divideScalar(q);K.piso=m.cae?(m.piso||0)/q:g.position.y;
+  const cy=m.vo&&m.vo.on&&m.yt!==undefined?(g.position.y-m.yt)*(g.position.y<m.yt?0.9:0.45):0;m.yt=g.position.y;if(cy&&Math.abs(cy)<1)for(const c of K.cuelga.L)for(let i=1;i<c.P.length;i+=3){c.P[i]+=cy;c.A[i]+=cy;} // al caer de un salto el manto baja con el cuerpo: flamea hacia atrás, no queda parado como columna
+  trajeFisica(K,dt*0.5);g.position.copy(_svP);g.scale.setScalar(q);
 }
 // su niebla: bocanadas bajas que giran, hasta donde de verdad gasta el filtro. Donde va a salir se espesa antes
 function sudNube(e,dt){

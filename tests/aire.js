@@ -12,6 +12,10 @@ const A = evaluar(`(()=>{const F=AIRE_.filtro,niveles=F.minutos.map((m,i)=>{cons
   return{nivel:F.nivel,niveles,centro:dura(-30,-90),templo:dura(-800,20)};})()`);
 prueba('dura', A.nivel === 1 && A.niveles.join() === '10,15,20' && A.centro >= 9 && A.centro <= 11 && A.templo < A.centro, A);
 
+// (a2) una misión en un edificio apura: adentro de la torre, trotando, el filtro da entre 13 y 15 min (daba casi 17); en el túnel se gasta como antes
+const M = evaluar(`(()=>{const T=AVZ_.torre,e=aireEntorno(T.x,0.2,T.z-3),t=aireEntorno(conX(4.6),0.2,conZ(100)),g=aireGasto(anda,e);return{adentro:e.interior,min:+(filtroLleno()/60/g).toFixed(1),tunel:+(aireGasto(anda,t)/t.zona).toFixed(2)};})()`);
+prueba('misionApura', M.adentro && M.min > 13 && M.min < 15 && M.tunel === evaluar('AIRE_.tunel'), M);
+
 // (b) PM-01 lo llena de a poco y adentro no gasta
 const B = evaluar(`(()=>{const a=nuevoAire(),e=aireEntorno(44,-12,-52,true),L=filtroLleno(),pasa=s=>{for(let i=0;i<s*20;i++)airePaso(a,anda,e,0.05,{});return +(a.cartucho.seg/L).toFixed(2);};
   a.cartucho.seg=0;return{mitad:pasa(AIRE_.filtro.recarga/2),lleno:pasa(AIRE_.filtro.recarga/2+0.1),sigue:pasa(60)};})()`);

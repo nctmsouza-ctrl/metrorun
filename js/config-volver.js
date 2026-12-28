@@ -46,7 +46,7 @@ CONFIG.volver={
     guardia:{silla:[66.52,-2.33,-57.8,0.12],farol:[66.2,-0.42,-57.62],radio:[66.5,-1.62,-57.36,0.12],tazon:[66.74,-1.62,-57.12]}
   },
   trae:5.5, // s que se ve lo que se tomó del baúl o de la mochila perdida (salToma)
-  cierre:{ dura:24, dato:4.6, marcas:3, cerca:5, casi:0.25, cuenta:1.1 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva · con qué parte del nivel por delante se dice que falta poco · s en que la XP sube hasta su número
+  cierre:{ dura:26, dato:6, marcas:3, cerca:5, casi:0.25, cuenta:1.1 }, // s que queda a la vista al volver · a los cuántos lo ganado deja su lugar al dato, y Rubén lo dice · cuántos lugares marca el mapa para lo que falta · a cuántos niveles se nombra la ropa nueva · con qué parte del nivel por delante se dice que falta poco · s en que la XP sube hasta su número
   perdida:{ cosas:5, cerca:45, color:"#d9583c", foco:0.35, plano:{aire:34,escala:3,letra:12} }, // la mochila que quedó arriba al morir (perdida-vista.js): cuántas cosas se muestran · a cuántos m se nombra el lugar · su color en el mapa · cuánto queda del foco de PM-01 mientras se busca · plano: px de aire alrededor y máximo de px por metro y px de los nombres de calle
   // quién espera en la compuerta al volver (js/juego/recibe-vista.js): se turnan los que ya viven en la base
   recibe:{

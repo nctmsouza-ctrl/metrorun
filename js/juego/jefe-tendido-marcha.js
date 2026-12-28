@@ -44,7 +44,8 @@ function tenPega(a,P,n){
   }
   if(!t){P.y=groundYAt(P.x,P.z);n.set(0,1,0);return P;}
   const dentro=P.x>t.x0&&P.x<t.x1&&P.z>t.z0&&P.z<t.z1;
-  if(!dentro&&P.y<0.6){P.y=groundYAt(P.x,P.z);n.set(0,1,0);return P;}
+  // al pie del muro, a un brazo de él: si no, la muñeca se mete en la pared
+  if(!dentro&&P.y<0.6){const cx=P.x-clamp(P.x,t.x0,t.x1),cz=P.z-clamp(P.z,t.z0,t.z1),l=Math.hypot(cx,cz);if(l>1e-4&&l<2.4){P.x+=cx/l*(2.4-l);P.z+=cz/l*(2.4-l);}P.y=groundYAt(P.x,P.z);n.set(0,1,0);return P;}
   if(dentro){
     const d=[P.x-t.x0,t.x1-P.x,P.z-t.z0,t.z1-P.z,P.y>=t.y-0.3?0:t.y-P.y];let m=4;for(let i=0;i<4;i++)if(d[i]<d[m])m=i;
     if(m===4){P.y=t.y;n.set(0,1,0);}else if(m===0){P.x=t.x0;n.set(-1,0,0);}else if(m===1){P.x=t.x1;n.set(1,0,0);}else if(m===2){P.z=t.z0;n.set(0,0,-1);}else{P.z=t.z1;n.set(0,0,1);}
@@ -61,7 +62,7 @@ function tenPies(e,dt,v,K){
   raiz.updateMatrixWorld(true);
   const casa=(k,o)=>{const q=TEN_PIE[k],ancho=muro?(k&1?1.2:1.15):1,largo=muro&&k&1?2:1,y=muerto?ariSuave((a.t-TEN_YACE_T[k])/0.9):(m.yace||0),Y=TEN_YACE[k];o.set(q[0]*lerp(ancho,Y[0],y),0,q[2]*lerp(largo,Y[1],y));raiz.localToWorld(o);return o;};
   if(!m.ap){m.ap=[];for(let k=0;k<4;k++){const p=casa(k,new THREE.Vector3()),n=new THREE.Vector3();tenPega(a,p,n);m.ap.push({p,n,on:true,de:p.clone(),dn:n.clone(),obj:p.clone(),u:1,T:0.3,alto:0,ta:0,ci:0,err:0});}}
-  const F=m.ap,marcha=TEN_ANDA[a.acc]&&v>0.6&&!vuela,ra=clamp((v-3)/6,0,1),largo=Math.max(4.4,v*0.92),duty=lerp(0.7,0.57,ra);
+  const F=m.ap,marcha=TEN_ANDA[a.acc]&&v>0.6&&!vuela,ra=clamp((v-3)/6,0,1),ga=clamp((v-7)/4,0,1),largo=Math.max(4.4,v*0.92),duty=lerp(lerp(0.7,0.57,ra),0.42,ga); // ga: a toda carrera galopa, los dos brazos casi juntos y después las dos piernas
   if(marcha)m.fase=((m.fase||0)+v*dt/largo)%1;
   m.vuela=vuela;const est=ZA.lista.filter(q=>q.estaca===e);
   for(let k=0;k<4;k++){
@@ -81,22 +82,26 @@ function tenPies(e,dt,v,K){
     if(f.alza&&(m.laT??9)<0.15&&!muro){f.alza=f.clava=false;f.on=true;f.u=1;f.n.set(0,1,0);f.p.y=tenPega(a,_tB.copy(f.p),_tN).y;ariRetumba(e,0.3,26);ariEmpuje(m,"peso",1.4);} // la mano que lanzó el cable queda plantada: de ahí tira
     if(f.alza){f.alza=f.clava=false;f.de.copy(f.p);f.dn.copy(f.n);f.u=0;f.T=0.4;f.alto=0.9;f.on=false;}
     if(vuela){ // en el aire: las piernas empujan y quedan atrás, los brazos se estiran buscando dónde agarrarse; al final baja todo
-      const u=clamp(a.t/(a.T||1),0,1),q=TEN_PIE[k],cae=a.acc!=="vuela";
+      const vi=a.acc==="anda"&&!a.tr,u=vi?m.vo.u:clamp(a.t/(a.T||1),0,1),q=TEN_PIE[k],cae=a.acc!=="vuela"&&!vi; // vi: el salto de la intro, que no trae su hora
       if(cae)_tA.set(q[0]*(1.05+0.1*Math.sin(a.t*9+k*2)),0.7+0.25*Math.sin(a.t*7+k*1.7),q[2]*0.85);
       else if(del)_tA.set(q[0]*tenCurva(u,[0,0.35,1],[1,0.62,0.9]),tenCurva(u,[0,0.35,0.75,1],[0.5,1.35,1.2,0.15]),q[2]*tenCurva(u,[0,0.35,1],[1,1.5,1.25]));
       else _tA.set(q[0]*tenCurva(u,[0,0.3,0.7,1],[1,0.7,0.75,1]),tenCurva(u,[0,0.25,0.65,1],[0.05,0.75,0.6,0.1]),q[2]*tenCurva(u,[0,0.25,0.65,1],[1.15,1.75,0.5,0.8]));
-      raiz.localToWorld(_tA);if(!f.vuela){f.vuela=true;f.k=0;}f.k=Math.min(1,f.k+dt/0.16);f.p.lerp(_tA,f.k<1?1-Math.exp(-16*dt):1-Math.exp(-26*dt));
+      raiz.localToWorld(_tA);f.suelta=f.cae=0;if(!f.vuela){f.vuela=true;f.k=0;}f.k=Math.min(1,f.k+dt/0.16);f.p.lerp(_tA,f.k<1?1-Math.exp(-16*dt):1-Math.exp(-26*dt));
       f.n.copy(_tN.set(0,1,0).transformDirection(raiz.matrixWorld));f.on=false;f.u=1;f.obj.copy(f.p);f.err=0;
       ta=del?tenCurva(u,[0,0.3,0.7,1],[0.6,0.5,-0.35,-0.1]):tenCurva(u,[0,0.25,0.7,1],[0.9,1.2,0.3,0]);ci=cae?-0.3+0.4*Math.sin(a.t*11+k):tenCurva(u,[0,0.2,0.5,0.95,1],[0.2,0.7,-0.5,-0.55,0.1]);
       f.ta+=(ta-f.ta)*(1-Math.exp(-18*dt));f.ci+=(ci-f.ci)*(1-Math.exp(-18*dt));continue;
     }
-    if(f.vuela){f.vuela=false;f.de.copy(f.p);f.dn.copy(f.n);f.u=0;f.T=del?0.09:0.15;f.alto=0;f.on=false;} // al caer: primero las manos
+    if(f.vuela){f.vuela=false;f.de.copy(f.p);f.dn.copy(f.n);f.u=0;f.T=del?0.09:0.15;f.alto=0;f.on=false;if(marcha){m.fase=0.5;f.suelta=0.001;f.cae=1;}} // al caer: primero las manos
     let obj=tenPega(a,_tB.copy(h).addScaledVector(m.vel,marcha?largo*duty*0.46/Math.max(v,0.1):0),_tN);
     // si quedó más lejos de lo que alcanza (colgando del borde), se acerca al hombro y se vuelve a pegar
     K.h["f"+k].getWorldPosition(_tC);const L=TEN_LARGO[k]*s*0.95,dL=obj.distanceTo(_tC);
     if(dL>L)obj=tenPega(a,_tB.sub(_tC).multiplyScalar(L/dL).add(_tC),_tN);
-    if(marcha){
-      const ph=(m.fase+[0,lerp(0.25,0.46,ra),0.5,lerp(0.75,0.96,ra)][k])%1;
+    if(f.on&&!f.suelta&&!muerto&&f.p.distanceTo(_tC)>L*1.12){f.suelta=0.001;f.de.copy(f.p);f.dn.copy(f.n);} // el cuerpo se fue y esa mano no alcanza: se despega y alcanza al cuerpo (si no, la pata queda estirada, pegada al muro)
+    if(f.suelta){
+      f.suelta+=dt/(f.cae?(del?0.12:0.22):0.24);const u=Math.min(1,f.suelta),k2=ariSuave(u);f.on=false;f.p.lerpVectors(f.de,obj,k2);f.n.copy(f.dn).lerp(_tN,k2).normalize();f.p.addScaledVector(f.n,Math.sin(Math.PI*u)*(f.cae?0:0.8));
+      ta=tenCurva(u,[0,0.3,0.8,1],[0.3,0.9,-0.2,0]);ci=tenCurva(u,[0,0.35,0.78,1],[0.1,0.7,-0.4,0]);if(u>=1){f.suelta=f.cae=0;f.on=true;f.u=1;f.p.copy(obj);tenPisa(e,f,k,0.6);}
+    }else if(marcha){
+      const ph=(m.fase+[0,lerp(lerp(0.25,0.46,ra),0.5,ga),lerp(0.5,0.12,ga),lerp(lerp(0.75,0.96,ra),0.62,ga)][k])%1;
       if(ph<duty){if(!f.on){f.on=true;f.p.copy(obj);f.n.copy(_tN);tenPisa(e,f,k);}ta=0.5*ariSuave((ph/duty-0.72)/0.28);ci+=0.25*ta;}
       else{
         if(f.on){f.on=false;f.de.copy(f.p);f.dn.copy(f.n);}

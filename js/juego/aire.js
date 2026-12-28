@@ -40,7 +40,7 @@ function aireEntorno(x,y,z,base=false){
   return {
     base,limpio:!base&&(habLimpio(x,y,z)||pzLimpio(x,y,z)||torreAire(x,y,z)||comAire(x,z)),llena:!base&&torreAire(x,y,z), // llena: la torre médica con luz rellena el filtro como PM-01
     zona:MAIPU_MAP.filterDrainAt(x,z)*(base?1:arieteAire(x,y,z)*sudarioAire(x,y,z)*jefxAire(x,y,z)),dist:enTunel(x,z)?Math.max(0,conZ(0)-z):Math.hypot(x-e.x,z-e.z),y, // en el túnel se vuelve por el andén
-    interior:!!r,templo:!!r&&(r.landmarkId==="templo-votivo"||r.kind==="temple")
+    interior:!!r,tunel:enTunel(x,z),templo:!!r&&(r.landmarkId==="templo-votivo"||r.kind==="temple")
   };
 }
 // segundos de filtro que se van por segundo real
@@ -50,7 +50,7 @@ function aireGasto(s,e){
   const lejos=Math.min(AIRE_.distanciaTope,1+AIRE_.distanciaPor100m*Math.max(0,e.dist-AIRE_.radioLimpio)/100);
   const esfuerzo=s.sprinting?E.sprint:hv<0.5?E.quieto:E.trote;
   const altura=e.y>H.techoDesde?H.techo:e.y<H.calle?H.bajoCalle:1;
-  const refugio=e.templo?AIRE_.templo:e.interior?AIRE_.interior:1;
+  const refugio=e.templo?AIRE_.templo:e.tunel?AIRE_.tunel:e.interior?AIRE_.interior:1;
   return e.zona*lejos*esfuerzo*altura*refugio*efectoPeso(s.peso).aire*(s.inf>1?CONFIG.infeccion.aire:1)*(s.descanso||1)*(s.filtro||1); // descanso: durmió en PM-01 (zonas-uso.js) · filtro: nivel de la enfermería
 }
 // aire que cuesta volver caminando al portón desde donde está
@@ -59,19 +59,19 @@ const aireVolver=(a,dist)=>dist*AIRE_.factorRuta/AIRE_.velocidadRetorno*a.medio*
 const aireNivel=(total,costo)=>total<costo?2:total<costo*AIRE_.ambar?1:0;
 
 /* ---- un paso ----
-   a: aire · s: estado del jugador · e: aireEntorno · o: {mantiene: tiene apretada la tecla, puedeLevantarse: lleva cartucho o botiquín}
+   a: aire · s: estado del jugador · e: aireEntorno · o: {mantiene: tiene apretada la tecla, puedeLevantarse: lleva cartucho o botiquín, vuelve: no quiere esperar más tirado}
    Cambia "a" y devuelve lo que pasó: "ahogo", "tos", "desmayo", "muerte", "cambio", "aliento", "reaparece". */
 function airePaso(a,s,e,dt,o){
   const ev=[];
   if(a.muerto>0){
-    a.muerto=Math.max(0,a.muerto-dt);
+    a.muerto=o.vuelve?0:Math.max(0,a.muerto-dt);
     if(!a.muerto)ev.push("reaparece");
     return ev;
   }
   if(aireTirado(a)){
     const k=a.desmayo>0?"desmayo":"caido";
-    a[k]=Math.max(0,a[k]-dt);
-    a.levantar=o.mantiene&&o.puedeLevantarse&&!a.aliento?a.levantar+dt:0;
+    a[k]=o.vuelve?0:Math.max(0,a[k]-dt);
+    a.levantar=!o.vuelve&&o.mantiene&&o.puedeLevantarse&&!a.aliento?a.levantar+dt:0;
     if(a.levantar>=CAIDA_.segundoAliento){a.desmayo=a.caido=a.levantar=0;a.aliento=true;ev.push("aliento");}
     else if(!a[k]){a.levantar=0;a.muerto=CAIDA_.reaparecer;ev.push("muerte");}
     return ev;

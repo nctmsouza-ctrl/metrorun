@@ -209,13 +209,13 @@ function ponerBolsa(){
 const aireEl=document.createElement("div"),caidoEl=document.createElement("div"),ahogoEl=document.createElement("div");
 aireEl.id="aire";aireEl.hidden=true;
 aireEl.innerHTML='<div class="via"><i></i>'+"<b></b>".repeat(5)+'<s></s><u></u></div><svg viewBox="0 0 60 60"><path d="M14 14L41 41H52"/><path d="M14 14L41 41H56"/></svg><div class="dato"><b>AIRE</b><em></em><span></span></div><small></small>';
-caidoEl.id="caido";caidoEl.hidden=true;caidoEl.innerHTML="<h2></h2><b></b><p></p>";
+caidoEl.id="caido";caidoEl.hidden=true;caidoEl.innerHTML="<h2></h2><b></b><p></p><small class=\"ya\"></small>";
 ahogoEl.id="ahogo";
 canvas.after(ahogoEl); // debajo del HUD: solo se nubla el mundo
 stage.append(aireEl,caidoEl);
 const aireEst=[...aireEl.querySelectorAll(".via b")];aireEst.forEach((b,i)=>b.style.left=(i+1)*20+"%");
 const [aireTx,aireBar,aireMarca,aireNota,aireTren,aireCar]=["span","i","u","small","s","em"].map(q=>aireEl.querySelector(q));
-const [caidoTit,caidoSeg,caidoTx]=["h2","b","p"].map(q=>caidoEl.querySelector(q));
+const [caidoTit,caidoSeg,caidoTx,caidoYa]=["h2","b","p",".ya"].map(q=>caidoEl.querySelector(q));
 function hudAire(total,costo,enBase){
   const a=ciclo.aire,ref=Math.max(ciclo.salida.ref,total),n=a.repuestos.filter(c=>c.seg>0).length,tirado=aireTirado(a),t=Math.ceil(total);
   aireEl.hidden=tirado;
@@ -233,6 +233,7 @@ function hudAire(total,costo,enBase){
   wS(ahogoEl,"display",tirado||a.ahogo>0?"block":"none"); // oculto no cuesta nada
   caidoEl.hidden=!tirado;
   perdidaCae(a.muerto>0);if(!tirado)return;
+  const ya=cicloSolo();caidoYa.hidden=!ya;if(ya){wT(caidoYa,"Mantén "+(gpId!=null?"A":teclaVe("Space"))+(a.muerto>0?" para volver ya":" para rendirte y volver a PM-01"));caidoYa.style.setProperty("--va",pct(CIC.vuelve/CAIDA_.volver*100));}
   wT(caidoTit,a.muerto>0?"MORISTE":a.desmayo>0?"DESMAYADO SIN AIRE":"CAÍDO EN COMBATE");
   wT(caidoSeg,Math.ceil(a.muerto||a.desmayo||a.caido));
   wT(caidoTx,a.muerto>0?red.duelo?"Ya viene la próxima ronda.":(ciclo.bolsa?"Con lo del bolsillo seguro, vuelves":"Vuelves")+" a PM-01 en":
@@ -257,8 +258,9 @@ function updCiclo(dt){
   while(R.length<q)R.push(nuevoCartucho()); // recién encontrado: viene lleno
   while(R.length>q)R.pop();
   if(enRed)cicloAvisa();else st.peso=(backpack.weight()+avanzadaKilos()+pzKilos())/backpack.maxWeight();
+  cicloVolver(dt);
   const e=aireEntorno(st.x,st.y,st.z,enBase);
-  if(!enRed||!aireTirado(ciclo.aire))for(const k of airePaso(ciclo.aire,st,e,dt,{mantiene:!!keys[CONFIG.aire.teclaCartucho]&&!cicloCerca()&&!introActiva(INT.p),puedeLevantarse:puedeLevantarse()})){
+  if(!enRed||!aireTirado(ciclo.aire))for(const k of airePaso(ciclo.aire,st,e,dt,{mantiene:!!keys[CONFIG.aire.teclaCartucho]&&!cicloCerca()&&!introActiva(INT.p),puedeLevantarse:puedeLevantarse(),vuelve:cicloVuelve()})){
     if(k==="ahogo")radio("SIN AIRE","¡Te quedaste sin aire!","#ff5060");
     else if(k==="tos"){emitNoise(st.x,st.z,AIRE_.ahogo.radioTos,"tos");_noiseBurst(0.16,620,"bandpass",1.1,0.09,260);st.shake=Math.max(st.shake,0.08);}
     else if(k==="desmayo"){if(enRed)CIC.pide=true;radio("DESMAYADO SIN AIRE","Desmayado sin aire. Te queda un minuto.","#ff5060");cicloGuardar();}
