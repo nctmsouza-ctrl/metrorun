@@ -1030,9 +1030,9 @@ _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de l
 _los puntos repetidos por las costuras de la foto cuentan como uno; la normal, por área_
 `orejasFinas:5` `linternaRedonda:32`
 
-## js/juego/pelo-jugables.js — 7 KB, 58 líneas
-_cola: false si esa figura no la lleva (trajes-figura.js)_
-`jugablePelos:15`
+## js/juego/pelo-jugables.js — 8 KB, 60 líneas
+_tipo con «desde»: pelo pintado sobre la piel (la médica); se siembra desde esa altura (cada vez más tupido en _
+`jugablePelos:16`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -1796,11 +1796,11 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 46 KB, 380 líneas
+## js/juego/golpes-vista.js — 47 KB, 394 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:114` `jefeHiere:118` `empapa:121` `dobla:124` `latigo:145` `frente:150` `acusa:160` `secuela:165` `miembro:174` `duele:179` `encoge:184` `tres:194` `desgarra:202` `pose:210` `cara:220` `rebota:229` `renguea:231` `jefeDobla:239` `cede:258` `repone:267` `cediendo:268` `empuja:274` `flaquea:279` `vence:281` `endereza:286` `remata:289` `corteDe:299` `vivo:300` `suelta:306` `arranca:321` `mocho:329` `trozoHuesos:330` `muere:336` `mochoCaido:343` `pedazos:350` `trozoPaso:358` `upd:366`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `puertas:55` `PELO:67` `mallaJefe:69` `hiere:73` `perdigona:79` `da:87` `mana:126` `jefeHiere:130` `empapa:133` `asusta:137` `dobla:138` `latigo:159` `frente:164` `acusa:174` `secuela:179` `miembro:188` `duele:193` `encoge:198` `tres:208` `desgarra:216` `pose:224` `cara:234` `rebota:243` `renguea:245` `jefeDobla:253` `cede:272` `repone:281` `cediendo:282` `empuja:288` `flaquea:293` `vence:295` `endereza:300` `remata:303` `corteDe:313` `vivo:314` `suelta:320` `arranca:335` `mocho:343` `trozoHuesos:344` `muere:350` `mochoCaido:357` `pedazos:364` `trozoPaso:372` `upd:380`
 
-## js/juego/golpes-motor.js — 11 KB, 105 líneas
+## js/juego/golpes-motor.js — 12 KB, 107 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
 `GOLMOT:6`
 
@@ -1917,7 +1917,7 @@ _la muñeca, desde el pecho; el hombro acompaña_
 ## js/juego/pesadillas-horapunta-gente.js — 27 KB, 309 líneas
 `HORA_GENTE:3`
 
-## js/juego/pesadillas-gente.js — 6 KB, 59 líneas
+## js/juego/pesadillas-gente.js — 6 KB, 61 líneas
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
 `GENTE:5` `genteTrae:10` `horaHombro:24` `genteUna:31` `genteSusto:42` `genteEnOla:47`
 
