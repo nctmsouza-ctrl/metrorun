@@ -14,7 +14,7 @@ function piezaMalla(id,manos){
 // instalada: sola, sobre su mesita o colgada del techo
 function pzPuesta(id,D){
   const g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:0x8f979b,metalness:0.55,roughness:0.5}),fierro=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);};
-  g.add(piezaMalla(id));
+  const o=piezaMalla(id);g.add(o);zvPon(g,o,{prop:D.prop,lista:true}); // el refrigerador queda andando
   if(D.mesa){fierro(0.72,0.03,0.52,0,-0.015,0);fierro(0.66,0.02,0.46,0,-D.mesa+0.2,0);for(const x of[-0.33,0.33])for(const z of[-0.23,0.23])fierro(0.03,D.mesa,0.03,x,-D.mesa/2,z);}
   if(D.cuelga)fierro(0.04,D.cuelga,0.04,-0.17,0.49+D.cuelga/2,0);
   return g;
@@ -33,7 +33,7 @@ function piezasInstalar(){ // una vez, después de zonasInstalar
   for(const id in PZA_.lista){
     const D=PZA_.lista[id],E={txt:"LEVANTAR "+D.la.toUpperCase()+" · "+D.kg+" KG",fn:()=>pzToma(id)},de=()=>pzPaso(p())?.pieza===id&&!!p().z;
     D.lugares.forEach((q,i)=>{
-      const v=zonaPunto({...q,prop:D.prop}),n=D.lugares.length>1?zonaPunto({...q,prop:PZA_.vacio}):null,u={x:q.x,y:q.y+0.3,z:q.z,r:PZA_.r,height:2.2,propia:true,mision:true};
+      const v=zonaPunto({...q,prop:D.prop,lista:true}),n=D.lugares.length>1?zonaPunto({...q,prop:PZA_.vacio}):null,u={x:q.x,y:q.y+0.3,z:q.z,r:PZA_.r,height:2.2,propia:true,mision:true};
       PZV.L.push({id,i,v,n});
       USE.push({...u,...E,si:()=>de()&&!st.pm&&p().z.e===0&&p().z.l===i});
       if(n)USE.push({...u,txt:"LEER EL PAPEL",si:()=>de()&&!st.pm&&en("mira",String(i)),fn:()=>zonaHace("mira",String(i))});
