@@ -54,6 +54,8 @@ async function pantallaSigue() {
     await p.evaluate(() => { console.error('THREE.WebGLProgram: Shader Error de prueba'); Promise.reject(new Error('promesa suelta')); setTimeout(() => { throw new Error('error suelto'); }, 0); });
     const malo = await fetch(`http://127.0.0.1:${PORT}/fallas`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{mal' }), ajeno = await fetch(`http://127.0.0.1:${PORT}/fallas`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://otra.example' }, body: '{"que":"ajeno"}' });
     prueba('puertaCerrada', malo.status === 400 && !(await malo.text()) && ajeno.status === 403 && !lee().includes('ajeno'), [malo.status, ajeno.status]);
+    await p.evaluate(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, NaN, 0, 0, 1, 0], 3)); const m = new THREE.Mesh(g); m.name = 'malaDePrueba'; scene.add(m); g.computeBoundingSphere(); scene.remove(m); });
+    await hasta('la forma inválida dice cuál es', () => /malos 1 de 9 desde 4 .*malaDePrueba/.test(lee())); prueba('formaInvalidaConNombre', true, lee().split('\n').find(l => /malaDePrueba/.test(l)).slice(25, 420));
     await hasta('lo demás también', () => ['Shader Error de prueba', 'promesa suelta', 'error suelto'].every(t => lee().includes(t)));
     prueba('laPantallaSigue', r.vistas > 4 && lee().split('escena rota').length <= 3, { ...r, dice: lee().split('\n').find(l => /escena rota/.test(l)).slice(25, 260) });
   } finally { await b.close(); srv.kill(); }
