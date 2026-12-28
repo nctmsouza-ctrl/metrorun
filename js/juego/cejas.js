@@ -68,6 +68,28 @@ function nacimientoPelos(g,id){
   }
   peloSuma(g,{pos,nor,uv,col,ski,ix});
 }
+/* patillas: en los cortes cortos la lámina termina de un tajo sobre la oreja. Pelos cortos en la piel, por delante de ella, que bajan, se angostan y se ralean. Medidas en la cara de base (cvCara) */
+function patillaPelos(g,id){
+  const u=g.userData.cabeza,K=g.userData.corte,B=CONFIG.caras.patilla;if(!u||!K||!B.de.includes(K.n)||CONFIG.caras.de[id].sexo!=="m"||CONFIG.caras.de[id].edad<15)return;
+  const D=CABEZA.d,P=g.attributes.position.array,C=g.attributes.cvCara.array,I=g.index.array,v=()=>new THREE.Vector3(),T=[],ar=[],[y1,y0]=B.alto;let S=0,hechas=0;
+  for(let t=0;t<I.length;t+=3){const L=[I[t],I[t+1],I[t+2]];if(L.some(i=>i<u.desde||i>=u.desde+D.nv||D.tipo[i-u.desde]||Math.abs(C[i*4])>0.0785))continue;
+    const q=L.map(i=>C.slice(i*4,i*4+3));if(q.every(c=>c[2]<B.oreja)||q.every(c=>c[2]>B.oreja+B.ancho[0]*1.3)||q.every(c=>c[1]<y0)||q.every(c=>c[1]>y1)||Math.abs(q[0][0])<0.05)continue;
+    const [a,b,c]=L.map(i=>v().fromArray(P,i*3)),e=b.clone().sub(a),f=c.clone().sub(a),n=e.clone().cross(f),dos=n.length();if(dos<1e-9)continue;T.push({a,e,f,q,n:n.divideScalar(dos)});ar.push(S+=dos/2);}
+  if(!T.length)return;
+  let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,33)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
+  const pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),h=cabezaDe(id,g).cabH.value,lleno=peloLleno(),PA=2;
+  for(let m=0;m<B.hebras*30&&hechas<B.hebras;m++){
+    const q=az()*S;let i=0,hi=ar.length-1;while(i<hi){const e=i+hi>>1;ar[e]<q?i=e+1:hi=e;}
+    const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const co=k=>t.q[0][k]*(1-e-f)+t.q[1][k]*e+t.q[2][k]*f,w=(y1-co(1))/(y1-y0),z=(co(2)-B.oreja)/(B.ancho[0]+(B.ancho[1]-B.ancho[0])*Math.pow(w,0.55));
+    if(w<0||w>1||z<0||z>1.25||az()>(1-_ctxS(0.45,1,w))*(1-_ctxS(0.75,1.25,z)))continue;
+    const p=t.a.clone().addScaledVector(t.e,e).addScaledVector(t.f,f),d=v().set(0,-1,B.atras+(az()-0.5)*0.5);d.addScaledVector(t.n,-d.dot(t.n)).normalize();
+    const l=t.n.clone().cross(d),lar=(B.largo[0]+az()*(B.largo[1]-B.largo[0]))*(1-0.4*w),an=B.ancho[2]*(0.7+0.6*az())/2,va=0.6+az()*0.6,i0=pos.length/3;
+    for(let j=0;j<=PA;j++){const k=j/PA,a2=an*(1-0.75*k*k);for(const z of [-1,1]){pos.push(p.x+l.x*a2*z,p.y+l.y*a2*z,p.z+l.z*a2*z);nor.push(t.n.x,t.n.y,t.n.z);uv.push(lleno[0],lleno[1]);col.push(h.x*va,h.y*va,h.z*va);ski.push(hu,0,0,0);}
+      if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}p.addScaledVector(d,lar/PA).addScaledVector(t.n,j?-0.0001:0.0007);}
+    hechas++;
+  }
+  peloSuma(g,{pos,nor,uv,col,ski,ix});
+}
 /* melenas con partidura: la lámina del corte termina sobre la frente en un filo quebrado. Hebras largas que nacen en la piel, casi a lo largo del filo, y se peinan hacia el lado por encima del pelo.
    Un mapa redondo alrededor de la cabeza (cada 12 milésimas de radián) dice a cuánto están la piel y el pelo en cada dirección, para que ninguna se hunda ni flote */
 function melenaBorde(g,id){
