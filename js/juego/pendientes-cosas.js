@@ -62,8 +62,8 @@ const PEND_COSA={
   },
   lista(g){ // la lista del curso, en su tabla con pinza
     pcCaja(g,0.235,0.006,0.325,0,0.003,0,pcMat(0x6b4a2c,0.8));
-    pcPlano(g,0.212,0.29,0,0.0068,0.008,pcCara(420,580,(c,w,h)=>{pcPapel(c,w,h,"#e2dcc8");pcLetra(c,"CURSO · 22 NIÑOS",26,46,30,"#3a3228",PC_IMP);const N=["Agustina","Benjamín","Catalina","Diego","Emilia","Franco","Gabriela","Hugo","Isidora","Joaquín","Lucas"];
-      for(let i=0;i<22;i++){const x=26+(i>10?200:0),y=88+(i%11)*42;pcLetra(c,(i+1)+" "+N[(i*4)%11],x,y,20,"#33302a");c.strokeStyle="#8a2f26";c.lineWidth=2.4;for(const k of [0,1]){c.beginPath();c.moveTo(x+146+k*14,y-8);c.lineTo(x+150+k*14,y-2);c.lineTo(x+158+k*14,y-16);c.stroke();}}pcLetra(c,"se retiró 12:00",208,566,20,"#22305a");}));
+    pcPlano(g,0.212,0.29,0,0.0068,0.008,pcCara(420,580,(c,w,h)=>{pcPapel(c,w,h,"#e2dcc8");pcLetra(c,"CURSO · 22 NIÑOS",26,46,30,"#3a3228",PC_IMP);const N=PU_CURSO;
+      for(let i=0;i<22;i++){const x=26+(i>10?200:0),y=88+(i%11)*42;pcLetra(c,(i+1)+" "+N[i],x,y,20,"#33302a");c.strokeStyle="#8a2f26";c.lineWidth=2.4;for(const k of [0,1]){c.beginPath();c.moveTo(x+146+k*14,y-8);c.lineTo(x+150+k*14,y-2);c.lineTo(x+158+k*14,y-16);c.stroke();}}pcLetra(c,"se retiró 12:00",208,566,20,"#22305a");}));
     pcCaja(g,0.11,0.016,0.028,0,0.012,-0.148,pcMat(0x9a9c98,0.35,0.8));
   },
   reloj(g){ // de pulsera, con la correa abierta
@@ -147,18 +147,6 @@ function pcRonda(g,n){
   pcPlano(g,0.17,0.13,0,1.4,0.1025,pcCara(340,260,(c,w,h)=>{c.fillStyle="#d8cfae";c.fillRect(0,0,w,h);c.textAlign="center";pcLetra(c,"RONDA",w/2,66,54,"#3a3228",PC_IMP);pcLetra(c,String(n),w/2,226,170,"#7a2c22",PC_IMP);c.fillStyle="rgba(100,60,25,.25)";for(let i=0;i<16;i++)c.fillRect((i*61)%w,(i*i*13)%h,16,4);}),0);
   pcTubo(g,0.018,0.012,0,1.285,0.103,pcMat(0x15181a,0.5),Math.PI/2);for(let i=0;i<6;i++)pcTubo(g,0.004,0.028,0.07,1.33-i*0.025,0.105,pcMat(0x9a9c98,0.35,0.8),0,0,i%2?0.6:-0.6,6);
   const luz=pcTubo(g,0.011,0.012,-0.065,1.285,0.104,new THREE.MeshStandardMaterial({color:0x30351f,emissive:0x7fae4e,emissiveIntensity:0}),Math.PI/2);return luz;
-}
-// espejo de camarín, con sus ampolletas. suyo: el que tiene la marca de la foto
-function pcEspejo(g,suyo,i){
-  const mar=pcMat(0x3b2d22,0.75);pcCaja(g,1.02,1.18,0.05,0,1.52,0.025,mar);
-  const vid=pcPlano(g,0.78,0.94,0,1.52,0.052,pcCara(390,470,(c,w,h)=>{const q=c.createLinearGradient(0,0,w,h);q.addColorStop(0,"#7f8c8d");q.addColorStop(0.45,"#4b5658");q.addColorStop(0.55,"#667375");q.addColorStop(1,"#333c3e");c.fillStyle=q;c.fillRect(0,0,w,h);
-    for(let k=0;k<70;k++){c.fillStyle=`rgba(24,22,18,${0.05+k%4*0.03})`;c.beginPath();c.arc(k%2?(k*53)%w:(k%4?4:w-4),(k*97)%h,3+(k*7)%16,0,6.3);c.fill();}
-    if(suyo){const x=112,y=136,W=168,H=116;c.fillStyle="rgba(196,206,204,.62)";c.fillRect(x,y,W,H);for(const [a,b,r] of [[x,y,-0.7],[x+W,y,0.7],[x,y+H,0.7],[x+W,y+H,-0.7]]){c.save();c.translate(a,b);c.rotate(r);c.fillStyle="#d8c793";c.fillRect(-25,-8,50,16);c.fillStyle="rgba(120,90,40,.3)";c.fillRect(-25,-8,8,16);c.restore();}}
-    else if(i%2){c.strokeStyle="rgba(220,228,228,.75)";c.lineWidth=1.6;for(let k=0;k<11;k++){c.beginPath();c.moveTo(250,300);c.lineTo(250+Math.cos(k*0.57)*(90+k*30),300+Math.sin(k*0.57)*(90+k*30));c.stroke();}}
-    else{c.fillStyle="rgba(122,44,50,.8)";c.font="54px 'Segoe Print','Bradley Hand',cursive";c.fillText("¡suerte!",92,400);}},{roughness:0.18,metalness:0.55}),0);
-  for(let k=0;k<5;k++)for(const s of [-1,1]){const x=s*0.45,y=1.12+k*0.2,ok=(k*3+i+(s>0))%4!==0;pcTubo(g,0.017,0.02,x,y,0.058,pcMat(0x9a7c45,0.4,0.8),Math.PI/2);pcPone(g,new THREE.SphereGeometry(0.03,14,10),ok?pcMat(0xd8d2c0,0.25):pcMat(0x4a463e,0.3),x,y,0.088);}
-  pcCaja(g,1.02,0.03,0.24,0,0.9,0.12,mar);const c=["#8a5a5a","#5f7a78","#8a7a4a"];for(let k=0;k<3;k++)pcTubo(g,0.018+k*0.004,0.07+k*0.015,-0.36+k*0.06+(i%2)*0.55,0.95,0.1+k%2*0.05,pcMat(new THREE.Color(c[(k+i)%3]).getHex(),0.4),0,0,0,14);
-  return vid;
 }
 // la foto ya puesta en su espejo, sobre la marca
 function pcFotoEspejo(g){pcPlano(g,0.336,0.232,0.002,1.602,0.0555,pcFoto(),0);for(const [x,y,r] of [[-0.166,1.716,-0.7],[0.17,1.716,0.7],[-0.166,1.488,0.7],[0.17,1.488,-0.7]])pcPlano(g,0.1,0.032,x,y,0.058,pcMat(0xd8c793,0.9),0,0,-r);}

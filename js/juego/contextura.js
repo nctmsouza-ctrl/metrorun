@@ -39,6 +39,7 @@ function contexturaPone(g,P,M,C,tipos={}){
     const nz=N.getZ(i),a=(N.getX(i)+gx*nz)/(ex/T),b=N.getY(i)+gy*nz,c=nz/(ez/T),m=Math.hypot(a,b,c)||1;q[i*3]=a/m;q[i*3+1]=b/m;q[i*3+2]=c/m;
   }
   if(C.fino){const c=g.attributes.color,S=CONFIG.contexturaSisa.pulso;for(let i=0;i<n;i++){let a=0;for(let k=0;k<4;k++)if(tipo[si.getComponent(i,k)]===1)a+=sw.getComponent(i,k);const k=1-S*(1-_ctxS(0.7,0.92,P[i*3+1]));if(a>0.5&&c)c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k);}} // brazo desnudo: se va oscureciendo hasta el tono de la mano, sin corte en la muñeca
+  if(C.nuca)contexturaCuello(g,o,P,C.nuca);
   if(C.cae)contexturaSisa(g,o,AX+C.hom);
   if(C.cab!==1)for(const k of ["cvPar","cvBoca"]){const a=g.attributes[k];if(a)for(let i=0;i<a.array.length;i++)a.array[i]*=C.cab;} // el párpado y la mandíbula se mueven a la medida de la cabeza: sin esto los niños no cerraban los ojos
   g.setAttribute("position",new THREE.BufferAttribute(o,3));g.setAttribute("normal",new THREE.BufferAttribute(q,3));
@@ -53,5 +54,13 @@ function contexturaSisa(g,o,j){
     if(i>=c){if(y<1.29&&ax>S.piel)o[e]=s*(S.piel+(ax-S.piel)*0.3);continue;}
     if(q[3]<300||q[0]<0.08||q[1]>0.85||q[2]<1.1||q[2]>1.28)continue; // solo mangas: piezas largas que nacen en el hombro
     const k=_ctxS(j-S.de,j-S.a,ax)*_ctxS(1.04,1.16,y);o[e]-=s*S.entra*k;o[e+1]-=S.baja*k;o[e+2]*=1-S.junta*k;
+  }
+}
+// el cuello de un niño: la cabeza va agrandada y arrastraba la nuca, que salía más ancha que la quijada. o: puntos ya con su contextura · P: los de antes · r: medio ancho
+function contexturaCuello(g,o,P,r){
+  const c=g.userData.cabeza?.desde;if(c==null)return;const {eje,hondo,deja}=CONFIG.contexturaSisa.cuello;
+  for(let i=c,n=o.length/3;i<n;i++){
+    const e=i*3,y=P[e+1],w=_ctxS(1.225,1.265,y)*(1-_ctxS(1.362,1.392,y));if(w<=0)continue;
+    const x=o[e],z=o[e+2]-eje,q=Math.hypot(x/r,z/(r*hondo));if(q<=1)continue;const k=lerp(1,(1+(q-1)*deja)/q,w);o[e]=x*k;o[e+2]=eje+z*k;
   }
 }
