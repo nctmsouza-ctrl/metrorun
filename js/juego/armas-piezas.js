@@ -105,8 +105,8 @@ function manoCerrojo(g){
   _mE.set(x*Math.cos(an)-y*Math.sin(an),0.052+x*Math.sin(an)+y*Math.cos(an),0.042+PZ.CERROJO*c.atras);
   const R=K.mano&&K.mano.R,sh=K.armR.sh;
   if(!R){sh.position.add(_mE.add(_mD.set(0.017,0.005,0.02)).multiplyScalar(w).applyQuaternion(g.quaternion));return;}
-  // el pulgar y el índice la pellizcan: se mide dónde quedan sus yemas y se lleva ese punto a la bolita
-  MANOS.pide(K,1,"bala",w);g.updateWorldMatrix(true,false);sh.updateWorldMatrix(true,true);
+  // el pulgar y el índice la pellizcan: se mide dónde quedan sus yemas y se lleva ese punto a la bolita. Los dedos se cierran mientras la mano va, no al llegar: el cerrojo ya iba atrás con la mano abierta
+  MANOS.pide(K,1,"bala",Math.min(1,w*5));g.updateWorldMatrix(true,false);sh.updateWorldMatrix(true,true);
   _mD.set(0,0,0);for(const f of [0,1])_mD.add(_mP.setFromMatrixPosition(R.b[f*3+2].matrixWorld)).add(_mP.sub(_mQ.setFromMatrixPosition(R.b[f*3+1].matrixWorld)).multiplyScalar(0.8));
   _mD.multiplyScalar(0.5);_mE.applyMatrix4(g.matrixWorld);sh.parent.worldToLocal(_mE);sh.parent.worldToLocal(_mD);sh.position.addScaledVector(_mE.sub(_mD),w);
 }
