@@ -34,7 +34,7 @@ function lataMalla(color,cerrada){
   pon(new THREE.CylinderGeometry(0.0421,0.0421,0.026,28,1,true),new THREE.MeshStandardMaterial({color:0xe6dcc0,roughness:0.7}),0.06);
   if(cerrada){pon(new THREE.CircleGeometry(0.0405,28),zinc,0.108).rotation.x=-Math.PI/2;return g;}
   pon(new THREE.CircleGeometry(0.04,28),new THREE.MeshStandardMaterial({color:0xb9702c,roughness:0.25}),0.095).rotation.x=-Math.PI/2;
-  const t=pon(new THREE.CylinderGeometry(0.039,0.039,0.0015,28),zinc,0.146,-0.048);t.rotation.z=1.25; // la tapa, doblada hacia atrás
+  const t=pon(new THREE.CylinderGeometry(0.039,0.039,0.0015,28),new THREE.MeshStandardMaterial({color:0x767d80,metalness:0.4,roughness:0.55}),0.132,-0.066);t.rotation.z=0.75; // la tapa, doblada hacia atrás
   return g;
 }
 function updLatas(){
