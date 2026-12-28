@@ -248,7 +248,7 @@ Cada salida deja algo y da una razón para la siguiente. Números y textos en `j
   - Luis marca tres puntos y vuelve al segundo · Iván: el teléfono suena, quieto se corta · Rosa cuenta de espaldas y se da vuelta · Elena: entrar agachado al velorio · Jorge: un cajón a dos manos · Marta: tres golpes ensucian el vestido · Camilo: tres espejos y una marca · Raúl: hallar la puerta por los golpes · Gladys: juntar cuatro fajos · Patricio: armar la cuna manteniendo E · Adela: la cinta las calma si nadie dispara · Teresa: contra el reloj, con premio si se llega.
   - Quien entiende la historia puede cerrarla casi sin pelear. El panel de la derecha dice siempre qué hacer ahora. Regalo al alijo en cada una y otro mayor cada tres. Es de la sala (`alijo.pend`) y los nombres quedan con tiza en la pizarra. Atajos que no guardan: `?solo&mision=pendiente-luis` (o el nombre que sea, sin tilde).
 
-Pruebas: `node tests/pendientes.js`, `node tests/salida.js`, `node tests/red-pendientes.js`, `node tests/red-modos.js`; los lugares, `node tests/zonas.js`.
+Pruebas: `node tests/pendientes.js`, `node tests/salida.js`, `node tests/red-pendientes.js`, `node tests/red-modos.js`; los lugares, `node tests/zonas.js` (avisa si lo que se recoge o se deja quedó fuera del local que nombra la orden; al aire libre solo Luis y Teresa).
 
 ## Campaña
 - **5 misiones largas**, modo libre nocturno y una meta larga (nivel 80, trajes, refugio).

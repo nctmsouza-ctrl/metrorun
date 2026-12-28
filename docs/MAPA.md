@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 191 KB, 1663 líneas
+## js/config.js — 192 KB, 1665 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -895,9 +895,9 @@ _lanzables: se toman del cuerpo y asoman del puño_
 _giro de la mano derecha respecto del cañón, en las armas con gatillo_
 `AGARRE:11` `TOMAS:26` `PORTE:32` `torsoDe:62` `_dentro:83` `_saca:91` `_brazoIK:103` `_cruza:152` `_brazoPone:155` `_hombro:157` `agarreManos:169` `_recargaMano:226` `_apoyoIzq:234` `_porte:242` `poseArmaIK:243` `_brazosRetazos:301` `_brazosGeo:307` `_brazosAngosta:321` `_fpMarco:335` `_hombroIzqFP:349` `agarreFP:355` `agarreMide:406` `dedosPrepara:430` `_dedos:454`
 
-## js/juego/personajes-deltoides.js — 3 KB, 41 líneas
+## js/juego/personajes-deltoides.js — 4 KB, 46 líneas
 _el hueso de ayuda de un brazo (K.armL o K.armR)_
-`DEL_:8` `deltoides:11` `deltoidesViste:23` `deltoidesPone:25`
+`DEL_:8` `deltoides:11` `deltoidesViste:26` `deltoidesPone:29`
 
 ## js/juego/manos-tabla.js — 15 KB, 225 líneas
 `MANOS_TABLA:5`
@@ -1870,9 +1870,9 @@ _lo que pasó; true si era de aquí (la llama zonaSuceso)_
 _el uso de los años, el mismo para todo lo que se modela aquí: mugre en los cantos y abajo, manchas, chorreados_
 `pcUso:9` `pcCara:21` `pcUsoCaja:27` `pcPapel:36` `PC_IMP:42` `PEND_COSA:49` `pcFajo:138` `pcMesita:143` `pcRonda:145` `pcFotoEspejo:152` `pcCuna:154`
 
-## js/juego/pendientes-lugares.js — 36 KB, 205 líneas
+## js/juego/pendientes-lugares.js — 38 KB, 212 líneas
 _plato de loza visto desde arriba: el filo azul gastado, dos saltaduras y el polvo de meses en el fondo_
-`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `plAlmohada:72` `PL_MURO:84` `PEND_LUGAR:85` `pendLugarDe:201`
+`plSombra:15` `plMarco:17` `plRetrato:23` `plVela:50` `plRamo:58` `plEscritorio:67` `plAlmohada:72` `PL_MURO:84` `PEND_LUGAR:85` `pendLugarDe:208`
 
 ## js/juego/pendientes-oficios.js — 22 KB, 122 líneas
 _un palo entre dos puntos_
@@ -1898,9 +1898,9 @@ _un mueble de los del juego, o los hechos aquí_
 _lo que dice el panel: [parte de la barra (0 a 1), qué se mide, cómo va, qué hacer, ¿a la vista?]_
 `PMV:5` `PM_DICE:11` `PM_AVISO:25` `pmSuceso:35` `pmSuena:42` `updPendModo:52`
 
-## js/juego/encargos-cosas.js — 19 KB, 125 líneas
+## js/juego/encargos-cosas.js — 23 KB, 148 líneas
 _sombra de contacto: sin ella las cosas puestas parecen flotar sobre el piso_
-`ecSombra:10` `ecVacia:15` `ecCajita:23` `ecReguero:30` `ecCaja:36` `ecArchivador:43` `ecBidon:55` `ecSangre:86` `ecTablero:95`
+`ecSombra:10` `ecVacia:15` `ecCajita:23` `ecReguero:30` `ecCaja:36` `ecArchivador:53` `ecBidon:78` `ecSangre:109` `ecTablero:118`
 
 ## js/juego/encargos-lugares.js — 8 KB, 79 líneas
 _frazada tirada: w por l, con pliegues que corren hacia un lado y orillas que no son rectas. alto(u, v): cuánto_
