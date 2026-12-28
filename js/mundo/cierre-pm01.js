@@ -57,8 +57,9 @@ function cierreSacos(x,z,y,yaw,n,alto){ // un parapeto: dos corridas del mismo m
   CIERRE.sacos.push([x,z,y,yaw,k,alto*0.18/2]);
 }
 function cierreInstalar(){ // los sacos, cuando los modelos ya se pueden abrir (al crear las escenas)
-  if(!hasModel("prop_sacos"))return;const [g,limpio]=muebleGLB("prop_sacos"),m=limpio.clone();m.color.setHex(0xb0a284); // afuera juntan tierra
-  for(const [x,z,y,yaw,k,h] of CIERRE.sacos)for(const v of [0,1]){const o=new THREE.Mesh(g,m),q=yaw+(v?-0.06:Math.PI+0.03);o.scale.set(k*(1-v*0.08),h/0.6,k);o.rotation.y=q;o.position.set(x-Math.sin(q)*0.196*k,y+v*h*0.96,z-Math.cos(q)*0.196*k);o.castShadow=o.receiveShadow=true;scene.add(o);}
+  if(!hasModel("prop_sacos"))return;const [g,limpio]=muebleGLB("prop_sacos"),m=limpio.clone(),G=new THREE.Group();m.color.setHex(0xb0a284);G.name="sacos"; // afuera juntan tierra
+  for(const [x,z,y,yaw,k,h] of CIERRE.sacos)for(const v of [0,1]){const o=new THREE.Mesh(g,m),q=yaw+(v?-0.06:Math.PI+0.03);o.scale.set(k*(1-v*0.08),h/0.6,k);o.rotation.y=q;o.position.set(x-Math.sin(q)*0.196*k,y+v*h*0.96,z-Math.cos(q)*0.196*k);o.castShadow=o.receiveShadow=true;G.add(o);}
+  juntarGrupo(G,[],true);scene.add(G);
 }
 // la compuerta: dos hojas de plancha soldada en la boca del foso, que mira al oriente
 function cierreCompuerta(R){

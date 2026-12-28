@@ -1574,6 +1574,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     lodPantalla: [0.13, 0.05],
     entradaMs: 8000, // tope del fundido negro al entrar antes de que la calle esté preparada (puertaEntrada)
     entradaPaso: 40, // ms por cuadro para estrenar piezas detrás de ese fundido: ahí nada se mueve
+    turnoMs: [5, 30], // ms por cuadro para armar gente por pedazos (turno_, js/core/preparar.js): jugando y en negro
     estrenoMs: 8, // ms por cuadro para estrenar piezas en la tarjeta mientras el menú o el negro tapan la calle (js/core/puerta.js)
     programas: { enFila: 6, topeMs: 3000, genteMs: 60000 }, // cuántos arma la tarjeta a la vez al preparar una escena entera, y cuánto se espera a que esté entera la gente (js/core/preparar.js)
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
@@ -1608,6 +1609,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     arboles: { detalle: [26, 85], trasluz: 0.9 }, // m hasta donde un árbol va con todo el detalle y con la mitad · cuánta luz deja pasar la hoja a contraluz (arboles.js, follaje.js)
     pasto: { cada: 0.2, lejos: 30, cuadro: 12, claro: 1.15 }, // m² por mata (0: sin pasto con altura) · m hasta donde se ve · m del cuadro en que se planta · claridad (pasto.js)
     fondo:{boca:0.45,queda:0.55,cae:1.1,largo:6.5,cielo:0.25,merca:0.8}, // locales vistos desde la vereda (interior-fondo.js): boca, cuánta luz de más le entra al borde de la calle; merca, montones de mercadería botada por metro de frente; cuánta luz queda al fondo, qué tan pronto cae, en cuántos metros, y cuánto más oscuro es el cielo
+    vidrioRoto: false, // grietas finas y rectas en las ventanas rotas (vidrio-roto.js). Apagado hasta pasar la cinemática en el PC con ?vidrio
     radier: false, // veredas de hormigón gastadas (veredas-radier.js). Apagado hasta pasar la cinemática en el PC con ?radier
     veredasRotas:{arboles:0.8,alto:0.07,cada:42,taza:1.12}, // pastelones levantados (veredas-rotas.js): parte de los árboles que los empujan con sus raíces, m que suben junto al tronco, m² de vereda por cada grupo que cedió, y medio lado de la taza del árbol, que queda despejada
     pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza
@@ -1665,6 +1667,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       sol: 0.8,               // de día, cuánto del sol que entra por la ventana queda cuando se está adentro
       ms: 1.2, msInicio: 5    // ms por cuadro para leer el lugar: jugando y al aparecer
     },
+    // imágenes de criaturas que dejan la tarjeta (js/core/duerme.js) · seg: sin verse ninguna · lado: el de la copia chica que queda · desde: las de menos de ese lado no se tocan
+    duerme: { seg: 90, pausa: 1.5, lado: 256, desde: 1024 },
     calidades: { // muestras: suavizado de bordes por hardware · ao: sombra de contacto · aire: aire con volumen (2 fino, 1 liviano, 0 nada) · rebote: luz que rebota
       alto:  { sombras: true,  mapaSombras: 2048, sombraLejos: 4096, muestras: 4, suavizado: true,  bloom: true,  lluvia: 700, ao: 2, aire: 2, reflejo: 1, rebote: 1 },
       medio: { sombras: true,  mapaSombras: 1024, sombraLejos: 2048, muestras: 2, suavizado: true,  bloom: true,  lluvia: 520, ao: 1, aire: 1, reflejo: 1, rebote: 1 },

@@ -104,18 +104,18 @@ function cabezaPanuelo(g,id){
     const ey=y0+0.158;for(const i of V){const y=P[i*3+1]-ey,z=P[i*3+2];if(z<0.02||y>-0.084)continue;const t=clamp((y+ey-a[1])/(ey-0.095-a[1]),0,1);P[i*3+1]+=0.034*t*t*_ctxS(1.0,0.55,Math.abs(Math.atan2(P[i*3],z)));}
   }
 }
-function cabezaPone(g,id){
+function* cabezaPone(g,id){ // por tramos, como gorroFino (cortes.js)
   if(!CABEZA.d||!CONFIG.caras.de[id]||!CARAS_TABLA[id])return;
   const D=CABEZA.d,N0=D[CONFIG.caras.de[id].sexo],P=cabezaForma(id),A=g.attributes,n0=A.position.count,viejo=CARAS_TABLA[id][0],H=g.userData.huesos,pos=A.position.array,F=CONFIG.ojos.forma,baja=CARA_EJE.y-F.alto[esGente(id)?"gente":esSobreviviente(id)?"sobreviviente":"pm"];
   /* lo que lleva puesto se corre lo mismo que la piel más cercana. La nariz no cuenta: tiraría de la máscara */
   const con=[];for(let i=0,k=0;i<D.nv;i++){if(D.tipo[i])continue;const j=D.vp[i]*3;if(Math.abs(N0[j])<0.022&&N0[j+2]>1.43&&N0[j+2]<1.472&&N0[j+1]>0.06)continue;if(k++%6)continue;con.push(N0[j],N0[j+2]-baja,-N0[j+1],P[j]-N0[j],P[j+2]-N0[j+2],-(P[j+1]-N0[j+1]));}
-  const si=A.skinIndex.array,cab=H.map(h=>h==="head"||h==="hair"),cu=H.map(h=>h==="neck"),nt=con.length,ya=new Map();
+  yield;const si=A.skinIndex.array,cab=H.map(h=>h==="head"||h==="hair"),cu=H.map(h=>h==="neck"),nt=con.length,ya=new Map();
   const corre=(x,y,z)=>{let a=0,b=0,c=0,t=0;for(let q=0;q<nt;q+=6){const u=x-con[q],v=y-con[q+1],w=z-con[q+2],r=u*u+v*v+w*w+0.00009,p=1/(r*r);a+=con[q+3]*p;b+=con[q+4]*p;c+=con[q+5]*p;t+=p;}return [a/t,b/t,c/t];};
   let tope=9;
   for(let i=0;i<n0;i++){const h=si[i*4];if(!cab[h]&&!cu[h])continue;const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],k=(x*4000|0)+","+(y*4000|0)+","+(z*4000|0);let q=ya.get(k);if(!q)ya.set(k,q=corre(x,y,z));
     const f=cab[h]?1:0.5;pos[i*3]+=q[0]*f;pos[i*3+1]+=q[1]*f;pos[i*3+2]+=q[2]*f;if(i>=viejo&&Math.abs(x)<0.014&&Math.abs(y+baja-1.449)<0.016&&z<-0.08)tope=Math.min(tope,-pos[i*3+2]);}
   if(tope<9){let m=0;for(let j=0;j<P.length;j+=3)if(Math.abs(P[j])<0.03&&Math.abs(P[j+2]-1.449)<0.02)m=Math.max(m,P[j+1]);const b=0.08,f=Math.min(1,(tope-0.003-b)/(m-b));if(f<1)for(let j=0;j<P.length;j+=3)if(P[j+1]>b&&P[j+2]>1.42&&P[j+2]<1.485&&Math.abs(P[j])<0.03)P[j+1]=b+(P[j+1]-b)*Math.max(0.15,f);}
-  /* puntos nuevos: la cabeza y los dos globos */
+  yield; /* puntos nuevos: la cabeza y los dos globos */
   const [gu,gv]=CABEZA.globo,ng=(gu+1)*gv+1,n1=D.nv+ng*2,tot=n0+n1,no=new Float32Array(P.length),v=(j,k)=>P[j*3+k];
   for(let t=0;t<D.I.length;t+=3){const a=D.vp[D.I[t]],b=D.vp[D.I[t+1]],c=D.vp[D.I[t+2]],ux=v(b,0)-v(a,0),uy=v(b,1)-v(a,1),uz=v(b,2)-v(a,2),wx=v(c,0)-v(a,0),wy=v(c,1)-v(a,1),wz=v(c,2)-v(a,2),X=uy*wz-uz*wy,Y=uz*wx-ux*wz,Z=ux*wy-uy*wx;for(const j of [a,b,c]){no[j*3]+=X;no[j*3+1]+=Y;no[j*3+2]+=Z;}}
   const q={position:new Float32Array(tot*3),normal:new Float32Array(tot*3)},ref=cabezaRef(g,viejo,baja);
@@ -126,7 +126,7 @@ function cabezaPone(g,id){
     const y=h-baja+0.25*Math.max(0,d),a=tipo===3||tipo===10?_ctxS(1.32,1.358,y):1,b=(1-a)*_ctxS(1.262,1.285,y),w=[Math.round(a*255),Math.round(b*255)];S.set([...IX,0],i*4);W.set([w[0],w[1],255-w[0]-w[1],0],i*4);};
   for(let i=0;i<D.nv;i++){const j=D.vp[i],o=n0+i;const t=D.tipo[i];pon(o,v(j,0)*(t===5?0.95:1),v(j,2)-(CABEZA_BAJA[t]||0),v(j,1)+(t===3?0.0035:t===4?0.001:0),no[j*3],no[j*3+2],no[j*3+1]+(t===5?0.9*Math.hypot(no[j*3],no[j*3+1],no[j*3+2]):0),CABEZA_TIPO[D.tipo[i]],N0[j*3],N0[j*3+2],N0[j*3+1]+(t===5?0.028:0));
     foto[o*3]=(D.uv[i*2]/65535-fu)/fw;foto[o*3+1]=1-(D.uv[i*2+1]/65535-fv)/fh;if(D.tipo[i]===2||D.tipo[i]===7){foto[o*3]=D.uv[i*2]/65535;foto[o*3+1]=D.uv[i*2+1]/65535*(D.tipo[i]===7?1.7:1);}par.set([ci[j*3],ci[j*3+2],-ci[j*3+1]],o*3);{const lb=CONFIG.caras.de[id].sexo==="f"?1.412:1.418,pp=CABEZA_TIPO[t]===10||CABEZA_TIPO[t]===3?1-0.75*(1-_ctxS(0.03,0.062,N0[j*3+1]))*(1-_ctxS(1.372,1.392,N0[j*3+2])):1,k=pp-0.78*pp*Math.min(1,Math.abs(N0[j*3])/0.0245)**2.6*Math.exp(-(((N0[j*3+2]-lb)/0.0075)**2))*(t===3||t===4?0:1);boca.set([ab[j*3]*k,ab[j*3+2]*k,-ab[j*3+1]*k],o*3);}if(t===5){const w=_ctxS(0,0.045,v(j,1));boca.set([0,-0.0225*w,0.010*w],o*3);}} // la lengua baja con la mandíbula; la piel de bajo el mentón se queda en la garganta (pp), si no hace un pliegue café
-  const I=[];let o=n0+D.nv;
+  yield;const I=[];let o=n0+D.nv;
   for(let e=0;e<2;e++){const lo=[9,9,9],hi=[-9,-9,-9];for(const j of D.ojos[e])for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],v(j,k));hi[k]=Math.max(hi[k],v(j,k));}
     const c=[0,1,2].map(k=>(lo[k]+hi[k])/2),r=[0,1,2].map(k=>(hi[k]-lo[k])/2*CONFIG.caras.globo),t=e?8:9; // e 0: el de la derecha de la persona
     const p=(a,b)=>{const x=Math.sin(a)*Math.cos(b),h=Math.sin(a)*Math.sin(b),d=Math.cos(a);pon(o++,c[0]+x*r[0],c[2]+h*r[2],c[1]+d*r[1],x/r[0],h/r[2],d/r[1],t,x,h,d);},o0=o;

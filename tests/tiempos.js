@@ -61,9 +61,15 @@ const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSy
         ['sin sombras que se mueven', 'window.__c=[];scene.traverse(o=>{if(o.castShadow&&!o.isLight&&!SOMBRAS.fijas.includes(o)){__c.push(o);o.castShadow=false;}})', 'for(const o of __c)o.castShadow=true'],
         ['sin transparentes', 'window.__c=[];(escenas.renderScene||scene).traverse(o=>{if(o.visible&&o.material&&[].concat(o.material)[0].transparent){__c.push(o);o.layers.disableAll();}})', 'for(const o of __c)o.layers.set(0)'],
         ['todo de un color', '(escenas.renderScene||scene).overrideMaterial=window.__o=window.__o||new THREE.MeshBasicMaterial()', '(escenas.renderScene||scene).overrideMaterial=null'],
+        // sin pintar casi nada: lo que queda es mandar órdenes y mover vértices
+        ['solo 8 puntos', 'rtS.scissorTest=true;rtS.scissor.set(0,0,8,8)', 'rtS.scissorTest=false;rtS.scissor.set(0,0,RW,RH)'],
+        // con la cámara quieta, las luces no cambian: lo que baja es lo que cuesta mandarlas otra vez a cada programa
+        ['luces mandadas una vez', 'window.__u=[];(escenas.renderScene||scene).traverse(o=>{for(const m of [].concat(o.material||[])){const q=renderer.properties.get(m);if(q.uniformsList&&!q.__l){q.__l=q.uniformsList;q.uniformsList=q.uniformsList.filter(u=>!/^(pointLights|spotLights|directionalLights|hemisphereLights)$/.test(u.id));__u.push(q);}}})', 'for(const q of __u){q.uniformsList=q.__l;delete q.__l;}'],
+        ['sin mirar la puerta', 'window.__p=puertaCierra;puertaCierra=()=>false', 'puertaCierra=__p'],
+        ['otra vez normal', '0', '0'],
         ['sin marca de profundidad', 'for(const q of PROF.L)q.layers.disableAll()', 'for(const q of PROF.L)q.layers.set(0)'],
         ['otra vez normal', '0', '0']]) {
-        await p.evaluate(pon); const r = await mide(); await p.evaluate(saca); console.log('  ' + nom.padEnd(28) + 'escena ' + r.escena + '  sombra ' + r.sombra + '  TARJETA ' + r.TARJETA + '  fps ' + r.fps + '  peor1 ' + r.peor1); }
+        await p.evaluate(pon); const r = await mide(); await p.evaluate(saca); console.log('  ' + nom.padEnd(28) + 'escena ' + r.escena + '  sombra ' + r.sombra + '  TARJETA ' + r.TARJETA + '  procesador ' + r.PROCESADOR + '  dibujar ' + r.deEsoDibujar + '  fps ' + r.fps + '  peor1 ' + r.peor1); }
       if (va('tirones')) console.log('  tirones ' + JSON.stringify(await p.evaluate(() => new Promise(fin => {
         const F = [], a = performance.now(), i = renderer.info, foto = () => ({ js: window.__js, po: __m.post, so: SOMBRAS.clave, le: LEJOS.clave, me: performance.memory ? performance.memory.usedJSHeapSize : 0, pr: i.programs.length, tx: i.memory.textures, ge: i.memory.geometries, aq: AQQ.length + (AQCUR ? 1 : 0), en: enemies.length });
         let u = a, x = foto(); const f = t => { const y = foto(), d = performance.now() - u; u += d;

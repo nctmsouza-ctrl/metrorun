@@ -76,7 +76,7 @@ function pzMateriales(){
         x.globalCompositeOperation="source-over";
       }x.restore();}
     const t=new THREE.CanvasTexture(c);t.anisotropy=ANISO;
-    MATB.PZ_VID=new THREE.MeshStandardMaterial({vertexColors:true,map:t,transparent:true,alphaTest:0.08,side:THREE.DoubleSide,roughness:0.2,metalness:0.1,envMapIntensity:1.5});}
+    MATB.PZ_VID=new THREE.MeshStandardMaterial({forceSinglePass:true,vertexColors:true,map:t,transparent:true,alphaTest:0.08,side:THREE.DoubleSide,roughness:0.2,metalness:0.1,envMapIntensity:1.5});}
   radMaterial();vrPlaza();follajeBajo(); // veredas de hormigón (veredas-radier.js) · suelo gastado y con agua (veredas-acabado.js) · maleza y enredaderas (follaje.js)
   // calcomanías: grieta · mugre · verdín que chorrea · hojarasca
   {const S=1024,c=mkCanvas(S,S),x=c.getContext("2d"),H=512;
