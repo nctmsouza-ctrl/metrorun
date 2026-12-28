@@ -10,7 +10,7 @@ Juego web en **Three.js r187** (`vendor/three.min.js`, un solo archivo clásico 
 - `npm i` y `npx playwright install chromium`, una vez.
 - `npm start` → http://127.0.0.1:3000 (el de Matías: `PORT=3001`).
 - `npm run test:rapido` en cada cambio; `node tests/regresion.js <nombre>` para una prueba de navegador; `npm run red` para la red; `npm test` solo en versiones grandes.
-- `node tests/dibujos.js [plaza|calle|templo|pm01]` cuenta llamadas, triángulos y memoria, y compara la imagen con la sombra completa; no mide tiempo. Plaza al 2026-12-20: 658 llamadas (antes 1.473).
+- `node tests/dibujos.js [plaza|calle|templo|pm01]` cuenta llamadas, triángulos y memoria, y compara la imagen con la sombra completa; no mide tiempo. Falla si un lugar pasa su `TOPE`: es el presupuesto para los 100 fps. Si una pieza nueva se pasa, se junta con `juntarGrupo`, no se sube el tope.
 - `node tests/tiempos.js [plaza|porton|calle|chacabuco|templo|noche|pm01] [--pruebas] [--prof] [--perfil]`: milisegundos de cada parte del cuadro a 2K, en la tarjeta y en el procesador. Solo sirve en el PC y con nadie jugando.
 - `node tests/estreno.js`: imita una tarjeta que tarda 3 s en armar cada programa y falla si el juego se detiene a esperar alguno. Quien entra antes de que la calle esté preparada espera en negro con «Preparando la ciudad…» y sin que nadie lo golpee (`puertaEntrada`, `puerta.js`; en red, `RED_BOT.tapado`).
 - `node tests/tirones.js [--sincine] [--menu]`: abre una partida nueva y anota cada cuadro lento del menú, la cinemática y la huida, con su causa. Los milisegundos, solo en el PC; `node tests/preparar.js` cuida que los arreglos no se echen atrás.
