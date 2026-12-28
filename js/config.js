@@ -55,6 +55,8 @@ const CONFIG = {
 
   deltoides: { // el hombro de la manga (personajes-deltoides.js). Solo dibujo
     gira: { atleta: 0.6 }, // por vocación: cuánto de lo que gira el brazo acompaña el hombro. La que no está queda con la manga de siempre (en las anchas la inflaba)
+    tuerce: 0.15,        // cuánto lo acompaña cuando el brazo gira sobre sí mismo (al cruzarlo por delante)
+    pieza: -0.15,        // m respecto de la articulación: una pieza suelta que no baja de aquí (una lámina de la hombrera) gira entera, sin torcerse
     alto: [-0.12, 0.02],  // m respecto de la articulación: desde dónde empieza a ser hombro y desde dónde lo es entero
     tope: [2.3, 3]       // rad del brazo: entre estos, el hombro pasa a girar con él
   },
