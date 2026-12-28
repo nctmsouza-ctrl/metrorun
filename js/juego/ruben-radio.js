@@ -237,7 +237,7 @@ function rubenJefes(){
 }
 function rubenPaso(dt){ // en cada cuadro en la superficie, desde updAvanzadas
   const R=RUBEN_RADIO;rubenJefes();rubenAtento(dt);
-  if(R.inicio>0&&(R.inicio-=dt)<=0)rubenSalida(); // la partida empieza en la calle: ahí da la primera misión
+  if(R.inicio>0&&!PUERTA.entra&&(R.inicio-=dt)<=0)rubenSalida(); // la partida empieza en la calle: ahí da la primera misión. Hablaba detrás del negro de la entrada
   if(R.dichas.has("entra_torre")&&R.dichas.has("piso6")||!rubenCampana()||rubenTorreGanada())return;
   const k=rubenPiso(st);
   if(k===null)return;

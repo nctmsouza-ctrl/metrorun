@@ -23,7 +23,8 @@ function puertaCierra(S,g,m,o){
   if(g.userData.arma)return true; // cuerpoArma
   const k=puertaFirma(g,m,o,som,S);if(PUERTA.ya.get(m)?.has(k))return false;
   if(PREP.mundo!==2&&!started||PRUEBA){puertaPone(PUERTA.ya,m,k);return false;}
-  if(!PUERTA.va.get(m)?.has(k)){puertaPone(PUERTA.va,m,k);PUERTA.cola.push({S:som?escenas?.renderScene||scene:S,som,m,k,o:Object.create(o,{material:{value:som&&m!==o.customDepthMaterial?m.clone():m}})});}
+  if(!PUERTA.va.get(m)?.has(k)){puertaPone(PUERTA.va,m,k);let q=o;while(q&&q!==player)q=q.parent; // el jugador, primero: se veía su sombra sola
+    const i=q?PUERTA.cola.findIndex(x=>!x.yo):-1,x={S:som?escenas?.renderScene||scene:S,som,m,k,yo:!!q,o:Object.create(o,{material:{value:som&&m!==o.customDepthMaterial?m.clone():m}})};PUERTA.cola.splice(i<0?PUERTA.cola.length:i,0,x);}
   const u=!som&&o.parent?.geometry?.userData;if(u?.espera)(u.falta||(u.falta=[])).push([m,k]); // la cara o el pelo de alguien: mientras, el cuerpo entero se ve con la de antes (trajeCara)
   return true;
 }
