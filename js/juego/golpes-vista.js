@@ -92,7 +92,7 @@ const GOLPE=(function(){
       if(!busca(V.geo,matPes(K,1),_q,_c,0.14,1,1e9,GOLMOT.duro(e.pes.k,V.nom)))return null;if(gx!==undefined){if(e.grande&&RES.w.y>_q.y+S.alzaFierro)return null;_c.set(gx,0,gz).normalize();} // mirando para arriba, el machetazo le abría el cuello a La Hora Punta, a nueve metros
       if(e.pes.k==="horapunta"&&gx===undefined)puertas(K,V);
       GOLMOT.mole(e,m,_c,RES.w,F,gx===undefined?"":GOLPE.arma);
-      if(GOLMOT.suena(e,RES,gx!==undefined)){if(e.pes.k==="camilla")GOLMOT.catre(m,"",F);if(e.pes.k==="horapunta")asusta(m,F,t);return RES.w;} // fierro contra fierro: ni herida ni sangre
+      if(GOLMOT.suena(e,RES,gx!==undefined,_c,he,perd)){if(e.pes.k==="camilla")GOLMOT.catre(m,"",F);if(e.pes.k==="horapunta")asusta(m,F,t);return RES.w;} // fierro contra fierro: ni herida ni sangre
       if(V.piel)jefeHiere(m,V.piel,RES,(0.12+0.08*F)*(0.5+0.5*he)/RES.k);
       else hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.035+0.075*F)*he/RES.k,0.26);
       if(perd>1&&!V.piel){const P=S.herida.perdigones,H=m.her;perdigona(V.geo,Math.min(perd-1,P.max),P.abre,(p,n)=>{let o=-1;for(let j=0;j<GOLPE_N;j++)if(!(H[j*4+3]>0)){o=j;break;}if(o<0)o=1+n%(GOLPE_N-1);H[o*4]=p.x;H[o*4+1]=p.y;H[o*4+2]=p.z;H[o*4+3]=lerp(...P.perdigon,Math.random())/RES.k;});}
