@@ -101,6 +101,6 @@ function readInput(){
   if(!started||paused)toque=false;
   if(toque)postura=(postura+1)%3;
   else if(inp.jumpPressed||inp.slidePressed||inp.sprintHeld&&!_sprAntes||st.inmovil||st.trepa!=null)postura=0;
-  _sprAntes=inp.sprintHeld;inp.camina=postura===1;inp.sigilo=postura===2;
+  _sprAntes=inp.sprintHeld;inp.camina=postura===1;inp.sigilo=postura===2||pzAgacha();
   return inp;}
 

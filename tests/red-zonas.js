@@ -28,7 +28,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
   try {
     await wait(300);
     b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
-    const url = `http://127.0.0.1:${PORT}/`, [A, B, C] = await Promise.all(['?vocacion&prueba=real&intro=no', '?vocacion&prueba=real&intro=no', '?solo&prueba=real&intro=no'].map(q => pagina(b, url + q))); // cargan a la vez
+    const url = `http://127.0.0.1:${PORT}/`, [A, B] = await Promise.all([0, 1].map(() => pagina(b, url + '?vocacion&prueba=real&intro=no'))); // cargan a la vez
     await entra(A, url, '#redCrear'); await entra(B, url, '#redUnirse');
     const sala = [...partidas.salas.values()][0], [ja, jb] = sala.jugadores, w = sala.mundo, z = w.mis.zona, m = await A.evaluate(() => ZON_.misiones.enfermeria[0]);
     const va = (j, q, pm = false) => { j.cola.length = 0; Object.assign(j.st, { x: q.x, y: q.y + 0.1, z: q.z, vx: 0, vy: 0, vz: 0, pm, hp: 1e5 }); }, limpia = () => { w.enemigos.length = 0; };
@@ -44,7 +44,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     prueba('acepta', /Turno de noche/.test(L[0]) && /Dormir sin tiritar/.test(L[1]) && paga === 'almacen,mochila', { L: L.slice(0, 2), paga });
 
     // ---- la lámpara: la trae A y queda puesta en la enfermería para los dos
-    const D = await A.evaluate(() => ({ q: PZA_.lista.lampara.lugares[0], en: { ...pzDonde('lampara') } })), en = { x: D.en.x, y: D.en.y, z: D.en.z };
+    const D = await A.evaluate(() => ({ q: PZA_.lista.lampara.lugares[0], en: { ...pzDonde('lampara') }, est: { ...pzDonde('autoclave') } })), en = { x: D.en.x, y: D.en.y, z: D.en.z }, est = { x: D.est.x, y: D.est.y, z: D.est.z };
     va(ja, D.q); await usa(A, 'LEVANTAR'); await hasta('en las manos', () => z.z.e === 1); limpia(); va(ja, en, true); await usa(A, 'INSTALAR LA L');
     for (const p of [A, B]) await hasta('paso 2 en pantalla', () => p.evaluate(() => ZONV.p.paso === 1 && ZONV.g['enfermeria:0:1'].g.visible && PZV.puestas.lampara.visible));
 
@@ -53,7 +53,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     const n = w.enemigos.length; z.t = s.dura - 0.5; limpia(); for (const p of [A, B]) await hasta('listo', () => dijo(p, 'así, tibio'));
 
     // ---- el esterilizador lo trae B: al instalarlo cobran los dos y la enfermería sube sola
-    await hasta('sale el esterilizador', () => z.z?.id === 'autoclave'); limpia(); await usa(B, 'LEVANTAR'); await hasta('lo lleva B', () => z.z.e === 1 && z.z.j === jb.id); va(ja, junto, true); va(jb, en, true); await usa(B, 'INSTALAR');
+    await hasta('sale el esterilizador', () => z.z?.id === 'autoclave'); limpia(); await usa(B, 'LEVANTAR'); await hasta('lo lleva B', () => z.z.e === 1 && z.z.j === jb.id); va(ja, junto, true); va(jb, est, true); await usa(B, 'INSTALAR');
     for (const p of [A, B]) { await hasta('cumplida', () => dijo(p, 'SUBIÓ LA ENFERMERÍA A NIVEL 2')); await hasta('se ve en nivel 2', () => p.evaluate(() => ciclo.alijo.enf === 1 && PZV.puestas.autoclave.visible && ZONAS_NIVEL.enfermeria.g[0].visible && !ZONAS_NIVEL.enfermeria.g[1].visible)); }
     const g = await A.evaluate(() => { cicloGuardar(); return redGuardado().alijo.abre; });
     prueba('cumple', xp(ja) > x0[0] && xp(jb) > x0[1] && g.enfermeria === 1, { n, g });
@@ -61,6 +61,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     await A.close(); await B.close();
 
     // ---- sin servidor: las mismas reglas, se marca en el mapa y se guarda
+    const C = await pagina(b, url + '?solo&prueba=real&intro=no'); // al final: tres juegos abiertos no caben en 15 GB
     await C.click('#irSolo'); await C.click('#eligeEntrar'); await C.waitForFunction(() => started, null, { timeout: 60000 });
     await C.evaluate(() => { ciclo.alijo.gente.push('medica'); ciclo.alijo.pzl = { lampara: 0 }; Object.assign(ZONV.p, { m: 'enfermeria:0' }); const q = PZA_.lista.lampara.lugares[0]; ponerEn(st, q.x, q.y + 0.1, q.z, 0); st.hp = 1e5; });
     await usa(C, 'LEVANTAR'); await hasta('solo: tomado', () => C.evaluate(() => pzKilos() > 0 && enemies.length > 0));
