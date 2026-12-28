@@ -10,10 +10,10 @@ function rumboPies(s,hv,dt,K){
   const R=K.rumbo||(K.rumbo={x:s.vx,z:s.vz,at:false,atU:0,atW:0,e:0,w:0}),k=1-Math.exp(-22*dt);
   R.k=1-Math.exp(-3*dt);R.x+=(s.vx-R.x)*k;R.z+=(s.vz-R.z)*k;
   const n=Math.hypot(R.x,R.z),ok=s.onGround&&hv>0.3&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!(s.dashT>0)&&!s.wallTouch&&s.trepa==null&&!s.inmovil&&!(K.caeW>0||K.reW>0);
-  R.w+=((ok?clamp((n-0.3)/1.2,0,1):0)-R.w)*(1-Math.exp(-(ok?20:30)*dt));
+  const fr=quiebreFrena(K);R.w+=((ok&&!fr?clamp((n-0.3)/1.2,0,1):0)-R.w)*(1-Math.exp(-(ok&&!fr?20:30)*dt));
   if(n>0.2){
-    const d=giroCorto(Math.atan2(-R.x,-R.z)-s.face),ad=Math.abs(d);
-    R.at=ok&&ad>(R.at?1.8:2.1); // de lado justo (90°) corre hacia adelante; en diagonal hacia atrás (135°), hacia atrás
+    const d=R.d=giroCorto(Math.atan2(-R.x,-R.z)-s.face),ad=Math.abs(d);
+    R.at=ok&&!fr&&ad>(R.at?1.8:2.1); // de lado justo (90°) corre hacia adelante; en diagonal hacia atrás (135°), hacia atrás
     R.atU=clamp(R.atU+(R.at?dt:-dt)/0.16,0,1);R.atW=suave(R.atU);
     R.e=lerp(d,d>=0?d-Math.PI:d+Math.PI,R.atW);
   }else{R.at=false;R.atU=Math.max(0,R.atU-dt/0.16);R.atW=suave(R.atU);}
@@ -28,10 +28,17 @@ function pasoIdaVuelta(paso,f,dur,at){
   const a=paso(f);for(const k in a)a[k]=lerp(a[k],b[k],at);return a;
 }
 const _ruQ=new THREE.Quaternion(),_ruA=new THREE.Quaternion(),_ruT=new THREE.Quaternion(),_ruE=new THREE.Euler(0,0,0,"YXZ"),_ruV=new THREE.Vector3();
+// corriendo hacia atrás el tronco se volcaba contra el avance y cabeceaba en cada zancada: ahora va casi derecho, echado un poco hacia donde va
+function pasoErguido(R,K){
+  const {hips,spine,chest,head}=K,w=R.atW*R.w,z=_ruV.set(0,1,0).applyQuaternion(chest.quaternion).applyQuaternion(spine.quaternion).applyQuaternion(hips.quaternion).z; // z: menos es más echado al frente
+  R.mez=R.mez===undefined?z:R.mez+(z-R.mez)*R.k;if(w<0.01)return;
+  const A=CONFIG.carrera.atras,q=((R.mez-z)*A.firme+(A.echa-R.mez)*A.endereza*clamp(Math.hypot(R.x,R.z)/6,0,1))*w;
+  _ruA.setFromAxisAngle(_ruV.set(1,0,0).applyQuaternion(_ruQ.copy(hips.quaternion).invert()),q);spine.quaternion.premultiply(_ruA);head.rotation.x-=q*0.7;
+}
 function pasoRumbo(K){
   const R=K.rumbo,{hips,spine,chest,head,legL,legR}=K;
   for(const l of [legL,legR])l.an.rotation.set(l.an.rotation.x,0,0); // lo que giró el tobillo en el cuadro anterior no se arrastra
-  if(!R||R.w<0.01||Math.abs(R.e*R.w)<0.02){spine.rotation.y=0;return;}
+  if(!R||R.w<0.01||Math.abs(R.e*R.w)<0.02){spine.rotation.y=0;if(R)pasoErguido(R,K);return;}
   const e=R.e*R.w,[tope,sigue]=CONFIG.carrera.caderaLado,cad=tope*Math.tanh(e*sigue/tope),pie=cad+(e-cad)*0.45,incl=hips.rotation.x;
   // entra de a poco: girando con la cámara, e cruza el mínimo de un cuadro a otro, y las piernas saltaban entre el paso recto (ladeado con la cadera) y este
   const m=suave(clamp((Math.abs(e)-0.02)/0.28,0,1));
@@ -42,6 +49,7 @@ function pasoRumbo(K){
   R.mec=R.mec===undefined?mec:R.mec+(mec-R.mec)*R.k;
   const lad=CONFIG.carrera.ladeaLado*Math.sin(e)*(1-2*R.atW)*clamp(Math.hypot(R.x,R.z)/9,0,1)+(R.mec-mec)*0.7*de; // de lado el cuerpo también se echa hacia donde va (iba derecho como un poste) y se mece menos con cada zancada
   _ruA.setFromAxisAngle(_ruV.set(0,0,1).applyQuaternion(_ruQ),lad);spine.quaternion.premultiply(_ruA);head.rotation.z-=lad*0.6;
+  pasoErguido(R,K);
   const se=Math.sin(e),ce=Math.cos(e),sp=Math.sin(pie),cp=Math.cos(pie);
   const junta=CONFIG.carrera.juntaLado*Math.abs(se),piso=Math.max(...planos.map(largo)); // de lado las piernas no se abren tanto como de frente: la que va en el aire se junta (parecía un salto de gimnasia); la que pisa no se toca, o patinaría
   [legL,legR].forEach((l,i)=>{const q=planos[i],g=q.th-q.kn,p=g+q.an; // g: giro de la canilla · p: giro del pie
