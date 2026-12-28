@@ -20,7 +20,7 @@ Z0, CY = 0.893, -0.012
 RUEDO_RODILLA = 0.565   # altura mínima del ruedo por delante en los niveles con rodilleras
 
 
-from formas import cinta_inclinada, r_ropa
+from formas import arb, cinta_inclinada, r_ropa
 
 def _h(i, j, k):
     x = math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return x - math.floor(x)
@@ -187,21 +187,35 @@ def antebrazo(side, col, trim):
 
 # ------------------------------------------------------------------ pañuelo, trapo, latas
 def panuelo(col="#b9308c", raya=CREMA):
-    def R(th):
-        d = Vector((math.sin(th), math.cos(th), 0)); h = e.arbol.ray_cast(Vector((0, -0.005, 1.312)) + d * 0.3, -d, 0.3); return 0.3 - h[3] if h[0] is not None else 0.07
-    rr = sum(R(i * PI2 / 12) for i in range(12)) / 12; tor(rr + 0.012, 0.019, (0, -0.005, 1.312), col, "chest", esc=(1, 1, 0.85), mat="pano")
+    # vuelta de tela que descansa en los hombros y ciñe el cuello (antes era un aro de radio parejo, a una sola altura, que flotaba)
+    cy, NT = -0.005, 48; ropa = arb("chest", ("pack", "kit", "head")); vec = lambda th: Vector((math.sin(th), math.cos(th), 0))
+    def cuello_(th):
+        d = vec(th); h = e.arbol.ray_cast(Vector((0, cy, 1.345)) + d * 0.11, -d, 0.11); return 0.11 - h[3] if h[0] is not None else 0.06
+    def piso_(th, r):
+        h = ropa.ray_cast(Vector((0, cy, 1.36)) + vec(th) * r, Vector((0, 0, -1)), 0.2); return h[0].z if h[0] is not None else 1.27
+    suave = lambda L_, k: L_ if k == 0 else suave([(L_[i - 1] + 2 * L_[i] + L_[(i + 1) % NT]) / 4 for i in range(NT)], k - 1); A_ = [i * PI2 / NT for i in range(NT)]
+    rn = suave([min(0.075, max(0.052, cuello_(a))) for a in A_], 4); zb = suave([max(piso_(a, rn[i] + 0.036), piso_(a, rn[i] + 0.022) - 0.012) for i, a in enumerate(A_)], 3)
+    def en(L_, th): x = (th % PI2) / PI2 * NT; i = int(x) % NT; t = x - int(x); return L_[i] * (1 - t) + L_[(i + 1) % NT] * t
+    perf = [(0.004, -0.25), (0.030, -0.12), (0.043, -0.02), (0.048, 0.14), (0.045, 0.32), (0.036, 0.50), (0.034, 0.56), (0.037, 0.66), (0.033, 0.82), (0.022, 0.96), (0.012, 1.0), (0.005, 0.90), (0.003, 0.6)]   # dos vueltas: la de abajo más ancha (en el nivel 3 va por dentro de la gorguera)
+    def plie(th, t): q = (th * 11 / PI2 * 1.0 + t * 0.9 + 0.35 * math.sin(th * 3 + 1.0)) % 1.0; return 1 - abs(q * 2 - 1) ** 0.7
+    def df(p):
+        th = math.atan2(p.x, p.y); q = math.hypot(p.x, p.y) * (0.5 if e.nivel == 3 else 1); r0, z0 = en(rn, th), en(zb, th); alto = max(0.032, 1.352 - 0.010 * max(0.0, math.cos(th)) - z0); k = 0.010 * (plie(th, p.z) - 0.6) * ss(0.012, 0.04, q)
+        return (math.sin(th) * (r0 + q + k), cy + math.cos(th) * (r0 + q + k), z0 + 0.003 + alto * p.z + 0.4 * k)
+    def pin0(p, nrm=None):
+        th = math.atan2(p.x, p.y - cy); t = (p.z - en(zb, th)) / 0.06; return mezcla(col, "#3a0f2e", 0.55 * ss(0.5, 0.0, plie(th, t)) + 0.25 * ss(0.10, 0.0, abs(t - 0.52)) + 0.15 * ss(0.2, 0.7, nz(p * 20)))
+    pieza(F().torno(perf, n=NT, deforma=df), pin0, "chest", "pano", liso=True, prio=1.3)
     nu, nv = 8, 6
     def pt(i, j):
-        u, v = i / nu * 2 - 1, j / nv; hw = 0.082 * (1 - v) ** 0.8 + 0.004; x = u * hw; z = 1.296 - 0.125 * v + 0.022 * u * u * (1 - v)
-        return Vector((x, frente(x, min(z, 1.29), 0.02, 0.02) + 0.005 + 0.004 * math.sin(u * 7 + v * 6) * (1 - v), z))
+        u, v = i / nu * 2 - 1, j / nv; hw = 0.082 * (1 - v) ** 0.8 + 0.004; x = u * hw; z = 1.322 - 0.151 * v + 0.012 * u * u * (1 - v)
+        return Vector((x, frente(x, min(z, 1.29), 0.02, 0.02) + 0.005 + 0.004 * math.sin(u * 7 + v * 6) * (1 - v) - 0.9 * max(0.0, z - 1.292), z))   # arriba se mete bajo la vuelta
     def pin(p, nrm=None):
-        v = max(0.0, min(1.0, (1.296 - p.z) / 0.125)); ed = (0.082 * (1 - v) ** 0.8 - abs(p.x)) * 0.8
+        v = max(0.0, min(1.0, (1.322 - p.z) / 0.151)); ed = (0.082 * (1 - v) ** 0.8 - abs(p.x)) * 0.8
         if 0.008 < ed < 0.0115: return hexc(raya)
         if 0.016 < ed < 0.0175 and math.sin(p.z * 900) > 0: return hexc(raya)
         return mezcla(col, "#3a0f2e", 0.35 * ss(0.2, 0.7, nz(p * 20)))
     f = piezas_pano(pt, nu, nv, Vector((0, 0.005, 0))); pieza(f, pin, "chest", "pano", liso=True, prio=1.3)
     yb = lambda x, z: -(frente(x, z, 0.03, 0.03, d=(0, -1, 0)) + 0.016)
-    sph((0.062, yb(0.062, 1.3) + 0.004, 1.312), (0.02, 0.016, 0.017), col, "chest", mat="pano", seg=10)   # nudo
+    th = rad(152); k = vec(th) * (en(rn, th) + 0.05); sph((k.x, cy + k.y, en(zb, th) + 0.022), (0.02, 0.016, 0.017), col, "chest", mat="pano", seg=10)   # nudo
     for i, (dx, dz, lg) in enumerate(((0.0, 0.0, 1.0), (0.028, -0.006, 0.78))):
         Q = [(0.066 + dx, 1.305 + dz), (0.115 + dx, 1.305 + dz - 0.055 * lg), (0.148 + dx, 1.305 + dz - 0.13 * lg), (0.162 + dx, 1.305 + dz - 0.21 * lg), (0.168 + dx, 1.305 + dz - 0.29 * lg)]
         ribbon([(x, min(yb(x, z), -0.12) - 0.008 * i, z) for x, z in Q], 0.036, col, "chest", "panuelo%da" % (i + 1), mat="pano", cara=(0, 1, 0), n=4, rig=0.08, am=0.93, tope=1.5, viento=1.0)
@@ -258,12 +272,12 @@ def grafitera(n, G=None):
     if n == 1:   # Rayadora: liviana. Dos latas amarradas al tanque, plumones en la bandolera, trapo al cinto
         for sd, c in ((1, A), (-1, T_)): lata((sd * 0.126, TY + 0.012, 1.0), c, "pack")
         tor(0.158, 0.0055, (0, TY + 0.012, 1.012), "#1f2124", "pack", esc=(1, 0.66, 2.2), mat="nailon")
-        Q = cruzada((0.135, 0, 1.275), (-0.122, 0, 0.975), 0.036, "#26282c", "nailon", True); marcadores(Q, [A, T_, AMA]); trapo(Fd)
+        Q = cruzada((0.135, 0, 1.275), (-0.132, 0, 0.998), 0.036, "#26282c", "nailon", True); marcadores(Q, [A, T_, AMA]); trapo(Fd)
     if n == 2:   # Brigadista: una hombrera, antebrazo, rodilleras, latas al cinto, bandolera con bolsillo
         P = lambda sd: dict(a="#33363d", b=DK, v=A if sd > 0 else T_, mat="espuma", matb="polimero", mv="plastico", em="gota"); t = R_.cabeza_arbol(); R_.conjunto(P, 2, "hombro codo brazo pierna bota", s=1.02); R_.diadema("#1b1c1f", ancho=0.034)
         for sd in LADOS_: R_.orejera(sd, 0.036, "#1b1c1f", A if sd > 0 else T_, t, sale=0.004)
         latas_cinto([-0.095, -0.03, 0.035], C5)
-        Q = cruzada((0.135, 0, 1.275), (-0.122, 0, 0.975), 0.042, "#26282c", "nailon"); marcadores(Q, [A, T_, AMA, CREMA], t0=0.2, dt=0.075)
+        Q = cruzada((0.135, 0, 1.275), (-0.132, 0, 0.998), 0.042, "#26282c", "nailon"); marcadores(Q, [A, T_, AMA, CREMA], t0=0.2, dt=0.075)
         p = Q[6]; box((p.x, p.y + 0.02, p.z), (0.075, 0.035, 0.09), "#2a2b2e", "chest", rot=(0, rad(-38), 0), bev=0.008, panel=True); trapo(Fd)
     if n == 3:   # Muralista: acero recuperado, rodillo y balde
         P = lambda sd: dict(a=STEEL if sd > 0 else A, b=A if sd > 0 else STEEL, v="#1b1c1f", mat="chapa" if sd > 0 else "pintura", matb="pintura" if sd > 0 else "chapa", mv="goma", em="gota"); t = R_.cabeza_arbol(); R_.conjunto(P, 3, "hombro codo brazo pierna bota", s=1.14)
@@ -292,7 +306,7 @@ def grafitera(n, G=None):
             for zz in (0.99, 1.2): box((sd * 0.118, y + 0.02, zz), (0.07, 0.03, 0.026), "#1f2124", "pack", bev=0.004, mat="nailon")
         x, y, r = eje("elR", 0.88, 0.02)
         hose([(0.172, TY + 0.03, 1.35), (0.25, -0.2, 1.40), (0.35, -0.11, 1.2), (x + 0.09, -0.02, 0.98), (x + r + 0.012, 0.0, 0.87)], 0.008, RUB, "pack", fin="elR", tope=3.0); box((x + r + 0.012, 0, 0.86), (0.022, 0.03, 0.03), "#b9bcc0", "elR", bev=0.004, mat="cromo")
-        Q = cruzada((-0.14, 0, 1.25), (0.118, 0, 0.995), 0.06, "#3a2a1c")
+        Q = cruzada((-0.14, 0, 1.25), (0.135, 0, 0.978), 0.06, "#3a2a1c")
         for i, c in enumerate(C5):
             t = (i + 0.9) / 5.9 * 8; k = min(7, int(t)); p = Q[k].lerp(Q[k + 1], t - k); d = (Q[k + 1] - Q[k]).normalized(); a = math.atan2(d.x, d.z) + R90
             lata((p.x, p.y + 0.024, p.z), c, "chest", r=0.02, h=0.07, rot=(0, a, 0)); cy2(0.0235, 0.012, (p.x, p.y + 0.024, p.z), "#2a211b", "chest", rot=(0, a, 0), bev=0, mat="cuero")
