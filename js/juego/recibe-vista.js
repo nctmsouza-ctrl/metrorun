@@ -76,6 +76,7 @@ function hojaPinta(foto,cosa,premio,lugar,lejos,oscura=true){
 // lo que dice: primero lo que se te nota (herido, infectado), después lo que lograste y lo que traes
 function recibeFrase(o,d){
   const q=OFI_[o],F=RCB_.quienes[o],de=L=>L[prog.sal.n%L.length];
+  const g=d.gente;if(g&&g.que)return de(F[g.que]).replace("%",VEC_.gente[g.id].nombre.split(" ")[0]); // la gente, antes que lo que traes
   if(d.cae)return de(F[d.cae]);
   if(q.infectado&&st.inf>0)return q.infectado;
   if(q.herido&&st.hp<hpMax()*0.5)return q.herido;
@@ -85,10 +86,11 @@ function recibeFrase(o,d){
 }
 // d: lo mismo que muestra el cierre (salidaCierra). Se turnan los que ya viven en la base
 function recibeLlega(d){
+  d.gente=genteAhora();const luto=d.gente?.que==="luto"||d.gente?.que==="grave";
   const L=Object.keys(RCB_.quienes).filter(recibePuede);for(const o in RECV)delete RECV[o];
-  const n=prog.sal.n%(L.length||1),sube=prog.lvl>d.lvl;
+  const n=prog.sal.n%(L.length||1),sube=prog.lvl>d.lvl&&!luto;
   [...L.slice(n),...L.slice(0,n)].slice(0,sube?2:1).forEach((o,k)=>{const [x,z]=k?RCB_.sitio2:RCB_.sitio; // si se subió de nivel, vienen los dos; habla uno solo
-    RECV[o]={va:RCB_.espera+k,C:recibeCamino(o,k),mesa:null,k,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7,g:d.cae?"saluda":RCB_.quienes[o].gesto,sonrie:d.cae?0:RCB_.sonrie};OFIV.dicho.add(o);if(!k)recibeCarga(o,d.trae);}); // ya se saludaron
+    RECV[o]={va:RCB_.espera+k,C:recibeCamino(o,k),mesa:null,k,i:0,t:0,x,z,dice:k?"":recibeFrase(o,d),saluda:RCB_.habla+k*0.7,g:luto?"asiente":d.cae?"saluda":RCB_.quienes[o].gesto,sonrie:d.cae||luto?0:RCB_.sonrie};OFIV.dicho.add(o);if(!k)recibeCarga(o,d.trae);}); // ya se saludaron
 }
 // de la compuerta a la mesa del comedor y de ahí a su puesto. El tercer número: s que se queda, mirando la mesa
 function recibeCamino(o,k){const M=RCB_.mesa,[x,z]=M.sitios[k];return[...M.camino,[x,M.antes],[x,z,M.queda],[x,M.antes],...M.camino.slice(1).reverse(),...RCB_.quienes[o].camino.slice(1)];}
