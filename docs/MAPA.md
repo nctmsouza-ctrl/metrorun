@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 208 KB, 1729 líneas
+## js/config.js — 209 KB, 1731 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1185,9 +1185,9 @@ _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mism
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
 `PEG:9` `golpear:12` `golpeBusca:23` `golpePaso:29` `golpeCarga:37` `updGolpe:46` `golpeCae:56` `tubazo:63` `avanceGolpe:84` `PEGV:94` `golpeFP:95` `LANZA_:112` `lanzaEn:113` `lanzaCarga:118` `lanzaU:119` `lanzaTP:121` `lanzaCadera:127` `golpeTP:128`
 
-## js/juego/retroceso.js — 12 KB, 172 líneas
+## js/juego/retroceso.js — 12 KB, 174 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
-`RCFG:9` `RDATO:12` `muelleAnda:22` `RT_MUELLES:43` `retroLimpia:44` `retroTiro:53` `retroGolpe:79` `retroPega:83` `retroAnda:94` `retroVaiven:121` `retroRespira:142` `retroCamara:148` `retroVista:154` `retroCuerpo:167`
+`RCFG:9` `RDATO:12` `muelleAnda:22` `RT_MUELLES:43` `retroLimpia:44` `retroTiro:53` `retroGolpe:81` `retroPega:85` `retroAnda:96` `retroVaiven:123` `retroRespira:144` `retroCamara:150` `retroVista:156` `retroCuerpo:169`
 
 ## js/juego/dano-vista.js — 6 KB, 72 líneas
 _cómo pegó (corta, tira, aplasta, levanta, grito o empuja), por lo que estaba haciendo. Si ya volvió a la calma_
