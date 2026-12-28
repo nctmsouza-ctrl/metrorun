@@ -19,7 +19,7 @@ function cejasNacen(g,id){
   }
   if(!T.length)return;
   const alto=(x,y)=>{let z=0,n=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const h=cara.get(k(x+i*W,y+j*W));if(h!==undefined){z+=h;n++;}}return n?z/n:null;};
-  const lleno=peloLleno(),pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),{x:cR,y:cG,z:cB}=U.caC.value,PA=2,cla=0.86-0.08*clamp((cR+cG+cB)/1.5,0,1);let hechas=0;
+  const lleno=peloLleno(),pos=[],nor=[],uv=[],col=[],ski=[],ix=[],pena=[],hu=g.userData.huesos.indexOf("head"),{x:cR,y:cG,z:cB}=U.caC.value,PA=2,cla=0.86-0.08*clamp((cR+cG+cB)/1.5,0,1);let hechas=0;
   for(let m=0;m<B.hebras*400&&hechas<B.hebras*(nino?0.62:0.78)*ralo;m++){
     const q=az()*S;let i=0,hi=ar.length-1;while(i<hi){const e=i+hi>>1;ar[e]<q?i=e+1:hi=e;}
     const t=T[i];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}const o=1-e-f,x=t.q[0]*o+t.q[1]*e+t.q[2]*f,y=t.h[0]*o+t.h[1]*e+t.h[2]*f;
@@ -31,17 +31,27 @@ function cejasNacen(g,id){
     const d=v(sx*(0.35+0.65*acu),1-1.12*cae-0.35*di,0).normalize(),lar=(B.largo[0]+az()*(B.largo[1]-B.largo[0]))*(0.72+0.28*acu)*(1-0.4*cp),an=B.ancho*(0.55+0.45*ralo)*(0.7+0.6*az())*(1-0.35*w)*(0.7+0.3*acu);
     const gi=(az()-0.5)*(0.35+0.35*cp),gx=d.x;d.x=gx*Math.cos(gi)-d.y*Math.sin(gi);d.y=gx*Math.sin(gi)+d.y*Math.cos(gi);
     const fila=[];for(let j=0;j<=PA;j++){const z=alto(p.x,p.y);fila.push(v(p.x,p.y,(z===null?fila.length?fila[fila.length-1].z:p.z:z)-B.alza*(j?0.5+0.5*j/PA:-0.3)));p.x+=d.x*lar/PA;p.y+=d.y*lar/PA;d.y-=0.12;d.normalize();}
+    const [px,py]=cejaPena(x,y);for(let j=0;j<(PA+1)*2;j++)pena.push(px,py);
     const i0=pos.length/3,va=(0.8+az()*0.45)*(1+0.7*(1-ralo)),cl=0.02*(1-acu*0.4),l=v(-d.y,d.x,0),N=t.n.z>0?t.n.clone().negate():t.n;
     fila.forEach((r,j)=>{const h=j/PA;const a2=an*(1-0.85*h*h)/2;for(const z of [-1,1]){const X=r.x+l.x*a2*z,Y=r.y+l.y*a2*z,Z=alto(X,Y);pos.push(X,Y,Z===null?r.z:Math.min(r.z,Z-B.alza*0.3*j));nor.push(N.x,N.y,N.z);uv.push(lleno[0],lleno[1]);col.push(cR*va*cla+cl,cG*va*cla+cl*0.7,cB*va*cla+cl*0.55);ski.push(hu,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});
     hechas++;
   }
-  peloSuma(g,{pos,nor,uv,col,ski,ix});
+  const desde=g.userData.pelo?g.userData.pelo.attributes.position.count:0;peloSuma(g,{pos,nor,uv,col,ski,ix});
+  if(g.userData.pelo)g.userData.pelo.userData.cejas={desde,base:Float32Array.from(pos),pena:Float32Array.from(pena),k:0};
+}
+// cuánto se mueve la ceja con la pena entera (m), en la cara de base: la punta de adentro sube y se junta, la de afuera cae. CAB_V2 mueve igual la piel de abajo
+function cejaPena(x,y){const w=(Math.abs(x)-0.0105)/0.0455,b=Math.exp(-(((y-1.499)/0.014)**2)),d=1-_ctxS(0,0.62,w);return [-Math.sign(x)*0.0016*d*_ctxS(0,0.009,Math.abs(x))*b,(0.0062*d-0.0016*_ctxS(0.45,1,w))*b];}
+// lleva las hebras de las cejas del cuerpo K a la pena k (0 a 1). Solo escribe cuando cambia
+function cejasMueve(K,k){
+  if(k===K.cejaK)return;let G=null;K.player.traverse(m=>{if(m.isMesh&&m.userData.pelo&&m.geometry.userData.cejas)G=m.geometry;});K.cejaK=k;if(!G)return;
+  const C=G.userData.cejas,A=G.attributes.position;if(C.k===k)return;C.k=k;for(let i=0;i<C.pena.length/2;i++)A.setXY(C.desde+i,C.base[i*3]+C.pena[i*2]*k,C.base[i*3+1]+C.pena[i*2+1]*k);
+  A.clearUpdateRanges();A.addUpdateRange(C.desde*3,C.base.length);A.needsUpdate=true;
 }
 // suma hebras a la malla de pelo de la persona, o la crea
 function peloSuma(g,N){
   const V=g.userData.pelo;if(!V)return peloArma(g,N);
   const A=V.attributes,mas=(x,y)=>Array.from(x.array).concat(y),n=A.position.count;
-  const J={pos:mas(A.position,N.pos),nor:mas(A.normal,N.nor),uv:mas(A.uv,N.uv),col:mas(A.color,N.col),ski:mas(A.skinIndex,N.ski),ix:Array.from(V.index.array).concat(N.ix.map(i=>i+n))};V.dispose();peloArma(g,J);
+  const J={pos:mas(A.position,N.pos),nor:mas(A.normal,N.nor),uv:mas(A.uv,N.uv),col:mas(A.color,N.col),ski:mas(A.skinIndex,N.ski),ix:Array.from(V.index.array).concat(N.ix.map(i=>i+n))};V.dispose();peloArma(g,J);if(V.userData.cejas)g.userData.pelo.userData.cejas=V.userData.cejas;
 }
 /* el nacimiento del pelo en la frente y las sienes: pelitos que salen de la piel delante del corte y se meten bajo él. Sin ellos el borde parece cortado a tijera.
    cvFoto.z dice a cuántos metros está el pelo de cada punto de la piel: nacen donde es poco y van hacia donde baja */

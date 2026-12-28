@@ -173,8 +173,9 @@ CAB_V2=`
    vNormal=normalize(mix(vNormal,trM*normalize(e/cabR),ci*smoothstep(.0002,.0011,length(cvPar))));transformedNormal=vNormal;} // el párpado abierto está doblado hacia adentro: cerrado, mira hacia afuera
   // sonrisa leve (K.sonrie; bajo cero, pena: lo mismo al revés): las comisuras suben y se abren pegadas a los dientes, la mejilla se levanta y el párpado de abajo la sigue
   if(so!=0.&&cvCara.w<4.5){vec3 p=cvCara.xyz;float a=abs(p.x),s=sign(p.x),f=smoothstep(.03,.055,p.z),k=(a-.026)/.0125,y=(p.y-caB.y)/.0125,m=exp(-k*k-y*y)*f,l=(a-.040)/.017,h=(p.y-1.443)/.015,g=exp(-l*l-h*h)*f,b=smoothstep(.0,.026,a)*exp(-y*y)*smoothstep(.060,.030,a)*f;
-   transformed+=so*vec3(s*(.0042*m+.0016*b+.0010*g),.0052*m+.0026*g,.0026*m-.0030*g);
-   vec3 dn=vec3(s*(-.55*k*m*.5+.42*l*g),-.42*h*g*-1.,0.)*so;vNormal=normalize(vNormal+trM*dn);transformedNormal=vNormal;}
+   transformed+=so*(so<0.?vec3(s*.0004*m,.0040*m+.0006*g,.0008*m):vec3(s*(.0042*m+.0016*b+.0010*g),.0052*m+.0026*g,.0026*m-.0030*g)); // la pena solo deja caer las comisuras: si además se juntan, es un puchero
+   if(so<0.){float w=(a-.0105)/.0455,d=1.-smoothstep(.0,.62,w),bq=(p.y-1.499)/.014;bq=exp(-bq*bq)*f*-so;transformed+=vec3(-s*.0016*d*smoothstep(.0,.009,a),.0062*d-.0016*smoothstep(.45,1.,w),0.)*bq;} // las cejas con la pena: lo mismo que cejaPena (cejas.js)
+   vec3 dn=vec3(s*(-.55*k*m*.5+.42*l*g),-.42*h*g*-1.,0.)*so*(so<0.?.35:1.);vNormal=normalize(vNormal+trM*dn);transformedNormal=vNormal;}
   float v=bindMatrixInverse[3].w-1.;if(v>0.&&cvCara.w<9.5){float J=floor(v+.001)/63.,R=fract(v+.001)*2.-1.;transformed+=cvBoca*J*${(CONFIG.habla.abre/0.030).toFixed(3)};
    if(cvCara.w<4.5){vec3 p=cvCara.xyz;float s=1.-.27*max(R,0.)+.09*max(-R,0.),q=exp(-pow((p.y-caB.y)/.012,2.))*smoothstep(.0,.05,p.z);transformed.x+=p.x*(s-1.)*q*smoothstep(.055,.026,abs(p.x));transformed.z-=.004*max(R,0.)*q*exp(-pow(p.x/.017,2.));}}}
  #endif`,
