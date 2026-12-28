@@ -223,7 +223,7 @@ const geoPiel=voc=>PGLB.geo[voc]||(PGLB.geo[voc]=dedosPrepara(glbGeometry("p_"+v
 function pielGLB(K,voc,traje){
   const n="p_"+voc;
   if(PGLB.falla[voc]||!hasModel(n)||/[?&]procedural/.test(location.search))return null;
-  try{
+  duermeLlama(voc);try{
     const g=traje?deltoidesViste(K,voc,TRAJE.geo[trajeClave(voc,traje)]):geoPiel(voc),gr=PR.grupos(K),H=g.userData.huesos,DO=g.userData.dedos||{},M=K.M=g.userData.cuerpo||null;let ori=trajeOri(M,DO);
     if(MANOS.estilo(voc))MANOS.quita(g); // sus manos son las de manos.js
     trajeHuesos(K,M);

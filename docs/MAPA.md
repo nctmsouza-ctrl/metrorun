@@ -135,9 +135,9 @@ _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajarito
 _Se cumple cuando le toca seguir a quien la espera. Hay un solo turno para todos: con setTimeout de 0, los paso_
 `PREP:7` `turnoSigue:15` `GLB_LISTO:26` `prepHilos:27` `fotoCopia:44` `fotoChica:46` `glbAdelanta:48` `fotoAbre:55` `texturaSube:62` `prepReloj:64` `texturaPone:66` `prepPaso:69` `programasQuedan:78` `conJugador:80` `PREP_MAPAS:85` `compila:88` `progCupo:101` `compilaTramos:103` `prepMalla:118` `prepara:120` `postProgramas:127` `mundoListo:133`
 
-## js/core/duerme.js — 3 KB, 33 líneas
+## js/core/duerme.js — 4 KB, 46 líneas
 _cambia todas las imágenes de d por las de otro lado (0: completas)_
-`DUE:5` `duermeCuida:6` `duermeCambia:13` `duermePaso:25`
+`DUE:5` `duermeCuida:6` `duermeMenu:15` `duermeCambia:26` `duermePaso:38`
 
 ## js/core/puerta.js — 7 KB, 72 líneas
 _ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de c_

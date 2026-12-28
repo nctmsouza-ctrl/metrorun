@@ -44,7 +44,7 @@ async function cuerpoArma(g,voc){
 }
 // pide el traje y avisa cuando está entero, con sus texturas ya abiertas (así el cambio no muestra un personaje a medio pintar)
 function trajeCarga(voc,n){
-  const c=trajeClave(voc,n);
+  duermeLlama(voc);const c=trajeClave(voc,n);
   if(cuerpoEntero(voc))return TRAJE.pedido[c]||(TRAJE.pedido[c]=Promise.all([_trajeArchivo("p_"+voc),CONFIG.caras.nueva&&CONFIG.caras.de[voc]&&Promise.all([cabezaPide(voc),cortePide(voc)]).catch(e=>console.warn("cabeza "+voc+": "+e.message))]).then(()=>cuerpoArma(TRAJE.geo[c]=geoPiel(voc),voc)).then(g=>{
     return Promise.all([g.userData.lista,tramaPone(g,undefined,!esGente(voc),voc),MANOS.lista(voc)]).then(q=>{const {cabeza,corte,pelo,lods}=g.userData,U=g.userData,cara=[...cabeza?.partes||[],...[corte&&[corte.g,corteMat(corte.n)],pelo&&[pelo,peloMat()]].filter(Boolean)],cuerpo=[g,q[2]].filter(Boolean);
       if(!cara.length||!lods?.length)return trajePrepara(...cuerpo,...cara);

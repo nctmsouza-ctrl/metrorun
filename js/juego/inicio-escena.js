@@ -35,7 +35,7 @@ const vistaPrevia={
   cerrar(){this.modo("portada");},
   apagar(){
     this.viva=this.cubre=false;$("vista").classList.remove("lista");
-    if(this.grupo){this.grupo.removeFromParent();REBO.esc=null;} // la luz que rebota vuelve a leer el lugar donde se juegue
+    if(this.grupo){this.grupo.removeFromParent();REBO.esc=null;duermeMenu(Object.keys(this.cuerpos));} // la luz que rebota vuelve a leer el lugar donde se juegue
   },
   // f corre cuando el elegido ya se ve vestido: lo pesado que viene después (los jefes de la intro, 28 MB) no le quita internet a su personaje. Al que entra antes se lo pide introListos
   alVer(f){if(this.viva)this.luego=f;else f();},
