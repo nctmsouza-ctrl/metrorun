@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 221 KB, 1781 líneas
+## js/config.js — 222 KB, 1787 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -67,7 +67,7 @@ _hace  alto hombros pecho cintura cadera busto brazos piernas pelo_
 ## js/config-ojos.js — 3 KB, 29 líneas
 _piel: viveza del color (1 = como viene en el modelo, menos = menos naranja) y cuánto se aclaran las más oscura_
 
-## js/config-caras.js — 22 KB, 169 líneas
+## js/config-caras.js — 24 KB, 170 líneas
 _cae: a quién se le baja la vuelta del gorro para tapar el borde que asomaba debajo (m)_
 
 ## js/config-voces.js — 2 KB, 22 líneas
@@ -636,6 +636,10 @@ _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la c
 _recorta el polígono P [[x,z]…] dejando el lado donde (p-o)·n < 0_
 `quebCorta:6` `quebrada:11` `quebGrieta:35` `veredasQuebradas:42`
 
+## js/mundo/calzada-quebrada.js — 6 KB, 50 líneas
+_a menos de d de una raya, flecha o cruce pintado_
+`CALQ:5` `calqBache:10` `calqGrieta:36` `calzadaQuebrada:40`
+
 ## js/mundo/veredas-rotas.js — 8 KB, 52 líneas
 _un piso de pastelones recién puesto: polígono convexo [[x,y,z]…] parejo y su color_
 `VROT:5` `VROT_L:6` `vrotAnota:8` `vrotCubre:11` `vrotPiso:14` `vrotLibre:17` `vrotLosa:20` `veredasRotas:31`
@@ -727,9 +731,9 @@ _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de
 _lo que tapa el suelo donde podría salir pasto: [x, z, coseno, seno, medio largo, medio ancho] de cada paño de _
 `CAIDO_SOBRE:5` `mataForma:8`
 
-## js/mundo/maipu-plaza-metro-base.js — 17 KB, 182 líneas
+## js/mundo/maipu-plaza-metro-base.js — 17 KB, 184 líneas
 _textura repetible pintada a mano, con su relieve y rugosidad_
-`PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:93` `pzV:95` `pzP:97` `pzPiso:111` `pzCorta:120` `pzDentro:123` `pzCaja:125` `pzBarra:135` `PZ_UV:144` `pzMancha:145` `pzHoja:150` `pzMata:152` `pzBaranda:157`
+`PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:93` `pzV:95` `PINTADO:97` `pzP:98` `pzPiso:113` `pzCorta:122` `pzDentro:125` `pzCaja:127` `pzBarra:137` `PZ_UV:146` `pzMancha:147` `pzHoja:152` `pzMata:154` `pzBaranda:159`
 
 ## js/mundo/metro-fotos.js — 3 KB, 29 líneas
 _relieve y aspereza: f=fuerza, ns=escala del relieve, a/b=aspereza minima y maxima, ch=charcos_
@@ -767,9 +771,9 @@ _árbol de copa (el dibujo, en arboles.js). tipo: 0 plátano (ancho), 1 quillay 
 _montón de escombros con polvo debajo. choca: si estorba el paso_
 `pzEscombros:5` `pzBolsa:13` `pzChorreo:24` `pzLosaRota:26` `plazaRuina:30`
 
-## js/mundo/maipu-avenidas.js — 10 KB, 91 líneas
+## js/mundo/maipu-avenidas.js — 11 KB, 100 líneas
 _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta entero_
-`AV_LOSAS:6` `AV_SEP:18` `AV_ZONAS:20` `avenidasSin:23` `AVC:30` `avMateriales:32` `avTrazos:45` `avLosa:46` `avenidas:53` `avMarcas:65` `avTapa:87` `AV_SUMI:89` `avSumideroPone:90`
+`AV_LOSAS:6` `AV_SEP:18` `AV_ZONAS:20` `avenidasSin:23` `AVC:30` `avMateriales:32` `avTrazos:45` `avLosa:46` `avenidas:53` `avMarcas:65` `avTapa:88` `AV_SUMI:98` `avSumideroPone:99`
 
 ## js/mundo/maipu-avenidas-objetos.js — 16 KB, 108 líneas
 _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
@@ -783,9 +787,9 @@ _saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco dis
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 29 KB, 209 líneas
+## js/mundo/veredas-acabado.js — 29 KB, 210 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
-`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:47` `VR_GL_TIE:50` `VR_GL_SOL:54` `VR_GL_ASF:69` `VR_GL_PLA:88` `vrMateriales:95` `vrCorta:128` `vrBorde:131` `vrAdentro:134` `vrPerfil:136` `VR_Y:138` `vrSolera:139` `vrBandejones:143` `vrBarrios:151` `BAL:157` `vrSector:169` `vrParche:181` `vrDesgaste:186` `vrSumideros:202` `veredasAcabado:208`
+`VR_SUELO:8` `VR_TRIZ:12` `VR_RUIDO:13` `vrSombrea:14` `VR_GL_BAL:24` `VR_GL_PAS:47` `VR_GL_TIE:50` `VR_GL_SOL:54` `VR_GL_ASF:69` `VR_GL_PLA:88` `vrMateriales:95` `vrCorta:128` `vrBorde:131` `vrAdentro:134` `vrPerfil:136` `VR_Y:138` `vrSolera:139` `vrBandejones:143` `vrBarrios:151` `BAL:157` `vrSector:169` `VR_PARCHES:181` `vrParche:182` `vrDesgaste:187` `vrSumideros:203` `veredasAcabado:209`
 
 ## js/mundo/veredas-radier.js — 5 KB, 42 líneas
 _escobillado y arena, solo de cerca_
@@ -1025,6 +1029,10 @@ _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de l
 ## js/juego/orejas.js — 7 KB, 56 líneas
 _los puntos repetidos por las costuras de la foto cuentan como uno; la normal, por área_
 `orejasFinas:5` `linternaRedonda:32`
+
+## js/juego/pelo-jugables.js — 7 KB, 58 líneas
+_cola: false si esa figura no la lleva (trajes-figura.js)_
+`jugablePelos:15`
 
 ## js/juego/gente-trama.js — 9 KB, 95 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -1788,11 +1796,11 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 46 KB, 379 líneas
+## js/juego/golpes-vista.js — 46 KB, 380 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:113` `jefeHiere:117` `empapa:120` `dobla:123` `latigo:144` `frente:149` `acusa:159` `secuela:164` `miembro:173` `duele:178` `encoge:183` `tres:193` `desgarra:201` `pose:209` `cara:219` `rebota:228` `renguea:230` `jefeDobla:238` `cede:257` `repone:266` `cediendo:267` `empuja:273` `flaquea:278` `vence:280` `endereza:285` `remata:288` `corteDe:298` `vivo:299` `suelta:305` `arranca:320` `mocho:328` `trozoHuesos:329` `muere:335` `mochoCaido:342` `pedazos:349` `trozoPaso:357` `upd:365`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:114` `jefeHiere:118` `empapa:121` `dobla:124` `latigo:145` `frente:150` `acusa:160` `secuela:165` `miembro:174` `duele:179` `encoge:184` `tres:194` `desgarra:202` `pose:210` `cara:220` `rebota:229` `renguea:231` `jefeDobla:239` `cede:258` `repone:267` `cediendo:268` `empuja:274` `flaquea:279` `vence:281` `endereza:286` `remata:289` `corteDe:299` `vivo:300` `suelta:306` `arranca:321` `mocho:329` `trozoHuesos:330` `muere:336` `mochoCaido:343` `pedazos:350` `trozoPaso:358` `upd:366`
 
-## js/juego/golpes-motor.js — 9 KB, 89 líneas
+## js/juego/golpes-motor.js — 11 KB, 105 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
 `GOLMOT:6`
 

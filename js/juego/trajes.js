@@ -53,8 +53,8 @@ function trajeCarga(voc,n){
   if(trajeOtro(n))return TRAJE.pedido[c]||(TRAJE.pedido[c]=trajeCarga(voc,trajeNivel(n)).then(()=>figuraArma(voc,trajeNivel(n))).catch(e=>{delete TRAJE.pedido[c];throw e;}));
   return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{
     const p=TRAJE.piezas[c]=trajeAlto(_trajeReparte(trajeOnda(glbGeometry("t_"+voc+"_"+n))));return _trajeArchivo(p.userData.extras.color).then(()=>{
-      const g=TRAJE.geo[c]=_trajeCuerpo(voc,p),telas=[tramaPone(g,matPiel(g),true),tramaPone(p,matPiel(p,undefined,undefined,undefined,true))];
-      return Promise.all([g.userData.lista,p.userData.lista,...telas]).then(()=>trajePrepara(g,p)).then(()=>{g.userData.ok=true;});});
+      const g=TRAJE.geo[c]=_trajeCuerpo(voc,p),pelos=jugablePelos(g,voc),telas=[tramaPone(g,matPiel(g),true),tramaPone(p,matPiel(p,undefined,undefined,undefined,true))];
+      return Promise.all([g.userData.lista,p.userData.lista,...telas]).then(()=>pelos).then(pelo=>trajePrepara(g,p,...(pelo?[[pelo,peloMat()]]:[]))).then(()=>{g.userData.ok=true;});});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("traje "+c+": "+e.message);throw e;}));
 }
 

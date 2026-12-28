@@ -54,6 +54,7 @@ const GOLMOT={
     if(k==="camilla")return(i,x,y,z)=>{const h=nom[i];return /^([ft]\d|por|s[abc]\d)/.test(h)||h==="cuerpo"&&!(Math.abs(x)<0.47&&y>1.5&&Math.abs(z)<2.7);}; // del catre solo es blando el colchón, que está empapado
     if(k==="apretados")return i=>nom[i]==="barra"||nom[i]==="xba";
     if(k==="jauria")return i=>nom[i]==="cad";
+    if(k==="horapunta")return i=>/^pu/.test(nom[i]); // las puertas de tren del pecho
     return null;
   },
   // si el golpe cayó en algo duro, saltan chispas y suena a metal. Deja e.zm.enDuro para que no sangre
@@ -62,17 +63,32 @@ const GOLMOT={
     FXT.chispa(R.w.x,R.w.y,R.w.z,!fierro);sfxPegaBala("metal",R.w.x,R.w.y,R.w.z,fierro?1:0.7);return true;
   },
   /* ---- La Camilla ---- el catre no se dobla: lo que acusa son los tres que lleva encima, y se menea lo que cuelga. El golpeado se arquea entero y los otros dos, menos y después */
-  catre(m,hueso,F){const d=/[FVM]$/.exec(hueso),o=m.catre;m.catre={t:0,k:Math.min(1.4,Math.max(F,0.8)+(o?o.k*Math.exp(-o.t*3)*0.4:0)),d:d?d[0]:""};},
+  catre(m,hueso,F){const d=/[FVM]$/.exec(hueso),o=m.catre;m.catre={t:0,k:Math.min(1.4,Math.max(F,0.8)+(o?o.k*Math.exp(-o.t*3)*0.4:0)),d:d?d[0]:"",p:o?o.p:{F:0,V:0,M:0}};}, // p: cuánto está arqueado cada uno ahora; en una ráfaga sigue desde ahí y no vuelve a acostarse con cada bala
   catrePaso(m,h,dt){
     const o=m.catre,C=CONFIG.golpes.catre;o.t+=dt;if(o.t>C.dura){m.catre=null;return;}
     for(const l of "FVM"){
-      const mio=l===o.d,t=o.t-(mio?0:C.tarde);if(t<=0)continue;const u=t<C.entra?t/C.entra:Math.exp(-(t-C.entra)*C.vuelve),a=o.k*u*(mio?1:o.d?C.otros:C.todos),ti=Math.sin(t*47+l.charCodeAt(0))*C.tirita*a,pe=h["pe"+l],pc=h["pc"+l],ca=h["ca"+l],s=l==="V"?-1:1; // con el signo de cada uno al levantarse: el del otro extremo está acostado al revés
+      const mio=l===o.d,t=o.t-(mio?0:C.tarde),va=t<=0?o.p[l]:o.k*(mio?1:o.d?C.otros:C.todos)*(t<C.entra?1:Math.exp(-(t-C.entra)*C.vuelve)),a=o.p[l]+=(va-o.p[l])*(1-Math.exp(-dt*C.rapido)),ti=Math.sin(t*47+l.charCodeAt(0))*C.tirita*a,pe=h["pe"+l],pc=h["pc"+l],ca=h["ca"+l],s=l==="V"?-1:1; // con el signo de cada uno al levantarse: el del otro extremo está acostado al revés
       if(pe)pe.rotation.x+=C.arquea*a*s;if(pc){pc.rotation.x+=C.arquea*a;pc.rotation.z+=ti;}
       if(ca){ca.rotation.x+=C.cabeza*a*s;ca.rotation.z+=ti*2;}
     }
     const v=o.k*Math.exp(-o.t*2.2),q=Math.sin(o.t*C.cuelga);h.por.rotation.z+=0.09*v*q;h.por.rotation.x+=0.05*v*Math.cos(o.t*C.cuelga*0.8)-0.05*v;
     for(const [b,s] of [["bo0",1],["bo1",-1]]){h[b].rotation.z+=0.4*v*Math.sin(o.t*C.cuelga*0.75+s*0.12);h[b].rotation.x+=0.35*v*q;}
     for(let i=0;i<4;i++)h["sa"+i].rotation.x+=0.3*v*Math.sin(o.t*C.cuelga*0.9+i);
+  },
+  /* ---- las dos moles ---- el balazo entra como un empujón a dos resortes pesados: uno las echa atrás y el otro las tuerce hacia el lado herido. En una ráfaga los empujones se suman.
+     La Hora Punta: el golpe sube por el tronco vagón a vagón, la cabeza llega última y las puertas del pecho traquetean. La Camilla: el catre entero recula y se ladea sobre sus patas clavadas */
+  mole(e,m,d,w,F){ // d: hacia dónde iba la bala · w: dónde pegó
+    const C=CONFIG.golpes.mole[e.pes.k];if(!C)return;const c=Math.cos(e.g.rotation.y),n=Math.sin(e.g.rotation.y),lx=d.x*c-d.z*n,lz=d.x*n+d.z*c,lado=(w.x-e.x)*c-(w.z-e.z)*n,o=m.mole||(m.mole={x:[0,0,0],v:[0,0,0],L:[]}),f=Math.pow(clamp(F,...C.fuerza),C.calibre)*(e.pes.acc==="anda"?1:C.enAtaque),s=Math.abs(lado)>0.12?Math.sign(lado):Math.random()<0.5?-1:1;
+    o.t=0;o.v[0]+=lz*f*C.w;o.v[1]+=lx*f*C.w;o.v[2]+=s*f*C.w;
+  },
+  molePaso(k,m,h,dt){
+    const o=m.mole,C=CONFIG.golpes.mole[k];o.t+=dt;if(o.t>C.dura){m.mole=null;return;}
+    for(let q=Math.min(dt,0.1);q>1e-5;q-=1/120){const z=Math.min(q,1/120);for(let i=0;i<3;i++){o.v[i]+=(-C.w*C.w*o.x[i]-2*C.z*C.w*o.v[i])*z;o.x[i]=clamp(o.x[i]+o.v[i]*z,-C.tope,C.tope);}}
+    const [ad,la,tu]=o.x;
+    if(k==="camilla"){const b=h.cuerpo;b.position.z+=C.recula*ad;b.position.x+=C.recula*la;b.position.y-=C.baja*Math.abs(ad);b.rotation.x+=C.pit*ad;b.rotation.z-=C.rol*tu;b.rotation.y-=C.giro*tu;return;}
+    let a=ad,b=la,c=tu;C.sube.forEach(([n,p,g],i)=>{const L=o.L[i]||(o.L[i]=[0,0,0]),r=1-Math.exp(-dt*C.lag);L[0]+=(a-L[0])*r;L[1]+=(b-L[1])*r;L[2]+=(c-L[2])*r;[a,b,c]=L;h[n].rotation.x+=p*a;h[n].rotation.z-=p*b+g*0.5*c;h[n].rotation.y-=g*c;});
+    const v=Math.exp(-o.t*5)*C.tiembla,w=Math.sin(o.t*61);h.puL.rotation.y+=v*(0.5+0.5*w);h.puR.rotation.y-=v*(0.5-0.5*w);h.hal.rotation.z+=v*0.5*w;
+    for(const l of "LR"){const q=(l==="R"?1:-1)*tu;h["sh"+l].rotation.x+=C.brazo*(ad+0.8*q);} // el hombro herido se va más atrás
   },
   /* ---- La Hora Punta ---- 13 m no se echan atrás por un tubazo, pero algo tiene que sentirlo: se recogen las raíces de ese lado y tiemblan */
   raices(m,p,F){m.encoge={t:0,F:Math.min(1.4,Math.max(0.7,F)),p:m.K.raiz.worldToLocal(p.clone())};},
