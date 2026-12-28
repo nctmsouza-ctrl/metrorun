@@ -1,7 +1,7 @@
 # Metrorunners · tools/blender/trajes/cubrenuca.py — INGENIERO: el paño que cuelga del casco y tapa la nuca. ingeniero.py lo hace como un elipsoide y se veía una bola gris detrás de la cabeza:
 # aquí esos mismos puntos se acomodan como tela, pegados a la cabeza del modelo base, con pliegues que se abren hacia abajo. Cambia el .glb ya horneado (posición, normal y hueso; textura intacta).
 # Uso, después de hacer.py: python tools/blender/trajes/cubrenuca.py modelos/trajes/t_ingeniero_1.glb ...   y luego npm run trajes t_ingeniero
-import json, math, os, struct, sys
+import json, math, os, struct, subprocess, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cuerpo as C
@@ -9,6 +9,14 @@ import cuerpo as C
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
 EJE, RADIO = np.array([0, -0.05, 1.40]), np.array([0.09, 0.052, 0.075])   # el elipsoide de ingeniero.py
 ABRE, Z0, Z1, SALE = math.radians(84), 1.332, 1.49, 0.007   # hasta qué ángulo rodea por cada lado desde atrás, de qué altura a cuál, cuánto se separa de la piel (m)
+
+
+def tapa_lee(ruta, o):
+    """lo tapado (.tapa) en el orden de puntos del .glb; o = orden(modelo). En el archivo va en la numeración del juego, que es otra (tools/modelos-orden.js)"""
+    b = np.fromfile(ruta, np.uint8); f = np.c_[b & 15, b >> 4].ravel(); assert len(b) == len(o) + 1 >> 1, ruta + ": medido con otro modelo"; return f[o]
+def tapa_guarda(ruta, f, o):
+    q = np.zeros(len(o) + len(o) % 2, np.uint8); q[o] = f; q = q.reshape(-1, 2); (q[:, 0] | q[:, 1] << 4).astype(np.uint8).tofile(ruta)
+def orden(glb): return np.array(json.loads(subprocess.run(["node", os.path.join(RAIZ, "tools", "modelos-orden.js"), glb], capture_output=True, check=True).stdout))
 
 
 def sueltas(P, T):
