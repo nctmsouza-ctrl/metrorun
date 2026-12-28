@@ -26,6 +26,12 @@ function pesHeridas(sh){
     .replace("#include <clearcoat_normal_fragment_begin>","normal=golRelieve(normal,golH.w,vViewPosition);\n#include <clearcoat_normal_fragment_begin>");
 }
 const PES_SANA=new Float32Array(GOLPE_N*4);
+// de noche la linterna las dejaba blancas, como lámparas: se les modera la luz que reciben. Lejos quedan de silueta y al acercarse van saliendo a la luz. Lo que brilla solo (ojos, contorno) no cambia
+const PES_NOCHE={value:0};
+function pesNocheLuz(sh){sh.uniforms.pesNoc=PES_NOCHE;const L=CONFIG.noche.luzPes;
+  sh.fragmentShader="uniform float pesNoc;\n"+sh.fragmentShader.replace("vec3 totalDiffuse =",`{float l=dot(reflectedLight.directDiffuse+reflectedLight.directSpecular,vec3(.3,.59,.11)),q=mix(1.,mix(${L.cerca.toFixed(3)},${L.lejos.toFixed(3)},smoothstep(${L.de.toFixed(1)},${L.a.toFixed(1)},length(vViewPosition)))/(1.+l*${L.modera.toFixed(3)}),pesNoc);reflectedLight.directDiffuse*=q;reflectedLight.directSpecular*=q;reflectedLight.indirectDiffuse*=mix(1.,${L.pareja.toFixed(3)},pesNoc);
+ totalEmissiveRadiance+=vec3(.42,.58,.8)*pow(1.-saturate(dot(normal,normalize(vViewPosition))),1.6)*pesNoc*${L.contorno.toFixed(3)}*smoothstep(7.,16.,length(vViewPosition));} // contorno frío: a 20 m todavía se distingue que hay alguien
+vec3 totalDiffuse =`);}
 function pesTrae(k){
   const V=PESV.L[k]||(PESV.L[k]={k,listo:false});
   return V.pide||(V.pide=_trajeArchivo("t_p_"+k).then(()=>{
@@ -34,7 +40,7 @@ function pesTrae(k){
       const tex=new THREE.DataTexture(new Float32Array(MAX*(n*16+GOLPE_N*4)),n*4+GOLPE_N,MAX,THREE.RGBAFormat,THREE.FloatType);
       mt.onBeforeCompile=sh=>{antes(sh);pesPiel(sh,tex);
         // la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida
-        sh.fragmentShader="varying float pesTono;varying vec4 pesTinte;\n"+sh.fragmentShader.replace("totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r","totalEmissiveRadiance+=diffuseColor.rgb*max(0.,texture2D(roughnessMap,vUv).r-.25)*1.33").replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1))*"+(PIC?".98":".74")+";\n#ifdef USE_ROUGHNESSMAP\nfloat pesPiel_=texture2D(roughnessMap,vUv).r;pesPiel_=smoothstep(.05,.1,pesPiel_)*(1.-smoothstep(.2,.3,pesPiel_));diffuseColor.rgb*=mix(pesTinte.rgb,mix(vec3(.56,.44,.36),vec3(1.),pesTinte.a),pesPiel_);\ndiffuseColor.rgb=mix(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,pesTinte.a<1.5&&pesTinte.r+pesTinte.g+pesTinte.b!=3.?.6:1.),diffuseColor.rgb,pesPiel_);\n#endif");if(!PI||PIC)pesHeridas(sh);};mt.customProgramCacheKey=()=>"pes";if(PI?.viste)PI.viste(mt);else if(PIC)jefePiel(mt,PI);else if(PI)V.piel=jefePiel(mt,PI);
+        sh.fragmentShader="varying float pesTono;varying vec4 pesTinte;\n"+sh.fragmentShader.replace("totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r","totalEmissiveRadiance+=diffuseColor.rgb*max(0.,texture2D(roughnessMap,vUv).r-.25)*1.33").replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1))*"+(PIC?".98":".74")+";\n#ifdef USE_ROUGHNESSMAP\nfloat pesPiel_=texture2D(roughnessMap,vUv).r;pesPiel_=smoothstep(.05,.1,pesPiel_)*(1.-smoothstep(.2,.3,pesPiel_));diffuseColor.rgb*=mix(pesTinte.rgb,mix(vec3(.56,.44,.36),vec3(1.),pesTinte.a),pesPiel_);\ndiffuseColor.rgb=mix(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,pesTinte.a<1.5&&pesTinte.r+pesTinte.g+pesTinte.b!=3.?.6:1.),diffuseColor.rgb,pesPiel_);\n#endif");if(!PI||PIC)pesHeridas(sh);pesNocheLuz(sh);};mt.customProgramCacheKey=()=>"pes";if(PI?.viste)PI.viste(mt);else if(PIC)jefePiel(mt,PI);else if(PI)V.piel=jefePiel(mt,PI);
       if(ojos){const a=mt.onBeforeCompile,c=mt.customProgramCacheKey();mt.onBeforeCompile=sh=>{a(sh);ojos(sh);};mt.customProgramCacheKey=()=>c+"ojos"+k;}
       const so=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});so.onBeforeCompile=sh=>pesPiel(sh,tex);so.customProgramCacheKey=()=>"pes";
       const ori={};for(const h in HU)ori[h]=HU[h].slice(1);
@@ -75,6 +81,7 @@ function pesPegados(){
   L.length=n;
 }
 function pesDibuja(){
+  PES_NOCHE.value=NOC.k;
   camera.getWorldDirection(PESV.dir);const l=Math.hypot(PESV.dir.x,PESV.dir.z)||1;PESV.dir.x/=l;PESV.dir.z/=l;pesPrecarga();
   for(const k in PESV.L){const V=PESV.L[k];if(V.listo){V.usa=0;for(const m of V.mallas)m.geometry.instanceCount=0;}}
   for(const e of enemies){

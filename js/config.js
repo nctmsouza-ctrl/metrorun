@@ -962,6 +962,8 @@ const CONFIG = {
   /* ---- La noche vuelve todo más difícil (js/juego/noche.js) ----
      Los multiplicadores valen de noche cerrada; al anochecer y al amanecer suben y bajan de a poco. ?hora=noche la deja fija */
   noche: {
+    luzPes: { cerca: 0.9, lejos: 0.3, de: 4, a: 13, modera: 0.8, pareja: 0.6, contorno: 0.16 }, // cuánta luz les llega a las Pesadillas de noche: a «de» metros y a «a» metros · cuánto se modera la muy fuerte, para que la linterna no las queme · luz pareja · luz fría del contorno de lejos
+    pantalla: 0.78,       // brillo del minimapa y las barras de noche (1: como de día)
     ciega: 0.5,           // desde qué parte de la noche (0 a 1) el minimapa no muestra a las Pesadillas y Rubén no dice a cuántos metros están
     cantidad: 1.6,        // Pesadillas por foco
     tope: 1.4,            // enemigos vivos a la vez (director.maxActivos)
@@ -1084,7 +1086,7 @@ const CONFIG = {
     rieles: { abre: 0.3, largo: 13, ancho: 0.95, aviso: 1.02, entre: 0.6, dano: 22 }, puertas: { largo: 7, sep: 4.2, aviso: 0.86, cierra: 0.45, adelanta: 0.35, dano: 28 },
     prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: con qué se parte. Dónde aparece, en maipu-pajaritos-mision.js
 
-  linterna: { alcance: 34, abertura: 0.62, fuerza: 5.4, cerca: 16 }, // m, radianes, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
+  linterna: { alcance: 34, abertura: 0.56, orilla: 0.4, fuerza: 5.4, cerca: 16 }, // m, radianes, qué parte del haz es orilla suave, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
 
   /* ---- Lo que se dibuja encima del juego (true = vuelve a verse) ---- */
   ahora: {                 // qué toca hacer, dicho en la calle (js/juego/ahora-vista.js)
@@ -1601,7 +1603,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       alcance: 80,          // m: hasta dónde se siguen los rayos del sol y la luna
       calle: 1, interior: 0.8, metro: 0.5, // cuánto polvo hay en cada lugar
       sol: 0.0022, luna: 0.0018, ventana: 2,  // sol de día, luna de noche y cuánto del sol de afuera entra por las ventanas
-      linterna: 0.008, linternaNoche: 0.004, linternaLargo: 24, // fuerza del haz (de noche, menos: que se vea lo alumbrado y no el polvo) y largo (m)
+      linterna: 0.008, linternaNoche: 0.0025, linternaLargo: 24, // fuerza del haz (de noche, menos: que se vea lo alumbrado y no el polvo) y largo (m)
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },
     // reflector de PM-01 (ciclo-aire.js): m, opacidad de noche y de día, cuánto se inclina (radianes) y qué tan rápido · engorda: m desde donde se ensancha para no perderse de lejos · nace: en qué parte del alto termina de aparecer (de cerca no se le ve el corte de abajo)
