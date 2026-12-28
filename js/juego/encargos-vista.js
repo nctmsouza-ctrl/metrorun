@@ -75,7 +75,7 @@ function encDibuja(o,q,vivo,dt){
     R.aguja.rotation.z+=(1.07-on*1.75-R.aguja.rotation.z)*Math.min(1,dt*9);for(const a of R.arcos)a.visible=b>0&&Math.random()<(v===1?0.42:0.6);g.arco.visible=ve&&b>0;g.arco.scale.setScalar(0.7+Math.random()*(v===2?0.9:0.45));g.arco.material.opacity=0.5*b;
     if(falta&&!ya&&!v)halo(i,q.tableros[i].x,q.tableros[i].y+1.2,q.tableros[i].z);
   });
-  if(O.casa){O.casa.visible=ve&&vivo&&k.e===0;if(O.casa.visible)halo(0,q.deja.x,q.deja.y+0.5,q.deja.z);O.suelo.forEach((g,i)=>{g.visible=!!k&&k.e===2&&!!k.pm===!!i;if(g.visible)g.position.set(k.x,k.y,k.z);});if(k)for(const l of ENCV.liq)l.scale.y=Math.max(0.02,k.l);}
+  if(O.casa){O.casa.visible=ve&&vivo&&k.e===0;if(O.casa.visible)halo(0,q.deja.x,q.deja.y+0.5,q.deja.z);O.suelo.forEach((g,i)=>{g.visible=!!k&&k.e===2&&!!k.pm===!!i&&!pzpAire(q.id);if(g.visible){g.position.set(k.x,k.y,k.z);g.rotation.y=k.g||0;}});if(k)for(const l of ENCV.liq)l.scale.y=Math.max(0.02,k.l);}
   if(O.armas)O.armas.forEach((a,i)=>{const w=k?.a[i];a.suelo.visible=!!w&&w.s===1&&!st.pm;if(a.suelo.visible){a.suelo.position.set(w.x,w.y+0.05,w.z);halo(i,w.x,w.y+0.3,w.z);}const e=falta&&w&&!w.s?encBicho(o,p,i):null;encClava(a,e||null);if(e&&a.de===e)halo(i,e.x-Math.sin(e.g.rotation.y)*0.25,e.y+1.75,e.z-Math.cos(e.g.rotation.y)*0.25);});
 }
 /* ---- lo que se lee ---- [parte de la barra, qué se mide, cómo va, qué hacer, ¿a la vista?] */
@@ -112,7 +112,7 @@ function encSuceso(e){
   if(e.t==="traba")audDesde({...q.muebles[e.c],y:1.2},()=>{tone(420,690,0.5,"sawtooth",0.07);tone(655,1010,0.42,"sawtooth",0.04);_noiseBurst(0.4,1900,"bandpass",3,0.12,2600);});
   if(e.t==="patada"){encChispa(q.tableros[e.i]);puff(q.tableros[e.i].x,1.5,q.tableros[e.i].z,14,0x9fd4ff,1.4,0.5);}
   ENCV.nuevo=12;const a=ENC_AVISO[e.t]?.(e,q);if(!a)return;
-  if(a[0])sfx(a[0]);if(a[1])toast(a[1],a[2]||"#83ffd7",true);
+  if(a[0]&&!pzpSuena(e))sfx(a[0]);if(a[1])toast(a[1],a[2]||"#83ffd7",true);
 }
 // en el mapa grande, siempre; en el chico, solo el que se sigue o el que está cerca
 function encMapa(c,X,Z,grande){

@@ -18,7 +18,7 @@ _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 ## js/config-zonas.js — 5 KB, 50 líneas
 _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m entre ganchos · alto: el riel · r: _
 
-## js/config-piezas.js — 23 KB, 136 líneas
+## js/config-piezas.js — 23 KB, 137 líneas
 _en qué zona se instala cada una, y cómo se dice. El punto justo es su puesta (pzDonde)_
 
 ## js/config-volver.js — 20 KB, 131 líneas
@@ -1473,9 +1473,9 @@ _¿todavía hay que llevarlo? Mientras tanto Catalina no se separa de él_
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
 `ZON_:8` `zonasPide:17` `zonaLugar:24` `zonaOla:37` `zonaSigue:41` `zonaLlama:43` `zonaUsar:48` `zonaCumplida:67` `zonaPaso:74` `zonasGuardadas:92`
 
-## js/juego/piezas.js — 8 KB, 98 líneas
+## js/juego/piezas.js — 9 KB, 109 líneas
 _en qué zona se instala cada una, y dónde_
-`PZA_:8` `PZ_ZONA:10` `pzNace:18` `pzLugar:24` `pzCae:31` `pzUsar:33` `pzAnda:50` `pzGuardado:66` `pzFaltan:76` `pzAhora:78` `pzAca:87` `PZ_PRUEBA:97`
+`PZA_:8` `PZ_ZONA:10` `pzNace:18` `pzLugar:24` `pzDelante:32` `pzCae:42` `pzUsar:44` `pzAnda:61` `pzGuardado:77` `pzFaltan:87` `pzAhora:89` `pzAca:98` `PZ_PRUEBA:108`
 
 ## js/juego/zonas-modos.js — 7 KB, 97 líneas
 _lo que hay al lado de lo que se defiende y no se mueve (junto: la antena, la bomba, la mesa): choca igual juga_
@@ -1935,7 +1935,7 @@ _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del p
 _lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta que toque. El farol que lo señala,_
 `ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:23` `zonaDuerme:39` `zonaSuceso:44` `zonaEntrega:67` `zonaLinea:69` `zonaLineas:74` `zonaFaltan:84` `zonaMapa:88` `updZonasPM:96`
 
-## js/juego/piezas-vista.js — 6 KB, 81 líneas
+## js/juego/piezas-vista.js — 7 KB, 81 líneas
 _instalada: sola, sobre su mesita o colgada del techo_
 `PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:22` `pzBulto:26` `pzSoltar:28` `pzToma:29` `piezasInstalar:30` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
 
@@ -1995,9 +1995,13 @@ _a qué z está el frente de un mueble en ese punto; si no hay nada ahí, z0_
 _el tablero: chapa esmaltada con la línea y sus estaciones, saltada en los bordes, y lo que él anota encima_
 `NV_LINEA:6` `nvLinea:8` `nvCajon:25` `nvLampara:31` `nvRadio:40` `nivelesCosas:48` `nvBrillo:54` `nvAnda:55`
 
-## js/juego/piezas-pone.js — 7 KB, 77 líneas
+## js/juego/piezas-pone.js — 7 KB, 78 líneas
 _en el suelo o en alto: hay que agacharse para dejarla_
 `PZP:4` `pzpMesa:11` `pzpMarca:17` `pzpInstalar:29` `pzPone:34` `pzpFin:41` `pzpOjo:52` `updPone:58`
+
+## js/juego/piezas-alza.js — 5 KB, 58 líneas
+_dónde está apoyado un bulto ahora: {x,y,z,g: su giro,pm}, o null si nadie lo ve apoyado_
+`PZL:5` `pzpSitio:8` `pzpAnota:17` `pzpCambia:26` `pzpSube:44` `pzpGuia:54`
 
 ## js/juego/encargos-vista.js — 15 KB, 153 líneas
 _lo que llega del servidor_

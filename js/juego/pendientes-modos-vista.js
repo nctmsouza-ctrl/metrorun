@@ -37,7 +37,7 @@ function pmSuceso(e,q){
   if(e.t==="golpea"){if(!st.pm&&pmCerca(e,PMO_.oido.oye)){pmPuerta(e);puff(e.x,e.y,e.z,2,0xb8ad96,0.5,0.5);}return;}
   if(e.t==="mira"||e.t==="cuenta"){PMV.n=-1;if(e.t==="mira")audDesde(q.iba,()=>{_noiseBurst(0.16,900,"bandpass",1.2,0.14,380);tone(150,96,0.35,"sawtooth",0.035);});return;}
   const a=PM_AVISO[e.t]?.(e);if(!a)return;
-  if(a[0])sfx(a[0]);if(a[1]&&!st.pm)toast(a[1],a[2]||"#83ffd7",true);
+  if(a[0]&&!pzpSuena(e))sfx(a[0]);if(a[1]&&!st.pm)toast(a[1],a[2]||"#83ffd7",true);
 }
 // sonidos que se repiten mientras dura cada cosa. Devuelve cada cuántos segundos
 function pmSuena(q,k,p){

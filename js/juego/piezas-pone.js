@@ -1,11 +1,11 @@
 /* Metrorunners · js/juego/piezas-pone.js — instalar una pieza en PM-01: su lugar espera marcado con cinta y su nombre, el que la lleva la baja hasta ahí con las manos (agachado si va en el
    suelo), y recién apoyada parte. Números en CONFIG.piezas.pone; la regla de dónde pararse, en pzDonde (piezas.js). Solo dibujo. Script clásico: va después de niveles-cosas.js. */
 "use strict";
-const PZP={va:[],marcas:{},halo:null}; // va: {id, K: quién la baja, B: su bulto, yo, o: el compañero, t, da: ¿ya está apoyada?}
+const PZP={va:[],marcas:{},halo:null}; // va: {id, K: quién la baja, B: su bulto, yo, o: el compañero, P: dónde queda, C: sus tiempos, t, da: ¿ya está apoyada?, suelo: la deja en el piso, sube: la levanta (las dos, en piezas-alza.js)}
 const pzpDe=q=>PZP.va.find(q);
 // en el suelo o en alto: hay que agacharse para dejarla
 const pzpBajo=id=>{const D=PZA_.lista[id];return !D.cuelga&&D.puesta[1]-pzDonde(id).y<0.3;};
-const pzAgacha=()=>!!pzpDe(v=>v.yo&&v.bajo&&v.t<PZA_.pone.baja+0.15);
+const pzAgacha=()=>!!pzpDe(v=>v.yo&&v.bajo&&(v.sube?v.t>0&&v.t<v.C.toma+v.C.sube*0.55:v.t<v.C.baja+0.15));
 // la pieza ya está en su lugar: lo que cuenta para dibujarla puesta
 const pzpLista=id=>!!ciclo.alijo.pz?.[id]&&!pzpDe(v=>v.id===id&&!v.da);
 function pzpMesa(g,D){ // sobre lo que va, si no hay banco: está desde antes que la pieza
@@ -34,36 +34,38 @@ function pzpInstalar(){ // una vez (la llama piezasInstalar)
 function pzPone(id,e){
   const o=e.mio?null:otros.get(e.j),K=e.mio?CUERPO:o?.K,B=e.mio?pzMio(id).tp:o?.piezas?.[id];
   if(!B||K.bulto!==B||escenas.current!=="metro-pm01")return false;
-  const C=PZA_.pone,D=PZA_.lista[id],[x,y,z,g]=D.puesta,q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),g+Math.PI),p=new THREE.Vector3(x,y+D.baja,z),v={id,K,B,o,yo:!!e.mio,bajo:pzpBajo(id),echa:D.cuelga?0:pzpBajo(id)?C.echa[1]:C.echa[0],t:0,da:false};
+  for(const v of PZP.va.filter(v=>v.B===B))pzpFin(v); // la instaló antes de terminar de levantarla
+  const C=PZA_.pone,D=PZA_.lista[id],[x,y,z,g]=D.puesta,q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),g+Math.PI),p=new THREE.Vector3(x,y+D.baja,z),v={id,K,B,o,P:[x,y,z],C,yo:!!e.mio,bajo:pzpBajo(id),echa:D.cuelga?0:pzpBajo(id)?C.echa[1]:C.echa[0],t:0,da:false,pm:true};
   for(const b of v.yo?[B,pzMio(id).fp]:[B])Object.assign(b,{donde:p.clone(),hacia:q,baja:0});
   PZV.puestas[id].userData.prende?.(false);PZP.va.push(v);return true;
 }
 function pzpFin(v){
-  for(const b of v.yo?[v.B,pzMio(v.id).fp]:[v.B]){b.donde=b.hacia=null;b.baja=b.echa=0;b.suelta=false;b.malla.visible=true;}
-  if(v.K.bulto===v.B){v.B.malla.parent?.remove(v.B.malla);cargarBulto(v.K,null);}
-  PZP.va.splice(PZP.va.indexOf(v),1);const f=PZV.puestas[v.id].userData.prende;if(f){f(true);const [x,y,z]=PZA_.lista[v.id].puesta;sfxEn("interact",{x,y,z},20);} // recién sola, parte
+  for(const b of v.yo?[v.B,pzMio(v.id).fp]:[v.B]){b.donde=b.hacia=null;b.baja=b.echa=0;b.w=undefined;b.suelta=false;b.malla.visible=true;}
+  if(!v.sube&&v.K.bulto===v.B){v.B.malla.parent?.remove(v.B.malla);cargarBulto(v.K,null);}
+  PZP.va.splice(PZP.va.indexOf(v),1);if(v.suelo||v.sube)return;const f=PZV.puestas[v.id].userData.prende;if(f){f(true);const [x,y,z]=PZA_.lista[v.id].puesta;sfxEn("interact",{x,y,z},20);} // recién sola, parte
 }
 // lo que sigue en las manos aunque la regla ya no lo cuente. fp: primera persona, solo hasta que toca su lugar
 const pzpBulto=o=>pzpDe(v=>v.o===o)?.B||null;
 const pzpMio=()=>pzpDe(v=>v.yo);
-const pzpFP=()=>{const v=pzpMio();return v&&!v.da?pzMio(v.id).fp:null;};
+const pzpFP=()=>{const v=pzpMio();return v&&!v.da&&!v.sube?pzMio(v.id).fp:null;};
 // en primera persona la vista se va con el cuerpo, que se echa encima: si no, los brazos no llegan y se les ve el hombro cortado. [x, z] en m
 const _pzpOjo=[0,0];
 function pzpOjo(){
   const v=pzpMio();_pzpOjo[0]=_pzpOjo[1]=0;if(!v)return _pzpOjo;
-  const [x,,z]=PZA_.lista[v.id].puesta,d=Math.hypot(x-st.x,z-st.z)||1,C=PZA_.pone,w=v.da?1-suave((v.t-C.baja)/C.suelta):suave(v.t/C.baja),k=clamp(d-C.ojo[0],0,C.ojo[1])*w/d;
+  const [x,,z]=v.P,d=Math.hypot(x-st.x,z-st.z)||1,C=PZA_.pone,w=v.sube?pzpEcha(v):v.da?1-suave((v.t-v.C.baja)/v.C.suelta):suave(v.t/v.C.baja),k=clamp(d-C.ojo[0],0,C.ojo[1])*w/d;
   _pzpOjo[0]=(x-st.x)*k;_pzpOjo[1]=(z-st.z)*k;return _pzpOjo;
 }
 // un cuadro (la llama updTraidas, antes de repartir los bultos)
 function updPone(dt){
-  const C=PZA_.pone,A=ciclo.alijo,p=ZONV.p,lleva=pzLleva(players[0]);
+  const A=ciclo.alijo,p=ZONV.p,lleva=pzLleva(players[0]);
   for(const v of [...PZP.va]){
-    if(v.o&&!otros.has(v.o.id)||v.yo&&(st.inmovil||!enMetro(players[0]))||v.K.bulto!==v.B){pzpFin(v);continue;}
-    v.t+=dt;const D=PZA_.lista[v.id],[x,y,z]=D.puesta,u=suave(v.t/C.baja);
+    if(v.o&&!otros.has(v.o.id)||v.yo&&(st.inmovil||enMetro(players[0])!==v.pm)||v.K.bulto!==v.B){if(!v.nuevo||v.K.bulto){pzpFin(v);continue;}}
+    const C=v.C;if(v.sube){pzpSube(v,dt);continue;}
+    v.t+=dt*(v.suelo?pzpPrisa(v):1);const [x,y,z]=v.P,u=suave(v.t/C.baja);
     if(v.yo&&Math.hypot(st.vx,st.vz)<1)st.face+=giroCorto(Math.atan2(-(x-st.x),-(z-st.z))-st.face)*Math.min(1,12*dt);
     if(!v.da){for(const b of v.yo?[v.B,pzMio(v.id).fp]:[v.B])b.baja=u;
       v.B.echa=v.echa*u;
-      if(v.t>=C.baja){v.da=true;cargaSuelta(v.K,escenas.metroScene);v.B.malla.visible=false;v.B.baja=0;sfxEn("clava",{x,y,z},20);}}
+      if(v.t>=C.baja){v.da=true;cargaSuelta(v.K,v.pm?escenas.metroScene:scene);v.B.malla.visible=false;v.B.baja=0;sfxEn("clava",{x,y,z},20);}}
     else v.B.echa=v.echa*(1-suave((v.t-C.baja)/C.suelta));
     if(v.t>=C.baja+C.suelta)pzpFin(v);
   }

@@ -67,7 +67,7 @@ function pendDibuja(q,p,cual,hecho){
   O.deja.c.visible=cual&&!f;if(O.iba.c)O.iba.c.visible=hecho||q.modo==="escucha"&&!!k.on;
   if(O.luces)O.luces.forEach((l,i)=>l.material.emissiveIntensity=hecho||f&&k.n>i&&!(k.n===q.puntos.length&&i===q.vuelve)?2.2:0);
   if(O.fajos)O.fajos.forEach((g,i)=>g.visible=!!f&&!k.h?.[q.puntos[i].id]);
-  if(O.suelo){O.suelo.visible=k.e===2;if(k.e===2)O.suelo.position.set(k.x,k.y,k.z);}
+  if(O.suelo){O.suelo.visible=k.e===2&&!pzpAire(q.id);if(k.e===2){O.suelo.position.set(k.x,k.y,k.z);O.suelo.rotation.y=k.g||0;}}
   if(q.modo==="cual"){if(f)PENV.b[q.id]=k.b;pendEspejos(q,O,f?k.b:hecho?PENV.b[q.id]??0:-1,hecho);}
   if(O.iba.g.palos)O.iba.g.palos.forEach((m,i,L)=>m.visible=hecho||i<(k.v||0)*L.length);
   // el resplandor, en lo que toca ahora
