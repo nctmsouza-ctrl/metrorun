@@ -94,7 +94,8 @@ vEdP=(modelMatrix*batchingMatrix*vec4(position,1.)).xyz;vEdN=mat3(batchingMatrix
 vEdP=(modelMatrix*vec4(position,1.)).xyz;vEdN=mat3(modelMatrix)*normal;
 #endif`);
     s.fragmentShader="varying vec3 vEdP;varying vec3 vEdN;\n"+VR_RUIDO+(OXI_USA.has(T[0])?OXI_GL:T[0]==="muro"?CASC_GL:"")+s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
-float edfR=0.,edfM=1.;{vec3 w=abs(vEdN);float EDF_V=step(w.y,.6);vec2 e=EDF_V<.5?vEdP.xz:w.x>w.z?vEdP.zy:vEdP.xy;e+=300.;
+float edfR=0.,edfM=1.;{vec3 w=abs(vEdN);float EDF_V=step(w.y,.6);vec2 e=EDF_V<.5?vEdP.xz:w.x>w.z?vEdP.zy:vEdP.xy;e+=300.;if(EDF_V>.5&&(w.x>w.z?vEdN.x:vEdN.z)>0.)e.x+=37.2; // dos muros que se miran no pueden llevar la misma mancha en espejo
+
 const mat2 G=mat2(.8,.6,-.6,.8);vec2 u=e+(vec2(vrN(e*2.1+90.),vrN(e*2.1+140.))-.5)*.3+(vec2(vrN(e*9.+20.),vrN(e*9.+50.))-.5)*.09;
 ${EDF_GL[T[0]]}}`).replace("#include <color_fragment>","#include <color_fragment>\n"+(T[0]==="muro"?CLARO_VIEJO:"")).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+edfR,.1,1.);").replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\nmetalnessFactor*=edfM;");};}
 // suma el grano de una foto sobre una textura ya pintada que tiene su propio dibujo de juntas (los sillares del Templo); n: cuántas veces cabe
