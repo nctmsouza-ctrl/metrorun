@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 219 KB, 1780 líneas
+## js/config.js — 220 KB, 1780 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -1011,7 +1011,7 @@ _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
 `MCOR:5` `mcorBusca:7` `mcorArma:24` `mcorLuz:64` `mcorEtiqueta:90`
 
-## js/juego/cejas.js — 31 KB, 235 líneas
+## js/juego/cejas.js — 32 KB, 235 líneas
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
 `cejasNacen:5` `cejaPena:43` `cejasMueve:45` `peloSuma:51` `nacimientoPelos:58` `patillaPelos:82` `peloLleno:150` `flequilloPelos:156` `nucaPelos:190` `sienesPelos:208`
 
@@ -1894,9 +1894,9 @@ _el pie que quedó muy atrás da el paso ya: no arrastra el cuerpo_
 _lo calculan ov.py y pliega_o.py: cuánto gira cada vértebra respecto de la anterior para cerrar la rueda (grado_
 `REL:10` `PLIEGA:11` `CARA:12` `COLA:24` `CUBRE:79` `PANZA:80` `oviPide:82` `oviAvisos:112`
 
-## js/juego/pesadillas-cortina-vista.js — 25 KB, 199 líneas
+## js/juego/pesadillas-cortina-vista.js — 25 KB, 201 líneas
 _postura · manos: [derecha, izquierda] y cada una [afuera, arriba, atrás] desde el eje del cuerpo (m) · aro: [a_
-`viste:108` `corPide_:139` `LUZ:171` `luzPaso:173` `luzDe:179` `tapa:184` `avisos:190`
+`viste:108` `corPide_:139` `LUZ:173` `luzPaso:175` `luzDe:181` `tapa:186` `avisos:192`
 
 ## js/juego/pesadillas-abrazo-vista.js — 14 KB, 112 líneas
 _la muñeca, desde el pecho; el hombro acompaña_
