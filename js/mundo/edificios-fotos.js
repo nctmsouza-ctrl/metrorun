@@ -86,7 +86,9 @@ function edificioDesgaste(m,k,T=EDF_TIPO[k]){if(!T)return;const q=m.onBeforeComp
   m.defines=Object.assign({},m.defines||{},{["EDF_"+T[0].toUpperCase()]:"",EDF_C:T[1].toFixed(2)}); // los defines separan los programas: la función es la misma para todos
   m.onBeforeCompile=(s,r)=>{if(q)q.call(m,s,r);if(OXI_USA.has(T[0]))s.uniforms.uTriz=oxidoTex();else if(T[0]==="muro")s.uniforms.uTriz=oxidoTex(CASC,"cascaron");
     s.vertexShader="varying vec3 vEdP;varying vec3 vEdN;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
-#ifdef USE_BATCHING
+#if defined(USE_INSTANCING)
+vEdP=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;vEdN=mat3(instanceMatrix)*normal;
+#elif defined(USE_BATCHING)
 vEdP=(modelMatrix*batchingMatrix*vec4(position,1.)).xyz;vEdN=mat3(batchingMatrix)*normal;
 #else
 vEdP=(modelMatrix*vec4(position,1.)).xyz;vEdN=mat3(modelMatrix)*normal;

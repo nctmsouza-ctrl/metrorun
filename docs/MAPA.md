@@ -10,7 +10,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 ## js/core/fallas.js — 3 KB, 27 líneas
 `FALLAS:6` `fallaAvisa:7` `cuida:17`
 
-## js/config.js — 190 KB, 1657 líneas
+## js/config.js — 190 KB, 1658 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -178,17 +178,21 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _fuerza de la ráfaga en un punto, de 0 a 1: en promedio 0,4_
 `VIENTO:5` `vientoEn:7` `VIENTO_GL:8` `vientoPone:11` `cableMaterial:15` `cableVivo:23`
 
-## js/mundo/follaje.js — 8 KB, 84 líneas
+## js/mundo/follaje.js — 8 KB, 89 líneas
 _celdas de la lámina; la hoja de palma ocupa dos_
-`FOL_C:6` `FOL_UV:7` `FOL:8` `follajeImagen:9` `FOL_VERT:16` `FOL_CORTE:34` `FOL_MADERA:37` `FOL_MAPA:44` `follajeMaterial:47` `follajeSombra:67` `follajeBajo:74`
+`FOL_C:6` `FOL_UV:7` `FOL:8` `follajeImagen:9` `FOL_VERT:16` `FOL_CORTE:39` `FOL_MADERA:42` `FOL_MAPA:49` `follajeMaterial:52` `follajeSombra:72` `follajeBajo:79`
 
 ## js/mundo/arbol-formas.js — 17 KB, 136 líneas
 _puntos del eje, suavizados y más juntos abajo_
 `arbPunto:8` `arbTubo:10` `arbSuave:19` `arbTronco:25` `arbMatas:50` `arbHoja:55` `arbCopa:63` `arbCedro:97` `arbPalma:112` `ARB_CAT:125`
 
-## js/mundo/arboles.js — 3 KB, 27 líneas
+## js/mundo/repetidas.js — 5 KB, 49 líneas
+_las formas van en el orden en que llegan: primero lo de cerca, que tapa a lo demás_
+`RPT:6` `repetidas:8` `rptPone:18` `rptEntra:20` `rptPaso:37`
+
+## js/mundo/arboles.js — 3 KB, 28 líneas
 _qué forma le toca a cada uno: solo se modelan las que se usan_
-`ARB:5` `arbolesPlanta:7` `arbolesPaso:23`
+`ARB:5` `arbolesPlanta:7` `arbolesPaso:24`
 
 ## js/mundo/agua.js — 5 KB, 46 líneas
 _anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
@@ -202,9 +206,9 @@ _«E · Abrir»: la tecla va en su estación. El texto queda entero, con su punt
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:250` `aStore:305` `ALISO:307` `alisoDe:308` `alisar:310` `ALI:315` `abat:316` `aq:326` `abx:346` `FRM:355` `setFr:356` `WP:366` `lq:367` `alb:370` `fq:376` `hq:379` `lrb:384` `aseg:390` `acylL:397` `ivMinus:403` `rectMinus:413` `wallF:436` `floorF:437` `acolW:442` `acol:449` `alit:455` `gridDel:456` `ALODM:466` `aflush:494` `juntarChicos:496`
 
-## js/mundo/edificios-fotos.js — 13 KB, 101 líneas
+## js/mundo/edificios-fotos.js — 13 KB, 103 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
-`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `OXI:16` `oxidoTex:17` `OXI_GL:20` `CASC:26` `edificioFoto:32` `EDF_GL:38` `metalViejo:84` `edificioDesgaste:85` `edificioGrano:99`
+`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `OXI:16` `oxidoTex:17` `OXI_GL:20` `CASC:26` `edificioFoto:32` `EDF_GL:38` `metalViejo:84` `edificioDesgaste:85` `edificioGrano:101`
 
 ## js/mundo/arquitectura-unidades.js — 14 KB, 226 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -1231,9 +1235,9 @@ _gaF: 0 nada · 1 hacia el muro · 2 pasa el borde del techo. gaX, gaY, gaZ: a d
 _¿ya se ganó? Lo decide el nivel del traje puesto. Sin traje anotado (duelo, partidas de prueba) se tienen toda_
 `HAB:7` `HORDEN:9` `HABZ:17` `zonaPone:28` `habZona:37` `habHace:61` `habExtra:81` `habVel:92` `placaAguanta:97` `balaPinta:104` `habTiempos:110` `habLimpia:130` `habServidor:137` `cargaSalta:152` `quiebreSalta:159` `cuerdaEmpezar:168` `cuerdaPaso:179` `habGolpe:202` `habMuerte:203` `habRegen:204` `habNo:207` `trySkill:209` `habGasta:219` `habEntrada:225` `habCaida:227` `habPide:232` `habDelante:240` `habMira:245` `habCae:250` `habPared:252` `habAmarra:261` `habCompa:273` `habEnemigo:284` `habTirado:295` `HACE:307` `habEmbiste:361` `habSuceso:374`
 
-## js/juego/perro.js — 12 KB, 190 líneas
+## js/juego/perro.js — 12 KB, 195 líneas
 _aparece junto a su dueño: no había cómo llegar, o cambió de lugar por un ascensor o la compuerta_
-`PER_:8` `perroNuevo:9` `perroSuelta:15` `perroVuelve:16` `perroAparece:18` `perroMira:22` `perroTopa:24` `perroPisa:26` `perroVa:42` `perroManda:57` `perroMuerde:59` `perroOrden:61` `perroGuiaA:69` `perrosPaso:72` `PERRO_HACE:78` `perroPaso:124` `perroLado:134` `perroSigue:143` `perroVigila:175` `perrosVer:185`
+`PER_:8` `perroNuevo:9` `perroSuelta:15` `perroVuelve:16` `perroAparece:18` `perroMira:22` `perroTopa:24` `perroPisa:26` `perroVa:42` `perroManda:57` `perroMuerde:59` `perroOrden:61` `perroGuiaA:69` `perrosPaso:72` `PERRO_HACE:78` `perroPaso:124` `perroLado:139` `perroSigue:148` `perroVigila:180` `perrosVer:190`
 
 ## js/juego/arsenal.js — 4 KB, 59 líneas
 _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ninguna cabe, o null si ya las tiene_
