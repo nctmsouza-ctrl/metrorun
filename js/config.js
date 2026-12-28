@@ -128,7 +128,7 @@ const CONFIG = {
     cadera: { p: [0.02, 0.03], giro: 0.12 },   // la corta, en la cadera derecha: alto y atrás de la empuñadura (m), y cuánto va echada atrás (rad)
     // el arma larga cuelga de la correa (personajes-fusil.js) · cae: qué parte de lo que se ladea la espalda corrige para seguir hacia el suelo (negativo: se acuesta, y la culata se aleja de la cabeza) · atrasa: cuánto le cuesta seguir un giro · resorte: [rapidez, cuánto se pasa: menos es más] · tope: rad de cada giro · separa: cuánto se despega de la ropa al atrasarse · baja: m que resbala hacia el cañón cuando el tronco se dobla, para que la culata no llegue a la cara
     fusil: { cae: -0.12, atrasa: 5, resorte: [9, 0.5], tope: [0.4, 0.1], separa: 0.08, baja: 0.17,
-      piso: { vuelve: 0.2, lado: 0.33, baja: 0.08, alto: 0.045, pasa: 0.3, giro: 11, rapidez: 4.5 } }, // tendido de espaldas queda a su lado, y demora «pasa» s en llegar o volver, sin pasar de «giro» rad/s ni «rapidez» m/s: qué tan de costado vuelve a la espalda · m del pecho hacia afuera y hacia la cabeza · m sobre el suelo
+      piso: { vuelve: 0.2, cae: [0.4, 0.35], rastra: [0.4, -0.34], sube: 0.9, lado: 0.33, baja: 0.08, alto: 0.045, pasa: 0.3, giro: 11, rapidez: 4.5 } }, // tendido de espaldas queda a su lado, y demora «pasa» s en llegar o volver (rastra: «lado» y «baja» cuando se arrastra; sube: s en volver a la espalda al pararse desde ahí), sin pasar de «giro» rad/s ni «rapidez» m/s: qué tan de costado vuelve a la espalda · m del pecho hacia afuera y hacia la cabeza · m sobre el suelo
     fierro: { p: [0.05, -0.04], giro: 1.05,    // el fierro, en la cadera izquierda; se mece y la pierna lo empuja (personajes-fierro.js)
       radio: [0.1, 0.1, 0.11, 0.11], abre: 0.5, sale: 40, vuelve: 7, // m que ocupan rodilla, canilla, tobillo y pie · rad que se abre como mucho · qué tan rápido lo empuja la pierna y qué tan rápido vuelve
       piso: 0.04, // m que deja entre la punta y el suelo
@@ -1513,7 +1513,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     volver: 0.55,     // s en pasar a arrastrarse o pararse
     vuelta: 1.4,      // s en darse vuelta en el suelo si quedó de espaldas o mirando al otro lado
     estira: 0.27,     // m más que se separa el tobillo de la cadera, ya caído
-    tiende: 0.42, tiendeDura: 0.7, // m más que se separa la rodilla del cuello, y s que tarda: el cuerpo se abre en vez de quedar plegado
+    tiende: 0.42, tiendeDesde: 0.42, tiendeDura: 0.7, // m más que se separa la rodilla del cuello, y s en que empieza y que tarda: el cuerpo se abre en vez de quedar plegado
+    // el herido que espera ayuda. desde, cada: s en que empieza y que dura cada encogida · recoge, suelta: en qué parte de ella termina de recoger la pierna y empieza a estirarla · pierna: cuánto la recoge · mano: m a los que la mano queda del vientre · cabeza, pecho: rad que la levanta y que respira · jadeo: rad/s
+    vive: { desde: 1.1, cada: 3.6, recoge: 0.35, suelta: 0.55, pierna: 0.3, fuerza: 0.05, mano: 0.21, cabeza: 0.75, pecho: 0.035, jadeo: 4.2 },
     arma: 0.42, armaCae: 0.2, armaLado: 0.28 // s en que el arma pasa de la mano a colgar de la correa · m que baja y se aparta del cuerpo en el camino
   },
 
