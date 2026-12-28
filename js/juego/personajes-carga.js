@@ -44,8 +44,8 @@ function _cargaPlomo(K){
   (B.muneca||(B.muneca=new THREE.Quaternion())).setFromAxisAngle(_cg.X,(B.vuelca||0)*(B.cede??CARGA.cede)-t);
 }
 // de dónde se toma ahora: lo que se levanta acostado cambia de asa mientras sube (asaBaja: el asa cuando está abajo del todo)
-const _cgA=[0,0,0];
-function _cargaAsa(B){if(!B.asaBaja||!(B.baja>0))return B.asa;for(let i=0;i<3;i++)_cgA[i]=lerp(B.asa[i],B.asaBaja[i],B.baja);return _cgA;}
+const _cargaLe=[0,0,0];
+function _cargaAsa(B){if(!B.asaBaja||!(B.baja>0))return B.asa;for(let i=0;i<3;i++)_cargaLe[i]=lerp(B.asa[i],B.asaBaja[i],B.baja);return _cargaLe;}
 // resuelve una mano: lado 1 derecha, -1 izquierda. base: posición del bulto en el marco del pecho
 function _cargaMano(K,lado,base,t,peso,fp){
   const Q=_aq,C=_cg,A=lado>0?K.armR:K.armL,a=_cargaAsa(K.bulto),h=C.q.copy(_cargaTomas(K.bulto)[t]);
