@@ -1308,6 +1308,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     color: 0x6d0d10, oscura: 0x3a0a0c, // personas · infectados y jefes
     gotas: 9, cabeza: 2.2, // gotas por balazo, y cuánto más en la cabeza
     rocio: [0x7a1418, 0x5e1114], // el reventón en el punto del golpe, más claro que las gotas para que se vea de noche: personas · infectados y jefes
+    pegado: [0.12, 0.45], // parte de su velocidad que lleva el chorro antes y después de cortarse en gotas: con 1, se despega entero de la herida
     rompe: 0.55, trozos: 12, // a qué parte de su vida (0 a 1) el chorro se corta en gotas que caen, y cuántas por cada uno
     fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
     jefe: 2.2,        // cuánto más grande sale en los jefes y las grandes
@@ -1488,6 +1489,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     grande: { horapunta: 0.3, camilla: 0.3, abrazo: 0.85, tabique: 0.8 }, // cuánto del golpe acusa cada grande. Antes todas 0.3, pensado para La Hora Punta (13 m): El Abrazo y El Tabique son del porte de uno y no se movían
     duro: 0.8, // m: si detrás de una baranda o una manguera hay carne así de cerca, el golpe entra en la carne; si no, chispas y nada de sangre
     sale: { horapunta: 0.4 }, // m hacia quien pega desde donde salta la sangre: con menos, sus raíces la tapaban
+    raices: { dura: 1.2, entra: 0.06, vuelve: 2.6, radio: 4, gira: 0.24, tirita: 0.1, recoge: 0.1, empuja: 0.38, tiembla: 0.1 }, // La Hora Punta: s, m a la redonda, rad que se recogen y tiritan, cuánto se achican, y m que la falda se corre y tiembla
     catre: { dura: 1.6, entra: 0.07, vuelve: 3, tarde: 0.09, otros: 0.45, todos: 0.85, arquea: 0.34, cabeza: 0.6, tirita: 0.09, cuelga: 11 }, // los tres de La Camilla: s, y rad que se arquean, se les va la cabeza y tiritan · todos: si el golpe dio en el colchón, lo acusan los tres · cuelga: qué tan rápido se menean las bolsas
     motor: { // las cinco de City Point (golpes-motor.js) · fierro: lo mínimo que empuja un fierro · dura y vuelve: s doblada y s que tarda en enderezarse · pose: grados, y en largo 40 = 1 m
       fierro: 1.1, tope: 1.8, enAtaque: 0.35, entra: 0.03, dura: 0.2, bala: 0.5, vuelve: 0.6, cabezaTarde: 0.05, pesa: { tabique: 0.85, cortina: 1.3 }, cabeza: { ovillo: 0.4, pliegue: 0.6, tabique: 0.6 }, hunde: { tabique: -0.6 }, // cabeza y hunde: qué parte de esa pose le toca a cada una

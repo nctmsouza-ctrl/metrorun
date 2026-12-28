@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 200 KB, 1700 líneas
+## js/config.js — 200 KB, 1702 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -959,9 +959,9 @@ _la llama cada archivo piel_<nombre>.js: color de la mejilla e imagen_
 ## js/juego/rejilla.js — 3 KB, 5 líneas
 `REJILLA_UV:3`
 
-## js/juego/cortes.js — 88 KB, 561 líneas
+## js/juego/cortes.js — 89 KB, 565 líneas
 _bajo techo casi toda la luz viene de todos lados: sin la banda del ambiente (am) el pelo negro era una mancha _
-`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:97` `gorroVuelta:107` `cascoMete:124` `vidrioHunde:145` `viseraSube:150` `CAP:161` `capuchaBusca:162` `capuchaCraneo:169` `capuchaAlisa:175` `capuchaPelo:186` `capuchaRuedo:193` `capuchaCinta:213` `capuchaCose:220` `filtrosBusca:228` `filtroRejilla:246` `gomaBusca:264` `gomaParche:270` `gomaLabio:276` `valvulaBusca:288` `valvulaArma:296` `lentesBusca:306` `lentesArma:315` `lentesVidrio:336` `lentesMat:344` `gorroFino:350` `corteGorro:440` `COLETA:471` `coletaViste:472` `corteRedondea:478` `CORTE_FLECO:501` `cortePone:502`
+`CORTES:5` `CORTE:6` `cortePide:12` `corteMat:16` `cortePar:39` `corteCorreas:44` `corteCentro:61` `gorroAla:63` `gorroCine:76` `alaRuedo:97` `gorroVuelta:107` `cascoMete:126` `vidrioHunde:147` `viseraSube:152` `CAP:163` `capuchaBusca:164` `capuchaCraneo:171` `capuchaAlisa:177` `capuchaPelo:188` `capuchaRuedo:195` `capuchaCinta:215` `capuchaCose:222` `filtrosBusca:230` `filtroRejilla:248` `gomaBusca:266` `gomaParche:272` `gomaLabio:278` `valvulaBusca:290` `valvulaArma:298` `lentesBusca:308` `lentesArma:317` `lentesVidrio:338` `lentesMat:346` `gorroFino:352` `corteGorro:442` `COLETA:473` `coletaViste:474` `corteRedondea:480` `CORTE_FLECO:503` `cortePone:504`
 
 ## js/juego/correas-mascara.js — 14 KB, 93 líneas
 _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nuca_
@@ -1717,7 +1717,7 @@ _el cajón donde se enrolla y las dos guías_
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
 `GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:55` `mallaJefe:57` `hiere:61` `perdigona:67` `da:75` `mana:109` `jefeHiere:113` `dobla:116` `latigo:135` `frente:140` `acusa:150` `secuela:155` `miembro:164` `duele:169` `encoge:174` `tres:184` `pose:195` `cara:205` `rebota:214` `renguea:216` `jefeDobla:224` `cede:241` `repone:250` `cediendo:251` `empuja:257` `flaquea:262` `vence:264` `endereza:269` `corteDe:273` `vivo:274` `suelta:280` `arranca:295` `mocho:301` `trozoHuesos:302` `muere:308` `mochoCaido:315` `pedazos:322` `trozoPaso:330` `upd:338`
 
-## js/juego/golpes-motor.js — 4 KB, 50 líneas
+## js/juego/golpes-motor.js — 6 KB, 61 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
 `GOLMOT:6`
 

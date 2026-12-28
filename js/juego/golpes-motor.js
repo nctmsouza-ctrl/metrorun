@@ -45,5 +45,16 @@ const GOLMOT={
     const v=o.k*Math.exp(-o.t*2.2),q=Math.sin(o.t*C.cuelga);h.por.rotation.z+=0.09*v*q;h.por.rotation.x+=0.05*v*Math.cos(o.t*C.cuelga*0.8)-0.05*v;
     for(const [b,s] of [["bo0",1],["bo1",-1]]){h[b].rotation.z+=0.4*v*Math.sin(o.t*C.cuelga*0.75+s*0.12);h[b].rotation.x+=0.35*v*q;}
     for(let i=0;i<4;i++)h["sa"+i].rotation.x+=0.3*v*Math.sin(o.t*C.cuelga*0.9+i);
+  },
+  /* ---- La Hora Punta ---- 13 m no se echan atrás por un tubazo, pero algo tiene que sentirlo: se recogen las raíces de ese lado y tiemblan */
+  raices(m,p,F){m.encoge={t:0,F:Math.min(1.4,Math.max(0.7,F)),p:m.K.raiz.worldToLocal(p.clone())};},
+  raicesPaso(m,h,dt){
+    const o=m.encoge,C=CONFIG.golpes.raices;o.t+=dt;if(o.t>C.dura){m.encoge=null;for(let i=0;i<6;i++){const f=h["fa"+i];if(!f)continue;f.scale.setScalar(1);if(f.userData.pie)f.position.copy(f.userData.pie);}return;}
+    const u=(o.t<C.entra?o.t/C.entra:Math.exp(-(o.t-C.entra)*C.vuelve))*o.F;
+    for(let i=0;i<6;i++){const b=h["fa"+i];if(!b)continue;const w=b.getWorldPosition(this._p||(this._p=new THREE.Vector3()));m.K.raiz.worldToLocal(w);const k=Math.max(0,1-Math.hypot(w.x-o.p.x,w.z-o.p.z)/C.radio)*u;if(k<=0)continue;
+      b.rotation.x-=C.gira*k;b.rotation.z+=Math.sin(o.t*41+i*2)*C.tirita*k;b.scale.setScalar(1-C.recoge*k);}
+    // la falda entera se corre hacia atrás unos centímetros y tirita; las puntas quedan clavadas donde estaban
+    const b=h.base,l=Math.hypot(o.p.x,o.p.z)||1,E=C.empuja*u,T=C.tiembla*u*Math.sin(o.t*43),x=-o.p.x/l*E-o.p.z/l*T,z=-o.p.z/l*E+o.p.x/l*T;
+    b.position.x+=x;b.position.z+=z;for(let i=0;i<6;i++){const f=h["fa"+i];if(f&&f.parent===b){if(!f.userData.pie)f.userData.pie=f.position.clone();f.position.set(f.userData.pie.x-x,f.userData.pie.y,f.userData.pie.z-z);}}
   }
 };
