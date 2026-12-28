@@ -909,9 +909,9 @@ _el guante terminaba justo en la manga: con las de boca ancha (atleta) quedaba u
 _los dedos cerrados hasta tocar la barra del asa: una vez por bulto y toma. Con la mano de sesgo el índice qued_
 `CARGA:6` `_cargaTomas:11` `_cargaDedos:17` `cargarBulto:27` `cargaSuelta:35` `_cargaPlomo:37` `_cargaMano:46` `_cargaPose:59` `poseBulto:69` `poseBultoFP:78` `cargaMide:91`
 
-## js/juego/contextura.js — 6 KB, 58 líneas
+## js/juego/contextura.js — 6 KB, 67 líneas
 _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y otra_
-`_ctxPerfil:8` `contexturaPone:15` `contexturaSisa:48`
+`_ctxPerfil:8` `contexturaPone:15` `contexturaSisa:49` `contexturaCuello:60`
 
 ## js/juego/ojos-tabla.js — 3 KB, 12 líneas
 `OJOS_TABLA:3`
