@@ -495,7 +495,7 @@ const PRUEBAS = {
         const c = document.createElement('canvas'); c.width = 32; c.height = 18; const x = c.getContext('2d');
         x.drawImage(renderer.domElement, 0, 0, 32, 18); const d = x.getImageData(0, 0, 32, 9).data;
         let l = 0; for (let i = 0; i < d.length; i += 4) l += (d[i] + d[i + 1] + d[i + 2]) / 765;
-        return { cielo: +(l / (d.length / 4)).toFixed(3), sol: +sunL.intensity.toFixed(2), niebla: +scene.fog.density.toFixed(4) };
+        return { cielo: +(l / (d.length / 4)).toFixed(3), sol: +sunL.intensity.toFixed(2), niebla: +scene.fog.density.toFixed(4), pantalla: +getComputedStyle($('stage')).getPropertyValue('--noche'), pes: +(pesDibuja(), PES_NOCHE.value).toFixed(2) };
       });
     }
     // las luces de ventana (noche:1) solo alumbran de noche, y el reflector de PM-01 apunta a la base y de noche se ve más que de día
@@ -507,7 +507,7 @@ const PRUEBAS = {
     }));
     Object.assign(r, await p.evaluate(() => ({ luna: 0.72 * (1 + CONFIG.cielo.luz.lunaExtra), bruma: CONFIG.mundo.densidadNiebla + CONFIG.cielo.luz.brumaNoche })));
     await p.close();
-    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - r.luna) < 0.02 && Math.abs(r[1].niebla - r.bruma) < 0.0002 && r[13].niebla < r[1].niebla && r[19.5].sol < r[13].sol && r.ventana.noche > 0.9 && r.ventana.dia < 0.05 && r.ventana.foco_noche > r.ventana.foco_dia && r.apunta;
+    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - r.luna) < 0.02 && Math.abs(r[1].niebla - r.bruma) < 0.0002 && r[13].niebla < r[1].niebla && r[1].pantalla < 0.85 && r[13].pantalla === 1 && r[1].pes > 0.9 && r[13].pes < 0.05 && r[19.5].sol < r[13].sol && r.ventana.noche > 0.9 && r.ventana.dia < 0.05 && r.ventana.foco_noche > r.ventana.foco_dia && r.apunta;
     return { ok, r, errores: errs };
   },
   // dirección del WebSocket: cifrada y sin puerto por https (túnel de Cloudflare), y con el puerto de npm start para una IP a secas

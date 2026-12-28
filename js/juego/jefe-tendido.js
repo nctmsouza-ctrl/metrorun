@@ -144,7 +144,9 @@ function tenTramo(e,tipo,o){const a=e.ten;a.tr={tipo,de:{...a.B},a:o.a,T:o.T,sup
 function tenAvanzaTramo(e){
   const a=e.ten,q=a.tr;if(!q)return true;
   const u=clamp(a.t/q.T,0,1),k=q.tipo==="vuela"||q.tipo==="cae"||q.tipo==="derriba"?u:ariSuave(u);
-  a.B.x=lerp(q.de.x,q.a.x,k);a.B.z=lerp(q.de.z,q.a.z,k);a.B.y=lerp(q.de.y,q.a.y,k)+q.alto*4*u*(1-u);
+  // al doblar el borde del techo primero sale y después baja (y al subir, al revés): en diagonal, el cuerpo cortaba la esquina por dentro del edificio
+  const b=q.tipo==="desciende"||q.tipo==="corona",ex=u=>ariSuave(clamp(u/0.6,0,1)),kh=!b?k:q.tipo==="corona"?1-ex(1-u):ex(u),kv=!b?k:q.tipo==="corona"?ariSuave(clamp(u/0.6,0,1)):1-ariSuave(clamp((1-u)/0.6,0,1));
+  a.B.x=lerp(q.de.x,q.a.x,kh);a.B.z=lerp(q.de.z,q.a.z,kh);a.B.y=lerp(q.de.y,q.a.y,kv)+q.alto*4*u*(1-u);
   if(u>=1){a.sup=q.sup;a.lado=q.lado;a.k=q.k;a.tr=null;return true;}
   return false;
 }

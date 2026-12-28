@@ -124,6 +124,19 @@ const path = require("path"), { chromium } = require("playwright");
           const g = K.colgadas.principal.g.getWorldPosition(v2).y, va = K.hips.getWorldPosition(v1).distanceTo(h), q = [r2(gira), r2(Math.max(M[1], M[2])), r2(rap), r2(va), r2(g)]; D[voc].push(q);
           if (!(g < 0.14 && va < 0.2 && (vivo ? gira > 0.3 && Math.max(M[1], M[2]) > 0.035 && rap < 2 : gira < 0.02 && M[1] < 0.02))) mal++; S.remove(K.player); } }
       ok("abatido.seNotaVivo", !mal, D); }
+    { const D = {}; let mal = 0; // pararse tras ser abatido: el arma larga sale del suelo recién cuando la mano llega a ella, no salta, no pasa por la espalda y termina en la mano. Y al darlo vuelta el cuerpo rueda pegado al suelo
+      for (const voc of VOC) { D[voc] = []; for (const ayuda of [0, 1]) { const K = cuerpo(voc, "fusil"), s = nuevo(); K.lleva = { ...RAN }; accCuelga(K, K.lleva); for (let i = 0; i < 110; i++) paso(K, s, -2); s.inmovil = s.arrastra = true; for (let i = 0; i < 260; i++) paso(K, s, 0);
+          let alto = 0; if (ayuda) { K.ayuda = 1; for (let i = 0; i < 300; i++) { paso(K, s, 0); alto = Math.max(alto, K.hips.getWorldPosition(v1).y); } K.ayuda = 0; } else for (let i = 0; i < 300; i++) paso(K, s, -0.6);
+          const g = () => K.armaG.visible ? K.gunM : K.colgadas.principal.g, a = g().getWorldPosition(new THREE.Vector3()), y0 = a.y; s.inmovil = s.arrastra = false; let salto = 0, mano = -1, doble = 0;
+          for (let i = 0; i < 300; i++) { paso(K, s, 0); const c = g().getWorldPosition(v1); if (i) salto = Math.max(salto, c.distanceTo(a) / dt); a.copy(c); if (mano < 0 && c.y > y0 + 0.06) mano = K.armR.wr.getWorldPosition(v2).distanceTo(c); if (K.armaG.visible === K.colgadas.principal.g.visible) doble++; }
+          const q = [r2(salto), r2(mano), r2(alto), doble, K.armaG.visible && !K.cambio]; D[voc].push(q); if (!(salto < 6 && mano >= 0 && mano < 0.3 && alto < 0.32 && !doble && q[4])) mal++; S.remove(K.player); } }
+      ok("pararse.recogeElArma", !mal, D); }
+    { const D = {}; let mal = 0; // reanimar de a dos: el caído no gira hasta que alcanzan a tocarlo, y al levantarse de espaldas la mano se queda clavada en el suelo mientras lo sostiene
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), q0 = new THREE.Quaternion(); for (let i = 0; i < 110; i++) paso(K, s, -2); s.inmovil = s.arrastra = true; for (let i = 0; i < 260; i++) paso(K, s, 0); K.ayuda = 1; let solo = 0, gira = 0; K.hips.getWorldQuaternion(q0);
+        for (let i = 0; i < 300; i++) { paso(K, s, 0); const a = K.hips.getWorldQuaternion(q1).angleTo(q0); if (i < 0.45 / dt) solo = Math.max(solo, a); else gira = Math.max(gira, a); } K.ayuda = 0; s.inmovil = s.arrastra = false; let p0 = null, corre = 0, n = 0;
+        for (let i = 0; i < 300 && K.para !== null || !i; i++) { paso(K, s, 0); const w = K.armL.wr.getWorldPosition(v1); if (K.para && K.para.u > 0.11 && K.para.u < 0.23) { p0 = p0 || w.clone(); corre = Math.max(corre, w.distanceTo(p0)); n++; } }
+        D[voc] = [r2(solo), r2(gira), r2(corre), n]; if (!(solo < 0.15 && gira > 1.2 && corre < 0.04 && n > 20)) mal++; S.remove(K.player); }
+      ok("reanimar.esperaYSeApoya", !mal, D); }
     { const T = TREPAS[0], M = trepaDe(T.q), D = {}; let mal = 0; // pasar el borde de la escala: siempre hay una bota apoyada, las dos no pasan juntas por el aire, y el cuerpo sube sin saltos
       for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(), A = [new THREE.Vector3(), new THREE.Vector3()], N = [new THREE.Vector3(), new THREE.Vector3()]; s.x = T.q.x + M.fx * 0.22; s.z = T.q.z + M.fz * 0.22; s.face = s.pface = M.g; s.trF = 2; s.y = T.techo - 1.5; s.onGround = false; let aire = 0, salto = 0, junta = 0, y0 = null;
         for (let i = 0; i < 90; i++) { s.y = Math.min(T.techo + 0.3, s.y + 1.8 * dt); s.trepa = i * dt; paso(K, s, 0); }
@@ -146,8 +159,8 @@ const path = require("path"), { chromium } = require("playwright");
         D[voc] = [r2(R[1] - R[0]), r2(R[3] - R[2])]; if (!(D[voc][0] > 0.12 && D[voc][1] > 0.06)) mal++; S.remove(K.player); }
       ok("agachado.elTroncoAcompana", !mal, D); }
     { const K = cuerpo("atleta", "tubo"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0); K.golpeQ = PEG.reves; let a = 9, b = -9; for (let i = 1; i < 60; i++) { K.golpeK = i / 60; paso(K, s, 0); a = Math.min(a, K.hips.position.x); b = Math.max(b, K.hips.position.x); } S.remove(K.player); ok("golpe.revesPasaElPeso", b - a > 0.05, r2(b - a)); }
-    { const D = {}; let mal = 0; // en el suelo el arma cuelga a la vista, y al pararse la mano la va a buscar: siempre está en un solo lugar
-      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); K.lleva = { ...RAN }; accCuelga(K, K.lleva); for (let i = 0; i < 90; i++) paso(K, s, 0); s.inmovil = true; let nada = 0, dos = 0, saca = 0; for (let i = 0; i < 540; i++) { if (i === 200) s.inmovil = false; paso(K, s, 0); if (K.cambio) saca++; if (!i) continue; const c = K.espalda && K.espalda.id === "fusil" ? K.espalda.g : K.colgadas.principal.g, m = K.armaG.visible && K.gunM.visible; if (!m && !c.visible) nada++; if (m && c.visible) dos++; }
+    { const D = {}; let mal = 0; // en el suelo el arma cuelga a la vista, y al pararse la mano la recoge: siempre está en un solo lugar
+      for (const voc of VOC) { const K = cuerpo(voc, "fusil"), s = nuevo(); K.lleva = { ...RAN }; accCuelga(K, K.lleva); for (let i = 0; i < 90; i++) paso(K, s, 0); s.inmovil = true; let nada = 0, dos = 0, saca = 0; for (let i = 0; i < 540; i++) { if (i === 200) s.inmovil = false; paso(K, s, 0); if (K.cambio || K.para?.rec?.k > 0) saca++; if (!i) continue; const c = K.espalda && K.espalda.id === "fusil" ? K.espalda.g : K.colgadas.principal.g, m = K.armaG.visible && K.gunM.visible; if (!m && !c.visible) nada++; if (m && c.visible) dos++; }
         D[voc] = [nada, dos, saca]; if (nada || dos || saca < 30 || K.cambio || !K.armaG.visible) mal++; S.remove(K.player); }
       ok("pararse.sacaElArma", !mal, D); }
     { const D = {}; let mal = 0; // rodar en el piso: el hombro recibe junto con la nuca (de frente, la cabeza quedaba 26 cm más abajo) y termina derecho

@@ -5,7 +5,7 @@
    K.rea: a quién está levantando {p: dónde está, face}; lo pone quien llama a animarCuerpo.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const CAI_={espalda:0.2,boca:0.13,tender:0.45,pararse:0.8,gira:0.65,rodilla:0.42,paso:0.37,lado:0.6,corre:2.2}; // m, m: alto del cuerpo tendido · s, s, s, s · m por brazada · m entre el cuerpo y quien lo levanta · m que se puede acomodar el dibujo
+const CAI_={espalda:0.2,boca:0.13,tender:0.45,pararse:0.8,gira:1.05,rodilla:0.42,paso:0.37,lado:0.6,corre:2.2}; // m, m: alto del cuerpo tendido · s, s, s, s · m por brazada · m entre el cuerpo y quien lo levanta · m que se puede acomodar el dibujo
 const _caiQ=new THREE.Quaternion(),_caiY=new THREE.Vector3(0,1,0);
 // tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 a 1)
 function caidoCuerpo(s,hv,dt,K){
@@ -16,7 +16,7 @@ function caidoCuerpo(s,hv,dt,K){
   K.reU=clamp((K.reU||0)+(K.rea&&!s.inmovil&&K.reG?.ok?dt:-dt)/CAI_.rodilla,0,1);K.reW=suave(K.reU);
   K.caeF=(K.caeF||0)+hv*dt*Math.PI/CAI_.paso;K.reT=K.reW>0?(K.reT||0)+(K.gesto&&K.gesto.para?0:dt):0;K.reP=clamp((K.reP??1)+(K.gesto&&K.gesto.para?-dt:dt)*3,0,1);
   const p=K.player;K.caeY=p.position.y;
-  K.giraU=K.caeU>0?clamp((K.giraU||0)+(K.ayuda&&s.inmovil?dt:-dt)/CAI_.gira,0,1):0;K.giraW=suave(K.giraU);
+  K.giraU=K.caeU>0?clamp((K.giraU||0)+(K.ayT>ACC_.reanima.vuelta.espera?dt:K.ayuda&&s.inmovil?0:-dt)/CAI_.gira,0,1):0;K.giraW=suave(K.giraU);
   if(K.para)p.rotation.x=p.rotation.z=0;
   else if(K.boca){p.rotation.x=1.5*K.caeW;p.rotation.y+=Math.PI;p.position.y+=CAI_.espalda*K.caeW;} // la cabeza queda hacia el mismo lado que boca abajo
   else{p.rotation.x=-1.5*K.caeW;p.rotation.z=0;p.position.y+=lerp(CAI_.boca,CAI_.espalda,K.giraW)*K.caeW+0.1*Math.sin(Math.PI*K.giraW);
@@ -61,13 +61,13 @@ function poseCaido(s,hv,dt,K){
         hdRX:s.arrastra?lerp(-0.18+0.6*mira,0.42+0.08*Math.cos(2*K.caeF),mov):-0.1,hdRY:s.arrastra?lerp(0.45*Math.sin(T*0.31)*mira+0.25*(1-mira),-0.18*a,mov):0.9,hdRZ:lerp(0.14,-0.06*a,mov),
         shLX:1.5,shRX:1.5,elL:1,elR:1,shLZ:-0.12,shRZ:0.12,thLX:0.06,thRX:0.06,thLZ:-0.14,thRZ:0.14,knL:0.15,knR:0.15,anL:-0.8,anR:-0.8},c);}
     if(g>0){ // de espaldas, sin conocimiento; si lo están reanimando, cada compresión le mueve el pecho y la cabeza
-      const e=K.ayuda?tirRitmo():0,b=0.02*br;
+      const e=K.ayuda?tirRitmo()*suave((K.ayT-ACC_.reanima.vuelta.empuja-0.5)/0.3):0,b=0.02*br;
       pon({spRX:b-0.07*e,chRX:b-0.07*e,hdRX:0.03+0.2*e,hdRY:0.42-0.08*e,hdRZ:0.1,shLX:0.02,shRX:-0.05,shLZ:-0.42-0.06*e,shRZ:0.36+0.06*e,elL:0.12,elR:0.25,thLX:0.02,thRX:0.16,thLZ:-0.14,thRZ:0.16,knL:0.04,knR:0.3,anL:-0.35,anR:-0.3},c*g);}
   }
   if(c>0&&!s.inmovil&&!K.para){const k=Math.sin(Math.PI*c);TJ.thRX+=1.15*k;TJ.knR+=1.7*k;TJ.thLX+=0.35*k;TJ.knL+=1.2*k;TJ.spRX-=0.35*k;TJ.chRX-=0.2*k;} // se para recogiendo las piernas, no como una tabla
   if(r>0){
     // rodilla izquierda en tierra, pie derecho plantado; el tronco cae sobre los brazos estirados en cada compresión y suelta sin despegar las manos
-    const R=CONFIG.acciones.reanima,E=R.escucha,e=tirRitmo()*(K.reP??1),q=K.reaU?tirEscucha()*(K.reP??1):0,l=q?tirLado(K.player.rotation.y,K.reaU.face):1,T=R.tronco[0]+R.tronco[1]*e+E.dobla*q,m=Math.sin(K.animT*0.9);
+    const R=CONFIG.acciones.reanima,E=R.escucha,e=tirRitmo()*(K.reP??1)*tirYa(K),q=K.reaU?tirEscucha()*(K.reP??1)*tirYa(K):0,l=q?tirLado(K.player.rotation.y,K.reaU.face):1,T=R.tronco[0]+R.tronco[1]*e+E.dobla*q,m=Math.sin(K.animT*0.9);
     pon({spRX:-T,chRX:-T*0.95,chRY:0.05*m-l*E.gira*q,chRZ:-l*E.ladea*q,hdRX:0.12+0.16*e+E.alza*q,hdRY:0.12*m-l*E.cara*q,hdRZ:l*0.2*q,hipsRX:-0.12*e,thLX:0,knL:1.45,anL:-0.5,toL:0.6,thRX:1.5,knR:1.5,anR:0,thRZ:0.22,thLZ:-0.04,
       shLX:1.18,shRX:1.18,elL:0.1,elR:0.1,shLZ:0.16,shRZ:-0.16},r);
   }

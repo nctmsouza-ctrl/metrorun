@@ -119,3 +119,5 @@
 #duelo{position:absolute;left:50%;top:1.6em;transform:translateX(-50%);display:flex;gap:1.6em;pointer-events:none}#duelo[hidden]{display:none}
 #duelo span{display:flex;gap:.3em}#duelo span:first-child{flex-direction:row-reverse}
 #duelo i{width:1.2em;height:1.2em;border-radius:50%;background:var(--tunel);border:.18em solid var(--papel);box-shadow:0 0 0 .16em var(--funda)}#duelo span:first-child i.si{background:var(--ocre)}#duelo span:last-child i.si{background:var(--oxido)}
+/* de noche se atenúan: CONFIG.noche.pantalla */
+#mm,#uf,#skills,#arma{filter:brightness(var(--noche,1))}
