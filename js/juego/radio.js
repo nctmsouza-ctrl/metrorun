@@ -10,7 +10,8 @@ function radio(titular,frase,col="#7ae8ff",quien="PM-01",voz=""){
   const m={texto:frase||titular,col,quien,voz,urge:col==="#ff5060"},C=RADIO.cola;
   if(RADIO.va?.texto===m.texto||C.some(q=>q.texto===m.texto))return;
   if(typeof aguaMuda==="function"&&aguaMuda()||typeof bocaMuda==="function"&&bocaMuda()){C.push(m);return;} // con El Ahogado escuchando no entra la radio: espera (agua-vista.js)
-  if(m.urge){
+  if(!m.urge&&charlaMuda()){C.push(m);return;} // conversando con alguien, la radio espera (charlas.js)
+  if(m.urge){charlaCorta();
     const i=C.findIndex(q=>!q.urge);C.splice(i<0?C.length:i,0,m);
     if(!RADIO.va?.urge){const a=RADIO.va,oida=a&&RADIO.t*CONFIG.radio.letras>=a.texto.length;radioAbrir(C.shift());if(a&&(a.voz||a.quien!=="PM-01"&&!oida))C.splice(C.filter(q=>q.urge).length,0,a);} // lo de Rubén que se corta, se repite después; lo de los demás, si no se alcanzó a leer entero
   }else{C.push(m);if(!RADIO.va)radioAbrir(C.shift());}
@@ -44,5 +45,5 @@ function updRadio(dt){
   const L=m.texto.length,fin=Math.max(L/R.letras+clamp(L/R.lectura,R.minimo,R.maximo),rubenDura(m.voz),vozDura(m));
   radioLetras(Math.min(L,Math.floor(RADIO.t*R.letras)));
   RADIO.el.style.opacity=clamp((fin-RADIO.t)/0.4,0,1);
-  if(RADIO.t>=fin)radioAbrir(typeof aguaMuda==="function"&&aguaMuda()||typeof bocaMuda==="function"&&bocaMuda()?null:RADIO.cola.shift()||null);
+  if(RADIO.t>=fin)radioAbrir(typeof aguaMuda==="function"&&aguaMuda()||typeof bocaMuda==="function"&&bocaMuda()||charlaMuda()?null:RADIO.cola.shift()||null);
 }
