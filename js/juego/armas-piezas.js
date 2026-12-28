@@ -14,6 +14,7 @@ const PIEZAS={
   carabina:[["palanca",(x,y,z)=>x>0.017&&y>0.05&&y<0.056&&z<-0.08&&z>-0.09]],
   clavadora:[["punta",(x,y,z)=>z<-0.255]]
 };
+const PAL_PEGA={subfusil:0.0055,carabina:0.0025}; // cuánto se acerca la palanca al arma en el lado izquierdo (m): ahí el costado cae más hacia adentro y quedaba en el aire
 const PZ={geo:{},BOMBEO:0.085,CERROJO:0.078,bombeo:0,mano:new THREE.Vector3(),vacia:0};
 if(!SIN_DIBUJO)(()=>{
   // separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija
@@ -38,7 +39,7 @@ if(!SIN_DIBUJO)(()=>{
     const g=malla(id),m=g.children[0];if(!conPiezas(id,m.geometry))return g; // las armas de respaldo, por código, no traen piezas sueltas
     const G=parte(id,m.geometry);if(!G.piezas.length)return g;
     m.geometry=G.base;g.userData.piezas={};
-    for(const [k,q] of G.piezas){const p=new THREE.Mesh(q,m.material);p.castShadow=true;if(k==="palanca")p.scale.x=-1;g.add(p);g.userData.piezas[k]=p;} // la palanca pasa al lado izquierdo: ahí la alcanza la mano que recarga, sin cruzar el brazo por encima del arma
+    for(const [k,q] of G.piezas){const p=new THREE.Mesh(q,m.material);p.castShadow=true;if(k==="palanca"){p.scale.x=-1;p.position.x=PAL_PEGA[id]||0;}g.add(p);g.userData.piezas[k]=p;} // la palanca pasa al lado izquierdo: ahí la alcanza la mano que recarga, sin cruzar el brazo por encima del arma
     if(DENTRO[id]){const c=new THREE.Mesh(G.dentro||(G.dentro=DENTRO[id]()),mFierro);g.add(c);if(id==="cerrojo"){g.userData.piezas.cuerpo=c;c.visible=false;}}
     return g;
   };
@@ -53,6 +54,12 @@ function cerrojoEn(t){
   const k=Math.min(1,ARMAS.cerrojo.cad*(esAfin(ARMAS.cerrojo)&&ARMAS.cerrojo.cadAfin||1)/1.1);t/=k;
   _cerr.gira=_suave((t-0.46)/0.1)*(1-_suave((t-0.9)/0.1));_cerr.atras=_suave((t-0.56)/0.12)*(1-_suave((t-0.74)/0.14));return _cerr;
 }
+// cuánto está la mano derecha en la manija t s después del tiro
+const cerrojoMano=t=>{t/=Math.min(1,ARMAS.cerrojo.cad*(esAfin(ARMAS.cerrojo)&&ARMAS.cerrojo.cadAfin||1)/1.1);return _suave((t-0.3)/0.15)*(1-_suave((t-1.0)/0.18));};
+function cerrojoPone(p,gira,atras){if(p.manija){_giraZ(p.manija,1.08*gira,0,0.052);p.manija.position.z=PZ.CERROJO*atras;}if(p.cuerpo){p.cuerpo.visible=atras>0.02;p.cuerpo.position.z=PZ.CERROJO*atras;}}
+// la bolita de la manija, en el arma, donde la dejó cerrojoPone
+function bolitaCerrojo(m,o){const a=m.rotation.z,x=0.06,y=-0.025;return o.set(x*Math.cos(a)-y*Math.sin(a),0.052+x*Math.sin(a)+y*Math.cos(a),0.042+m.position.z);}
+const bombeoEn=t=>_suave((t-0.33)/0.12)*(1-_suave((t-0.5)/0.12)); // la bomba, atrás y adelante
 // y además abierto mientras entran las balas
 function cerrojoYa(t){const c=cerrojoEn(t);if(AR.id==="cerrojo"){c.gira=Math.max(c.gira,_suave(RV.abre*2));c.atras=Math.max(c.atras,_suave(RV.abre*2-1));}return c;}
 const VAINA_TARDA={bombeo:()=>0.43,cerrojo:()=>0.65*Math.min(1,ARMAS.cerrojo.cad*(esAfin(ARMAS.cerrojo)&&ARMAS.cerrojo.cadAfin||1)/1.1)}; // s hasta que el arma abierta bota el casquillo (efectos-tiro.js)
@@ -72,9 +79,7 @@ function piezasMueve(g){
   }else if(id==="bombeo"){
     if(p.guardamano)p.guardamano.position.z=PZ.bombeo;if(p.perno)p.perno.position.z=PZ.bombeo*0.75;
   }else if(id==="cerrojo"){
-    const c=cerrojoYa(t);
-    if(p.manija){_giraZ(p.manija,1.08*c.gira,0,0.052);p.manija.position.z=PZ.CERROJO*c.atras;}
-    if(p.cuerpo){p.cuerpo.visible=c.atras>0.02;p.cuerpo.position.z=PZ.CERROJO*c.atras;}
+    const c=cerrojoYa(t);cerrojoPone(p,c.gira,c.atras);
   }else if(id==="fusil"||id==="subfusil"||id==="carabina"){
     if(p.palanca)p.palanca.position.z=(id==="carabina"?0.034:0.052)*_vaiven(t,Math.min(0.085,ARMAS[id].cad*0.9));
   }else if(id==="clavadora"){if(p.punta)p.punta.position.z=0.014*_vaiven(t,0.1);}
@@ -83,8 +88,8 @@ function piezasMueve(g){
 function updPiezas(){
   if(SIN_DIBUJO)return;
   const t=RT.id==="bombeo"&&AR.id==="bombeo"?RT.desde:9;
-  PZ.bombeo=PZ.BOMBEO*Math.max(RV.bomba,_suave((t-0.33)/0.12)*(1-_suave((t-0.5)/0.12)));
-  CUERPO.carga=RT.id===AR.id&&(AR.id==="bombeo"&&t<0.72||AR.id==="cerrojo"&&RT.desde<1.0); // sigue al hombro hasta terminar de cargar
+  PZ.bombeo=PZ.BOMBEO*Math.max(RV.bomba,bombeoEn(t));
+  CUERPO.carga=RT.id===AR.id&&(AR.id==="bombeo"&&t<CARGA_.bombeo||AR.id==="cerrojo"&&RT.desde<CARGA_.cerrojo); // sigue al hombro hasta terminar de cargar
   for(const g of [CUERPO.armaG,fpArma.g]){piezasMueve(g);recPiezas(g,RV,AR.rec);} // y las de la recarga (armas-recarga.js)
 }
 /* la mano izquierda acompaña al guardamano: el punto de apoyo se corre solo mientras se acomoda el cuerpo de este PC */
@@ -99,7 +104,7 @@ function cargaVista(g,q){
 const _mD=new THREE.Vector3(),_mE=new THREE.Vector3(),_mP=new THREE.Vector3(),_mQ=new THREE.Vector3();
 function manoCerrojo(g){
   const K=fpBrazos.K;if(!K||AR.id!=="cerrojo")return;const tira=RT.id==="cerrojo"&&RT.desde<1.4?RT.desde:9;
-  const k=Math.min(1,ARMAS.cerrojo.cad*(esAfin(ARMAS.cerrojo)&&ARMAS.cerrojo.cadAfin||1)/1.1),t=tira/k,c=cerrojoYa(tira),w=Math.max(_suave((t-0.3)/0.15)*(1-_suave((t-1.0)/0.18)),_suave(RV.der||0));
+  const c=cerrojoYa(tira),w=Math.max(cerrojoMano(tira),_suave(RV.der||0));
   if(w<=0)return;
   const an=1.08*c.gira,x=0.06,y=-0.025; // la bolita de la manija respecto del eje del cerrojo
   _mE.set(x*Math.cos(an)-y*Math.sin(an),0.052+x*Math.sin(an)+y*Math.cos(an),0.042+PZ.CERROJO*c.atras);

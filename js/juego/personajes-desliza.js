@@ -96,6 +96,11 @@ const _volK=s=>1-Math.max(0,s.flipT)/(s.flipDur||0.55);
 // cuánto lleva girado (0 a 1): más rápido recogido que estirado, como gira un cuerpo de verdad
 // rodar al caer de alto (fisica.js: 0,5 s), no desde una barrida: primero las piernas reciben el golpe y recién ahí el cuerpo se va de cabeza
 const _cayo=s=>s.flipDur<=0.5&&s.flipAxis===0&&s.flipDir>0;
+// cae fuerte apuntando: no rueda (daba la vuelta de cabeza con el arma hacia cualquier lado), recibe con las piernas y sigue apuntando. Devuelve lo que le queda a la voltereta que no se dibuja
+function caeApuntando(s,K){
+  if(!(s.flipT>0&&s.onGround&&_cayo(s))||K===CUERPO&&FPC.on){K.sinRueda=null;return 0;}
+  if(K.sinRueda==null)K.recibe=K.sinRueda=s.aimT>0;return K.sinRueda?s.flipT:0; // se decide al tocar el suelo: si apunta a medio rodar, termina de rodar · recibe: la inercia lleva el cuerpo de la postura del aire a la de caer
+}
 const vueltaVa=s=>{const k=_volK(s);return lerp(k,suave(k),s.onGround?_cayo(s)?DES_.voltea.llega.gira:0.35:0.6);};
 function voltereta(s,TJ){
   const k=_volK(s),V=DES_.voltea,p=s.onGround,o=p?Math.max(_cayo(s)?V.llega.ovillo:0.55,suave(k/(_cayo(s)?V.llega.junta:0.15)))*(1-suave((k-0.72)/0.28)*0.55):suave(k/0.3)*(1-suave((k-0.62)/0.34)),e=1-o,atras=s.flipDir<0?1:0,sale=k>0.5?1:0; // o: qué tan hecho un ovillo

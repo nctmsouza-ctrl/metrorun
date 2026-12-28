@@ -71,7 +71,7 @@ function correaPone(K,id,cuelga,ve){
   if(!id||!K.clave)return;
   if(!R){
     const G=correaGeo(K,id);if(!G)return;
-    const g=new THREE.BufferGeometry(),v=cuelga?1:0;g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(v?G.P1:G.P0),3));g.setAttribute("uv",new THREE.Float32BufferAttribute(G.UV,2));g.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(G.SI,4));g.setAttribute("skinWeight",new THREE.Float32BufferAttribute(G.SW,4));g.setIndex(G.IX);g.computeVertexNormals();
+    const g=new THREE.BufferGeometry(),v=cuelga?1:0;g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(v?G.P1:G.P0),3));g.setAttribute("uv",new THREE.Float32BufferAttribute(G.UV,2));g.setAttribute("skinIndex",new THREE.Float32BufferAttribute(G.SI,4));g.setAttribute("skinWeight",new THREE.Float32BufferAttribute(G.SW,4));g.setIndex(G.IX);g.computeVertexNormals();
     const m=new THREE.SkinnedMesh(g,correaMat()),gr=PR.grupos(K);const H=K.fusilH||(K.fusilH=new THREE.Object3D());K.chest.add(H);
     m.bind(new THREE.Skeleton([...COR_H.map(h=>gr[h]),H],[...COR_H,"chest"].map(h=>new THREE.Matrix4().makeTranslation(-PR.ORI[h][0],-PR.ORI[h][1],-PR.ORI[h][2]))),new THREE.Matrix4());
     m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(m);R=K.correa={de,m,G,v,va:v};

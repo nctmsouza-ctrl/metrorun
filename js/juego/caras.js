@@ -206,7 +206,7 @@ function bigotePega(g,O){
 function peloArma(g,{pos,nor,uv,col,ski,ix}){
   if(!ix.length)return;const G=new THREE.BufferGeometry(),n=pos.length/3,sw=new Float32Array(n*4);for(let i=0;i<n;i++)sw[i*4]=1;
   G.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));G.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));G.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));G.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
-  G.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(ski,4));G.setAttribute("skinWeight",new THREE.BufferAttribute(sw,4));G.setIndex(ix);G.computeBoundingSphere();g.userData.pelo=G;
+  G.setAttribute("skinIndex",new THREE.Float32BufferAttribute(ski,4));G.setAttribute("skinWeight",new THREE.BufferAttribute(sw,4));G.setIndex(ix);G.computeBoundingSphere();g.userData.pelo=G;
 }
 /* la trenza del modelo viejo caía por un hombro hasta el pecho, en nudos sueltos. Con el corte nuevo quedaban ahí sin salir de ninguna parte (Camila, Ivonne y Yasna).
    El primer nudo cuelga a la vez de cabeza y cuello, al lado de la nuca; los demás vienen seguidos en la lista de puntos y por el mismo hombro. Suma sus puntos a fuera */
