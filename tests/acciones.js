@@ -330,6 +330,12 @@ const path = require("path"), { chromium } = require("playwright");
           if (n >= c) { const b = cuerpoBajo(K) - py; aire = Math.max(aire, b); if (b > 0.08) m++; hunde = Math.min(hunde, b); baja = Math.min(baja, (K.hips.getWorldPosition(v1).y - py) / (K.alto || 1)); } } n8 = Math.max(n8, m); S.remove(K.player); }
         D[voc] = [r2(aire), n8, r2(baja), r2(hunde)]; if (!(aire < 0.33 && baja > 0.48 && hunde > -0.05)) mal++; }
       ok("doblar.pisaAfuera", !mal, D); }
+    { const D = {}; let mal = 0; // corre a fondo, apunta y retrocede: frena y retrocede de frente a lo que apunta (se daba vuelta entero y apuntaba para atrás), sin pararse de golpe
+      const H = 1 / 60; for (const voc of VOC) { let gira = 0, sube = 0, hunde = 9; for (let q = 0; q < 4; q++) { const K = cuerpo(voc, "fusil"), s = nuevo(), j = { st: s, cam: { yaw: 0, pitch: 0 }, fp: false }, px = s.x, py = s.y, pz = s.z, c = 100 + q * 5, y = [];
+        for (let n = 0; n < c + 42; n++) { const i = { ix: 0, iz: n < c ? 1 : -1, sprintHeld: true }; if (n >= c) { s.aimT = 1; s.face = 0; } s.sta = 100; const x = s.x, z = s.z; s.x = px; s.y = py; s.z = pz; s.onGround = true; physics(H, i, j); s.x = x + s.vx * H; s.z = z + s.vz * H; s.y = py; s.onGround = true; animarCuerpo(s, K, H, i, s, true); K.player.updateMatrixWorld(true);
+          if (n >= c) { gira = Math.max(gira, Math.abs(giroCorto(K.player.rotation.y))); hunde = Math.min(hunde, cuerpoBajo(K) - py); y.push((K.hips.getWorldPosition(v1).y - py) / (K.alto || 1)); } } y.forEach((v, k) => { if (k > 3) sube = Math.max(sube, v - y[k - 4]); }); S.remove(K.player); }
+        D[voc] = [r2(gira), r2(sube), r2(hunde)]; if (!(gira < 0.3 && sube < 0.16 && hunde > -0.05)) mal++; }
+      ok("quiebre.apuntaDeFrente", !mal, D); }
     { const D = {}; let mal = 0; // habilidades: el cuerpo hace el gesto y vuelve; la mano llega a donde dice, sin saltos, el cañón no se entierra y las botas no se mueven
       const G = CONFIG.habGestos, ids = Object.values(G.de).flat().filter(Boolean); for (const id of ids) if (!G.gestos[id] && id !== "pincha") { mal++; D[id] = "no existe"; }
       for (const voc of VOC) for (const id of new Set(G.de[voc].filter(q => G.gestos[q]))) { const K = cuerpo(voc, "fusil"), s = nuevo(); for (let i = 0; i < 90; i++) paso(K, s, 0); const pie = K.legL.an.getWorldPosition(new THREE.Vector3()).clone(), h0 = K.head.getWorldPosition(v1).clone();
