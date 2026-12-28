@@ -12,7 +12,7 @@ function inerciaPunta(K,k,P,h,out){
   if(k<2){baja(K.spine);baja(K.chest);}baja(M[a]);baja(M[b]);baja(M[c]);return out;
 }
 /* K.iner: {on, t: s desde el último salto, dura · crudo, sale: cómo venía cada hueso y cómo se dibujó · falta: lo que le queda por recorrer · v: rad que giró en el cuadro anterior · p, ps, pf: lo mismo para el lugar de la cadera · veces} */
-function inerciaPone(s,K,dt,pos,suelto){ // suelto: yace o cae con física propia; solo anota cómo se ve, para partir de ahí al salir
+function inerciaPone(s,K,dt,pos,suelto){ // suelto: yace, cae con física propia o vuelve de ella (ragVuelve ya mezcla: las dos juntas enterraban las piernas); solo anota cómo se ve, para partir de ahí al salir
   const L=ragGrupos(K),n=L.length,I=K.iner||(K.iner={on:false,t:9,dura:0.1,veces:0,crudo:L.map(()=>new THREE.Quaternion()),sale:L.map(()=>new THREE.Quaternion()),falta:L.map(()=>new THREE.Quaternion()),v:new Float64Array(n),loc:L.map(()=>new THREE.Quaternion()),lp:new THREE.Vector3(),mod:false,x:[0,1,2,3].map(()=>new THREE.Vector3()),xv:new Float64Array(4),p:new THREE.Vector3(),ps:new THREE.Vector3(),pf:new THREE.Vector3(),pv:0});
   if(K===CUERPO&&FPC.on||dt<=0){I.on=false;return;}
   // la cadera se mide en el mundo, desde el lugar y el giro con que se dibuja (qb.off: personajes-quiebre.js): ahí se juntan la voltereta, el tendido y la altura
@@ -42,6 +42,7 @@ function inerciaPone(s,K,dt,pos,suelto){ // suelto: yace o cae con física propi
     _inQ[4].copy(yaw).multiply(h);_inV[2].copy(P).applyQuaternion(yaw).add(pos);
     H.position.copy(_inV[2].applyMatrix4(_inM.copy(H.parent.matrixWorld).invert()));H.quaternion.copy(H.parent.getWorldQuaternion(_inQ[3]).invert().multiply(_inQ[4]));
     H.updateMatrixWorld(true);const y=K.player.position.y+0.02-cuerpoBajo(K);{const va=s.onGround?(I.gira?y:Math.max(0,y))*suave(Math.min(1,w*3)):0,de=I.t>0?I.alza||0:0,m=INE_.saca*dt*(I.gira?2:1);I.alza=I.gira?clamp(va,de-m,de+m):Math.min(va,de+m);}if(I.alza){H.position.y+=I.alza/(K.alto||1);H.updateMatrixWorld(true);} // y sin meterse en el suelo
+    {const b=s.onGround?quiebreBaja(K,cuerpoBajo(K)-K.player.position.y):0;if(b){H.position.y-=b/(K.alto||1);H.updateMatrixWorld(true);}} // doblando en seco la pierna viene llegando: la cadera baja hasta que la bota pisa (personajes-quiebre.js)
   }
   for(let i=0;i<n;i++)I.sale[i].copy(i?L[i].quaternion:h);I.ps.copy(P);
 }

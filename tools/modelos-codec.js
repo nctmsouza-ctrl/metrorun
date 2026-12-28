@@ -61,6 +61,6 @@ function comprime(M, cara) {
       } }
   }
   triangulos(M.T, M.cortes); for (const l of M.lods) triangulos(l.T, l.cortes);
-  return { bytes: E.fin(), np: ip, nw: iw };
+  return { bytes: E.fin(), np: ip, nw: iw, orden: idW }; // orden: qué número le toca en el juego a cada punto del .glb
 }
 module.exports = { comprime, cvmAbre, CVM };

@@ -84,7 +84,16 @@ function avMarcas(R){
   for(let i=0;i<7;i++){const x=36.8+i*0.75;avRaya([x,-14.9+i*0.1],[x+0.9,-13.9],0.16);avRaya([x+0.9,-13.9],[x,-13.1],0.16);}
 }
 // tapa redonda o rejilla de sumidero
-function avTapa(x,z,r){const n=12,c=0x46484a,P=(i,k)=>[x+Math.cos(i/n*6.2832)*k,z+Math.sin(i/n*6.2832)*k];for(let i=0;i<n;i++){pzPiso("PZ_HOR",[P(i,r+0.1),P(i+1,r+0.1),P(i+1,r),P(i,r)],0.014,0x54524c);pzPiso("PZ_MET",[[x,z],P(i,r),P(i+1,r)],0.016,dimc(c,0.8+(i%2)*0.25));}
-  for(const k of [-0.5,0,0.5])pzCaja("PZ_MET",x,0.012,z+k*r,r*1.4*(k?0.8:1),0.014,0.04,0,0x5c6062,{sinBase:true});}
+// tapa de fierro fundido: collar de brea, marco, ranura y hileras de tacos en relieve gastados por las ruedas, con sus dos ojales
+function avTapa(x,z,r){
+  if(SIN_DIBUJO)return;const R=aRand((Math.abs(x*17+z*43)*10|0)+3),v=(a,b)=>a+(b-a)*R(),g=R()*6.283,n=40,en=(a,k)=>[x+Math.cos(a+g)*k,z+Math.sin(a+g)*k];
+  const aro=(m,k0,k1,y0,y1,c,j=0)=>{for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,p=en(a,k0),q=en(b,k0),s=en(b,k1),t=en(a,k1),d=dimc(c,v(1-j,1+j));pzQ(m,[p[0],y0,p[1]],[q[0],y0,q[1]],[s[0],y1,s[1]],[t[0],y1,t[1]],d);}};
+  const O=[];for(let i=0;i<22;i++)O.push(en(i/22*6.2832,r+v(0.1,0.19)));pzPiso("PZ_ASF",O,0.006,0x2a2a2b);
+  aro("PZ_MET",r+0.012,r+0.055,0.017,0.017,0x2b2725,0.14);aro("PZ_MET",r+0.055,r+0.064,0.017,0.004,0x1d1a18);aro("PZ_MET",r-0.006,r+0.012,0.011,0.011,0x050505);aro("PZ_MET",r-0.03,r-0.006,0.0185,0.0185,0x292521,0.14);
+  pzPiso("PZ_MET",[...Array(n)].map((_,i)=>en(i/n*6.2832,r-0.03)),0.014,0x1f1c1a);
+  // tacos: [radio de afuera, de adentro, cuántos]
+  for(const [k1,k0,m] of [[0.87,0.72,28],[0.67,0.52,21],[0.47,0.32,14],[0.27,0.12,7]])for(let i=0;i<m;i++){if(k1>0.8&&(i%14===3))continue;const a=(i+0.14)/m*6.2832,b=(i+0.86)/m*6.2832,h=0.0195,p=en(a,k0*r),q=en(b,k0*r),s=en(b,k1*r),t=en(a,k1*r),c=dimc(R()<0.25?0x2b2019:0x28241f,v(0.8,1.15));
+    pzQ("PZ_MET",[p[0],h,p[1]],[q[0],h,q[1]],[s[0],h,s[1]],[t[0],h,t[1]],c);}
+  for(const i of [3,17]){const a=(i+0.5)/28*6.2832,O=[...Array(8)].map((_,k)=>{const c=en(a,r*0.8);return [c[0]+Math.cos(k*0.785)*0.021,c[1]+Math.sin(k*0.785)*0.021];});pzPiso("PZ_MET",O,0.0155,0x020202);}}
 const AV_SUMI=[];function avSumidero(x,z,yaw){AV_SUMI.push([x,z,yaw]);} // se dibujan al final, cuando ya están las soleras: van pegados a la suya, dentro de la cuneta
 function avSumideroPone(x,z,yaw,y){pzMancha(1,x,y+0.002,z,2.1,1.5,yaw,0x100e0b);pzCaja("PZ_HOR",x,y-0.02,z,0.95,0.031,0.6,yaw,0x4a4842,{sinBase:true});pzCaja("PZ_HOR",x,y,z,0.8,0.0125,0.44,yaw,0x060607,{sinBase:true});const c=Math.cos(yaw),s=Math.sin(yaw);for(let i=-4;i<=4;i++)if(i!==2)pzCaja("PZ_MET",x+c*i*0.085,y+0.01,z-s*i*0.085,0.034,0.0055,0.44,yaw,0x2f2a26,{sinBase:true});}

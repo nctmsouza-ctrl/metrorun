@@ -178,7 +178,8 @@ function vrSector(){const [X0,X1,Z0,Z1]=[-300,260,-250,290],nx=X1-X0,nz=Z1-Z0,W=
 }
 /* ---------------- desgaste ---------------- */
 // parche de asfalto: esquinas comidas y orilla despareja, con la brea del sello alrededor. col más oscuro que la calle: es asfalto más nuevo
-function vrParche(Q,col,R0){for(let i=0;i<40;i++)R0(); // las tiradas de siempre, para que lo demás de la calle no cambie de lugar
+const VR_PARCHES=[]; // [x, z, radio] de cada uno, para no poner un bache encima
+function vrParche(Q,col,R0){VR_PARCHES.push([(Q[0][0]+Q[2][0])/2,(Q[0][1]+Q[2][1])/2,Math.hypot(Q[0][0]-Q[2][0],Q[0][1]-Q[2][1])/2]);for(let i=0;i<40;i++)R0(); // las tiradas de siempre, para que lo demás de la calle no cambie de lugar
   const R=aRand(Math.round(Math.abs(Q[0][0]*37+Q[0][1]*91))+7),P=[],B=[],m=[(Q[0][0]+Q[2][0])/2,(Q[0][1]+Q[2][1])/2];let d=0;
   for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4],n=9;for(let j=0;j<n;j++){const t=(j+0.25+R()*0.5)/n,es=Math.min(t,1-t);d=d*0.55+(R()-0.5)*0.09; // la orilla deriva de a poco y cada tanto le falta un mordisco
       const k=1-Math.max(0,0.09-es)*1.1-(R()<0.12?0.05+R()*0.07:0)+d,x=m[0]+(a[0]+(b[0]-a[0])*t-m[0])*k,z=m[1]+(a[1]+(b[1]-a[1])*t-m[1])*k,l=Math.hypot(x-m[0],z-m[1]),e=0.015+R()*R()*0.13;P.push([x,z]);B.push([x+(x-m[0])/l*e,z+(z-m[1])/l*e]);}}

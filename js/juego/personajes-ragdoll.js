@@ -118,8 +118,20 @@ function ragCuerpo(s,hv,dt,K,pos){
 // al volver a la postura normal, de a poco desde como quedó tirado
 function ragVuelve(K,dt){
   const S=K.ragSal;if(!S)return;const f=ragGira(K,S);S.u=Math.max(0,S.u-dt/(f===null?RAG_.volver:RAG_.vuelta));
-  if(f===null)cuerpoDesde(K,S,1-suave(S.u));else if(S.u>0)ragRueda(K,S,f,1-S.u);
-  tirFrena(K,dt);if(f!==null&&S.u>0){ragPosa(K,S,1-S.u);ragBrazos(K,S,dt);}if(!S.u)K.ragSal=null;
+  const c=S.yace?0:K.caeSube||0;S.p.y-=c; // la foto se sacó sobre el suelo y ahora el dibujo va c m más arriba: sin esto, el cuerpo tendido saltaba 13 cm al aire al empezar a moverse
+  if(f===null)cuerpoDesde(K,S,1-suave(S.u));else if(S.u>0)ragRueda(K,S,f,1-S.u);S.p.y+=c;
+  tirFrena(K,dt);ragPiso(K);if(f!==null&&S.u>0){ragPosa(K,S,1-S.u);ragBrazos(K,S,dt);}ragPiso(K);if(!S.u)K.ragSal=null;
+}
+// a medio camino entre como cayó y arrastrarse, con la rodilla doblada la canilla apuntaba al suelo y el pie se enterraba hasta 25 cm: cada hueso de la pierna se levanta lo justo
+const _rpA=new THREE.Vector3(),_rpB=new THREE.Vector3(),_rpC=new THREE.Vector3(),_rpQ=new THREE.Quaternion(),_rpP=new THREE.Quaternion();
+function ragPiso(K){
+  K.player.updateMatrixWorld(true);
+  for(const [g,h,m] of K.pisoH||(K.pisoH=[K.legL,K.legR].flatMap(L=>[[L.th,L.kn,0.07],[L.kn,L.an,0.08],[L.an,L.to,0.05]]))){
+    g.getWorldPosition(_rpA);h.getWorldPosition(_rpB).sub(_rpA);const l=_rpB.length(),y=K.caeY+m-_rpA.y;if(_rpB.y>=y||l<1e-4)continue;
+    const s=clamp(y/l,-1,1);_rpC.set(_rpB.x,0,_rpB.z);if(_rpC.lengthSq()<1e-6)_rpC.set(0,-1,0).applyQuaternion(K.hips.getWorldQuaternion(_rpQ)).setY(0);
+    _rpC.normalize().multiplyScalar(Math.sqrt(1-s*s)).setY(s);_rpQ.setFromUnitVectors(_rpB.divideScalar(l),_rpC.normalize());
+    g.parent.getWorldQuaternion(_rpP);g.quaternion.premultiply(_rpP).premultiply(_rpQ).premultiply(_rpP.invert());g.updateMatrixWorld(true);
+  }
 }
 // ¿tendido y va a quedar tendido, pero mirando al otro lado o de espaldas? rad que gira en el suelo; si no, null
 function ragGira(K,S){
