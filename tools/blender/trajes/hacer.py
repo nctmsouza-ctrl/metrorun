@@ -40,6 +40,7 @@ if __name__ == "__main__":
             for n in (a[2] if len(a) > 2 else "1234"): piezas(v, int(n))
     elif que == "color":
         for v in vs:
+            if v == "atleta": os.environ["REPO"] = RAIZ; import atleta_v2   # trae sus propias zonas de color (mangas oscuras en el nivel 3)
             G = C.lee(os.path.join(RAIZ, "modelos", "p_%s.glb" % v))
             for g in (a[2:] or "1234"):
                 if v == "grafitera": grafitera2.pinta(G, int(g[-1]), os.path.join(SAL, "c_%s_%s.webp" % (v, g))); continue

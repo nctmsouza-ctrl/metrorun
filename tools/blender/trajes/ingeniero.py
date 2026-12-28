@@ -4,8 +4,7 @@
 # Reglas de este retoque: nada atraviesa el cuerpo ni otra pieza, cada cosa cuelga de algo (correa, gancho, hebilla), nada en las manos.
 from piezas import *
 from piezas import _lim
-from taller import _miembro
-from formas import concha, franja
+from formas import concha, franja, lomo
 import realce as R
 LADOS = (1, -1)
 AMB, AMB2, CUE, CUE2, NEG, GRIS, CROMO, REFL = "#d6aa35", "#b98a1f", "#5c3d27", "#3a2518", "#1d1d1f", "#3a3d42", "#b9bcc0", "#d9dcd6"
@@ -82,9 +81,7 @@ def comun(n):
     # radio en la correa del pecho, con cable en espiral hasta la mochila
     xr = -0.085; yr = frente(xr, 1.17, 0.04, 0.08) + 0.02; box((xr, yr, 1.17), (0.048, 0.026, 0.085), "#26282c", "chest", bev=0.008, mat="polimero"); cy2(0.006, 0.06, (xr - 0.014, yr, 1.24), NEG, "chest", bev=0.002, mat="goma"); cy2(0.008, 0.012, (xr + 0.012, yr, 1.218), AMB, "chest", bev=0.003, mat="plastico")
     for i in range(4): box((xr, yr + 0.0135, 1.185 - i * 0.012), (0.03, 0.003, 0.005), "#101012", "chest", bev=0.001, mat="goma")
-    def lomo(x, g, c=Vector((0, 0, 1.15))):   # punto de la ropa a g grados: 0 al frente, 90 arriba, 180 atrás
-        o = c + Vector((x, 0, 0)); d = Vector((0, math.cos(math.radians(g)), math.sin(math.radians(g)))); h = _miembro("chest").ray_cast(o + d * 0.3, -d, 0.3); return o + d * ((0.3 - h[3] if h[0] is not None else 0.12) + 0.007)
-    P = [(xr - 0.018, yr, 1.205), (xr - 0.024, yr + 0.004, 1.222)] + [tuple(lomo(x, g)) for x, g in ((-0.118, 38), (-0.124, 52), (-0.127, 66), (-0.128, 80), (-0.128, 95), (-0.127, 110), (-0.124, 125))] + [(-0.115, -0.15, 1.225), (-0.105, -0.19, 1.205)]
+    P = [(xr - 0.018, yr, 1.205), (xr - 0.024, yr + 0.004, 1.222)] + [lomo(x, g) for x, g in ((-0.118, 38), (-0.124, 52), (-0.127, 66), (-0.128, 80), (-0.128, 95), (-0.127, 110), (-0.124, 125))] + [(-0.115, -0.15, 1.225), (-0.105, -0.19, 1.205)]
     tube(P, 0.0038, NEG, "chest", mat="goma", n=4, lados=6)   # sube por el pecho, pasa sobre el hombro y entra a la mochila: antes cruzaba la manga y salía por la axila
     # banderín de la pértiga (antena): la cinta de peligro del maestro, flota con el viento
     a = e.P[e.dom == "ant"]; tip = a[a[:, 2].argmax()]; tx, ty, tz = float(tip[0]), float(tip[1]), float(tip[2]) - 0.02

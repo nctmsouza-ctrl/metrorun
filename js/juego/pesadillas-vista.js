@@ -245,6 +245,7 @@ function pesBase(q,P,i,a,b){ // giro del hueso i según hacia dónde quedaron su
 function pesCae(e,fuerza=1,solo){
   if(e.pes.k==="polillas")return polCae(e);
   const K=e.zm.K;if(!K||e.g.visible===false)return;const V=K.V,C=V.cae,n=V.n,N=C.pts.length;
+  if(!solo&&e.jx!=="horapunta"&&e.zm.gol&&performance.now()-(e.tiroT||-1e9)<400)pesAnima(e,1/30); // el tiro que mata también lo dobla en el mismo cuadro, como a los vivos: caía desde la pose de antes del golpe y parecía que no le había dolido
   e.g.updateMatrixWorld(true);
   const c={V,sig:[],tono:K.tinte?0.1648:pesTonoDe(e.id||0),t:0,x:e.x,z:e.z,e:e.y,P:new Float64Array(N*3),Q:new Float64Array(N*3),D:new Float32Array(n*16),q0:[],s0:[],b0:[],d0:[],dq:V.nom.map(()=>new THREE.Quaternion()),quieto:0,acum:0,hunde:0};
   let hx=e.kx||0,hz=e.kz||0;if(Math.hypot(hx,hz)<0.5){const d=Math.hypot(e.x-st.x,e.z-st.z)||1;hx=(e.x-st.x)/d*3;hz=(e.z-st.z)/d*3;}
@@ -257,9 +258,10 @@ function pesCae(e,fuerza=1,solo){
     const o=V.ori[h],p=V.PU[h];_pvA.set(p[0]-o[0],p[1]-o[1],p[2]-o[2]).applyMatrix4(K.B[i].matrixWorld);c.P.set([_pvA.x,_pvA.y,_pvA.z],t*3);}
   // el golpe entra en un punto y el resto lo sigue tirado por las uniones: se dobla ahí. Una velocidad pareja según la altura es justo el giro de una tabla
   const hy=u>=0?clamp((c.P[u*3+1]-e.y-(e.air||0))/e.h,0.3,1):0,empuja=a=>u<0?0.4+a:G.todo+G.punto*Math.exp(-(((a-hy)/G.ancho)**2));
+  const cede=!tiro?0:G.gatea[e.pes.k]||(e.grande?0:G.cede*clamp((G.bota-tiro)/2,0,1)); // con un tiro flojo se desploma; el que lo bota (la escopeta de cerca) se lo lleva por el aire
   c.pe=V.idx[PESP[e.pes.k].pecho];c.ra=V.idx[PESP[e.pes.k].raiz];c.grande=e.grande;
   for(let i=0;i<N;i++){const y=c.P[i*3+1]-e.y-(e.air||0),a=clamp(y/e.h,0,1.2),pu=solo?0.35+G.solo*(a-0.6):empuja(a),r=()=>(Math.random()-0.5)*1.4,ro=i<n&&V.nom[i].startsWith("kn")?-2.6/l*(0.6+0.8*Math.random()):0; // ro: las rodillas ceden hacia quien pegó; sin eso caía tieso como una tabla
-    c.Q[i*3]=c.P[i*3]-(wx+hx*pu+ox*ro+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(solo?-G.suelta:a*a*alza(u)*fuerza+r()*0.6)/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*pu+oz*ro+r())/60;}
+    c.Q[i*3]=c.P[i*3]-(wx+hx*pu+ox*ro+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(solo?-G.suelta:(a*a*alza(u)-cede*clamp(a*3,0,1))*fuerza+r()*0.6)/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*pu+oz*ro+r())/60;}
   c.L=C.L.map(([a,b])=>Math.hypot(c.P[a*3]-c.P[b*3],c.P[a*3+1]-c.P[b*3+1],c.P[a*3+2]-c.P[b*3+2]));
   let re=0,mu=0;C.L.forEach((q,j)=>{if(q[2]===1){const A=C.pts[q[0]],B=C.pts[q[1]];re+=c.L[j];mu+=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]);}});c.esc=mu?re/mu:1;
   c.R=C.R.map(([a,b])=>Math.hypot(c.P[a*3]-c.P[b*3],c.P[a*3+1]-c.P[b*3+1],c.P[a*3+2]-c.P[b*3+2])); // de dónde parte cada tope: entra de a poco, para que no salte
@@ -267,7 +269,10 @@ function pesCae(e,fuerza=1,solo){
   PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();
   if(solo){const de=new Set();K.h[solo].traverse(o=>de.add(o));const r=V.idx[PESP[e.pes.k].raiz];c.her=m.her&&m.her.slice();c.sin=new Map();for(let i=0;i<n;i++)if(!de.has(K.B[i])&&i!==r)c.sin.set(i,r);GOLPE.arranca(c,K,solo);pesHuesosCaidos(c);}
   else{GOLPE.muere(e,c);pesHuesosCaidos(c);pegaMuere(e,c);CLAVO.muere(e,c);}
-  {const A=m.golAn,i=A?K.B.indexOf(A.b):-1;if(i>=0&&!(c.sin&&c.sin.has(i))){const q=GOLPE.caido(c,i,A.r);A.b=q.b;A.r.copy(q.r);}} // el chorro del balazo que lo mató cae con él: seguía atado al esqueleto escondido, y quedaba en el aire
+  const zancudo=G.zancudos.includes(e.pes.k);c.roza=zancudo?G.resbala:0.35;c.dobla=G.pliega[e.pes.k]||1; // cuánto lo frena el suelo: con las manos agarradas, los brazos largos sostenían el tronco como puntales
+  if(tiro&&zancudo){const a=c.pe*3,b=c.ra*3,fx=c.P[a]-c.P[b],fz=c.P[a+2]-c.P[b+2],L=Math.hypot(fx,fz)||1; // en cuatro patas: los codos y las rodillas se le abren hacia afuera, que si no quedaba parado como mesa
+    for(let i=0;i<n;i++)if(/^(el|kn|eb)/.test(V.nom[i])){const o=i*3,s=Math.sign((c.P[o]-c.P[b])*fz-(c.P[o+2]-c.P[b+2])*fx)||1,v=G.abre/60;c.Q[o]-=fz/L*s*v;c.Q[o+2]+=fx/L*s*v;c.Q[o+1]+=v*0.5;}}
+  {const A=m.golAn,i=A?K.B.indexOf(A.b):-1;if(i>=0){const q=GOLPE.caido(c,c.sin&&c.sin.has(i)?solo?V.idx[solo]:c.pe:i);A.r.applyMatrix4(A.b.matrixWorld).applyMatrix4(_pcM.copy(q.b.matrixWorld).invert());A.b=q.b;}} // el chorro del balazo que lo mató cae con él: seguía atado al esqueleto escondido, y quedaba en el aire. Si el tiro le arrancó esa parte, va con el pecho
   {const i=solo?V.idx[solo]:c.pe,o=i*3;SANGRE.salpica(c.P[o],c.P[o+1],c.P[o+2],hx,0.4,hz,1.3,CONFIG.sangre.oscura,1,GOLPE.caido(c,i));} // sale del pecho del que cae y se va con él
 }
 // los Apretados se parten: el del medio cae muerto donde estaba (las mitades ya se corrieron a los lados). Lo llama pesAnima antes de esconderlo
@@ -287,10 +292,10 @@ function pesPasoCaido(c){
     const a=C.pad[i],b=C.eje[i][0];if(C.x[i]||a<0||b<0||!PES_EXT.test(c.V.nom[i])||!PES_EXT.test(c.V.nom[a]))continue;const y=P[i*3+1]-c.piso[i]-(c.V.gr[i]||0.07);if(y<0.06||P[a*3+1]-c.piso[a]>0.35)continue;
     const dx=P[b*3]-P[a*3],dz=P[b*3+2]-P[a*3+2],l=Math.hypot(dx,dz)||1,x=-dz/l,z=dx/l,s=((P[i*3]-P[a*3])*x+(P[i*3+2]-P[a*3+2])*z)||(i&1?1:-1),f=Math.sign(s)*T.vuelca/3600;P[i*3]+=x*f;P[i*3+2]+=z*f;}
   for(let k=0;k<5;k++){
-    for(let i=0;i<C.R.length;i++){const [a,b,mn,mx]=C.R[i],p=a*3,q=b*3,dx=P[q]-P[p],dy=P[q+1]-P[p+1],dz=P[q+2]-P[p+2],d=Math.hypot(dx,dy,dz)||1e-6,d0=c.R[i],lo=Math.min(mn*c.esc,lerp(d0,mn*c.esc,en)),hi=Math.max(mx*c.esc,lerp(d0,mx*c.esc,en));
+    for(let i=0;i<C.R.length;i++){const [a,b,m0,mx]=C.R[i],mn=m0*(mx<9?c.dobla:1),p=a*3,q=b*3,dx=P[q]-P[p],dy=P[q+1]-P[p+1],dz=P[q+2]-P[p+2],d=Math.hypot(dx,dy,dz)||1e-6,d0=c.R[i],lo=Math.min(mn*c.esc,lerp(d0,mn*c.esc,en)),hi=Math.max(mx*c.esc,lerp(d0,mx*c.esc,en));
       if(d>=lo&&d<=hi)continue;const f=(d-(d<lo?lo:hi))/d*0.3;P[p]+=dx*f;P[p+1]+=dy*f;P[p+2]+=dz*f;P[q]-=dx*f;P[q+1]-=dy*f;P[q+2]-=dz*f;}
     for(let i=0;i<C.L.length;i++){const [a,b,w,mn=0.75]=C.L[i],p=a*3,q=b*3,dx=P[q]-P[p],dy=P[q+1]-P[p+1],dz=P[q+2]-P[p+2],d=Math.hypot(dx,dy,dz)||1e-6,L=c.L[i];if(w<1&&d>L*mn&&d<L*1.05)continue;const f=(d-L)/d*0.5*w;P[p]+=dx*f;P[p+1]+=dy*f;P[p+2]+=dz*f;P[q]-=dx*f;P[q+1]-=dy*f;P[q+2]-=dz*f;}
-    for(let i=0;i<N;i++){if(C.x[i])continue;const o=i*3,s=c.piso[i]+(c.V.gr[i]||0.07);if(P[o+1]<s){P[o+1]=s;Q[o+1]=s;Q[o]+=(P[o]-Q[o])*0.35;Q[o+2]+=(P[o+2]-Q[o+2])*0.35;}}
+    for(let i=0;i<N;i++){if(C.x[i])continue;const o=i*3,s=c.piso[i]+(c.V.gr[i]||0.07);if(P[o+1]<s){P[o+1]=s;Q[o+1]=s;Q[o]+=(P[o]-Q[o])*c.roza;Q[o+2]+=(P[o+2]-Q[o+2])*c.roza;}}
   }
   for(let i=0;i<N*3;i++)if(!C.x[i/3|0])mov=Math.max(mov,Math.abs(P[i]-Q[i])); // los pegados a otro hueso no se mueven solos: contaban como movimiento y el muerto nunca se daba por quieto
   return mov;

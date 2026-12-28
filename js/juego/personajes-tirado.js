@@ -109,9 +109,10 @@ const tirSube=K=>K.sube?1-suave((K.sube.para.u-ACC_.reanima.sube.va[2]+0.14)/0.1
 // lo ayuda a pararse: una mano bajo el hombro que tiene más cerca y la otra en ese mismo codo
 function tirSujeta(K,w){
   const O=K.sube,P=K.player.position,a=[O.armL,O.armR].map(A=>A.sh.getWorldPosition(new THREE.Vector3())),B=K.sujeta?.O===O?K.sujeta:(K.sujeta={O,i:a[0].distanceTo(P)<a[1].distanceTo(P)?0:1,l:0});
+  if(O.para?.ayu)w*=1-suave((O.para.u-LEV_.da[0]+0.06)/0.1);if(w<=0)return;
   const A=B.i?O.armR:O.armL,h=a[B.i],c=A.el.getWorldPosition(new THREE.Vector3()),g=K.player.rotation.y,rx=Math.cos(g),rz=-Math.sin(g);if(!B.l)B.l=(h.x-c.x)*rx+(h.z-c.z)*rz>0?1:-1;
   const f=_tirV[1].set(-Math.sin(g),0.1,-Math.cos(g)).normalize();
-  for(const l of [-1,1]){const W=_tirV[2].copy(l===B.l?h:c);W.addScaledVector(f,-0.1);W.y+=l===B.l?-0.02:0;const lejos=W.distanceTo((l>0?K.armR:K.armL).sh.getWorldPosition(_tirV[8])),k=w*(1-suave((lejos-0.5)/0.25));
+  for(const l of [-1,1]){const W=_tirV[2].copy(l===B.l?h:c);W.addScaledVector(f,-0.1);W.y+=l===B.l?-0.02:0;const lejos=W.distanceTo((l>0?K.armR:K.armL).sh.getWorldPosition(_tirV[8])),k=w*(1-suave((lejos-0.58)/0.25));
     if(k>0){tirAlcanza(K,l,W,tirPlana(_tirQ[5],f,l),[0.7,-0.6,0.3],k);MANOS.pide(K,l,"garra",k*0.8);}}
 }
 // la llama poseArma cuando el cuerpo está en el suelo o arrodillado, ya con el tronco puesto
@@ -121,7 +122,7 @@ function tirMiembros(s,hv,dt,K){
   K.player.updateWorldMatrix(true,false);K.chest.updateWorldMatrix(true,true);
   const c=suave((K.caeW-0.2)/0.4)*libre,g=K.boca?1:K.giraW||0;
   if(c>0){if(g<1)tirArrastre(K,s,hv,dt,c*(1-suave((g-0.1)/0.5)));else K.caeH=null;if(g>0.3)tirEspalda(K,c*suave((g-0.3)/0.6));}else K.caeH=null;
-  if(K.sube&&!K.rea)tirSujeta(K,tirSube(K)*libre);
+  if(K.sube&&!K.rea){tirSujeta(K,tirSube(K)*libre);levToma(K,libre);}
   else if(K.reW>0.2&&K.caeW<0.2)tirReanima(K,suave((K.reW-0.2)/0.6)*libre);
   if(!K.ragSal)tirFrena(K,dt);
 }
