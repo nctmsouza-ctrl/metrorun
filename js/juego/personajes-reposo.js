@@ -83,7 +83,7 @@ const reposoFrena=(s,hv,inp,propio)=>hv<REP_.frena&&s.acc<-5&&Math.abs(s.turnV)<
 // antes de armar la postura de este cuadro: ¿le toca estar de pie? Si recién empieza, parte con cada pie donde venía (los huesos todavía tienen el cuadro anterior):
 // el que está en el suelo se queda ahí y el que viene por el aire termina su paso
 function reposoAntes(dt,hv,s,K,frena){
-  const ok=K.repOk=s.onGround&&(hv<0.3||frena)&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!(s.dashT>0)&&!s.inmovil&&!(K.caeW>0||K.reW>0);
+  const ok=K.repOk=s.onGround&&(hv<0.3||frena)&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!(s.dashT>0)&&!s.inmovil&&!(K.caeW>0&&!alzaFirme(s,K)||K.reW>0);
   if(!ok||K.rep||K===CUERPO&&FPC.on)return;
   if(frena){const a=K.asi||(K.asi=muelle(8.5,0.38));muelleGolpe(a,REP_.asienta*Math.min(1.2,hv/REP_.frena));} // el envión que traía se lo comen las rodillas y el tronco
   K.player.updateMatrixWorld(true);const y0=K.player.position.y,e=K.alto||1;K.fren=frena?frenaParte(s,hv,K):K.acc&&K.acc.aire?frenaCae(K.acc.vy,K.vivo&&K.vivo.lado<0?1:0):null;

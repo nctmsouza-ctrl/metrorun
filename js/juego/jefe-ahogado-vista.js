@@ -83,7 +83,7 @@ function ahogadoImpacto(e,zona){
   if(p==="tapa"){if(K)K.h.tapa.getWorldPosition(_aiV);else _aiV.set(e.x,3,e.z);puff(_aiV.x,_aiV.y,_aiV.z,5,0xd0c8b0,4,2,12,0.25);ariEmpuje(e.zm,"cab",1);return"clang";}
   if(p==="boca"){if(K)K.h.head.getWorldPosition(_aiV);else _aiV.set(e.x,3,e.z);puff(_aiV.x,_aiV.y,_aiV.z,10,0x3a4a2a,4,3,10,0.45);ariEmpuje(e.zm,"cab",2.4);return"hit";}
   if(p==="bomba"){if(K)K.h.chest.getWorldPosition(_aiV);else _aiV.set(e.x,4,e.z);puff(_aiV.x,_aiV.y+1.4,_aiV.z,6,0xe0e0e0,4,2,12,0.25);ariEmpuje(e.zm,"pec",1);return"clang";}
-  puff(e.x,2.4,e.z,5,0x4a5a3a,3,2,10,0.4);ariEmpuje(e.zm,"pec",0.5);return"hit";
+  ariEmpuje(e.zm,"pec",0.5);return"hit"; // en la carne va solo la sangre (efectos-sangre.js): la nube verde salía del centro del cuerpo y la tapaba
 }
 // la bomba de la espalda revienta: chorro, vapor y queda colgando
 function ahogadoRevienta(e){

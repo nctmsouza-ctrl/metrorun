@@ -178,6 +178,7 @@ const CONFIG = {
     inercia: { gira: 0.6, corre: 0.14, punta: [0.16, 0.09], sigue: 2, saca: 3, rueda: 13, dura: [0.1, 0.22] },
     // vira: si se paró mirando hacia otro lado, desde qué parte se da vuelta, a qué rapidez (rad/s), a cuál si corre o apunta, y cuánto acelera
     alza: { vira: { desde: 0.8, gira: 4.2, corre: 14, parte: 16 }, parte: [0.5, 0.32], parteEspalda: [0.5, 0.28, 0.5], recoge: { parte: 0.04, toma: 0.18, sube: 0.38, rapidez: 5, giro: 12 }, dura: 1.35, vuelve: 0.5, junta: 0.32, mano: [0.36, -0.12, 0.34], pierna: 14, toma: 0.16, corre: 0.24,
+      prisa: { tope: 2, pasa: [0.5, 0.8], vuelve: 0.42, suelta: 0.1, tronco: 0.4, antes: 0.14, firme: 0.66 }, // tope: cuántas veces más rápido que tranquilo, como mucho · si corre: desde y hasta cuándo pasa a la carrera, hasta qué parte endereza la cadera, y cuánto menos se dobla (la carrera ya lo echa adelante) · antes: si apunta, cuánto antes toma el arma la izquierda, y desde cuándo afirma los pies en guardia · cuánto más tarde suelta la rodilla
       rodilla: { va: [0.5, 0.61, 0.71, 0.82], espalda: [0.3, 0.37], sube: 0.07, alto: 0.1 }, // la izquierda empuja en la rodilla: en qué parte de lo que dura llega y suelta · m sobre la rótula, hacia la cadera, y desde el hueso a la muñeca
       paso: { va: [0.66, 0.7, 0.96], alza: 0.055 }, // la pierna de atrás: desde cuándo la lleva, cuándo parte y cuándo llega · alza: m
       // toma: en qué parte de lo que dura lleva la izquierda al arma · corre: m que la puede tomar más atrás · pierna: rad/s que gira como mucho
@@ -810,8 +811,9 @@ const CONFIG = {
      PERILLAS: camara, modelo, dispersion y balanceo valen 1; 0 lo apaga, 1.5 es una vez y media. Se pueden cambiar jugando, en la consola (F12): CONFIG.retroceso.camara = 1.3
      Cómo se calcula: impulso = bala x velocidad + pólvora x velocidad de los gases; energía = impulso² / (2 x peso del arma). De esa energía sale todo lo demás,
      así que cambiar el peso de un arma o su cartucho cambia su retroceso, y el orden entre armas se mantiene solo. */
-  // el fogonazo de cada arma, para que se distingan de un vistazo y no tapen a la criatura. tam: m de la bola · largo: m de la lengua hacia adelante · dura: s, apagándose · ancho: cuánto se abre hacia los lados (la escopeta) · brillo: menos de 1 y no se quema el centro · lados: si además salen gases por los costados · humo: cuánto se ve el humo del arma propia
+  // el fogonazo de cada arma, para que se distingan de un vistazo y no tapen a la criatura. tam: m de la bola · largo: m de la lengua hacia adelante · dura: s, apagándose · ancho: cuánto se abre hacia los lados (la escopeta) · brillo: menos de 1 y no se quema el centro · lados: si además salen gases por los costados · humo: cuánto se ve el humo del arma propia · apuntando: tam, brillo y luz sobre lo de alrededor que queda del propio con el arma en la cara, donde el cañón está justo delante de la criatura · lejos: m delante del cañón desde donde alumbra (siempre)
   fogonazo: {
+    apuntando: { tam: 0.9, brillo: 0.8, luz: 0.7, lejos: 0.8 },
     pistol: { tam: 0.42, largo: 0.45, dura: 0.042, humo: 0.3 }, revolver: { tam: 0.66, largo: 0.8, dura: 0.065, lados: true, brillo: 0.88, humo: 0.7 },
     bombeo: { tam: 1, largo: 1.2, dura: 0.08, ancho: 1.45, brillo: 0.85, humo: 1 }, cerrojo: { tam: 0.66, largo: 2, dura: 0.07, lados: true, brillo: 0.9, humo: 0.8 },
     subfusil: { tam: 0.42, largo: 0.5, dura: 0.036, humo: 0.2 }, carabina: { tam: 0.28, largo: 0.32, dura: 0.034, humo: 0.2 }, fusil: { tam: 0.5, largo: 0.8, dura: 0.042, lados: true, humo: 0.3 },
@@ -846,8 +848,9 @@ const CONFIG = {
       fusil: [0, 0.1, 0.3, 0.6, 0.9, 1, 0.7, 0.1, -0.5, -1, -1.1, -0.7, 0, 0.6, 0.9, 0.4, -0.4, -0.8], bombeo: [0.4, -0.3], cerrojo: [0.35]
     },
     sinCulata: 2.1,  // las de una mano levantan más la boca
-    arma: { atras: 0.017, alza: 0.026, cuerpo: 0.022, seco: 0.4 }, // m, rad y rad por cada raíz de J · seco: parte del golpe que llega en el mismo cuadro del tiro, el resto lo pone el resorte
-    vista: { clavadora: 2.4, subfusil: 1.9 }, // cuánto más se mueve el arma en las manos de lo que da su energía: no cambia la mira ni el abanico
+    arma: { atras: 0.017, alza: 0.026, cuerpo: 0.022, seco: 0.4, apuntando: 0.35, agacha: 0.36 }, // m, rad y rad por cada raíz de J · apuntando: parte de alza que queda con el arma en la cara, y agacha: m que baja por cada m hacia atrás, para que no tape a la criatura; el culatazo hacia atrás queda igual · seco: parte del golpe que llega en el mismo cuadro del tiro, el resto lo pone el resorte
+    vista: { clavadora: 2.4, subfusil: 1.9, carabina: 5, ballesta: 2.7 }, // cuánto más se mueve el arma en las manos de lo que da su energía: no cambia la mira ni el abanico
+    cuerda: 5, // la cuerda de la ballesta tirita al soltarse: m por cada m del arma
     abre: { tiro: 0.0021, tope: 0.035, cierra: 3.2, apuntando: 0.55, deslizar: 0.006 }, // dispersión por tiro, máximo, 1/s en que se cierra, cuánto menos apuntando, castigo al deslizarse
     respira: { fuerza: 1, sinMira: 0.001, conMira: 0.0021, cansado: 1.3, andando: 1.5 }, // radianes; cansado: recién esprintado
     vaiven: { giro: 0.011, caer: 0.0062, cansa: 6, descansa: 4.5 }
@@ -1331,6 +1334,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     estira: 2.2,      // cuánto se alarga una gota que va rápido: con 5 parecían palitos
     fuerte: 3,        // cuánta más saca un golpe de escopeta entera o de rifle (1: la misma que uno de pistola)
     jefe: 2.2,        // cuánto más grande sale en los jefes y las grandes
+    jefeArma: [0.8, 0.25, 1.5], // y según el arma: base, cuánto suma la fuerza del golpe y el tope. La escopeta dejaba la misma marca que el revólver
     gota: [0.07, 0.3], piso: 0.7, // m de cada gota que cae al suelo, y cuánto más oscura se ve ahí
     reguero: { desde: 0.95, largo: 1.25 }, // desde qué fuerza de golpe queda en el suelo un abanico hacia donde cruzó, y sus m
     muro: 3.2,        // m detrás del herido a los que todavía mancha un muro
@@ -1504,6 +1508,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     herida: { clavadora: 0.42, ballesta: 0.5, subfusil: 0.66, carabina: 0.5, pistol: 0.75, fusil: 0.85, revolver: 1, cerrojo: 1.1, bombeo: 0.62, perdigones: { abre: [0.06, 0.24], perdigon: [0.03, 0.05], max: 5 } },
     // lo que queda clavado en el cuerpo. sale: m que asoman · chueco: cuánto se tuerce al entrar · grosor y largo: agrandado, para que se vea a diez metros · quiebra: largo del virote que no se recupera · tirita: rad · sujeta: s antes de soltarse de una viva
     clavado: { ballesta: { sale: 0.36, grosor: 1.8, largo: 1.35, quiebra: 0.75, tirita: 0.16, chueco: 0.3 }, clavadora: { sale: 0.065, grosor: 0.95, largo: 2.1, tirita: 0.1, chueco: 0.5 }, porCuerpo: 18, total: 90, sujeta: 8 },
+    entrePatas: 0.4, // parte del alto de un jefe a la que un tiro que pasó de largo todavía encuentra carne: la herida y la sangre van a la pata o la panza más cercana
     alLado: 3, // cuánto pesa que un pedazo quede al costado de la punta del fierro: más alto, la herida cae más justo donde pega, aunque ese pedazo esté más atrás
     panzon: { balon: { atras: 0.3, vuelve: 0.35, lado: 1.35, hunde: 1.1, gas: 0.6 } }, // el que es pura panza: parte que se echa para atrás y parte del vaivén hacia adelante, cuánto más se va de lado, con cuánta fuerza se le hunde la panza y rebota, y s que bota gas si le dan en la válvula
     plantada: { horapunta: 0.2, camilla: 0.2 }, // cuánto se inclina desde el suelo una criatura grande: La Hora Punta poco, para que la base no se le levante. A La Camilla se le probó 1.8 y se iba entera como una tabla

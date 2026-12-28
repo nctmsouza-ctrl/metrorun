@@ -89,8 +89,7 @@ function woodSeg(x0,y0,z0,x1,y1,z1,r0,r1,sides,key){
 function tree(x,z,kind,y0){
   y0=y0||0;const gasta=n=>{while(n-->0)rng();};
   if(typeof arbolCabe==="function"&&!arbolCabe(x,z,y0))return; // ni en la calzada, ni dentro de algo, ni pegado a un muro (veredas.js)
-  const tw=rn(1.6,2.2),td=rn(1.6,2.2);topq(x,y0+0.032,z,tw,td,"g|"+hx(kind==="dead"?0x5a5042:0x5e523f));// tierra al pie del tronco, con su solera
-  if(typeof pzCaja==="function")for(const [a,b,w,d] of [[0,-td/2,tw+0.12,0.12],[0,td/2,tw+0.12,0.12],[-tw/2,0,0.12,td-0.12],[tw/2,0,0.12,td-0.12]])pzCaja("PZ_HOR",x+a,y0,z+b,w,0.06,d,0,0x85817a,{sinBase:1});
+  const tw=rn(1.6,2.2),td=rn(1.6,2.2);if(typeof arbolTaza==="function")arbolTaza(x,z,y0,tw,td,kind==="dead");// tierra al pie del tronco, con su solera
   const sem=Math.abs(x*31+z*17)|0;
   if(kind==="dead"){const h=rn(5.0,7.6);gasta(5);addBox(x,y0,z,0.58,h*0.82,0.58,"b");arbolPone("seco",x,y0,z,h,sem);for(let n=4+(rng()*2|0);n>0;n--){gasta(4);if(rng()<0.75)gasta(3);}return;}
   const q=rng(),t=q<0.48?0:q<0.8?1:2,h=t===0?rn(6.8,9.2):t===1?rn(5.5,7.4):rn(5.8,8.0);gasta(3);const b=t===0?rn(0.42,0.52):rn(0.32,0.42);

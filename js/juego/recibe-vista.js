@@ -3,7 +3,7 @@
    Solo navegador. Script clásico: va después de racha-vista.js. */
 "use strict";
 const RCB_=CONFIG.volver.recibe;
-const RCA={luces:[],farol:null,k:1,vec:null}; // las luces pintadas de la entrada: [malla, su color], cuánto queda de las tibias y qué vecino salió a esperarte (recibe-animo.js)
+const RCA={luces:[],farol:null,k:1,vec:null,mesa:null}; // las luces pintadas de la entrada: [malla, su color], cuánto queda de las tibias y qué vecino salió a esperarte (recibe-animo.js)
 const RECV={}; // quién espera -> {va, i, t, x, z, dice, saluda} · va: s que le quedan ahí · i: tramo del camino · t: última hora vista, en s · dice: lo que falta decir · saluda: s hasta levantar la mano · g, sonrie: con qué gesto y cuánto sonríe (si vienes de morir, nadie celebra)
 const RES_=CONFIG.volver.reservas,RESV={}; // lo guardado que se ve en el alijo, por mueble
 const datoPremio=()=>datoPara()?.t||backpack.items[Object.keys(datoDe(ciclo.alijo).da)[0]].name; // lo que pide la gente o, si no falta nada, la primera cosa del dato
@@ -87,7 +87,7 @@ function recibeFrase(o,d){
 }
 // d: lo mismo que muestra el cierre (salidaCierra). Se turnan los que ya viven en la base
 function recibeLlega(d){
-  d.gente=genteAhora();const luto=d.gente?.que==="luto"||d.gente?.que==="grave";
+  d.gente=genteAhora();SAL.aviso=d.gente?.que?d.gente.que+d.gente.id:"";const luto=d.gente?.que==="luto"||d.gente?.que==="grave";
   const L=Object.keys(RCB_.quienes).filter(recibePuede);for(const o in RECV)delete RECV[o];recibeLuz("",null,null);
   const n=prog.sal.n%(L.length||1),bien=d.gente?.que==="mejor",sube=(prog.lvl>d.lvl||bien)&&!luto;SAL.bien=bien;recibeVecino(d.gente,d.trae);
   [...L.slice(n),...L.slice(0,n)].slice(0,sube?2:1).forEach((o,k)=>{const [x,z]=k?RCB_.sitio2:RCB_.sitio,G=k||!luto?null:recibeLleva(o,d.gente.id,x,z); // si se subió de nivel o alguien se mejoró, vienen los dos; habla uno solo

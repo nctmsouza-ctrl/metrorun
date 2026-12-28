@@ -17,7 +17,12 @@ function recibeCajon(){
 function recibeLlena(L){
   const [w,h,d]=RCB_.caja.mide,ids=L.flatMap(([id,n])=>Array(Math.min(n,RCB_.caja.iguales)).fill(id)).slice(0,RCB_.caja.cosas);sueloArchivo();
   if(!ids.map(id=>sueloMalla(sueloModelo(id))).every(Boolean))return null;
-  const g=recibeCajon(),n=ids.length,cols=Math.ceil(n/2),caben=[];
+  const g=recibeCajon(),caben=[],come=ids.indexOf("conservas");
+  if(come>=0){ // la comida, entera y al medio, asomada: es lo que todos miran. Lo demás no cabe
+    const m=sueloModelo("conservas"),geo=SUV.geo[m],s=geo.boundingBox.getSize(new THREE.Vector3()),o=new THREE.Mesh(geo,sueloMalla(m).material),k=Math.min((w-0.04)/s.x,(d-0.03)/s.z,1.3);
+    o.scale.setScalar(k);o.position.y=Math.max(0.016,h*1.35-s.y*k)-geo.boundingBox.min.y*k;o.castShadow=o.receiveShadow=true;o.userData.id="conservas";g.add(o);return g;
+  }
+  const n=ids.length,cols=Math.ceil(n/2);
   for(const id of ids){
     const geo=SUV.geo[sueloModelo(id)],s=geo.boundingBox.getSize(new THREE.Vector3()),o=new THREE.Mesh(geo,sueloMalla(sueloModelo(id)).material);o.castShadow=o.receiveShadow=true;o.userData.id=id;
     if(Math.max(s.x,s.z)>w){o.scale.setScalar(Math.min(1,w*1.5/Math.max(s.x,s.z)));if(s.z>s.x)o.rotation.y=Math.PI/2;o.position.set(0,h-geo.boundingBox.min.y*o.scale.y,0);g.add(o);continue;}

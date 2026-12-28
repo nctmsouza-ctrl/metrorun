@@ -200,9 +200,9 @@ def brazal(sd, z=1.07, col=MG):
     bn = "sh" + lado(sd); cinta(bn, z, col=col, ancho=0.05, mat="tela", grosor=0.004); cinta(bn, z + 0.031, col=HUESO, ancho=0.008, mat="tela", grosor=0.005); cinta(bn, z - 0.031, col=HUESO, ancho=0.008, mat="tela", grosor=0.005)
 
 
-def munequera(sd, tachas=True):
-    """muñequera de cuero con tachas bajas; termina 4 cm antes de la muñeca (no estorba el agarre)"""
-    bn = "el" + lado(sd); z = 0.782; x, y, r = eje(bn, z, 0.02); cinta(bn, z, col="#1c130d", ancho=0.05, mat="cuero", grosor=0.004, hebilla=sd * -1.6)
+def munequera(sd, tachas=True, z=0.782, ancho=0.05):
+    """muñequera de cuero con tachas bajas; termina 4 cm antes de la muñeca (no estorba el agarre). Con brazal (nivel 2) va angosta y más abajo: debajo de él se cruzaban"""
+    bn = "el" + lado(sd); x, y, r = eje(bn, z, 0.02); cinta(bn, z, col="#1c130d", ancho=ancho, mat="cuero", grosor=0.004, hebilla=sd * -1.6)
     if tachas:
         for a in range(0, 360, 45):
             d = Vector((math.sin(math.radians(a)), math.cos(math.radians(a)), 0)); h = _arb(bn).ray_cast(Vector((x, y, z)) + d * 0.16, -d, 0.16)
@@ -291,7 +291,7 @@ def cadera(sd, col, trim):
 
 def vocalista():
     P = dict(a=e.V, b=DK, v=MG, mat="espuma", matb="polimero", mv="plastico", em="onda"); t = R.cabeza_arbol()
-    combo(2); cinturon("disco"); emisor(1); munequera(1); munequera(-1, tachas=False)
+    combo(2); cinturon("disco"); emisor(1); munequera(1, z=0.752, ancho=0.024); munequera(-1, False, z=0.752, ancho=0.024)
     for sd in LADOS: R.orejera(sd, 0.042, K, MG, t, sale=0.012); cadera(sd, e.V, MG)
     R.conjunto(P, 2, "hombro codo brazo pierna bota"); R.peto(P, 2, z0=1.12, dibujo=dict(rejilla=None, galon=[(-0.035, 0.012, 0.4, MG)])); R.diadema(e.V, ancho=0.036); R.apoya()
     Q = correa((-0.13, 0, 1.27), (0.12, 0, 0.93), 0.034, col="#1c130d", hebilla=False); correa((0.13, 0, 1.27), (-0.12, 0, 0.93), 0.034, col="#1c130d", hebilla=False)   # arnés cruzado con argolla
