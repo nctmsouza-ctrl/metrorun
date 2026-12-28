@@ -46,7 +46,7 @@ function cuerpoAnima(s,K,dt,inp,pos,propio){
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
   if(ragCuerpo(s,hv,dt,K,pos)){inerciaPone(s,K,dt,pos,true);trajeFisica(K,dt);return;}
-  presoAnda(s,dt,K,pos);yaceAnda(s,hv,dt,K);caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);quiebreAnda(s,hv,dt,K);vacioAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);habGestoAnda(s,K,dt);tocaAnda(s,hv,dt,K,propio);deslizaAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);habGestoPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);presoPone(s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}dosManosPone(K,dt);habGestoMano(s,K,dt);tocaManos(K,false);deslizaSuelo(s,K);ruedaMano(s,K);deslizaMano(s,K);footIK(dt,hv,s,K);parkourSuelo(s,K);quiebreSuelo(s,K);muroMano(s,K,dt);presoToca(s,K,dt);ragVuelve(K,dt);alzaPone(s,K,dt);escalaPone(s,K,dt);inerciaPone(s,K,dt,pos);fierroCuelga(s,hv,K,dt);fusilCuelga(s,K,dt);montaPone(s,K,dt);trajeFisica(K,dt);
+  presoAnda(s,dt,K,pos);yaceAnda(s,hv,dt,K);caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);quiebreAnda(s,hv,dt,K);vacioAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);habGestoAnda(s,K,dt);tocaAnda(s,hv,dt,K,propio);deslizaAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);habGestoPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);presoPone(s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}dosManosPone(K,dt);habGestoMano(s,K,dt);tocaManos(K,false);deslizaSuelo(s,K);ruedaMano(s,K);deslizaMano(s,K);footIK(dt,hv,s,K);parkourSuelo(s,K);quiebreSuelo(s,K);muroMano(s,K,dt);presoToca(s,K,dt);ragVuelve(K,dt);alzaPone(s,K,dt);escalaPone(s,K,dt);inerciaPone(s,K,dt,pos,!!K.ragSal&&!!s.inmovil);fierroCuelga(s,hv,K,dt);fusilCuelga(s,K,dt);montaPone(s,K,dt);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
@@ -147,7 +147,7 @@ function updCamera(dt,inp){
   const kx=1-Math.exp(-14*dt),ky=1-Math.exp(-(7+7*clamp(CARR.golpe.x*CONFIG.carrera.camaraGolpe,0,1))*dt);cam.fx+=(s.x-cam.fx)*kx;cam.fz+=(s.z-cam.fz)*kx;
   cam.fy+=((s.y+lerp(1.18,1.08,camInt)-(s.sigilo?CONFIG.sigilo.camara:0))-cam.fy)*ky;
   const intDist=Math.min(P.camDist,CONFIG.mundo.camDistInterior||3.1);
-  let targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt)+CARR.tira*(1-camInt);if(cam.tope)targetDist=Math.min(targetDist,cam.tope);if(monVe)targetDist=Math.min(targetDist,MOV_.lejos); // tope: más cerca, mientras alguien lo pida (torre-cortina-vista.js)
+  let targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt)+CARR.tira*(1-camInt);if(cam.tope)targetDist=Math.min(targetDist,cam.tope);if(monLanza)targetDist=MOV_.alto;else if(monVe)targetDist=Math.min(targetDist,MOV_.lejos); // tope: más cerca, mientras alguien lo pida (torre-cortina-vista.js)
   cam.dist+=(lerp(targetDist,Math.min(targetDist,2.3),AR.ap)-cam.dist)*Math.min(1,(AR.ap>0?12:5.5)*dt);
   if(typeof pglow!=="undefined"){pglow.intensity=player.visible&&!FPC.on?lerp(0.12,0.26,luzInt):0;pglow.distance=lerp(8,8.5,luzInt);}
   if(typeof pfill!=="undefined"){pfill.intensity=player.visible&&!FPC.on?lerp(0.16,CONFIG.mundo.rellenoCuerpo,luzInt):0;caraLuz(dt);comidaLuz(dt);}
@@ -163,7 +163,7 @@ function updCamera(dt,inp){
      if(hit){dist=Math.max(CONFIG.mundo.camPegada.min,O.d*(t-0.06));break;}}}
   // evita que la cámara se meta dentro de jefes o abominaciones grandes
   if(!FP&&typeof enemies!=="undefined"){const vx=O.x*dist,vz=O.z*dist,a=vx*vx+vz*vz;
-    if(a>1e-6)for(const e of enemies){if(!(e.hp>0)||!e.isBoss||monVe&&monVe.e===e)continue;
+    if(a>1e-6)for(const e of enemies){if(!(e.hp>0)||!e.isBoss||(monVe||monLanza||0).e===e)continue;
       const ex=e.x??e.g?.position.x,ez=e.z??e.g?.position.z;if(ex==null)continue;
       const R=(e.r||0.5)+0.35,ox=cam.fx-ex,oz=cam.fz-ez,b=2*(ox*vx+oz*vz),c=ox*ox+oz*oz-R*R,disc=b*b-4*a*c;
       if(disc<0)continue;const sd=Math.sqrt(disc),t1=(-b-sd)/(2*a),t2=(-b+sd)/(2*a);
