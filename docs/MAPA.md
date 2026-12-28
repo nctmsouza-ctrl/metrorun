@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 220 KB, 1781 líneas
+## js/config.js — 221 KB, 1781 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -39,7 +39,7 @@ _por sobre el hombro izquierdo: se echa atrás, y el brazo cruza hasta la rodill
 ## js/config-gente.js — 4 KB, 74 líneas
 _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que no salen aquí, con la de siempre_
 
-## js/config-vecinos.js — 15 KB, 153 líneas
+## js/config-vecinos.js — 15 KB, 154 líneas
 _cama: cuál es la suya (sitios.cama) · edad: nino, adulto, mayor · fragil: cuánto más rápido le hace mal [hambr_
 
 ## js/config-charlas.js — 24 KB, 130 líneas
@@ -932,9 +932,9 @@ _muros, techo y cierres_
 
 ## js/mundo/metro-niveles.js — 4 KB, 49 líneas
 
-## js/mundo/metro-zonas.js — 22 KB, 203 líneas
+## js/mundo/metro-zonas.js — 21 KB, 199 líneas
 _piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado_
-`piso:9` `letrero:16` `cortina:28` `calco:35` `franja:37` `uso:44` `estar:58` `esclusa:65` `alijo:86` `comedor:98` `AMP:131` `mando:133` `enfermeria:141` `taller:154` `habitaciones:163` `vestidor:176` `ventilador:189`
+`piso:9` `letrero:16` `cortina:28` `calco:35` `franja:37` `uso:44` `estar:58` `esclusa:65` `alijo:86` `comedor:98` `AMP:127` `mando:129` `enfermeria:137` `taller:150` `habitaciones:159` `vestidor:172` `ventilador:185`
 
 ## js/mundo/metro-real.js — 59 KB, 670 líneas
 _---- cotas (y = cara superior del piso) ----_
@@ -1792,7 +1792,7 @@ _el cajón donde se enrolla y las dos guías_
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
 `GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:113` `jefeHiere:117` `empapa:120` `dobla:123` `latigo:144` `frente:149` `acusa:159` `secuela:164` `miembro:173` `duele:178` `encoge:183` `tres:193` `desgarra:201` `pose:209` `cara:219` `rebota:228` `renguea:230` `jefeDobla:238` `cede:257` `repone:266` `cediendo:267` `empuja:273` `flaquea:278` `vence:280` `endereza:285` `remata:288` `corteDe:298` `vivo:299` `suelta:305` `arranca:320` `mocho:328` `trozoHuesos:329` `muere:335` `mochoCaido:342` `pedazos:349` `trozoPaso:357` `upd:365`
 
-## js/juego/golpes-motor.js — 7 KB, 75 líneas
+## js/juego/golpes-motor.js — 9 KB, 89 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
 `GOLMOT:6`
 
@@ -2117,15 +2117,15 @@ _después de animarCuerpo. v: {K, s} de quien te recibe. v.an: cuánta pena se l
 _para cuántos días alcanza lo que hay, con lo guardado en el alijo_
 `RCM:5` `comidaTexto:9` `comidaPinta:14` `comidaInstalar:27` `comidaBrinda:37` `comidaLuz:53` `updComida:62`
 
-## js/juego/vecinos-objetos.js — 13 KB, 121 líneas
+## js/juego/vecinos-objetos.js — 16 KB, 142 líneas
 _una cuchara o un cucharón: el mango nace en el origen y va hacia -y; la punta queda a l_
-`VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `vobAlmohada:65` `VOB_BULTO:72` `VOB_TAPADO:74` `vobFrazada:76` `vobRopa:91` `vobCucharaEn:101` `vobPalo:102` `vobSuelta:104` `vobLejos:106` `vobVentilador:112` `vobElastico:116`
+`VOB:5` `_vobPon:7` `vobCuchara:9` `vecObjetos:13` `mesaPuesta:66` `mesaSegun:81` `vobAlmohada:86` `VOB_BULTO:93` `VOB_TAPADO:95` `vobFrazada:97` `vobRopa:112` `vobCucharaEn:122` `vobPalo:123` `vobSuelta:125` `vobLejos:127` `vobVentilador:133` `vobElastico:137`
 
-## js/juego/vecinos-poses.js — 20 KB, 180 líneas
+## js/juego/vecinos-poses.js — 20 KB, 183 líneas
 _un punto respecto de su cadera sentada: fw adelante, r a la derecha, y sobre el piso (m)_
-`vpoMano:14` `vpoHerramienta:21` `vpoGesto:29` `vpoPiernas:46` `vpoCadera:53` `vpoAcuesta:55` `vpoMira:68` `vpoGracias:77` `VPO_HACE:82` `VPO_LUCHE:155` `vpoLuche:156` `vpoDespues:171`
+`vpoMano:14` `vpoHerramienta:21` `vpoGesto:29` `vpoPiernas:46` `vpoCadera:53` `vpoAcuesta:55` `vpoMira:68` `vpoGracias:77` `VPO_HACE:85` `VPO_LUCHE:158` `vpoLuche:159` `vpoDespues:174`
 
-## js/juego/vecinos-falta.js — 9 KB, 102 líneas
+## js/juego/vecinos-falta.js — 10 KB, 102 líneas
 _una lata por ración sobre el cajón: de a quince por capa. Ninguna quedó derecha_
 `VEF_:5` `vefArma:8` `vefCosas:24` `vefVentilador:35` `vefSiente:44` `vefTronco:55` `VEF_LIBRE:59` `vefCara:61` `vefGuata:72` `vefDice:79` `vecinoDe:92` `vecinosInstalar:95` `vecinosSuceso:101`
 
