@@ -1,0 +1,17 @@
+// qué espera el negro de antes de la cinemática y cuánto queda pegada la carga. Pasajera, solo para medir en el PC. uso: node tests/diag-negro.js carpeta [segundos en el menú]
+const path=require("path"),{spawn}=require("child_process"),{chromium}=require("playwright");
+const dir=path.resolve(process.argv[2]||path.join(__dirname,"..")),menu=+process.argv[3]||6,PUERTO="4813",win=process.platform==="win32";
+(async()=>{const s=spawn(process.execPath,["server.js"],{cwd:dir,env:{...process.env,PORT:PUERTO,NODE_OPTIONS:""},stdio:"ignore"});
+const exe=process.env.CHROMIUM,b=await chromium.launch({...(exe?{executablePath:exe}:{}),args:win?["--use-angle=d3d11","--enable-gpu","--ignore-gpu-blocklist","--mute-audio"]:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+try{const p=await b.newPage({viewport:win?{width:2560,height:1440}:{width:320,height:180}});p.setDefaultTimeout(200000);p.on("pageerror",e=>console.log("ERROR",e.message));
+await p.addInitScript(()=>{window.__lt=[];new PerformanceObserver(l=>{for(const e of l.getEntries())__lt.push([e.startTime/1e3,e.duration|0]);}).observe({entryTypes:["longtask"]});let u=0,h=0;const g=()=>{const t=performance.now();if(u&&t-u>200)(window.__hue||(window.__hue=[])).push([+(u/1e3).toFixed(1),t-u|0]);u=t;requestAnimationFrame(g);};requestAnimationFrame(g);});
+for(let i=0;;i++)try{await p.goto(`http://127.0.0.1:${PUERTO}/?solo&prueba=real`,{waitUntil:"commit"});break;}catch(e){if(i>40)throw e;await new Promise(r=>setTimeout(r,250));}
+await p.waitForFunction(()=>window.__cv);const cv=await p.evaluate(()=>{setQuality("alto");return performance.now()/1e3;});await p.waitForFunction(()=>vistaPrevia.lista,null,{polling:100});const lista=await p.evaluate(()=>performance.now()/1e3);await p.waitForTimeout(3000);
+await p.evaluate(()=>{$("irSolo").click();});await p.waitForTimeout(menu*1000);const entra=await p.evaluate(()=>{const t=performance.now()/1e3;$("eligeEntrar").click();return t;});await p.waitForFunction(()=>started,null,{polling:50});
+const r=await p.evaluate(()=>new Promise(f=>{const t0=performance.now(),o={},F=[],s=()=>+((performance.now()-t0)/1e3).toFixed(1);let c=0,sig=0,uc=0;const g=()=>{c++;const G=INT.g||{};for(const k of["el","cua0","cua1","cua2","cua3"]){const q=G[k];if(q&&q.K.traje===q.K.trajeQ){o[k]??=s();if(!q.K.piel[0]?.geometry.userData.espera?.(scene))o[k+"_cara"]??=s();}}
+if(INT.pre?.ok)o.jefes??=s();if(PREP.mundo===2)o.mundo??=s();const L=INT.listo;if(L?.prog===2)o.prog??=s();if(L?.ensayado)o.ensayado??=s();
+if(s()>=sig){sig+=1;F.push([s(),"imágenes",PREP.tx.length,"turno",PREP.turno.length,"programas",progFila(),"aparte",progFila(true),"de",renderer.info.programs.length,"puerta",PUERTA.cola.length+"+"+PUERTA.n,"falta",PUERTA.falta,"hilos",Object.keys(PREP.pide).length,"cuadros",c-uc].join(" "));uc=c;}
+if(INT.p.fase!==INT_F.espera&&INT.listo||s()>60){o.parte=s();return f({o,F});}requestAnimationFrame(g);};g();}));
+const x=await p.evaluate(()=>({lt:__lt,hue:window.__hue||[]}));
+console.log(path.basename(dir),"· listo el código a los",cv.toFixed(1),"s · andén a los",lista.toFixed(1),"· entra a los",entra.toFixed(1),"\ndetenciones al cargar (s, ms):",x.lt.filter(q=>q[1]>400&&q[0]<entra).map(q=>q[0].toFixed(1)+": "+q[1]).join(" · "),"\nhuecos sin cuadro antes de entrar (s, ms):",x.hue.filter(q=>q[0]<entra&&q[1]>300).map(q=>q.join(": ")).join(" · "),"\n"+JSON.stringify(r.o)+"\n"+r.F.join("\n"));
+}catch(e){console.log("FALLA",e.message.slice(0,300));}finally{await b.close();s.kill();}process.exit();})();
