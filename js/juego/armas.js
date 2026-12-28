@@ -377,7 +377,7 @@ function pintaMarcas(dt){
     const C=camera.position,d=Math.hypot(C.x-e.x,C.z-e.z),m=e.zm,A=m&&m.golAn;if(d>120)continue;
     if(A&&A.b.parent)_marcaV.copy(A.r).applyMatrix4(A.b.matrixWorld);else _marcaV.set(e.x,e.y+(e.air||0)+e.h*0.6,e.z);
     const x=C.x-_marcaV.x,z=C.z-_marcaV.z,l=Math.hypot(x,z)||1,q=A?0.12:e.r,X=_marcaV.x+x/l*q,Z=_marcaV.z+z/l*q;
-    let M=MARCAS[n++];if(!M){M=new THREE.Sprite(new THREE.SpriteMaterial({map:SANGRE._.D[0].M.material.map,transparent:true,depthWrite:false}));scene.add(M);MARCAS.push(M);}
+    let M=MARCAS[n++];if(!M){M=new THREE.Sprite(new THREE.SpriteMaterial({map:SANGRE._.D[0].blanca,transparent:true,depthWrite:false}));scene.add(M);MARCAS.push(M);}
     M.visible=true;M.position.set(X,_marcaV.y,Z);M.material.rotation=(e.id||0)*1.7;M.scale.setScalar(clamp(e.h*0.29,0.36,1.5)*(1+d/60));M.material.opacity=Math.min(0.92,e.pint*1.5);
     M.material.color.setHex(e.pintCol);M.material.color.r*=lr*0.75;M.material.color.g*=lg*0.75;M.material.color.b*=lb*0.75; // con la luz del lugar: entero brillaba como neón
     if(Math.random()<dt*5){const h=e.pintCol,c=[16,8,0].reduce((a,k)=>a|Math.round((h>>k&255)*0.62)<<k,0);puff(X+(Math.random()-0.5)*0.14,_marcaV.y-0.05,Z,1,c,0.08,0.05,6,0.7,SALPICA);const p=parts[(pIdx-1)%PARTN];p.tam*=0.5+0.7*Math.random()+d/16;p.vy=-0.8*Math.random();}

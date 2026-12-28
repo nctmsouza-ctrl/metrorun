@@ -25,37 +25,44 @@ const SANGRE=(function(){
     x.globalAlpha=1;return new THREE.CanvasTexture(c);}));
   // rocío: nube corta en el punto del impacto
   const R=[];for(let i=0;i<24;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TX_HUMO,color:S.color,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);R.push({s,t:0,d:1,v:[0,0,0],k:1});}let ir=0;
-  // el charco: lo que se junta en el suelo. Una altura con lomos y entradas, cortada a ras; el borde se redondea como un líquido (de ahí el relieve) y en lo delgado se ve más rojo. Devuelve color y relieve
-  function charcoDibujo(n,r){
-    const B=Array.from({length:19},(_,i)=>{const a=r()*6.283;if(i>12){const d=0.3+0.11*r();return[0.5+Math.cos(a)*d,0.5+Math.sin(a)*d,0.008+0.016*r()];}const d=i?0.06+0.17*r():0;return[0.5+Math.cos(a)*d,0.5+Math.sin(a)*d*0.8,i?0.05+0.055*r():0.12];}),f=[1,2,3,4,5,6].map(()=>[r()*6.283,r()*6.283]),H=new Float32Array(n*n),c=new ImageData(n,n),e=new ImageData(n,n);
-    for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=i/n,v=j/n;let h=0;for(const b of B)h+=Math.exp(-((u-b[0])**2+(v-b[1])**2)/(b[2]*b[2]));
-      let o=0;f.forEach((q,k)=>{const w=9*1.75**k;o+=Math.sin(u*w+q[0]+2*Math.sin(v*w*0.7+q[1]))*Math.sin(v*w+q[1]+1.7*Math.sin(u*w*0.6+q[0]))/(1+k);});
-      H[j*n+i]=(h-0.46+o*0.2)*(1-Math.min(1,Math.max(0,Math.hypot(u-0.5,v-0.5)-0.4)*12))-Math.max(0,Math.hypot(u-0.5,v-0.5)-0.42)*9;}
-    const alto=t=>t<=0?0:t>=0.3?1:Math.sqrt(1-(1-t/0.3)**2);
-    for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=j*n+i,o=q*4,t=H[q],h=(a,b)=>alto(H[Math.min(n-1,Math.max(0,j+b))*n+Math.min(n-1,Math.max(0,i+a))]),x=(h(-1,0)-h(1,0))*3+0.05*Math.sin(j*0.09+f[0][0]+Math.sin(i*0.05)*2),y=(h(0,1)-h(0,-1))*3+0.05*Math.sin(i*0.08+f[0][1]+Math.sin(j*0.06)*2),l=Math.hypot(x,y,1),g=clamp(t/0.5,0,1);
-      c.data[o]=255-130*g;c.data[o+1]=255-190*g;c.data[o+2]=255-190*g;c.data[o+3]=255*clamp(t/0.05,0,1)*(0.86+0.14*g);
+  // de una altura (sobre 0 hay sangre) saca el color y el relieve: el borde se redondea y en lo delgado se ve más rojo. ola: ondas suaves en lo hondo; fina: cuánto tapa el suelo lo delgado
+  function liquido(n,H,k,ola,fina=0.86){
+    const c=new ImageData(n,n),e=new ImageData(n,n),alto=t=>t<=0?0:t>=0.3?1:Math.sqrt(1-(1-t/0.3)**2),h=(i,j)=>alto(H[clamp(j,0,n-1)*n+clamp(i,0,n-1)]),o1=ola?0.05:0,A=ola||[0,0];
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){const o=(j*n+i)*4,t=H[j*n+i],x=(h(i-1,j)-h(i+1,j))*k+o1*Math.sin(j*0.09+A[0]+Math.sin(i*0.05)*2),y=(h(i,j+1)-h(i,j-1))*k+o1*Math.sin(i*0.08+A[1]+Math.sin(j*0.06)*2),l=Math.hypot(x,y,1),g=clamp(t/0.5,0,1);
+      c.data[o]=255-130*g;c.data[o+1]=c.data[o+2]=255-190*g;c.data[o+3]=255*clamp(t/0.05,0,1)*(fina+(1-fina)*g);
       e.data[o]=127.5+127.5*x/l;e.data[o+1]=127.5+127.5*y/l;e.data[o+2]=127.5+127.5/l;e.data[o+3]=255;}
     return[c,e];
   }
-  // manchas: tres dibujos de salpicadura, con sus chorreones y gotas sueltas, y un cuarto de charco: borde redondeado y casi sin gotas
-  const ND=40,D=[0,1,2,3,4].map(k=>{const r=aRand(7301+k),n=256,c=mkCanvas(n,n),x=c.getContext("2d");let rel=null;x.fillStyle="#fff";
-    const gota=(a,d,q)=>{x.beginPath();x.ellipse(n/2+Math.cos(a)*d,n/2+Math.sin(a)*d,q*(1+d/90),q,a,0,7);x.fill();};
-    if(k===3){const q=charcoDibujo(n,r);x.putImageData(q[0],0,0);const c2=mkCanvas(n,n);c2.getContext("2d").putImageData(q[1],0,0);rel=new THREE.CanvasTexture(c2);}
-    else{
-      const hilo=(px,py,a,L,w)=>{const g=(r()-0.5)*0.7;for(let u=0;u<1;u+=0.02){const b=a+g*u;x.globalAlpha=0.55+0.45*r();x.beginPath();x.ellipse(px+Math.cos(b)*L*u,py+Math.sin(b)*L*u,Math.max(0.7,w*(1-u)*(0.6+0.7*r())),Math.max(0.5,w*(1-u)*0.6),b,0,7);x.fill();}x.globalAlpha=1;const b=a+g,f=L*(1.04+0.16*r());if(r()<0.6){x.beginPath();x.ellipse(px+Math.cos(b)*f,py+Math.sin(b)*f,w*(0.35+0.4*r()),w*0.3,b,0,7);x.fill();}};
-      if(k===2||k===4){ // dos formas: la que deja un golpe: nace en un lado y se abre hacia donde cruzó
-        const X=n*0.14,Y=n/2;for(let i=0;i<24;i++)hilo(X+r()*n*0.26,Y+(r()+r()-1)*n*0.13,(r()+r()-1)*(k===4?0.42:0.7),n*(0.2+0.58*r()),2+r()*5.5);
-        for(let i=0;i<60;i++){const d=n*(0.15+0.68*Math.sqrt(r())),a=(r()+r()-1)*0.6;x.beginPath();x.ellipse(X+Math.cos(a)*d,Y+Math.sin(a)*d,(1.2+r()*3.6)*1.5,1+r()*2,a,0,7);x.fill();}
-      }else{ // una gota gorda que cae: centro disparejo, puntas y salpicado
-        for(let i=0;i<9;i++)gota(r()*6.283,n*0.1*r(),n*(0.035+0.05*r()));for(let i=0;i<13;i++)hilo(n/2,n/2,r()*6.283,n*(0.14+0.26*r()*r()),4+r()*5);
-        for(let i=0;i<34;i++){const a=r()*6.2832,d=n*(0.16+0.3*Math.sqrt(r()));gota(a,d,(1-d/(n*0.5))*(1.5+r()*4)+0.7);}
-      }
-      x.globalCompositeOperation="source-atop";for(let i=0;i<60;i++){const v=70+r()*150|0,q=n*(0.02+0.06*r());x.globalAlpha=0.35;x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.ellipse(r()*n,r()*n,q*1.6,q,r()*6,0,7);x.fill();}x.globalAlpha=1; // más espesa en unas partes que en otras: de un solo color parecía una ficha
+  // el charco: lo que se junta en el suelo. Una altura con lomos y entradas, cortada a ras; el borde se redondea como un líquido (de ahí el relieve) y en lo delgado se ve más rojo. Devuelve color y relieve
+  function charcoDibujo(n,r){
+    const B=Array.from({length:19},(_,i)=>{const a=r()*6.283;if(i>12){const d=0.3+0.11*r();return[0.5+Math.cos(a)*d,0.5+Math.sin(a)*d,0.008+0.016*r()];}const d=i?0.06+0.17*r():0;return[0.5+Math.cos(a)*d,0.5+Math.sin(a)*d*0.8,i?0.05+0.055*r():0.12];}),f=[1,2,3,4,5,6].map(()=>[r()*6.283,r()*6.283]),H=new Float32Array(n*n);
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=i/n,v=j/n;let h=0;for(const b of B)h+=Math.exp(-((u-b[0])**2+(v-b[1])**2)/(b[2]*b[2]));
+      let o=0;f.forEach((q,k)=>{const w=9*1.75**k;o+=Math.sin(u*w+q[0]+2*Math.sin(v*w*0.7+q[1]))*Math.sin(v*w+q[1]+1.7*Math.sin(u*w*0.6+q[0]))/(1+k);});
+      H[j*n+i]=(h-0.46+o*0.2)*(1-Math.min(1,Math.max(0,Math.hypot(u-0.5,v-0.5)-0.4)*12))-Math.max(0,Math.hypot(u-0.5,v-0.5)-0.42)*9;}
+    return liquido(n,H,3,f[0]);
+  }
+  // las salpicaduras son gotas, no pinceladas: chicas y muchas, pocas grandes, alargadas hacia donde iban y más ralas mientras más lejos. Se dibujan como alturas y pasan por el mismo cálculo del charco
+  function gotasDibujo(n,r,abanico){
+    const e=n/256,c=mkCanvas(n,n),x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,n,n);x.globalCompositeOperation="lighter";
+    const gota=(px,py,w,q,a,h=1)=>{x.save();x.translate(px,py);x.rotate(a);x.scale(w,q);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(255,255,255,${h})`);g.addColorStop(0.55,`rgba(255,255,255,${h*0.6})`);g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,7);x.fill();x.restore();};
+    if(abanico){
+      const X=n*0.1,Y=n/2,ab=0.5+0.3*r(),L=n*0.86,rac=[1,2,3,4,5].map(()=>(r()+r()-1)*ab); // rac: rachas donde cayó más junta
+      for(let i=0;i<16;i++)gota(X+n*0.26*r(),Y+(r()+r()-1)*n*0.16,n*(0.006+0.022*r()*r()),n*(0.005+0.013*r()*r()),r()*1.2-0.6,0.9);
+      for(let i=0;i<380;i++){const u=0.17+0.83*r()**1.05,a=r()<0.5?rac[r()*5|0]+(r()+r()-1)*0.12:(r()+r()-1)*ab,z=r()**5,q=e*(1.1+5.5*z*(1.2-u))*(1.15-0.45*u);gota(X+Math.cos(a)*L*u,Y+Math.sin(a)*L*u,q*(1.3+2.4*u*r()+0.5*r()),q,a+(r()-0.5)*0.15);}
+      for(let i=0;i<9;i++){const a=(r()+r()-1)*ab,d=L*(0.18+0.45*r()),l=n*(0.04+0.12*r()),w=e*(1.4+2*r());for(let u=0;u<1;u+=0.012)gota(X+Math.cos(a)*(d+l*u),Y+Math.sin(a)*(d+l*u),5*e,w*(1-0.75*u),a,0.16);gota(X+Math.cos(a)*(d+l*1.1),Y+Math.sin(a)*(d+l*1.1),w*1.5,w*0.9,a);}
+    }else{ // la que cae de alto: un centro disparejo y corona de gotitas
+      for(let i=0;i<8;i++){const a=r()*6.283,d=n*0.09*r();gota(n/2+Math.cos(a)*d,n/2+Math.sin(a)*d,n*(0.06+0.07*r()),n*(0.05+0.06*r()),a,0.7);}
+      for(let i=0;i<70;i++){const a=r()*6.283,u=r(),d=n*(0.13+0.33*u*u),q=e*(1.6+7*r()**4)*(1.2-0.6*u);gota(n/2+Math.cos(a)*d,n/2+Math.sin(a)*d,q*(1+1.6*u),q,a);}
     }
-    const t=new THREE.CanvasTexture(c);return {M:malla(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:t,...(rel&&{normalMap:rel}),transparent:true,alphaTest:0.06,depthWrite:false,roughness:0.2,envMapIntensity:rel?0.7:1,metalness:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),ND),L:Array.from({length:ND},()=>({t:0,e:0,T:0,p:new THREE.Vector3(),q:new THREE.Quaternion(),d:0})),i:0};});
+    const D=x.getImageData(0,0,n,n).data,H=new Float32Array(n*n);for(let i=0;i<n*n;i++)H[i]=(D[i*4]/255-0.3)*0.5;return liquido(n,H,1.1,null,0.62);
+  }
+  // manchas: 0 y 1 gotas que caen, 2, 4 y 5 abanicos, 3 el charco. Cada dibujo se manda a la tarjeta solo mientras tenga alguna a la vista
+  const ND=40,D=[0,1,2,3,4,5].map(k=>{
+    const n=k>1&&k!==3?512:256,r=aRand(7301+k),q=k===3?charcoDibujo(n,r):gotasDibujo(n,r,k>1),[t,rel]=q.map(d=>{const c=mkCanvas(n,n);c.getContext("2d").putImageData(d,0,0);return new THREE.CanvasTexture(c);});let blanca=null;if(!k){const c=mkCanvas(n,n),d=q[0];for(let i=0;i<n*n;i++)d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=255-95*(1-d.data[i*4+1]/255);c.getContext("2d").putImageData(d,0,0);blanca=new THREE.CanvasTexture(c);} // blanca: la misma mancha sin color, para la pintura (armas.js)
+    return {blanca,M:malla(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:t,normalMap:rel,transparent:true,alphaTest:0.06,depthWrite:false,roughness:0.2,envMapIntensity:0.7,metalness:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),ND),L:Array.from({length:ND},()=>({t:0,e:0,T:0,p:new THREE.Vector3(),q:new THREE.Quaternion(),d:0})),i:0};});
   // techo de lo que hay bajo (x,z), sin pasar de y
   function piso(x,z,y){let m=enHondo(x,z)?(y>-2&&y<1.5?pisoHondo(x,z,y+0.1):-99):0;for(const b of qBoxes(x-0.02,x+0.02,z-0.02,z+0.02))if(b.x0<=x&&b.x1>=x&&b.z0<=z&&b.z1>=z&&b.y1<=y+0.1&&b.y1>m)m=b.y1;return m;}
-  function mancha(x,y,z,nx,ny,nz,tam,col,crece=0,ang){const abanico=ang!==undefined,d=D[abanico?Math.random()<0.5?2:4:crece?3:Math.random()*2|0],i=d.i++%ND,m=d.L[i];
+  function mancha(x,y,z,nx,ny,nz,tam,col,crece=0,ang){const abanico=ang!==undefined,d=D[abanico?[2,4,5][Math.random()*3|0]:crece?3:Math.random()*2|0],i=d.i++%ND,m=d.L[i];
     const h=ny===1&&enHondo(x,z)?0.05:0.012; // en la explanada, las baldosas y la arena sobresalen del piso que se pisa
     m.p.set(x+nx*h,y+ny*h,z+nz*h);m.q.setFromUnitVectors(_Z,_n.set(nx,ny,nz)).multiply(_g.setFromAxisAngle(_Z,abanico?ang:Math.random()*6.283));m.t=m.d=S.dura;m.e=tam;m.T=0;m.c=crece;m.a=abanico?al(0.6,1.05):1;_c.setHex(col);if(ny===1&&col!==S.charco.color)_c.multiplyScalar(S.piso);d.M.setColorAt(i,_c);d.M.instanceColor.needsUpdate=true;}
   // detrás del herido, si hay un muro cerca, queda la salpicadura
@@ -107,8 +114,8 @@ const SANGRE=(function(){
         if(g.p[1]<=g.piso+0.01){if(g.deja){const y=piso(g.p[0],g.p[2],g.piso+0.3);if(y>-50)mancha(g.p[0],y,g.p[2],0,1,0,al(...S.gota),g.col);}g.t=0;}
         if(g.t<=0){mG.setMatrixAt(i,_0);continue;}
         vivas=1;const v=Math.hypot(...g.v);const c=g.r*clamp((Math.hypot(g.p[0]-camera.position.x,g.p[1]-camera.position.y,g.p[2]-camera.position.z)-0.25)/1.1,0,1);_q.setFromUnitVectors(_Z,_n.set(g.v[0]/v,g.v[1]/v,g.v[2]/v));mG.setMatrixAt(i,_m.compose(_p.set(g.p[0],g.p[1],g.p[2]),_q,_s.set(c,c,c*(1+Math.min(5,v*1.3)*g.e))));}
-      mG.instanceMatrix.needsUpdate=true;}
-    for(const d of D){let c=false;for(let i=0;i<ND;i++){const m=d.L[i];if(!(m.t>0))continue;m.t-=dt;const e=m.t<=0?0:m.e*(m.c?1-0.8*Math.max(0,1-(m.d-m.t)/m.c)**2:Math.min(1,0.55+(m.d-m.t)*5))*Math.min(1,m.t/1.5);if(Math.abs(e-m.T)<1e-4&&m.t>0)continue;m.T=e;c=true;d.M.setMatrixAt(i,e?_m.compose(m.p,m.q,_s.set(e,e*(m.a||1),1)):_0);}if(c)d.M.instanceMatrix.needsUpdate=true;}
+      mG.instanceMatrix.needsUpdate=true;}mG.visible=!!vivas;
+    for(const d of D){let c=false,hay=false;for(let i=0;i<ND;i++){const m=d.L[i];if(!(m.t>0))continue;hay=true;m.t-=dt;const e=m.t<=0?0:m.e*(m.c?1-0.8*Math.max(0,1-(m.d-m.t)/m.c)**2:Math.min(1,0.55+(m.d-m.t)*5))*Math.min(1,m.t/1.5);if(Math.abs(e-m.T)<1e-4&&m.t>0)continue;m.T=e;c=true;d.M.setMatrixAt(i,e?_m.compose(m.p,m.q,_s.set(e,e*(m.a||1),1)):_0);}if(c)d.M.instanceMatrix.needsUpdate=true;d.M.visible=hay;}
   }
   return {tiro,salpica,chorrea,charco,gotea,marca,upd,_:{G,D,mk}};
 })();
