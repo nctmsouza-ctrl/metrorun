@@ -59,7 +59,7 @@ function yaceSuelta(s,K){
 // el que levantó no se va: mientras el otro se para, sube con él sujetándolo del brazo. Si aprieta para moverse, apunta o dispara, lo suelta. En primera persona no: demoraría el arma. Devuelve el cuerpo que ayuda a pararse
 function reaSube(s,hv,K){
   const O=K.reaU?.K,A=O&&O.para;if(!A||K.rea||K===CUERPO&&FPC.on||s.inmovil||hv-(K.reG?.pv||0)>0.4||s.aimT>0||K.golpeK>0||O===K||!(K.reU>0||K.sube===O)||A.u>ACC_.reanima.sube.va[2])return null;
-  return O.player.position.distanceTo(K.player.position)<3?O:null;
+  if(O.player.position.distanceTo(K.player.position)>=3)return null;if(A.ayu)A.ayu.K=K;return O;
 }
 /* levantar a otro: camina hasta el costado de su pecho aunque haya apretado la tecla de más lejos, guarda el arma en el camino, y recién ahí se arrodilla; al terminar se para y vuelve a donde está de verdad.
    Solo se corre el dibujo. K.reG: {x, z: cuánto va corrido · v: rapidez · face: hacia dónde mira · ok: ya llegó}. Devuelve null si no hay nada que correr */
@@ -76,7 +76,7 @@ function reaVa(s,K,dt,pos){
     ry=Math.atan2(lx*g,lz*g);
   }else G.va=false;
   if(!va&&K.sube){ // va al lado del que se está parando
-    const c=K.sube.chest.getWorldPosition(_caiV).lerp(K.sube.head.getWorldPosition(_caiH),0.5),ax=pos.x+G.x-c.x,az=pos.z+G.z-c.z,l=Math.hypot(ax,az)||1,m=ACC_.reanima.sube.lado+ACC_.reanima.sube.aparta*suave((K.sube.para.u-0.6)/0.24);tx=c.x+ax/l*m-pos.x;tz=c.z+az/l*m-pos.z;ry=Math.atan2(ax,az);
+    const c=K.sube.chest.getWorldPosition(_caiV).lerp(K.sube.head.getWorldPosition(_caiH),0.5),ax=pos.x+G.x-c.x,az=pos.z+G.z-c.z,l=Math.hypot(ax,az)||1,m=ACC_.reanima.sube.lado+ACC_.reanima.sube.aparta*suave((K.sube.para.u-0.6)/0.24);tx=c.x+ax/l*m-pos.x;tz=c.z+az/l*m-pos.z;ry=Math.atan2(ax,az);const e=levFrente(K.sube,pos.x+G.x,pos.z+G.z);if(e){tx=e.x-pos.x;tz=e.z-pos.z;}
   }else if(!va&&K.reW>0.35&&hv<1.2){tx=G.x;tz=G.z;ry=G.face;} // primero se para
   else if(K.para?.ayu&&hv<0.5){tx=G.x;tz=G.z;} // sigue donde plantó los pies hasta quedar parado
   const dx=tx-G.x,dz=tz-G.z,d=Math.hypot(dx,dz),v=Math.min(Math.max(d>R.lejos||G.v>R.anda+0.1?R.corre:R.anda,hv*0.7),Math.sqrt(2*R.frena*d));
@@ -96,7 +96,7 @@ function reaVa(s,K,dt,pos){
 // la llama poseCharacter al final, cuando ya decidió la postura de siempre: la reemplaza en la medida de caeW y reW
 function poseCaido(s,hv,dt,K){
   const TJ=K.TJ,c=K.caeW,r=K.reW;
-  const G=K.gesto;if(!c&&!r&&!G)return;
+  const G=K.gesto;if(!c&&!r&&!G&&!K.sube)return;
   if(c>0.3||r>0.3){K.paso.on=false;if(K.sigPaso)K.sigPaso.on=false;}
   if(!K.ayuda&&K.hunde)tirHunde(K,K.hunde<0.002?0:K.hunde*Math.exp(-14*dt)); // si lo sueltan a medio empujón, el pecho vuelve solo
   const pon=(P,w)=>{for(const n of JN)TJ[n]=lerp(TJ[n],P[n]||0,w);};
@@ -121,6 +121,7 @@ function poseCaido(s,hv,dt,K){
       shLX:1.18,shRX:1.18,elL:0.1,elR:0.1,shLZ:0.16,shRZ:-0.16};if(!sale)for(const n of ['thLX','knL','thRX','knR'])TJ[n]=lerp(TJ[n],P[n],0.75*suave(r/0.35)); // las rodillas ceden primero: baja con el freno y no se estira antes de arrodillarse
     pon(P,r);
   }
-  if(K.sube){const v=K.sube.para.u,k=(1-r*(1-suave((v-0.3)/0.1)))*tirSube(K),t=1+suave((v-0.32)/0.12)-3.2*suave((v-0.56)/0.16)*(1-0.5*suave((v-0.74)/0.18));TJ.spRX-=0.16*k*t;TJ.chRX-=0.12*k*t;TJ.hdRX-=0.1*k;const p=(1-r)*k;TJ.knL+=0.25*p;TJ.knR+=0.25*p;TJ.thLX+=0.14*p;TJ.thRX+=0.14*p;} // echado hacia él para tomarlo, y hacia atrás mientras carga su peso
+  if(K.sube&&K.sube.para.ayu)levTira(K,r);
+  else if(K.sube){const v=K.sube.para.u,k=(1-r*(1-suave((v-0.3)/0.1)))*tirSube(K),t=1+suave((v-0.32)/0.12)-3.2*suave((v-0.56)/0.16)*(1-0.5*suave((v-0.74)/0.18));TJ.spRX-=0.16*k*t;TJ.chRX-=0.12*k*t;TJ.hdRX-=0.1*k;const p=(1-r)*k;TJ.knL+=0.25*p;TJ.knR+=0.25*p;TJ.thLX+=0.14*p;TJ.thRX+=0.14*p;} // echado hacia él para tomarlo, y hacia atrás mientras carga su peso
   if(G)for(const n in G.P)TJ[n]=lerp(TJ[n],G.P[n],G.w);
 }
