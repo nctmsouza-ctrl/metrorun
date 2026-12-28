@@ -983,7 +983,7 @@ _las dos vueltas de la máscara: la de arriba, sobre la coronilla, y la de la nu
 _mismo arco y mismo grosor que la ceja pintada (caras.js, «cejas»)_
 `cejasNacen:5` `peloSuma:41` `nacimientoPelos:48` `patillaPelos:72` `melenaBorde:95` `peloLleno:135` `flequilloPelos:141` `sienesPelos:165`
 
-## js/juego/pestanas.js — 5 KB, 39 líneas
+## js/juego/pestanas.js — 5 KB, 40 líneas
 _el punto de la lámina que tiene esas coordenadas: x a lo largo del ojo, y de la raíz a la punta_
 `pestanasNacen:5`
 
