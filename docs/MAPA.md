@@ -340,9 +340,9 @@ _luz de día que llega a un punto (0 a 1): entra por la lucarna, los ventanales 
 _dens: piezas por m² de piso_
 `PJ_QUEDA:6` `PJ_CON_CAJA:8` `pjRincon:9` `pjCajaAbierta:12` `PJ_TIRADO:14` `pjRegados:17` `pjGondolaCaida:26` `pjMonton:28` `pjLosaCaida:35` `PJ_VIDRIOS:39` `pjQuiebres:41` `pjVidrioAlto:44` `pjVidrioCalle:46` `pjPasillosSucios:57` `pjEstacCaido:60` `PT_ABRE:63` `PT_HOLLIN:64` `PT_BOTIN:66` `ptCajaEn:67` `ptQuemado:69` `ptClausura:86`
 
-## js/mundo/maipu-pajaritos-interior.js — 25 KB, 189 líneas
+## js/mundo/maipu-pajaritos-interior.js — 25 KB, 188 líneas
 _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
-`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:75` `pjTramo:79` `pjAscensor:89` `pjNucleo:96` `pjEstacionamiento:104` `pjTabiques:124` `pjFrente:132` `pjColumnas:159` `pjMacetero:163` `pjBasurero:165` `pjBanca:166` `pjDecoracion:167` `pjPatioComidas:181`
+`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:75` `pjTramo:79` `pjAscensor:89` `pjNucleo:96` `pjEstacionamiento:104` `pjTabiques:124` `pjFrente:132` `pjColumnas:158` `pjMacetero:162` `pjBasurero:164` `pjBanca:165` `pjDecoracion:166` `pjPatioComidas:180`
 
 ## js/mundo/maipu-pajaritos-escenas.js — 8 KB, 60 líneas
 _recuadros que ptQuemado deja sin escombro para la escena: [e0, n0, e1, n1]_
@@ -396,7 +396,11 @@ _una pincelada: polígono de borde irregular. lados por vuelta, y cada una un pe
 _un libro parado o acostado_
 `bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
 
-## js/mundo/maipu-b-piezas.js — 12 KB, 70 líneas
+## js/mundo/vidrio-caido.js — 5 KB, 33 líneas
+_P(t, alto, d): punto del marco; t a lo largo, d hacia un lado del vidrio. Vano t0..t1 × y0..y1; y: suelo. o.fo_
+`VCAIDO_EN:4` `VCAIDO_CANTO:5` `vidrioCaido:7` `vcPanos:29`
+
+## js/mundo/maipu-b-piezas.js — 11 KB, 70 líneas
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
 `B_G:7` `bCortina:10` `bFrente:16` `bVano:35` `bEdificio:38` `muTri:45` `bFuera:46` `bLimas:59` `bLocal:64`
 

@@ -25,7 +25,7 @@ function smFuera(){const C=SMC,{W,L,F}=SM,R=aRand(5701);
   const N=29,p=(L-1.1)/N,roto=new Set([3,4,9,15,16,17,23]);
   for(let i=0;i<N;i++){const b=0.55+i*p;
     if(!roto.has(i))orCara("glass","w",0.12,b+0.008,b+p-0.008,1.05,3.9,C.vidrio);
-    else for(let j=0;j<5;j++){const q=R(),s=0.12+R()*0.5,t=b+q*(p-0.3),y=j<3?1.05:3.9,v=j<3?1:-1;lq("glass",[0.12,y,t],[0.12,y,t+0.2+R()*0.1],[0.12,y+v*s,t+R()*0.25],[0.12,y+v*s*0.8,t+0.02],C.vidrio);}
+    else{for(let j=0;j<20;j++)R();vidrioCaido((t,h,d)=>[0.12+d,h,t],b+0.01,b+p-0.01,1.05,3.9,0,{solo:true});}
     orB("met",0.1,b-0.006,0.2,b+0.006,1.05,3.9,C.metalO);
     if(i%4===0&&i)acylL("met",0.36,1.05,b,0.045,2.85,8,C.metal,false);}
   orCol(0.06,0.55,0.2,L-0.55,1.05,3.9);
