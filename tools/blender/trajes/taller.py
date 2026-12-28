@@ -158,7 +158,7 @@ def box(loc, size, col, bn, rot=(0, 0, 0), bev=0.012, metal=0, mat=None, rough=N
     return pieza(f, col, bn, mat or mat_de(col, metal), prio=prio, regla=regla)
 
 
-def sph(loc, size, col, bn, rot=(0, 0, 0), metal=0, mat=None, rough=None, seg=16, prio=1.0): return pieza(F(seg).esf(loc, tuple(size), _rot(rot)), col, bn, mat or mat_de(col, metal), liso=True, prio=prio)
+def sph(loc, size, col, bn, rot=(0, 0, 0), metal=0, mat=None, rough=None, seg=16, prio=1.0, regla=None): return pieza(F(seg).esf(loc, tuple(size), _rot(rot)), col, bn, mat or mat_de(col, metal), liso=True, prio=prio, regla=regla)
 
 
 def cy2(r, d, loc, col, bn, rot=(0, 0, 0), bev=0.006, metal=0, mat=None, rough=None, r2=None, prio=1.0, regla=None):

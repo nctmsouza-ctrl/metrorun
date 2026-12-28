@@ -43,7 +43,7 @@ function letreroInstalar(){
   for(const s of [-1,1]){const a=new THREE.Vector3(s*w*0.46,h/2,-0.03),b=new THREE.Vector3(s*(w/2+0.55),-h/2-0.28,-0.1),m=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.008,a.distanceTo(b),5),fierro);m.position.copy(a).add(b).multiplyScalar(0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());g.add(m);}
   // entibia la hoja del portón, que corre con ella
   if(CIERRE.hoja){const m=portonLava(2.9,3.4,C.entibia);m.position.set(0,2.05,0.1);m.geometry=new THREE.PlaneGeometry(2.1,2.4);const u=m.geometry.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,0.14+u.getX(i)*0.72,0.02+u.getY(i)*0.48);m.position.y=1.26;CIERRE.hoja.add(m);}
-  LTR.halo=glow(0xff9a3c,w*1.9,h*3.2,C.halo);LTR.halo.position.z=0.2;g.add(LTR.halo);g.position.set(x,y,z);g.rotation.z=C.ladeo;scene.add(g);
+  LTR.halo=glow(0xff9a3c,w*1.9,h*3.2,C.halo);LTR.halo.position.z=0.2;g.add(LTR.halo);g.position.set(x,y,z);g.rotation.z=C.ladeo;juntarGrupo(g,[],true);scene.add(g);
   const [cx,cz,r,k]=C.suelo;LTR.piso=portonCharco(cx,groundYAt(cx,cz,-1)+0.1,cz,r,k);scene.add(LTR.piso);
 }
 function updLetrero(){

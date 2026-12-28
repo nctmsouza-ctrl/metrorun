@@ -2,7 +2,7 @@
    cada mejora de la base prende un tramo más, desde el portón hacia la calle: marca por dónde se sube y muestra cuánto falta.
    No suma luces ni choca: lo que alumbra va pintado en el suelo (portonCharco). Números en CONFIG.volver.guirnalda. Solo navegador. Script clásico: va después de porton-vista.js. */
 "use strict";
-const GUI={g:null,P:[],vidrio:null,halos:null,suelo:[],n:-1};
+const GUI={g:null,P:[],vidrio:null,halos:null,suelo:[],n:-1,palo:null};
 // de 0 a 1: cuántas de las mejoras que se pueden hacer en la base ya están
 function guirnaldaVa(A){let va=0,de=0;for(const z in ZON_.misiones){const n=ZON_.misiones[z].length;de+=n;va+=Math.min(n,zonaNivel(A,z));}return de?va/de:0;}
 // los puntos donde cuelga cada ampolleta, y el cable que los une: entre poste y poste cae como cadena
@@ -13,12 +13,13 @@ function guirnaldaTraza(){
   for(let i=0;i<K.length-1;i++)for(let k=0;k<por;k++){const t=(k+0.5)/por,p=K[i].clone().lerp(K[i+1],t);p.y-=cae*4*t*(1-t);P.push(p);}
   return {K,cable,P};
 }
-// madera reusada: veta, nudos, agua que baja desde la punta y barro al pie
+// una sola para todos los palos. Madera reusada: veta, nudos, agua que baja desde la punta y barro al pie
 function guirnaldaPalo(){
+  if(GUI.palo)return GUI.palo;
   const cv=mkCanvas(64,1024),c=cv.getContext("2d"),a=azarDe(77),q=c.createLinearGradient(0,0,0,1024);for(const [t,k] of [[0,"#4a4034"],[0.12,"#7a664c"],[0.6,"#6c5941"],[0.76,"#4b3c2b"],[0.84,"#2c231a"],[1,"#1d1712"]])q.addColorStop(t,k);c.fillStyle=q;c.fillRect(0,0,64,1024);
   for(let i=0;i<420;i++){c.fillStyle=i%3?"rgba(28,20,12,"+(0.1+a()*0.2)+")":"rgba(176,152,116,"+(0.06+a()*0.12)+")";c.fillRect(a()*64,a()*1024,0.6+a()*1.6,30+a()*190);}
   for(let i=0;i<7;i++){const x=8+a()*48,y=60+a()*760;for(let k=5;k>0;k--){c.fillStyle="rgba(30,20,12,"+(0.1+0.07*(5-k))+")";c.beginPath();c.ellipse(x,y,k*1.5,k*3.4,0,0,6.3);c.fill();}}
-  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return GUI.palo=t;
 }
 function guirnaldaInstalar(){ // una vez, al salir por primera vez
   const G=CONFIG.volver.guirnalda,{K,cable,P}=guirnaldaTraza(),g=GUI.g=new THREE.Group(),M=new THREE.Matrix4(),negro=new THREE.MeshStandardMaterial({color:0x17181a,roughness:0.8}),palo=new THREE.MeshStandardMaterial({map:guirnaldaPalo(),roughness:0.95});g.name="guirnalda";GUI.P=P;
@@ -29,7 +30,7 @@ function guirnaldaInstalar(){ // una vez, al salir por primera vez
   const b=new THREE.BufferGeometry().setFromPoints(P.map(p=>new THREE.Vector3(p.x,p.y-0.125,p.z)));
   GUI.halos=new THREE.Points(b,new THREE.PointsMaterial({map:glowTex,color:0xffa648,size:G.halo,sizeAttenuation:true,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));g.add(GUI.halos);
   GUI.suelo=G.suelo.map(([x,z,r,k,i])=>{const m=portonCharco(x,groundYAt(x,z,1)+0.2,z,r,k);m.userData.i=i*P.length;g.add(m);return m;});
-  scene.add(g);
+  juntarGrupo(g,GUI.suelo,true);scene.add(g);
 }
 function guirnaldaPrende(n){ // n ampolletas, desde el portón
   GUI.n=n;const si=new THREE.Color(0xffc070).multiplyScalar(3.2),no=new THREE.Color(0x2b2a26);GUI.P.forEach((_,i)=>GUI.vidrio.setColorAt(i,i<n?si:no));GUI.vidrio.instanceColor.needsUpdate=true;

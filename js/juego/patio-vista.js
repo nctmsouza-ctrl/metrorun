@@ -64,7 +64,7 @@ function patioInstalar(){
   const [x,y,z]=C.estufa.sitio,zinc=new THREE.MeshStandardMaterial({color:0x4b4a46,roughness:0.75,metalness:0.4}),cil=(r0,r1,h,Y)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,16),zinc);m.position.set(x,Y,z);m.castShadow=true;g.add(m);};
   cil(0.075,0.075,C.estufa.alto,y+C.estufa.alto/2);cil(0.09,0.09,0.05,y+C.estufa.alto*0.55);cil(0.02,0.17,0.1,y+C.estufa.alto+0.13);for(const s of [-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.12,0.012),zinc);m.position.set(x+s*0.07,y+C.estufa.alto+0.05,z);g.add(m);}
   for(let i=0;i<C.estufa.nubes;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TX_HUMO,transparent:true,depthWrite:false,opacity:0,fog:false}));g.add(s);PAT.humo.push(s);}
-  const [fx,fz,fr,fk]=C.fondo;g.add(portonCharco(fx,PZM.YM+0.05,fz,fr,fk));scene.add(g); // abajo, la luz de la compuerta que llama
+  const [fx,fz,fr,fk]=C.fondo;g.add(portonCharco(fx,PZM.YM+0.05,fz,fr,fk));juntarGrupo(g,PAT.ropa,true);scene.add(g); // abajo, la luz de la compuerta que llama
 }
 // el humo sube, se abre, se lo lleva el viento y se enfría de color: abajo lo tiñe la luz del letrero
 function patioHumo(s,i,seg){

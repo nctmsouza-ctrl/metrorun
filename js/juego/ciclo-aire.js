@@ -9,10 +9,10 @@ const ciclo={
   inf:null,                    // mi infección [avance, freno], como la manda el servidor (infeccion-vista.js)
   comp:new Set(),              // compresores gastados en esta salida
   alijo:{stock:{},cart:[],sacado:0,nivel:0},  // ver las reglas en red-ciclo.js
-  salida:null,                 // {xp, peso, ref, t, k, p, stock}: con qué se salió, para el bono, los avisos y el cierre (salida.js)
+  salida:null,                 // {xp, peso, ref, t, k, p, stock}: con qué se salió, para el bono, los avisos y el cierre (salida.js) · gente: cómo estaba cada vecino
   aviso:0,nivel:0,calla:0,tGuardar:10
 };
-const nuevaSalida=()=>({xp:xpTotal(),peso:backpack.weight(),ref:aireTotal(ciclo.aire),t:0,k:prog.kills,p:(ciclo.alijo.pend||[]).length,stock:backpack.exportState().stock});
+const nuevaSalida=()=>({xp:xpTotal(),peso:backpack.weight(),ref:aireTotal(ciclo.aire),t:0,k:prog.kills,p:(ciclo.alijo.pend||[]).length,stock:backpack.exportState().stock,gente:VECV.v&&gentePasa(VECV.v)});
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
 function cicloEmpezar(continuar){
   const d=GS.load()?.ciclo||{};

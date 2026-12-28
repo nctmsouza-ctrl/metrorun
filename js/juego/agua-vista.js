@@ -73,7 +73,7 @@ function aguaLlave(){
   // los bidones que cuenta: con agua hay uno
   const llenos=g.bidon=[];for(let i=0;i<5;i++){const x=-0.05-(i%2)*0.34,z=0.62+Math.floor(i/2)*0.36,b=pon(cil(0.14,0.15,0.4),new THREE.MeshStandardMaterial({color:0x9ab0b4,transparent:true,opacity:0.42,roughness:0.2}),x,0.2,z);pon(cil(0.045,0.05,0.06),mat(0x3a5a7a),x,0.43,z);
     const a=pon(cil(0.13,0.14,0.34),mat(0x2f5652,0.15),x,0.18,z);a.visible=i===0;b.renderOrder=2;llenos.push(a);}
-  g.position.set(L.x,F,L.z);escenas.metroScene.add(g);
+  juntarGrupo(g,[chorro,...llenos],true);g.position.set(L.x,F,L.z);escenas.metroScene.add(g);
 }
 const aguaVio=k=>{try{return localStorage.getItem("mr_agua")===k;}catch(_){return AGV.vio===k;}},aguaMarca=k=>{AGV.vio=k;try{localStorage.setItem("mr_agua",k);}catch(_){}};
 // entra a la enfermería: antes de «Agua» sale aire; después, corre

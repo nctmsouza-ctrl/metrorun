@@ -20,21 +20,24 @@ const METRO_ACABADO = (function () {
     out.computeBoundingSphere();
     return out;
   }
-  // une las piezas quietas (userData.une) del mismo material y nivel: cientos de mallas pasan a unas pocas
+  // une las piezas quietas (userData.une) del mismo material y nivel: cientos de mallas pasan a unas pocas. Los vidrios también: son del mismo color, así que da lo mismo cuál se pinte primero.
+  // No junta materiales distintos que se ven igual: se probó en el PC de Matías junto con otros cambios y PM-01 bajó de 97 a 86 fps (2026-12-27)
   function unir(THREE, group, quietas) {
     const por = new Map();
     for (const m of group.children.slice()) {
-      if (!m.userData.une || quietas.has(m) || m.material.transparent) continue;
-      const k = m.material.uuid + (m.position.y < -16 ? "a" : m.position.y < -6.4 ? "b" : "g");
+      if (!m.userData.une || quietas.has(m) || m.material.transparent && !m.renderOrder) continue;
+      const k = m.material.uuid + m.renderOrder + (m.position.y < -16 ? "a" : m.position.y < -6.4 ? "b" : "g");
       if (!por.has(k)) por.set(k, []);
       por.get(k).push(m);
     }
+    const unidas = [];
     for (const L of por.values()) {
       if (L.length < 2) continue;
       const geos = L.map(m => { m.updateMatrix(); group.remove(m); return m.geometry.applyMatrix4(m.matrix); });
       const u = new THREE.Mesh(junta(THREE, geos), L[0].material);
-      u.name = "unida"; group.add(u);
+      u.renderOrder = L[0].renderOrder; u.name = "unida"; group.add(u); unidas.push(u);
     }
+    if (typeof profJunta !== "undefined" && !SIN_DIBUJO) profJunta(group, unidas);
   }
 
   return { unir };

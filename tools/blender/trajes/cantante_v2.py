@@ -312,9 +312,9 @@ def gira_traje():
     for k in range(3): tor(0.07 - 0.003 * k, 0.011, (0, c[1] + 0.0, c[2] + S[2] / 2 + 0.018 + 0.019 * k), RUB, "pack", mat="goma")   # rollo de cable amarrado arriba
     box((0.06, c[1], c[2] + S[2] / 2 + 0.04), (0.03, 0.17, 0.075), "#2a211b", "pack", bev=0.004, mat="cuero")
     for sd in LADOS:
-        b = lado(sd); x = sd * (e.SX + 0.012); Rr = (0, sd * math.radians(14), 0); Sp = (0.178, 0.196, 0.088); caja_p((x, 0, 1.236), Sp, "sh" + b, gira(Sp, canto=0.011), rot=Rr, bev=0.007, prio=1.15)
+        b = lado(sd); x = sd * (e.SX + 0.012); Rr = (0, sd * math.radians(14), 0); Sp = (0.160, 0.176, 0.076); caja_p((x, 0, 1.226), Sp, "sh" + b, gira(Sp, canto=0.011), rot=Rr, bev=0.007, prio=1.15, regla=lambda p, b=b: {"sh" + b: 0.55, "chest": 0.45})   # apoyada en el hombro, no en el brazo: al apuntar se iba con él y quedaba en el aire
         for dy in (-1, 1):
-            for dx in (-1, 1): sph((x + dx * 0.075, dy * 0.085, 1.27 - sd * dx * 0.019), (0.016, 0.016, 0.016), "#b9bcc0", "sh" + b, mat="cromo", seg=8)
+            for dx in (-1, 1): sph((x + dx * 0.067, dy * 0.076, 1.258 - sd * dx * 0.017), (0.015, 0.015, 0.015), "#b9bcc0", "sh" + b, mat="cromo", seg=8, regla=lambda p, b=b: {"sh" + b: 0.55, "chest": 0.45})
         cinta("sh" + b, 1.1, ancho=0.024, hebilla=0.35 * sd, mat="nailon"); R.conjunto(P, 3, "codo brazo muslo pierna bota", (sd,)); R.orejera(sd, 0.044, K, STEEL, t, mat="polimero", sale=0.012); x = sd * 0.128; cy2(0.0045, 0.17, (x, -0.02, 1.60), "#b9bcc0", "head", rot=(0, sd * 0.14, 0), bev=0.001, metal=1); sph((x + sd * 0.012, -0.02, 1.69), (0.009, 0.009, 0.009), MG, "head", seg=8, mat="plastico")
     Sc = (0.27, 0.05, 0.16); yp = max(e.FY - 0.004, frente(0, 1.17, 0.2, 0.12, q=0.9) + 0.012); g0 = gira(Sc, canto=0.012)
     caja_p((0, yp, 1.17), Sc, "chest", lambda q: hexc(MG) if abs(q.x * 0.6 + q.z - 0.02) < 0.011 and abs(q.x) < 0.11 and abs(q.z) < 0.062 else g0(q), bev=0.008, curva=0.9, prio=1.3)
