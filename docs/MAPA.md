@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 213 KB, 1751 líneas
+## js/config.js — 214 KB, 1753 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -1762,9 +1762,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _el cajón donde se enrolla y las dos guías_
 `CTN:6` `CTNV:7` `ctnTextura:11` `ctnArma:18` `ctnForma:45` `ctnPinta:56` `ctnTirador:67` `CTN_POSE:79` `ctnTramo:86` `ctnCuerpo:93` `ctnDespues:124` `ctnCuerpos:128` `ctnGolpe:146` `CTN_CARGA:154` `ctnToca:155` `ctnCarga:161` `ctnVuelve:171` `ctnSuceso:173` `ctnRadioMalla:180` `ctnRadio:189` `CTN_CAM:197` `ctnGiro:198` `ctnCamara:207` `updCortina:218`
 
-## js/juego/golpes-vista.js — 45 KB, 374 líneas
+## js/juego/golpes-vista.js — 45 KB, 377 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
-`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:113` `jefeHiere:117` `dobla:120` `latigo:141` `frente:146` `acusa:156` `secuela:161` `miembro:170` `duele:175` `encoge:180` `tres:190` `desgarra:198` `pose:206` `cara:216` `rebota:225` `renguea:227` `jefeDobla:235` `cede:252` `repone:261` `cediendo:262` `empuja:268` `flaquea:273` `vence:275` `endereza:280` `remata:283` `corteDe:293` `vivo:294` `suelta:300` `arranca:315` `mocho:323` `trozoHuesos:324` `muere:330` `mochoCaido:337` `pedazos:344` `trozoPaso:352` `upd:360`
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `PELO:56` `mallaJefe:58` `hiere:62` `perdigona:68` `da:76` `mana:113` `jefeHiere:117` `empapa:120` `dobla:123` `latigo:144` `frente:149` `acusa:159` `secuela:164` `miembro:173` `duele:178` `encoge:183` `tres:193` `desgarra:201` `pose:209` `cara:219` `rebota:228` `renguea:230` `jefeDobla:238` `cede:255` `repone:264` `cediendo:265` `empuja:271` `flaquea:276` `vence:278` `endereza:283` `remata:286` `corteDe:296` `vivo:297` `suelta:303` `arranca:318` `mocho:326` `trozoHuesos:327` `muere:333` `mochoCaido:340` `pedazos:347` `trozoPaso:355` `upd:363`
 
 ## js/juego/golpes-motor.js — 6 KB, 61 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
