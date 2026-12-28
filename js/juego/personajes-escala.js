@@ -160,7 +160,7 @@ function reanimaFP(ver,dt){
   const G=CONFIG.primera.reanima,O=camera.position,C=reaPecho(_efV[3]),g=Math.atan2(O.x-C.x,O.z-C.z),d=giroCorto(g-cam.yaw);
   if(E.rea&&E.reU<1){const k=1-Math.exp(-G.vuelve*dt);cam.yaw+=d*k;cam.pitch+=(G.baja-cam.pitch)*k;}
   const w=E.reW*(1-suave(clamp((Math.abs(d)-0.35)/0.35,0,1)));if(w<0.02)return;
-  const fx=-Math.sin(g),fz=-Math.cos(g),rx=Math.cos(g),rz=-Math.sin(g),e=TIR_.hunde*tirRitmo()*(E.reP??1),x=C.x-O.x,y=C.y-O.y-e*G.hunde-(1-w)*0.3,z=C.z-O.z;
+  const fx=-Math.sin(g),fz=-Math.cos(g),rx=Math.cos(g),rz=-Math.sin(g),e=ACC_.reanima.hunde[0]*tirRitmo()*(E.reP??1),x=C.x-O.x,y=C.y-O.y-e*G.hunde-(1-w)*0.3,z=C.z-O.z;
   K.player.visible=true;
   for(const l of [-1,1]){
     const c=tirCuello(g,E.reaU.face,l)*(E.reP??1),W=_efV[0].set(x-fx*(l>0?0.105:0.07)+rx*l*0.02-Math.sin(E.reaU.face)*c,y+0.045+G.sobre+(l>0?0.03:0)-c*G.cuello,z-fz*(l>0?0.105:0.07)+rz*l*0.02-Math.cos(E.reaU.face)*c),S=_efV[1].set(rx*l*G.hombro[0]-fx*G.hombro[2],G.hombro[1],rz*l*G.hombro[0]-fz*G.hombro[2]);
