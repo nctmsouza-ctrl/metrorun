@@ -1286,7 +1286,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     reguero: { desde: 0.95, largo: 1.25 }, // desde qué fuerza de golpe queda en el suelo un abanico hacia donde cruzó, y sus m
     muro: 3.2,        // m detrás del herido a los que todavía mancha un muro
     dura: 30,         // s que queda una mancha
-    charco: { tam: 1.5, tarda: 5, color: 0x220506 }, // m del charco bajo un muerto y s que demora en crecer
+    charco: { tam: 2.3, tarda: 5, color: 0x2a0406 }, // m del charco bajo un muerto y s que demora en crecer
     lejos: 90,        // m: más lejos no se dibuja
     marca: 0.28       // s que se ve la señal en la mira
   },
@@ -1444,6 +1444,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     // el muerto. pliega y estira: cuánto se cierra y se abre una rodilla o un codo (parte del largo del brazo o la pierna) · cadera: cuánto sube la rodilla hacia el pecho · tuerce: entre hombros y cadera · cruza y junta: que una pierna no atraviese a la otra
     // entra: s en que los topes toman fuerza · vuelca: m/s² con que cae una rodilla parada en punta · sombra: fuerza de cada mancha, ancho por grosor del hueso, m de borde y cuántas caben
     muerto: { pliega: 0.55, estira: 0.985, cadera: 0.78, tuerce: [0.85, 1.12], cruza: 0.8, junta: 0.14, entra: 0.5, vuelca: 2.5, sombra: { fuerza: 0.42, ancho: 1.5, borde: 0.1, max: 420 } },
+    // qué hoyo deja cada arma (1: el que toca por su daño). abre: m alrededor en que se reparten los perdigones · perdigon: m de cada uno, y cuántos se dibujan como mucho
+    herida: { clavadora: 0.42, ballesta: 0.5, subfusil: 0.66, carabina: 0.5, pistol: 0.75, fusil: 0.85, revolver: 1, cerrojo: 1.1, bombeo: 0.62, perdigones: { abre: [0.06, 0.24], perdigon: [0.03, 0.05], max: 5 } },
     // lo que queda clavado en el cuerpo. sale: m que asoman · chueco: cuánto se tuerce al entrar · grosor y largo: agrandado, para que se vea a diez metros · quiebra: largo del virote que no se recupera · tirita: rad · sujeta: s antes de soltarse de una viva
     clavado: { ballesta: { sale: 0.36, grosor: 1.8, largo: 1.35, quiebra: 0.75, tirita: 0.16, chueco: 0.3 }, clavadora: { sale: 0.065, grosor: 0.95, largo: 2.1, tirita: 0.1, chueco: 0.5 }, porCuerpo: 18, total: 90, sujeta: 8 },
     alLado: 3, // cuánto pesa que un pedazo quede al costado de la punta del fierro: más alto, la herida cae más justo donde pega, aunque ese pedazo esté más atrás
