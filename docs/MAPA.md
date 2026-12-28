@@ -632,9 +632,9 @@ _tinta que se lee sobre ese fondo ya sucio_
 _el armazón caído: [desde, hasta, alto en cada punta]. La lona descansa encima y cae a los lados_
 `feLona:4`
 
-## js/mundo/carpas-feria.js — 7 KB, 54 líneas
+## js/mundo/carpas-feria.js — 7 KB, 55 líneas
 _mugre de la lona, de 0 a 1: chorreras que bajan de la punta, y barro y verdín donde se junta el agua, cerca de_
-`fePano:10` `feFaldon:19` `feMeson:25` `feCarpa:34` `feSombrilla:44` `feCosas:53`
+`fePano:10` `feFaldon:19` `feMeson:26` `feCarpa:35` `feSombrilla:45` `feCosas:54`
 
 ## js/mundo/pie-muros.js — 4 KB, 37 líneas
 _frente de un local, avisado por quien lo arma: dos puntas y un punto hacia la calle, en (x,z) del mundo_
@@ -660,7 +660,7 @@ _[palabras por renglón, letra, fondo, tinta, dibujo]_
 _[palabra, letra, fondo, franja, tinta, dibujo]_
 `ENV:5` `envTextura:11` `envCara:39`
 
-## js/mundo/maipu-citypoint.js — 23 KB, 186 líneas
+## js/mundo/maipu-citypoint.js — 22 KB, 186 líneas
 _vinilo pegado por dentro de una vitrina que da al oriente: desteñido y soplado, se fue arrancando en tiras des_
 `cpVinilo:9` `CP_W:17` `CP_F:18` `CP_TW:19` `CP_FOSO:20` `CP_SUB:21` `CP_MEC:22` `CPC:23` `CITYPOINT:26` `cpRec:28` `mrCityPoint:30` `cpVer:42` `cpSuelo:47` `cpLosa:53` `cpSuelos:54` `cpPlacas:67` `cpVentanal:69` `cpAcceso:72` `CP_RUBROS:76` `cpLetra:77` `cpDisco:82` `cpPlaca:84` `cpPatio:123` `cpBajada:139` `cpTorre:150` `cpTechos:166` `cpLejos:179`
 
@@ -920,7 +920,7 @@ _cuánto brilla y cuánto es metal también caben en cada vértice (junRM, acaba
 _rectángulo en metros del mundo; o.tipo: "placas" (cielo de placas) o "tubos" (cañerías a la vista) · o.franja:_
 `PASA:6` `pasilloAnota:10` `pasilloViste:14` `LUZ:26` `cuelga:67` `escalaViste:70` `pilarLuz:74`
 
-## js/mundo/interior-detalle.js — 6 KB, 45 líneas
+## js/mundo/interior-detalle.js — 7 KB, 47 líneas
 _1. caras que miran hacia arriba, en una grilla de 25 cm: por celda, sus alturas y en qué trozo del edificio es_
 `IDET:5` `IDET_CASA:6`
 
@@ -990,9 +990,9 @@ _los huesos de ayuda de un brazo (K.armL o K.armR): el de la tela, que devuelve,
 _el guante terminaba justo en la manga: con las de boca ancha (atleta) quedaba un hueco y se veía a través del _
 `MANOS:11` `alarga:31` `geo:45` `mat:65` `quita:73` `saca:83` `viste:85` `calza:102` `calzaI:103` `arma:106` `pide:108` `mueve:112` `pone:138`
 
-## js/juego/personajes-carga.js — 9 KB, 102 líneas
+## js/juego/personajes-carga.js — 9 KB, 105 líneas
 _los dedos cerrados hasta tocar la barra del asa: una vez por bulto y toma. Con la mano de sesgo el índice qued_
-`CARGA:6` `_cargaTomas:11` `_cargaDedos:17` `cargarBulto:27` `cargaSuelta:35` `_cargaPlomo:37` `_cargaMano:47` `_cargaPose:60` `poseBulto:70` `poseBultoFP:80` `cargaMide:94`
+`CARGA:6` `_cargaTomas:11` `_cargaDedos:17` `cargarBulto:27` `cargaSuelta:35` `_cargaPlomo:37` `_cargaAsa:48` `_cargaMano:50` `_cargaPose:63` `poseBulto:73` `poseBultoFP:83` `cargaMide:97`
 
 ## js/juego/contextura.js — 7 KB, 69 líneas
 _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y otra_
@@ -1945,9 +1945,9 @@ _los brazos eran blancos y a rayas: van apagados y amoratados, y se aclaran haci
 _trazadoras y llamaradas: pocas a la vez, de una reserva_
 `HUV:8` `CAIDOS:10` `upd:17` `boca:30` `disparo:35` `vozSuena:55` `enVista:67` `anima:69` `cae:93` `borra:98` `HUM_ARMA3D:102` `HUM_SFX:103`
 
-## js/juego/estanque-vista.js — 21 KB, 251 líneas
-_lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
-`EV_NO:6` `estanqueGuardar:12` `evOlas:15` `evFundir:23` `viaArma:38` `viaVer:51` `evMalla:58` `GEO:69` `evUsar:134` `evBitacora:143` `evPremio:149` `estanqueEmpezar:170` `evContar:181` `evPanel:206` `updEstanque:219`
+## js/juego/estanque-vista.js — 21 KB, 248 líneas
+_lo que se lleva en las manos va por el mismo camino que las piezas (piezas-alza.js). baja: con el rodete acost_
+`EV_NO:6` `EV_RODETE:9` `estanqueGuardar:13` `evOlas:16` `evFundir:24` `viaArma:39` `viaVer:52` `evMalla:59` `GEO:70` `evUsar:135` `evBitacora:144` `evPremio:150` `estanqueEmpezar:171` `evContar:182` `evPanel:207` `updEstanque:220`
 
 ## js/juego/estanque-camara-vista.js — 22 KB, 188 líneas
 _la boca: un tubo grande con su collar apernado y, adentro, negro_
@@ -1997,9 +1997,9 @@ _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del p
 _lo que hay en un punto de una misión, con un resplandor ámbar; oculto hasta que toque. El farol que lo señala,_
 `ZONV:5` `zonaHace:9` `zonaPunto:14` `zonasInstalar:23` `zonaDuerme:39` `zonaSuceso:44` `zonaEntrega:67` `zonaLinea:69` `zonaLineas:74` `zonaFaltan:84` `zonaMapa:88` `updZonasPM:96`
 
-## js/juego/piezas-vista.js — 7 KB, 81 líneas
+## js/juego/piezas-vista.js — 7 KB, 84 líneas
 _instalada: sola, sobre su mesita o colgada del techo_
-`PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:22` `pzBulto:26` `pzSoltar:28` `pzToma:29` `piezasInstalar:30` `pzSuceso:51` `pzMarcas:61` `updTraidas:69`
+`PZV:5` `piezaMalla:9` `pzPuesta:15` `pzMano:22` `pzBulto:28` `pzSoltar:30` `pzToma:31` `piezasInstalar:32` `pzSuceso:53` `pzMarcas:63` `updTraidas:71`
 
 ## js/juego/zonas-modos-vista.js — 5 KB, 54 líneas
 _lo que pasó; true si era de aquí (la llama zonaSuceso)_
@@ -2057,19 +2057,19 @@ _a qué z está el frente de un mueble en ese punto; si no hay nada ahí, z0_
 _el tablero: chapa esmaltada con la línea y sus estaciones, saltada en los bordes, y lo que él anota encima_
 `NV_LINEA:6` `nvLinea:8` `nvCajon:25` `nvLampara:31` `nvRadio:40` `nivelesCosas:48` `nvBrillo:54` `nvAnda:55`
 
-## js/juego/piezas-pone.js — 7 KB, 79 líneas
+## js/juego/piezas-pone.js — 7 KB, 80 líneas
 _en el suelo o en alto: hay que agacharse para dejarla_
-`PZP:4` `pzpMesa:11` `pzpMarca:17` `pzpInstalar:29` `pzPone:34` `pzpFin:42` `pzpOjo:53` `updPone:59`
+`PZP:4` `pzpMesa:11` `pzpMarca:17` `pzpInstalar:29` `pzPone:34` `pzpFin:42` `pzpOjo:54` `updPone:60`
 
-## js/juego/piezas-alza.js — 5 KB, 58 líneas
+## js/juego/piezas-alza.js — 6 KB, 69 líneas
 _dónde está apoyado un bulto ahora: {x,y,z,g: su giro,pm}, o null si nadie lo ve apoyado_
-`PZL:5` `pzpSitio:8` `pzpAnota:17` `pzpCambia:26` `pzpSube:44` `pzpGuia:54`
+`PZL:5` `pzpSitio:8` `pzpAnota:18` `pzpCambia:28` `pzpAvisa:46` `pzpLibre:47` `pzpSube:54` `pzpGuia:65`
 
-## js/juego/piezas-huella.js — 13 KB, 103 líneas
+## js/juego/piezas-huella.js — 14 KB, 112 líneas
 _el polvo de años alrededor y el piso limpio donde estuvo, con la forma de cada cosa: patas, ruedas o tizne. Lo_
-`pzhHuella:7` `PZH_LETRA:30` `PZH_FONDO:31` `pzhCarton:32` `pzhLado:52` `pzhSeVe:57` `pzhMuro:62` `PZH_EN:72` `pzhComo:75` `pzhArma:83` `pzhVe:97`
+`pzhHuella:7` `PZH_LETRA:30` `PZH_FONDO:31` `pzhCarton:32` `pzhLado:52` `pzhSeVe:57` `pzhMuro:63` `PZH_EN:81` `pzhComo:84` `pzhArma:92` `pzhVe:106`
 
-## js/juego/encargos-vista.js — 15 KB, 153 líneas
+## js/juego/encargos-vista.js — 16 KB, 153 líneas
 _lo que llega del servidor_
 `ENCV:5` `encHace:8` `encRed:13` `encEntregaA:16` `encLineas:18` `encInstalar:22` `encMalla:40` `encMonta:41` `encClava:56` `encDibuja:61` `ENC_DICE:83` `ENC_AVISO:90` `encSuceso:102` `encMapa:118` `updEnc:133`
 
@@ -2301,7 +2301,7 @@ _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 5 KB, 81 líneas
+## js/juego/misiones-red.js — 4 KB, 80 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
 `misionPide:6` `redMisiones:10` `misionSuceso:45` `misionJuego:67` `updMisionesRed:72`
 

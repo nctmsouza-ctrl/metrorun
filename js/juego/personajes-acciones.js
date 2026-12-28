@@ -47,7 +47,7 @@ function accLugar(K,id){
   return _ACC_LUGAR[c]={h,p,q,r};
 }
 // guardó una y todavía no toma la otra: la mano va vacía
-const _accVacia=K=>!!K.sinArma&&!K.libre&&!K.bulto&&_accCuelgaEsta(K)||!!K.cambio&&K.arma===K.cambio.a&&(K.cambio.mete?K.cambio.t>=ACC_.cambio.guarda:K.cambio.t<ACC_.cambio.guarda+ACC_.cambio.pasa);
+const _accVacia=K=>(!!K.sinArma||!!K.bulto)&&!K.libre&&_accCuelgaEsta(K)||!!K.cambio&&K.arma===K.cambio.a&&(K.cambio.mete?K.cambio.t>=ACC_.cambio.guarda:K.cambio.t<ACC_.cambio.guarda+ACC_.cambio.pasa);
 const _accCuelgaEsta=K=>!!K.lleva&&!!ARMAS[K.arma]&&K.lleva[ARMAS[K.arma].ranura]===K.arma; // trepando o en el suelo va colgada
 // lo botaron: suelta el arma, que le queda colgada
 function armaDeja(K){K.sinArma=true;if(K.gunM)K.gunM.visible=false;if(SIN_DIBUJO||!K.armaG)return;const v=!_accVacia(K);if(K.armaG.visible!==v){K.armaG.visible=v;if(K.lleva)accCuelga(K,K.lleva);}}
@@ -146,7 +146,7 @@ function accionAnda(s,hv,dt,K,propio){
   const A=accDe(K),C=K.cambio,va=(n,a,v)=>{A[n]+=(a-A[n])*(1-Math.exp(-v*dt));};
   if(C){
     C.dt=dt;C.t+=dt*(s.aimT>0||K.golpeK>0?1.8:C.v||1); // si ya está disparando, se apura
-    if(C.mete){if(K.sinArma){if(C.escala)K.guardo={de:C.de,a:C.a,t:ACC_.cambio.guarda+ACC_.cambio.pasa};K.cambio=null;}else if(C.escala){if(s.trepa==null){C.mete=C.escala=false;C.t=ACC_.cambio.guarda+ACC_.cambio.pasa;}}else if(!K.rea){C.mete=false;C.t=ACC_.cambio.guarda+ACC_.cambio.pasa;}else C.t=Math.min(C.t,ACC_.cambio.guarda);}
+    if(C.mete){if(K.sinArma){if(C.escala)K.guardo={de:C.de,a:C.a,t:ACC_.cambio.guarda+ACC_.cambio.pasa};K.cambio=null;}else if(C.escala){if(s.trepa==null){C.mete=C.escala=false;C.t=ACC_.cambio.guarda+ACC_.cambio.pasa;}}else if(!K.rea&&!K.toma){C.mete=false;C.t=ACC_.cambio.guarda+ACC_.cambio.pasa;}else C.t=Math.min(C.t,ACC_.cambio.guarda);}
     if(K.arma!==C.a&&C.t>=ACC_.cambio.guarda){const T=ACC_.cambio.tiron;muelleGolpe(A.y,T[0]);muelleGolpe(A.x,-T[1]);vestirArma(K,C.a);K.recW=0;}
     if(!C.llega&&C.t>ACC_.cambio.guarda+ACC_.cambio.pasa+ACC_.cambio.saca*0.7){const T=ACC_.cambio.tiron;C.llega=true;muelleGolpe(A.y,T[2]);muelleGolpe(A.x,-T[3]);}
     if(C.t>ACC_.cambio.guarda+ACC_.cambio.pasa+ACC_.cambio.saca||s.trepa!=null&&!C.escala||K.libre||K.bulto)accTermina(K);
