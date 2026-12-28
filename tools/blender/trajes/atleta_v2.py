@@ -157,11 +157,11 @@ def bolso(x, y, z, yaw=0.0):
 def bandolera(ancho=0.044, col="#33352f"):
     """correa cruzada del hombro izquierdo a la cadera derecha: da la vuelta entera al torso"""
     S, H = Vector((-0.125, 0, 1.31)), Vector((0.175, 0, 0.87)); d = (H - S).normalized(); n = Vector((-d.z, 0, d.x)); c = (S + H) / 2 + n * 0.0
-    f = banda(arb("chest"), tuple(c), tuple(n), (0, 1, 0), RAD(-118), RAD(118), ancho, 0.005, 0.003, n=30, rmax=0.45)
+    f = banda(arb("chest", ("pack", "arcoE", "kit")), tuple(c), tuple(n), (0, 1, 0), 0.0, 2 * math.pi, ancho, 0.005, 0.004, n=56, rmax=0.45, alisa=3)   # por atrás pasa bajo la mochila (antes terminaba cortada en el aire)
     def pinta(p, nrm):
         s = (p - c).dot(n)
         return mezcla(col, "#d8d2c0", 0.5) if 0.6 < abs(s) / (ancho / 2) < 0.72 and math.sin((p.x + p.z) * 800) > -0.3 else hexc(col)
-    pieza(f, pinta, "chest", "nailon", liso=True, prio=1.0, regla=r_tronco); return c, n, d
+    pieza(f, pinta, "chest", "nailon", liso=True, prio=1.0, regla=r_ropa(("pack", "arcoE", "kit"))); return c, n, d
 
 
 def radio_(c, n, d):
@@ -280,8 +280,32 @@ def bufanda():
     A = e.A; cuello(A, z=1.312, R=0.092, h=0.072, pico=0.03, ribete=None, vueltas=2.0)
     for i, (x0, lg, w) in enumerate(((-0.062, 0.6, 0.06), (-0.112, 0.44, 0.052))):
         z0 = 1.325 - i * 0.012; P = cuelga_recta(x0, z0, z0 - lg, n=6, dx=-0.03 - 0.02 * i, aire=0.024 + 0.008 * i, y0=-0.108)
-        tela(P, w, A, "chest", "cinta%da" % (i + 1), n=5 if i == 0 else 4, w1=w * 1.12, ribete=BONE if i == 0 else None, corte=0.6)
+        tela(P, w, A, "chest", "cinta%da" % (i + 1), n=5 if i == 0 else 4, w1=w * 1.12, ribete="#4a3222" if i == 0 else None, corte=0.6)   # ribete oscuro: el claro se quemaba al sol
     sph((-0.085, -0.104, 1.322), (0.04, 0.02, 0.024), A, "chest", mat="lona", seg=10)   # nudo
+
+
+def lumbar(col, jc):
+    """columna corta del exoesqueleto, apoyada en la espalda desde la mochila hasta el sacro, con un brazo a cada cadera (antes eran siete bloques en fila, a 5 cm del cuerpo y sin nada que los uniera)"""
+    t = arb("chest", ("pack", "arcoE", "kit", "hair")); y = lambda x, z: (lambda h: h[0].y if h[0] is not None else -0.09)(t.ray_cast(Vector((x, -0.4, z)), Vector((0, 1, 0)), 0.45))
+    ZV = [0.972, 0.930, 0.888, 0.846, 0.804]; Y = [min(y(dx, z + dz) for dx in (-0.02, 0, 0.02) for dz in (-0.015, 0, 0.015)) for z in ZV]; Y = [min(Y[i], (Y[max(0, i - 1)] + Y[min(4, i + 1)]) / 2) for i in range(5)]
+    tube([(0, -0.118, 1.0)] + [(0, a - 0.008, z) for a, z in zip(Y, ZV)], 0.011, "#1b1c1f", "spine", mat="goma", lados=8, regla=r_tronco)
+    for i, (a, z) in enumerate(zip(Y, ZV)):
+        w = 0.074 - 0.006 * abs(i - 1); inc = math.atan2(Y[min(4, i + 1)] - Y[max(0, i - 1)], ZV[max(0, i - 1)] - ZV[min(4, i + 1)])
+        box((0, a - 0.013, z), (w, 0.026, 0.034), col, "spine", rot=(inc, 0, 0), bev=0.007, mat="aluminio", regla=r_tronco, prio=1.1); box((0, a - 0.027, z), (w * 0.5, 0.008, 0.016), jc, "spine", rot=(inc, 0, 0), bev=0.003, mat="polimero", regla=r_tronco)
+    for sd in LADOS:   # de la última vértebra a la articulación de la cadera, por encima del glúteo
+        x1 = sd * max(0.079 + e.LG + 0.092, costado(sd, 0.6) + 0.014); P = [(sd * 0.03, Y[3] - 0.012, 0.846)]
+        for k in range(1, 7):
+            g = RAD(180 - 90 * k / 7) ; d = Vector((sd * math.sin(g), math.cos(g), 0)); z = 0.846 - 0.040 * k / 7; h = t.ray_cast(Vector((0, 0, z)) + d * 0.4, -d, 0.4); r = 0.4 - h[3] if h[0] is not None else 0.17; P.append(tuple(Vector((0, 0, z)) + d * (r + 0.013)))
+        tube(P + [(x1 - sd * 0.006, -0.012, 0.802)], 0.0085, "#b9bcc0", "hips", metal=1, lados=8); a = Vector(P[3]); d = (Vector(P[4]) - Vector(P[2])).normalized(); obox(a - d * 0.026, a + d * 0.026, 0.026, 0.024, jc, "hips", bev=0.005, mat="polimero")
+
+
+def carcaj():
+    """dos amarras que sujetan el carcaj a la mochila: antes iba suelto a su lado"""
+    kx, ky = e.M["t"].get("pack", (1, 1)); m = lambda x, y, z: (x * kx, y * ky, z)   # donde queda la espalda en el cuerpo ya ensanchado
+    for z in (1.055, 1.17):
+        x, y = 0.12 + 0.184 * (z - 1.005), -0.171 - 0.057 * (z - 1.005); c = Vector(m(x, y, z)); r = 0.0405 * max(kx, ky) + 0.004
+        tor(r, 0.004, tuple(c), "#3a3d43", "pack", rot=(0.057, 0.184, 0), esc=(1, 1, 3.0), mat="nailon", prio=1.2); obox(m(0.086, -0.150, z - 0.004), tuple(c + Vector((-0.028, 0.014, 0))), 0.026, 0.012, "#3a3d43", "pack", bev=0.002, mat="nailon")
+        box((c.x + 0.006, c.y - r - 0.004, z), (0.034, 0.008, 0.028), "#8d9196", "pack", rot=(0, 0.184, 0), bev=0.002, mat="cromo")
 
 
 def relampago():
@@ -314,10 +338,10 @@ def relampago():
     for i, o in enumerate(laminas(CB, "polimero")): franja(o, 0.28, 0.72, A, 0.4, 0.6, g=0.003, nu=5, mat="plastico", bn="spine") if False else None
     for zz in (1.2, 1.11):
         for a0, a1 in ((58, 128), (232, 302)): cinta("chest", zz, ancho=0.026, mat="nailon", a0=RAD(a0), a1=RAD(a1), cx=0.0, rmax=0.32)
-    exo("#8a9096", CB, arms=False); lbind((0.0, 0.125, 1.535), "head", 0.009)
+    exo("#8a9096", CB, arms=False, columna=False); lumbar("#8a9096", CB); lbind((0.0, 0.125, 1.535), "head", 0.009)
 
 
-def atleta(n): (None, corredor, mensajero, rompefilas, relampago)[n]()
+def atleta(n): (None, corredor, mensajero, rompefilas, relampago)[n](); carcaj()
 
 
 niveles.VOC["atleta"] = atleta

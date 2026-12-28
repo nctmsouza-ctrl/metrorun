@@ -22,18 +22,14 @@ window.metroNiveles=function(K,L){
     for(let i=0;i<8;i++)box(50.6+i*.16,F+1.85,-69.17,.1,.16+.05*(i%3),.08,"liso",[0xd8d2c0,0x8a4a38,0x6f8f7a][i%3],{rough:.7});
     box(51.2,F+1.82,-69.16,1.5,.025,.16,"acero",0xb9bfc3,{metal:.5});
   });
-  const ampolla=(x,y,z,c=0xffe0a8)=>box(x,y,z,.07,.09,.07,"liso",c,{em:1});
-  /* taller · 2: tablero de herramientas y tubos · 3: lámpara y cajas en el estante. La prensa, el generador, el torno y las miras los pone piezas-vista.js */
+  /* taller · 2: tubos · 3: cajas en el estante, y la lámpara del banco prendida (niveles-cosas.js). La prensa, el generador, el torno y las miras los pone piezas-vista.js */
   zona("taller",()=>{
-    box(56.52,F+.95,-44.6,.04,.95,2.5,"liso",0x5b4a36,{rough:.95});
-    for(let i=0;i<9;i++)box(56.48,F+1.2+.28*(i%2),-45.65+i*.26,.03,.12+.05*(i%3),.05+.03*(i%2),"acero",[0x9aa1a6,0x8a4a38,0x7c848a][i%3],{metal:.5});
     for(const q of[-46.6,-43.4])tubo(54,F+2.9,q,1.6,Q);
   },()=>{
-    bar([56.42,F+.9,-44.3],[56.3,F+1.42,-44.3],.015,"acero",0x2b3032);bar([56.3,F+1.42,-44.3],[56.02,F+1.4,-44.55],.015,"acero",0x2b3032);ampolla(56,F+1.32,-44.57,0xf2f6ff);
     box(55.2,F+2.42,-49.3,2.2,.3,.45,"liso",0x4a5239,{rough:.9});box(54.6,F+2.72,-49.3,.8,.22,.4,"liso",0x5b4a36,{rough:.9});
     caja2(50.7,F+.02,-46.4,55.4,F+.026,-43,"goma",0x2a3b34,{rough:.9});
   });
-  /* habitaciones · 2: frazadas, alfombras y ampolletas · 3: cuadros, radio sobre la mesa y otra guirnalda */
+  /* habitaciones · 2: frazadas, alfombras y ampolletas · 3: cuadros y otra guirnalda; la radio y las tazas, en niveles-cosas.js */
   zona("habitaciones",()=>{
     const C=[0x7a3f35,0x3f5a63,0x7d6a3c,0x4c5b40];
     for(let i=0;i<4;i++){const a=46.9+i*2.6;box(a+.62,F+1.42,-100.75,.94,.07,1.1,"liso",C[(i+2)%4],{rough:1});box(a+1.75,F+.013,-100.6,.85,.012,1.3,"liso",C[(i+1)%4],{rough:1});}
@@ -41,15 +37,11 @@ window.metroNiveles=function(K,L){
   },()=>{
     for(let i=0;i<4;i++){const a=46.9+i*2.6;for(let k=0;k<3;k++)box(a+.045,F+1.35+.1*(k%2),-101.6+k*.55,.012,.3,.24,"liso",[0xc9bfa2,0x8a5a3a,0x5f7d6a][(i+k)%3],{rough:.9});}
     guirnalda([46.9,F+3,-94],[57.3,F+3,-98],14,.5);guirnalda([46.9,F+3,-98],[57.3,F+3,-94],14,.5);
-    box(51.5,F+.82,-95.6,.34,.2,.14,"liso",0x5b3a28,{rough:.6});box(51.5,F+.88,-95.52,.2,.08,.01,"liso",0xffd9a0,{em:.6});
-    for(const [a,b] of[[52.2,-95.9],[52.5,-95.5]])box(a,F+.82,b,.08,.09,.08,"liso",0xc9cdc4,{rough:.5});
   });
-  /* andén de don Washington, contra el muro y sobre su banca · 2: tablero de la línea y ampolletas · 3: la antena de la radio */
+  /* andén de don Washington, contra el muro y sobre su banca · 2: ampolletas; el tablero de la línea y el cajón, en niveles-cosas.js · 3: la antena de la radio */
   const P=CONFIG.oficios.maquinista.y;
   zona("anden",()=>{
-    box(1.83,P+1.35,-101.8,.04,.7,2.3,"liso",0xd8d2c0,{rough:.9});box(1.86,P+1.68,-101.8,.012,.05,2.1,"liso",0x2f8f63);for(let i=0;i<7;i++)box(1.87,P+1.65,-102.75+i*.32,.014,.11,.11,"liso",i===3?0xb5452f:0xf2f0e6);
     guirnalda([1.95,P+2.6,-104.5],[1.95,P+2.6,-96],12,.3);
-    box(2.1,P+.5,-100.6,.35,.3,.5,"liso",0x5b4a36,{rough:.9});
   },()=>{
     bar([1.9,P+.8,-103.1],[1.9,P+3.4,-103.1],.012,"acero",0xaab1b5,{metal:.6});for(const h of[2.2,2.7,3.2])bar([1.9,P+h,-103.5],[1.9,P+h,-102.7],.008,"acero",0xaab1b5,{metal:.6});
   });

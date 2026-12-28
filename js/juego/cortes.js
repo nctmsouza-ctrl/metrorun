@@ -32,7 +32,7 @@ function corteMat(n){
      .replace("#include <lights_physical_pars_fragment>",THREE.ShaderChunk.lights_physical_pars_fragment.replace(/reflectedLight\.directSpecular \+= irradiance \* [^;]*;/,
       "{vec3 cT=normalize(coH+geometryNormal*(coG-.5)*.7),cH=normalize(directLight.direction+geometryViewDir);float cA=dot(cT,cH),cB=dot(normalize(cT+geometryNormal*.22),cH);reflectedLight.directSpecular+=irradiance*(vec3(.0025)*pow(max(0.,1.-cA*cA),45.)+material.diffuseContribution*.22*pow(max(0.,1.-cB*cB),14.));}"));
     s.fragmentShader=s.fragmentShader.replace("varying vec3 coH;","varying vec3 coH;float coG=.5;")
-     .replace("vec3 totalDiffuse =","reflectedLight.indirectSpecular*=.35;\n{vec3 cT=normalize(coH+normal*(coG-.5)*.7),cH=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz+normalize(vViewPosition));float cA=dot(cT,cH);vec3 am=reflectedLight.indirectDiffuse/max(material.diffuseContribution,vec3(.004));reflectedLight.directSpecular+=am*(vec3(.022)+material.diffuseContribution*.45)*pow(max(0.,1.-cA*cA),9.)*(.25+1.5*coG);}\nvec3 totalDiffuse =");};
+     .replace("vec3 totalDiffuse =","reflectedLight.indirectSpecular*=.35;\n{vec3 cT=normalize(coH+normal*(coG-.5)*.7),cH=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz+normalize(vViewPosition));float cA=dot(cT,cH);vec3 am=reflectedLight.indirectDiffuse/max(material.diffuseContribution,vec3(.004));if(!gl_FrontFacing)reflectedLight.indirectDiffuse+=am*(material.diffuseContribution*2.+vec3(.012))*(.4+1.2*coG);reflectedLight.directSpecular+=am*(vec3(.022)+material.diffuseContribution*.45)*pow(max(0.,1.-cA*cA),9.)*(.25+1.5*coG);}\nvec3 totalDiffuse =");};
   m.customProgramCacheKey=()=>"corte";return m;
 }
 // el punto de la cabeza que hace de espejo de cada uno, para dar vuelta un corte de lado (espejo:1)

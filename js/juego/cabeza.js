@@ -8,7 +8,7 @@
 const CABEZA={d:null,pide:null,pieles:{},espera:{},foto:[0.64,0.146,0.356,0.676],globo:[22,13]};
 const CABEZA_ARCO=0.05; // centro del arco de los dientes, hacia adelante (m)
 const CABEZA_BAJA={3:0.0055,4:-0.0012,5:-0.0015}; // cuánto bajan (m) los dientes de arriba, los de abajo (suben) y la lengua, para que se vean al hablar
-const CABEZA_TIPO=[3,4,5,6,6,7,10,5];
+const CABEZA_TIPO=[3,4,5,6,6.25,7,10,5]; // 6.25: dientes de abajo
 const _cabScript=n=>new Promise((ok,mal)=>{const s=document.createElement("script");s.src="modelos/trajes/"+n+".js";s.onload=()=>{s.remove();ok();};s.onerror=()=>{s.remove();mal(new Error("falta modelos/trajes/"+n+".js"));};document.head.appendChild(s);});
 function cabezaAbre(){
   const H=CABEZA_DATOS,b=cvmBytes(CABEZA_BIN).buffer,i16=(o,n)=>new Int16Array(b,o,n),u16=(o,n)=>new Uint16Array(b,o,n),base=o=>Float32Array.from(i16(o,H.np*3),(x,i)=>x/2e4+(i%3===2?1.45:0));
@@ -222,10 +222,10 @@ void cabOjo(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
 // todo lo que no es piel de foto. Devuelve si ya está listo
 bool cabResto(inout vec3 c,inout float ru,inout vec3 n,mat3 M,vec3 ve){
  float w=caP.w;if(w<3.5||w>9.5)return false;
- if(w<4.5){float a=smoothstep(.086,.060,caP.z);c=mix(ojP*vec3(.80,.52,.52),vec3(.085,.014,.012),a);ru=mix(.6,1.,a);trE=.1*(1.-a);} // el fondo no refleja: de costado se veía como una placa gris
+ if(w<4.5){float a=smoothstep(.086,.060,caP.z);c=mix(ojP*vec3(.80,.52,.52),mix(vec3(.30,.075,.065),vec3(.085,.014,.012),smoothstep(.062,.028,caP.z)),a);ru=mix(.6,1.,a);trE=.1*(1.-a);} // el fondo no refleja: de costado se veía como una placa gris
  else if(w<5.5){if(cabPestana(caF)<.5)discard;c=caC*.35;ru=.7;}
- else if(w<6.5){float x=caP.x,u=fract(x/.0076+.5)-.5,k=abs(u)*2.,lj=smoothstep(.012,.029,abs(x));c=vec3(.96,.86,.73)*mix(.55,1.,smoothstep(1.,.86,k))*(1.-.12*k*k)*(1.-.85*lj)*mix(1.,.12,smoothstep(-.4,.1,trN.z))*mix(vec3(.66,.61,.55),vec3(1.),smoothstep(caB.y-.003,caB.y+.001,caP.y));n=normalize(n+M*vec3(u*.3*(1.-lj),0.,0.));ru=.45;trE=.12*(1.-lj);} // cada diente es redondo de lado a lado; los de abajo, más apagados: les daba toda la luz y salían más blancos que los de arriba
- else if(w<7.5){float x=caP.x;c=vec3(.62,.27,.25)*smoothstep(.02,.075,caP.z)*(1.-.45*smoothstep(.006,.019,abs(x)))*(1.-.22*exp(-x*x/1.2e-5))*(.88+.24*caN(caP.xz*1800.));n=normalize(n+M*vec3(x*38.-.15*sign(x)*exp(-x*x/1.2e-5),0.,0.));ru=.55;trE=.05;} // redonda, con surco al medio y húmeda: lisa parecía una tabla
+ else if(w<6.5){float x=caP.x,ab=step(6.1,w),ax=abs(x),i1=mix(.0086,.0054,ab),i2=mix(.0152,.0114,ab),u=sign(x)*(ax<i1?ax/i1-.5:ax<i2?(ax-i1)/(i2-i1)-.5:fract((ax-i2)/.0074)-.5),k=abs(u)*2.,lj=smoothstep(.012,.029,ax),al=clamp(ab>.5?(1.4165-caP.y)/.0165:(caP.y-1.4165)/.0175,0.,1.),en=smoothstep(.52,.60,al+.13*k*k);c=vec3(.96,.86,.73)*mix(mix(.35+.27*ab,.76,smoothstep(.0,.16,al)),1.,smoothstep(1.,mix(.72,.93,smoothstep(.0,.16,al)),k))*(1.-.16*k*k)*mix(vec3(.93,.95,.98),vec3(1.,.95,.86),smoothstep(.05,.5,al))*(1.-.85*lj)*mix(1.,.12,smoothstep(-.4,.1,trN.z)*(1.-.85*ab))*mix(vec3(1.),vec3(.54,.52,.49),ab);c=mix(c,vec3(.52,.23,.21)*(1.-.8*lj),en);n=normalize(n+M*vec3(u*.6*(1.-lj),0.,0.));ru=.35;trE=.12*(1.-lj);} // dos incisivos con la unión al medio (i1, i2: dónde termina cada uno, más angostos abajo); cada diente es redondo de lado a lado, con encía en su raíz y uniones que se abren hacia el filo; los de abajo, más apagados: les daba toda la luz y salían más blancos que los de arriba
+ else if(w<7.5){float x=caP.x;c=vec3(.62,.27,.25)*smoothstep(.02,.075,caP.z)*(1.-.72*smoothstep(.005,.0185,abs(x)))*(1.-.22*exp(-x*x/1.2e-5))*(.88+.24*caN(caP.xz*1800.))*mix(.22,1.,smoothstep(caB.y-.0085,caB.y-.0025,caP.y));n=normalize(n+M*vec3(x*38.-.15*sign(x)*exp(-x*x/1.2e-5),0.,0.));ru=.55;trE=.05;} // redonda, con surco al medio y húmeda: lisa parecía una tabla
  else cabOjo(c,ru,n,M,ve);
  return true;}
 `.replace("_RF_",CONFIG.caras.piel.foto.toFixed(4)).replace("_AT_",CONFIG.ojos.mira.ati.toFixed(3)).replace("_IR_",CONFIG.caras.iris.toFixed(3));
