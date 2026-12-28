@@ -5,7 +5,7 @@
 # Uso:  REPO=/ruta/metrorun python3 atleta_v2.py <carpeta de salida> [niveles "1234"] [color]     (CV_TEXTURA=512 para probar rápido)
 import os, sys
 REPO = os.environ.get("REPO", "/work/repo"); sys.path.insert(0, os.path.join(REPO, "tools", "blender", "trajes")); sys.path.insert(0, os.path.join(REPO, "tools", "blender")); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import niveles
+import niveles, sisa
 from formas import *
 import realce as R
 from personaje_lib import parche
@@ -338,7 +338,7 @@ GRUPO = {1: "1", 2: "2", 3: "3", 4: "4"}
 
 
 def hace(n, SAL):
-    v = "atleta"; bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(REPO, "modelos", "p_%s.glb" % v)); empieza(v, n, G); niveles.mas(v); atleta(n)
+    v = "atleta"; bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(REPO, "modelos", "p_%s.glb" % v)); empieza(v, n, G); niveles.mas(v); atleta(n); sisa.pon(v, n)
     L.TEXTURA = 0 if os.environ.get("CV_SIN_HORNEAR") else int(os.environ.get("CV_TEXTURA", "2048")); L.LADOS = {"color": L.TEXTURA, "relieve": L.TEXTURA, "material": L.TEXTURA // 2}; L.SEM, L.LADO = (3.0, 1.0, 7.0), 0.0
     ex = {"cuerpo": e.M, "cuelgan": e.cuelgan, "nivel": n, "color": "c_%s_%s" % (v, GRUPO[n]), "sinHueso": ["arcoE"]}   # el arco viejo de la espalda: esa arma ya no existe
     L.terminar(os.path.join(SAL, "t_%s_%d.glb" % (v, n)), extras=ex, mugre=0.3 if n < 4 else 0.12); print("## atleta %d · %d triángulos · %d huesos · cuelgan %s" % (n, sum(len(p.bm.faces) for p in L.PARTES), len(L.ORDEN), [c["h"][0] for c in e.cuelgan]))
