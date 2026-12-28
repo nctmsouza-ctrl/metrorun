@@ -36,7 +36,7 @@ const recMano=(K,RV)=>MANOS.pide(K,-1,RV.pal>0.05?RV.pal>0.7?"bala":"abierta":RV
    b, qb: con la palma por debajo, para el golpe que lo asegura · forma: la caja donde se cierran los dedos (tocaDedos). REC_DEDOS: hacia dónde van los dedos y hacia dónde mira la palma */
 const REC_DEDOS={otra:[[0.35,-0.25,-1],[1,0.1,0.35]],pistol:[[0.45,-0.1,-1],[1,0.25,0.45]]},_recTomas={};
 /* balas y cartuchos: van entre las yemas del pulgar y el índice, y son las yemas las que llegan a la boca de carga. boca: dónde entra · d, n: como REC_DEDOS */
-const REC_BOCA={bombeo:{boca:[0,-0.012,-0.1],d:[0.35,0.3,-1],n:[-0.35,-1,0]},revolver:{boca:[-0.052,0.05,0.012],d:[0.25,-0.1,-1],n:[-1,0.35,0]},cerrojo:{boca:[0,0.07,-0.02],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[-0.022,0.09,-0.012],d:[0.8,-0.2,-0.6],n:[-1,-0.2,0]}},
+const REC_BOCA={bombeo:{boca:[0,0.007,-0.1],d:[0.35,0.3,-1],n:[-0.35,-1,0]},revolver:{boca:[-0.052,0.05,0.012],d:[0.25,-0.1,-1],n:[-1,0.35,0]},cerrojo:{boca:[0,0.07,-0.02],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[-0.022,0.09,-0.012],d:[0.8,-0.2,-0.6],n:[-1,-0.2,0]}},
   ballesta:{boca:[0,0.054,-0.1],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[0,0.054,-0.1],d:[0.7,0.35,-0.6],n:[-0.6,1,0]}}}; // la cuerda, y después el virote en su canal (RV.z los recorre). // fp: en primera persona, para que el brazo entre por abajo
 // punto entre las yemas con la postura P.bala, en la muñeca izquierda
 function _recYemas(K){
@@ -101,7 +101,7 @@ function recEstado(RV,dt,id,a,r,voc,desde,K){
     const em=REC_EMPUJA[id]||0,h=em?0.05:0; // el cartucho se arrima a la boca y el pulgar lo empuja hacia adelante
     RV.baja=uno?1-_tram(t,M-0.17-h/2,0.17-h/2)+_tram(t,M+0.03+h,D-M-0.03-h):_tram(t,S,0.2)*(1-_tram(t,M-0.2,0.2));
     RV.trae=t<M+h&&t>(uno?0.02:(S+M)/2); // sube con la munición nueva en la mano
-    if(em)RV.z=em*(0.5-1.5*_tram(t,M-h,h*2));if(id==="cerrojo"){RV.entra=_tram(t,M-h,h*2);const u=(t-M+0.01)/0.15;RV.palma=u>0&&u<1?0.24*Math.sin(Math.PI*u):0;}else RV.entra=0; // la del cerrojo cae de los dedos a la recámara y la mano baja a empujarla
+    if(em)RV.z=em*(0.5-1.5*_tram(t,M-h,h*2));if(id==="bombeo")RV.entra=_tram(t,M-h*0.6,h*1.6);else RV.entra=0;if(id==="cerrojo"){RV.entra=_tram(t,M-h,h*2);const u=(t-M+0.01)/0.15;RV.palma=u>0&&u<1?0.24*Math.sin(Math.PI*u):0;} // la del cerrojo cae de los dedos a la recámara y la mano baja a empujarla
     if(id==="ballesta"){RV.cuerda=_tram(t,0.2,0.95);RV.virote=t>=M;RV.z=t<S+0.1?lerp(-0.145,0.025,RV.cuerda)*(1-_tram(t,S-0.1,0.2)):0;RV.z-=VIR_TOMA*_tram(t,S,0.2);} // tira de la cuerda, y vuelve con el virote tomado por el medio
     if(P[2]&&!r.conBala&&t>=C)RV.cierra=_vaiven(t-C,clamp(D-C-0.06,0.17,0.28)); // más lento se alcanza a leer
   }else{RV.cuerda=0;RV.virote=false;RV.palma=0;}
@@ -205,7 +205,8 @@ function recPiezas(g,RV,rec){
 // la bala entre las yemas, donde de verdad quedaron
 function recBala(K,g,R){
   const t=g&&g.userData.cart;if(!t||!t.visible||!R.toma?.bala||!K||!K.yemas&&!_recYemas(K))return;
-  g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);g.worldToLocal(K.armL.wr.localToWorld(t.position.copy(K.yemas)));if(R.id==="ballesta")t.position.z+=VIR_TOMA+0.025;if(R.entra){const u=R.entra,a=Math.min(1,u*2),b=Math.max(0,u*2-1),o=t.position;o.set(lerp(o.x,0.007,a),lerp(lerp(o.y,Math.max(o.y,0.079),a),0.056,b),lerp(o.z,-0.036,u));} // la ventana está arriba y a la derecha: pasa por encima del tubo y cae adentro
+  g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);g.worldToLocal(K.armL.wr.localToWorld(t.position.copy(K.yemas)));if(R.id==="ballesta")t.position.z+=VIR_TOMA+0.025;if(R.entra&&R.id==="bombeo"){const u=R.entra,o=t.position;o.set(o.x*(1-u),lerp(o.y,0.033,_suave(u*1.5)),lerp(o.z,-0.165,u));} // por la panza hasta el eje del tubo: se quedaba 2 cm abajo y desaparecía en el aire
+  else if(R.entra){const u=R.entra,a=Math.min(1,u*2),b=Math.max(0,u*2-1),o=t.position;o.set(lerp(o.x,0.007,a),lerp(lerp(o.y,Math.max(o.y,0.079),a),0.056,b),lerp(o.z,-0.036,u));} // la ventana está arriba y a la derecha: pasa por encima del tubo y cae adentro
 }
 const _pegA=new THREE.Vector3(),_pegB=new THREE.Vector3();
 function recPega(K){
