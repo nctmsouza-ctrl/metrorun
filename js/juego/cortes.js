@@ -104,7 +104,7 @@ function alaRuedo(X,T,mas,n0,fin,O,z,es){
 /* la vuelta de un gorro de lana que venía sin borde (CONFIG.caras.gorroFino.vuelta): una franja acanalada que rodea la boca del gorro, con grosor abajo y arriba.
    Mide el gorro dirección por dirección desde O: su canto de abajo y cuánto sale en esa altura */
 function gorroVuelta(X,T,mas,n0,fin,O,z,es,U,[alto,sale,sube]){
-  const NG=180,NB=NG/2,o=O.toArray(),NF=4,B=Array.from({length:NB},()=>[9,...Array(NF).fill(0)]),L=[];let ve=null,me=9;
+  const NG=336,NB=90,o=O.toArray(),NF=4,B=Array.from({length:NB},()=>[9,...Array(NF).fill(0)]),L=[];let ve=null,me=9;
   const dir=p=>Math.floor((Math.atan2(p[0]-o[0],p[2]-o[2])/6.2832+1)*NB)%NB,rad=p=>Math.hypot(p[0]-o[0],p[2]-o[2]);
   for(const t of T){if(es.get(t[4]??t[0])!==2)continue;const q=[0,1,2].map(k=>X[fin(t[k])]);for(let i=0;i<=4;i++)for(let j=0;i+j<=4;j++){const p=[0,1,2].map(k=>(q[0][k]*(4-i-j)+q[1][k]*i+q[2][k]*j)/4);L.push(p);const d=dir(p);B[d][0]=Math.min(B[d][0],p[1]);}
     const h=Math.abs(q[0][1]-o[1]-0.06)+Math.abs(q[0][0]-o[0]);if(q[0][2]<o[2]&&t[0]<n0&&h<me){me=h;ve=t[0];}}
@@ -115,8 +115,8 @@ function gorroVuelta(X,T,mas,n0,fin,O,z,es,U,[alto,sale,sube]){
   // el canto venía ondulado y con dos bultos en las sienes: la vuelta va pareja
   let H=B;for(let v=0;v<14;v++)H=H.map((b,d)=>b.map((x,k)=>(H[(d+NB-1)%NB][k]+2*x+H[(d+1)%NB][k])/4));
   const en=a=>{const f=a/6.2832*NB-0.5,k=Math.floor(f),u=H[(k+NB)%NB],w=H[(k+1)%NB];return u.map((x,i)=>lerp(x,w[i],f-k));};
-  const perf=[[-0.004,0.10,0],[0,-0.03,0.4],[0.75,-0.035,0.8],[1,0.04,1],[1.05,0.5,1],[1,0.95,1],[0.6,1.04,0.7],[-4.5,1.03,0]]; // cuánto sale, a qué altura y cuánto se marca la canaleta
-  const V=Array.from({length:NG},(_,d)=>{const a=(d+0.5)/NG*6.2832,E=en(a),y=E[0]+sube;return perf.map(([s,h,c],k)=>{const f=clamp(h,0,1)*(NF-1),i=Math.min(NF-2,Math.floor(f)),e=lerp(E[1+i],E[2+i],f-i)+s*sale+(d%2?0.0007:-0.0007)*c;X.push([o[0]+Math.sin(a)*e,y+h*alto,o[2]+Math.cos(a)*e]);mas.push({a:ve,b:ve,c:3,q:X.length-1,uv:[U.getX(ve)+(d%8)*1e-4,U.getY(ve)+k*2e-4]});return n0+mas.length-1;});});
+  const perf=[[-0.004,0.10,0],[0,-0.03,0.4],[0.75,-0.035,0.8],[1,0.04,1],[1.05,0.5,1],[1,0.95,1],[0.6,1.04,0.7],[-4.5,1.03,0]]; // cuánto sale, a qué altura y cuánto se marca la canaleta: cuatro puntos por canaleta, con dos la luz de frente no veía la pendiente
+  const V=Array.from({length:NG},(_,d)=>{const a=(d+0.5)/NG*6.2832,E=en(a),y=E[0]+sube;return perf.map(([s,h,c],k)=>{const f=clamp(h,0,1)*(NF-1),i=Math.min(NF-2,Math.floor(f)),e=lerp(E[1+i],E[2+i],f-i)+s*sale+[0,0.0011,0,-0.0014][d%4]*c;X.push([o[0]+Math.sin(a)*e,y+h*alto,o[2]+Math.cos(a)*e]);mas.push({a:ve,b:ve,c:3,q:X.length-1,uv:[U.getX(ve)+(d%16)*5e-5,U.getY(ve)+k*2e-4]});return n0+mas.length-1;});});
   for(let d=0;d<NG;d++)for(let k=1;k<perf.length;k++){const a=V[d],b=V[(d+1)%NG];T.push([a[k-1],b[k-1],b[k],z,ve],[a[k-1],b[k],a[k],z,ve]);}
 }
 /* cascos de bombero: la tela de la nuca y el elástico de las antiparras eran más anchos que el ala a los lados y salían a través de ella. Lo que está a la altura del casco se mete por dentro */
