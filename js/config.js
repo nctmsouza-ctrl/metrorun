@@ -116,7 +116,7 @@ const CONFIG = {
     // pose, por momento: pierna que va adelante y la que empuja (muslo, rodilla, tobillo, abierta hacia donde salta) · ladeo hacia allá · tronco (+ atrás)
     lado: { desde: 0.5, gira: 0.7, diagonal: 0.6, pose: [[0, 0.5, 1, -0.2, 0.15, -0.05, 0.1, -0.8, -0.35, 0.3, -0.2], [0.16, 1.2, 1.7, -0.4, 0.4, -0.1, 0.12, -0.85, -0.42, 0.36, -0.1], [0.4, 1.25, 1.75, -0.4, 0.3, 0.7, 1.7, -0.5, -0.05, 0.14, -0.5], [0.64, 0.95, 0.95, -0.1, 0.5, 1, 1.9, -0.4, 0.05, -0.02, -0.55], [0.9, 0.5, 0.25, 0.15, 0.6, 0.55, 1.4, -0.3, -0.05, -0.16, -0.2], [1.15, 0.4, 0.4, 0.15, 0.4, 0.3, 1.1, -0.2, -0.05, -0.08, -0.15]] },
     // [momento de 0 a 1, valor]. va: rad que se abre hacia donde salta la pierna que recibe · empuja: la otra (el ladeo de la cadera ya la abre) · Alza: rodilla que sube al empujar · Rod: rodillas · ladea: tronco hacia donde va, y al recibir se echa atrás · alto: m de los pies al suelo
-    salta: { agacha: 0.45, tronco: 0.2,
+    salta: { agacha: 0.45, tronco: 0.2, sale: 0.62, resbala: [0.17, 0.22], // sale: s después de caer en que, si no camina, se detiene resbalando · resbala: m que sigue agachado, y rad que se echa contra el envión
       va: [[0, 0.15], [0.4, 0.55], [0.72, 0.72], [1, 0.45]], vaAlza: [[0, 0.3], [0.28, 0.5], [0.7, 0], [1, 0]], vaRod: [[0, 1.2], [0.25, 1.35], [0.7, 0.3], [0.88, 1.2], [1, 1.25]],
       empuja: [[0, 0.05], [0.28, -0.08], [0.6, -0.35], [1, 0]], empujaRod: [[0, 1], [0.28, 0.12], [0.6, 1.3], [1, 1.5]],
       ladea: [[0, 0.3], [0.25, 0.68], [0.62, 0.34], [0.85, -0.24], [1, -0.05]], alto: [[0, 0], [0.28, 0], [0.5, 0.04], [0.74, 0], [1, 0]] }
@@ -1538,6 +1538,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     gente: { radio: 4.5, llega: 0.05, dura: 1.1, fuerza: 1 }, // los que La Hora Punta lleva pegados y el golpe que ella recibe: m hasta donde se siente, s de demora por metro, s que dura y cuánto se encogen
     lento: { balon: 8, horapunta: 7 }, // qué tan rápido sigue el cuerpo al golpe en los muy pesados (menos es más lento; los que no están, al tiro)
     cara: { boca: 0.72, tope: 0.8, dedos: 0.6, abre: 0.16, cierra: 0.5, tirita: 75, enAtaque: 0.35 }, // la cara de las chicas al recibir: rad que se abre la boca y lo más que llega (con más se le rompe la mejilla) · rad que se le estiran los dedos · s abierta y s en cerrarse · rapidez con que tirita · parte que queda si ataca
+    alzaFierro: 1.2, // m: más arriba de la mano que esto, un fierro no hiere a una criatura grande
     alcanzaFierro: 5, // m: más lejos que esto un fierro no hiere a un jefe
     // el muerto. pliega y estira: cuánto se cierra y se abre una rodilla o un codo (parte del largo del brazo o la pierna) · cadera: cuánto sube la rodilla hacia el pecho · tuerce: entre hombros y cadera · cruza y junta: que una pierna no atraviese a la otra
     // sombra de contacto de las vivas · tronco: qué tan oscura bajo el cuerpo · ancho: cuánto del ancho de la criatura toma · pie: m de la mancha de cada pie o mano · mano: m del suelo a la muñeca de un brazo libre que se apoya · punta: cuánto hacia adelante del tobillo, en partes de su altura · alto: m que se levanta el pie para que la mancha se pierda
@@ -1558,7 +1559,12 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     duro: 0.8, // m: si detrás de una baranda o una manguera hay carne así de cerca, el golpe entra en la carne; si no, chispas y nada de sangre
     sale: { horapunta: 0.4 }, // m hacia quien pega desde donde salta la sangre: con menos, sus raíces la tapaban
     raices: { dura: 1.2, entra: 0.06, vuelve: 2.6, radio: 4, gira: 0.24, tirita: 0.1, recoge: 0.1, empuja: 0.38, tiembla: 0.1 }, // La Hora Punta: s, m a la redonda, rad que se recogen y tiritan, cuánto se achican, y m que la falda se corre y tiembla
-    catre: { dura: 1.6, entra: 0.07, vuelve: 3, tarde: 0.09, otros: 0.45, todos: 0.85, arquea: 0.34, cabeza: 0.6, tirita: 0.09, cuelga: 11 }, // los tres de La Camilla: s, y rad que se arquean, se les va la cabeza y tiritan · todos: si el golpe dio en el colchón, lo acusan los tres · cuelga: qué tan rápido se menean las bolsas
+    catre: { dura: 1.6, entra: 0.16, rapido: 13, vuelve: 3, tarde: 0.09, otros: 0.45, todos: 0.85, arquea: 0.34, cabeza: 0.6, tirita: 0.09, cuelga: 11 }, // los tres de La Camilla: s, y rad que se arquean, se les va la cabeza y tiritan · rapido: con cuánta brusquedad se arquean · todos: si el golpe dio en el colchón, lo acusan los tres · cuelga: qué tan rápido se menean las bolsas
+    // las dos moles con una bala (golpes-motor.js). fuerza: menos y más que empuja un tiro · calibre: cuánto se separan las armas (1 parejo) · fierro: cuánto empuja un fierro al lado de una bala · w, z: qué tan rápido y qué tan amortiguado · tope · sube: hueso, rad que se echa atrás y rad que se tuerce · lag: qué tan rápido sube el golpe · tiembla: rad de las puertas y el halo · recula, baja: m
+    mole: {
+      horapunta: { fuerza: [0.6, 2], calibre: 1.7, fierro: 0.42, enAtaque: 0.25, w: 9, z: 0.42, tope: 2.6, dura: 2.6, lag: 16, tiembla: 0.16, brazo: 0.16, sube: [["tr1", 0.06, 0.05], ["tr2", 0.09, 0.09], ["tr3", 0.08, 0.09], ["cr1", 0.07, 0.06], ["cr2", 0.2, 0.17]] },
+      camilla: { fuerza: [0.9, 2], calibre: 1, fierro: 1.1, enAtaque: 0.3, w: 11, z: 0.5, tope: 1.5, dura: 2, recula: 0.5, baja: 0.1, pit: 0.12, rol: 0.13, giro: 0.2 }
+    },
     motor: { // las cinco de City Point (golpes-motor.js) · fierro: lo mínimo que empuja un fierro · dura y vuelve: s doblada y s que tarda en enderezarse · pose: grados, y en largo 40 = 1 m
       fierro: 1.1, tope: 1.8, enAtaque: 0.35, entra: 0.03, dura: 0.2, bala: 0.5, vuelve: 0.6, cabezaTarde: 0.05, pesa: { tabique: 0.85, cortina: 1.3 }, cabeza: { ovillo: 0.4, pliegue: 0.6, tabique: 0.6 }, hunde: { tabique: -0.6 }, cuelloBala: { pliegue: 0.35 }, // cabeza y hunde: qué parte de esa pose le toca a cada una · cuelloBala: con una bala, cuánto se les va el cuello hacia atrás (enteras, se les perdía la cara)
       pose: { pit: 13, rol: 9, lado: 5, lar: 5, agacha: 4, tuerce: 9, pecho: 6, cuello: 16, cabR: 12 },
@@ -1663,6 +1669,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     fondo:{boca:0.45,queda:0.55,cae:1.1,largo:6.5,cielo:0.25,merca:0.8}, // locales vistos desde la vereda (interior-fondo.js): boca, cuánta luz de más le entra al borde de la calle; merca, montones de mercadería botada por metro de frente; cuánta luz queda al fondo, qué tan pronto cae, en cuántos metros, y cuánto más oscuro es el cielo
     vidrioRoto: false, // grietas finas y rectas en las ventanas rotas (vidrio-roto.js). Apagado hasta pasar la cinemática en el PC con ?vidrio
     radier: false, // veredas de hormigón gastadas (veredas-radier.js). Apagado hasta pasar la cinemática en el PC con ?radier
+    calzadaQuebrada:{cada:26,lejos:4,color:0x4e5054}, // baches y grietas de la calzada (calzada-quebrada.js): metros de calle entre uno y otro, cuántas veces más ralos fuera del centro, y color de las costras
     veredasQuebradas:{cada:45,tono:1}, // hormigón corrido partido y levantado (veredas-quebradas.js): m² de vereda por quiebre, y claridad de los pedazos
     veredasRotas:{arboles:0.8,alto:0.07,cada:42,taza:1.12}, // pastelones levantados (veredas-rotas.js): parte de los árboles que los empujan con sus raíces, m que suben junto al tronco, m² de vereda por cada grupo que cedió, y medio lado de la taza del árbol, que queda despejada
     pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza

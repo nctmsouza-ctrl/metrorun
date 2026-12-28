@@ -99,7 +99,7 @@ function empaca(nombre, carpeta = dir, liviano = /^(p_|prop_|mano_)/.test(nombre
   const j = Buffer.from(JSON.stringify(J)), c = Buffer.alloc(8); c.writeUInt32LE(j.length, 0); c.writeUInt32LE(R.bytes.length, 4);
   const sale = Buffer.concat([c, j, R.bytes, ...img.map(i => i.bytes)]);
   comprueba(nombre, G, cvmAbre(new Uint8Array(sale)), M);
-  return { sale, malla: R.bytes.length, img: img.reduce((a, i) => a + i.bytes.length, 0), nt, lods: M.lods.map(l => l.T.length / 3) };
+  return { sale, orden: R.orden, malla: R.bytes.length, img: img.reduce((a, i) => a + i.bytes.length, 0), nt, lods: M.lods.map(l => l.T.length / 3) };
 }
 // ida y vuelta: cada triángulo original tiene que volver, con sus esquinas en el mismo lugar, textura, normal y huesos (dentro del redondeo)
 function comprueba(nombre, G, D, M) {
