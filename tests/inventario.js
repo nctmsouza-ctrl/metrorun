@@ -76,6 +76,14 @@ const r = JSON.parse(evaluar(`(() => {
   const x = alijoXP('joyas', 1); si('paga una vez', x > 60 && alijoPaga(A, x) === x); A.sacado += x; si('no paga de nuevo', alijoPaga(A, x) === 0);
   // cada jefe deja dos piezas propias, menos La Hora Punta: ella deja cosas que ya existen
   si('íconos y mejoras', Object.values(I.valor).length === 11 + 2 * (Object.keys(CAZ_.jefes).length - 1) && [...I.mochilas.map(m => m.cuesta), ...CONFIG.base.alijoCuesta].every(c => !c || Object.keys(c).every(id => B.items[id])));
+  // lo que elige la persona al pasar cosas de un lado a otro: la casilla donde cae, de qué montón sale, y lo que vuelve queda donde estaba
+  { const Q = crearCuadricula(6, 10, id => I.piezas[id]), en = id => Q.piezas.filter(p => p.id === id).map(p => [p.n, p.x, p.y].join()).join(' '), pon = o => Q.ajustar(new Map(Object.entries(o))), s = I.piezas.scrap[2]; Q.recuerda = true;
+    pon({ scrap: s }); Q.pide('scrap', 4, 5, 0); pon({ scrap: s + 3 }); si('cae en su casilla', en('scrap') === s + ',0,0 3,4,5');
+    Q.saca(Q.piezas[0]); pon({ scrap: 3 }); si('sale del montón elegido', en('scrap') === '3,4,5');
+    Q.pide('medkit', 4, 5, 0); pon({ scrap: 3, medkit: 1 }); si('la ocupada se corre', en('medkit') === '1,4,5' && en('scrap') === '3,0,0');
+    pon({ scrap: 3 }); pon({ scrap: 3, medkit: 1 }); si('vuelve a su lugar', en('medkit') === '1,4,5');
+    Q.pide('circuit', 9, 9, 0); pon({ scrap: 3, medkit: 1, circuit: 1 }); si('casilla que no existe', en('circuit') === '1,1,0');
+    Q.pide('scrap', 5, 5, 0); Q.olvida(); pon({ scrap: 4, medkit: 1, circuit: 1 }); si('olvida', en('scrap') === '4,0,0'); }
   return JSON.stringify({ mal: [...new Set(mal)] });
 })()`));
 console.log((r.mal.length ? '✗' : '✔') + ' inventario ' + JSON.stringify(r));

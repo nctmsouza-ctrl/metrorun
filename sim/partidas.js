@@ -56,7 +56,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,jefxOlvida,P,vocInfo,esSobreviviente,nombreLimpio,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,perrosVer,redGolpesValidos,redGestosValidos,redPasoTiros,tirosReloj,municionValida,municionAvisa,tiroVale,tiroZona,golpesLlegan,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,trajeNivel,trajeTono,trajeOtro,trajesLimpio,trajeCambia,trajeHay,nivelTraje,habLimpia,trajeCodigo,tonoVale,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,conPruebaEn,conPruebaPozo,conPruebaFiltro,conPruebaLinea,conPruebaSenal,conPruebaCaceria,conPruebaResc,conPruebaHora,conPruebaLuz,CAL_TIPOS,CON_PRUEBAS,CN_,introAbre,introLugar,INT_F,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro,xpTotal})`),
+      ...evaluar(`({CONFIG,jefxOlvida,P,vocInfo,esSobreviviente,nombreLimpio,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,solGuarda,perrosVer,redGolpesValidos,redGestosValidos,redPasoTiros,tirosReloj,municionValida,municionAvisa,tiroVale,tiroZona,golpesLlegan,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,trajeNivel,trajeTono,trajeOtro,trajesLimpio,trajeCambia,trajeHay,nivelTraje,habLimpia,trajeCodigo,tonoVale,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,conPruebaEn,conPruebaPozo,conPruebaFiltro,conPruebaLinea,conPruebaSenal,conPruebaCaceria,conPruebaResc,conPruebaHora,conPruebaLuz,CAL_TIPOS,CON_PRUEBAS,CN_,introAbre,introLugar,INT_F,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro,xpTotal})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
       arena: evaluar('dueloArena()'), // después de la huella: solo existe para los duelos
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
@@ -264,6 +264,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     if (sala.paso % Math.round(60 / M.CONFIG.red.envios) === 0) {
       const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B), j.ack]);
       const tiros = sala.jugadores.flatMap(j => (j.golpeados = 0, j.tiros.splice(0)).map(s => [j.id, ...s])), conZ = sala.paso % Math.round(60 / R.enviosEnemigos) === 0;
+      if (conZ) M.solGuarda(w.enemigos, sala.paso * FIX);
       const hacen = sala.jugadores.flatMap(j => j.hace.splice(0).map(a => [j.id, ...a]));
       const sucesos = w.mis.ev.splice(0);
       for (const s of sucesos) sala.hist.push([sala.paso, s]);

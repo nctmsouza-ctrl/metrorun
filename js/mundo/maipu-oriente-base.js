@@ -22,7 +22,7 @@ function acolGir(u0,y0,v0,u1,y1,v1){let t;if(u0>u1){t=u0;u0=u1;u1=t;}if(v0>v1){t
   for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const p=WP(u0+du*(i+0.5)/nu,0,v0+dv*(j+0.5)/nv);b=acolW(p[0]-hx,FY+y0,p[2]-hz,p[0]+hx,FY+y1,p[2]+hz);}
   return b;}
 /* ---- piezas: (a0,b0)-(a1,b1) en planta, y0..y1 en altura ---- */
-function orB(k,a0,b0,a1,b1,y0,y1,col,skip){if(a1-a0<1e-3||b1-b0<1e-3||y1-y0<1e-3)return;alb(k,a0,y0,b0,a1,y1,b1,col,skip);}
+function orB(k,a0,b0,a1,b1,y0,y1,col,skip){if(a1-a0<1e-3||b1-b0<1e-3||y1-y0<1e-3||k==="caj"&&utCaja(a0,b0,a1,b1,y0,y1,col))return;alb(k,a0,y0,b0,a1,y1,b1,col,skip);}
 function orCol(a0,b0,a1,b1,y0,y1){if(a1-a0>1e-3&&b1-b0>1e-3)acol(a0,y0,b0,a1,y1,b1);}
 function orBC(k,a0,b0,a1,b1,y0,y1,col,skip){orB(k,a0,b0,a1,b1,y0,y1,col,skip);gasPoste(k,a0,b0,a1,b1,y0,y1,col);orCol(a0,b0,a1,b1,y0,y1);}
 // cara vertical que mira a "s" ("n","s","e","w"), en el plano c, de t0 a t1

@@ -9,7 +9,7 @@ const RAG_R=[0.1,0.115,0.09,0.09,0.05,0.05,0.045,0.045,0.11,0.11,0.065,0.065,0.0
 // uniones [a,b,fuerza]: los huesos son rígidos; las del tronco ceden un poco, para que la espalda se doble
 const RAG_U=[[0,2,1],[0,3,1],[2,3,1],[8,9,1],[2,4,1],[4,6,1],[3,5,1],[5,7,1],[8,10,1],[10,12,1],[9,11,1],[11,13,1],[0,1,1],[1,2,0.3],[1,3,0.3],[14,8,1],[14,9,1],[14,0,0.9],[14,2,0.8],[14,3,0.8],[0,8,0.25],[0,9,0.25],[2,8,0.25],[3,9,0.25],[2,9,0.15],[3,8,0.15]];
 // distancias mínimas, para que nada se doble al revés ni se meta en el cuerpo
-const RAG_M=[[2,6,0.2],[3,7,0.2],[8,12,0.3],[9,13,0.3],[10,11,0.14],[12,13,0.12],[4,14,0.2],[5,14,0.2],[6,14,0.17],[7,14,0.17],[1,14,0.4],[10,0,0.36],[11,0,0.36],[6,7,0.1]];
+const RAG_M=[[2,6,0.2],[3,7,0.2],[8,12,0.3],[9,13,0.3],[10,11,0.14],[12,13,0.12],[4,14,0.2],[5,14,0.2],[6,14,0.17],[7,14,0.17],[1,14,0.4],[10,0,0.36],[11,0,0.36],[12,0,0.5],[13,0,0.5],[6,7,0.1]];
 const _rv=Array.from({length:8},()=>new THREE.Vector3()),_rm=new THREE.Matrix4(),_rq=Array.from({length:8},()=>new THREE.Quaternion()),_rp=new THREE.Quaternion();
 const RAG_NADA=new THREE.Quaternion();
 const ragGrupos=K=>K.ragG||(K.ragG=[K.hips,K.spine,K.chest,K.neck,K.head,K.armL.sh,K.armL.el,K.armL.wr,K.armR.sh,K.armR.el,K.armR.wr,K.legL.th,K.legL.kn,K.legL.an,K.legL.to,K.legR.th,K.legR.kn,K.legR.an,K.legR.to]);
@@ -40,11 +40,12 @@ function ragChoca(R,i,B,base){
 function ragUne(p,i,j,L,f){const a=i*3,b=j*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],d=Math.hypot(x,y,z)||1e-6,k=(d-L)/d*0.5*f;p[a]+=x*k;p[a+1]+=y*k;p[a+2]+=z*k;p[b]-=x*k;p[b+1]-=y*k;p[b+2]-=z*k;}
 function ragPaso(R,h,B,base){
   R.abre=RAG_.estira*suave(clamp((R.t-0.22)/0.45,0,1)); // ya en el suelo las piernas se estiran: no queda sentado sobre sus talones
+  R.tiende=RAG_.tiende*suave(clamp((R.t-0.2)/RAG_.tiendeDura,0,1)); // y las rodillas se alejan del pecho: no queda plegado en dos, con los pies junto a la cara
   const p=R.p,q=R.q,fr=1-RAG_.aire*h,g=RAG_.gravedad*h*h;
   for(let k=0;k<45;k++){const v=(p[k]-q[k])*fr,n=p[k]+clamp(v,-0.12,k%3===1?0.03:0.12)-(k%3===1?g:0);q[k]=p[k];p[k]=n;}
   for(let it=0;it<8;it++){
     for(let u=0;u<RAG_U.length;u++)ragUne(p,RAG_U[u][0],RAG_U[u][1],R.L[u],RAG_U[u][2]);
-    for(const [i,j,n] of RAG_M){const m=j===i+4&&i>7?n+R.abre:n,d=Math.hypot(p[j*3]-p[i*3],p[j*3+1]-p[i*3+1],p[j*3+2]-p[i*3+2]);if(d<m)ragUne(p,i,j,m,0.7);}
+    for(const [i,j,n] of RAG_M){const m=j===i+4&&i>7?n+R.abre:j===0?n+R.tiende:n,d=Math.hypot(p[j*3]-p[i*3],p[j*3+1]-p[i*3+1],p[j*3+2]-p[i*3+2]);if(d<m)ragUne(p,i,j,m,0.7);}
     // rodillas solo hacia adelante y codos solo hacia atrás: adelante = derecha × arriba del tronco, con signo cambiado
     const rx=p[9]-p[6]+p[27]-p[24],ry=p[10]-p[7]+p[28]-p[25],rz=p[11]-p[8]+p[29]-p[26],ux=p[0]-p[42],uy=p[1]-p[43],uz=p[2]-p[44];
     let fx=uy*rz-uz*ry,fy=uz*rx-ux*rz,fz=ux*ry-uy*rx;const l=Math.hypot(fx,fy,fz)||1;fx/=l;fy/=l;fz/=l;

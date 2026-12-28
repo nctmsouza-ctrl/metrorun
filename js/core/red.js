@@ -131,7 +131,7 @@ function redCuadro(dt,inp){
     if(PUERTA.entra)b|=B.tapado;
     if(AR.rec)b|=B.recarga;
     if(ZR.mira>0){b|=B.apunta;ZR.mira-=FIX;}
-    const c=[++red.seq,ix,iz,b,Math.round(cam.yaw*1e4)/1e4,red.usar];
+    const c=[++red.seq,ix,iz,b,Math.round(cam.yaw*1e4)/1e4,red.usar,Math.round(redMomento()*1e3)/1e3];
     pendSalto=pendDesliza=false;
     const destino=red.usar>=PM_USO&&red.usar<PU_BASE?pmDestino(st,red.usar-PM_USO):red.usar&&red.usar<TREPA_SUBE?redDestino(red.usar):null;
     red.usar=0;red.reinicio=false;

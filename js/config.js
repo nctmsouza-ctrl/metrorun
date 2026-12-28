@@ -132,6 +132,7 @@ const CONFIG = {
     fierro: { p: [0.05, -0.04], giro: 1.05,    // el fierro, en la cadera izquierda; se mece y la pierna lo empuja (personajes-fierro.js)
       radio: [0.1, 0.1, 0.11, 0.11], abre: 0.5, sale: 40, vuelve: 7, // m que ocupan rodilla, canilla, tobillo y pie · rad que se abre como mucho · qué tan rápido lo empuja la pierna y qué tan rápido vuelve
       piso: 0.04, // m que deja entre la punta y el suelo
+      pesa: 0.45, aparta: 0.25, // caído el cuerpo: s en que la punta baja hasta el suelo y cuánto se abre hacia afuera (0 = pegado a la pierna)
       mece: [1.2, 8, 0.3] }, // cuánto acusa cada paso · rad/s del vaivén · rad de tope
     bolso: { p: { x: 0.2, y: 0.02, z: 0.05 }, q: { x: 0.7, y: 0, z: 0, w: 0.71 } }, // lo demás (lanzables) sale del costado derecho
     // s: llevarla a su lugar, pasar a la otra y traerla · cuerpo, con la mano en cada lugar: baja (m) y pecho adelante, giro, ladeo, cabeza abajo y a los lados (rad); peso a la derecha (m) y giro de la cadera (rad) · tiron: al soltar y al recibir el arma [baja, dobla, baja, dobla] · espera: hombro y codo de la izquierda mientras espera el arma (rad) · rodea: por dónde pasa el arma camino a cada lugar (m, desde el pecho) · apunta: hacia dónde mira el cañón a medio camino · codo: lo más rápido que gira (rad/s)
@@ -198,7 +199,7 @@ const CONFIG = {
     mira: [0.9, 3.6],      // cuánto deja la vista en un punto antes de mirar a otro
     gira: 0.65,            // rad: hasta dónde mira a cada lado
     cabeza: 7,             // qué tan rápido gira la cabeza
-    atiende: 0.75,         // parte del tiempo que la gente mira al jugador si lo tiene cerca
+    atiende: 0.42,         // parte del tiempo que la gente mira al jugador si lo tiene cerca
     cerca: 4,              // m: desde qué distancia lo mira
     gesto: [6, 15],        // cada cuánto hace un gesto (mirar atrás, soltar el cuello, suspirar…)
     dura: [1.6, 2.8],      // cuánto dura
@@ -353,6 +354,8 @@ const CONFIG = {
     bolsillo: [3, 2],         // casillas de la esquina de abajo a la derecha: lo que está entero ahí es lo único que se conserva al morir
     chalecoSobra: 6,          // chatarra que queda por cada chaleco de más en una mochila guardada cuando había dos tipos
     bandeja: 6,               // casillas de ancho de lo que se abre al lado (mueble, bulto o alijo)
+    corre: 6,                 // filas por segundo que se corre esa parte al arrastrar algo cerca de su borde
+    avisoMs: 2600,            // cuánto dura el aviso de por qué no se pudo, si nadie hace nada
     // lo que solo sirve en PM-01: vale = XP al guardarlo en el alijo. Cuáles pide cada mejora: "mochilas" aquí y "alijoCuesta" en base
     valor: {
       conservas: { nombre: "Caja de conservas", peso: 5, vale: 45 },
@@ -1372,6 +1375,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       pies: [[-0.13, -0.2, 0.05], [0.15, 0.17, -0.6]] // izquierdo y derecho: [al lado, atrás (- adelante), giro]
     },
     olvida: 0.5,     // s sin pegar para que la serie parta de nuevo
+    paso: { lejos: 1.5, hasta: 0.8, abre: 0.8, alto: 0.7 }, // entrar con el golpe: a cuántos m más allá del alcance todavía da el paso · a qué parte del alcance se detiene · qué tan al centro de la vista (1: justo) · m de diferencia de altura
     recibe: {
       golpazo: 0.4,    // parte de la vida que quita un golpe para sentirse al máximo: más abajo, un maletinazo se sentía igual que el martillo del Ariete
       tiembla: 0.8, cabeceo: 0.115, giro: 0.1, ladeo: 0.12, alto: 0.16, // en el máximo: sacudida, giros de la vista (rad) y m que sube o baja
@@ -1453,18 +1457,22 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     cabeza: 40,       // lo mismo, en la cabeza
     suerte: 0.85,     // probabilidad de que se suelte (0 = nunca se despedazan)
     brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
+    vuelve: { dura: 1.1, k: 34, c: 11.5, pisa: 0.3 }, // enderezarse después de un fierrazo: s que dura el efecto · fuerza y freno con que vuelve (menos fuerza: más lento) · s en que los pies se quedan plantados
+    pesaFierro: { tubo: 1.3, machete: 0.95, hacha: 1.2 }, // de eso, cuánto se lo lleva cada arma: el tubo no corta, empuja; el machete pasa de largo
     fierro: 1.7,      // cuánto más se dobla la criatura con un fierro que con una bala de la misma fuerza
     apoya: 0.1,       // parte del golpe que el tubo queda apoyado en el cuerpo antes de rebotar (0,1 son unos 3 cuadros)
     fuerte: 0.46, // rad que alcanza a doblarse un hueso con un tiro fuerte o un fierro
     chica: { cabeza: 0.36, cuerpo: 0.27, sigue: 0.12, gira: 0.8, tope: 0.4, topeCabeza: 0.3, enAtaque: 0.35, parte: 0.03, pierna: 0.13, brazo: 0.13, hunde: 0.1, ladea: 0.12 }, // bala que no la hace tropezar: rad que salta la cabeza o el cuerpo en el primer cuadro, y los huesos de más abajo · cuánto gira si entra por un hombro · lo más que se dobla el cuerpo y la cabeza · parte que queda si ataca · cuánto se le va el brazo o la pierna en el primer cuadro · rad que el tronco acusa por la pierna y por el brazo · m que se hunde y rad que se ladea sobre la pierna herida
-    frente: { fierro: 1.2, pesado: { balon: 0.45 }, gira: 0.26, ladea: 0.2, sigue: 5.5, cabeza: 2.4, cuerpo: 1.4, cede: 1, recto: 0.5, empuja: 0.8, muslo: 0.75, abre: 2.4, alza: 2.6, tope: 1.5, enAtaque: 0.25 }, // lo que se ve desde donde uno dispara: cuánto más con un fierro que con una bala, y qué parte de eso en los pesados · rad que el tronco gira y se ladea · con cuánto impulso sigue · latigazo de la cabeza · del cuerpo entero · m/s con que ceden las rodillas · parte del quiebre hacia atrás que le queda al del trío, y cuánto empuja al de al lado · parte que llega al tronco si le dan en el muslo · m/s con que se le abren y se le levantan los brazos · fuerza máxima · parte que queda si ataca
+    frente: { fierro: 1.2, pesado: { balon: 0.45 }, gira: 0.26, ladea: 0.2, sigue: 5.5, cabeza: 2.4, cuerpo: 1.4, cede: 1, recto: 0.5, empuja: 0.8, muslo: 0.75, brazo: 0.8, abre: 2.4, alza: 2.6, tope: 1.5, enAtaque: 0.25 }, // lo que se ve desde donde uno dispara: cuánto más con un fierro que con una bala, y qué parte de eso en los pesados · rad que el tronco gira y se ladea · con cuánto impulso sigue · latigazo de la cabeza · del cuerpo entero · m/s con que ceden las rodillas · parte del quiebre hacia atrás que le queda al del trío, y cuánto empuja al de al lado · parte que llega al tronco si le dan en el muslo, y con un fierro en un brazo o la canilla · m/s con que se le abren y se le levantan los brazos · fuerza máxima · parte que queda si ataca
     gente: { radio: 4.5, llega: 0.05, dura: 1.1, fuerza: 1 }, // los que La Hora Punta lleva pegados y el golpe que ella recibe: m hasta donde se siente, s de demora por metro, s que dura y cuánto se encogen
     lento: { balon: 8 }, // qué tan rápido sigue el cuerpo al golpe en los muy pesados (menos es más lento; los que no están, al tiro)
     cara: { boca: 0.72, tope: 0.8, dedos: 0.6, abre: 0.16, cierra: 0.5, tirita: 75, enAtaque: 0.35 }, // la cara de las chicas al recibir: rad que se abre la boca y lo más que llega (con más se le rompe la mejilla) · rad que se le estiran los dedos · s abierta y s en cerrarse · rapidez con que tirita · parte que queda si ataca
     alcanzaFierro: 5, // m: más lejos que esto un fierro no hiere a un jefe
     // el muerto. pliega y estira: cuánto se cierra y se abre una rodilla o un codo (parte del largo del brazo o la pierna) · cadera: cuánto sube la rodilla hacia el pecho · tuerce: entre hombros y cadera · cruza y junta: que una pierna no atraviese a la otra
+    // sombra de contacto de las vivas · tronco: qué tan oscura bajo el cuerpo · ancho: cuánto del ancho de la criatura toma · pie: m de la mancha de cada pie o mano · mano: m del suelo a la muñeca de un brazo libre que se apoya · punta: cuánto hacia adelante del tobillo, en partes de su altura · alto: m que se levanta el pie para que la mancha se pierda
+    sombra: { tronco: 0.42, ancho: 0.8, pie: 0.26, mano: 0.1, punta: 0.5, alto: 0.22 },
     // entra: s en que los topes toman fuerza · vuelca: m/s² con que cae una rodilla parada en punta · sombra: fuerza de cada mancha, ancho por grosor del hueso, m de borde y cuántas caben
-    muerto: { pliega: 0.55, estira: 0.985, cadera: 0.78, tuerce: [0.85, 1.12], cruza: 0.8, junta: 0.14, entra: 0.5, vuelca: 2.5, sombra: { fuerza: 0.42, ancho: 1.5, borde: 0.1, max: 420 } },
+    muerto: { pliega: 0.55, estira: 0.985, cadera: 0.78, tuerce: [0.85, 1.12], cruza: 0.8, junta: 0.14, entra: 0.5, vuelca: 2.5, sombra: { fuerza: 0.42, ancho: 1.5, borde: 0.1, max: 600 } },
     // qué hoyo deja cada arma (1: el que toca por su daño). abre: m alrededor en que se reparten los perdigones · perdigon: m de cada uno, y cuántos se dibujan como mucho
     herida: { clavadora: 0.42, ballesta: 0.5, subfusil: 0.66, carabina: 0.5, pistol: 0.75, fusil: 0.85, revolver: 1, cerrojo: 1.1, bombeo: 0.62, perdigones: { abre: [0.06, 0.24], perdigon: [0.03, 0.05], max: 5 } },
     // lo que queda clavado en el cuerpo. sale: m que asoman · chueco: cuánto se tuerce al entrar · grosor y largo: agrandado, para que se vea a diez metros · quiebra: largo del virote que no se recupera · tirita: rad · sujeta: s antes de soltarse de una viva
@@ -1508,6 +1516,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     volver: 0.55,     // s en pasar a arrastrarse o pararse
     vuelta: 1.4,      // s en darse vuelta en el suelo si quedó de espaldas o mirando al otro lado
     estira: 0.27,     // m más que se separa el tobillo de la cadera, ya caído
+    tiende: 0.42, tiendeDura: 0.7, // m más que se separa la rodilla del cuello, y s que tarda: el cuerpo se abre en vez de quedar plegado
     arma: 0.42, armaCae: 0.2, armaLado: 0.28 // s en que el arma pasa de la mano a colgar de la correa · m que baja y se aparta del cuerpo en el camino
   },
 
@@ -1562,11 +1571,12 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     calle: { basura: 13, charco: 24, ve: 110, celda: 60 }, // cada cuántos m de calle hay un montón de basura y un charco · m hasta donde se dibuja la basura · m del cuadro en que se junta (calle-detalle.js)
     arboles: { detalle: [26, 85], trasluz: 0.9 }, // m hasta donde un árbol va con todo el detalle y con la mitad · cuánta luz deja pasar la hoja a contraluz (arboles.js, follaje.js)
     pasto: { cada: 0.2, lejos: 30, cuadro: 12, claro: 1.15 }, // m² por mata (0: sin pasto con altura) · m hasta donde se ve · m del cuadro en que se planta · claridad (pasto.js)
-    fondo:{queda:0.55,cae:1.1,largo:6.5,cielo:0.25,merca:0.8}, // locales vistos desde la vereda (interior-fondo.js): merca, montones de mercadería botada por metro de frente; cuánta luz queda al fondo, qué tan pronto cae, en cuántos metros, y cuánto más oscuro es el cielo
+    fondo:{boca:0.45,queda:0.55,cae:1.1,largo:6.5,cielo:0.25,merca:0.8}, // locales vistos desde la vereda (interior-fondo.js): boca, cuánta luz de más le entra al borde de la calle; merca, montones de mercadería botada por metro de frente; cuánta luz queda al fondo, qué tan pronto cae, en cuántos metros, y cuánto más oscuro es el cielo
     veredasRotas:{arboles:0.8,alto:0.07,cada:42,taza:1.12}, // pastelones levantados (veredas-rotas.js): parte de los árboles que los empujan con sus raíces, m que suben junto al tronco, m² de vereda por cada grupo que cedió, y medio lado de la taza del árbol, que queda despejada
     pieMuros:{paso:0.22,vacio:0.2,ancho:0.85,alto:0.12,hojas:0.75,maleza:0.4}, // tierra junta contra los muros (pie-muros.js): m entre puntos, cuánto muro queda limpio (0 a 1), m que se mete en la vereda, m de alto, y cuántas hojas y maleza
     remates:{falta:0.06}, // tapas de muro y zócalos: parte de las piezas que se perdió
     fachadas:{ ve: [75, 190] }, // m a los que se dejan de ver las cosas de los muros y las de los techos (fachadas.js)
+    utileria: { ve: 46 }, // m a los que se ven los objetos escaneados de los locales (utileria.js); sin esta línea vuelven los de antes
     hojarasca: { cada: 2.6, minimo: 0.3, lejos: 14, llena: 12 }, // cada cuántos m de solera puede haber hojas · probabilidad sin árboles cerca · m del cuadro en que se buscan árboles · láminas de árbol que llenan la cuneta (hojarasca.js)
     pasillo: { cada: 3.2, faltan: 1.35, luz: 0.95, hall: 1.3 }, // m entre las cosas colgadas en los muros · más bajo: faltan más placas del cielo · fuerza de cada luz de emergencia, en pasillos y en el hall del mall (pasillo-acabado.js)
     cruce: { centro: [0.5, 5], fuegos: [[-1.1, 3.6], [3.4, -2.4]], luz: 1.15 }, // el puesto de control abandonado del cruce (cruce-control.js): dónde va · tambores con fuego · fuerza de su luz

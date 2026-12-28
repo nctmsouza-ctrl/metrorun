@@ -38,7 +38,7 @@ function stepDU(u,t0,budget){if(!u.gen){u.S=aStore();u.cols=[];u.lights=[];u.pue
   while(performance.now()-t0<budget){if(u.gen.next().done){done=true;break;}}
   AS=null;ACOL=null;ALIT=null;PUACUM=null;if(!done)return false;
   u.meshes=u.arma;u.arma=null;for(const m of u.meshes)scene.add(m);u.cer=null;duVer(u,duDist(u,st.x,st.z),duGrande());
-  u.S=null;
+  u.ut=u.S.ut;utEntra(u);u.S=null;
   u.gen=null;
   for(const c of u.cols)gridAdd(c);
   for(const L of u.lights)LS.push(L);
@@ -49,7 +49,7 @@ function stepDU(u,t0,budget){if(!u.gen){u.S=aStore();u.cols=[];u.lights=[];u.pue
   }
 function freeDU(u){for(const m of u.meshes||[]){scene.remove(m);
 m.geometry.dispose();
-}u.meshes=null;
+}u.meshes=null;utSale(u);
 for(const c of u.cols||[])gridDel(c);
   puertasSoltar(u);
   if(u.lights&&u.lights.length){

@@ -46,7 +46,7 @@ function cuerpoAnima(s,K,dt,inp,pos,propio){
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
   if(ragCuerpo(s,hv,dt,K,pos)){trajeFisica(K,dt);return;}
-  presoAnda(s,dt,K,pos);caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);habGestoAnda(s,K,dt);tocaAnda(s,hv,dt,K,propio);deslizaAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);habGestoPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);presoPone(s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}dosManosPone(K,dt);habGestoMano(s,K,dt);tocaManos(K,false);deslizaSuelo(s,K);deslizaMano(s,K);footIK(dt,hv,s,K);parkourSuelo(s,K);presoToca(s,K,dt);ragVuelve(K,dt);alzaPone(s,K,dt);escalaPone(s,K,dt);fierroCuelga(s,hv,K,dt);fusilCuelga(s,K,dt);trajeFisica(K,dt);
+  presoAnda(s,dt,K,pos);caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);peleaAnda(s,hv,dt,K);accionAnda(s,hv,dt,K,propio);habGestoAnda(s,K,dt);tocaAnda(s,hv,dt,K,propio);deslizaAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);peleaPone(s,K);accionPone(s,hv,K);habGestoPone(s,hv,K);tocaPone(s,K);pasoRumbo(K);pieReposo(dt,s,K);presoPone(s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));accionManos(K);gestoManos(K,false);}else{poseArma(s,hv,dt,K);accionManos(K);if(K.ges)gestoManos(K,false);}dosManosPone(K,dt);habGestoMano(s,K,dt);tocaManos(K,false);deslizaSuelo(s,K);deslizaMano(s,K);footIK(dt,hv,s,K);parkourSuelo(s,K);presoToca(s,K,dt);ragVuelve(K,dt);alzaPone(s,K,dt);escalaPone(s,K,dt);fierroCuelga(s,hv,K,dt);fusilCuelga(s,K,dt);montaPone(s,K,dt);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
@@ -146,7 +146,7 @@ function updCamera(dt,inp){
   const kx=1-Math.exp(-14*dt),ky=1-Math.exp(-(7+7*clamp(CARR.golpe.x*CONFIG.carrera.camaraGolpe,0,1))*dt);cam.fx+=(s.x-cam.fx)*kx;cam.fz+=(s.z-cam.fz)*kx;
   cam.fy+=((s.y+lerp(1.18,1.08,camInt)-(s.sigilo?CONFIG.sigilo.camara:0))-cam.fy)*ky;
   const intDist=Math.min(P.camDist,CONFIG.mundo.camDistInterior||3.1);
-  let targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt)+CARR.tira*(1-camInt);if(cam.tope)targetDist=Math.min(targetDist,cam.tope); // tope: más cerca, mientras alguien lo pida (torre-cortina-vista.js)
+  let targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt)+CARR.tira*(1-camInt);if(cam.tope)targetDist=Math.min(targetDist,cam.tope);if(monVe)targetDist=Math.min(targetDist,MOV_.lejos); // tope: más cerca, mientras alguien lo pida (torre-cortina-vista.js)
   cam.dist+=(lerp(targetDist,Math.min(targetDist,2.3),AR.ap)-cam.dist)*Math.min(1,(AR.ap>0?12:5.5)*dt);
   if(typeof pglow!=="undefined"){pglow.intensity=player.visible&&!FPC.on?lerp(0.12,0.26,luzInt):0;pglow.distance=lerp(8,8.5,luzInt);}
   if(typeof pfill!=="undefined"){pfill.intensity=player.visible&&!FPC.on?lerp(0.16,CONFIG.mundo.rellenoCuerpo,luzInt):0;caraLuz(dt);}
@@ -162,7 +162,7 @@ function updCamera(dt,inp){
      if(hit){dist=Math.max(CONFIG.mundo.camPegada.min,O.d*(t-0.06));break;}}}
   // evita que la cámara se meta dentro de jefes o abominaciones grandes
   if(!FP&&typeof enemies!=="undefined"){const vx=O.x*dist,vz=O.z*dist,a=vx*vx+vz*vz;
-    if(a>1e-6)for(const e of enemies){if(!(e.hp>0)||!e.isBoss)continue;
+    if(a>1e-6)for(const e of enemies){if(!(e.hp>0)||!e.isBoss||monVe&&monVe.e===e)continue;
       const ex=e.x??e.g?.position.x,ez=e.z??e.g?.position.z;if(ex==null)continue;
       const R=(e.r||0.5)+0.35,ox=cam.fx-ex,oz=cam.fz-ez,b=2*(ox*vx+oz*vz),c=ox*ox+oz*oz-R*R,disc=b*b-4*a*c;
       if(disc<0)continue;const sd=Math.sqrt(disc),t1=(-b-sd)/(2*a),t2=(-b+sd)/(2*a);
@@ -221,12 +221,13 @@ for(const u of targets){
   }
 }
 if(typeof escenas==="undefined"||!escenas||escenas.current==="superficie")best=sueloCerca(puertaCerca(best,bd));
-if(st.inmovil)best=null;
+best=montaUso(best);if(st.inmovil||monVe)best=null;
 useCur=best;
   hintEl.style.display=(best&&started&&!paused)?"block":"none";
   if(best)pistaPone(conTeclas((best.aviso?"":"E · ")+best.txt));
   else if(pzLleva(players[0])&&started&&!paused){hintEl.style.display="block";pistaPone(conTeclas(pzLleva(players[0])===HER_.peso?"E · DEJAR A HERNÁN EN EL SUELO":"E · SOLTAR "+pzLleva(players[0]).nombre));}
   const caido=cicloCerca();if(CIC.cerca)useCur=null;if(caido&&started&&!paused){hintEl.style.display="block";pistaPone(conTeclas(caido));}
+  montaPista();
   // El De Arriba lo tiene tomado: nadie adivina solo que hay que saltar
   if(st.agT>0&&started&&!paused&&enemies.some(e=>e.jx==="dearriba"&&e.pes.acc==="arrastra"&&Math.hypot(e.x-st.x,e.z-st.z)<1.8)){hintEl.style.display="block";hintEl.textContent=(gpId!==null?"SALTA":teclaVe("Space"))+" VARIAS VECES · SUÉLTATE";}
   const hasWeather=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.weather;
