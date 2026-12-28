@@ -5,6 +5,7 @@
 # Coordenadas de Blender: x derecha, y frente, z arriba. Necesita solo lo que trae Blender (bpy, numpy).
 import bpy, json, math, os, struct, tempfile
 import numpy as np
+import manga
 
 SX0, LX0 = 8.2 * 0.0225, 3.5 * 0.0225          # eje de brazos y piernas en el esqueleto del juego
 # Contextura por nivel (2026-12-22): cada traje se ve más fuerte que el anterior. f: fuerza general · hom: cuánto sale cada hombro (m) · lg: cuánto se separan las piernas (m) ·
@@ -182,6 +183,8 @@ def pinta(G, v, nivel, ruta, R=2048, salpica=False):
         if z.sum() < 60: continue
         w = _ss(0.38, 0.62, _caja(z.astype(np.float32), 4) / np.maximum(_caja(ok.astype(np.float32), 4), 1e-3)) * ok; L = max(lum[z].mean(), 0.01)
         c = hx(col) * ((1 - d) + d * bw * 0.3 / L)[..., None]; out += (c - out) * w[..., None]; print("   zona", col, int(z.sum()))
+    if v == "atleta":   # sus brazos eran piel: aquí son una manga de tela (manga.py)
+        z = manga.zona(H, S, V, X, Z) & ok; manga.color(out, _ss(0.38, 0.62, _caja(z.astype(np.float32), 4) / np.maximum(_caja(ok.astype(np.float32), 4), 1e-3)) * ok, X, Y, Z, nivel)
     if nivel == 1:   # el primer traje es ropa usada: desteñida
         g = out @ np.array([0.2126, 0.7152, 0.0722], np.float32); out += (g[..., None] * np.array([1.12, 1.08, 1.0], np.float32) - out) * 0.24
     if v == "medica":   # la sombra horneada de la manga contra el poncho: con el brazo levantado esa mancha queda a la vista
