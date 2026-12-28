@@ -61,7 +61,7 @@ function puertaEntrada(){
 // humo, vapor y resplandores apagados del todo: no cambian ningún punto y se dibujaban igual (en PM-01, las 50 nubes del cigarro de Rubén en cada cuadro)
 const puertaNada=m=>m.transparent&&m.opacity===0&&!m.depthWrite&&(m.isSpriteMaterial||m.isMeshBasicMaterial)&&(m.blending===THREE.NormalBlending||m.blending===THREE.AdditiveBlending);
 if(!SIN_DIBUJO){const dibuja=renderer.renderBufferDirect;renderer.renderBufferDirect=function(c,S,g,m,o,gr){
-  if(puertaCierra(S,g,m,o)||puertaNada(m))return;
+  if(m.map)duermeVe(m);if(puertaCierra(S,g,m,o)||puertaNada(m))return;
   const V=PUERTA.visto[S===null?1:0];if(!PUERTA.tope||V.has(o)){dibuja.call(this,c,S,g,m,o,gr);return;}
   if(PUERTA.gasto>PUERTA.tope){PUERTA.falta++;return;}
   const t=performance.now();dibuja.call(this,c,S,g,m,o,gr);V.add(o);PUERTA.gasto+=performance.now()-t;};}

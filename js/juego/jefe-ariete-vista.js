@@ -12,7 +12,7 @@ let ariCarne=null; // el cuerpo (t_ariete_carne); lo duro (t_ariete) va como un 
 // se pide antes de que llegue, para que entre entero
 const arieteTrae=(h=ariHueso())=>ARI_PEDIDO[+h]||(ARI_PEDIDO[+h]=(async()=>{
   const N=h?["t_ariete_hueso"]:["t_ariete","t_ariete_carne"];await Promise.all(N.map(_trajeArchivo));
-  const L=N.map(n=>trajeOnda(glbGeometry(n)));for(const g of L)jefePiel(matPiel(g),h?ARI_PIEL_H:ARI_PIEL);await Promise.all(L.map(g=>g.userData.lista));
+  const L=N.map(n=>trajeOnda(glbGeometry(n)));for(const g of L){jefePiel(matPiel(g),h?ARI_PIEL_H:ARI_PIEL);duermeCuida(g);}await Promise.all(L.map(g=>g.userData.lista));
   ariCalienta();await Promise.all(L.map(g=>prepara(prepMalla(g,matPiel(g)))));TRAJE.piezas[h?ARI_CLAVE_H:ARI_CLAVE]=L[0];if(!h)ariCarne=L[1];
 })().catch(e=>{ARI_PEDIDO[+h]=null;console.warn("Ariete: "+e.message);}));
 // deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque del suelo): sin esto el juego se pega al rugir.

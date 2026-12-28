@@ -45,12 +45,14 @@ async function fotoAbre(t,bytes,mime){
 function texturaSube(t,ya=false){return SIN_DIBUJO?Promise.resolve():new Promise(ok=>{const q=[t,ok,ya],i=ya?PREP.tx.findIndex(x=>!x[2]):-1;if(i<0)PREP.tx.push(q);else PREP.tx.splice(i,0,q);prepReloj();});}
 // con la pestaña escondida no hay cuadros: la cola sigue con un reloj
 function prepReloj(){if(PREP.reloj)return;const n=PREP.n;PREP.reloj=setTimeout(()=>{PREP.reloj=0;if(PREP.n===n)prepPaso();if(PREP.tx.length)prepReloj();},200);}
+// t.cvPone: otra imagen, quizás de otro tamaño, para una textura que ya está en la tarjeta (duerme.js). Se cambia aquí y no antes: entremedio se sigue dibujando la que había
+function texturaPone(t){const b=t.cvPone,im=t.image;t.cvPone=null;t.dispose();t.image=b;t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null;t.source.data=im;b.close();};} // con t.image Three botaría la recién subida, porque cambia el tamaño
 // una vez por cuadro (bucle.js). Siempre entra al menos una; mientras nada se mueve en pantalla, más
 const introEspera=()=>started&&INT.p.fase===INT_F.espera; // en negro, antes de la cinemática
 function prepPaso(){
   const t0=performance.now(),ms=!started||introEspera()?12:2;PREP.n++;
-  while(PREP.tx.length){const [t,ok]=PREP.tx.shift();try{renderer.initTexture(t);}catch(e){console.warn("textura: "+e.message);}ok();if(performance.now()-t0>ms)break;}
-  puertaPaso(ms);programasQuedan();
+  while(PREP.tx.length){const [t,ok]=PREP.tx.shift();try{if(t.cvPone)texturaPone(t);renderer.initTexture(t);}catch(e){console.warn("textura: "+e.message);}ok();if(performance.now()-t0>ms)break;}
+  duermePaso();puertaPaso(ms);programasQuedan();
 }
 
 /* ---- programas ---- */

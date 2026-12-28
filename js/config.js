@@ -1648,6 +1648,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       sol: 0.8,               // de día, cuánto del sol que entra por la ventana queda cuando se está adentro
       ms: 1.2, msInicio: 5    // ms por cuadro para leer el lugar: jugando y al aparecer
     },
+    // imágenes de criaturas que dejan la tarjeta (js/core/duerme.js) · seg: sin verse ninguna · lado: el de la copia chica que queda · desde: las de menos de ese lado no se tocan
+    duerme: { seg: 90, lado: 256, desde: 1024 },
     calidades: { // muestras: suavizado de bordes por hardware · ao: sombra de contacto · aire: aire con volumen (2 fino, 1 liviano, 0 nada) · rebote: luz que rebota
       alto:  { sombras: true,  mapaSombras: 2048, sombraLejos: 4096, muestras: 4, suavizado: true,  bloom: true,  lluvia: 700, ao: 2, aire: 2, reflejo: 1, rebote: 1 },
       medio: { sombras: true,  mapaSombras: 1024, sombraLejos: 2048, muestras: 2, suavizado: true,  bloom: true,  lluvia: 520, ao: 1, aire: 1, reflejo: 1, rebote: 1 },

@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 201 KB, 1707 líneas
+## js/config.js — 201 KB, 1709 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -107,17 +107,17 @@ _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pe
 _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 `NIEBLA_GLSL:5` `nieblaBorde:18`
 
-## js/core/render.js — 11 KB, 149 líneas
+## js/core/render.js — 12 KB, 152 líneas
 _la tarjeta de video cortó el dibujo: sin esto quedaba todo blanco con el HUD encima y nada que hacer. Se recar_
-`NUBES:42` `ajustarRes:59` `elegirRes:65` `setRes:66` `LUZ_DIR:89` `SOM_A:91` `updShadow:92` `ENV_CITY:101`
+`NUBES:45` `ajustarRes:62` `elegirRes:68` `setRes:69` `LUZ_DIR:92` `SOM_A:94` `updShadow:95` `ENV_CITY:104`
 
 ## js/core/acabado.js — 7 KB, 59 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
 `ACAB_RUIDO:5` `ACAB_COLOR:10` `CLARO_VIEJO:15` `acabadoSombrea:17` `acabadoBordes:36` `ACAB_CAPA:40` `acabadoCapas:41` `acabadoPasos:43` `acabadoCapa:44` `cajaBisel:46` `rocaGeo:56`
 
-## js/core/escena-lista.js — 4 KB, 41 líneas
-_quieta: malla sola, con el lugar fijo y armada donde se ve, así que su esfera ya es la del mundo_
-`ESL:5` `eslQuieta:7` `eslOrdena:12` `eslAusente:17` `eslCon:40`
+## js/core/escena-lista.js — 5 KB, 50 líneas
+_bola: centro y radio de cada quieta, seguidos en memoria. Mirar miles de objetos costaba medio ms por cuadro; _
+`ESL:6` `eslQuieta:8` `eslOrdena:13` `eslDan:19` `eslAusente:22` `eslCon:49`
 
 ## js/core/profundidad.js — 3 KB, 27 líneas
 _el material que marca: respeta por dónde se ve la pieza y cuánto la empuja su propio material_
@@ -127,9 +127,13 @@ _el material que marca: respeta por dónde se ve la pieza y cuánto la empuja su
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
 `CAPA_SOMBRA:5` `SOMBRAS:6` `sombrasFijas:8` `LEJOS:15` `sombraLejosCalidad:16` `sombraLejosToca:17` `sombraNoLlega:21` `sombraFuera:26` `sombra:35`
 
-## js/core/preparar.js — 11 KB, 116 líneas
+## js/core/preparar.js — 11 KB, 118 líneas
 _en el hilo: los colores de una imagen achicada a lado × lado. Leerlos de vuelta espera a la tarjeta; en el jue_
-`PREP:7` `GLB_LISTO:12` `prepHilos:13` `fotoChica:29` `glbAdelanta:31` `fotoAbre:38` `texturaSube:45` `prepReloj:47` `prepPaso:50` `programasQuedan:59` `conJugador:61` `PREP_MAPAS:66` `compila:69` `compilaTramos:77` `prepMalla:90` `prepara:92` `postProgramas:99` `mundoListo:105`
+`PREP:7` `GLB_LISTO:12` `prepHilos:13` `fotoChica:29` `glbAdelanta:31` `fotoAbre:38` `texturaSube:45` `prepReloj:47` `texturaPone:49` `prepPaso:52` `programasQuedan:61` `conJugador:63` `PREP_MAPAS:68` `compila:71` `compilaTramos:79` `prepMalla:92` `prepara:94` `postProgramas:101` `mundoListo:107`
+
+## js/core/duerme.js — 2 KB, 30 líneas
+_cambia todas las imágenes de d por las de otro lado (0: completas)_
+`DUE:5` `duermeCuida:6` `duermeCambia:13` `duermePaso:23`
 
 ## js/core/puerta.js — 6 KB, 68 líneas
 _ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de c_
@@ -163,9 +167,9 @@ _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metr
 _base: centro del cuerpo a ras de suelo y fuerza · esf: esferas, todo relativo a la cámara · lam: dónde está la_
 `AO_GLSL:8` `CTO:11` `CUERPOS:71` `contactoAnota:72` `contactoVisible:74` `contactoLampara:76` `CTO_LAM:80` `contactoCuerpos:81`
 
-## js/core/rebote.js — 22 KB, 166 líneas
+## js/core/rebote.js — 22 KB, 167 líneas
 _la linterna es el foco con cvCanal 1 (minijuegos-vista.js): a 2 m de un muro no lo quema y a 20 m alumbra casi_
-`REB:8` `RBU:10` `REBO:42` `reboteFoto:48` `reboteGuarda:52` `reboteFalta:56` `reboteMat:60` `reboteFijas:67` `reboteMallas:70` `REB_LOTE:72` `reboteNace:95` `rebotePone:105` `reboteLuces:112` `reboteCanales:126` `reboteLugar:131` `rebotePuertas:142` `rebotePareja:144` `rebotePrepara:150` `reboteFin:165`
+`REB:8` `RBU:10` `REBO:42` `reboteFoto:48` `reboteGuarda:52` `reboteFalta:56` `reboteMat:60` `reboteFijas:67` `reboteMallas:70` `REB_LOTE:72` `reboteNace:96` `rebotePone:106` `reboteLuces:113` `reboteCanales:127` `reboteLugar:132` `rebotePuertas:143` `rebotePareja:145` `rebotePrepara:151` `reboteFin:166`
 
 ## js/core/reflejo.js — 3 KB, 24 líneas
 _rt: donde queda; de: la escena recién dibujada, con su profundidad_
@@ -187,9 +191,9 @@ _límite poniente del campus, al sur de 5 de Abril_
 _la compuerta de PM-01, vista desde afuera_
 `MAIPU_DATA:6` `_inRect:67` `MAIPU_MAP:72`
 
-## js/mundo/ciudad.js — 16 KB, 306 líneas
+## js/mundo/ciudad.js — 16 KB, 309 líneas
 _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio de ese edificio, para poder apagar_
-`LOTE:6` `BATCH:7` `WIND_U:16` `mkMat:17` `bat:89` `VCK:95` `vcOf:96` `QFINO:102` `quad:103` `box:134` `flat:143` `glowAt:144` `BATM:149` `LOTE_MAX:153` `partirLote:154` `flushBatches:162` `MATB:182` `winTex:185`
+`LOTE:6` `BATCH:7` `WIND_U:16` `mkMat:17` `bat:89` `VCK:95` `vcOf:96` `QFINO:102` `quad:103` `box:134` `flat:143` `glowAt:144` `BATM:149` `LOTE_MAX:153` `partirLote:154` `ORDEN_PISO:163` `flushBatches:164` `MATB:185` `winTex:188`
 
 ## js/mundo/viento.js — 3 KB, 33 líneas
 _fuerza de la ráfaga en un punto, de 0 a 1: en promedio 0,4_
@@ -1793,9 +1797,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 36 KB, 328 líneas
+## js/juego/pesadillas-vista.js — 36 KB, 329 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `PES_NOCHE:30` `pesNocheLuz:31` `pesTrae:40` `pesViste:60` `pesPrecarga:62` `pesMonta:63` `pesTinte:71` `pesFila:72` `pesHuesoEn:77` `pesPegados:81` `pesDibuja:88` `pesSombras:107` `pesApunta:133` `pesOye:144` `pesVoz:148` `pesVoces:155` `PES_SON:163` `pesSuena:173` `pesTic:178` `pesGas:182` `pesImpacto:187` `pesEstalla:193` `PES_EXT:200` `pesUniones:201` `pesTopes:213` `pesGrosor:223` `pesBase:233` `pesCae:239` `pesSeParte:267` `pesPasoCaido:270` `pesHuesosCaidos:292` `pesCaidos:312` `pesProbar:323`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:28` `PES_NOCHE:30` `pesNocheLuz:31` `pesTrae:40` `pesViste:60` `pesPrecarga:62` `pesMonta:63` `pesTinte:71` `pesFila:72` `pesHuesoEn:77` `pesPegados:81` `pesDibuja:88` `pesSombras:108` `pesApunta:134` `pesOye:145` `pesVoz:149` `pesVoces:156` `PES_SON:164` `pesSuena:174` `pesTic:179` `pesGas:183` `pesImpacto:188` `pesEstalla:194` `PES_EXT:201` `pesUniones:202` `pesTopes:214` `pesGrosor:224` `pesBase:234` `pesCae:240` `pesSeParte:268` `pesPasoCaido:271` `pesHuesosCaidos:293` `pesCaidos:313` `pesProbar:324`
 
 ## js/juego/clavado-vista.js — 4 KB, 43 líneas
 _recién después de GOLPE.da, que deja en RES el hueso y el punto. id: el arma · v: hacia dónde volaba · mun: mu_
