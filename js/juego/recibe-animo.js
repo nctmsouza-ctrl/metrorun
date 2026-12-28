@@ -25,15 +25,18 @@ function recibeVecino(g,trae=[]){
   RCA.vec={id,en:"recibe",k:grave?1:0,t:RCA.mesa?E.come.sale:E.dura,dice:recibeVecinoFrase(id,g,trae),gesto:RCB_.animo.espera.gesto[recibeVecinoCaso(id,g,trae)]};const o=VECV.o[id];if(o)o.fase="nada"; // ya estaba ahí cuando se abrió la compuerta
 }
 const recibeSitios=()=>{const E=RCB_.animo.espera,q=(s,m,como)=>[...s,Math.atan2(s[0]-m[0],s[1]-m[1]),como];VPO_HACE.recibe=recibeSaludo;VEC_.sitios.recibe=VEC_.sitios.recibe||[q(E.sitio,E.mira,"recibe"),q(E.sitio,E.mira,"vela"),q(E.sale.sitio,E.sale.mira,"recibe")];};
-/* ---- quien te despide ---- vas hacia la compuerta con algo marcado: el que esté más cerca y libre se para al lado, te dice algo y levanta la mano; con poca comida, la mano en la guata y sin sonrisa. Una vez por salida, y si te alejas vuelve a lo suyo */
+/* ---- quien te despide ---- vas hacia la compuerta con algo marcado: el que llegue antes, de los que están libres, se para al lado, te dice algo y levanta la mano; con poca comida, la mano en la guata y sin sonrisa. Una vez por salida, y si te alejas vuelve a lo suyo */
 function recibeDespide(){
   const v=VECV.v,E=RCB_.animo.espera,S=E.sale;if(!v||ciclo.fuera||RCA.despidio===prog.sal.n||SAL.t>0||SAL.luto||RADIO.va||CHA.d||introActiva(INT.p)||datoHay()<0||Object.values(RECV).some(R=>R.va>0))return;
-  const [hx,hz]=S.mira,x=RCB_.hoja.sitio[0]-st.x,z=RCB_.hoja.sitio[2]-st.z,d=Math.hypot(x,z);if(d>S.cerca||Math.abs(st.y-VEV_.piso)>1.5||-(x*Math.sin(cam.yaw)+z*Math.cos(cam.yaw))<0.85*d)return;
-  const id=vecVivos(v).filter(q=>{const o=VECV.o[q];return o?.listo&&!o.cha&&!o.tos&&!o.salta&&!o.ocupa&&!["cama","velar","manivela"].includes(v.g[q].en)&&vecEtapa(v.g[q])<2;}).sort((a,b)=>Math.hypot(VECV.o[a].x-hx,VECV.o[a].z-hz)-Math.hypot(VECV.o[b].x-hx,VECV.o[b].z-hz))[0];if(!id)return;
+  const x=RCB_.hoja.sitio[0]-st.x,z=RCB_.hoja.sitio[2]-st.z,d=Math.hypot(x,z);if(d>S.cerca||Math.abs(st.y-VEV_.piso)>1.5||-(x*Math.sin(cam.yaw)+z*Math.cos(cam.yaw))<0.6*d)return;
+  const id=vecVivos(v).filter(q=>{const o=VECV.o[q];return o?.listo&&!o.cha&&!o.tos&&!o.salta&&!o.ocupa&&!["cama","velar","manivela"].includes(v.g[q].en)&&vecEtapa(v.g[q])<2;}).map(q=>{const o=VECV.o[q];return[q,Math.hypot(o.x-S.sitio[0],o.z-S.sitio[1])/VEV_.anda[VEC_.gente[q].edad]+(o.u>0?S.sienta:0)];}).sort((a,b)=>a[1]-b[1])[0]?.[0];if(!id)return; // el que llega antes
   recibeSitios();const pena=comidaDias(v,ciclo.alijo)<VOL_.gente.pocos;RCA.despidio=prog.sal.n;RCA.vec={id,en:"recibe",k:2,t:S.camina,sale:1,pena,dice:E.dice[id]?.[pena?"saleHambre":"sale"]||"",gesto:pena?"guata":""};
 }
-// ya llegó: habla y saluda desde ahí
-function recibeDespideLlega(w,o){const E=RCB_.animo.espera;if(w.sale!==1||o?.en!=="recibe"||o.fase!=="hace"||o.m<0.6)return;w.sale=2;w.t=E.dura;recibeVecinoDice();}
+// al llegar habla, y saluda desde ahí
+function recibeDespideLlega(w,o){
+  const E=RCB_.animo.espera;if(w.sale!==1||o?.en!=="recibe")return;if(w.dice&&Math.hypot(o.x-E.sale.sitio[0],o.z-E.sale.sitio[1])<E.sale.habla)recibeVecinoDice(); // los últimos pasos los da hablando
+  if(o.fase==="hace"&&o.m>=0.6){w.sale=2;w.t=E.dura;}
+}
 // lo primero que calce: a quién quiere y está grave, que se mejoró, la comida que traes, lo que falta y trae el dato de Rubén, o que volviste
 const recibeVecinoCaso=(id,g,trae=[])=>{const q=ciclo.alijo.dat?.q;return g.que==="grave"?"grave":g.que==="mejor"&&g.id===id?"mejor":trae.some(([c])=>c==="conservas")?"trajo":q==="conservas"||g.que==="poca"?"comida":q==="scrap"?"aire":"vuelve";};
 function recibeVecinoFrase(id,g,trae){
@@ -82,9 +85,9 @@ function recibeSaludo(o){
   const w=RCA.vec,E=RCB_.animo.espera,t=w&&!(w.pena||w.sale===1)?E.dura-w.t-E.mano[0]:-1,k=_vpS(0,0.5,t)*(1-_vpS(E.mano[1]-0.6,E.mano[1],t))*o.m;if(k<=0)return;
   const al=o.al,b=Math.sin(t*E.mano[2]);vpoMano(o,1,vpoP(o,_vpv[6],0.18*al,(0.3+0.045*b)*al,(E.mano[3]-0.01*b*b)*al),vpoD(o,_vpv[5],0.05,0.28*b+0.08,1),vpoD(o,_vpv[4],0.8,-0.6,0.05),"abierta",k,1,[0.1,-1,0.6]);
 }
-// las manos mientras habla: a la guata con hambre, al pecho si se mejoró o le falta el aire, y las dos abiertas hacia ti si trajiste comida
+// las manos mientras habla: a la guata con hambre (quien te despide la deja ahí), al pecho si se mejoró o le falta el aire, y las dos abiertas hacia ti si trajiste comida
 function recibeGesto(o){
-  const w=RCA.vec;if(!w?.gesto||!(w.habla>0))return;const t=w.dura-w.habla,k=_vpS(0.1,0.7,t)*(1-_vpS(w.dura-0.6,w.dura,t))*o.m,al=o.al,b=0.01*Math.sin(t*3.2);if(k<=0)return;
+  const w=RCA.vec;if(!w?.gesto||!(w.habla>0||w.sale))return;const t=w.habla>0?w.dura-w.habla:o.t||0,k=(w.sale?1:_vpS(0.1,0.7,t)*(1-_vpS(w.dura-0.6,w.dura,t)))*o.m,al=o.al,b=0.01*Math.sin(t*3.2);if(k<=0)return;
   if(w.gesto==="recibe")for(const s of[-1,1])vpoMano(o,s,vpoP(o,_vpv[6],0.33*al,s*0.13*al,(1.02+b)*al),vpoD(o,_vpv[5],1,-s*0.15,0.12),vpoD(o,_vpv[4],-0.1,-s*0.35,1),"abierta",k,1,[0.3,-0.95,-0.1]);
   else vpoMano(o,1,vpoP(o,_vpv[6],0.15*al,-0.02*al,((w.gesto==="guata"?0.93:1.2)+b*0.5)*al),vpoD(o,_vpv[5],0.12,-1,0.1),vpoD(o,_vpv[4],-1,-0.1,0),"palma",k,0.8,[0.5,-0.85,0]);
 }

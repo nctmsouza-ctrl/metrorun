@@ -11,7 +11,8 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
     await p.evaluate(() => $('irSolo').click()); await p.waitForTimeout(500); await p.evaluate(() => $('eligeEntrar').click()); await p.waitForFunction(() => started, null, { timeout: 240000 });
     // el bucle queda en pausa y los cuadros van a mano
     const r = await p.evaluate(() => {
-      paused = true; const o = {}, A = ciclo.alijo, corre = s => { paused = false; RADIO.va = null; RADIO.cola.length = 0; for (let t = 0; t < s; t += 0.1) updAhora(0.1); paused = true; }, ve = () => AHV.el.hidden ? '' : AHV.el.innerText.replace(/\s+/g, ' ');
+      PUERTA.entra = {}; updAhora(9); const tapado = AHV.t; PUERTA.entra = false; // en el negro de la entrada no sale nada
+      paused = true; const o = { tapado }, A = ciclo.alijo, corre = s => { paused = false; RADIO.va = null; RADIO.cola.length = 0; for (let t = 0; t < s; t += 0.1) updAhora(0.1); paused = true; }, ve = () => AHV.el.hidden ? '' : AHV.el.innerText.replace(/\s+/g, ' ');
       const calle = () => { for (const e of enemies.slice()) removeEnemy(e); Object.assign(st, { x: 58, y: 0.2, z: -40, pm: false, hp: 100, inmovil: false }); }, elige = () => { const L = tabVer(); TABV.sigue = tableroSigue(A, L); TABV.aqui = ahoraAqui(L, TABV.sigue); };
       A.gente = ['medica']; A.sigue = 'r:mecanico'; calle(); elige(); st.pm = true; corre(4); o.base = ve(); st.pm = false; corre(1); o.pronto = ve(); corre(1.2); o.sale = ve(); o.t = AHV.t; corre(AHV.t + 0.3); o.seVa = ve(); corre(20); o.callada = ve();
       for (let i = 0; i < 400 && !ve(); i++) corre(0.5); o.repite = ve(); corre(AHV.t + 0.3);
@@ -70,7 +71,7 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
     prueba('elLugarCuentaDeQuien', r.lugares.length === 12 && r.lugares.every(([, choca, y]) => !choca && y > -0.03 && y < 0.03) && r.velas[0] === false && r.velas[1] === true, [r.lugares, r.velas]);
     prueba('elOrigenCuentaDeQuien', r.origenes.length === 5 && r.origenes.every(([id, choca, y, cae]) => !choca && y > -0.02 && cae === (id === 'marta' ? 1 : 0)), r.origenes);
     { const [a, ya, c, base, luces] = r.farol; prueba('farolDondeSeUsa', a?.[0] === 'luisa' && a.slice(1).every(Boolean) && ya === null && c?.[0] === 'ivana' && c.slice(1).every(Boolean) && !base && luces <= 1, r.farol); }
-    prueba('sale', !r.base && !r.pronto && /Rescatar a Nacho .*Mercado/.test(r.sale) && r.t > 5 && r.t < 14, r);
+    prueba('sale', !r.tapado && !r.base && !r.pronto && /Rescatar a Nacho .*Mercado/.test(r.sale) && r.t > 5 && r.t < 14, r);
     prueba('noMolesta', !r.seVa && !r.callada && !r.panel && !r.cede && !r.radio && /Nacho/.test(r.repite) && /antibióticos .*farmacia/.test(r.cambia), { repite: r.repite, cambia: r.cambia });
     prueba('laQueEstaAqui', r.aqui === 'r:mecanico' && r.sigue === 'e:mecanico', { aqui: r.aqui, sigue: r.sigue });
     prueba('siYaLlegaste', /^Bajen por la rampa/.test(r.aca[0]) && !r.aca[1] && !r.aca[2] && /mesón/.test(r.aca[3]), r.aca);

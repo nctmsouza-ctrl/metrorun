@@ -134,11 +134,11 @@ function pjFrente(s,c,a0,a1,y,yt,ru,color,id){const C=PJC,R=aRand(+id*31+7),o=s=
   B("pint",a0,a1,ys,yt,-0.08,0.08,C.blanco,true);B("lac",a0,a1,yv,ys,-0.1,0.12,C.oscuro,true);
   if(ru==="banos"||ru==="bodega"){const d=ru==="banos"?[a0+0.5,a0+1.7,a1-1.7,a1-0.5]:[m-1.3,m+1.3];let a=a0;for(let i=0;i<d.length;i+=2){B("cer",a,d[i],y,yv,-0.08,0.08,pjBlanco(),true);B("met",d[i]-0.06,d[i],y,yv,-0.1,0.1,C.zinc);B("met",d[i+1],d[i+1]+0.06,y,yv,-0.1,0.1,C.zinc);B("cer",d[i],d[i+1],y+2.2,yv,-0.08,0.08,pjBlanco(),true);a=d[i+1];}
     B("cer",a,a1,y,yv,-0.08,0.08,pjBlanco(),true);return;}
-  // letrero: caja de marco metálico con el color de la tienda y un dibujo simple en vez de nombre
-  const al=C3(0xa8acb0),gr=pjGranito(),w=W-0.8,x0=m-w/2,x1=m+w/2,yc=(yv+ys)/2,cl=col[0]+col[1]+col[2]>1.5?C3(0x2a2c30):C3(0xf2f0ea);
+  // letrero: caja de marco metálico con el color de la tienda y su rubro en palabras (frentes-mall.js)
+  const al=C3(0xa8acb0),gr=pjGranito(),w=W-0.8,x0=m-w/2,x1=m+w/2,yc=(yv+ys)/2,cl=mallTinta(col);
   B("met",x0,x1,yv+0.08,ys-0.08,0.12,0.22,al);B("lac",x0+0.05,x1-0.05,yv+0.13,ys-0.13,0.22,0.226,col);B("lac",a0,a1,ys,ys+0.09,0.08,0.24,C.blanco);B("pygra",a0,a1,y,y+0.013,0.12,0.5,gr);
-  if(ru==="farmacia"||ru==="medico"){B("lac",m-0.24,m+0.24,yc-0.08,yc+0.08,0.227,0.232,cl);B("lac",m-0.08,m+0.08,yc-0.24,yc+0.24,0.227,0.232,cl);}
-  else{const n=3+Math.floor(R()*4);let x=m-n*0.13;for(let i=0;i<n;i++){const h=0.1+R()*0.12;B("lac",x,x+0.17,yc-h,yc+h*(R()<0.5?1:0.3),0.227,0.232,cl);x+=0.26;}}
+  if(ru==="farmacia"||ru==="medico"){const k=x0+0.5;B("lac",k-0.24,k+0.24,yc-0.08,yc+0.08,0.227,0.232,cl);B("lac",k-0.08,k+0.08,yc-0.24,yc+0.24,0.227,0.232,cl);mallLetra(s,c,0.226,x0+0.8,x1-0.1,yc,ru,cl);}
+  else{const n=3+Math.floor(R()*4);for(let i=0;i<n*2;i++)R();mallLetra(s,c,0.226,x0+0.1,x1-0.1,yc,ru==="comida"?PJ_LOCALES.flat().find(q=>q[0]===id)[8]:ru,cl);}
   // pilastras: zócalo de granito y negro arriba
   for(const a of [a0,a1-0.3]){B("pygra",a,a+0.3,y,y+1.1,-0.1,0.18,gr,true);B("lac",a,a+0.3,y+1.1,yv,-0.1,0.14,C.oscuro,true);}
   const cortina=(b0,b1,h)=>{B("pycor",b0,b1,h,yv,-0.02,0.02,C.cortina,h<y+1);B("met",b0,b1,h-0.07,h,-0.05,0.05,al);};
@@ -149,8 +149,8 @@ function pjFrente(s,c,a0,a1,y,yt,ru,color,id){const C=PJC,R=aRand(+id*31+7),o=s=
   for(const [b0,b1] of tramos){const n=Math.max(1,Math.round((b1-b0)/1.3)),q=(b1-b0)/n;B("met",b0,b1,y,y+0.12,-0.05,0.07,al);B("met",b0,b1,yv-0.07,yv,-0.05,0.07,al);
     for(let i=0;i<=n;i++)B("met",Math.min(b1-0.04,b0+i*q),Math.min(b1,b0+i*q+0.04),y,yv,-0.05,0.07,al);
     for(let i=0;i<n;i++){const roto=R()<0.55;if(roto){for(let k=0;k<22;k++)R();vidrioCaido(vcSal(s,c),b0+i*q+0.03,b0+(i+1)*q-0.03,y+0.12,yv-0.07,y+0.012,{fondo:[0,0.9]});}else B("glass",b0+i*q,b0+(i+1)*q,y+0.12,yv-0.07,-0.012,0.012,C.vidrio);}
-    B("lac",b0+0.05,b1-0.05,y,y+0.3,-0.55,-0.06,C.blanco);for(let x=b0+0.15;x<b1-0.4;x+=0.5+R()*0.4)if(R()<0.22){const h=0.12+R()*0.5;B("lac",x,x+0.32,y+0.3,y+0.3+h,-0.45,-0.16,R()<0.35?col:C3(0xdcd8d0));}
-    if(b1-b0>1.2&&R()<0.6){const x=b0+0.15+R()*(b1-b0-1);B("lac",x,x+0.6,y+1.3,y+2.15,-0.03,-0.02,col);B("lac",x+0.06,x+0.54,y+1.4,y+1.7,-0.019,-0.015,C3(0xf0eee8));}
+    B("lac",b0+0.05,b1-0.05,y,y+0.3,-0.55,-0.06,C.blanco);for(let x=b0+0.15;x<b1-0.4;x+=0.5+R()*0.4)if(R()<0.22){R();R();mallCosa(s,c,x+0.16,y+0.3,ru,col);}
+    if(b1-b0>1.2&&R()<0.6){const x=b0+0.15+R()*(b1-b0-1);pyAfic(s,c,x,y+1.3,0.62,0.84,-0.02);}
     if(s==="s"||s==="n")pyCol(b0,c-0.06,b1,c+0.06,y,yv);else pyCol(c-0.06,b0,c+0.06,b1,y,yv);}
   for(const a of [m-pu/2,m+pu/2-0.04]){B("glass",a,a+0.04,y+0.05,y+2.4,-0.9,-0.04,C.vidrio);B("cromo",a-0.02,a+0.06,y+0.9,y+1.3,-0.84,-0.8,C3(0xc0c4c8));}B("met",m-pu/2,m+pu/2,y+2.42,y+2.5,-0.05,0.07,al);B("glass",m-pu/2,m+pu/2,y+2.5,yv-0.07,-0.012,0.012,C.vidrio);
   if(cor)B("pycor",i0,i1,y+2.3,yv,0.08,0.12,C.cortina);}

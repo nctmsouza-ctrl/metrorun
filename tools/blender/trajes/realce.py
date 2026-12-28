@@ -262,9 +262,9 @@ def hombro(sd, P, n, lam=3, s=1.0, cuadrada=0.0, cols=None, peso=None):
     cinta(bn, 1.095, ancho=0.022, hebilla=0.35 * sd, mat="cuero" if P.get("cuero") else "nailon"); return hechas
 
 
-def orejera(sd, r, c1, c2, tree, z=1.475, y=-0.012, mat="plastico", luz=False, sale=0.0):
-    """disco sobre la oreja (comunicador, protector, bisagra del casco)"""
-    h = tree.ray_cast(Vector((sd * 0.3, y, z)), Vector((-sd, 0, 0)), 0.3); x = sd * (0.3 - h[3] if h[0] is not None else 0.11) + sd * sale; R = (0, R90, 0)
+def orejera(sd, r, c1, c2, tree, z=1.475, y=-0.012, mat="plastico", luz=False, sale=0.0, en=None):
+    """disco sobre la oreja (comunicador, protector, bisagra del casco). en: a cuánto del centro va, si ya hay una almohadilla donde encajarlo"""
+    h = tree.ray_cast(Vector((sd * 0.3, y, z)), Vector((-sd, 0, 0)), 0.3); x = sd * (0.3 - h[3] if h[0] is not None else 0.11) + sd * sale if en is None else sd * en; R = (0, R90, 0)
     cy2(r, 0.026, (x + sd * 0.008, y, z), c1, "head", rot=R, bev=0.006, mat=mat, prio=1.1); tor(r * 0.86, 0.004, (x + sd * 0.021, y, z), c2, "head", rot=R, mat=mat); cy2(r * 0.55, 0.012, (x + sd * 0.024, y, z), c2, "head", rot=R, bev=0.003, mat=mat)
     if luz: lbind((x + sd * 0.03, y, z), "head", 0.007, d=(sd, 0, 0))
     return x

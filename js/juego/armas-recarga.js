@@ -36,7 +36,7 @@ const recMano=(K,RV)=>MANOS.pide(K,-1,RV.pal>0.05?RV.pal>0.7?"bala":"abierta":RV
    b, qb: con la palma por debajo, para el golpe que lo asegura · forma: la caja donde se cierran los dedos (tocaDedos). REC_DEDOS: hacia dónde van los dedos y hacia dónde mira la palma */
 const REC_DEDOS={otra:[[0.35,-0.25,-1],[1,0.1,0.35]],pistol:[[0.45,-0.1,-1],[1,0.25,0.45]]},_recTomas={};
 /* balas y cartuchos: van entre las yemas del pulgar y el índice, y son las yemas las que llegan a la boca de carga. boca: dónde entra · d, n: como REC_DEDOS */
-const REC_BOCA={bombeo:{boca:[0,0.007,-0.1],d:[0.35,0.3,-1],n:[-0.35,-1,0]},revolver:{boca:[-0.052,0.05,0.012],d:[0.25,-0.1,-1],n:[-1,0.35,0]},cerrojo:{boca:[0,0.07,-0.02],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[-0.022,0.09,-0.012],d:[0.8,-0.2,-0.6],n:[-1,-0.2,0]}},
+const REC_BOCA={bombeo:{boca:[0,0.007,-0.1],d:[1.4,-0.2,-0.5],n:[0,-1,0],fp:{boca:[0,0.007,-0.1],d:[0.35,0.3,-1],n:[-0.35,-1,0]}},revolver:{boca:[-0.052,0.05,0.012],d:[0.25,-0.1,-1],n:[-1,0.35,0]},cerrojo:{boca:[0,0.07,-0.02],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[-0.022,0.09,-0.012],d:[0.8,-0.2,-0.6],n:[-1,-0.2,0]}},
   ballesta:{boca:[0,0.054,-0.1],d:[1,-0.35,-0.25],n:[-0.2,1,0],fp:{boca:[0,0.054,-0.1],d:[0.7,0.35,-0.6],n:[-0.6,1,0]}}}; // la cuerda, y después el virote en su canal (RV.z los recorre). // fp: en primera persona, para que el brazo entre por abajo
 // punto entre las yemas con la postura P.bala, en la muñeca izquierda
 function _recYemas(K){
@@ -108,8 +108,10 @@ function recEstado(RV,dt,id,a,r,voc,desde,K){
   RV.gol=mano?gol:Math.max(0,RV.gol-dt*8);
   RV.pal=Math.max(pal,RV.pal-RV.pal*k(14));if(RV.pal<0.004)RV.pal=0;
   if(id==="cerrojo"){ // la derecha toma la manija (der), abre, la sujeta mientras entran las balas y al final la empuja, la baja y vuelve a empuñar. Un tiro lo corta todo
-    const va=!!(r&&uno),corta=!va&&desde<0.1;RV.der=corta?0:clamp((RV.der||0)+(va||RV.abre>0?dt/0.15:-dt/0.17),0,1);
-    RV.abre=corta?0:va?Math.min(1,RV.abre+(RV.der>0.85?dt/0.13:0)):Math.max(0,RV.abre-dt/0.3);
+    const va=!!(r&&uno),corta=!va&&desde<0.1,cerca=mio&&FPC.on; // en el cuerpo, la derecha vuelve a la empuñadura mientras entran las balas, para sostener el arma (armas-carga.js)
+    if(!cerca&&va&&(RV.abre<1||RV.der>0.3))mano=0; // y la izquierda no suelta el arma hasta que la derecha vuelve: nunca queda en el aire
+    RV.der=corta?0:clamp((RV.der||0)+((cerca?va||RV.abre>0:va?RV.abre<1:RV.abre>0)?dt/0.15:-dt/0.17),0,1);
+    RV.abre=corta?0:va?Math.min(1,RV.abre+(RV.der>0.85?dt/0.13:0)):Math.max(0,RV.abre-(cerca||RV.der>0.85?dt/0.3:0));
   }else{RV.der=0;RV.abre+=((r&&uno?1:0)-RV.abre)*k(16);}
   if(RV.abre<0.002)RV.abre=0;
   RV.v+=(alza-RV.v)*k(11);if(RV.v<0.002)RV.v=0;
@@ -215,5 +217,9 @@ function recPega(K){
   g.updateWorldMatrix(true,false);K.armL.wr.updateWorldMatrix(true,false);
   _pegB.copy(c);g.worldToLocal(K.armL.wr.localToWorld(_pegA.copy(K.agI))).sub(_pegB).multiplyScalar(w);
   if(o&&!R.sola)o.position.add(_pegA);if(!t||!t.visible)return;t.position.add(_pegA);
-  recBala(K,g,R);if(R.id==="revolver")t.scale.setScalar(1.35); // en el cuerpo, algo más grande que la real
+}
+// con el cuerpo ya quieto (después de inerciaPone): la bala va en los dedos todo el camino, también junto al arma
+function recBalaPega(K){
+  const R=K.rv,g=K.armaG;if(!R||!g||!K.agI||!(K.recargando>0)||g.userData.id!==R.id||!g.userData.cart?.visible)return;
+  recBala(K,g,R);if(R.id==="revolver")g.userData.cart.scale.setScalar(1.35); // en el cuerpo, algo más grande que la real
 }
