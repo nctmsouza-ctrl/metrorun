@@ -1616,6 +1616,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       radio: 1.4,           // m: hasta dónde oscurece un objeto a lo que tiene al lado
       fuerza: 1.15,         // 1 = la oclusión medida; más alto, rincones más hondos
       lejos: [60, 130],     // m: entre estas distancias se apaga
+      cerca: [0.6, 1.2, 3.5], // qué parte de la fuerza queda pegado a la cámara, y entre qué distancias (m) llega a la entera: que no tizne las caras
       cuerpos: 12, verCuerpos: 30, cuerpo: 0.9, // cuántas personas a la vez, hasta qué distancia (m) y cuánto oscurecen el piso
       radios: [0.12, 0.12, 0.19, 0.21, 0.13],     // m: pie, pie, cadera, pecho y cabeza
       lampara: 0.55, lamparaPlena: 0.12         // sombra que cada persona le hace a la lámpara más fuerte: cuánto oscurece y con qué fuerza de luz llega a eso
