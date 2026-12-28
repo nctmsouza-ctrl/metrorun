@@ -144,13 +144,14 @@ function cabezaPone(g,id){
 // un punto de la frente de la cabeza vieja: de ahí sacan los nuevos el material de piel del cuerpo (aspereza, clase)
 function cabezaRef(g,n,baja){const P=g.attributes.position.array;let m=9,r=0;for(let i=0;i<n;i++){const d=Math.hypot(Math.abs(P[i*3])-0.03,P[i*3+1]+baja-1.44,(P[i*3+2]+0.075)*0.5);if(d<m){m=d;r=i;}}return r;}
 // con todo en su lugar: centro y radios de cada globo, y dónde quedaron los párpados abiertos (en radios)
+const CABEZA_PLIEGUE=new Set([1058,1059,1084,1085,3039,3040,3065,3066]); // borde de adentro del párpado de arriba, hacia la sien: siempre va bajo el globo
 function cabezaCierra(g){
   const u=g.userData.cabeza;if(!u)return;cabezaJunta(g);const D=CABEZA.d,P=g.attributes.position.array,E=u.ojos=[];
   for(let e=0;e<2;e++){const a=u.desde+D.nv+e*u.ng,lo=[9,9,9],hi=[-9,-9,-9];for(let i=a;i<a+u.ng;i++)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],P[i*3+k]);hi[k]=Math.max(hi[k],P[i*3+k]);}
     const c=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,hi[2]],r=[(hi[0]-lo[0])/2,(hi[1]-lo[1])/2,hi[2]-lo[2]];let T=0.9,B=-0.9;
     for(let i=0;i<D.nv;i++){const t=D.tipo[i];if(t!==2&&t!==7)continue;const j=(u.desde+i)*3,x=(P[j]-c[0])/r[0],y=(P[j+1]-c[1])/r[1],z=(P[j+2]-c[2])/r[2];if(Math.abs(x)>0.35||z>0||D.uv[i*2+1]>9000)continue;if(t===2)T=Math.min(T,y);else B=Math.max(B,y);}
     // la piel del fondo del ojo va por debajo del globo: en ojos chicos algún punto quedaba a ras y asomaba un triángulo de piel sobre el blanco
-    const Q=g.attributes.cvPar;for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const k=u.desde+i,j=k*3,x=(P[j]-c[0])/r[0],y=(P[j+1]-c[1])/r[1],z=(P[j+2]-c[2])/r[2],l=Math.hypot(x,y,z),w=Math.sqrt(Math.max(0,1-x*x));if(z>0||l>1.04||l<0.9||Math.abs(x)>0.75||y<B*w+0.05||y>T*w+0.1||Math.hypot(Q.getX(k),Q.getY(k),Q.getZ(k))>0.0006)continue;
+    const Q=g.attributes.cvPar;for(let i=0;i<D.nv;i++){if(D.tipo[i])continue;const k=u.desde+i,j=k*3,x=(P[j]-c[0])/r[0],y=(P[j+1]-c[1])/r[1],z=(P[j+2]-c[2])/r[2],l=Math.hypot(x,y,z),w=Math.sqrt(Math.max(0,1-x*x)),pl=l<1.15&&CABEZA_PLIEGUE.has(D.vp[i]);if(!pl&&(z>0||l>1.04||l<0.9||Math.abs(x)>0.75||y<B*w+0.05||y>T*w+0.1||Math.hypot(Q.getX(k),Q.getY(k),Q.getZ(k))>0.0006))continue;
       for(let e=0;e<3;e++)P[j+e]=c[e]+[x,y,z][e]*r[e]*0.88/l;}
     E.push({c:new THREE.Vector3(...c),r:new THREE.Vector3(...r),T,B});}
 }

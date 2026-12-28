@@ -80,6 +80,7 @@ function zcInstalar(){
 // un cuadro (lo llama updModos)
 function updCosasZona(dt,p){
   if(!ZCO.L)zcInstalar();
+  updVivas(dt,p);
   for(const o of ZCO.L){
     const s=o.s,ve=!st.pm&&Math.hypot(s.x-st.x,s.z-st.z)<ZCO.ve;
     if(!o.g){if(!ve)continue;const J=s.junto,[x,z]=zmJunto(s);o.g=new THREE.Group();o.gira=ZC_HACE[J.que](o.g,J);o.g.position.set(x,s.y,z);o.g.rotation.y=s.giro;scene.add(o.g);}
