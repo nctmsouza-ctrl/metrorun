@@ -57,13 +57,12 @@ function pzParadero(z0,z1,est){
 }
 // toldo de feria de 3 x 3: en pie, vencido o en el suelo
 function pzToldo(x,z,col,yaw,est){
-  const Y=PZM.Y,w=1.45,R=aRand((x*13+z*7)|0),falta=R()*7|0,T=(a,h,b)=>[x+a*Math.cos(yaw)+b*Math.sin(yaw),Y+h,z-a*Math.sin(yaw)+b*Math.cos(yaw)],e=[[-w,-w],[w,-w],[w,w],[-w,w]],H=est===2?[0.12,0.3,0.1,0.75]:est===1?[2.2,2.2,0.5,1.7]:[2.2,2.2,2.2,2.2],top=T(est?0.4:0,est===2?0.7:est===1?1.9:2.95,est?0.3:0);
-  for(let i=0;i<4;i++){const [a,b]=e[i],[c,d]=e[(i+1)%4],A=T(a,H[i],b),B=T(c,H[(i+1)%4],d);
-    if(i!==falta)pzP("PZ_LON",[A,B,top],dimc(col,0.85+i*0.06));const g=0.28;if(est<2)pzQ("PZ_LON",[A[0],A[1]-g,A[2]],[B[0],B[1]-g*(0.5+R()),B[2]],B,A,dimc(col,0.8));
-    pzBarra("PZ_MET",A,B,0.018,0x9aa0a0);pzBarra("PZ_MET",T(a+(est?(R()-0.5)*0.6:0),0,b),A,0.022,0x9aa0a0);if(H[i]>1)pzChoca(T(a,0,b)[0],Y,T(a,0,b)[2],0.1,H[i],0.1);}
+  const Y=PZM.Y,w=1.45,R=aRand((x*13+z*7)|0),falta=R()*7|0,T=(a,h,b)=>[x+a*Math.cos(yaw)+b*Math.sin(yaw),Y+h,z-a*Math.sin(yaw)+b*Math.cos(yaw)],e=[[-w,-w],[w,-w],[w,w],[-w,w]],H=est===2?[0.12,0.3,0.1,0.75]:est===1?[2.2,2.2,0.5,1.7]:[2.2,2.2,2.2,2.2];
+  for(let i=0;i<4;i++){const [a,b]=e[i],p=T(a,0,b);if(H[i]>1)pzChoca(p[0],Y,p[2],0.1,H[i],0.1);}
   if(est===2)pzChoca(x,Y,z,1.7,0.5,1.7);else if(est===1)pzChoca(T(1,0,1)[0],Y,T(1,0,1)[2],1,1,1); // la lona en el suelo se pisa; la esquina vencida no se atraviesa
-  if(est<2){pzCaja("PZ_HOR",T(0.2,0,0.7)[0],Y+0.7,T(0.2,0,0.7)[2],2,0.04,0.7,yaw,0x6a5842,{rol:est?0.2:0});for(const k of [-0.8,0.8])pzCaja("PZ_HOR",T(0.2+k,0,0.7)[0],Y,T(0.2+k,0,0.7)[2],0.05,0.7,0.6,yaw,0x4c3f30);const p=T(0.2,0,0.7),[c,s]=pzGira(yaw);pzChoca(p[0],Y,p[2],2*c+0.7*s,0.74,2*s+0.7*c);
-    for(let i=0;i<4;i++){const q=T(-1+i*0.66,0,-0.15-R()*0.95),v=R()<0.3;pzCaja("PZ_HOR",q[0],v?Y+0.13:Y,q[2],0.45,0.26,0.34,R()*3,[0x7a5a34,0x3c5a6a,0x6a6a60][i%3],{cab:v?0.9:0});}}
+  if(est<2){const p=T(0.2,0,0.7),[c,s]=pzGira(yaw);pzChoca(p[0],Y,p[2],2*c+0.7*s,0.74,2*s+0.7*c);}
+  if(SIN_DIBUJO)return;estEn("@fe",x,z,-yaw,()=>{feCarpa(col,est,R,falta,Y);if(est<2)feMeson(0.2,0.7,Y,2,R,est===1);}); // carpas-feria.js
+  if(est<2){const p=T(-0.25,0,-0.55),g=T(-0.3,0,0.62);feCosas(p[0],Y,p[2],yaw+R()*0.6-0.3,R);feCosas(g[0],Y,g[2],yaw+3.1,R);}
 }
 function plazaMobiliario(){
   const Y=PZM.Y,YE=PZM.YE,R=PZM.R;
