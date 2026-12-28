@@ -11,7 +11,7 @@ _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (a
 _una malla con puntos inválidos: Three avisa sin decir cuál. Se anota de quién cuelga, cuántos puntos tiene mal_
 `FALLAS:6` `fallaAvisa:7` `_fallaForma:18` `cuida:26`
 
-## js/config.js — 223 KB, 1791 líneas
+## js/config.js — 224 KB, 1793 líneas
 _dura: s del pisotón, doblando y devolviéndose · aguanta: cuánto espera el paso ahí · rad: abre, clava: cuánto _
 `CONFIG:7`
 
@@ -1347,7 +1347,7 @@ _gaF: 0 nada · 1 hacia el muro · 2 pasa el borde del techo. gaX, gaY, gaZ: a d
 _¿ya se ganó? Lo decide el nivel del traje puesto. Sin traje anotado (duelo, partidas de prueba) se tienen toda_
 `HAB:7` `HORDEN:9` `HABZ:17` `zonaPone:28` `habZona:37` `habHace:61` `habExtra:81` `habVel:92` `placaAguanta:97` `balaPinta:104` `habTiempos:110` `habLimpia:130` `habServidor:137` `cargaSalta:152` `quiebreSalta:159` `cuerdaEmpezar:168` `cuerdaPaso:179` `habGolpe:202` `habMuerte:203` `habRegen:204` `habNo:207` `trySkill:209` `habGasta:219` `habEntrada:225` `habCaida:227` `habPide:232` `habDelante:240` `habMira:245` `habCae:250` `habPared:252` `habAmarra:261` `habCompa:273` `habEnemigo:284` `habTirado:295` `HACE:307` `habEmbiste:361` `habSuceso:374`
 
-## js/juego/perro.js — 12 KB, 195 líneas
+## js/juego/perro.js — 13 KB, 195 líneas
 _aparece junto a su dueño: no había cómo llegar, o cambió de lugar por un ascensor o la compuerta_
 `PER_:8` `perroNuevo:9` `perroSuelta:15` `perroVuelve:16` `perroAparece:18` `perroMira:22` `perroTopa:24` `perroPisa:26` `perroVa:42` `perroManda:57` `perroMuerde:59` `perroOrden:61` `perroGuiaA:69` `perrosPaso:72` `PERRO_HACE:78` `perroPaso:124` `perroLado:139` `perroSigue:148` `perroVigila:180` `perrosVer:190`
 
@@ -1812,9 +1812,13 @@ _el cajón donde se enrolla y las dos guías_
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w. Devuelve x: sangre que escurre sobre la piel · y: p_
 `GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:23` `CORTE:26` `porHueso:38` `RES:44` `busca:45` `puertas:55` `PELO:67` `mallaJefe:69` `hiere:73` `perdigona:79` `da:87` `mana:126` `jefeHiere:130` `empapa:133` `asusta:137` `dobla:138` `latigo:159` `frente:164` `acusa:174` `secuela:179` `miembro:188` `duele:193` `encoge:198` `tres:208` `desgarra:216` `pose:224` `cara:234` `rebota:243` `renguea:245` `jefeDobla:253` `cede:272` `repone:281` `cediendo:282` `empuja:288` `flaquea:293` `vence:295` `endereza:300` `remata:303` `corteDe:313` `vivo:314` `suelta:320` `arranca:335` `mocho:343` `trozoHuesos:344` `muere:350` `mochoCaido:357` `pedazos:364` `trozoPaso:372` `upd:380`
 
-## js/juego/golpes-motor.js — 12 KB, 107 líneas
+## js/juego/golpes-motor.js — 11 KB, 107 líneas
 _lx, lz: hacia dónde iba el golpe, visto desde ella (lz>0: le dio de frente) · F: fuerza · fierro: id del arma _
 `GOLMOT:6`
+
+## js/juego/golpes-metal.js — 10 KB, 86 líneas
+_el dibujo: hueco negro, labio de metal pelado que brilla, la plancha hundida alrededor y el tizne que deja la _
+`METAL:5` `dibujo:9` `trizado:21` `planchas:38` `toca:47` `chispas:54` `pega:60` `upd:74` `mueve:77`
 
 ## js/juego/fierro-sangre.js — 6 KB, 71 líneas
 _ruido suave de 0 a 1_

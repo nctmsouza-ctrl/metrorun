@@ -758,7 +758,7 @@ const CONFIG = {
     lado: [1.5, 0.95], // m adelante y al lado de su dueño
     vel: 15, trote: 9, // m/s yendo a una orden y, a lo menos, siguiendo
     lejos: 45,         // m: más lejos que eso, o sin camino, aparece junto a su dueño
-    salto: 8,          // m: si su dueño cambia de lugar así de lejos de una vez (la compuerta de PM-01), aparece con él apenas pisa
+    salto: 3,          // m: si su dueño cambia de lugar así de lejos de una vez (la compuerta de PM-01), aparece con él apenas pisa
     ruta: 6000,        // celdas que revisa al buscar un camino
     olfato: { cada: 34, dura: 14, lejos: 12, busca: 3500 }, // en una cacería guía solo hacia la huella o la guarida. cada: s entre una vez y otra · dura: s que va adelante · lejos: más cerca que esto ya no guía · busca: cuadros de calle que revisa
     guardia: { cada: 12, cerca: 3.4, dano: 10, aturde: 1.3 } // frena solo a la que entra por la espalda. cada: s entre una y otra
@@ -1568,6 +1568,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       horapunta: { fuerza: [0.6, 2], calibre: 1.7, fierro: 0.42, enAtaque: 0.25, w: 9, z: 0.42, tope: 2.6, dura: 2.6, lag: 16, tiembla: 0.16, brazo: 0.16, sube: [["tr1", 0.06, 0.05], ["tr2", 0.09, 0.09], ["tr3", 0.08, 0.09], ["cr1", 0.07, 0.06], ["cr2", 0.2, 0.17]] },
       camilla: { fuerza: [0.9, 2], calibre: 1, fierro: 1.1, enAtaque: 0.3, w: 11, z: 0.5, tope: 1.5, dura: 2, recula: 0.5, baja: 0.1, pit: 0.12, rol: 0.13, giro: 0.2 }
     },
+    // la bala en el metal de La Hora Punta (golpes-metal.js). piezas: huesos con plancha · lamina: qué parte de su dibujo es metal (desde u, y entre v y v) · tam: m del hoyo, fijo + parte según el arma · perdigones: a cuántos m se reparten · canto: de cuán de frente tiene que estar la plancha (0 a 1) · fondo: m más adentro que ya no es la puerta · vidrio: qué parte del dibujo es vidrio, y triza: cuánto más grande que un hoyo queda ahí · chispa: cuántas, m/s, grosor y s
+    metal: { max: 24, piezas: ["cab", "puL", "puR"], lamina: [0.75, 0.5, 0.75], tam: [-0.1, 1], color: 0xffb45e, luz: 1.1, canto: 0.6, fondo: 0.9, vidrio: [0.772, 0.802, 0.553, 0.58], triza: 2.2, perdigones: { max: 7, abre: 0.55, tam: [0.34, 0.5] }, chispa: { bala: { n: 26, vel: 7, grueso: 1.3, vida: 0.32 }, perdigon: { n: 7, vel: 4.5, grueso: 1.1, vida: 0.26 } } },
     motor: { // las cinco de City Point (golpes-motor.js) · fierro: lo mínimo que empuja un fierro · dura y vuelve: s doblada y s que tarda en enderezarse · pose: grados, y en largo 40 = 1 m
       fierro: 1.1, tope: 1.8, enAtaque: 0.35, entra: 0.03, dura: 0.2, bala: 0.5, vuelve: 0.6, cabezaTarde: 0.05, pesa: { tabique: 0.85, cortina: 1.3 }, cabeza: { ovillo: 0.4, pliegue: 0.6, tabique: 0.6 }, hunde: { tabique: -0.6 }, cuelloBala: { pliegue: 0.35 }, // cabeza y hunde: qué parte de esa pose le toca a cada una · cuelloBala: con una bala, cuánto se les va el cuello hacia atrás (enteras, se les perdía la cara)
       pose: { pit: 13, rol: 9, lado: 5, lar: 5, agacha: 4, tuerce: 9, pecho: 6, cuello: 16, cabR: 12 },

@@ -28,7 +28,7 @@ function perroPisa(c,x,z,vel,dt,y){
   if(m>1e-4){
     perroMira(c,x,z,dt);const nx=c.x+dx/d*m,nz=c.z+dz/d*m,b=perroTopa(c,(c.x+nx)/2,(c.z+nz)/2)||perroTopa(c,nx,nz);
     if(!b){c.x=nx;c.z=nz;}
-    else if(y!==undefined&&b.y1-Math.min(c.y,y)<1.9){c.y+=7.5*dt;return d;} // su dueño saltó esto: él también
+    else if(y!==undefined&&c.y<y+2&&b.y1-Math.min(c.y,y)<1.9){c.y+=7.5*dt;return d;} // su dueño saltó esto: él también
     else if(!perroTopa(c,nx,c.z))c.x=nx;
     else if(!perroTopa(c,c.x,nz))c.z=nz;
     else{c.sin+=dt;return d;}
@@ -174,7 +174,7 @@ function perroSigue(j,c,dt){
     if(l>5||Math.abs(y-c.y)>2.2){H.length=0;c.sigue=false;break;} // un ascensor o un salto largo: por ahí no puede
     const m=perroPisa(c,x,z,falta/dt,dt,y);falta-=l-m;if(m>0.01)break;H.shift();c.sin=0;
   }
-  if(!H.length){c.sin+=dt;if(c.sin>1.2&&s.onGround)perroAparece(c,s);}
+  if(!H.length){if(!c.pm)perroPisa(c,c.x,c.z,0,dt);c.sin+=dt;if(c.sin>1.2&&s.onGround)perroAparece(c,s);} // sin huellas que seguir: que no se quede en el aire donde iba saltando
 }
 // la que está por pegarle a su dueño desde atrás
 function perroVigila(j){
