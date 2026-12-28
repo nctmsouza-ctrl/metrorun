@@ -245,11 +245,12 @@ def bota(sd, P, n):
 
 def hombro(sd, P, n, lam=3, s=1.0, cuadrada=0.0, cols=None, peso=None):
     """hombrera de láminas con canto y dibujo; cuadrada: 0 redonda … 1 de esquinas (la silueta del ingeniero).
-    peso: cuánto sigue cada lámina al brazo, de arriba abajo; lo demás es del pecho. Así la de arriba se queda sobre el hombro y no se va con el brazo (más de 0,5: con menos, el juego la pasa entera al brazo)"""
-    bn = "sh" + lado(sd); C0 = Vector((sd * (e.SX + 0.004), 0, 1.178)); B = [(86, 26), (36, -8), (4, -36)][:lam]; t0 = arbol_de((bn, "el" + bn[-1])); hechas = []; X = dict(cuero=P.get("cuero"), tachas=P.get("tachas"))
+    peso: cuánto sigue cada lámina al brazo, de arriba abajo; lo demás es del pecho. Así la de arriba se queda sobre el hombro y no se va con el brazo (más de 0,5: con menos, el juego la pasa entera al brazo).
+    Sin peso, el de las chaquetas (hombro_ropa.py): un poco más chica y más baja, porque esa manga ya no es una almohada"""
+    bn = "sh" + lado(sd); baja = 0.0 if peso else 0.008; s *= 1.0 if peso else 0.9; peso = peso or (0.55, 0.75, 0.95); C0 = Vector((sd * (e.SX + 0.004), 0, 1.178 - baja)); B = [(86, 26), (36, -8), (4, -36)][:lam]; t0 = arbol_de((bn, "el" + bn[-1])); hechas = []; X = dict(cuero=P.get("cuero"), tachas=P.get("tachas"))
     ex = 2.0 + 2.2 * cuadrada; base = Vector((0.090, 0.108, 0.094)) * s
     for k in range(lam - 1, -1, -1):
-        b0, b1 = B[k]; fm = (108, 94, 72)[k] if peso else (84, 76, 66)[k]; esc = 1 + 0.07 * (lam - 1 - k)
+        b0, b1 = B[k]; fm = (108, 94, 72)[k]; esc = 1 + 0.07 * (lam - 1 - k)
         def rr(d, esc=esc): return esc / ((abs(d.x) / base.x) ** ex + (abs(d.y) / base.y) ** ex + (abs(d.z) / base.z) ** ex) ** (1 / ex)
         def dr(a, be): return Vector((sd * math.cos(be) * math.cos(a), math.cos(be) * math.sin(a), math.sin(be)))
         class Arb:   # superficie ideal del hombro, o la ropa si sobresale
@@ -257,7 +258,7 @@ def hombro(sd, P, n, lam=3, s=1.0, cuadrada=0.0, cols=None, peso=None):
                 h = t0.ray_cast(o, d, r); q = r - rr(-d); return h if h[0] is not None and h[3] < q else (o + d * q, -d, 0, q)
         od = lambda a, be: (tuple(C0), dr(a * (1 - 0.0 * be), be)); inv = lambda p: (lambda q: (math.atan2(q.y, sd * q.x), math.asin(max(-1, min(1, q.z)))))((p - C0).normalized())
         cp = (cols[k] if cols else (P["a"] if k == 0 else P["b"] if k == 1 else P["a"]))
-        o = forro(bn, od, inv, (RAD(-fm), RAD(fm)), (RAD(b1), lambda u, b0=b0, k=k: RAD(b0 - (10 if k else 0) * abs(2 * u - 1) ** 2)), dis(cp, P["v"], mv=P.get("mv"), emblema=(P["em"], 0, 0.0, 0.026, P.get("ec") or P["v"]) if k == 0 and n in (2, 3) else None, linea=(0.02, P["v"]) if k == 0 and n > 3 else None, peligro=(-0.02, 0.0) if P.get("peligro") and k == 1 else None, **X), Arb(), mat=P["mat"] if k != 1 else P["matb"], g=0.009, sep=0.003, nu=14, nv=7, suave=0, prio=1.35 if k == 0 else 1.1, regla=(lambda p, w=peso[k]: {bn: w, "chest": 1 - w}) if peso else None); hechas.append(o)
+        o = forro(bn, od, inv, (RAD(-fm), RAD(fm)), (RAD(b1), lambda u, b0=b0, k=k: RAD(b0 - (10 if k else 0) * abs(2 * u - 1) ** 2)), dis(cp, P["v"], mv=P.get("mv"), emblema=(P["em"], 0, 0.0, 0.026, P.get("ec") or P["v"]) if k == 0 and n in (2, 3) else None, linea=(0.02, P["v"]) if k == 0 and n > 3 else None, peligro=(-0.02, 0.0) if P.get("peligro") and k == 1 else None, **X), Arb(), mat=P["mat"] if k != 1 else P["matb"], g=0.009, sep=0.003, nu=14, nv=7, suave=0, prio=1.35 if k == 0 else 1.1, regla=lambda p, w=peso[k]: {bn: w, "chest": 1 - w}); hechas.append(o)
     cinta(bn, 1.095, ancho=0.022, hebilla=0.35 * sd, mat="cuero" if P.get("cuero") else "nailon"); return hechas
 
 

@@ -13,19 +13,24 @@ function follajeImagen(n){
   const im=new Image();im.onload=()=>{t.dispose();t.image=im;t.needsUpdate=true;if(typeof SOMBRAS!=="undefined")SOMBRAS.clave=LEJOS.clave="";};im.src="img/tex/follaje/"+n; // la sombra guardada se hizo sin hojas
   return t;
 }
-const FOL_VERT=`attribute vec3 aFol;varying vec3 vFol,vFoP;
+const FOL_VERT=`#ifdef USE_INSTANCING
+#define fMat instanceMatrix
+#elif defined(USE_BATCHING)
+#define fMat batchingMatrix
+#endif
+attribute vec3 aFol;varying vec3 vFol,vFoP;
 `,FOL_VIENTO=`#include <begin_vertex>
 vFol=aFol;vFoP=position;{vec3 fO=vec3(0.);float fE=1.;
-#ifdef USE_BATCHING
-fO=batchingMatrix[3].xyz;fE=length(batchingMatrix[0].xyz);
+#ifdef fMat
+fO=fMat[3].xyz;fE=length(fMat[0].xyz);
 #else
 fO=vec3(position.x,0.,position.z);
 #endif
 float fG=vientoEn(fO.xz),fY=max(0.,position.y)*fE,fF=fO.x*.7+fO.z*.53,fB=min(.5,fY*fY*.0016)*(.25+fG)*(.75+.25*sin(uVT*1.1+fF));
 vec2 fM=uVD*fB;float fP=dot(position,vec3(2.1,1.7,2.6))+fF;fM+=vec2(sin(uVT*2.3+fP),cos(uVT*1.9+fP*1.3))*aFol.y*(.02+.075*fG);
 transformed.y+=sin(uVT*3.1+fP*1.6)*aFol.y*(.012+.05*fG)/fE;
-#ifdef USE_BATCHING
-transformed.xz+=vec2(dot(fM,batchingMatrix[0].xz),dot(fM,batchingMatrix[2].xz))/(fE*fE);
+#ifdef fMat
+transformed.xz+=vec2(dot(fM,fMat[0].xz),dot(fM,fMat[2].xz))/(fE*fE);
 #else
 transformed.xz+=fM*aFol.y;
 #endif

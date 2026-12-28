@@ -96,14 +96,19 @@ function pesDibuja(){
   pesSombras();
 }
 
-// sombra de contacto: una mancha suave bajo cada una para que no parezcan flotar (la del sol sola no alcanza a pegar los pies)
+// sombra de contacto, para que no parezcan flotar (la del sol sola no alcanza a pegar los pies): una mancha chica bajo cada pie o mano, que se cierra al apoyar, y una tenue bajo el tronco, donde esté.
+// Era un solo disco negro fijo en el centro: al irse el cuerpo con un golpe, los pies quedaban fuera de él y parecían en el aire
 const _psM=new THREE.Matrix4();
 function pesSombras(){
   let S=PESV.som;
-  if(!S){const c=mkCanvas(64,64),x=c.getContext("2d"),d=x.createRadialGradient(32,32,2,32,32,31);d.addColorStop(0,"rgba(0,0,0,.62)");d.addColorStop(0.55,"rgba(0,0,0,.3)");d.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=d;x.fillRect(0,0,64,64);
+  if(!S){const c=mkCanvas(64,64),x=c.getContext("2d"),d=x.createRadialGradient(32,32,2,32,32,31);for(const [q,a] of [[0,1],[0.3,0.78],[0.55,0.42],[0.8,0.12]])d.addColorStop(q,`rgba(0,0,0,${CONFIG.golpes.sombra.tronco*a})`);d.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=d;x.fillRect(0,0,64,64);
     const g=new THREE.PlaneGeometry(2,2);g.rotateX(-Math.PI/2);S=PESV.som=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),PESV.max);S.frustumCulled=false;S.renderOrder=1;scene.add(S);}
-  let i=0;const pon=(x,y,z,r,g,k)=>{if(i<PESV.max)S.setMatrixAt(i++,_psM.makeRotationY(g).scale(_pvA.set(r*0.8,1,r*k)).setPosition(x,y+0.03,z));};
-  for(const e of enemies)if(e.pes&&e.g.visible&&e.zm.K&&!(e.air>2)&&e.pes.acc!=="sube"&&pesSeVe(e.x,e.z,6)>=0&&pesSeVe(e.x,e.z,6)<45)pon(e.x,e.y,e.z,PESP[e.pes.k].mancha||0.8,e.g.rotation.y,PESP[e.pes.k].largoM||1.1);
+  let i=0;const W=CONFIG.golpes.sombra,pies=[],pon=(x,y,z,r,g,k)=>{if(i<PESV.max)S.setMatrixAt(i++,_psM.makeRotationY(g).scale(_pvA.set(r*0.8,1,r*k)).setPosition(x,y+0.03,z));};
+  for(const e of enemies)if(e.pes&&e.g.visible&&e.zm.K&&!(e.air>2)&&e.pes.acc!=="sube"&&pesSeVe(e.x,e.z,6)>=0&&pesSeVe(e.x,e.z,6)<45){
+    const P=PESP[e.pes.k],h=e.zm.K.h,a=h[P.raiz],b=h[P.pecho],r=P.mancha||0.8,T=e.grande?2.2:1,sc=Math.hypot(...[4,5,6].map(i=>e.zm.K.raiz.matrixWorld.elements[i]));let x=e.x,z=e.z;
+    for(const L of P.L){const q=h[L[2]];if(!q)continue;const o=q.matrixWorld.elements,n=e.zm.K.V.ori[L[2]][1],pata=L[3]!==null,y=o[13]-e.y-(pata?n*sc:W.mano*T),ad=pata&&L[2][0]==="a"?n*W.punta:0;if(y<W.alto*T)pies.push([o[12]-Math.sin(e.g.rotation.y)*ad,e.y,o[14]-Math.cos(e.g.rotation.y)*ad,W.pie*T*(1-0.75*clamp(y/(W.alto*T),0,1))]);}
+    if(P.L.length&&a&&b){const A=a.matrixWorld.elements,B=b.matrixWorld.elements;x=(A[12]+B[12])/2;z=(A[14]+B[14])/2;pon(x,e.y,z,r*W.ancho,e.g.rotation.y,P.largoM||1.1);}
+    else pon(x,e.y,z,r,e.g.rotation.y,P.largoM||1.1);}
   S.count=i;S.visible=i>0;if(i)S.instanceMatrix.needsUpdate=true;
   // el muerto la lleva hueso por hueso, así tiene la forma del cuerpo: un disco bajo el pecho y otro en la cadera eran un hoyo negro
   let M=PESV.somM,n=0;const Z=CONFIG.golpes.muerto.sombra;
@@ -112,6 +117,7 @@ function pesSombras(){
   for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,6),C=c.V.cae;if(!(d>=0&&d<45)||c.hunde||!c.piso)continue;
     for(const i of C.ord){const a=C.eje[i][0];if(a<0||n>=Z.max||c.sin&&c.sin.has(i)||c.V.gr[i]<0.03)continue;const P=c.P,y=(P[i*3+1]+P[a*3+1])/2-c.piso[i]-c.V.gr[i];if(y>0.9)continue;
       const dx=P[a*3]-P[i*3],dz=P[a*3+2]-P[i*3+2],l=Math.hypot(dx,dz),r=(c.V.gr[i]*Z.ancho+Z.borde)*(1-0.6*clamp(y,0,0.9));M.setMatrixAt(n++,_psM.makeRotationY(Math.atan2(dx,dz)).scale(_pvA.set(r,1,r+l/2)).setPosition((P[i*3]+P[a*3])/2,c.piso[i]+0.03,(P[i*3+2]+P[a*3+2])/2));}}
+  for(const [x,y,z,r] of pies)if(n<Z.max)M.setMatrixAt(n++,_psM.makeScale(r,1,r).setPosition(x,y+0.03,z));
   M.count=n;M.visible=n>0;if(n)M.instanceMatrix.needsUpdate=true;
 }
 

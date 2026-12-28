@@ -31,7 +31,7 @@ function* interiorDetalle(u){
   // locales a la calle: primero su mercadería, donde el montón entero tenga piso libre
   const usados=new Set(),entra=(k,x,z,y,g)=>{const [L,F]=MND_MONTON[k],c=Math.cos(g),s=Math.sin(g),V=[];let ch=null;for(let a=-L;a<=L+0.01;a+=L/3)for(let b=-F;b<=F+0.01;b+=F/2){const px=x+a*c+b*s,pz=z-a*s+b*c,i=Math.floor((px-X0)/E),j=Math.floor((pz-Z0)/E),k2=K(i,j),l=T.get(k2),h=l&&l.find(q=>Math.abs(q[0]-y)<0.02);if(!h||usados.has(k2)||sobre(i,j,y+0.02,1.2))return null;V.push(k2);ch=h[1];}
     if(!libre(x,z,y,F,1))return null;for(const v of V)usados.add(v);return ch;};
-  IDET.merca+=fondoMerca(S.locales,entra,pon);if(S.locales)IDET.locales.push(...S.locales);yield;
+  IDET.merca+=fondoMerca(S.locales,entra,pon);if(S.locales)utSuelta(S.locales,entra);if(S.locales)IDET.locales.push(...S.locales);yield;
   const W=[...BL.values()].filter(o=>o.n>=n*n*0.45&&o.L.length>6),cabe=k=>Math.min(1,C.tope*0.75/(1+W.length*C.piso*k)),CASA=cabe(260)<1?IDET_BARATO:IDET_CASA,raro=cabe(CASA===IDET_CASA?260:165);cuenta=0; // un edificio enorme lleva las piezas más livianas
   for(const o of W){if(++cuenta>15){cuenta=0;yield;}IDET.bloques++;if(o.hay>1)continue;IDET.vacios++;if(R()>C.piso*raro)continue;
     for(let q=0;q<7;q++){const [x,z]=o.L[R()*o.L.length|0],i=Math.floor((x-X0)/E),j=Math.floor((z-Z0)/E);let ok=true;for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])if(!alto(i+a,j+b,o.y)||sobre(i+a,j+b,o.y,1.2)){ok=false;break;}

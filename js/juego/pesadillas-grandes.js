@@ -5,7 +5,7 @@
               Las sondas enganchan, tiran y pinchan: lento y borroso un rato. Puntos débiles: las tres cabezas y las dos bolsas de suero
    Corre igual jugando solo y en el servidor. Script clásico: va después de pesadillas-mentes.js. */
 "use strict";
-// caja: medio ancho, medio largo, abajo, arriba y cuánto va adelante del centro (m): los tiros y el cuerpo usan esta caja girada, no un cilindro · grande: casi no la mueven los golpes y no se duerme
+// caja: medio ancho, medio largo, abajo, arriba y cuánto va adelante del centro (m): los tiros usan esta caja girada, no un cilindro (el cuerpo que no se atraviesa va en cuerpos-solidos.js) · grande: casi no la mueven los golpes y no se duerme
 Object.assign(PES_T,{
   camilla:{grande:true,vida:26,vel:4.5,anda:1.5,giro:2.8,r:0.95,h:2.7,blanco:1.3,caja:[1.05,2.6,0.3,3.1],xp:6,kb:0.05,debil:2,ver:28,pausa:[1.3,2.3],
     turno:[6,9.5],desmaya:0.09,suero:0.05,
@@ -17,13 +17,6 @@ PES_ACC.push("tensa","lanza","jala","pincha","brinca","gira","chilla","espanto",
 
 /* ---- cuerpo grande ---- dónde está (x,z) visto desde e: [adelante, a su derecha] */
 const pesRel=(e,x,z)=>{const g=-e.g.rotation.y-Math.PI/2,c=Math.cos(g),s=Math.sin(g),dx=x-e.x,dz=z-e.z;return[dx*c+dz*s,dz*c-dx*s];};
-// nadie queda metido dentro: lo corre hacia el costado más cercano
-function pesEstorba(e,C){
-  const [a,l,,,f=0]=C.caja;for(const j of players){const s=j.st;if(s.agT>0||!pesSirve(j)||s.y>e.y+C.h||s.y<e.y-2)continue;
-    const [p0,q]=pesRel(e,s.x,s.z),p=p0-f;if(Math.abs(p)>l+0.3||Math.abs(q)>a+0.3)continue;const g=-e.g.rotation.y-Math.PI/2,c=Math.cos(g),w=Math.sin(g);
-    const L=l+0.32-Math.abs(p),A=a+0.32-Math.abs(q),va=lado=>{const m=Math.min(0.16,lado?A:L)*Math.sign((lado?q:p)||1),x=s.x+(lado?-w:c)*m,z=s.z+(lado?c:w)*m;if(pointInBox(x,s.y+0.9,z,0.3))return false;s.x=x;s.z=z;return true;};
-    va(A<L)||va(A>=L);} // si por el lado más corto hay un muro, por el otro
-}
 // rayo contra la caja girada de e; distancia o -1
 function rayoCaja(e,ox,oy,oz,dx,dy,dz,m){
   const [a,l,y0,y1,f=0]=e.caja,g=-e.g.rotation.y-Math.PI/2,c=Math.cos(g),s=Math.sin(g),X=ox-e.x-c*f,Z=oz-e.z-s*f,Y=e.y+(e.air||0);let t0=0,t1=1e9;
@@ -40,7 +33,7 @@ function camTurno(e,a,C,k){a.x=[k??(a.x[0]+1+(simRnd()*2|0))%3,a.x[1]];a.turT=si
 function camSuelta(e,a){const q=a.preso;a.preso=null;a.x=[a.x[0],camBolsas(a)];if(q&&!q.npc)pesAlarga(q);}
 PES_ES.camilla={
   nace(e,a,C){a.x=[simRnd()*3|0,3];a.bol=[e.max*C.suero,e.max*C.suero];a.turT=simRR(...C.turno);a.caeT=0;a.estT=simRR(1,3);a.fase=simRnd()*6;},
-  paso(e,C,a,dt){pesEstorba(e,C);a.fase+=dt;if((a.turT-=dt)<=0&&a.acc==="anda"){a.sig=(a.x[0]+1+(simRnd()*2|0))%3;a.turT=simRR(...C.turno);pesPoner(e,"disputa");}
+  paso(e,C,a,dt){a.fase+=dt;if((a.turT-=dt)<=0&&a.acc==="anda"){a.sig=(a.x[0]+1+(simRnd()*2|0))%3;a.turT=simRR(...C.turno);pesPoner(e,"disputa");}
     if(a.acc==="anda"&&a.x[0]===CAM_FELIZ&&!(e.prov>0)&&!(e.stun>0)&&(a.estT-=dt)<=0){a.estT=99;pesPoner(e,"estrena");}},
   ataca(e,a,j,d,C){
     if(a.x[0]===CAM_FELIZ)return d<5&&pesEmpieza(e,"brinca",j);

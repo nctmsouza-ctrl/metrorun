@@ -4,13 +4,14 @@
    Lo usan los que arman interiores (bLocal en maipu-b-piezas.js). Script clásico. */
 "use strict";
 // antes de armar: hasta dónde llegaba cada lote. Después se le pasa a fondoPinta
-function fondoMarca(){const M=new Map();if(!SIN_DIBUJO&&AS&&CONFIG.mundo.fondo)for(const k in AS.B)M.set(AS.B[k],AS.B[k].nv);return M;}
+function fondoMarca(){const M=new Map();if(!SIN_DIBUJO&&AS&&CONFIG.mundo.fondo)for(const k in AS.B)M.set(AS.B[k],AS.B[k].nv);M.ut=AS.ut?AS.ut.length:0;return M;}
 const FONDO_NO=/^(lamp|gfake|glass|mugre)$/;
 function fondoPinta(M,w,d,y,h){
   const C=CONFIG.mundo.fondo;if(SIN_DIBUJO||!AS||!C)return;const [ox,oz]=FO,[ex,ez]=FE,[fx,fz]=FF,E=ex*ex+ez*ez||1,D=fx*fx+fz*fz||1,L=Math.max(C.largo,d*0.9);
   for(const k in AS.B){const B=AS.B[k];if(FONDO_NO.test(B.k))continue;const p=B.p.a,c=B.c.a;
     for(let i=(M.get(B)||0)*3,n=B.nv*3;i<n;i+=3){const X=p[i]-ox,Z=p[i+2]-oz,v=(X*fx+Z*fz)/D,u=(X*ex+Z*ez)/E;if(v<-0.05||u<-0.3||u>w+0.3)continue;
-      const t=clamp(v/L,0,1),a=1-(1-C.queda)*Math.pow(t,C.cae),s=clamp((p[i+1]-y)/h,0,1),q=a*(1-C.cielo*s*s*(0.35+0.65*t));c[i]*=q*(1-0.06*t);c[i+1]*=q;c[i+2]*=q*(1+0.04*t);}}
+      const t=clamp(v/L,0,1),a=(1-(1-C.queda)*Math.pow(t,C.cae))*(1+C.boca*Math.pow(1-t,3)),s=clamp((p[i+1]-y)/h,0,1),q=a*(1-C.cielo*s*s*(0.35+0.65*t));c[i]*=q*(1-0.06*t);c[i+1]*=q;c[i+2]*=q*(1+0.04*t);}}
+  if(AS.ut)for(let i=M.ut||0;i<AS.ut.length;i++){const q=AS.ut[i],v=((q.x-ox)*fx+(q.z-oz)*fz)/D;const t=clamp(v/L,0,1);q.luz=(1-(1-C.queda)*Math.pow(t,C.cae))*(1+C.boca*Math.pow(1-t,3));}
 }
 // Qué vendía cada local y quedó botado cerca de la entrada. Los montones están en menudencias.js; los reparte interiorDetalle, que ya sabe dónde hay piso libre
 const FONDO_MERCA={almacen:["merca1","merca2","merca3"],soda:["merca2","merca4"],peluqueria:["merca4"],libreria:["merca5"],tramites:["merca5"],ropa:["merca6"],ferreteria:["merca3"],club:["merca2"],vacio:["merca3","merca4"],taller:["merca3"],optica:["merca5"],medico:["merca5","merca7"],bar:["merca2","merca4"],botilleria:["merca2"],celulares:["merca5","merca7"],joyas:["merca5"],flores:["merca3"],jardin:["merca3"],
@@ -21,7 +22,7 @@ function fondoAnota(w,d,y,rubro){if(SIN_DIBUJO||!AS||!CONFIG.mundo.fondo)return;
 // cuánta luz le llega a una cosa puesta en el piso de un local; 1 fuera de ellos
 function fondoLuz(L,x,z,y){
   const C=CONFIG.mundo.fondo;if(!C||!L)return 1;
-  for(const l of L){if(Math.abs(l.y-y)>1.2)continue;const X=x-l.o[0],Z=z-l.o[1],u=(X*l.e[0]+Z*l.e[1])/(l.e[0]**2+l.e[1]**2),v=(X*l.f[0]+Z*l.f[1])/(l.f[0]**2+l.f[1]**2);if(u<0||u>l.w||v<0||v>l.d)continue;return 1-(1-C.queda)*Math.pow(clamp(v/Math.max(C.largo,l.d*0.9),0,1),C.cae);}
+  for(const l of L){if(Math.abs(l.y-y)>1.2)continue;const X=x-l.o[0],Z=z-l.o[1],u=(X*l.e[0]+Z*l.e[1])/(l.e[0]**2+l.e[1]**2),v=(X*l.f[0]+Z*l.f[1])/(l.f[0]**2+l.f[1]**2);if(u<0||u>l.w||v<0||v>l.d)continue;const t=clamp(v/Math.max(C.largo,l.d*0.9),0,1);return (1-(1-C.queda)*Math.pow(t,C.cae))*(1+C.boca*Math.pow(1-t,3));}
   return 1;
 }
 // reparte la mercadería: cabe(k,x,z,y,g) dice si hay piso libre para ese montón y pon lo deja ahí

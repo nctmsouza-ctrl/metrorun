@@ -1,6 +1,6 @@
 /* Metrorunners · js/mundo/fachadas.js — lo que junta un edificio de verdad por fuera: bajadas de agua, equipos de aire, tableros con su cañería, rejillas, faroles muertos
    y cables en los muros; estanques, antenas, parabólicas, ventilaciones y condensadores en los techos. Dónde va cada cosa lo buscó tools/fachadas-lugares.js mirando el mapa
-   armado (fachadas-*-datos.js). Todo va en una sola malla repetida, como los árboles. Solo dibujo: nada choca. CONFIG.mundo.fachadas. Script clásico. */
+   armado (fachadas-*-datos.js). Va una malla repetida por forma, como los árboles (repetidas.js). Solo dibujo: nada choca. CONFIG.mundo.fachadas. Script clásico. */
 "use strict";
 const FACH={L:[],m:null,t:0};
 /* ---- piezas: el muro queda en z = 0 y la cosa sale hacia +z; en el techo, el suelo es y = 0 ---- */
@@ -61,22 +61,22 @@ const FACH_K={e:"estanque",a:"antena",p:"parabola",h:"hongo",m:"motor",b:"bajada
 // tonos en que se pinta cada cosa (multiplican los de la pieza)
 const FACH_TONO={estanque:[[.16,.17,.18],[.34,.5,.66],[.95,.93,.86],[.2,.22,.22]],bajada:[[1,1,.96],[.5,.5,.48],[.95,.86,.74],[.62,.7,.72]],def:[[1,1,1],[.86,.84,.78],[.72,.7,.65]]};
 function fachadasArma(){
-  if(SIN_DIBUJO)return;const T=FACH_MUROS+FACH_TECHOS,num=(i,n)=>parseInt(T.substr(i,n),36),R=aRand(6121),formas={};let nv=0,ni=0;
-  for(const k in FACH_G)formas[k]=FACH_G[k].map(f=>{const G=fachPieza();f(G);nv+=G.k;ni+=G.i.length;return G;});
-  const N=T.length/16,m=FACH.m=new THREE.BatchedMesh(N,nv,ni,loteMaterial(MATB.PZ_MET)),id={};
-  for(const k in formas)id[k]=formas[k].map(G=>{const q=new THREE.BufferGeometry();for(const [n,a,s] of [["position",G.p,3],["normal",G.n,3],["uv",G.u,2],["color",G.c,3]])q.setAttribute(n,new THREE.Float32BufferAttribute(a,s));q.setIndex(G.i);return m.addGeometry(q);});
+  if(SIN_DIBUJO)return;const T=FACH_MUROS+FACH_TECHOS,num=(i,n)=>parseInt(T.substr(i,n),36),R=aRand(6121),formas={};
+  for(const k in FACH_G)formas[k]=FACH_G[k].map(f=>{const G=fachPieza();f(G);return G;});
+  const N=T.length/16,id={},H=[],cabe=[],P=[];
+  for(const k in formas)id[k]=formas[k].map(G=>{const q=new THREE.BufferGeometry();for(const [n,a,s] of [["position",G.p,3],["normal",G.n,3],["uv",G.u,2],["color",G.c,3]])q.setAttribute(n,new THREE.Float32BufferAttribute(a,s));q.setIndex(G.i);cabe.push(0);return H.push(q)-1;});
   const M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(0,0,0,"YXZ"),p=new THREE.Vector3(),s=new THREE.Vector3(),col=new THREE.Color();
   for(let i=0;i<T.length;i+=16){const c=T[i],k=FACH_K[c],x=num(i+1,4)/100-500,z=num(i+5,4)/100-600,y=num(i+9,3)/100-5,g=num(i+12,2)/1295*6.28319,l=num(i+14,2)/10,te=FACH_TECHO.includes(c);
     let v=R()*id[k].length|0,sx=1,sy=1,lad=0;if(k==="bajada"){const H=[3,4.5,7,11];v=0;for(let j=1;j<4;j++)if(Math.abs(H[j]-l)<Math.abs(H[v]-l))v=j;sy=l/H[v];}else if(k==="cable")sx=l*(R()<0.5?-1:1);else if(k==="antena")lad=(R()-0.5)*(R()<0.25?0.5:0.1);else if(k==="clima"||k==="farol"||k==="rejilla")lad=R()<0.2?(R()-0.5)*0.16:0;
     if(sx<0){sx=-sx;} // sin espejar: dejaría las caras al revés
-    const j=m.addInstance(id[k][v]),giro=te?g+(R()*4|0)*1.5708+(k==="estanque"||k==="motor"?0:R()):g;m.setMatrixAt(j,M.compose(p.set(x,y,z),q.setFromEuler(e.set(0,giro,lad)),s.set(sx,sy,1)));
-    const t=FACH_TONO[k]||FACH_TONO.def,w=t[R()*t.length|0],b=0.82+R()*0.25;m.setColorAt(j,col.setRGB(w[0]*b,w[1]*b,w[2]*b));m.setVisibleAt(j,false);FACH.L.push([j,x,z,te?1:0,false]);}
-  m.sortObjects=false;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.matrixAutoUpdate=false;m.name="fachadas";m.computeBoundingSphere();m.geometry.boundingSphere=m.boundingSphere.clone();scene.add(m);BATM.push(m);fachadasPaso(1);
+    const j=P.length,giro=te?g+(R()*4|0)*1.5708+(k==="estanque"||k==="motor"?0:R()):g;M.compose(p.set(x,y,z),q.setFromEuler(e.set(0,giro,lad)),s.set(sx,sy,1));
+    const t=FACH_TONO[k]||FACH_TONO.def,w=t[R()*t.length|0],b=0.82+R()*0.25;P.push([M.clone(),col.setRGB(w[0]*b,w[1]*b,w[2]*b).clone()]);cabe[id[k][v]]++;FACH.L.push([j,x,z,te?1:0,false,id[k][v]]);}
+  const m=FACH.m=repetidas("fachadas",loteMaterial(MATB.PZ_MET),H,cabe,N);P.forEach(([M,c],i)=>rptPone(m,i,M,c));rptEntra(m);fachadasPaso(1);
 }
 // solo se dibuja lo que está cerca: los techos se ven de más lejos, porque dan la silueta
 function fachadasPaso(dt){
   if(!FACH.m||(FACH.t-=dt)>0)return;FACH.t=0.35;const V=CONFIG.mundo.fachadas.ve,cx=camera.position.x,cz=camera.position.z;
-  for(const a of FACH.L){const r=V[a[3]]*(a[4]?1.06:1),x=a[1]-cx,z=a[2]-cz,v=x*x+z*z<r*r;if(v!==a[4]){a[4]=v;FACH.m.setVisibleAt(a[0],v);}}
+  for(const a of FACH.L){const r=V[a[3]]*(a[4]?1.06:1),x=a[1]-cx,z=a[2]-cz,v=x*x+z*z<r*r;if(v!==a[4]){a[4]=v;FACH.m.g[a[0]]=v?a[5]:-1;FACH.m.sucio=true;}}
 }
 /* cosas repetidas por toda la ciudad (muebles de las escenas, montones de basura): una sola malla por material, en vez de una por cuadro de mapa y por cosa.
    P: [[geometría, [[x,y,z,giro,tamaño,color]…]]…]. Se dibuja lo que está a menos de ve metros y a la vista. El material va aparte del que usan las mallas sueltas:

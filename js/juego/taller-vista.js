@@ -41,13 +41,13 @@ function oficioLista(o){
   return L;
 }
 const bandejaDe=(nombre,rotulo,mejoras)=>Object.assign(Object.create(alijoBandeja),{nombre,rotulo,mejoras});
-function bandejaAbre(b){alijoBandeja.ajusta();alijoCuad.ordenar();openBackpack(false,b);}
+function bandejaAbre(b){alijoAcomoda();openBackpack(false,b);}
 function tallerAbrir(){bandejaAbre(bandejaDe("Taller · nivel "+tallerNivel(ciclo.alijo),"Reparar y fabricar",tallerLista));}
 function oficioAbrir(o){if(zonaEntrega(o)||encEntregaA(o))return;const q=OFI_[o];OFIV.habla=o;if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);oficioDice(o,q.sinLuz&&!pmLuz()?q.sinLuz[0]:q.saluda,true);}else oficioCharla(o);bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
 // true si el suceso era de aquí (lo llama cicloSuceso)
 function tallerSuceso(e,mio){
   if(e.t==="repara"){if(mio)sfx("clava");}
-  else if(e.t==="nohay"){if(mio)toast(e.por==="ya"?"YA ESTÁ MEJORADO":e.por==="saco"?"LO SACÓ "+misEl(e.q)+" · YA NO QUEDA":"YA NO ALCANZA CON LO DEL ALIJO","#ffb347",true);}
+  else if(e.t==="nohay"){if(mio)inventario.olvida();if(mio)toast(e.por==="ya"?"YA ESTÁ MEJORADO":e.por==="saco"?"LO SACÓ "+misEl(e.q)+" · YA NO QUEDA":"YA NO ALCANZA CON LO DEL ALIJO","#ffb347",true);}
   else if(e.t==="rescate")toast(OFI_[e.o].nombre.toUpperCase()+", "+OFI_[e.o].oficio.toUpperCase()+", YA ESTÁ EN PM-01","#83ffd7",true);
   else return false;
   return true;
