@@ -59,7 +59,17 @@ const r = JSON.parse(evaluar(`(() => {
   si('ninguna vieja existe', Object.keys(CONFIG.cosasViejas).every(id => !I.piezas[id] && !CONFIG.armas[id] && !CONFIG.municion[id]));
   const roto = copia(B); roto.piezas = [['nada', 1, 0, 0, 0], ['medkit', 99, 0, 0, 0], ['scrap', 1, -5, 0, 0], null, ['scrap', 1, 0, 0, 0], ['circuit', 1, 0, 0, 0]]; const z = nueva(); z.importState(roto); si('rota completa', foto(z) === q0); sana('rota', z);
   // dejar una parte y dejar todo
-  B = nueva(); B.begin(); B.add('scrap', 20); const s0 = B.quantity('scrap'); si('deja un montón', B.soltar('scrap', 5) && B.quantity('scrap') === s0 - 5); sana('deja', B); si('propia no se deja', !B.soltar('cerrojo') && B.quantity('cerrojo') === 1);
+  B = nueva(); B.begin(); B.add('scrap', 20); const s0 = B.quantity('scrap'); si('deja un montón', B.soltar('scrap', 5) && B.quantity('scrap') === s0 - 5); sana('deja', B); si('el tubo no se deja', !B.soltar('tubo') && B.quantity('tubo') === 1);
+  // las armas del traje, las del personaje y la pistola se dejan, no vuelven solas al cargar, y una partida de antes las recibe
+  { const kg = B.weight(), L = [...armasMias(), 'pistol']; si('las suyas se dejan', L.every(id => B.soltar(id)) && B.weight() < kg - 5 && AR.id === 'tubo' && !L.some(id => B.quantity(id))); sana('solo el tubo', B);
+    const o = nueva(); o.importState(copia(B)); si('no vuelven solas', !L.some(id => o.quantity(id)) && o.ranura('cuerpo') === 'tubo'); sana('sin las suyas', o);
+    const antes = copia(B); delete antes.libres; o.importState(antes); si('partida de antes', L.every(id => o.quantity(id))); }
+  // cambiar de traje con el arma en el alijo no la duplica, y si se perdió, el traje trae otra
+  { const T = (p, id, h, g) => { const r = trajeArmas(p, id, a => h.includes(a), a => g.includes(a)); return [r.sale, r.entra, r.igual, r.de.sin, r.a.sin, r.a.tenia].map(v => v === true ? 1 : v || 0).join(); }, P = (voc, trajes = {}) => ({ voc, trajes });
+    const casos = { normal: [T(P('atleta'), 'ingeniero', ['subfusil'], []), 'subfusil,clavadora,0,0,0,0'], guardada: [T(P('atleta'), 'ingeniero', [], ['subfusil']), '0,clavadora,0,1,0,0'], alijo: [T(P('ingeniero', { atleta: { sin: true } }), 'atleta', ['clavadora'], ['subfusil']), 'clavadora,0,0,0,1,0'],
+      perdida: [T(P('ingeniero', { atleta: { sin: true } }), 'atleta', ['clavadora'], []), 'clavadora,subfusil,0,0,0,0'], recuperada: [T(P('ingeniero', { atleta: { sin: true } }), 'atleta', ['clavadora', 'subfusil'], []), 'clavadora,subfusil,0,0,0,0'], suya: [T(P('atleta'), 'grafitera', ['subfusil', 'revolver'], []), 'subfusil,revolver,0,0,0,1'],
+      medica: [T(P('atleta'), 'medica', ['subfusil'], ['pistol']), 'subfusil,0,0,0,0,0'], misma: [T(P('grafitera', { cantante: { sin: true } }), 'cantante', ['revolver'], ['revolver']), '0,revolver,1,1,0,0'] };
+    for (const k in casos) si('traje ' + k + ' ' + casos[k][0], casos[k][0] === casos[k][1]); si('sin se guarda', trajesLimpio({ atleta: { sin: true } }).atleta.sin === true); }
   // bolsillo seguro: ordenar no lo toca, sigue siendo bolsillo con una mochila más grande, y vuelve con lo guardado
   B = nueva(); B.begin(); B.add('joyas', 1); C = B.rejilla(); si('al bolsillo', C.mover(C.piezas.findIndex(p => p.id === 'joyas'), 9, 3, 0) && B.bolsillo().cosas.join() === 'joyas,1');
   B.ordenar(); si('ordenar respeta el bolsillo', B.bolsillo().cosas.join() === 'joyas,1'); sana('bolsillo', B); B.mejorar(1); si('bolsillo al agrandar', B.bolsillo().cosas.join() === 'joyas,1'); sana('agrandada', B);
