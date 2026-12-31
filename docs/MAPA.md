@@ -135,9 +135,9 @@ _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajarito
 _Se cumple cuando le toca seguir a quien la espera. Hay un solo turno para todos: con setTimeout de 0, los paso_
 `PREP:7` `turnoSigue:15` `GLB_LISTO:26` `prepHilos:27` `fotoCopia:44` `fotoChica:46` `glbAdelanta:48` `fotoAbre:55` `texturaSube:62` `prepReloj:64` `texturaPone:66` `prepPaso:69` `programasQuedan:78` `conJugador:80` `PREP_MAPAS:85` `compila:88` `progCupo:101` `compilaTramos:103` `prepMalla:118` `prepara:120` `postProgramas:127` `mundoListo:133`
 
-## js/core/duerme.js — 3 KB, 33 líneas
+## js/core/duerme.js — 4 KB, 46 líneas
 _cambia todas las imágenes de d por las de otro lado (0: completas)_
-`DUE:5` `duermeCuida:6` `duermeCambia:13` `duermePaso:25`
+`DUE:5` `duermeCuida:6` `duermeMenu:15` `duermeCambia:26` `duermePaso:38`
 
 ## js/core/puerta.js — 7 KB, 72 líneas
 _ya: por material, las combinaciones que ya se pueden dibujar · va: las que se están armando · geo: número de c_
@@ -195,9 +195,9 @@ _límite poniente del campus, al sur de 5 de Abril_
 _la compuerta de PM-01, vista desde afuera_
 `MAIPU_DATA:6` `_inRect:67` `MAIPU_MAP:72`
 
-## js/mundo/ciudad.js — 16 KB, 309 líneas
+## js/mundo/ciudad.js — 17 KB, 312 líneas
 _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio de ese edificio, para poder apagar_
-`LOTE:6` `BATCH:7` `WIND_U:16` `mkMat:17` `bat:89` `VCK:95` `vcOf:96` `QFINO:102` `quad:103` `box:134` `flat:143` `glowAt:144` `BATM:149` `LOTE_MAX:153` `partirLote:154` `ORDEN_PISO:163` `flushBatches:164` `MATB:185` `winTex:188`
+`LOTE:6` `BATCH:7` `WIND_U:16` `mkMat:17` `bat:89` `VCK:95` `vcOf:96` `QFINO:102` `quad:103` `box:134` `flat:143` `glowAt:144` `BATM:149` `LOTE_MAX:153` `partirLote:154` `ORDEN_PISO:166` `flushBatches:167` `MATB:188` `winTex:191`
 
 ## js/mundo/viento.js — 3 KB, 33 líneas
 _fuerza de la ráfaga en un punto, de 0 a 1: en promedio 0,4_
@@ -930,9 +930,19 @@ _1. caras que miran hacia arriba, en una grilla de 25 cm: por celda, sus alturas
 
 ## js/mundo/ensambla-barrios.js — 0 KB, 4 líneas
 
-## js/mundo/maipu-ensamblado.js — 7 KB, 91 líneas
+## js/mundo/maipu-ensamblado.js — 6 KB, 58 líneas
 _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su miedo (jaurías al sur y poniente, b_
-`ZCAMPS:7` `RAIN:84`
+`ZCAMPS:7`
+
+## js/mundo/ensambla-calle.js — 0 KB, 5 líneas
+
+## js/mundo/ensambla-detalle.js — 1 KB, 5 líneas
+
+## js/mundo/ensambla-veredas.js — 0 KB, 5 líneas
+
+## js/mundo/ensambla-lotes.js — 2 KB, 37 líneas
+_respiraderos de vapor_
+`RAIN:30`
 
 ## js/mundo/duelo-arena.js — 7 KB, 104 líneas
 _desde aquí, coordenadas respecto del centro_
