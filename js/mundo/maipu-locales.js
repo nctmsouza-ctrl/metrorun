@@ -467,8 +467,8 @@ const ML_DIB={mujer:[[-0.06,0.05,0.06,0.2],[-0.1,-0.05,0.1,0.05],[-0.16,-0.2,0.1
 function mlCartel(x,z,r,tipo,c){mlAt(x,z,r);for(const u of [-0.3,0.28])pb("met",u,3.35,-0.01,u+0.02,ML.h,0.01,MLG);pb("lac",-0.4,2.85,-0.02,0.4,3.35,0.02,MLB);pb("lac",-0.4,2.78,-0.022,0.4,2.86,0.022,c);
   for(const [a,b,d,e] of ML_DIB[tipo])for(const z0 of [0.02,-0.026])pb("lac",a,3.12+b,z0,d,3.12+e,z0+0.006,c,4|8);}
 // llena un rectángulo con muebles en filas rectas: barras dobles, mesas y una percha redonda por fila
-function mlSeccion(x0,z0,x1,z1,pal,R){let f=0;for(let z=z0;z+1.1<=z1+0.01;z+=2.15,f++){let i=f;for(let x=x0;x+1.5<=x1+0.01;x+=2.5,i++){ML.pal=pal;
-  if(i%4===1)mlSuelta(x,z,1.5,1.0,0,(w,d)=>mlMesaDoblada(w,d,R));else if(i%4===3)mlSuelta(x+0.1,z,1.2,1.2,0,()=>mlRackRedondo(R));else mlSuelta(x,z,1.5,1.1,0,(w,d)=>mlBarraDoble(w,d,R));}}}
+function* mlSeccion(x0,z0,x1,z1,pal,R){let f=0;for(let z=z0;z+1.1<=z1+0.01;z+=2.15,f++){let i=f;for(let x=x0;x+1.5<=x1+0.01;x+=2.5,i++){ML.pal=pal;
+  if(i%4===1)mlSuelta(x,z,1.5,1.0,0,(w,d)=>mlMesaDoblada(w,d,R));else if(i%4===3)mlSuelta(x+0.1,z,1.2,1.2,0,()=>mlRackRedondo(R));else mlSuelta(x,z,1.5,1.1,0,(w,d)=>mlBarraDoble(w,d,R));yield;}}}
 // pasillo principal: otro tono de cerámica con filete oscuro a los lados
 function mlPasillo(x0,z0,x1,z1){PF=ML.pf;pb("pybal",x0,0.008,z0,x1,0.012,z1,mlRGB(0x9a958c),1|2|8|16|32);const t=0.09;for(const [a,b,c,d] of x1-x0>z1-z0?[[x0,z0,x1,z0+t],[x0,z1-t,x1,z1]]:[[x0,z0,x0+t,z1],[x1-t,z0,x1,z1]])pb("marmol",a,0.012,b,c,0.015,d,mlRGB(0x4a4846),1|2|8|16|32);mlToma(x0,z0,x1,z1);}
 // entrada por 5 de Abril: pasillo al centro desde el portón, islas de cosmética a los lados, muros de perfumería y vitrinas a la calle
@@ -479,28 +479,29 @@ function mlMultiEntrada(R){const W=ML.W,D=ML.D,c=mlRGB(0xc88a9a),n=mlRGB(0x2a242
   for(const [x0,x1] of [[0.4,4.5],[8.8,13.5]]){PF=ML.pf;pb("lac",x0,0.02,D-1.15,x1,0.4,D-0.1,MLB);pb("lac",x0,0.4,D-1.2,x1,2.3,D-1.15,mlRGB(x0<5?0x2a5aa8:0xe4ddd0));pcol(x0,D-1.2,x1,D-0.1,2.3);}
   PY+=0.4;for(const x of [0.7,1.5,3.5])  {mlAt(x,D-1.05,0);mlLavadora(R);}ML.pal=ML_PAL.mujer;for(let i=0;i<5;i++){mlAt(9.1+i*0.85,D-0.95+(i%2)*0.2,0);mlManiqui(R,i%3!==2);}PY-=0.4;}
 // salón del primer piso: pasillo en L desde 5 de Abril hasta la puerta del pasillo del mall, cajas al centro y una sección por sector
-function mlMultiPiso1(R){const W=ML.W,D=ML.D,cM=mlRGB(0xa83a5a),cH=mlRGB(0x2a3f5e),cN=mlRGB(0xe0a030),cZ=mlRGB(0x6a4a34),cD=mlRGB(0x3a8a5a),za=13.0,zb=16.0;
+// por pedazos (yield): entera detenía el juego al pasar corriendo frente al mall
+function* mlMultiPiso1(R){const W=ML.W,D=ML.D,cM=mlRGB(0xa83a5a),cH=mlRGB(0x2a3f5e),cN=mlRGB(0xe0a030),cZ=mlRGB(0x6a4a34),cD=mlRGB(0x3a8a5a),za=13.0,zb=16.0;
   mlPasillo(2.9,zb,6.1,D);mlPasillo(0.6,za,W,zb);mlToma(W-2.4,9.6,W,19.4);
   const muro=(pal,c)=>(w,d)=>{ML.pal=pal;mlMuroSeccion(w,d,R,c);};
   // fondo: niños al poniente, calzado al centro, deporte al oriente con los probadores
-  for(let x=0.5;x+2.4<14.6;x+=2.4)mlMuro("b",x,2.4,0.45,muro(ML_PAL.ninos,cN));for(let x=14.9;x+2.4<28;x+=2.4)mlMuro("b",x,2.4,0.4,(w,d)=>mlMuroZapatos(w,d,R,cZ));
-  for(let x=28.1;x+1.2<34.4;x+=1.2)mlMuro("b",x,1.2,1.4,(w,d)=>mlProbador(w,d,R));for(let x=34.6;x+2.4<W-0.3;x+=2.4)mlMuro("b",x,2.4,0.45,muro(ML_PAL.deporte,cD));
-  for(let z=0.6;z+2.4<za-0.2;z+=2.4)mlMuro("l",z,2.4,0.45,muro(ML_PAL.ninos,cN));for(let z=zb+0.3;z+2.4<D-0.3;z+=2.4)mlMuro("l",z,2.4,0.45,muro(ML_PAL.mujer,cM));
-  for(let z=0.6;z+2.4<9.6;z+=2.4)mlMuro("r",z,2.4,0.45,muro(ML_PAL.deporte,cD));for(let z=19.6;z+2.4<D;z+=2.4)mlMuro("r",z,2.4,0.45,muro(ML_PAL.hombre,cH));
+  for(let x=0.5;x+2.4<14.6;x+=2.4){mlMuro("b",x,2.4,0.45,muro(ML_PAL.ninos,cN));yield;}for(let x=14.9;x+2.4<28;x+=2.4){mlMuro("b",x,2.4,0.4,(w,d)=>mlMuroZapatos(w,d,R,cZ));yield;}
+  for(let x=28.1;x+1.2<34.4;x+=1.2){mlMuro("b",x,1.2,1.4,(w,d)=>mlProbador(w,d,R));yield;}for(let x=34.6;x+2.4<W-0.3;x+=2.4){mlMuro("b",x,2.4,0.45,muro(ML_PAL.deporte,cD));yield;}
+  for(let z=0.6;z+2.4<za-0.2;z+=2.4){mlMuro("l",z,2.4,0.45,muro(ML_PAL.ninos,cN));yield;}for(let z=zb+0.3;z+2.4<D-0.3;z+=2.4){mlMuro("l",z,2.4,0.45,muro(ML_PAL.mujer,cM));yield;}
+  for(let z=0.6;z+2.4<9.6;z+=2.4){mlMuro("r",z,2.4,0.45,muro(ML_PAL.deporte,cD));yield;}for(let z=19.6;z+2.4<D;z+=2.4){mlMuro("r",z,2.4,0.45,muro(ML_PAL.hombre,cH));yield;}
   // muro sur (espalda de los locales de la calle): mujer hasta la mitad, después hombre
-  for(let x=12.2;x+2.4<W-0.7;x+=2.4){mlToma(x,D-0.5,x+2.4,D);mlAt(x+2.4,D,2);muro(x<27?ML_PAL.mujer:ML_PAL.hombre,x<27?cM:cH)(2.4,0.45);}
+  for(let x=12.2;x+2.4<W-0.7;x+=2.4){mlToma(x,D-0.5,x+2.4,D);mlAt(x+2.4,D,2);muro(x<27?ML_PAL.mujer:ML_PAL.hombre,x<27?cM:cH)(2.4,0.45);yield;}
   // cajas en isla al centro, con mesón largo y filas a ambos lados
   mlSuelta(22.8,18.4,5.6,2.4,0,(w,d)=>{const az=mlRGB(0x2a4a8a);for(const z of [0,d-0.6]){pb("lac",0,0.06,z,w,1.0,z+0.6,MLB);pb("marmol",-0.03,1.0,z-0.03,w+0.03,1.04,z+0.63,MLB);pcol(0,z,w,z+0.6,1.04);}for(const z of [-0.006,d])pb("lac",0.1,0.3,z,w-0.1,0.8,z+0.006,az);
     pb("lac",w/2-1.2,0,d/2-0.15,w/2+1.2,1.5,d/2+0.15,az);pcol(w/2-1.2,d/2-0.15,w/2+1.2,d/2+0.15,1.5);for(const x of [0.5,2.0,3.5,4.8]){mlCaja(x,1.04,0.12);mlCaja(x,1.04,d-0.45);}});
   // maniquíes en tarimas al borde del pasillo, junto a las dos entradas
   mlTarima(6.6,zb+0.3,3,R,true);mlTarima(6.6,D-1.7,3,R,true);mlTarima(35.5,zb+0.3,3,R,false);mlTarima(37.5,za-1.4,3,R,false);mlTarima(8,za-1.4,2,R,true);
-  mlSeccion(1.5,1.6,13.6,za-0.9,ML_PAL.ninos,R);mlSeccion(30,2.6,W-2.6,za-0.9,ML_PAL.deporte,R);mlSeccion(6.9,zb+0.6,21.8,D-1.4,ML_PAL.mujer,R);mlSeccion(29.8,zb+0.6,W-1.6,D-1.4,ML_PAL.hombre,R);mlSeccion(22.6,22.2,28.6,D-1.4,ML_PAL.lenceria,R);
+  yield* mlSeccion(1.5,1.6,13.6,za-0.9,ML_PAL.ninos,R);yield* mlSeccion(30,2.6,W-2.6,za-0.9,ML_PAL.deporte,R);yield* mlSeccion(6.9,zb+0.6,21.8,D-1.4,ML_PAL.mujer,R);yield* mlSeccion(29.8,zb+0.6,W-1.6,D-1.4,ML_PAL.hombre,R);yield* mlSeccion(22.6,22.2,28.6,D-1.4,ML_PAL.lenceria,R);
   // calzado: muebles bajos de dos caras y bancas para probarse
   for(const z of [2.6,6.4,10.2])for(const x of [15.4,19.4,23.4]){mlSuelta(x,z,2.8,0.8,0,(w,d)=>{for(const y of [0.15,0.5,0.85]){pb("lac",0,y,0,w,y+0.03,d,MLB);mlProductos(0.05,w-0.05,y+0.03,d-0.34,d-0.04,"zapato",R,0.45);}for(const x of [0,w-0.04])pb("lac",x,0,0,x+0.04,0.88,d,MLB);pcol(0,0,w,d,0.95);});
-    mlSuelta(x+0.4,z+1.7,1.8,0.45,0,(w,d)=>{RB("cuero",0,0.32,0,w,0.45,d,0.03,mlRGB(0x8a6a4a),{n:1});for(const u of [0.1,w-0.16])pb("met",u,0,0.1,u+0.06,0.32,d-0.1,MLN);pcol(0,0,w,d,0.45);});}
+    mlSuelta(x+0.4,z+1.7,1.8,0.45,0,(w,d)=>{RB("cuero",0,0.32,0,w,0.45,d,0.03,mlRGB(0x8a6a4a),{n:1});for(const u of [0.1,w-0.16])pb("met",u,0,0.1,u+0.06,0.32,d-0.1,MLN);pcol(0,0,w,d,0.45);});yield;}
   for(const [x,z,r,t,k] of [[7.5,za-0.3,0,"ninos",cN],[21,za-0.3,0,"calzado",cZ],[36,za-0.3,0,"deporte",cD],[14,zb+0.3,0,"mujer",cM],[37,zb+0.3,0,"hombre",cH],[25.6,18,0,"caja",mlRGB(0x2a4a8a)]])mlCartel(x,z,r,t,k);}
-function mlMultitienda(R,piso){const W=ML.W,D=ML.D;
-  if(piso===1){if(D<15)mlMultiEntrada(R);else mlMultiPiso1(R);}
+function* mlMultitienda(R,piso){const W=ML.W,D=ML.D;
+  if(piso===1){if(D<15)mlMultiEntrada(R);else yield* mlMultiPiso1(R);}
   else{
     // 2.º piso, por secciones con pasillo entre ellas (x desde el hall hacia el poniente, z desde 5 de Abril hacia el pasillo del mall):
     // livings y dormitorios detrás de la mampara; línea blanca, televisores y comedores al fondo; cajas junto a la mecánica
@@ -551,7 +552,7 @@ function mlModulo(tipo,R){const ve=mlRGB(0x2a2a2c);
 function mlVacio(R){const W=ML.W,D=ML.D;for(let i=0;i<4;i++){const x=R()*(W-1),z=R()*(D-1);mlSuelta(x,z,0.6+R()*0.5,0.5+R()*0.4,0,(w,d)=>{pb("caj",0,0,0,w,0.3+R()*0.4,d,mlRGB(0xb89a70));pcol(0,0,w,d,0.4);});}
   mlSuelta(W*0.6,D*0.3,1.0,0.6,0,(w,d)=>{pb("met",0,0,0,w,0.04,d,MLG);for(const x of [0.05,w-0.1])pb("met",x,0.04,0.05,x+0.05,1.0,0.1,MLG);pcol(0,0,w,d,0.1);});}
 // entrada: arma el local completo del rubro pedido
-function mlLocal(L){const m=mlMarco(L);ML={pf:m.pf,W:m.W,D:m.D,h:L.h||4.2,occ:[[0,m.D-1.0,m.W,m.D],[m.W-1.0,m.D-2.0,m.W,m.D-1.0]],pal:ML_PAL.mujer,muro:MLB,mueble:MLB};PY=L.y;
+function* mlLocal(L){const m=mlMarco(L);ML={pf:m.pf,W:m.W,D:m.D,h:L.h||4.2,occ:[[0,m.D-1.0,m.W,m.D],[m.W-1.0,m.D-2.0,m.W,m.D-1.0]],pal:ML_PAL.mujer,muro:MLB,mueble:MLB};PY=L.y;
   for(const q of L.bloq||[]){const a=m.inv(q[0],q[1]),b=m.inv(q[2],q[3]);ML.occ.push([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]);}
   const R=aRand(L.seed||1),r=L.rubro;
   if(r==="farmacia")mlFarmacia(R,L.color);else if(r==="joyeria")mlJoyeria(R,false);else if(r==="relojeria")mlJoyeria(R,true);
@@ -562,7 +563,7 @@ function mlLocal(L){const m=mlMarco(L);ML={pf:m.pf,W:m.W,D:m.D,h:L.h||4.2,occ:[[
   else if(r==="libreria")mlLibreria(R);else if(r==="cafeteria"){if(L.color)mlPasteleria(R,L.color);else mlCafeteria(R);}else if(r==="donas")mlDonas(R);
   else if(r==="comida_rapida")mlComidaRapida(R);else if(r==="jugueteria")mlJugueteria(R);else if(r==="cambio")mlCambio(R);
   else if(r==="salud")mlSalud(R);else if(r==="dental")mlDental(R);else if(r==="caja_comp")mlCajaCompensacion(R);
-  else if(r==="banos")mlBanos(R);else if(r==="bodega")mlBodega(R);else if(r==="multi1")mlMultitienda(R,1);else if(r==="multi2")mlMultitienda(R,2);
+  else if(r==="banos")mlBanos(R);else if(r==="bodega")mlBodega(R);else if(r==="multi1")yield* mlMultitienda(R,1);else if(r==="multi2")yield* mlMultitienda(R,2);
   else mlVacio(R);
   PF=m.pf;if(r==="multi1"){for(let z=1.4;z<m.D-0.6;z+=2.8)for(let x=0.8;x+1.5<m.W;x+=2.6)pb("lamp",x,ML.h-0.03,z-0.07,x+1.5,ML.h-0.02,z+0.07,mlRGB(0xa8a49a),1|2|4|16|32);} // tubos en filas
   else for(let x=1.2;x<m.W-0.4;x+=2.4)for(let z=1.2;z<m.D-0.4;z+=2.4)pb("lamp",x-0.09,ML.h-0.03,z-0.09,x+0.09,ML.h-0.02,z+0.09,mlRGB(0x9a968c),1|2|4|16|32);
