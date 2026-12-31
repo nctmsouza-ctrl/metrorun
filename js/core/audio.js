@@ -329,7 +329,7 @@ function updAudio(dt){
   const zone=underground&&escenas?.metroBase?escenas.metroBase.zone:"surface";
   const t=AC.currentTime;
   const fade=(active?1:0.25)*(updMuestras(dt)?0.0001:1); // con ambientes grabados, los de código callan
-  const rainVol=underground?0.0001:(indoor?0.022:0.068)*fade;
+  const rainVol=underground||!CONFIG.mundo.lluvia?0.0001:(indoor?0.022:0.068)*fade;
   const rainCut=indoor?520:2350;
   const windVol=underground?0.0001:(indoor?0.006:(0.024+0.014*Math.sin(AUD_T*0.27)))*fade;
   const genVol=underground?(zone==="base"?0.036:0.014)*fade:0.0001;

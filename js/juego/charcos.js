@@ -36,7 +36,7 @@ function charcoCuerpo(s,dt){
   }else{b.aire=true;b.vy=Math.min(b.vy,s.vy||0);}
 }
 function updCharcos(dt){
-  if(SIN_DIBUJO)return;aguaPaso(dt,(!escenas?.active||!!escenas.active.weather)&&!(typeof TORMENTA!=="undefined"&&TORMENTA.k>0.6));if(!started)return;
+  if(SIN_DIBUJO)return;aguaPaso(dt,CONFIG.mundo.lluvia&&(!escenas?.active||!!escenas.active.weather)&&!(typeof TORMENTA!=="undefined"&&TORMENTA.k>0.6));if(!started)return;
   charcoCuerpo(st,dt);if(enRed)for(const o of otros.values())if(o.K.player.visible)charcoCuerpo(o.s,dt);
   if(dog.visible&&dg.grounded){const p=dog.position,q=CHARCO.perro,l=Math.hypot(p.x-q.x,p.z-q.z);q.x=p.x;q.z=p.z;q.d=l>3?0:q.d+l;if(q.d>0.5){q.d=0;charcoPie(p.x+(Math.random()-0.5)*0.2,p.y,p.z+(Math.random()-0.5)*0.2,0,0,0.35);}}
 }

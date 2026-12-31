@@ -235,7 +235,8 @@ useCur=best;
   // El De Arriba lo tiene tomado: nadie adivina solo que hay que saltar
   if(st.agT>0&&started&&!paused&&enemies.some(e=>e.jx==="dearriba"&&e.pes.acc==="arrastra"&&Math.hypot(e.x-st.x,e.z-st.z)<1.8)){hintEl.style.display="block";hintEl.textContent=(gpId!==null?"SALTA":teclaVe("Space"))+" VARIAS VECES · SUÉLTATE";}
   const hasWeather=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.weather;
-  rain.visible=hasWeather&&!inInt&&!(typeof TORMENTA!=="undefined"&&TORMENTA.k>0.6); // en la tormenta de arena del Templo no llueve
+  alAire=hasWeather&&!inInt&&!(typeof TORMENTA!=="undefined"&&TORMENTA.k>0.6); // en la tormenta de arena del Templo no hay neblina ni llueve
+  rain.visible=alAire&&CONFIG.mundo.lluvia;
   }
 // humo de los incendios: un solo THREE.Points (antes: 1 Sprite + 1 SpriteMaterial por bocanada, hasta 150)
 let SMK=null;const HUMO_N=16; // bocanadas por fuego: con cinco se veían como bolas sueltas
@@ -249,7 +250,7 @@ function mkSmoke(){const n=SMOKE.length*HUMO_N,g=new THREE.BufferGeometry();
     vertexShader:"attribute float aSize;attribute float aAlpha;varying float vA;uniform float uScale;\n#include <fog_pars_vertex>\nvoid main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*uScale/-mvPosition.z;gl_Position=projectionMatrix*mvPosition;vA=aAlpha;\n#include <fog_vertex>\n}",
     fragmentShader:THREE.LUZ_GLSL+"uniform sampler2D map;uniform vec3 color;varying float vA;\n#include <fog_pars_fragment>\nvoid main(){if(vA<0.002)discard;gl_FragColor=vec4(cvLin(color),cvAlfa(texture2D(map,gl_PointCoord).a*vA,color));\n#include <fog_fragment>\n}"});
   m.uniforms.map.value=smokeTex;SMK=new THREE.Points(g,m);SMK.frustumCulled=false;scene.add(SMK);}
-let SPL=null,SPL_S=[];
+let SPL=null,SPL_S=[],alAire=false; // alAire: a cielo abierto (updUse)
 function mkSplash(){
   const n=160,g=new THREE.BufferGeometry();
   g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));
@@ -308,9 +309,9 @@ updUse();
     }
   rainGeo.setDrawRange(0,nRain*2);rainGeo.attributes.position.needsUpdate=true;}
   // salpicaduras de lluvia en el suelo mojado y neblina rasante en superficie
-  if(!SPL)mkSplash();
-  SPL.visible=rain.visible;
-  if(SPL.visible){
+  if(!SPL&&CONFIG.mundo.lluvia)mkSplash();
+  if(SPL)SPL.visible=rain.visible;
+  if(SPL?.visible){
     const P=SPL.geometry.attributes.position.array,Z=SPL.geometry.attributes.aSize.array,A=SPL.geometry.attributes.aAlpha.array;
     const sc=RH*0.5*camera.projectionMatrix.elements[5];
     for(let i=0;i<SPL_S.length;i++){
@@ -326,7 +327,7 @@ updUse();
     for(const k of ["position","aSize","aAlpha"])SPL.geometry.attributes[k].needsUpdate=true;
   }
   if(!MST)mkMist();
-  MST.visible=rain.visible;
+  MST.visible=alAire;
   if(MST.visible){
     const P=MST.geometry.attributes.position.array,Z=MST.geometry.attributes.aSize.array,A=MST.geometry.attributes.aAlpha.array;
     const sc=RH*0.5*camera.projectionMatrix.elements[5];
