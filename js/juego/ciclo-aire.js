@@ -151,7 +151,7 @@ function recogerBolsa(){
   if(b.racha)rachaVuelve(b);
   if(queda.length)b.stock=queda;else ciclo.bolsa=null;
   if(queda.length)toast("NO TE CABE TODO · EL RESTO SIGUE EN LA BOLSA","#ffb347",true);
-  else{const m=BOLSA.userData.m;salToma("Recuperaste tu mochila",vio,prog.sal.r?"Tu racha de "+prog.sal.r+" sigue":"");sfx("mochila");if(m&&BOLSA.visible){m.updateWorldMatrix(true,false);sueloCopia(m,CUERPO,tocaCosa(CUERPO,m.matrixWorld.elements[12],m.matrixWorld.elements[13]+0.25,m.matrixWorld.elements[14]));}}
+  else{const m=BOLSA.userData.m;salToma("Recuperaste tu mochila",vio,prog.sal.r?"Tu racha de "+prog.sal.r+" sigue":"",0,true);sfx("mochila");if(m&&BOLSA.visible){m.updateWorldMatrix(true,false);sueloCopia(m,CUERPO,tocaCosa(CUERPO,m.matrixWorld.elements[12],m.matrixWorld.elements[13]+0.25,m.matrixWorld.elements[14]));}}
   ponerBolsa();
   cicloGuardar();
 }

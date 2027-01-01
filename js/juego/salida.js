@@ -163,9 +163,9 @@ function salidaMuestra(d){
   const luto=SAL.luto=genteLuto();SALIDA.replaceChildren(...genteFila(),...(luto&&!datoPara()?[]:L));SALIDA.hidden=!luto;TRIUNFO.hidden=luto;SAL.t=VOL_.cierre.dura-(luto?VOL_.cierre.dato:0); // si murió alguien mientras no estabas, no se festeja: primero, eso
 }
 // lo que se acaba de tomar del baúl o de la mochila perdida: sus fotos y para qué sirvió. Arriba al centro, sin tapar la mira
-function salToma(titulo,L,pie,r=0){ // r: la racha, si viene del baúl
+function salToma(titulo,L,pie,r=0,lado=false){ // r: la racha, si viene del baúl · lado: aviso chico a un costado que se va solo en 3 s (la mochila recuperada)
   const e=salEl("section","","queda");e.id="trae";e.classList.toggle("solo",r>0);e.classList.toggle("llena",r>=VOL_.racha.topeMax);e.style.animationDuration=VOL_.trae+"s";e.append(salEl("small",titulo),salCosas(L),...(pie?[salEl("strong",pie)]:[]),...(r?[salEl("small","Si mueres, tu racha queda en la mochila: tendrás que ir a buscarla","riesgo")]:[]));
-  $("trae")?.remove();e.addEventListener("animationend",q=>{if(q.target===e)e.remove();});stage.append(e);
+  $("trae")?.remove();e.addEventListener("animationend",q=>{if(q.target===e)e.remove();});if(lado){e.classList.add("lado");e.style.animationDuration="3s";setTimeout(()=>e.remove(),3000);}stage.append(e); // el reloj lo cierra aunque la animación no corra
 }
 // un cuadro (lo llama el bucle)
 // la XP ganada sube desde cero hasta su número
