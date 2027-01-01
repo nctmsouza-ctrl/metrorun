@@ -156,14 +156,15 @@ function cabezaCierra(g){
     E.push({c:new THREE.Vector3(...c),r:new THREE.Vector3(...r),T,B});}
 }
 // adentro de la nariz casi no entra luz y la piel brillaba naranja. Se mide una vez en la cabeza de base, tirando rayos desde cada punto (la malla es la misma para todos), y va en cvFoto.z como entre los labios
-function cabezaFosas(g){
+function* cabezaFosas(g){ // por tramos, como gorroFino (cortes.js)
   const u=g.userData.cabeza;if(!u)return;const D=CABEZA.d,F=g.attributes.cvFoto;
-  if(!D.fosas){const C=g.attributes.cvCara.array,v=i=>{const j=D.vp[i]*3;return new THREE.Vector3(D.f[j],D.f[j+2],-D.f[j+1]);},en=i=>!D.tipo[i]&&Math.abs(C[(u.desde+i)*4])<0.0165&&C[(u.desde+i)*4+1]>1.42&&C[(u.desde+i)*4+1]<1.460&&C[(u.desde+i)*4+2]>0.05,T=[],N=new Map(),L=D.fosas=[],R=new THREE.Ray(),h=new THREE.Vector3();
+  while(!D.fosas&&D.fosasVa)yield; // mide la primera que llega y las demás la esperan: si cada una midiera con su cara, cambiaría la sombra de la nariz
+  if(!D.fosas){D.fosasVa=true;try{const C=g.attributes.cvCara.array,v=i=>{const j=D.vp[i]*3;return new THREE.Vector3(D.f[j],D.f[j+2],-D.f[j+1]);},en=i=>!D.tipo[i]&&Math.abs(C[(u.desde+i)*4])<0.0165&&C[(u.desde+i)*4+1]>1.42&&C[(u.desde+i)*4+1]<1.460&&C[(u.desde+i)*4+2]>0.05,T=[],N=new Map(),L=[],R=new THREE.Ray(),h=new THREE.Vector3();
     for(let t=0;t<D.I.length;t+=3){const I=[D.I[t],D.I[t+1],D.I[t+2]];if(!I.every(en))continue;const V=I.map(v),n=V[1].clone().sub(V[0]).cross(V[2].clone().sub(V[0]));T.push(V);for(const i of I){const k=D.vp[i],m=N.get(k);m?m.add(n):N.set(k,n.clone());}}
-    const hecho=new Map();for(let i=0;i<D.nv;i++){const n=N.get(D.vp[i]);if(!n||!en(i))continue;let o=hecho.get(D.vp[i]);
-      if(o===undefined){n.normalize();const e=new THREE.Vector3(Math.abs(n.x)<0.8?1:0,Math.abs(n.x)<0.8?0:1,0).cross(n).normalize(),f=n.clone().cross(e);let c=0;for(let k=0;k<16;k++){const s=Math.sqrt((k+0.5)/16)*0.95,a=k*2.4;R.direction.copy(n).multiplyScalar(Math.sqrt(1-s*s)).addScaledVector(e,s*Math.cos(a)).addScaledVector(f,s*Math.sin(a));R.origin.copy(v(i)).addScaledVector(n,0.0003);if(T.some(t=>R.intersectTriangle(t[0],t[1],t[2],false,h)&&h.distanceTo(R.origin)<0.03))c++;}hecho.set(D.vp[i],o=_ctxS(0.06,0.34,c/16));}
-      if(o>0)L.push([i,o]);}
-  }
+    yield;const hecho=new Map();for(let i=0;i<D.nv;i++){const n=N.get(D.vp[i]);if(!n||!en(i))continue;let o=hecho.get(D.vp[i]);
+      if(o===undefined){n.normalize();const e=new THREE.Vector3(Math.abs(n.x)<0.8?1:0,Math.abs(n.x)<0.8?0:1,0).cross(n).normalize(),f=n.clone().cross(e);let c=0;for(let k=0;k<16;k++){const s=Math.sqrt((k+0.5)/16)*0.95,a=k*2.4;R.direction.copy(n).multiplyScalar(Math.sqrt(1-s*s)).addScaledVector(e,s*Math.cos(a)).addScaledVector(f,s*Math.sin(a));R.origin.copy(v(i)).addScaledVector(n,0.0003);if(T.some(t=>R.intersectTriangle(t[0],t[1],t[2],false,h)&&h.distanceTo(R.origin)<0.03))c++;}hecho.set(D.vp[i],o=_ctxS(0.06,0.34,c/16));if(hecho.size%40===0)yield;}
+      if(o>0)L.push([i,o]);}D.fosas=L;
+  }finally{D.fosasVa=false;}}
   for(const [i,o] of D.fosas)F.setZ(u.desde+i,Math.max(F.getZ(u.desde+i),1+o));
 }
 // a qué distancia del pelo queda cada punto de la frente y las sienes (cvFoto.z, en metros): ahí la piel lleva las raíces. T: triángulos del casco de pelo

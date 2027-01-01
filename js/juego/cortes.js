@@ -394,12 +394,12 @@ function* gorroFino(g,quien){
   const KP=1<<22; // la clave de un canto: sus dos puntos en un solo número
   for(let v=0;v<C.parte;v++){yield;
     const [N,F]=normales(),ar=new Map(),K=(a,b)=>a<b?a*KP+b:b*KP+a,U=(a,b)=>{const p=F[a],q=F[b];return (p[0]*q[0]+p[1]*q[1]+p[2]*q[2])/((Math.hypot(p[0],p[1],p[2])*Math.hypot(q[0],q[1],q[2]))||1);};
-    T.forEach((t,i)=>{if(v&&es.get(t[4]??t[0])<2)return;for(let k=0;k<3;k++){const c=K(fin(t[k]),fin(t[(k+1)%3])),o=ar.get(c);o?o.f.push(i):ar.set(c,{f:[i]});}});
+    T.forEach((t,i)=>{if(v&&es.get(t[4]??t[0])<2)return;for(let k=0;k<3;k++){const c=K(fin(t[k]),fin(t[(k+1)%3])),o=ar.get(c);o?o.f.push(i):ar.set(c,{f:[i]});}});yield;
     for(const [c,o] of ar){const b=c%KP,a=(c-b)/KP,p=X[a],q=X[b];if(Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])<(qf.has(a)?0.007:qg.has(a)?(ca?C.goma[1]:C.goma[0]):ca?C.capucha:C.largo)||qf.has(a)&&!filtroVuelta(qf.get(a),p,q))continue; // ya es corto, o es el costado de un filtro: solo su vuelta se redondea
       const vivo=o.f.length!==2||U(o.f[0],o.f[1])<0.5,m=[(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2];
       if(!vivo){const d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],w1=d[0]*N[a][0]+d[1]*N[a][1]+d[2]*N[a][2],w2=-(d[0]*N[b][0]+d[1]*N[b][1]+d[2]*N[b][2]);for(let k=0;k<3;k++)m[k]-=(w1*N[a][k]+w2*N[b][k])/8;}
       const fl=qf.get(a);if(fl){const ra=filtroEje(fl,p)[1],rb=filtroEje(fl,q)[1];{for(let k=0;k<3;k++)m[k]=(p[k]+q[k])/2;const [h,r]=filtroEje(fl,m),e=(ra+rb)/2/r;for(let k=0;k<3;k++){const c=fl.c[k]+fl.a[k]*h;m[k]=c+(m[k]-c)*e;}}qf.set(X.length,fl);}if(qg.has(a))qg.add(X.length);
-      o.q=X.length;X.push(m);}
+      o.q=X.length;X.push(m);}yield;
     const nue=new Map(),medio=(a,b)=>{const q=ar.get(K(fin(a),fin(b))).q;if(q===undefined)return -1;const c=K(a,b);let i=nue.get(c);if(i===undefined){nue.set(c,i=n0+mas.length);mas.push({a,b,c:a<n0?es.get(a):mas[a-n0].c,q});}return i;},S=[];
     for(const t of T){const [a,b,c,z]=t,o=t[4]??a;if(v&&es.get(o)<2){S.push(t);continue;}const x=medio(a,b),y=medio(b,c),w=medio(c,a);let L=[a];if(x>=0)L.push(x);L.push(b);if(y>=0)L.push(y);L.push(c);if(w>=0)L.push(w);
       if(L.length===6)S.push([a,x,w,z,o],[x,b,y,z,o],[w,y,c,z,o],[x,y,w,z,o]);else if(L.length===3)S.push(t);else{const h=L.findIndex(i=>i===x||i===y||i===w);L=[...L.slice(h),...L.slice(0,h)];for(let k=1;k<L.length-1;k++)S.push([L[0],L[k],L[k+1],z,o]);}}T=S;
@@ -409,7 +409,7 @@ function* gorroFino(g,quien){
   {const NA=120,NB=60,o=O.toArray(),re=new Map(),v=p=>{const x=p[0]-o[0],y=p[1]-o[1],z=p[2]-o[2],r=Math.hypot(x,y,z)||1e-6;return [(Math.atan2(x,z)/6.2832+0.5)*NA|0,(Math.asin(clamp(y/r,-1,1))/3.1416+0.5)*NB|0,r];},cl=new Map();
     for(const [i,q] of de)cl.set(q,es.get(i));for(const m of mas)cl.set(m.q,m.c);
     const sube=q=>{const [a,b,r]=v(X[q]),n=Math.min(NA/2,Math.ceil(r/Math.max(0.002,Math.hypot(X[q][0]-o[0],X[q][2]-o[2]))));for(let e=-n;e<=n;e++)for(let f=-1;f<2;f++){const k=(a+e+NA)%NA+(b+f)*NA;re.set(k,Math.max(re.get(k)||0,r));}};
-    for(const [q,c] of cl)if(c===2)sube(q);
+    yield;for(const [q,c] of cl)if(c===2)sube(q);yield;
     // pieza por pieza y en orden: el doblez de lana va sobre la copa y la correa de la linterna sobre el doblez. A la misma altura se peleaban y la lana se comía la correa
     const pz=new Map(),Z=[];pt.forEach((p,i)=>{if(p.c!==1||pz.has(i))return;const L=[i];pz.set(i,Z.length);for(let k=0;k<L.length;k++)for(const w of pt[L[k]].ve)if(!pz.has(w)){pz.set(w,Z.length);L.push(w);}Z.push(L);});
     for(const m of mas)if(m.c===1&&!pz.has(m.q)){const z=pz.get(fin(m.a));pz.set(m.q,z);Z[z].push(m.q);}
@@ -437,7 +437,7 @@ function* gorroFino(g,quien){
     const PF=[[0.2,-3.2],[1.1,-2.3],[1.1,-0.2],[0.1,0.6],[-1.3,-1.2]],i0=NC*0.2|0,i1=NC*0.8|0;
     for(let i=i0;i<=i1;i++){const a=((i+0.5)/NC-0.5)*6.2832,m=Math.min(1,(i-i0)/8,(i1-i)/8),b=B[i];if(b[0]<-8)break;const pu=PF.map(([r,y])=>{X.push([Math.sin(a)*(H[i][1]+r*R*m),H[i][0]+y*R*m-0.002*(1-m),-Math.cos(a)*(H[i][1]+r*R*m)]);return X.length-1;});L.push(v=>pu.map(q=>{mas.push({a:v,b:v,c:3,q});return n0+mas.length-1;}));}
     for(let i=1,de=-1,A;i<L.length;i++){const o=co[i0+i];if(o!==de)A=L[i-1](de=o);const Z=L[i](o);for(let k=1;k<PF.length;k++)T.push([A[k-1],Z[k],Z[k-1],cu,o],[A[k-1],A[k],Z[k],cu,o]);A=Z;}}
-  yield;let n1=n0+mas.length;const [N,F]=normales(),q={};for(const k in A){const a=A[k],z=a.itemSize,o=q[k]=new a.array.constructor(n1*z);o.set(a.array);const sk=k==="skinIndex"||k==="skinWeight"||a.array instanceof Uint8Array&&!a.normalized;mas.forEach((m,i)=>{for(let e=0;e<z;e++)o[(n0+i)*z+e]=sk?o[m.a*z+e]:(o[m.a*z+e]+o[m.b*z+e])/2;});}
+  yield;let n1=n0+mas.length;const [N,F]=normales(),q={};for(const k in A){yield;const a=A[k],z=a.itemSize,o=q[k]=new a.array.constructor(n1*z);o.set(a.array);const sk=k==="skinIndex"||k==="skinWeight"||a.array instanceof Uint8Array&&!a.normalized;mas.forEach((m,i)=>{for(let e=0;e<z;e++)o[(n0+i)*z+e]=sk?o[m.a*z+e]:(o[m.a*z+e]+o[m.b*z+e])/2;});}
   {const o=q.uv,e=A.uv.itemSize,f=!A.uv.normalized?1:o instanceof Uint16Array?65535:o instanceof Uint8Array?255:32767;mas.forEach((m,i)=>{if(m.uv)for(let k=0;k<2;k++)o[(n0+i)*e+k]=m.uv[k]*f;});}
   for(const [i,j] of de)q.position.set(X[j],i*3);for(let i=0;i<mas.length;i++)q.position.set(X[mas[i].q],(n0+i)*3);
   {const no=q.normal,f=no instanceof Int8Array?127:no instanceof Int16Array?32767:1;for(const [i,c] of [...es].concat(mas.map((m,i)=>[n0+i,m.c])))if(c>1){const v=N[fin(i)];if(c===4&&v[1]<-0.25&&X[fin(i)][2]<0.02&&X[fin(i)][1]>1.45){v[1]=-0.25+(v[1]+0.25)*0.25;const l=Math.hypot(...v)||1;for(let k=0;k<3;k++)v[k]/=l;}/* el techo de la capucha, sobre la frente: recibe algo de la luz que rebota en la cara */for(let k=0;k<3;k++)no[i*A.normal.itemSize+k]=v[k]*f;}}
