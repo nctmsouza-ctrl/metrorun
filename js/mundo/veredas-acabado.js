@@ -5,7 +5,7 @@
 "use strict";
 const VR={losas:[],soleras:[],COL:{vereda:0x77746c,sendero:0x837f75,plaza:0x7d776c,solera:0x8d8a80,zarpa:0x55534e,pasto:0x66713f,tierra:0x7a6750},C:CONFIG.mundo.veredas};
 // qué acabado lleva cada tipo de suelo de la grilla: [material, color]
-const VR_SUELO={1:["VR_BAL",VR.COL.vereda],2:["VR_PAS",VR.COL.pasto],3:["VR_TIE",0x9a6b48],4:["PZ_ASF",0x55575b],5:["PZ_HOR",0x4d7a78],6:["VR_BAL",0x85817a],7:["PZ_HOR",0x8d5040],8:["VR_TIE",VR.COL.tierra],9:["VR_PAS",0x707a48]};
+const VR_SUELO={1:["VR_BAL",VR.COL.vereda],2:["VR_PAS",VR.COL.pasto],3:["VR_TIE",0x9a6b48],4:["PZ_ASF",0x55575b],5:["PZ_HOR",0x4d7a78],6:["VR_BAL",0x85817a],7:["PZ_HOR",0x8d5040],8:["VR_TIE",VR.COL.tierra],9:["VR_PAS",0x5a7a3c]};
 /* ---------------- materiales ----------------
    Todo va por posición en el mundo (1 unidad de textura = PZ_ESC metros): así las juntas calzan entre piezas vecinas, y el sombreado sabe en qué
    pastelón está cada punto y le da su tono, su inclinación y, a algunos, una trizadura. Con eso la textura no se nota repetida. */
@@ -45,7 +45,7 @@ vrAg=smoothstep(VR_AGUA,VR_AGUA+.03,pz)*pl;float hum=smoothstep(VR_AGUA-.12,VR_A
 vrMoja=max(smoothstep(.55,.8,g)*.2,hum*.4);vrInc=(vec2(a,b)-.5)*(.06+.12*step(.72,vrH(vrC+77.1)));`; // la mayoría apenas ladeados; uno de cada cuatro, hundido de un lado
 // pasto: manchones secos y peladuras de tierra
 const VR_GL_PAS=`float a=vrN(vrM*.22)*.6+vrN(vrM*1.1+5.)*.4;float l=dot(diffuseColor.rgb,vec3(.33));
-diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(1.34,1.1,.66),smoothstep(.4,.62,a)*.8);diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(1.12,.94,.74)*.86,smoothstep(.6,.72,a));
+diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(.92,1.2,.66),smoothstep(.4,.62,a)*.8);diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(.86,1.12,.62)*.9,smoothstep(.6,.72,a));diffuseColor.rgb*=vec3(.84,1.1,.78); // manchones y peladuras siguen verdes: de lejos, sin matas, el pasto no se ve cafe
 diffuseColor.rgb*=.82+.4*vrN(vrM*2.7);vrInc=vec2(vrN(vrM*1.3)-.5,vrN(vrM*1.3+31.)-.5)*.34;`;
 const VR_GL_TIE=`float a=vrN(vrM*.13)*.55+vrN(vrM*.9+5.)*.45;diffuseColor.rgb*=mix(.7,1.22,smoothstep(.25,.75,a));
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.98,.6),smoothstep(.58,.74,vrN(vrM*.3+70.))*.7);
