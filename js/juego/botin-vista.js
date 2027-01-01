@@ -53,7 +53,9 @@ function sueloMalla(n){
   // el metal del todo pulido se ve negro adentro, sin cielo que reflejar
   if(!n.startsWith("o_m_"))(g.userData.lista||Promise.resolve()).then(()=>{if(!mat.map)return;mat.metalness=0.55;mat.emissiveMap=mat.map;mat.emissive.setScalar(SUE.tenue);mat.needsUpdate=true;});
   m=SUV.malla[n]=new THREE.InstancedMesh(g,mat,n.startsWith("o_m_")?SUE_LUGARES[n.slice(4)]||CAJAS.length:160);
-  m.castShadow=m.receiveShadow=true;m.count=0;m.name="botin_"+n;scene.add(conLOD(m));return m;
+  m.castShadow=m.receiveShadow=true;m.count=0;m.name="botin_"+n;scene.add(conLOD(m));
+  if(typeof prepara==="function"){const o=new THREE.Mesh(g,mat);o.castShadow=o.receiveShadow=true;prepara(o).catch(()=>{});} // lo que vuela a la mano es una malla suelta: su programa se arma aquí y no en el cuadro de E
+  return m;
 }
 
 /* ---- dónde va cada cosa ---- */
