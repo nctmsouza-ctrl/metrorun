@@ -40,6 +40,12 @@ function juntarGrupo(g,mueve,aspecto){
     const m=new THREE.Mesh(h,mat);m.position.copy(c);m.castShadow=L[0].o.castShadow;m.receiveShadow=L[0].o.receiveShadow;m.updateMatrix();m.matrixAutoUpdate=false;g.add(m);}
   for(const o of sale){o.removeFromParent();o.geometry.dispose();}for(const o of vacios)if(!o.children.length)o.removeFromParent();return sale.size;
 }
+// los lotes vecinos en el mapa quedan seguidos en el búfer (curva Z, cuadros de 16 m): los que caben en la imagen se piden en menos trozos (cvJunta). Los que se apagan de lejos, aparte
+function juntarVecinos(l){
+  const abre=v=>{let r=0;for(let b=0;b<12;b++)r+=(v>>b&1)*4**b;return r;},en=v=>clamp(Math.floor(v/16)+2048,0,4095),K=new Map();
+  for(const m of l){const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere.center;K.set(m,(m.userData.cerca?4**12:0)+abre(en(c.x))+2*abre(en(c.z)));}
+  l.sort((a,b)=>K.get(a)-K.get(b));
+}
 function juntarBufer(L){
   const G=new Map(),I0=new THREE.Matrix4();
   for(const m of L){const g=m.geometry,a=g.attributes;
@@ -47,7 +53,7 @@ function juntarBufer(L){
     if(!m.isMesh||m.isInstancedMesh||m.isBatchedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.material.transparent&&m.renderOrder>=0||!g.index||g.groups.length||g.drawRange.start||g.drawRange.count!==Infinity||m.matrixAutoUpdate||!m.matrix.equals(I0)||m.parent!==scene)continue;
     const k=[m.material.uuid,m.receiveShadow,m.renderOrder,...Object.keys(a).sort().map(n=>n+a[n].itemSize+a[n].array.constructor.name+a[n].normalized)].join("|");let l=G.get(k);if(!l)G.set(k,l=[]);l.push(m);}
   let n=0;
-  for(const l of G.values()){if(l.length<2)continue;
+  for(const l of G.values()){if(l.length<2)continue;juntarVecinos(l);
     // los trozos de un lote partido comparten vértices: se copian una sola vez
     const base=new Map(),nom=Object.keys(l[0].geometry.attributes);let nv=0,ni=0;
     for(const m of l){const p=m.geometry.attributes.position;if(!base.has(p)){base.set(p,{v:nv,a:m.geometry.attributes});nv+=p.count;}ni+=m.geometry.index.count;}
