@@ -24,7 +24,8 @@ const dir = path.resolve(__dirname, '..');
       const mallas = m => { const l = []; scene.traverse(o => { if (o.isMesh && o.material === m) l.push(o); }); return l; }, mira = (a, c) => { cam.position.set(...a); cam.lookAt(...c); cam.updateMatrixWorld(true); };
       const vacio = foto([]);
       // 1. cables: el más largo de cerca se mueve al pasar el tiempo; con la perilla en 0 queda quieto; las puntas no pesan nada
-      { const C = mallas(MATB.PZ_CAB); let mejor = null, punta = 1; for (const m of C) { const P = m.geometry.attributes.position, U = m.geometry.attributes.uv; for (let i = 0; i < P.count; i++) { const w = U.getX(i); punta = Math.min(punta, w % 1); if (!mejor || w > mejor.w && P.getY(i) > 2.5) mejor = { w, m, q: [P.getX(i), P.getY(i), P.getZ(i)] }; } }
+      { const C = mallas(MATB.PZ_CAB); let mejor = null, punta = 1; for (const m of C) { const P = m.geometry.attributes.position, U = m.geometry.attributes.uv; const I = m.geometry.index, D = m.geometry.drawRange, fin = Math.min(I.count, D.start + D.count); for (let k = D.start; k < fin; k++) { const i = I.getX(k), w = U.getX(i); // solo los puntos de este lote: comparte búfer con los demás (juntarBufer)
+          punta = Math.min(punta, w % 1); if (!mejor || w > mejor.w && P.getY(i) > 2.5) mejor = { w, m, q: [P.getX(i), P.getY(i), P.getZ(i)] }; } }
         const q = mejor.q; mira([q[0] + 2, q[1] - 0.6, q[2] + 2], q); T.value = 40; const a = foto([mejor.m]); T.value = 41.3; const c = foto([mejor.m]); R.cables = C.length; R.cable = dif(a, vacio); R.cableSeMueve = dif(a, c); R.punta = +punta.toFixed(3); }
       // 2. un charco a cielo abierto, lejos de murallas
       let mejor = null; for (const l of AGUA.G.values()) for (const c of l) { const y = comSuelo(c.x, c.z); if (Math.abs(y) > 0.4 || Math.min(c.a, c.b) < 0.3 || techoAlto(c.x, c.z) > y + 0.4) continue; const d = Math.hypot(c.x, c.z); if (!mejor || d < mejor.d) mejor = { c, y, d }; } const { c, y } = mejor;
