@@ -1667,7 +1667,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     camPegada: { min: 0.15, esconde: 0.75, muestra: 0.9 }, // m: lo más que se acerca la cámara con un muro detrás, y bajo cuánto se deja de dibujar el cuerpo propio (vuelve un poco más lejos, para que no parpadee)
     rellenoCuerpo: 0.3,      // luz suave en la espalda de quien juega bajo techo: que no sea una silueta negra contra su linterna
     distanciaMaxCamara: 2400, // m: el mapa entero
+    lluvia: false,           // Matías la sacó el 2026-12-31: sin gotas, salpicaduras, ondas en los charcos, sonido ni truenos. Los charcos y la neblina baja quedan
     gotasLluvia: 700,
+    color: { viveza: 1.0, apagados: 0.3 }, // acabado final (postproceso.js). viveza: 1 = el color como sale de la escena, menos = más gris (antes 0.76) · apagados: cuánto más suben los colores débiles; los ya fuertes casi no cambian, para no llegar al neón
     letreroNivel: 9,         // m: hasta dónde se lee el "Nv" sobre un enemigo común (más lejos, una horda es un borrón de letras)
     veredas: { ancho: 3.4, franja: 1.1, bandejon: 8, maleza: 5, matas: 0.35 }, // m de vereda, de pasto junto a la solera y medio ancho de un bandejón; cada cuántos m hay maleza; matas por celda (veredas-acabado.js)
     reflejo: { fuerza: 1, largo: 70, charcos: 0.6, vereda: 0.68 }, // agua de la calle: cuánto refleja · hasta qué distancia (m) · umbral del agua en calzada y en vereda: más alto, menos charcos (reflejo.js, veredas-acabado.js)

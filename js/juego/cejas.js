@@ -205,17 +205,17 @@ function nucaPelos(g,id){
 }
 /* las sienes y patillas de esos mismos cortes: la lámina termina en un filo levantado de la piel. Hebras que nacen encima de ella, más atrás, y se posan en la piel cada una a su largo.
    Dos mapas de costado (alto y fondo, cada 2 mm) dicen cuánto sale la piel y cuánto el pelo */
-function sienesPelos(g,id){
+function* sienesPelos(g,id){ // por tramos, como gorroFino (cortes.js)
   const u=g.userData.cabeza,K=g.userData.corte,B=CONFIG.caras.sienes,F=g.attributes.cvFoto;if(!u||!K||!F||!B.de.includes(K.n))return;
   const D=CABEZA.d,P=g.attributes.position.array,C=g.attributes.cvCara.array,I=g.index.array,A=0.002,NY=80,NZ=80,L=caraLugar(id),y0=L.vuelve(1.42),{position:HP,color:HC,normal:HN}=K.g.attributes,J=K.g.index.array,mapa=()=>[new Float32Array(NY*NZ),new Float32Array(NY*NZ)],piel=mapa(),pelo=mapa(),de=[new Int32Array(NY*NZ).fill(-1),new Int32Array(NY*NZ).fill(-1)];
   const pinta=(M,q,i)=>{if(q[2][2]>0.03||Math.abs(q[0][0])<0.03)return;const s=q[0][0]>0?1:0,n=Math.ceil(Math.max(Math.hypot(q[1][1]-q[0][1],q[1][2]-q[0][2]),Math.hypot(q[2][1]-q[0][1],q[2][2]-q[0][2]),Math.hypot(q[2][1]-q[1][1],q[2][2]-q[1][2]))/A*1.5)||1;
     for(let a=0;a<=n;a++)for(let b=0;a+b<=n;b++){const p=[0,1,2].map(k=>(q[0][k]*(n-a-b)+q[1][k]*a+q[2][k]*b)/n),y=Math.floor((p[1]-y0)/A),z=Math.floor((p[2]+0.12)/A);if(y<0||y>=NY||z<0||z>=NZ)continue;const c=y*NZ+z,x=Math.abs(p[0]);if(x>M[s][c]){M[s][c]=x;if(i!==undefined)de[s][c]=i;}}};
-  const T=[],ar=[];let S=0;const v=(M,i)=>[M[i*3],M[i*3+1],M[i*3+2]];
-  for(let t=0;t<I.length;t+=3){const W=[I[t],I[t+1],I[t+2]];if(W.some(i=>i<u.desde||i>=u.desde+D.nv||D.tipo[i-u.desde]))continue;const q=W.map(i=>v(P,i));pinta(piel,q);
+  const T=[],ar=[];let S=0,paso=0;const v=(M,i)=>[M[i*3],M[i*3+1],M[i*3+2]];
+  for(let t=0;t<I.length;t+=3){const W=[I[t],I[t+1],I[t+2]];if(W.some(i=>i<u.desde||i>=u.desde+D.nv||D.tipo[i-u.desde]))continue;const q=W.map(i=>v(P,i));pinta(piel,q);if(++paso%500===0)yield;
     const r=W.map(i=>F.getZ(i)),x=Math.abs(C[W[0]*4]),y=C[W[0]*4+1],z=C[W[0]*4+2];if(Math.min(...r)>B.hasta||x<0.062||y<1.455||y>1.512||z<0.012)continue; // más arriba, sobre la lámina clara, eran rayones
     const [a,b,c]=q.map(p=>new THREE.Vector3(...p)),e=b.clone().sub(a),f=c.clone().sub(a),n=e.clone().cross(f),dos=n.length();if(dos<1e-9)continue;n.divideScalar(dos);
     const d=f.clone().cross(n).multiplyScalar(r[1]-r[0]).add(n.clone().cross(e).multiplyScalar(r[2]-r[0])).divideScalar(-dos);if(d.length()<0.2)continue;T.push({a,e,f,n,r,d:d.normalize()});S+=dos/2;ar.push(S);}
-  if(!T.length)return;for(let t=0;t<J.length;t+=3)pinta(pelo,[0,1,2].map(k=>v(HP.array,J[t+k])),J[t]);
+  if(!T.length)return;yield;for(let t=0;t<J.length;t+=3){pinta(pelo,[0,1,2].map(k=>v(HP.array,J[t+k])),J[t]);if(t%3000===2997)yield;}yield;
   let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)&0x7fffffff||1;const az=()=>(s=s*16807%2147483647)/2147483647;
   const lee=(M,s,y,z)=>{const c=Math.floor((y-y0)/A)*NZ+Math.floor((z+0.12)/A);return M[s][c]||0;},pos=[],nor=[],uv=[],col=[],ski=[],ix=[],hu=g.userData.huesos.indexOf("head"),lleno=peloLleno(),PA=4,PEI=new THREE.Vector3(0,...(B.hacia[K.n]||[-0.45,0.9]));let hechas=0; // PEI: hacia dónde se peina la sien entera; siguiendo solo la malla, cada triángulo las apuntaba a un lado y se cruzaban en cuadrícula
   for(let m=0;m<B.hebras*30&&hechas<B.hebras;m++){

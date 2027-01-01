@@ -49,10 +49,10 @@ void main(){vec3 p=vpos(vUv);vec4 q=antes*vec4(p,1.);vec2 v=(vUv-(q.xy/q.w*.5+.5
 const matFinal=new THREE.ShaderMaterial({uniforms:{
   tD:{value:null},rm:{value:new THREE.Vector2(1,1)},cf:{value:new THREE.Vector2(0.1,1000)},tV:{value:null},aire:{value:0},tR:{value:null},refl:{value:0},
   tAO:{value:null},ao:{value:0},film:{value:1},grainAmt:{value:0.038},grainPx:{value:1},
-  noche:{value:0},dia:{value:0},inf:{value:0},tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},cin:{value:0},gris:{value:0},ray:{value:0},
+  noche:{value:0},dia:{value:0},inf:{value:0},tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},cin:{value:0},gris:{value:0},ray:{value:0},viva:{value:new THREE.Vector2(CONFIG.mundo.color.viveza,CONFIG.mundo.color.apagados)},
   res:{value:new THREE.Vector2(480,270)}
 },vertexShader:PV,
-  fragmentShader:THREE.LUZ_GLSL+SUBE_GLSL+`uniform sampler2D tS,tB1,tB2,tAO,tV,tR;uniform float aire,refl;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf,noche,dia,cin,gris,ray;uniform vec2 res;varying vec2 vUv;
+  fragmentShader:THREE.LUZ_GLSL+SUBE_GLSL+`uniform sampler2D tS,tB1,tB2,tAO,tV,tR;uniform float aire,refl;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf,noche,dia,cin,gris,ray;uniform vec2 res,viva;varying vec2 vUv;
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 // curva de cine (ACES de Narkowicz) sobre la luz en lineal; la escena llega en lineal y pasa a pantalla antes del tono
 vec3 cine(vec3 c){vec3 x=pow(c,vec3(2.2))*1.03;return pow(clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.),vec3(.4545));}
@@ -72,7 +72,7 @@ void main(){vec2 uv=vUv;vec3 c;
   if(cin>0.){vec3 r=vec3(0.);for(int i=1;i<=6;i++){float o=float(i)*.035;r+=(texture2D(tB1,uv+vec2(o,0.)).rgb+texture2D(tB1,uv-vec2(o,0.)).rgb)*(1.-float(i)/7.);}c+=r*vec3(.55,.75,1.25)*.16*cin;} // destello alargado de lente anamórfico
   vec3 c0=c/(1.+c*0.22)*1.12;                              // versión neutra (tono de película al 0%)
   float l=dot(c,vec3(.299,.587,.114));
-  c=mix(vec3(l),c,0.76);                                   // color real y gastado, nada limpio
+  c=max(mix(vec3(l),c,viva.x+viva.y*(1.-clamp((max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)))/max(max(c.r,max(c.g,c.b)),1e-3),0.,1.))),0.); // color vivo sin neón: suben más los apagados (CONFIG.mundo.color)
   c*=mix(mix(mix(vec3(0.97,0.95,0.91),vec3(0.93,0.97,1.03),dia),vec3(0.87,0.95,1.06),noche),mix(vec3(1.07,1.00,0.89),vec3(1.04,1.00,0.94),dia),smoothstep(0.10,0.80,l)); // sombras de polvo (frías a cielo abierto), luces ámbar
   c=mix(c/(1.+c*0.22)*1.12,cine(c),0.45);                  // lo muy claro se dobla como en película, sin cortarse
   c=c*c*(3.-2.*clamp(c,0.,1.))*0.30+c*0.70;                // curva en S de película: contraste sin quemar

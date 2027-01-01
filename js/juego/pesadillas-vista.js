@@ -53,7 +53,7 @@ function pesTrae(k){
       V.mallas=[g.index,...(u.lods||[]).map(l=>l.ix)].map((ix,i)=>{
         const q=new THREE.InstancedBufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(ix);
         const f=new THREE.InstancedBufferAttribute(new Float32Array(MAX),1);f.setUsage(THREE.DynamicDrawUsage);q.setAttribute("pesFila",f);q.instanceCount=0;
-        const m=new THREE.Mesh(q,mt);m.frustumCulled=false;m.castShadow=i<2;m.receiveShadow=true;m.customDepthMaterial=so;m.visible=false;scene.add(m);m.userData.fila=f;return m;});
+        const m=new THREE.Mesh(q,mt);m.frustumCulled=false;m.castShadow=i<2;m.receiveShadow=true;m.customDepthMaterial=so;m.visible=false;scene.add(m);m.userData.fila=f;m.userData.som=0;if(k!=="gente")pesSolo(m);return m;}); // la gente de la ola lleva su propia cuenta (genteUna)
       return prepara(V.mallas[0]).then(()=>{V.listo=true;});}); // no aparece hasta que dibujarla no trabe el cuadro
   }).catch(e=>{V.pide=null;console.warn("pesadilla "+k+": "+e.message);}));
 }
@@ -69,9 +69,14 @@ function pesMonta(zm){
 const pesTonoDe=id=>0.05+(id*0.618034%1)*0.9;
 // el color propio de cada hueso (pesadillas-pinta.js) va en la cuarta fila de su matriz, que no se usa
 function pesTinte(D,o,n,T){for(let i=0;i<n;i++)for(let j=0;j<4;j++)D[o+i*16+j*4+3]=T?T[i*4+j]:1;}
-function pesFila(V,d,tono,escribe,her){
+// som: su sombra alcanza el cuadro que se dibuja (sombraNoLlega). Esas van primero en la lista, y al hacer la sombra se dibujan solo ellas (pesSolo)
+function pesFila(V,d,tono,escribe,her,som=true){
   if(V.usa>=PESV.max)return;const L=CONFIG.mundo.lodPantalla,t=V.radio*camera.projectionMatrix.elements[5]/Math.max(d,0.01);let k=0;while(k<V.mallas.length-1&&t<L[k])k++;
-  const D=V.tex.image.data,o=V.usa*(V.n*16+GOLPE_N*4);escribe(D,o);D.set(her||PES_SANA,o+V.n*16);if(V.k==="horapunta")genteEnOla(V,D,o);const m=V.mallas[k];m.userData.fila.array[m.geometry.instanceCount++]=V.usa++ +tono;
+  const D=V.tex.image.data,o=V.usa*(V.n*16+GOLPE_N*4);escribe(D,o);D.set(her||PES_SANA,o+V.n*16);if(V.k==="horapunta")genteEnOla(V,D,o);const m=V.mallas[k],u=m.userData,F=u.fila.array,i=m.geometry.instanceCount++,v=V.usa++ +tono;
+  if(som){F[i]=F[u.som];F[u.som++]=v;}else F[i]=v;
+}
+function pesSolo(m){
+  let n=0;m.onBeforeShadow=()=>{const g=m.geometry;n=g.instanceCount;if(m.visible&&m.userData.som<n&&m.userData.va)g.instanceCount=m.userData.som;};m.onAfterShadow=()=>{m.geometry.instanceCount=n;};
 }
 // matriz del hueso en el mundo, quitándole su lugar de reposo
 function pesHuesoEn(D,o,M,p){for(let c=0;c<12;c++)if((c&3)<3)D[o+c]=M[c];for(let r=0;r<3;r++)D[o+12+r]=M[12+r]-M[r]*p[0]-M[4+r]*p[1]-M[8+r]*p[2];}
@@ -88,17 +93,17 @@ function pesPegados(){
 function pesDibuja(){
   PES_NOCHE.value=NOC.k;
   camera.getWorldDirection(PESV.dir);const l=Math.hypot(PESV.dir.x,PESV.dir.z)||1;PESV.dir.x/=l;PESV.dir.z/=l;pesPrecarga();
-  for(const k in PESV.L){const V=PESV.L[k];if(V.listo){V.usa=0;for(const m of V.mallas)m.geometry.instanceCount=0;}}
+  for(const k in PESV.L){const V=PESV.L[k];if(V.listo){V.usa=0;for(const m of V.mallas)m.geometry.instanceCount=m.userData.som=0;}}
   for(const e of enemies){
     const K=e.pes&&e.zm.K;if(!K||!K.V)continue;duermeVe(K.V.mt); // con una viva, aunque sea lejos, sus imágenes no duermen
     if(!e.g.visible)continue;const d=pesSeVe(e.x,e.z,18,PES_T[e.pes.k].seVe);if(d<0)continue;
-    e.g.updateMatrixWorld(true);pesFila(K.V,d,K.tinte?0.1648:pesTonoDe(e.id||0),(D,o)=>{pesTinte(D,o,K.B.length,K.tinte);for(let i=0;i<K.B.length;i++)pesHuesoEn(D,o+i*16,K.B[i].matrixWorld.elements,K.V.ori[K.V.nom[i]]);if(K.sin)GOLPE.mocho(D,o,K);},e.zm.her);
+    e.g.updateMatrixWorld(true);pesFila(K.V,d,K.tinte?0.1648:pesTonoDe(e.id||0),(D,o)=>{pesTinte(D,o,K.B.length,K.tinte);for(let i=0;i<K.B.length;i++)pesHuesoEn(D,o+i*16,K.B[i].matrixWorld.elements,K.V.ori[K.V.nom[i]]);if(K.sin)GOLPE.mocho(D,o,K);},e.zm.her,!sombraNoLlega(e));
   }
   for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,12);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o),c.her);}
   for(const c of GOLPE.trozos){const d=pesSeVe(c.A.x,c.A.z,5);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o),c.her);}
   if(PESV.extra)PESV.extra();pesPegados();METAL.upd();
   for(const k in PESV.L){const V=PESV.L[k];if(!V.listo)continue;if(V.usa)V.tex.needsUpdate=true;
-    for(const m of V.mallas)if(m.visible=m.geometry.instanceCount>0){m.userData.fila.needsUpdate=true;}}
+    for(const m of V.mallas)if(m.userData.va=m.visible=m.geometry.instanceCount>0){m.userData.fila.needsUpdate=true;}} // va: con criaturas de verdad; en el ensayo de la intro se dibuja una de muestra, con su sombra
   pesSombras();
 }
 

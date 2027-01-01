@@ -36,7 +36,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Después de la meta de la primera hora: puertas con llave, tablones y persiana en algunas casas y locales del Maipú real (Matías dijo que sí, 2026-12-24). Ya están hechas en `js/mundo/puertas.js`, con la escena `?prueba=puertas`; hoy el mapa no tiene ninguna.
 
 ## Espera a Matías
-- Jugar la primera hora y decir cómo se siente.
+- Jugar la primera hora y decir cómo se siente. Desde el 2026-12-31 no llueve (`CONFIG.mundo.lluvia`) y los colores van más vivos (`CONFIG.mundo.color`): ¿están en su punto?
 - Jugar la torre médica con sus tres cortinas metálicas (`?mision=cortina`, del 2026-12-27) y el tercer cable de «La línea» (`?mision=linea-aguanta`); sus frases van sin voz grabada.
 - Jugar «Agua» (`?mision=bombeo`, rehecha el 2026-12-26; la pelea sola, `bombeo-pelea`; cerrar el desagüe con la grúa, `bombeo-desague`) y «La línea» (`?mision=linea`; la pelea, `?mision=linea-pelea`) y «El filtro prestado» (`?mision=elisa-porton`; El Sudario, `elisa-plaza`; Elisa, `elisa-calma`) y «Último turno» (`?mision=turno-aire`; Rubén, `turno-verdad`).
 - Corregir la visión (`docs/vision.md`).
