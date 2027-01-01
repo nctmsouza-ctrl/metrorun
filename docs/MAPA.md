@@ -99,7 +99,7 @@ _comida y bebida: cocinas, almacenes, cafeterías_
 _[[id,cantidad]…] guardadas en otra versión → las de hoy: lo que ya no existe se convierte o desaparece (CONFIG_
 `cosasDeHoy:7` `crearCuadricula:14` `hueco:21` `repartir:29` `entrar:36`
 
-## js/backpack.js — 19 KB, 352 líneas
+## js/backpack.js — 19 KB, 353 líneas
 _armas y munición: los números están en CONFIG (js/config.js)_
 `RAN:18` `DEFAULT_ROLE:40` `MOCH:50` `ponerNivel:57` `rejilla:59` `add:75` `spend:84` `equipar:94` `darArma:100` `intentar:108` `tomarOtra:119` `ponerEnRanura:124` `sacarDeRanura:136` `soltar:144` `armaTraje:160` `equipoInicial:182` `begin:198` `use:216` `craft:255` `recetas:266` `cargar:276` `exportState:288` `importState:292`
 
@@ -1165,9 +1165,9 @@ _material (nombre en MATB, AQM o el metro) → piso. Lo que no está no suena pr
 _en qué nivel va: para subir pide más peligro que para quedarse, y así no salta de un tema a otro_
 `PEL:7` `peligroMide:8` `musicaPide:17` `musicaNivel:24` `musicaApaga:25` `musicaParte:26` `updMusica:33` `musicaReinicia:48`
 
-## js/juego/trajes-progreso.js — 4 KB, 51 líneas
+## js/juego/trajes-progreso.js — 5 KB, 63 líneas
 _progreso de un personaje nuevo (sin nombre ni vocación)_
-`trajesLimpio:12` `trajesMigra:20` `trajeCambia:26` `trajeSuma:35` `armasMias:47`
+`trajesLimpio:12` `trajesMigra:20` `trajeCambia:26` `trajeSuma:35` `armasMias:47` `trajeArmas:53`
 
 ## js/juego/estado.js — 7 KB, 114 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
@@ -1732,9 +1732,9 @@ _colores de los dos mapas: los mismos de css/estilo.css_
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
 `elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:132` `panelTramos:151` `ajustesVer:153` `syncAudioUI:162` `DIST:212` `ponerDist:213` `elegirDist:214` `POST_INP:219` `ajusteFabrica:228` `AJUSTE_FABRICA:237` `LOCK:275` `lockPtr:276` `startGame:277` `continuaTexto:301`
 
-## js/juego/ciclo-aire.js — 21 KB, 281 líneas
+## js/juego/ciclo-aire.js — 21 KB, 282 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`cicloEmpezar:17` `cicloGuardar:30` `mochilaPoner:42` `mochilaCantidad:43` `RADIO_NIVEL:46` `radioAire:48` `dotacion:65` `cicloSalir:75` `cicloLlegar:82` `caerEnCombate:91` `segundoAliento:100` `soltarBolsa:110` `recogerBolsa:131` `reaparecer:157` `columnaLuz:167` `BALIZA_XZ:176` `updBaliza:186` `BOLSA:193` `ponerBolsa:202` `hudAire:219` `updCiclo:247`
+`cicloEmpezar:17` `cicloGuardar:30` `mochilaPoner:42` `mochilaCantidad:43` `RADIO_NIVEL:46` `radioAire:48` `dotacion:65` `cicloSalir:76` `cicloLlegar:83` `caerEnCombate:92` `segundoAliento:101` `soltarBolsa:111` `recogerBolsa:132` `reaparecer:158` `columnaLuz:168` `BALIZA_XZ:177` `updBaliza:187` `BOLSA:194` `ponerBolsa:203` `hudAire:220` `updCiclo:248`
 
 ## js/juego/compresores.js — 2 KB, 30 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_
@@ -2352,9 +2352,9 @@ _la ventana que está encima de todo; null: se está jugando_
 ## js/juego/inventario-cuerpo.js — 3 KB, 49 líneas
 _sin nada: el del jugador, con lo que lleva. Con voc, traje y arma: el que se está mirando (vocacion-ruben.js)_
 
-## js/juego/vocacion-ruben.js — 9 KB, 96 líneas
+## js/juego/vocacion-ruben.js — 10 KB, 100 líneas
 _qué ropa de ese traje se ganó y cuál tiene elegida_
-`OFICIO:6` `ropa:21` `viste:23` `nombres:24` `muestra:26` `abrir:38` `cerrar:48` `acaba:56` `pone:58` `updOficio:92`
+`OFICIO:6` `ropa:21` `viste:23` `nombres:24` `muestra:26` `abrir:39` `cerrar:49` `acaba:58` `pone:60` `updOficio:96`
 
 ## js/juego/vestidor.js — 4 KB, 48 líneas
 _copia de la malla sin los triángulos que cuelgan de esos huesos_

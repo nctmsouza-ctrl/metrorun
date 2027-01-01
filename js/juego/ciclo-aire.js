@@ -66,6 +66,7 @@ function dotacion(){
   if(red.duelo)return[];
   const hay=id=>backpack.quantity(id)+(ciclo.alijo.stock[id]||0),da={},R=backpack.exportState().ranuras;
   for(const r of RANURAS){const m=ARMAS[R[r]]?.mun;if(m)da[m]=MUNI[m].suelta*CONFIG.base.dotacion-hay(m);}
+  if(!Object.keys(ARMAS).some(id=>ARMAS[id].mun&&hay(id))){da.pistol=1;da.b9=MUNI.b9.suelta*CONFIG.base.dotacion-hay("b9");} // ni encima ni guardada: nadie sale sin un arma de fuego
   if(!hay("medkit")&&!hay("venda"))da.venda=1;
   for(const id in da)if(da[id]<=0)delete da[id];
   const L=darBotin(backpack,da);
@@ -108,8 +109,8 @@ function segundoAliento(){
   radio("SEGUNDO ALIENTO · VUELVE A LA BASE","Estás de pie. Vuelve a la base.","#83ffd7");
 }
 function soltarBolsa(){
-  // solo se conserva lo del bolsillo seguro. El tubo, la pistola y las armas de la vocación no se sueltan nunca (la mochila siempre las repone), pero vuelven sin munición de reserva
-  const d=backpack.exportState(),puesto=[],suelto=[],mias=[...armasMias(),"tubo","pistol"],R={...d.ranuras};
+  // solo se conserva lo del bolsillo seguro. El tubo, la pistola y las armas de la vocación que lleve encima tampoco se sueltan, pero vuelven sin munición de reserva. Las que dejó en el alijo siguen allá
+  const d=backpack.exportState(),puesto=[],suelto=[],mias=[...armasMias(),"tubo","pistol"].filter(id=>backpack.quantity(id)),R={...d.ranuras};
   const B=backpack.bolsillo(),guarda=new Map(B.cosas),cart=ciclo.aire.repuestos.splice(0,guarda.get("cartucho")||0);
   for(const [id,q] of d.stock){
     const p=Math.min(q,(mias.includes(id)?1:0)+(guarda.get(id)||0));
@@ -131,7 +132,7 @@ function soltarBolsa(){
 function recogerBolsa(){
   const b=ciclo.bolsa;
   if(!b)return;
-  const P=Object.entries(b.puesto||{}),iba=id=>P.some(q=>q[1]===id)?0:1; // lo que iba puesto entra primero y vuelve a su ranura
+  const P=Object.entries(b.puesto||{}),mias=["tubo","pistol",...armasMias()],iba=id=>P.some(q=>q[1]===id)?0:1; // lo que iba puesto entra primero y vuelve a su ranura
   let queda=b.stock.filter(([id])=>backpack.items[id]).sort((p,q)=>iba(p[0])-iba(q[0])); // sin los objetos que ya no existen en esta versión
   const mete=()=>{
     const L=queda;queda=[];
@@ -140,7 +141,7 @@ function recogerBolsa(){
       if(id==="cartucho")ciclo.aire.repuestos.push(...b.cart.splice(0,n));
       if(n<q)queda.push([id,q-n]);
       const r=n&&P.find(q=>q[1]===id)?.[0],hay=r&&(r==="chaleco"?backpack.chaleco:backpack.ranura(r));
-      if(r&&(!hay||r!=="chaleco"&&backpack.fija(hay)))backpack.ponerEnRanura(id,r); // si ya se puso otra, no se la quita
+      if(r&&(!hay||r!=="chaleco"&&mias.includes(hay)))backpack.ponerEnRanura(id,r); // si ya se puso otra, no se la quita
     }
   };
   mete();

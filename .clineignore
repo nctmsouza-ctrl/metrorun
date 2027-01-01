@@ -1,0 +1,34 @@
+# Cline no lista ni busca aquí: modelos, imágenes, audios y salidas, que gastan crédito y no se leen
+node_modules/
+vendor/
+modelos/
+img/
+sonidos mobs/
+graphify-out/
+tests/out/
+docs/archivo/
+.claude/
+__pycache__/
+tools/texturas/fotos/
+package-lock.json
+*.log
+*.glb
+*.gltf
+*.blend
+*.npz
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+*.mp3
+*.ogg
+*.wav
+*.m4a
+*.mp4
+*.webm
+*.ttf
+*.woff
+*.woff2
+*.env

@@ -28,8 +28,9 @@ const OFICIO=(()=>{
     lista.querySelector('[value="'+id+'"]').checked=true;el.style.setProperty("--voc",v.color);nombres();
     q("h3").textContent=vocNombre(id,otro);q(".desc").textContent=v.desc;q(".de").textContent=REC_TRAJE[id]||"Nadie alcanzó a estrenarlo.";q(".aviso").textContent="";
     q(".nivel").textContent=primera()?"":"Traje nivel "+lvl+(lvl<CJ_.nivelMax?" · faltan "+Math.max(1,need(lvl)-(p?.xp||0))+" XP":"")+(prox?" · "+HAB[id][prox].nombre.toLowerCase()+" en el "+HAB.nivel[prox]:sig?" · ropa nueva en el "+sig:"");
-    const grandes=armasMias({voc:id,base:prog.base||(primera()?id:prog.voc)}).filter(a=>a!==armaTraje(id));
-    q(".armas").textContent="Trae: "+nombra(armaTraje(id))+"."+(grandes.length?" "+(primera()?"Y para ti, para siempre: ":"Siguen contigo: ")+grandes.map(nombra).join(", ")+".":"");
+    const baja=armaTraje(id),grandes=armasMias({voc:id,base:prog.base||(primera()?id:prog.voc)}).filter(a=>a!==baja&&(primera()||lleva(a)));
+    const falta=!primera()&&!lleva(baja)&&(mio||baja==="pistol"||p?.sin&&guardada(baja)); // no viene con el traje: la dejó
+    q(".armas").textContent=(falta?"Sin su arma: "+nombra(baja)+(guardada(baja)?", en el alijo.":"."):"Trae: "+nombra(baja)+".")+(grandes.length?" "+(primera()?"Y para ti, para siempre: ":"Siguen contigo: ")+grandes.map(nombra).join(", ")+".":"");
     q("ul").replaceChildren(...HORDEN.filter(k=>HAB[id][k]).map(k=>{const li=nodo("li"),im=nodo("img"),d=nodo("div");im.src=habIcono(id,k);im.alt="";const b=nodo("b",HAB[id][k].nombre);if(HAB.nivel[k]>lvl){li.className="porganar";b.append(nodo("small","nivel "+HAB.nivel[k]));}d.append(b,nodo("span",HLIBRO[id][k]));li.append(im,d);return li;}));
     q("[type=submit]").lastChild.textContent=mio?"Dejármelo así":"Ponerme el traje";
     tono=tonoDe(id,n,(mio?prog.tonos:p?.tonos)||[]);pintaTono(id,n,tono);
@@ -49,9 +50,10 @@ const OFICIO=(()=>{
     if(el.hidden)return;
     invCuerpo.cerrar();casa.p.insertBefore($("invCuerpo"),casa.s);el.hidden=true;paused=false;lockPtr();
   }
-  // el arma del traje que se cuelga y la del que se pone. La pistola 9 mm la llevan todos: nunca se va
-  const sale=()=>{const a=armaTraje(prog.voc);return a&&a!=="pistol"&&!prog.trajes[prog.voc]?.tenia?a:null;};
-  const cambioArma=(id,o)=>{const a=sale(),b=armaTraje(id);return a===b?true:backpack.armaTraje(a,b,prog.trajes[id]?.bala??null,o);};
+  // el arma del traje que se cuelga y la del que se pone: si la dejó en el alijo, allá sigue (trajes-progreso.js)
+  const lleva=a=>backpack.quantity(a)>0,guardada=a=>(ciclo.alijo.stock[a]||0)>0;
+  const cambioArma=(id,o,C=trajeArmas(prog,id,lleva,guardada))=>C.igual||backpack.armaTraje(C.sale,C.entra,prog.trajes[id]?.bala??null,o);
+  const anota=(q,d)=>{for(const k in d)if(d[k])q[k]=true;else delete q[k];};
   // color y cuerpo elegidos, sobre el traje ya puesto
   function acaba(id){if(id!==voc)return;prog.sexo=sexo||prog.sexo;prog.tonos=tonosLimpio(prog.tonos);prog.tonos[ropa(id)-1]=tono;}
   // se apaga la luz un momento, y sales con el traje puesto
@@ -60,9 +62,11 @@ const OFICIO=(()=>{
     velo.classList.add("on");sfx("interact");
     setTimeout(()=>{
       if(id===prog.voc)return; // llegó dos veces la misma lista
-      const una=primera(),bolsa=backpack.exportState(),de=prog.trajes[prog.voc],a=sale(),b=armaTraje(id),tenia=b!=="pistol"&&a!==b&&backpack.quantity(b)>0;
-      if(!una){if(a&&de)de.bala=backpack.cargador(a);const bala=a===b?de?.bala:null;cambioArma(id,{fuerza:true});trajeCambia(prog,id);
-        const q=prog.trajes[id];if(tenia){q.tenia=true;q.bala=q.bala??0;}else delete q.tenia;if(bala!=null)q.bala=bala;}
+      const una=primera(),bolsa=backpack.exportState(),de=prog.trajes[prog.voc];
+      if(!una){const C=trajeArmas(prog,id,lleva,guardada),bala=C.igual?backpack.cargador(C.entra):null;
+        if(de){if(C.sale)de.bala=backpack.cargador(C.sale);else if(C.igual&&!de.tenia)de.bala=bala;anota(de,C.de);if(de.sin)delete de.bala;}
+        cambioArma(id,{fuerza:true},C);trajeCambia(prog,id);const q=prog.trajes[id];anota(q,C.a);
+        if(q.tenia)q.bala=q.bala??0;else if(bala!=null)q.bala=bala;}
       else trajeCambia(prog,id);
       acaba(id);elegirVocacion(id);if(una)backpack.importState(bolsa); // la primera vez, conserva lo que traía y suma sus armas
       habLimpia(players[0]);st.en=enMax();ZR.traje=0;cicloGuardar();

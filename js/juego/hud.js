@@ -285,7 +285,7 @@ function startGame(resume=false){
     const sv=resume&&typeof GS!=="undefined"?GS.load():null;
     const bolsa=PJ.en?PJ.en.bag:sv?.bag; // la mochila es del personaje: entra con ella a cualquier partida
     backpack.begin();
-    if(bolsa)try{backpack.importState(bolsa);}catch(e){backpack.begin();}
+    if(bolsa)try{backpack.importState(bolsa);if(!resume&&!redAjena())backpack.equipoInicial();}catch(e){backpack.begin();}
     PJ.listo=!!PJ.en;
     if(sv){
       if(!enRed&&sv.scene&&sv.scene!=="superficie"&&typeof escenas!=="undefined"&&escenas){

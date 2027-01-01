@@ -139,8 +139,8 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     tomarOtra();
     return true;
   }
-  // deja algo para hacer lugar (las armas propias, el tubo y la pistola no se dejan: siempre vuelven)
-  const fija = id => ["tubo", "pistol", ...armasMias()].includes(id);
+  // deja algo para hacer lugar. Solo el tubo se queda: las armas del traje y del personaje se guardan o se dejan como cualquiera
+  const fija = id => id === "tubo";
   function soltar(id, cuanto = quantity(id)) {
     if (!quantity(id) || fija(id)) return false;
     const n = cargadas.get(id) || 0, a = CONFIG.armas[id], r = ranuraTiene(id);
@@ -178,7 +178,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     view.cambio?.();
     return true;
   }
-  // lo que siempre se lleva: tubo, pistola 9 mm, el arma del traje y las grandes de su primera vocación
+  // con lo que se parte: tubo, pistola 9 mm, el arma del traje y las grandes de su primera vocación
   function equipoInicial() {
     const mias = ["tubo", ...armasMias(), "pistol"];
     for (const id of mias) {
@@ -286,7 +286,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   const ranura = r => ranuras[r];
 
   function exportState() {
-    return { armas: 1, nivel, voc: prog.voc, stock: [...stock.entries()], cargadas: [...cargadas.entries()], ranuras: { ...ranuras }, equippedWeapon, equippedArmor, calibration, piezas: rejilla().exportar() };
+    return { armas: 1, libres: 1, nivel, voc: prog.voc, stock: [...stock.entries()], cargadas: [...cargadas.entries()], ranuras: { ...ranuras }, equippedWeapon, equippedArmor, calibration, piezas: rejilla().exportar() };
   }
 
   function importState(d) {
@@ -305,7 +305,8 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
       if (sobra > 0 && items[id].kind === "armor") add("scrap", sobra * CONFIG.inventario.chalecoSobra);
     }
     for (const [id, n] of d.cargadas || []) if (quantity(id) && CONFIG.armas[id].mun) cargadas.set(id, Math.max(0, Math.min(n | 0, armaMia(id).cap + 1)));
-    equipoInicial(); // si cambió de vocación, o la partida es vieja, recibe lo que le falte
+    if (!d.libres || d.voc !== prog.voc) equipoInicial(); // si cambió de vocación, o es de cuando sus armas no se podían dejar, recibe lo que le falte
+    else if (!quantity("tubo")) darArma("tubo");
     const R = d.voc === prog.voc && d.ranuras ? Object.fromEntries(Object.entries(d.ranuras).map(([r, id]) => [r, cosaDeHoy(id)])) : {}; // con otra vocación parte con las armas de ella en la mano
     const exactas = d.voc === prog.voc && d.ranuras && d.piezas; // guardada con cuadrícula: una ranura vacía se queda vacía
     if (exactas) vaciarRanuras();
@@ -326,7 +327,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   }
 
   return {
-    items, begin, add, darArma, armaTraje, soltar, fija, use, puesta, rejilla, ponerEnRanura, sacarDeRanura, recetas, cargador, cargar, gastar, ranura, quantity, weight, maxWeight, exportState, importState,
+    items, begin, equipoInicial, add, darArma, armaTraje, soltar, fija, use, puesta, rejilla, ponerEnRanura, sacarDeRanura, recetas, cargador, cargar, gastar, ranura, quantity, weight, maxWeight, exportState, importState,
     ordenar: () => rejilla().ordenar(),
     room,
     get nivel() { return nivel; },
