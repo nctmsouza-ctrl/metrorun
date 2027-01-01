@@ -42,7 +42,7 @@ function juntarGrupo(g,mueve,aspecto){
 }
 // los lotes vecinos en el mapa quedan seguidos en el búfer (curva Z, cuadros de 16 m): los que caben en la imagen se piden en menos trozos (cvJunta). Los que se apagan de lejos, aparte
 function juntarVecinos(l){
-  const abre=v=>{let r=0;for(let b=0;b<12;b++)r+=(v>>b&1)*4**b;return r;},en=v=>clamp(Math.floor(v/16)+2048,0,4095),K=new Map();
+  const abre=v=>{let r=0;for(let b=0;b<12;b++)r+=(v>>b&1)*4**b;return r;},en=v=>Math.min(4095,Math.max(0,Math.floor(v/16)+2048)),K=new Map();
   for(const m of l){const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere.center;K.set(m,(m.userData.cerca?4**12:0)+abre(en(c.x))+2*abre(en(c.z)));}
   l.sort((a,b)=>K.get(a)-K.get(b));
 }
