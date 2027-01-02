@@ -9,6 +9,7 @@ window.HORA = (() => {
     H.T += 1 / 30; const d = hp - st.hp; if (-d > 15 && prog.lvl !== nivel) sube = { T: H.T, de: hp }; else if (d > 15 && sube && H.T - sube.T < 0.4 && Math.abs(st.hp - sube.de) < 1.5) { mentira = { T: H.T, de: sube.de, a: hp }; sube = null; }
     nivel = prog.lvl;
     if (mentira) { if (st.hp > mentira.de + 8) mentira = null; else if (H.T - mentira.T > 2.5) { falla('la vida se llenó de mentira', Math.round(mentira.de) + '→' + Math.round(mentira.a)); mentira = null; } } // si vuelve a subir era el atraso de la red (aquí el reloj corre más rápido)
+    if (window.AA) AA.mira();
     if (H.T > (H.ve || 0) && !enPM()) { H.ve = H.T + 30; const q = r => { const id = backpack.ranura(r), m = id && ARMAS[id].mun; return m ? id + ' ' + backpack.cargador(id) + '+' + backpack.quantity(m) : id; }; di('· va', P(), 'vida', Math.round(st.hp), 'mano', AR.id, '|', q('principal'), '|', q('secundaria'), '| mató', prog.kills, 'cerca', enemies.filter(e => e.hp > 0 && Math.hypot(e.x - st.x, e.z - st.z) < 25 && Math.abs(e.y - st.y) < 4).length); }
     while (red.med.xp.length) di('xp corregida por el servidor', red.med.xp.shift());
     if (d > 30 && H.etapa !== 'huida') di('golpe fuerte', Math.round(d), enemies.filter(e => e.hp > 0 && Math.hypot(e.x - st.x, e.z - st.z) < 16).map(e => e.variant + (e.pes ? ':' + e.pes.acc : e.ari ? ':' + e.ari.acc : '') + '@' + Math.round(Math.hypot(e.x - st.x, e.z - st.z))).join(' '));
@@ -57,7 +58,7 @@ window.HORA = (() => {
       if (e.zm.K) e.zm.K.neck.localToWorld(V.set(0, 0.135, -0.19)); else V.set(e.x, e.y + 4.1, e.z); const g = norma(Math.atan2(-(V.x - camera.position.x), -(V.z - camera.position.z)) - cam.yaw + ex), w = Math.atan2(camera.position.y - V.y, Math.hypot(camera.position.x - V.x, camera.position.z - V.z)) + ey;
       cam.yaw += clamp(g, -0.16, 0.16); cam.pitch += clamp(clamp(w, -0.6, 0.9) - cam.pitch, -0.07, 0.07); const auto = !!ARMAS[AR.id]?.auto; K('Digit1', Math.abs(g) < 0.07 && (auto ? t % 1 < 0.6 : t % 0.4 < 0.1)); const lejos = ARMAS[AR.id]?.perdigones ? 10 : 16;
       K('KeyW', d > lejos); K('KeyS', d < 9); K(lado, true); K(lado === 'KeyA' ? 'KeyD' : 'KeyA', false); K('ShiftLeft', false);
-      if (a !== vio) { vio = a; reac = t + 0.4 + z() * 0.35; esq = z() < 0.75 && d < 20; } if (esq && t > reac) { esq = false; corre2 = t + 0.85; la = lado === 'KeyA' ? 1 : -1; TESTER.toque(z() < 0.5 ? 'KeyC' : 'Space'); }
+      const pro = window.MANO === window.SUPREMO; if (a !== vio) { vio = a; reac = t + (pro ? 0 : 0.4 + z() * 0.35); esq = (pro || z() < 0.75) && d < 20; } if (esq && t > reac) { esq = false; corre2 = t + 0.85; la = lado === 'KeyA' ? 1 : -1; TESTER.toque(pro || z() < 0.5 ? 'Space' : 'KeyC'); }
     });
     for (const k of todas) K(k, false);
   }
@@ -71,14 +72,28 @@ window.HORA = (() => {
       }
       TESTER.modo = 'nada'; di('huida lista', INT.p.fase, 'golpes', H.golpes, 'daño', H.dano); await corre(3);
     },
-    async vocacion() {
-      const q = CONFIG.ruben; await corre(4);
-      for (let k = 0; k < 6 && esSobreviviente(prog.voc); k++) {
-        await viaja(q.x + 0.4, st.y, q.z - 1.6, { s: 25, r: 1, corre: false }); if (!await usa(/VOCACI/)) { await corre(5); continue; }
-        if (!OFICIO.abierto) continue; const i = document.querySelector('#oficio input[value="' + H.voc + '"]'); i.click(); await corre(1); document.querySelector('#oficio [type=submit]').click();
-        for (let s = 0; s < 12 && esSobreviviente(prog.voc); s++) await corre(1);
+    async vocacion() { // la llegada a PM-01: colgar las credenciales, darle a la rueda y buscar el traje en el vestidor
+      const R = CONFIG.vecinosVista.rueda, V = CONFIG.vestidor, E = on => document.body.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: 'KeyE', key: 'e', bubbles: true, cancelable: true }));
+      const busca = re => escenas.getInteractables().find(u => re.test(String(typeof u.txt === 'function' ? u.txt() : u.txt || '')));
+      await corre(2);
+      for (let k = 0; k < 80 && INT.p.lleg === INT_LL.cuelga; k++) {
+        const u = busca(/COLGAR/); if (u) await viaja(u.x, st.y, u.z, { s: 10, r: 0.7, corre: false, pelea: false });
+        if (/COLGAR/.test(uso())) { TESTER.toque('KeyE'); await corre(3.6); } else await corre(1);
+      }
+      if (INT.p.lleg === INT_LL.cuelga) { falla('no logra colgar las credenciales', [uso(), INT.p.cred, INT.p.habla, Math.round(INT.p.lt || 0)].join(' · ')); return 'trabado'; }
+      for (let k = 0; k < 20 && INT.p.lleg === INT_LL.turno; k++) {
+        const u = busca(/RUEDA/); await viaja((u && u.x) || R[0] - 0.05, st.y, (u && u.z) || R[2] + 0.55, { s: 18, r: 0.8, corre: false, pelea: false });
+        if (/RUEDA/.test(uso())) { E(true); await corre(CONFIG.intro.llega.gira + 6, () => INT.p.lleg !== INT_LL.turno); E(false); } else await corre(1);
+      }
+      if (INT.p.lleg === INT_LL.turno) { falla('no logra darle a la rueda', uso()); return 'trabado'; }
+      for (let k = 0; k < 8 && esSobreviviente(prog.voc); k++) {
+        const u = busca(/VESTIDOR|TRAJE/); await viaja((u && u.x) || V.x - 0.9, st.y, (u && u.z) || V.z + V.paso * 2.5, { s: 22, r: 0.9, corre: false, pelea: false });
+        if (!await usa(/VESTIDOR|TRAJE/)) { await corre(2); continue; }
+        if (!OFICIO.abierto) continue; const i = document.querySelector('#oficio input[value="' + H.voc + '"]'); if (i) i.click(); await corre(0.8); document.querySelector('#oficio [type=submit]').click();
+        for (let s = 0; s < 16 && esSobreviviente(prog.voc); s++) await corre(1);
       }
       if (esSobreviviente(prog.voc)) falla('no pudo elegir vocación', uso()); else di('vocación', prog.voc, AR.id);
+      for (let s = 0; s < 50 && INT.p.lleg && INT.p.lleg < INT_LL.hecha; s++) await corre(1);
     },
     async repara() { // el juego avisa cuando el arma está muy gastada: pasa por el banco antes de salir
       const id = [backpack.ranura('principal'), backpack.ranura('secundaria')].find(q => q && armGasto(ARMI, q) >= TAL_.avisa); if (!id || H.taller > 4) return; const g = armGasto(ARMI, id);
@@ -137,10 +152,10 @@ window.HORA = (() => {
       else if (!a.botiquin && (H.bot || 0) < 2) { que = 'botiquín'; H.bot = (H.bot || 0) + 1; await E.va(C.botiquin.x, 0.17, C.botiquin.z, 1.2, 6); await usa(/BOTIQU/); }
       else if ((q = C.fusibles.find(f => !a.hechos[f.id]))) { que = 'fusible ' + q.id; await E.va(q.x, C.techo, q.z, 1.3, 8); await mj(/FUSIBLE/); }
       else if (!(a.arranque > 0) && !avzRotos(a) || a.fase === 2 && !a.vencido) { que = 'palanca'; await E.va(T.x, 0.17, T.z - 1, 1.2, 8); await mj(/PALANCA|ARIETE|E /); }
-      else if ((q = a.accesos.find(c => c.vida <= 0)) && !(H.vano > 4)) { que = 'acceso ' + q.q.id; await E.va(q.q.x - 1.8, 0.17, q.q.z + (q.q.id === 'sur' ? 1.8 : 0), 1.2, 6); const v0 = q.vida; if (!await mj(/ACCESO/)) H.vano = (H.vano || 0) + 1; else { H.vano = 0; if (!(q.vida > v0)) await viaja(q.q.x - 2.6, 0.17, q.q.z + (q.q.id === 'sur' ? 2.6 : 0), { s: 4, r: -1, corre: false }); } } // «hay alguien en la entrada»: se aparta y pelea antes de insistir
+      else if ((q = a.accesos.find(c => c.vida <= 0)) && !(H.vano > 4)) { que = 'acceso ' + q.q.id; await E.va(q.q.x - 1.8, 0.17, q.q.z + (q.q.id === 'sur' ? 1.8 : 0), 1.2, 6); const v0 = q.vida; if (!await mj(/CORTINA|ACCESO|BAJAR|TRABAR/)) H.vano = (H.vano || 0) + 1; else { H.vano = 0; if (!(q.vida > v0)) await viaja(q.q.x - 2.6, 0.17, q.q.z + (q.q.id === 'sur' ? 2.6 : 0), { s: 4, r: -1, corre: false }); } } // «hay alguien en la entrada»: se aparta y pelea antes de insistir
       else { que = 'defender'; H.vano = 0; await viaja(T.x, 0.17, T.z - 1.5, { s: 8, r: -1, corre: false }); }
       const a1 = JSON.stringify([a.hechos, a.leida, carga(), a.accesos.map(c => c.vida > 0), a.arranque > 0, a.jefe ? 1 : 0, a.fase, a.vencido, a.botiquin]);
-      if (que !== H.antes || a1 !== a0) { di(que, a1 !== a0 ? 'hecho' : 'sin cambio', 'vida', Math.round(st.hp)); H.igual = 0; } else if (que !== 'defender' && ++H.igual > 6) { falla('torre: no logra ' + que, uso()); H.igual = 0; return 'trabado'; } H.antes = que;
+      if (que !== H.antes || a1 !== a0) { di(que, a1 !== a0 ? 'hecho' : 'sin cambio', 'vida', Math.round(st.hp), uso()); H.igual = 0; H.torreIgual = a1 === a0 ? (H.torreIgual || 0) + 1 : 0; } else if (++H.igual > 6) { falla('torre: no logra ' + que, uso()); H.igual = 0; return 'trabado'; } if ((H.torreIgual || 0) > 10) { falla('torre: el paso no avanza', que + ' · ' + uso()); H.torreIgual = 0; return 'trabado'; } H.antes = que;
     },
     async voto() { const T = AVZ.C.tablero; if (A().votos?.has?.(0) || A().votos?.has?.(players[0].id)) { H.espera = H.espera || H.T; if (H.T - H.espera > 110) { falla('votó y la luz no se decide', H.T); H.espera = H.T; } return void await viaja(st.x, st.y, st.z, { s: 3, r: -1, corre: false }); } // espera al otro, como dice el tablero
       const f = await E.va(T.x, 0.17, T.z - 1, 1.2, 8); if (Math.hypot(T.x - st.x, T.z - st.z) > 2.4) { di('camino al voto', f, P(), enemies.filter(e => e.hp > 0 && Math.hypot(e.x - st.x, e.z - st.z) < 20).length); return; } await usa(/LUZ/, 2); if (!A().luz) { H.votos = (H.votos || 0) + 1; if (H.votos > 5) { falla('no pudo votar la luz', uso()); H.votos = 0; } } else di('luz', A().luz); },

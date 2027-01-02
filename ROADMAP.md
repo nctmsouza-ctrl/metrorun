@@ -8,7 +8,7 @@
 | Punto | Estado (2026-12-24) | Doc |
 |---|---|---|
 | 1. Enemigos que piensan | hecho, por jugar | `enemigos.md` |
-| 2. Diez pasadas seguidas del bot sin fallas graves, solo y de a dos | en curso: la completa solo, faltan las diez | `tecnico.md`, `tools/tester/hora.js` |
+| 2. Diez pasadas seguidas del bot sin fallas graves, solo y de a dos | en curso: la completa solo, faltan las diez. Hay pasada familiarizada (`--mano experto --aa`) y un bot supremo que recorre las misiones (`tools/tester/misiones.js`) | `tecnico.md`, `tools/tester/hora.js` |
 | 3. Sonido: pasos, eco, criaturas, música, armas y golpes | hecho, por escuchar | `arte-y-sonido.md` |
 | 4. Lugares con el mismo acabado | hecho, por jugar; calles y árboles rehechos el 2026-12-27 | `arte-y-sonido.md` |
 | 5. Voz, boca y gestos de Rubén, Catalina y Nacho | hecho, por escuchar | `personajes.md` |
