@@ -9,8 +9,6 @@ evaluar(`
   var limpia = () => { for (const e of enemies.slice()) removeEnemy(e); simSemilla(7); Object.assign(J.prog, { lvl: 3, voc: 'atleta' }); Object.assign(J.st, { hp: 1e6, inmovil: false, peso: 0 }); return E = nuevoEstanque(); };
   var va = (u, v, y) => { Object.assign(J.st, { x: esqX(u), y, z: esqZ(v), vx: 0, vy: 0, vz: 0, onGround: true, sliding: false }); };
   var pasa = s => { const L = []; for (let t = 0; t < s; t += 0.05) L.push(...estanquePaso(E, 0.05)); return L.map(e => e.t); };
-  var teclaBuena = g => g.tipo === 'letras' ? g.sec[g.n] : g.tipo === 'cables' ? g.bornes.indexOf(g.n) : mjEnMarca(g) ? 0 : -1;
-  var juega = () => { const L = [], w = E.trabajos.get(J.id); if (!w) throw Error('no empezó el minijuego'); for (let t = 0; t < 15 && E.trabajos.has(J.id); t += 0.05) { const k = teclaBuena(w.juego); if (k >= 0) mjTecla(w.juego, k); L.push(...pasa(0.05)); } return L; };
   // camina (y salta si se le pide) hacia un punto del pozo; devuelve dónde quedó
   var camina = (u, v, s, salta) => { for (let f = 0; f < s * 60; f++) { const dx = esqX(u) - J.st.x, dz = esqZ(v) - J.st.z, d = Math.hypot(dx, dz); if (d < 0.25 && J.st.onGround) break;
       J.cam.yaw = Math.atan2(-dx, -dz); const sal = salta && salta(); physics(1 / 60, { ix: 0, iz: d < 0.25 ? 0 : Math.min(1, d), jumpPressed: sal && J.st.onGround, jumpHeld: sal }); estanqueNada(E, J.st, 1 / 60); }
@@ -35,18 +33,18 @@ prueba('nadieCaminaEnElAire', `limpia(); const r = ['apretados', 'atrasado', 'ba
   const j = { y: 0, r: 1.2, h: 3, x: esqX(20), z: esqZ(-4) }, jefe = !!ariTopa(j, esqX(20), esqZ(1)) && !ariTopa(j, esqX(20), esqZ(-6)); return { ok: r.every(y => y === C.fondo) && jefe && enHondo(esqX(12), esqZ(7)), r, jefe };`);
 
 prueba('recorridoCompleto', `limpia(); const paso = [];
-  va(30, 8, C.fondo); paso.push(estanqueUsar(E, J, 'rodete') === 'agua');                                  // la B tiene agua
-  paso.push(estanqueUsar(E, J, 'palanca') === 'falta');
-  estanqueUsar(E, J, 'compuertaA'); pasa(8); paso.push(E.nivel === 2 && estanqueVacia(E, 1));
-  va(18.8, 13, C.pasillo); const isla = camina(8, 13, 9); paso.push(en(isla, 8, 13, C.pasillo + 0.55));   // la balsa llena lleva al sello
-  estanqueUsar(E, J, 'sello'); va(30, 8, C.fondo); estanqueUsar(E, J, 'rodete'); paso.push(E.lleva.has(J.id));
-  va(5.4, 8, C.fondo); paso.push(estanqueUsar(E, J, 'bomba') === 'agua');
-  estanqueUsar(E, J, 'compuertaB'); estanqueUsar(E, J, 'compuertaB'); pasa(20); paso.push(estanqueVacia(E, 0));
-  estanqueUsar(E, J, 'bomba'); const armar = juega(); paso.push(E.fase === 1 && armar.includes('armada') && !E.lleva.size);
-  va(25.4, 13, C.pasillo); const isla2 = camina(36, 13, 9); paso.push(en(isla2, 36, 13, C.pasillo + 0.55));
-  estanqueUsar(E, J, 'palanca'); const partir = juega(); paso.push(E.fase === 2 && E.bomba && partir.includes('revienta'));
-  E.h = CEQ_.alta; const sube = pasa(4); paso.push(E.h > C.pasillo && estanqueAguaEn(E, esqX(22), C.pasillo, esqZ(8)) > C.pasillo);   // el agua rebalsa la sala central
-  return { ok: paso.every(Boolean), paso: paso.map(Number).join(''), partir, sube, h: E.h, isla, isla2 };`);
+  paso.push(estanqueUsar(E, J, 'bomba') === 'rodete', estanqueUsar(E, J, 'palanca') === 'falta');   // sin rodete no hay nada que hacer arriba
+  va(19.5, 1.2, C.pasillo); const pie = [camina(25, 1.2, 6), camina(25, 22.7, 14), camina(36, 22.7, 9), camina(EQ_.rodete[0] - 0.9, EQ_.rodete[1] - 0.6, 6)]; paso.push(en(pie[3], EQ_.rodete[0] - 0.9, EQ_.rodete[1] - 0.6, C.fondo));
+  paso.push(Math.hypot(J.st.x - EV_P.rodete.x, J.st.z - EV_P.rodete.z) < 1.9); estanqueUsar(E, J, 'rodete'); paso.push(E.lleva.has(J.id) && estanqueUsar(E, J, 'rodete') === 'ya');
+  const sube = [camina(36, 20.6, 6), camina(36, 22.7, 4), camina(25, 22.7, 9), camina(EV_P.bomba.x - HOYO.x0, EV_P.bomba.z - HOYO.z0 + 0.3, 9)]; paso.push(en(sube[3], 21.6, 13.65, C.pasillo) && E.lleva.has(J.id));
+  paso.push(estanqueUsar(E, J, 'bomba')[0].t === 'armada' && E.fase === 1 && !E.lleva.size);
+  const pal = camina(EV_P.palanca.x - HOYO.x0, EV_P.palanca.z - HOYO.z0, 6); paso.push(en(pal, 24.55, 10.6, C.pasillo));
+  estanqueUsar(E, J, 'palanca'); paso.push(E.tira > 0 && E.fase === 1); const partir = pasa(C.tira + 0.2); paso.push(E.fase === 2 && partir.join() === 'revienta');
+  va(18.8, 13, C.pasillo); pasa(4); const isla = camina(8, 13, 9); paso.push(en(isla, 8, 13, C.pasillo + 0.55));
+  E.h = CEQ_.alta; pasa(1.5); paso.push(E.h > C.pasillo && estanqueAguaEn(E, esqX(22), C.pasillo, esqZ(8)) > C.pasillo);   // el agua rebalsa la sala
+  return { ok: paso.every(Boolean), paso: paso.map(Number).join(''), partir, h: E.h, pie, sube, pal, isla };`);
+// la criatura que cae al agua no sale; El Ahogado sí. En la piscina seca no les pasa nada
+prueba('elAguaSeLasLleva', `limpia(); const pone = (u, v) => { const e = spawnZombieAt('apretados', esqX(u), esqZ(v), { lvl: 1, forzar: true }); e.y = C.fondo; return e; }; const a = pone(14, 8), b = pone(30, 8), L = []; for (let t = 0; t < 4; t += 0.05) L.push(...estanquePaso(E, 0.05)); const r = [enemies.includes(a), enemies.includes(b), L.filter(e => e.t === 'traga').length]; limpia(); return { ok: r.join() === 'false,true,1', r };`);
 
 // quieto, sin tocar nada: el agua no lo tapa nunca y lo deja en un lugar donde se está de pie
 prueba('nuncaBajoElAgua', `const mal = [], t = []; for (const h of [-3.4, -4.6, -6, -7]) for (const fase of [2, 4]) for (const [u, v] of [[5, 6], [15, 9], [8, 18], [16, 21], [29, 6], [40, 8], [30, 17], [36, 19], [39.5, 20], [27, 21.5]]) {
@@ -58,8 +56,8 @@ prueba('laCorrienteGolpea', `const r = (u, v, fase) => { limpia(); Object.assign
   return { ok: lejos.length === 2 && lejos[0] === C.corriente.dano && hoyo.includes(C.corriente.hoyo.dano) && !seco.length, lejos, hoyo, seco };`);
 prueba('subeLosPeldanos', `const r = EV_PELD.map(([u, v, du, dv, y1]) => { limpia(); Object.assign(E, { fase: 2, rota: true, h: -7, balsa: [-6.75, -6.75] }); estanqueBalsas(E); va(u, v, -8.2); for (let f = 0; f < 60 * 6 && !(J.st.onGround && J.st.y > y1 - 0.1); f++) { physics(1 / 60, { ix: 0, iz: 0, jumpPressed: false, jumpHeld: false }); estanqueNada(E, J.st, 1 / 60); } return +(J.st.y - y1).toFixed(2); }); return { ok: r.every(y => Math.abs(y) < 0.1), r };`);
 
-prueba('guardado', `limpia(); Object.assign(E, { fase: 2, sello: true, leida: true, nivel: 2 }); const g = estanqueGuardado(E), n = nuevoEstanque(JSON.parse(JSON.stringify(g))); const h = nuevoEstanque({ fase: 3, nivel: 0, premio: true });
-  return { ok: n.fase === 1 && n.sello && n.nivel === 2 && n.balsa[0] === C.balsa[2] && h.fase === 3 && h.nivel === C.nivelInicial && h.premio, g };`);
+prueba('guardado', `limpia(); Object.assign(E, { fase: 2, leida: true, nivel: 2, tira: 1 }); const g = estanqueGuardado(E), n = nuevoEstanque(JSON.parse(JSON.stringify(g))); const h = nuevoEstanque({ fase: 3, nivel: 0, premio: true });
+  return { ok: n.fase === 1 && n.tira === 0 && n.nivel === 2 && n.balsa[0] === C.balsa[2] && h.fase === 3 && h.nivel === C.nivelFinal && h.premio, g };`);
 
 // ---- el tapón, la pelea y el desagüe, en una sala de verdad: todo pasa por las acciones y los pasos del servidor ----
 evaluar(`
@@ -69,18 +67,21 @@ evaluar(`
   var corre = (s, cada) => { const L = []; for (let t = 0; t < s; t += 0.05) { if (cada && cada() === false) break; for (const j of JS) { j.st.hp = 1e6; j.st.agT = 0; } misionesPoner(W, 0.05); redPasoEnemigos(W, JS, 0.05); redPasoMisiones(W, JS, 0.05); for (const e of W.mis.ev.splice(0)) if (e[0] === 'estanque') { L.push(e[1].t); EVS.push(e[1]); } } return L; };
   var Q = () => W.mis.estanque, jefe = () => W.enemigos.find(e => e.aho && e.hp > 0), sin = () => redEnMundo(W, JS, () => { for (const e of enemies.slice()) removeEnemy(e); W.aho = { espera: 999 }; });
   // pelea: parte con él recién soltado. tapon: ya se fue y hay que cerrar el desagüe
-  var pelea = n => { sala({ fase: 1, nivel: 0, sello: true, leida: true }, n); JS.forEach((j, i) => pone(j, 22, 12 + i * 2, C.pasillo)); corre(0.5); redEnMundo(W, JS, () => { Q().bomba = true; camParte(Q()); }); };
-  var tapon = n => { sala({ fase: 4, nivel: 1, sello: true, leida: true }, n); JS.forEach((j, i) => pone(j, 22, 12 + i * 2, C.pasillo)); };
+  var pelea = n => { sala({ fase: 1, nivel: 2, leida: true }, n); JS.forEach((j, i) => pone(j, 22, 12 + i * 2, C.pasillo)); corre(0.5); redEnMundo(W, JS, () => { camParte(Q()); }); };
+  var tapon = n => { sala({ fase: 4, nivel: 1, leida: true }, n); JS.forEach((j, i) => pone(j, 22, 12 + i * 2, C.pasillo)); };
   var manda = (i, que) => { const p = EV_P[que]; Object.assign(JS[i].st, { x: p.x, y: p.y, z: p.z }); if (!Q().at.has(JS[i].id)) JS[i].usos.push(['estanque', que]); }, suelta = i => JS[i].usos.push(['estanque', 'suelta']);
   var U = e => +(e.x - HOYO.x0).toFixed(1);
 `);
 prueba('soloLeImportaLaGrieta', `sala({ fase: 0, nivel: 2 }); pone(JS[0], 30, 8, C.fondo); corre(3); const e = jefe(), a = [e.aho.acc, +(e.x - HOYO.x0).toFixed(1), e.y, e.prov]; redEnMundo(W, JS, () => { for (let i = 0; i < 9; i++) hitEnemy(e, 400, 0, 1, 0, 0, JS[0]); }); corre(1);
-  return { ok: a[0] === 'grieta' && a[2] === C.fondo && a[3] === 0 && e.hp === e.max && e.aho.acc === 'grieta' && Q().susto > 0 && !Q().rota && ahoQuieto(e), a, susto: Q().susto };`);
-prueba('conLaBombaArmadaEscucha', `const r = (v, que) => { sala({ fase: 1, nivel: 0, sello: true }); pone(JS[0], 30, 20, C.fondo); corre(1); const L = corre(3, () => { pone(JS[0], 30, 20, C.fondo); JS[0].st.vx = v; if (que) que(); return Q().fase === 1; }); return [Q().fase, L.join(), Q().bomba]; };
-  const camina = r(2.4), corriendo = r(6), tiro = r(0, () => redEnMundo(W, JS, () => emitNoise(esqX(30), esqZ(20), 40, 'shot'))), pega = r(0, () => redEnMundo(W, JS, () => hitEnemy(jefe(), 10, 0, 1, 0, 0, JS[0]))); sala({ fase: 1, nivel: 0, sello: true }); pone(JS[0], 10, 1, C.pasillo); JS[0].st.vx = 6; const lejos = (corre(3, () => { pone(JS[0], 10, 1, C.pasillo); JS[0].st.vx = 6; }), Q().fase);
-  return { ok: camina[0] === 1 && corriendo[0] === 2 && corriendo[2] === false && corriendo[1].includes('revienta') && tiro[0] === 2 && pega[0] === 2 && lejos === 1, camina, corriendo, tiro, pega, lejos };`);
-prueba('laPalancaLoSuelta', `sala({ fase: 1, nivel: 0, sello: true }); pone(JS[0], 36, 13, C.pasillo + 0.55); corre(1); const antes = jefe()?.aho.acc; JS[0].usos.push(['estanque', 'palanca']); corre(1); Q().trabajos.get(1).juego.t = 5; JS[0].usos.push(['estanque', 'fin', 1]); const L = corre(1), sale = jefe()?.aho.acc;
-  corre(3); const abajo = jefe()?.aho.acc, hondo = Q().h - jefe().y; return { ok: antes === 'grieta' && L.includes('revienta') && Q().bomba && sale === 'suelta' && AHO_ABAJO.includes(abajo) && hondo > 3 && Q().fase === 2, antes, L, sale, abajo, hondo };`);
+  return { ok: a[0] === 'grieta' && a[2] === C.fondo && a[3] === 0 && e.hp === e.max && ['grieta', 'manotea'].includes(e.aho.acc) && (Q().susto > 0 || e.aho.acc === 'manotea') && !Q().rota && Q().fase === 0 && ahoQuieto(e), a, susto: Q().susto };`);
+prueba('dormidoOye', `const r = (fase, v, que, [u, w] = [34, 18]) => { sala({ fase, nivel: 2 }); const aqui = () => { pone(JS[0], u, w, C.fondo); JS[0].st.vx = v; }; aqui(); corre(1, () => { pone(JS[0], u, w, C.fondo); }); const A = new Set(), L = corre(6, () => { aqui(); if (que) { que(); que = null; } A.add(jefe().aho.acc); }); return { oyo: L.includes('oyo'), manotea: A.has('manotea'), fase: Q().fase, u: U(jefe()), dolio: JS[0].st.hp < 1e6 || EVS.length > 0 }; };
+  const camina = r(0, 2.4), corriendo = r(0, 6), tiro = r(1, 0, () => redEnMundo(W, JS, () => emitNoise(esqX(30), esqZ(20), 40, 'shot'))), pega = r(0, 0, () => redEnMundo(W, JS, () => hitEnemy(jefe(), 10, 0, 1, 0, 0, JS[0]))); sala({ fase: 1, nivel: 2 }); corre(3, () => { pone(JS[0], 10, 1, C.pasillo); JS[0].st.vx = 6; }); const lejos = [Q().fase, Q().susto].join();
+  return { ok: !camina.oyo && !camina.manotea && [corriendo, tiro, pega].every(q => q.oyo && q.manotea && q.fase < 2 && Math.abs(q.u - C.desague.u) < 1.5) && lejos === '1,0', camina, corriendo, tiro, pega, lejos };`);
+// el manotazo pega adelante, al nivel del fondo, y no alcanza a quien está arriba en la sala ni lejos en la piscina
+prueba('elManotazoAlcanza', `const r = (u, v, y) => { sala({ fase: 0, nivel: 2 }); const aqui = () => pone(JS[0], u, v, y); aqui(); corre(1, aqui); Q().susto = 1; let d = 0; for (let t = 0; t < 4; t += 0.05) { aqui(); JS[0].st.invuln = 0; JS[0].st.hp = 1000; misionesPoner(W, 0.05); redPasoEnemigos(W, JS, 0.05); redPasoMisiones(W, JS, 0.05); d += 1000 - JS[0].st.hp; } return Math.round(d); };
+  const cerca = r(38, 17.5, C.fondo), arriba = r(24, 18, C.pasillo), lejos = r(28, 6, C.fondo); return { ok: cerca > 0 && cerca < 60 && !arriba && !lejos, cerca, arriba, lejos };`);
+prueba('laPalancaLoSuelta', `sala({ fase: 1, nivel: 2 }); pone(JS[0], 24.55, 10.6, C.pasillo); corre(1); const antes = jefe()?.aho.acc; JS[0].usos.push(['estanque', 'palanca']); const L = corre(C.tira + 0.5), sale = jefe()?.aho.acc;
+  corre(3); const abajo = jefe()?.aho.acc, hondo = Q().h - jefe().y; return { ok: antes === 'grieta' && L.includes('tira') && L.includes('revienta') && sale === 'suelta' && AHO_ABAJO.includes(abajo) && hondo > 3 && Q().fase === 2, antes, L, sale, abajo, hondo };`);
 // la pelea entera: con el agua alta no se le puede dar; en seco se arrastra a tapar y el agua vuelve a subir
 prueba('elAguaMandaLaPelea', `pelea(1); const S = [], P = []; let alta = -99, baja = 0, malo = 0, u0 = 1e9, u1 = 0, pega = 0; const e = jefe();
   const L = corre(150, () => { const z = jefe(); if (!z) return false; const a = z.aho.acc; if (S.at(-1) !== a) S.push(a); alta = Math.max(alta, Q().h); baja = Math.min(baja, Q().h); u0 = Math.min(u0, U(z)); u1 = Math.max(u1, U(z)); if (a === 'nada' && Q().h - z.y > 1) { const hp = z.hp; redEnMundo(W, JS, () => hitEnemy(z, 100, 0, 1, 0, 0, JS[0])); if (z.hp < hp) malo++; } });
@@ -90,17 +91,17 @@ prueba('siQuedaEnLaOtraPiscina', `pelea(1); corre(4); const e = jefe(); Object.a
 prueba('escapaHerido', `const r = [1, 3].map(n => { pelea(n); let t = 0, min = 9; const e = jefe(); const L = corre(900, () => { const z = jefe(); t += 0.05; if (!z) return Q().fase === 2; min = Math.min(min, z.hp / z.max); if (ahcExpuesto(z.aho)) redEnMundo(W, JS, () => { for (let i = 0; i < n; i++) { z.hp -= ahoCamara.golpe(z, Q(), 90 * 0.05, 'boca'); } }); });
     return { t: +t.toFixed(0), min: +min.toFixed(2), fase: Q().fase, L: L.join(), hay: !!jefe(), espera: W.aho.espera > 60 }; });
   return { ok: r.every(q => q.fase === 4 && Math.abs(q.min - CEQ_.rinde) < 0.02 && q.L.includes('solto') && q.L.endsWith('abierto') && !q.hay && q.espera && q.t > 60 && q.t < 420), r };`);
-// uno solo puede cerrarlo: calmar con el volante, correr a la botonera, bajarla
-prueba('soloCierraElDesague', `tapon(1); let t = 0, va = -1; const e = Q(), L = corre(240, () => { t += 0.05; if (e.fase === 3) return false; const que = e.paso === 1 ? 'gancho' : e.paso === 3 && (e.cal < TAP_.pide + 0.02 || va === 'v' && e.cal < 0.98) ? 'valvulaB' : 'botonera'; const k = que === 'valvulaB' ? 'v' : que; if (k !== va) { va = k; suelta(0); return; } manda(0, que); });
-  return { ok: e.fase === 3 && e.destino === 'grieta' && !e.rota && L.includes('llego') && L.includes('engancha') && L.includes('sobre') && L.includes('calza') && L.includes('frase') && L.at(-1) === 'andando' && !!W.alijo.agua && t > 25 && t < 150, t, L };`);
-prueba('sinCalmarLaEstrella', `tapon(1); const e = Q(); Object.assign(e, { paso: 3, gr: [...GRU_.sobre, GRU_.alza], k: 0.5 }); const L = corre(5, () => manda(0, 'botonera')), k = e.k; return { ok: L.includes('azota') && L.includes('fuerte') && k < 0.2 && e.paso === 3, L, k };`);
-prueba('enGrupoEsMasRapido', `tapon(3); let t = 0; const e = Q(); corre(200, () => { t += 0.05; if (e.fase === 3) return false; manda(0, 'botonera'); manda(1, e.paso < 2 ? 'gancho' : 'valvulaB'); manda(2, 'valvulaA'); }); return { ok: e.fase === 3 && t < 60, t };`);
-prueba('siSeVaciaCebaDeNuevo', `tapon(1); const e = Q(); const L = corre(260), h1 = e.h; Object.assign(e, { paso: 4, k: 0.6 }); e.paso = 3; e.h = CEQ_.seca + 0.05; const M = corre(3), p = e.paso; corre(20); return { ok: L.includes('ceba') && M.includes('ceba') && p === 3 && e.h > -4.5 && e.fase === 4, L, M, h1, h: e.h };`);
+// uno solo puede cerrarlo: enganchar y quedarse en la botonera. La corriente se la quita una sola vez, y sigue desde ahí
+prueba('soloCierraElDesague', `tapon(1); let t = 0, va = 0; const e = Q(), L = corre(240, () => { t += 0.05; if (e.fase === 3) return false; const que = e.paso < 2 ? 'gancho' : 'botonera'; if (que !== va) { va = que; suelta(0); return; } manda(0, que); });
+  return { ok: e.fase === 3 && e.destino === 'grieta' && !e.rota && ['llego', 'engancha', 'sobre', 'calza', 'frase'].every(k => L.includes(k)) && L.filter(k => k === 'azota').length === 1 && L.at(-1) === 'andando' && !!W.alijo.agua && t > 18 && t < 75, t, L };`);
+prueba('enGrupoEsMasRapido', `const r = [1, 3].map(n => { tapon(n); let t = 0; const e = Q(); corre(200, () => { t += 0.05; if (e.fase === 3) return false; manda(0, e.paso < 2 ? 'gancho' : 'botonera'); if (n > 1) { manda(1, e.paso < 2 ? 'gancho' : 'valvula'); } if (e.paso === 2 && e.at.get(1) === 'gancho') suelta(0); }); return e.fase === 3 ? +t.toFixed(1) : 999; }); return { ok: r[1] < r[0] - 2, r };`);
+// si nadie hace nada, espera con agua: no se vacía, no se pierde y nadie muere por demorarse. Lo que se suelta al final se pierde de a poco
+prueba('elDesagueEspera', `tapon(1); const e = Q(); const L = corre(200), h1 = e.h; Object.assign(e, { paso: 4, k: 0.6 }); corre(2); const k = e.k; corre(20); return { ok: e.fase === 4 && h1 >= TAP_.piso && k > 0.2 && k < 0.6 && e.k === 0 && e.paso === 4 && !L.includes('ahogo'), L, h1, k };`);
 prueba('siSeVanSeCorta', `pelea(1); corre(2); pone(JS[0], 300, 0, 0.15); const L = corre(CEQ_.abandona + 1); corre(1); const f = Q().fase, z = jefe(); pone(JS[0], 22, 12, C.pasillo); corre(2); return { ok: L.includes('apagada') && f === 1 && jefe()?.aho.acc === 'grieta', L, f, acc: jefe()?.aho.acc };`);
 prueba('losToposCobranMas', `const t = d => { sala({ fase: 3, nivel: 1, destino: d }); corre(0.1); return topoCobra().conservas; }; const a = t('grieta'), b = t('cierra'), caza = CAZ_JEFE.ahogado.abre(W.mis); t('grieta'); return { ok: b === a * 2 && caza && CAZ_JEFE.ahogado.abre(W.mis), a, b };`);
 // con la bomba andando sube donde vive (en el Maipú real, frente a la oficina del agua); mientras dura la misión, solo alrededor del pozo
 prueba('sueltoDespues', `const O = AHO.centro, en = (g, x, z) => { sala({ nivel: 1, ...g }); W.aho = {}; Object.assign(JS[0].st, { x, z, y: 0.15 }); corre(0.3); return jefe(); }, mide = d => { const g = { fase: 3, destino: d }; en(g, O.x + 20, O.z); const v = W.aho.espera; return [Math.round(v), !!en(g, O.x, O.z - AHO.despierta - 20)]; }; const a = mide('grieta'), c = mide(undefined), b = [en({ fase: 3, destino: 'cierra' }, O.x + 20, O.z)].length && !jefe() ? c : 'salio';
-  const Z = AHO_POZO.centro, otro = AHO_POZO !== AHO, e = en({ fase: 1 }, Z.x, Z.z - 20), aqui = !!e && e.aho.acc === 'grieta' && ahoLugar(e) === AHO_POZO, no = [en({ fase: 1 }, O.x + 20, O.z), en({ fase: 4 }, Z.x, Z.z - 20), en({ fase: 3, destino: 'grieta' }, Z.x, Z.z - 20)].map(e => !!e).join();
+  const Z = AHO_POZO.centro, otro = AHO_POZO !== AHO, e = en({ fase: 1, nivel: 2 }, Z.x, Z.z - 20), aqui = !!e && e.aho.acc === 'grieta' && ahoLugar(e) === AHO_POZO, no = [en({ fase: 1, nivel: 2 }, O.x + 20, O.z), en({ fase: 4 }, Z.x, Z.z - 20), en({ fase: 3, destino: 'grieta' }, Z.x, Z.z - 20)].map(e => !!e).join();
   return { ok: a[0] === Math.round(C.destino.grieta.vuelve) && a[1] && c[0] === 240 && !c[1] && c.join() === b.join() && aqui && (!otro || no === 'false,false,false'), a, b, c, aqui, no };`);
 prueba('guardaYLaPartidaVieja', `const v = nuevoEstanque({ fase: 3, nivel: 0, premio: true }), g = (f, x) => estanqueGuardado(Object.assign(nuevoEstanque({ nivel: 2 }), { fase: f, rota: true, destino: 'grieta', ...x })), s = misionesGuardadas({ estanque: { fase: 3, nivel: 1, destino: 'refugio' } }).estanque, m = misionesGuardadas({ estanque: { fase: 3, nivel: 1, destino: '<b>' } }).estanque, q = nuevoEstanque(misionesGuardadas({ estanque: g(4) }).estanque), viejo = nuevoEstanque(misionesGuardadas({ estanque: { fase: 5, nivel: 2, av: 1, oida: true } }).estanque);
   return { ok: v.fase === 3 && v.destino === '' && !v.rota && g(4).destino === '' && g(2).fase === 1 && g(3).destino === 'grieta' && s.destino === 'grieta' && nuevoEstanque({ fase: 3, destino: 'colonia' }).destino === 'cierra' && m.destino === '' && q.fase === 4 && q.rota && q.paso === 0 && viejo.fase === 4 && viejo.h === TAP_.empieza, q: q.fase };`);

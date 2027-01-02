@@ -7,14 +7,13 @@ CONFIG.agua={
   llave:{x:56.62,z:-63.55,r:4.2},     // la de la enfermería, al lado del puesto de Catalina. r: m a los que empieza
   fila:{x:50.5,z:171,paso:1.05,n:15}, // la llave de la calle; los baldes hacen la fila hacia el pozo
   calle:{r:64,alto:[-0.12,0.4]},      // m · alto del agua sobre la calle, seca e inundada
-  oye:4,                              // s que se queda escuchando después de una compuerta
   silencio:0.9                        // s en que se apaga la música
 };
-const AGU_=CONFIG.agua,AGV={k:0,oye:0,lado:1,t:0,gota:0,aire:0,pasos:0,g:null,m:null,casa:0,seca:0,luces:null,muda:false};
+const AGU_=CONFIG.agua,AGV={k:0,t:0,gota:0,aire:0,pasos:0,g:null,m:null,casa:0,seca:0,luces:null,muda:false};
 // lo que ha oído, de 0 a 1: cuánto gira la cabeza (jefe-ahogado-vista.js)
-const aguaOido=()=>Math.max(Math.min(1,AGV.oye),EV.e.susto);
+const aguaOido=()=>Math.max(EV.e.susto,EV.e.tira?1:0);
 // con la bomba armada y él escuchando, se corta la radio: lo que falte por decir espera (radio.js)
-const aguaMuda=()=>EV.on&&!paused&&started&&EV.e.fase===1&&estanqueCalla(EV.e,st);
+const aguaMuda=()=>EV.on&&!paused&&started&&estanqueCalla(EV.e,st);
 
 /* ---- piezas de la calle y del pozo ---- */
 const AGU_NOMBRES=["SRA. ELIANA","DEPTO 14","LOS SOTO","CASA 7","PARA EL PERRO","DON LUCHO"];
@@ -49,7 +48,7 @@ function aguaDibujos(){
     x.beginPath();x.moveTo(cx-r*0.2,cy+r);x.lineTo(cx-r*0.2,cy+r*1.7);x.moveTo(cx+r*0.2,cy+r);x.lineTo(cx+r*0.2,cy+r*1.7);x.stroke();
   }
   const o=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.2),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,roughness:1}));
-  o.position.set(esqX(37.6),EQ_.fondo+4.1,esqZ(23.455));o.rotation.y=Math.PI;o.renderOrder=1;scene.add(o);return o;
+  o.position.set(esqX(37.6),EQ_.fondo+4.1,esqZ(23.44));o.rotation.y=Math.PI;o.renderOrder=1;scene.add(o);return o;
 }
 function aguaArma(){
   const C=AGU_.calle,h=EQ_.hoyo,g=AGV.g={fila:aguaFila(),dib:aguaDibujos()},ani=new THREE.PlaneGeometry(C.r*2,C.r*2).rotateX(-Math.PI/2),cx=(h.x0+h.x1)/2,cz=h.z0-6,n=512,c=mkCanvas(n,n),x=c.getContext("2d"),q=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2),k=n/(C.r*2);
@@ -100,8 +99,7 @@ function aguaCasa(dt){
 
 /* ---- lo que pasa abajo y arriba (lo llama evContar) ---- */
 function aguaSuceso(ev){
-  if(ev.t==="compuerta"){const e=enemies.find(q=>q.aho&&q.aho.acc==="grieta");if(e){AGV.oye=1+AGU_.oye/2;AGV.lado=Math.random()<0.5?-1:1;audLuego(()=>ahoOye(e,"cruje",0.8),700);}}
-  else if(ev.t==="revienta"){if(evAqui())st.shake=Math.max(st.shake,0.5);}
+  if(ev.t==="revienta"){if(evAqui())st.shake=Math.max(st.shake,0.5);}
   else if(ev.t==="radio"){
     if(ev.antes){sfx("radio");radio("","Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ GASTADA");return true;}
     sfx("radio");radio("","...cuchái, Mario? ...Ya sé que se quieren devolver. Ella tiene que estar ahí. Aguanta un poco más... Aguanta un poco más...","#c9b48a","UNA VOZ GASTADA");estanqueGuardar();
@@ -115,12 +113,12 @@ function updAgua(dt){
   if(escenas.current!=="superficie"){aguaCasa(dt);AGV.k=Math.max(0,AGV.k-dt);return;}
   if(!AGV.g)aguaArma();
   const e=EV.e,G=AGV.g,C=AGU_.calle,muda=aguaMuda(),calma=muda||EV.on&&estanqueCalla(e,st);
-  if(!paused){AGV.t+=dt;AGV.oye=Math.max(0,AGV.oye-dt/2);AGV.k=clamp(AGV.k+(calma?dt:-dt/2)/AGU_.silencio,0,1);}
+  if(!paused){AGV.t+=dt;AGV.k=clamp(AGV.k+(calma?dt:-dt/2)/AGU_.silencio,0,1);}
   if(AGV.muda&&!muda&&!RADIO.va&&RADIO.cola.length)radioAbrir(RADIO.cola.shift()); // lo que esperaba
   AGV.muda=muda;
-  // se corta la luz de la cámara cuando se abre la pared
+  // al partir la bomba se corta parte de la luz de la cámara
   if(!AGV.luces)AGV.luces=LS.filter(l=>enPozo(l.x,l.z,1)&&l.y<2);
-  const osc=estanqueCorre(e);if(AGV.osc!==osc){AGV.osc=osc;for(const l of AGV.luces)l.off=osc;}
+  const osc=estanqueCorre(e),ap=osc||!!e.tira&&Math.sin(AGV.t*31)+Math.sin(AGV.t*17.3)>0.5;if(AGV.osc!==ap){AGV.osc=ap;AGV.luces.forEach((l,i)=>l.off=ap&&(!osc||i%2>0));} // mientras sube la presión pestañean; en la pelea queda prendida la mitad
   const k=osc?1:0;G.nivel=(G.nivel||0)+(k-(G.nivel||0))*(1-Math.exp(-(osc?0.12:0.5)*dt)); // lo que se va por el desagüe sale por las alcantarillas
   G.calle.visible=G.nivel>0.03;G.calle.material.envMapIntensity=1.5*(1-0.85*pesNoche());G.calle.position.y=G.suelo+lerp(C.alto[0],C.alto[1],G.nivel);G.olas.offset.set(AGV.t*0.05,AGV.t*0.07);
   G.radio.visible=e.fase===3&&e.destino==="grieta";if(G.radio.visible)G.led.visible=e.oida||AGV.t%1.4<0.5;

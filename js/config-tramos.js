@@ -4,7 +4,7 @@
    r: a cuántos m de la misión hay que estar para que se ofrezca volver */
 CONFIG.tramos={on:true,r:90,
   de:{
-    estanque:{ya:"La bomba quedó armada.",sigue:"tiren la palanca sin correr ni disparar",cierre:"Queda echarla a andar",pide:"La bomba que dejó Marín ya está armada. Falta echarla a andar, y ojalá alcance para todos.",panel:"AVANCE GUARDADO · VUELVAN A PM-01, O TIREN LA PALANCA SIN CORRER: ÉL ESCUCHA"},
+    estanque:{ya:"La bomba quedó armada.",sigue:"tiren la palanca",cierre:"Queda echarla a andar",pide:"La bomba que dejó Marín ya está armada. Falta tirar la palanca y sacarlo a él del desagüe. Ojalá alcance para todos.",panel:"AVANCE GUARDADO · VUELVAN A PM-01, O TIREN LA PALANCA: VA A DESPERTAR"},
     conductor:{ya:"Don Washington está a salvo en PM-01.",sigue:"",cierre:"Queda despejar la vía",pide:"El tren anda, dice don Washington. Le falta la vía despejada y una pieza que tienen Los Topos."},
     senal:{ya:"La explanada del Templo quedó libre.",sigue:"suban al mirador por el cable de Ariel",cierre:"Queda terminar la antena",pide:"La puerta del Templo quedó libre. Falta terminar la antena que Ariel dejó a medias, en lo alto."}
   }

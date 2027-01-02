@@ -71,8 +71,8 @@ function tabEncargo(A,m,o){
 function tabEstanque(A,m){
   const e=m.estanque;
   return{id:"estanque",de:"Catalina",nombre:tramoNombre("estanque",m,"Agua"),donde:tramoOfrece("estanque",m)?tabPm():TAB_EV,pide:tramoPide("estanque",m,"Queda agua para un día. Marín dejó la bomba de la Cámara 3 a medio armar, en La Colonia."),
-    estado:e.fase===3?"hecha":e.fase||e.sello||e.leida?"va":"hay",
-    ahora:()=>tramoDice("estanque",m)?tramoDice("estanque",m):e.fase===4?"Cierren el desagüe con la tapa: cuélguenla de la grúa y calmen la corriente con los volantes.":e.fase===2?"Con el agua alta casi no se le ve. Cuando la cámara se seca queda tirado: denle en la cara.":e.fase===1?"La bomba está armada. Lleguen a la palanca sin correr ni disparar.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
+    estado:e.fase===3?"hecha":e.fase||e.leida?"va":"hay",
+    ahora:()=>tramoDice("estanque",m)?tramoDice("estanque",m):e.fase===4?"Cierren el desagüe con su tapa: engánchenla a la grúa y bájenla con la botonera.":e.fase===2?"Con el agua alta casi no se le ve. Cuando la cámara se seca queda tirado: denle en la cara.":e.fase===1?"La bomba está armada. Tiren la palanca, en la sala del medio.":"Bajen a la piscina seca de la Cámara 3, saquen el rodete sin correr y móntenlo en la bomba.",
     paga:()=>"+"+EQ_.xp+" XP y agua en la llave"};
 }
 function tabLinea(A,m){

@@ -74,6 +74,7 @@ function ahogadoSuena(e){
     case"raspa":ahoOye(e,"gorgoteo",1.1);break;
     case"tapona":ahoOye(e,"arrastra",1.6);ahoOye(e,"tapa",1);break;
     case"grieta":ahoOye(e,"martillazo",0.8);break;
+    case"manotea":ahoOye(e,"gorgoteo",1.6);ahoOye(e,"inhalan",1);ahoOye(e,"tapa",1.2);break;
     case"jala":ahoOye(e,"ruge",1.4);ahoOye(e,"chapoteo",2);break;
   }
 }
@@ -118,7 +119,7 @@ function ahogadoTapas(){
   const geo=new THREE.CylinderGeometry(0.62,0.62,0.05,20),T=[...new Set([...AHO.tapas,...AHO_POZO.tapas])],mat=new THREE.MeshStandardMaterial({color:0x2a2724,roughness:0.55,metalness:0.6}),aro=new THREE.TorusGeometry(0.66,0.05,6,24).rotateX(Math.PI/2);
   [geo,aro].forEach((g,q)=>{const m=new THREE.InstancedMesh(g,mat,T.length),M=new THREE.Matrix4();T.forEach(([x,z],i)=>m.setMatrixAt(i,M.makeTranslation(x,groundYAt(x,z)+0.03+q*0.01,z)));m.frustumCulled=false;m.receiveShadow=true;AHO_TAPAS.add(m);});
   // con el agua en las alcantarillas, las tapas rebalsan
-  const c=AHO_TAPAS.agua=new THREE.InstancedMesh(new THREE.CircleGeometry(2.6,28).rotateX(-Math.PI/2),EV.p.aguaA.material,T.length),M=new THREE.Matrix4();
+  const c=AHO_TAPAS.agua=new THREE.InstancedMesh(new THREE.CircleGeometry(2.6,28).rotateX(-Math.PI/2),EV.p.aguaLisa,T.length),M=new THREE.Matrix4();
   T.forEach(([x,z],i)=>c.setMatrixAt(i,M.makeTranslation(x,groundYAt(x,z)+0.025,z)));c.frustumCulled=false;c.visible=false;AHO_TAPAS.add(c);
   scene.add(AHO_TAPAS);
 }

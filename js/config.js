@@ -1750,7 +1750,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
   },
 
   /* ---- Cámara de Bombeo 3: pozo hundido en la plaza de La Colonia (reglas en js/juego/estanque.js).
-     El agua alcanza para dos piscinas a la mitad: se pasa de una a otra con las compuertas. Metros y segundos ---- */
+     El agua que queda está en la piscina A; la B está seca porque El Ahogado le tapa el desagüe. Metros y segundos ---- */
   estanque: {
     hoyo: { x0: -100, x1: -56, z0: 163, z1: 187 }, fondo: -9, pasillo: -4,
     // dónde va en el Maipú real (nivel.js lo pone): la explanada despejada de La Colonia. Para moverlo basta cambiar esto: necesita 44 × 24 m libres y 4 m al norte para la salida.
@@ -1758,27 +1758,27 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     real: { hoyo: { x0: 36, x1: 80, z0: 190, z1: 214 },
       jefe: { centro: { x: 58, z: 202 }, despierta: 105, suelta: 150, zona: { x0: -20, x1: 118, z0: 140, z1: 252 }, tapas: [[24, 202], [94, 203], [28, 179], [66, 177], [92, 181], [28, 224], [58, 225], [90, 223]] } },
     balsa: [-8.6, -6.2, -3.85], // alto de la balsa con la piscina vacía, a medias y llena; el agua va 0,25 m más abajo
-    nivelInicial: 1,            // unidades en la piscina A (la B tiene 2 menos eso)
-    velAgua: 0.55,              // m/s al abrir una compuerta
-    ruido: 42,                  // m: hasta dónde se oye girar una compuerta
-    rodetePeso: 14,             // kg
-    // El Ahogado está atascado de espaldas en la boca del desagüe, por donde se va el agua: es el tapón. u, v: dónde (v 23,5 es el muro) · alto: m del fondo al centro de la boca · suelta: s que tarda en salir disparado
+    nivelFinal: 1,              // cómo quedan al terminar: a medias las dos (antes, toda en la A)
+    velAgua: 0.55,              // m/s con que se reparte
+    ruido: 42,                  // m: hasta dónde se oye partir la bomba
+    rodete: [40.3, 17.6], rodetePeso: 14, // u, v: en el fondo de la B, a tres pasos de él · kg
+    tira: 2.4,                  // s entre tirar la palanca y que la presión lo arranque
+    traga: { hondo: 1.3, seg: 2.5 }, // la criatura con más de hondo m de agua encima: a los seg s se la lleva
+    // El Ahogado duerme atascado de espaldas en la boca del desagüe, por donde se va el agua: es el tapón. u, v: dónde (v 23,5 es el muro) · alto: m del fondo al centro de la boca · suelta: s que tarda en salir disparado
     desague: { u: 38, v: 21.9, alto: 1.4, suelta: 1.5 },
-    // con la bomba armada escucha: correr cerca de él (r m, más rápido que corre m/s) lo despierta en seg s; un tiro o un golpe, altiro · calma: s en olvidarlo
-    // Si despierta antes de partir la bomba, la cámara se vacía más lento (floja)
-    oye: { r: 22, corre: 3.4, seg: 1.6, calma: 5, floja: 0.7 },
+    // dormido, oye: correr abajo, en la B (a menos de r m, más rápido que corre m/s), lo despierta en seg s; un tiro o un golpe, altiro · calma: s en olvidarlo
+    oye: { r: 22, corre: 3.4, seg: 1.3, calma: 4 },
     // Nadie queda bajo el agua: hasta hondo (m) se camina; más allá se flota con la cabeza afuera y la corriente (vel, m/s) lo lleva a la escalera más cercana
     // lento: cuánto frena por segundo el agua en las piernas · dano: por cada golpe, y cada cuántos s · sube: m/s por los peldaños · hoyo: a cuántos m del desagüe abierto lo estrella contra el muro, con cuánto daño
     corriente: { hondo: 1.15, vel: 3.2, lento: 1.6, dano: 7, primero: 0.5, cada: 3.5, sube: 3.3, hoyo: { r: 1.9, desde: 35.6, dano: 14, bota: 9 } },
     // la pelea, en la cámara. El agua es una sola: la bomba la sube (sube, m/s) hasta alta mientras él tapa, y con el desagüe abierto se va: drena m/s arriba y rapido bajo honda. seca: el fondo
-    // valvula: cuántas veces más rápido baja si alguien sostiene un volante · rinde: con esta parte de la vida ya no se aguanta agarrado · abandona: s sin nadie
-    camara: { alta: -3.4, honda: -6.1, seca: -8.75, sube: 0.62, drena: 0.115, rapido: 0.5, valvula: 2.2, rinde: 0.4, abandona: 20 },
-    // después: la tapa de él, colgada de la grúa, contra el desagüe. va: m/s con que baja el agua (calma: cuánto menos con las compuertas cerradas) · vuelve: m/s con que la bomba ceba de nuevo
-    // cierra: s girando el volante para calmar la corriente · abre: s en que se vuelve a abrir solo · pide: calma que hace falta para bajar la tapa · baja: s · azota: cada cuánto la estrella la corriente, cuánto se pierde y daño a los que estén a r m
-    // engancha: s · asienta: s que hay que sostenerla hasta que la presión la pega · frase: en qué parte habla Rubén
-    tapon: { empieza: -3.6, va: 0.045, calma: 0.75, vuelve: 0.35, cierra: 2.6, abre: 15, pide: 0.4, baja: 7, azota: { cada: 1.1, pierde: 0.22, dano: 9, r: 4 }, engancha: 2.2, asienta: 9, frase: 0.35 },
-    // grua: u, v, y del gancho en reposo · tapa: dónde queda la tapa, sobre el pilar de la B · alza, sobre: alto al que viaja y el punto donde queda frente al desagüe · m/s de cada eje
-    grua: { u: 13, v: 15.5, y: -1.7, tapa: [35.2, 14], alza: -0.7, sobre: [38, 22.95], vel: [3.4, 1.9, 1.3] },
+    // valvula: cuántas veces más rápido baja si alguien sostiene el volante de la sala · rinde: con esta parte de la vida ya no se aguanta agarrado · abandona: s sin nadie
+    camara: { alta: -3.4, honda: -6.1, seca: -8.75, sube: 0.62, drena: 0.17, rapido: 0.5, valvula: 2.2, rinde: 0.4, abandona: 20 },
+    // después: la tapa de él, colgada de la grúa, contra el desagüe. va: m/s con que baja el agua, hasta piso · calma: cuántas veces más rápido va la grúa si un compañero sostiene el volante
+    // engancha: s · baja: s · azota: en qué parte de la bajada la corriente se la quita, cuánto se pierde y daño a los que estén abajo a r m · asienta: s que hay que sostenerla hasta que la presión la pega · frase: en qué parte habla Rubén
+    tapon: { empieza: -3.6, va: 0.06, piso: -5.6, calma: 1.6, engancha: 1.8, baja: 6, azota: { en: 0.55, pierde: 0.25, dano: 9, r: 4 }, asienta: 6.5, frase: 0.3 },
+    // grua: u, v, y del gancho en reposo · tapa: dónde cae la tapa, en la sala del medio · alza, sobre: alto al que viaja y el punto donde queda frente al desagüe · m/s de cada eje
+    grua: { u: 23.5, v: 9, y: -1, tapa: [23.5, 16.4], alza: -0.7, sobre: [38, 22.95], vel: [3.4, 2.2, 1.3] },
     // qué pasa después. grieta (así se llama en las partidas guardadas): el desagüe quedó cerrado, PM-01 tiene agua todos los días (limpia: s de aire con que Catalina devuelve un cartucho) y él anda herido por las alcantarillas: vuelve a salir cada tantos s y desde tantos m más lejos
     // cierra: solo en partidas viejas. Él no vuelve y Los Topos piden más por la zapata (topos: por cuánto)
     destino: { grieta: { vuelve: 110, mas: 35, limpia: 240 }, cierra: { topos: 2, da: { goma: 4, valvula: 2 } } },

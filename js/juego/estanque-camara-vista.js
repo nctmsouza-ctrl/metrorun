@@ -9,7 +9,7 @@ function camDeja(){if(enRed)misionPide("estanque","suelta");else EV.e.at.delete(
 
 /* ---- las piezas (las llama evMalla) ---- */
 function camArma(g){
-  const P=EV.p,D=EQ_.desague,z=esqZ(23.5),std=(c,r=0.7,m=0.4,o)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o}),fe=std(0x3a4044),ox=std(0x5e4230,0.85,0.3),ama=std(0x9a7c2c,0.6);
+  const P=EV.p,D=EQ_.desague,z=esqZ(23.5),std=(c,r=0.7,m=0.4,o)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o}),fe=metalViejo(std(0x3a4044)),ox=metalViejo(std(0x5e4230,0.85,0.3)),ama=metalViejo(std(0xa8842c,0.6),2);
   const pon=(p,geo,m,x,y,q,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,q);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o;},cil=(a,b,h,n=20)=>new THREE.CylinderGeometry(a,b,h,n);
   // la boca: un tubo grande con su collar apernado y, adentro, negro
   const B=new THREE.Group();B.position.set(esqX(D.u),CAM_BOCA,z);g.add(B);
@@ -38,7 +38,7 @@ function camArma(g){
   const K=CAMV.gancho=new THREE.Group();g.add(K);pon(K,cajaBisel(0.3,0.34,0.16),ama,0,0.36,0);pon(K,cil(0.12,0.12,0.2),fe,0,0.42,0,Math.PI/2);pon(K,new THREE.TorusGeometry(0.13,0.035,8,16,4.4),fe,0,0.05,0,0,0,-2.6);pon(K,cil(0.03,0.03,0.12,8),fe,0,0.17,0);
   CAMV.luzG=glow(0xffc060,1.1,1.1,0.6);K.add(CAMV.luzG);
   // la botonera cuelga de un poste, con dos botones gastados y su cable
-  {const q=EV_P.botonera,o=new THREE.Group();o.position.set(q.x,q.y,q.z);g.add(o);pon(o,cil(0.045,0.045,1.5,10),fe,0.28,0.75,0);pon(o,cil(0.16,0.18,0.05),ox,0.28,0.025,0);pon(o,cajaBisel(0.2,0.42,0.14),ama,0.17,1.16,0);
+  {const q=EV_P.botonera,o=new THREE.Group();o.position.set(q.x,q.y,q.z);o.rotation.y=-0.35;g.add(o);pon(o,cil(0.045,0.045,1.5,10),fe,0.28,0.75,0);pon(o,cil(0.16,0.18,0.05),ox,0.28,0.025,0);pon(o,cajaBisel(0.2,0.42,0.14),ama,0.17,1.16,0);
     for(const [y,c] of [[1.28,0x4a8a5a],[1.17,0x8a3a2a],[1.06,0x2a2c2e]])pon(o,cil(0.035,0.035,0.04,12),std(c,0.5,0.1),0.06,y,0,0,0,Math.PI/2);CAMV.luzB=glow(0x8fe0a0,0.7,0.7,0.6);CAMV.luzB.position.set(0.05,1.45,0);o.add(CAMV.luzB);}
   // la cadena de la tapa
   CAMV.cadena=pon(g,cil(0.022,0.022,1,6),fe,0,0,0);
@@ -67,13 +67,13 @@ function camTapa(){
 const _cvA=new THREE.Vector3(),_cvB=new THREE.Vector3(),CAM_CUELGA=1.15;
 function camTapaVa(e,dt){
   const T=camTapa();if(!T)return;const en=e.fase===2&&e.dioTapa||e.fase===4||e.fase===3;T.visible=en;CAMV.cadena.visible=false;if(!en)return;
-  const y0=EQ_.pasillo+0.55+0.09,D=EQ_.desague;CAMV.golpe=Math.max(0,CAMV.golpe-dt*1.6);const g=CAMV.golpe;
-  if(CAMV.vuela>0){ // la corriente la tira contra el pilar
-    CAMV.vuela=Math.max(0,CAMV.vuela-dt/0.95);const k=1-CAMV.vuela,x=lerp(CAMV.de[0],esqX(GRU_.tapa[0]),k),z=lerp(CAMV.de[2],esqZ(GRU_.tapa[1]),k);T.position.set(x,lerp(CAMV.de[1],y0,k)+Math.sin(Math.PI*k)*1.7,z);T.rotation.set(Math.PI/2+(1-k)*9,0,(1-k)*2);if(!CAMV.vuela){camOye("clang",T.position,2);camOye("tapa",T.position,1.6);}return;
+  const y0=EQ_.pasillo+0.09,D=EQ_.desague;CAMV.golpe=Math.max(0,CAMV.golpe-dt*1.6);const g=CAMV.golpe;
+  if(CAMV.vuela>0){ // sale volando y cae en la sala
+    CAMV.vuela=Math.max(0,CAMV.vuela-dt/1.35);const k=1-CAMV.vuela,x=lerp(CAMV.de[0],esqX(GRU_.tapa[0]),k),z=lerp(CAMV.de[2],esqZ(GRU_.tapa[1]),k);T.position.set(x,lerp(CAMV.de[1],y0,k)+Math.sin(Math.PI*k)*4.2,z);T.rotation.set(Math.PI/2+(1-k)*9,0,(1-k)*2);if(!CAMV.vuela){camOye("clang",T.position,2);camOye("tapa",T.position,1.6);puff(T.position.x,T.position.y+0.1,T.position.z,22,0x8a8676,4,2.4,9,0.5);if(evAqui())st.shake=Math.max(st.shake,0.3);}return;
   }
   if(e.fase===2||e.fase===4&&e.paso<2){T.position.set(esqX(GRU_.tapa[0]),y0,esqZ(GRU_.tapa[1]));T.rotation.set(Math.PI/2,0,0.4);return;}
   if(e.fase===3){T.position.set(esqX(D.u),CAM_BOCA,esqZ(23.3));T.rotation.set(0,0,0.3);return;}
-  const [gx,gv,gy]=CAMV.gr,d=clamp(gy-y0,0.35,CAM_CUELGA),k=clamp((d-0.35)/(CAM_CUELGA-0.35),0,1),as=e.paso===4?ariSuave(e.k*4):0,b=Math.sin(CAMV.t*9)*0.5*g,s=e.paso===2&&k>=1?Math.sin(CAMV.t*1.7)*0.05:0,ja=e.paso===3?(1-e.cal)*clamp(e.k*3,0,1):0; // ja: cuánto la chupa el agua
+  const [gx,gv,gy]=CAMV.gr,d=clamp(gy-y0,0.35,CAM_CUELGA),k=clamp((d-0.35)/(CAM_CUELGA-0.35),0,1),as=e.paso===4?ariSuave(e.k*4):0,b=Math.sin(CAMV.t*9)*0.5*g,s=e.paso===2&&k>=1?Math.sin(CAMV.t*1.7)*0.05:0,ja=e.paso===3?(camHace(e,"valvula")?0.35:1)*clamp(e.k*2.2,0,1):0; // ja: cuánto la chupa el agua
   T.position.set(esqX(gx)+Math.sin(CAMV.t*5.3)*0.05*ja,gy-d,esqZ(gv+(1-k)*0+0.12*ja+as*0.35-Math.abs(b)*0.8));T.rotation.set((1-k)*Math.PI/2+b+s-0.12*ja,0.25*Math.sin(CAMV.t*1.1)*(k>=1&&e.paso===2?1:0.1),0.3);
   _cvA.set(esqX(gx),gy+0.02,esqZ(gv));_cvB.copy(T.position);if(k>0.05){_cvB.y+=0.7*k;}const C=CAMV.cadena,l=_cvA.distanceTo(_cvB);C.visible=l>0.06;C.position.copy(_cvA).lerp(_cvB,0.5);C.scale.y=l;C.quaternion.setFromUnitVectors(_cvD.set(0,1,0),_cvB.sub(_cvA).normalize());
 }
@@ -89,7 +89,7 @@ function camPinta(e,dt){
   if(mueve&&!paused&&(CAMV.son-=dt)<0){CAMV.son=0.34;const q=CAMV.gancho.position;camOye("cruje",{x:q.x,y:3,z:q.z},0.35);camOye("cadena",q,0.25);}
   camTapaVa(e,dt);
   // el remolino
-  const f=CAMV.f=(CAMV.f||0)+((abierto&&sobre>0.2?1-0.45*(e.fase===4?e.cal:0):0)-(CAMV.f||0))*Math.min(1,2.5*dt),q=e.fase===4&&e.paso===4?1-e.k:1,w=f*q;
+  const f=CAMV.f=(CAMV.f||0)+((abierto&&sobre>0.2?e.fase===4&&camHace(e,"valvula")?0.55:1:0)-(CAMV.f||0))*Math.min(1,2.5*dt),q=e.fase===4&&e.paso===4?1-e.k:1,w=f*q;
   CAMV.embudo.visible=CAMV.giro.visible=w>0.02;
   if(w>0.02){
     const hy=Math.max(h,CAM_BOCA-0.6),[N,M]=CAMV.eN,A=CAMV.embudo.geometry.attributes.position,vc=21.7,R=clamp(sobre*0.4,0.4,1.35)*w;
@@ -97,6 +97,7 @@ function camPinta(e,dt){
     A.needsUpdate=true;CAMV.giro.position.set(esqX(D.u),hy+0.03,esqZ(21.75));CAMV.giro.scale.set(3.3*w+0.4,3.3*w+0.4,1);CAMV.giro.rotation.z=t*3.4;
     if(!paused&&Math.random()<dt*14*w)puff(esqX(D.u)+simRR(-1,1),hy+0.05,esqZ(22.6+Math.random()*0.7),2,CAM_AGUA[1],1.4,1.2,6,0.5);
   }
+  const z_=camJefe(),en_=z_&&h-z_.y>0.6&&z_.aho.acc!=="grieta"?z_:null;evaPaso(paused?0:dt,estanqueCorre(e)?e.fase===4?0.55:1:0,w>0.02?w:0,en_&&{u:en_.x-EQ_.hoyo.x0,v:en_.z-EQ_.hoyo.z0,r:["nada","oleaje","salta"].includes(en_.aho.acc)?2.6:1.9,k:1});
   camSombra(e,h,dt);camHold(dt);camPoses(dt);
   if(!paused&&e.fase!==3&&(EV.ruido-=dt)<0){EV.ruido=e.rota?0.55:2.2;const d=Math.hypot(st.x-esqX(D.u),st.y-CAM_BOCA,st.z-esqZ(23));if(d<30)sfx(e.rota?"chapoteo":"burbujas",{v:(e.rota?0.7*Math.max(0.25,w):0.3)*(1-d/30),en:{x:esqX(D.u),y:CAM_BOCA,z:esqZ(23)}});}
   if(e.fase===4&&e.paso===4&&e.at.has(camYo()))st.shake=Math.max(st.shake,0.05*(1-e.k));
@@ -139,7 +140,7 @@ function camPoses(dt){
   if(flota(st))mete(CUERPO,st,"flota");if(enRed)for(const o of otros.values())if(flota(o.s))mete(o.K,o.s,"flota");
   for(const [K,q] of Q){
     let m=CAMV.poses.get(K);if(!m||K.gesto!==m)CAMV.poses.set(K,m=K.gesto={para:true,w:0,P:{}});m.w=Math.min(1,m.w+dt*4.5);m.P=camPostura(q.que,CAMV.t,e);K.libre=true;
-    const p=q.que==="gancho"?{x:esqX(GRU_.tapa[0]),z:esqZ(GRU_.tapa[1])}:q.que==="botonera"?{x:EV_P.botonera.x+0.6,z:EV_P.botonera.z}:EV_P[q.que],s=q.s;if(p&&Math.hypot(p.x-s.x,p.z-s.z)>0.25){let d=introYaw(Math.atan2(p.z-s.z,p.x-s.x))-s.face;d=Math.atan2(Math.sin(d),Math.cos(d));s.face+=d*Math.min(1,10*dt);s.pface=s.face;}
+    const p=q.que==="gancho"?{x:esqX(GRU_.tapa[0]),z:esqZ(GRU_.tapa[1])}:q.que==="botonera"?{x:EV_P.botonera.x+0.6,z:EV_P.botonera.z}:q.que==="valvula"?{x:EV_P.valvula.x,z:EV_P.valvula.z}:EV_P[q.que],s=q.s;if(p&&Math.hypot(p.x-s.x,p.z-s.z)>0.25){let d=introYaw(Math.atan2(p.z-s.z,p.x-s.x))-s.face;d=Math.atan2(Math.sin(d),Math.cos(d));s.face+=d*Math.min(1,10*dt);s.pface=s.face;}
   }
   for(const [K,m] of CAMV.poses)if(!Q.has(K)){K.libre=false;if(K.gesto!==m){CAMV.poses.delete(K);continue;}if((m.w-=dt*5)<=0){K.gesto=null;CAMV.poses.delete(K);}}
 }
@@ -149,20 +150,18 @@ const camOye=(k,q,v=1)=>{const n=v*clamp(1.2-Math.hypot(st.x-q.x,st.z-q.z)/60,0,
 function camSuceso(ev){
   const e=EV.e,D={x:esqX(EQ_.desague.u),y:CAM_BOCA,z:esqZ(23)},mio=ev.j===undefined?false:typeof ev.j==="object"?ev.j===players[0]:misMio(ev.j)===0,nom=()=>enRed?misNombre(typeof ev.j==="object"?ev.j.id:ev.j):"";
   switch(ev.t){
-    case"sube":if(evAqui())toast("VOLVIÓ A TAPAR · EL AGUA SUBE: AL PASILLO O A UNA BALSA","#ffb347",true);camOye("clang",D,1.2);return true;
+    case"sube":if(evAqui())toast("VOLVIÓ A TAPAR · EL AGUA SUBE: SALGAN DE ABAJO","#ffb347",true);camOye("clang",D,1.2);return true;
     case"seca":if(evAqui())toast("SE QUEDÓ SIN AGUA · DENLE EN LA CARA ANTES DE QUE VUELVA A TAPAR","#83ffd7",true);return true;
     case"solto":{const z=camJefe();CAMV.vuela=1;CAMV.de=z?[z.x,z.y+5,z.z-2.4]:[esqX(36),EQ_.pasillo+1,esqZ(16.5)];if(z?.zm.K){z.zm.K.h.tapa.getWorldPosition(_cvA);if(_cvA.y>EQ_.fondo)CAMV.de=_cvA.toArray();}
       camOye("clang",D,1.6);camOye("ruge",D,1);aguaSilbido(700);if(evAqui())st.shake=Math.max(st.shake,0.3);return true;}
-    case"abierto":toast("SE LO LLEVÓ EL AGUA · SU TAPA QUEDÓ EN EL PILAR, Y ES MÁS ANCHA QUE EL DESAGÜE","#e8dcc0",true);estanqueGuardar();return true;
-    case"toma":if(mio)return true;toast(nom()+(ev.que==="botonera"?" MANEJA LA GRÚA":ev.que==="gancho"?" ESTÁ ENGANCHANDO LA TAPA":" TIENE UN VOLANTE"),"#83ffd7",true);return true;
-    case"llego":if(evAqui())toast("EL GANCHO LLEGÓ · HAY QUE ENGANCHAR LA TAPA, EN EL PILAR","#83ffd7",true);camOye("clang",CAMV.gancho.position,0.8);return true;
-    case"engancha":if(evAqui())toast("ENGANCHADA · A LA BOTONERA, EN LA SALA CENTRAL","#9dffc9",true);camOye("cadena",CAMV.gancho.position,1.4);return true;
-    case"sobre":if(evAqui())toast("CUELGA FRENTE AL DESAGÜE · CALMEN LA CORRIENTE CON UN VOLANTE Y BÁJENLA","#83ffd7",true);return true;
-    case"fuerte":if((e.at.get(camYo())||e.at.get(0))==="botonera")toast("LA CORRIENTE NO DEJA BAJARLA · GIRA UN VOLANTE PRIMERO","#ffb347",true);return true;
-    case"azota":CAMV.golpe=1;camOye("martillazo",D,1.5);camOye("clang",D,1.8);puff(D.x,D.y+0.4,D.z-0.5,24,CAM_AGUA[1],5,4,9,0.6);if(evAqui())st.shake=Math.max(st.shake,0.35);if(evAqui())toast("LA CORRIENTE LA ESTRELLÓ CONTRA EL MURO · CALMEN EL AGUA","#ff7a5a",true);return true;
-    case"calza":camOye("clang",D,2);camOye("tapa",D,1.6);puff(D.x,D.y,D.z-0.4,20,CAM_AGUA[1],4,3,9,0.6);if(evAqui())st.shake=Math.max(st.shake,0.3);if(evAqui())toast("CALZÓ · NO SUELTEN LA BOTONERA HASTA QUE EL AGUA LA PEGUE","#ffe2a8",true);return true;
+    case"abierto":toast("SE LO LLEVÓ EL AGUA · SU TAPA CAYÓ EN LA SALA, Y ES MÁS ANCHA QUE EL DESAGÜE","#e8dcc0",true);estanqueGuardar();return true;
+    case"toma":if(mio)return true;toast(nom()+(ev.que==="botonera"?" MANEJA LA GRÚA":ev.que==="gancho"?" ESTÁ ENGANCHANDO LA TAPA":" TIENE EL VOLANTE"),"#83ffd7",true);return true;
+    case"llego":if(evAqui())toast("EL GANCHO ESTÁ SOBRE LA TAPA · ENGÁNCHALA","#83ffd7",true);camOye("clang",CAMV.gancho.position,0.8);return true;
+    case"engancha":if(evAqui())toast("ENGANCHADA · LLÉVALA AL DESAGÜE CON LA BOTONERA","#9dffc9",true);camOye("cadena",CAMV.gancho.position,1.4);return true;
+    case"sobre":if(evAqui())toast("YA ESTÁ FRENTE AL DESAGÜE · SIGUE BAJÁNDOLA","#83ffd7",true);return true;
+    case"azota":CAMV.golpe=1;camOye("martillazo",D,1.5);camOye("clang",D,1.8);puff(D.x,D.y+0.4,D.z-0.5,24,CAM_AGUA[1],5,4,9,0.6);if(evAqui())st.shake=Math.max(st.shake,0.35);if(evAqui())toast("LA CORRIENTE LA ESTRELLÓ CONTRA EL MURO · NO SUELTES","#ff7a5a",true);return true;
+    case"calza":camOye("clang",D,2);camOye("tapa",D,1.6);puff(D.x,D.y,D.z-0.4,20,CAM_AGUA[1],4,3,9,0.6);if(evAqui())st.shake=Math.max(st.shake,0.3);if(evAqui())toast("CALZÓ · AGUANTA HASTA QUE EL AGUA LA PEGUE","#ffe2a8",true);return true;
     case"frase":rubenDice("ag_aguanta2",true);return true;
-    case"ceba":toast(e.paso>=3?"SE VACIÓ Y LA TAPA SE DESPEGÓ · LA BOMBA CEBA DE NUEVO":"SE VACIÓ · LA BOMBA CEBA DE NUEVO","#ffb347",true);return true;
     case"ahogo":if(!enRed)hurt(ev.dano);if(ev.hoyo){st.shake=Math.max(st.shake,0.4);camOye("plaf",D,1);if(ev.hoyo===1)toast("EL DESAGÜE TE CHUPÓ CONTRA EL MURO · ALÉJATE DEL REMOLINO","#ff5060",true);}else toast("LA CORRIENTE TE LLEVA A LA ESCALERA","#ffb347",true);return true;
   }
   return false;
@@ -172,16 +171,15 @@ function aguaSilbido(t=0){for(const q of [0,900])audLuego(()=>{tone(1150,1720,0.
 
 /* ---- lo que dice el panel ---- */
 function camPanel(e){
-  if(e.fase===2){const z=camJefe(),a=z?.aho.acc;return[e.llena?"SUBE":camSeca(e)?"SECA":"BAJA · "+camPc(e)+" %",a==="jala"?"NO DA MÁS":a==="varado"||a==="repta"||a==="raspa"?"SE ARRASTRA A TAPAR · DENLE EN LA CARA":a==="tapona"||a==="grieta"?"ESTÁ TAPANDO DE NUEVO":a==="borde"?"SE COLGÓ DEL BORDE · AHORA":camHace(e,"valvula")?"CON EL VOLANTE SE VACÍA MÁS RÁPIDO":"SOSTENER UN VOLANTE LA VACÍA MÁS RÁPIDO"];}
-  const calma=" · CORRIENTE "+(e.cal>=TAP_.pide?"CALMA":"FUERTE");
-  return[e.llena?"CEBANDO":"QUEDA "+camPc(e)+" %"+calma,["LLEVEN LA GRÚA HASTA LA TAPA · BOTONERA, SALA CENTRAL","ENGANCHEN LA TAPA · PILAR DE LA B","CUÉLGUENLA FRENTE AL DESAGÜE · BOTONERA",e.cal>=TAP_.pide?"AHORA · BAJEN LA TAPA CON LA BOTONERA":"CALMEN LA CORRIENTE · SOSTENER UN VOLANTE","NO SUELTEN LA BOTONERA · "+Math.round(e.k*100)+" %"][e.paso]];
+  if(e.fase===2){const z=camJefe(),a=z?.aho.acc;return[e.llena?"SUBE":camSeca(e)?"SECA":"BAJA · "+camPc(e)+" %",a==="jala"?"NO DA MÁS":a==="varado"||a==="repta"||a==="raspa"?"SE ARRASTRA A TAPAR · DENLE EN LA CARA":a==="tapona"||a==="grieta"?"ESTÁ TAPANDO DE NUEVO":a==="borde"?"SE COLGÓ DEL BORDE · AHORA":camHace(e,"valvula")?"CON EL VOLANTE SE VACÍA MÁS RÁPIDO":"CUANDO SE SEQUE QUEDA TIRADO · EL VOLANTE LA VACÍA ANTES"];}
+  return["SE VA POR EL DESAGÜE",["EL GANCHO VA HACIA LA TAPA","ENGANCHA LA TAPA, EN LA SALA DEL MEDIO","LLÉVALA AL DESAGÜE · BOTONERA","BÁJALA CONTRA EL DESAGÜE · "+Math.round(e.k*100)+" %","NO SUELTES · "+Math.round(e.k*100)+" %"][e.paso]];
 }
 const camPc=e=>Math.round(clamp((e.h-CEQ_.seca)/((e.fase===4?TAP_.empieza:CEQ_.alta)-CEQ_.seca),0,1)*100);
 
 /* ---- lo que hay que usar ---- */
 {
   const e=()=>EV.e,pc=v=>v>0.01?" · "+Math.round(v*100)+" %":"",uso=(que,txt,r=1.5)=>{const u={...EV_P[que],r,height:1.2,propia:true,mision:true,fn:()=>{CAMV.mano={u,que};CAMV.manda=0;},si:()=>EV.on&&camSirve(e(),que)};Object.defineProperty(u,"txt",{get:txt});EV.usos.push(u);};
-  for(const q of ["valvulaA","valvulaB"])uso(q,()=>e().fase===2?"MANTENER · ABRIR EL VOLANTE, VACIAR MÁS RÁPIDO":"MANTENER · CERRAR EL VOLANTE, CALMAR LA CORRIENTE"+pc(e().cal));
-  uso("botonera",()=>["MANTENER · TRAER LA GRÚA HASTA LA TAPA","","MANTENER · LLEVAR LA TAPA AL DESAGÜE","MANTENER · BAJAR LA TAPA"+pc(e().k),"MANTENER · QUE NO SE SUELTE"+pc(e().k)][e().paso]);
+  uso("valvula",()=>e().fase===2?"MANTENER · VACIAR MÁS RÁPIDO":"MANTENER · CALMAR LA CORRIENTE, LA GRÚA VA MÁS RÁPIDO");
+  uso("botonera",()=>["","","MANTENER · LLEVAR LA TAPA AL DESAGÜE","MANTENER · BAJAR LA TAPA"+pc(e().k),"MANTENER · QUE NO SE SUELTE"+pc(e().k)][e().paso]);
   uso("gancho",()=>"MANTENER · ENGANCHAR LA TAPA"+pc(e().k),1.7);
 }

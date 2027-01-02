@@ -1,5 +1,6 @@
 /* Metrorunners · js/juego/jefe-ahogado-camara.js — El Ahogado en la Cámara de Bombeo («Agua»). El agua y el desagüe están en estanque-camara.js; lo demás de él, en jefe-ahogado.js.
-   grieta   atascado de espaldas en el desagüe: es el tapón. No le importa nadie, pero se da vuelta a mirar lo que suena
+   grieta   dormido de espaldas en el desagüe: es el tapón. Da vuelta la cabeza hacia lo que suena
+   manotea  oyó algo demasiado cerca: barre con un brazo lo que tiene delante y se vuelve a dormir
    suelta   la presión lo arranca y sale disparado al agua
    nada     con el agua alta va por abajo, buscando a quien esté más cerca: se ve la sombra y no se le puede dar
    borde    asoma al lado del pasillo o la balsa y barre con el brazo; después queda colgado del borde con la tapa abierta
@@ -17,6 +18,7 @@ CONFIG.jefeAhogado.camara={
   borde:{llega:6.2,aviso:1,alcance:6.8,abre:2,dano:19,empuje:8,cuelga:2.8}, // m a los que alcanza el brazo · s que avisa · s que queda colgado
   salta:{aviso:1.05,dura:1.05,alto:1.8,ancho:2.9,dano:24},
   oleaje:{aviso:1.15,vel:8,max:26,alto:0.75,dano:14},
+  manotea:{aviso:0.95,dura:2.5,alcance:7.4,abre:2,dano:20,empuje:11},
   varado:3.6,repta:1.05,raspa:{cerca:5.2,aviso:0.62,alcance:6,dano:20,cada:2.4},
   aguanta:0.21,huye:3.6,     // la parte de la vida que pierde por vez: después cierra la tapa y se va a tapar a huye m/s
   duele:0.045,frena:1.1,     // cada vez que pierde esta parte de la vida en la cara, se detiene (s)
@@ -32,7 +34,7 @@ const ahoCamara={
   // un golpe. La cara abierta es lo que duele (jefe-ahogado.js pone cuánto)
   golpe(e,P,dmg,p){
     const a=e.aho;
-    if(P.fase<2){if(a.acc==="grieta")P.susto=P.fase===1?2:Math.min(0.9,P.susto+0.3);return 0;} // mueve la cabeza y sigue
+    if(P.fase<2){if(a.acc==="grieta"&&!P.tira){P.susto=1;P.toca=true;}return 0;} // da el manotazo y se vuelve a dormir
     if(P.fase!==2||ahcOculto(a))return 0;
     const da=dmg*AHO.dano[p],min=e.max*CEQ_.rinde;
     if(a.cubre)return 0;
@@ -62,15 +64,20 @@ const ahcMira=(e,s,k)=>ahcGira(e,Math.atan2(s.z-e.z,s.x-e.x),k);
 /* ---- un paso ---- */
 function ahoTapando(e,dt){
   const a=e.aho,P=ahoPozo(),G=EQ_.desague;let mv=0;e.prov=0;
-  if(!P||P.fase===3||P.fase===4&&a.acc!=="jala"||P.fase<2&&a.acc!=="grieta"){removeEnemy(e);return;}
+  if(!P||P.fase===3||P.fase===4&&a.acc!=="jala"||P.fase<2&&a.acc!=="grieta"&&a.acc!=="manotea"){removeEnemy(e);return;}
   if(P.fase<2&&!ahoCerca(players,AHO_POZO.suelta,AHO_POZO.centro).length){removeEnemy(e);return;}
   a.freno=Math.max(0,(a.freno||0)-dt);
   const h=P.h,hondo=Math.max(EQ_.fondo,h-AHC.bajo),va=AHC_HACE[a.acc];
-  if(a.acc==="grieta"){a.cubre=false;a.tope=e.hp;if(P.fase===2&&!P.arranco){P.arranco=true;ahoPoner(e,"suelta");}e.x=esqX(G.u);e.z=esqZ(G.v);e.y=EQ_.fondo;e.g.rotation.y=0;}
+  if(a.acc==="grieta"){a.cubre=false;a.tope=e.hp;if(P.fase===2&&!P.arranco){P.arranco=true;ahoPoner(e,"suelta");}else if(P.fase<2&&P.susto>=1&&!P.tira){P.susto=0;ahoPoner(e,"manotea");}e.x=esqX(G.u);e.z=esqZ(G.v);e.y=EQ_.fondo;e.g.rotation.y=0;}
   else if(va)mv=va(e,dt,P,h,hondo,ahcPresa(e))||0;
   e.g.position.set(e.x,e.y,e.z);zAnimate(e,dt,mv);if(!SIN_DIBUJO)dibujarEnemigo(e);
 }
 const AHC_HACE={
+  manotea(e,dt,P){
+    const a=e.aho,C=AHC.manotea;if(P.fase===2){P.arranco=true;ahoPoner(e,"suelta");return 0;}P.susto=Math.min(P.susto,0.9);
+    if(a.t>=C.aviso&&a.pego!==a.n){a.pego=a.n;for(const q of players){const s=q.st,dx=s.x-e.x,dz=s.z-e.z,g=Math.atan2(dz,dx)+Math.PI/2;if(ahoSirve(q)&&Math.hypot(dx,dz)<C.alcance&&Math.abs(Math.atan2(Math.sin(g),Math.cos(g)))<C.abre&&s.y<e.y+3.4)ahcDano(e,q,C.dano,dx,dz,C.empuje);}}
+    if(a.t>=C.dura)ahoPoner(e,"grieta");return 0;
+  },
   suelta(e,dt,P,h,hondo){
     const a=e.aho,k=Math.min(1,a.t/EQ_.desague.suelta),v0=EQ_.desague.v;e.z=esqZ(lerp(v0,17.6,1-(1-k)*(1-k)));e.y=lerp(EQ_.fondo,hondo,k);
     if(k>=1){a.pausa=2.4;a.ronda=(a.ronda||0)+1;a.tope=a.tope??e.hp;ahoPoner(e,"nada");}return AHC.vel;

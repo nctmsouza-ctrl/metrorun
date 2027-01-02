@@ -143,17 +143,17 @@ Atajos: `?mision=turno-aire`, `turno-porton`, `turno-verdad`. Prueba en red: `te
 
 Probar directo: `?mision=conductor` (boca del túnel), `conductor-refugio` (con él ya a salvo), `conductor-anden` (con el derrumbe recién sacado), `conductor-tren` (en el andén, todo listo para probar el tren y verlo llegar), `conductor-topos` (cerca del campamento, con lo del trato en el alijo), `conductor-quita` y `conductor-cambio` (el túnel después de cada decisión); no tocan la partida guardada. Pruebas: `node tests/conductor.js`, `node tests/red-conductor.js`.
 
-### «Agua», la Cámara de Bombeo (rehecha de nuevo 2026-12-26, por jugar)
+### «Agua», la Cámara de Bombeo (recorrido y lugar nuevos 2027-01-02, por jugar)
 
 Es la **segunda** misión: se abre al ganar la torre. Antes de ir, la llave de la enfermería está seca y hay una fila de baldes hasta el pozo (`agua-vista.js`). El agua se va por el desagüe del muro sur, y El Ahogado está metido ahí de espaldas: él es el tapón. **Nadie queda nunca bajo el agua** (`estanqueNada`, regla de Matías): donde se pisa llega a la cintura, y en lo hondo la corriente lo lleva a uno a una escalera en unos segundos, golpeado.
-1. **Silencio:** con la bomba armada, él oye: correr, disparar o pegarle lo despierta (`oye`). Si despierta antes de la palanca, la cámara se vacía más lento (`bomba`).
-2. **La pelea (fase 2, `estanque-camara.js` y `jefe-ahogado-camara.js`):** con el agua alta nada por abajo (se ve la sombra), se cuelga del borde, salta por encima de la sala central y manda olas. Suelto, el agua se va: al secarse queda tirado, con la cara abierta, y se arrastra a tapar de nuevo. Sostener un volante la vacía más rápido. Pierde como mucho 21 % de la vida por vuelta (`aguanta`).
-3. **Escapa herido:** al 40 % (`rinde`) el agua se lo lleva. Se agarra del pilar, se le suelta la tapa y se oye el silbido con que don Mario llamaba a su perro.
-4. **El desagüe (fase 4):** su tapa es más ancha que la boca. Botonera (sala central) para traer la grúa, enganchar en el pilar, llevarla al muro, calmar la corriente con un volante y sostenerla abajo hasta que la presión la pega. El agua que queda es el tiempo; si se vacía, la bomba ceba de nuevo. Uno solo alcanza; en grupo es más rápido.
+1. **El rodete (fases 0 y 1, `estanque.js`):** se baja a la piscina seca, se saca el rodete de al lado de él y se sube a la bomba, en la sala del medio. Él oye (`oye`): correr cerca, disparar o pegarle le hace dar un manotazo (`AHC.manotea`) y se vuelve a dormir. La palanca sube la presión unos segundos (`tira`) y lo arranca. Sin minijuegos ni compuertas. Las criaturas que caen a lo hondo no salen (`traga`).
+2. **La pelea (fase 2, `estanque-camara.js` y `jefe-ahogado-camara.js`):** con el agua alta nada por abajo (se ve la sombra), se cuelga del borde, salta por encima de la sala central y manda olas. Suelto, el agua se va: al secarse queda tirado, con la cara abierta, y se arrastra a tapar de nuevo. Sostener el volante de la sala la vacía más rápido. Pierde como mucho 21 % de la vida por vuelta (`aguanta`).
+3. **Escapa herido:** al 40 % (`rinde`) el agua se lo lleva. Se agarra del pilar, se le suelta la tapa, que cae en la sala, y se oye el silbido con que don Mario llamaba a su perro.
+4. **El desagüe (fase 4):** su tapa es más ancha que la boca. El gancho baja solo, se engancha la tapa y con la botonera se lleva y se baja contra el muro. La corriente se la quita una sola vez (`azota`) y se sostiene hasta que la presión la pega. Nada se pierde por demorarse. Uno solo alcanza, en medio minuto; un compañero en el volante lo acelera.
 
-Después la radio de él queda en el pilar, PM-01 tiene agua y Catalina limpia cartuchos con 240 s. No hay voto: se guarda siempre `destino` `grieta`; `cierra` queda solo en partidas viejas.
+Después la radio de él queda en la sala, PM-01 tiene agua y Catalina limpia cartuchos con 240 s. No hay voto: se guarda siempre `destino` `grieta`; `cierra` queda solo en partidas viejas.
 
-En la base la llave corre, Catalina se lava las manos y se oye un motor lejos. Números en `CONFIG.estanque`; reglas en los archivos de arriba y `estanque.js`; lo que se ve, en `estanque-camara-vista.js`.
+En la base la llave corre, Catalina se lava las manos y se oye un motor lejos. Números en `CONFIG.estanque`; reglas en los archivos de arriba y `estanque.js`; lo que se ve, en `estanque-vista.js`, `estanque-camara-vista.js` y `estanque-agua.js` (el sombreador del agua sabe la forma del pozo: si cambian las medidas de `js/mundo/estanque.js`, cambian ahí).
 
 **Dónde quedó el pozo:** en el Maipú real va en la explanada de La Colonia (x 36–80, z 190–214), porque donde estaba lo tapaban la vereda y las casas. Para moverlo basta `CONFIG.estanque.real` (hoyo, y zona y tapas del Ahogado durante la misión); el cambio va solo en el commit d214070. `node tests/estanque.js` comprueba que se baja y se sube.
 

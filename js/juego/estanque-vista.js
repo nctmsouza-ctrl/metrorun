@@ -1,10 +1,9 @@
-/* Metrorunners · js/juego/estanque-vista.js — la Cámara de Bombeo 3 en pantalla: agua, balsas, compuertas, piezas, puntos de uso, radio,
+/* Metrorunners · js/juego/estanque-vista.js — la Cámara de Bombeo 3 en pantalla: balsas, la bomba, la palanca, piezas, puntos de uso, radio,
    panel y guardado. Las reglas están en estanque.js; en red las corre el servidor (js/core/red-misiones.js).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const EV={via:null,ruido:0,on:false,listo:false,e:nuevoEstanque(),g:null,p:null,usos:[],manos:null,t:0,acum:0};
-const EV_NO={ocupado:"TERMINA LO QUE ESTÁS HACIENDO",reventada:"EL DESAGÜE ESTÁ ABIERTO · ESTO YA NO CAMBIA EL AGUA DE LADO",tope:"ESA PISCINA YA ESTÁ LLENA",ya:"YA ESTÁ LISTO",alguien:"UN COMPAÑERO YA ESTÁ EN ESO",agua:"ESTÁ BAJO EL AGUA · VACÍA LA PISCINA",
-  rodete:"LE FALTA EL RODETE",manos:"TIENES LAS MANOS OCUPADAS",sello:"LE FALTA EL SELLO",falta:"LA BOMBA ESTÁ DESARMADA · ESTÁ EN EL FONDO DE LA PISCINA A"};
+const EV_NO={ya:"YA ESTÁ LISTO",rodete:"LE FALTA EL RODETE · ESTÁ ABAJO, EN LA PISCINA SECA",manos:"TIENES LAS MANOS OCUPADAS",falta:"LA BOMBA NO TIENE RODETE · ESTÁ ABAJO, EN LA PISCINA SECA"};
 // lo que se lleva en las manos va por el mismo camino que las piezas (piezas-alza.js). baja: con el rodete acostado, lo que su centro queda sobre el piso · piso: dónde se toma acostado
 const EV_RODETE={id:"rodete",kg:EQ_.rodetePeso,baja:0.05,piso:[0.29,0.13,0.17]};
 const _cargarBultoBase=cargarBulto;
@@ -25,13 +24,13 @@ function evFundir(o){
   const por=new Map();
   for(const c of [...o.children]){
     if(c.children.length||c.isGroup)evFundir(c);
-    else if(c.isMesh&&!c.material.transparent&&!c.material.vertexColors&&!c.material.map)(por.get(c.material)||por.set(c.material,[]).get(c.material)).push(c);
+    else if(c.isMesh&&!c.material.transparent&&!c.material.vertexColors&&(!c.material.map||c.material.txsv))(por.get(c.material)||por.set(c.material,[]).get(c.material)).push(c);
   }
   for(const [m,L] of por){
     if(L.length<2)continue;
-    const pos=[],nor=[];
-    for(const c of L){c.updateMatrix();const g=c.geometry.toNonIndexed().applyMatrix4(c.matrix);pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);o.remove(c);}
-    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));
+    const pos=[],nor=[],uv=[];
+    for(const c of L){c.updateMatrix();const g=c.geometry.toNonIndexed().applyMatrix4(c.matrix);pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);if(g.attributes.uv)uv.push(...g.attributes.uv.array);o.remove(c);}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));if(uv.length*3===pos.length*2)g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
     const r=new THREE.Mesh(g,m);r.castShadow=r.receiveShadow=true;o.add(r);
   }
 }
@@ -40,7 +39,7 @@ function viaArma(){
   const V=CN_.via,fin=CN_.largo+CN_.camara.largo,g=EV.via=new THREE.Group(),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),R=aRand(4141),mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.85});
   const varios=(geo,m,L)=>{const o=new THREE.InstancedMesh(geo,m,L.length);L.forEach(([p,r,s],i)=>o.setMatrixAt(i,m4.compose(new THREE.Vector3(...p),q.setFromEuler(e.set(...r)),new THREE.Vector3(...s))));o.computeBoundingSphere();o.receiveShadow=true;return o;};
   const seco=g.seco=new THREE.Group(),mojado=g.mojado=new THREE.Group(),cubo=new THREE.BoxGeometry(1,1,1),x=conX(V.lado),w=2*V.medio;g.add(seco,mojado);
-  const a=new THREE.Mesh(new THREE.PlaneGeometry(w,V.largo-1.1),EV.p.aguaA.material);a.rotation.x=-Math.PI/2;a.position.set(x,V.agua,conZ(fin+V.largo/2+0.55));a.renderOrder=2;mojado.add(a);
+  const a=new THREE.Mesh(new THREE.PlaneGeometry(w,V.largo-1.1),EV.p.aguaLisa);a.rotation.x=-Math.PI/2;a.position.set(x,V.agua,conZ(fin+V.largo/2+0.55));a.renderOrder=2;mojado.add(a);
   // tablones atravesados que contienen el agua, con dos puntales, y malla de fierro hasta arriba
   mojado.add(varios(cubo,mat(0x5a4632),[...Array.from({length:7},(_,i)=>[[x+(R()-0.5)*0.06,0.12+i*0.23,conZ(fin+0.85)],[0,0,(R()-0.5)*0.025],[w,0.215,0.09]]),...[-1.5,1.4].map(l=>[[x+l,0.75,conZ(fin+0.2)],[-0.7,0,0],[0.14,1.9,0.14]])]));
   mojado.add(varios(cubo,mat(0x3a3f42),[...Array.from({length:16},(_,i)=>[[x-V.medio+0.15+i*0.3,2.9,conZ(fin+0.85)],[0,0,0],[0.03,2.6,0.03]]),...[1.75,2.9,4.05].map(y=>[[x,y,conZ(fin+0.85)],[0,0,0],[w,0.04,0.04]])]));
@@ -58,12 +57,12 @@ function viaVer(){
 }
 function evMalla(){
   if(EV.g)return EV.g;
-  const g=EV.g=new THREE.Group(),C=EQ_,mat=(c,r=0.75,m=0.3)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-  const fierro=mat(0x4a5054),oxido=mat(0x6a4a34,0.85),tambor=mat(0x2e4a66,0.6),tabla=mat(0x5a4632,0.9,0),ama=mat(0x9a7c2c,0.6),rojo=mat(0x7a3a2a,0.7),TUBO_=mat(0x3c6a62,0.6),goma=mat(0x17191c,0.9,0),bronce=mat(0x8a6c3a,0.4,0.7);
+  const g=EV.g=new THREE.Group(),C=EQ_,mat=(c,r=0.75,m=0.3)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),viejo=(c,v=1,r=0.75,m=0.3)=>metalViejo(mat(c,r,m),v);
+  const fierro=viejo(0x4a5054),oxido=viejo(0x6a4a34,1,0.85),tambor=mat(0x2e5a78,0.5,0.05),tabla=mat(0x6a5238,0.9,0),rojo=viejo(0x8a3426,2,0.65),VERDE=viejo(0x3c5c50,1,0.6),goma=mat(0x17191c,0.9,0),bronce=mat(0x9a7638,0.36,0.85),crema=mat(0xbab49e,0.6,0.1);
   const pon=(p,geo,m,x,y,z,rx,ry,rz)=>{const r=new THREE.Mesh(geo,m);r.position.set(x,y,z);r.rotation.set(rx||0,ry||0,rz||0);r.castShadow=r.receiveShadow=true;p.add(r);return r;};
   const caja=(p,w,h,d,m,x,y,z,ry)=>pon(p,cajaBisel(w,h,d),m,x,y,z,0,ry,0);
-  const cil=(p,r0,r1,h,m,x,y,z,rx,rz,n)=>pon(p,new THREE.CylinderGeometry(r0,r1,h,n||12),m,x,y,z,rx,0,rz);
-  const aro=(p,r,t,m,x,y,z,rx)=>pon(p,new THREE.TorusGeometry(r,t,8,24),m,x,y,z,rx||0);
+  const cil=(p,r0,r1,h,m,x,y,z,rx,rz,n)=>pon(p,new THREE.CylinderGeometry(r0,r1,h,n||20),m,x,y,z,rx,0,rz);
+  const aro=(p,r,t,m,x,y,z,rx)=>pon(p,new THREE.TorusGeometry(r,t,12,36),m,x,y,z,rx||0);
   const grupo=(q,p)=>{const o=new THREE.Group();if(q)o.position.set(q.x,q.y,q.z);(p||g).add(o);return o;};
   const brillo=(p,col,x,y,z,t)=>{const l=glow(col,t,t,0.6);l.position.set(x,y,z);p.add(l);return l;};
   // modelos de tools/blender/torre.py (ya cargados: no pesan de nuevo); si faltan, una caja del mismo porte
@@ -75,8 +74,8 @@ function evMalla(){
   EV.p={};
   // agua: una por piscina y otra para cuando rebalsa los pasillos
   EV.p.olas=evOlas();
-  const agua=(u0,u1,v0,v1)=>{const m=pon(g,new THREE.PlaneGeometry(u1-u0,v1-v0),new THREE.MeshStandardMaterial({color:0x0f2f2c,roughness:0.06,metalness:0.55,transparent:true,opacity:0.82,
-    normalMap:EV.p.olas,normalScale:new THREE.Vector2(0.55,0.55),envMapIntensity:1.6,depthWrite:false}),esqX((u0+u1)/2),0,esqZ((v0+v1)/2),-Math.PI/2);m.castShadow=false;m.renderOrder=2;return m;};
+  EV.p.aguaLisa=new THREE.MeshStandardMaterial({color:0x0f2f2c,roughness:0.06,metalness:0.55,transparent:true,opacity:0.82,normalMap:EV.p.olas,normalScale:new THREE.Vector2(0.55,0.55),envMapIntensity:1.6,depthWrite:false});
+  const aguaM=evaMaterial(EV.p.olas),agua=(u0,u1,v0,v1)=>{const m=pon(g,new THREE.PlaneGeometry(u1-u0,v1-v0),aguaM,esqX((u0+u1)/2),0,esqZ((v0+v1)/2),-Math.PI/2);m.castShadow=false;m.renderOrder=2;return m;};
   EV.p.aguaA=agua(2,18,4,23.5);EV.p.aguaB=agua(26,42,4,23.5);EV.p.inunda=agua(0.5,43.5,0.5,23.5);
   // balsas: tablero de tablas sueltas sobre tres tambores, amarrado con cuerda
   EV.p.balsa=["a","b"].map(id=>{const B=ESQ.balsas[id],o=grupo(null),R=aRand(id==="a"?5:6);o.position.set(esqX(B.u0+4),0,esqZ(13));
@@ -85,34 +84,33 @@ function evMalla(){
     for(const x of [-3,-1,1,3]){cil(o,0.3,0.3,1.9,tambor,x,-0.45,0,Math.PI/2);for(const z of [-0.6,0.6])aro(o,0.31,0.025,goma,x,-0.45,z);}
     for(const x of [-3.9,3.9])cil(o,0.05,0.05,0.5,fierro,x,0.2,0.95);
     return o;});
-  // volantes de las compuertas, con su columna y un letrero que dice hacia dónde va el agua
-  EV.p.volante={};
-  for(const [id,txt] of [["compuertaA","A"],["compuertaB","B"]]){
-    const o=grupo(EV_P[id]);cil(o,0.09,0.16,0.9,fierro,0,0.45,0);cil(o,0.22,0.22,0.06,oxido,0,0.03,0);
-    const v=grupo(null,o);v.position.y=1.02;aro(v,0.34,0.035,rojo,0,0,0,Math.PI/2);cil(v,0.06,0.06,0.14,bronce,0,0,0);
-    for(let i=0;i<3;i++)cil(v,0.022,0.022,0.66,rojo,0,0,0,Math.PI/2,0).rotation.set(Math.PI/2,0,i*Math.PI/3);
-    const c=mkCanvas(256,64),x=c.getContext("2d");x.fillStyle="#c4b48e";x.fillRect(0,0,256,64);x.fillStyle="#1b1d1f";x.font="bold 40px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(txt,128,34);
-    const m=new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c),roughness:0.8,side:THREE.DoubleSide});
-    pon(o,new THREE.PlaneGeometry(0.8,0.2),m,0,0.72,0.17,-0.3);
-    EV.p.volante[id]=v;
-  }
+  // el volante de la sala: abre el rebalse y la cámara se vacía más rápido
+  {const o=grupo(EV_P.valvula);cil(o,0.085,0.085,0.9,VERDE,0,0.45,0);cil(o,0.24,0.26,0.07,oxido,0,0.035,0);cil(o,0.15,0.15,0.05,oxido,0,0.82,0);
+    for(let i=0;i<6;i++)cil(o,0.018,0.018,0.05,fierro,Math.cos(i*1.047)*0.2,0.085,Math.sin(i*1.047)*0.2,0,0,6);
+    const v=EV.p.volante=grupo(null,o);v.position.y=1.0;aro(v,0.36,0.024,rojo,0,0,0,Math.PI/2);cil(v,0.06,0.07,0.12,bronce,0,0,0);cil(v,0.016,0.016,0.16,fierro,0,0.07,0);
+    for(let i=0;i<5;i++){const a=i*1.2566;cil(v,0.014,0.02,0.33,rojo,Math.cos(a)*0.19,0,Math.sin(a)*0.19).rotation.set(0,-a,Math.PI/2);}}
   // rodete: disco, álabes curvos y cubo
   const rodete=p=>{const o=grupo(null,p);cil(o,0.36,0.36,0.05,bronce,0,0.03,0,0,0,20);cil(o,0.09,0.11,0.2,bronce,0,0.15,0);
-    for(let i=0;i<7;i++){const a=i/7*6.283;caja(o,0.24,0.13,0.03,bronce,Math.cos(a)*0.2,0.11,-Math.sin(a)*0.2,a+0.7);}aro(o,0.34,0.025,bronce,0,0.18,0,Math.PI/2);return o;};
+    for(let i=0;i<7;i++){const a=i/7*6.283;caja(o,0.25,0.13,0.022,bronce,Math.cos(a)*0.2,0.11,-Math.sin(a)*0.2,a+0.7);}aro(o,0.34,0.025,bronce,0,0.18,0,Math.PI/2);return o;};
   EV.p.rodete=grupo(EV_P.rodete);rodete(EV.p.rodete);EV.p.rodeteLuz=brillo(EV.p.rodete,0xffc060,0,0.5,0,1.2);
-  // bomba: base, caracol, motor y la tapa abierta donde va el rodete
-  {const o=grupo({x:EV_P.bomba.x-1.4,y:EV_P.bomba.y,z:EV_P.bomba.z});
-    caja(o,2,0.22,1.2,fierro,0,0.11,0);aro(o,0.46,0.24,mat(0x3c6a62,0.55),0.45,0.86,0);cil(o,0.3,0.3,0.34,oxido,0.45,0.86,0,Math.PI/2);
-    cil(o,0.36,0.36,0.9,mat(0x3c6a62,0.55),-0.5,0.86,0,0,Math.PI/2,18);for(let i=0;i<8;i++)aro(o,0.37,0.018,fierro,-0.88+i*0.11,0.86,0).rotation.y=Math.PI/2;
-    cil(o,0.17,0.17,1.4,mat(0x3c6a62,0.55),0.45,1.9,0);aro(o,0.19,0.04,oxido,0.45,1.5,0,Math.PI/2);
-    EV.p.puesto=grupo(null,o);EV.p.puesto.position.set(0.45,0.86,0.2);const r=rodete(EV.p.puesto);r.rotation.x=Math.PI/2;EV.p.giro=r;
-    EV.p.tapa=grupo(null,o);cil(EV.p.tapa,0.34,0.34,0.07,oxido,1.3,0.25,0.5,0,0.2);
-    EV.p.luzBomba=brillo(o,0x8fe0a0,-0.5,1.5,0,0.7);}
-  // sello: el anillo, sobre una caja estanca
-  {const o=grupo(EV_P.sello);caja(o,0.5,0.22,0.36,ama,0,0.11,0);EV.p.sello=grupo(null,o);aro(EV.p.sello,0.14,0.04,goma,0,0.26,0,Math.PI/2);brillo(EV.p.sello,0xffc060,0,0.5,0,0.8);}
-  // palanca de partida
-  {const o=grupo(EV_P.palanca);modelo(o,"tablero",[2,2.05,0.4],1.1,0,0,-Math.PI/2);const l=grupo(null,o);l.position.set(0.82,1.4,0.5);modelo(l,"palanca",[0.2,0.34,0.05],0,0,0,-Math.PI/2);EV.p.palanca=l;
-    EV.p.luzNo=brillo(o,0xffb050,0.8,2.2,0,0.8);EV.p.luzSi=brillo(o,0x8fe0a0,0.8,2.2,0,0.8);}
+  // bomba: sobre su dado de hormigón, el caracol abierto hacia el que llega, el motor con sus aletas y el tubo que sube (esqCano, js/mundo/estanque.js)
+  {const o=grupo(evDe(21.6,12.4,EQ_.pasillo)),x=-0.35,y=0.95;
+    caja(o,2.6,0.2,1.06,mat(0x6a6860,0.95,0),0,0.1,0);caja(o,2.3,0.09,0.8,oxido,0,0.24,0);for(const a of [-1.05,1.05])for(const b of [-0.32,0.32])cil(o,0.03,0.03,0.09,fierro,a,0.32,b,0,0,6);
+    aro(o,0.43,0.235,VERDE,x,y,0);cil(o,0.44,0.44,0.16,VERDE,x,y,-0.17,Math.PI/2,0,36);aro(o,0.43,0.05,oxido,x,y,0.2);for(let i=0;i<10;i++){const a=i*0.6283;cil(o,0.02,0.02,0.06,fierro,x+Math.cos(a)*0.43,y+Math.sin(a)*0.43,0.25,Math.PI/2,0,6);}
+    cil(o,0.21,0.21,0.5,VERDE,x,1.55,0.05);aro(o,0.235,0.04,oxido,x,1.5,0.05,Math.PI/2);caja(o,0.5,0.45,0.3,VERDE,x,0.42,-0.05);
+    cil(o,0.34,0.34,1,VERDE,0.72,0.9,-0.02,0,Math.PI/2,28);for(let i=0;i<11;i++)aro(o,0.345,0.014,fierro,0.3+i*0.084,0.9,-0.02).rotation.y=Math.PI/2;cil(o,0.3,0.34,0.14,oxido,1.28,0.9,-0.02,0,-Math.PI/2,28);
+    caja(o,0.3,0.2,0.24,fierro,0.72,1.3,-0.02);caja(o,0.8,0.5,0.34,oxido,0.72,0.5,-0.02);cil(o,0.018,0.018,1.3,goma,0.95,0.72,-0.42,0.5,0,8);
+    // las dos agujas: presión y motor
+    EV.p.aguja=[0,1].map(i=>{const q=grupo(null,o);q.position.set(0.52+i*0.34,1.52,0.02);cil(q,0.1,0.1,0.05,fierro,0,0,0,Math.PI/2,0,24);cil(q,0.085,0.085,0.008,crema,0,0,0.027,Math.PI/2,0,24);cil(q,0.014,0.014,0.2,bronce,0,-0.16,0);const n=grupo(null,q);n.position.z=0.034;caja(n,0.008,0.07,0.004,rojo,0,0.028,0);return n;});
+    EV.p.puesto=grupo(null,o);EV.p.puesto.position.set(x,y,0.12);const r=rodete(EV.p.puesto);r.rotation.x=Math.PI/2;EV.p.giro=r;
+    EV.p.tapa=grupo(null,o);{const t=cil(EV.p.tapa,0.44,0.44,0.05,VERDE,-1.02,0.42,0.42,Math.PI/2-0.2,0,36);t.rotation.order="XYZ";}
+    EV.p.luzBomba=brillo(o,0x8fe0a0,0.72,1.5,0.1,0.5);EV.p.bomba=o;}
+  // la palanca: un tablero bajo que mira hacia él, con la palanca al costado y su ampolleta
+  {const o=grupo({x:esqX(25.42),y:EQ_.pasillo,z:esqZ(10.6)});caja(o,0.5,0.9,0.86,VERDE,0.06,0.45,0);const t=caja(o,0.56,0.05,0.94,fierro,0.04,0.98,0);t.rotation.z=-0.32;
+    caja(o,0.014,0.5,0.6,fierro,-0.196,0.5,0);for(const [b,c] of [[-0.3,0x8a3426],[-0.18,0x3a6a4a],[-0.06,0xb08a30]])cil(o,0.026,0.026,0.03,mat(c,0.4,0.05),-0.02,1.03,b,0,-0.32,16);
+    for(const b of [0.12,0.3]){const q=cil(o,0.07,0.07,0.03,crema,0.02,1.02,b,0,-0.32,24);q.rotation.z=-0.32;}
+    const l=EV.p.palanca=grupo(null,o);l.position.set(-0.08,0.86,0.5);cil(l,0.05,0.05,0.1,fierro,0,0,0,Math.PI/2);cil(l,0.018,0.022,0.62,fierro,0,0.31,0);cil(l,0.032,0.032,0.16,rojo,0,0.66,0);
+    EV.p.luzNo=brillo(o,0xffb050,0.05,1.14,-0.36,0.45);EV.p.luzSi=brillo(o,0x8fe0a0,0.05,1.14,-0.36,0.45);}
   // lo de Marisol: su bitácora sobre un cajón, botiquín y repuestos
   {const o=grupo(EV_P.bitacora);modelo(o,"cajon",[1.3,0.6,0.75],0,0,-0.5,0.15);modelo(o,"bitacora",[0.42,0.05,0.3],0,0.62,-0.4,0.3);EV.p.bit=brillo(o,0xffe2a0,0,0.85,-0.4,0.8);}
   {const o=grupo(evDe(41.2,0.62,EQ_.pasillo));modelo(o,"botiquin",[0.8,0.62,0.2],0,1.1,0,0);}
@@ -131,20 +129,15 @@ function evMalla(){
 }
 
 /* ---- usar ---- */
-const evTitulo=que=>que==="bomba"?"CENTRAR EL RODETE":"SECUENCIA DE PARTIDA";
 function evUsar(que,dato){
   if(enRed){misionPide("estanque",que,dato);return;}
-  const e=EV.e,j=players[0],r=estanqueUsar(e,j,que,dato);
-  if(r===null){
-    const w=e.trabajos.get(j.id);
-    minijuegoAbrir(w.juego,evTitulo(que),k=>mjTecla(w.juego,k),()=>e.trabajos.delete(j.id),"estanque");
-  }else if(typeof r==="string")toast(EV_NO[r],"#ffb347",true);
-  else{estanqueRuido(r);evContar(r);}
+  const r=estanqueUsar(EV.e,players[0],que);
+  if(typeof r==="string")toast(EV_NO[r],"#ffb347",true);else{estanqueRuido(r);evContar(r);}
 }
 function evBitacora(){
   EV.e.leida=true;if(enRed)misionPide("estanque","bitacora");
-  radio("BITÁCORA DE MARISOL · «EL AGUA NO SE BOTA, SE CAMBIA DE LADO»",
-    "Soy Marisol, operadora de la cámara tres. Queda agua para dos piscinas a la mitad. Saqué el rodete para que nadie bombeara sin saber, y se me cayó en la piscina B. El sello quedó en el pilar de la A, seco. La bomba está en el fondo de la A.","#ffe2a0","MARISOL · BITÁCORA");
+  radio("BITÁCORA DE MARISOL · «MIENTRAS DUERMA, EL AGUA NO SE VA»",
+    "Soy Marisol, operadora de la cámara tres. Algo grande se metió en el desagüe de la piscina seca y se quedó dormido ahí, tapándolo con la espalda. Saqué el rodete de la bomba para que nadie la partiera, y se me cayó al lado suyo. Si bajan a buscarlo, bajen caminando. Oye.","#ffe2a0","MARISOL · BITÁCORA");
   estanqueGuardar();
 }
 function evPremio(){
@@ -156,12 +149,9 @@ function evPremio(){
 }
 {
   const e=()=>EV.e,uso=(id,fn,si,txt,r)=>{const u={...EV_P[id],r:r||1.7,height:1.2,propia:true,fn,si};if(typeof txt==="function")Object.defineProperty(u,"txt",{get:txt});else u.txt=txt;EV.usos.push(u);};
-  uso("compuertaA",()=>evUsar("compuertaA"),()=>!estanqueCorre(e()),"GIRAR · EL AGUA PASA DE B A A");
-  uso("compuertaB",()=>evUsar("compuertaB"),()=>!estanqueCorre(e()),"GIRAR · EL AGUA PASA DE A A B");
-  uso("sello",()=>evUsar("sello"),()=>!e().sello,"TOMAR EL SELLO");
-  uso("rodete",()=>evUsar("rodete"),()=>estanqueRodete(e())&&estanqueVacia(e(),1),"LEVANTAR EL RODETE · CON LAS DOS MANOS");
-  uso("bomba",()=>evUsar("bomba"),()=>!e().fase&&estanqueVacia(e(),0),()=>e().lleva.has(0)?"ARMAR LA BOMBA":"LA BOMBA · ESTÁ ABIERTA",2.2);
-  uso("palanca",()=>evUsar("palanca"),()=>e().fase<2,"PALANCA · PARTIR LA BOMBA");
+  uso("rodete",()=>evUsar("rodete"),()=>estanqueRodete(e()),"LEVANTAR EL RODETE · CON LAS DOS MANOS");
+  uso("bomba",()=>evUsar("bomba"),()=>!e().fase,()=>e().lleva.has(0)?"MONTAR EL RODETE":"LA BOMBA · LE FALTA EL RODETE",1.9);
+  uso("palanca",()=>evUsar("palanca"),()=>e().fase<2&&!e().tira,()=>e().fase?"TIRAR LA PALANCA":"LA PALANCA DE LA BOMBA",1.5);
   uso("bitacora",evBitacora,()=>true,"LEER LA BITÁCORA DE MARISOL");
   uso("radio",()=>evUsar("radio"),()=>e().fase===3&&e().destino==="grieta",()=>e().oida?"OÍRLA OTRA VEZ":"LEVANTAR SU RADIO",1.4);
   uso("premio",evPremio,()=>e().fase===3&&!e().premio,"ABRIR · LO QUE DEJARON JUNTO A LA ESCALERA");
@@ -181,14 +171,13 @@ function estanqueEmpezar(){
 const evAqui=()=>enPozo(st.x,st.z,14)&&escenas.current==="superficie"; // con compañeros, los avisos también le llegan a quien está lejos
 function evContar(L){
   for(const ev of L){
-    if(camSuceso(ev))continue;const mio=aguaSuceso(ev);if(mio&&ev.t!=="revienta"&&ev.t!=="compuerta")continue;
-    if(ev.t==="compuerta"){toast("LA COMPUERTA CRUJE · EL AGUA CAMBIA DE PISCINA","#83ffd7");sfxEn("cruje",EV_P[ev.cual]||EV_P.compuertaA,50,1.2);sfxEn("chapoteo",EV_P[ev.cual]||EV_P.compuertaA,50,1.2);}
-    else if(ev.t==="sello"){toast("SELLO DE LA BOMBA","#9dffc9");sfx("recoge");estanqueGuardar();}
-    else if(ev.t==="carga"){pzpDice("RODETE · LLÉVALO A LA BOMBA DE LA PISCINA A","#e8dcc0");}
-    else if(ev.t==="armada"){radio("BOMBA ARMADA · LA PARTIDA ESTÁ EN EL PILAR DE LA B","Bomba armada. La palanca está en el pilar de la B, a unos metros de él. No vayan a...","#83ffd7");sfx("interact");estanqueGuardar();}
-    else if(ev.t==="falla"){toast("SE TE ZAFÓ · EL GOLPE SE OYÓ ARRIBA","#ff8a5a",true);sfx("plaf");}
-    else if(ev.t==="corta")toast(estanqueCorre(EV.e)?"LA BOMBA YA PARTIÓ":"LO DEJASTE A MEDIAS","#ffb347",true);
-    else if(ev.t==="revienta"){toast((ev.mal?"DESPERTÓ Y SE SOLTÓ":"LA PRESIÓN LO ARRANCÓ: ÉL ERA EL TAPÓN")+(evAqui()?" · QUÉDATE ARRIBA DEL AGUA":" · ESTÁ EN LA CÁMARA 3"),"#ff7a5a",true);for(const k of ["boom","chapoteo"])sfxEn(k,evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo),80,1.4);}
+    if(camSuceso(ev))continue;if(aguaSuceso(ev)&&ev.t!=="revienta")continue;
+    if(ev.t==="carga")pzpDice("EL RODETE · LLÉVALO ARRIBA, A LA BOMBA DE LA SALA DEL MEDIO","#e8dcc0");
+    else if(ev.t==="armada"){radio("LA BOMBA QUEDÓ ARMADA · FALTA TIRAR LA PALANCA","Con eso parte. Cuando tiren la palanca, la presión lo va a sacar de ahí. Tengan el arma a mano.","#83ffd7");sfx("interact");estanqueGuardar();}
+    else if(ev.t==="oyo"){const q=evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo);sfxEn("ruge",q,60,1);sfxEn("cruje",q,60,1.2);if(evAqui()&&st.y<EQ_.pasillo-0.5)toast("TE OYÓ · ALÉJATE DE SU BRAZO","#ff8a5a",true);}
+    else if(ev.t==="tira"){EV.tira=0;const q=EV_P.bomba;sfxEn("interact",EV_P.palanca,40,1.2);sfxEn("gas",q,70,0.8);audDesde(q,()=>{tone(38,96,EQ_.tira,"sawtooth",0.07);tone(57,150,EQ_.tira,"sine",0.06);_noiseBurst(EQ_.tira,240,"lowpass",0.8,0.1,900);},60);if(evAqui())toast("LA PRESIÓN SUBE · MIRA EL DESAGÜE","#ffe2a8",true);}
+    else if(ev.t==="traga"){const q={x:ev.x,y:ev.h,z:ev.z};puff(q.x,q.y+0.1,q.z,26,CAM_AGUA[1],3.5,4,9,0.6);camOye("chapoteo",q,1.2);}
+    else if(ev.t==="revienta"){toast("LA PRESIÓN LO ARRANCÓ · QUÉDATE ARRIBA DEL AGUA","#ff7a5a",true);const q=evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo);for(const k of ["boom","chapoteo","ruge"])sfxEn(k,q,80,1.4);puff(q.x,q.y+1.6,q.z-1,60,CAM_AGUA[1],9,7,12,0.9);}
     else if(ev.t==="apagada")toast("LA BOMBA SE CORTÓ · PUEDES PARTIRLA DE NUEVO","#e8dcc0",true);
     else if(ev.t==="andando"){
       sfxEn("tapa",evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo),80,1.2);toast("LA PRESIÓN PEGÓ LA TAPA · PM-01 TIENE AGUA","#83ffd7",true);
@@ -200,20 +189,19 @@ function evContar(L){
 
 /* ---- panel ---- */
 const evEl=document.createElement("div");evEl.id="estanque";evEl.hidden=true;
-evEl.innerHTML='<h3></h3><p><b>AGUA</b><span></span></p><p><b>BOMBA</b><span></span></p><small></small>';
+evEl.innerHTML='<h3></h3><p><b>BOMBA</b><span></span></p><p><b>ÉL</b><span></span></p><small></small>';
 stage.append(evEl);
-const evTit=evEl.querySelector("h3"),[evAgua,evBomba]=evEl.querySelectorAll("span"),evNota=evEl.querySelector("small");
-const evNivel=n=>["SECA","A MEDIAS","LLENA"][n];
+const evTit=evEl.querySelector("h3"),[evUno,evDos]=evEl.querySelectorAll("span"),[evA,evB]=evEl.querySelectorAll("b"),evNota=evEl.querySelector("small");
 function evPanel(){
   const e=EV.e,h=EQ_.hoyo,ver=EV.on&&e.fase!==3&&Math.hypot(st.x-(h.x0+h.x1)/2,st.z-(h.z0+h.z1)/2)<34;
   if(evEl.hidden===ver)evEl.hidden=!ver;
   if(!ver)return;
   wT(evTit,"AGUA · CÁMARA 3");
-  if(estanqueCorre(e)){const [a,n]=camPanel(e);wT(evAgua,a);wT(evBomba,e.bomba===false?"A MEDIA FUERZA":"ANDANDO");wT(evNota,n);return;}
-  wT(evAgua,"A "+evNivel(e.nivel)+" · B "+evNivel(2-e.nivel));
-  wT(evBomba,e.fase?"ARMADA":(e.sello?"SELLO ✓":"SIN SELLO")+" · "+(e.lleva.has(0)?"LLEVAS EL RODETE":"SIN RODETE"));
-  wT(evNota,e.fase===1?tramoOfrece("estanque",{estanque:e})?TRM_.de.estanque.panel:"PARTE LA BOMBA DESDE EL PILAR DE LA B · SIN CORRER: ÉL ESCUCHA":!e.leida?"BUSCA LA BITÁCORA EN EL PASILLO":
-    e.lleva.has(0)?"ARMA LA BOMBA EN EL FONDO DE LA A, SECA":"CAMBIA EL AGUA DE PISCINA CON LOS VOLANTES");
+  if(estanqueCorre(e)){const [a,n]=camPanel(e);wT(evA,"AGUA");wT(evUno,a);wT(evB,"BOMBA");wT(evDos,"ANDANDO");wT(evNota,n);return;}
+  const z=enemies.find(q=>q.aho),su=z&&z.aho.acc==="manotea"?1:e.susto;
+  wT(evA,"BOMBA");wT(evUno,e.tira?"SUBE LA PRESIÓN":e.fase?"ARMADA":e.lleva.size?"EL RODETE VA EN CAMINO":"SIN RODETE");wT(evB,"ÉL");wT(evDos,su>=1?"TE OYÓ":su>0.25?"SE MUEVE":"DUERME");
+  wT(evNota,e.tira?"AGÁRRATE":e.fase===1?tramoOfrece("estanque",{estanque:e})?TRM_.de.estanque.panel:"TIRA LA PALANCA, EN LA SALA DEL MEDIO":
+    e.lleva.has(0)?"SÚBELO A LA BOMBA, EN LA SALA DEL MEDIO · SIN CORRER":"BAJA A LA PISCINA SECA Y SACA EL RODETE · CAMINANDO");
 }
 
 /* ---- un cuadro (lo llama el bucle) ---- */
@@ -224,7 +212,6 @@ function updEstanque(dt,inp){
   EV.g.visible=cerca;viaVer();updAgua(dt);
   if(!paused&&EV.on&&!enRed){
     const L=estanquePaso(e,dt);estanqueRuido(L);evContar(L);
-    if(MJ.g&&MJ.dueno==="estanque"&&!e.trabajos.has(0))minijuegoCerrar();
   }
   if(!paused&&cerca&&!enRed)estanqueNada(e,st,dt); // en red, el agua es parte de redPaso
   if(EV.on&&e.lleva.has(0)&&!st.inmovil&&!enRed)st.peso=(backpack.weight()+avanzadaKilos()+estanqueKilos())/backpack.maxWeight();
@@ -234,14 +221,16 @@ function updEstanque(dt,inp){
   P.olas.offset.set(EV.t*0.013,EV.t*0.021);P.hebra.offset.y=EV.t*1.9%1;
   const sobre=Math.max(estanqueAgua(e,0),estanqueAgua(e,1)),inunda=EV.on&&estanqueCorre(e)&&sobre>EQ_.pasillo;
   P.aguaA.position.y=estanqueAgua(e,0);P.aguaB.position.y=estanqueAgua(e,1);P.aguaA.visible=P.aguaB.visible=!inunda;
-  const cielo=1.6*(1-0.85*pesNoche());for(const m of [P.aguaA,P.aguaB,P.inunda])m.material.envMapIntensity=cielo; // de noche no refleja el atardecer
+  P.aguaA.material.envMapIntensity=0.6*(1-0.8*pesNoche());P.aguaLisa.envMapIntensity=1.5*(1-0.85*pesNoche()); // de noche no refleja el atardecer
   P.inunda.visible=inunda;P.inunda.position.y=sobre;
   P.balsa.forEach((o,i)=>o.position.y=e.balsa[i]);
-  for(const [id,i] of [["compuertaA",0],["compuertaB",1]]){const m=EQ_.balsa[i?2-e.nivel:e.nivel];if(Math.abs(m-e.balsa[i])>0.02&&e.fase<2)P.volante[id].rotation.y+=dt*3;}
-  P.rodete.visible=estanqueRodete(e);P.rodeteLuz.visible=estanqueVacia(e,1);
-  P.tapa.visible=e.fase===0;if(e.fase>1)P.giro.rotation.z+=dt*9;
-  P.luzBomba.visible=e.fase>1;P.sello.visible=!e.sello;
-  P.palanca.rotation.z=e.fase>1?2.2:0.3;P.luzNo.visible=e.fase===1;P.luzSi.visible=e.fase>1;
+  if(camHace(e,"valvula"))P.volante.rotation.y+=dt*2.4;
+  P.rodete.visible=estanqueRodete(e);P.rodeteLuz.visible=e.fase===0;P.tapa.visible=e.fase===0;
+  // la bomba: toma vuelo en los segundos de la palanca y después tiembla parejo
+  const anda=e.fase===2||e.fase===4||e.fase===3,va=EV.va=clamp((EV.va||0)+(e.tira?dt/EQ_.tira:anda?dt:-dt),0,1);
+  P.giro.rotation.z+=dt*26*va*va;P.bomba.position.y=EQ_.pasillo+0.006*va*Math.sin(EV.t*61);P.aguja.forEach((o,i)=>o.rotation.z=2.1-3.6*va*(i?0.8:1)+va*0.06*Math.sin(EV.t*(31+i*9)));
+  P.luzBomba.visible=va>0.5;P.palanca.rotation.z+=((e.tira||e.fase>1?-0.95:0.75)-P.palanca.rotation.z)*(1-Math.exp(-11*dt));P.luzNo.visible=e.fase===1&&!e.tira;P.luzSi.visible=!!e.tira||e.fase>1;
+  if(e.tira&&!paused){const q=evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo);if(evAqui())st.shake=Math.max(st.shake,0.05+0.16*va);if(Math.random()<dt*30*va)puff(q.x+simRR(-1.4,1.4),q.y+0.6+Math.random()*2,q.z-0.3,2,CAM_AGUA[1],2+4*va,2,8,0.5);}
   camPinta(e,dt);
   P.bit.visible=!e.leida;P.premio.visible=e.fase===3&&!e.premio;
 }

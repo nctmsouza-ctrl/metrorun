@@ -33,14 +33,14 @@ const AHO_REAL=CONFIG.estanque.hoyo===CONFIG.estanque.real.hoyo;
 if(AHO_REAL)Object.assign(CONFIG.jefeAhogado,{centro:{x:205,z:4},despierta:60,suelta:115,margen:40,zona:{x0:120,x1:292,z0:-36,z1:66},
   tapas:[[151,2],[172,18],[194,-6],[218,16],[222,-12],[246,4],[270,14],[244,42]],pruebaEn:{x:166,y:0.2,z:0}});
 const AHO=CONFIG.jefeAhogado,AHO_POZO=AHO_REAL?CONFIG.estanque.real.jefe:AHO; // AHO_POZO: por dónde sale mientras dura la misión de la Cámara de Bombeo
-const AHO_ACC=["bajo","asoma","sale","anda","zarpa","zarpazo","apunta","embiste","aturdido","abre","succiona","vomita","agarra","arrastra","ahoga","hunde","revienta","recupera","seva","alza","geiser","reves","palma","bucea","chorro","grieta","suelta","nada","borde","salta","oleaje","varado","repta","raspa","tapona","jala","yace"]; // yace: echado junto al plato, en el final de su cacería (caceria-final.js)
+const AHO_ACC=["bajo","asoma","sale","anda","zarpa","zarpazo","apunta","embiste","aturdido","abre","succiona","vomita","agarra","arrastra","ahoga","hunde","revienta","recupera","seva","alza","geiser","reves","palma","bucea","chorro","grieta","suelta","nada","borde","salta","oleaje","varado","repta","raspa","tapona","jala","yace","manotea"]; // yace: echado junto al plato, en el final de su cacería (caceria-final.js)
 const AHO_SOLO={}; // lo que en red guarda cada sala (w.aho)
 const AHO_AGUA=[]; // charcos de agua negra vivos (los pone ZA.vomito, también en cada navegador)
 const ahogadoVivo=()=>enemies.find(e=>e.aho&&e.hp>0)||null;
 const ahoOculto=e=>{const a=e.aho;return AHO_ABAJO.includes(a.acc)?ahcOculto(a):a.acc==="bajo"||a.acc==="asoma"||(a.acc==="hunde"||a.acc==="bucea")&&a.t>AHO.hunde*0.6||a.acc==="seva"&&a.t>AHO.seva*0.5;};
 // la Cámara de Bombeo de esta partida; null en las pruebas de este jefe y en el navegador de quien juega en red (allá manda el servidor)
 const ahoPozo=()=>redMundo?redMundo.prueba?null:redMundo.mis.estanque:enRed||typeof EV==="undefined"||!EV.on||AVZ.prueba?null:EV.e;
-const AHO_ABAJO=["grieta","suelta","nada","borde","salta","oleaje","varado","repta","raspa","tapona","jala"]; // lo que hace en la cámara (jefe-ahogado-camara.js)
+const AHO_ABAJO=["grieta","manotea","suelta","nada","borde","salta","oleaje","varado","repta","raspa","tapona","jala"]; // lo que hace en la cámara (jefe-ahogado-camara.js)
 const ahoQuieto=e=>!!e.aho&&AHO_ABAJO.includes(e.aho.acc);
 const ahoArriba=j=>!(j.st.y<-1&&enPozo(j.st.x,j.st.z)); // a los que están dentro del pozo no los alcanza desde la calle
 const ahoBoca=a=>ahcExpuesto(a)||a.acc==="abre"&&a.t>0.3||a.acc==="succiona"||a.acc==="vomita"||a.acc==="chorro"||a.acc==="alza"&&a.t>0.3||a.acc==="ahoga";

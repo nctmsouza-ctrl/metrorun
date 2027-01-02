@@ -8,7 +8,7 @@ const AHO_APOYO=[[-1.175,0,-0.93],[1.175,0,-0.93]],AHO_HONDO=2.7,AHO_ATRAS=0.3; 
 /* ---- cada cuadro ---- */
 const [_aA,_aT,_aC,_aP,_aPo,_aW,_aL]=Array.from({length:7},()=>new THREE.Vector3()),[_aQh,_aQc,_aG]=Array.from({length:3},()=>new THREE.Quaternion()),_aM=new THREE.Matrix4();
 const _aQs=new THREE.Quaternion(),_aQt=new THREE.Quaternion(),_aV=new THREE.Vector3();
-const AHO_LIBRE=new THREE.Quaternion(),_aE=new THREE.Euler(),_aQp=new THREE.Quaternion(),AHO_NUCA=new THREE.Vector3(0,0.07,0.26); // AHO_NUCA: adónde corre la bisagra de la tapa al abrirse
+const _aCol=new THREE.Color(0.42,0.47,0.4);const AHO_LIBRE=new THREE.Quaternion(),_aE=new THREE.Euler(),_aQp=new THREE.Quaternion(),AHO_NUCA=new THREE.Vector3(0,0.07,0.26); // AHO_NUCA: adónde corre la bisagra de la tapa al abrirse
 // lo que cuelga (pelo, velo del brazo) no gira con el hueso que lo lleva: cae derecho, con un vaivén (x, z) de más
 function ahoCuelga(K,h,x,z){h.parent.getWorldQuaternion(_aQp).invert();h.quaternion.copy(_aQp).multiply(K.player.getWorldQuaternion(_aQh)).multiply(_aG.setFromEuler(_aE.set(x,0,z)));}
 function ahogadoAnima(e,dt){
@@ -32,6 +32,9 @@ function ahogadoAnima(e,dt){
   const ga=Math.sin(t*1.6);
   switch(a.acc){
     case"grieta":tum=-0.62+ga*0.012;tubo=1;cue=0.15;cab=0.3+ga*0.02;pec=ga*0.03;suelta=[1,1];manW=ahoMuro(ga);break; // metido de espaldas en la boca hasta la cintura, afirmado en el muro y en el suelo
+    case"manotea":{const C=AHC.manotea,k=ariSuave(u/(C.aviso*0.8)),q=ariSuave((u-C.aviso+0.12)/0.24),f=ariSuave((u-C.aviso-0.75)/0.7),D=EQ_.desague,M=ahoMuro(0),de=[esqX(D.u+3.6),EQ_.fondo+4.9,esqZ(20.2)],a2=[esqX(D.u-4.2),EQ_.fondo+0.7,esqZ(17.4)],md=[esqX(D.u+0.6),EQ_.fondo+0.9,esqZ(15.6)]; // sin salirse del desagüe: una mano en el muro, la otra sube, barre a ras de suelo y vuelve
+      tum=-0.62-0.16*q*(1-f);tubo=1;cue=-0.2*k*(1-f);cab=lerp(0.3,-0.35,k*(1-f));gira=(-0.5*k+1.05*q)*(1-f);pec=0.2*q*(1-f);tapa=0.85*k*(1-f);boca=0.9*k*(1-f);suelta=[1,1];
+      const w=[0,1,2].map(i=>lerp(lerp(M[1][i],de[i],k),lerp(lerp(de[i],md[i],q),lerp(md[i],a2[i],q),q),q));manW=[M[0],w.map((x,i)=>lerp(x,M[1][i],f))];break;}
     case"suelta":{const k=ariSuave(u/0.5);rear=0.5*(1-k);cab=-0.3*k;tapa=0.7*k;tum=lerp(-0.62,-1.25,k);tubo=1-k;atras=0.9*k;suelta=[1,1];real=true;man=[[lerp(-1.12,-0.8,k),lerp(1.3,1.7,k),lerp(0.36,-1.2,k)],[lerp(1.2,0.8,k),lerp(0.62,1.5,k),lerp(0.36,-1.3,k)]];break;}
     case"nada":{const f=(m.fase||0)*6.2832,g=0.5+0.5*Math.cos(f),b=Math.max(0,Math.sin(f));cue=-0.2;cab=-0.35;tum=-1.32+0.07*Math.sin(f-0.6);atras=0.9;suelta=[1,1];real=true;man=[-1,1].map(l=>[l*(0.45+0.95*b),lerp(0.5,2.6,g),-0.8-0.4*b]);break;} // tendido, a brazadas de las dos manos
     case"oleaje":{const k=ariSuave(u/(AHC.oleaje.aviso*0.8)),q=ariSuave((u-AHC.oleaje.aviso)/0.3);rear=0.8*k*(1-q);tum=-0.5+0.4*k;suelta=[1,1];man=[-1,1].map(l=>[l*0.7,lerp(1.9*k,0.4,q),-0.6-0.4*q]);break;}
@@ -87,6 +90,7 @@ function ahogadoAnima(e,dt){
       baja=lerp(D.baja,0.98,k)-0.3*q;pec=0.12*k+0.25*q;cue=lerp(D.cue,-0.55,k)+0.6*q;cab=lerp(D.cab,-0.35,k)+0.5*q;tapa=lerp(D.tapa,0.95,d);suelta=y?[1,1]:[k>0.3?1:0,k>0.45?1:0];real=true;
       man=y?[[lerp(-1.45,-1.35,k),0.17+0.25*q,lerp(-1.25,-1.75,k)],[lerp(1.3,1.6,k),0.17,lerp(-1.55,-0.95,k)]]:[[lerp(-1,-1.35,k),lerp(0.7,0.2,k),lerp(-1.1,-1.75,k)],[lerp(1,1.6,k),lerp(0.7,0.2,k),lerp(-1,-0.95,k)]];break;}
   }
+  const moj=AHO_ABAJO.includes(a.acc)?1:0;if(m.moj!==moj){m.moj=moj;raiz.traverse(o=>{if(o.isMesh&&o.material.color){o.material.userData.seco??=o.material.color.getHex();o.material.color.setHex(o.material.userData.seco);if(moj)o.material.color.multiply(_aCol);}});} // en la cámara está empapado y a media luz: la piel se apaga
   const ve=GOLPE.vence(e,dt),VE=CONFIG.golpes.jefeCede.vence.ahogado,vl=ve&&m.venL; // el tiro fuerte le vence un brazo: cae sobre ese lado, con la mano donde estaba
   if(man&&!real)man=man.map(q=>q&&[q[0]*1.45,q[1]*1.28,q[2]*1.42]); // las poses están en la medida de su primer cuerpo
   if(a.preso&&a.acc==="arrastra"){const q=a.preso===players[0]?st:a.preso.pos||a.preso.st;real=true;if(q){_aA.set(q.x,q.y+0.8,q.z);raiz.worldToLocal(_aA);man=[null,[_aA.x,_aA.y,_aA.z]];}}
@@ -166,7 +170,7 @@ function ahoVelo(K,vel,t,vivo){
 /* la cola sigue por donde pasó la cadera, pegada al suelo. P: sus seis puntos en el mundo, de la cadera a los pies. Al hundirse entra por el mismo hoyo, detrás de él */
 const _aD=new THREE.Vector3(),_aR=new THREE.Vector3(),AHO_COLA_R=[0,1,2,3,4].map(i=>{const a=AHO_ORI["cola"+i],b=AHO_ORI["cola"+(i+1)]||[0,0.1,a[2]+0.45];return new THREE.Vector3(0,b[1]-a[1],b[2]-a[2]).normalize();});
 function ahoCola(e,dt,K,fa,cr,mp,salta){
-  const m=e.zm,h=K.h,raiz=K.player,s=e.sc*raiz.scale.x,L=0.452*s,abajo=AHO_ABAJO.includes(e.aho.acc),nada=["nada","salta","suelta","borde","oleaje"].includes(e.aho.acc),tubo=e.aho.acc==="grieta"||e.aho.acc==="tapona"&&e.aho.t>1||e.aho.acc==="jala",ry=e.g.rotation.y,hon=m.hund*AHO_HONDO*e.sc,suelo=e.y;
+  const m=e.zm,h=K.h,raiz=K.player,s=e.sc*raiz.scale.x,L=0.452*s,abajo=AHO_ABAJO.includes(e.aho.acc),nada=["nada","salta","suelta","borde","oleaje"].includes(e.aho.acc),tubo=e.aho.acc==="grieta"||e.aho.acc==="manotea"||e.aho.acc==="tapona"&&e.aho.t>1||e.aho.acc==="jala",ry=e.g.rotation.y,hon=m.hund*AHO_HONDO*e.sc,suelo=e.y;
   h.cola0.getWorldPosition(_aV);
   if(!m.cola||salta){m.cola=[0,1,2,3,4,5].map(i=>new THREE.Vector3(_aV.x+Math.sin(ry)*L*i,0,_aV.z+Math.cos(ry)*L*i));}
   const P=m.cola,D=m.colaD||(m.colaD=P.map(()=>new THREE.Vector3()));P[0].copy(_aV);D[0].copy(_aV);let ant=ry;

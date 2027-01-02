@@ -69,23 +69,20 @@ async function abrir(b, url, boton, vocacion) {
 
     // ---- Cámara de Bombeo: A maneja el agua, B arma la bomba; los dos arrancan del agua
     const pas = -3.95;
-    await poner(A, ja, E.sello.x, E.sello.y + 0.05, E.sello.z + 0.6); await usar(A, 'TOMAR EL SELLO'); await hasta('sello', () => m.estanque.sello);
-    await poner(A, ja, E.compuertaA.x, pas, E.compuertaA.z + 0.7); await usar(A, 'GIRAR'); await hasta('A llena', () => m.estanque.nivel === 2 && m.estanque.balsa[1] < -8.55, 30000);
     await poner(B, jb, E.rodete.x + 0.8, -8.95, E.rodete.z); await usar(B, 'LEVANTAR EL RODETE'); await hasta('rodete', () => m.estanque.lleva.has(jb.id));
-    await poner(B, jb, E.compuertaB.x - 1, pas, E.compuertaB.z - 1.5); await poner(A, ja, E.compuertaB.x, pas, E.compuertaB.z - 0.7); for (let i = 1; i >= 0; i--) { await usar(A, 'GIRAR'); await hasta('baja', () => m.estanque.nivel === i); }
-    await hasta('A seca', () => m.estanque.balsa[0] < -8.55, 30000); await wait(300);
+    await wait(300);
     const agua = (await Promise.all([A, B].map(p => p.evaluate(() => EV.e.balsa.map(v => +v.toFixed(1)).join()))));
-    await poner(B, jb, E.bomba.x + 1, -8.95, E.bomba.z); await usar(B, 'ARMAR'); await jugar(B); await hasta('armada', () => m.estanque.fase === 1);
-    await poner(A, ja, E.palanca.x - 0.8, E.palanca.y + 0.05, E.palanca.z); await usar(A, 'PALANCA'); await jugar(A); await hasta('revienta', () => m.estanque.fase === 2);
+    await poner(B, jb, E.bomba.x, pas, E.bomba.z + 0.3); await usar(B, 'MONTAR EL RODETE'); await hasta('armada', () => m.estanque.fase === 1);
+    await poner(A, ja, E.palanca.x - 0.2, pas, E.palanca.z); await usar(A, 'TIRAR LA PALANCA'); await hasta('revienta', () => m.estanque.fase === 2);
     const xp2 = jb.prog.xp + jb.prog.lvl * 1e6; await wait(500); const huye = await B.evaluate(() => EV.e.fase);
-    // la pelea misma se prueba en tests/estanque.js. Se va por el desagüe y su tapa queda: A maneja la grúa y B engancha y calma la corriente
+    // la pelea misma se prueba en tests/estanque.js. Se va por el desagüe y su tapa queda: A maneja la grúa y B engancha y sostiene el volante
     await poner(A, ja, E.botonera.x - 0.6, pas, E.botonera.z); await poner(B, jb, E.gancho.x + 0.3, E.gancho.y + 0.05, E.gancho.z - 0.3); m.estanque.fue = m.estanque.dioTapa = true; // sin enemigos no hay jefe
     await hasta('desagüe', () => m.estanque.fase === 4); await hasta('lo ven los dos', async () => (await Promise.all([A, B].map(p => p.evaluate(() => EV.e.fase === 4 && EV.e.dioTapa)))).every(Boolean));
     const sostiene = async (p, txt) => { await p.waitForFunction(t => useCur && useCur.txt.includes(t), txt); await p.keyboard.down('e'); }, suelta = p => p.keyboard.up('e');
-    m.estanque.gr = [GR.tapa[0], GR.tapa[1], -2.2]; await sostiene(A, 'TRAER LA GRÚA'); await hasta('llegó', () => m.estanque.paso === 1, 30000); await suelta(A);
+    m.estanque.gr = [GR.tapa[0], GR.tapa[1], -2.2]; await hasta('llegó', () => m.estanque.paso === 1, 30000);
     await sostiene(B, 'ENGANCHAR'); await wait(300); const vio = await A.evaluate(id => EV.e.at.get(id), jb.id); await hasta('enganchó', () => m.estanque.paso === 2, 30000); await suelta(B);
     m.estanque.gr = [GR.sobre[0], GR.sobre[1] - 0.3, -0.7]; await sostiene(A, 'LLEVAR LA TAPA'); await hasta('sobre', () => m.estanque.paso === 3, 30000);
-    await poner(B, jb, E.valvulaB.x, pas, E.valvulaB.z - 0.7); await sostiene(B, 'CERRAR EL VOLANTE'); await hasta('calma', () => m.estanque.cal > 0.5, 30000); m.estanque.k = 0.9; await hasta('calzó', () => m.estanque.paso === 4, 30000); await suelta(B);
+    await poner(B, jb, E.valvula.x + 0.5, pas, E.valvula.z); await sostiene(B, 'CALMAR LA CORRIENTE'); await hasta('calma', () => [...m.estanque.at.values()].includes('valvula'), 30000); m.estanque.azoto = true; m.estanque.k = 0.9; await hasta('calzó', () => m.estanque.paso === 4, 30000); await suelta(B);
     m.estanque.k = 0.9; await hasta('destino', () => m.estanque.fase === 3, 30000); await suelta(A); await wait(500);
     await poner(B, jb, E.radio.x, E.radio.y + 0.05, E.radio.z - 0.7); await usar(B, 'LEVANTAR SU RADIO'); await hasta('radio', () => m.estanque.oida); await wait(300); const oye = await A.evaluate(() => EV.e.oida);
     prueba('tapaYGrua', vio === 'gancho' && oye && await B.evaluate(() => EV.e.destino) === 'grieta' && !!partidas.salas.values().next().value.mundo.alijo.agua, { vio, oye });

@@ -136,7 +136,7 @@ const MANOJ=(()=>{
   function postura(e,s){
     const a=e.ari||e.aho||e.sud,t=a.t,c=a.acc;
     if(e.ari){if(c==="agarre")return t*ariRitmo(a)<ARI.agarre.aviso*0.8?P.abre:P.zarpa;if(c==="sostiene"||c==="azota")return P.abre;if(c==="arranca")return t*ariRitmo(a)>ARI.escombro.aviso*0.3?P.roca:P.zarpa;return["muro","combo","carga","planta","apunta","martinete","remata"].includes(c)?P.puno:["entra","furia","cornea","rieles","puertas"].includes(c)?P.zarpa:P.cuelga;}
-    return["agarra","recoge","barre","gira","inhala","abre","succiona","alza","dolor","duele","sale","surge","manoI","manoD"].includes(c)?P.abre:["zarpa","zarpazo","reves","palma","grieta","suelta"].includes(c)?P.zarpa:P.cuelga;
+    return["agarra","recoge","barre","gira","inhala","abre","succiona","alza","dolor","duele","sale","surge","manoI","manoD"].includes(c)?P.abre:["zarpa","zarpazo","reves","palma","grieta","suelta","manotea"].includes(c)?P.zarpa:P.cuelga;
   }
   function mueve(e,dt){
     const M=e.zm.manoJ;if(!M)return;const E=M.E,m=e.zm;
