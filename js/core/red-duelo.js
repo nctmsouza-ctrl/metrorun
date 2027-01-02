@@ -64,7 +64,7 @@ function dueloTiro(w,j,[id,x,y,z,fu,dist,ab],t){
   }
   const suma=new Map();
   for(let i=0;i<(a.perdigones||1);i++){
-    const d=desviar(d0,k),suelo=d[1]<0?-oy/d[1]:Infinity,h=rayoEnemigos(ox,oy,oz,d[0],d[1],d[2],Math.min(a.alcance,suelo,rayoMuro(ox,oy,oz,d[0],d[1],d[2],a.alcance)));
+    const d=desviar(d0,k),suelo=sueloTiro(ox,oy,oz,d),h=rayoEnemigos(ox,oy,oz,d[0],d[1],d[2],Math.min(a.alcance,suelo,rayoMuro(ox,oy,oz,d[0],d[1],d[2],a.alcance)));
     if(h.e&&h.e.rival)suma.set(h.e,(suma.get(h.e)||0)+(h.cabeza?DU.cabeza:1));
   }
   for(const [e,n] of suma)dueloDana(j,e.rival,dueloDano(a)*n*(a.perdigones?clamp(1.25-Math.hypot(e.x-ox,e.z-oz)/a.alcance,0.35,1):1));

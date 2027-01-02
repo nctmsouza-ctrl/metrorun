@@ -110,6 +110,7 @@
 /* jefe: una línea con su nombre, solo mientras pelea (CONFIG.pantalla.barraJefe) */
 #bossbar:not([hidden]){position:absolute;left:50%;top:1.6em;transform:translateX(-50%);width:26em;color:var(--papel);z-index:1;pointer-events:none}
 #bbn{display:block;margin-bottom:.35em;font:700 1.6em/1 var(--letrero);letter-spacing:.05em;text-align:center;text-shadow:var(--halo)}
+#bossbar.dura .via{opacity:.45}
 #bossbar .via{height:.42em}#bossbar .via i{background:var(--oxido);transition:width .25s}
 /* tiro a la cabeza: cuatro trazos en diagonal alrededor de la mira, un instante (efectos-sangre.js) */
 #pega{--a:.45em;position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;pointer-events:none}

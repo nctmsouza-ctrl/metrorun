@@ -105,9 +105,10 @@ function hud(dt){const s=st;
   hudLugar(dt);hudVentana();
   if(bbEl){
     const combatOn=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat;
-    let boss=null,bestScore=1e9;
+    let boss=null,barra=null,bestScore=1e9;
     if(combatOn&&CONFIG.pantalla.barraJefe){
       for(const e of enemies){
+        const B=e.isBoss&&e.jx&&JEFX[e.jx].barra?.(e);if(B){boss=e;barra=B;break;} // pelea con barra propia (El Ahogado en la cámara)
         if(!e.isBoss||e.hp<=0||introActiva(INT.p)||senCorre()||!(e.prov>0||e.hp<e.max)||e.sud?.acc==="oculto"||e.jx&&(JEFX[e.jx].oculto(e)||JEFX[e.jx].quieto?.(e)))continue; // solo mientras pelea
         const dist=Math.hypot(e.x-st.x,e.z-st.z);
         if(dist>(e.ver?190:70))continue;
@@ -117,8 +118,8 @@ function hud(dt){const s=st;
     }
     if(boss){
       if(bbEl.hidden)bbEl.hidden=false;
-      wS(bbiEl,"width",pct(boss.hp/boss.max*100));
-      wT(bbnEl,boss.name);
+      wS(bbiEl,"width",pct((barra?barra.k:boss.hp/boss.max)*100));
+      wT(bbnEl,barra?barra.n:boss.name);bbEl.classList.toggle("dura",!!barra&&barra.dura);
     }else if(!bbEl.hidden){
       bbEl.hidden=true;
     }

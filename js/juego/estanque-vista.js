@@ -174,7 +174,7 @@ function evContar(L){
     if(camSuceso(ev))continue;if(aguaSuceso(ev)&&ev.t!=="revienta")continue;
     if(ev.t==="carga")pzpDice("EL RODETE · LLÉVALO ARRIBA, A LA BOMBA DE LA SALA DEL MEDIO","#e8dcc0");
     else if(ev.t==="armada"){radio("LA BOMBA QUEDÓ ARMADA · FALTA TIRAR LA PALANCA","Con eso parte. Cuando tiren la palanca, la presión lo va a sacar de ahí. Tengan el arma a mano.","#83ffd7");sfx("interact");estanqueGuardar();}
-    else if(ev.t==="oyo"){const q=evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo);sfxEn("ruge",q,60,1);sfxEn("cruje",q,60,1.2);if(evAqui()&&st.y<EQ_.pasillo-0.5)toast("TE OYÓ · ALÉJATE DE SU BRAZO","#ff8a5a",true);}
+    else if(ev.t==="oyo"){const q=evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo);sfxEn("ruge",q,60,1);sfxEn("cruje",q,60,1.2);if(evAqui()&&ev.toca)toast("DORMIDO NO LE ENTRAN LAS BALAS · SÁCALO CON LA BOMBA","#ff8a5a",true);else if(evAqui()&&st.y<EQ_.pasillo-0.5)toast("TE OYÓ · ALÉJATE DE SU BRAZO","#ff8a5a",true);}
     else if(ev.t==="tira"){EV.tira=0;const q=EV_P.bomba;sfxEn("interact",EV_P.palanca,40,1.2);sfxEn("gas",q,70,0.8);audDesde(q,()=>{tone(38,96,EQ_.tira,"sawtooth",0.07);tone(57,150,EQ_.tira,"sine",0.06);_noiseBurst(EQ_.tira,240,"lowpass",0.8,0.1,900);},60);if(evAqui())toast("LA PRESIÓN SUBE · MIRA EL DESAGÜE","#ffe2a8",true);}
     else if(ev.t==="traga"){const q={x:ev.x,y:ev.h,z:ev.z};puff(q.x,q.y+0.1,q.z,26,CAM_AGUA[1],3.5,4,9,0.6);camOye("chapoteo",q,1.2);}
     else if(ev.t==="revienta"){toast("LA PRESIÓN LO ARRANCÓ · QUÉDATE ARRIBA DEL AGUA","#ff7a5a",true);const q=evDe(EQ_.desague.u,EQ_.desague.v,EQ_.fondo);for(const k of ["boom","chapoteo","ruge"])sfxEn(k,q,80,1.4);puff(q.x,q.y+1.6,q.z-1,60,CAM_AGUA[1],9,7,12,0.9);}

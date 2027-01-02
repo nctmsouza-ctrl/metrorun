@@ -16,7 +16,7 @@ const eqLado=d=>EQ_LADOS.includes(d)?d:Object.hasOwn(EQ_ANTES,d)?EQ_ANTES[d]:"";
 // fase: 0 parada · 1 bomba armada · 2 la pelea en la cámara · 4 él se fue por el desagüe: hay que cerrarlo · 3 terminada (el número es de las partidas guardadas)
 // nivel: cuánta agua tiene la A, de 0 a 2 (la B, el resto) · tira: s que faltan para que la presión lo arranque, con la palanca ya tirada · rota: el desagüe está abierto · susto: 0 a 1, cuánto ha oído · h: alto del agua en la pelea y después · at: quién sostiene qué · lo demás, en estanque-camara.js
 function nuevoEstanque(g){
-  const e={fase:0,leida:false,premio:false,destino:"",oida:false,...g,tira:0,rota:false,susto:0,solo:0,h:0,lleva:new Set(),trabajos:new Map(),hundido:new Map(),at:new Map(),balsa:null};
+  const e={fase:0,leida:false,premio:false,destino:"",oida:false,...g,tira:0,herido:1,toca:false,rota:false,susto:0,solo:0,h:0,lleva:new Set(),trabajos:new Map(),hundido:new Map(),at:new Map(),balsa:null};
   if(e.fase===2)e.fase=1;
   if(e.fase===5)e.fase=4; // partidas de antes, con él ya rendido
   e.destino=e.fase===3?eqLado(e.destino):"";e.nivel=e.fase<2?2:EQ_.nivelFinal;
@@ -123,7 +123,7 @@ function estanqueEscucha(e,dt,js,ev){
   const O=EQ_.oye,x=esqX(EQ_.desague.u),z=esqZ(EQ_.desague.v);let ruido=0;
   for(const j of js){const s=j.st;if(eqVivo(j)&&enPozo(s.x,s.z)&&s.y<EQ_.pasillo-0.8&&Math.hypot(s.x-x,s.z-z)<O.r&&Math.hypot(s.vx,s.vz)>O.corre)ruido=1;}
   const antes=e.susto;e.susto=NOISES.some(n=>(n.type==="shot"||n.type==="golpe")&&enPozo(n.x,n.z))?1:clamp(e.susto+(ruido?dt/O.seg:-dt/O.calma),0,1);
-  if(e.susto>=1&&antes<1||e.toca)ev.push({t:"oyo"});
+  if(e.susto>=1&&antes<1||e.toca)ev.push({t:"oyo",toca:e.toca?1:0});
   e.toca=false; // le pegaron: también cuenta
 }
 // la criatura que cae a lo hondo no sale: se la lleva el agua. El Ahogado es del agua

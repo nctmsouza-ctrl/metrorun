@@ -1241,9 +1241,9 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:10` `ARMI:19` `TRAJES_:21` `armUsa:26` `armaCon:34` `armGuarda:46` `armSaca:51` `armGuardado:60` `tallerGuardado:67` `armVer:79` `armTiro:81` `armTope:87` `reparaDesarma:99` `cartGastado:109` `tallerUsar:112` `sobrevivienteRescata:143`
 
-## js/juego/armas.js — 28 KB, 433 líneas
+## js/juego/armas.js — 28 KB, 436 líneas
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
-`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:110` `MIRA:114` `apuntar:116` `dispersion:141` `desviar:148` `ESTELAS:156` `estela:162` `bocaArma:173` `VUELO:180` `lanzar:186` `CLAVADAS:202` `clavar:203` `updClavadas:210` `HERIDA:221` `impacto:223` `updVuelo:235` `encarar:283` `dispararArma:294` `disparar:328` `K_ALZA:353` `armasEntrada:355` `pintaMarcas:375` `updArmas:389` `jefeSuelta:420` `sueltaMunicion:425`
+`DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:111` `MIRA:115` `apuntar:117` `dispersion:142` `desviar:149` `ESTELAS:157` `estela:163` `bocaArma:174` `VUELO:181` `lanzar:187` `CLAVADAS:203` `clavar:204` `updClavadas:211` `HERIDA:222` `impacto:224` `updVuelo:236` `encarar:284` `dispararArma:297` `disparar:331` `K_ALZA:356` `armasEntrada:358` `pintaMarcas:378` `updArmas:392` `jefeSuelta:423` `sueltaMunicion:428`
 
 ## js/juego/cuerpo-cuerpo.js — 14 KB, 139 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
@@ -1417,9 +1417,9 @@ _el poniente es de casas bajas sin azotea: ronda los edificios al norte de la pl
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
 `tenCarga:22` `POSTE:40` `tenPiso:103` `tenLibre:105` `tenSobre:107` `tenRueda:112` `TEN_EMPIEZA:117` `TEN_SIGUE:133` `tenOnda:170` `tenVivo:172`
 
-## js/juego/jefe-ahogado.js — 25 KB, 275 líneas
+## js/juego/jefe-ahogado.js — 25 KB, 281 líneas
 _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde persigue; al norte parte la del _
-`AHO_REAL:32` `AHO:35` `AHO_ACC:36` `AHO_SOLO:37` `AHO_AGUA:38` `AHO_ABAJO:43` `ahogadoAire:50` `ahogadoNoche:58` `ahogadoNace:69` `ahogadoLlega:76` `ahoTapaPara:78` `ahogadoModelo:83` `ahogadoPrepara:84` `ahoPoner:88` `ahoAsoma:90` `AHO_PUNTOS:94` `ahogadoApunta:96` `ahoFrente:106` `ahogadoParte:107` `ahogadoGolpe:114` `ahoElige:165` `ahoEmpieza:179` `ahoAgarra:188` `ahoTapaCerca:193` `ahoLleva:194` `ahoSuelta:195` `ahogadoPiensa:200` `ahogadoVer:260` `ahogadoRecibe:266`
+`AHO_REAL:32` `AHO:35` `AHO_ACC:36` `AHO_SOLO:37` `AHO_AGUA:38` `AHO_ABAJO:43` `ahogadoAire:50` `ahogadoNoche:58` `ahogadoNace:69` `ahogadoLlega:76` `ahoTapaPara:78` `ahogadoModelo:83` `ahogadoPrepara:84` `ahoPoner:88` `ahoAsoma:90` `AHO_PUNTOS:94` `ahogadoApunta:96` `ahoCara:106` `ahoFrente:112` `ahogadoParte:113` `ahogadoGolpe:120` `ahoElige:171` `ahoEmpieza:185` `ahoAgarra:194` `ahoTapaCerca:199` `ahoLleva:200` `ahoSuelta:201` `ahogadoPiensa:206` `ahogadoVer:266` `ahogadoRecibe:272`
 
 ## js/juego/jefe-ahogado-agua.js — 6 KB, 88 líneas
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
@@ -1429,9 +1429,9 @@ _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 _por dónde pasa el cuerpo (los pies), en metros desde la criatura, mirando a -z: [cuánto del camino, x por lado_
 `MON_:23` `MON_RUTA:25` `montaPuede:32` `montaPunto:39` `montaLibre:49` `montaSuelta:50` `montaPaso:58` `montaAnda:86` `montaRecibe:95` `montaSigue:101`
 
-## js/juego/jefe-ahogado-camara.js — 13 KB, 176 líneas
-_un golpe. La cara abierta es lo que duele (jefe-ahogado.js pone cuánto)_
-`AHC:28` `ahcPresa:49` `ahcDano:50` `ahcVa:52` `ahcGira:62` `ahoTapando:65` `AHC_HACE:75` `ahcSalta:167` `ahcDe:170` `ahogadoTapa:172`
+## js/juego/jefe-ahogado-camara.js — 14 KB, 185 líneas
+_la barra de la pelea: llena al partir y vacía cuando se lo lleva el agua. dura: ahora no le entra nada, y el n_
+`AHC:29` `ahcBarra:34` `ahcPresa:56` `ahcDano:57` `ahcVa:59` `ahcGira:69` `ahoTapando:72` `AHC_HACE:83` `ahcSalta:176` `ahcDe:179` `ahogadoTapa:181`
 
 ## js/juego/pesadillas.js — 17 KB, 201 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
@@ -1738,9 +1738,9 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _colores de los dos mapas: los mismos de css/estilo.css_
 `MAPA:5` `MAPA_R:8` `MAPA_P:9` `mapaPlanta:23` `mapaMeta:36` `mapaOtra:37` `mapaCriaturas:40` `mapaTu:45` `mapaPm:46` `drawMM:55` `MAPA_CALLES:102` `mapaSigue:106` `MAPA_TRAZOS:111` `mapaNombres:113` `bmScale:126` `bmX:127` `drawBigMap:128` `toggleBigMap:186`
 
-## js/juego/hud.js — 17 KB, 308 líneas
+## js/juego/hud.js — 17 KB, 309 líneas
 _cambia de vocación: guarda la elección y viste el cuerpo. El nivel y la XP no cambian._
-`elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:132` `panelTramos:151` `ajustesVer:153` `syncAudioUI:162` `DIST:212` `ponerDist:213` `elegirDist:214` `POST_INP:219` `ajusteFabrica:228` `AJUSTE_FABRICA:237` `LOCK:275` `lockPtr:276` `startGame:277` `continuaTexto:301`
+`elegirVocacion:6` `hudVe:26` `hudAparece:27` `hudLugar:38` `hudVentana:44` `wT:48` `wS:49` `hudArma:62` `hud:83` `togglePanel:133` `panelTramos:152` `ajustesVer:154` `syncAudioUI:163` `DIST:213` `ponerDist:214` `elegirDist:215` `POST_INP:220` `ajusteFabrica:229` `AJUSTE_FABRICA:238` `LOCK:276` `lockPtr:277` `startGame:278` `continuaTexto:302`
 
 ## js/juego/ciclo-aire.js — 21 KB, 282 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_

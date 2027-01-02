@@ -102,6 +102,12 @@ function ahogadoApunta(e,ox,oy,oz,dx,dy,dz){
   }
   return zona;
 }
+// en la cámara se estira: la cara queda a más de 3 m del centro, fuera del cilindro con que se mide el cuerpo. m hasta ella por ese rayo, o Infinity
+function ahoCara(e,ox,oy,oz,dx,dy,dz){
+  const H=ahoQuieto(e)&&!ahoOculto(e)&&e.zm.K&&e.zm.K.h;if(!H)return Infinity;
+  const [,h,x,y,z,r]=AHO_PUNTOS[0],o=AHO_ORI[h],R=r*1.3*e.sc;H[h].localToWorld(_ahP.set(x-o[0],y-o[1],z-o[2]));
+  const px=_ahP.x-ox,py=_ahP.y-oy,pz=_ahP.z-oz,t=px*dx+py*dy+pz*dz,d2=px*px+py*py+pz*pz-t*t;return t<=0||d2>R*R?Infinity:Math.max(0,t-Math.sqrt(R*R-d2));
+}
 // frente: 1 de frente, -1 por la espalda
 function ahoFrente(e,j){const dx=j.st.x-e.x,dz=j.st.z-e.z,d=Math.hypot(dx,dz)||1e-6;return-(dx*Math.sin(e.g.rotation.y)+dz*Math.cos(e.g.rotation.y))/d;}
 function ahogadoParte(e,kb,zona,j){
@@ -259,16 +265,16 @@ function ahogadoPiensa(e,dt){
 /* ---- red: [id, n, acción, de qué viene, tapa, bomba, a quién tiene] ---- */
 function ahogadoVer(L,j){
   const V=j.ahoV||(j.ahoV=new Map()),o=[],ya=new Set();
-  for(const e of L){if(!e.aho)continue;const a=e.aho,q=[e.id,a.n,AHO_ACC.indexOf(a.acc),AHO_ACC.indexOf(a.antes),a.tapa,a.bomba?1:0,a.presoId,(a.mon||[]).map(m=>[m.id,m.l,m.n,m.f])],k=q.join();ya.add(e.id);if(V.get(e.id)!==k){V.set(e.id,k);o.push(q);}}
+  for(const e of L){if(!e.aho)continue;const a=e.aho,q=[e.id,a.n,AHO_ACC.indexOf(a.acc),AHO_ACC.indexOf(a.antes),a.tapa,a.bomba?1:0,a.presoId,(a.mon||[]).map(m=>[m.id,m.l,m.n,m.f]),a.cubre?1:0],k=q.join();ya.add(e.id);if(V.get(e.id)!==k){V.set(e.id,k);o.push(q);}}
   for(const id of V.keys())if(!ya.has(id))V.delete(id);
   return o.length?o:undefined;
 }
 function ahogadoRecibe(L){
-  for(const [id,n,acc,antes,tapa,bomba,preso,mon] of L){
+  for(const [id,n,acc,antes,tapa,bomba,preso,mon,cubre] of L){
     const e=ZR.porId.get(id),a=e&&e.aho;if(!a)continue;
     if(a.bomba&&!bomba&&a.llego)ahogadoRevienta(e);a.llego=true; // si ya venía rota (en su guarida), no revienta de nuevo
     if(a.n!==n){Object.assign(a,{antes:AHO_ACC[antes],acc:AHO_ACC[acc],t:0,n});ahogadoSuena(e);}
-    Object.assign(a,{tapa,bomba:!!bomba,presoId:preso,preso:preso?otros.get(preso)||players[0]:null});montaRecibe(e,mon||[]);
+    Object.assign(a,{cubre:!!cubre,tapa,bomba:!!bomba,presoId:preso,preso:preso?otros.get(preso)||players[0]:null});montaRecibe(e,mon||[]);
   }
 }
-JEFX.ahogado={prepara:ahogadoPrepara,piensa:ahogadoPiensa,golpe:ahogadoGolpe,apunta:ahogadoApunta,parte:ahogadoParte,ver:ahogadoVer,recibe:ahogadoRecibe,noche:ahogadoNoche,aire:ahogadoAire,quieto:ahoQuieto,modelo:ahogadoModelo,pruebaEn:AHO.pruebaEn,oculto:ahoOculto,muere:e=>{for(const m of (e.aho.mon||[]).slice())montaSuelta(e,m,false);cazMuere(e);}};
+JEFX.ahogado={prepara:ahogadoPrepara,piensa:ahogadoPiensa,golpe:ahogadoGolpe,apunta:ahogadoApunta,parte:ahogadoParte,ver:ahogadoVer,recibe:ahogadoRecibe,noche:ahogadoNoche,aire:ahogadoAire,quieto:ahoQuieto,barra:e=>ahcBarra(e),modelo:ahogadoModelo,pruebaEn:AHO.pruebaEn,oculto:ahoOculto,muere:e=>{for(const m of (e.aho.mon||[]).slice())montaSuelta(e,m,false);cazMuere(e);}};

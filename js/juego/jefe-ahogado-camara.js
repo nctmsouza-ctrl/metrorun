@@ -20,6 +20,7 @@ CONFIG.jefeAhogado.camara={
   oleaje:{aviso:1.15,vel:8,max:26,alto:0.75,dano:14},
   manotea:{aviso:0.95,dura:2.5,alcance:7.4,abre:2,dano:20,empuje:11},
   varado:3.6,repta:1.05,raspa:{cerca:5.2,aviso:0.62,alcance:6,dano:20,cada:2.4},
+  entra:1.5,                 // aquí le entra más que en su cacería: es la segunda misión y se llega con armas de partida
   aguanta:0.21,huye:3.6,     // la parte de la vida que pierde por vez: después cierra la tapa y se va a tapar a huye m/s
   duele:0.045,frena:1.1,     // cada vez que pierde esta parte de la vida en la cara, se detiene (s)
   tapona:1.8,
@@ -29,6 +30,12 @@ const AHC=CONFIG.jefeAhogado.camara,AHC_ALTO=2.7; // AHC_ALTO: cuánto queda baj
 const ahcU=e=>e.x-EQ_.hoyo.x0,ahcV=e=>e.z-EQ_.hoyo.z0,ahcLado=u=>u<22?0:1;
 const ahcExpuesto=a=>!a.cubre&&(a.acc==="borde"&&a.t>AHC.borde.aviso||a.acc==="varado"||a.acc==="repta"||a.acc==="raspa"||a.acc==="tapona");
 const ahcOculto=a=>a.acc==="nada"||a.acc==="oleaje"||a.acc==="borde"&&a.t<AHC.borde.aviso*0.6||a.acc==="salta"&&a.t<AHC.salta.aviso||a.acc==="jala";
+// la barra de la pelea: llena al partir y vacía cuando se lo lleva el agua. dura: ahora no le entra nada, y el nombre dice por qué
+function ahcBarra(e){
+  const a=e.aho,P=EV.on?EV.e:null;if(!P||P.fase!==2||!ahoQuieto(e)||!enPozo(st.x,st.z,14))return null;
+  const jala=a.acc==="jala",oculto=!jala&&ahcOculto(a);
+  return{k:jala?0:clamp((e.hp/e.max-CEQ_.rinde)/(1-CEQ_.rinde),0,1),dura:oculto||!!a.cubre,n:e.name+(jala?"":a.cubre?" · SE TAPÓ":oculto?" · BAJO EL AGUA":ahcExpuesto(a)?" · DALE EN LA CARA":"")};
+}
 const ahoCamara={
   arranca(e){ahoPoner(e,"suelta");},
   // un golpe. La cara abierta es lo que duele (jefe-ahogado.js pone cuánto)
@@ -36,7 +43,7 @@ const ahoCamara={
     const a=e.aho;
     if(P.fase<2){if(a.acc==="grieta"&&!P.tira){P.susto=1;P.toca=true;}return 0;} // da el manotazo y se vuelve a dormir
     if(P.fase!==2||ahcOculto(a))return 0;
-    const da=dmg*AHO.dano[p],min=e.max*CEQ_.rinde;
+    const da=dmg*AHO.dano[p]*AHC.entra,min=e.max*CEQ_.rinde;
     if(a.cubre)return 0;
     const tope=Math.max(min,(a.tope??e.hp)-e.max*AHC.aguanta);
     if(min<tope&&e.hp-da<=tope){a.cubre=true;a.freno=0;if(a.acc==="borde")a.t=Math.max(a.t,AHC.borde.aviso+AHC.borde.cuelga);else if(a.acc!=="tapona")ahoPoner(e,"repta");return Math.max(0,e.hp-tope);}
@@ -66,6 +73,7 @@ function ahoTapando(e,dt){
   const a=e.aho,P=ahoPozo(),G=EQ_.desague;let mv=0;e.prov=0;
   if(!P||P.fase===3||P.fase===4&&a.acc!=="jala"||P.fase<2&&a.acc!=="grieta"&&a.acc!=="manotea"){removeEnemy(e);return;}
   if(P.fase<2&&!ahoCerca(players,AHO_POZO.suelta,AHO_POZO.centro).length){removeEnemy(e);return;}
+  if(P.fase<2&&P.herido<1&&!a.volvio){a.volvio=true;e.hp=e.max*P.herido;}else if(P.fase===2)P.herido=e.hp/e.max; // si los botan de la cámara, sigue tan herido como quedó
   a.freno=Math.max(0,(a.freno||0)-dt);
   const h=P.h,hondo=Math.max(EQ_.fondo,h-AHC.bajo),va=AHC_HACE[a.acc];
   if(a.acc==="grieta"){a.cubre=false;a.tope=e.hp;if(P.fase===2&&!P.arranco){P.arranco=true;ahoPoner(e,"suelta");}else if(P.fase<2&&P.susto>=1&&!P.tira){P.susto=0;ahoPoner(e,"manotea");}e.x=esqX(G.u);e.z=esqZ(G.v);e.y=EQ_.fondo;e.g.rotation.y=0;}
@@ -128,7 +136,8 @@ const AHC_HACE={
     if(r>C.max){a.pausa=ahcPausa(a);ahoPoner(e,"nada");}
     return 0;
   },
-  varado(e,dt){const a=e.aho;e.y=Math.max(EQ_.fondo,e.y-6*dt);if(a.t>=AHC.varado){a.rasp=1;ahoPoner(e,"repta");}return 0;},
+  varado(e,dt){const a=e.aho;if(a.seco!==a.n){a.seco=a.n;a.cubre=false;a.tope=e.hp;} // sin agua queda abierto otra vez, aunque se haya tapado arriba
+    e.y=Math.max(EQ_.fondo,e.y-6*dt);if(a.t>=AHC.varado){a.rasp=1;ahoPoner(e,"repta");}return 0;},
   repta(e,dt,P,h,hondo,j){
     const a=e.aho,G=EQ_.desague;e.y=EQ_.fondo;
     if(h>CEQ_.seca+2.6){ahoPoner(e,"nada");a.pausa=1.5;return 0;}

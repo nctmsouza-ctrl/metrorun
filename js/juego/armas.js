@@ -83,6 +83,7 @@ function rayoEnemigos(ox,oy,oz,dx,dy,dz,max,margen){
     if(e.caja){const t=rayoCaja(e,ox,oy,oz,dx,dy,dz,margen||0.06);if(t<0||t>=RAYO.t)continue;RAYO.e=e;RAYO.t=t;RAYO.zona=JEFX[e.jx].apunta(e,ox,oy,oz,dx,dy,dz);RAYO.cabeza=false;continue;} // cuerpo largo (pesadillas-grandes.js)
     if(e.ver){const q=JEFX[e.jx].rayo(e,ox,oy,oz,dx,dy,dz,RAYO.t);if(q){RAYO.e=e;RAYO.t=q.t;RAYO.zona=q.zona;RAYO.cabeza=false;}continue;} // las del Templo: patas, tronco y luces, no un cilindro (bestias.js)
     const r=(e.blanco||e.r)+(margen||0.06),cx=ox-e.x,cz=oz-e.z,y0=e.y+(e.air||0),y1=y0+e.h+0.1;
+    if(e.aho){const t=ahoCara(e,ox,oy,oz,dx,dy,dz);if(t<RAYO.t){RAYO.e=e;RAYO.t=t;RAYO.zona=1;RAYO.cabeza=false;continue;}} // tirado, la cara le queda fuera del cilindro
     let t0=0,t1=max;
     if(A>1e-9){
       const B=cx*dx+cz*dz,C=cx*cx+cz*cz-r*r,D=B*B-A*C;
@@ -291,6 +292,8 @@ const danoArma=()=>dmgMul()*(enMano()?.ajuste||1)*(armRota(ARMI,AR.id)?TAL_.rota
    j: jugador que dispara (players) · id: clave de CONFIG.armas · dir: [x,y,z] unitario, sale desde el pecho de j
    op: mul multiplicador de daño · fuerza 0 a 1: cuánto del vuelo y del daño lleva un proyectil · abanico en radianes · dist: m hasta lo que está en la mira · derriba (tubo)
    Devuelve false si el jugador o el arma no valen. */
+// m hasta el suelo de la calle, que no tiene caja. Ya bajo su nivel, o si cae en un hoyo, no hay: lo para el fondo (rayoMuro). Sin esto, las balas hacia abajo dentro del pozo del agua no le daban a nadie
+const sueloTiro=(ox,oy,oz,d)=>{const t=d[1]<0?-oy/d[1]:-1;return t<0||enHondo(ox,oz)||enHondo(ox+d[0]*t,oz+d[2]*t)?Infinity:t;};
 function dispararArma(j,id,dir,op={}){
   const a=j?.local&&ARMAS[id]?armaMia(id):ARMAS[id];
   if(!a||!j||j.st.hp<=0||!dir.every(Number.isFinite))return false;
@@ -304,7 +307,7 @@ function dispararArma(j,id,dir,op={}){
   else{
     const suma=new Map(),d0=dir.slice(),lim=a.alcance;
     for(let i=0;i<(a.perdigones||1);i++){
-      const d=desviar(d0,k),muro=rayoMuro(ox,oy,oz,d[0],d[1],d[2],lim),suelo=d[1]<0?-oy/d[1]:Infinity,T=Math.min(lim,muro,suelo);
+      const d=desviar(d0,k),muro=rayoMuro(ox,oy,oz,d[0],d[1],d[2],lim),T=Math.min(lim,muro,sueloTiro(ox,oy,oz,d));
       const h=rayoEnemigos(ox,oy,oz,d[0],d[1],d[2],T),L=h.t,x=ox+d[0]*L,y=oy+d[1]*L,z=oz+d[2]*L;
       if(h.e&&h.e.rival); // duelo: el daño lo pone el servidor
       else if(h.e){ // los perdigones que dan en el mismo enemigo se suman en un solo golpe
