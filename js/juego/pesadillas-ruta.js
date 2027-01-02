@@ -70,7 +70,7 @@ function pesCelda(e,M,ix,iz){
   if(M.alt){y=cuerpoSuelo(x,z,M.y,cuerpoPie(e),C.paso*3);M.alt.set(k,y);if(y<M.y-C.baja){M.set(k,3);return 3;}}
   if((x<WX0+4||x>WX1-4||z<WZ0+4||z>WZ1-4)&&!enTunel(x,z))v=2;
   else if(rutJefe(e)){
-    if(x<WX0+7||x>WX1-7||z<WZ0+7||z>WZ1-7)v=2;
+    if(x<WX0+7||x>WX1-7||z<WZ0+7||z>WZ1-7||ariPozo(e,x,z))v=2;
     else{const q=(e.r+0.05)**2;for(const b of rutCajas(e,M,ix,iz)){const dx=x-clamp(x,b.x0,b.x1),dz=z-clamp(z,b.z0,b.z1);if(dx*dx+dz*dz<q){v=2;break;}}}
   }
   else if(!M.alt&&e.y>9&&(y=groundYAt(x,z,e.y))<9)v=2; // no salirse del piso de la torre

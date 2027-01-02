@@ -155,7 +155,10 @@ function ariAvance(o,t){ // metros recorridos a los t segundos
 
 /* ---- moverse ---- */
 // muro o columna que lo frena parado en (x,z); lo que le llega a la rodilla lo pisa
+// los jefes pasan por encima de una baranda: el pozo de la Cámara de Bombeo, entero, es un muro para ellos
+const ARI_POZO={x0:POZO.x0,x1:POZO.x1,y0:-1,y1:99,z0:POZO.z0,z1:POZO.z1,tag:""},ariPozo=(e,x,z)=>(e.y||0)>-2&&x+e.r>POZO.x0&&x-e.r<POZO.x1&&z+e.r>POZO.z0&&z-e.r<POZO.z1;
 function ariTopa(e,x,z){
+  if(ariPozo(e,x,z)&&!ariPozo(e,e.x,e.z))return ARI_POZO; // el que ya estaba encima puede salir
   for(const b of qMob(x-e.r,x+e.r,z-e.r,z+e.r)){
     if(b.tag==="f"||b.y1<=(e.pisa??ARI.pisa)||b.y0>=e.h)continue;
     const dx=x-clamp(x,b.x0,b.x1),dz=z-clamp(z,b.z0,b.z1);

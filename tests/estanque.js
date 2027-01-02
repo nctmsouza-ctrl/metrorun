@@ -29,6 +29,11 @@ prueba('escalerasDeLasPiscinas', `limpia(); va(8, 22.7, C.fondo); const a = cami
 
 prueba('barandaFrenaZombi', `limpia(); const e = spawnZombieAt('apretados', esqX(20), esqZ(-2), { lvl: 1, forzar: true }); for (let f = 0; f < 300; f++) { e.vx = 0; e.vz = 2; moveEnemy(e, 1 / 60); } const z = +(e.z - HOYO.z0).toFixed(2); removeEnemy(e); return { ok: z < 0, z };`);
 
+// el hoyo es hoyo para todos: la criatura que salta la baranda cae al fondo, los jefes lo rodean y una bala hacia abajo no topa con la calle
+prueba('nadieCaminaEnElAire', `limpia(); const r = ['apretados', 'atrasado', 'balon', 'jauria', 'camilla'].map(k => { const e = spawnZombieAt(k, esqX(12), esqZ(-4), { lvl: 1, forzar: true }); e.y = groundYAt(e.x, e.z); cuerpoClase(e); cuerpoSalta(e, esqX(12), esqZ(7), 0, 8);
+    for (let f = 0; f < 240; f++) { e.vx *= 0.9; if (e.enSuelo !== false) e.vx = e.vz = 0; moveEnemy(e, 1 / 60); } const y = +e.y.toFixed(1); removeEnemy(e); return y; });
+  const j = { y: 0, r: 1.2, h: 3, x: esqX(20), z: esqZ(-4) }, jefe = !!ariTopa(j, esqX(20), esqZ(1)) && !ariTopa(j, esqX(20), esqZ(-6)); return { ok: r.every(y => y === C.fondo) && jefe && enHondo(esqX(12), esqZ(7)), r, jefe };`);
+
 prueba('recorridoCompleto', `limpia(); const paso = [];
   va(30, 8, C.fondo); paso.push(estanqueUsar(E, J, 'rodete') === 'agua');                                  // la B tiene agua
   paso.push(estanqueUsar(E, J, 'palanca') === 'falta');
